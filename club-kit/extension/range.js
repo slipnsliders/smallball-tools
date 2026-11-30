@@ -85,6 +85,9 @@
     return { pts: 0, label: "Missed the targets", at, t: land.t, miss: true };
   }
 
+  // Shared with the 🏆 Fun modes leaderboard scorer (tools/fun-scorer-core.js), so both use the same rules.
+  try { window.sbxFunModes = { v: 1, MODES, TARGETS, DARTS, BONUS, score }; } catch (_) {}
+
   function start() {
     const sb = window.smallball, view = window.smallballView;
     if (!sb || !view || typeof view.project !== "function") return false;
