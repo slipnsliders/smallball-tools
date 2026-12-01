@@ -13,8 +13,7 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
-
-- Nothing yet.
+- 📻 **SmallBall Radio talks about your training:** on the trainer, Mack and Dewey were calling a "Cardinals at Mariners" game that wasn't happening. Now they do the training show: who steps into the cage (with his average this practice), home runs and the longest ball of the day, how much TP you've spent for how many skill points, and which men are running out of TP, with scores and league news in between. (Club Kit 1.94.0)
 
 ## December 1, 2026 (48) · Club Kit 1.92.6 · SmallBallTournament.gs 3.01
 - 🧹 **Tidy-up:** the kit clears an old saved setting it no longer uses (the phone/iPad team-page tab memory). Nothing changes on screen. (Club Kit 1.92.6)
