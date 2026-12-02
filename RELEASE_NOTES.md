@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.100.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.100.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.100.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.100.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.100.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.100.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -51,6 +51,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+## December 1, 2026 (57) · Club Kit 1.100.1
+- 🛡️ **Clans around SmallBall.** A 🛡️ Clan HQ link in the top menu; the owner's clan tag (like XsT) next to the club name on team pages; and if one of your clubs carries an old clan's tag, a one-time card to claim that clan in one tap (or, if it's already open, how to join). ⚙ Settings → 🛡️ Clan also has ➕ Start a new clan. (Computer, phone and iPad. Switch: 🏠 Club pages → 🛡️ Clans.)
+- 📜 **All-time rosters on Clan HQ:** clan pages can now list every club that ever carried the clan's tag, by owner (shows once the roster file is added).
 
 ## December 1, 2026 (56) · Club Kit 1.100.0
 - 🧢 **New trainer drills (computer, phone and iPad):** 👟 **Cleats Off** stops running reps so your TP goes into catching and throwing. 🧢 **Catch drill → ⚾ Around the horn** keeps both catch balls going around the infield men you pick, with a REPS choice (Both, 💪 Arm only, 🧤 Glove only) and ↺ Reset the horn. Find them under 🏋️ Drill in the trainer toolbar. (Club Kit 1.100.0)
