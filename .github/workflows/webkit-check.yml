@@ -1,0 +1,28 @@
+# 🧪 WebKit check: runs tools/webkit-check.mjs (Safari's engine, emulated iPhone, real SmallBall pages, read-only).
+name: WebKit check
+on:
+  push:
+    branches: [webkit-check]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm i --no-save playwright@1 && npx playwright install --with-deps webkit
+      - name: Check
+        env:
+          SB_COOKIE: ${{ secrets.SB_COOKIE }}
+          KIT: tools/phone-test.user.js
+        run: node tools/webkit-check.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: shot-*.png
