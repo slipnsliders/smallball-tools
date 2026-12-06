@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🏦 **Hold the Hill 3.77 · Dinger winnings into Hill wallets:** Dingers won betting on the SBSN stream (inning bets included) go into your Hill wallet once your Twitch name is linked to your club. Not on the Hill yet? They're held for you, like tournament winnings, until you join. A post in the sportsbook channel lists them each hour. In Twitch chat, type `!hill` and your SmallBall name to ask for the link.
+
 ## December 5, 2026 (later) · Club Kit 1.121.4
 
 - 🪪 **My Clan** in SmallBall's top menu always shows your clan's tag letters in the clan's colors, even when the clan has an emblem picture.
