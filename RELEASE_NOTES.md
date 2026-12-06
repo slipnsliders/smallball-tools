@@ -7,7 +7,7 @@
 | 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.121.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.11 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.75 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
@@ -52,6 +52,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🏠 **SmallBall.Club** (website, live now): the site's name is now SmallBall.Club everywhere (top bar, menus, footers, page titles). One menu on every page: Club Kit · Hill · SBTC · Clan HQ · SBSN · Forums · Guides. Headlines in a heavy italic broadcast style. New **Forums** page (`/forums/`) with the latest topics, every category and New topic buttons; the live list needs the updated `site-proxy/worker.js` pasted into Cloudflare.
 - 🎰 **SmallBet on the site** (website, live now): the Dinger Line box on the home page and the SBSN guide now cover mystery-game bets and Hawt dogs, and the guide meets the Dinger Desk (Penny Ante, Big Dog Dugan) and SmallBet, the make-believe sportsbook that presents it. Headlines are back in the slab type; the broadcast italic is used only for **SBSN**.
 - 🧭 **One header everywhere** (website, live now): every page now has the same SmallBall.Club header and menu (the older pages, Lore, Support, skins, the Hill and SBTC pages, and the bracket pages). **SBTC: Tournament Central** and the **Prize Vault** are in the site look, and the bracket pages (`/t/`) are restyled through a new shared sheet, `assets/bracket.css` (the Scramble keeps its golf-course look). New tournament pages pick this up once the tournament script change is merged.
+- 🏆 **SmallBallTournament.gs 3.11** (deploys when merged): new and updated bracket pages are written with the SmallBall.Club header and `assets/bracket.css`, so they match the pages fixed by hand. No change to how tournaments run.
 - 🌐 **smallball.club** (not live yet): `site-proxy/worker.js`, a small Cloudflare Worker that will show the site at our own address while the old github.io address keeps working. Slip pastes it into Cloudflare once the domain is bought (steps in `site-proxy/README.md`).
 
 
