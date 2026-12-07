@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🧢 **Switch clubs from the Games page** (Club Kit 1.126.0): SmallBall's PLAYING AS card now has a ⇄ Switch club tag and a ▼ after the club's name. Click it and your clubs drop down; pick one and SmallBall switches who you play as, the same as the club chips at the top. Works on computer, phone and iPad.
 - 🕐 **Eastern time in the Hill and tournament messages** (HoldTheHill.gs 3.77, SmallBallTournament.gs 3.20): rest and rematch times, the season opening, the sportsbook header and tournament sign-up and deadline lines now say ET. Bracket and Scramble pages show Eastern with your own time (or the zone you picked) beside it. The Hill's daily reset, the Bell windows and the times entered in the sheets stay on Mountain.
 
 - 📱 SBSN Live Companion (website): the 🎛 Mod tab's 📺 Show page has a new 🌐 Cutaways group: Around the ProLeagues (every ProLeague's top 10 plus the 8, 9 and 10-star Star Lists), just the Star Lists, an ad break for the Club Kit and SmallBall.Club, and Auto cutaways on or off.
