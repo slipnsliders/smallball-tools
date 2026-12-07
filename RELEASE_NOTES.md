@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🏆 **Join tournaments from Twitch chat.** Type `!join 12345` (your club ID) in SBSN chat to sign up, or `!leave` to drop out; add a word from the name when more than one is open (`!join 12345 scramble`). The SBSN Companion's Tourneys tab has a 🏆 Join from chat button.
+
 - 🧼 **SBSN Companion on phones: clean video.** No more Twitch pop-up (title, Follow, Subscribe) covering the game. The video starts muted; tap 🔇 Tap for sound. ⚙ switches to Twitch's own player if you prefer it, and if sound can't come on it switches by itself.
 
 - 🏆 **SBSN Companion: Dinger leaders on the Bet tab.** The top Dinger balances now show on the Bet tab too (not just at the bottom of Game), with your own name highlighted.
