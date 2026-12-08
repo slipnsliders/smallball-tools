@@ -7,7 +7,7 @@
 | 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.138.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.39 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.40 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.78 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
@@ -15,6 +15,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 8, 2026 (CFB squads of 1 to 4) · Tournament Central 3.40
+
+- 🧩 **One club can carry a school in the SmallBall College Football Playoff.** Squads are now 1 to 4 clubs. With fewer than 4, your clubs take turns on the extra quarters (a solo club plays all four), and only a school with no club forfeits. Up to 3 of your own clubs on one squad, so there's always room for a friend.
 
 ## December 8, 2026 (SBTC email alerts) · Tournament Central 3.39
 
