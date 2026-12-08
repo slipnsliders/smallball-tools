@@ -197,7 +197,7 @@ footer{margin-top:44px;text-align:center;color:#888;font-size:13px}
 
 <h2 id="claim"><span class="n">🏈</span> Claim your school</h2>
 <div class="card" style="margin-bottom:12px"><p><b>12 schools, one SmallBall club each.</b> Tap <b>Claim</b> on a school, type your club's ID and your email, and enter the code we send you. Real fans of a school get first dibs: a fan can take a walk-on's spot until that game's window opens (the walk-on goes to the 🎲 waiting list). <b>Don't mind which school?</b> Join the waiting list and we put your club where a squad needs one.</p>
-<p class="note">Your club plays on while your school keeps winning. A spot locks when its game's 24-hour window opens, and opens again after the game airs. Prefer Discord? <code>/squad school:Texas club:1234</code> still works.</p></div>
+<p class="note">Your club plays on while your school keeps winning. A spot locks when its game's 24-hour window opens, and opens again once the game is final. Prefer Discord? <code>/squad school:Texas club:1234</code> still works.</p></div>
 <div class="sch" id="schools"><p class="note">Loading the field…</p></div>
 <div class="card claim" id="claimbox">
  <div id="c-new">
@@ -294,9 +294,9 @@ footer{margin-top:44px;text-align:center;color:#888;font-size:13px}
 
 <h2 id="calendar"><span class="n">3</span> Real game days</h2>
 <div class="card" style="margin-bottom:12px">
- <p><b>Your SBTC game airs 1 hour before the real kickoff.</b> It's the pregame show: watch your result, then settle in for the real thing without anything interrupting it.</p>
- <div class="airline"><div><b>⏳ 24-hour window</b><span>Play your quarter any time in the 24 hours before air time</span></div><div><b>📺 Air time</b><span>1 hour before kickoff, all four quarters in one reveal</span></div><div><b>🏈 Kickoff</b><span>Your phone stays quiet for the real game</span></div></div>
- <p class="note">Example: an 8 PM ET kickoff means play by 7 PM ET, and the SBTC result airs at 7 PM ET.</p>
+ <p><b>Your SBTC game wraps up 1 hour before the real kickoff.</b> It's the pregame show: each game posts as a quarter the moment it's played, then settle in for the real thing.</p>
+ <div class="airline"><div><b>⏳ 24-hour window</b><span>Each club starts its 2 games any time in the 24 hours</span></div><div><b>📣 Live quarters</b><span>Each game posts as a quarter as soon as it's found; final after 4</span></div><div><b>🏈 Kickoff</b><span>Your phone stays quiet for the real game</span></div></div>
+ <p class="note">Example: an 8 PM ET kickoff means the window runs 7 PM ET the day before to 7 PM ET game day. Quarters not played by then count 0–0.</p>
 </div>
 <div class="cal">
  <div class="day"><div class="date"><div class="mo">DEC</div><div class="d">6</div><div class="w">Sunday</div></div><div><h3>🗳️ Selection Sunday</h3><p>The real bracket comes out. Squads claim their schools.</p></div></div>
@@ -401,7 +401,7 @@ draw();
  function paintSchools(){
   var h=ORDER.map(function(s){var c=S[s],sq=squad(s),g=nextGame(s),n=sq?sq.clubs.length:0,open=isOpen(s);
    var body=sq?sq.clubs.map(mem).join('')+Array(Math.max(0,SIZE-n)+1).join('<span class="open">open spot</span>'):'<span class="open">'+(D?'Out of the SBTC playoff':'')+'</span>';
-   var when=g?(g.status==='open'?'⏳ Window open · airs '+tm(g.air):g.label.replace(/ · .*/,'')+' · '+(g.air?tm(g.air):'TBA')):'';
+   var when=g?(g.status==='open'?'🔴 Live · play by '+tm(g.air):g.label.replace(/ · .*/,'')+' · window opens '+(g.open?tm(g.open):'TBA')):'';
    return '<div class="sc1'+(D&&!g?' out':'')+'"><div class="hd" style="background:'+c[0]+';color:'+c[1]+'"><span class="sd">'+c[3]+'</span>'+badge(s)+'<b>'+e(s)+'</b></div><div class="bd">'+body+'</div>'+
     '<div class="ft"><span>'+(n>=SIZE?'✅ taken':'open')+(when?' · '+e(when):'')+'</span><button class="go" data-s="'+e(s)+'"'+(open&&n<SIZE?'':open?' title="Taken, but a real fan can still take a walk-on\'s spot"':' disabled')+'>'+(open?(n<SIZE?'Claim':'Fan? Claim'):g&&g.status==='open'?'Locked':'Closed')+'</button></div></div>'}).join('');
   var w=((D&&D.wait&&D.wait.playoff)||[]);
@@ -414,11 +414,11 @@ draw();
  function pickSchool(s){if(ME){$('c-school2').value=s;$('c-me').querySelector('details').open=true}else{$('c-school').value=s;$('c-fan').checked=false}$('claimbox').scrollIntoView({behavior:'smooth',block:'start'})}
  function side(g,s,k){
   if(s.ph)return '<div class="bye">'+e(s.school)+'</div>';
-  var fin=g.status==='final',won=fin&&(g.w===k||(g.w==='tie'&&k==='a'));
+  var fin=g.status==='final'||(g.status==='open'&&g.played>0),won=g.status==='final'&&(g.w===k||(g.w==='tie'&&k==='a'));
   return '<div'+(won?' class="win"':'')+'>'+(S[s.school]?'<span class="sd">'+S[s.school][3]+'</span>':'')+badge(s.school,1)+(won?'🏆 ':'')+e(s.school)+(fin?'<span class="sc">'+(k==='a'?g.ta:g.tb)+'</span>':'<span class="cnt'+(s.clubs.length>=SIZE?' full':'')+'">'+(s.clubs[0]?e(s.clubs[0].o)+' · '+e(s.clubs[0].id):'open')+'</span>')+'</div>';
  }
- function card(g){var st=g.status==='final'?'FINAL':g.status==='open'?'⏳ Window open · '+(g.played||0)+'/4 played · airs '+tm(g.air):'Airs '+tm(g.air);
-  var qs=g.status==='final'?(g.q||[]).map(function(q){return '<div class="qrow"><span>Q'+q.n+' · '+e(q.by==='a'?g.a.school:g.b.school)+' started</span><b>'+(q.played?q.ra+'–'+q.rb:'—')+'</b></div>'}).join(''):'';
+ function card(g){var st=g.status==='final'?'FINAL':g.status==='open'?'🔴 Live · '+(g.played||0)+' of 4 quarters in · play by '+tm(g.air):'Window opens '+tm(g.open)+' · play by '+tm(g.air);
+  var qs=g.q&&g.q.length?(g.q||[]).map(function(q){return '<div class="qrow"><span>Q'+q.n+' · '+e(q.by==='a'?g.a.school:g.b.school)+' started</span><b>'+(q.played?q.ra+'–'+q.rb:'—')+'</b></div>'}).join(''):'';
   return '<div class="m'+(g.id==='F'?' final':'')+'"><div class="cc">'+e(g.label.replace(/^First round · .*/,'First round'))+'</div>'+side(g,g.a,'a')+side(g,g.b,'b')+qs+'<div class="when">'+e(st)+'</div></div>'}
  function paintBracket(){var G=games();if(!G.length)return;var col=function(t,p){var L=G.filter(function(g){return g.id.indexOf(p)===0});return '<div class="col"><h4>'+t+'</h4><div class="list">'+L.map(card).join('')+'</div></div>'};
   $('bk').innerHTML=col('First round · Dec 18–19','R1')+col('Quarterfinals','QF')+col('Semifinals','SF')+col('Title game · Jan 25','F')}
