@@ -16,9 +16,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 - Nothing yet.
 
-## December 8, 2026 (CFB squads of 1 to 4) · Tournament Central 3.40
+## December 8, 2026 (CFB Playoff: one club per school) · Tournament Central 3.40
 
-- 🧩 **One club can carry a school in the SmallBall College Football Playoff.** Squads are now 1 to 4 clubs. With fewer than 4, your clubs take turns on the extra quarters (a solo club plays all four), and only a school with no club forfeits. Up to 3 of your own clubs on one squad, so there's always room for a friend.
+- 🏈 **The SmallBall College Football Playoff is now one club per school.** When your game's 24-hour window opens, your club and the other school's club play 4 BigLeague games, and each club starts 2 of them. The 4 games are the 4 quarters, total runs wins, and the later quarters break a tie. The window email gives you your two ▶ Play buttons.
 
 ## December 8, 2026 (SBTC email alerts) · Tournament Central 3.39
 
