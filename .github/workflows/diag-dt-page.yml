@@ -2,10 +2,14 @@ name: Diag DT page (temporary, read-only)
 on:
   push:
     branches: [diag/dt-page]
+permissions:
+  contents: write
 jobs:
   grab:
+    if: "!contains(github.event.head_commit.message, 'grab result')"
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: Download SmallBall's public trainer page and its scripts/styles (no cookie)
         run: |
           mkdir -p out && cd out
@@ -17,8 +21,7 @@ jobs:
           i=0; while read -r u; do i=$((i+1)); case "$u" in http*) url="$u";; /*) url="https://play.smallball.com$u";; *) url="https://play.smallball.com/$u";; esac
             f=$(echo "$u" | sed -E 's#[^A-Za-z0-9._-]+#_#g' | cut -c1-120); curl -sSL -A "$UA" "$url" -o "a_${i}_$f" || true; done < assets.txt
           ls -la
-      - uses: actions/upload-artifact@v4
-        with:
-          name: dt-page
-          path: out
-          retention-days: 1
+      - name: Save the files on this throwaway branch
+        run: |
+          mkdir -p diag && mv out/* diag/ && git add diag
+          git -c user.name="diag robot" -c user.email="noreply@github.com" commit -qm "grab result (diagnostic)" && git push
