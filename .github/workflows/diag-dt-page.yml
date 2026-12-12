@@ -25,5 +25,5 @@ jobs:
           ls -la
       - name: Save the files on this throwaway branch
         run: |
-          mkdir -p diag3 && mv out/* diag3/ && git add diag3
+          mkdir -p diag4 && mv out/* diag4/ && git add diag4
           git -c user.name="diag robot" -c user.email="noreply@github.com" commit -qm "grab result (diagnostic)" && git push
