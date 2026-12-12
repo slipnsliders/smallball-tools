@@ -666,6 +666,10 @@ async function logoButton(i, env, id) {
 //   POST /skins/like         { id }   one like per player (by network address) per skin
 //   POST /skins/use          { id }   counted at most once a month per player per skin
 //   GET  /skins/remove?key=<SHARED_SECRET>&id=<id>     backup removal (the Gallery's ?mod mode uses this)
+//   POST /skins/admin        { key: SHARED_SECRET, action, … }  🛠 mod manager on the Gallery (?mod):
+//                            list (every player-made skin, hidden ones too) · hide / unhide (out of / back in the
+//                            gallery and the Club Kit) · feature (toggle) · edit { name, by, vintage, era, from } ·
+//                            replace { image } (a new picture, same park size, JPG/PNG checked like a share) · delete
 //   POST /skins/delete       { id, token }   the maker deletes their own skin. submit answers with a one-time token
 //                            the sharer's browser keeps (sbx-skin-mine); only its SHA-256 is stored, under skin:own:<id>
 const SKIN_SIZE = { 2: [800, 600], 3: [671, 561], 4: [700, 600], 5: [800, 600], 6: [800, 600], 7: [800, 600], 8: [800, 600],
@@ -709,7 +713,7 @@ async function skinRoute(req, env, ctx, url) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
   if (!kv) return out({ error: 'Skin sharing is not set up yet.' }, 503);
   if (req.method === 'GET' && p === '/skins/index.json') {
-    const list = await skinIndex(env);
+    const list = (await skinIndex(env)).filter((x) => !x.hidden);   // 🙈 hidden by a mod: out of the gallery and the kits
     return new Response(JSON.stringify({ updated: Date.now(), skins: list }), { headers: { ...LOGO_CORS, 'content-type': 'application/json', 'cache-control': 'public, max-age=60' } });
   }
   const m = /^\/skins\/([a-z0-9-]{4,60})\.(jpg|png)$/.exec(p);
@@ -781,6 +785,36 @@ async function skinRoute(req, env, ctx, url) {
   }
   if (req.method === 'GET' && p === '/skins/stats.json') {   // likes and uses for the curated gallery skins
     return new Response((await kv.get('skin:stats')) || '{}', { headers: { ...LOGO_CORS, 'content-type': 'application/json', 'cache-control': 'public, max-age=60' } });
+  }
+  if (req.method === 'POST' && p === '/skins/admin') {   // 🛠 mods only (the bot key)
+    const o = await req.json().catch(() => ({}));
+    if (!env.SHARED_SECRET || String(o.key || '') !== env.SHARED_SECRET) return out({ error: 'not allowed' }, 403);
+    const act = String(o.action || ''), id = String(o.id || '');
+    if (act === 'list') return out({ ok: true, skins: await skinIndex(env) });
+    if (!/^[a-z0-9-]{4,60}$/.test(id)) return out({ error: 'Which skin?' }, 400);
+    if (act === 'delete') { if (typeof caches !== 'undefined') for (const e of ['jpg', 'png']) ctx.waitUntil(caches.default.delete(url.origin + '/skins/' + id + '.' + e).catch(() => {})); return out({ ok: true, result: await removeSkin(env, id) }); }
+    const list = await skinIndex(env), s = list.find((x) => x.id === id);
+    if (!s) return out({ error: 'That skin is gone.' }, 404);
+    if (act === 'hide' || act === 'unhide') { if (act === 'hide') s.hidden = true; else delete s.hidden; }
+    else if (act === 'feature') s.featured = !s.featured;
+    else if (act === 'edit') {
+      const name = skinClean(o.name, 40), by = skinClean(o.by, 30);
+      if (name.length < 2 || by.length < 2) return out({ error: 'A name and a maker, please (2 letters or more).' }, 400);
+      s.name = name; s.by = by;
+      if (o.vintage) { s.vintage = true; s.era = skinClean(o.era, 20); s.from = skinClean(o.from, 30); } else { delete s.vintage; delete s.era; delete s.from; }
+    } else if (act === 'replace') {
+      const b64 = String(o.image || '').replace(/^data:image\/(jpeg|png);base64,/, '');
+      if (b64.length > SKIN_MAX * 1.4) return out({ error: 'That picture is too big (1.5 MB at most).' }, 413);
+      let bytes; try { bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); } catch (e) { return out({ error: 'That picture could not be read.' }, 400); }
+      const sz = imgSize(bytes), [W, H] = SKIN_SIZE[s.park] || [0, 0];
+      if (!sz) return out({ error: 'Skins have to be a JPG or PNG picture.' }, 400);
+      if (sz.w !== W || sz.h !== H) return out({ error: `A ${SKIN_PARKS[s.park]} skin has to be exactly ${W}×${H}. This one is ${sz.w}×${sz.h}.` }, 400);
+      await kv.put('skin:img:' + id, bytes.buffer, { metadata: { type: sz.type } });
+      s.type = sz.type; s.v = (s.v || 0) + 1;   // v: a new picture, so pages ask for it fresh (?v=)
+      if (typeof caches !== 'undefined') for (const e of ['jpg', 'png']) ctx.waitUntil(caches.default.delete(url.origin + '/skins/' + id + '.' + e).catch(() => {}));
+    } else return out({ error: 'Unknown action.' }, 400);
+    await skinSave(env, list);
+    return out({ ok: true, skin: s });
   }
   if (req.method === 'POST' && p === '/skins/delete') {   // 🗑 Delete mine: only with the token handed back at share time
     const o = await req.json().catch(() => ({})), id = String(o.id || ''), tok = String(o.token || '');

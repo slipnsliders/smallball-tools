@@ -44,6 +44,18 @@ h2.row small{font:500 15px Barlow,sans-serif;color:var(--muted);text-transform:n
 .like.on{border-color:#fb7185;color:#fb7185}
 .del{min-height:36px;padding:0 12px;border-radius:999px;border:2px solid #ef4444;background:transparent;color:#f87171;font:700 14px Barlow,sans-serif;cursor:pointer}
 .modbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0;padding:10px 12px;border:2px dashed #ef4444;border-radius:12px}
+.mgr{margin:10px 0 18px;padding:14px;border:2px solid #ef4444;border-radius:14px;background:rgba(239,68,68,.05)}
+.mgr h2{margin:0 0 6px;font-size:22px}.mgr .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px}
+.mgr .tools input,.mgr .tools select,.mgr form input{min-height:36px;padding:0 10px;border-radius:8px;border:2px solid var(--edge);background:transparent;color:var(--ink);font:600 14px Barlow,sans-serif}
+.mgr .maker{margin:14px 0 6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.mgr .maker b{font-size:17px}
+.mgr .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.mgr .it{border:2px solid var(--edge);border-radius:12px;padding:8px;display:grid;gap:6px}.mgr .it.hid{opacity:.6;border-style:dashed}
+.mgr .it img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;display:block}
+.mgr .it .meta{font-size:13px;opacity:.8}.mgr .tag{display:inline-block;font-size:12px;font-weight:800;padding:1px 8px;border-radius:999px;margin-right:4px}
+.mgr .tag.h{background:#7f1d1d;color:#fecaca}.mgr .tag.f{background:#713f12;color:#fde68a}.mgr .tag.v{background:#78350f;color:#fed7aa}
+.mgr .acts{display:flex;flex-wrap:wrap;gap:6px}.mgr .acts button,.mgr .acts label{min-height:34px;padding:0 10px;border-radius:999px;border:2px solid var(--edge);background:transparent;color:var(--ink);font:700 13px Barlow,sans-serif;cursor:pointer;display:inline-flex;align-items:center}
+.mgr .acts .bad{border-color:#ef4444;color:#f87171}.mgr form{display:grid;gap:6px;margin-top:4px}.mgr form label{font-size:13px;display:flex;gap:6px;align-items:center}
+.mgr .mm{min-height:20px;font-weight:700}
 .modbar input{min-height:36px;padding:0 10px;border-radius:8px;border:2px solid var(--edge);background:transparent;color:var(--ink);font:600 14px Barlow,sans-serif}
 .vers{display:inline-flex;border:2px solid var(--edge);border-radius:999px;overflow:hidden}
 .vers button{min-height:32px;padding:0 10px;border:0;background:transparent;color:var(--ink);font:700 13px Barlow,sans-serif;cursor:pointer}
@@ -87,6 +99,7 @@ dialog.lb button{min-height:40px;border-radius:999px;border:2px solid #fff;backg
 <div class="how"><span><b>Use one:</b> install the <a href="../club-kit/">Club Kit</a> (computer) → 🏟 Skins at the bottom left of SmallBall → 🖼 Gallery → <b>Use this</b>.</span></div>
 </section>
 <div class="modbar" id="modbar" hidden></div>
+<section class="mgr" id="mgr" hidden></section>
 <div id="rows"></div>
 <h2 class="row" id="all">All skins <small id="count"></small></h2>
 <div class="tools">
@@ -144,7 +157,7 @@ function merge(gal,stats,com){
   const byId={}, out=[];
   gal.forEach((k,i)=>{const s=stats[k.id]||{}; const r=Object.assign({},k,{src:k.file,thumb:"thumbs/"+encodeURIComponent(k.file),full:encodeURIComponent(k.file),likes:s.likes||0,uses:s.uses||0,order:i,at:k.at||0}); byId[k.id]=r;});
   gal.forEach(k=>{const r=byId[k.id]; if(k.remasterOf&&byId[k.remasterOf]){(byId[k.remasterOf].alts=byId[k.remasterOf].alts||[]).push(r)} else out.push(r)});
-  com.forEach(k=>out.push(Object.assign({},k,{community:true,thumb:BOT+k.id+"."+(k.type==="png"?"png":"jpg"),full:BOT+k.id+"."+(k.type==="png"?"png":"jpg")})));
+  com.forEach(k=>{const u=BOT+k.id+"."+(k.type==="png"?"png":"jpg")+(k.v?"?v="+k.v:""); out.push(Object.assign({},k,{community:true,thumb:u,full:u}))});
   out.forEach(r=>{(r.alts||[]).forEach(a=>{r.likes+=a.likes;r.uses+=a.uses})});
   return out;
 }
@@ -222,10 +235,11 @@ $("park").innerHTML='<option value="0">All parks</option>'+Object.entries(PARKS)
 // browser only, and every player-made card gets 🗑 Delete. Gallery skins (skins.json) are taken out with a pull request.
 function modBar(){const b=$("modbar"); if(!modKey&&!new URLSearchParams(location.search).has("mod")){b.hidden=true;return}
   b.hidden=false;
-  b.innerHTML=modKey?`<b>🗑 Mod mode</b><span>Every player-made skin has a 🗑 Delete button. Gallery skins can't be deleted here.</span><button class="like" type="button" id="mod-off">Turn off</button><span id="mod-msg" role="status"></span>`
+  b.innerHTML=modKey?`<b>🗑 Mod mode</b><span>Every player-made skin has a 🗑 Delete button, and 🛠 Manage player skins is just below. Gallery skins can't be changed here.</span><button class="like" type="button" id="mod-off">Turn off</button><span id="mod-msg" role="status"></span>`
     :`<b>🗑 Mod mode</b><label for="mod-key">Bot key</label><input id="mod-key" type="password" autocomplete="off" placeholder="Paste the bot key"><button class="like" type="button" id="mod-on">Turn on</button><span id="mod-msg" role="status"></span>`;
   if($("mod-on"))$("mod-on").onclick=()=>{const v=$("mod-key").value.trim(); if(!v)return; modKey=v; try{localStorage.setItem(MODK,v)}catch(_){} modBar(); draw();};
-  if($("mod-off"))$("mod-off").onclick=()=>{modKey=""; try{localStorage.removeItem(MODK)}catch(_){} modBar(); draw();};}
+  if($("mod-off"))$("mod-off").onclick=()=>{modKey=""; try{localStorage.removeItem(MODK)}catch(_){} modBar(); draw();};
+  mgrLoad();}
 async function delSkin(id,btn){const k=all.find(x=>x.id===id); if(!k)return; if(!modKey&&mine[id])return delMine(k,btn); if(!modKey)return;
   if(!confirm(`Delete "${k.name}" by ${k.by||"?"} from the gallery? This can't be undone.`))return;
   btn.disabled=true; btn.textContent="Deleting…";
@@ -241,6 +255,66 @@ async function delMine(k,btn){
     if(!r.ok||!j.ok)throw new Error(j.error||"");
     delete mine[k.id]; saveMine(); all=all.filter(x=>x.id!==k.id); draw();
   }catch(e){btn.disabled=false; btn.textContent="🗑 Delete mine"; alert(e.message||"Couldn't reach the gallery right now. Try again in a minute.");}}
+// ---------- 🛠 Manage player skins (mod mode) ----------
+// Every player-made skin, hidden ones too, grouped by maker: 🙈 Hide / 👁 Unhide (out of / back in the gallery and the
+// Club Kits), ⭐ Feature, ✏️ Edit (name, maker, vintage), 🖼 Replace picture, 🗑 Delete, plus Hide all / Delete all per maker.
+// Talks to the bot's POST /skins/admin with the bot key in the body.
+let mgrList=null, mgrQ="", mgrShow="all", mgrEdit="";
+async function admin(action,extra){
+  const r=await fetch(BOT+"admin",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(Object.assign({key:modKey,action},extra||{}))});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===403){modKey=""; try{localStorage.removeItem(MODK)}catch(_){} modBar(); draw(); throw new Error("That bot key didn't work. Paste it again.");}
+  if(r.status===404&&!j.error)throw new Error("The bot doesn't have the skin manager yet: paste the new bot file into Cloudflare first.");
+  if(!r.ok||!j.ok)throw new Error(j.error||("The bot said no ("+r.status+")."));
+  return j;}
+const imgUrl=k=>BOT+k.id+"."+(k.type==="png"?"png":"jpg")+(k.v?"?v="+k.v:"");
+async function mgrLoad(){const m=$("mgr"); if(!modKey){m.hidden=true;return} m.hidden=false;
+  m.innerHTML='<h2>🛠 Manage player skins</h2><p class="mm">Loading…</p>';
+  try{mgrList=(await admin("list")).skins||[]; mgrPaint();}catch(e){m.innerHTML='<h2>🛠 Manage player skins</h2><p class="mm">'+esc(e.message)+'</p>'}}
+function mgrSay(t){const x=$("mgr").querySelector(".mm"); if(x)x.textContent=t;}
+function mgrPaint(){const m=$("mgr"), q=mgrQ.toLowerCase();
+  const L=mgrList.filter(k=>(mgrShow==="all"||(mgrShow==="hidden"?k.hidden:mgrShow==="featured"?k.featured:!k.hidden))&&(!q||(k.name+" "+k.by+" "+(k.from||"")).toLowerCase().includes(q)));
+  const by={}; L.forEach(k=>{(by[k.by||"?"]=by[k.by||"?"]||[]).push(k)});
+  const nH=mgrList.filter(k=>k.hidden).length;
+  m.innerHTML=`<h2>🛠 Manage player skins</h2><p style="margin:0;opacity:.8">${mgrList.length} player-made skins · ${nH} hidden. Hidden skins leave the gallery and the Club Kits but can come back; Delete is for good.</p>
+   <div class="tools"><input type="search" id="mg-q" placeholder="Search name or maker" value="${esc(mgrQ)}"><select id="mg-show">${[["all","All"],["shown","Showing"],["hidden","🙈 Hidden"],["featured","⭐ Featured"]].map(([v,t])=>`<option value="${v}" ${mgrShow===v?"selected":""}>${t}</option>`).join("")}</select><button class="like" type="button" id="mg-re">↻ Refresh</button></div>
+   <p class="mm" role="status"></p>`+
+   (Object.keys(by).length?Object.entries(by).sort((a,b)=>a[0].localeCompare(b[0])).map(([mk,ks])=>`<div class="maker"><b>${esc(mk)}</b><span style="opacity:.7">${ks.length} skin${ks.length>1?"s":""}</span><span class="acts"><button type="button" data-mall="hide" data-mk="${esc(mk)}">🙈 Hide all</button><button type="button" data-mall="unhide" data-mk="${esc(mk)}">👁 Show all</button><button type="button" class="bad" data-mall="delete" data-mk="${esc(mk)}">🗑 Delete all</button></span></div><div class="list">${ks.map(mgrItem).join("")}</div>`).join(""):'<p>Nothing matches.</p>');
+  $("mg-q").oninput=e=>{mgrQ=e.target.value; const pos=e.target.selectionStart; mgrPaint(); const i=$("mg-q"); i.focus(); try{i.setSelectionRange(pos,pos)}catch(_){}};
+  $("mg-show").onchange=e=>{mgrShow=e.target.value; mgrPaint();};
+  $("mg-re").onclick=mgrLoad;}
+function mgrItem(k){const ed=mgrEdit===k.id;
+  return `<div class="it${k.hidden?" hid":""}" data-mid="${esc(k.id)}"><img src="${imgUrl(k)}" alt="" loading="lazy">
+   <div><b>${esc(k.name)}</b> <span class="meta">· ${esc(PARKS[k.park]||"")}</span></div>
+   <div class="meta">${k.hidden?'<span class="tag h">🙈 Hidden</span>':""}${k.featured?'<span class="tag f">⭐ Featured</span>':""}${k.vintage?`<span class="tag v">🕰 ${esc(k.era||"Vintage")}</span>`:""}${k.at?new Date(k.at).toLocaleDateString():""} · ❤️ ${k.likes||0} · 🧢 ${k.uses||0}</div>
+   <div class="acts"><button type="button" data-ma="${k.hidden?"unhide":"hide"}">${k.hidden?"👁 Unhide":"🙈 Hide"}</button><button type="button" data-ma="feature">${k.featured?"⭐ Unfeature":"⭐ Feature"}</button><button type="button" data-ma="edit">✏️ Edit</button><label>🖼 Replace<input type="file" accept="image/png,image/jpeg,image/webp" data-mrep hidden></label><button type="button" class="bad" data-ma="delete">🗑 Delete</button></div>
+   ${ed?`<form data-mform><label>Name <input name="name" maxlength="40" value="${esc(k.name)}"></label><label>Made by <input name="by" maxlength="30" value="${esc(k.by)}"></label><label><input type="checkbox" name="vintage" ${k.vintage?"checked":""}> 🕰 Vintage</label><label>Era <input name="era" maxlength="20" value="${esc(k.era||"")}"></label><label>Shared by <input name="from" maxlength="30" value="${esc(k.from||"")}"></label><span class="acts"><button type="submit">💾 Save</button><button type="button" data-ma="cancel">Cancel</button></span></form>`:""}</div>`;}
+async function mgrDo(k,action,extra){const j=await admin(action,Object.assign({id:k.id},extra||{}));
+  if(action==="delete"){mgrList=mgrList.filter(x=>x.id!==k.id); all=all.filter(x=>x.id!==k.id); delete mine[k.id]; saveMine();}
+  else {Object.assign(k,j.skin); if(j.skin&&!("hidden" in j.skin))delete k.hidden; if(j.skin&&!("vintage" in j.skin)){delete k.vintage;delete k.era;delete k.from}
+    const pub=all.find(x=>x.id===k.id);
+    if(k.hidden)all=all.filter(x=>x.id!==k.id);
+    else if(pub)Object.assign(pub,j.skin,{thumb:imgUrl(k),full:imgUrl(k)});
+    else all.push(Object.assign({},k,{community:true,thumb:imgUrl(k),full:imgUrl(k)}));}
+  draw();}
+// replace: fit the new picture to the skin's park size, like the share form does
+function fitPic(f,park){return new Promise((ok,no)=>{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const [W,H]=SIZE[park],r=img.width/img.height,R=W/H;
+  if(Math.abs(r-R)/R>0.03){URL.revokeObjectURL(u);return no(new Error(`That picture is ${img.width}×${img.height}, a different shape from ${PARKS[park]} (${W}×${H}).`))}
+  const c=document.createElement("canvas");c.width=W;c.height=H;c.getContext("2d").drawImage(img,0,0,W,H);URL.revokeObjectURL(u);let q=.9,d=c.toDataURL("image/jpeg",q);while(d.length>1.9e6&&q>.5){q-=.1;d=c.toDataURL("image/jpeg",q)}ok(d)};img.onerror=()=>no(new Error("That file isn't a picture we can open (JPG or PNG)."));img.src=u;});}
+$("mgr").addEventListener("click",async e=>{const it=e.target.closest("[data-mid]"), b=e.target.closest("[data-ma],[data-mall]"); if(!b)return;
+  if(b.dataset.mall){const mk=b.dataset.mk, act=b.dataset.mall, ks=mgrList.filter(k=>(k.by||"?")===mk&&(act!=="hide"||!k.hidden)&&(act!=="unhide"||k.hidden));
+    if(!ks.length)return mgrSay("Nothing to change for "+mk+".");
+    if(act==="delete"&&!confirm(`Delete all ${ks.length} skins by ${mk} for good? This can't be undone.`))return;
+    if(act==="hide"&&!confirm(`Hide all ${ks.length} skins by ${mk}?`))return;
+    let n=0; try{for(const k of ks){await mgrDo(k,act); n++;} mgrPaint(); mgrSay(`✓ ${act==="delete"?"Deleted":act==="hide"?"Hid":"Showing"} ${n} skin${n>1?"s":""} by ${mk}.`);}catch(err){mgrPaint(); mgrSay(err.message);} return;}
+  const k=it&&mgrList.find(x=>x.id===it.dataset.mid); if(!k)return; const a=b.dataset.ma;
+  if(a==="edit"){mgrEdit=k.id;mgrPaint();return} if(a==="cancel"){mgrEdit="";mgrPaint();return}
+  if(a==="delete"&&!confirm(`Delete "${k.name}" by ${k.by} for good? This can't be undone. (🙈 Hide keeps it and can bring it back.)`))return;
+  b.disabled=true; try{await mgrDo(k,a); mgrPaint(); mgrSay(`✓ ${{hide:"Hidden",unhide:"Back in the gallery",feature:k.featured?"Featured":"Unfeatured",delete:"Deleted"}[a]||"Done"}: ${k.name}`);}catch(err){b.disabled=false; mgrSay(err.message);}});
+$("mgr").addEventListener("submit",async e=>{const f=e.target.closest("[data-mform]"); if(!f)return; e.preventDefault(); const it=f.closest("[data-mid]"), k=mgrList.find(x=>x.id===it.dataset.mid); if(!k)return;
+  const d=new FormData(f); try{await mgrDo(k,"edit",{name:d.get("name"),by:d.get("by"),vintage:!!d.get("vintage"),era:d.get("era"),from:d.get("from")}); mgrEdit=""; mgrPaint(); mgrSay("✓ Saved: "+k.name);}catch(err){mgrSay(err.message);}});
+$("mgr").addEventListener("change",async e=>{const inp=e.target.closest("[data-mrep]"); if(!inp||!inp.files[0])return; const it=inp.closest("[data-mid]"), k=mgrList.find(x=>x.id===it.dataset.mid); if(!k)return;
+  try{mgrSay("Uploading the new picture…"); const data=await fitPic(inp.files[0],k.park); await mgrDo(k,"replace",{image:data}); mgrPaint(); mgrSay("✓ New picture for "+k.name+".");}catch(err){mgrSay(err.message);}});
 modBar();
 // ---------- 📤 share ----------
 $("s-park").innerHTML=Object.entries(PARKS).map(([v,n])=>`<option value="${v}">${esc(n)}</option>`).join("");
