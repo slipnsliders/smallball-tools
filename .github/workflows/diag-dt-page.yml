@@ -16,13 +16,14 @@ jobs:
           UA="SmallBall-Tools diag (github.com/slipnsliders/smallball-tools)"
           curl -sSL -A "$UA" https://play.smallball.com/training -o training.html
           curl -sSL -A "$UA" https://play.smallball.com/ -o index.html
-          grep -hoE '(src|href)="[^"]+\.(js|css)[^"]*"' training.html index.html | sed -E 's/^(src|href)="//; s/"$//' | sort -u > assets.txt
+          curl -sSL -A "$UA" "https://play.smallball.com/training?watch=17209" -o watch.html
+          grep -hoE '(src|href)="[^"]+\.(js|css)[^"]*"' training.html index.html watch.html | sed -E 's/^(src|href)="//; s/"$//' | sort -u > assets.txt
           cat assets.txt
           i=0; while read -r u; do i=$((i+1)); case "$u" in http*) url="$u";; /*) url="https://play.smallball.com$u";; *) url="https://play.smallball.com/$u";; esac
             f=$(echo "$u" | sed -E 's#[^A-Za-z0-9._-]+#_#g' | cut -c1-120); curl -sSL -A "$UA" "$url" -o "a_${i}_$f" || true; done < assets.txt
-          for u in /game/reels.617f949de3ba.json /img/dt-field.jpg /parks/2/art.jpg /parks/3/art.jpg /img/fonts/caveat-latin-500-normal.woff2; do f=$(echo "$u" | sed -E 's#^/##; s#/#__#g'); curl -sSL -A "$UA" "https://play.smallball.com$u" -o "f__$f" || true; done
+          for u in /img/dt-field.jpg; do f=$(echo "$u" | sed -E 's#^/##; s#/#__#g'); curl -sSL -A "$UA" "https://play.smallball.com$u" -o "f__$f" || true; done
           ls -la
       - name: Save the files on this throwaway branch
         run: |
-          mkdir -p diag2 && mv out/* diag2/ && git add diag2
+          mkdir -p diag3 && mv out/* diag3/ && git add diag3
           git -c user.name="diag robot" -c user.email="noreply@github.com" commit -qm "grab result (diagnostic)" && git push
