@@ -496,9 +496,12 @@
 
   // ---------- 🎰 the bet slip ----------
   // Small / Medium / Large presets: each viewer sets their own (kept in this browser)
+  const MAXBET = 500;   // the most Dingers on one bet (Slip, Dec 12); On Air enforces it too
   const PRE_DEF = { s: 10, m: 25, l: 50 }, PRE_N = { s: "Small", m: "Medium", l: "Large" };
   let PRE = PRE_DEF; try { PRE = Object.assign({}, PRE_DEF, JSON.parse(LS.get(K.pre, "{}")) || {}); } catch (_) {}
   const SLIP = { pick: "", amt: LS.get(K.amt, String(PRE.m)), edit: false };
+  if (Number(SLIP.amt) > MAXBET) SLIP.amt = String(MAXBET);
+  for (const k in PRE) if (Number(PRE[k]) > MAXBET) PRE[k] = MAXBET;
   const preOf = (a) => Object.keys(PRE_N).find((k) => String(PRE[k]) === a) || "";
   function slipCmd() { const p = SLIP.pick, a = SLIP.amt; return p && a ? `!bet ${p} ${a}` : ""; }
   function goLabel() { const p = SLIP.pick, a = SLIP.amt; if (!p) return "Pick a number"; if (!a) return "Pick an amount"; return `${live() ? "Bet" : "Copy bet:"} ${a === "half" ? "half my Dingers" : a + " Dingers"} on #${p}`; }
@@ -516,7 +519,7 @@
       <input type="range" id="amtr" min="0" max="${AMT_STEPS.length - 1}" step="1" value="${stepIdx(SLIP.amt === "half" ? 0 : SLIP.amt)}" aria-label="Slide for more or fewer Dingers">
       <div class="plus"><button data-plus="10">+10</button><button data-plus="50">+50</button><button data-plus="100">+100</button><button data-plus="1000">+1,000</button></div>
       <button class="go" id="go" ${slipCmd() ? "" : "disabled"}>${esc(goLabel())}</button>
-      <p class="note" id="gonote">${slipCmd() ? `${live() ? "Sends" : "Copies"} <b>${esc(slipCmd())}</b>${live() ? " to chat as you." : ". Paste it in chat."} A new bet on the same line replaces your old one.` : "Up to half your Dingers on one bet. Everyone starts with 100."}</p>
+      <p class="note" id="gonote">${slipCmd() ? `${live() ? "Sends" : "Copies"} <b>${esc(slipCmd())}</b>${live() ? " to chat as you." : ". Paste it in chat."} A new bet on the same line replaces your old one.` : "Up to half your Dingers on one bet, 500 at most. Everyone starts with 100."}</p>
       <div class="quick">
         <button data-c="!dingers">💰 My Dingers<small>Your balance, on stream</small></button>
         <button data-c="!odds">📋 Open bets<small>The lines and odds</small></button>
@@ -543,7 +546,7 @@
     const r = $("amtr"); if (r && document.activeElement !== r && (PIPW ? PIPW.document.activeElement !== r : true)) r.value = stepIdx(SLIP.amt === "half" ? 0 : SLIP.amt);
     const qa = $("qamt"); if (qa) qa.textContent = amtWord();
     const g = $("go"); if (g) { g.disabled = !slipCmd(); g.textContent = goLabel(); }
-    const n = $("gonote"); if (n) n.innerHTML = slipCmd() ? `${live() ? "Sends" : "Copies"} <b>${esc(slipCmd())}</b>${live() ? " to chat as you." : ". Paste it in chat."} A new bet on the same line replaces your old one.` : "Up to half your Dingers on one bet. Everyone starts with 100.";
+    const n = $("gonote"); if (n) n.innerHTML = slipCmd() ? `${live() ? "Sends" : "Copies"} <b>${esc(slipCmd())}</b>${live() ? " to chat as you." : ". Paste it in chat."} A new bet on the same line replaces your old one.` : "Up to half your Dingers on one bet, 500 at most. Everyone starts with 100.";
   }
 
   // ---------- 💬 chat: read with Twitch's anonymous chat socket; send with the sign-in ----------
@@ -682,7 +685,7 @@
   }
   // ---------- ⚡ Quick Bet: one tap on a pick bets your amount right away (with Undo); off = tap a pick, then fine-tune below ----------
   let QUICK = LS.get(K.quick, "1") !== "0";
-  const AMT_STEPS = [1, 2, 3, 5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 125, 150, 200, 250, 300, 400, 500, 600, 750, 1000, 1250, 1500, 2000, 2500, 3000, 4000, 5000, 7500, 10000, 15000, 20000, 25000, 50000, 100000];
+  const AMT_STEPS = [1, 2, 3, 5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 125, 150, 200, 250, 300, 400, 500];
   const stepIdx = (a) => { const n = Number(a) || 0; let i = 0; while (i < AMT_STEPS.length - 1 && AMT_STEPS[i + 1] <= n) i++; return i; };
   const amtWord = () => SLIP.amt === "half" ? "half your Dingers" : (SLIP.amt || PRE.m) + " Dingers";
   function quickBet(p, name) {
@@ -1352,7 +1355,7 @@
     if (b.dataset.amt) { SLIP.amt = b.dataset.amt; LS.set(K.amt, SLIP.amt); slipPaint(); return; }
     if (b.dataset.step) {   // − / +: steps of 5 (1 under 10), from the amount showing
       const cur = SLIP.amt === "half" ? 0 : Number(SLIP.amt) || 0, d = Number(b.dataset.step), st = cur + d < 10 || (cur <= 10 && d < 0) ? 1 : 5;
-      SLIP.amt = String(Math.max(1, Math.min(999999, (d > 0 ? Math.floor(cur / st) * st + st : Math.ceil(cur / st) * st - st)))); LS.set(K.amt, SLIP.amt); slipPaint(); return; }
+      SLIP.amt = String(Math.max(1, Math.min(MAXBET, (d > 0 ? Math.floor(cur / st) * st + st : Math.ceil(cur / st) * st - st)))); LS.set(K.amt, SLIP.amt); slipPaint(); return; }
     if (b.dataset.lbm) { LS.set(K.lbm, b.dataset.lbm); document.querySelectorAll("#lbbet, #lbgame").forEach((x) => (x.innerHTML = topHtml())); if (TAB === "game") livePaint(); return; }
     if (b.dataset.fn) { FANF.n = Number(b.dataset.fn) || 3; b.parentNode.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); return; }
     if (b.dataset.fopp) { FANF.opp = b.dataset.fopp; const i = $("fopp"); if (i) i.value = FANF.opp; const g = $("fanchb"); if (g) g.disabled = false; return; }
@@ -1385,7 +1388,7 @@
     if (a === "folno") { LS.set(K.fol, String(Date.now())); twxPaint(); return; }
     if (a === "split") { SPLIT = !SPLIT; LS.set(K.split, SPLIT ? "1" : "0"); splitSet(); toast(SPLIT ? "⇅ Chat now sits under the bets" : "Chat back on its own tab"); return; }
     if (a === "sheet") { const on = document.body.classList.toggle("sheet"); b.textContent = on ? "✕ Close" : "🎰 Bet"; b.setAttribute("aria-expanded", on); return; }
-    if (b.dataset.plus) { const cur = SLIP.amt === "half" ? 0 : Number(SLIP.amt) || 0; SLIP.amt = String(Math.min(999999, cur + Number(b.dataset.plus))); LS.set(K.amt, SLIP.amt); slipPaint(); return; }
+    if (b.dataset.plus) { const cur = SLIP.amt === "half" ? 0 : Number(SLIP.amt) || 0; SLIP.amt = String(Math.min(MAXBET, cur + Number(b.dataset.plus))); LS.set(K.amt, SLIP.amt); slipPaint(); return; }
     if (a === "quick") { QUICK = !QUICK; LS.set(K.quick, QUICK ? "1" : "0"); livePaint(); toast(QUICK ? "⚡ Quick Bet on: one tap bets" : "Quick Bet off: tap a pick, then fine-tune"); return; }
     if (a === "undo") { send("!unbet").then((ok) => { if (ok) toast("↩ Bet taken back"); }); return; }
     if (b.dataset.mmode) { MMODE = b.dataset.mmode; LS.set(K.mmode, MMODE); paint(); $("main").scrollTop = 0; return; }
@@ -1426,9 +1429,9 @@
     if (t.id === "gidx") { REQ.id = t.value; const g = $("reqgo"); if (g) g.disabled = !gidOf(REQ.id); return; }
     if (t.id === "clubx") { LS.set(K.club, t.value.replace(/\s+/g, " ").trim()); const rl = $("reqlist"); if (rl) rl.innerHTML = reqList(); return; }
     if (t.id === "pickx") { t.value = t.value.replace(/\D/g, ""); SLIP.pick = t.value.replace(/^0+/, ""); slipPaint(); }
-    if (t.id === "amtx") { t.value = t.value.replace(/\D/g, ""); SLIP.amt = t.value.replace(/^0+/, ""); if (SLIP.amt) LS.set(K.amt, SLIP.amt); slipPaint(); }
+    if (t.id === "amtx") { t.value = t.value.replace(/\D/g, ""); if (Number(t.value) > MAXBET) t.value = String(MAXBET); SLIP.amt = t.value.replace(/^0+/, ""); if (SLIP.amt) LS.set(K.amt, SLIP.amt); slipPaint(); }
     if (t.dataset.pre) {   // editing a preset: save it as you type, and use it for this bet
-      t.value = t.value.replace(/\D/g, ""); const n = Number(t.value.replace(/^0+/, "")); if (!n) return;
+      t.value = t.value.replace(/\D/g, ""); if (Number(t.value) > MAXBET) t.value = String(MAXBET); const n = Number(t.value.replace(/^0+/, "")); if (!n) return;
       const was = String(PRE[t.dataset.pre]); PRE[t.dataset.pre] = n; LS.set(K.pre, JSON.stringify(PRE));
       const btn = APP.querySelector(`[data-pk="${t.dataset.pre}"]`); if (btn) { btn.dataset.amt = String(n); btn.lastChild.textContent = String(n); }
       if (SLIP.amt === was || !SLIP.amt) { SLIP.amt = String(n); LS.set(K.amt, SLIP.amt); }
