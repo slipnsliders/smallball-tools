@@ -670,6 +670,7 @@ async function logoButton(i, env, id) {
 //                            list (every player-made skin, hidden ones too) · hide / unhide (out of / back in the
 //                            gallery and the Club Kit) · feature (toggle) · edit { name, by, vintage, era, from } ·
 //                            replace { image } (a new picture, same park size, JPG/PNG checked like a share) · delete
+//                            The maker can also edit / replace / delete their own skin with { id, token } instead of the key.
 //   POST /skins/delete       { id, token }   the maker deletes their own skin. submit answers with a one-time token
 //                            the sharer's browser keeps (sbx-skin-mine); only its SHA-256 is stored, under skin:own:<id>
 const SKIN_SIZE = { 2: [800, 600], 3: [671, 561], 4: [700, 600], 5: [800, 600], 6: [800, 600], 7: [800, 600], 8: [800, 600],
@@ -788,8 +789,14 @@ async function skinRoute(req, env, ctx, url) {
   }
   if (req.method === 'POST' && p === '/skins/admin') {   // 🛠 mods only (the bot key)
     const o = await req.json().catch(() => ({}));
-    if (!env.SHARED_SECRET || String(o.key || '') !== env.SHARED_SECRET) return out({ error: 'not allowed' }, 403);
     const act = String(o.action || ''), id = String(o.id || '');
+    const isMod = !!env.SHARED_SECRET && String(o.key || '') === env.SHARED_SECRET;
+    // ✏️ a maker can edit, re-picture or delete their own skin with the token their browser got at share time
+    let isOwner = false;
+    if (!isMod && ['edit', 'replace', 'delete'].includes(act) && /^[a-z0-9-]{4,60}$/.test(id) && /^[0-9a-f]{36}$/.test(String(o.token || ''))) {
+      const want = await kv.get('skin:own:' + id); isOwner = !!want && want === await skinHash(String(o.token));
+    }
+    if (!isMod && !isOwner) return out({ error: o.token ? 'Only the browser that shared this skin can change it. Ask a mod.' : 'not allowed' }, 403);
     if (act === 'list') return out({ ok: true, skins: await skinIndex(env) });
     if (!/^[a-z0-9-]{4,60}$/.test(id)) return out({ error: 'Which skin?' }, 400);
     if (act === 'delete') { if (typeof caches !== 'undefined') for (const e of ['jpg', 'png']) ctx.waitUntil(caches.default.delete(url.origin + '/skins/' + id + '.' + e).catch(() => {})); return out({ ok: true, result: await removeSkin(env, id) }); }
@@ -801,7 +808,7 @@ async function skinRoute(req, env, ctx, url) {
       const name = skinClean(o.name, 40), by = skinClean(o.by, 30);
       if (name.length < 2 || by.length < 2) return out({ error: 'A name and a maker, please (2 letters or more).' }, 400);
       s.name = name; s.by = by;
-      if (o.vintage) { s.vintage = true; s.era = skinClean(o.era, 20); s.from = skinClean(o.from, 30); } else { delete s.vintage; delete s.era; delete s.from; }
+      if (isMod || 'vintage' in o) { if (o.vintage) { s.vintage = true; s.era = skinClean(o.era, 20); s.from = skinClean(o.from, 30); } else { delete s.vintage; delete s.era; delete s.from; } }
     } else if (act === 'replace') {
       const b64 = String(o.image || '').replace(/^data:image\/(jpeg|png);base64,/, '');
       if (b64.length > SKIN_MAX * 1.4) return out({ error: 'That picture is too big (1.5 MB at most).' }, 413);
