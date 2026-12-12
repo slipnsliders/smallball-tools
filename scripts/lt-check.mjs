@@ -4,7 +4,8 @@ const H = { Accept: "application/json", Cookie: COOKIE, "User-Agent": "SmallBall
 const j = async (p) => { const r = await fetch(BASE + p, { headers: H }); return r.ok ? r.json() : { err: r.status }; };
 const ex = await j("/explorer/teams?sort=id&dir=asc&page=0&size=200&set=all&status=active");
 const rows = (ex.rows || []).slice(0, 200);
-const pick = rows.filter((_, i) => i % 7 === 0).slice(0, 25);
+const pick = [654, 55139, 579368].map((id) => rows.find((r) => r.team_id === id) || { team_id: id }).concat(rows.filter((_, i) => i % 9 === 0).slice(0, 20));
+for (const id of [654, 55139, 579368]) { const e = await j(`/explorer/teams?sort=id&dir=asc&page=0&size=10&set=all&status=active&q=${id}`); console.log('explorer q', id, JSON.stringify((e.rows || []).filter((r) => r.team_id === id).map((r) => r.last_trained_at))); }
 let same = 0, diff = 0;
 for (const r of pick) {
   const p = await j(`/teams/${r.team_id}/profile`);
