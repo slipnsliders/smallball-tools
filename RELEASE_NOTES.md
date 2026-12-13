@@ -15,7 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- Nothing yet.
+- 📺 **Gentler SBSN live reminder** (Club Kit 1.163.0 and the website): the big LIVE pop-up is now a small card that slides in from the right edge, tucks itself away after 20 seconds, and comes back at most once every 6 hours while SBSN is live.
 
 ## December 13, 2026 (📋 Box score on top) · Club Kit 1.162.0
 
