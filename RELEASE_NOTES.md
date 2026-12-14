@@ -23,6 +23,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🔔 **Phone alerts:** tap **📲 Turn on alerts on this phone**, then pick for each alert (🔔 match opens, ⚾ On Deck, ⚔ Challenged, 📦 final scores, 🔋 TP) whether it comes by 📧 email, 📲 phone, or both. Emails keep working exactly as before unless you untick them.
 - 🔋 **TP alerts:** pick a mark (50%, 75%, 90% or full) and which clubs, and you'll get one alert when a club's team TP gets there, so you know it's time to train. Checked every 30 minutes.
 - 🏆 **ProLeague fixtures in Due Up:** each club in a ProLeague shows its next fixture still to play, with ▶ Play and how many are left.
+- 🎯 **A good match pick in Due Up:** for each BigLeague club, a random club at the same stars whose owner played in the last 3 days, with ▶ Play.
 - 🤖 Needs the new bot file pasted once (discord-bot/README step 16). Tournament Central 3.62 deploys by itself.
 
 ## December 14, 2026 (✕ No big red ✕ in the Deluxe Trainer) · Club Kit 1.192.1
