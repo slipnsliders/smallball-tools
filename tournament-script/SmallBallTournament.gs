@@ -2705,6 +2705,7 @@ const watchUrl_ = (gid) => 'https://play.smallball.com/training?watch=' + gid;
 // is (NEXT_AT) and goes straight back to sleep until then. Reading one script property costs almost nothing.
 // The one-minute clock: each tournament in turn (a sleeping one costs one property read).
 function tick() {
+  try { forfeitOnce348_(); } catch (e) { try { log_('system', 'ERROR (forfeit clean-up)', String(e && e.stack || e)); } catch (x) { } }
   try { cenCalOnce_(); } catch (e) { try { log_('system', 'ERROR (Cen-Cal add)', String(e && e.stack || e)); } catch (x) { } }
   try { setupMinors_(); } catch (e) { try { log_('system', 'ERROR (Minor League setup)', String(e && e.stack || e)); } catch (x) { } }
   slots_().forEach((sl) => { try { withSlot_(sl, tickOne_); } catch (e) { try { withSlot_(sl, () => log_('system', 'ERROR (clock)', String(e && e.stack || e))); } catch (x) { } } });
@@ -3882,6 +3883,26 @@ function adminMoveClub() {
 // 🌱 One-time setup (Nov 29): the SBTC Slow Pitch Minor League (6★ and under) beside the weekly Slow Pitch, posting
 // to the same 🐢・slow-pitch channel (same webhook), same times and format, weekly, with its sign-up card posted.
 // Then every club of 6★ or under in the main Slow Pitch moves over. Runs once (MINORS_SETUP), on the first tick.
+// 🚫 One-time (v3.48, Slip's OK): Minor League #4 reopened on Dec 13 before the carry-over check existed, so the clubs that
+// forfeited in Minor League #3 were carried in. They come out now (they can /signup again), with one note in Discord.
+// From #3's bracket: Akatsuki 88146 (no-show + skipped twice), Mist 504 (no-show + skipped), Powhatan 1414 and
+// Grove City 561150 (no-show, neither played). Stars are fixed by the live star check, not here.
+function forfeitOnce348_() {
+  const pr = PropertiesService['getScriptProperties'](); if (pr.getProperty('FORFEIT_V348')) return;
+  pr.setProperty('FORFEIT_V348', String(Date.now()));   // first, so it never runs twice
+  const ids = ['88146', '504', '1414', '561150'];
+  const minor = slots_().find((sl) => withSlot_(sl, () => { const X = cfg_(), cl = when_(X.SIGNUP_CLOSE, X);
+    return /minor/i.test(norm_(X.TOURNEY_NAME)) && !stateGet_() && !(cl && Date.now() >= cl); }));
+  if (minor === undefined) { log_('system', 'Forfeit clean-up skipped', 'no Minor League taking sign-ups'); return; }
+  withSlot_(minor, () => {
+    const C = cfg_(), et = entrants_(), out = et.rows.filter((r) => r.Status !== 'Withdrawn' && ids.indexOf(norm_(r.ClubID)) >= 0);
+    if (!out.length) return;
+    out.forEach((r) => { r.Status = 'Withdrawn'; writeRow_(et, r); log_(lc_(r.Email), '🚫 Not carried over', norm_(r.Club) + ' (' + norm_(r.ClubID) + '): forfeited in the last Minor League'); });
+    post_('🚫 **' + esc_(C.TOURNEY_NAME) + ' · carry-over check**\nThese clubs forfeited a match last time, so they aren\'t carried into this one:\n' + out.map((r) => '• ' + tag_(r) + ' · ' + clubTxt_(r)).join('\n') +
+      '\n-# From now on, forfeits and stars are checked every time the weekly sign-ups reopen. Ready to play every game? `/signup` to come back in.' + linksLine_(C));
+    snapshot_();
+  });
+}
 // 🌱 One-time (v2.99): Cen-Cal Gophers (1041, 2.8★) snuck into this week's main Slow Pitch; it also gets signed up
 // for the next Minor League (copied from its main sign-up), with a note in Discord.
 function cenCalOnce_() {
