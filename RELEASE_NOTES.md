@@ -8,7 +8,7 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.192.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.60 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.61 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.89 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
@@ -16,6 +16,13 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 14, 2026 (🔔 SmallBall.club alerts app: phone alerts + 🔋 TP alerts) · Tournament Central 3.61
+
+- 📲 **The alerts page is now an app for your phone:** open **smallball.club/alerts** (or smallball.club/app), add it to your Home Screen, and the **SB Alerts** icon opens straight to your **⚡ Due Up** games with ▶ Play buttons, a big **⚾ Open SmallBall** button, your recent alerts and every alert setting in one spot. iPhone needs iOS 16.4 or newer and the Home Screen step; Android and computers work in the browser too.
+- 🔔 **Phone alerts:** tap **📲 Turn on alerts on this phone**, then pick for each alert (🔔 match opens, ⚾ On Deck, ⚔ Challenged, 📦 final scores, 🔋 TP) whether it comes by 📧 email, 📲 phone, or both. Emails keep working exactly as before unless you untick them.
+- 🔋 **TP alerts:** pick a mark (50%, 75%, 90% or full) and which clubs, and you'll get one alert when a club's team TP gets there, so you know it's time to train. Checked every 30 minutes.
+- 🤖 Needs the new bot file pasted once (discord-bot/README step 16). Tournament Central 3.61 deploys by itself.
 
 ## December 14, 2026 (✕ No big red ✕ in the Deluxe Trainer) · Club Kit 1.192.1
 
