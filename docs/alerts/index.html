@@ -41,10 +41,20 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .openbar{position:fixed;left:0;right:0;bottom:0;z-index:50;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(11,20,40,0),#0b1428 30%);display:flex;justify-content:center}
 .openbar a{display:block;width:100%;max-width:532px;text-align:center;background:#c8102e;color:#fff;text-decoration:none;font:800 19px/1 Barlow,system-ui,sans-serif;padding:16px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
 html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-area-inset-top))}html.app .kick{display:none}
-.due{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--edge)}.due:first-of-type{border-top:0}
-.due .t{flex:1;min-width:0}.due b{display:block}.due span{color:var(--muted);font-size:14px}
-.due a.play{background:#c8102e;color:#fff;text-decoration:none;font-weight:800;padding:9px 14px;border-radius:999px;white-space:nowrap}
-.due a.go2{color:var(--gold);font-size:14px;white-space:nowrap}
+.sechead{display:flex;align-items:center;gap:8px;margin:0 0 10px}.sechead h2{margin:0}.cnt{background:#c8102e;color:#fff;border-radius:999px;font:800 13px/1 Barlow,system-ui,sans-serif;padding:5px 9px}.cnt.dim{background:#15264a;color:var(--muted);border:1px solid var(--edge)}
+.due{display:flex;gap:12px;align-items:flex-start;background:#0b1730;border:1px solid var(--edge);border-left:4px solid #c8102e;border-radius:12px;padding:12px;margin:0 0 10px}
+.due.deck{border-left-color:#3b5998;background:#0d1a35}
+.due .ic{flex:0 0 38px;height:38px;border-radius:50%;background:#15264a;display:flex;align-items:center;justify-content:center;font-size:20px}
+.due .t{flex:1;min-width:0}
+.due .ev{font:700 12px/1.25 Barlow,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin:1px 0 3px}
+.due .ln{font-weight:700;font-size:16px;line-height:1.3;margin:0 0 6px;overflow-wrap:anywhere}
+.due .ln small{display:block;font-weight:500;color:var(--muted);font-size:14px}
+.due .ft{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.due .dl{display:inline-flex;align-items:center;gap:4px;background:#15264a;border-radius:999px;padding:4px 9px;font-size:13px;color:var(--muted);white-space:nowrap}.due .dl b{color:var(--ink)}
+.due .dl.hot{background:#4a1020;color:#ffb4b4}.due .dl.hot b{color:#fff}.due .dl.warm{background:#3a2a00;color:#ffd75e}.due .dl.warm b{color:#fff3c4}
+.due a.play{background:#c8102e;color:#fff;text-decoration:none;font-weight:800;padding:8px 14px;border-radius:999px;white-space:nowrap;margin-left:auto}
+.due a.go2{color:var(--gold);font-size:14px;font-weight:700;white-space:nowrap;text-decoration:none;margin-left:auto}
+.deckhead{display:flex;align-items:center;gap:8px;margin:16px 0 10px;font:800 17px/1.2 Barlow,system-ui,sans-serif}
 .way{width:100%;border-collapse:collapse;font-size:15px}.way td{padding:8px 4px;border-top:1px solid var(--edge)}.way td.c{text-align:center;width:64px}.way input{width:22px;height:22px}
 .way tr.h td{border-top:0;color:var(--gold);font-weight:700;font-size:14px}
 .steps{margin:6px 0 0;padding-left:22px}.steps li{margin:6px 0}
@@ -90,9 +100,9 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
 </div>
 
 <div id="v-me" hidden>
-  <div class="card" id="c-due"><h2>⚡ Due Up</h2>
+  <div class="card" id="c-due"><div class="sechead"><h2>⚡ Due Up</h2><span class="cnt" id="due-n" hidden></span></div>
     <div id="due-list"><p class="muted" style="margin:0">Checking your games…</p></div>
-    <div id="deck-wrap" hidden><label style="margin-top:12px">⚾ On deck</label><div id="deck-list"></div></div>
+    <div id="deck-wrap" hidden><div class="deckhead">⚾ On Deck <span class="cnt dim" id="deck-n"></span></div><div id="deck-list"></div></div>
   </div>
   <div class="card" id="c-phone"><h2>📲 Phone alerts</h2>
     <p class="muted" id="ph-state" style="margin:0 0 6px"></p>
@@ -235,15 +245,23 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
       .then(function (o) { if (!o || !o.ok) { if (err) err.textContent = (o && o.error) || 'That didn\'t work. Try again.'; return null; } return o; })
       .catch(function () { if (err) err.textContent = 'Couldn\'t reach SmallBall.club. Try again in a minute.'; return null; });
   }
+  // One game as a small card: icon · event (gold caps) · the matchup in big type, any extra on its own line · a time chip + ▶ Play.
+  function left(ms) { var m = Math.round((ms - Date.now()) / 60000); if (m <= 0) return 'now'; if (m < 60) return m + ' min'; var h = Math.round(m / 60); return h < 48 ? h + 'h' : Math.round(h / 24) + 'd'; }
   function dueRow(x, play) {
-    var p = play && safeUrl(x.play), u = safeUrl(x.url);
-    return '<div class="due"><div class="t"><b>' + esc(x.ev) + '</b><span>' + esc(x.line) + (x.by ? ' · by ' + esc(when(x.by)) : '') + '</span></div>' +
-      (p ? '<a class="play" href="' + esc(p) + '" target="_blank" rel="noopener">▶ Play</a>' : u ? '<a class="go2" href="' + esc(u) + '" target="_blank" rel="noopener">Open</a>' : '') + '</div>';
+    var p = play && safeUrl(x.play), u = safeUrl(x.url), ev = String(x.ev || ''), mi = /^([^A-Za-z0-9]+?)\s+(.*)$/.exec(ev), icon = mi ? mi[1] : '⚾', name = mi ? mi[2] : ev;
+    var parts = String(x.line || '').split(' · '), main = parts.slice(0, 2).join(' · '), more = parts.slice(2).join(' · ');
+    var hrs = x.by ? (x.by - Date.now()) / 3600000 : 99, heat = play && hrs < 3 ? ' hot' : play && hrs < 12 ? ' warm' : '';
+    var today = x.by && new Date(x.by).toDateString() === new Date().toDateString(), at = !x.by ? '' : today ? new Date(x.by).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : when(x.by);
+    var chip = x.by ? '<span class="dl' + heat + '">' + (play ? '⏰ <b>' + esc(left(x.by)) + ' left</b>' : '⏳ <b>in ' + esc(left(x.by)) + '</b>') + ' · ' + esc(at) + '</span>' : '';
+    return '<div class="due' + (play ? '' : ' deck') + '"><div class="ic">' + esc(icon) + '</div><div class="t"><div class="ev">' + esc(name) + '</div>' +
+      '<div class="ln">' + esc(main) + (more ? '<small>' + esc(more) + '</small>' : '') + '</div><div class="ft">' + chip +
+      (p ? '<a class="play" href="' + esc(p) + '" target="_blank" rel="noopener">▶ Play</a>' : u ? '<a class="go2" href="' + esc(u) + '" target="_blank" rel="noopener">Open ›</a>' : '') + '</div></div></div>';
   }
   function loadDue() {
     api({ do: 'due', email: ME.e, k: ME.k }, null, null).then(function (o) {
       if (!o) { $('due-list').innerHTML = '<p class="muted" style="margin:0">Couldn\'t load your games right now. Pull down to try again.</p>'; return; }
       $('due-list').innerHTML = o.due && o.due.length ? o.due.map(function (x) { return dueRow(x, true); }).join('') : '<p class="muted" style="margin:0">✅ Nothing due right now for the clubs ticked under ⚡ Games due.</p>';
+      var dn = (o.due || []).length; $('due-n').hidden = !dn; $('due-n').textContent = dn; $('deck-n').textContent = (o.deck || []).length;
       $('deck-wrap').hidden = !(o.deck && o.deck.length); $('deck-list').innerHTML = (o.deck || []).slice(0, 8).map(function (x) { return dueRow(x, false); }).join('');
       try { if (navigator.setAppBadge && STANDALONE) { var n = (o.due || []).length; if (n) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch (x) { }
     });
