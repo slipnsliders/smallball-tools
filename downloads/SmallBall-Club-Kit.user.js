@@ -4307,7 +4307,7 @@ const SBX_MOBILE = true;
   }
   function openAlertsWizard(ids) {
     ids = ids || [...ownIds()].slice(0, 10);
-    const W = { step: 0, want: "dcfmt", ways: "ep", tp: 90, clubs: ids.slice(), em: "" };
+    const W = { step: 0, want: "dcfmt", ways: "ep", tp: 60, clubs: ids.slice(), em: "" };
     const OPTS = [["d", "⚡ <b>Games due</b>", "On Deck: once a day when one of your clubs has a tournament, Hill, league or ProLeague game to start, with ▶ Play"],
       ["c", "⚔ <b>Challenged</b>", "the moment another club starts a game against yours, with a 📺 Watch link"],
       ["f", "📦 <b>Final scores</b>", "the final score and box score once your game has aired"],
@@ -4334,7 +4334,7 @@ const SBX_MOBILE = true;
       } else if (W.step === 1) {
         h3.textContent = "1 · What do you want to hear about?";
         h += OPTS.map((o) => '<label class="alw-o"><input type="checkbox" data-w="' + o[0] + '"' + (W.want.indexOf(o[0]) >= 0 ? " checked" : "") + "><span>" + o[1] + '<br><span class="muted">' + o[2] + "</span></span></label>").join("") +
-          '<div id="alw-tp" style="margin:8px 0 0' + (W.want.indexOf("t") < 0 ? ";display:none" : "") + '">🔋 Alert me at <select data-tp class="alw-in" style="width:auto;display:inline-block;margin:0 4px">' + [50, 75, 90, 100].map((v) => '<option value="' + v + '"' + (v === W.tp ? " selected" : "") + ">" + (v === 100 ? "full" : v + "%") + "</option>").join("") + "</select> team TP</div>" +
+          '<div id="alw-tp" style="margin:8px 0 0' + (W.want.indexOf("t") < 0 ? ";display:none" : "") + '">🔋 Alert me at <select data-tp class="alw-in" style="width:auto;display:inline-block;margin:0 4px">' + [50, 60, 75, 90, 100].map((v) => '<option value="' + v + '"' + (v === W.tp ? " selected" : "") + ">" + (v === 100 ? "full" : v + "%") + "</option>").join("") + "</select> team TP</div>" +
           '<p style="margin:12px 0 4px"><b>For which clubs?</b></p><div>' + ids.map((id) => '<label class="alw-o" style="padding:5px 0"><input type="checkbox" data-c="' + id + '"' + (W.clubs.indexOf(id) >= 0 ? " checked" : "") + "><span>" + esc(clubName(id) || "Club") + ' <span class="muted">· ' + id + "</span></span></label>").join("") + "</div>" +
           '<div class="acts"><button class="b" type="button" data-back>← Back</button><button class="b go" type="button" data-next>Next →</button></div><div class="msg" id="alw-msg"></div>';
       } else if (W.step === 2) {

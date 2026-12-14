@@ -115,7 +115,7 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
   </div>
   <div class="card" id="c-tp"><h2>🔋 TP alerts</h2>
     <p class="muted" style="margin:0 0 6px">An alert when a club's team TP fills up to your mark, so you know it's time to train. Checked every 30 minutes. Pick which clubs in the 🔋 column of the table below.</p>
-    <label for="s-tp">Alert me when team TP reaches</label><select id="s-tp"><option value="0">Off</option><option value="50">50% full</option><option value="75">75% full</option><option value="90">90% full</option><option value="100">100% (full)</option></select>
+    <label for="s-tp">Alert me when team TP reaches</label><select id="s-tp"><option value="0">Off</option><option value="50">50% full</option><option value="60">60% full (bench full, default)</option><option value="75">75% full</option><option value="90">90% full</option><option value="100">100% (full)</option></select>
     <div id="tp-seen" class="muted" style="font-size:14px;margin-top:8px"></div>
     <span class="ok" id="ok-tp"></span><div class="err" id="e-tp"></div>
   </div>
@@ -198,7 +198,7 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
         '<td style="text-align:center"><input type="checkbox" data-p="' + c + ':c"' + (P.c === 0 ? '' : ' checked') + ' style="width:auto"></td>' +
         '<td style="text-align:center"><input type="checkbox" data-p="' + c + ':t"' + (P.t === 0 ? '' : ' checked') + ' style="width:auto"></td></tr>'; }).join('');
     [].forEach.call($('me-prefs').querySelectorAll('input'), function (b) { b.onchange = function () { saveDeck('✓ Saved'); }; });
-    ME.push = o.push || ''; ME.noMail = o.noMail || ''; wayPaint(); $('s-tp').value = String(o.tpAt || 0); tpSeen(o.tpSeen || {});
+    ME.push = o.push || ''; ME.noMail = o.noMail || ''; wayPaint(); $('s-tp').value = String(o.tpAt != null ? o.tpAt : 60); tpSeen(o.tpSeen || {});
     if (!ME.loaded) { ME.loaded = 1; loadDue(); pushMe(); }
     if (WZ && !WZ.used) { WZ.used = 1; wzApply(); }
     $('me-clubs').innerHTML = o.clubs.map(function (c) { return '<span class="club">' + c + ' <button data-c="' + c + '" title="Remove">✕</button></span>'; }).join('');
@@ -335,7 +335,7 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
     $('t-on').checked = true; $('t-deck').checked = w.indexOf('d') >= 0; $('t-ru').checked = w.indexOf('r') >= 0;
     $('t-chal').checked = w.indexOf('c') >= 0 || w.indexOf('f') >= 0;
     [].forEach.call($('chal-mine').querySelectorAll('input'), function (b) { if (b.getAttribute('data-m') === 'f') b.checked = w.indexOf('f') >= 0; });
-    $('s-tp').value = String(w.indexOf('t') >= 0 ? (WZ.tp || 90) : 0);
+    $('s-tp').value = String(w.indexOf('t') >= 0 ? (WZ.tp || 60) : 0);
     var mine = 'mdcft'.split('').filter(function (k) { return w.indexOf(k) >= 0; }).join('');
     ME.push = phone ? mine : ''; ME.noMail = mail ? (w.indexOf('c') < 0 && w.indexOf('f') >= 0 ? 'c' : '') : 'mdcft';
     if (w.indexOf('c') < 0 && w.indexOf('f') >= 0) ME.push = ME.push.replace('c', '');
