@@ -200,6 +200,7 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
     [].forEach.call($('me-prefs').querySelectorAll('input'), function (b) { b.onchange = function () { saveDeck('✓ Saved'); }; });
     ME.push = o.push || ''; ME.noMail = o.noMail || ''; wayPaint(); $('s-tp').value = String(o.tpAt || 0); tpSeen(o.tpSeen || {});
     if (!ME.loaded) { ME.loaded = 1; loadDue(); pushMe(); }
+    if (WZ && !WZ.used) { WZ.used = 1; wzApply(); }
     $('me-clubs').innerHTML = o.clubs.map(function (c) { return '<span class="club">' + c + ' <button data-c="' + c + '" title="Remove">✕</button></span>'; }).join('');
     [].forEach.call($('me-clubs').querySelectorAll('button'), function (b) { b.onclick = function () { var left = ME.clubs.filter(function (c) { return c !== b.getAttribute('data-c'); }); save(left, $('t-on').checked, '✓ Removed'); }; });
   }
@@ -326,9 +327,28 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
   $('b-ptest').onclick = function () { var b = this; b.disabled = true; pcall('test', {}, $('e-ph')).then(function (o) { b.disabled = false; if (o) { $('ok-ph').textContent = '✓ Sent. It should buzz in a few seconds.'; setTimeout(pushMe, 4000); } }); };
   $('b-poff').onclick = function () { if (!ME.sub) return; var ep = ME.sub.endpoint; ME.sub.unsubscribe().then(function () { return pcall('unsub', { ep: ep }, $('e-ph')); }).then(function (o) { if (o) ME.devices = o.devices; $('ok-ph').textContent = '✓ Off on this phone'; phState(); }); };
   document.addEventListener('visibilitychange', function () { if (!document.hidden && ME && ME.e && ME.loaded) { loadDue(); pushMe(); } });   // fresh every time the app comes back up
+  // 🔔 Picks from the Club Kit's "Want alerts?" walk-through (#wz=1&want=…&ways=…&tp=…&em=…): kept for this tab, filled in,
+  // and saved once the player has confirmed their email code.
+  var WZ = null; try { WZ = JSON.parse(sessionStorage.getItem('sbx-wz') || 'null'); } catch (x) { }
+  function wzApply() {
+    var w = WZ.want || '', phone = /p/.test(WZ.ways || ''), mail = /e/.test(WZ.ways || 'e');
+    $('t-on').checked = true; $('t-deck').checked = w.indexOf('d') >= 0; $('t-ru').checked = w.indexOf('r') >= 0;
+    $('t-chal').checked = w.indexOf('c') >= 0 || w.indexOf('f') >= 0;
+    [].forEach.call($('chal-mine').querySelectorAll('input'), function (b) { if (b.getAttribute('data-m') === 'f') b.checked = w.indexOf('f') >= 0; });
+    $('s-tp').value = String(w.indexOf('t') >= 0 ? (WZ.tp || 90) : 0);
+    var mine = 'mdcft'.split('').filter(function (k) { return w.indexOf(k) >= 0; }).join('');
+    ME.push = phone ? mine : ''; ME.noMail = mail ? (w.indexOf('c') < 0 && w.indexOf('f') >= 0 ? 'c' : '') : 'mdcft';
+    if (w.indexOf('c') < 0 && w.indexOf('f') >= 0) ME.push = ME.push.replace('c', '');
+    if (w.indexOf('m') < 0 && ME.noMail.indexOf('m') < 0) ME.noMail += 'm';   // no match-open alerts: kept on (it's also the master switch) but sent nowhere
+    wayPaint(); saveDeck('✓ Your picks from the Club Kit are saved', 'way');
+    try { sessionStorage.removeItem('sbx-wz'); } catch (x) { }
+    if (phone) setTimeout(function () { $('c-phone').scrollIntoView({ behavior: 'smooth' }); $('ok-ph').textContent = STANDALONE ? 'Last step: tap 📲 Turn on alerts on this phone.' : 'Last step: on your phone, add this page to your Home Screen, open it from there and turn alerts on.'; }, 600);
+  }
   var h = {}; location.hash.replace(/^#/, '').split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) h[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
   var me = h.e && h.k ? { e: h.e, k: h.k } : null; if (!me) try { me = JSON.parse(localStorage.getItem('sbx-alerts-me') || 'null'); } catch (x) { }
-  show('new'); if (h.clubs) $('clubs').value = h.clubs.split(/[^\d]+/).filter(String).slice(0, 10).join(' ');   // the Club Kit's 📧 button fills in your clubs
+  if (h.wz) { WZ = { want: String(h.want || '').replace(/[^dcfmrt]/g, ''), ways: String(h.ways || 'e').replace(/[^ep]/g, '') || 'e', tp: Math.min(100, Number(h.tp) || 0) }; try { sessionStorage.setItem('sbx-wz', JSON.stringify(WZ)); } catch (x) { }  try { history.replaceState(null, '', location.pathname + location.search); } catch (x) { } }
+  show('new'); if (h.em) { $('email').value = h.em; $('email2').value = h.em; }
+  if (h.clubs) $('clubs').value = h.clubs.split(/[^\d]+/).filter(String).slice(0, 10).join(' ');   // the Club Kit's 📧 button fills in your clubs
   if (me && me.e && me.k) api({ do: h.unsub ? 'unsub' : 'me', email: me.e, k: me.k }, null, $('e-start')).then(function (o) { if (o) { paint(o); if (h.unsub) $('ok-me').textContent = '✓ Emails turned off'; } });
 })();
 </script>
