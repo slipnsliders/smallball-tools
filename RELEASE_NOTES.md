@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+## December 14, 2026 (⚔ Challenged emails) · Tournament Central 3.51
+
 - ⚔ **Challenged emails (Tournament Central 3.51):** turn them on at the [email alerts page](https://slipnsliders.github.io/smallball-tools/alerts/) and pick your clubs. When another club starts a game against one of yours, you get an email with a 📺 Watch it live link. Once the game has aired, the final score, line score, top hitters and home runs come as a reply in the same email thread, with a ▶ replay link.
 
 ## December 14, 2026 (⚾ On Deck emails) · Tournament Central 3.50
