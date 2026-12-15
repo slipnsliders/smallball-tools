@@ -16,6 +16,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🐞 **CFB Playoff: each quarter posts once** in Discord (it could post the same quarter again every few minutes). Tournament Central 3.82.
 - 📋 **Hill Feedback form** on SmallBall.club (smallball.club/hill/feedback/, 📋 Feedback tab on the Live Hold the Hill Leaderboard): season length, rules you like and like less, favorite and useless items, and votes on new item ideas. No sign-in; see how everyone voted after you send.
 - 📋 **Hill Feedback form: the 6 new items** (🛡️ Shield, 🩹 Bench Insurance, 🎲 Double or Nothing, 🎯 Called Shot, 🪤 Trap Card, 🚶 Intentional Walk) to vote 👍/👎 on, and every rule explained in full.
 - 🏈 **CFB Playoff posts can move to their own Discord channel** (Tournament Central 3.81): new menu item to pick the channel.
