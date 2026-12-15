@@ -28,7 +28,8 @@ async function load() {
     const d = { due: due.due || [], deck: due.deck || [], gm: due.gm || [], live: (live && live.ok && live.live) || [], at: Date.now() };
     d.quiet = await quiet();
     if (BIG) { const [res, H, ru] = await Promise.all([call("results"), board(), call("ru", "brief")]);   // 🔄 the large widget's panels
-      d.res = (res && res.ok && res.results) || []; d.hill = hillMine(H, (await call("me") || {}).clubs || []); d.ru = ru && ru.ok && ru.brief || null; }   // 🔁 each club's last 10 + quick links, in the rotation (Slip, Dec 14: "Rotate with those things even when stuff is due")
+      const myClubs = (await call("me") || {}).clubs || [];
+      d.res = (res && res.ok && res.results) || []; d.hill = hillMine(H, myClubs); d.ru = ru && ru.ok && ru.brief || null; d.mtl = await mtl(myClubs); }   // 🔁 each club's last 10 + quick links, in the rotation (Slip, Dec 14: "Rotate with those things even when stuff is due")
     fm.writeString(CACHE, JSON.stringify(d)); return d;
   }
   if (due && due.error) return { err: /sign in/i.test(due.error) ? "Sign in again in SB Alerts, then copy a new widget script." : due.error };
@@ -92,6 +93,26 @@ function hillMine(H, clubs) {
   });
   return out;
 }
+// 📋 Slip, Dec 15: "rotate in a Master Team List where an owner can have ALL his teams. Some folks … have like 15+": every club
+// of the owner(s) behind your alerts clubs, from the public Active Owners list (owners.json, kept 6 hours), not just the 10 on alerts.
+async function mtl(clubs) {
+  if (!clubs.length) return []; const F = fm.joinPath(fm.cacheDirectory(), "smallball-owners.json"); let O = null;
+  try { if (fm.fileExists(F) && Date.now() - fm.modificationDate(F).getTime() < 6 * 3600e3) O = JSON.parse(fm.readString(F)); } catch (e) { O = null; }
+  if (!O) { try { O = await new Request(SITE + "owners/owners.json").loadJSON(); fm.writeString(F, JSON.stringify(O)); } catch (e) { try { O = JSON.parse(fm.readString(F)); } catch (x) { return []; } } }
+  const want = {}; clubs.forEach((c) => { want[String(c)] = 1; }); const out = [], seen = {};
+  ((O && O.owners) || []).filter((o) => (o.teams || []).some((t) => want[String(t.id)])).forEach((o) => (o.teams || []).forEach((t) => { if (!seen[t.id]) { seen[t.id] = 1; out.push(t); } }));
+  return out.sort((a, b) => (Number(b.st) || 0) - (Number(a.st) || 0) || String(a.n).localeCompare(String(b.n)));
+}
+function panelMtl(b, D, page) {
+  const L = D.mtl, per = 9, pages = Math.ceil(L.length / per), pg = page % pages, ago = (u) => { if (!u) return ""; const h = (Date.now() / 1000 - u) / 3600; return h < 1 ? "now" : h < 24 ? Math.round(h) + "h" : Math.round(h / 24) + "d"; };
+  const hd = b.addStack(); txt(hd, L.length + " clubs" + (pages > 1 ? " · page " + (pg + 1) + " of " + pages : ""), 9.5, C.dim, "h"); hd.addSpacer(); txt(hd, "★   BIGLEAGUE   ACTIVE", 8, C.dim, "h");
+  L.slice(pg * per, pg * per + per).forEach((t) => {
+    const r = b.addStack(); r.backgroundColor = C.row; r.cornerRadius = 7; r.setPadding(3, 8, 3, 8); r.centerAlignContent(); r.url = link("https://play.smallball.com/?sbx_as=" + t.id);
+    txt(r, t.n || ("Club " + t.id), 11.5, C.text, "b", 1); r.addSpacer(4); txt(r, String(t.id), 8.5, C.dim, "s"); r.addSpacer();
+    const st = r.addStack(); st.setPadding(0, 5, 0, 5); st.cornerRadius = 5; st.backgroundColor = new Color("#3a2a00"); txt(st, (t.st || 0) + "★", 9.5, new Color("#ffd75e"), "h");
+    r.addSpacer(8); txt(r, t.big ? t.big[1] + "–" + t.big[2] : "—", 10.5, C.text, "h"); r.addSpacer(8); txt(r, ago(t.la || t.lt) || "—", 9.5, C.dim, "b");
+  });
+}
 function kicker(st, s, col) { txt(st, String(s).toUpperCase(), 8.5, col || C.gold, "h", 1); }
 function pbtn(st, label, url, bg) { const b = st.addStack(); b.backgroundColor = bg || new Color("#c8102e"); b.cornerRadius = 11; b.setPadding(4, 9, 4, 9); b.url = link(url); txt(b, label, 11, Color.white(), "h"); }
 function card(st, edge, k, m, sub, btn) {
@@ -150,11 +171,14 @@ async function bigBuild(w, img, D) {
   if ((D.res || []).length) P.push(["📦 Recent scores", panelRes]);
   if (D.ru && D.ru.lead) P.push(["☀ Morning Round-Up", panelRu]);
   if ((D.quiet || []).length || (D.gm || []).length) P.push(["🏟 Your clubs", panelClubs]);
+  if ((D.mtl || []).length) P.push(["📋 Master Team List", panelMtl]);
   if (!P.length) P.push(["😎 All quiet", (b) => txt(b, "Nothing due or live right now. 😎", 12, C.dim, "b")]);
   const TF = fm.joinPath(fm.cacheDirectory(), "smallball-turn.txt"); let n = 0; try { n = Number(fm.readString(TF)) || 0; } catch (e) { } if (config.runsInWidget) try { fm.writeString(TF, String(n + 1)); } catch (e) { }
   const due = P[0][1] === panelDue && P.length > 1, rest = due ? P.slice(1) : P, pick = due && n % 2 === 0 ? P[0] : rest[(due ? n >> 1 : n) % rest.length];
   strip(w, img, D); w.addSpacer(6); dots(w, P.length, P.indexOf(pick), pick[0]); w.addSpacer(6);
-  const b = w.addStack(); b.layoutVertically(); b.spacing = 5; pick[1](b, D);
+  const b = w.addStack(); b.layoutVertically(); b.spacing = pick[1] === panelMtl ? 3 : 5;
+  let mp = 0; if (pick[1] === panelMtl) { const MF = fm.joinPath(fm.cacheDirectory(), "smallball-mtl-page.txt"); try { mp = Number(fm.readString(MF)) || 0; } catch (e) { } if (config.runsInWidget) try { fm.writeString(MF, String(mp + 1)); } catch (e) { } }
+  pick[1](b, D, mp);
   w.addSpacer(); quick(w); return w;
 }
 function clubCard(st, q) {
