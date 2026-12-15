@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.219.1
+// @version      1.219.2
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.219.1";   // filled in by the build
+  const KIT_VERSION = "1.219.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -13297,7 +13297,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       "#sbx-chpage .ch-sbw>.sbx-chcard .m{font-size:clamp(16px,1.9vw,24px);margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sbx-chpage .ch-sbw>.sbx-chcard .up{font-size:12px;letter-spacing:.2em;margin:0 0 4px}#sbx-chpage .ch-sbw>.sbx-chcard small{margin-bottom:5px}" +
       "#sbx-chpage .ch-sbw>.sbx-chcard .t{margin-top:4px;font-size:12px}#sbx-chpage .ch-sbw>.sbx-chcard .ar{display:none}#sbx-chpage .ch-sbw>.sbx-chcard .cd{position:absolute;right:18px;top:50%;transform:translateY(-50%);margin:0;font-size:30px}" +
       "@media (max-width:820px){#sbx-chpage .ch-sbw{height:auto;min-height:60px}#sbx-chpage .ch-sbw .ch-sb{grid-template-columns:auto minmax(0,1fr)}#sbx-chpage .ch-sbw .sb-ls tbody th{min-width:0}#sbx-chpage .ch-strip{gap:8px}#sbx-chpage .ch-strip .ch-vb{font-size:11px}#sbx-chpage .ch-strip .ch-vb span{font-size:9px}#sbx-chpage .ch-wps .ch-wp .a,#sbx-chpage .ch-wps .ch-wp .h{font-size:10px}#sbx-chpage .ch-capbar .t{font-size:13px}}" +
-      "#sbx-chpage .ch-snd.ch-skip{width:auto;padding:0 10px;font:800 12px/1 system-ui,sans-serif;white-space:nowrap;color:#e8f1f5}#sbx-chpage .ch-skip[hidden]{display:none}#sbx-chpage .ch-skip.on{background:rgba(253,230,138,.18);color:#fde68a}" +
+      "#sbx-chpage .ch-snd.ch-skip{width:auto;padding:0 14px;height:32px;border-radius:999px;font:900 13px/1 system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap;color:#1a1200;background:linear-gradient(180deg,#fde047,#f59e0b);box-shadow:0 0 0 1px rgba(255,255,255,.35) inset,0 4px 14px rgba(245,158,11,.4);cursor:pointer}#sbx-chpage .ch-snd.ch-skip:hover{filter:brightness(1.08);transform:translateY(-1px)}#sbx-chpage .ch-skip[hidden]{display:none}#sbx-chpage .ch-skip.on{background:linear-gradient(180deg,#a7f3d0,#10b981);color:#022c22}" +
       "#sbx-chpage .ch-pick{margin-top:8px;border-color:#f5b301}#sbx-chpage .ch-pick .pkx{all:unset;cursor:pointer;margin-left:8px;padding:0 4px;color:#cbd5e1}#sbx-chpage .ch-pick .pkk{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}" +
       "#sbx-chpage .ch-pick .pkk>button{all:unset;cursor:pointer;padding:8px 12px;border-radius:8px;background:#14857a;color:#fff;font:800 13px/1.1 system-ui,sans-serif}#sbx-chpage .ch-pick .pkk>button:hover{filter:brightness(1.15)}#sbx-chpage .ch-pick .pkk em{font-style:normal;font-weight:600;font-size:11px;opacity:.8;margin-left:4px}" +
       "#sbx-chpage .ch-pick .pkn{display:flex;gap:4px;margin-left:auto}#sbx-chpage .ch-pick .pkn input{width:90px;background:#0b1220;color:#fff;border:1px solid var(--chL);border-radius:8px;padding:7px 8px;font:13px system-ui,sans-serif}#sbx-chpage .ch-pick .pkn button{all:unset;cursor:pointer;padding:0 12px;border-radius:8px;background:#f5b301;color:#1a1300;font:800 13px/1 system-ui,sans-serif;display:grid;place-items:center}" +
@@ -13759,7 +13759,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "ch-snd ch-skip"; b.dataset.skip = "1"; bar.querySelector("[data-cc]")?.before(b); }
     b.hidden = off;
     const solo = CR.n <= 1, mine = !!(S && (S.by || []).includes(CR.vid));
-    const t = S && S.pass ? "⏭ Pick" : solo ? "⏭ Next game" : "⏭ Skip" + (S && S.n ? " " + S.n + "/" + S.need : "");
+    const t = S && S.pass ? "⏭ Pick the next game" : solo ? "⏭ Next game" : "⏭ Next game" + (S && S.n ? " · " + S.n + "/" + S.need + " votes" : "");
     if (b.textContent !== t) b.textContent = t; b.classList.toggle("on", mine);
     b.title = solo ? "Skip this game and pick another (you're the only one watching)" : mine ? "You voted to skip. Tap to take it back" : "Vote to skip this game: when half the room agrees, anyone picks the next one";
     let pk = el.querySelector("[data-picknext]");
