@@ -8,7 +8,7 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.225.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.86 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.87 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.12 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
@@ -19,6 +19,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - ⛰️ **Season 2 starts right after the Holiday Ladder** (HoldTheHill.gs 4.12), in the Holiday Ladder's final order; newcomers join at the bottom.
 - 🏛️ **No more Rafters** (HoldTheHill.gs 4.12): the club that ends a season as the Ace stays on the Hill.
 - 👥 **One club per owner at every season change** (HoldTheHill.gs 4.12): owners with a homegrown second club keep the Ace, or else their higher club. Any Farm club can still be called up during the season, second clubs included (no more 4★ start rule).
+
+## December 15, 2026 (Tournament Central 3.87 · Hold the Hill 4.11)
+- 🗞 **The Lockout League Round-Up** (Tournament Central 3.87): each game day's league email is now a newspaper like the Morning Round-Up: the league's biggest result from yesterday, your team (series score, yesterday, today's games with ▶ Play, your squad), every series around the league, the stars of yesterday and your division's standings.
+- 📲 Every Lockout League email now has a card for the free **SB Alerts** app (phone and email alerts for your games, plus the Morning Round-Up), with your email and clubs filled in. Already have it on your phone? You won't see it.
 - 🏈 **No football theme for Season 2** (website): the leaderboard's 🎄 What's next tab now shows Season 2 as the classic Hill in January. Themes move to special ladders between seasons, starting with the 🎄 Holiday Ladder and a 🏈 Super Bowl week ladder (Feb 2027).
 - 🎫 **Extra Hill Clubs are turned off** (HoldTheHill.gs 4.11): one club per owner on Hold the Hill again. The 🎫 slot is gone from the 🛒 Hill Shop, the Master Form and /shop, and a slot already bought but not used is taken back with its Brawl Bucks refunded. The commish can turn them back on with Config `SLOT_PRICES` (e.g. `2000,3000`).
 - 🔓 **Jwizz's charge lock is lifted** (HoldTheHill.gs 4.11): Immortal Hostillians can charge again. The commish charge-lock tool stays for next time.
