@@ -58,6 +58,14 @@ nav .sp{flex:1}
 .rb .rt i{display:block;height:100%;background:var(--blue);border-radius:99px}
 .rb.done .rt i{background:#2E9E5B}
 .rb span{white-space:nowrap}
+@media(max-width:700px){.rb{flex-wrap:wrap;gap:4px 10px}.rb span{white-space:normal;flex-basis:100%}}
+.gl{text-decoration:underline dotted;text-underline-offset:3px;text-decoration-color:var(--mute);cursor:help}
+.gl:hover{color:var(--blue)}
+#gpop{position:absolute;z-index:50;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.22);font-size:14px;line-height:1.45}
+#gpop b{font-size:16px}#gpop p{margin:4px 0 8px;font-weight:400;text-transform:none;letter-spacing:0}#gpop a{font-size:13px}
+.gloss{margin:0;display:grid;gap:10px}.gloss div{display:grid;grid-template-columns:6.5em 1fr;gap:12px;align-items:baseline}.gloss dt{font-weight:800}.gloss dd{margin:0}
+@media(max-width:600px){.gloss div{grid-template-columns:1fr;gap:2px}}
+.glgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px;margin:16px 0}
 #fnote{flex-basis:100%;margin:0;font-size:13px;color:var(--mute)}
 #fnote b{color:var(--ink)}
 .qwrap{flex:1;position:relative;display:flex}
@@ -137,7 +145,7 @@ footer{max-width:1240px;margin:0 auto;padding:18px 20px 40px;color:var(--mute);f
     </div>
   </div>
   <nav><div>
-    <a href="#/">Home</a><a href="#/leaders">Leaders</a><a href="#/parks">Parks</a><a href="#/clubs">Clubs</a><a href="#/records">Records</a><a href="#/glossary">Glossary</a><a href="../records/">Record Book 21–484</a>
+    <a href="#/">Home</a><a href="#/leaders">Leaders</a><a href="#/parks">Parks</a><a href="#/clubs">Clubs</a><a href="#/records">Records</a><a href="#/glossary">❓ What stats mean</a><a href="../records/">Record Book 21–484</a>
   </div></nav>
 </header>
 <div class="filters"><div class="fwrap">
