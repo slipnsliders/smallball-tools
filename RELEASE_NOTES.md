@@ -8,13 +8,14 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.228.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.90 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.91 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.14 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🧰 **A Club Kit tip in every Morning Round-Up** (Tournament Central 3.91): each morning's paper has a "Did you know?" box on one Club Kit feature (what it does and where to find it), a different one each day until they've all had a turn. The list is on the website (club-kit/tips.json), so new tips need no script change.
 
 ## December 16, 2026 (Club Kit 1.228.0 · Tournament Central 3.90)
 - 🏦 **Donate to the Prize Vault right from your Ticket inventory** (Club Kit 1.228.0): a gold reminder at the top of 🎟 Ticket inventory; press 🏦 Donate a ticket, tap the ticket, confirm. ✕ hides it.
