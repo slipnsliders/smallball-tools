@@ -2753,34 +2753,34 @@ function adminLeagueOwnerNote() {
 const LG_NOTE2_ON_ = false;
 function lgNote2_(email, teams) {
   const btn = (href, label, bg) => '<a href="' + href + '" style="display:inline-block;background:' + bg + ';color:#fff;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:999px;margin:4px 6px 4px 0">' + label + '</a>';
-  const names = teams.map((t) => t.team), list = names.map(lgH_).join(', ').replace(/, ([^,]*)$/, ' and $1');
+  const names = teams.map((t) => 'the ' + t.team + ' with SmallBall club ' + t.club), list = names.map(lgH_).join(', ').replace(/, ([^,]*)$/, ' and $1');
   const club = 'https://smallball.club/league/club/';
   const steps = [
-    ['Every day is a game.', 'Each day of a series, midnight to midnight ET, is one game between your team and the team you\'re playing.'],
+    ['Every day is a game.', 'Each day of a series, midnight to midnight ET, is one game between your MLB team and the MLB team you\'re playing.'],
     ['Two series a week.', 'Monday to Wednesday is a 3-game series and Thursday to Sunday is a 4-game series. Each one is drawn at noon ET the day before it opens (Sunday and Wednesday), and opens at midnight ET.'],
-    ['Play any club on the other team.', 'Start BigLeague games against their clubs. Play as much or as little as you like: each club\'s first 3 games a day count, and even 1 helps.'],
-    ['No reporting needed.', 'Any BigLeague game between clubs on the two teams counts by itself (up to 3 a day for the club that starts it). Just play.'],
-    ['Every game counts for both teams.', 'Whoever started it, the winner\'s team gets the win and the loser\'s team gets the loss.'],
-    ['The better win % takes the day.', 'The team that wins more of the day\'s games wins that day\'s game in the series.'],
-    ['Get games on the board as a team.', 'It\'s the team\'s record that counts, not any one club. A few games from a few teammates go a long way.'],
+    ['Play any SmallBall club on the other MLB team.', 'Start BigLeague games with your SmallBall club against their SmallBall clubs. Play as much or as little as you like: each SmallBall club\'s first 3 games a day count, and even 1 helps.'],
+    ['No reporting needed.', 'Any BigLeague game between SmallBall clubs on the two MLB teams counts by itself (up to 3 a day for the SmallBall club that starts it). Just play.'],
+    ['Every game counts for both MLB teams.', 'Whoever started it, the winning SmallBall club\'s MLB team gets the win and the losing club\'s MLB team gets the loss.'],
+    ['The better win % takes the day.', 'The MLB team that wins more of the day\'s games wins that day\'s game in the series.'],
+    ['Get games on the board as a team.', 'It\'s the MLB team\'s record that counts, not any one SmallBall club. A few games from a few teammates go a long way.'],
     ['Timing is part of the fun.', 'Holding a game for late in the day can be smart: you\'ll know exactly where the day stands.'],
     ['Check the score any time.', 'League Central shows today\'s game, who\'s winning it if it ended now, and games playing live.']
   ];
   const ol = '<ol style="margin:0 0 14px;padding-left:22px">' + steps.map((x) => '<li style="margin:0 0 8px"><b>' + lgH_(x[0]) + '</b> ' + lgH_(x[1]) + '</li>').join('') + '</ol>';
   const inner =
     '<div style="font-size:21px;font-weight:900;margin:0 0 6px">How a Lockout League day works</div>' +
-    '<p style="margin:0 0 12px">Series 1 is underway, and you\'re repping the <b>' + list + '</b>. Here\'s the whole thing in a few lines:</p>' + ol +
+    '<p style="margin:0 0 12px">Series 1 is underway, and you\'re repping <b>' + list + '</b>. Here\'s the whole thing in a few lines:</p>' + ol +
     '<p style="margin:0 0 6px">' + btn(LG_SITE_, 'League Central', '#c8102e') + '</p>' +
     '<div style="background:#15264a;border:1px solid #2a3c66;border-radius:12px;padding:12px 14px;margin:16px 0 14px">' +
       '<div style="font-size:17px;font-weight:900;margin:0 0 6px">New: Team Clubhouses <span style="background:#f2b705;color:#1a1200;border-radius:6px;padding:2px 7px;font-size:12px;vertical-align:2px">BETA</span></div>' +
-      '<p style="margin:0 0 8px">Every team now has its own Clubhouse page: your squad, today\'s game, and a private team chat just for your team\'s reps, with a spot for the captain to pin a note.</p>' +
+      '<p style="margin:0 0 8px">Every MLB team now has its own Clubhouse page: your squad, today\'s game, and a private team chat just for your MLB team\'s reps, with a spot for the captain to pin a note.</p>' +
       '<p style="margin:0 0 8px;color:#aab5cd;font-size:14px">It\'s still in working beta, so expect a few rough edges while we build it out. Tell us what breaks.</p>' +
       '<p style="margin:0">' + teams.map((t) => btn(club + '#' + encodeURIComponent(t.id), 'Your ' + lgH_(t.team.split(' ').slice(-1)[0]) + ' Clubhouse', '#1d4ed8')).join('') + '</p>' +
       '<p style="margin:8px 0 0;color:#aab5cd;font-size:13px">Sign in with this email address. Joined through Discord? Type <b>/league email:</b> with your address first.</p></div>' +
     lgTrialBox_() +
     '<p style="margin:0 0 12px">Questions, ideas, or something confusing? <a style="color:#f2b705" href="' + LG_FB_SITE_ + '">Tell us here</a>.</p>' +
     '<p style="margin:14px 0 0">See you on the field,<br>Slip</p>';
-  const text = 'How a Lockout League day works\n\nSeries 1 is underway, and you\'re repping the ' + names.join(', ') + '.\n\n' +
+  const text = 'How a Lockout League day works\n\nSeries 1 is underway, and you\'re repping ' + names.join(', ') + '.\n\n' +
     steps.map((x, i) => (i + 1) + '. ' + x[0] + ' ' + x[1]).join('\n') + '\n\nLeague Central: ' + LG_SITE_ + '\n\n' +
     'New: Team Clubhouses (beta). Every team has its own page with a private team chat and a captain\'s pinned note. It\'s still in working beta, so expect rough edges. ' + club + '\n\n' +
     'Trial run: play when you can, and ask questions anytime. Feedback: ' + LG_FB_SITE_ + '\n\nSee you on the field,\nSlip';
@@ -2791,7 +2791,7 @@ function lgNote2List_() {
   lgRepsX_().rows.forEach((r) => {
     const e = lc_(r.Email); if (!e || !norm_(r.EmailOK) || norm_(r.NotifyEmail) === 'no' || !lgMailOk_(e)) return;
     const c = lgCity_(r.City); if (!c || c.id === 'fa') return;
-    const L = by[e] = by[e] || []; if (!L.some((x) => x.id === c.id)) L.push({ id: c.id, team: c.team });
+    const L = by[e] = by[e] || []; if (!L.some((x) => x.id === c.id)) L.push({ id: c.id, team: c.team, club: norm_(r.ClubID) });
   });
   return Object.keys(by).map((e) => ({ email: e, teams: by[e] }));
 }
