@@ -2,20 +2,32 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.236.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.236.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.236.3 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.236.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.237.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.237.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.237.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.237.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.02 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.05 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.14 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- 📋 **CFB Playoff Discord posts link the bracket** (Tournament Central 4.03).
+- 📋 **CFB Playoff Discord posts link the bracket** (Tournament Central 4.06).
+
+## December 17, 2026 (Tournament Central 4.05)
+- ⚾ **Every Lockout League game counts for both teams** (Tournament Central 4.05): win or lose, whoever started it, the winner's team gets a win and the loser's team a loss. The team that wins more of the day's games takes the day. Each club still starts up to 3 a day, and being challenged doesn't use them up. The ⚾ Final email now goes to both clubs' owners.
+
+## December 17, 2026 (Tournament Central 4.04)
+- 📡 **Lockout League games show while they're playing** (Tournament Central 4.04): League Central has a 🔴 Playing now box with 📺 Watch links, each series card lists its games in progress, and your games today say "playing now" instead of Play. SB Alerts lists them under 📡 found. A game in progress already counts against your club's 3 a day, so nobody gets sent to play the same club twice. When the game is over, the owner who started it gets one ⚾ Final email: the score, whether it counted, your team's day so far and the box score.
+
+## December 17, 2026 (Club Kit 1.237.1 · Tournament Central 4.03)
+- 🌙 **Lockout League days run midnight to midnight ET** (Tournament Central 4.03, Club Kit 1.237.1): series open Mondays and Thursdays at 12:00 AM ET, so you can play first thing in the morning. Series 1 counts from Thu Dec 17, 12:00 AM ET. The day's league email comes at 7 AM ET.
+- 🧩 **Temporary divisions** until every team has reps: the teams with reps are grouped into divisions of about 5 (AL East/West and one NL group for now), used for rivals in the draw and the standings, with a note that they'll change as the league fills out.
+- ⚾ Series 1's open email is an Opening Day edition.
+- ⚾ **League Central** (website): smallball.club/league/ is now the Lockout League's home while it runs: a live bar (which game of the series, when today's game ends), 👉 My games, 📺 Scoreboard, 📊 Standings, a new 📅 Schedule (live, finished and upcoming series with draw times, who's off), 🧢 Squads, and a "Sign-ups never close" bar saying which series a new sign-up starts in.
 - 🔇 **One mute for the game** (Club Kit 1.237.0, computer): SmallBall's own Sound button on the trainer and the Club Kit's 🔊 Sound buttons are now the same switch, so a Mute clicked on the trainer no longer leaves games silent while the kit says 🔊 Sound. The game's sound also starts by itself when the browser allows it (Original sound too), so the national anthem before Pro League games plays. In Firefox, allow it once: padlock → Autoplay → Allow Audio and Video for play.smallball.com.
 - 📅 **Yesterday's leaders in the Morning Round-Up come from SmallBall Real Stats** (Tournament Central 4.01): good matches only and per game (players with 3+ games yesterday): home runs, hits and RBI a game, pitcher strikeouts a game and fewest runs allowed a game, each with the club name and ID (4.02). No more all-day totals from piling up games.
 - 🔒 Real Stats: an owner name with a real full name in brackets (like "Nick (First Last)") now shows without the full name.
