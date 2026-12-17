@@ -2757,7 +2757,9 @@ function lgNote2_(email, teams) {
   const club = 'https://smallball.club/league/club/';
   const steps = [
     ['Every day is a game.', 'Each day of a series, midnight to midnight ET, is one game between your team and the team you\'re playing.'],
+    ['Two series a week.', 'Monday to Wednesday is a 3-game series and Thursday to Sunday is a 4-game series. Each one is drawn at noon ET the day before it opens (Sunday and Wednesday), and opens at midnight ET.'],
     ['Play any club on the other team.', 'Start BigLeague games against their clubs. Play as much or as little as you like: each club\'s first 3 games a day count, and even 1 helps.'],
+    ['No reporting needed.', 'Any BigLeague game between clubs on the two teams counts by itself (up to 3 a day for the club that starts it). Just play.'],
     ['Every game counts for both teams.', 'Whoever started it, the winner\'s team gets the win and the loser\'s team gets the loss.'],
     ['The better win % takes the day.', 'The team that wins more of the day\'s games wins that day\'s game in the series.'],
     ['Get games on the board as a team.', 'It\'s the team\'s record that counts, not any one club. A few games from a few teammates go a long way.'],
