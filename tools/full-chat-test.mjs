@@ -45,7 +45,7 @@ const hidePops = () => p.addStyleTag({ content: "#sbx-storecard,#sbx-storebar,#s
 await p.goto("https://play.smallball.com/#/community"); await hidePops(); await p.waitForTimeout(4500);
 let s = await p.evaluate(() => { const b = document.getElementById("sbx-pmtab"); return b && { pos: getComputedStyle(b).position, afterH1: b.previousElementSibling && b.previousElementSibling.tagName, inMain: !!b.closest("main"), links: [...b.querySelectorAll("a")].map((a) => a.textContent.trim() + " " + a.getAttribute("href")) }; });
 ok(s && s.pos === "static" && s.inMain && s.afterH1 === "H1", "Community page: the tabs sit in the page right under its heading (not floating)", s);
-ok(s && s.links.some((l) => /Ticket Drops.*#\/chat\/drops/.test(l)) && s.links.some((l) => /Messages.*#\/chat\/pm/.test(l)) && s.links.some((l) => /Twitch Chat.*#\/chat\/tw/.test(l)) && s.links.some((l) => /Full screen.*#\/chat$/.test(l)), "…with Community Chat, Ticket Drops, Messages, Twitch Chat, Full screen", s && s.links);
+ok(s && s.links.some((l) => /Ticket Drops.*#\/chat\/drops/.test(l)) && s.links.some((l) => /Messages.*#\/chat\/pm/.test(l)) && s.links.some((l) => /Mentions.*#\/chat\/ment/.test(l)) && s.links.some((l) => /Twitch Chat.*#\/chat\/tw/.test(l)) && s.links.some((l) => /Full screen.*#\/chat$/.test(l)), "…with Community Chat, Ticket Drops, Messages, Twitch Chat, Full screen", s && s.links);
 if (shot) await p.screenshot({ path: shot.replace(/\.png$/, "-community.png"), clip: { x: 0, y: 0, width: 1300, height: 260 } });
 await p.click('#sbx-pmtab a[href="#/chat/drops"]'); await p.waitForTimeout(2500);
 const fc = () => p.evaluate(() => { const e = document.getElementById("sbx-fchat"); if (!e) return null; const r = e.getBoundingClientRect();
@@ -53,7 +53,7 @@ const fc = () => p.evaluate(() => { const e = document.getElementById("sbx-fchat
     msgs: [...e.querySelectorAll(".sbx-fc-mb")].map((m) => m.textContent), form: !!e.querySelector(".sbx-fc-f"), tw: (e.querySelector("iframe.sbx-fc-tw") || {}).src || "", close: (e.querySelector(".sbx-fc-x") || {}).getAttribute?.("href") }; });
 s = await fc();
 ok(s && /Ticket Drops/.test(s.on) && s.msgs.length === 2 && s.msgs.every((m) => /Ticket drop/.test(m)) && !s.form, "🎟 Ticket Drops shows only the drops (2 of 5 messages), no Send box", s);
-ok(s && s.tabs.length >= 5 && /Community Chat/.test(s.tabs[0]) && /Ticket Drops/.test(s.tabs[1]) && /Messages/.test(s.tabs[2]) && /Twitch Chat/.test(s.tabs[3]) && /Community Channel/.test(s.tabs[4]) && !!s.close, "tabs across the top: Community Chat · Ticket Drops · Messages · Twitch Chat · Community Channel, plus ✕ Close", s && s.tabs);
+ok(s && s.tabs.length >= 6 && /Community Chat/.test(s.tabs[0]) && /Ticket Drops/.test(s.tabs[1]) && /Mentions/.test(s.tabs[2]) && /Messages/.test(s.tabs[3]) && /Twitch Chat/.test(s.tabs[4]) && /Community Channel/.test(s.tabs[5]) && !!s.close, "tabs across the top: Community Chat · Ticket Drops · Mentions · Messages · Twitch Chat · Community Channel, plus ✕ Close", s && s.tabs);
 ok(s && s.inMain && s.pos === "static" && s.sbHidden && s.h > 600 && s.top + s.h <= 900, "it sits inside SmallBall's page as a framed page (not over the whole window), SmallBall's own content hidden", s && [s.inMain, s.pos, s.sbHidden, s.top, s.h]);
 ok(s && s.close === "#/community", "✕ Close goes back to where you were", s && s.close);
 ok(await p.evaluate(() => /\b1\b/.test(document.querySelector('[data-fcn="drops"]').textContent)), "Ticket Drops tab counts the 1 drop still up for grabs");
@@ -67,6 +67,10 @@ ok(at.length === 1 && /Hogziller/.test(at[0]), "typing @Hog suggests Hogziller",
 await p.keyboard.press("Enter"); await p.waitForTimeout(200);
 ok(await p.evaluate(() => document.querySelector("#sbx-fchat .sbx-fc-in").value) === "hi @Hogziller ", "Enter picks the name (and doesn't send)", await p.evaluate(() => document.querySelector("#sbx-fchat .sbx-fc-in").value));
 await p.fill("#sbx-fchat .sbx-fc-in", "");
+ok(await p.evaluate(() => document.querySelector('[data-fcn="ment"]').textContent === ""), "🔔 Mentions count clears once you've seen the chat");
+await p.click('#sbx-fchat .sbx-fc-tab[href="#/chat/ment"]'); await p.waitForTimeout(1500); s = await fc();
+ok(s && /Mentions/.test(s.on) && s.msgs.length === 1 && /@Slip want a rematch/.test(s.msgs[0]), "🔔 Mentions lists only the messages that tag you", s && s.msgs);
+await p.click('#sbx-fchat .sbx-fc-tab[href="#/chat"]'); await p.waitForTimeout(1500);
 await p.fill("#sbx-fchat .sbx-fc-in", "Hello from full screen"); await p.click("#sbx-fchat .sbx-fc-f button[type=submit]"); await p.waitForTimeout(2000); s = await fc();
 ok(posted.includes("Hello from full screen") && s.msgs.some((m) => /Hello from full screen/.test(m)), "Send posts to SmallBall's chat and shows it", posted);
 if (shot) await p.screenshot({ path: shot.replace(/\.png$/, "-chat.png") });

@@ -3976,8 +3976,8 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
-    { v: "1.253.0", d: "Dec 19", items: ["💬 <b>A friendlier chat page:</b> the chat now sits inside the page like the kit's other pages, with a face and colour for everyone, messages grouped by person, Today / Yesterday lines, and a side panel: SBSN or the Watch-a-Long, drops up for grabs, your Messages and who's been here today.", "🏷️ <b>Tag people:</b> type @ (or press the @ button, or click a name under Here today) and pick a name. Tags show in gold, and a message that tags you lights up and shows in 🔔 Tagged you."],
-      mob: ["💬 <b>A friendlier chat page:</b> faces, messages grouped by person and Today / Yesterday lines. 🏷️ Type @ to tag someone; a message that tags you lights up."] },
+    { v: "1.253.0", d: "Dec 19", items: ["💬 <b>A friendlier chat page:</b> the chat now sits inside the page like the kit's other pages, with a face and colour for everyone, messages grouped by person, Today / Yesterday lines, and a side panel: SBSN or the Watch-a-Long, drops up for grabs, your Messages and who's been here today.", "🏷️ <b>Tag people:</b> type @ (or press the @ button, or click a name under Here today) and pick a name. Tags show in gold, and a message that tags you lights up. The new 🔔 <b>Mentions</b> tab lists every message that tags you, with a count of new ones."],
+      mob: ["💬 <b>A friendlier chat page:</b> faces, messages grouped by person and Today / Yesterday lines. 🏷️ Type @ to tag someone; a message that tags you lights up, and 🔔 Mentions lists them all."] },
     { v: "1.252.0", d: "Dec 19", k: "big", items: ["💬 <b>Full-screen chat with tabs:</b> Chat and Messages in the Community menu (and ⤢ Full screen in the 💬 Chat window) now open one big chat page with tabs across the top: 🌐 Community Chat · 🎟 Ticket Drops (only the drops, green = still up for grabs) · ✉️ Messages · 🟣 Twitch Chat · 📺 Community Channel. ✕ Close takes you back.", "🌐 SmallBall's Community page has the same tabs right under its heading (no more floating pill).", "🧭 The Community menu also has 📺 <b>Community Watch-a-Long</b>, 📰 <b>Home Plate News</b> (the newest edition) and the 🗞️ HPN archive, and 🟣 <b>SBSN on Twitch</b>, which turns red with LIVE while SBSN is on."],
       mob: ["💬 <b>Full-screen chat with tabs:</b> ⤢ Full screen in the 💬 Chat window opens one big chat page with tabs: 🌐 Community Chat · 🎟 Ticket Drops · ✉️ Messages · 🟣 Twitch Chat · 📺 Community Channel. SmallBall's Community page has the same tabs under its heading."] },
     { v: "1.251.3", d: "Dec 18", k: "fix", items: ["🛡 Kit boxes keep their own look: a few kit parts shared style names with SmallBall's page (card, note, chip, tag…), so SmallBall's borders and boxes could leak in, like they did in the menus. The kit now blocks SmallBall's look inside its own parts."] },
@@ -21036,6 +21036,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     const n = PM.unread ? (PM.unread > 99 ? "99+" : PM.unread) : "", dn = fcDropsOpen();
     const html = '<a class="sbx-pmt-on" href="#/community" aria-current="page">🌐 Community Chat</a>' +
       '<a href="#/chat/drops">🎟 Ticket Drops' + (dn ? ' <span class="sbx-pmt-n" style="background:#16a34a">' + dn + "</span>" : "") + "</a>" +
+      '<a href="#/chat/ment">🔔 Mentions</a>' +
       '<a href="#/chat/pm">✉️ Messages' + (n ? ' <span class="sbx-pmt-n">' + n + " new</span>" : "") + "</a>" +
       '<a href="#/chat/tw">🟣 Twitch Chat' + (SBSN.live ? ' <span class="sbx-pmt-n">LIVE</span>' : "") + "</a>" +
       (on("sbsnch") ? '<a href="#/sbsn">📺 Community Channel</a>' : "") +
@@ -21053,7 +21054,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   // page, as you; nothing is posted unless you press Send), with faces, grouped messages and day lines, plus a side panel (who's
   // here today, drops up for grabs, SBSN, Messages) · 🎟 Ticket Drops = only the drops · ✉️ Messages = the Messages window,
   // fitted into the frame · 🟣 Twitch Chat = SBSN's Twitch chat · 📺 Community Channel = the channel page.
-  const FC_TABS = [["comm", "🌐", "Community Chat"], ["drops", "🎟", "Ticket Drops"], ["pm", "✉️", "Messages"], ["tw", "🟣", "Twitch Chat"], ["ch", "📺", "Community Channel"]];
+  const FC_TABS = [["comm", "🌐", "Community Chat"], ["drops", "🎟", "Ticket Drops"], ["ment", "🔔", "Mentions"], ["pm", "✉️", "Messages"], ["tw", "🟣", "Twitch Chat"], ["ch", "📺", "Community Channel"]];
   const FC = { tab: "", t: 0, from: "#/", draft: "", mo: null };
   const FC_TW = "https://www.twitch.tv/embed/smallballsportsnetwork/chat?darkpopout&parent=" + encodeURIComponent(location.hostname);
   const FC_COL = ["#60a5fa", "#f472b6", "#34d399", "#fbbf24", "#a78bfa", "#fb7185", "#2dd4bf", "#f97316", "#a3e635", "#38bdf8", "#e879f9", "#facc15"];
@@ -21061,6 +21062,8 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   const fcIni = (n) => { const w = String(n || "?").trim().split(/\s+/); return esc(((w[0] || "?")[0] + (w.length > 1 ? w[1][0] : (w[0] || "")[1] || "")).toUpperCase()); };
   const fcHash = () => /^#\/chat(?:\/(\w+))?\/?$/.exec(location.hash || "");
   const fcDropIds = () => { const out = []; for (const m of CC.msgs.values()) { const d = /\[\[drop:(\d+)\]\]/i.exec(m.body || ""); if (d) out.push(d[1]); } return out; };
+  const fcMeRe = () => { const me = (myOwner() || "").trim(); return me ? new RegExp("(^|[\\s(])@" + fcRe(me) + "(?![\\w])", "i") : null; };   // 🔔 a message that tags you
+  const fcMentions = () => { const re = fcMeRe(); return re ? [...CC.msgs.values()].filter((m) => re.test(m.body || "")) : []; };
   const fcDropsOpen = () => fcDropIds().filter((n) => CC.refs.drops[n] && !CC.refs.drops[n].claimed_name).length;
   // @ tagging (Slip, Dec 19: "taggable names"): names come from the recent chat; a tag is plain text "@Name" in SmallBall's chat,
   // so everyone sees it; the kit turns known names into gold tags and lights up messages that tag you.
@@ -21131,9 +21134,10 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     const tabs = FC_TABS.filter((t) => t[0] !== "ch" || on("sbsnch")), T = FC.tab;
     el.innerHTML = '<div class="sbx-fc-top"><div class="sbx-fc-hd"><h2>💬 SmallBall Chat</h2><span class="sbx-fc-sub" data-fcsub></span><a class="sbx-fc-x" href="' + esc(FC.from || "#/") + '" title="Close the chat page">✕ Close</a></div>' +
       '<div class="sbx-fc-tabs" role="tablist" aria-label="Chat">' + tabs.map(([k, ic, l]) => '<a href="' + (k === "ch" ? "#/sbsn" : "#/chat" + (k === "comm" ? "" : "/" + k)) + '" role="tab" aria-selected="' + (k === T) + '" class="sbx-fc-tab' + (k === T ? " sbx-fc-on" : "") + '"><span>' + ic + "</span>" + l + '<i data-fcn="' + k + '" hidden></i></a>').join("") + "</div></div>" +
-      '<div class="sbx-fc-body' + (T === "comm" || T === "drops" ? "" : " sbx-fc-one") + '"></div>';
+      '<div class="sbx-fc-body' + (T === "comm" || T === "drops" || T === "ment" ? "" : " sbx-fc-one") + '"></div>';
     const B = el.querySelector(".sbx-fc-body"), side = '<aside class="sbx-fc-side" aria-label="Around the chat"></aside>';
     if (T === "comm") B.innerHTML = '<div class="sbx-fc-main"><div class="sbx-fc-l" aria-live="polite"></div><div class="sbx-fc-err"></div><div class="sbx-fc-atl" role="listbox" aria-label="Tag someone" hidden></div><form class="sbx-fc-f"><input class="sbx-fc-in" maxlength="280" placeholder="Say something to all of SmallBall · type @ to tag someone" autocomplete="off" enterkeyhint="send" aria-label="Message to the Community chat"><button type="button" class="sbx-fc-b" data-fcatb title="Tag someone (or type @)" style="background:#1e293b;padding:12px 14px">@</button><span class="sbx-fc-c">280</span><button type="submit" class="sbx-fc-b">Send</button></form></div>' + side;
+    else if (T === "ment") B.innerHTML = '<div class="sbx-fc-main"><div class="sbx-fc-note">🔔 Every message in the recent Community chat that tags you (@' + esc(myOwner() || "you") + '). Answer it on the 🌐 Community Chat tab.</div><div class="sbx-fc-l"></div></div>' + side;
     else if (T === "drops") B.innerHTML = '<div class="sbx-fc-main"><div class="sbx-fc-note">🎟 Every ticket drop from the recent Community chat. Green ones are still up for grabs: click one to grab it on <a href="/#/community">SmallBall\'s Community page</a>.</div><div class="sbx-fc-l"></div></div>' + side;
     else if (T === "pm") B.innerHTML = '<div class="sbx-fc-e">✉️ Your private messages with other owners.<br><button type="button" class="sbx-fc-b" data-fcpm>✉️ Open Messages</button></div>';
     else if (T === "tw") B.innerHTML = '<div class="sbx-fc-twb"><div class="sbx-fc-note">🟣 SBSN\'s Twitch chat' + (SBSN.live ? ' · <b style="color:#f87171">🔴 LIVE now</b>' : "") + '. Reading is free; typing needs a free Twitch account. <a href="https://www.twitch.tv/popout/smallballsportsnetwork/chat?popout=" data-fcpop>↗ Pop out</a> · <a href="https://www.twitch.tv/smallballsportsnetwork" target="_blank" rel="noopener">Watch on Twitch ↗</a></div><iframe class="sbx-fc-tw" title="SBSN Twitch chat" src="' + esc(FC_TW) + '"></iframe></div>';
@@ -21179,7 +21183,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
         : on("sbsnch") ? '<div class="sbx-fc-card"><h3>📺 Community Watch-a-Long</h3><div class="sbx-fc-sm">Watch a game together with every kit user, with its own chat.</div><a class="sbx-fc-btn" style="background:#14857a" href="#/sbsn">▶ Tune in</a></div>' : "") +
       (() => { const me = (myOwner() || "").toLowerCase(); if (!me) return ""; const re = new RegExp("(^|[\\s(])@" + fcRe(me) + "(?![\\w])", "i");
         const hits = [...CC.msgs.values()].filter((m) => re.test(m.body || "")).sort((a, b) => b.message_id - a.message_id).slice(0, 3);
-        return hits.length ? '<div class="sbx-fc-card" style="border-color:#facc15"><h3 style="color:#fde68a">🔔 Tagged you</h3>' + hits.map((m) => '<div class="sbx-fc-sm" style="margin:4px 0"><b style="color:' + fcCol(m.account_id) + '">' + esc(m.nick || "") + "</b>: " + esc(String(m.body || "").replace(/\[\[drop:\d+\]\]/g, "🎟").slice(0, 90)) + "</div>").join("") + "</div>" : ""; })() +
+        return hits.length ? '<div class="sbx-fc-card" style="border-color:#facc15"><h3 style="color:#fde68a">🔔 Tagged you</h3>' + hits.map((m) => '<div class="sbx-fc-sm" style="margin:4px 0"><b style="color:' + fcCol(m.account_id) + '">' + esc(m.nick || "") + "</b>: " + esc(String(m.body || "").replace(/\[\[drop:\d+\]\]/g, "🎟").slice(0, 90)) + "</div>").join("") + '<a class="sbx-fc-btn" style="background:#a16207" href="#/chat/ment">🔔 All mentions</a></div>' : ""; })() +
       '<div class="sbx-fc-card"><h3>🎟 Up for grabs</h3>' + (open.length ? open.slice(-4).reverse().map((n) => ccDrop(n)).join("") : '<div class="sbx-fc-sm">No drops waiting right now. They pop up in the chat; the 🎟 Ticket Drops tab keeps them all.</div>') + "</div>" +
       '<div class="sbx-fc-card"><h3>✉️ Messages</h3><div class="sbx-fc-sm">' + (pn ? "<b style=\"color:#fca5a5\">" + pn + " new</b> from other owners." : "Private chats with other owners.") + '</div><a class="sbx-fc-btn" style="background:#1d4ed8" href="#/chat/pm">Open Messages</a></div>' +
       '<div class="sbx-fc-card"><h3>👥 Here today · ' + ppl.size + '</h3><div class="sbx-fc-ppl">' + ([...ppl].slice(0, 40).map(([id, n]) => '<span class="sbx-fc-p" data-fctag="' + esc(n) + '" title="Tag ' + esc(n) + '" style="cursor:pointer"><span style="background:' + fcCol(id) + '">' + fcIni(n) + "</span>" + esc(n) + "</span>").join("") || '<span class="sbx-fc-sm">Nobody yet today.</span>') + "</div></div>";
@@ -21187,7 +21191,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   }
   function fcPaint() {
     const el = document.getElementById("sbx-fchat"); if (!el) return;
-    const dn = fcDropsOpen(), N = { drops: [dn, 1], pm: [PM.unread ? (PM.unread > 99 ? "99+" : PM.unread) : 0], tw: [SBSN.live ? "LIVE" : 0] };
+    const dn = fcDropsOpen(), seenM = +(localStorage.getItem("sbx-fc-ment") || 0), mn = fcMentions().filter((m) => m.message_id > seenM).length, N = { drops: [dn, 1], ment: [FC.tab === "ment" ? 0 : mn], pm: [PM.unread ? (PM.unread > 99 ? "99+" : PM.unread) : 0], tw: [SBSN.live ? "LIVE" : 0] };
     el.querySelectorAll("[data-fcn]").forEach((i) => { const v = N[i.dataset.fcn]; const t = v && v[0] ? String(v[0]) : ""; if (i.textContent !== t) i.textContent = t; i.hidden = !t; i.classList.toggle("sbx-fc-gr", !!(v && v[1])); });
     const dayAgo = Date.now() - 864e5, ppl = new Set([...CC.msgs.values()].filter((m) => Date.parse(m.created_at) > dayAgo).map((m) => m.account_id));
     const sub = el.querySelector("[data-fcsub]"), st = ppl.size ? "👥 " + ppl.size + " here today" : ""; if (sub && sub.textContent !== st) sub.textContent = st;
@@ -21195,6 +21199,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     const L = el.querySelector(".sbx-fc-l"); if (!L) return;
     let list = [...CC.msgs.values()].sort((a, b) => a.message_id - b.message_id);
     if (FC.tab === "drops") list = list.filter((m) => /\[\[drop:\d+\]\]/i.test(m.body || ""));
+    if (FC.tab === "ment") { const re = fcMeRe(); list = re ? list.filter((m) => re.test(m.body || "")) : []; }
     const me = (myOwner() || "").toLowerCase(), today = new Date().toDateString(), yday = new Date(Date.now() - 864e5).toDateString();
     let html = "", g = null, lastDay = "";
     const flush = () => { if (g) html += '<div class="sbx-fc-g' + (g.me ? " sbx-fc-me" : "") + (g.ment ? " sbx-fc-ment" : "") + '"><span class="sbx-fc-av" style="background:' + g.c + '">' + fcIni(g.n) + '</span><div><div class="sbx-fc-mh"><b style="color:' + g.c + '">' + esc(g.n) + "</b><i>" + g.tm + "</i></div>" + g.b + "</div></div>"; g = null; };
@@ -21206,14 +21211,15 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       g.t = t; g.b += '<div class="sbx-fc-mb">' + tg.html + (m.edited ? ' <i style="font-style:normal;color:#64748b;font-size:11px">(edited)</i>' : "") + "</div>";
     }
     flush();
-    if (!list.length) html = '<div class="sbx-fc-e">' + (CC.first ? "Loading the chat…" : FC.tab === "drops" ? "No ticket drops in the recent chat right now.<br>They show up here as soon as someone drops one." : "No messages yet.") + "</div>";
+    if (!list.length) html = '<div class="sbx-fc-e">' + (CC.first ? "Loading the chat…" : FC.tab === "drops" ? "No ticket drops in the recent chat right now.<br>They show up here as soon as someone drops one." : FC.tab === "ment" ? (myOwner() ? "Nobody has tagged you in the recent chat.<br>When someone writes @" + esc(myOwner()) + ", it shows up here." : "Sign in to SmallBall to see who tagged you.") : "No messages yet.") + "</div>";
     const stick = L.scrollHeight - L.scrollTop - L.clientHeight < 60;
     if (L._h !== html) { L._h = html; L.innerHTML = html; if (stick || !L.dataset.p) { L.scrollTop = L.scrollHeight; L.dataset.p = "1"; } }
     const er = el.querySelector(".sbx-fc-err"); if (er && er.textContent !== (CC.err || "")) er.textContent = CC.err || "";
   }
   async function fcTick(force) {
     if (!document.getElementById("sbx-fchat") || (document.hidden && !force)) return;
-    if (FC.tab === "comm" || FC.tab === "drops") { try { await ccPoll(true); } catch (_) {} if (FC.tab === "comm") ccMarkSeen(); }
+    if (FC.tab === "comm" || FC.tab === "drops" || FC.tab === "ment") { try { await ccPoll(true); } catch (_) {} if (FC.tab === "comm") ccMarkSeen(); }
+    if (FC.tab === "ment" || FC.tab === "comm") { const top = fcMentions().reduce((a, m) => Math.max(a, m.message_id), 0); try { if (top > +(localStorage.getItem("sbx-fc-ment") || 0)) localStorage.setItem("sbx-fc-ment", String(top)); } catch (_) {} }
     fcPaint(); if (FC.tab === "pm") fcFit();
   }
   // keep the frame in SmallBall's page (it redraws its page after the address changes) with SmallBall's own content hidden
