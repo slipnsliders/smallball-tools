@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.259.1";   // filled in by the build
+  const KIT_VERSION = "1.260.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3736,6 +3736,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.260.0", d: "Dec 19", k: "small", items: ["🔋 <b>TP filling alerts, set from the trainer:</b> ⚙ → 🔔 TP alerts now has a 🔋 TP filling row. Pick when SB Alerts tells you a club's TP has filled back up (Off, or 50% to 100% full). It is the same setting as in SB Alerts, so you only ever get it once, and tapping the alert now opens that club's trainer. Needs your SB Alerts sign-in (the row links to it)."] },
     { v: "1.259.1", d: "Dec 19", k: "fix", items: ["🛠 <b>Deluxe Trainer: no more man stuck by a cage:</b> when a man ran out of TP just as his last AutoTrain ball at a station ended, DT left him standing beside it. He now walks to rest too (part of 😮‍💨 0 TP walks to rest)."],
       mob: ["🛠 <b>Deluxe Trainer: no more man stuck by a cage:</b> when a man ran out of TP just as his last AutoTrain ball at a station ended, DT left him standing beside it. He now walks to rest too (part of 😮‍💨 0 TP walks to rest)."] },
     { v: "1.259.0", d: "Dec 19", k: "big", items: ["🔔 <b>TP alerts in the trainer:</b> a heads-up as your men’s TP runs down, at 25% left, 10% left and empty, and when the whole club is out (with a ✅ Finish button). It sits beside the field, never on it, with a chime, a buzz on Android phones and, on a computer with the trainer tab in the back, a pop-up and a count in the tab title. Pick your own levels (up to three, 5% to 75%), count each man or the club, and choose what each level does in ⚙ → 🔔 TP alerts. Every TP bar in the Asst. Trainer turns yellow, then orange, then grey as it drops."], mob: ["🔔 <b>TP alerts in the trainer:</b> a heads-up as your men’s TP runs down, at 25% left, 10% left and empty, and when the whole club is out (with a ✅ Finish button). Beside the field, never on it, with a chime (and a buzz on Android). Pick your own levels in ⚙ → 🔔 TP alerts."] },
