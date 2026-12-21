@@ -3,6 +3,7 @@
 // boards), SmallBall Lore (broadcast-kit/LORE.md timeline, written out below), Season Highlights (no-hitters and
 // perfect games from docs/players/honors.json). Run: node scripts/cards-sets.mjs
 import fs from 'node:fs';
+import { cardName } from './card-names.mjs';
 
 const rd = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const raw = (src, start) => { const i = src.indexOf('`', src.indexOf(start)); return src.slice(i + 1, src.indexOf('`', i + 1)); };
@@ -67,7 +68,7 @@ let hl = [];
 try {
   const h = JSON.parse(rd('docs/players/honors.json'));
   hl = (h.nh || []).slice().sort((a, b) => a.at < b.at ? -1 : 1).map((g, i) => ({
-    no: 'HL-' + String(i + 1).padStart(3, '0'), name: g.pn || ('#' + g.pid), club: g.t, clubName: g.tn,
+    no: 'HL-' + String(i + 1).padStart(3, '0'), name: cardName(g.pn || ''), raw: g.pn || '', club: g.t, clubName: g.tn,
     when: g.at.slice(0, 10), game: g.id, line: `${g.perfect ? 'Perfect game' : 'No-hitter'} vs ${g.on} · ${g.k} K` + (g.kind === 'pro' ? ` · PL${g.lg}` : ''),
     rare: g.perfect ? 'gold' : 'base', tag: g.perfect ? 'Perfect' : 'No-hitter'
   }));

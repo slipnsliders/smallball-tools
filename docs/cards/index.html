@@ -103,7 +103,7 @@ function draw(){
  const set=D.sets.find(s=>s.id===cur), q=document.getElementById('q').value.trim().toLowerCase();
  document.getElementById('tabs').innerHTML=D.sets.map(s=>`<button data-s="${s.id}" aria-pressed="${s.id===cur}">${s.icon} ${esc(s.name)}<small>${s.count}</small></button>`).join('');
  document.getElementById('note').textContent=set.note;
- const list=set.cards.filter(c=>!q||[c.name,c.owner,c.clubName,c.line,c.no,c.when,c.season].join(' ').toLowerCase().includes(q));
+ const list=set.cards.filter(c=>!q||[c.name,c.raw,c.owner,c.clubName,c.line,c.no,c.when,c.season].join(' ').toLowerCase().includes(q));
  const order=set.id==='champs'&&!q?list.slice().reverse():list;
  document.getElementById('grid').innerHTML=order.slice(0,shown).map(c=>card(c,set.id)).join('')||'<p>No cards match.</p>';
  const m=document.getElementById('more'); m.hidden=order.length<=shown; m.textContent=`Show more (${order.length-shown} left)`;
