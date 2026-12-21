@@ -73,10 +73,28 @@ try {
   }));
 } catch (e) { console.log('No honors.json:', e.message); }
 
+// 🎞 Classic Games: the best Hill and PL1–3 games (scripts/classic-games.mjs picks them; 15+ drama points here).
+const CLASSIC_MIN = 15;
+const cg = (J => J ? J.games : [])((() => { try { return JSON.parse(rd('docs/cards/classics.json')); } catch { return null; } })())
+  .filter(g => g.score >= CLASSIC_MIN).sort((a, b) => a.at < b.at ? -1 : 1);
+const headline = g => {
+  const t = g.tags, has = k => t.find(x => x.startsWith(k));
+  if (has('Walk-off')) return g.inn > 9 ? `Walk-off in the ${g.inn}th` : 'Walk-off';
+  if (has('Came back')) return has('Came back').replace('Came back', 'Comeback');
+  if (g.inn > 9) return `${g.inn}-inning thriller`;
+  return t[0] || 'Classic';
+};
+const classicCards = cg.map((g, i) => ({
+  no: 'CG-' + String(i + 1).padStart(3, '0'), name: headline(g), club: g.w.t, clubName: g.w.n, when: g.at.slice(0, 10), game: g.id,
+  season: g.season, line: `${g.w.n} ${g.w.r}, ${g.l.n} ${g.l.r} · ${g.ctx}`, tags: g.tags,
+  tag: g.hill ? (g.hill === 'farm' ? 'Farm' : 'Hill') : 'PL' + g.pl, rare: g.score >= 20 ? 'gold' : 'base'
+}));
+
 const sets = [
   { id: 'champs', name: 'PL1 Champions', icon: '🏆', note: 'Every Pro League 1 title, Seasons ' + champs[0].s + '–' + champs.at(-1).s + '. From hogziller\'s Record Book.', cards: champCards },
   { id: 'owners', name: 'All-time Great Owners', icon: '👑', note: 'Top 10 of the Record Book\'s big boards. Numbered /99; signed autos /25.', cards: greatCards },
   { id: 'lore', name: 'SmallBall Lore', icon: '📜', note: 'Moments from SmallBall history, 1999 to now.', cards: lore },
+  { id: 'classics', name: 'Classic Games', icon: '🎞', note: 'The wildest Hold the Hill and PL1–3 games: walk-offs, extra innings, big comebacks, lead changes. Picked from the line score, facts only.', cards: classicCards },
   { id: 'highlights', name: 'Season Highlights', icon: '⚾', note: 'No-hitters and perfect games since the lights came back on. Each one is printed the day it happens.', cards: hl },
 ];
 const file = new URL('../docs/cards/sets.json', import.meta.url);
