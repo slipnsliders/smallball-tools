@@ -37,6 +37,14 @@
     var a = '#' + m[1], b = '#' + m[2], hi = lum(b) > lum(a) ? b : a;
     return ['🎨 My own colors', a, b, mix(a, 0, 0.86), mix(hi, 255, 0.82), mix(hi, 255, 0.45), m[3]];
   }
+  // Names are the only words in color, the look's own color made bright (Slip, Dec 22: "Names should be a different color on cards than rest of text"); same as nameC() in draw.mjs
+  function nameC(T) {
+    var h = T[5], v = [1, 3, 5].map(function (i) { return parseInt(h.slice(i, i + 2), 16) / 255; }), r = v[0], g = v[1], b = v[2], hi = Math.max(r, g, b), d = hi - Math.min(r, g, b), c = '#ffd23f';
+    if (hi < 0.5 || d < 0.04) return c;
+    var H = 60 * (hi === r ? ((g - b) / d + 6) % 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4);
+    [0.68, 0.72, 0.76, 0.8].some(function (l) { c = '#' + [0, 8, 4].map(function (n) { var k = (n + H / 30) % 12; return ('0' + Math.round(255 * (l - Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16)).slice(-2); }).join(''); return lum(c) >= 155; });
+    return c;
+  }
   function theme(look) { return (Object.prototype.hasOwnProperty.call(THEMES, look) && THEMES[look]) || own(look); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function hex(c, d) { return /^#[0-9a-f]{6}$/i.test(c) ? c : d; }
@@ -52,7 +60,7 @@
   function tag(c) { var k = tagColors(c); return '<span class="lk-tag" title="Clan: ' + esc(c[1]) + ' (Clan HQ)" style="background:' + k[0] + ';border-color:' + k[1] + ';color:' + k[2] + '">' + esc(c[1]) + '</span>'; }
   // kind 'o' = owner plate, 't' = team pennant. lg = [board, words, edge]: an MLB team's colors.
   function open(kind, T, lg) {
-    var p = paint(T || THEMES.navy), L = lg || [T[3], T[4], T[5]];
+    var p = paint(T || THEMES.navy), L = lg || [T[3], nameC(T), T[5]];
     if (lg && !T) p = { img: 'linear-gradient(90deg,' + lg[2] + ',' + lg[2] + ')', size: 'auto' };
     return '<span class="lk-p lk-' + (kind === 't' ? 't' : 'o') + (T && T[8] && !lg ? ' lk-holo' : '') + '" style="--lk-n:' + L[0] + ';--lk-l:' + L[1] + ';--lk-e:' + L[2] + '"><span class="lk-cap" style="background-image:' + esc(p.img) + ';background-size:' + p.size + '"></span><span class="lk-name">';
   }
@@ -100,6 +108,6 @@
       dress();
     }).catch(function () { });
   }
-  window.SBLooks = { THEMES: THEMES, theme: theme, own: own, paint: paint, plate: plate, tag: tag, tagColors: tagColors, of: of, dress: dress, esc: esc };
+  window.SBLooks = { THEMES: THEMES, theme: theme, own: own, nameC: nameC, paint: paint, plate: plate, tag: tag, tagColors: tagColors, of: of, dress: dress, esc: esc };
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();

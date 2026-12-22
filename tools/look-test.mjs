@@ -14,6 +14,7 @@ const L = win.SBLooks, flat = (t) => [t.name, t.a, t.b, t.pn, t.lit, t.edge, t.t
 assert.deepEqual(Object.keys(L.THEMES), Object.keys(D.LOOKS));
 for (const k in D.LOOKS) assert.deepEqual(site(L.THEMES[k]), flat(D.LOOKS[k]), k);
 for (const k of ["own:0a5c36-f2b705-pin", "own:ffffff-000000-net", "own:123456-123457-ring", "own:000000-000000-scan"]) assert.deepEqual(site(L.own(k)).slice(1, 7), flat(D.ownLook(k)).slice(1, 7), k);
+for (const k of [...Object.keys(D.LOOKS), "own:0a5c36-f2b705-pin", "own:7a1fa2-00e5ff-net", "own:000000-ffffff-net", "own:000000-000000-scan", "own:00000a-000000-pin", "own:c8102e-15264a-ring"]) assert.equal(L.nameC(L.theme(k)), D.nameC(D.themeOf(k)), k + ": names");
 for (const k of ["own:zzz", "own:0a5c36-f2b705-lights", "own:0A5C36-f2b705-pin", "constructor", "<b>"]) { assert.ok(!L.theme(k), k); assert.ok(!D.themeOf(k), k); }
 for (const k in D.STICKERS) assert.equal(read("docs/assets/stickers/" + k + ".svg"), D.stickerSvg(k) + "\n", "run with --write");
 const page = read("docs/look/index.html"), obj = (s, re) => vm.runInNewContext("(" + re.exec(s)[1] + ")");
