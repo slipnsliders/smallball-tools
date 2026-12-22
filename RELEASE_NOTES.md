@@ -9,13 +9,13 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.44 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.62 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.63 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- 🏆 **Tournament scoreboards and team cards** (Tournament Central 4.44, Hold the Hill 4.62): each match gets one scoreboard post in Discord that fills itself in as the games air, then one post with the result. Sign-ups show the team's card, the bracket draw shows the whole field, and the champion gets a big picture. Scramble matches have a scoreboard too, with the holes each team won on the front and back nine. No spoilers: a score shows only once its game has aired.
+- 🏆 **Tournament scoreboards and team cards** (Tournament Central 4.44, Hold the Hill 4.63): each match gets one scoreboard post in Discord that fills itself in as the games air, then one post with the result. Sign-ups show the team's card, the bracket draw shows the whole field, and the champion gets a big picture. Scramble matches have a scoreboard too, with the holes each team won on the front and back nine. No spoilers: a score shows only once its game has aired.
 - 🎨 **Every tournament team has a card.** Sign a team up and it gets one, with its record and medals. Type `/card` in Discord to pick a look and write your battle cry. Extra lines, stickers and special looks cost Club Bucks, work on all your teams and are yours for good. Not on the Hill? Your held tournament winnings can pay for them.
 
 - 🏁 **Who leads today, and what it takes** (Slip, Dec 22: "Display leading teams win pct. And then an X number to regain the days lead for the other team"; website): League Central's scoreboard and every series show the leading team's win % today and how many straight wins the other team needs to take the lead.
@@ -127,6 +127,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎞 **Best of the SBMLB on League Central and in the Lockout League Round-Up email** (Slip, Dec 21; Tournament Central 4.33): the same picks as the Morning Round-Up (best league games with ▶ Rewatch, closest game days, series that went to the wire).
 - 🧪 **MLB Daily Dugout: 8 pretend managers** (Slip, Dec 21: "keep building"): Chalk Talk, Heat Check, Ace in the Hole, Hometown Heroes, Club Stack, Deep Cuts, Dice Roller and Bench Mob each draft a lineup every day in their own style, so daily scores and series matchups play out this week. Your own lineup and matchup get a gold ⭐ outline, and the header is slimmer on phones.
 - ⚾ **Best of the SBMLB** (Slip, Dec 21; Tournament Central 4.32): the Morning Round-Up's 🎞 Rewatch now has a Lockout League part: yesterday's best SBMLB games by Drama (▶ Rewatch), the closest MLB game days, and series that went down to the wire. SmallBall Real Stats' 🎞 Classics page gets a ⚾ SBMLB button.
+
+## December 22, 2026 (Hold the Hill 4.61: 🧵 outlined lettering)
+
+- 🧵 **Hold the Hill 4.61:** titles, zone names and big numbers in the Discord pictures are outlined like the lettering on a jersey, each in its own color, so they stand out. That includes the Drama strips and the New Ace, Title Shot and Bell pictures.
 
 ## December 22, 2026 (Hold the Hill 4.60: one column)
 

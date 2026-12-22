@@ -1,11 +1,11 @@
 // 📰 Draws the Hill's news: how a charge ended, the Prop of the Hour, the day's twist, the nightly wrap and the awards.
 // One layout for all of them (a title strip, big words, a note, rows), and each kind has its own colors, texture and shine.
 // Loaded with draw.mjs, which has the fonts and the text helpers. Test: node tools/hill-news-test.mjs
-import { clean, wide, txt } from './draw.mjs';
+import { clean, wide, txt, nameC } from './draw.mjs';
 
 const pat = (w, h, d, more = '') => `<pattern id="t" width="${w}" height="${h}" patternUnits="userSpaceOnUse"${more}>${d}</pattern>`;
 const flake = (x, y, r) => [0, 60, 120].map((a) => `<path d="M${x - r} ${y}H${x + r}" transform="rotate(${a} ${x} ${y})" stroke="#fff" stroke-opacity=".34" stroke-width="3"/>`).join('');
-// [dark, main, light], edge, light words, panel, the man on it, texture (over the colors), shine
+// names: the middle of each row is somebody's name, so it is the part in color. [dark, main, light], edge, light words, panel, the man on it, texture (over the colors), shine
 const KIND = {
   takes: { g: ['#04301c', '#0f8a4b', '#0a5a33'], edge: '#7dffb0', lit: '#c4ffdc', pn: '#04160d', man: 'swing', shine: 1, t: pat(56, 44, '<path d="M4 38L28 14L52 38" fill="none" stroke="#fff" stroke-opacity=".17" stroke-width="8"/>') },
   holds: { g: ['#5a2414', '#a5482a', '#74301b'], edge: '#ffb08a', lit: '#ffd9c2', pn: '#1d0b05', man: 'windup', t: pat(96, 56, '<path d="M0 2H96M0 30H96M24 2V30M72 30V56" stroke="#2c0e05" stroke-opacity=".55" stroke-width="4"/>') },
@@ -20,7 +20,7 @@ const KIND = {
   gang: { g: ['#16051f', '#5b1a7d', '#2c0a40'], edge: '#d58bff', lit: '#ecc8ff', pn: '#0c0312', man: 'sprint', shine: 1, t: pat(80, 80, '<path d="M8 72L62 18M72 72L18 18M10 56L26 72M70 56L54 72" fill="none" stroke="#fff" stroke-opacity=".15" stroke-width="7"/>') },
   iron: { g: ['#2b3a48', '#8197aa', '#46596a'], edge: '#eaf4ff', lit: '#e3f1ff', pn: '#0a1017', man: 'gun', shine: 1, t: pat(90, 90, '<path d="M0 1H90M1 0V90" stroke="#0a1017" stroke-opacity=".5" stroke-width="4"/><circle cx="14" cy="14" r="6" fill="#fff" fill-opacity=".45"/><circle cx="76" cy="76" r="6" fill="#fff" fill-opacity=".45"/>') },
   promo: { g: ['#5b7d1c', '#d39a1c', '#8a5a10'], edge: '#fff3b0', lit: '#fff0a8', pn: '#1c1203', man: 'sprint', shine: 1, t: pat(70, 40, '<path d="M4 38L16 6M24 38L30 10M44 38L40 4M60 38L66 12" stroke="#fff3b0" stroke-opacity=".28" stroke-width="5"/>') },
-  golf: { g: ['#1c5a2c', '#5aa53c', '#2b7336'], edge: '#e8d6a6', lit: '#f7ecc4', pn: '#07190c', man: 'swing', t: pat(150, 150, '<rect width="75" height="75" fill="#fff" fill-opacity=".1"/><rect x="75" y="75" width="75" height="75" fill="#fff" fill-opacity=".1"/>', ' patternTransform="rotate(28)"') },
+  golf: { names: 1, g: ['#1c5a2c', '#5aa53c', '#2b7336'], edge: '#e8d6a6', lit: '#f7ecc4', pn: '#07190c', man: 'swing', t: pat(150, 150, '<rect width="75" height="75" fill="#fff" fill-opacity=".1"/><rect x="75" y="75" width="75" height="75" fill="#fff" fill-opacity=".1"/>', ' patternTransform="rotate(28)"') },
   awards: { g: ['#2b1507', '#6d3d16', '#45240c'], edge: '#ffd23f', lit: '#ffe694', pn: '#160a03', man: 'swing', shine: 1, t: pat(220, 34, '<path d="M0 8Q55 0 110 8T220 8M0 25Q55 33 110 25T220 25" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="4"/>') },
 };
 export const newsMan = (kind) => (KIND[kind] || KIND.short).man;
@@ -37,7 +37,8 @@ export function newsSvg(o) {
   const side = P ? 250 : o.man && (o.big || o.note) ? 170 : 0, room = 1084 - side; let y = 123, s = '';
   if (o.big || o.note) {
     const B = lines(o.big, 'slab', 62, room, 2), bz = B.length > 1 ? 54 : 74, N = lines(o.note, 'cond', 42, room, 3), top = y; y += 14;
-    let t = ''; B.forEach((l) => { y += bz; t += txt(l, { x: 58, y, z: bz, min: 32, max: room, f: 'slab', c: K.lit }); y += 6; }); if (N.length) y += 4;
+    const who = (/^(.+) (?:takes|holds) #\d+$/.exec(clean(o.big, 'slab')) || [])[1]; let t = '', left = who ? who.length : 0;   // "Al takes #4": the name in color, the rest white
+    B.forEach((l) => { y += bz; t += txt(l, Object.assign({ x: 58, y, z: bz, min: 32, max: room, f: 'slab', c: who ? '#fff' : K.lit }, left > 0 ? { name: l.slice(0, left), nc: nameC(K) } : {})); left -= l.length + 1; y += 6; }); if (N.length) y += 4;
     N.forEach((l) => { y += 46; t += txt(l, { x: 59, y, z: 42, min: 30, max: room, c: word }); }); y = Math.max(y + 24, top + 132); const h = y - top, mid = top + h / 2;
     s += `<rect x="33" y="${top}" width="1134" height="${h}" rx="14" fill="${K.pn}"${K.ink ? ' stroke="#1b1712" stroke-width="4"' : ' fill-opacity=".93"'}/>` + t;
     if (P) s += `<rect x="916" y="${mid - 56}" width="234" height="112" rx="10" fill="#0c0906" stroke="${K.edge}" stroke-width="4"/>` + txt(P[0], { x: 1033, y: mid - 16, z: 34, max: 210, c: '#fff', a: 'middle' }) + txt(P[1], { x: 1033, y: mid + 39, z: 58, min: 26, max: 208, f: 'slab', c: '#ffd23f', a: 'middle' });
@@ -48,7 +49,7 @@ export function newsSvg(o) {
     const h = rows.length * 68 + 16; s += `<rect x="33" y="${y}" width="1134" height="${h}" rx="14" fill="${K.pn}"${K.ink ? ' stroke="#1b1712" stroke-width="4"' : ' fill-opacity=".93"'}/>`; y += 8;
     rows.forEach((r, i) => {
       const vz = Math.min(400, wide(clean(r[2], 'slab'), 'slab') * 42), m = clean(r[1], 'cond');
-      s += (i ? `<path d="M52 ${y}H1148" stroke="${word}" stroke-opacity=".2" stroke-width="2"/>` : '') + txt(r[0], { x: 56, y: y + 47, z: 39, min: 28, max: m ? 330 : 1060 - vz, c: K.ink ? '#6b5a3e' : K.lit }) + txt(r[1], { x: 404, y: y + 48, z: 42, min: 28, max: 726 - vz, c: word }) + txt(r[2], { x: 1144, y: y + 49, z: 42, min: 24, max: 400, f: 'slab', c: val, a: 'end' }); y += 68;
+      s += (i ? `<path d="M52 ${y}H1148" stroke="${word}" stroke-opacity=".2" stroke-width="2"/>` : '') + txt(r[0], { x: 56, y: y + 47, z: 39, min: 28, max: m ? 330 : 1060 - vz, c: K.ink ? '#6b5a3e' : K.lit }) + txt(r[1], { x: 404, y: y + 48, z: 42, min: 28, max: 726 - vz, c: K.names ? nameC(K) : word }) + txt(r[2], { x: 1144, y: y + 49, z: 42, min: 24, max: 400, f: 'slab', c: K.names ? word : val, a: 'end' }); y += 68;
     }); y += 22;
   }
   const H = Math.max(180, y + 17), rw = clean(o.right, 'cond') ? Math.min(520, wide(clean(o.right, 'cond'), 'cond') * 38) : 0;
