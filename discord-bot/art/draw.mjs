@@ -146,6 +146,7 @@ const FRAME = {
   W: { a: '#0c3a22', b: '#1f7a3a', c: '#0f4a2d', edge: '#7fd6a2', lit: '#b9f5cf', tex: '<pattern id="ft" width="120" height="9" patternUnits="userSpaceOnUse"><rect width="60" height="9" fill="#fff" fill-opacity=".07"/><path d="M0 1H120" stroke="#fff" stroke-opacity=".06" stroke-width="2"/></pattern>' },
   L: { a: '#4a0a10', b: '#a51226', c: '#5c0a12', edge: '#ff8a7a', lit: '#ffd9a0', tex: '<pattern id="ft" width="30" height="30" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M6 0V30" stroke="#000" stroke-opacity=".2" stroke-width="12"/></pattern>' },
   F: { a: '#6d4606', b: '#e9bd45', c: '#8a5c0c', edge: '#ffe694', lit: '#ffe694', shine: 1, tex: '<pattern id="ft" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M1 0V24" stroke="#fff" stroke-opacity=".2" stroke-width="2"/></pattern>' },
+  G: { a: '#1c5a2c', b: '#5aa53c', c: '#2b7336', edge: '#e8d6a6', lit: '#f7ecc4', tex: '<pattern id="ft" width="150" height="150" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><rect width="75" height="75" fill="#fff" fill-opacity=".1"/><rect x="75" y="75" width="75" height="75" fill="#fff" fill-opacity=".1"/></pattern>' },
   C: { a: '#03301f', b: '#12a567', c: '#054a30', edge: '#c8ffe5', lit: '#a8ffd8', pn: '#02180f', shine: 1, tex: '<pattern id="ft" width="44" height="44" patternUnits="userSpaceOnUse"><path d="M0 44L22 22L44 44Z" fill="#fff" fill-opacity=".15"/></pattern>' },
   H: { a: '#5c0a12', b: '#c8102e', c: '#ff7a1a', edge: '#ffb01f', lit: '#ffd23f', pn: '#2a0408', shine: 1, tex: '<pattern id="ft" width="30" height="30" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M6 0V30" stroke="#000" stroke-opacity=".2" stroke-width="12"/></pattern>' },
 };
@@ -172,7 +173,17 @@ export function miniSvg(u, c, x, y, w, h, o = {}) {
 const nameOf = (c) => (clean(c.owner, 'slab') ? c.owner : c.club || c.id);
 const CHIP = { OPEN: '#248046', LIVE: '#c8102e', IN: '#1f5fbf', DONE: INK };
 
-// The scoreboard for one match: { br: 'W' | 'L' | 'F', title, chip, tone (a CHIP key), cols: [column heads], rows: [{ …club, cells: [] }, { … }], foot, win: 0 | 1 | -1 } → 1200×590
+// A Scramble team on the scoreboard: its two club cards, one over the other.
+function pairArt(i, c, x, y, w, sit) {
+  const cl = c.clubs.slice(0, 2), B = cl.map((k, j) => bar(i + 'p' + j, k, x, y + j * 77, w, 73, 0.88));
+  return { defs: B.map((b) => b.defs).join(''), art: cl.map((k, j) => {
+    const yy = y + j * 77, L = B[j].L, id = 'ID ' + k.id, iw = wid(id, 34); let r = x + w - 24, tag = txt(id, { x: r, y: yy + 49, z: 34, max: 200, a: 'end', c: L.lit }); r -= iw + 18;
+    if (!j && c.seed) { const q = '#' + c.seed; tag += txt(q, { x: r, y: yy + 49, z: 34, max: 70, a: 'end', c: GOLD }); r -= wid(q, 34) + 16; }
+    return B[j].art + badge(k, L, x + 13, yy + 9, 55) + txt(nameOf(k), { x: x + 84, y: yy + 52, z: 42, min: 26, max: r - x - 84, f: 'slab', c: L.lit }) + tag;
+  }).join('') + (sit ? `<rect x="${x}" y="${y}" width="${w}" height="150" rx="13" fill="#000" fill-opacity=".5"/>` : '') };
+}
+
+// The scoreboard for one match (a Scramble's rows are { seed, cells, clubs: [a, b] }): { br: 'W' | 'L' | 'F', title, chip, tone (a CHIP key), cols: [column heads], rows: [{ …club, cells: [] }, { … }], foot, win: 0 | 1 | -1 } → 1200×590
 export function boardSvg(b) {
   const f = FRAME[b.br] || FRAME.W, cols = (b.cols || []).slice(0, 3), n = cols.length, wds = n === 1 ? [190] : cols.map((_, i) => (i === n - 1 ? 150 : 128)), W = 1134 - wds.reduce((s, x) => s + x + 12, 0);
   const cw = Math.min(520, wid(b.chip, 38) + 44), xs = []; let x = 33 + W + 12; wds.forEach((w) => { xs.push(x); x += w + 12; });
@@ -181,10 +192,12 @@ export function boardSvg(b) {
   s += box(xs[0], 121, 1167 - xs[0], 62, 10);
   cols.forEach((c, i) => { const l = String(c).split('\n'), cx = xs[i] + wds[i] / 2; l.forEach((t, k) => { s += txt(t.toUpperCase(), { x: cx, y: l.length > 1 ? 147 + k * 27 : 162, z: l.length > 1 ? 27 : 36, min: 15, max: wds[i] - 8, a: 'middle', c: f.lit }); }); });
   (b.rows || []).slice(0, 2).forEach((c, i) => {
-    const y = 191 + i * 162, B = bar(i, c, 33, y, W, 150, 0.88), L = B.L, right = 33 + W - 22, seed = c.seed ? '#' + c.seed : '', st = c.st !== '' && c.st != null ? String(c.st) : ''; defs += B.defs;
+    const y = 191 + i * 162, score = () => cols.map((_, k) => { const v = (c.cells || [])[k], none = v === '' || v == null, last = k === n - 1; return box(xs[k], y + 2, wds[k], 146, 14, last ? GOLD : '#5b4a2a') + (none ? `<rect x="${xs[k] + wds[k] / 2 - 15}" y="${y + 71}" width="30" height="8" fill="#5b4a2a"/>` : txt(String(v), { x: xs[k] + wds[k] / 2, y: y + (last ? 105 : 100), z: last ? 86 : 70, max: wds[k] - 20, f: 'slab', a: 'middle', c: last ? GOLD : '#fff' })); }).join('');
+    if (c.clubs) { const P = pairArt(i, c, 33, y, W, b.win === 1 - i); defs += P.defs; s += P.art + score(); return; }
+    const B = bar(i, c, 33, y, W, 150, 0.88), L = B.L, right = 33 + W - 22, seed = c.seed ? '#' + c.seed : '', st = c.st !== '' && c.st != null ? String(c.st) : ''; defs += B.defs;
     let rx = right; let tag = ''; if (st) { tag += star(rx - 14, y + 42, 15, L.lit) + txt(st, { x: rx - 34, y: y + 55, z: 36, max: 60, a: 'end', c: L.lit }); rx -= 40 + wid(st, 36); } if (seed) { tag += txt(seed, { x: rx - (st ? 16 : 0), y: y + 55, z: 36, max: 70, a: 'end', c: L.lit }); rx -= 20 + wid(seed, 36); }
     s += B.art + badge(c, L, 47, y + 15, 120) + txt(nameOf(c), { x: 188, y: y + 68, z: 54, min: 30, max: rx - 188 - 16, f: 'slab', c: L.lit }) + tag + clubLine(c, { x: 189, y: y + 119, z: 38, min: 30, max: right - 205 }) + (b.win === 1 - i ? `<rect x="33" y="${y}" width="${W}" height="150" rx="17" fill="#000" fill-opacity=".5"/>` : '');
-    cols.forEach((_, k) => { const v = (c.cells || [])[k], none = v === '' || v == null, last = k === n - 1; s += box(xs[k], y + 2, wds[k], 146, 14, last ? GOLD : '#5b4a2a') + (none ? `<rect x="${xs[k] + wds[k] / 2 - 15}" y="${y + 71}" width="30" height="8" fill="#5b4a2a"/>` : txt(String(v), { x: xs[k] + wds[k] / 2, y: y + (last ? 105 : 100), z: last ? 86 : 70, max: wds[k] - 20, f: 'slab', a: 'middle', c: last ? GOLD : '#fff' })); });
+    s += score();
   });
   s += box(33, 510, 1134, 52, 12) + txt(b.foot, { x: 56, y: 549, z: 38, min: 26, max: 1090, c: b.win >= 0 ? GOLD : '#fff' });
   return frame(b.br, 590, defs, s);
@@ -200,6 +213,41 @@ export function fieldSvg(o) {
     s += clubLine(c, { x: x + 177, y: y + 85, z: 31, min: 26, max: 362 - sw }) + (st ? txt(st, { x: x + 508, y: y + 85, z: 32, max: 40, a: 'end', c: L.lit }) + star(x + 526, y + 74, 13, L.lit) : '');
   });
   return frame('W', H, defs, s);
+}
+// 🪜 One zone of the Hill's (or the Farm's) ladder: { z: ace | shot | near | climb, title, sub, farm, tags: [words for the Ace's plates], rows: [{ …club, rank, wl, tag }], man }.
+// Each zone is its own wide picture, because Discord shrinks a tall one until nobody can read it.
+const ZONE = {
+  ace: { a: '#6d4606', b: '#e9bd45', c: '#8a5c0c', edge: '#ffe694', lit: '#ffe694', shine: 1, tex: TEX.pin },
+  shot: { a: '#4a0a10', b: '#b8142a', c: '#5c0a12', edge: '#ff8a7a', lit: '#ffd9a0', shine: 1, tex: TEX.diag },
+  near: { a: '#2a0e52', b: '#6b2fb8', c: '#391470', edge: '#b68bf0', lit: '#e3ccff', tex: TEX.net },
+  climb: { a: '#0b1c3d', b: '#1d4488', c: '#10264f', edge: '#8fb0ea', lit: '#cfe0ff', tex: TEX.tri },
+};
+const PLANK = (id, a, b, c) => `<pattern id="${id}" width="180" height="58" patternUnits="userSpaceOnUse"><rect width="180" height="58" fill="${a}"/><path d="M0 18H180M0 37H180" stroke="${b}" stroke-width="5"/><path d="M0 56H180M90 0V56" stroke="${c}" stroke-width="4"/></pattern>`;
+// 🌱 The Farm: the same four zones, built out of the farm (straw, the barn, a wood fence, the pasture), all in a wood frame.
+const FARM_ZONE = {
+  ace: { lit: '#ffe694', tex: '<pattern id="ft" width="46" height="34" patternUnits="userSpaceOnUse"><rect width="46" height="34" fill="#d29a2c"/><path d="M2 30L20 4M14 33L34 9M30 32L45 12M5 8L26 20M24 2L44 26" stroke="#f0c95c" stroke-width="4"/><path d="M8 33L25 12M36 33L40 6" stroke="#9c6a14" stroke-width="3"/></pattern>' },
+  shot: { lit: '#ffd9a0', tex: BARN.replace('"barn"', '"ft"') },
+  near: { lit: '#ffd3a1', tex: PLANK('ft', '#7d5226', '#8e6132', '#4d3013') },
+  climb: { lit: '#d6f5b0', tex: '<pattern id="ft" width="120" height="40" patternUnits="userSpaceOnUse"><rect width="120" height="40" fill="#3f7a2a"/><rect width="60" height="40" fill="#4b8c33"/><path d="M14 30L18 18L22 30M74 14L78 3L82 14M96 36L100 25L104 36" fill="none" stroke="#a5d66a" stroke-width="3"/></pattern>' },
+};
+export function zoneSvg(o) {
+  const farm = !!o.farm, k = ZONE[o.z] ? o.z : 'climb', f = (farm ? FARM_ZONE : ZONE)[k], rows = (o.rows || []).slice(0, 16); let defs = '', s, H;
+  const head = box(33, 31, 1134, 78, 14) + txt(o.title, { x: 58, y: 88, z: 50, min: 34, max: 610, f: 'slab', c: f.lit }), sub = txt(o.sub, { x: 1142, y: 84, z: 38, min: 28, max: 1060 - Math.min(610, wide(clean(o.title, 'slab'), 'slab') * 50), a: 'end' });
+  if (k === 'ace') {   // whoever is on the mound gets the whole width
+    const c = rows[0] || {}, B = bar(0, c, 33, 123, 1134, 176, 0.62), tags = (o.tags || []).slice(0, 3); defs = B.defs; H = 330;
+    s = head + sub + B.art + badge(c, B.L, 54, 137, 148) + txt(nameOf(c), { x: 226, y: 199, z: 70, min: 40, max: 560, f: 'slab', c: B.L.lit }) + clubLine(c, { x: 228, y: 258, z: 44, min: 32, max: 560 }) + (o.man ? `<image x="800" y="137" width="150" height="150" preserveAspectRatio="xMidYMid meet" image-rendering="optimizeSpeed" xlink:href="${o.man}"/>` : '')
+      + (tags.length ? box(956, 139, 194, 144, 12, GOLD, 3) + tags.map((t, i) => txt(t, { x: 1053, y: 139 + (144 / (tags.length + 0.35)) * (i + 0.86), z: tags.length > 2 ? 37 : 44, min: 24, max: 172, c: i ? '#fff' : GOLD, a: 'middle' })).join('') : '');
+  } else {
+    const one = rows.length === 1, n = one ? 1 : Math.ceil(rows.length / 2); H = 123 + n * 113 - 10 + 31; s = head + sub;
+    rows.forEach((c, i) => {
+      const x = i < n ? 33 : 607, w = one ? 1134 : 560, y = 123 + (i % n) * 113, B = bar(i, c, x, y, w, 103, 0.9), L = B.L, r = x + w - 20, wl = String(c.wl || ''), ww = wl ? wid(wl, 36) + 16 : 0; defs += B.defs;
+      s += B.art + txt('#' + c.rank, { x: x + 48, y: y + 66, z: 42, max: 76, f: 'slab', c: GOLD, a: 'middle' }) + badge(c, L, x + 92, y + 12, 79) + txt(nameOf(c), { x: x + 184, y: y + 48, z: 39, min: 25, max: r - x - 184 - ww, f: 'slab', c: L.lit })
+        + (wl ? txt(wl, { x: r, y: y + 48, z: 36, max: 100, a: 'end' }) : '') + (c.tag ? txt(c.tag, { x: x + 185, y: y + 86, z: 32, min: 26, max: r - x - 185, c: GOLD }) : clubLine(c, { x: x + 185, y: y + 86, z: 32, min: 27, max: r - x - 185 }));
+    });
+  }
+  const shine = f.shine ? `<path d="M700 0H800L${800 - H * 0.35} ${H}H${700 - H * 0.35}Z" fill="#fff" fill-opacity=".25"/><path d="M830 0H856L${856 - H * 0.35} ${H}H${830 - H * 0.35}Z" fill="#fff" fill-opacity=".25"/>` : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 ${H}" width="1200" height="${H}"><defs>${f.tex.replace('id="t"', 'id="ft"')}${farm ? WOOD : `<linearGradient id="fg" x2="1" y2=".4"><stop offset="0" stop-color="${f.a}"/><stop offset=".55" stop-color="${f.b}"/><stop offset="1" stop-color="${f.c}"/></linearGradient>`}<clipPath id="fc"><rect x="9" y="9" width="1182" height="${H - 18}" rx="19"/></clipPath>${defs}</defs>
+<rect width="1200" height="${H}" rx="26" fill="${farm ? 'url(#wood)' : f.edge}"/><g clip-path="url(#fc)">${farm ? '' : `<rect width="1200" height="${H}" fill="url(#fg)"/>`}<rect width="1200" height="${H}" fill="url(#ft)"/>${farm ? '' : shine}${s}</g></svg>`;
 }
 // ⛳ The Scramble's two-man teams, in seed order: { title, sub, teams: [{ seed, clubs: [a, b] }] }
 export function teamsSvg(o) {

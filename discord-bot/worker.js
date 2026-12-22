@@ -3579,7 +3579,13 @@ async function tourneyPic(env, p, idx) {
     const rows = got.map((g, i) => Object.assign({}, g.spec, { cells: (Array.isArray(p.clubs[i].cells) ? p.clubs[i].cells : []).slice(0, 3).map((v) => (v === '' || v == null ? '' : str(v, 3))) }));
     spec = { br: str(p.br, 1), title: str(p.title), chip: str(p.chip, 24), tone: str(p.tone, 5), cols: (p.cols || []).slice(0, 3).map((x) => str(x, 40)), rows, foot: str(p.foot, 120), win: p.win === 0 || p.win === 1 ? p.win : -1 };
     svg = async () => kit.D.boardSvg(Object.assign({}, spec, { rows: await withLogos(rows) }));
-  } else if (k === 'field') {
+  } else if (k === 'golf') {   // ⛳ a Scramble match: two teams of two on the same scoreboard
+    const rows = []; for (const t of (p.teams || []).slice(0, 2)) { const g = await pack(t.clubs, 2, true); if (!g.length) break; got.push(...g); rows.push({ seed: Number(t.seed) || 0, cells: (Array.isArray(t.cells) ? t.cells : []).slice(0, 3).map((v) => (v === '' || v == null ? '' : str(v, 3))), clubs: g.map((x) => x.spec) }); }
+    if (rows.length !== 2) throw new Error('a board needs two teams');
+    spec = { br: str(p.br, 1), title: str(p.title), chip: str(p.chip, 24), tone: str(p.tone, 5), cols: (p.cols || []).slice(0, 3).map((x) => str(x, 40)), rows, foot: str(p.foot, 120), win: p.win === 0 || p.win === 1 ? p.win : -1 };
+    svg = async () => kit.D.boardSvg(Object.assign({}, spec, { rows: await Promise.all(rows.map(async (r) => Object.assign({}, r, { clubs: await withLogos(r.clubs) }))) }));
+  } else if (k === 'news') return { url: await newsPic(env, p.v || {}), clubs: [] };
+  else if (k === 'field') {
     got = await pack(p.clubs, 64, true); spec = { title: str(p.title, 24), sub: str(p.sub), clubs: got.map((g) => g.spec) };
     svg = async () => kit.D.fieldSvg(Object.assign({}, spec, { clubs: await withLogos(spec.clubs) }));
   } else if (k === 'teams') {
@@ -3589,6 +3595,11 @@ async function tourneyPic(env, p, idx) {
   } else if (k === 'champ') {
     got = await pack(p.clubs, 2); if (!got.length) throw new Error('no champion'); spec = { name: str(p.name), foot: str(p.foot, 120), clubs: got.map((g) => g.spec) };
     svg = async () => kit.D.champSvg(Object.assign({}, spec, { clubs: (await withLogos(spec.clubs)).map((c) => Object.assign(c, { man: kit.men.swing })) }));
+  } else if (k === 'zone') {   // 🪜 one zone of the Hill's ladder
+    got = await pack(p.clubs, 16, true);
+    const rows = got.map((g, i) => { const c = p.clubs[i], r = Object.assign({}, g.spec, { rank: str(c.rank, 3), wl: str(c.wl, 9), tag: str(c.tag, 40) }); delete r.seed; delete r.st; return r; });
+    spec = { z: str(p.z, 6), title: str(p.title, 30), sub: str(p.sub, 60), farm: p.farm ? 1 : 0, tags: (Array.isArray(p.tags) ? p.tags : []).slice(0, 3).map((x) => str(x, 24)), rows };
+    svg = async () => kit.D.zoneSvg(Object.assign({}, spec, { rows: await withLogos(rows), man: kit.men.windup }));
   } else if (k === 'strip') { spec = { big: str(p.big, 24), small: str(p.small) }; svg = () => kit.D.stripSvg(Object.assign({}, spec, { man: kit.men.sprint })); }
   else throw new Error('no such picture');
   return { url: await artSave(env, Object.assign({ t: k }, spec), svg), clubs: got.map((g) => ({ color: g.color, say: g.say, own: g.own })) };
@@ -3607,6 +3618,11 @@ async function bookPic(env, kind, v0, idx) {
     const p = await swap(v, async (c) => Object.assign({}, c, { logo: await clubLogo(env, c) }));
     return kind === 'odds' ? B.oddsSvg(p) : kind === 'receipt' ? B.receiptSvg(p) : B.ticketSvg(Object.assign(p, { man: k.men[B.manFor(p.kind)] }));
   });
+}
+// 📰 One picture of Hill news: a result, the Prop of the Hour, the day's twist, the nightly wrap, the awards.
+async function newsPic(env, v) {
+  const N = await import('./art/news.mjs');
+  return artSave(env, { t: 'news', v }, (k) => N.newsSvg(Object.assign({}, v, { man: k.men[N.newsMan(v.kind)] })));
 }
 const ART_TEST = { ticket: { kind: 'long', no: 'Ticket 0', who: 'Home Nine', pick: 'This is a test picture', odds: '+1000', stake: '₵100', win: '₵1,000' },
    match: { ch: 'Home Nine', df: 'Road Nine', rch: '#2', rdf: '#1', sch: 9, sdf: 9, need: 2, why: 'This is a test picture', farm: 0, line: ['−110', '−110'], props: ['One', 'Two', 'Three', 'Four'].map((n) => ({ n, k: 'Homers', o: '+250' })) },
@@ -3630,6 +3646,7 @@ async function artRoute(req, env, ctx, url) {
   try {
     const book = test ? 'ticket' : ['odds', 'ticket', 'receipt'].find((k) => o[k] && typeof o[k] === 'object'), idx = (await ccGet(env, 'index')) || {}, bookUrl = book ? await bookPic(env, book, o[book], idx) : undefined;
     if (book && !test) return out({ ok: true, ms: Date.now() - t0, url: bookUrl });
+    if (o.news && typeof o.news === 'object') return out({ ok: true, ms: Date.now() - t0, url: await newsPic(env, o.news) });
     const clubs = [];
     if (Array.isArray(o.pics)) { const pics = []; for (const p of o.pics.slice(0, 4)) pics.push(await tourneyPic(env, p || {}, idx)); return out({ ok: true, ms: Date.now() - t0, pics }); }
     for (const c of (Array.isArray(o.clubs) ? o.clubs : []).slice(0, 2)) clubs.push(await clubCard(env, c, idx));

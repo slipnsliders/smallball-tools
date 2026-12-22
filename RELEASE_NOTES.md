@@ -2,20 +2,20 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.329.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.329.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.329.2 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.329.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.332.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.332.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.332.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.332.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.43 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.57 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.44 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.60 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- 🏆 **Tournament scoreboards and team cards** (Tournament Central 4.43, Hold the Hill 4.57): each match gets one scoreboard post in Discord that fills itself in as the games air, then one post with the result. Sign-ups show the team's card, the bracket draw shows the whole field, and the champion gets a big picture. No spoilers: a score shows only once its game has aired.
+- 🏆 **Tournament scoreboards and team cards** (Tournament Central 4.44, Hold the Hill 4.60): each match gets one scoreboard post in Discord that fills itself in as the games air, then one post with the result. Sign-ups show the team's card, the bracket draw shows the whole field, and the champion gets a big picture. Scramble matches have a scoreboard too, with the holes each team won on the front and back nine. No spoilers: a score shows only once its game has aired.
 - 🎨 **Every tournament team has a card.** Sign a team up and it gets one, with its record and medals. Type `/card` in Discord to pick a look and write your battle cry. Extra lines, stickers and special looks cost Club Bucks, work on all your teams and are yours for good. Not on the Hill? Your held tournament winnings can pay for them.
 
 - 🏁 **Who leads today, and what it takes** (Slip, Dec 22: "Display leading teams win pct. And then an X number to regain the days lead for the other team"; website): League Central's scoreboard and every series show the leading team's win % today and how many straight wins the other team needs to take the lead.
@@ -127,6 +127,45 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎞 **Best of the SBMLB on League Central and in the Lockout League Round-Up email** (Slip, Dec 21; Tournament Central 4.33): the same picks as the Morning Round-Up (best league games with ▶ Rewatch, closest game days, series that went to the wire).
 - 🧪 **MLB Daily Dugout: 8 pretend managers** (Slip, Dec 21: "keep building"): Chalk Talk, Heat Check, Ace in the Hole, Hometown Heroes, Club Stack, Deep Cuts, Dice Roller and Bench Mob each draft a lineup every day in their own style, so daily scores and series matchups play out this week. Your own lineup and matchup get a gold ⭐ outline, and the header is slimmer on phones.
 - ⚾ **Best of the SBMLB** (Slip, Dec 21; Tournament Central 4.32): the Morning Round-Up's 🎞 Rewatch now has a Lockout League part: yesterday's best SBMLB games by Drama (▶ Rewatch), the closest MLB game days, and series that went down to the wire. SmallBall Real Stats' 🎞 Classics page gets a ⚾ SBMLB button.
+
+## December 22, 2026 (Hold the Hill 4.59: ⏳ the big season posts as pictures)
+
+- ⏳ **Hold the Hill 4.59:** the season countdown, Opening Day, the Ajax Assassins Rule (the call to team up, the Gauntlet and how it ends) and Farm call-ups are pictures with a few short lines.
+- 🎯 The Prop of the Hour now posts in the Sportsbook channel instead of the main Hill feed.
+
+## December 22, 2026 (Hold the Hill 4.58: 📰 less text, more pictures)
+
+- 📰 **Hold the Hill 4.58:** more Discord posts are pictures with a line or two of text: Hill and Farm results, the Prop of the Hour, the day's holiday twist, the Heckler's nightly wrap, the award race and final awards, tournament payday, and the mound opening. Results no longer repeat the bet payouts, which are in the Sportsbook channel.
+
+## December 22, 2026 (Club Kit 1.332.0: 📍 one spot for every pop-up)
+
+- 📍 **One spot for every pop-up** (Club Kit 1.332.0): SBSN is live, Community Channel, clans, SmallBall Tonight, Box score ready, Clip that? and alert messages all come in at the bottom-left corner, just above the 🧰 Club Kit button (on phones, above the bottom bar). If two come at once they stack.
+- 🤏 **No more big windows out of nowhere:** What's new, alerts sign-up, star and page votes, the rip party, holiday notes, the logo card and the Diamond in the Sky ask start as one small line. Press its button for the full window, or let it slide away after 20 seconds.
+- ⚾ **Off the field:** during a game they go under the field, beside it, or in the stands along its top edge. If there's no room, they wait.
+- 🌐 The website's pop-ups come in at the bottom-left corner too, one at a time.
+
+## December 22, 2026 (Hold the Hill 4.57: 🪜 the ladder in pictures)
+
+- 🪜 **Hold the Hill 4.57:** the ladder in Discord posts is now a set of pictures, split into zones: On the Mound (the Ace), Title Shot (who can charge the Ace), Striking Distance (one win from a title shot) and The Climb. Every club shows its logo, its own `/card` look and its record. The Farm Hill has its own: Top Dog, At the Barn Door, On the Fence and Out in the Pasture.
+
+## December 22, 2026 (Club Kit 1.331.0: 🤫 quieter for regulars)
+
+- 🤫 **Quieter for regulars** (Club Kit 1.331.0): once you use something, the Club Kit stops nudging you about it.
+  - 📺 Watch the Community Channel and its invites and Games page banner go away. When someone is driving the bus you get one small line.
+  - 🛡️ Already in a clan, already shared a club logo, or already use Club Bucks items: no more cards about them.
+  - 🔴 Open an SBSN show and the LIVE slide-out stays away for the rest of that show.
+  - Stop using something for 45 days and its nudge can come back.
+- 🌙 **SmallBall Tonight, short and light:** the video plays once. After that it's one small line in the corner, at most once a day, and it slides away by itself after 8 seconds.
+
+## December 22, 2026 (Club Kit 1.330.1: 🛠 broadcast card fits phones)
+
+- 🛠 **Would you watch this on Twitch?** (Club Kit 1.330.1): after you press Yes, the thank-you card now fits on phones and small windows, so its ✕ is always in reach.
+
+## December 22, 2026 (Club Kit 1.330.0: 📣 Would you watch this on Twitch right now?)
+
+- 📣 **Ask for a live SBSN broadcast from the game** (Club Kit 1.330.0, computers, phones and iPads): when SmallBall's live broadcast on Twitch is off the air, the bar under the game has a button to say you'd watch. It counts for 2 hours, points you to the Community Channel and asks what you'd like to see.
+- 📺 **Would you watch this on Twitch right now?** A small card asks when a ProLeague or Hill game starts while the broadcast is off, at most once each morning, afternoon and night. Turn it off with its 🔕 link, Grumpy Mode, or ⚙ settings.
+- 🩺 SmallBallTournament.gs 4.43: Slip's ecosystem report shows the yes and no answers.
 
 ## December 22, 2026 (Hold the Hill 4.56: 🌙 mini owner cards for the Ace at midnight)
 
