@@ -16,6 +16,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🃏 Collector Cards show real season totals on the front (HR, hits, RBI; K, W-L, RA/9) with games played beside them, instead of per-10-game numbers. The back shows Per 10 G only once a man has 10+ games. Same on Real Stats player cards.
+
 - 🎄 Collector Cards Christmas extras: 🧶 Ugly Sweater cards (your man in a knit sweater in club colours), a 🍪 Cookies & Milk card with your club's pitcher and catcher, and 🎅 Santa Small: only 10 in all, one per person, redeemable on the Rip page for a real Quick Train ticket from the Prize Vault.
 - 🏆 **Station bests in the Deluxe Trainer** (Club Kit 1.325.0, Slip, Dec 21: "Bottom right should show sessions best stats for each station"): each station's session best by anyone on the club, who did it, and the club's best ever on this computer (nothing shared; Slip chose club bests only, no SmallBall-wide board for now). Computer and iPad.
 - 🎖 **Classic Legends** (Slip, Dec 22: "Classic legends looks okay"): 21 gold cards for old-days legends who aren't in the Great Owners set, like dr_love (31 PL1 titles and #1 on every forum board), hogziller, Catch22 and Highlander. Great Owners now carry tags too (PL Legend, Dynasty, Forum Legend, The Commish). Old School · New School cards now only go to someone who still owns the legend's old club, so the unsure Bob card is gone.
