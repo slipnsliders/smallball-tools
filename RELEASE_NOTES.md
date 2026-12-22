@@ -9,13 +9,13 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.44 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.60 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.61 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- 🏆 **Tournament scoreboards and team cards** (Tournament Central 4.44, Hold the Hill 4.60): each match gets one scoreboard post in Discord that fills itself in as the games air, then one post with the result. Sign-ups show the team's card, the bracket draw shows the whole field, and the champion gets a big picture. Scramble matches have a scoreboard too, with the holes each team won on the front and back nine. No spoilers: a score shows only once its game has aired.
+- 🏆 **Tournament scoreboards and team cards** (Tournament Central 4.44, Hold the Hill 4.61): each match gets one scoreboard post in Discord that fills itself in as the games air, then one post with the result. Sign-ups show the team's card, the bracket draw shows the whole field, and the champion gets a big picture. Scramble matches have a scoreboard too, with the holes each team won on the front and back nine. No spoilers: a score shows only once its game has aired.
 - 🎨 **Every tournament team has a card.** Sign a team up and it gets one, with its record and medals. Type `/card` in Discord to pick a look and write your battle cry. Extra lines, stickers and special looks cost Club Bucks, work on all your teams and are yours for good. Not on the Hill? Your held tournament winnings can pay for them.
 
 - 🏁 **Who leads today, and what it takes** (Slip, Dec 22: "Display leading teams win pct. And then an X number to regain the days lead for the other team"; website): League Central's scoreboard and every series show the leading team's win % today and how many straight wins the other team needs to take the lead.

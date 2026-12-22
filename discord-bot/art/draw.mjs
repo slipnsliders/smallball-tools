@@ -202,15 +202,15 @@ export function boardSvg(b) {
   s += box(33, 510, 1134, 52, 12) + txt(b.foot, { x: 56, y: 549, z: 38, min: 26, max: 1090, c: b.win >= 0 ? GOLD : '#fff' });
   return frame(b.br, 590, defs, s);
 }
-// Everyone in the bracket, in seed order: { title, sub, clubs: [] }
+// Everyone in the bracket, one column in seed order: { title, sub, clubs: [] }. A long field comes as several pictures (the
+// tournament script splits it), because Discord shrinks a tall one until nobody can read it.
 export function fieldSvg(o) {
-  const cl = (o.clubs || []).slice(0, 64), rows = Math.ceil(cl.length / 2), H = 7 + 24 + 86 + 14 + rows * 113 - 10 + 31; let defs = '';
+  const cl = (o.clubs || []).slice(0, 16), step = cl.length > 7 ? 84 : 104, h = step - 9, mid = h / 2, H = 131 + cl.length * step - 9 + 31; let defs = '';
   let s = box(33, 31, 1134, 86, 14) + txt(o.title || 'THE FIELD', { x: 58, y: 93, z: 54, max: 520, f: 'slab', c: GOLD }) + txt(o.sub, { x: 1142, y: 88, z: 40, min: 26, max: 580, a: 'end' });
   cl.forEach((c, i) => {
-    const x = i < rows ? 33 : 607, y = 131 + (i % rows) * 113, B = bar(i, c, x, y, 560, 103, 0.9), L = B.L; defs += B.defs;
-    s += B.art + txt(String(c.seed || i + 1), { x: x + 42, y: y + 67, z: 44, max: 62, f: 'slab', c: GOLD, a: 'middle' }) + badge(c, L, x + 80, y + 12, 79) + txt(nameOf(c), { x: x + 176, y: y + 47, z: 38, min: 24, max: 366, f: 'slab', c: L.lit });
-    const st = c.st !== '' && c.st != null ? String(c.st) : '', sw = st ? wid(st, 32) + 44 : 0;
-    s += clubLine(c, { x: x + 177, y: y + 85, z: 31, min: 26, max: 362 - sw }) + (st ? txt(st, { x: x + 508, y: y + 85, z: 32, max: 40, a: 'end', c: L.lit }) + star(x + 526, y + 74, 13, L.lit) : '');
+    const y = 131 + i * step, B = bar(i, c, 33, y, 1134, h, 0.9), L = B.L, st = c.st !== '' && c.st != null ? String(c.st) : ''; defs += B.defs;
+    s += B.art + txt(String(c.seed || i + 1), { x: 88, y: y + mid + 17, z: 48, max: 80, f: 'slab', c: GOLD, a: 'middle' }) + badge(c, L, 142, y + 8, h - 16) + txt(nameOf(c), { x: 240, y: y + mid + 16, z: 46, min: 28, max: 362, f: 'slab', c: L.lit })
+      + clubLine(c, { x: 622, y: y + mid + 14, z: 39, min: 28, max: 520 - (st ? wid(st, 42) + 58 : 0) }) + (st ? txt(st, { x: 1106, y: y + mid + 15, z: 42, max: 60, a: 'end', c: L.lit }) + star(1128, y + mid, 15, L.lit) : '');
   });
   return frame('W', H, defs, s);
 }

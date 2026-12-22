@@ -339,11 +339,11 @@ function tcArt_(C, pics) {
   cache.put('TC_ART_DOWN', '1', 300);   // rest five minutes, so a bot problem can't slow every post
   log_('system', '🃏 Picture not drawn (posting text)', why); return null;
 }
-// Post a message (or edit one, with its ID). Returns the message's ID, or '' if Discord didn't take it.
+// Post a message (or edit one, with its ID). `embed` can be a list (more than one picture). Returns the message's ID, or '' if Discord didn't take it.
 function tcSend_(C, content, embed, editId) {
   const url = webhook_(C), base = url.split('?')[0], th = (url.split('?')[1] || '').split('&').filter((x) => /^thread_id=/.test(x));
   const q = (editId ? [] : ['wait=true']).concat(th), full = base + (editId ? '/messages/' + editId : '') + (q.length ? '?' + q.join('&') : '');
-  const body = Object.assign({ content: content || '', embeds: [embed], allowed_mentions: { parse: editId ? [] : ['users'] } }, editId ? {} : { username: norm_(C.TOURNEY_NAME) || 'Tournament' });
+  const body = Object.assign({ content: content || '', embeds: [].concat(embed), allowed_mentions: { parse: editId ? [] : ['users'] } }, editId ? {} : { username: norm_(C.TOURNEY_NAME) || 'Tournament' });
   const go = (u, method, o) => UrlFetchApp.fetch(u, { method, contentType: 'application/json', muteHttpExceptions: true, payload: JSON.stringify(o) });
   try {
     let r = go(full, editId ? 'patch' : 'post', body);
@@ -551,11 +551,12 @@ function fieldSend_(T, C, E) {
   return tcTry_('field', () => {
     if (T.fmt === 'scramble') return false;
     const start = when_(C.START, C), slow = isSlow_(C, T), dbl = T.fmt === 'double', n = T.seeds.length;
-    const p = tcArt_(C, [{ k: 'field', title: 'THE FIELD', sub: n + ' CLUBS · ' + (dbl ? 'TWO LOSSES' : 'ONE LOSS') + ' AND OUT', clubs: T.seeds.map((s) => tcClub_(T, E, s.club)) }]); if (!p) return false;
+    const pages = Math.min(6, Math.ceil(n / 8)), per = Math.ceil(n / pages), cut = Array.from({ length: pages }, (_, i) => T.seeds.slice(i * per, (i + 1) * per));   // one column, about 8 clubs a picture, so they stay readable
+    const p = tcArt_(C, cut.map((l, i) => ({ k: 'field', title: 'THE FIELD', sub: i ? 'SEEDS ' + (i * per + 1) + ' TO ' + (i * per + l.length) : n + ' CLUBS · ' + (dbl ? 'TWO LOSSES' : 'ONE LOSS') + ' AND OUT', clubs: l.map((s) => tcClub_(T, E, s.club)) }))); if (!p) return false;
     const X = ['⏰ ' + (slow ? 'Round 1' : 'First pitch') + ' ' + ts_(start) + ' (' + tsR_(start) + ')',
       slow ? '⚾ Every match gets **24 hours**. Each owner starts one BigLeague game, and the most total runs wins.' : '⚾ No clock. Either owner starts the BigLeague game, as soon as you can.', '🔔 You\'re tagged when your match opens, with a link to start it. Scores show once a game has aired.'];
     if (T.matches.some((m) => m.bye && m.bracket === 'W' && m.round === 1)) X.push('*Top seeds with a bye wait for their first opponent.*');
-    return !!tcSend_(C, pings_(T.seeds.map((s) => tag_(E[s.club]))), { title: 'The bracket is set: ' + norm_(C.TOURNEY_NAME), color: 0xF5B301, image: { url: p[0].url }, description: X.join('\n') + '\n' + emb_(linksLine_(C)) });
+    return !!tcSend_(C, pings_(T.seeds.map((s) => tag_(E[s.club]))), [{ title: 'The bracket is set: ' + norm_(C.TOURNEY_NAME), color: 0xF5B301, image: { url: p[0].url }, description: X.join('\n') + '\n' + emb_(linksLine_(C)) }].concat(p.slice(1).map((x) => ({ color: 0xF5B301, image: { url: x.url } }))));
   });
 }
 function teamsSend_(T, C, E, rest) {   // ⛳ the Scramble's teams; `rest` = the rules under the list, as text

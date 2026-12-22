@@ -66,6 +66,9 @@ const clean = (w) => assert.ok(!w.logs.some((l) => /ERROR/.test(l)), w.logs.filt
   assert.ok(w.msgs.every((m) => (m.first.content || "").length < 2000 && m.first.embeds[0].description.length < 4000)); all.push(...w.pics);
   if (save) fs.writeFileSync(path.join(save, "posts.json"), JSON.stringify(w.msgs.map((m) => ({ first: m.first, now: m.now })), null, 1)); }
 
+// ── a big field: one column, split into pictures in one post, nobody left out
+for (const [n, sizes] of [[8, [8]], [13, [7, 6]], [17, [6, 6, 5]], [48, [8, 8, 8, 8, 8, 8]]]) { const w = world({}); w.join(n); w.draw(); assert.deepEqual(w.pics.map((p) => p.clubs.length), sizes); assert.equal(w.msgs.length, 1); assert.equal(w.msgs[0].first.embeds.length, sizes.length); assert.equal(new Set(w.pics.flatMap((p) => p.clubs.map((c) => c.id))).size, n); clean(w); if (n === 13) all.push(...w.pics); }
+
 // ── ⚡ Quick Draw: one score column, and a tie is played again
 { const w = world({ PACE: "quickdraw", FORMAT: "single" }); w.join(4); w.draw(); w.go(w.start); w.tick(); const m = w.openNow()[0], [a, b] = w.sides(m), msg = w.msgs.find((x) => x.id === m.msg); assert.equal(w.msgs.length, 3); assert.equal(msg.now.embeds[0].title, "Your match is ready");
   w.game(b, a, 3, 3); w.now += MIN; w.tick(); assert.equal(w.pics.at(-1).chip, "LIVE"); assert.equal(msg.now.embeds[0].title, "Game on"); w.air(); w.tick(); assert.match(w.pics.at(-1).foot, /3–3 tie/); assert.equal(w.msgs.length, 4); assert.match(JSON.stringify(w.msgs.at(-1).first), /play it again/);
