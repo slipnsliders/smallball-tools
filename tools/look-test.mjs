@@ -69,4 +69,13 @@ await post("cat@x.com", { do: "save", look: "ice" }); assert.ok(!map()["10"].c, 
 const pub = await (await W.fetch(new Request("https://b.test/looks"), env, ctx)).json(); assert.ok(pub.clubs["10"]); assert.ok(!/@|1000000000/.test(JSON.stringify(pub)), "no emails or Discord IDs");
 for (const k in pub.themes) assert.deepEqual(pub.themes[k].slice(0, 6), flat(D.themeOf(k)).slice(1, 7));
 down = true; kv.delete("cc:web:" + [...kv.keys()].find((k) => k.startsWith("cc:web:")).slice(7)); assert.equal((await post("ann@x.com", { do: "me" })).ok, false, "says so, changes nothing"); assert.equal(map()["10"].t, "navy");
+
+// ── the Hill's side: only your own clubs, by email, and which of the asked ones belong to someone else
+const gs = read("hold-the-hill/HoldTheHill.gs"), fn = /\nfunction hillWebCard_[\s\S]*?\n}\n/.exec(gs)[0], bought = [];
+const G = { norm_: (x) => String(x == null ? "" : x).trim(), lc_: (x) => String(x).toLowerCase(), acct_: (x) => x, cfg_: () => ({}), cardPrices_: () => ({ look: 1500 }), cardOwned_: () => ["look:gold"], bankrolls_: () => 0, bankOf_: () => 700, itemsOn_: () => true, fail_: (m) => { throw new Error(m); }, cardBuy_: (em, did, p) => { bought.push([em, did, p.key]); return { content: "ok" }; },
+  ownerRows_: () => ({ rows: [{ ClubID: 10, Email: "Ann@x.com", DiscordID: ANN, Status: "Active", Club: "Aces", Discord: "Ann", _lad: "hill" }, { ClubID: 11, Email: "ann@x.com", Status: "Left", Club: "Old" }, { ClubID: 77, Email: "zed@x.com", DiscordID: "1", Status: "Active", Club: "Zeds", Discord: "Zed", _lad: "farm" }] }) };
+vm.createContext(G); vm.runInContext(fn, G); const gsMe = (em, p) => JSON.parse(JSON.stringify(G.hillWebCard_(em, p).data));
+assert.deepEqual(gsMe("ann@x.com", { action: "cardme", tc: ["77", "5"] }), { did: ANN, cards: [{ id: "10", club: "Aces", owner: "Ann", farm: false }], taken: ["77"], own: ["look:gold"], bank: 700, price: { look: 1500 }, shop: true });
+assert.deepEqual(gsMe("new@x.com", { action: "cardme", tc: "junk" }).cards, []); assert.throws(() => G.hillWebCard_("new@x.com", { action: "cardbuy", key: "look:gold" }), /need a club/); G.hillWebCard_("ann@x.com", { action: "cardbuy", key: "look:holo" }); assert.deepEqual(bought, [["ann@x.com", ANN, "look:holo"]]);
+assert.ok(gs.indexOf("return hillWebCard_(em, p)") > 0);
 await Promise.all(waits); console.log("my look: all good");
