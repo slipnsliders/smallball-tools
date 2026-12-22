@@ -8,13 +8,14 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.321.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.38 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.39 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.48 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- ⚡ **Snappier tournament results** (SmallBallTournament.gs 4.39, Slip, Dec 22: a player found tournament results laggy): a Slow Pitch game is found within about a minute or two of first pitch (it used to take about 20), so the watch link comes while it's still on. Its score posts as soon as the game is over on SmallBall instead of a flat 25 minutes. A game started just before the deadline now counts, and a bracket update GitHub turns away is tried again.
 - 🏆 **One Legends pack each at the rip party** (Slip, Dec 22: "One legends team pack rip"): a bonus pack on top of the 5 Christmas packs. You get one legendary club from SmallBall history (3+ PL1 titles in hogziller's Record Book): up to 4 of its title seasons, its Great Owner card if it has one, a SmallBall Lore card, and its best title as the Legends holo.
 - 🎁 **5 Christmas packs for everyone + the 🌟 Christmas Star** (Slip, Dec 22: "Each person needs 1 super mega hit if they rip all 5 packs"; "Let them keep any regulars they want too"): everyone gets 5 Christmas packs: your own clubs first, then league packs from around SmallBall fill you up to 5 (owners with more clubs rip them all). Rip all 5 and the last pack ends with your 🌟 Christmas Star, your best man in a starry gold frame, numbered, one per person. From your own clubs' preview packs you can now ⭐ keep any regular card too (always the regular version).
 - 🛡 **SmallBall Fantasy fair-play fixes** (Slip, Dec 21: "poke holes in the concept"): games between two clubs of the same owner no longer score (7.7% of Season 486's counted games were owners playing themselves); a man you swap out keeps the points he scored for your team; 2 swaps a week (Monday to Sunday), free when a club went inactive or the man hadn't started yet; one prize-eligible team per SmallBall owner.
