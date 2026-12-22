@@ -16,7 +16,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- 🃏 Collector Cards numbers come from Good matches+ games only once a man has 5 of them (the card says so), otherwise all his games; real season totals under 10 games, per game from 10 on. Real Stats player cards show season totals.
+- 🃏 Collector Cards fronts are all design now, like a real baseball card; every number is on the back. The back uses Good matches+ games once a man has 5, else his Pro League games once he has 5, else all his games, and says which. Real season totals, plus a per-game row from 10 games.
 - 🃏 Collector Cards event sets trimmed so they stay special: Season Highlights only count no-hitters in Pro League games or good matches (no exhibitions), and Classic Games need 20+ drama points (was 15).
 
 - 🎄 Collector Cards Christmas extras: 🧶 Ugly Sweater cards (your man in a knit sweater in club colours), a 🍪 Cookies & Milk card with your club's pitcher and catcher, and 🎅 Santa Small: only 10 in all, one per person, redeemable on the Rip page for a real Quick Train ticket from the Prize Vault.
