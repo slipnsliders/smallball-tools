@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.322.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.322.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.322.3 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.322.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.323.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.323.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.323.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.323.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.40 |
@@ -15,7 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- 👕 **Home and away uniforms** (Club Kit 1.323.0, computer; Slip, Dec 22: "Can we create home and away uniforms in SB? Just flip the colors?"): in games, the home club wears its own colours and the away club wears them flipped, so a red uniform with a white cap travels as a white uniform with a red cap. When two clubs look alike, one of them wears white. Only what you see changes; the clubs' saved colours and the game itself aren't touched. Switch: ⚙ → 📺 Game player → 👕 Home and away uniforms.
+- 👕 **Home and away uniforms** (Club Kit 1.324.0, computer; Slip, Dec 22: "Can we create home and away uniforms in SB? Just flip the colors?"): in games, the home club wears its own colours and the away club wears them flipped, so a red uniform with a white cap travels as a white uniform with a red cap. When two clubs look alike, one of them wears white. Only what you see changes; the clubs' saved colours and the game itself aren't touched. Switch: ⚙ → 📺 Game player → 👕 Home and away uniforms.
+- 🌭 **Hot Dog cards** (Slip, Dec 22: "more common regular hot dog, not the ultra rare spinning glizzy"): a still mustard-and-ketchup striped frame with a few hot dogs in the sky. About 1 card in 16 comes out as a Hot Dog, in preview packs and in packs you keep.
 - 🎨 **Cards wear your club's real uniform** (Slip, Dec 22: "1064's unis are red with white caps"): the men on Collector Cards now show the club's own cap and uniform colours from SmallBall, the same colours the game uses, instead of the same white and red on every card.
 - 🌭 **HAWT DOG cards** (Slip, Dec 22: "Ultra super rare HAWT DOG refractor super holo dope card"): the rarest card in Collector Cards. It has a sizzling mustard-and-ketchup refractor frame, hot dogs raining behind the man, a 🌭 topper and its own reveal. Only 12 exist each season, numbered as they're pulled. Any pack ripped for keeps (Christmas, league) has a 1 in 150 chance that its holo turns HAWT DOG.
 - 🔰 **Rookie cards for real rookies** (Slip, Dec 22: "Should new be a rookie card"): a brand-new man gets a Rookie card (RC + ROOKIE) before his first game and keeps it all season once he plays. A veteran who just joined a club or hasn't played yet gets a plain NEW tag, not a rookie card. The robot tells them apart by each man's SmallBall career line (a Rookie ticket wipes it).
@@ -77,6 +78,16 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎞 **Best of the SBMLB on League Central and in the Lockout League Round-Up email** (Slip, Dec 21; Tournament Central 4.33): the same picks as the Morning Round-Up (best league games with ▶ Rewatch, closest game days, series that went to the wire).
 - 🧪 **MLB Daily Dugout: 8 pretend managers** (Slip, Dec 21: "keep building"): Chalk Talk, Heat Check, Ace in the Hole, Hometown Heroes, Club Stack, Deep Cuts, Dice Roller and Bench Mob each draft a lineup every day in their own style, so daily scores and series matchups play out this week. Your own lineup and matchup get a gold ⭐ outline, and the header is slimmer on phones.
 - ⚾ **Best of the SBMLB** (Slip, Dec 21; Tournament Central 4.32): the Morning Round-Up's 🎞 Rewatch now has a Lockout League part: yesterday's best SBMLB games by Drama (▶ Rewatch), the closest MLB game days, and series that went down to the wire. SmallBall Real Stats' 🎞 Classics page gets a ⚾ SBMLB button.
+
+## December 22, 2026 (Club Kit 1.323.1: 🧢 club numbers on every club button)
+- 🧢 **Club numbers on every club button** (Club Kit 1.323.1, Slip, Dec 21: "on purpose?"): the number was hidden when you had 7 or more clubs in the row. It sits next to the star chip now. The thin blue line under SmallBall's header no longer touches the ⏳ Season chip.
+
+## December 22, 2026 (Club Kit 1.323.0: 🗳 the new Leagues and Games pages, a trial from Dec 26)
+- 🗳 **Try the new Leagues and Games pages, then vote** (Club Kit 1.323.0, Slip, Dec 21: "a new trial or voting period"): from Dec 26 at 11 AM Eastern to Jan 1 at 2 PM Eastern, players can turn on each new page, switch back any time, and vote New or Old on each. Nothing changes before Dec 26, and nobody is switched over. The invite shows once a day until both votes are in; 😤 Grumpy Mode turns it off.
+- 🗂 **New Leagues page** (trial): BigLeague, ProLeague and User Leagues each get a door. Full ProLeague tables with promotion and relegation zones, SmallBall's round 1st to Jr. badges in color, league and college tags, and where your clubs stand in all three.
+- ⚔️ **New Games page** (trial): Quick challenge first, tabs for ProLeague, User Leagues and Tournaments, and 📜 History with every game your club has played.
+- ⭐ **Pro League HQ** is in the Season (and new Leagues) drop-down menu.
+- 🤖 SmallBall Bot counts the votes (`/pagevote`); totals and comments: smallball.club/club-kit/page-vote/.
 
 ## December 22, 2026 (Club Kit 1.322.3: 🧢 full club names)
 - 🧢 **Full club names on your club buttons** (Club Kit 1.322.3, Slip, Dec 21: "account for the 32 character limit of a team name"): the whole name always shows, up to SmallBall's 32 characters, instead of ending in "…". With long names, the club number, star chip and countdown sit under the name.
