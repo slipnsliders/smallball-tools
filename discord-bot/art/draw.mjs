@@ -4,7 +4,7 @@
 // Pictures are SVG turned into PNG by resvg (resvg.mjs + resvg.wasm, from npm @resvg/resvg-wasm 2.6.2, MPL-2.0).
 // Fonts: Alfa Slab One and Barlow Condensed (Google Fonts, OFL). Tests: node tools/hill-cards-test.mjs and node tools/tournament-cards-test.mjs
 // To change a picture, raise ART_V: Discord keeps an old picture for as long as its address stays the same.
-export const ART_V = 3;
+export const ART_V = 4;
 
 // The looks an owner can pick. Same layout, but each has its own colors and texture; words sit on the dark board (pn) in the look's light color.
 export const LOOKS = {
@@ -73,7 +73,17 @@ export function txt(s, o) {
   const f = o.f || 'cond'; let t = clean(s, f), z = o.z; if (!t) return '';
   const w = wide(t, f); if (w * z > o.max) z = Math.max(o.min || z * 0.6, o.max / w);
   if (wide(t, f) * z > o.max + 0.01) { while (t.length > 1 && wide(t + '...', f) * z > o.max) t = t.slice(0, -1).trimEnd(); t += '...'; }
-  return `<text x="${o.x}" y="${o.y}" font-family="${f === 'slab' ? 'Alfa Slab One' : 'Barlow Condensed'}" font-weight="${f === 'slab' ? 400 : 800}" font-size="${z.toFixed(1)}" fill="${o.c || '#fff'}" text-anchor="${o.a || 'start'}"${o.ls ? ` letter-spacing="${o.ls}"` : ''}>${xml(t)}</text>`;
+  const T = (paint) => `<text x="${o.x}" y="${o.y}" font-family="${f === 'slab' ? 'Alfa Slab One' : 'Barlow Condensed'}" font-weight="${f === 'slab' ? 400 : 800}" font-size="${z.toFixed(1)}" ${paint} text-anchor="${o.a || 'start'}"${o.ls ? ` letter-spacing="${o.ls}"` : ''}>${xml(t)}</text>`;
+  const c = o.c || '#fff', ring = f === 'slab' && !o.plain && o.z >= 50 && z >= 34 ? ringOf(c) : '', line = (k, w) => T(`fill="none" stroke="${k}" stroke-width="${(z * w).toFixed(1)}" stroke-linejoin="round"`);
+  return (ring ? line(ring, 0.19) + line('#0b0806', 0.095) : '') + T(`fill="${c}"`);
+}
+// 🧵 Big words are outlined like the lettering on a jersey (Slip, Dec 22): a thin dark line, then a strong ring in the words' own color family.
+// White gets SmallBall red. Dark words on paper stay plain.
+export function ringOf(c) {
+  const h = String(c).length === 4 ? String(c).replace(/[^#]/g, '$&$&') : String(c), [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255), hi = Math.max(r, g, b), lo = Math.min(r, g, b), d = hi - lo;
+  if (!(hi >= 0.5)) return ''; if (d < 0.04) return '#d3122f';
+  const H = 60 * (hi === r ? ((g - b) / d + 6) % 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4), q = (n) => { const k = (n + H / 30) % 12; return Math.round(255 * (0.47 - 0.47 * 0.88 * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); };
+  return '#' + q(0) + q(8) + q(4);
 }
 // "Club name · ID": a long club name loses its end, the ID never does.
 function clubLine(c, o) {
@@ -115,7 +125,7 @@ export function clubSvg(c) {
 <linearGradient id="g"><stop offset="0" stop-color="${L.a}"/><stop offset="1" stop-color="${L.b}"/></linearGradient><linearGradient id="d"><stop offset=".74" stop-color="${L.pn}"/><stop offset="1" stop-color="${L.pn}" stop-opacity="0"/></linearGradient><clipPath id="c"><rect x="7" y="7" width="1186" height="202" rx="20"/></clipPath></defs>
 <rect width="1200" height="216" rx="26" fill="${c.farm ? 'url(#wood)' : L.rainbow ? 'url(#rb)' : L.edge}"/><g clip-path="url(#c)"><rect x="7" y="7" width="1186" height="202" fill="url(#g)"/>${L.rainbow ? '<rect x="800" y="7" width="393" height="202" fill="url(#rb)"/>' : ''}${L.tex === 'lights' ? lamps : rings}${shine}
 <rect x="254" y="7" width="760" height="202" fill="url(#d)"/><rect x="7" y="7" width="243" height="202" fill="${c.farm ? 'url(#barn)' : L.pn}"/><rect x="250" y="7" width="4" height="202" fill="#fff" fill-opacity=".8"/>
-${c.logo ? `<image x="41" y="20" width="176" height="176" xlink:href="${c.logo}"/>` : `<circle cx="129" cy="108" r="74" fill="${c.farm ? L.pn : 'none'}" stroke="${L.edge}" stroke-width="7"/>` + txt(initials(c.club), { x: 129, y: 135, z: 76, max: 118, f: 'slab', c: L.lit, a: 'middle' })}
+${c.logo ? `<image x="41" y="20" width="176" height="176" xlink:href="${c.logo}"/>` : `<circle cx="129" cy="108" r="74" fill="${c.farm ? L.pn : 'none'}" stroke="${L.edge}" stroke-width="7"/>` + txt(initials(c.club), { x: 129, y: 135, z: 76, max: 118, f: 'slab', plain: 1, c: L.lit, a: 'middle' })}
 ${txt(name, { x: 290, y: line ? 84 : 104, z: line ? 62 : 68, min: 36, max, f: 'slab', c: L.lit })}${clubLine(c, { x: 292, y: line ? 137 : 166, z: line ? 42 : 44, min: 32, max })}${line ? txt(line, { x: 292, y: 184, z: 34, min: 26, max, c: L.lit }) : ''}
 ${S ? `<g transform="translate(${won.length ? left + 54 : 926} 108) rotate(-8)${won.length ? ' scale(.86)' : ''}"><circle r="64" fill="#fff"/><circle r="57" fill="${S[1]}"/><g transform="scale(1.08)">${S[2]}</g></g>` : ''}
 ${right}</g></svg>`;
@@ -157,7 +167,7 @@ function frame(kind, H, defs, body) {
 <rect width="1200" height="${H}" rx="26" fill="${f.edge}"/><g clip-path="url(#fc)"><rect x="7" y="7" width="1186" height="${H - 14}" fill="url(#fg)"/><rect x="7" y="7" width="1186" height="${H - 14}" fill="url(#ft)"/>${f.shine ? `<path d="M700 0H800L${800 - H * 0.35} ${H}H${700 - H * 0.35}Z" fill="#fff" fill-opacity=".25"/><path d="M830 0H856L${856 - H * 0.35} ${H}H${830 - H * 0.35}Z" fill="#fff" fill-opacity=".25"/>` : ''}${body}</g></svg>`;
 }
 const box = (x, y, w, h, r, stroke, sw) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${INK}"${stroke ? ` stroke="${stroke}" stroke-width="${sw || 4}"` : ''}/>`;
-const badge = (c, L, x, y, z) => (c.logo ? `<image x="${x}" y="${y}" width="${z}" height="${z}" xlink:href="${c.logo}"/>` : `<circle cx="${x + z / 2}" cy="${y + z / 2}" r="${z * 0.42}" fill="none" stroke="${L.edge}" stroke-width="${z * 0.045}"/>` + txt(initials(c.club), { x: x + z / 2, y: y + z * 0.65, z: z * 0.42, max: z * 0.66, f: 'slab', c: L.lit, a: 'middle' }));
+const badge = (c, L, x, y, z) => (c.logo ? `<image x="${x}" y="${y}" width="${z}" height="${z}" xlink:href="${c.logo}"/>` : `<circle cx="${x + z / 2}" cy="${y + z / 2}" r="${z * 0.42}" fill="none" stroke="${L.edge}" stroke-width="${z * 0.045}"/>` + txt(initials(c.club), { x: x + z / 2, y: y + z * 0.65, z: z * 0.42, max: z * 0.66, f: 'slab', plain: 1, c: L.lit, a: 'middle' }));
 // A bar in the club's own look (its colors and texture show at the right end; words stay on the dark board).
 function bar(u, c, x, y, w, h, dark) {
   const L = LOOKS[lookOf(c.look, c.id)], e = h > 120 ? 5 : 4, r = h > 120 ? 14 : 10;
@@ -187,7 +197,7 @@ function pairArt(i, c, x, y, w, sit) {
 export function boardSvg(b) {
   const f = FRAME[b.br] || FRAME.W, cols = (b.cols || []).slice(0, 3), n = cols.length, wds = n === 1 ? [190] : cols.map((_, i) => (i === n - 1 ? 150 : 128)), W = 1134 - wds.reduce((s, x) => s + x + 12, 0);
   const cw = Math.min(520, wid(b.chip, 38) + 44), xs = []; let x = 33 + W + 12; wds.forEach((w) => { xs.push(x); x += w + 12; });
-  let defs = '', s = box(33, 29, 1134, 84, 14) + txt(b.title, { x: 58, y: 88, z: 48, min: 28, max: 1060 - cw, f: 'slab', c: f.lit }) +
+  let defs = '', s = box(33, 29, 1134, 84, 14) + txt(b.title, { x: 58, y: 88, z: 50, min: 28, max: 1060 - cw, f: 'slab', c: f.lit }) +
     `<rect x="${1150 - cw}" y="42" width="${cw}" height="58" rx="10" fill="${CHIP[b.tone] || CHIP.OPEN}"${b.tone === 'DONE' ? ` stroke="${GOLD}" stroke-width="3"` : ''}/>` + txt(b.chip, { x: 1150 - cw / 2, y: 85, z: 38, max: cw - 20, a: 'middle' });
   s += box(xs[0], 121, 1167 - xs[0], 62, 10);
   cols.forEach((c, i) => { const l = String(c).split('\n'), cx = xs[i] + wds[i] / 2; l.forEach((t, k) => { s += txt(t.toUpperCase(), { x: cx, y: l.length > 1 ? 147 + k * 27 : 162, z: l.length > 1 ? 27 : 36, min: 15, max: wds[i] - 8, a: 'middle', c: f.lit }); }); });
@@ -255,7 +265,7 @@ export function teamsSvg(o) {
   const tm = (o.teams || []).slice(0, 24), H = 7 + 24 + 86 + 14 + tm.length * 137 - 10 + 31; let defs = '';
   let s = box(33, 31, 1134, 86, 14) + txt(o.title || 'THE TEAMS', { x: 58, y: 93, z: 54, max: 520, f: 'slab', c: GOLD }) + txt(o.sub, { x: 1142, y: 88, z: 40, min: 26, max: 580, a: 'end' });
   tm.forEach((t, i) => {
-    const y = 131 + i * 137; s += box(33, y, 80, 127, 12) + txt(String(t.seed || i + 1), { x: 73, y: y + 80, z: 50, max: 66, f: 'slab', c: GOLD, a: 'middle' });
+    const y = 131 + i * 137; s += box(33, y, 80, 127, 12) + txt(String(t.seed || i + 1), { x: 73, y: y + 80, z: 50, plain: 1, max: 66, f: 'slab', c: GOLD, a: 'middle' });
     (t.clubs || []).slice(0, 2).forEach((c, k) => { const x = 125 + k * 527, B = bar(i + 'x' + k, c, x, y, 515, 127, 0.9), L = B.L; defs += B.defs;
       s += B.art + badge(c, L, x + 14, y + 16, 95) + txt(nameOf(c), { x: x + 124, y: y + 60, z: 46, min: 26, max: 374, f: 'slab', c: L.lit }) + clubLine(c, { x: x + 125, y: y + 102, z: 32, min: 26, max: 368 }); });
     s += `<circle cx="646" cy="${y + 63}" r="22" fill="${INK}" stroke="${GOLD}" stroke-width="3"/><path d="M636 ${y + 63}H656M646 ${y + 53}V${y + 73}" stroke="${GOLD}" stroke-width="5"/>`;
