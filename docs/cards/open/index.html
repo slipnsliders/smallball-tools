@@ -272,7 +272,6 @@ const smoothIn = (root) => tint(root) || root.querySelectorAll("img.cc-spr,img.b
 
 // Card numbers (players' feedback, Dec 22): real season totals while a man has under 10 games, per game from 10 on, and
 // always from ONE pool of games: Good matches+ only once he has 5 of them (pack gm: 1), else all games. Never mixed.
-const PG_MIN = 10, pg = (v, g, d) => v == null || !g ? "—" : (v / g).toFixed(d);
 const POOL = ["All games", "Good matches+", "Pro League"];
 const f3 = (v) => v == null ? "—" : v.toFixed(3).replace(/^0/, "");
 const VIS_SVG = {
@@ -342,11 +341,9 @@ function backHtml(m, club) {
   const F = FRAME(club.st), b = m.b || {}, g = m.g, row = (l, a) => `<tr><td>${l}</td>${a.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`;
   const t = m.pit
     ? `<tr><th></th><th>G</th><th>IP</th><th>W-L</th><th>K</th><th>BB</th><th>H</th><th>HR</th><th>RA/9</th></tr>` +
-      row(["Season", "Good m.+", "Pro Lg"][m.gm || 0], [g, b.ip, m.s.w + "-" + m.s.l, b.k, b.bb, b.h, b.hr, m.s.ra9 == null ? "—" : m.s.ra9.toFixed(2)]) +
-      (g >= PG_MIN ? row("Per game", ["1", pg(b.ip, g, 1), "", pg(b.k, g, 1), pg(b.bb, g, 1), pg(b.h, g, 1), pg(b.hr, g, 2), ""]) : "")
+      row(["Season", "Good m.+", "Pro Lg"][m.gm || 0], [g, b.ip, m.s.w + "-" + m.s.l, b.k, b.bb, b.h, b.hr, m.s.ra9 == null ? "—" : m.s.ra9.toFixed(2)])
     : `<tr><th></th><th>G</th><th>AB</th><th>H</th><th>2B</th><th>3B</th><th>HR</th><th>RBI</th><th>BB</th><th>K</th></tr>` +
-      row(["Season", "Good m.+", "Pro Lg"][m.gm || 0], [g, b.ab, b.h, b.b2, b.b3, b.hr, b.rbi, b.bb, b.k]) +
-      (g >= PG_MIN ? row("Per game", ["1", pg(b.ab, g, 1), pg(b.h, g, 1), pg(b.b2, g, 2), pg(b.b3, g, 2), pg(b.hr, g, 2), pg(b.rbi, g, 1), pg(b.bb, g, 1), pg(b.k, g, 1)]) : "");
+      row(["Season", "Good m.+", "Pro Lg"][m.gm || 0], [g, b.ab, b.h, b.b2, b.b3, b.hr, b.rbi, b.bb, b.k]);
   const rates = m.pit ? `WHIP <b>${b.whip == null ? "—" : b.whip.toFixed(2)}</b> · ${b.k ?? m.s.k} K in ${b.ip ?? m.s.ip} innings`
     : `AVG <b>${f3(m.s.avg)}</b> · OBP <b>${f3(b.obp)}</b> · SLG <b>${f3(b.slg)}</b> · OPS <b>${f3(m.s.ops)}</b>`;
   const facts = [m.g ? [`Numbers from all ${m.g} of his games: not yet 5 Good matches+ or Pro League games.`, `🤝 Numbers from his ${m.g} Good matches+ games only (clubs at the same star rating or within 1★), out of ${m.ga || m.g} in all.`, `⭐ Numbers from his ${m.g} Pro League games only (not yet 5 Good matches+), out of ${m.ga || m.g} in all.`][m.gm || 0] : "", m.par === "hawt" ? `🌭 HAWT DOG No. ${m.hawtNo} of ${m.hawtOf || 12}: the rarest card in the set. Only ${m.hawtOf || 12} exist this season.` : "", m.par === "star" ? `🌟 Christmas Star No. ${m.starNo}: the super mega hit for ripping all your Christmas packs.` : "", m.mint ? `Serial #${m.mint}: no other card has this number.` : "", m.vis ? `Holiday visitor: ${VIS_NAME[m.vis]} dropped by for this card.` : "", m.par === "one" ? `The only one: ${esc(club.n)}’s 1 of 1.` : "", m.nw && m.rc ? "Rookie card: brand new to SmallBall, no counted games yet." : m.nw ? "New on the roster: no counted games for this club yet this season." : m.rc ? "Rookie card: his first season in SmallBall." : "", m.L ? (m.pit ? "Throws left." : "Bats left.") : ""].filter(Boolean).join(" ");
