@@ -9,15 +9,16 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.43 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.55 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.56 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- 🏆 **Tournament scoreboards and team cards** (Tournament Central 4.43, Hold the Hill 4.55): each match gets one scoreboard post in Discord that fills itself in as the games air, then one post with the result. Sign-ups show the team's card, the bracket draw shows the whole field, and the champion gets a big picture. No spoilers: a score shows only once its game has aired.
+- 🏆 **Tournament scoreboards and team cards** (Tournament Central 4.43, Hold the Hill 4.56): each match gets one scoreboard post in Discord that fills itself in as the games air, then one post with the result. Sign-ups show the team's card, the bracket draw shows the whole field, and the champion gets a big picture. No spoilers: a score shows only once its game has aired.
 - 🎨 **Every tournament team has a card.** Sign a team up and it gets one, with its record and medals. Type `/card` in Discord to pick a look and write your battle cry. Extra lines, stickers and special looks cost Club Bucks, work on all your teams and are yours for good. Not on the Hill? Your held tournament winnings can pay for them.
 
+- 🏁 **Who leads today, and what it takes** (Slip, Dec 22: "Display leading teams win pct. And then an X number to regain the days lead for the other team"; website): League Central's scoreboard and every series show the leading team's win % today and how many straight wins the other team needs to take the lead.
 - 🏅 **Club cards show tournament medals** (Discord bot): a club that has played SBTC tournaments gets its record and medals on its card, in Hill and Farm posts and in `/card`. Gold for a title, silver for a runner-up finish and for match wins, bronze for tournaments played. Medals are won, never sold.
 
 - 🖼 **League Central easier to read** (Slip, Dec 22: "more readable on the website, can break up the text monotony?"; website): your day is a scoreboard (both badges, big numbers, a dot per game day), every series shows its game-day dots and becomes a tile on phones, standings get win bars, and SmallBall men head each section and the 3 How it works steps.
@@ -126,6 +127,17 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎞 **Best of the SBMLB on League Central and in the Lockout League Round-Up email** (Slip, Dec 21; Tournament Central 4.33): the same picks as the Morning Round-Up (best league games with ▶ Rewatch, closest game days, series that went to the wire).
 - 🧪 **MLB Daily Dugout: 8 pretend managers** (Slip, Dec 21: "keep building"): Chalk Talk, Heat Check, Ace in the Hole, Hometown Heroes, Club Stack, Deep Cuts, Dice Roller and Bench Mob each draft a lineup every day in their own style, so daily scores and series matchups play out this week. Your own lineup and matchup get a gold ⭐ outline, and the header is slimmer on phones.
 - ⚾ **Best of the SBMLB** (Slip, Dec 21; Tournament Central 4.32): the Morning Round-Up's 🎞 Rewatch now has a Lockout League part: yesterday's best SBMLB games by Drama (▶ Rewatch), the closest MLB game days, and series that went down to the wire. SmallBall Real Stats' 🎞 Classics page gets a ⚾ SBMLB button.
+
+## December 22, 2026 (Hold the Hill 4.55: 📣 ask for a live broadcast)
+
+- 📣 **Hold the Hill 4.55:** when SBSN isn't live on Twitch, Game found posts on the Hill and the Farm have a link to say you could use a live broadcast right now.
+
+## December 22, 2026 (Hold the Hill 4.54: 🎰 the Sportsbook's new look)
+
+- 🎰 **Hold the Hill 4.54: one board a day.** The Sportsbook channel gets one scoreboard at 8 AM Mountain with the Ace at midnight, the day's props and the season Ace odds. It updates itself all day, so the long hourly odds lists are gone. All the matchup lines are on the Bet Board.
+- 🎟️ **Paper tickets for the big bets.** Longshots, big money, bets on yourself and player wagers each get their own ticket. When the bet is decided, the same ticket is stamped CASHED, TORN UP or REFUNDED. Everything else shares one post a day.
+- 🧾 **One receipt when somebody gets paid**, after the game has aired. No winners, no post.
+- 🐋 Fixed: whale and longshot callouts were being replaced by the plain bet line.
 
 ## December 22, 2026 (Hold the Hill 4.53: 🃏 club cards in Discord)
 
