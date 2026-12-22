@@ -29,15 +29,16 @@ for (let f = 0; f < 128; f++) {
   for (const [id, v] of Object.entries(cur)) {
     const rows = (v.gl || []).filter(r => !(r[C.f] & 8) && String(r[C.t]) === String(v.t));
     if (rows.length < 3) continue;
-    // 🤝 Good on good first (Benton, Dec 22): with GM_MIN+ Good matches+ games (same star rating or within 1★) the card's
-    // numbers come only from those games and say so (gm: 1); otherwise every game, and the card says "All games".
-    // The two are never mixed on one card. ga = all his games, for the back.
-    const gp = rows.filter(r => r[C.f] & 4), use = gp.length >= GM_MIN ? gp : rows;
+    // 🤝 Which games a card's numbers come from (Benton, Dec 22: "Good matches+ and then PL performance should be default"):
+    // Good matches+ only (same star rating or within 1★) once he has GM_MIN of them (gm 1), else his Pro League games once
+    // he has GM_MIN of those (gm 2), else every game (gm 0). One pool per card, never mixed. ga = all his games.
+    const gp = rows.filter(r => r[C.f] & 4), pl = rows.filter(r => r[C.f] & 2);
+    const gm = gp.length >= GM_MIN ? 1 : pl.length >= GM_MIN ? 2 : 0, use = gm === 1 ? gp : gm === 2 ? pl : rows;
     const mAll = line(rows), m = line(use), g = m.g, pos = Object.entries(mAll.gs).sort((a, b) => b[1] - a[1])[0][0];
     const pit = mAll.ip > 0 && (pos === 'P' || mAll.pa < mAll.pg * 3 + 10);
     const pk = {}; rows.forEach(r => { pk[r[C.pk]] = (pk[r[C.pk]] || 0) + 1; });
     const man = {
-      id: +id, n: cardName(v.n || '#' + id), raw: v.n || '', pos, pit: pit ? 1 : 0, L: v.L ? 1 : 0, g, gm: use === gp ? 1 : 0, ga: rows.length,
+      id: +id, n: cardName(v.n || '#' + id), raw: v.n || '', pos, pit: pit ? 1 : 0, L: v.L ? 1 : 0, g, gm, ga: rows.length,
       pose: pit ? 'windup' : POS_SPR[pos] || 'stance',
       park: +Object.entries(pk).sort((a, b) => b[1] - a[1])[0][0],
       rc: old && (!old[id] || String(old[id].n || '') !== String(v.n || '')) ? 1 : 0,
