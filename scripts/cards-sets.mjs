@@ -120,7 +120,8 @@ if (st) for (const L of ['1', '2', '3']) ((st[L] || {}).rows || []).slice(0, 3).
 const COMMUNITY = { hogziller: 'built the SmallBall Record Book', darkelf: 'DarkElf Mode came from his asks', lithodora: 'builds SmallBall Radio', slip: 'runs SBTC, the Hill and SmallBall Tools', commish: 'brought SmallBall back' };
 OW.forEach((o) => { const c = COMMUNITY[String(o.n).toLowerCase()]; if (c) tagOf(o.k, 'Community', c); });
 // the old days: Great Owners + PL1 titles
-const oldFacts = new Map(); greatCards.forEach((g) => oldFacts.set(g.name.toLowerCase(), g.line));
+// A Great Owner with a known club only matches an active owner who still has that club (Slip, Dec 22: "Unsure on bob").
+const oldFacts = new Map(), oldClub = new Map(); greatCards.forEach((g) => { oldFacts.set(g.name.toLowerCase(), g.line); if (g.club) oldClub.set(g.name.toLowerCase(), String(g.club)); });
 const titleN = {}; champs.forEach((c) => { if (c.o) titleN[c.o.toLowerCase()] = (titleN[c.o.toLowerCase()] || 0) + 1; });
 Object.entries(titleN).forEach(([o, n]) => { if (!oldFacts.has(o) && n >= 2) oldFacts.set(o, `${n} PL1 titles`); });
 const bestTeam = (o) => (o.teams || []).slice().sort((a, b) => (b.g || 0) - (a.g || 0))[0] || {};
@@ -129,7 +130,8 @@ const ORDER = ['Community', 'PL Contender', 'Hill King', 'Tournament Champ', 'No
 const todayCards = OW.slice().sort((a, b) => (earned.get(b.k)?.tags.size || 0) - (earned.get(a.k)?.tags.size || 0) || b.sg - a.sg || String(a.n).localeCompare(String(b.n)))
   .map((o, i) => { const e = earned.get(o.k), t = bestTeam(o), tags = [...(e ? ORDER.filter((x) => e.tags.has(x)) : []), o.ret ? 'Returner' : 'New Blood'];
     return { no: 'TD-' + String(i + 1).padStart(3, '0'), name: owner(o.n), club: t.id || null, clubName: clean(t.n || ''), line: nowLine(o, e), tags, tag: tags.slice(0, 2).join(' · '), rare: 'gold' }; });   // Slip: legend cards are gold, signed autos /25
-const duoCards = OW.filter((o) => oldFacts.has(String(o.n).toLowerCase()) || oldFacts.has(owner(o.n).toLowerCase()))
+const duoOk = (o, k) => oldFacts.has(k) && (!oldClub.has(k) || (o.teams || []).some((t) => String(t.id) === oldClub.get(k)));
+const duoCards = OW.filter((o) => duoOk(o, String(o.n).toLowerCase()) || duoOk(o, owner(o.n).toLowerCase()))
   .map((o) => ({ o, then: oldFacts.get(String(o.n).toLowerCase()) || oldFacts.get(owner(o.n).toLowerCase()) }))
   .sort((a, b) => (earned.get(b.o.k)?.tags.size || 0) - (earned.get(a.o.k)?.tags.size || 0) || b.o.sg - a.o.sg)
   .map(({ o, then }, i) => { const e = earned.get(o.k), t = bestTeam(o);
