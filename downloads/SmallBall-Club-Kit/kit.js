@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.332.0";   // filled in by the build
+  const KIT_VERSION = "1.333.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -174,7 +174,7 @@
     ["plhq", "⭐ Pro League HQ: one page (SmallBall.club ▾ menu, the PL Scout card on the Games page, and a ⭐ Pro League part on your club's page) with every ProLeague game you still have to start, the ones your opponents still have to start against you, and each opponent's record and form (ProLeague + BigLeague, ProLeague only or good matches)"],
     ["daylead", "📅 Today's leaders in the League center: today's and yesterday's top hitters and pitchers (hits, homers, RBI, strikeouts, fastest pitch, shutout innings)"], ["nohit", "🎯 No-hitters and 🏆 perfect games: a SmallCast slide with the latest, the whole history under 🏅 Honors in the League center, and trophies by the pitchers and clubs who threw them"],
     ["leagues", "🗂️ League center on the Season page: every ProLeague, the BigLeague and every Star League in one place, with each club's ProLeague status and a club finder"],
-    ["tabs", "🗂️ Quick tabs: your picked clubs as tabs beside SmallBall's club picker"], ["selector", "🔽 Club picker: easy to read, most recent clubs first"], ["logos", "🖼️ Club logos next to club names"], ["newclub", "🆕 New clubs today: a strip in the Team Explorer listing every club founded today"], ["explook", "🔭 Team Explorer in your SmallBall look: Dark mode carries over, a sticky filter bar, tidier table and the New clubs today strip"], ["vintage", "🕰️ 2005 look button on team pages: one click between the 🕰️ 2005 Classic look (the default) and your other site colors (all of them are in 🎨 Site colors)"], ["peaks", "🏅 Peak badges on team pages, like 2005: a spinning 9★ or 10★ for a club's best-ever stars and the highest ProLeague it has reached, each with a label"], ["honor", "🎖️ Honor badge on every club's page: SBPR (SmallBall Power Rating, this season) with its 🥇🥈🥉 tier, and Honor (the stars of the clubs it has beaten, whole career), linked to the Honor List"], ["logotrim", "✂️ Trim white boxes off logos: a round patch or badge on a white square gets see-through corners (only the white touching the outside edge)"], ["noflags", "🚩 Hide country flags next to club names (off to start)"], ["nokits", "⚪ Hide the round team-color badges (off to start; a club's logo still shows)"], ["logoshare", "🤝 Shared club logos: share yours, and see the ones other Club Kit users shared"], ["kitlogos", "🖼 Club logos in more places: the Team Explorer (list and club drawer) and the Season page standings show each club's logo in place of its team-color badge"],
+    ["tabs", "🗂️ Quick tabs: your picked clubs as tabs beside SmallBall's club picker"], ["selector", "🔽 Club picker: easy to read, most recent clubs first"], ["looks", "🎨 My Look: owners' own colors on team and owner names, with their clan tag. Set yours at smallball.club/look"], ["logos", "🖼️ Club logos next to club names"], ["newclub", "🆕 New clubs today: a strip in the Team Explorer listing every club founded today"], ["explook", "🔭 Team Explorer in your SmallBall look: Dark mode carries over, a sticky filter bar, tidier table and the New clubs today strip"], ["vintage", "🕰️ 2005 look button on team pages: one click between the 🕰️ 2005 Classic look (the default) and your other site colors (all of them are in 🎨 Site colors)"], ["peaks", "🏅 Peak badges on team pages, like 2005: a spinning 9★ or 10★ for a club's best-ever stars and the highest ProLeague it has reached, each with a label"], ["honor", "🎖️ Honor badge on every club's page: SBPR (SmallBall Power Rating, this season) with its 🥇🥈🥉 tier, and Honor (the stars of the clubs it has beaten, whole career), linked to the Honor List"], ["logotrim", "✂️ Trim white boxes off logos: a round patch or badge on a white square gets see-through corners (only the white touching the outside edge)"], ["noflags", "🚩 Hide country flags next to club names (off to start)"], ["nokits", "⚪ Hide the round team-color badges (off to start; a club's logo still shows)"], ["logoshare", "🤝 Shared club logos: share yours, and see the ones other Club Kit users shared"], ["kitlogos", "🖼 Club logos in more places: the Team Explorer (list and club drawer) and the Season page standings show each club's logo in place of its team-color badge"],
     ["dash", "🧢 Club dashboard: a card for each of your clubs at the top of the club page"], ["season", "⏳ Season clock: how long the season has left"], ["tier", "📶 Tier watch: how close each club is to its next star tier"], ["train", "⏰ Train times: when each club can train again"], ["totop", "⬆ Back-to-top button (bottom right) that takes you back up to your club cards"], ["clans", "🛡️ Clans: My Clan in the menus, the owner's clan tag next to the club name on team pages, and a one-time note when one of your clubs carries an old clan's tag"], ["explorer", "🔭 Explorer link in the top menu (the site's Team explorer, normally only in the footer)"], ["scout", "🔎 Scouting report (record, lineup card, hot and cold, pitching) and ⚔️ rivalry on other clubs' pages"], ["alerts", "🔔 Alerts and inbox: charges, the Bell, wagers and tournament matches (top right)"], ["tplan", "🧰 Trainer’s Assistant Kit: the 📋 Trainer’s Assistant ClipBoard (training plans, roles, presets, weekly schedule) on your club page and both trainers, its guide on the Standard Trainer, and a live board under the trainer"], ["hotcold", "🔥🧊 Hot and cold tags in the squad (last 10 games vs the 15 before)"],
     ["alert", "🔖 Ready to train: the browser tab's title tells you when a club can train"], ["parks", "🏟️ Stadium records on the club page"], ["hillcard", "⛰️ Hold the Hill card (bottom right): your ladder spot, who you can charge, your Club Bucks"], ["hillmini", "🃏 Mini Hill & Farm cards: one line and one button each, ▸ Full for the whole card"], ["hillpage", "⛰️ Hold the Hill full page: the whole Hill inside SmallBall (your spot and who you can charge, the ladder, results, Club Bucks, the book). Opens from the Hill cards' 📊 links and the Hill menu link"], ["tourpage", "🏆 Tournaments full page: live brackets inside SmallBall (your matches with ▶ Start, who's in, the whole bracket, scramble scorecards). Opens from the tournament cards' 🗂️ links, the 🏆 chip and the Tournaments menu link"], ["achtidy", "🎖 Tidy the Achievements section: medals on your stadium cards, Country tour shows where you've played, Earned badges first"], ["games", "📅 Season games views on the club page"],
     ["opps", "🆚 Most played opponents"], ["squadtp", "🔋 TP column in the squad"], ["squadview", "🔀 Squad: Skills / Stats views"], ["mood", "🙂 Mood faces in the squad"], ["pitching", "🥎 Pitching stats in the squad"], ["compare", "🗓️ Compare two date ranges"], ["recap", "📊 Training Effectiveness for your clubs"], ["notes", "📝 Team notes"], ["teamtabs", "🗂️ Team page tabs on computers: 🧢 Squad & Lineup (the Lineup Builder right under the squad), 📈 Games & Trends, 🏟 Stadiums, 🎒 Inventory & Tickets, 🏅 Achievements, 🔋 Passive and ☰ All (off = the whole page in one scroll; phones and iPads always have tabs)"], ["livebar", "🚥 Live games bar: stack, row or hide"], ["grades", "🌈 Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
@@ -186,7 +186,7 @@
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["sbsnask", "newlg", "newgm", "uniw", "fanmode", "grumpy", "wspeed", "wlive", "tpalert", "phdt", "phst", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["looks", "sbsnask", "newlg", "newgm", "uniw", "fanmode", "grumpy", "wspeed", "wlive", "tpalert", "phdt", "phst", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["newlg", "newgm", "fanmode", "sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble", "tpalert", "grumpy"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -545,6 +545,52 @@
       img.src = src;
       a.prepend(img);
     });
+  }
+  // 🎨 My Look (⚙ switch "looks"; Slip, Dec 22: "Consistent owner name look and team name look… becomes your look across the
+  // ecosystem"). Owners pick colors and a clan tag at smallball.club/look/ or with /card in Discord; the bot's public list
+  // (GET /looks: themes + clubs, no names or emails) says who picked what. Team names become a pennant, owner names a plate with the
+  // clan tag in front, as on SmallBall.club (docs/assets/looks.js has the same colors; tools/look-kit-test.mjs checks they agree).
+  // Clubs without a saved look stay as SmallBall shows them. Only styles names: it changes nothing on SmallBall.
+  const LOOKS_API = "https://smallball-bot.bamafan425.workers.dev/looks", LOOKS_KEY = "sbx-looks-map", MYLOOK = "https://smallball.club/look/";
+  let LKMAP = null, lkAt = 0, lkVer = 0; try { const c = JSON.parse(localStorage.getItem(LOOKS_KEY) || "null"); if (c && c.d && c.d.clubs) { LKMAP = c.d; lkAt = c.at; lkVer = c.at; } } catch (_) {}
+  async function loadLooks() {
+    if (!on("looks") || document.hidden || Date.now() - lkAt < 5 * 60e3) return; lkAt = Date.now();
+    try { const r = await fetch(LOOKS_API); if (!r.ok) return; const d = await r.json(); if (!d || !d.clubs || !d.themes) return;
+      const same = LKMAP && JSON.stringify([LKMAP.clubs, LKMAP.themes]) === JSON.stringify([d.clubs, d.themes]); LKMAP = d; localStorage.setItem(LOOKS_KEY, JSON.stringify({ at: lkAt, d })); if (!same) { lkVer = lkAt; tick(); } } catch (_) {}
+  }
+  setTimeout(loadLooks, 2500); setInterval(loadLooks, 60e3);
+  const lkLum = (h) => 0.3 * parseInt(h.slice(1, 3), 16) + 0.59 * parseInt(h.slice(3, 5), 16) + 0.11 * parseInt(h.slice(5, 7), 16), lkHex = (c, d) => (/^#[0-9a-f]{6}$/i.test(c) ? c : d);
+  function lkNameC(edge) {   // the look's own color, bright (same as nameC() in the bot's draw.mjs)
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(edge.slice(i, i + 2), 16) / 255), hi = Math.max(r, g, b), d = hi - Math.min(r, g, b); let c = "#ffd23f";
+    if (hi < 0.5 || d < 0.04) return c; const H = 60 * (hi === r ? ((g - b) / d + 6) % 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4);
+    for (const l of [0.68, 0.72, 0.76, 0.8]) { c = "#" + [0, 8, 4].map((n) => { const k = (n + H / 30) % 12; return Math.round(255 * (l - Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, "0"); }).join(""); if (lkLum(c) >= 155) break; }
+    return c;
+  }
+  const LK_TEX = (() => { const s = (w, h, b) => "url(\"data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 " + w + " " + h + "'>" + b + "</svg>").replace(/'/g, "%27") + "\")"; return {
+    pin: s(6, 6, "<path d='M1 0V6M4 0V6' stroke='white' stroke-opacity='.3'/>"), diag: s(10, 10, "<path d='M-2 7L7 -2M3 12L12 3' stroke='black' stroke-opacity='.3' stroke-width='3'/>"), tri: s(10, 10, "<path d='M0 10L5 4L10 10Z' fill='white' fill-opacity='.25'/>"),
+    net: s(8, 8, "<path d='M0 0L8 8M8 0L0 8' stroke='white' stroke-opacity='.28'/>"), ring: s(10, 10, "<circle cx='5' cy='5' r='3.5' fill='none' stroke='white' stroke-opacity='.3'/>"), scan: s(8, 8, "<path d='M0 1H8M0 5H8' stroke='white' stroke-opacity='.32'/>"), lights: s(10, 10, "<circle cx='5' cy='4' r='2.2' fill='white' fill-opacity='.8'/>") }; })();
+  function lkPaint(el, look, kind) {   // look '' = back to plain
+    const T = LKMAP && look && Object.hasOwn(LKMAP.themes, look) ? LKMAP.themes[look] : null; el.classList.toggle("sbx-lk", !!T); el.classList.toggle("sbx-lk-o", !!T && kind === "o"); el.classList.toggle("sbx-lk-t", !!T && kind === "t");
+    if (!T || !T.slice(0, 5).every((c) => lkHex(c, ""))) { ["n", "l", "e", "g", "x"].forEach((k) => el.style.removeProperty("--lk-" + k)); if (el.dataset.sbxlkc) el.style.removeProperty("color"); delete el.dataset.sbxlkc; el.classList.remove("sbx-lk", "sbx-lk-o", "sbx-lk-t"); return; }
+    const V = { n: T[2], l: lkNameC(T[4]), e: T[4], g: "linear-gradient(" + (T[7] ? "hotpink,gold,lime,deepskyblue,violet" : T[0] + "," + T[1]) + ")", x: LK_TEX[T[5]] || "none" }; for (const k in V) el.style.setProperty("--lk-" + k, V[k]); el.dataset.sbxlkc = "1"; el.style.setProperty("color", V.l, "important");   // the Season Overview's own link color is !important
+  }
+  function lkTag(c) {
+    const s = document.createElement("span"), a = lkHex(c[2], "#17213a"), b = lkHex(c[3], "#facc15"); s.className = "sbx-lk-tag"; s.textContent = String(c[1] || "").slice(0, 8); s.title = "Clan: " + c[1] + " (Clan HQ)";
+    s.style.cssText = "background:" + a + ";border-color:" + b + ";color:" + (Math.abs(lkLum(a) - lkLum(b)) > 70 ? b : lkLum(a) > 140 ? "#111" : "#fff"); return s;
+  }
+  function mountLooks() {
+    if (!LKMAP) return; const of = (id) => LKMAP.clubs[id] || {}, idOf = (a) => (/#\/team\/(\d+)$/.exec(a.getAttribute("href") || "") || [])[1];
+    const dress = (el, id, kind) => { const mk = lkVer + ":" + id + kind; if (el.dataset.sbxlk === mk) return; el.dataset.sbxlk = mk; const e = of(id); lkPaint(el, kind === "o" ? e.o : e.t, kind);
+      if (kind === "o") { const p = el.previousElementSibling; if (p && p.classList.contains("sbx-lk-tag")) p.remove(); if (e.c) el.before(lkTag(e.c)); } };
+    const main = document.querySelector("main"); if (!main) return;
+    main.querySelectorAll('a[href*="#/team/"]').forEach((a) => { const id = idOf(a); if (!id || a.classList.contains("btn") || !a.textContent.trim() || a.querySelector("table,div,small,button") || a.closest('[id^="sbx"]:not(#sbx-lc,#sbx-ss-cty,#sbx-ss-pk),h1')) return; dress(a, id, "t"); });
+    // a club's page: its name, and the owner's
+    const pid = (location.hash.match(/^#\/team\/(\d+)/) || [])[1], h1 = pid && main.querySelector(".teamhead h1");
+    if (h1) { let sp = h1.querySelector(":scope > .sbx-lkh"); if (!sp && of(pid).t) { const n = [...h1.childNodes].find((x) => x.nodeType === 3 && x.nodeValue.trim()); if (n) { sp = document.createElement("span"); sp.className = "sbx-lkh"; n.replaceWith(sp); sp.textContent = n.nodeValue; } } if (sp) dress(sp, pid, "t");
+      const o = main.querySelector('.teamhead .facts a[href^="#/owner/"]'); if (o) dress(o, pid, "o"); }
+    // the kit's own Hill page: the ladder shows owners, your clubs show teams
+    document.querySelectorAll('#sbx-hpage .hh-lr .w > b > a').forEach((a) => { const id = idOf(a); if (id) dress(a, id, "o"); });
+    document.querySelectorAll('#sbx-hpage .hh-who .nm > a').forEach((a) => { const id = idOf(a); if (id) dress(a, id, "t"); });
   }
   // Someone else's club page: their shared logo by the name.
   // 🖼 A club's logo is its face: wherever SmallBall shows a club's round jersey-colors badge (team header, Games page,
@@ -2155,6 +2201,11 @@
       .sbx-tpcell.full + .sbx-tpwhen { color: #16a34a; opacity: 1; font-weight: 800; }
       #sbx-dash-head b { font-size: 15px; }
       #sbx-dash-head button { font: inherit; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(127,127,127,.45); background: transparent; color: inherit; cursor: pointer; }
+      .sbx-lk { display: inline-block !important; max-width: 100%; box-sizing: border-box; vertical-align: middle; line-height: 1.25; padding: .04em .5em .06em .85em !important; text-decoration: none !important; text-shadow: none !important; background: var(--lk-x) left center / .5em .5em repeat-y, var(--lk-g) left center / .5em 100% no-repeat, var(--lk-n) !important; }
+      html body .sbx-lk.sbx-lk.sbx-lk.sbx-lk, html body .sbx-lk.sbx-lk.sbx-lk.sbx-lk * { color: var(--lk-l) !important; -webkit-text-fill-color: currentColor; } .sbx-lk:hover { filter: brightness(1.2); }
+      .sbx-lk-o { border: 1.5px solid var(--lk-e) !important; border-radius: 6px !important; }
+      .sbx-lk-t { border: 0 !important; border-bottom: 2px solid var(--lk-e) !important; border-radius: 0 !important; padding-right: .75em !important; -webkit-clip-path: polygon(0 0,100% 0,calc(100% - .4em) 50%,100% 100%,0 100%); clip-path: polygon(0 0,100% 0,calc(100% - .4em) 50%,100% 100%,0 100%); }
+      .sbx-lk-tag { display: inline-block; vertical-align: middle; margin: 0 5px 0 0; padding: 1px 5px; border: 1.5px solid; border-radius: 6px; font: 800 11px/1.25 "Barlow Condensed", Barlow, system-ui, sans-serif; text-transform: none; white-space: nowrap; }
       img.sbx-logo { display: inline-block; object-fit: contain; vertical-align: middle; flex: none; }
       span.kit.sbx-kithide { display: none !important; }
       /* 🖥 team header v2: tidy facts, one logo menu */
@@ -3680,7 +3731,7 @@
     ["player", "📺 Game player", "The game you're watching: SmallCast, clips, sizes and speeds.", ["cast", "castwings", "mcast", "clip", "wspeed", "wlive", "wspot", "spdhide", "rvinn", "bigp", "smooth", "sprfx", "unis", "bobble", "kcards", "kboth", "flight", "hrboard", "pitchln"]],
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill and tournaments: the kit's own pages and cards.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live"]],
     ["look", "🕰️ 2005 look", "The 🕰️ 2005 Classic look (the default) and 🌙 2005 Night.", ["vintage", "daynite", "vinwings"]],
-    ["badges", "🖼️ Logos & badges", "Logos, flags and badges next to club names.", ["logos", "logoshare", "logotrim", "kitlogos", "noflags", "nokits", "srank", "honor", "peaks"]],
+    ["badges", "🖼️ Logos & badges", "Logos, flags and badges next to club names.", ["looks", "logos", "logoshare", "logotrim", "kitlogos", "noflags", "nokits", "srank", "honor", "peaks"]],
     ["pops", "📣 Pop-ups & seasonal", "One kit pop-up at a time, and only one announcement per visit (What's new, Tonight, SBSN, CFB, clans, logos); the rest wait for your next visit. Seasonal items end by themselves.", ["grumpy", "wnpop", "clipnudge", "tnpromo", "cfbpop", "chnudge", "xmas"]],
   ];
   const ST = { pend: null, q: "", sec: "" };
@@ -3931,6 +3982,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.333.0", d: "Dec 22", k: "big", items: ["🎨 <b>My Look:</b> pick your colors once at <a href=\"https://smallball.club/look/\" target=\"_blank\" rel=\"noopener\">smallball.club/look</a> and your team and owner names wear them here on SmallBall too: club pages, the Games page, the Season page and the Hill. Six free looks, or mix any two colors.", "🛡️ <b>Rep your clan:</b> clan members can put their clan tag in front of their name, free.", "🔀 <b>Rather see plain names?</b> ⚙ → 🖼️ Logos & badges → 🎨 My Look."] },
     { v: "1.332.0", d: "Dec 22", items: ["📍 <b>One spot for every pop-up:</b> they all come in at the bottom-left corner now, just above the 🧰 Club Kit button (on phones, above the bottom bar). If two come at once they stack.", "🤏 <b>No more big windows out of nowhere:</b> What's new, votes and holiday notes start as one small line. Press its button to open the full window, or let it slide away.", "⚾ <b>Off the field:</b> during a game they stay off the players. If there's no room, they wait."] },
     { v: "1.331.0", d: "Dec 22", items: ["🤫 <b>Quieter for regulars:</b> once you use something, the Club Kit stops nudging you about it. That goes for the Community Channel, clans, club logos and Club Bucks items. If you've opened an SBSN show, the LIVE slide-out leaves you alone for the rest of it.", "🌙 <b>SmallBall Tonight, short and light:</b> the video plays once. After that it's one small line in the corner, at most once a day, and it slides away by itself."] },
     { v: "1.330.1", d: "Dec 22", k: "fix", items: ["📣 <b>Would you watch this on Twitch?</b> After you press Yes, the thank-you card now fits on phones and small windows, so its ✕ is always in reach."] },
@@ -26469,6 +26521,7 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
       if (on("logos")) safe(decorate);
       if (on("logoshare")) safe(decorateLinks);
       safe(kitSwap);
+      if (on("looks")) safe(mountLooks);   // 🎨 owners' colors and clan tags on names
       safe(logoNudge);
       safe(storeMove);
       safe(mountSeasonPill); safe(explLook);

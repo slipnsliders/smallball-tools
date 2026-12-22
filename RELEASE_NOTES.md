@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.332.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.332.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.332.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.332.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.333.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.333.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.333.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.333.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.43 |
@@ -124,6 +124,12 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎞 **Best of the SBMLB on League Central and in the Lockout League Round-Up email** (Slip, Dec 21; Tournament Central 4.33): the same picks as the Morning Round-Up (best league games with ▶ Rewatch, closest game days, series that went to the wire).
 - 🧪 **MLB Daily Dugout: 8 pretend managers** (Slip, Dec 21: "keep building"): Chalk Talk, Heat Check, Ace in the Hole, Hometown Heroes, Club Stack, Deep Cuts, Dice Roller and Bench Mob each draft a lineup every day in their own style, so daily scores and series matchups play out this week. Your own lineup and matchup get a gold ⭐ outline, and the header is slimmer on phones.
 - ⚾ **Best of the SBMLB** (Slip, Dec 21; Tournament Central 4.32): the Morning Round-Up's 🎞 Rewatch now has a Lockout League part: yesterday's best SBMLB games by Drama (▶ Rewatch), the closest MLB game days, and series that went down to the wire. SmallBall Real Stats' 🎞 Classics page gets a ⚾ SBMLB button.
+
+## December 22, 2026 (Club Kit 1.333.0: 🎨 My Look on SmallBall)
+
+- 🎨 **My Look in the Club Kit** (Club Kit 1.333.0, all editions): the colors an owner picks at smallball.club/look now show on play.smallball.com too. Team names wear their pennant and owner names their plate on club pages, the Games page, the Season page and the kit's Hill page. No saved look means nothing changes.
+- 🛡️ **Rep your clan:** a clan tag you switched on at My Look shows in front of your name. Free.
+- 🔀 Rather see plain names? ⚙ → 🖼️ Logos & badges → 🎨 My Look.
 
 ## December 22, 2026 (Hold the Hill 4.62: 🎨 My Look)
 
