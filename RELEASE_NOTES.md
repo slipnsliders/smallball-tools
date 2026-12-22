@@ -16,7 +16,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- 🃏 Collector Cards show real season totals on the front (HR, hits, RBI; K, W-L, RA/9) with games played beside them, instead of per-10-game numbers. The back shows Per 10 G only once a man has 10+ games. Same on Real Stats player cards.
+- 🃏 Collector Cards numbers come from Good matches+ games only once a man has 5 of them (the card says so), otherwise all his games; real season totals under 10 games, per game from 10 on. Real Stats player cards show season totals.
 
 - 🎄 Collector Cards Christmas extras: 🧶 Ugly Sweater cards (your man in a knit sweater in club colours), a 🍪 Cookies & Milk card with your club's pitcher and catcher, and 🎅 Santa Small: only 10 in all, one per person, redeemable on the Rip page for a real Quick Train ticket from the Prize Vault.
 - 🏆 **Station bests in the Deluxe Trainer** (Club Kit 1.325.0, Slip, Dec 21: "Bottom right should show sessions best stats for each station"): each station's session best by anyone on the club, who did it, and the club's best ever on this computer (nothing shared; Slip chose club bests only, no SmallBall-wide board for now). Computer and iPad.

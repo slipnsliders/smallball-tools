@@ -17,7 +17,7 @@ const POS_SPR = { P: 'windup', C: 'catcher', SS: 'gun', '2B': 'gun', LF: 'flybal
 const clubs = (J(`docs/realstats/${season}/clubs.json`, {}).c) || {};
 const r1 = (v) => Math.round(v * 10) / 10, r3 = (v) => v == null ? null : Math.round(v * 1000) / 1000;
 
-const by = {};
+const by = {}, GM_MIN = 5;
 // 🔰 how much each man played this season, every game on record (any club, any kind), to tell a real rookie from a veteran
 // (his SmallBall career is no bigger than this season) once the roster's career line is known
 const seasonSize = {}, oldName = {};
@@ -29,11 +29,15 @@ for (let f = 0; f < 128; f++) {
   for (const [id, v] of Object.entries(cur)) {
     const rows = (v.gl || []).filter(r => !(r[C.f] & 8) && String(r[C.t]) === String(v.t));
     if (rows.length < 3) continue;
-    const m = line(rows), g = m.g, pos = Object.entries(m.gs).sort((a, b) => b[1] - a[1])[0][0];
-    const pit = m.ip > 0 && (pos === 'P' || m.pa < m.pg * 3 + 10);
+    // 🤝 Good on good first (Benton, Dec 22): with GM_MIN+ Good matches+ games (same star rating or within 1★) the card's
+    // numbers come only from those games and say so (gm: 1); otherwise every game, and the card says "All games".
+    // The two are never mixed on one card. ga = all his games, for the back.
+    const gp = rows.filter(r => r[C.f] & 4), use = gp.length >= GM_MIN ? gp : rows;
+    const mAll = line(rows), m = line(use), g = m.g, pos = Object.entries(mAll.gs).sort((a, b) => b[1] - a[1])[0][0];
+    const pit = mAll.ip > 0 && (pos === 'P' || mAll.pa < mAll.pg * 3 + 10);
     const pk = {}; rows.forEach(r => { pk[r[C.pk]] = (pk[r[C.pk]] || 0) + 1; });
     const man = {
-      id: +id, n: cardName(v.n || '#' + id), raw: v.n || '', pos, pit: pit ? 1 : 0, L: v.L ? 1 : 0, g,
+      id: +id, n: cardName(v.n || '#' + id), raw: v.n || '', pos, pit: pit ? 1 : 0, L: v.L ? 1 : 0, g, gm: use === gp ? 1 : 0, ga: rows.length,
       pose: pit ? 'windup' : POS_SPR[pos] || 'stance',
       park: +Object.entries(pk).sort((a, b) => b[1] - a[1])[0][0],
       rc: old && (!old[id] || String(old[id].n || '') !== String(v.n || '')) ? 1 : 0,
@@ -44,13 +48,13 @@ for (let f = 0; f < 128; f++) {
     man.b = pit ? { ip: Math.round(m.ip), h: m.ha, bb: m.bba, k: m.ka, hr: m.hra, whip: m.whip != null ? Math.round(m.whip * 100) / 100 : null }
                 : { ab: m.ab, h: m.h, b2: m.b2, b3: m.b3, hr: m.hr, rbi: m.rbi, bb: m.bb, k: m.k, obp: r3(m.obp), slg: r3(m.slg) };
     const score = r => pit ? (r[C.ip] > 0 ? r[C.ka] * 2 + r[C.ip] - r[C.ra] * 3 : -99) : r[C.h] * 2 + r[C.hr] * 3 + r[C.rbi] + r[C.bb] * 0.5;
-    const bg = rows.reduce((a, r) => score(r) > score(a) ? r : a, rows[0]);
+    const bg = use.reduce((a, r) => score(r) > score(a) ? r : a, use[0]);
     const on = c => (clubs[c] || [])[0] || 'Club ' + c;
     man.best = { g: bg[C.g], vs: on(bg[C.o]), home: bg[C.home] ? 1 : 0,
       t: pit ? `${Math.round(bg[C.ip])} IP, ${bg[C.ka]} K, ${bg[C.ra]} R`
              : `${bg[C.h]}-for-${bg[C.ab]}` + (bg[C.hr] ? `, ${bg[C.hr]} HR` : '') + (bg[C.rbi] ? `, ${bg[C.rbi]} RBI` : '') + (bg[C.bb] ? `, ${bg[C.bb]} BB` : '') };
     // pack order + holo: the man who did the most for the club (pitchers by K and runs kept down, hitters by OPS × games)
-    man.v = pit ? g * (m.ka / Math.max(1, m.ip)) * 9 / Math.max(1, m.ra9 || 9) : g * (m.ops || 0);
+    man.v = pit ? mAll.g * (mAll.ka / Math.max(1, mAll.ip)) * 9 / Math.max(1, mAll.ra9 || 9) : mAll.g * (mAll.ops || 0);
     (by[v.t] = by[v.t] || []).push(man);
   }
 }
