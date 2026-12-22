@@ -18,6 +18,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 - ⛰️ Hold the Hill 4.49: no more Snoozer alerts. A quiet title shot or revenge game (Drama under 5) no longer gets a #trash-talk post, and a Drama score that low isn't shown on any Hill post. The result itself still posts, and a new Ace is still announced.
 
+- 🃏 Collector Cards: a card back is always the same size as its front; backs with lots of extras squeeze their small print to fit.
+
 - 🃏 Collector Cards backs: the stats row just says "Season"; which games count (Good matches+, Pro League or all) is a small note under the table.
 
 - 🃏 Collector Cards: New_Standard now shows as N*S on his Great Owner card and his 29 PL1 Champions cards.
