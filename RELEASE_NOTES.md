@@ -8,16 +8,31 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.332.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.44 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.47 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.63 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- 🏆 **Tournament scoreboards and team cards** (Tournament Central 4.44, Hold the Hill 4.63): each match gets one scoreboard post in Discord that fills itself in as the games air, then one post with the result. Sign-ups show the team's card, the bracket draw shows the whole field, and the champion gets a big picture. Scramble matches have a scoreboard too, with the holes each team won on the front and back nine. No spoilers: a score shows only once its game has aired.
+- 🏆 **Tournament scoreboards and team cards** (Tournament Central 4.47, Hold the Hill 4.63): each match gets one scoreboard post in Discord that fills itself in as the games air, then one post with the result. Sign-ups show the team's card, the bracket draw shows the whole field, and the champion gets a big picture. Scramble matches have a scoreboard too, with the holes each team won on the front and back nine. No spoilers: a score shows only once its game has aired.
 - 🎨 **Every tournament team has a card.** Sign a team up and it gets one, with its record and medals. Type `/card` in Discord to pick a look and write your battle cry. Extra lines, stickers and special looks cost Club Bucks, work on all your teams and are yours for good. Not on the Hill? Your held tournament winnings can pay for them.
+- 🎄 Christmas packs: 1 of your own club (you pick which) and 4 of other clubs, mostly the clubs you play the most, so you trade for more of your own men (Club Kit 1.332.2 says so in its rip-party pop-up).
+- 🎟 Tournament mini packs: every tournament one of your clubs is entered in earns a 4-card mini pack of that club's men once the tournament starts (about 1 in 4 ends with a holo). One per person per tournament, from the rip party on.
+- 🔁 Trade your Collector Cards at smallball.club/cards/trade/: put your extras up for trade, say who you're looking for, and make offers of up to 6 cards a side. Both collectors say yes and the cards swap at once. There's a trade forum, and every trade goes in the permanent card record. Santa Small gift cards can't be traded.
+- ⛰ Hill pack: everyone with a club on the Hill or the Farm gets one bonus Collector Cards pack from the rip party on (8 cards: 6 of your Hill club's men with a holo, a Hill King owner card and a classic Hill game). Signing a club up on the Hill later earns it too. One per person, one per Hill club.
+- 📜 Collector Cards keep a permanent record of every card handed out (which card, serial, pack, when, whose binder), written once and never changed. Cards saved before today are added the next time their owner signs in.
+- 🃏 Card backs show last season's numbers, like real cards: this season's packs (Christmas packs too) carry each man's Season 485 line, walk-season games at Centennial Field included. Men who didn't play in 485 keep their 486 numbers. The set is titled Season 485 on every card, cards already kept included.
+- 🃏 Rip party ready for a crowd: each Christmas pack gets all its card numbers in one quick call, sign-ins are remembered for 20 minutes instead of checked on every tap, many phones on one network aren't blocked anymore, and a busy moment says "try again in a few seconds" instead of signing you out.
+- 🃏 Collector Cards feel more like real packs: Gold 2%, Hot Dog 3%, Refractor 5%, Ugly Sweater 5% (were 4/6/10/8%) and holiday visitors on about 1 card in 25 (was 1 in 12). A Christmas pack is now its holo plus one or two surprises. HAWT DOG, Santa Small, the Christmas Star and 1 of 1s are unchanged, and cards already kept stay as they are.
 
+## December 22, 2026 (Club Kit 1.332.1: 🎄 rip party ready)
+
+- 🃏 Club Kit 1.332.1: if SmallBall is already open when the rip party starts, the "rip party is ON!" card still pops up at 7 PM Eastern without a reload.
+
+- 🎄 Rip party ready: when lots of people rip at once, every card serial, Santa Small, HAWT DOG, Christmas Star and 1 of 1 still gets its own number (handed out one at a time by Tournament Central 4.44). Santa redemptions can't write over each other. The Christmas Star shows your own club. The Rip page banner switches to "The rip party is on!" at 7 PM Eastern. The teaser video says "Rip your pack · Dec 24 – Jan 1" instead of "Coming January 1".
+- 👤 **First names only, in the raw data too** (Slip, Dec 22; website, robots and SmallBallTournament.gs 4.45): the data files behind the Record Book, season standings, Honor List, no-hitters, tournament brackets, Lockout League, futures and old clan rosters now hold an owner's first name instead of a full real name. Handles stay as typed.
+- 🛡️ **Clan tags on the Hill only where there's room** (Slip, Dec 22; website and Discord bot): on the Hill page and on Discord club cards, a clan tag steps aside when it would shrink, cut or wrap a name. The name always stays full.
 - 🏁 **Who leads today, and what it takes** (Slip, Dec 22: "Display leading teams win pct. And then an X number to regain the days lead for the other team"; website): League Central's scoreboard and every series show the leading team's win % today and how many straight wins the other team needs to take the lead.
 - 🏅 **Club cards show tournament medals** (Discord bot): a club that has played SBTC tournaments gets its record and medals on its card, in Hill and Farm posts and in `/card`. Gold for a title, silver for a runner-up finish and for match wins, bronze for tournaments played. Medals are won, never sold.
 
@@ -127,6 +142,12 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎞 **Best of the SBMLB on League Central and in the Lockout League Round-Up email** (Slip, Dec 21; Tournament Central 4.33): the same picks as the Morning Round-Up (best league games with ▶ Rewatch, closest game days, series that went to the wire).
 - 🧪 **MLB Daily Dugout: 8 pretend managers** (Slip, Dec 21: "keep building"): Chalk Talk, Heat Check, Ace in the Hole, Hometown Heroes, Club Stack, Deep Cuts, Dice Roller and Bench Mob each draft a lineup every day in their own style, so daily scores and series matchups play out this week. Your own lineup and matchup get a gold ⭐ outline, and the header is slimmer on phones.
 - ⚾ **Best of the SBMLB** (Slip, Dec 21; Tournament Central 4.32): the Morning Round-Up's 🎞 Rewatch now has a Lockout League part: yesterday's best SBMLB games by Drama (▶ Rewatch), the closest MLB game days, and series that went down to the wire. SmallBall Real Stats' 🎞 Classics page gets a ⚾ SBMLB button.
+
+## December 22, 2026 (Hold the Hill 4.62: 🎨 My Look)
+
+- 🎨 **My Look** (smallball.club/look/, Club Kit menu): pick your colors once, and your name and teams wear them on Hold the Hill, the tournament brackets, the Lockout League, Active Owners and your Discord club cards. Six free looks, or mix any two colors with one of six patterns, also free. Any team can have its own look. In the Lockout League your MLB team's colors lead and your own look sits on the end.
+- 🛡️ **Clan tags** (free): clan members can wear their clan's tag in front of their name everywhere My Look shows. It comes off by itself if you leave the clan.
+- ⛰️ **Hold the Hill 4.62:** the My Look page reads your clubs and Club Bucks, and buys the gold, night and holo looks and stickers. `/card` in Discord keeps the same looks.
 
 ## December 22, 2026 (Hold the Hill 4.61: 🧵 outlined lettering)
 

@@ -4,13 +4,25 @@ import fs from "fs";
 const real = globalThis.fetch;
 globalThis.fetch = async (u, o) => {
   u = String(u);
-  if (u === "https://tc.test/") return new Response(JSON.stringify(JSON.parse(o.body).k === "mo" ? { ok: true, email: "mo@example.com", clubs: ["654"] } : JSON.parse(o.body).k === "good" ? { ok: true, email: "fan@example.com", clubs: ["33472"] } : { ok: false, error: "Sign in again: your link ran out." }));
-  const m = u.match(/docs\/(cards\/[^?]+)/) || u.match(/smallball-tools\/(cards\/[^?]+)/);
+  if (u === "https://tc.test/" && JSON.parse(o.body).via === "cardtake") return new Response(JSON.stringify(cardTake(JSON.parse(o.body))));
+  if (u === "https://tc.test/" && JSON.parse(o.body).do === "me") { ME_CALLS++; if (ME_DOWN) return new Response("<html>Service invoked too many times</html>"); }
+  if (u === "https://tc.test/" && /^u\d+$/.test(JSON.parse(o.body).k)) { const n = +JSON.parse(o.body).k.slice(1); return new Response(JSON.stringify({ ok: true, email: "u" + n + "@example.com", clubs: [String(RUSH[n % RUSH.length])] })); }
+  if (u === "https://tc.test/") return new Response(JSON.stringify(JSON.parse(o.body).k === "mo" ? { ok: true, email: "mo@example.com", clubs: ["654"] } : JSON.parse(o.body).k === "hill" ? { ok: true, email: "hill@example.com", clubs: ["33472", "8897"] } : JSON.parse(o.body).k === "hill2" ? { ok: true, email: "hill2@example.com", clubs: ["8897"] } : JSON.parse(o.body).k === "tour" ? { ok: true, email: "tour@example.com", clubs: [TOUR_CLUB] } : JSON.parse(o.body).k === "tour2" ? { ok: true, email: "tour2@example.com", clubs: [TOUR_CLUB] } : JSON.parse(o.body).k === "good" ? { ok: true, email: "fan@example.com", clubs: ["33472"] } : { ok: false, error: "Sign in again: your link ran out." }));
+  const m = u.match(/docs\/((?:cards|hill|tournaments|t)\/[^?]+)/) || u.match(/smallball-tools\/((?:cards|hill|tournaments|t)\/[^?]+)/);
   if (m) { try { return new Response(fs.readFileSync("docs/" + m[1])); } catch { return new Response("", { status: 404 }); } }
   return real(u, o);
 };
+// Tournament Central's cardTake_ (SmallBallTournament.gs): one locked counter per key, never past max. TC_DOWN = the script can't be reached.
+const TC = {}; let TC_DOWN = false, TC_CALLS = 0, ME_CALLS = 0, ME_DOWN = false;
+function cardTake(p) { if (TC_DOWN) return { ok: false }; if (Array.isArray(p.takes)) { TC_CALLS++; return { ok: true, starts: p.takes.map((x) => cardTake(x).start) }; } const k = p.key, n = p.n || 1, max = p.max || 0, cur = Math.max(TC[k] || 0, p.floor || 0); if (max && cur + n > max) { TC[k] = cur; return { ok: true, start: 0 }; } TC[k] = cur + n; return { ok: true, start: cur + 1 }; }
+let RUSH = [];
+// 🎟 a club entered in a tournament that has started (for the mini pack tests)
+const TI = JSON.parse(fs.readFileSync("docs/tournaments/index.json")).list.find((t) => +t.start <= Date.now() && fs.existsSync("docs/t/" + t.slug + "/bracket.json") && JSON.parse(fs.readFileSync("docs/t/" + t.slug + "/bracket.json")).entrants.some((e) => fs.existsSync("docs/cards/packs/486/" + e.id + ".json")));
+const TOUR_CLUB = TI ? String(JSON.parse(fs.readFileSync("docs/t/" + TI.slug + "/bracket.json")).entrants.find((e) => fs.existsSync("docs/cards/packs/486/" + e.id + ".json")).id) : "0";
 const { default: W } = await import("../discord-bot/worker.js");
-const store = {}, KV = { get: async (k) => store[k] ?? null, put: async (k, v) => { store[k] = v; } };
+const tick = () => new Promise((r) => setTimeout(r, Math.random() * 3));   // every KV call takes a moment, so a rush interleaves like the real thing
+const store = {}, KV = { get: async (k) => { await tick(); return store[k] ?? null; }, put: async (k, v) => { await tick(); store[k] = v; },
+  list: async ({ prefix }) => ({ keys: Object.keys(store).filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }) };
 const env = { CLANS: KV, TOURNEY_URL: "https://tc.test/", SHARED_SECRET: "s" };
 const go = async (body, q) => (await W.fetch(new Request("https://bot.test/cards" + (q || ""), body ? { method: "POST", body: JSON.stringify(body), headers: { "content-type": "application/json" } } : {}), env, { waitUntil() {} })).json();
 let fails = 0; const ok = (c, what) => { console.log((c ? "✅ " : "❌ ") + what); if (!c) fails++; };
@@ -48,11 +60,33 @@ else {
   const L1 = await go({ do: "legends", email: "x", k: "good" });
   ok(L1.ok && L1.pack.length >= 5 && L1.pack.every((c) => c.kind === "leg" && c.mint) && L1.pack.at(-1).par === "holo" && L1.pack.filter((c) => c.set === "PL1 Champions").every((c) => c.club.t === L1.team.t), "🏆 Legends pack: " + L1.team.n + " (" + L1.team.titles + " titles), " + L1.pack.length + " cards, holo last");
   ok(!(await go({ do: "legends", email: "x", k: "good" })).ok, "one Legends pack each");
+  ok(!(await go({ do: "hill", email: "x", k: "good" })).ok && (await go({ do: "me", email: "x", k: "good" })).hillClub === "", "no ⛰ Hill pack without a club on the Hill");
+  { const hv = await go({ do: "me", email: "x", k: "hill" }); ok(hv.hillClub === "8897" && !hv.hill, "⛰ Hill club found on the board (" + hv.hillClub + ")");
+    const H1 = await go({ do: "hill", email: "x", k: "hill" });
+    ok(H1.ok && H1.pack.length === 8 && H1.pack.at(-1).par === "holo" && H1.pack.at(-1).club.t === 8897 && H1.pack.every((c) => c.mint && c.ed === "hill") && H1.pack.some((c) => c.set === "Classic Games") && H1.pack.some((c) => c.set === "Playing Today"), "⛰ Hill pack: 8 cards, Hill club holo last, a Hill King and a Hill classic (" + H1.pack.map((c) => c.n).join(", ") + ")");
+    ok(!(await go({ do: "hill", email: "x", k: "hill" })).ok, "one Hill pack each");
+    ok(!(await go({ do: "hill", email: "x", k: "hill2" })).ok, "a second email can't rip the same Hill club's pack"); }
+  { // 1 own pack + 4 from other clubs (Benton, Dec 22), mostly opponents the person plays a lot
+    const A = await go({ do: "xmas", email: "x", k: "hill", club: "8897" }), Bx = await go({ do: "xmas", email: "x", k: "hill", club: "33472" });
+    ok(A.ok && !Bx.ok && /already ripped your own/.test(Bx.error), "one own-club pack, the person's pick (" + (Bx.error || "") + ")");
+    const OPP = JSON.parse(fs.readFileSync("docs/cards/opponents.json")).o["8897"].map((x) => x[0]), L4 = [];
+    for (let i = 0; i < 4; i++) L4.push(await go({ do: "xmas", email: "x", k: "hill", league: 1 }));
+    ok(L4.every((o) => o.ok && ![8897, 33472].includes(o.pack[0].club.t)) && !(await go({ do: "xmas", email: "x", k: "hill", league: 1 })).ok && L4[3].pack.some((c) => c.par === "star"), "4 packs of other clubs, never your own, Star on the 5th (" + L4.map((o) => o.pack[0].club.n + (o.opp ? " 🤝" : "")).join(" · ") + ")");
+    ok(L4.filter((o) => o.opp).every((o) => OPP.includes(o.pack[0].club.t)), "🤝 opponent packs are clubs 8897 plays a lot");
+  }
+  if (TI) { const tv = await go({ do: "me", email: "x", k: "tour" }), T = (tv.minis || []).find((x) => x.slug === TI.slug);
+    ok(T && T.club === TOUR_CLUB, "🎟 mini pack offered for " + TI.name + " (club " + TOUR_CLUB + ", " + (tv.minis || []).length + " in all)");
+    const M1 = await go({ do: "mini", email: "x", k: "tour", t: TI.slug });
+    ok(M1.ok && M1.pack.length === 4 && M1.pack.every((c) => c.mint && c.ed === "mini" && c.club.t === +TOUR_CLUB) && !(M1.minis || []).some((x) => x.slug === TI.slug), "🎟 mini pack: 4 of the club's men (" + M1.pack.map((c) => c.n + (c.par ? " " + c.par : "")).join(", ") + ")");
+    ok(!(await go({ do: "mini", email: "x", k: "tour", t: TI.slug })).ok, "one mini pack per tournament");
+    ok(!(await go({ do: "mini", email: "x", k: "tour2", t: TI.slug })).ok, "a second email can't rip the same club's mini pack");
+    ok(!(await go({ do: "mini", email: "x", k: "good", t: TI.slug })).ok, "no mini pack for a club that isn't entered"); }
   const mints = x5.cards.map((c) => c.mint); ok(mints.every(Boolean) && new Set(mints).size === mints.length, "every saved card has its own serial (" + mints.join(",") + ")");
   ok(x1.pack.filter((c) => c.par === "one").length <= 1, "at most one 1 of 1 in a pack");
 }
 const id = k1.id, g = await go(null, "?id=" + id);
 // 🎅 Santa Small redeem: only with a Santa, only my own club, only a Vault skill, only once
+{ const B = JSON.parse(store["cards:" + id]); delete B.santa; store["cards:" + id] = JSON.stringify(B); for (const k in store) if (k.includes(":r:")) delete store[k]; }   // packs above may have pulled a real Santa
 ok(!(await go({ do: "redeem", email: "x", k: "good", to: "33472", skill: "Pitching" })).ok, "no Santa, no redeem");
 { const B = JSON.parse(store["cards:" + id]); B.santa = { no: 4, at: Date.now() }; store["cards:" + id] = JSON.stringify(B); }
 ok(!(await go({ do: "redeem", email: "x", k: "good", to: other, skill: "Pitching" })).ok, "can't send the ticket to someone else's club");
@@ -70,4 +104,35 @@ ok(g.ok && g.cards.length >= 1 && !JSON.stringify(g).includes("example.com") && 
 ok(!(await go({ do: "me", email: "x", k: "good" })).cards.some((c) => c.id === "LR-15-HOLO"), "no Walk Season holo for others");
 const mo1 = await go({ do: "me", email: "x", k: "mo" }), mo2 = await go({ do: "me", email: "x", k: "mo" });
 ok(mo1.cards.filter((c) => c.id === "LR-15-HOLO").length === 1 && mo2.cards.filter((c) => c.id === "LR-15-HOLO").length === 1 && mo1.cards[0].mint, "Mo gets the 1 of 1 Walk Season holo, once");
+// 🎄 rip-party rush: 150 people open all their packs at the same moment (fake clubs from the pack index, nobody real saved)
+if (xmasOpen) {
+  RUSH = idx.c.filter((c) => c[1] >= 9).map((c) => c[0]).slice(0, 150);
+  const rush = async (from, to) => { const all = []; for (let i = from; i < to; i++) all.push((async () => { const r = [await go({ do: "xmas", email: "x", k: "u" + i, club: String(RUSH[i % RUSH.length]) })]; for (let j = 0; j < 4; j++) r.push(await go({ do: "xmas", email: "x", k: "u" + i, league: 1 })); r.push(await go({ do: "legends", email: "x", k: "u" + i })); return r; })()); return (await Promise.all(all)).flat(); };
+  TC_CALLS = 0; ME_CALLS = 0;
+  const R = await rush(0, 150), bad = R.filter((o) => !o.ok);
+  ok(!bad.length, "150 people x 6 packs at once all open (" + (bad[0] ? bad[0].error : "no errors") + ")");
+  const cards = Object.keys(store).filter((k) => /^cards:[0-9a-f]{12}$/.test(k)).flatMap((k) => JSON.parse(store[k]).cards);
+  const mints = cards.map((c) => c.mint), santas = cards.filter((c) => c.kind === "gift").map((c) => c.santaNo), hawts = cards.filter((c) => c.par === "hawt").map((c) => c.hawtNo), stars = cards.filter((c) => c.par === "star").map((c) => c.starNo);
+  const ones = {}; cards.filter((c) => c.par === "one").forEach((c) => { const t = c.club.t; ones[t] = (ones[t] || 0) + 1; });
+  const uniq = (a) => new Set(a).size === a.length;
+  ok(mints.every(Boolean) && uniq(mints), "rush: " + mints.length + " serial numbers, no repeats");
+  ok(santas.length <= 10 && uniq(santas), "rush: " + santas.length + " Santa cards (max 10), numbers " + santas.sort((a, b) => a - b).join(","));
+  ok(hawts.length <= 12 && uniq(hawts), "rush: " + hawts.length + " HAWT DOGs (max 12), no repeats");
+  { const withStar = Object.keys(store).filter((k) => /^cards:[0-9a-f]{12}$/.test(k)).filter((k) => JSON.parse(store[k]).star).length;
+  ok(uniq(stars) && stars.length === withStar && withStar >= 150, "rush: " + stars.length + " Christmas Stars, one per person who ripped all 5, each its own number"); }
+  ok(Object.values(ones).every((n) => n === 1), "rush: " + Object.keys(ones).length + " clubs got a 1 of 1, never two");
+  { // 📜 every card handed out is in the card record, once
+    const inBinders = Object.keys(store).filter((k) => /^cards:[0-9a-f]{12}$/.test(k)).flatMap((k) => JSON.parse(store[k]).cards), regs = Object.keys(store).filter((k) => k.startsWith("cards:reg:")).map((k) => JSON.parse(store[k]));
+    const recd = regs.flatMap((r) => r.cards), key = (c) => (c.mint || "") + "|" + (c.id || "") + "|" + (c.at || "");
+    const seen = new Set(recd.map(key)), missing = inBinders.filter((c) => !seen.has(key(c))).length;
+    ok(!missing && recd.length >= inBinders.length && regs.every((r) => r.who && !JSON.stringify(r).includes("@")), "card record: " + recd.length + " cards in " + regs.length + " entries, every binder card in it (" + missing + " missing), no emails");
+  }
+  ok(TC_CALLS <= R.length, "rush: one Tournament Central number call per pack (" + TC_CALLS + " calls for " + R.length + " packs)");
+  ok(ME_CALLS <= 150 + 40, "rush: sign-in checked about once per person (" + ME_CALLS + " checks for 150 people)");
+  ME_DOWN = true; const busy = await go({ do: "me", email: "x", k: "u999" }); ME_DOWN = false;
+  ok(!busy.ok && busy.busy && !/sign in/i.test(busy.error), "Tournament Central too busy to check a sign-in: 'busy', not 'sign in again' (" + busy.error + ")");
+  // the script can't be reached: packs still open (the old KV way)
+  TC_DOWN = true; const D = await rush(150, 160); TC_DOWN = false;
+  ok(D.every((o) => o.ok), "packs still open if Tournament Central can't be reached");
+}
 console.log(fails ? fails + " failed" : "All good"); process.exit(fails ? 1 : 0);

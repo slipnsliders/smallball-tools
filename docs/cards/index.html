@@ -7,7 +7,7 @@
 <title>🃏 SmallBall.club Collector Cards</title>
 <meta property="og:title" content="🃏 SmallBall.club Collector Cards"><meta property="og:description" content="Rip, collect, trade. SmallBall player cards, PL1 champions, all-time great owners and lore. Free packs for everyone at the Christmas Eve rip party.">
 <meta property="og:image" content="https://smallball.club/cards/teaser-poster.jpg">
-<meta name="claude:search" content="Set checklists for SmallBall.club Collector Cards: PL1 Champions, All-time Great Owners, SmallBall Lore and Season Highlights, with a teaser video. Packs open in the Club Kit from January 1.">
+<meta name="claude:search" content="Set checklists for SmallBall.club Collector Cards: PL1 Champions, All-time Great Owners, SmallBall Lore and Season Highlights, with a teaser video. Free Christmas packs at the Christmas Eve rip party, Dec 24 to Jan 1.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@400;500;700&family=Permanent+Marker&display=swap" rel="stylesheet">
 <style>
@@ -86,8 +86,8 @@ footer a{color:#ffe066}
   <div class="kick">SMALLBALL.CLUB</div>
   <h1>COLLECTOR CARDS</h1>
   <div class="when">🎄 Christmas Eve rip party · Dec 24, 7 PM Eastern · Christmas Edition runs through New Year's Day</div>
-  <p><a href="open/" style="display:inline-block;background:#ffe066;color:#1a1030;font:17px Bungee;padding:10px 16px;border-radius:12px;text-decoration:none;box-shadow:0 4px 0 #a24fff">🃏 Rip your club's pack (preview)</a></p>
-  <p>Rip a pack for your club every season. Chase PL1 champions, all-time great owners and SmallBall lore. Every card is tradeable.</p>
+  <p><a href="open/" style="display:inline-block;background:#ffe066;color:#1a1030;font:17px Bungee;padding:10px 16px;border-radius:12px;text-decoration:none;box-shadow:0 4px 0 #a24fff">🃏 Rip your club's pack (preview)</a> <a href="trade/" style="display:inline-block;background:#24184a;color:#efeaff;font:700 17px 'Space Grotesk';padding:10px 16px;border-radius:12px;text-decoration:none">🔁 Trade cards</a></p>
+  <p>Rip a pack for your club every season. Chase PL1 champions, all-time great owners and SmallBall lore. Trade your extras with other owners.</p>
   <p>These are the set checklists. Nothing has been printed yet, so every card here is still out there to pull.</p>
  </div>
  <video src="teaser.mp4" poster="teaser-poster.jpg" autoplay muted loop playsinline></video>
@@ -157,7 +157,7 @@ fetch('sets.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{D=d;document.ge
  fetch(BOT+'/logos/index.json').then(r=>r.json()).then(x=>{(Array.isArray(x)?x:Object.keys(x.logos||x)).forEach(k=>logos.add(String(typeof k==='object'?k.id||k.club:k)));draw();}).catch(()=>{});
 });
 </script>
-<script src="../assets/sitebar.js?v=20261222d" defer></script>
+<script src="../assets/sitebar.js?v=20261222rm" defer></script>
 <dialog id="cfx" aria-labelledby="cfx-h"><h3 id="cfx-h">✏️ Request a change</h3><small id="cfx-card"></small>
 <label for="cfx-what">What's wrong or missing?</label><textarea id="cfx-what" rows="3" maxlength="600" placeholder="Wrong club, wrong name, a title or win we missed…"></textarea>
 <label for="cfx-fix">What should it say? <small>(optional)</small></label><input id="cfx-fix" maxlength="300">
