@@ -254,9 +254,11 @@ export function tidbits(games, owners, parks, day) {
 
 // ⭐ Games saved without a club's star rating (its list was full, see main) take the rating from that club's nearest
 // rated game within 4 days: 98 of 100 such pairs are within half a star. se = 1 marks a rating filled in this way.
-export function fillStars(games) {
+// now = ratings read this run ({ club: { s10 } }), which count as a rated game right now.
+export function fillStars(games, now = {}) {
   const log = {}, T = (g) => Date.parse(g.at); let n = 0;
   for (const g of games) for (const s of [g.a, g.h]) if (s.s10 && !s.se) (log[s.t] = log[s.t] || []).push([T(g), s.s10]);
+  for (const [t, x] of Object.entries(now)) if (x && x.s10) (log[t] = log[t] || []).push([Date.now(), x.s10]);
   for (const g of games) for (const s of [g.a, g.h]) if (!s.s10 && log[s.t]) {
     const b = log[s.t].reduce((x, y) => (Math.abs(y[0] - T(g)) < Math.abs(x[0] - T(g)) ? y : x));
     if (Math.abs(b[0] - T(g)) > 4 * 864e5) continue;
@@ -357,6 +359,7 @@ async function main() {
   // ⭐ SmallBall's star lists stop at 100 clubs a star level (Dec 23), so a club past that has no rating there: ask for its own page
   if (!local && !authFail) {
     const ask = new Set(); for (const r of todo) for (const t of [r.away_team_id, r.home_team_id]) if (t && !(star[t] && star[t].s10)) ask.add(t);
+    for (const g of Object.values(byDay).flat()) if (Date.now() - Date.parse(g.at) < 4 * 864e5) for (const s of [g.a, g.h]) if (!s.s10 && !(star[s.t] && star[s.t].s10)) ask.add(s.t);
     for (const t of [...ask].slice(0, 150)) {
       try { const p = await getJSON("/teams/" + t + "/profile", true), s10 = +(p && p.stars) || 0; if (s10) star[t] = { s: +p.star10 || Math.ceil(s10 / 10), s10 }; } catch (e) { if (e.auth) { authFail = e; break; } }
       await sleep(150);
@@ -390,7 +393,7 @@ async function main() {
   writeJ(path.join(SD, "skip.json"), { v: 1, scope: 2, ids: [...skip].sort((a, b) => a - b) });
   writeJ(path.join(OUT, "owners.json"), OW);
   const games = Object.values(byDay).flat().sort((a, b) => a.id - b.id);
-  fillStars(games);
+  fillStars(games, star);
   for (const [d, gs] of Object.entries(byDay)) writeJ(path.join(DD, d + ".json"), { v: 1, day: d, games: gs });
   const b = build(games, SD, OW.c);
   S.games = games.length; S.skipped = skip.size;   // skipped = listed but no usable box score (still "read")

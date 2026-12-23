@@ -11,9 +11,9 @@ let boxes = [], broken = 1007;
 const srv = http.createServer((q, r) => { const u = new URL(q.url, "http://x"), J = (o, c = 200) => { r.writeHead(c, { "content-type": "application/json" }); r.end(JSON.stringify(o)); };
   if (u.pathname === "/season") return J({ season: { season_id: NEW, name: "Season 486", opened_at: at(1010) } });
   if (u.pathname === "/season/stars") return J({ rows: u.searchParams.get("star") === "9" ? [{ team_id: 1, star10: 9, stars: 90 }] : [] });
-  if (u.pathname === "/games/all") { const b = +(u.searchParams.get("before") || 1e9), l = []; for (let i = Math.min(b - 1, 1015); i >= 990 && l.length < 5; i--) l.push({ game_id: i, finished_at: at(i), kind: kind(i), season_id: sid(i) }); return J({ rows: l, next: l.length && l[l.length - 1].game_id > 990 ? l[l.length - 1].game_id : null }); }
+  if (u.pathname === "/games/all") { const b = +(u.searchParams.get("before") || 1e9), l = []; for (let i = Math.min(b - 1, 1015); i >= 990 && l.length < 5; i--) l.push({ game_id: i, finished_at: at(i), kind: kind(i), season_id: sid(i), away_team_id: 1, home_team_id: 2 }); return J({ rows: l, next: l.length && l[l.length - 1].game_id > 990 ? l[l.length - 1].game_id : null }); }
   if (u.pathname.startsWith("/games/")) { const id = +u.pathname.slice(7); boxes.push(id); return id === broken ? J({}, 500) : J(game(id)); }
-  J({ owner_nick: "Al" }); });
+  J({ owner_nick: "Al", stars: 72, star10: 8 }); });
 await new Promise((r) => srv.listen(0, r));
 const saved = (id) => ({ id, at: at(id), k: kind(id), gm: kind(id) === "big", inn: 9, pk: 2, f: null, a: { t: 1, n: "Club 1", r: 3, s: 5, s10: 50, ln: null, pc: null, b: POS.map((p, i) => [100 + i, "Man", p, 0, 4, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, i ? 0 : 9]) }, h: { t: 2, n: "Club 2", r: 2, s: 5, s10: 50, ln: null, pc: null, b: POS.map((p, i) => [200 + i, "Man", p, 0, 4, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, i ? 0 : 9]) } });
 const day = (id) => new Date(at(id)).toLocaleDateString("en-CA", { timeZone: "America/New_York" }), ids = Array.from({ length: 14 }, (_, i) => 990 + i);   // 990–1003 saved, 1004–1009 missed
@@ -27,5 +27,8 @@ ok(g.length === 20 && S().closed && S().games === 20 && S().listed === 20, "next
 ok(g.filter((x) => x.k === "pro").length === 10 && g.find((x) => x.id === 1009).a.s === 5, "Pro League ones too, with that season's star rating, not today's");
 ok(rd("485/leaders/all-pl.json").games === 10 && rd("index.json").all.games === 26 && rd("486/leaders/all-any.json").games === 6, "leaders, All time and the new season add up");
 ok(new Set(g.map((x) => x.id)).size === 20 && g.every((x) => x.id < 1010), "no doubles, none from the new season");
+ok(rd("486/days/" + day(1012) + ".json").games.every((x) => x.a.s10 === 90 && x.h.s10 === 72 && x.h.s === 8), "a club that isn't on a star list gets its rating from its own page");
+{ const { fillStars } = await import("../scripts/archive.mjs"), H = 36e5, gm = (h, s10, x) => ({ at: new Date(T0 + h * H).toISOString(), a: { t: 7, s: s10 ? 8 : 0, s10, ...x }, h: { t: 8, s: 0, s10: 0 } });
+  const l = [gm(0, 78), gm(5, 0), gm(20, 82), gm(300, 0)]; ok(fillStars(l) === 1 && l[1].a.s10 === 78 && l[1].a.s === 8 && l[1].a.se === 1 && !l[3].a.s10 && !l[1].h.s10, "missing ratings come from the club's nearest rated game, never from more than 4 days away"); }
 boxes = []; r = await run(); ok(!boxes.length, "after that it leaves the old season alone"); 
 srv.close(); fs.rmSync(OUT, { recursive: true }); console.log(fails ? fails + " failed\n" + r.o : "All good"); process.exit(fails ? 1 : 0);
