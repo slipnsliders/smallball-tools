@@ -621,7 +621,6 @@ const SBX_TABLET = true;
     ["sbsnask", "📣 Ask for a live SBSN broadcast: a button under the game on game pages, and a small \"Would you watch this on Twitch right now?\" card when a ProLeague or Hill game starts while the broadcast is off (at most once each morning, afternoon and night)"],
     ["chnudge", "📣 Community Channel nudges: a 👀 count on the 📺 Watch Together chip, a small card when Club Kit fans are watching together and someone is driving, and now and then an invite to hop on (never on game or trainer pages). Once you use the channel, only a light line when someone is driving"],
     ["sbsnch", "📺 Community Channel: an always-on watch-together page inside SmallBall (SmallBall.club ▾ → 📺 Community Channel) with the same game for every kit user, the SBSN Twitch chat and a 📌 corner box you can drag; it turns red and follows the stream when SBSN is live on Twitch"],
-    ["supsug", "🦸 Super Suggester: quick questions pop up while you play, about new changes and the parts we want to make better. Answer in a tap, or let them slide by (off to start)"],
     ["sbsn", "📺 SBSN live: a red LIVE chip at the bottom, a red dot on SmallBall.club ▾ and a short slide-out reminder when the SmallBall Sports Network is live on Twitch"],
     ["cfbpop", "🏈 CFB Playoff sign-up: one pop-up while schools are still open to claim in the SmallBall College Football Playoff"],
     ["tcodes", "🎟 Old ticket codes: a 📋 Many codes button under SmallBall's Ticket code box in the trainer. Paste an old SmallBall email or a list, the kit finds the codes, and you press Redeem on each one yourself"],
@@ -670,10 +669,70 @@ const SBX_TABLET = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["supsug", "sbsnask", "newlg", "newgm", "fanmode", "grumpy", "wspeed", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
-  const OFF_TO_START = ["newlg", "newgm", "fanmode", "sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble", "tpalert", "grumpy", "supsug"];   // the few features that start off
+  const MOBILE_KEEP = ["sbsnask", "newlg", "newgm", "fanmode", "grumpy", "wspeed", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const OFF_TO_START = ["newlg", "newgm", "fanmode", "sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble", "tpalert", "grumpy"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
+  // 🔎 Big text and chunky gold scroll bars (Slip, Dec 23: "Big font and chunky scroll are great. Make that new for anywhere with
+  // small font"): the kit's standard on computers and iPads (html.sbx-bigt; phones keep their own sizes and swipe). The scroll bar
+  // rule covers everything inside a kit box, so new panels get it by themselves. In a trainer nothing a player reads goes under
+  // 12px: names and numbers 15, second lines 13. A list of rows stops on a whole row.
+  const SBX_BIG_CSS = `
+html.sbx-bigt :is([id^="sbx-"],.sbx-tbs,.sbx-dtrail,.sbx-gut,.sbx-dash,.sbx-rail)::-webkit-scrollbar,html.sbx-bigt :is([id^="sbx-"],.sbx-tbs,.sbx-dtrail,.sbx-gut,.sbx-dash,.sbx-rail) *::-webkit-scrollbar{width:14px;height:10px}
+html.sbx-bigt :is([id^="sbx-"],.sbx-tbs,.sbx-dtrail,.sbx-gut,.sbx-dash,.sbx-rail)::-webkit-scrollbar-track,html.sbx-bigt :is([id^="sbx-"],.sbx-tbs,.sbx-dtrail,.sbx-gut,.sbx-dash,.sbx-rail) *::-webkit-scrollbar-track{background:#1b2230;border-radius:8px}
+html.sbx-bigt :is([id^="sbx-"],.sbx-tbs,.sbx-dtrail,.sbx-gut,.sbx-dash,.sbx-rail)::-webkit-scrollbar-thumb,html.sbx-bigt :is([id^="sbx-"],.sbx-tbs,.sbx-dtrail,.sbx-gut,.sbx-dash,.sbx-rail) *::-webkit-scrollbar-thumb{background:#ffd27a;border-radius:8px;border:2px solid #1b2230}
+html.sbx-bigt :is([id^="sbx-"],.sbx-tbs,.sbx-dtrail,.sbx-gut,.sbx-dash,.sbx-rail)::-webkit-scrollbar-corner,html.sbx-bigt :is([id^="sbx-"],.sbx-tbs,.sbx-dtrail,.sbx-gut,.sbx-dash,.sbx-rail) *::-webkit-scrollbar-corner{background:none}
+@supports (-moz-appearance:none){html.sbx-bigt :is([id^="sbx-"],.sbx-tbs,.sbx-dtrail,.sbx-gut,.sbx-dash,.sbx-rail){scrollbar-color:#ffd27a #1b2230}}
+html.sbx-bigt #sbx-dtl.dock:not(.stk) .body,html.sbx-bigt #sbx-dtst .body,html.sbx-bigt #sbx-dtk .sbx-fd-top{scroll-snap-type:y mandatory;overscroll-behavior:contain}
+html.sbx-bigt #sbx-dtl.dock:not(.stk) .body>*,html.sbx-bigt #sbx-dtst .body :is(h5,.sr,.sl),html.sbx-bigt #sbx-dtk .sbx-fd-top :is(.sbx-fd-h,.sbx-fd-s,.sbx-fd-m){scroll-snap-align:start}
+html.sbx-bigt #sbx-tbl .lgl{scroll-snap-type:y proximity;overscroll-behavior:contain}html.sbx-bigt #sbx-tbl .lgl>*{scroll-snap-align:start}
+html.sbx-bigt .sbx-dtrail.dock:not(.stk) h5{font-size:13px;letter-spacing:.03em}html.sbx-bigt .sbx-dtrail.dock:not(.stk) h5 button{font-size:12px!important;white-space:nowrap}
+html.sbx-bigt #sbx-dtl.dock:not(.stk) .body{padding:6px;overflow-x:hidden}html.sbx-bigt #sbx-dtl.dock:not(.stk) h5{flex-wrap:wrap;gap:4px 6px}html.sbx-bigt #sbx-dtl.dock:not(.stk) .mrow{margin-bottom:3px}
+html.sbx-bigt #sbx-dtl.dock:not(.stk) .mrow[data-dtpick]{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 6px;align-items:center;padding:5px 7px 6px!important}
+html.sbx-bigt #sbx-dtl.dock:not(.stk) .mrow[data-dtpick] .top{display:contents}html.sbx-bigt #sbx-dtl.dock:not(.stk) .mrow[data-dtpick] .nm{grid-column:1/-1;grid-row:1;font-size:15px;line-height:19px}
+html.sbx-bigt #sbx-dtl.dock:not(.stk) .mrow[data-dtpick] .wh{grid-column:2;grid-row:2;font-size:13px;line-height:16px;text-align:right;overflow:hidden;text-overflow:ellipsis;opacity:.9}
+html.sbx-bigt #sbx-dtl.dock:not(.stk) .mrow[data-dtpick] .bar{display:contents}html.sbx-bigt #sbx-dtl.dock:not(.stk) .mrow[data-dtpick] .bar>span{grid-row:2;grid-column:1;font-size:13px;line-height:16px;font-weight:700;white-space:nowrap}
+html.sbx-bigt #sbx-dtl.dock:not(.stk) .mrow[data-dtpick] .bar>.up{grid-row:1;grid-column:2;justify-self:end;background:#0b1208;padding-left:5px;border-radius:6px}
+html.sbx-bigt #sbx-dtl.dock:not(.stk) .mrow[data-dtpick] .sbx-dtpie{grid-row:3;grid-column:1/-1;width:100%;height:6px;min-width:0}
+html.sbx-bigt #sbx-dts .body{padding:4px 3px}html.sbx-bigt #sbx-dts .body button{font-size:12px!important;letter-spacing:-.4px}html.sbx-bigt #sbx-dts .body button i{font-size:12px}
+html.sbx-bigt #sbx-dtk.dock:not(.stk) .kh .wl,html.sbx-bigt #sbx-dtk.dock:not(.stk) .kdm>span{font-size:13px}html.sbx-bigt #sbx-dtk.dock:not(.stk) .kf button{font-size:13px!important}
+html.sbx-bigt #sbx-dtk.dock:not(.stk) .kq2>span{font-size:13px}html.sbx-bigt #sbx-dtk.dock:not(.stk) .kds .sbx-kall{font-size:12px!important}html.sbx-bigt #sbx-dtk.dock:not(.stk) .kds .sbx-kclr{font-size:12px!important}
+html.sbx-bigt #sbx-dtk .sbx-fd-h{font-size:15px}html.sbx-bigt #sbx-dtk .sbx-fd-h small{font-size:12px}html.sbx-bigt #sbx-dtk .sbx-fd-sh{font-size:14px!important}html.sbx-bigt #sbx-dtk .sbx-fd-t b{font-size:15px;max-width:none}
+html.sbx-bigt #sbx-dtk :is(.sbx-fd-t em,.sbx-fd-l,.sbx-fd-f){font-size:13px}html.sbx-bigt #sbx-dtk .body>button[data-dtpick]{font-size:12px!important}
+html.sbx-bigt #sbx-dtst h5{flex-wrap:wrap;gap:0 6px}html.sbx-bigt #sbx-dtst h5 small{font-size:12px!important}html.sbx-bigt #sbx-dtst .sn{font-size:15px}html.sbx-bigt #sbx-dtst .sx,html.sbx-bigt #sbx-dtst .sl{font-size:13px}
+html.sbx-bigt #sbx-dtbar .k{font-size:12px!important}html.sbx-bigt #sbx-dkmini .dk-tp span,html.sbx-bigt #sbx-dkmini .dk-tp b{font-size:20px!important;white-space:nowrap}html.sbx-bigt #sbx-dkmini .dk-tp{gap:8px}html.sbx-bigt #sbx-dkmini .dk-tp>:not(span):not(b){max-width:80px}html.sbx-bigt #sbx-dkmini .dk-bsub{flex-wrap:nowrap!important}html.sbx-bigt #sbx-dkmini .dk-bsub small{font-size:19px!important;line-height:1!important;white-space:nowrap}
+html.sbx-bigt #sbx-dtboard{font-size:15px}html.sbx-bigt #sbx-dtboard .tabs button{font-size:15px!important}html.sbx-bigt #sbx-dtboard .dtsb thead th,html.sbx-bigt #sbx-dtboard h4{font-size:14px}html.sbx-bigt #sbx-dtboard h4 small{font-size:13px}
+html.sbx-bigt #sbx-dtboard :is(.note,.fx-src,.fx-lg,.fx-k span,.fx-k i,.fx-tt span,.fx-thin){font-size:13px}html.sbx-bigt #sbx-dtboard .fx-r.fx-h{font-size:12px;letter-spacing:0;opacity:.75}@media (min-width:1100px){html.sbx-bigt #sbx-dtboard .fx-ask .fx-r{grid-template-columns:86px minmax(30px,1fr) 56px 64px 76px}}html.sbx-bigt #sbx-dtboard .fx-r:not(.fx-h),html.sbx-bigt #sbx-dtboard div.fx-tips>div{font-size:15px}html.sbx-bigt #sbx-dtboard .fx-rg button{font-size:14px!important}
+html.sbx-bigt .sbx-tbs .zh{font-size:.9em;letter-spacing:.03em}html.sbx-bigt .sbx-tbs button.m.tpb .tp{font-size:.9em;opacity:1}html.sbx-bigt .sbx-tbs .az .ls{font-size:1em}html.sbx-bigt .sbx-tbs .az .ls .lh{font-size:.85em;opacity:.8}
+html.sbx-bigt .sbx-tbs .bn{font-size:.85em}html.sbx-bigt #sbx-tbl .lg button,html.sbx-bigt #sbx-tbl .lg .empty{font-size:.9em}html.sbx-bigt #sbx-tbl i.sk{font-size:.8em}html.sbx-bigt .sbx-tbs .empty{opacity:.8}
+html.sbx-bigt #sbx-tb .zh{font-size:12px}html.sbx-bigt #sbx-tb .z{font-size:max(1em,13px)}
+html.sbx-bigt #sbx-tb .sbx-stb-r{grid-template-columns:minmax(7em,2.5fr) repeat(7,minmax(2em,1fr)) minmax(2.6em,1fr)}html.sbx-bigt #sbx-tb .sbx-stb-r.sbx-stb-h{font-size:13px;grid-template-columns:minmax(8em,2.5fr) repeat(7,minmax(2.3em,1fr)) minmax(3em,1fr)}
+html.sbx-bigt #sbx-tb .sbx-stb-bd{scroll-snap-type:y mandatory;scroll-padding-top:20px}html.sbx-bigt #sbx-tb .sbx-stb-r:not(.sbx-stb-h){scroll-snap-align:start}@supports not (-moz-appearance:none){html.sbx-bigt #sbx-tb .sbx-stb-bd{scrollbar-color:auto}}
+html.sbx-bigt #sbx-stpplu h4,html.sbx-bigt #sbx-stppctl h4,html.sbx-bigt #sbx-stpplu .sbx-stpp-in h4,html.sbx-bigt #sbx-stppctl .sbx-stpp-in h4{font-size:13px;letter-spacing:.03em}html.sbx-bigt #sbx-stpplu .sbx-stpp-in .sbx-lu-c{font-size:14px}html.sbx-bigt #sbx-stpplu .sbx-stpp-in .sbx-lu-c .sbx-lu-p{font-size:12px}
+html.sbx-bigt #sbx-dtk.dock:not(.stk) .body{overflow-x:hidden}@media (max-width:1500px){html.sbx-bigt #sbx-dtl.dock:not(.stk) .body{padding:5px 2px 5px 4px}html.sbx-bigt #sbx-dtl.dock:not(.stk) .mrow[data-dtpick]{padding:5px 4px 6px!important}html.sbx-bigt #sbx-dtl.dock:not(.stk) .mrow[data-dtpick] .nm{font-size:14px;letter-spacing:-.4px}html.sbx-bigt #sbx-dtk.dock:not(.stk) .kf button{font-size:12px!important;padding-left:6px!important;padding-right:6px!important}html.sbx-bigt #sbx-dtk.dock:not(.stk) .kdm{gap:5px}html.sbx-bigt #sbx-dtk.dock:not(.stk) .kdm>span{font-size:12px}html.sbx-bigt #sbx-dtk.dock:not(.stk) .kh .wl{display:none}}
+html.sbx-bigt{--sbx-fs-1:12px}:where(html.sbx-bigt [id^="sbx-"]:not(#sbx-dsb)) small{font-size:max(12px,.833em)}html.sbx-bigt main .gp-fix table.sbx-fxt .sbx-fxw-k{width:70px}
+html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transform:none;font-size:13px;padding:6px 12px}
+`;
+  // the same bar for a kit box that lives in its own shadow root (📋 ClipBoard)
+  const SBX_BIG_BAR = `*::-webkit-scrollbar{width:14px;height:10px}*::-webkit-scrollbar-track{background:#1b2230;border-radius:8px}*::-webkit-scrollbar-thumb{background:#ffd27a;border-radius:8px;border:2px solid #1b2230}@supports (-moz-appearance:none){*{scrollbar-color:#ffd27a #1b2230}}`;
+  if (!MOBILE) { try { const c = document.createElement("style"); c.id = "sbx-big-css"; c.textContent = SBX_BIG_CSS; (document.head || document.documentElement).appendChild(c); document.documentElement.classList.add("sbx-bigt"); } catch (_) {} bigLift(); }
+  // 🔎 No small print on computers and iPads: any kit style rule that asks for 8 to 11.9 px text gets 12 px, in every kit style sheet as it is
+  // added or rewritten, so a new panel follows by itself. Left alone: phone rules, the boxes that hang
+  // over the park (jumbotron, scoreboard card, picked-man card: they must not grow over a player), and round or tiny badges with a set size (their number has to fit).
+  function bigLiftRules(rules) {
+    for (const r of rules) {
+      if (r.cssRules && r.media) { const m = /max-width:\s*(\d+)/.exec(r.media.mediaText); if (!m || +m[1] > 700) bigLiftRules(r.cssRules); continue; }
+      const s = r.style; if (!s) continue;
+      const f = s.fontSize || (/(?:^|\s)([\d.]+px)/.exec(s.getPropertyValue("font")) || [])[1]; if (!f || !/^[\d.]+px$/.test(f)) continue;
+      const n = parseFloat(f), w = parseFloat(s.width), h = parseFloat(s.height); if (n < 8 || n >= 12 || w < 22 || h < 16 || s.borderRadius === "50%" || /\.sbx-m\b|\.jumbo|\.onboard|\.jt-|#sbx-selbug|#sbx-live|#sbx-tb .*\.z\b/.test(r.selectorText || "")) continue;
+      s.setProperty("font-size", "12px", s.getPropertyPriority("font-size") || s.getPropertyPriority("font"));
+    }
+  }
+  function bigLift() {
+    const one = (e) => { if (e.nodeName === "STYLE" && /^sbx-/.test(e.id)) { try { bigLiftRules(e.sheet.cssRules); } catch (_) {} } };
+    const go = () => { document.querySelectorAll("style[id^='sbx-']").forEach(one); new MutationObserver((l) => l.forEach((m) => { if (m.target.nodeName === "STYLE") one(m.target); else m.addedNodes.forEach(one); })).observe(document.head, { childList: true, subtree: true }); };
+    if (document.head) go(); else document.addEventListener("DOMContentLoaded", go, { once: true });
+  }
   const TABLET_OFF = ["wspot", "teamtabs", "seasontabs", "bigp", "smooth", "sprfx", "uniclash", "bobble", "radio", "optimizer", "trnzoom", "mcast"];   // bgtrain works on phones/iPads by making up the time away when you come back
   // 🛟 Crash guard. Safari on iPhone kills a page that uses too much memory, then reloads it ("A problem repeatedly
   // occurred"). The kit notes each page start and marks it clean when the page is left normally or has run 45
@@ -1619,7 +1678,7 @@ const SBX_TABLET = true;
       #sbx-lb-ctl .seg button.on { background: #1d4ed8; color: #fff; }
       #sbx-lb-ctl .pill { font: inherit; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(239,68,68,.6); background: rgba(239,68,68,.12); color: inherit; cursor: pointer; }
       #livebar.sbx-lb-hide { display: none !important; }
-      #livebar.sbx-lb-row { flex-direction: row !important; flex-wrap: nowrap !important; overflow-x: auto; gap: 8px; scrollbar-width: thin; padding-bottom: 4px; }
+      #livebar.sbx-lb-row { flex-direction: row !important; flex-wrap: nowrap !important; overflow-x: auto; gap: 8px; scrollbar-width:auto; padding-bottom: 4px; }
       #livebar.sbx-lb-row .lb-row { flex: 0 0 auto !important; width: auto !important; max-width: 440px; gap: 8px; }
       #livebar.sbx-lb-row .lb-row .lb-game { white-space: nowrap; display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; font-size: 15px; }
       #livebar.sbx-lb-row .lb-row .lb-game b { display: inline-block; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -4055,7 +4114,7 @@ const SBX_TABLET = true;
       if (!kb.isConnected) document.body.appendChild(kb);
       // 🎛 never on top of the watch bar under the game: when the bar reaches under the chip, the chip stack sits just above it
       let base = 16; const wb = document.getElementById("sbx-wbar"), br = wb && wb.getClientRects().length ? wb.getBoundingClientRect() : null, kh = Math.round(kb.getBoundingClientRect().height || 34);
-      if (br && br.left < 16 + Math.max(kb.getBoundingClientRect().width || 0, 140) + 8 + (chipOn("fb") ? 116 : 0) && br.top < innerHeight - 16 && br.bottom > innerHeight - 16 - kh - 8) base = Math.max(16, Math.round(innerHeight - br.top + 8));
+      if (br && br.left < 16 + Math.max(kb.getBoundingClientRect().width || 0, 140) + 8 && br.top < innerHeight - 16 && br.bottom > innerHeight - 16 - kh - 8) base = Math.max(16, Math.round(innerHeight - br.top + 8));
       if (kb.style.bottom !== base + "px") kb.style.bottom = base + "px";
       let y = base + kh + 10;
       for (const id of ["tk-launch", "tt-launch"]) { const e = document.getElementById(id); if (!e) continue; const want = y + "px"; if (e.style.bottom !== want) e.style.bottom = want; y += Math.round(e.getBoundingClientRect().height || 34) + 10; }
@@ -4078,12 +4137,12 @@ const SBX_TABLET = true;
     if (document.getElementById("tt-launch")) rows.push(it("tt", "🏆", "Tournament Kit", "The old tournament tools"));
     if (on("clans")) { const st = clanGet(), mem = !!(st && st.slug && st.mt); rows.push(it("clan", "🛡️", mem ? "My Clan [" + (st.tag || "") + "]" : "Clan HQ", mem ? "Your clan's spot on Clan HQ" : "SmallBall's clans, old and new", mem ? clanMeUrl(st) : CLAN_HQ)); }
     m.innerHTML = '<div class="hd">🧰 Club Kit ' + esc(KIT_VERSION) + "</div>" + rows.join("") + (rows.length ? "<hr>" : "") +
-      (pgtLive() ? it("pgt", "🗳", "New Leagues and Games pages", pgtDone() ? "Your votes are in" : "Try them and vote") : "") + it("ssty", "⭐", "Star style", sstyTrial() && !sstyLs(SSTY_VOTED) ? "Try the new looks and vote" : sstyName(sstyGet())) + it("sflip", "⇄", sstyGet() === "dcc" ? "Star chips: on" : "Star chips: off", "Flip to compare with and without") + it("fb", "📝", "Feedback", "Broken, an idea, or liked it better before") + it("set", "⚙️", "All settings", "Every switch, with a search box") + it("new", "✨", "What's new", "Everything that changed lately") + it("tour", "🎓", "Take the tour", "A quick walk around the kit");
+      (pgtLive() ? it("pgt", "🗳", "New Leagues and Games pages", pgtDone() ? "Your votes are in" : "Try them and vote") : "") + it("ssty", "⭐", "Star style", sstyTrial() && !sstyLs(SSTY_VOTED) ? "Try the new looks and vote" : sstyName(sstyGet())) + it("sflip", "⇄", sstyGet() === "dcc" ? "Star chips: on" : "Star chips: off", "Flip to compare with and without") + it("set", "⚙️", "All settings", "Every switch, with a search box") + it("new", "✨", "What's new", "Everything that changed lately") + it("tour", "🎓", "Take the tour", "A quick walk around the kit");
     m.addEventListener("click", (e) => {
       const b = e.target.closest("[data-k]"); if (!b) return;
       const k = b.dataset.k; m.remove(); if (k === "clan") return;
       if (k === "radio") document.getElementById("sbx-radio-launch")?.click(); else if (k === "mv") document.getElementById("tk-launch")?.click(); else if (k === "tt") document.getElementById("tt-launch")?.click();
-      else if (k === "skins") openSkins(); else if (k === "set") openSettings(setSecHere()); else if (k === "new") whatsNew(true); else if (k === "tour") openTour(0); else if (k === "ssty") sstyPicker(); else if (k === "pgt") pgtPicker(); else if (k === "sflip") sstyFlip(); else if (k === "fb") fbOpen();
+      else if (k === "skins") openSkins(); else if (k === "set") openSettings(setSecHere()); else if (k === "new") whatsNew(true); else if (k === "tour") openTour(0); else if (k === "ssty") sstyPicker(); else if (k === "pgt") pgtPicker(); else if (k === "sflip") sstyFlip();
     });
     document.body.appendChild(m);
     const r = kb.getBoundingClientRect();
@@ -4179,7 +4238,7 @@ const SBX_TABLET = true;
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill and tournaments: the kit's own pages and cards.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live"]],
     ["look", "🕰️ 2005 look", "The 🕰️ 2005 Classic look (the default) and 🌙 2005 Night.", ["vintage", "daynite", "vinwings"]],
     ["badges", "🖼️ Logos & badges", "Logos, flags and badges next to club names.", ["logos", "logoshare", "logotrim", "kitlogos", "noflags", "nokits", "srank", "honor", "peaks"]],
-    ["pops", "📣 Pop-ups & seasonal", "One kit pop-up at a time, and only one announcement per visit (What's new, Tonight, SBSN, CFB, clans, logos); the rest wait for your next visit. Seasonal items end by themselves.", ["supsug", "grumpy", "wnpop", "clipnudge", "tnpromo", "cfbpop", "chnudge", "xmas"]],
+    ["pops", "📣 Pop-ups & seasonal", "One kit pop-up at a time, and only one announcement per visit (What's new, Tonight, SBSN, CFB, clans, logos); the rest wait for your next visit. Seasonal items end by themselves.", ["grumpy", "wnpop", "clipnudge", "tnpromo", "cfbpop", "chnudge", "xmas"]],
   ];
   const ST = { pend: null, q: "", sec: "" };
   // ⚙ opens the settings page at the part for the page you're on
@@ -4326,7 +4385,7 @@ const SBX_TABLET = true;
     const nav = [["clubs", "⭐ Your clubs"], ["clan", "🛡️ Clan"]].concat(SET_GROUPS.map(([id, t]) => [id, t]), MOBILE ? [] : [["radio", "📻 SmallBall Radio"]], hasAudio ? [["audio", "🔊 SmallBall Audio"]] : [], [["colors", "🎨 Colors"], ["chips", "🔘 Chips"], ["options", "🎛️ Options"]], cbS ? [["clipboard", "📋 ClipBoard"]] : [], [["tpa", "🔔 TP alerts"], ["dt", "🧝 Deluxe Trainer"], ["kit", "🧰 Kit"]]);
     const n = ST.pend ? Object.keys(ST.pend).length : 0;
     const body = el.querySelector(".s-body"), sc = body ? body.scrollTop : 0, focusQ = document.activeElement && document.activeElement.classList.contains("s-q");
-    el.innerHTML = '<div class="s-top"><h2>⚙️ Club Kit settings</h2><input class="s-q" type="search" placeholder="Search settings, e.g. chime, box scores, Hill" value="' + esc(ST.q) + '"><button type="button" class="s-btn" data-t="fb">📝 Feedback</button><button type="button" class="s-x" data-close>✕ Close</button></div>' +
+    el.innerHTML = '<div class="s-top"><h2>⚙️ Club Kit settings</h2><input class="s-q" type="search" placeholder="Search settings, e.g. chime, box scores, Hill" value="' + esc(ST.q) + '"><button type="button" class="s-x" data-close>✕ Close</button></div>' +
       '<div class="s-main"><nav class="s-nav">' + nav.map(([id, t]) => '<a href="#" data-go="' + id + '">' + t + "</a>").join("") + '</nav><div class="s-body">' + (clubs + clanS + colorsSec() + (!q || match("chips bottom buttons round hill farm tournaments chat live sbsn twitch where position top left right") ? chipsSec() : "") + groups + radio + audio + opts + cbS + tpaS + dtS + kit || '<p class="muted">Nothing matches "' + esc(ST.q) + '".</p>') + "</div></div>" +
       (n ? '<div class="s-save"><span>' + n + " switch" + (n === 1 ? "" : "es") + ' changed. They take effect after a reload.</span><button type="button" class="no" data-undo>Undo</button><button type="button" class="go" data-apply>Save and reload</button></div>' : "");
     const nb = el.querySelector(".s-body"); nb.scrollTop = sc;
@@ -4370,7 +4429,7 @@ const SBX_TABLET = true;
       const t = b.dataset.t;
       if (t === "defaults") { ST.pend = {}; for (const [k] of FEATURES) { const def = !OFF_TO_START.includes(k); if (featAvail(k) && on(k) !== def) ST.pend[k] = def; } if (!Object.keys(ST.pend).length) ST.pend = null; paintSettings(); return; }
       document.getElementById("sbx-set")?.remove(); ST.pend = null;
-      ({ new: () => whatsNew(true), health: openHealth, backup: openBackup, skins: openSkins, tour: () => openTour(0), fb: () => fbOpen() })[t]();
+      ({ new: () => whatsNew(true), health: openHealth, backup: openBackup, skins: openSkins, tour: () => openTour(0) })[t]();
     }));
     el.querySelectorAll("[data-dtset]").forEach((c) => (c.onchange = () => { const k = c.dataset.dtset; try {
       if (k === "elf") { localStorage.setItem("sbx-dt-darkelf", c.checked ? "1" : "0"); }
@@ -4429,7 +4488,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
-    { v: "1.344.0", d: "Dec 23", k: "big", mob: ["📝 <b>Tell us what you think, in about a minute:</b> ☰ menu → 📝 Feedback. Pick 🐞 Something's broken, 💡 I have an idea or ⏪ Liked it better before. Your page, browser and kit version go along by themselves, and you see all of it before you send.", "🖼 <b>Show, don't tell:</b> add a screenshot, then circle the spot. You can cover anything private.", "✨ <b>If I could write a prompt to Claude…</b> tap a few choices and it writes the prompt for you.", "🦸 <b>Super Suggester (off to start):</b> turn it on in the kit's settings to get asked often about new things. 📬 Mine shows what Slip answered."], items: ["📝 <b>Tell us what you think, in about a minute:</b> the new 📝 Feedback button sits right beside 🧰 Club Kit. Pick 🐞 Something's broken, 💡 I have an idea or ⏪ Liked it better before. Your page, browser and kit version go along by themselves, and you see all of it before you send.", "📸 <b>Show, don't tell:</b> one press takes a picture of your screen, then you circle the spot. You can cover anything private, or paste or add your own picture.", "✨ <b>If I could write a prompt to Claude…</b> tap a few choices and it writes the prompt for you. Change any word you like.", "🦸 <b>Super Suggester (off to start):</b> turn it on in ⚙ → Pop-ups to get asked often about new things and spots we want to make better. 📬 Mine shows where each of your reports stands and what Slip answered."] },
+    { v: "1.344.0", d: "Dec 23", mob: [], items: ["🔎 <b>Bigger text and chunky gold scroll bars</b> across the kit on computers and iPads. In both trainers the men's names, skills, station buttons, bests and boards are bigger. Everywhere else the small print is now at least 12 px, and every kit list gets the same wide gold bar."] },
     { v: "1.343.0", d: "Dec 23", mob: [], items: ["📅 <b>Pick the time for gains and losses on the Deluxe Trainer scoreboard:</b> the 📈 Gains and 📉 Losses tabs now have Session, 24h, 3 days, 7 days and 2 weeks, with each man's total on the longer ones. The big Gains and Losses boards have 2 weeks too."] },
     { v: "1.342.0", d: "Dec 23", mob: [], items: ["📊 <b>Team averages on the Deluxe Trainer scoreboard:</b> the 📊 Skills tab now has a Team average row under the headings that stays put while the men scroll, with your weakest skill underlined. Pitching averages only the men marked ⚾ as pitchers, or everyone if nobody is marked."] },
     { v: "1.341.2", d: "Dec 23", k: "fix", items: ["🔢 <b>Squad numbers, simpler:</b> beside The Squad it's now just ★ for stars or 74 for whole numbers. The decimal choice wasn't working right, so it's gone. If you had it on, you now see whole numbers."] },
@@ -5357,7 +5416,7 @@ const SBX_TABLET = true;
   // a free place for a w × h card whose bottom edge would sit y px up from the window's bottom: {x, y, w} or null (no room off the field)
   function spotFind(w, h, y) {
     const V = innerHeight, F = spotField(), bar = document.documentElement.classList.contains("sbx-appbar"), x = bar ? 10 : 14, seen = (id) => { const e = document.getElementById(id), b = e && e.getClientRects().length ? e.getBoundingClientRect() : null; return b && b.width && b.top < V && b.bottom > 0 ? b : null; };
-    const kit0 = seen("sbx-set-launch"), fbb = seen("sbx-fb-launch"), kit = kit0 && fbb ? { left: kit0.left, right: Math.max(kit0.right, fbb.right), top: Math.min(kit0.top, fbb.top), bottom: Math.max(kit0.bottom, fbb.bottom) } : kit0, wb = seen("sbx-wbar"), hit = (b, X, Y, W, g) => !!b && X < b.right + g && X + W > b.left - g && V - Y - h < b.bottom + g && V - Y > b.top - g;
+    const kit = seen("sbx-set-launch"), wb = seen("sbx-wbar"), hit = (b, X, Y, W, g) => !!b && X < b.right + g && X + W > b.left - g && V - Y - h < b.bottom + g && V - Y > b.top - g;
     if (y == null) y = bar ? 118 : Math.max(64, kit ? Math.round(V - kit.top + 8) : 0);
     const free = (X, Y, W) => V - Y - h >= 4 && !hit(F, X, Y, W, 4) && !hit(wb, X, Y, W, 4) && !hit(kit, X, Y, W, 2);
     const cand = [[x, y, w]];
@@ -5418,7 +5477,7 @@ const SBX_TABLET = true;
   // Every kit pop-up also carries a small 🔕 "Don't show me this one again" link (popDeco), and ⚙ → 📣 Pop-ups → Pick which
   // lists every kind with a tick. All in localStorage sbx-pops {mode, mute[], seen{kind: when}}. Things a player asked for
   // (TP alerts, box score chimes, the LIVE chip, anything opened from ⚙) are never touched.
-  const POP_KINDS = [["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight reminders (the video once, then a small line)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["want", "📣 Would you watch this on Twitch? (when a ProLeague or Hill game starts)"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["ssty", "⭐ Star style vote"], ["pgt", "🗳 New Leagues and Games pages: try and vote"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"], ["ssq", "🦸 Super Suggester questions (only if you turned it on)"]];
+  const POP_KINDS = [["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight reminders (the video once, then a small line)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["want", "📣 Would you watch this on Twitch? (when a ProLeague or Hill game starts)"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["ssty", "⭐ Star style vote"], ["pgt", "🗳 New Leagues and Games pages: try and vote"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"]];
   const POP_EL = [["sbx-tnpromo", "tnp"], ["sbx-chnudge", "chn"], ["sbx-wantpop", "want"], ["sbx-sbsn-pop", "sbsn"], ["sbx-cfb-pop", "cfb"], ["sbx-clancard", "clan"], ["sbx-lnudge", "logo"], ["sbx-clip-nudge", "clip"], ["sbx-chban", "chban"], ["sbx-dtwalk", "dtwalk"], ["sbx-boxtoast", "boxpop"]];
   const POPS_KEY = "sbx-pops", PAGE_T0 = Date.now();
   function popsGet() { let o = {}; try { o = JSON.parse(localStorage.getItem(POPS_KEY) || "{}") || {}; } catch (_) {} if (!Array.isArray(o.mute)) o.mute = []; if (!o.seen || typeof o.seen !== "object") o.seen = {}; return o; }
@@ -5604,9 +5663,8 @@ const SBX_TABLET = true;
         `<div class="muted" style="margin-top:6px"><button type="button" data-wnoff style="background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit">🔕 Don't pop these up after updates</button> (switch them back on in ⚙ settings → 📣 Pop-ups &amp; seasonal)</div>`;
     const ov = sbxModal((!force && big[0] && big[0].t) || "✨ What's new in the Club Kit", body +
       `<div class="muted">You're on ${esc(KIT_VERSION)} (${esc(kitEdition())}). Reopen this any time: ⚙ settings → ✨ What's new.</div>` +
-      `<div class="acts"><button class="b" type="button" data-wnfb>📝 What do you think?</button><button class="b" type="button" data-tour>🎓 Tour</button><a class="b" href="https://slipnsliders.github.io/smallball-tools/club-kit/#new" target="_blank" rel="noopener" style="text-decoration:none;padding:9px 6px">Every update →</a><button class="b go" type="button" data-ok>Got it</button></div>`);
+      `<div class="acts"><button class="b" type="button" data-tour>🎓 Tour</button><a class="b" href="https://slipnsliders.github.io/smallball-tools/club-kit/#new" target="_blank" rel="noopener" style="text-decoration:none;padding:9px 6px">Every update →</a><button class="b go" type="button" data-ok>Got it</button></div>`);
     const done = () => { markSeen(); ov.remove(); };
-    ov.querySelector("[data-wnfb]").addEventListener("click", () => { done(); fbOpen({ topic: "What do you think of the latest Club Kit changes?" }); });
     ov.querySelector("[data-ok]").onclick = done;
     ov.querySelector("[data-tour]").onclick = () => { done(); openTour(0); };
     ov.querySelector(".x").addEventListener("click", done);
@@ -6266,7 +6324,7 @@ const SBX_TABLET = true;
       "#sbx-dock [data-atman]{cursor:pointer}#sbx-dock .dk-m:hover{background:#1e2952}#sbx-dock .dk-sk tr[data-atman]:hover td{background:rgba(255,255,255,.05)}#sbx-dock .tapped{box-shadow:0 0 0 2px #facc15!important}",
       "#sbx-dock .dk-sk tr.sel td{background:rgba(56,189,248,.12)}#sbx-dock .dk-m.sel{box-shadow:0 0 0 2px #38bdf8}",
       "#sbx-dock .bg-drag{font-size:10px;opacity:.5;letter-spacing:.04em}",
-      ".sbx-rail{position:absolute;z-index:2147482980;overflow:auto;display:flex;flex-direction:column;gap:.25em;padding:.5em;border-radius:.9em;background:rgba(8,14,28,.7);color:#e5e7eb;border:1px solid rgba(255,255,255,.08);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.25;color:#f4ebd9;scrollbar-width:thin;box-sizing:border-box}",
+      ".sbx-rail{position:absolute;z-index:2147482980;overflow:auto;display:flex;flex-direction:column;gap:.25em;padding:.5em;border-radius:.9em;background:rgba(8,14,28,.7);color:#e5e7eb;border:1px solid rgba(255,255,255,.08);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.25;color:#f4ebd9;scrollbar-width:auto;box-sizing:border-box}",
       ".sbx-rail.over{background:rgba(8,14,28,.9);box-shadow:0 6px 20px rgba(0,0,0,.5)}",
       ".sbx-rail .rt{display:flex;align-items:center;justify-content:space-between;gap:4px;font:900 .92em/1.2 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fde68a;padding:2px 2px 4px}.sbx-rail .rt button{background:none;border:0;color:#94a3b8;cursor:pointer;font-size:1em;padding:0 2px}",
       ".sbx-rail .rs{font-size:.84em;letter-spacing:.08em;text-transform:uppercase;opacity:.55;margin:6px 2px 1px}.sbx-rail .rf,.sbx-rail .rn{font-size:.84em;opacity:.55;padding:4px 2px 0}.sbx-rail .rn{opacity:.8;color:#fde68a;padding:0 2px 4px}",
@@ -6975,6 +7033,7 @@ const SBX_TABLET = true;
       #sbx-dtboard .dtsb tbody th,#sbx-dtboard .dtsb tbody td{color:#e8f0e2!important}#sbx-dtboard .dtsb td sup{color:#5dff5d;font-weight:800;margin-left:2px}#sbx-dtboard .dtsb td{font-variant-numeric:tabular-nums}#sbx-dtboard .dtsb td.wh{width:8.5em;min-width:8.5em;max-width:8.5em;overflow:hidden;text-overflow:ellipsis;text-align:left}#sbx-dtboard .note{opacity:.7;font-size:12px;margin:6px 0 0}#sbx-dtboard .dtsb tr.sbx-avg th,#sbx-dtboard .dtsb tr.sbx-avg td{background:#ffd23a14;font-weight:800;border-bottom:2px solid #ffd23a66;cursor:help}#sbx-dtboard .dtsb tr.sbx-avg td.sbx-weak{color:#fbbf24!important;box-shadow:inset 0 0 0 2px #f59e0b}#sbx-dtboard .lfwrap{background:#fff;color:#111;border-radius:12px;padding:10px}`;
     document.head.appendChild(st);
   }
+  const DT_WSH = { power: "Power", skill: "Skill", contY: "Contact", pen: "Pen", lane: "Throw", gun: "Gun", circle: "Circle", track: "Track", rest: "Rest" };   // short names, as on the station buttons
   function dtRail(id) {
     const stage = document.querySelector("#dt .dt-stage"); if (!stage) return null;
     let x = document.getElementById(id);
@@ -8207,7 +8266,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
       L.querySelector(".body").innerHTML = '<h5>🧢 Your men <button type="button" data-dtx="sort" title="Change the order">↕ ' + ({ order: "Club order", tp: "TP left", gain: "Gains" })[DTU.sort] + "</button></h5>" +
         '<button type="button" class="mrow" data-dtx="cp" title="Every Deluxe Trainer switch and tool in one place">⚙️ DT settings</button>' +
         men.map((m) => { const pc = Math.max(0, Math.min(100, Math.round(m.tp / fm * 100))), g = sum(m.g);
-          return '<button type="button" class="mrow' + (m.act ? " act" : "") + '" data-dtpick="' + esc(String(m.pid)) + '"><div class="top"><span class="nm">' + (m.au ? "🤖 " : "") + esc(m.name) + (Array.isArray(m.mx) && m.mx.length ? ' <span title="🚩 Maxed: ' + esc(m.mx.map((j) => (SKL[j] || [])[2]).filter(Boolean).join(", ")) + ' (TP spent there buys nothing)">🚩</span>' : "") + '</span><span class="wh">' + (DT_ICON[m.w] || "") + " " + esc(m.wl) + "</span></div>" +
+          return '<button type="button" class="mrow' + (m.act ? " act" : "") + '" data-dtpick="' + esc(String(m.pid)) + '"><div class="top"><span class="nm">' + (m.au ? "🤖 " : "") + esc(m.name) + (Array.isArray(m.mx) && m.mx.length ? ' <span title="🚩 Maxed: ' + esc(m.mx.map((j) => (SKL[j] || [])[2]).filter(Boolean).join(", ")) + ' (TP spent there buys nothing)">🚩</span>' : "") + '</span><span class="wh" title="' + esc(m.wl) + '">' + (DT_ICON[m.w] || "") + " " + esc((!MOBILE && DT_WSH[m.w]) || m.wl) + "</span></div>" +
             '<div class="bar"><b class="sbx-dtpie' + (pc <= 0 ? " empty" : pc <= 30 ? " low" : "") + '" style="--p:' + pc + '" title="TP left today: ' + pc + '%"></b><span>' + m.tp + " TP</span>" + (g ? '<span class="up">+' + g + "</span>" : "") + "</div></button>"; }).join("") +
         '<button type="button" class="mrow" data-dtx="board" style="text-align:center">📊 Board · 🏭 Factory</button>' +
         '<button type="button" class="mrow" data-dtx="tix" style="text-align:center">🎟 Tickets</button><button type="button" class="mrow" data-dtx="st" style="text-align:center">🧢 Standard trainer</button>' +
@@ -9244,7 +9303,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     if (!host) {
       host = document.createElement("div"); host.id = "sbx-cb";
       const sr = host.attachShadow({ mode: "open" });
-      const st = document.createElement("style"); st.textContent = cbCss(); sr.appendChild(st);
+      const st = document.createElement("style"); st.textContent = cbCss() + (MOBILE ? "" : SBX_BIG_BAR); sr.appendChild(st); if (!MOBILE) { try { bigLiftRules(st.sheet.cssRules); } catch (_) {} }
       const box = document.createElement("div"); box.className = "atc-shade"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "Trainer’s Assistant ClipBoard"); sr.appendChild(box);
       sr.addEventListener("click", cbClick); sr.addEventListener("change", cbChange); sr.addEventListener("keydown", cbKey);
       sr.addEventListener("toggle", (e) => { if (e.target && e.target.matches && e.target.matches("[data-cbover]")) CB.over = e.target.open; if (e.target && e.target.matches && e.target.matches("[data-cbnotes]")) CB.notes = e.target.open; }, true);
@@ -10247,7 +10306,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
 .sbx-ad .ad-l{font-size:12.5px}.sbx-ad .ad-s{font-size:12px;opacity:.75}.sbx-ad .ad-b{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .sbx-ad .ad-b i{font-style:normal;font:800 12px/1 system-ui,sans-serif;padding:6px 10px;border-radius:999px;background:#facc15;color:#1b1300}.sbx-ad .ad-b i[data-href]{background:rgba(255,255,255,.15);color:#fff}
 .sbx-gut .lg-sc{width:26px;text-align:center;font-weight:900;color:#fde68a}.sbx-gut .lg-k{width:30px;font-size:10px;font-weight:900;color:#ffc23d}.sbx-gut .lg-f{font-size:11px;margin-top:4px}
-.sbx-gut .box{flex:0 0 auto}.sbx-gut .box.grow{flex:1 1 0;min-height:0;overflow:auto;scrollbar-width:thin}.sbx-gut .box.lg{max-height:46%;overflow:auto;scrollbar-width:thin}
+.sbx-gut .box{flex:0 0 auto}.sbx-gut .box.grow{flex:1 1 0;min-height:0;overflow:auto;scrollbar-width:auto}.sbx-gut .box.lg{max-height:46%;overflow:auto;scrollbar-width:auto}
 .sbx-gut .lg-ar{display:inline-flex;align-items:center;gap:6px;flex:none}.sbx-gut .lg-ar button{all:unset;cursor:pointer;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-size:11px;background:#1e293b;color:#fde68a;box-shadow:inset 0 0 0 1px #334155}.sbx-gut .lg-ar button:hover{background:#334155}
 .sbx-gut a.lg-a{color:#cbd5e1;text-decoration:none;border-bottom:1px dotted rgba(148,163,184,.45)}.sbx-gut a.lg-a:hover{color:#fde68a;border-bottom-color:#fde68a}.sbx-gut td.w a.lg-a,.sbx-gut td.w{font-weight:800;color:#fff}
 .sbx-gut .ad-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.sbx-gut .ad-top .ad-k{font:800 9px/1 system-ui,sans-serif;letter-spacing:.14em;opacity:.55}
@@ -10258,7 +10317,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
 .sbx-strip .st-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.sbx-strip .st-col{display:flex;flex-direction:column;gap:10px;height:360px;min-width:0}
 .sbx-strip .st-col > .box{min-height:0}.sbx-strip .st-col > .box.lg,.sbx-strip .st-col > .box.hl{flex:1 1 0;max-height:none;overflow:auto}.sbx-strip .st-col > .box.ad-box{flex:1 1 auto;overflow:auto}
 @media (max-width:1100px){.sbx-strip .st-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.sbx-gut .box.hl{max-height:34%;overflow:auto;scrollbar-width:thin}.sbx-gut .box.lg{max-height:34%}
+.sbx-gut .box.hl{max-height:34%;overflow:auto;scrollbar-width:auto}.sbx-gut .box.lg{max-height:34%}
 .sbx-gut .lg-o{margin-left:6px;font-size:11px;color:#64748b}.sbx-gut tr.me td{background:rgba(250,204,21,.1)}.sbx-gut tr.me .lg-r{color:#facc15}
 .sbx-gut .clr{border:1px solid #1e293b;border-left:3px solid var(--tier,#334155);border-radius:10px;padding:7px 9px;margin-top:7px;background:#111a2e}
 .sbx-gut .cln{display:flex;align-items:baseline;gap:7px;font-weight:800;font-size:13px;min-width:0}.sbx-gut .cln a.lg-a{color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -10271,7 +10330,7 @@ html.sbx-watch:not(.sbx-ccsolo) #sbx-live,html.sbx-watch #sbx-hillbar{display:no
 #sbx-cchat .cc-h{display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(90deg,#1d4ed8,#1e3a8a);flex:none}#sbx-cchat .cc-h b{font-size:14px;color:#fff}
 #sbx-cchat .cc-n{font:800 11px/1 system-ui,sans-serif;color:#dce7ff;background:rgba(255,255,255,.15);padding:3px 8px;border-radius:999px}
 #sbx-cchat .cc-go{margin-left:auto;color:#bfdbfe;font-weight:800;font-size:12px;text-decoration:none}#sbx-cchat .cc-x{all:unset;cursor:pointer;color:#bfdbfe;padding:0 4px;font-size:15px}
-#sbx-cchat .cc-l{flex:1;min-height:0;overflow:auto;padding:8px 10px;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin;overscroll-behavior:contain}
+#sbx-cchat .cc-l{flex:1;min-height:0;overflow:auto;padding:8px 10px;display:flex;flex-direction:column;gap:6px;scrollbar-width:auto;overscroll-behavior:contain}
 #sbx-cchat .ccm{padding:6px 9px;border-radius:10px;background:rgba(255,255,255,.05)}#sbx-cchat .ccm-h{display:flex;align-items:baseline;gap:6px}#sbx-cchat .ccm-h b{color:#93c5fd;font-weight:800}#sbx-cchat .ccm-h i{font-style:normal;font-size:11px;color:#64748b}
 #sbx-cchat .ccm-b{margin-top:2px;overflow-wrap:anywhere;white-space:pre-wrap}#sbx-cchat .ccd{display:inline-block;padding:4px 9px;border-radius:8px;background:rgba(250,204,21,.1);border:1px solid rgba(250,204,21,.3);color:#fde68a;font-weight:700;font-size:13px}#sbx-cchat .ccd.open{background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.45);color:#bbf7d0}#sbx-cchat a.ccd{display:block;text-decoration:none!important;cursor:pointer}#sbx-cchat a.ccd:hover{filter:brightness(1.25)}#sbx-cchat .ccd-s{display:block;font-weight:500;font-size:12.5px;opacity:.85;margin-top:1px}#sbx-cchat .ccm-b a{color:#fde68a;font-weight:700;text-decoration:none}
 #sbx-cchat .cc-e{text-align:center;color:#64748b;padding:30px 0}#sbx-cchat .cc-err{flex:none;color:#fca5a5;font-size:12px;padding:0 12px}#sbx-cchat .cc-err:empty{display:none}
@@ -10286,7 +10345,7 @@ html.sbx-wdash #sbx-radio-launch,html.sbx-wdash #sbx-skin-launch,html.sbx-wdash 
 html.sbx-wdash:not(.sbx-chfield) #lchat,html.sbx-wdash:not(.sbx-chfield) #lchat-btn{visibility:hidden!important;pointer-events:none!important}
 .sbx-gut .ch-n{font:800 11px/1 system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#bbf7d0;background:rgba(34,197,94,.15);padding:3px 8px;border-radius:999px;margin-left:6px;white-space:nowrap}
 .sbx-gut .ch-fld{all:unset;cursor:pointer;margin-left:auto;font:800 10px/1 system-ui,sans-serif;letter-spacing:0;text-transform:none;padding:4px 8px;border-radius:999px;background:#0f2a1a;color:#86efac;box-shadow:inset 0 0 0 1px #1f3a2c;white-space:nowrap}.sbx-gut .ch-fld.on{background:#22c55e;color:#052e16}.sbx-gut .ch-sub{font-size:10px;letter-spacing:0;text-transform:none;color:#64748b;font-weight:600;margin-left:6px}
-.sbx-gut .ch-l{flex:1 1 0;min-height:0;overflow:auto;scrollbar-width:thin;display:flex;flex-direction:column;gap:4px;padding:2px 2px 6px}
+.sbx-gut .ch-l{flex:1 1 0;min-height:0;overflow:auto;scrollbar-width:auto;display:flex;flex-direction:column;gap:4px;padding:2px 2px 6px}
 .sbx-gut .chl{font-size:13px;line-height:1.35;color:#e5e7eb;padding:5px 9px;border-radius:10px;background:rgba(255,255,255,.05);overflow-wrap:anywhere}.sbx-gut .chl b{font-weight:800;margin-right:4px}.sbx-gut .chl i{font-style:normal;font-size:10px;color:#64748b;margin-left:6px}
 .sbx-gut .ch-e{text-align:center;padding:20px 6px}.sbx-gut .ch-msg{flex:none;font-size:12px;color:#94a3b8;padding:8px;border-radius:10px;background:rgba(255,255,255,.05);margin-top:6px}
 .sbx-gut .chf{flex:none;display:flex;gap:6px;margin-top:6px}.sbx-gut .chf-in{flex:1;min-width:0;padding:9px 12px;border-radius:999px;border:1px solid #1f3a2c;background:#0b1712;color:#fff;font:14px system-ui,sans-serif;outline:none}.sbx-gut .chf-in:focus{border-color:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.2)}
@@ -10322,7 +10381,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
 .sbx-gut.sbx-dash{position:absolute;padding:10px;gap:8px;border-radius:14px;background:linear-gradient(#0b1220f2,#070b14f5);backdrop-filter:blur(6px)}
 .sbx-dash .box.wcast{padding:0!important;background:none!important;border:0!important;flex:none}.sbx-dash .wcast .jt-wing{border-radius:10px;padding:8px 11px;min-height:64px;display:flex;flex-direction:column;justify-content:center}
 .sbx-dash .wcast .jt-l{align-items:center;text-align:center}.sbx-dash .wcast .jt-show{font-size:28px}.sbx-dash .wcast .jt-bat b{font-size:16px}
-.sbx-dash .wpbp .jt-wing{justify-content:flex-start}.sbx-dash .wpbp-l{max-height:150px;overflow:auto;scrollbar-width:thin;margin-top:4px}.sbx-dash .wpbp .jt-ev{font-size:12px;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.05)}.sbx-dash .wpbp .jt-ev span{color:#ffc23d;font-weight:800;margin-right:4px}
+.sbx-dash .wpbp .jt-wing{justify-content:flex-start}.sbx-dash .wpbp-l{max-height:150px;overflow:auto;scrollbar-width:auto;margin-top:4px}.sbx-dash .wpbp .jt-ev{font-size:12px;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.05)}.sbx-dash .wpbp .jt-ev span{color:#ffc23d;font-weight:800;margin-right:4px}
 .sbx-dash .wpbp .jt-top{display:flex;align-items:center;gap:6px}.sbx-dash .wpbp .cpl button{all:unset;cursor:pointer;font-size:11px;padding:1px 4px;border-radius:6px;opacity:.6}.sbx-dash .wpbp .cpl button.on,.sbx-dash .wpbp .cpl button:hover{opacity:1;background:#1e293b}
 .sbx-dash .wtabs{display:flex;align-items:center;gap:6px;flex:none}.sbx-dash .wt-n{display:flex;gap:4px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}.sbx-dash .wt-n::-webkit-scrollbar{display:none}
 .sbx-dash .wt-n button{all:unset;cursor:pointer;font:800 11px/1 system-ui,sans-serif;padding:6px 9px;border-radius:999px;background:#111a2e;color:#94a3b8;white-space:nowrap;box-shadow:inset 0 0 0 1px #1e293b}.sbx-dash .wt-n button.on{background:#ffc23d;color:#1b1300;box-shadow:none}
@@ -10354,7 +10413,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
 .sbx-gut.sbx-dash.flush.l{border-radius:14px 0 0 14px;box-shadow:inset -2px 0 0 rgba(255,194,61,.55),inset 0 0 0 1px #23304d,0 10px 30px rgba(0,0,0,.35)}
 .sbx-gut.sbx-dash.flush.r{border-radius:0 14px 14px 0;box-shadow:inset 2px 0 0 rgba(255,194,61,.55),inset 0 0 0 1px #23304d,0 10px 30px rgba(0,0,0,.35)}
 .sbx-dash #sbx-gm,.sbx-dash #sbx-gs{display:flex;flex-direction:column;gap:6px;overflow:hidden!important;border-top:3px solid #ffc23d;background:radial-gradient(120% 40% at 0% 0%,rgba(255,194,61,.1),transparent 60%),linear-gradient(180deg,#151b2e,#0a1016)!important}
-.sbx-dash #sbx-gs{border-top-color:#22d3ee;background:radial-gradient(120% 40% at 100% 0%,rgba(34,211,238,.1),transparent 60%),linear-gradient(180deg,#0d1a26,#0a1016)!important;overflow:auto!important;scrollbar-width:thin}
+.sbx-dash #sbx-gs{border-top-color:#22d3ee;background:radial-gradient(120% 40% at 100% 0%,rgba(34,211,238,.1),transparent 60%),linear-gradient(180deg,#0d1a26,#0a1016)!important;overflow:auto!important;scrollbar-width:auto}
 .sbx-dash .gc-split{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}.sbx-dash .gc-split > .box{flex:1 1 0;min-height:0;margin:0!important}.sbx-dash .gc-split > #sbx-gs{flex:1.1 1 0}.sbx-dash .gc-split.one > .box{flex:1}
 .sbx-dash #sbx-gm{flex:1;min-height:0}
 .sbx-dash #sbx-gm h4,.sbx-dash #sbx-gs h4{display:flex;align-items:center;gap:6px;color:#fde68a;flex:none;margin:0}.sbx-dash #sbx-gs h4{color:#a5f3fc}
@@ -10365,7 +10424,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
 .sbx-gut .gc-rpb{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:none;padding:8px 10px;border-radius:10px;background:#3b0d0d;box-shadow:inset 0 0 0 1px #7f1d1d;color:#fecaca;font-size:12px}.sbx-gut .gc-rpb b{color:#fff}
 .sbx-gut .gc-rpb button,#sbx-gc-rp button{all:unset;cursor:pointer;font:800 11px/1 system-ui,sans-serif;padding:6px 9px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff}.sbx-gut .gc-rpb button.go,#sbx-gc-rp button.go{background:#dc2626}.sbx-gut .gc-rpb .go{margin-left:auto}
 .sbx-gut .gc-f{display:flex;gap:4px;flex:none}.sbx-gut .gc-f button{all:unset;cursor:pointer;font:800 11px/1 system-ui,sans-serif;padding:5px 8px;border-radius:999px;background:#111a2e;color:#94a3b8;box-shadow:inset 0 0 0 1px #1e293b}.sbx-gut .gc-f button.on{background:#ffc23d;color:#1b1300;box-shadow:none}
-.sbx-gut .gc-l{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;display:flex;flex-direction:column;gap:3px}
+.sbx-gut .gc-l{flex:1;min-height:0;overflow:auto;scrollbar-width:auto;display:flex;flex-direction:column;gap:3px}
 .sbx-gut .gc-m{display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:8px;font-size:12px;line-height:1.3;color:#cbd5e1;background:rgba(255,255,255,.03)}.sbx-gut .gc-m.miss{box-shadow:inset 3px 0 0 #f59e0b}.sbx-gut .gc-m.on{background:rgba(220,38,38,.25)}
 .sbx-gut .gc-m .h{flex:none;font:800 11px ui-monospace,monospace;color:#ffc23d;min-width:24px}.sbx-gut .gc-m .tg{flex:none;font-size:12px}.sbx-gut .gc-m .t{flex:1;min-width:0}.sbx-gut .gc-m .t i{color:#93c5fd;font-style:normal}.sbx-gut .gc-m em{font-style:normal;font-weight:900;color:#fca5a5}
 .sbx-gut .gc-m b{flex:none;font:800 12px ui-monospace,monospace;color:#f8fafc}.sbx-gut .gc-m button{all:unset;cursor:pointer;flex:none;width:22px;height:22px;border-radius:50%;text-align:center;line-height:22px;font-size:10px;background:#dc2626;color:#fff}.sbx-gut .gc-m button:hover{filter:brightness(1.15)}
@@ -10404,8 +10463,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
 .sbx-dash .box.wp.fitc{flex:0 1 auto!important}
 .sbx-gut .skw h4{margin:0 0 4px}.sbx-gut .skw .skw-n{font-size:12.5px;line-height:1.3;margin-bottom:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sbx-gut .skw .skw-n small{opacity:.75}
 .sbx-gut .skw .skw-b{display:flex;flex-wrap:wrap;gap:4px}.sbx-gut .skw .skw-b button{all:unset;cursor:pointer;padding:4px 8px;border-radius:9px;background:#111a2e;color:#e5e7eb;font:800 12px/1.1 system-ui,sans-serif;box-shadow:inset 0 0 0 1px #1e293b}
-.sbx-gut .skw .skw-b button:hover{background:#1e293b}.sbx-gut .skw .skw-b button.on{background:#166534;box-shadow:inset 0 0 0 1px #22c55e}.sbx-dash .box.wfill{flex:1 1 0;min-height:0;overflow:auto;scrollbar-width:thin}
-.sbx-dash .box.wp{flex:1 1 0!important;min-height:0;max-height:none!important;overflow:auto;scrollbar-width:thin;animation:sbxLg .4s ease}
+.sbx-gut .skw .skw-b button:hover{background:#1e293b}.sbx-gut .skw .skw-b button.on{background:#166534;box-shadow:inset 0 0 0 1px #22c55e}.sbx-dash .box.wfill{flex:1 1 0;min-height:0;overflow:auto;scrollbar-width:auto}
+.sbx-dash .box.wp{flex:1 1 0!important;min-height:0;max-height:none!important;overflow:auto;scrollbar-width:auto;animation:sbxLg .4s ease}
 .sbx-dash .box.ad-box{flex:none}.sbx-dash .ad-box .sbx-ad{padding:9px 11px}.sbx-dash .ad-box .ad-t{font-size:15px}
 .sbx-dash .wtools{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;flex:none}
 .sbx-dash .wtools button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 4px;border-radius:10px;background:#111a2e;color:#e5e7eb;font:800 12px/1 system-ui,sans-serif;box-shadow:inset 0 0 0 1px #1e293b;white-space:nowrap}
@@ -12334,7 +12393,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (b.dataset.k === key) return; b.dataset.k = key;
     const short = { REST: "😴 Rest", BOX: "🏏 Bat", P: "⚾ P" };
     b.innerHTML = '<div class="sh"><b>🎯 ' + esc(p.name) + "</b><span>" + esc(pos || "bench") + " · " + Math.round(+p.tp || 0) + " TP" + (spent ? ' <span style="color:#f87171">−' + spent + "</span>" : "") + '</span>' + pinBtns + '<button type="button" data-sbx-x title="Close">✕</button></div>' + atBatLine(p.player_id) + (sk ? '<div class="sk">' + sk + "</div>" : "") + '<div class="sbr">' +
-      ["REST", "BOX", "P", "C", "1B", "2B", "SS", "3B", "LF", "CF", "RF"].filter((k) => AT_SPOTS[k]).map((k) => '<button type="button" data-sbs="' + k + '" class="' + (k === "REST" ? "rest" : "") + (k === pos ? " here" : "") + '" title="Move him to ' + esc(String(AT_SPOTS[k][2]).replace(/^\S+ /, "")) + '">' + (short[k] || k) + "</button>").join("") + "</div>" + '<div style="font-size:11px;opacity:.75;text-align:center;margin-top:4px">👆👆 Double-tap a spot to send him running</div>';
+      ["REST", "BOX", "P", "C", "1B", "2B", "SS", "3B", "LF", "CF", "RF"].filter((k) => AT_SPOTS[k]).map((k) => '<button type="button" data-sbs="' + k + '" class="' + (k === "REST" ? "rest" : "") + (k === pos ? " here" : "") + '" title="Move him to ' + esc(String(AT_SPOTS[k][2]).replace(/^\S+ /, "")) + '">' + (short[k] || k) + "</button>").join("") + "</div>" + '<div style="font-size:13px;opacity:.85;text-align:center;margin-top:2px">👆👆 Double-tap a spot to send him running</div>';
   }
   // 🏏 Batting board (computer and iPad; ⚙ "batstats"): hard numbers, not skills. Bottom right of the open part of the
   // trainer's field (clear of the Trainer Board and side boards), for the man you picked or else the last man to bat:
@@ -12579,18 +12638,18 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const s = document.createElement("style"); s.id = "sbx-tb-css";
     s.textContent = [
       "#sbx-tb{position:absolute;z-index:2147482985;box-sizing:border-box;display:grid;grid-template-columns:1fr 1.35fr;gap:.5em;padding:.5em;background:#0b1220;border:1px solid rgba(255,255,255,.1);border-radius:0 0 .9em .9em;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.25;color:#f4ebd9;box-shadow:0 8px 24px rgba(0,0,0,.45)}",
-      ".sbx-tbs{position:absolute;z-index:2147482986;box-sizing:border-box;overflow:auto;scrollbar-width:thin;background:#0b1220;border:1px solid rgba(255,255,255,.1);padding:.45em;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.25;color:#f4ebd9;display:flex;flex-direction:column;gap:.3em}",
+      ".sbx-tbs{position:absolute;z-index:2147482986;box-sizing:border-box;overflow:auto;scrollbar-width:auto;background:#0b1220;border:1px solid rgba(255,255,255,.1);padding:.45em;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.25;color:#f4ebd9;display:flex;flex-direction:column;gap:.3em}",
       "#sbx-tbl{border-radius:0 0 0 .9em}#sbx-tbr{border-radius:0 0 .9em 0}",
       ".sbx-tbs button.m.tpb.sel{outline:2px solid #38bdf8;outline-offset:-1px}.sbx-tbs button.m.tpb{padding:.42em .45em;font-size:1em;border-radius:.5em}.sbx-tbs button.m.tpb .nm{font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.8)}.sbx-tbs button.m.tpb .tp{font-size:.8em;color:#fff;opacity:.85;text-shadow:0 1px 2px rgba(0,0,0,.8)}",
       ".sbx-tbs .nm{overflow:hidden;white-space:nowrap}.sbx-tbs .mq{display:inline-block;white-space:nowrap}.sbx-tbs .mq.go{animation:sbxmq var(--t,6s) ease-in-out infinite alternate}@keyframes sbxmq{0%,15%{transform:translateX(0)}85%,100%{transform:translateX(var(--d,0px))}}",
-      "#sbx-tbl .lu{flex:none}#sbx-tbl .lg{flex:1 1 0;min-height:0;display:flex;flex-direction:column;border-top:1px solid rgba(255,255,255,.12);padding-top:.35em;margin-top:.2em;overflow:hidden}#sbx-tbl .lgl{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;display:flex;flex-direction:column;gap:.12em}",
+      "#sbx-tbl .lu{flex:none}#sbx-tbl .lg{flex:1 1 0;min-height:0;display:flex;flex-direction:column;border-top:1px solid rgba(255,255,255,.12);padding-top:.35em;margin-top:.2em;overflow:hidden}#sbx-tbl .lgl{flex:1;min-height:0;overflow:auto;scrollbar-width:auto;display:flex;flex-direction:column;gap:.12em}",
       "#sbx-tbl .lgs{display:flex;flex-wrap:wrap;gap:.2em;margin-bottom:.3em}#sbx-tbl i.sk{font-style:normal;font:900 .7em/1 system-ui,sans-serif;padding:.22em .35em;border-radius:.35em;background:color-mix(in srgb,var(--c) 28%,transparent);color:var(--c);border:1px solid color-mix(in srgb,var(--c) 60%,transparent);white-space:nowrap;text-align:center;min-width:1.9em;box-sizing:border-box}",
       "#sbx-tbl .lg button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:.3em;padding:.2em .3em;border-radius:.35em;font-size:.8em;background:rgba(255,255,255,.03)}#sbx-tbl .lg button:hover{background:rgba(56,189,248,.15)}",
       "#sbx-tbl .lg .w{overflow:hidden;white-space:nowrap;font-weight:700}#sbx-tbl .lg b{color:#fde68a}#sbx-tbl .lg i.g{font-style:normal;color:#4ade80;font-weight:900}#sbx-tbl .lg .t{display:none}#sbx-tbl .lg .empty{font-size:.8em}",
       "#sbx-tbl .lg button.new{animation:sbxlg 1.6s ease-out}@keyframes sbxlg{0%{background:rgba(74,222,128,.45)}100%{background:rgba(255,255,255,.03)}}",
       "#sbx-tbl{overflow:hidden}",
       ".sbx-tbs .az .ls button{padding:.25em .35em}.sbx-tbs .az .ls button span{overflow:hidden;white-space:nowrap;min-width:0}",
-      "#sbx-tb .z,.sbx-tbs .z{min-width:0;min-height:0;overflow:auto;scrollbar-width:thin;background:#111a2e;border-radius:.6em;padding:.4em .5em}",
+      "#sbx-tb .z,.sbx-tbs .z{min-width:0;min-height:0;overflow:auto;scrollbar-width:auto;background:#111a2e;border-radius:.6em;padding:.4em .5em}",
       "#sbx-tb .zh,.sbx-tbs .zh{font:900 .85em/1.2 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#fde68a;margin-bottom:.3em;display:flex;justify-content:space-between;gap:.4em;align-items:center}",
       "#sbx-tb .lu,.sbx-tbs .lu{display:grid;grid-template-columns:1fr;gap:.2em}",
       "#sbx-tb button.m,.sbx-tbs button.m{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.25em;align-items:center;padding:.22em .35em;border-radius:.45em;background:rgba(255,255,255,.05);border:1px solid transparent;font-size:.95em}",
@@ -12666,8 +12725,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const set = (e, x, y, w, h, extra) => { if (!e) return; const st = "display:;left:" + Math.round(x) + "px;top:" + Math.round(y) + "px;width:" + Math.round(w) + "px;height:" + Math.round(h) + "px;font-size:" + fs.toFixed(1) + "px"; if (e.dataset.pos !== st) { e.dataset.pos = st; e.style.cssText = st; if (extra) extra(e); } };
     set(el, b.x + bar, b.y, inner, b.h, (e) => e.classList.toggle("thin", inner < 800));
     const big = (e) => e && (e.style.fontSize = Math.max(10, Math.min(18, fs * 1.4)).toFixed(1) + "px");
-    if (low) { for (const e of [sl, sr]) if (e && (e.dataset.pos !== "low" || e.style.display === "none")) { e.dataset.pos = "low"; e.style.cssText = "font-size:13px"; } }
-    else if (wide) { const f13 = (e) => e && (e.style.fontSize = "13px"); set(sl, b.x - WW - 8, b.y, WW, b.H, f13); set(sr, b.x + b.w + 8, b.y, WW, b.H, f13); }
+    if (low) { for (const e of [sl, sr]) if (e && (e.dataset.pos !== "low" || e.style.display === "none")) { e.dataset.pos = "low"; e.style.cssText = MOBILE ? "font-size:13px" : "font-size:15px"; } }
+    else if (wide) { const f13 = (e) => e && (e.style.fontSize = MOBILE ? "13px" : "15px"); set(sl, b.x - WW - 8, b.y, WW, b.H, f13); set(sr, b.x + b.w + 8, b.y, WW, b.H, f13); }
     else if (!fsw) { set(sl, b.x, b.y, bar, b.H, big); set(sr, b.x + b.w - bar, b.y, bar, b.H, big); }   // Full width: the wings hold them, the board spans the field (Slip, Dec 21)
     tbMarquee();
     if (tab) tab.style.cssText = "display:;left:" + Math.round(b.x + 12) + "px;top:" + Math.round(b.y) + "px";
@@ -12805,7 +12864,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         '<path d="M380 330 L28 70 M380 330 L732 70" stroke="#f1efe8" stroke-width="3" opacity=".9"/>' +
         '<rect x="373" y="181" width="14" height="14" fill="#f1efe8" transform="rotate(45 380 188)"/><rect x="303" y="237" width="14" height="14" fill="#f1efe8" transform="rotate(45 310 244)"/><rect x="443" y="237" width="14" height="14" fill="#f1efe8" transform="rotate(45 450 244)"/>' +
         '<path d="M372 312 L388 312 L388 320 L380 326 L372 320 Z" fill="#f1efe8"/>' +
-        ["CF", "LF", "RF", "SS", "2B", "P", "3B", "1B", "C", "BOX", "REST"].map(spot).join("") + "</svg>" + '<div style="font-size:11px;opacity:.75;text-align:center;margin-top:4px">👆👆 Double-tap a spot to send him running</div>' + "</div>";
+        ["CF", "LF", "RF", "SS", "2B", "P", "3B", "1B", "C", "BOX", "REST"].map(spot).join("") + "</svg>" + '<div style="font-size:13px;opacity:.85;text-align:center;margin-top:2px">👆👆 Double-tap a spot to send him running</div>' + "</div>";
       const A = '<div class="az"><div class="zh">🧰 Trainer’s Assistant <button type="button" data-tb="hide" title="Hide the Trainer Board (show the scoreboard)" style="all:unset;cursor:pointer;color:#94a3b8">▴</button></div>' +
         '<div class="st">Since <b>' + new Date(S.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + "</b> · <b>" + spent + "</b> TP · <b>+" + gains + "</b> skill</div>" +
         (on("tplan") ? '<button type="button" class="b fin" data-tb="fin" title="See what this session did, then sort out your lineup">✅ Finish training</button>' : "") +
@@ -12845,7 +12904,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
 #sbx-tb .sbx-stb-tb { display: flex; gap: .3em; align-items: center; flex-wrap: wrap; }
 #sbx-tb .sbx-stb-tab { padding: .15em .6em; border-radius: .8em; background: #1b2230; font-weight: 700; font-size: .92em; color: #aeb8ca; cursor: pointer; white-space: nowrap; }
 #sbx-tb .sbx-stb-tab.sbx-on { background: #2b6be0; color: #fff; }
-#sbx-tb .sbx-stb-bd { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; }
+#sbx-tb .sbx-stb-bd { flex: 1; min-height: 0; overflow: auto; scrollbar-width:auto; }
 #sbx-tb .sbx-stb-bd > .z { background: none; padding: 0; overflow: visible; }
 #sbx-tb .sbx-stb-r { display: grid; grid-template-columns: minmax(4.5em, 1.6fr) repeat(7, minmax(1.6em, 1fr)) minmax(2.4em, 1fr); align-items: center; font-variant-numeric: tabular-nums; line-height: 1.3; cursor: pointer; border-radius: .3em; font-size: 1.05em; }
 #sbx-tb .sbx-stb-r > * { text-align: right; padding: 0 .2em; white-space: nowrap; }
@@ -12929,7 +12988,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
   function stbPill(bd) {
     const pill = bd && bd.parentElement && bd.parentElement.querySelector(".sbx-stb-mm"); if (!pill) return;
     const lim = bd.getBoundingClientRect().bottom - 4, n = [...bd.querySelectorAll(".sbx-stb-r:not(.sbx-stb-h)")].filter((r) => { const q = r.getBoundingClientRect(); return (q.top + q.bottom) / 2 > lim; }).length;
-    const t = "▼ " + n + " more " + (n === 1 ? "man" : "men") + " · scroll"; if (pill.textContent !== t) pill.textContent = t;
+    let t = "▼ " + n + " more " + (n === 1 ? "man" : "men") + " · scroll"; if (bd.clientWidth < 640) t = "▼ " + n + " more"; if (pill.textContent !== t) pill.textContent = t;
     if (pill.hidden !== !n) pill.hidden = !n;
   }
   const stbPillAll = () => document.querySelectorAll("#sbx-tb .sbx-stb-bd").forEach(stbPill);
@@ -25468,7 +25527,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     const c = chipsCfg(), st = sbsnState(), lk = sbsnKey(st);
     const pos = [["br", "↘ Bottom right"]].concat(MOBILE || TABLET ? [["bl", "↙ Bottom left"]] : [], [["tr", "↗ Top right"], ["tl", "↖ Top left"]]);
     const list = [["live", "🔴 SBSN LIVE", lk ? "Shows while SBSN is live on Twitch. Hiding it lasts for this show only." : "Shows while SBSN is live on Twitch (it isn't right now). Hiding it lasts for one show."],
-      ["chat", "💬 Chat", "SmallBall's Community chat"], ["hill", "⛰️ Hill", "Your Hold the Hill cards (when you have some)"], ["farm", "🌱 Farm", "Your Farm Hill cards (when you have some)"], ["tour", "🏆 Tournaments", "Tournaments and your tournament cards"], ["mlb", "⚾ SBMLB", "Your MLB Lockout League teams (shows when a club of yours is signed up)"]].concat(MOBILE ? [] : [["fb", "📝 Feedback", "Beside 🧰 Club Kit, bottom left. It stays in the 🧰 menu either way"]]);
+      ["chat", "💬 Chat", "SmallBall's Community chat"], ["hill", "⛰️ Hill", "Your Hold the Hill cards (when you have some)"], ["farm", "🌱 Farm", "Your Farm Hill cards (when you have some)"], ["tour", "🏆 Tournaments", "Tournaments and your tournament cards"], ["mlb", "⚾ SBMLB", "Your MLB Lockout League teams (shows when a club of yours is signed up)"]];
     return '<section id="ss-chips"><h3>🔘 Chips</h3><p>The round buttons at the bottom of the page: pick the ones you want and where they sit. Saves as you change it.</p>' +
       '<div class="s-row"><b style="min-width:140px">📺 Watch SBSN on</b><select data-sbsndest><option value="comp"' + (sbsnToTw() ? "" : " selected") + '>The SBSN Companion (watch, chat and bet Dingers)</option><option value="tw"' + (sbsnToTw() ? " selected" : "") + ">Twitch</option></select></div>" +
       '<div class="s-row"><b style="min-width:140px">📍 Where</b><select data-chippos>' + pos.map(([v, l]) => '<option value="' + v + '"' + (c.pos === v ? " selected" : "") + ">" + l + "</option>").join("") + "</select></div>" +
@@ -26503,11 +26562,11 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       html.sbx-stpp-fs body > header, html.sbx-stpp-fs header.sitenav, html.sbx-stpp-fs .main > a, html.sbx-stpp-fs aside#inv, html.sbx-stpp-fs footer, html.sbx-stpp-fs #sbx-atnotes, html.sbx-stpp-fs #sbx-set-launch, html.sbx-stpp-fs:not(.sbx-ccsolo) #sbx-live, html.sbx-stpp-fs #sbx-tbar, html.sbx-stpp-fs .stage-col > :not(.st-crop):not(#sbx-stpprow):not(#sbx-stppblk) { display: none !important; }
       html.sbx-stpp-fs .stage-col > .st-crop { width: 100% !important; max-width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; }
       html.sbx-stpp-fs .stage-col { position: fixed !important; z-index: 50; top: 6px; left: 50%; transform: translateX(-50%); margin: 0 !important; width: var(--sbx-fsw, 900px) !important; max-width: none !important; }
-      #sbx-stppctl, #sbx-stpplu { all: initial; position: fixed; z-index: 60; top: 6px; bottom: 6px; box-sizing: border-box; overflow-y: auto; background: #0e1526; border: 1px solid #22304d; border-radius: 14px; padding: 10px; font: 600 13px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; color: #e7ebf5; scrollbar-width: thin; }
+      #sbx-stppctl, #sbx-stpplu { all: initial; position: fixed; z-index: 60; top: 6px; bottom: 6px; box-sizing: border-box; overflow-y: auto; background: #0e1526; border: 1px solid #22304d; border-radius: 14px; padding: 10px; font: 600 13px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; color: #e7ebf5; scrollbar-width:auto; }
       #sbx-stppctl .sbx-stpp-in *, #sbx-stpplu .sbx-stpp-in * { box-sizing: border-box; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-transform: none; letter-spacing: 0; box-shadow: none; text-shadow: none; float: none; min-height: 0; min-width: 0; }
       #sbx-stppctl { right: 6px; width: calc(var(--sbx-fsr, 320px) / var(--sbx-fsz, 1)); zoom: var(--sbx-fsz, 1); top: calc(6px / var(--sbx-fsz, 1)); bottom: calc(6px / var(--sbx-fsz, 1)); }
       /* the field's own side rails become the wings (Slip: "need the wings to morph into the full screen wings") */
-      html.sbx-stpp-fs .sbx-stpp-rail > #sbx-tbl, html.sbx-stpp-fs .sbx-stpp-rail > #sbx-tbr { position: static !important; display: block !important; left: auto !important; top: auto !important; width: 100% !important; height: auto !important; max-height: none !important; font-size: 13px !important; border-radius: 12px !important; overflow: visible !important; }
+      html.sbx-stpp-fs .sbx-stpp-rail > #sbx-tbl, html.sbx-stpp-fs .sbx-stpp-rail > #sbx-tbr { position: static !important; display: block !important; left: auto !important; top: auto !important; width: 100% !important; height: auto !important; max-height: none !important; font-size: 15px !important; border-radius: 12px !important; overflow: visible !important; }
       #sbx-stppctl .sbx-stpp-set, #sbx-stppctl .sbx-stpp-set:hover { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin: 0 0 8px; padding: 12px; border-radius: 12px; background: #ffe07a; color: #1b1300; border: 1px solid #f0b429; font: 900 15px/1 system-ui, sans-serif; }
       #sbx-stppctl .sbx-stpp-set[aria-expanded="true"] { background: #fde68a; }
       #sbx-stppctl .sbx-stpp-in:not([hidden]) { display: block; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid #22304d; }
@@ -26520,7 +26579,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       /* the batting card lives in the left wing in full screen, so it never sits on the field */
       /* Full width: the batting card always shows (Slip, Dec 21: "make sure it fits without scrolling"); the club list scrolls instead */
       html.sbx-stpp-fs #sbx-stpplu { display: flex !important; flex-direction: column !important; overflow: hidden !important; }
-      html.sbx-stpp-fs #sbx-stpplu > .sbx-stpp-rail { flex: 1 1 auto !important; min-height: 60px !important; overflow-y: auto !important; scrollbar-width: thin; }
+      html.sbx-stpp-fs #sbx-stpplu > .sbx-stpp-rail { flex: 1 1 auto !important; min-height: 60px !important; overflow-y: auto !important; scrollbar-width:auto; }
       html.sbx-stpp-fs #sbx-stpplu > .sbx-stpp-in, html.sbx-stpp-fs #sbx-stpplu > .sbx-stpp-bb { flex: none !important; }
       html.sbx-stpp-fs #sbx-stpplu .sbx-stpp-bb > #sbx-batboard { position: static !important; width: 100% !important; transform: none !important; margin: 8px 0 0 !important; }
       #sbx-stppctl h4, #sbx-stpplu h4, #sbx-stppctl .sbx-stpp-in h4, #sbx-stpplu .sbx-stpp-in h4 { display: block; font: 900 11px/1 system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #fde68a; padding: 10px 4px 6px; }
@@ -26926,7 +26985,7 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
     const m = document.createElement("div"); m.id = "sbx-menu";
     m.innerHTML = '<div class="mp"><div class="mh"><span>⚾ SMALLBALL</span><button type="button" data-mx>✕ Close</button></div><div class="pm-rows">' + rows + "</div>" +
       (menus.length ? '<div class="pm-hd">🌐 SmallBall.club</div><div class="pm-cb">' + site + '</div><div class="pm-cl" hidden></div>' : "") +
-      '<div class="pm-ft"><button type="button" data-mfb>📝 Feedback</button><button type="button" data-mset>⚙️ Kit settings</button>' + (on("skinbtn") ? '<button type="button" data-mskin>🏟 Stadium Skins</button>' : "") +
+      '<div class="pm-ft"><button type="button" data-mset>⚙️ Kit settings</button>' + (on("skinbtn") ? '<button type="button" data-mskin>🏟 Stadium Skins</button>' : "") +
       (document.querySelector(":is(#who,#sn-club) a.who-out") ? '<button type="button" data-macct>Account</button>' : "") + (document.querySelector(":is(#who,#sn-club) button.who-out, #who-out") ? '<button type="button" data-mout>Log out</button>' : "") + "</div></div>";
     document.body.appendChild(m);
     const close = () => m.remove();
@@ -26956,7 +27015,6 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
       const nd = e.target.closest("a[data-nd]"); if (nd) { e.preventDefault(); close(); navGo(nd.dataset.nd); return; }
       if (e.target.closest("a")) { setTimeout(close, 0); return; }   // any other link: let it open, then close the sheet
       const l = e.target.closest("[data-ml]"); if (l) { close(); links[+l.dataset.ml].click(); return; }
-      if (e.target.closest("[data-mfb]")) { close(); fbOpen(); return; }
       if (e.target.closest("[data-mset]")) { close(); openSettings(); return; }
       if (e.target.closest("[data-mskin]")) { close(); openSkins(); return; }
       if (e.target.closest("[data-macct]")) { close(); document.querySelector(":is(#who,#sn-club) a.who-out")?.click(); return; }
@@ -26984,109 +27042,6 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
     if (cb) cb.onclick = (e) => { e.stopPropagation(); const o = !dk.classList.contains("open"); try { localStorage.setItem(MDOCK_KEY, o ? "1" : "0"); } catch (_) {} dk.classList.toggle("open", o); cb.classList.toggle("on", o); };
     document.documentElement.classList.add("sbx-appbar");
   }
-  // ───────── 📝 Feedback + 🦸 Super Suggester (Slip, Dec 23) ─────────
-  // Slip: "an official give feedback form … logs what they're viewing from (automatically) … screenshots", "Easy access right
-  // near the main Club Kit Chip", "Seamless as can be". One form, smallball.club/feedback/, in a panel at the right of the page:
-  // the kit tells it the page, kit version, colors, changed switches, club and owner name, and takes the screenshot of what's
-  // behind the panel. The form shows all of it before anything is sent, and it posts to the bot itself. Messages carry sbfb:1.
-  // localStorage "sbx-fb" {mine: [{id, tok}], name, seen, dot, at}: your own reports, so the button gets a gold dot when Slip
-  // answers. 🦸 Super Suggester (switch "supsug", off to start): short questions from the bot's list while you play.
-  const FB_SITE = "https://smallball.club", FB_API = "https://smallball-bot.bamafan425.workers.dev/feedback", FB_KEY = "sbx-fb", SSQ_KEY = "sbx-ssq", FB = { el: null, o: null, ready: 0 };
-  const fbLs = (k, v) => { try { if (v) { localStorage.setItem(k, JSON.stringify(v)); return v; } const o = JSON.parse(localStorage.getItem(k) || "{}"); return o && typeof o === "object" ? o : {}; } catch (_) { return v || {}; } };
-  function fbArea() {
-    const u = location.pathname + location.search + location.hash;
-    return /[?&]watch=/.test(u) ? "watch" : /^\/training/.test(u) ? "trainer" : /#\/sbsn/.test(u) ? "sbsn" : /#\/(chat|community)/.test(u) ? "chat" : /#\/hill/.test(u) ? "hill" : /#\/(tour|season|plhq|leagues)/.test(u) ? "league" : /#\/game/.test(u) ? "games" : /#\/(team|my|master)/.test(u) ? "club" : "";
-  }
-  function fbCss() {
-    if (document.getElementById("sbx-fb-css")) return;
-    const st = document.createElement("style"); st.id = "sbx-fb-css";
-    st.textContent = "#sbx-fb-launch{position:fixed;left:150px;bottom:16px;z-index:2147482998;box-sizing:border-box;display:inline-flex;align-items:center;margin:0;padding:10px 14px;border-radius:999px;border:2px solid #facc15;background:#111a2e;color:#fde68a;font:900 14px/1 system-ui,sans-serif;letter-spacing:normal;text-transform:none;white-space:nowrap;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35);transition:transform .15s ease}" +
-      "#sbx-fb-launch:hover{transform:translateY(-2px) rotate(-1.5deg)}#sbx-fb-launch[hidden],html.sbx-onair #sbx-fb-launch,html.sbx-focus #sbx-fb-launch{display:none!important}" +
-      ".sbx-fb-dot{position:absolute;right:-3px;top:-4px;width:13px;height:13px;border-radius:999px;background:#facc15;box-shadow:0 0 0 2px #111a2e}" +
-      "@media (max-width:1180px) and (hover:hover){#sbx-fb-launch .sbx-fb-w{display:none}}" +
-      "#sbx-fbp{position:fixed;right:0;top:0;bottom:0;z-index:2147483600;box-sizing:border-box;width:min(500px,100vw);background:#0e1b33;box-shadow:-12px 0 40px rgba(0,0,0,.5);transform:none;transition:transform .28s cubic-bezier(.2,.8,.2,1)}#sbx-fbp.sbx-fbp-out{transform:translateX(105%)}#sbx-fbp.sbx-fbp-snap{visibility:hidden!important;transition:none}" +
-      "#sbx-fbp iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:transparent;color-scheme:dark}#sbx-fbp .sbx-fbp-w{position:absolute;left:0;right:0;top:40%;text-align:center;color:#f4ebd9;font:700 14px/1.6 system-ui,sans-serif}#sbx-fbp .sbx-fbp-w i{display:block;font-style:normal;font-size:40px;line-height:1.2;animation:sbx-fbp-r 1s linear infinite}#sbx-fbp .sbx-fbp-w a{color:#fde68a}@keyframes sbx-fbp-r{to{transform:rotate(360deg)}}" +
-      "@media (prefers-reduced-motion:reduce){#sbx-fbp,#sbx-fb-launch{transition:none}#sbx-fbp .sbx-fbp-w i{animation:none}}";
-    (document.head || document.documentElement).appendChild(st);
-  }
-  function fbClose() { const e = FB.el; if (!e) return; FB.el = null; e.classList.add("sbx-fbp-out"); setTimeout(() => e.remove(), 300); }
-  function fbOpen(o) {   // nothing asked for and an answer is waiting: straight to it
-    fbCss(); FB.o = o || (fbLs(FB_KEY).dot ? { open: "mine" } : {}); if (FB.el) return; document.getElementById("sbx-kitmenu")?.remove();
-    const el = document.createElement("div"); el.id = "sbx-fbp"; el.className = "sbx-fbp-out"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Feedback");
-    el.innerHTML = '<div class="sbx-fbp-w"><i>⚾</i><span>Warming up…</span></div><iframe title="Feedback" src="' + FB_SITE + '/feedback/?in=kit"></iframe>';
-    FB.el = el; FB.ready = 0; document.body.appendChild(el); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove("sbx-fbp-out")));
-    setTimeout(() => { if (FB.el === el && !FB.ready) el.querySelector(".sbx-fbp-w").innerHTML = '<span>The form is slow to open here.<br><a href="' + FB_SITE + '/feedback/" target="_blank" rel="noopener">Open it in its own tab</a> · <a href="#" data-fbx>Close</a></span>'; }, 8000);
-    el.addEventListener("click", (e) => { if (e.target.closest("[data-fbx]")) { e.preventDefault(); fbClose(); } });
-  }
-  const fbSay = (o) => { const f = FB.el && FB.el.querySelector("iframe"); if (f && f.contentWindow) f.contentWindow.postMessage(Object.assign({ sbfb: 1 }, o), FB_SITE); };
-  const fbCanSnap = () => !MOBILE && !TABLET && !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
-  async function fbSnap() {   // 📸 the page behind the panel: the browser asks first, one frame is kept, sharing stops at once
-    const el = FB.el; let ms = null; if (!el) return;
-    try {
-      ms = await navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: "browser" }, audio: false, preferCurrentTab: true, selfBrowserSurface: "include" });
-      el.classList.add("sbx-fbp-snap");
-      const v = document.createElement("video"); v.muted = true; v.srcObject = ms; await v.play(); await new Promise((r) => setTimeout(r, 500));
-      const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext("2d").drawImage(v, 0, 0); fbSay({ do: "shot", data: c.toDataURL("image/jpeg", 0.93) });
-    } catch (_) { fbSay({ do: "shot", why: "No picture taken. You can paste or add one instead." }); }
-    try { if (ms) ms.getTracks().forEach((t) => t.stop()); } catch (_) {}
-    el.classList.remove("sbx-fbp-snap");
-  }
-  function fbCtx() {
-    const S = fbLs(FB_KEY), nm = myOwner() || S.name || "", own = [...ownIds()].map(Number), here = Number((/#\/team\/(\d+)/.exec(location.hash) || /[?&]team=(\d+)/.exec(location.search) || [])[1]) || 0;
-    let sw = {}; try { sw = JSON.parse(localStorage.getItem("sbx-features") || "{}") || {}; } catch (_) {}
-    let store = false; try { store = !MOBILE && !TABLET && !DEFAULT_CLUBS.length && !(chrome.runtime.getManifest().permissions || []).includes("downloads"); } catch (_) {}
-    if (nm && nm !== S.name) { S.name = nm; fbLs(FB_KEY, S); }
-    fbSay({ do: "ctx", name: nm, club: own.includes(here) ? here : own[0] || "", area: FB.o.area || fbArea(), topic: FB.o.topic || "", ty: FB.o.ty || "", open: FB.o.open || "", ss: on("supsug"), snap: fbCanSnap(), mine: S.mine || [], dot: !!S.dot,
-      from: { ed: store ? "store edition" : kitEdition().replace("Chrome extension", "computer download"), ver: fbVer(), page: location.href, title: document.title, win: innerWidth + " × " + innerHeight, look: (palGet().preset || "SmallBall") + (sbDark() ? ", dark" : ", light"), sw: Object.keys(sw).map((k) => k + (sw[k] ? " on" : " off")).join(", ") } });
-  }
-  const fbVer = () => { try { return chrome.runtime.getManifest().version; } catch (_) { return KIT_VERSION; } };
-  addEventListener("message", (e) => {
-    const d = e.data, f = FB.el && FB.el.querySelector("iframe"); if (!f || e.source !== f.contentWindow || e.origin !== FB_SITE || !d || d.sbfb !== 1) return;
-    if (d.do === "ready") { FB.ready = 1; FB.el.querySelector(".sbx-fbp-w").hidden = true; fbCtx(); }
-    else if (d.do === "snap") fbSnap();
-    else if (d.do === "close") fbClose();
-    else if (d.do === "wide") FB.el.style.width = d.on ? "100vw" : "";   // marking the picture gets the whole window
-    else if (d.do === "sent") { const S = fbLs(FB_KEY); S.mine = [{ id: String(d.id), tok: String(d.tok) }].concat((S.mine || []).filter((x) => x.id !== d.id)).slice(0, 12); S.seen = S.seen || Date.now(); fbLs(FB_KEY, S); }
-    else if (d.do === "seen") { const S = fbLs(FB_KEY); S.seen = Date.now(); S.dot = false; fbLs(FB_KEY, S); fbDot(); }
-    else if (d.do === "ss") ssSet(d.on !== false);
-  });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") fbClose(); });
-  function fbDot() { const b = document.getElementById("sbx-fb-launch"), want = !!fbLs(FB_KEY).dot, d = b && b.querySelector(".sbx-fb-dot"); if (b && want && !d) b.insertAdjacentHTML("beforeend", '<i class="sbx-fb-dot" title="Slip answered"></i>'); else if (d && !want) d.remove(); }
-  async function fbCheck() {   // did Slip answer? at most every 30 minutes, and only if you've sent something
-    const S = fbLs(FB_KEY); if (document.hidden || !(S.mine || []).length || S.dot || Date.now() - (S.at || 0) < 18e5) return;
-    S.at = Date.now(); fbLs(FB_KEY, S);
-    try { const r = await (await fetch(FB_API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "mine", list: S.mine }) })).json(); if ((r.list || []).some((x) => x.up > Math.max(S.seen || 0, x.at))) { const N = fbLs(FB_KEY); N.dot = true; fbLs(FB_KEY, N); fbDot(); toast({ ico: "📬", title: "Slip answered your feedback", text: MOBILE ? "Open ☰ → 📝 Feedback to read it." : "Press 📝 Feedback, bottom left, to read it.", ms: 9000 }); } } catch (_) {}
-  }
-  // the 📝 button sits right beside 🧰 Club Kit, follows it, and steps aside whenever it would touch the field
-  function fbPlace() {
-    const kb = document.getElementById("sbx-set-launch"); if (!kb || !document.body) return; let b = document.getElementById("sbx-fb-launch");
-    if (!b) { fbCss(); b = document.createElement("button"); b.id = "sbx-fb-launch"; b.type = "button"; b.title = "📝 Feedback: something broken, an idea, or liked it better before"; b.setAttribute("aria-label", "Feedback"); b.innerHTML = '📝<span class="sbx-fb-w">&nbsp;Feedback</span>'; b.onclick = () => fbOpen(); document.body.appendChild(b); try { new ResizeObserver(() => fbPlace()).observe(kb); } catch (_) {} fbDot(); }
-    const r = kb.getBoundingClientRect(), L = Math.round(r.right + 8) + "px", B = kb.style.bottom || "16px"; if (b.style.left !== L) b.style.left = L; if (b.style.bottom !== B) b.style.bottom = B;
-    b.hidden = false; const q = b.getBoundingClientRect(); let F = null; try { F = spotField(); } catch (_) {}
-    b.hidden = !r.width || !chipOn("fb") || !!(F && q.left < F.right && q.right > F.left && q.top < F.bottom && q.bottom > F.top);
-  }
-  function ssSet(v) {
-    FEAT.supsug = !!v; const all = fbLs("sbx-features"); if (v) all.supsug = true; else delete all.supsug; fbLs("sbx-features", all);
-    if (v) toast({ ico: "🦸", title: "You're a Super Suggester!", text: "Quick questions will pop up while you play. Turn it off in ⚙ → 📣 Pop-ups.", ms: 7000 });
-  }
-  // 🦸 one short question at a time: about where you are first, then the newest change, then anything on the list. Each once;
-  // at least 40 minutes apart, 5 a day at most. Only with the switch on.
-  async function ssTick() {
-    if (!on("supsug") || document.hidden || FB.el || popBusy() || !popOk("ssq")) return;
-    const Q = fbLs(SSQ_KEY), day = new Date().toDateString(), now = Date.now(); Q.done = Q.done || {}; if (Q.day !== day) { Q.day = day; Q.n = 0; }
-    if (now - (Q.at || 0) < 24e5 || Q.n >= 5) return;
-    if (!Q.list || now - (Q.lat || 0) > 216e5) { try { const r = await (await fetch(FB_API)).json(); if (Array.isArray(r.topics)) { Q.list = r.topics; Q.lat = now; } } catch (_) {} }
-    const L = (Q.list || []).filter((x) => x && x.id && x.q && !Q.done[x.id] && (x.area !== "phone" || MOBILE)), a = fbArea(), c = CHANGELOG.find((x) => x.k !== "fix" && x.items.length && !((MOBILE || TABLET) && x.mob && !x.mob.length)), t = c && /<b>(.*?)<\/b>/.exec(c.items[0]);
-    const nv = t && !Q.done["v" + c.v] ? { id: "v" + c.v, q: "New: " + t[1].replace(/<[^>]*>|:\s*$/g, "").replace(/&amp;/g, "&").slice(0, 90) + ". What do you think?", area: "" } : null;
-    const x = L.find((y) => y.area === a) || nv || L[0]; if (!x || !popTurn("ssq", true)) { fbLs(SSQ_KEY, Q); return; }
-    Q.done[x.id] = now; Q.at = now; Q.n++; fbLs(SSQ_KEY, Q);
-    popLite({ k: "ssq", ms: 16000, art: '<span style="font-size:26px;line-height:1">🦸</span>', t: x.q, s: "Super Suggester question", b: "Answer", go: () => fbOpen({ topic: x.q, area: x.area || a }) });
-  }
-  if (window.top === window) {
-    if (!MOBILE) { fbPlace(); setInterval(fbPlace, 2000); addEventListener("scroll", fbPlace, { passive: true }); addEventListener("resize", fbPlace); }
-    setTimeout(fbCheck, 20000); setInterval(fbCheck, 3e5); setTimeout(ssTick, 40000); setInterval(ssTick, 3e5);
-  }
-
   setTimeout(() => liveRefresh(true), 3000);
   // ⬆️ A newer kit is out: a small banner with the right one-tap update for this edition (once per version; ✕ hides it).
   // The private kit updates itself, so it never shows there.
