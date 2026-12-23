@@ -4,7 +4,7 @@
 // Pictures are SVG turned into PNG by resvg (resvg.mjs + resvg.wasm, from npm @resvg/resvg-wasm 2.6.2, MPL-2.0).
 // Fonts: Alfa Slab One and Barlow Condensed (Google Fonts, OFL). Tests: node tools/hill-cards-test.mjs and node tools/tournament-cards-test.mjs
 // To change a picture, raise ART_V: Discord keeps an old picture for as long as its address stays the same.
-export const ART_V = 9;
+export const ART_V = 10;
 
 // The looks an owner can pick. Same layout, but each has its own colors and texture; words sit on the dark board (pn) in the look's light color.
 export const LOOKS = {

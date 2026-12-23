@@ -9,14 +9,21 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.47 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.64 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.67 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- 🏆 **Tournament scoreboards and team cards** (Tournament Central 4.47, Hold the Hill 4.64): each match gets one scoreboard post in Discord that fills itself in as the games air, then one post with the result. Sign-ups show the team's card, the bracket draw shows the whole field, and the champion gets a big picture. Scramble matches have a scoreboard too, with the holes each team won on the front and back nine. No spoilers: a score shows only once its game has aired.
+- 🏆 **Tournament scoreboards and team cards** (Tournament Central 4.47, Hold the Hill 4.67): each match gets one scoreboard post in Discord that fills itself in as the games air, then one post with the result. Sign-ups show the team's card, the bracket draw shows the whole field, and the champion gets a big picture. Scramble matches have a scoreboard too, with the holes each team won on the front and back nine. No spoilers: a score shows only once its game has aired.
 - 🎨 **Every tournament team has a card.** Sign a team up and it gets one, with its record and medals. Type `/card` in Discord to pick a look and write your battle cry. Extra lines, stickers and special looks cost Club Bucks, work on all your teams and are yours for good. Not on the Hill? Your held tournament winnings can pay for them.
+
+- ⛰️ Hold the Hill 4.66: 🍪 Double Cookie Day: double streak pay, and every item in the shop is 2-for-1 (the free one carries into Season 2, up to the limit of 5).- 📚 **Collector Cards binder room (starts January 2, when the Christmas Edition ends):** every binder holds 100 cards free. Add pages on the Rip page (+100 slots for ₵5,000, +250 for ₵10,000, +500 for ₵18,000 from your Hill wallet). 1 of 1s and gift cards take no slot. A full binder never costs you a card: new ones wait in the 📦 extras box, where you can still trade them. Turn in 10 regular cards for a 4-card mini pack (those 10 are retired for good).
+
+## December 22, 2026 (Hold the Hill: calmer pictures)
+- 🌫️ **The Hill's everyday pictures now share one calm look:** a dark board, owner names in gold and everything else in white or grey. Results, charges, games found, the ladder and the Hill's news all match.
+- 🎨 The look you picked for your card is the color stripe at the left of your row. Your own card keeps its full look, and the Drama pictures stay big and bold.
+- A thin gold edge marks the big ones: the Ace, a title shot, an Ace's Revenge and a Hill Classic.
 
 ## December 22, 2026 (Hold the Hill: one matchup card per game)
 - ⚾ **A Hill result is now one big picture:** both clubs with their logos, a huge score, the game number, where each club sits on the ladder now, the Club Bucks each side earned and what happened.
