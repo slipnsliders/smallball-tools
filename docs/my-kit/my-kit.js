@@ -9,8 +9,9 @@
   var $ = function (i) { return document.getElementById(i); }, esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }, clone = function (o) { return JSON.parse(JSON.stringify(o)); };
   var C = { set: [], looks: [], look: '', undo: null, name: '', club: '', tok: '', ed: '' }, CUR = {}, INFO = {}, ORDER = [];
   // S is kept by the kit: a = answers · pre = the setup picked · fav · ov = switches changed by hand · last/off = what was on and off
-  // after the last "Use this setup" (so a change made elsewhere counts as by hand) · mine = saved setups · why = why put away
-  var S = { a: null, pre: '', fav: [], ov: {}, last: null, off: null, mine: [], why: {}, dev: { use: {}, set: {} }, al: { want: ['d', 'c', 'f'], way: '' }, send: '', own: '', types: [], look: '', nudged: 0 };
+  // after the last "Use this setup" · up = the setup in use (pre may be only a preview) · tp = the type came from a setup, not from the question
+  // (so a change made elsewhere counts as by hand) · mine = saved setups · why = why put away
+  var S = { a: null, pre: '', up: '', tp: 0, fav: [], ov: {}, last: null, off: null, mine: [], why: {}, dev: { use: {}, set: {} }, al: { want: ['d', 'c', 'f'], way: '' }, send: '', own: '', types: [], look: '', nudged: 0 };
   // the draft: gone when the page closes unless it is used
   var P = { plan: '', on: null, ed: {}, look: '', nudge: '' }, TAB = 'door', STEP = 0, FIND = '', BUSY = false;
   var tell = function (o) { if (EMB && PO) { o.sbfb = 1; parent.postMessage(o, PO); } }, st = 0;
@@ -88,11 +89,11 @@
     var q = FIND.toLowerCase(), G = {}, names = {}; (C.groups || []).forEach(function (g) { names[g[0]] = g[1]; });
     ORDER.forEach(function (k) { if (q && (lab(k) + ' ' + INFO[k].d).toLowerCase().indexOf(q) < 0) return; var g = INFO[k].g || 'x'; (G[g] = G[g] || []).push(k); });
     return '<h2>' + count(target) + ' of ' + total() + ' features on</h2><label for="find">Find a feature</label><input type="text" id="find" value="' + esc(FIND) + '" placeholder="box score">' +
-      Object.keys(G).sort(function (a, b) { return Object.keys(names).indexOf(a) - Object.keys(names).indexOf(b); }).map(function (g) { return '<details class="mk-f" data-g="' + g + '"' + (q || open[g] ? ' open' : '') + '><summary>' + esc(names[g] || 'Everything else') + ' · ' + G[g].filter(target).length + ' of ' + G[g].length + ' on</summary>' + G[g].map(function (k) { var on = !!target(k), f = S.fav.indexOf(k) >= 0, w = why(k); return '<div class="mk-l"><div><b>' + esc(lab(k)) + '</b><span>' + esc(INFO[k].d) + '</span>' + (w ? '<small>' + esc(w) + '</small>' : '') + '</div><button type="button" class="mk-st" data-fav="' + k + '" aria-pressed="' + f + '" aria-label="Favorite: ' + esc(lab(k)) + '">' + (f ? '⭐' : '☆') + '</button><button type="button" class="mk-w" role="switch" aria-checked="' + on + '" aria-label="' + esc(lab(k)) + '" data-sw="' + k + '"></button></div>'; }).join('') + '</details>'; }).join('') +
+      Object.keys(G).sort(function (a, b) { var N = Object.keys(names).concat('x'); return N.indexOf(a) - N.indexOf(b); }).map(function (g) { return '<details class="mk-f" data-g="' + g + '"' + (q || open[g] ? ' open' : '') + '><summary>' + esc(names[g] || 'Everything else') + ' · ' + G[g].filter(target).length + ' of ' + G[g].length + ' on</summary>' + G[g].map(function (k) { var on = !!target(k), f = S.fav.indexOf(k) >= 0, w = why(k); return '<div class="mk-l"><div><b>' + esc(lab(k)) + '</b><span>' + esc(INFO[k].d) + '</span>' + (w ? '<small>' + esc(w) + '</small>' : '') + '</div><button type="button" class="mk-st" data-fav="' + k + '" aria-pressed="' + f + '" aria-label="Favorite: ' + esc(lab(k)) + '">' + (f ? '⭐' : '☆') + '</button><button type="button" class="mk-w" role="switch" aria-checked="' + on + '" aria-label="' + esc(lab(k)) + '" data-sw="' + k + '"></button></div>'; }).join('') + '</details>'; }).join('') +
       '<h2>Dialed in?</h2><p>Save this setup under a name, and come back to it any time.</p><div class="mk-r"><input type="text" id="pname" maxlength="30" aria-label="Name for this setup" placeholder="Name your setup" style="flex:1 1 200px;width:auto"><button type="button" class="mk-go" data-saveset>Save it</button></div>';
   }
   var TABS = [['door', 'Setups'], ['ask', 'Questions'], ['kit', 'My features']];
-  function draw() { $('nav').innerHTML = TABS.map(function (t) { return '<button type="button" data-tab="' + t[0] + '"' + (t[0] === TAB ? ' aria-current="page"' : '') + '>' + t[1] + '</button>'; }).join(''); banner(); if (TAB === 'ask') $('ban').hidden = true; else $('ban').hidden = false; $('v').innerHTML = { door: door, ask: ask, kit: kit }[TAB](); }
+  function draw() { $('nav').innerHTML = TABS.map(function (t) { return '<button type="button" data-tab="' + t[0] + '"' + (t[0] === TAB ? ' aria-current="page"' : '') + '>' + t[1] + '</button>'; }).join(''); banner(); if (TAB === 'ask') $('ban').hidden = true; else $('ban').hidden = false; var at = TAB + STEP; $('v').classList.toggle('still', draw.at === at); draw.at = at; $('v').innerHTML = { door: door, ask: ask, kit: kit }[TAB](); }
   var go = function (t) { TAB = t; draw(); scrollTo(0, 0); };
   function startAsk() { if (!S.a || S.a.plain && !S.types.length) S.a = clone(K.PRE.all); STEP = 0; P.on = null; go('ask'); }
   var touched = function () { P.plan = 'ask'; P.on = null; S.pre = S.types.length === 1 ? S.types[0] : ''; save(); draw(); };
@@ -110,7 +111,7 @@
     if (P.plan === 'pre') Object.keys(S.ov).forEach(function (k) { if (S.ov[k] || S.pre === 'all') delete S.ov[k]; });
     if (P.plan === 'saved') { S.ov = {}; S.pre = ''; }
     Object.keys(P.ed).forEach(function (k) { S.ov[k] = P.ed[k]; });
-    S.last = on; S.off = off; S.used = Date.now(); BUSY = true; sendAnswers(on.filter(K.counted)); clearTimeout(st); tell({ do: 'apply', set: set, look: d.look, nudge: d.nudge, s: S }); draw(); scrollTo(0, 0);
+    S.up = S.pre; S.last = on; S.off = off; S.used = Date.now(); BUSY = true; sendAnswers(on.filter(K.counted)); clearTimeout(st); tell({ do: 'apply', set: set, look: d.look, nudge: d.nudge, s: S }); draw(); scrollTo(0, 0);
     setTimeout(function () { if (BUSY) { BUSY = false; draw(); toast('That didn’t save. Try again.'); } }, 9000);
   }
 
@@ -119,14 +120,14 @@
     if (b.id === 'x') { saveNow(); tell({ do: 'close' }); }
     else if (d.tab) { if (d.tab === 'ask') startAsk(); else go(d.tab); }
     else if ('ask' in d) startAsk();
-    else if (d.pre) { S.a = clone(K.PRE[d.pre]); S.types = [d.pre]; S.pre = d.pre; P = { plan: 'pre', on: null, ed: {}, look: P.look, nudge: '' }; save(); draw(); scrollTo(0, 0); }
+    else if (d.pre) { S.a = clone(K.PRE[d.pre]); S.types = [d.pre]; S.tp = 1; S.pre = d.pre; P = { plan: 'pre', on: null, ed: {}, look: P.look, nudge: '' }; save(); draw(); scrollTo(0, 0); }
     else if (d.mine) { P = { plan: 'saved', on: S.mine[+d.mine].on, ed: {}, look: '', nudge: '' }; draw(); scrollTo(0, 0); }
     else if (d.del) { if (!d.sure) { d.sure = 1; b.textContent = 'Delete for good?'; return; } S.mine.splice(+d.del, 1); save(); draw(); }
     else if ('apply' in d) apply();
-    else if ('keep' in d) { P = { plan: '', on: null, ed: {}, look: '', nudge: '' }; draw(); scrollTo(0, 0); toast('Nothing changed'); }
+    else if ('keep' in d) { S.pre = S.up; save(); P = { plan: '', on: null, ed: {}, look: '', nudge: '' }; draw(); scrollTo(0, 0); toast('Nothing changed'); }
     else if (d.undo) { BUSY = true; draw(); scrollTo(0, 0); tell({ do: 'undo', which: d.undo }); }
     else if (d.step) { i = STEP + +d.step; if (i < 0) go('door'); else if (i >= QS().length) { if (!P.plan) P.plan = 'ask'; saveNow(); if (S.send === 'no') sendAnswers([]); go('kit'); } else { STEP = i; go('ask'); } }
-    else if (d.type) { i = S.types.indexOf(d.type); if (i >= 0) S.types.splice(i, 1); else S.types = S.types.concat(d.type).slice(-2); if (S.types.length) { var was = S.a; S.a = K.mix(S.types); if (was.sp) S.a.sp = was.sp; } touched(); }
+    else if (d.type) { if (S.tp && S.types[0] !== d.type) S.types = []; S.tp = 0; i = S.types.indexOf(d.type); if (i >= 0) S.types.splice(i, 1); else S.types = S.types.concat(d.type).slice(-2); if (S.types.length) { var was = S.a; S.a = K.mix(S.types); if (was.sp) S.a.sp = was.sp; } touched(); }
     else if (d.use) { S.a.use[d.use] = +d.v; if (+d.v) delete S.a.plain; touched(); }
     else if (d.lg) { i = S.a.lg.indexOf(d.lg); if (i >= 0) S.a.lg.splice(i, 1); else S.a.lg.push(d.lg); touched(); }
     else if (d.num) { S.a.num = d.num; touched(); } else if (d.sp) { S.a.sp = S.a.sp === d.sp ? '' : d.sp; touched(); } else if (d.clubs) { S.a.clubs = +d.clubs; touched(); }
@@ -146,7 +147,7 @@
   function load(c) {
     Object.assign(C, c); CUR = {}; INFO = {}; ORDER = [];
     C.set.forEach(function (x) { if (x[4] === 'na') return; var k = x[0]; ORDER.push(k); CUR[k] = x[4] === 'g' ? 1 : x[2]; INFO[k] = { n: x[1], def: x[3], g: x[5], d: x[6] || '' }; });
-    var s = c.s; if (s && typeof s === 'object') Object.keys(S).concat('used', 'sent').forEach(function (k) { if (s[k] != null) S[k] = s[k]; });
+    var s = c.s; if (s && typeof s === 'object') Object.keys(S).concat('used', 'sent').forEach(function (k) { if (s[k] != null) S[k] = s[k]; }); S.pre = S.up;
     // changed by hand since the last setup (or, the first time, changed from how the kit starts)
     ORDER.forEach(function (k) { if (K.by[k] && !K.counted(k)) return; if (S.last ? (CUR[k] ? S.off.indexOf(k) >= 0 : S.last.indexOf(k) >= 0) : CUR[k] !== INFO[k].def) S.ov[k] = CUR[k]; });
     if (!s || !s.fav) S.fav = (c.stars || []).filter(function (k) { return INFO[k]; }); S.fav = S.fav.filter(function (k) { return k in INFO || K.by[k]; });
