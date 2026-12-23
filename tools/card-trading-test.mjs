@@ -78,6 +78,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   await W.as("cat", { do: "reply", id: pid, x: "I have two" }); r = await W.board(); ok(r.posts[0].re[0].x === "I have two", "replied");
   ok(!(await W.as("cat", { do: "del", id: pid })).ok, "can't delete someone else's post"); await W.as("bob", { do: "del", id: pid }); ok((await W.board()).posts.length === 0, "deleted my own");
   ok((await W.bot(new Request("https://smallball-bot.bamafan425.workers.dev/cards/trade", { method: "POST", body: '{"do":"log","rows":[]}' }))).status === 403, "the internet can't write to the card record");
+  // ⏸ the pause switch on cards/fixes/ (admin key), and taking down posts
+  { const w = await world({ ann: { cards: mk(1, 2) }, bob: { cards: mk(11, 2) } }), sw = (b) => w.relay(new Request("https://r.test/trade", { method: "POST", body: JSON.stringify(b) })).then((x) => x.json()); for (const k of ["ann", "bob"]) await w.as(k, { do: "name", x: k + "y" });
+    await w.as("ann", { do: "up", c: T(1) }); await w.as("ann", { do: "up", c: T(2) }); const o = await w.as("bob", { do: "offer", to: w.id.ann, give: [T(11)], get: [T(1)] }), o2 = await w.as("bob", { do: "offer", to: w.id.ann, give: [T(12)], get: [T(2)] }); await w.as("ann", { do: "accept", id: o2.id });
+    ok(!(await sw({ do: "switch", off: true, key: "wrong" })).ok && !(await sw({ do: "switch", off: true })).ok && !(await w.board()).off, "only the admin key can pause trading");
+    r = await sw({ do: "switch", off: true, key: "s" }); ok(r.off && (await w.board()).off, "trading is paused");
+    r = await w.as("ann", { do: "accept", id: o.id }); ok(!r.ok && /paused/.test(r.error) && !(await w.as("bob", { do: "post", x: "hello" })).ok && !(await w.as("bob", { do: "up", c: T(11) })).ok, "paused: no swaps, posts or new cards");
+    ok((await w.as("ann", { do: "me" })).ok && (await w.binder("ann")).join() === "1,12", "paused: binders still open, with the trades already made");
+    r = await sw({ do: "switch", key: "s" }); ok(r.ok && r.off, "asking doesn't change it"); await sw({ do: "switch", off: false, key: "s" }); ok((await w.as("ann", { do: "accept", id: o.id })).ok, "opened again, the waiting offer works");
+    const p = await w.as("bob", { do: "post", x: "hello" }); await sw({ do: "mdel", id: p.id, key: "wrong" }); ok((await w.board()).posts.length === 1, "a wrong key can't take a post down"); await sw({ do: "mdel", id: p.id, key: "s" }); ok(!(await w.board()).posts.length, "the admin key can"); }
   // 🌪 a storm: 12 people, one card each side, everyone offering and accepting at once
   { const K = Array.from({ length: 12 }, (_, i) => "p" + i), Z = {}; K.forEach((k, i) => { Z[k] = { cards: mk(100 + i * 10, 6) }; }); const w = await world(Z), before = await all(w, K);
     for (const k of K) { await w.as(k, { do: "name", x: "Player " + k.slice(1) }); } let done = 0, tried = 0;

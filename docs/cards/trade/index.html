@@ -168,7 +168,7 @@ const V = {
 const nameBox = () => MINE.name ? "" : `<form class="box" id="nmF"><h2>Pick your trading name</h2><div>Other collectors see this name on your cards and posts.</div><div class="row"><input maxlength="20" placeholder="Your SmallBall name" aria-label="Your trading name"><button class="btn">Save name</button><span class="err" role="status"></span></div></form>`;
 function draw() {
   drawTabs();
-  $("#main").innerHTML = BOARD ? V[TAB]() : `<p class="empty">The trade forum didn't answer. <button type="button" class="btn alt" data-do="retry">Try again</button></p>`;
+  $("#main").innerHTML = (BOARD && BOARD.off ? `<div class="box" role="status"><h2>Trading is paused</h2><div>Your cards and offers are safe. Check back soon.</div></div>` : "") + (BOARD ? V[TAB]() : `<p class="empty">The trade forum didn't answer. <button type="button" class="btn alt" data-do="retry">Try again</button></p>`);
   dress($("#main"));
 }
 const go = (t) => { TAB = t; SHOWN = 40; WHO = ""; if (location.hash !== "#" + t) history.replaceState(null, "", "#" + t); draw(); };
