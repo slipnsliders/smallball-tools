@@ -9,14 +9,24 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.47 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.63 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.64 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- 🏆 **Tournament scoreboards and team cards** (Tournament Central 4.47, Hold the Hill 4.63): each match gets one scoreboard post in Discord that fills itself in as the games air, then one post with the result. Sign-ups show the team's card, the bracket draw shows the whole field, and the champion gets a big picture. Scramble matches have a scoreboard too, with the holes each team won on the front and back nine. No spoilers: a score shows only once its game has aired.
+- 🏆 **Tournament scoreboards and team cards** (Tournament Central 4.47, Hold the Hill 4.64): each match gets one scoreboard post in Discord that fills itself in as the games air, then one post with the result. Sign-ups show the team's card, the bracket draw shows the whole field, and the champion gets a big picture. Scramble matches have a scoreboard too, with the holes each team won on the front and back nine. No spoilers: a score shows only once its game has aired.
 - 🎨 **Every tournament team has a card.** Sign a team up and it gets one, with its record and medals. Type `/card` in Discord to pick a look and write your battle cry. Extra lines, stickers and special looks cost Club Bucks, work on all your teams and are yours for good. Not on the Hill? Your held tournament winnings can pay for them.
+
+## December 22, 2026 (Hold the Hill: one matchup card per game)
+- ⚾ **A Hill result is now one big picture:** both clubs with their logos, a huge score, the game number, where each club sits on the ladder now, the Club Bucks each side earned and what happened.
+- Everyday results are calm and easy to read. The shiny version is saved for a new Ace, a title shot, an Ace's Revenge and a Hill Classic. The Farm Hill keeps its wood frame.
+- 🥊 New charges are one picture too: both clubs, their stars, the odds, what it takes to win the charge, and the props. 📡 Games found get the same card before the score is in.
+- 🪜 The Ace and the clubs with a title shot now share one ladder picture.
+- 🚪 The next title shot shows a time instead of a countdown that ran past zero.
+
+## December 22, 2026 (Club Kit 1.332.2: 🃏 trade for your own men)
+
 - 🎄 Christmas packs: 1 of your own club (you pick which) and 4 of other clubs, mostly the clubs you play the most, so you trade for more of your own men (Club Kit 1.332.2 says so in its rip-party pop-up).
 - 🎟 Tournament mini packs: every tournament one of your clubs is entered in earns a 4-card mini pack of that club's men once the tournament starts (about 1 in 4 ends with a holo). One per person per tournament, from the rip party on.
 - 🔁 Trade your Collector Cards at smallball.club/cards/trade/: put your extras up for trade, say who you're looking for, and make offers of up to 6 cards a side. Both collectors say yes and the cards swap at once. There's a trade forum, and every trade goes in the permanent card record. Santa Small gift cards can't be traded.
