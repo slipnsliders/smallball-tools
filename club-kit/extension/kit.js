@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.354.0";   // filled in by the build
+  const KIT_VERSION = "1.355.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4007,6 +4007,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.355.0", d: "Dec 23", k: "small", items: ["🕰️ <b>The Mall, News and Help in 2005:</b> three more pages in the 2005 trial. The Mall entrance sits above the same Ticket Shop, Home Plate News is back in its old columns, and How to Play lists today's chapters."], mob: [] },
     { v: "1.354.0", d: "Dec 23", k: "small", items: ["🎄 <b>The rip party is coming soon:</b> Slip will start it live, so there's no set time any more. When it starts, your 5 free Christmas packs open and the kit tells you."] },
     { v: "1.353.0", d: "Dec 23", items: ["🎄 <b>Season of Giving:</b> SmallBall's flash sale has Deluxe Trainers at $10 until Thu, Dec 24, 6:11 PM Eastern. Stock up for your own club, and gift one to club 1552 for the future of the game. smallball.club/cards/gifts/ has the presents under the tree and a giving meter. The kit shows it full screen once, never over a game."] },
     { v: "1.352.0", d: "Dec 23", k: "big", items: ["🕰️ <b>More 2005 pages:</b> Home Plate, the Leagues and every list behind them (Top 100, the ProLeagues, star and stadium leagues, Honor, countries, live and recent games, past champions, team search), laid out the way they were in 2005. On a computer with the 2005 look on, press <b>🕰️ Try the 2005 pages</b> on your team page. <b>↩ Today's layout</b> brings any page back.", "🧩 <b>Build my page</b> works on all of them: add your clubs, the games on now, Top Honor or the season clock where you want them.", "🔤 The 2005 team page has its <b>Letters</b> column back in Recent Games. Rather see their stars? Pick that under Build my page."], mob: [] },
