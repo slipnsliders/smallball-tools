@@ -281,7 +281,7 @@ export function zoneSvg(o) {
   if (ace) {   // whoever is on the mound gets the whole width
     const c = rows[0] || {}, B = row05(0, c, y0, 186, 0), tags = (o.tags || []).slice(0, 3); defs = B.defs; H = y0 + 190;
     s = B.art + badge05(c, B.L, 44, y0 + 18, 150) + txt(nameOf(c), { x: 222, y: y0 + 88, z: 72, min: 40, max: 560, f: 'bold', c: C.name }) + club05(c, { x: 224, y: y0 + 142, z: 36, min: 27, max: 580 }) + (o.man ? `<image x="800" y="${y0 + 18}" width="150" height="150" preserveAspectRatio="xMidYMid meet" image-rendering="optimizeSpeed" xlink:href="${o.man}"/>` : '')
-      + (tags.length ? `<rect x="960" y="${y0 + 18}" width="212" height="150" rx="6" fill="${C.stripe}" stroke="${C.line}" stroke-width="2"/>` + tags.map((t, i) => txt(t, { x: 1066, y: y0 + 18 + (150 / (tags.length + 0.35)) * (i + 0.86), z: tags.length > 2 ? 30 : 36, min: 22, max: 192, f: 'bold', c: i ? C.ink : C.red, a: 'middle' })).join('') : '');
+      + (tags.length ? `<rect x="960" y="${y0 + 18}" width="212" height="150" rx="6" fill="${C.stripe}" stroke="${C.line}" stroke-width="2"/>` + tags.map((t, i) => txt(t, { x: 1066, y: y0 + 18 + (150 / (tags.length + 0.35)) * (i + 0.86), z: tags.length > 2 ? 30 : 36, min: 22, max: 192, f: 'bold', c: i ? C.ink : C.id, a: 'middle' })).join('') : '');
   } else {
     // One column, top to bottom (Slip, Dec 22: "Make them all one column. Less confusing"). A long list gets slimmer rows, so the picture stays wide.
     const h = rows.length > 7 ? 80 : 94, mid = h / 2, top = y0 + 42; H = top + rows.length * h + 4; s = head05(y0, [['Spot', 80, 'middle'], ['Owner', 232], ['Club', 610], ['W-L', 1166, 'end']]);
