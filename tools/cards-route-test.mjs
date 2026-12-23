@@ -133,12 +133,17 @@ if (xmasOpen) {
   const d5 = await go({ do: "xmas", email: "x", k: "dtk", club: DTC[2][0] });
   ok(d5.ok && (d5.pack || []).filter((c) => c.g === "dt" && c.dtNo === 3 && c.of === 3).length === 1, "the third gift (No. 3) goes to its owner's first pack");
   ok(!(await go({ do: "dtredeem", email: "x", k: "dtc", to: other })).ok, "Golden DT can't go to someone else's club");
+  ok(!(await go({ do: "dtredeem", email: "x", k: "dts", regift: "pick", who: "" })).ok, "regift to someone needs a name");
+  const rg = await go({ do: "dtredeem", email: "x", k: "dts", regift: "pick", who: "Somebody <b>" });
+  ok(rg.ok && rg.dt.red.regift === "pick" && rg.dt.red.who === "Somebody b", "the gift can be regifted to someone they name");
+  const rr = await go({ do: "dtredeem", email: "x", k: "dtk", regift: "random" });
+  ok(rr.ok && rr.dt.red.regift === "random" && !(await go({ do: "dtredeem", email: "x", k: "dtk", to: DTC[2][0] })).ok, "or to a random owner, and then it can't be redeemed too");
   const dr = await go({ do: "dtredeem", email: "x", k: "dtc", to: DTC[0][0] });
   ok(dr.ok && dr.dt.red && dr.dt.red.to === DTC[0][0], "Golden DT redeemed to the owner's club");
   ok(!(await go({ do: "dtredeem", email: "x", k: "dtc", to: DTC[0][0] })).ok, "a Golden DT redeems only once");
   ok(!(await go({ do: "dtredeem", email: "x", k: "good", to: "33472" })).ok, "no Golden DT, no redeem");
   const dl = await (await W.fetch(new Request("https://bot.test/cards/fix", { method: "POST", body: JSON.stringify({ do: "santas", key: "s" }), headers: { "content-type": "application/json" } }), env)).json();
-  ok(dl.ok && dl.dts.length === 1 && dl.dts[0].no === 1 && dl.dtSet.length === 3 && dl.dtSet.every((x) => x.pulled) && !JSON.stringify(dl).includes("example.com"), "Slip's send list shows the Golden DT, no email");
+  ok(dl.ok && dl.dts.length === 3 && dl.dts.some((r) => r.no === 1 && r.to === DTC[0][0]) && dl.dts.some((r) => r.regift === "random") && dl.dtSet.length === 3 && dl.dtSet.every((x) => x.pulled) && !JSON.stringify(dl).includes("example.com"), "Slip's send list shows the Golden DT, no email");
   const ds = await (await W.fetch(new Request("https://bot.test/cards/fix", { method: "POST", body: JSON.stringify({ do: "sent", dt: 1, id: dl.dts[0].id, key: "s" }), headers: { "content-type": "application/json" } }), env)).json();
   ok(ds.ok && ds.dts[0].sent && !ds.santas.some((x) => x.id === dl.dts[0].id && x.sent && !sn.santas.some((y) => y.id === x.id && y.sent)), "✓ Sent marks the Golden DT");
 }

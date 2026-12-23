@@ -318,10 +318,12 @@ const clubName = (t) => { const c = IDX.find((x) => String(x[0]) === String(t));
 // 🏆 Golden Deluxe Trainer: redeem it for a real one (Benton sends it by hand)
 function dtBox() {
   const D = MINE && MINE.dt; if (!D) return "";
+  if (D.red && D.red.regift) return `<div class="sq">🎁 <b>Golden Deluxe Trainer No. ${D.no}</b> regifted${D.red.who ? ` to <b>${esc(D.red.who)}</b>` : " to a random owner"}. That's the Christmas spirit! Slip will send it on.</div>`;
   if (D.red) return `<div class="sq">🏆 <b>Golden Deluxe Trainer No. ${D.no}</b> redeemed: a real Deluxe Trainer is on its way to <b>${esc(clubName(D.red.to))}</b>. Slip sends it by hand, so give it a little time.</div>`;
   return `<div class="sq">🏆 <b>Golden Deluxe Trainer No. ${D.no}: a Christmas gift from Slip!</b> Redeem it for a real Deluxe Trainer:
     <select id="dtTo">${(MINE.clubs || []).map((t) => `<option value="${t}">${esc(clubName(t))}</option>`).join("")}</select>
-    <button class="btn" type="button" id="dtGo">🏆 Redeem</button><div class="sm" style="color:#fff">Pick the club it goes to. Slip sends it by hand.</div></div>`;
+    <button class="btn" type="button" id="dtGo">🏆 Redeem</button><div class="sm" style="color:#fff">Pick the club it goes to. Slip sends it by hand.</div>
+    <div class="sm" style="color:#fff;margin-top:8px">🎁 Or pass the gift on: <button class="btn" type="button" id="dtRand">🎲 Regift to a random owner</button> or <input id="dtWho" maxlength="60" placeholder="Owner or club to give it to" style="padding:5px 8px;border-radius:8px;border:1px solid #ccc;font:inherit"> <button class="btn" type="button" id="dtPick">🎁 Regift to them</button></div></div>`;
 }
 function santaBox() {
   const S = MINE && MINE.santa; if (!S) return "";
@@ -405,6 +407,10 @@ function drawMine() {
     <div class="xm">${xm}</div>${sbsnBox()}${dtBox()}${santaBox()}${clubs.length ? "" : `<div class="sm" style="color:#fff">Add your clubs in the <a href="../../alerts/" style="color:#ffe066">SB Alerts app</a> to get their packs.</div>`}</div>` + roomHtml();
   wireRoom(box); wireSbsn(box);
   const dg = box.querySelector("#dtGo"); if (dg) dg.onclick = async () => { dg.disabled = true; const o = await post({ do: "dtredeem", to: $("#dtTo").value }); if (!o.ok) { alertLine(o.error); dg.disabled = false; return; } MINE = o; drawMine(); };
+  const dtRg = async (b, how) => { const who = how === "pick" ? $("#dtWho").value.trim() : ""; if (how === "pick" && !who) { alertLine("Type who should get it."); return; }
+    if (!confirm(how === "pick" ? "Give your Golden Deluxe Trainer to " + who + "? You can't undo this." : "Give your Golden Deluxe Trainer to a random owner? You can't undo this.")) return;
+    b.disabled = true; const o = await post({ do: "dtredeem", regift: how, who }); if (!o.ok) { alertLine(o.error); b.disabled = false; return; } MINE = o; drawMine(); };
+  const dR = box.querySelector("#dtRand"), dP = box.querySelector("#dtPick"); if (dR) dR.onclick = () => dtRg(dR, "random"); if (dP) dP.onclick = () => dtRg(dP, "pick");
   const sq = box.querySelector("#sqGo"); if (sq) sq.onclick = async () => { sq.disabled = true; const o = await post({ do: "redeem", to: $("#sqTo").value, skill: $("#sqSk").value }); if (!o.ok) { alertLine(o.error); sq.disabled = false; return; } MINE = o; drawMine(); };
   box.querySelectorAll("button[data-x],button[data-lg],button[data-leg],button[data-hill],button[data-mini]").forEach((b) => b.onclick = async () => {
     b.disabled = true; const o = await post(b.dataset.x ? { do: "xmas", club: b.dataset.x } : b.hasAttribute("data-leg") ? { do: "legends" } : b.hasAttribute("data-hill") ? { do: "hill" } : b.dataset.mini ? { do: "mini", t: b.dataset.mini } : { do: "xmas", league: 1 });

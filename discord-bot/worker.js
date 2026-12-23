@@ -1658,10 +1658,13 @@ async function cardsRoute(req, env) {
   if (String(b.do) === 'dtredeem') {   // 🏆 redeem your Golden Deluxe Trainer card (once): pick the club it goes to
     if (!B.dt) return out({ ok: false, error: 'You don\'t have a Golden Deluxe Trainer card.' });
     if (B.dt.red) return out({ ok: false, error: 'Already redeemed. Slip will send your Deluxe Trainer.' });
-    const rc = String(b.to || ''); if (!mine.includes(rc)) return out({ ok: false, error: 'Pick one of your clubs to send it to.' });
+    // 🎁 or pass it on (Benton, Dec 23: "Offer to regift it to someone random or suggest someone"): regift 'random' or 'pick' + who
+    const rg = ['random', 'pick'].includes(String(b.regift)) ? String(b.regift) : '', who = String(b.who || '').replace(/[<>]/g, '').trim().slice(0, 60);
+    if (rg === 'pick' && !who) return out({ ok: false, error: 'Type who should get it.' });
+    const rc = String(b.to || ''); if (!rg && !mine.includes(rc)) return out({ ok: false, error: 'Pick one of your clubs to send it to.' });
     const kR = 'cards:dt:' + CARDS_SEASON + ':r:' + id; if (await kv.get(kR)) return out({ ok: false, error: 'Already redeemed.' });
-    B.dt.red = { to: rc, at: now }; await save();
-    await kv.put(kR, JSON.stringify({ id, no: B.dt.no, name: B.name || '', to: rc, at: now }));
+    B.dt.red = rg ? { regift: rg, who: rg === 'pick' ? who : '', at: now } : { to: rc, at: now }; await save();
+    await kv.put(kR, JSON.stringify(Object.assign({ id, no: B.dt.no, name: B.name || '', at: now }, B.dt.red)));
     return view();
   }
   if (String(b.do) === 'redeem') {   // 🎅 redeem your Santa Small card for a Quick Train ticket (once)
