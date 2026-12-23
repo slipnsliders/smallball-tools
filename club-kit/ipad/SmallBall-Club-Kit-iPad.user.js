@@ -5406,7 +5406,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // the bottom-left corner, just above the 🧰 Club Kit button (phones: above the bottom bar), sliding in from the left. A second
   // one stacks on top. While a game is on they keep off the field: under it, beside it, else the stands along its top edge,
   // else they wait. Any NEW nudge: use popLite, or add its element id here; never give it a place of its own.
-  const SPOT_IDS = ["sbx-line", "sbx-tnpromo", "sbx-chnudge", "sbx-wantpop", "sbx-sbsn-pop", "sbx-cfb-pop", "sbx-clancard", "sbx-grumpy", "sbx-boxtoast", "sbx-clip-nudge", "sbx-storebar", "sbx-storenote", "sbx-toasts"], SPOT = { n: 0, q: 0 };
+  const SPOT_IDS = ["sbx-line", "sbx-fb-line", "sbx-tnpromo", "sbx-chnudge", "sbx-wantpop", "sbx-sbsn-pop", "sbx-cfb-pop", "sbx-clancard", "sbx-grumpy", "sbx-boxtoast", "sbx-clip-nudge", "sbx-storebar", "sbx-storenote", "sbx-toasts"], SPOT = { n: 0, q: 0 };
   // where the field really is in the window (the player's blurred sides are free to use), or null
   function spotField() {
     for (const q of [".stage-wrap", ".st-crop"]) {
@@ -27109,13 +27109,35 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
     try { if (ms) ms.getTracks().forEach((t) => t.stop()); } catch (_) {}
     el.classList.remove("sbx-fbp-snap");
   }
+  // ⚙ The settings snapshot that goes with a report (the sender sees it first): every switch as [key, name, on, normal, flag],
+  // flag "g" = held back by Grumpy Mode, "na" = not in this edition. The form uses it for its live "Check this first".
+  const fbSet = () => FEATURES.map(([k, d]) => [k, featSplit(d)[0], on(k) ? 1 : 0, OFF_TO_START.includes(k) ? 0 : 1, !featAvail(k) ? "na" : grumpy() && GRUMPY_OFF.includes(k) && FEAT[k] !== false ? "g" : ""]);
+  // the kit's other small choices (sort orders, sizes, views): short plain values only, never a name, a note or a code
+  const fbOpts = () => { const L = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), v = localStorage.getItem(k); if (/^sbx-[a-z0-9-]{1,24}$/.test(k) && !/tok|key|mail|code|auth|secret|pass|name|who|owner|user|seen|tour|-ad$|-at$/.test(k) && /^(true|false|\d{1,3}|[a-z]{1,10})$/.test(v || "")) L.push(k.slice(4) + " " + v); } } catch (_) {} return L.sort().join(", ").slice(0, 1200); };
+  // the form's "Turn it on": flip that one switch, reload like ⚙ Settings does, then ask if that fixed it (their words are kept for "Still broken")
+  const FB_BACK = "sbx-fb-back";
+  function fbFlip(d) {
+    const k = String(d.k || ""), pop = String(d.pop || ""), v = d.on === true;
+    if (pop) { if (!POP_KINDS.some((x) => x[0] === pop)) return; popMute(pop, false); }
+    else {
+      if (!FEATURES.some((x) => x[0] === k) || !featAvail(k)) return;
+      const next = Object.assign({}, FEAT); if (v === !OFF_TO_START.includes(k)) delete next[k]; else next[k] = v;
+      try { localStorage.setItem("sbx-features", JSON.stringify(next)); } catch (_) { return; }
+    }
+    try { sessionStorage.setItem(FB_BACK, JSON.stringify({ at: Date.now(), name: String(d.name || "").slice(0, 60), did: pop ? "unmuted" : v ? "on" : "off", draft: d.draft || null })); } catch (_) {}
+    setTimeout(() => location.reload(), 50);
+  }
+  function fbBack() {
+    let b = null; try { b = JSON.parse(sessionStorage.getItem(FB_BACK) || "null"); sessionStorage.removeItem(FB_BACK); } catch (_) {}
+    if (!b || Date.now() - b.at > 3e5) return;
+    popLite({ id: "sbx-fb-line", ms: 90000, art: '<span style="font-size:26px;line-height:1">🔎</span>', t: b.name + " is " + b.did, s: "Did that fix it? If so, you're all set.", b: "Still broken", go: () => fbOpen({ back: b.draft }) });
+  }
   function fbCtx() {
     const S = fbLs(FB_KEY), nm = myOwner() || S.name || "", own = [...ownIds()].map(Number), here = Number((/#\/team\/(\d+)/.exec(location.hash) || /[?&]team=(\d+)/.exec(location.search) || [])[1]) || 0;
-    let sw = {}; try { sw = JSON.parse(localStorage.getItem("sbx-features") || "{}") || {}; } catch (_) {}
     let store = false; try { store = !MOBILE && !TABLET && !DEFAULT_CLUBS.length && !(chrome.runtime.getManifest().permissions || []).includes("downloads"); } catch (_) {}
     if (nm && nm !== S.name) { S.name = nm; fbLs(FB_KEY, S); }
-    fbSay({ do: "ctx", name: nm, club: own.includes(here) ? here : own[0] || "", area: FB.o.area || fbArea(), topic: FB.o.topic || "", ty: FB.o.ty || "", open: FB.o.open || "", ss: on("supsug"), snap: fbCanSnap(), mine: S.mine || [], dot: !!S.dot,
-      from: { ed: store ? "store edition" : kitEdition().replace("Chrome extension", "computer download"), ver: fbVer(), page: location.href, title: document.title, win: innerWidth + " × " + innerHeight, look: (palGet().preset || "SmallBall") + (sbDark() ? ", dark" : ", light"), sw: Object.keys(sw).map((k) => k + (sw[k] ? " on" : " off")).join(", ") } });
+    fbSay({ do: "ctx", name: nm, club: own.includes(here) ? here : own[0] || "", area: FB.o.area || fbArea(), topic: FB.o.topic || "", ty: FB.o.ty || "", open: FB.o.open || "", ss: on("supsug"), snap: fbCanSnap(), mine: S.mine || [], dot: !!S.dot, set: fbSet(), pops: POP_KINDS.filter((x) => popsGet().mute.includes(x[0])), back: FB.o.back || null,
+      from: { ed: store ? "store edition" : kitEdition().replace("Chrome extension", "computer download"), ver: fbVer(), page: location.href, title: document.title, win: innerWidth + " × " + innerHeight, look: (palGet().preset || "SmallBall") + (sbDark() ? ", dark" : ", light"), opts: fbOpts() } });
   }
   const fbVer = () => { try { return chrome.runtime.getManifest().version; } catch (_) { return KIT_VERSION; } };
   addEventListener("message", (e) => {
@@ -27127,6 +27149,7 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
     else if (d.do === "sent") { const S = fbLs(FB_KEY); S.mine = [{ id: String(d.id), tok: String(d.tok) }].concat((S.mine || []).filter((x) => x.id !== d.id)).slice(0, 12); S.seen = S.seen || Date.now(); fbLs(FB_KEY, S); }
     else if (d.do === "seen") { const S = fbLs(FB_KEY); S.seen = Date.now(); S.dot = false; fbLs(FB_KEY, S); fbDot(); }
     else if (d.do === "ss") ssSet(d.on !== false);
+    else if (d.do === "flip") fbFlip(d);
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") fbClose(); });
   function fbDot() { const b = document.getElementById("sbx-fb-launch"), want = !!fbLs(FB_KEY).dot, d = b && b.querySelector(".sbx-fb-dot"); if (b && want && !d) b.insertAdjacentHTML("beforeend", '<i class="sbx-fb-dot" title="Slip answered"></i>'); else if (d && !want) d.remove(); }
@@ -27162,7 +27185,7 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
   }
   if (window.top === window) {
     if (!MOBILE) { fbPlace(); setInterval(fbPlace, 2000); addEventListener("scroll", fbPlace, { passive: true }); addEventListener("resize", fbPlace); }
-    setTimeout(fbCheck, 20000); setInterval(fbCheck, 3e5); setTimeout(ssTick, 40000); setInterval(ssTick, 3e5);
+    setTimeout(fbBack, 2500); setTimeout(fbCheck, 20000); setInterval(fbCheck, 3e5); setTimeout(ssTick, 40000); setInterval(ssTick, 3e5);
   }
 
   setTimeout(() => liveRefresh(true), 3000);
