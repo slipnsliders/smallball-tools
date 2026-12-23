@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.346.0
+// @version      1.347.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -489,7 +489,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.346.0";   // filled in by the build
+  const KIT_VERSION = "1.347.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4488,6 +4488,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.347.0", d: "Dec 23", items: ["🔎 <b>Feedback checks your settings while you type:</b> say something is missing and it looks at your own switches. \"Check this first: your 📈 Stat trends switch is off\", with a button to turn it on. If that wasn't it, press Still broken and your words are right where you left them.", "🎯 <b>So close!</b> is a new kind of feedback: really close, one tweak · good direction, but… · right idea, wrong spot.", "⚙ Your kit settings now go along with a report, so we can find the trouble faster. You see them before you send; notes and names are never in there."] },
     { v: "1.346.0", d: "Dec 23", mob: [], items: ["📊 <b>Team averages in the Standard Trainer too:</b> the 📊 Skill board on top now has a Team average row under the headings, like the Deluxe Trainer. It stays put while the men scroll, and your weakest skill is underlined. Pitching averages your pitchers only. The board also keeps your place now when it refreshes, instead of jumping back to the top."] },
     { v: "1.345.0", d: "Dec 23", k: "big", mob: ["📝 <b>Tell us what you think, in about a minute:</b> ☰ menu → 📝 Feedback. Pick 🐞 Something's broken, 💡 I have an idea or ⏪ Liked it better before. Your page, browser and kit version go along by themselves, and you see all of it before you send.", "🖼 <b>Show, don't tell:</b> add a screenshot, then circle the spot. You can cover anything private.", "✨ <b>If I could write a prompt to Claude…</b> tap a few choices and it writes the prompt for you.", "🦸 <b>Super Suggester (off to start):</b> turn it on in the kit's settings to get asked often about new things. 📬 Mine shows what Slip answered."], items: ["📝 <b>Tell us what you think, in about a minute:</b> the new 📝 Feedback button sits right beside 🧰 Club Kit. Pick 🐞 Something's broken, 💡 I have an idea or ⏪ Liked it better before. Your page, browser and kit version go along by themselves, and you see all of it before you send.", "📸 <b>Show, don't tell:</b> one press takes a picture of your screen, then you circle the spot. You can cover anything private, or paste or add your own picture.", "✨ <b>If I could write a prompt to Claude…</b> tap a few choices and it writes the prompt for you. Change any word you like.", "🦸 <b>Super Suggester (off to start):</b> turn it on in ⚙ → Pop-ups to get asked often about new things and spots we want to make better. 📬 Mine shows where each of your reports stands and what Slip answered."] },
     { v: "1.344.0", d: "Dec 23", mob: [], items: ["🔎 <b>Bigger text and chunky gold scroll bars</b> across the kit on computers and iPads. In both trainers the men's names, skills, station buttons, bests and boards are bigger. Everywhere else the small print is now at least 12 px, and every kit list gets the same wide gold bar."] },
@@ -27129,7 +27130,7 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
   function fbBack() {
     let b = null; try { b = JSON.parse(sessionStorage.getItem(FB_BACK) || "null"); sessionStorage.removeItem(FB_BACK); } catch (_) {}
     if (!b || Date.now() - b.at > 3e5) return;
-    popLite({ id: "sbx-fb-line", ms: 90000, art: '<span style="font-size:26px;line-height:1">🔎</span>', t: b.name + " is " + b.did, s: "Did that fix it? If so, you're all set.", b: "Still broken", go: () => fbOpen({ back: b.draft }) });
+    popLite({ id: "sbx-fb-line", ms: 90000, art: '<span style="font-size:26px;line-height:1">🔎</span>', t: (b.did === "unmuted" ? "Unmuted: " : "Switched " + b.did + ": ") + b.name, s: "Did that fix it? If so, you're all set.", b: "Still broken", go: () => fbOpen({ back: b.draft }) });
   }
   function fbCtx() {
     const S = fbLs(FB_KEY), nm = myOwner() || S.name || "", own = [...ownIds()].map(Number), here = Number((/#\/team\/(\d+)/.exec(location.hash) || /[?&]team=(\d+)/.exec(location.search) || [])[1]) || 0;

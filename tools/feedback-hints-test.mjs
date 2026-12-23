@@ -13,6 +13,7 @@ const T = [
   ["My box scores are gone", "bug", { box: 0 }, "box:off"], ["my box scores are gone", "bug", {}, ""], ["The stat trends disappeared from my club page", "bug", { stattrends: 0 }, "stattrends:off"],
   ["I can’t find the speed buttons on a game", "bug", { spdhide: 1 }, "spdhide:hides"], ["the trainer won't go full screen", "bug", {}, "nofs:hides"], ["My record is stuck, stats not updating", "bug", { freeze: 1 }, "freeze:hides"],
   ["The chat button is in the way", "bug", {}, "cchat:offer"], ["I wish it would chime when my box score is ready", "idea", {}, "boxding:off"], ["the standings jump when I press Season", "bug", {}, ""], ["Radio will not play any sound", "bug", { radio: 0 }, "radio:off"],
+  ["The standings page has no box scores, my box score button is gone", "bug", { box: 0 }, "box:off"], ["The standings are wrong and my game is not there", "bug", {}, ""], ["The trail of the camera looks odd", "bug", { trails: 0, cast: 0 }, ""], ["No sound when my box score is ready", "bug", {}, "boxding:off"],
   ["My guys hit no homers any more", "bug", {}, ""], ["The page is slow and the numbers look wrong", "bug", {}, ""], ["I pressed save and nothing happened", "bug", {}, ""], ["TP warning never came", "bug", {}, "tpalert:off"], ["the k korner only shows for the home team, not both", "idea", {}, "kboth:off"],
 ];
 for (const [t, ty, as, want] of T) { const r = H.find(t, ty, set(as), []); ok((r[0] ? r[0].id : "") === want, `"${t}" → ${want || "nothing"}`, r); }
