@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.378.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.378.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.378.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.378.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.379.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.379.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.379.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.379.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.50 |
@@ -15,7 +15,6 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- ⚡ **QuickDraw QuickTrain** (Club Kit): use your Quick Train, Batting Camp and Balance tickets without opening the trainer. Flip to a ticket, tap a team (favorites first, then the teams you Quick Train most), press Train, check it, then confirm. Nothing is used until you confirm, and a ticket is never sent twice.
 - 🎟 **Real tickets are easy to use now**: every card that's a real SmallBall ticket (tournament prizes, Santa Small, Lefty Santa, the Golden Deluxe Trainer, Stadium cards and donated Christmas tickets) has the same three buttons wherever you open it: Send it to my club, Gift it to another club (type the club number, see its name, say yes) or Keep it for later. The card then says it's on its way, and shows Sent once it is.
 - ⏳ **Waiting on you**: a new tab in My binder and a button on the Rip Dashboard, with a count. Real tickets first, then packs to rip, Hill items you haven't used and trade offers to answer.
 - 🧝 The elves now swap 4 men in each own-team Christmas pack (2 in a mix), so there's more to trade for.
@@ -126,6 +125,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📸 **Save a picture of a club's tracker (website):** a card with its rating, trips to 10★ and last 7 days, ready for Discord. The card is a scoreboard under the lights.
 - 🔝 **Tracker pages for the top clubs (website):** click any club on At the Top for its star history and trend, how long each rating lasts, its record at each rating, every trip to 10★ and a side-by-side with a rival. Press **This is my team** to keep yours at the top. Stars are now read about every 5 minutes. smallball.club/realstats/#/top
 - 🔝 **At the Top on Real Stats (website):** which clubs are at 10★ or close to it right now, every club's climb over the last 30 days, how long clubs stayed at 10★, and each time one moved in or out. smallball.club/realstats/#/top
+
+## December 24, 2026 (Club Kit 1.379.0: behind the scenes)
+- 🧪 Behind the scenes: a ticket test with its own switch, off to start. Nothing changes for you.
 
 ## December 24, 2026 (Club Kit 1.378.0: the Modern field is the Deluxe Trainer's field)
 - 🎨 **The Deluxe Trainer opens on the Modern field now**, on computers, iPads and phones: striped grass, a running track and a padded outfield wall. Cages, boards and men stay where they were. A note the first time has a **↩ Switch back** button, and 🎨 Modern field in ⚙️ DT settings (⚙️ More on phones) switches it any time. If you had already turned it off, it stays off.

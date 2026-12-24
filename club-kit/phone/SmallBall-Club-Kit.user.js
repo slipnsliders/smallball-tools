@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.378.0
+// @version      1.379.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -545,7 +545,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.378.0";   // filled in by the build
+  const KIT_VERSION = "1.379.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -703,7 +703,7 @@ const SBX_MOBILE = true;
     ["sbsnvids", "📺 SBSN videos on club pages: game recaps the SmallBall Sports Network made of a club's games, right on its page (off to start)"],
     ["sbsnout", "🙈 Keep my clubs out of SBSN videos: the network won't put recaps of your clubs' games on the website (your choice is sent for every club you own)"],
     ["sky", "🌤 Diamond in the Sky: when you rookie a man (a 🌱 Rookie or 🌟 Super Rookie ticket), the kit asks if you'd like to send his card up to smallball.club/sky/, a ballpark in the clouds for retired men. Only on your yes; turn this off to never be asked"],
-    ["tixinv", "🎟 Ticket inventory: a full page (🎟 Tickets beside SmallBall's club picker, and in the Master Team List) with every ticket on every club you own. Gift a ticket or donate it to the Prize Vault right there, one confirm each; Use opens that club's trainer"],
+    ["tixinv", "🎟 Ticket inventory: a full page (🎟 Tickets beside SmallBall's club picker, and in the Master Team List) with every ticket on every club you own. Gift a ticket or donate it to the Prize Vault right there, one confirm each; Use opens that club's trainer"], ["qdraw", "⚡ QuickDraw QuickTrain, a test (off to start): use Quick Train, Batting Camp and Balance tickets without opening the trainer. Pick a ticket and a team, press Train, check it, then Confirm. Needs 🎟 Ticket inventory on"],
     ["allclubs", "📋 Master Team List: a full page (in SmallBall's club picker, and a 📋 button beside it) with every club you own in one table: stars, TP, when each can train, good-match record and ProLeague status. Sort by any column"],
     ["gmsel", "🔁 Playing as switch on the Games page: click SmallBall's PLAYING AS card to switch to another of your clubs"],
     ["challas", "⚔️ Challenge as: on another club's page, a row of your clubs under SmallBall's matchup to switch who you play as without leaving the page (✓ same stars, ⏳ when each can play), and a 🧢 Playing as pill that follows you down the page"],
@@ -728,8 +728,8 @@ const SBX_MOBILE = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["coach", "cardmsg", "supsug", "sbsnask", "newlg", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
-  const OFF_TO_START = ["team05", "newlg", "newgm", "fanmode", "sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble", "tpalert", "grumpy", "supsug"];   // the few features that start off
+  const MOBILE_KEEP = ["coach", "cardmsg", "supsug", "sbsnask", "newlg", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "qdraw", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const OFF_TO_START = ["team05", "newlg", "newgm", "fanmode", "sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble", "tpalert", "grumpy", "supsug", "qdraw"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
   // 🔎 Big text and chunky gold scroll bars (Slip, Dec 23: "Big font and chunky scroll are great. Make that new for anywhere with
@@ -3325,7 +3325,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     }
     if (!d) {
       d = document.createElement("div"); d.id = "sbx-mdock";
-      d.innerHTML = '<button type="button" class="pill" title="Your clubs">🧢 Clubs <span>▴</span></button><div class="pan"><div class="hd"><b>🧢 Your clubs</b>' + (on("allclubs") ? '<a class="mtl" href="#/myclubs" title="Every club you own on one page">📋 Master Team List</a>' : "") + (on("tixinv") ? '<a class="mtl" href="#/tickets" title="Every ticket on every club you own">🎟 Ticket inventory</a><a class="mtl" href="#/tickets/quickdraw" data-qdopen="" title="Use your Quick Train tickets, one team after another">⚡ QuickDraw</a>' : "") + '<button type="button" class="min" title="Minimize">▾ Minimize</button></div><div class="body"></div></div>';
+      d.innerHTML = '<button type="button" class="pill" title="Your clubs">🧢 Clubs <span>▴</span></button><div class="pan"><div class="hd"><b>🧢 Your clubs</b>' + (on("allclubs") ? '<a class="mtl" href="#/myclubs" title="Every club you own on one page">📋 Master Team List</a>' : "") + (on("tixinv") ? '<a class="mtl" href="#/tickets" title="Every ticket on every club you own">🎟 Ticket inventory</a>' + (qdOn() ? '<a class="mtl" href="#/tickets/quickdraw" data-qdopen="" title="Use your Quick Train tickets, one team after another">⚡ QuickDraw</a>' : "") + '' : "") + '<button type="button" class="min" title="Minimize">▾ Minimize</button></div><div class="body"></div></div>';
       const set = (v) => { try { localStorage.setItem(MDOCK_KEY, v ? "1" : "0"); } catch (_) {} d.classList.toggle("open", v); };
       d.querySelector(".pill").onclick = () => set(true);
       d.querySelector(".min").onclick = () => set(false);
@@ -4436,7 +4436,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // Opened from the ⚙ menu. Feature switches need a page reload to take effect, so they wait for
   // "Save and reload"; the clubs list and the small options save as you change them.
   const SET_GROUPS = [
-    ["every", "🌐 Every page", "The top menu, the club bar, the bottom-left 🧰 Club Kit button and the bottom-right chips.", ["mysb", "mystart", "tabs", "selector", "allclubs", "tixinv", "alert", "totop", "explorer", "clans", "mdock", "cchat", "alerts", "radio", "skinbtn", "sbsn", "sbsnch", "sbsnask"]],
+    ["every", "🌐 Every page", "The top menu, the club bar, the bottom-left 🧰 Club Kit button and the bottom-right chips.", ["mysb", "mystart", "tabs", "selector", "allclubs", "tixinv", "qdraw", "alert", "totop", "explorer", "clans", "mdock", "cchat", "alerts", "radio", "skinbtn", "sbsn", "sbsnch", "sbsnask"]],
     ["clubpage", "🏠 Club page", "What shows on your own club's page and other clubs' pages.", ["dash", "season", "tier", "train", "notes", "teamtabs", "games", "stattrends", "sbsnvids", "sbsnout", "pog", "nohit", "daylead", "achtidy", "parks", "opps", "compare", "recap", "plmove", "challas", "scout"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["sqcards", "squadtp", "squadview", "mood", "grades", "hotcold", "pitching", "ptags", "builder", "optimizer", "rotate"]],
     ["lists", "📋 Games, Season & Explorer", "SmallBall's Games page, Season page and Team Explorer.", ["newlg", "newgm", "gamedue", "gamestabs", "seasontabs", "gmsel", "dlgclub", "plscout", "plhq", "gstars", "leagues", "livebar", "newclub", "explook"]],
@@ -4699,6 +4699,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.379.0", d: "Dec 24", k: "small", items: ["🧪 Behind the scenes: a ticket test with its own switch, off to start. Nothing changes for you."] },
     { v: "1.378.0", d: "Dec 24", k: "big", t: "🎨 Modern Deluxe Trainer field", items: ["🎨 <b>The Deluxe Trainer opens on the Modern field now:</b> striped grass, a running track and a padded outfield wall. Cages, boards and men are right where they were, and nothing about training changed. Like the old field better? Press <b>↩ Switch back</b> on the note when the trainer opens, or turn off 🎨 Modern field in ⚙️ DT settings any time. If you had already switched it off, it stays off."], mob: ["🎨 <b>The Deluxe Trainer opens on the Modern field now:</b> striped grass, a running track and a padded outfield wall. Cages, boards and men are right where they were, and nothing about training changed. Like the old field better? Press <b>↩ Switch back</b> on the note when the trainer opens, or turn off 🎨 Modern field in ⚙️ More on a phone, ⚙️ DT settings on an iPad, any time. If you had already switched it off, it stays off."] },
     { v: "1.377.1", d: "Dec 24", k: "fix", items: ["🧢 Your coach waits until your club's name has loaded before using it, instead of saying \"this club\"."] },
     { v: "1.377.0", d: "Dec 24", k: "big", items: ["🧢 <b>Put a coach in your trainer.</b> Pick one of eight SBSN characters to cheer your men on: Hoss is the old-school skipper, Dottie Mae is tough love, Synthia is kind and proud, Gary is deadpan. Each has a pack of lines ready to go.", "💬 <b>Feed them your own lines.</b> Add your man's name with one tap, pick the moment (a homer, a skill gain, low on TP), and change or take out any line in the pack. Rename the coach too.", "🔇 The coach stands off the field, only encourages, and never tells you how to train. Talk a little, normal or a lot, or ✕ for no coach. 😤 Grumpy Mode sends the coach home. Your lines stay on your device.", "👉 On a computer, press 🧢 Pick a coach beside the field in the Deluxe or Standard Trainer. On a phone or iPad it's in the trainer's settings."], mob: ["🧢 <b>Put a coach in your trainer.</b> Pick one of eight SBSN characters to cheer your men on, each with a pack of lines ready to go. In the trainer, open the settings and tap 🧢 Coach.", "💬 <b>Feed them your own lines:</b> your man's name, your moment (a homer, a skill gain, low on TP), your words. Change or take out any line in the pack.", "🔇 The coach stands off the field and only encourages. Talk a little, normal or a lot, or pick No coach. 😤 Grumpy Mode sends the coach home. Your lines stay on your device."] },
@@ -24557,7 +24558,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     const chip = (k, t, n) => '<button type="button" data-txf="' + esc(k) + '" class="' + (TX.f === k ? "on" : "") + '">' + t + "<b>" + n + "</b></button>";
     let h = '<div class="tx-top"><h1>🎟 Ticket inventory<small>Every ticket on every club you own. Tap a line to see which clubs have it, then tap a club to 🎁 gift, 🏦 donate or 🏋️ use it (nothing is sent until you confirm).</small></h1>' +
       '<span class="st">' + (TX.busy ? "Reading " + loaded + " of " + ids.length + " clubs…" : TX.at ? "Updated " + new Date(TX.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "") + "</span>" +
-      (on("allclubs") ? '<a href="#/myclubs">📋 Master Team List</a>' : "") + '<button type="button" class="tx-rf" data-qdopen="">⚡ QuickDraw QuickTrain</button><button type="button" class="tx-rf" data-txr="1">↻ Refresh</button></div>';
+      (on("allclubs") ? '<a href="#/myclubs">📋 Master Team List</a>' : "") + (qdOn() ? '<button type="button" class="tx-rf" data-qdopen="">⚡ QuickDraw QuickTrain</button>' : "") + '<button type="button" class="tx-rf" data-txr="1">↻ Refresh</button></div>';
     // 🏦 Prize Vault reminder (Slip, Dec 16: "Inventory would be a good spot to remind and make it easy"): 🏦 Donate a ticket
     // puts the page in donate mode, so the next ticket tapped opens the Donate confirm straight away. ✕ hides the banner.
     if (localStorage.getItem("sbx-tx-vault-x") !== "1") h += '<div class="tx-vault' + (TX.dm ? " on" : "") + '"><span class="ic">🏦</span><span class="tx"><b>' + (TX.dm ? "Tap the ticket you want to donate" : "Spare ticket? Donate it to the Prize Vault") + "</b><small>" + (TX.dm ? "It opens the 🏦 Donate box (nothing is sent until you confirm)." : "Club #" + TX_VAULT + " · every ticket goes to a tournament or league winner.") + '</small></span><button type="button" class="b" data-txdm="1">' + (TX.dm ? "Cancel" : "🏦 Donate a ticket") + '</button><a href="https://smallball.club/vault/" target="_blank" rel="noopener">What\'s in the vault ›</a>' + (TX.dm ? "" : '<button type="button" class="x" data-txvx="1" title="Hide this reminder">✕</button>') + "</div>";
@@ -24616,7 +24617,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     const ov = sbxModal(esc(txIcon(t) + " " + txName(t)), '<p><b>' + esc(txClub(id)) + "</b> (#" + id + ") has " + L.length + (L.length > 1 ? " of these" : "") + '.</p><p class="muted" style="margin-top:-4px">' + esc(txWhat(t)) + "</p>" +
       (L.some((x) => x.gift_from_name) ? '<p class="muted">🎁 from ' + esc([...new Set(L.map((x) => x.gift_from_name).filter(Boolean))].join(", ")) + "</p>" : "") +
       '<div class="acts tx-pa">' + (tray ? '<a class="b go" href="/training?team=' + id + '&sbxst=1">Open in SmallBall\'s tray</a>' :
-        (L.length > 1 ? '<button class="b" type="button" data-pa="bulk" title="Gift or donate all ' + L.length + ' from this club (two confirms first)">📦 Send all ' + L.length + "</button>" : "") + '<button class="b" type="button" data-pa="gift">🎁 Gift</button><button class="b" type="button" data-pa="vault" title="Give it to the Prize Vault (club #' + TX_VAULT + ')">🏦 Donate</button><button class="b" type="button" data-pa="drop">📣 Drop in chat</button><a class="b go" href="/training?team=' + id + '&sbxst=1" title="Use it in SmallBall\'s tray in this club\'s Standard trainer">🏋️ Use in trainer</a>' + (qdKindOf(t) && String(id) !== String(TX_VAULT) ? '<button class="b go" type="button" data-qdopen="' + id + '" data-qdkind="' + esc(qdKindOf(t)) + '">⚡ QuickDraw</button>' : "")) + "</div>");
+        (L.length > 1 ? '<button class="b" type="button" data-pa="bulk" title="Gift or donate all ' + L.length + ' from this club (two confirms first)">📦 Send all ' + L.length + "</button>" : "") + '<button class="b" type="button" data-pa="gift">🎁 Gift</button><button class="b" type="button" data-pa="vault" title="Give it to the Prize Vault (club #' + TX_VAULT + ')">🏦 Donate</button><button class="b" type="button" data-pa="drop">📣 Drop in chat</button><a class="b go" href="/training?team=' + id + '&sbxst=1" title="Use it in SmallBall\'s tray in this club\'s Standard trainer">🏋️ Use in trainer</a>' + (qdOn() && qdKindOf(t) && String(id) !== String(TX_VAULT) ? '<button class="b go" type="button" data-qdopen="' + id + '" data-qdkind="' + esc(qdKindOf(t)) + '">⚡ QuickDraw</button>' : "")) + "</div>");
     ov.querySelector(".box").addEventListener("click", (e) => { const b = e.target.closest("[data-pa]"); if (!b) return; if (b.dataset.pa === "bulk") txBulk(L.map((x) => [id, x]), txIcon(t) + " " + txName(t)); else txAct(b.dataset.pa, id, t); });
   }
   // 📦 Send all (Slip, Dec 13: "have a double confirm on sending all if sending somewhere"). Gift or donate every ticket
@@ -24788,8 +24789,10 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     if (age) d = await profileOf(id, age); else { delete GJP[u]; delete PROF[id]; d = await getJSON(u, true); }   // 0 = straight from SmallBall, no copy kept from a moment ago
      return (QD.tp[id] = d && d.team_tp != null ? qdPct(d) : null);
   }
+  // Benton, Dec 24: "Push QuickDraw quietly public and I'll let someone test". Its own switch, off to start, until a real ticket has gone through.
+  const qdOn = () => on("tixinv") && on("qdraw");
   async function qdOpen(team, kind) {
-    if (!on("tixinv") || QD.busy) return;
+    if (!qdOn() || QD.busy) return;
     QD.sel = team ? String(team) : ""; QD.msg = ""; QD.ask = null; QD.done = null; if (kind) QD.k = kind;
     const ov = sbxModal("⚡ QuickDraw QuickTrain", '<div data-qd></div>', true); ov.dataset.qd = "1"; qdCss();
     ov.addEventListener("click", (e) => {
@@ -24968,7 +24971,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     const c = TX.inv[id]; if ((!c || Date.now() - c.at > 300000) && !TX.fl) { TX.fl = true; txLoadOne(id).finally(() => { TX.fl = false; mountInvFold(); }); }
     const n = c && c.t ? c.t.length : null;
     const html = '<button type="button" data-ifo="1" aria-expanded="' + open + '">' + (open ? "▾ Hide tickets" : "🎟 " + (n == null ? "Tickets" : n + " ticket" + (n === 1 ? "" : "s")) + " in this club's tray <b>▸ Show</b>") + "</button>" +
-      '<a href="#/tickets" data-qdopen="' + id + '" title="Quick Train this team right here">⚡ QuickDraw</a><a href="#/tickets" title="Every ticket on every club you own">🎟 All clubs ›</a>';
+      (qdOn() ? '<a href="#/tickets" data-qdopen="' + id + '" title="Quick Train this team right here">⚡ QuickDraw</a>' : "") + '<a href="#/tickets" title="Every ticket on every club you own">🎟 All clubs ›</a>';
     if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = html; }
     const want = open ? "" : "none"; if (card.style.display !== want) card.style.display = want; card.dataset.sbxfold = "1";
     if (!document.getElementById("sbx-invfold-css")) { const st = document.createElement("style"); st.id = "sbx-invfold-css";
@@ -25004,6 +25007,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     const hd = document.querySelector("#inv .inv-head"); if (!hd || hd.querySelector("#sbx-tixlink")) return;
     const a = document.createElement("a"); a.id = "sbx-tixlink"; a.href = "/#/tickets"; a.textContent = "🎟 Ticket inventory ›"; a.title = "Club Kit: every ticket on every club you own, on one page";
     hd.appendChild(a);
+    if (!qdOn()) return;
     const q = document.createElement("a"); q.id = "sbx-qdlink"; q.href = "/#/tickets/quickdraw"; q.textContent = "⚡ QuickDraw QuickTrain ›"; q.title = "Club Kit: leave the trainer and use your Quick Trains on any of your teams"; q.style.cssText = "flex:1 0 100%;order:10;font:700 11px system-ui,sans-serif;color:var(--blue,#2b6cb0);text-decoration:none"; hd.appendChild(q);
   }
   setInterval(() => { try { if (!document.hidden) { mountTixPick(); mountTixLink(); } } catch (_) {} }, 2000); setTimeout(() => { try { mountTixPick(); mountTixLink(); } catch (_) {} }, 900);
@@ -25187,7 +25191,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     else if (k === "season") h = SSECS.filter(([g]) => g !== "all").map(([g, l]) => it("ssec:" + g, l.split(" ")[0], g === "pro" ? "ProLeague rankings" : g === "lists" ? "Star Lists" : l.slice(l.indexOf(" ") + 1))).join("") + (on("plhq") ? "<hr>" + it("plhq", "⭐", "Pro League HQ") : "");
     else if (k === "training") { if (!F.own.length) return { h: "", F };
       h = it("plan", "📋", "ClipBoard") + it("log", "📜", "Training Log") + (phone ? "" : '<div class="tq-sub">' + it("trainhere", "🏋️", "Train", '<span class="tq-r">›</span>') + '<div class="tq-fly">') + '<div class="tq-hd">' + (phone ? "🏋️ " : "") + "Train a " + (F.fav.length ? "favorite" : "club") + "</div>" + F.list.map((id) => club(id, "train")).join("") +
-        (on("allclubs") ? (phone ? "" : "<hr>") + '<a class="tq-mtl" href="#/myclubs">📋 All my clubs ›</a>' : "") + (phone ? "" : "</div></div>") + (on("tixinv") ? '<a href="#/tickets/quickdraw" data-qdopen=""><span class="tq-ic">⚡</span><span class="tq-nm">QuickDraw QuickTrain</span></a>' : "") + it("lineup", "🧩", "Lineup Builder") + (lcOn() ? it("lcard", "🧢", "Lineup card", badge(lcOff())) : ""); }
+        (on("allclubs") ? (phone ? "" : "<hr>") + '<a class="tq-mtl" href="#/myclubs">📋 All my clubs ›</a>' : "") + (phone ? "" : "</div></div>") + (qdOn() ? '<a href="#/tickets/quickdraw" data-qdopen=""><span class="tq-ic">⚡</span><span class="tq-nm">QuickDraw QuickTrain</span></a>' : "") + it("lineup", "🧩", "Lineup Builder") + (lcOn() ? it("lcard", "🧢", "Lineup card", badge(lcOff())) : ""); }
     else if (k === "community") { const fo = [...document.querySelectorAll("#nav a")].find((x) => /^forums$/i.test(x.textContent.trim()));
       h = it("chat", "💬", "Chat") + it("pm", "✉️", "Messages", badge(PM.unread, true)) +
         (on("sbsnch") ? '<a href="#/sbsn"><span class="tq-ic">📺</span><span class="tq-nm">Community Watch-a-Long</span><span class="tq-tp">Channel</span></a>' : "") +
@@ -27899,7 +27903,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       : '<div class="e">Add your clubs in ⚙ Club Kit settings.</div>';
     if (isTrainer() && ids.length) p.insertAdjacentHTML("afterbegin", '<div class="e">🏋️ Tap a club to open its trainer</div>');
     else if (on("allclubs")) p.insertAdjacentHTML("beforeend", '<a class="mtl" href="#/myclubs">📋 Master Team List</a>');
-    if (!isTrainer() && on("tixinv")) p.insertAdjacentHTML("beforeend", '<a class="mtl" href="#/tickets">🎟 Ticket inventory</a><a class="mtl" href="#/tickets/quickdraw" data-qdopen="">⚡ QuickDraw QuickTrain</a>');
+    if (!isTrainer() && on("tixinv")) p.insertAdjacentHTML("beforeend", '<a class="mtl" href="#/tickets">🎟 Ticket inventory</a>' + (qdOn() ? '<a class="mtl" href="#/tickets/quickdraw" data-qdopen="">⚡ QuickDraw QuickTrain</a>' : ""));
     bar.dataset.k = ""; mountTbar();
   }
   if (TABLET || (MOBILE && isTrainer())) {

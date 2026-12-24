@@ -44,6 +44,9 @@ const tap = async (s, w = 200) => { await p.click("#sbx-modal " + s); await p.wa
 const go = async (w) => { await tap("[data-qdgo]", 1700); await tap("[data-qdyes]", w); };
 const more = async () => { if (await p.$("#sbx-modal [data-qdnext]")) await tap("[data-qdnext]"); if (!(await p.$('#sbx-modal [data-qdt="102"]'))) await tap("[data-qdm]", 900); };
 await open(); let s = await st();
+ok(!s && (await p.evaluate(() => { const n = document.querySelectorAll("[data-qdopen]").length, b = document.createElement("a"); b.dataset.qdopen = "101"; document.body.append(b); b.click(); b.remove(); return n + document.querySelectorAll("#sbx-modal[data-qd]").length; })) === 0, "off to start: no buttons, and its address opens nothing", s);
+await p.evaluate(() => { const F = JSON.parse(localStorage.getItem("sbx-features") || "{}"); F.qdraw = true; localStorage.setItem("sbx-features", JSON.stringify(F)); });
+await open(); s = await st();
 ok(s && /Pitching/.test(s.k) && /You have 3/.test(s.k), "opens on Pitching with 3 tickets", s);
 ok(s && s.h.some((x) => /most/.test(x)) && s.t.some((x) => /Late Shift/.test(x)), "the teams you Quick Train most are listed", s && [s.h, s.t]);
 { const w = await p.evaluate(() => { const r = document.querySelector("#sbx-modal .box").getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), document.documentElement.clientWidth]; }); ok(w[0] >= 0 && w[1] <= w[2], "the box fits the screen", w); }
