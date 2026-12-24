@@ -46,13 +46,13 @@ review, so the banner would nag store users about a version they can't get yet).
 >
 > • Club dashboard, quick club tabs and star tracking
 > • Squad stats, Player of the game, box score tools and Team trends
-> • Lineup Builder (fills SmallBall's form; you press Save)
+> • Lineup Builder and lineup card (your own rules; a lineup is saved only when you press the button)
 > • Trainer helpers such as Don't Chase Balls and Fit to my screen, all off until you turn them on
 > • SmallBall Radio: Mack and Dewey call your games and practice
 > • Hold the Hill and SmallBall Tournament Central cards
 > • Stadium skins and club logos
 >
-> It never plays games, buys anything or saves anything for you. Settings stay in your browser.
+> It never plays games or buys anything, and it never saves a lineup unless you press the button. Settings stay in your browser.
 > Website: https://slipnsliders.github.io/smallball-tools/club-kit/
 **Category:** Fun (Chrome) / Entertainment (Edge) / Games & Entertainment (Firefox)
 **Privacy policy URL:** https://slipnsliders.github.io/smallball-tools/privacy/

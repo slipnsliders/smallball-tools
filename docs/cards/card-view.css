@@ -186,3 +186,8 @@
 .cc.leg.par-glizzy .lg-in::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;mix-blend-mode:color-dodge;opacity:.22;background:repeating-linear-gradient(115deg,rgba(255,60,40,0) 0 14px,rgba(255,210,31,.55) 18px,rgba(255,60,40,0) 24px)}
 .cc.leg.par-glizzy .lg-nm{color:#fff36b;text-shadow:0 2px 0 #7a1800,0 0 14px #ff7a00}
 @media (prefers-reduced-motion: reduce){.cc.leg.par-glizzy{animation:none}}
+/* 📝 Feedback Crew: a photo taped to a page of scorekeeper's paper, dark ink on cream, in a pencil-yellow frame */
+.cc.leg.fbk{background:repeating-linear-gradient(135deg,#f2b705 0 14px,#ffd84d 14px 20px,#d99a00 20px 24px)}
+.fbk .lg-in.art{background:var(--img) center top/100% 100%;color:#0e1b33;padding:9px 14px 8px 28px}.fbk .lg-set{background:#0e1b33;color:#ffe066;box-shadow:none;margin-left:-14px}
+.fbk .lg-sp{flex:none;height:181px}.fbk .lg-when{color:#a30d24;font-size:12px;letter-spacing:.6px}
+.fbk .lg-nm{color:#0e1b33;text-shadow:none;font-size:23px;margin:2px 0 4px}.fbk .lg-line{color:#22304f;font-size:13.5px;font-weight:600}.fbk .lg-tag{background:#0e1b33;color:#fff;margin-top:6px}.fbk .lg-ft{color:#4b4a45}

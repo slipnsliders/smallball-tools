@@ -79,3 +79,6 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:8px 0 0}dt{fo
 .ed .chips button.on{background:var(--gold);border-color:var(--gold)}
 @media(max-width:520px){.pick:not(.set){grid-template-columns:1fr}.pick:not(.set) button{display:grid;grid-template-columns:56px 1fr;text-align:left;justify-items:start;padding:14px;column-gap:10px}.pick:not(.set) button i{grid-row:span 2}.pick.set button b{font-size:12.5px;line-height:1.05}.pick.set button i{display:none}.two{grid-template-columns:1fr}.hero{gap:10px;padding:14px 12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* 🃏 which cards do you like most (cards/likes.js): a short form when that's the question */
+.lkp{margin:0 0 10px;color:var(--soft)}body[data-lk] #quick,body[data-lk] #magic,body[data-lk] #pixs,body[data-lk] #areas{display:none}
+.sbk-lk button[hidden]{display:none}#lkm i{display:grid;place-items:center;font-size:30px;background:#e9dfc0}

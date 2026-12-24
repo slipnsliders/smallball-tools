@@ -2,7 +2,7 @@
 // don't miss'): real tickets to send or gift, packs to rip, Hill items to use and trade offers to answer. The rules for the first three are
 // waiting.mjs. The last count is kept in this browser (sbx-cards-todo = { n, prizes, offers, at }) and announced as the window event
 // "sbx-todo", so the cards bar or any page can show it.
-import { waiting } from "./waiting.mjs?v=4";
+import { waiting } from "./waiting.mjs?v=5";
 import { RELAY } from "./trades.mjs?v=4";
 const KEY = "sbx-cards-todo", API = "https://smallball-bot.bamafan425.workers.dev/cards";
 const me = () => { try { return JSON.parse(localStorage.getItem("sbx-alerts-me") || "null"); } catch (_) { return null; } };

@@ -10,7 +10,7 @@ export function waiting(M) {
   if (M.spkS && !(M.spk || {})[M.spkS] && now >= M.spkAt && now < M.spkAt + 30 * 864e5) L.push("Season " + M.spkS + " pack");
   if (live && !M.drama && clubs) L.push("Drama Gift");
   if (live) (M.minis || []).forEach((t) => L.push(t.name + " mini pack"));
-  if ((M.fbp || []).length) L.push(M.fbp.length > 1 ? M.fbp.length + " feedback mini packs" : "feedback mini pack");
+  if ((M.fbp || []).length) L.push(M.fbp.length > 1 ? M.fbp.length + " feedback packs" : M.fbp[0].a === "cards" ? "Card Critic pack" : "feedback mini pack");
   const cards = M.cards || [], prizes = cards.filter((c) => c.g === "tk" && !((M.tk || {})[c.tkid] || {}).red).length + GIFT.filter((g) => M[g] && !M[g].red).length, items = cards.filter((c) => c.kind === "hitem" && c.hi && !c.used).length, n = L.length - (xmas ? 1 : 0) + xmas + Math.max(0, (M.fbp || []).length - 1);
   return {
     packs: L, n,
