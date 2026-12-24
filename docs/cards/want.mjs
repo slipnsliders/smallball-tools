@@ -5,7 +5,7 @@
 //   fromSet(c, set)        a checklist card (sets.json) as the same card a pack would hold
 // Who has it comes from the trading relay (GET /trade?club=), so binders that only take asks for cards they put up stay out of it.
 // Wanted cards are remembered on this device (localStorage sbx-card-wants) and looked up again when a card page opens.
-import { esc, cardHtml, smoothIn, PAR, PRETTY } from "./card-view.mjs?v=14";
+import { esc, cardHtml, smoothIn, PAR, PRETTY } from "./card-view.mjs?v=15";
 import { RELAY, tradeId, whoHas } from "./trades.mjs?v=4";
 
 const HOME = "https://smallball.club/cards/", KEY = "sbx-card-wants", MAX = 30;
@@ -123,7 +123,7 @@ function dlg() {
 // the card itself, in a shadow root: the checklist and the real cards both use .cc
 function pic(m) {
   const el = document.createElement("div"), S = el.attachShadow({ mode: "open" }); el.className = "cwt-cd"; el.setAttribute("aria-hidden", "true");
-  S.innerHTML = `<link rel="stylesheet" href="${new URL("card-view.css?v=9", import.meta.url).href}"><style>*{box-sizing:border-box}.p{width:280px;height:402px;transform:scale(.4);transform-origin:0 0;color:#fff}</style><div class="p">${cardHtml(m, m.club || { n: "", t: 0 })}</div>`; smoothIn(S); return el;
+  S.innerHTML = `<link rel="stylesheet" href="${new URL("card-view.css?v=10", import.meta.url).href}"><style>*{box-sizing:border-box}.p{width:280px;height:402px;transform:scale(.4);transform-origin:0 0;color:#fff}</style><div class="p">${cardHtml(m, m.club || { n: "", t: 0 })}</div>`; smoothIn(S); return el;
 }
 const slim = (m) => { const c = Object.assign({}, m); ["best", "b", "cr", "tags"].forEach((k) => delete c[k]); return c; };
 const label = (m) => (special(m) ? m.n : `${m.n} (${m.club.n})`);

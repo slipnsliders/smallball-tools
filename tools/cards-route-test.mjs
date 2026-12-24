@@ -347,6 +347,17 @@ if (BOX && xmasOpen) {
   BOX.all["nums"].o.S.put("c:home:33472", ["aaaaaaaaaaaa", "bbbbbbbbbbbb"]); const h1 = await go({ do: "xmas", email: "x", k: "newmail", club: "33472" }), h2 = await go({ do: "career", email: "x", k: "newmail", club: "33472" }), h3 = await go({ do: "legends", email: "x", k: "good" });
   ok(!h1.ok && h1.home && !h2.ok && h2.home && !h3.home, "🏠 a third sign-in for one club gets no free packs; binders already playing keep theirs (" + h1.error + ")");
 }
+// 🎭 a man you already have comes as a variant you don't have of him yet; the first copy stays plain; only the card showing a number carries it
+if (BOX && xmasOpen) {
+  const VA = ["vint", "mod", "best", "worst", "five", "comic", "night", "mile"], all = Object.keys(store).filter((k) => /^cards:[0-9a-f]{12}$/.test(k)).map((k) => JSON.parse(store[k])), man = (c) => !c.kind && !c.car && !c.tf && !c.elf && c.id;
+  let rep = 0, bad = 0, plain2 = 0, heavy = 0; const used = {};
+  for (const B of all.filter((b) => b.va1)) { const by = {}; for (const c of B.cards.filter(man)) { (by[c.id] = by[c.id] || []).push(c); if ((c.wg || c.l5) && c.mint < 900000) heavy++; if (c.va) { used[c.va] = (used[c.va] || 0) + 1; if (["worst", "five", "mile"].includes(c.va) !== !!c.vn || (c.va === "best" && !c.best)) bad++; } }
+    for (const L of Object.values(by)) { const v = L.filter((c) => !["one", "star", "hawt"].includes(c.par)).map((c) => c.va || ""); rep += Math.max(0, v.length - 1); if (v.length <= 4 && new Set(v).size !== v.length) plain2++; } }
+  ok(rep > 100 && !bad && !plain2 && !heavy && VA.every((v) => used[v]), "🎭 " + rep + " repeats across the binders, all different looks of the man (" + VA.map((v) => v + " " + used[v]).join(", ") + ")" + (plain2 ? " · " + plain2 + " same twice" : "") + (bad ? " · " + bad + " without their number" : "") + (heavy ? " · " + heavy + " carry extra numbers" : ""));
+  const me = await go({ do: "me", email: "x", k: "two" }), kb = "cards:" + me.id, B = JSON.parse(store[kb]), c0 = B.cards.filter((c) => man(c) && !c.va && !c.par)[0]; delete B.va1; B.cards.push(...[1, 2].map((i) => ({ ...c0, mint: 990000 + i }))); store[kb] = JSON.stringify(B);
+  const m2 = await go({ do: "me", email: "x", k: "two" }), L = m2.cards.filter((c) => c.id === c0.id), m3 = await go({ do: "me", email: "x", k: "two" });
+  ok(m2.cards.length === B.cards.length && !L[0].va && new Set(L.map((c) => c.va || "")).size === L.length && JSON.stringify(m2.cards) === JSON.stringify(m3.cards), "🎭 repeats already in a binder turn into variants once, same cards, same numbers (" + L.map((c) => c.va || "plain").join(", ") + ")");
+}
 // 📅 season-change pack: refused before Season 486 is over; after it, a mix of your clubs' men with 486 numbers + 486 moments, once
 { const sp = await go({ do: "season", email: "x", k: "hill2" });
   if (Date.now() < Date.parse("2027-01-02T05:00:00Z")) ok(!sp.ok && /Season 486/.test(sp.error), "📅 Season 486 pack waits for the season to end (" + sp.error + ")");

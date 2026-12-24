@@ -3,7 +3,7 @@
 //   openCard(m, { mine, extra })   m = the card. mine: it's in my own binder. extra(el) may add the page's own buttons to el
 // History, reactions and comments come from the trading relay (GET /trade?card=<id>, POST do:'rx', do:'post' t:'say'). Until the relay
 // answers with them those parts stay away and everything else works. #card=<id> on any of these pages opens that card (the share link).
-import { esc, cardHtml, backHtml, smoothIn, fitBack, FRAME, PRETTY, PAR } from "./card-view.mjs?v=14";
+import { esc, cardHtml, backHtml, smoothIn, fitBack, FRAME, PRETTY, PAR } from "./card-view.mjs?v=15";
 import { RELAY, tradeId } from "./trades.mjs?v=4";
 import { canWant, holders, account, openWant } from "./want.mjs?v=2";
 
@@ -58,7 +58,7 @@ function dlg() {
 function flip(first) {
   if (!first) X.flip = !X.flip; const m = X.m, club = m.club || { n: "", t: 0, st: 0 }, F = FRAME(club.st || 0), el = $(".cvw-cd"), S = el.firstElementChild.shadowRoot || el.firstElementChild.attachShadow({ mode: "open" });
   const w = innerWidth <= 760 ? 244 : 300;
-  S.innerHTML = `<link rel="stylesheet" href="${new URL("card-view.css?v=9", import.meta.url).href}"><style>*{box-sizing:border-box}.p{width:280px;height:402px;transform:scale(${w / 280});transform-origin:0 0;color:#fff;text-align:left;font:400 16px/1.4 Inter,system-ui,sans-serif;--f1:${F[0]};--f2:${F[1]}}</style><div class="p">${X.flip ? backHtml(m, club) : cardHtml(m, club)}</div>`;
+  S.innerHTML = `<link rel="stylesheet" href="${new URL("card-view.css?v=10", import.meta.url).href}"><style>*{box-sizing:border-box}.p{width:280px;height:402px;transform:scale(${w / 280});transform-origin:0 0;color:#fff;text-align:left;font:400 16px/1.4 Inter,system-ui,sans-serif;--f1:${F[0]};--f2:${F[1]}}</style><div class="p">${X.flip ? backHtml(m, club) : cardHtml(m, club)}</div>`;
   const fit = () => fitBack(S); smoothIn(S); fit(); const l = S.querySelector("link"); if (l) l.onload = fit; S.querySelectorAll("a").forEach((a) => a.addEventListener("click", (e) => e.stopPropagation()));
 }
 const act = (href, t, cls = "") => `<a class="cvw-b ${cls}" href="${esc(href)}">${t}</a>`, btn = (d, t, cls = "") => `<button type="button" class="cvw-b ${cls}" data-cv="${d}">${t}</button>`;

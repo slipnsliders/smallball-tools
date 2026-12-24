@@ -78,6 +78,14 @@ function mkMan(id, v, rows, clubs, old) {
     man.best = { g: bg[C.g], vs: on(bg[C.o]), home: bg[C.home] ? 1 : 0,
       t: pit ? `${Math.round(bg[C.ip])} IP, ${bg[C.ka]} K, ${bg[C.ra]} R`
              : `${bg[C.h]}-for-${bg[C.ab]}` + (bg[C.hr] ? `, ${bg[C.hr]} HR` : '') + (bg[C.rbi] ? `, ${bg[C.rbi]} RBI` : '') + (bg[C.bb] ? `, ${bg[C.bb]} BB` : '') };
+    // 🎭 for the variant cards (Benton, Dec 24: "Vintage, modern, worst game best game etc"): his worst game (at least 3 at-bats or
+    // 3 innings) from the same pool as the best one, and his newest 5 games, always from the season being played
+    const txt = (h, ab, hr, rbi, bb, k) => `${h}-for-${ab}` + (hr ? `, ${hr} HR` : '') + (rbi ? `, ${rbi} RBI` : '') + (bb ? `, ${bb} BB` : '') + (k ? `, ${k} K` : '');
+    const played = use.filter(r => (pit ? r[C.ip] >= 3 : r[C.ab] >= 3) && r !== bg), bad = r => pit ? r[C.ra] * 3 - r[C.ka] : r[C.k] * 0.7 + r[C.ab] * 0.3 - score(r) * 3;
+    if (played.length >= 2) { const w = played.reduce((a, r) => bad(r) > bad(a) ? r : a, played[0]);
+      man.wg = { g: w[C.g], vs: on(w[C.o]), home: w[C.home] ? 1 : 0, t: pit ? `${Math.round(w[C.ip])} IP, ${w[C.ra]} R, ${w[C.ka]} K` : txt(w[C.h], w[C.ab], w[C.hr], w[C.rbi], 0, w[C.k]) }; }
+    if (rows.length >= 5) { const L = rows.slice().sort((a, b) => a[C.g] - b[C.g]).slice(-5), sum = k => L.reduce((a, r) => a + (+r[C[k]] || 0), 0);
+      man._l5 = [sum('ab') ? txt(sum('h'), sum('ab'), sum('hr'), sum('rbi'), 0, 0) : '', sum('ip') ? `${Math.round(sum('ip'))} IP, ${sum('ka')} K, ${sum('ra')} R` : '']; }
     // pack order + holo: the man who did the most for the club (pitchers by K and runs kept down, hitters by OPS × games)
     man.v = pit ? mAll.g * (mAll.ka / Math.max(1, mAll.ip)) * 9 / Math.max(1, mAll.ra9 || 9) : mAll.g * (mAll.ops || 0);
     return man;
@@ -87,7 +95,7 @@ function mkMan(id, v, rows, clubs, old) {
 // tiles from STAT_SEASON when he played 3+ counted games in it (Centennial Field's walk games included)
 let nStat = 0;
 const useStat = (m) => { const o = statOf && statOf[m.id]; if (!o) return m; nStat++;
-  for (const k of ['g', 'gm', 'ga', 's', 'b', 'best', 'ss', 'st', 'stn', 'cx']) if (o[k] != null) m[k] = o[k]; else delete m[k];
+  for (const k of ['g', 'gm', 'ga', 's', 'b', 'best', 'wg', 'ss', 'st', 'stn', 'cx']) if (o[k] != null) m[k] = o[k]; else delete m[k];
   if (m.pit !== o.pit && m.g) { m.pit = o.pit; m.pos = o.pos; m.pose = o.pose; }
   return m; };
 const packsDir = `docs/cards/packs/${season}`, dir = FINAL ? `docs/cards/season/${season}` : packsDir; fs.mkdirSync(P(dir), { recursive: true });
@@ -152,6 +160,7 @@ for (const [t, men] of Object.entries(by)) {
       useStat(men[men.length - 1]);
     }
   }
+  for (const m of men) if (m._l5) { const x = m.pit ? m._l5[1] || m._l5[0] : m._l5[0] || m._l5[1]; delete m._l5; if (x) m.l5 = x; }   // his bat or his arm, whichever his card shows
   const out = { v: 1, rv: RV, season: +season, ...(STAT_SEASON ? { ss: STAT_SEASON } : {}), club: { t: +t, n: c[0] || 'Club ' + t, st: c[2] || 0 }, men };
   if (R && Number.isFinite(+R.hat) && Number.isFinite(+R.uni) && R.hat !== null && R.uni !== null) { out.club.hat = +R.hat; out.club.uni = +R.uni; }
   else if (COL[t]) { out.club.hat = COL[t][0]; out.club.uni = COL[t][1]; }
