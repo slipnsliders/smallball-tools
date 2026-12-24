@@ -20,6 +20,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎁 **Up for grabs packs (rip party):** while the party is on, six shiny cards are up on SBSN while the show goes on. **How to claim one:** go to **smallball.club/grab**, sign in with your email, pick your club and tap the card you want. The first person to tap a card gets it, and it goes straight into their binder. Cards stay up until somebody claims them, and a new ⭐ chase card comes every 14 minutes.
 - 🌭 **Hot Dog Shower card (rip party):** buy a Hawt dog with your Dingers on the stream during the party and this card is yours, one each. Your code for the Twitch chat is in the 🃏 Party tab.
 - 🃏 The 🃏 Party tab inside SmallBall's 📺 Channel shows the players on the cards again (their pictures were missing).
+- 🗂 Collector Cards Career packs: rip any club's pack once, ever, for 9 Career cards (each man's whole SmallBall career on the back) and 3 SmallBall.club specials. About 1 pack in 25 has a shiny hit. Up to 10 a day.
 - 📦 Collector Cards: the extras box is now your 📦 bulk box, a big cardboard box under your binder for cards you want to keep but not in the binder. No limit, takes no binder room, and you can fill it any time.
 - 🎭 Rip party Drama Gift: unwrap your 3 wildest games as cards on the Rip page (wins first, by the same Drama score as the Hill and Real Stats), once per owner, on top of your 5 packs.
 - 🃏 Rip party: every team pack is 12 cards, 9 men and 3 SmallBall.club special cards from random sets (Lore, SBSN Booth, Great Owners, Classic Legends, Classic Games).

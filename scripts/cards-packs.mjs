@@ -93,7 +93,7 @@ const dir = `docs/cards/packs/${season}`; fs.mkdirSync(P(dir), { recursive: true
 // club's roster is read from /teams/<id>/profile, at most ROSTER_MAX clubs a run, oldest first, kept in the pack file for
 // ROSTER_HOURS. Men on the roster with no counted games yet get a card with blank numbers and a NEW tag.
 const COOKIE = (process.env.SB_COOKIE || '').trim().replace(/^cookie:\s*/i, '');
-const ROSTER_MAX = +(process.env.ROSTER_MAX || 150), ROSTER_HOURS = 6, RV = 3; // RV 2: roster keeps each man's career size · RV 3: the club's hat/uni colours
+const ROSTER_MAX = +(process.env.ROSTER_MAX || 150), ROSTER_HOURS = 6, RV = 4; // RV 2: roster keeps each man's career size · RV 3: the club's hat/uni colours · RV 4: his whole career line (cr) for Career cards
 const oldPack = (t) => J(`${dir}/${t}.json`, null);
 const rosters = {}; let rRead = 0, rFail = 0;
 if (COOKIE || process.env.ROSTER_FAKE) {
@@ -106,7 +106,10 @@ if (COOKIE || process.env.ROSTER_FAKE) {
       if (pr && Array.isArray(pr.roster)) { rosters[t] = { at: new Date().toISOString(), hat: pr.hat, uni: pr.uni, men: pr.roster.filter((x) => x && x.player_id).map((x) => {
         // career size (at bats + 3 × innings); null when SmallBall sent no career line
         const c = x.career && typeof x.career === 'object' && ('at_bats' in x.career || 'innings_pitched' in x.career) ? Math.round((+x.career.at_bats || 0) + 3 * (+x.career.innings_pitched || 0)) : null;
-        return { id: +x.player_id, n: x.name || '', pos: x.position || x.pos || '', c, ...(x.lefty === true ? { L: 1 } : {}) };
+        // 🗂 his SmallBall career line as SmallBall sends it (numbers only), for the Career cards (Benton, Dec 24: "rip any pack of any team
+        // once in history for a generic career card"). Only counting stats: never skills, mood or fit.
+        const cr = {}; if (x.career && typeof x.career === 'object') for (const [k, v] of Object.entries(x.career)) if (typeof v === 'number' && Number.isFinite(v) && !/skill|mood|fit|rating|potential/i.test(k)) cr[k] = Math.round(v * 1000) / 1000;
+        return { id: +x.player_id, n: x.name || '', pos: x.position || x.pos || '', c, ...(Object.keys(cr).length ? { cr } : {}), ...(x.lefty === true ? { L: 1 } : {}) };
       }) }; rRead++; } else rFail++;
     } catch { rFail++; }
     await new Promise((ok) => setTimeout(ok, 150));
@@ -150,6 +153,7 @@ for (const [t, men] of Object.entries(by)) {
   else if (COL[t]) { out.club.hat = COL[t][0]; out.club.uni = COL[t][1]; }
   if (R) { out.roster = R.men; out.rAt = R.at; }
   if (R && !(R.men[0] && 'c' in R.men[0])) out.rv = 1;
+  else if (R && !R.men.some((m) => m.cr)) out.rv = 3; // roster from before career lines: read it again
   else if (R && out.club.hat == null) out.rv = 2; // no colours yet: read the roster again next run // roster from before career sizes: read it again next run
   index.push([+t, c[0] || 'Club ' + t, c[2] || 0, men.length]);
   const file = `${dir}/${t}.json`, body = JSON.stringify(out);

@@ -113,6 +113,12 @@ else {
     const D1 = await go({ do: "drama", email: "x", k: "hill" }), D2 = await go({ do: "drama", email: "x", k: "hill" }), D3 = await go({ do: "drama", email: "x", k: "hill2" });
     ok(D1.ok && D1.pack.length === 3 && D1.pack.every((c) => c.dg && c.mint && c.kind === "leg" && c.par !== "one") && new Set(D1.pack.map((c) => c.game)).size === 3 && D1.pack.every((c, i, a) => !i || a[i - 1].won >= c.won) && !D2.ok && D1.drama, "🎭 Drama Gift: 3 wildest games across my clubs, wins first, once (" + (D1.error || D1.pack.map((c) => c.n + " " + c.drama).join(", ")) + ")");
     ok(!D3.ok, "🎭 a second email with the same club can't open it again (" + D3.error + ")");
+    { const CL = idx.c.filter((c) => c[3] >= 9).map((c) => String(c[0])).slice(0, 11), cr = []; for (const c of CL) cr.push(await go({ do: "career", email: "x", k: "hill", club: c }));
+      const c0 = cr[0], men = (c0.pack || []).filter((c) => !c.kind), sp = (c0.pack || []).filter((c) => c.kind === "leg");
+      ok(c0.ok && c0.pack.length === 12 && men.length === 9 && men.every((c) => c.car && c.ed === "career" && !c.season && String(c.club.t) === CL[0] && c.mint) && sp.length === 3 && sp.every((c) => !c.par && c.ed === "career") && !c0.pack.some((c) => c.par === "one" || c.kind === "gift"), "🗂 Career pack: 9 Career men of that club + 3 plain specials, no 1 of 1s or gifts (" + (c0.error || men.length + " men") + ")");
+      ok(!(await go({ do: "career", email: "x", k: "hill", club: CL[0] })).ok, "🗂 each club's Career pack once, ever");
+      ok(cr.slice(0, 10).every((o) => o.ok) && !cr[10].ok && cr[10].wait, "🗂 10 Career packs a day (" + (cr[10].error || "") + ")");
+      const me = await go({ do: "me", email: "x", k: "hill" }); ok(Object.keys(me.career || {}).length === 10, "🗂 the binder knows which clubs were ripped"); }
     ok(!(await go({ do: "hill", email: "x", k: "hill2" })).ok, "a second email can't rip the same Hill club's pack"); }
   { // 1 own pack + 4 from other clubs (Benton, Dec 22), mostly opponents the person plays a lot
     const L4 = []; for (const c of ["8897", "33472", "8897", "33472"]) L4.push(await go({ do: "xmas", email: "x", k: "hill", club: c }));
