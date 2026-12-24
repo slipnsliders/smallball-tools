@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.363.1
+// @version      1.364.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -489,7 +489,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.363.1";   // filled in by the build
+  const KIT_VERSION = "1.364.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4528,6 +4528,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.364.0", d: "Dec 24", k: "small", items: ["🙋 <b>Want your players' cards?</b> When other owners pull your men in Collector Cards packs, the kit tells you who has them, at most once a day. Tap 🔁 Ask to offer a trade. Don't want it? Tap 🔕 on it."] },
     { v: "1.363.1", d: "Dec 24", k: "fix", items: ["🎄 Bolder title on the Christmas Rip Party pop-up."] },
     { v: "1.363.0", d: "Dec 24", k: "small", items: ["🎄 <b>The Christmas Rip Party, front and center:</b> a big Christmas pop-up with two buttons, 🎁 Rip my packs and 📺 Watch the party. It shows once, and never over a game or the trainer."] },
     { v: "1.362.1", d: "Dec 24", k: "fix", items: ["🎄 The rip party card now says it: <b>The Christmas Rip Party is ON!</b>"] },
@@ -5542,7 +5543,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // Every kit pop-up also carries a small 🔕 "Don't show me this one again" link (popDeco), and ⚙ → 📣 Pop-ups → Pick which
   // lists every kind with a tick. All in localStorage sbx-pops {mode, mute[], seen{kind: when}}. Things a player asked for
   // (TP alerts, box score chimes, the LIVE chip, anything opened from ⚙) are never touched.
-  const POP_KINDS = [["bonly", "⚾ Baseball only is on (once, on a game page)"], ["ezask", "🏷️ Like the play chips? (once, under the field after an 😌 Easy game)"], ["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight reminders (the video once, then a small line)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["want", "📣 Would you watch this on Twitch? (when a ProLeague or Hill game starts)"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["ssty", "⭐ Star style vote"], ["pgt", "🗳 New Leagues and Games pages: try and vote"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["dtsale", "🎄 Season of Giving and the $10 Deluxe Trainer sale (once, ends Dec 24)"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"], ["ssq", "🦸 Super Suggester questions (only if you turned it on)"], ["mykit", "🧰 My Club Kit invite (once)"]];
+  const POP_KINDS = [["bonly", "⚾ Baseball only is on (once, on a game page)"], ["ezask", "🏷️ Like the play chips? (once, under the field after an 😌 Easy game)"], ["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight reminders (the video once, then a small line)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["want", "📣 Would you watch this on Twitch? (when a ProLeague or Hill game starts)"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["ssty", "⭐ Star style vote"], ["pgt", "🗳 New Leagues and Games pages: try and vote"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["cardask", "🙋 Another owner pulled your player's card"], ["dtsale", "🎄 Season of Giving and the $10 Deluxe Trainer sale (once, ends Dec 24)"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"], ["ssq", "🦸 Super Suggester questions (only if you turned it on)"], ["mykit", "🧰 My Club Kit invite (once)"]];
   const POP_EL = [["sbx-tnpromo", "tnp"], ["sbx-chnudge", "chn"], ["sbx-wantpop", "want"], ["sbx-sbsn-pop", "sbsn"], ["sbx-cfb-pop", "cfb"], ["sbx-clancard", "clan"], ["sbx-lnudge", "logo"], ["sbx-clip-nudge", "clip"], ["sbx-chban", "chban"], ["sbx-dtwalk", "dtwalk"], ["sbx-boxtoast", "boxpop"]];
   const POPS_KEY = "sbx-pops", PAGE_T0 = Date.now();
   function popsGet() { let o = {}; try { o = JSON.parse(localStorage.getItem(POPS_KEY) || "{}") || {}; } catch (_) {} if (!Array.isArray(o.mute)) o.mute = []; if (!o.seen || typeof o.seen !== "object") o.seen = {}; return o; }
@@ -19400,6 +19401,39 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
       box.querySelector("[data-cno]").onclick = () => ov.remove();
     };
     setTimeout(show, live ? 4000 : 9000);
+  })();
+  // 🙋 "Ask owner if they want their players card" (Benton, Dec 24): one small line, at most once a day and only for cards it hasn't asked
+  // about, when men of your clubs came out of other owners' packs. The relay's /trade?club= says who has whom (pulls show after 15
+  // minutes); your own binder is the one that opened your club's packs, and men you have already are left out. The button only opens
+  // the trade page. Kind "cardask": 😤 Grumpy, 🔕 and 1️⃣ cover it. Never on the trainer, a game or the channel.
+  (function cardAsk() {
+    const KEY = "sbx-cardask", DAY = 20 * 36e5, get = () => { try { return JSON.parse(localStorage.getItem(KEY) || "null") || {}; } catch (_) { return {}; } }, put = (o) => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (_) {} };
+    const J = (u) => fetch(u).then((r) => r.json()).catch(() => null), quiet = () => location.pathname === "/training" || /[?&](watch|game)=/.test(location.search) || /^#\/sbsn/.test(location.hash) || document.hidden;
+    if (window.top !== window || Date.now() - (get().t || 0) < DAY) return;
+    let tries = 0;
+    async function look() {
+      if (!popOk("cardask")) return; if (quiet() || !shownIds().size) { if (++tries < 60) setTimeout(look, 30000); return; }
+      const was = get(); if (Date.now() - (was.t || 0) < DAY || Date.now() - (was.look || 0) < 36e5) return; put(Object.assign(was, { look: Date.now() }));   // another tab has it, or nothing new an hour ago
+      const seen = new Set(was.ids || []), who = new Map(), ids = []; let men = 0, top = null;
+      for (const t of [...shownIds()].slice(0, 8)) {
+        const W = await J("https://sbsn-live.bamafan425.workers.dev/trade?club=" + t), L = (W && W.ok && W.list) || []; if (!L.some((x) => !seen.has(x.id))) continue;
+        const N = {}; L.forEach((x) => { N[x.who] = (N[x.who] || 0) + 1; }); let me = "";
+        for (const b of Object.keys(N).sort((a, c) => N[c] - N[a]).slice(0, 5)) { const B = await J("https://smallball-bot.bamafan425.workers.dev/cards?id=" + b); if (!B || !B.ok) return;   // can't tell whose is whose: ask another time
+          if (Object.keys(B.xmas || {}).some((k) => B.xmas[k] > 0 && k.split("~")[0] === String(t)) || Object.keys(B.kept || {}).some((k) => k.split("|")[1] === String(t))) { me = b; break; } }
+        const have = new Set(L.filter((x) => x.who === me).map((x) => x.m)), got = new Set();
+        for (const x of L) if (x.who !== me && !have.has(x.m) && !seen.has(x.id)) { ids.push(x.id); if (got.has(x.m)) continue; got.add(x.m); who.set(x.who, W.names[x.who] && W.names[x.who] !== "Collector" ? W.names[x.who] : "Another owner"); }
+        men += got.size; if (got.size && (!top || got.size > top.n)) top = { t, n: got.size };
+      }
+      if (men) show({ men, ids, top, who });
+    }
+    let waits = 0;
+    function show(o) {
+      if (quiet() || !document.body || popBusy() || !popTurn("cardask")) { if (++waits < 60) setTimeout(() => show(o), 10000); return; }
+      put({ t: Date.now(), ids: (get().ids || []).concat(o.ids).slice(-1500) });
+      const n = o.who.size, them = o.men === 1 ? "one of your players" : o.men + " of your players";
+      popLite({ k: "cardask", ms: 15000, art: '<span style="font-size:26px;line-height:1">🙋</span>', t: o.men === 1 ? "Want your player's card?" : "Want your players' cards?", s: (n === 1 ? [...o.who.values()][0] : n + " owners") + " pulled " + them + ".", b: "🔁 Ask", go: () => window.open("https://smallball.club/cards/trade/#team=" + o.top.t, "_blank", "noopener") });
+    }
+    setTimeout(look, 25000);
   })();
   // 🎄 Season of Giving + SmallBall's $10 Deluxe Trainer flash sale (Slip, Dec 23: "push as a full screen nudge talking about the Small ball
   // flash sale. Good time to give season of givings. Stock up for your own DT and put some towards the future of the game", "Christmas
