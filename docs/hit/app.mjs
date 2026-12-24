@@ -158,10 +158,13 @@ function tp(m) {
   if (par.fill === "slow" && h > .02) { tank.v = tank.v.map((v) => (v == null ? v : Math.min(100, v + h * R.REFILL))); tank.at = Date.now(); saveTank(); }
   const v = tank.v[spot(m)]; return v == null ? 100 : v;
 }
+// Christmas Day (the calendar on this device): an empty pie is replaced as soon as the round is over, so nobody naps. A grown-up's own speed or refill still wins.
+const feast = () => { const d = new Date(); if (d.getMonth() === 11 && d.getDate() === 25 && par.speed === PAR0.speed && par.fill === PAR0.fill && tank.v.includes(0)) { tank.v = tank.v.map((v) => v || null); saveTank(); } };
 let free = 100;   // the round's pie when TP has no limit: a new one every round
 const slice = () => R.SLICE[par.speed] * R.BALL, pieLeft = (m) => (limited() ? tp(m) : M ? 100 : free), slices = (m) => Math.max(pieLeft(m) > 0 ? 1 : 0, Math.floor(pieLeft(m) / slice() + .01));
 // One slice gone, and what it taught him. drill = a skill, "bat" (all three bat skills), "field" (scoop and throw), or "" when he just stood there
 function eat(m, drill) {
+  if (!M && !touched) return;   // nobody was playing: no slice, no lesson
   const was = pieLeft(m); if (was <= 0) return; const cost = Math.min(was, slice()); let now = was - cost; if (now < slice() * .5) now = 0;   // crumbs don't count
   if (limited()) { tank.v[spot(m)] = now; tank.at = Date.now(); saveTank(); } else if (!M) free = now;
   const got = R.practice(bookOf(m).s, drill, cost / R.BALL); jotDown(m, cost, got); noise("munch"); gains(got); if (!M) { bitten = [100 - was, 100 - now]; pieHud(); }
@@ -278,9 +281,18 @@ let crumbAt = 0, began = 0, took = 0, press = false, count = 0;   // count = str
 function play() {
   if (game === "inning") { if (awake().length) return playM(); }
   if (tp(man) <= 0) { const m = awake()[0]; if (m) { man = m; mem.set("man", m.id); start(); } return; }
-  dots = []; crumbs = []; bitten = null; free = 100; crumbAt = 100 - pieLeft(man); now1 = {}; ups = []; pits = []; pops = []; if (game === "hit" || game === "catch") dogUp(); else dog = null; press = false; far = count = took = 0; began = Date.now(); show("hit"); score(); next(); (game === "hit" ? $("swing") : $("cv")).focus({ preventScroll: true });
+  if (man.me) mem.set("back", true);
+  dots = []; crumbs = []; bitten = null; free = 100; touched = waiting = false; alone = 0; crumbAt = 100 - pieLeft(man); now1 = {}; ups = []; pits = []; pops = []; if (game === "hit" || game === "catch") dogUp(); else dog = null; press = false; far = count = took = 0; began = Date.now(); show("hit"); score(); next(); (game === "hit" ? $("swing") : $("cv")).focus({ preventScroll: true });
 }
-const turn = () => (M ? nextM() : pieLeft(man) <= 0 ? over() : next());
+// touched = somebody did something on this try. Two tries in a row without it and the game waits, so a kid who wandered off keeps the pie.
+let touched = false, alone = 0, waiting = false;
+const poke = () => { if (scr !== "hit") return false; touched = true; if (!waiting) return false; waiting = false; alone = 0; say(); return true; };   // true = this touch only woke the game up
+function turn() {
+  if (M) return nextM(); alone = touched ? 0 : alone + 1; touched = press || !!(drag && !drag.after) || Object.keys(g.keys || {}).length > 0;   // a finger still down counts
+  if (pieLeft(man) <= 0) return over();
+  if (alone > 1) { dots.splice(-alone); crumbs.length = Math.min(crumbs.length, dots.length); score(); }
+  next(); if (alone > 1) { waiting = true; say("Your turn!", "Tap when you're ready"); }
+}
 function next() {
   rubUp();
   if (game === "catch") return nextFly();
@@ -298,7 +310,7 @@ const buzz = (p) => { try { set.buzz && navigator.vibrate && navigator.vibrate(p
 function swing(flick) {   // flick = a swipe: { a: where it points, -1 to 1, fast: a real rip }
   if (scr !== "hit" || game !== "hit" || g.sw >= 0 || (g.ph !== "tee" && g.ph !== "pitch")) return;
   const b = $("swing"); b.classList.remove("kick"); void b.offsetWidth; b.classList.add("kick"); buzz(10);
-  M || eat(man, "bat"); g.flick = flick || null; g.sw = 0; g.off = g.ph === "tee" ? 0 : g.t + LAG - g.T; noise("swish");
+  touched = true; M || eat(man, "bat"); g.flick = flick || null; g.sw = 0; g.off = g.ph === "tee" ? 0 : g.t + LAG - g.T; noise("swish");
 }
 // how far along (dx, dy) from home the wall is
 function wall(W, dx, dy) {
@@ -523,7 +535,9 @@ function nextPitch() {
   say(g.call === "curve" ? "Curve!" : g.call ? "Fastball!" : "");
 }
 function throwPitch(pts, ms) {
+  touched = true;
   const L = PITCHES[lvl], [mx, my] = hand(), a = pts[0], z = pts[pts.length - 1];
+  if (!lvl && (z[1] - a[1] < 12 || pts.length < 3)) return throwPitch(Array.from({ length: 13 }, (_, i) => mix([mx, my], [HX + g.to, HY], i / 12)), 420);   // T-Ball: any touch throws it
   if (z[1] - a[1] < 12) { g.ph = "aim"; g.pts = []; return say("", "Draw it down to the mitt"); }
   const far = Math.hypot(a[0] - mx, a[1] - my) > 25, sx = far ? mx - a[0] : 0, ex = z[0] + sx, short = HY - z[1] > 8 && !far ? (ex - mx) / Math.max(12, z[1] - my) * (HY - z[1]) : 0;   // a flick keeps going the way it was headed
   const slope = far ? (z[0] - a[0]) / (z[1] - a[1]) * Math.max(0, HY - my - (z[1] - a[1])) : 0; let end = cl(ex + short + slope, HX - 45, HX + 45);
@@ -592,12 +606,13 @@ function nextGrounder() {
 }
 // where the next throw should go: the lead runner first, then the batter
 const want = () => { const left = g.runs.filter((r) => !r.out && !r.safe); if (!left.length) return 0; if (!g.throws) return g.lead; const f = left.find((r) => r.to === 1); return (f || left[left.length - 1]).to; };
-function pickBase(b) { if (!g.runs || g.ph === "done" || !b || (b === g.spot && g.ph === "have")) return; g.pick = b; buzz(8); }
+function pickBase(b) { if (!g.runs || g.ph === "done" || !b || (b === g.spot && g.ph === "have")) return; touched = true; if (g.owe) { g.owe = false; eat(man, "catch_skill"); } g.pick = b; buzz(8); }
 const tapBase = (e) => { const [x, y] = spotOf(e), d = [1, 2, 3, 4].map((b) => { const q = base(b); return Math.hypot(q[0] - x, q[1] - 10 - y); }), n = Math.min(...d); if (n < 62) pickBase(d.indexOf(n) + 1); };
 function stepThrow(dt) {
   const L = GROUNDERS[lvl]; if (!g.runs) return; g.clock += dt;
   if (g.ph !== "done") for (const r of g.runs) if (!r.out && !r.safe) { r.u = lvl ? Math.min(1, g.clock / r.T) : Math.min(.86, g.clock / 5); if (r.u >= 1) r.safe = true; }
-  if (g.ph === "roll" && g.t > g.D) { M || eat(man, "catch_skill"); g.ph = "have"; g.t = 0; noise("pop"); }
+  if (g.ph === "roll" && g.t > g.D) { if (!M) { if (touched) eat(man, "catch_skill"); else g.owe = true; }   // the scoop counts once he plays the ball
+    g.ph = "have"; g.t = 0; noise("pop"); }
   if (g.ph === "have" && g.pick && g.t > (g.throws ? .06 : .16)) { if (!lvl) g.pick = g.lead; g.ph = "wind"; g.t = 0; g.to = g.pick; g.pick = 0; }
   if (g.ph === "wind" && g.t > .17) { M || g.throws || eat(man, "pass_power"); g.ph = "fly"; g.t = 0; g.src = g.at; g.D = Math.max(.16, Math.hypot(base(g.to)[0] - g.at[0], base(g.to)[1] - g.at[1]) / ARM); noise("swish"); }
   if (g.ph === "fly" && g.t > g.D) {
@@ -721,7 +736,7 @@ function nextLead() {
   g = { ph: "lead", t: 0, sw: -1, fx: [], to, fakes: fake ? 1 + (lvl > 2 && Math.random() < .35 ? 1 : 0) : 0, wait: .9 + Math.random() * 1.5, jump: L.jump / quick() }; say("", lvl < 2 ? "Wait for it…" : "");
 }
 function jump() {
-  if (scr !== "hit" || game !== "steal") return;
+  if (scr !== "hit" || game !== "steal") return; touched = true;
   if (g.ph === "lead" || g.ph === "fake") { if (lvl < 2) { say("Not yet!", "Wait for GO"); buzz(8); return; } g.ph = "done"; g.t = 0; g.out = g.pick = true; eat(man, ""); dots.push("miss"); score(); noise("thud"); aww(); return say("Picked off!", "Wait for GO"); }
   if (g.ph === "go") { g.ph = "dash"; eat(man, "run_speed"); g.late = g.t; g.t = 0; noise("swish"); buzz(20); burst(...path(g.to - 1 + LEAD), 12, DIRT, .9, .4); say(g.late < .32 ? "What a jump!" : ""); }
 }
@@ -814,7 +829,7 @@ function over() {
   ask(); $("play").focus({ preventScroll: true });
 }
 function step(dt) {
-  clock += dt; if (g.stop > 0) { g.stop -= dt; return; }
+  clock += dt; if (waiting) return; if (g.stop > 0) { g.stop -= dt; return; }
   if (scr === "hit" && game === "catch" && g.me && (g.dive ? g.ph === "fly" : canDive())) dt *= SLOW;
   g.t += dt; if (g.jolt > 0) g.jolt = Math.max(0, g.jolt - dt * 4);
   if (g.sw >= 0) { const was = g.sw; g.sw += dt; if (was < LAG && g.sw >= LAG && (g.ph === "pitch" || g.ph === "tee")) contact(); }
@@ -908,7 +923,7 @@ function playM() {
 const mode = (k) => { game = k; show("hit"); score(); };
 const men = () => { const o = M.on.map((w) => w != null), n = o.filter(Boolean).length; return !n ? "" : n === 3 ? "Bases loaded!" : "Man on " + o.map((x, i) => (x ? ["first", "second", "third"][i] : "")).filter(Boolean).join(" and "); };
 function nextM(first) {
-  if (M.wait === "over") return overM();
+  feast(); if (M.wait === "over") return overM();
   if (M.wait === "side" || first) {
     M.wait = ""; saveM(); mode(M.half ? "pitch" : "hit"); g = { ph: "break", t: 0, sw: -1, fx: [] };
     return say(M.half ? "Take the field!" : "Your turn to bat!", `${M.half ? "Bottom" : "Top"} of the ${nth(M.inn)} · ${tally()}`);
@@ -1144,7 +1159,7 @@ function paintGame(hit, L, tick, calm) {
   }
 }
 let test = null;   // tools/hit-test.mjs, on localhost only: runs the clock faster and plays along
-function loop(ms) { const dt = Math.min(.05, (ms - (last || ms)) / 1000); last = ms; if (test) for (let i = 0; i < test.fast; i++) { step(dt); if (test.each) test.each(); } else step(dt); draw(dt); requestAnimationFrame(loop); }
+function loop(ms) { const dt = Math.min(.05, (ms - (last || ms)) / 1000); last = ms; if (test) for (let i = 0; i < test.fast; i++) { step(dt); if (test.each) { touched = true; test.each(); } } else step(dt); draw(dt); requestAnimationFrame(loop); }
 
 // ── the screens ──
 // "How was that?" after the first rounds of a new game or level, until they say Just right (3 rounds at most)
@@ -1166,6 +1181,7 @@ function pieRow(nap) {   // his pie, and what the last round taught him
 }
 let title1 = "";
 function start(title, note) {
+  feast(); waiting = false; if (me && man !== me && mem.get("back", false) && tp(me) > 0) { man = me; mem.set("man", "me"); }   // up from the nap: the kid is themselves again
   title1 = title || "";
   $("ask").hidden = true; delete $("game").dataset.ask;
   if (!par.games[game]) { game = Object.keys(GAMES).find((k) => par.games[k]); }   // a grown-up turned this one off
@@ -1201,7 +1217,7 @@ function guys() {
   $("grid").replaceChildren(...club.men.map((m) => {
     const b = document.createElement("button"), p = document.createElement("canvas"), s = document.createElement("small");
     b.type = "button"; b.setAttribute("aria-pressed", m === man); s.textContent = topOf(m); face(p, m);
-    b.append(p, m.n, ...(limited() ? [pie(m)] : []), s); b.onclick = () => { man = m; mem.set("man", m.id); guys(); $("grid").children[club.men.indexOf(m)].focus(); }; return b;
+    b.append(p, m.n, ...(limited() ? [pie(m)] : []), s); b.onclick = () => { man = m; mem.set("man", m.id); mem.set("back", false); guys(); $("grid").children[club.men.indexOf(m)].focus(); }; return b;
   }));
   $("find").hidden = !par.team;
   $("lookn").textContent = man.me ? "My look" : man.n + "'s look";
@@ -1259,12 +1275,13 @@ function settings() {
   $("sspeedt").textContent = `${GAMES[game].name}, ${LEVELS[lvl].name}: ${t ? Math.abs(Math.round((Math.pow(1.12, t) - 1) * 100)) + "% " + pace(game)[t > 0 ? 0 : 1] + " than usual" : "regular"}.`;
 }
 // the grown-ups' screen: a 4-digit PIN they make up the first time, then the TP settings. It keeps kids out of the settings; it isn't a real lock.
-let pin = "", pinMsg = "";
+let pin = "", pinMsg = "", sum = null;   // sum = the question before the first PIN, so a small child can't make it up and lock a parent out; 0 = answered
+const need = () => (!par.pin && sum ? 2 : 4), askSum = () => { sum = par.pin ? null : [6 + Math.floor(Math.random() * 4), 3 + Math.floor(Math.random() * 7)]; };
 function grown(open) {
   $("gpin").hidden = open; $("gset").hidden = !open;
   if (!open) {
-    $("gask").textContent = pinMsg || (par.pin ? "Type your PIN." : "Make up a 4-digit PIN. You'll need it to get back in here.");
-    $("gdots").textContent = "●".repeat(pin.length) + "○".repeat(4 - pin.length);
+    $("gask").textContent = pinMsg || (par.pin ? "Type your PIN." : sum ? `Grown-ups only: what is ${sum[0]} times ${sum[1]}?` : "Make up a 4-digit PIN. You'll need it to get back in here.");
+    $("gdots").textContent = "●".repeat(pin.length) + "○".repeat(need() - pin.length);
     $("gforgot").hidden = !par.pin; return;
   }
   const save = () => { mem.set("par", par); grown(true); }, opts = (id, L, on, go) => choose(id, L, on, (v) => { go(v); save(); });
@@ -1287,8 +1304,9 @@ function grown(open) {
   $("gleft").textContent = limited() ? `${awake().length} of ${n} guys still have TP.` : "";
 }
 function key(k) {
-  pinMsg = ""; if (k === "back") pin = pin.slice(0, -1); else if (pin.length < 4) pin += k;
-  if (pin.length === 4) {
+  pinMsg = ""; if (k === "back") pin = pin.slice(0, -1); else if (pin.length < need()) pin += k;
+  if (pin.length === need()) {
+    if (!par.pin && sum) { const ok = +pin === sum[0] * sum[1]; pin = ""; if (ok) sum = null; else { askSum(); pinMsg = `Not quite. What is ${sum[0]} times ${sum[1]}?`; } return grown(false); }
     if (!par.pin) { par.pin = pin; mem.set("par", par); pin = ""; return grown(true); }
     const ok = pin === par.pin; pin = ""; if (ok) return grown(true); pinMsg = "That's not it. Try again.";
   }
@@ -1304,16 +1322,16 @@ $("play").onclick = play;
 // Tap (and the T-Ball button): the swing goes on touch. Swipe: it goes once the finger has really moved; the way it moved aims the ball, and a quick flick is a rip.
 let drag = null, slash = [];   // slash = the gold streak a swipe leaves
 const down = (e) => {
-  e.preventDefault(); if (scr === "hit" && game === "pitch") { if (g.ph === "aim" && cam) { g.ph = "hold"; g.pts = [spotOf(e)]; g.held = 0; drag = { pitch: g, id: e.pointerId, t: performance.now() }; } return; }
+  e.preventDefault(); if (poke()) return; if (scr === "hit" && game === "pitch") { if (g.ph === "aim" && cam) { g.ph = "hold"; g.pts = [spotOf(e)]; g.held = 0; drag = { pitch: g, id: e.pointerId, t: performance.now() }; } return; }
   if (scr === "hit" && game === "throw") { if (cam) tapBase(e); return; }
   if (scr === "hit" && game === "run") { press = true; return; }
   if (scr === "hit" && game === "steal") return jump();
   if (scr === "hit" && game === "mitt") { drag = { mitt: 1, id: e.pointerId }; return slideMitt(e); }
-  if (game === "catch") { if (canDive()) return dive(); drag = { run: 1, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t: performance.now() }; runTo(e); return; } if (set.swing === "swipe" && (lvl || e.currentTarget === cv)) { drag = { bat: 1, x: e.clientX, y: e.clientY, t: performance.now() }; slash = [[e.clientX, e.clientY, clock]]; } else swing();
+  if (game === "catch") { if (canDive()) return dive(); drag = { run: 1, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t: performance.now() }; runTo(e); return; } if (set.swing === "swipe" && lvl) { drag = { bat: 1, x: e.clientX, y: e.clientY, t: performance.now() }; slash = [[e.clientX, e.clientY, clock]]; } else swing();
 };
 $("swing").addEventListener("pointerdown", down); cv.addEventListener("pointerdown", down);
 addEventListener("pointermove", (e) => {
-  if (scr === "hit" && game === "mitt" && (e.pointerType === "mouse" || (drag && drag.mitt && e.pointerId === drag.id))) return slideMitt(e);
+  if (scr === "hit" && game === "mitt" && !waiting && (e.pointerType === "mouse" || (drag && drag.mitt && e.pointerId === drag.id))) { touched = true; return slideMitt(e); }
   if (!drag || drag.mitt) return;
   if (drag.after) { slash.push([e.clientX, e.clientY, clock]); return; }
   if (drag.pitch) { if (drag.pitch === g && e.pointerId === drag.id) { if (g.pts.length === 1 && Math.hypot(...spotOf(e).map((v, i) => v - g.pts[0][i])) < 2) drag.t = performance.now(); else g.pts.push(spotOf(e)); } return; }
@@ -1327,6 +1345,7 @@ for (const n of ["pointerup", "pointercancel"]) addEventListener(n, (e) => {
   if (d && d.bat && !d.held && n === "pointerup" && performance.now() - d.t < 250) swing();   // a quick tap swings too
   if (d && d.pitch === g && g.ph === "hold") { if (n === "pointerup") throwPitch(g.pts, performance.now() - d.t); else { g.ph = "aim"; g.pts = []; } }
 });
+addEventListener("keydown", (e) => { if (scr === "hit" && /^( |Enter|Arrow.*|c)$/i.test(e.key) && !(e.target.closest && e.target.closest("button,a,input,dialog") && e.target !== $("swing")) && poke()) { e.preventDefault(); e.stopImmediatePropagation(); } });
 addEventListener("keydown", (e) => { const b = { ArrowRight: 1, ArrowUp: 2, ArrowLeft: 3, ArrowDown: 4 }[e.key]; if (scr === "hit" && game === "throw" && b) { e.preventDefault(); if (!e.repeat) pickBase(b); } });   // Throw by keyboard: the arrows are the bases
 addEventListener("keydown", (e) => {   // Pitch by keyboard: left and right aim, space throws it straight, C throws a curve
   if (scr !== "hit" || game !== "pitch" || g.ph !== "aim" || (e.target.closest && e.target.closest("button,a,input,dialog"))) return;
@@ -1348,7 +1367,7 @@ $("tdlg").addEventListener("close", () => { delete $("tnew").dataset.sure; $("tn
 $("mnew").onclick = () => { mem.set("match", null); start(); $("play").focus({ preventScroll: true }); };
 $("mother").onclick = () => { foe = null; foeAt++; $("mfoe").textContent = "Finding a team to play…"; newFoe(); };
 $("pick").onclick = () => { guys(); $("guys").showModal(); };
-$("grown").onclick = () => { pin = pinMsg = ""; grown(false); $("gdlg").showModal(); };
+$("grown").onclick = () => { pin = pinMsg = ""; askSum(); grown(false); $("gdlg").showModal(); };
 $("gkeys").onclick = (e) => { const b = e.target.closest("button"); if (b) key(b.dataset.k); };
 $("gdlg").addEventListener("keydown", (e) => { if ($("gpin").hidden) return; if (/^\d$/.test(e.key)) key(e.key); else if (e.key === "Backspace") key("back"); });
 $("gfull").onclick = () => { fillUp(); grown(true); $("gleft").textContent = "Done! Everybody has full TP."; };
@@ -1394,5 +1413,5 @@ async function boot() {
   await Promise.race([team, new Promise((r) => setTimeout(r, 4000))]);
   if (scr === "load") start();
 }
-if (location.hostname === "localhost") test = globalThis.hitTest = { get train() { return { train, now1, slices: slices(man), left: pieLeft(man) }; }, fast: 1, each: null, LAG, get now() { return { M, g, game, scr, K }; }, tank: (v) => { tank = { at: Date.now(), v: Array(61).fill(v) }; saveTank(); }, swing: () => swing(), jump, meet: (off, pow) => { man.r = "5" + pow + "55"; g = { ph: "pitch", t: 0, sw: 0, fx: [], off, T: LEVELS[lvl].T }; contact(); const F = g.fly; pops = []; return g.missed ? "miss" : F.foul ? "foul" : F.hr ? "hr" : F.out ? (F.k || (F.gr ? "ground" : "fly")) + " out" : String(F.bases); }, hold: (v) => { press = v; }, pitch: (off) => throwPitch([hand(), [HX + g.to + off, HY + 6]], 450) };
+if (location.hostname === "localhost") test = globalThis.hitTest = { get train() { return { train, now1, slices: slices(man), left: pieLeft(man) }; }, fast: 1, each: null, LAG, get now() { return { M, g, game, scr, K, waiting, touched }; }, get sum() { return sum && sum[0] * sum[1]; }, tank: (v) => { tank = { at: Date.now(), v: Array(61).fill(v) }; saveTank(); }, swing: () => swing(), jump, meet: (off, pow) => { man.r = "5" + pow + "55"; g = { ph: "pitch", t: 0, sw: 0, fx: [], off, T: LEVELS[lvl].T }; contact(); const F = g.fly; pops = []; return g.missed ? "miss" : F.foul ? "foul" : F.hr ? "hr" : F.out ? (F.k || (F.gr ? "ground" : "fly")) + " out" : String(F.bases); }, hold: (v) => { press = v; }, pitch: (off) => throwPitch([hand(), [HX + g.to + off, HY + 6]], 450) };
 boot();

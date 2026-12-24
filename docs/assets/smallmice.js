@@ -111,7 +111,7 @@
   // ---- the pop-up ----
   var path = '/';
   try { path = location.pathname.replace(new URL(root).pathname, '/'); } catch (_) {}
-  if (/^\/(support|sbsnlive|sbsn|remote|sbsnremote|booth|t)(\/|$)/.test(path) || /\/admin(\/|$)/.test(path)) return;
+  if (/^\/(support|sbsnlive|sbsn|remote|sbsnremote|booth|t|hit|gift|derby)(\/|$)/.test(path) || /\/admin(\/|$)/.test(path)) return;
   var VIEWS = 'sbc-mice-views', UNTIL = 'sbc-mice-until';
   function get(k) { try { return Number(localStorage.getItem(k) || 0); } catch (_) { return 0; } }
   function put(k, v) { try { localStorage.setItem(k, String(v)); } catch (_) {} }

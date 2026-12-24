@@ -16,10 +16,12 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - 🎙 **Brock and Sam cheer on your pulls (website):** flip a good card and somebody from the SBSN booth pops up beside it. A 1 of 1 or a prize gets both of them. They show up on big pulls on the Rip Dashboard too. No sound, and a switch turns them off.
+- 🃏 **Everything about a card (website):** tap any card for the full view: make an offer, I want this one, flip it, share a link to it, see its owner's other cards and other copies, his real stats and best game. Card history (who pulled it, from which pack, every trade since), reactions (🔥 💀 ⚾ 😱 🐐 🌭) and comments show up there too.
 - 🏆 Legends packs are now a mix of SmallBall legends (title teams from 3 clubs, a Great Owner, a Classic Legend, Lore, a Classic Game, a Booth card) instead of one club. Anyone who opened the old one-club pack gets one fresh Legends pack.
 - ✂️ Rip page: the Christmas packs box is one short line now, with the rules behind "How it works".
 - 🧵 **The Unofficial Timeline of SmallBall (website):** the Lore page is now one long timeline from 1999 to today, in six eras, with every story pinned to it. The people and the words (slang, jokes, ballparks, the Commish) have their own pages. Old Lore links still work. smallball.club/timeline/
 - 🧵 **Add to the timeline (website):** drop in a picture, a saved forum page, a PDF, a Word file or a video, or just type a memory. Claude reads each file and works out what it is and when it's from. Someone checks everything before it shows, and people who send a lot can become the ones who check. smallball.club/lore/add/
+- 🧒 **Kinder to little kids** (smallball.club/hit/ and /gift/): at T-Ball any touch throws or swings, the game waits when nobody is there and keeps the pie, the present asks how old they are, the Grown-ups screen asks a times table before the first PIN, and on Christmas Day a finished pie is replaced right away.
 - ⚽ The Christmas present (smallball.club/gift/) has soccer from the SmallBall Derby inside too, and grown-ups can turn the Derby on or off on their screen.
 - 🎁 **New Lore story: The Wish List (website):** in September 2009 the forum wished for custom ballparks, page colors, movable trainers and black uniforms. See which wishes came true. smallball.club/lore/the-wish-list/
 - 📜 **Lore card fixes (website):** 13 character cards now link stories they were missing from, and seven cards show the right years. smallball.club/lore/#characters

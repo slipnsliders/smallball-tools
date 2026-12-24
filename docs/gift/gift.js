@@ -29,6 +29,12 @@
   var P = (get("hit-par") || {}).games; if (!P || ("derby" in P ? P.derby : Object.keys(P).every(function (k) { return P[k]; }))) {
     var d = document.createElement("a"), t = document.createElement("b"), s = document.createElement("span"); d.href = "../derby/"; d.className = "derby"; t.textContent = "New: Soccer!"; s.textContent = "Kick it past the goalie. Curve your finger and the ball curves too."; d.append(t, s); d.addEventListener("click", keep); $("games").append(d);
   }
+  // how old: the level the games open on (levels a grown-up turned off aren't offered)
+  var L = (get("hit-par") || {}).lvls, lv = get("hit-lvl");
+  ["3 to 6", "7 to 9", "10 to 12", "13 and up"].forEach(function (x, i) {
+    if (L && !L[i]) return; var b = document.createElement("button"); b.type = "button"; b.textContent = x; b.setAttribute("aria-pressed", lv === i);
+    b.onclick = function () { put("hit-lvl", i); [].forEach.call($("age").children, function (c) { c.setAttribute("aria-pressed", c === b); }); }; $("age").append(b);
+  });
   // the name goes on their own player in the games, unless they already made one
   var me = get("hit-me"); if (me && me.n) $("namer").hidden = true;
   function keep() { var n = $("kid").value.replace(/\s+/g, " ").trim(); if (!n || (me && me.n)) return; put("hit-me", { id: "me", me: 1, n: n, hat: 249, uni: 56, L: 0, skin: 1 }); put("hit-man", "me"); }

@@ -11,7 +11,7 @@
   var me = document.currentScript, root = '';
   try { root = new URL('..', me && me.src ? me.src : location.href).href; } catch (_) { root = '/'; }
   var path = location.pathname.replace(new URL(root).pathname, '/');
-  if (/^\/(sbsnlive|sbsn|remote|sbsnremote|live|grab|rips|cards\/party)(\/|$)/.test(path)) return;
+  if (/^\/(sbsnlive|sbsn|remote|sbsnremote|live|grab|rips|hit|gift|derby|cards\/party)(\/|$)/.test(path)) return;
   var BOT = 'https://smallball-bot.bamafan425.workers.dev/live', COMP = root + 'sbsnlive/', NUDGE = 'sbc-sbsn-nudge-at', NOPE = 'sbc-sbsn-nudge-x', DAY = 864e5;
   var party = true, bot = null, show = null, host = null;
   function get(k, s) { try { return (s ? sessionStorage : localStorage).getItem(k) || ''; } catch (_) { return ''; } }

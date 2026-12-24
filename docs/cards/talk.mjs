@@ -14,7 +14,7 @@
 import { esc, cardHtml, smoothIn, RANK, PRETTY } from "./card-view.mjs?v=13";
 import { RELAY, tradeId } from "./trades.mjs?v=4";
 const API = "https://smallball-bot.bamafan425.workers.dev", TRADE = "https://smallball.club/cards/trade/", OFF = "Couldn't reach SmallBall.club. Try again in a minute.";
-const KIND = { show: "🔥 Look what I pulled", want: "🔎 Looking for", trade: "🔁 Up for trade" };
+const KIND = { show: "🔥 Look what I pulled", want: "🔎 Looking for", trade: "🔁 Up for trade", say: "💭 On this card" };
 const call = (u, b) => fetch(u, b ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b), signal: AbortSignal.timeout(20000) } : { signal: AbortSignal.timeout(8000) }).then((r) => r.json()).catch(() => null);
 const LS = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") || d; } catch (_) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} } };
 const ago = (t) => { const m = Math.max(0, Math.round((Date.now() - t) / 6e4)); return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " d ago"; };
@@ -70,7 +70,7 @@ export function mount(el, opt = {}) {
   // ---------- the posts ----------
   function drawFilt() {
     const n = {}; for (const p of (F && F.posts) || []) if (p.t) n[p.t] = (n[p.t] || 0) + 1; if (only && !n[only]) only = "";
-    $(".ctk-filt").innerHTML = Object.keys(n).length < 2 ? "" : [["", "Everything"], ["show", "🔥 Pulls"], ["want", "🔎 Looking for"], ["trade", "🔁 For trade"]].filter(([k]) => !k || n[k]).map(([k, l]) => `<button type="button" class="ctk-b ctk-f" data-tk="only" data-tkid="${k}" aria-pressed="${k === only}">${l}</button>`).join("");
+    $(".ctk-filt").innerHTML = Object.keys(n).length < 2 ? "" : [["", "Everything"], ["show", "🔥 Pulls"], ["want", "🔎 Looking for"], ["trade", "🔁 For trade"], ["say", "💭 Comments"]].filter(([k]) => !k || n[k]).map(([k, l]) => `<button type="button" class="ctk-b ctk-f" data-tk="only" data-tkid="${k}" aria-pressed="${k === only}">${l}</button>`).join("");
   }
   function drawList() {
     const M = mine(), me = M && M.me, nm = (id) => (id === me ? "You" : (F && F.names[id]) || "Collector"), B = $(".ctk-list");
