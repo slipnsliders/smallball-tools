@@ -3,18 +3,13 @@
 // Teams come from the site's own files: docs/realstats/ (club names, men, hands.json) and docs/cards/club-colors.json.
 // The men are SmallBall's sprites as color numbers (men.bin, made by scripts/hit-art.mjs), painted here in the club's colors.
 import * as R from "./rules.mjs?v=5";
+import * as B from "./swing.mjs?v=1";
+const { LAG, LEVELS, swingAt } = B;
 const $ = (id) => document.getElementById(id), cl = (v, a, b) => Math.max(a, Math.min(b, v));
 const mem = { get(k, d) { try { const v = JSON.parse(localStorage.getItem("hit-" + k)); return v == null ? d : v; } catch (_) { return d; } }, set(k, v) { try { localStorage.setItem("hit-" + k, JSON.stringify(v)); } catch (_) {} } };
 
 // The games. what = the word on the scoreboard, go/again = the green button
 const GAMES = { hit: { name: "Hit", title: "Hit!", one: "homer", many: "homers", again: "Hit again!" }, catch: { name: "Catch", title: "Catch!", one: "catch", many: "catches", again: "More fly balls!" }, pitch: { name: "Pitch", title: "Pitch!", one: "strike", many: "strikes", again: "Pitch again!" }, throw: { name: "Throw", title: "Throw!", one: "out", many: "outs", again: "More grounders!" }, run: { name: "Run", title: "Run!", one: "base", many: "bases", again: "Run again!" }, steal: { name: "Steal", title: "Steal!", one: "steal", many: "steals", again: "Steal again!" }, mitt: { name: "Mitt", title: "Behind the plate!", one: "grab", many: "grabs", again: "More pitches!" }, inning: { name: "Game", title: "Play a game!", one: "run", many: "runs", again: "Play ball!" } };
-// T = seconds from the pitcher's hand to the plate (0 = a ball on a tee), win = how far off a swing can be and still hit, perf = a sure homer
-const LEVELS = [
-  { name: "T-Ball", age: "3 to 6", T: 0, win: 9, perf: 9, text: "The ball sits on a tee. Every swing is a hit." },
-  { name: "Rookie", age: "7 to 9", T: 1.7, win: .32, perf: .13, text: "Slow pitches. Swing when the ring turns gold." },
-  { name: "All-Star", age: "10 to 12", T: 1.2, win: .22, perf: .075, text: "Faster pitches, and no ring to help." },
-  { name: "Big League", age: "13 and up", T: .85, win: .15, perf: .045, text: "Real heat, with change-ups. Good luck, grown-ups." }
-];
 // Catch: D = seconds the ball is in the air, run = how far he may have to go (park pixels), r = how close is close enough, ring = show where it lands
 const FLIES = [
   { D: 4.4, run: 80, r: 30, ring: 1, text: "Big slow fly balls. Touch the ring to run there, or drag to steer." },
@@ -57,7 +52,6 @@ const MITTS = [
   { T: 1.4, r: 8, out: 26, brk: 12, dirt: .2, text: "Watch for bends, and for balls that bounce." },
   { T: 1.02, r: 6.5, out: 28, brk: 18, dirt: .3, text: "Late breaks, and balls in the dirt that kick away." }
 ];
-const LAG = .07;   // LAG = from the tap to the bat meeting the ball
 const HOUSE = { t: 0, n: "", hat: 249, uni: 56, men: ["Abe", "Bo", "Cy", "Dutch", "Eli", "Gus"].map((n, i) => ({ id: "h" + i, n, L: i === 2 || i === 4 ? 1 : 0, skin: [1, 3, 0, 2, 3, 0][i] })) };
 // The parks: Modern and kid-friendly skins from the Skin Gallery (parks.json + parks/, picked and measured by scripts/hit-parks.mjs).
 // foot = the bottom of the wall (balls in play stay inside), top = the top of it (homers clear it), all in the picture's own pixels.
@@ -305,13 +299,13 @@ function next() {
   nextSwing();
 }
 function nextSwing() {
-  const L = LEVELS[lvl]; g = { ph: L.T ? "wind" : "tee", t: 0, sw: -1, fx: [], T: L.T * toy().slow / quick() * (lvl === 3 && Math.random() < .3 ? 1.35 : 1) * (M ? tilt(rated(M.foe.men[0], 2), 1.08, .94) : 1) }; say();
+  const L = LEVELS[lvl]; g = { ph: L.T ? "wind" : "tee", t: 0, sw: -1, fx: [], T: B.pitchTime(lvl) * toy().slow / quick() * (M ? tilt(rated(M.foe.men[0], 2), 1.08, .94) : 1) }; say();
 }
 const buzz = (p) => { try { set.buzz && navigator.vibrate && navigator.vibrate(p); } catch (_) {} };   // Android only: iPhones have no buzz on web pages
 function swing(flick) {   // flick = a swipe: { a: where it points, -1 to 1, fast: a real rip }
   if (scr !== "hit" || game !== "hit" || g.sw >= 0 || (g.ph !== "tee" && g.ph !== "pitch")) return;
   const b = $("swing"); b.classList.remove("kick"); void b.offsetWidth; b.classList.add("kick"); buzz(10);
-  touched = true; M || eat(man, "bat"); g.flick = flick || null; g.sw = 0; g.off = g.ph === "tee" ? 0 : g.t + LAG - g.T; noise("swish");
+  touched = true; M || eat(man, "bat"); g.flick = flick || null; g.sw = 0; g.off = B.offBy(g.t, g.ph === "tee" ? 0 : g.T); noise("swish");
 }
 // how far along (dx, dy) from home the wall is
 function wall(W, dx, dy) {
@@ -320,11 +314,10 @@ function wall(W, dx, dy) {
   return f > 900 ? 420 : f;
 }
 function contact() {
-  const L = LEVELS[lvl], e = g.off; if (Math.abs(e) > win()) { g.missed = true; return; }
+  const e = g.off; if (!B.hits(e, win())) { g.missed = true; return; }
   const kind = M && R.batted(Math.abs(e) / win(), rated(man, 1), lvl, g.flick && g.flick.fast);   // a real game has pop-ups, grounders, liners and fouls
-  const hr = M ? kind === "hr" : !L.T ? Math.random() < .6 : Math.abs(e) <= L.perf * toy().win * (g.flick && g.flick.fast ? 1.5 : 1) || Math.random() < .25;
-  let a = cl(!L.T ? (Math.random() - .5) * 60 : e / L.win * 34 * (man.L ? -1 : 1) + (Math.random() - .5) * 14, -42, 42) * Math.PI / 180;   // early = pulled, late = the other way
-  if (g.flick) a = cl(g.flick.a * 38 + (Math.random() - .5) * 10, -42, 42) * Math.PI / 180;   // a swipe aims the ball
+  const hr = M ? kind === "hr" : B.homer(lvl, e, g.flick, toy().win);
+  let a = B.aimOf(lvl, e, g.flick, man.L);
   if (kind === "foul") a = (Math.random() < .5 ? -1 : 1) * (56 + Math.random() * 14) * Math.PI / 180;
   const dx = Math.sin(a), dy = -Math.cos(a) * .86, f = wall(hr ? K.top : K.foot, dx, dy), d = f * (hr ? 1.05 + Math.random() * .12 : .42 + Math.random() * .46);
   g.fly = { x: cl(HX + dx * d, 24, K.w - 24), y: Math.max(26, HY + dy * d), h: (hr ? 135 : 30 + Math.random() * 60) * toy().lift, D: (hr ? 2.1 : 1.35) * toy().air, hr, ft: Math.round(d * K.ft) };
@@ -1106,8 +1099,6 @@ function draw(dt) {
   const own = cam; if (g.jolt > 0 && !calm) cam = { ...cam, ox: cam.ox + Math.sin(g.jolt * 40) * g.jolt * 7 * U, oy: cam.oy + Math.cos(g.jolt * 33) * g.jolt * 7 * U };
   paintAll(hit, L, tick); cam = own;
 }
-// SmallBall's swing: the bat starts at frame 19, meets the ball at 24, then follows through
-const swingAt = (t) => (t < LAG ? 20 + 4 * t / LAG : 24 + (t - LAG) * 80);
 function batTrail(n) {   // the white streak the bat leaves
   const at = (k) => (k < 24 ? 70 * (24 - k) / 4 : -18 * (k - 24)), side = man.L ? -1 : 1, [X, Y] = P(HX + (man.L ? 9 : -10), HY - 12), z = cam.z;
   if (n > 38) return; const a = at(Math.min(n, 34)), len = n > 34 ? 60 * (38 - n) / 4 : 100;
@@ -1349,8 +1340,8 @@ addEventListener("pointermove", (e) => {
   if (drag.pitch) { if (drag.pitch === g && e.pointerId === drag.id) { if (g.pts.length === 1 && Math.hypot(...spotOf(e).map((v, i) => v - g.pts[0][i])) < 2) drag.t = performance.now(); else g.pts.push(spotOf(e)); } return; }
   if (drag.bat) slash.push([e.clientX, e.clientY, clock]);
   if (drag.run) { const n = performance.now(), v = Math.hypot(e.clientX - drag.x, e.clientY - drag.y); if (v > 26 && n - drag.t < 90) dive(); if (n - drag.t > 60) Object.assign(drag, { x: e.clientX, y: e.clientY, t: n }); return runTo(e); }
-  const dx = e.clientX - drag.x, dy = e.clientY - drag.y, d = Math.hypot(dx, dy), ms = performance.now() - drag.t; if (d < 26) { if (ms > 250) drag = { bat: 1, held: 1, x: e.clientX, y: e.clientY, t: performance.now() }; return; }
-  drag = { after: 1 }; swing({ a: cl(dx / d, -1, 1), fast: d / Math.max(1, ms) > 1 });
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y, d = Math.hypot(dx, dy), ms = performance.now() - drag.t; if (d < B.NEED) { if (ms > 250) drag = { bat: 1, held: 1, x: e.clientX, y: e.clientY, t: performance.now() }; return; }
+  drag = { after: 1 }; swing(B.flickOf(dx, dy, ms));
 });
 for (const n of ["pointerup", "pointercancel"]) addEventListener(n, (e) => {
   press = false; const d = drag; if (d && d.pitch && e.pointerId !== d.id) return; drag = null;
