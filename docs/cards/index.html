@@ -100,6 +100,7 @@ footer a{color:#ffe066}
 .cc.classics .in:not(.art){background:repeating-linear-gradient(180deg,rgba(255,255,255,.14) 0 4px,transparent 4px 10px) 3px 0/5px 100% no-repeat,repeating-linear-gradient(180deg,rgba(255,255,255,.14) 0 4px,transparent 4px 10px) calc(100% - 3px) 0/5px 100% no-repeat,var(--dots),radial-gradient(circle at 50% 28%,#5a1a1a,#14060a 75%)}
 .nm{text-shadow:-1px -1px 0 #0b0718,1px -1px 0 #0b0718,-1px 1px 0 #0b0718,1px 1px 0 #0b0718,0 3px 0 rgba(0,0,0,.6);letter-spacing:.3px}
 .sb{font-size:11px;color:#e8e0ff}.lo{color:#fff}.st{font-size:10px;color:#fff}.no{font-size:11px}
+.cc.feedback{background:repeating-linear-gradient(135deg,#f2b705 0 12px,#ffd84d 12px 17px,#d99a00 17px 20px)}.cc.feedback .in.art{background:var(--img) center top/100% 100%;color:#0e1b33;justify-content:flex-start;padding:80% 6px 4px 18px}.cc.feedback .in.art>div[style],.cc.feedback .st{display:none}.cc.feedback .no{background:#0e1b33;border-radius:5px;padding:2px 6px}.cc.feedback .in.art :is(.nm,.sb,.lo){color:#0e1b33;text-shadow:none}.cc.feedback .in.art .nm{margin:0 0 2px;font-size:14px}.cc.feedback .in.art .lo{font-size:12px;line-height:1.2;margin:2px 0 0}.cc.feedback .in.art .sb{color:#a30d24;font-weight:700}.cc.feedback .tg{background:#0e1b33;color:#ffe066}
 .cc .in.art .nm{margin-top:auto}.cc .in.art .lo{margin-top:0}
 /* 🚪 the front door */
 [hidden]{display:none!important}
@@ -152,6 +153,7 @@ h2{font:24px/1.2 Bungee;color:#ffe066;margin:30px 0 10px;scroll-margin-top:12px}
   <a href="trade/#team">🧩 Who has my men?</a><a href="trade/#talk">💬 Trade talk</a><a href="open/?practice">🎭 Practice packs</a><a href="gifts/">🎄 Give a ticket</a><a href="#sets">📚 All the card sets</a>
  </nav>
  <section id="just" hidden><h2>Just ripped</h2><div id="justX"></div></section>
+ <div id="sbk-ask"></div>
  <h2>How it works</h2>
  <div class="learn"><div class="how">
   <div><b>Club packs</b><br>Every club gets a free pack of its own men when a season closes.</div>
@@ -212,7 +214,7 @@ let WANT=null; import('./want.mjs?v=2').then((m)=>{WANT=m;if(D)draw();}).catch((
 let CP=null; import('./card-page.mjs?v=3').then((m)=>{CP=m;}).catch(()=>{});   // 🃏 tap a card: everything about it
 document.addEventListener('click',e=>{const x=e.target.closest('.ckw .cc');if(!x||!CP||!WANT||e.target.closest('button'))return;e.preventDefault();const s=D.sets.find(y=>y.id===cur),c=s.cards.find(y=>y.no===x.querySelector('.no').textContent);if(c)CP.openCard(WANT.fromSet(c,s));});   // 🙌 "I want this one" under every card
 function cardIn(c,set){
- const sub = set==='legends' ? esc(c.sec||'')+(c.when?' · '+esc(c.when):'') : set==='champs' ? (c.owner?'Owner: '+esc(c.owner):'') : set==='owners' ? esc(c.clubName) : set==='highlights' ? esc(c.clubName)+' · '+esc(c.when) : set==='classics' ? esc(c.when)+' · Season '+esc(c.season) : (set==='today'||set==='duo'||set==='footy'||set==='classic') ? esc(c.clubName) : set==='booth' ? esc(c.when) : '';
+ const sub = set==='legends' ? esc(c.sec||'')+(c.when?' · '+esc(c.when):'') : set==='feedback' ? (c.when===c.tag?'':esc(c.when)) : set==='champs' ? (c.owner?'Owner: '+esc(c.owner):'') : set==='owners' ? esc(c.clubName) : set==='highlights' ? esc(c.clubName)+' · '+esc(c.when) : set==='classics' ? esc(c.when)+' · Season '+esc(c.season) : (set==='today'||set==='duo'||set==='footy'||set==='classic') ? esc(c.clubName) : set==='booth' ? esc(c.when) : '';
  return `<div class="cc ${set} ${c.rare==='gold'?'gold':''}"><div class="in${c.img?' art':''}"${c.img?` style="--img:url('${esc(c.img)}')"`:''}><span class="no">${esc(c.no)}</span>${HAVE&&HAVE.has(String(c.no))?'<span class="sbx-have">✓ Got it</span>':''}${c.tag?`<span class="tg">${esc(c.tag)}</span>`:''}
  ${em(c,set)}<div class="nm">${esc(c.name)}</div><div class="sb">${sub}</div><div class="lo">${esc(c.line)}</div>${set==='classics'&&c.tags?`<div class="ct">${c.tags.filter(t=>!/^Walk-off$|^Came back|innings$/.test(t)).slice(0,2).map(esc).join(' · ')}</div>`:''}<div style="height:18px"></div><div class="st">${c.game?'BOX SCORE ▸':set==='duo'||(set==='today'&&!(c.tags||[]).includes('Hill King'))?'NOT PRINTED YET':''}</div></div>${FIXABLE.has(set)?`<button class="cfx-btn" data-fx="${esc(set)}|${esc(c.no)}" title="Something wrong or missing on this card? Tell us.">✏️ Request a change</button>`:''}</div>`;
 }
@@ -238,7 +240,7 @@ document.addEventListener('click',e=>{if(e.target.id==='cfx-send')fixSend();});
 function draw(){
  const set=D.sets.find(s=>s.id===cur), q=document.getElementById('q').value.trim().toLowerCase();
  document.getElementById('tabs').innerHTML=D.sets.map(s=>`<button data-s="${s.id}" aria-pressed="${s.id===cur}">${s.icon} ${esc(s.name)}<small>${s.count}</small></button>`).join('');
- document.getElementById('note').textContent=set.note+(HAVE&&set.id==='legends'?` You have ${set.cards.filter(c=>HAVE.has(String(c.no))).length} of ${set.count}.`:'');
+ document.getElementById('note').textContent=set.note+(HAVE&&(set.id==='legends'||set.id==='feedback')?` You have ${set.cards.filter(c=>HAVE.has(String(c.no))).length} of ${set.count}.`:'');
  const list=set.cards.filter(c=>!q||[c.name,c.raw,c.owner,c.clubName,c.line,c.no,c.when,c.season].join(' ').toLowerCase().includes(q));
  // 🎭 Classic Games run from the most Drama down (Benton, Dec 22: "base it off that")
  const order=set.id==='champs'&&!q?list.slice().reverse():set.id==='classics'?list.slice().sort((a,b)=>(b.drama||0)-(a.drama||0)):list;
@@ -249,11 +251,13 @@ function draw(){
 document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button');if(b){cur=b.dataset.s;shown=60;draw();}};
 document.getElementById('q').oninput=()=>{shown=60;draw();};
 document.getElementById('more').onclick=()=>{shown+=120;draw();};
-fetch('sets.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{D=d;document.getElementById('upd').textContent=new Date(d.updated_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});draw();
+const pickSet=()=>{const m=/^#set=(\w+)$/.exec(location.hash);if(!m||!D||!D.sets.some(s=>s.id===m[1]))return;cur=m[1];shown=60;draw();document.getElementById('sets').scrollIntoView();};addEventListener('hashchange',pickSet);
+fetch('sets.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{D=d;document.getElementById('upd').textContent=new Date(d.updated_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});draw();pickSet();
  fetch(BOT+'/logos/index.json').then(r=>r.json()).then(x=>{(Array.isArray(x)?x:Object.keys(x.logos||x)).forEach(k=>logos.add(String(typeof k==='object'?k.id||k.club:k)));draw();}).catch(()=>{});
 });
 </script>
 <script src="../assets/sitebar.js?v=20261224f" defer></script>
+<script src="bar.js?v=2" data-at="home" defer></script>
 <dialog id="cfx" aria-labelledby="cfx-h"><h3 id="cfx-h">✏️ Request a change</h3><small id="cfx-card"></small>
 <label for="cfx-what">What's wrong or missing?</label><textarea id="cfx-what" rows="3" maxlength="600" placeholder="Wrong club, wrong name, a title or win we missed…"></textarea>
 <label for="cfx-fix">What should it say? <small>(optional)</small></label><input id="cfx-fix" maxlength="300">
@@ -261,5 +265,6 @@ fetch('sets.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{D=d;document.ge
 <div id="cfx-msg" role="status"></div><div class="cfx-row"><button class="cfx-no" type="button" onclick="this.closest('dialog').close()">Cancel</button><button class="cfx-go" type="button" id="cfx-send">Send</button></div></dialog>
 <script type="module" src="door.mjs?v=3"></script>
 <script src="seen.js?v=1" data-p="checklist" defer></script>
+<script src="ask.js?v=1" defer></script>
 </body>
 </html>

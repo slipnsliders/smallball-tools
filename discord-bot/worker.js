@@ -1444,7 +1444,12 @@ const CARDS_XMAS_SPECIAL = 3;
 // games of that season (docs/cards/drama.json), then the season's Classic Games. Regular shiny odds; no 1 of 1s, gifts or Christmas cards.
 const CARDS_SPK = { s: 486, at: Date.parse('2027-01-02T05:00:00Z') };   // Season 486 closes 2027-01-02T02:23Z; opens as the Christmas Edition ends
 const CARDS_CAREER_HIT = 25, CARDS_CAREER_DAY = 10, CARDS_CAREER_MEN = 9;
-const CARDS_XMAS_MEN = 9, CARDS_XMAS_SETS = ['lore', 'booth', 'owners', 'classic', 'classics'];
+const CARDS_XMAS_MEN = 9, CARDS_XMAS_SETS = ['legends', 'booth', 'lore', 'owners', 'classic', 'classics'];
+// 🎯 Benton, Dec 24 18:52Z: "People like their own. Some more swap ups to force trades but lean heavier on peoples own teams, legends
+// set, Sbsn, fun cards". A Christmas special picks its set by these weights (Legends set and SBSN Booth 3 in 10 each, Lore 2 in 10,
+// the other three about 1 in 14 each; they were all equal before), a rival pack is at most CARDS_RIVAL_MEN of the rival's men + the
+// rival holo and the rest your own men (missing ones first), and a mix pack is two-thirds your club.
+const CARDS_XMAS_SETW = { legends: 3, booth: 3, lore: 2, owners: 0.7, classic: 0.7, classics: 0.7 }, CARDS_RIVAL_MEN = 4, CARDS_MIX_RIVAL = 1 / 3;
 // 🌭 Big Dog Dugan's Super Hot Dog Refractor (Benton, Dec 24: "SBSN Booth cards, drop a bunch of Big Dog Duggans of varying rarity
 // with the one super refractor"): ONE copy ever. Any Christmas or Legends pack has a CARDS_GLIZZY_P shot; Tournament Central's
 // locked counter (max 1) makes sure only the first lucky pack gets it, even in a rush. The other Big Dogs are in the booth set.
@@ -1479,7 +1484,7 @@ const CARDS_DT_P = 1 / 250, CARDS_DT_RANDOM = 0, CARDS_DT_AFTER = 15 * 60e3;
 const CARDS_DT_FOR = [['5f696016570c', '917fe505b82f', '97c1fd89379d', '509585668025', 'f83a424f7247', '0c0d38a157dd'], ['85c95d963f6f'], ['c175e2ffe49e']];   // No. 1, 2, 3: sha256('dtgift|' + club id), first 12, of each owner's clubs
 const CARDS_DT_OF = CARDS_DT_FOR.length + CARDS_DT_RANDOM;
 // 🍪 Cookies & Milk battery card (Slip picked it, Dec 22): your club's pitcher and catcher on one card, about 1 Christmas pack in 4.
-const CARDS_BAT_P = 1 / 4;
+const CARDS_BAT_P = 1 / 3;   // was 1 in 4 until Benton's "fun cards" (Dec 24 18:52Z)
 const CARDS_GIFTS = [{ key: 'walk-holo', clubs: ['654', '55139', '579368'],   // Mo's clubs (docs/owners/owners.json)
   card: { kind: 'leg', set: 'SmallBall Lore', no: 'LR-15', id: 'LR-15-HOLO', n: 'The Walk Season', when: 'Season 485', tag: 'Moment', rare: 'gold', par: 'holo', one: 1, owner: 'Mo', ed: 'gift',
     line: '122,876 walks in 1,414 games at Centennial Field, Dec 5–19: 86.9 a game, when every other park had 4.8. One game had 313.', img: '/cards/img/walk-season.jpg', club: { t: 0, n: 'SmallBall', st: 0 }, season: 486 } },
@@ -1487,11 +1492,12 @@ const CARDS_GIFTS = [{ key: 'walk-holo', clubs: ['654', '55139', '579368'],   //
   { key: 'dauntless-holo', clubs: ['399913', '5097', '66348'],
     card: { kind: 'leg', set: 'SmallBall Lore', no: 'LR-17', id: 'LR-17-HOLO', n: 'HMS Dauntless', when: 'Jun 15, 2006', rare: 'gold', par: 'holo', one: 1, owner: 'Malu', ed: 'gift',
       line: 'PvT\'s community team made Second League. Twelve minutes after free tickets hit the forum, it was 1★. The confession took four years.', club: { t: 0, n: 'SmallBall', st: 0 }, season: 486 } }];
-const CARDS_VIS = ['santa', 'snow', 'comet', 'cookies'], CARDS_VIS_P = 0.04, CARDS_ONE_P = 1 / 3;   // holiday visitors (about 1 card in 25; was 1 in 12 until Benton's "more realistic", Dec 22); a club's single 1 of 1
+const CARDS_VIS = ['santa', 'snow', 'comet', 'cookies'], CARDS_VIS_P = 0.06, CARDS_ONE_P = 1 / 3;   // holiday visitors (about 1 card in 25; was 1 in 12 until Benton's "more realistic", Dec 22); a club's single 1 of 1
 const CARDS_ELF_N = 3, CARDS_ELF_MIX = 1;
 // 🔮 what a player said excites them (do:'likes'): leans the special cards (×CARDS_LIKE_W) and which shiny look a regular card gets.
 // Shiny cards stay 15% of regulars whatever they pick, and the 1 of 1, gifts and every limited card are untouched.
 const CARDS_LIKES = ['gold', 'dog', 'ref', 'lore', 'booth', 'classic', 'owners'], CARDS_LIKE_W = 3;
+const legSec = (x, c) => x.id === 'legends' ? { sec: c.sec, club: { t: c.club || 0, n: c.sec === 'Legend Moments' ? 'SmallBall' : c.name, st: 0 } } : {};   // a Legends set card outside the Legends pack looks the same as in it
 const likeSets = { lore: ['lore'], booth: ['booth'], classic: ['classic', 'classics'], owners: ['owners'] };   // 🧝 men of your own Christmas pack the elves swapped with other owners
 async function cardsElfSig(env, id, cards) { const k = env.SHARED_SECRET || '', d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode([k, 'elf', id, JSON.stringify(cards), k].join('|'))); return [...new Uint8Array(d)].map((x) => x.toString(16).padStart(2, '0')).join(''); }   // the relay asks do:'elfsig', so it doesn't have to wait for KV to show the new binder
 const CARDS_PACK = 12, CARDS_MAX_CLUBS = 10, CARDS_XMAS_N = 5, CARDS_XMAS_OWN = 1, CARDS_OPP_P = 0.75;   // 🎁 everyone gets 5 Christmas packs; rip all 5 → 🌟 Christmas Star (Slip, Dec 22). Benton, Dec 22: "1 own pack, 4 others. Include common opponents that you play a lot": one pack of a club you pick, four of other clubs (3 in 4 from the clubs you play most), so you trade to get more of your own men
@@ -1849,9 +1855,9 @@ async function cardsRoute(req, env) {
     if (rnd() < 1 / CARDS_CAREER_HIT) { const r0 = rnd(); men[men.length - 1].par = r0 < 0.45 ? 'holo' : r0 < 0.8 ? 'ref' : 'dog'; }   // the hit always comes last
     const S = await getJson('cards/sets.json'), have = new Set(B.cards.filter((c) => c.kind === 'leg').map((c) => String(c.no))), left = new Map();
     for (const x of ((S && S.sets) || []).filter((x) => CARDS_XMAS_SETS.includes(x.id))) { const L = (x.cards || []).filter((c) => c.no !== 'SB-HS'); if (L.length) left.set(x.id, [x, L]); }
-    const sp = []; for (let k = 0; k < CARDS_XMAS_SPECIAL && left.size; k++) { const ids = [...left.keys()], cid = ids[Math.floor(rnd() * ids.length)], [x, L] = left.get(cid);
+    const sp = []; for (let k = 0; k < CARDS_XMAS_SPECIAL && left.size; k++) { const ids = [...left.keys()], iw = ids.map((q) => CARDS_XMAS_SETW[q] || 1); let r1 = rnd() * iw.reduce((a, v) => a + v, 0), ii = 0; while (ii < ids.length - 1 && (r1 -= iw[ii]) > 0) ii++; const cid = ids[ii], [x, L] = left.get(cid);
       const pool = L.filter((c) => !have.has(String(c.no))), c = (pool.length ? pool : L)[Math.floor(rnd() * (pool.length || L.length))]; L.splice(L.indexOf(c), 1); if (!L.length) left.delete(cid); have.add(String(c.no));
-      sp.push({ kind: 'leg', set: x.name, no: c.no, id: c.no, n: c.name, line: c.line || '', tag: c.tag || '', img: c.img || '', when: c.when || (c.season ? 'Season ' + c.season : ''), owner: c.owner || '', rare: c.rare || 'base', par: '', ed: 'career', club: { t: c.club || 0, n: c.clubName || 'SmallBall', st: 0 }, at }); }
+      sp.push(Object.assign({ kind: 'leg', set: x.name, no: c.no, id: c.no, n: c.name, line: c.line || '', tag: c.tag || '', img: c.img || '', when: c.when || (c.season ? 'Season ' + c.season : ''), owner: c.owner || '', rare: c.rare || 'base', par: '', ed: 'career', club: { t: c.club || 0, n: c.clubName || 'SmallBall', st: 0 }, at }, legSec(x, c))); }
     const pack = [...men.slice(0, -1), ...sp, men[men.length - 1]];
     await mint(pack); await cardsPlace(kv, id, B, pack, now); B.cards.push(...pack); B.career[ct] = now; await save(); await reg(pack, 'career:' + ct);
     return out(Object.assign({ ok: true, pack, team: { t: club.t, n: club.n, career: 1 }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
@@ -1988,7 +1994,7 @@ async function cardsRoute(req, env) {
   }
   if (String(b.do) === 'likes') {   // 🔮 "showing them some sample cards with info blocked out and seeing what excites them" (Benton, Dec 24)
     const L = (Array.isArray(b.likes) ? b.likes : []).map(String).filter((x) => CARDS_LIKES.includes(x)).slice(0, CARDS_LIKES.length);
-    B.likes = { l: L, at: now }; await save(); return view();
+    B.likes = { l: L, at: now }; await save(); await kv.put('cards:likes:' + id, JSON.stringify(L)).catch(() => {}); return view();   // the admin page tallies cards:likes:* (do:'stats')
   }
   if (String(b.do) === 'ripnow') {   // ⏳ "I really wanna rip em now": this person's other Christmas packs open right away
     if (now < CARDS_XMAS) return out({ ok: false, error: 'Your Christmas packs open when the rip party starts. Slip will turn it on live.' });
@@ -2073,7 +2079,7 @@ async function cardsRoute(req, env) {
     // 🧩 an other-club pack also carries men you're still missing from your own clubs (Benton, Dec 24: "They rip them and its the
     // missing players for a few of their teams at least"): up to CARDS_MISS_BEST from your best club (most stars), 1 each from up to
     // CARDS_MISS_OTHER more. "Missing" = no card of him in your binder (a man the elves have out on a swap counts as had).
-    const miss = []; if (b.lg || b.mixG) {
+    const miss = [], ownMore = []; if (b.lg || b.mixG) {
       const I = await getJson('cards/packs/' + CARDS_SEASON + '/index.json'), st = {}; for (const c of ((I && I.c) || [])) st[c[0]] = c[2] || 0;
       const have = new Set(B.cards.filter((c) => (!c.kind && !c.car) || c.kind === 'wrap').map((c) => String(c.id))), order = mine.slice().sort((x, y) => (st[y] || 0) - (st[x] || 0));
       for (let i = 0; i < Math.min(order.length, 1 + CARDS_MISS_OTHER); i++) {
@@ -2082,9 +2088,13 @@ async function cardsRoute(req, env) {
         const hs = new Set(B.held && B.held.t === order[i] ? B.held.men : []);   // your held-back men come first
         const want = MP.men.filter((m) => !have.has(String(m.id))).map((m) => [hs.has(String(m.id)) ? 0 : 1, rnd(), m]).sort((x, y) => x[0] - y[0] || x[1] - y[1]).slice(0, i ? 1 : CARDS_MISS_BEST).map((x) => [0, x[2]]);
         for (const [, m] of want) miss.push(Object.assign({}, m, { par: '', ed: 'xmas', club: mc, season: CARDS_SEASON, at: new Date(now).toISOString(), miss: 1 }));
+        const wid = new Set(want.map((x) => String(x[1].id))); for (const m of MP.men) if (!wid.has(String(m.id))) ownMore.push([i, rnd(), m, mc]);
       }
     }
-    const room = Math.max(1, nMen - 1 - miss.length), gN = GP ? Math.min(GP.men.length - 1, Math.ceil(room / 2)) : 0;
+    // 🏠 a rival pack keeps at most CARDS_RIVAL_MEN rival men besides its holo; the gap is your own men (best club first), so trading has both sides
+    const rivalN = b.lg ? Math.min(CARDS_RIVAL_MEN, Math.max(1, nMen - 1 - miss.length)) : 0;
+    if (b.lg) for (const [, , m, mc] of ownMore.sort((x, y) => x[0] - y[0] || x[1] - y[1]).slice(0, Math.max(0, nMen - 1 - rivalN - miss.length))) miss.push(Object.assign({}, m, { par: '', ed: 'xmas', club: mc, season: CARDS_SEASON, at: new Date(now).toISOString(), own: 1 }));
+    const room = Math.max(1, nMen - 1 - miss.length), gN = GP ? Math.min(GP.men.length - 1, Math.ceil(room * CARDS_MIX_RIVAL)) : 0;
     const rest = pool.filter((m) => m !== holo).map((m) => [rnd(), m]).sort((x, y) => x[0] - y[0]).map((x) => x[1]).slice(0, Math.max(1, room - gN));
     if (GP) { const gc = { t: GP.club.t, n: GP.club.n, st: GP.club.st }; if (GP.club.hat != null) { gc.hat = GP.club.hat; gc.uni = GP.club.uni; }   // 🎛 the rival half of a mix pack
       for (const m of GP.men.map((m) => [rnd(), m]).sort((x, y) => x[0] - y[0]).slice(0, gN).map((x) => x[1])) rest.push(Object.assign({}, m, { _gc: gc })); }
@@ -2094,17 +2104,17 @@ async function cardsRoute(req, env) {
     const pulled = [...rest.map((m) => { const r = rnd(), gc = m._gc, c = r < c1 ? Object.assign(freeze(m, 'gold', 'xmas'), { serial: 1 + Math.floor(rnd() * 50) }) : freeze(m, r < c2 ? 'dog' : r < c3 ? 'ref' : r < c4 ? 'sweater' : '', 'xmas'); if (gc) { delete c._gc; c.club = gc; } return c; }), ...miss];   // Benton, Dec 22: "a little more realistic": gold 2%, Hot Dog 3%, Refractor 5%, Ugly Sweater 5% (was 4/6/10/8), so a pack is the holo plus one or two surprises   // 🧶 Ugly Sweater about 1 in 12 (Christmas packs only)   // 🌭 Hot Dog about 1 in 16 (Slip: "more common regular hot dog")
     // 🃏 SmallBall special cards fill the rest of the 12 (CARDS_XMAS_SETS), ones you don't have first, never two alike in a pack
     { const S = await getJson('cards/sets.json'), have = new Set(B.cards.filter((c) => c.kind === 'leg').map((c) => String(c.no))), iso0 = new Date(now).toISOString();
-      const pool = ((S && S.sets) || []).filter((x) => CARDS_XMAS_SETS.includes(x.id)).flatMap((x) => (x.cards || []).map((c) => [x, c]));
+      const pool = ((S && S.sets) || []).filter((x) => CARDS_XMAS_SETS.includes(x.id)).flatMap((x) => (x.cards || []).filter((c) => c.no !== 'SB-HS').map((c) => [x, c]));   // the Hot Dog Shower is only the gift for buying a Hawt dog
       const LK = (B.likes && B.likes.l) || [], lw = (x, c) => (c.w || 1) * (LK.some((k) => (likeSets[k] || []).includes(x.id)) ? CARDS_LIKE_W : 1) * (LK.includes('dog') && /Big Dog|Rip Party/.test(c.tag || '') ? CARDS_LIKE_W : 1);
       const nSp = Math.max(CARDS_XMAS_SPECIAL, CARDS_PACK - 1 - pulled.length), left = new Map(), pick = [];
       for (const [x, c] of pool) { if (!left.has(x.id)) left.set(x.id, []); left.get(x.id).push([x, c]); }
       for (let k = 0; k < nSp && left.size; k++) {
-        const cats = [...left.keys()], cw = cats.map((id) => LK.some((q) => (likeSets[q] || []).includes(id)) ? CARDS_LIKE_W : 1);
+        const cats = [...left.keys()], cw = cats.map((id) => (CARDS_XMAS_SETW[id] || 1) * (LK.some((q) => (likeSets[q] || []).includes(id)) ? CARDS_LIKE_W : 1));
         let r0 = rnd() * cw.reduce((a, b) => a + b, 0), ci = 0; while (ci < cats.length - 1 && (r0 -= cw[ci]) > 0) ci++;
         const L = left.get(cats[ci]), best = L.map((xc, i) => [have.has(String(xc[1].no)) ? 1 : 0, -(rnd() ** (1 / lw(xc[0], xc[1]))), i]).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0];
         pick.push([0, 0, ...L[best[2]]]); L.splice(best[2], 1); if (!L.length) left.delete(cats[ci]);
       }
-      for (const [, , x, c] of pick) pulled.push({ kind: 'leg', set: x.name, no: c.no, id: c.no, n: c.name, line: c.line || '', tag: c.tag || '', img: c.img || '', when: c.when || (c.season ? 'Season ' + c.season : ''), owner: c.owner || '', rare: c.rare || 'base', par: c.rare === 'gold' ? 'gold' : '', ed: 'xmas', club: { t: c.club || 0, n: c.clubName || 'SmallBall', st: 0 }, at: iso0 }); }
+      for (const [, , x, c] of pick) pulled.push(Object.assign({ kind: 'leg', set: x.name, no: c.no, id: c.no, n: c.name, line: c.line || '', tag: c.tag || '', img: c.img || '', when: c.when || (c.season ? 'Season ' + c.season : ''), owner: c.owner || '', rare: c.rare || 'base', par: c.rare === 'gold' ? 'gold' : '', ed: 'xmas', club: { t: c.club || 0, n: c.clubName || 'SmallBall', st: 0 }, at: iso0 }, legSec(x, c))); }
     pulled.push(freeze(holo, 'holo', 'xmas'));
     // 🧝 the elves mixed up the packs (Benton, Dec 23: "3 missing. Straight 1 to 1 swaps"): 3 men of your own club's pack are marked,
     // as plain cards, and the trading relay swaps each one with a different owner (sbsn-live tElves). Men you don't have yet go first.
@@ -2148,7 +2158,7 @@ async function cardsRoute(req, env) {
     const was1 = String(one1Taken || '').split('|')[1] || '', h0 = pulled.find((c) => c.par === 'holo');
     // a man has at most one 1 of 1 of any kind: the club's 1 of 1 also takes his own counter (onem), picked before the call
     const c1men = pulled.filter((c) => !c.kind && !c.elf && !c.miss && c !== h0 && c.id && String(c.club.t) === t), oc1 = want1 ? c1men[Math.floor(rnd() * c1men.length)] : null;
-    const men1 = need1 ? pulled.filter((c) => !c.kind && !c.elf && c !== h0 && c !== oc1 && c.id && String(c.id) !== was1).map((c) => [mine.includes(String(c.club.t)) ? 0 : 1, rnd(), c]).sort((x, y) => x[0] - y[0] || x[1] - y[1]).map((x) => x[2]) : [];   // your own men first: fewer people chase them
+    const men1 = need1 ? pulled.filter((c) => !c.kind && !c.elf && c !== h0 && c !== oc1 && c.id && String(c.id) !== was1).map((c) => [mine.includes(String(c.club.t)) === !c.own ? 0 : 1, rnd(), c]).sort((x, y) => x[0] - y[0] || x[1] - y[1]).map((x) => x[2]) : [];   // your own men first: fewer people chase them (the extra men of yours in a rival pack, own:1, take their turn with the rival's men)
     if (need1 && one1Taken && men1[0]) asks.push({ k: 'onem:' + CARDS_SEASON + ':' + men1[0].id, n: 1, max: 1, floor: 0, mirror: false, w: 'm' });
     if (want1 && oc1) asks.push({ k: 'onen:' + CARDS_SEASON + ':' + t, n: 1, max: 1, floor: 0, mirror: false, w: '1' }, { k: 'onem:' + CARDS_SEASON + ':' + oc1.id, n: 1, max: 1, floor: 0, mirror: false, w: '1m' });
     if (wantS) asks.push({ k: 'star:' + CARDS_SEASON, n: 1, w: 's' });
@@ -2736,7 +2746,9 @@ async function cardsFixRoute(req, env) {
     let binders = 0; for (const h of '0123456789abcdef') binders += (await listAll('cards:' + h)).filter((k) => /^cards:[0-9a-f]{12}$/.test(k)).length;
     const days = {}, ids = new Set();
     for (const k of await listAll('cards:seen:')) { const m = /^cards:seen:(\d{4}-\d\d-\d\d):([0-9a-f]{16})$/.exec(k); if (!m) continue; days[m[1]] = (days[m[1]] || 0) + 1; ids.add(m[2]); }
-    return out({ ok: true, binders, seen: { since: Number(await kv.get('cards:seen0')) || 0, people: ids.size, days } });
+    // ❤️ "Need to find what cards people like most" (Benton, Dec 24): how many people picked each 🔮 look or set
+    const likes = {}; let likers = 0; for (const k of await listAll('cards:likes:')) { try { const L = JSON.parse((await kv.get(k)) || '[]'); if (L.length) likers++; for (const x of L) likes[x] = (likes[x] || 0) + 1; } catch (e) { } }
+    return out({ ok: true, binders, seen: { since: Number(await kv.get('cards:seen0')) || 0, people: ids.size, days }, likes, likers });
   }
   if (o.do === 'record') {   // 📜 the card record: every entry, oldest first (admin key); fill:1 also writes binders not in it yet
     if (!(env.SHARED_SECRET && o.key === env.SHARED_SECRET)) { await clanLimit(env, req, 'cardfixadm', 20); return out({ error: 'Wrong admin key.' }, 403); }
@@ -3284,13 +3296,21 @@ async function kitSaveRoute(req, env, url) {
 // Collector Cards: they already have cards, or they said yes to the question after sending (B.opt = { at, by }). What the report says
 // never matters, only that there are a few real words in it. cardsRoute has the sign-in and hands these two over:
 //   { do: 'fbclaim', id, tok, yes }   the report's private token earns the pack: { got: 1 }, or { ask: 1 } when they never opted in
-//   { do: 'fbrip', id }               opens it: 3 men (mostly a club they play a lot) and 1 plain special card. No 1 of 1s, gifts or limited numbers
-// In the binder: fbp = packs waiting [{ id, at }], fbd = the last day one was earned (Eastern). On the report: pk = { b: binder, at,
+//   { do: 'fbrip', id }               opens it: 4 cards. No 1 of 1s, gifts or limited numbers
+//     feedback about the cards (area 'cards') = the 🃏 Card Critic pack: 2 Feedback Crew cards, one of them a Card Critic (new to them first),
+//       1 of their own men, and a wild card: FB_SHINY of the time a shiny Crew card, else a plain special (FB_WILD)
+//     anywhere else: 2 of their own men, 1 man of a club they play a lot (to trade) and that place's own Feedback Crew card; once they have
+//       it, a Behind the Scenes or Made by You card they don't have, then a plain special
+//     (Benton, Dec 24: "People like their own. Some more swap ups to force trades but lean heavier on peoples own teams, legends set, Sbsn, fun cards")
+//     The Crew cards live in docs/cards/sets.json (set 'feedback', from scripts/crew-cards.mjs). They come from feedback packs only
+// In the binder: fbp = packs waiting [{ id, at, a: the area }], fbd = the last day one was earned (Eastern). On the report: pk = { b: binder, at,
 // st: 'wait' | 'rip' | 'back', m: serials }. The log's "Take it back" (/feedback do:'unpack') is fbUnpack().
-const FB_PACK_HOURS = 48;
-const fbSave = (kv, r) => kv.put('fb:r:' + r.id, JSON.stringify(r), { metadata: Object.assign({ ty: r.ty, area: r.area, st: r.st, at: r.at, n: r.name.slice(0, 40), c: r.club || '', p: r.pics.length, s: r.t.replace(/\s+/g, ' ').slice(0, 110), pr: r.prompt ? 1 : 0, ss: r.ss ? 1 : 0, w: r.talk.length && r.talk[r.talk.length - 1].w === 'me' ? 1 : 0, ed: String((r.from || {}).ed || '').slice(0, 24) }, r.pk ? { pk: r.pk.st } : {}) });
+const FB_PACK_HOURS = 48, FB_SHINY = 0.1, FB_WILD = { legends: 45, booth: 35, lore: 20 };
+// what people like most in the cards (Benton, Dec 24: "Need to find what cards people like most ya know"): the taps on the form, same keys as docs/cards/likes.js
+const FB_LIKES = ['own', 'rival', 'legends', 'lore', 'classic', 'hill', 'booth', 'fun', 'shiny', 'one', 'career', 'prize'], FB_LIKES_MAX = 3;
+const fbSave = (kv, r) => kv.put('fb:r:' + r.id, JSON.stringify(r), { metadata: Object.assign({ ty: r.ty, area: r.area, st: r.st, at: r.at, n: r.name.slice(0, 40), c: r.club || '', p: r.pics.length, s: r.t.replace(/\s+/g, ' ').slice(0, 110), pr: r.prompt ? 1 : 0, ss: r.ss ? 1 : 0, w: r.talk.length && r.talk[r.talk.length - 1].w === 'me' ? 1 : 0, ed: String((r.from || {}).ed || '').slice(0, 24) }, r.pk ? { pk: r.pk.st } : {}, (r.likes || []).length ? { lk: r.likes.join(',') } : {}) });
 const fbLoad = async (kv, id) => { try { return /^[a-z0-9]{10,16}$/.test(String(id || '')) ? JSON.parse(await kv.get('fb:r:' + id)) : null; } catch (e) { return null; } };
-const fbEarns = (r) => { const t = String((r && r.t) || '').replace(r && r.ty === 'close' ? /^[^…]{0,40}…/ : /^$/, '').trim(), w = t.toLowerCase().split(/\s+/).filter((x) => /[\p{L}\p{N}]{2}/u.test(x)); return t.length >= 25 && new Set(w).size >= 4; };
+const fbEarns = (r) => { if (r && r.tap) return false; const t = String((r && r.t) || '').replace(r && r.ty === 'close' ? /^[^…]{0,40}…/ : /^$/, '').trim(), w = t.toLowerCase().split(/\s+/).filter((x) => /[\p{L}\p{N}]{2}/u.test(x)); return t.length >= 25 && new Set(w).size >= 4; };
 async function fbPack(env, C) {
   const { kv, id, B, b, now, take, mint, save, reg, out, view } = C, rid = String(b.id || ''), r = await fbLoad(kv, rid), wait = Array.isArray(B.fbp) ? B.fbp : [];
   if (b.do === 'fbclaim') {
@@ -3303,7 +3323,7 @@ async function fbPack(env, C) {
     if (B.fbd === day) return out({ ok: false, today: 1, error: 'You already earned today\'s mini pack. You can earn another one tomorrow.' });
     if (!(await take('fbn:' + rid, 1, 1, 0, false))) return out({ ok: false, error: 'That report already earned its mini pack.' });   // one pack per report, even if two sign-ins land at once
     if (!B.opt) B.opt = { at: now, by: 'feedback' };
-    B.fbp = wait.concat([{ id: rid, at: now }]).slice(-30); B.fbd = day; await save();
+    B.fbp = wait.concat([{ id: rid, at: now, a: r.area }]).slice(-30); B.fbd = day; await save();
     r.pk = { b: id, at: now, st: 'wait' }; r.log = r.log.concat([{ at: now, x: 'pack' }]).slice(-40); await fbSave(kv, r);
     return out({ ok: true, got: 1, open: 1 });
   }
@@ -3312,15 +3332,27 @@ async function fbPack(env, C) {
   const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296, any = (a) => a[Math.floor(rnd() * a.length)], shuf = (a) => a.map((x) => [rnd(), x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
   const OP = await getJson('cards/opponents.json'), own = new Set(C.mine), met = []; for (const c of own) for (const [x, n] of ((OP && OP.o && OP.o[c]) || [])) if (!own.has(String(x))) met.push([-(rnd() ** (1 / Math.max(1, n))), String(x)]);
   const act = shuf(((OP && OP.act) || []).map(String).filter((c) => !own.has(c))), often = met.sort((x, y) => x[0] - y[0]).map((x) => x[1]), tries = (rnd() < CARDS_OPP_P ? often.slice(0, 3).concat(act) : act.slice(0, 3).concat(often)).slice(0, 6);
-  let P = null; for (const t of tries) { const x = await getJson('cards/packs/' + CARDS_SEASON + '/' + t + '.json'); if (x && x.club && (x.men || []).length >= 3) { P = x; break; } }
-  if (!P) return out({ ok: false, error: 'Couldn\'t read the cards just now. Your pack is safe: try again in a minute.' });
-  const at = new Date(now).toISOString(), club = { t: P.club.t, n: P.club.n, st: P.club.st }; if (P.club.hat != null) { club.hat = P.club.hat; club.uni = P.club.uni; }
-  const pack = shuf(P.men).slice(0, 3).map((m, i) => { const c = Object.assign({}, m, { par: i === 2 && rnd() < 0.25 ? 'holo' : rnd() < 0.05 ? 'ref' : '', ed: 'fb', club, season: CARDS_SEASON, at }); delete c.holo; return c; });
-  const S = await getJson('cards/sets.json'), sp = ['lore', 'booth', 'classics'].map((k) => ((S && S.sets) || []).find((x) => x.id === k)).filter(Boolean).map((s) => [s.name, s.cards.filter((c) => (c.rare || 'base') === 'base')]).filter((x) => x[1].length);
-  if (sp.length) { const [set, L] = any(sp), c = any(L); pack.push({ kind: 'leg', set, no: c.no, id: c.no, n: c.name, line: c.line || '', tag: c.tag || '', img: c.img || '', when: c.when || (c.season ? 'Season ' + c.season : ''), owner: c.owner || '', rare: 'base', par: '', ed: 'fb', club: { t: c.club || 0, n: c.clubName || 'SmallBall', st: 0 }, season: CARDS_SEASON, at }); }
+  const area = String(wait.find((x) => x.id === rid).a || (r && r.area) || ''), crit = area === 'cards', at = new Date(now).toISOString(), has = new Set((B.cards || []).map((c) => (c.kind ? 's:' + (c.no || c.id) : c.club ? c.club.t + ':' + c.id : ''))), fresh = (L, k) => shuf(L).sort((x, y) => has.has(k(x)) - has.has(k(y)));
+  const roster = async (L) => { for (const t of L) { const x = await getJson('cards/packs/' + CARDS_SEASON + '/' + t + '.json'); if (x && x.club && (x.men || []).length >= 3) return x; } return null; };
+  const deal = (P, n) => { const club = { t: P.club.t, n: P.club.n, st: P.club.st }, held = new Set(B.held && String(B.held.t) === String(P.club.t) ? B.held.men.map(String) : []); if (P.club.hat != null) { club.hat = P.club.hat; club.uni = P.club.uni; }   // held-back men stay held back
+    return fresh(P.men.filter((m) => !held.has(String(m.id))), (m) => club.t + ':' + m.id).slice(0, n).map((m, i) => { const c = Object.assign({}, m, { par: n > 1 && i === n - 1 && rnd() < 0.25 ? 'holo' : rnd() < 0.05 ? 'ref' : '', ed: 'fb', club, season: CARDS_SEASON, at }); delete c.holo; return c; }); };
+  const S = await getJson('cards/sets.json'), set = (k) => ((S && S.sets) || []).find((x) => x.id === k) || { name: '', cards: [] }, no = (c) => 's:' + c.no;
+  const leg = (c, x, par) => Object.assign({ kind: 'leg', set: x.name, no: c.no, id: c.no, n: c.name, line: c.line || '', tag: c.tag || '', img: c.img || '', when: c.when || (c.season ? 'Season ' + c.season : ''), owner: c.owner || '', rare: c.rare || 'base', par: par || '', ed: 'fb', club: { t: c.club || 0, n: c.clubName || 'SmallBall', st: 0 }, season: CARDS_SEASON, at }, c.sec ? { sec: c.sec } : {});
+  const crew = set('feedback'), CR = (f) => fresh(crew.cards.filter(f), no), extra = (c) => /^(Behind the Scenes|Made by You)$/.test(c.sec);
+  const plain = () => { const L = Object.keys(FB_WILD).map((k) => [set(k), FB_WILD[k]]).map(([x, w]) => [x, w, x.cards.filter((c) => (c.rare || 'base') === 'base')]).filter((x) => x[2].length); let n = rnd() * L.reduce((t, x) => t + x[1], 0); const x = L.find((y) => (n -= y[1]) < 0) || L[0]; return x ? [leg(fresh(x[2], no)[0], x[0])] : []; };
+  const mineP = await roster(shuf([...own])), oppP = await roster(tries), P = mineP || oppP; if (!P) return out({ ok: false, error: 'Couldn\'t read the cards just now. Your pack is safe: try again in a minute.' });
+  let pack; const critics = crit ? CR((c) => c.area === 'cards') : [];
+  if (critics.length) {
+    const one = critics[0], two = CR((c) => c !== one && (c.area === 'cards' || extra(c)))[0], shine = rnd() < FB_SHINY ? any(crew.cards.filter((c) => c !== one && c !== two)) : null;
+    pack = [...deal(P, 1), leg(two, crew), leg(one, crew), ...(shine ? [leg(shine, crew, 'holo')] : plain())];
+  } else {
+    const spot = crew.cards.find((c) => c.area === area && area !== 'cards'), more = CR(extra)[0], c = spot && !has.has(no(spot)) ? spot : more && !has.has(no(more)) ? more : null;
+    pack = [...(mineP && oppP ? [...deal(oppP, 1), ...deal(mineP, 2)] : deal(P, 3)), ...(c ? [leg(c, crew)] : plain())];
+  }
+  const club = P.club;
   await mint(pack); await cardsPlace(kv, id, B, pack, now); B.cards.push(...pack); B.fbp = wait.filter((x) => x.id !== rid); await save(); await reg(pack, 'fb:' + rid);
   if (r && r.pk) { r.pk.st = 'rip'; r.pk.m = pack.map((c) => c.mint); await fbSave(kv, r).catch(() => {}); }
-  return view({ pack, team: { t: club.t, n: club.n, fb: 1 } });
+  return view({ pack, team: { t: club.t, n: club.n, fb: 1, crit: critics.length ? 1 : 0 } });
 }
 // ↩ Slip takes a feedback mini pack back: a pack nobody opened just goes; from an opened one, the cards still in that binder
 // (a card already traded to someone else stays theirs). It's written in the card record like a turn-in.
@@ -3350,7 +3382,7 @@ async function feedbackRoute(req, env, ctx) {
 
   if (o.do === 'send') {
     if (String(o.hp || '')) return out({ ok: true, id: 'thanks', tok: '' });   // a form robot filled the hidden box
-    const ty = FB_TYPES[o.ty] ? o.ty : '', t = txt(o.t, 3000), name = line(o.name, 40);
+    const ty = FB_TYPES[o.ty] ? o.ty : '', likes = o.area === 'cards' ? [...new Set((Array.isArray(o.likes) ? o.likes : []).map(String))].filter((x) => FB_LIKES.includes(x)).slice(0, FB_LIKES_MAX) : [], said = txt(o.t, 3000), tap = said.length < 8 && likes.length > 0, t = tap ? (said ? said + '. ' : '') + 'Just the taps on which cards they like most.' : said, name = line(o.name, 40);
     if (!ty) return out({ error: 'Pick what kind of feedback it is first.' }, 400);
     if (name.length < 2) return out({ error: 'Put your owner name on it, so we know who to thank.' }, 400);
     if (t.length < 8) return out({ error: 'Tell us a little more first.' }, 400);
@@ -3372,6 +3404,7 @@ async function feedbackRoute(req, env, ctx) {
       from, pics: pics.map((p) => ({ k: p.k, ct: p.ct, w: p.w, h: p.h })), st: 'new', note: '', talk: [], log: [{ at: Date.now(), x: 'sent' }],
       hints: (Array.isArray(o.hints) ? o.hints : []).slice(0, 8).filter((h) => h && FB_HINTS.includes(h.k) && ['shown', 'tried', 'no'].includes(h.did)).map((h) => ({ n: line(h.n, 60), k: h.k, did: h.did })) };
     for (let n = 0; n < pics.length; n++) { const key = 'feedback/' + id + '-' + n; if (R2) await R2.put(key, pics[n].b, { httpMetadata: { contentType: pics[n].ct } }); else await kv.put('fbp:' + key, pics[n].b); }
+    if (likes.length) r.likes = likes; if (tap) r.tap = 1;
     await save(r);
     if (env.FEEDBACK_CHANNEL && env.BOT_TOKEN) ctx.waitUntil(fetch(`${API}/channels/${env.FEEDBACK_CHANNEL}/messages`, { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN }, body: JSON.stringify({
       embeds: [{ title: FB_TYPES[ty] + ' · ' + ownFirst(name), description: t.slice(0, 600), color: ty === 'bug' ? 0xc8102e : ty === 'idea' ? 0xf2b705 : ty === 'close' ? 0x4ade80 : 0x3b82f6, url: 'https://smallball.club/feedback/admin/#' + id }], allowed_mentions: { parse: [] } }) }).catch(() => {}));
