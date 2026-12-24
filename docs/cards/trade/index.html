@@ -94,7 +94,7 @@ label{display:block;margin:12px 0 7px}
 <script type="module">
 import { esc, cardHtml, backHtml, smoothIn, fitBack, RANK, PRETTY, FRAME, PAR } from "../card-view.mjs?v=13";
 import { RELAY, tradeId, moves, withTrades, whoHas } from "../trades.mjs?v=4";
-import { mount } from "../talk.mjs?v=1";
+import { mount } from "../talk.mjs?v=2";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const API = "https://smallball-bot.bamafan425.workers.dev";
 let ME = null; try { ME = JSON.parse(localStorage.getItem("sbx-alerts-me") || "null"); } catch (_) {}
