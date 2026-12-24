@@ -225,6 +225,15 @@ const BOOTH = [
   ['whitney', 'Whitney Fairway', 'Sunday Scramble', 'Host of the Sunday golf show.'],
   ['divot', 'Angus "Divot" McBride', 'Sunday Scramble', 'Course reporter, down in the grass.'],
 ].map(([k, name, when, line], i) => ({ no: 'SB-' + String(i + 1).padStart(2, '0'), name, when, line, img: '/cards/img/booth/' + k + '.jpg', rare: i < 9 ? 'gold' : 'base' }));
+// 🌭 the Big Dog Dugan run (Benton, Dec 24: "SBSN Booth cards, drop a bunch of Big Dog Duggans of varying rarity with the one
+// super refractor"). `w` = how often the card turns up next to the others in Christmas packs (1 = normal). The 1 of 1 Super Hot Dog
+// Refractor (SB-17-G) isn't in this list: the bot hands out its single copy (CARDS_GLIZZY in worker.js).
+BOOTH.push(...[
+  ['A', 'lunch', 'Big Dog: Lunch Rush', 'Two bites, one dog. The first inning can wait.', 'base', 1],
+  ['B', 'rosin', 'Big Dog: Rosin Up', 'Chalks up like a closer, then serves relish.', 'base', 0.7],
+  ['C', 'toss', 'Big Dog: The Toss', 'Section 12, row F. Nobody asked. Right on target.', 'gold', 0.4],
+  ['D', 'juggle', 'Big Dog: Juggling Act', 'Four dogs in the air, zero on the floor. He says.', 'gold', 0.2],
+].map(([x, k, name, line, rare, w]) => ({ no: 'SB-17' + x, name, when: 'Dinger Desk', line, img: '/cards/img/booth/bigdog-' + k + '.jpg', rare, w, tag: 'Big Dog' })));
 const footyCards = [
   { no: 'FT-01', name: 'Footy Is Coming Back', clubName: 'Starring Jwizz', owner: 'Jwizz', line: 'SmallBall Footy is on its way back, and Jwizz has the ball.', tag: 'Coming back', rare: 'gold' },
   ...d1.slice(0, 3).map(([r, id, n, t], i) => ({ no: 'FT-0' + (i + 2), name: clean(n), club: null, clubName: 'Footy club #' + id, line: `${t} Division 1 titles · #${r} all time`, tag: i ? 'Footy' : 'Footy GOAT', rare: 'gold' })),
