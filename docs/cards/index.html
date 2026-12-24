@@ -206,7 +206,7 @@ function em(c,set){
 }
 function card(c,set){const x=cardIn(c,set);return `<div class="ckw">${c.game?`<a class="ccl" href="../realstats/#/g/${encodeURIComponent(c.game)}" title="Open the box score">${x}</a>`:x}${WANT?WANT.wantBtn(WANT.fromSet(c,D.sets.find(s=>s.id===set)),'cwt-mini'):''}</div>`;}
 let WANT=null; import('./want.mjs?v=2').then((m)=>{WANT=m;if(D)draw();}).catch(()=>{});
-let CP=null; import('./card-page.mjs?v=2').then((m)=>{CP=m;}).catch(()=>{});   // 🃏 tap a card: everything about it
+let CP=null; import('./card-page.mjs?v=3').then((m)=>{CP=m;}).catch(()=>{});   // 🃏 tap a card: everything about it
 document.addEventListener('click',e=>{const x=e.target.closest('.ckw .cc');if(!x||!CP||!WANT||e.target.closest('button'))return;e.preventDefault();const s=D.sets.find(y=>y.id===cur),c=s.cards.find(y=>y.no===x.querySelector('.no').textContent);if(c)CP.openCard(WANT.fromSet(c,s));});   // 🙌 "I want this one" under every card
 function cardIn(c,set){
  const sub = set==='champs' ? (c.owner?'Owner: '+esc(c.owner):'') : set==='owners' ? esc(c.clubName) : set==='highlights' ? esc(c.clubName)+' · '+esc(c.when) : set==='classics' ? esc(c.when)+' · Season '+esc(c.season) : (set==='today'||set==='duo'||set==='footy'||set==='classic') ? esc(c.clubName) : set==='booth' ? esc(c.when) : '';
