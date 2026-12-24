@@ -92,9 +92,9 @@ label{display:block;margin:12px 0 7px}
 <dialog id="dlg"></dialog>
 <dialog id="big" aria-label="Card, big"></dialog>
 <script type="module">
-import { esc, cardHtml, backHtml, smoothIn, fitBack, RANK, PRETTY, FRAME, PAR } from "../card-view.mjs?v=12";
+import { esc, cardHtml, backHtml, smoothIn, fitBack, RANK, PRETTY, FRAME, PAR } from "../card-view.mjs?v=13";
 import { RELAY, tradeId, moves, withTrades, whoHas } from "../trades.mjs?v=4";
-import { mount } from "../talk.mjs?v=1";
+import { mount } from "../talk.mjs?v=2";
 import { wantBtn, openWant } from "../want.mjs?v=1";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const API = "https://smallball-bot.bamafan425.workers.dev";
@@ -347,7 +347,7 @@ function start() { const h = location.hash.slice(1), up = /^up=([0-9a-z-]+)$/.ex
   TAB = V[h] ? h : tm ? "team" : up ? "mine" : "board"; draw(); if (up && MINE) { history.replaceState(null, "", "#mine"); if (!MINE.up.includes(up[1])) upBox(up[1]); } }
 await Promise.all([loadBoard(), ME ? act({ do: "me" }) : 0]); start();
 </script>
-<script src="../../assets/sitebar.js?v=20261224d" defer></script>
+<script src="../../assets/sitebar.js?v=20261224e" defer></script>
 <script src="../bar.js?v=1" data-at="trade" defer></script>
 <script src="../seen.js?v=1" data-p="trade" defer></script>
 </body>

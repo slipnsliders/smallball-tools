@@ -5,7 +5,7 @@
 //   fromSet(c, set)        a checklist card (sets.json) as the same card a pack would hold
 // Who has it comes from the trading relay (GET /trade?club=), so binders that only take asks for cards they put up stay out of it.
 // Wanted cards are remembered on this device (localStorage sbx-card-wants) and looked up again when a card page opens.
-import { esc, cardHtml, smoothIn, PAR, PRETTY } from "./card-view.mjs?v=12";
+import { esc, cardHtml, smoothIn, PAR, PRETTY } from "./card-view.mjs?v=13";
 import { RELAY, tradeId, whoHas } from "./trades.mjs?v=4";
 
 const HOME = "https://smallball.club/cards/", KEY = "sbx-card-wants", MAX = 30;
@@ -31,7 +31,7 @@ export function ways(m, now, sets) {
   if (m.kind === "bat") { if (xmas) add("🎄 Christmas pack", `It sometimes turns up in ${club}'s Christmas packs, through New Year's Day.`, rip, "Go to my packs"); return { L, gone: !xmas }; }
   if (special(m)) {
     const S = (id) => ((sets || []).find((x) => x.id === id) || { cards: [] }).cards, k = no.slice(0, 2), c = (sets || []).flatMap((x) => x.cards).find((x) => x.no === no) || {}, tags = [c.tag || m.tag || ""].concat(c.tags || []).join(" ");
-    if (k === "DG") return { L, note: "It came from a 🎭 Drama Gift. Only owners whose club played in that game can get this one, so a trade is your best shot." };
+    if (k === "DG") return { L, note: "Only owners whose club played in that game can pull this one, so a trade is your best shot." };
     if (k === "SM") { if (now < XEND + 30 * 864e5) add("📅 Season 486 pack", `Owners whose club played in that game can pull it${xmas ? ". The packs open when New Year's Day is over" : ""}.`, rip, "Go to my packs"); return { L }; }
     if (no === "SB-HS") return { L, note: "It's the thank-you card for buying a Hawt Dog on SBSN during the rip party. Otherwise, a trade is the way." };
     if (k === "CH") {
