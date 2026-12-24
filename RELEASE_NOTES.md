@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎉 **A real finish to every pack**: after the last card, your three best pulls fan out right where the cards were, with a big button for your next pack, plus Show it off, Share in chat and See them in my binder. On phones it used to sit below the screen.
 - 📐 **Cards fit every screen** (website): packs, the card you flip, your binder and the big card pop-up now size themselves to your screen. Nothing is cut off on a small phone or a phone on its side, and cards are bigger on big monitors and TVs.
 - 🗄 **Collector Cards hold up in a crowd** (website, live now): two devices can't overwrite each other's binder, packs open faster because card numbers no longer wait on a slow script, Gold /50 cards have real numbers (never two the same for a man, never more than 50), and a club's free packs open for at most 2 sign-ins.
 - 🃏 **Which cards do you like most?** Tap all the ones you like on the card pages and they save right there, no form. Tap again to take one off. Want to say why? That's a link after, and it still earns the Card Critic pack.
