@@ -1,6 +1,6 @@
 // Hockey: one breakaway. Drag the puck side to side to fool the goalie, then flick it at the open net.
 // He slides after the puck, a little late: get him going one way and shoot the other. Drawn in "park" units: the net is x 142 to 258 and y 78 to 134.
-import { cl, mix, ease, man, fans } from "./kit.mjs?v=8";
+import { cl, mix, ease, man, fans } from "./kit.mjs?v=9";
 const L = 142, Rt = 258, TOP = 78, LINE = 134, PR = 5.6;
 // quick = how fast he follows the puck, sure = how little he slides past where he wants to be, read = how fast he goes for the shot, wait = seconds before he reads it, slow = up to this much longer some of the time, r = how much he covers, easy = how far outside still counts as in, auto = letting go shoots at the open side, clock = seconds before the horn
 export const LEVELS = [
@@ -16,7 +16,7 @@ export const now = () => G;
 const KZ = () => 1.75 + (V.by - 229) / 320, home = () => V.by - 6;
 function turn(lvl) {
   const y = V ? home() : 220;
-  return (G = { lvl, Q: LEVELS[lvl], ph: "aim", t: 0, clock: 0, fx: [], shake: 0, rate: 1, p: [200, y], want: [200, y], v: 0, me: 200, face: 1, g: { x: 200, v: 0, up: 0 }, left: 0, lamp: 0, trail: [] });
+  return (G = { lvl, Q: LEVELS[lvl], ph: "aim", t: 0, clock: 0, fx: [], shake: 0, rate: 1, p: [200, y], want: [200, y], eye: 200, eyeV: 0, v: 0, me: 200, face: 1, g: { x: 200, v: 0, up: 0 }, left: 0, lamp: 0, trail: [] });
 }
 // ── the touch: the puck follows your finger from wherever you put it down ──
 function down(p) { if (G.ph !== "aim") return; G.f = [p]; G.from = [...G.p]; if (!G.on) { G.on = 1; } }
@@ -46,14 +46,15 @@ export function shoot(x, y, pow) {
 const gap = () => Math.hypot(G.to[0] - G.g.x, (Math.min(0, G.to[1] - 96)) * .45) / G.Q.r;   // under 1 = he's got it. Up high there's a little more room
 function chase(dt) {   // he slides after the puck, and can't stop on a dime
   const Q = G.Q, g = G.g; if (Q.empty) return; const shot = G.ph !== "aim", seen = shot && G.t > G.wait;
-  const want = seen ? cl(G.to[0], 150, 250) : 200 + (G.p[0] - 200) * .34 + cl(G.v * .03, -9, 9), w = seen ? Q.read : Q.quick;
+  const want = seen ? cl(G.to[0], 150, 250) : 200 + (G.eye - 200) * .34 + cl(G.eyeV * .03, -9, 9), w = seen ? Q.read : Q.quick;
   g.v += ((want - g.x) * w * w - 2 * Q.sure * w * g.v) * dt; g.x = cl(g.x + g.v * dt, 150, 250);
 }
 function step(dt) {
   G.clock += dt; G.shake = Math.max(0, G.shake - dt * 3); G.lamp = Math.max(0, G.lamp - dt); const H = G.host;
   G.fx = G.fx.filter((f) => (f.t += dt) < f.d); for (const f of G.fx) { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += (f.g ?? 150) * dt; }
   if (G.ph === "aim") {
-    const was = G.p[0]; G.p = [mix(G.p[0], G.want[0], Math.min(1, dt * 28)), mix(G.p[1], G.want[1], Math.min(1, dt * 28))]; const v = (G.p[0] - was) / Math.max(dt, .001); G.v = mix(G.v, v, Math.min(1, dt * 18));
+    const was = G.p[0]; G.p = [mix(G.p[0], G.want[0], Math.min(1, dt * 55)), mix(G.p[1], G.want[1], Math.min(1, dt * 55))]; const v = (G.p[0] - was) / Math.max(dt, .001); G.v = mix(G.v, v, Math.min(1, dt * 18));
+    const e = G.eye; G.eye = mix(e, G.want[0], Math.min(1, dt * 28)); G.eyeV = mix(G.eyeV, (G.eye - e) / Math.max(dt, .001), Math.min(1, dt * 18));   // the puck sticks to your finger; his eyes are a moment behind it
     if (Math.abs(G.v) > 45 && Math.sign(G.v) !== G.face) { G.face = Math.sign(G.v); H.noise("puck", cl(Math.abs(G.v) / 500)); H.buzz(6); snow(G.me, home() + 12, 7); H.noise("skate", cl(Math.abs(G.v) / 500)); }
     G.me = mix(G.me, 200 + (G.p[0] - 200) * .72, Math.min(1, dt * 9)); chase(dt);
     if (G.Q.clock && G.on) { const w = G.left; G.left += dt; if (Math.floor(w) !== Math.floor(G.left) && G.left > 1) H.noise("tick", .5); if (G.left >= G.Q.clock) { G.ph = "done"; G.t = 0; G.f = null; G.how = "time"; H.noise("horn", .2); H.done(0, "Out of time!", "Fake once, then shoot"); } }

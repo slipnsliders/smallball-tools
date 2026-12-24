@@ -1,6 +1,6 @@
 // Soccer: one penalty kick. Swipe from the ball to where you want it; bend the swipe and the ball bends too.
 // Everything is drawn in "park" units: the goal mouth is x 100 to 300 and y 64 to 134, whatever the screen.
-import { cl, mix, ease, man, fans } from "./kit.mjs?v=8";
+import { cl, mix, ease, man, fans } from "./kit.mjs?v=9";
 const L = 100, Rt = 300, TOP = 64, LINE = 134;
 // tell = how far he leans before you kick, true = how often he dives the way he leans, wait = seconds before he reads the ball, go = how fast he dives, r = his reach, fool = how much a bend tricks him, sharp = how often he sees right through it, off = how badly he can misjudge it, fix = how far along the ball is before he sees where it is really going, easy = how far outside still counts as in, snap = the quick controls: he runs up while you swipe, so the ball goes as you let go, the bend follows the whole swipe, and a touch starts the next kick
 export const LEVELS = [
@@ -21,7 +21,7 @@ function turn(lvl) {
 }
 // ── the swipe ──
 const RUN = () => (G.Q.snap ? .07 : .3);
-function down(p) { if (G.Q.snap && G.ph === "done" && G.t > .4) { G.ph = "over"; if (!G.host.next()) return; } if (G.ph !== "aim") return; G.path = [p]; G.aim = null; }
+function down(p) { if (G.ph !== "aim") return; G.path = [p]; G.aim = null; }
 function move(p) { if (G.ph !== "aim" || !G.path) return; const q = G.path[G.path.length - 1]; if (Math.hypot(p.x - q.x, p.y - q.y) > 1.5) { G.path.push(p); if (G.path.length % 5 === 0) G.host.noise("tick", cl((V.by - p.y) / 200)); } }
 function up() {
   if (G.ph !== "aim" || !G.path) return; const P = G.path, a = P[0], z = P[P.length - 1]; G.path = null; const dx = z.x - a.x, dy = z.y - a.y, len = Math.hypot(dx, dy);

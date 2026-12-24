@@ -3,7 +3,7 @@
 //   turn(level) → a new try · down/move/up/key = the touch · step(dt) · draw(canvas, art) · paintField(canvas, view, layer) · view(v) = the screen changed
 // A sport tells the frame how a try went with host.done(points, big words, small words), then host.next().
 // Nothing leaves this browser. Best scores are kept as hit-derby.
-import * as K from "./kit.mjs?v=8"; import * as A from "./sound.mjs?v=8"; import * as soccer from "./soccer.mjs?v=8"; import * as basketball from "./basketball.mjs?v=8"; import * as hockey from "./hockey.mjs?v=8"; import * as golf from "./golf.mjs?v=8"; import * as football from "./football.mjs?v=8"; import * as baseball from "./baseball.mjs?v=8";
+import * as K from "./kit.mjs?v=9"; import * as A from "./sound.mjs?v=9"; import * as soccer from "./soccer.mjs?v=9"; import * as basketball from "./basketball.mjs?v=9"; import * as hockey from "./hockey.mjs?v=9"; import * as golf from "./golf.mjs?v=9"; import * as football from "./football.mjs?v=9"; import * as baseball from "./baseball.mjs?v=9";
 const $ = (id) => document.getElementById(id), { cl, mem } = K;
 const SPORTS = { soccer, basketball, hockey, golf, football, baseball }, SOON = [];   // baseball uses the swing from ../hit/swing.mjs
 const NAMES = [["T-Ball", "3 to 6"], ["Rookie", "7 to 9"], ["All-Star", "10 to 12"], ["Big League", "13 and up"]];
@@ -12,7 +12,7 @@ let sp = soccer, S = soccer.sport, lvl = cl(mem.get("lvl", 1) | 0, 0, 3), scr = 
 const quiet = matchMedia("(prefers-reduced-motion: reduce)"), calmSet = !!mem.get("set", {}).calm, small = matchMedia("(max-width:600px),(max-height:520px)");
 const dog = new Image(); dog.src = "../hit/eugene.png?v=1"; const art = { us: null, them: null, dog };
 const bestKey = () => S.id + "/" + lvl, count = (n) => n + (n === 1 ? " point" : " points");
-const host = { noise: A.play, buzz: (n) => { try { mem.get("set", {}).buzz !== false && navigator.vibrate && navigator.vibrate(n); } catch (_) {} }, say, done, next, streak: 0, get calm() { return quiet.matches || calmSet; }, get teach() { return !saved.taught[S.id]; } };
+const host = { noise: A.play, buzz: (n) => { try { mem.get("set", {}).buzz !== false && navigator.vibrate && navigator.vibrate(n); } catch (_) {} }, say, done, next, ago: (t = performance.now()) => cl((t - last) / 1000, -.05, .05), streak: 0, get calm() { return quiet.matches || calmSet; }, get teach() { return !saved.taught[S.id]; } };
 
 function say(a, b) { const [x, y] = $("say").children, was = x.textContent; x.textContent = a || ""; y.textContent = b || ""; $("say").classList.toggle("wow", /[A-Z]{3}/.test(a || "")); if (a && a !== was && !host.calm) { x.classList.remove("punch"); void x.offsetWidth; x.classList.add("punch"); } }
 function show(s) { scr = s; $("game").dataset.scr = s; $("start").hidden = s !== "start"; $("stop").hidden = $("score").hidden = s !== "play"; full(); A.murmur(s === "play"); }
@@ -21,12 +21,14 @@ function play() {
   K.fresh(); if (K.tp() <= 0 || !K.allowed || !K.lvls[lvl]) return start();
   dots = []; pts = 0; host.streak = 0; art.us = K.kit(S.bare); art.them = K.other(S.bare); began = Date.now(); say(); show("play"); hud(); A.wake(); A.play("whistle"); fresh(); $("cv").focus({ preventScroll: true });
 }
-function fresh() { G = S.turn(lvl, dots); G.host = host; if (host.teach) say("", lvl ? S.hint : S.hint0 || S.hint); }
+function fresh() { told = 0; G = S.turn(lvl, dots); G.host = host; if (host.teach) say("", lvl ? S.hint : S.hint0 || S.hint); }
 function done(n, big, note) {
-  const good = n > 0; host.streak = good ? host.streak + 1 : 0; const fire = host.streak >= 3; if (fire) n++;
+  told = G.clock; const good = n > 0; host.streak = good ? host.streak + 1 : 0; const fire = host.streak >= 3; if (fire) n++;
   dots.push(n); pts += n; K.eat(); hud(); if (good && !saved.taught[S.id]) { saved.taught[S.id] = 1; mem.set("derby", saved); }
   say(big, good ? (fire ? `${host.streak} in a row! +${n}` : n > 1 ? "+" + n : "") : note); A.crowd(good ? (n > 1 ? "homer" : "cheer") : lvl > 1 ? "aww" : "claps"); if (fire) A.play("chime", cl((host.streak - 3) / 7)); if (good) cheer = 1.2;
 }
+// All-Star and Big League don't make you wait: once you've seen how it went, your next touch starts the next try (and counts as its first touch, unless there's a play to look at first)
+function skip() { if (lvl < 2 || !told || G.clock - told < .4 || dots.length >= S.tries || K.tries() <= 0) return true; G.ph = "over"; return next() && G.ph !== "set"; }
 function next() { say(); if (dots.length >= S.tries || K.tries() <= 0) { over(); return false; } fresh(); return true; }
 function over() {
   const k = bestKey(), was = saved.best[k] || 0, made = dots.filter(Boolean).length; if (pts > was) { saved.best[k] = pts; mem.set("derby", saved); }
@@ -52,7 +54,7 @@ function mine() {   // your player: a name, colors and a look
 $("mename").oninput = (e) => { K.me.n = e.target.value.trim().slice(0, 14); K.saveMe(); }; $("mename").onkeydown = (e) => { if (e.key === "Enter") e.target.blur(); };
 
 // ── the screen ──
-const cv = $("cv"), c = cv.getContext("2d"), layers = [0, 1, 2].map(() => document.createElement("canvas")); let cheer = 0;
+const cv = $("cv"), c = cv.getContext("2d"), layers = [0, 1, 2].map(() => document.createElement("canvas")); let cheer = 0, told = 0;
 const wall = () => (S.wall ? S.wall(V) : 54);   // the wall the fans stand behind
 function size() {
   const r = $("view").getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1), W = Math.round(r.width * d), H = Math.round(r.height * d), playing = scr === "play"; if (!W || !H) return;
@@ -74,10 +76,10 @@ function full() { const on = wantFull || (scr === "play" && small.matches); $("g
 
 // ── touch ──
 let finger = null; const spot = (e) => { const r = cv.getBoundingClientRect(); return { x: V.x0 + (e.clientX - r.left) * V.d / V.z, y: V.y0 + (e.clientY - r.top) * V.d / V.z, t: e.timeStamp }; };
-cv.addEventListener("pointerdown", (e) => { if (scr !== "play" || finger != null || e.button > 0) return; e.preventDefault(); A.wake(); cv.focus({ preventScroll: true }); finger = e.pointerId; try { cv.setPointerCapture(finger); } catch (_) {} S.down(spot(e)); });
+cv.addEventListener("pointerdown", (e) => { if (scr !== "play" || finger != null || e.button > 0) return; e.preventDefault(); A.wake(); cv.focus({ preventScroll: true }); finger = e.pointerId; try { cv.setPointerCapture(finger); } catch (_) {} if (skip()) S.down(spot(e)); });
 cv.addEventListener("pointermove", (e) => { if (e.pointerId !== finger || scr !== "play") return; const L = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const p of L.length ? L : [e]) S.move(spot(p)); });
-const lift = (e) => { if (e.pointerId !== finger) return; finger = null; if (scr === "play") S.up(e.type === "pointercancel"); }; cv.addEventListener("pointerup", lift); cv.addEventListener("pointercancel", lift);
-cv.addEventListener("keydown", (e) => { if (scr === "play" && S.key(e.key)) e.preventDefault(); });
+const lift = (e) => { if (e.pointerId !== finger) return; finger = null; if (scr === "play") S.up(e.type === "pointercancel", e.timeStamp); }; cv.addEventListener("pointerup", lift); cv.addEventListener("pointercancel", lift);
+cv.addEventListener("keydown", (e) => { if (scr !== "play") return; if ((e.key === " " || e.key === "Enter") && !e.repeat && !skip()) return e.preventDefault(); if (S.key(e.key)) e.preventDefault(); });
 cv.addEventListener("keyup", (e) => { if (scr === "play" && S.lift) S.lift(e.key); });
 $("play").onclick = play; $("stop").onclick = () => (dots.length ? over() : start()); $("pick").onclick = () => { mine(); $("guys").showModal(); }; $("done").onclick = () => $("guys").close(); $("guys").onclose = () => start(); $("guys").onclick = (e) => { if (e.target === $("guys")) $("guys").close(); };
 const snd = () => { $("snd").setAttribute("aria-pressed", A.on); $("snd").textContent = A.on ? "Sound on" : "Sound off"; }; $("snd").onclick = () => { A.flip(); snd(); };

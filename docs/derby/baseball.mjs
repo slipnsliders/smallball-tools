@@ -1,6 +1,6 @@
 // Baseball: one swing. Swipe through the ball as it gets to the plate. It is the kid games' swing (../hit/swing.mjs), not a second one.
 // You stand behind home plate. Drawn in "park" units: the plate is at x 200 near the bottom, the wall is up at WALL.
-import { cl, mix, man, fans, me } from "./kit.mjs?v=8";
+import { cl, mix, man, fans, me } from "./kit.mjs?v=9";
 import * as B from "../hit/swing.mjs?v=1";
 const WALL = 96, CX = 200, BR = 4.6, WIND = 1.05, TEXT = ["The ball sits on a tee. Tap to hit it!", "Slow pitches. Swipe when the ring turns gold!", "Faster pitches, and no ring. A perfect swing is a homer!", "Real heat, with change-ups. Wait for it, then rip it!"];
 export const LEVELS = B.LEVELS.map((l, i) => ({ ...l, text: TEXT[i] }));
@@ -18,11 +18,11 @@ function down(p) {
 }
 function move(p) {
   if (G.slash.length) G.slash.push([p.x, p.y, G.clock]); if (!G.from) return; const k = V.z / V.d, f = B.flickOf((p.x - G.from.x) * k, (p.y - G.from.y) * k, p.t - G.from.t);
-  if (f) { G.from = null; swing(f); } else if (p.t - G.from.t > 250) G.from = p;   // resting a finger on the glass isn't a swing
+  if (f) { G.from = null; swing(f, p.t); } else if (p.t - G.from.t > 250) G.from = p;   // resting a finger on the glass isn't a swing
 }
 function up(gone) { const f = G.from; G.from = null; if (f && !gone && f.t === G.t0 && performance.now() - f.t < 250) swing(); }
 function key(k) { const a = { " ": 0, Enter: 0, ArrowUp: 0, ArrowLeft: -.7, ArrowRight: .7 }[k]; if (a == null) return false; if (G.ph === "rest") down(); else swing(a ? { a, fast: false } : null); return true; }
-export function swing(flick) { if (!live() || G.sw >= 0) return; G.flick = flick || null; G.sw = 0; G.off = B.offBy(G.t, G.lvl ? G.T : 0); G.host.noise("whoosh", .4); G.host.buzz(10); }
+export function swing(flick, t) { if (!live() || G.sw >= 0) return; G.flick = flick || null; G.sw = 0; G.off = B.offBy(G.t + (G.host.ago ? G.host.ago(t) : 0), G.lvl ? G.T : 0); G.host.noise("whoosh", .4); G.host.buzz(10); }
 function contact() {
   if (!B.hits(G.off, G.Q.win)) { G.missed = 1; return; }
   // from All-Star up there are no lucky homers: it takes a near-perfect swing
