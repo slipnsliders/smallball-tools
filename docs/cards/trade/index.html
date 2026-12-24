@@ -93,7 +93,7 @@ label{display:block;margin:12px 0 7px}
 <dialog id="big" aria-label="Card, big"></dialog>
 <script type="module">
 import { esc, cardHtml, backHtml, smoothIn, fitBack, RANK, PRETTY, FRAME, PAR } from "../card-view.mjs?v=12";
-import { RELAY, tradeId, moves, withTrades } from "../trades.mjs?v=3";
+import { RELAY, tradeId, moves, withTrades, whoHas } from "../trades.mjs?v=4";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const API = "https://smallball-bot.bamafan425.workers.dev";
 let ME = null; try { ME = JSON.parse(localStorage.getItem("sbx-alerts-me") || "null"); } catch (_) {}
@@ -126,7 +126,7 @@ async function sign(what) {
   const web = (b) => J(API + "/league/web", Object.assign({ city: "alerts:" }, b));
   if (what === "login") { const em = $("#mail").value.trim(); if (!em) return; const o = await web({ do: "login", email: em }); if (o && o.ok) { pendMail = em; signMsg = "Code sent to " + em + "."; } else signMsg = (o && o.error) || OFF; return draw(); }
   const o = await web({ do: "verify", email: pendMail, code: $("#code").value.trim() }); if (!o || !o.ok || !o.k) { signMsg = (o && o.error) || "That code didn't work."; return draw(); }
-  ME = { e: o.email, k: o.k }; try { localStorage.setItem("sbx-alerts-me", JSON.stringify(ME)); } catch (_) {} pendMail = signMsg = ""; await act({ do: "me" }); draw();
+  ME = { e: o.email, k: o.k }; try { localStorage.setItem("sbx-alerts-me", JSON.stringify(ME)); } catch (_) {} pendMail = signMsg = ""; await act({ do: "me" }); draw(); pend();
 }
 
 // ---------- 🧩 my team: which of my club's men I have, and who holds the others ----------
@@ -193,7 +193,7 @@ const V = {
     const L = MINE.cards.filter((c) => match(c, "")).sort((a, b) => MINE.up.includes(b.cid) - MINE.up.includes(a.cid) || RANK(b) - RANK(a));
     if (!MINE.cards.length) return `<p class="empty">Your binder is empty. <a href="../open/">Rip a pack</a> and keep some cards first.</p>`;
     return nameBox() + `<p class="sm">${MINE.cards.length} cards${MINE.cap ? " of " + MINE.cap : ""} · ${MINE.up.length} up for trade.</p><label class="tick"><input type="checkbox" id="hide"${MINE.hide ? " checked" : ""}><span>Only let people see and ask for cards I put up for trade</span></label>` + tools() + `<div class="grid">${L.slice(0, SHOWN).map((c) => { const up = MINE.up.includes(c.cid);
-      return `<div class="tile${up ? " on" : ""}">${cd(c)}${c.no ? `<div class="sm">${esc(c.kind === "gift" ? "Gift cards can't be traded." : c.no)}</div>` : up ? `<div class="ok">Up for trade</div><button type="button" class="btn alt" data-down="${c.cid}">Take it down</button>` : `<button type="button" class="btn" data-up="${c.cid}">Put up for trade</button>`}</div>`; }).join("") || '<p class="empty">No cards match.</p>'}</div>` + more(L.length);
+      return `<div class="tile${up ? " on" : ""}">${cd(c)}${c.no ? `<div class="sm">${esc(c.kind === "gift" ? "Gift cards can't be traded." : c.no)}</div>` : up ? `<div class="ok">Up for trade</div><button type="button" class="btn alt" data-down="${c.cid}">Take it down</button>` : `<button type="button" class="btn" data-up="${c.cid}">Put up for trade</button>`}${!c.no && !c.kind && Number(clubOf(c).t) && myClubs().length && !myClubs().includes(String(clubOf(c).t)) ? `<button type="button" class="x" data-give2="${c.cid}">🤝 Offer him to his owner</button>` : ""}</div>`; }).join("") || '<p class="empty">No cards match.</p>'}</div>` + more(L.length);
   },
   offers() {
     if (!MINE) return signHtml("See the offers other collectors sent you.");
@@ -234,10 +234,44 @@ function upBox(k) {
 }
 async function askBox(who, k, b) {   // a card that may not be up for trade: read that binder first
   if (!need("They need to know who's asking.")) return;
-  b.disabled = true; const [o, mv] = await Promise.all([J(API + "/cards?id=" + who), moves(who)]); b.disabled = false;
+  if (b) b.disabled = true; const [o, mv] = await Promise.all([J(API + "/cards?id=" + who), moves(who)]); if (b) b.disabled = false;
   const L = o && o.cards && mv ? withTrades(o.cards, mv).map((c) => Object.assign({}, c, { cid: tradeId(c) })) : [], c = L.find((x) => x.cid === k);
-  if (!c) { b.textContent = L.length ? "Gone" : "Try again"; return; }
-  offerBox(who, k, [c], TEAM[CLUB] && TEAM[CLUB].who.names[who]);
+  if (!c) {
+    if (b) { b.textContent = L.length ? "Gone" : "Try again"; return; }
+    D.innerHTML = `<h2>${L.length ? "That card has moved on" : "Couldn't open that binder"}</h2><p>${L.length ? "Somebody else traded for him first." : "Try the link again in a minute."}</p><div class="row"><button type="button" class="btn alt" data-do="shut">Close</button></div>`; return D.showModal();
+  }
+  offerBox(who, k, [c], TEAM[CLUB] && TEAM[CLUB].who && TEAM[CLUB].who.names[who]);
+}
+// 🤝 "Offer him to his owner" (Benton, Dec 24: "You can offer it too."): the card goes up for trade, and the owner of his club gets an
+// owner message from you with a link that opens an offer for exactly this card
+async function giveBox(k) {
+  const c = MINE.cards.find((x) => x.cid === k); if (!c) { D.innerHTML = '<h2>That card isn\'t in your binder any more</h2><div class="row"><button type="button" class="btn alt" data-do="shut">Close</button></div>'; return D.showModal(); }
+  const C = myClubs(), t = String(clubOf(c).t), club = clubOf(c).n; if (c.no || c.kind || !Number(t) || C.includes(t) || !C.length) return upBox(k);
+  D.innerHTML = `<h2>Offer ${esc(c.n)} to his owner</h2><p>We'll put him up for trade and send the owner of <b>${esc(club)}</b> a message from you. You keep the card until you accept a trade.</p><div class="few" style="margin:10px 0">${cd(c, "disabled")}</div><p class="sm" id="gHas" role="status"></p>
+    ${C.length > 1 ? `<label for="gFrom">Send it from</label><select id="gFrom" style="background:#120b26;color:#fff;border:1.5px solid #5a46a8;border-radius:8px;padding:9px 10px;font:inherit;max-width:100%">${C.map((x) => `<option value="${x}">${esc(TEAM[x] && TEAM[x].pack ? TEAM[x].pack.club.n : "Club " + x)}</option>`).join("")}</select>` : ""}
+    <label for="gx">What would you like for him? <span class="sm">(you can leave this blank)</span></label><input id="gx" maxlength="80" placeholder="Any of my own men"><div class="row"><button type="button" class="btn" id="gGo">Send the offer</button><button type="button" class="btn alt" data-do="shut">Cancel</button><span class="err" role="status"></span></div>`;
+  if (!D.open) D.showModal(); dress(D);
+  C.slice(0, 10).forEach((x) => J(`../packs/${SEASON}/${x}.json`).then((p) => { const o = p && p.club && $(`#gFrom option[value="${x}"]`); if (o) o.textContent = p.club.n; if (p && p.club) (TEAM[x] = TEAM[x] || {}).cn = p.club.n; }));
+  whoHas(t).then(async (W) => {   // does that owner have him already? (their binder = the one that opened this club's own packs)
+    for (const w of [...new Set(((W && W.list) || []).filter((x) => String(x.m) === String(c.id) && x.who !== MINE.me).map((x) => x.who))].slice(0, 5)) { const B = await J(API + "/cards?id=" + w); if (ownsClub(B, t)) { const g = $("#gHas"); if (g) g.textContent = "Good to know: this owner already has a card of him."; return; } }
+  });
+  $("#gGo").onclick = async () => {
+    const b = $("#gGo"), x = $("#gx").value.trim(), from = $("#gFrom") ? $("#gFrom").value : C[0], er = $(".err", D); b.disabled = true; er.textContent = "";
+    const u = await act({ do: "up", c: k, x }); if (!u.ok) { b.disabled = false; er.textContent = u.error; return; }
+    const s = c.par && PAR[c.par] ? ` (${parOf(c.par)})` : "", m = (await J(RELAY.replace(/trade$/, "pm"), { do: "send", e: ME.e, k: ME.k, from, to: t, fromName: (TEAM[from] && TEAM[from].cn) || "", toName: club, x: `🃏 I pulled your player ${c.n}${s} in the Collector Cards! Want his card?${x ? " I'd like: " + x + "." : ""} Make me an offer: https://smallball.club/cards/trade/#ask=${MINE.me}.${k}` })) || { error: OFF };
+    await Promise.all([loadBoard(true), act({ do: "me" })]);
+    D.innerHTML = m.ok ? `<h2>Offer sent</h2><p>The owner of ${esc(club)} has your message. If they want him, their offer shows up under 📨 Offers.</p><div class="row"><button type="button" class="btn" data-do="shut">Done</button></div>`
+      : `<h2>He's up for trade</h2><p>But the message didn't go: ${esc(m.error || OFF)}</p><div class="row">${/Messages/.test(m.error || "") ? '<a class="btn" href="../../inbox/" target="_blank" rel="noopener">Open Messages</a>' : ""}<button type="button" class="btn alt" data-again="${k}">Try again</button><button type="button" class="btn alt" data-do="shut">Close</button></div>`;
+  };
+}
+const ownsClub = (B, t) => !!(B && B.ok && (Object.keys(B.xmas || {}).some((k) => B.xmas[k] > 0 && k.split("~")[0] === String(t)) || Object.keys(B.kept || {}).some((k) => k.split("|")[1] === String(t))));
+// a link that opens one thing (#ask=<binder>.<card>, #give=<card>) waits here until you're signed in and have a trading name
+let PEND = null;
+function pend() {
+  if (!PEND || !MINE) return;
+  if (!MINE.cards.length) { PEND = null; D.innerHTML = '<h2>You need a card to swap first</h2><p>Rip a free pack, then come back and make your offer.</p><div class="row"><a class="btn" href="../open/">Rip a pack</a><button type="button" class="btn alt" data-do="shut">Not now</button></div>'; return D.showModal(); }
+  if (!MINE.name) return;
+  const f = PEND; PEND = null; f();
 }
 function offerBox(who, first, extra, name) {
   if (!need("You need your binder open to make an offer.")) return;
@@ -271,6 +305,8 @@ document.addEventListener("click", async (e) => {
     if (!o.ok) { b.disabled = false; const er = b.parentNode.querySelector(".err"); if (er) er.textContent = o.error; else b.textContent = "Try again"; return; } await act({ do: "me" }); return draw();
   }
   if (d.ask) return askBox(d.ask, d.card, b);
+  if (d.again) return giveBox(d.again);
+  if (d.give2) return giveBox(d.give2);
   if (d.club) { CLUB = d.club; return draw(); }
   if (d.all) { TEAM[CLUB]["all" + d.all] = 1; return draw(); }
   if (d.offer) return offerBox(d.offer, d.card);
@@ -297,7 +333,7 @@ document.addEventListener("click", async (e) => {
 });
 document.addEventListener("submit", async (e) => {
   e.preventDefault(); const f = e.target, x = $("input", f).value.trim(), b = $("button.btn", f); if (!x) return; b.disabled = true;
-  const o = await act(f.dataset.reply ? { do: "reply", id: f.dataset.reply, x } : { do: "name", x }); if (!o.ok) { b.disabled = false; $(".err", f).textContent = o.error; return; } both();
+  const o = await act(f.dataset.reply ? { do: "reply", id: f.dataset.reply, x } : { do: "name", x }); if (!o.ok) { b.disabled = false; $(".err", f).textContent = o.error; return; } await both(); pend();
 });
 document.addEventListener("input", (e) => { if (e.target.id !== "q") return; Q = e.target.value; SHOWN = 40; const p = e.target.selectionStart; draw(); const q = $("#q"); if (q) { q.focus(); q.setSelectionRange(p, p); } });
 document.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.target.id === "mail" || e.target.id === "code")) sign(e.target.id === "mail" ? "login" : "verify"); });
@@ -305,7 +341,10 @@ document.addEventListener("change", async (e) => { if (e.target.id !== "hide") r
 addEventListener("hashchange", () => start());
 
 // ---------- start: #board #team #talk #mine #offers #done, or #up=<card> from the binder on the Rip page ----------
-function start() { const h = location.hash.slice(1), up = /^up=([0-9a-z-]+)$/.exec(h); TAB = V[h] ? h : up ? "mine" : "board"; draw(); if (up && MINE) { history.replaceState(null, "", "#mine"); if (!MINE.up.includes(up[1])) upBox(up[1]); } }
+// #team=<club>, #ask=<binder>.<card> (from an owner message) and #give=<card> (from the Rip page) open that one thing
+function start() { const h = location.hash.slice(1), up = /^up=([0-9a-z-]+)$/.exec(h), tm = /^team=(\d+)$/.exec(h), ask = /^ask=([0-9a-f]{12})\.([0-9a-z-]+)$/.exec(h), gv = /^give=([0-9a-z-]+)$/.exec(h); if (tm) CLUB = tm[1];
+  if (ask || gv) { PEND = ask ? () => askBox(ask[1], ask[2]) : () => giveBox(gv[1]); history.replaceState(null, "", "#mine"); TAB = "mine"; draw(); return pend(); }
+  TAB = V[h] ? h : tm ? "team" : up ? "mine" : "board"; draw(); if (up && MINE) { history.replaceState(null, "", "#mine"); if (!MINE.up.includes(up[1])) upBox(up[1]); } }
 await Promise.all([loadBoard(), ME ? act({ do: "me" }) : 0]); start();
 </script>
 <script src="../../assets/sitebar.js?v=20261223k" defer></script>

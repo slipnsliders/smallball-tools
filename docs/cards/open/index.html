@@ -137,12 +137,12 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
   <div class="btns" id="btns" hidden><button class="btn" id="chat" type="button" hidden>💬 Share my snags in chat</button><button class="btn" id="again" type="button">🔁 Rip it again</button><button class="btn alt" id="share" type="button">📸 Share my best pull</button><a class="btn alt" href="../">📚 See the card sets</a></div>
   <div class="keep" id="keep" hidden></div>
   <div class="binder" id="binder"></div>
-  <section class="mine" id="mine"><h2>📒 My binder</h2><div class="sm" id="mineSm">Cards you keep are saved here and stay yours when packs go live.</div><div id="mineX"></div><div class="btns" id="mineS" hidden><a class="btn" href="../trade/">🔁 Trade cards</a><button class="btn alt" id="chat2" type="button">💬 Share my binder in chat</button></div><div id="book"></div><div class="binder" id="mineB"></div><div class="sbx-bulk" id="bulk" hidden><div class="sbx-bulk-tape"></div><h2 id="boxH">📦 My bulk box</h2><div class="sm" id="boxSm">The big cardboard box for cards you want to keep but not in your binder. No limit, they take no binder room, and they're still yours to trade or turn in. Tap ⬆ to move one back into your binder.</div><div class="binder" id="mineBox"></div></div></section>
+  <section class="mine" id="mine"><h2>📒 My binder</h2><div class="sm" id="mineSm">Cards you keep are saved here and stay yours when packs go live.</div><div id="mineX"></div><div id="want"></div><div class="btns" id="mineS" hidden><a class="btn" href="../trade/">🔁 Trade cards</a><button class="btn alt" id="chat2" type="button">💬 Share my binder in chat</button></div><div id="book"></div><div class="binder" id="mineB"></div><div class="sbx-bulk" id="bulk" hidden><div class="sbx-bulk-tape"></div><h2 id="boxH">📦 My bulk box</h2><div class="sm" id="boxSm">The big cardboard box for cards you want to keep but not in your binder. No limit, they take no binder room, and they're still yours to trade or turn in. Tap ⬆ to move one back into your binder.</div><div class="binder" id="mineBox"></div></div></section>
   <div class="how"><b>How packs work:</b> 🎄 when the rip party starts, everyone signed in gets 5 free Christmas packs, saved to their binder, and they choose each one: their own team, a rival's team or a mix (rival and mix packs also bring men they're still missing). Everyone gets at least one <b>1 of 1</b>: if your first four packs don't have one, your 5th brings it. Christmas Edition cards are only made until New Year's Day, then never printed again; ordinary cards keep turning up in packs all year. Every team pack is 12 cards: 9 men (the holo among them) and 3 SmallBall.club special cards, each from a random set: Lore, SBSN Booth, Great Owners, Classic Legends or Classic Games. The elves swapped a few men in each own-club pack with other owners: trade to swap back. After that, every club gets a pack each season with its own men, built from SmallBall Real Stats. Each pack has one <b>holo</b>, a random man from the club (your own club's holo is drawn once and stays the same). Some cards come out as a <b>Refractor</b> (rainbow) or a numbered <b>Gold /50</b>. Christmas packs can also hold 🧶 <b>Ugly Sweater</b> cards (your man in a knit sweater in club colours), a 🍪 <b>Cookies &amp; Milk</b> card with your club's pitcher and catcher, and, for 10 lucky people, 🎅 <b>Santa Small</b>, redeemable for a real Quick Train ticket. About 1 card in 16 is a 🌭 <b>Hot Dog</b> (mustard-and-ketchup frame). The rarest of all is the 🌭 <b>HAWT DOG</b>, a sizzling super holo Refractor: only 12 exist each season, and one can turn up as the holo in any pack you rip for keeps. <b>RC</b> marks a rookie: a man in his first SmallBall season (brand-new men get one before their first game). <b>NEW</b> marks a man who just joined the club and hasn't played for it yet. Big numbers on the front are per 10 games; the line under them is his season. Tap a card in your binder, then tap it again to flip it: the back has his full season, per-10-game numbers and his best game.</div>
 </div>
 <script type="module">
 import { esc, J, FRAME, SEASON, SET_NAME, smooth, smoothIn, PAR, fitBack, backHtml, cardHtml, PRETTY, RANK, clubCol, initials } from "../card-view.mjs?v=12";
-import { moves, withTrades, tradeId, RELAY } from "../trades.mjs?v=3";
+import { moves, withTrades, tradeId, RELAY, whoHas, wanted } from "../trades.mjs?v=4";
 import { PARTY, partyGo, send as sbsn } from "../party/feed.mjs?v=9";
 const $ = (s) => document.querySelector(s);
 const PACK = 12;
@@ -234,7 +234,7 @@ function addBinder(m, where) {
     kb.addEventListener("click", async (e) => { e.stopPropagation(); kb.disabled = true; kb.textContent = "…"; const o = await post({ do: "keepman", club: club.t, man: m.id });
       if (!o.ok) { kb.textContent = "⭐ Keep"; kb.disabled = false; alertLine(o.error); return; } MINE = o; drawMine(); kb.textContent = "✓ Kept"; });
   }
-  s.addEventListener("click", () => { const b = document.createElement("div"); b.className = "big"; b.innerHTML = `<div class="flip" role="button" tabindex="0" aria-label="Flip the card"><div class="f">${cardHtml(m, club)}</div><div class="b">${backHtml(m, club)}</div></div><p class="tip">Tap the card to flip it · tap outside to close${where && MINE && (where.id === "mineB" || where.id === "mineBox" || where.classList.contains("bk-page")) && m.kind !== "gift" && m.kind !== "wrap" && !(m.tf && !m.tf.lock) && tradeId(m) ? `<br><a class="btn" style="margin-top:8px;pointer-events:auto;display:inline-block" href="../trade/#up=${tradeId(m)}">🔁 Put up for trade</a>${Date.now() >= PARTY.open && Date.now() < PARTY.end ? ' <button class="btn" type="button" data-sho style="margin-top:8px;pointer-events:auto">📺 Show it off on SBSN</button>' : ""}` : ""}</p>`;
+  s.addEventListener("click", () => { const b = document.createElement("div"); b.className = "big"; b.innerHTML = `<div class="flip" role="button" tabindex="0" aria-label="Flip the card"><div class="f">${cardHtml(m, club)}</div><div class="b">${backHtml(m, club)}</div></div><p class="tip">Tap the card to flip it · tap outside to close${notMine(m) ? `<br><a class="btn" style="margin-top:8px;pointer-events:auto;display:inline-block" href="../trade/#give=${tradeId(m)}">🤝 Offer him to his owner</a>` : ""}${where && MINE && (where.id === "mineB" || where.id === "mineBox" || where.classList.contains("bk-page")) && m.kind !== "gift" && m.kind !== "wrap" && !(m.tf && !m.tf.lock) && tradeId(m) ? `<br><a class="btn" style="margin-top:8px;pointer-events:auto;display:inline-block" href="../trade/#up=${tradeId(m)}">🔁 Put up for trade</a>${Date.now() >= PARTY.open && Date.now() < PARTY.end ? ' <button class="btn" type="button" data-sho style="margin-top:8px;pointer-events:auto">📺 Show it off on SBSN</button>' : ""}` : ""}</p>`;
     document.body.appendChild(b); smoothIn(b); fitBack(b); const fl = b.querySelector(".flip"); fl.focus();
     b.addEventListener("click", async (e) => {   // 📺 pick a line, and the card goes on the broadcast
       const tip = b.querySelector(".tip"), sho = e.target.closest("[data-sho]"), ln = e.target.closest("[data-ln]"); if (!sho && !ln && !e.target.closest(".sbl")) return; e.stopImmediatePropagation();
@@ -374,7 +374,28 @@ async function loadMine() {
   if (!o.ok) { if (/sign in/i.test(o.error || "")) { ME = null; try { localStorage.setItem("sbx-alerts-me", "null"); } catch (_) {} } MINE = null; signMsg = o.error || ""; } else MINE = o;
   drawMine();
   if (MINE && MINE.cards.some((c) => c.kind === "wrap")) { const m = MINE; await elves(m); if (MINE === m) drawMine(); }
+  wantBox();
 }
+// 🙋 "Ask owner if they want their players card" (Benton, Dec 24): your men who came out of other owners' packs and that you don't have,
+// one line per collector. Asked after the binder is up, so ripping never waits on it. "Not now" hides these cards; new ones ask again.
+const WNO = "sbx-want-no", wno = () => { try { return new Set(JSON.parse(localStorage.getItem(WNO) || "[]")); } catch (_) { return new Set(); } };
+async function wantBox() {
+  const el = $("#want"), m = MINE; if (!m || !m.id) { el.innerHTML = ""; return; }
+  const no = wno(), rows = [], ids = [];
+  await Promise.all((m.clubs || []).slice(0, 10).map(String).map(async (t) => {
+    const W = await whoHas(t), L = wanted(t, W, m.id, m.cards).filter((x) => !no.has(x.id)); if (!L.length) return;
+    const P = await J(`../packs/${SEASON}/${t}.json`), N = new Map(((P && P.men) || []).map((x) => [String(x.id), x.n])), G = new Map();
+    for (const x of L) if (N.has(String(x.m))) { ids.push(x.id); if (!G.has(x.who)) G.set(x.who, []); G.get(x.who).push([N.get(String(x.m)), x]); }
+    for (const [w, l] of G) rows.push({ t, w: W.names[w] && W.names[w] !== "Collector" ? W.names[w] : "Another owner", l });
+  }));
+  if (MINE !== m && !(MINE && MINE.id === m.id)) return;
+  if (!rows.length) { el.innerHTML = ""; return; }
+  rows.sort((a, b) => b.l.length - a.l.length); const n = rows.reduce((s, r) => s + r.l.length, 0), first = rows[0];
+  el.innerHTML = `<div class="xmas"><b>🙋 Want your players' cards?</b><div style="margin:4px 0">Other owners pulled ${n} of your men you don't have yet.</div>${rows.slice(0, 5).map((r) => `<div style="margin-top:4px"><b>${esc(r.w)}</b> pulled ${r.l.slice(0, 3).map(([a]) => esc(a)).join(", ")}${r.l.length > 3 ? ` and ${r.l.length - 3} more` : ""}</div>`).join("")}${rows.length > 5 ? `<div style="margin-top:4px">and ${rows.length - 5} more collectors</div>` : ""}
+    <div class="xm"><a class="btn" href="../trade/#team=${first.t}">🔁 Ask for them</a><button class="btn alt" type="button" id="wantNo">Not now</button></div></div>`;
+  $("#wantNo").onclick = () => { const s = wno(); ids.forEach((i) => s.add(i)); try { localStorage.setItem(WNO, JSON.stringify([...s].slice(-2000))); } catch (_) {} el.innerHTML = ""; };
+}
+const notMine = (m) => MINE && (MINE.clubs || []).length && !m.kind && m.id && m.club && Number(m.club.t) && !MINE.clubs.map(String).includes(String(m.club.t)) && !(m.tf && !m.tf.lock) && tradeId(m);
 // 📺 "Show my pulls on SBSN": on unless you switch it off. The switch and your name are only read when you open the box.
 let SB = null, sbMsg = "", sbOpen = false;
 function sbsnBox() {
