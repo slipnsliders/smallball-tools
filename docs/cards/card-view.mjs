@@ -133,7 +133,7 @@ function tint(root) {
   }));
   visReady.then(() => root.querySelectorAll("img.cc-vis[data-v]").forEach((im) => { if (VIS[im.dataset.v]) { im.src = VIS[im.dataset.v]; im.removeAttribute("data-v"); } }));
 }
-const PAR = { ref: "Refractor", gold: "Gold /50", holo: "Holo", one: "1 of 1", star: "🌟 Christmas Star", hawt: "🌭 HAWT DOG", dog: "🌭 Hot Dog", sweater: "🧶 Ugly Sweater" };
+const PAR = { ref: "Refractor", gold: "Gold /50", holo: "Holo", one: "1 of 1", star: "🌟 Christmas Star", hawt: "🌭 HAWT DOG", glizzy: "🌭 Super Hot Dog Refractor", dog: "🌭 Hot Dog", sweater: "🧶 Ugly Sweater" };
 const ED = { xmas: " · 🎄 Christmas edition", preview: " · ⭐ Kept from a preview pack", hill: " · ⛰ Hill edition", mini: " · 🎟 Tournament mini pack", legends: " · 🏆 Legends" };
 // Backs are always the same size as the front: squeeze the extras when there are many.
 function fitBack(root) { root.querySelectorAll(".cb-in").forEach((i) => { if (i.scrollHeight > i.clientHeight + 1) i.classList.add("tight"); }); }
@@ -205,7 +205,7 @@ function legHtml(m) {
     ${m.img ? '<div class="lg-sp"></div>' : legZz(m)}
     <div class="lg-when">${esc(m.when || "")}${m.one ? " · 1 of 1" + (m.owner ? " for " + esc(m.owner) : "") : m.par ? " · " + esc(PAR[m.par]) : ""}</div><div class="lg-nm">${esc(m.n)}</div><div class="lg-line">${esc(m.line)}</div>${m.tag ? `<div class="lg-tag">${esc(m.tag)}</div>` : ""}
     <div class="lg-ft">SmallBall.club Collector Cards · 🏆 Legends · ${esc(m.no)}${m.mint ? " · #" + String(m.mint).padStart(4, "0") : ""}<br>${m.tag === "Moment" ? "Numbers from SmallBall Real Stats" : m.set === "SBSN Booth" ? "The SBSN cast · all made-up characters" : "From hogziller's SmallBall Record Book"}</div>
-    <div class="cc-shine"></div></div></div>`;
+    <div class="cc-shine"></div></div>${m.par === "glizzy" ? '<div class="cc-topper hd">🌭</div>' : ""}</div>`;
 }
 // 🎅 Santa Small's gift card: redeemable for a Quick Train ticket from the Prize Vault (Slip, Dec 22)
 const svgUrl = (k) => "data:image/svg+xml," + encodeURIComponent(VIS_SVG[k]);
@@ -306,5 +306,5 @@ function cardHtml(m, club) {
     <div class="cc-shine"></div>${X ? LIGHTS : ""}</div>${m.par === "star" ? '<div class="cc-topper">🌟</div>' : m.par === "hawt" ? '<div class="cc-topper hd">🌭</div>' : ""}</div>`;
 }
 const PRETTY = (m) => `${m.g === "tk" ? TK_TOP(m) + ": " + m.n : m.g === "lefty" ? "🎅 Lefty Santa Small " + m.leftyNo + "/" + (m.of || 3) : m.g === "park" ? "🏟 Stadium " + m.parkNo + "/" + (m.of || 5) : m.g === "dt" ? "🏆 Golden Deluxe Trainer " + m.dtNo + "/" + (m.of || 3) : m.kind === "tour" ? "🎟 " + (m.tour || "Tournament") + " card" : m.n}${m.par === "one" ? " 1 of 1" : m.par === "holo" ? " HOLO" : m.par === "gold" ? " Gold " + m.serial + "/50" : m.par === "ref" ? " Refractor" : m.par === "dog" ? " Hot Dog" : m.par === "hawt" ? " HAWT DOG " + m.hawtNo + "/" + (m.hawtOf || 12) : ""}${m.vis ? " with " + VIS_NAME[m.vis] : ""}`;
-const RANK = (m) => (m.g === "dt" ? 95 : m.g === "tk" ? 92 : m.g === "lefty" ? 93 : m.g === "park" ? 91 : m.par === "hawt" ? 90 : m.par === "one" ? 50 : m.par === "gold" ? 30 : m.par === "holo" ? 20 : m.par === "ref" ? 10 : m.par === "dog" ? 12 : 0) + (m.vis ? 15 : 0);
+const RANK = (m) => (m.par === "glizzy" ? 97 : m.g === "dt" ? 95 : m.g === "tk" ? 92 : m.g === "lefty" ? 93 : m.g === "park" ? 91 : m.par === "hawt" ? 90 : m.par === "one" ? 50 : m.par === "gold" ? 30 : m.par === "holo" ? 20 : m.par === "ref" ? 10 : m.par === "dog" ? 12 : 0) + (m.vis ? 15 : 0);
 export { esc, J, FRAME, SEASON, SET_NAME, smooth, smoothIn, VIS_NAME, PAR, clubCol, initials, fitBack, backHtml, cardHtml, PRETTY, RANK };

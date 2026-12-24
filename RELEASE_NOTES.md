@@ -15,7 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- 🃏 Rip party (website): pick one of your own clubs for each of your 5 free Christmas packs. The first pack and the Legends pack open at the start, then one more Christmas pack comes out every 30 minutes. Can't wait? Press "I really wanna rip em now" to open the rest. There's also a practice rip page that saves nothing.
+- 🃏 Rip party: all 5 Christmas packs come from your own clubs. Pick a club for each one, and rip the same club again to chase a new holo. Each pack has some of your men plus SmallBall special cards, including a run of Big Dog Dugan cards and one 1 of 1 Super Hot Dog Refractor. The first pack and the Legends pack open at the start, then a new pack every 30 minutes (or press "I really wanna rip em now"). There's also a practice rip page that saves nothing.
 - 📜 Collector Cards: six new SmallBall Lore cards from the old forums (HMS Dauntless, Ten Apiece, Clan Wars, The Family Tree, Road Manager, Free Cookies), in every Legends pack. Malu gets a 1 of 1 holo HMS Dauntless.
 - **Remembered (website):** a quiet page for SmallBallers who have passed away, linked from the bottom of the Lore page. smallball.club/remembered/
 - 🔗 **Read the original threads (website):** The 2007 SmallBall Awards, The Villain Vote and The Comeback Years now link the old forum threads they came from, next to each chapter and in Sources. smallball.club/lore/
