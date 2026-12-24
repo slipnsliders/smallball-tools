@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.362.0
+// @version      1.362.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -489,7 +489,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.362.0";   // filled in by the build
+  const KIT_VERSION = "1.362.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4528,6 +4528,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.362.1", d: "Dec 24", k: "fix", items: ["🎄 The rip party card now says it: <b>The Christmas Rip Party is ON!</b>"] },
     { v: "1.362.0", d: "Dec 24", k: "small", items: ["🎄 <b>Rip party packs, your pick:</b> choose each of your 5 free Christmas packs: your own team, a rival's team or a mix. Rival and mix packs also bring men you're still missing.", "🎁 <b>Up for grabs:</b> during the rip party, six shiny cards are up on SBSN. Go to <b>smallball.club/grab</b>, sign in with your email and tap the card you want: the first tap gets it. A new ⭐ chase card comes every 14 minutes.", "📺 <b>Watch the party:</b> the rip party pop-up has a button to the Community Channel, so you can rip your packs and watch at the same time.", "🌭 <b>Hot Dog Shower card:</b> buy a Hawt dog with your Dingers on the stream during the party and the card is yours, one each. Your code is in the 🃏 Party tab."] },
     { v: "1.361.1", d: "Dec 24", k: "small", items: ["🎄 <b>Rip party packs, all yours:</b> all 5 free Christmas packs come from your own clubs now. Pick a club for each one, with SmallBall special cards mixed in."] },
     { v: "1.361.0", d: "Dec 23", k: "small", items: ["📌 <b>Keep the radio in one tab:</b> with SmallBall Radio on, press 📌 on its panel and your other SmallBall tabs won't take it away.", "🔥 <b>Fans' hot takes on the radio:</b> now and then Mack reads one from smallball.club/hottakes and Dewey answers. Don't want them? Untick Fans' hot takes in ⚙ settings → 📻 SmallBall Radio.", "📻 <b>A smaller folded radio bar</b>, and the Enhanced voices check no longer sits on “Checking…” for good: if it can't finish, it says why and lets you try again."], mob: [] },
@@ -19345,13 +19346,13 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
       if (!live && !popTurn("cards")) { if (++tries < 24) setTimeout(show, 5000); return; }
       try { localStorage.setItem(KEY, String(Date.now())); } catch (_) {}
       popMark("cards");
-      popLite({ k: "cards", ms: 20000, art: '<span style="font-size:26px;line-height:1">🃏</span>', t: live ? "The rip party is ON!" : "🎄 Rip party coming soon", s: live ? "5 free Christmas packs are yours" : "Free card packs, coming soon", b: live ? "🎁 Open" : "See", go: open });
+      popLite({ k: "cards", ms: 20000, art: '<span style="font-size:26px;line-height:1">🃏</span>', t: live ? "🎄 The Christmas Rip Party is ON!" : "🎄 Rip party coming soon", s: live ? "5 free Christmas packs are yours" : "Free card packs, coming soon", b: live ? "🎁 Open" : "See", go: open });
     };
     const open = () => {
       const ov = sbxModal("🃏 The Card Ripping Party", "", false), box = ov.querySelector(".box");
       box.innerHTML = '<button class="x" type="button" title="Close">✕</button>' +
         '<div style="text-align:center;font-size:40px;line-height:1;margin:2px 0 6px">🎄🃏🎁</div>' +
-        '<h3 style="text-align:center;margin-bottom:6px">' + (live ? "The rip party is ON!" : "The rip party is coming") + "</h3>" +
+        '<h3 style="text-align:center;margin-bottom:6px">' + (live ? "The Christmas Rip Party is ON!" : "The rip party is coming") + "</h3>" +
         '<p style="text-align:center;margin:0 0 12px">' + (live ? "Your <b>5 free Christmas packs</b>: you choose each one. <b>Your own team</b>, <b>a rival\u2019s team</b> (clubs you play a lot, or ones with fun names) or <b>a mix</b>. Rival and mix packs also bring men you\u2019re still missing, and there are SmallBall special cards in every pack. The first one is ready when the party starts, then a new one comes out every 30 minutes. <b>Watching the party?</b> Free shiny cards are <b>up for grabs</b> on SBSN, and the first tap gets the card. Claim yours at <a href='https://smallball.club/grab/' target='_blank' rel='noopener'><b>SmallBall.club/grab</b></a>. Every card is saved to your binder, and ripping all 5 ends with a 🌟 <b>Christmas Star</b>! Rip them any time through <b>New Year\u2019s Day</b>." : "Free <b>SmallBall.club Collector Cards</b> for everyone: <b>5 Christmas packs</b> each, and you choose each one: your own team, a rival\u2019s team or a mix. SmallBall special cards in every pack. The first one opens when Slip starts the party live, then a new one comes out every 30 minutes. Rip all 5 for a 🌟 <b>Christmas Star</b>!") + "</p>" +
         '<ul style="margin:0 0 12px;padding-left:20px;line-height:1.55">' +
         "<li>⚾ Your own men, with your club's colours and logo</li>" +
