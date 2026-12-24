@@ -97,7 +97,16 @@ const lore = [
   ['Season 485', 'The Walk Season', '122,876 walks in 1,414 games at Centennial Field, Dec 5–19: 86.9 a game, when every other park had 4.8. One game had 313.'],
   // 💬 Benton, Dec 22: "Throw in a OSBC SmallBall lore card. THE official SmallBall chat" (dates from broadcast-kit/LORE.md)
   ['Dec 31, 2003', 'OSBC', 'THE Official SmallBall Chat opens on New Year\'s Eve and runs until Oct 18, 2006. Some owners visited. Some owners lived there.'],
-].map(([when, name, line], i) => ({ no: 'LR-' + String(i + 1).padStart(2, '0'), name, when, line, tag: i === 14 ? 'Moment' : undefined, img: i === 14 ? '/cards/img/walk-season.jpg' : undefined, rare: i === 12 || i === 14 ? 'gold' : 'base' }));
+  // 📜 from the old forum archive (Benton, Dec 24: "Yeah build them"); every line checked against the Lore stories at
+  // smallball.club/lore/ (hms-dauntless, villain-vote, comeback-years, we-are-smallball, road-manager, slipninterviews).
+  // No culprits named, nobody who has passed.
+  ['Jun 15, 2006', 'HMS Dauntless', 'PvT\'s community team made Second League. Twelve minutes after free tickets hit the forum, it was 1★. The confession took four years.', 'gold'],
+  ['Seasons 349–354', 'Ten Apiece', 'SOI\'s Jamaica Speed wins its tenth First League title in Season 350. Then iSo\'s PHENOMENON takes the next four in a row and catches up: ten each.', 'gold'],
+  ['Aug–Sep 2009', 'Clan Wars', 'Five clans, XsT, JBO, AcA, PvT and DtW, play 1,776 games in five weeks. XsT wins with 516.'],
+  ['Aug 21, 2007', 'The Family Tree', 'wileyone turns Slip\'s thank-you note into a SmallBall family tree. oaf spots the crazy cousin: "I have a name, ya know!"'],
+  ['May 2010', 'Road Manager', 'Lithodora\'s fan-made game: buy a bus, drive to road games in real time, and try to sell more than five tickets.'],
+  ['2006', 'Free Cookies', 'The forum presidential race. Slip and Wookie run on one promise: a vote for Slip/Wookie is a vote for free cookies.'],
+].map(([when, name, line, gold], i) => ({ no: 'LR-' + String(i + 1).padStart(2, '0'), name, when, line, tag: i === 14 ? 'Moment' : undefined, img: i === 14 ? '/cards/img/walk-season.jpg' : undefined, rare: i === 12 || i === 14 || gold ? 'gold' : 'base' }));
 
 // ⚾ Season Highlights: every no-hitter and perfect game since Season 484 came back.
 let hl = [];

@@ -1,5 +1,5 @@
 {
-"version": "1.358.0",
+"version": "1.361.1",
 "files": [
 {
 "p": "PlayerOptimizer-III-README.txt",
@@ -8,8 +8,8 @@
 },
 {
 "p": "README.txt",
-"h": "9dff7d49ca9d6d9852e5096a3dc0207dfd5c71471fb8bdeb4fc4e8c211bf9a18",
-"s": 45393
+"h": "4a24952a9b06ed311b7d754b71f414f4f26c93c7710d9669a915b3126effd7e2",
+"s": 45501
 },
 {
 "p": "alert-icon.png",
@@ -98,8 +98,8 @@
 },
 {
 "p": "kit.js",
-"h": "54feef3207a1eb9f58fe543bedc93948895d13a205937b82105272664d1306d5",
-"s": 3620377
+"h": "9c0c15c373382a98d5afefef63fffff306fc65bbaa9b0cef2f06e8e532b95e66",
+"s": 3637230
 },
 {
 "p": "kokoro/README.md",
@@ -163,13 +163,13 @@
 },
 {
 "p": "kokoro/worker.js",
-"h": "f8f800d4759a2ea50bd4f6ff4de3b7f0fae3b7955bef4c55caf8d7d340774b6d",
-"s": 15405
+"h": "97ce7bbd8d28586fe1e01a030023680b966ef5c14a8ed0d16d8b324126b44d62",
+"s": 15841
 },
 {
 "p": "manifest.json",
-"h": "5d995712aafb06ef8a8e6f2aad853df36191e2e7f77e6b21829ddfb72233537e",
-"s": 3726
+"h": "50ef73a0a801cbcdd2479d1dd6f668ef6a936b503659d2240560a17c0a09c84d",
+"s": 3756
 },
 {
 "p": "po3-content.js",
@@ -193,8 +193,8 @@
 },
 {
 "p": "radio.js",
-"h": "476944e5f1f0ee8dd8eb79a38e330031e861823c39b8d3b7022295b3360fdf96",
-"s": 249167
+"h": "01d4f7ffd30acc905958b060efedb033fc0679a1b44138161be4f17dc4c8cdf5",
+"s": 260889
 },
 {
 "p": "radio/dialogue/analysis.js",
@@ -220,6 +220,11 @@
 "p": "radio/dialogue/guests.js",
 "h": "463891f4d384c58827f179bf2a9ea69b6e15c30d3c42d21f7201df21bd14e0ce",
 "s": 11268
+},
+{
+"p": "radio/dialogue/hottakes.js",
+"h": "1f52abf1c65b3d4359911703602800aa9933780b6790c94b9e09b8fa58d3904c",
+"s": 3239
 },
 {
 "p": "radio/dialogue/lore.js",
@@ -378,8 +383,8 @@
 },
 {
 "p": "trainer-bridge.js",
-"h": "cc55750f4c295d86cdd74208faa95b8f00a13bbbb53e794175f602a9e97f074d",
-"s": 268544
+"h": "a6ab9a21a5ffa91b9252e7470e0c23b11f73fa2f056357a83d83b500bcc17134",
+"s": 268982
 },
 {
 "p": "twitch.js",
