@@ -5,7 +5,7 @@
 //   tickets(M)                     every ticket card in a binder (M = the bot's POST /cards { do:'me' }), and how it was answered
 //   ticketPanel(el, t, M, { post, done })   post(body) talks to the bot; done(M2) gets the new binder after an answer
 //   cardPanel(el, m, opt)          the same for one card, wherever it was opened. Shows nothing unless it's in the viewer's own binder
-import { esc } from "./card-view.mjs?v=14";
+import { esc } from "./card-view.mjs?v=15";
 const API = "https://smallball-bot.bamafan425.workers.dev/cards", OWN = new URL("../owners/owners.json", import.meta.url).href, YEL = 'style="color:#ffe066"';
 export const KINDS = {   // the prize cards that come out of packs (bot: CARDS_PRIZE)
   dt: { ic: "🏆", n: "Golden Deluxe Trainer", what: "a real Deluxe Trainer" }, lefty: { ic: "🎅", n: "Lefty Santa Small", what: "a real Quick Train ticket", skill: 1 },
