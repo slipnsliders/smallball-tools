@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.369.0
+// @version      1.370.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -545,7 +545,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.369.0";   // filled in by the build
+  const KIT_VERSION = "1.370.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4585,6 +4585,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.370.0", d: "Dec 24", k: "small", items: ["⏩ <b>Five speed buttons in the Deluxe Trainer, right above FF:</b> 1×, 2×, 3×, 4× and 5×. One tap picks the speed, and the one that's on is lit. A player's idea!", "⏩ <b>4× is new</b> and takes the place of 1.5×. FF works with every speed. Faster only uses your TP sooner, and when SmallBall's training limit holds it back, the speed you're really getting shows under AutoTrain. The Standard Trainer's ⏩ button has the same five speeds."], mob: ["⏩ <b>Trainer speeds are now 1×, 2×, 3×, 4× and 5×.</b> 4× is new and takes the place of 1.5×. A player's idea!", "⏩ <b>On an iPad</b> the Deluxe Trainer has all five as buttons right above FF. On a phone, tap ⏩ to step through them."] },
     { v: "1.369.0", d: "Dec 24", k: "small", items: ["🎁 <b>Feedback earns a mini pack of cards.</b> Send a sentence or two with 📝 Feedback and a 4-card mini pack is yours, one a day. It's only for owners who opt in to Collector Cards: you're asked once after you send, and No thanks is remembered."] },
     { v: "1.368.0", d: "Dec 24", k: "small", items: ["🎟 The Christmas Rip Party card and the packs-left reminder now say it: some of the free packs hide <b>real SmallBall tickets</b>."] },
     { v: "1.367.0", d: "Dec 24", k: "fix", items: ["💾 <b>Your settings save even when the browser is full.</b> Stadium pictures and the training log can use up all the room SmallBall gets, and then switches, notes and plans quietly stopped saving. The kit now keeps room for them, and only clears copies it can make again.", "💾 ⚙ settings → Back up / restore now shows how much room is used and what uses it."] },
@@ -7211,7 +7212,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     if (!document.getElementById("sbx-dkmini-css")) { const c = document.createElement("style"); c.id = "sbx-dkmini-css";
       c.textContent = "html.sbx-dkmini-on #dt .dt-desk .dk-top{display:none!important}#sbx-dkmini{margin-left:auto;display:flex;align-items:center;zoom:.62;flex:none;cursor:default}#sbx-dkmini .dk-top{padding-right:0!important;flex-wrap:nowrap!important}#sbx-dkmini .dk-banner{max-width:none}#sbx-dkmini .sbx-dkm-logo{width:44px;height:44px;flex:none;border-radius:50%;object-fit:cover;background:#fff;box-shadow:0 0 0 3px #fff,0 2px 4px #0008}#sbx-dkmini [data-do]{cursor:pointer}" +
         "#sbx-dtrow{justify-content:center}#sbx-dtrow.sbx-dkm-row{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center}#sbx-dtrow.sbx-dkm-row>#sbx-dtbar{grid-column:2;justify-content:center}#sbx-dtrow.sbx-dkm-row>#sbx-dkmini{grid-column:3;justify-self:end;margin-left:0}" +
-        "html.sbx-dtspf-on #sbx-dtbar button[data-dtspeed]{display:none!important}#sbx-dtspf{position:absolute;z-index:6;transform:translateX(-50%);min-height:0!important;padding:3px 10px!important;border-radius:999px;border:2px solid #fff;background:#1b2a4a;color:#fff;font:800 13px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 6px #0009;white-space:nowrap}#sbx-dtspf[aria-pressed=true]{background:#7c3aed;border-color:#e9d5ff}";
+        "html.sbx-dtspf-on #sbx-dtbar button[data-dtspeed]{display:none!important}#sbx-dtspf{position:absolute;z-index:6;display:flex;gap:3px;box-sizing:border-box;pointer-events:none}#dt #sbx-dtspf button{box-sizing:border-box;flex:1 1 0;width:auto!important;min-width:0!important;min-height:0!important;height:100%!important;margin:0!important;padding:0!important;display:flex;align-items:center;justify-content:center;gap:3px;border-radius:999px!important;border:2px solid #ffffff59!important;background:var(--sbx-spc)!important;color:#fff!important;font:800 13px/1 Inter,system-ui,sans-serif!important;cursor:pointer;pointer-events:auto;white-space:nowrap;box-shadow:0 2px 6px #0009;filter:brightness(.72)}#dt #sbx-dtspf button:hover{filter:brightness(.9)}#dt #sbx-dtspf button[aria-pressed=true]{filter:none;border-color:#fff!important;box-shadow:0 0 0 2px #ffd23a}#dt #sbx-dtspf button:focus-visible{outline:2px solid #fff;outline-offset:2px}#sbx-dtspf button i{font-style:normal;font-size:12px}#sbx-dtspf.sbx-spf-s button i{display:none}#sbx-dtspf .sbx-spf-now{position:absolute;white-space:nowrap;color:#ffd23a;font:800 12px/1 Inter,system-ui,sans-serif;text-shadow:0 1px 3px #000;pointer-events:none}";
       document.head.appendChild(c); }
     if (!m) { m = document.createElement("div"); m.id = "sbx-dkmini";
       m.addEventListener("click", (e) => { const d = e.target.closest("[data-do]"); if (!d) return; e.stopPropagation(); const x = document.querySelector('#dt .dt-desk [data-do="' + d.dataset.do + '"]'); if (x) x.click(); }); }
@@ -7227,20 +7228,32 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     r.classList.add("sbx-dkmini-on");
   }
   // ⏩ Kit speed right above SmallBall's own round FF button (Slip, Dec 21: "Add our speed above the SB FF button. Some folks
-  // are comboing the two speed options for warp speed … let them live close together"). Same button as the top bar's (it
-  // presses that one, which is then hidden). FF is painted at about (35, 80) on DT's 1024-wide canvas; ours sits in the
-  // header above it.
+  // are comboing the two speed options for warp speed … let them live close together"). Since Dec 24 it's five one-tap
+  // buttons, 1× to 5× (a player's mockup), and the speed that's on is lit. The top bar's ⏩ hides while they show. FF is
+  // painted at (36, 79), radius 27, on DT's 1024-wide canvas and the scoreboard starts at about x 214, so the row stays
+  // inside x 4–208, y 5–37: above FF, in the painted header, never on the field.
+  const DT_SPC = ["#15803d", "#1d4fb8", "#d97706", "#c2410c", "#7c3aed"], DTSP = { lv: -1, till: 0 };
+  function dtSpeedSet(lv) {   // light it right away; the trainer's own answer takes over within a second or so
+    DTSP.lv = lv; DTSP.till = Date.now() + 1500; dtCmd({ op: "speed", lv }).then(() => setTimeout(dtBar, 600));
+  }
   function dtSpeedFF(bar) {
     const sb = bar && bar.querySelector("[data-dtspeed]"), cv = document.querySelector("#dt-cv") || document.querySelector("#dt canvas"), dt = document.getElementById("dt"), r = document.documentElement;
     let b = document.getElementById("sbx-dtspf");
     const cr = cv && cv.getBoundingClientRect();
-    if (!sb || !dt || !cr || cr.width < 300 || dtFlow()) { b?.remove(); r.classList.remove("sbx-dtspf-on"); return; }
-    if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "sbx-dtspf"; b.addEventListener("click", (e) => { e.stopPropagation(); const o = document.querySelector("#sbx-dtbar [data-dtspeed]"); if (o) o.click(); }); }
+    if (!sb || !dt || !cr || cr.width < 300 || (dtFlow() && cr.width < 700)) { b?.remove(); r.classList.remove("sbx-dtspf-on"); return; }
+    if (!b) { b = document.createElement("div"); b.id = "sbx-dtspf"; b.setAttribute("role", "group"); b.setAttribute("aria-label", "Club Kit trainer speed");
+      b.innerHTML = DT_SPL.map(([x], i) => '<button type="button" data-spf="' + i + '" style="--sbx-spc:' + DT_SPC[i] + '" aria-pressed="false"><i>⏩</i>' + x + "×</button>").join("") + '<span class="sbx-spf-now" hidden></span>';
+      b.addEventListener("click", (e) => { const o = e.target.closest("[data-spf]"); if (!o) return; e.stopPropagation(); dtSpeedSet(+o.dataset.spf); dtSpeedFF(document.getElementById("sbx-dtbar")); }); }
     if (b.parentElement !== dt) dt.appendChild(b);
-    const op = b.offsetParent || dt, orc = op.getBoundingClientRect(), k = cr.width / 1024;
-    b.style.left = Math.round(cr.left - orc.left + op.scrollLeft + 35 * k) + "px"; b.style.top = Math.round(cr.top - orc.top + op.scrollTop + 14 * k) + "px";
-    if (b.textContent !== sb.textContent) b.textContent = sb.textContent;
-    b.title = sb.title; b.setAttribute("aria-pressed", sb.getAttribute("aria-pressed") || "false");
+    const op = b.offsetParent || dt, orc = op.getBoundingClientRect(), k = cr.width / 1024, put = (el, p, v) => { if (el.style[p] !== v) el.style[p] = v; }, h = Math.min(32 * k, 34);
+    put(b, "left", Math.round(cr.left - orc.left + op.scrollLeft + 4 * k) + "px"); put(b, "top", Math.round(cr.top - orc.top + op.scrollTop + 5 * k) + "px"); put(b, "width", Math.round(204 * k) + "px"); put(b, "height", Math.round(h) + "px");
+    b.classList.toggle("sbx-spf-s", 204 * k < 205);
+    const D = dtMen() || {}, lv = Date.now() < DTSP.till ? DTSP.lv : D.sp || 0, now = b.querySelector(".sbx-spf-now"), slow = lv && D.sp === lv && D.held && D.eff ? D.eff.toFixed(1) + "×" : "";
+    b.querySelectorAll("[data-spf]").forEach((o, i) => { const p = String(i === lv), t = "Club Kit speed " + DT_SPL[i][0] + "×: " + DT_SPL[i][1] + ". Faster only uses your TP sooner; it doesn't buy more. SmallBall's FF still works with it." + (i === lv && slow ? " Running at about " + slow + " right now to stay under SmallBall's training limit." : "");
+      if (o.getAttribute("aria-pressed") !== p) o.setAttribute("aria-pressed", p); if (o.title !== t) o.title = t; });
+    // held back by the training limit: the speed really reached, in the empty strip under the AutoTrain label
+    const nt = slow ? "about " + slow + " now" : ""; if (now.textContent !== nt) now.textContent = nt; now.hidden = !nt;
+    put(now, "left", Math.round(66 * k) + "px"); put(now, "top", Math.round(107 * k) + "px");
     r.classList.add("sbx-dtspf-on");
   }
   function dtBar() {
@@ -7270,7 +7283,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
         if (e.target.closest("[data-dtlu]")) { dtTab("lu"); return; }
         const bk = e.target.closest("[data-dtboard]"); if (bk) { dtTab(bk.dataset.dtboard); return; }
         if (e.target.closest("[data-dtzoom]")) { try { zPop(); } catch (_) {} return; }
-        if (e.target.closest("[data-dtspeed]")) { const D0 = dtMen(); dtCmd({ op: "speed", lv: (((D0 && D0.sp) || 0) + 1) % DT_SPL.length }).then(() => setTimeout(dtBar, 600)); return; }
+        if (e.target.closest("[data-dtspeed]")) { const D0 = dtMen(); dtSpeedSet((((D0 && D0.sp) || 0) + 1) % DT_SPL.length); return; }
         if (e.target.closest("[data-dtfin]")) dtFinish();
         if (e.target.closest("[data-dttix]")) dtTickets();
         if (e.target.closest("[data-dtst]")) dtToST();
@@ -7289,7 +7302,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     { let xb = el.querySelector("[data-dtxl]"); if (!xb) { xb = document.createElement("button"); xb.type = "button"; xb.dataset.dtxl = "1"; xb.title = "Club Kit: player size on the field (M, L, XL). Also in the men list and ⚙ settings."; const eb = el.querySelector("[data-dtelf]"); if (eb) eb.insertAdjacentElement("beforebegin", xb); else el.appendChild(xb); }
       const xt = "🧍 " + dtSizeLbl(); if (xb.textContent !== xt) xb.textContent = xt; }
     const zb = el.querySelector("[data-dtzoom]"); if (zb) zb.hidden = !(MOBILE && on("trnzoom"));
-    { const D0 = dtMen(), lv = (D0 && D0.sp) || 0, sb = el.querySelector("[data-dtspeed]"), [x, nm] = DT_SPL[lv] || DT_SPL[0], st = "⏩ " + (innerWidth <= 640 || !lv ? "" : nm + " ") + x + "×" + (lv && D0.held ? " ⏸" : "");
+    { const D0 = dtMen(), lv = (D0 && D0.sp) || 0, sb = el.querySelector("[data-dtspeed]"), [x, nm] = DT_SPL[lv] || DT_SPL[0], st = "⏩ " + (innerWidth <= 640 || !lv ? "" : nm + " ") + x + "×" + (lv && D0.held ? " ⏸" + (D0.eff ? " " + D0.eff.toFixed(1) + "×" : "") : "");
       if (sb) { if (sb.textContent !== st) sb.textContent = st; const p = String(!!lv); if (sb.getAttribute("aria-pressed") !== p) sb.setAttribute("aria-pressed", p); } }
     let bg = false; try { bg = localStorage.getItem("sbx-bgtrain") === "1"; } catch (_) {}
     const nar = innerWidth <= 640, b = el.querySelector("[data-dtbg]"), bt = nar ? "⏱️" : bg ? "⏱️ Background: on" : "⏱️ Background";
@@ -7650,7 +7663,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
       '<div class="kf' + (w < 300 ? " sbx-kfn" : "") + '"><button type="button" data-dtx="beven" title="2 on each bat skill, 1 on the rest">⚖️' + (w < 300 ? "" : " Even") + '</button><button type="button" data-dtx="bclr" title="Clear his baseballs">↺' + (w < 300 ? "" : " Clear") + '</button>' +
       '<button type="button" data-dtx="auto1" class="' + (act.au ? "on" : "") + '" title="AutoTrain just him while you set up the others">' + (act.au ? "🤖 Stop him" : "🤖 Auto him") + '</button><button type="button" data-dtx="auto" class="' + (D.auto ? "on" : "") + '" title="DT\'s own AutoTrain for everyone with baseballs">' + (D.auto ? "⏹ All" : "▶ All") + "</button></div>";
   }
-  const DT_SPL = [[1, "Rational"], [1.5, "Silent film comedy"], [2, "Businessman"], [3, "Star Trek"], [5, "Insane"]];
+  const DT_SPL = [[1, "Rational"], [2, "Silent film comedy"], [3, "Businessman"], [4, "Star Trek"], [5, "Insane"]];
   // 📈 Station stats under the skill card, in the band's empty space (Slip, Dec 5: "batting stats for the different cages going
   // and any other stats like throw distance and pitch MPH... in open black space"). The picked man's last / best / average
   // at each station this session, then what every station shows right now.
@@ -31074,14 +31087,14 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
     const fm = (t.srv.fitMax && t.srv.fitMax()) || 100, act = t.men[t.active];
     const men = (t.men || []).filter((m) => m && m.pid != null).map((m) => { const c = t.srv.card(m.pid) || {}, b = DTK.base && DTK.base[m.pid], s = dtLiveS(t, m.pid, c), w = dtWhere(m);
       return { pid: m.pid, name: m.name, s, g: b ? s.map((v, j) => Math.max(0, Math.round(v) - b.s[j])) : null, tp: Math.max(0, Math.round(+t.srv.fitLeft(m.pid) || 0)), mood: Math.round(+c.mood || 0), w: w[0], wl: w[1], act: m === act, sched: m.sched || null, au: !!m.auto, st: (DTK.st && DTK.st[m.pid]) || null, mx: MX.cur[m.pid] || null, ...dtLeak(m.pid, s) }; });
-    const v = JSON.stringify({ team: t.teamId, fm, auto: !!t.auto, sp: DSP.lv, held: Date.now() - DSP.held < 4000, boards: t.boards || null, men });
+    const v = JSON.stringify({ team: t.teamId, fm, auto: !!t.auto, sp: DSP.lv, held: Date.now() - DSP.held < 4000, eff: Math.round(DSP.eff * 10) / 10, boards: t.boards || null, men });
     if (v !== dtMenSig) { dtMenSig = v; r.dataset.sbxDtMen = v; }
   } catch (_) {} }
   setInterval(dtMenPub, 500);
   document.addEventListener("sbx-dt-cmd", (e) => {
     let d; try { d = JSON.parse(e.detail); } catch (_) { return; }
     let out = { ok: false, msg: "The Deluxe Trainer isn't open." };
-    if (d.op === "speed") { DSP.lv = Math.max(0, Math.min(SP_LV.length - 1, Math.floor(+d.lv || 0))); DSP.acc = 0; document.dispatchEvent(new CustomEvent("sbx-dt-reply", { detail: JSON.stringify({ id: d.id, ok: true, lv: DSP.lv }) })); return; }
+    if (d.op === "speed") { DSP.lv = Math.max(0, Math.min(SP_LV.length - 1, Math.floor(+d.lv || 0))); DSP.acc = DSP.base = DSP.extra = DSP.eff = DSP.held = 0; document.dispatchEvent(new CustomEvent("sbx-dt-reply", { detail: JSON.stringify({ id: d.id, ok: true, lv: DSP.lv }) })); return; }
     if (d.op === "clip") {   // 📋 open DT's own ClipBoard (the kit's ClipBoard "Switch to SmallBall's ClipBoard")
       try { const t = dtNow(), b = t && t.root && t.root.querySelector("#dt-clip"); if (t && typeof t.openClip === "function") t.openClip(); else if (b) b.click(); out = { ok: !!(t && (t.openClip || b)) }; } catch (err) { out = { ok: false, msg: String(err) }; }
       document.dispatchEvent(new CustomEvent("sbx-dt-reply", { detail: JSON.stringify(Object.assign({ id: d.id }, out)) })); return;
@@ -32297,17 +32310,18 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
     document.body.appendChild(box); setTimeout(() => box.remove(), 15000);
   }
   // ⏩ Trainer Speed (⚙ "speed" hides the button): like the old Deluxe Trainer's speed menu.
-  // Tap to cycle Rational 1× · Silent film comedy 1.5× · Businessman 2× · Star Trek 3× · Insane 5×. Faster only means
+  // Tap to cycle Rational 1× · Silent film comedy 2× · Businessman 3× · Star Trek 4× · Insane 5×. Faster only means
   // the pie gets used sooner: the extra steps are SmallBall's own 16 ms steps, so the same TP buys the same reps and
   // gains. The governor holds the real pace under ~5 reps a second (under SmallBall's 6): a pitcher-catcher-batter drill
   // can really run fast, a full field tops out around 1.5–1.7×. Visible tab only (hidden tabs are 🌙 at 1×), silent
   // extra steps, and it drops back to Rational when the team goes to rest (OUT OF TP), when anyone is picked up or sent
   // (the drill changes), or when the page reloads. It never starts drills, moves men or finishes training.
-  const SP_LV = [[1, "Rational"], [1.5, "Silent film comedy"], [2, "Businessman"], [3, "Star Trek"], [5, "Insane"]];
+  const SP_LV = [[1, "Rational"], [2, "Silent film comedy"], [3, "Businessman"], [4, "Star Trek"], [5, "Insane"]];
+  const spLvOf = (r) => { if (!r) return 0; const x = r.x || [1, 2, 2, 3, 5][r.lv] || 1; return Math.max(0, SP_LV.findIndex((v) => v[0] === x)); };   // saved before Dec 24: 1 · 1.5 · 2 · 3 · 5×; 1.5× is now 2×
   const SP = { lv: 0, acc: 0, last: 0, extra: 0, base: 0, eff: 1, held: 0, why: "", hooked: null };
   const spShown = () => { try { return localStorage.getItem("sbx-speed-btn") !== "0"; } catch (_) { return true; } };
   const spKey = "sbx-speed-lv";   // this tab only, so Chrome reloading a background tab (Memory Saver) keeps the speed
-  function spSave() { try { const D = trainer(); sessionStorage.setItem(spKey, JSON.stringify({ club: D && D.teamId, lv: SP.lv })); } catch (_) {} }
+  function spSave() { try { const D = trainer(); sessionStorage.setItem(spKey, JSON.stringify({ club: D && D.teamId, lv: SP.lv, x: SP_LV[SP.lv][0] })); } catch (_) {} }
   function spSet(lv, why) { if (SP.lv === lv) return; SP.lv = lv; spSave(); SP.acc = 0; SP.extra = 0; SP.base = 0; SP.eff = 1; SP.held = 0; SP.why = why || ""; spButton(); }
   function spHook(f) {
     // a pick-up (your hands or Send to) = a new drill. Wrap the field's own hold (other kit code may wrap it too, in any order).
@@ -32319,7 +32333,7 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
     requestAnimationFrame(spFrame);
     const w = Math.min(64, ts - (SP.last || ts)); SP.last = ts;
     const D = trainer();
-    if (D && !SP.restored) { SP.restored = true; try { const r = JSON.parse(sessionStorage.getItem(spKey) || "null"); if (r && r.lv > 0 && r.lv < SP_LV.length && String(r.club) === String(D.teamId)) { SP.lv = r.lv; spButton(); } } catch (_) {} }
+    if (D && !SP.restored) { SP.restored = true; try { const r = JSON.parse(sessionStorage.getItem(spKey) || "null"); const lv = spLvOf(r); if (lv > 0 && String(r.club) === String(D.teamId)) { SP.lv = lv; spButton(); } } catch (_) {} }
     if (!D || !SP.lv || !spShown() || document.visibilityState !== "visible" || (typeof OT !== "undefined" && OT.paused)) { SP.acc = 0; return; }
     if (D.field && D.field.resting) { spSet(0, "the team went to rest (OUT OF TP)"); return; }
     SP.acc = Math.min(SP.acc + w * (SP_LV[SP.lv][0] - 1), 400); SP.base += w;
@@ -32365,17 +32379,18 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
   // 1/60 s steps of DT's own clock while its tab is visible. DT pays no rest inside its steps (its only server calls are
   // card, fitLeft and rep), so faster only spends the TP sooner. Held under DT's 🌙 limit: 8 reps a second, 170 per 30 s.
   // Back to 1× when DT closes.
-  var DSP = { lv: 0, acc: 0, last: 0, held: 0 };
+  var DSP = { lv: 0, acc: 0, last: 0, held: 0, base: 0, extra: 0, eff: 0 };   // eff = the speed really reached over the last 3 s (0 = not measured yet)
   function dtSpFrame(ts) {
     requestAnimationFrame(dtSpFrame);
     const w = Math.min(64, ts - (DSP.last || ts)); DSP.last = ts; const t = dtNow();
     if (!t) { DSP.lv = 0; DSP.acc = 0; return; }
     if (!DSP.lv || document.visibilityState !== "visible" || typeof t.step !== "function") { DSP.acc = 0; return; }
-    DSP.acc = Math.min(DSP.acc + w * (SP_LV[DSP.lv][0] - 1), 400);
+    DSP.acc = Math.min(DSP.acc + w * (SP_LV[DSP.lv][0] - 1), 400); DSP.base += w;
     const reps = (ms) => { const c = performance.now() - ms; let n = 0; for (let i = DTK.log.length - 1; i >= 0 && DTK.log[i] >= c; i--) n++; return n; };
     const had = Object.prototype.hasOwnProperty.call(t, "sound"); t.sound = () => {};
-    try { while (DSP.acc >= 1000 / 60) { if (reps(1000) >= 8 || reps(30000) >= 170) { DSP.acc = 0; DSP.held = Date.now(); break; } t.step(1 / 60); DSP.acc -= 1000 / 60; } }
+    try { while (DSP.acc >= 1000 / 60) { if (reps(1000) >= 8 || reps(30000) >= 170) { DSP.acc = 0; DSP.held = Date.now(); break; } t.step(1 / 60); DSP.acc -= 1000 / 60; DSP.extra += 1000 / 60; } }
     catch (_) {} finally { if (!had) delete t.sound; }
+    if (DSP.base >= 3000) { DSP.eff = 1 + DSP.extra / DSP.base; DSP.base = DSP.extra = 0; }
   }
   requestAnimationFrame(dtSpFrame);
   setInterval(() => { try { const D = trainer(); if (D) { govHook(D); spHook(D.field); } spButton(); } catch (_) {} }, 500);
