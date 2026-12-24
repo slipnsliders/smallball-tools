@@ -29,14 +29,12 @@ const old=location.hash.slice(1);
 const MOVED={characters:'people/',submit:'add/','your-timeline':'add/#your-timeline',slang:'words/#slang',jokes:'words/#jokes',parks:'words/#parks','commish-isms':'words/#commish-isms'};
 if(/^c-/.test(old))location.replace('people/#'+old);else if(MOVED[old])location.replace(MOVED[old]);
 
-function map(){
-  const last=new Date().getFullYear(),all=ours.concat(theirs.filter(x=>x.y&&!x.on)),box=$('map'),cols=el('div','tl-cols');cols.style.setProperty('--n',last-1998);
-  for(let y=1999;y<=last;y++){const L=all.filter(x=>Math.floor(x.y)===y),a=link('','',L.length?'#i-'+L.sort((p,q)=>p.y-q.y)[0].id:'#era-'+(eraOf(y)+1));
-    a.setAttribute('aria-label',y+': '+(L.length===1?'1 item':L.length+' items'));a.title=y;
-    if(L.length)L.slice(0,8).forEach(x=>a.append(el('i',x.k?'c':'')));else a.append(el('i','none'));cols.append(a)}
-  const yrs=el('div','tl-yrs');[1999,2006,2013,2020,last].forEach(y=>yrs.append(el('span','',y)));
-  const key=el('div','tl-key');[['#f7f0df','History'],['#facc15','From the community'],[null,'Empty years that need you']].forEach(([c,t])=>{const s=el('span'),b=el('b');if(c)b.style.background=c;else b.style.border='2px dashed #7f8db0';s.append(b,t);key.append(s)});key.append(el('span','','Tap a year to jump there.'));
-  box.replaceChildren(cols,el('div','tl-seam'),yrs,key);box.hidden=false}
+function map(){   // the line score: one inning a year, our runs on top and the community's below
+  const last=new Date().getFullYear(),all=ours.concat(theirs.filter(x=>x.y&&!x.on)),grid=el('div','tl-line9');
+  for(let y=1999;y<=last;y++){const L=all.filter(x=>Math.floor(x.y)===y),c=L.filter(x=>x.k).length,h=L.length-c,a=link('','',L.length?'#i-'+L.sort((p,q)=>p.y-q.y)[0].id:'#era-'+(eraOf(y)+1));
+    a.setAttribute('aria-label',y+': '+h+' from history, '+c+' from the community');a.append(el('b','',"'"+String(y).slice(2)),el('i',h?'':'z',h),el('i',c?'':'z',c));grid.append(a)}
+  const key=el('div','tl-key');[['#ffffff','History'],['#facc15','You']].forEach(([c,t])=>{const s=el('span'),b=el('b');b.style.background=c;s.append(b,t);key.append(s)});key.append(el('span','','Zeros need you. Tap a year to jump there.'));
+  $('map').replaceChildren(grid,key);$('map').hidden=false}
 
 function media(x,c){
   if(x.m==='img'){const i=el('img');i.src=BOT+'/f/'+x.id;i.alt=x.title;i.loading='lazy';c.append(i)}
@@ -59,8 +57,9 @@ function down(x,b){
   const go=el('button','go tl-sm','Send');go.style.marginTop='10px';f.append(l,t,go,say);b.replaceWith(f);t.focus();
   f.addEventListener('submit',async e=>{e.preventDefault();go.disabled=true;const r=await post({do:'down',id:x.id,why:t.value});if(r.ok)f.replaceChildren(el('p','tl-say','Thanks. Slip will look at it.'));else{go.disabled=false;say.textContent=r.error}})}
 function card(x){
-  const com=!!x.k,c=el('article','tl-card'+(com?' c':''));media(x,c);
-  c.append(el('time','',x.y?x.date:'No date yet'),el('h3','',x.title));if(x.text)c.append(el('p','',x.text));
+  const com=!!x.k,c=el('article','tl-card'+(com?' c':'')),when=el('time','',x.y?x.date:'No date yet');
+  if(com)media(x,c);else{const a=x.u?link('tl-art','',x.u):el('span','tl-art'),i=el('img');i.src='art/'+x.id+'.webp';i.alt='';i.loading='lazy';i.width=1120;i.height=500;i.onerror=()=>a.remove();if(x.u)a.tabIndex=-1;a.setAttribute('aria-hidden','true');a.append(i);c.append(a)}
+  if(x.era===1)c.prepend(when);else c.append(when);if(com)when.before(el('span','tl-tag','From the community'));c.append(el('h3','',x.title));if(x.text)c.append(el('p','',x.text));
   if(com)c.append(el('small','',(KIND[x.k]||'Item')+' from '+x.by+(x.ok?'. Checked by '+x.ok+'.':'.')));
   const N=theirs.filter(n=>n.on===x.id);if(N.length){const u=el('ul','tl-notes');N.forEach(n=>{const li=el('li','',n.text+' ');li.append(el('small','',n.by));u.append(li)});c.append(u)}
   const r=el('div','tl-row');if(x.u)r.append(link('','Read the full story',x.u));if(x.p)r.append(btn('','Read the page',b=>words(x,b)));
@@ -71,19 +70,19 @@ const hit=x=>(kind==='all'||(kind==='ours'?!x.k:x.k===kind))&&(!term||[x.title,x
 // Wide screens: cards sit left and right of the seam. Each starts a little below the one before it, and never on top of
 // the last one on its own side.
 const wide=matchMedia('(min-width:761px)'),fit=new ResizeObserver(L=>new Set(L.map(e=>e.target.parentNode)).forEach(lay));
-function lay(ln){if(!ln)return;const P=[...ln.children],end=[0,0];let last=-64,flow=0;
+function lay(ln){if(!ln)return;const P=[...ln.children],end=[0,0];let last=-90,flow=0;
   P.forEach((p,i)=>{if(!wide.matches){p.style.marginTop='';return}
-    const h=p.offsetHeight,top=Math.max(last+64,end[i%2]);p.style.marginTop=(top-flow)+'px';flow=top+h+18;end[i%2]=top+h+22;last=top});
+    const h=p.offsetHeight,top=Math.max(last+90,end[i%2]);p.style.marginTop=(top-flow)+'px';flow=top+h+18;end[i%2]=top+h+22;last=top});
   ln.style.paddingBottom=wide.matches?Math.max(28,Math.max(...end)-flow+28)+'px':''}
 wide.addEventListener('change',()=>document.querySelectorAll('.tl-line').forEach(lay));
 function draw(){
   fit.disconnect();
   const all=ours.concat(theirs.filter(x=>x.y&&!x.on)).filter(hit).sort((a,b)=>a.y-b.y),plain=kind==='all'&&!term,out=[];
   ERAS.forEach((r,i)=>{const L=all.filter(x=>eraOf(x.y)===i);if(!L.length&&!plain)return;
-    const s=el('section','tl-era'),w=el('div','wrap'),d=el('p','tl-dek'),ln=el('div','tl-line');s.id='era-'+(i+1);s.style.background=r[3];
-    d.append(el('b','',(r[1]===r[2]?r[1]:r[1]+' to '+(r[2]===9999?'today':r[2]))+'. '),r[4]);L.forEach(x=>ln.append(pin(card(x),x.id)));
+    const s=el('section','tl-era e'+(i+1)),cr=el('div','tl-crowd'),wall=el('div','tl-wall'),ww=el('div','wrap'),w=el('div','wrap'),ln=el('div','tl-line');s.id='era-'+(i+1);wall.style.backgroundColor=r[3];cr.setAttribute('aria-hidden','true');
+    ww.append(el('h2','',r[0]),el('b','',r[1]===r[2]?r[1]:r[1]+' to '+(r[2]===9999?'today':r[2])),el('p','',r[4]));wall.append(ww);L.forEach(x=>{x.era=i+1;ln.append(pin(card(x),x.id))});
     if(ASK[i]&&plain){const g=el('div','tl-gap');g.append(el('p','',ASK[i]),link('go tl-sm','Tell us','add/'));ln.append(pin(g))}
-    w.append(el('h2','',r[0]),d,ln);s.append(w);out.push(s)});
+    w.append(ln);s.append(cr,wall,w);out.push(s)});
   const F=theirs.filter(x=>!x.y&&!x.on&&hit(x));
   if(F.length){const s=el('section','tl-float'),w=el('div','wrap');s.id='when';w.append(el('h2','','When was this?'),el('p','','These have no date yet. Tap the era you think each one belongs to.'));
     F.forEach(x=>{const c=card(x),v=votes[x.id]||[],g=el('div','tl-votes');c.id='i-'+x.id;
@@ -94,6 +93,11 @@ function draw(){
 function kinds(){
   const K=[['all','Everything'],['ours','History']].concat(Object.keys(KIND).filter(k=>theirs.some(x=>x.k===k&&!x.on)).map(k=>[k,{memory:'Memories',picture:'Pictures',page:'Forum pages',doc:'Documents',video:'Videos'}[k]]));
   $('kinds').replaceChildren(...(K.length>2?K:[]).map(([k,t])=>{const b=btn('',t,()=>{kind=k;kinds();draw()});b.setAttribute('aria-pressed',k===kind);return b}))}
+// The runner keeps up with you down the base path: he takes a step every few pixels, and turns around when you scroll back up
+const run=el('div','tl-run');run.hidden=true;run.setAttribute('aria-hidden','true');document.body.append(run);let was=scrollY,back=0,due=0;
+function step(){due=0;const mid=innerHeight/2,ln=[...document.querySelectorAll('.tl-line')].find(l=>{const r=l.getBoundingClientRect();return r.top<mid-10&&r.bottom>mid+30});run.hidden=!ln;if(scrollY!==was)back=scrollY<was?1:0;was=scrollY;if(!ln)return;
+  const r=ln.getBoundingClientRect(),s=run.offsetWidth;run.style.left=(wide.matches?r.left+r.width/2:r.left+14)+'px';run.style.backgroundPosition=-(Math.floor(Math.abs(scrollY)/11)%15)*s+'px '+-back*s+'px'}
+const tick=()=>{if(!due)due=requestAnimationFrame(step)};addEventListener('scroll',tick,{passive:true});addEventListener('resize',tick);
 const jump=()=>{const t=/^#(era-\d|i-[\w-]+|when)$/.test(location.hash)&&$(location.hash.slice(1));if(t)t.scrollIntoView()};
 $('q').addEventListener('input',()=>{term=$('q').value.trim().toLowerCase();draw()});
 $('map').addEventListener('click',()=>{if(term||kind!=='all'){term=$('q').value='';kind='all';kinds();draw()}});
