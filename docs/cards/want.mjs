@@ -79,7 +79,7 @@ document.addEventListener("click", (e) => { const b = e.target.closest && e.targ
 
 let ACC = null;   // { me, name } of whoever is signed in, asked once per page
 const signed = () => LS.get("sbx-alerts-me", null);
-const account = () => { const s = signed(); if (!s || !s.e || !s.k) return Promise.resolve(null); return (ACC = ACC || call({ do: "me", e: s.e, k: s.k }).then((o) => { if (!o || !o.ok) { ACC = null; return null; } return { me: o.me, name: o.name, cards: new Set((o.cards || []).map((c) => c.cid)) }; })); };
+export const account = () => { const s = signed(); if (!s || !s.e || !s.k) return Promise.resolve(null); return (ACC = ACC || call({ do: "me", e: s.e, k: s.k }).then((o) => { if (!o || !o.ok) { ACC = null; return null; } return { me: o.me, name: o.name, cards: new Set((o.cards || []).map((c) => c.cid)) }; })); };
 let SETS = null; const setsOf = () => (SETS = SETS || fetch(new URL("sets.json", import.meta.url)).then((r) => r.json()).then((d) => d.sets).catch(() => { SETS = null; return []; }));
 // everybody who has it: the very card you looked at first, then cards up for trade, then the same kind, then the rest
 export async function holders(m) {
@@ -96,6 +96,7 @@ let D = null, CUR = null;
 function dlg() {
   if (D) return D; D = document.createElement("dialog"); D.className = "cwt"; D.setAttribute("aria-labelledby", "cwt-h"); document.body.append(D);
   D.addEventListener("click", (e) => {
+    const a = e.target.closest("a[href]"); if (a) { if (/\/cards\/open\//.test(a.pathname)) document.querySelectorAll("dialog[open]").forEach((d) => d.close()); return; }   // the Rip Dashboard opens links to the Rip page in its panel
     e.stopPropagation(); if (e.target === D) return D.close(); const b = e.target.closest("[data-cwd]"); if (!b) return; const d = b.dataset.cwd;
     if (d === "x") return D.close();
     if (d === "all") { CUR.all = true; return paint(); }

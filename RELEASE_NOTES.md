@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🃏 **Everything about a card (website):** tap any card for the full view: make an offer, I want this one, flip it, share a link to it, see its owner's other cards and other copies, his real stats and best game. Card history (who pulled it, from which pack, every trade since), reactions (🔥 💀 ⚾ 😱 🐐 🌭) and comments show up there too.
 - 🎁 **New Lore story: The Wish List (website):** in September 2009 the forum wished for custom ballparks, page colors, movable trainers and black uniforms. See which wishes came true. smallball.club/lore/the-wish-list/
 - 📜 **Lore card fixes (website):** 13 character cards now link stories they were missing from, and seven cards show the right years. smallball.club/lore/#characters
 - ⚽ **SmallBall Derby** (smallball.club/derby/): one move from each sport, just you. First up is soccer: swipe a penalty kick, curve your finger and the ball bends. Ten tries, four levels, and it keeps your best. Basketball, hockey, golf and football come next.

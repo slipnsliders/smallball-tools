@@ -2459,6 +2459,26 @@ async function cardsGrabPack(env, kv, id, n, dog, chase, booth) {
 }
 // 🙌 special cards and Career cards sit under a made-up club number in the who-has list (same sum as bucket() in docs/cards/want.mjs)
 const cardsBucket = (s) => { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) % 99999989; return 900000000 + h; };
+// One card's life in the record. A pack is saved under its first serial (cards:reg:<season>:<first>:<binder>), so a card sits at most a pack's
+// length above its key; cards kept before the record started are in the :fill: entries (read once, then kept 10 minutes).
+let CARDS_FILL = null;
+async function cardsHist(kv, mint, at) {
+  const J = async (k) => { try { return JSON.parse((await kv.get(k)) || 'null'); } catch (e) { return null; } }, is = (c) => Number(c.mint) === mint && Date.parse(c.at) === at;
+  const names = async (prefix) => { const L = []; let cursor; do { const p = await kv.list({ prefix, cursor }); for (const k of p.keys) L.push(k.name); cursor = p.list_complete ? '' : p.cursor; } while (cursor); return L; };
+  for (let S = CARDS_SEASON; S >= 486; S--) {
+    const R = CARDS_REG + S + ':', heads = [...new Set([0, 1, 2, 3].map((i) => Math.floor(mint / 10) - i).filter((n) => n >= 0).map((n) => R + (n || '')))], near = [];
+    for (const L of await Promise.all(heads.map(names))) for (const k of L) { const m = /^(\d+):(fill:)?[0-9a-f]{12}$/.exec(k.slice(R.length)); if (m && !m[2] && +m[1] <= mint && +m[1] > mint - 40) near.push([+m[1], k]); }
+    let pull = null;
+    for (const [, k] of [...new Map(near.map((x) => [x[1], x])).values()].sort((x, y) => y[0] - x[0])) { const r = await J(k); if (r && (r.cards || []).some(is)) { pull = { at: Number(r.at), who: r.who, src: String(r.src || '') }; break; } }
+    if (!pull) {
+      if (!CARDS_FILL || CARDS_FILL.S !== S || Date.now() - CARDS_FILL.t > 600e3) { const M = new Map(); for (const r of await Promise.all((await names(R + 'fill:')).map(J))) for (const c of (r && r.cards) || []) M.set(c.mint + '|' + Date.parse(c.at), r.who); CARDS_FILL = { S, t: Date.now(), M }; }
+      const who = CARDS_FILL.M.get(mint + '|' + at); if (who) pull = { at, who, src: 'early' };
+    }
+    const rows = (await Promise.all((await names(R + 't:' + mint + ':')).map(J))).filter((r) => r && (r.cards || []).some(is)).map((r) => ({ at: Number(r.at), src: r.src, from: r.from, to: r.to })).sort((x, y) => x.at - y.at);
+    if (pull || rows.length) return { ok: true, pull, rows };
+  }
+  return { ok: true, pull: null, rows: [] };
+}
 const cardsWhoOk = (x) => !!(x && (x.kind ? ['leg', 'bat'].includes(x.kind) : x.club && x.club.t) && x.id && !(x.tf && !x.tf.lock) && Number(x.mint) > 0 && Date.parse(x.at) > 0);
 async function cardsTradeRoute(req, env) {
   const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json' } });
@@ -2467,6 +2487,9 @@ async function cardsTradeRoute(req, env) {
   if (o.do === 'check') { const r = ccCheck(o.x, Math.min(400, Number(o.max) || CC_MAX)); return out(r.why ? { ok: true, why: r.why } : { ok: true, t: o.name ? histName(r.t) : r.t }); }
   if (o.do === 'admin') return out({ ok: !!env.SHARED_SECRET && o.key === env.SHARED_SECRET });   // the pause switch on cards/fixes/
   if (o.do === 'elfsig') return out({ ok: !!env.SHARED_SECRET && Array.isArray(o.cards) && o.sig === await cardsElfSig(env, String(o.b || ''), o.cards) });   // 🧝 did this bot just put these cards in that pack?
+  if (o.do === 'hist') {   // 📜 where one card came from and every move since, out of the permanent card record: { pull: { at, who, src }, rows: [{ at, src, from, to }] }
+    const kv = clanKV(env), k = /^(\d+)-([0-9a-z]+)$/.exec(String(o.c || '')); if (!kv || !k) return out({ ok: false }, 400); return out(await cardsHist(kv, Number(k[1]), parseInt(k[2], 36)));
+  }
   if (o.do === 'who') {   // 🧩 the tradeable player cards in every binder whose id starts with d: [trade id, club, man, parallel, when, elf]
     const kv = clanKV(env), d = String(o.d || ''); if (!kv || !/^[0-9a-f]$/.test(d)) return out({ ok: false }, 400);
     const keys = [], list = []; let cursor;

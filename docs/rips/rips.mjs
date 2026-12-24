@@ -1,7 +1,7 @@
 // 🃏 The Rip Dashboard (smallball.club/rips/). Everything it knows comes from the same feeds as the SBSN Rip Party board; see index.html.
-import { esc, cardHtml, backHtml, fitBack, smoothIn, FRAME } from "../cards/card-view.mjs?v=13";
-import { mount } from "../cards/talk.mjs?v=2";
-import { wantBtn } from "../cards/want.mjs?v=1";
+import { esc, cardHtml, smoothIn } from "../cards/card-view.mjs?v=13";
+import { mount } from "../cards/talk.mjs?v=3";
+import { openCard as bigCard } from "../cards/card-page.mjs?v=1";
 import { grabBox, CSS as GRAB } from "../cards/party/grab.mjs?v=6";
 import { RELAY, ripFeed, tradeFeed, partyGo, send, best, isBig, ago, packName, cardLine, whyBig, also } from "../cards/party/feed.mjs?v=15";
 const DEMO = new URLSearchParams(location.search).has("demo"), $ = (id) => document.getElementById(id);
@@ -74,24 +74,19 @@ function tick() {
 }
 
 // ---------- a whole pack, or one card, big ----------
-const D = $("dlg"); let back = null;   // back = the pack a big card was opened from
+const D = $("dlg");
 const X = '<button type="button" class="rd-x" data-x>Close</button>';
 function openPack(id) {
-  const p = packs.find((x) => x.id === id); if (!p) return; back = null; D.className = "rd-dlg";
+  const p = packs.find((x) => x.id === id); if (!p) return; D.className = "rd-dlg";
   D.innerHTML = `<h2>${esc(p.who)}</h2><p>${esc([p.club.n, kind(p)].filter(Boolean).join(" · "))} · ${at(p.at)}</p><div class="rd-grid">${p.cards.map((m) => card(m, 150)).join("")}</div>${X}`; D.dataset.pack = id; smoothIn(D); if (!D.open) D.showModal(); D.scrollTop = 0;
 }
-function openCard(k) {
-  const m = reg.get(k); if (!m) return; const from = D.open ? D.dataset.pack || null : null, club = m.club || { n: "", t: 0 }, F = FRAME(club.st || 0), canW = wantBtn(m); let flip = false;
-  back = from; D.className = "rd-dlg solo"; const w = Math.min(320, innerWidth - 70);
-  const show = (focus) => { D.innerHTML = `<button type="button" class="rd-c rd-one" style="--w:${w};--f1:${F[0]};--f2:${F[1]}" data-flip aria-label="Flip the card">${flip ? `<span>${backHtml(m, club)}</span>` : inner(m)}</button><p style="margin:12px 0 0">Tap the card to flip it</p>${canW ? `<p style="margin:10px 0 0">${canW}</p>` : ""}${X}`; smoothIn(D); if (!D.open) D.showModal(); fitBack(D); const b = D.querySelector("[data-flip]"); b.onclick = (e) => { if (e.target.closest("a")) return; flip = !flip; show(true); }; if (focus) b.focus(); };
-  if (!from) delete D.dataset.pack; show();
-}
+function openCard(k) { const m = reg.get(k); if (m) bigCard(m); }   // everything about one card: ../cards/card-page.mjs. A pack it was opened from stays open underneath
 D.addEventListener("click", (e) => {
-  if (e.target === D) { back = null; return D.close(); }
+  if (e.target === D) return D.close();
   const c = e.target.closest("[data-card]"); if (c) return openCard(c.dataset.card);
-  if (e.target.closest("[data-x]")) { if (back) return openPack(back); D.close(); }
+  if (e.target.closest("[data-x]")) D.close();
 });
-D.addEventListener("close", () => { D.innerHTML = ""; delete D.dataset.pack; back = null; });
+D.addEventListener("close", () => { D.innerHTML = ""; delete D.dataset.pack; });
 
 mount($("posts"), { big: (m) => { const k = keyOf(m); reg.set(k, m); openCard(k); } });   // 💬 the cards feed
 
