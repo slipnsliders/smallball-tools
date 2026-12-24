@@ -1,10 +1,11 @@
 // 🃏 The Rip Dashboard (smallball.club/rips/). Everything it knows comes from the same feeds as the SBSN Rip Party board; see index.html.
 import { esc, cardHtml, backHtml, fitBack, smoothIn, FRAME } from "../cards/card-view.mjs?v=12";
 import { mount } from "../cards/talk.mjs?v=1";
-import { RELAY, ripFeed, tradeFeed, grabFeed, partyGo, send, best, isBig, ago, mmss, packName, cardLine, whyBig, also } from "../cards/party/feed.mjs?v=14";
+import { grabBox, CSS as GRAB } from "../cards/party/grab.mjs?v=5";
+import { RELAY, ripFeed, tradeFeed, partyGo, send, best, isBig, ago, packName, cardLine, whyBig, also } from "../cards/party/feed.mjs?v=14";
 const DEMO = new URLSearchParams(location.search).has("demo"), $ = (id) => document.getElementById(id);
 const LS = { get: (k) => { try { return localStorage.getItem(k) || ""; } catch (_) { return ""; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} } };
-let R = null, T = null, G = null, on = false, skew = 0, okAt = 0, who = "", shown = 10, packs = [], tv = false;
+let R = null, T = null, on = false, skew = 0, okAt = 0, who = "", shown = 10, packs = [], tv = false;
 const now = () => Date.now() + skew, mineRx = new Set(), reg = new Map();
 const num = (n) => (Number(n) || 0).toLocaleString("en-US");
 const since = (t) => { const a = ago(t, now()); return a === "just now" ? a : a + " ago"; };
@@ -50,14 +51,6 @@ function drawFeed() {
       <div class="rd-cards">${p.cards.slice(0, k).map((m, i) => card(m, i ? (W < 700 ? 68 : 84) : (W < 700 ? 92 : 116))).join("")}<button type="button" class="rd-more" data-pack="${esc(p.id)}">${p.cards.length > k ? "+" + (p.cards.length - k) + " more" : "See the pack"}</button></div></div>`).join("") + (L.length > shown ? `<button type="button" class="rd-all" data-more>Show ${L.length - shown === 1 ? "1 more pack" : Math.min(10, L.length - shown) + " more packs"}</button>` : ""),
     JSON.stringify([who, shown, k, V.map((p) => p.id), L.length]));
 }
-function drawChase() {
-  const C = G && G.on && !G.off ? G.cur : null, el = $("chase");
-  if (!C) { put("chase", !G || !G.on ? "" : `<h2>⭐ Chase card</h2><p class="rd-hint" style="margin:8px 0 12px">${G.off ? "The free cards are taking a short break." : "The next one is on its way."}</p><a class="rd-btn one-main" href="https://smallball.club/grab/">Get ready to grab it</a>`); return; }
-  const got = (i) => C.got.find((g) => g.i === i), c = C.cards[0], g0 = got(0), free = C.cards.filter((_, i) => !got(i)).length;
-  put("chase", `<h2>⭐ Chase card</h2><div class="rd-cg">${card(c, 150, "")}<div><div class="rd-pull">${esc(cardLine(c))}</div><p class="rd-hint" style="margin:4px 0 12px">${esc((c.club && c.club.n) || "")}</p>${g0 ? `<p><b>🏆 ${esc(g0.who)} got it</b></p>` : "<p><b>Still up! First tap gets it.</b></p>"}<p class="rd-hint" style="margin-top:12px">Next chase card in</p><div class="rd-cd" data-cd></div></div></div>
-    ${C.cards.length > 1 ? `<div class="rd-five">${C.cards.slice(1).map((m, i) => { const g = got(i + 1); return `<div class="${g ? "gone" : ""}">${card(m, 64)}${g ? "🏆 " + esc(g.who) : ""}</div>`; }).join("")}</div>` : ""}
-    <a class="rd-btn one-main" href="https://smallball.club/grab/">${free ? `Grab a free card (${free} still up)` : "All claimed. Get ready for the next ones"}</a>`, JSON.stringify([C.id, C.cards.map(keyOf), C.got.map((g) => [g.i, g.who])]));
-}
 function drawTv() {
   const src = "https://player.twitch.tv/?channel=smallballsportsnetwork&muted=false&autoplay=true" + [...new Set([location.hostname, "smallball.club", "www.smallball.club"])].map((h) => "&parent=" + encodeURIComponent(h)).join("");
   put("tv", !on && !DEMO && !tv ? "" : `<h2>📺 Rip Party on SBSN</h2>${tv ? `<div class="rd-tv"><iframe src="${esc(src)}" title="SBSN live on Twitch" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div><button type="button" class="rd-btn one-alt" data-tv="0">Close the stream</button>` : `<button type="button" class="rd-btn one-watch" data-tv="1" style="border-radius:999px">Watch it right here</button>`}`);
@@ -74,10 +67,9 @@ function drawSide() {
   const D = T && !T.off ? T.done.slice(0, 4) : [], U = T && !T.off ? T.up.slice().sort((a, b) => b.at - a.at).slice(0, 4) : [];
   put("trades", !D.length && !U.length ? "" : `<h2>🔁 Trades</h2>` + D.map((d) => li(d.get.concat(d.give).sort((a, b) => best(b) - best(a))[0], `${esc(d.a)} and ${esc(d.b)} traded`, `${names(d.give)} for ${names(d.get)} · ${at(d.at)}`)).join("") + U.map((u) => li(u.card, `${esc(u.who)} put ${esc(u.card.n || cardLine(u.card))} up for trade`, `${u.x ? "Wants: " + esc(u.x) + " · " : ""}${at(u.at)}`)).join("") + `<a class="rd-btn one-alt" style="margin-top:8px" href="https://smallball.club/cards/trade/">Trade cards</a>`, JSON.stringify([D.map((d) => d.at), U.map((u) => [u.at, u.who])]) + "t");
 }
-function draw() { drawTop(); drawHero(); drawFeed(); drawChase(); drawTv(); drawSide(); tick(); }
+function draw() { drawTop(); drawHero(); drawFeed(); drawTv(); drawSide(); tick(); }
 function tick() {
   document.querySelectorAll("[data-at]").forEach((e) => { const s = since(+e.dataset.at); if (e.textContent !== s) e.textContent = s; });
-  const cd = document.querySelector("[data-cd]"); if (cd && G) cd.textContent = G.next > now() ? mmss(G.next - now()) : "Any moment";
 }
 
 // ---------- a whole pack, or one card, big ----------
@@ -101,6 +93,11 @@ D.addEventListener("click", (e) => {
 D.addEventListener("close", () => { D.innerHTML = ""; delete D.dataset.pack; back = null; });
 
 mount($("posts"), { big: (m) => { const k = keyOf(m); reg.set(k, m); openCard(k); } });   // 💬 the cards feed
+
+// 🎁 the free cards: tap one to claim it. Somebody sent here from the stream (smallball.club/grab) gets them first, everything else below
+{ const q = new URLSearchParams(location.search), first = q.has("free") || location.hash === "#free", box = $("free"), s = document.createElement("style"); s.textContent = GRAB; document.head.append(s);
+  if (first) { document.querySelector("main.rd").classList.add("rd-first"); document.querySelector(".rd-main").prepend(box); }
+  grabBox(box, q.get("demo") === "new" ? "new" : DEMO, first || "side"); }
 
 // ---------- taps ----------
 const vid = () => { let v = LS.get("sbsn-party-v"); if (!/^[a-z0-9]{6,20}$/.test(v)) { v = Array.from({ length: 14 }, () => "abcdefghijklmnopqrstuvwxyz0123456789"[Math.floor(Math.random() * 36)]).join(""); LS.set("sbsn-party-v", v); } return v; };   // same visitor id as the Party tab
@@ -130,8 +127,8 @@ function take(o, all) {
   if (reg.size > 4000) reg.clear(), sigs.clear();
 }
 async function look(n) {
-  const [r, t, g, o] = await Promise.all([n % 10 ? ripFeed(DEMO) : many(), n % 5 ? null : tradeFeed(DEMO), grabFeed(DEMO), DEMO ? true : n % 10 ? null : partyGo().catch(() => on)]);
-  take(r, !(n % 10)); if (t) T = t; if (g) G = g; if (o != null) on = o; draw();
+  const [r, t, o] = await Promise.all([n % 10 ? ripFeed(DEMO) : many(), n % 5 ? null : tradeFeed(DEMO), DEMO ? true : n % 10 ? null : partyGo().catch(() => on)]);
+  take(r, !(n % 10)); if (t) T = t; if (o != null) on = o; draw();
 }
 (async () => { for (let n = 0; ; n++) { if (!document.hidden || !n) await look(n).catch((e) => console.error(e)); else n--; await new Promise((r) => setTimeout(r, 6000)); } })();
 document.addEventListener("visibilitychange", () => { if (!document.hidden) look(0).catch(() => {}); });
