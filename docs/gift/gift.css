@@ -69,3 +69,5 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid #fff;
 @media (prefers-reduced-motion:reduce){#box svg,#light,.games i,#dog,#inside{animation:none!important}#bow,#ribbon,#pl,#pr,#cap,#shade{transition:opacity .2s}.pop{display:none}}
 .par .one-main,.par .one-alt{padding:12px 22px}
 #sbc-dtsale,#sbc-fb-tab,#sbc-fb-rt,#sbc-fb-lit{display:none!important}
+.games .derby{grid-column:1/-1;min-height:150px;padding:14px 16px;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;background:linear-gradient(180deg,rgba(9,18,38,0) 25%,rgba(9,18,38,.9) 78%),url(derby.jpg?v=1) 50% 40%/cover}
+.derby b{font:400 26px/1.1 "Alfa Slab One",Rockwell,Georgia,serif;color:var(--gold)}
