@@ -20,10 +20,11 @@ let RUSH = [];
 // 🏆 the gift owners' clubs, found the way the bot finds them (by fingerprint), so no club number is written here
 let DTC = [];
 // 📚 the Hill's binderbuy / binderme (HoldTheHill.gs v4.64): one wallet, each purchase id charged once
-const HILLW = { bank: 12000, paid: new Set() };
+const HILLW = { bank: 12000, paid: new Set(), items: new Set(), bag: [] };
 function hillMock(p) { const prices = { 100: 5000, 250: 10000, 500: 18000 }, me = () => ({ hill: true, bank: HILLW.bank, prices, open: true });
   if (p.action === "binderme") return { content: "✅", data: me() };
   if (p.action === "binderbuy") { const pr = prices[p.n]; if (HILLW.paid.has(p.rid)) return { content: "✅ Already paid: +" + p.n + " slots.", data: me() }; if (HILLW.bank < pr) return { content: "❌ +" + p.n + " slots cost ₵" + pr + " and you have ₵" + HILLW.bank + ".", data: me() }; HILLW.bank -= pr; HILLW.paid.add(p.rid); return { content: "✅ +" + p.n + " slots for ₵" + pr + ".", data: me() }; }
+  if (p.action === "carditem") { if (HILLW.items.has(p.rid)) return { content: "✅ Already in your bag." }; HILLW.items.add(p.rid); HILLW.bag.push(p.item); return { content: "✅ " + p.item + " is in your Hill bag." }; }
   return { content: "❌ Not allowed." }; }
 // 🎟 a club entered in a tournament that has started (for the mini pack tests)
 const TI = JSON.parse(fs.readFileSync("docs/tournaments/index.json")).list.find((t) => +t.start <= Date.now() && fs.existsSync("docs/t/" + t.slug + "/bracket.json") && JSON.parse(fs.readFileSync("docs/t/" + t.slug + "/bracket.json")).entrants.some((e) => fs.existsSync("docs/cards/packs/486/" + e.id + ".json")));
@@ -84,7 +85,7 @@ if (xmasOver) ok(!x1.ok && /New Year/.test(x1.error), "Christmas packs closed af
 else if (!xmasOpen) ok(!(await go({ do: "legends", email: "x", k: "good" })).ok, "Legends pack waits for the party"), ok(!x1.ok && /Christmas Eve rip party/.test(x1.error), "Christmas pack waits for Christmas morning");
 else {
   { const men = x1.pack.filter((c) => !c.kind); { const E = x1.pack.filter((c) => c.elf); ok(E.length === 3 && E.every((c) => !c.kind && !c.par && !c.vis && !c.serial && c.mint > 0) && x1.elf.cards.length === 3 && x1.elf.sig.length === 64, "🧝 3 plain men of my own pack are marked for the elves"); const kk = await go({ do: "keepman", email: "x", k: "good", club: "33472", man: E[0].id }); ok(!kk.ok && /elves/.test(kk.error), "and can't be kept free from the preview pack"); }
-    const P0 = JSON.parse(fs.readFileSync("docs/cards/packs/486/33472.json")), sp = x1.pack.filter((c) => c.kind === "leg");
+    const P0 = JSON.parse(fs.readFileSync("docs/cards/packs/486/33472.json")), sp = x1.pack.filter((c) => c.kind === "leg" && !c.bonus);
     ok(x1.ok && men.length <= 10 && men.length <= P0.men.length - 2 && men.at(-1).par === "holo" && sp.length >= 2 && men.length + sp.length === 12 && sp.every((c) => !c.elf && c.ed === "xmas" && c.mint) && x1.pack.filter((c) => c.kind === "bat").length <= 1, "Christmas pack: " + men.length + " of " + P0.men.length + " men (never the whole team), holo last, " + sp.length + " SmallBall special cards (" + sp.map((c) => c.no).join(", ") + ")" + (x1.pack.some((c) => c.kind === "bat") ? " + a 🍪 Cookies & Milk card" : "")); }
   ok(!(await go({ do: "xmas", email: "x", k: "good", league: 1 })).ok, "no more packs of other clubs");
   const lg = []; for (let i = 0; i < 2; i++) lg.push(await go({ do: "xmas", email: "x", k: "good", club: "33472" }));
@@ -114,7 +115,17 @@ else {
   { const hv = await go({ do: "me", email: "x", k: "hill" }); ok(hv.hillClub === "8897" && !hv.hill, "⛰ Hill club found on the board (" + hv.hillClub + ")");
     const H1 = await go({ do: "hill", email: "x", k: "hill" });
     ok(H1.ok && H1.pack.length === 8 && H1.pack.at(-1).par === "holo" && H1.pack.at(-1).club.t === 8897 && H1.pack.every((c) => c.mint && c.ed === "hill") && H1.pack.some((c) => c.set === "Classic Games") && H1.pack.some((c) => c.set === "Playing Today"), "⛰ Hill pack: 8 cards, Hill club holo last, a Hill King and a Hill classic (" + H1.pack.map((c) => c.n).join(", ") + ")");
+    { const HI = H1.pack.find((c) => c.kind === "hitem"), sets = H1.pack.map((c) => c.set);
+      ok(sets.includes("Hill Reigns") && sets.includes("Hill Records") && HI && HI.hi && HI.hi.k && !["slot", "golden"].includes(HI.hi.k) && H1.pack.filter((c) => !c.kind).length === 3, "⛰ Hill pack v2: a reign, a record, an item card (" + (HI && HI.n) + ") and 3 men");
+      const U1 = await go({ do: "hillitem", email: "x", k: "hill", mint: HI.mint }), U2 = await go({ do: "hillitem", email: "x", k: "hill", mint: HI.mint });
+      ok(U1.ok && U1.cards.find((c) => c.mint === HI.mint).used && !U2.ok && HILLW.bag.length === 1 && HILLW.bag[0] === HI.hi.k, "🎒 the item card goes in the Hill bag once, then it's stamped used");
+      const IT = JSON.parse(fs.readFileSync("docs/hill/board.json")).items, W2 = IT.items.filter((x) => !["slot", "golden"].includes(x.k)).map((x) => [x.k, Math.pow(1000 / (IT.prices[x.k] || x.price), 2)]), T2 = W2.reduce((a, x) => a + x[1], 0);
+      console.log("   item odds: " + W2.map(([k, w]) => k + " " + (100 * w / T2).toFixed(1) + "%").join(", ")); }
     ok(!(await go({ do: "hill", email: "x", k: "hill" })).ok, "one Hill pack each");
+    { // 🔁 an old (v1) Hill pack gets one fresh pack, cards kept
+      const kb = Object.keys(store).find((k) => /^cards:[0-9a-f]{12}$/.test(k) && JSON.parse(store[k]).hill), B0 = JSON.parse(store[kb]); delete B0.hill.v2; store[kb] = JSON.stringify(B0); const n0 = B0.cards.length;
+      const m0 = await go({ do: "me", email: "x", k: "hill" }), R1 = await go({ do: "hill", email: "x", k: "hill" }), R2 = await go({ do: "hill", email: "x", k: "hill" }), m1 = await go({ do: "me", email: "x", k: "hill" });
+      ok(m0.hillRe === 1 && m0.hillClub === "8897" && R1.ok && R1.team.refill && R1.cards.length === n0 + R1.pack.length && !R2.ok && !m1.hillRe && m1.hillClub === "", "🔁 a ripped old Hill pack gets one fresh one, old cards kept"); }
     const D1 = await go({ do: "drama", email: "x", k: "hill" }), D2 = await go({ do: "drama", email: "x", k: "hill" }), D3 = await go({ do: "drama", email: "x", k: "hill2" });
     ok(D1.ok && D1.pack.length === 3 && D1.pack.every((c) => c.dg && c.mint && c.kind === "leg" && c.par !== "one") && new Set(D1.pack.map((c) => c.game)).size === 3 && D1.pack.every((c, i, a) => !i || a[i - 1].won >= c.won) && !D2.ok && D1.drama, "🎭 Drama Gift: 3 wildest games across my clubs, wins first, once (" + (D1.error || D1.pack.map((c) => c.n + " " + c.drama).join(", ")) + ")");
     ok(!D3.ok, "🎭 a second email with the same club can't open it again (" + D3.error + ")");

@@ -1,6 +1,6 @@
 // 🃏 The Party tab of the SBSN Live Companion (docs/sbsnlive/): rip and trade buttons, the newest pack with 🔥 / 😱, Pull of the
 // Party voting, big pulls, trades. mount(el) draws into el and keeps it fresh until el leaves the page.
-import { esc, cardHtml, smoothIn } from "../card-view.mjs?v=13";
+import { esc, cardHtml, smoothIn } from "../card-view.mjs?v=14";
 import { PARTY, GIFTS, SALE, ripFeed, tradeFeed, giftFeed, partyGo, givers, send, isBig, ago, packName, cardLine, whyBig, also } from "./feed.mjs?v=15";
 import { grabBox, CSS as GCSS } from "./grab.mjs?v=6";
 const CSS = `.pt-go{display:flex;gap:8px;margin-bottom:10px}.pt-go a{flex:1;text-align:center;text-decoration:none;color:#fff;font:600 18px/1.2 'Barlow Condensed',Barlow,sans-serif;border-radius:10px;padding:14px 6px;background:#C8102E}.pt-go a+a{background:#16733a}
