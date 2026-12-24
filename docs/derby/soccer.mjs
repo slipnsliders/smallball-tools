@@ -1,0 +1,148 @@
+// Soccer: one penalty kick. Swipe from the ball to where you want it; bend the swipe and the ball bends too.
+// Everything is drawn in "park" units: the goal mouth is x 100 to 300 and y 64 to 134, whatever the screen.
+import { cl, mix, ease, man } from "./kit.mjs?v=1";
+const L = 100, Rt = 300, TOP = 64, LINE = 134;
+// tell = how far he leans before you kick, true = how often he dives the way he leans, wait = seconds before he reads the ball, go = how fast he dives, r = his reach, fool = how much a bend tricks him, sharp = how often he sees right through it, off = how badly he can misjudge it, fix = how far along the ball is before he sees where it is really going, easy = how far outside still counts as in
+export const LEVELS = [
+  { text: "Nobody's in goal. Tap or swipe to kick!", empty: 1, easy: 999 },
+  { text: "He leans before he dives. Kick it the other way!", tell: 13, true: 1, wait: .06, go: 130, r: 24, fool: 1, sharp: 0, off: 10, fix: .8, easy: 60 },
+  { text: "A smaller lean, and sometimes he's faking.", tell: 4.5, true: .72, wait: .12, go: 150, r: 25, fool: .8, sharp: .1, off: 26, fix: .7, easy: 7 },
+  { text: "No lean. He reads the ball, so bend it. Too hard and it sails.", tell: 0, true: 0, wait: .14, go: 152, r: 20, fool: .75, sharp: .12, off: 64, fix: .65, easy: 0 }
+];
+export const sport = { id: "soccer", name: "Soccer", title: "Soccer: penalty kick", tries: 10, hint: "Swipe from the ball to the goal", hint0: "Kick it!", LEVELS, turn, down, move, up, key, step, draw, paintField };
+
+let G = null, V = null;   // G = this kick, V = the view
+export const now = () => G;
+const ballAt = () => [200, V.by], KZ = () => 1.75 + (V.by - 229) / 320;
+export const view = (v) => { V = v; };
+function turn(lvl) {
+  const Q = LEVELS[lvl]; G = { lvl, Q, ph: "aim", t: 0, clock: 0, path: null, aim: null, k: { x: 200, side: 0, lean: 0, dx: 0, up: 0, dive: 0 }, fx: [], shake: 0, bul: null, rate: 1 };
+  G.k.side = Q.empty ? 0 : Math.random() < .5 ? -1 : 1; if (lvl === 2 && Math.random() < .2) G.k.side = 0; return G;
+}
+// ── the swipe ──
+function down(p) { if (G.ph !== "aim") return; G.path = [p]; G.aim = null; }
+function move(p) { if (G.ph !== "aim" || !G.path) return; const q = G.path[G.path.length - 1]; if (Math.hypot(p.x - q.x, p.y - q.y) > 1.5) { G.path.push(p); if (G.path.length % 5 === 0) G.host.noise("tick", cl((V.by - p.y) / 200)); } }
+function up() {
+  if (G.ph !== "aim" || !G.path) return; const P = G.path, a = P[0], z = P[P.length - 1]; G.path = null; const dx = z.x - a.x, dy = z.y - a.y, len = Math.hypot(dx, dy);
+  if (G.Q.empty && (len < 16 || dy > -10)) { kick(cl(z.x, 125, 275), z.y < LINE ? z.y : 96, 0, .5); return; }   // T-Ball: a tap or a poke anywhere kicks it too
+  if (len < 16 || dy > -10) { G.host.say("", "Swipe up at the goal"); return; }
+  let bend = 0; for (const p of P) { const d = ((p.x - a.x) * -dy + (p.y - a.y) * dx) / len; if (Math.abs(d) > Math.abs(bend)) bend = d; }   // the widest the swipe got from a straight line
+  if (Math.abs(bend) < len * [9, .11, .05, .05][G.lvl]) bend = 0;   // little hands wobble: that isn't a bend
+  let run = 0; for (let i = 1; i < P.length; i++) run += Math.hypot(P[i].x - P[i - 1].x, P[i].y - P[i - 1].y);
+  const pow = cl((run / Math.max(.03, (z.t - a.t) / 1000) - 180) / 900), [bx, by] = ballAt(); let x = bx + dx, y = by + dy, k = 1;
+  if (y > LINE + 8) { k = (by - 100) / -dy; x = bx + dx * k; y = mix(122, 76, pow); }   // a short flick: carry it on to the goal, harder = higher
+  kick(x, y, bend * Math.min(k, 2), pow);
+}
+function key(k) {
+  if (G.ph !== "aim") return false; const A = G.aim || (G.aim = { x: 200, y: 104 });
+  const d = { ArrowLeft: [-9, 0], ArrowRight: [9, 0], ArrowUp: [0, -7], ArrowDown: [0, 7] }[k]; if (d) { A.x = cl(A.x + d[0], 84, 316); A.y = cl(A.y + d[1], 52, 130); return true; }
+  if (k === " " || k === "Enter") { kick(A.x, A.y, 0, .55); return true; } return false;
+}
+export function kick(x, y, bend, pow) {
+  const Q = G.Q, [bx, by] = ballAt(); if (G.lvl > 1 && pow > .82) y -= (pow - .82) * 130;   // hit it too hard and it sails
+  if (x > L - Q.easy && x < Rt + Q.easy) x = cl(x, L + 7, Rt - 7); if (y > TOP - Q.easy) y = Math.max(y, TOP + 7); y = Math.min(y, LINE - 5);
+  bend = cl(bend, -70, 70); const dx = x - bx, dy = y - by, n = Math.hypot(dx, dy);
+  Object.assign(G, { ph: "run", t: 0, aim: null, pow, bend, T: mix(.98, .56, pow), to: [x, y], c: [(bx + x) / 2 - dy / n * bend * 2, (by + y) / 2 + dx / n * bend * 2] });
+  // where he thinks it's going: the way the ball starts out. A bend fools him
+  const hx = G.c[0] - bx, hy = G.c[1] - by, guess = hy < -4 ? cl(bx + hx / hy * (LINE - 24 - by), 80, 320) : x, read = Math.random() >= Q.true;
+  G.k.go = Q.empty ? null : read ? { x: Math.random() < Q.sharp ? x : mix(x, guess, Q.fool) + (Math.random() - .5) * 2 * Q.off, y, wait: Q.wait + .1 * Math.random(), again: 1 } : { x: 200 + (G.k.side || (Math.random() < .5 ? -1 : 1)) * 78, y: mix(88, 122, Math.random()), wait: 0 };
+}
+const curve = (u) => { const [bx, by] = ballAt(), [x, y] = G.to, [cx, cy] = G.c, v = 1 - u; return [v * v * bx + 2 * u * v * cx + u * u * x, v * v * by + 2 * u * v * cy + u * u * y]; };
+const far = (u) => 1 - Math.pow(1 - u, 1.3);   // things far away move less on the screen
+const hands = () => [200 + G.k.dx + Math.sign(G.k.dx) * 7 * ease(Math.abs(G.k.dx) / 30), 109 - G.k.up];
+const gap = () => { const [hx, hy] = hands(), stretch = 1 + .35 * cl(Math.abs(G.k.dx) / 60); return Math.hypot((G.to[0] - hx) / stretch, (G.to[1] - hy) * .92) / G.Q.r; };   // under 1 = he's got it
+function step(dt) {
+  G.clock += dt; G.shake = Math.max(0, G.shake - dt * 3); G.t += dt * G.rate; const k = G.k, Q = G.Q, H = G.host;
+  G.fx = G.fx.filter((f) => (f.t += dt) < f.d); for (const f of G.fx) { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 150 * dt; }
+  if (G.ph === "aim") { const want = Q.tell ? k.side * Q.tell * cl((G.clock - .35) * 2.2) : 0; k.lean += (want - k.lean) * Math.min(1, dt * 7); return; }
+  if (G.ph === "run" && G.t >= .3) { G.ph = "fly"; G.t = 0; G.stop = .055; G.shake = .25 + .4 * G.pow; H.noise("kick", G.pow); H.noise("whoosh", cl(G.pow * .7 + Math.abs(G.bend) / 120)); H.buzz(12); for (let i = 0; i < 9; i++) dust(200, V.by); }
+  if (G.stop > 0) { G.stop -= dt; G.t = 0; return; }   // the foot meets the ball: everything holds for a blink
+  if (k.go && (G.ph === "fly" || G.ph === "done")) {
+    const s = G.ph === "fly" ? G.t : G.T + G.t; if (s > k.go.wait) { const want = k.go.x - 200, d = want - k.dx, m = Q.go * dt * G.rate * (k.go.again === 0 ? .4 : 1);   // already in the air, he can only adjust a little
+       k.dx += cl(d, -m, m); k.dx = cl(k.dx, -84, 84); k.dive = Math.min(1, k.dive + dt * G.rate * 2.6); const h = cl(109 - k.go.y, -10, 28); k.up += (h - k.up) * Math.min(1, dt * G.rate * 5); }
+    if (G.ph === "done") k.up = Math.max(-8, k.up - dt * 60);
+  }
+  if (G.ph === "fly") {
+    if (k.go && k.go.again && G.t > G.T * Q.fix) { k.go.again = 0; k.go.x = G.to[0]; }   // now he sees where it's really going
+    const u = G.t / G.T, inside = G.to[0] > L && G.to[0] < Rt && G.to[1] > TOP;
+    G.rate = !H.calm && !Q.empty && inside && u > .74 && u < 1 && gap() < 1.75 ? .34 : 1;   // a close one: time slows down
+    if (u >= 1) land();
+  }
+  if (G.ph === "done" && G.t > (G.good ? 1.5 : 1.25)) { G.ph = "over"; H.next(); }
+}
+const dust = (x, y) => G.fx.push({ x, y, vx: (Math.random() - .5) * 90, vy: -20 - Math.random() * 70, t: 0, d: .35 + Math.random() * .2, r: 1.6, col: ["#7a5a33", "#3f8a42", "#5fae5c"][Math.random() * 3 | 0] });
+function party(x, y, n) { if (G.host.calm) return; for (let i = 0; i < n; i++) { const a = Math.random() * 7, v = 30 + Math.random() * 120; G.fx.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, t: 0, d: 1 + Math.random() * .6, r: 1.7, col: ["#f2b705", "#fff", "#e8452c", "#4fc1f0", "#6fd08c"][i % 5] }); } }
+function land() {
+  const [x, y] = G.to, H = G.host; G.ph = "done"; G.t = 0; G.rate = 1;
+  const wide = x < L - 3 || x > Rt + 3, over = y < TOP - 3, post = !wide && !over && (x < L + 4 || x > Rt - 4 || y < TOP + 4);
+  if (post) { G.how = "post"; G.off = [x < L + 4 ? 40 : x > Rt - 4 ? -40 : 0, 60]; G.shake = .7; H.noise("post"); H.done(0, "Off the post!", "So close!"); return; }
+  if (wide || over) { G.how = "out"; H.done(0, over ? "Over the bar!" : "Wide!", over && G.pow > .82 ? "A little softer" : "Aim inside"); return; }
+  if (!G.Q.empty && gap() < 1) { G.how = "save"; H.noise("glove"); H.buzz(20); H.done(0, "Saved!", G.k.go.wait ? (Math.abs(G.bend) < 8 && G.lvl > 2 ? "Try bending it" : "He read it") : "He guessed right"); return; }
+  G.good = true; G.how = "goal"; G.bul = [x, y]; G.shake = .5 + .5 * G.pow; H.noise("net", G.pow); H.buzz(30);
+  const corner = (x < L + 32 || x > Rt - 32) && y < TOP + 28; party(x, y, corner ? 60 : 30);
+  H.done(corner ? 2 : 1, corner ? "TOP CORNER!" : Math.abs(G.bend) > 24 ? "Bent it in!" : G.pow > .75 ? "ROCKET!" : "GOAL!", "");
+}
+// ── the picture ──
+const poly = (c, p, f, s, w) => { c.beginPath(); for (let i = 0; i < p.length; i += 2) c[i ? "lineTo" : "moveTo"](p[i], p[i + 1]); if (f) { c.closePath(); c.fillStyle = f; c.fill(); } if (s) { c.strokeStyle = s; c.lineWidth = w; c.lineCap = "butt"; c.stroke(); } };
+const dot = (c, x, y, a, b, f, s, w) => { c.beginPath(); c.ellipse(x, y, Math.max(0, a), Math.max(0, b), 0, 0, 7); if (f) { c.fillStyle = f; c.fill(); } if (s) { c.strokeStyle = s; c.lineWidth = w; c.stroke(); } };
+// The still parts, painted once for each screen size: the grass, then the fans in two layers that take turns jumping
+function paintField(c, v, layer) {
+  let seed = 9; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647, { x0, x1, y0, y1, by } = v;
+  if (!layer) {
+    c.fillStyle = "#29314d"; c.fillRect(x0, y0, x1 - x0, 66 - y0); for (let y = 45; y > y0 - 12; y -= 10) { c.fillStyle = "rgba(0,0,0,.28)"; c.fillRect(x0, y + 6, x1 - x0, 3); }
+    const g = c.createLinearGradient(0, 53, 0, 66); g.addColorStop(0, "#1f6fd0"); g.addColorStop(1, "#154b91"); c.fillStyle = g; c.fillRect(x0, 54, x1 - x0, 12); c.fillStyle = "rgba(255,255,255,.5)"; c.fillRect(x0, 54, x1 - x0, 1.3);
+    for (let i = 0, y = 66; y < y1; i++) { const h = 11 + i * 4.5; c.fillStyle = i % 2 ? "#3f9a45" : "#4bab50"; c.fillRect(x0, y, x1 - x0, h + 1); y += h; }
+    c.fillStyle = "rgba(0,0,0,.25)"; c.fillRect(x0, 66, x1 - x0, 4); for (let i = 0; i < 3200; i++) { c.fillStyle = R() < .5 ? "rgba(255,255,255,.07)" : "rgba(0,0,0,.07)"; c.fillRect(mix(x0, x1, R()), mix(70, y1, R()), 1.2, 1.2); }
+    const W = "#f4fff0", b = mix(LINE, by, .8); poly(c, [x0, LINE, x1, LINE], 0, W, 2.4); poly(c, [84, LINE, 66, 164, 334, 164, 316, LINE], 0, W, 2); poly(c, [22, LINE, -40, b, 440, b, 378, LINE], 0, W, 2.5);
+    c.beginPath(); c.ellipse(200, b, 62, 24, 0, 0, Math.PI); c.stroke(); dot(c, 200, by + 3, 5, 2.6, W); return;
+  }
+  const F = ["#c8283a", "#2f6fd0", "#f2b705", "#ffffff", "#2e9a57", "#e7772c", "#8e4bb8"], S = ["#f0c49c", "#c98f63", "#8a5a3a", "#e2ab7c"];
+  for (let y = 45; y > y0 - 12; y -= 10) for (let x = x0 - 4 - Math.abs(y % 4); x < x1 + 4; x += 7.5) { const gone = R() < .12, a = R(), b = R(), s = R(), h = R(), mine = R() < .5; if (gone || mine !== (layer === 1)) continue; const X = x + a * 2, Y = y + b * 1.5; c.fillStyle = F[s * 7 | 0]; c.fillRect(X - 2.6, Y, 5.2, 6); dot(c, X, Y - 1.6, 2.1, 2.3, S[h * 4 | 0]); c.fillStyle = F[(s * 7 + 3) % 7 | 0]; c.fillRect(X - 2.1, Y - 4, 4.2, 1.7); }
+}
+function net(c, b) {
+  const at = (u, v) => { let x = mix(mix(118, 282, u), mix(104, 296, u), v), y = mix(70, 128, v); if (b) { const d = Math.hypot(x - b[0], y - b[1]), k = b[2] * Math.exp(-d * d / 620); x += (b[0] - x) * .16 * k; y -= 11 * k; } return [x, y]; };
+  c.strokeStyle = "rgba(255,255,255,.62)"; c.lineWidth = .8; c.beginPath(); for (let i = 0; i <= 22; i++) for (let j = 0; j <= 10; j++) c[j ? "lineTo" : "moveTo"](...at(i / 22, j / 10)); for (let i = 0; i <= 8; i++) for (let j = 0; j <= 28; j++) c[j ? "lineTo" : "moveTo"](...at(j / 28, i / 8)); c.stroke();
+}
+function ball(c, x, y, r, spin) {
+  dot(c, x, y, r, r, "#fff", "#1b2436", Math.max(.8, r * .13)); c.save(); c.beginPath(); c.arc(x, y, r * .93, 0, 7); c.clip();
+  dot(c, x + Math.cos(spin) * r * .25, y + Math.sin(spin) * r * .25, r * .34, r * .34, "#1b2436"); for (let i = 0; i < 5; i++) { const a = spin + i * 1.257; dot(c, x + Math.cos(a) * r * 1.02, y + Math.sin(a) * r * 1.02, r * .3, r * .3, "#1b2436"); } c.restore();
+}
+function draw(c, art) {
+  const k = G.k, Q = G.Q, done = G.ph === "done" || G.ph === "over", hot = G.host.streak >= 3, [bx, by] = ballAt();
+  // the goal, and him in it
+  poly(c, [110, 66, 290, 66, 300, LINE, L, LINE], "rgba(10,40,25,.28)"); const b = G.how === "goal" ? Math.exp(-G.t * 2) * (1 + .3 * Math.sin(G.t * 17)) : 0; net(c, b > .01 && !G.host.calm ? [...G.bul, b] : null);
+  poly(c, [102, 66, 118, 70], 0, "#dfe8ef", 2); poly(c, [298, 66, 282, 70], 0, "#dfe8ef", 2);
+  let bz = null;   // the ball: [x, y, size, spin]
+  if (done) {
+    const t = G.t, [x, y] = G.to;
+    if (G.how === "goal") bz = [x + (200 - x) * .05 * ease(t * 3), mix(y, LINE - 5, ease((t - .12) / .4)), 4.7, 20 + t];
+    else if (G.how === "save") { const [hx, hy] = hands(); bz = [hx, hy, 4.7, 20]; }
+    else if (G.how === "post") bz = [x + G.off[0] * t, Math.min(LINE + 26, y + G.off[1] * t * (1 + t)), 4.7 + t, 20 + t * 9];
+    else bz = [x + (x - bx) * .25 * t, y - 26 * t, 4.7 - 2 * t, 20 + t * 9];
+  }
+  const behind = done && G.how !== "save" && G.how !== "post"; if (behind && bz[2] > .5) ball(c, ...bz);
+  if (!Q.empty) {
+    const lean = k.lean * .024, bob = G.lvl === 3 && G.ph === "aim" && !G.host.calm ? Math.sin(G.clock * 7) * 3 : 0;
+    if (!k.dive || Math.abs(k.dx) < 5) man(c, art.them, k.up > 9 && k.dive ? "high" : "stand", k.up > 9 && k.dive ? 13 : 0, 200 + k.lean + bob + k.dx, LINE + 3 - Math.max(0, k.up - 9), 1.45, lean);
+    else { const s = Math.sign(k.dx), a = cl(Math.abs(k.dx) / 60); man(c, art.them, s < 0 ? "diveL" : "diveR", mix(4, 14, k.dive), 200 + k.dx - s * 8, LINE + 3 - Math.max(0, k.up) * .8 - 7 * a, 1.45, s * .72 * ease(a)); }
+  }
+  poly(c, [L, LINE + 1, L, TOP, Rt, TOP, Rt, LINE + 1], 0, "#8fa1ae", 6); poly(c, [L, LINE + 1, L, TOP, Rt, TOP, Rt, LINE + 1], 0, "#fff", 4);
+  // Eugene waits by the sideline and hops for a goal. His art is his own: don't recolor him, and no ball ever gets near him
+  const hop = G.how === "goal" && !G.host.calm ? Math.abs(Math.sin(G.t * 9)) * 9 * cl(1.4 - G.t) : 0; if (art.dog.naturalWidth) { dot(c, 96, by + 6, 15, 4.5, "rgba(0,0,0,.28)"); c.imageSmoothingEnabled = true; c.drawImage(art.dog, 0, 376, 106, 94, 74, by - 33 - hop, 46, 40.8); }
+  // your man
+  const z = KZ(), u = G.ph === "run" ? cl(G.t / .3) : G.ph === "aim" ? 0 : 1, mx = mix(200 - 38, 200 - 9, u), my = mix(by + 24, by + 9, u);
+  if (G.ph === "aim") man(c, art.us, "go1", 8, mx, my - (G.host.calm ? 0 : Math.abs(Math.sin(G.clock * 5)) * 1.6), z); else man(c, art.us, "go1", G.ph === "run" ? u * 14 : G.ph === "fly" ? 7 : G.good ? (G.clock * 20) % 15 : 9, mx + (done && G.good ? Math.min(26, G.t * 26) : 0), my, z);
+  // the ball, on its spot or on its way
+  if (G.ph === "aim" || G.ph === "run") { dot(c, bx + 2, by + 6, 8, 3.6, "rgba(0,0,0,.32)"); if (hot) flames(c, bx, by, 8); ball(c, bx, by, 7.6, .4); }
+  else if (G.ph === "fly") {
+    const q = cl(G.t / G.T), f = far(q), [x, y] = curve(f), r = mix(7.6, 4.7, f); dot(c, x, mix(by + 6, LINE + 2, f), r, r * .45, "rgba(0,0,0,.3)");
+    for (let i = 12; i > 0; i--) { const v = q - i * .022; if (v < 0) continue; const [X, Y] = curve(far(v)); c.globalAlpha = (hot ? .75 : .5) * (1 - i / 13); dot(c, X, Y, r * (1 - i / 16), r * (1 - i / 16), hot ? ["#ff5a1f", "#ffc629", "#fff3b0"][i % 3] : "#fff"); } c.globalAlpha = 1; ball(c, x, y, r, .4 + G.t * (14 + G.bend * .3));
+  } else if (bz && !behind) ball(c, ...bz);
+  // your swipe: it glows gold, wider as it goes
+  if (G.path && G.path.length > 1) { const P = G.path, ox = bx - P[0].x, oy = by - P[0].y; c.lineCap = c.lineJoin = "round"; for (const [w, col] of [[9, "rgba(14,27,51,.35)"], [5.5, "#ffd84a"], [2, "#fff"]]) { c.beginPath(); P.forEach((p, i) => c[i ? "lineTo" : "moveTo"](p.x + ox, p.y + oy)); c.strokeStyle = col; c.lineWidth = w; c.stroke(); } }
+  if (G.aim) { dot(c, G.aim.x, G.aim.y, 9, 9, "rgba(242,183,5,.3)", "#f2b705", 2.4); dot(c, G.aim.x, G.aim.y, 2, 2, "#fff"); }
+  // the first time: a finger shows how
+  if (G.ph === "aim" && G.host.teach && !G.path && !G.aim) { const w = G.host.calm ? 1 : (G.clock % 1.9) / 1.1, q = ease(w), pt = (v) => [mix(bx, 270, v) + (G.lvl > 1 ? 34 : 0) * Math.sin(v * 3.14), mix(by, 88, v)]; if (w < 1.35) { c.globalAlpha = .85 * cl((1.35 - w) * 5); for (let i = 0; i < 22; i++) { const [x, y] = pt(q * i / 21); dot(c, x, y, 1.4 + i * .06, 1.4 + i * .06, "#ffd84a"); } const [x, y] = pt(q); dot(c, x, y, 12, 12, "rgba(255,255,255,.4)", "#fff", 2.4); dot(c, x, y, 5, 5, "#fff"); c.globalAlpha = 1; } }
+  for (const f of G.fx) { c.globalAlpha = cl((f.d - f.t) * 3); c.fillStyle = f.col; c.fillRect(f.x - f.r, f.y - f.r, f.r * 2, f.r * 2); } c.globalAlpha = 1;
+}
+function flames(c, x, y, r) { const t = G.host.calm ? 0 : G.clock * 14; for (let i = 0; i < 7; i++) { const s = Math.sin(t + i * 2.1); c.globalAlpha = .75; dot(c, x + (i - 3) * r * .3, y - r * .5 - Math.abs(s) * r * .8, r * .42, r * .7, ["#ff5a1f", "#ffc629"][i % 2]); } c.globalAlpha = 1; }

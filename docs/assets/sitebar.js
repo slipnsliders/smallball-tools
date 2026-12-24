@@ -18,7 +18,7 @@
   // The same top menu as menus.js (TOP there); menus.js swaps these for the drop-downs and marks the page's section.
   var items = [['Play', 'play/'], ['Watch', 'live/'], ['Stats', 'stats/'], ['Community', 'forums/'], ['Club Kit', 'club-kit/'], ['🐭 Support', 'support/']];
   // Pages that belong to a menu item without living under it (bracket pages are SBTC, and so on).
-  var also = { 'play/': ['hill/', 'fantasy/', 'league/', 'tournaments/', 't/', 'tournament-kit/', 'vault/', 'playoff/', 'brawl/', 'fun/', 'hit/', 'signup/', 'forum/', 'featured/'],
+  var also = { 'play/': ['hill/', 'fantasy/', 'league/', 'tournaments/', 't/', 'tournament-kit/', 'vault/', 'playoff/', 'brawl/', 'fun/', 'hit/', 'derby/', 'signup/', 'forum/', 'featured/'],
     'live/': ['booth/', 'sbsnlive/', 'sbsn/', 'hottakes/', 'tonight/', 'broadcast-kit/'], 'stats/': ['realstats/', 'records/', 'history/', 'honor/', 'owners/', 'sky/'],
     'forums/': ['clans/', 'cards/', 'rips/', 'grab/', 'lore/', 'inbox/'], 'club-kit/': ['update/', 'skins/', 'logos/', 'alerts/', 'look/', 'pocket/', 'guides/'] };
   var slab = '"Alfa Slab One",Rockwell,Georgia,serif', body = 'Barlow,system-ui,-apple-system,"Segoe UI",sans-serif';
@@ -66,7 +66,7 @@
   // The drop-down menus (one list for the whole site) live in menus.js.
   function menus() { if (window.SBMenus) window.SBMenus.build(document, nav, new URL(root, location.href).href, sh); }
   if (window.SBMenus) menus(); else {
-    var ms = document.createElement('script'); ms.src = root + 'assets/menus.js?v=20261224d'; ms.onload = menus; document.head.appendChild(ms);
+    var ms = document.createElement('script'); ms.src = root + 'assets/menus.js?v=20261224e'; ms.onload = menus; document.head.appendChild(ms);
   }
   // The bold "UNOFFICIAL" strip above everything (Slip, Dec 23: "make it really obvious we aren't small ball")
   var top = document.createElement('div'); top.className = 'unoff-top'; top.setAttribute('role', 'note'); top.innerHTML = '<b>UNOFFICIAL</b> <span>Fan site. We are not SmallBall.</span> <a href="https://play.smallball.com/#/shop" target="_blank" rel="noopener"><u>🎟️ </u>Go buy tickets at the <i>OFFICIAL SHOP</i> #GrowTheGame</a>';
@@ -78,5 +78,5 @@
   var rc = document.createElement('script'); rc.src = root + 'assets/sbsn-recaps.js?v=4'; rc.defer = true; document.head.appendChild(rc);   // 📺 Latest from SBSN (bracket + Hill pages)
   var fb = document.createElement('script'); fb.src = root + 'assets/feedback.js?v=5'; fb.defer = true; document.head.appendChild(fb);   // 📝 Feedback tab (right edge)
   var sl = document.createElement('script'); sl.src = root + 'assets/sbsn-live.js?v=5'; sl.defer = true; document.head.appendChild(sl);   // 📺 SBSN live pop-up
-  var dt = document.createElement('script'); dt.src = root + 'assets/dt-sale.js?v=2'; dt.defer = true; document.head.appendChild(dt);   // 🏋️ $10 Deluxe Trainer sale (ends by itself Dec 24, 6:11 PM ET)
+  var dt = document.createElement('script'); dt.src = root + 'assets/dt-sale.js?v=3'; dt.defer = true; document.head.appendChild(dt);   // 🏋️ $10 Deluxe Trainer sale (ends by itself Dec 24, 6:11 PM ET)
 })();

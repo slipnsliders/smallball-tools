@@ -1,0 +1,76 @@
+// Your player and the pie, for SmallBall Derby. They work the same as in ../hit/app.mjs (paint, tp, pie): keep the two alike.
+// The same player and the same TP as in the baseball games, read from this browser (hit-*), so a grown-up's limits count here too.
+import * as R from "../hit/rules.mjs?v=4";
+export const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, u) => a + (b - a) * u, ease = (u) => { u = cl(u); return u * u * (3 - 2 * u); };
+export const mem = { get(k, d) { try { const v = JSON.parse(localStorage.getItem("hit-" + k)); return v == null ? d : v; } catch (_) { return d; } }, set(k, v) { try { localStorage.setItem("hit-" + k, JSON.stringify(v)); } catch (_) {} } };
+
+// ── the men ──
+// Just one: you. It's the "That's me!" player from the baseball games, kept in this browser only.
+export const me = { id: "me", me: 1, n: "", hat: 249, uni: 56, L: 0, skin: 1, ...mem.get("me", {}) }, saveMe = () => mem.set("me", me);
+const looks = mem.get("looks", {}); if ("me" in looks) me.skin = looks.me; me.skin &= 3;
+export const setSkin = (i) => { me.skin = i; saveMe(); mem.set("looks", { ...mem.get("looks", {}), me: i }); };
+export const HATS = [[249, "Blue"], [240, "Red"], [241, "Orange"], [242, "Yellow"], [245, "Green"], [247, "Teal"], [251, "Purple"], [253, "Pink"], [9, "Silver"]];
+export const SHIRTS = [[56, "White"], [24, "Gray"], [232, "Red"], [233, "Yellow"], [234, "Green"], [235, "Teal"], [236, "Blue"], [237, "Purple"], [238, "Pink"]];
+export const hatColor = (v) => `rgb(${rgb((v & 15) / 15, (v >> 4) / 15, .8)})`, shirtColor = (v) => `rgb(${rgb((v & 7) / 7, (v >> 6) / 3, .3 + (v >> 3 & 7) / 7 * .65)})`;
+let ART = null, SHEET = null; const sprites = new Map();
+export async function loadMen() {
+  const get = async (u) => { const r = await fetch("../hit/" + u); if (!r.ok) throw new Error(u + " " + r.status); return r; };
+  const [a, b] = await Promise.all([get("men.json?v=5").then((r) => r.json()), get("men.bin?v=5").then((r) => r.blob())]);
+  SHEET = new Uint8Array(await new Response(b.stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()); ART = a;
+}
+const hsv = (r, g, b) => { const n = Math.max(r, g, b), m = Math.min(r, g, b), l = n - m, s = n ? l / n : 0; let h = 0; if (l) { h = r === n ? (g - b) / l : g === n ? 2 + (b - r) / l : 4 + (r - g) / l; h /= 6; if (h < 0) h++; } return [h, s, n / 255]; };
+const rgb = (h, s, v) => { const f = (n) => { const k = (n + h * 6) % 6; return Math.round((v - v * s * Math.max(0, Math.min(k, 4 - k, 1))) * 255); }; return [f(5), f(3), f(1)]; };
+function kitPal(pal, hat, uni, skin) {   // SmallBall's own recolor
+  const hh = (hat & 15) / 15, hs = (hat >> 4 & 15) / 15, uh = (uni & 7) / 7, us = (uni >> 3 & 7) / 7, ua = (uni >> 6 & 3) / 3, ss = (skin & 3) / 3;
+  return pal.map(([r, g, b, a], i) => {
+    if (i < 4) return [r, g, b, Math.round(a * .6)];
+    const [h, s, v] = hsv(r, g, b), lift = (e, t, n) => Math.min(1, v * (e * (n - t) + t));
+    if (s < .07 || (h > .34 && s < .2)) return [...rgb(uh, ua, lift(us, .5, 1.2)), a];
+    if (h > .58 && h < .7) return [...rgb(hh, hs, v), a];
+    if (a < 255 && h > .2 && h < .4) return [r, g, b, a];
+    return [...rgb(h, s, lift(ss, .4, 1.3)), a];
+  });
+}
+export function paint(hat, uni, skin) {
+  const k = hat + "," + uni + "," + skin; if (sprites.has(k)) return sprites.get(k);
+  const c = document.createElement("canvas"); c.width = ART.w; c.height = ART.h; const x = c.getContext("2d"), im = x.createImageData(ART.w, ART.h), d = im.data, pal = kitPal(ART.pal, hat, uni, skin);
+  for (let i = 0; i < SHEET.length; i++) { const q = SHEET[i]; if (q) { const p = pal[q]; d[i * 4] = p[0]; d[i * 4 + 1] = p[1]; d[i * 4 + 2] = p[2]; d[i * 4 + 3] = p[3]; } }
+  x.putImageData(im, 0, 0); if (sprites.size > 7) sprites.delete(sprites.keys().next().value); sprites.set(k, c); return c;
+}
+export const kit = () => paint(me.hat, me.uni, me.skin);
+// the keeper's colors: never the shirt you're wearing
+export const other = () => (me.uni === 233 ? paint(240, 232, 2) : paint(241, 233, 2));
+// one man: k = which move, n = which picture, feet at (x, y), z = size, turn = tilt around his belt
+export function man(c, im, k, n, x, y, z, turn = 0) {
+  const a = ART.at[k]; n = cl(Math.floor(n), 0, a.n - 1); c.save(); c.translate(x, y); if (turn) { c.translate(0, -18 * z); c.rotate(turn); c.translate(0, 18 * z); }
+  c.imageSmoothingEnabled = false; c.drawImage(im, (n % a.c) * a.w, a.y + Math.floor(n / a.c) * a.h, a.w, a.h, -a.ax * z, -a.ay * z, a.w * z, a.h * z); c.restore();
+}
+export function face(p) { p.width = p.height = 48; const a = ART.at.idle, k = p.getContext("2d"); k.imageSmoothingEnabled = false; k.drawImage(kit(), 0, a.y, a.w, a.h, Math.round(24 - a.w / 2), 46 - a.ay, a.w, a.h); }
+
+// ── the pie: a grown-up's limit, shared with the baseball games. One try = one slice ──
+const par = Object.assign({ speed: 1, fill: "day", lvls: [true, true, true, true], games: {} }, mem.get("par", {})); let tank = mem.get("tp", { at: 0, v: [] }), free = 100;
+export const lvls = par.lvls, allowed = "derby" in par.games ? par.games.derby : Object.values(par.games).every(Boolean);   // same rule as the kid games: it starts on, unless a grown-up has turned some off
+const ME = 60, limited = par.speed < 3, save = () => mem.set("tp", tank);
+export const day = (t) => new Date(t - 5 * 36e5).toDateString();   // a new day starts at 5 AM
+export function tp() {
+  if (!limited) return 100; const h = tank.at ? (Date.now() - tank.at) / 36e5 : 0;
+  if (tank.at && ((par.fill === "day" && day(tank.at) !== day(Date.now())) || (par.fill === "hour" && h > 1))) { tank = { at: 0, v: [] }; save(); }
+  if (par.fill === "slow" && h > .02) { tank.v = tank.v.map((v) => (v == null ? v : Math.min(100, v + h * R.REFILL))); tank.at = Date.now(); save(); }
+  const v = tank.v[ME]; return v == null ? 100 : v;
+}
+export const fresh = () => { free = 100; tank = mem.get("tp", tank); }, setTank = (v) => { tank = { at: Date.now(), v: Array(61).fill(v) }; save(); };
+const slice = R.SLICE[par.speed] * R.BALL, left = () => (limited ? tp() : free);
+export const slices = () => Math.max(left() > 0 ? 1 : 0, Math.floor(left() / slice + .01));
+export function eat() { const was = left(); if (was <= 0) return; let now = was - Math.min(was, slice); if (now < slice * .5) now = 0; if (limited) { tank.v[ME] = now; tank.at = Date.now(); save(); } else free = now; }
+export const WAKE = { slow: "A new slice bakes every couple of hours.", hour: "You'll be ready in an hour.", day: "You'll be ready in the morning.", me: "Ask a grown-up to fill you up." }[par.fill];
+export const plenty = (n) => n + (n === 1 ? " slice" : " slices");
+export function jot(sec) { let log = mem.get("log", { d: "", n: {}, s: 0 }); const d = day(Date.now()); if (log.d !== d) log = { d, n: {}, s: 0 }; log.n.derby = (log.n.derby || 0) + 1; log.s += sec; mem.set("log", log); }   // for the grown-ups' screen
+const turnTo = (v, q) => { const t = v / 100 * Math.PI * 2 - Math.PI / 2; return (Math.cos(t) * q).toFixed(2) + " " + (Math.sin(t) * q).toFixed(2); };
+const arc = (a, b, q) => (b - a > 99.9 ? `M0 ${-q}A${q} ${q} 0 1 1 0 ${q}A${q} ${q} 0 1 1 0 ${-q}Z` : `M0 0L${turnTo(a, q)}A${q} ${q} 0 ${b - a > 50 ? 1 : 0} 1 ${turnTo(b, q)}Z`);
+const CHERRY = Array.from({ length: 11 }, (_, i) => { const t = i * 2.4 + .5, q = i ? 5 + 13 * Math.sqrt(i / 11) : 0, x = Math.cos(t) * q, y = Math.sin(t) * q; return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.4" fill="${i % 2 ? "#e23b46" : "#d42a38"}"/><circle cx="${(x - 1.3).toFixed(1)}" cy="${(y - 1.4).toFixed(1)}" r="1.2" fill="#ffb9b4"/>`; }).join("");
+let ids = 0;
+export function pie() {
+  const v = left(), n = slices(), o = document.createElement("span"), id = "dp" + ids++, gone = 100 - v; o.className = "pie"; o.setAttribute("role", "img"); o.setAttribute("aria-label", v <= 0 ? "No pie left" : plenty(n) + " of pie left"); let cuts = "";
+  for (let q = slice; q < 99.5; q += slice) if (q > gone + .1) cuts += `M${turnTo(q, 3)}L${turnTo(q, 27.5)}`;
+  o.innerHTML = `<svg viewBox="-32 -32 64 64" aria-hidden="true"><circle r="31" fill="#dfe7f5"/><circle r="28.5" fill="#20345f"/>${v > 0 ? `<clipPath id="${id}"><path d="${arc(gone, 100, 28)}"/></clipPath><g clip-path="url(#${id})"><circle r="28" fill="#e9a94f"/><circle r="26" fill="none" stroke="#f9d58c" stroke-width="4" stroke-dasharray="3.4 2.04"/><circle r="22" fill="#a81526" stroke="#b8752b" stroke-width="1.6"/>${CHERRY}<path d="${cuts}" stroke="#5e0d18" stroke-opacity=".55" stroke-width=".8" fill="none"/></g>` : ""}</svg>`; return o;
+}

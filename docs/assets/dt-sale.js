@@ -27,7 +27,7 @@
   }
   fill(); if (document.querySelector('[data-dtsale]')) { setInterval(fill, 30000); return; }
 
-  if (/^\/(sbsnlive|sbsn|remote|sbsnremote|hit|cards\/party|cards\/gifts|bookie)(\/|$)|\/admin(\/|$)/.test(path)) return;
+  if (/^\/(sbsnlive|sbsn|remote|sbsnremote|hit|derby|cards\/party|cards\/gifts|bookie)(\/|$)|\/admin(\/|$)/.test(path)) return;
   function get() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (_) { return {}; } }
   function put(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (_) { } }
   var tries = 0;
