@@ -54,3 +54,26 @@ export function batted(q, power, lvl, rip, rnd = Math.random) {
   if (rnd() < Math.max(0, 1 - q / .5) * [0, .1, .085, .075][lvl] * (.35 + 1.3 * power / 9) * (rip ? 1.25 : 1)) return "hr";
   const x = rnd(), pop = .06 + .3 * q, ground = .27 + .18 * q, fly = .22; return x < pop ? "pop" : x < pop + ground ? "ground" : x < pop + ground + fly ? "fly" : "line";
 }
+
+// ── the TP pie and the training report ──
+// Same shape as SmallBall's trainer. A practice ball costs .75 TP whatever the drill (fit_per_rep .375 x drill_rep_mult 2 in its settings), so a full pie is 133 balls.
+// One swing, pitch, throw or catch is a ball; running is a ball for every 30 feet, so 90 feet is 3. A wood bat splits its balls evenly between the three bat skills.
+// A skill grows slower the better it gets: the (1 - skill / 115) curve is the one in the trainer's own offline mode. A drop or a miss still counts as practice there, and here.
+// Our own numbers, not SmallBall's: SLICE (how many balls one try here stands for, so a round isn't 133 swings), GROW (an average man; SmallBall gives every man his own hidden pace) and START.
+export const BALL = .75, REFILL = 2.08, GROW = .315, START = 25, CLUB = 50;   // REFILL = TP an hour in the lineup. CLUB = where a real club's man is counted from: his true skills aren't known here
+export const SLICE = [3, 6, 12, 6];   // practice balls in one slice of pie: Slow, Regular, Fast, No limit. One slice = one swing, pitch, catch or throw, or 90 feet of running
+export const SKILLS = {   // SmallBall's own keys, names and stations, so a report could be turned into real practice balls later
+  swing_skill: { n: "Bat Skill", i: "🎯", game: "hit", at: "skill" }, swing_power: { n: "Bat Power", i: "💥", game: "hit", at: "power" }, contact_odds: { n: "Contact", i: "🤝", game: "hit", at: "contact" },
+  catch_skill: { n: "Catching", i: "🧤", game: "catch", at: "gun" }, pass_power: { n: "Throwing", i: "💪", game: "throw", at: "lane" }, run_speed: { n: "Running", i: "🏃", game: "run", at: "track" }, pitch_skill: { n: "Pitching", i: "⚾", game: "pitch", at: "pen" }
+};
+export const DRILL = { bat: ["contact_odds", "swing_power", "swing_skill"], field: ["catch_skill", "pass_power"] };   // drills that train more than one skill
+export function grow(s, balls) { for (; balls > 0; balls--) s = Math.min(100, s + GROW * (1 - s / 115) * Math.min(1, balls)); return s; }
+export const skills = (n) => Object.fromEntries(Object.keys(SKILLS).map((k) => [k, n]));
+// practice: s = a man's skills (changed in place). Says what each skill got: balls, how much it grew, and how many whole points that made
+export function practice(s, drill, balls) {
+  const L = DRILL[drill] || (SKILLS[drill] ? [drill] : []), r = {};
+  for (const k of L) { const was = s[k]; s[k] = grow(was, balls / L.length); r[k] = { balls: balls / L.length, up: s[k] - was, points: Math.floor(s[k] + 1e-9) - Math.floor(was + 1e-9) }; }
+  return r;
+}
+export const stars = (n) => Math.max(1, Math.min(10, Math.ceil(n / 10)));
+export const overall = (s) => Object.values(s).reduce((a, b) => a + b, 0) / 7;

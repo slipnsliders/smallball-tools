@@ -1,5 +1,5 @@
 // ⚾ Hit! (smallball.club/hit/): plays the game on phone, sideways phone, iPad and computer sizes. Needs Chrome + playwright-core or playwright.
-//   node tools/hit-test.mjs [screenshot folder] [part]     parts, to run side by side: sizes round timing tp catch pitch throw swipe me new parks sound eugene game season run steal mitt real
+//   node tools/hit-test.mjs [screenshot folder] [part]     parts, to run side by side: sizes round timing tp catch pitch throw swipe me new parks sound eugene game season run steal mitt real pie
 import fs from "fs"; import http from "http"; import path from "path"; import { createRequire } from "module"; import { execSync } from "child_process";
 const req = createRequire(import.meta.url); let pw = null;
 for (const m of ["playwright-core", "playwright", execSync("npm root -g").toString().trim() + "/playwright", "/opt/node-tools/node_modules/playwright"]) { try { pw = req(m); break; } catch (_) {} }
@@ -13,6 +13,8 @@ const open = async (w, h, d, q = "", o = {}) => { const c = await b.newContext({
 const snap = (p, n) => shots && p.screenshot({ path: `${shots}/${n}.png` });
 const over = (p, a, z) => p.evaluate(([a, z]) => { const r = (s) => document.querySelector(s).getBoundingClientRect(), A = r(a), Z = r(z); return A.left < Z.right && Z.left < A.right && A.top < Z.bottom && Z.top < A.bottom; }, [a, z]);
 const waitFor = (p, s) => p.waitForFunction((s) => document.querySelector("#say b").textContent.match(new RegExp(s)), s, { timeout: 9000, polling: 30 });
+
+const wholePie = async (p) => { await p.evaluate(() => { hitTest.fast = 2; }); for (let i = 0; i < 60 && await p.isVisible("#dots"); i++) { await p.waitForFunction((n) => document.querySelector("#game").dataset.scr === "start" || (document.querySelectorAll("#dots .hr,#dots .hit,#dots .miss").length === n && !document.querySelector("#say b").textContent), i, { timeout: 9000, polling: 20 }); if (await p.isVisible("#dots")) await p.keyboard.press("Space"); } await p.evaluate(() => { hitTest.fast = 1; }); };   // swing until his pie is gone
 
 if (part("sizes")) await Promise.all([["phone", 390, 760, 2], ["phone-small", 320, 568, 2], ["sideways", 760, 360, 2], ["ipad", 820, 1180, 2], ["computer", 1366, 768, 1]].map(async ([n, w, h, d]) => {
   const p = await open(w, h, d); await snap(p, n + "-start");
@@ -30,8 +32,8 @@ if (part("sizes")) await Promise.all([["phone", 390, 760, 2], ["phone-small", 32
 if (part("round")) { // a whole round, a team, and what gets remembered
   const p = await open(390, 760, 1);
   await p.click("#lv button:nth-child(1)"); await p.click("#play");
-  for (let i = 0; i < 10; i++) { await p.waitForFunction((n) => document.querySelectorAll("#dots .hr,#dots .hit,#dots .miss").length === n && !document.querySelector("#say b").textContent, i, { timeout: 9000, polling: 30 }); await p.keyboard.press("Space"); }
-  await p.waitForSelector("#start:not([hidden])", { timeout: 9000 }); ok(/homer/.test(await p.innerText("#title")) && /best/i.test(await p.innerText("#whobest")), "ten swings with the space bar end the round: " + await p.innerText("#title")); await snap(p, "over");
+  await wholePie(p);
+  await p.waitForSelector("#start:not([hidden])", { timeout: 9000 }); ok(/homer/.test(await p.innerText("#title")) && /best/i.test(await p.innerText("#whobest")), "swinging until the pie is gone ends the round: " + await p.innerText("#title")); await snap(p, "over");
   await p.click("#pick"); await snap(p, "guys-house"); await p.fill("#q", "zzzzzz"); await p.click("#find button"); await p.waitForFunction(() => /No team/.test(document.querySelector("#hits").textContent)); ok(true, "a club that isn't there says so");
   const C = 1008, men = JSON.parse(fs.readFileSync("docs/realstats/all/names.json")).p.filter((r) => r[2] === C);
   await p.fill("#q", String(C)); await p.click("#find button"); await p.waitForFunction((n) => document.querySelectorAll("#grid button").length === n && !document.querySelector("#hits").textContent, men.length); await snap(p, "guys-team");
@@ -53,7 +55,7 @@ if (part("timing")) { const p = await open(1366, 768, 1, "?club=999999999"); ok(
 if (part("tp")) { // TP: swings use it up, tired men nap, and only a grown-up can change it
   const p = await open(390, 760, 1), pinIn = async (n) => { await p.click("#grown"); for (const k of n) await p.click(`#gkeys [data-k="${k}"]`); };
   await p.click("#lv button"); await p.click("#play"); await p.waitForTimeout(500); await p.click("#swing"); await p.waitForSelector("#dots .hr,#dots .hit", { timeout: 6000 }); await p.click("#stop");
-  const v = () => p.evaluate(() => JSON.parse(localStorage.getItem("hit-tp")).v); ok((await v())[0] === 95, "one swing on Regular uses 5 TP");
+  const v = () => p.evaluate(() => JSON.parse(localStorage.getItem("hit-tp")).v); ok((await v())[0] === 95.5, "one swing on Regular eats a slice: 6 practice balls, 4.5 TP");
   await pinIn("2468"); ok(await p.isVisible("#gset"), "the first PIN typed becomes the PIN"); await snap(p, "grown"); await p.click("#gspeed button:nth-child(3)"); await p.click("#gdone");
   await pinIn("1111"); ok(!(await p.isVisible("#gset")) && /not it/.test(await p.innerText("#gask")), "a wrong PIN stays out"); await snap(p, "pin"); await p.click("#gdone");
   await p.evaluate(() => localStorage.setItem("hit-tp", JSON.stringify({ at: Date.now(), v: [10, 100, 0, 0, 0, 0] }))); await p.reload(); await p.waitForSelector("#start:not([hidden])");
@@ -129,7 +131,7 @@ if (part("real")) { // what each one looks like
   ok(Object.keys(seen).length > 2 && !p.errs.length, "pop-ups, flies, grounders and fouls all show: " + Object.values(seen).join(", ") + p.errs); await p.context().close();
 }
 // Run, Steal and Mitt: a good player, then a bad one, at every level
-const tally3 = (p) => p.evaluate(() => [...document.querySelectorAll("#dots i")].map((d) => d.className).filter(Boolean));
+const tally3 = (p) => p.evaluate(() => [...document.querySelectorAll("#dots circle[class]")].map((d) => d.getAttribute("class")));
 for (const [k, good, bad] of [
   ["run", () => { const { g } = hitTest.now; if (!g.run || g.ph === "done") return hitTest.hold(g.ph !== "done" && false); hitTest.hold(!(g.went && g.run.s > g.best - .3)); }, () => { const { g } = hitTest.now; hitTest.hold(!!g.run && g.ph !== "done"); }],
   ["steal", () => { const { g } = hitTest.now; if (g.ph === "go" && g.t > .2) hitTest.jump(); }, () => { const { g } = hitTest.now; if (g.ph === "lead" && g.t > .4) hitTest.jump(); if (g.ph === "go" && g.t > 1.3) hitTest.jump(); }],
@@ -138,7 +140,7 @@ for (const [k, good, bad] of [
   const p = await open(l === 2 ? 1366 : 390, 760, 1, "?game=" + k); await p.click(`#lv button:nth-child(${l + 1})`); if (!l) await snap(p, k + "-start"); await p.click("#play");
   await p.evaluate((f) => { hitTest.fast = 2; hitTest.each = eval(f); }, `(${good})`); for (let i = 0; i < 9; i++) { await p.waitForTimeout(330); await snap(p, `${k}-${l}-${i}`); }
   await p.evaluate(() => { hitTest.fast = 8; }); await p.waitForSelector("#start:not([hidden])", { timeout: 40000 }); const t = await p.innerText("#title"), n = parseInt(t); ok(k === "run" ? n >= 10 : n >= 9, `${k} level ${l + 1}: played well: ${t}`);
-  await p.evaluate(() => { hitTest.fast = 1; hitTest.each = null; }); if (await p.isVisible("#ask")) await p.click("#askb button:nth-child(2)"); await p.click("#play"); await p.evaluate((f) => { hitTest.fast = 8; hitTest.each = eval(f); }, `(${bad})`);
+  await p.evaluate(() => { hitTest.fast = 1; hitTest.each = null; }); if (await p.isVisible("#ask")) await p.click("#askb button:nth-child(2)"); await p.evaluate(() => hitTest.tank(100)); await p.click("#play"); await p.evaluate((f) => { hitTest.fast = 8; hitTest.each = eval(f); }, `(${bad})`);
   const seen = []; for (let i = 0; i < 200 && await p.isVisible("#dots"); i++) { const d = await tally3(p); if (d.length) seen.splice(0, seen.length, ...d); await p.waitForTimeout(100); }
   const miss = seen.filter((d) => d === "miss").length; ok(l ? miss >= (k === "run" ? 4 : 7) : !miss && seen.length > 7, `${k} level ${l + 1}: ${l ? "played badly, he misses " + miss + " of " + seen.length : "nobody can fail"}`); ok(!p.errs.length, `${k} level ${l + 1}: no errors ${p.errs}`); await p.context().close();
 }));
@@ -186,21 +188,34 @@ if (part("swipe")) { // with a real finger: swiping on the park or the button sw
 }
 if (part("me")) { // a kid's own player
   const p = await open(390, 760, 1); await p.click("#pick"); await p.click("#mebtn"); await p.fill("#mename", "  Rocket   Kid "); await p.click("#mehat [aria-label=Pink]"); await p.click("#meuni [aria-label=Teal]"); await p.click("#mebat button:nth-child(1)"); await p.click("#look button:nth-child(4)"); await snap(p, "me"); await p.click("#done"); { await p.waitForFunction(() => document.querySelector("#who").textContent !== "Abe", null, { timeout: 2000 }).catch(() => {}); const w = await p.innerText("#who"); ok(w === "Rocket Kid", "my own player is up: " + w); }
-  await p.reload(); await p.waitForSelector("#start:not([hidden])"); ok(await p.innerText("#who") === "Rocket Kid", "still up after a reload"); await p.click("#lv button"); await p.click("#play"); await p.waitForTimeout(500); await snap(p, "me-bat"); await p.click("#swing"); await doneN(p, 1); ok(await p.evaluate(() => JSON.parse(localStorage.getItem("hit-tp")).v[60]) === 95, "my own TP goes down"); await p.click("#stop");
+  await p.reload(); await p.waitForSelector("#start:not([hidden])"); ok(await p.innerText("#who") === "Rocket Kid", "still up after a reload"); await p.click("#lv button"); await p.click("#play"); await p.waitForTimeout(500); await snap(p, "me-bat"); await p.click("#swing"); await doneN(p, 1); ok(await p.evaluate(() => JSON.parse(localStorage.getItem("hit-tp")).v[60]) === 95.5, "my own TP goes down"); await p.click("#stop");
   await p.click("#pick"); await p.fill("#q", "1064"); await p.click("#find button"); await p.waitForFunction(() => document.querySelectorAll("#grid button").length === 12); ok(await p.isVisible("#mebtn") && /Rocket Kid/.test(await p.innerText("#mebtn")), "I'm still there on another team"); await p.click("#mebtn"); await p.fill("#mename", ""); await p.click("#done"); await p.waitForTimeout(150); ok(await p.innerText("#who") === "Me", "no name is fine too");
   ok(p.out.every((u) => !/Rocket/i.test(decodeURIComponent(u))), "the name goes nowhere"); await p.click("#grown"); for (const k of "1234") await p.click(`#gkeys [data-k="${k}"]`); await p.click("#forget"); await p.click("#pick"); ok(/That's me/.test(await p.innerText("#mebtn")) && !(await p.isVisible("#mebox")), "Start over forgets me"); ok(!p.errs.length, "no errors " + p.errs); await p.context().close();
 }
 if (part("new")) { // the check-in, settings, swipe and the grown-ups' new switches
-  const p = await open(390, 760, 1), round = async () => { for (let i = 0; i < 10; i++) { await p.waitForFunction((n) => document.querySelectorAll("#dots .hr,#dots .hit,#dots .miss").length === n && !document.querySelector("#say b").textContent, i, { timeout: 9000, polling: 30 }); await p.keyboard.press("Space"); } await p.waitForSelector("#start:not([hidden])", { timeout: 9000 }); };
+  const p = await open(390, 760, 1), round = async () => { await wholePie(p); await p.waitForSelector("#start:not([hidden])", { timeout: 9000 }); };
   await p.click("#lv button:nth-child(3)"); await p.click("#play"); await round(); ok(await p.isVisible("#ask"), "a round of a new level asks how it was"); await snap(p, "ask");
   await p.click("#askb [data-v='-1']"); ok(!(await p.isVisible("#ask")) && /slower/.test(await p.innerText("#lvt")), "Too hard makes it slower"); ok(await p.evaluate(() => JSON.parse(localStorage.getItem("hit-tune")).hit2) === -1, "for that game and level only");
-  await p.click("#gear"); ok(/11% slower/.test(await p.innerText("#sspeedt")), "Settings shows the speed: " + await p.innerText("#sspeedt")); await p.click("#sswing button:nth-child(2)"); await snap(p, "settings"); await p.click("#sdone");
+  await p.click("#gear"); ok(/11% slower/.test(await p.innerText("#sspeedt")), "Settings shows the speed: " + await p.innerText("#sspeedt")); await p.click("#sswing button:nth-child(2)"); await snap(p, "settings"); await p.click("#sdone"); await p.evaluate(() => hitTest.tank(100));
   await p.click("#lv button:nth-child(1)"); await p.click("#play"); await p.waitForTimeout(500); const r = await p.locator("#swing").boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2;
   await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + 60, y - 40, { steps: 3 }); await p.mouse.up(); await doneN(p, 1); ok(true, "a swipe swings"); await p.click("#stop");
   const pinIn = async () => { await p.click("#grown"); for (const k of "1357") await p.click(`#gkeys [data-k="${k}"]`); };
   await pinIn(); ok(/1 round/.test(await p.innerText("#gtoday")) && /All-Star: too hard/.test(await p.innerText("#gsaid")), "grown-ups see today's play and the answers"); await p.locator("#gsaid").scrollIntoViewIfNeeded(); await snap(p, "grown-new");
   for (let i = await p.locator("#ggames button").count(); i > 1; i--) await p.click(`#ggames button:nth-child(${i})`); ok(await p.isDisabled("#ggames button:nth-child(1)"), "one game always stays on"); await p.click("#glvls button:nth-child(4)"); await p.click("#gteam button:nth-child(2)"); await p.click("#gdone"); await p.waitForTimeout(200);
   ok(!(await p.isVisible("#modes")) && await p.locator("#lv button:visible").count() === 3, "games and levels a grown-up turned off are gone"); await p.click("#pick"); ok(!(await p.isVisible("#find")), "no switching teams either"); await p.click("#done"); ok(!p.errs.length, "no errors " + p.errs); await p.context().close();
+}
+if (part("pie")) { // the TP pie, the gains that pop up, and the training report
+  const p = await open(390, 760, 1, "?game=throw"), T = () => p.evaluate(() => hitTest.train), label = () => p.locator("#dots .pie").getAttribute("aria-label"), go = async (n) => { await p.click(`#modes button:nth-child(${n})`); await p.click("#play"); };
+  await p.click("#pick"); await p.click("#mebtn"); await p.fill("#mename", "Ace"); await p.click("#done"); await p.waitForFunction(() => document.querySelector("#who").textContent === "Ace"); await p.click("#lv button:nth-child(1)");
+  await p.click("#play"); ok(/^22 slices of pie left, 100 TP/.test(await label()), "a full pie is 22 slices on Regular"); await p.waitForTimeout(1500); await p.keyboard.press("ArrowUp"); await doneN(p, 1); let t = await T(); ok(t.slices === 20 && t.now1.me.work.catch_skill.reps === 6 && t.now1.me.work.pass_power.reps === 6, "a grounder is a scoop and a throw: 2 slices"); await p.click("#stop"); ok((await T()).train.log.length === 1, "stopping early still writes it down, and he keeps the rest of his pie");
+  await go(5); await p.waitForTimeout(700); await p.evaluate(() => { hitTest.each = () => { const { g } = hitTest.now; hitTest.hold(!!g.run && g.ph !== "done"); }; }); await doneN(p, 1); t = await T(); const ran = await p.evaluate(() => hitTest.now.g.safe); ok(t.now1.me.work.run_speed.reps === 6 * ran, `running costs a slice for every 90 feet: ${ran} bases, ${t.now1.me.slices} slices`); await p.evaluate(() => { hitTest.each = null; hitTest.hold(false); }); await p.click("#stop");
+  await go(1); await p.waitForTimeout(400); const was = (await T()).left; await p.click("#swing"); await p.waitForTimeout(100); ok((await T()).left === was - 4.5, "the slice goes the moment he swings"); for (let i = 0; i < 110 && !/Contact/.test(await p.innerText("#gain")); i++) { await p.click("#swing"); await p.waitForTimeout(150); } ok(/\+1 Contact/.test(await p.innerText("#gain")), "whole points pop up: " + (await p.innerText("#gain")).replace(/\n/g, " ")); await snap(p, "pie-gain"); await p.click("#stop");
+  await p.click("#rep"); await p.waitForTimeout(150); await snap(p, "pie-report"); ok(await p.locator("#rtab .sk").count() === 7 && /Ace's training/.test(await p.innerText("#rh")) && await p.locator("#rlog p").count() === 3 && await p.evaluate(() => document.querySelector("#rdlg").scrollWidth <= document.querySelector("#rdlg").clientWidth), "the report shows all seven skills and every round"); await p.click("#rdone");
+  const e = (await T()).train.log[0]; ok(["at", "player_id", "team_id", "game", "level", "tp", "slices", "work"].every((k) => k in e) && e.work.pass_power.station === "lane" && e.tp === 9, "the record uses SmallBall's own skill names, stations and TP");
+  await p.click("#pick"); await p.click("#grid button:nth-child(1)"); await p.click("#done"); await p.waitForFunction(() => document.querySelector("#who").textContent === "Abe"); await go(7); await p.waitForTimeout(3600); await p.click("#stop"); await p.click("#rep"); ok(/Abe/.test(await p.innerText("#rh")) && !(await p.locator("#rtab .tk").count()) && !/\b5\d\b/.test(await p.innerText("#rtab")), (await p.innerText("#rh")) + " a club's man shows what he earned, never a made-up skill"); await p.click("#rwho button:has-text('Ace')"); ok(/Ace/.test(await p.innerText("#rh")), "and you can switch between men"); await p.click("#rdone");
+  await p.evaluate(() => { localStorage.setItem("hit-par", JSON.stringify({ speed: 1, fill: "slow" })); localStorage.setItem("hit-tp", JSON.stringify({ at: Date.now() - 10 * 36e5, v: [10, 0] })); }); await p.reload(); await p.waitForSelector("#start:not([hidden])"); await p.click("#play"); await p.waitForTimeout(200); const l = (await T()).left; ok(l > 30.7 && l < 31, "SmallBall's own refill: 10 hours is about 21 TP: " + l.toFixed(1)); await p.click("#stop");
+  await p.evaluate(() => localStorage.setItem("hit-par", JSON.stringify({ speed: 3 }))); await p.reload(); await p.waitForSelector("#start:not([hidden])"); await go(1); await wholePie(p); ok(await p.isVisible("#play") && !(await p.isDisabled("#play")), "with no limit a round still ends when the pie is gone"); await p.click("#play"); ok(/^22/.test(await label()), "and the next round gets a new pie");
+  ok(!p.errs.length && p.out.every((u) => !/Ace|train/i.test(u)), "pie: no errors, and nothing is sent " + p.errs); await p.context().close();
 }
 if (part("parks")) { // every park: a homer clears the wall, and it draws
   const L = JSON.parse(fs.readFileSync("docs/hit/parks.json")).parks, p = await open(390, 760, 1);

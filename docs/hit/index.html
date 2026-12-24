@@ -5,7 +5,7 @@
 <meta name="description" content="Hit homers, run down fly balls, steal bases and strike them out: SmallBall mini games for kids and grown-ups. Play with your own club's men. No sign-in, and nothing on your real team changes.">
 <meta property="og:title" content="⚾ Hit! · SmallBall.Club"><meta property="og:description" content="Hit homers, run down fly balls, steal bases and strike them out with your own men. SmallBall mini games for kids and grown-ups.">
 <meta property="og:image" content="https://smallball.club/hit/parks/ocean.jpg">
-<link rel="stylesheet" href="hit.css?v=10">
+<link rel="stylesheet" href="hit.css?v=11">
 <script src="../assets/sitebar.js?v=20261224f" defer></script>
 <link rel="stylesheet" href="../assets/one-style.css?v=1">
 </head><body>
@@ -18,8 +18,9 @@
     <button type="button" id="snd" aria-pressed="true">Sound on</button>
     <button type="button" id="big" aria-pressed="false">Full screen</button>
   </div>
-  <div class="score" id="score" hidden><div class="dots" id="dots"></div><b id="hrs">0 homers</b><span id="tpp"></span></div>
+  <div class="score" id="score" hidden><div class="dots" id="dots"></div><p><b id="hrs">0 homers</b><small id="left"></small></p></div>
   <div class="score mb" id="board" hidden><b role="img"></b><span></span><span></span><span class="bs" role="img"><i></i><i></i><i></i></span><span role="img"></span><span class="os" role="img"><i></i><i></i></span></div>
+  <div id="gain" aria-hidden="true"></div>
   <div class="say" id="say" role="status" aria-live="polite"><b></b><span></span></div>
 </div>
 <div class="ctl">
@@ -27,6 +28,7 @@
     <div class="modes" id="modes" role="group" aria-label="Which game"></div>
     <h1 id="title">Hit!</h1>
     <p class="who"><b id="who"></b><span id="whobest"></span></p>
+    <p id="earn" hidden></p>
     <div class="tpr" id="tps"></div>
     <div class="ask" id="ask" hidden><b>How was that?</b><div id="askb" role="group" aria-label="How was that?"><button type="button" data-v="1">Too easy</button><button type="button" data-v="0">Just right</button><button type="button" data-v="-1">Too hard</button></div></div>
     <button type="button" class="play one-play" id="play">Play ball!</button>
@@ -38,6 +40,7 @@
     <div class="lv" id="lv" role="group" aria-label="How hard"></div>
     <p class="lvt" id="lvt"></p>
     <div class="two"><button type="button" class="one-alt" id="pick">Pick your player</button><button type="button" class="one-alt" id="ppick">Pick a park</button></div>
+    <button type="button" class="ln" id="rep" hidden>Training report</button>
     <button type="button" class="ln" id="grown">Grown-ups</button>
   </section>
 
@@ -74,7 +77,7 @@
     <p id="gtoday"></p>
     <h3>Games they can play</h3><div class="opts" id="ggames" role="group" aria-label="Games they can play"></div>
     <h3>Levels they can pick</h3><div class="opts" id="glvls" role="group" aria-label="Levels they can pick"></div>
-    <h3>TP</h3><p>Every swing, fly ball, pitch, grounder or run uses up TP. When a guy runs out, he naps. When the whole team is napping, playtime is done.</p>
+    <h3>TP</h3><p>TP is a pie, like in SmallBall's trainer. Every swing, pitch, catch or throw eats a slice, and so does every 90 feet of running. When a guy's pie is gone, he naps. When the whole team is napping, playtime is done.</p>
     <h3>How fast do they use TP?</h3><div class="opts" id="gspeed" role="group" aria-label="How fast do they use TP?"></div><p id="gsay" role="status"></p>
     <h3>When does it refill?</h3><div class="opts" id="gfill" role="group" aria-label="When does it refill?"></div>
     <button type="button" class="one-main" id="gfull">Fill everybody up now</button><p id="gleft" role="status"></p>
@@ -96,6 +99,14 @@
   <h3>Buzz (Android phones)</h3><div class="opts" id="sbuzz" role="group" aria-label="Buzz"></div>
   <h3>Swing button side (wide screens)</h3><div class="opts" id="sside" role="group" aria-label="Swing button side"></div>
 </div></dialog>
+<dialog id="rdlg" aria-labelledby="rh"><div class="in">
+  <div class="gtop"><h2 id="rh">Training report</h2><button type="button" class="one-alt" id="rdone">Done</button></div>
+  <div class="opts" id="rwho" role="group" aria-label="Whose report"></div>
+  <p id="rsay"></p><div id="rtab"></div><p id="rtip"></p>
+  <h3>Lately</h3><div id="rlog"></div>
+  <p class="fine">It works like SmallBall's trainer: every practice ball costs 0.75 TP, running costs a ball for every 30 feet, a swing helps all three bat skills, and drops and misses still count as practice. A slice here stands for a few practice balls. How fast a guy learns is our best guess, because SmallBall keeps that a secret for each man.</p>
+  <p class="fine">It's all pretend and stays on this device. Nothing on your real team changes.</p>
+</div></dialog>
 <dialog id="tdlg" aria-labelledby="tdh"><div class="in">
   <div class="gtop"><h2 id="tdh">Standings</h2><button type="button" class="one-alt" id="tdone">Done</button></div>
   <p id="tsay"></p><table class="tb" id="ttab"></table>
@@ -109,5 +120,5 @@
   <p class="fine">Parks from the <a href="../skins/">Skin Gallery</a>, made by SmallBall players.</p>
 </div></dialog>
 <noscript><p style="padding:20px">This game needs JavaScript turned on.</p></noscript>
-<script type="module" src="app.mjs?v=11"></script>
+<script type="module" src="app.mjs?v=12"></script>
 </body></html>
