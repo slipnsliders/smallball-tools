@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.380.1
+// @version      1.380.2
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -546,7 +546,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.380.1";   // filled in by the build
+  const KIT_VERSION = "1.380.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4700,6 +4700,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.380.2", d: "Dec 24", k: "fix", items: ["🟢 With a logo or letters in the outfield grass, the Skill cage's green circle goes around the logo, not over it: one piece for each of the last 10, bright green when he was on target, and the % in the gap at the bottom. No logo on your field? The circle is the one you know."], mob: ["🟢 With a logo or letters in the outfield grass, the Skill cage's green circle goes around the logo, not over it: one piece for each of the last 10, bright green when he was on target, and the % in the gap at the bottom. No logo on your field? The circle is the one you know."] },
     { v: "1.380.1", d: "Dec 24", k: "small", items: ["🧪 Behind the scenes: one link for the ticket test. Nothing changes for you."] },
     { v: "1.380.0", d: "Dec 24", k: "big", t: "🖌️ Your own training field", items: ["🖌️ <b>Every club gets its own training field.</b> The Deluxe Trainer's field opens in your club's cap and uniform colors, with your logo on the grass and wall and your club's name on the outfield wall. No logo yet? Your letters show instead. Pick a ready-made color scheme, your logo's colors or any two of your own in ⚙️ DT settings → Field colors and logo, save it for one club or use it for every club, or pick Plain navy to go back.", "🏠 Homers and longest hit moved off the outfield wall. They sit on a small board behind home plate now, beside the contact %."], mob: ["🖌️ <b>Every club gets its own training field.</b> The Deluxe Trainer's field opens in your club's cap and uniform colors, with your logo on the grass and wall and your club's name on the outfield wall. No logo yet? Your letters show instead. Pick a ready-made color scheme, your logo's colors or any two of your own in ⚙️ More on a phone or ⚙️ DT settings on an iPad → Field colors and logo, save it for one club or use it for every club, or pick Plain navy to go back.", "🏠 Homers and longest hit moved off the outfield wall. They sit on a small board behind home plate now, beside the contact %."] },
     { v: "1.379.0", d: "Dec 24", k: "small", items: ["🧪 Behind the scenes: a ticket test with its own switch, off to start. Nothing changes for you."] },
@@ -31289,8 +31290,10 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
     if (L.lg) {
       const stamp = (cx, cy, h, sq, a) => { const s = Math.min(h / lg.height, h * 1.5 / lg.width), w = lg.width * s, y = lg.height * s; g.save(); g.translate(cx, cy); g.scale(1, sq); g.globalAlpha = a * 0.75; g.drawImage(lg, -w / 2, -y / 2, w, y); g.globalCompositeOperation = "soft-light"; g.globalAlpha = a; g.drawImage(lg, -w / 2, -y / 2, w, y); g.restore(); };
       const word = (cx, cy, px, a, sq) => { g.save(); g.translate(cx, cy); g.scale(1, sq); g.font = F(px); g.globalAlpha = a; g.lineJoin = "round"; g.lineWidth = px / 7; g.strokeStyle = main; g.strokeText(L.ini, 0, 0); g.fillStyle = L.ink; g.fillText(L.ini, 0, 0); g.restore(); };
-      if (lg) { stamp(455, 236, 150, 0.78, 0.62); stamp(280, 507, 118, 0.7, 0.55); } else if (L.ini) { word(455, 236, 92, 0.6, 0.75); word(280, 507, 64, 0.55, 0.68); }
-      f.__sbxPatch = P; }
+      if (lg) { stamp(455, 236, 132, 0.78, 0.62); stamp(280, 507, 118, 0.7, 0.55); } else if (L.ini) { word(455, 236, 92, 0.6, 0.75); word(280, 507, 64, 0.55, 0.68); }
+      f.__sbxPatch = P;
+      // how big that mark is, so the Skill cage's circle can go round it (dtcSkillRing)
+      if (lg) { const s = Math.min(132 / lg.height, 198 / lg.width); f.__sbxMark = { w: lg.width * s / 2, h: lg.height * s * 0.39 }; } else if (L.ini) { g.font = F(92); f.__sbxMark = { w: g.measureText(L.ini).width / 2 + 6, h: 33 }; } }
     const R = 429, at = (arc, fn) => { const a = arc / R; g.save(); g.translate(CX + R * Math.sin(a), CY - R * Math.cos(a)); g.rotate(a); fn(); g.restore(); };
     let half = 60;
     if (L.nm && L.name) { const S = [...L.name.toUpperCase()]; let px = 20, wd, tot; do { g.font = F(px); wd = S.map((c) => g.measureText(c).width + px * 0.09); tot = wd.reduce((a, b) => a + b, 0); } while (tot > 430 && --px > 9);
@@ -31449,6 +31452,16 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
   const dtcList = (k, bd) => { const pid = DTC.by[bd], L = pid != null && DTC[k][pid]; return L && L.length ? L : null; };
   function dtcChalk(g, fn) { for (let pass = 0; pass < 2; pass++) { g.save(); g.globalCompositeOperation = pass ? "source-over" : "soft-light"; g.globalAlpha = pass ? 0.45 : 1; try { fn(pass); } finally { g.restore(); } } }
   function dtcLabel(g, txt, x, y, col) { g.save(); g.font = "900 12px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 3; g.strokeStyle = "rgba(0,0,0,.55)"; g.fillStyle = col; g.strokeText(txt, x, y); g.fillText(txt, x, y); g.restore(); }
+  // 🟢 Skill with a logo in the grass (Slip, Dec 24: "Skill and logo in the way. How do we have the green skill circle but then it
+  // changes if you have logo"): the circle opens up and frames the logo, one piece for each of his last 10 (bright green = on
+  // target, dark = missed, the newest edged in white), and the % sits in the gap at the bottom. Nothing is drawn on the logo.
+  function dtcSkillRing(g, sk, mk) {
+    const X = 455, Y = 373, rx = Math.max(88, mk.w * 1.26), ry = 64, gap = 0.62, a0 = Math.PI / 2 + gap, step = (2 * Math.PI - 2 * gap) / 10, n = sk.length, pc = Math.round(100 * sk.filter(Boolean).length / n);
+    const arc = (i, col, w) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.ellipse(X, Y, rx, ry, 0, a0 + step * i + 0.035, a0 + step * (i + 1) - 0.035); g.stroke(); };
+    g.save(); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; g.lineCap = "butt";
+    for (let i = 0; i < 10; i++) { const on = sk[i]; if (i >= n) { arc(i, "rgba(6,18,8,.25)", 5); continue; } if (i === n - 1) arc(i, "rgba(255,255,255,.9)", 8); arc(i, "rgba(6,18,8,.55)", i === n - 1 ? 6 : 7); if (i < n && on) { g.shadowColor = DTC_COL.skill; g.shadowBlur = 7; arc(i, DTC_COL.skill, 4.5); g.shadowBlur = 0; } }
+    g.restore(); dtcLabel(g, "SKILL " + pc + "%", X, Y + ry - 1, "#c8f59a");
+  }
   const dtcHrs = (pw, now) => pw.filter((h) => h.ft >= DTC_HR && dtcFly(h, now).e >= DTC_HR / Math.min(h.ft, 430));   // homers whose ball has cleared the wall
   // 🏠 The batting numbers sit together behind home plate (Slip, Dec 24: "Put power bar with hr stats at the plate somehow nicely
   // I don't like it in the center field fence"): homers and longest from the Power cage (red), contact % from the Contact cage
@@ -31470,7 +31483,9 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
       dtcChalk(g, () => { const gr = g.createRadialGradient(H.x, H.y, r * 0.55, H.x, H.y, r); gr.addColorStop(0, "rgba(255,181,46,0)"); gr.addColorStop(1, "rgba(255,181,46,.45)");
         g.fillStyle = gr; g.beginPath(); g.ellipse(H.x, H.y, r, r * 0.62, 0, 0, 7); g.fill(); g.strokeStyle = DTC_COL.contact; g.lineWidth = 2.5; g.beginPath(); g.ellipse(H.x, H.y, r, r * 0.62, 0, 0, 7); g.stroke(); }); }
     const sk = dtcList("sk", "skill");
-    if (sk) { const T = DTC_SK, pc = Math.round(100 * sk.filter(Boolean).length / sk.length);   // 🟢 skill heat map
+    const mk = sk && t.img && t.img.field && t.img.field.__sbxMark;
+    if (mk) dtcSkillRing(g, sk, mk);
+    else if (sk) { const T = DTC_SK, pc = Math.round(100 * sk.filter(Boolean).length / sk.length);   // 🟢 skill heat map
       dtcChalk(g, () => { g.strokeStyle = DTC_COL.skill; g.lineWidth = 2; g.setLineDash([5, 4]); g.beginPath(); g.ellipse(T.x, T.y, 26, 17, 0, 0, 7); g.stroke(); g.setLineDash([]); });
       sk.forEach((on, i) => { const a = i * 137.5 * Math.PI / 180, rr = on ? 4 + (i % 4) * 4 : 34 + (i % 3) * 14, x = T.x + Math.cos(a) * rr, y = T.y + Math.sin(a) * rr * 0.65, age = 0.45 + 0.55 * (i + 1) / sk.length;
         dtcChalk(g, () => { const gr = g.createRadialGradient(x, y, 0, x, y, 16); gr.addColorStop(0, "rgba(155,224,90," + ((on ? 0.75 : 0.35) * age).toFixed(2) + ")"); gr.addColorStop(1, "rgba(155,224,90,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, y, 16, 0, 7); g.fill(); }); });
