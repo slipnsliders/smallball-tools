@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.364.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.364.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.364.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.364.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.365.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.365.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.365.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.365.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.50 |
@@ -83,6 +83,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📸 **Save a picture of a club's tracker (website):** a card with its rating, trips to 10★ and last 7 days, ready for Discord. The card is a scoreboard under the lights.
 - 🔝 **Tracker pages for the top clubs (website):** click any club on At the Top for its star history and trend, how long each rating lasts, its record at each rating, every trip to 10★ and a side-by-side with a rival. Press **This is my team** to keep yours at the top. Stars are now read about every 5 minutes. smallball.club/realstats/#/top
 - 🔝 **At the Top on Real Stats (website):** which clubs are at 10★ or close to it right now, every club's climb over the last 30 days, how long clubs stayed at 10★, and each time one moved in or out. smallball.club/realstats/#/top
+
+## December 24, 2026 (Club Kit 1.365.0: calmer card messages)
+- 🃏 **The Christmas Rip Party pop-up is calmer.** It's one card with your page still in view, it shows once, and one tap on **I'm not interested in cards, hide this** turns off everything about cards in the kit.
+- 🎁 **Like cards?** A small line in the corner tells you when a free card is ready or you have packs left to rip. It shows at most 3 times a day, never over a game. Change your mind any time: ⚙ Settings → 📣 Pop-ups → 🃏 Card messages.
+- 🃏 Collector Cards in the 🧰 menu opens the new cards front page, smallball.club/cards.
 
 ## December 24, 2026 (Club Kit 1.364.0: want your players' cards?)
 - 🙋 **Want your players' cards?** When other owners pull your men in Collector Cards packs, the kit tells you who has them, at most once a day and never over a game. Tap 🔁 Ask to offer a trade. Tap 🔕 on it if you never want to see it.

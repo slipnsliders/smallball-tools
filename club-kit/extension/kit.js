@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.364.0";   // filled in by the build
+  const KIT_VERSION = "1.365.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4046,6 +4046,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.365.0", d: "Dec 24", k: "small", items: ["🃏 <b>Calmer card messages.</b> The Christmas Rip Party pop-up no longer takes over the screen, and one tap on <b>I'm not interested in cards, hide this</b> turns off everything about cards.", "🎁 Like cards? A small line in the corner tells you when a free card is ready or you have packs left to rip, a few times a day at most. The switch is ⚙ Settings → 📣 Pop-ups → 🃏 Card messages.", "🃏 Collector Cards in the 🧰 menu opens the new cards front page."] },
     { v: "1.364.0", d: "Dec 24", k: "small", items: ["🙋 <b>Want your players' cards?</b> When other owners pull your men in Collector Cards packs, the kit tells you who has them, at most once a day. Tap 🔁 Ask to offer a trade. Don't want it? Tap 🔕 on it."] },
     { v: "1.363.1", d: "Dec 24", k: "fix", items: ["🎄 Bolder title on the Christmas Rip Party pop-up."] },
     { v: "1.363.0", d: "Dec 24", k: "small", items: ["🎄 <b>The Christmas Rip Party, front and center:</b> a big Christmas pop-up with two buttons, 🎁 Rip my packs and 📺 Watch the party. It shows once, and never over a game or the trainer."] },

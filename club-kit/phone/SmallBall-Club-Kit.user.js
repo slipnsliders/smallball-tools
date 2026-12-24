@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.364.0
+// @version      1.365.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -489,7 +489,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.364.0";   // filled in by the build
+  const KIT_VERSION = "1.365.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4173,7 +4173,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     const radio = document.getElementById("sbx-radio-launch"), rows = [];
     if (radio) rows.push(it("radio", "📻", "Radio", radio.classList.contains("on") ? "On the air now" : "Mack and Dewey call your games"));
     if (on("skinbtn")) rows.push(it("skins", "🏟", "Stadium skins", "Your own picture for each park"));
-    rows.push(it("cards", "🃏", "Collector Cards", Date.now() < CARDS_PARTY_END ? (cardsOn() ? "🎄 Your Christmas packs are here!" : "🎄 Rip party coming soon") : "Rip packs, see your binder", "https://smallball.club/cards/open/#mine"));
+    rows.push(it("cards", "🃏", "Collector Cards", Date.now() < CARDS_PARTY_END ? (cardsOn() ? "🎄 Your Christmas packs are here!" : "🎄 Rip party coming soon") : "Packs, free cards, trades, your binder", "https://smallball.club/cards/"));
     if (document.getElementById("tk-launch")) rows.push(it("mv", "📺", "Multiview", "Watch several games at once"));
     if (document.getElementById("tt-launch")) rows.push(it("tt", "🏆", "Tournament Kit", "The old tournament tools"));
     if (on("clans")) { const st = clanGet(), mem = !!(st && st.slug && st.mt); rows.push(it("clan", "🛡️", mem ? "My Clan [" + (st.tag || "") + "]" : "Clan HQ", mem ? "Your clan's spot on Clan HQ" : "SmallBall's clans, old and new", mem ? clanMeUrl(st) : CLAN_HQ)); }
@@ -4529,6 +4529,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.365.0", d: "Dec 24", k: "small", items: ["🃏 <b>Calmer card messages.</b> The Christmas Rip Party pop-up no longer takes over the screen, and one tap on <b>I'm not interested in cards, hide this</b> turns off everything about cards.", "🎁 Like cards? A small line in the corner tells you when a free card is ready or you have packs left to rip, a few times a day at most. The switch is ⚙ Settings → 📣 Pop-ups → 🃏 Card messages.", "🃏 Collector Cards in the 🧰 menu opens the new cards front page."] },
     { v: "1.364.0", d: "Dec 24", k: "small", items: ["🙋 <b>Want your players' cards?</b> When other owners pull your men in Collector Cards packs, the kit tells you who has them, at most once a day. Tap 🔁 Ask to offer a trade. Don't want it? Tap 🔕 on it."] },
     { v: "1.363.1", d: "Dec 24", k: "fix", items: ["🎄 Bolder title on the Christmas Rip Party pop-up."] },
     { v: "1.363.0", d: "Dec 24", k: "small", items: ["🎄 <b>The Christmas Rip Party, front and center:</b> a big Christmas pop-up with two buttons, 🎁 Rip my packs and 📺 Watch the party. It shows once, and never over a game or the trainer."] },
@@ -19381,7 +19382,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
       ov.querySelector("img").addEventListener("error", (e) => e.target.remove());
       addEventListener("keydown", key, true); addEventListener("hashchange", shut);
       document.body.appendChild(ov); const wide = ov.offsetWidth - document.documentElement.clientWidth; if (wide > 0) ov.style.paddingRight = 14 + wide + "px";   // a phone page that runs wider than the screen must not push the card off it
-      try { ov.querySelector(".sxr-b a").focus({ preventScroll: true }); } catch (_) {}
+      try { ov.tabIndex = -1; ov.style.outline = "none"; ov.focus({ preventScroll: true }); } catch (_) {}
     };
     const show = () => {
       if (live) return void setTimeout(big, 8000);   // the page settles first
@@ -19475,7 +19476,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
       }
       const G = await J(LIVE + "/grabs"), C = G && G.ok && G.on && !G.off && G.cur, up = C ? C.cards.length - C.got.length : 0; if (!up) return;
       const star = !C.got.some((g) => g.i === 0) && C.cards[0], nm = star ? star.n + (star.par === "gold" ? ", Gold /50" : "") : "";
-      show({ t: me ? "A free card is ready for you" : "Free cards are up for grabs", s: nm ? "⭐ " + nm + (up > 1 ? " and " + (up - 1) + " more." : ".") : up === 1 ? "1 card is up." : up + " cards are up.", b: "🎁 Claim", u: "https://smallball.club/grab/" });
+      show({ t: me ? "A free card is ready" : "Free cards are up for grabs", s: nm ? "⭐ " + nm + (up > 1 ? " and " + (up - 1) + " more." : ".") : up === 1 ? "1 card is up." : up + " cards are up.", b: "🎁 Claim", u: "https://smallball.club/grab/" });
     }
     function show(o) {
       if (!due() || quiet() || !document.body || popBusy() || !popTurn("cardfree")) return;   // the next look tries again
