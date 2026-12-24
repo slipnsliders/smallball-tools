@@ -87,13 +87,12 @@ else {
   ok(lg.every((o) => o.ok && o.pack.length >= 12 && o.pack.filter((c) => !c.kind).every((c) => c.club.t === 33472) && o.elf && o.elf.cards.length === 3), "the same club 2 more times: fresh packs, 3 elf men in each (holos " + [x1, ...lg].map((o) => o.pack.find((c) => c.par === "holo").n).join(" · ") + ")");
   const HELD = lg[1].held || (await go({ do: "me", email: "x", k: "good" })).held, mine3 = [x1, ...lg].flatMap((o) => o.pack.filter((c) => !c.kind).map((c) => String(c.id)));
   ok(HELD && HELD.t === "33472" && HELD.men.length === 3 && HELD.men.every((m) => !mine3.includes(m)), "🧩 3 held-back men of my best club never come in my own packs (" + (HELD && HELD.men.join(",")) + ")");
-  ok(!(await go({ do: "xmas", email: "x", k: "good", club: "33472" })).ok, "a 4th own-club pack is refused");
   const gv = await go({ do: "me", email: "x", k: "good" }), G = gv.guests || [];
   ok(G.length >= 4 && G.every((g) => g.t !== 33472 && g.n) && G.some((g) => g.why === "fun"), "🤝 a short list of other clubs (" + G.map((g) => g.n + "/" + g.why).join(", ") + ")");
   ok(!(await go({ do: "xmas", email: "x", k: "good", guest: "1" })).ok, "only clubs from my list");
-  lg.push(await go({ do: "xmas", email: "x", k: "good", guest: String(G[0].t) }), await go({ do: "xmas", email: "x", k: "good", guest: String(G[1].t) }));
+  lg.push(await go({ do: "xmas", email: "x", k: "good", guest: String(G[0].t) }), await go({ do: "xmas", email: "x", k: "good", mix: 1, club: "33472", guest: String(G[1].t) }));
   { const gp = lg[2], ms = gp.pack.filter((c) => c.miss); ok(gp.ok && gp.pack[0].club.t === G[0].t && !gp.elf && ms.length === 3 && ms.every((c) => c.club.t === 33472 && HELD.men.includes(String(c.id))) && gp.pack.at(-1).par === "holo" && gp.pack.at(-1).club.t === G[0].t, "other-club pack: their men + my 3 held-back men, no elves (" + (gp.error || ms.map((c) => c.n).join(", ")) + ")"); }
-  ok(lg[3].ok && Object.keys(lg[3].xmas).length === 5, "2nd other-club pack, 5 in all");
+  { const mx = lg[3], men = (mx.pack || []).filter((c) => !c.kind && !c.miss); ok(mx.ok && Object.keys(mx.xmas).length === 5 && men.some((c) => c.club.t === 33472) && men.some((c) => c.club.t === G[1].t) && (mx.elf ? mx.elf.cards.length : 0) <= 1 && (mx.elf ? mx.elf.cards : []).every((c) => c.club.t === 33472), "🎛 a mix pack: half my club, half a rival, at most 1 elf (" + (mx.error || men.map((c) => c.club.n).join(", ")) + ")"); }
   ok(lg[3].pack.some((c) => c.par === "star") && lg[3].star === 1 && lg[3].pack.find((c) => c.par === "star").club.t === 33472, "5th pack ends with the 🌟 Christmas Star, from my own club");
   ok(!(await go({ do: "xmas", email: "x", k: "good", guest: String(G[2].t) })).ok, "no 6th pack");
   ok(lg[2].pack.every((c) => c.par !== "star"), "no star before the 5th");
@@ -108,9 +107,9 @@ else {
     ok(!(await go({ do: "hill", email: "x", k: "hill" })).ok, "one Hill pack each");
     ok(!(await go({ do: "hill", email: "x", k: "hill2" })).ok, "a second email can't rip the same Hill club's pack"); }
   { // 1 own pack + 4 from other clubs (Benton, Dec 22), mostly opponents the person plays a lot
-    const L4 = []; for (const c of ["8897", "33472", "8897"]) L4.push(await go({ do: "xmas", email: "x", k: "hill", club: c }));
-    const hg = (await go({ do: "me", email: "x", k: "hill" })).guests; L4.push(await go({ do: "xmas", email: "x", k: "hill", guest: String(hg[0].t) }), await go({ do: "xmas", email: "x", k: "hill", guest: String(hg[1].t) }));
-    ok(L4.every((o) => o.ok) && L4.slice(0, 3).every((o) => [8897, 33472].includes(o.pack.find((c) => !c.kind).club.t)) && !(await go({ do: "xmas", email: "x", k: "hill", club: "8897" })).ok && L4[4].pack.some((c) => c.par === "star"), "3 packs of my clubs (two clubs, mixed) + 2 from my list, Star on the 5th (" + L4.map((o) => o.error || o.pack[0].club.n).join(" · ") + ")");
+    const L4 = []; for (const c of ["8897", "33472", "8897", "33472"]) L4.push(await go({ do: "xmas", email: "x", k: "hill", club: c }));
+    const hg = (await go({ do: "me", email: "x", k: "hill" })).guests; L4.push(await go({ do: "xmas", email: "x", k: "hill", guest: String(hg[0].t) }));
+    ok(L4.every((o) => o.ok) && L4.slice(0, 4).every((o) => [8897, 33472].includes(o.pack.find((c) => !c.kind).club.t)) && !(await go({ do: "xmas", email: "x", k: "hill", club: "8897" })).ok && L4[4].pack.some((c) => c.par === "star"), "4 packs of my own teams (two clubs) + a rival's, any order, Star on the 5th (" + L4.map((o) => o.error || o.pack[0].club.n).join(" · ") + ")");
     ok(!(await go({ do: "xmas", email: "x", k: "hill2", club: "1" })).ok, "only your own clubs");
   }
   if (TI) { const tv = await go({ do: "me", email: "x", k: "tour" }), T = (tv.minis || []).find((x) => x.slug === TI.slug);
