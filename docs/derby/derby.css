@@ -19,3 +19,4 @@
 #face{display:block;margin:0 auto 10px;width:112px;height:112px;image-rendering:pixelated;border-radius:14px;background:#3f8f4c}.look>div{flex-wrap:wrap}
 .box .dname{margin:0;font-weight:700}
 @media (max-height:640px) and (max-aspect-ratio:1/1),(max-height:520px){.dname,#soon{display:none}}
+@media (max-height:640px) and (max-aspect-ratio:1/1){.sports{gap:4px;margin-bottom:4px}.sports button{padding:2px;border-radius:10px;min-height:36px}.ctl{padding-top:4px}#play{min-height:50px}.sports button,.sports small{line-height:1.25}#title{margin:2px 0 4px;font-size:26px}.view{min-height:54px}}
