@@ -1945,7 +1945,10 @@ async function cardsRoute(req, env) {
     if (pit && cat && rnd() < CARDS_BAT_P) pulled.splice(Math.max(0, pulled.length - 1), 0, { kind: 'bat', id: 'CM-' + t, n: 'Cookies & Milk', p: freeze(pit, '', 'xmas'), c: freeze(cat, '', 'xmas'), club, ed: 'xmas', season: CARDS_SEASON, at: new Date(now).toISOString() });
     // the limited cards this pack might get, then every number in one Tournament Central call
     const ok1 = 'cards:one:' + CARDS_SEASON + ':' + t;   // each club has exactly one 1 of 1, and the first lucky pack gets it
-    const wantH = rnd() < CARDS_HAWT_P, want1 = rnd() < CARDS_ONE_P && !(await kv.get(ok1)), wantS = opened + 1 >= CARDS_XMAS_N && !B.star, wantQ = !B.santa && rnd() < CARDS_SANTA_P;
+    // 🎯 everyone gets at least one 1 of 1 (Benton, Dec 24: "Each person needs to get at least 1"): your 5th Christmas pack
+    // always has one if the first four didn't. Gift 1 of 1s and the Super Hot Dog Refractor don't count (B.one1 is set only here).
+    const one1Taken = await kv.get(ok1), need1 = !B.one1 && opened + 1 >= CARDS_XMAS_N;
+    const wantH = rnd() < CARDS_HAWT_P, want1 = (need1 || rnd() < CARDS_ONE_P) && !one1Taken, wantS = opened + 1 >= CARDS_XMAS_N && !B.star, wantQ = !B.santa && rnd() < CARDS_SANTA_P;
     let dtFor = 0; if (!B.dt) for (const c of mine) { const h = (await hx('dtgift|' + c)).slice(0, 12), i = CARDS_DT_FOR.findIndex((L) => L.includes(h)); if (i >= 0) { dtFor = i + 1; break; } }
     const wantL = !B.lefty && rnd() < CARDS_LEFTY_P, wantP = !B.park && rnd() < CARDS_PARK_P;
     const wantD = !B.dt && (dtFor || (CARDS_DT_RANDOM > 0 && now >= CARDS_XMAS + CARDS_DT_AFTER && rnd() < CARDS_DT_P));
@@ -1953,7 +1956,13 @@ async function cardsRoute(req, env) {
     const asks = [{ k: 'mint:' + CARDS_SEASON, n: pulled.length + (wantS ? 1 : 0) + (wantQ ? 1 : 0) + (wantD ? 1 : 0) + (wantL ? 1 : 0) + (wantP ? 1 : 0) + (wantG ? 1 : 0) }];
     if (wantG) asks.push({ k: 'glizzy:' + CARDS_SEASON, n: 1, max: 1, w: 'g' });
     if (wantH) asks.push({ k: 'hawt:' + CARDS_SEASON, n: 1, max: CARDS_HAWT_MAX, w: 'h' });
-    if (want1) asks.push({ k: 'onen:' + CARDS_SEASON + ':' + t, n: 1, max: 1, floor: 0, mirror: false, w: '1' });
+    // the club's 1 of 1 is already gone: the guarantee's man's own 1 of 1 rides the same call
+    const was1 = String(one1Taken || '').split('|')[1] || '', h0 = pulled.find((c) => c.par === 'holo');
+    // a man has at most one 1 of 1 of any kind: the club's 1 of 1 also takes his own counter (onem), picked before the call
+    const c1men = pulled.filter((c) => !c.kind && !c.elf && !c.miss && c !== h0 && c.id && String(c.club.t) === t), oc1 = want1 ? c1men[Math.floor(rnd() * c1men.length)] : null;
+    const men1 = need1 ? pulled.filter((c) => !c.kind && !c.elf && c !== h0 && c !== oc1 && c.id && String(c.id) !== was1).map((c) => [mine.includes(String(c.club.t)) ? 0 : 1, rnd(), c]).sort((x, y) => x[0] - y[0] || x[1] - y[1]).map((x) => x[2]) : [];   // your own men first: fewer people chase them
+    if (need1 && one1Taken && men1[0]) asks.push({ k: 'onem:' + CARDS_SEASON + ':' + men1[0].id, n: 1, max: 1, floor: 0, mirror: false, w: 'm' });
+    if (want1 && oc1) asks.push({ k: 'onen:' + CARDS_SEASON + ':' + t, n: 1, max: 1, floor: 0, mirror: false, w: '1' }, { k: 'onem:' + CARDS_SEASON + ':' + oc1.id, n: 1, max: 1, floor: 0, mirror: false, w: '1m' });
     if (wantS) asks.push({ k: 'star:' + CARDS_SEASON, n: 1, w: 's' });
     if (wantQ) asks.push({ k: 'santa:' + CARDS_SEASON, n: 1, max: CARDS_SANTA_MAX, w: 'q' });
     if (wantL) asks.push({ k: 'lefty:' + CARDS_SEASON, n: 1, max: CARDS_LEFTY_MAX, w: 'l' });
@@ -1963,7 +1972,33 @@ async function cardsRoute(req, env) {
     const holoCard = pulled.find((c) => c.par === 'holo');
     if (num('g')) { pulled.splice(pulled.indexOf(holoCard), 0, Object.assign({}, CARDS_GLIZZY, { ed: 'xmas', club: { t: 0, n: 'SmallBall', st: 0 }, at: new Date(now).toISOString() })); B.glizzy = now; }
     if (num('h')) Object.assign(holoCard, { par: 'hawt', hawtNo: num('h'), hawtOf: CARDS_HAWT_MAX });
-    if (num('1')) { const men = pulled.filter((c) => !c.kind && !c.elf && !c.miss && c !== holoCard && String(c.club.t) === t), c = men[Math.floor(rnd() * men.length)]; if (c) c.par = 'one'; if (c) delete c.serial; await kv.put(ok1, id + '|' + c.id).catch(() => {}); }
+    if (num('1')) {
+      let c = num('1m') ? oc1 : null;
+      if (!c) for (const x of c1men.filter((x) => x !== oc1 && !(men1[0] === x && num('m')))) { if (await take('onem:' + CARDS_SEASON + ':' + x.id, 1, 1, 0, false)) { c = x; break; } }   // rare: he already has his own
+      if (c) { c.par = 'one'; delete c.serial; B.one1 = now; await kv.put(ok1, id + '|' + c.id).catch(() => {}); }
+    }
+    // the club's 1 of 1 is already out: the guarantee gives the man's own Christmas 1 of 1 instead. Each man has only one of those
+    // ever (counter onem:<season>:<man>, max 1), and never the man who already is his club's 1 of 1. If Tournament Central is busy
+    // the take falls back to "yours", so a busy moment never costs the guarantee.
+    let extra1 = null; if (need1 && !B.one1) {
+      const m1 = (c) => { c.par = 'one'; c.oneK = 'man'; delete c.serial; B.one1 = now; };
+      if (num('m') && men1[0].par !== 'one') m1(men1[0]);
+      else for (const c of men1.slice(one1Taken ? 1 : 0)) { if (await take('onem:' + CARDS_SEASON + ':' + c.id, 1, 1, 0, false)) { m1(c); break; } }   // rare: lost a race
+      // still none (every man in a much-ripped rival pack is out): one of YOUR men joins the pack as his own 1 of 1,
+      // then a man from your list of rival clubs, then from any club (a cap on tries keeps a rush light)
+      const IX = await getJson('cards/packs/' + CARDS_SEASON + '/index.json'), anyC = ((IX && IX.c) || []).map((c) => String(c[0])).map((c) => [rnd(), c]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+      const tryC = [...new Set([...mine, ...(B.gopt || []).map((g) => String(g.t || g)), ...anyC])]; let tries = 0;
+      for (let i = 0; !B.one1 && i < tryC.length && tries < 40; i++) {
+        const MP = await getJson('cards/packs/' + CARDS_SEASON + '/' + tryC[i] + '.json'); if (!MP || !MP.men) continue;
+        const mc = { t: MP.club.t, n: MP.club.n, st: MP.club.st }; if (MP.club.hat != null) { mc.hat = MP.club.hat; mc.uni = MP.club.uni; }
+        for (const m of MP.men.filter((m) => m.id && String(m.id) !== was1).map((m) => [rnd(), m]).sort((x, y) => x[0] - y[0]).slice(0, i < mine.length ? 30 : 3).map((x) => x[1])) {
+          if (++tries > 40) break;
+          if (!(await take('onem:' + CARDS_SEASON + ':' + m.id, 1, 1, 0, false))) continue;
+          const c = Object.assign(freeze(m, '', 'xmas'), { club: mc, season: CARDS_SEASON, at: new Date(now).toISOString(), mint: (await take('mint:' + CARDS_SEASON, 1)) });
+          m1(c); extra1 = c; break;
+        }
+      }
+    }
     // 🌟 the super mega hit: rip all 5 packs and the 5th ends with your Christmas Star, your best man (your first club's holo)
     // in the Christmas Star frame, numbered in the order the stars were pulled. One per person.
     if (wantS) {
@@ -1980,6 +2015,7 @@ async function cardsRoute(req, env) {
     if (num('l')) { const nL = num('l'); B.lefty = { no: nL, at: now }; pulled.push({ kind: 'gift', g: 'lefty', id: 'SQL-' + nL, n: 'Lefty Santa Small', leftyNo: nL, of: CARDS_LEFTY_MAX, club, ed: 'xmas', season: CARDS_SEASON, at: iso }); }
     if (num('p')) { const nP = num('p'); B.park = { no: nP, at: now }; pulled.push({ kind: 'gift', g: 'park', id: 'SP-' + nP, n: 'Stadium', parkNo: nP, of: CARDS_PARK_MAX, club, ed: 'xmas', season: CARDS_SEASON, at: iso }); }
     pulled.forEach((c, i) => { c.mint = got[0] + i; });   // a Santa that didn't come leaves one serial unused
+    if (extra1) pulled.splice(Math.max(0, pulled.indexOf(holoCard)), 0, extra1);   // the guarantee's own man, with his own serial
     await cardsPlace(kv, id, B, pulled, now); B.cards.push(...pulled); { let k = t, i = 1; while (B.xmas[k]) k = t + '~' + (++i); B.xmas[k] = b.lg ? -now : now; } if (b.lg || b.mixG) { const gone = String(b.mixG || t); B.gopt = (B.gopt || []).filter((o) => String(o.t) !== gone); } if (b.mixG) { B.xmix = B.xmix || {}; B.xmix[opened + 1] = b.mixG; } await save(); await reg(pulled, (b.lg ? 'league:' : 'xmas:') + t + '#' + (opened + 1));
     return out(Object.assign({ ok: true, pack: pulled, ...(elf.length ? { elf: { cards: elf, sig: await cardsElfSig(env, id, elf) } } : {}), opp: b.opp ? 1 : 0, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
   }
