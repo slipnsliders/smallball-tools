@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9C%3C/text%3E%3C/svg%3E">
+<title>Add to the timeline · Unofficial Timeline of SmallBall</title>
+<meta name="description" content="Send in a memory, a screenshot, a saved forum page or a date for the Unofficial Timeline of SmallBall.">
+<meta property="og:title" content="Add to the timeline · Unofficial Timeline of SmallBall"><meta property="og:description" content="Send in a memory, a screenshot, a saved forum page or a date for the Unofficial Timeline of SmallBall.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../../assets/site.css"><link rel="stylesheet" href="../lore.css">
+<script src="../../assets/sitebar.js?v=20261224f" defer></script><link rel="stylesheet" href="../../assets/one-style.css?v=1">
+</head>
+<body><div class="wrap">
+<section class="lhero"><h1>Add something</h1><p>Anything that gives context: a memory, a screenshot, a saved forum page, a date. Someone checks every item before it shows.</p><div class="jump"><a href="../">← The timeline</a><a href="#submit">Other ways</a><a href="#your-timeline">Make your own timeline</a></div></section>
+<section class="sec" id="submit"><h2>Other ways to send things</h2>
+<div class="submit">
+<div class="ways">
+<a class="way" href="https://github.com/slipnsliders/smallball-tools/issues/new?template=lore.yml"><span class="ic">📜</span><span><b>Submit a lore artifact</b><span>A short form for a chat log, thread, screenshot, story or a new character. Needs a free GitHub account.</span></span></a>
+<a class="way" href="https://discord.gg/DH6KxXHgR"><span class="ic">💬</span><span><b>Drop it in the Discord</b><span>Post it in chat or DM slipnsliders. Files and screenshots welcome.</span></span></a>
+<a class="way" href="https://www.archives.sbforums.org/phpBB2/index.php"><span class="ic">🏛️</span><span><b>Dig in the old forum archive</b><span>The 2002–2006 forums, kept online by the community. Find a thread, send the link.</span></span></a>
+</div>
+<div>
+<h3>What we're looking for</h3>
+<ul class="wants">
+<li><b>Personal timelines</b>: <a href="#your-timeline" style="color:var(--ink)">build yours</a> and send it in.</li>
+<li><b>Characters</b>: legends, villains, mascots. Who belongs on the wall?</li>
+<li><b>Chat logs</b> from the old chat rooms, saved or screenshotted.</li>
+<li><b>Forum threads</b>: feuds, records, legendary trades, Hammer Wars.</li>
+<li><b>Club histories</b>: First League dynasties, famous rivalries, the oldest clubs.</li>
+<li><b>Screenshots</b> of the old game, the Mall, the loader messages.</li>
+<li><b>Stories.</b> Where were you when footy went down?</li>
+</ul>
+<p class="rule">Lore is about the game and the community. Leave out real names, phone numbers, addresses and anything personal. We'll trim them before anything goes up.</p>
+</div>
+</div></section>
+<section class="sec" id="your-timeline"><h2>Your SmallBall timeline</h2>
+<p class="sub">Everyone who played has a story. Slip'N'Sliders went first. Build yours, send it in, and it gets its own page linked from your character card.</p>
+<div class="yt">
+<a class="ytcard" href="../people/slipnsliders/"><span class="kick">Personal timeline · 2003–2026</span><b>Slip'N'Sliders</b><span>Chat regular, banner maker, tournament host, retired for baseball season, started the Search for Commish, came back to build the ToolKits.</span><span class="go">Read his timeline →</span></a>
+<div class="ytsteps">
+<ol class="steps2">
+<li><b>Copy the prompt below</b> and paste it into Claude (claude.ai). Put your old forum name where it says to.</li>
+<li><b>Add what you remember</b>: clubs and team IDs, clans, chat rooms, titles, tournaments, nicknames.</li>
+<li><b>Check what Claude makes.</b> Fix anything wrong and cut anything you don't want public.</li>
+<li><b>Send it in</b> with the <a href="https://github.com/slipnsliders/smallball-tools/issues/new?template=lore.yml">lore form</a> (pick "Personal timeline") or DM it to slipnsliders on <a href="https://discord.gg/DH6KxXHgR">Discord</a>.</li>
+</ol>
+</div></div>
+<div class="prompt"><div class="ph"><b>The timeline prompt</b><button class="chip" id="copyp" type="button">Copy prompt</button></div>
+<pre id="ptext">I played SmallBall Baseball back in the day as [YOUR FORUM NAME]. Help me build my personal timeline for the SmallBall Lore Vault.
+
+My old forum posts are here:
+https://www.archives.sbforums.org/phpBB2/search.php?search_author=[YOUR FORUM NAME]
+(If you can't open that page, tell me and I'll paste my posts in.)
+
+What else I remember: [clubs and team IDs, clans, chat rooms, titles, tournaments I ran, nicknames, favorite moments]
+
+Please:
+1. Pick the 10 to 20 best moments: firsts, titles, tournaments, clans, big threads, funny moments, comebacks.
+2. Use only what's in my posts, the threads I was in, and what I tell you. Don't make anything up. If a date is a guess, say so.
+3. Keep quotes short (under 15 words) and say who said them.
+4. Leave out real names, emails, phone numbers, addresses, birthdays, and anything about family, health or school.
+5. Give me a short readable version first, then the same thing as JSON in exactly this shape:
+
+{
+  "title": "your forum name",
+  "titleAccent": "your nicknames",
+  "dates": "years you played",
+  "dek": "two sentences that sum up your SmallBall life",
+  "card": {"num": "main club ID", "name": "main club name", "line": "forum ID, titles, other clubs"},
+  "stats": [["number", "what it counts"]],
+  "chapters": [
+    {"date": "Mon D, YYYY", "title": "short headline", "text": "what happened, 1 to 3 sentences", "quotes": [["short quote", "who said it"]], "thread": 12345}
+  ]
+}
+("thread" is the t= number from the archive link, if there is one.)</pre></div>
+<p class="note2">No old forum account? That's fine. Tell Claude what you remember and it'll build the timeline from that.</p>
+</section>
+</div>
+<footer><div class="wrap">The Unofficial Timeline of SmallBall is fan-made. Built from Home Plate News, the SmallBall Library, the old forums and the community's own memories. · <a href="../">The timeline</a> · <a href="../../">SmallBall.Club</a> · <a href="https://discord.gg/DH6KxXHgR">Discord</a></div></footer>
+<script>
+{
+const cp=document.getElementById('copyp');if(cp)cp.addEventListener('click',()=>{const t=document.getElementById('ptext').textContent;const done=()=>{cp.textContent='Copied!';setTimeout(()=>cp.textContent='Copy prompt',1800)};if(navigator.clipboard)navigator.clipboard.writeText(t).then(done).catch(()=>{const r=document.createRange();r.selectNodeContents(document.getElementById('ptext'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);cp.textContent='Selected, press Ctrl+C'});else{const r=document.createRange();r.selectNodeContents(document.getElementById('ptext'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}});
+}
+</script>
+</body></html>
