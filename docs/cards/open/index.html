@@ -81,6 +81,19 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 .binder .cc-in{border-radius:6px}
 .binder .slot .sbk{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);z-index:9;border:0;border-radius:999px;padding:5px 12px;background:#ffe066;color:#1a1030;font:800 12px Inter,sans-serif;box-shadow:0 3px 0 #a24fff;cursor:pointer;white-space:nowrap}.binder .slot .sbk:disabled{background:#7cffcb;box-shadow:none;cursor:default}
 .binder .slot>div{transform-origin:0 0;width:280px;height:402px}
+/* 🎉 the finish, on the stage where the last card was (Benton, Dec 24: "just kinda ends at the last card anti climatically") */
+.sbx-fin{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:520px;padding:0 12px;box-sizing:border-box;animation:sbxFinIn .45s ease-out}
+@keyframes sbxFinIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+.sbx-fin-fan{position:relative;width:300px;height:262px;cursor:zoom-in}
+.sbx-fin-c{position:absolute;left:50%;top:6px;width:174px;height:250px;margin-left:-87px;transition:transform .5s cubic-bezier(.3,1.3,.5,1)}
+.sbx-fin-c>div{width:280px;height:402px;transform-origin:0 0;transform:scale(.6214)}
+.sbx-fin-c.b1{transform:translate(-62px,10px) rotate(-11deg) scale(.86);opacity:.9}.sbx-fin-c.b2{transform:translate(62px,10px) rotate(11deg) scale(.86);opacity:.9}
+.sbx-fin-c.f{z-index:2;filter:drop-shadow(0 0 18px rgba(255,224,102,.55))}
+.sbx-fin-go{font-size:18px;padding:12px 22px;width:100%;max-width:360px}
+.sbx-fin-x{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.sbx-fin-x .btn{font-size:14px;padding:7px 12px;margin:0}
+@media (max-width:520px){.sbx-fin-fan{width:270px;height:236px}.sbx-fin-c{width:156px;height:224px;margin-left:-78px}.sbx-fin-c>div{transform:scale(.5571)}.sbx-fin-c.b1{transform:translate(-56px,8px) rotate(-11deg) scale(.86)}.sbx-fin-c.b2{transform:translate(56px,8px) rotate(11deg) scale(.86)}}
+@media (max-height:420px) and (min-width:560px){.sbx-fin{display:grid;grid-template-columns:auto minmax(0,1fr);max-width:760px;align-items:center}.sbx-fin-fan{grid-row:span 2;width:230px;height:206px}.sbx-fin-c{width:136px;height:196px;margin-left:-68px}.sbx-fin-c>div{transform:scale(.4857)}}
+@media (prefers-reduced-motion: reduce){.sbx-fin{animation:none}}
 .sbx-done{margin:4px auto 10px;max-width:620px;background:#2a1a5c;border:2px solid #ffe066;border-radius:14px;padding:12px 16px;color:#efeaff;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .sbx-done-c{width:168px;height:241px;position:relative;flex:none}.sbx-done-c>div{transform-origin:0 0;transform:scale(.6)}
 .sbx-done-t{flex:1;min-width:220px}.sbx-done-t h3{margin:0 0 4px;font-size:20px;color:#ffe066}.sbx-done-t p{margin:4px 0;font-size:14px}
@@ -391,27 +404,34 @@ function frontDoor() {
   const all = $("#sbxFdAll"); if (all) all.onclick = () => { const x = document.querySelector("#mineX .xm") || $("#mine"); x.scrollIntoView({ behavior: "smooth", block: "start" }); };
 }
 function doneBox() {
-  const box = $("#sbxDone"), cards = GIVEN.filter((m) => m.kind !== "wrap"), best = cards.slice().sort((a, b) => RANK(b) - RANK(a))[0]; if (!best) return;
-  const nx = nextStep(), M = MINE, N = M.xmasN || 5, allX = M.cards.filter((c) => c.ed === "xmas").length, el = GIVEN.some((m) => m.elfin);
-  const extras = [["📸 Show it off", () => $("#share").click()], ["💬 Share in chat", () => $("#chat").click()], el ? ["🧝 Swap with the elves", () => { location.href = "../trade/#team"; }] : ["📒 My binder", () => $("#mine").scrollIntoView({ behavior: "smooth" })]];
+  const cards = GIVEN.filter((m) => m.kind !== "wrap"), top = cards.slice().sort((a, b) => RANK(b) - RANK(a)).slice(0, 3), best = top[0]; if (!best) return;
+  const nx = nextStep(), M = MINE, N = M.xmasN || 5, allX = M.cards.filter((c) => c.ed === "xmas").length, el = GIVEN.some((m) => m.elfin), spot = $("#spot");
+  const book = () => { setTab("binder"); $("#mine").scrollIntoView({ behavior: "smooth", block: "start" }); };
+  const extras = [["📸 Show it off", () => $("#share").click()], ["💬 Share in chat", () => $("#chat").click()], el ? ["🧝 Swap with the elves", () => { location.href = "../trade/#team"; }] : ["📒 See them in my binder", book]];
+  if (el) extras.push(["📒 My binder", book]);
   if (nx.also) extras.unshift(nx.also);
-  box.innerHTML = `<div class="sbx-done-c"><div>${cardHtml(best, best.club || CUR.club)}</div></div><div class="sbx-done-t">` +
-    (nx.end ? `<h3>🎉 That's all ${N} Christmas packs!</h3><p>${allX} Christmas cards in your binder. Best of this pack: <b>${esc(PRETTY(best))}</b>.</p><p>Still coming: a new free card to grab, and the 🎟 <a href="../gifts/" style="color:#ffe066">ticket drawing</a>.</p>`
-      : `<h3>✓ Saved to your binder</h3><p>${cards.length} cards. Best pull: <b>${esc(PRETTY(best))}</b>.</p>`) +
-    (nx.href ? `<a class="btn" href="${nx.href}" target="_top">${nx.t}</a>` : `<button class="btn" type="button" id="sbxNext"${nx.off ? " disabled" : ""}>${nx.t}</button>`) +
-    `<div class="sbx-done-x">${extras.slice(0, 3).map((x, i) => `<button class="btn alt" type="button" data-dx="${i}">${x[0]}</button>`).join("")}</div></div>`;
-  box.hidden = false; smoothIn(box); $("#btns").hidden = true;
-  const nb = $("#sbxNext"); if (nb && nx.go) nb.onclick = () => { box.hidden = true; nx.go(); };
-  box.querySelectorAll("[data-dx]").forEach((b) => b.onclick = () => extras[+b.dataset.dx][1]());
+  const slot = (m, k) => `<div class="sbx-fin-c ${k}"><div>${cardHtml(m, m.club || CUR.club)}</div></div>`;
+  hush($("#cheer")); $("#cheer").hidden = true; $("#rays").classList.remove("hd");
+  $("#msg").textContent = nx.end ? `🎉 That's all ${N} Christmas packs!` : "🎉 Pack done!";
+  $("#sub2").textContent = (nx.end ? `${allX} Christmas cards in your binder. ` : `${cards.length} cards saved to your binder. `) + "Best pull: " + PRETTY(best);
+  spot.innerHTML = `<div class="sbx-fin"><div class="sbx-fin-fan" role="button" tabindex="0" title="See your best pull big" aria-label="See your best pull big">${[top[1] && slot(top[1], "b1"), top[2] && slot(top[2], "b2"), slot(best, "f")].filter(Boolean).join("")}</div>` +
+    (nx.href ? `<a class="btn one-main sbx-fin-go" href="${nx.href}" target="_top">${esc(nx.t)}</a>` : `<button class="btn one-main sbx-fin-go" type="button" id="sbxNext"${nx.off ? " disabled" : ""}>${esc(nx.t)}</button>`) +
+    `<div class="sbx-fin-x">${extras.slice(0, 4).map((x, i) => `<button class="btn alt" type="button" data-dx="${i}">${esc(x[0])}</button>`).join("")}</div></div>`;
+  $("#btns").hidden = true; $("#sbxDone").hidden = true;
+  const fan = spot.querySelector(".sbx-fin-fan"); fan.onclick = () => bigCard(best, best.club || CUR.club); fan.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fan.click(); } };
+  // next: a Christmas pack is a choice (own, rival or mix), so the pack tiles come back right here; any other pack just opens
+  const nb = $("#sbxNext"); if (nb && nx.go) nb.onclick = () => { if (/Christmas pack/.test(nx.t)) { FD_IDLE = true; frontDoor(); } else { const o = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = () => {}; try { nx.go(); } finally { Element.prototype.scrollIntoView = o; } } const st = $("#stage").getBoundingClientRect(); if (st.top < 0) scrollBy({ top: st.top - 10, behavior: "smooth" }); };
+  spot.querySelectorAll("[data-dx]").forEach((b) => b.onclick = () => extras[+b.dataset.dx][1]());
+  const mt = $("#msg").getBoundingClientRect().top - 12, fb = spot.querySelector(".sbx-fin").getBoundingClientRect().bottom; if (mt < 0 || fb > innerHeight - 70) scrollBy({ top: mt, behavior: "smooth" });   // the whole finish in view, above a phone's bottom bar
 }
 function finish() {
   OPENING = false; unseal();
   tellSbsn(); if (window.IN_RIPS && GIVEN && !PRACTICE) parent.postMessage({ sbRip: "done" }, location.origin);   // the dashboard looks for the pack in its feed
   $("#btns").hidden = false; keepBox(); $("#chat").hidden = !GIVEN; $("#again").hidden = !!GIVEN;
-  if (GIVEN && MINE) { try { doneBox(); } catch (_) { } }
   const g = PULLS.filter((m) => m.par === "gold").length, rf = PULLS.filter((m) => m.par === "ref").length, hd = PULLS.filter((m) => m.par === "dog").length;
   if (PULLS.length === 1 && PULLS[0].g === "tk") { $("#sub2").textContent = PULLS[0].n + ": redeem it or regift it in My binder below."; return; }
   $("#sub2").textContent = `Your pulls: ${PULLS.length} cards` + (PULLS.some((m) => m.par === "holo" || m.par === "star" || m.par === "hawt" || m.kind === "leg") ? " · 1 holo" : "") + (g ? ` · ${g} Gold` : "") + (rf ? ` · ${rf} Refractor${rf > 1 ? "s" : ""}` : "") + (hd ? ` · ${hd} Hot Dog${hd > 1 ? "s" : ""}` : "") + ". They're in the binder below.";
+  if (GIVEN && MINE) { try { doneBox(); } catch (e) { console.warn("finish", e); } }
   if (GIVEN && GIVEN.some((m) => m.elfin || m.kind === "wrap")) { const E = GIVEN.filter((m) => m.elfin), w = GIVEN.filter((m) => m.kind === "wrap").length, k = $("#keep"); k.hidden = false;
     k.innerHTML = `<b>🧝 The SmallBall elves mixed up the packs!</b>${E.map((m) => `<div style="margin-top:6px">${esc(m.elfin.who)} has your <b>${esc(m.elfin.ln)}</b>. You have their <b>${esc(m.n)}</b>.</div>`).join("")}${w ? `<div style="margin-top:6px">${w} of your men ${w > 1 ? "are" : "is"} still wrapped until another owner rips.</div>` : ""}<div class="sm" style="margin:6px 0">Swap back, or keep them!</div><a class="btn" href="../trade/#team">Ask for my men back</a>`; }
 }
