@@ -113,7 +113,7 @@ details{border-top:1px solid var(--line);padding:9px 0}details:first-of-type{bor
   function title(c) { return '<b>' + esc(c.what) + '</b> <span class="muted">' + esc(c.why || 'Gift') + (c.tour ? ' · ' + esc(c.tour) : '') + '</span>'; }
   var ST = { sent: ['✓ Sent', 'g'], kept: ['🏦 Kept in the Vault', 'g'], send: ['📬 To send', 'y'], wait: ['⏳ Waiting for them', ''], paid: ['✓ Paid', 'g'], none: ['No prize', ''], open: ['Not settled', ''] };
   function tag(s) { return '<span class="tag ' + ST[s][1] + '">' + ST[s][0] + '</span>'; }
-  function warn(c) { var r = c.red; if (r.regift) return '<br><b class="err">They passed it on. Check with ' + esc(who(c.club, c.clubName)) + ' first.</b>'; var a = byClub[r.to], b = byClub[c.club]; if (r.to === c.club || (a && b && a.o.k === b.o.k)) return ''; return '<br><b class="err">⚠ Not the club that won it, and not the same owner on record. Check with the winner before you send.</b>'; }
+  function warn(c) { var r = c.red; if (r.regift) return '<br><b class="err">They passed it on. Check with ' + esc(who(c.club, c.clubName)) + ' first.</b>'; var a = byClub[r.to], b = byClub[c.club]; if (r.to === c.club || (a && b && a.o.k === b.o.k)) return ''; return '<br>' + (r.gift ? '🎁 They chose to gift it. ' : '') + '<b class="err">⚠ Not the club that won it, and not the same owner on record. Check with the winner before you send.</b>'; }
   function dest(r) { return r.regift === 'pick' ? '<b class="to">' + esc(r.who) + '</b> (their pick)' : r.regift ? 'a random owner <button class="btn s" data-dtr>🎲 Pick one</button> <span></span>' : '<b class="to">' + esc(who(r.to)) + '</b> ' + teamLink(r.to); }
   function sendRow(c) {
     var x = c.tid && LOG.find(function (l) { return l.id === c.tid; });

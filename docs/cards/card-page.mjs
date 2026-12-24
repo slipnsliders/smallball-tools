@@ -65,9 +65,10 @@ const act = (href, t, cls = "") => `<a class="cvw-b ${cls}" href="${esc(href)}">
 export async function openCard(m, opt = {}) {
   const me = (X = { m, id: tradeId(m), opt, st: opt.st || null, flip: false, all: false }), club = m.club || {}, sp = !!m.kind;
   dlg(); D.innerHTML = `<button type="button" class="cvw-x" data-cv="x" aria-label="Close">✕</button><div class="cvw-g"><div class="cvw-l"><button type="button" class="cvw-cd" data-cv="flip" aria-label="Flip the card"><span></span></button><p class="cvw-s" style="margin:10px 0 0">Tap the card to flip it</p></div>
-    <div><h2 id="cvw-n">${m.kind === "wrap" ? "🧝 Still wrapped" : esc(PRETTY(m))}</h2><p>${m.kind === "wrap" ? "The elves are swapping this one." : esc([sp ? m.set || "" : club.n, m.mint ? "card #" + String(m.mint).padStart(4, "0") : "", sp ? m.when || "" : m.pos || ""].filter(Boolean).join(" · "))}</p><div class="cvw-p"></div><div class="cvw-r cvw-q"></div><div class="cvw-r cvw-o" style="margin-top:12px"></div><div class="cvw-e" role="status"></div><div class="cvw-m"></div><div class="cvw-c"></div><div class="cvw-hh"></div><div class="cvw-tt"></div></div></div>`;
+    <div><h2 id="cvw-n">${m.kind === "wrap" ? "🧝 Still wrapped" : esc(PRETTY(m))}</h2><p>${m.kind === "wrap" ? "The elves are swapping this one." : esc([sp ? m.set || "" : club.n, m.mint ? "card #" + String(m.mint).padStart(4, "0") : "", sp ? m.when || "" : m.pos || ""].filter(Boolean).join(" · "))}</p><div class="cvw-p"></div><div class="cvw-tk"></div><div class="cvw-r cvw-q"></div><div class="cvw-r cvw-o" style="margin-top:12px"></div><div class="cvw-e" role="status"></div><div class="cvw-m"></div><div class="cvw-c"></div><div class="cvw-hh"></div><div class="cvw-tt"></div></div></div>`;
   flip(true); options(); body(); if (!D.open) D.showModal(); D.scrollTop = 0; $(".cvw-x").focus({ preventScroll: true });
   if (opt.extra) opt.extra($(".cvw-m"));
+  if (m.kind === "gift") import("./tickets.mjs?v=1").then((T) => { if (X === me) T.cardPanel($(".cvw-tk"), m, Object.assign({ mine: opt.mine }, opt.ticket)); }).catch(() => {});   // 🎟 a real ticket of yours: send it, gift it or keep it for later
   account().then((a) => { if (X === me) { me.acc = a; options(); talk(); } });
   if (canWant(m)) holders(m).then((H) => { if (X === me) { me.H = H; copies(); } });
   if (me.id && !me.st) again(me);

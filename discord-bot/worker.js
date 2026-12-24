@@ -160,11 +160,11 @@ export default {
     if (url.pathname === '/cards/trade') return cardsTradeRoute(req, env);   // 🔁 the card trading ledger (sbsn-live /trade): word check + the permanent card record (service binding only)
     if (url.pathname === '/cards/party') return cardsPartyRoute(req, env);
     if (url.pathname === '/cards/seen') return cardsSeenRoute(req, env);   // 👀 how many browsers looked at the card pages (a random id per browser, nothing personal)   // 🎄 has Slip started the rip party?
-    if (url.pathname === '/cards') return cardsRoute(req, env);   // 🃏 Collector Cards: each person's saved cards (kept holos, 🎄 Christmas packs)
+    if (url.pathname === '/cards') return cardsRoute(req, env, ctx);   // 🃏 Collector Cards: each person's saved cards (kept holos, 🎄 Christmas packs)
     if (url.pathname === '/fantasy' || url.pathname === '/fantasy/daily') return fantasyRoute(req, env);   // 🏆 SmallBall Fantasy rosters (website pick page; GET = public rosters for the scoring robot)
     if (url.pathname === '/grownup') return grownRoute(req, env);   // 🌙 Grown-Up Time flagged betting list (Club Kit sends on/off; Slip's Bookie page reads it with the admin key)
     if (url.pathname === '/vault') return vaultRoute(req, env);   // 📖 the Prize Vault's public record: who each ticket went to
-    if (url.pathname === '/prize') return prizeRoute(req, env);   // 🎁 the prize link a winner gets (smallball.club/prize/#code): send it to a club, or keep it in the Vault
+    if (url.pathname === '/prize') return prizeRoute(req, env, ctx);   // 🎁 the prize link a winner gets (smallball.club/prize/#code): send it to a club, or keep it in the Vault
     if (url.pathname === '/cards/fix') return cardsFixRoute(req, env);   // ✏️ Collector Cards: request a change or correction to an owner card (list with the admin key)
     if (url.pathname === '/history') return historyRoute(req, env);   // 🧬 Team History: owners confirm, fix and add stories (review with the admin key)
     if (url.pathname === '/timeline' || url.pathname.indexOf('/timeline/') === 0) return timelineRoute(req, env, ctx, url);   // 🧵 the Unofficial Timeline: what people send in, sorted by Claude, checked by Slip and super users
@@ -1529,6 +1529,13 @@ async function tkAnswer(env, kv, T, red) {
   if (red.vault) { T.kept = red.at; await put('cards:tk:' + T.id, JSON.stringify(T)); }
   return true;
 }
+// 📲 tell Slip a real ticket is waiting to be sent (Benton, Dec 24: he had to open the manager to find out). Goes to the one SB Alerts address
+// that gets the stream alerts (KV sbsn:watch, turned on at smallball.club/cards/fixes/), by email if no phone takes it. Never holds up the answer.
+function tkTell(env, ctx, what, red, from) {
+  const to = red.vault ? 'They left it in the Prize Vault. Nothing to send.' : (red.regift ? (red.who ? 'Gift for ' + red.who : 'Gift for a random owner') : (red.gift ? 'Gift for club #' : 'Send it to club #') + red.to) + '. Tap to open your send list.';
+  const p = sbsnTell(env, '🎟 ' + (red.vault ? 'Left in the Vault: ' : 'Ticket to send: ') + what, (from ? from + '. ' : '') + to, 'ticket', null, { url: 'https://smallball.club/vault/admin/', tag: 'ticket-' + red.at, from: 'SmallBall Prize Vault' }).catch(() => {});
+  if (ctx && ctx.waitUntil) ctx.waitUntil(p); return p;
+}
 const tkJson = async (kv, k) => { try { return JSON.parse((await kv.get(k)) || 'null'); } catch (e) { return null; } };
 const tkOpen = async (kv) => { const L = await tkJson(kv, 'cards:tki'); return Array.isArray(L) ? L : []; };
 const tkCard = (T, at) => ({ kind: 'gift', g: 'tk', id: 'TK-' + T.id, tkid: T.id, n: T.what, src: T.src === 'hill' ? 'tour' : T.src, why: T.why || '', tour: T.tour || '', by: T.by || '', club: { t: Number(T.club), n: T.clubName || 'Club ' + T.club, st: 0 }, ed: T.src === 'xmas' ? 'xmas' : 'gift', season: CARDS_SEASON, at });
@@ -1627,15 +1634,16 @@ async function cardsTourFill(kv, id, B) {
 // what the card record keeps of each card: enough to tell it apart and know what it was, without the stat lines
 const cardSlim = (c) => { const o = {}; for (const k of ['mint', 'kind', 'id', 'n', 'pos', 'par', 'ed', 'set', 'no', 'rare', 'serial', 'hawtNo', 'starNo', 'santaNo', 'dtNo', 'leftyNo', 'parkNo', 'vis', 'rc', 'nw', 'season', 'at']) if (c && c[k] != null && c[k] !== '') o[k] = c[k]; if (c && ['dt', 'lefty', 'park', 'tk'].includes(c.g)) o.g = c.g;
   if (c && c.club) o.club = c.club.t; if (c && c.p) o.p = c.p.id; if (c && c.c && c.kind === 'bat') o.c = c.c.id; return o; };
-async function cardsRoute(req, env) {
+async function cardsRoute(req, env, ctx) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
   const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
   const kv = clanKV(env); if (!kv) return out({ ok: false, error: 'Storage isn\'t connected to the bot yet.' }, 503);
   const read = async (id) => { try { return JSON.parse((await kv.get('cards:' + id)) || 'null') || { cards: [], kept: {}, xmas: {} }; } catch (e) { return { cards: [], kept: {}, xmas: {} }; } };
+  const noWho = (S) => (S && S.red && S.red.who ? Object.assign({}, S, { red: Object.assign({}, S.red, { who: 'another owner' }) }) : S);   // a shared binder never shows who a ticket was gifted to
   const pub = (B, id) => ({ id, name: B.name || '', held: B.held || null, likes: B.likes || null, drama: B.drama || null, opt: B.opt ? 1 : 0, fbp: B.fbp || [], career: B.career || {}, careerDay: CARDS_CAREER_DAY, spk: B.spk || {}, spkS: CARDS_SPK.s, spkAt: CARDS_SPK.at, cards: B.cards, kept: B.kept, keptm: B.keptm || {}, xmas: B.xmas, star: B.star || 0, legends: B.legends || null, legRe: B.legRe ? 1 : 0, legSet: B.legends && (B.legends.set || B.legSetRe) ? 1 : 0, hillRe: B.hill && !B.hill.v2 && !B.hillRe ? 1 : 0, santa: B.santa || null, dt: B.dt || null, lefty: B.lefty || null, park: B.park || null, tk: B.tk || {}, qt: CARDS_QT });
   const url = new URL(req.url);
-  if (req.method === 'GET') { const id = String(url.searchParams.get('id') || '').replace(/[^0-9a-f]/g, '').slice(0, 12); if (!id) return out({ ok: false, error: 'Which binder?' }, 400); const B0 = await read(id); if (await cardsTourFill(kv, id, B0).catch(() => false)) await kv.put('cards:' + id, JSON.stringify(B0)).catch(() => {}); return out(Object.assign({ ok: true }, pub(B0, id), await cardsRoom(kv, id, B0)), 200, { 'cache-control': 'public, max-age=60' }); }
+  if (req.method === 'GET') { const id = String(url.searchParams.get('id') || '').replace(/[^0-9a-f]/g, '').slice(0, 12); if (!id) return out({ ok: false, error: 'Which binder?' }, 400); const B0 = await read(id); if (await cardsTourFill(kv, id, B0).catch(() => false)) await kv.put('cards:' + id, JSON.stringify(B0)).catch(() => {}); const P0 = pub(B0, id); for (const g of Object.keys(CARDS_PRIZE)) P0[g] = noWho(P0[g]); P0.tk = Object.fromEntries(Object.entries(P0.tk).map(([k, S]) => [k, noWho(S)])); return out(Object.assign({ ok: true }, P0, await cardsRoom(kv, id, B0)), 200, { 'cache-control': 'public, max-age=60' }); }
   if (req.method !== 'POST') return out({ ok: false, error: 'GET or POST only.' }, 405);
   const b = await req.json().catch(() => ({}));
   // 600 an hour per address (was 120): phones on the same carrier can share one address, and a party night is ~15 taps each
@@ -1726,6 +1734,10 @@ async function cardsRoute(req, env) {
     let ch = false;
     for (const [tid, S] of Object.entries(B.tk || {})) { const R = await tkJson(kv, 'cards:tkr:' + tid); if (!R) continue;
       if (R.open) { if (S.red && S.red.at < R.at) { delete S.red; ch = true; } } else if (!S.red || S.red.at < R.at) { S.red = R; ch = true; } }
+    // "Sent" shows on the card once Slip marks it, and a prize card's own record wins if the binder missed its answer
+    for (const [tid, S] of Object.entries(B.tk || {})) if (S.red && !S.red.vault && !S.sent) { const T = await tkJson(kv, 'cards:tk:' + tid); if (T && T.sent) { S.sent = T.sent; ch = true; } }
+    for (const g of Object.keys(CARDS_PRIZE)) { const S = B[g]; if (!S || (S.red && S.sent)) continue; const R = await tkJson(kv, 'cards:' + g + ':' + CARDS_SEASON + ':r:' + id); if (!R) continue;
+      if (!S.red) { const { id: _i, no: _n, name: _m, sent: _s, ...red } = R; S.red = red; ch = true; } if (R.sent && !S.sent) { S.sent = R.sent; ch = true; } }
     if (ch) await save();
   } catch (e) { }
   // 🎟 ticket cards waiting for one of your clubs. Any trouble here leaves the rest of the sign-in alone; the card is tried again next time.
@@ -1746,10 +1758,11 @@ async function cardsRoute(req, env) {
     if (S.red || await tkRed(kv, tid)) return out({ ok: false, error: 'Already redeemed. Slip will send it.' });
     const vt = b.vault === 1 || b.vault === true, rg = ['random', 'pick'].includes(String(b.regift)) ? String(b.regift) : '', who = String(b.who || '').replace(/[<>]/g, '').trim().slice(0, 60), to = String(b.to || '');
     if (rg === 'pick' && !who) return out({ ok: false, error: 'Type who should get it.' });
-    if (!rg && !vt && !mine.includes(to)) return out({ ok: false, error: 'Pick one of your clubs to send it to.' });
-    const red = Object.assign(vt ? { vault: 1, at: now } : rg ? { regift: rg, who: rg === 'pick' ? who : '', at: now } : { to, at: now }, b.dbl ? { dbl: 1 } : {});
+    const gift = !!b.gift && /^[1-9]\d{0,8}$/.test(to) && !mine.includes(to);   // 🎁 any club, by its number (Benton, Dec 24)
+    if (!rg && !vt && !gift && !mine.includes(to)) return out({ ok: false, error: 'Pick one of your clubs to send it to.' });
+    const red = Object.assign(vt ? { vault: 1, at: now } : rg ? { regift: rg, who: rg === 'pick' ? who : '', at: now } : Object.assign({ to, at: now }, gift ? { gift: 1 } : {}), b.dbl ? { dbl: 1 } : {});
     if (!(await tkAnswer(env, kv, T, Object.assign({ name: B.name || '' }, red)))) return out({ ok: false, error: 'Already redeemed. Slip will send it.' });
-    S.red = red; await save(); return view();
+    S.red = red; await save(); tkTell(env, ctx, T.what, red, B.name || T.clubName || ''); return view();
   }
   // 📦 move a card into the extras box (to make room) or back into the binder (if there's room). Traded-in cards can't be boxed here.
   if (String(b.do) === 'box' || String(b.do) === 'unbox') {
@@ -1982,14 +1995,15 @@ async function cardsRoute(req, env) {
     if (S.red) return out({ ok: false, error: 'Already redeemed. Slip will send it.' });
     const rg = ['random', 'pick'].includes(String(b.regift)) ? String(b.regift) : '', who = String(b.who || '').replace(/[<>]/g, '').trim().slice(0, 60);
     if (rg === 'pick' && !who) return out({ ok: false, error: 'Type who should get it.' });
-    const rc = String(b.to || ''); if (!rg && !mine.includes(rc)) return out({ ok: false, error: 'Pick one of your clubs to send it to.' });
+    const rc = String(b.to || ''), gift = !!b.gift && /^[1-9]\d{0,8}$/.test(rc) && !mine.includes(rc); if (!rg && !gift && !mine.includes(rc)) return out({ ok: false, error: 'Pick one of your clubs to send it to.' });
     const sk = CARDS_QT.includes(String(b.skill)) ? String(b.skill) : ''; if (P.skill && !rg && !sk) return out({ ok: false, error: 'Pick a skill.' });
     // each redemption is its own KV key (cards:<g>:<season>:r:<binder>), so two people redeeming at once can't write over each other
     const kR = 'cards:' + g + ':' + CARDS_SEASON + ':r:' + id; if (await kv.get(kR)) return out({ ok: false, error: 'Already redeemed.' });
-    S.red = rg ? { regift: rg, who: rg === 'pick' ? who : '', at: now } : Object.assign({ to: rc, at: now }, P.skill ? { skill: sk } : {});
+    if (!(await take('rdm:' + g + ':' + CARDS_SEASON + ':' + id, 1, 1, 0, false))) return out({ ok: false, error: 'This one already has an answer. Load the page again to see it, or ask Slip on Discord.' });   // two taps at the same moment: one counts
+    S.red = rg ? { regift: rg, who: rg === 'pick' ? who : '', at: now } : Object.assign({ to: rc, at: now }, gift ? { gift: 1 } : {}, P.skill ? { skill: sk } : {});
     if (b.dbl) S.red.dbl = 1;
-    await save();
-    await kv.put(kR, JSON.stringify(Object.assign({ id, no: S.no, name: B.name || '', at: now }, S.red)));
+    const rv = JSON.stringify(Object.assign({ id, no: S.no, name: B.name || '', at: now }, S.red)); try { await kv.put(kR, rv); } catch (e) { await new Promise((z) => setTimeout(z, 1100)); await kv.put(kR, rv); }   // Slip's list first: if the binder's save fails, the next sign-in copies it back
+    await save(); tkTell(env, ctx, P.n + ' card' + (sk && P.skill ? ' (Quick Train: ' + sk + ')' : ''), S.red, B.name || '');
     return view();
   }
   if (String(b.do) === 'likes') {   // 🔮 "showing them some sample cards with info blocked out and seeing what excites them" (Benton, Dec 24)
@@ -2699,7 +2713,7 @@ async function vaultRoute(req, env) {
 // 🎁 Prize links: smallball.club/prize/#<code>. The code is the only key, so it never shows on a public page or file.
 //   POST /prize { c, do: 'see', peek } → the prize and where it stands (peek = Slip's own look: not counted as opened)
 //   POST /prize { c, do: 'take', to: <club ID> } | { c, do: 'take', vault: 1 }   once; Slip sends the real ticket by hand
-async function prizeRoute(req, env) {
+async function prizeRoute(req, env, ctx) {
   const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...LOGO_CORS, 'content-type': 'application/json', 'cache-control': 'no-store' } });
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
   if (req.method !== 'POST') return out({ ok: false, error: 'POST only.' }, 405);
@@ -2717,6 +2731,7 @@ async function prizeRoute(req, env) {
   if (!o.vault && !to) return out({ ok: false, error: 'Which club should get it?' }, 400);
   if (!(await tkAnswer(env, kv, T, red))) return out({ ok: false, done: 1, error: 'This prize already has an answer.' });
   if (red.vault) await tkAll(kv, T);
+  tkTell(env, ctx, T.what, red, T.clubName || 'Club ' + T.club);
   return show(red);
 }
 // ✏️ Collector Cards change requests (Slip, Dec 22: "Add an option to request changes and correction for owner cards").
@@ -4036,16 +4051,17 @@ const SBSN_DOWN = {
 const SBSN_TW_URL = 'https://www.twitch.tv/smallballsportsnetwork';
 async function sbsnWatchGet(env) { try { return JSON.parse((await clanKV(env).get('sbsn:watch')) || 'null'); } catch (e) { return null; } }
 // → { on, sent, mailed, devices, why }: on = somebody asked for these alerts
-async function sbsnTell(env, title, body, kind, who) {
+async function sbsnTell(env, title, body, kind, who, x = {}) {   // x = { url, tag, from } for something that isn't about the stream
+  const link = x.url || SBSN_TW_URL;
   const W = who || await sbsnWatchGet(env); if (!W || !W.email) return { on: false, sent: 0, mailed: false, devices: 0, why: '' };
   const rec = await pushRec(env, W.email); let r = { sent: 0, fails: [] };
   if (rec && (rec.subs || []).length) {
-    r = await pushSendTo(env, W.email, rec, { title, body, url: SBSN_TW_URL, tag: 'sbsn-' + kind, kind: 's' });
+    r = await pushSendTo(env, W.email, rec, { title, body, url: link, tag: x.tag || 'sbsn-' + kind, kind: 's' });
     rec.log = [{ at: Date.now(), t: r.msg.t, b: r.msg.b, u: r.msg.u, k: 's', p: r.sent ? 1 : 0, f: r.fails[0] || undefined }].concat(rec.log || []).slice(0, 30);
     await pushPut(env, W.email, rec);
   }
   let mailed = false;
-  if (!r.sent && kind !== 'test') mailed = await mailRoute(new Request('https://smallball-bot/mail', { method: 'POST', body: JSON.stringify({ secret: env.SHARED_SECRET, to: W.email, subject: title, text: body + '\n\n' + SBSN_TW_URL, name: 'SBSN stream alert' }) }), env).then((x) => x.ok).catch(() => false);
+  if (!r.sent && kind !== 'test') mailed = await mailRoute(new Request('https://smallball-bot/mail', { method: 'POST', body: JSON.stringify({ secret: env.SHARED_SECRET, to: W.email, subject: title, text: body + '\n\n' + link, name: x.from || 'SBSN stream alert' }) }), env).then((x) => x.ok).catch(() => false);
   return { on: true, sent: r.sent, mailed, devices: ((rec && rec.subs) || []).length, why: r.fails[0] || '' };
 }
 async function sbsnWatchRoute(req, env) {

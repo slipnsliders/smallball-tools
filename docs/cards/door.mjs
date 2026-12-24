@@ -1,6 +1,6 @@
 // 🚪 The live parts of the Collector Cards front door (cards/index.html): what's waiting for you, the numbers on the doors and the newest
 // pulls. Every door is a plain link in the page, so all of them still work if any of this can't be reached.
-import { waiting } from "./waiting.mjs?v=3";
+import { waiting } from "./waiting.mjs?v=5";
 import { RELAY as TRADE } from "./trades.mjs?v=4";
 import { ripFeed, grabFeed, best, cardLine, ago, GIFTS } from "./party/feed.mjs?v=15";
 import { cardHtml, smoothIn, esc } from "./card-view.mjs?v=12";
@@ -37,10 +37,10 @@ async function mine() {
   const W = waiting(M), ok = T && T.ok, offers = ok ? (T.offers || []).filter((o) => o.st === "open" && o.b === T.me).length : 0, cards = ok ? (T.cards || []).length : (M.cards || []).length, li = [];
   if (W.n) li.push(esc(names(W.packs)));
   if (W.next) li.push(`⏳ Next Christmas pack at <b>${clock(W.next)}</b>`);
-  if (W.prizes) li.push(`🎁 <a href="open/#mine"><b>${W.prizes} prize card${W.prizes > 1 ? "s" : ""}</b> to open or redeem</a>`);
+  if (W.prizes) li.push(`🎟 <a href="open/#waiting"><b>${W.prizes} real ticket${W.prizes > 1 ? "s" : ""}</b> to send or gift</a>`);
   if (offers) li.push(`📨 <a href="trade/#offers"><b>${offers} trade offer${offers > 1 ? "s" : ""}</b> to answer</a>`);
   if (W.noClub) li.push('Add your clubs in <a href="../alerts/">SB Alerts</a> to get their packs.');
-  const go = W.n || W.prizes ? ["open/#mine", W.n ? "Rip them now" : "Open it"] : offers ? ["trade/#offers", "See your offers"] : cards ? ["open/#book", "Open my binder"] : ["open/#mine", "Go to my packs"];
+  const go = W.n || W.prizes ? [W.n ? "open/#mine" : "open/#waiting", W.n ? "Rip them now" : "Send or gift it"] : offers ? ["trade/#offers", "See your offers"] : cards ? ["open/#book", "Open my binder"] : ["open/#mine", "Go to my packs"];
   you.innerHTML = `<h2>${W.n ? `${W.n} pack${W.n > 1 ? "s" : ""} ready to rip` : W.prizes || offers ? "Something's waiting for you" : "You're all caught up"}</h2>${li.length ? "<ul>" + li.map((x) => `<li>${x}</li>`).join("") + "</ul>" : "<p>No packs or offers waiting right now.</p>"}<a class="go" href="${go[0]}">${go[1]}</a>`;
   if (W.n === 1) $(".go", you).textContent = "Rip it now";
   if (W.n || W.next) $("#d-rip").textContent = W.n ? `${W.n} ready for you now` : `Next one at ${clock(W.next)}`;

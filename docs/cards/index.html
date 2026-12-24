@@ -211,7 +211,7 @@ function card(c,set){const x=cardIn(c,set);return `<div class="ckw">${c.game?`<a
 // 🏆 what you've collected (the front door's sign-in tells us: door.mjs sends the binder's card numbers), shown as ✓ Got it + "You have X of N" on the Legends set
 let HAVE=null; addEventListener('sbx-have',(e)=>{HAVE=new Set(e.detail||[]);if(D)draw();});
 let WANT=null; import('./want.mjs?v=2').then((m)=>{WANT=m;if(D)draw();}).catch(()=>{});
-let CP=null; import('./card-page.mjs?v=3').then((m)=>{CP=m;}).catch(()=>{});   // 🃏 tap a card: everything about it
+let CP=null; import('./card-page.mjs?v=4').then((m)=>{CP=m;}).catch(()=>{});   // 🃏 tap a card: everything about it
 document.addEventListener('click',e=>{const x=e.target.closest('.ckw .cc');if(!x||!CP||!WANT||e.target.closest('button'))return;e.preventDefault();const s=D.sets.find(y=>y.id===cur),c=s.cards.find(y=>y.no===x.querySelector('.no').textContent);if(c)CP.openCard(WANT.fromSet(c,s));});   // 🙌 "I want this one" under every card
 function cardIn(c,set){
  const sub = set==='legends' ? esc(c.sec||'')+(c.when?' · '+esc(c.when):'') : set==='feedback' ? (c.when===c.tag?'':esc(c.when)) : set==='champs' ? (c.owner?'Owner: '+esc(c.owner):'') : set==='owners' ? esc(c.clubName) : set==='highlights' ? esc(c.clubName)+' · '+esc(c.when) : set==='classics' ? esc(c.when)+' · Season '+esc(c.season) : (set==='today'||set==='duo'||set==='footy'||set==='classic') ? esc(c.clubName) : set==='booth' ? esc(c.when) : '';
@@ -263,7 +263,7 @@ fetch('sets.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{D=d;document.ge
 <label for="cfx-fix">What should it say? <small>(optional)</small></label><input id="cfx-fix" maxlength="300">
 <label for="cfx-who">Your SmallBall name, so we can follow up <small>(optional)</small></label><input id="cfx-who" maxlength="60">
 <div id="cfx-msg" role="status"></div><div class="cfx-row"><button class="cfx-no" type="button" onclick="this.closest('dialog').close()">Cancel</button><button class="cfx-go" type="button" id="cfx-send">Send</button></div></dialog>
-<script type="module" src="door.mjs?v=3"></script>
+<script type="module" src="door.mjs?v=5"></script>
 <script src="seen.js?v=1" data-p="checklist" defer></script>
 <script src="ask.js?v=1" defer></script>
 </body>
