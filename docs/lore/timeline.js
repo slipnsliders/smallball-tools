@@ -29,12 +29,10 @@ const old=location.hash.slice(1);
 const MOVED={characters:'people/',submit:'add/','your-timeline':'add/#your-timeline',slang:'words/#slang',jokes:'words/#jokes',parks:'words/#parks','commish-isms':'words/#commish-isms'};
 if(/^c-/.test(old))location.replace('people/#'+old);else if(MOVED[old])location.replace(MOVED[old]);
 
-function map(){   // the line score: one inning a year, our runs on top and the community's below
-  const last=new Date().getFullYear(),all=ours.concat(theirs.filter(x=>x.y&&!x.on)),grid=el('div','tl-line9');
-  for(let y=1999;y<=last;y++){const L=all.filter(x=>Math.floor(x.y)===y),c=L.filter(x=>x.k).length,h=L.length-c,a=link('','',L.length?'#i-'+L.sort((p,q)=>p.y-q.y)[0].id:'#era-'+(eraOf(y)+1));
-    a.setAttribute('aria-label',y+': '+h+' from history, '+c+' from the community');a.append(el('b','',"'"+String(y).slice(2)),el('i',h?'':'z',h),el('i',c?'':'z',c));grid.append(a)}
-  const key=el('div','tl-key');[['#ffffff','History'],['#facc15','You']].forEach(([c,t])=>{const s=el('span'),b=el('b');b.style.background=c;s.append(b,t);key.append(s)});key.append(el('span','','Zeros need you. Tap a year to jump there.'));
-  $('map').replaceChildren(grid,key);$('map').hidden=false}
+// The bar on top: one tap per era. mark() turns the one you are in gold
+ERAS.forEach((r,i)=>{const a=link('','','#era-'+(i+1));a.append(String(r[1]),el('span','',r[0]));a.setAttribute('aria-label',r[0]+', '+r[1]+(r[2]===r[1]?'':' to '+(r[2]===9999?'today':r[2])));$('bar').append(a)});
+function mark(){let on=-1;document.querySelectorAll('.tl-era').forEach(s=>{if(s.getBoundingClientRect().top<innerHeight*.4)on=s.id.slice(4)-1});[...$('bar').children].forEach((a,i)=>i===on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))}
+$('bar').addEventListener('click',()=>{if(term||kind!=='all'){term=$('q').value='';kind='all';kinds();draw()}});
 
 function media(x,c){
   if(x.m==='img'){const i=el('img');i.src=BOT+'/f/'+x.id;i.alt=x.title;i.loading='lazy';c.append(i)}
@@ -59,7 +57,7 @@ function down(x,b){
 function card(x){
   const com=!!x.k,c=el('article','tl-card'+(com?' c':'')),when=el('time','',x.y?x.date:'No date yet');
   if(com)media(x,c);else{const a=x.u?link('tl-art','',x.u):el('span','tl-art'),i=el('img');i.src='art/'+x.id+'.webp';i.alt='';i.loading='lazy';i.width=1120;i.height=500;i.onerror=()=>a.remove();if(x.u)a.tabIndex=-1;a.setAttribute('aria-hidden','true');a.append(i);c.append(a)}
-  if(x.era===1)c.prepend(when);else c.append(when);if(com)when.before(el('span','tl-tag','From the community'));c.append(el('h3','',x.title));if(x.text)c.append(el('p','',x.text));
+  if(com||!/^\d{4}$/.test(x.date))c.append(when);if(com)when.before(el('span','tl-tag','From the community'));c.append(el('h3','',x.title));if(x.text)c.append(el('p','',x.text));
   if(com)c.append(el('small','',(KIND[x.k]||'Item')+' from '+x.by+(x.ok?'. Checked by '+x.ok+'.':'.')));
   const N=theirs.filter(n=>n.on===x.id);if(N.length){const u=el('ul','tl-notes');N.forEach(n=>{const li=el('li','',n.text+' ');li.append(el('small','',n.by));u.append(li)});c.append(u)}
   const r=el('div','tl-row');if(x.u)r.append(link('','Read the full story',x.u));if(x.p)r.append(btn('','Read the page',b=>words(x,b)));
@@ -67,20 +65,11 @@ function card(x){
   if(r.children.length)c.append(r);return c}
 function pin(node,id){const p=el('div','tl-pin');if(id)p.id='i-'+id;p.append(node);return p}
 const hit=x=>(kind==='all'||(kind==='ours'?!x.k:x.k===kind))&&(!term||[x.title,x.text,x.date,x.by].concat(theirs.filter(n=>n.on===x.id).map(n=>n.text+' '+n.by)).join(' ').toLowerCase().includes(term));
-// Wide screens: cards sit left and right of the seam. Each starts a little below the one before it, and never on top of
-// the last one on its own side.
-const wide=matchMedia('(min-width:761px)'),fit=new ResizeObserver(L=>new Set(L.map(e=>e.target.parentNode)).forEach(lay));
-function lay(ln){if(!ln)return;const P=[...ln.children],end=[0,0];let last=-90,flow=0;
-  P.forEach((p,i)=>{if(!wide.matches){p.style.marginTop='';return}
-    const h=p.offsetHeight,top=Math.max(last+90,end[i%2]);p.style.marginTop=(top-flow)+'px';flow=top+h+18;end[i%2]=top+h+22;last=top});
-  ln.style.paddingBottom=wide.matches?Math.max(28,Math.max(...end)-flow+28)+'px':''}
-wide.addEventListener('change',()=>document.querySelectorAll('.tl-line').forEach(lay));
 function draw(){
-  fit.disconnect();
   const all=ours.concat(theirs.filter(x=>x.y&&!x.on)).filter(hit).sort((a,b)=>a.y-b.y),plain=kind==='all'&&!term,out=[];
   ERAS.forEach((r,i)=>{const L=all.filter(x=>eraOf(x.y)===i);if(!L.length&&!plain)return;
     const s=el('section','tl-era e'+(i+1)),cr=el('div','tl-crowd'),wall=el('div','tl-wall'),ww=el('div','wrap'),w=el('div','wrap'),ln=el('div','tl-line');s.id='era-'+(i+1);wall.style.backgroundColor=r[3];cr.setAttribute('aria-hidden','true');
-    ww.append(el('h2','',r[0]),el('b','',r[1]===r[2]?r[1]:r[1]+' to '+(r[2]===9999?'today':r[2])),el('p','',r[4]));wall.append(ww);L.forEach(x=>{x.era=i+1;ln.append(pin(card(x),x.id))});
+    ww.append(el('h2','',r[0]),el('b','',r[1]===r[2]?r[1]:r[1]+' to '+(r[2]===9999?'today':r[2])),el('p','',r[4]));wall.append(ww);let yr=0;L.forEach(x=>{const y=Math.floor(x.y);if(y!==yr)ln.append(el('h3','tl-year',yr=y));ln.append(pin(card(x),x.id))});
     if(ASK[i]&&plain){const g=el('div','tl-gap');g.append(el('p','',ASK[i]),link('go tl-sm','Tell us','add/'));ln.append(pin(g))}
     w.append(ln);s.append(cr,wall,w);out.push(s)});
   const F=theirs.filter(x=>!x.y&&!x.on&&hit(x));
@@ -89,20 +78,19 @@ function draw(){
       ERAS.forEach((r,i)=>{const b=btn('',r[0]+': '+(v[i]||0),async b=>{if(mine.get(x.id)!=null)return;mine.set(x.id,i);b.setAttribute('aria-pressed','true');const o=await post({do:'vote',id:x.id,e:i});if(o.v){votes[x.id]=o.v;b.textContent=r[0]+': '+o.v[i]}});b.setAttribute('aria-pressed',mine.get(x.id)===i);g.append(b)});c.append(g);w.append(c)});
     s.append(w);out.push(s)}
   if(!out.length){const p=el('p','wrap tl-load','Nothing matches that yet. ');p.append(link('','Add it?','add/'));out.push(p)}
-  $('eras').replaceChildren(...out);document.querySelectorAll('.tl-line').forEach(ln=>{lay(ln);[...ln.children].forEach(p=>fit.observe(p))})}
+  $('eras').replaceChildren(...out);mark()}
 function kinds(){
   const K=[['all','Everything'],['ours','History']].concat(Object.keys(KIND).filter(k=>theirs.some(x=>x.k===k&&!x.on)).map(k=>[k,{memory:'Memories',picture:'Pictures',page:'Forum pages',doc:'Documents',video:'Videos'}[k]]));
   $('kinds').replaceChildren(...(K.length>2?K:[]).map(([k,t])=>{const b=btn('',t,()=>{kind=k;kinds();draw()});b.setAttribute('aria-pressed',k===kind);return b}))}
 // The runner keeps up with you down the base path: he takes a step every few pixels, and turns around when you scroll back up
 const run=el('div','tl-run');run.hidden=true;run.setAttribute('aria-hidden','true');document.body.append(run);let was=scrollY,back=0,due=0;
-function step(){due=0;const mid=innerHeight/2,ln=[...document.querySelectorAll('.tl-line')].find(l=>{const r=l.getBoundingClientRect();return r.top<mid-10&&r.bottom>mid+30});run.hidden=!ln;if(scrollY!==was)back=scrollY<was?1:0;was=scrollY;if(!ln)return;
-  const r=ln.getBoundingClientRect(),s=run.offsetWidth;run.style.left=(wide.matches?r.left+r.width/2:r.left+14)+'px';run.style.backgroundPosition=-(Math.floor(Math.abs(scrollY)/11)%15)*s+'px '+-back*s+'px'}
+function step(){due=0;mark();const mid=innerHeight/2,ln=[...document.querySelectorAll('.tl-line')].find(l=>{const r=l.getBoundingClientRect();return r.top<mid-10&&r.bottom>mid+30});run.hidden=!ln;if(scrollY!==was)back=scrollY<was?1:0;was=scrollY;if(!ln)return;
+  const r=ln.getBoundingClientRect(),s=run.offsetWidth;run.style.left=(r.left+(innerWidth>760?36:8))+'px';run.style.backgroundPosition=-(Math.floor(Math.abs(scrollY)/11)%15)*s+'px '+-back*s+'px'}
 const tick=()=>{if(!due)due=requestAnimationFrame(step)};addEventListener('scroll',tick,{passive:true});addEventListener('resize',tick);
 const jump=()=>{const t=/^#(era-\d|i-[\w-]+|when)$/.test(location.hash)&&$(location.hash.slice(1));if(t)t.scrollIntoView()};
 $('q').addEventListener('input',()=>{term=$('q').value.trim().toLowerCase();draw()});
-$('map').addEventListener('click',()=>{if(term||kind!=='all'){term=$('q').value='';kind='all';kinds();draw()}});
 const com=fetch(BOT).then(r=>r.ok?r.json():null).catch(()=>null);
-fetch('timeline.json').then(r=>r.json()).then(d=>{ours=d;$('find').hidden=false;map();draw();jump();
-  com.then(o=>{if(!o||!o.ok||!Array.isArray(o.items))return;on=true;theirs=o.items;votes=o.votes||{};const y=scrollY;map();kinds();draw();if(y>200&&!location.hash)scrollTo(0,y);else jump()})})
+fetch('timeline.json').then(r=>r.json()).then(d=>{ours=d;$('look').hidden=false;draw();jump();
+  com.then(o=>{if(!o||!o.ok||!Array.isArray(o.items))return;on=true;theirs=o.items;votes=o.votes||{};const y=scrollY;kinds();draw();if(y>200&&!location.hash)scrollTo(0,y);else jump()})})
  .catch(()=>$('eras').replaceChildren(el('p','wrap tl-load',"The timeline didn't load. Refresh to try again.")));
 }
