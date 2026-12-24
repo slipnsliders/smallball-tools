@@ -62,7 +62,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.380.0";   // filled in by the build
+  const KIT_VERSION = "1.380.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4216,6 +4216,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.380.1", d: "Dec 24", k: "small", items: ["🧪 Behind the scenes: one link for the ticket test. Nothing changes for you."] },
     { v: "1.380.0", d: "Dec 24", k: "big", t: "🖌️ Your own training field", items: ["🖌️ <b>Every club gets its own training field.</b> The Deluxe Trainer's field opens in your club's cap and uniform colors, with your logo on the grass and wall and your club's name on the outfield wall. No logo yet? Your letters show instead. Pick a ready-made color scheme, your logo's colors or any two of your own in ⚙️ DT settings → Field colors and logo, save it for one club or use it for every club, or pick Plain navy to go back.", "🏠 Homers and longest hit moved off the outfield wall. They sit on a small board behind home plate now, beside the contact %."], mob: ["🖌️ <b>Every club gets its own training field.</b> The Deluxe Trainer's field opens in your club's cap and uniform colors, with your logo on the grass and wall and your club's name on the outfield wall. No logo yet? Your letters show instead. Pick a ready-made color scheme, your logo's colors or any two of your own in ⚙️ More on a phone or ⚙️ DT settings on an iPad → Field colors and logo, save it for one club or use it for every club, or pick Plain navy to go back.", "🏠 Homers and longest hit moved off the outfield wall. They sit on a small board behind home plate now, beside the contact %."] },
     { v: "1.379.0", d: "Dec 24", k: "small", items: ["🧪 Behind the scenes: a ticket test with its own switch, off to start. Nothing changes for you."] },
     { v: "1.378.0", d: "Dec 24", k: "big", t: "🎨 Modern Deluxe Trainer field", items: ["🎨 <b>The Deluxe Trainer opens on the Modern field now:</b> striped grass, a running track and a padded outfield wall. Cages, boards and men are right where they were, and nothing about training changed. Like the old field better? Press <b>↩ Switch back</b> on the note when the trainer opens, or turn off 🎨 Modern field in ⚙️ DT settings any time. If you had already switched it off, it stays off."], mob: ["🎨 <b>The Deluxe Trainer opens on the Modern field now:</b> striped grass, a running track and a padded outfield wall. Cages, boards and men are right where they were, and nothing about training changed. Like the old field better? Press <b>↩ Switch back</b> on the note when the trainer opens, or turn off 🎨 Modern field in ⚙️ More on a phone, ⚙️ DT settings on an iPad, any time. If you had already switched it off, it stays off."] },
@@ -24193,7 +24194,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
             (T.filter((t) => !TX_TRAYONLY.includes(t.kind)).length > 1 ? '<button type="button" class="tx-cc bulk" data-txclub="' + id + '" title="Gift or donate every ticket on this club, every kind (two confirms first)">📦 Send everything ×' + T.filter((t) => !TX_TRAYONLY.includes(t.kind)).length + "</button>" : "") +
             '<a class="tx-cc tray" href="/training?team=' + id + '&sbxst=1">🏋️ Open its tray</a></div>' : "") + "</div>"; }).join("") + "</div>";
     }
-    h += '<div class="tx-note">Tickets are read from SmallBall (kept 5 minutes; ↻ Refresh reads them again). A given ticket can\'t be taken back. ⚡ QuickDraw uses Quick Trains right here; every other ticket is used in SmallBall\'s tray in the trainer.</div>';
+    h += '<div class="tx-note">Tickets are read from SmallBall (kept 5 minutes; ↻ Refresh reads them again). A given ticket can\'t be taken back. ' + (qdOn() ? "⚡ QuickDraw uses Quick Trains right here; every other ticket is used in SmallBall's tray in the trainer." : "Using a ticket happens in SmallBall's own tray, in the trainer.") + '</div>';
     if (el.dataset.txh === h) return;
     const qf = document.activeElement && document.activeElement.matches && document.activeElement.matches("[data-txq]");
     el.dataset.txh = h; el.innerHTML = h;
@@ -24399,6 +24400,17 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   }
   // Benton, Dec 24: "Push QuickDraw quietly public and I'll let someone test". Its own switch, off to start, until a real ticket has gone through.
   const qdOn = () => on("tixinv") && on("qdraw");
+  // The one link for testers (Benton, Dec 24: "Is there not a single url that would take them there?"): #/tickets/quickdraw. With the
+  // switch off it only asks. Nothing turns on until the button is pressed, and nothing here can use a ticket.
+  function qdOffer() {
+    const ov = sbxModal("⚡ QuickDraw QuickTrain", '<p style="font-size:16px;margin:0 0 8px"><b>Turn on this test?</b></p><p style="margin:0">It uses a Quick Train ticket without opening the trainer. You pick the ticket and the team, and nothing is used until you press ✅ Yes, use it.</p>' +
+      '<p class="muted">You can turn it off any time in 🧰 Club Kit → ⚙️ All settings.</p><div class="acts"><button type="button" class="b" data-qdno="1">No thanks</button><button type="button" class="b go" data-qdturn="1">Turn on QuickDraw</button></div>'); ov.dataset.qdoffer = "1";
+    ov.addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.qdno) ov.remove();
+      else if (b.dataset.qdturn) { ov.remove(); if (!on("tixinv")) mysSet("tixinv", true); mysSet("qdraw", true); location.hash = "#/tickets/quickdraw"; }
+    });
+  }
   async function qdOpen(team, kind) {
     if (!qdOn() || QD.busy) return;
     QD.sel = team ? String(team) : ""; QD.msg = ""; QD.ask = null; QD.done = null; if (kind) QD.k = kind;
@@ -24905,6 +24917,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     sbxNav();
     const r = sbxRouteOf(), main = sbxMain();
     const okKind = r && (r.kind === "card" ? lcOn() : r.kind === "my" ? on("mysb") : r.kind === "ch" ? on("sbsnch") : r.kind === "tix" ? on("tixinv") : r.kind === "plhq" ? on("plhq") : r.kind === "clubs" ? on("allclubs") : r.kind === "hill" ? on("hillpage") : r.kind === "sbtc" ? (on("hillpage") || on("tourpage")) : on("tourpage"));
+    if (r && r.kind === "tix" && r.arg === "quickdraw" && !on("tixinv")) { try { history.replaceState(null, "", "#/tickets"); } catch (_) {} qdOffer(); return; }
     if (!r || !okKind || !main) {
       if (!r && location.hash) SBXR.from = location.hash;
       if (SBXR.kind) { SBXR.kind = ""; if (SBXR.mo) { SBXR.mo.disconnect(); SBXR.mo = null; } const el = document.getElementById("sbx-hpage"); if (el && el.classList.contains("in")) el.remove(); clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); clearInterval(AC.t); AC.t = 0; sbxUnhide(main); }
@@ -24934,7 +24947,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
       clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); clearInterval(AC.t); AC.t = 0; chRender(); if (kindChanged) chLoad().then(chanPaint, chanPaint);
     } else if (r.kind === "tix") {
       clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); clearInterval(AC.t); AC.t = 0; txRender(); if (kindChanged) txLoad(false);
-      if (r.arg === "quickdraw") { try { history.replaceState(null, "", "#/tickets"); } catch (_) {} qdOpen(""); }
+      if (r.arg === "quickdraw") { try { history.replaceState(null, "", "#/tickets"); } catch (_) {} qdOn() ? qdOpen("") : qdOffer(); }
     } else if (r.kind === "plhq") {
       clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); clearInterval(AC.t); AC.t = 0; if (r.arg) PLHQ.club = r.arg; { const qo = /[?&]o=(\d+)/.exec(location.hash || ""); if (qo && r.arg) { PLHQ.tab = "opp"; PLHQ.open = r.arg + "|" + qo[1]; if (/[?&]log=1/.test(location.hash)) { PLHQ.logAll = PLHQ.open; PLHQ.toLog = Date.now() + 5000; } } } plhqRender(); plhqLoad(false);
     } else if (r.kind === "clubs") {

@@ -45,7 +45,16 @@ const go = async (w) => { await tap("[data-qdgo]", 1700); await tap("[data-qdyes
 const more = async () => { if (await p.$("#sbx-modal [data-qdnext]")) await tap("[data-qdnext]"); if (!(await p.$('#sbx-modal [data-qdt="102"]'))) await tap("[data-qdm]", 900); };
 await open(); let s = await st();
 ok(!s && (await p.evaluate(() => { const n = document.querySelectorAll("[data-qdopen]").length, b = document.createElement("a"); b.dataset.qdopen = "101"; document.body.append(b); b.click(); b.remove(); return n + document.querySelectorAll("#sbx-modal[data-qd]").length; })) === 0, "off to start: no buttons, and its address opens nothing", s);
-await p.evaluate(() => { const F = JSON.parse(localStorage.getItem("sbx-features") || "{}"); F.qdraw = true; localStorage.setItem("sbx-features", JSON.stringify(F)); });
+const F = () => p.evaluate(() => JSON.parse(localStorage.getItem("sbx-features") || "{}")), offer = () => p.evaluate(() => (document.querySelector("#sbx-modal[data-qdoffer]") || {}).textContent || "");
+ok(!/QuickDraw/.test(await p.evaluate(() => document.querySelector("#sbx-hpage").innerText)), "while off, the tickets page doesn't mention it");
+ok(/Turn on this test/.test(await offer()) && !("qdraw" in (await F())), "the link only asks, nothing is turned on", await offer());
+if (shot) await p.screenshot({ path: shot.replace(/\.png$/, "-offer.png") });
+await p.evaluate(() => localStorage.setItem("sbx-seen-version", "1.300.0")); await p.goto("about:blank"); await p.goto("https://play.smallball.com/#/tickets/quickdraw"); await p.waitForTimeout(9000);
+ok(/Turn on this test/.test(await offer()), "opened straight from the link right after an update, the question stays up", await p.evaluate(() => (document.querySelector("#sbx-modal") || {}).textContent));
+await tap("[data-qdno]", 900); ok(!(await offer()) && !("qdraw" in (await F())), "No thanks leaves it off");
+await p.evaluate(() => { const F = JSON.parse(localStorage.getItem("sbx-features") || "{}"); F.tixinv = false; localStorage.setItem("sbx-features", JSON.stringify(F)); });
+await open(); ok(/Turn on this test/.test(await offer()), "the link asks with Ticket inventory off too"); await tap("[data-qdturn]", 3000); s = await st();
+ok(s && (await F()).qdraw === true && (await F()).tixinv === true && posts.length === 0, "Turn on opens it right there, nothing used", [s, await F(), posts]);
 await open(); s = await st();
 ok(s && /Pitching/.test(s.k) && /You have 3/.test(s.k), "opens on Pitching with 3 tickets", s);
 ok(s && s.h.some((x) => /most/.test(x)) && s.t.some((x) => /Late Shift/.test(x)), "the teams you Quick Train most are listed", s && [s.h, s.t]);
