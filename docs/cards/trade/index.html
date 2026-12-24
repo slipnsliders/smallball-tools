@@ -171,7 +171,7 @@ const V = {
     if (!T || T.busy) return pickC + '<p class="empty">Looking through the binders…</p>';
     if (T.none) return pickC + '<p class="empty">This club has no card pack this season.</p>';
     const P = T.pack, club = P.club, have = {}, held = {}, whoN = (x) => { const a = T.who && T.who.names[x.who]; return a && a !== "Collector" ? a : (MINE.elves && MINE.elves.names[x.who]) || a || "Collector"; };
-    MINE.cards.forEach((c) => { if (!c.kind && String(clubOf(c).t) === CLUB) (have[c.id] = have[c.id] || []).push(c); });
+    MINE.cards.forEach((c) => { if (!c.kind && !c.car && String(clubOf(c).t) === CLUB) (have[c.id] = have[c.id] || []).push(c); });
     ((T.who && T.who.list) || []).forEach((x) => { if (x.who !== MINE.me) (held[x.m] = held[x.m] || []).push(x); });
     ((MINE.elves && MINE.elves.s) || []).forEach((x, i) => { if (x.st !== "open" || !x.lc || String(clubOf(x.lc).t) !== CLUB) return; const L = held[x.lc.id] = held[x.lc.id] || []; let h = L.find((y) => y.id === x.lost); if (!h) L.push(h = { id: x.lost, who: x.b, p: "" }); h.elf = i; });
     const men = P.men.map((m) => ({ m, h: have[m.id] || [], o: (held[m.id] || []).sort((a, b) => (b.elf != null) - (a.elf != null) || !!b.up - !!a.up || !a.p - !b.p) })).sort((a, b) => !!a.h.length - !!b.h.length), miss = men.filter((x) => !x.h.length).length;
