@@ -134,9 +134,22 @@ function tint(root) {
   visReady.then(() => root.querySelectorAll("img.cc-vis[data-v]").forEach((im) => { if (VIS[im.dataset.v]) { im.src = VIS[im.dataset.v]; im.removeAttribute("data-v"); } }));
 }
 const PAR = { ref: "Refractor", gold: "Gold /50", holo: "Holo", one: "1 of 1", star: "🌟 Christmas Star", hawt: "🌭 HAWT DOG", glizzy: "🌭 Super Hot Dog Refractor", dog: "🌭 Hot Dog", sweater: "🧶 Ugly Sweater" };
-const ED = { xmas: " · 🎄 Christmas edition", preview: " · ⭐ Kept from a preview pack", hill: " · ⛰ Hill edition", mini: " · 🎟 Tournament mini pack", legends: " · 🏆 Legends" };
+const ED = { xmas: " · 🎄 Christmas edition", preview: " · ⭐ Kept from a preview pack", hill: " · ⛰ Hill edition", mini: " · 🎟 Tournament mini pack", legends: " · 🏆 Legends", career: " · 🗂 Career" };
 // Backs are always the same size as the front: squeeze the extras when there are many.
 function fitBack(root) { root.querySelectorAll(".cb-in").forEach((i) => { if (i.scrollHeight > i.clientHeight + 1) i.classList.add("tight"); }); }
+// 🗂 a Career card's back: his whole SmallBall career line as SmallBall shows it (roster cr), no season
+const CR_L = [["games", "G"], ["games_played", "G"], ["at_bats", "AB"], ["hits", "H"], ["doubles", "2B"], ["triples", "3B"], ["home_runs", "HR"], ["runs_batted_in", "RBI"], ["rbi", "RBI"], ["walks", "BB"], ["strikeouts", "K"], ["stolen_bases", "SB"], ["errors", "E"],
+  ["innings_pitched", "IP"], ["wins", "W"], ["losses", "L"], ["earned_runs", "ER"], ["strikeouts_pitched", "K (P)"], ["walks_allowed", "BB (P)"], ["hits_allowed", "H (P)"], ["home_runs_allowed", "HR (P)"]];
+function careerBack(m, club) {
+  const F = FRAME(club.st), c = m.cr || {}, seen = new Set(), cols = CR_L.filter(([k, l]) => c[k] != null && !seen.has(l) && seen.add(l));
+  const avg = c.at_bats ? (c.hits / c.at_bats).toFixed(3).replace(/^0/, "") : "";
+  const tbl = cols.length ? `<table class="cb-t"><tr>${cols.map(([, l]) => `<th>${l}</th>`).join("")}</tr><tr>${cols.map(([k]) => `<td>${esc(Math.round(c[k] * 10) / 10)}</td>`).join("")}</tr></table>` : '<div class="cb-fact">His career line fills in on the next roster read.</div>';
+  return `<div class="cb" style="--f1:${F[0]};--f2:${F[1]}"><div class="cb-in">
+    <div class="cb-hd"><div class="cb-no">No.<br>${m.id}</div><div><div class="cb-nm">${esc(m.n)}</div><div class="cb-sub">${esc(m.pos)} · ${esc(club.n)} · #${club.t}</div></div></div>
+    <div class="cb-bd"><div><div class="cb-k">🗂 SmallBall career</div>${tbl}</div>${avg && !m.pit ? `<div class="cb-fact">Career AVG <b>${avg}</b></div>` : ""}
+      <div class="cb-fact">${m.mint ? `Serial #${m.mint}: no other card has this number.` : ""}</div>
+      <div class="cb-ft">SmallBall.club Collector Cards · 🗂 Career card · No. ${m.id}<br>Career numbers from SmallBall</div></div></div></div>`;
+}
 function backHtml(m, club) {
   if (m.kind === "wrap") return `<div class="cb" style="--f1:#0f5132;--f2:#0b3a24"><div class="cb-in"><div class="cb-hd"><div class="cb-no">🧝</div><div><div class="cb-nm">Still wrapped</div><div class="cb-sub">The elves mixed up the packs</div></div></div>
     <div class="cb-bd"><div class="cb-best">One of your own men is in here. As soon as another owner rips their pack, the elves swap him for one of theirs. If nobody comes within a day, he goes home to you.</div></div><div class="cb-ft">SmallBall.club Collector Cards</div></div></div>`;
@@ -160,6 +173,7 @@ function backHtml(m, club) {
     <div class="cb-bd"><div class="cb-best"><span class="cb-k">The story</span><br><b>${esc(m.line)}</b>${m.tag ? " · " + esc(m.tag) : ""}</div>${m.owner ? `<div class="cb-fact">Owner: <b>${esc(m.owner)}</b></div>` : ""}${m.club && m.club.t ? `<div class="cb-fact">Club #${m.club.t}</div>` : ""}
       <div class="cb-fact">${m.mint ? `Serial #${m.mint}: no other card has this number.` : ""}</div>
       <div class="cb-ft">SmallBall.club Collector Cards · ${m.dg ? "🎭 Drama Gift" : "🏆 Legends · " + esc(m.no)}<br>${m.dg ? `Watch it again: play.smallball.com/games/${esc(m.game)}` : m.set === "SBSN Booth" ? "Catch the cast on SBSN: twitch.tv and the Community Channel." : "Club history from hogziller's SmallBall Record Book. Thanks, hogziller!"}</div></div></div></div>`;
+  if (m.car) return careerBack(m, club);
   const F = FRAME(club.st), b = m.b || {}, g = m.g, row = (l, a) => `<tr><td>${l}</td>${a.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`;
   const t = m.pit
     ? `<tr><th></th><th>G</th><th>IP</th><th>W-L</th><th>K</th><th>BB</th><th>H</th><th>HR</th><th>RA/9</th></tr>` +
@@ -302,7 +316,7 @@ function cardHtml(m, club) {
     <img class="cc-spr${mirrored(m) ? " mir" : ""}" src="../../realstats/img/s/${m.pose}.png"${club.hat != null && club.uni != null ? ` data-hu="${+club.hat},${+club.uni}${m.par === "sweater" ? ",1" : ""}"` : m.par === "sweater" ? ` data-hu="0,${0 | (5 << 3) | (3 << 6)},1"` : ""} alt="" draggable="false" style="z-index:1"><div class="cc-logo mono">${esc(initials(club.n))}</div>${m.mint ? `<div class="cc-mint">#${String(m.mint).padStart(4, "0")}</div>` : ""}
     ${m.tl ? `<div class="cc-tl">🎟 ${m.tvs ? "Vs you · " + esc(m.tvs) + ": " : ""}${esc(m.tl)}${m.tf && !m.tf.lock ? " · so far" : ""}</div>` : ""}<div class="cc-low"><div class="cc-chips"><span class="c1">${esc(m.pos)}</span><span class="c2">${m.pit ? "ARM" : "BAT"}</span>${m.rc ? '<span class="c3">ROOKIE</span>' : m.nw ? '<span class="c3">NEW</span>' : ""}${X ? '<span class="c4">🎄 XMAS</span>' : ""}${m.vis ? `<span class="c4">${VIS_ICON[m.vis]} ${m.vis === "cookies" ? "Cookies" : VIS_NAME[m.vis].split(" ").pop()}</span>` : ""}</div>
       <div class="cc-nm">${esc(m.n)}</div><div class="cc-cl">${esc(club.n)} · #${club.t}</div>
-      <div class="cc-foot">SmallBall.club Collector Cards · Season ${SET_NAME}${ED[m.ed] || ""} · No. ${m.id}${m.par === "gold" ? " · " + m.serial + "/50" : m.par === "hawt" ? " · 🌭 " + m.hawtNo + "/" + (m.hawtOf || 12) : ""}</div></div>
+      <div class="cc-foot">SmallBall.club Collector Cards · ${m.car ? "🗂 Career card" : "Season " + SET_NAME + (ED[m.ed] || "")} · No. ${m.id}${m.par === "gold" ? " · " + m.serial + "/50" : m.par === "hawt" ? " · 🌭 " + m.hawtNo + "/" + (m.hawtOf || 12) : ""}</div></div>
     <div class="cc-shine"></div>${X ? LIGHTS : ""}</div>${m.par === "star" ? '<div class="cc-topper">🌟</div>' : m.par === "hawt" ? '<div class="cc-topper hd">🌭</div>' : ""}</div>`;
 }
 const PRETTY = (m) => `${m.g === "tk" ? TK_TOP(m) + ": " + m.n : m.g === "lefty" ? "🎅 Lefty Santa Small " + m.leftyNo + "/" + (m.of || 3) : m.g === "park" ? "🏟 Stadium " + m.parkNo + "/" + (m.of || 5) : m.g === "dt" ? "🏆 Golden Deluxe Trainer " + m.dtNo + "/" + (m.of || 3) : m.kind === "tour" ? "🎟 " + (m.tour || "Tournament") + " card" : m.n}${m.par === "one" ? " 1 of 1" : m.par === "holo" ? " HOLO" : m.par === "gold" ? " Gold " + m.serial + "/50" : m.par === "ref" ? " Refractor" : m.par === "dog" ? " Hot Dog" : m.par === "hawt" ? " HAWT DOG " + m.hawtNo + "/" + (m.hawtOf || 12) : ""}${m.vis ? " with " + VIS_NAME[m.vis] : ""}`;
