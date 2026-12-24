@@ -293,4 +293,10 @@ if (xmasOpen) {
     ok(!(await trade({ do: "turnin", id: "tin-2", who: id, at: Date.now(), cards: ten.slice(0, 9) })).ok, "a turn-in needs exactly 10 cards");
   }
 }
+// 📅 season-change pack: refused before Season 486 is over; after it, a mix of your clubs' men with 486 numbers + 486 moments, once
+{ const sp = await go({ do: "season", email: "x", k: "hill2" });
+  if (Date.now() < Date.parse("2027-01-02T05:00:00Z")) ok(!sp.ok && /Season 486/.test(sp.error), "📅 Season 486 pack waits for the season to end (" + sp.error + ")");
+  else if (fs.existsSync("docs/cards/season/486/8897.json")) { const men = (sp.pack || []).filter((c) => !c.kind), mo = (sp.pack || []).filter((c) => c.kind === "leg");
+    ok(sp.ok && men.length >= 1 && men.length <= 9 && men.every((c) => c.ed === "season" && c.season === 486 && c.mint) && men.filter((c) => c.par === "holo").length === 1 && sp.pack.at(-1).par === "holo" && mo.length <= 3 && !sp.pack.some((c) => c.par === "one" || c.kind === "gift"), "📅 Season 486 pack: " + men.length + " men with 486 numbers, " + mo.length + " moments (" + (sp.error || mo.map((c) => c.n).join(", ")) + ")");
+    ok(!(await go({ do: "season", email: "x", k: "hill2" })).ok, "📅 one Season pack each"); } }
 console.log(fails ? fails + " failed" : "All good"); process.exit(fails ? 1 : 0);

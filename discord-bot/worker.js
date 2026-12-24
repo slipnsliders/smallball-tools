@@ -1418,6 +1418,11 @@ const CARDS_XMAS_SPECIAL = 3;
 // roster[].cr from scripts/cards-packs.mjs) + 3 plain SmallBall.club specials. 1 pack in CARDS_CAREER_HIT has one shiny man.
 // Never 1 of 1s, gifts, Christmas cards or limited numbers. Career cards are their own cards (car:1): they don't stand in for a
 // man's season card (missing men, elves) and don't count for turn-ins. CARDS_CAREER_DAY a day keeps the bot (and the fun) paced.
+// 📅 Season-change pack (Benton, Dec 24: "You get a mix of cards at each season change over with the previous seasons stats and
+// moments"): once per person per closed season, from CARDS_SPK.at for 30 days. 9 men mixed across your clubs with that season's
+// own numbers (docs/cards/season/<s>/, scripts/cards-packs.mjs --final; one of them the holo) + 3 moments: your clubs' wildest
+// games of that season (docs/cards/drama.json), then the season's Classic Games. Regular shiny odds; no 1 of 1s, gifts or Christmas cards.
+const CARDS_SPK = { s: 486, at: Date.parse('2027-01-02T05:00:00Z') };   // Season 486 closes 2027-01-02T02:23Z; opens as the Christmas Edition ends
 const CARDS_CAREER_HIT = 25, CARDS_CAREER_DAY = 10, CARDS_CAREER_MEN = 9;
 const CARDS_XMAS_MEN = 9, CARDS_XMAS_SETS = ['lore', 'booth', 'owners', 'classic', 'classics'];
 // 🌭 Big Dog Dugan's Super Hot Dog Refractor (Benton, Dec 24: "SBSN Booth cards, drop a bunch of Big Dog Duggans of varying rarity
@@ -1602,7 +1607,7 @@ async function cardsRoute(req, env) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
   const kv = clanKV(env); if (!kv) return out({ ok: false, error: 'Storage isn\'t connected to the bot yet.' }, 503);
   const read = async (id) => { try { return JSON.parse((await kv.get('cards:' + id)) || 'null') || { cards: [], kept: {}, xmas: {} }; } catch (e) { return { cards: [], kept: {}, xmas: {} }; } };
-  const pub = (B, id) => ({ id, name: B.name || '', held: B.held || null, likes: B.likes || null, drama: B.drama || null, career: B.career || {}, careerDay: CARDS_CAREER_DAY, cards: B.cards, kept: B.kept, keptm: B.keptm || {}, xmas: B.xmas, star: B.star || 0, legends: B.legends || null, santa: B.santa || null, dt: B.dt || null, lefty: B.lefty || null, park: B.park || null, tk: B.tk || {}, qt: CARDS_QT });
+  const pub = (B, id) => ({ id, name: B.name || '', held: B.held || null, likes: B.likes || null, drama: B.drama || null, career: B.career || {}, careerDay: CARDS_CAREER_DAY, spk: B.spk || {}, spkS: CARDS_SPK.s, spkAt: CARDS_SPK.at, cards: B.cards, kept: B.kept, keptm: B.keptm || {}, xmas: B.xmas, star: B.star || 0, legends: B.legends || null, santa: B.santa || null, dt: B.dt || null, lefty: B.lefty || null, park: B.park || null, tk: B.tk || {}, qt: CARDS_QT });
   const url = new URL(req.url);
   if (req.method === 'GET') { const id = String(url.searchParams.get('id') || '').replace(/[^0-9a-f]/g, '').slice(0, 12); if (!id) return out({ ok: false, error: 'Which binder?' }, 400); const B0 = await read(id); if (await cardsTourFill(kv, id, B0).catch(() => false)) await kv.put('cards:' + id, JSON.stringify(B0)).catch(() => {}); return out(Object.assign({ ok: true }, pub(B0, id), await cardsRoom(kv, id, B0)), 200, { 'cache-control': 'public, max-age=60' }); }
   if (req.method !== 'POST') return out({ ok: false, error: 'GET or POST only.' }, 405);
@@ -1768,6 +1773,31 @@ async function cardsRoute(req, env) {
       pack.forEach((c, i) => { c.mint = got[0] + i; }); }
     await cardsPlace(kv, id, B, pack, now); B.cards.push(...pack); B.legends = { t: ct, n: cn, at: now }; await save(); await reg(pack, 'legends:' + ct);
     return out(Object.assign({ ok: true, pack, team: { t: ct, n: cn, titles: T.length }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
+  }
+  if (String(b.do) === 'season') {
+    const S = CARDS_SPK.s; B.spk = B.spk || {};
+    if (now < CARDS_SPK.at) return out({ ok: false, error: 'Your Season ' + S + ' pack opens when the season is over (New Year\'s Day evening).' });
+    if (now >= CARDS_SPK.at + 30 * 864e5) return out({ ok: false, error: 'The Season ' + S + ' packs are over. See you next season!' });
+    if (B.spk[S]) return out({ ok: false, error: 'You already ripped your Season ' + S + ' pack.' });
+    if (!mine.length) return out({ ok: false, error: 'Add your clubs in the SB Alerts app first.' });
+    const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296, at = new Date(now).toISOString(), shuf = (a) => a.map((x) => [rnd(), x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+    const lists = []; for (const c of mine.slice(0, CARDS_MAX_CLUBS)) { const SP = await getJson('cards/season/' + S + '/' + c + '.json'); if (!SP || !SP.men) continue;
+      const club = { t: SP.club.t, n: SP.club.n, st: SP.club.st }; if (SP.club.hat != null) { club.hat = SP.club.hat; club.uni = SP.club.uni; }
+      const men = shuf(SP.men.filter((m) => m.g)); if (men.length) lists.push(men.map((m) => [m, club])); }
+    if (!lists.length) return out({ ok: false, error: 'Your Season ' + S + ' pack isn\'t ready yet. Try again in an hour.' });
+    const picked = []; for (let i = 0; picked.length < CARDS_XMAS_MEN && lists.some((l) => l.length); i++) { const l = lists[i % lists.length]; if (l.length) picked.push(l.shift()); }
+    const hi = Math.floor(rnd() * picked.length);
+    const men = picked.map(([m, club], i) => { const r = rnd(), par = i === hi ? 'holo' : r < 0.02 ? 'gold' : r < 0.05 ? 'dog' : r < 0.10 ? 'ref' : ''; const c = Object.assign({}, m, { par, ed: 'season', club, season: S, ss: S, at }); delete c.holo; if (par === 'gold') c.serial = 1 + Math.floor(rnd() * 50); return c; });
+    const DJ = await getJson('cards/drama.json'), cols = (DJ && DJ.cols) || [], ix = (k) => cols.indexOf(k), seen = new Set(), mo = [];
+    for (const [c, x] of mine.flatMap((c) => (((DJ && DJ.c) || {})[c] || []).filter((x) => x[ix('season')] === S).map((x) => [c, x])).sort((p, q) => q[1][ix('won')] - p[1][ix('won')] || q[1][ix('drama')] - p[1][ix('drama')])) {
+      if (mo.length >= CARDS_XMAS_SPECIAL || seen.has(x[ix('id')])) continue; seen.add(x[ix('id')]);
+      const cn = (picked.find(([, k]) => String(k.t) === c) || [, { t: +c, n: 'Your club', st: 0 }])[1];
+      mo.push({ kind: 'leg', set: 'Season ' + S + ' Moments', no: 'SM-' + x[ix('id')], id: 'SM-' + x[ix('id')], n: x[ix('title')], line: x[ix('line')], tag: '🎭 Drama ' + x[ix('drama')], img: '', when: x[ix('day')], rare: 'base', par: '', game: x[ix('id')], drama: x[ix('drama')], sm: S, ed: 'season', club: { t: cn.t, n: cn.n, st: cn.st || 0 }, at }); }
+    if (mo.length < CARDS_XMAS_SPECIAL) { const SS = await getJson('cards/sets.json'), cg = ((((SS && SS.sets) || []).find((x) => x.id === 'classics') || {}).cards || []).filter((c) => c.season === S && !seen.has(c.game));
+      for (const c of shuf(cg).slice(0, CARDS_XMAS_SPECIAL - mo.length)) mo.push({ kind: 'leg', set: 'Classic Games', no: c.no, id: c.no, n: c.name, line: c.line || '', tag: c.tag || '', img: '', when: c.when || '', rare: c.rare || 'base', par: '', game: c.game, drama: c.drama, ed: 'season', club: { t: c.club || 0, n: c.clubName || 'SmallBall', st: 0 }, at }); }
+    const holoCard = men[hi], pack = [...men.filter((c) => c !== holoCard), ...mo, holoCard];
+    await mint(pack); await cardsPlace(kv, id, B, pack, now); B.cards.push(...pack); B.spk[S] = now; await save(); await reg(pack, 'season:' + S);
+    return out(Object.assign({ ok: true, pack, team: { t: holoCard.club.t, n: 'Season ' + S, season: S }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
   }
   if (String(b.do) === 'career') {
     if (now < CARDS_XMAS) return out({ ok: false, error: 'Career packs open when the rip party starts.' });
