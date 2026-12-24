@@ -62,7 +62,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.377.1";   // filled in by the build
+  const KIT_VERSION = "1.378.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4216,6 +4216,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.378.0", d: "Dec 24", k: "big", t: "🎨 Modern Deluxe Trainer field", items: ["🎨 <b>The Deluxe Trainer opens on the Modern field now:</b> striped grass, a running track and a padded outfield wall. Cages, boards and men are right where they were, and nothing about training changed. Like the old field better? Press <b>↩ Switch back</b> on the note when the trainer opens, or turn off 🎨 Modern field in ⚙️ DT settings any time. If you had already switched it off, it stays off."], mob: ["🎨 <b>The Deluxe Trainer opens on the Modern field now:</b> striped grass, a running track and a padded outfield wall. Cages, boards and men are right where they were, and nothing about training changed. Like the old field better? Press <b>↩ Switch back</b> on the note when the trainer opens, or turn off 🎨 Modern field in ⚙️ More on a phone, ⚙️ DT settings on an iPad, any time. If you had already switched it off, it stays off."] },
     { v: "1.377.1", d: "Dec 24", k: "fix", items: ["🧢 Your coach waits until your club's name has loaded before using it, instead of saying \"this club\"."] },
     { v: "1.377.0", d: "Dec 24", k: "big", items: ["🧢 <b>Put a coach in your trainer.</b> Pick one of eight SBSN characters to cheer your men on: Hoss is the old-school skipper, Dottie Mae is tough love, Synthia is kind and proud, Gary is deadpan. Each has a pack of lines ready to go.", "💬 <b>Feed them your own lines.</b> Add your man's name with one tap, pick the moment (a homer, a skill gain, low on TP), and change or take out any line in the pack. Rename the coach too.", "🔇 The coach stands off the field, only encourages, and never tells you how to train. Talk a little, normal or a lot, or ✕ for no coach. 😤 Grumpy Mode sends the coach home. Your lines stay on your device.", "👉 On a computer, press 🧢 Pick a coach beside the field in the Deluxe or Standard Trainer. On a phone or iPad it's in the trainer's settings."], mob: ["🧢 <b>Put a coach in your trainer.</b> Pick one of eight SBSN characters to cheer your men on, each with a pack of lines ready to go. In the trainer, open the settings and tap 🧢 Coach.", "💬 <b>Feed them your own lines:</b> your man's name, your moment (a homer, a skill gain, low on TP), your words. Change or take out any line in the pack.", "🔇 The coach stands off the field and only encourages. Talk a little, normal or a lot, or pick No coach. 😤 Grumpy Mode sends the coach home. Your lines stay on your device."] },
     { v: "1.376.1", d: "Dec 24", k: "small", items: ["🎄 <b>The Rip Party chip is a Christmas card pack:</b> red foil, snow on top, candy-cane ends and a fan of cards. It shines now and then, never with reduced motion or 😤 Grumpy Mode on. After Christmas Day it's plain gold again, through Sunday night."] },
@@ -5176,10 +5177,10 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   const SPOT_IDS = ["sbx-line", "sbx-fb-line", "sbx-tnpromo", "sbx-chnudge", "sbx-wantpop", "sbx-sbsn-pop", "sbx-cfb-pop", "sbx-clancard", "sbx-grumpy", "sbx-boxtoast", "sbx-clip-nudge", "sbx-storebar", "sbx-storenote", "sbx-toasts"], SPOT = { n: 0, q: 0 };
   // where the field really is in the window (the player's blurred sides are free to use), or null
   function spotField() {
-    for (const q of [".stage-wrap", ".st-crop"]) {
+    for (const q of ["#dt-cv", ".stage-wrap", ".st-crop"]) {   // the Deluxe Trainer lies over the Standard one, so it counts first
       const e = document.querySelector(q), b = e && e.getBoundingClientRect(); if (!b || b.width < 100 || b.height < 100 || b.bottom < 0 || b.top > innerHeight) continue;
       let L = b.left, R = b.right; if (q === ".stage-wrap") { try { const p = picEdges(b); L = p.L; R = p.R; } catch (_) {} }
-      return { left: L, right: R, top: b.top, bottom: b.bottom };
+      return { left: L, right: R, top: b.top, bottom: b.bottom, dt: q === "#dt-cv" };
     }
     return null;
   }
@@ -5194,7 +5195,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
       const under = Math.round(V - F.bottom - 8 - h);   // just under the field, beside the Club Kit button if it is in the way
       if (under >= 8 && under < y) cand.push([x, under, w], [kit ? Math.round(kit.right + 10) : x, under, w]);
       const side = Math.floor(F.left - 8 - x); if (side >= 210 && side < w) cand.push([x, y, side]);
-      if (F.top >= 0 && h <= (F.bottom - F.top) * .2) cand.push([x, Math.round(V - F.top - 4 - h), w, 1]);   // the stands along the top edge
+      if (F.top >= 0 && !F.dt && h <= (F.bottom - F.top) * .2) cand.push([x, Math.round(V - F.top - 4 - h), w, 1]);   // the stands along the top edge (the Deluxe Trainer has buttons there)
     }
     for (const [X, Y, W, st] of cand) if (X + W <= innerWidth - 4 && (st ? V - Y - h >= 0 : free(X, Y, W))) return { x: X, y: Y, w: W };
     return null;
@@ -5247,7 +5248,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // Every kit pop-up also carries a small 🔕 "Don't show me this one again" link (popDeco), and ⚙ → 📣 Pop-ups → Pick which
   // lists every kind with a tick. All in localStorage sbx-pops {mode, mute[], seen{kind: when}}. Things a player asked for
   // (TP alerts, box score chimes, the LIVE chip, anything opened from ⚙) are never touched.
-  const POP_KINDS = [["bonly", "⚾ Baseball only is on (once, on a game page)"], ["ezask", "🏷️ Like the play chips? (once, under the field after an 😌 Easy game)"], ["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight reminders (the video once, then a small line)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["want", "📣 Would you watch this on Twitch? (when a ProLeague or Hill game starts)"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["ssty", "⭐ Star style vote"], ["pgt", "🗳 New Leagues and Games pages: try and vote"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["cardfree", "🎁 A free card is ready, or you have packs left to rip"], ["cardask", "🙋 Another owner pulled your player's card"], ["dtsale", "🎄 Season of Giving and the $10 Deluxe Trainer sale (once, ends Dec 24)"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"], ["ssq", "🦸 Super Suggester questions (only if you turned it on)"], ["mykit", "🧰 My Club Kit invite (once)"], ["lucard", "🧢 Clubs off your lineup card (once a day at most)"]];
+  const POP_KINDS = [["bonly", "⚾ Baseball only is on (once, on a game page)"], ["ezask", "🏷️ Like the play chips? (once, under the field after an 😌 Easy game)"], ["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight reminders (the video once, then a small line)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["want", "📣 Would you watch this on Twitch? (when a ProLeague or Hill game starts)"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["ssty", "⭐ Star style vote"], ["pgt", "🗳 New Leagues and Games pages: try and vote"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["dtskin", "🎨 The Deluxe Trainer has a new field (once)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["cardfree", "🎁 A free card is ready, or you have packs left to rip"], ["cardask", "🙋 Another owner pulled your player's card"], ["dtsale", "🎄 Season of Giving and the $10 Deluxe Trainer sale (once, ends Dec 24)"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"], ["ssq", "🦸 Super Suggester questions (only if you turned it on)"], ["mykit", "🧰 My Club Kit invite (once)"], ["lucard", "🧢 Clubs off your lineup card (once a day at most)"]];
   const POP_EL = [["sbx-tnpromo", "tnp"], ["sbx-chnudge", "chn"], ["sbx-wantpop", "want"], ["sbx-sbsn-pop", "sbsn"], ["sbx-cfb-pop", "cfb"], ["sbx-clancard", "clan"], ["sbx-lnudge", "logo"], ["sbx-clip-nudge", "clip"], ["sbx-chban", "chban"], ["sbx-dtwalk", "dtwalk"], ["sbx-boxtoast", "boxpop"]];
   const POPS_KEY = "sbx-pops", PAGE_T0 = Date.now();
   function popsGet() { let o = {}; try { o = JSON.parse(localStorage.getItem(POPS_KEY) || "{}") || {}; } catch (_) {} if (!Array.isArray(o.mute)) o.mute = []; if (!o.seen || typeof o.seen !== "object") o.seen = {}; return o; }
@@ -7129,7 +7130,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     if (t.closest('[data-dtx="pies"]')) { try { localStorage.setItem("sbx-dt-pies", dtPiesOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="roomy"]')) { try { localStorage.setItem("sbx-dt-roomy", dtRoomyOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="mxr"]')) { try { localStorage.setItem("sbx-mx-rest", kitMxRest() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
-    if (t.closest('[data-dtx="skin"]')) { try { localStorage.setItem("sbx-dt-skin", localStorage.getItem("sbx-dt-skin") === "modern" ? "" : "modern"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
+    if (t.closest('[data-dtx="skin"]')) { try { localStorage.setItem("sbx-dt-skin", dtModern() ? "classic" : "modern"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="heat"]')) { try { localStorage.setItem("sbx-dt-heat", localStorage.getItem("sbx-dt-heat") === "0" ? "1" : "0"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="welcome"]')) { try { localStorage.setItem("sbx-dt-welcome", localStorage.getItem("sbx-dt-welcome") === "0" ? "1" : "0"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="cagetag"]')) { try { localStorage.setItem("sbx-dt-cagetag", localStorage.getItem("sbx-dt-cagetag") === "0" ? "1" : "0"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
@@ -8182,7 +8183,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     ["rail", "heat", "🔥", "Throw heat map + averages", "Where his last 10 throws landed, and averages on the boards.", () => (dtLsv("sbx-dt-heat") === "0" ? "off" : "on")],
     ["rail", "cagetag", "📏", "Throw lane distances", "Faint distance marks along the throwing lane.", () => (dtLsv("sbx-dt-cagetag") === "0" ? "off" : "on")],
     ["rail", "welcome", "👋", "Welcome in the grass", "A short welcome fades through the outfield when DT opens.", () => (dtLsv("sbx-dt-welcome") === "0" ? "off" : "on")],
-    ["rail", "skin", "🎨", "Modern field", "Striped grass, running track, padded wall. Cages and men stay put.", () => (dtLsv("sbx-dt-skin") === "modern" ? "on" : "off")],
+    ["rail", "skin", "🎨", "Modern field", "Striped grass, running track, padded wall. Cages and men stay put.", () => (dtModern() ? "on" : "off")],
     ["rail", "dkh", "🃏", "SmallBall's roster", "SmallBall's player cards under the field: shown or tucked away.", () => (dkHide() ? "hidden" : "shown")],
     ]],
   ];
@@ -8560,6 +8561,33 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
       return '<div style="display:flex;align-items:center;gap:10px;margin:0 0 12px"><span style="flex:none;display:block;width:92px;height:72px;overflow:hidden"><i style="display:block;width:92px;height:96px;background:url(' + CO_ART + w + '.webp) 100% 0/500% 100% no-repeat"></i></span><div style="background:#f4ebd9;color:#111a2e;border-radius:12px;padding:8px 12px;font-weight:700">' + esc(t) + '<div style="font-size:12px;font-weight:800;color:#92400e">' + esc(coName(S, w)) + "</div></div></div>"; } catch (_) { return ""; }
   }
   setInterval(() => { try { coTick(); } catch (_) {} }, 1000);
+  // 🎨 Modern is the field everyone starts with (Slip, Dec 24: "Default to modern trainer mode on DT for folks and let them know
+  // and they can switch off"). localStorage sbx-dt-skin: never touched = Modern, "modern" = Modern, "classic" (or "", an older
+  // kit's off) = DT's own field, so anyone who had switched it off keeps the classic one. trainer-bridge.js reads it the same way.
+  const dtModern = () => { try { const v = localStorage.getItem("sbx-dt-skin"); return v === null || v === "modern"; } catch (_) { return true; } };
+  // One light line, once, for people who never touched the switch, and only once the new field is really showing
+  // (html[data-sbx-dtfield], set by the bridge). It lives inside #dt: DT goes full screen by itself and hides everything else.
+  const DTSK_SEEN = "sbx-dt-skin-note"; let dtSkSaid = false;
+  function dtSkinNote() {
+    if (dtSkSaid || document.hidden || document.documentElement.dataset.sbxDtfield !== "modern") return;
+    try { if (localStorage.getItem("sbx-dt-skin") !== null || localStorage.getItem(DTSK_SEEN)) { dtSkSaid = true; return; } } catch (_) { return; }
+    const host = document.getElementById("dt"); if (!host || document.getElementById("sbx-dtcp")) return;
+    // a sideways iPad has no room beside the field: the line lies over SmallBall's club banner in the top bar instead
+    const bn = spotRoom() ? null : document.getElementById("sbx-dkmini"), br = bn && bn.getBoundingClientRect(), slim = !!(br && br.width >= 260 && br.height >= 30 && br.top >= 0);
+    if (slim ? !popOk("dtskin") || popBusy() || (POP.k && POP.k !== "dtskin") : !popTurn("dtskin")) return;
+    if (slim) { POP.k = "dtskin"; popMark("dtskin"); }
+    dtSkSaid = true; try { localStorage.setItem(DTSK_SEEN, "1"); } catch (_) {}
+    if (!document.getElementById("sbx-dtsk-css")) { const c = document.createElement("style"); c.id = "sbx-dtsk-css";
+      c.textContent = "#dt #sbx-line .sbx-lite-m{flex:1 1 130px}#dt #sbx-dtsk{flex-wrap:nowrap;max-width:none;padding-top:3px;padding-bottom:3px;overflow:hidden}" +
+        "#dt :is(#sbx-line,#sbx-dtsk) button.sbx-lite-go{all:unset!important;box-sizing:border-box!important;cursor:pointer!important;background:#facc15!important;color:#1b1300!important;font:800 12px/1 system-ui,sans-serif!important;border-radius:999px!important;padding:8px 11px!important;white-space:nowrap!important}" +
+        "#dt :is(#sbx-line,#sbx-dtsk) button.sbx-lite-x{all:unset!important;position:absolute!important;right:4px!important;top:3px!important;cursor:pointer!important;color:#94a3b8!important;font-size:14px!important;line-height:1!important;padding:4px 6px!important}" +
+        "#dt #sbx-line button.sbx-pmute{all:unset!important;flex:0 0 100%!important;margin:3px 0 0!important;cursor:pointer!important;opacity:.7!important;font:600 12px/1.3 system-ui,sans-serif!important;text-decoration:underline!important}";
+      document.head.appendChild(c); }
+    const el = popLite({ id: slim ? "sbx-dtsk" : "", k: "dtskin", ms: 20000, art: '<span style="font-size:26px;line-height:1">🎨</span>', t: "New field: Modern", s: (slim ? "Switch it" : "Same trainer, new look. Change it") + " any time in " + (MOBILE ? "⚙️ More" : "⚙️ DT settings") + ".", b: "↩ Switch back",
+      go: () => { try { localStorage.setItem("sbx-dt-skin", "classic"); } catch (_) {} const L = document.getElementById("sbx-dtl"); if (L) L.dataset.sig = ""; dtRails(); } });
+    if (slim) Object.assign(el.style, { left: Math.round(br.left) + "px", top: Math.round(br.top) + "px", bottom: "auto", width: Math.round(br.width) + "px", height: Math.round(br.height) + "px" });
+    host.appendChild(el); spotSoon();
+  }
   function dtRails() {
     try { dtzSync(); } catch (_) {}
     try { dkSlim(); } catch (_) {}
@@ -8570,7 +8598,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
       if (document.documentElement.dataset.sbxDtPit !== v) document.documentElement.dataset.sbxDtPit = v; } catch (_) {}
     document.documentElement.classList.toggle("sbx-dtk-flow", !!(D && stage && cv && (D.men || []).length && !atOff("dt") && dtFlow()));
     if (!D || !stage || !cv || !(D.men || []).length || atOff("dt")) { document.getElementById("sbx-dtl")?.remove(); document.getElementById("sbx-dtr")?.remove(); document.getElementById("sbx-dtk")?.remove(); document.getElementById("sbx-dtbp")?.remove(); document.getElementById("sbx-dtft")?.remove(); document.getElementById("sbx-dtst")?.remove(); document.getElementById("sbx-dtlu")?.remove(); document.getElementById("sbx-dtpw")?.remove(); return; }
-    dtCss();
+    dtCss(); try { dtSkinNote(); } catch (_) {}
     // 🕘 Last picked man stays (Slip, Dec 21: "We could keep last selected there since desktop full screen needs less space"):
     // after you unpick him his card stays under 📈 Training now; touching his card picks him again.
     // 📌 Same spot always (Slip, Dec 23: "I like keeping the player skill top right at all times … Always in same spot right side of
@@ -8636,7 +8664,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
         '<button type="button" class="mrow" data-dtx="roomy" style="text-align:center;font-size:12px!important" title="Each resting man gets his own spot in DT\'s rest areas, so they don\'t clump and you can grab the one you want">🛋 Roomier rest areas: <b>' + (dtRoomyOn() ? "on" : "off") + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="cagetag" style="text-align:center;font-size:12px!important" title="Faint distance marks painted along the throwing lane, in feet from the thrower (a number every 50 ft)">📏 Throw lane distances: <b>' + ((() => { try { return localStorage.getItem("sbx-dt-cagetag") === "0" ? "off" : "on"; } catch (_) { return "on"; } })()) + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="welcome" style="text-align:center;font-size:12px!important" title="When the trainer opens a club, a short welcome fades in and out of the outfield grass (about 7 seconds, nothing stays)">👋 Welcome in the grass: <b>' + ((() => { try { return localStorage.getItem("sbx-dt-welcome") === "0" ? "off" : "on"; } catch (_) { return "on"; } })()) + "</b></button>" +
-        '<button type="button" class="mrow" data-dtx="skin" style="text-align:center;font-size:12px!important" title="A modern look for the trainer field: striped grass, a running track, a dark outfield wall. Cages, boards and men stay where they are">🎨 Modern field: <b>' + ((() => { try { return localStorage.getItem("sbx-dt-skin") === "modern" ? "on" : "off"; } catch (_) { return "off"; } })()) + "</b></button>" +
+        '<button type="button" class="mrow" data-dtx="skin" style="text-align:center;font-size:12px!important" title="A modern look for the trainer field: striped grass, a running track, a dark outfield wall. Cages, boards and men stay where they are">🎨 Modern field: <b>' + (dtModern() ? "on" : "off") + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="heat" style="text-align:center;font-size:12px!important" title="A soft glow on the throwing lane where the man’s last 10 throws landed, and each man’s average on the THROW, POWER and PITCH boards">🔥 Throw heat map + board averages: <b>' + ((() => { try { return localStorage.getItem("sbx-dt-heat") === "0" ? "off" : "on"; } catch (_) { return "on"; } })()) + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="spent" style="text-align:center;font-size:12px!important" title="A man who runs out of TP at a station walks to rest, so AutoTrain can send its next man in">😮‍💨 0 TP walks to rest: <b>' + (dtSpentOn() ? "on" : "off") + "</b></button>" +
         (!kitMxLab() ? "" : '<button type="button" class="mrow" data-dtx="mxr" style="text-align:center;font-size:12px!important" title="A maxed man (his skill at 100, or stuck at his ceiling) stops spending TP for nothing: he walks to rest, or AutoTrain skips those balls">🚩 Maxed men walk to rest: <b>' + (kitMxRest() ? "on" : "off") + "</b></button>") +
