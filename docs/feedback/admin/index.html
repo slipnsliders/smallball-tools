@@ -32,7 +32,7 @@ main,.hd .in{max-width:1180px}
     <div class="lg" id="lg"><div id="list"></div><div id="one"></div></div>
   </div>
 </main>
-<script src="../../my-kit/setups.js?v=1"></script><script src="../../cards/likes.js?v=1"></script>
+<script src="../../my-kit/setups.js?v=1"></script><script src="../../cards/likes.js?v=2"></script>
 <script>
 (function () {
   'use strict';
@@ -102,13 +102,17 @@ main,.hd .in{max-width:1180px}
     $('sbc').onclick = function () { csv('feature-scoreboard.csv', [['Feature', 'Thumbs up', 'Thumbs down', 'Use it a lot', 'Favorite', 'Who likes it', 'Who doesn\'t', 'Who uses it a lot', 'Whose favorite']].concat(tally().map(function (b) { return [b.n, b.up.length, b.dn.length, b.u.length, b.f.length, b.up.join(', '), b.dn.join(', '), b.u.join(', '), b.f.join(', ')]; }))); };
     $('sbp').onclick = function () { var L = tally(); navigator.clipboard.writeText('SmallBall feature scoreboard, ' + when(Date.now()) + ', ' + L.who + ' voters (👍 / 👎 / uses it a lot / favorite):\n' + L.map(function (b) { return '- ' + b.n + ': ' + [b.up.length, b.dn.length, b.u.length, b.f.length].join(' / '); }).join('\n')).then(function () { $('sbp').textContent = '✓ Copied'; }, function () { $('sbp').textContent = 'Couldn\'t copy'; }); };
   }
-  // 🃏 Which cards people like most: the taps on the form, one person (owner name) counted once, their newest answer
+  // 🃏 Which cards people like most: the taps on the card pages (fb:l) and on the form, one person (owner name) counted once, their newest answer
   function likeNm(k) { return (window.SBCLikes && SBCLikes.name[k]) || k; }
   function cards() {
-    var who = {}, B = {}, n = 0; ROWS.filter(function (r) { return r.lk; }).sort(function (a, b) { return b.at - a.at; }).forEach(function (r) { var w = r.n.trim().toLowerCase(); if (who[w]) return; who[w] = 1; n++; r.lk.split(',').forEach(function (k) { (B[k] = B[k] || []).push(r.n); }); });
+    $('sb').innerHTML = '<p>Loading…</p>'; var T = [];
+    (function more(cur) { return api({ do: 'likesall', cur: cur }).then(function (o) { T = T.concat(o.rows); if (o.cur) return more(o.cur); }); })('').then(function () { if (F.ty === 'cards') liked(T); }).catch(function () { if (F.ty === 'cards') $('sb').innerHTML = '<p>Couldn\'t load the taps. Try again.</p>'; });
+  }
+  function liked(T) {   // T = the taps on the card pages, one row per device; ROWS = the reports
+    var who = {}, B = {}, n = 0; ROWS.filter(function (r) { return r.lk; }).concat(T).sort(function (a, b) { return b.at - a.at; }).forEach(function (r) { var w = r.n.trim().toLowerCase() || '#' + r.id; if (who[w]) return; who[w] = 1; if (!r.lk) return; n++; r.lk.split(',').forEach(function (k) { (B[k] = B[k] || []).push(r.n || 'No name'); }); });
     var L = Object.keys(B).sort(function (a, b) { return B[b].length - B[a].length; });
-    $('sb').innerHTML = !n ? '<p>No answers yet. They come from the question on the card pages, and from any feedback about the cards.</p>' : '<p>' + n + (n === 1 ? ' person has' : ' people have') + ' told us which cards they like most. Each one picks up to 3, and their newest answer counts.</p>' + L.map(function (k) { return '<details><summary class="kb"><b>' + esc(likeNm(k)) + '</b><i><u style="width:' + B[k].length / B[L[0]].length * 100 + '%"></u></i><span>' + B[k].length + '</span></summary><p>' + esc(B[k].join(', ')) + '</p></details>'; }).join('') + '<div class="row"><button class="big g" id="clp">📋 Copy for Claude</button></div>';
-    if (n) $('clp').onclick = function () { navigator.clipboard.writeText('Which SmallBall cards people like most, ' + when(Date.now()) + ', ' + n + ' people, up to 3 picks each:\n' + L.map(function (k) { return '- ' + likeNm(k) + ': ' + B[k].length; }).join('\n')).then(function () { $('clp').textContent = '✓ Copied'; }, function () { $('clp').textContent = 'Couldn\'t copy'; }); };
+    $('sb').innerHTML = !n ? '<p>No answers yet. They come from the question on the card pages, and from any feedback about the cards.</p>' : '<p>' + n + (n === 1 ? ' person has' : ' people have') + ' told us which cards they like most. They can pick as many as they like. Each person counts once per kind, and their newest answer is the one that counts.</p>' + L.map(function (k) { return '<details><summary class="kb"><b>' + esc(likeNm(k)) + '</b><i><u style="width:' + B[k].length / B[L[0]].length * 100 + '%"></u></i><span>' + B[k].length + '</span></summary><p>' + esc(B[k].join(', ')) + '</p></details>'; }).join('') + '<div class="row"><button class="big g" id="clp">📋 Copy for Claude</button></div>';
+    if (n) $('clp').onclick = function () { navigator.clipboard.writeText('Which SmallBall cards people like most, ' + when(Date.now()) + ', ' + n + ' people, as many picks as they like:\n' + L.map(function (k) { return '- ' + likeNm(k) + ': ' + B[k].length; }).join('\n')).then(function () { $('clp').textContent = '✓ Copied'; }, function () { $('clp').textContent = 'Couldn\'t copy'; }); };
   }
   // 🧰 My Club Kit answers (../../my-kit/): what players call themselves, their setup on each device, and the best starting kit
   function kits() {
