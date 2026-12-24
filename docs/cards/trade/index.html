@@ -87,6 +87,7 @@ label{display:block;margin:12px 0 7px}
 <div class="wrap">
   <nav class="tabs" id="tabs" aria-label="Trade forum"></nav>
   <main id="main"><p class="empty">Loading the trade forum…</p></main>
+  <div id="sbk-ask"></div>
 </div>
 <dialog id="dlg"></dialog>
 <script type="module">
@@ -345,5 +346,6 @@ await Promise.all([loadBoard(), ME ? act({ do: "me" }) : 0]); start();
 <script src="../../assets/sitebar.js?v=20261224f" defer></script>
 <script src="../bar.js?v=2" data-at="trade" defer></script>
 <script src="../seen.js?v=1" data-p="trade" defer></script>
+<script src="../ask.js?v=1" defer></script>
 </body>
 </html>
