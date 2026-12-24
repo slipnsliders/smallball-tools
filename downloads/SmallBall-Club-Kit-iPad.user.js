@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.367.0
+// @version      1.368.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -546,7 +546,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.367.0";   // filled in by the build
+  const KIT_VERSION = "1.368.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4586,6 +4586,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.368.0", d: "Dec 24", k: "small", items: ["🎟 The Christmas Rip Party card and the packs-left reminder now say it: some of the free packs hide <b>real SmallBall tickets</b>."] },
     { v: "1.367.0", d: "Dec 24", k: "fix", items: ["💾 <b>Your settings save even when the browser is full.</b> Stadium pictures and the training log can use up all the room SmallBall gets, and then switches, notes and plans quietly stopped saving. The kit now keeps room for them, and only clears copies it can make again.", "💾 ⚙ settings → Back up / restore now shows how much room is used and what uses it."] },
     { v: "1.366.0", d: "Dec 24", k: "small", items: ["👍 👎 <b>Rate the page from the 📝 Feedback chip:</b> the thumbs sit right on it. Press one and it walks you through the page, lighting up one part at a time. Stop any time with ✕.", "🛠 <b>Votes stick:</b> if your browser's storage was full, the same question kept coming back. It doesn't any more."], mob: ["🛠 <b>Votes stick:</b> in ☰ → 📝 Feedback, a vote now saves even when your browser's storage is full."] },
     { v: "1.365.0", d: "Dec 24", k: "small", items: ["🃏 <b>Calmer card messages.</b> The Christmas Rip Party pop-up no longer takes over the screen, and one tap on <b>I'm not interested in cards, hide this</b> turns off everything about cards.", "🎁 Like cards? A small line in the corner tells you when a free card is ready or you have packs left to rip, a few times a day at most. The switch is ⚙ Settings → 📣 Pop-ups → 🃏 Card messages.", "🃏 Collector Cards in the 🧰 menu opens the new cards front page."] },
@@ -19443,7 +19444,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
       }
       const ov = document.createElement("div"); ov.id = "sbx-xrip"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "The Christmas Rip Party is on");
       ov.innerHTML = '<div class="sxr-in"><button class="x" type="button" aria-label="Close" title="Close">✕</button><img src="https://smallball.club/cards/img/party-fan.webp" width="1200" height="616" alt="Five Christmas Edition cards">' +
-        '<div class="sxr-t">The Christmas Rip Party is on</div><div class="sxr-p"><b>5 free Christmas card packs</b> are waiting for you, and more free cards are up for grabs on SBSN.</div>' +
+        '<div class="sxr-t">The Christmas Rip Party is on</div><div class="sxr-p"><b>5 free Christmas card packs</b> are waiting for you, and some packs hide <b>real SmallBall tickets</b>. More free cards are up for grabs on SBSN.</div>' +
         '<div class="sxr-b"><a href="https://smallball.club/cards/open/#mine" target="_blank" rel="noopener">🎁 Rip my packs</a><a href="/#/sbsn">📺 Watch the party</a></div><button class="sxr-l" type="button">I\u2019m not interested in cards, hide this</button></div>';
       const shut = () => { removeEventListener("keydown", key, true); removeEventListener("hashchange", shut); ov.remove(); try { a && a.focus && a.focus({ preventScroll: true }); } catch (_) {} };
       const key = (e) => { if (!ov.isConnected) return removeEventListener("keydown", key, true); if (e.key === "Escape") { e.stopPropagation(); shut(); } };
@@ -19538,7 +19539,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
       put({ look: Date.now() }); const P = await J(BOT + "/cards/party"); if (!P || !P.on) return;
       const me = await binder(); if (me === undefined) return; let like = false; try { like = !!localStorage.getItem("sbx-cards-like"); } catch (_) {} if (!me && !like) return;
       const s = get(), left = me ? Math.min(5, 1 + Math.floor((P.now - P.at) / 18e5)) - Object.keys(me.B.xmas || {}).length : 0;
-      if (left > 0 && Date.now() - (s.pk || 0) > 20 * H) return show({ pk: 1, t: left === 1 ? "1 pack left to rip" : left + " packs left to rip", s: "Your free Christmas card packs are waiting.", b: "🃏 Rip", u: "https://smallball.club/cards/open/#mine" });
+      if (left > 0 && Date.now() - (s.pk || 0) > 20 * H) return show({ pk: 1, t: left === 1 ? "1 pack left to rip" : left + " packs left to rip", s: "Some packs hide real SmallBall tickets.", b: "🃏 Rip", u: "https://smallball.club/cards/open/#mine" });
       if (me) {   // something new in the binder starts the 14 minutes again
         const T = await J(LIVE + "/trade?b=" + me.b); if (!T || !T.ok) return; const sig = me.b + ":" + (T.in || []).length + ":" + (T.in || []).reduce((n, x) => n + (Number(x.mint) || 0), 0);
         if (sig !== s.sig) return put({ sig, sigAt: Date.now() }); if (Date.now() - s.sigAt < 14.5 * 60000) return;
