@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🃏 Rip party: your own club's Christmas pack and the Legends pack open at the start, then one more Christmas pack comes out every 30 minutes. Can't wait? Press "I really wanna rip em now" to open the rest. There's also a practice rip page that saves nothing.
 - 📜 Collector Cards: six new SmallBall Lore cards from the old forums (HMS Dauntless, Ten Apiece, Clan Wars, The Family Tree, Road Manager, Free Cookies), in every Legends pack. Malu gets a 1 of 1 holo HMS Dauntless.
 - ✨ **No more flicker on the Deluxe Trainer field** (Club Kit 1.360.1): on fast screens (144 Hz and up) the rest spot numbers, the throwing distances and the Skill cage plate blinked or went missing. They now stay put at any screen speed.
 - **Remembered (website):** a quiet page for SmallBallers who have passed away, linked from the bottom of the Lore page. smallball.club/remembered/
