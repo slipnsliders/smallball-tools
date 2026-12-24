@@ -62,7 +62,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.374.0";   // filled in by the build
+  const KIT_VERSION = "1.375.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4215,6 +4215,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.375.0", d: "Dec 24", k: "big", items: ["🧢 <b>My lineup card: you're the manager now.</b> Set your own rules once: what you want at each position, how the order runs, or the exact man you trust. Three simple starters if you want a head start. It's in the 🧰 menu and on your team page.", "📌 <b>Set every club with one press,</b> and it stays your card until you change it. ↩ Undo puts them all back.", "🔔 When training moves men off your card, the kit says so and one press puts them back. It never saves a lineup on its own.", "🏟 <b>A card for each ballpark:</b> different ideas for every park, or write your own. Before a road game there, the kit asks if you want it in.", "⚙️ The old presets and sliders are under ⚙️ Sliders (advanced), with fixes: a new preset no longer keeps the last one's position settings."] },
     { v: "1.374.0", d: "Dec 24", k: "small", items: ["🃏 <b>The Community Channel is the Rip Dashboard</b> through Sunday night, Dec 27: the newest packs, biggest pulls, free cards and the cards feed fill the page. The game plays small beside it with the chat under it. On a phone, ▶ Watch now is on top.", "🃏 Ripping your packs, your binder and posting open on smallball.club in a new tab, because that's where your card sign-in works. On Monday the channel is back to normal. Turned 🃏 Card messages off? It never changed for you."] },
     { v: "1.373.0", d: "Dec 24", k: "small", items: ["🎟 <b>Ticket sales and SmallBall's other SB-Server banners are slim too:</b> a sale is one line with a Shop button, and it shares the pill with game alerts. Gifts, notes and other news get their own slim line; tap it to read it all.", "⚾ <b>Slim, Pill or Off</b> covers games and sales now. Messages from the Commish still show in full."] },
     { v: "1.372.0", d: "Dec 24", k: "small", items: ["🃏 <b>The Rip Party has its own chip.</b> Through Sunday night, Dec 27, a gold 🃏 Rip Party chip takes the place of the SBSN LIVE / Watch Together chip and opens the Rip Dashboard: the latest packs, free cards and your own packs to rip. The Community Channel is still in the menus.", "🃏 Turned 🃏 Card messages off? You keep the usual chip. On Monday it's back for everybody."] },

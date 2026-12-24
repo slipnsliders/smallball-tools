@@ -1,5 +1,5 @@
 {
-"version": "1.374.0",
+"version": "1.375.0",
 "files": [
 {
 "p": "PlayerOptimizer-III-README.txt",
@@ -38,8 +38,8 @@
 },
 {
 "p": "builder.js",
-"h": "2aedf3be35ccb46d411a1840bacbd351c73dafcc7d687971a8a46a1964a57e9f",
-"s": 63310
+"h": "adfce8798ed572ef622b5de47ff2ae8c4222afec47b08b4ae242f62e66b478a8",
+"s": 66894
 },
 {
 "p": "clipboard-core.js",
@@ -98,8 +98,8 @@
 },
 {
 "p": "kit.js",
-"h": "26667cb780fc02ece979d36f1ade82fb2783eba85cb8c80c15c150db78a0ae5d",
-"s": 3695990
+"h": "3178bd9151a9b78ee9acd2aac48826a6e475692764be4d2743d58999564411fa",
+"s": 3700835
 },
 {
 "p": "kokoro/README.md",
@@ -167,9 +167,14 @@
 "s": 15841
 },
 {
+"p": "lineup-card.js",
+"h": "5f55ef39deda74443f8a75360ba623a36b08d4ae6e42653bc82cfae9aa67fe95",
+"s": 58538
+},
+{
 "p": "manifest.json",
-"h": "e1a72e336d835439a0ff938b437bc2110127a02fa7b37ab5cb2b3d2bc364eaa0",
-"s": 3756
+"h": "c7347d7f337d972fb4fb3ecdbaa850928fa98ac88f277521c0433eba73a0bf44",
+"s": 3774
 },
 {
 "p": "po3-content.js",
