@@ -2,8 +2,8 @@
 import { esc, cardHtml, backHtml, fitBack, smoothIn, FRAME } from "../cards/card-view.mjs?v=13";
 import { mount } from "../cards/talk.mjs?v=2";
 import { wantBtn } from "../cards/want.mjs?v=1";
-import { grabBox, CSS as GRAB } from "../cards/party/grab.mjs?v=5";
-import { RELAY, ripFeed, tradeFeed, partyGo, send, best, isBig, ago, packName, cardLine, whyBig, also } from "../cards/party/feed.mjs?v=14";
+import { grabBox, CSS as GRAB } from "../cards/party/grab.mjs?v=6";
+import { RELAY, ripFeed, tradeFeed, partyGo, send, best, isBig, ago, packName, cardLine, whyBig, also } from "../cards/party/feed.mjs?v=15";
 const DEMO = new URLSearchParams(location.search).has("demo"), $ = (id) => document.getElementById(id);
 const LS = { get: (k) => { try { return localStorage.getItem(k) || ""; } catch (_) { return ""; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} } };
 let R = null, T = null, on = false, skew = 0, okAt = 0, who = "", shown = 10, packs = [], tv = false;
