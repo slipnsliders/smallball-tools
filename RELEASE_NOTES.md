@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.370.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.370.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.370.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.370.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.371.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.371.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.371.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.371.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.50 |
@@ -119,6 +119,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📸 **Save a picture of a club's tracker (website):** a card with its rating, trips to 10★ and last 7 days, ready for Discord. The card is a scoreboard under the lights.
 - 🔝 **Tracker pages for the top clubs (website):** click any club on At the Top for its star history and trend, how long each rating lasts, its record at each rating, every trip to 10★ and a side-by-side with a rival. Press **This is my team** to keep yours at the top. Stars are now read about every 5 minutes. smallball.club/realstats/#/top
 - 🔝 **At the Top on Real Stats (website):** which clubs are at 10★ or close to it right now, every club's climb over the last 30 days, how long clubs stayed at 10★, and each time one moved in or out. smallball.club/realstats/#/top
+
+## December 24, 2026 (Club Kit 1.371.0: slimmer game alerts)
+- ⚾ **Slimmer game alerts:** SmallBall's big "SB-Server … are playing your …" banners are now one slim line with the matchup, Watch and ×. Several at once fold into one pill (it joins the live games pill when that's showing). Tap it to see them all.
+- ⚾ **Your pick:** open the pill for Slim, Pill or Off, or find ⚾ Game alerts in ⚙ Settings → 🎛️ Options, which can also bring back SmallBall's big banner. Everything else SmallBall and the Commish send still shows in full.
 
 ## December 24, 2026 (Club Kit 1.370.1: the SBMLB chip counts teams, cards fold on ▶ Play)
 - ⚾ **The SBMLB chip counts teams now:** the red number is how many of your Lockout League teams have a game you can play right now, not how many games are left. A team with 3 starts left counts once. Tap the chip to see each team's starts.
