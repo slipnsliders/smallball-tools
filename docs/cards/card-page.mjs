@@ -77,8 +77,9 @@ const isMine = () => !!(X.opt.mine || (X.acc && X.id && X.acc.cards.has(X.id)));
 function body() { rx(); past(); talk(); const s = X.st, p = $(".cvw-p"), h = s && s.ok && s.has; p.innerHTML = !s || !s.ok || s.gift ? "" : s.soon ? "<p>This card isn't settled yet. Its history shows up once it is.</p>" : s.gone ? "<p><b>Retired for good.</b></p>" : `<p>${isMine() ? "✓ It's in your binder." : "Now with <b>" + esc(h ? nm(h.name) : NOBODY) + "</b>."}${s.up ? ` <b>Up for trade</b>${s.x ? ": " + esc(s.x) : ""}.` : ""}</p>`; }
 // ---------- everything you can do with it ----------
 function options() {
-  const { m, id, st } = X, mine = isMine(), s = st && st.ok ? st : null, L = [], t = m.club && Number(m.club.t), swap = id && !["gift", "wrap", "tph"].includes(m.kind) && !(m.tf && !m.tf.lock);
+  const { m, id, st } = X, mine = isMine(), s = st && st.ok ? st : null, L = [], t = m.club && Number(m.club.t), swap = id && !["gift", "wrap", "tph"].includes(m.kind) && !(m.tf && !m.tf.lock) && !(m.kind === "hitem" && !m.used);
   if (m.kind === "wrap") { $(".cvw-o").innerHTML = btn("flip", "🔄 Flip it"); return; }
+  if (mine && m.kind === "hitem" && !m.used) L.push(act(HOME + "open/", "🎒 Put it in your Hill bag, then you can trade it", "cvw-go"));
   if (mine) { if (swap) L.push(act(HOME + "trade/#up=" + id, "🔁 Put it up for trade", "cvw-go")); if (swap && !m.kind && t && !(X.opt.clubs || []).map(String).includes(String(t))) L.push(act(HOME + "trade/#give=" + id, "🤝 Offer him to his owner")); }
   else { if (s && s.ask) L.push(act(`${HOME}trade/#ask=${s.ask}.${id}`, "🔁 Make an offer", "cvw-go")); if (canWant(m)) L.push(btn("want", "🙌 I want this one", s && s.ask ? "" : "cvw-go")); }
   L.push(btn("flip", "🔄 Flip it")); if (id && s && !s.soon && !s.gift) L.push(btn("share", "🔗 Share this card"), btn("say", "💬 Say something"));
