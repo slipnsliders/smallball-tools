@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🧒 The Rip Party strip no longer shows on the kid pages (the kid games, the SmallBall Derby and the present). It stays everywhere else.
 - ⚾ **Baseball in the SmallBall Derby** (smallball.club/derby/?sport=baseball): one swing, ten pitches. Swipe through the ball as it gets there; the way you swipe is the way it goes, and a near-perfect one is a homer for 2 points. You can let a pitch go by for free. T-Ball hits off a tee.
 - ⚾ Behind the scenes: the kid games' baseball swing is now shared, ready for the SmallBall Derby (nothing changes in how it plays).
 - 🏆 **The SmallBall Legends set**: 117 numbered cards (🏟 Legend Teams, 👤 Legend People, 📜 Legend Moments from the old forums and today), first tab on the card checklist with ✓ Got it and "You have X of 117" when you're signed in. Legends packs deal from it, and anyone who already ripped a Legends pack gets one set pack.
