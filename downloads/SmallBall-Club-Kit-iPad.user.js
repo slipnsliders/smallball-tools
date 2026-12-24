@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.370.0
+// @version      1.370.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -546,7 +546,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.370.0";   // filled in by the build
+  const KIT_VERSION = "1.370.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4586,6 +4586,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.370.1", d: "Dec 24", k: "small", items: ["⚾ <b>The SBMLB chip counts teams now:</b> the red number is how many of your Lockout League teams have a game you can play right now, not how many games are left. A team with 3 starts left counts once. Tap the chip to see each team's starts.", "⚾ <b>Cards fold when you press ▶ Play:</b> starting a game from the SBMLB card (or a Hill, Farm or tournament card) folds the card back to its chip, so it doesn't cover the next page. Tap the chip to open it again."] },
     { v: "1.370.0", d: "Dec 24", k: "small", items: ["⏩ <b>Five speed buttons in the Deluxe Trainer, right above FF:</b> 1×, 2×, 3×, 4× and 5×. One tap picks the speed, and the one that's on is lit. A player's idea!", "⏩ <b>4× is new</b> and takes the place of 1.5×. FF works with every speed. Faster only uses your TP sooner, and when SmallBall's training limit holds it back, the speed you're really getting shows under AutoTrain. The Standard Trainer's ⏩ button has the same five speeds."], mob: ["⏩ <b>Trainer speeds are now 1×, 2×, 3×, 4× and 5×.</b> 4× is new and takes the place of 1.5×. A player's idea!", "⏩ <b>On an iPad</b> the Deluxe Trainer has all five as buttons right above FF. On a phone, tap ⏩ to step through them."] },
     { v: "1.369.0", d: "Dec 24", k: "small", items: ["🎁 <b>Feedback earns a mini pack of cards.</b> Send a sentence or two with 📝 Feedback and a 4-card mini pack is yours, one a day. It's only for owners who opt in to Collector Cards: you're asked once after you send, and No thanks is remembered."] },
     { v: "1.368.0", d: "Dec 24", k: "small", items: ["🎟 The Christmas Rip Party card and the packs-left reminder now say it: some of the free packs hide <b>real SmallBall tickets</b>."] },
@@ -25275,6 +25276,12 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   const grpKey = () => (/^#\/games\b/.test(location.hash) ? LIVE_GRP_KEY + "-games" : LIVE_GRP_KEY);
   const grpOpen = () => { let g = null; try { g = JSON.parse(sessionStorage.getItem(grpKey()) || "null"); } catch (_) {} if (!g) g = { hill: false, farm: false, tour: false }; return g; };
   function setGrpOpen(k, v) { const g = grpOpen(); g[k] = !!v; try { sessionStorage.setItem(grpKey(), JSON.stringify(g)); } catch (_) {} }
+  // folds every chip card: the ⚾ SBMLB card and the ⛰️ Hill / 🌱 Farm / 🏆 groups, for this page and the next one
+  function liveFold() {
+    try { sessionStorage.removeItem(LIVE_GRP_KEY); sessionStorage.removeItem(LIVE_GRP_KEY + "-games"); } catch (_) {}
+    try { localStorage.setItem("sbx-mlb-open", "0"); } catch (_) {}
+    setTimeout(mountLive, 0);   // after the click, so the link itself isn't redrawn mid-press
+  }
   const grpSeen = () => { try { return JSON.parse(localStorage.getItem(LIVE_SEEN_KEY) || "{}"); } catch (_) { return {}; } };
   function setGrpSeen(k, sig) { const s = grpSeen(); s[k] = sig; try { localStorage.setItem(LIVE_SEEN_KEY, JSON.stringify(s)); } catch (_) {} }
   const CARD_OPEN_KEY = "sbx-card-open", CARD_MIN_KEY = "sbx-card-min";
@@ -26167,13 +26174,14 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     if (!chipOn("mlb")) return [];
     try { mlbLoad(); return DUE.lg ? dueLeague(ownIds()) : []; } catch (_) { return []; }   // (DUE may not be set up yet on the first draw)
   }
-  const mlbLeft = (rows) => rows.reduce((n, r) => n + (r.opps.length ? r.left : 0), 0);
+  // the red number = how many of your teams have a game to play now, not how many games (Slip, Dec 24)
+  const mlbReady = (rows) => rows.filter((r) => r.left && r.opps.length).length;
   const mlbSig = (rows) => rows.map((r) => r.me + ":" + r.team + ":" + r.left + ":" + r.opps.length + ":" + (r.note || "")).join(",") + (mlbOpen() ? "o" : "");
   const MLB_BG = "linear-gradient(110deg,#0a2a66 0 44px,#f8fafc 44px 47px,#c8102e 47px 100%)";   // navy "SB" | white slash | red "MLB"
   function mlbChip(pill, badge, mob, rows) {
     if (!rows.length) return "";
-    const o = mlbOpen(), n = mlbLeft(rows);
-    return '<button type="button" data-mlbchip title="' + (o ? "Hide your Lockout League card" : "Your MLB Lockout League teams: today's games and ▶ Play") + '" style="' + pill + ";background:" + MLB_BG + ";color:#fff;border:1px solid " + (o ? "#fde047" : "#e2e8f0") + ';text-shadow:0 1px 2px rgba(0,0,0,.55)">' +
+    const o = mlbOpen(), n = mlbReady(rows);
+    return '<button type="button" data-mlbchip title="' + (o ? "Hide your Lockout League card" : "Your MLB Lockout League teams: today's games and ▶ Play" + (n ? " (" + n + (n === 1 ? " team has" : " teams have") + " a game to play)" : "")) + '" style="' + pill + ";background:" + MLB_BG + ";color:#fff;border:1px solid " + (o ? "#fde047" : "#e2e8f0") + ';text-shadow:0 1px 2px rgba(0,0,0,.55)">' +
       '<span style="font:italic 900 14px/1 system-ui,sans-serif;letter-spacing:.6px">SB<span style="margin-left:8px">MLB</span></span>' + (o ? " ▾" : n ? badge(n, false) : "") + "</button>";
   }
   function mlbCard(rows) {
@@ -26271,6 +26279,8 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     el.querySelectorAll("[data-cchat]").forEach((b) => { b.onclick = (e) => { e.stopPropagation(); if (!CC.open && PM.unread) { PM.tab = "pm"; try { localStorage.setItem("sbx-pm-tab", "pm"); } catch (_) {} } ccToggle(); }; });
     el.querySelectorAll("[data-mlbchip]").forEach((b) => { b.onclick = (e) => { e.stopPropagation(); try { localStorage.setItem("sbx-mlb-open", mlbOpen() ? "0" : "1"); } catch (_) {} mountLive(); }; });
     el.querySelectorAll("[data-grp]").forEach((b) => { b.onclick = () => { const g = b.dataset.grp; setGrpOpen(g, !grpOpen()[g]); mountLive(); }; });
+    // ▶ Play / Start on any chip card folds the cards, so the page it opens isn't covered (Slip, Dec 24: "have it minimized on next screen load")
+    el.querySelectorAll('a[href*="sbx_as="]').forEach((a) => ["click", "auxclick"].forEach((t) => a.addEventListener(t, (e) => { if (e.button < 2) liveFold(); })));
     el.querySelectorAll("[data-min]").forEach((b) => { b.onclick = (e) => { if (e.target.closest("a")) return; e.stopPropagation(); const x = items[Number(b.dataset.min)]; setCardMin(x.k, !cardMin()[x.k]); mountLive(); }; });
     el.querySelectorAll("[data-open]").forEach((b) => { b.onclick = (e) => { if (e.target.closest("a")) return; e.stopPropagation(); const x = items[Number(b.dataset.open)]; setCardOpen(x.k, !cardOpen()[x.k]); mountLive(); }; });
     el.querySelectorAll("code").forEach((c) => { c.style.cssText = "font:700 12px ui-monospace,monospace;background:rgba(250,204,21,.2);color:#fde68a;border-radius:6px;padding:1px 5px"; });
