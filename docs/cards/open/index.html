@@ -320,7 +320,7 @@ function nextStep() {
   const ready = !open ? 0 : Math.max(0, Math.min(N - done, (!D || D.now ? N : (M.xmasOwn || 1) + D.rel) - done)), q = (s) => () => { const b = document.querySelector(s); if (b) { b.scrollIntoView({ block: "center" }); b.click(); } };
   const pick = () => { const x = document.querySelector("#mineX .xm"); if (x) x.scrollIntoView({ behavior: "smooth", block: "start" }); };
   if (open && ready) return { t: `🎄 Pick your next Christmas pack (${done + 1} of ${N})`, go: pick };
-  if (M.legends ? !(M.legends.mix || M.legRe) : open) return { t: M.legends ? "🏆 Rip your fresh Legends pack" : "🏆 Rip your Legends pack", go: q("button[data-leg]") };
+  if (!M.legSet && open) return { t: M.legends ? "🏆 Rip your Legends set pack" : "🏆 Rip your Legends pack", go: q("button[data-leg]") };
   if (!M.drama && open) return { t: "🎁 Unwrap your 🎭 Drama Gift", go: q("button[data-drama]") };
   if (M.hillClub && (!M.hill || M.hillRe) && open) return { t: M.hillRe ? "⛰ Rip your fresh Hill pack" : "⛰ Rip your Hill pack", go: q("button[data-hill]") };
   if ((M.minis || []).length && open) return { t: "🎟 Rip your " + M.minis[0].name + " mini pack", go: q("button[data-mini]") };
@@ -440,7 +440,7 @@ async function practicePost(body) {
   const S = P.sess, now = Date.now() + P.skip, own = String(S.own.t), legPack = S.packs.find((x) => x.kind === "leg");
   const rel = Math.min(4, Math.floor((now - P.start) / 1800e3)), ownP = S.packs.filter((x) => x.kind === "own"), guP = S.packs.filter((x) => x.kind === "guest"), mxP = S.packs.filter((x) => x.kind === "mix"), opened = Object.keys(P.xmas).length;
   const mineDone = Object.values(P.xmas).filter((v) => v > 0).length, guDone = Object.values(P.xmas).filter((v) => v < 0).length;
-  const view = (extra) => { const lg = Math.max(0, Object.keys(P.xmas).length - 1); return Object.assign({ ok: true, id: "", clubs: [own], cards: P.cards, xmas: P.xmas, kept: {}, legends: P.leg, star: P.star, hill: null, hillClub: 0, minis: [], miniDone: {}, cap: 0, likes: P.likes || null, drama: P.drama || null, career: P.career || {}, careerDay: 10, spk: P.spk ? { 486: 1 } : {}, spkS: 486, spkAt: 0, guests: (S.guests || []).filter((g) => !P.xmas[g.t] && !P.xmas["mix" + g.t]),
+  const view = (extra) => { const lg = Math.max(0, Object.keys(P.xmas).length - 1); return Object.assign({ ok: true, id: "", clubs: [own], cards: P.cards, xmas: P.xmas, kept: {}, legends: P.leg, legSet: P.leg ? 1 : 0, star: P.star, hill: null, hillClub: 0, minis: [], miniDone: {}, cap: 0, likes: P.likes || null, drama: P.drama || null, career: P.career || {}, careerDay: 10, spk: P.spk ? { 486: 1 } : {}, spkS: 486, spkAt: 0, guests: (S.guests || []).filter((g) => !P.xmas[g.t] && !P.xmas["mix" + g.t]),
     xmasAt: P.start, xmasEnd: P.start + 9 * 864e5, xmasN: 5, xmasOwn: 1, now, drip: { rel, lg, every: 1800e3, now: P.rn, next: rel < 4 ? P.start + (rel + 1) * 1800e3 : 0, wait: !P.rn && lg >= rel && rel < 4 } }, extra || {}); };
   const give = (pack, extra) => { pack = pack.map((c) => Object.assign({}, c));
     // 🃏 like the real thing: 9 men + 3 SmallBall.club specials (the practice packs were dealt before that rule, so trim them here)
@@ -711,7 +711,7 @@ function drawMine() {
     (done ? `<span class="btn alt" style="opacity:.6">✓ ${done} Christmas pack${done > 1 ? "s" : ""}</span>` : "") +
     (!ready && done < N ? (open && D && !D.now && D.next ? `<span class="btn alt" style="opacity:.75">⏳ Next pack · ${new Date(Date.now() + D.next - MINE.now).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span><button class="btn alt" type="button" data-ripnow>😤 I really wanna rip em now</button>` : !open ? Array.from({ length: N - done }, () => btn("", "Christmas pack")).join("") : "") : "") +
     (open && D && D.next && !D.now ? (clearTimeout(lgHtml.t), lgHtml.t = setTimeout(() => loadMine(), Math.max(5e3, D.next - MINE.now + 3e3)), "") : "") +
-    (open ? (MINE.legends && (MINE.legends.mix || MINE.legRe) ? `<span class="btn alt" style="opacity:.6">✓ 🏆 Legends pack</span>` : `<button class="btn" type="button" data-leg style="background:linear-gradient(90deg,#ffe066,#ffb703)">🏆 ${MINE.legends ? "A fresh Legends pack is waiting!" : "Legends pack"}</button>`) : '<span class="btn alt">🏆 Legends pack</span>') +
+    (open ? (MINE.legSet ? `<span class="btn alt" style="opacity:.6">✓ 🏆 Legends pack</span>` : `<button class="btn" type="button" data-leg style="background:linear-gradient(90deg,#ffe066,#ffb703)">🏆 ${MINE.legends ? "New: a Legends set pack is waiting!" : "Legends pack"}</button>`) : '<span class="btn alt">🏆 Legends pack</span>') +
     // ⛰ the Hill bonus pack: one per person with a club on the Hill or the Farm (it stays open after the Christmas Edition)
     // ⛰ v2 (Benton, Dec 24): Hill cards + a real Hill item; anyone who ripped the old Hill pack gets one fresh one (hillRe)
     (MINE.hill && !MINE.hillRe ? `<span class="btn alt" style="opacity:.6">✓ ⛰ Hill pack: ${esc(MINE.hill.n)}</span>` : MINE.hillClub ? (MINE.now >= MINE.xmasAt ? `<button class="btn" type="button" data-hill style="background:linear-gradient(90deg,#9be7a0,#3fa34d)">⛰ ${MINE.hillRe ? "A fresh Hill pack is waiting!" : "Hill pack"}</button>` : '<span class="btn alt">⛰ Hill pack</span>') : "") +
@@ -735,7 +735,7 @@ function drawMine() {
     "🧝 The elves swapped 3 men in each own-team pack (1 in a mix) with other owners. Trade back, or keep them!",
     MINE.star ? `🌟 You pulled Christmas Star No. ${MINE.star}!` : `Your ${N}th pack ends with a 🌟 <b>Christmas Star</b>, the super mega hit.`,
     "Everyone gets at least one <b>1 of 1</b>.",
-    "Plus a 🏆 <b>Legends pack</b>: a mix of SmallBall legends: title teams, Great Owners, Classic Legends, Lore, a Classic Game and an SBSN Booth card." + (MINE.hill || MINE.hillClub ? " And a ⛰ <b>Hill pack</b> for playing on the Hill: Hill reigns, records and a real 🎒 Hill item for your bag." : ` Play on the <a href="../../hill/" style="color:#ffe066">Hill</a> to earn a ⛰ Hill pack.`),
+    "Plus a 🏆 <b>Legends pack</b> from the <a href=\"../#sets\" style=\"color:#ffe066\">SmallBall Legends set</a>: Legend Teams, Legend People and Legend Moments, plus title seasons, Lore and a Classic Game." + (MINE.hill || MINE.hillClub ? " And a ⛰ <b>Hill pack</b> for playing on the Hill: Hill reigns, records and a real 🎒 Hill item for your bag." : ` Play on the <a href="../../hill/" style="color:#ffe066">Hill</a> to earn a ⛰ Hill pack.`),
     over ? "" : `🎟 Real tickets: 🎅 Santa Small and Lefty Santa are each a real Quick Train, a 🏟 Stadium card is a real stadium. Rip any pack and you're in the <a href="../gifts/" style="color:#ffe066">Christmas ticket drawing</a>.`,
     "Christmas Edition cards are never printed again after New Year's Day."].filter(Boolean);
   box.innerHTML = `<div class="xmas"><b>🎄 Christmas packs · ${Math.min(done, N)} of ${N} opened.</b> ${lead}${over ? "" : ` <a href="../gifts/" class="sbx-xtag">🎟 Real tickets inside</a>`}

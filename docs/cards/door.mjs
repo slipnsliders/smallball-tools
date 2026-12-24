@@ -1,6 +1,6 @@
 // 🚪 The live parts of the Collector Cards front door (cards/index.html): what's waiting for you, the numbers on the doors and the newest
 // pulls. Every door is a plain link in the page, so all of them still work if any of this can't be reached.
-import { waiting } from "./waiting.mjs?v=2";
+import { waiting } from "./waiting.mjs?v=3";
 import { RELAY as TRADE } from "./trades.mjs?v=4";
 import { ripFeed, grabFeed, best, cardLine, ago, GIFTS } from "./party/feed.mjs?v=15";
 import { cardHtml, smoothIn, esc } from "./card-view.mjs?v=12";
@@ -33,6 +33,7 @@ async function mine() {
   const [M, T] = await Promise.all([send(API + "/cards", { do: "me", email: ME.e, k: ME.k }), send(TRADE, { do: "me", e: ME.e, k: ME.k })]);
   if (M && !M.ok && /sign in/i.test(M.error || "")) { ME = null; try { localStorage.setItem(KEY, "null"); } catch { /* fine */ } return signIn(M.error, 1); }
   if (!M || !M.ok) { you.innerHTML = '<h2>Your packs</h2><p>We couldn\'t check your packs just now. They\'re safe, and every button below still works.</p><button class="go" type="button">Try again</button>'; $("button", you).onclick = () => { you.innerHTML = "<p>Checking your packs…</p>"; mine(); }; return; }
+  try { dispatchEvent(new CustomEvent("sbx-have", { detail: (M.cards || []).map((c) => String(c.no || c.id)) })); } catch { /* the checklist just shows no ✓ */ }
   const W = waiting(M), ok = T && T.ok, offers = ok ? (T.offers || []).filter((o) => o.st === "open" && o.b === T.me).length : 0, cards = ok ? (T.cards || []).length : (M.cards || []).length, li = [];
   if (W.n) li.push(esc(names(W.packs)));
   if (W.next) li.push(`⏳ Next Christmas pack at <b>${clock(W.next)}</b>`);
