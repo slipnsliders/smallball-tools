@@ -56,7 +56,7 @@ The pasted code in Apps Script gets replaced by what's on GitHub, so from now on
 
 ## Discord bot (Cloudflare Worker): no more pasting
 
-`.github/workflows/deploy-bot.yml` puts `discord-bot/worker.js` live on Cloudflare whenever it changes on `main` (or Actions → **Deploy Discord bot** → Run workflow). It uploads the code only, so the Worker's bindings (KV, R2, Send email), secrets and variables stay as they are. It reads the bindings before and after and fails if any went missing.
+`.github/workflows/deploy-bot.yml` puts `discord-bot/worker.js` live on Cloudflare whenever it changes on `main` (or Actions → **Deploy Discord bot** → Run workflow). It uploads the code only, so the Worker's bindings (KV, R2, Send email), secrets and variables stay as they are. It reads the bindings before and after and fails if any went missing. The one binding it adds itself is `CARDBOX` (Collector Cards storage, the Durable Object `CardStore` in `worker.js`): once, after a rehearsal on a throwaway Worker.
 
 One-time setup (works from a phone):
 1. Cloudflare → profile icon → **My Profile → API Tokens → Create Token** → template **Edit Cloudflare Workers** → Use template. Under Account Resources pick your account; under Zone Resources pick **All zones** (or smallball.club). Continue → Create Token → copy it (it's shown once).

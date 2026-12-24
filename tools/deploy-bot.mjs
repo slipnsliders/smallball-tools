@@ -2,6 +2,9 @@
 // Uses Cloudflare's "put script content" call, which swaps the code and leaves the Worker's settings alone
 // (KV / R2 / email bindings, secrets, variables, cron triggers). As a guard it reads the Worker's bindings
 // before and after, and fails loudly if any went missing.
+// One setting it does add, once: CARDBOX, the cards' own storage (Durable Object CardStore in worker.js). Cloudflare's settings call replaces the
+// whole list of bindings, so the change is first rehearsed on a throwaway Worker (made and deleted here) to prove that everything not
+// named stays, secret values included. If the rehearsal fails, the bot is left as it was and keeps using KV.
 // Needs: CF_API_TOKEN (repo secret). Optional: CF_ACCOUNT_ID, CF_WORKER (found by themselves when left out).
 import { readFileSync, readdirSync } from 'node:fs';
 
@@ -50,6 +53,43 @@ const TYPES = { mjs: 'application/javascript+module', wasm: 'application/wasm', 
 for (const f of readdirSync('discord-bot/art')) { const t = TYPES[f.split('.').pop()]; if (t) fd.append('art/' + f, new Blob([readFileSync('discord-bot/art/' + f)], { type: t }), 'art/' + f); }
 await cf(base + '/content', { method: 'PUT', body: fd });
 console.log('✅ Code uploaded (' + code.length + ' bytes).');
+
+// 🗄 the cards' storage
+async function addCardbox(worker) {
+  const cur = (await cf('/accounts/' + account + '/workers/scripts/' + encodeURIComponent(worker) + '/settings')).bindings || [];
+  if (cur.some((b) => b.name === 'CARDBOX')) return false;
+  const settings = { bindings: cur.map((b) => ({ type: 'inherit', name: b.name })).concat([{ type: 'durable_object_namespace', name: 'CARDBOX', class_name: 'CardStore' }]), migrations: { new_tag: 'cards-v1', new_sqlite_classes: ['CardStore'] } };
+  const f = new FormData(); f.append('settings', new Blob([JSON.stringify(settings)], { type: 'application/json' }));
+  await cf('/accounts/' + account + '/workers/scripts/' + encodeURIComponent(worker) + '/settings', { method: 'PATCH', body: f });
+  const now = ((await cf('/accounts/' + account + '/workers/scripts/' + encodeURIComponent(worker) + '/settings')).bindings || []).map((b) => b.name), gone = cur.filter((b) => !now.includes(b.name));
+  if (gone.length || !now.includes('CARDBOX')) throw new Error('Bindings after the change on ' + worker + ': ' + now.join(', ') + (gone.length ? '. MISSING: ' + gone.map((b) => b.name).join(', ') : ''));
+  return true;
+}
+async function rehearse() {
+  const t = name + '-rehearsal', path = '/accounts/' + account + '/workers/scripts/' + encodeURIComponent(t), word = 'w' + Math.random().toString(36).slice(2);
+  if ((await cf('/accounts/' + account + '/workers/scripts')).some((s) => s.id === t)) throw new Error('A Worker called ' + t + ' is already there. Nothing was changed.');
+  const src = `export class CardStore { constructor(s) { this.s = s.storage; } async fetch() { const n = ((await this.s.get('n')) || 0) + 1; await this.s.put('n', n); return Response.json({ n }); } }
+export default { async fetch(q, env) { const n = env.CARDBOX ? (await (await env.CARDBOX.get(env.CARDBOX.idFromName('a')).fetch('https://x/')).json()).n : 0; return Response.json({ same: env.S === env.P && !!env.S, n }); } };`;
+  const f = new FormData(); f.append('metadata', new Blob([JSON.stringify({ main_module: 'w.js', compatibility_date: '2025-10-08', bindings: [{ type: 'secret_text', name: 'S', text: word }, { type: 'plain_text', name: 'P', text: word }] })], { type: 'application/json' }));
+  f.append('w.js', new Blob([src], { type: 'application/javascript+module' }), 'w.js');
+  await cf(path, { method: 'PUT', body: f });
+  try {
+    await addCardbox(t);
+    await cf(path + '/subdomain', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ enabled: true }) });
+    const sub = (await cf('/accounts/' + account + '/workers/subdomain')).subdomain; let last = '';
+    for (let i = 0; i < 40; i++) {
+      await new Promise((r) => setTimeout(r, 3000));
+      const o = await fetch('https://' + t + '.' + sub + '.workers.dev/').then((r) => r.json()).catch((e) => { last = e.message; return null; });
+      if (o) { last = JSON.stringify(o); if (o.n > 1 && o.same) return; }
+    }
+    throw new Error('The rehearsal Worker never showed its secret and its storage together (' + last + ').');
+  } finally { await cf(path + '?force=true', { method: 'DELETE' }).catch((e) => console.log('⚠ Could not delete ' + t + ': ' + e.message)); }
+}
+if (!before.some((b) => /:CARDBOX$/.test(b)) && /export class CardStore\b/.test(code)) {
+  console.log('🗄 Adding the cards\' storage (CARDBOX). Rehearsing on a throwaway Worker first…');
+  await rehearse(); console.log('✅ Rehearsal passed: secrets kept, storage counts.');
+  await addCardbox(name); console.log('✅ CARDBOX is on.');
+}
 
 const after = await names();
 const lost = before.filter((b) => after.indexOf(b) < 0);
