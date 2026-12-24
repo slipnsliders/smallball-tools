@@ -2,6 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+/* 📊 Packs are ripped on the Rip Dashboard now (Benton, Dec 24: "keep everyone on that one page"). It opens this page in a panel, so
+   only the page on its own moves there, with everything behind ? and # kept. ?solo = stay here (if the dashboard ever breaks). */
+if (parent === window && !/[?&]solo\b/.test(location.search)) location.replace("../../rips/?rip" + location.search.replace(/^\?/, "&") + location.hash);
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1";})(document.querySelector('meta[name=viewport]'));</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%83%8F%3C/text%3E%3C/svg%3E">
 <title>🃏 Rip your pack · SmallBall.club Collector Cards</title>

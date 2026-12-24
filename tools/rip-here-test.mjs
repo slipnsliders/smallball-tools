@@ -56,10 +56,10 @@ await p.locator("#sbc-cards a", { hasText: "Rip" }).first().click(); ok(await p.
 const top = await F.locator('a[href*="trade/"]').first().evaluate((a) => { a.addEventListener("click", (e) => e.preventDefault()); a.click(); return a.target; }); ok(top === "_top", n + "a link to another page leaves the panel");
 // 5. old addresses, handed over whole
 const old = async (u) => { await p.goto("https://smallball.club" + u); if (/\/cards\/open/.test(p.url())) await p.waitForURL(/\/rips\//).catch(() => {}); };
-await old("/rips/?rip#1064"); ok(await F.locator(".pk-club").waitFor().then(() => true, () => false), n + "a club link shows that club's pack");
+await old("/cards/open/#1064"); ok(await F.locator(".pk-club").waitFor().then(() => true, () => false), n + "a club link shows that club's pack");
 const id = await p.evaluate(async (e) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("cards|" + e)))].map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 12), who);
-await old("/rips/?rip#b" + id); ok(await F.locator("body").evaluate(async () => { for (let i = 0; i < 30; i++) { if (document.querySelectorAll(".slot").length) return true; await new Promise((r) => setTimeout(r, 300)); } return false; }), n + "a shared binder link shows the binder");
-await old("/rips/?rip&practice&s=2"); await F.locator("#prSkip").waitFor(); await F.locator("#pv a").first().click(); await p.waitForTimeout(1500); ok(await F.locator("#prSkip").isVisible() && await F.locator("html.in-rips").count() === 1 && p.frames().length < 5, n + "practice works, and another practice owner stays in the panel"); ok(await p.locator("#rip iframe").count() === 1 && await F.locator("#rip").count() === 0, n + "never a dashboard inside the dashboard"); await shot("7-practice");
+await old("/cards/open/#b" + id); ok(await F.locator("body").evaluate(async () => { for (let i = 0; i < 30; i++) { if (document.querySelectorAll(".slot").length) return true; await new Promise((r) => setTimeout(r, 300)); } return false; }), n + "a shared binder link shows the binder");
+await old("/cards/open/?practice&s=2"); await F.locator("#prSkip").waitFor(); await F.locator("#pv a").first().click(); await p.waitForTimeout(1500); ok(await F.locator("#prSkip").isVisible() && await F.locator("html.in-rips").count() === 1 && p.frames().length < 5, n + "practice works, and another practice owner stays in the panel"); ok(await p.locator("#rip iframe").count() === 1 && await F.locator("#rip").count() === 0, n + "never a dashboard inside the dashboard"); await shot("7-practice");
 ok(!errs.length, n + "no page errors " + errs.join(" | ").slice(0, 300)); await ctx.close();
 }
 const O = process.env.ONLY;

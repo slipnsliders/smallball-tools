@@ -25,7 +25,7 @@ const as = async (k) => { const cx = await br.newContext({ viewport: phone ? { w
   if (k !== "out") await cx.addInitScript((a) => localStorage.setItem("sbx-alerts-me", JSON.stringify(a)), au(k)); const p = await cx.newPage(); p.setDefaultTimeout(9000); p.on("pageerror", (e) => errs.push(k + " " + e.message)); return p; };
 let bad = 0; const wide = (p) => p.evaluate(() => document.documentElement.scrollWidth - innerWidth), ok = (t, v) => { console.log(v ? "✅" : "❌", t); if (!v) bad++; };
 try {
-  const p = await as("you"); await p.goto("https://smallball.club/cards/open/#mine"); await p.waitForSelector("#want .xmas"); const tx = await p.textContent("#want"); console.log(tx.replace(/\s+/g, " "));
+  const p = await as("you"); await p.goto("https://smallball.club/cards/open/?solo#mine"); await p.waitForSelector("#want .xmas"); const tx = await p.textContent("#want"); console.log(tx.replace(/\s+/g, " "));
   ok("4 men, grouped by collector, not the one I have", /pulled 4 of your men/.test(tx) && /Moonshot pulled/.test(tx) && !tx.includes(pk("1008").men[0].n)); ok("no sideways scroll", (await wide(p)) <= 0);
   
   await p.click("#want a.btn"); await p.waitForSelector(".team .man"); ok("Ask for them opens My team", (await p.textContent("#main")).includes(pk("1008").club.n));
@@ -41,7 +41,7 @@ try {
   const q2 = await as("mo"); await q2.goto(url); await q2.waitForSelector("text=moved on"); ok("used link says he moved on", true);
   const s = await as("out"); await s.goto(url); await s.waitForSelector("#mail"); ok("signed out: asks to sign in", true);
   const e = await as("no"); await e.goto(url); await e.waitForSelector("text=You need a card to swap first"); ok("no cards: sent to rip a pack", true);
-  await p.goto("https://smallball.club/cards/open/"); await p.waitForSelector("#wantNo"); await p.click("#wantNo"); await p.reload(); await p.waitForTimeout(2500); ok("Not now stays quiet", !(await p.locator("#want .xmas").count()));
+  await p.goto("https://smallball.club/cards/open/?solo"); await p.waitForSelector("#wantNo"); await p.click("#wantNo"); await p.reload(); await p.waitForTimeout(2500); ok("Not now stays quiet", !(await p.locator("#want .xmas").count()));
   // offer button on a big card in the binder
   await p.evaluate(() => localStorage.setItem("sbx-binder-view", "grid")); await p.reload(); await p.waitForSelector("#mineB .slot"); const c = p.locator("#mineB .slot"); let own = 0, oth = 0; for (let i = 0; i < await c.count(); i++) { await c.nth(i).click(); (await p.locator(".big >> text=Offer him to his owner").count()) ? oth++ : own++; await p.keyboard.press("Escape"); await p.evaluate(() => document.querySelectorAll(".big").forEach((x) => x.remove())); } console.log("own", own, "others", oth);
 } catch (e) { bad++; console.log("❌ stopped:", e.message.split("\n")[0], ""); }

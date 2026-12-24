@@ -34,7 +34,7 @@ await ctx.route("**/*", async (r) => { const q = r.request(), u = new URL(q.url(
 } catch (e) { console.log("route", u.href, e.message); return r.fulfill({ status: 500, body: "{}", headers: cors }); } });
 const feed = async () => (await RELAY.fetch(new Request("https://r.test/rips"), env, wait)).json(), until = async (fn, ms = 40000) => { for (let i = 0; i < ms / 500; i++) { const x = await fn(); if (x) return x; await new Promise((r) => setTimeout(r, 500)); } return null; };
 const p = await ctx.newPage(), errs = []; p.on("pageerror", (e) => errs.push(e.message)); p.setDefaultTimeout(9000);
-await p.goto("https://smallball.club/cards/open/"); await p.waitForSelector("#sbOp"); ok(true, "the Rip page offers SBSN in the Christmas box");
+await p.goto("https://smallball.club/cards/open/?solo"); await p.waitForSelector("#sbOp"); ok(true, "the Rip page offers SBSN in the Christmas box");
 await p.click("#sbOp"); await p.waitForSelector("#sbNm"); ok(await p.isChecked("#sbOn"), "pulls show unless you switch them off"); await p.fill("#sbNm", "Ann Example"); await p.click("#sbSv"); await p.waitForFunction(() => /Saved/.test(document.body.innerText)); ok(await p.inputValue("#sbNm") === "Ann", "a full name saves as the first name");
 await p.locator("#sbNm").scrollIntoViewIfNeeded(); await p.screenshot({ path: OUT + "/rip-box.png" });
 const rip = async () => { await p.click("#pk"); await p.waitForSelector("#deck"); for (let i = 0; i < 60 && await p.locator("#btns").isHidden(); i++) { await p.evaluate(() => { const d = document.querySelector("#deck"); if (d && !d.dataset.busy) d.click(); }); await p.waitForTimeout(300); } };
