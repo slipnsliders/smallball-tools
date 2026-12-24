@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎁 **Up for grabs packs (rip party):** while the party is on, six shiny cards open by themselves on SBSN about every 15 minutes. Signed-in owners tap the one they want in the 🃏 Party tab (smallball.club/sbsnlive), and a random draw picks who gets each card. Up to 3 cards a person every 12 hours. Cards nobody picks come back in the next pack.
+- 🌭 **Hot Dog Shower card (rip party):** buy a Hawt dog with your Dingers on the stream during the party and this card is yours, one each. Your code for the Twitch chat is in the 🃏 Party tab.
+- 🃏 The 🃏 Party tab inside SmallBall's 📺 Channel shows the players on the cards again (their pictures were missing).
 - 🔮 Rip party mystery cards: on the Rip page, tap the blurred sample cards you would love to pull (Gold, Hot Dogs, Refractor, Lore, SBSN Booth, old-time legends, Great Owners) and your unopened packs lean that way. Everyone still gets the same number of shiny cards, and the 1 of 1 odds never change.
 - 🃏 Rip party: you choose each of your 5 Christmas packs: 🏠 your own team (the same club again is fine), 🤝 a rival's team (clubs you play a lot, or with fun TV and movie names) or 🎛 a mix. Rival and mix packs also bring men you're still missing from your own teams. Every pack has SmallBall special cards mixed in, including a run of Big Dog Dugan cards, a Hot Dog Shower card and one 1 of 1 Super Hot Dog Refractor. The first pack and the Legends pack open at the start, then a new pack every 30 minutes (or press "I really wanna rip em now"). There's also a practice rip page that saves nothing.
 - 📜 Collector Cards: six new SmallBall Lore cards from the old forums (HMS Dauntless, Ten Apiece, Clan Wars, The Family Tree, Road Manager, Free Cookies), in every Legends pack. Malu gets a 1 of 1 holo HMS Dauntless.
