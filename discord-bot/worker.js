@@ -1949,6 +1949,11 @@ async function cardsRoute1(req, env, ctx, hold) {
     await kv.put(ck, JSON.stringify(who), { expirationTtl: 1200 }).catch(() => {});
   }
   const id = who.id;
+  // 🃏 "Which cards do you like most?" (docs/cards/ask.js): answered on one device = gone on all of theirs. Its own little record, so asking never opens or makes a binder
+  if (b.do === 'liked') {
+    const lk = 'cards:liked:' + id; if (b.set) { if (b.done) await kv.put(lk, JSON.stringify({ l: fbLikes(b.likes), tok: /^[a-f0-9]{32}$/.test(String(b.tok || '')) ? b.tok : '', at: Date.now() })); else await kv.delete(lk); return out({ ok: true }); }
+    let L = null; try { L = JSON.parse((await kv.get(lk)) || 'null'); } catch (e) { } return out(L ? { ok: true, done: 1, likes: L.l, tok: L.tok } : { ok: true, done: 0 });
+  }
   const mine = who.clubs.slice(0, CARDS_MAX_CLUBS);
   const box = hold.box = await cardsOpen(env, kv, id); if (!box) return out({ ok: false, busy: true, error: 'Your binder is busy with another tap. Try again in a few seconds.' });
   const B = box.B || blank(), now = Date.now(), CARDS_XMAS = await cardsGoAt(kv);   // when the rip party started (2099 = not yet)

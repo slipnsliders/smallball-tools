@@ -50,7 +50,10 @@
   // the place we worked out, and the rest a tap away
   function areas() { var cur = AREAS.filter(function (x) { return x[0] === S.area; }); chips($('area'), cur.length && !allAreas ? cur.concat([['+', '✏️ Somewhere else']]) : AREAS, S.area, function (v) { allAreas = v === '+'; if (v !== '+') S.area = v; areas(); prompt(); }); $('sbtip').hidden = S.area !== 'sb'; likes(); packLine(); }
   // 🃏 feedback about the cards starts with taps: which kinds they like most (../cards/likes.js). S.ask = that's the whole question (from a card page): a short form
-  function likes() { var on = !!window.SBCLikes && S.area === 'cards' && S.ty !== 'bug'; $('lks').hidden = !on; if (on) { SBCLikes.draw($('lk'), S.likes, function () { packLine(); }); few(); } if (S.ask && on) document.body.dataset.lk = 1; else delete document.body.dataset.lk; }
+  function likes() { var on = !!window.SBCLikes && S.area === 'cards' && S.ty !== 'bug'; $('lks').hidden = !on; if (on) { if (!S.lkp) { S.lkp = 1; var h = had(); S.lk0 = h.slice().sort().join(); if (!S.likes.length) S.likes = h; } SBCLikes.draw($('lk'), S.likes, function () { packLine(); }); few(); } if (S.ask && on) document.body.dataset.lk = 1; else delete document.body.dataset.lk; }
+  // what they picked before, here or on a card page (../cards/ask.js), so this is where to change it
+  function had() { var o = null; try { o = JSON.parse(ls('sbc-cards-like')); } catch (e) { } return (o && Array.isArray(o.on) ? o.on : []).filter(function (k) { return SBCLikes.name[k]; }); }
+  function keepLikes() { var o = null; if ($('lks').hidden || S.likes.slice().sort().join() === S.lk0) return; try { o = JSON.parse(ls('sbc-cards-like')); } catch (e) { } o = o || {}; o.on = S.likes; o.done = 1; ls('sbc-cards-like', JSON.stringify(o)); }
   // picked some on a card page: just those show, so "Why those?" is right there; the rest are a tap away
   function few() { if (!S.ask || !S.likes.length || S.allLk) return; $('lk').querySelectorAll('[data-lk]').forEach(function (b) { b.hidden = S.likes.indexOf(b.dataset.lk) < 0; }); var m = document.createElement('button'); m.type = 'button'; m.id = 'lkm'; m.innerHTML = '<i>➕</i><b>Pick more</b>'; m.onclick = function (e) { e.stopPropagation(); S.allLk = true; likes(); $('lk').querySelector('button').focus(); }; $('lk').appendChild(m); }
   function setType(ty) {
@@ -233,13 +236,13 @@
   function keepMine(m) { S.mine = [m].concat(S.mine.filter(function (x) { return x.id !== m.id; })).slice(0, 12); ls('sbc-fb-mine', JSON.stringify(S.mine)); }
   $('f').onsubmit = function (e) {
     e.preventDefault(); if (S.sending) return; var t = $('t').value.trim(), name = $('name').value.trim();
-    if (t.length < 8 && !(S.likes.length && !$('lks').hidden)) { fail('Tell us a little more first.'); $('t').focus(); return; }
+    if (t.length < 8 && !(S.likes.length && !$('lks').hidden && S.likes.slice().sort().join() !== S.lk0)) { fail('Tell us a little more first.'); $('t').focus(); return; }
     if (name.length < 2) { fail('Put your owner name on it first.'); $('name').focus(); return; }
     S.sending = true; var b = $('send'), was = b.textContent; b.disabled = true; b.textContent = 'On its way…'; fail('');
     var pics = []; S.shots.forEach(function (s) { pics.push({ k: 'full', b64: s.full }); if (s.spot) pics.push({ k: 'spot', b64: s.spot }); });
     post({ do: 'send', hp: $('hp').value, ty: S.ty, area: S.area || 'other', t: t, name: name, disc: $('disc').value, club: S.club, often: S.often, sev: S.sev, prompt: $('pp').value, topic: S.topic, likes: $('lks').hidden ? [] : S.likes, ss: S.ss === true, from: S.from, hints: Object.keys(S.hints).slice(0, 8).map(function (k) { return S.hints[k]; }), pics: pics }).then(function (o) {
       if (!o.ok) throw new Error(o.error || 'That didn\'t go through.');
-      ls('sbc-fb-name', name); ls('sbc-fb-disc', $('disc').value.trim()); if (o.tok) { keepMine({ id: o.id, tok: o.tok }); tell({ do: 'sent', id: o.id, tok: o.tok }); } S.sentA = S.area; sent(o, name);
+      ls('sbc-fb-name', name); keepLikes(); ls('sbc-fb-disc', $('disc').value.trim()); if (o.tok) { keepMine({ id: o.id, tok: o.tok }); tell({ do: 'sent', id: o.id, tok: o.tok }); } S.sentA = S.area; sent(o, name);
     }).catch(function (x) { fail(/fetch|network|load failed/i.test(x.message) ? 'Couldn\'t reach us. Nothing is lost: try again in a moment.' : x.message); }).then(function () { S.sending = false; b.disabled = false; b.textContent = was; });
   };
   function sent(o, name) {
@@ -275,7 +278,7 @@
     try { me = JSON.parse(ls('sbx-alerts-me') || 'null'); } catch (e) { } if (me && me.e && me.k) claim(); else { me = null; ask(); }
   }
   $('done').onclick = function (e) { var b = e.target.closest('[data-d]'); if (!b) return; if (b.dataset.d === 'again') home(); else if (b.dataset.d === 'mine') mine(); else { S.ss = true; tell({ do: 'ss', on: true }); b.closest('.hero').innerHTML = '<i>🦸</i><div><b>You\'re a Super Suggester!</b><span>Turn it off in ⚙ Settings → Pop-ups.</span></div>'; } };
-  function home() { $('done').hidden = $('mine').hidden = true; $('pick').hidden = false; $('pick').classList.remove('set'); $('pick').querySelectorAll('.on').forEach(function (b) { b.classList.remove('on'); }); $('f').hidden = true; $('t').value = ''; ['p1', 'p3', 'p4', 'pp'].forEach(function (i) { $(i).value = ''; }); $('magic').open = false; S.make = []; S.shots = []; S.hints = {}; hintSig = ''; S.likes = []; S.ask = S.allLk = false; $('hint').hidden = true; $('hint').innerHTML = ''; S.ty = S.topic = ''; S.ppHand = false; delete document.body.dataset.ty; areas(); pix(); prompt(); fail(''); rate(); }
+  function home() { $('done').hidden = $('mine').hidden = true; $('pick').hidden = false; $('pick').classList.remove('set'); $('pick').querySelectorAll('.on').forEach(function (b) { b.classList.remove('on'); }); $('f').hidden = true; $('t').value = ''; ['p1', 'p3', 'p4', 'pp'].forEach(function (i) { $(i).value = ''; }); $('magic').open = false; S.make = []; S.shots = []; S.hints = {}; hintSig = ''; S.likes = []; S.ask = S.allLk = S.lkp = false; $('hint').hidden = true; $('hint').innerHTML = ''; S.ty = S.topic = ''; S.ppHand = false; delete document.body.dataset.ty; areas(); pix(); prompt(); fail(''); rate(); }
 
   // ── 📬 My feedback: where each one stands, and the talk with Slip ──
   function mine() {
