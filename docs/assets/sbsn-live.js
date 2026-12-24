@@ -1,17 +1,19 @@
 /* 📺 SBSN live pop-up for SmallBall.Club (Slip, Dec 8 2026: "Similar pop up alert on SmallBall.club for when we're live on Twitch").
    The same switch the Club Kit reads: the bot's /live (switched by On Air / the Producer Desk) plus live/live.json (a scheduled show).
    Slip, Dec 13: "might be a little much. Make it a slide out reminder every 6 hours or so": a small card slides out of the
-   bottom-left corner with ▶ Watch, chat and bet (the SBSN Companion), 📺 Mini and ✕, at most once every 6 hours in this browser
-   (Dec 21: now at most once each morning, afternoon and night; localStorage "sbc-sbsn-nudge-at", counted from when it showed), and slides back in by itself after 15 seconds.
-   Drawn in its own shadow box so a page's styles can't change it. Never on the companion, SBSN or remote pages themselves. */
+   bottom-left corner with ▶ Watch, chat and bet (the SBSN Companion), 📺 Mini and ✕, and slides back in by itself after 15 seconds.
+   Benton, Dec 24: "Twitch nudge in sb.club way too frequent" → once a day at most, a week off after ✕, and never while the Rip Party strip
+   is on the page (it has its own Watch button). By the clock, so a stream that drops and comes back isn't new. Kept in localStorage and a
+   cookie ("sbc-sbsn-nudge-at", "sbc-sbsn-nudge-x"); a browser that keeps neither never gets the card.
+   Drawn in its own shadow box so a page's styles can't change it. Never on the companion, SBSN, remote or other watch and party pages. */
 (function () {
   if (window.__sbcLive) return; window.__sbcLive = 1;
   var me = document.currentScript, root = '';
   try { root = new URL('..', me && me.src ? me.src : location.href).href; } catch (_) { root = '/'; }
   var path = location.pathname.replace(new URL(root).pathname, '/');
-  if (/^\/(sbsnlive|sbsn|remote|sbsnremote)(\/|$)/.test(path)) return;
-  var BOT = 'https://smallball-bot.bamafan425.workers.dev/live', COMP = root + 'sbsnlive/', NUDGE = 'sbc-sbsn-nudge-at';
-  var bot = null, show = null, host = null;
+  if (/^\/(sbsnlive|sbsn|remote|sbsnremote|live|grab|rips|cards\/party)(\/|$)/.test(path)) return;
+  var BOT = 'https://smallball-bot.bamafan425.workers.dev/live', COMP = root + 'sbsnlive/', NUDGE = 'sbc-sbsn-nudge-at', NOPE = 'sbc-sbsn-nudge-x', DAY = 864e5;
+  var party = true, bot = null, show = null, host = null;
   function get(k, s) { try { return (s ? sessionStorage : localStorage).getItem(k) || ''; } catch (_) { return ''; } }
   function put(k, v, s) { try { (s ? sessionStorage : localStorage).setItem(k, v); } catch (_) {} }
   function state() {
@@ -21,14 +23,14 @@
     if (d.live === true || (d.live !== false && isFinite(s) && now >= s && now < e)) return { key: String(d.start || 'live'), title: d.title || '' };
     return null;
   }
-  // 🌅 Slip, Dec 21: "at most 3 times a day. Morning afternoon night": once in each part of the day on this computer's clock
-  // (morning 4 AM–noon, afternoon noon–5 PM, night 5 PM–4 AM), and never within 2 hours of the last one. Same rule as the Club Kit.
-  function part(t) { var d = new Date(t - 4 * 3600e3), h = d.getHours(); return d.toDateString() + (h < 8 ? 'm' : h < 13 ? 'a' : 'n'); }
-  function due(at) { return !at || (Date.now() - at >= 2 * 3600e3 && part(at) !== part(Date.now())); }
+  // when something last happened: the newer of localStorage and the cookie
+  function when(k) { var m = document.cookie.match(new RegExp('(?:^|; )' + k + '=(\\d+)')); return Math.max(+get(k) || 0, m ? +m[1] : 0); }
+  function mark(k) { var t = String(Date.now()); put(k, t); try { document.cookie = k + '=' + t + ';path=/;max-age=1209600;SameSite=Lax'; } catch (_) {} return when(k) > 0; }
+  function due() { return !party && Date.now() - when(NUDGE) >= DAY && Date.now() - when(NOPE) >= 7 * DAY; }
   function close() { if (host) { host.remove(); host = null; } }
   function pop(st) {
     if (host || !document.body) return;
-    put(NUDGE, String(Date.now()));
+    if (!mark(NUDGE)) return;   // this browser can't remember it: it would come back on every page
     ['sbcfb-promo', 'sbc-mice-pop'].forEach(function (id) { var c = document.getElementById(id); if (c) c.remove(); }); document.documentElement.classList.remove('sb-floatcard');   // 📍 one card at a time in the bottom-left corner; live comes first
     host = document.createElement('div'); host.id = 'sbc-sbsn-live';
     var sh = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;
@@ -54,7 +56,7 @@
     p.addEventListener('focusin', function () { clearTimeout(tm); });
     p.querySelector('.tw a').addEventListener('click', function () { clearTimeout(tm); close(); });
     p.querySelector('.mi').addEventListener('click', function () { clearTimeout(tm); close(); miniSet({ k: st.key }); mini(st.key); });
-    p.querySelector('.x').addEventListener('click', function () { clearTimeout(tm); close(); });
+    p.querySelector('.x').addEventListener('click', function () { clearTimeout(tm); mark(NOPE); close(); });
     sh.appendChild(css); sh.appendChild(p); document.body.appendChild(host); later(15000);
   }
   // 📺 Mini player (Slip, Dec 8): a small Twitch player you drag anywhere, opened from the card's 📺 Mini. Starts muted,
@@ -102,13 +104,15 @@
     var st = state();
     if (!st) { close(); miniOff(); return; }
     if (miniGet().k === st.key) mini(st.key); else miniOff();
-    if (!due(+get(NUDGE) || 0)) return;
+    if (!due()) return;
     pop(st);
   }
   function check() {
     var b = fetch(BOT, { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { bot = j && 'live' in j ? j : null; }).catch(function () {});
     var s = fetch(root + 'live/live.json?t=' + Math.floor(Date.now() / 120000), { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j) show = j; }).catch(function () {});
-    Promise.all([b, s]).then(function () { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', draw); else draw(); });
+    // 🎄 is the Rip Party on? No answer = as before (on to start, so the card never beats the strip)
+    var c = fetch('https://smallball-bot.bamafan425.workers.dev/cards/party', { credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (o) { if (o && o.ok) party = !!o.on && (o.now || Date.now()) < o.end; }).catch(function () {});
+    Promise.all([b, s, c]).then(function () { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', draw); else draw(); });
   }
   check(); setInterval(function () { if (!document.hidden) check(); }, 120000);
 })();
