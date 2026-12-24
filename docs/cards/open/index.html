@@ -122,7 +122,18 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 .how b{color:#ffe066}
 @media (max-width:520px){.stage{min-height:500px}.deck{width:260px;height:373px}.pk{width:240px;height:360px}}
 @media (prefers-reduced-motion: reduce){.cc-shine,.pk-shine,.rays,.pk-tap,.par-holo,.par-hawt,.cc-dogs,.cc-topper{animation:none}}
+/* 📊 shown inside the Rip Dashboard (docs/rips/rip.mjs): the dashboard has the title and the site bar */
+.in-rips{overscroll-behavior:contain}.in-rips .top{padding:12px 0 10px}.in-rips :is(.top .kick,h1,#sbk-party){display:none}.in-rips .stage{min-height:500px}
 </style>
+<script>
+/* 📊 Benton, Dec 24: 'The "rip" my cards should be done in the rip dashboard now to keep everyone on that one page'. The dashboard
+   (smallball.club/rips/) opens this very page in a panel, so there is one copy of the pack opening. IN_RIPS = we're in that panel:
+   links leave the panel for the whole window, except this page's own (another practice owner, a # link). */
+try { window.IN_RIPS = parent !== window && /\/rips\/(index\.html)?$/.test(parent.location.pathname); } catch (_) { window.IN_RIPS = false; }
+if (window.IN_RIPS) { document.documentElement.classList.add("in-rips");
+  document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("a[href]"); if (a && !a.target && a.pathname !== location.pathname) a.target = "_top"; }, true);
+  Element.prototype.scrollIntoView = function (o) { var r = this.getBoundingClientRect(); scrollTo(0, scrollY + r.top - (o && o.block === "center" ? (innerHeight - r.height) / 2 : 0)); }; }   // moves the panel only, not the dashboard behind it
+</script>
 </head>
 <body>
 <div class="top"><div class="wrap">
@@ -253,7 +264,7 @@ addEventListener("resize", () => document.querySelectorAll(".binder .slot").forE
 let SRC = null;
 function tellSbsn() { const s = SRC; SRC = null; if (!s || !GIVEN || !MINE || !MINE.id || Date.now() > PARTY.end) return; const cards = GIVEN.filter((c) => !c.elfin && c.kind !== "wrap").map(tradeId).filter(Boolean), go = (n) => sbsn({ do: "pull", b: MINE.id, cards, src: s.src, no: s.no }).then((o) => { if (!o.ok && n) setTimeout(() => go(n - 1), 20000); }); if (cards.length) go(2); }
 function finish() {
-  tellSbsn();
+  tellSbsn(); if (window.IN_RIPS && GIVEN && !PRACTICE) parent.postMessage({ sbRip: "done" }, location.origin);   // the dashboard looks for the pack in its feed
   $("#btns").hidden = false; keepBox(); $("#chat").hidden = !GIVEN; $("#again").hidden = !!GIVEN;
   const g = PULLS.filter((m) => m.par === "gold").length, rf = PULLS.filter((m) => m.par === "ref").length, hd = PULLS.filter((m) => m.par === "dog").length;
   if (PULLS.length === 1 && PULLS[0].g === "tk") { $("#sub2").textContent = PULLS[0].n + ": redeem it or regift it in My binder below."; return; }
@@ -531,6 +542,7 @@ async function likesBox(clubs, live) {
     const men = ((P && P.men) || []).filter((m) => !m.nw), man = (i, par) => men.length ? Object.assign({}, men[(i * 3) % men.length], { par, ed: "xmas", club: P.club, season: SEASON }) : null;
     const set = (id) => ((((S && S.sets) || []).find((x) => x.id === id) || {}).cards || []), sp = (id, no, name) => { const c = set(id).find((x) => x.no === no) || set(id)[0]; return c ? { kind: "leg", set: name, no: c.no, id: c.no, n: c.name, line: c.line || "", tag: c.tag || "", img: c.img || "", when: c.when || "", rare: c.rare || "base", par: c.rare === "gold" ? "gold" : "", club: { t: c.club || 0, n: c.clubName || "SmallBall", st: 0 } } : null; };
     LK_CACHE = { gold: Object.assign(man(1, "gold") || {}, { serial: 7 }), dog: man(2, "dog"), ref: man(3, "ref"), lore: sp("lore", "LR-15", "SmallBall Lore"), booth: sp("booth", "SB-17A", "SBSN Booth"), classic: sp("classic", "", "Classic Legends"), owners: sp("owners", "", "All-time Great Owners") }; }
+  if (!el.isConnected) return;   // the box was drawn again while the cards loaded
   el.innerHTML = `<div class="lk"><b>🔮 What gets you excited?</b> Tap the mystery cards you'd love to pull. Your packs will lean that way (same number of shiny cards for everyone).<div class="lk-row">${LIKES.filter(([k]) => LK_CACHE[k] && LK_CACHE[k].n).map(([k, t]) => `<button type="button" class="lk-c${LK_PICK.has(k) ? " on" : ""}" data-lk="${k}" aria-pressed="${LK_PICK.has(k)}"><span class="slot"><div>${cardHtml(LK_CACHE[k], LK_CACHE[k].club)}</div></span><span class="lk-t">${t}</span></button>`).join("")}</div>
     <div class="xm"><button class="btn" type="button" id="lkSave">Save my picks</button><button class="btn alt" type="button" id="lkSkip">Skip, surprise me</button></div></div>`;
   el.querySelectorAll(".lk-c .slot").forEach((s) => { smoothIn(s); fit(s); });
@@ -741,6 +753,8 @@ function keepBox() {
     MINE = o; drawMine(); k.innerHTML = `<span class="ok">✓ Kept! ${esc(holo.n)}'s holo is in your binder below.</span>`; };
 }
 
+// 📊 the dashboard's panel stays loaded while it's closed: catch up on free cards claimed and sign-ins made outside it. Never touches a pack being opened.
+if (window.IN_RIPS && !PRACTICE) window.sbCatchUp = () => { let m = null; try { m = JSON.parse(localStorage.getItem("sbx-alerts-me") || "null"); } catch (_) {} if (m && (!ME || m.k !== ME.k)) ME = m; MV = null; return ME ? loadMine() : null; };
 window.SBC = { cardHtml, backHtml, smoothIn, fitBack };   // for the mockup/test scripts
 // ---------- start ----------
 const idx = await J(`../packs/${SEASON}/index.json`);

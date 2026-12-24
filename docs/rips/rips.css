@@ -26,6 +26,13 @@ body{margin:0;background:#0e1b33;color:#f4ebd9;font:16px/1.45 Barlow,system-ui,s
 .rd button.rd-c{transition:translate .15s}.rd button.rd-c:hover{translate:0 -3px}
 .rd-c .cc,.rd-c .cb{box-shadow:none}
 .rd-s :is(*,*::before,*::after){animation:none!important}   /* small cards hold still: there can be hundreds */
+/* 🎁 ripping your own packs (rip.mjs): the Rip page in a panel. Closed, it stays loaded off to the side, so a half-opened pack waits for you */
+.rd-go{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px!important}
+.rd section.rd-rip{padding:0;overflow:hidden;border:2px solid #f5b301;scroll-margin-top:80px;display:flex;flex-direction:column;height:min(900px,calc(100dvh - 100px));min-height:560px;background:#120b26}
+.rd section.rd-rip.off{position:fixed;left:-300vw;top:0;width:min(1000px,96vw);visibility:hidden}
+.rd-rb{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 8px 8px 16px;background:#16284a}.rd-rb h2{font-size:20px}
+.rd .rd-rb button{flex:none;min-height:44px;padding:6px 16px;border:1px solid #4a6296;border-radius:999px}.rd .rd-rb button.done{background:#f2b705;color:#1b1400;border-color:#f2b705}
+.rd-rip iframe{flex:1;width:100%;border:0;display:block;background:#120b26}
 /* the newest pack */
 .rd-hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;background:radial-gradient(ellipse at 20% 30%,#1c6b45 0,#0d3d2a 55%,#08251b 100%)!important;border-color:#2f6b4e!important}
 .rd-hero.hot{background:radial-gradient(ellipse at 20% 30%,#a3202b 0,#5d0f1c 55%,#2a0710 100%)!important;border-color:#f5b301!important}
@@ -86,6 +93,8 @@ body{margin:0;background:#0e1b33;color:#f4ebd9;font:16px/1.45 Barlow,system-ui,s
 .rd-cols,.rd-main,.rd-side{display:contents}.rd main{display:flex}
 main.rd{display:flex;flex-direction:column;gap:14px}.rd-top{margin:0}
 #hero{order:1}#free{order:2}.rd-first #free{order:-2}.rd-first #tv{order:-1!important}.rd-first .rd-top{order:-3}.rd-first :is(.rd-tot,.rd-jump,.rd-sub){display:none}#talk{order:3}.rd-main>section:last-child{order:4}#tv{order:5}#big{order:6}#out{order:7}#show{order:8}#trades{order:9}.rd-note{order:10;margin:0!important}
+.rd section.rd-rip{padding:0}.rd section.rd-rip:not(.off){position:fixed;inset:0;z-index:2147483000;height:auto;min-height:0;border:0;border-radius:0}.rd-ripping{overflow:hidden}.rd section.rd-rip.off{height:92dvh}
+.rd-first .rd-go{display:none}.rd-go .rd-btn{flex:1 1 140px}
 .rd-tot{gap:8px 20px}.rd-tot dd{font-size:27px}
 .rd-hero{grid-template-columns:auto minmax(0,1fr);gap:14px}.rd-hero .rd-c.rd-lead{--w:140}.rd-hero .rd-lead{grid-row:auto}.rd-hero .rd-row{grid-column:1/-1;flex-wrap:nowrap;overflow-x:auto;padding:4px}
 .rd-hero h2{font-size:26px}.rd-pull{font-size:21px}
