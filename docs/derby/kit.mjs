@@ -58,7 +58,8 @@ export function tp() {
   if (par.fill === "slow" && h > .02) { tank.v = tank.v.map((v) => (v == null ? v : Math.min(100, v + h * R.REFILL))); tank.at = Date.now(); save(); }
   const v = tank.v[ME]; return v == null ? 100 : v;
 }
-export const fresh = () => { free = 100; tank = mem.get("tp", tank); }, setTank = (v) => { tank = { at: Date.now(), v: Array(61).fill(v) }; save(); };
+const xmas = () => { const d = new Date(); return d.getMonth() === 11 && d.getDate() === 25 && par.speed === 1 && par.fill === "day"; };   // Christmas Day: an empty pie is swapped for a new one, unless a grown-up picked their own pie rules. Same rule as the kid games
+export const fresh = () => { free = 100; tank = mem.get("tp", tank); if (xmas() && tank.v.some((v) => v === 0)) { tank.v = tank.v.map((v) => (v === 0 ? null : v)); save(); } }, setTank = (v) => { tank = { at: Date.now(), v: Array(61).fill(v) }; save(); };
 const slice = R.SLICE[par.speed] * R.BALL, left = () => (limited ? tp() : free);
 export const slices = () => Math.max(left() > 0 ? 1 : 0, Math.floor(left() / slice + .01));
 export function eat() { const was = left(); if (was <= 0) return; let now = was - Math.min(was, slice); if (now < slice * .5) now = 0; if (limited) { tank.v[ME] = now; tank.at = Date.now(); save(); } else free = now; }
