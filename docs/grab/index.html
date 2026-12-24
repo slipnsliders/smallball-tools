@@ -44,7 +44,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f5b3
 <div class="more"><a href="https://smallball.club/cards/open/#mine">🃏 Rip my free packs</a></div>
 </main>
 <script type="module">
-import { grabBox, CSS } from "../cards/party/grab.mjs?v=2";
+import { grabBox, CSS } from "../cards/party/grab.mjs?v=3";
 const s = document.createElement("style"); s.textContent = CSS; document.head.prepend(s);
 const d = new URLSearchParams(location.search).get("demo"), box = document.getElementById("grab");
 grabBox(box, d === "new" ? "new" : d != null, true);

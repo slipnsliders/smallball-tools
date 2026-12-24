@@ -48,7 +48,7 @@
 <div id="fit"></div>
 <script type="module">
 import { esc, cardHtml, smoothIn } from "../card-view.mjs?v=9";
-import { PARTY, GIFTS, SALE, ripFeed, tradeFeed, giftFeed, partyGo, givers, grabFeed, mmss, best, isBig, ago, packName, cardLine, kindOf, whyBig, also } from "./feed.mjs?v=12";
+import { PARTY, GIFTS, SALE, ripFeed, tradeFeed, giftFeed, partyGo, givers, grabFeed, mmss, best, isBig, ago, packName, cardLine, kindOf, whyBig, also } from "./feed.mjs?v=13";
 const Q = new URLSearchParams(location.search), DEMO = Q.has("demo"), SIDE = Q.get("v") === "side", fit = document.getElementById("fit"), W = SIDE ? 340 : 1920, H = SIDE ? 735 : 1080;
 const size = () => { const k = SIDE ? Math.min(innerWidth / W, innerHeight / H) : 1; fit.style.width = W + "px"; fit.style.height = H + "px"; fit.style.transform = SIDE ? `translate(${(innerWidth - W * k) / 2}px,0) scale(${k})` : `scale(${innerWidth / W},${innerHeight / H})`; };
 size(); addEventListener("resize", size);
@@ -195,7 +195,7 @@ let GO = DEMO;   // the frame only comes up on SBSN once Slip has started the pa
 if (!SIDE) {
   (async () => { for (;;) { const o = await tradeFeed(DEMO); if (o) T = o; rails(); await wait(12000); } })();
   (async () => { for (;;) { const L = await giftFeed(DEMO); if (L) takeGifts(L); await wait(DEMO ? 30000 : 120000); } })();
-  (async () => { for (;;) { const o = await grabFeed(DEMO), was = gFree(); if (o) { GR = o; if (was !== gFree()) rails(); } const C = GR && GR.cur; await wait(GR && GR.on && (C || GR.next - now() < 20000) ? 2500 : 10000); } })();
+  (async () => { for (;;) { const o = await grabFeed(DEMO), was = gFree(), up = GR && GR.cur; if (o) { GR = o; if (was !== gFree()) rails(); if (cur === "grab" && up && o.cur && up.id === o.cur.id && up.cards.some((c, i) => c.mint !== o.cur.cards[i].mint)) { put("grab"); grabTick(); /* 🔄 somebody redrew a card */ } } const C = GR && GR.cur; await wait(GR && GR.on && (C || GR.next - now() < 20000) ? 2500 : 10000); } })();
   setInterval(() => { try { next(); clock(); grabTick(); } catch (e) { until = 0; console.error(e); } }, 500); setInterval(rails, 20000);
 }
 if (Q.has("scene")) { globalThis.__vote = 1; const f = setInterval(() => { const g = /^(cut|grab|won)$/.test(Q.get("scene")); if (R && T && G && (!g || (GR && GR.cur && (Q.get("scene") !== "won" || GR.cur.got.length)))) { clearInterval(f); const k = Q.get("scene"); if (!S[k]) { const w = setInterval(() => { const h = XT && XT.make(k, { first: Q.has("first") }); if (h) { clearInterval(w); until = Infinity; put(k, null, h); rails(); } }, 200); return; } const b = R.packs.find((p) => isBig(p.cards[0])) || R.packs[0]; until = Infinity; put(k, { p: k === "big" ? b : R.packs[0], s: R.show[0], g: givers(G)[0] }); rails(); } }, 300); }   // one scene held still, for pictures

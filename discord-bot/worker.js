@@ -2354,7 +2354,7 @@ async function hillFbRoute(req, env, ctx) {
 //   { do: 'check', x, max, name }   the same word filter as battle cries; name: 1 also applies the first-name rule
 //   { do: 'elfsig', b, cards, sig } are these the 3 elf cards this bot dealt to binder b?
 //   { do: 'who', d }                who holds which man (binders whose id starts with d), for "Who has my men" on cards/trade/
-//   { do: 'grab', id, n | dog }     6 good cards for an Up for grabs pack on the stream, or one Hot Dog Shower gift card
+//   { do: 'grab', id, n, booth | dog }   6 good cards for an Up for grabs pack on the stream (booth of them from the SBSN Booth set), or one Hot Dog Shower gift card
 //   { do: 'log', rows }             one new, never-changed card record entry per traded card
 // 🎟 the mini pack for 10 turned-in cards: 4 men of a club picked like the "other club" Christmas packs (mostly the clubs you
 // play the most, else a club active this week), about 1 in 4 ending with a holo. The binder's own clubs are the ones it opened
@@ -2386,11 +2386,12 @@ async function cardsTurninPack(env, kv, who, tin, at, retired) {
   await kv.put(CARDS_REG + CARDS_SEASON + ':' + pack[0].mint + ':' + who, JSON.stringify({ at, who, name, src: 'turnin:' + t, cards: pack.map(cardSlim) })).catch(() => {});
   return pack;
 }
-// 🎁 "Up for grabs" packs on the rip party broadcast (Benton, Dec 24: "make them some good ones!"): only shiny cards. Of every 6: 2 holos,
-// 1 gold, 2 refractors or Hot Dogs, 1 gold special (Lore, Booth, Great Owners, classics). Named men from 6★ and up clubs that played this week.
+// 🎁 "Up for grabs" packs on the rip party broadcast (Benton, Dec 24: "make them some good ones!"): a gold chase
+// card, about half SBSN Booth cards (Benton, Dec 24: "Include a lot of Sbsn cards"; the relay says how many, booth), and the rest holos,
+// refractors, Hot Dogs and gold specials (Lore, Great Owners, classics). Named men from 6★ and up clubs that played this week.
 // No gift cards, 1 of 1s, HAWT DOGs or Christmas Stars. They sit with the sbsn-live relay (/grabs) until somebody wins them; same id = same cards.
 // dog = one 🌧 Hot Dog Shower card (SB-HS), the gift for buying a Hawt dog on the stream during the party.
-async function cardsGrabPack(env, kv, id, n, dog, chase) {
+async function cardsGrabPack(env, kv, id, n, dog, chase, booth) {
   const kG = 'cards:grab:' + id, had = await kv.get(kG); if (had) return JSON.parse(had);
   const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296, shuf = (a) => a.map((x) => [rnd(), x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]), at = Date.now(), iso = new Date(at).toISOString();
   const S = await getJson('cards/sets.json'), sets = (S && S.sets) || [], find = (k) => sets.find((s) => s.id === k) || { cards: [] };
@@ -2400,10 +2401,14 @@ async function cardsGrabPack(env, kv, id, n, dog, chase) {
   else {
     const OP = await getJson('cards/opponents.json'), gold = [];
     for (const k of ['lore', 'booth', 'owners', 'classic', 'classics']) { const s = find(k), g = s.cards.filter((c) => c.rare === 'gold' && c.no !== 'SB-HS'); if (g.length) gold.push([s.name, g]); }
-    const want = (chase ? [rnd() < 0.7 ? 'gold' : 'leg'] : []).concat(shuf(['holo', 'holo', 'holo', 'ref', 'ref', 'leg'])).slice(0, n).map((x) => (x === 'ref' && rnd() < 0.5 ? 'dog' : x)), I = await getJson('cards/packs/' + CARDS_SEASON + '/index.json'), star = new Map(((I && I.c) || []).map((c) => [String(c[0]), Number(c[2]) || 0]));
+    const m = n - (chase ? 1 : 0), nb = Math.max(0, Math.min(m, booth == null ? Math.floor(m / 2) + (m % 2 && rnd() < 0.5 ? 1 : 0) : booth)), BC = shuf(find('booth').cards.filter((c) => c.no !== 'SB-HS')).slice(0, nb);
+    const mix = BC.map(() => 'booth').concat(['holo'].concat(shuf(['holo', 'holo', 'ref', 'ref', 'leg'])).slice(0, m - BC.length)), plain = gold.filter(([s]) => s !== 'SBSN Booth');   // the first card may be a gold Booth card too
+    const want = (chase ? [rnd() < 0.7 ? 'gold' : 'leg'] : []).concat(shuf(mix)).slice(0, n).map((x) => (x === 'ref' && rnd() < 0.5 ? 'dog' : x)), I = await getJson('cards/packs/' + CARDS_SEASON + '/index.json'), star = new Map(((I && I.c) || []).map((c) => [String(c[0]), Number(c[2]) || 0]));
     const act = shuf(((OP && OP.act) || []).map(String)), clubs = act.filter((c) => !((star.get(c) || 0) >= 6)).concat(act.filter((c) => star.get(c) >= 6));   // taken from the end: 6★ and up first
     for (const w of want) {
-      if (w === 'leg' && gold.length) { const [name, g] = gold[Math.floor(rnd() * gold.length)]; pack.push(L(g[Math.floor(rnd() * g.length)], name)); continue; }
+      if (w === 'booth') { pack.push(L(BC.pop(), find('booth').name)); continue; }
+      const G = chase && !pack.length ? gold : plain;
+      if (w === 'leg' && G.length) { const [name, g] = G[Math.floor(rnd() * G.length)]; pack.push(L(g[Math.floor(rnd() * g.length)], name)); continue; }
       let MP = null, men = []; for (let i = 0; i < 6 && clubs.length && !men.length; i++) { MP = await getJson('cards/packs/' + CARDS_SEASON + '/' + clubs.pop() + '.json'); men = ((MP && MP.men) || []).filter((m) => m.n && !/^(Unnamed$|No\. )/.test(m.n)); } if (!men.length) return null;   // men with real names
       const club = { t: MP.club.t, n: MP.club.n, st: MP.club.st }; if (MP.club.hat != null) { club.hat = MP.club.hat; club.uni = MP.club.uni; }
       const par = w === 'leg' ? 'holo' : w, c = Object.assign({}, men[Math.floor(rnd() * men.length)], { par, ed: 'xmas', club, season: CARDS_SEASON, at: iso }); delete c.holo; if (par === 'gold') c.serial = 1 + Math.floor(rnd() * 50); pack.push(c);
@@ -2457,7 +2462,7 @@ async function cardsTradeRoute(req, env) {
   }
   if (o.do === 'grab') {   // 🎁 cards for the relay's Up for grabs packs (chase = the first one is the chase card: Gold /50 or a gold special), or one Hot Dog Shower gift (same id → same cards)
     const kv = clanKV(env), id = String(o.id || '').replace(/[^\w-]/g, '').slice(0, 40); if (!kv || !id) return out({ ok: false }, 400);
-    const cards = await cardsGrabPack(env, kv, id, Math.max(1, Math.min(6, Number(o.n) || 6)), !!o.dog, !!o.chase); return out(cards ? { ok: true, cards } : { ok: false, error: 'Couldn\'t make the pack.' }, cards ? 200 : 503);
+    const cards = await cardsGrabPack(env, kv, id, Math.max(1, Math.min(6, Number(o.n) || 6)), !!o.dog, !!o.chase, o.booth == null ? null : Math.max(0, Math.floor(Number(o.booth)) || 0)); return out(cards ? { ok: true, cards } : { ok: false, error: 'Couldn\'t make the pack.' }, cards ? 200 : 503);
   }
   if (o.do === 'log') {
     const kv = clanKV(env); if (!kv) return out({ ok: false }, 503);
