@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🧒 The Rip Party strip no longer shows on the kid pages (the kid games, the SmallBall Derby and the present). It stays everywhere else.
 - ⚾ **Baseball in the SmallBall Derby** (smallball.club/derby/?sport=baseball): one swing, ten pitches. Swipe through the ball as it gets there; the way you swipe is the way it goes, and a near-perfect one is a homer for 2 points. You can let a pitch go by for free. T-Ball hits off a tee.
 - ⚾ Behind the scenes: the kid games' baseball swing is now shared, ready for the SmallBall Derby (nothing changes in how it plays).
 - 🏆 **The SmallBall Legends set**: 117 numbered cards (🏟 Legend Teams, 👤 Legend People, 📜 Legend Moments from the old forums and today), first tab on the card checklist with ✓ Got it and "You have X of 117" when you're signed in. Legends packs deal from it, and anyone who already ripped a Legends pack gets one set pack.
@@ -28,7 +29,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🏆 Legends packs are now a mix of SmallBall legends (title teams from 3 clubs, a Great Owner, a Classic Legend, Lore, a Classic Game, a Booth card) instead of one club. Anyone who opened the old one-club pack gets one fresh Legends pack.
 - ✂️ Rip page: the Christmas packs box is one short line now, with the rules behind "How it works".
 - 🧵 **The Unofficial Timeline of SmallBall (website):** the Lore page is now one long timeline from 1999 to today, in six eras, with every story pinned to it. The people and the words (slang, jokes, ballparks, the Commish) have their own pages. Old Lore links still work. smallball.club/timeline/
-- 🧵 **The timeline is a ballpark now (website):** six eras, six parks with a crowd, a wall and grass, a SmallBall picture for every moment, a scoreboard of the years, and a runner who runs the base path as you scroll. smallball.club/timeline/
+- 🧵 **The timeline is a ballpark now (website):** six eras, six parks with a crowd, a wall and grass, a SmallBall picture for every moment, big years down one straight line, a bar at the top to jump between eras, and a runner who runs the base path as you scroll. smallball.club/timeline/
 - 🧵 **Add to the timeline (website):** drop in a picture, a saved forum page, a PDF, a Word file or a video, or just type a memory. Claude reads each file and works out what it is and when it's from. Someone checks everything before it shows, and people who send a lot can become the ones who check. smallball.club/lore/add/
 - 🧒 **Kinder to little kids** (smallball.club/hit/ and /gift/): at T-Ball any touch throws or swings, the game waits when nobody is there and keeps the pie, the present asks how old they are, the Grown-ups screen asks a times table before the first PIN, and on Christmas Day a finished pie is replaced right away.
 - ⚽ The Christmas present (smallball.club/gift/) has soccer from the SmallBall Derby inside too, and grown-ups can turn the Derby on or off on their screen.
