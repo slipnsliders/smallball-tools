@@ -1408,7 +1408,11 @@ const CARDS_DRIP = 30 * 60e3;
 // "Own team packs should then have other SB cards mixed in"; "Each pack doesn't have your whole team"). A pack is at most
 // CARDS_XMAS_MEN men (always 2 short of the roster), random each time with a fresh holo, and the rest of the 12 are SmallBall
 // special cards (CARDS_XMAS_SETS), none you already have where we can help it. B.xmas keys: club, then club~2, club~3…
-const CARDS_XMAS_MEN = 10, CARDS_XMAS_SETS = ['lore', 'booth', 'owners', 'classic', 'classics'];
+// Benton, Dec 24: "Each team pack you rip, you get 3 SB.club Special cards which are random ones of our special categories" →
+// 9 men (holo included) + exactly CARDS_XMAS_SPECIAL specials; a small team's gap is filled with more specials, so a pack stays 12.
+// A special picks its category first (each equal, a 🔮 liked one ×3), then a card in it (ones you don't have first, by `w`).
+const CARDS_XMAS_SPECIAL = 3;
+const CARDS_XMAS_MEN = 9, CARDS_XMAS_SETS = ['lore', 'booth', 'owners', 'classic', 'classics'];
 // 🌭 Big Dog Dugan's Super Hot Dog Refractor (Benton, Dec 24: "SBSN Booth cards, drop a bunch of Big Dog Duggans of varying rarity
 // with the one super refractor"): ONE copy ever. Any Christmas or Legends pack has a CARDS_GLIZZY_P shot; Tournament Central's
 // locked counter (max 1) makes sure only the first lucky pack gets it, even in a rush. The other Big Dogs are in the booth set.
@@ -1930,7 +1934,14 @@ async function cardsRoute(req, env) {
     { const S = await getJson('cards/sets.json'), have = new Set(B.cards.filter((c) => c.kind === 'leg').map((c) => String(c.no))), iso0 = new Date(now).toISOString();
       const pool = ((S && S.sets) || []).filter((x) => CARDS_XMAS_SETS.includes(x.id)).flatMap((x) => (x.cards || []).map((c) => [x, c]));
       const LK = (B.likes && B.likes.l) || [], lw = (x, c) => (c.w || 1) * (LK.some((k) => (likeSets[k] || []).includes(x.id)) ? CARDS_LIKE_W : 1) * (LK.includes('dog') && /Big Dog|Rip Party/.test(c.tag || '') ? CARDS_LIKE_W : 1);
-      const pick = pool.map((x) => [have.has(String(x[1].no)) ? 1 : 0, -(rnd() ** (1 / lw(x[0], x[1]))), x[0], x[1]]).sort((x, y) => x[0] - y[0] || x[1] - y[1]).slice(0, Math.max(0, CARDS_PACK - 1 - pulled.length));
+      const nSp = Math.max(CARDS_XMAS_SPECIAL, CARDS_PACK - 1 - pulled.length), left = new Map(), pick = [];
+      for (const [x, c] of pool) { if (!left.has(x.id)) left.set(x.id, []); left.get(x.id).push([x, c]); }
+      for (let k = 0; k < nSp && left.size; k++) {
+        const cats = [...left.keys()], cw = cats.map((id) => LK.some((q) => (likeSets[q] || []).includes(id)) ? CARDS_LIKE_W : 1);
+        let r0 = rnd() * cw.reduce((a, b) => a + b, 0), ci = 0; while (ci < cats.length - 1 && (r0 -= cw[ci]) > 0) ci++;
+        const L = left.get(cats[ci]), best = L.map((xc, i) => [have.has(String(xc[1].no)) ? 1 : 0, -(rnd() ** (1 / lw(xc[0], xc[1]))), i]).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0];
+        pick.push([0, 0, ...L[best[2]]]); L.splice(best[2], 1); if (!L.length) left.delete(cats[ci]);
+      }
       for (const [, , x, c] of pick) pulled.push({ kind: 'leg', set: x.name, no: c.no, id: c.no, n: c.name, line: c.line || '', tag: c.tag || '', img: c.img || '', when: c.when || (c.season ? 'Season ' + c.season : ''), owner: c.owner || '', rare: c.rare || 'base', par: c.rare === 'gold' ? 'gold' : '', ed: 'xmas', club: { t: c.club || 0, n: c.clubName || 'SmallBall', st: 0 }, at: iso0 }); }
     pulled.push(freeze(holo, 'holo', 'xmas'));
     // 🧝 the elves mixed up the packs (Benton, Dec 23: "3 missing. Straight 1 to 1 swaps"): 3 men of your own club's pack are marked,
@@ -1995,7 +2006,7 @@ async function cardsRoute(req, env) {
           if (++tries > 40) break;
           if (!(await take('onem:' + CARDS_SEASON + ':' + m.id, 1, 1, 0, false))) continue;
           const c = Object.assign(freeze(m, '', 'xmas'), { club: mc, season: CARDS_SEASON, at: new Date(now).toISOString(), mint: (await take('mint:' + CARDS_SEASON, 1)) });
-          m1(c); extra1 = c; break;
+          m1(c); c.add1 = 1; extra1 = c; break;
         }
       }
     }
