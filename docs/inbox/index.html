@@ -161,7 +161,7 @@ textarea,input[type=text]{flex:1;resize:none;border-radius:14px;border:1px solid
       if (many && m.tk && m.tk !== lastTk) { var ab = m.tk.split('-'), o2 = ab[0] === m.f ? ab[1] : ab[0], my = mine ? m.f : o2, th = mine ? o2 : m.f; x += '<div class="ctx">' + esc(NM[my] || '#' + my) + ' ↔ ' + esc(NM[th] || '#' + th) + '</div>'; }
       lastTk = m.tk || lastTk;
       if (m.g && m.g !== lastG) x += '<div class="ctx">📦 About game ' + m.g + '</div>'; lastG = m.g || lastG;
-      return x + '<div class="m' + (mine ? ' me' : '') + '" title="' + esc(new Date(m.t).toLocaleString()) + '">' + esc(m.x) + '</div>';
+      return x + '<div class="m' + (mine ? ' me' : '') + '" title="' + esc(new Date(m.t).toLocaleString()) + '">' + esc(m.x).replace(/https:\/\/smallball\.club\/[^\s<"]*/g, '<a href="$&" style="color:inherit">$&</a>') + '</div>';
     }).join('') : '<div class="empty">Say hi 👋</div>') +
       (T && T.wait ? '<div class="ctx">⏳ This owner hasn\'t signed in to Messages yet. Your message waits for them for 30 days.</div>' : '') + '</div>';
     var pr = S.pair && T && S.pair.k === oc.join(',') ? S.pair : { from: String(me), to: String(oth) };
