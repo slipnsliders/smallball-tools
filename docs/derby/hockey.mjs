@@ -29,7 +29,7 @@ function up(gone) {
   if (G.Q.auto) return shoot(open(), G.Q.empty ? 104 : 96, .5);   // let go, and it finds the open side
   let i = P.length - 1; while (i > 0 && z.t - P[i - 1].t < 180 && P[i - 1].y > P[i].y + .2) i--;   // the flick starts where the finger turned up the ice
   const a = P[i], dt = Math.max(.016, (z.t - a.t) / 1000), dx = z.x - a.x, dy = z.y - a.y, speed = Math.hypot(dx, dy) / dt;
-  if (dy > -9 || speed < 130) return;   // still faking: the puck stays on your stick
+  if (dy > -9 || speed < 80) return;   // still faking: the puck stays on your stick
   const pow = cl((speed - 200) / 1100), y = mix(118, 78, pow), x = mix(G.p[0], 200, .55) + dx / -dy * 95;   // straight up is at the net, wherever you are; slant it to pick a side
   shoot(x, y, pow);
 }

@@ -2,12 +2,12 @@
 // Everything is drawn in "park" units: the goal mouth is x 100 to 300 and y 64 to 134, whatever the screen.
 import { cl, mix, ease, man, fans } from "./kit.mjs?v=5";
 const L = 100, Rt = 300, TOP = 64, LINE = 134;
-// tell = how far he leans before you kick, true = how often he dives the way he leans, wait = seconds before he reads the ball, go = how fast he dives, r = his reach, fool = how much a bend tricks him, sharp = how often he sees right through it, off = how badly he can misjudge it, fix = how far along the ball is before he sees where it is really going, easy = how far outside still counts as in
+// tell = how far he leans before you kick, true = how often he dives the way he leans, wait = seconds before he reads the ball, go = how fast he dives, r = his reach, fool = how much a bend tricks him, sharp = how often he sees right through it, off = how badly he can misjudge it, fix = how far along the ball is before he sees where it is really going, easy = how far outside still counts as in, snap = the quick controls: he runs up while you swipe, so the ball goes as you let go, the bend follows the whole swipe, and a touch starts the next kick
 export const LEVELS = [
   { text: "Nobody's in goal. Tap or swipe to kick!", empty: 1, easy: 999 },
   { text: "He leans before he dives. Kick it the other way!", tell: 13, true: 1, wait: .06, go: 130, r: 24, fool: 1, sharp: 0, off: 10, fix: .8, easy: 60 },
   { text: "A smaller lean, and sometimes he's faking.", tell: 9, true: .72, wait: .12, go: 150, r: 25, fool: .8, sharp: .1, off: 26, fix: .7, easy: 7 },
-  { text: "No lean. He reads the ball, so bend it. Too hard and it sails.", tell: 0, true: 0, wait: .14, go: 152, r: 20, fool: .75, sharp: .12, off: 64, fix: .65, easy: 0 }
+  { text: "No lean. He reads the ball, so bend it. Too hard and it sails.", tell: 0, true: 0, wait: .14, go: 152, r: 20, fool: .75, sharp: .12, off: 64, fix: .65, easy: 0, snap: 1 }
 ];
 export const sport = { id: "soccer", name: "Soccer", title: "Soccer: penalty kick", tries: 10, hint: "Swipe from the ball to the goal", hint0: "Kick it!", LEVELS, turn, down, move, up, key, step, draw, paintField, view: (v) => view(v) };
 
@@ -20,16 +20,20 @@ function turn(lvl) {
   G.k.side = Q.empty ? 0 : Math.random() < .5 ? -1 : 1; if (lvl === 2 && Math.random() < .2) G.k.side = 0; return G;
 }
 // ── the swipe ──
-function down(p) { if (G.ph !== "aim") return; G.path = [p]; G.aim = null; }
+const RUN = () => (G.Q.snap ? .07 : .3);
+function down(p) { if (G.Q.snap && G.ph === "done" && G.t > .4) { G.ph = "over"; if (!G.host.next()) return; } if (G.ph !== "aim") return; G.path = [p]; G.aim = null; }
 function move(p) { if (G.ph !== "aim" || !G.path) return; const q = G.path[G.path.length - 1]; if (Math.hypot(p.x - q.x, p.y - q.y) > 1.5) { G.path.push(p); if (G.path.length % 5 === 0) G.host.noise("tick", cl((V.by - p.y) / 200)); } }
 function up() {
   if (G.ph !== "aim" || !G.path) return; const P = G.path, a = P[0], z = P[P.length - 1]; G.path = null; const dx = z.x - a.x, dy = z.y - a.y, len = Math.hypot(dx, dy);
   if (G.Q.empty && (len < 16 || dy > -10)) { kick(cl(z.x, 125, 275), z.y < LINE ? z.y : 96, 0, .5); return; }   // T-Ball: a tap or a poke anywhere kicks it too
   if (len < 16 || dy > -10) { G.host.say("", "Swipe up at the goal"); return; }
   let bend = 0; for (const p of P) { const d = ((p.x - a.x) * -dy + (p.y - a.y) * dx) / len; if (Math.abs(d) > Math.abs(bend)) bend = d; }   // the widest the swipe got from a straight line
-  if (Math.abs(bend) < len * [9, .11, .05, .05][G.lvl]) bend = 0;   // little hands wobble: that isn't a bend
+  if (G.Q.snap) {   // the bend from every point along the swipe, not just the widest one, so a shaky finger doesn't throw it off
+    let sum = 0, way = 0; for (let i = 1; i < P.length; i++) { const p = P[i], q = P[i - 1], d = ((p.x + q.x - 2 * a.x) * -dy + (p.y + q.y - 2 * a.y) * dx) / len / 2, w = Math.hypot(p.x - q.x, p.y - q.y); sum += d * w; way += w; }
+    bend = 1.5 * sum / way; bend = Math.sign(bend) * Math.max(0, Math.abs(bend) - len * .02) * 1.1;
+  } else if (Math.abs(bend) < len * [9, .11, .05, .05][G.lvl]) bend = 0;   // little hands wobble: that isn't a bend
   let run = 0; for (let i = 1; i < P.length; i++) run += Math.hypot(P[i].x - P[i - 1].x, P[i].y - P[i - 1].y);
-  const pow = cl((run / Math.max(.03, (z.t - a.t) / 1000) - 180) / 900), [bx, by] = ballAt(); let x = bx + dx, y = by + dy, k = 1;
+  const pow = cl((run / Math.max(.03, (z.t - a.t) / 1000) - 180) / (G.Q.snap ? 1500 : 900)), [bx, by] = ballAt(); let x = bx + dx, y = by + dy, k = 1;
   if (y > LINE + 8) { k = (by - 100) / -dy; x = bx + dx * k; y = mix(122, 76, pow); }   // a short flick: carry it on to the goal, harder = higher
   kick(x, y, bend * Math.min(k, 2), pow);
 }
@@ -39,7 +43,7 @@ function key(k) {
   if (k === " " || k === "Enter") { kick(A.x, A.y, 0, .55); return true; } return false;
 }
 export function kick(x, y, bend, pow) {
-  const Q = G.Q, [bx, by] = ballAt(); if (G.lvl > 1 && pow > .82) y -= (pow - .82) * 130;   // hit it too hard and it sails
+  const Q = G.Q, [bx, by] = ballAt(); const top = Q.snap ? .9 : .82; if (G.lvl > 1 && pow > top) y -= (pow - top) * 130;   // hit it too hard and it sails
   if (x > L - Q.easy && x < Rt + Q.easy) x = cl(x, L + 7, Rt - 7); if (y > TOP - Q.easy) y = Math.max(y, TOP + 7); y = Math.min(y, LINE - 5);
   bend = cl(bend, -70, 70); const dx = x - bx, dy = y - by, n = Math.hypot(dx, dy);
   Object.assign(G, { ph: "run", t: 0, aim: null, pow, bend, T: mix(.98, .56, pow), to: [x, y], c: [(bx + x) / 2 - dy / n * bend * 2, (by + y) / 2 + dx / n * bend * 2] });
@@ -54,8 +58,8 @@ const gap = () => { const [hx, hy] = hands(), stretch = 1 + .35 * cl(Math.abs(G.
 function step(dt) {
   G.clock += dt; G.shake = Math.max(0, G.shake - dt * 3); G.t += dt * G.rate; const k = G.k, Q = G.Q, H = G.host;
   G.fx = G.fx.filter((f) => (f.t += dt) < f.d); for (const f of G.fx) { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 150 * dt; }
-  if (G.ph === "aim") { const want = Q.tell ? k.side * Q.tell * cl((G.clock - .35) * 2.2) : 0; k.lean += (want - k.lean) * Math.min(1, dt * 7); return; }
-  if (G.ph === "run" && G.t >= .3) { G.ph = "fly"; G.t = 0; G.stop = .055; G.shake = .25 + .4 * G.pow; H.noise("kick", G.pow); H.noise("whoosh", cl(G.pow * .7 + Math.abs(G.bend) / 120)); H.buzz(12); for (let i = 0; i < 9; i++) dust(200, V.by); }
+  if (G.ph === "aim") { if (Q.snap) { const a = G.path && G.path[0], z = a && G.path[G.path.length - 1]; G.lead = mix(G.lead || 0, a ? cl((a.y - z.y) / 90) * .8 : 0, Math.min(1, dt * 22)); } const want = Q.tell ? k.side * Q.tell * cl((G.clock - .35) * 2.2) : 0; k.lean += (want - k.lean) * Math.min(1, dt * 7); return; }
+  if (G.ph === "run" && G.t >= RUN()) { G.ph = "fly"; G.t = 0; G.stop = Q.snap ? .025 : .055; G.shake = .25 + .4 * G.pow; H.noise("kick", G.pow); H.noise("whoosh", cl(G.pow * .7 + Math.abs(G.bend) / 120)); H.buzz(12); for (let i = 0; i < 9; i++) dust(200, V.by); }
   if (G.stop > 0) { G.stop -= dt; G.t = 0; return; }   // the foot meets the ball: everything holds for a blink
   if (k.go && (G.ph === "fly" || G.ph === "done")) {
     const s = G.ph === "fly" ? G.t : G.T + G.t; if (s > k.go.wait) { const want = k.go.x - 200, d = want - k.dx, m = Q.go * dt * G.rate * (k.go.again === 0 ? .4 : 1);   // already in the air, he can only adjust a little
@@ -65,7 +69,7 @@ function step(dt) {
   if (G.ph === "fly") {
     if (k.go && k.go.again && G.t > G.T * Q.fix) { k.go.again = 0; k.go.x = G.to[0]; }   // now he sees where it's really going
     const u = G.t / G.T, inside = G.to[0] > L && G.to[0] < Rt && G.to[1] > TOP;
-    G.rate = !H.calm && !Q.empty && inside && u > .74 && u < 1 && gap() < 1.75 ? .34 : 1;   // a close one: time slows down
+    G.rate = !H.calm && !Q.empty && inside && u > .74 && u < 1 && gap() < 1.75 ? (Q.snap ? .55 : .34) : 1;   // a close one: time slows down
     if (u >= 1) land();
   }
   if (G.ph === "done" && G.t > (G.good ? 1.5 : 1.25)) { G.ph = "over"; H.next(); }
@@ -76,7 +80,7 @@ function land() {
   const [x, y] = G.to, H = G.host; G.ph = "done"; G.t = 0; G.rate = 1;
   const wide = x < L - 3 || x > Rt + 3, over = y < TOP - 3, post = !wide && !over && (x < L + 4 || x > Rt - 4 || y < TOP + 4);
   if (post) { G.how = "post"; G.off = [x < L + 4 ? 40 : x > Rt - 4 ? -40 : 0, 60]; G.shake = .7; H.noise("post"); H.done(0, "Off the post!", "So close!"); return; }
-  if (wide || over) { G.how = "out"; H.done(0, over ? "Over the bar!" : "Wide!", over && G.pow > .82 ? "A little softer" : "Aim inside"); return; }
+  if (wide || over) { G.how = "out"; H.done(0, over ? "Over the bar!" : "Wide!", over && G.pow > (G.Q.snap ? .9 : .82) ? "A little softer" : "Aim inside"); return; }
   if (!G.Q.empty && gap() < 1) { G.how = "save"; H.noise("glove"); H.buzz(20); H.done(0, "Saved!", G.k.go.wait ? (Math.abs(G.bend) < 8 && G.lvl > 2 ? "Try bending it" : "He read it") : "He guessed right"); return; }
   G.good = true; G.how = "goal"; G.bul = [x, y]; G.shake = .5 + .5 * G.pow; H.noise("net", G.pow); H.buzz(30);
   const corner = (x < L + 32 || x > Rt - 32) && y < TOP + 28; party(x, y, corner ? 60 : 30);
@@ -129,8 +133,8 @@ function draw(c, art) {
   // Eugene waits by the sideline and hops for a goal. His art is his own: don't recolor him, and no ball ever gets near him
   const hop = G.how === "goal" && !G.host.calm ? Math.abs(Math.sin(G.t * 9)) * 9 * cl(1.4 - G.t) : 0; if (art.dog.naturalWidth) { dot(c, 96, by + 6, 15, 4.5, "rgba(0,0,0,.28)"); c.imageSmoothingEnabled = true; c.drawImage(art.dog, 0, 376, 106, 94, 74, by - 33 - hop, 46, 40.8); }
   // your man
-  const z = KZ(), u = G.ph === "run" ? cl(G.t / .3) : G.ph === "aim" ? 0 : 1, mx = mix(200 - 38, 200 - 9, u), my = mix(by + 24, by + 9, u);
-  if (G.ph === "aim") man(c, art.us, "go1", 8, mx, my - (G.host.calm ? 0 : Math.abs(Math.sin(G.clock * 5)) * 1.6), z); else man(c, art.us, "go1", G.ph === "run" ? u * 14 : G.ph === "fly" ? 7 : G.good ? (G.clock * 20) % 15 : 9, mx + (done && G.good ? Math.min(26, G.t * 26) : 0), my, z);
+  const z = KZ(), u = G.ph === "run" ? mix(G.lead || 0, 1, cl(G.t / RUN())) : G.ph === "aim" ? G.lead || 0 : 1, mx = mix(200 - 38, 200 - 9, u), my = mix(by + 24, by + 9, u);
+  if (G.ph === "aim" && !(u > .05)) man(c, art.us, "go1", 8, mx, my - (G.host.calm ? 0 : Math.abs(Math.sin(G.clock * 5)) * 1.6), z); else man(c, art.us, "go1", G.ph === "run" || G.ph === "aim" ? u * 14 : G.ph === "fly" ? 7 : G.good ? (G.clock * 20) % 15 : 9, mx + (done && G.good ? Math.min(26, G.t * 26) : 0), my, z);
   // the ball, on its spot or on its way
   if (G.ph === "aim" || G.ph === "run") { dot(c, bx + 2, by + 6, 8, 3.6, "rgba(0,0,0,.32)"); if (hot) flames(c, bx, by, 8); ball(c, bx, by, 7.6, .4); }
   else if (G.ph === "fly") {

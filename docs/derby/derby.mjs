@@ -27,7 +27,7 @@ function done(n, big, note) {
   dots.push(n); pts += n; K.eat(); hud(); if (good && !saved.taught[S.id]) { saved.taught[S.id] = 1; mem.set("derby", saved); }
   say(big, good ? (fire ? `${host.streak} in a row! +${n}` : n > 1 ? "+" + n : "") : note); A.crowd(good ? (n > 1 ? "homer" : "cheer") : lvl > 1 ? "aww" : "claps"); if (fire) A.play("chime", cl((host.streak - 3) / 7)); if (good) cheer = 1.2;
 }
-function next() { say(); if (dots.length >= S.tries || K.tries() <= 0) over(); else fresh(); }
+function next() { say(); if (dots.length >= S.tries || K.tries() <= 0) { over(); return false; } fresh(); return true; }
 function over() {
   const k = bestKey(), was = saved.best[k] || 0, made = dots.filter(Boolean).length; if (pts > was) { saved.best[k] = pts; mem.set("derby", saved); }
   K.jot(Math.min(300, (Date.now() - began) / 1000)); A.play("win"); start(count(pts) + "!", pts > was ? "A new best! " + made + " of " + dots.length + " went in." : made + " of " + dots.length + " went in." + (was ? " Best: " + was + "." : ""));
