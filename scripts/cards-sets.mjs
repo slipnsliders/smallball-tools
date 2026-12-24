@@ -234,6 +234,10 @@ BOOTH.push(...[
   ['C', 'toss', 'Big Dog: The Toss', 'Section 12, row F. Nobody asked. Right on target.', 'gold', 0.4],
   ['D', 'juggle', 'Big Dog: Juggling Act', 'Four dogs in the air, zero on the floor. He says.', 'gold', 0.2],
 ].map(([x, k, name, line, rare, w]) => ({ no: 'SB-17' + x, name, when: 'Dinger Desk', line, img: '/cards/img/booth/bigdog-' + k + '.jpg', rare, w, tag: 'Big Dog' })));
+// 🌭 Hot Dog Shower (Benton, Dec 24: "a hot dog shower card thats in rotation and also gets given to anyone who buys a hot dog during
+// rip party"): the hot dogs that rain on the stream when a viewer buys one. In packs like any booth card; buyers get one through the
+// trading ledger (broadcast thread), same card number.
+BOOTH.push({ no: 'SB-HS', name: 'Hot Dog Shower', when: 'Dinger Desk', line: 'Somebody bought a Hawt dog. Now it\'s raining them, and Big Dog is catching.', img: '/cards/img/booth/hotdog-shower.jpg', rare: 'base', w: 1, tag: 'Rip Party' });
 const footyCards = [
   { no: 'FT-01', name: 'Footy Is Coming Back', clubName: 'Starring Jwizz', owner: 'Jwizz', line: 'SmallBall Footy is on its way back, and Jwizz has the ball.', tag: 'Coming back', rare: 'gold' },
   ...d1.slice(0, 3).map(([r, id, n, t], i) => ({ no: 'FT-0' + (i + 2), name: clean(n), club: null, clubName: 'Footy club #' + id, line: `${t} Division 1 titles · #${r} all time`, tag: i ? 'Footy' : 'Footy GOAT', rare: 'gold' })),
