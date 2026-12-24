@@ -62,7 +62,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.371.0";   // filled in by the build
+  const KIT_VERSION = "1.372.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4205,6 +4205,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.372.0", d: "Dec 24", k: "small", items: ["🃏 <b>The Rip Party has its own chip.</b> Through Sunday night, Dec 27, a gold 🃏 Rip Party chip takes the place of the SBSN LIVE / Watch Together chip and opens the Rip Dashboard: the latest packs, free cards and your own packs to rip. The Community Channel is still in the menus.", "🃏 Turned 🃏 Card messages off? You keep the usual chip. On Monday it's back for everybody."] },
     { v: "1.371.0", d: "Dec 24", k: "small", items: ["⚾ <b>Slimmer game alerts:</b> SmallBall's big \"SB-Server … are playing your …\" banners are now one slim line with the matchup, Watch and ×. Several at once fold into one pill (it joins the live games pill when that's showing). Tap it to see them all.", "⚾ <b>Your pick:</b> open the pill for Slim, Pill or Off, or find ⚾ Game alerts in ⚙ Settings → 🎛️ Options, which can also bring back SmallBall's big banner. Everything else SmallBall and the Commish send still shows in full."] },
     { v: "1.370.1", d: "Dec 24", k: "small", items: ["⚾ <b>The SBMLB chip counts teams now:</b> the red number is how many of your Lockout League teams have a game you can play right now, not how many games are left. A team with 3 starts left counts once. Tap the chip to see each team's starts.", "⚾ <b>Cards fold when you press ▶ Play:</b> starting a game from the SBMLB card (or a Hill, Farm or tournament card) folds the card back to its chip, so it doesn't cover the next page. Tap the chip to open it again."] },
     { v: "1.370.0", d: "Dec 24", k: "small", items: ["⏩ <b>Five speed buttons in the Deluxe Trainer, right above FF:</b> 1×, 2×, 3×, 4× and 5×. One tap picks the speed, and the one that's on is lit. A player's idea!", "⏩ <b>4× is new</b> and takes the place of 1.5×. FF works with every speed. Faster only uses your TP sooner, and when SmallBall's training limit holds it back, the speed you're really getting shows under AutoTrain. The Standard Trainer's ⏩ button has the same five speeds."], mob: ["⏩ <b>Trainer speeds are now 1×, 2×, 3×, 4× and 5×.</b> 4× is new and takes the place of 1.5×. A player's idea!", "⏩ <b>On an iPad</b> the Deluxe Trainer has all five as buttons right above FF. On a phone, tap ⏩ to step through them."] },
@@ -16585,12 +16586,21 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     el.querySelector(".sp-x").addEventListener("click", shut);
     document.body.appendChild(el); later(15000);
   }
+  // 🃏 Rip Party days (Benton, Dec 24: "Replace SBSN/comm channel chip with a rip party chip for next few days"): until the end of
+  // Sunday, Dec 27 (midnight Eastern) the SBSN LIVE / Community Channel chip is a gold Rip Party chip that opens the Rip Dashboard.
+  // It opens the website itself: that's where the card sign-in works. Then the old chips are back by themselves. Anyone who
+  // turned card messages off ("cardmsg") keeps the old chips. To change the last day, change RIP_END.
+  const RIP_END = Date.UTC(2026, 11, 28, 5), ripTime = () => Date.now() < RIP_END && on("cardmsg");
+  function ripChip(pill, mob) {
+    return '<a data-ripchip href="https://smallball.club/rips/" target="_blank" rel="noopener" title="The Christmas Rip Party: everyone\'s latest card packs, free cards to claim and your own packs to rip (added by the Club Kit)" style="' + pill + ';background:#facc15;color:#1b1300;border:1px solid #fde68a">🃏 ' + (mob ? "Rips" : "Rip Party") + "</a>";
+  }
   // 🔴 While the show is live, a red LIVE chip sits at the front of the bottom chips (Hill · Farm · Tournaments),
   // so it's there on every page and on phones too, even after the pop-up is closed.
   function sbsnChip(pill, mob) {
     if (!on("sbsn") || !SBSN.live) return "";
     const st = sbsnState(); if (!st || !st.live) return "";
     const hl = chipsCfg().hide.live; if (hl && hl === sbsnKey(st)) return "";
+    if (ripTime()) return ripChip(pill, mob);
     const tw = sbsnGo(/^https:\/\/(www\.)?twitch\.tv\/\w+\/?$/.test(st.d.twitch || "") ? st.d.twitch : SBSN_TW);
     sbsnCss();
     if (on("sbsnch")) return '<a data-sbsn href="#/sbsn" title="SBSN is live on Twitch. Click to watch on the 📺 Community Channel (added by the Club Kit)" style="' + pill + ';background:#dc2626;color:#fff;border:1px solid #fca5a5;animation:sbxSbsnGlow 1.6s ease-in-out infinite"><span style="width:9px;height:9px;border-radius:50%;background:#fff;animation:sbxSbsnDot 1.2s infinite"></span>' + (mob ? "LIVE" : "SBSN LIVE") + "</a>";
@@ -16813,6 +16823,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
   // isn't live on Twitch (then the red LIVE chip opens the channel instead). Slip, Dec 14: "needs to be in a more obvious spot".
   function chChip(pill, mob) {
     if (!on("sbsnch") || (on("sbsn") && SBSN.live)) return "";
+    if (ripTime()) return ripChip(pill, mob);
     // Slip, Dec 14: "SBSN doesn't scream what it is": the chip says what it does (a shared watch-along), with a live dot
     try { sbsnCss(); } catch (_) {}
     return '<a data-chch href="#/sbsn" title="📺 Watch SmallBall together: the Community Channel plays one game for every kit user at the same time, with chat (added by the Club Kit)" style="' + pill + ';background:#14857a;color:#fff;border:1px solid #5eead4">📺' + (mob ? "" : ' Watch Together <i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#fff;margin-left:2px;vertical-align:1px;animation:sbxSbsnDot 1.2s infinite"></i>') + "</a>";
@@ -25762,7 +25773,9 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
         "html.sbx-appbar #sbx-live>div:last-child{max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}" +
         "html.sbx-appbar #sbx-live>div:last-child.sbx-more{pointer-events:auto!important;touch-action:pan-x;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}" +
         "html.sbx-appbar #sbx-live>div:last-child.sbx-more.sbx-end{-webkit-mask-image:linear-gradient(90deg,transparent,#000 34px);mask-image:linear-gradient(90deg,transparent,#000 34px)}" +
-        "html.sbx-appbar #sbx-live>div:last-child>.sbx-tab.live{padding:6px 10px!important}";
+        "html.sbx-appbar #sbx-live>div:last-child>.sbx-tab.live{padding:6px 10px!important}" +
+        "html.sbx-appbar #sbx-live>div:last-child>.sbx-tab[data-ripchip]{background:#facc15!important;color:#1b1300!important;border:1px solid #fde68a!important;padding:6px 12px!important;gap:6px!important}" +   // 🃏 Rip Party days: a word on it, like the LIVE chip it stands in for
+        "html.sbx-appbar #sbx-live>div:last-child>.sbx-tab[data-ripchip] .tl{display:inline!important;font:900 14px/1 system-ui,sans-serif!important;color:#1b1300!important}";
       (document.head || document.documentElement).appendChild(st);
     }
     let p = chipsCfg().pos; if (p === "bl" && !MOBILE && !TABLET) p = "br";
@@ -25836,7 +25849,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     const items = LIVE.items.filter((x) => go[cardGroup(x)] && chipOn(cardGroup(x)));
     const mlbR = mlbRows();
     const cmin = cardMin();
-    const key = JSON.stringify(items) + JSON.stringify(go) + su + mob + JSON.stringify(opn) + JSON.stringify(cmin) + ["hill", "farm", "tour"].map((g) => by[g].length + (news(g) ? "!" : "")).join("/") + "|cc" + (CC_ON() ? (CC.open ? "o" : CC.first ? "" : ccUnread()) : "-") + "|sb" + (on("sbsn") && SBSN.live ? 1 : 0) + "|ch" + JSON.stringify(chipsCfg()) + "|mlb" + mlbSig(mlbR) + "|solo" + ccm + PM.unread;
+    const key = JSON.stringify(items) + JSON.stringify(go) + su + mob + JSON.stringify(opn) + JSON.stringify(cmin) + ["hill", "farm", "tour"].map((g) => by[g].length + (news(g) ? "!" : "")).join("/") + "|cc" + (CC_ON() ? (CC.open ? "o" : CC.first ? "" : ccUnread()) : "-") + "|sb" + (on("sbsn") && SBSN.live ? 1 : 0) + "|ch" + JSON.stringify(chipsCfg()) + "|mlb" + mlbSig(mlbR) + "|solo" + ccm + PM.unread + "|rip" + ripTime();
     if (el && el.isConnected && el.dataset.key === key) return;
     if (!el) {
       el = document.createElement("div"); el.id = "sbx-live";
@@ -27584,7 +27597,7 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
     if (el.parentNode !== document.body) document.body.appendChild(el);   // the chips sit at the bottom, right above the team bar
     const names = { hill: ["⛰️", "Hill"], farm: ["🌱", "Farm"], tour: ["🏆", "Tourneys"] };
     [...row.children].forEach((b) => {
-      const g = b.dataset.grp, [ico, lbl] = b.hasAttribute("data-sbxset") ? ["⚙️", "Settings"] : b.hasAttribute("data-clubs") ? ["🧢", "Clubs"] : b.hasAttribute("data-sbsn") ? ["🔴", "LIVE"] : b.hasAttribute("data-chch") ? ["📺", "Watch"] : b.hasAttribute("data-cchat") ? ["💬", "Chat"] : b.hasAttribute("data-mlbchip") ? ["⚾", "SBMLB"] : g ? names[g] : b.hasAttribute("data-home") ? ["🏆", "Tourneys"] : [b.textContent.trim().slice(0, 2), ""];
+      const g = b.dataset.grp, [ico, lbl] = b.hasAttribute("data-sbxset") ? ["⚙️", "Settings"] : b.hasAttribute("data-clubs") ? ["🧢", "Clubs"] : b.hasAttribute("data-sbsn") ? ["🔴", "LIVE"] : b.hasAttribute("data-chch") ? ["📺", "Watch"] : b.hasAttribute("data-ripchip") ? ["🃏", "Rip Party"] : b.hasAttribute("data-cchat") ? ["💬", "Chat"] : b.hasAttribute("data-mlbchip") ? ["⚾", "SBMLB"] : g ? names[g] : b.hasAttribute("data-home") ? ["🏆", "Tourneys"] : [b.textContent.trim().slice(0, 2), ""];
       const bd = [...b.querySelectorAll("span")].find((s) => /#dc2626|220, 38, 38/.test(s.getAttribute("style") || "")), su = /✍️/.test(b.textContent);
       const on = b.hasAttribute("data-clubs") ? dk && dk.classList.contains("open") : /▾/.test(b.textContent);
       b.classList.add("sbx-tab"); b.classList.toggle("live", b.hasAttribute("data-sbsn")); b.classList.toggle("on", !!on);
