@@ -1424,7 +1424,11 @@ const CARDS_DT_OF = CARDS_DT_FOR.length + CARDS_DT_RANDOM;
 const CARDS_BAT_P = 1 / 4;
 const CARDS_GIFTS = [{ key: 'walk-holo', clubs: ['654', '55139', '579368'],   // Mo's clubs (docs/owners/owners.json)
   card: { kind: 'leg', set: 'SmallBall Lore', no: 'LR-15', id: 'LR-15-HOLO', n: 'The Walk Season', when: 'Season 485', tag: 'Moment', rare: 'gold', par: 'holo', one: 1, owner: 'Mo', ed: 'gift',
-    line: '122,876 walks in 1,414 games at Centennial Field, Dec 5–19: 86.9 a game, when every other park had 4.8. One game had 313.', img: '/cards/img/walk-season.jpg', club: { t: 0, n: 'SmallBall', st: 0 }, season: 486 } }];
+    line: '122,876 walks in 1,414 games at Centennial Field, Dec 5–19: 86.9 a game, when every other park had 4.8. One game had 313.', img: '/cards/img/walk-season.jpg', club: { t: 0, n: 'SmallBall', st: 0 }, season: 486 } },
+  // ⚓ Benton, Dec 24: "Give ginu/malu the HMS dauntless": a 1 of 1 holo of the Lore card, once ever, to Malu's clubs (docs/owners/owners.json k 5097)
+  { key: 'dauntless-holo', clubs: ['399913', '5097', '66348'],
+    card: { kind: 'leg', set: 'SmallBall Lore', no: 'LR-17', id: 'LR-17-HOLO', n: 'HMS Dauntless', when: 'Jun 15, 2006', rare: 'gold', par: 'holo', one: 1, owner: 'Malu', ed: 'gift',
+      line: 'PvT\'s community team made Second League. Twelve minutes after free tickets hit the forum, it was 1★. The confession took four years.', club: { t: 0, n: 'SmallBall', st: 0 }, season: 486 } }];
 const CARDS_VIS = ['santa', 'snow', 'comet', 'cookies'], CARDS_VIS_P = 0.04, CARDS_ONE_P = 1 / 3;   // holiday visitors (about 1 card in 25; was 1 in 12 until Benton's "more realistic", Dec 22); a club's single 1 of 1
 const CARDS_ELF_N = 3;   // 🧝 men of your own Christmas pack the elves swapped with other owners
 async function cardsElfSig(env, id, cards) { const k = env.SHARED_SECRET || '', d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode([k, 'elf', id, JSON.stringify(cards), k].join('|'))); return [...new Uint8Array(d)].map((x) => x.toString(16).padStart(2, '0')).join(''); }   // the relay asks do:'elfsig', so it doesn't have to wait for KV to show the new binder
