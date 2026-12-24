@@ -10,7 +10,7 @@
 <meta name="claude:search" content="SmallBall.club Collector Cards pack opening: pick a SmallBall club and open its season pack of player cards (preview packs any time; free Christmas packs at the rip party, through New Year's Day).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@400;500;700&family=Archivo:wdth,wght@100..125,800..900&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../card-view.css?v=8">
+<link rel="stylesheet" href="../card-view.css?v=9">
 <style>
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:#120b26;color:#efeaff;font:15px/1.5 "Space Grotesk",system-ui,sans-serif;overflow-x:hidden}
@@ -131,10 +131,10 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
   <div class="keep" id="keep" hidden></div>
   <div class="binder" id="binder"></div>
   <section class="mine" id="mine"><h2>📒 My binder</h2><div class="sm" id="mineSm">Cards you keep are saved here and stay yours when packs go live.</div><div id="mineX"></div><div class="btns" id="mineS" hidden><a class="btn" href="../trade/">🔁 Trade cards</a><button class="btn alt" id="chat2" type="button">💬 Share my binder in chat</button></div><div id="book"></div><div class="binder" id="mineB"></div><h2 id="boxH" hidden>📦 Extras box</h2><div class="sm" id="boxSm" hidden>Cards waiting for room in your binder. They're still yours, and you can trade them or turn them in. Make room, then tap ⬆ to move one in.</div><div class="binder" id="mineBox"></div></section>
-  <div class="how"><b>How packs work:</b> 🎄 when the rip party starts, everyone signed in gets 5 free Christmas packs, saved to their binder: one of their own club and four of other clubs, mostly the ones they play the most. Want more of your own men? Trade for them. After that, every club gets a pack each season with its own men, built from SmallBall Real Stats. Each pack has one <b>holo</b>, a random man from the club (your own club's holo is drawn once and stays the same). Some cards come out as a <b>Refractor</b> (rainbow) or a numbered <b>Gold /50</b>. Christmas packs can also hold 🧶 <b>Ugly Sweater</b> cards (your man in a knit sweater in club colours), a 🍪 <b>Cookies &amp; Milk</b> card with your club's pitcher and catcher, and, for 10 lucky people, 🎅 <b>Santa Small</b>, redeemable for a real Quick Train ticket. About 1 card in 16 is a 🌭 <b>Hot Dog</b> (mustard-and-ketchup frame). The rarest of all is the 🌭 <b>HAWT DOG</b>, a sizzling super holo Refractor: only 12 exist each season, and one can turn up as the holo in any pack you rip for keeps. <b>RC</b> marks a rookie: a man in his first SmallBall season (brand-new men get one before their first game). <b>NEW</b> marks a man who just joined the club and hasn't played for it yet. Big numbers on the front are per 10 games; the line under them is his season. Tap a card in your binder, then tap it again to flip it: the back has his full season, per-10-game numbers and his best game.</div>
+  <div class="how"><b>How packs work:</b> 🎄 when the rip party starts, everyone signed in gets 5 free Christmas packs, saved to their binder, all from their own clubs (pick a club for each, and rip the same club again to chase a new holo), with SmallBall special cards mixed in. The elves swapped a few men in each pack with other owners: trade to swap back. After that, every club gets a pack each season with its own men, built from SmallBall Real Stats. Each pack has one <b>holo</b>, a random man from the club (your own club's holo is drawn once and stays the same). Some cards come out as a <b>Refractor</b> (rainbow) or a numbered <b>Gold /50</b>. Christmas packs can also hold 🧶 <b>Ugly Sweater</b> cards (your man in a knit sweater in club colours), a 🍪 <b>Cookies &amp; Milk</b> card with your club's pitcher and catcher, and, for 10 lucky people, 🎅 <b>Santa Small</b>, redeemable for a real Quick Train ticket. About 1 card in 16 is a 🌭 <b>Hot Dog</b> (mustard-and-ketchup frame). The rarest of all is the 🌭 <b>HAWT DOG</b>, a sizzling super holo Refractor: only 12 exist each season, and one can turn up as the holo in any pack you rip for keeps. <b>RC</b> marks a rookie: a man in his first SmallBall season (brand-new men get one before their first game). <b>NEW</b> marks a man who just joined the club and hasn't played for it yet. Big numbers on the front are per 10 games; the line under them is his season. Tap a card in your binder, then tap it again to flip it: the back has his full season, per-10-game numbers and his best game.</div>
 </div>
 <script type="module">
-import { esc, J, FRAME, SEASON, SET_NAME, smooth, smoothIn, PAR, fitBack, backHtml, cardHtml, PRETTY, RANK, clubCol, initials } from "../card-view.mjs?v=8";
+import { esc, J, FRAME, SEASON, SET_NAME, smooth, smoothIn, PAR, fitBack, backHtml, cardHtml, PRETTY, RANK, clubCol, initials } from "../card-view.mjs?v=9";
 import { moves, withTrades, tradeId, RELAY } from "../trades.mjs?v=3";
 import { PARTY, partyGo, send as sbsn } from "../party/feed.mjs?v=8";
 const $ = (s) => document.querySelector(s);
@@ -204,6 +204,7 @@ function deal(given) {
       else if (m.elfin) { $("#msg").textContent = "🧝 Hey, he's not one of yours!"; $("#sub2").textContent = `${m.n} plays for ${(m.club || {}).n}. ${m.elfin.who} got your ${m.elfin.ln}.`; }
       else if (m.kind === "wrap") { $("#msg").textContent = "🧝 Still wrapped!"; $("#sub2").textContent = "The elves are swapping one of your men. He's settled when the next owner rips."; }
       else if (m.kind === "bat") { $("#msg").textContent = "🍪 Cookies & Milk! 🥛"; $("#sub2").textContent = (m.p || {}).n + " & " + (m.c || {}).n + ": the battery"; }
+      else if (m.par === "glizzy") { $("#rays").classList.add("on", "hd"); $("#msg").textContent = "🌭✨ THE SUPER HOT DOG REFRACTOR ✨🌭"; $("#sub2").textContent = "Big Dog Dugan, 1 of 1. Only one exists, and it's yours."; }
       else if (m.par === "hawt") { $("#rays").classList.add("on", "hd"); $("#msg").textContent = "🌭 HAWT DOG!!! 🌭"; $("#sub2").textContent = "Ultra super rare: " + m.n + " · No. " + m.hawtNo + " of " + (m.hawtOf || 12) + " this season"; }
       else if (last && m.par === "star") { $("#rays").classList.add("on"); $("#msg").textContent = "🌟 SUPER MEGA HIT! 🌟"; $("#sub2").textContent = "Your Christmas Star: " + m.n + " of " + (m.club || CUR.club).n + " · No. " + m.starNo; }
       else if (m.kind === "tour") { $("#rays").classList.add("on"); $("#msg").textContent = "🎟 ENTRANTS ONLY!"; $("#sub2").textContent = "Your " + (m.tour || "tournament") + " card: one per entered club. Your run fills in on it."; }
@@ -295,18 +296,17 @@ const PRACTICE = new URLSearchParams(location.search).has("practice") ? { skip: 
 if (PRACTICE) ME = { e: "practice", k: "" };
 async function practicePost(body) {
   const P = PRACTICE; if (!P.sess) { const all = await J("../practice/sessions.json?v=1"); const n = +(new URLSearchParams(location.search).get("s") || 0); P.all = all.s; P.sess = all.s[((n % all.s.length) + all.s.length) % all.s.length]; }
-  const S = P.sess, now = Date.now() + P.skip, own = String(S.own.t), lgPacks = S.packs.filter((x) => x.kind === "xmas"), legPack = S.packs.find((x) => x.kind === "leg");
-  const lg = Object.values(P.xmas).filter((v) => v < 0).length, rel = Math.min(4, Math.floor((now - P.start) / 1800e3));
-  const view = (extra) => { const lg = Object.values(P.xmas).filter((v) => v < 0).length; return Object.assign({ ok: true, id: "", clubs: [own], cards: P.cards, xmas: P.xmas, kept: {}, legends: P.leg, star: P.star, hill: null, hillClub: 0, minis: [], miniDone: {}, cap: 0,
+  const S = P.sess, now = Date.now() + P.skip, own = String(S.own.t), legPack = S.packs.find((x) => x.kind === "leg");
+  const rel = Math.min(4, Math.floor((now - P.start) / 1800e3)), packs = S.packs.filter((x) => x.kind !== "leg"), opened = Object.keys(P.xmas).length;
+  const view = (extra) => { const lg = Math.max(0, Object.keys(P.xmas).length - 1); return Object.assign({ ok: true, id: "", clubs: [own], cards: P.cards, xmas: P.xmas, kept: {}, legends: P.leg, star: P.star, hill: null, hillClub: 0, minis: [], miniDone: {}, cap: 0,
     xmasAt: P.start, xmasEnd: P.start + 9 * 864e5, xmasN: 5, xmasOwn: 1, now, drip: { rel, lg, every: 1800e3, now: P.rn, next: rel < 4 ? P.start + (rel + 1) * 1800e3 : 0, wait: !P.rn && lg >= rel && rel < 4 } }, extra || {}); };
   const give = (pack, extra) => { pack = pack.map((c) => Object.assign({}, c)); P.cards = P.cards.concat(pack); if (pack.some((c) => c.par === "star")) P.star = 1; return view(Object.assign({ pack }, extra)); };
   const d = String(body.do);
   if (d === "me") return view();
   if (d === "ripnow") { P.rn = 1; return view(); }
   if (d === "legends") { if (P.leg) return { ok: false, error: "You've had your Legends pack." }; P.leg = { n: legPack.team.n }; return give(legPack.pack, { team: legPack.team }); }
-  if (d === "xmas" && body.club) { if (P.xmas[own]) return { ok: false, error: "You've ripped your own club's pack." }; P.xmas[own] = now; return give(S.packs.find((x) => x.kind === "own").pack); }
-  if (d === "xmas") { const v = view(); if (lg >= 4) return { ok: false, error: "You've had all your Christmas packs." }; if (v.drip.wait) return { ok: false, error: 'Your next Christmas pack comes out in ' + Math.max(1, Math.ceil((v.drip.next - now) / 60e3)) + ' min. Or press "I really wanna rip em now".' };
-    P.xmas["p" + lg] = -now; return give(lgPacks[lg].pack); }
+  if (d === "xmas") { const v = view(); if (opened >= Math.min(5, packs.length)) return { ok: false, error: "You've had all your Christmas packs." }; if (opened && v.drip.wait) return { ok: false, error: 'Your next Christmas pack comes out in ' + Math.max(1, Math.ceil((v.drip.next - now) / 60e3)) + ' min. Or press "I really wanna rip em now".' };
+    P.xmas[opened ? own + "~" + (opened + 1) : own] = now; return give(packs[opened].pack); }
   return { ok: false, error: "This is the practice page, so nothing gets saved here." };
 }
 const post = (body) => PRACTICE ? practicePost(body) : fetch(API + "/cards", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ email: ME && ME.e, k: ME && ME.k }, body)) }).then((r) => r.json()).catch(() => ({ ok: false, error: "Couldn't reach SmallBall.Club's bot. Try again in a minute." })).then(traded);
@@ -449,30 +449,25 @@ function slotBtn(m, where) {
   } else if (m.box) mk("⬆ Into binder", move("unbox"));
   else if (MODE === "box" && !NOSLOT(m)) mk("📦 To extras box", move("box"));
 }
-// ⏳ the other-club packs come out one every 30 minutes from Start (Benton, Dec 24), unless you press "I really wanna rip em now"
-function lgHtml(lgLeft, btn, open) {
-  const D = MINE.drip; if (!lgLeft) return "";
-  if (!open || !D || D.now) return Array.from({ length: lgLeft }, () => btn("data-lg", "Pack from another club")).join("");
-  clearTimeout(lgHtml.t); if (D.next) lgHtml.t = setTimeout(() => loadMine(), Math.max(5e3, D.next - MINE.now + 3e3));   // the next pack shows up by itself
-  const ready = Math.max(0, Math.min(lgLeft, D.rel - D.lg)), at = (k) => new Date(Date.now() + D.next - MINE.now + (k - 1) * D.every).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-  return Array.from({ length: ready }, () => btn("data-lg", "Pack from another club")).join("") +
-    Array.from({ length: lgLeft - ready }, (_, k) => `<span class="btn alt" style="opacity:.75">⏳ Next pack · ${at(k + 1)}</span>`).join("") +
-    (lgLeft > ready ? '<button class="btn alt" type="button" data-ripnow>😤 I really wanna rip em now</button>' : "");
-}
+// ⏳ holds the timer that brings in the next Christmas pack when it's out (30-minute timing, Benton Dec 24)
+function lgHtml() {}
 function drawMine() {
   const box = $("#mineX"), grid = $("#mineB"), xbox = $("#mineBox"); grid.innerHTML = ""; if (!MINE || !MINE.cards.length) $("#book").innerHTML = ""; xbox.innerHTML = ""; $("#boxH").hidden = $("#boxSm").hidden = true;
   if (!ME || !MINE) { $("#mineSm").textContent = "Cards you keep are saved here and stay yours when packs go live."; box.innerHTML = `<div class="keep" style="margin:10px 0">${signInHtml("Sign in to see your saved cards.")}</div>`; wireSignIn(box, drawMine); return; }
   const n = MINE.cards.length, kept = Object.keys(MINE.kept || {}).length;
   $("#mineSm").textContent = n ? `${n} card${n > 1 ? "s" : ""} saved. Tap one to see it big, tap again to flip it.` : "No cards saved yet. Rip one of your clubs' packs and keep its holo.";
   const over = MINE.xmasEnd && MINE.now >= MINE.xmasEnd, open = MINE.now >= MINE.xmasAt && !over, clubs = MINE.clubs || [], N = MINE.xmasN || 5, X = MINE.xmas || {};
-  // Benton, Dec 22: "1 own pack, 4 others. Include common opponents that you play a lot": one pack of a club you pick, then 4 of other clubs
-  const OWN = MINE.xmasOwn || 1, ownDone = clubs.filter((t) => X[t] > 0).length, ownLeft = clubs.length ? Math.max(0, OWN - ownDone) : 0;
-  const done = Object.keys(X).length, lgLeft = Math.max(0, N - done - ownLeft), lgDone = Object.values(X).filter((v) => v < 0).length;
+  const OWN = MINE.xmasOwn || 1;
+  const done = Object.keys(X).length;
   const btn = (attr, label) => open ? `<button class="btn" type="button" ${attr}>🎁 ${label}</button>` : `<span class="btn alt">🎁 ${label}</span>`;
-  const xm = (ownLeft && clubs.length > 1 && open ? '<div class="sm" style="color:#fff;width:100%">Pick the club for your own pack:</div>' : "") +
-    clubs.map((t) => X[t] ? `<span class="btn alt" style="opacity:.6">✓ ${esc(clubName(t))}</span>` : ownLeft ? btn(`data-x="${t}"`, esc(clubName(t))) : "").join("") +
+  // Benton, Dec 24: every Christmas pack is one of your own clubs, you pick which, and the same club again is fine (fresh holo)
+  const D = MINE.drip, ready = !open ? 0 : Math.max(0, Math.min(N - done, (!D || D.now ? N : OWN + D.rel) - done)), ripped = {};
+  Object.keys(X).forEach((k) => { const t = k.split("~")[0]; ripped[t] = (ripped[t] || 0) + 1; });
+  const xm = (ready ? `<div class="sm" style="color:#fff;width:100%">${clubs.length > 1 ? "Pick a club for your next pack (the same one again is fine):" : "Your next pack:"}</div>` + clubs.map((t) => btn(`data-x="${t}"`, esc(clubName(t)) + (ripped[t] ? ` <small>· ripped ×${ripped[t]}</small>` : ""))).join("") : "") +
+    (done ? `<span class="btn alt" style="opacity:.6">✓ ${done} Christmas pack${done > 1 ? "s" : ""}</span>` : "") +
+    (!ready && done < N ? (open && D && !D.now && D.next ? `<span class="btn alt" style="opacity:.75">⏳ Next pack · ${new Date(Date.now() + D.next - MINE.now).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span><button class="btn alt" type="button" data-ripnow>😤 I really wanna rip em now</button>` : !open ? Array.from({ length: N - done }, () => btn("", "Christmas pack")).join("") : "") : "") +
+    (open && D && D.next && !D.now ? (clearTimeout(lgHtml.t), lgHtml.t = setTimeout(() => loadMine(), Math.max(5e3, D.next - MINE.now + 3e3)), "") : "") +
     (open ? (MINE.legends ? `<span class="btn alt" style="opacity:.6">✓ 🏆 Legends: ${esc(MINE.legends.n)}</span>` : '<button class="btn" type="button" data-leg style="background:linear-gradient(90deg,#ffe066,#ffb703)">🏆 Legends pack</button>') : '<span class="btn alt">🏆 Legends pack</span>') +
-    Array.from({ length: lgDone }, () => '<span class="btn alt" style="opacity:.6">✓ Other club</span>').join("") + lgHtml(lgLeft, btn, open) +
     // ⛰ the Hill bonus pack: one per person with a club on the Hill or the Farm (it stays open after the Christmas Edition)
     (MINE.hill ? `<span class="btn alt" style="opacity:.6">✓ ⛰ Hill pack: ${esc(MINE.hill.n)}</span>` : MINE.hillClub ? (MINE.now >= MINE.xmasAt ? '<button class="btn" type="button" data-hill style="background:linear-gradient(90deg,#9be7a0,#3fa34d)">⛰ Hill pack</button>' : '<span class="btn alt">⛰ Hill pack</span>') : "") +
     // 🎟 a mini pack for each tournament one of your clubs is entered in (once it has started)
@@ -480,7 +475,7 @@ function drawMine() {
     (Object.keys(MINE.miniDone || {}).length ? `<span class="btn alt" style="opacity:.6">✓ 🎟 ${Object.keys(MINE.miniDone).length} mini pack${Object.keys(MINE.miniDone).length > 1 ? "s" : ""}</span>` : "");
   const star = MINE.star ? `<b>🌟 You pulled Christmas Star No. ${MINE.star}!</b>` : `Rip all ${N} and the last one ends with a <b>🌟 Christmas Star</b>, the super mega hit.`;
   const legNote = " Plus one bonus <b>🏆 Legends pack</b>: a legendary club from SmallBall history, plus one 🎙 SBSN Booth card." + (MINE.hill || MINE.hillClub ? " And for playing on the Hill, a <b>⛰ Hill pack</b>: your Hill club's men, a Hill King and a classic Hill game." : " Play on the <a href=\"../../hill/\" style=\"color:#ffe066\">Hill</a> to earn a bonus ⛰ Hill pack.");
-  box.innerHTML = `<div class="xmas"><b>🎄 Christmas packs (${Math.min(done, Math.max(N, clubs.length))}/${Math.max(N, clubs.length)}):</b> ${over ? "the Christmas Edition ran through New Year's Day. Thanks for ripping!" : open ? "they're here! Rip them any time through <b>New Year's Day</b>." : "they open when Slip starts the <b>rip party</b> live, and stay open through New Year's Day."} Everyone gets ${N}: <b>1 of your own club</b> and <b>${N - 1} of other clubs</b>, mostly the ones you play the most. 🧝 The SmallBall elves mixed up the packs, so 3 of your men went to 3 other owners, and you have one of each of theirs. Swap back, or keep them! ${star}${legNote}
+  box.innerHTML = `<div class="xmas"><b>🎄 Christmas packs (${Math.min(done, Math.max(N, clubs.length))}/${Math.max(N, clubs.length)}):</b> ${over ? "the Christmas Edition ran through New Year's Day. Thanks for ripping!" : open ? "they're here! Rip them any time through <b>New Year's Day</b>." : "they open when Slip starts the <b>rip party</b> live, and stay open through New Year's Day."} Everyone gets ${N}, all from <b>your own clubs</b>: pick a club for each one, and rip the same club again to chase a new holo. Each pack has some of your men (never the whole team) plus SmallBall special cards: Lore, 🎙 SBSN Booth, Great Owners and classics. ${open && D && !D.now && done < N ? "The first pack is out now and a new one comes every 30 minutes. " : ""}🧝 The SmallBall elves mixed up the packs, so 3 men in each pack went to other owners, and you have one of each of theirs. Swap back, or keep them! ${star}${legNote}
     <div class="xm">${xm}</div>${sbsnBox()}${tkBoxes()}${PRIZES.map(prizeBox).join("")}${clubs.length ? "" : `<div class="sm" style="color:#fff">Add your clubs in the <a href="../../alerts/" style="color:#ffe066">SB Alerts app</a> to get their packs.</div>`}</div>` + roomHtml();
   wireRoom(box); wireSbsn(box); wireTk(box);
   box.querySelectorAll("button[data-pz]").forEach((b) => b.onclick = async () => {
@@ -652,7 +647,7 @@ if (PRACTICE) { await practicePost({ do: "me" }); const P = PRACTICE, n = P.all.
   document.title = "Practice rip · SmallBall Collector Cards"; document.querySelector("h1").textContent = "Practice rip";
   document.querySelector(".pick").hidden = true; $("#hint").hidden = true; $("#mineS").style.setProperty("display", "none", "important"); document.querySelector("#mine h2").textContent = "📒 Practice binder";
   const bar = () => { const min = Math.floor((Date.now() + P.skip - P.start) / 60e3);
-    $("#pv").innerHTML = `🎭 <b>Practice.</b> You're the owner of <b>${esc(S.own.n)}</b> (${S.own.st}★). These are real packs the bot dealt on a test copy: same look, same odds, same 30-minute timing. Nothing here is saved, and no numbers get used up. ` +
+    $("#pv").innerHTML = `🎭 <b>Practice.</b> You're the owner of <b>${esc(S.own.n)}</b> (${S.own.st}★). These are real packs the bot dealt on a test copy: same look, same odds, same 30-minute timing. Nothing here is saved, no numbers get used up, and the one-of-a-kind prizes are left out. ` +
       `<span style="white-space:nowrap">⏱ ${min} min into the party</span><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="prSkip">⏩ Skip ahead 30 min</button>` +
       `<a class="btn alt" href="${q(n + 1)}">🔀 Be another owner</a><a class="btn alt" href="${q(n)}">↺ Start over</a></div>`;
     $("#prSkip").onclick = () => { P.skip += 1800e3; bar(); loadMine(); }; };

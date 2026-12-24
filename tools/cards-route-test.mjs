@@ -67,9 +67,9 @@ const fixP = async (b) => (await W.fetch(new Request("https://b.test/cards/fix",
 // ⏳ timed packs (Benton, Dec 24): own + Legends at Start, then one other-club pack every 30 minutes, unless "I really wanna rip em now"
 if (Date.now() < Date.parse("2027-01-02T05:00:00Z")) {
   store["cards:party"] = JSON.stringify({ at: Date.now() - 40 * 60e3 });   // 40 minutes in: one other-club pack is out
-  const o1 = await go({ do: "xmas", email: "x", k: "drip", club: "8897" }), l1 = await go({ do: "xmas", email: "x", k: "drip", league: 1 }), l2 = await go({ do: "xmas", email: "x", k: "drip", league: 1 });
-  ok(o1.ok && o1.drip && o1.drip.rel === 1 && l1.ok && !l2.ok && l2.wait && l2.next > Date.now(), "40 minutes in: own pack + 1 other-club pack, the 2nd waits (" + (l2.error || "") + ")");
-  const rn = await go({ do: "ripnow", email: "x", k: "drip" }), l3 = await go({ do: "xmas", email: "x", k: "drip", league: 1 });
+  const o1 = await go({ do: "xmas", email: "x", k: "drip", club: "8897" }), l1 = await go({ do: "xmas", email: "x", k: "drip", club: "8897" }), l2 = await go({ do: "xmas", email: "x", k: "drip", club: "8897" });
+  ok(o1.ok && o1.drip && o1.drip.rel === 1 && l1.ok && !l2.ok && l2.wait && l2.next > Date.now(), "40 minutes in: 1st pack + 1 more, the 3rd waits (" + (l2.error || "") + ")");
+  const rn = await go({ do: "ripnow", email: "x", k: "drip" }), l3 = await go({ do: "xmas", email: "x", k: "drip", club: "8897" });
   ok(rn.ok && rn.drip.now === 1 && l3.ok, "\"I really wanna rip em now\" opens the rest for that person");
   const lg = await go({ do: "legends", email: "x", k: "drip" }); ok(lg.ok, "Legends pack is open right at Start");
   store["cards:party"] = JSON.stringify({ at: Date.now() - 3 * 3600e3 });   // the rest of the tests: two hours in, everything is out
@@ -80,10 +80,12 @@ if (xmasOver) ok(!x1.ok && /New Year/.test(x1.error), "Christmas packs closed af
 else if (!xmasOpen) ok(!(await go({ do: "legends", email: "x", k: "good" })).ok, "Legends pack waits for the party"), ok(!x1.ok && /Christmas Eve rip party/.test(x1.error), "Christmas pack waits for Christmas morning");
 else {
   { const men = x1.pack.filter((c) => !c.kind); { const E = x1.pack.filter((c) => c.elf); ok(E.length === 3 && E.every((c) => !c.kind && !c.par && !c.vis && !c.serial && c.mint > 0) && x1.elf.cards.length === 3 && x1.elf.sig.length === 64, "🧝 3 plain men of my own pack are marked for the elves"); const kk = await go({ do: "keepman", email: "x", k: "good", club: "33472", man: E[0].id }); ok(!kk.ok && /elves/.test(kk.error), "and can't be kept free from the preview pack"); }
-    ok(x1.ok && men.length === 12 && men[11].par === "holo" && x1.pack.filter((c) => c.kind === "bat").length <= 1, "Christmas pack: 12 men saved, holo last" + (x1.pack.some((c) => c.kind === "bat") ? " + a 🍪 Cookies & Milk card" : "")); }
-  ok(!(await go({ do: "xmas", email: "x", k: "good", club: "33472" })).ok, "one Christmas pack per club");
-  const lg = []; for (let i = 0; i < 4; i++) lg.push(await go({ do: "xmas", email: "x", k: "good", league: 1 }));
-  ok(lg.slice(0, 4).every((o) => o.ok && o.pack.length >= 9), "4 league packs fill up to 5 (" + lg.map((o) => o.pack && o.pack[0].club.n).join(" · ") + ")");
+    const P0 = JSON.parse(fs.readFileSync("docs/cards/packs/486/33472.json")), sp = x1.pack.filter((c) => c.kind === "leg");
+    ok(x1.ok && men.length <= 10 && men.length <= P0.men.length - 2 && men.at(-1).par === "holo" && sp.length >= 2 && men.length + sp.length === 12 && sp.every((c) => !c.elf && c.ed === "xmas" && c.mint) && x1.pack.filter((c) => c.kind === "bat").length <= 1, "Christmas pack: " + men.length + " of " + P0.men.length + " men (never the whole team), holo last, " + sp.length + " SmallBall special cards (" + sp.map((c) => c.no).join(", ") + ")" + (x1.pack.some((c) => c.kind === "bat") ? " + a 🍪 Cookies & Milk card" : "")); }
+  ok(!(await go({ do: "xmas", email: "x", k: "good", league: 1 })).ok, "no more packs of other clubs");
+  const lg = []; for (let i = 0; i < 4; i++) lg.push(await go({ do: "xmas", email: "x", k: "good", club: "33472" }));
+  ok(lg.slice(0, 4).every((o) => o.ok && o.pack.length >= 12 && o.pack.filter((c) => !c.kind).every((c) => c.club.t === 33472) && o.elf && o.elf.cards.length === 3), "the same club 4 more times: fresh packs, 3 elf men in each (holos " + [x1, ...lg].map((o) => o.pack.find((c) => c.par === "holo").n).join(" · ") + ")");
+  ok(Object.keys(lg[3].xmas).length === 5 && lg[3].xmas["33472~5"] > 0, "repeat packs are counted (" + Object.keys(lg[3].xmas).join(", ") + ")");
   ok(lg[3].pack.some((c) => c.par === "star") && lg[3].star === 1 && lg[3].pack.find((c) => c.par === "star").club.t === 33472, "5th pack ends with the 🌟 Christmas Star, from my own club");
   ok(!(await go({ do: "xmas", email: "x", k: "good", league: 1 })).ok, "no 6th pack");
   ok(lg[2].pack.every((c) => c.par !== "star"), "no star before the 5th");
@@ -98,12 +100,9 @@ else {
     ok(!(await go({ do: "hill", email: "x", k: "hill" })).ok, "one Hill pack each");
     ok(!(await go({ do: "hill", email: "x", k: "hill2" })).ok, "a second email can't rip the same Hill club's pack"); }
   { // 1 own pack + 4 from other clubs (Benton, Dec 22), mostly opponents the person plays a lot
-    const A = await go({ do: "xmas", email: "x", k: "hill", club: "8897" }), Bx = await go({ do: "xmas", email: "x", k: "hill", club: "33472" });
-    ok(A.ok && !Bx.ok && /already ripped your own/.test(Bx.error), "one own-club pack, the person's pick (" + (Bx.error || "") + ")");
-    const OPP = JSON.parse(fs.readFileSync("docs/cards/opponents.json")).o["8897"].map((x) => x[0]), L4 = [];
-    for (let i = 0; i < 4; i++) L4.push(await go({ do: "xmas", email: "x", k: "hill", league: 1 }));
-    ok(L4.every((o) => o.ok && ![8897, 33472].includes(o.pack[0].club.t)) && !(await go({ do: "xmas", email: "x", k: "hill", league: 1 })).ok && L4[3].pack.some((c) => c.par === "star"), "4 packs of other clubs, never your own, Star on the 5th (" + L4.map((o) => o.pack[0].club.n + (o.opp ? " 🤝" : "")).join(" · ") + ")");
-    ok(L4.filter((o) => o.opp).every((o) => OPP.includes(o.pack[0].club.t)), "🤝 opponent packs are clubs 8897 plays a lot");
+    const L4 = []; for (const c of ["8897", "33472", "8897", "33472", "8897"]) L4.push(await go({ do: "xmas", email: "x", k: "hill", club: c }));
+    ok(L4.every((o) => o.ok && [8897, 33472].includes(o.pack.find((c) => !c.kind).club.t)) && !(await go({ do: "xmas", email: "x", k: "hill", club: "8897" })).ok && L4[4].pack.some((c) => c.par === "star"), "5 packs from the clubs I pick (two clubs, mixed), Star on the 5th");
+    ok(!(await go({ do: "xmas", email: "x", k: "hill2", club: "1" })).ok, "only your own clubs");
   }
   if (TI) { const tv = await go({ do: "me", email: "x", k: "tour" }), T = (tv.minis || []).find((x) => x.slug === TI.slug);
     ok(T && T.club === TOUR_CLUB, "🎟 mini pack offered for " + TI.name + " (club " + TOUR_CLUB + ", " + (tv.minis || []).length + " in all)");
@@ -142,7 +141,7 @@ ok(g.ok && g.cards.length >= 1 && !JSON.stringify(g).includes("example.com") && 
 if (xmasOpen) {
   const d1 = await go({ do: "xmas", email: "x", k: "dtc", club: DTC[0][0] }), dc = (d1.pack || []).filter((c) => c.g === "dt");
   ok(d1.ok && dc.length === 1 && dc[0].dtNo === 1 && dc[0].of === 3 && d1.dt && d1.dt.no === 1, "the set-aside Golden Deluxe Trainer No. 1 comes in the first Christmas pack " + JSON.stringify(dc[0] || d1.error || "").slice(0, 160));
-  const d2 = await go({ do: "xmas", email: "x", k: "dtc", league: 1 });
+  const d2 = await go({ do: "xmas", email: "x", k: "dtc", club: DTC[0][0] });
   ok(d2.ok && !(d2.pack || []).some((c) => c.g === "dt"), "and only once");
   const d3 = await go({ do: "xmas", email: "x", k: "dtc2", club: DTC[0][1] });
   ok(d3.ok && !(d3.pack || []).some((c) => c.g === "dt" && c.dtNo === 1), "a second sign-in with the same owner's clubs can't make another No. 1");
@@ -185,7 +184,7 @@ ok(mo1.cards.filter((c) => c.id === "LR-15-HOLO").length === 1 && mo2.cards.filt
 // 🎄 rip-party rush: 150 people open all their packs at the same moment (fake clubs from the pack index, nobody real saved)
 if (xmasOpen) {
   RUSH = idx.c.filter((c) => c[1] >= 9).map((c) => c[0]).slice(0, 150);
-  const rush = async (from, to) => { const all = []; for (let i = from; i < to; i++) all.push((async () => { const r = [await go({ do: "xmas", email: "x", k: "u" + i, club: String(RUSH[i % RUSH.length]) })]; for (let j = 0; j < 4; j++) r.push(await go({ do: "xmas", email: "x", k: "u" + i, league: 1 })); r.push(await go({ do: "legends", email: "x", k: "u" + i })); return r; })()); return (await Promise.all(all)).flat(); };
+  const rush = async (from, to) => { const all = []; for (let i = from; i < to; i++) all.push((async () => { const r = [await go({ do: "xmas", email: "x", k: "u" + i, club: String(RUSH[i % RUSH.length]) })]; for (let j = 0; j < 4; j++) r.push(await go({ do: "xmas", email: "x", k: "u" + i, club: String(RUSH[i % RUSH.length]) })); r.push(await go({ do: "legends", email: "x", k: "u" + i })); return r; })()); return (await Promise.all(all)).flat(); };
   TC_CALLS = 0; ME_CALLS = 0;
   const R = await rush(0, 150), bad = R.filter((o) => !o.ok);
   ok(!bad.length, "150 people x 6 packs at once all open (" + (bad[0] ? bad[0].error : "no errors") + ")");
@@ -193,6 +192,7 @@ if (xmasOpen) {
   const mints = cards.map((c) => c.mint), santas = cards.filter((c) => c.kind === "gift" && !c.g).map((c) => c.santaNo), hawts = cards.filter((c) => c.par === "hawt").map((c) => c.hawtNo), stars = cards.filter((c) => c.par === "star").map((c) => c.starNo);
   const ones = {}; cards.filter((c) => c.par === "one").forEach((c) => { const t = c.club.t; ones[t] = (ones[t] || 0) + 1; });
   const uniq = (a) => new Set(a).size === a.length;
+  { const gz = cards.filter((c) => c.par === "glizzy"); ok(gz.length <= 1, "rush: " + gz.length + " Super Hot Dog Refractor (only 1 can ever exist)"); }
   ok(mints.every(Boolean) && uniq(mints), "rush: " + mints.length + " serial numbers, no repeats");
   ok(santas.length <= 10 && uniq(santas), "rush: " + santas.length + " Santa cards (max 10), numbers " + santas.sort((a, b) => a - b).join(","));
   { const dts = cards.filter((c) => c.g === "dt").map((c) => c.dtNo);
