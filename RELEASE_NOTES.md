@@ -16,6 +16,13 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - **Remembered (website):** a quiet page for SmallBallers who have passed away, linked from the bottom of the Lore page. smallball.club/remembered/
+- ⏰ **The Week SmallBall Came Back (website):** a new Lore story, day by day: the poll of August 14, 2007, the morning everybody wondered if it was really the Commish, and the rush to the chat room. smallball.club/lore/
+- 🗓️ **Old Timers aka “addicts” (website):** a new Lore story from July 2007. 37 owners tell how they found SmallBall, and seven of eight club birthdays check out to the day. smallball.club/lore/
+- 💚 **WE are SmallBall! (website):** a new Lore story from August 2007: Slip's thank-you to the community, wileyone's SmallBall family tree, and the crazy cousin who recognized the description. smallball.club/lore/
+- 🦇 **The Villain Vote gets an ending (website):** iSo's 2015 call-out of Sphere of Influence, and how both of them finished on ten First League titles. smallball.club/lore/villain-vote/
+- 🎤 **Slip'n'Interviews, in full (website):** all six 2009 interviews are up word for word, one page per guest: Stubs, BryceHockey, oaf, Epiphanic, Jimmygfat and Roughnecks. smallball.club/lore/slipninterviews/
+- ⚓ **Who Sank the HMS Dauntless? (website):** a new Lore whodunit: a free ticket, a twelve-minute window, and a confession four years late. smallball.club/lore/
+- 📜 **Slip'n'Interviews (website):** a new Lore story from Slip's 2009 interview blog, with Stubs, BryceHockey, oaf, Epiphanic, Jimmygfat and Roughnecks, plus three new character cards. smallball.club/lore/
 - 🛡️ **Five more old clans on the Clan HQ wall (website):** StL, CtD, gSg, SBCA and SeS, from the old Official SmallBall Clan List, each waiting to be claimed. smallball.club/clans/
 - 📜 **Clan Wars, five years on (website):** The Comeback Years gets an epilogue, the 2014 call for a Clan Wars anniversary tournament. smallball.club/lore/comeback-years/
 - 📜 **The OaF Clan (website):** a new Lore story about the clan that was “still excepting applicashuns” nine years after it opened. smallball.club/lore/

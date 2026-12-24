@@ -31,6 +31,10 @@
 [
 "The Great Rookie Debate",
 "rookie-debate/"
+],
+[
+"The Week SmallBall Came Back",
+"the-week-smallball-came-back/"
 ]
 ]
 },
@@ -54,6 +58,14 @@
 [
 "The Commish Returns",
 "commish-returns/"
+],
+[
+"Slip'n'Interviews",
+"slipninterviews/"
+],
+[
+"WE are SmallBall!",
+"we-are-smallball/"
 ]
 ]
 },
@@ -77,6 +89,18 @@
 [
 "The Official Clan List",
 "clan-list/"
+],
+[
+"Who Sank the HMS Dauntless?",
+"hms-dauntless/"
+],
+[
+"WE are SmallBall!",
+"we-are-smallball/"
+],
+[
+"The Week SmallBall Came Back",
+"the-week-smallball-came-back/"
 ]
 ]
 },
@@ -104,6 +128,22 @@
 [
 "The Official Clan List",
 "clan-list/"
+],
+[
+"Slip'n'Interviews",
+"slipninterviews/"
+],
+[
+"WE are SmallBall!",
+"we-are-smallball/"
+],
+[
+"Old Timers",
+"old-timers/"
+],
+[
+"The Week SmallBall Came Back",
+"the-week-smallball-came-back/"
 ]
 ],
 "timeline": "people/slipnsliders/"
@@ -113,13 +153,25 @@
 "name": "pizzaguy",
 "aka": "PG, joelthepizzaguy",
 "type": "community",
-"era": "2004–2007",
+"era": "2003–2007",
 "bio": "Confessed to being the Commish in 2006 (he wasn't). Moderated the websites and clubs forum, saved the 2007 chat log, and wrote the Priceless line.",
 "quote": "Commish's Return to SmallBall... Priceless",
 "links": [
 [
 "The Commish Returns",
 "commish-returns/"
+],
+[
+"WE are SmallBall!",
+"we-are-smallball/"
+],
+[
+"Old Timers",
+"old-timers/"
+],
+[
+"The Week SmallBall Came Back",
+"the-week-smallball-came-back/"
 ]
 ]
 },
@@ -155,6 +207,26 @@
 [
 "The OaF Clan",
 "oaf-clan/"
+],
+[
+"Slip'n'Interviews",
+"slipninterviews/"
+],
+[
+"Who Sank the HMS Dauntless?",
+"hms-dauntless/"
+],
+[
+"WE are SmallBall!",
+"we-are-smallball/"
+],
+[
+"Old Timers",
+"old-timers/"
+],
+[
+"The Week SmallBall Came Back",
+"the-week-smallball-came-back/"
 ]
 ]
 },
@@ -178,6 +250,10 @@
 [
 "The Official Clan List",
 "clan-list/"
+],
+[
+"Old Timers",
+"old-timers/"
 ]
 ]
 },
@@ -186,7 +262,7 @@
 "name": "ERG",
 "aka": "",
 "type": "community",
-"era": "2003–2007",
+"era": "2002–2007",
 "bio": "Forum poet laureate. Wrote 'Twas the Night before Season 100, launched a SmallBall Radio in 2004, and said he practically grew up on the forums.",
 "quote": "Not a Mod was stirring, not even little Chippy",
 "links": [
@@ -197,6 +273,18 @@
 [
 "The Farewell",
 "the-farewell/"
+],
+[
+"WE are SmallBall!",
+"we-are-smallball/"
+],
+[
+"Old Timers",
+"old-timers/"
+],
+[
+"The Week SmallBall Came Back",
+"the-week-smallball-came-back/"
 ]
 ]
 },
@@ -232,7 +320,7 @@
 "name": "mlthmp",
 "aka": "Mike",
 "type": "community",
-"era": "2003–2007",
+"era": "2002–2010",
 "bio": "Global Moderator who was, in Greek Wizard's words, quiet, yet people listen. Ran the whois searches in 2006 and, by Commish's own account, made the call that helped bring him back in 2007.",
 "quote": "welcome back cman.. its good to see you again",
 "links": [
@@ -255,6 +343,22 @@
 [
 "The OaF Clan",
 "oaf-clan/"
+],
+[
+"Who Sank the HMS Dauntless?",
+"hms-dauntless/"
+],
+[
+"WE are SmallBall!",
+"we-are-smallball/"
+],
+[
+"Old Timers",
+"old-timers/"
+],
+[
+"The Week SmallBall Came Back",
+"the-week-smallball-came-back/"
 ]
 ]
 },
@@ -263,13 +367,17 @@
 "name": "Wookie8662",
 "aka": "Wook",
 "type": "community",
-"era": "2003–2007",
+"era": "2001–2007",
 "bio": "Dialed the company numbers in 2006 and got busy signals. In 2007 he was the one telling a packed room to whisper their questions to jon2s.",
 "quote": "Yes Virginia, there really is a Santa Claus",
 "links": [
 [
 "The Commish Returns",
 "commish-returns/"
+],
+[
+"Old Timers",
+"old-timers/"
 ]
 ]
 },
@@ -297,6 +405,14 @@
 [
 "The OaF Clan",
 "oaf-clan/"
+],
+[
+"WE are SmallBall!",
+"we-are-smallball/"
+],
+[
+"Old Timers",
+"old-timers/"
 ]
 ]
 },
@@ -305,7 +421,7 @@
 "name": "Money",
 "aka": "$",
 "type": "community",
-"era": "2003–2007",
+"era": "2002–2007",
 "bio": "XsT and XXI regular and a trader whose old teams turn up everywhere. Waited months on PMs and a Mall order, and in 2007 asked Commish to hire him as CFO and head of marketing.",
 "quote": "I told you he's back.",
 "links": [
@@ -320,6 +436,10 @@
 [
 "The Official Clan List",
 "clan-list/"
+],
+[
+"Old Timers",
+"old-timers/"
 ]
 ]
 },
@@ -329,7 +449,7 @@
 "aka": "",
 "type": "community",
 "era": "2002–2007",
-"bio": "Old-guard pro since October 2002. Proposed the 2006 boycott, and in 2007 made his first ever visit to chat just to welcome Commish home.",
+"bio": "Old-guard pro whose first club was born April 16, 2002. Proposed the 2006 boycott, and in 2007 made his first ever visit to chat just to welcome Commish home.",
 "quote": "Grab him by the wallet.",
 "links": [
 [
@@ -339,6 +459,10 @@
 [
 "The Official Clan List",
 "clan-list/"
+],
+[
+"Old Timers",
+"old-timers/"
 ]
 ]
 },
@@ -446,6 +570,14 @@
 [
 "The Official Clan List",
 "clan-list/"
+],
+[
+"The full interview",
+"slipninterviews/roughnecks/"
+],
+[
+"The Week SmallBall Came Back",
+"the-week-smallball-came-back/"
 ]
 ]
 },
@@ -454,7 +586,7 @@
 "name": "oaf",
 "aka": "~OaF~",
 "type": "community",
-"era": "2007–2016",
+"era": "2003–today",
 "bio": "Opened the ~OaF~ clan in 2007 and kept its thread going for nine years, bump after bump. Voted for it for Clan of the Year and got other people to vote for it too. Left Kiwi-MAN heartbroken by 2010.",
 "quote": "still excepting applicashuns!",
 "links": [
@@ -469,6 +601,22 @@
 [
 "The OaF Clan",
 "oaf-clan/"
+],
+[
+"The full interview",
+"slipninterviews/oaf/"
+],
+[
+"WE are SmallBall!",
+"we-are-smallball/"
+],
+[
+"Old Timers",
+"old-timers/"
+],
+[
+"The Week SmallBall Came Back",
+"the-week-smallball-came-back/"
 ]
 ]
 },
@@ -492,6 +640,67 @@
 [
 "The OaF Clan",
 "oaf-clan/"
+],
+[
+"The full interview",
+"slipninterviews/brycehockey/"
+]
+]
+},
+{
+"id": "stubs",
+"name": "Stubs",
+"aka": "",
+"type": "community",
+"era": "2005–2010",
+"bio": "Built SB-Stats.com, the site people checked every day to see how their clubs had done. TsT, then JBO. Still has a JBO club awake.",
+"quote": "It feels like home.",
+"links": [
+[
+"The full interview",
+"slipninterviews/stubs/"
+],
+[
+"The Week SmallBall Came Back",
+"the-week-smallball-came-back/"
+]
+]
+},
+{
+"id": "epiphanic",
+"name": "Epiphanic",
+"aka": "Epi",
+"type": "community",
+"era": "2005–2010",
+"bio": "Forum moderator, defender of punctuation, and owner of the Steamers and the Federal City Statesmen. Lost a soccer First League title on a forfeit and was gracious about it.",
+"quote": "Gotta enjoy it while it lasts.",
+"links": [
+[
+"The full interview",
+"slipninterviews/epiphanic/"
+],
+[
+"Road Manager",
+"road-manager/"
+],
+[
+"WE are SmallBall!",
+"we-are-smallball/"
+]
+]
+},
+{
+"id": "jimmygfat",
+"name": "Jimmygfat",
+"aka": "Jimmy",
+"type": "community",
+"era": "2002–2009",
+"bio": "Answered forum posts with homemade funny pictures. Dreamed up the 64-team Cinderella Tournament and rewrote a Judas Priest song about being sent back to Fifth League.",
+"quote": "Hot team, Quick to the Show!!!",
+"links": [
+[
+"The full interview",
+"slipninterviews/jimmygfat/"
 ]
 ]
 },
@@ -526,6 +735,10 @@
 [
 "The Official Clan List",
 "clan-list/"
+],
+[
+"Old Timers",
+"old-timers/"
 ]
 ]
 },
@@ -622,6 +835,10 @@
 "quote": "Im easy to please i guess.",
 "links": [
 [
+"The Villain Vote",
+"villain-vote/"
+],
+[
 "The Comeback Years",
 "comeback-years/"
 ],
@@ -652,7 +869,7 @@
 "aka": "SOI",
 "type": "legend",
 "era": "2000s–today",
-"bio": "SmallBall's self-appointed bad guy. Got two votes in the 2010 villain poll, one of them their own, then won eight of nine First League titles with Jamaica Speed that spring and summer.",
+"bio": "SmallBall's self-appointed bad guy. Got two votes in the 2010 villain poll, one of them their own, then won eight of nine First League titles with Jamaica Speed that spring and summer. Ten titles in all.",
 "quote": "IM SPHERE OF INFLUENCE. And I can dodge bullets BABY.",
 "links": [
 [
@@ -696,10 +913,14 @@
 "name": "iSo",
 "aka": "iSo (DaM)",
 "type": "relaunch",
-"era": "2005, 2021, 2026",
-"bio": "A gene hunter. Posting in the clan wars thread back in 2005, keeping the loader alive in the 2021 Discord, and in 2026 weeding new teams for genetic gems. Ran the Stock Trainer Challenge. Once had a team with run, throw and catch all over 500 that won First League.",
+"era": "2005–2026",
+"bio": "A gene hunter. Posting in the clan wars thread back in 2005, keeping the loader alive in the 2021 Discord, and in 2026 weeding new teams for genetic gems. Won ten First League titles with PHENOMENON, and called out Sphere of Influence on the way. Ran the Stock Trainer Challenge. Once had a team with run, throw and catch all over 500 that won First League.",
 "quote": "That is why its better to search for a genetically superior team.",
 "links": [
+[
+"The Villain Vote",
+"villain-vote/"
+],
 [
 "The Great Rookie Debate",
 "rookie-debate/"
@@ -715,6 +936,10 @@
 [
 "The Comeback Years",
 "comeback-years/"
+],
+[
+"Old Timers",
+"old-timers/"
 ]
 ]
 },
@@ -820,6 +1045,10 @@
 [
 "The Great Rookie Debate",
 "rookie-debate/"
+],
+[
+"The Week SmallBall Came Back",
+"the-week-smallball-came-back/"
 ]
 ]
 },
