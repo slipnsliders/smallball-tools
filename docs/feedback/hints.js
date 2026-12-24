@@ -8,7 +8,7 @@
 (function (root) {
   'use strict';
   var R = {
-    xmas: /christmas|xmas|string of lights|\blights\b(?!.*(dark|mode))/, tnpromo: /smallball tonight|tonight (video|promo|reminder)/, wnpop: /what'?s new/, sbsnask: /ask for (a )?(live|sbsn)|would you watch/, chnudge: /watch together|channel (nudge|invite|pop)/, sbsnch: /community channel|sbsn channel/,
+    xmas: /christmas|xmas|string of lights|\blights\b(?!.*(dark|mode))/, tnpromo: /smallball tonight|tonight (video|promo|reminder)/, wnpop: /what'?s new/, sbsnask: /ask for (a )?(live|sbsn)|would you watch/, cardmsg: /card (message|pop|nudge|party)|rip party|packs? left|free cards?/, chnudge: /watch together|channel (nudge|invite|pop)/, sbsnch: /community channel|sbsn channel/,
     sbsn: /sbsn.{0,20}(live|chip|alert)|live chip/, cfbpop: /cfb|college football/, tcodes: /ticket codes?|many codes/, srank: /star (list )?rank/, rvinn: /inning (button|jump|skip)|(jump|skip) to (an |the )?inning/, clipnudge: /clip that/, clip: /\bclip (button|it|a play|a clip)|bug button|clipping/,
     wspeed: /watch (it )?faster|\b[358] ?[x×]\b|speed buttons?|faster speed/, easyw: /easy (watch|button|mode)|(skip|speed).{0,20}(waiting|dead (time|moments?)|between (pitches|innings))/, ezchips: /play chips?|labels? (over|above) (the|his|their)/, wlive: /catch(es|ing)? up|(jump|hop|skip)(s|ped)? to (the )?live/, wspot: /(keep|lost|lose|save)s? my (spot|place)/, bigp: /\bxl\b|bigger players|extra large/, smooth: /smooth players|blocky|pixel/, sprfx: /modern finish|shading/,
     uniclash: /same (color|colour|uniform)s?|uniforms?.{0,25}(alike|match|clash|same)|look.?alike/, plmove: /moving players|(players?|sprites?).{0,20}(don'?t move|not moving|still)/, fanmode: /fantasy/, pog: /player of the game/, stattrends: /stat trends?|last 10 games|trends? (on|for)/, dlgclub: /wrong club|play (dialog|box)/,
@@ -30,7 +30,7 @@
     onetab: /(two|second|both|2|other) (tabs?|trainers?|windows?)|trainer.{0,20}(paused|pauses)/, nofs: /full ?screen/, wlive: /(jump|hop|skip)(s|ped)? (ahead|to (the )?live|forward)/, uniclash: /(wrong|different|not my|changed).{0,15}(uniform|colou?r|jersey)s?|(uniform|jersey)s?.{0,20}(wrong|different|changed|not my)/, pinall: /(magnet|won'?t move|stuck in place|all pinned|everyone.{0,10}pinned)/, keeprest: /(stuck|stay(s|ing)?) in (the )?rest|won'?t (leave|come out)/, grumpy: /pop.?ups?.{0,20}(gone|stopped|missing|never|don'?t|no longer)|no (more )?pop.?ups?/, vintage: null
   };
   // which 🔕 kind belongs to which switch
-  var POP = { tnpromo: 'tnp', wnpop: 'new', sbsn: 'sbsn', chnudge: 'chn', sbsnask: 'want', cfbpop: 'cfb', clans: 'clan', clipnudge: 'clip', sky: 'sky', boxpop: 'boxpop', supsug: 'ssq' };
+  var POP = { tnpromo: 'tnp', wnpop: 'new', sbsn: 'sbsn', chnudge: 'chn', cardmsg: 'cards', sbsnask: 'want', cfbpop: 'cfb', clans: 'clan', clipnudge: 'clip', sky: 'sky', boxpop: 'boxpop', supsug: 'ssq' };
   var UNWANTED = /annoy|too (many|much|big)|in (the|my) way|cover(s|ing|ed)?\b|block(s|ing)?\b|(turn|shut|switch).{0,12}off|get rid|(don'?t|do not|didn'?t) (want|like|need)|hate|keeps? (pop|show|com|ask|open|play)|\bstop\b|remove|hide|distract|by itself|on its own/;
   var MISSING = /can'?t (see|find|get)|(don'?t|doesn'?t|didn'?t) (see|show|have|work|appear)|missing|gone|disappear|not (there|show|work)|isn'?t (there|show|work)|where (is|are|did)|no longer|used to|stopped/;
   var GONE = /gone|disappear|no longer|used to|stopped|anymore|any more/;
