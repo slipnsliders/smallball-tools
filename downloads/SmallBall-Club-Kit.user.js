@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.377.0
+// @version      1.377.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -545,7 +545,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.377.0";   // filled in by the build
+  const KIT_VERSION = "1.377.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4699,6 +4699,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.377.1", d: "Dec 24", k: "fix", items: ["🧢 Your coach waits until your club's name has loaded before using it, instead of saying \"this club\"."] },
     { v: "1.377.0", d: "Dec 24", k: "big", items: ["🧢 <b>Put a coach in your trainer.</b> Pick one of eight SBSN characters to cheer your men on: Hoss is the old-school skipper, Dottie Mae is tough love, Synthia is kind and proud, Gary is deadpan. Each has a pack of lines ready to go.", "💬 <b>Feed them your own lines.</b> Add your man's name with one tap, pick the moment (a homer, a skill gain, low on TP), and change or take out any line in the pack. Rename the coach too.", "🔇 The coach stands off the field, only encourages, and never tells you how to train. Talk a little, normal or a lot, or ✕ for no coach. 😤 Grumpy Mode sends the coach home. Your lines stay on your device.", "👉 On a computer, press 🧢 Pick a coach beside the field in the Deluxe or Standard Trainer. On a phone or iPad it's in the trainer's settings."], mob: ["🧢 <b>Put a coach in your trainer.</b> Pick one of eight SBSN characters to cheer your men on, each with a pack of lines ready to go. In the trainer, open the settings and tap 🧢 Coach.", "💬 <b>Feed them your own lines:</b> your man's name, your moment (a homer, a skill gain, low on TP), your words. Change or take out any line in the pack.", "🔇 The coach stands off the field and only encourages. Talk a little, normal or a lot, or pick No coach. 😤 Grumpy Mode sends the coach home. Your lines stay on your device."] },
     { v: "1.376.1", d: "Dec 24", k: "small", items: ["🎄 <b>The Rip Party chip is a Christmas card pack:</b> red foil, snow on top, candy-cane ends and a fan of cards. It shines now and then, never with reduced motion or 😤 Grumpy Mode on. After Christmas Day it's plain gold again, through Sunday night."] },
     { v: "1.376.0", d: "Dec 24", k: "big", items: ["🧢 <b>My lineup card: you're the manager now.</b> Set your own rules once: what you want at each position, how the order runs, or the exact man you trust. Three simple starters if you want a head start. It's in the 🧰 menu and on your team page.", "📌 <b>Set every club with one press,</b> and it stays your card until you change it. ↩ Undo puts them all back.", "🔔 When training moves men off your card, the kit says so and one press puts them back. It never saves a lineup on its own.", "🏟 <b>A card for each ballpark:</b> different ideas for every park, or write your own. Before a road game there, the kit asks if you want it in.", "⚙️ The old presets and sliders are under ⚙️ Sliders (advanced), with fixes: a new preset no longer keeps the last one's position settings."] },
@@ -8848,7 +8849,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     if (!b.length) { b = L.slice().sort(() => Math.random() - 0.5); if (b.length > 1 && b[0] === CO.lastRaw) b.push(b.shift()); }
     const t = b.shift(); CO.bag[k] = b; CO.lastRaw = t; return coFill(t, V);
   }
-  const coClub = (team) => { const n = String((PROF[team] && PROF[team].data && PROF[team].data.name) || nameOfClub(Number(team)) || ""); return /^club \d+$/.test(n) ? "this club" : n; };
+  const coClub = (team) => { const n = String((PROF[team] && PROF[team].data && PROF[team].data.name) || nameOfClub(Number(team)) || ""); return /^club \d+$/i.test(n) ? "" : n; };   // not known yet = lines with the club's name wait their turn
   const coVars = (team, name, skill) => ({ club: coClub(team), name: name ? tidyNm(name) : "", skill: skill || "" });
   function coSay(m, V) { const t = coLine(m, V); if (!t) return false; coBubble(t, m === "hr" ? 2 : m === "end" || m === "start" || Math.random() < 0.3 ? 4 : 0); return true; }
   function coBubble(t, after) {
@@ -8996,7 +8997,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     const feed = !w ? "" : '<h4>💬 Feed ' + esc(nm) + ' a line</h4><div class="sbx-co-r"><input type="text" maxlength="' + CO_MAX + '" data-cofeed placeholder="Way to go, {name}!" aria-label="Your line"><select data-cofm aria-label="When to say it">' + opts(m) + '</select><button type="button" class="sbx-co-go" data-coadd>Add</button></div><div class="sbx-co-r"><button type="button" data-cotok="{name}">+ man’s name</button><button type="button" data-cotok="{skill}">+ skill</button><button type="button" data-cotok="{club}">+ club</button><span class="sbx-co-msg" role="status"></span></div><p>Your lines work with every coach and stay on this device.</p>';
     const pick = '<h4>' + (w ? "🧢 Your coach" : "🧢 Who’s your coach?") + '</h4><p>Eight styles, each with a pack of lines ready to go. One click and they’re on the job.</p>' + '<div class="sbx-co-g">' + Object.keys(COACHES).map((k) => '<button type="button" data-cow="' + k + '" aria-pressed="' + (k === w) + '">' + face(k) + "<b>" + esc(coName(S, k)) + "</b><span>" + esc(COACHES[k].st) + "</span><small>" + esc(COACHES[k].d) + "</small></button>").join("") + "</div>";
     const set = !w ? "" : '<h4>⚙️ How it works</h4>' +
-      (team ? '<div class="sbx-co-r"><b>This coach is for</b>' + seg("scope", own ? "one" : "all", [["all", "Every club"], ["one", "Just " + esc(coClub(team))]]) + "</div>" : "") +
+      (team ? '<div class="sbx-co-r"><b>This coach is for</b>' + seg("scope", own ? "one" : "all", [["all", "Every club"], ["one", "Just " + esc(coClub(team) || "this club")]]) + "</div>" : "") +
       '<div class="sbx-co-r"><b>Talks</b>' + seg("talk", S.talk, [[0, "A little"], [1, "Normal"], [2, "A lot"]]) + "</div>" +
       '<div class="sbx-co-r"><b>Says</b>' + seg("mix", S.mix === "mine" ? "mine" : "mix", [["mix", "The pack and my lines"], ["mine", "Only my lines"]]) + "</div>" +
       '<div class="sbx-co-r"><b>Coach’s name</b><input type="text" maxlength="24" data-conm value="' + esc(coName(S, w)) + '" aria-label="Coach’s name"></div>' +
@@ -9017,7 +9018,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     const add = () => { const i = P.querySelector("[data-cofeed]"), t = clean(i.value); if (!t) { i.focus(); return; } const S = coGet(); CO.tab = P.querySelector("[data-cofm]").value; const L = list(S, "mine");
       if (L.includes(t)) { after("You already gave that one."); return; } if (L.length >= 60) { after("That’s 60 lines for this moment. Delete one first."); return; }
       L.unshift(t); save(S, "✓ Got it. Listen for it."); const n = P.querySelector("[data-cofeed]"); if (n) n.focus(); };
-    const demo = (t) => coFill(t, { name: "Lefty", skill: "bat skill", club: coClub(coTeam()) });
+    const demo = (t) => coFill(t, { name: "Lefty", skill: "bat skill", club: coClub(coTeam()) || "your club" });
     P.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const d = b.dataset, S = coGet(), team = coTeam();
       if (d.coadd != null) return add();
       if (d.cotok) { const i = P.querySelector("[data-cofeed]"), a = i.selectionStart ?? i.value.length, z = i.selectionEnd ?? a; i.value = (i.value.slice(0, a) + d.cotok + i.value.slice(z)).slice(0, CO_MAX); i.focus(); i.setSelectionRange(a + d.cotok.length, a + d.cotok.length); return; }
