@@ -129,6 +129,26 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 @media (max-width:520px){.stage{min-height:500px}.deck{width:260px;height:373px}.pk{width:240px;height:360px}}
 @media (prefers-reduced-motion: reduce){.cc-shine,.pk-shine,.rays,.pk-tap,.par-holo,.par-hawt,.cc-dogs,.cc-topper{animation:none}}
 /* 📊 shown inside the Rip Dashboard (docs/rips/rip.mjs): the dashboard has the title and the site bar */
+/* 🎁 the front door (Benton, Dec 24: "This big blank space shows up right of the rip on rip page. Needs to be more inviting") */
+.sbx-fd{width:100%;display:flex;flex-direction:column;align-items:center;gap:14px;padding:4px 10px 10px;box-sizing:border-box}
+.sbx-fd-row{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;max-width:900px}
+.sbx-fd-pk{position:relative;width:132px;height:192px;border:0;border-radius:14px;padding:7px;cursor:pointer;background:linear-gradient(135deg,var(--a,#ffe066),var(--b,#d62828) 55%,var(--a,#ffe066));box-shadow:0 12px 26px rgba(0,0,0,.5);color:#fff;font:inherit;transition:transform .15s;animation:sbxFdBob 3s ease-in-out infinite;animation-delay:var(--d,0s)}
+.sbx-fd-pk:hover,.sbx-fd-pk:focus-visible{transform:translateY(-6px) rotate(-2deg) scale(1.04)}
+.sbx-fd-pk>span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:100%;border-radius:9px;padding:8px 6px;box-sizing:border-box;background:repeating-conic-gradient(from 0deg at 50% 38%,rgba(0,0,0,.28) 0 10deg,rgba(0,0,0,.12) 10deg 20deg);text-align:center}
+.sbx-fd-pk b{font:13px/1.15 Bungee;color:#ffe066;text-shadow:0 2px 0 rgba(0,0,0,.6)}
+.sbx-fd-pk i{font-style:normal;font-size:34px;line-height:1}
+.sbx-fd-pk small{font:700 12px/1.2 "Space Grotesk";color:#fff;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.sbx-fd-pk em{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);background:#ffe066;color:#1a1030;font:12px Bungee;font-style:normal;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.sbx-fd-pk.sbx-fd-x{--a:#e8f5e9;--b:#d62828}.sbx-fd-pk.sbx-fd-g{--a:#9fd3ff;--b:#2b5fbf}.sbx-fd-pk.sbx-fd-m{--a:#ffe066;--b:#0f7a3a}.sbx-fd-pk.sbx-fd-l{--a:#ffe066;--b:#7b3fe4}.sbx-fd-pk.sbx-fd-h{--a:#9be7a0;--b:#2f7d3a}
+.sbx-fd-fan .sbx-fd-pk{cursor:default;animation-duration:3.6s}.sbx-fd-fan{gap:6px}.sbx-fd-fan .sbx-fd-pk:nth-child(odd){transform:rotate(-5deg)}.sbx-fd-fan .sbx-fd-pk:nth-child(even){transform:rotate(4deg) translateY(8px)}
+.sbx-fd-line{font:700 16px/1.35 "Space Grotesk";color:#efeaff;text-align:center;max-width:560px}
+.sbx-fd-sign{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:#efeaff}
+.sbx-fd-sign>div:first-child{font:16px Bungee;color:#ffe066}
+.sbx-fd-sign input{padding:10px 12px;border-radius:10px;border:2px solid #ffe066;font:700 16px "Space Grotesk";min-width:240px;margin:0 6px 6px 0}
+.sbx-fd-more{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+@keyframes sbxFdBob{50%{translate:0 -5px}}
+@media (max-width:520px){.sbx-fd-pk{width:104px;height:156px}.sbx-fd-pk i{font-size:26px}.sbx-fd-pk b{font-size:12px}.sbx-fd-row{gap:10px}.sbx-fd-fan .sbx-fd-pk:nth-child(n+4){display:none}}
+.sbx-peek{margin:4px 0 14px;text-align:center}.sbx-peek>summary{cursor:pointer;color:#cbbcff;font:700 15px "Space Grotesk";list-style:none;padding:8px}.sbx-peek>summary::-webkit-details-marker{display:none}.sbx-peek[open]>summary{color:#ffe066}.sbx-peek .pick{max-width:520px;margin:6px auto 0;text-align:left}
 .in-rips{overscroll-behavior:contain}.in-rips .top{padding:12px 0 10px}.in-rips :is(.top .kick,h1,#sbk-party){display:none}.in-rips .stage{min-height:500px}
 </style>
 <script>
@@ -146,11 +166,12 @@ if (window.IN_RIPS) { document.documentElement.classList.add("in-rips");
   <div class="kick"><a href="../">🃏 SmallBall.club Collector Cards</a></div>
   <h1>Rip your pack</h1>
   <div class="pv" id="pv">🧪 <b>Preview.</b> Pick any club and open its Season pack: every man who played for it, one holo per pack. Keep the holo from your own clubs' packs: it's saved to your binder. 🎄 <b>While the rip party is on, everyone signed in gets 5 free Christmas packs and a Legends pack.</b></div>
-  <div class="pick"><input id="q" type="search" placeholder="Type your club's name or #ID" autocomplete="off" aria-label="Find a club"><div class="sugg" id="sugg" hidden></div></div>
-  <div class="hint" id="hint">Loading clubs…</div>
 </div></div>
 <div class="wrap">
   <div class="stage" id="stage"><div class="rays" id="rays"></div><div class="msg" id="msg">Pick a club to get its pack</div><div class="sub2" id="sub2"></div><div id="spot"></div><div id="cheer" hidden></div></div>
+  <details class="sbx-peek" id="sbxPeek" open><summary>👀 Just looking? Preview any club's pack</summary>
+  <div class="pick"><input id="q" type="search" placeholder="Type your club's name or #ID" autocomplete="off" aria-label="Find a club"><div class="sugg" id="sugg" hidden></div></div>
+  <div class="hint" id="hint">Loading clubs…</div></details>
   <div class="sbx-done" id="sbxDone" hidden></div>
   <div class="btns" id="btns" hidden><button class="btn" id="chat" type="button" hidden>💬 Share my snags in chat</button><button class="btn" id="again" type="button">🔁 Rip it again</button><button class="btn alt" id="share" type="button">📸 Share my best pull</button><a class="btn alt" href="../#sets">📚 See the card sets</a></div>
   <div class="keep" id="keep" hidden></div>
@@ -200,6 +221,7 @@ async function openClub(t) {
   showPack();
 }
 function showPack(given) {
+  FD_IDLE = false; $("#sbxPeek").open = false;
   const c = CUR.club, F = FRAME(c.st);
   PULLS = []; GIVEN = given || null; $("#keep").hidden = true; $("#sbxDone").hidden = true; $("#binder").innerHTML = ""; $("#btns").hidden = true; $("#rays").classList.remove("on", "hd");
   const fb = given && SRC && SRC.src === "fb"; $("#msg").textContent = fb ? "📝 Your feedback mini pack! Tap to rip it" : given ? "🎄 Your Christmas pack! Tap to rip it" : "Tap the pack to rip it"; $("#sub2").textContent = `${Math.min(PACK, CUR.men.length)} cards${fb ? "" : " · 1 holo guaranteed"}`;
@@ -304,6 +326,47 @@ function nextStep() {
   if ((M.minis || []).length && open) return { t: "🎟 Rip your " + M.minis[0].name + " mini pack", go: q("button[data-mini]") };
   if (open && done < N && D && D.next) return { t: "⏳ Next Christmas pack at " + new Date(Date.now() + D.next - M.now).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }), off: 1, also: ["😤 I really wanna rip em now", q("button[data-ripnow]")] };
   return { t: "🎁 Grab a free card", href: "../../grab/", end: open && done >= N };
+}
+// 🎁 the front door (Benton, Dec 24: "This big blank space shows up right of the rip on rip page. Needs to be more inviting"):
+// while the party is on, the empty stage shows YOUR packs, big and ready to tap (the same buttons as under My binder), or the
+// countdown to the next one. Signed out: a spread of wrapped packs and the email sign-in right there. Previewing any club's pack
+// folds into "Just looking?" under the stage. Gone as soon as a pack is on the stage.
+let FD_IDLE = true;
+const FD_KIND = [["data-x", "sbx-fd-x", "🎄", "My team", 2], ["data-g", "sbx-fd-g", "🤝", "A rival", 1], ["data-mix", "sbx-fd-m", "🎛", "A mix", 1], ["data-leg", "sbx-fd-l", "🏆", "Legends", 1],
+  ["data-hill", "sbx-fd-h", "⛰", "Hill pack", 1], ["data-drama", "sbx-fd-l", "🎭", "Drama Gift", 1], ["data-spk", "sbx-fd-g", "📅", "Season pack", 1], ["data-mini", "sbx-fd-g", "🎟", "Mini pack", 2], ["data-fb", "sbx-fd-g", "📝", "Feedback pack", 2]];
+function frontDoor() {
+  const live = !PRACTICE && Date.now() >= PARTY.open && Date.now() < PARTY.end, peek = $("#sbxPeek");
+  if (!FD_IDLE || !live) { if (FD_IDLE && peek) peek.open = true; return; }
+  const pv = $("#pv"); if (pv) pv.style.display = "none"; if (peek) peek.open = false;
+  const spot = $("#spot"), pkT = (cls, ic, top, sub, tag, i) => `<span class="sbx-fd-pk ${cls}" style="--d:${(i * 0.35).toFixed(2)}s"><span><i>${ic}</i><b>${esc(top)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span>${tag ? `<em>${esc(tag)}</em>` : ""}</span>`;
+  if (ME && !MINE && !signMsg) { $("#msg").textContent = "🎁 Getting your packs…"; $("#sub2").textContent = ""; spot.innerHTML = `<div class="sbx-fd"><div class="sbx-fd-row sbx-fd-fan">${[0, 1, 2].map((i) => pkT("sbx-fd-x", "🎁", "Christmas pack", "", "", i)).join("")}</div></div>`; return; }
+  if (!ME || !MINE) {
+    $("#msg").textContent = "🎄 The Christmas Rip Party is on!"; $("#sub2").textContent = "";
+    spot.innerHTML = `<div class="sbx-fd"><div class="sbx-fd-row sbx-fd-fan">${[1, 2, 3, 4, 5].map((n, i) => pkT("sbx-fd-x", "🎁", "Christmas pack", "No. " + n, "", i)).join("")}${pkT("sbx-fd-l", "🏆", "Legends pack", "", "", 5)}</div>
+      <div class="sbx-fd-line">Every SmallBall owner gets <b>5 free Christmas packs</b> and a <b>Legends pack</b>. Real tickets, 1 of 1s and Hot Dogs are inside.</div>
+      <div class="sbx-fd-sign" id="sbxFdSign">${signInHtml(pendMail ? "Check your email for the code" : "Sign in and rip your 5 free packs")}</div></div>`;
+    wireSignIn($("#sbxFdSign"), drawMine); return;
+  }
+  const tiles = [];
+  for (const [a, cls, ic, top, max] of FD_KIND) [...document.querySelectorAll(`#mineX button[${a}]:not(:disabled)`)].slice(0, max).forEach((b) => {
+    const t = b.cloneNode(true); t.querySelectorAll("small,select").forEach((x) => x.remove());
+    const sub = t.textContent.replace(/^[\s🎁🏆⛰🎟📝📅]+/u, "").replace(/^(Rip your|Unwrap your)\s*/i, "").replace(/\s+/g, " ").trim();
+    tiles.push([b, pkT(cls, ic, top, /^(Legends pack|Hill pack|🎭 Drama Gift)$/.test(sub) ? "" : sub, "TAP TO RIP", tiles.length)]); });
+  const nx = nextStep(), shown = new Set(tiles.map((x) => x[0])), more = [...document.querySelectorAll("#mineX button[data-x],#mineX button[data-g],#mineX button[data-mix],#mineX button[data-mini],#mineX button[data-fb]")].some((b) => !shown.has(b));
+  if (tiles.length) {
+    const X = MINE.xmas || {}, N = MINE.xmasN || 5, done = Object.keys(X).length;
+    $("#msg").textContent = "🎁 Your packs are ready!"; $("#sub2").textContent = done < N ? `Christmas packs: ${done} of ${N} opened. Tap one to rip it.` : "Tap one to rip it.";
+    spot.innerHTML = `<div class="sbx-fd"><div class="sbx-fd-row">${tiles.map((x, i) => x[1].replace('<span class="sbx-fd-pk', `<button type="button" data-fd="${i}" class="sbx-fd-pk`).replace(/<\/span>$/, "</button>")).join("")}</div>
+      <div class="sbx-fd-more">${more ? '<button class="btn alt" type="button" id="sbxFdAll">🎛 More choices</button>' : ""}<button class="btn alt" type="button" id="sbxFdBook">📒 My binder</button></div></div>`;
+    spot.querySelectorAll("[data-fd]").forEach((t) => t.onclick = () => tiles[+t.dataset.fd][0].click());
+  } else {
+    $("#msg").textContent = nx.off ? nx.t : nx.end ? "🎉 You've ripped every Christmas pack!" : "🎁 Nothing to rip right now"; $("#sub2").textContent = nx.off ? "Your next pack shows up right here." : "";
+    spot.innerHTML = `<div class="sbx-fd"><div class="sbx-fd-row sbx-fd-fan">${[0, 1, 2].map((i) => pkT("sbx-fd-x", "🎁", nx.off ? "Coming up" : "All opened", "", "", i)).join("")}</div>
+      <div class="sbx-fd-more">${nx.also ? `<button class="btn" type="button" id="sbxFdAlso">${esc(nx.also[0])}</button>` : ""}${nx.href ? `<a class="btn" href="${nx.href}" target="_top">${esc(nx.t)}</a>` : ""}<button class="btn alt" type="button" id="sbxFdBook">📒 My binder</button><a class="btn alt" href="../trade/">🔁 Trade cards</a></div></div>`;
+    const al = $("#sbxFdAlso"); if (al) al.onclick = nx.also[1];
+  }
+  const bk = $("#sbxFdBook"); if (bk) bk.onclick = () => $("#mine").scrollIntoView({ behavior: "smooth", block: "start" });
+  const all = $("#sbxFdAll"); if (all) all.onclick = () => { const x = document.querySelector("#mineX .xm") || $("#mine"); x.scrollIntoView({ behavior: "smooth", block: "start" }); };
 }
 function doneBox() {
   const box = $("#sbxDone"), cards = GIVEN.filter((m) => m.kind !== "wrap"), best = cards.slice().sort((a, b) => RANK(b) - RANK(a))[0]; if (!best) return;
@@ -813,7 +876,7 @@ $("#chat").addEventListener("click", () => shareChat(PULLS));
 $("#chat2").addEventListener("click", () => shareChat(MINE ? MINE.cards : []));
 // 👀 someone else's binder: smallball.club/cards/open/#b<id> (from a shared link)
 async function showBinder(id) {
-  const o = await J(API + "/cards?id=" + id); if (!o || !o.ok) return; o.cards = withTrades(o.cards, await moves(id));
+  const o = await J(API + "/cards?id=" + id); if (!o || !o.ok) return; FD_IDLE = false; o.cards = withTrades(o.cards, await moves(id));
   $("#msg").textContent = "👀 A collector's binder"; $("#sub2").textContent = o.cards.length ? `${o.cards.length} cards. Tap one to see it big, then tap again to flip it.` : "No cards in this binder yet.";
   $("#spot").innerHTML = ""; $("#binder").innerHTML = ""; o.cards.slice().sort((a, b) => RANK(b) - RANK(a)).forEach((m) => addBinder(m));
 }
@@ -822,10 +885,11 @@ async function showBinder(id) {
 { const t = Date.now(), pv = $("#pv"); let was = false;
   const look = async () => { if (PRACTICE) return; const on = await partyGo(); if (on === was) return; was = on; if (!on) return;
     if (pv) pv.innerHTML = '🎄 <b>The Christmas Rip Party is LIVE now!</b> Sign in under <a href="#mine" style="color:#ffe066">My binder</a> to rip your 5 free Christmas packs and your 🏆 Legends pack, any time through New Year\'s Day. You can still open any club\'s preview pack up here.';
-    if (MINE && MINE.now < MINE.xmasAt) { MINE.now = Date.now(); MINE.xmasAt = PARTY.open; drawMine(); } };
+    if (MINE && MINE.now < MINE.xmasAt) { MINE.now = Date.now(); MINE.xmasAt = PARTY.open; drawMine(); } else frontDoor(); };
   if (t < Date.parse("2027-01-02T05:00:00Z")) { look(); setInterval(() => { if (!document.hidden && !was) look(); }, 60000); }
   else if (pv && t >= Date.parse("2027-01-02T05:00:00Z")) pv.innerHTML = '🃏 Open any club\'s Season pack here. The Christmas Edition ran through New Year\'s Day. Thanks for ripping!'; }
 const alertLine = (t) => { $("#mineSm").textContent = t; };
+{ const dm0 = drawMine; drawMine = function () { const r = dm0.apply(this, arguments); try { frontDoor(); } catch (e) { console.warn("front door", e); } return r; }; }
 function keepBox() {
   const k = $("#keep"), holo = PULLS.find((m) => m.par === "holo");
   if (MINE && !GIVEN && PULLS.length && !document.querySelector("#binder .sbk") && (MINE.clubs || []).includes(String(CUR && CUR.club.t))) { $("#binder").innerHTML = ""; PULLS.forEach((m) => addBinder(m)); }
