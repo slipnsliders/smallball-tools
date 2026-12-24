@@ -1,5 +1,5 @@
 // Derby sounds: made on the spot, plus the crowd clips the baseball games use (Lithodora's SFX pack, credits in ../hit/sfx/CREDITS.md).
-import { mem } from "./kit.mjs?v=3";
+import { mem } from "./kit.mjs?v=4";
 export let on = mem.get("sound", true); let AC = null, bed = null, loud = null, playing = false;
 const CLIPS = { crowd: .16, homer: .8, roar: .7, cheer: .75, claps: .38, aww: .4 }, clips = {};
 const out = (v) => v.connect(AC.destination);
@@ -22,6 +22,10 @@ const NOISE = {   // p = 0 to 1, how hard
   glove: (n) => { hiss(n, .03, 700, .9); ping(n, 150, .1, .7, "sine", 55); },
   post: (n) => [[830, .7, .3], [1240, .5, .18], [2090, .3, .1]].forEach(([f, d, a]) => ping(n, f, d, a, "sine")),
   whistle: (n) => { for (let i = 0; i < 5; i++) ping(n + i * .035, i % 2 ? 2350 : 2150, .06, .05, "square"); },
+  bounce: (n, p) => { ping(n, 130 + 40 * p, .1, .16 + .5 * p, "sine", 60); hiss(n, .02, 900, .1 + .25 * p); },
+  rim: (n) => { [[415, .22, .3], [980, .16, .16], [1570, .1, .08]].forEach(([f, d, a]) => ping(n, f, d, a)); hiss(n, .03, 2200, .3); },
+  board: (n) => { ping(n, 210, .14, .6, "sine", 90); hiss(n, .05, 1200, .5); },
+  squeak: (n) => ping(n, 1500, .07, .05, "sine", 2100),
   tick: (n, p) => ping(n, 480 + 420 * p, .05, .1),
   munch: (n) => { hiss(n + .03, .05, 1500, .3); hiss(n + .13, .04, 1100, .2); },
   chime: (n, p) => [0, 1, 2].forEach((i) => ping(n + i * .07, [523, 659, 784][i] * (1 + p * .5), .2, .12)),

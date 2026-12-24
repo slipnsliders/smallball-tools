@@ -1,6 +1,6 @@
 // Soccer: one penalty kick. Swipe from the ball to where you want it; bend the swipe and the ball bends too.
 // Everything is drawn in "park" units: the goal mouth is x 100 to 300 and y 64 to 134, whatever the screen.
-import { cl, mix, ease, man } from "./kit.mjs?v=3";
+import { cl, mix, ease, man, fans } from "./kit.mjs?v=4";
 const L = 100, Rt = 300, TOP = 64, LINE = 134;
 // tell = how far he leans before you kick, true = how often he dives the way he leans, wait = seconds before he reads the ball, go = how fast he dives, r = his reach, fool = how much a bend tricks him, sharp = how often he sees right through it, off = how badly he can misjudge it, fix = how far along the ball is before he sees where it is really going, easy = how far outside still counts as in
 export const LEVELS = [
@@ -9,7 +9,7 @@ export const LEVELS = [
   { text: "A smaller lean, and sometimes he's faking.", tell: 9, true: .72, wait: .12, go: 150, r: 25, fool: .8, sharp: .1, off: 26, fix: .7, easy: 7 },
   { text: "No lean. He reads the ball, so bend it. Too hard and it sails.", tell: 0, true: 0, wait: .14, go: 152, r: 20, fool: .75, sharp: .12, off: 64, fix: .65, easy: 0 }
 ];
-export const sport = { id: "soccer", name: "Soccer", title: "Soccer: penalty kick", tries: 10, hint: "Swipe from the ball to the goal", hint0: "Kick it!", LEVELS, turn, down, move, up, key, step, draw, paintField };
+export const sport = { id: "soccer", name: "Soccer", title: "Soccer: penalty kick", tries: 10, hint: "Swipe from the ball to the goal", hint0: "Kick it!", LEVELS, turn, down, move, up, key, step, draw, paintField, view: (v) => view(v) };
 
 let G = null, V = null;   // G = this kick, V = the view
 export const now = () => G;
@@ -96,8 +96,7 @@ function paintField(c, v, layer) {
     const W = "#f4fff0", b = mix(LINE, by, .8); poly(c, [x0, LINE, x1, LINE], 0, W, 2.4); poly(c, [84, LINE, 66, 164, 334, 164, 316, LINE], 0, W, 2); poly(c, [22, LINE, -40, b, 440, b, 378, LINE], 0, W, 2.5);
     c.beginPath(); c.ellipse(200, b, 62, 24, 0, 0, Math.PI); c.stroke(); dot(c, 200, by + 3, 5, 2.6, W); return;
   }
-  const F = ["#c8283a", "#2f6fd0", "#f2b705", "#ffffff", "#2e9a57", "#e7772c", "#8e4bb8"], S = ["#f0c49c", "#c98f63", "#8a5a3a", "#e2ab7c"];
-  for (let y = 45; y > y0 - 12; y -= 10) for (let x = x0 - 4 - Math.abs(y % 4); x < x1 + 4; x += 7.5) { const gone = R() < .12, a = R(), b = R(), s = R(), h = R(), mine = R() < .5; if (gone || mine !== (layer === 1)) continue; const X = x + a * 2, Y = y + b * 1.5; c.fillStyle = F[s * 7 | 0]; c.fillRect(X - 2.6, Y, 5.2, 6); dot(c, X, Y - 1.6, 2.1, 2.3, S[h * 4 | 0]); c.fillStyle = F[(s * 7 + 3) % 7 | 0]; c.fillRect(X - 2.1, Y - 4, 4.2, 1.7); }
+  fans(c, v, layer, 45);
 }
 function net(c, b) {
   const at = (u, v) => { let x = mix(mix(118, 282, u), mix(104, 296, u), v), y = mix(70, 128, v); if (b) { const d = Math.hypot(x - b[0], y - b[1]), k = b[2] * Math.exp(-d * d / 620); x += (b[0] - x) * .16 * k; y -= 11 * k; } return [x, y]; };
