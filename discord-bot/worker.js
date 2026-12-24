@@ -1413,6 +1413,7 @@ async function cardsSeenRoute(req, env) {
   return new Response('{"ok":true}', { headers: H });
 }
 const CARDS_XMAS_END = Date.parse('2027-01-02T05:00:00Z');
+const CARDS_BONUS_1IN = 4;   // 🎭 about 1 Christmas pack in 4 carries a surprise bonus game card of your own club
 // ⏳ packs come out over two hours (Benton, Dec 24: yes to "own club + Legends at Start, then one of the other four Christmas
 // packs every 30 minutes"; "let them click through 'I really wanna rip em now'"). Counted from when Slip pressed Start;
 // a late arrival gets everything already out. do:'ripnow' lets one person open the rest right away (B.ripnow). Hill and
@@ -1834,6 +1835,8 @@ async function cardsRoute(req, env) {
     await mint(pack); await cardsPlace(kv, id, B, pack, now); B.cards.push(...pack); B.career[ct] = now; await save(); await reg(pack, 'career:' + ct);
     return out(Object.assign({ ok: true, pack, team: { t: club.t, n: club.n, career: 1 }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
   }
+  // 🎭 a game card from drama.json (cols id, day, drama, won, title, line, tags, season) for club c; nm = pack index by club
+  const dramaCard = (x, ix, c, nm, extra) => Object.assign({ kind: 'leg', set: 'Drama Gift', no: 'DG-' + x[ix('id')], id: 'DG-' + x[ix('id')], n: x[ix('title')], line: x[ix('line')], tag: '🎭 Drama ' + x[ix('drama')], tags: String(x[ix('tags')] || '').split('|').filter(Boolean), img: '', when: x[ix('day')], rare: x[ix('drama')] >= 25 ? 'gold' : 'base', par: '', game: x[ix('id')], drama: x[ix('drama')], won: x[ix('won')], season: x[ix('season')], dg: 1, club: { t: +c, n: (nm[c] && nm[c][1]) || 'Your club', st: (nm[c] && nm[c][2]) || 0 }, at: new Date(now).toISOString() }, extra || {});
   if (String(b.do) === 'drama') {   // 🎭 Drama Gift (Benton, Dec 24: "Find a dramatic game from each owner and gift them a few drama cards?" → "Yes")
     // Your 3 wildest games across your clubs (docs/cards/drama.json, the Hill/Real Stats Drama score), wins first, a wrapped gift on
     // top of the 5 packs. Once per person (B.drama) and once per club (KV cards:drama:<club>), so a second email can't open it again.
@@ -1843,7 +1846,7 @@ async function cardsRoute(req, env) {
     const DJ = await getJson('cards/drama.json'), cols = (DJ && DJ.cols) || [], ix = (k) => cols.indexOf(k);
     const free = []; for (const c of mine) { const g = await kv.get('cards:drama:' + c); if (!g || g === id) free.push(c); }
     const rows = free.flatMap((c) => (((DJ && DJ.c) || {})[c] || []).map((x) => [c, x])).sort((p, q) => q[1][ix('won')] - p[1][ix('won')] || q[1][ix('drama')] - p[1][ix('drama')] || (p[1][ix('day')] < q[1][ix('day')] ? 1 : -1));
-    const seen = new Set(), pick = []; for (const [c, x] of rows) { if (seen.has(x[ix('id')])) continue; seen.add(x[ix('id')]); pick.push([c, x]); if (pick.length === 3) break; }
+    const seen = new Set((B.cards || []).filter((c) => c.dg).map((c) => c.game)), pick = []; for (const [c, x] of rows) { if (seen.has(x[ix('id')])) continue; seen.add(x[ix('id')]); pick.push([c, x]); if (pick.length === 3) break; }
     if (!free.length && mine.length) return out({ ok: false, error: 'The Drama Gift for your club was already opened from another sign-in.' });
     if (!pick.length) return out({ ok: false, error: 'No games found for your clubs yet. Play a game and check back tomorrow.' });
     const I = await getJson('cards/packs/' + CARDS_SEASON + '/index.json'), nm = {}; for (const c of ((I && I.c) || [])) nm[c[0]] = c;
@@ -2056,7 +2059,22 @@ async function cardsRoute(req, env) {
     const wantL = !B.lefty && rnd() < CARDS_LEFTY_P, wantP = !B.park && rnd() < CARDS_PARK_P;
     const wantD = !B.dt && (dtFor || (CARDS_DT_RANDOM > 0 && now >= CARDS_XMAS + CARDS_DT_AFTER && rnd() < CARDS_DT_P));
     const wantG = rnd() < CARDS_GLIZZY_P;
-    const asks = [{ k: 'mint:' + CARDS_SEASON, n: pulled.length + (wantS ? 1 : 0) + (wantQ ? 1 : 0) + (wantD ? 1 : 0) + (wantL ? 1 : 0) + (wantP ? 1 : 0) + (wantG ? 1 : 0) }];
+    // 🎭 surprise bonus card (Benton, Dec 24: "Slip extra game cards for people's own games in some of their packs. 'Woah. A bonus card.
+    // And it's our game!'" + "Drama…remember this win?"): about 1 pack in CARDS_BONUS_1IN gets one extra card on top, a dramatic game
+    // of one of your own clubs (drama.json, wins first), never one already in your binder (Drama Gift included). It goes just before
+    // the last card, so the holo still ends the pack. Never replaces a card or touches the 1 of 1; any trouble = a normal pack.
+    let bonusC = null;
+    if (mine.length && rnd() < 1 / CARDS_BONUS_1IN) try {
+      const DJ = await getJson('cards/drama.json'), cols = (DJ && DJ.cols) || [], ix = (k) => cols.indexOf(k);
+      const had = new Set(B.cards.concat(pulled).filter((c) => c.dg).map((c) => String(c.game)));
+      const L = mine.flatMap((c) => (((DJ && DJ.c) || {})[c] || []).map((x) => [c, x])).filter(([, x]) => !had.has(String(x[ix('id')])));
+      const W = L.filter(([, x]) => x[ix('won')]), pool = (W.length ? W : L).sort((p, q) => q[1][ix('drama')] - p[1][ix('drama')]).slice(0, 3);
+      if (pool.length) {
+        const [bc, bx] = pool[Math.floor(rnd() * pool.length)], I = await getJson('cards/packs/' + CARDS_SEASON + '/index.json'), nm = {}; for (const c of ((I && I.c) || [])) nm[c[0]] = c;
+        bonusC = dramaCard(bx, ix, bc, nm, { set: 'Bonus Game', bonus: 1, ed: 'xmas' });   // its serial comes with the pack's own (one call)
+      }
+    } catch (e) { }
+    const asks = [{ k: 'mint:' + CARDS_SEASON, n: (bonusC ? 1 : 0) + pulled.length + (wantS ? 1 : 0) + (wantQ ? 1 : 0) + (wantD ? 1 : 0) + (wantL ? 1 : 0) + (wantP ? 1 : 0) + (wantG ? 1 : 0) }];
     if (wantG) asks.push({ k: 'glizzy:' + CARDS_SEASON, n: 1, max: 1, w: 'g' });
     if (wantH) asks.push({ k: 'hawt:' + CARDS_SEASON, n: 1, max: CARDS_HAWT_MAX, w: 'h' });
     // the club's 1 of 1 is already gone: the guarantee's man's own 1 of 1 rides the same call
@@ -2119,6 +2137,7 @@ async function cardsRoute(req, env) {
     if (num('p')) { const nP = num('p'); B.park = { no: nP, at: now }; pulled.push({ kind: 'gift', g: 'park', id: 'SP-' + nP, n: 'Stadium', parkNo: nP, of: CARDS_PARK_MAX, club, ed: 'xmas', season: CARDS_SEASON, at: iso }); }
     pulled.forEach((c, i) => { c.mint = got[0] + i; });   // a Santa that didn't come leaves one serial unused
     if (extra1) pulled.splice(Math.max(0, pulled.indexOf(holoCard)), 0, extra1);   // the guarantee's own man, with his own serial
+    if (bonusC) { bonusC.mint = got[0] + asks[0].n - 1; pulled.splice(Math.max(0, pulled.length - 1), 0, bonusC); }   // 🎭 the bonus game card, the last serial reserved
     await cardsPlace(kv, id, B, pulled, now); B.cards.push(...pulled); { let k = t, i = 1; while (B.xmas[k]) k = t + '~' + (++i); B.xmas[k] = b.lg ? -now : now; } if (b.lg || b.mixG) { const gone = String(b.mixG || t); B.gopt = (B.gopt || []).filter((o) => String(o.t) !== gone); } if (b.mixG) { B.xmix = B.xmix || {}; B.xmix[opened + 1] = b.mixG; } await save(); await reg(pulled, (b.lg ? 'league:' : 'xmas:') + t + '#' + (opened + 1));
     return out(Object.assign({ ok: true, pack: pulled, ...(elf.length ? { elf: { cards: elf, sig: await cardsElfSig(env, id, elf) } } : {}), opp: b.opp ? 1 : 0, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
   }

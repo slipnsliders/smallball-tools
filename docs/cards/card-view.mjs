@@ -172,7 +172,7 @@ function backHtml(m, club) {
   if (m.kind === "leg") return `<div class="cb" style="--f1:#a24fff;--f2:#2b1f5c"><div class="cb-in"><div class="cb-hd"><div class="cb-no">${esc(m.no)}</div><div><div class="cb-nm">${esc(m.n)}</div><div class="cb-sub">${esc(m.set)} · ${esc(m.when || "")}</div></div></div>
     <div class="cb-bd"><div class="cb-best"><span class="cb-k">The story</span><br><b>${esc(m.line)}</b>${m.tag ? " · " + esc(m.tag) : ""}</div>${m.owner ? `<div class="cb-fact">Owner: <b>${esc(m.owner)}</b></div>` : ""}${m.club && m.club.t ? `<div class="cb-fact">Club #${m.club.t}</div>` : ""}
       <div class="cb-fact">${m.mint ? `Serial #${m.mint}: no other card has this number.` : ""}</div>
-      <div class="cb-ft">SmallBall.club Collector Cards · ${m.dg ? "🎭 Drama Gift" : m.sm ? "📅 Season " + esc(m.sm) + " Moment" : "🏆 Legends · " + esc(m.no)}<br>${m.dg || m.sm ? `Watch it again: play.smallball.com/games/${esc(m.game)}` : m.set === "SBSN Booth" ? "Catch the cast on SBSN: twitch.tv and the Community Channel." : "Club history from hogziller's SmallBall Record Book. Thanks, hogziller!"}</div></div></div></div>`;
+      <div class="cb-ft">SmallBall.club Collector Cards · ${m.dg ? (m.bonus || m.set === "Bonus Game" ? "🎭 Bonus card · Our game" : "🎭 Drama Gift") : m.sm ? "📅 Season " + esc(m.sm) + " Moment" : "🏆 Legends · " + esc(m.no)}<br>${m.dg || m.sm ? `Watch it again: play.smallball.com/games/${esc(m.game)}` : m.set === "SBSN Booth" ? "Catch the cast on SBSN: twitch.tv and the Community Channel." : "Club history from hogziller's SmallBall Record Book. Thanks, hogziller!"}</div></div></div></div>`;
   if (m.car) return careerBack(m, club);
   const F = FRAME(club.st), b = m.b || {}, g = m.g, row = (l, a) => `<tr><td>${l}</td>${a.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`;
   const t = m.pit
@@ -218,7 +218,7 @@ function legHtml(m) {
     <div class="lg-set">${LEG_ICO[m.set] || "🏆"} ${esc(m.set === "All-time Great Owners" ? "Great Owner" : m.set)}</div>
     ${m.img ? '<div class="lg-sp"></div>' : legZz(m)}
     <div class="lg-when">${esc(m.when || "")}${m.one ? " · 1 of 1" + (m.owner ? " for " + esc(m.owner) : "") : m.par ? " · " + esc(PAR[m.par]) : ""}</div><div class="lg-nm">${esc(m.n)}</div><div class="lg-line">${esc(m.line)}</div>${m.tag ? `<div class="lg-tag">${esc(m.tag)}</div>` : ""}
-    <div class="lg-ft">SmallBall.club Collector Cards · ${m.dg ? "🎭 Drama Gift" : m.sm ? "📅 Season " + esc(m.sm) + " Moment" : "🏆 Legends · " + esc(m.no)}${m.mint ? " · #" + String(m.mint).padStart(4, "0") : ""}<br>${m.dg || m.sm ? "One of your wildest games · Drama score from SmallBall Real Stats" : m.tag === "Moment" ? "Numbers from SmallBall Real Stats" : m.set === "SBSN Booth" ? "The SBSN cast · all made-up characters" : "From hogziller's SmallBall Record Book"}</div>
+    <div class="lg-ft">SmallBall.club Collector Cards · ${m.dg ? (m.bonus || m.set === "Bonus Game" ? "🎭 Bonus card · Our game" : "🎭 Drama Gift") : m.sm ? "📅 Season " + esc(m.sm) + " Moment" : "🏆 Legends · " + esc(m.no)}${m.mint ? " · #" + String(m.mint).padStart(4, "0") : ""}<br>${m.dg || m.sm ? "One of your wildest games · Drama score from SmallBall Real Stats" : m.tag === "Moment" ? "Numbers from SmallBall Real Stats" : m.set === "SBSN Booth" ? "The SBSN cast · all made-up characters" : "From hogziller's SmallBall Record Book"}</div>
     <div class="cc-shine"></div></div>${m.par === "glizzy" ? '<div class="cc-topper hd">🌭</div>' : ""}</div>`;
 }
 // 🎅 Santa Small's gift card: redeemable for a Quick Train ticket from the Prize Vault (Slip, Dec 22)
