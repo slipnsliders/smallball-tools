@@ -80,6 +80,10 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 .binder .cc-in{border-radius:6px}
 .binder .slot .sbk{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);z-index:9;border:0;border-radius:999px;padding:5px 12px;background:#ffe066;color:#1a1030;font:800 12px Inter,sans-serif;box-shadow:0 3px 0 #a24fff;cursor:pointer;white-space:nowrap}.binder .slot .sbk:disabled{background:#7cffcb;box-shadow:none;cursor:default}
 .binder .slot>div{transform-origin:0 0;width:280px;height:402px}
+.sbx-done{margin:4px auto 10px;max-width:620px;background:#2a1a5c;border:2px solid #ffe066;border-radius:14px;padding:12px 16px;color:#efeaff;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.sbx-done-c{width:168px;height:241px;position:relative;flex:none}.sbx-done-c>div{transform-origin:0 0;transform:scale(.6)}
+.sbx-done-t{flex:1;min-width:220px}.sbx-done-t h3{margin:0 0 4px;font-size:20px;color:#ffe066}.sbx-done-t p{margin:4px 0;font-size:14px}
+.sbx-done-t .btn{margin:8px 6px 0 0}.sbx-done-x{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.sbx-done-x .btn{font-size:13px;padding:6px 12px;margin:0}
 .keep{margin:4px auto 10px;max-width:520px;background:#2a1a5c;border:2px solid #ffe066;border-radius:14px;padding:12px 16px;text-align:center;color:#efeaff}
 .keep .btn{margin-top:6px}.keep input{background:#120c2a;border:1.5px solid #5a46a8;border-radius:10px;color:#fff;padding:9px 12px;font:15px Inter,sans-serif;width:min(260px,100%);margin:6px 4px 0}
 .keep .err{color:#ff8fa0;font-size:13px;margin-top:6px}.keep .ok{color:#7cffcb;font-weight:700}
@@ -147,6 +151,7 @@ if (window.IN_RIPS) { document.documentElement.classList.add("in-rips");
 </div></div>
 <div class="wrap">
   <div class="stage" id="stage"><div class="rays" id="rays"></div><div class="msg" id="msg">Pick a club to get its pack</div><div class="sub2" id="sub2"></div><div id="spot"></div><div id="cheer" hidden></div></div>
+  <div class="sbx-done" id="sbxDone" hidden></div>
   <div class="btns" id="btns" hidden><button class="btn" id="chat" type="button" hidden>💬 Share my snags in chat</button><button class="btn" id="again" type="button">🔁 Rip it again</button><button class="btn alt" id="share" type="button">📸 Share my best pull</button><a class="btn alt" href="../#sets">📚 See the card sets</a></div>
   <div class="keep" id="keep" hidden></div>
   <div class="binder" id="binder"></div>
@@ -196,7 +201,7 @@ async function openClub(t) {
 }
 function showPack(given) {
   const c = CUR.club, F = FRAME(c.st);
-  PULLS = []; GIVEN = given || null; $("#keep").hidden = true; $("#binder").innerHTML = ""; $("#btns").hidden = true; $("#rays").classList.remove("on", "hd");
+  PULLS = []; GIVEN = given || null; $("#keep").hidden = true; $("#sbxDone").hidden = true; $("#binder").innerHTML = ""; $("#btns").hidden = true; $("#rays").classList.remove("on", "hd");
   const fb = given && SRC && SRC.src === "fb"; $("#msg").textContent = fb ? "📝 Your feedback mini pack! Tap to rip it" : given ? "🎄 Your Christmas pack! Tap to rip it" : "Tap the pack to rip it"; $("#sub2").textContent = `${Math.min(PACK, CUR.men.length)} cards${fb ? "" : " · 1 holo guaranteed"}`;
   $("#cheer").hidden = true; hush($("#cheer"));
   $("#spot").innerHTML = `<div class="pk" id="pk" role="button" tabindex="0" aria-label="Rip the pack" style="--f1:${F[0]};--f2:${F[1]}"><div class="pk-flap"><div class="pk-shine"></div></div><div class="pk-body"><div class="pk-shine"></div>
@@ -284,9 +289,39 @@ const sendPack = (x, n) => sbsn({ do: "pull", b: x.b, cards: x.cards, src: x.src
 function sendHalves() { if (PRACTICE || !MINE || !MINE.id) return; halves().forEach((x) => { const age = Date.now() - x.at; if (age > 1.9 * 864e5 || Date.now() > PARTY.end) return dropHalf(x);
   if (x.b === MINE.id && age > 6e5 && !(NOTE && same(NOTE, x))) sendPack(x, 0); }); }
 function tellSbsn() { const x = NOTE; SRC = NOTE = null; if (x && Date.now() <= PARTY.end) sendPack(x, 2); }
+// ✅ Benton, Dec 24: "Cleaner finish to opening a pack and loop to the whole thing": after the last card, one tidy box: the best pull
+// big, "saved to your binder", ONE gold button for what's next (next pack / when it unlocks / Legends / Drama Gift / Hill / mini /
+// a free card to grab) and up to three small extras. When every Christmas pack is open, a proper end: the totals and what's still coming.
+function nextStep() {
+  const M = MINE, X = M.xmas || {}, done = Object.keys(X).length, N = M.xmasN || 5, D = M.drip, open = M.now >= M.xmasAt && M.now < M.xmasEnd;
+  const ready = !open ? 0 : Math.max(0, Math.min(N - done, (!D || D.now ? N : (M.xmasOwn || 1) + D.rel) - done)), q = (s) => () => { const b = document.querySelector(s); if (b) { b.scrollIntoView({ block: "center" }); b.click(); } };
+  const pick = () => { const x = document.querySelector("#mineX .xm"); if (x) x.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  if (open && ready) return { t: `🎄 Pick your next Christmas pack (${done + 1} of ${N})`, go: pick };
+  if (M.legends ? !(M.legends.mix || M.legRe) : open) return { t: M.legends ? "🏆 Rip your fresh Legends pack" : "🏆 Rip your Legends pack", go: q("button[data-leg]") };
+  if (!M.drama && open) return { t: "🎁 Unwrap your 🎭 Drama Gift", go: q("button[data-drama]") };
+  if (M.hillClub && !M.hill && open) return { t: "⛰ Rip your Hill pack", go: q("button[data-hill]") };
+  if ((M.minis || []).length && open) return { t: "🎟 Rip your " + M.minis[0].name + " mini pack", go: q("button[data-mini]") };
+  if (open && done < N && D && D.next) return { t: "⏳ Next Christmas pack at " + new Date(Date.now() + D.next - M.now).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }), off: 1, also: ["😤 I really wanna rip em now", q("button[data-ripnow]")] };
+  return { t: "🎁 Grab a free card", href: "../../grab/", end: open && done >= N };
+}
+function doneBox() {
+  const box = $("#sbxDone"), cards = GIVEN.filter((m) => m.kind !== "wrap"), best = cards.slice().sort((a, b) => RANK(b) - RANK(a))[0]; if (!best) return;
+  const nx = nextStep(), M = MINE, N = M.xmasN || 5, allX = M.cards.filter((c) => c.ed === "xmas").length, el = GIVEN.some((m) => m.elfin);
+  const extras = [["📸 Show it off", () => $("#share").click()], ["💬 Share in chat", () => $("#chat").click()], el ? ["🧝 Swap with the elves", () => { location.href = "../trade/#team"; }] : ["📒 My binder", () => $("#mine").scrollIntoView({ behavior: "smooth" })]];
+  if (nx.also) extras.unshift(nx.also);
+  box.innerHTML = `<div class="sbx-done-c"><div>${cardHtml(best, best.club || CUR.club)}</div></div><div class="sbx-done-t">` +
+    (nx.end ? `<h3>🎉 That's all ${N} Christmas packs!</h3><p>${allX} Christmas cards in your binder. Best of this pack: <b>${esc(PRETTY(best))}</b>.</p><p>Still coming: a new free card to grab, and the 🎟 <a href="../gifts/" style="color:#ffe066">ticket drawing</a>.</p>`
+      : `<h3>✓ Saved to your binder</h3><p>${cards.length} cards. Best pull: <b>${esc(PRETTY(best))}</b>.</p>`) +
+    (nx.href ? `<a class="btn" href="${nx.href}" target="_top">${nx.t}</a>` : `<button class="btn" type="button" id="sbxNext"${nx.off ? " disabled" : ""}>${nx.t}</button>`) +
+    `<div class="sbx-done-x">${extras.slice(0, 3).map((x, i) => `<button class="btn alt" type="button" data-dx="${i}">${x[0]}</button>`).join("")}</div></div>`;
+  box.hidden = false; smoothIn(box); $("#btns").hidden = true;
+  const nb = $("#sbxNext"); if (nb && nx.go) nb.onclick = () => { box.hidden = true; nx.go(); };
+  box.querySelectorAll("[data-dx]").forEach((b) => b.onclick = () => extras[+b.dataset.dx][1]());
+}
 function finish() {
   tellSbsn(); if (window.IN_RIPS && GIVEN && !PRACTICE) parent.postMessage({ sbRip: "done" }, location.origin);   // the dashboard looks for the pack in its feed
   $("#btns").hidden = false; keepBox(); $("#chat").hidden = !GIVEN; $("#again").hidden = !!GIVEN;
+  if (GIVEN && MINE) { try { doneBox(); } catch (_) { } }
   const g = PULLS.filter((m) => m.par === "gold").length, rf = PULLS.filter((m) => m.par === "ref").length, hd = PULLS.filter((m) => m.par === "dog").length;
   if (PULLS.length === 1 && PULLS[0].g === "tk") { $("#sub2").textContent = PULLS[0].n + ": redeem it or regift it in My binder below."; return; }
   $("#sub2").textContent = `Your pulls: ${PULLS.length} cards` + (PULLS.some((m) => m.par === "holo" || m.par === "star" || m.par === "hawt" || m.kind === "leg") ? " · 1 holo" : "") + (g ? ` · ${g} Gold` : "") + (rf ? ` · ${rf} Refractor${rf > 1 ? "s" : ""}` : "") + (hd ? ` · ${hd} Hot Dog${hd > 1 ? "s" : ""}` : "") + ". They're in the binder below.";
