@@ -235,13 +235,38 @@
     var pics = []; S.shots.forEach(function (s) { pics.push({ k: 'full', b64: s.full }); if (s.spot) pics.push({ k: 'spot', b64: s.spot }); });
     post({ do: 'send', hp: $('hp').value, ty: S.ty, area: S.area || 'other', t: t, name: name, disc: $('disc').value, club: S.club, often: S.often, sev: S.sev, prompt: $('pp').value, topic: S.topic, ss: S.ss === true, from: S.from, hints: Object.keys(S.hints).slice(0, 8).map(function (k) { return S.hints[k]; }), pics: pics }).then(function (o) {
       if (!o.ok) throw new Error(o.error || 'That didn\'t go through.');
-      ls('sbc-fb-name', name); ls('sbc-fb-disc', $('disc').value.trim()); if (o.tok) { keepMine({ id: o.id, tok: o.tok }); tell({ do: 'sent', id: o.id, tok: o.tok }); } sent(o.id, name);
+      ls('sbc-fb-name', name); ls('sbc-fb-disc', $('disc').value.trim()); if (o.tok) { keepMine({ id: o.id, tok: o.tok }); tell({ do: 'sent', id: o.id, tok: o.tok }); } sent(o, name);
     }).catch(function (x) { fail(/fetch|network|load failed/i.test(x.message) ? 'Couldn\'t reach us. Nothing is lost: try again in a moment.' : x.message); }).then(function () { S.sending = false; b.disabled = false; b.textContent = was; });
   };
-  function sent(id, name) {
-    $('f').hidden = $('pick').hidden = true; var D = $('done'); D.hidden = false; delete document.body.dataset.ty;
-    D.innerHTML = '<div class="fly">⚾</div><h2>Got it, ' + esc(name.split(' ')[0]) + '!</h2><p><span class="tk">' + esc(tick(id)) + '</span></p><p>' + (EMB ? 'We\'ll tell you right here when Slip answers.' : 'Slip\'s answer shows under 📬 Mine on this device.') + '</p><div class="bs"><button type="button" class="big one-main" data-d="again">Send another</button><button type="button" class="big g" data-d="mine">📬 My feedback</button></div>' + (S.ss === false ? '<div class="hero"><i>🦸</i><div><b>Super Suggester</b><span>We ask you quick questions while you play. Turn it off any time.</span></div><button type="button" class="big one-main" data-d="ss">I\'m in</button></div>' : '');
-    $('mineb').hidden = false; rate(); scrollTo(0, 0);
+  function sent(o, name) {
+    var id = o.id; $('f').hidden = $('pick').hidden = true; var D = $('done'); D.hidden = false; delete document.body.dataset.ty;
+    D.innerHTML = '<div class="fly">⚾</div><h2>Got it, ' + esc(name.split(' ')[0]) + '!</h2><p><span class="tk">' + esc(tick(id)) + '</span></p><p>' + (EMB ? 'We\'ll tell you right here when Slip answers.' : 'Slip\'s answer shows under 📬 Mine on this device.') + '</p><div class="bs"><button type="button" class="big one-main" data-d="again">Send another</button><button type="button" class="big g" data-d="mine">📬 My feedback</button></div><div id="pk"></div>' + (S.ss === false ? '<div class="hero" id="ssh"><i>🦸</i><div><b>Super Suggester</b><span>We ask you quick questions while you play. Turn it off any time.</span></div><button type="button" class="big one-main" data-d="ss">I\'m in</button></div>' : '');
+    $('mineb').hidden = false; rate(); scrollTo(0, 0); if (o.pack && o.tok) pack(o);
+  }
+  // ── 🎁 A mini pack of Collector Cards for a real report (Benton, Dec 24: "People have to opt-in for cards tho"). One friendly question,
+  //    and a no is kept. The kit says where a player stands (S.cards: 0 hid card messages, 1 new to cards, 2 already in); an older kit says
+  //    nothing, so nothing shows. On the website the cards' own sign-in answers it. pack/ is the page that signs people in.
+  var NOPE = 'sbc-fb-nocards';
+  function kitHome() { return EMB && PO === 'https://play.smallball.com'; }
+  function packOk() { return kitHome() ? S.cards === 2 || (S.cards === 1 && ls(NOPE) !== '1') : ls(NOPE) !== '1'; }
+  function packLine() { $('pkl').hidden = !packOk(); }
+  function pack(o) {
+    var K = $('pk'), at = 'pack/#' + o.id + '.' + o.tok, me = null, link = function (h, t, x) { return '<a class="big one-main" href="' + h + '"' + (EMB ? ' target="_blank" rel="noopener"' : '') + (x || '') + '>' + t + '</a>'; };
+    var show = function (i, b, s, h) { if (K.isConnected) K.innerHTML = '<div class="hero pk"><i>' + i + '</i><div><b>' + b + '</b><span>' + s + '</span></div>' + h + '</div>'; };
+    var got = function () { show('🎁', 'You earned a mini pack!', '4 cards, waiting for you.', link('../rips/?rip', 'Rip it now')); };
+    var ask = function (yes) {
+      if (!packOk()) return; if ($('ssh')) $('ssh').hidden = true;   // one question at a time
+      show('🎁', 'Want a mini pack for helping?', 'Opt in to Collector Cards: free packs of SmallBall players to open, keep and trade.', '<p class="bs">' + (yes ? '<button type="button" class="big one-main" data-pk="yes">Yes, I\'m in</button>' : link(at, 'Yes, show me', ' data-pk="go"')) + '<button type="button" class="big g" data-pk="no">No thanks</button></p>');
+    };
+    var claim = function (yes) { return fetch(API.replace(/feedback$/, 'cards'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ do: 'fbclaim', email: me.e, k: me.k, id: o.id, tok: o.tok, yes: yes ? 1 : 0 }) }).then(function (r) { return r.json(); }).then(function (x) {
+      if (x.got) got(); else if (x.ask) ask(true); else if (x.today) show('🎁', 'Today\'s mini pack is already yours', 'You can earn another one tomorrow.', ''); else if (yes || packOk()) show('🎁', 'You earned a mini pack!', 'Sign in to pick it up.', link(at, 'Get my pack')); }).catch(function () { show('🎁', 'You earned a mini pack!', 'Pick it up on the next page.', link(at, 'Get my pack')); }); };
+    K.onclick = function (e) {
+      var b = e.target.closest('[data-pk]'); if (!b) return; var w = b.dataset.pk;
+      if (w === 'no') { ls(NOPE, '1'); packLine(); tell({ do: 'cards', on: false }); K.innerHTML = '<p>No problem. We won\'t ask again.</p>'; if ($('ssh')) $('ssh').hidden = false; }
+      else { tell({ do: 'cards', on: true }); if (w === 'yes') { b.disabled = true; claim(true); } }
+    };
+    if (kitHome()) { if (S.cards === 2) show('🎁', 'You earned a mini pack!', '4 cards. One pack a day.', link(at, 'Get my pack')); else ask(); return; }
+    try { me = JSON.parse(ls('sbx-alerts-me') || 'null'); } catch (e) { } if (me && me.e && me.k) claim(); else { me = null; ask(); }
   }
   $('done').onclick = function (e) { var b = e.target.closest('[data-d]'); if (!b) return; if (b.dataset.d === 'again') home(); else if (b.dataset.d === 'mine') mine(); else { S.ss = true; tell({ do: 'ss', on: true }); b.closest('.hero').innerHTML = '<i>🦸</i><div><b>You\'re a Super Suggester!</b><span>Turn it off in ⚙ Settings → Pop-ups.</span></div>'; } };
   function home() { $('done').hidden = $('mine').hidden = true; $('pick').hidden = false; $('pick').classList.remove('set'); $('pick').querySelectorAll('.on').forEach(function (b) { b.classList.remove('on'); }); $('f').hidden = true; $('t').value = ''; ['p1', 'p3', 'p4', 'pp'].forEach(function (i) { $(i).value = ''; }); $('magic').open = false; S.make = []; S.shots = []; S.hints = {}; hintSig = ''; $('hint').hidden = true; $('hint').innerHTML = ''; S.ty = S.topic = ''; S.ppHand = false; delete document.body.dataset.ty; pix(); prompt(); fail(''); rate(); }
@@ -268,7 +293,7 @@
   // ── Start: in a panel, wait for the page around it to say what you're looking at ──
   S.from = device(); try { S.mine = (JSON.parse(ls('sbc-fb-mine') || '[]') || []).filter(function (x) { return x && x.id && x.tok; }); } catch (e) { }
   $('name').value = ls('sbc-fb-name') || ''; $('disc').value = ls('sbc-fb-disc') || '';
-  function start() { S.area = S.area || guess(S.from.page || ''); areas(); pix(); prompt(); autoInfo(); $('mineb').hidden = !S.mine.length; if (R) { if (!RT.ask.length) RT.ask = R.queue(S.from.page || ''); if (!S.kitR) RT.r = R.get().r; } rate(); if (S.topic) setType(/^New: /.test(S.topic) ? 'close' : 'idea'); }
+  function start() { S.area = S.area || guess(S.from.page || ''); areas(); pix(); prompt(); autoInfo(); packLine(); $('mineb').hidden = !S.mine.length; if (R) { if (!RT.ask.length) RT.ask = R.queue(S.from.page || ''); if (!S.kitR) RT.r = R.get().r; } rate(); if (S.topic) setType(/^New: /.test(S.topic) ? 'close' : 'idea'); }
   if (!EMB) {
     var P = new URLSearchParams(location.search), rf = document.referrer; S.from.page = page(P.get('from') || (rf && rf.indexOf(location.origin + location.pathname) !== 0 ? rf : ''));
     start(); if (TY[P.get('ty')]) setType(P.get('ty')); if (location.hash === '#mine') mine();
@@ -280,7 +305,7 @@
         var f = d.from || {}; Object.keys(f).forEach(function (k) { if (f[k]) S.from[k] = String(f[k]); }); S.from.page = page(f.page || '');
         var ok2 = function (x) { return Array.isArray(x) && typeof x[0] === 'string'; }; S.set = (Array.isArray(d.set) ? d.set : []).filter(ok2); S.pops = (Array.isArray(d.pops) ? d.pops : []).filter(ok2); if (S.set.length) settings();
         if (/^1\.\d{3}\./.test(S.from.ver || '') && !/store/.test(S.from.ed || '')) fetch('https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/downloads/version.json').then(function (r) { return r.json(); }).then(function (v) { LATEST = String(v.version || ''); hint(); }).catch(function () { });
-        if (d.name) $('name').value = d.name; S.club = String(d.club || ''); S.area = d.area || ''; S.topic = String(d.topic || '').slice(0, 140); S.ss = typeof d.ss === 'boolean' ? d.ss : null; S.snap = !!d.snap;
+        if (d.name) $('name').value = d.name; S.club = String(d.club || ''); S.area = d.area || ''; S.topic = String(d.topic || '').slice(0, 140); S.ss = typeof d.ss === 'boolean' ? d.ss : null; S.snap = !!d.snap; S.cards = d.cards === 1 || d.cards === 2 ? d.cards : 0;
         if (d.rates && typeof d.rates === 'object') { S.kitR = true; RT.r = R ? R.old(d.rates) : d.rates; }
         if (Array.isArray(d.ask)) RT.ask = d.ask.filter(function (x) { return x && /^[a-z0-9]{2,24}$/.test(x.id) && x.n && x.d; }).slice(0, 12);   // what the page asks about, in order
         (d.mine || []).forEach(function (m) { if (m && m.id && m.tok && !S.mine.some(function (x) { return x.id === m.id; })) S.mine.push(m); }); S.mine = S.mine.slice(0, 12);

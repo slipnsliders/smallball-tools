@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.368.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.368.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.368.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.368.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.369.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.369.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.369.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.369.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.50 |
@@ -102,6 +102,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📸 **Save a picture of a club's tracker (website):** a card with its rating, trips to 10★ and last 7 days, ready for Discord. The card is a scoreboard under the lights.
 - 🔝 **Tracker pages for the top clubs (website):** click any club on At the Top for its star history and trend, how long each rating lasts, its record at each rating, every trip to 10★ and a side-by-side with a rival. Press **This is my team** to keep yours at the top. Stars are now read about every 5 minutes. smallball.club/realstats/#/top
 - 🔝 **At the Top on Real Stats (website):** which clubs are at 10★ or close to it right now, every club's climb over the last 30 days, how long clubs stayed at 10★, and each time one moved in or out. smallball.club/realstats/#/top
+
+## December 24, 2026 (Club Kit 1.369.0: 🎁 mini packs for feedback)
+- 🎁 **Feedback earns a mini pack of cards.** Send a sentence or two with 📝 Feedback and a 4-card mini pack is yours, one a day. It's only for owners who opt in to Collector Cards: you're asked once after you send, and No thanks is remembered. Works on the website form too: smallball.club/feedback/
 
 ## December 24, 2026 (Club Kit 1.368.0: real tickets in the free packs)
 - 🎟 **Real SmallBall tickets are hidden in the free Christmas packs.** The Rip Party card and the "packs left to rip" reminder now tell you so. Santa Small and Lefty Santa are each good for a real Quick Train, and a Stadium card for a real stadium.
