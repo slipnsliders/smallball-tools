@@ -48,6 +48,9 @@ const MLB = {};   // game id → { s: series, day: 1-based game day }
 
 const out = { v: 1, updated_at: '', games: [] };
 const RW = [];   // every game with some drama, for the Morning Round-Up's 🎞 Rewatch box
+// 🎭 Drama Gift (Benton, Dec 24: "Find a dramatic game from each owner and gift them a few drama cards"): every club's wildest
+// games, same score, kept per club in docs/cards/drama.json; the bot gives each owner their 3 best across their clubs, wins first.
+const DR = {};
 for (const season of fs.readdirSync(P('docs/realstats')).filter(s => /^\d+$/.test(s)).sort()) {
   const st = J(`docs/seasons/${season}/season.json`, {});
   const lg = {}; Object.entries(st.pro || {}).forEach(([l, rows]) => rows.forEach(r => { lg[r.team_id] = +l; }));
@@ -68,6 +71,10 @@ for (const season of fs.readdirSync(P('docs/realstats')).filter(s => /^\d+$/.tes
         if (H.type === 'Title' && /take/i.test(H.outcome || '')) ctx += ', new king';
       } else if (M) ctx = `SBMLB ${M.s.away} @ ${M.s.home}, game ${M.day}`;
       else if (L <= 9) ctx = `PL${L}`;
+      { const W = d.win === 'h' ? g.h : g.a, Lo = d.win === 'h' ? g.a : g.h, sc = d.pts + bonus, t = d.tags, has = k => t.find(x => x.startsWith(k));
+        const title = /new king/.test(ctx) ? (H && H.farm ? 'New King of the Farm' : 'New King of the Hill') : has('Walk-off') ? (d.inn > 9 ? `Walk-off in the ${d.inn}th` : 'Walk-off') : has('Came back') ? has('Came back').replace('Came back', 'Comeback') : d.inn > 9 ? `${d.inn}-inning thriller` : t[0] || 'A wild one';
+        const row = (me, won) => [g.id, g.at.slice(0, 10), sc, won, won ? title : has('Walk-off') ? 'Walked off on' : has('One-run') ? 'Heartbreaker' : 'The one that got away', `${short(W.n)} ${W.r}, ${short(Lo.n)} ${Lo.r}${ctx ? ' · ' + ctx : ''}`, t.slice(0, 4).join('|'), +season];
+        for (const [me, won] of [[W, 1], [Lo, 0]]) { const k = String(me.t), L0 = DR[k] || (DR[k] = []); L0.push(row(me, won)); if (L0.length > 40) { const top = (w, n) => L0.filter(x => x[3] === w).sort((x, y) => y[2] - x[2]).slice(0, n); DR[k] = top(1, 8).concat(top(0, 4)); } } }
       // Real Stats: every game with some drama (8+), with its flags so the page's switches work.
       if (d.pts + bonus >= 8) RW.push({ id: g.id, at: g.at, sc: d.pts + bonus, tags: d.tags, ctx, inn: d.inn, season: +season, mlb: M ? 1 : 0, ...(M ? { box: mlbBox(g, M) } : {}), a: { t: g.a.t, n: short(g.a.n), r: g.a.r }, h: { t: g.h.t, n: short(g.h.n), r: g.h.r } });
       if (d.pts + bonus >= 8) rs.push([g.id, g.at, d.pts + bonus, d.tags.join('|'), ctx, gameFlags(g), g.a.t, g.a.r, g.a.s || 0, g.h.t, g.h.r, g.h.s || 0, d.inn, H ? (H.farm ? 2 : 1) : M ? 3 : 0]);
@@ -89,6 +96,9 @@ for (const season of fs.readdirSync(P('docs/realstats')).filter(s => /^\d+$/.tes
 }
 out.games.sort((a, b) => b.score - a.score || (a.at < b.at ? 1 : -1));
 const old = J('docs/cards/classics.json', {});
+{ const c = {}; for (const [k, L0] of Object.entries(DR)) c[k] = L0.sort((x, y) => y[3] - x[3] || y[2] - x[2] || (x[1] < y[1] ? 1 : -1)).slice(0, 4).concat(L0.filter(x => !x[3]).sort((x, y) => y[2] - x[2]).slice(0, 1)).filter((x, i, a) => a.findIndex(y => y[0] === x[0]) === i);
+  const body = JSON.stringify({ v: 1, cols: ['id', 'day', 'drama', 'won', 'title', 'line', 'tags', 'season'], c });
+  if (body !== (() => { try { return fs.readFileSync(P('docs/cards/drama.json'), 'utf8'); } catch { return ''; } })()) fs.writeFileSync(P('docs/cards/drama.json'), body); }
 if (JSON.stringify(old.games) !== JSON.stringify(out.games)) { out.updated_at = new Date().toISOString(); fs.writeFileSync(P('docs/cards/classics.json'), JSON.stringify(out)); }
 console.log(`🎞 Classic Games: ${out.games.length} (Hill ${out.games.filter(g => g.hill).length}, PL ${out.games.filter(g => g.pl).length}); Hill games kept: ${Object.keys(hill).length}`);
 

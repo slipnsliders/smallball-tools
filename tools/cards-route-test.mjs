@@ -110,6 +110,9 @@ else {
     const H1 = await go({ do: "hill", email: "x", k: "hill" });
     ok(H1.ok && H1.pack.length === 8 && H1.pack.at(-1).par === "holo" && H1.pack.at(-1).club.t === 8897 && H1.pack.every((c) => c.mint && c.ed === "hill") && H1.pack.some((c) => c.set === "Classic Games") && H1.pack.some((c) => c.set === "Playing Today"), "⛰ Hill pack: 8 cards, Hill club holo last, a Hill King and a Hill classic (" + H1.pack.map((c) => c.n).join(", ") + ")");
     ok(!(await go({ do: "hill", email: "x", k: "hill" })).ok, "one Hill pack each");
+    const D1 = await go({ do: "drama", email: "x", k: "hill" }), D2 = await go({ do: "drama", email: "x", k: "hill" }), D3 = await go({ do: "drama", email: "x", k: "hill2" });
+    ok(D1.ok && D1.pack.length === 3 && D1.pack.every((c) => c.dg && c.mint && c.kind === "leg" && c.par !== "one") && new Set(D1.pack.map((c) => c.game)).size === 3 && D1.pack.every((c, i, a) => !i || a[i - 1].won >= c.won) && !D2.ok && D1.drama, "🎭 Drama Gift: 3 wildest games across my clubs, wins first, once (" + (D1.error || D1.pack.map((c) => c.n + " " + c.drama).join(", ")) + ")");
+    ok(!D3.ok, "🎭 a second email with the same club can't open it again (" + D3.error + ")");
     ok(!(await go({ do: "hill", email: "x", k: "hill2" })).ok, "a second email can't rip the same Hill club's pack"); }
   { // 1 own pack + 4 from other clubs (Benton, Dec 22), mostly opponents the person plays a lot
     const L4 = []; for (const c of ["8897", "33472", "8897", "33472"]) L4.push(await go({ do: "xmas", email: "x", k: "hill", club: c }));
