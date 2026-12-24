@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.375.0
+// @version      1.376.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -545,7 +545,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.375.0";   // filled in by the build
+  const KIT_VERSION = "1.376.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -721,7 +721,7 @@ const SBX_MOBILE = true;
     ["alert", "🔖 Ready to train: the browser tab's title tells you when a club can train"], ["parks", "🏟️ Stadium records on the club page"], ["hillcard", "⛰️ Hold the Hill card (bottom right): your ladder spot, who you can charge, your Club Bucks"], ["hillmini", "🃏 Mini Hill & Farm cards: one line and one button each, ▸ Full for the whole card"], ["hillpage", "⛰️ Hold the Hill full page: the whole Hill inside SmallBall (your spot and who you can charge, the ladder, results, Club Bucks, the book). Opens from the Hill cards' 📊 links and the Hill menu link"], ["tourpage", "🏆 Tournaments full page: live brackets inside SmallBall (your matches with ▶ Start, who's in, the whole bracket, scramble scorecards). Opens from the tournament cards' 🗂️ links, the 🏆 chip and the Tournaments menu link"], ["achtidy", "🎖 Tidy the Achievements section: medals on your stadium cards, Country tour shows where you've played, Earned badges first"], ["games", "📅 Season games views on the club page"],
     ["opps", "🆚 Most played opponents"], ["squadtp", "🔋 TP column in the squad"], ["squadview", "🔀 Squad: Skills / Stats views"], ["mood", "🙂 Mood faces in the squad"], ["pitching", "🥎 Pitching stats in the squad"], ["compare", "🗓️ Compare two date ranges"], ["recap", "📊 Training Effectiveness for your clubs"], ["notes", "📝 Team notes"], ["teamtabs", "🗂️ Team page tabs on computers: 🧢 Squad & Lineup (the Lineup Builder right under the squad), 📈 Games & Trends, 🏟 Stadiums, 🎒 Inventory & Tickets, 🏅 Achievements, 🔋 Passive and ☰ All (off = the whole page in one scroll; phones and iPads always have tabs)"], ["livebar", "🚥 Live games bar: stack, row or hide"], ["grades", "🌈 Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
     ["cd", "⏲️ Game countdown: when each club can play again"], ["cdding", "🛎️ Chime when a club can play again (off to start)"], ["cdhide", "🙈 Hide scores of games still on the air behind their countdown (click to reveal)"],
-    ["freeze", "🧊 Freeze records and stats until a game's report airs (off to start)"], ["skinbtn", "🏟 Stadium skins: your own picture for each park (in the 🧰 Club Kit menu)"], ["radio", "📻 SmallBall Radio (Mack and Dewey on the air all over SmallBall: games, training, scores and league news)"], ["optimizer", "🧪 PlayerOptimizer III by Jon2s (AUTO-OPTIMIZE next to Save)"], ["rotate", "🔁 Rotate Bench for Passive Training (next to Save)"], ["builder", "🧩 Lineup Builder: drag-and-drop lineup and your own optimizer (above the lineup editor)"],
+    ["freeze", "🧊 Freeze records and stats until a game's report airs (off to start)"], ["skinbtn", "🏟 Stadium skins: your own picture for each park (in the 🧰 Club Kit menu)"], ["radio", "📻 SmallBall Radio (Mack and Dewey on the air all over SmallBall: games, training, scores and league news)"], ["optimizer", "🧪 PlayerOptimizer III by Jon2s (AUTO-OPTIMIZE next to Save)"], ["rotate", "🔁 Rotate Bench for Passive Training (next to Save)"], ["builder", "🧩 Lineup Builder: your 🧢 lineup card for every club (set them all with one press, with ideas for each ballpark), and a drag-and-drop lineup above the lineup editor"],
     ["box", "📰 Box scores after each game, with an alert when one's ready"], ["boxpop", "📰 Box score ready pop-up in the corner when one of your games has aired (😤 Grumpy Mode and its 🔕 link turn it off too; the Box score buttons stay)"], ["gtidy", "🧹 Tidy game lists: click a score for its box score, click a game (or ⋯) for its game card (watch, box score, SmallBall's report, game ID); 📺 Watch and 📰 Box shrink to icons"], ["mcast", "📡 Phones: mini SmallCast above the game (score, at bat, last play) in place of the live ticker, and the game and community chat below the game"], ["cast", "📡 SmallCast under the game player: line score, at bat, play by play, batters (no spoilers)"], ["daynite", "🌓 Day / night button in SmallBall's header while the 2005 look is on (it flips SmallBall's own Auto / Light / Dark switch, which the 2005 look follows)"], ["vinwings", "🕰️ SmallCast wings in the 2005 look while 🕰️ 2005 Classic or 🌙 2005 Night is on (off = today's dark wings)"], ["castwings", "🌐 Around the league with the game: final scores, standings, the Hill ladder, your clubs and SBTC spots, beside the player when there's room or in a strip under it"], ["gstars", "★ Star rows: SmallBall's long ★★★★ rows (Games lists, Pro League and star lists, club pages, match-ups) shrink to one star badge in your ⭐ Star style"], ["ptags", "🥎 Pitcher chips on your men: the club page, the Lineup Builder, the trainer and the Trainer’s Assistant"], ["tboard", "🧰 Trainer Board: the Trainer’s Assistant as one band across the top of the trainer (lineup, the man you picked, a field to send him to, Finish training)"], ["trails", "🛤️ Trainer side rails: your lineup on the left black bar, send-to spots on the right"], ["tnames", "🏷️ Name tags in the trainer: every man's name stays over his head (gold on the man you picked)"], ["stpp", "🎯 ST++ on the computer: the Standard Trainer's buttons fold into ⋯ More, one row of big icons right under the field (👟 Cleats · 📯 Horn · ⏩ speed · 😴 Rest all / 🏃 Send all to field · ↔ Full width · ✅ Finish), ⛔ Not training as chips, chalk lines for hits, and resting men spread out in the rest area"], ["stchalk", "🖍 Chalk lines for hits in the Standard Trainer (ST++): each hit leaves a chalk line and its distance on the grass for a minute or so. Off = no chalk lines, the rest of ST++ stays"], ["trnlook", "🎨 Trainer and game pages in your SmallBall look: Dark mode carries over and the header stays tidy; on computers and iPad, Radio · Skins · Multiview · Settings also sit in the trainer's toolbar"], ["nofs", "🖥️ Stay out of full screen: SmallBall's Deluxe Trainer won't throw your window into full screen when it opens or when you tap the field (its own ⛶ Full screen button still works when you press it)"], ["fitscreen", "⤢ Fit to my screen button on the trainer and the game page (computer and iPad): shows when the field or game is taller than your window; one click fits it, one more goes back to full size"], ["nochase", "🚫 Don't Chase Balls button in the trainer (beside A-Bat and Field Balls): when you turn it on, nobody runs after a batted ball and it goes straight back to the pitcher"], ["bumprest", "🪑 Replaced Man Rests button in the trainer: when you turn it on, the man you replace goes to the rest area instead of running to the spot your man left"], ["keeprest", "😴 Keep tired men resting: when SmallBall ends its OUT OF TP rest, men still under 5 TP stay in the rest area (📌 pinned men always stay)"], ["pinall", "📌 Pin everyone to start: when a club's trainer opens, every man starts pinned (a magnet won't move him, resting men stay resting); unpin anyone with 📌 (off to start)"], ["fun", "🎮 Fun mode button in the trainer (Batting Cage): when you turn it on, batting practice swings score points per 10 swings, with rings on the field, high scores for every man and a brag card for Discord. It only watches"], ["dkslim", "🧹 Phones: SmallBall's panel under the Deluxe Trainer (club banner, Team TP, AutoTrain, Positions, Rest All, ClipBoard, Lineup, Sound, Names, Close) folds into one slim row of small buttons (slide it sideways if it does not all fit)"], ["awake", "☀️ Phones and iPads: keep the screen on while a trainer is open (a phone that goes to sleep stops training)"], ["phdt", "📱 Phones: the Deluxe Trainer phone layout: a top board (Skill board, Gains, Losses, Man card, each sortable), tap a station to zoom in and swipe between zones, one toolbar with a big ✅ Finish training. Off = the older phone layout"], ["phst", "📱 Phones: the Standard Trainer phone layout (ST++): a top board (Skill board until you pick a man), one row of big buttons under the field (👟 Cleats · 📯 Horn · ⏩ speed · ✅ Finish), 😴 Rest all / 🏃 Send all to field + ⋯ More at the bottom, tap the grass to zoom, chalk lines for hits, resting men spread out. Off = SmallBall\u2019s own layout"], ["trnzoom", "🔍 Trainer size on phones: a 🔍 Size button in the trainer's toolbar shrinks or grows the whole trainer to fit your screen (a slider, Fit and 100%), remembered on the phone. Computers and iPads use ⤢ Fit instead"], ["batstats", "🏏 Batting stats in the trainer: each man's live average (fair balls per swing), hard hits, home runs and how far he hits (average, longest, last) this practice, on his card and in a 🏏 Batting list, plus a quick distance flash after each hit"], ["keepp", "⚾ Keep Player at Pitcher button in the trainer: when you turn it on, whoever is on the mound stays there throwing, even with no TP, when the team goes to rest"], ["speed", "🎛️ Trainer Speed button: Rational · Silent film comedy · Businessman · Star Trek · Insane; faster only uses your TP sooner, held under SmallBall's training limit (shared by all your trainer tabs)"], ["onetab", "⏸ One trainer per club: if the same club's trainer is open in two tabs, only one trains (the newer tab pauses, with a Train here instead button)"], ["tpalert", "🔔 TP alerts in the trainer: a heads-up when a man drops to 25% TP, 10% and empty, and when the whole club is out (levels, chime, buzz and pop-ups in ⚙ → 🔔 TP alerts) (off to start)"], ["bgtrain", "⏱️ Train in Background button in the trainer: when you turn it on, your drill keeps going while the tab is hidden or the window is minimized, until TP runs out. On a phone or iPad the time you were away is played back when you come back"], ["pitchln", "⚾ Pitch line: what kind of pitch it was and where it crossed the plate, beside SmallBall's MPH in the box score above the park, plus each pitcher's pitches, top speed and strikes-in-the-zone in Game Center"], ["flight", "📏 Ball flight: how far, how hard and how high each ball in play goes (homers say where they would have landed), in a pop-up over the game player, in Game Center (with the longest homer) and in the Community Channel's big-play lines"], ["hrboard", "🏆 Longest homers board: send each homer you watch (game, batter, distance; nothing about you) to the all-time board on the Community Channel, checked against SmallBall's box score"], ["kcards", "🅺 K Korner: hang a K on the stadium for every home strikeout (backwards K for called third strikes)"], ["kboth", "🅺 K Korner for both teams: the visiting club gets its own row (navy cards, gold K) (off to start)"], ["bobble", "🎈 Bobble heads: a 🎈 button beside S · M · L in the game player and the trainer gives every man a small body and a big head, only on your screen (computer only) (off to start)"], ["charge", "🥊 Challenge links: shows which club you're playing as, with a one-click switch"], ["live", "🏆 Tournaments button, with a card for each tournament you're in (your match, deadline, Start button)"], ["cchat", "💬 Community chat on every page: a 💬 Chat chip beside Hill · Farm · Tournaments opens SmallBall's chat roll, with an unread count"], ["boxding", "🎵 Chime when a box score is ready (off to start)"], ["boxnote", "💻 Desktop notification when a box score is ready (off to start)"]
   ];
   let FEAT = {}; try { FEAT = JSON.parse(localStorage.getItem("sbx-features") || "{}"); } catch (_) {}
@@ -4344,11 +4344,11 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     if (document.getElementById("tk-launch")) rows.push(it("mv", "📺", "Multiview", "Watch several games at once"));
     if (document.getElementById("tt-launch")) rows.push(it("tt", "🏆", "Tournament Kit", "The old tournament tools"));
     if (on("clans")) { const st = clanGet(), mem = !!(st && st.slug && st.mt); rows.push(it("clan", "🛡️", mem ? "My Clan [" + (st.tag || "") + "]" : "Clan HQ", mem ? "Your clan's spot on Clan HQ" : "SmallBall's clans, old and new", mem ? clanMeUrl(st) : CLAN_HQ)); }
-    m.innerHTML = '<div class="hd">🧰 Club Kit ' + esc(KIT_VERSION) + "</div>" + it("mykit", "🧰", "My Club Kit", "Set it up your way") + rows.join("") + (rows.length ? "<hr>" : "") +
+    m.innerHTML = '<div class="hd">🧰 Club Kit ' + esc(KIT_VERSION) + "</div>" + it("mykit", "🧰", "My Club Kit", "Set it up your way") + (lcOn() ? it("lcard", "🧢", "Lineup card", lcOff() ? lcOff() + (lcOff() === 1 ? " club is" : " clubs are") + " off your card" : "Your calls, on every club") : "") + rows.join("") + (rows.length ? "<hr>" : "") +
       (pgtLive() ? it("pgt", "🗳", "New Leagues and Games pages", pgtDone() ? "Your votes are in" : "Try them and vote") : "") + it("ssty", "⭐", "Star style", sstyTrial() && !sstyLs(SSTY_VOTED) ? "Try the new looks and vote" : sstyName(sstyGet())) + it("sflip", "⇄", sstyGet() === "dcc" ? "Star chips: on" : "Star chips: off", "Flip to compare with and without") + it("fb", "📝", "Feedback", "Broken, an idea, or liked it better before") + it("set", "⚙️", "All settings", "Every switch, with a search box") + it("new", "✨", "What's new", "Everything that changed lately") + it("tour", "🎓", "Take the tour", "A quick walk around the kit");
     m.addEventListener("click", (e) => {
       const b = e.target.closest("[data-k]"); if (!b) return;
-      const k = b.dataset.k; m.remove(); if (k === "clan") return;
+      const k = b.dataset.k; m.remove(); if (k === "clan") return; if (k === "lcard") { navGo("lcard"); return; }
       if (k === "radio") document.getElementById("sbx-radio-launch")?.click(); else if (k === "mv") document.getElementById("tk-launch")?.click(); else if (k === "tt") document.getElementById("tt-launch")?.click();
       else if (k === "skins") openSkins(); else if (k === "set") openSettings(setSecHere()); else if (k === "new") whatsNew(true); else if (k === "tour") openTour(0); else if (k === "ssty") sstyPicker(); else if (k === "pgt") pgtPicker(); else if (k === "sflip") sstyFlip(); else if (k === "fb") fbOpen(); else if (k === "mykit") myKit();
     });
@@ -4698,6 +4698,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.376.0", d: "Dec 24", k: "big", items: ["🧢 <b>My lineup card: you're the manager now.</b> Set your own rules once: what you want at each position, how the order runs, or the exact man you trust. Three simple starters if you want a head start. It's in the 🧰 menu and on your team page.", "📌 <b>Set every club with one press,</b> and it stays your card until you change it. ↩ Undo puts them all back.", "🔔 When training moves men off your card, the kit says so and one press puts them back. It never saves a lineup on its own.", "🏟 <b>A card for each ballpark:</b> different ideas for every park, or write your own. Before a road game there, the kit asks if you want it in.", "⚙️ The old presets and sliders are under ⚙️ Sliders (advanced), with fixes: a new preset no longer keeps the last one's position settings."] },
     { v: "1.375.0", d: "Dec 24", k: "small", items: ["🗓 <b>Your training week is safe from a stray tap:</b> on the ClipBoard's Weekly Schedule, a weekly preset or Clear the week now shows the days you'd lose and asks first. Undo brings your week back.", "📈 The Gains and Loss Factory notes in the Deluxe Trainer give you the numbers and leave the call to you."] },
     { v: "1.374.0", d: "Dec 24", k: "small", items: ["🃏 <b>The Community Channel is the Rip Dashboard</b> through Sunday night, Dec 27: the newest packs, biggest pulls, free cards and the cards feed fill the page. The game plays small beside it with the chat under it. On a phone, ▶ Watch now is on top.", "🃏 Ripping your packs, your binder and posting open on smallball.club in a new tab, because that's where your card sign-in works. On Monday the channel is back to normal. Turned 🃏 Card messages off? It never changed for you."] },
     { v: "1.373.0", d: "Dec 24", k: "small", items: ["🎟 <b>Ticket sales and SmallBall's other SB-Server banners are slim too:</b> a sale is one line with a Shop button, and it shares the pill with game alerts. Gifts, notes and other news get their own slim line; tap it to read it all.", "⚾ <b>Slim, Pill or Off</b> covers games and sales now. Messages from the Commish still show in full."] },
@@ -5725,7 +5726,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // Every kit pop-up also carries a small 🔕 "Don't show me this one again" link (popDeco), and ⚙ → 📣 Pop-ups → Pick which
   // lists every kind with a tick. All in localStorage sbx-pops {mode, mute[], seen{kind: when}}. Things a player asked for
   // (TP alerts, box score chimes, the LIVE chip, anything opened from ⚙) are never touched.
-  const POP_KINDS = [["bonly", "⚾ Baseball only is on (once, on a game page)"], ["ezask", "🏷️ Like the play chips? (once, under the field after an 😌 Easy game)"], ["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight reminders (the video once, then a small line)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["want", "📣 Would you watch this on Twitch? (when a ProLeague or Hill game starts)"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["ssty", "⭐ Star style vote"], ["pgt", "🗳 New Leagues and Games pages: try and vote"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["cardfree", "🎁 A free card is ready, or you have packs left to rip"], ["cardask", "🙋 Another owner pulled your player's card"], ["dtsale", "🎄 Season of Giving and the $10 Deluxe Trainer sale (once, ends Dec 24)"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"], ["ssq", "🦸 Super Suggester questions (only if you turned it on)"], ["mykit", "🧰 My Club Kit invite (once)"]];
+  const POP_KINDS = [["bonly", "⚾ Baseball only is on (once, on a game page)"], ["ezask", "🏷️ Like the play chips? (once, under the field after an 😌 Easy game)"], ["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight reminders (the video once, then a small line)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["want", "📣 Would you watch this on Twitch? (when a ProLeague or Hill game starts)"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["ssty", "⭐ Star style vote"], ["pgt", "🗳 New Leagues and Games pages: try and vote"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["cardfree", "🎁 A free card is ready, or you have packs left to rip"], ["cardask", "🙋 Another owner pulled your player's card"], ["dtsale", "🎄 Season of Giving and the $10 Deluxe Trainer sale (once, ends Dec 24)"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"], ["ssq", "🦸 Super Suggester questions (only if you turned it on)"], ["mykit", "🧰 My Club Kit invite (once)"], ["lucard", "🧢 Clubs off your lineup card (once a day at most)"]];
   const POP_EL = [["sbx-tnpromo", "tnp"], ["sbx-chnudge", "chn"], ["sbx-wantpop", "want"], ["sbx-sbsn-pop", "sbsn"], ["sbx-cfb-pop", "cfb"], ["sbx-clancard", "clan"], ["sbx-lnudge", "logo"], ["sbx-clip-nudge", "clip"], ["sbx-chban", "chban"], ["sbx-dtwalk", "dtwalk"], ["sbx-boxtoast", "boxpop"]];
   const POPS_KEY = "sbx-pops", PAGE_T0 = Date.now();
   function popsGet() { let o = {}; try { o = JSON.parse(localStorage.getItem(POPS_KEY) || "{}") || {}; } catch (_) {} if (!Array.isArray(o.mute)) o.mute = []; if (!o.seen || typeof o.seen !== "object") o.seen = {}; return o; }
@@ -5755,6 +5756,9 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     return !E.k || E.k === k;
   }
   if (window.top === window) easeDay();
+  // 🧪 AUTO-OPTIMIZE (PlayerOptimizer III) starts off on a brand-new kit (Benton, Dec 24: owners make the calls). Anyone who had the kit
+  // keeps it as it was, and its switch in ⚙ Settings works as always.
+  try { const E = easeGet(); if (window.top === window && !localStorage.getItem("sbx-po3-new")) { localStorage.setItem("sbx-po3-new", "1"); if (E && E.from === "new" && FEAT.optimizer === undefined) { const all = JSON.parse(localStorage.getItem("sbx-features") || "{}") || {}; all.optimizer = false; FEAT.optimizer = false; localStorage.setItem("sbx-features", JSON.stringify(all)); } } } catch (_) {}
   const CARD_POPS = ["cards", "cardask", "cardfree"];
   const popMode = () => (grumpy() ? "none" : popsGet().mode === "once" ? "once" : "all");
   // a kind may pop up: not grumpy, not muted, and in Once each not seen before this page opened (so it can finish this visit)
@@ -6046,7 +6050,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   const TOUR = [
     { t: "👋 Welcome to the Club Kit", f: [], b: "A one-minute tour of what the kit adds to SmallBall, including a few things that are easy to miss. Click <b>Next</b> to go through it, or <b>Skip</b>. You can reopen it any time: ⚙ → 🎓 Tour." },
     { t: "⭐ Your clubs, one click away", f: ["tabs", "dash"], go: "home", sel: ["#sbx-tabs", "#sbx-dash-wrap"], b: "The <b>quick tabs</b> along the top switch clubs in one click, and the <b>club cards</b> show each club's record, TP and when it can play again. Each card has <b>▶ Play</b>, <b>Training</b>, <b>📋 Plan</b> and <b>🧢 Lineup</b>. Pick your clubs and their order with the <b>⚙</b> button next to the tabs." },
-    { t: "🧩 Lineup Builder", f: ["builder"], go: "mine", sel: ["#sbx-build"], b: "On your club page, above SmallBall's lineup editor: <b>drag and drop</b> men between spots, the bench and the batting order, or let <b>⚡ Optimize my way</b> do it with your own presets and sliders. <b>💾 Save this lineup</b> keeps lineups to reload later. It fills SmallBall's form; nothing is saved until you press Save, and then it checks the save stuck." },
+    { t: "🧩 Lineup Builder", f: ["builder"], go: "mine", sel: ["#sbx-build"], b: "On your club page, above SmallBall's lineup editor: <b>drag and drop</b> men between spots, the bench and the batting order, or press <b>🧢 Fill out my lineup card</b>: answer a few questions as the manager, then set every club with one press. <b>💾 Save this lineup</b> keeps lineups to reload later. It fills SmallBall's form; nothing is saved until you press Save, and then it checks the save stuck." },
     { t: "🧰 Trainer’s Assistant Kit", f: ["tplan"], go: "mine", sel: ["main .th-btns [data-atplan]"], b: "<b>📋 ClipBoard</b> (on your club page, club cards and in both trainers) is your Trainer’s Assistant: a <b>Training Plan</b> (baseballs for everyone, a few men or one, with a team default), a <b>Weekly Schedule</b>, each man's <b>Player Record</b> and his <b>Training Results</b>. <b>⚾ Take it to the field</b> opens the trainer with what's on the ClipBoard; in the Deluxe Trainer the kit puts it on DT's own ClipBoard and checks every man, and the <b>live board</b> shows TP draining and gains landing as you train." },
     { t: "📰 Box scores, countdowns, no spoilers", f: ["box", "cd"], b: "A <b>box score</b> after each game (with an alert when one is ready), a <b>⏱ countdown</b> for when each club can play again, and spoiler switches in ⚙ settings to hide scores of games still on the air." },
     { t: "📡 SmallCast", f: ["cast"], b: "When you <b>watch a game</b>, SmallCast turns the stadium scoreboard into a <b>jumbotron</b>: who's up and his day so far, the latest plays, a video board that goes wild on big plays, and K cards for home strikeouts. Its buttons move it under the board, below or above the player, or floating beside it, where the full view adds a line score that fills in inning by inning, who's at bat and how his day is going, the count and pitch count, play by play, scoring plays and each lineup's day, plus how both clubs came in. It reads the game as it plays, so it never spoils what's coming. 📻 Radio and 📺 Multiview are one click away in its header." },
@@ -7873,14 +7877,16 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   function dtLuDraw() {
     const L = document.getElementById("sbx-dtlu"); if (!L || !DLU) return; const D = DLU, LB = window.__sbxLB;
     if (!D.form) { L.innerHTML = '<div class="lh"><b class="t">🧩 Lineup</b><span>' + (D.err ? esc(D.err) : "Reading your lineup…") + '</span><button type="button" data-lux>✕</button></div>'; return; }
-    const same = dtLuSame(D.form, D.live), c = LB ? LB.cfg(D.team) : null;
+    const same = dtLuSame(D.form, D.live), c = LB ? LB.cfg(D.team) : null, LC = window.__sbxLC, card = !!(LC && LC.has());
     const field = '<div class="lf">' + DLU_GRID.map(([nm, i]) => '<div class="ls" style="grid-area:' + nm.replace(/^(\d)/, "p$1") + '"><b>' + nm + "</b>" + dtLuChip(D.form.pos[i], nm, "p" + i, D.form.pos[i] !== D.live.pos[i]) + "</div>").join("") + "</div>" +
       '<div class="lbn">' + [9, 10, 11].map((i) => '<div class="ls"><b>BENCH</b>' + dtLuChip(D.form.pos[i], null, "p" + i, D.form.pos[i] !== D.live.pos[i]) + "</div>").join("") + "</div>";
     const order = '<ol class="lo">' + D.form.order.map((id, n) => { const pi = D.form.pos.indexOf(id), sel = DLU.sel && DLU.sel.k === "o" + n, p = D.byId.get(id) || {};
       return "<li><b>" + (n + 1) + "</b>" + dtLuChip(id, null, "o" + n, id !== D.live.order[n], pi >= 0 ? DLU_POS[pi] : "") + "</li>"; }).join("") + "</ol>";
     const presets = LB ? '<select data-lpre title="Which way ⚡ Optimize builds it (your Lineup Builder settings)">' + (LB.userPresets ? LB.userPresets().map((u, i) => u ? '<option value="u' + i + '"' + (c && c.preset === "u" + i ? " selected" : "") + ">⭐ " + esc(u.name) + "</option>" : "").join("") : "") + Object.entries(LB.PRESETS).map(([k, v]) => '<option value="' + k + '"' + (c && c.preset === k ? " selected" : "") + ">" + esc(v.label) + "</option>").join("") + (c && c.preset === "custom" ? '<option value="custom" selected>🎚 My sliders</option>' : "") + "</select>" : "";
+    // 🧢 the owner's lineup card comes first; the old sliders and presets are one tap away (Benton, Dec 24)
+    const tools = (card ? '<button type="button" data-lcard' + (D.busy ? " disabled" : "") + ' title="Fill in this club\'s lineup from your lineup card">🧢 My card</button>' : "") + (LB ? '<button type="button" data-ladv aria-pressed="' + !!D.adv + '" title="Your presets and sliders">⚙️ Sliders</button>' : "") + (D.adv ? presets + '<button type="button" data-lopt' + (D.busy ? " disabled" : "") + ">⚡ Build it</button>" : "");
     L.innerHTML = '<div class="lh"><b class="t">🧩 Lineup</b>' + (same ? '<span class="st ok">✅ Saved in SmallBall</span>' : '<span class="st no">⚠️ Not saved yet</span>') +
-      '<span class="sp"></span>' + presets + '<button type="button" data-lopt' + (D.busy ? " disabled" : "") + '>⚡ Optimize</button>' + (same ? "" : '<button type="button" data-lundo' + (D.busy ? " disabled" : "") + ">↩ Undo</button>") +
+      '<span class="sp"></span>' + tools + (same ? "" : '<button type="button" data-lundo' + (D.busy ? " disabled" : "") + ">↩ Undo</button>") +
       '<button type="button" class="go" data-lsave' + (same || D.busy ? " disabled" : "") + ">" + (D.busy ? "💾 Saving…" : "💾 Save to SmallBall") + '</button><button type="button" data-lux title="Close">✕</button></div>' +
       '<div class="lm">' + (D.msg ? D.msg : "Tap a man, then another, to swap them: on the field, the bench or in the batting order.") + "</div>" +
       '<div class="lb"><div class="lcol"><div class="lf0">' + field + '</div></div><div class="lcol"><h5>📋 Batting order</h5>' + order + "</div></div>";
@@ -7900,12 +7906,15 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     const ch = t.closest("[data-lk]");
     if (ch && D.form && !D.busy) { const k = ch.dataset.lk; if (!D.sel) D.sel = { k }; else if (D.sel.k === k) D.sel = null; else { dtLuSwap(D.sel.k, k); D.sel = null; D.msg = ""; } dtLuDraw(); return; }
     const LB = window.__sbxLB;
-    if (t.closest("[data-lopt]") && LB && D.form) { const r = LB.optimize({ pos: D.form.pos.slice(), order: D.form.order.slice(), byId: D.byId }, LB.cfg(D.team)); if (r && r.pos) { D.form = { pos: r.pos.map(String), order: r.order.map(String) }; D.msg = "⚡ Optimized your way (" + esc((LB.PRESETS[LB.cfg(D.team).preset] || (/^u\d$/.test(LB.cfg(D.team).preset) && LB.userPresets && LB.userPresets()[+LB.cfg(D.team).preset[1]] ? { label: "⭐ " + LB.userPresets()[+LB.cfg(D.team).preset[1]].name } : { label: "my sliders" })).label) + "). Check it, then 💾 Save."; } dtLuDraw(); return; }
+    if (t.closest("[data-ladv]")) { D.adv = !D.adv; dtLuDraw(); return; }
+    if (t.closest("[data-lcard]") && window.__sbxLC && D.form && !D.busy) { const w = window.__sbxLC.want(D.team, D.prof);
+      if (w) { const rest = D.form.pos.filter((id) => id && !w.pos.includes(id)); D.form = { pos: [...w.pos, rest[0] || "", rest[1] || "", rest[2] || ""], order: w.order.slice() }; D.cardW = w; D.sel = null; D.msg = "🧢 Your lineup card. Check it, then 💾 Save."; } else D.msg = "🧢 Couldn't make a full nine from this club's men."; dtLuDraw(); return; }
+    if (t.closest("[data-lopt]") && LB && D.form) { const r = LB.optimize({ pos: D.form.pos.slice(), order: D.form.order.slice(), byId: D.byId }, LB.cfg(D.team)); if (r && r.pos) { D.form = { pos: r.pos.map(String), order: r.order.map(String) }; D.msg = "⚡ Built from your sliders (" + esc((LB.PRESETS[LB.cfg(D.team).preset] || (/^u\d$/.test(LB.cfg(D.team).preset) && LB.userPresets && LB.userPresets()[+LB.cfg(D.team).preset[1]] ? { label: "⭐ " + LB.userPresets()[+LB.cfg(D.team).preset[1]].name } : { label: "my sliders" })).label) + "). Check it, then 💾 Save."; } dtLuDraw(); return; }
     if (t.closest("[data-lundo]")) { D.form = { pos: D.live.pos.slice(), order: D.live.order.slice() }; D.sel = null; D.msg = "↩ Back to your lineup in SmallBall."; dtLuDraw(); return; }
     if (t.closest("[data-lsave]") && LB && !D.busy) { D.busy = true; D.msg = "💾 Saving to SmallBall…"; dtLuDraw(); const r = await dtLuSave(D); D.busy = false; D.msg = r; if (DLU === D) dtLuDraw(); }
   }
   function dtLuChange(e) { const s = e.target.closest && e.target.closest("[data-lpre]"); if (!s || !DLU) return; const LB = window.__sbxLB; if (!LB) return; if (LB.applyPreset) { if (!LB.applyPreset(DLU.team, s.value)) return; } else { if (!LB.PRESETS[s.value]) return; const old = LB.cfg(DLU.team), pr = LB.PRESETS[s.value]; LB.saveCfg(DLU.team, Object.assign({}, old, { preset: s.value, w: Object.assign({}, pr.w), order: pr.order })); }
-    const pr = LB.PRESETS[s.value], u = /^u\d$/.test(s.value) && LB.userPresets ? LB.userPresets()[+s.value[1]] : null; DLU.msg = "⚡ Optimize will build it " + esc(u ? "⭐ " + u.name : pr.label) + (pr ? ": " + esc(pr.tip) : "."); dtLuDraw(); }
+    const pr = LB.PRESETS[s.value], u = /^u\d$/.test(s.value) && LB.userPresets ? LB.userPresets()[+s.value[1]] : null; DLU.msg = "⚡ Build it will use " + esc(u ? "⭐ " + u.name : pr.label) + (pr ? ": " + esc(pr.tip) : "."); dtLuDraw(); }
   async function dtLuSave(D) {
     const LB = window.__sbxLB, target = { pos: D.form.pos.slice(), order: D.form.order.slice() };
     const fr = document.createElement("iframe"); fr.setAttribute("aria-hidden", "true"); fr.tabIndex = -1;
@@ -7922,6 +7931,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
       const ok = sv && sv.pos.every((id, i) => id === target.pos[i]) && sv.order.length === target.order.length && sv.order.every((id, i) => id === target.order[i]);
       if (!ok) return "⚠️ SmallBall didn't keep all of it. Close and reopen 🧩 Lineup to see what it has.";
       D.prof = prof; D.live = { pos: target.pos.slice(), order: target.order.slice() };
+      try { const LC = window.__sbxLC; if (LC) { if (D.cardW && LC.same(D.cardW, sv)) LC.commit(D.team, D.cardW); LC.saw(D.team, prof); } D.cardW = null; } catch (_) {}
       try { localStorage.setItem("sbx-dt-lusaved", JSON.stringify({ team: D.team, at: Date.now() })); } catch (_) {}
       DTU.toast = "💾 Lineup saved in SmallBall."; DTU.toastAt = Date.now();
       return "✅ <b>Saved in SmallBall</b> and checked. ✅ Finish training will offer to keep these positions.";
@@ -9201,14 +9211,14 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     box.querySelector("[data-wcopy]").onclick = () => { try { navigator.clipboard.writeText(report); box.querySelector(".msg").textContent = "Copied. Paste it anywhere."; } catch (_) {} };
     box.querySelector("[data-wnext]").onclick = () => {
       let luS = null; try { const x = JSON.parse(localStorage.getItem("sbx-dt-lusaved") || "null"); if (x && x.team === String(team) && Date.now() - x.at < 12 * 36e5) luS = x; } catch (_) {}
-      const keepFirst = !!luS || dtOpen(), keepB = (cls) => '<button class="' + cls + '" type="button" data-wl="keep" style="padding:14px;font-size:15px">💾 Keep the positions from this training session <span style="font-weight:500;opacity:.85">(your lineup as it is now · finishes training)</span></button>';
+      const LC = window.__sbxLC, hasC = !!(LC && LC.has()), cardFirst = hasC && LC.signed(String(team)), keepFirst = !cardFirst && (!!luS || dtOpen()), cardB = !hasC ? "" : '<button class="b' + (cardFirst ? " go" : "") + '" type="button" data-wl="card" style="padding:12px">🧢 Put this club back on my lineup card <span style="font-weight:500">(and save it)</span></button>', keepB = (cls) => '<button class="' + cls + '" type="button" data-wl="keep" style="padding:14px;font-size:15px">💾 Keep the positions from this training session <span style="font-weight:500;opacity:.85">(your lineup as it is now · finishes training)</span></button>';
       box.innerHTML = '<button class="x" type="button" title="Close">✕</button><h3>🧩 Your lineup</h3><div class="muted" style="margin:-4px 0 10px">Step 2 of 2</div>' +
         (pre ? (moved ? "<p>Training moved <b>" + moved + "</b> of your starters off the spots they had when you opened the trainer.</p>" : "<p>Your starters are where they were when you opened the trainer" + (Array.isArray(d.field_pos) ? "" : " (as far as the kit can tell)") + ".</p>")
           : "<p>The kit didn't note a lineup when you opened the trainer, so there's nothing to put back. You can still optimize or edit it.</p>") +
         (luS ? '<div class="msg" style="margin:0 0 10px;background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.5)">💾 You saved a lineup in the Deluxe Trainer at ' + new Date(luS.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + '. Keep it with the green button.</div>' : "") +
-        '<div style="display:grid;gap:8px">' + (keepFirst ? keepB("b go") : "") +
-        (pre ? '<button class="b' + (keepFirst ? "" : " go") + '" type="button" data-wl="restore" style="padding:12px">↩️ Put back my lineup from before training <span style="font-weight:500">(and save it' + (luS ? "; undoes the lineup you saved in DT" : "") + ')</span></button>' : "") +
-        '<button class="b" type="button" data-wl="opt" style="padding:12px">⚡ Optimize my lineup <span style="font-weight:500;opacity:.8">(you check it, then Save)</span></button>' +
+        '<div style="display:grid;gap:8px">' + (cardFirst ? cardB : "") + (keepFirst ? keepB("b go") : "") +
+        (pre ? '<button class="b' + (keepFirst || cardFirst ? "" : " go") + '" type="button" data-wl="restore" style="padding:12px">↩️ Put back my lineup from before training <span style="font-weight:500">(and save it' + (luS ? "; undoes the lineup you saved in DT" : "") + ')</span></button>' : "") +
+        (cardFirst ? "" : cardB) + '<button class="b" type="button" data-wl="opt" style="padding:12px">⚡ Build it from my sliders <span style="font-weight:500;opacity:.8">(you check it, then Save)</span></button>' +
         '<button class="b" type="button" data-wl="edit" style="padding:12px">🧩 Edit it myself in the Lineup Builder</button>' +
         (keepFirst ? "" : keepB("b")) + "</div>";
       box.querySelectorAll("[data-wl]").forEach((b) => (b.onclick = () => {
@@ -14528,6 +14538,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     if (c && Date.now() - c.at < maxAge) return c.data;
     const d = await getJSON(`/teams/${team}/profile`);
     PROF[team] = { at: Date.now(), data: d };
+    try { window.__sbxLC?.saw(String(team), d); } catch (_) {}   // 🧢 is this club still on its lineup card?
     try { skySeen(team, d); } catch (_) {}   // 🌤 Diamond in the Sky: notice a man who left for a Rookie ticket
     return d;
   }
@@ -24443,7 +24454,12 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   // #/hill/book, #/tourneys, #/tourneys/<slug>) fill SmallBall's "Nothing here" page, under its own header and nav,
   // in its own colors. HILL and TOURNEYS sit in SmallBall's top nav; any other nav link (or Back) leaves.
   const SBXR = { kind: "", from: "#/", mo: null };
-  const sbxRouteOf = () => { const m = /^#\/(hill|tourneys|sbtc|myclubs|my(?![a-z])|tickets|sbsn|plhq)(?:\/([^?#]*))?/.exec(location.hash || ""); return m ? { kind: m[1] === "my" ? "my" : m[1] === "hill" ? "hill" : m[1] === "sbtc" ? "sbtc" : m[1] === "myclubs" ? "clubs" : m[1] === "tickets" ? "tix" : m[1] === "sbsn" ? "ch" : m[1] === "plhq" ? "plhq" : "tour", arg: decodeURIComponent(m[2] || "") } : null; };
+  // 🧢 Lineup card (lineup-card.js, page #/lineupcard): the helpers it gets from here. It is part of the Lineup Builder switch.
+  const lcOn = () => on("builder") && !!window.__sbxLC;
+  window.__sbxLCK = { isAsleep: (id) => isAsleep(id), prof: (id, age) => profileOf(id, age), fresh: (id, d) => { PROF[id] = { at: Date.now(), data: d }; }, pressed: () => kitPressed(),
+    lite: (o) => { if (!isTrainer()) popLite(o); }, ok: (k) => popOk(k), mark: (k) => popMark(k), used: (k) => usedMark(k) };
+  const lcOff = () => { try { return lcOn() ? window.__sbxLC.off().length : 0; } catch (_) { return 0; } };
+  const sbxRouteOf = () => { const m = /^#\/(hill|tourneys|sbtc|myclubs|lineupcard|my(?![a-z])|tickets|sbsn|plhq)(?:\/([^?#]*))?/.exec(location.hash || ""); return m ? { kind: m[1] === "my" ? "my" : m[1] === "hill" ? "hill" : m[1] === "sbtc" ? "sbtc" : m[1] === "myclubs" ? "clubs" : m[1] === "tickets" ? "tix" : m[1] === "sbsn" ? "ch" : m[1] === "plhq" ? "plhq" : m[1] === "lineupcard" ? "card" : "tour", arg: decodeURIComponent(m[2] || "") } : null; };
   const sbxMain = () => document.querySelector("main#view") || document.querySelector("main");
   function sbxHide(main) { [...main.children].forEach((c) => { if (c.id !== "sbx-hpage" && !c.hasAttribute("data-sbx-hid")) { c.setAttribute("data-sbx-hid", c.style.display || "-"); c.style.display = "none"; } }); }
   function sbxUnhide(main) { (main || document).querySelectorAll("[data-sbx-hid]").forEach((c) => { const v = c.getAttribute("data-sbx-hid"); c.style.display = v === "-" ? "" : v; c.removeAttribute("data-sbx-hid"); }); }
@@ -24613,7 +24629,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     else if (k === "season") h = SSECS.filter(([g]) => g !== "all").map(([g, l]) => it("ssec:" + g, l.split(" ")[0], g === "pro" ? "ProLeague rankings" : g === "lists" ? "Star Lists" : l.slice(l.indexOf(" ") + 1))).join("") + (on("plhq") ? "<hr>" + it("plhq", "⭐", "Pro League HQ") : "");
     else if (k === "training") { if (!F.own.length) return { h: "", F };
       h = it("plan", "📋", "ClipBoard") + it("log", "📜", "Training Log") + (phone ? "" : '<div class="tq-sub">' + it("trainhere", "🏋️", "Train", '<span class="tq-r">›</span>') + '<div class="tq-fly">') + '<div class="tq-hd">' + (phone ? "🏋️ " : "") + "Train a " + (F.fav.length ? "favorite" : "club") + "</div>" + F.list.map((id) => club(id, "train")).join("") +
-        (on("allclubs") ? (phone ? "" : "<hr>") + '<a class="tq-mtl" href="#/myclubs">📋 All my clubs ›</a>' : "") + (phone ? "" : "</div></div>") + it("lineup", "🧩", "Lineup Builder"); }
+        (on("allclubs") ? (phone ? "" : "<hr>") + '<a class="tq-mtl" href="#/myclubs">📋 All my clubs ›</a>' : "") + (phone ? "" : "</div></div>") + it("lineup", "🧩", "Lineup Builder") + (lcOn() ? it("lcard", "🧢", "Lineup card", badge(lcOff())) : ""); }
     else if (k === "community") { const fo = [...document.querySelectorAll("#nav a")].find((x) => /^forums$/i.test(x.textContent.trim()));
       h = it("chat", "💬", "Chat") + it("pm", "✉️", "Messages", badge(PM.unread, true)) +
         (on("sbsnch") ? '<a href="#/sbsn"><span class="tq-ic">📺</span><span class="tq-nm">Community Watch-a-Long</span><span class="tq-tp">Channel</span></a>' : "") +
@@ -24655,6 +24671,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     else if (act === "plan") { if (cur) cbOpen(Number(cur), "plan"); }
     else if (act === "log") { try { const v = localStorage.getItem("sbx-squad-view") || "skills"; if (v !== "recap") { localStorage.setItem("sbx-squad-prev", v); localStorage.setItem("sbx-squad-view", "recap"); } } catch (_) {}
       toTeam(cur, () => { try { tsecSet("squad"); } catch (_) {} const t = document.querySelector("main table.squad"); if (t) { try { squadView(t); } catch (_) {} (document.getElementById("sbx-recap") || t).scrollIntoView({ behavior: "smooth", block: "start" }); } }); }
+    else if (act === "lcard") { if (isTrainer()) location.href = "/#/lineupcard"; else location.hash = "#/lineupcard"; }
     else if (act === "lineup") toTeam(cur, () => { try { tsecSet("squad"); } catch (_) {} const x = document.getElementById("sbx-build") || document.getElementById("t-lineup"); if (x) x.scrollIntoView({ behavior: "smooth", block: "start" }); });
   }
   window.addEventListener("hashchange", () => document.getElementById("sbx-tmenu")?.remove());
@@ -24668,6 +24685,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     if (on("hillpage")) kit.push(row('href="#/hill"', "⛰️", "Hold the Hill", "The ladder, charges and the Bell"));
     if (on("tourpage")) kit.push(row('href="#/tourneys"', "🏆", "Tournaments", "Every SBTC tournament"));
     if (on("allclubs")) kit.push(row('href="#/myclubs"', "📋", "Master Team List", "All your clubs in one table"));
+    if (lcOn()) kit.push(row('href="#/lineupcard"', "🧢", "Lineup card", "Your calls, on every club"));
     if (on("tixinv")) kit.push(row('href="#/tickets"', "🎟", "Ticket inventory", "Every ticket on every club you own"));
     if (on("plhq")) kit.push(row('href="#/plhq"', "⭐", "Pro League HQ", "ProLeague games to start and who's coming at you"));
     // 📧 SmallBall.club emails (Slip, Dec 13: "these email options should be right in the ClubKit"): opens the emails page with your clubs filled in
@@ -24716,7 +24734,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   function sbxRoute() {
     sbxNav();
     const r = sbxRouteOf(), main = sbxMain();
-    const okKind = r && (r.kind === "my" ? on("mysb") : r.kind === "ch" ? on("sbsnch") : r.kind === "tix" ? on("tixinv") : r.kind === "plhq" ? on("plhq") : r.kind === "clubs" ? on("allclubs") : r.kind === "hill" ? on("hillpage") : r.kind === "sbtc" ? (on("hillpage") || on("tourpage")) : on("tourpage"));
+    const okKind = r && (r.kind === "card" ? lcOn() : r.kind === "my" ? on("mysb") : r.kind === "ch" ? on("sbsnch") : r.kind === "tix" ? on("tixinv") : r.kind === "plhq" ? on("plhq") : r.kind === "clubs" ? on("allclubs") : r.kind === "hill" ? on("hillpage") : r.kind === "sbtc" ? (on("hillpage") || on("tourpage")) : on("tourpage"));
     if (!r || !okKind || !main) {
       if (!r && location.hash) SBXR.from = location.hash;
       if (SBXR.kind) { SBXR.kind = ""; if (SBXR.mo) { SBXR.mo.disconnect(); SBXR.mo = null; } const el = document.getElementById("sbx-hpage"); if (el && el.classList.contains("in")) el.remove(); clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); clearInterval(AC.t); AC.t = 0; sbxUnhide(main); }
@@ -24730,13 +24748,15 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     if (!el) { el = document.createElement("div"); el.id = "sbx-hpage"; el.className = "in"; }
     if (el.parentNode !== main) main.appendChild(el);
     sbxHide(main);
-    el.dataset.kind = r.kind; el.setAttribute("aria-label", r.kind === "my" ? "My SmallBall" : r.kind === "ch" ? "Community Channel" : r.kind === "tix" ? "Ticket inventory" : r.kind === "plhq" ? "Pro League HQ" : r.kind === "clubs" ? "Master Team List" : r.kind === "hill" ? "Hold the Hill" : r.kind === "sbtc" ? "My SBTC" : "Tournaments");
+    el.dataset.kind = r.kind; el.setAttribute("aria-label", r.kind === "card" ? "Lineup card" : r.kind === "my" ? "My SmallBall" : r.kind === "ch" ? "Community Channel" : r.kind === "tix" ? "Ticket inventory" : r.kind === "plhq" ? "Pro League HQ" : r.kind === "clubs" ? "Master Team List" : r.kind === "hill" ? "Hold the Hill" : r.kind === "sbtc" ? "My SBTC" : "Tournaments");
     // SmallBall redraws its page after the address changes: keep its "Nothing here" hidden and the Hill page in place
     if (!SBXR.mo) { SBXR.mo = new MutationObserver(() => { const m2 = sbxMain(), e2 = document.getElementById("sbx-hpage"); if (!sbxRouteOf() || !m2) return; if (e2 && e2.parentNode !== m2) m2.appendChild(e2); sbxHide(m2); });
       SBXR.mo.observe(main, { childList: true }); }
     const kindChanged = SBXR.kind !== r.kind; SBXR.kind = r.kind;
     if (r.kind === "my") {
       clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); clearInterval(AC.t); AC.t = 0; mysRender(); if (kindChanged) mysLoad();
+    } else if (r.kind === "card") {
+      clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); clearInterval(AC.t); AC.t = 0; window.__sbxLC.page(el, r.arg);
     } else if (r.kind === "hill") {
       clearTimeout(TP.t); HP.tab = ["farm", "bucks", "book"].includes(r.arg) ? r.arg : r.arg === "farm/charge" ? "farm" : "hill"; if (/charge$/.test(r.arg)) HP.jump = 1;
       if (kindChanged) hpFoldChips(); HP.H = LIVE.H || HP.H; hpRender(); if (kindChanged || !HP.t) { hpLoad(); clearInterval(HP.t); HP.t = setInterval(() => { if (!document.hidden && SBXR.kind === "hill") hpLoad(); }, 120000); }
@@ -28229,7 +28249,7 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
   // which lights up each part on the page (RT_AT, rtRing) and only asks about parts you can see. Skip = not this visit. Votes are changed in the form (Your votes). localStorage "sbx-rate" {tok,
   // r: {feature: {v 1/-1/0, u, f, n name}}}; the whole set goes to the bot each time (do:'rate'). Same page list and rules as
   // docs/feedback/rate.js: change them together (tools/feedback-rate-test.mjs). Off in ⚙ → 🔘 Chips, and under 😤 Grumpy Mode.
-  const RT_PAGES = [["watch", "📺 Watching a game", /[?&]watch=/], ["trainerpage", "🏋️ Trainer’s Assistant", /^\/training/], ["sbsnch", "📺 Community Channel", /#\/sbsn/], ["cchat", "💬 Chat", /#\/chat/], ["hillpage", "⛰️ Hold the Hill", /#\/hill/], ["tourpage", "🏆 Tournaments", /#\/(tourneys|sbtc)/], ["allclubs", "📋 Master Team List", /#\/myclubs/], ["tixinv", "🎟 Ticket inventory", /#\/tickets/], ["plhq", "⭐ Pro League HQ", /#\/plhq/], ["seasonpage", "🗂️ Season page", /#\/season/], ["gamespage", "📋 Games page", /#\/games/], ["mysb", "🏠 My SmallBall", /#\/my\b/], ["clubpage", "🧢 Club page", /#\/team\/|^\/(#\/?)?$/]];
+  const RT_PAGES = [["watch", "📺 Watching a game", /[?&]watch=/], ["trainerpage", "🏋️ Trainer’s Assistant", /^\/training/], ["sbsnch", "📺 Community Channel", /#\/sbsn/], ["cchat", "💬 Chat", /#\/chat/], ["hillpage", "⛰️ Hold the Hill", /#\/hill/], ["tourpage", "🏆 Tournaments", /#\/(tourneys|sbtc)/], ["allclubs", "📋 Master Team List", /#\/myclubs/], ["tixinv", "🎟 Ticket inventory", /#\/tickets/], ["plhq", "⭐ Pro League HQ", /#\/plhq/], ["lineupcard", "🧢 Lineup card", /#\/lineupcard/], ["seasonpage", "🗂️ Season page", /#\/season/], ["gamespage", "📋 Games page", /#\/games/], ["mysb", "🏠 My SmallBall", /#\/my\b/], ["clubpage", "🧢 Club page", /#\/team\/|^\/(#\/?)?$/]];
   // the switches to ask about on each page, most noticed first
   const RT_PARTS = { watch: ["cast", "easyw", "wspeed", "clip", "flight", "pitchln", "castwings"], trainerpage: ["tboard", "tplan", "trails", "tnames", "speed"], seasonpage: ["newlg", "leagues", "seasontabs", "daylead"], gamespage: ["newgm", "gamedue", "gamestabs", "plscout", "gmsel"], clubpage: ["stattrends", "squadview", "hotcold", "teamtabs", "dash", "parks"] };
   // where each one is on the page. No line here = it has no spot of its own (asked without a light)
@@ -29161,10 +29181,13 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
   const uSet = (a) => { try { localStorage.setItem(UKEY, JSON.stringify(a)); } catch (_) {} };
   const uSnap = (c, name) => ({ name, w: { bc: c.w.bc, bs: c.w.bs, bp: c.w.bp, r: c.w.r, d: c.w.d, tp: c.w.tp }, order: c.order, p9: c.p9, pw: JSON.parse(JSON.stringify(c.pw || {})) });
   const uSame = (u, c) => !!u && JSON.stringify(uSnap(c, u.name)) === JSON.stringify(uSnap({ w: u.w, order: u.order, p9: u.p9, pw: u.pw }, u.name));
+  // Slider changes that aren't saved in a preset. Switching presets puts them aside (cfg.mix) instead of dropping them.
+  const mixed = (c) => { const b = /^u\d$/.test(c.preset) ? uGet()[+c.preset[1]] : PRESETS[c.preset]; return !b || !uSame({ w: b.w, order: b.order, p9: b.p9 !== false, pw: b.pw || {} }, c); };
   function applyPreset(team, key) {
-    const old = cfg(team); let n;
-    if (/^u\d$/.test(key)) { const u = uGet()[+key[1]]; if (!u) return null; n = { ...old, preset: key, w: { ...u.w }, order: u.order, p9: u.p9 !== false, pw: JSON.parse(JSON.stringify(u.pw || {})) }; }
-    else if (PRESETS[key]) n = { ...old, preset: key, w: { ...PRESETS[key].w }, order: PRESETS[key].order };
+    const old = cfg(team), mix = mixed(old) ? { preset: old.preset, w: { ...old.w }, order: old.order, p9: old.p9, pw: old.pw } : old.mix; let n;
+    if (key === "mix") { if (!old.mix) return null; n = { ...old, ...old.mix, mix: null }; saveCfg(team, n); return n; }
+    if (/^u\d$/.test(key)) { const u = uGet()[+key[1]]; if (!u) return null; n = { ...old, mix, preset: key, w: { ...u.w }, order: u.order, p9: u.p9 !== false, pw: JSON.parse(JSON.stringify(u.pw || {})) }; }
+    else if (PRESETS[key]) n = { ...old, mix, preset: key, w: { ...PRESETS[key].w }, order: PRESETS[key].order, p9: true, pw: {} };
     else return null; saveCfg(team, n); return n;
   }
 
@@ -29191,8 +29214,9 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
     const c = allCfg()[team] || {};
     const base = PRESETS[c.preset] || PRESETS.balanced;
     const pw = c.pw && typeof c.pw === "object" ? c.pw : {};
-    return { preset: c.preset || "balanced", pw, w: { ...base.w, ...(c.w || {}), pw }, order: c.order || base.order, p9: c.p9 !== false, orderOnly: !!c.orderOnly, locks: c.locks || [], saved: Array.isArray(c.saved) ? c.saved : [] };
+    return { preset: c.preset || "balanced", pw, w: { ...base.w, ...(c.w || {}), pw }, order: c.order || base.order, p9: c.p9 !== false, orderOnly: !!c.orderOnly, locks: c.locks || [], mix: c.mix || null, saved: Array.isArray(c.saved) ? c.saved : [] };
   }
+  const cfgName = (c) => { const u = /^u\d$/.test(c.preset) ? uGet()[+c.preset[1]] : null; return u ? "⭐ " + u.name : PRESETS[c.preset] ? PRESETS[c.preset].label : "your sliders"; };
   function saveCfg(team, c) { const a = allCfg(); a[team] = c; try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (_) {} }
 
   // ---------- reading SmallBall's form ----------
@@ -29380,7 +29404,7 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
   #sbx-build .bh .xb-t { flex: 1 1 320px; min-width: 0; } #sbx-build .bh h3 { margin: 0; font-size: 18px; }
   #sbx-build .bh .xb-sub { margin: 3px 0 0; font: 400 12.5px/1.35 system-ui, sans-serif; opacity: .8; text-transform: none; letter-spacing: normal; }
   #sbx-build .bb { border: 0; border-radius: 999px; padding: 8px 14px; font: 800 13px/1 system-ui, sans-serif; cursor: pointer; background: rgba(255,255,255,.12); color: inherit; }
-  #sbx-build .bb.go { background: #facc15; color: #1b1300; }
+  #sbx-build a.bb { text-decoration: none; display: inline-block; } #sbx-build .bb.go { background: #facc15; color: #1b1300; }
   #sbx-build .bb:disabled { opacity: .5; cursor: wait; }
   #sbx-build .field, #sbx-build .ord { min-width: 0; }
   #sbx-build .cols { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px; margin-top: 12px; }
@@ -29528,12 +29552,15 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
     if (ptl && sameForm(ptl, form) && !ST.preShown) preClose(team);   // the lineup is already back: nothing to do
     const preBar = ptl && !sameForm(ptl, form) ? `<div class="pretrain">🏋️ <b>Training moved your men around.</b> Want the lineup you had before training (${new Date(ptl.at).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })})?` +
       `<span><button class="bb go" data-act="pre" title="Fill the form with the lineup and batting order from before training">↩️ Put back my lineup</button>` +
-      `<button class="bb" data-act="opt" title="Build a fresh lineup with your settings instead">⚡ Optimize instead</button>` +
+      (window.__sbxLC && window.__sbxLC.has() ? `<button class="bb" data-act="card" title="Put your lineup card back and save it in SmallBall">🧢 Put it back on my lineup card</button>` : `<button class="bb" data-act="opt" title="Build a fresh lineup from your sliders instead">⚡ Use my sliders</button>`) +
       `<button class="bb" data-act="prekeep" title="Keep the lineup as it is now">Keep it as is</button></span></div>` : "";
     if (preBar) ST.preShown = true;
-    const live = sameLive(form, ST.server);
+    const live = sameLive(form, ST.server), LC = window.__sbxLC, cst = LC && LC.has() ? LC.status(String(team), ST.prof) : "";
+    // 🧢 the lineup card (lineup-card.js): off it, the owner puts it back with one press, or calls this lineup the card
+    const cardBar = !live || ST.busy ? "" : cst === "off" ? `<div class="live no">🧢 <b>Off your lineup card.</b> Something moved since you set it. <button class="bb go" data-act="card" title="Puts your card back and saves it in SmallBall">Put it back</button><button class="bb" style="margin:0" data-act="cardkeep" title="Your card for this club becomes the lineup it has now">Make this my card here</button></div>`
+      : cst === "road" ? `<div class="live no">🧢 <b>Still on a road card.</b> <button class="bb go" data-act="card" title="Puts your regular card back and saves it in SmallBall">Back to my regular card</button></div>` : "";
     const liveBar = ST.server ? (live
-      ? `<div class="live ok">✅ <b>Saved in SmallBall.</b> This is your club's real lineup and batting order.</div>`
+      ? `<div class="live ok">✅ <b>Saved in SmallBall.</b> This is your club's real lineup and batting order.${cst === "on" ? " 🧢 It's your lineup card." : ""}</div>`
       : `<div class="live no">⚠️ <b>Not saved in SmallBall yet.</b> The form below has changes your club isn't using. <button class="bb go" data-act="ssave" title="Press SmallBall's own Save for you">💾 Save to SmallBall</button></div>`) : "";
     const posOf = (id) => { const i = form.pos.indexOf(id); return i >= 0 ? POS[i] : ""; };
     const field = FIELD.map((i) => `<div class="slot" data-slot="${i}" style="grid-column:${AREA[i][0]};grid-row:${AREA[i][1]}"><b>${POS[i]}</b>${chip(form.pos[i], POS[i], c)}</div>`).join(""),
@@ -29541,16 +29568,15 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
     const order = form.order.map((id, k) => `<li data-ord="${k}"><b>${k + 1}</b>${id ? chip(id, null, c, posOf(id)) : '<div class="chip">?</div>'}</li>`).join("");
     const U = uGet(), cur = /^u\d$/.test(c.preset) ? U[+c.preset[1]] : null;
     const pre = `<span class="plbl">⭐ My presets</span>` + U.map((u, i) => u ? `<button data-preset="u${i}" class="mine${c.preset === "u" + i ? " on" : ""}" title="Your preset: tap to use it">⭐ ${esc(u.name)}</button>` : `<button data-uslot="${i}" class="empty" title="Save your current settings here">＋ Custom ${i + 1}</button>`).join("") +
-      `<span class="plbl">Built in</span>` + Object.entries(PRESETS).map(([k, v]) => `<button data-preset="${k}" class="${c.preset === k ? "on" : ""}" title="${esc(v.tip)}">${v.label}</button>`).join("") +
+      `<span class="plbl">Built in</span>` + Object.entries(PRESETS).map(([k, v]) => `<button data-preset="${k}" class="${c.preset === k ? "on" : ""}" title="${esc(v.tip)}">${v.label}</button>`).join("") + (c.mix ? `<button data-preset="mix" class="mine" title="Bring back the slider changes you had before you picked a preset">↩ My last sliders</button>` : "") +
       (cur ? `<div class="ubar">⭐ <input data-uname maxlength="24" value="${esc(cur.name)}" title="Rename this preset"><span class="${uSame(cur, c) ? "ok" : "chg"}">${uSame(cur, c) ? "✅ saved" : "changed since saved"}</span><button class="bb go" data-usave>💾 Save my settings into it</button><button class="bb" data-uclear title="Empty this slot">🗑</button></div>` : "");
     const sl = SLIDERS.map(([k, label, tip]) => `<label title="${esc(tip)}"><span>${label}</span><input type="range" min="0" max="10" step="1" data-w="${k}" value="${c.w[k]}"><b>${c.w[k]}</b></label>`).join("");
     el.innerHTML = `<div class="bh"><div class="xb-t"><h3>🧩 Lineup Builder</h3><div class="xb-sub">Drag men between spots, the bench and the batting order (or tap one, then another). It fills SmallBall's form below; nothing is saved until you press <b>Save</b>.</div></div>` +
-      `<button class="bb go" data-act="opt" title="Build the lineup and batting order with your settings">⚡ Optimize my way</button>` +
-      `<button class="bb" data-act="cust">⚙️ ${ST.open ? "Hide settings" : "My settings"}</button>` +
-      `<button class="bb pwb" data-act="posw" title="Tell ⚡ Optimize what matters at every position">🎚 Position weights</button>` +
-      (ST.snapshot ? `<button class="bb" data-act="undo" title="Put the form back the way it was before your changes">↺ Undo my changes</button>` : "") + "</div>" + liveBar + preBar +
+      (LC ? `<a class="bb go" href="#/lineupcard" title="Make the calls once and set every club with one press">🧢 ${LC.has() ? "My lineup card" : "Fill out my lineup card"}</a>` : "") +
+      `<button class="bb" data-act="cust" title="Your presets, sliders and position weights">⚙️ ${ST.open ? "Hide sliders" : "Sliders (advanced)"}</button>` +
+      (ST.snapshot ? `<button class="bb" data-act="undo" title="Put the form back the way it was before your changes">↺ Undo my changes</button>` : "") + "</div>" + liveBar + cardBar + preBar +
       savedRow(c, form) +
-      (ST.open ? `<div class="cust"><div class="presets">${pre}</div><div class="sl">${sl}</div>` + posWeights(c) + `<div class="rules">` +
+      (ST.open ? `<div class="cust"><div class="rules" style="margin:0 0 12px"><button class="bb go" data-act="opt" title="Build the lineup and batting order from these sliders">⚡ Build it from my sliders</button><span>Fills the form for this club. Nothing is saved until you press Save.</span></div><div class="presets">${pre}</div><div class="sl">${sl}</div>` + posWeights(c) + `<div class="rules">` +
         `<label>Batting order: <select data-order>${Object.entries(ORDERS).map(([k, v]) => `<option value="${k}"${c.order === k ? " selected" : ""}>${v}</option>`).join("")}</select></label>` +
         `<label><input type="checkbox" data-p9${c.p9 ? " checked" : ""}> Pitcher bats 9th</label>` +
         `<label><input type="checkbox" data-oo${c.orderOnly ? " checked" : ""}> Only change the batting order</label>` +
@@ -29605,6 +29631,15 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
     return s.dataset.slot != null ? { slot: Number(s.dataset.slot), node: s } : { ord: Number(s.dataset.ord), node: s };
   };
 
+  // 🧢 Puts this club back on the owner's lineup card and saves it (only ever from a press).
+  async function cardGo() {
+    const LC = window.__sbxLC, w = LC && LC.has() ? LC.want(String(ST.team), ST.prof) : null, sb = document.getElementById("lu-save");
+    if (!w || !sb) { msg("🧢 There's no lineup card for this club yet. Press 🧢 above to fill one out."); return; }
+    const was = readForm(ST.byName), rest = was.pos.filter((id) => id && !w.pos.includes(id)), to = { pos: [...w.pos, rest[0] || "", rest[1] || "", rest[2] || ""], order: w.order };
+    await change(to, "Your lineup card.");
+    if (!sameForm(to, readForm(ST.byName))) { msg("⚠️ Couldn't fill the whole card in. Check the form, then press <b>Save</b>."); return; }
+    ST.cardW = w; ST.snapshot = null; msg("🧢 Putting your card on and saving…"); sb.click();
+  }
   function wire() {
     const el = ST.el, team = ST.team;
     const c = () => cfg(team);
@@ -29614,12 +29649,14 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
       else if (a === "posw") { ST.open = true; ST.pwOpen = true; render(); setTimeout(() => { const x = el.querySelector("details.posw"); if (x) x.scrollIntoView({ behavior: "smooth", block: "center" }); }, 50); }
       else if (a === "pre") { const p = preGet(team); if (p) await change(p, "Back to your lineup from before training."); }
       else if (a === "ssave") { const sb = document.getElementById("lu-save"); if (sb) { msg("💾 Saving to SmallBall…"); sb.click(); } else msg("Couldn't find SmallBall's Save button. Scroll down and press it."); }
+      else if (a === "card") await cardGo();
+      else if (a === "cardkeep") { window.__sbxLC.adopt(String(team), { pos: ST.server.pos, order: ST.server.order }); render(); msg("🧢 Done. This lineup is your card for this club now."); }
       else if (a === "prekeep") { preClose(team); render(); msg("👍 Keeping the lineup as it is."); }
       else if (a === "undo" && ST.snapshot) { const s = ST.snapshot; await change(s, "Back to how it was."); ST.snapshot = null; ST.why = ""; render(); msg("↺ Back to how it was before your changes."); }
       else if (a === "opt") {
         const conf = c(), t = optimize({ ...ST.form, byId: ST.byId }, conf);
         ST.why = explain(t, conf);
-        await change(t, "Optimized with " + (PRESETS[conf.preset] ? PRESETS[conf.preset].label : "your settings") + ".");
+        await change(t, "Built with " + esc(cfgName(conf)) + ".");
       }
     }));
     el.querySelectorAll("[data-preset]").forEach((b) => (b.onclick = () => { applyPreset(team, b.dataset.preset); render(); }));
@@ -29718,10 +29755,9 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
     const outs = [...was].filter((id) => !FIELD.map((i) => t.pos[i]).includes(id)).map((id) => ST.byId.get(id).name);
     const lines = c.orderOnly ? [] : FIELD.map((i) => {
       const p = ST.byId.get(t.pos[i]);
-      return `<li><b>${POS[i]}</b> ${esc(p.name)}: ${POS[i] === "P" ? "pitching " + S(p, "pitch_skill") : `fit ${Math.round(DEF[POS[i]](p))} (${DEF_WHY[POS[i]]}), bat ${Math.round(offense(p, c.w))}`}</li>`;
+      return `<li><b>${POS[i]}</b> ${esc(p.name)}: ${POS[i] === "P" ? "pitching " + S(p, "pitch_skill") : `fit ${Math.round(defOf(p, POS[i], c.pw))} (${c.pw && c.pw[POS[i]] ? "your weights" : DEF_WHY[POS[i]]}), bat ${Math.round(offense(p, c.w))}`}</li>`;
     });
-    const name = PRESETS[c.preset] ? PRESETS[c.preset].label : "🎛️ Your custom mix";
-    return `<b>⚡ ${esc(name)}</b> · order: ${esc(ORDERS[c.order])}${c.p9 && c.order !== "keep" ? ", pitcher 9th" : ""}${c.locks.length ? ` · 🔒 ${c.locks.length} locked` : ""}` +
+    return `<b>⚡ ${esc(cfgName(c))}</b> · order: ${esc(ORDERS[c.order])}${c.p9 && c.order !== "keep" ? ", pitcher 9th" : ""}${c.locks.length ? ` · 🔒 ${c.locks.length} locked` : ""}` +
       (ins.length ? `<br>In: <b>${ins.map(esc).join(", ")}</b> · Out: ${outs.map(esc).join(", ")}` : c.orderOnly ? "" : "<br>Same nine men, maybe in new spots.") +
       (lines.length ? `<ul>${lines.join("")}</ul>` : "") + `<div style="opacity:.75;margin-top:4px">Bat = your mix of contact, batting skill, power and speed. Fit = glove, arm and speed for that position.</div>`;
   }
@@ -29748,7 +29784,8 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
       });
       const order = (prof.batting_order || []).map((k) => String((bySlot.get(Number(prof.field_pos[k])) || {}).player_id));
       const badOrder = order.length === expect.order.length && order.some((id, i) => id !== expect.order[i]);
-      ST.server = serverForm(prof); ST.prof = Object.assign(ST.prof || {}, { field_pos: prof.field_pos, batting_order: prof.batting_order });
+      ST.server = serverForm(prof); ST.prof = Object.assign(ST.prof || {}, { field_pos: prof.field_pos, batting_order: prof.batting_order, roster: prof.roster });
+      try { const LC = window.__sbxLC, w = ST.cardW; ST.cardW = null; if (LC) { if (w && LC.same(w, ST.server)) LC.commit(String(ST.team), w); LC.saw(String(ST.team), prof); } } catch (_) {}
       if (!diffs.length && !badOrder) { say("✅ <b>Saved in SmallBall.</b> Checked: your club now plays this exact lineup and batting order.", true); msg("✅ Saved in SmallBall."); }
       if (diffs.length || badOrder) say("🧩 ⚠️ SmallBall didn't keep everything:<br>" + diffs.concat(badOrder ? ["Batting order: SmallBall has " + order.map((id) => esc(nm(id))).join(", ")] : []).join("<br>") +
         "<br><span style=\"font-weight:400;opacity:.85\">Reload the page and try again, or set it with the dropdowns. Please screenshot this for slipnsliders.</span>", false);
@@ -29806,7 +29843,8 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
       try { sessionStorage.removeItem("sbx-lu-fix"); } catch (_) {}
       setTimeout(() => ST.el.scrollIntoView({ behavior: "smooth", block: "start" }), 300);
       const p = preGet(team), now = readForm(ST.byName);
-      if (fx.mode === "opt") { const conf = cfg(team), t = optimize({ ...now, byId: ST.byId }, conf); ST.why = explain(t, conf); await change(t, "Optimized with " + (PRESETS[conf.preset] ? PRESETS[conf.preset].label : "your settings") + "."); preClose(team); }
+      if (fx.mode === "opt") { const conf = cfg(team), t = optimize({ ...now, byId: ST.byId }, conf); ST.why = explain(t, conf); await change(t, "Built with " + esc(cfgName(conf)) + "."); preClose(team); }
+      else if (fx.mode === "card") { preClose(team); await cardGo(); }
       else if (fx.mode === "edit") { msg("🧩 Drag men around, or use ↩️ / ⚡ above. Press <b>Save</b> below when it looks right."); }
       else if (!p) msg("✅ Training done. There's no lineup from before training to put back (it's older than a day, or a man has left the club).");
       else if (sameForm(p, now)) { preClose(team); msg("✅ Training done. Your lineup is already the way it was before training."); }
@@ -29829,9 +29867,382 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
   setTimeout(mount, 500);
   // 🧩 For the Deluxe Trainer's Lineup tab (kit.js): the same Optimize, settings and form-filling, on any page's form.
   window.__sbxLB = { PRESETS, cfg, saveCfg, optimize, serverForm, statLine, posWeights, applyPreset, userPresets: uGet,
-    elf: ELF, d1: D1, fit: (p, n) => (n && DEF[n] ? Math.round(DEF[n](p)) : null), fitWhy: (n) => DEF_WHY[n] || "",
+    elf: ELF, d1: D1, explain, cfgName, fit: (p, n) => (n && DEF[n] ? Math.round(DEF[n](p)) : null), fitWhy: (n) => DEF_WHY[n] || "",
     hot: (team, id) => { try { const h = (((window.__sbxHot || {})[team] || {}).map || {})[id]; return h ? (h.tag === "hot" ? "🔥" : "🧊") : ""; } catch (_) { return ""; } },
     async applyTo(doc, target, byId) { const old = DOC; DOC = doc; try { await apply(target, { byId }); const byName = new Map([...byId.values()].map((p) => [String(p.name).trim(), { id: String(p.player_id) }])); return readForm(byName); } finally { DOC = old; } } };
+})();
+// SmallBall Club Kit: 🧢 LINEUP CARD (page #/lineupcard).
+// Benton, Dec 24: "Lineup optimizer should walk folks through setting up their presets and go away from making suggestions
+// for them. A few very simple preset starts but strongly suggest they step in and become manager. Have options for each park
+// and different ideas there. Make it very easy to have a 'set every line up with this preset' and it will be that forever."
+// The owner answers a few questions, picks men, signs the card and sets every club with one press. A card holds RULES (what
+// matters at each spot, the batting order, an idea per ballpark) plus the men picked by hand for a club, so one card works on
+// every club. Nothing here ever saves by itself: every save follows a press, goes through SmallBall's own lineup form and Save
+// button in a hidden copy of the club page (as the Deluxe Trainer's 🧩 Lineup does), and is checked against SmallBall after.
+// When training moves men, the kit says so and the owner puts them back with one press (Benton: "Build it, owner presses to fix").
+// Same file in the public and the private kit. kit.js gives it the page and a few helpers (window.__sbxLCK), builder.js the
+// form filling (window.__sbxLB). localStorage: sbx-lcard (the card), sbx-lcard-undo (the lineups before the last set).
+(() => {
+  const localStorage = (() => { let L = null; try { L = window.localStorage; } catch (_) {} return { getItem: (k) => L.getItem(k), removeItem: (k) => L.removeItem(k), setItem(k, v) { try { L.setItem(k, v); } catch (e) { if (!L.getItem("sbx-spare")) throw e; L.removeItem("sbx-spare"); L.setItem(k, v); } } }; })();
+  if (window.top !== window || window.__sbxLC) return;
+  try { if (JSON.parse(localStorage.getItem("sbx-features") || "{}").builder === false) return; } catch (_) {}
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const KEY = "sbx-lcard", UKEY = "sbx-lcard-undo";
+  const POS = ["1B", "2B", "SS", "3B", "LF", "CF", "RF", "P", "C"];   // the lineup form's order (the bench follows)
+  const INF = ["1B", "2B", "SS", "3B"], OUT = ["LF", "CF", "RF"], ALL8 = [...INF, ...OUT, "C"], CORN = ["1B", "3B", "LF", "RF"];
+  const T = { bat: "Bat", glove: "Glove", arm: "Arm", legs: "Legs", pitch: "Pitching" }, SH = { bat: "BAT", glove: "GLV", arm: "ARM", legs: "RUN", pitch: "PIT" };
+  const N = (p, k) => Number(p[k]) || 0;
+  const V = { bat: (p) => (N(p, "contact_odds") + N(p, "swing_skill") + N(p, "swing_power")) / 3, glove: (p) => N(p, "catch_skill"), arm: (p) => N(p, "pass_power"), legs: (p) => N(p, "run_speed"), pitch: (p) => N(p, "pitch_skill") };
+  const STYLE = [["bat", "We out-hit them", "Bats come first when a spot is close."], ["glove", "We don't give outs away", "Gloves come first when a spot is close."], ["legs", "We run all day", "Legs come first when a spot is close."], ["arm", "Nobody takes a base on us", "Arms come first when a spot is close."]];
+  const STARTS = [["bat", "Bats first"], ["glove", "Gloves first"], ["legs", "Legs first"]];
+  const ORD = [["hand", "I set it by hand", "Move every man yourself. Clubs you haven't done by hand start with the best bats."], ["bat", "Best bats first", "Your best hitters come up the most."], ["legs", "Fast men first", "Runners at the top, bats behind them."], ["turn", "Fast, then big", "Two runners, then your biggest bats, then the rest."]];
+  // Every ballpark: [id, name, runs a game, homers a game, ideas [title, words, what it changes]]. The numbers are public Real
+  // Stats, Seasons 485 and 486, clubs within a star of each other. Ideas change some spots (l) or the batting order (o).
+  const spots = (list, k) => Object.fromEntries(list.map((p) => [p, [k]]));
+  const PARKS = [
+    [4, "Homerun stadium", 25.8, 7.2, [["Swing for it", "Bats first at first, third, left and right", { l: spots(CORN, "bat") }], ["Shut the door", "Gloves first at every spot", { l: spots(ALL8, "glove") }], ["Runners on, then boom", "Two runners hit in front of your biggest bats", { o: "turn" }]]],
+    [12, "Ocean Park", 21.6, 6.3, [["Big bats by the beach", "Bats first in left and right", { l: spots(["LF", "RF"], "bat") }], ["Chase it down", "Legs first across the outfield", { l: spots(OUT, "legs") }], ["Send up the best", "Your best hitters bat the most", { o: "bat" }]]],
+    [13, "Centennial Field", 18.1, 5.2, [["Wait them out", "Best bats first in the order", { o: "bat" }], ["Save the legs", "Gloves first at every spot", { l: spots(ALL8, "glove") }], ["Clear the bases", "Your biggest bats behind two runners", { o: "turn" }]]],
+    [11, "Jurassic Park", 13.4, 0, [["Run wild", "Fast men first in the order", { o: "legs" }], ["Cover the ground", "Legs first across the outfield", { l: spots(OUT, "legs") }], ["Cut them off", "Arms first across the outfield", { l: spots(OUT, "arm") }]]],
+    [10, "Letterbox Park", 13.2, 0.3, [["Keep the line moving", "Best bats first in the order", { o: "bat" }], ["Tight infield", "Gloves first in the infield", { l: spots(INF, "glove") }], ["Take the extra base", "Fast men first in the order", { o: "legs" }]]],
+    [6, "Monster Park", 13, 0.1, [["Play the wall", "Arms first in the outfield", { l: spots(OUT, "arm") }], ["Off the wall", "Bats first at first, third, left and right", { l: spots(CORN, "bat") }], ["Leg it out", "Fast men first in the order", { o: "legs" }]]],
+    [2, "League field", 11.6, 0.4, [["Play it straight", "Gloves up the middle, bats at the corners", { l: { ...spots(["2B", "SS", "CF"], "glove"), ...spots(CORN, "bat") } }], ["Load up", "Bats first everywhere but pitcher and catcher", { l: spots([...INF, ...OUT], "bat") }], ["Pressure", "Fast men first in the order", { o: "legs" }]]],
+    [9, "Field of Dreams", 10.2, 0.7, [["Old-time ball", "Fast, then big in the order", { o: "turn" }], ["No free outs", "Gloves first in the infield", { l: spots(INF, "glove") }], ["One big swing", "Bats first at first, third, left and right", { l: spots(CORN, "bat") }]]],
+    [7, "BrickYard", 9.2, 0.2, [["Win it 2 to 1", "Gloves first at every spot", { l: spots(ALL8, "glove") }], ["Scratch one out", "Fast men first in the order", { o: "legs" }], ["Add a bat", "Bats first at first and third", { l: spots(["1B", "3B"], "bat") }]]],
+    [5, "World Park", 8.5, 0, [["Cover the ground", "Legs first across the outfield", { l: spots(OUT, "legs") }], ["Every run counts", "Fast, then big in the order", { o: "turn" }], ["Add a bat", "Bats first at first and third", { l: spots(["1B", "3B"], "bat") }]]],
+    [8, "Alice's Park", 7.3, 0.2, [["Win it 2 to 1", "Gloves first at every spot", { l: spots(ALL8, "glove") }], ["Go get one", "Bats first at first, third, left and right", { l: spots(CORN, "bat") }], ["Steal a run", "Fast men first in the order", { o: "legs" }]]],
+  ];
+  const parkOf = (id) => PARKS.find((p) => p[0] === +id), parkNm = (id) => (parkOf(id) || [0, "this park"])[1];
+
+  // ---------- the card ----------
+  const blank = () => ({ v: 1, name: "", starter: "", style: "", look: {}, ord: "", p9: true, men: {}, bat: {}, parks: {}, own: {}, clubs: {}, skip: {}, road: {}, rev: 1 });
+  function cardGet() { let c = null; try { c = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (_) {} const b = blank(); if (!c || typeof c !== "object") return b; for (const k of Object.keys(b)) if (c[k] == null || typeof c[k] !== typeof b[k]) c[k] = b[k]; return c; }
+  let C = cardGet();
+  function put() { try { localStorage.setItem(KEY, JSON.stringify(C)); return true; } catch (_) { return false; } }
+  const touch = () => { C.rev = Date.now(); put(); };   // a change to the card itself: clubs keep what they have until the next set
+  // the six calls that make it the owner's card (a borrowed start isn't one)
+  const calls = (c = C) => [c.style, Object.keys(c.look).length, Object.values(c.men).some((m) => Object.keys(m).length), c.ord, Object.keys(c.parks).length, c.name.trim()].map(Boolean);
+  const hasCard = (c = C) => !!c.starter || calls(c).slice(0, 5).some(Boolean);
+
+  // what a park's idea changes: {nm, l: {spot: [what matters]}, o: order}
+  function idea(c, pk) {
+    const v = c.parks[pk], P = parkOf(pk); if (v == null || !P) return null;
+    if (v === "own") { const w = c.own[pk] || {}, l = {}; if (w.inf) Object.assign(l, spots(INF, w.inf)); if (w.out) Object.assign(l, spots(OUT, w.out)); if (w.c) l.C = [w.c];
+      return { nm: (w.nm || "").trim() || "My own idea", l, o: w.o || "" }; }
+    const i = P[4][+v]; return i ? { nm: i[0], l: i[2].l || {}, o: i[2].o || "" } : null;
+  }
+
+  // ---------- filling out a lineup from the card ----------
+  // live: {pos: [9 ids], order: [9 ids]} as SmallBall has it. pk: a park id for its idea, or 0 for the regular card.
+  // A spot with a man picked by hand keeps him. A spot with a rule goes to the man who fits it best (the whole nine is weighed
+  // together). A spot with no rule keeps the man who is there unless a rule needs him somewhere else.
+  const WT = [4, 2, 1, 0.5];
+  function fill(c, team, roster, live, pk) {
+    const men = roster.map((p) => String(p.player_id)), by = new Map(roster.map((p) => [String(p.player_id), p])), it = pk ? idea(c, pk) : null, style = c.style || c.starter;
+    if (men.length < 9 || men.length > 16) return null;
+    const pick = {}, mine = c.men[team] || {}; for (const p of POS) if (mine[p] && by.has(String(mine[p])) && !(it && it.l[p])) pick[p] = String(mine[p]);
+    const pinned = new Set(Object.values(pick)), why = {};
+    const score = (id, p, i) => {
+      const m = by.get(id), here = live && live.pos[i] === id;
+      if (p === "P") return V.pitch(m) * 10 + (here ? 0.5 : 0);
+      const l = (it && it.l[p]) || (c.look[p] && c.look[p].length ? c.look[p] : style ? [style] : null), all = (V.bat(m) + V.glove(m) + V.arm(m) + V.legs(m)) / 16;
+      if (!l) return all / 4 + (here ? 30 : 0);
+      let a = 0, b = 0; l.forEach((k, n) => { a += V[k](m) * WT[n]; b += WT[n]; });
+      return a / b * 4 + all + (here ? 0.5 : 0);
+    };
+    let cur = new Map([[0, [0, []]]]);
+    POS.forEach((p, i) => { const nx = new Map();
+      for (const [mask, [v, a]] of cur) men.forEach((id, k) => {
+        if ((mask >> k) & 1 || (pick[p] ? pick[p] !== id : pinned.has(id))) return;
+        const key = mask | (1 << k), x = v + score(id, p, i), o = nx.get(key); if (!o || o[0] < x) nx.set(key, [x, [...a, id]]);
+      });
+      cur = nx; why[p] = pick[p] ? "you" : (it && it.l[p]) || (c.look[p] && c.look[p].length) || style || p === "P" ? "rule" : "stay";
+    });
+    let best = null; for (const v of cur.values()) if (!best || v[0] > best[0]) best = v; if (!best) return null;
+    const pos = best[1], P = pos[7], on = new Set(pos);
+    const hand = c.bat[team] && !(it && it.o) ? c.bat[team].map(String) : null, how = (it && it.o) || (c.ord && c.ord !== "hand" ? c.ord : hand || c.ord ? "bat" : "stay");
+    const desc = (k) => (a, b) => V[k](by.get(b)) - V[k](by.get(a)), keepIn = (seq) => { const left = pos.filter((id) => !seq.includes(id)).sort((a, b) => (a === P) - (b === P) || desc("bat")(a, b)); return seq.map((id) => (on.has(id) ? id : left.shift())).filter(Boolean).concat(left).slice(0, 9); };
+    let order;
+    if (hand) order = keepIn(hand);
+    else if (how === "stay" && live && live.order.length === 9) order = keepIn(live.order);
+    else {
+      const pool = pos.filter((id) => !(c.p9 && id === P));
+      if (how === "legs") pool.sort((a, b) => desc("legs")(a, b) || desc("bat")(a, b));
+      else if (how === "turn") { const r = [...pool].sort((a, b) => desc("legs")(a, b) || desc("bat")(a, b)), two = r.slice(0, 2); pool.splice(0, 9, ...two, ...r.slice(2).sort(desc("bat"))); }
+      else pool.sort(desc("bat"));
+      order = c.p9 ? [...pool, P] : pool;
+    }
+    return { pos, order, why };
+  }
+  const same = (a, b) => !!(a && b) && POS.every((_, i) => a.pos[i] === b.pos[i]) && a.order.length === b.order.length && a.order.every((x, i) => x === b.order[i]);
+  const nine = (f) => (f ? { pos: f.pos.slice(0, 9).map(String), order: f.order.map(String) } : null);
+  const liveOf = (prof) => { const LB = window.__sbxLB, f = LB && LB.serverForm(prof); return f && f.pos.every(Boolean) && f.order.length === 9 ? nine(f) : null; };
+  const here = (f, prof) => { const S = new Set((prof.roster || []).map((p) => String(p.player_id))); return f.pos.every((id) => S.has(id)); };
+  // the regular lineup the card wants for a club: what was signed, or a fresh fill when the card changed or a signed man left.
+  // Other clubs start games in your park, so the club's own park idea is part of its regular lineup.
+  function want(team, prof) {
+    const e = C.clubs[team]; if (e && e.rev === C.rev && e.form && here(e.form, prof)) return nine(e.form);
+    return fill(C, String(team), prof.roster || [], liveOf(prof), prof.home_park_id);
+  }
+  // on = plays the card · off = something moved since it was set · road = on a ballpark's card · edit = the card changed since · new = never set
+  function status(team, prof) {
+    const e = C.clubs[team], r = C.road[team], live = prof && liveOf(prof); if (!live) return "";
+    if (r && same(live, r.form)) return "road";
+    if (!e) return "new";
+    if (e.rev === C.rev) return same(live, e.form) ? "on" : "off";
+    return same(live, e.form) ? "edit" : "off";
+  }
+  function commit(team, form) { C = cardGet(); C.clubs[team] = { rev: C.rev, form: nine(form), at: Date.now() }; delete C.road[team]; put(); }
+  // "This is my card for this club": the lineup it has now becomes its card
+  function adopt(team, form) { const f = nine(form); C = cardGet(); C.men[team] = Object.fromEntries(POS.map((p, i) => [p, f.pos[i]])); C.bat[team] = f.order; C.clubs[team] = { rev: C.rev, form: f, at: Date.now() }; delete C.road[team]; put(); }
+
+  // ---------- reading clubs ----------
+  const kit = () => window.__sbxLCK || {};
+  const PR = {}, OFF = {};   // fresh profiles for the page · clubs seen off the card: team → "off" | "road"
+  function clubs() { const sel = document.getElementById("who-team"), L = sel ? [...sel.options].filter((o) => /^\d+$/.test(o.value)).map((o) => [o.value, o.textContent.replace(/\s*-[A-Za-z]{2,4}-\s*$/, "").trim()]) : []; return L.length ? L : Object.keys(PR).map((id) => [id, PR[id].name || "Club " + id]); }
+  const asleep = (id) => { try { return !!kit().isAsleep(id); } catch (_) { return false; } };
+  const cur = () => { const s = document.getElementById("who-team"); return s && /^\d+$/.test(s.value) ? s.value : ""; };
+  const nmOf = (id) => (PR[id] && PR[id].name) || (clubs().find((c) => c[0] === String(id)) || [0, "Club " + id])[1];
+  async function read(id) { const r = await fetch("/teams/" + encodeURIComponent(id) + "/profile", { credentials: "include", cache: "no-store" }); if (!r.ok) throw new Error("SmallBall said " + r.status); const d = await r.json(); if (!d || !Array.isArray(d.roster)) throw new Error("no roster"); PR[id] = d; saw(id, d); try { kit().fresh(id, d); } catch (_) {} return d; }
+  // kit.js calls this with every club page it reads, so noticing a moved man costs no extra reading
+  function saw(team, prof) { try { if (!prof || !prof.mine || (!C.clubs[team] && !C.road[team])) { delete OFF[team]; return; } const s = status(String(team), prof); if (s === "off" || (s === "road" && Date.now() - C.road[team].at > 30 * 6e4)) OFF[team] = s; else delete OFF[team]; } catch (_) {} }
+  const offList = () => Object.keys(OFF).filter((id) => !C.skip[id] && !asleep(id));
+
+  // ---------- saving through SmallBall's own form ----------
+  const RUN = { on: false, i: 0, n: 0, team: "", stop: false, res: {}, what: "", end: "" };
+  let FR = null;
+  const frEnd = () => { if (FR) { FR.remove(); FR = null; } };
+  async function frOpen(team, ids) {
+    const ready = () => { let d = null; try { d = FR.contentDocument; } catch (_) {} if (!d || !d.getElementById("lu-save") || d.querySelectorAll("#t-lineup ol.order li").length < 9) return null;
+      const s = [...Array(9)].map((_, i) => d.querySelector('#t-lineup select[data-pos="' + i + '"], select[data-pos="' + i + '"]')); if (s.some((x) => !x)) return null;
+      const has = new Set([...s[0].options].map((o) => o.value)); return ids.every((id) => has.has(id)) && s.every((x) => has.has(x.value)) && FR.contentWindow.location.hash === "#/team/" + team ? d : null; };
+    for (let go = 0; go < 2; go++) {
+      if (FR && !go) { try { FR.contentWindow.location.hash = "#/team/" + team; } catch (_) { frEnd(); } }
+      if (!FR || go) { frEnd(); FR = document.createElement("iframe"); FR.setAttribute("aria-hidden", "true"); FR.tabIndex = -1; FR.style.cssText = "position:fixed;left:-10000px;top:0;width:420px;height:900px;border:0;opacity:0;pointer-events:none"; FR.src = "/?sbxlu=2#/team/" + encodeURIComponent(team); document.body.appendChild(FR); }
+      for (let n = 0; n < 70; n++) { await sleep(250); const d = ready(); if (d) { await sleep(350); if (ready() === d) return d; } }
+    }
+    return null;
+  }
+  // Saves one club's lineup and asks SmallBall what it kept. Returns "" when it's right, else a plain sentence.
+  async function saveOne(team, form, prof) {
+    const LB = window.__sbxLB; if (!LB || !LB.applyTo) return "The Lineup Builder is off, so the kit can't fill the form.";
+    if (same(liveOf(prof), form)) return "";
+    const byId = new Map(prof.roster.map((p) => [String(p.player_id), p])), rest = prof.roster.map((p) => String(p.player_id)).filter((id) => !form.pos.includes(id));
+    if (!form.pos.every((id) => byId.has(id))) return "A man on this lineup has left the club.";
+    const doc = await frOpen(team, form.pos); if (!doc) return "Couldn't open this club's lineup form.";
+    const target = { pos: [...form.pos, rest[0] || "", rest[1] || "", rest[2] || ""], order: form.order.slice() };
+    let ok = false; for (let k = 0; k < 2 && !ok; k++) ok = same(nine(await LB.applyTo(doc, target, byId)), form);
+    if (!ok) return "SmallBall's form didn't take every man, so nothing was saved.";
+    doc.getElementById("lu-save").click();
+    for (let k = 0; k < 8; k++) { await sleep(900); let d = null; try { d = await read(team); } catch (_) { continue; } if (same(liveOf(d), form)) return ""; }
+    return "SmallBall didn't keep all of it. Open the club to see what it has.";
+  }
+  const hold = (e) => { e.preventDefault(); e.returnValue = ""; };
+  // jobs: [{team, form(prof) → the lineup, done(form, old)}]. One at a time; a club that fails keeps the lineup it had.
+  async function run(what, jobs) {
+    if (RUN.on || !jobs.length) return; Object.assign(RUN, { on: true, i: 0, n: jobs.length, stop: false, res: {}, what, end: "" }); addEventListener("beforeunload", hold);
+    try {
+      for (const j of jobs) { if (RUN.stop) break; RUN.team = j.team; draw();
+        let bad = ""; try { const prof = await read(j.team), old = liveOf(prof), f = j.form(prof); if (!f) bad = "Couldn't make a full nine from this club's men."; else { bad = await saveOne(j.team, f, prof); if (!bad) j.done(f, old); } } catch (e) { bad = "Couldn't reach SmallBall (" + (e.message || e) + ")."; }
+        RUN.res[j.team] = bad || "ok"; RUN.i++; try { saw(j.team, PR[j.team]); } catch (_) {} draw(); }
+    } finally { frEnd(); removeEventListener("beforeunload", hold); RUN.on = false; RUN.team = ""; const R = Object.values(RUN.res), good = R.filter((x) => x === "ok").length; RUN.end = R.length > good || RUN.stop ? good + " of " + RUN.n + " saved." + (R.length > good ? " The rest kept the lineup they had." : "") : ""; draw(); road(true); }
+  }
+  const undoGet = () => { try { const u = JSON.parse(localStorage.getItem(UKEY) || "null"); return u && u.clubs && Object.keys(u.clubs).length ? u : null; } catch (_) { return null; } };
+  function setClubs(ids) {
+    const U = { at: Date.now(), clubs: {} };
+    return run("set", ids.map((team) => ({ team, form: (prof) => want(team, prof), done: (f, old) => { if (old && !same(old, f)) { U.clubs[team] = { form: old, was: C.clubs[team] || null }; try { localStorage.setItem(UKEY, JSON.stringify(U)); } catch (_) {} } commit(team, f); } })));
+  }
+  function undo() { const U = undoGet(); if (!U) return; return run("undo", Object.keys(U.clubs).map((team) => ({ team, form: () => nine(U.clubs[team].form), done: () => { C = cardGet(); if (U.clubs[team].was) C.clubs[team] = U.clubs[team].was; else delete C.clubs[team]; put(); delete U.clubs[team]; try { localStorage.setItem(UKEY, JSON.stringify(U)); } catch (_) {} } }))); }
+  // a ballpark's card, for the game you're about to start
+  function roadSet(team, pk) { return run("road", [{ team, form: (prof) => fill(C, team, prof.roster, liveOf(prof), pk), done: (f, old) => { C = cardGet(); const r = C.road[team]; C.road[team] = { park: +pk, at: Date.now(), form: f, back: (r && r.back) || old }; put(); } }]); }
+  function roadBack(team) { const r = C.road[team]; return run("back", [{ team, form: (prof) => (C.clubs[team] ? want(team, prof) : r && here(r.back, prof) ? nine(r.back) : want(team, prof)), done: (f) => { if (C.clubs[team]) commit(team, f); else { C = cardGet(); delete C.road[team]; put(); } } }]); }
+
+  // ---------- the page ----------
+  const STEPS = ["Start", "Your style", "Who plays where", "Batting order", "Ballparks", "Sign and set"];
+  const XY = { P: [50, 58], C: [50, 90], "1B": [81, 58], "2B": [67, 38], SS: [33, 38], "3B": [19, 58], LF: [17, 17], CF: [50, 11], RF: [83, 17] };
+  const U = { s: -1, spot: "SS", team: "", root: null, load: 0, err: {}, say: "", ask: false };
+  const CSS = `
+#sbx-lcard :is(h2,h3,p,ul,ol,li,button,a,input,select,label,fieldset,legend,b,small,span,i,div,details,summary,img){all:revert;box-sizing:border-box;letter-spacing:normal;text-transform:none}
+#sbx-lcard{color:var(--ink,#e7ebf5);font:500 16px/1.45 var(--f-body,system-ui,sans-serif)}
+#sbx-lcard :is(h2,h3,p,ul,ol){margin:0;padding:0}#sbx-lcard h2{font:800 30px/1.1 var(--f-display,"Alfa Slab One",Georgia,serif);color:var(--ink,#fff)}#sbx-lcard h3{font:800 18px/1.25 var(--f-body,system-ui,sans-serif);color:var(--ink,#fff)}#sbx-lcard p{max-width:68ch}
+#sbx-lcard :is(button,input,select){font:inherit;color:inherit}#sbx-lcard :is(button,input,select,summary,a):focus-visible{outline:3px solid #facc15;outline-offset:2px}
+#sbx-lcard .lkc-dim{color:var(--ink-2,#b3bcd3)}
+#sbx-lcard .lkc-top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;background:var(--panel,#141c31);border:1px solid var(--line,#2b3654);border-radius:14px;padding:16px 18px}
+#sbx-lcard .lkc-sig{background:#fef9c3;color:#1b1300;border-radius:6px;padding:10px 14px;width:250px;max-width:100%}#sbx-lcard .lkc-sig b{display:block;font:800 21px/1.2 var(--f-display,"Alfa Slab One",Georgia,serif);overflow-wrap:anywhere}#sbx-lcard .lkc-sig small{font-size:14px;font-weight:600}
+#sbx-lcard .lkc-pips{display:flex;gap:4px;margin:6px 0 2px}#sbx-lcard .lkc-pips i{flex:1;height:8px;border-radius:2px;background:rgba(0,0,0,.16)}#sbx-lcard .lkc-pips i.lkc-on{background:#15803d}
+#sbx-lcard .lkc-nav{display:flex;gap:2px;overflow-x:auto;border-bottom:2px solid var(--line,#2b3654);margin:10px 0 18px}#sbx-lcard .lkc-nav button{flex:none;border:0;border-bottom:4px solid transparent;background:none;padding:11px 12px 9px;font-weight:700;color:var(--ink-2,#b3bcd3);cursor:pointer}#sbx-lcard .lkc-nav button[aria-current]{color:var(--ink,#fff);border-bottom-color:#facc15}
+#sbx-lcard .lkc-main>*+*{margin-top:16px}
+#sbx-lcard .lkc-go{background:#facc15;color:#1b1300;border:0;border-radius:8px;padding:12px 20px;font-weight:800;font-size:17px;min-height:46px;cursor:pointer;text-decoration:none;display:inline-block}
+#sbx-lcard .lkc-alt{background:none;border:2px solid var(--line,#2b3654);border-radius:8px;padding:9px 15px;font-weight:700;min-height:44px;cursor:pointer;text-decoration:none;display:inline-block}#sbx-lcard :is(.lkc-go,.lkc-alt):disabled{opacity:.5;cursor:default}
+#sbx-lcard .lkc-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#sbx-lcard .lkc-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+#sbx-lcard .lkc-pick{display:block;width:100%;text-align:left;background:var(--panel,#141c31);border:3px solid var(--line,#2b3654);border-radius:10px;padding:13px 15px;cursor:pointer}#sbx-lcard .lkc-pick b{display:block;font-size:18px;line-height:1.25}#sbx-lcard .lkc-pick span{color:var(--ink-2,#b3bcd3);font-size:15px}#sbx-lcard .lkc-pick[aria-pressed=true]{border-color:#facc15}
+#sbx-lcard .lkc-box{background:var(--panel,#141c31);border:1px solid var(--line,#2b3654);border-radius:12px;padding:14px 16px}#sbx-lcard .lkc-box>*+*{margin-top:8px}
+#sbx-lcard .lkc-hero{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:22px;border-color:#facc15}#sbx-lcard .lkc-hero p{max-width:46ch;margin-top:6px}
+#sbx-lcard .lkc-two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}#sbx-lcard .lkc-two>*{min-width:0}@media (max-width:820px){#sbx-lcard .lkc-two{grid-template-columns:minmax(0,1fr)}}
+#sbx-lcard .lkc-fld{position:relative;aspect-ratio:1/.94;border-radius:12px;overflow:hidden;background:#1f5a2a}#sbx-lcard .lkc-fld svg{position:absolute;inset:0;width:100%;height:100%}
+#sbx-lcard .lkc-sp{position:absolute;transform:translate(-50%,-50%);width:26%;min-height:46px;border:2px solid #fff;border-radius:7px;background:#111a2e;color:#fff;padding:4px 3px;font-size:14px;line-height:1.15;text-align:center;cursor:pointer}#sbx-lcard .lkc-sp b{display:block;color:#fde68a}#sbx-lcard .lkc-sp span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}#sbx-lcard .lkc-sp.lkc-auto{border-style:dashed}#sbx-lcard .lkc-sp.lkc-auto span{font-weight:500}#sbx-lcard .lkc-sp.lkc-on{background:#facc15;color:#1b1300;border-color:#1b1300}#sbx-lcard .lkc-sp.lkc-on b{color:#1b1300}
+#sbx-lcard .lkc-chips{display:flex;flex-wrap:wrap;gap:8px}#sbx-lcard .lkc-chips button[aria-pressed=true]{background:#facc15;border-color:#facc15;color:#1b1300}
+#sbx-lcard .lkc-men{list-style:none;border-top:1px solid var(--line,#2b3654);max-height:440px;overflow:auto}#sbx-lcard .lkc-men li{list-style:none}
+#sbx-lcard .lkc-men button{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,42px);gap:4px;align-items:center;width:100%;min-height:46px;padding:6px;border:0;border-bottom:1px solid var(--line,#2b3654);background:none;text-align:left;cursor:pointer}#sbx-lcard .lkc-men button[aria-pressed=true]{box-shadow:inset 0 0 0 3px #facc15}#sbx-lcard .lkc-men small{font-size:14px;color:var(--ink-2,#b3bcd3)}
+#sbx-lcard .lkc-men i{font-style:normal;font-weight:800;text-align:center;line-height:1.1;padding:3px 0;border-radius:5px}#sbx-lcard .lkc-men i small{display:block;font-size:12px;font-weight:600}#sbx-lcard .lkc-men i.lkc-k{background:#facc15;color:#1b1300}#sbx-lcard .lkc-men i.lkc-k small{color:#1b1300}
+#sbx-lcard .lkc-bat{list-style:none}#sbx-lcard .lkc-bat li{list-style:none;display:grid;grid-template-columns:28px minmax(0,1fr) 44px 44px;gap:6px;align-items:center;border-bottom:1px solid var(--line,#2b3654);padding:5px 0}#sbx-lcard .lkc-bat li>b{font-size:18px}#sbx-lcard .lkc-bat button{border:2px solid var(--line,#2b3654);background:none;border-radius:7px;min-height:40px;font-weight:800;cursor:pointer}#sbx-lcard .lkc-bat button:disabled{opacity:.35}
+#sbx-lcard .lkc-parks{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));align-items:start}#sbx-lcard .lkc-park{background:var(--panel,#141c31);border:1px solid var(--line,#2b3654);border-radius:12px;overflow:hidden}#sbx-lcard .lkc-park img{display:block;width:100%;aspect-ratio:16/8;object-fit:cover;background:#1f5a2a}#sbx-lcard .lkc-park>div{padding:12px 14px 14px}
+#sbx-lcard fieldset{border:0;padding:0;margin:8px 0 0;min-width:0}#sbx-lcard .lkc-opt{display:flex;gap:10px;align-items:flex-start;padding:7px 0;line-height:1.3;cursor:pointer}#sbx-lcard .lkc-opt input{flex:none;width:20px;height:20px;margin:0;accent-color:#facc15}#sbx-lcard .lkc-opt small{display:block;font-size:14px;color:var(--ink-2,#b3bcd3)}
+#sbx-lcard .lkc-own{display:grid;gap:8px;margin-top:6px}#sbx-lcard .lkc-own label{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;align-items:center}
+#sbx-lcard :is(input[type=text],select){background:var(--panel-2,#1b2540);color:var(--ink,#e7ebf5);border:2px solid var(--line,#2b3654);border-radius:8px;padding:8px 10px;min-height:42px;width:100%;max-width:330px}
+#sbx-lcard .lkc-club{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:4px 12px;align-items:center;border-bottom:1px solid var(--line,#2b3654);padding:10px 0}#sbx-lcard .lkc-club>input{width:22px;height:22px;margin:0;accent-color:#facc15}#sbx-lcard .lkc-club label{cursor:pointer}#sbx-lcard .lkc-club details{grid-column:2/-1;font-size:15px;color:var(--ink-2,#b3bcd3)}#sbx-lcard .lkc-club summary{cursor:pointer}#sbx-lcard .lkc-club .lkc-bad{grid-column:2/-1}
+#sbx-lcard .lkc-st{font-weight:800;text-align:right}#sbx-lcard .lkc-good{color:#4ade80}#sbx-lcard .lkc-bad{color:#f87171}html.sbx-lt #sbx-lcard .lkc-good{color:#15803d}html.sbx-lt #sbx-lcard .lkc-bad{color:#b91c1c}
+#sbx-lcard .lkc-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;border-top:2px solid var(--line,#2b3654);padding-top:16px}
+#sbx-lcroad{box-sizing:border-box;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:10px 0;padding:12px 14px;border-radius:12px;border:2px solid #facc15;background:var(--panel,#141c31);color:var(--ink,#e7ebf5);font:500 16px/1.4 var(--f-body,system-ui,sans-serif);text-align:left}#sbx-lcroad>span{flex:1 1 260px;min-width:0}#sbx-lcroad small{display:block;font-size:14px;color:var(--ink-2,#b3bcd3)}
+#sbx-lcroad button{all:unset;box-sizing:border-box;background:#facc15;color:#1b1300;border-radius:8px;padding:10px 16px;font-weight:800;cursor:pointer}#sbx-lcroad button:disabled{opacity:.6;cursor:default}#sbx-lcroad button:focus-visible{outline:3px solid #fff;outline-offset:2px}`;
+  const css = () => { if (!document.getElementById("sbx-lcard-css")) { const s = document.createElement("style"); s.id = "sbx-lcard-css"; s.textContent = CSS; document.head.appendChild(s); } };
+  const press = (on, act) => ' aria-pressed="' + !!on + '" data-lkc="' + act + '"';
+  const pl = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+  const team = () => { const L = clubs().map((c) => c[0]); if (!L.includes(U.team)) U.team = L.includes(cur()) ? cur() : L.find((id) => !asleep(id)) || L[0] || ""; return U.team; };
+  const clubSel = (words) => { const L = clubs(), t = team(); return L.length < 2 ? "" : '<label class="lkc-row"><b>' + words + '</b><select data-lkcteam>' + L.map(([id, n]) => '<option value="' + id + '"' + (id === t ? " selected" : "") + ">" + esc(n) + "</option>").join("") + "</select></label>"; };
+  const grpOf = (p) => (INF.includes(p) ? ["infield", INF] : OUT.includes(p) ? ["outfield", OUT] : null);
+  const wait = (t) => '<div class="lkc-box"><p>' + (U.err[t] ? "Couldn't read this club. " + esc(U.err[t]) + '</p><p><button type="button" class="lkc-alt" data-lkc="reload">Try again</button>' : t ? "Reading your men…" : "Sign in to SmallBall and your clubs show up here.") + "</p></div>";
+  const nowTx = (f, by) => POS.map((p, i) => "<b>" + p + "</b> " + esc((by.get(f.pos[i]) || {}).name || "?")).join(", ");
+
+  const VIEW = [
+    () => { const L = clubs().filter((c) => !asleep(c[0])), got = L.filter((c) => PR[c[0]]).length;
+      return '<div class="lkc-box lkc-hero"><div><h2>You\'re the manager.</h2><p>Answer a few questions, pick your men and sign the card. Nobody knows your clubs better than you do.</p></div><button type="button" class="lkc-go" data-lkc="step:1">Fill out my own card</button></div>' +
+      '<h3>Already happy with your lineups?</h3><button type="button" class="lkc-pick"' + (got && got === L.length ? "" : " disabled") + ' data-lkc="adopt"><b>Make the lineups my clubs have now my card</b><span>' + (L.length && got < L.length ? "Reading your clubs, " + got + " of " + L.length + "…" : "Every club keeps its own men and order. When training moves someone, one press puts them back.") + "</span></button>" +
+      '<h3>Or borrow a start and make it yours</h3><div class="lkc-grid">' + STARTS.map(([k, n]) => '<button type="button" class="lkc-pick"' + press(C.starter === k, "starter:" + k) + "><b>" + n + "</b><span>One rule and nothing else. The rest is up to you.</span></button>").join("") + "</div>" +
+      '<p class="lkc-dim">A borrowed start says "No manager yet" on the card until you make a call of your own.</p>'; },
+    () => "<h2>How do your clubs win?</h2><p>This settles it when a spot is close. You can say something different for any position next.</p>" + '<div class="lkc-grid">' + STYLE.map(([k, n, d]) => '<button type="button" class="lkc-pick"' + press(C.style === k, "style:" + k) + "><b>" + esc(n) + "</b><span>" + d + "</span></button>").join("") + "</div>",
+    () => { const t = team(), prof = PR[t], head = "<h2>Who plays where?</h2>" + clubSel("Picking men for"); if (!prof || !liveOf(prof)) return head + wait(t);
+      const by = new Map(prof.roster.map((p) => [String(p.player_id), p])), f = fill(C, t, prof.roster, liveOf(prof), 0), mine = C.men[t] || {}, p = U.spot, isP = p === "P", l = C.look[p] || [], hi = isP ? ["pitch"] : l.length ? l : C.style || C.starter ? [C.style || C.starter] : [];
+      if (!f) return head + '<div class="lkc-box"><p>This club doesn\'t have nine men to play yet.</p></div>';
+      const cols = isP ? ["pitch", "glove", "arm", "bat"] : ["bat", "glove", "arm", "legs"], sc = (m) => hi.reduce((a, k, i) => a + V[k](m) * WT[i], 0), men = [...prof.roster]; if (hi.length) men.sort((a, b) => sc(b) - sc(a));
+      const g = grpOf(p), picked = POS.filter((x) => mine[x] && by.has(String(mine[x]))).length, others = Object.keys(C.men).filter((id) => id !== t && C.men[id][p]).length;
+      return head + '<div class="lkc-two"><div><div class="lkc-fld"><svg viewBox="0 0 100 94" preserveAspectRatio="none" aria-hidden="true"><path d="M50 92 L-6 36 Q50 -26 106 36Z" fill="#166534"/><path d="M-6 36 Q50 -26 106 36" fill="none" stroke="#b45309" stroke-width="2.5"/><path d="M50 88 L82 56 Q50 23 18 56Z" fill="#b45309"/><path d="M50 81 L72 58 L50 36 L28 58Z" fill="#166534"/><path d="M50 88 L2 40M50 88 L98 40" stroke="#fff" stroke-width=".5"/></svg>' +
+        POS.map((x, i) => '<button type="button" class="lkc-sp' + (x === p ? " lkc-on" : "") + (f.why[x] === "you" ? "" : " lkc-auto") + '" style="left:' + XY[x][0] + "%;top:" + XY[x][1] + '%" data-lkc="spot:' + x + '" aria-label="' + x + ", " + esc(by.get(f.pos[i]).name) + ", " + (f.why[x] === "you" ? "your pick" : f.why[x] === "rule" ? "by your rule" : "there now") + '"><b>' + x + "</b><span>" + esc(by.get(f.pos[i]).name) + "</span></button>").join("") + "</div>" +
+        '<p class="lkc-dim" style="margin-top:8px">Tap a spot, then a man. Solid box: your pick (' + picked + " of 9). Dashed: " + (C.style || C.starter || Object.keys(C.look).length ? "by your rule, or the man who's there now." : "the man who's there now.") + (picked ? ' <button type="button" class="lkc-alt" data-lkc="unpick">Clear my picks</button>' : "") + "</p></div><div>" +
+        "<h3>" + (isP ? "Your pitcher" : "What do you want at " + p + "?") + "</h3>" + (isP ? '<p class="lkc-dim" style="margin:6px 0 10px">Your men, best Pitching first.</p>' :
+          '<div class="lkc-chips" style="margin:8px 0">' + ["bat", "glove", "arm", "legs"].map((k) => { const i = l.indexOf(k); return '<button type="button" class="lkc-alt"' + press(i >= 0, "look:" + k) + ">" + (i >= 0 ? i + 1 + ". " : "") + T[k] + "</button>"; }).join("") + (g && l.length ? '<button type="button" class="lkc-alt" data-lkc="same">Same for the whole ' + g[0] + "</button>" : "") + '</div><p class="lkc-dim" style="margin-bottom:8px">' + (l.length ? "Every club follows this at " + p + ". Below, your men sorted by your answer. You make the pick." : hi.length ? "Sorted by your style. Tap what matters most at this spot to change it." : "Tap what matters most to you and the men sort themselves.") + "</p>") +
+        (others ? '<p class="lkc-dim" style="margin-bottom:8px">' + pl(others, "other club") + " keep" + (others === 1 ? "s" : "") + " the man you picked at " + p + '. <button type="button" class="lkc-alt" data-lkc="rulep">Use the rule there instead</button></p>' : "") +
+        '<ul class="lkc-men">' + men.map((m) => { const id = String(m.player_id), at = POS[f.pos.indexOf(id)]; return '<li><button type="button"' + press(String(mine[p] || "") === id, "man:" + id) + "><span><b>" + esc(m.name) + "</b>" + (at ? " <small>at " + at + "</small>" : " <small>bench</small>") + "</span>" + cols.map((k) => '<i class="' + (hi.includes(k) ? "lkc-k" : "") + '"><small>' + SH[k] + "</small>" + Math.floor(V[k](m)) + "</i>").join("") + "</button></li>"; }).join("") + "</ul></div></div>"; },
+    () => { const t = team(), prof = PR[t], head = "<h2>Who hits when?</h2>"; const f = prof && liveOf(prof) ? fill(C, t, prof.roster, liveOf(prof), 0) : null, by = f && new Map(prof.roster.map((p) => [String(p.player_id), p])), on = C.bat[t] ? "hand" : C.ord;
+      return head + '<div class="lkc-two"><div class="lkc-main">' + ORD.map(([k, n, d]) => '<button type="button" class="lkc-pick"' + press(on === k, "ord:" + k) + "><b>" + n + "</b><span>" + d + "</span></button>").join("") + '<label class="lkc-opt"><input type="checkbox" data-lkcp9' + (C.p9 ? " checked" : "") + "><span>My pitcher bats ninth</span></label></div><div>" + clubSel("Order for") +
+        (f ? '<ol class="lkc-bat">' + f.order.map((id, i) => { const m = by.get(id); return "<li><b>" + (i + 1) + "</b><span><b>" + esc(m.name) + '</b> <span class="lkc-dim">' + POS[f.pos.indexOf(id)] + ", bat " + Math.floor(V.bat(m)) + ", run " + Math.floor(V.legs(m)) + '</span></span><button type="button" aria-label="Move ' + esc(m.name) + ' up" data-lkc="up:' + i + '"' + (i ? "" : " disabled") + '>▲</button><button type="button" aria-label="Move ' + esc(m.name) + ' down" data-lkc="dn:' + i + '"' + (i < 8 ? "" : " disabled") + ">▼</button></li>"; }).join("") + "</ol>" : wait(t)) + "</div></div>"; },
+    () => { const homes = {}; clubs().forEach(([id]) => { const h = PR[id] && PR[id].home_park_id; if (h) homes[h] = (homes[h] || 0) + 1; }); const o = (v, a, w) => '<option value="' + v + '"' + ((w || "") === v ? " selected" : "") + ">" + a + "</option>";
+      return "<h2>What changes at each park?</h2><p>When you start a game you play in the other club's park, so you know where you'll be. Pick an idea for a park, make your own, or leave it on your regular card. Before you press Play on that club's page, the kit asks if you want that park's card.</p>" + '<div class="lkc-parks">' + PARKS.map(([id, n, r, h, L]) => { const v = C.parks[id], w = C.own[id] || {};
+        return '<div class="lkc-park"><img loading="lazy" src="/parks/' + id + '/art.jpg" alt=""><div><h3>' + esc(n) + '</h3><p class="lkc-dim">' + r.toFixed(1) + " runs and " + h.toFixed(1) + " homers a game</p>" + (homes[id] ? "<p><b>🏠 Home of " + pl(homes[id], "club") + " of yours.</b> Your idea here is their everyday lineup.</p>" : "") +
+          "<fieldset><legend><b>My card here</b></legend>" + [["", "My regular card", ""], ...L.map((x, i) => [String(i), x[0], x[1]]), ["own", "My own idea", "Say what changes here"]].map(([k, a, d]) => '<label class="lkc-opt"><input type="radio" name="lkcpk' + id + '" data-lkcpk="' + id + '" value="' + k + '"' + ((v == null ? "" : v) === k ? " checked" : "") + "><span><b>" + esc(a) + "</b>" + (d ? "<small>" + esc(d) + "</small>" : "") + "</span></label>").join("") +
+          (v === "own" ? '<div class="lkc-own"><label>Name it<input type="text" maxlength="24" data-lkcown="' + id + ':nm" value="' + esc(w.nm || "") + '" placeholder="My own idea"></label>' + [["inf", "Infield"], ["out", "Outfield"], ["c", "Catcher"]].map(([k, a]) => "<label>" + a + '<select data-lkcown="' + id + ":" + k + '">' + o("", "My regular card", w[k]) + ["bat", "glove", "arm", "legs"].map((x) => o(x, T[x] + " first", w[k])).join("") + "</select></label>").join("") + '<label>Batting order<select data-lkcown="' + id + ':o">' + o("", "My regular card", w.o) + ORD.slice(1).map((x) => o(x[0], x[1], w.o)).join("") + "</select></label></div>" : "") + "</fieldset></div></div>"; }).join("") + "</div>" + '<p class="lkc-dim">Runs and homers are from Real Stats, Seasons 485 and 486, games between clubs within a star of each other. Centennial Field is Season 486 only.</p>'; },
+    () => { const L = clubs(), rows = L.map(([id, n]) => { const prof = PR[id], live = prof && liveOf(prof), st = live ? status(id, prof) : "", w = live && hasCard() ? want(id, prof) : null, skip = C.skip[id] != null ? C.skip[id] : asleep(id), res = RUN.res[id], on = !skip;
+        const ch = w && live ? POS.filter((_, i) => w.pos[i] !== live.pos[i]) : [], by = prof && new Map(prof.roster.map((p) => [String(p.player_id), p])), ord = w && live && w.order.some((x, i) => x !== live.order[i]), todo = on && w && (!same(w, live) || (st !== "on"));
+        const tx = RUN.on && RUN.team === id ? "Saving…" : !on ? "Left alone" : U.err[id] ? "Couldn't read it" : !prof ? "Reading…" : !w ? "" : st === "on" ? "On your card" : st === "off" ? "Off your card" : st === "road" ? parkNm(C.road[id].park) + " card" : "Ready";
+        const say = !on ? "Keeps the lineup it has." : !w ? "" : !ch.length && !ord ? "Already has this lineup." : (ch.length ? pl(ch.length, "spot") + (ch.length === 1 ? " changes" : " change") : "Same nine") + (ord ? ", new batting order" : "") + ".";
+        return { id, on, todo, st, html: '<div class="lkc-club"><input type="checkbox" id="lkcc' + id + '" data-lkcskip="' + id + '"' + (on ? " checked" : "") + (RUN.on ? " disabled" : "") + '><label for="lkcc' + id + '"><b>' + esc(n) + "</b>" + (asleep(id) ? ' <span class="lkc-dim">retired or hidden</span>' : "") + '</label><span class="lkc-st' + (tx === "On your card" ? " lkc-good" : tx === "Off your card" ? " lkc-bad" : "") + '">' + esc(tx) + "</span>" +
+          (on && w ? "<details><summary>" + say + "</summary><p>" + nowTx(w, by) + "</p><p>Batting: " + w.order.map((x, i) => i + 1 + ". " + esc((by.get(x) || {}).name || "?")).join(", ") + "</p>" + (ch.length ? "<p>Now: " + ch.map((p) => p + " " + esc((by.get(live.pos[POS.indexOf(p)]) || {}).name || "?")).join(", ") + "</p>" : "") + "</details>" : say ? '<span class="lkc-dim" style="grid-column:2/-1">' + say + "</span>" : "") + (res && res !== "ok" ? '<span class="lkc-bad">' + esc(res) + "</span>" : "") + "</div>" }; });
+      const todo = rows.filter((r) => r.todo), off = todo.filter((r) => r.st === "off" && C.clubs[r.id].rev === C.rev), back = todo.length && off.length + todo.filter((r) => r.st === "road").length === todo.length, reading = L.some(([id]) => !PR[id] && !U.err[id]), signed = Object.keys(C.clubs).length, UN = undoGet(), rule = C.style || C.starter || Object.keys(C.look).length, n = todo.length;
+      if (!hasCard()) return "<h2>Sign it and set your clubs</h2>" + '<div class="lkc-box"><p>Your card is blank. Make a call or two first and this is where every club gets it.</p><p><button type="button" class="lkc-go" data-lkc="step:0">Fill out my card</button></p></div>';
+      return "<h2>" + (signed ? "Your clubs" : "Sign it and set your clubs") + "</h2>" + '<label class="lkc-row"><b>Name your card</b><input type="text" maxlength="24" data-lkcname value="' + esc(C.name) + '" placeholder="Glove and a prayer"></label>' +
+        (back && !RUN.on ? '<div class="lkc-box"><h3>' + pl(n, "club") + (n === 1 ? " is" : " are") + " off your card</h3><p>Men moved since you set it, most likely in training. Your card hasn't changed.</p></div>" : "") +
+        "<div>" + rows.map((r) => r.html).join("") + "</div>" + '<div class="lkc-row">' +
+        (RUN.on ? '<b role="status">Saving to SmallBall: ' + RUN.i + " of " + RUN.n + ' done. Keep this page open.</b><button type="button" class="lkc-alt" data-lkc="stop"' + (RUN.stop ? " disabled" : "") + ">Stop after this one</button>" :
+          n ? '<button type="button" class="lkc-go" data-lkc="set"' + (reading ? " disabled" : "") + ">" + (reading ? "Reading your clubs…" : back ? "Put " + (n === 1 ? "it" : "them") + " back on my card" : "Set " + (n === L.length && n > 1 ? "every club" : pl(n, "club")) + " with this card") + '</button><span class="lkc-dim">Saves ' + pl(n, "lineup") + " to SmallBall. You can undo it after.</span>" : reading ? '<span class="lkc-dim">Reading your clubs…</span>' : '<b class="lkc-good" role="status">Every club you checked is on your card.</b>') + "</div>" +
+        (RUN.end && !RUN.on ? '<p role="status"><b>' + esc(RUN.end) + "</b></p>" : "") +
+        (signed && !RUN.on ? '<div class="lkc-box"><p><b>This is your card from now on.</b> It stays on ' + pl(signed, "club") + " until you change it. If training moves a man, the kit tells you and you put him back with one press. A new club gets the card when you set it here.</p>" + '<div class="lkc-row">' + (rule && !n ? '<button type="button" class="lkc-alt" data-lkc="again">Pick again with today\'s skills</button>' : "") + (UN ? '<button type="button" class="lkc-alt" data-lkc="undo">Undo the last set (' + pl(Object.keys(UN.clubs).length, "club") + ")</button>" : "") + "</div></div>" : "") +
+        (U.ask ? '<div class="lkc-box"><p><b>Start over with a blank card?</b> Your clubs keep the lineups they have.</p><div class="lkc-row"><button type="button" class="lkc-alt" data-lkc="wipe">Yes, start over</button><button type="button" class="lkc-alt" data-lkc="ask">Keep my card</button></div></div>' : RUN.on ? "" : '<p><button type="button" class="lkc-alt" data-lkc="ask">Start over with a blank card</button></p>'); },
+  ];
+
+  function draw(top) {
+    const R = U.root; if (!R || !R.isConnected) return; const c = calls(), n = c.filter(Boolean).length, s = U.s;
+    const act = document.activeElement, sel = act && R.contains(act) ? (act.dataset.lkc ? '[data-lkc="' + act.dataset.lkc + '"]' : act.dataset.lkcname != null ? "[data-lkcname]" : act.dataset.lkcown ? '[data-lkcown="' + act.dataset.lkcown + '"]' : act.dataset.lkcpk ? '[data-lkcpk="' + act.dataset.lkcpk + '"][value="' + act.value + '"]' : act.id ? "#" + act.id : act.dataset.lkcteam != null ? "[data-lkcteam]" : "") : "", caret = act && act.type === "text" ? act.selectionStart : null;
+    const ml = R.querySelector(".lkc-men"), my = ml && !top ? ml.scrollTop : 0, nx = (R.querySelector(".lkc-nav") || {}).scrollLeft || 0, open = [...R.querySelectorAll("details[open]")].map((d) => d.closest(".lkc-club").querySelector("input").id);
+    R.innerHTML = '<div class="lkc-top"><div><h2>🧢 Lineup card</h2><p class="lkc-dim">Your calls, on every club you own.</p></div><div class="lkc-sig"><small>' + (n ? "Manager" : "No manager yet") + "</small><b>" + (n ? esc(C.name.trim() || "Your card") : C.starter ? "Borrowed start" : "Blank card") + '</b><div class="lkc-pips">' + c.map((x) => '<i class="' + (x ? "lkc-on" : "") + '"></i>').join("") + "</div><small>" + n + " of 6 calls are yours</small></div></div>" +
+      '<div class="lkc-nav" role="group" aria-label="Steps">' + STEPS.map((t, i) => '<button type="button" data-lkc="step:' + i + '"' + (i === s ? ' aria-current="step"' : "") + ">" + t + "</button>").join("") + '</div><div class="lkc-main">' + VIEW[s]() +
+      (s ? '<div class="lkc-foot"><button type="button" class="lkc-alt" data-lkc="step:' + (s - 1) + '">Back</button>' + (s < 5 ? '<button type="button" class="lkc-go" data-lkc="step:' + (s + 1) + '">Next: ' + STEPS[s + 1].toLowerCase() + "</button>" : "") + "</div>" : "") + "</div>";
+    const m2 = R.querySelector(".lkc-men"); if (m2) m2.scrollTop = my; const nv = R.querySelector(".lkc-nav"); nv.scrollLeft = nx; open.forEach((id) => { const d = document.getElementById(id), x = d && d.parentElement.querySelector("details"); if (x) x.open = true; });
+    if (top) { const a = nv.querySelector("[aria-current]"); if (a) nv.scrollLeft = a.offsetLeft - nv.offsetLeft - 40; const y = R.getBoundingClientRect().top; if (y < 0) window.scrollTo({ top: Math.max(0, y + window.scrollY - 12) }); }
+    else if (sel) { let f = null; try { f = R.querySelector(sel); } catch (_) {} if (f) { f.focus({ preventScroll: true }); if (caret != null && f.setSelectionRange) try { f.setSelectionRange(caret, caret); } catch (_) {} } }
+  }
+  const ACT = {
+    step: (v) => { U.s = +v; U.ask = false; draw(true); return 1; },
+    starter: (v) => { C.starter = C.starter === v ? "" : v; touch(); if (C.starter) return ACT.step(1); },
+    style: (v) => { C.style = C.style === v ? "" : v; touch(); },
+    spot: (v) => { U.spot = v; const l = U.root.querySelector(".lkc-men"); if (l) l.scrollTop = 0; },
+    look: (v) => { const l = [...(C.look[U.spot] || [])], i = l.indexOf(v); if (i >= 0) l.splice(i, 1); else l.push(v); if (l.length) C.look[U.spot] = l; else delete C.look[U.spot]; touch(); },
+    same: () => { const g = grpOf(U.spot); if (g) g[1].forEach((p) => { C.look[p] = [...(C.look[U.spot] || [])]; }); touch(); },
+    man: (id) => { const m = (C.men[U.team] = C.men[U.team] || {}), p = U.spot, was = POS.find((x) => String(m[x] || "") === id), old = m[p]; if (was === p) delete m[p]; else { if (was) { if (old) m[was] = old; else delete m[was]; } m[p] = id; } if (!Object.keys(m).length) delete C.men[U.team]; touch(); },
+    unpick: () => { delete C.men[U.team]; touch(); },
+    rulep: () => { for (const id of Object.keys(C.men)) if (id !== U.team) { delete C.men[id][U.spot]; if (!Object.keys(C.men[id]).length) delete C.men[id]; } touch(); },
+    ord: (v) => { if (v === "hand") { const o = orderNow(); if (o) C.bat[U.team] = o; } else C.bat = {}; C.ord = v; touch(); },
+    move: (i, d) => { const o = orderNow(); if (!o) return; [o[i], o[i + d]] = [o[i + d], o[i]]; C.bat[U.team] = o; if (!C.ord) C.ord = "hand"; touch(); },
+    up: (v) => ACT.move(+v, -1), dn: (v) => ACT.move(+v, 1),
+    adopt: () => { clubs().forEach(([id]) => { const f = PR[id] && !asleep(id) && liveOf(PR[id]); if (f) adopt(id, f); }); C.ord = C.ord || "hand"; put(); return ACT.step(5); },
+    set: () => { const ids = clubs().map((c) => c[0]).filter((id) => !(C.skip[id] != null ? C.skip[id] : asleep(id)) && PR[id] && liveOf(PR[id]) && !(status(id, PR[id]) === "on")); setClubs(ids); return 1; },
+    stop: () => { RUN.stop = true; }, undo: () => { undo(); return 1; }, again: () => { touch(); }, reload: () => { load(true); }, ask: () => { U.ask = !U.ask; },
+    wipe: () => { C = blank(); C.rev = Date.now(); put(); for (const k of Object.keys(OFF)) delete OFF[k]; RUN.end = ""; RUN.res = {}; return ACT.step(0); },
+  };
+  const orderNow = () => { const prof = PR[team()], f = prof && fill(C, U.team, prof.roster, liveOf(prof), 0); return f ? f.order.slice() : null; };
+  async function load(again) {
+    if (U.load && !again) return; const me = (U.load = Date.now()), L = clubs().map((c) => c[0]), first = team(), ids = [first, ...L.filter((id) => id !== first)].filter(Boolean); U.err = {};
+    const one = async () => { while (ids.length && U.load === me) { const id = ids.shift(); try { await read(id); } catch (e) { U.err[id] = String(e.message || e); } if (!RUN.on && !typing()) draw(); } };
+    await Promise.all([one(), one(), one()]); if (U.load === me) U.load = 0; draw();
+  }
+  const typing = () => { const a = document.activeElement; return !!(U.root && a && U.root.contains(a) && (a.type === "text" || a.tagName === "SELECT")); };
+  // kit.js calls this when the address is #/lineupcard (el = the kit's page box); arg "set" opens the clubs list
+  function page(el, arg) {
+    css(); C = cardGet(); try { kit().used("lucard"); } catch (_) {}
+    if (U.s < 0 || arg === "set") U.s = arg === "set" || Object.keys(C.clubs).length ? 5 : 0;
+    let R = el.querySelector("#sbx-lcard"); if (!R) { el.textContent = ""; R = document.createElement("div"); R.id = "sbx-lcard"; el.appendChild(R);
+      R.addEventListener("click", (e) => { const b = e.target.closest("[data-lkc]"); if (!b || b.disabled) return; const [k, ...v] = b.dataset.lkc.split(":"); if (RUN.on && !/^(step|spot|stop)$/.test(k)) return; if (ACT[k](v.join(":")) !== 1) draw(); });
+      R.addEventListener("change", (e) => { const t = e.target, d = t.dataset; if (RUN.on) return draw();
+        if (d.lkcteam != null) U.team = t.value; else if (d.lkcp9 != null) { C.p9 = t.checked; touch(); } else if (d.lkcskip) { C.skip[d.lkcskip] = !t.checked; put(); }
+        else if (d.lkcpk) { if (t.value === "") delete C.parks[d.lkcpk]; else C.parks[d.lkcpk] = t.value; touch(); }
+        else if (d.lkcown) { const [id, k] = d.lkcown.split(":"); C.own[id] = { ...(C.own[id] || {}), [k]: t.value }; if (k === "nm") put(); else touch(); } else return; draw(); });
+      R.addEventListener("input", (e) => { const t = e.target; if (t.dataset.lkcname != null) { C.name = t.value; put(); draw(); } }); }
+    U.root = R; draw(true); load();
+  }
+
+  // ---------- 🏟 before a road game: the other club's park has its own card ----------
+  // On another club's page, under SmallBall's matchup (never over the field). The owner presses; Play is still SmallBall's.
+  const RD = { busy: false, opp: {} };
+  async function road(now) {
+    const m = /^#\/team\/(\d+)/.exec(location.hash || ""), me = cur(), old = document.getElementById("sbx-lcroad"), play = document.getElementById("mu-play"), mu = play && (play.closest("main > .matchup") || play.parentElement);
+    if (!m || !me || !mu || m[1] === me || clubs().some((c) => c[0] === m[1]) || (!Object.keys(C.parks).length && !C.road[me])) { if (old) old.remove(); return; }
+    if (RD.busy) return; RD.busy = true;
+    try {
+      const opp = RD.opp[m[1]] || (RD.opp[m[1]] = await kit().prof(m[1], 6e5)), prof = PR[me] && !now ? PR[me] : await read(me);
+      if (!opp || !prof || !prof.mine || (/^#\/team\/(\d+)/.exec(location.hash || "") || [])[1] !== m[1] || cur() !== me) return;
+      const pk = +opp.home_park_id, it = idea(C, pk), live = liveOf(prof), r = C.road[me], onRoad = r && same(live, r.form), f = it && live ? fill(C, me, prof.roster, live, pk) : null, set = f && (same(live, f) || (onRoad && r.park === pk)); let h = "";
+      const mine = RUN.on && RUN.team === me, err = !RUN.on && /^(road|back)$/.test(RUN.what) && RUN.res[me] && RUN.res[me] !== "ok" ? "<small>" + esc(RUN.res[me]) + "</small>" : "";
+      if (mine) h = "<span><b>Saving " + esc(nmOf(me)) + "'s lineup to SmallBall…</b><small>Wait for this before you press Play.</small></span>";
+      else if (onRoad && r.park === pk) h = "<span><b>🧢 Your " + esc(parkNm(pk)) + " card is in.</b> Press Play when you're ready.<small>After the game, put your regular card back so it's there when clubs visit you.</small>" + err + '</span><button type="button" data-lcr="back">Back to my regular card</button>';
+      else if (f && !set) h = "<span><b>🧢 This game is at " + esc(parkNm(pk)) + ". Your card here is " + esc(it.nm) + ".</b><small>" + esc(nmOf(me)) + ": " + (() => { const by = new Map(prof.roster.map((p) => [String(p.player_id), p])), ch = POS.filter((_, i) => f.pos[i] !== live.pos[i]); return ch.length ? ch.map((p) => p + " " + esc((by.get(f.pos[POS.indexOf(p)]) || {}).name || "?")).join(", ") : "same nine, new batting order"; })() + "</small>" + err + '</span><button type="button" data-lcr="set:' + pk + '">Set it for this game</button>';
+      else if (onRoad) h = "<span><b>🧢 " + esc(nmOf(me)) + " is still on your " + esc(parkNm(r.park)) + " card.</b>" + err + '</span><button type="button" data-lcr="back">Back to my regular card</button>';
+      let el = document.getElementById("sbx-lcroad"); if (!h) { if (el) el.remove(); return; }
+      css(); if (!el) { el = document.createElement("div"); el.id = "sbx-lcroad"; el.setAttribute("role", "status"); el.addEventListener("click", (e) => { const b = e.target.closest("[data-lcr]"), t = cur(); if (!b || RUN.on || !t) return; b.disabled = true; const [k, v] = b.dataset.lcr.split(":"); if (k === "set") roadSet(t, +v); else roadBack(t); setTimeout(road, 50); }); }
+      const after = document.getElementById("sbx-chas") || mu; if (el.previousElementSibling !== after) after.insertAdjacentElement("afterend", el);
+      if (el.dataset.h !== h && !(kit().pressed && kit().pressed())) { el.dataset.h = h; el.innerHTML = h; }
+    } catch (_) {} finally { RD.busy = false; }
+  }
+  setInterval(() => { if (!document.hidden) road(); }, 1200);
+
+  // ---------- 🤫 one quiet line when clubs are off the card (at most once a day) ----------
+  const NAG = "sbx-lcard-nag";
+  async function nag() {
+    const K = kit(); if (!K.lite || document.hidden || RUN.on || !/^\/?$/.test(location.pathname) || /^#\/(lineupcard|login|new)/.test(location.hash) || !(Object.keys(C.clubs).length || Object.keys(C.road).length)) return;
+    let o = {}; try { o = JSON.parse(localStorage.getItem(NAG) || "{}") || {}; } catch (_) {} const day = new Date().toDateString(), save = () => { try { localStorage.setItem(NAG, JSON.stringify(o)); } catch (_) {} };
+    if (o.day === day || !K.ok("lucard")) return;
+    if (Date.now() - (o.look || 0) > 6 * 36e5) { o.look = Date.now(); save(); for (const id of Object.keys({ ...C.clubs, ...C.road })) { if (C.skip[id] || asleep(id)) continue; try { saw(id, await K.prof(id, 36e5)); } catch (_) {} await sleep(400); } }
+    const L = offList(); if (!L.length || !K.ok("lucard")) return; const rd = L.filter((id) => OFF[id] === "road"), one = L.length === 1;
+    o.day = day; save(); K.mark("lucard");
+    K.lite({ k: "lucard", ms: 15000, art: '<span style="font-size:26px;line-height:1">🧢</span>', t: rd.length === L.length ? (one ? nmOf(L[0]) + " is" : L.length + " clubs are") + " still on a road card" : (one ? nmOf(L[0]) + " is" : L.length + " clubs are") + " off your lineup card", s: "One press puts " + (one ? "it" : "them") + " back.", b: "Show me", go: () => { location.hash = "#/lineupcard/set"; } });
+  }
+  setTimeout(nag, 25000); setInterval(nag, 10 * 6e4);
+  // another tab changed the card
+  addEventListener("storage", (e) => { if (e.key === KEY && !RUN.on) { C = cardGet(); if (!typing()) draw(); } });
+
+  window.__sbxLC = { page, saw, want, commit, adopt, status, same, has: hasCard, off: offList, signed: (t) => !!cardGet().clubs[t], name: () => C.name.trim(), sync: () => { C = cardGet(); },
+    _t: { fill, idea, blank, PARKS, POS, run: RUN, setClubs, undo, card: () => C, load: (c) => { C = c; }, saveOne } };
 })();
 // SmallBall Club Kit: a small helper that runs inside the trainer page itself, for the Asst. Trainer's buttons.
 // SmallBall publishes window.smallballView (turns field spots into screen points) and window.smallballPractice (the
