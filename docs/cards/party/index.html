@@ -121,32 +121,39 @@ const grid = (L) => { const one = L.length < 4; return `<div class="pb-grid">${L
 
 // ---------- the running order ----------
 let stage, until = 0, cur = "", rot = [], lastNew = 0;
-function put(k, x) {
-  const h = S[k](x || {}); stage.querySelectorAll(".pb-scene").forEach((e) => { e.classList.remove("on"); setTimeout(() => e.remove(), 500); });
-  const d = document.createElement("div"); d.className = "pb-scene"; d.innerHTML = h; stage.appendChild(d); stage.classList.toggle("pb-hot", k === "big" || k === "cut"); smoothIn(d); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add("on"))); cur = k; fit.dataset.scene = k; clock();
+function put(k, x, html) {
+  const h = html || S[k](x || {}); stage.querySelectorAll(".pb-scene").forEach((e) => { e.classList.remove("on"); setTimeout(() => e.remove(), 500); });
+  const d = document.createElement("div"); d.className = "pb-scene"; d.innerHTML = h; stage.appendChild(d); stage.classList.toggle("pb-hot", k === "big" || k === "cut" || k === "merry"); smoothIn(d); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add("on"))); cur = k; fit.dataset.scene = k; clock();
 }
 const can = { sale: () => giftsOpen() && saleOn(), tops: () => R.packs.length >= 3, market: () => T && !T.off && T.up.length >= 3, deals: () => T && T.done.length > 0 && T.done[0].give.length && T.done[0].get.length && now() - T.done[0].at < 6 * 36e5, how: () => true, chase: () => true, total: () => R.tot && R.tot.packs > 2, vote: () => R.vote && R.vote.opts.length >= 2, pack: () => R.packs.length > 0, gifts: () => G && (giftsOpen() || G.length > 0), soon: () => false && now() < PARTY.open && !DEMO };
+// 🎬 the extra cutaways and promos (promo.mjs). Loaded on their own: if that file ever fails, the board carries on without them
+let XT = null, xTurn = true, solid = 0;
+import("./promo.mjs?v=1").then((m) => { XT = m.extras({ esc, card, head, conf: CONF, now, PARTY, SALE, demo: DEMO, still: Q.has("scene"), rev: Q.has("rev"), tot: () => R && R.tot, packs: () => (R ? R.packs : []), up: () => (T && !T.off ? T.up : []), givers: () => givers(G || []), giftsOpen }); }).catch((e) => console.error(e));
+const extra = (t, x) => { put(x.k, null, x.h); XT.aired(t); until = t + (x.ms || XT.dur(x.k)); solid = x.ms ? until : 0; tell({ t: "seg", k: x.k }); };
 function next() {
   const t = Date.now(); if (!R) return;
   if (Q.has("scene") && until === Infinity || held()) return;   // On Air is busy (a homer just landed, or SmallBall Tonight has the screen): nothing new starts, so nothing is missed
   // 🎁 Up for grabs: a cut-in when a new chase card comes, half a minute with the cards, then the usual board while the side panel keeps
   // the address up; the cards come back every 4 minutes and for the chase card's last minute, and whoever claims one gets a moment. A big
   // pull on screen always finishes first.
-  const C = GR && GR.cur, up = gFree(), left = up ? C.ends - now() : 0, bigUp = cur === "big" && t < until;
+  const C = GR && GR.cur, up = gFree(), left = up ? C.ends - now() : 0, bigUp = (cur === "big" || cur === "quiz") && t < until || t < solid;   // (a quiz gets to its answer too, and nothing cuts off midnight on Christmas Eve)
   if (left > 25000 && gMem.cut !== C.id && !bigUp) { gKeep({ cut: C.id }); put("cut"); until = t + 8000; tell({ t: "seg", k: "grab" }); return; }
   if (cur === "cut" && t >= until && up) { put("grab"); until = t + 30000; grabAt = t; return; }
+  if (XT && !bigUp && cur !== "cut") { const m = XT.midnight(); if (m && m.h) { extra(t, m); return; } }   // 🎄 the last minute before Christmas, and Merry Christmas
   const got = C ? C.got.filter((g) => g.at > (gMem.won || 0) && now() - g.at < 240000) : [];
   if (got.length && cur !== "cut" && !bigUp) { gKeep({ won: Math.max(...got.map((g) => g.at)) }); put("won", { got }); until = t + 11000; tell({ t: "seg", k: "won", n: got.length, who: got[0].who }); return; }
   if (left > 0 && left < 60000 && gMem.last !== C.id && !C.got.some((g) => !g.i) && cur !== "cut" && (cur !== "won" || t >= until) && !bigUp) { gKeep({ last: C.id }); put("grab"); until = t + left; tell({ t: "seg", k: "last" }); return; }
   if (t < until) return;
   if (can.gifts() && giftsOpen() && t - giftAt > 600000 && !(queue[0] && queue[0].k === "big")) { giftAt = t; put(saleOn() && askN++ % 2 === 0 ? "sale" : "gifts"); until = t + (queue.length > 6 ? 12000 : 20000); tell({ t: "seg", k: "gifts" }); return; }   // however busy it gets, the ask comes round every 10 minutes
   if (left > 60000 && t - grabAt > 240000 && !(queue[0] && queue[0].k === "big")) { grabAt = t; put("grab"); until = t + 20000; return; }
+  if (XT && t - XT.last() > 480000 && !(queue[0] && queue[0].k === "big")) { const e = XT.next(); if (e) { extra(t, e); return; } }   // a busy party still gets one every 8 minutes
   const x = queue.shift();
   if (x && x.k === "thanks") { put("thanks", x); until = t + 12000; tell({ t: "gift", who: x.g.who, what: x.g.what, n: x.g.n }); return; }
   if (x) { put(x.k, x); if (!x.calm) { lastNew = t; const m = x.k === "show" ? x.s.card : x.p.cards[0]; tell({ t: "call", k: x.k, who: x.k === "show" ? x.s.who : x.p.who, kind: kindOf(m), man: m.kind === "gift" || m.kind === "bat" ? "" : m.n, club: (m.club || {}).n || "" }); } else lastNew = (R.packs[0] ? R.packs[0].at : 0) - skew;
     until = t + (x.k === "big" ? 16000 : queue.length > 6 ? 7000 : queue.length ? 10000 : 14000); return; }
-  if ((cur === "gifts" || cur === "sale" || cur === "thanks") && R.packs[0] && t - lastNew < 180000) { put("pack", { p: R.packs[0] }); return; }   // back to the newest pack
+  if ((cur === "gifts" || cur === "sale" || cur === "thanks" || (XT && XT.has(cur))) && R.packs[0] && t - lastNew < 180000) { put("pack", { p: R.packs[0] }); return; }   // back to the newest pack
   if (cur === "pack" && t - lastNew < 180000) return;   // the newest pack stays up; after 3 quiet minutes the segments take over
+  if (XT && (xTurn = !xTurn)) { const e = XT.next(); if (e) { extra(t, e); return; } }   // quiet: every other piece is one of these
   const before = can.soon(), order = before ? ["soon", "how", "soon", "chase", "soon", "market", "soon", "deals"] : ["tops", "how", "gifts", "market", "vote", "total", "deals", "sale", "gifts", "chase", "pack"];
   for (let i = 0; i < order.length * 2; i++) { if (!rot.length) rot = order.slice(); const k = rot.shift(); if (!can[k]()) continue; if (k === "pack") { const L = R.packs, p = L[Math.floor(Date.now() / 6e5) % L.length]; put("pack", { p }); cur = "again"; } else put(k); if (k === "gifts" || k === "sale") giftAt = t; until = t + (k === "soon" ? 45000 : 24000); tell({ t: "seg", k: k === "sale" ? "gifts" : k }); return; }
 }
@@ -191,7 +198,7 @@ if (!SIDE) {
   (async () => { for (;;) { const o = await grabFeed(DEMO), was = gFree(); if (o) { GR = o; if (was !== gFree()) rails(); } const C = GR && GR.cur; await wait(GR && GR.on && (C || GR.next - now() < 20000) ? 2500 : 10000); } })();
   setInterval(() => { try { next(); clock(); grabTick(); } catch (e) { until = 0; console.error(e); } }, 500); setInterval(rails, 20000);
 }
-if (Q.has("scene")) { globalThis.__vote = 1; const f = setInterval(() => { const g = /^(cut|grab|won)$/.test(Q.get("scene")); if (R && T && G && (!g || (GR && GR.cur && (Q.get("scene") !== "won" || GR.cur.got.length)))) { clearInterval(f); const k = Q.get("scene"), b = R.packs.find((p) => isBig(p.cards[0])) || R.packs[0]; until = Infinity; put(k, { p: k === "big" ? b : R.packs[0], s: R.show[0], g: givers(G)[0] }); rails(); } }, 300); }   // one scene held still, for pictures
+if (Q.has("scene")) { globalThis.__vote = 1; const f = setInterval(() => { const g = /^(cut|grab|won)$/.test(Q.get("scene")); if (R && T && G && (!g || (GR && GR.cur && (Q.get("scene") !== "won" || GR.cur.got.length)))) { clearInterval(f); const k = Q.get("scene"); if (!S[k]) { const w = setInterval(() => { const h = XT && XT.make(k, { first: Q.has("first") }); if (h) { clearInterval(w); until = Infinity; put(k, null, h); rails(); } }, 200); return; } const b = R.packs.find((p) => isBig(p.cards[0])) || R.packs[0]; until = Infinity; put(k, { p: k === "big" ? b : R.packs[0], s: R.show[0], g: givers(G)[0] }); rails(); } }, 300); }   // one scene held still, for pictures
 </script>
 </body>
 </html>
