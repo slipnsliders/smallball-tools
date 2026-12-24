@@ -3,7 +3,7 @@
 //   turn(level) → a new try · down/move/up/key = the touch · step(dt) · draw(canvas, art) · paintField(canvas, view, layer) · view(v) = the screen changed
 // A sport tells the frame how a try went with host.done(points, big words, small words), then host.next().
 // Nothing leaves this browser. Best scores are kept as hit-derby.
-import * as K from "./kit.mjs?v=9"; import * as A from "./sound.mjs?v=9"; import * as soccer from "./soccer.mjs?v=9"; import * as basketball from "./basketball.mjs?v=9"; import * as hockey from "./hockey.mjs?v=9"; import * as golf from "./golf.mjs?v=9"; import * as football from "./football.mjs?v=9"; import * as baseball from "./baseball.mjs?v=9";
+import * as K from "./kit.mjs?v=10"; import * as A from "./sound.mjs?v=10"; import * as soccer from "./soccer.mjs?v=10"; import * as basketball from "./basketball.mjs?v=10"; import * as hockey from "./hockey.mjs?v=10"; import * as golf from "./golf.mjs?v=10"; import * as football from "./football.mjs?v=10"; import * as baseball from "./baseball.mjs?v=10";
 const $ = (id) => document.getElementById(id), { cl, mem } = K;
 const SPORTS = { soccer, basketball, hockey, golf, football, baseball }, SOON = [];   // baseball uses the swing from ../hit/swing.mjs
 const NAMES = [["T-Ball", "3 to 6"], ["Rookie", "7 to 9"], ["All-Star", "10 to 12"], ["Big League", "13 and up"]];
@@ -19,20 +19,20 @@ function show(s) { scr = s; $("game").dataset.scr = s; $("start").hidden = s !==
 function hud() { $("dots").hidden = K.nolimit(); $("dots").replaceChildren(K.pie()); $("pts").textContent = count(pts); const n = Math.min(S.tries - dots.length, K.tries()); $("left").textContent = n ? n + (n === 1 ? " try left" : " tries left") : "Last one!"; }
 function play() {
   K.fresh(); if (K.tp() <= 0 || !K.allowed || !K.lvls[lvl]) return start();
-  dots = []; pts = 0; host.streak = 0; art.us = K.kit(S.bare); art.them = K.other(S.bare); began = Date.now(); say(); show("play"); hud(); A.wake(); A.play("whistle"); fresh(); $("cv").focus({ preventScroll: true });
+  dots = []; pts = 0; host.streak = 0; art.us = K.kit(S.bare); art.them = K.other(S.bare); began = Date.now(); say(); hud(); A.set(S.id); A.wake(); show("play"); A.start(); cold = 0; fresh(); $("cv").focus({ preventScroll: true });
 }
-function fresh() { told = 0; G = S.turn(lvl, dots); G.host = host; if (host.teach) say("", lvl ? S.hint : S.hint0 || S.hint); }
+function fresh() { told = 0; if (S.id === "golf" && dots.length && Math.random() < .5) A.birds(); G = S.turn(lvl, dots); G.host = host; if (host.teach) say("", lvl ? S.hint : S.hint0 || S.hint); }
 function done(n, big, note) {
   told = G.clock; const good = n > 0; host.streak = good ? host.streak + 1 : 0; const fire = host.streak >= 3; if (fire) n++;
   dots.push(n); pts += n; K.eat(); hud(); if (good && !saved.taught[S.id]) { saved.taught[S.id] = 1; mem.set("derby", saved); }
-  say(big, good ? (fire ? `${host.streak} in a row! +${n}` : n > 1 ? "+" + n : "") : note); A.crowd(good ? (n > 1 ? "homer" : "cheer") : lvl > 1 ? "aww" : "claps"); if (fire) A.play("chime", cl((host.streak - 3) / 7)); if (good) cheer = 1.2;
+  say(big, good ? (fire ? `${host.streak} in a row! +${n}` : n > 1 ? "+" + n : "") : note); cold = good ? 0 : cold + 1; A.result(n, cold, lvl > 1); if (fire) A.play("chime", cl((host.streak - 3) / 7)); if (good) cheer = 1.2;
 }
 // All-Star and Big League don't make you wait: once you've seen how it went, your next touch starts the next try (and counts as its first touch, unless there's a play to look at first)
 function skip() { if (lvl < 2 || !told || G.clock - told < .4 || dots.length >= S.tries || K.tries() <= 0) return true; G.ph = "over"; return next() && G.ph !== "set"; }
 function next() { say(); if (dots.length >= S.tries || K.tries() <= 0) { over(); return false; } fresh(); return true; }
 function over() {
   const k = bestKey(), was = saved.best[k] || 0, made = dots.filter(Boolean).length; if (pts > was) { saved.best[k] = pts; mem.set("derby", saved); }
-  K.jot(Math.min(300, (Date.now() - began) / 1000)); A.play("win"); start(count(pts) + "!", pts > was ? "A new best! " + made + " of " + dots.length + " went in." : made + " of " + dots.length + " went in." + (was ? " Best: " + was + "." : ""));
+  K.jot(Math.min(300, (Date.now() - began) / 1000)); A.tune("win"); start(count(pts) + "!", pts > was ? "A new best! " + made + " of " + dots.length + " went in." : made + " of " + dots.length + " went in." + (was ? " Best: " + was + "." : ""));
 }
 function start(title, note) {
   if (!K.lvls[lvl]) lvl = Math.max(0, K.lvls.indexOf(true)); K.fresh(); G = null; host.streak = 0; say(); show("start"); art.us = K.kit(S.bare); art.them = K.other(S.bare); G = S.turn(lvl); G.host = { ...host, teach: false, calm: host.calm, streak: 0 };
@@ -54,7 +54,7 @@ function mine() {   // your player: a name, colors and a look
 $("mename").oninput = (e) => { K.me.n = e.target.value.trim().slice(0, 14); K.saveMe(); }; $("mename").onkeydown = (e) => { if (e.key === "Enter") e.target.blur(); };
 
 // ── the screen ──
-const cv = $("cv"), c = cv.getContext("2d"), layers = [0, 1, 2].map(() => document.createElement("canvas")); let cheer = 0, told = 0;
+const cv = $("cv"), c = cv.getContext("2d"), layers = [0, 1, 2].map(() => document.createElement("canvas")); let cheer = 0, told = 0, cold = 0;   // cold = misses in a row
 const wall = () => (S.wall ? S.wall(V) : 54);   // the wall the fans stand behind
 function size() {
   const r = $("view").getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1), W = Math.round(r.width * d), H = Math.round(r.height * d), playing = scr === "play"; if (!W || !H) return;

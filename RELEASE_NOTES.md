@@ -36,6 +36,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - ⚽ The Christmas present (smallball.club/gift/) has soccer from the SmallBall Derby inside too, and grown-ups can turn the Derby on or off on their screen.
 - 🎁 **New Lore story: The Wish List (website):** in September 2009 the forum wished for custom ballparks, page colors, movable trainers and black uniforms. See which wishes came true. smallball.club/lore/the-wish-list/
 - 📜 **Lore card fixes (website):** 13 character cards now link stories they were missing from, and seven cards show the right years. smallball.club/lore/#characters
+- 🔊 **SmallBall Derby has more sounds**: every sport has its own hits, tunes and crowd, and they change from try to try. Miss a few in a row and the crowd claps you on.
 - ⏩ **SmallBall Derby feels quicker**: at All-Star and Big League your next touch starts the next try, with no waiting. Basketball and baseball time your finger exactly, even on a slow screen, and the hockey puck sticks closer to your finger.
 - 🏈 **SmallBall Derby adds football** (smallball.club/derby/): he's running, so tap where he's going to be. Lead him just right for a touchdown worth double.
 - ⛳ **SmallBall Derby adds golf** (smallball.club/derby/): pull back like a slingshot and let go. The green tilts, little arrows run downhill, and a putt that drops dead center counts double.
