@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.363.0
+// @version      1.363.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -489,7 +489,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.363.0";   // filled in by the build
+  const KIT_VERSION = "1.363.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4528,6 +4528,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.363.1", d: "Dec 24", k: "fix", items: ["🎄 Bolder title on the Christmas Rip Party pop-up."] },
     { v: "1.363.0", d: "Dec 24", k: "small", items: ["🎄 <b>The Christmas Rip Party, front and center:</b> a big Christmas pop-up with two buttons, 🎁 Rip my packs and 📺 Watch the party. It shows once, and never over a game or the trainer."] },
     { v: "1.362.1", d: "Dec 24", k: "fix", items: ["🎄 The rip party card now says it: <b>The Christmas Rip Party is ON!</b>"] },
     { v: "1.362.0", d: "Dec 24", k: "small", items: ["🎄 <b>Rip party packs, your pick:</b> choose each of your 5 free Christmas packs: your own team, a rival's team or a mix. Rival and mix packs also bring men you're still missing.", "🎁 <b>Up for grabs:</b> during the rip party, six shiny cards are up on SBSN. Go to <b>smallball.club/grab</b>, sign in with your email and tap the card you want: the first tap gets it. A new ⭐ chase card comes every 14 minutes.", "📺 <b>Watch the party:</b> the rip party pop-up has a button to the Community Channel, so you can rip your packs and watch at the same time.", "🌭 <b>Hot Dog Shower card:</b> buy a Hawt dog with your Dingers on the stream during the party and the card is yours, one each. Your code is in the 🃏 Party tab."] },
@@ -19355,7 +19356,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
         const st = document.createElement("style"); st.id = "sbx-xrip-css";
         st.textContent = "#sbx-xrip{position:fixed;inset:0;z-index:2147483600;overflow:auto;display:flex;padding:calc(16px + env(safe-area-inset-top,0px)) 14px calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box;background:radial-gradient(circle,#ffffffa0 0 2px,transparent 2.6px) 0 0/120px 120px,radial-gradient(circle,#ffffff80 0 1.5px,transparent 2px) 40px 70px/90px 120px,linear-gradient(180deg,#991b1b,#b3261e);color:#fff7ed;font:18px/1.45 Barlow,system-ui,sans-serif;text-align:center}" +
           "#sbx-xrip *{box-sizing:border-box;letter-spacing:normal;text-transform:none;text-shadow:none}#sbx-xrip b{color:#ffe07a;font:inherit;font-weight:800}#sbx-xrip .sxr-in{position:relative;margin:auto;min-width:0;width:min(860px,100%);padding:26px 24px 16px;border-radius:20px;border:4px solid #ffe07a;background:#0f3d22;box-shadow:0 20px 60px rgba(0,0,0,.5)}" +
-          "#sbx-xrip img{display:block;width:min(560px,100%);height:auto;margin:0 auto 10px;border:0;background:none}#sbx-xrip .sxr-t{margin:0 0 10px;font:400 clamp(30px,6vw,44px)/1.1 'Alfa Slab One',Rockwell,Georgia,serif;color:#fff7ed}#sbx-xrip .sxr-p{margin:0 auto 10px;max-width:620px;color:#fff7ed}" +
+          "#sbx-xrip img{display:block;width:min(560px,100%);height:auto;margin:0 auto 10px;border:0;background:none}#sbx-xrip .sxr-t{margin:0 0 10px;font:800 clamp(30px,6vw,44px)/1.1 Barlow,system-ui,sans-serif;color:#fff7ed}#sbx-xrip .sxr-p{margin:0 auto 10px;max-width:620px;color:#fff7ed}" +
           "#sbx-xrip .sxr-b{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:16px 0 6px}#sbx-xrip .sxr-b a{flex:1 1 260px;display:block;border-radius:14px;padding:20px 14px;font-weight:800;font-size:22px;line-height:1.1;text-decoration:none;background:#ffe07a;color:#3b0d12}#sbx-xrip .sxr-b a+a{background:#b3261e;color:#fff}" +
           "#sbx-xrip .sxr-l{border:0;background:none;color:#fff7ed;font:700 15px/1 Barlow,system-ui,sans-serif;text-decoration:underline;padding:10px;cursor:pointer}#sbx-xrip .x{position:absolute;right:8px;top:8px;width:40px;height:40px;margin:0;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff7ed;font:700 20px/1 system-ui,sans-serif;cursor:pointer}#sbx-xrip :focus-visible{outline:3px solid #fff}@media(max-width:560px){#sbx-xrip .sxr-in{padding:22px 14px 12px}#sbx-xrip .sxr-b a{flex-basis:100%}}";
         (document.head || document.documentElement).appendChild(st);
