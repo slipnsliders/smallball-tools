@@ -47,6 +47,7 @@ The Discord bot draws the pictures (`POST /art`, see `discord-bot/README.md`). `
 - **If a picture or Discord fails**, each of those returns false and the old text post goes out.
 - **Cards tab:** whose card a team's is, the Discord account that first signed it up. 🃏 Move a team card (menu) changes it.
 - Test: `node tools/tournament-cards-test.mjs`.
+- ⚾ **The Lockout League's posts** (4.50) are drawn the same way (`lgBoard_`, `lgFinalPost_`, `lgJoinSend_`): one scoreboard per series window that changes in place, with its message ID in the script property `LG_BOARDS`. Bot trouble or `TEAM_CARDS` = `false` = the text posts. Test: `node tools/league-discord-test.mjs`.
 
 ## ⛳ Two Man Scramble (v2.5)
 Set `FORMAT` to `scramble` (or pick it in 🆕 New tournament). Single elimination between two-club teams:
