@@ -146,7 +146,7 @@ function next() {
   if (t < until) return;
   if (can.gifts() && giftsOpen() && t - giftAt > 600000 && !(queue[0] && queue[0].k === "big")) { giftAt = t; put(saleOn() && askN++ % 2 === 0 ? "sale" : "gifts"); until = t + (queue.length > 6 ? 12000 : 20000); tell({ t: "seg", k: "gifts" }); return; }   // however busy it gets, the ask comes round every 10 minutes
   if (left > 60000 && t - grabAt > 240000 && !(queue[0] && queue[0].k === "big")) { grabAt = t; put("grab"); until = t + 20000; return; }
-  if (XT && t - XT.last() > 480000 && !(queue[0] && queue[0].k === "big")) { const e = XT.next(); if (e) { extra(t, e); return; } }   // a busy party still gets one every 8 minutes
+  if (XT && t - XT.last() > 480000 && !queue.some((x) => x.k === "big" || x.k === "thanks")) { const e = XT.next(); if (e) { extra(t, e); return; } }   // a busy party still gets one every 8 minutes; a big pull or a thank-you goes first
   const x = queue.shift();
   if (x && x.k === "thanks") { put("thanks", x); until = t + 12000; tell({ t: "gift", who: x.g.who, what: x.g.what, n: x.g.n }); return; }
   if (x) { put(x.k, x); if (!x.calm) { lastNew = t; const m = x.k === "show" ? x.s.card : x.p.cards[0]; tell({ t: "call", k: x.k, who: x.k === "show" ? x.s.who : x.p.who, kind: kindOf(m), man: m.kind === "gift" || m.kind === "bat" ? "" : m.n, club: (m.club || {}).n || "" }); } else lastNew = (R.packs[0] ? R.packs[0].at : 0) - skew;
