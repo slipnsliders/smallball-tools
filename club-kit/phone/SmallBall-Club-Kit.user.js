@@ -618,6 +618,7 @@ const SBX_MOBILE = true;
     ["tnpromo", "🌙 SmallBall Tonight reminders: the show's open (Rex, Dez, Nico and Hoss dancing to the show's theme) plays once in a small video player with how to send in your clips, then a small reminder line at most once a day that slides away by itself"],
     ["wnpop", "✨ What's new pop-up: after an update with a major new feature, one card shows what's new (⚙ → ✨ What's new always has every update, big and small)"],
     ["sbsnask", "📣 Ask for a live SBSN broadcast: a button under the game on game pages, and a small \"Would you watch this on Twitch right now?\" card when a ProLeague or Hill game starts while the broadcast is off (at most once each morning, afternoon and night)"],
+    ["cardmsg", "🃏 Card messages: the Christmas Rip Party pop-up, a small line when a free card is ready or you have packs left to rip, and when another owner pulls your player. Off = nothing about cards ever pops up"],
     ["chnudge", "📣 Community Channel nudges: a 👀 count on the 📺 Watch Together chip, a small card when Club Kit fans are watching together and someone is driving, and now and then an invite to hop on (never on game or trainer pages). Once you use the channel, only a light line when someone is driving"],
     ["sbsnch", "📺 Community Channel: an always-on watch-together page inside SmallBall (SmallBall.club ▾ → 📺 Community Channel) with the same game for every kit user, the SBSN Twitch chat and a 📌 corner box you can drag; it turns red and follows the stream when SBSN is live on Twitch"],
     ["supsug", "🦸 Super Suggester: quick questions pop up while you play, about new changes and the parts we want to make better. Answer in a tap, or let them slide by (off to start)"],
@@ -671,7 +672,7 @@ const SBX_MOBILE = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["supsug", "sbsnask", "newlg", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["cardmsg", "supsug", "sbsnask", "newlg", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["team05", "newlg", "newgm", "fanmode", "sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble", "tpalert", "grumpy", "supsug"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -4278,7 +4279,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill and tournaments: the kit's own pages and cards.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live"]],
     ["look", "🕰️ 2005 look", "The 🕰️ 2005 Classic look (the default) and 🌙 2005 Night.", ["team05", "vintage", "daynite", "vinwings"]],
     ["badges", "🖼️ Logos & badges", "Logos, flags and badges next to club names.", ["logos", "logoshare", "logotrim", "kitlogos", "noflags", "nokits", "srank", "honor", "peaks"]],
-    ["pops", "📣 Pop-ups & seasonal", "One kit pop-up at a time, and only one announcement per visit (What's new, Tonight, SBSN, CFB, clans, logos); the rest wait for your next visit. Seasonal items end by themselves.", ["supsug", "grumpy", "wnpop", "clipnudge", "tnpromo", "cfbpop", "chnudge", "xmas"]],
+    ["pops", "📣 Pop-ups & seasonal", "One kit pop-up at a time, and only one announcement per visit (What's new, Tonight, SBSN, CFB, clans, logos); the rest wait for your next visit. Seasonal items end by themselves.", ["supsug", "grumpy", "wnpop", "clipnudge", "tnpromo", "cfbpop", "chnudge", "cardmsg", "xmas"]],
   ];
   const ST = { pend: null, q: "", sec: "" };
   // ⚙ opens the settings page at the part for the page you're on
@@ -5543,7 +5544,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // Every kit pop-up also carries a small 🔕 "Don't show me this one again" link (popDeco), and ⚙ → 📣 Pop-ups → Pick which
   // lists every kind with a tick. All in localStorage sbx-pops {mode, mute[], seen{kind: when}}. Things a player asked for
   // (TP alerts, box score chimes, the LIVE chip, anything opened from ⚙) are never touched.
-  const POP_KINDS = [["bonly", "⚾ Baseball only is on (once, on a game page)"], ["ezask", "🏷️ Like the play chips? (once, under the field after an 😌 Easy game)"], ["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight reminders (the video once, then a small line)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["want", "📣 Would you watch this on Twitch? (when a ProLeague or Hill game starts)"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["ssty", "⭐ Star style vote"], ["pgt", "🗳 New Leagues and Games pages: try and vote"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["cardask", "🙋 Another owner pulled your player's card"], ["dtsale", "🎄 Season of Giving and the $10 Deluxe Trainer sale (once, ends Dec 24)"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"], ["ssq", "🦸 Super Suggester questions (only if you turned it on)"], ["mykit", "🧰 My Club Kit invite (once)"]];
+  const POP_KINDS = [["bonly", "⚾ Baseball only is on (once, on a game page)"], ["ezask", "🏷️ Like the play chips? (once, under the field after an 😌 Easy game)"], ["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight reminders (the video once, then a small line)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["want", "📣 Would you watch this on Twitch? (when a ProLeague or Hill game starts)"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["ssty", "⭐ Star style vote"], ["pgt", "🗳 New Leagues and Games pages: try and vote"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["cardfree", "🎁 A free card is ready, or you have packs left to rip"], ["cardask", "🙋 Another owner pulled your player's card"], ["dtsale", "🎄 Season of Giving and the $10 Deluxe Trainer sale (once, ends Dec 24)"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"], ["ssq", "🦸 Super Suggester questions (only if you turned it on)"], ["mykit", "🧰 My Club Kit invite (once)"]];
   const POP_EL = [["sbx-tnpromo", "tnp"], ["sbx-chnudge", "chn"], ["sbx-wantpop", "want"], ["sbx-sbsn-pop", "sbsn"], ["sbx-cfb-pop", "cfb"], ["sbx-clancard", "clan"], ["sbx-lnudge", "logo"], ["sbx-clip-nudge", "clip"], ["sbx-chban", "chban"], ["sbx-dtwalk", "dtwalk"], ["sbx-boxtoast", "boxpop"]];
   const POPS_KEY = "sbx-pops", PAGE_T0 = Date.now();
   function popsGet() { let o = {}; try { o = JSON.parse(localStorage.getItem(POPS_KEY) || "{}") || {}; } catch (_) {} if (!Array.isArray(o.mute)) o.mute = []; if (!o.seen || typeof o.seen !== "object") o.seen = {}; return o; }
@@ -5573,10 +5574,11 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     return !E.k || E.k === k;
   }
   if (window.top === window) easeDay();
+  const CARD_POPS = ["cards", "cardask", "cardfree"];
   const popMode = () => (grumpy() ? "none" : popsGet().mode === "once" ? "once" : "all");
   // a kind may pop up: not grumpy, not muted, and in Once each not seen before this page opened (so it can finish this visit)
   function popOk(k) {
-    if (grumpy()) return false;
+    if (grumpy() || (CARD_POPS.includes(k) && !on("cardmsg"))) return false;   // 🃏 "I'm not interested in cards"
     const P = popsGet(); if (P.mute.includes(k)) return false;
     if (!easeOk(k)) return false;   // 🌱 a new kit's first week: a little at a time
     return !(P.mode === "once" && P.seen[k] && P.seen[k] < PAGE_T0);
@@ -5653,7 +5655,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   function popDeco() {
     if (!document.getElementById("sbx-pmute-css")) { const st = document.createElement("style"); st.id = "sbx-pmute-css"; st.textContent = ".sbx-pmute{display:inline-block;margin:6px 0 0;padding:0;background:none !important;border:0 !important;box-shadow:none !important;color:inherit;opacity:.7;font:600 11.5px/1.3 system-ui,sans-serif;text-decoration:underline;cursor:pointer;width:auto;min-width:0;height:auto}.sbx-pmute:hover{opacity:1}"; (document.head || document.documentElement).appendChild(st); }
     const add = (host, k) => { if (!host || host.querySelector(":scope > .sbx-pmute")) return; const b = document.createElement("button"); b.type = "button"; b.className = "sbx-pmute"; b.dataset.pmute = k; b.textContent = "🔕 Don't show me this one again"; host.appendChild(b); };
-    POP_EL.forEach(([id, k]) => add(document.getElementById(id), k)); add(document.querySelector("#sbx-dtgive .sdg-in"), "dtsale"); add(document.querySelector("#sbx-xrip .sxr-in"), "cards");
+    POP_EL.forEach(([id, k]) => add(document.getElementById(id), k)); add(document.querySelector("#sbx-dtgive .sdg-in"), "dtsale");
     const ln = document.getElementById("sbx-line"); if (ln && ln.dataset.sbxPk) add(ln, ln.dataset.sbxPk);
     const m = document.getElementById("sbx-modal");
     if (m && !m.dataset.sbxPk && ["new", "ssty", "pgt", "sky", "xmas", "cards"].includes(POP.last) && Date.now() - (POP.at || 0) < 4000) m.dataset.sbxPk = POP.last;
@@ -19334,6 +19336,11 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     try { const o = await (await fetch("https://smallball-bot.bamafan425.workers.dev/cards/party")).json(); if (o && o.ok) localStorage.setItem(CARDS_GO_K, JSON.stringify({ on: o.on ? 1 : 0, t: Date.now() })); } catch (_) {}
     return cardsOn();
   }
+  const cardsLike = () => { try { localStorage.setItem("sbx-cards-like", "1"); } catch (_) {} };   // pressed a card button in the pop-up
+  function cardsMsgSet(v, say) {   // 🃏 every card message on or off (Settings has the same switch)
+    FEAT.cardmsg = !!v; try { const all = JSON.parse(localStorage.getItem("sbx-features") || "{}") || {}; if (v) delete all.cardmsg; else all.cardmsg = false; localStorage.setItem("sbx-features", JSON.stringify(all)); } catch (_) {}
+    if (say) toast({ ico: "🔕", title: "Card messages are off", text: "Changed your mind? ⚙ Settings → 📣 Pop-ups → 🃏 Card messages.", ms: 7000 });
+  }
   (async function cardsParty() {
     const now = Date.now(); if (now > CARDS_PARTY_END) return;
     try { if (localStorage.getItem("sbx-cards-party3")) return; } catch (_) {}
@@ -19343,40 +19350,41 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     let seen = false; try { seen = !!localStorage.getItem(KEY); } catch (_) {}
     if (seen) return;
     let tries = 0;
-    // 🎄 The big one (Benton, Dec 24: "Big Christmas pop-up? For the cards?"): full screen, by itself, once per browser, also for everyone who only
-    // saw the small card (key party3). Same manners as the flash sale's: it waits for a quiet moment, never over the trainer, a game or
+    // 🎄 The Christmas card (Benton, Dec 24: "Big Christmas pop-up? For the cards?", then "needs to be less aggressive"): one big card with the
+    // page still in view, once per browser (key party3: whoever saw the full-screen one doesn't get it again), and "easy to click I'm not interested
+    // in cards, hide this" = the switch "cardmsg" off: no card pop-up or nudge of any kind. Same manners as the flash sale's: it waits for a quiet moment, never over the trainer, a game or
     // the channel, and kind "cards" keeps 😤 Grumpy / 🔕 / 1️⃣ working. Its buttons only open pages.
     let bigTries = 0;
     const big = () => {
       const again = () => { if (++bigTries < 360) setTimeout(big, 5000); }, a = document.activeElement;
+      try { if (localStorage.getItem(KEY)) return; } catch (_) {}   // another open tab showed it while this one waited
       if (!cardsOn() || !popOk("cards")) return;
       if (location.pathname === "/training" || /[?&](watch|game)=/.test(location.search) || /^#\/sbsn/.test(location.hash) || document.hidden || !document.body || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))
-        || [".stage-wrap", "#sbx-chcorner", "#sbx-sbsn-mini"].some((q) => { const e = document.querySelector(q); return e && e.getClientRects().length; }) || !popTurn("cards", true)) return again();
+        || [".stage-wrap", "#sbx-chcorner", "#sbx-sbsn-mini"].some((q) => { const e = document.querySelector(q); return e && e.getClientRects().length; }) || !popTurn("cards")) return again();   // one pop-up a visit: if another one had this visit, it waits for the next
       try { localStorage.setItem(KEY, String(Date.now())); } catch (_) {}
       if (!document.getElementById("sbx-xrip-css")) {
         const st = document.createElement("style"); st.id = "sbx-xrip-css";
-        st.textContent = "#sbx-xrip{position:fixed;inset:0;z-index:2147483600;overflow:auto;display:flex;padding:calc(16px + env(safe-area-inset-top,0px)) 14px calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box;background:radial-gradient(circle,#ffffffa0 0 2px,transparent 2.6px) 0 0/120px 120px,radial-gradient(circle,#ffffff80 0 1.5px,transparent 2px) 40px 70px/90px 120px,linear-gradient(180deg,#991b1b,#b3261e);color:#fff7ed;font:18px/1.45 Barlow,system-ui,sans-serif;text-align:center}" +
-          "#sbx-xrip *{box-sizing:border-box;letter-spacing:normal;text-transform:none;text-shadow:none}#sbx-xrip b{color:#ffe07a;font:inherit;font-weight:800}#sbx-xrip .sxr-in{position:relative;margin:auto;min-width:0;width:min(860px,100%);padding:26px 24px 16px;border-radius:20px;border:4px solid #ffe07a;background:#0f3d22;box-shadow:0 20px 60px rgba(0,0,0,.5)}" +
-          "#sbx-xrip img{display:block;width:min(560px,100%);height:auto;margin:0 auto 10px;border:0;background:none}#sbx-xrip .sxr-t{margin:0 0 10px;font:800 clamp(30px,6vw,44px)/1.1 Barlow,system-ui,sans-serif;color:#fff7ed}#sbx-xrip .sxr-p{margin:0 auto 10px;max-width:620px;color:#fff7ed}" +
-          "#sbx-xrip .sxr-b{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:16px 0 6px}#sbx-xrip .sxr-b a{flex:1 1 260px;display:block;border-radius:14px;padding:20px 14px;font-weight:800;font-size:22px;line-height:1.1;text-decoration:none;background:#ffe07a;color:#3b0d12}#sbx-xrip .sxr-b a+a{background:#b3261e;color:#fff}" +
-          "#sbx-xrip .sxr-l{border:0;background:none;color:#fff7ed;font:700 15px/1 Barlow,system-ui,sans-serif;text-decoration:underline;padding:10px;cursor:pointer}#sbx-xrip .x{position:absolute;right:8px;top:8px;width:40px;height:40px;margin:0;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff7ed;font:700 20px/1 system-ui,sans-serif;cursor:pointer}#sbx-xrip :focus-visible{outline:3px solid #fff}@media(max-width:560px){#sbx-xrip .sxr-in{padding:22px 14px 12px}#sbx-xrip .sxr-b a{flex-basis:100%}}";
+        st.textContent = "#sbx-xrip{position:fixed;inset:0;z-index:2147483600;overflow:auto;display:flex;padding:calc(16px + env(safe-area-inset-top,0px)) 14px calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box;background:rgba(6,16,10,.35);color:#fff7ed;font:16px/1.45 Barlow,system-ui,sans-serif;text-align:center;animation:sxr-in .25s ease-out}@keyframes sxr-in{from{opacity:0}}@media(prefers-reduced-motion:reduce){#sbx-xrip{animation:none}}" +
+          "#sbx-xrip *{box-sizing:border-box;letter-spacing:normal;text-transform:none;text-shadow:none}#sbx-xrip b{color:#ffe07a;font:inherit;font-weight:800}#sbx-xrip .sxr-in{position:relative;margin:auto;min-width:0;width:min(600px,100%);padding:24px 22px 18px;border-radius:14px;border:2px solid #ffe07a;background:#0f3d22;box-shadow:0 12px 34px rgba(0,0,0,.45)}" +
+          "#sbx-xrip img{display:block;width:min(400px,86%);height:auto;margin:0 auto 10px;border:0;background:none}#sbx-xrip .sxr-t{margin:0 0 6px;font:800 30px/1.1 Barlow,system-ui,sans-serif;color:#fff7ed}#sbx-xrip .sxr-p{margin:0;color:#fff7ed}" +
+          "#sbx-xrip .sxr-b{display:flex;gap:10px;margin:16px 0 10px}#sbx-xrip .sxr-b a{flex:1 1 0;display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:10px;padding:8px 6px;font-weight:800;font-size:18px;line-height:1.1;text-decoration:none;background:#ffe07a;color:#3b0d12}#sbx-xrip .sxr-b a+a{background:none;color:#fff7ed;box-shadow:inset 0 0 0 2px #ffe07a}" +
+          "#sbx-xrip .sxr-l{display:block;width:100%;min-height:48px;margin:0;border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff7ed;font:700 16px/1.2 Barlow,system-ui,sans-serif;padding:8px 10px;cursor:pointer}#sbx-xrip .x{position:absolute;right:4px;top:4px;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:50%;background:none;color:#fff7ed;font:700 20px/1 system-ui,sans-serif;cursor:pointer}#sbx-xrip :focus-visible{outline:3px solid #fff}";
         (document.head || document.documentElement).appendChild(st);
       }
       const ov = document.createElement("div"); ov.id = "sbx-xrip"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "The Christmas Rip Party is on");
       ov.innerHTML = '<div class="sxr-in"><button class="x" type="button" aria-label="Close" title="Close">✕</button><img src="https://smallball.club/cards/img/party-fan.webp" width="1200" height="616" alt="Five Christmas Edition cards">' +
-        '<div class="sxr-t">The Christmas Rip Party is ON!</div><div class="sxr-p"><b>5 free Christmas packs</b> are yours, with a holo in every pack. Pick your own team, a rival or a mix. Rip all 5 for a 🌟 Christmas Star.</div>' +
-        '<div class="sxr-p">Watching on SBSN? Shiny cards are <b>up for grabs</b>, and the first tap gets the card.</div>' +
-        '<div class="sxr-b"><a href="https://smallball.club/cards/open/#mine" target="_blank" rel="noopener">🎁 Rip my packs</a><a href="/#/sbsn">📺 Watch the party</a></div><button class="sxr-l" type="button">Not now</button></div>';
+        '<div class="sxr-t">The Christmas Rip Party is on</div><div class="sxr-p"><b>5 free Christmas card packs</b> are waiting for you, and more free cards are up for grabs on SBSN.</div>' +
+        '<div class="sxr-b"><a href="https://smallball.club/cards/open/#mine" target="_blank" rel="noopener">🎁 Rip my packs</a><a href="/#/sbsn">📺 Watch the party</a></div><button class="sxr-l" type="button">I\u2019m not interested in cards, hide this</button></div>';
       const shut = () => { removeEventListener("keydown", key, true); removeEventListener("hashchange", shut); ov.remove(); try { a && a.focus && a.focus({ preventScroll: true }); } catch (_) {} };
       const key = (e) => { if (!ov.isConnected) return removeEventListener("keydown", key, true); if (e.key === "Escape") { e.stopPropagation(); shut(); } };
-      ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest(".x,.sxr-l,a")) setTimeout(shut, 0); });
+      ov.addEventListener("click", (e) => { if (e.target.closest("a")) cardsLike(); if (e.target.closest(".sxr-l")) cardsMsgSet(false, true); if (e.target === ov || e.target.closest(".x,.sxr-l,a")) setTimeout(shut, 0); });
       ov.querySelector("img").addEventListener("error", (e) => e.target.remove());
       addEventListener("keydown", key, true); addEventListener("hashchange", shut);
       document.body.appendChild(ov); const wide = ov.offsetWidth - document.documentElement.clientWidth; if (wide > 0) ov.style.paddingRight = 14 + wide + "px";   // a phone page that runs wider than the screen must not push the card off it
       try { ov.querySelector(".sxr-b a").focus({ preventScroll: true }); } catch (_) {}
     };
     const show = () => {
-      if (live) return big();
+      if (live) return void setTimeout(big, 8000);   // the page settles first
       if (!popOk("cards") || location.pathname === "/training" || /[?&](watch|game)=/.test(location.search)) return;
       if (popBusy() || !document.body) { if (++tries < 24) setTimeout(show, 5000); return; }
       if (!popTurn("cards")) { if (++tries < 24) setTimeout(show, 5000); return; }
@@ -19434,6 +19442,47 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
       popLite({ k: "cardask", ms: 15000, art: '<span style="font-size:26px;line-height:1">🙋</span>', t: o.men === 1 ? "Want your player's card?" : "Want your players' cards?", s: (n === 1 ? [...o.who.values()][0] : n + " owners") + " pulled " + them + ".", b: "🔁 Ask", go: () => window.open("https://smallball.club/cards/trade/#team=" + o.top.t, "_blank", "noopener") });
     }
     setTimeout(look, 25000);
+  })();
+  // 🎁 "small nudges for free cards and packs left to rip from normal nudge spot" (Benton, Dec 24), only for people who like cards: they have
+  // ripped a pack, or pressed a card button in the pop-up. Only when it's true: packs that are out and not ripped yet (their binder: the one
+  // that ripped their own club's pack), or free cards up with nothing new in the binder for 14 minutes (one claim every 14 minutes). At most
+  // 3 a day, 4 hours apart, packs once a day. Kind "cardfree": the "cardmsg" switch, 😤 Grumpy, 🔕 and 1️⃣ cover it. The buttons only open pages.
+  (function cardFree() {
+    const KEY = "sbx-cardfree", H = 36e5, get = () => { try { return JSON.parse(localStorage.getItem(KEY) || "null") || {}; } catch (_) { return {}; } }, put = (o) => { try { localStorage.setItem(KEY, JSON.stringify(Object.assign(get(), o))); } catch (_) {} };
+    const BOT = "https://smallball-bot.bamafan425.workers.dev", LIVE = "https://sbsn-live.bamafan425.workers.dev", J = (u) => fetch(u).then((r) => r.json()).catch(() => null);
+    const quiet = () => location.pathname === "/training" || /[?&](watch|game)=/.test(location.search) || /^#\/sbsn/.test(location.hash) || document.hidden;
+    const due = () => { const L = (get().at || []).filter((t) => Date.now() - t < 24 * H); return L.length < 3 && !L.some((t) => Date.now() - t < 4 * H); };
+    if (window.top !== window || Date.now() > CARDS_PARTY_END) return;
+    async function binder() {   // {b: binder id, B: what's in it}, null = no pack of my own clubs ripped yet, undefined = can't tell now
+      const s = get(), mine = [...shownIds()].slice(0, 8);
+      if (s.b && mine.includes(s.c)) { const B = await J(BOT + "/cards?id=" + s.b); return B && B.ok ? { b: s.b, B } : undefined; }
+      if (Date.now() - (s.no || 0) < 3 * H) return null;
+      for (const c of mine) {
+        const W = await J(LIVE + "/trade?club=" + c); if (!W || !W.ok) return undefined; const N = {}; (W.list || []).forEach((x) => { N[x.who] = (N[x.who] || 0) + 1; });
+        for (const b of Object.keys(N).sort((x, y) => N[y] - N[x]).slice(0, 5)) { const B = await J(BOT + "/cards?id=" + b); if (!B || !B.ok) return undefined; if (Object.keys(B.xmas || {}).some((k) => B.xmas[k] > 0 && k.split("~")[0] === String(c))) { put({ b, c }); return { b, B }; } }
+      }
+      put({ no: Date.now(), b: "" }); return null;
+    }
+    async function look() {
+      if (!popOk("cardfree") || quiet() || !shownIds().size || !due() || Date.now() - (get().look || 0) < 10 * 60000) return;
+      put({ look: Date.now() }); const P = await J(BOT + "/cards/party"); if (!P || !P.on) return;
+      const me = await binder(); if (me === undefined) return; let like = false; try { like = !!localStorage.getItem("sbx-cards-like"); } catch (_) {} if (!me && !like) return;
+      const s = get(), left = me ? Math.min(5, 1 + Math.floor((P.now - P.at) / 18e5)) - Object.keys(me.B.xmas || {}).length : 0;
+      if (left > 0 && Date.now() - (s.pk || 0) > 20 * H) return show({ pk: 1, t: left === 1 ? "1 pack left to rip" : left + " packs left to rip", s: "Your free Christmas card packs are waiting.", b: "🃏 Rip", u: "https://smallball.club/cards/open/#mine" });
+      if (me) {   // something new in the binder starts the 14 minutes again
+        const T = await J(LIVE + "/trade?b=" + me.b); if (!T || !T.ok) return; const sig = me.b + ":" + (T.in || []).length + ":" + (T.in || []).reduce((n, x) => n + (Number(x.mint) || 0), 0);
+        if (sig !== s.sig) return put({ sig, sigAt: Date.now() }); if (Date.now() - s.sigAt < 14.5 * 60000) return;
+      }
+      const G = await J(LIVE + "/grabs"), C = G && G.ok && G.on && !G.off && G.cur, up = C ? C.cards.length - C.got.length : 0; if (!up) return;
+      const star = !C.got.some((g) => g.i === 0) && C.cards[0], nm = star ? star.n + (star.par === "gold" ? ", Gold /50" : "") : "";
+      show({ t: me ? "A free card is ready for you" : "Free cards are up for grabs", s: nm ? "⭐ " + nm + (up > 1 ? " and " + (up - 1) + " more." : ".") : up === 1 ? "1 card is up." : up + " cards are up.", b: "🎁 Claim", u: "https://smallball.club/grab/" });
+    }
+    function show(o) {
+      if (!due() || quiet() || !document.body || popBusy() || !popTurn("cardfree")) return;   // the next look tries again
+      const s = get(); put(Object.assign({ at: (s.at || []).slice(-5).concat(Date.now()) }, o.pk ? { pk: Date.now() } : {}));
+      popLite({ k: "cardfree", ms: 12000, art: '<span style="font-size:26px;line-height:1">' + (o.pk ? "🃏" : "🎁") + "</span>", t: o.t, s: o.s, b: o.b, go: () => window.open(o.u, "_blank", "noopener") });
+    }
+    setTimeout(look, 45000); setInterval(look, 5 * 60000);
   })();
   // 🎄 Season of Giving + SmallBall's $10 Deluxe Trainer flash sale (Slip, Dec 23: "push as a full screen nudge talking about the Small ball
   // flash sale. Good time to give season of givings. Stock up for your own DT and put some towards the future of the game", "Christmas
