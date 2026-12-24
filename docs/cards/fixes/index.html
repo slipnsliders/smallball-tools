@@ -196,7 +196,7 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
   var COLS = [['mint', 'Serial #'], ['n', 'Card'], ['kind', 'Kind'], ['look', 'Look'], ['ed', 'Edition / set'], ['club', 'Club'], ['pack', 'Pack'], ['owner', 'Ripped by'], ['now', 'Now with'], ['at', 'When']];
   var LOOK = { holo: '✨ Holo', ref: '🌈 Refractor', gold: '🥇 Gold', dog: '🌭 Hot Dog', hawt: '🌭 HAWT DOG', sweater: '🧶 Ugly Sweater', one: '💎 1 of 1', star: '🌟 Christmas Star', glizzy: '🌭 Super Hot Dog Refractor' };
   var KIND = { man: 'Player', leg: 'Special', bat: 'Battery', gift: 'Gift', tk: 'Ticket' };
-  var PACK = { xmas: '🎄 Christmas pack', league: '🎄 League pack', legends: '🏆 Legends pack', career: '🗂 Career pack', season: '📅 Season pack', drama: '🎭 Drama Gift', hill: '⛰ Hill pack', mini: '🎟 Mini pack', keep: '🃏 Kept holo', keepman: '🃏 Kept man', turnin: '🎟 Turn-in pack', grabs: '🎁 Up for grabs', gift: '🎁 Gift', ticket: '🎟 Ticket card' };
+  var PACK = { xmas: '🎄 Christmas pack', league: '🎄 League pack', legends: '🏆 Legends pack', career: '🗂 Career pack', season: '📅 Season pack', drama: '🎭 Drama Gift', hill: '⛰ Hill pack', mini: '🎟 Mini pack', keep: '🃏 Kept holo', keepman: '🃏 Kept man', turnin: '🎟 Turn-in pack', grabs: '🎁 Up for grabs', gift: '🎁 Gift', ticket: '🎟 Ticket card', fb: '📝 Feedback pack' };
   fetch('../packs/486/index.json').then(function (r) { return r.json(); }).then(function (o) { (o.c || []).forEach(function (c) { ML.clubs[c[0]] = c[1]; }); if (ML.loaded) mlPaint(); }).catch(function () { });
   function clubName(t) { return t ? (ML.clubs[t] ? ML.clubs[t] + ' (' + t + ')' : String(t)) : ''; }
   function packName(src) {
