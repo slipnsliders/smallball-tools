@@ -134,7 +134,7 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 </div></div>
 <div class="wrap">
   <div class="stage" id="stage"><div class="rays" id="rays"></div><div class="msg" id="msg">Pick a club to get its pack</div><div class="sub2" id="sub2"></div><div id="spot"></div></div>
-  <div class="btns" id="btns" hidden><button class="btn" id="chat" type="button" hidden>💬 Share my snags in chat</button><button class="btn" id="again" type="button">🔁 Rip it again</button><button class="btn alt" id="share" type="button">📸 Share my best pull</button><a class="btn alt" href="../">📚 See the card sets</a></div>
+  <div class="btns" id="btns" hidden><button class="btn" id="chat" type="button" hidden>💬 Share my snags in chat</button><button class="btn" id="again" type="button">🔁 Rip it again</button><button class="btn alt" id="share" type="button">📸 Share my best pull</button><a class="btn alt" href="../#sets">📚 See the card sets</a></div>
   <div class="keep" id="keep" hidden></div>
   <div class="binder" id="binder"></div>
   <section class="mine" id="mine"><h2>📒 My binder</h2><div class="sm" id="mineSm">Cards you keep are saved here and stay yours.</div><div id="mineX"></div><div id="want"></div><div class="btns" id="mineS" hidden><a class="btn" href="../trade/">🔁 Trade cards</a><button class="btn alt" id="chat2" type="button">💬 Share my binder in chat</button></div><div id="book"></div><div class="binder" id="mineB"></div><div class="sbx-bulk" id="bulk" hidden><div class="sbx-bulk-tape"></div><h2 id="boxH">📦 My bulk box</h2><div class="sm" id="boxSm">The big cardboard box for cards you want to keep but not in your binder. No limit, they take no binder room, and they're still yours to trade or turn in. Tap ⬆ to move one back into your binder.</div><div class="binder" id="mineBox"></div></div></section>
@@ -739,7 +739,7 @@ window.SBC = { cardHtml, backHtml, smoothIn, fitBack };   // for the mockup/test
 const idx = await J(`../packs/${SEASON}/index.json`);
 IDX = (idx && idx.c) || [];
 $("#hint").textContent = IDX.length ? `${IDX.length} clubs have a Season ${SET_NAME} pack. Or open a link like smallball.club/cards/open/#<club ID>.` : "Couldn't load the clubs. Try again in a minute.";
-const route = () => { const h = location.hash; if (/^#b[0-9a-f]{6,12}$/.test(h)) return showBinder(h.slice(2)); const t = h.replace(/\D/g, ""); if (t) openClub(t); };
+const route = () => { const h = location.hash; if (h === "#book") return $("#book").scrollIntoView(); if (/^#b[0-9a-f]{6,12}$/.test(h)) return showBinder(h.slice(2)); const t = h.replace(/\D/g, ""); if (t) openClub(t); };
 addEventListener("hashchange", route); route();
 if (PRACTICE) { await practicePost({ do: "me" }); const P = PRACTICE, n = P.all.indexOf(P.sess), S = P.sess, q = (k) => "?practice&s=" + k + "#mine";
   document.title = "Practice rip · SmallBall Collector Cards"; document.querySelector("h1").textContent = "Practice rip";
@@ -753,9 +753,10 @@ if (PRACTICE) { await practicePost({ do: "me" }); const P = PRACTICE, n = P.all.
   bar(); setInterval(bar, 30e3); addEventListener("popstate", () => location.reload());
   if (location.search !== q(n).split("#")[0]) history.replaceState(null, "", q(n));
 }
-await loadMine(); if (PRACTICE) $("#mine").scrollIntoView();
+await loadMine(); if (PRACTICE) $("#mine").scrollIntoView(); else if (location.hash === "#book") $(MINE && MINE.cards.length ? "#book" : "#mine").scrollIntoView();   // 📒 My binder from the cards front door
 </script>
 <script src="../../assets/disclaimer.js?v=6" defer></script>
+<script src="../bar.js?v=1" data-at="rip" defer></script>
 <script src="../seen.js?v=1" data-p="rip" defer></script>
 </body>
 </html>

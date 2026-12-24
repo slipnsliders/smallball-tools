@@ -1,0 +1,20 @@
+// 🚪 What's waiting for a signed-in owner, for the Collector Cards front door (cards/). Same rules as the buttons in drawMine() on the
+// Rip page (cards/open/): change them together. M = the bot's answer to POST /cards { do:'me' }. Never names a wrapped card's prize.
+const GIFT = ["dt", "lefty", "santa", "park"];
+export function waiting(M) {
+  const now = M.now, live = now >= M.xmasAt, open = live && !(M.xmasEnd && now >= M.xmasEnd), N = M.xmasN || 5, D = M.drip, done = Object.keys(M.xmas || {}).length, clubs = (M.clubs || []).length;
+  const xmas = !open || !clubs ? 0 : Math.max(0, Math.min(N - done, (!D || D.now ? N : (M.xmasOwn || 1) + D.rel) - done)), L = [];
+  if (xmas) L.push(xmas + " Christmas pack" + (xmas > 1 ? "s" : ""));
+  if (open && !M.legends) L.push("Legends pack");
+  if (live && !M.hill && M.hillClub) L.push("Hill pack");
+  if (M.spkS && !(M.spk || {})[M.spkS] && now >= M.spkAt && now < M.spkAt + 30 * 864e5) L.push("Season " + M.spkS + " pack");
+  if (live && !M.drama && clubs) L.push("Drama Gift");
+  if (live) (M.minis || []).forEach((t) => L.push(t.name + " mini pack"));
+  const cards = M.cards || [];
+  return {
+    packs: L, n: L.length - (xmas ? 1 : 0) + xmas,
+    next: open && clubs && !xmas && done < N && D && !D.now && D.next > now ? D.next - now : 0,   // ms until the next Christmas pack
+    prizes: cards.filter((c) => c.g === "tk" && !((M.tk || {})[c.tkid] || {}).red).length + GIFT.filter((g) => M[g] && !M[g].red).length,
+    noClub: !clubs,
+  };
+}
