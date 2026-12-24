@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎁 **New Lore story: The Wish List (website):** in September 2009 the forum wished for custom ballparks, page colors, movable trainers and black uniforms. See which wishes came true. smallball.club/lore/the-wish-list/
 - 📜 **Lore card fixes (website):** 13 character cards now link stories they were missing from, and seven cards show the right years. smallball.club/lore/#characters
 - 🏖 **Beach ball mode** (smallball.club/hit/): pick a ball for the practice games. The beach ball is big, slow and bouncy, snowballs splat, water balloons splash, tennis balls zip and wiffle balls wobble. Whole games keep the baseball.
 - 🎁 **A present for your kid** (smallball.club/gift/): tap the bow, rip the paper and lift the lid, and eight little SmallBall games are inside. It opens Christmas morning. Pick who it's from, share the link, and tell us how it went.
