@@ -182,11 +182,12 @@ function backHtml(m, club) {
 // ballpark under the lights on the Legends cards, the club badge stitched like a baseball, a prop per Lore moment
 // (same scenes as the checklist at /cards/).
 const LORE_Z = { "LR-01": ["swing", "⚾"], "LR-02": ["clap", "🎉"], "LR-03": ["sprint", "📈"], "LR-04": ["stretch", "⏱️"], "LR-05": ["cap", "💵"], "LR-06": ["ready", "🚩"], "LR-07": ["scoop", "🌱"], "LR-08": ["breather", "🪶"],
-  "LR-09": ["high", "💯"], "LR-10": ["windup", "🏆"], "LR-11": ["clap", "📣"], "LR-12": ["loosen", "💡", "dark"], "LR-13": ["flyball", "💡", "glow"], "LR-14": ["set", "🗽"], "LR-16": ["breather", "💬"] };
+  "LR-09": ["high", "💯"], "LR-10": ["windup", "🏆"], "LR-11": ["clap", "📣"], "LR-12": ["loosen", "💡", "dark"], "LR-13": ["flyball", "💡", "glow"], "LR-14": ["set", "🗽"], "LR-16": ["breather", "💬"],
+  "LR-17": ["slide", "⚓"], "LR-18": ["windup", "🔟"], "LR-19": ["gun", "⚔️"], "LR-20": ["clap", "🌳"], "LR-21": ["sprint", "🚌"], "LR-22": ["cap", "🍪"] };
 // each club's real cap/uniform numbers (scripts/cards-colors.mjs); Lore stories about a club use its colours,
 // the rest wear SmallBall's own plain uniform
 const CCOL = fetch(new URL("./club-colors.json", import.meta.url)).then((r) => r.json()).then((o) => (o && o.c) || {}).catch(() => ({}));
-const LORE_CLUB = { "LR-10": 7258, "LR-14": 1 };
+const LORE_CLUB = { "LR-10": 7258, "LR-14": 1, "LR-19": 1930 };   // LR-19 Clan Wars: XsT's community team
 const ZPOSE = ["swing", "windup", "set", "ready", "high", "sprint", "slide", "flyball", "gun", "stance", "catcher", "clap", "cap", "stretch"];
 const zh = (s) => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h); };
 function legZz(m) {
