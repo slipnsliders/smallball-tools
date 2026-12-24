@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.376.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.376.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.376.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.376.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.376.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.376.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.376.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.376.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.50 |
@@ -123,6 +123,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📸 **Save a picture of a club's tracker (website):** a card with its rating, trips to 10★ and last 7 days, ready for Discord. The card is a scoreboard under the lights.
 - 🔝 **Tracker pages for the top clubs (website):** click any club on At the Top for its star history and trend, how long each rating lasts, its record at each rating, every trip to 10★ and a side-by-side with a rival. Press **This is my team** to keep yours at the top. Stars are now read about every 5 minutes. smallball.club/realstats/#/top
 - 🔝 **At the Top on Real Stats (website):** which clubs are at 10★ or close to it right now, every club's climb over the last 30 days, how long clubs stayed at 10★, and each time one moved in or out. smallball.club/realstats/#/top
+
+## December 24, 2026 (Club Kit 1.376.1: a Christmas card pack for the Rip Party chip)
+- 🎄 **The Rip Party chip is a Christmas card pack:** red foil, snow on top, candy-cane ends and a fan of cards, on computers, phones and iPads. It shines now and then, but never with reduced motion or 😤 Grumpy Mode on. After Christmas Day (midnight Eastern) it is plain gold again, and it still goes away after Sunday, Dec 27.
 
 ## December 24, 2026 (Club Kit 1.376.0: your lineup card)
 - 🧢 **My lineup card: you're the manager now.** Set your own rules once: what you want at each position, how the batting order runs, or the exact man you trust. Start from a blank card or one of three simple starters (Best gloves, Best bats, Most rest), then make it yours.

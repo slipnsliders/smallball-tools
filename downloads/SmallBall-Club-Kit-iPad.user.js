@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.376.0
+// @version      1.376.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -546,7 +546,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.376.0";   // filled in by the build
+  const KIT_VERSION = "1.376.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4699,6 +4699,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.376.1", d: "Dec 24", k: "small", items: ["🎄 <b>The Rip Party chip is a Christmas card pack:</b> red foil, snow on top, candy-cane ends and a fan of cards. It shines now and then, never with reduced motion or 😤 Grumpy Mode on. After Christmas Day it's plain gold again, through Sunday night."] },
     { v: "1.376.0", d: "Dec 24", k: "big", items: ["🧢 <b>My lineup card: you're the manager now.</b> Set your own rules once: what you want at each position, how the order runs, or the exact man you trust. Three simple starters if you want a head start. It's in the 🧰 menu and on your team page.", "📌 <b>Set every club with one press,</b> and it stays your card until you change it. ↩ Undo puts them all back.", "🔔 When training moves men off your card, the kit says so and one press puts them back. It never saves a lineup on its own.", "🏟 <b>A card for each ballpark:</b> different ideas for every park, or write your own. Before a road game there, the kit asks if you want it in.", "⚙️ The old presets and sliders are under ⚙️ Sliders (advanced), with fixes: a new preset no longer keeps the last one's position settings."] },
     { v: "1.375.0", d: "Dec 24", k: "small", items: ["🗓 <b>Your training week is safe from a stray tap:</b> on the ClipBoard's Weekly Schedule, a weekly preset or Clear the week now shows the days you'd lose and asks first. Undo brings your week back.", "📈 The Gains and Loss Factory notes in the Deluxe Trainer give you the numbers and leave the call to you."] },
     { v: "1.374.0", d: "Dec 24", k: "small", items: ["🃏 <b>The Community Channel is the Rip Dashboard</b> through Sunday night, Dec 27: the newest packs, biggest pulls, free cards and the cards feed fill the page. The game plays small beside it with the chat under it. On a phone, ▶ Watch now is on top.", "🃏 Ripping your packs, your binder and posting open on smallball.club in a new tab, because that's where your card sign-in works. On Monday the channel is back to normal. Turned 🃏 Card messages off? It never changed for you."] },
@@ -17117,8 +17118,27 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
   // It opens the website itself: that's where the card sign-in works. Then the old chips are back by themselves. Anyone who
   // turned card messages off ("cardmsg") keeps the old chips. To change the last day, change RIP_END.
   const RIP_END = Date.UTC(2026, 11, 28, 5), ripTime = () => Date.now() < RIP_END && on("cardmsg");
+  // 🎄 Benton, Dec 24: "Make rip party button more Christmas and card y". Until Christmas Day ends (midnight Eastern) the chip is a
+  // red foil card pack: snow on top, candy-cane crimps at both ends, fanned cards, and a shine now and then (never with reduced
+  // motion or Grumpy Mode). After that it is the plain gold chip until RIP_END.
+  const RIP_XMAS = Date.UTC(2026, 11, 26, 5), ripXmas = () => Date.now() < RIP_XMAS;
+  const RIP_ICO = '<svg class="sbx-ripico" viewBox="0 0 28 22" width="28" height="22" aria-hidden="true"><g stroke="#fff" stroke-width="1.2"><rect x="8.5" y="4" width="11" height="15" rx="1.8" fill="#15803d" transform="rotate(-24 14 21)"/><rect x="8.5" y="4" width="11" height="15" rx="1.8" fill="#facc15" transform="rotate(24 14 21)"/></g>' +
+    '<rect x="8.5" y="2.5" width="11" height="16" rx="1.8" fill="#fff" stroke="#facc15" stroke-width="1.2"/><path d="M14 6.2l3.6 4.6h-1.5l2.1 3.2h-8.4l2.1-3.2h-1.5z" fill="#15803d"/><path d="M13.2 14h1.6v2.2h-1.6z" fill="#7c2d12"/><circle cx="14" cy="5.7" r="1.4" fill="#dc2626"/></svg>';
+  function ripCss() {
+    if (document.getElementById("sbx-rip-css")) return;
+    const st = document.createElement("style"); st.id = "sbx-rip-css";
+    const X = "html body #sbx-live [data-ripchip].sbx-ripx.sbx-ripx.sbx-ripx.sbx-ripx", crimp = "repeating-linear-gradient(135deg,#fff 0 3px,#dc2626 3px 6px,#fff 6px 9px,#15803d 9px 12px)";
+    st.textContent = X + "{position:relative!important;overflow:hidden!important;border-radius:8px!important;border:1px solid #facc15!important;color:#fff!important;padding-left:16px!important;padding-right:16px!important;text-shadow:0 1px 2px rgba(0,0,0,.6)!important;" +
+      "background:radial-gradient(circle at 8px -4px,#fff 8px,transparent 8.6px) 0 0/15px 6px repeat-x," + crimp + " 0 0/9px 100% no-repeat," + crimp + " 100% 0/9px 100% no-repeat,linear-gradient(180deg,#dc2626,#b91c1c 55%,#7f1d1d)!important}" +
+      X + " .tl{color:#fff!important}" + X + " .sbx-ripico{display:block;flex:none;width:28px;height:22px;margin:-4px 0 -4px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))}" +
+      X + ".sbx-ripgo::after{content:'';position:absolute;top:0;bottom:0;left:0;width:34px;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:translateX(-60px);animation:sbxRipShine 9s ease-in-out infinite}" +
+      "@keyframes sbxRipShine{0%,86%{transform:translateX(-60px)}100%{transform:translateX(240px)}}" +
+      "@media (prefers-reduced-motion:reduce){" + X + ".sbx-ripgo::after{display:none;animation:none}}";
+    (document.head || document.documentElement).appendChild(st);
+  }
   function ripChip(pill, mob) {
-    return '<a data-ripchip href="https://smallball.club/rips/" target="_blank" rel="noopener" title="The Christmas Rip Party: everyone\'s latest card packs, free cards to claim and your own packs to rip (added by the Club Kit)" style="' + pill + ';background:#facc15;color:#1b1300;border:1px solid #fde68a">🃏 ' + (mob ? "Rips" : "Rip Party") + "</a>";
+    const x = ripXmas(); if (x) ripCss();
+    return '<a data-ripchip' + (x ? ' class="sbx-ripx' + (grumpy() ? "" : " sbx-ripgo") + '"' : "") + ' href="https://smallball.club/rips/" target="_blank" rel="noopener" title="The Christmas Rip Party: everyone\'s latest card packs, free cards to claim and your own packs to rip (added by the Club Kit)" style="' + pill + ';background:#facc15;color:#1b1300;border:1px solid #fde68a">' + (x ? RIP_ICO : "🃏 ") + (mob ? "Rips" : "Rip Party") + "</a>";
   }
   // 🔴 While the show is live, a red LIVE chip sits at the front of the bottom chips (Hill · Farm · Tournaments),
   // so it's there on every page and on phones too, even after the pop-up is closed.
@@ -26408,7 +26428,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     const items = LIVE.items.filter((x) => go[cardGroup(x)] && chipOn(cardGroup(x)));
     const mlbR = mlbRows();
     const cmin = cardMin();
-    const key = JSON.stringify(items) + JSON.stringify(go) + su + mob + JSON.stringify(opn) + JSON.stringify(cmin) + ["hill", "farm", "tour"].map((g) => by[g].length + (news(g) ? "!" : "")).join("/") + "|cc" + (CC_ON() ? (CC.open ? "o" : CC.first ? "" : ccUnread()) : "-") + "|sb" + (on("sbsn") && SBSN.live ? 1 : 0) + "|ch" + JSON.stringify(chipsCfg()) + "|mlb" + mlbSig(mlbR) + "|solo" + ccm + PM.unread + "|rip" + ripTime();
+    const key = JSON.stringify(items) + JSON.stringify(go) + su + mob + JSON.stringify(opn) + JSON.stringify(cmin) + ["hill", "farm", "tour"].map((g) => by[g].length + (news(g) ? "!" : "")).join("/") + "|cc" + (CC_ON() ? (CC.open ? "o" : CC.first ? "" : ccUnread()) : "-") + "|sb" + (on("sbsn") && SBSN.live ? 1 : 0) + "|ch" + JSON.stringify(chipsCfg()) + "|mlb" + mlbSig(mlbR) + "|solo" + ccm + PM.unread + "|rip" + ripTime() + ripXmas() + grumpy();
     if (el && el.isConnected && el.dataset.key === key) return;
     if (!el) {
       el = document.createElement("div"); el.id = "sbx-live";
@@ -28156,7 +28176,7 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
     if (el.parentNode !== document.body) document.body.appendChild(el);   // the chips sit at the bottom, right above the team bar
     const names = { hill: ["⛰️", "Hill"], farm: ["🌱", "Farm"], tour: ["🏆", "Tourneys"] };
     [...row.children].forEach((b) => {
-      const g = b.dataset.grp, [ico, lbl] = b.hasAttribute("data-sbxset") ? ["⚙️", "Settings"] : b.hasAttribute("data-clubs") ? ["🧢", "Clubs"] : b.hasAttribute("data-sbsn") ? ["🔴", "LIVE"] : b.hasAttribute("data-chch") ? ["📺", "Watch"] : b.hasAttribute("data-ripchip") ? ["🃏", "Rip Party"] : b.hasAttribute("data-cchat") ? ["💬", "Chat"] : b.hasAttribute("data-mlbchip") ? ["⚾", "SBMLB"] : g ? names[g] : b.hasAttribute("data-home") ? ["🏆", "Tourneys"] : [b.textContent.trim().slice(0, 2), ""];
+      const g = b.dataset.grp, [ico, lbl] = b.hasAttribute("data-sbxset") ? ["⚙️", "Settings"] : b.hasAttribute("data-clubs") ? ["🧢", "Clubs"] : b.hasAttribute("data-sbsn") ? ["🔴", "LIVE"] : b.hasAttribute("data-chch") ? ["📺", "Watch"] : b.hasAttribute("data-ripchip") ? [ripXmas() ? RIP_ICO : "🃏", "Rip Party"] : b.hasAttribute("data-cchat") ? ["💬", "Chat"] : b.hasAttribute("data-mlbchip") ? ["⚾", "SBMLB"] : g ? names[g] : b.hasAttribute("data-home") ? ["🏆", "Tourneys"] : [b.textContent.trim().slice(0, 2), ""];
       const bd = [...b.querySelectorAll("span")].find((s) => /#dc2626|220, 38, 38/.test(s.getAttribute("style") || "")), su = /✍️/.test(b.textContent);
       const on = b.hasAttribute("data-clubs") ? dk && dk.classList.contains("open") : /▾/.test(b.textContent);
       b.classList.add("sbx-tab"); b.classList.toggle("live", b.hasAttribute("data-sbsn")); b.classList.toggle("on", !!on);
