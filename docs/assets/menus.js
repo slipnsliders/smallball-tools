@@ -88,6 +88,7 @@
         ['📊', 'Rip Dashboard', "Everyone's latest rips, big pulls and the chase card", 'rips/'],
         ['⭐', 'Grab a free card', 'Up for grabs on SBSN: the first tap gets it', 'grab/'],
         ['🔁', 'Trade cards', 'Swap extras with other owners', 'cards/trade/'],
+        ['🎯', 'My collections', "Finish your team and the sets: what you have, what's missing", 'cards/collections/'],
         ['📚', 'All the card sets', 'Champions, great owners, lore and more', 'cards/#sets']]],
       ['Clan HQ', [
         ['🛡️', 'All clans', 'Every clan and the heritage spots', 'clans/'],

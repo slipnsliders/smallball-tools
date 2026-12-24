@@ -2,7 +2,7 @@
 import { esc, cardHtml, smoothIn } from "../cards/card-view.mjs?v=15";
 import { mount } from "../cards/talk.mjs?v=4";
 import { booth, wireSwitch, cheerOn } from "../cards/cheer.mjs?v=2";
-import { openCard as bigCard } from "../cards/card-page.mjs?v=6";
+import { openCard as bigCard } from "../cards/card-page.mjs?v=7";
 import { badge } from "../cards/todo.mjs?v=1";
 import { grabBox, CSS as GRAB } from "../cards/party/grab.mjs?v=7";
 import { RELAY, ripFeed, tradeFeed, partyGo, send, best, isBig, ago, packName, cardLine, whyBig, also } from "../cards/party/feed.mjs?v=16";

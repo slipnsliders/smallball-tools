@@ -117,13 +117,14 @@ h2{font:24px/1.2 Bungee;color:#ffe066;margin:30px 0 10px;scroll-margin-top:12px}
 .door{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-content:center;min-height:104px;padding:16px;border-radius:16px;background:#24184a;border:2px solid #4a3a8a;color:#efeaff;text-decoration:none;transition:transform .12s}
 .door:hover{transform:translateY(-2px);border-color:#ffe066}.door i{grid-row:1/3;align-self:center;font:normal 38px/1 system-ui}.door b{font:400 20px/1.1 Bungee;align-self:end}.door>span{font-size:15px;line-height:1.3;color:#cfc6ff;margin-top:4px}
 .door.main{background:#ffe066;border-color:#ffe066;color:#1a1030}.door.main>span{color:#3a2a5c}
+.door.goal{grid-column:1/-1;order:-1;min-height:84px;background:linear-gradient(100deg,#0f3f35,#24184a 70%);border-color:#7cffcb}.door.goal .gm{display:block;max-width:560px;height:12px;margin:8px 0 2px;border-radius:999px;background:#0d0720;overflow:hidden}.door.goal .gm i{display:block;height:100%;border-radius:999px;background:#7cffcb;font-size:0}
 .door:focus-visible,.more-doors a:focus-visible,.go:focus-visible,.you input:focus-visible,.you a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .more-doors{display:flex;flex-wrap:wrap;gap:10px}.more-doors a{padding:11px 15px;border-radius:12px;background:#1c1240;color:#efeaff;font-weight:700;text-decoration:none}.more-doors a:hover{background:#3a2a7a}
 .learn{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}.learn .how{flex:1 1 420px;margin:0;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}.setp{margin:0;color:#c9bff5}
 @media (prefers-reduced-motion:reduce){.door{transition:none}}
 @media (max-width:760px){.hero{padding:18px 0}.hero .wrap{gap:14px}.you{max-width:none;flex-basis:100%}
  .doors,.doors:has([data-party-on]:not([hidden])){grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
- .door{grid-template-columns:1fr;padding:13px;align-content:start}.door i{grid-row:auto;font-size:30px;margin-bottom:6px}.door b{font-size:17px}.door>span{font-size:14px}
+ .door{grid-template-columns:1fr;padding:13px;align-content:start}.door i{grid-row:auto;font-size:30px;margin-bottom:6px}.door b{font-size:17px}.door.goal{grid-template-columns:auto 1fr}.door.goal i{grid-row:1/3;margin:0 0 0}.door>span{font-size:14px}
  .more-doors a{flex:1 1 auto;text-align:center}}
 .sbx-have{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);z-index:3;background:#3fa34d;color:#fff;font:700 12px/1 Barlow,system-ui,sans-serif;padding:4px 8px;border-radius:999px;white-space:nowrap}
 </style>
@@ -144,18 +145,20 @@ h2{font:24px/1.2 Bungee;color:#ffe066;margin:30px 0 10px;scroll-margin-top:12px}
  <nav class="doors" aria-label="Everything about cards">
   <a class="door main" href="open/#mine"><i>🎁</i><b>Rip packs</b><span id="d-rip"><span data-party-on hidden>5 free Christmas packs. Some hide real tickets</span><span data-party-off>Free packs for your clubs</span></span></a>
   <a class="door" href="open/#book"><i>📒</i><b>My binder</b><span id="d-binder">Every card you own</span></a>
+  <a class="door goal" href="collections/"><i>🎯</i><b>My collections</b><span id="d-goal">Finish your team, finish the sets. See what you have and what's missing</span></a>
   <a class="door" href="trade/"><i>🔁</i><b>Trade cards</b><span id="d-trade">Swap extras with other owners</span></a>
   <a class="door" href="../grab/" data-party-on hidden><i>⭐</i><b>Grab a free card</b><span id="d-grab">The first tap gets it</span></a>
   <a class="door" href="../sbsnlive/?tab=party" data-party-on hidden><i>📺</i><b>Watch the party</b><span>Live rips and SmallBall on SBSN</span></a>
   <a class="door" href="../rips/"><i>📊</i><b>Rip Dashboard</b><span id="d-rips">Everyone's latest rips and big pulls</span></a>
  </nav>
  <nav class="more-doors" aria-label="More card pages">
-  <a href="trade/#team">🧩 Who has my men?</a><a href="trade/#talk">💬 Trade talk</a><a href="open/?practice">🎭 Practice packs</a><a href="gifts/">🎄 Give a ticket</a><a href="#sets">📚 All the card sets</a>
+  <a href="trade/#team">🧩 Who has my men?</a><a href="trade/#talk">💬 Trade talk</a><a href="open/?practice">🎭 Practice packs</a><a href="gifts/">🎄 Give a ticket</a><a href="#sets">📚 Every card, set by set</a>
  </nav>
  <section id="just" hidden><h2>Just ripped</h2><div id="justX"></div></section>
  <div id="sbk-ask"></div>
  <h2>How it works</h2>
  <div class="learn"><div class="how">
+  <div><b>Finish your collections</b><br>One card of every man finishes your team. Every set has a checklist. <a href="collections/" style="color:#ffe066">See yours</a>.</div>
   <div><b>Club packs</b><br>Every club gets a free pack of its own men when a season closes.</div>
   <div><b>League packs</b><br>Earned by playing. Full of other clubs' men, champions, owners and lore.</div>
   <div><b>Classic Games</b><br>The wildest Hill and PL1–3 games become cards the day they're played.</div>
@@ -210,8 +213,8 @@ function em(c,set){
 function card(c,set){const x=cardIn(c,set);return `<div class="ckw">${c.game?`<a class="ccl" href="../realstats/#/g/${encodeURIComponent(c.game)}" title="Open the box score">${x}</a>`:x}${WANT?WANT.wantBtn(WANT.fromSet(c,D.sets.find(s=>s.id===set)),'cwt-mini'):''}</div>`;}
 // 🏆 what you've collected (the front door's sign-in tells us: door.mjs sends the binder's card numbers), shown as ✓ Got it + "You have X of N" on the Legends set
 let HAVE=null; addEventListener('sbx-have',(e)=>{HAVE=new Set(e.detail||[]);if(D)draw();});
-let WANT=null; import('./want.mjs?v=3').then((m)=>{WANT=m;if(D)draw();}).catch(()=>{});
-let CP=null; import('./card-page.mjs?v=6').then((m)=>{CP=m;}).catch(()=>{});   // 🃏 tap a card: everything about it
+let WANT=null; import('./want.mjs?v=4').then((m)=>{WANT=m;if(D)draw();}).catch(()=>{});
+let CP=null; import('./card-page.mjs?v=7').then((m)=>{CP=m;}).catch(()=>{});   // 🃏 tap a card: everything about it
 document.addEventListener('click',e=>{const x=e.target.closest('.ckw .cc');if(!x||!CP||!WANT||e.target.closest('button'))return;e.preventDefault();const s=D.sets.find(y=>y.id===cur),c=s.cards.find(y=>y.no===x.querySelector('.no').textContent);if(c)CP.openCard(WANT.fromSet(c,s));});   // 🙌 "I want this one" under every card
 function cardIn(c,set){
  const sub = set==='legends' ? esc(c.sec||'')+(c.when?' · '+esc(c.when):'') : set==='feedback' ? (c.when===c.tag?'':esc(c.when)) : set==='champs' ? (c.owner?'Owner: '+esc(c.owner):'') : set==='owners' ? esc(c.clubName) : set==='highlights' ? esc(c.clubName)+' · '+esc(c.when) : set==='classics' ? esc(c.when)+' · Season '+esc(c.season) : (set==='today'||set==='duo'||set==='footy'||set==='classic') ? esc(c.clubName) : set==='booth' ? esc(c.when) : '';
@@ -240,7 +243,7 @@ document.addEventListener('click',e=>{if(e.target.id==='cfx-send')fixSend();});
 function draw(){
  const set=D.sets.find(s=>s.id===cur), q=document.getElementById('q').value.trim().toLowerCase();
  document.getElementById('tabs').innerHTML=D.sets.map(s=>`<button data-s="${s.id}" aria-pressed="${s.id===cur}">${s.icon} ${esc(s.name)}<small>${s.count}</small></button>`).join('');
- document.getElementById('note').textContent=set.note+(HAVE&&(set.id==='legends'||set.id==='feedback')?` You have ${set.cards.filter(c=>HAVE.has(String(c.no))).length} of ${set.count}.`:'');
+ document.getElementById('note').textContent=set.note+(HAVE?` You have ${set.cards.filter(c=>HAVE.has(String(c.no))).length} of ${set.count}${set.id==='feedback'||set.id==='classics'?' so far':''}.`:'');
  const list=set.cards.filter(c=>!q||[c.name,c.raw,c.owner,c.clubName,c.line,c.no,c.when,c.season].join(' ').toLowerCase().includes(q));
  // 🎭 Classic Games run from the most Drama down (Benton, Dec 22: "base it off that")
  const order=set.id==='champs'&&!q?list.slice().reverse():set.id==='classics'?list.slice().sort((a,b)=>(b.drama||0)-(a.drama||0)):list;
@@ -257,13 +260,13 @@ fetch('sets.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{D=d;document.ge
 });
 </script>
 <script src="../assets/sitebar.js?v=20261224f" defer></script>
-<script src="bar.js?v=2" data-at="home" defer></script>
+<script src="bar.js?v=3" data-at="home" defer></script>
 <dialog id="cfx" aria-labelledby="cfx-h"><h3 id="cfx-h">✏️ Request a change</h3><small id="cfx-card"></small>
 <label for="cfx-what">What's wrong or missing?</label><textarea id="cfx-what" rows="3" maxlength="600" placeholder="Wrong club, wrong name, a title or win we missed…"></textarea>
 <label for="cfx-fix">What should it say? <small>(optional)</small></label><input id="cfx-fix" maxlength="300">
 <label for="cfx-who">Your SmallBall name, so we can follow up <small>(optional)</small></label><input id="cfx-who" maxlength="60">
 <div id="cfx-msg" role="status"></div><div class="cfx-row"><button class="cfx-no" type="button" onclick="this.closest('dialog').close()">Cancel</button><button class="cfx-go" type="button" id="cfx-send">Send</button></div></dialog>
-<script type="module" src="door.mjs?v=6"></script>
+<script type="module" src="door.mjs?v=7"></script>
 <script src="seen.js?v=1" data-p="checklist" defer></script>
 <script src="ask.js?v=2" defer></script>
 </body>

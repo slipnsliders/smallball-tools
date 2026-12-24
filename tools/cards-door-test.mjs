@@ -41,7 +41,7 @@ async function run(name, opt) {
   const pic = async (f, full) => { if (OUT) { await p.waitForTimeout(900); await p.screenshot({ path: `${OUT}/${f}-${name}.png`, fullPage: !!full }); } }, URL0 = "https://smallball.club/cards/", side = () => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   await p.goto(URL0); await p.waitForSelector("#you form"); await p.waitForSelector("#just:not([hidden])"); await pic("door-new");
   const doors = await p.$$eval(".doors a:not([hidden]), .more-doors a", (L) => L.map((a) => a.getAttribute("href")));
-  ok(doors.length === 11, n + "11 doors while the party is on"); ok(!(await p.content()).includes('href="fixes/'), n + "no door to the admin page");
+  ok(doors.length === 12, n + "12 doors while the party is on"); ok(!(await p.content()).includes('href="fixes/'), n + "no door to the admin page");
   const gone = doors.filter((h) => { const u = new URL(h, URL0); return !fs.existsSync("docs" + u.pathname + "index.html"); }); ok(!gone.length, n + "every door leads to a page that exists " + gone);
   ok((await side()) <= 0, n + "nothing hangs off the side");
   ok(await p.locator("#justX a").count() === 4 && /Ann <b>X<\/b>/.test(await p.locator("#justX a").nth(1).textContent()), n + "4 newest pulls, names stay plain text");
@@ -56,7 +56,7 @@ async function run(name, opt) {
   // everything down: the doors still work
   await p.evaluate(() => localStorage.setItem("sbx-alerts-me", '{"e":"a@b.co","k":"kk"}')); S.down = true; await p.reload(); await p.waitForSelector("#you button"); ok(/couldn't check/.test(await p.textContent("#you")) && await p.isVisible('.doors a[href="open/#mine"]') && !(await p.isVisible("#just")), n + "feeds down: it says so and the doors stay");
   reset(); S.on = false; await p.evaluate(() => sessionStorage.clear()); await p.reload(); await p.waitForSelector("#you h2"); await p.waitForTimeout(500);
-  ok(await p.locator(".doors a:visible").count() === 4 && !/LIVE now/.test(await p.innerText("main")), n + "party over: party doors and words are gone"); await pic("door-after"); S.on = true;
+  ok(await p.locator(".doors a:visible").count() === 5 && !/LIVE now/.test(await p.innerText("main")), n + "party over: party doors and words are gone"); await pic("door-after"); S.on = true;
   // the bar on every card page, still there at the bottom of the page: My binder and Rip Dashboard always in reach
   const reach = (host) => p.evaluate((q) => { const r = document.querySelector(q).shadowRoot; return ["binder", "rips"].every((k) => { const a = r.querySelector(`[data-k=${k}]`), b = a.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2; return b.width > 40 && b.height >= 36 && b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight && document.elementFromPoint(x, y) === document.querySelector(q) && a.scrollWidth <= a.clientWidth + 1; }); }, host);
   for (const [path, at] of [["cards/open/?solo", "rip"], ["cards/trade/", "trade"], ["cards/gifts/", ""], ["rips/", "rips"], ["grab/", "grab"], ["cards/open/?solo&practice&s=0", "rip"], ["cards/", "home"], ["feedback/pack/", ""]]) {
