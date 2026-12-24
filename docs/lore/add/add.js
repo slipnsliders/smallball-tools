@@ -6,6 +6,8 @@
 const BOT='https://smallball-bot.bamafan425.workers.dev/timeline',$=i=>document.getElementById(i);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const post=o=>fetch(BOT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o)}).then(r=>r.json()).catch(()=>({error:'The timeline did not answer. Try again in a minute.'}));
+// The key that takes it down again (timeline.js shows "Take mine down" on this device's own items)
+const keep=r=>{if(r&&r.ok&&r.tok)try{const K='sb-tl-mine',v=JSON.parse(localStorage.getItem(K)||'{}')||{};v[r.id]=r.tok;localStorage.setItem(K,JSON.stringify(v))}catch(e){}};
 const NAME='sb-tl-name',KINDS=[['memory','A memory'],['picture','A picture'],['page','A forum page'],['doc','A document'],['video','A video']];
 const SURE={sure:'Sure about the date',fairly:'Fairly sure about the date',guess:'The date is a guess',none:'No idea when this is from'};
 const who=()=>$('tl-name').value.trim(),me=()=>{const m=typeof mailKeep!=='undefined'&&mailKeep.get();return m&&$('tl-credit').dataset.on?{email:m.e,ek:m.k}:{}};
@@ -72,7 +74,7 @@ function fix(box,file,up,g,body){
   const k=field(f,id+'k','Kind',el('select'));KINDS.forEach(([v,l])=>{const o=el('option','',l);o.value=v;k.append(o)});k.value=g.k;
   const go=el('button','go tl-sm','Send it in'),no=el('button','tl-txt','Never mind'),row=el('div','tl-row');no.type='button';no.onclick=()=>box.remove();row.append(go,no);f.append(row,say);box.append(f);
   f.addEventListener('submit',async e=>{e.preventDefault();go.disabled=true;say.textContent='Sending…';
-    const r=await post({do:'send',id:up.id,tok:up.tok,k:k.value,title:t.value,text:x.value,date:d.value,by:who(),...me()});
+    const r=await post({do:'send',id:up.id,tok:up.tok,k:k.value,title:t.value,text:x.value,date:d.value,by:who(),...me()});keep(r);
     if(r.ok)box.replaceChildren(el('h3','',t.value),el('p','tl-say','Thanks! It goes on the timeline once someone checks it.'));else{go.disabled=false;say.textContent=r.error||'That did not work. Try again.'}})}
 
 const pick=$('tl-file'),drop=$('tl-drop');
@@ -80,7 +82,7 @@ pick.addEventListener('change',()=>{[...pick.files].slice(0,12).forEach(take);pi
 drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
 drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');[...e.dataTransfer.files].slice(0,12).forEach(take)});
 $('tl-mem').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,say=$('tl-msay'),go=f.querySelector('button');go.disabled=true;say.textContent='Sending…';
-  const r=await post({do:'send',k:'memory',title:f.title.value,text:f.words.value,date:f.when.value,by:who(),hp:f.website.value,...me()});go.disabled=false;
+  const r=await post({do:'send',k:'memory',title:f.title.value,text:f.words.value,date:f.when.value,by:who(),hp:f.website.value,...me()});keep(r);go.disabled=false;
   if(r.ok){f.reset();say.textContent='Thanks! It goes on the timeline once someone checks it. Got another one?'}else say.textContent=r.error||'That did not work. Try again.'});
 
 // ---- credit toward becoming a super user ----
