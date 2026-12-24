@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🧝 **The elves mix up every pack now (website):** 3 men from each of your own club packs go to 3 other owners, and My team on the trade page keeps track of all your swaps. smallball.club/cards/trade/#team
 - 🧝 **The SmallBall elves mixed up the packs! (website):** your own Christmas pack still has 12 cards, but 3 of your men went to 3 other owners, and you got one of theirs from each. Open 🧩 My team on the trade page to see who has your men, and ask for a straight swap in one tap. Or keep them! The page also shows who else holds your men's cards. You can now ask for any card, even one that isn't up for trade, unless its owner switched that off. smallball.club/cards/trade/#team
 
 - ⛰️ Hold the Hill 4.70: 🎅 Christmas Eve: every charge you make that day, once it's played (win or lose), gets you 2 random items from Santa. They carry into Season 2, up to the limit of 5 each.- 🎄 **The Card Ripping Party starts live (website):** Christmas packs no longer open at a set time. Slip turns the party on live, and the cards page, the Rip page and the SBSN Live Companion switch over by themselves.

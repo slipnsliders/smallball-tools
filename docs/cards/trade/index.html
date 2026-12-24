@@ -141,7 +141,7 @@ async function loadTeam(club, fresh) {   // { pack, who }
 const same = (o, x) => o.st === "open" && ((o.a === MINE.me && o.give.some((c) => c.cid === x.got) && o.get.some((c) => c.cid === x.lost)) || (o.b === MINE.me && o.get.some((c) => c.cid === x.got) && o.give.some((c) => c.cid === x.lost)));
 function elfHtml() {
   const E = MINE.elves, w = MINE.cards.filter((c) => c.kind === "wrap").length; if (!E && !w) return "";
-  return `<section class="box elf"><h2>🧝 The elves mixed up the packs!</h2><div>${E && E.s.length ? "Each of these owners has one of your men, and you have one of theirs. Swap straight back, or keep him!" : "The elves are still swapping your men."}</div><div class="elfs">${((E && E.s) || []).map((x, i) => { const o = MINE.offers.find((y) => same(y, x)), who = MINE.names[x.b] && MINE.names[x.b] !== "Collector" ? MINE.names[x.b] : E.names[x.b];
+  return `<section class="box elf"><h2>🧝 The elves mixed up the packs!</h2><div>${E && E.s.length ? (E.s.length > 3 ? `${E.s.length} swaps so far, ${E.s.filter((x) => x.st === "home").length} of your men home. ` : "") + "Each of these owners has one of your men, and you have one of theirs. Swap straight back, or keep him!" : "The elves are still swapping your men."}</div><div class="elfs">${((E && E.s) || []).map((x, i) => { const o = MINE.offers.find((y) => same(y, x)), who = MINE.names[x.b] && MINE.names[x.b] !== "Collector" ? MINE.names[x.b] : E.names[x.b];
     return `<div><div class="sw"><div><h3>They have your</h3>${x.lc ? cd(Object.assign({}, x.lc, { cid: x.lost })) : ""}<b>${esc(x.ln)}</b></div><div class="ar" aria-hidden="true">🔁</div><div><h3>You have their</h3>${x.gcd ? cd(Object.assign({}, x.gcd, { cid: x.got })) : ""}<b>${esc(x.gn)}</b></div></div><div class="who">${esc(who)}</div><div class="sm">${esc(x.gc)}</div>
     ${x.st === "home" ? `<div class="ok">✓ ${esc(x.ln)} is home</div>` : x.st === "moved" ? '<div class="sm">One of these cards has moved on to someone else.</div>' : o && o.b === MINE.me ? '<button type="button" class="btn" data-tab="offers">They want to swap! See the offer</button>' : o ? '<div class="ok">✓ You asked. Waiting for their answer.</div>' : `<button type="button" class="btn" data-elf="${i}">Ask to swap back</button>`}<div class="err" role="status"></div></div>`; }).join("")}</div>${w ? `<p class="sm">${w} of your men ${w > 1 ? "are" : "is"} still wrapped. He gets swapped when another owner rips their pack, or comes home after a day.</p>` : ""}</section>`;
 }
@@ -267,7 +267,7 @@ document.addEventListener("click", async (e) => {
   if (d.up) return upBox(d.up);
   if (d.elf) {
     const x = MINE.elves.s[d.elf]; if (!need("They need to know who's asking.")) return; b.disabled = true;
-    const o = await act({ do: "offer", to: x.b, give: [x.got], get: [x.lost], x: "The elves mixed up our packs. Swap back?", tell: true, from: MINE.elves.club, fromName: TEAM[MINE.elves.club] && TEAM[MINE.elves.club].pack ? TEAM[MINE.elves.club].pack.club.n : "" });
+    const o = await act({ do: "offer", to: x.b, give: [x.got], get: [x.lost], x: "The elves mixed up our packs. Swap back?", tell: true, from: String((x.lc && x.lc.club && x.lc.club.t) || myClubs()[0] || ""), fromName: (x.lc && x.lc.club && x.lc.club.n) || "" });
     if (!o.ok) { b.disabled = false; const er = b.parentNode.querySelector(".err"); if (er) er.textContent = o.error; else b.textContent = "Try again"; return; } await act({ do: "me" }); return draw();
   }
   if (d.ask) return askBox(d.ask, d.card, b);
