@@ -31,7 +31,15 @@ export function ways(m, now, sets) {
   if (m.kind === "bat") { if (xmas) add("🎄 Christmas pack", `It sometimes turns up in ${club}'s Christmas packs, through New Year's Day.`, rip, "Go to my packs"); return { L, gone: !xmas }; }
   if (special(m)) {
     const S = (id) => ((sets || []).find((x) => x.id === id) || { cards: [] }).cards, k = no.slice(0, 2), c = (sets || []).flatMap((x) => x.cards).find((x) => x.no === no) || {}, tags = [c.tag || m.tag || ""].concat(c.tags || []).join(" ");
-    if (k === "LG") { if (xmas) add("🏆 Legends pack", "Every Legends pack deals from the SmallBall Legends set: a Legend Team, two Legend People and a Legend Moment. Everybody gets one, through New Year's Day.", rip, "Go to my packs"); return { L, gone: !xmas }; }
+    const fbk = (x) => add("📝 Feedback packs", x, "https://smallball.club/feedback/?area=" + (c.area || "other"), "Give feedback");
+    if (k === "FB") {
+      const where = c.sec === "Around the Kit" && c.when !== "Everything else" ? c.when : "";
+      if (c.sec === "Card Critics") add("🃏 Card Critic pack", "Send feedback about the cards. The pack always has 2 Feedback Crew cards, one of them a Card Critic you don't have yet.", "https://smallball.club/feedback/?area=cards", "Tell us about the cards");
+      else if (c.sec === "Around the Kit") fbk(where ? `Send feedback about this part: ${where}. This is the card you get, if you don't have it yet.` : "Send feedback and pick Something else. This is the card you get, if you don't have it yet.");
+      else fbk("It can come in any feedback pack. Feedback about the cards has the best shot, with 2 Feedback Crew cards in every pack.");
+      return { L };
+    }
+    if (k === "LG") { if (xmas) add("🏆 Legends pack", "Every Legends pack deals from the SmallBall Legends set: a Legend Team, two Legend People and a Legend Moment. Everybody gets one, through New Year's Day.", rip, "Go to my packs"); if ((c.rare || m.rare || "base") === "base") { fbk("Some have one plain Legends, SBSN Booth or Lore card inside. One pack a day."); return { L }; } return { L, gone: !xmas }; }
     if (k === "HR" || k === "HA" || k === "HI") { add("⛰ Hill pack", `Hill packs carry one ${{ HR: "Hill reign", HA: "Hill record", HI: "Hill item" }[k]} card. You get a pack when your club is on the Hill or the Farm.`, rip, "Go to my packs"); return { L }; }
     if (k === "DG") return { L, note: "Only owners whose club played in that game can pull this one, so a trade is your best shot." };
     if (k === "SM") { if (now < XEND + 30 * 864e5) add("📅 Season 486 pack", `Owners whose club played in that game can pull it${xmas ? ". The packs open when New Year's Day is over" : ""}.`, rip, "Go to my packs"); return { L }; }
@@ -47,6 +55,7 @@ export function ways(m, now, sets) {
       if (xmas) add("🏆 Legends pack", `It has one ${{ LR: "Lore", SB: "SBSN Booth", GO: "Great Owner", CL: "Classic Legend", CG: "Classic Game" }[k]} card inside. Everybody gets one pack.`, rip, "Go to my packs");
       if (k === "CG" && /Hill|Farm/.test(tags)) add("⛰ Hill pack", "It carries one Hill or Farm classic. You get a pack when your club is on the Hill or the Farm.", rip, "Go to my packs");
       if (xmas && (k === "SB" || (c.rare || m.rare) === "gold")) add("🎁 Free cards", "It can turn up in the free cards on the Rip Dashboard. First to claim it gets it.", "https://smallball.club/rips/#free", "See the free cards");
+      if ((k === "LR" || k === "SB") && (c.rare || m.rare || "base") === "base") fbk("Some have one plain Legends, SBSN Booth or Lore card inside. One pack a day.");
       return { L };
     }
     return { L, note: "A trade is your best shot at this one." };
