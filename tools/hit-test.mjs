@@ -1,5 +1,5 @@
 // ⚾ Hit! (smallball.club/hit/): plays the game on phone, sideways phone, iPad and computer sizes. Needs Chrome + playwright-core or playwright.
-//   node tools/hit-test.mjs [screenshot folder] [part]     parts, to run side by side: sizes round timing tp catch pitch throw swipe me new parks sound eugene game season run steal mitt real pie
+//   node tools/hit-test.mjs [screenshot folder] [part]     parts, to run side by side: sizes round timing tp catch pitch throw swipe me new parks sound eugene game season run steal mitt real pie balls
 import fs from "fs"; import http from "http"; import path from "path"; import { createRequire } from "module"; import { execSync } from "child_process";
 const req = createRequire(import.meta.url); let pw = null;
 for (const m of ["playwright-core", "playwright", execSync("npm root -g").toString().trim() + "/playwright", "/opt/node-tools/node_modules/playwright"]) { try { pw = req(m); break; } catch (_) {} }
@@ -28,6 +28,21 @@ if (part("sizes")) await Promise.all([["phone", 390, 760, 2], ["phone-small", 32
   ok(await p.locator("#dots .hr, #dots .hit").count() === 1 || await p.waitForSelector("#dots .hr, #dots .hit", { timeout: 4000 }).then(() => true, () => false), n + ": two taps and the ball is hit"); ok(await p.evaluate(() => getComputedStyle(document.querySelector("#swing")).backgroundColor) === "rgb(21, 128, 61)", n + ": the swing button stays green"); ok(!p.errs.length, n + ": no errors " + p.errs);
   await p.context().close();
 }));
+
+if (part("balls")) { // beach ball mode and the rest: practice only, own best scores, a baseball in Game mode
+  const p = await open(390, 760, 2); await p.click("#lv button:nth-child(2)");
+  await p.click("#bpick"); await p.waitForTimeout(200); ok(await p.locator("#bgrid button").count() === 7, "six balls and a surprise"); await snap(p, "balls");
+  for (const [i, n] of [[2, "beach"], [3, "snow"], [4, "tennis"], [5, "wiffle"], [6, "water"]]) {
+    if (i > 2) await p.click("#bpick"); await p.click(`#bgrid button:nth-child(${i})`); await p.evaluate(() => hitTest.tank(100)); await p.click("#play");
+    await p.waitForFunction(() => hitTest.now.g.ph === "pitch" && hitTest.now.g.t > hitTest.now.g.T * .6, null, { polling: 16 }); await snap(p, "ball-" + n + "-in");
+    await p.waitForFunction(() => { const g = hitTest.now.g; if (g.ph === "pitch" && g.sw < 0 && g.t + hitTest.LAG >= g.T + .05) hitTest.swing(); return g.ph === "fly"; }, null, { polling: 8, timeout: 30000 }); const say = await p.innerText("#say b"); await p.waitForTimeout(350); await snap(p, "ball-" + n + "-fly");
+    ok(/BOING|SPLAT|THWOCK|TOCK|SPLOOSH/.test(say), n + ": " + say); await p.waitForFunction(() => hitTest.now.g.ph === "done", null, { timeout: 9000 }); await p.waitForTimeout(250); await snap(p, "ball-" + n + "-down"); await p.click("#stop"); await p.waitForSelector("#start:not([hidden])");
+  }
+  ok(await p.evaluate(() => JSON.parse(localStorage["hit-train"]).log.map((e) => e.ball).join()) === "beach,snow,tennis,wiffle,water", "the training report knows which ball");
+  for (const [k, i] of [["catch", 2], ["mitt", 7], ["pitch", 3], ["throw", 4]]) { await p.evaluate(() => hitTest.tank(100)); await p.click("#bpick"); await p.click("#bgrid button:nth-child(2)"); await p.click(`#modes button:nth-child(${i})`); await p.click("#play"); await p.waitForTimeout(k === "catch" ? 1800 : k === "pitch" ? 500 : 1300); await snap(p, "beach-" + k); await p.click("#stop"); await p.waitForSelector("#start:not([hidden])"); }
+  await p.evaluate(() => hitTest.tank(100)); await p.click("#modes button:nth-child(2)"); await p.click("#play"); await p.waitForFunction(() => hitTest.now.g.ph === "done" && hitTest.now.g.t > .35, null, { timeout: 15000, polling: 16 }); await snap(p, "beach-bounce"); await p.click("#stop"); await p.waitForSelector("#start:not([hidden])");
+  await p.click("#modes button:last-child"); ok(!await p.isVisible("#bpick"), "whole games keep the baseball"); await p.reload(); await p.waitForSelector("#start:not([hidden])"); await p.click("#modes button:first-child"); ok(/Beach/.test(await p.innerText("#bpick")), "the ball is remembered"); ok(!p.errs.length, "no errors " + p.errs.join(" | ")); await p.context().close();
+}
 
 if (part("round")) { // a whole round, a team, and what gets remembered
   const p = await open(390, 760, 1);

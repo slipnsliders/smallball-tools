@@ -73,8 +73,21 @@ let game = mem.get("game", "hit") in GAMES ? mem.get("game", "hit") : "hit";
 let g = { ph: "idle", t: 0, sw: -1, fx: [] }, cam = null, clock = 0, last = 0;
 const quiet = matchMedia("(prefers-reduced-motion: reduce)"), still = { get matches() { return quiet.matches || set.calm; } };
 // the player's own settings (the Settings screen)
-const SET0 = { v: 2, swing: "swipe", ball: 1, ring: "level", calm: false, buzz: true, side: "right" }, set = Object.assign({ ...SET0 }, mem.get("set", {}));
+const SET0 = { v: 2, swing: "swipe", ball: 1, kind: "base", ring: "level", calm: false, buzz: true, side: "right" }, set = Object.assign({ ...SET0 }, mem.get("set", {}));
 if (!(mem.get("set", { v: 2 }).v >= 2)) { set.v = 2; set.swing = "swipe"; mem.set("set", set); }   // swipe became the normal swing on Dec 23
+// The balls. A practice game can use any of them; Game mode always plays with a baseball.
+// big = how much bigger it looks, slow = longer on its way in, win = how forgiving the swing is, air and lift = longer and higher off the bat,
+// hop = how high it bounces once it's down, wob = how far it wanders, mess = what it leaves in the grass instead of a crater
+const BALLS = {
+  base: { n: "Baseball", t: "The real one", big: 1, slow: 1, win: 1, air: 1, lift: 1 },
+  beach: { n: "Beach ball", t: "Big, slow and floaty", big: 2.8, slow: 1.45, win: 1.5, air: 1.55, lift: 1.4, hop: 46, snd: "boing", say: "BOING!" },
+  snow: { n: "Snowball", t: "Goes splat", big: 1.4, slow: 1.1, win: 1.15, air: 1, lift: 1, mess: "snow", snd: "splat", say: "SPLAT!", bits: ["#fff", "#dcecff", "#b9d6f5"] },
+  tennis: { n: "Tennis ball", t: "Zips and bounces", big: 1, slow: .85, win: 1, air: .85, lift: 1.1, hop: 26, snd: "thwock", say: "THWOCK!" },
+  wiffle: { n: "Wiffle ball", t: "Wobbles all over", big: 1.15, slow: 1.2, win: 1.1, air: 1.15, lift: 1.1, hop: 8, wob: 7, snd: "tock", say: "TOCK!" },
+  water: { n: "Water balloon", t: "Look out, splash!", big: 1.6, slow: 1.15, win: 1.2, air: 1.1, lift: 1, mess: "water", snd: "sploosh", say: "SPLOOSH!", bits: ["#8fd3ff", "#fff", "#3f9ff0"] },
+};
+let rub = "base"; const rubUp = () => { const L = Object.keys(BALLS); rub = set.kind === "any" ? L[Math.floor(Math.random() * L.length)] : set.kind in BALLS ? set.kind : "base"; }, toy = () => (M || game === "inning" ? BALLS.base : BALLS[rub]);
+const wob = (u) => (toy().wob || 0) * Math.sin(u * 15) * 4 * u * (1 - u), hopAt = (t) => { const h = toy().hop; return h && !still.matches ? h * Math.abs(Math.sin(t * 4.2)) * Math.exp(-t * 1.5) : 0; };
 // the check-in after a round of something new: each answer nudges the speed of that game and level (-3 to 3), on this device only
 let tunes = mem.get("tune", {}), asks = mem.get("asks", {});
 const modeKey = () => game + lvl, tune = () => tunes[modeKey()] || 0, quick = () => Math.pow(1.12, tune());
@@ -160,7 +173,7 @@ let train = mem.get("train", null); if (!train || train.v !== 1) train = { v: 1,
 let now1 = {}, earned = null;   // now1 = this round, by man. earned = the round that just ended
 const bookOf = (m) => train.men[m.id] || (train.men[m.id] = { n: m.n, t: m.me ? 0 : club.t, s: R.skills(m.me ? R.START : R.CLUB) });
 function jotDown(m, cost, got) {
-  const e = now1[m.id] || (now1[m.id] = { at: Date.now(), player_id: m.id, team_id: m.me ? 0 : club.t, game: M ? "inning" : game, level: lvl, tp: 0, slices: 0, work: {} }); e.tp = +(e.tp + cost).toFixed(2); e.slices++;
+  const e = now1[m.id] || (now1[m.id] = { at: Date.now(), player_id: m.id, team_id: m.me ? 0 : club.t, game: M ? "inning" : game, level: lvl, ball: M ? "base" : set.kind, tp: 0, slices: 0, work: {} }); e.tp = +(e.tp + cost).toFixed(2); e.slices++;
   for (const k in got) { const w = e.work[k] || (e.work[k] = { station: R.SKILLS[k].at, reps: 0, gain: 0, points: 0 }); w.reps = +(w.reps + got[k].balls).toFixed(2); w.gain = +(w.gain + got[k].up).toFixed(3); w.points += got[k].points; }
   mem.set("train", train);
 }
@@ -227,7 +240,12 @@ function noise(k, hi = 1) {   // hi = how high a tick sounds
   if (!sound) return;
   try {
     AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); loadCrowd();
-    const n = AC.currentTime;
+    const n = AC.currentTime; if (k === "crack" && toy().snd) k = toy().snd;
+    if (k === "boing") { ping(n, 150, .34, .6, "sine", 330); return ping(n + .05, 300, .22, .25, "sine", 210); }
+    if (k === "splat") { hiss(n, .16, 900, 1.1); return ping(n, 170, .08, .5, "sine", 70); }
+    if (k === "sploosh") { hiss(n, .34, 1500, .9); return ping(n, 420, .14, .35, "sine", 120); }
+    if (k === "thwock") { hiss(n, .02, 1500, 1); return ping(n, 460, .1, .6, "sine", 210); }
+    if (k === "tock") { ping(n, 900, .06, .5); return ping(n, 1500, .04, .25); }
     if (k === "win") { [523, 659, 784, 1047].forEach((f, i) => { const o = AC.createOscillator(), v = AC.createGain(), t = n + i * .09; o.type = "square"; o.frequency.value = f; v.gain.setValueAtTime(.05, t); v.gain.exponentialRampToValueAtTime(.001, t + .16); o.connect(v).connect(AC.destination); o.start(t); o.stop(t + .18); }); return; }
     if (k === "tick") { const o = AC.createOscillator(), v = AC.createGain(); o.type = "triangle"; o.frequency.value = 520 * hi; v.gain.setValueAtTime(.16, n); v.gain.exponentialRampToValueAtTime(.001, n + .05); o.connect(v).connect(AC.destination); o.start(n); o.stop(n + .06); return; }
     if (k === "crack") {   // Lithodora's wooden bat (club-kit/extension/game-sfx.js): a click, three ringing wood notes and a thump
@@ -249,10 +267,10 @@ function noise(k, hi = 1) {   // hi = how high a tick sounds
 }
 
 // ── the game ──
-const BIG = /BOOM|ROBBED|DIVING|DOUBLE|SPLASH|What a|He's out/;
+const BIG = /BOOM|BOING|SPLAT|THWOCK|TOCK|SPLOOSH|ROBBED|DIVING|DOUBLE|SPLASH|What a|He's out/;
 const say = (a, b) => { const [x, y] = $("say").children, was = x.textContent; x.textContent = a || ""; y.textContent = b || ""; if (a && a !== was) { $("say").classList.toggle("wow", BIG.test(a) || a === K.hr); x.classList.remove("punch"); void x.offsetWidth; if (!still.matches) x.classList.add("punch"); } };
 const homers = () => dots.filter((d) => d === "hr").length, plural = (n, k = game) => n + " " + (n === 1 ? GAMES[k].one : GAMES[k].many), points = () => (game === "run" ? took : game === "hit" ? homers() : dots.filter((d) => d !== "miss").length + (game === "throw" && lvl > 1 ? homers() : 0));
-const bestKey = (m = man, l = lvl, k = game) => m.id + "/" + (k === "hit" ? "" : k) + l, bests = mem.get("best", {});
+const bestKey = (m = man, l = lvl, k = game) => m.id + "/" + (k === "hit" ? "" : k) + l + (k === "inning" || set.kind === "base" ? "" : set.kind), bests = mem.get("best", {});
 function show(s) { scr = s; $("game").dataset.scr = s; $("start").hidden = s !== "start"; $("game").dataset.game = game; $("swing").hidden = s !== "hit" || game !== "hit"; $("stop").hidden = s !== "hit"; $("score").hidden = s !== "hit" || !!M; board(); $("swing").textContent = set.swing === "swipe" && lvl ? "SWIPE!" : "SWING!"; full(); murmur(); }
 function score() { if (M) return board(); while (crumbs.length < dots.length) crumbs.push([crumbAt, dots[crumbs.length]]); crumbAt = 100 - pieLeft(man); pieHud(); $("hrs").textContent = plural(points()); }
 let crumbAt = 0, began = 0, took = 0, press = false, count = 0;   // count = strikes on this batter
@@ -263,6 +281,7 @@ function play() {
 }
 const turn = () => (M ? nextM() : pieLeft(man) <= 0 ? over() : next());
 function next() {
+  rubUp();
   if (game === "catch") return nextFly();
   if (game === "pitch") return nextPitch();
   if (game === "throw") return nextGrounder();
@@ -272,7 +291,7 @@ function next() {
   nextSwing();
 }
 function nextSwing() {
-  const L = LEVELS[lvl]; g = { ph: L.T ? "wind" : "tee", t: 0, sw: -1, fx: [], T: L.T / quick() * (lvl === 3 && Math.random() < .3 ? 1.35 : 1) * (M ? tilt(rated(M.foe.men[0], 2), 1.08, .94) : 1) }; say();
+  const L = LEVELS[lvl]; g = { ph: L.T ? "wind" : "tee", t: 0, sw: -1, fx: [], T: L.T * toy().slow / quick() * (lvl === 3 && Math.random() < .3 ? 1.35 : 1) * (M ? tilt(rated(M.foe.men[0], 2), 1.08, .94) : 1) }; say();
 }
 const buzz = (p) => { try { set.buzz && navigator.vibrate && navigator.vibrate(p); } catch (_) {} };   // Android only: iPhones have no buzz on web pages
 function swing(flick) {   // flick = a swipe: { a: where it points, -1 to 1, fast: a real rip }
@@ -289,12 +308,12 @@ function wall(W, dx, dy) {
 function contact() {
   const L = LEVELS[lvl], e = g.off; if (Math.abs(e) > win()) { g.missed = true; return; }
   const kind = M && R.batted(Math.abs(e) / win(), rated(man, 1), lvl, g.flick && g.flick.fast);   // a real game has pop-ups, grounders, liners and fouls
-  const hr = M ? kind === "hr" : !L.T ? Math.random() < .6 : Math.abs(e) <= L.perf * (g.flick && g.flick.fast ? 1.5 : 1) || Math.random() < .25;
+  const hr = M ? kind === "hr" : !L.T ? Math.random() < .6 : Math.abs(e) <= L.perf * toy().win * (g.flick && g.flick.fast ? 1.5 : 1) || Math.random() < .25;
   let a = cl(!L.T ? (Math.random() - .5) * 60 : e / L.win * 34 * (man.L ? -1 : 1) + (Math.random() - .5) * 14, -42, 42) * Math.PI / 180;   // early = pulled, late = the other way
   if (g.flick) a = cl(g.flick.a * 38 + (Math.random() - .5) * 10, -42, 42) * Math.PI / 180;   // a swipe aims the ball
   if (kind === "foul") a = (Math.random() < .5 ? -1 : 1) * (56 + Math.random() * 14) * Math.PI / 180;
   const dx = Math.sin(a), dy = -Math.cos(a) * .86, f = wall(hr ? K.top : K.foot, dx, dy), d = f * (hr ? 1.05 + Math.random() * .12 : .42 + Math.random() * .46);
-  g.fly = { x: cl(HX + dx * d, 24, K.w - 24), y: Math.max(26, HY + dy * d), h: hr ? 135 : 30 + Math.random() * 60, D: hr ? 2.1 : 1.35, hr, ft: Math.round(d * K.ft) };
+  g.fly = { x: cl(HX + dx * d, 24, K.w - 24), y: Math.max(26, HY + dy * d), h: (hr ? 135 : 30 + Math.random() * 60) * toy().lift, D: (hr ? 2.1 : 1.35) * toy().air, hr, ft: Math.round(d * K.ft) };
   if (M && !hr) {
     const [lo, hi, h, D] = { pop: [.15, .36, 165, 2.1], fly: [.5, .93, 110, 1.9], line: [.36, .86, 20, 1.05], ground: [.44, .54, 5, .95], foul: [.3, .5, 90, 1.3] }[kind], n = f * (lo + Math.random() * (hi - lo));
     Object.assign(g.fly, { k: kind, gr: kind === "ground", foul: kind === "foul", x: cl(HX + dx * n, 24, K.w - 24), y: HY + dy * n, h: h * (.85 + Math.random() * .3), D, ft: Math.round(n * K.ft) });
@@ -303,7 +322,7 @@ function contact() {
   g.ph = "fly"; g.t = 0; noise("crack"); if (hr) crowd("homer"); buzz(hr ? [45, 30, 70] : 35);
   g.sw = LAG; g.stop = hr ? .11 : .06; g.jolt = hr ? 1 : .5;   // the bat and ball stick for a blink, then the park shakes
   g.hot = streak() > 1 ? 2 : hr ? 1 : 0; pop(HX + 2, HY - 12, hr ? 34 : 20, hr ? "255,198,41" : "255,255,255"); burst(HX + 2, HY - 12, hr ? 22 : 9, hr ? ["#ffc629", "#fff", "#ff8a1f"] : ["#fff", "#ffc629"], 1.3, .7);
-  say(hr ? "BOOM!" : { pop: "Popped it up!", fly: "High fly ball!", ground: "On the ground!", foul: "Foul ball!" }[kind] || "CRACK!", " ");
+  say(hr ? toy().say || "BOOM!" : { pop: "Popped it up!", fly: "High fly ball!", ground: "On the ground!", foul: "Foul ball!" }[kind] || toy().say || "CRACK!", " "); if (toy().bits) burst(HX + 2, HY - 12, 26, toy().bits, 1.4, .8);
 }
 // clean plays in a row, said out loud from the third one on
 const streak = () => { let n = 0; while (n < dots.length && dots[dots.length - 1 - n] !== "miss") n++; return n; };
@@ -317,12 +336,18 @@ function burst(x, y, n, cols, push = 1, up = 1) { if (!still.matches) for (let i
 function boom(x, y, cols) { if (!still.matches) for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, v = 55 + (i % 2) * 28; g.fx.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 25, c: cols[i % cols.length], t: 0, soft: 1 }); } }   // one firework
 const pop = (x, y, r, col) => { if (!still.matches) pops.push({ x, y, r, col, t: clock }); };
 function crater(x, y, power) {   // power 0 to 1: how hard it came down
-  pits.push({ x, y, r: 7 + 5 * power, t: clock, a: Math.random() * 6 }); if (pits.length > 14) pits.shift(); if (dog) $("game").dataset.eug = dog.do === "hid" ? 99 : Math.round(apart(dog, x, y));   // how far off Eugene was
-  burst(x, y, 12 + 16 * power | 0, DIRT, .5, .55 + .3 * power); pop(x, y, 14 + 16 * power, "255,240,205"); g.jolt = Math.max(g.jolt || 0, .25 + .45 * power); noise("thud"); buzz(15 + 25 * power);
+  const b = toy(); if (b.hop > 20) { pop(x, y, 20, "255,255,255"); noise(b.snd); return; }   // a bouncy ball leaves no hole
+  pits.push({ x, y, r: (7 + 5 * power) * (b.mess ? 1.3 : 1), mess: b.mess, t: clock, a: Math.random() * 6 }); if (pits.length > 14) pits.shift(); if (dog) $("game").dataset.eug = dog.do === "hid" ? 99 : Math.round(apart(dog, x, y));   // how far off Eugene was
+  burst(x, y, 12 + 16 * power | 0, b.bits || DIRT, .5, .55 + .3 * power); pop(x, y, 14 + 16 * power, "255,240,205"); g.jolt = Math.max(g.jolt || 0, .25 + .45 * power); noise(b.mess ? b.snd : "thud"); buzz(15 + 25 * power);
 }
 function drawPits() {
   for (const q of pits) {
     const [X, Y] = P(q.x, q.y), z = cam.z, r = q.r * z * cl((clock - q.t) / .09, .3, 1), e = (k, col, dy = 0) => { c.fillStyle = col; c.beginPath(); c.ellipse(X, Y + dy * z, r * k, r * k * .6, 0, 0, 7); c.fill(); };
+    if (q.mess) {   // a splat of snow or a puddle, with its drops
+      const [rim, mid, lit] = q.mess === "snow" ? ["#c3d9f0", "#f4f9ff", "#fff"] : ["#2f7fc4", "#5fb4ee", "#d7f0ff"];
+      for (let i = 0; i < 9; i++) { const a = q.a + i * .7, d = r * (1.2 + (i * 7 % 5) * .16), w = r * (.12 + i % 3 * .06); c.fillStyle = mid; c.beginPath(); c.ellipse(X + Math.cos(a) * d, Y + Math.sin(a) * d * .6, w, w * .6, 0, 0, 7); c.fill(); }
+      e(1.1, rim); e(.98, mid); c.fillStyle = lit; c.beginPath(); c.ellipse(X - r * .3, Y - r * .18, r * .3, r * .1, -.3, 0, 7); c.fill(); continue;
+    }
     for (let i = 0; i < 9; i++) { const a = q.a + i * .7, d = r * (1.25 + (i * 7 % 5) * .13), w = Math.max(1, z * (.7 + i % 3 * .35)); c.fillStyle = i % 2 ? "#7a5230" : "#5a3a20"; c.fillRect(X + Math.cos(a) * d, Y + Math.sin(a) * d * .6, w, w); }   // clods around it
     e(1.18, "rgba(70,45,20,.35)"); e(1, "#8f6238"); e(.8, "#5a3a20", .3); e(.56, "#2e1c0e", .5); e(.3, "#1a0f07", .7);
   }
@@ -351,7 +376,8 @@ const dogUp = () => { const [x, y] = den(); dog = { x, y, do: "home", t: 0, dx: 
 const dogDo = (k, o) => Object.assign(dog, { do: k, t: 0 }, o), dogTo = (x, y, then, hole, v = GO) => dogDo("run", { to: [x, y], then, hole, v });
 function fetchIt(x, y, look) {   // look = nothing to dig up, he only comes to see
   if (!dog) dogUp(); dog.has = false; noise("bark"); if (look) return dogTo(x, y, "look");
-  const q = pits[pits.length - 1], s = dog.x < x ? -1 : 1; dogTo(x + s * (q.r + 13), y + 3, "by", q);
+  const q = pits[pits.length - 1], s = dog.x < x ? -1 : 1; if (!q || q.x !== x || q.y !== y) return dogTo(x + s * 34, y + 3, "look");   // a bouncy ball left no hole: he sits and watches it
+  dogTo(x + s * (q.r + 13), y + 3, "by", q);
 }
 const landing = () => (g.ph !== "fly" ? null : game === "catch" ? g.to : game === "hit" && g.fly && !g.fly.hr ? [g.fly.x, g.fly.y] : null);
 const otherHole = (d, L) => { const o = pits.filter((q) => q !== d.hole && (!L || apart(q, ...L) > CLEAR)); return o[Math.random() * o.length | 0]; };
@@ -382,7 +408,7 @@ function drawDog() {
   if (d.do === "up") { const r = d.hole.r * cam.z; c.beginPath(); c.ellipse(X, Y, r * .9, r * .54, 0, 0, Math.PI); c.lineTo(X - w, Y); c.lineTo(X - w, Y - h * 2); c.lineTo(X + w, Y - h * 2); c.lineTo(X + w, Y); c.closePath(); c.clip(); }   // only what's above the rim shows
   else { c.fillStyle = "rgba(0,0,0,.3)"; c.beginPath(); c.ellipse(X, Y, 34 * z, 9 * z, 0, 0, 7); c.fill(); }
   c.imageSmoothingEnabled = z < 1; c.translate(X, Y - lift + sink); if (flip) c.scale(-1, 1); c.drawImage(EUG, col * 106, row * 94, 106, 94, -w / 2, -h + 2 * z, w, h);
-  if (d.has && row !== 3 && row !== 4) { const bx = row === 1 ? -36 : row === 2 ? 36 : 0, by = row ? -48 : -52; c.fillStyle = "#fff"; c.strokeStyle = "#c8102e"; c.lineWidth = 1.6 * z; c.beginPath(); c.arc(bx * z, by * z, 7.5 * z, 0, 7); c.fill(); c.stroke(); }
+  if (d.has && row !== 3 && row !== 4 && !toy().mess) { const bx = row === 1 ? -36 : row === 2 ? 36 : 0, by = row ? -48 : -52; if (toy() !== BALLS.base) paintBall(c, rub, bx * z, by * z, (toy().big > 2 ? 17 : 8) * z, .4, 1); else { c.fillStyle = "#fff"; c.strokeStyle = "#c8102e"; c.lineWidth = 1.6 * z; c.beginPath(); c.arc(bx * z, by * z, 7.5 * z, 0, 7); c.fill(); c.stroke(); } }
   c.restore(); c.imageSmoothingEnabled = false;
 }
 
@@ -393,7 +419,7 @@ const canDive = () => { const m = g.me, L = FLIES[lvl], d = m ? Math.hypot(m.x -
 function dive() { if (!canDive()) return; g.dive = { x: g.me.x, y: g.me.y, t: g.t, left: g.to[0] < g.me.x }; g.go = null; noise("swish"); buzz(15); }
 function nextFly() {
   const L = FLIES[lvl], [bx, by] = [HX, HY], depth = .62, mid = wall(K.foot, 0, -.86), x0 = g.me ? g.me.x : bx, y0 = g.me ? g.me.y : by - mid * .86 * depth;
-  const D = L.D / quick(); let tx, ty, rob = false, i = 0;
+  const D = L.D * (toy().air + 1) / 2 / quick(); let tx, ty, rob = false, i = 0;
   do {   // somewhere he can get to: inside the lines, past the infield, in front of the wall
     const a = (Math.random() - .5) * 74 * Math.PI / 180, dx = Math.sin(a), dy = -Math.cos(a) * .86, f = wall(K.foot, dx, dy); rob = lvl > 1 && Math.random() < (M ? .08 : .25);
     const d = rob ? f * .975 : f * (.55 + Math.random() * .36); tx = bx + dx * d; ty = by + dy * d;
@@ -477,12 +503,12 @@ function drawFly(tick) {
   drawCarve(Math.min(.05, clock - (g.drawn == null ? clock : g.drawn))); g.drawn = clock;
   if (M) drawMen(drawRunners());
   if (g.ph === "fly") shade(bx, by, 1 - .5 * 4 * u * (1 - u));
-  if (g.ph === "done" && !g.got && !(dog && dog.has && dog.do !== "run")) ball(tx, ty + 1, 0, 1.2);
+  if (g.ph === "done" && !g.got && !toy().mess && !(dog && dog.has && dog.do !== "run")) ball(tx, ty + 1, hopAt(g.t), 1.2);
   const left = g.D - g.t, reach = g.ph === "fly" && left < .28 && Math.hypot(m.x - tx, m.y - ty) <= L.r * 1.4;
   if (g.dive) sprite(im, g.dive.left ? "diveL" : "diveR", g.ph === "done" ? Math.min(29, 14 + g.t * 14) : 6 + 8 * cl((g.t - g.dive.t) / Math.max(.05, g.D - g.dive.t), 0, 1), m.x, m.y);
   else if (g.ph === "done" ? g.got : reach) sprite(im, "high", g.ph === "done" ? 14 + g.t * 26 : 14 - left * 45, m.x, m.y);
   else if (m.on) sprite(im, "run" + m.dir, (clock * 26) % 15, m.x, m.y); else sprite(im, "stand", (tick * 8) % 17, m.x, m.y);
-  if (g.ph === "fly") ball(bx, by, h, 1.3, true);
+  if (g.ph === "fly") ball(bx + wob(u) * 2, by, h, 1.3, true);
   thumbLine();
 }
 function shade(x, y, k) { const [X, Y] = P(x, y), r = 4.5 * cam.z * set.ball; c.fillStyle = `rgba(0,0,0,${.25 + .35 * k})`; c.beginPath(); c.ellipse(X, Y, r, r * .55, 0, 0, 7); c.fill(); }
@@ -507,7 +533,7 @@ function throwPitch(pts, ms) {
   const miss = Math.abs(end - HX - g.to), right = !g.call || (g.call === "curve") === curve, good = miss <= mitt() / (lvl ? quick() : 1) && right, over = Math.abs(end - HX) < 11;
   const res = good ? "strike" : L.bat && over && (!curve || !right) ? "hit" : "ball", star = good && (curve || (lvl > 0 && miss < mitt() * .35));
   const luck = Math.random(), weak = M && good && luck < [1, .42, .3, .32][lvl] * (star ? .5 : 1) * (lvl ? tilt(rated(M.foe.men[foeUp()], 0), .75, 1.25) : 1), chase = M && res === "ball" && luck < .2;   // in a game he hits some good pitches too, and chases a few bad ones
-  Object.assign(g, { ph: "windup", t: 0, n0: g.held || 0, end, dev, curve, right, res: weak ? "hit" : chase ? "strike" : res, weak, chase, star, D: cl(ms / 1000, .38, .8), whiff: chase || (good && (L.bat || M) && (curve || Math.random() < .5)) }); say();
+  Object.assign(g, { ph: "windup", t: 0, n0: g.held || 0, end, dev, curve, right, res: weak ? "hit" : chase ? "strike" : res, weak, chase, star, D: cl(ms / 1000, .38, .8) * Math.max(1, toy().slow), whiff: chase || (good && (L.bat || M) && (curve || Math.random() < .5)) }); say();
 }
 const pitchAt = (u) => { const [mx, my] = hand(), i = Math.min(11, Math.floor(u * 12)), d = g.dev[i] + (g.dev[i + 1] - g.dev[i]) * (u * 12 - i); return [mx + (HX + (g.end - HX) - mx) * u + d, my + (HY + 6 - my) * u]; };
 function stepPitch(dt) {
@@ -730,7 +756,7 @@ function drawSteal(tick) {
 // Your man catches. The mitt goes where the finger (or the arrow keys) is. Some pitches bend late, some bounce and kick away.
 function nextMitt() {
   const L = MITTS[lvl], side = Math.random() < .5 ? -1 : 1, dirt = Math.random() < (L.dirt || 0), brk = L.brk && !dirt ? (Math.random() * 2 - 1) * L.brk : 0;
-  g = { ph: "wind", t: 0, sw: -1, fx: [], keys: g.keys || {}, m: g.m || 0, go: null, end: side * L.out * (.25 + Math.random() * .75), dirt, brk, kick: dirt ? (Math.random() < .5 ? -1 : 1) * (9 + Math.random() * 7) : 0, T: L.T / quick(), whiff: Math.random() < .35 };
+  g = { ph: "wind", t: 0, sw: -1, fx: [], keys: g.keys || {}, m: g.m || 0, go: null, end: side * L.out * (.25 + Math.random() * .75), dirt, brk, kick: dirt ? (Math.random() < .5 ? -1 : 1) * (9 + Math.random() * 7) : 0, T: L.T * toy().slow / quick(), whiff: Math.random() < .35 };
   if (Math.abs(g.end - g.m) < 8) g.end = -g.end; say();
 }
 const BOUNCE = .72, mittAt = (u) => { const a = g.end - g.brk - g.kick, [mx, my] = hand(); return [mx + (HX + a - mx) * u + g.brk * ease((u - .5) / .5) + (u > BOUNCE ? g.kick * (u - BOUNCE) / (1 - BOUNCE) : 0), my + (HY + 14 - my) * u, g.dirt ? (u < BOUNCE ? 16 * (1 - u / BOUNCE) : 12 * Math.sin(Math.min(1, (u - BOUNCE) / (1 - BOUNCE)) * 2.4)) : 14 - 8 * u]; };
@@ -761,7 +787,7 @@ function drawMitt(tick) {
   if (g.ph !== "done" && glows(L) && fly) { const [X, Y] = P(HX + g.end, HY + 10); c.strokeStyle = "#ffc629"; c.lineWidth = 1.5 * z; c.beginPath(); c.arc(X, Y, r * (1 + 1.6 * (1 - u)), 0, 7); c.stroke(); }
   sprite(im, "catcher", g.ph === "done" && g.got ? 14 + g.t * 25 : fly && u > .8 ? 12 : (tick * 5) % 8, HX + g.m, y);
   if (g.ph !== "done") { const [X, Y] = P(HX + g.m, HY + 10); c.fillStyle = "rgba(255,255,255,.16)"; c.strokeStyle = fly && Math.abs(g.m - g.end) <= L.r && glows(L) ? "#6fd08c" : "#fff"; c.lineWidth = 1.1 * z; c.beginPath(); c.arc(X, Y, r, 0, 7); c.fill(); c.stroke(); c.fillStyle = "#8a4b22"; c.strokeStyle = "#3d1f0c"; c.lineWidth = .7 * z; c.beginPath(); c.arc(X, Y, 3.8 * z, 0, 7); c.fill(); c.stroke(); }
-  if (fly) { const [X, Y, h] = mittAt(u); ball(X, Y, h, 1 + u * .25); }
+  if (fly) { const [X, Y, h] = mittAt(u); ball(X + wob(u), Y, h, 1 + u * .25); }
   if (g.ph === "done" && !g.got && g.t < .8) ball(HX + g.end + Math.sign(g.end - g.m) * g.t * 30, HY + 14 + g.t * 60, 2, 1.25);
 }
 
@@ -826,7 +852,7 @@ const DRILLS = { hit: "bat", pitch: "pitch_skill", catch: "catch_skill", throw: 
 // The kid's own player starts out average, and practice makes him better.
 const rated = (m, i) => (m && m.r ? +m.r[i] : m && m.me ? Math.min(9, 5 + (bookOf(m).s[["contact_odds", "swing_power", "pitch_skill", "catch_skill"][i]] - R.START) / 15) : 5), tilt = (v, lo, hi) => lo + (hi - lo) * v / 9;
 const tag = (m) => (rated(m, 1) > 8 ? "Big power" : rated(m, 0) > 8 ? "Great contact hitter" : rated(m, 1) > 7 ? "Good power" : rated(m, 0) > 7 ? "Good contact hitter" : "");
-const win = () => LEVELS[lvl].win * (M && lvl ? tilt(rated(man, 0), .88, 1.16) : 1), mitt = () => PITCHES[lvl].r * (M && lvl ? tilt(rated(man, 2), .88, 1.2) : 1);
+const win = () => LEVELS[lvl].win * toy().win * (M && lvl ? tilt(rated(man, 0), .88, 1.16) : 1), mitt = () => PITCHES[lvl].r * (M && lvl ? tilt(rated(man, 2), .88, 1.2) : 1);
 const speed = () => RUN * (M && lvl ? tilt(rated(man, 3), .94, 1.12) : 1);   // a good glove gets a better jump
 const nth = (n) => n + (["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || "th"), tally = (m = M) => `You ${m.runs[0]}, ${short(m.foe.n)} ${m.runs[1]}`;
 const brought = (n) => (n ? (n === 1 ? "A run scores!" : n + " runs score!") : "");
@@ -983,10 +1009,26 @@ function size() { const r = $("view").getBoundingClientRect(), d = Math.min(2, w
 const P = (x, y) => [(x - cam.x) * cam.z + cam.ox, (y - cam.y) * cam.z + cam.oy];
 function sprite(im, k, n, x, y) { const [a, sx, sy] = cell(k, n), [X, Y] = P(x, y), z = cam.z; c.drawImage(im, sx, sy, a.w, a.h, Math.round(X - a.ax * z), Math.round(Y - a.ay * z), a.w * z, a.h * z); }
 function ball(x, y, h, big, air) {   // air = its shadow is drawn already
-  const [X, Y] = P(x, y), r = Math.max(4 * U, 2.6 * cam.z * big) * (1 + h / 260) * set.ball, B = Y - h * cam.z;
+  const k = toy(), [X, Y] = P(x, y), r = Math.max(4 * U, 2.6 * cam.z * big) * (1 + h / 260) * set.ball * k.big, B = Y - h * cam.z;
   if (!air) { c.fillStyle = "rgba(0,0,0,.35)"; c.beginPath(); c.ellipse(X, Y, r, r * .55, 0, 0, 7); c.fill(); }
+  if (k !== BALLS.base) return paintBall(c, rub, X, B, r, still.matches ? .4 : g.ph === "tee" ? .4 : clock * 5, U);
   c.fillStyle = "#fff"; c.strokeStyle = "#12294d"; c.lineWidth = Math.max(U, r * .16); c.beginPath(); c.arc(X, B, r, 0, 7); c.fill(); c.stroke();
   c.strokeStyle = "#c8102e"; c.lineWidth = Math.max(U * .8, r * .13); for (const s of [-1, 1]) { c.beginPath(); c.arc(X + s * r * 1.05, B, r * .8, s < 0 ? -.8 : 2.35, s < 0 ? .8 : 3.95); c.stroke(); }
+}
+// the other balls, drawn at (x, y), r across from the middle, turned by a
+function paintBall(c, id, x, y, r, a, px) {
+  const disc = (f, X = 0, Y = 0, k = 1) => { c.fillStyle = f; c.beginPath(); c.arc(X, Y, r * k, 0, 7); c.fill(); }, spin = Math.sin(a) * .5;
+  c.save(); c.translate(x, y); c.lineCap = "round";
+  if (id === "beach") {
+    c.rotate(a * .4); ["#e4283c", "#fff", "#ffc629", "#fff", "#1f7ae0", "#fff"].forEach((f, i) => { c.fillStyle = f; c.beginPath(); c.moveTo(-r * .2, -r * .25); c.arc(0, 0, r, i * Math.PI / 3, (i + 1) * Math.PI / 3 + .02); c.closePath(); c.fill(); });
+    disc("#fff", -r * .2, -r * .25, .2); c.rotate(-a * .4);
+  } else if (id === "snow") { disc("#f4f9ff"); c.rotate(a * .3); for (let i = 0; i < 9; i++) disc(i % 2 ? "#cfe1f4" : "#fff", Math.cos(i * 2.4) * r * (.2 + i * .075), Math.sin(i * 2.4) * r * (.2 + i * .075), .15); c.rotate(-a * .3); }
+  else if (id === "tennis") { disc("#d3ea3a"); c.rotate(a); c.strokeStyle = "#fff"; c.lineWidth = r * .17; for (const s of [-1, 1]) { c.beginPath(); c.arc(s * r * 1.15, 0, r * .85, s < 0 ? -.85 : Math.PI - .85, s < 0 ? .85 : Math.PI + .85); c.stroke(); } c.rotate(-a); }
+  else if (id === "wiffle") { disc("#fdfdf8"); c.rotate(a * .6); c.fillStyle = "#4a5670"; for (let i = 0; i < 6; i++) { c.save(); c.rotate(i * Math.PI / 3); c.beginPath(); c.ellipse(0, -r * .58, r * .13, r * .26, 0, 0, 7); c.fill(); c.restore(); } c.rotate(-a * .6); }
+  else if (id === "water") { c.rotate(spin * .5); c.scale(1 + spin * .16, 1 - spin * .16); disc("#2f8fe6"); c.fillStyle = "#1c6bb8"; c.beginPath(); c.moveTo(0, -r * .9); c.lineTo(-r * .24, -r * 1.3); c.lineTo(r * .24, -r * 1.3); c.closePath(); c.fill(); }
+  c.fillStyle = "rgba(10,25,60,.2)"; c.beginPath(); c.arc(0, 0, r, .1, 2.6); c.arc(-r * .35, -r * .35, r * 1.02, 1.75, .95, true); c.closePath(); c.fill();   // shade on the low side, light up top
+  c.fillStyle = "rgba(255,255,255,.75)"; c.beginPath(); c.ellipse(-r * .42, -r * .5, r * .2, r * .11, -.7, 0, 7); c.fill();
+  c.strokeStyle = "#12294d"; c.lineWidth = Math.max(px, r * .09); c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke(); c.restore();
 }
 // ── the camera ──
 // Each game has its own: it starts wide enough to see the play, then moves in on the part that matters.
@@ -1093,10 +1135,10 @@ function paintGame(hit, L, tick, calm) {
     for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, d = (i % 2 ? 4 : g.fly.hr ? 11 : 8) * q; c[i ? "lineTo" : "moveTo"](X + Math.cos(a) * d, Y + Math.sin(a) * d); } c.closePath(); c.fill(); c.stroke();
   }
   if (g.ph === "tee") ball(HX + 2, HY, 14.5, 1);
-  if (g.ph === "pitch") { const u = Math.min(1.12, g.t / g.T); const [mx, my] = K.mound; ball(mx + (HX + 1 - mx) * u, my - 10 + (HY + 8 - my) * u, 20 - 9 * u, 1); }
-  if (g.ph === "fly") { const F = g.fly, at = (u) => [HX + (F.x - HX) * u, HY + (F.y - HY) * u, 11 * (1 - u) + F.h * 4 * u * (1 - u)], u = Math.min(1, g.t / F.D); tail(at, u, g.hot); ball(...at(u), 1.5); }
+  if (g.ph === "pitch") { const u = Math.min(1.12, g.t / g.T); const [mx, my] = K.mound; ball(mx + (HX + 1 - mx) * u + wob(Math.min(1, u)), my - 10 + (HY + 8 - my) * u, 20 - 9 * u, 1); }
+  if (g.ph === "fly") { const F = g.fly, at = (u) => [HX + (F.x - HX) * u + wob(u) * 2, HY + (F.y - HY) * u, 11 * (1 - u) + F.h * 4 * u * (1 - u)], u = Math.min(1, g.t / F.D); tail(at, u, g.hot); ball(...at(u), 1.5); }
   if (g.ph === "done" && g.fly) {
-    const F = g.fly; if (F.out) { if (F.gr && g.t > .2 && g.t < .75) { const q = mix([F.x, F.y], base(1), (g.t - .2) / .55); ball(...q, 14, 1.3); } } else if (!F.hr) { if (!dog || !dog.has || dog.do === "run") ball(F.x, F.y + 1, 0, 1.3); }
+    const F = g.fly; if (F.out) { if (F.gr && g.t > .2 && g.t < .75) { const q = mix([F.x, F.y], base(1), (g.t - .2) / .55); ball(...q, 14, 1.3); } } else if (!F.hr) { if ((!dog || !dog.has || dog.do === "run") && !toy().mess) ball(F.x, F.y + 1, hopAt(g.t), 1.3); }
     else if (K.snd === "splash") { const [X, Y] = P(F.x, F.y); c.strokeStyle = "#fff"; c.lineWidth = 3 * U; for (const o of [0, .25]) { const t = g.t - o; if (t > 0 && t < 1.2) { c.globalAlpha = 1 - t / 1.2; c.beginPath(); c.ellipse(X, Y, (10 + t * 45) * U, (5 + t * 22) * U, 0, 0, 7); c.stroke(); } } c.globalAlpha = 1; }
   }
 }
@@ -1137,6 +1179,7 @@ function start(title, note) {
   $("lv").replaceChildren(...LEVELS.map((L, i) => { const x = document.createElement("button"), s = document.createElement("small"); x.type = "button"; x.append(L.name, s); s.textContent = L.age; x.setAttribute("aria-pressed", i === lvl); x.onclick = () => { lvl = i; mem.set("lvl", i); start(); $("lv").children[i].focus(); }; x.hidden = !par.lvls[i]; return x; }));
   $("lv").style.gridTemplateColumns = `repeat(${par.lvls.filter(Boolean).length},1fr)`;
   $("lvt").textContent = { hit: LEVELS, catch: FLIES, pitch: PITCHES, throw: GROUNDERS, run: DASHES, steal: STEALS, mitt: MITTS, inning: LEVELS.map((_, i) => ({ text: ["Five kids bat, then you switch. Every swing is a hit.", "Slow pitches, and you make the plays. Five runs and you switch.", "Strikeouts, walks and double plays.", "The real thing."][i] })) }[game][lvl].text;
+  $("bpick").hidden = game === "inning"; rubUp(); $("bpick").replaceChildren(ballPic(set.kind in BALLS ? set.kind : "beach", 44), set.kind === "any" ? "Surprise" : set.kind === "base" ? "Ball" : BALLS[set.kind].n);
   setup();
 }
 function face(p, m) { p.width = p.height = 48; if (!ART) return; const [a, x, y] = cell("idle" + (m.L ? "L" : ""), 0), k = p.getContext("2d"); k.imageSmoothingEnabled = false; k.drawImage(kit(m), x, y, a.w, a.h, Math.round(24 - a.w / 2), 46 - a.ay, a.w, a.h); }
@@ -1168,6 +1211,12 @@ function parks() {
   const go = (f) => () => { usePark(f, true); $("parks").close(); };
   $("pgrid").replaceChildren(...PARKS.map((p) => { const i = document.createElement("img"); i.src = "parks/" + p.f + ".th.jpg?v=1"; i.alt = ""; i.width = 280; i.height = Math.round(280 * p.h / p.w); return row([i, tx(p.name, "b"), tx("Art by " + p.by, "small")], p === K, go(p.f)); }),
     row([tx("?", "i"), tx("Surprise me!", "b"), tx("Any park", "small")], false, () => { const o = PARKS.filter((p) => p !== K); go(o[Math.floor(Math.random() * o.length)].f)(); }));
+}
+const ballPic = (id, px) => { const p = document.createElement("canvas"), k = p.getContext("2d"); p.width = p.height = px; if (id !== "base") { paintBall(k, id, px / 2, px * (id === "water" ? .56 : .5), px * .38, .5, 1); return p; }
+  const r = px * .38, m = px / 2; k.fillStyle = "#fff"; k.strokeStyle = "#12294d"; k.lineWidth = r * .09; k.beginPath(); k.arc(m, m, r, 0, 7); k.fill(); k.stroke(); k.strokeStyle = "#c8102e"; for (const s of [-1, 1]) { k.beginPath(); k.arc(m + s * r * 1.05, m, r * .8, s < 0 ? -.8 : 2.35, s < 0 ? .8 : 3.95); k.stroke(); } return p; };
+function balls() {
+  const tx = (t, k) => { const e = document.createElement(k); e.textContent = t; return e; };
+  $("bgrid").replaceChildren(...[...Object.keys(BALLS), "any"].map((id) => { const b = document.createElement("button"), k = BALLS[id]; b.type = "button"; b.setAttribute("aria-pressed", id === set.kind); b.append(k ? ballPic(id, 160) : tx("?", "i"), tx(k ? k.n : "Surprise me!", "b"), tx(k ? k.t : "A new one every time", "small")); b.onclick = () => { set.kind = id; mem.set("set", set); rubUp(); $("balls").close(); }; return b; }));
 }
 // the training report: one man at a time, what he practiced and what it taught him
 function report(id = man.id) {
@@ -1305,6 +1354,9 @@ $("gfb").onclick = () => { $("gdlg").close(); if (window.SBFeedback) SBFeedback.
 $("gdone").onclick = () => $("gdlg").close();
 $("gdlg").addEventListener("close", () => start());
 $("ppick").onclick = () => { parks(); $("parks").showModal(); };
+$("bpick").onclick = () => { balls(); $("balls").showModal(); };
+$("bdone").onclick = () => $("balls").close();
+$("balls").addEventListener("close", () => start());
 $("pdone").onclick = () => $("parks").close();
 $("parks").addEventListener("close", () => start());
 $("mename").addEventListener("input", () => { if (!me) return; me.n = $("mename").value.replace(/\s+/g, " ").trim(); mem.set("me", me); $("mebtn").querySelector("b").textContent = me.n || "That's me!"; });

@@ -5,7 +5,7 @@
 <meta name="description" content="Hit homers, run down fly balls, steal bases and strike them out: SmallBall mini games for kids and grown-ups. Play with your own club's men. No sign-in, and nothing on your real team changes.">
 <meta property="og:title" content="⚾ Hit! · SmallBall.Club"><meta property="og:description" content="Hit homers, run down fly balls, steal bases and strike them out with your own men. SmallBall mini games for kids and grown-ups.">
 <meta property="og:image" content="https://smallball.club/hit/parks/ocean.jpg">
-<link rel="stylesheet" href="hit.css?v=12">
+<link rel="stylesheet" href="hit.css?v=13">
 <script src="../assets/sitebar.js?v=20261224g" defer></script>
 <link rel="stylesheet" href="../assets/one-style.css?v=1">
 </head><body>
@@ -39,7 +39,7 @@
     </div>
     <div class="lv" id="lv" role="group" aria-label="How hard"></div>
     <p class="lvt" id="lvt"></p>
-    <div class="two"><button type="button" class="one-alt" id="pick">Pick your player</button><button type="button" class="one-alt" id="ppick">Pick a park</button></div>
+    <div class="two"><button type="button" class="one-alt" id="pick" aria-label="Pick your player">Player</button><button type="button" class="one-alt" id="ppick" aria-label="Pick a park">Park</button><button type="button" class="one-alt" id="bpick" aria-label="Pick a ball">Ball</button></div>
     <button type="button" class="ln" id="rep" hidden>Training report</button>
     <button type="button" class="ln" id="grown">Grown-ups</button>
   </section>
@@ -115,11 +115,16 @@
   <p class="fine">Your season stays on this device. The other clubs are real SmallBall clubs, but their games here are made up, and nothing on SmallBall changes.</p>
   <button type="button" class="ln" id="tnew">Start a new season</button>
 </div></dialog>
+<dialog id="balls" aria-labelledby="bh"><div class="in">
+  <div class="gtop"><h2 id="bh">Pick a ball</h2><button type="button" class="one-alt" id="bdone">Done</button></div>
+  <div class="grid pk" id="bgrid"></div>
+  <p class="fine">Whole games are always played with a baseball. Each ball keeps its own best score.</p>
+</div></dialog>
 <dialog id="parks" aria-labelledby="ph"><div class="in">
   <div class="gtop"><h2 id="ph">Where to?</h2><button type="button" class="one-alt" id="pdone">Done</button></div>
   <div class="grid pk" id="pgrid"></div>
   <p class="fine">Parks from the <a href="../skins/">Skin Gallery</a>, made by SmallBall players.</p>
 </div></dialog>
 <noscript><p style="padding:20px">This game needs JavaScript turned on.</p></noscript>
-<script type="module" src="app.mjs?v=13"></script>
+<script type="module" src="app.mjs?v=14"></script>
 </body></html>
