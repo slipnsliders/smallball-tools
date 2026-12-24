@@ -13,7 +13,7 @@
 .tl-btn,.tl-sm{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:999px;font-weight:700;font-size:16px;text-decoration:none;cursor:pointer}
 .tl-sm{min-height:44px;padding:0 16px}
 /* The bar that stays on top: tap an era to jump there, and the gold one is where you are */
-.tl-bar{padding:0;margin:0;gap:0;max-width:none;position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:#0f2d1b;border-block:3px solid #f7f0df}
+.tl-bar{padding:0;margin:0;gap:0;max-width:none;position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) minmax(0,1.3fr);background:#0f2d1b;border-block:3px solid #f7f0df}
 .tl-bar a{display:grid;place-content:center;text-align:center;min-height:50px;padding:4px 2px;color:#fff;text-decoration:none;font-weight:700;font-size:18px;line-height:1.2;border-radius:0;border-left:1px solid #2f5a3d}.tl-bar a:first-child{border-left:0}.tl-bar a:hover{background:#1d4a2e}
 .tl-bar a[aria-current]{background:#facc15;color:#1a1503}.tl-bar span{display:block;font-size:14px;font-weight:600}
 .tl-dash{height:104px;position:relative;overflow:hidden;border-top:22px solid #b5763a;background:repeating-linear-gradient(90deg,#2c7a33 0 90px,#338a3b 90px 180px)}
@@ -35,7 +35,16 @@
 .tl-wall b{font:400 clamp(24px,3.4vw,38px)/1 "Alfa Slab One",Rockwell,serif;color:#facc15}
 .tl-wall p{flex-basis:100%;margin:4px 0 0;font-size:19px;font-weight:600;max-width:60ch}
 .tl-era.e3{--tl-grass:#1c4a3a}.tl-era.e5{--tl-grass:#245a35}
-.tl-era.e6{background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 110px,rgba(0,0,0,.07) 110px 220px),linear-gradient(#0a1518,#10262a 34%,#2f8a3a 78%)}
+.tl-era.e6{background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 110px,rgba(0,0,0,.07) 110px 220px),linear-gradient(#245a35,#10262a 70%,#0a1518)}
+/* While SmallBall was away: an evening at home. No crowd, no runner, no mowed grass */
+.tl-era.e7{background:linear-gradient(#141a2c,#33283a 45%,#5c3a2a)}.e7 .tl-crowd{display:none}.e7 .tl-wall{border-top-color:#b5763a;box-shadow:none}.e7 .tl-line::before{opacity:.7}
+.tl-era.e8{--tl-grass:#24702f}
+.tl-card.tl-life{background:#fdf3e1;box-shadow:none;border-left:8px solid #b5763a}
+/* A spot nobody has filled yet: a real card's size, but see-through with a dashed edge */
+.tl-card.tl-open{background:rgba(0,0,0,.28);color:#fff;border:3px dashed #f7f0df;box-shadow:none;--tl-date:#facc15}.tl-open .tl-art{opacity:.75}.tl-open .tl-form{color:#15203a}.tl-open .go{margin-top:8px}
+.tl-note{font-size:15px;margin:12px 0 0!important}.tl-note p{margin:0 0 6px}
+.tl-today{position:relative;padding:14px 0 6px}.tl-today b{font:400 clamp(38px,6vw,54px)/1 "Alfa Slab One",Rockwell,serif;color:#facc15}.tl-today p{margin:8px 0 0;font-size:19px;font-weight:600}
+.tl-bye{background:#6b3f2a;color:#fff;padding-block:26px}.tl-bye h2{margin:0;color:#fff}
 /* One line, top to bottom: the path on the left, a big year on it, then that year's cards */
 .tl-line{position:relative;max-width:900px;margin-inline:auto;padding:22px 0 26px 84px}
 .tl-line::before{content:"";position:absolute;left:14px;top:0;bottom:0;width:44px;background:#b5763a;box-shadow:inset 4px 0 0 #fff,inset -4px 0 0 #fff}
@@ -60,7 +69,7 @@
 .tl-card .tl-there{font-weight:600;margin-top:8px}
 .tl-ask{padding:4px 0 12px}.tl-ask>p{margin:0 0 8px;font-size:19px;font-weight:600;text-wrap:balance}
 .tl-type{display:block;width:100%;max-width:520px;min-height:48px;padding:0 18px;text-align:left;border:2px dashed #fff;border-radius:999px;background:rgba(0,0,0,.18);color:#fff;font-size:16px;font-weight:500;cursor:text}.tl-type:hover{background:rgba(0,0,0,.32)}
-.tl-year.tl-none{font-size:26px;opacity:.85}.tl-year.tl-none::before{background:none;border:3px solid #fff;box-shadow:none}
+.tl-year.tl-none{opacity:.8}.tl-year.tl-none::before{background:none;border:3px solid #fff;box-shadow:none}
 .tl-join label:first-child{margin-top:0}.tl-pic{margin-top:10px;position:relative}.tl-pic input{position:absolute;opacity:0;width:1px;height:1px}.tl-form .tl-add{display:inline-flex;align-items:center;min-height:44px;margin:0;border:2px solid currentColor;border-radius:999px;padding:0 16px;cursor:pointer}.tl-pic input:focus-visible+.tl-add{outline:3px solid #2452a0;outline-offset:2px}
 .tl-wait{border:3px dashed #b5763a;box-shadow:none}
 .tl-float{background:#a30f28;color:#fff;padding-block:36px}.tl-float h2{margin:0;color:#fff}.tl-float>.wrap>p{margin:8px 0 18px}

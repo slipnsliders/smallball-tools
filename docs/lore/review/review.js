@@ -5,7 +5,7 @@
 const BOT='https://smallball-bot.bamafan425.workers.dev/timeline',$=i=>document.getElementById(i),KEY='sbclan-admin';
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const btn=(c,x,f)=>{const b=el('button',c,x);b.type='button';b.addEventListener('click',()=>f(b));return b};
-const ERAS=['First pitch','The golden age','Where\'s Commish?','He\'s back','The clan years','Lights out, lights on'],KIND={memory:'Memory',picture:'Picture',page:'Forum page',doc:'Document',video:'Video'};
+const ERAS=['First pitch','The golden age','Where\'s Commish?','He\'s back','The clan years','Lights out','While SmallBall was away','It\'s back'],KIND={memory:'Memory',life:'Life story',picture:'Picture',page:'Forum page',doc:'Document',video:'Video'};
 const SURE={sure:'Claude is sure of the date.',fairly:'Claude is fairly sure of the date.',guess:'The date is Claude\'s guess.',said:'The sender gave the date.'};
 const DID={ok:'approved',no:'passed on',down:'took down',undo:'put back on the list'};
 let auth=null,line=Promise.resolve();
@@ -17,12 +17,13 @@ const say=t=>{$('msg').textContent=t};
 function item(r,boss){
   const c=el('article','tl-card tl-q'),out=el('p','tl-say'),f=el('div','tl-form');out.setAttribute('role','status');
   c.append(el('small','',(r.k==='there'?'“I was there” on “'+(r.ot||'an item')+'”':r.on?'A note on “'+(r.ot||'an item')+'”':KIND[r.k]||'Item')+' from '+(r.by||'someone who left no name')+', '+new Date(r.at).toLocaleString()));
+  if(r.k==='life')c.append(el('p','tl-why','A personal story. Take out last names, addresses, kids\' names and anybody else\'s private news. If you are not sure, pass on it.'));
   if(r.dn)c.append(el('p','tl-warn','Asked to take it down: '+r.dn.map(d=>d.why).join('; ')));
   if(r.flags.length)c.append(el('p','tl-warn','Held for you: '+r.flags.map(x=>x.note||x.kind).join('; ')+'.'+(r.m==='img'&&r.flags.some(x=>/name|contact|code/.test(x.kind))?' A picture can\'t be blacked out, so pass on it if that shows.':'')));
   const F={},add=(k,l,node,v)=>{const id=r.id+k,b=el('label','',l);b.htmlFor=id;node.id=id;node.className='tl-in';node.value=v||'';F[k]=node;f.append(b,node);return node};
   if(!r.on)add('title','Title',el('input'),r.title).maxLength=80;
   if(r.k!=='there'){const t=add('text','Words people will see',el('textarea'),r.text);t.rows=3;t.maxLength=1500}
-  if(!r.on){add('date','When',el('input'),r.date).maxLength=40;f.append(el('p','tl-why',r.y?(SURE[r.sure]||'')+' '+(r.why||''):'No date, so it goes to “When was this?” and people vote on the era.'))}
+  if(!r.on){add('date','When',el('input'),r.date).maxLength=40;f.append(el('p','tl-why',r.y?(SURE[r.sure]||'')+' '+(r.why||''):r.k==='life'?'No date, so it goes at the start of “While SmallBall was away”.':'No date, so it goes to “When was this?” and people vote on the era.'))}
   add('by',r.k==='there'?'Name to show':'From (empty shows no name)',el('input'),r.by).maxLength=40;if(r.found)f.append(el('p','tl-why','Found: '+r.found));
   let full=null,hide=null;
   if(r.m)f.append(btn('tl-txt',{img:'Show the picture',vid:'Show the video',pdf:'Open the PDF'}[r.m]||'Download the original',async b=>{b.disabled=true;const x=await raw({do:'file',id:r.id}).catch(()=>null);
