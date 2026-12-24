@@ -213,10 +213,72 @@
     const I = t.img; if (!I) return; const want = DT_SKINS[dtSkinKey()] || ""; if (t.__sbxSkinWant === want) return;
     if (!t.__sbxField0 && I.field && !I.field.__sbxSkin) t.__sbxField0 = I.field;
     t.__sbxSkinWant = want;
-    if (!want) { if (t.__sbxField0) I.field = t.__sbxField0; dtSkinWall(t, false); dtSkinSay("classic"); return; }
+    if (!want) { if (t.__sbxField0) I.field = t.__sbxField0; t.__sbxSkinIm = null; dtLookBar(t, null); dtSkinWall(t, false); dtSkinSay("classic"); return; }
     const im = new Image(); im.crossOrigin = "anonymous"; im.__sbxSkin = true;
-    im.onload = () => { if (t.__sbxSkinWant === want) { if (!t.__sbxField0 && I.field && !I.field.__sbxSkin) t.__sbxField0 = I.field; let f = im; try { f = dtSkinShade(im); } catch (_) {} I.field = f; dtSkinWall(t, true); dtSkinSay("modern"); } };
+    im.onload = () => { if (t.__sbxSkinWant === want) { if (!t.__sbxField0 && I.field && !I.field.__sbxSkin) t.__sbxField0 = I.field; let f = im; try { f = dtSkinShade(im); } catch (_) {} I.field = f; t.__sbxSkinIm = im; t.__sbxLookK = ""; dtSkinWall(t, true); dtSkinSay("modern"); } };
     im.src = want;
+  }
+  // 🎨 Every club's own field (Slip, Dec 24: "scheme options to change color schemes and feature team logos more in training.
+  // Really make each training field their own"). kit.js decides the look and puts it on html[data-sbx-dtlook] (dtLookPub); this
+  // only paints it, once per change, into the kit's own copy of the Modern picture and of the striped top bar: main color on
+  // the track, wall and bar, trim on the wall's cap, the logo (or the club's letters) burned into the outfield grass and the
+  // dirt circle, and the club's name along the wall. It is all under the men, the cages and the boards, which keep their colors.
+  const DTLK = { raw: "", L: null };
+  function dtLookNow(t) {
+    const raw = document.documentElement.dataset.sbxDtlook || ""; if (raw !== DTLK.raw) { DTLK.raw = raw; try { DTLK.L = JSON.parse(raw); } catch (_) { DTLK.L = null; } }
+    return DTLK.L && String(DTLK.L.team) === String(t.teamId) ? DTLK.L : null;
+  }
+  const dtLookCopy = (im) => { const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; c.getContext("2d", { willReadFrequently: true }).drawImage(im, 0, 0); return c; };
+  const dtLookRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), dtLookLum = (r, g, b) => 0.3 * r + 0.59 * g + 0.11 * b;
+  // the club's color at the brightness of the painted pixel, so the art's light, seams and scuffs stay
+  const dtLookTone = (C, l, avg) => { const k = l / avg; return C.map((v) => (k <= 1 ? v * Math.pow(k, 0.85) : v + (255 - v) * Math.min(0.75, (k - 1) * 0.3))); };
+  // never lighter than this, so the men's white uniforms and the lane lines still show on a white or yellow club's track
+  const dtLookMain = (h) => { const m = dtLookRgb(h), l = dtLookLum(...m); return l > 135 ? m.map((v) => v * 135 / l) : m; };
+  function dtLook(t) {
+    const I = t.img, im = t.__sbxSkinIm; if (!I || !im) return; const L = dtLookNow(t), k = L ? L.k : ""; if (t.__sbxLookK === k) return; t.__sbxLookK = k;
+    const put = (lg) => { if (t.__sbxLookK !== k || t.__sbxSkinIm !== im) return; let f = im; try { f = dtSkinShade(im); if (L) dtLookField(f, L, lg); } catch (_) { try { f = dtSkinShade(im); } catch (_) {} } I.field = f; dtLookBar(t, L, lg); };
+    if (!L || !L.logo) { put(null); return; }
+    const lg = new Image(); if (!/^data:/.test(L.logo)) lg.crossOrigin = "anonymous"; lg.onload = () => put(lg.width ? lg : null); lg.onerror = () => put(null); lg.src = L.logo;
+  }
+  function dtLookBar(t, L, lg) {   // the striped bar behind DT's painted buttons: the club's color, and the logo at its right end
+    const I = t.img; if (!I || !I.bg) return; if (!I.bg.__sbxLook) t.__sbxBg0 = I.bg; const b0 = t.__sbxBg0; if (!b0) return; I.bg = b0; if (!L || !(L.main || lg)) return;
+    try { const h = dtLookCopy(b0), q = h.getContext("2d");
+      if (L.main) { const M = dtLookMain(L.main), H = q.getImageData(0, 0, h.width, h.height), e = H.data; for (let i = 0; i < e.length; i += 4) { const r = e[i], g = e[i + 1], b = e[i + 2]; if (b > r + 25 && b > g + 12) { const o = dtLookTone(M, dtLookLum(r, g, b), 62); e[i] = o[0]; e[i + 1] = o[1]; e[i + 2] = o[2]; } } q.putImageData(H, 0, 0); }
+      if (lg) { const k = h.width / 1024, s = Math.min(58 / lg.width, 62 / lg.height), w = lg.width * s, y = lg.height * s; q.imageSmoothingQuality = "high"; q.drawImage(lg, (973 - w / 2) * k, (69 - y / 2) * k, w * k, y * k); }
+      h.__sbxLook = true; I.bg = h; } catch (_) { I.bg = b0; }
+  }
+  function dtLookField(f, L, lg) {
+    const g = f.getContext("2d"), W = f.width, Hh = f.height, k = W / 1024, CX = 455, CY = 563.5;
+    if (L.main) { const M = dtLookMain(L.main), A = dtLookRgb(L.acc), D = g.getImageData(0, 0, W, Hh), d = D.data;
+      const X0 = 84, X1 = 940, Y0 = 56, Y1 = 565, Q = 150;   // the grass inside the track, with its round corners
+      const track = (x, y) => { if (y < 34 && x < 130 - y * 1.6) return false; if (x < X0 || x > X1 || y < Y0 || y > Y1) return true; const cx = x < X0 + Q ? X0 + Q : x > X1 - Q ? X1 - Q : x, cy = y < Y0 + Q ? Y0 + Q : y > Y1 - Q ? Y1 - Q : y; return Math.hypot(x - cx, y - cy) > Q; };
+      for (let py = 0; py < Hh; py++) for (let px = 0; px < W; px++) { const x = px / k, y = py / k, i = (py * W + px) * 4, r = d[i], G = d[i + 1], b = d[i + 2], mx = Math.max(r, G, b), mn = Math.min(r, G, b); let o = null;
+        const wall = x > 128 && x < 782 && y < 292 && (() => { const a = Math.hypot(x - CX, y - CY); return a > 405 && a < 450 ? a : 0; })();
+        if (wall) { if (b > r + 6 && b >= G) o = dtLookTone(M, dtLookLum(r, G, b), 44); else if (r > 150 && G > 95 && b < 120 && r - b > 70 && wall > 432) o = dtLookTone(A, dtLookLum(r, G, b), 170); }
+        else if (mx < 125 && (mx - mn < 26 || (r >= G && mx - mn < 60)) && !(x > 95 && x < 155 && y > 436 && y < 490) && track(x, y)) { const s = dtLookTone(M, dtLookLum(r, G, b) + 8, 62); o = [r + (s[0] - r) * 0.72, G + (s[1] - G) * 0.72, b + (s[2] - b) * 0.72]; }
+        if (o) { d[i] = o[0]; d[i + 1] = o[1]; d[i + 2] = o[2]; } }
+      g.putImageData(D, 0, 0); }
+    g.save(); g.scale(k, k); g.textAlign = "center"; g.textBaseline = "middle"; g.imageSmoothingQuality = "high"; const main = L.main || "#1d2a44", F = (px) => "900 " + px + "px 'Arial Black',Impact,system-ui,sans-serif";
+    // the grass as it was, laid back over the logo while the 👋 welcome fades through the same spot (dtLookHide)
+    const P = document.createElement("canvas"); P.width = 260 * k; P.height = 150 * k; P.getContext("2d").drawImage(f, 325 * k, 161 * k, 260 * k, 150 * k, 0, 0, P.width, P.height);
+    if (L.lg) {
+      const stamp = (cx, cy, h, sq, a) => { const s = Math.min(h / lg.height, h * 1.5 / lg.width), w = lg.width * s, y = lg.height * s; g.save(); g.translate(cx, cy); g.scale(1, sq); g.globalAlpha = a * 0.75; g.drawImage(lg, -w / 2, -y / 2, w, y); g.globalCompositeOperation = "soft-light"; g.globalAlpha = a; g.drawImage(lg, -w / 2, -y / 2, w, y); g.restore(); };
+      const word = (cx, cy, px, a, sq) => { g.save(); g.translate(cx, cy); g.scale(1, sq); g.font = F(px); g.globalAlpha = a; g.lineJoin = "round"; g.lineWidth = px / 7; g.strokeStyle = main; g.strokeText(L.ini, 0, 0); g.fillStyle = L.ink; g.fillText(L.ini, 0, 0); g.restore(); };
+      if (lg) { stamp(455, 236, 150, 0.78, 0.62); stamp(280, 507, 118, 0.7, 0.55); } else if (L.ini) { word(455, 236, 92, 0.6, 0.75); word(280, 507, 64, 0.55, 0.68); }
+      f.__sbxPatch = P; }
+    const R = 429, at = (arc, fn) => { const a = arc / R; g.save(); g.translate(CX + R * Math.sin(a), CY - R * Math.cos(a)); g.rotate(a); fn(); g.restore(); };
+    let half = 60;
+    if (L.nm && L.name) { const S = [...L.name.toUpperCase()]; let px = 20, wd, tot; do { g.font = F(px); wd = S.map((c) => g.measureText(c).width + px * 0.09); tot = wd.reduce((a, b) => a + b, 0); } while (tot > 430 && --px > 9);
+      let p = -tot / 2; S.forEach((c, i) => { at(p + wd[i] / 2, () => { g.fillStyle = "rgba(0,0,0,.55)"; g.fillText(c, 1, 1.5); g.fillStyle = L.ink; g.fillText(c, 0, 0); }); p += wd[i]; }); half = tot / 2; }
+    if (L.lg) { const mark = () => { if (lg) { const s = Math.min(25 / lg.height, 36 / lg.width); g.drawImage(lg, -lg.width * s / 2, -lg.height * s / 2, lg.width * s, lg.height * s); return; }
+        g.fillStyle = L.main ? L.acc : L.ink; g.beginPath(); for (let j = 0; j < 10; j++) { const q = j * Math.PI / 5 - Math.PI / 2, r = j % 2 ? 3.4 : 8; g.lineTo(r * Math.cos(q), r * Math.sin(q)); } g.fill(); };
+      const a = half + 28, b = 300, spots = b - a > 110 ? [a, (a + b) / 2, b] : b - a > 45 ? [a, b] : a < 310 ? [a] : []; for (const x of spots) { at(x, mark); at(-x, mark); } }
+    g.restore();
+  }
+  function dtLookHide(t) {
+    const f = t.img && t.img.field, p = f && f.__sbxPatch, g = t.g; if (!p || !g || !(t.srv && t.srv.team && t.srv.team.name)) return;
+    const a = DTW.team !== t.teamId ? 1 : Math.min(1, 1 - ((performance.now() - DTW.t0) / 1000 - 7) / 0.9); if (!(a > 0)) return;
+    g.save(); g.globalCompositeOperation = "source-over"; g.globalAlpha = a; g.drawImage(p, 325, 298, 260, 150); g.restore();
   }
   // 🧱 One outfield wall on the Modern field (Slip, Dec 21: "Fence is peeling off in modern DT"): the Modern picture has its own
   // padded wall painted in, a little wider than DT's grey wall pieces, so the two showed side by side at the ends. On Modern the
@@ -339,10 +401,10 @@
   // ⚾ Cages on the field (Slip, Dec 21: "use the field to show what's happening in the batting cages … Chalk lines, Homer flags
   // … obvious which data is from which cage"). The big diamond in the middle of DT shows each cage's last man and his last 10,
   // in that cage's fence colour: 🔴 Power = chalk trails out of home plate + a pennant on the wall for every homer (gold = his
-  // longest) + a banner on the centre-field wall (HR count, longest); 🟡 Contact = a ring round home plate that grows with his
+  // longest) + his homers and longest on a small board behind home plate; 🟡 Contact = a ring round home plate that grows with his
   // contact %; 🟢 Skill = a heat map in a target ring in shallow centre (tight and hot when he's on target). Real: power
   // distance and every hit/miss (DT's readings). Made up: the direction of each power ball (DT has none), and 330 ft = homer.
-  // Under the men (trails, ring, heat); pennants + banner go on the wall after DT's own drawing. Switch: sbx-dt-cages ("0" = off).
+  // Under the men (trails, ring, heat, board); pennants go on the wall after DT's own drawing. Switch: sbx-dt-cages ("0" = off).
   const DTC = { team: null, pw: {}, ct: {}, sk: {}, by: {} };
   const dtCagesOn = () => { try { return localStorage.getItem("sbx-dt-cages") !== "0"; } catch (_) { return true; } };
   const DTC_H = { x: 455, y: 636 }, DTC_HR = 330, DTC_PPF = 376 / 330, DTC_COL = { power: "#ff4a3a", contact: "#ffb52e", skill: "#9be05a" };
@@ -362,13 +424,26 @@
   const dtcList = (k, bd) => { const pid = DTC.by[bd], L = pid != null && DTC[k][pid]; return L && L.length ? L : null; };
   function dtcChalk(g, fn) { for (let pass = 0; pass < 2; pass++) { g.save(); g.globalCompositeOperation = pass ? "source-over" : "soft-light"; g.globalAlpha = pass ? 0.45 : 1; try { fn(pass); } finally { g.restore(); } } }
   function dtcLabel(g, txt, x, y, col) { g.save(); g.font = "900 12px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 3; g.strokeStyle = "rgba(0,0,0,.55)"; g.fillStyle = col; g.strokeText(txt, x, y); g.fillText(txt, x, y); g.restore(); }
+  const dtcHrs = (pw, now) => pw.filter((h) => h.ft >= DTC_HR && dtcFly(h, now).e >= DTC_HR / Math.min(h.ft, 430));   // homers whose ball has cleared the wall
+  // 🏠 The batting numbers sit together behind home plate (Slip, Dec 24: "Put power bar with hr stats at the plate somehow nicely
+  // I don't like it in the center field fence"): homers and longest from the Power cage (red), contact % from the Contact cage
+  // (gold), as one small board lying on the grass. Under the men. It fits between the dirt circle and the POWER board.
+  function dtcPlate(g, pw, ct, now) {
+    const C = []; if (pw) { C.push(["HOMERS", dtcHrs(pw, now).length + "/" + pw.length, DTC_COL.power, "#fecaca"], ["LONG FT", String(Math.round(Math.max(...pw.map((h) => h.ft)))), DTC_COL.power, "#fecaca"]); }
+    if (ct) C.push(["CONTACT", Math.round(100 * ct.filter(Boolean).length / ct.length) + "%", DTC_COL.contact, "#fde68a"]);
+    if (!C.length) return; const cw = 47, h = 33, w = cw * C.length, x0 = DTC_H.x - w / 2, y0 = 667, box = (x, y, bw, bh, r) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, bw, bh, r); else g.rect(x, y, bw, bh); };
+    g.save(); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillStyle = "rgba(9,14,22,.84)"; box(x0, y0, w, h, 6); g.fill();
+    C.forEach(([lb, v, col, tint], i) => { const x = x0 + cw * i; g.save(); box(x0, y0, w, h, 6); g.clip(); g.fillStyle = col; g.fillRect(x, y0, cw, 3.5); if (i) { g.fillStyle = "rgba(255,255,255,.18)"; g.fillRect(x - 0.5, y0 + 7, 1, h - 12); } g.restore();
+      g.fillStyle = tint; g.font = "800 8.5px system-ui, sans-serif"; g.fillText(lb, x + cw / 2, y0 + 10.5); g.fillStyle = "#fff"; g.font = "900 15px system-ui, sans-serif"; g.fillText(v, x + cw / 2, y0 + 23); });
+    g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = 1.2; box(x0, y0, w, h, 6); g.stroke(); g.restore();
+  }
   function dtCagesUnder(t) {
     const g = t.g; if (!g || DTC.team !== t.teamId) return; const H = DTC_H;
     const ct = dtcList("ct", "contact");
     if (ct) { const pc = Math.round(100 * ct.filter(Boolean).length / ct.length), r = 18 + pc * 1.1;   // 🟡 contact ring
       dtcChalk(g, () => { const gr = g.createRadialGradient(H.x, H.y, r * 0.55, H.x, H.y, r); gr.addColorStop(0, "rgba(255,181,46,0)"); gr.addColorStop(1, "rgba(255,181,46,.45)");
-        g.fillStyle = gr; g.beginPath(); g.ellipse(H.x, H.y, r, r * 0.62, 0, 0, 7); g.fill(); g.strokeStyle = DTC_COL.contact; g.lineWidth = 2.5; g.beginPath(); g.ellipse(H.x, H.y, r, r * 0.62, 0, 0, 7); g.stroke(); });
-      dtcLabel(g, "CONTACT " + pc + "%", H.x, H.y + r * 0.62 + 12, "#ffd27a"); }
+        g.fillStyle = gr; g.beginPath(); g.ellipse(H.x, H.y, r, r * 0.62, 0, 0, 7); g.fill(); g.strokeStyle = DTC_COL.contact; g.lineWidth = 2.5; g.beginPath(); g.ellipse(H.x, H.y, r, r * 0.62, 0, 0, 7); g.stroke(); }); }
     const sk = dtcList("sk", "skill");
     if (sk) { const T = DTC_SK, pc = Math.round(100 * sk.filter(Boolean).length / sk.length);   // 🟢 skill heat map
       dtcChalk(g, () => { g.strokeStyle = DTC_COL.skill; g.lineWidth = 2; g.setLineDash([5, 4]); g.beginPath(); g.ellipse(T.x, T.y, 26, 17, 0, 0, 7); g.stroke(); g.setLineDash([]); });
@@ -391,6 +466,7 @@
       g.fillStyle = gr; g.beginPath(); g.ellipse(L.x, L.y, r * 2.2, r * 1.35, 0, 0, 7); g.fill();
       g.fillStyle = "rgba(25,12,5,.9)"; g.beginPath(); g.ellipse(L.x, L.y, r * 0.8, r * 0.48, 0, 0, 7); g.fill();
       g.restore(); });
+    dtcPlate(g, pw, ct, now);
   }
   // 🥎 Skill cage plate (Slip, Dec 21: "add the plate to the skill cage no matter what even old DT mode"): DT's field art has a
   // dirt circle and plate at the Power and Contact cages but none at the Skill cage. The kit copies the Contact cage's own
@@ -431,7 +507,7 @@
   function dtCagesOver(t) {
     const g = t.g, pw = DTC.team === t.teamId && dtcList("pw", "power"); if (!g || !pw) return;
     const now = performance.now(), wallS = (h) => DTC_HR / Math.min(h.ft, 430);   // a homer's pennant pops up as the ball clears the wall
-    const hrs = pw.filter((h) => h.ft >= DTC_HR && dtcFly(h, now).e >= wallS(h)), best = Math.max(...pw.map((h) => h.ft));
+    const hrs = dtcHrs(pw, now), best = Math.max(...pw.map((h) => h.ft));
     g.save(); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
     for (const h of pw) try { dtcBall(g, h, now); } catch (_) {}
     for (const h of hrs) { const w = dtcPt(DTC_HR, h.deg), pop = Math.min(1, (dtcFly(h, now).e - wallS(h)) * 4), x = w.x, y = w.y - 30 * pop, gold = h.ft === best;   // pennant on the wall where it left
@@ -439,11 +515,6 @@
       const gr = g.createLinearGradient(x, y, x + 22, y + 6); gr.addColorStop(0, gold ? "#ffd84a" : DTC_COL.power); gr.addColorStop(1, gold ? "#e0a010" : "#b31b10");
       g.fillStyle = gr; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 11, y + 1, x + 22, y + 6); g.quadraticCurveTo(x + 11, y + 9, x, y + 13); g.closePath(); g.fill();
       g.fillStyle = "#fff"; g.font = "800 9px system-ui, sans-serif"; g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(String(Math.round(h.ft)), x + 2, y + 6.5); }
-    const txt = "POWER  ·  HR " + hrs.length + "/" + pw.length + "  ·  LONG " + Math.round(best) + " FT";   // banner on the centre-field wall
-    g.font = "900 12px system-ui, sans-serif"; const bw = g.measureText(txt).width + 26, bx = DTC_H.x - bw / 2, by = 280;
-    const bg = g.createLinearGradient(0, by, 0, by + 20); bg.addColorStop(0, "#e8372a"); bg.addColorStop(1, "#a3170e");
-    g.fillStyle = bg; g.strokeStyle = "#fff"; g.lineWidth = 1.5; g.beginPath(); if (g.roundRect) g.roundRect(bx, by, bw, 20, 4); else g.rect(bx, by, bw, 20); g.fill(); g.stroke();
-    g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, DTC_H.x, by + 10.5);
     g.restore();
   }
   // 📊 Computer scoreboard (Slip, Dec 21: "Build it in private", from the desk-scoreboard mock): a tighter board laid over
@@ -680,7 +751,7 @@
   // flickered.) The 5 ms guess is only left for a man drawn outside draw().
   function dtxHook(t) {
     if (t.__sbxDtx) return; t.__sbxDtx = true;
-    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { const nw = performance.now(), nf = this.__sbxNewF; if (nf == null ? nw - (this.__sbxNumAt || 0) > 5 : nf) { if (nf) this.__sbxNewF = false; try { dtSkin(this); } catch (_) {} try { dtPlate(this); } catch (_) {} try { dtPen(this); } catch (_) {} if (dtRoomy()) dtRestNums(this); if (dtCageTagOn()) dtCageTags(this); try { if (dtCagesOn()) dtCagesUnder(this); } catch (_) {} if (dtWelcomeOn()) dtWelcome(this); if (dtHeatOn()) dtHeat(this); } this.__sbxNumAt = nw; } catch (_) {} try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
+    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { const nw = performance.now(), nf = this.__sbxNewF; if (nf == null ? nw - (this.__sbxNumAt || 0) > 5 : nf) { if (nf) this.__sbxNewF = false; try { dtSkin(this); dtLook(this); } catch (_) {} try { if (dtWelcomeOn()) dtLookHide(this); } catch (_) {} try { dtPlate(this); } catch (_) {} try { dtPen(this); } catch (_) {} if (dtRoomy()) dtRestNums(this); if (dtCageTagOn()) dtCageTags(this); try { if (dtCagesOn()) dtCagesUnder(this); } catch (_) {} if (dtWelcomeOn()) dtWelcome(this); if (dtHeatOn()) dtHeat(this); } this.__sbxNumAt = nw; } catch (_) {} try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
       const k = dtSizeK(), g = this.g; if (k === 1 || !g || !m || !isFinite(m.x) || !isFinite(m.y)) return dm.call(this, m, ...a);
       g.save(); try { g.translate(m.x, m.y); g.scale(k, k); g.translate(-m.x, -m.y); return dm.call(this, m, ...a); } finally { g.restore(); } }; }
     try { dtHeatHook(t); } catch (_) {} try { dtCagesHook(t); } catch (_) {}
@@ -1433,7 +1504,8 @@
   // DT's men for the kit's lists, every half second, and right after each kit command (so a pick or a send shows at once).
   function dtMenPub() { try {
     const t = dtNow(), r = document.documentElement;
-    if (!t) { if (r.dataset.sbxDtMen) delete r.dataset.sbxDtMen; dtMenSig = ""; return; }
+    if (!t) { if (r.dataset.sbxDtMen) delete r.dataset.sbxDtMen; if (r.dataset.sbxDtkit) delete r.dataset.sbxDtkit; dtMenSig = ""; return; }
+    const tm = t.srv.team || {}, kv = JSON.stringify([t.teamId, tm.name || "", tm.hat, tm.uni]); if (r.dataset.sbxDtkit !== kv) r.dataset.sbxDtkit = kv;   // the club's name and own cap and uniform colors, for 🎨 Field colors (dtLookPub in kit.js)
     const fm = (t.srv.fitMax && t.srv.fitMax()) || 100, act = t.men[t.active];
     const men = (t.men || []).filter((m) => m && m.pid != null).map((m) => { const c = t.srv.card(m.pid) || {}, b = DTK.base && DTK.base[m.pid], s = dtLiveS(t, m.pid, c), w = dtWhere(m);
       return { pid: m.pid, name: m.name, s, g: b ? s.map((v, j) => Math.max(0, Math.round(v) - b.s[j])) : null, tp: Math.max(0, Math.round(+t.srv.fitLeft(m.pid) || 0)), mood: Math.round(+c.mood || 0), w: w[0], wl: w[1], act: m === act, sched: m.sched || null, au: !!m.auto, st: (DTK.st && DTK.st[m.pid]) || null, mx: MX.cur[m.pid] || null, ...dtLeak(m.pid, s) }; });
