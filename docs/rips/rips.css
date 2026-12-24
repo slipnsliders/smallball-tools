@@ -28,7 +28,7 @@ body{margin:0;background:#0e1b33;color:#f4ebd9;font:16px/1.45 Barlow,system-ui,s
 .rd-s :is(*,*::before,*::after){animation:none!important}   /* small cards hold still: there can be hundreds */
 /* 🎁 ripping your own packs (rip.mjs): the Rip page in a panel. Closed, it stays loaded off to the side, so a half-opened pack waits for you */
 .rd-go{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px!important}
-.rd section.rd-rip{padding:0;overflow:hidden;border:2px solid #f5b301;scroll-margin-top:80px;display:flex;flex-direction:column;height:min(900px,calc(100dvh - 100px));min-height:560px;background:#120b26}
+.rd section.rd-rip{padding:0;overflow:hidden;border:2px solid #f5b301;scroll-margin-top:80px;display:flex;flex-direction:column;height:min(900px,calc(100dvh - 100px - var(--sbc-lift,0px)));min-height:560px;background:#120b26}
 .rd section.rd-rip.off{position:fixed;left:-300vw;top:0;width:min(1000px,96vw);visibility:hidden}
 .rd-rb{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 8px 8px 16px;background:#16284a}.rd-rb h2{font-size:20px}
 .rd .rd-rb button{flex:none;min-height:44px;padding:6px 16px;border:1px solid #4a6296;border-radius:999px}.rd .rd-rb button.done{background:#f2b705;color:#1b1400;border-color:#f2b705}
@@ -87,13 +87,14 @@ body{margin:0;background:#0e1b33;color:#f4ebd9;font:16px/1.45 Barlow,system-ui,s
 .rd-dlg .rd-x{display:block;margin:16px auto 0;min-height:44px;padding:8px 26px;border:1px solid #4a6296;border-radius:999px}
 .rd-dlg .rd-one{margin:0 auto}
 .rd-dlg.solo{width:auto;text-align:center}
+.rd-ask{display:flex;gap:10px;justify-content:center}.rd-ask .rd-btn{flex:1;padding:13px 16px;font-size:18px;text-align:center;text-decoration:none;white-space:nowrap}
 @media(max-width:1100px){.rd-cols{grid-template-columns:minmax(0,1fr)}.rd-side{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 @media(max-width:700px){
 .rd{padding:14px 10px 30px}.rd section{padding:14px 12px}
 .rd-cols,.rd-main,.rd-side{display:contents}.rd main{display:flex}
 main.rd{display:flex;flex-direction:column;gap:14px}.rd-top{margin:0}
 #hero{order:1}#free{order:2}.rd-first #free{order:-2}.rd-first #tv{order:-1!important}.rd-first .rd-top{order:-3}.rd-first :is(.rd-tot,.rd-jump,.rd-sub){display:none}#talk{order:3}.rd-main>section:last-child{order:4}#tv{order:5}#big{order:6}#out{order:7}#show{order:8}#trades{order:9}.rd-note{order:10;margin:0!important}
-.rd section.rd-rip{padding:0}.rd section.rd-rip:not(.off){position:fixed;inset:0;z-index:2147483000;height:auto;min-height:0;border:0;border-radius:0}.rd-ripping{overflow:hidden}.rd section.rd-rip.off{height:92dvh}
+.rd section.rd-rip{padding:0}.rd section.rd-rip:not(.off){position:fixed;inset:0 0 calc(var(--sbc-lift,0px) + env(safe-area-inset-bottom,0px));z-index:2147483000;height:auto;min-height:0;border:0;border-radius:0}.rd-ripping{overflow:hidden}.rd section.rd-rip.off{height:92dvh}
 .rd .rd-todo b{display:inline-block;min-width:24px;margin-left:4px;padding:2px 7px;border-radius:999px;background:#c8102e;color:#fff}.rd .rd-todo.tix{border-color:#ffe066;box-shadow:0 0 0 2px #ffe066}.rd .rd-todo[hidden]{display:none}
 .rd-first .rd-go{display:none}.rd-go .rd-btn{flex:1 1 140px}
 .rd-tot{gap:8px 20px}.rd-tot dd{font-size:27px}
