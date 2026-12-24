@@ -11,11 +11,11 @@ export function waiting(M) {
   if (live && !M.drama && clubs) L.push("Drama Gift");
   if (live) (M.minis || []).forEach((t) => L.push(t.name + " mini pack"));
   if ((M.fbp || []).length) L.push(M.fbp.length > 1 ? M.fbp.length + " feedback mini packs" : "feedback mini pack");
-  const cards = M.cards || [];
+  const cards = M.cards || [], prizes = cards.filter((c) => c.g === "tk" && !((M.tk || {})[c.tkid] || {}).red).length + GIFT.filter((g) => M[g] && !M[g].red).length, items = cards.filter((c) => c.kind === "hitem" && c.hi && !c.used).length, n = L.length - (xmas ? 1 : 0) + xmas + Math.max(0, (M.fbp || []).length - 1);
   return {
-    packs: L, n: L.length - (xmas ? 1 : 0) + xmas + Math.max(0, (M.fbp || []).length - 1),
+    packs: L, n,
     next: open && clubs && !xmas && done < N && D && !D.now && D.next > now ? D.next - now : 0,   // ms until the next Christmas pack
-    prizes: cards.filter((c) => c.g === "tk" && !((M.tk || {})[c.tkid] || {}).red).length + GIFT.filter((g) => M[g] && !M[g].red).length,
+    prizes, items, todo: prizes + n + items,   // real tickets not sent or gifted yet · Hill items not used yet · everything (trade offers are added by todo.mjs)
     noClub: !clubs,
   };
 }

@@ -2,7 +2,7 @@
 import { esc, cardHtml, smoothIn } from "../cards/card-view.mjs?v=14";
 import { mount } from "../cards/talk.mjs?v=3";
 import { booth, wireSwitch, cheerOn } from "../cards/cheer.mjs?v=1";
-import { openCard as bigCard } from "../cards/card-page.mjs?v=3";
+import { openCard as bigCard } from "../cards/card-page.mjs?v=4";
 import { grabBox, CSS as GRAB } from "../cards/party/grab.mjs?v=6";
 import { RELAY, ripFeed, tradeFeed, partyGo, send, best, isBig, ago, packName, cardLine, whyBig, also } from "../cards/party/feed.mjs?v=15";
 const DEMO = new URLSearchParams(location.search).has("demo"), $ = (id) => document.getElementById(id);
