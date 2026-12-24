@@ -24194,7 +24194,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
             (T.filter((t) => !TX_TRAYONLY.includes(t.kind)).length > 1 ? '<button type="button" class="tx-cc bulk" data-txclub="' + id + '" title="Gift or donate every ticket on this club, every kind (two confirms first)">📦 Send everything ×' + T.filter((t) => !TX_TRAYONLY.includes(t.kind)).length + "</button>" : "") +
             '<a class="tx-cc tray" href="/training?team=' + id + '&sbxst=1">🏋️ Open its tray</a></div>' : "") + "</div>"; }).join("") + "</div>";
     }
-    h += '<div class="tx-note">Tickets are read from SmallBall (kept 5 minutes; ↻ Refresh reads them again). A given ticket can\'t be taken back. ⚡ QuickDraw uses Quick Trains right here; every other ticket is used in SmallBall\'s tray in the trainer.</div>';
+    h += '<div class="tx-note">Tickets are read from SmallBall (kept 5 minutes; ↻ Refresh reads them again). A given ticket can\'t be taken back. ' + (qdOn() ? "⚡ QuickDraw uses Quick Trains right here; every other ticket is used in SmallBall's tray in the trainer." : "Using a ticket happens in SmallBall's own tray, in the trainer.") + '</div>';
     if (el.dataset.txh === h) return;
     const qf = document.activeElement && document.activeElement.matches && document.activeElement.matches("[data-txq]");
     el.dataset.txh = h; el.innerHTML = h;
@@ -24403,7 +24403,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   // The one link for testers (Benton, Dec 24: "Is there not a single url that would take them there?"): #/tickets/quickdraw. With the
   // switch off it only asks. Nothing turns on until the button is pressed, and nothing here can use a ticket.
   function qdOffer() {
-    const ov = sbxModal("⚡ QuickDraw QuickTrain", '<p style="font-size:16px;margin:0 0 8px"><b>Turn on this test?</b></p><p style="margin:0">It uses a Quick Train ticket without opening the trainer. You pick the ticket and the team, and nothing is used until you press Confirm.</p>' +
+    const ov = sbxModal("⚡ QuickDraw QuickTrain", '<p style="font-size:16px;margin:0 0 8px"><b>Turn on this test?</b></p><p style="margin:0">It uses a Quick Train ticket without opening the trainer. You pick the ticket and the team, and nothing is used until you press ✅ Yes, use it.</p>' +
       '<p class="muted">You can turn it off any time in 🧰 Club Kit → ⚙️ All settings.</p><div class="acts"><button type="button" class="b" data-qdno="1">No thanks</button><button type="button" class="b go" data-qdturn="1">Turn on QuickDraw</button></div>'); ov.dataset.qdoffer = "1";
     ov.addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return;

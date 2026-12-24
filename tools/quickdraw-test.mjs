@@ -46,6 +46,7 @@ const more = async () => { if (await p.$("#sbx-modal [data-qdnext]")) await tap(
 await open(); let s = await st();
 ok(!s && (await p.evaluate(() => { const n = document.querySelectorAll("[data-qdopen]").length, b = document.createElement("a"); b.dataset.qdopen = "101"; document.body.append(b); b.click(); b.remove(); return n + document.querySelectorAll("#sbx-modal[data-qd]").length; })) === 0, "off to start: no buttons, and its address opens nothing", s);
 const F = () => p.evaluate(() => JSON.parse(localStorage.getItem("sbx-features") || "{}")), offer = () => p.evaluate(() => (document.querySelector("#sbx-modal[data-qdoffer]") || {}).textContent || "");
+ok(!/QuickDraw/.test(await p.evaluate(() => document.querySelector("#sbx-hpage").innerText)), "while off, the tickets page doesn't mention it");
 ok(/Turn on this test/.test(await offer()) && !("qdraw" in (await F())), "the link only asks, nothing is turned on", await offer());
 if (shot) await p.screenshot({ path: shot.replace(/\.png$/, "-offer.png") });
 await p.evaluate(() => localStorage.setItem("sbx-seen-version", "1.300.0")); await p.goto("about:blank"); await p.goto("https://play.smallball.com/#/tickets/quickdraw"); await p.waitForTimeout(9000);
