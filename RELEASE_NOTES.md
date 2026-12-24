@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🃏 **Which cards do you like most?** Tap all the ones you like on the card pages and they save right there, no form. Tap again to take one off. Want to say why? That's a link after, and it still earns the Card Critic pack.
 - 🎟 **Real tickets are easy to use now**: every card that's a real SmallBall ticket (tournament prizes, Santa Small, Lefty Santa, the Golden Deluxe Trainer, Stadium cards and donated Christmas tickets) has the same three buttons wherever you open it: Send it to my club, Gift it to another club (type the club number, see its name, say yes) or Keep it for later. The card then says it's on its way, and shows Sent once it is.
 - ⏳ **Waiting on you**: a new tab in My binder and a button on the Rip Dashboard, with a count. Real tickets first, then packs to rip, Hill items you haven't used and trade offers to answer.
 - 🧝 The elves now swap 4 men in each own-team Christmas pack (2 in a mix), so there's more to trade for.

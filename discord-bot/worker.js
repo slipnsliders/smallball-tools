@@ -3215,6 +3215,7 @@ async function rsMissRoute(req, env) {
 //   POST /feedback { do:'say', id, tok, t }          the sender answers
 //   POST /feedback { do:'pic', id, n, tok | key }    one picture
 //   POST /feedback { do:'rate', tok, name, club, ed, r:{feature:{v,u,f,n}} }   👍 👎 one device's whole set of votes (fb:v:<tok>; docs/feedback/rate.js)
+//   POST /feedback { do:'likes', tok, name?, likes:[…] }   🃏 which cards they like, tapped on a card page (fb:l:<tok>; docs/cards/ask.js) · { key, do:'likesall', cur? } for the log
 //   POST /feedback { key, do:'rates', cur? } · { key, do:'unrate', id }          everyone's votes, for the log's scoreboard
 //   POST /feedback { key, do:'all', cur? } · { key, do:'get', id } · { key, do:'set', id, st?, note?, reply? } · { key, do:'drop', id }
 //   POST /feedback { do:'kit', tok, name, club, s:{…}|null }   🧰 My Club Kit answers, only from players who said yes (fb:k:<tok>; null deletes)
@@ -3322,7 +3323,7 @@ async function kitSaveRoute(req, env, url) {
 // st: 'wait' | 'rip' | 'back', m: serials }. The log's "Take it back" (/feedback do:'unpack') is fbUnpack().
 const FB_PACK_HOURS = 48, FB_SHINY = 0.1, FB_WILD = { legends: 45, booth: 35, lore: 20 };
 // what people like most in the cards (Benton, Dec 24: "Need to find what cards people like most ya know"): the taps on the form, same keys as docs/cards/likes.js
-const FB_LIKES = ['own', 'rival', 'legends', 'lore', 'classic', 'hill', 'booth', 'fun', 'shiny', 'one', 'career', 'prize'], FB_LIKES_MAX = 3;
+const FB_LIKES = ['own', 'rival', 'legends', 'lore', 'classic', 'hill', 'booth', 'fun', 'shiny', 'one', 'career', 'prize'], fbLikes = (L) => FB_LIKES.filter((x) => Array.isArray(L) && L.includes(x));   // as many as they like
 const fbSave = (kv, r) => kv.put('fb:r:' + r.id, JSON.stringify(r), { metadata: Object.assign({ ty: r.ty, area: r.area, st: r.st, at: r.at, n: r.name.slice(0, 40), c: r.club || '', p: r.pics.length, s: r.t.replace(/\s+/g, ' ').slice(0, 110), pr: r.prompt ? 1 : 0, ss: r.ss ? 1 : 0, w: r.talk.length && r.talk[r.talk.length - 1].w === 'me' ? 1 : 0, ed: String((r.from || {}).ed || '').slice(0, 24) }, r.pk ? { pk: r.pk.st } : {}, (r.likes || []).length ? { lk: r.likes.join(',') } : {}) });
 const fbLoad = async (kv, id) => { try { return /^[a-z0-9]{10,16}$/.test(String(id || '')) ? JSON.parse(await kv.get('fb:r:' + id)) : null; } catch (e) { return null; } };
 const fbEarns = (r) => { if (r && r.tap) return false; const t = String((r && r.t) || '').replace(r && r.ty === 'close' ? /^[^…]{0,40}…/ : /^$/, '').trim(), w = t.toLowerCase().split(/\s+/).filter((x) => /[\p{L}\p{N}]{2}/u.test(x)); return t.length >= 25 && new Set(w).size >= 4; };
@@ -3397,7 +3398,7 @@ async function feedbackRoute(req, env, ctx) {
 
   if (o.do === 'send') {
     if (String(o.hp || '')) return out({ ok: true, id: 'thanks', tok: '' });   // a form robot filled the hidden box
-    const ty = FB_TYPES[o.ty] ? o.ty : '', likes = o.area === 'cards' ? [...new Set((Array.isArray(o.likes) ? o.likes : []).map(String))].filter((x) => FB_LIKES.includes(x)).slice(0, FB_LIKES_MAX) : [], said = txt(o.t, 3000), tap = said.length < 8 && likes.length > 0, t = tap ? (said ? said + '. ' : '') + 'Just the taps on which cards they like most.' : said, name = line(o.name, 40);
+    const ty = FB_TYPES[o.ty] ? o.ty : '', likes = o.area === 'cards' ? fbLikes(o.likes) : [], said = txt(o.t, 3000), tap = said.length < 8 && likes.length > 0, t = tap ? (said ? said + '. ' : '') + 'Just the taps on which cards they like most.' : said, name = line(o.name, 40);
     if (!ty) return out({ error: 'Pick what kind of feedback it is first.' }, 400);
     if (name.length < 2) return out({ error: 'Put your owner name on it, so we know who to thank.' }, 400);
     if (t.length < 8) return out({ error: 'Tell us a little more first.' }, 400);
@@ -3436,6 +3437,11 @@ async function feedbackRoute(req, env, ctx) {
     }
     if (Object.keys(r).length) await kv.put('fb:v:' + tok, JSON.stringify({ n: name, c: String(o.club || '').replace(/\D/g, '').slice(0, 9), ed: line(o.ed, 30), at: Date.now(), r })); else await kv.delete('fb:v:' + tok);
     return out({ ok: true });
+  }
+  if (o.do === 'likes') {   // 🃏 the taps on the card pages: a device's whole set each time. Never a report, never a pack
+    const tok = /^[a-f0-9]{32}$/.test(String(o.tok || '')) ? String(o.tok) : ''; if (!tok) return out({ error: 'That didn\'t come through. Try again.' }, 400);
+    if (!(await clanLimit(env, req, 'feedbacklikes', 120))) return out({ error: 'That\'s a lot of taps for one hour. Try again a little later.' }, 429);
+    const lk = fbLikes(o.likes).join(); await kv.put('fb:l:' + tok, '1', { metadata: { n: line(o.name, 40), lk, at: Date.now() } }); return out({ ok: true, likes: lk ? lk.split(',') : [] });
   }
   if (o.do === 'kit') {
     const tok = /^[a-f0-9]{32}$/.test(String(o.tok || '')) ? String(o.tok) : '', name = line(o.name, 40);
@@ -3478,6 +3484,10 @@ async function feedbackRoute(req, env, ctx) {
     const l = await kv.list({ prefix: 'fb:v:', limit: 100, cursor: o.cur || undefined });
     const rows = await Promise.all(l.keys.map(async (k) => { try { return Object.assign({ id: k.name.slice(5) }, JSON.parse(await kv.get(k.name))); } catch (e) { return null; } }));
     return out({ ok: true, rows: rows.filter((x) => x && x.r), cur: l.list_complete ? '' : l.cursor || '' });
+  }
+  if (o.do === 'likesall') {
+    const l = await kv.list({ prefix: 'fb:l:', limit: 500, cursor: o.cur || undefined });
+    return out({ ok: true, rows: l.keys.map((k) => Object.assign({ id: k.name.slice(5, 13), n: '', lk: '', at: 0 }, k.metadata || {})), cur: l.list_complete ? '' : l.cursor || '' });
   }
   if (o.do === 'kits') {
     const l = await kv.list({ prefix: 'fb:k:', limit: 100, cursor: o.cur || undefined });

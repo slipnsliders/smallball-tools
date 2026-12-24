@@ -50,9 +50,9 @@
   // the place we worked out, and the rest a tap away
   function areas() { var cur = AREAS.filter(function (x) { return x[0] === S.area; }); chips($('area'), cur.length && !allAreas ? cur.concat([['+', '✏️ Somewhere else']]) : AREAS, S.area, function (v) { allAreas = v === '+'; if (v !== '+') S.area = v; areas(); prompt(); }); $('sbtip').hidden = S.area !== 'sb'; likes(); packLine(); }
   // 🃏 feedback about the cards starts with taps: which kinds they like most (../cards/likes.js). S.ask = that's the whole question (from a card page): a short form
-  function likes() { var on = !!window.SBCLikes && S.area === 'cards' && S.ty !== 'bug'; $('lks').hidden = !on; if (on) { SBCLikes.draw($('lk'), S.likes, SBCLikes.MAX, function () { packLine(); }); few(); } if (S.ask && on) document.body.dataset.lk = 1; else delete document.body.dataset.lk; }
-  // tapped one on a card page: just that one shows, so "Why those?" is right there; the rest are a tap away
-  function few() { if (!S.ask || !S.likes.length || S.allLk) return; $('lk').querySelectorAll('[data-lk]').forEach(function (b) { b.hidden = S.likes.indexOf(b.dataset.lk) < 0; }); var m = document.createElement('button'); m.type = 'button'; m.id = 'lkm'; m.innerHTML = '<i>➕</i><b>Pick up to 2 more</b>'; m.onclick = function (e) { e.stopPropagation(); S.allLk = true; likes(); $('lk').querySelector('button').focus(); }; $('lk').appendChild(m); }
+  function likes() { var on = !!window.SBCLikes && S.area === 'cards' && S.ty !== 'bug'; $('lks').hidden = !on; if (on) { SBCLikes.draw($('lk'), S.likes, function () { packLine(); }); few(); } if (S.ask && on) document.body.dataset.lk = 1; else delete document.body.dataset.lk; }
+  // picked some on a card page: just those show, so "Why those?" is right there; the rest are a tap away
+  function few() { if (!S.ask || !S.likes.length || S.allLk) return; $('lk').querySelectorAll('[data-lk]').forEach(function (b) { b.hidden = S.likes.indexOf(b.dataset.lk) < 0; }); var m = document.createElement('button'); m.type = 'button'; m.id = 'lkm'; m.innerHTML = '<i>➕</i><b>Pick more</b>'; m.onclick = function (e) { e.stopPropagation(); S.allLk = true; likes(); $('lk').querySelector('button').focus(); }; $('lk').appendChild(m); }
   function setType(ty) {
     S.ty = ty; S.often = S.sev = ''; document.body.dataset.ty = ty; var P = $('pick'), T = TY[ty]; P.classList.add('set');
     P.querySelectorAll('[data-ty]').forEach(function (b) { var on = b.dataset.ty === ty; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
@@ -303,7 +303,7 @@
   function start() { S.area = S.area || guess(S.from.page || ''); areas(); pix(); prompt(); autoInfo(); packLine(); $('mineb').hidden = !S.mine.length; if (R) { if (!RT.ask.length) RT.ask = R.queue(S.from.page || ''); if (!S.kitR) RT.r = R.get().r; } rate(); if (S.topic) setType(/^New: /.test(S.topic) ? 'close' : 'idea'); }
   if (!EMB) {
     var P = new URLSearchParams(location.search), rf = document.referrer; S.from.page = page(P.get('from') || (rf && rf.indexOf(location.origin + location.pathname) !== 0 ? rf : ''));
-    S.area = P.get('area') === 'cards' ? 'cards' : ''; if (P.get('likes') != null || P.get('area') === 'cards') ask([P.get('likes')], 'Which cards do you like most, and why?'); start(); if (TY[P.get('ty')]) setType(P.get('ty')); if (location.hash === '#mine') mine();
+    S.area = P.get('area') === 'cards' ? 'cards' : ''; if (P.get('likes') != null || P.get('area') === 'cards') ask((P.get('likes') || '').split(','), 'Which cards do you like most, and why?'); start(); if (TY[P.get('ty')]) setType(P.get('ty')); if (location.hash === '#mine') mine();
   } else {
     $('x').hidden = false;
     addEventListener('message', function (e) {

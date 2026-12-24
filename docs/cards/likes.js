@@ -12,20 +12,20 @@
   var BG = { holo: 'linear-gradient(135deg,#ff6ad5,#ffe066,#7cffcb,#94d0ff,#c774e8)', gold: 'linear-gradient(135deg,#1a1a1a,#c9a227 55%,#1a1a1a)' }, by = {};
   L.forEach(function (x) { by[x[0]] = x[1]; });
   var css = '.sbk-lk{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:9px;margin:0;padding:0}.sbk-lk button{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;border-radius:11px;overflow:hidden;background:#fbf4df;border:3px solid #fbf4df;cursor:pointer;box-shadow:0 3px 9px rgba(0,0,0,.35);transition:transform .14s}' +
-    '.sbk-lk button:hover{transform:translateY(-3px) rotate(-1deg)}.sbk-lk button:focus-visible{outline:3px solid #fff;outline-offset:2px}.sbk-lk button i{display:block;position:relative;height:74px;background:#1c2f66 center 25%/cover;font-style:normal;border-radius:7px 7px 0 0;overflow:hidden}.sbk-lk button i img{position:absolute;left:50%;bottom:-6px;height:76px;transform:translateX(-50%);image-rendering:pixelated}' +
+    '@media(hover:hover){.sbk-lk button:hover{transform:translateY(-3px) rotate(-1deg)}}.sbk-lk button:focus-visible{outline:3px solid #fff;outline-offset:2px}.sbk-lk button i{display:block;position:relative;height:74px;background:#1c2f66 center 25%/cover;font-style:normal;border-radius:7px 7px 0 0;overflow:hidden}.sbk-lk button i img{position:absolute;left:50%;bottom:-6px;height:76px;transform:translateX(-50%);image-rendering:pixelated}' +
     '.sbk-lk button i em{position:absolute;right:5px;top:4px;font:normal 20px/1 system-ui;filter:drop-shadow(0 1px 2px #000)}.sbk-lk button b{font:700 14px/1.15 Barlow,system-ui,sans-serif;color:#0e1b33;text-align:center;padding:7px 4px 8px;flex:1;display:grid;place-items:center}' +
     '.sbk-lk button[aria-pressed=true]{border-color:#3fa34d;background:#3fa34d}.sbk-lk button[aria-pressed=true] b{color:#fff}.sbk-lk button[aria-pressed=true]::after{content:"✓";position:absolute;left:6px;top:5px;width:24px;height:24px;border-radius:50%;background:#3fa34d;color:#fff;font:700 16px/24px Barlow,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff}' +
     '@media(max-width:420px){.sbk-lk{grid-template-columns:repeat(3,1fr);gap:7px}.sbk-lk button b{font-size:13px}}@media(prefers-reduced-motion:reduce){.sbk-lk button{transition:none}}';
-  // draws the tiles into box. on = the keys picked, max = how many can be picked (0 = every tap just calls fn)
-  function draw(box, on, max, fn) {
+  // draws the tiles into box. on = the keys picked, as many as they like (Benton, Dec 24: "Let them choose multiple options"); a tap turns one on or off, then fn(on, key)
+  function draw(box, on, fn) {
     if (!document.getElementById('sbk-lk-css')) { var st = document.createElement('style'); st.id = 'sbk-lk-css'; st.textContent = css; document.head.appendChild(st); }
     box.className = 'sbk-lk'; box.setAttribute('role', 'group'); var u = function (p) { return new URL(p, root).href; };
-    box.innerHTML = L.map(function (x) { return '<button type="button" data-lk="' + x[0] + '"' + (max ? ' aria-pressed="' + (on.indexOf(x[0]) >= 0) + '"' : '') + '><i style="background-image:' + (BG[x[3]] || "url('" + u(x[3]) + "')") + '">' + (x[2] ? '<img src="' + u(x[2]) + '" alt="">' : '') + '<em aria-hidden="true">' + x[4] + '</em></i><b>' + x[1] + '</b></button>'; }).join('');
+    box.innerHTML = L.map(function (x) { return '<button type="button" data-lk="' + x[0] + '" aria-pressed="' + (on.indexOf(x[0]) >= 0) + '"><i style="background-image:' + (BG[x[3]] || "url('" + u(x[3]) + "')") + '">' + (x[2] ? '<img src="' + u(x[2]) + '" alt="">' : '') + '<em aria-hidden="true">' + x[4] + '</em></i><b>' + x[1] + '</b></button>'; }).join('');
     box.onclick = function (e) {
-      var b = e.target.closest('[data-lk]'); if (!b) return; var k = b.dataset.lk, i = on.indexOf(k); if (!max) return fn(k);
-      if (i >= 0) on.splice(i, 1); else { on.push(k); if (on.length > max) on.shift(); }   // one more than fits: the oldest pick makes room
-      box.querySelectorAll('[data-lk]').forEach(function (t) { t.setAttribute('aria-pressed', on.indexOf(t.dataset.lk) >= 0); }); fn(on);
+      var b = e.target.closest('[data-lk]'); if (!b) return; var k = b.dataset.lk, i = on.indexOf(k);
+      if (i >= 0) on.splice(i, 1); else on.push(k);
+      box.querySelectorAll('[data-lk]').forEach(function (t) { t.setAttribute('aria-pressed', on.indexOf(t.dataset.lk) >= 0); }); fn(on, k);
     };
   }
-  window.SBCLikes = { list: L, name: by, draw: draw, MAX: 3 };
+  window.SBCLikes = { list: L, name: by, draw: draw };
 })();
