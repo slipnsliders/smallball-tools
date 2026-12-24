@@ -16,7 +16,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - ⚾ **Lockout League scoreboards in Discord (Tournament Central 4.50):** each series gets one scoreboard post with team chips and a pill for every day. It fills itself in as games finish, shows who's playing live, and one post wraps up all the finals. Newcomers and waiting list posts match.
-- 🎁 **Up for grabs packs (rip party):** while the party is on, six shiny cards open by themselves on SBSN about every 15 minutes. Signed-in owners tap the one they want in the 🃏 Party tab (smallball.club/sbsnlive), and a random draw picks who gets each card. Up to 3 cards a person every 12 hours. Cards nobody picks come back in the next pack.
+- 🎁 **Up for grabs packs (rip party):** while the party is on, six shiny cards open by themselves on SBSN about every 15 minutes and stay up while the show goes on. **How to claim one:** go to **smallball.club/grab**, sign in with your email, pick your club and tap the card you want. A random draw picks who gets each card, and it goes straight into the winner's binder. Cards nobody picks come back in the next pack.
 - 🌭 **Hot Dog Shower card (rip party):** buy a Hawt dog with your Dingers on the stream during the party and this card is yours, one each. Your code for the Twitch chat is in the 🃏 Party tab.
 - 🃏 The 🃏 Party tab inside SmallBall's 📺 Channel shows the players on the cards again (their pictures were missing).
 - 📦 Collector Cards: the extras box is now your 📦 bulk box, a big cardboard box under your binder for cards you want to keep but not in the binder. No limit, takes no binder room, and you can fill it any time.
