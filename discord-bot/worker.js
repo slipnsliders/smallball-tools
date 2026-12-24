@@ -1561,8 +1561,34 @@ const cardTid = (c) => { const m = Number(c && c.mint), t = Date.parse((c && c.a
 async function cardsMv(kv, id) { try { const o = JSON.parse((await kv.get('cards:mv:' + id)) || 'null'); return o && Array.isArray(o.out) ? o : { out: [], in: [] }; } catch (e) { return { out: [], in: [] }; } }
 const cardsUsed = (B, mv) => { const gone = new Set(mv.out || []); return (B.cards || []).filter((c) => !c.box && !cardNoSlot(c) && !gone.has(cardTid(c))).length + (mv.in || []).filter((c) => !c.box && !cardNoSlot(c)).length; };
 const cardsCap = (B) => CARDS_CAP_FREE + (Number(B.capx) || 0);
+// 🎭 variants (Benton, Dec 24: "different variants of your own player. Vintage, modern, worst game best game etc", "Make any repeats of a card
+// of same player turn into different variants"): a man you already have comes as a look you don't have of him yet (field va, drawn in
+// docs/cards/card-view.mjs; the same list is VARS there). Shiny cards keep their shine on top. The one-off looks (1 of 1, Christmas
+// Star, HAWT DOG), Career, tournament and elf cards stay as they are. Once he has every look, repeats start over at random.
+const CARDS_VA = ['vint', 'mod', 'best', 'worst', 'five', 'comic', 'night', 'mile'], CARDS_VA_NO = ['one', 'star', 'hawt', 'glizzy'];
+const cardMan = (c) => !!c && !c.kind && !c.car && !c.tf && !!c.id;
+async function cardsVary(kv, id, B, pack) {
+  const gone = new Set((await cardsMv(kv, id)).out || []), have = {}, packs = {}, rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
+  const see = (c) => { (have[c.id] = have[c.id] || []).push(c.va || ''); }, mine = new Set(pack);
+  for (const c of B.cards || []) if (cardMan(c) && !c.elf && !mine.has(c) && !gone.has(cardTid(c))) see(c);
+  for (const c of pack) {
+    if (c.kind === 'bat') for (const x of [c.p, c.c]) if (x) { delete x.wg; delete x.l5; }
+    if (!cardMan(c)) continue;
+    const wg = c.wg, l5 = c.l5; delete c.wg; delete c.l5;   // only the card that shows a number keeps it
+    if (c.elf || gone.has(cardTid(c))) continue;
+    if (have[c.id] && !c.va && !CARDS_VA_NO.includes(c.par)) {
+      const t = String((c.club || {}).t || ''); if (!(t in packs)) packs[t] = (await getJson('cards/packs/' + CARDS_SEASON + '/' + t + '.json')) || {};
+      const same = (x) => String(x.id) === String(c.id), m = (packs[t].men || []).find(same) || {}, r = (packs[t].roster || []).find(same) || {}, cr = r.cr || {};
+      const vn = { best: c.best || m.best, worst: wg || m.wg, five: l5 || m.l5, mile: (cr.games || 0) >= 50 && { g: cr.games, h: cr.hits || 0, hr: cr.home_runs || 0, ip: Math.round(cr.innings_pitched || 0) } };
+      const can = CARDS_VA.filter((v) => !(v in vn) || vn[v]), n = (v) => have[c.id].filter((x) => x === v).length, low = Math.min(...can.map(n)), L = can.filter((v) => n(v) === low);
+      c.va = L[Math.floor(rnd() * L.length)]; if (vn[c.va] && c.va !== 'best') c.vn = vn[c.va]; else if (c.va === 'best' && !c.best) c.best = vn.best;
+    }
+    see(c);
+  }
+}
 // new cards that don't fit go to the extras box (from CARDS_CAP_AT); returns how many did
 async function cardsPlace(kv, id, B, cards, now) {
+  await cardsVary(kv, id, B, cards).catch((e) => console.log('variants: ' + (e && e.message)));   // never costs anyone a pack
   if (now < CARDS_CAP_AT) return 0;
   let room = cardsCap(B) - cardsUsed(B, await cardsMv(kv, id)), n = 0;
   for (const c of cards) { if (cardNoSlot(c)) continue; if (room > 0) room--; else { c.box = 1; n++; } }
@@ -1631,7 +1657,7 @@ async function cardsTourFill(kv, id, B) {
   return changed;
 }
 // what the card record keeps of each card: enough to tell it apart and know what it was, without the stat lines
-const cardSlim = (c) => { const o = {}; for (const k of ['mint', 'kind', 'id', 'n', 'pos', 'par', 'ed', 'set', 'no', 'rare', 'serial', 'hawtNo', 'starNo', 'santaNo', 'dtNo', 'leftyNo', 'parkNo', 'vis', 'rc', 'nw', 'season', 'at']) if (c && c[k] != null && c[k] !== '') o[k] = c[k]; if (c && ['dt', 'lefty', 'park', 'tk'].includes(c.g)) o.g = c.g;
+const cardSlim = (c) => { const o = {}; for (const k of ['mint', 'kind', 'id', 'n', 'pos', 'par', 'ed', 'set', 'no', 'rare', 'serial', 'hawtNo', 'starNo', 'santaNo', 'dtNo', 'leftyNo', 'parkNo', 'vis', 'va', 'rc', 'nw', 'season', 'at']) if (c && c[k] != null && c[k] !== '') o[k] = c[k]; if (c && ['dt', 'lefty', 'park', 'tk'].includes(c.g)) o.g = c.g;
   if (c && c.club) o.club = c.club.t; if (c && c.p) o.p = c.p.id; if (c && c.c && c.kind === 'bat') o.c = c.c.id; return o; };
 // 🗄 The cards' own storage (Benton, Dec 24: "And fix the weaknesses"). KV alone let two devices save the same binder over each other, and
 // every card number waited on a Google script that only runs 30 at a time. Now each binder has one CardStore (a Cloudflare Durable Object,
@@ -1840,6 +1866,9 @@ async function cardsRoute1(req, env, ctx, hold) {
   if (!B.reg0 && B.cards && B.cards.length) { await kv.put(CARDS_REG + CARDS_SEASON + ':fill:' + id, JSON.stringify({ at: now, who: id, name: B.name || '', src: 'before the record', cards: B.cards.map(cardSlim) })).catch(() => {}); B.reg0 = now; await save().catch(() => {}); }
   else if (!B.reg0) B.reg0 = now;
   if (await cardsTourFill(kv, id, B).catch(() => false)) await save().catch(() => {});
+  // 🎭 repeats already in a binder become variants too, once (the first copy of each man stays as it is)
+  if (!B.va1) { const men = (B.cards || []).filter((c) => cardMan(c) && !c.elf), first = new Set(), rep = men.filter((c) => { const k = String(c.id), had = first.has(k); first.add(k); return had && !c.va; });
+    if (rep.length) await cardsVary(kv, id, B, rep); B.va1 = now; await save().catch(() => {}); }
   // every saved card gets its own serial number, counted across everyone (Slip: "unique between teams and cards")
   // 🔢 Numbers that must never repeat (serials, the Santa cards, the HAWT DOGs, the Christmas Stars, a club's 1 of 1) come from
   // cardsTake: the CardStore, or before that Tournament Central. They are taken

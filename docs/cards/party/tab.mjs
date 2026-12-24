@@ -1,8 +1,8 @@
 // 🃏 The Party tab of the SBSN Live Companion (docs/sbsnlive/): rip and trade buttons, the newest pack with 🔥 / 😱, Pull of the
 // Party voting, big pulls, trades. mount(el) draws into el and keeps it fresh until el leaves the page.
-import { esc, cardHtml, smoothIn } from "../card-view.mjs?v=14";
-import { PARTY, GIFTS, SALE, ripFeed, tradeFeed, giftFeed, partyGo, givers, send, isBig, ago, packName, cardLine, whyBig, also } from "./feed.mjs?v=15";
-import { grabBox, CSS as GCSS } from "./grab.mjs?v=6";
+import { esc, cardHtml, smoothIn } from "../card-view.mjs?v=15";
+import { PARTY, GIFTS, SALE, ripFeed, tradeFeed, giftFeed, partyGo, givers, send, isBig, ago, packName, cardLine, whyBig, also } from "./feed.mjs?v=16";
+import { grabBox, CSS as GCSS } from "./grab.mjs?v=7";
 const CSS = `.pt-go{display:flex;gap:8px;margin-bottom:10px}.pt-go a{flex:1;text-align:center;text-decoration:none;color:#fff;font:600 18px/1.2 'Barlow Condensed',Barlow,sans-serif;border-radius:10px;padding:14px 6px;background:#C8102E}.pt-go a+a{background:#16733a}
 .pt-one{display:flex;gap:14px;align-items:flex-start}
 .pt-one h2{margin:2px 0 4px;overflow-wrap:anywhere}.pt-k{font:600 13px/1.2 Barlow,sans-serif;color:#ffe27a;text-transform:uppercase;letter-spacing:.06em}.pt-t{min-width:0;flex:1}.pt-rx{display:flex;gap:8px;margin-top:10px}.pt-rx button,.pt-vt button{min-height:40px;border-radius:20px;padding:4px 14px}
@@ -13,7 +13,7 @@ const vid = () => { let v = LS.get("sbsn-party-v"); if (!/^[a-z0-9]{6,20}$/.test
 const card = (m, w) => `<div class="pt-cd" style="width:${w}px;height:${Math.round(w * 402 / 280)}px"><div style="transform:scale(${w / 280})">${cardHtml(m, m.club || { n: "", t: 0 })}</div></div>`;
 let R = null, T = null, G = null; const did = new Set();
 export function mount(el, demo) {
-  const doc = el.ownerDocument; if (!doc.getElementById("pt-css")) { const s = doc.createElement("style"); s.id = "pt-css"; s.textContent = CSS + GCSS; doc.head.appendChild(s); const l = doc.createElement("link"); l.rel = "stylesheet"; l.href = new URL("../card-view.css?v=9", import.meta.url); doc.head.appendChild(l); }
+  const doc = el.ownerDocument; if (!doc.getElementById("pt-css")) { const s = doc.createElement("style"); s.id = "pt-css"; s.textContent = CSS + GCSS; doc.head.appendChild(s); const l = doc.createElement("link"); l.rel = "stylesheet"; l.href = new URL("../card-view.css?v=10", import.meta.url); doc.head.appendChild(l); }
   let sig = "", msg = "";
   el.innerHTML = "<div></div><div></div>"; const top = el.firstChild, main = el.lastChild; grabBox(top, demo);
   const paint = (force) => {
