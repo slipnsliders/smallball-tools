@@ -3326,7 +3326,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     }
     if (!d) {
       d = document.createElement("div"); d.id = "sbx-mdock";
-      d.innerHTML = '<button type="button" class="pill" title="Your clubs">🧢 Clubs <span>▴</span></button><div class="pan"><div class="hd"><b>🧢 Your clubs</b>' + (on("allclubs") ? '<a class="mtl" href="#/myclubs" title="Every club you own on one page">📋 Master Team List</a>' : "") + (on("tixinv") ? '<a class="mtl" href="#/tickets" title="Every ticket on every club you own">🎟 Ticket inventory</a>' : "") + '<button type="button" class="min" title="Minimize">▾ Minimize</button></div><div class="body"></div></div>';
+      d.innerHTML = '<button type="button" class="pill" title="Your clubs">🧢 Clubs <span>▴</span></button><div class="pan"><div class="hd"><b>🧢 Your clubs</b>' + (on("allclubs") ? '<a class="mtl" href="#/myclubs" title="Every club you own on one page">📋 Master Team List</a>' : "") + (on("tixinv") ? '<a class="mtl" href="#/tickets" title="Every ticket on every club you own">🎟 Ticket inventory</a><a class="mtl" href="#/tickets/quickdraw" data-qdopen="" title="Use your Quick Train tickets, one team after another">⚡ QuickDraw</a>' : "") + '<button type="button" class="min" title="Minimize">▾ Minimize</button></div><div class="body"></div></div>';
       const set = (v) => { try { localStorage.setItem(MDOCK_KEY, v ? "1" : "0"); } catch (_) {} d.classList.toggle("open", v); };
       d.querySelector(".pill").onclick = () => set(true);
       d.querySelector(".min").onclick = () => set(false);
@@ -24227,7 +24227,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     const chip = (k, t, n) => '<button type="button" data-txf="' + esc(k) + '" class="' + (TX.f === k ? "on" : "") + '">' + t + "<b>" + n + "</b></button>";
     let h = '<div class="tx-top"><h1>🎟 Ticket inventory<small>Every ticket on every club you own. Tap a line to see which clubs have it, then tap a club to 🎁 gift, 🏦 donate or 🏋️ use it (nothing is sent until you confirm).</small></h1>' +
       '<span class="st">' + (TX.busy ? "Reading " + loaded + " of " + ids.length + " clubs…" : TX.at ? "Updated " + new Date(TX.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "") + "</span>" +
-      (on("allclubs") ? '<a href="#/myclubs">📋 Master Team List</a>' : "") + '<button type="button" class="tx-rf" data-txr="1">↻ Refresh</button></div>';
+      (on("allclubs") ? '<a href="#/myclubs">📋 Master Team List</a>' : "") + '<button type="button" class="tx-rf" data-qdopen="">⚡ QuickDraw QuickTrain</button><button type="button" class="tx-rf" data-txr="1">↻ Refresh</button></div>';
     // 🏦 Prize Vault reminder (Slip, Dec 16: "Inventory would be a good spot to remind and make it easy"): 🏦 Donate a ticket
     // puts the page in donate mode, so the next ticket tapped opens the Donate confirm straight away. ✕ hides the banner.
     if (localStorage.getItem("sbx-tx-vault-x") !== "1") h += '<div class="tx-vault' + (TX.dm ? " on" : "") + '"><span class="ic">🏦</span><span class="tx"><b>' + (TX.dm ? "Tap the ticket you want to donate" : "Spare ticket? Donate it to the Prize Vault") + "</b><small>" + (TX.dm ? "It opens the 🏦 Donate box (nothing is sent until you confirm)." : "Club #" + TX_VAULT + " · every ticket goes to a tournament or league winner.") + '</small></span><button type="button" class="b" data-txdm="1">' + (TX.dm ? "Cancel" : "🏦 Donate a ticket") + '</button><a href="https://smallball.club/vault/" target="_blank" rel="noopener">What\'s in the vault ›</a>' + (TX.dm ? "" : '<button type="button" class="x" data-txvx="1" title="Hide this reminder">✕</button>') + "</div>";
@@ -24254,7 +24254,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
             (T.filter((t) => !TX_TRAYONLY.includes(t.kind)).length > 1 ? '<button type="button" class="tx-cc bulk" data-txclub="' + id + '" title="Gift or donate every ticket on this club, every kind (two confirms first)">📦 Send everything ×' + T.filter((t) => !TX_TRAYONLY.includes(t.kind)).length + "</button>" : "") +
             '<a class="tx-cc tray" href="/training?team=' + id + '&sbxst=1">🏋️ Open its tray</a></div>' : "") + "</div>"; }).join("") + "</div>";
     }
-    h += '<div class="tx-note">Tickets are read from SmallBall (kept 5 minutes; ↻ Refresh reads them again). A given ticket can\'t be taken back. Using a ticket happens in SmallBall\'s tray in the trainer.</div>';
+    h += '<div class="tx-note">Tickets are read from SmallBall (kept 5 minutes; ↻ Refresh reads them again). A given ticket can\'t be taken back. ⚡ QuickDraw uses Quick Trains right here; every other ticket is used in SmallBall\'s tray in the trainer.</div>';
     if (el.dataset.txh === h) return;
     const qf = document.activeElement && document.activeElement.matches && document.activeElement.matches("[data-txq]");
     el.dataset.txh = h; el.innerHTML = h;
@@ -24286,7 +24286,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     const ov = sbxModal(esc(txIcon(t) + " " + txName(t)), '<p><b>' + esc(txClub(id)) + "</b> (#" + id + ") has " + L.length + (L.length > 1 ? " of these" : "") + '.</p><p class="muted" style="margin-top:-4px">' + esc(txWhat(t)) + "</p>" +
       (L.some((x) => x.gift_from_name) ? '<p class="muted">🎁 from ' + esc([...new Set(L.map((x) => x.gift_from_name).filter(Boolean))].join(", ")) + "</p>" : "") +
       '<div class="acts tx-pa">' + (tray ? '<a class="b go" href="/training?team=' + id + '&sbxst=1">Open in SmallBall\'s tray</a>' :
-        (L.length > 1 ? '<button class="b" type="button" data-pa="bulk" title="Gift or donate all ' + L.length + ' from this club (two confirms first)">📦 Send all ' + L.length + "</button>" : "") + '<button class="b" type="button" data-pa="gift">🎁 Gift</button><button class="b" type="button" data-pa="vault" title="Give it to the Prize Vault (club #' + TX_VAULT + ')">🏦 Donate</button><button class="b" type="button" data-pa="drop">📣 Drop in chat</button><a class="b go" href="/training?team=' + id + '&sbxst=1" title="Use it in SmallBall\'s tray in this club\'s Standard trainer">🏋️ Use in trainer</a>') + "</div>");
+        (L.length > 1 ? '<button class="b" type="button" data-pa="bulk" title="Gift or donate all ' + L.length + ' from this club (two confirms first)">📦 Send all ' + L.length + "</button>" : "") + '<button class="b" type="button" data-pa="gift">🎁 Gift</button><button class="b" type="button" data-pa="vault" title="Give it to the Prize Vault (club #' + TX_VAULT + ')">🏦 Donate</button><button class="b" type="button" data-pa="drop">📣 Drop in chat</button><a class="b go" href="/training?team=' + id + '&sbxst=1" title="Use it in SmallBall\'s tray in this club\'s Standard trainer">🏋️ Use in trainer</a>' + (qdKindOf(t) && String(id) !== String(TX_VAULT) ? '<button class="b go" type="button" data-qdopen="' + id + '" data-qdkind="' + esc(qdKindOf(t)) + '">⚡ QuickDraw</button>' : "")) + "</div>");
     ov.querySelector(".box").addEventListener("click", (e) => { const b = e.target.closest("[data-pa]"); if (!b) return; if (b.dataset.pa === "bulk") txBulk(L.map((x) => [id, x]), txIcon(t) + " " + txName(t)); else txAct(b.dataset.pa, id, t); });
   }
   // 📦 Send all (Slip, Dec 13: "have a double confirm on sending all if sending somewhere"). Gift or donate every ticket
@@ -24415,6 +24415,212 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
       finally { TX.busySend = false; }
     };
   }
+  // ⚡ QuickDraw QuickTrain (Benton, Dec 24: "a quick cycle through QTs available and which teams you wanna use them",
+  // "Starts with favorites but can keep a separate memory of frequent qt teams"). One box: ‹ ticket › on top, your teams
+  // under it. Benton, Dec 24: "Need multiple taps to confirm or at least a solid system for this". So three steps: 1) pick
+  // the ticket and the team, 2) ⚡ Train reads both again and shows a check, 3) a separate Confirm button in another spot
+  // (it wakes up after a second, so a double tap can't reach it). Only Confirm sends anything, one ticket a time, and only
+  // one tab at a time: SmallBall's own use call
+  // (POST /teams/<id>/tickets/<ticket>/use, what the trainer's tray sends). SmallBall trains the men itself; the trainer
+  // page only draws the plusses. A ticket is used by the club that holds it, so another club's ticket is given first.
+  // Never sent twice: when no answer comes back, the tray is read again instead of trying again. Prize Vault tickets
+  // are prizes, so they are never offered.
+  const QD = { k: "", sel: "", busy: false, ask: null, done: null, msg: "", more: false, stuck: new Set(), tp: {} }, QD_FREQ = "sbx-qt-freq", QD_TR = "sbx-qt-tr-";
+  const qdFreq = () => { try { return JSON.parse(localStorage.getItem(QD_FREQ) || "{}") || {}; } catch (_) { return {}; } };
+  function qdCount(id) { try { const F = qdFreq(), f = F[id] || { n: 0 }; F[id] = { n: f.n + 1, at: Date.now() }; localStorage.setItem(QD_FREQ, JSON.stringify(F)); } catch (_) {} }
+  const qdOk = (t) => txGroupOf(t)[0] === "qt" && !(Date.parse(t.ready_at || "") > Date.now()) && !QD.stuck.has(t.ticket_id);
+  const qdKey = (t) => t.kind === "qt" ? (t.mix && Object.keys(t.mix).length ? "mix:" + Object.keys(t.mix).sort().map((k) => k + t.mix[k]).join() : "qt:" + t.arg) : t.kind;
+  function qdName(t) {
+    const M = t.kind === "qt" && t.mix && Object.entries(t.mix).filter(([, n]) => n > 0); if (!M || !M.length) return txName(t);
+    const all = M.reduce((a, [, n]) => a + n, 0); return "Crafted: " + M.sort((a, b) => b[1] - a[1]).map(([k, n]) => Math.round(100 * n / all) + "% " + (TX_SK[k] || k)).join(", ");
+  }
+  const qdTeams = () => [...shownIds()].map(String).filter((id) => id !== String(TX_VAULT));
+  function qdKinds() {
+    const K = new Map();
+    for (const id of qdTeams()) for (const t of (TX.inv[id] || {}).t || []) { if (!qdOk(t)) continue; const k = qdKey(t); if (!K.has(k)) K.set(k, { k, t, L: [] }); K.get(k).L.push([id, t]); }
+    const o = [...Object.keys(TX_SK).map((x) => "qt:" + x), "batting_camp", "balance"], at = (k) => (o.indexOf(k) + 1) || 99;
+    return [...K.values()].sort((a, b) => at(a.k) - at(b.k) || a.k.localeCompare(b.k));
+  }
+  // Whose ticket pays: the team's own first, else the club that holds the most of them.
+  function qdFrom(K, team) {
+    const own = K.L.find(([id]) => id === team); if (own) return own;
+    const n = {}; K.L.forEach(([id]) => { n[id] = (n[id] || 0) + 1; }); return K.L.slice().sort((a, b) => n[b[0]] - n[a[0]])[0];
+  }
+  function qdGroups() {
+    const ids = qdTeams(), F = qdFreq(), fav = favIds().filter((id) => ids.includes(id)), inF = new Set(fav);
+    const fr = ids.filter((id) => !inF.has(id) && F[id]).sort((a, b) => F[b].n - F[a].n || F[b].at - F[a].at).slice(0, 8), inR = new Set(fr);
+    return { fav, fr, rest: ids.filter((id) => !inF.has(id) && !inR.has(id)) };
+  }
+  const qdTrainerOpen = (id) => { try { return Date.now() - (+localStorage.getItem(QD_TR + id) || 0) < 75e3; } catch (_) { return false; } };   // 75 s: a tab in the background only ticks once a minute
+  const qdPct = (d) => { const mx = +d.team_tp_max || 100 * (d.roster || []).length; return mx ? Math.max(0, Math.min(100, Math.round(100 * (+d.team_tp || 0) / mx))) : null; };
+  async function qdTp(id, age) {
+    const u = "/teams/" + id + "/profile"; let d;
+    if (age) d = await profileOf(id, age); else { delete GJP[u]; delete PROF[id]; d = await getJSON(u, true); }   // 0 = straight from SmallBall, no copy kept from a moment ago
+     return (QD.tp[id] = d && d.team_tp != null ? qdPct(d) : null);
+  }
+  async function qdOpen(team, kind) {
+    if (!on("tixinv") || QD.busy) return;
+    QD.sel = team ? String(team) : ""; QD.msg = ""; QD.ask = null; QD.done = null; if (kind) QD.k = kind;
+    const ov = sbxModal("⚡ QuickDraw QuickTrain", '<div data-qd></div>', true); ov.dataset.qd = "1"; qdCss();
+    ov.addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b || QD.busy || b.disabled) return;
+      if (b.dataset.qdk) { const Ks = qdKinds(), i = Ks.findIndex((x) => x.k === QD.k), n = Ks.length; if (n) QD.k = Ks[(i + +b.dataset.qdk + n) % n].k; QD.msg = ""; qdDraw(true); }
+      else if (b.dataset.qdt) { QD.sel = QD.sel === b.dataset.qdt ? "" : b.dataset.qdt; QD.msg = ""; qdDraw(true); }
+      else if (b.dataset.qdm) { QD.more = !QD.more; qdDraw(true); if (QD.more) qdTps(qdGroups().rest); }
+      else if (b.dataset.qdgo) qdAsk();
+      else if (Date.now() < (QD.ask ? QD.ask.at : 0)) return;
+      else if (b.dataset.qdnext) { QD.done = null; QD.msg = ""; qdDraw(true); }
+      else if (b.dataset.qdback) { QD.ask = null; qdDraw(true); }
+      else if (b.dataset.qdyes) qdGo();
+    });
+    qdDraw();
+    const G = qdGroups(); if (QD.sel && G.rest.includes(QD.sel)) QD.more = true;
+    qdTps([...G.fav, ...G.fr, ...(QD.more || !(G.fav.length + G.fr.length) ? G.rest : [])]);
+    const todo = qdTeams().filter((id) => { const c = TX.inv[id]; return !(c && !c.err && !c.old && Date.now() - c.at < 60e3); });
+    QD.read = todo.length; qdDraw();
+    await pool3(todo, qdUp, async (id) => { await txLoadOne(id); QD.read--; qdDraw(); }); QD.read = 0; txSnapSave(); qdDraw();
+  }
+  const qdKindOf = (t) => (txGroupOf(t)[0] === "qt" ? qdKey(t) : "");
+  const qdUp = () => !!document.querySelector("#sbx-modal[data-qd]");
+  const qdTps = (ids) => pool3(ids.slice(), qdUp, async (id) => { try { await qdTp(id, 60e3); } catch (_) {} qdDraw(); });
+  function qdCss() {
+    if (document.getElementById("sbx-qd-css")) return; const st = document.createElement("style"); st.id = "sbx-qd-css";
+    st.textContent = `#sbx-modal[data-qd]{grid-template-columns:minmax(0,1fr)}#sbx-modal .box:has([data-qd]){box-sizing:border-box}#sbx-modal .qd-k{display:flex;align-items:center;gap:8px;background:#1b2540;border-radius:16px;padding:10px;margin-bottom:12px}
+#sbx-modal .qd-k>div{flex:1;min-width:0;text-align:center;font-size:20px;font-weight:800}#sbx-modal .qd-k small{display:block;font-size:13px;font-weight:500;color:#cbd5e1}
+#sbx-modal .qd-k button{flex:none;width:44px;height:44px;border:0;border-radius:999px;background:rgba(255,255,255,.12);color:inherit;font-size:22px;cursor:pointer}
+#sbx-modal .qd-h{font-size:13px;font-weight:700;color:#cbd5e1;margin:12px 0 6px}
+#sbx-modal .qd-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px}
+#sbx-modal .qd-t{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 10px;border:2px solid #2b3654;border-radius:10px;background:#141c31;color:inherit;text-align:left;cursor:pointer;font:600 14px system-ui,sans-serif}
+#sbx-modal .qd-t{flex-wrap:wrap}#sbx-modal .qd-b{flex:1 0 100%;height:5px;border-radius:999px;background:#2b3654;overflow:hidden}#sbx-modal .qd-b s{display:block;height:100%;background:#4ade80}
+#sbx-modal .qd-k .qd-tk{background:#f4ebd9;color:#111a2e;border-radius:10px;overflow:hidden;padding-bottom:8px}#sbx-modal .qd-tk u{display:block;text-decoration:none;background:#c8352b;color:#fff;font-size:13px;font-weight:700;padding:3px;margin-bottom:6px}#sbx-modal .qd-k .qd-tk small{color:#111a2e}
+#sbx-modal .qd-d{text-align:center}#sbx-modal .qd-d .qd-f{margin-top:auto}
+#sbx-modal .qd-t.on{border-color:#facc15;background:#1b2540}#sbx-modal .qd-t img{width:24px;height:24px;object-fit:contain;flex:none}
+#sbx-modal .qd-t em{flex:1;min-width:0;font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sbx-modal .qd-t i{font-style:normal;font-size:12px;color:#cbd5e1;white-space:nowrap}
+#sbx-modal .qd-m{border:0;background:none;color:#fde68a;font:700 13px system-ui,sans-serif;cursor:pointer;padding:10px 0}
+#sbx-modal .qd-f{position:sticky;bottom:-18px;background:#111a2e;padding:10px 0 18px;margin-bottom:-18px}#sbx-modal .qd-f button{width:100%;min-height:48px;font-size:16px}#sbx-modal .qd-f button:disabled{opacity:.45;cursor:default}
+#sbx-modal .qd-f p{margin:0 0 8px}
+#sbx-modal .qd-c{display:flex;flex-direction:column}#sbx-modal .qd-c ul{flex:1;font-size:15px}#sbx-modal .qd-c .qd-q{font-size:18px;margin:4px 0 10px}#sbx-modal .qd-c>button{align-self:flex-start;min-height:48px;font-size:16px;padding:9px 24px}#sbx-modal .qd-c>button:disabled{opacity:.45;cursor:default}`;
+    document.head.appendChild(st);
+  }
+  function qdDraw(now) {
+    const el = document.querySelector("#sbx-modal[data-qd] [data-qd]"); if (!el) return;
+    if (!now && kitPressed()) { clearTimeout(QD.tm); QD.tm = setTimeout(qdDraw, 400); return; }   // a background redraw waits for a press to finish
+    const Ks = qdKinds(); let i = Ks.findIndex((x) => x.k === QD.k); if (i < 0) { i = 0; if (!QD.read || !QD.k) QD.k = Ks.length ? Ks[0].k : ""; }
+    const A = QD.ask;
+    if (A) {   // step 3: Confirm sits at the top, Back sits where Train was
+      const wait = Date.now() < A.at, dis = wait || QD.busy ? " disabled" : "", team = "<b>" + esc(txClub(A.S)) + "</b>";
+      const h = '<div class="qd-c" style="min-height:' + A.h + 'px"><p class="qd-q">Use this ticket on ' + team + '?</p><button type="button" class="b go" data-qdyes="1"' + dis + ">" + (QD.busy ? "Working…" : "✅ Yes, use it") + "</button><ul><li>" + txIcon(A.t) + " <b>" + esc(qdName(A.t)) + "</b></li><li>" + team + " (#" + A.S + ")" + (A.tp == null ? "" : " has <b>" + A.tp + "% TP</b> right now. Every man spends all of his") + ".</li><li>" +
+        (A.from === A.S ? "It uses its own ticket." : "The ticket is <b>" + esc(txClub(A.from)) + "</b>'s. It's given to " + team + " first, then used.") + "</li><li>A used ticket can't be taken back.</li></ul>" + '<div class="qd-f"><button type="button" class="b" data-qdback="1"' + dis + ">‹ Back, use nothing</button></div></div>";
+      if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; el.closest(".box").scrollTop = 0; } return;
+    }
+    if (QD.done) {
+      const D = QD.done, n = Ks.reduce((a, x) => a + x.L.length, 0), h = '<div class="qd-c qd-d" style="min-height:' + D.h + 'px"><p class="qd-q">✅ <b>' + esc(txClub(D.S)) + "</b> trained</p><p>" + esc(D.nm) + "</p><p><b>TP " + D.was + "% → " + D.now + '%</b></p><p class="muted">The ticket left the tray and the TP moved. ' + n + " ticket" + (n === 1 ? "" : "s") + ' left.</p><div class="qd-f"><button type="button" class="b go" data-qdnext="1">Next team ›</button></div></div>';
+      if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; } return;
+    }
+    const K = Ks[i], G = qdGroups(), msg = QD.msg ? '<p role="status">' + QD.msg + "</p>" : "";
+    let h;
+    if (!K) h = msg + "<p>" + (QD.read ? "Reading your tickets…" : !qdTeams().length ? "Sign in to SmallBall to see your teams." : "No Quick Train tickets on your teams right now. Batting Camp and Balance show here too when you have them.") + "</p>";
+    else {
+      const has = {}; K.L.forEach(([id]) => { has[id] = (has[id] || 0) + 1; });
+      const row = (id) => '<button type="button" class="qd-t' + (QD.sel === id ? " on" : "") + '" data-qdt="' + id + '" aria-pressed="' + (QD.sel === id) + '" title="#' + id + '">' + logoImg(id, "tx-lg") + "<em>" + esc(txClub(id)) + "</em><i>" + (QD.tp[id] == null ? "" : QD.tp[id] + "% TP") + (has[id] ? " · 🎟 " + has[id] : "") + "</i>" + (QD.tp[id] == null ? "" : '<span class="qd-b"><s style="width:' + QD.tp[id] + '%"></s></span>') + "</button>";
+      const sec = (t, L) => (L.length ? '<div class="qd-h">' + t + '</div><div class="qd-l">' + L.map(row).join("") + "</div>" : "");
+      const S = QD.sel && qdTeams().includes(QD.sel) ? QD.sel : "", src = S && qdFrom(K, S), top = G.fav.length + G.fr.length, tp = S ? QD.tp[S] : null;
+      const open = S && qdTrainerOpen(S), nm = esc(qdName(K.t)), club = S && esc(txClub(S));
+      const nav = (d, c, l) => (Ks.length > 1 ? '<button type="button" data-qdk="' + d + '" aria-label="' + l + ' ticket">' + c + "</button>" : "");
+      h = '<div class="qd-k">' + nav(-1, "‹", "Previous") + '<div class="qd-tk"><u>Quick Train ticket</u>' + nm.replace(/^Quick Train: /, "") + "<small>You have " + K.L.length + (Ks.length > 1 ? " · ticket " + (i + 1) + " of " + Ks.length : "") + (QD.read ? " · still reading " + QD.read + "…" : "") + "</small></div>" + nav(1, "›", "Next") + "</div>" +
+        sec("★ Favorites", G.fav) + sec("⚡ Teams you Quick Train most", G.fr) +
+        (top ? (G.rest.length ? '<button type="button" class="qd-m" data-qdm="1">' + (QD.more ? "▾ Hide the other " : "▸ Show your other ") + G.rest.length + " team" + (G.rest.length === 1 ? "" : "s") + "</button>" + (QD.more ? '<div class="qd-l">' + G.rest.map(row).join("") + "</div>" : "") : "") : sec("Your teams", G.rest)) +
+        '<div class="qd-f">' + msg +
+        (S ? "<p>" + (open ? "🏋️ <b>" + club + "</b>'s trainer is open in another tab. Close it first." : tp === 0 ? "<b>" + club + "</b> has no TP to spend." :
+          "Every man on <b>" + club + "</b> spends all his TP" + (tp == null ? "" : " (team at " + tp + "%)") + ". " + (src[0] === S ? "Uses its own ticket." : "The ticket comes from <b>" + esc(txClub(src[0])) + "</b>: it's given to " + club + ", then used.") + " You confirm on the next step.") + "</p>" : "") +
+        '<button type="button" class="b go" data-qdgo="1"' + (!S || open || tp === 0 || QD.busy ? " disabled" : "") + ">" + (QD.busy ? "Checking…" : S ? "⚡ Train " + club : "Pick a team") + "</button></div>";
+    }
+    if (el.dataset.h !== h) { const bx = el.closest(".box"), y = bx.scrollTop; el.dataset.h = h; el.innerHTML = h; bx.scrollTop = y; }
+  }
+  // One send. ok = SmallBall said yes, no = SmallBall refused (nothing happened), lost = no clear answer.
+  async function qdSend(path, body) {
+    const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 20e3);
+    try {
+      const r = await fetch(path, { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json", "x-account-id": "1" }, body: JSON.stringify(body), signal: ac.signal });
+      const j = await r.json().catch(() => ({}));
+      return r.ok ? { ok: true, j } : r.status >= 500 ? { lost: true } : { no: String((j && (j.error || j.message)) || "no (" + r.status + ")") };
+    } catch (_) { return { lost: true }; } finally { clearTimeout(tm); }
+  }
+  async function qdInv(id) { const j = await txCall("/teams/" + id + "/inventory"), t = (j && j.tickets) || []; TX.inv[id] = { at: Date.now(), t }; return t; }
+  const qdStop = (m) => { QD.msg = "⚠️ " + m; };
+  // Step 2: a fresh look at the ticket and the team's TP, then the check. Nothing is sent here.
+  async function qdAsk() {
+    const K = qdKinds().find((x) => x.k === QD.k), S = QD.sel; if (!K || !S || QD.busy || !qdTeams().includes(S) || qdTrainerOpen(S)) return;
+    const [from, t] = qdFrom(K, S), el = document.querySelector("#sbx-modal [data-qd]"), h = el ? el.offsetHeight : 0;
+    QD.busy = true; QD.msg = ""; qdDraw(true);
+    try {
+      const [L, tp] = await Promise.all([qdInv(from), qdTp(S, 0)]);
+      if (!L.some((x) => x.ticket_id === t.ticket_id)) return qdStop("That ticket isn't there any more. Nothing was used.");
+      if (tp === 0) return qdStop("<b>" + esc(txClub(S)) + "</b> has no TP to spend. Nothing was used.");
+      if (qdUp()) { QD.ask = { S, from, t, tp, k: K.k, h, at: Date.now() + 1000 }; setTimeout(() => qdDraw(true), 1020); }
+    } catch (_) { qdStop("SmallBall didn't answer. Nothing was used."); }
+    finally { QD.busy = false; qdDraw(true); }
+  }
+  // One tab at a time: leave a note, wait a moment, and go on only if the note is still ours. (navigator.locks fails from
+  // an add-on in Firefox.) A note over two minutes old is from a tab that was closed.
+  const QD_LOCK = "sbx-qd-lock";
+  async function qdLock(me) {
+    const v = localStorage.getItem(QD_LOCK); if (v && Date.now() - parseFloat(v) < 12e4) return false;
+    localStorage.setItem(QD_LOCK, me); await sleep(200); return localStorage.getItem(QD_LOCK) === me;
+  }
+  // Step 3, Confirm. One tab at a time, and the ticket in the check is the only one it can use.
+  async function qdGo() {
+    const A = QD.ask, me = Date.now() + "." + Math.random(); if (!A || QD.busy) return; QD.busy = true; qdDraw(true);
+    try {
+      if (!(await qdLock(me))) qdStop("QuickDraw is working in another tab. Nothing was used here. If you closed that tab, try again in two minutes."); else await qdSpend(A);
+    } catch (_) { QD.stuck.add(A.t.ticket_id); qdStop("Something went wrong, so I stopped. Check <b>" + esc(txClub(A.S)) + "</b>'s tray and TP before you try again."); }
+    finally {
+      try { if (localStorage.getItem(QD_LOCK) === me) localStorage.removeItem(QD_LOCK); } catch (_) {}
+      QD.busy = false; QD.ask = null; txSnapSave(); qdDraw(true); txRender();
+      if (!qdUp()) sbxModal("⚡ QuickDraw QuickTrain", "<p>" + QD.msg + "</p>");   // closed while it worked: still say what happened
+    }
+  }
+  async function qdSpend(A) {
+    const { S, from, t: t0 } = A, nm = "<b>" + esc(qdName(t0)) + "</b>", club = "<b>" + esc(txClub(S)) + "</b>", giver = "<b>" + esc(txClub(from)) + "</b>", moved = from !== S ? " The ticket is with " + club + " now." : "";
+    let t = t0, was, had;
+    if (qdTrainerOpen(S)) return qdStop(club + "'s trainer is open in another tab. Close it first. Nothing was used.");
+    try {
+      const L = await qdInv(from); if (!L.some((x) => x.ticket_id === t0.ticket_id)) return qdStop("That ticket isn't there any more. Nothing was used.");
+      was = await qdTp(S, 0); if (from !== S) had = new Set((await qdInv(S)).map((x) => x.ticket_id));
+    } catch (_) { return qdStop("SmallBall didn't answer. Nothing was used."); }
+    if (was === 0 || (was != null && A.tp != null && was < A.tp - 2)) return qdStop(club + "'s TP dropped to " + was + "% since you checked. Nothing was used.");
+    if (from !== S) {
+      const g = await qdSend("/teams/" + from + "/tickets/" + t0.ticket_id + "/give", { to: Number(S) });
+      if (g.no) return qdStop("SmallBall said: " + esc(g.no) + ". The ticket is still with " + giver + ".");
+      if (g.lost) await sleep(2500);
+      try { const L = await qdInv(S); t = L.find((x) => !had.has(x.ticket_id) && qdKey(x) === A.k); await qdInv(from); } catch (_) { t = null; }
+      if (!t) { QD.stuck.add(t0.ticket_id); return qdStop("SmallBall didn't confirm the move to " + club + ". The ticket wasn't used. Check both teams' trays."); }
+    }
+    const u = await qdSend("/teams/" + S + "/tickets/" + t.ticket_id + "/use", {});
+    if (u.no) return qdStop("SmallBall said: " + esc(u.no) + ". Not used." + moved);
+    QD.stuck.add(t.ticket_id);   // sent once: this ticket is never offered again on this page, whatever comes back
+    if (u.lost) await sleep(2500);
+    let gone = null, now = null;
+    try { gone = !(await qdInv(S)).some((x) => x.ticket_id === t.ticket_id); } catch (_) {}
+    try { now = await qdTp(S, 0); if (now != null && was != null && now >= was) { await sleep(2500); now = await qdTp(S, 0); } } catch (_) { now = null; }
+    const dropped = was != null && now != null && now < was, tp = was != null && now != null ? " TP " + was + "% → " + now + "%." : "";
+    if (!u.ok && gone !== true) return qdStop("SmallBall didn't answer, so I can't tell if " + nm + " was used on " + club + "." + tp + " I won't send it again. Check its tray and TP first." + moved);
+    qdCount(S); QD.sel = "";
+    if (gone && dropped) { QD.done = { S, nm: qdName(t0), was, now, h: A.h }; QD.msg = "✅ " + nm + " used on " + club + "." + tp; }
+    else qdStop("SmallBall took " + nm + " for " + club + ", but I couldn't see " + (dropped ? "the ticket leave the tray" : "the TP move") + "." + tp + " Look at " + club + " before you use another.");
+  }
+  addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest("[data-qdopen]");
+    if (a) { e.preventDefault(); e.stopPropagation(); document.getElementById("sbx-tmenu")?.remove(); qdOpen(a.dataset.qdopen, a.dataset.qdkind); return; }
+    // A Quick Train used in the trainer's own tray counts toward "teams you Quick Train most" too.
+    if (isTrainer() && e.target.id === "inv-yes" && /^(Quick Train|Crafted|Batting Camp|Balance)/.test((document.getElementById("inv-ask-title") || {}).textContent || "")) { const v = (document.getElementById("pr-team") || {}).value; if (/^\d+$/.test(v || "")) qdCount(v); }
+  }, true);
+  // Says which club's trainer is open, so QuickDraw doesn't spend that team's TP under it.
+  if (isTrainer()) {
+    let cur = ""; const off = () => { try { if (cur) localStorage.removeItem(QD_TR + cur); } catch (_) {} cur = ""; };
+    const beat = () => { const v = (document.getElementById("pr-team") || {}).value || new URLSearchParams(location.search).get("team") || ""; if (v !== cur) off(); if (/^\d+$/.test(v)) { cur = v; try { localStorage.setItem(QD_TR + v, String(Date.now())); } catch (_) {} } };
+    beat(); setInterval(beat, 5000); addEventListener("pagehide", off);
+  }
   // 🎟 Tickets folded on your club page (Slip, Dec 13: "collapsible ... minimized by default but obvious that you can
   // open it up"). SmallBall's Inventory card (#t-tickets) hides behind a big bar with the count; one tap opens it, and
   // the choice is remembered on this device. Phones/iPads with the team tabs on show it in full on the 🎒 tab.
@@ -24432,7 +24638,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     const c = TX.inv[id]; if ((!c || Date.now() - c.at > 300000) && !TX.fl) { TX.fl = true; txLoadOne(id).finally(() => { TX.fl = false; mountInvFold(); }); }
     const n = c && c.t ? c.t.length : null;
     const html = '<button type="button" data-ifo="1" aria-expanded="' + open + '">' + (open ? "▾ Hide tickets" : "🎟 " + (n == null ? "Tickets" : n + " ticket" + (n === 1 ? "" : "s")) + " in this club's tray <b>▸ Show</b>") + "</button>" +
-      '<a href="#/tickets" title="Every ticket on every club you own">🎟 All clubs ›</a>';
+      '<a href="#/tickets" data-qdopen="' + id + '" title="Quick Train this team right here">⚡ QuickDraw</a><a href="#/tickets" title="Every ticket on every club you own">🎟 All clubs ›</a>';
     if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = html; }
     const want = open ? "" : "none"; if (card.style.display !== want) card.style.display = want; card.dataset.sbxfold = "1";
     if (!document.getElementById("sbx-invfold-css")) { const st = document.createElement("style"); st.id = "sbx-invfold-css";
@@ -24468,6 +24674,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     const hd = document.querySelector("#inv .inv-head"); if (!hd || hd.querySelector("#sbx-tixlink")) return;
     const a = document.createElement("a"); a.id = "sbx-tixlink"; a.href = "/#/tickets"; a.textContent = "🎟 Ticket inventory ›"; a.title = "Club Kit: every ticket on every club you own, on one page";
     hd.appendChild(a);
+    const q = document.createElement("a"); q.id = "sbx-qdlink"; q.href = "/#/tickets/quickdraw"; q.textContent = "⚡ QuickDraw QuickTrain ›"; q.title = "Club Kit: leave the trainer and use your Quick Trains on any of your teams"; q.style.cssText = "flex:1 0 100%;order:10;font:700 11px system-ui,sans-serif;color:var(--blue,#2b6cb0);text-decoration:none"; hd.appendChild(q);
   }
   setInterval(() => { try { if (!document.hidden) { mountTixPick(); mountTixLink(); } } catch (_) {} }, 2000); setTimeout(() => { try { mountTixPick(); mountTixLink(); } catch (_) {} }, 900);
 
@@ -24650,7 +24857,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     else if (k === "season") h = SSECS.filter(([g]) => g !== "all").map(([g, l]) => it("ssec:" + g, l.split(" ")[0], g === "pro" ? "ProLeague rankings" : g === "lists" ? "Star Lists" : l.slice(l.indexOf(" ") + 1))).join("") + (on("plhq") ? "<hr>" + it("plhq", "⭐", "Pro League HQ") : "");
     else if (k === "training") { if (!F.own.length) return { h: "", F };
       h = it("plan", "📋", "ClipBoard") + it("log", "📜", "Training Log") + (phone ? "" : '<div class="tq-sub">' + it("trainhere", "🏋️", "Train", '<span class="tq-r">›</span>') + '<div class="tq-fly">') + '<div class="tq-hd">' + (phone ? "🏋️ " : "") + "Train a " + (F.fav.length ? "favorite" : "club") + "</div>" + F.list.map((id) => club(id, "train")).join("") +
-        (on("allclubs") ? (phone ? "" : "<hr>") + '<a class="tq-mtl" href="#/myclubs">📋 All my clubs ›</a>' : "") + (phone ? "" : "</div></div>") + it("lineup", "🧩", "Lineup Builder") + (lcOn() ? it("lcard", "🧢", "Lineup card", badge(lcOff())) : ""); }
+        (on("allclubs") ? (phone ? "" : "<hr>") + '<a class="tq-mtl" href="#/myclubs">📋 All my clubs ›</a>' : "") + (phone ? "" : "</div></div>") + (on("tixinv") ? '<a href="#/tickets/quickdraw" data-qdopen=""><span class="tq-ic">⚡</span><span class="tq-nm">QuickDraw QuickTrain</span></a>' : "") + it("lineup", "🧩", "Lineup Builder") + (lcOn() ? it("lcard", "🧢", "Lineup card", badge(lcOff())) : ""); }
     else if (k === "community") { const fo = [...document.querySelectorAll("#nav a")].find((x) => /^forums$/i.test(x.textContent.trim()));
       h = it("chat", "💬", "Chat") + it("pm", "✉️", "Messages", badge(PM.unread, true)) +
         (on("sbsnch") ? '<a href="#/sbsn"><span class="tq-ic">📺</span><span class="tq-nm">Community Watch-a-Long</span><span class="tq-tp">Channel</span></a>' : "") +
@@ -24785,6 +24992,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
       clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); clearInterval(AC.t); AC.t = 0; chRender(); if (kindChanged) chLoad().then(chanPaint, chanPaint);
     } else if (r.kind === "tix") {
       clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); clearInterval(AC.t); AC.t = 0; txRender(); if (kindChanged) txLoad(false);
+      if (r.arg === "quickdraw") { try { history.replaceState(null, "", "#/tickets"); } catch (_) {} qdOpen(""); }
     } else if (r.kind === "plhq") {
       clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); clearInterval(AC.t); AC.t = 0; if (r.arg) PLHQ.club = r.arg; { const qo = /[?&]o=(\d+)/.exec(location.hash || ""); if (qo && r.arg) { PLHQ.tab = "opp"; PLHQ.open = r.arg + "|" + qo[1]; if (/[?&]log=1/.test(location.hash)) { PLHQ.logAll = PLHQ.open; PLHQ.toLog = Date.now() + 5000; } } } plhqRender(); plhqLoad(false);
     } else if (r.kind === "clubs") {
@@ -27361,7 +27569,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       : '<div class="e">Add your clubs in ⚙ Club Kit settings.</div>';
     if (isTrainer() && ids.length) p.insertAdjacentHTML("afterbegin", '<div class="e">🏋️ Tap a club to open its trainer</div>');
     else if (on("allclubs")) p.insertAdjacentHTML("beforeend", '<a class="mtl" href="#/myclubs">📋 Master Team List</a>');
-    if (!isTrainer() && on("tixinv")) p.insertAdjacentHTML("beforeend", '<a class="mtl" href="#/tickets">🎟 Ticket inventory</a>');
+    if (!isTrainer() && on("tixinv")) p.insertAdjacentHTML("beforeend", '<a class="mtl" href="#/tickets">🎟 Ticket inventory</a><a class="mtl" href="#/tickets/quickdraw" data-qdopen="">⚡ QuickDraw QuickTrain</a>');
     bar.dataset.k = ""; mountTbar();
   }
   if (TABLET || (MOBILE && isTrainer())) {
