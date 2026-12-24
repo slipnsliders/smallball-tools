@@ -115,6 +115,7 @@ document.querySelector("main.rd").addEventListener("click", (e) => {
     if (!DEMO) send({ do: "rx", v: vid(), id: d.id, e: d.rx });
   }
 });
+addEventListener("rips:look", () => look(0).catch(() => {}));   // rip.mjs: you just finished a pack
 let rs = 0; addEventListener("resize", () => { clearTimeout(rs); rs = setTimeout(drawFeed, 200); });
 
 // ---------- the feeds ----------
