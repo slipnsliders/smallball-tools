@@ -1,0 +1,35 @@
+// 🎙 Brock and Sam cheering on pulls (docs/cards/cheer.mjs) on the Rip page inside the Rip Dashboard, with a practice pack, and on the
+// dashboard's big pull. Needs Playwright + Chrome. Run from the repo root: node tools/cheer-test.mjs [screenshot folder]
+import fs from "fs"; import { createRequire } from "module";
+const rq = createRequire(import.meta.url), OUT = process.argv[2]; let pw; for (const m of ["playwright", "/opt/node-tools/node_modules/playwright-core"]) try { pw = pw || rq(m); } catch { /* next */ }
+let fails = 0; const ok = (c, w) => { console.log((c ? "✅ " : "❌ ") + w); if (!c) fails++; };
+const T = { html: "text/html", mjs: "text/javascript", js: "text/javascript", css: "text/css", json: "application/json", png: "image/png", jpg: "image/jpeg", webp: "image/webp", svg: "image/svg+xml" }, cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
+const P = JSON.parse(fs.readFileSync("docs/cards/packs/486/1064.json")), card = (i, x) => ({ ...P.men[i], club: P.club, ed: "xmas", season: 486, mint: 50 + i, at: new Date().toISOString(), ...x });
+const pack = (n, x) => ({ id: "aaaaaaaaaaaa-" + n, at: Date.now() - 6e4, src: "xmas", no: 1, n: 12, club: { t: P.club.t, n: P.club.n }, who: "Cal", rx: {}, cards: Array.from({ length: 12 }, (_, i) => card(i, i ? {} : x)) });
+const b = await pw.chromium.launch(fs.existsSync("/opt/pw-browsers/chromium") ? {} : { executablePath: "/usr/bin/google-chrome" });
+async function run(name, opt) {
+  const c = await b.newContext(opt), p = await c.newPage(), errs = [], n = name + ": "; p.on("pageerror", (e) => errs.push(e.message)); p.setDefaultTimeout(12000); let big = { par: "one", one: 1 };
+  await c.route("**/*", (r) => { const u = new URL(r.request().url()); if (u.host === "smallball.club") { let f = "docs" + decodeURIComponent(u.pathname); if (f.endsWith("/")) f += "index.html"; return fs.existsSync(f) ? r.fulfill({ body: fs.readFileSync(f), contentType: T[f.split(".").pop()] || "text/plain", headers: cors }) : r.fulfill({ status: 404, body: "" }); }
+    if (u.pathname === "/rips") return r.fulfill({ headers: cors, json: { ok: true, now: Date.now(), packs: [pack(1, big)], big: [], show: [], lines: [], tot: { packs: 1, cards: 12, people: 1 } } }); return /fonts\.g/.test(u.host) ? r.continue().catch(() => {}) : r.fulfill({ status: 404, body: "{}", headers: cors }); });
+  await p.goto("https://smallball.club/rips/?rip&practice&s=0"); const F = p.frameLocator("#rip iframe"); await F.locator("button[data-x]").first().click(); await F.locator("#pk").waitFor(); ok(await F.locator("#cheer").isHidden(), n + "nobody says a thing about a closed pack"); await F.locator("#pk").click(); await F.locator("#deck .fl.up").waitFor();
+  const seen = []; let wrong = 0, cover = 0;
+  for (let i = 0; i < 40 && await F.locator("#btns").isHidden(); i++) {
+    await p.waitForTimeout(800); const s = await F.locator("body").evaluate(async () => { const { why } = await import("/cards/cheer.mjs?v=1"), up = document.querySelector("#deck .fl.up:not(.out)"), d = document.querySelector("#deck").getBoundingClientRect(), hit = (a) => { const r = a.getBoundingClientRect(); return r.width && r.right > d.left + 2 && r.left < d.right - 2 && r.bottom > d.top + 2 && r.top < d.bottom - 2; };
+      const el = document.querySelector("#cheer"); return { up: !!up, say: [...el.querySelectorAll(".chr-say")].map((x) => x.textContent), over: [...el.querySelectorAll(".chr-pic,.chr-say,.chr-x")].some(hit), msg: document.querySelector("#msg").textContent, shiny: !!(up && up.querySelector(".par-holo,.par-gold,.par-ref,.par-dog,.par-one,.par-star")) }; });
+    if (!s.up && s.say.length) wrong++; if (s.over) cover++; if (s.say.length) seen.push(...s.say); if (/shiny…/.test(s.msg) && !s.up && s.say.length) wrong++;
+    await F.locator("#deck").evaluate((d) => { if (!d.dataset.busy) d.click(); }).catch(() => {}); }
+  ok(seen.length >= 1 && !wrong, n + `they only talk about a card that's face up (${[...new Set(seen)].join(" | ")})`); ok(!cover, n + "never on top of the card"); if (OUT) await p.screenshot({ path: `${OUT}/cheer-${name}-last.png` });
+  // every kind of card, one after the other, beside the real deck
+  const kinds = { plain: {}, wrap: { kind: "wrap" }, gold: { par: "gold", serial: 7 }, one: { par: "one" }, dt: { kind: "gift", g: "dt" }, hawt: { par: "hawt" }, brock: { kind: "leg", no: "SB-12" } };
+  for (const [k, m] of Object.entries(kinds)) { const s = await F.locator("body").evaluate(async (_, m) => { const { cheer } = await import("/cards/cheer.mjs?v=1"); const out = []; for (let i = 0; i < 14; i++) { cheer(document.querySelector("#cheer"), m); out.push([...document.querySelectorAll("#cheer .chr-say")].map((x) => x.textContent)); }
+      await new Promise((r) => setTimeout(r, 600)); const d = document.querySelector("#deck").getBoundingClientRect(), box = document.querySelector("#cheer").getBoundingClientRect(); let bad = 0; document.querySelectorAll("#cheer .chr-say,#cheer .chr-pic").forEach((a) => { const r = a.getBoundingClientRect(); if (r.left < 0 || r.right > innerWidth || r.top < box.top - 1 || r.bottom > box.bottom + 1 || (r.right > d.left && r.left < d.right && r.bottom > d.top && r.top < d.bottom)) bad++; }); return { out, bad }; }, m);
+    const want = k === "plain" || k === "wrap" ? 0 : ["one", "dt", "hawt"].includes(k) ? 2 : 1; ok(s.out.every((x) => x.length === want) && !s.bad, `${n}${k}: ${want ? want + " of them, all inside their own spot" : "quiet"}${s.bad ? " BAD " + s.bad : ""}`); if (OUT && want) await p.screenshot({ path: `${OUT}/cheer-${name}-${k}.png` }); }
+  // the off switch, on both pages at once
+  await F.locator("[data-chr-off]").click(); ok(await F.locator("#cheer").isHidden() && /off/.test(await F.locator("#cheerSw").textContent()), n + "✕ turns them off"); await p.click("#rip .rd-rb button"); await p.waitForFunction(() => /off/.test(document.querySelector("#cheerSw").textContent)); ok(!(await p.locator("#hero .chr").count()), n + "off on the dashboard too");
+  await p.click("#cheerSw button"); await p.waitForSelector("#hero .chr"); ok(true, n + "back on, and the big pull gets a line: " + await p.textContent("#hero .chr-say")); const a = await p.textContent("#hero .chr-say"); await p.waitForTimeout(6500); ok(a === await p.textContent("#hero .chr-say"), n + "the line stays put while the page refreshes");
+  ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), n + "nothing runs off the side"); if (OUT) await p.locator("#hero").screenshot({ path: `${OUT}/cheer-${name}-hero.png` });
+  big = { par: "holo" }; await p.reload(); await p.waitForSelector("#hero h2"); await p.waitForTimeout(1200); ok(!(await p.locator("#hero .chr").count()), n + "quiet on an ordinary pack in the feed");
+  ok(!errs.length, n + "no page errors " + errs.join(" | ").slice(0, 200)); await c.close();
+}
+await Promise.all([run("computer", { viewport: { width: 1366, height: 860 } }), run("phone", { viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true })]);
+await b.close(); console.log(fails ? fails + " failed" : "All good"); process.exit(fails ? 1 : 0);

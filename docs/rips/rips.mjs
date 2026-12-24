@@ -1,6 +1,7 @@
 // 🃏 The Rip Dashboard (smallball.club/rips/). Everything it knows comes from the same feeds as the SBSN Rip Party board; see index.html.
 import { esc, cardHtml, smoothIn } from "../cards/card-view.mjs?v=13";
 import { mount } from "../cards/talk.mjs?v=3";
+import { booth, wireSwitch, cheerOn } from "../cards/cheer.mjs?v=1";
 import { openCard as bigCard } from "../cards/card-page.mjs?v=1";
 import { grabBox, CSS as GRAB } from "../cards/party/grab.mjs?v=6";
 import { RELAY, ripFeed, tradeFeed, partyGo, send, best, isBig, ago, packName, cardLine, whyBig, also } from "../cards/party/feed.mjs?v=15";
@@ -37,7 +38,7 @@ function drawHero() {
   if (!p) { el.className = "rd-hero one"; put("hero", `<h2>${R ? "Waiting for the next pack" : "Loading…"}</h2><p class="rd-hint">It could be yours. Every SmallBall owner gets five free Christmas packs.</p>`); return; }
   const h = p.cards[0], rest = p.cards.slice(1), big = isBig(h), more = also(rest);
   if (!put("hero", card(h, 0, "rd-lead") + `<div><div class="rd-kick">${big ? "🔥 Big pull" : "Newest rip"} · ${at(p.at)}</div><h2>${esc(p.who)}</h2><div class="rd-pull">${esc(cardLine(h))}</div>
-    <p class="rd-hint">${esc(big ? whyBig(h) : [p.src !== "leg" && p.club.n, kind(p)].filter(Boolean).join(" · "))}</p>${more ? `<p class="rd-hint">Also in the pack: ${esc(more)}</p>` : ""}${rx(p)}</div>${rest.length ? `<div class="rd-row">${rest.map((m) => card(m, 84)).join("")}</div>` : ""}`, rxSig(p))) return;
+    <p class="rd-hint">${esc(big ? whyBig(h) : [p.src !== "leg" && p.club.n, kind(p)].filter(Boolean).join(" · "))}</p>${more ? `<p class="rd-hint">Also in the pack: ${esc(more)}</p>` : ""}${big ? booth(h, p.id) : ""}${rx(p)}</div>${rest.length ? `<div class="rd-row">${rest.map((m) => card(m, 84)).join("")}</div>` : ""}`, rxSig(p) + cheerOn())) return;
   el.className = "rd-hero" + (big ? " hot" : "") + (heroId && heroId !== p.id ? " new" : ""); heroId = p.id;
 }
 let feedSeen = null;
@@ -88,6 +89,7 @@ D.addEventListener("click", (e) => {
 });
 D.addEventListener("close", () => { D.innerHTML = ""; delete D.dataset.pack; });
 
+wireSwitch($("cheerSw"), () => { if (packs.length) drawHero(); });   // 🎙 Brock and Sam on a big pull
 mount($("posts"), { big: (m) => { const k = keyOf(m); reg.set(k, m); openCard(k); } });   // 💬 the cards feed
 
 // 🎁 the free cards: tap one to claim it. Somebody sent here from the stream (smallball.club/grab) gets them first, everything else below
