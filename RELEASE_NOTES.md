@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎯 **Christmas packs lean on what people like**: the 3 special cards in a pack now come mostly from the 🏆 SmallBall Legends set, the 🎙 SBSN Booth and 📜 Lore; a rival's pack is their holo and 4 of their men plus your own men (missing ones first); a mix pack is two-thirds your club; 🍪 Cookies & Milk turns up in 1 pack in 3, and the holiday visitors a little more often. The card admin page has a new ❤️ What people like list.
 - 📒 **My binder and the Rip Dashboard are one tap away on every card page**: the cards bar now stays with you as you scroll (along the bottom on a phone, along the top on a computer), and it's there inside a single card, an offer and while you're opening a pack. Look at your binder or the dashboard mid-pack and your pack waits for you. Cards you haven't flipped yet stay face down in your binder.
 - 🎁 **The Christmas present now unwraps to the SmallBall Derby** (smallball.club/gift/): all six sports, with the eight baseball games underneath. Parents can wrap it again for another kid with a name on the tag, and pick whether it opens Christmas morning or right now.
 - 🧒 The Rip Party strip no longer shows on the kid pages (the kid games, the SmallBall Derby and the present). It stays everywhere else.
