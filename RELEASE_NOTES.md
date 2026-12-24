@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎁 **The Christmas present now unwraps to the SmallBall Derby** (smallball.club/gift/): all six sports, with the eight baseball games underneath. Parents can wrap it again for another kid with a name on the tag, and pick whether it opens Christmas morning or right now.
 - 🧒 The Rip Party strip no longer shows on the kid pages (the kid games, the SmallBall Derby and the present). It stays everywhere else.
 - ⚾ **Baseball in the SmallBall Derby** (smallball.club/derby/?sport=baseball): one swing, ten pitches. Swipe through the ball as it gets there; the way you swipe is the way it goes, and a near-perfect one is a homer for 2 points. You can let a pitch go by for free. T-Ball hits off a tee.
 - ⚾ Behind the scenes: the kid games' baseball swing is now shared, ready for the SmallBall Derby (nothing changes in how it plays).
