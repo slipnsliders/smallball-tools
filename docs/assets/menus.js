@@ -101,7 +101,7 @@
         ['🗣️', 'Forums', 'Longer talk, strategy and write-ups', 'forums/'],
         ['💬', 'Discord', 'Sign-ups, the Hill, trash talk and help', 'https://discord.gg/DH6KxXHgR'],
         ['✉️', 'Messages', 'Read and answer other owners on any phone or computer', 'inbox/'],
-        ['📜', 'Lore', 'The stories, the characters, the Commish', 'lore/'],
+        ['📜', 'The Timeline', 'SmallBall from 1999 to today, built by you', 'lore/'],
         ['📝', 'Feedback', 'Tell us what to fix or make better', 'feedback/'],
         ['🧭', 'Find the community', 'Where everything is', 'guides/community.html']]]] },
     'club-kit/': { label: 'Club Kit', groups: [

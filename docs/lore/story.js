@@ -7,11 +7,11 @@ const app=document.getElementById('app');
 const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
 const link=(txt,href)=>{const a=el('a',null,txt);a.href=href;return a};
 const thread=id=>/^\d+$/.test(String(id))?ARCH+id:String(id);
-function render(s,chars){
+function render(s,chars,line){
   const root=el('div','wrap st');if(s.accent)root.style.setProperty('--ac',s.accent);
-  document.title=s.title+' · SmallBall Lore';
+  document.title=s.title+' · Unofficial Timeline of SmallBall';
   const hero=el('section','st-hero');
-  const k=el('div','st-kick');k.append(link('← SmallBall Lore',ROOT));
+  const k=el('div','st-kick');k.append(link('← The timeline',ROOT));
   if(s.kicker)k.append(el('span',null,s.kicker));hero.append(k);
   const h=el('h1');h.append(document.createTextNode(s.title));if(s.titleAccent){const sp=el('span',null,s.titleAccent);h.append(sp)}hero.append(h);
   if(s.dates)hero.append(el('p','st-dates',s.dates));
@@ -22,7 +22,7 @@ function render(s,chars){
   if(s.camps&&s.camps.length){const cs=el('section','st-sec');cs.append(el('h2',null,s.campsTitle||'Schools of thought'));if(s.campsDek)cs.append(el('p','st-dek st-cdek',s.campsDek));const g=el('div','st-camps');
     s.camps.forEach(c=>{const a=el('article','st-camp');a.append(el('h3',s.keepCase?'keep':null,c.name));a.append(el('p',null,c.belief));
       if(c.quote){const b=el('blockquote');b.append(el('p',null,'“'+c.quote[0]+'”'));if(c.quote[1])b.append(el('cite',null,'— '+c.quote[1]));a.append(b)}
-      if(c.who&&c.who.length){const w=el('div','st-who');c.who.forEach(id=>{const ch=chars.find(x=>x.id===id);w.append(link(ch?ch.name:id,ROOT+'#c-'+id))});a.append(w)}
+      if(c.who&&c.who.length){const w=el('div','st-who');c.who.forEach(id=>{const ch=chars.find(x=>x.id===id);w.append(link(ch?ch.name:id,ROOT+'people/#c-'+id))});a.append(w)}
       g.append(a)});cs.append(g);root.append(cs)}
   const sec=el('section','st-sec');sec.append(el('h2',null,s.logTitle||'The story'));
   if(s.interview&&s.interview.length){const iv=el('div','st-iv'),who={q:'Slip',a:s.guest||''};
@@ -39,7 +39,11 @@ function render(s,chars){
     ol.append(li)});
   if(ol.children.length)sec.append(ol);root.append(sec);
   if(s.cast&&s.cast.length){const cs=el('section','st-sec');cs.append(el('h2',null,'Cast'));const w=el('div','st-cast');
-    s.cast.forEach(id=>{const c=chars.find(x=>x.id===id);w.append(link(c?c.name:id,ROOT+'#c-'+id))});cs.append(w);root.append(cs)}
+    s.cast.forEach(id=>{const c=chars.find(x=>x.id===id);w.append(link(c?c.name:id,ROOT+'people/#c-'+id))});cs.append(w);root.append(cs)}
+  // Previous and next story on the timeline (timeline.json is in date order; a story counts once, where it first appears)
+  const here=location.pathname.replace(/index\.html$/,'').replace(new URL(ROOT).pathname,''),ST=line.filter((x,i)=>x.u&&line.findIndex(z=>z.u===x.u)===i),at=ST.findIndex(x=>x.u===here);
+  if(at>=0){const ns=el('section','st-sec');ns.append(el('h2',null,'On the timeline'));const w=el('div','st-nav');
+    [['Before this',ST[at-1]],['After this',ST[at+1]]].forEach(([lab,x])=>{if(!x)return;const a=link('',ROOT+x.u);a.append(el('small',null,lab+' · '+x.date),el('b',null,x.title));w.append(a)});ns.append(w);root.append(ns)}
   if(s.nav&&s.nav.length){const ns=el('section','st-sec');ns.append(el('h2',null,'Keep reading'));const w=el('div','st-nav');
     s.nav.forEach(([lab,t,u])=>{const a=link('',u);a.append(el('small',null,lab),el('b',null,t));w.append(a)});ns.append(w);root.append(ns)}
   if(s.sources&&s.sources.length){const ss=el('section','st-sec');ss.append(el('h2',null,'Sources'));const ul=el('ul','st-src');
@@ -50,7 +54,7 @@ function render(s,chars){
   app.replaceChildren(root);
   if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView()}
 }
-Promise.all([fetch('story.json').then(r=>r.json()),fetch(ROOT+'characters.json').then(r=>r.json()).catch(()=>[])])
- .then(([s,c])=>render(s,c))
+Promise.all([fetch('story.json').then(r=>r.json()),fetch(ROOT+'characters.json').then(r=>r.json()).catch(()=>[]),fetch(ROOT+'timeline.json').then(r=>r.json()).catch(()=>[])])
+ .then(([s,c,l])=>render(s,c,l))
  .catch(()=>{app.replaceChildren(el('p','wrap st-load','This story didn\'t load. Refresh to try again.'))});
 }

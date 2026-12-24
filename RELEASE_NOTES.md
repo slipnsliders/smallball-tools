@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🧵 **The Unofficial Timeline of SmallBall (website):** the Lore page is now one long timeline from 1999 to today, in six eras, with every story pinned to it. The people and the words (slang, jokes, ballparks, the Commish) have their own pages. Old Lore links still work. smallball.club/timeline/
 - ⚽ The Christmas present (smallball.club/gift/) has soccer from the SmallBall Derby inside too, and grown-ups can turn the Derby on or off on their screen.
 - 🎁 **New Lore story: The Wish List (website):** in September 2009 the forum wished for custom ballparks, page colors, movable trainers and black uniforms. See which wishes came true. smallball.club/lore/the-wish-list/
 - 📜 **Lore card fixes (website):** 13 character cards now link stories they were missing from, and seven cards show the right years. smallball.club/lore/#characters
