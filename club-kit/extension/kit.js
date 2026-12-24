@@ -62,7 +62,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.379.0";   // filled in by the build
+  const KIT_VERSION = "1.380.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4216,6 +4216,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.380.0", d: "Dec 24", k: "big", t: "🖌️ Your own training field", items: ["🖌️ <b>Every club gets its own training field.</b> The Deluxe Trainer's field opens in your club's cap and uniform colors, with your logo on the grass and wall and your club's name on the outfield wall. No logo yet? Your letters show instead. Pick a ready-made color scheme, your logo's colors or any two of your own in ⚙️ DT settings → Field colors and logo, save it for one club or use it for every club, or pick Plain navy to go back.", "🏠 Homers and longest hit moved off the outfield wall. They sit on a small board behind home plate now, beside the contact %."], mob: ["🖌️ <b>Every club gets its own training field.</b> The Deluxe Trainer's field opens in your club's cap and uniform colors, with your logo on the grass and wall and your club's name on the outfield wall. No logo yet? Your letters show instead. Pick a ready-made color scheme, your logo's colors or any two of your own in ⚙️ More on a phone or ⚙️ DT settings on an iPad → Field colors and logo, save it for one club or use it for every club, or pick Plain navy to go back.", "🏠 Homers and longest hit moved off the outfield wall. They sit on a small board behind home plate now, beside the contact %."] },
     { v: "1.379.0", d: "Dec 24", k: "small", items: ["🧪 Behind the scenes: a ticket test with its own switch, off to start. Nothing changes for you."] },
     { v: "1.378.0", d: "Dec 24", k: "big", t: "🎨 Modern Deluxe Trainer field", items: ["🎨 <b>The Deluxe Trainer opens on the Modern field now:</b> striped grass, a running track and a padded outfield wall. Cages, boards and men are right where they were, and nothing about training changed. Like the old field better? Press <b>↩ Switch back</b> on the note when the trainer opens, or turn off 🎨 Modern field in ⚙️ DT settings any time. If you had already switched it off, it stays off."], mob: ["🎨 <b>The Deluxe Trainer opens on the Modern field now:</b> striped grass, a running track and a padded outfield wall. Cages, boards and men are right where they were, and nothing about training changed. Like the old field better? Press <b>↩ Switch back</b> on the note when the trainer opens, or turn off 🎨 Modern field in ⚙️ More on a phone, ⚙️ DT settings on an iPad, any time. If you had already switched it off, it stays off."] },
     { v: "1.377.1", d: "Dec 24", k: "fix", items: ["🧢 Your coach waits until your club's name has loaded before using it, instead of saying \"this club\"."] },
@@ -7132,6 +7133,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     if (t.closest('[data-dtx="roomy"]')) { try { localStorage.setItem("sbx-dt-roomy", dtRoomyOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="mxr"]')) { try { localStorage.setItem("sbx-mx-rest", kitMxRest() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="skin"]')) { try { localStorage.setItem("sbx-dt-skin", dtModern() ? "classic" : "modern"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
+    if (t.closest('[data-dtx="look"]')) { dtCpClose(); dtLookOpen(); return; }
     if (t.closest('[data-dtx="heat"]')) { try { localStorage.setItem("sbx-dt-heat", localStorage.getItem("sbx-dt-heat") === "0" ? "1" : "0"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="welcome"]')) { try { localStorage.setItem("sbx-dt-welcome", localStorage.getItem("sbx-dt-welcome") === "0" ? "1" : "0"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="cagetag"]')) { try { localStorage.setItem("sbx-dt-cagetag", localStorage.getItem("sbx-dt-cagetag") === "0" ? "1" : "0"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
@@ -8150,7 +8152,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
   // run the same code as the men-list rows (dtRailClick); top-bar buttons it replaces stay hidden in the bar and are pressed
   // for you. Esc or ✕ closes. Phones keep their own ⚙️ More sheet.
   const dtLsv = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
-  const DT_SET_KEYS = ["sbx-dt-direct-off", "sbx-dt-restall", "sbx-dt-0rest", "sbx-mx-rest", "sbx-dt-darkelf", "sbx-dt-chime", "sbx-dt-live", "sbx-dt-size", "sbx-dt-pies", "sbx-dt-roomy", "sbx-dt-cagetag", "sbx-dt-welcome", "sbx-dt-heat", "sbx-dt-skin", "sbx-dk-hide", "sbx-dt-board", "sbx-dt-icons", "sbx-dt-cages", "sbx-dt-pen"];
+  const DT_SET_KEYS = ["sbx-dt-direct-off", "sbx-dt-restall", "sbx-dt-0rest", "sbx-mx-rest", "sbx-dt-darkelf", "sbx-dt-chime", "sbx-dt-live", "sbx-dt-size", "sbx-dt-pies", "sbx-dt-roomy", "sbx-dt-cagetag", "sbx-dt-welcome", "sbx-dt-heat", "sbx-dt-skin", "sbx-dt-look", "sbx-dk-hide", "sbx-dt-board", "sbx-dt-icons", "sbx-dt-cages", "sbx-dt-pen"];
   const DTCP = [
     ["🧰 Tools", [
     ["press", "[data-dtboard=\"board\"]", "📊", "Skill board", "Every man's skills side by side, live. Click a column to sort.", () => ""],
@@ -8184,6 +8186,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     ["rail", "heat", "🔥", "Throw heat map + averages", "Where his last 10 throws landed, and averages on the boards.", () => (dtLsv("sbx-dt-heat") === "0" ? "off" : "on")],
     ["rail", "cagetag", "📏", "Throw lane distances", "Faint distance marks along the throwing lane.", () => (dtLsv("sbx-dt-cagetag") === "0" ? "off" : "on")],
     ["rail", "welcome", "👋", "Welcome in the grass", "A short welcome fades through the outfield when DT opens.", () => (dtLsv("sbx-dt-welcome") === "0" ? "off" : "on")],
+    ["rail", "look", "🖌️", "Field colors and logo", "Your club's colors on the track and wall, your logo on the grass. Pick a scheme or your own.", () => dtLookLbl()],
     ["rail", "skin", "🎨", "Modern field", "Striped grass, running track, padded wall. Cages and men stay put.", () => (dtModern() ? "on" : "off")],
     ["rail", "dkh", "🃏", "SmallBall's roster", "SmallBall's player cards under the field: shown or tucked away.", () => (dkHide() ? "hidden" : "shown")],
     ]],
@@ -8589,7 +8592,94 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     if (slim) Object.assign(el.style, { left: Math.round(br.left) + "px", top: Math.round(br.top) + "px", bottom: "auto", width: Math.round(br.width) + "px", height: Math.round(br.height) + "px" });
     host.appendChild(el); spotSoon();
   }
+  // 🖌️ Every club's own training field (Slip, Dec 24: "scheme options to change color schemes and feature team logos more in
+  // training. Really make each training field their own"). Kept in localStorage sbx-dt-look: { all: look, c: { club: look } },
+  // look = { s: scheme, m: main, a: trim, lg: logo 0/1, nm: name 0/1 }. Nothing saved = the club's own cap and uniform colors.
+  // Only decides: the finished look goes on html[data-sbx-dtlook] and trainer-bridge.js paints it (dtLook) on the Modern field.
+  const DTLK = { draft: null, team: "", k: "", undo: null, say: "", lc: new Map(), t: 0 };
+  const DTLK_SCH = [["night", "Night", "#282828", "#e7b43a"], ["royal", "Royal", "#1d4fb8", "#f2f2f2"], ["crimson", "Crimson", "#a71930", "#f2f2f2"], ["purple", "Purple", "#4c1d95", "#f5d130"], ["sunset", "Sunset", "#c2410c", "#1d2a44"], ["teal", "Teal", "#0f766e", "#f3e6c8"]];
+  const dtLkStore = () => { try { const v = JSON.parse(localStorage.getItem("sbx-dt-look") || "null"); return v && typeof v === "object" ? { all: v.all || null, c: v.c || {} } : { all: null, c: {} }; } catch (_) { return { all: null, c: {} }; } };
+  const dtLkKit = () => { try { const v = JSON.parse(document.documentElement.dataset.sbxDtkit || "null"); return v && v[0] ? { id: String(v[0]), name: String(v[1] || ""), hat: v[2], uni: v[3] } : null; } catch (_) { return null; } };
+  const dtLkSaved = (id) => { const S = dtLkStore(); return { s: "club", lg: 1, nm: 1, ...(S.c[id] || S.all || {}) }; };
+  const dtLkNow = (K) => (DTLK.draft && DTLK.team === K.id ? DTLK.draft : dtLkSaved(K.id));
+  const dtLkHex = (h) => /^#[0-9a-f]{6}$/i.test(h || "");
+  const dtLkL = (h) => { const f = (i) => { const v = parseInt(h.slice(i, i + 2), 16) / 255; return v > 0.04045 ? ((v + 0.055) / 1.055) ** 2.4 : v / 12.92; }; return 0.2126 * f(1) + 0.7152 * f(3) + 0.0722 * f(5); };
+  const dtLkCon = (a, b) => { const x = dtLkL(a), y = dtLkL(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const dtLkHsv = (h, s, v) => "#" + [5, 3, 1].map((n) => { const k = (n + h * 6) % 6; return Math.round((v - v * s * Math.max(0, Math.min(k, 4 - k, 1))) * 255).toString(16).padStart(2, "0"); }).join("");
+  // the logo's own two strongest colors: undefined while it loads, null if it has none (or can't be read)
+  function dtLkLogo(id) {
+    const src = logoSrc(id); if (!src) return null; if (DTLK.lc.has(src)) return DTLK.lc.get(src); DTLK.lc.set(src, undefined);
+    const im = new Image(); if (!/^data:/.test(src)) im.crossOrigin = "anonymous"; const done = (v) => { DTLK.lc.set(src, v); dtLookPub(); if (document.getElementById("sbx-dtlk")) dtLkDraw(); }; im.onerror = () => done(null);
+    im.onload = () => { try { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"); g.drawImage(im, 0, 0, 64, 64); const d = g.getImageData(0, 0, 64, 64).data, B = Array.from({ length: 24 }, () => [0, 0, 0, 0]); let ink = 0, n = 0;
+      for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 128) continue; n++; const r = d[i], G = d[i + 1], b = d[i + 2], mx = Math.max(r, G, b), mn = Math.min(r, G, b), l = mx - mn; if (mx < 60) ink++; if (l < 40 || mx < 50) continue;
+        const h = (mx === r ? ((G - b) / l + 6) % 6 : mx === G ? 2 + (b - r) / l : 4 + (r - G) / l) * 4, q = B[Math.floor(h) % 24], w = (l / 255) ** 2; q[0] += w; q[1] += r * w; q[2] += G * w; q[3] += b * w; }
+      const hex = (q) => "#" + [1, 2, 3].map((i) => Math.round(q[i] / q[0]).toString(16).padStart(2, "0")).join(""), S = B.map((q, i) => [q, i]).filter(([q]) => q[0] > n * 0.02).sort((x, y) => y[0][0] - x[0][0]);
+      if (!S.length) { done(ink > n * 0.3 ? ["#282828", "#f2f2f2"] : null); return; } const two = S.find(([, i]) => { const x = Math.abs(i - S[0][1]); return Math.min(x, 24 - x) > 3; }); done([hex(S[0][0]), two ? hex(two[0]) : "#f2f2f2"]); } catch (_) { done(null); } };
+    im.src = src; return undefined;
+  }
+  // the club's own colors: the cap leads, the uniform is the trim. A club in plain grey or white takes its logo's colors.
+  function dtLkClub(K) {
+    const cap = { h: (K.hat & 15) / 15, s: (K.hat >> 4 & 15) / 15 }, uni = { h: (K.uni & 7) / 7, s: (K.uni >> 6 & 3) / 3, v: (K.uni >> 3 & 7) / 7 }, deep = (c) => dtLkHsv(c.h, Math.min(0.88, Math.max(0.55, c.s)), c.h > 0.09 && c.h < 0.2 ? 0.75 : 0.6), hc = cap.s >= 0.25, hu = uni.s >= 0.3;
+    if (!hc && !hu) { const l = dtLkLogo(K.id); return l === undefined ? l : l || ["#2a3340", "#f2f2f2"]; }
+    const far = Math.min(Math.abs(cap.h - uni.h), 1 - Math.abs(cap.h - uni.h)) > 0.08; return hc ? [deep(cap), hu && far ? dtLkHsv(uni.h, uni.s, 0.85) : "#f2f2f2"] : [deep(uni), "#f2f2f2"];
+  }
+  function dtLkCols(K, k) {   // → [main, trim], null = the Modern field's own navy, undefined = still reading the logo
+    if (k.s === "plain") return null; if (k.s === "own" && dtLkHex(k.m) && dtLkHex(k.a)) return [k.m, k.a]; const S = DTLK_SCH.find((x) => x[0] === k.s); if (S) return [S[2], S[3]];
+    if (k.s === "logo") { const l = dtLkLogo(K.id); if (l !== null) return l; } return dtLkClub(K);
+  }
+  function dtLookLbl() { const K = dtLkKit(), k = dtLkSaved(K ? K.id : ""), S = DTLK_SCH.find((x) => x[0] === k.s); return !dtModern() ? "off" : S ? S[1] : k.s === "own" ? "your own" : k.s === "logo" ? "logo colors" : k.s === "plain" ? (k.lg || k.nm ? "navy" : "off") : "club colors"; }
+  function dtLookPub() {
+    const r = document.documentElement, K = dtLkKit(); if (!K) { if (r.dataset.sbxDtlook) delete r.dataset.sbxDtlook; DTLK.k = ""; return; }
+    const w = dtLkNow(K), C = dtLkCols(K, w); if (C === undefined) return; const logo = w.lg ? logoSrc(K.id) : "", main = C ? C[0] : "", acc = C ? C[1] : "";
+    const k = [K.id, main, acc, w.lg, w.nm, K.name, logo.length, logo.slice(-24)].join("|"); if (k === DTLK.k && r.dataset.sbxDtlook) return; DTLK.k = k;
+    const base = main || "#1d2a44", ink = C && dtLkCon(acc, base) >= 4 ? acc : dtLkL(base) > 0.35 ? "#10151d" : "#ffffff", nm = K.name.replace(/\s+/g, " ").trim(), W = nm.split(/[\s-]+/).filter((x) => /^[\p{L}\p{N}]/u.test(x)).filter((x, i, a) => a.length < 3 || !/^(the|of|and|a)$/i.test(x));
+    r.dataset.sbxDtlook = JSON.stringify({ team: K.id, k, main, acc, ink, lg: w.lg ? 1 : 0, nm: w.nm ? 1 : 0, name: [...nm].slice(0, 32).join(""), ini: (W.length > 1 ? W.map((x) => [...x][0]).join("").slice(0, 3) : [...(W[0] || nm)].slice(0, 2).join("")).toUpperCase(), logo });
+  }
+  function dtLkCss() {
+    if (document.getElementById("sbx-dtlk-css")) return; const c = document.createElement("style"); c.id = "sbx-dtlk-css", c.textContent = "#sbx-dtlk,#sbx-dtlk *{box-sizing:border-box;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;text-transform:none;letter-spacing:0;box-shadow:none;text-shadow:none;float:none;min-height:0;min-width:0}" +
+      "#dt #sbx-dtlk{position:fixed;z-index:2147483000;right:8px;top:62px;width:336px;max-height:calc(100vh - 74px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:14px;border-radius:14px;background:#141b2b;border:1px solid #2c3850;box-shadow:0 30px 80px rgba(0,0,0,.6);color:#e8ecf3;font:14px/1.35 Barlow,system-ui,sans-serif;text-align:left}" +
+      "#dt #sbx-dtlk h2{font:900 18px/1.2 system-ui,sans-serif;color:#ffe07a;padding-right:36px}#dt #sbx-dtlk p{color:#9aa6bb;font-size:13px;margin-top:2px}#dt #sbx-dtlk h3{font:800 13px/1 system-ui,sans-serif;color:#fde68a;margin:14px 0 7px}" +
+      "#dt #sbx-dtlk button{all:unset!important;box-sizing:border-box!important;cursor:pointer!important;font:700 13px/1.15 system-ui,sans-serif!important;color:#e8ecf3!important;border-radius:10px!important}#dt #sbx-dtlk button:focus-visible{outline:2px solid #facc15!important;outline-offset:2px!important}" +
+      "#dt #sbx-dtlk .sbx-lk-g{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}#dt #sbx-dtlk button.sbx-lk-t{background:#182133!important;border:2px solid #273350!important;padding:6px!important;text-align:center!important;font-size:12px!important}#dt #sbx-dtlk button.sbx-lk-t[aria-pressed=true]{border-color:#facc15!important}" +
+      "#dt #sbx-dtlk .sbx-lk-s{display:block;height:24px;border-radius:6px;margin-bottom:5px;border-top:5px solid;box-shadow:inset 0 0 0 1px #ffffff22}" +
+      "#dt #sbx-dtlk .sbx-lk-o{display:flex;gap:8px}#dt #sbx-dtlk label{flex:1;display:flex;align-items:center;gap:8px;background:#182133;border:2px solid #273350;border-radius:10px;padding:6px 8px;font-weight:700;cursor:pointer}#dt #sbx-dtlk input{appearance:auto!important;width:38px!important;height:28px!important;border-radius:6px!important;cursor:pointer;flex:none}" +
+      "#dt #sbx-dtlk button.sbx-lk-w{display:flex!important;width:100%!important;align-items:center!important;justify-content:space-between!important;background:#182133!important;padding:9px 11px!important;margin-top:7px!important}#dt #sbx-dtlk button.sbx-lk-w b{font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:#2a3348;color:#aab4c6}#dt #sbx-dtlk button.sbx-lk-w[aria-pressed=true] b{background:#16a34a;color:#fff}" +
+      "#dt #sbx-dtlk .sbx-lk-f{position:sticky;bottom:-14px;margin:14px -14px -14px;padding:10px 14px 12px;background:#141b2b;border-top:1px solid #2c3850;display:flex;flex-wrap:wrap;gap:8px}#dt #sbx-dtlk .sbx-lk-f button{flex:1 1 40%!important;text-align:center!important;padding:11px 8px!important;background:#243049!important}#dt #sbx-dtlk .sbx-lk-f button.sbx-lk-go{background:#facc15!important;color:#1b1300!important}" +
+      "#dt #sbx-dtlk .sbx-lk-f span{flex:1 1 100%;font-weight:700;font-size:13px;color:#86efac}#dt #sbx-dtlk .sbx-lk-f span button{padding:4px 8px!important;margin-left:6px!important;color:#fde68a!important;background:none!important;text-decoration:underline!important}#dt #sbx-dtlk button.sbx-lk-x{position:absolute!important;right:10px!important;top:10px!important;width:32px!important;height:32px!important;text-align:center!important;line-height:32px!important;background:#243049!important;border-radius:50%!important}" +
+      "@media(max-width:700px){#dt #sbx-dtlk{left:0;right:0;top:auto;bottom:0;width:auto;max-height:54vh;border-radius:14px 14px 0 0}}@media(max-height:500px){#dt #sbx-dtlk{top:0;bottom:0;right:0;width:310px;max-height:none;border-radius:0}}";
+    document.head.appendChild(c);
+  }
+  const dtLkEsc = (e) => { if (e.key === "Escape" && document.getElementById("sbx-dtlk")) { dtLookClose(); e.stopPropagation(); } };
+  function dtLookClose() { document.getElementById("sbx-dtlk")?.remove(); DTLK.draft = null; DTLK.undo = null; DTLK.say = ""; document.removeEventListener("keydown", dtLkEsc, true); dtLookPub(); }
+  function dtLkDraw() {
+    const el = document.getElementById("sbx-dtlk"), K = dtLkKit(); if (!el || !K) return; if (DTLK.team !== K.id) { DTLK.team = K.id; DTLK.draft = dtLkSaved(K.id); DTLK.undo = null; DTLK.say = ""; }
+    const w = DTLK.draft || (DTLK.draft = dtLkSaved(K.id)), lg = logoSrc(K.id), cc = dtLkClub(K) || ["#2a3340", "#f2f2f2"], lc = lg ? dtLkLogo(K.id) : null, now = dtLkCols(K, w) || ["#1d2a44", "#e0a526"], nm = esc(K.name || "this club"), at = el.scrollTop;
+    const tile = (s, n, C) => '<button type="button" class="sbx-lk-t" data-lks="' + s + '" aria-pressed="' + (w.s === s) + '"><i class="sbx-lk-s" style="background:' + C[0] + ";border-top-color:" + C[1] + '"></i>' + n + "</button>", sw = (k, n) => '<button type="button" class="sbx-lk-w" data-lkw="' + k + '" aria-pressed="' + !!w[k] + '">' + n + "<b>" + (w[k] ? "ON" : "OFF") + "</b></button>";
+    el.innerHTML = '<button type="button" class="sbx-lk-x" data-lkx aria-label="Close">✕</button><h2>🖌️ ' + nm + "</h2><p>Make this training field your own. The field changes as you tap.</p>" +
+      (dtModern() ? "" : '<div class="sbx-lk-f" style="position:static;margin:10px 0 0;padding:0;border:0"><button type="button" data-lkm>Colors need the Modern field. Turn it on</button></div>') +
+      '<h3>Colors</h3><div class="sbx-lk-g">' + tile("club", "Club colors", cc) + (lc ? tile("logo", "Logo colors", lc) : "") + DTLK_SCH.map((x) => tile(x[0], x[1], [x[2], x[3]])).join("") + tile("plain", "Plain navy", ["#1d2a44", "#e0a526"]) + "</div>" +
+      '<h3>Your own colors</h3><div class="sbx-lk-o"><label><input type="color" data-lkc="m" value="' + now[0] + '">Main</label><label><input type="color" data-lkc="a" value="' + now[1] + '">Trim</label></div>' +
+      '<h3>Your club on the field</h3>' + sw("lg", lg ? "Logo on the grass and wall" : "Your letters on the grass") + sw("nm", "Name on the wall") + (lg ? "" : "<p>No logo for this club yet, so its letters show. Add one on the club's page.</p>") +
+      '<div class="sbx-lk-f"><button type="button" class="sbx-lk-go" data-lkv="one">Save for this club</button><button type="button" data-lkv="all">Use it for every club</button>' + (DTLK.say ? "<span>" + DTLK.say + (DTLK.undo ? '<button type="button" data-lku>↩ Undo</button>' : "") + "</span>" : "") + "</div>";
+    el.scrollTop = at;
+  }
+  function dtLookOpen() {
+    const K = dtLkKit(), host = document.getElementById("dt"); if (!K || !host) return; dtLkCss(); document.getElementById("sbx-dtlk")?.remove(); DTLK.team = K.id; DTLK.draft = dtLkSaved(K.id); DTLK.undo = null; DTLK.say = "";
+    const el = document.createElement("div"); el.id = "sbx-dtlk"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Field colors and logo");
+    const sig = () => { for (const i of ["sbx-dtl", "sbx-dtr"]) { const L = document.getElementById(i); if (L) L.dataset.sig = ""; } };
+    el.addEventListener("click", (e) => { const t = e.target, q = (s) => t.closest(s); e.stopPropagation(); let b; if (q("[data-lkx]")) { dtLookClose(); return; } const w = DTLK.draft; if (!w) return;
+      if ((b = q("[data-lks]"))) { w.s = b.dataset.lks; DTLK.say = ""; } else if ((b = q("[data-lkw]"))) { w[b.dataset.lkw] = w[b.dataset.lkw] ? 0 : 1; DTLK.say = ""; }
+      else if (q("[data-lkm]")) { try { localStorage.setItem("sbx-dt-skin", "modern"); } catch (_) {} sig(); }
+      else if ((b = q("[data-lkv]"))) { const S = dtLkStore(), all = b.dataset.lkv === "all"; let was = null; try { was = localStorage.getItem("sbx-dt-look"); } catch (_) {} if (all) { S.all = { ...w }; S.c = {}; } else S.c[DTLK.team] = { ...w };
+        try { localStorage.setItem("sbx-dt-look", JSON.stringify(S)); DTLK.undo = { was }; DTLK.say = all ? "✓ Saved for every club." : "✓ Saved for this club."; } catch (_) { DTLK.say = "Couldn't save: this browser's storage is full."; } sig(); }
+      else if (q("[data-lku]") && DTLK.undo) { try { if (DTLK.undo.was === null) localStorage.removeItem("sbx-dt-look"); else localStorage.setItem("sbx-dt-look", DTLK.undo.was); } catch (_) {} DTLK.undo = null; DTLK.draft = dtLkSaved(DTLK.team); DTLK.say = "Back to how it was."; sig(); }
+      else return; dtLkDraw(); dtLookPub(); });
+    el.addEventListener("input", (e) => { const i = e.target.closest("[data-lkc]"), w = DTLK.draft; if (!i || !w) return; el.querySelectorAll("[data-lkc]").forEach((x) => { w[x.dataset.lkc] = x.value; }); w.s = "own"; DTLK.say = ""; el.querySelectorAll("[data-lks]").forEach((x) => x.setAttribute("aria-pressed", "false")); clearTimeout(DTLK.t); DTLK.t = setTimeout(dtLookPub, 120); });
+    for (const n of ["pointerdown", "mousedown", "touchstart", "wheel", "keydown"]) el.addEventListener(n, (e) => { if (e.key !== "Escape") e.stopPropagation(); }, { passive: true });
+    document.addEventListener("keydown", dtLkEsc, true); host.appendChild(el); dtLkDraw(); dtLookPub();
+  }
   function dtRails() {
+    try { dtLookPub(); if (DTLK.draft && document.getElementById("sbx-dtlk") && (dtLkKit() || {}).id !== DTLK.team) dtLkDraw(); } catch (_) {}
     try { dtzSync(); } catch (_) {}
     try { dkSlim(); } catch (_) {}
     try { labHdr(); } catch (_) {}
@@ -8666,6 +8756,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
         '<button type="button" class="mrow" data-dtx="cagetag" style="text-align:center;font-size:12px!important" title="Faint distance marks painted along the throwing lane, in feet from the thrower (a number every 50 ft)">📏 Throw lane distances: <b>' + ((() => { try { return localStorage.getItem("sbx-dt-cagetag") === "0" ? "off" : "on"; } catch (_) { return "on"; } })()) + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="welcome" style="text-align:center;font-size:12px!important" title="When the trainer opens a club, a short welcome fades in and out of the outfield grass (about 7 seconds, nothing stays)">👋 Welcome in the grass: <b>' + ((() => { try { return localStorage.getItem("sbx-dt-welcome") === "0" ? "off" : "on"; } catch (_) { return "on"; } })()) + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="skin" style="text-align:center;font-size:12px!important" title="A modern look for the trainer field: striped grass, a running track, a dark outfield wall. Cages, boards and men stay where they are">🎨 Modern field: <b>' + (dtModern() ? "on" : "off") + "</b></button>" +
+        '<button type="button" class="mrow" data-dtx="look" style="text-align:center;font-size:12px!important" title="Your club\'s colors on the track, wall and top bar, your logo on the grass and your name on the wall">🖌️ Field colors and logo: <b>' + dtLookLbl() + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="heat" style="text-align:center;font-size:12px!important" title="A soft glow on the throwing lane where the man’s last 10 throws landed, and each man’s average on the THROW, POWER and PITCH boards">🔥 Throw heat map + board averages: <b>' + ((() => { try { return localStorage.getItem("sbx-dt-heat") === "0" ? "off" : "on"; } catch (_) { return "on"; } })()) + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="spent" style="text-align:center;font-size:12px!important" title="A man who runs out of TP at a station walks to rest, so AutoTrain can send its next man in">😮‍💨 0 TP walks to rest: <b>' + (dtSpentOn() ? "on" : "off") + "</b></button>" +
         (!kitMxLab() ? "" : '<button type="button" class="mrow" data-dtx="mxr" style="text-align:center;font-size:12px!important" title="A maxed man (his skill at 100, or stuck at his ceiling) stops spending TP for nothing: he walks to rest, or AutoTrain skips those balls">🚩 Maxed men walk to rest: <b>' + (kitMxRest() ? "on" : "off") + "</b></button>") +
