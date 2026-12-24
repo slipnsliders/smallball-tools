@@ -50,7 +50,7 @@
         ['🛒', 'Hill Shop', 'Items in one tap', 'hill/shop/']]],
       ['Just for fun', [
         ['⚾', 'Hit!', 'One button, ten swings, your own men', 'hit/'],
-        ['🏆', 'SmallBall Derby', 'One move from each sport. First up: soccer', 'derby/'],
+        ['🏆', 'SmallBall Derby', 'One move from each sport, ten tries', 'derby/'],
         ['🎯', 'Hitting Derby', 'Fun modes and leaderboard', 'fun/']], 1],
       ['How to play', [
         ['🎓', 'How to hold the Hill', 'Join, charge and earn Club Bucks', 'guides/hill.html', 'hub'],

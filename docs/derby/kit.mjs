@@ -31,19 +31,24 @@ function kitPal(pal, hat, uni, skin) {   // SmallBall's own recolor
     return [...rgb(h, s, lift(ss, .4, 1.3)), a];
   });
 }
-export function paint(hat, uni, skin) {
-  const k = hat + "," + uni + "," + skin; if (sprites.has(k)) return sprites.get(k);
+export function paint(hat, uni, skin, bare) {   // bare = without the shadow, for a man who leaves the ground
+  const k = [hat, uni, skin, !!bare].join(); if (sprites.has(k)) return sprites.get(k);
   const c = document.createElement("canvas"); c.width = ART.w; c.height = ART.h; const x = c.getContext("2d"), im = x.createImageData(ART.w, ART.h), d = im.data, pal = kitPal(ART.pal, hat, uni, skin);
-  for (let i = 0; i < SHEET.length; i++) { const q = SHEET[i]; if (q) { const p = pal[q]; d[i * 4] = p[0]; d[i * 4 + 1] = p[1]; d[i * 4 + 2] = p[2]; d[i * 4 + 3] = p[3]; } }
+  for (let i = 0; i < SHEET.length; i++) { const q = SHEET[i]; if (q && !(bare && q < 4)) { const p = pal[q]; d[i * 4] = p[0]; d[i * 4 + 1] = p[1]; d[i * 4 + 2] = p[2]; d[i * 4 + 3] = p[3]; } }
   x.putImageData(im, 0, 0); if (sprites.size > 7) sprites.delete(sprites.keys().next().value); sprites.set(k, c); return c;
 }
-export const kit = () => paint(me.hat, me.uni, me.skin);
+export const kit = (bare) => paint(me.hat, me.uni, me.skin, bare);
 // the keeper's colors: never the shirt you're wearing
-export const other = () => (me.uni === 233 ? paint(240, 232, 2) : paint(241, 233, 2));
+export const other = (bare) => (me.uni === 233 ? paint(240, 232, 2, bare) : paint(241, 233, 2, bare));
 // one man: k = which move, n = which picture, feet at (x, y), z = size, turn = tilt around his belt
 export function man(c, im, k, n, x, y, z, turn = 0) {
   const a = ART.at[k]; n = cl(Math.floor(n), 0, a.n - 1); c.save(); c.translate(x, y); if (turn) { c.translate(0, -18 * z); c.rotate(turn); c.translate(0, 18 * z); }
   c.imageSmoothingEnabled = false; c.drawImage(im, (n % a.c) * a.w, a.y + Math.floor(n / a.c) * a.h, a.w, a.h, -a.ax * z, -a.ay * z, a.w * z, a.h * z); c.restore();
+}
+// the fans, in two layers (1 and 2) that take turns jumping. low = the front row
+export function fans(c, { x0, x1, y0 }, layer, low) {
+  let seed = 9; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647, F = ["#c8283a", "#2f6fd0", "#f2b705", "#ffffff", "#2e9a57", "#e7772c", "#8e4bb8"], S = ["#f0c49c", "#c98f63", "#8a5a3a", "#e2ab7c"], round = (x, y, a, b) => { c.beginPath(); c.ellipse(x, y, a, b, 0, 0, 7); c.fill(); };
+  for (let y = low; y > y0 - 12; y -= 10) for (let x = x0 - 4 - Math.abs(y % 4); x < x1 + 4; x += 7.5) { const gone = R() < .12, a = R(), b = R(), s = R(), h = R(), mine = R() < .5; if (gone || mine !== (layer === 1)) continue; const X = x + a * 2, Y = y + b * 1.5; c.fillStyle = F[s * 7 | 0]; c.fillRect(X - 2.6, Y, 5.2, 6); c.fillStyle = S[h * 4 | 0]; round(X, Y - 1.6, 2.1, 2.3); c.fillStyle = F[(s * 7 + 3) % 7 | 0]; c.fillRect(X - 2.1, Y - 4, 4.2, 1.7); }
 }
 export function face(p) { p.width = p.height = 48; const a = ART.at.idle, k = p.getContext("2d"); k.imageSmoothingEnabled = false; k.drawImage(kit(), 0, a.y, a.w, a.h, Math.round(24 - a.w / 2), 46 - a.ay, a.w, a.h); }
 

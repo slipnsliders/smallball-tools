@@ -3,11 +3,12 @@
 //   turn(level) → a new try · down/move/up/key = the touch · step(dt) · draw(canvas, art) · paintField(canvas, view, layer) · view(v) = the screen changed
 // A sport tells the frame how a try went with host.done(points, big words, small words), then host.next().
 // Nothing leaves this browser. Best scores are kept as hit-derby.
-import * as K from "./kit.mjs?v=3"; import * as A from "./sound.mjs?v=3"; import * as soccer from "./soccer.mjs?v=3";
+import * as K from "./kit.mjs?v=4"; import * as A from "./sound.mjs?v=4"; import * as soccer from "./soccer.mjs?v=4"; import * as basketball from "./basketball.mjs?v=4";
 const $ = (id) => document.getElementById(id), { cl, mem } = K;
-const SPORTS = { soccer }, SOON = ["basketball", "hockey", "golf", "football"];   // baseball's swing stays in ../hit/
+const SPORTS = { soccer, basketball }, SOON = ["hockey", "golf", "football"];   // baseball's swing stays in ../hit/
 const NAMES = [["T-Ball", "3 to 6"], ["Rookie", "7 to 9"], ["All-Star", "10 to 12"], ["Big League", "13 and up"]];
-let sp = soccer, S = sp.sport, lvl = cl(mem.get("lvl", 1) | 0, 0, 3), scr = "load", dots = [], pts = 0, G = null, began = 0, wantFull = false, V = null, last = 0, test = null, saved = mem.get("derby", { best: {}, taught: {} });
+let sp = soccer, S = soccer.sport, lvl = cl(mem.get("lvl", 1) | 0, 0, 3), scr = "load", dots = [], pts = 0, G = null, began = 0, wantFull = false, V = null, last = 0, test = null, saved = mem.get("derby", { best: {}, taught: {} });
+{ const want = new URLSearchParams(location.search).get("sport") || saved.sport; if (Object.hasOwn(SPORTS, want)) { sp = SPORTS[want]; S = sp.sport; } }   // ?sport=basketball opens on that one
 const quiet = matchMedia("(prefers-reduced-motion: reduce)"), calmSet = !!mem.get("set", {}).calm, small = matchMedia("(max-width:600px),(max-height:520px)");
 const dog = new Image(); dog.src = "../hit/eugene.png?v=1"; const art = { us: null, them: null, dog };
 const bestKey = () => S.id + "/" + lvl, count = (n) => n + (n === 1 ? " point" : " points");
@@ -18,9 +19,9 @@ function show(s) { scr = s; $("game").dataset.scr = s; $("start").hidden = s !==
 function hud() { $("dots").hidden = K.nolimit(); $("dots").replaceChildren(K.pie()); $("pts").textContent = count(pts); const n = Math.min(S.tries - dots.length, K.tries()); $("left").textContent = n ? n + (n === 1 ? " try left" : " tries left") : "Last one!"; }
 function play() {
   K.fresh(); if (K.tp() <= 0 || !K.allowed || !K.lvls[lvl]) return start();
-  dots = []; pts = 0; host.streak = 0; art.us = K.kit(); art.them = K.other(); began = Date.now(); say(); show("play"); hud(); A.wake(); A.play("whistle"); fresh(); $("cv").focus({ preventScroll: true });
+  dots = []; pts = 0; host.streak = 0; art.us = K.kit(S.bare); art.them = K.other(S.bare); began = Date.now(); say(); show("play"); hud(); A.wake(); A.play("whistle"); fresh(); $("cv").focus({ preventScroll: true });
 }
-function fresh() { G = S.turn(lvl); G.host = host; if (host.teach) say("", lvl ? S.hint : S.hint0 || S.hint); }
+function fresh() { G = S.turn(lvl, dots); G.host = host; if (host.teach) say("", lvl ? S.hint : S.hint0 || S.hint); }
 function done(n, big, note) {
   const good = n > 0; host.streak = good ? host.streak + 1 : 0; const fire = host.streak >= 3; if (fire) n++;
   dots.push(n); pts += n; K.eat(); hud(); if (good && !saved.taught[S.id]) { saved.taught[S.id] = 1; mem.set("derby", saved); }
@@ -32,13 +33,13 @@ function over() {
   K.jot(Math.min(300, (Date.now() - began) / 1000)); A.play("win"); start(count(pts) + "!", pts > was ? "A new best! " + made + " of " + dots.length + " went in." : made + " of " + dots.length + " went in." + (was ? " Best: " + was + "." : ""));
 }
 function start(title, note) {
-  if (!K.lvls[lvl]) lvl = Math.max(0, K.lvls.indexOf(true)); K.fresh(); G = null; host.streak = 0; say(); show("start"); art.us = K.kit(); art.them = K.other(); G = S.turn(lvl); G.host = { ...host, teach: false, calm: host.calm, streak: 0 };
+  if (!K.lvls[lvl]) lvl = Math.max(0, K.lvls.indexOf(true)); K.fresh(); G = null; host.streak = 0; say(); show("start"); art.us = K.kit(S.bare); art.them = K.other(S.bare); G = S.turn(lvl); G.host = { ...host, teach: false, calm: host.calm, streak: 0 };
   const nap = K.tp() <= 0, off = !K.allowed, b = saved.best[bestKey()];
   $("title").textContent = title || (off ? "Not right now" : nap ? "Nap time!" : S.title); $("who").textContent = K.me.n; $("who").hidden = !K.me.n; $("pick").textContent = K.me.n ? "My player" : "Make my player";
   $("whobest").textContent = off ? "A grown-up turned this one off." : (note ? note + " " : "") + (nap ? "Great job today! " + K.wake() : note ? "" : b ? "Best: " + count(b) : "10 tries. How many can you make?");
   $("play").textContent = nap ? "Good night!" : title ? "Go again!" : "Play!"; $("play").disabled = off || nap;
   const t = document.createElement("span"); t.textContent = K.nolimit() ? "Unlimited pie until morning" : nap ? "No pie left" : K.plenty(K.slices()) + " of pie"; $("tps").replaceChildren(...(K.nolimit() ? [t] : [K.pie(), t])); $("rest").hidden = !K.rest();
-  $("sports").replaceChildren(...Object.entries(SPORTS).map(([k, s]) => { const o = document.createElement("button"); o.type = "button"; o.textContent = s.sport.name; o.setAttribute("aria-pressed", s === sp); o.onclick = () => { sp = s; S = s.sport; V = null; size(); start(); }; return o; })); $("sports").hidden = $("sports").children.length < 2; $("soon").textContent = SOON.length ? "Coming next: " + SOON.join(", ") : "";
+  $("sports").replaceChildren(...Object.entries(SPORTS).map(([k, s]) => { const o = document.createElement("button"); o.type = "button"; o.textContent = s.sport.name; o.setAttribute("aria-pressed", s === sp); o.onclick = () => { sp = s; S = s.sport; saved.sport = k; mem.set("derby", saved); G = null; V = null; start(); size(); [...$("sports").children].find((x) => x.textContent === S.name).focus(); }; return o; })); $("sports").hidden = $("sports").children.length < 2; $("soon").textContent = SOON.length ? "Coming next: " + SOON.join(", ") : "";
   $("lv").replaceChildren(...NAMES.map(([n, a], i) => { const x = document.createElement("button"), s = document.createElement("small"); x.type = "button"; x.append(n, s); s.textContent = a; x.hidden = !K.lvls[i]; x.setAttribute("aria-pressed", i === lvl); x.onclick = () => { lvl = i; mem.set("lvl", i); start(); $("lv").children[i].focus(); }; return x; })); $("lv").style.gridTemplateColumns = `repeat(${K.lvls.filter(Boolean).length},1fr)`;
   $("lvt").textContent = S.LEVELS[lvl].text; if (title) $("play").focus({ preventScroll: true });
 }
@@ -52,19 +53,20 @@ $("mename").oninput = (e) => { K.me.n = e.target.value.trim().slice(0, 14); K.sa
 
 // ── the screen ──
 const cv = $("cv"), c = cv.getContext("2d"), layers = [0, 1, 2].map(() => document.createElement("canvas")); let cheer = 0;
+const wall = () => (S.wall ? S.wall(V) : 54);   // the wall the fans stand behind
 function size() {
   const r = $("view").getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1), W = Math.round(r.width * d), H = Math.round(r.height * d), playing = scr === "play"; if (!W || !H) return;
   const wide = innerWidth >= innerHeight, key = [W, H, playing, wide, S.id].join(); if (V && V.key === key) return; cv.width = W; cv.height = H;
   // room at the top for the score and the big words, so they never cover a man. In a tall view the kick is a longer one
   const top = (playing ? (wide ? (r.height < 420 ? 72 : 122) : r.width > 600 ? 276 : 232) : wide ? 60 : r.height > 150 ? 58 : 8) * d, z = wide ? Math.min((H - top) / 205, W / 264) : Math.min(W / 264, (H - top) / 190), side = !playing && wide ? W * .3 : W / 2;
-  const y0 = 62 - top / z, y1 = y0 + H / z, x0 = 200 - side / z, by = cl(y1 - 36, 200, 330); V = { key, W, H, d, z, x0, x1: x0 + W / z, y0, y1, by }; sp.view(V);
-  layers.forEach((l, i) => { l.width = W; l.height = i ? Math.max(1, Math.ceil((60 - y0) * z)) : H; const k = l.getContext("2d"); k.setTransform(z, 0, 0, z, -x0 * z, -y0 * z); S.paintField(k, V, i); });
+  const y0 = 62 - top / z, y1 = y0 + H / z, x0 = 200 - side / z, by = cl(y1 - 36, 200, 330); V = { key, W, H, d, z, x0, x1: x0 + W / z, y0, y1, by }; S.view(V);
+  layers.forEach((l, i) => { l.width = W; l.height = i ? Math.max(1, Math.ceil((wall() + 6 - y0) * z)) : H; const k = l.getContext("2d"); k.setTransform(z, 0, 0, z, -x0 * z, -y0 * z); S.paintField(k, V, i); });
 }
 function draw(dt) {
   if (!V || !G || !art.us) return; cheer = Math.max(0, cheer - dt); const { z, x0, y0 } = V, sh = host.calm ? 0 : G.shake * 2.2 * z / 2, ox = sh ? Math.sin(G.clock * 71) * sh : 0, oy = sh ? Math.cos(G.clock * 83) * sh : 0;
   c.setTransform(1, 0, 0, 1, ox, oy); c.drawImage(layers[0], 0, 0); const hop = (i) => (cheer && !host.calm ? -Math.abs(Math.sin(cheer * 11 + i * 1.6)) * 3.4 * z * Math.min(1, cheer * 2) : 0);
   // the fans jump behind the wall
-  c.save(); c.beginPath(); c.rect(-9, -9, V.W + 18, (54 - y0) * z + 9); c.clip(); c.drawImage(layers[1], 0, hop(0)); c.drawImage(layers[2], 0, hop(1)); c.restore();
+  c.save(); c.beginPath(); c.rect(-9, -9, V.W + 18, (wall() - y0) * z + 9); c.clip(); c.drawImage(layers[1], 0, hop(0)); c.drawImage(layers[2], 0, hop(1)); c.restore();
   c.setTransform(z, 0, 0, z, -x0 * z + ox, -y0 * z + oy); S.draw(c, art);
 }
 function loop(ms) { const dt = Math.min(.05, (ms - (last || ms)) / 1000); last = ms; if (G && V) { for (let i = 0; i < (test ? test.fast : 1); i++) if (scr === "play" && G) S.step(dt); else if (G) G.clock += dt; draw(dt); } requestAnimationFrame(loop); }
@@ -74,8 +76,9 @@ function full() { const on = wantFull || (scr === "play" && small.matches); $("g
 let finger = null; const spot = (e) => { const r = cv.getBoundingClientRect(); return { x: V.x0 + (e.clientX - r.left) * V.d / V.z, y: V.y0 + (e.clientY - r.top) * V.d / V.z, t: e.timeStamp }; };
 cv.addEventListener("pointerdown", (e) => { if (scr !== "play" || finger != null || e.button > 0) return; e.preventDefault(); A.wake(); cv.focus({ preventScroll: true }); finger = e.pointerId; try { cv.setPointerCapture(finger); } catch (_) {} S.down(spot(e)); });
 cv.addEventListener("pointermove", (e) => { if (e.pointerId !== finger || scr !== "play") return; const L = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const p of L.length ? L : [e]) S.move(spot(p)); });
-const lift = (e) => { if (e.pointerId !== finger) return; finger = null; if (scr === "play") S.up(); }; cv.addEventListener("pointerup", lift); cv.addEventListener("pointercancel", lift);
+const lift = (e) => { if (e.pointerId !== finger) return; finger = null; if (scr === "play") S.up(e.type === "pointercancel"); }; cv.addEventListener("pointerup", lift); cv.addEventListener("pointercancel", lift);
 cv.addEventListener("keydown", (e) => { if (scr === "play" && S.key(e.key)) e.preventDefault(); });
+cv.addEventListener("keyup", (e) => { if (scr === "play" && S.lift) S.lift(e.key); });
 $("play").onclick = play; $("stop").onclick = () => (dots.length ? over() : start()); $("pick").onclick = () => { mine(); $("guys").showModal(); }; $("done").onclick = () => $("guys").close(); $("guys").onclose = () => start(); $("guys").onclick = (e) => { if (e.target === $("guys")) $("guys").close(); };
 const snd = () => { $("snd").setAttribute("aria-pressed", A.on); $("snd").textContent = A.on ? "Sound on" : "Sound off"; }; $("snd").onclick = () => { A.flip(); snd(); };
 $("big").onclick = () => { wantFull = !wantFull; full(); try { if (wantFull) { const r = document.documentElement.requestFullscreen; r && r.call(document.documentElement).catch(() => {}); } else if (document.fullscreenElement) document.exitFullscreen(); } catch (_) {} };
@@ -83,5 +86,5 @@ document.addEventListener("fullscreenchange", () => { if (!document.fullscreenEl
 const fit = () => { if (!$("game").classList.contains("big")) document.documentElement.style.setProperty("--bar", Math.round($("game").getBoundingClientRect().top + scrollY) + "px"); size(); };
 addEventListener("resize", fit); new ResizeObserver(fit).observe(document.body); new ResizeObserver(size).observe($("view"));
 
-if (location.hostname === "localhost") test = globalThis.derbyTest = { fast: 1, get now() { return { G, V, scr, pts, dots, host, slices: K.slices(), tries: K.tries() }; }, kick: soccer.kick, tank: K.setTank };
+if (location.hostname === "localhost") test = globalThis.derbyTest = { fast: 1, get now() { return { G, V, scr, pts, dots, host, slices: K.slices(), tries: K.tries() }; }, kick: soccer.kick, shoot: basketball.shoot, tank: K.setTank };
 snd(); fit(); K.loadMen().then(() => { start(); fit(); requestAnimationFrame(loop); }).catch((e) => { console.error(e); say("Rain delay", "The game didn't load. Reload the page, or try a newer browser."); });
