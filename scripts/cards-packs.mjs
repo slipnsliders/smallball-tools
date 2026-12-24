@@ -12,7 +12,11 @@ import { cardName } from './card-names.mjs';
 const P = f => new URL('../' + f, import.meta.url);
 const J = (f, d = null) => { try { return JSON.parse(fs.readFileSync(P(f), 'utf8')); } catch { return d; } };
 const seasons = fs.readdirSync(P('docs/realstats')).filter(s => /^\d+$/.test(s)).sort();
-const season = process.argv[2] || seasons[seasons.length - 1];
+const season = (process.argv[2] && /^\d+$/.test(process.argv[2]) ? process.argv[2] : null) || seasons[seasons.length - 1];
+// 📅 --final: the season-change pack (Benton, Dec 24: "You get a mix of cards at each season change over with the previous seasons
+// stats and moments"): the closed season's OWN numbers, written to docs/cards/season/<season>/, rosters reused from the season's
+// packs (no SmallBall calls). The Player leaders robot runs it for a few days after each close (scripts/season-packs-due.mjs).
+const FINAL = process.argv.includes('--final');
 const prev = seasons[seasons.indexOf(season) - 1];
 const POS_SPR = { P: 'windup', C: 'catcher', SS: 'gun', '2B': 'gun', LF: 'flyball', CF: 'flyball', RF: 'flyball' };
 const clubs = (J(`docs/realstats/${season}/clubs.json`, {}).c) || {};
@@ -22,7 +26,7 @@ const r1 = (v) => Math.round(v * 10) / 10, r3 = (v) => v == null ? null : Math.r
 const HAND = lastHands();
 const by = {}, GM_MIN = 5;
 // 📅 which season's numbers the cards carry: a season still being played shows the last finished one, like real cards
-const STAT_FROM = { 486: 485 }, STAT_SEASON = STAT_FROM[season] || null, CENT = 13;   // 13 = Centennial Field (Season 485's walk games)
+const STAT_FROM = { 486: 485 }, STAT_SEASON = FINAL ? null : STAT_FROM[season] || null, CENT = 13;   // 13 = Centennial Field (Season 485's walk games)
 const statOf = STAT_SEASON ? {} : null, sClubs = STAT_SEASON ? ((J(`docs/realstats/${STAT_SEASON}/clubs.json`, {}).c) || {}) : {};
 // 🔰 how much each man played this season, every game on record (any club, any kind), to tell a real rookie from a veteran
 // (his SmallBall career is no bigger than this season) once the roster's career line is known
@@ -86,7 +90,7 @@ const useStat = (m) => { const o = statOf && statOf[m.id]; if (!o) return m; nSt
   for (const k of ['g', 'gm', 'ga', 's', 'b', 'best', 'ss', 'st', 'stn', 'cx']) if (o[k] != null) m[k] = o[k]; else delete m[k];
   if (m.pit !== o.pit && m.g) { m.pit = o.pit; m.pos = o.pos; m.pose = o.pose; }
   return m; };
-const dir = `docs/cards/packs/${season}`; fs.mkdirSync(P(dir), { recursive: true });
+const packsDir = `docs/cards/packs/${season}`, dir = FINAL ? `docs/cards/season/${season}` : packsDir; fs.mkdirSync(P(dir), { recursive: true });
 
 // 🆕 every man on the roster gets a card, even before his first game (Slip, Dec 22: "Only 11 men in my pack for 8897 the
 // newest rookie Jerry didn't show up"). With the SmallBall log-in cookie (SB_COOKIE, the Player leaders robot has it) each
@@ -94,9 +98,9 @@ const dir = `docs/cards/packs/${season}`; fs.mkdirSync(P(dir), { recursive: true
 // ROSTER_HOURS. Men on the roster with no counted games yet get a card with blank numbers and a NEW tag.
 const COOKIE = (process.env.SB_COOKIE || '').trim().replace(/^cookie:\s*/i, '');
 const ROSTER_MAX = +(process.env.ROSTER_MAX || 150), ROSTER_HOURS = 6, RV = 4; // RV 2: roster keeps each man's career size · RV 3: the club's hat/uni colours · RV 4: his whole career line (cr) for Career cards
-const oldPack = (t) => J(`${dir}/${t}.json`, null);
+const oldPack = (t) => J(`${packsDir}/${t}.json`, null);
 const rosters = {}; let rRead = 0, rFail = 0;
-if (COOKIE || process.env.ROSTER_FAKE) {
+if (!FINAL && (COOKIE || process.env.ROSTER_FAKE)) {
   const due = Object.keys(by).map((t) => [t, (oldPack(t) || {}).rAt || 0]).filter(([t, at]) => ((oldPack(t) || {}).rv || 0) < RV || Date.now() - Date.parse(at || 0) > ROSTER_HOURS * 3600e3 || !at).sort((a, b) => String(a[1]).localeCompare(String(b[1]))).slice(0, ROSTER_MAX);
   for (const [t] of due) {
     try {
