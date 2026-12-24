@@ -21,6 +21,7 @@ async function run(name, o, fn) {
     if (u.startsWith("chrome-extension://")) return r.continue();
     const m = u.match(/tonight\/promo\/([\w.-]+)$/); if (m) { const f = path.join(root, "docs/tonight/promo", m[1]); return fs.existsSync(f) ? r.fulfill({ path: f }) : r.abort(); }
     if (/img\/santa-small\.svg$/.test(u)) return r.fulfill({ path: path.join(root, "docs/cards/img/santa-small.svg"), contentType: "image/svg+xml" });
+    if (/img\/party-fan\.webp$/.test(u)) return r.fulfill({ path: path.join(root, "docs/cards/img/party-fan.webp"), contentType: "image/webp" });
     if (/vault\/log\.json/.test(u)) return J({ log: [{ id: "1", label: "Deluxe Trainer", owner: "RGB", at: Date.UTC(2026, 11, 24) }] });
     if (/\/room\?peek/.test(u)) return J({ n: 3, driver: o.driver ? { name: "Oaf" } : null });
     if (/workers\.dev\/channel/.test(u)) return J({ pick: { id: 5, away: "Mudcats", home: "Aces", live: 1, until: Date.now() + 40 * 60000 } });
@@ -92,6 +93,11 @@ const cases = [
     ok(c && /\$10/.test(c.txt) && /1552/.test(c.txt) && c.r.width >= V.width - 20 && c.r.height >= V.height - 2, "Season of Giving fills the screen", c);
     ok(await p.$("#sbx-dtgive .sbx-pmute"), "has the 🔕 link"); await p.keyboard.press("Escape"); await p.waitForTimeout(300); ok(!(await t.get("sbx-dtgive")), "Esc closes it"); await t.go(); ok(!(await t.wait("sbx-dtgive", 12000)), "once only"); }]) : []),
   ...(now < Date.UTC(2026, 11, 24, 23, 10) ? [["sale-game", { kind: "dtsale", at: "/training?watch=5", ls: { "sbx-dt-sale": "" } }, no("sbx-dtgive", 15000, "never over a game")], ["sale-grumpy", { kind: "dtsale", ls: { "sbx-dt-sale": "", "sbx-pops": '{"mute":["dtsale"]}' } }, no("sbx-dtgive", 15000, "muted: stays away")]] : []),
+  ...["", "-phone"].map((x) => ["xrip" + x, { kind: "cards", phone: x ? 1 : 0, ls: { "sbx-cards-go": JSON.stringify({ on: 1, t: now }), "sbx-cards-party2": "1", "sbx-cards-party3": "" } }, async (t) => {   // 🎄 the big Christmas card, also for whoever saw the small one
+    const { p, ok } = t, c = await t.wait("sbx-xrip", 20000); await p.waitForTimeout(1500); await t.shot("xrip" + x); const V = p.viewportSize();
+    ok(c && /Christmas Rip Party is ON/.test(c.txt) && c.r.width >= V.width - 20 && c.r.height >= V.height - 2, "the Christmas pop-up fills the screen", c); ok((await p.$$("#sbx-xrip .sxr-b a")).length === 2, "two buttons");
+    ok(await p.$("#sbx-xrip .sbx-pmute"), "has the 🔕 link"); await p.keyboard.press("Escape"); await p.waitForTimeout(300); ok(!(await t.get("sbx-xrip")), "Esc closes it"); await t.go(); ok(!(await t.wait("sbx-xrip", 12000)), "once only"); }]),
+  ["xrip-game", { kind: "cards", at: "/training?watch=5", ls: { "sbx-cards-go": JSON.stringify({ on: 1, t: now }), "sbx-cards-party3": "" } }, no("sbx-xrip", 15000, "never over a game")],
   ["spot-sky", { kind: "sky", ls: { "sbx-sky-ask": JSON.stringify([{ pid: 9, n: "Al Ace", pos: "SS", st: 6, cn: "Aces", tix: "rookie", hat: 1, uni: 1, skin: 1 }]) } }, line("sky", /Al Ace/, "#sbx-modal .box")],
   ...(now < Date.UTC(2026, 11, 24) ? [["spot-stars", { kind: "ssty" }, line("star vote", /Star Style/, "#sbx-modal .box")]] : []),
   ["spot-tonight", { kind: "tnp" }, spot("sbx-tnpromo", 12000, "Tonight video")], ["spot-tonight-phone", { kind: "tnp", phone: 1 }, spot("sbx-tnpromo", 12000, "Tonight video")],
