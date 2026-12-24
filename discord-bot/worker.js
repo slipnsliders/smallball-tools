@@ -158,7 +158,8 @@ export default {
     if (url.pathname === '/starvote') return starVoteRoute(req, env);
     if (url.pathname === '/pagevote') return pageVoteRoute(req, env);
     if (url.pathname === '/cards/trade') return cardsTradeRoute(req, env);   // 🔁 the card trading ledger (sbsn-live /trade): word check + the permanent card record (service binding only)
-    if (url.pathname === '/cards/party') return cardsPartyRoute(req, env);   // 🎄 has Slip started the rip party?
+    if (url.pathname === '/cards/party') return cardsPartyRoute(req, env);
+    if (url.pathname === '/cards/seen') return cardsSeenRoute(req, env);   // 👀 how many browsers looked at the card pages (a random id per browser, nothing personal)   // 🎄 has Slip started the rip party?
     if (url.pathname === '/cards') return cardsRoute(req, env);   // 🃏 Collector Cards: each person's saved cards (kept holos, 🎄 Christmas packs)
     if (url.pathname === '/fantasy' || url.pathname === '/fantasy/daily') return fantasyRoute(req, env);   // 🏆 SmallBall Fantasy rosters (website pick page; GET = public rosters for the scoring robot)
     if (url.pathname === '/grownup') return grownRoute(req, env);   // 🌙 Grown-Up Time flagged betting list (Club Kit sends on/off; Slip's Bookie page reads it with the admin key)
@@ -1398,6 +1399,19 @@ async function cardsPartyRoute(req, env) {
   const kv = clanKV(env), at = kv ? await cardsGoAt(kv) : CARDS_HELD, now = Date.now(), on = now >= at && now < CARDS_XMAS_END;
   return new Response(JSON.stringify({ ok: !!kv, on, at: on ? at : 0, end: CARDS_XMAS_END, now }), { headers: { ...LOGO_CORS, 'content-type': 'application/json', 'cache-control': 'public, max-age=15' } });
 }
+// 👀 card page reach (Benton, Dec 24: "Total folks who have seen cards"): each browser makes a random id (localStorage) and
+// sends it once a day from the card pages. KV cards:seen:<day>:<id> = page, kept 90 days; cards:seen0 = when counting began.
+// No IP, email or club is stored. The admin dashboard counts the keys (do:'stats').
+async function cardsSeenRoute(req, env) {
+  const kv = clanKV(env), H = { ...LOGO_CORS, 'content-type': 'application/json' };
+  if (!kv || req.method !== 'POST') return new Response('{"ok":false}', { status: 400, headers: H });
+  let o = {}; try { o = await req.json(); } catch (e) { }
+  const r = String(o.r || ''), p = String(o.p || '').replace(/[^a-z]/g, '').slice(0, 12) || 'cards', d = new Date().toISOString().slice(0, 10);
+  if (!/^[0-9a-f]{16}$/.test(r)) return new Response('{"ok":false}', { status: 400, headers: H });
+  await kv.put('cards:seen:' + d + ':' + r, p, { expirationTtl: 90 * 864e2 }).catch(() => {});
+  if (!(await kv.get('cards:seen0'))) await kv.put('cards:seen0', String(Date.now())).catch(() => {});
+  return new Response('{"ok":true}', { headers: H });
+}
 const CARDS_XMAS_END = Date.parse('2027-01-02T05:00:00Z');
 // ⏳ packs come out over two hours (Benton, Dec 24: yes to "own club + Legends at Start, then one of the other four Christmas
 // packs every 30 minutes"; "let them click through 'I really wanna rip em now'"). Counted from when Slip pressed Start;
@@ -2603,6 +2617,14 @@ async function cardsFixRoute(req, env) {
     if (o.on === true && !was) { at = Date.now(); await kv.put(CARDS_GO, JSON.stringify({ at })); }
     if (o.on === false && was) { at = CARDS_HELD; await kv.delete(CARDS_GO); }
     return out({ ok: true, on: at < CARDS_HELD, at: at < CARDS_HELD ? at : 0 });
+  }
+  if (o.do === 'stats') {   // 📊 admin dashboard numbers the card record can't give: binders (people signed in) and card page reach
+    if (!(env.SHARED_SECRET && o.key === env.SHARED_SECRET)) { await clanLimit(env, req, 'cardfixadm', 20); return out({ error: 'Wrong admin key.' }, 403); }
+    const listAll = async (prefix) => { const K = []; let c; do { const pg = await kv.list(Object.assign({ prefix }, c ? { cursor: c } : {})); for (const k of pg.keys) K.push(k.name); c = pg.list_complete ? null : pg.cursor; } while (c); return K; };
+    let binders = 0; for (const h of '0123456789abcdef') binders += (await listAll('cards:' + h)).filter((k) => /^cards:[0-9a-f]{12}$/.test(k)).length;
+    const days = {}, ids = new Set();
+    for (const k of await listAll('cards:seen:')) { const m = /^cards:seen:(\d{4}-\d\d-\d\d):([0-9a-f]{16})$/.exec(k); if (!m) continue; days[m[1]] = (days[m[1]] || 0) + 1; ids.add(m[2]); }
+    return out({ ok: true, binders, seen: { since: Number(await kv.get('cards:seen0')) || 0, people: ids.size, days } });
   }
   if (o.do === 'record') {   // 📜 the card record: every entry, oldest first (admin key); fill:1 also writes binders not in it yet
     if (!(env.SHARED_SECRET && o.key === env.SHARED_SECRET)) { await clanLimit(env, req, 'cardfixadm', 20); return out({ error: 'Wrong admin key.' }, 403); }

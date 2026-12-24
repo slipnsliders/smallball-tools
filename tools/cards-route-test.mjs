@@ -240,6 +240,9 @@ if (xmasOpen) {
     // 📋 the admin master list reads the record in pieces: keys:1 = every entry name, get:[…] = up to 100 entries
     const K = await fixP({ key: env.SHARED_SECRET, do: "record", keys: 1 }), bad = await fixP({ key: "nope", do: "record", keys: 1 });
     const G = await fixP({ key: env.SHARED_SECRET, do: "record", get: K.keys.slice(0, 150).concat(["cards:abc"]) });
+    const seenP = async (b) => (await W.fetch(new Request("https://b.test/cards/seen", { method: "POST", body: JSON.stringify(b) }), env, { waitUntil() {} })).json();
+    const s1 = await seenP({ r: "0123456789abcdef", p: "rip" }), s2 = await seenP({ r: "fedcba9876543210" }), s3 = await seenP({ r: "me@x.com" }), STt = await fixP({ key: env.SHARED_SECRET, do: "stats" });
+    ok(s1.ok && s2.ok && !s3.ok && STt.ok && STt.seen.people === 2 && STt.seen.since > 0 && STt.binders > 0 && !(await fixP({ key: "nope", do: "stats" })).ok, "👀 card page reach: 2 browsers counted, " + STt.binders + " binders, admin key needed");
     ok(K.ok && K.keys.length === regs.length && !bad.ok && G.ok && G.record.length === Math.min(100, K.keys.length) && G.record.every((r) => r.key && r.cards), "master list: " + K.keys.length + " entry names, read 100 at a time, admin key needed");
   }
   ok(TC_CALLS <= R.length + 2 * 150, "rush: about one Tournament Central number call per pack, plus a few for the 1 of 1 guarantee when 150 people share 5 clubs (" + TC_CALLS + " calls for " + R.length + " packs)");

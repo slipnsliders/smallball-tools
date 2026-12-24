@@ -161,4 +161,5 @@ const tk = (n, by, why) => ({ kind: "gift", g: "tk", src: "xmas", n, by, why, cl
 const box = document.getElementById("cards");
 box.innerHTML = [tk("Deluxe Trainer", "You", "Season of Giving"), { kind: "gift", santaNo: 1, of: 10, club: {} }, tk("Quick Train", "You", "Season of Giving")].map((m) => '<div class="c">' + cardHtml(m) + "</div>").join("");
 smoothIn(box);
-</script></body></html>
+</script><script src="../seen.js?v=1" data-p="gifts" defer></script>
+</body></html>
