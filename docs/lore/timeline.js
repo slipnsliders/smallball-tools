@@ -14,8 +14,8 @@ const ERAS=[
  ['Lights out, lights on',2016,9999,'#2452a0','The game goes dark in 2019. In November 2026 it comes back.']];
 // One question a year, about that year. Never one that asks about the people we have lost.
 const ASK={1999:'Did you find SmallBall on RealArcade? How did it go?',2001:'Did you play in one of the first seasons?',2002:'What made you sign up?',2003:'Who else started in 2003? What was your first club called?',
- 2004:'What do you remember about Season 100?',2006:'Where were you when the forums closed?',2007:'Were you in the chat room that morning?',2009:'Did your clan ever go to war?',2010:'What was the best game you ever played?',
- 2012:'Which clan were you in?',2015:'Were you still playing in 2015?',2019:'What was your last game before the lights went out?',2021:'What kept you around?',2026:'How did you hear SmallBall was back?'};
+ 2004:'What do you remember about Season 100?',2006:'Where were you when the forums closed?',2007:'Were you in the chat room that morning?',2009:'Did your clan ever go to war?',2010:'What was the best game you ever played?',2011:'Who did you talk to in chat back then?',
+ 2012:'Which clan were you in?',2013:'Who did you hate to play against in 2013?',2014:'What was your club called in 2014?',2015:'Were you still playing in 2015?',2016:'Who was still around in 2016?',2017:'Do you remember the flood of new clubs?',2018:'What do you remember about the last full year?',2019:'What was your last game before the lights went out?',2020:'Did you still check in on SmallBall after it went dark?',2021:'What kept you around?',2022:'SmallBall was still dark, and we have nothing from these years. What were you all up to?',2026:'How did you hear SmallBall was back?'};
 const KIND={memory:'Memory',picture:'Picture',page:'Forum page',doc:'Document',video:'Video'};
 const $=i=>document.getElementById(i);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -106,7 +106,7 @@ function draw(){
   ERAS.forEach((r,i)=>{const L=all.filter(x=>eraOf(x.y)===i);if(!L.length&&!plain)return;
     const s=el('section','tl-era e'+(i+1)),cr=el('div','tl-crowd'),wall=el('div','tl-wall'),ww=el('div','wrap'),w=el('div','wrap'),ln=el('div','tl-line');s.id='era-'+(i+1);wall.style.backgroundColor=r[3];cr.setAttribute('aria-hidden','true');
     ww.append(el('h2','',r[0]),el('b','',r[1]===r[2]?r[1]:r[1]+' to '+(r[2]===9999?'today':r[2])),el('p','',r[4]));wall.append(ww);let none=[];
-    const open=plain&&on,blank=()=>{if(!none.length)return;const a=none[0],z=none[none.length-1],s=a===z?String(a):a+' to '+z;none=[];ln.append(el('h3','tl-year tl-none',s),pin(invite('Nothing here yet for '+s+'. Got something?',s)))};
+    const open=plain&&on,blank=()=>{if(!none.length)return;const a=none[0],z=none[none.length-1],s=a===z?String(a):a+' to '+z;none=[];ln.append(el('h3','tl-year tl-none',s),pin(invite(ASK[a]||'Nothing here yet for '+s+'. Got something?',s)))};
     for(let y=r[1];y<=Math.min(r[2],new Date().getFullYear());y++){const Y=L.filter(x=>Math.floor(x.y)===y);if(!Y.length){if(open)none.push(y);continue}
       blank();ln.append(el('h3','tl-year',y),...Y.map(x=>pin(card(x),x.id)));if(open)ln.append(pin(invite(ASK[y]||'Were you there in '+y+'? What do you remember?',String(y))))}
     blank();
