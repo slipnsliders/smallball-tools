@@ -149,6 +149,7 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 @keyframes sbxFdBob{50%{translate:0 -5px}}
 @media (max-width:520px){.sbx-fd-pk{width:104px;height:156px}.sbx-fd-pk i{font-size:26px}.sbx-fd-pk b{font-size:12px}.sbx-fd-row{gap:10px}.sbx-fd-fan .sbx-fd-pk:nth-child(n+4){display:none}}
 .sbx-peek{margin:4px 0 14px;text-align:center}.sbx-peek>summary{cursor:pointer;color:#cbbcff;font:700 15px "Space Grotesk";list-style:none;padding:8px}.sbx-peek>summary::-webkit-details-marker{display:none}.sbx-peek[open]>summary{color:#ffe066}.sbx-peek .pick{max-width:520px;margin:6px auto 0;text-align:left}
+.slot.sbx-seal>*{visibility:hidden}.slot.sbx-seal::after{content:"Still in\A your pack";white-space:pre;position:absolute;inset:0;display:grid;place-items:center;text-align:center;border:2px solid #ffe066;border-radius:8px;background:repeating-linear-gradient(45deg,#3a2a7a 0 10px,#2c1f63 10px 20px);color:#ffe066;font:700 14px/1.3 "Space Grotesk";cursor:default}
 .in-rips{overscroll-behavior:contain}.in-rips .top{padding:12px 0 10px}.in-rips :is(.top .kick,h1,#sbk-party){display:none}.in-rips .stage{min-height:500px}
 </style>
 <script>
@@ -223,7 +224,7 @@ async function openClub(t) {
 function showPack(given) {
   FD_IDLE = false; $("#sbxPeek").open = false;
   const c = CUR.club, F = FRAME(c.st);
-  PULLS = []; GIVEN = given || null; $("#keep").hidden = true; $("#sbxDone").hidden = true; $("#binder").innerHTML = ""; $("#btns").hidden = true; $("#rays").classList.remove("on", "hd");
+  PULLS = []; GIVEN = given || null; OPENING = true; if (!given) unseal(); $("#keep").hidden = true; $("#sbxDone").hidden = true; $("#binder").innerHTML = ""; $("#btns").hidden = true; $("#rays").classList.remove("on", "hd");
   const fb = given && SRC && SRC.src === "fb"; $("#msg").textContent = fb ? "📝 Your feedback mini pack! Tap to rip it" : given ? "🎄 Your Christmas pack! Tap to rip it" : "Tap the pack to rip it"; $("#sub2").textContent = `${Math.min(PACK, CUR.men.length)} cards${fb ? "" : " · 1 holo guaranteed"}`;
   $("#cheer").hidden = true; hush($("#cheer"));
   $("#spot").innerHTML = `<div class="pk" id="pk" role="button" tabindex="0" aria-label="Rip the pack" style="--f1:${F[0]};--f2:${F[1]}"><div class="pk-flap"><div class="pk-shine"></div></div><div class="pk-body"><div class="pk-shine"></div>
@@ -267,7 +268,7 @@ function deal(given) {
       else if (last && m.ed === "mini" && m.par !== "holo") { $("#msg").textContent = m.par === "ref" ? "🌈 Refractor!" : "🎟 " + m.n; $("#sub2").textContent = "From your " + (m.tour || "tournament") + " mini pack"; }
       else if (last) { $("#rays").classList.add("on"); $("#msg").textContent = "✨ HOLO PULL! ✨"; $("#sub2").textContent = m.kind === "leg" ? m.n + " · " + m.line : m.n + " · " + (m.club || CUR.club).n; }
       else if (m.par) { $("#msg").textContent = m.par === "gold" ? "🥇 GOLD /50!" : m.par === "one" ? "🖤 1 OF 1!!" : m.par === "holo" ? "✨ HOLO! ✨" : m.par === "dog" ? "🌭 Hot Dog!" : m.par === "sweater" ? "🧶 Ugly Sweater!" : "🌈 Refractor!"; }
-      cheer($("#cheer"), m); if ($("#cheer").firstChild) seeCheer(); PULLS.push(m); addBinder(m); i++; setTimeout(() => { delete deck.dataset.busy; if (last) setTimeout(finish, 900); }, 700); };
+      cheer($("#cheer"), m); if ($("#cheer").firstChild) seeCheer(); PULLS.push(m); unseal(m); addBinder(m); i++; setTimeout(() => { delete deck.dataset.busy; if (last) setTimeout(finish, 900); }, 700); };
     if (last) { fl.classList.add("shake"); setTimeout(flip, 1500); } else requestAnimationFrame(() => requestAnimationFrame(flip));
   };
   deck.addEventListener("click", next); deck.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); next(); } });
@@ -284,16 +285,21 @@ function bigCard(m, club, where) {
       if (ln) { el.querySelectorAll("button").forEach((x) => { x.disabled = true; }); const o = await sbsn({ do: "show", e: ME && ME.e, k: ME && ME.k, c: tradeId(m), line: Number(ln.dataset.ln) }); el.innerHTML = `<p style="margin-top:12px" role="status">${o.ok ? "📺 It's on its way! Watch SBSN in the next minute or so." : "❌ " + esc(o.error || "That didn't work. Try again in a minute.")}</p>`; } });
   } });
 }
+// 🙈 My binder is one tap away while a pack is open, and the pack's cards are saved there from the start: the ones you haven't flipped
+// yet sit face down in it, so it never spoils your own pack. OPENING = a pack is on the stage and not finished.
+let OPENING = false; const SEALED = new Set(); window.sbMidPack = () => OPENING;
+function unseal(m) { const k = m && tradeId(m); if (m && !k) return; document.querySelectorAll(".slot.sbx-seal").forEach((s) => { if (!m || s.dataset.seal === k) { s.classList.remove("sbx-seal"); s.title = "Tap to see it big"; } }); if (m) SEALED.delete(k); else SEALED.clear(); }
 function addBinder(m, where) {
   const club = m.club || CUR.club, s = document.createElement("div"); s.className = "slot"; s.title = "Tap to see it big";
   s.innerHTML = `<div>${cardHtml(m, club)}</div>`; (where || $("#binder")).appendChild(s); smoothIn(s); fit(s);
+  if (where && SEALED.has(tradeId(m))) { s.classList.add("sbx-seal"); s.dataset.seal = tradeId(m); s.title = "Still in the pack you're opening"; }
   if (!where && !GIVEN && !m.kind && MINE && (MINE.clubs || []).includes(String(club.t))) {
     const kept = (MINE.keptm || {})[SEASON + "|" + m.id] || (m.holo && MINE.kept && MINE.kept[SEASON + "|" + club.t]);
     const kb = document.createElement("button"); kb.type = "button"; kb.className = "sbk"; kb.textContent = kept ? "✓ Kept" : "⭐ Keep"; kb.disabled = !!kept; s.appendChild(kb);
     kb.addEventListener("click", async (e) => { e.stopPropagation(); kb.disabled = true; kb.textContent = "…"; const o = await post({ do: "keepman", club: club.t, man: m.id });
       if (!o.ok) { kb.textContent = "⭐ Keep"; kb.disabled = false; alertLine(o.error); return; } MINE = o; drawMine(); kb.textContent = "✓ Kept"; });
   }
-  s.addEventListener("click", () => bigCard(m, club, where));
+  s.addEventListener("click", () => { if (!s.classList.contains("sbx-seal")) bigCard(m, club, where); });
 }
 const fit = (s) => { const w = s.clientWidth; s.firstElementChild.style.transform = `scale(${w / 280})`; };
 addEventListener("resize", () => document.querySelectorAll(".binder .slot").forEach(fit));
@@ -383,6 +389,7 @@ function doneBox() {
   box.querySelectorAll("[data-dx]").forEach((b) => b.onclick = () => extras[+b.dataset.dx][1]());
 }
 function finish() {
+  OPENING = false; unseal();
   tellSbsn(); if (window.IN_RIPS && GIVEN && !PRACTICE) parent.postMessage({ sbRip: "done" }, location.origin);   // the dashboard looks for the pack in its feed
   $("#btns").hidden = false; keepBox(); $("#chat").hidden = !GIVEN; $("#again").hidden = !!GIVEN;
   if (GIVEN && MINE) { try { doneBox(); } catch (_) { } }
@@ -757,6 +764,7 @@ function drawMine() {
     if (!o.ok) { alertLine(o.error); b.disabled = false; return; }
     SRC = { src: b.hasAttribute("data-leg") ? "leg" : b.hasAttribute("data-hill") ? "hill" : b.hasAttribute("data-drama") ? "drama" : b.hasAttribute("data-spk") ? "season" : b.hasAttribute("data-career") ? "career" : b.dataset.mini ? "mini" : b.dataset.fb ? "fb" : "xmas", no: b.dataset.x || b.dataset.g || b.dataset.mix || b.hasAttribute("data-lg") ? Object.keys(o.xmas || {}).length : 0 };
     const home = o.pack[0].club; if (o.elf) { $("#msg").textContent = "🧝 The elves are busy…"; await elves(o, o.elf); }
+    SEALED.clear(); o.pack.forEach((m) => { const k = tradeId(m); if (k) SEALED.add(k); });
     MINE = o; CUR = { club: o.team ? (o.team.season ? Object.assign({}, o.pack[o.pack.length - 1].club, { n: "📅 Season " + o.team.season + " pack" }) : o.team.career ? Object.assign({}, o.pack[0].club, { n: "🗂 Career · " + o.team.n }) : o.team.drama ? Object.assign({}, o.pack[0].club, { n: "🎭 Drama Gift" }) : o.team.fb ? Object.assign({}, o.pack[0].club, { n: "📝 Feedback mini pack" }) : o.team.hill || o.team.mini ? Object.assign({}, o.pack[o.pack.length - 1].club, { n: (o.team.mini ? "🎟 " : "⛰ Hill · ") + o.team.n }) : { t: o.team.t, n: o.team.mix ? "🏆 Legends pack" : "Legends · " + o.team.n, st: 9 }) : home, men: o.pack }; drawMine();
     showPack(o.pack); notePack(); scrollTo({ top: $("#stage").offsetTop - 10, behavior: "smooth" });
     if (o.opp) alertLine("🤝 " + o.pack[0].club.n + ": a club you play a lot. Trade them their men for yours!");
@@ -876,7 +884,7 @@ $("#chat").addEventListener("click", () => shareChat(PULLS));
 $("#chat2").addEventListener("click", () => shareChat(MINE ? MINE.cards : []));
 // 👀 someone else's binder: smallball.club/cards/open/#b<id> (from a shared link)
 async function showBinder(id) {
-  const o = await J(API + "/cards?id=" + id); if (!o || !o.ok) return; FD_IDLE = false; o.cards = withTrades(o.cards, await moves(id));
+  const o = await J(API + "/cards?id=" + id); if (!o || !o.ok) return; FD_IDLE = false; OPENING = false; unseal(); o.cards = withTrades(o.cards, await moves(id));
   $("#msg").textContent = "👀 A collector's binder"; $("#sub2").textContent = o.cards.length ? `${o.cards.length} cards. Tap one to see it big, then tap again to flip it.` : "No cards in this binder yet.";
   $("#spot").innerHTML = ""; $("#binder").innerHTML = ""; o.cards.slice().sort((a, b) => RANK(b) - RANK(a)).forEach((m) => addBinder(m));
 }
@@ -930,7 +938,7 @@ if (PRACTICE) { await practicePost({ do: "me" }); const P = PRACTICE, n = P.all.
 await loadMine(); if (PRACTICE) $("#mine").scrollIntoView(); else if (location.hash === "#book") $(MINE && MINE.cards.length ? "#book" : "#mine").scrollIntoView(); else toCareer();   // 📒 My binder from the cards front door
 </script>
 <script src="../../assets/disclaimer.js?v=7" defer></script>
-<script src="../bar.js?v=1" data-at="rip" defer></script>
+<script src="../bar.js?v=2" data-at="rip" defer></script>
 <script src="../seen.js?v=1" data-p="rip" defer></script>
 </body>
 </html>

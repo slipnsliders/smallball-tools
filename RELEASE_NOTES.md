@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📒 **My binder and the Rip Dashboard are one tap away on every card page**: the cards bar now stays with you as you scroll (along the bottom on a phone, along the top on a computer), and it's there inside a single card, an offer and while you're opening a pack. Look at your binder or the dashboard mid-pack and your pack waits for you. Cards you haven't flipped yet stay face down in your binder.
 - 🎁 **The Christmas present now unwraps to the SmallBall Derby** (smallball.club/gift/): all six sports, with the eight baseball games underneath. Parents can wrap it again for another kid with a name on the tag, and pick whether it opens Christmas morning or right now.
 - 🧒 The Rip Party strip no longer shows on the kid pages (the kid games, the SmallBall Derby and the present). It stays everywhere else.
 - ⚾ **Baseball in the SmallBall Derby** (smallball.club/derby/?sport=baseball): one swing, ten pitches. Swipe through the ball as it gets there; the way you swipe is the way it goes, and a near-perfect one is a homer for 2 points. You can let a pitch go by for free. T-Ball hits off a tee.
