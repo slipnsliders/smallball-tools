@@ -103,8 +103,13 @@ else {
   ok(lg[2].pack.every((c) => c.par !== "star"), "no star before the 5th");
   const x5 = lg[3];
   const L1 = await go({ do: "legends", email: "x", k: "good" });
-  ok(L1.ok && L1.pack.length >= 5 && L1.pack.every((c) => c.kind === "leg" && c.mint) && L1.pack.at(-1).par === "holo" && L1.pack.filter((c) => c.set === "PL1 Champions").every((c) => c.club.t === L1.team.t), "🏆 Legends pack: " + L1.team.n + " (" + L1.team.titles + " titles), " + L1.pack.length + " cards, holo last");
+  ok(L1.ok && L1.pack.length >= 5 && L1.pack.every((c) => c.kind === "leg" && c.mint) && L1.pack.at(-1).par === "holo" && new Set(L1.pack.filter((c) => c.set === "PL1 Champions").map((c) => c.club.t)).size === 3 && ["All-time Great Owners", "Classic Legends", "SmallBall Lore", "Classic Games"].every((x) => L1.pack.some((c) => c.set === x)) && L1.team.mix, "🏆 Legends pack is a mix: title seasons of 3 different clubs + owner, Classic Legend, Lore, Classic Game (" + L1.pack.map((c) => c.set).join(", ") + "), holo last");
   ok(!(await go({ do: "legends", email: "x", k: "good" })).ok, "one Legends pack each");
+  { // 🔁 Benton: "Refill anyone who's ripped one already": an old one-club Legends pack gets one fresh mix, once; cards stay
+    const k = Object.keys(store).find((k) => /^cards:[0-9a-f]{12}$/.test(k) && JSON.parse(store[k]).cards.some((c) => c.mint === L1.pack[0].mint)), B0 = JSON.parse(store[k]), n0 = B0.cards.length;
+    B0.legends = { t: 1, n: "Old club", at: 1 }; store[k] = JSON.stringify(B0);
+    const R1 = await go({ do: "legends", email: "x", k: "good" }), R2 = await go({ do: "legends", email: "x", k: "good" }), B1 = JSON.parse(store[k]);
+    ok(R1.ok && R1.team.refill && R1.legRe && B1.cards.length === n0 + R1.pack.length && !R2.ok, "🔁 one fresh Legends mix for an old one-club pack, once, cards kept (" + (R1.error || R1.pack.length + " new") + ")"); }
   ok(!(await go({ do: "hill", email: "x", k: "good" })).ok && (await go({ do: "me", email: "x", k: "good" })).hillClub === "", "no ⛰ Hill pack without a club on the Hill");
   { const hv = await go({ do: "me", email: "x", k: "hill" }); ok(hv.hillClub === "8897" && !hv.hill, "⛰ Hill club found on the board (" + hv.hillClub + ")");
     const H1 = await go({ do: "hill", email: "x", k: "hill" });

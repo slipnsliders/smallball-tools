@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🏆 Legends packs are now a mix of SmallBall legends (title teams from 3 clubs, a Great Owner, a Classic Legend, Lore, a Classic Game, a Booth card) instead of one club. Anyone who opened the old one-club pack gets one fresh Legends pack.
+- ✂️ Rip page: the Christmas packs box is one short line now, with the rules behind "How it works".
 - 🧵 **The Unofficial Timeline of SmallBall (website):** the Lore page is now one long timeline from 1999 to today, in six eras, with every story pinned to it. The people and the words (slang, jokes, ballparks, the Commish) have their own pages. Old Lore links still work. smallball.club/timeline/
 - ⚽ The Christmas present (smallball.club/gift/) has soccer from the SmallBall Derby inside too, and grown-ups can turn the Derby on or off on their screen.
 - 🎁 **New Lore story: The Wish List (website):** in September 2009 the forum wished for custom ballparks, page colors, movable trainers and black uniforms. See which wishes came true. smallball.club/lore/the-wish-list/
