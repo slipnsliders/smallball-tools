@@ -12,7 +12,7 @@ for (const [name, w, h] of [["phone", 390, 844], ["small", 360, 640], ["ipad", 8
   const B = await p.locator("#box").boundingBox(); ok(B.y + B.height < h + 40, name + ": the present is on the first screen"); ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + ": nothing sticks out sideways");
   await p.clock.setFixedTime(new Date(2026, 11, 25, 6)); await p.reload(); await p.waitForTimeout(300); ok(await p.textContent("#hint") === "Tap the bow!", name + ": opens Christmas morning");
   for (let i = 1; i < 4; i++) { await p.click("#box"); await p.waitForTimeout(i < 3 ? 900 : 300); await shot(p, name + "-" + i); await p.waitForTimeout(i < 3 ? 0 : 1300); }
-  ok(await p.locator("#go").isVisible() && await p.locator("#games a").count() === 8, name + ": three taps and the games are out"); await shot(p, name + "-open"); await shot(p, name + "-all", { fullPage: true });
+  ok(await p.locator("#go").isVisible() && await p.locator("#games a").count() === 9, name + ": three taps and the games are out"); await shot(p, name + "-open"); await shot(p, name + "-all", { fullPage: true });
   await p.click("#who >> text=Grandma"); ok(/grandma”/.test(await p.textContent("h1")), name + ": the grown-up changes"); await p.fill("#other", "Papa Joe"); ok(/Papa Joe”/.test(await p.textContent("h1")), name + ": or any name");
   await p.click("#fb"); await p.waitForTimeout(700); ok(await p.locator("#sbc-fb").count() === 1, name + ": the feedback form opens"); await shot(p, name + "-fb"); await p.reload();
   ok(await p.inputValue("#other") === "Papa Joe", name + ": remembered"); for (let i = 1; i < 4; i++) { await p.click("#box"); await p.waitForTimeout(1000); }
@@ -20,4 +20,5 @@ for (const [name, w, h] of [["phone", 390, 844], ["small", 360, 640], ["ipad", 8
   ok(!await p.locator("#sbc-fb-tab").isVisible(), name + ": no feedback tab in front of the child"); ok(!errs.length, name + ": no errors " + errs.join(" | ")); await c.close();
 }
 { const p = await b.newPage(); await p.clock.setFixedTime(new Date(2026, 11, 24, 15)); await p.goto(at + "/gift/?peek=1#from=grandpa"); ok(await p.textContent("#hint") === "Tap the bow!" && /grandpa”/.test(await p.textContent("h1")), "peek opens early and the link says who it's from"); await p.goto("about:blank"); await p.goto(at + "/gift/?peek=1#from=badword"); ok(/dad”/.test(await p.textContent("h1")), "a made-up name in the link is ignored"); }
+{ const p = await b.newPage(); await p.goto(at + "/hit/"); await p.waitForSelector("#start:not([hidden])"); await p.evaluate(() => localStorage.setItem("hit-par", JSON.stringify({ games: { hit: true, catch: true, derby: false } }))); await p.goto(at + "/gift/?peek=1"); ok(await p.locator(".derby").count() === 0, "no Derby if a grown-up turned it off"); }
 await b.close(); srv.close(); console.log(bad ? bad + " failed" : "All good"); process.exit(bad ? 1 : 0);

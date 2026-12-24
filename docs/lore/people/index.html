@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9C%3C/text%3E%3C/svg%3E">
+<title>The people · Unofficial Timeline of SmallBall</title>
+<meta name="description" content="The owners, clubs, legends and mascots who keep showing up in the story of SmallBall.">
+<meta property="og:title" content="The people · Unofficial Timeline of SmallBall"><meta property="og:description" content="The owners, clubs, legends and mascots who keep showing up in the story of SmallBall.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../../assets/site.css"><link rel="stylesheet" href="../lore.css">
+<script src="../../assets/sitebar.js?v=20261224f" defer></script><link rel="stylesheet" href="../../assets/one-style.css?v=1">
+</head>
+<body><div class="wrap">
+<section class="lhero"><h1>The people</h1><p>The owners, clubs and mascots who keep showing up in the stories.</p><div class="jump"><a href="../">← The timeline</a><a href="../words/">The words</a><a href="../add/">Add someone</a></div></section>
+<section class="sec" id="characters"><p class="sub">The wall grows as new stories come in. A 🔧 means a <a href="../../support/" style="color:var(--ink)">SmallBall.Club supporter</a>.</p>
+<div class="tools2" role="group" aria-label="Filter characters">
+<button class="chip" data-f="all" aria-pressed="true">All</button>
+<button class="chip" data-f="founder" aria-pressed="false">The Commish</button>
+<button class="chip" data-f="community" aria-pressed="false">Community</button>
+<button class="chip" data-f="legend" aria-pressed="false">Legends</button>
+<button class="chip" data-f="relaunch" aria-pressed="false">The 2026 Crew</button>
+<button class="chip" data-f="booth" aria-pressed="false">The Booth</button>
+<button class="chip" data-f="myth" aria-pressed="false">Myths &amp; mascots</button>
+<input type="search" id="cq" placeholder="Search names" aria-label="Search characters">
+</div>
+<div class="roster" id="roster"><p class="empty">Loading the roster…</p></div>
+</section>
+</div>
+<footer><div class="wrap">The Unofficial Timeline of SmallBall is fan-made. Built from Home Plate News, the SmallBall Library, the old forums and the community's own memories. · <a href="../">The timeline</a> · <a href="../../">SmallBall.Club</a> · <a href="https://discord.gg/DH6KxXHgR">Discord</a></div></footer>
+<script>
+{
+const COLORS={relaunch:'#db2777',founder:'#c8102e',community:'#2f6bf0',legend:'#b8860b',booth:'#16a34a',myth:'#7c3aed'};
+const LABEL={relaunch:'2026 Crew',founder:'Founder',community:'Community',legend:'Legend',booth:'The Booth',myth:'Myth'};
+const roster=document.getElementById('roster'),cq=document.getElementById('cq');
+let all=[],f='all';
+const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
+function card(x){
+  const a=el('article','pc');a.style.setProperty('--c',COLORS[x.type]||'#2f6bf0');a.id='c-'+x.id;
+  const b=el('div','hd');b.append(el('b',null,x.name+(x.supporter?' 🔧':'')));if(x.aka)b.append(el('i',null,x.aka));b.append(el('span','tag',LABEL[x.type]||x.type));a.append(b);
+  const body=el('div','body');if(x.era)body.append(el('span','era',x.era));body.append(el('p',null,x.bio));
+  if(x.quote)body.append(el('q',null,x.quote));
+  if(x.timeline){const t=el('a','tl','📜 Personal timeline');t.href='../'+x.timeline;body.append(t)}
+  if(x.links&&x.links.length){const l=el('div','links');x.links.forEach(([t,h])=>{const k=el('a',null,t);k.href=/^(https?:|\/)/.test(h)?h:'../'+h;l.append(k)});body.append(l)}
+  a.append(body);return a}
+function render(){
+  const q=cq.value.trim().toLowerCase();
+  const list=all.filter(x=>(f==='all'||x.type===f)&&(!q||(x.name+' '+(x.aka||'')+' '+x.bio).toLowerCase().includes(q)));
+  roster.replaceChildren(...list.map(card));
+  const add=el('a','pc add');add.href='../add/';add.append(el('b',null,'Who\'s missing?'),el('span',null,'Nominate a character for the wall.'));
+  if(!list.length)roster.append(el('p','empty','No one matches that yet.'));
+  roster.append(add)}
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{f=c.dataset.f;document.querySelectorAll('.chip').forEach(o=>o.setAttribute('aria-pressed',o===c));render()}));
+cq.addEventListener('input',render);
+fetch('../characters.json').then(r=>r.json()).then(d=>{all=d;render();if(/^#c-/.test(location.hash)){const t=document.getElementById(location.hash.slice(1));if(t){t.scrollIntoView({block:'center'});t.style.boxShadow='0 0 0 4px var(--gold)'}}}).catch(()=>{roster.replaceChildren(el('p','empty','The roster didn\'t load. Refresh to try again.'))});
+}
+</script>
+</body></html>

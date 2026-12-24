@@ -1622,7 +1622,7 @@ async function cardsRoute(req, env) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
   const kv = clanKV(env); if (!kv) return out({ ok: false, error: 'Storage isn\'t connected to the bot yet.' }, 503);
   const read = async (id) => { try { return JSON.parse((await kv.get('cards:' + id)) || 'null') || { cards: [], kept: {}, xmas: {} }; } catch (e) { return { cards: [], kept: {}, xmas: {} }; } };
-  const pub = (B, id) => ({ id, name: B.name || '', held: B.held || null, likes: B.likes || null, drama: B.drama || null, career: B.career || {}, careerDay: CARDS_CAREER_DAY, spk: B.spk || {}, spkS: CARDS_SPK.s, spkAt: CARDS_SPK.at, cards: B.cards, kept: B.kept, keptm: B.keptm || {}, xmas: B.xmas, star: B.star || 0, legends: B.legends || null, santa: B.santa || null, dt: B.dt || null, lefty: B.lefty || null, park: B.park || null, tk: B.tk || {}, qt: CARDS_QT });
+  const pub = (B, id) => ({ id, name: B.name || '', held: B.held || null, likes: B.likes || null, drama: B.drama || null, career: B.career || {}, careerDay: CARDS_CAREER_DAY, spk: B.spk || {}, spkS: CARDS_SPK.s, spkAt: CARDS_SPK.at, cards: B.cards, kept: B.kept, keptm: B.keptm || {}, xmas: B.xmas, star: B.star || 0, legends: B.legends || null, legRe: B.legRe ? 1 : 0, santa: B.santa || null, dt: B.dt || null, lefty: B.lefty || null, park: B.park || null, tk: B.tk || {}, qt: CARDS_QT });
   const url = new URL(req.url);
   if (req.method === 'GET') { const id = String(url.searchParams.get('id') || '').replace(/[^0-9a-f]/g, '').slice(0, 12); if (!id) return out({ ok: false, error: 'Which binder?' }, 400); const B0 = await read(id); if (await cardsTourFill(kv, id, B0).catch(() => false)) await kv.put('cards:' + id, JSON.stringify(B0)).catch(() => {}); return out(Object.assign({ ok: true }, pub(B0, id), await cardsRoom(kv, id, B0)), 200, { 'cache-control': 'public, max-age=60' }); }
   if (req.method !== 'POST') return out({ ok: false, error: 'GET or POST only.' }, 405);
@@ -1763,31 +1763,40 @@ async function cardsRoute(req, env) {
     B.capx = (Number(B.capx) || 0) + n; B.capn = (Number(B.capn) || 0) + 1; B.caplog = (B.caplog || []).concat([{ n, at: now }]).slice(-20); await save();
     return view({ wallet, said });
   }
-  if (String(b.do) === 'legends') {   // 🏆 one Legends team pack each (Slip, Dec 22: "One legends team pack rip"), a bonus on top of the 5
-    // A legendary club (3+ PL1 titles in hogziller's Record Book, docs/cards/sets.json) picked by the server: up to 4 of its title
-    // seasons, its Great Owner card if it has one, and a SmallBall Lore card. The last card is its Legends holo (its best title).
+  if (String(b.do) === 'legends') {   // 🏆 one Legends pack each (Slip, Dec 22: "One legends team pack rip"), a bonus on top of the 5
+    // 🏆 a MIX now (Benton, Dec 24: "10 of same club feels flat for legends pack for sure", "Legend owners, legend teams, legend forum
+    // moments, legend lore, etc", "Its like a set"): title seasons of 3 different legendary clubs (3+ PL1 titles in hogziller's Record
+    // Book, docs/cards/sets.json), a Great Owner, a Classic Legend, a Lore moment, a Classic Game and an SBSN Booth card. The last card is
+    // the third club's best title, as a holo. Cards you already have come last in the draw. 8 cards, same odds as before.
+    // 🔁 "Refill anyone who's ripped one already": a binder that opened the old one-club pack (B.legends without mix) gets one more, once.
     if (now < CARDS_XMAS) return out({ ok: false, error: 'Your Legends pack opens when the rip party starts. Slip will turn it on live.' });
     if (now >= CARDS_XMAS_END) return out({ ok: false, error: 'The Christmas Edition ran from Christmas Eve to New Year\'s Day. See you next season!' });
-    if (B.legends) return out({ ok: false, error: 'You already ripped your Legends pack.' });
+    if (B.legends && (B.legends.mix || B.legRe)) return out({ ok: false, error: 'You already ripped your Legends pack.' });
+    const refill = !!B.legends;
     const S = await getJson('cards/sets.json'), set = (k) => (((S && S.sets) || []).find((x) => x.id === k) || {}).cards || [];
     const champs = set('champs'), owners = set('owners'), lore = set('lore'), by = {};
     champs.forEach((c) => { (by[c.club] = by[c.club] || []).push(c); });
-    const teams = Object.values(by).filter((l) => l.length >= 3); if (!teams.length) return out({ ok: false, error: 'Couldn\'t read the Legends sets. Try again in a minute.' });
+    const teams = Object.values(by).filter((l) => l.length >= 3); if (teams.length < 3) return out({ ok: false, error: 'Couldn\'t read the Legends sets. Try again in a minute.' });
     const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296, shuf = (a) => a.map((x) => [rnd(), x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
-    const T = teams[Math.floor(rnd() * teams.length)], ct = T[0].club, cn = T[0].name;
-    const best = T.slice().sort((a, b) => (b.tag === 'Dynasty') - (a.tag === 'Dynasty') || (b.rare === 'gold') - (a.rare === 'gold') || b.season - a.season)[0];
-    const at = new Date(now).toISOString(), L = (c, setName, par) => ({ kind: 'leg', set: setName, no: c.no, id: c.no, n: c.name, line: c.line || '', tag: c.tag || '', img: c.img || '', when: c.when || (c.season ? 'Season ' + c.season : ''), owner: c.owner || '', rare: c.rare || 'base', par, ed: 'legends', club: { t: c.club || 0, n: c.clubName || (c.club ? cn : 'SmallBall'), st: 0 }, at });
-    const pack = shuf(T.filter((c) => c !== best)).slice(0, 4).map((c) => L(c, 'PL1 Champions', ''));
-    const own = owners.find((o) => String(o.club) === String(ct)); if (own) pack.push(L(own, 'All-time Great Owners', own.rare === 'gold' ? 'gold' : ''));
-    if (lore.length) pack.push(L(lore[Math.floor(rnd() * lore.length)], 'SmallBall Lore', ''));
-    const booth = set('booth'); if (booth.length) { const c = booth[Math.floor(rnd() * booth.length)]; pack.push(L(c, 'SBSN Booth', c.rare === 'gold' ? 'gold' : '')); }
+    const have = new Set((B.cards || []).map((c) => String(c.no || c.id))), fresh = (L) => shuf(L).sort((x, y) => have.has(String(x.no)) - have.has(String(y.no)));   // new to you first
+    const T3 = shuf(teams).slice(0, 3), pick1 = (L) => fresh(L)[0];
+    const best = T3[2].slice().sort((a, b) => (b.tag === 'Dynasty') - (a.tag === 'Dynasty') || (b.rare === 'gold') - (a.rare === 'gold') || b.season - a.season)[0];
+    const ct = best.club, cn = best.name;
+    const at = new Date(now).toISOString(), L = (c, setName, par) => ({ kind: 'leg', set: setName, no: c.no, id: c.no, n: c.name, line: c.line || '', tag: c.tag || '', img: c.img || '', when: c.when || (c.season ? 'Season ' + c.season : ''), owner: c.owner || '', rare: c.rare || 'base', par, ed: 'legends', club: { t: c.club || 0, n: c.clubName || (setName === 'PL1 Champions' ? c.name : 'SmallBall'), st: 0 }, at, ...(c.game ? { game: c.game } : {}), ...(c.drama ? { drama: c.drama } : {}) });
+    const pack = [pick1(T3[0]), pick1(T3[1])].map((c) => L(c, 'PL1 Champions', ''));
+    const gold = (c) => (c.rare === 'gold' ? 'gold' : '');
+    const own = pick1(owners); if (own) pack.push(L(own, 'All-time Great Owners', gold(own)));
+    const cl = pick1(set('classic')); if (cl) pack.push(L(cl, 'Classic Legends', gold(cl)));
+    if (lore.length) { const c = pick1(lore); pack.push(L(c, 'SmallBall Lore', gold(c))); }
+    const cg = pick1(set('classics')); if (cg) pack.push(L(cg, 'Classic Games', gold(cg)));
+    const booth = set('booth'); if (booth.length) { const c = pick1(booth); pack.push(L(c, 'SBSN Booth', gold(c))); }
     pack.push(L(best, 'PL1 Champions', 'holo'));
     { // 🌭 a shot at the 1 of 1 (replaces the booth card), asked in the same Tournament Central call as the serials
       const wantG = rnd() < CARDS_GLIZZY_P, asks = [{ k: 'mint:' + CARDS_SEASON, n: pack.length }]; if (wantG) asks.push({ k: 'glizzy:' + CARDS_SEASON, n: 1, max: 1 });
       const got = await takeMany(asks); if (wantG && got[1] && booth.length) { pack.splice(pack.length - 2, 1, Object.assign({}, CARDS_GLIZZY, { ed: 'hill', club: { t: 0, n: 'SmallBall', st: 0 }, at, mint: got[0] + pack.length - 2 })); B.glizzy = now; }
       pack.forEach((c, i) => { c.mint = got[0] + i; }); }
-    await cardsPlace(kv, id, B, pack, now); B.cards.push(...pack); B.legends = { t: ct, n: cn, at: now }; await save(); await reg(pack, 'legends:' + ct);
-    return out(Object.assign({ ok: true, pack, team: { t: ct, n: cn, titles: T.length }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
+    await cardsPlace(kv, id, B, pack, now); B.cards.push(...pack); if (refill) B.legRe = { at: now, was: B.legends }; B.legends = { t: ct, n: 'Legends mix', at: now, mix: 1 }; await save(); await reg(pack, 'legends:' + (refill ? 'refill' : 'mix'));
+    return out(Object.assign({ ok: true, pack, team: { t: ct, n: 'Legends mix', mix: 1, refill: refill ? 1 : 0 }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
   }
   if (String(b.do) === 'season') {
     const S = CARDS_SPK.s; B.spk = B.spk || {};

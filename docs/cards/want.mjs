@@ -36,13 +36,13 @@ export function ways(m, now, sets) {
     if (no === "SB-HS") return { L, note: "It's the thank-you card for buying a Hawt Dog on SBSN during the rip party. Otherwise, a trade is the way." };
     if (k === "CH") {
       if (S("champs").filter((x) => String(x.club) === String(c.club || t)).length < 3) return { L, note: "It isn't in any pack yet. Only clubs with 3 or more PL1 titles are in the Legends packs." };
-      if (xmas) add("🏆 Legends pack", "Everybody gets one, through New Year's Day. The team inside is a surprise, so it takes some luck.", rip, "Go to my packs"); return { L, gone: !xmas };
+      if (xmas) add("🏆 Legends pack", "Everybody gets one, through New Year's Day. It has champion seasons of 3 legendary clubs, so it takes some luck.", rip, "Go to my packs"); return { L, gone: !xmas };
     }
     if (k === "TD" || k === "DU") { if (k === "TD" && /Hill King/.test(tags)) { add("⛰ Hill pack", "Hill packs carry one Hill King card. You get a pack when your club is on the Hill or the Farm.", rip, "Go to my packs"); return { L }; } return { L, note: "It isn't in any pack yet." }; }
     if (["LR", "SB", "GO", "CL", "CG"].includes(k)) {
       if (xmas) add("🎄 Christmas packs", "Each one has 3 special cards, and this can be one of them. Through New Year's Day.", rip, "Go to my packs");
       add("🗂 Career packs", "Each one has 3 special cards too. You can rip up to 10 a day.", HOME + "open/#career", "Pick a Career pack");
-      if (xmas && ["LR", "SB", "GO"].includes(k)) add("🏆 Legends pack", k === "GO" ? "It comes with the owner's old club, if that's the team you get." : `It has one ${k === "LR" ? "Lore" : "SBSN Booth"} card inside.`, rip, "Go to my packs");
+      if (xmas) add("🏆 Legends pack", `It has one ${{ LR: "Lore", SB: "SBSN Booth", GO: "Great Owner", CL: "Classic Legend", CG: "Classic Game" }[k]} card inside. Everybody gets one pack.`, rip, "Go to my packs");
       if (k === "CG" && /Hill|Farm/.test(tags)) add("⛰ Hill pack", "It carries one Hill or Farm classic. You get a pack when your club is on the Hill or the Farm.", rip, "Go to my packs");
       if (xmas && (k === "SB" || (c.rare || m.rare) === "gold")) add("🎁 Free cards", "It can turn up in the free cards on the Rip Dashboard. First to claim it gets it.", "https://smallball.club/rips/#free", "See the free cards");
       return { L };

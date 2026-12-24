@@ -25,6 +25,10 @@
   [["Hit", "hit"], ["Catch", "catch"], ["Pitch", "pitch"], ["Throw", "throw"], ["Run", "run"], ["Steal", "steal"], ["Mitt", "mitt"], ["Game", "inning"]].forEach(function (x, i) {
     var a = document.createElement("a"), m = document.createElement("i"); a.href = "../hit/?game=" + x[1]; m.style.backgroundPositionY = -56 * i + "px"; m.style.animationDelay = -i * .13 + "s"; a.append(m, x[0]); a.addEventListener("click", keep); $("games").append(a);
   });
+  // SmallBall Derby: the best move of each sport. Not there if a grown-up turned it off (same rule as the Derby page)
+  var P = (get("hit-par") || {}).games; if (!P || ("derby" in P ? P.derby : Object.keys(P).every(function (k) { return P[k]; }))) {
+    var d = document.createElement("a"), t = document.createElement("b"), s = document.createElement("span"); d.href = "../derby/"; d.className = "derby"; t.textContent = "New: Soccer!"; s.textContent = "Kick it past the goalie. Curve your finger and the ball curves too."; d.append(t, s); d.addEventListener("click", keep); $("games").append(d);
+  }
   // the name goes on their own player in the games, unless they already made one
   var me = get("hit-me"); if (me && me.n) $("namer").hidden = true;
   function keep() { var n = $("kid").value.replace(/\s+/g, " ").trim(); if (!n || (me && me.n)) return; put("hit-me", { id: "me", me: 1, n: n, hat: 249, uni: 56, L: 0, skin: 1 }); put("hit-man", "me"); }
