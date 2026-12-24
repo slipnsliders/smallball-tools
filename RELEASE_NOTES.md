@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🧝 **The SmallBall elves mixed up the packs! (website):** your own Christmas pack still has 12 cards, but 3 of your men went to 3 other owners, and you got one of theirs from each. Open 🧩 My team on the trade page to see who has your men, and ask for a straight swap in one tap. Or keep them! The page also shows who else holds your men's cards. You can now ask for any card, even one that isn't up for trade, unless its owner switched that off. smallball.club/cards/trade/#team
 - 🎄 **The Card Ripping Party starts live (website):** Christmas packs no longer open at a set time. Slip turns the party on live, and the cards page, the Rip page and the SBSN Live Companion switch over by themselves.
 - 🏋️ **$10 Deluxe Trainers, today's heads-up (website):** SmallBall's flash sale runs until Thu, Dec 24, 6:11 PM Eastern. The donate page and a small card on smallball.club say so and show how to give one to an owner who needs it. It all goes away by itself when the sale ends. smallball.club/cards/gifts/
 - 📧 **Phone only means phone only (Tournament Central 4.49):** if you turned off all emails in SB Alerts, the Lockout League stops emailing you too. Your phone alerts carry on. smallball.club/alerts/
