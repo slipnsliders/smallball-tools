@@ -3273,12 +3273,14 @@ async function historyRoute(req, env) {
 // super user approves it, and originals are never public. Anything flagged (real names, contact details, ticket codes, claims
 // about someone, people we have lost, crude or unread things) can only be opened and approved by Slip.
 // KV: tl:d:<id> an upload not sent yet (2 days) · tl:n:<id> one item, with { st, at, dn } as key metadata · tl:pub the public list
-//     tl:votes { id: [six eras] } · tl:su super users [{ eh, n, at }] (only a hash of the address) · tl:cnt { eh: { n, c } } · tl:log
+//     tl:there { id: how many people tapped "I was there" } · tl:votes { id: [six eras] } · tl:su super users [{ eh, n, at }] (only a hash of the address) · tl:cnt { eh: { n, c } } · tl:log
 // R2 (CLIPVIDS): tl/<id> the original · tl/<id>.txt its words · tl/<id>.pub.txt the blacked-out words people may read
-//   GET  /timeline                     { items, votes }      GET /timeline/f/<id>[?t=1]   an approved picture or video, or its words
+//   GET  /timeline                     { items, votes, there }      GET /timeline/f/<id>[?t=1]   an approved picture or video, or its words
 //   POST /timeline/up?n=<file name>    body = the file → { id, tok, m }
 //   POST /timeline { do: 'sort', id, tok, text }   Claude's guess: { g: { k, title, text, date, sure, why, found, flags } }
 //   POST /timeline { do: 'send', id?, tok?, k, title, text, date, by, on?, email?, ek? }   · { do: 'vote', id, e } · { do: 'down', id, why }
+//     by is optional: with none, the item shows as from "a SmallBaller". With on and a name but no words, it is a name on "I was there" (k 'there')
+//   POST /timeline { do: 'there', id }   one tap on "I was there": counted once a person, no name, nothing to approve
 //   POST /timeline { do: 'me', email, ek }   how many approved, and whether this is a super user
 //   With { key } (Slip) or { email, ek } (super user): do 'all' · 'ok' · 'no' · 'file' · 'words'. Slip only: 'undo' · 'super' · 'unsuper' · 'keep'
 const TL_ERAS = 6, TL_KINDS = ['memory', 'picture', 'page', 'doc', 'video'], TL_NEED = 10;   // same six eras as docs/lore/timeline.js
@@ -3317,7 +3319,7 @@ function tlFlag(flags, words, hide) {
   if ((hide || []).length && !has(['name', 'contact', 'code'])) F.push({ kind: 'other', note: 'Something in it should be blacked out' });
   return F.filter((f, i, L) => L.findIndex((z) => z.kind === f.kind && z.note === f.note) === i);
 }
-const tlPub = (r) => ({ id: r.id, k: r.k, title: r.title, date: r.date, y: r.y || 0, text: r.text, by: histName(r.by), ok: r.ok, on: r.on, m: r.m === 'img' || r.m === 'vid' ? r.m : undefined, p: r.full ? 1 : undefined });
+const tlPub = (r) => ({ id: r.id, k: r.k, title: r.title, date: r.date, y: r.y || 0, text: r.text, by: r.by ? histName(r.by) : '', ok: r.ok, on: r.on, m: r.m === 'img' || r.m === 'vid' ? r.m : undefined, p: r.full ? 1 : undefined });
 function tlYear(s) {   // "June 14, 2008" → 2008.46; 0 when no year from 1999 on is in it
   const t = String(s || '').toLowerCase(), y = Number((/\b(?:19|20)\d\d\b/.exec(t) || [])[0]) || 0; if (y < 1999 || y > new Date().getUTCFullYear()) return 0;
   const m = TL_MONTHS.findIndex((x) => new RegExp('\\b' + x).test(t)), num = /\b(\d{1,2})[/-]\d{1,2}[/-](?:19|20)\d\d\b/.exec(t), se = { winter: 0.05, spring: 0.3, summer: 0.55, fall: 0.8, autumn: 0.8 }, k = Object.keys(se).find((x) => t.includes(x));
@@ -3361,7 +3363,7 @@ async function timelineRoute(req, env, ctx, url) {
   const save = (r) => kv.put('tl:n:' + r.id, JSON.stringify(r), { metadata: { st: r.st, at: r.at, dn: r.dn ? 1 : 0 } });
   // ---- what everybody can see ----
   if (req.method === 'GET' || req.method === 'HEAD') {
-    if (url.pathname === '/timeline') { const [items, votes] = await Promise.all([json('tl:pub', []), json('tl:votes', {})]); return out({ ok: true, items, votes: Object.fromEntries(items.filter((x) => votes[x.id]).map((x) => [x.id, votes[x.id]])) }, 200, { 'cache-control': 'public, max-age=30' }); }
+    if (url.pathname === '/timeline') { const [items, votes, there] = await Promise.all([json('tl:pub', []), json('tl:votes', {}), json('tl:there', {})]); return out({ ok: true, items, there, votes: Object.fromEntries(items.filter((x) => votes[x.id]).map((x) => [x.id, votes[x.id]])) }, 200, { 'cache-control': 'public, max-age=30' }); }
     const none = () => new Response('Not found', { status: 404, headers: LOGO_CORS }), id = url.pathname.startsWith('/timeline/f/') ? cleanId(url.pathname.slice(12)) : '', x = id && (await json('tl:pub', [])).find((y) => y.id === id), words = url.searchParams.get('t') === '1';
     if (!x || !R2 || (words ? !x.p : !x.m)) return none();
     const obj = await R2.get('tl/' + id + (words ? '.pub.txt' : ''), words ? undefined : { range: req.headers }); if (!obj) return none();
@@ -3407,18 +3409,25 @@ async function timelineRoute(req, env, ctx, url) {
     if (String(o.hp || '')) return out({ ok: true });   // a form robot filled the hidden box
     const by = tlLine(o.by, 40), text = tlText(o.text, 1500), date = tlLine(o.date, 40), on = cleanId(o.on); let title = tlLine(o.title, 80), d = null;
     if (o.id) { d = await json('tl:d:' + id, null); if (!d || !d.tok || d.tok !== o.tok) return out({ error: 'That upload ran out. Pick the file again.' }, 404); }
-    if (by.length < 2) return out({ error: 'Add your forum name, so people know who this is from.' }, 400);
-    if (!d && text.length < 3) return out({ error: 'Write a little more first.' }, 400);
+    const there = !d && !!on && !text;   // only a name, to go on "I was there"
+    if (there && by.length < 2) return out({ error: 'Add your forum name, or write what you remember.' }, 400);
+    if (!d && !there && text.length < 3) return out({ error: 'Write a little more first.' }, 400);
     if (d && !title) return out({ error: 'Give it a short title.' }, 400);
     if (!(await clanLimit(env, req, 'tlsend', 20))) return slow();
     if (!title && !on) title = text.length > 60 ? text.slice(0, 57).replace(/\s+\S*$/, '') + '…' : text.split('\n')[0];
-    const eh = await mailed(), g = (d && d.g) || null, chk = await tlAsk(env, kv, 'check', TL_CHECKS, [{ type: 'text', text: `<material>\n${title}\n${text}\nWhen: ${date}\nSent by: ${by}\n</material>\nA person typed this${d ? ' to go with a file' : on ? ' as a note on "' + tlLine(o.ot, 80) + '"' : ' as their own memory'}. Sort it and flag anything private. Their own forum name is fine. Today is ${new Date(now).toISOString().slice(0, 10)}.` }]);
-    const same = g && g.date && g.date === date, r = { id: d ? d.id : now.toString(36) + rand(5), at: now, st: 'new', k: TL_KINDS.includes(o.k) ? o.k : 'memory', title, text, date, by, eh, on: on || undefined, ot: on ? tlLine(o.ot, 80) : undefined,
+    const eh = await mailed(), g = (d && d.g) || null, chk = there ? { flags: [] } : await tlAsk(env, kv, 'check', TL_CHECKS, [{ type: 'text', text: `<material>\n${title}\n${text}\nWhen: ${date}\nSent by: ${by || 'no name given'}\n</material>\nA person typed this${d ? ' to go with a file' : on ? ' as a note on "' + tlLine(o.ot, 80) + '"' : ' as their own memory'}. Sort it and flag anything private. Their own forum name is fine. Today is ${new Date(now).toISOString().slice(0, 10)}.` }]);
+    const same = g && g.date && g.date === date, r = { id: d ? d.id : now.toString(36) + rand(5), at: now, st: 'new', k: there ? 'there' : TL_KINDS.includes(o.k) ? o.k : 'memory', title, text, date, by, eh, on: on || undefined, ot: on ? tlLine(o.ot, 80) : undefined,
       y: on ? 0 : same ? g.y : tlYear(date) || (chk && date ? chk.y : 0), sure: same ? g.sure : tlYear(date) ? 'said' : 'none', why: same ? g.why : '', found: g ? g.found : '', hide: g ? g.hide : [], flags: (g ? g.flags : d ? [{ kind: 'other', note: 'Sent before Claude read it' }] : []).concat(chk ? chk.flags : [{ kind: 'other', note: 'Claude could not check the words' }]) };
     if (d) Object.assign(r, { m: d.m, type: d.type, name: d.name, w: d.w || 0 });
     r.flags = tlFlag(r.flags, title + ' ' + text + ' ' + by, r.hide); await save(r); if (d) await kv.delete('tl:d:' + d.id);
     if (env.FEEDBACK_CHANNEL && env.BOT_TOKEN && !(await kv.get('tl:ping'))) { await kv.put('tl:ping', '1', { expirationTtl: 3600 });
       ctx.waitUntil(fetch(`${API}/channels/${env.FEEDBACK_CHANNEL}/messages`, { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN }, body: JSON.stringify({ content: '🧵 Something new is waiting for the SmallBall timeline: <https://smallball.club/lore/review/>', allowed_mentions: { parse: [] } }) }).catch(() => {})); }
+    return out({ ok: true });
+  }
+  if (o.do === 'there') {
+    if (!id) return out({ error: 'Not found.' }, 404);
+    const seen = 'tl:td:' + id + ':' + (await sha('tl|' + (req.headers.get('cf-connecting-ip') || 'x'))).slice(0, 16), T = await json('tl:there', {});
+    if ((T[id] || Object.keys(T).length < 1000) && !(await kv.get(seen)) && (await clanLimit(env, req, 'tlthere', 60))) { T[id] = (Number(T[id]) || 0) + 1; await kv.put(seen, '1', { expirationTtl: 180 * 86400 }); await kv.put('tl:there', JSON.stringify(T)).catch(() => {}); }
     return out({ ok: true });
   }
   if (o.do === 'vote') {
@@ -3438,15 +3447,15 @@ async function timelineRoute(req, env, ctx, url) {
   else if (o.email) { const eh = await mailed(); if (!eh) return out({ error: 'Your email sign-in ran out. Get a new code.', gone: true }, 403);
     const s = su.find((x) => x.eh === eh), c = (await json('tl:cnt', {}))[eh]; if (o.do === 'me') return out({ ok: true, n: c ? c.c : 0, need: TL_NEED, su: !!s }); if (s) me = { eh, n: histName(s.n) }; }
   if (!me) return out({ error: 'This page is for Slip and the timeline\'s super users.' }, 403);
-  const boss = !!me.boss, own = (r) => !boss && ((r.eh && r.eh === me.eh) || tlLine(r.by, 40).toLowerCase() === tlLine((su.find((x) => x.eh === me.eh) || {}).n, 40).toLowerCase()), locked = (r) => !boss && (own(r) || r.flags.length > 0 || !!r.dn);
+  const boss = !!me.boss, own = (r) => !boss && ((r.eh && r.eh === me.eh) || (!!r.by && tlLine(r.by, 40).toLowerCase() === tlLine((su.find((x) => x.eh === me.eh) || {}).n, 40).toLowerCase())), locked = (r) => !boss && (own(r) || r.flags.length > 0 || !!r.dn);
   const hides = (r) => { const L = Array.isArray(o.hide) ? o.hide.slice(0, 200).map((x) => tlLine(x, 200)).filter(Boolean) : null; return !L ? r.hide || [] : boss ? L : [...new Set((r.hide || []).concat(L))]; };   // a super user can black out more, never less
   const log = async (what, r) => { const L = await json('tl:log', []); L.unshift({ who: me.n, what, id: r.id, title: r.title || r.ot || '', at: now }); await kv.put('tl:log', JSON.stringify(L.slice(0, 200))); };
-  const count = async (r, n) => { if (!r.eh) return; const C = await json('tl:cnt', {}), c = C[r.eh] || { c: 0 }; c.c = Math.max(0, c.c + n); c.n = r.by; C[r.eh] = c; await kv.put('tl:cnt', JSON.stringify(C)); };
+  const count = async (r, n) => { if (!r.eh || r.k === 'there') return; const C = await json('tl:cnt', {}), c = C[r.eh] || { c: 0 }; c.c = Math.max(0, c.c + n); c.n = r.by || c.n || 'A SmallBaller'; C[r.eh] = c; await kv.put('tl:cnt', JSON.stringify(C)); };
   const unpub = async (i) => { const P = await json('tl:pub', []); if (P.some((x) => x.id === i)) await kv.put('tl:pub', JSON.stringify(P.filter((x) => x.id !== i))); if (R2) await R2.delete('tl/' + i + '.pub.txt'); };
   if (o.do === 'all') {
     const K = []; let cursor; do { const l = await kv.list({ prefix: 'tl:n:', cursor }); K.push(...l.keys); cursor = l.list_complete ? null : l.cursor; } while (cursor);
     const L = (await Promise.all(K.filter((k) => k.metadata && (k.metadata.st === 'new' || k.metadata.dn)).slice(0, 150).map((k) => json(k.name, null)))).filter(Boolean).sort((a, b) => (b.dn ? 1 : 0) - (a.dn ? 1 : 0) || a.at - b.at);
-    const open = L.filter((r) => !locked(r)).map((r) => ({ ...r, eh: undefined, hide: r.hide || [], by: histName(r.by) }));
+    const open = L.filter((r) => !locked(r)).map((r) => ({ ...r, eh: undefined, hide: r.hide || [], by: r.by ? histName(r.by) : '' }));
     if (!boss) return out({ ok: true, me: me.n, items: open, held: L.filter((r) => !own(r) && locked(r)).length, mine: L.filter(own).length });
     if (R2) ctx.waitUntil(tlTidy(kv, R2, K, now)); const [C, P, V] = await Promise.all([json('tl:cnt', {}), json('tl:pub', []), json('tl:votes', {})]);
     return out({ ok: true, me: me.n, boss: true, items: open, log: (await json('tl:log', [])).slice(0, 40), su: su.map((s) => ({ eh: s.eh, n: s.n })), float: P.filter((x) => !x.y && !x.on).map((x) => ({ id: x.id, title: x.title, v: V[x.id] || [] })), cand: Object.entries(C).filter(([eh, c]) => c.c >= TL_NEED && !su.some((s) => s.eh === eh)).map(([eh, c]) => ({ eh, n: c.n, c: c.c })) });
@@ -3462,7 +3471,7 @@ async function timelineRoute(req, env, ctx, url) {
   if (o.do === 'words') { const f = R2 && r.w && (await R2.get('tl/' + id + '.txt')); if (!f) return out({ error: 'No words to show for this one.' }, 404); return out({ ok: true, t: tlHide(await f.text(), hides(r)) }); }
   if (o.do === 'ok') {
     const was = r.st; ['title', 'date', 'by'].forEach((k) => { if (o[k] != null) { const v = tlLine(o[k], { title: 80, date: 40, by: 40 }[k]); if (k === 'date' && v !== r.date) r.y = r.on ? 0 : tlYear(v); r[k] = v; } });
-    if (o.text != null) r.text = tlText(o.text, 1500); r.hide = hides(r); if (!r.on && !r.title) return out({ error: 'Give it a title first.' }, 400);
+    if (o.text != null) r.text = tlText(o.text, 1500); r.hide = hides(r); if (!r.on && !r.title) return out({ error: 'Give it a title first.' }, 400); if (r.k === 'there' && !r.by) return out({ error: 'This one is only a name, so it needs one.' }, 400);
     r.full = !!(o.full && r.w); if (r.full) { const f = await R2.get('tl/' + id + '.txt'); if (!f) return out({ error: 'The words are gone.' }, 404); await R2.put('tl/' + id + '.pub.txt', tlHide(await f.text(), r.hide), { httpMetadata: { contentType: 'text/plain; charset=utf-8' } }); } else if (R2) await R2.delete('tl/' + id + '.pub.txt');
     r.st = 'ok'; r.ok = me.n; r.okAt = r.okAt || now; delete r.dn; await save(r);
     const P = (await json('tl:pub', [])).filter((x) => x.id !== id); P.push(tlPub(r));

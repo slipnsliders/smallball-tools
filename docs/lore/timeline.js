@@ -12,7 +12,10 @@ const ERAS=[
  ["He's back",2007,2008,'#94202d','One Thursday morning in August, everybody runs for the chat room.'],
  ['The clan years',2009,2015,'#175c4a','Clan wars, big talk, black uniforms and a bus.'],
  ['Lights out, lights on',2016,9999,'#2452a0','The game goes dark in 2019. In November 2026 it comes back.']];
-const ASK=['What was your first club called?',null,null,'Hardly anything from 2008. What happened that year?','Almost nothing from 2012 to 2015. Were you still playing?','The Discord years are nearly blank. Were you there?'];
+// One question a year, about that year. Never one that asks about the people we have lost.
+const ASK={1999:'Did you find SmallBall on RealArcade? How did it go?',2001:'Did you play in one of the first seasons?',2002:'What made you sign up?',2003:'Who else started in 2003? What was your first club called?',
+ 2004:'What do you remember about Season 100?',2006:'Where were you when the forums closed?',2007:'Were you in the chat room that morning?',2009:'Did your clan ever go to war?',2010:'What was the best game you ever played?',
+ 2012:'Which clan were you in?',2015:'Were you still playing in 2015?',2019:'What was your last game before the lights went out?',2021:'What kept you around?',2026:'How did you hear SmallBall was back?'};
 const KIND={memory:'Memory',picture:'Picture',page:'Forum page',doc:'Document',video:'Video'};
 const $=i=>document.getElementById(i);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -21,8 +24,11 @@ const link=(c,x,h)=>{const a=el('a',c,x);a.href=h;return a};
 const eraOf=y=>Math.max(0,ERAS.findIndex(r=>Math.floor(y)<=r[2]));
 const post=o=>fetch(BOT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o)}).then(r=>r.json()).catch(()=>({error:'The timeline did not answer. Try again in a minute.'}));
 const mine=(()=>{const K='sb-tl-votes';let v={};try{v=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){}return{get:i=>v[i],set(i,x){v[i]=x;try{localStorage.setItem(K,JSON.stringify(v))}catch(e){}}}})();
-const NAME='sb-tl-name',myName=v=>{try{if(v)localStorage.setItem(NAME,v);return localStorage.getItem(NAME)||''}catch(e){return ''}};
-let ours=[],theirs=[],votes={},on=false,kind='all',term='';
+const been=(()=>{const K='sb-tl-there';let v={};try{v=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){}return{has:i=>!!v[i],add(i){v[i]=1;try{localStorage.setItem(K,JSON.stringify(v))}catch(e){}}}})();
+const NAME='sb-tl-name',myName=v=>{try{if(v!=null)localStorage.setItem(NAME,v);return localStorage.getItem(NAME)||''}catch(e){return ''}};
+// A signed-in sender (add/ keeps the email code) gets credit toward becoming a super user
+const me=()=>{const m=typeof mailKeep!=='undefined'&&mailKeep.get();return m?{email:m.e,ek:m.k}:{}};
+let ours=[],theirs=[],votes={},there={},on=false,kind='all',term='';
 
 // Old Lore addresses that people have saved or shared
 const old=location.hash.slice(1);
@@ -41,36 +47,69 @@ async function words(x,b){   // the approved, blacked-out text of a saved page o
   if(b.nextTl){b.nextTl.remove();b.nextTl=null;b.textContent='Read the page';return}
   b.disabled=true;let t='';try{const r=await fetch(BOT+'/f/'+x.id+'?t=1');if(r.ok)t=await r.text()}catch(e){}
   b.disabled=false;const d=el('div','tl-page',t||'That page did not load. Try again in a minute.');d.tabIndex=0;b.closest('.tl-card').append(d);b.nextTl=d;b.textContent='Close the page'}
-function remember(x,b){
-  const f=el('form','tl-form'),id='r-'+x.id,say=el('p','tl-say');say.setAttribute('role','status');
-  const l1=el('label','','What do you remember about it?');l1.htmlFor=id;const t=el('textarea','tl-in');t.id=id;t.rows=2;t.maxLength=600;t.required=true;
-  const l2=el('label','','Your forum name');l2.htmlFor=id+'n';const n=el('input','tl-in');n.id=id+'n';n.maxLength=40;n.required=true;n.value=myName();
-  const go=el('button','go tl-sm','Send it');go.style.marginTop='10px';f.append(l1,t,l2,n,go,say);b.replaceWith(f);t.focus();
-  f.addEventListener('submit',async e=>{e.preventDefault();go.disabled=true;say.textContent='Sending…';myName(n.value.trim());
-    const r=await post({do:'send',k:'memory',on:x.id,ot:x.title,title:'',text:t.value,by:n.value,date:x.date});
+// ---- joining in, right on the line ----
+const field=(f,id,label,node,v)=>{const l=el('label','',label);l.htmlFor=node.id=id;node.className='tl-in';if(v)node.value=v;f.append(l,node);return node};
+const nameBox=(f,id)=>{const n=field(f,id,'Your forum name, if you want it shown',el('input'),myName());n.maxLength=40;n.autocomplete='nickname';return n};
+const status=()=>{const p=el('p','tl-say');p.setAttribute('role','status');return p};
+function was(x,b){   // one tap counts; a name or a few words are up to them
+  if(!been.has(x.id)){been.add(x.id);post({do:'there',id:x.id})}
+  b.textContent='✓ You were there';b.setAttribute('aria-pressed','true');const c=b.closest('.tl-card');if(c.querySelector('.tl-form'))return;
+  const f=el('form','tl-form'),say=status(),n=nameBox(f,'n-'+x.id),t=field(f,'r-'+x.id,'What do you remember? Only if you like.',el('textarea'));t.rows=2;t.maxLength=600;
+  const go=el('button','go tl-sm','Send it'),r=el('div','tl-row');r.append(go,btn('','No thanks',()=>f.remove()));f.append(r,say);c.append(f);
+  f.addEventListener('submit',async e=>{e.preventDefault();if(n.value.trim().length<2&&t.value.trim().length<3){say.textContent='Add your name or a few words first.';return}
+    go.disabled=true;say.textContent='Sending…';myName(n.value.trim());
+    const r=await post({do:'send',k:'memory',on:x.id,ot:x.title,title:'',text:t.value,by:n.value,date:x.date,...me()});
     if(r.ok)f.replaceChildren(el('p','tl-say','Thanks! It shows here once someone checks it.'));else{go.disabled=false;say.textContent=r.error||'That did not work. Try again.'}})}
+let made=0;
+function invite(ask,when){   // a question and one line to type in; tapping it opens the rest, with the year filled in
+  const w=el('div','tl-ask');w.append(el('p','',ask),btn('tl-type','Type what you remember…',b=>{b.replaceWith(join(when));w.querySelector('textarea').focus()}));return w}
+function join(when){
+  const id='j'+(++made),f=el('form','tl-card tl-form tl-join'),say=status(),t=field(f,id+'t','What do you remember?',el('textarea'));t.rows=3;t.maxLength=1500;
+  const pic=el('div','tl-pic'),pick=el('input'),pl=el('label','tl-add','＋ Add a picture');pick.type='file';pick.accept='image/*';pick.id=id+'p';pl.htmlFor=pick.id;pic.append(pick,pl);f.append(pic);
+  const d=field(f,id+'d','When was it?',el('input'),when);d.maxLength=40;const n=nameBox(f,id+'n');
+  const go=el('button','go tl-sm','Send it in'),r=el('div','tl-row');r.append(go,link('','Other files and videos','add/'));f.append(r,say);
+  let up=null,sorted=null,shown=null;
+  pick.addEventListener('change',async()=>{const file=pick.files[0];pick.value='';if(!file)return;up=sorted=null;go.disabled=true;say.textContent='Adding your picture…';
+    try{const b=await tlPicture(file),r=await fetch(BOT+'/up?n='+encodeURIComponent(file.name.slice(0,120)),{method:'POST',body:b}).then(r=>r.json()).catch(()=>({error:'It did not go through. Check your connection and try again.'}));if(!r.ok)throw new Error(r.error);
+      up=r;sorted=post({do:'sort',id:r.id,tok:r.tok,text:''});if(shown)shown.remove();shown=el('img');shown.alt='The picture you picked';shown.src=URL.createObjectURL(b);pic.prepend(shown);pl.textContent='Pick another picture';say.textContent='Got it. Claude, an AI, reads pictures first, then a person checks them.'}
+    catch(e){say.textContent=e.message}go.disabled=false});
+  f.addEventListener('submit',async e=>{e.preventDefault();const text=t.value.trim();if(!up&&text.length<3){say.textContent='Write a few words or add a picture first.';t.focus();return}
+    go.disabled=true;say.textContent='Sending…';myName(n.value.trim());let title='';if(up&&!text){const s=await sorted;title=s.ok&&s.g.title||'A picture from '+(d.value.trim()||'the old days')}else if(up)title=text.length>60?text.slice(0,57).replace(/\s+\S*$/,'')+'…':text.split('\n')[0];
+    if(up)await sorted;const r=await post({do:'send',...(up?{id:up.id,tok:up.tok,k:'picture'}:{k:'memory'}),title,text,date:d.value,by:n.value,...me()});
+    if(!r.ok){go.disabled=false;say.textContent=r.error||'That did not work. Try again.';return}
+    const c=el('div','tl-card tl-wait');if(shown)c.append(shown);c.append(el('b','',d.value),el('p','',text),el('p','tl-say','Thanks! Only you can see this until someone checks it.'),btn('tl-txt','Add another',()=>{const j=join(when);c.replaceWith(j);j.querySelector('textarea').focus()}));f.replaceWith(c)});
+  return f}
 function down(x,b){
   const f=el('form','tl-form'),say=el('p','tl-say'),id='d-'+x.id;say.setAttribute('role','status');
   const l=el('label','','Why should it come down?');l.htmlFor=id;const t=el('input','tl-in');t.id=id;t.maxLength=300;t.required=true;
   const go=el('button','go tl-sm','Send');go.style.marginTop='10px';f.append(l,t,go,say);b.replaceWith(f);t.focus();
   f.addEventListener('submit',async e=>{e.preventDefault();go.disabled=true;const r=await post({do:'down',id:x.id,why:t.value});if(r.ok)f.replaceChildren(el('p','tl-say','Thanks. Slip will look at it.'));else{go.disabled=false;say.textContent=r.error}})}
+const who=x=>x.by||'a SmallBaller';
+function crowd(x){   // the names people asked to have on "I was there"; everybody else is "others", never a number
+  const N=[...new Map(theirs.filter(n=>n.on===x.id&&n.by).map(n=>[n.by.toLowerCase(),n.by])).values()],more=(there[x.id]||0)-N.length-(been.has(x.id)&&!N.length?1:0);
+  if(!N.length)return more>0?'Other SmallBallers were there too.':'';
+  const L=N.slice(0,12);if(more>0||N.length>12)L.push('others');return 'There for it: '+(L.length>1?L.slice(0,-1).join(', ')+' and '+L[L.length-1]:L[0])+'.'}
 function card(x){
   const com=!!x.k,c=el('article','tl-card'+(com?' c':'')),when=el('time','',x.y?x.date:'No date yet');
   if(com)media(x,c);else{const a=x.u?link('tl-art','',x.u):el('span','tl-art'),i=el('img');i.src='art/'+x.id+'.webp';i.alt='';i.loading='lazy';i.width=1120;i.height=500;i.onerror=()=>a.remove();if(x.u)a.tabIndex=-1;a.setAttribute('aria-hidden','true');a.append(i);c.append(a)}
-  if(com||!/^\d{4}$/.test(x.date))c.append(when);if(com)when.before(el('span','tl-tag','From the community'));c.append(el('h3','',x.title));if(x.text)c.append(el('p','',x.text));
-  if(com)c.append(el('small','',(KIND[x.k]||'Item')+' from '+x.by+(x.ok?'. Checked by '+x.ok+'.':'.')));
-  const N=theirs.filter(n=>n.on===x.id);if(N.length){const u=el('ul','tl-notes');N.forEach(n=>{const li=el('li','',n.text+' ');li.append(el('small','',n.by));u.append(li)});c.append(u)}
+  if(com||!/^\d{4}$/.test(x.date))c.append(when);if(com)when.before(el('span','tl-tag','From '+who(x)));const cut=com&&/…$/.test(x.title)&&(x.text||'').startsWith(x.title.slice(0,-1));if(!cut)c.append(el('h3','',x.title));if(x.text&&x.text!==x.title)c.append(el('p','',x.text));   // a title made from the words isn't said twice
+  if(com&&x.ok)c.append(el('small','',(KIND[x.k]||'Item')+' checked by '+x.ok+'.'));
+  const N=theirs.filter(n=>n.on===x.id&&n.text);if(N.length){const u=el('ul','tl-notes');N.forEach(n=>{const li=el('li','',n.text+' ');li.append(el('small','',who(n)));u.append(li)});c.append(u)}
+  const cr=crowd(x);if(cr)c.append(el('p','tl-there',cr));
   const r=el('div','tl-row');if(x.u)r.append(link('','Read the full story',x.u));if(x.p)r.append(btn('','Read the page',b=>words(x,b)));
-  if(on){r.append(btn('','I remember this too',b=>remember(x,b)));if(com)r.append(btn('','Ask to take it down',b=>down(x,b)))}
+  if(on){const h=been.has(x.id),b=btn('tl-was',h?'✓ You were there':'I was there',b=>was(x,b));b.setAttribute('aria-pressed',h);r.prepend(b);if(com)r.append(btn('','Ask to take it down',b=>down(x,b)))}
   if(r.children.length)c.append(r);return c}
 function pin(node,id){const p=el('div','tl-pin');if(id)p.id='i-'+id;p.append(node);return p}
-const hit=x=>(kind==='all'||(kind==='ours'?!x.k:x.k===kind))&&(!term||[x.title,x.text,x.date,x.by].concat(theirs.filter(n=>n.on===x.id).map(n=>n.text+' '+n.by)).join(' ').toLowerCase().includes(term));
+const hit=x=>(kind==='all'||(kind==='ours'?!x.k:x.k===kind))&&(!term||[x.title,x.text,x.date,x.by].concat(theirs.filter(n=>n.on===x.id).map(n=>(n.text||'')+' '+n.by)).join(' ').toLowerCase().includes(term));
 function draw(){
   const all=ours.concat(theirs.filter(x=>x.y&&!x.on)).filter(hit).sort((a,b)=>a.y-b.y),plain=kind==='all'&&!term,out=[];
   ERAS.forEach((r,i)=>{const L=all.filter(x=>eraOf(x.y)===i);if(!L.length&&!plain)return;
     const s=el('section','tl-era e'+(i+1)),cr=el('div','tl-crowd'),wall=el('div','tl-wall'),ww=el('div','wrap'),w=el('div','wrap'),ln=el('div','tl-line');s.id='era-'+(i+1);wall.style.backgroundColor=r[3];cr.setAttribute('aria-hidden','true');
-    ww.append(el('h2','',r[0]),el('b','',r[1]===r[2]?r[1]:r[1]+' to '+(r[2]===9999?'today':r[2])),el('p','',r[4]));wall.append(ww);let yr=0;L.forEach(x=>{const y=Math.floor(x.y);if(y!==yr)ln.append(el('h3','tl-year',yr=y));ln.append(pin(card(x),x.id))});
-    if(ASK[i]&&plain){const g=el('div','tl-gap');g.append(el('p','',ASK[i]),link('go tl-sm','Tell us','add/'));ln.append(pin(g))}
+    ww.append(el('h2','',r[0]),el('b','',r[1]===r[2]?r[1]:r[1]+' to '+(r[2]===9999?'today':r[2])),el('p','',r[4]));wall.append(ww);let none=[];
+    const open=plain&&on,blank=()=>{if(!none.length)return;const a=none[0],z=none[none.length-1],s=a===z?String(a):a+' to '+z;none=[];ln.append(el('h3','tl-year tl-none',s),pin(invite('Nothing here yet for '+s+'. Got something?',s)))};
+    for(let y=r[1];y<=Math.min(r[2],new Date().getFullYear());y++){const Y=L.filter(x=>Math.floor(x.y)===y);if(!Y.length){if(open)none.push(y);continue}
+      blank();ln.append(el('h3','tl-year',y),...Y.map(x=>pin(card(x),x.id)));if(open)ln.append(pin(invite(ASK[y]||'Were you there in '+y+'? What do you remember?',String(y))))}
+    blank();
     w.append(ln);s.append(cr,wall,w);out.push(s)});
   const F=theirs.filter(x=>!x.y&&!x.on&&hit(x));
   if(F.length){const s=el('section','tl-float'),w=el('div','wrap');s.id='when';w.append(el('h2','','When was this?'),el('p','','These have no date yet. Tap the era you think each one belongs to.'));
@@ -83,14 +122,14 @@ function kinds(){
   const K=[['all','Everything'],['ours','History']].concat(Object.keys(KIND).filter(k=>theirs.some(x=>x.k===k&&!x.on)).map(k=>[k,{memory:'Memories',picture:'Pictures',page:'Forum pages',doc:'Documents',video:'Videos'}[k]]));
   $('kinds').replaceChildren(...(K.length>2?K:[]).map(([k,t])=>{const b=btn('',t,()=>{kind=k;kinds();draw()});b.setAttribute('aria-pressed',k===kind);return b}))}
 // The runner keeps up with you down the base path: he takes a step every few pixels, and turns around when you scroll back up
-const run=el('div','tl-run');run.hidden=true;run.setAttribute('aria-hidden','true');document.body.append(run);let was=scrollY,back=0,due=0;
-function step(){due=0;mark();const mid=innerHeight/2,ln=[...document.querySelectorAll('.tl-line')].find(l=>{const r=l.getBoundingClientRect();return r.top<mid-10&&r.bottom>mid+30});run.hidden=!ln;if(scrollY!==was)back=scrollY<was?1:0;was=scrollY;if(!ln)return;
+const run=el('div','tl-run');run.hidden=true;run.setAttribute('aria-hidden','true');document.body.append(run);let last=scrollY,back=0,due=0;
+function step(){due=0;mark();const mid=innerHeight/2,ln=[...document.querySelectorAll('.tl-line')].find(l=>{const r=l.getBoundingClientRect();return r.top<mid-10&&r.bottom>mid+30});run.hidden=!ln;if(scrollY!==last)back=scrollY<last?1:0;last=scrollY;if(!ln)return;
   const r=ln.getBoundingClientRect(),s=run.offsetWidth;run.style.left=(r.left+(innerWidth>760?36:8))+'px';run.style.backgroundPosition=-(Math.floor(Math.abs(scrollY)/11)%15)*s+'px '+-back*s+'px'}
 const tick=()=>{if(!due)due=requestAnimationFrame(step)};addEventListener('scroll',tick,{passive:true});addEventListener('resize',tick);
 const jump=()=>{const t=/^#(era-\d|i-[\w-]+|when)$/.test(location.hash)&&$(location.hash.slice(1));if(t)t.scrollIntoView()};
 $('q').addEventListener('input',()=>{term=$('q').value.trim().toLowerCase();draw()});
 const com=fetch(BOT).then(r=>r.ok?r.json():null).catch(()=>null);
 fetch('timeline.json').then(r=>r.json()).then(d=>{ours=d;$('look').hidden=false;draw();jump();
-  com.then(o=>{if(!o||!o.ok||!Array.isArray(o.items))return;on=true;theirs=o.items;votes=o.votes||{};const y=scrollY;kinds();draw();if(y>200&&!location.hash)scrollTo(0,y);else jump()})})
+  com.then(o=>{if(!o||!o.ok||!Array.isArray(o.items))return;on=true;theirs=o.items;votes=o.votes||{};there=o.there||{};const y=scrollY;kinds();draw();if(y>200&&!location.hash)scrollTo(0,y);else jump()})})
  .catch(()=>$('eras').replaceChildren(el('p','wrap tl-load',"The timeline didn't load. Refresh to try again.")));
 }
