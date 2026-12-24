@@ -43,7 +43,7 @@
 "name": "Greek Wizard",
 "aka": "GW",
 "type": "community",
-"era": "2002–2007",
+"era": "2002–2010",
 "bio": "Member #1 of the original forums and the man who ran them. Kept the community alive when the game wasn't, matched the IPs when Commish came back, and owned the Montreal Canadiens Hall of Famers. Signature: 11 time PL1 Champion.",
 "quote": "The game might not be able to be saved, but the community can be.",
 "links": [
@@ -66,6 +66,14 @@
 [
 "WE are SmallBall!",
 "we-are-smallball/"
+],
+[
+"The Rumblings",
+"rumblings/"
+],
+[
+"Road Manager",
+"road-manager/"
 ]
 ]
 },
@@ -101,6 +109,10 @@
 [
 "The Week SmallBall Came Back",
 "the-week-smallball-came-back/"
+],
+[
+"The Farewell",
+"the-farewell/"
 ]
 ]
 },
@@ -153,7 +165,7 @@
 "name": "pizzaguy",
 "aka": "PG, joelthepizzaguy",
 "type": "community",
-"era": "2003–2007",
+"era": "2003–2016",
 "bio": "Confessed to being the Commish in 2006 (he wasn't). Moderated the websites and clubs forum, saved the 2007 chat log, and wrote the Priceless line.",
 "quote": "Commish's Return to SmallBall... Priceless",
 "links": [
@@ -172,6 +184,10 @@
 [
 "The Week SmallBall Came Back",
 "the-week-smallball-came-back/"
+],
+[
+"The Farewell",
+"the-farewell/"
 ]
 ]
 },
@@ -180,7 +196,7 @@
 "name": "Beaner",
 "aka": "BeanerClaus",
 "type": "community",
-"era": "2002–2007",
+"era": "2002–2009",
 "bio": "Global Moderator and, by Greek Wizard's account, the good cop to his bad cop. Edited out Commish's real name every time it was posted, founded the SB Frog Society, gave away so much one Christmas he became BeanerClaus, and was nominated for Commissioner in 2006.",
 "quote": "Perhaps he doesn't want to be found.",
 "links": [
@@ -227,6 +243,14 @@
 [
 "The Week SmallBall Came Back",
 "the-week-smallball-came-back/"
+],
+[
+"Champions & Clans",
+"champions-and-clans/"
+],
+[
+"Strange SmallBall",
+"strange-smallball/"
 ]
 ]
 },
@@ -254,6 +278,10 @@
 [
 "Old Timers",
 "old-timers/"
+],
+[
+"Season 100",
+"season-100/"
 ]
 ]
 },
@@ -293,7 +321,7 @@
 "name": "Smith",
 "aka": "Smitty",
 "type": "community",
-"era": "2004–2007",
+"era": "2004–2010",
 "bio": "Global Moderator, XsT stalwart and Double Trouble champion. Legacy of Coops was his. Greek Wizard once expected him to take over the forums.",
 "quote": "Pure Domination this season",
 "links": [
@@ -312,15 +340,19 @@
 [
 "The Official Clan List",
 "clan-list/"
+],
+[
+"The Comeback Years",
+"comeback-years/"
 ]
 ]
 },
 {
 "id": "mlthmp",
 "name": "mlthmp",
-"aka": "Mike",
+"aka": "",
 "type": "community",
-"era": "2002–2010",
+"era": "2002–2011",
 "bio": "Global Moderator who was, in Greek Wizard's words, quiet, yet people listen. Ran the whois searches in 2006 and, by Commish's own account, made the call that helped bring him back in 2007.",
 "quote": "welcome back cman.. its good to see you again",
 "links": [
@@ -359,6 +391,18 @@
 [
 "The Week SmallBall Came Back",
 "the-week-smallball-came-back/"
+],
+[
+"The Rumblings",
+"rumblings/"
+],
+[
+"The Comeback Years",
+"comeback-years/"
+],
+[
+"Strange SmallBall",
+"strange-smallball/"
 ]
 ]
 },
@@ -413,6 +457,14 @@
 [
 "Old Timers",
 "old-timers/"
+],
+[
+"The Rumblings",
+"rumblings/"
+],
+[
+"The Farewell",
+"the-farewell/"
 ]
 ]
 },
@@ -463,6 +515,10 @@
 [
 "Old Timers",
 "old-timers/"
+],
+[
+"The Farewell",
+"the-farewell/"
 ]
 ]
 },
@@ -536,7 +592,7 @@
 "name": "Lithodora",
 "aka": "",
 "type": "community",
-"era": "2009–today",
+"era": "2007–today",
 "bio": "Called the 2009 Clan Wars in print beside Roughnecks, warned everyone about ugly team pages, and hinted at trainer skins. In 2010 they built Road Manager, a whole game about driving a bus to SmallBall games. Later built SmallBall Radio, home of Mack and Dewey.",
 "quote": "I realize now that it was overkill to kill that spider with a baseball bat",
 "links": [
@@ -555,7 +611,7 @@
 "name": "Roughnecks",
 "aka": "",
 "type": "community",
-"era": "2009",
+"era": "2007–2009",
 "bio": "The other half of the Clan Wars commentary desk. Signed off by asking if XsT's team could win First League next. It did.",
 "quote": "",
 "links": [
@@ -739,6 +795,14 @@
 [
 "Old Timers",
 "old-timers/"
+],
+[
+"Season 100",
+"season-100/"
+],
+[
+"The Comeback Years",
+"comeback-years/"
 ]
 ]
 },
@@ -800,7 +864,12 @@
 "era": "2000s",
 "bio": "The Minnesota Twins won four titles in their first year, the Country Bumpkins won three, and the Neener Beaners went back to back (Booya!). Only 38 different clubs won First League between seasons 13 and 82.",
 "quote": "",
-"links": []
+"links": [
+[
+"Champions & Clans",
+"champions-and-clans/"
+]
+]
 },
 {
 "id": "gooser",
@@ -1148,7 +1217,12 @@
 "era": "2000s",
 "bio": "Forever preaching the evils of the 10th star.",
 "quote": "",
-"links": []
+"links": [
+[
+"Strange SmallBall",
+"strange-smallball/"
+]
+]
 },
 {
 "id": "alice",
@@ -1182,6 +1256,10 @@
 [
 "The Comeback Years",
 "comeback-years/"
+],
+[
+"The 2007 Awards",
+"awards-2007/"
 ]
 ]
 }
