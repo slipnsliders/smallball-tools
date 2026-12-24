@@ -62,7 +62,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.380.2";   // filled in by the build
+  const KIT_VERSION = "1.381.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4216,6 +4216,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.381.0", d: "Dec 24", k: "small", items: ["☄️ <b>Ball trails for the batting cages.</b> In the Deluxe Trainer, Power, Contact and Skill balls all fly on the big diamond now, each with a light trail in its own color that fades in about a second. Want them inside the cages instead, or no trails at all? Switch it in ⚙️ DT settings → Ball trails: diamond, cages or off."], mob: ["☄️ <b>Ball trails for the batting cages.</b> In the Deluxe Trainer, Power, Contact and Skill balls all fly on the big diamond now, each with a light trail in its own color that fades in about a second. Want them inside the cages instead, or no trails at all? Switch it in ⚙️ More on a phone or ⚙️ DT settings on an iPad → Ball trails: diamond, cages or off."] },
     { v: "1.380.2", d: "Dec 24", k: "fix", items: ["🟢 With a logo or letters in the outfield grass, the Skill cage's green circle goes around the logo, not over it: one piece for each of the last 10, bright green when he was on target, and the % in the gap at the bottom. No logo on your field? The circle is the one you know."], mob: ["🟢 With a logo or letters in the outfield grass, the Skill cage's green circle goes around the logo, not over it: one piece for each of the last 10, bright green when he was on target, and the % in the gap at the bottom. No logo on your field? The circle is the one you know."] },
     { v: "1.380.1", d: "Dec 24", k: "small", items: ["🧪 Behind the scenes: one link for the ticket test. Nothing changes for you."] },
     { v: "1.380.0", d: "Dec 24", k: "big", t: "🖌️ Your own training field", items: ["🖌️ <b>Every club gets its own training field.</b> The Deluxe Trainer's field opens in your club's cap and uniform colors, with your logo on the grass and wall and your club's name on the outfield wall. No logo yet? Your letters show instead. Pick a ready-made color scheme, your logo's colors or any two of your own in ⚙️ DT settings → Field colors and logo, save it for one club or use it for every club, or pick Plain navy to go back.", "🏠 Homers and longest hit moved off the outfield wall. They sit on a small board behind home plate now, beside the contact %."], mob: ["🖌️ <b>Every club gets its own training field.</b> The Deluxe Trainer's field opens in your club's cap and uniform colors, with your logo on the grass and wall and your club's name on the outfield wall. No logo yet? Your letters show instead. Pick a ready-made color scheme, your logo's colors or any two of your own in ⚙️ More on a phone or ⚙️ DT settings on an iPad → Field colors and logo, save it for one club or use it for every club, or pick Plain navy to go back.", "🏠 Homers and longest hit moved off the outfield wall. They sit on a small board behind home plate now, beside the contact %."] },
@@ -7135,6 +7136,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     if (t.closest('[data-dtx="roomy"]')) { try { localStorage.setItem("sbx-dt-roomy", dtRoomyOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="mxr"]')) { try { localStorage.setItem("sbx-mx-rest", kitMxRest() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="skin"]')) { try { localStorage.setItem("sbx-dt-skin", dtModern() ? "classic" : "modern"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
+    if (t.closest('[data-dtx="trails"]')) { try { localStorage.setItem("sbx-dt-trails", { diamond: "cages", cages: "off", off: "diamond" }[dtTrail()]); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="look"]')) { dtCpClose(); dtLookOpen(); return; }
     if (t.closest('[data-dtx="heat"]')) { try { localStorage.setItem("sbx-dt-heat", localStorage.getItem("sbx-dt-heat") === "0" ? "1" : "0"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="welcome"]')) { try { localStorage.setItem("sbx-dt-welcome", localStorage.getItem("sbx-dt-welcome") === "0" ? "1" : "0"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
@@ -8154,7 +8156,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
   // run the same code as the men-list rows (dtRailClick); top-bar buttons it replaces stay hidden in the bar and are pressed
   // for you. Esc or ✕ closes. Phones keep their own ⚙️ More sheet.
   const dtLsv = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
-  const DT_SET_KEYS = ["sbx-dt-direct-off", "sbx-dt-restall", "sbx-dt-0rest", "sbx-mx-rest", "sbx-dt-darkelf", "sbx-dt-chime", "sbx-dt-live", "sbx-dt-size", "sbx-dt-pies", "sbx-dt-roomy", "sbx-dt-cagetag", "sbx-dt-welcome", "sbx-dt-heat", "sbx-dt-skin", "sbx-dt-look", "sbx-dk-hide", "sbx-dt-board", "sbx-dt-icons", "sbx-dt-cages", "sbx-dt-pen"];
+  const DT_SET_KEYS = ["sbx-dt-direct-off", "sbx-dt-restall", "sbx-dt-0rest", "sbx-mx-rest", "sbx-dt-darkelf", "sbx-dt-chime", "sbx-dt-live", "sbx-dt-size", "sbx-dt-pies", "sbx-dt-roomy", "sbx-dt-cagetag", "sbx-dt-welcome", "sbx-dt-heat", "sbx-dt-skin", "sbx-dt-look", "sbx-dt-trails", "sbx-dk-hide", "sbx-dt-board", "sbx-dt-icons", "sbx-dt-cages", "sbx-dt-pen"];
   const DTCP = [
     ["🧰 Tools", [
     ["press", "[data-dtboard=\"board\"]", "📊", "Skill board", "Every man's skills side by side, live. Click a column to sort.", () => ""],
@@ -8188,6 +8190,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     ["rail", "heat", "🔥", "Throw heat map + averages", "Where his last 10 throws landed, and averages on the boards.", () => (dtLsv("sbx-dt-heat") === "0" ? "off" : "on")],
     ["rail", "cagetag", "📏", "Throw lane distances", "Faint distance marks along the throwing lane.", () => (dtLsv("sbx-dt-cagetag") === "0" ? "off" : "on")],
     ["rail", "welcome", "👋", "Welcome in the grass", "A short welcome fades through the outfield when DT opens.", () => (dtLsv("sbx-dt-welcome") === "0" ? "off" : "on")],
+    ["rail", "trails", "☄️", "Ball trails", "Where Power, Contact and Skill balls leave a trail: the big diamond, their cages, or nowhere.", () => dtTrail()],
     ["rail", "look", "🖌️", "Field colors and logo", "Your club's colors on the track and wall, your logo on the grass. Pick a scheme or your own.", () => dtLookLbl()],
     ["rail", "skin", "🎨", "Modern field", "Striped grass, running track, padded wall. Cages and men stay put.", () => (dtModern() ? "on" : "off")],
     ["rail", "dkh", "🃏", "SmallBall's roster", "SmallBall's player cards under the field: shown or tucked away.", () => (dkHide() ? "hidden" : "shown")],
@@ -8594,6 +8597,8 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     if (slim) Object.assign(el.style, { left: Math.round(br.left) + "px", top: Math.round(br.top) + "px", bottom: "auto", width: Math.round(br.width) + "px", height: Math.round(br.height) + "px" });
     host.appendChild(el); spotSoon();
   }
+  // ☄️ Ball trails (Slip, Dec 24: "Trails on the diamond or cage only. Not both."): read by trainer-bridge.js (dtcWhere)
+  const dtTrail = () => { const v = dtLsv("sbx-dt-trails"); return v === "cages" || v === "off" ? v : "diamond"; };
   // 🖌️ Every club's own training field (Slip, Dec 24: "scheme options to change color schemes and feature team logos more in
   // training. Really make each training field their own"). Kept in localStorage sbx-dt-look: { all: look, c: { club: look } },
   // look = { s: scheme, m: main, a: trim, lg: logo 0/1, nm: name 0/1 }. Nothing saved = the club's own cap and uniform colors.
@@ -8758,6 +8763,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
         '<button type="button" class="mrow" data-dtx="cagetag" style="text-align:center;font-size:12px!important" title="Faint distance marks painted along the throwing lane, in feet from the thrower (a number every 50 ft)">📏 Throw lane distances: <b>' + ((() => { try { return localStorage.getItem("sbx-dt-cagetag") === "0" ? "off" : "on"; } catch (_) { return "on"; } })()) + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="welcome" style="text-align:center;font-size:12px!important" title="When the trainer opens a club, a short welcome fades in and out of the outfield grass (about 7 seconds, nothing stays)">👋 Welcome in the grass: <b>' + ((() => { try { return localStorage.getItem("sbx-dt-welcome") === "0" ? "off" : "on"; } catch (_) { return "on"; } })()) + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="skin" style="text-align:center;font-size:12px!important" title="A modern look for the trainer field: striped grass, a running track, a dark outfield wall. Cages, boards and men stay where they are">🎨 Modern field: <b>' + (dtModern() ? "on" : "off") + "</b></button>" +
+        '<button type="button" class="mrow" data-dtx="trails" style="text-align:center;font-size:12px!important" title="Where Power, Contact and Skill balls leave a trail: on the big diamond, in their cages, or nowhere">☄️ Ball trails: <b>' + dtTrail() + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="look" style="text-align:center;font-size:12px!important" title="Your club\'s colors on the track, wall and top bar, your logo on the grass and your name on the wall">🖌️ Field colors and logo: <b>' + dtLookLbl() + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="heat" style="text-align:center;font-size:12px!important" title="A soft glow on the throwing lane where the man’s last 10 throws landed, and each man’s average on the THROW, POWER and PITCH boards">🔥 Throw heat map + board averages: <b>' + ((() => { try { return localStorage.getItem("sbx-dt-heat") === "0" ? "off" : "on"; } catch (_) { return "on"; } })()) + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="spent" style="text-align:center;font-size:12px!important" title="A man who runs out of TP at a station walks to rest, so AutoTrain can send its next man in">😮‍💨 0 TP walks to rest: <b>' + (dtSpentOn() ? "on" : "off") + "</b></button>" +

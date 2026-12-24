@@ -30,7 +30,7 @@ function show(q, hash) {
 // the browser drags this page along when the Rip page jumps to its binder, sometimes a moment late: put the panel back at the top,
 // unless you've started scrolling this page yourself
 let still = 0;
-function settle() { const n = ++still; [0, 80, 300, 900].forEach((ms) => setTimeout(() => { if (n === still && isOpen() && innerWidth > 700) box.scrollIntoView({ block: "start" }); }, ms)); }
+function settle() { const n = ++still; [0, 80, 300, 900].forEach((ms) => setTimeout(() => { if (n === still && isOpen() && innerWidth > 700 && innerHeight > 620) box.scrollIntoView({ block: "start" }); }, ms)); }
 ["wheel", "touchstart", "keydown", "pointerdown"].forEach((t) => addEventListener(t, () => { still++; }, { passive: true, capture: true }));
 function hide() { if (!isOpen()) return; box.classList.add("off"); box.inert = true; root.classList.remove("rd-ripping"); lit("rips"); if (from && from.isConnected) from.focus(); }
 function close() { const p = location.search.replace(/^\?/, "").split("&").filter((x) => /^(free|demo)\b/.test(x)).join("&"); history.replaceState(null, "", location.pathname + (p ? "?" + p : "")); hide(); }

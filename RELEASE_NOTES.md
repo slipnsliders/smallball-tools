@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.380.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.380.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.380.2 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.380.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.381.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.381.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.381.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.381.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.50 |
@@ -16,6 +16,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - 🎭 **Repeats turn into variants** (website, live now): pull a man you already have and he comes in a new look: 📻 Vintage, ⚡ Modern, 🔥 Best Game, 🌧 Worst Game, 📋 Last 5, 💥 Comic Book, 🌙 Night Game or 🏛 Milestones, with his real numbers. Repeats already in your binder change too, the next time you sign in. The first copy of each man stays as it was, and every card keeps its number and its shine.
+- 📐 **Cards fit every screen** (website): packs, the card you flip, your binder and the big card pop-up now size themselves to your screen. Nothing is cut off on a small phone or a phone on its side, and cards are bigger on big monitors and TVs.
 - 🗄 **Collector Cards hold up in a crowd** (website, live now): two devices can't overwrite each other's binder, packs open faster because card numbers no longer wait on a slow script, Gold /50 cards have real numbers (never two the same for a man, never more than 50), and a club's free packs open for at most 2 sign-ins.
 - 🃏 **Which cards do you like most?** Tap all the ones you like on the card pages and they save right there, no form. Tap again to take one off. Want to say why? That's a link after, and it still earns the Card Critic pack.
 - 🎟 **Real tickets are easy to use now**: every card that's a real SmallBall ticket (tournament prizes, Santa Small, Lefty Santa, the Golden Deluxe Trainer, Stadium cards and donated Christmas tickets) has the same three buttons wherever you open it: Send it to my club, Gift it to another club (type the club number, see its name, say yes) or Keep it for later. The card then says it's on its way, and shows Sent once it is.
@@ -128,6 +129,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📸 **Save a picture of a club's tracker (website):** a card with its rating, trips to 10★ and last 7 days, ready for Discord. The card is a scoreboard under the lights.
 - 🔝 **Tracker pages for the top clubs (website):** click any club on At the Top for its star history and trend, how long each rating lasts, its record at each rating, every trip to 10★ and a side-by-side with a rival. Press **This is my team** to keep yours at the top. Stars are now read about every 5 minutes. smallball.club/realstats/#/top
 - 🔝 **At the Top on Real Stats (website):** which clubs are at 10★ or close to it right now, every club's climb over the last 30 days, how long clubs stayed at 10★, and each time one moved in or out. smallball.club/realstats/#/top
+
+## December 24, 2026 (Club Kit 1.381.0: ball trails for the batting cages)
+- ☄️ **Ball trails in the Deluxe Trainer.** Power (red), Contact (orange) and Skill (green) balls all fly on the big diamond, each with a light trail that fades in about a second. Power's long red lines are gone; its landing marks stay. **Ball trails** in ⚙️ DT settings (⚙️ More on phones) moves them into the cages or turns them off. Never both places at once.
 
 ## December 24, 2026 (Club Kit 1.380.2: the Skill circle frames your logo)
 - 🟢 **The Skill cage's green circle goes around the logo** in the Deluxe Trainer's outfield grass, not over it: one piece for each of the last 10, bright green when he was on target, with the percent in the gap at the bottom. A field with no logo or letters keeps the old circle.
