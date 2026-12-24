@@ -1,6 +1,6 @@
 // Basketball: one jump shot. Hold to jump, and let go at the top. The ring closes on the ball and turns gold when it's time.
 // Everything is drawn in "park" units: x 100 to 300 across the middle, the floor near the bottom, whatever the screen.
-import { cl, mix, ease, man, fans } from "./kit.mjs?v=8";
+import { cl, mix, ease, man, fans } from "./kit.mjs?v=9";
 const RX = 284, HALF = 14, BR = 6.6;   // the rim's middle, half its width, and the ball
 // top = seconds from the touch to the top of the jump (two numbers: it changes from shot to shot), good = how far off you can be and still make it, perf = how far off is still a swish, ring = when the ring fades away (part of the jump), spots = where you shoot from
 export const LEVELS = [
@@ -21,11 +21,12 @@ function turn(lvl, dots = []) {
   return (G = { lvl, Q, x, top, ph: "aim", t: 0, clock: 0, fx: [], shake: 0, rate: 1, net: 0, trail: [], ball: null, segs: [], spin: 0, foe: { at: top * mix(.75, 1.2, Math.random()), t: 0 } });
 }
 // ── the touch ──
-function down() { if (G.ph !== "aim") return; G.ph = "hold"; G.t = 0; G.foe.t = 0; G.host.noise("squeak"); }
-function up(gone) {
+const ago = (t) => (G.host.ago ? G.host.ago(t) : 0);   // how long after the last picture on the screen a touch came: the jump is timed by your finger, not by the screen
+function down(p) { if (G.ph !== "aim") return; G.ph = "hold"; G.t = -ago(p && p.t); G.foe.t = 0; G.host.noise("squeak"); }
+function up(gone, at) {
   if (G.ph !== "hold" || G.Q.easy) return;   // T-Ball: he lets go for you
-  if (gone || G.t < G.top * .3) { G.ph = "aim"; G.t = 0; if (!gone) G.host.say("", "Hold it, then let go at the top"); return; }   // just a tap: that wasn't a shot
-  shoot(G.t - G.top - .012);
+  if (gone || G.t + ago(at) < G.top * .3) { G.ph = "aim"; G.t = 0; if (!gone) G.host.say("", "Hold it, then let go at the top"); return; }   // just a tap: that wasn't a shot
+  shoot(G.t + ago(at) - G.top - .012);
 }
 function key(k) { if (k !== " " && k !== "Enter" && k !== "ArrowUp") return false; if (G.ph === "aim") down(); return true; }
 function lift(k) { if (k === " " || k === "Enter" || k === "ArrowUp") up(); }
