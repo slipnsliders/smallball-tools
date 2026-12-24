@@ -5,6 +5,8 @@
 // or select him. It only acts when you press a kit button; it never plays, trains or saves anything by itself.
 // The one switch that changes the drill itself is 🚫 Don't Chase Balls (below), and only when you turn it on.
 (() => {
+  // When SmallBall's page storage is full, a save uses the spare room kit.js holds back ("sbx-spare"); kit.js makes it again.
+  const localStorage = (() => { let L = null; try { L = window.localStorage; } catch (_) {} return { getItem: (k) => L.getItem(k), removeItem: (k) => L.removeItem(k), setItem(k, v) { try { L.setItem(k, v); } catch (e) { if (!L.getItem("sbx-spare")) throw e; L.removeItem("sbx-spare"); L.setItem(k, v); } } }; })();
   const key = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
   const REST = { x: 160, y: 60 };   // inside SmallBall's rest area (foul ground past first base)
   function findMan(f, d) {

@@ -3,6 +3,8 @@
 // (presets, sliders, rules, 🔒 locks). It only fills in SmallBall's own lineup form: nothing is saved until you
 // press Save yourself. Your settings are kept per club in this browser. Turn it off in the Club Kit's ⚙ under Features.
 (() => {
+  // When SmallBall's page storage is full, a save uses the spare room kit.js holds back ("sbx-spare"); kit.js makes it again.
+  const localStorage = (() => { let L = null; try { L = window.localStorage; } catch (_) {} return { getItem: (k) => L.getItem(k), removeItem: (k) => L.removeItem(k), setItem(k, v) { try { L.setItem(k, v); } catch (e) { if (!L.getItem("sbx-spare")) throw e; L.removeItem("sbx-spare"); L.setItem(k, v); } } }; })();
   // 🧩 Also runs inside the Deluxe Trainer's Lineup pop-up (a frame of the club page with ?sbxlu=1); off in any other frame.
   const LUF = window.top !== window && /[?&]sbxlu=1/.test(location.search);
   if (window.top !== window && !LUF) return;
