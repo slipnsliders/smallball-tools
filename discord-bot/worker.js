@@ -1493,7 +1493,7 @@ const CARDS_GIFTS = [{ key: 'walk-holo', clubs: ['654', '55139', '579368'],   //
     card: { kind: 'leg', set: 'SmallBall Lore', no: 'LR-17', id: 'LR-17-HOLO', n: 'HMS Dauntless', when: 'Jun 15, 2006', rare: 'gold', par: 'holo', one: 1, owner: 'Malu', ed: 'gift',
       line: 'PvT\'s community team made Second League. Twelve minutes after free tickets hit the forum, it was 1★. The confession took four years.', club: { t: 0, n: 'SmallBall', st: 0 }, season: 486 } }];
 const CARDS_VIS = ['santa', 'snow', 'comet', 'cookies'], CARDS_VIS_P = 0.06, CARDS_ONE_P = 1 / 3;   // holiday visitors (about 1 card in 25; was 1 in 12 until Benton's "more realistic", Dec 22); a club's single 1 of 1
-const CARDS_ELF_N = 3, CARDS_ELF_MIX = 1;
+const CARDS_ELF_N = 4, CARDS_ELF_MIX = 2;   // 🧝 "some more swap ups to force trades" (Benton, Dec 24 18:52Z): was 3 and 1; the relay takes up to 6 (sbsn-live PR 44)
 // 🔮 what a player said excites them (do:'likes'): leans the special cards (×CARDS_LIKE_W) and which shiny look a regular card gets.
 // Shiny cards stay 15% of regulars whatever they pick, and the 1 of 1, gifts and every limited card are untouched.
 const CARDS_LIKES = ['gold', 'dog', 'ref', 'lore', 'booth', 'classic', 'owners'], CARDS_LIKE_W = 3;
@@ -3296,13 +3296,21 @@ async function kitSaveRoute(req, env, url) {
 // Collector Cards: they already have cards, or they said yes to the question after sending (B.opt = { at, by }). What the report says
 // never matters, only that there are a few real words in it. cardsRoute has the sign-in and hands these two over:
 //   { do: 'fbclaim', id, tok, yes }   the report's private token earns the pack: { got: 1 }, or { ask: 1 } when they never opted in
-//   { do: 'fbrip', id }               opens it: 3 men (mostly a club they play a lot) and 1 plain special card. No 1 of 1s, gifts or limited numbers
-// In the binder: fbp = packs waiting [{ id, at }], fbd = the last day one was earned (Eastern). On the report: pk = { b: binder, at,
+//   { do: 'fbrip', id }               opens it: 4 cards. No 1 of 1s, gifts or limited numbers
+//     feedback about the cards (area 'cards') = the 🃏 Card Critic pack: 2 Feedback Crew cards, one of them a Card Critic (new to them first),
+//       1 of their own men, and a wild card: FB_SHINY of the time a shiny Crew card, else a plain special (FB_WILD)
+//     anywhere else: 2 of their own men, 1 man of a club they play a lot (to trade) and that place's own Feedback Crew card; once they have
+//       it, a Behind the Scenes or Made by You card they don't have, then a plain special
+//     (Benton, Dec 24: "People like their own. Some more swap ups to force trades but lean heavier on peoples own teams, legends set, Sbsn, fun cards")
+//     The Crew cards live in docs/cards/sets.json (set 'feedback', from scripts/crew-cards.mjs). They come from feedback packs only
+// In the binder: fbp = packs waiting [{ id, at, a: the area }], fbd = the last day one was earned (Eastern). On the report: pk = { b: binder, at,
 // st: 'wait' | 'rip' | 'back', m: serials }. The log's "Take it back" (/feedback do:'unpack') is fbUnpack().
-const FB_PACK_HOURS = 48;
-const fbSave = (kv, r) => kv.put('fb:r:' + r.id, JSON.stringify(r), { metadata: Object.assign({ ty: r.ty, area: r.area, st: r.st, at: r.at, n: r.name.slice(0, 40), c: r.club || '', p: r.pics.length, s: r.t.replace(/\s+/g, ' ').slice(0, 110), pr: r.prompt ? 1 : 0, ss: r.ss ? 1 : 0, w: r.talk.length && r.talk[r.talk.length - 1].w === 'me' ? 1 : 0, ed: String((r.from || {}).ed || '').slice(0, 24) }, r.pk ? { pk: r.pk.st } : {}) });
+const FB_PACK_HOURS = 48, FB_SHINY = 0.1, FB_WILD = { legends: 45, booth: 35, lore: 20 };
+// what people like most in the cards (Benton, Dec 24: "Need to find what cards people like most ya know"): the taps on the form, same keys as docs/cards/likes.js
+const FB_LIKES = ['own', 'rival', 'legends', 'lore', 'classic', 'hill', 'booth', 'fun', 'shiny', 'one', 'career', 'prize'], FB_LIKES_MAX = 3;
+const fbSave = (kv, r) => kv.put('fb:r:' + r.id, JSON.stringify(r), { metadata: Object.assign({ ty: r.ty, area: r.area, st: r.st, at: r.at, n: r.name.slice(0, 40), c: r.club || '', p: r.pics.length, s: r.t.replace(/\s+/g, ' ').slice(0, 110), pr: r.prompt ? 1 : 0, ss: r.ss ? 1 : 0, w: r.talk.length && r.talk[r.talk.length - 1].w === 'me' ? 1 : 0, ed: String((r.from || {}).ed || '').slice(0, 24) }, r.pk ? { pk: r.pk.st } : {}, (r.likes || []).length ? { lk: r.likes.join(',') } : {}) });
 const fbLoad = async (kv, id) => { try { return /^[a-z0-9]{10,16}$/.test(String(id || '')) ? JSON.parse(await kv.get('fb:r:' + id)) : null; } catch (e) { return null; } };
-const fbEarns = (r) => { const t = String((r && r.t) || '').replace(r && r.ty === 'close' ? /^[^…]{0,40}…/ : /^$/, '').trim(), w = t.toLowerCase().split(/\s+/).filter((x) => /[\p{L}\p{N}]{2}/u.test(x)); return t.length >= 25 && new Set(w).size >= 4; };
+const fbEarns = (r) => { if (r && r.tap) return false; const t = String((r && r.t) || '').replace(r && r.ty === 'close' ? /^[^…]{0,40}…/ : /^$/, '').trim(), w = t.toLowerCase().split(/\s+/).filter((x) => /[\p{L}\p{N}]{2}/u.test(x)); return t.length >= 25 && new Set(w).size >= 4; };
 async function fbPack(env, C) {
   const { kv, id, B, b, now, take, mint, save, reg, out, view } = C, rid = String(b.id || ''), r = await fbLoad(kv, rid), wait = Array.isArray(B.fbp) ? B.fbp : [];
   if (b.do === 'fbclaim') {
@@ -3315,7 +3323,7 @@ async function fbPack(env, C) {
     if (B.fbd === day) return out({ ok: false, today: 1, error: 'You already earned today\'s mini pack. You can earn another one tomorrow.' });
     if (!(await take('fbn:' + rid, 1, 1, 0, false))) return out({ ok: false, error: 'That report already earned its mini pack.' });   // one pack per report, even if two sign-ins land at once
     if (!B.opt) B.opt = { at: now, by: 'feedback' };
-    B.fbp = wait.concat([{ id: rid, at: now }]).slice(-30); B.fbd = day; await save();
+    B.fbp = wait.concat([{ id: rid, at: now, a: r.area }]).slice(-30); B.fbd = day; await save();
     r.pk = { b: id, at: now, st: 'wait' }; r.log = r.log.concat([{ at: now, x: 'pack' }]).slice(-40); await fbSave(kv, r);
     return out({ ok: true, got: 1, open: 1 });
   }
@@ -3324,15 +3332,27 @@ async function fbPack(env, C) {
   const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296, any = (a) => a[Math.floor(rnd() * a.length)], shuf = (a) => a.map((x) => [rnd(), x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
   const OP = await getJson('cards/opponents.json'), own = new Set(C.mine), met = []; for (const c of own) for (const [x, n] of ((OP && OP.o && OP.o[c]) || [])) if (!own.has(String(x))) met.push([-(rnd() ** (1 / Math.max(1, n))), String(x)]);
   const act = shuf(((OP && OP.act) || []).map(String).filter((c) => !own.has(c))), often = met.sort((x, y) => x[0] - y[0]).map((x) => x[1]), tries = (rnd() < CARDS_OPP_P ? often.slice(0, 3).concat(act) : act.slice(0, 3).concat(often)).slice(0, 6);
-  let P = null; for (const t of tries) { const x = await getJson('cards/packs/' + CARDS_SEASON + '/' + t + '.json'); if (x && x.club && (x.men || []).length >= 3) { P = x; break; } }
-  if (!P) return out({ ok: false, error: 'Couldn\'t read the cards just now. Your pack is safe: try again in a minute.' });
-  const at = new Date(now).toISOString(), club = { t: P.club.t, n: P.club.n, st: P.club.st }; if (P.club.hat != null) { club.hat = P.club.hat; club.uni = P.club.uni; }
-  const pack = shuf(P.men).slice(0, 3).map((m, i) => { const c = Object.assign({}, m, { par: i === 2 && rnd() < 0.25 ? 'holo' : rnd() < 0.05 ? 'ref' : '', ed: 'fb', club, season: CARDS_SEASON, at }); delete c.holo; return c; });
-  const S = await getJson('cards/sets.json'), sp = ['lore', 'booth', 'classics'].map((k) => ((S && S.sets) || []).find((x) => x.id === k)).filter(Boolean).map((s) => [s.name, s.cards.filter((c) => (c.rare || 'base') === 'base')]).filter((x) => x[1].length);
-  if (sp.length) { const [set, L] = any(sp), c = any(L); pack.push({ kind: 'leg', set, no: c.no, id: c.no, n: c.name, line: c.line || '', tag: c.tag || '', img: c.img || '', when: c.when || (c.season ? 'Season ' + c.season : ''), owner: c.owner || '', rare: 'base', par: '', ed: 'fb', club: { t: c.club || 0, n: c.clubName || 'SmallBall', st: 0 }, season: CARDS_SEASON, at }); }
+  const area = String(wait.find((x) => x.id === rid).a || (r && r.area) || ''), crit = area === 'cards', at = new Date(now).toISOString(), has = new Set((B.cards || []).map((c) => (c.kind ? 's:' + (c.no || c.id) : c.club ? c.club.t + ':' + c.id : ''))), fresh = (L, k) => shuf(L).sort((x, y) => has.has(k(x)) - has.has(k(y)));
+  const roster = async (L) => { for (const t of L) { const x = await getJson('cards/packs/' + CARDS_SEASON + '/' + t + '.json'); if (x && x.club && (x.men || []).length >= 3) return x; } return null; };
+  const deal = (P, n) => { const club = { t: P.club.t, n: P.club.n, st: P.club.st }, held = new Set(B.held && String(B.held.t) === String(P.club.t) ? B.held.men.map(String) : []); if (P.club.hat != null) { club.hat = P.club.hat; club.uni = P.club.uni; }   // held-back men stay held back
+    return fresh(P.men.filter((m) => !held.has(String(m.id))), (m) => club.t + ':' + m.id).slice(0, n).map((m, i) => { const c = Object.assign({}, m, { par: n > 1 && i === n - 1 && rnd() < 0.25 ? 'holo' : rnd() < 0.05 ? 'ref' : '', ed: 'fb', club, season: CARDS_SEASON, at }); delete c.holo; return c; }); };
+  const S = await getJson('cards/sets.json'), set = (k) => ((S && S.sets) || []).find((x) => x.id === k) || { name: '', cards: [] }, no = (c) => 's:' + c.no;
+  const leg = (c, x, par) => Object.assign({ kind: 'leg', set: x.name, no: c.no, id: c.no, n: c.name, line: c.line || '', tag: c.tag || '', img: c.img || '', when: c.when || (c.season ? 'Season ' + c.season : ''), owner: c.owner || '', rare: c.rare || 'base', par: par || '', ed: 'fb', club: { t: c.club || 0, n: c.clubName || 'SmallBall', st: 0 }, season: CARDS_SEASON, at }, c.sec ? { sec: c.sec } : {});
+  const crew = set('feedback'), CR = (f) => fresh(crew.cards.filter(f), no), extra = (c) => /^(Behind the Scenes|Made by You)$/.test(c.sec);
+  const plain = () => { const L = Object.keys(FB_WILD).map((k) => [set(k), FB_WILD[k]]).map(([x, w]) => [x, w, x.cards.filter((c) => (c.rare || 'base') === 'base')]).filter((x) => x[2].length); let n = rnd() * L.reduce((t, x) => t + x[1], 0); const x = L.find((y) => (n -= y[1]) < 0) || L[0]; return x ? [leg(fresh(x[2], no)[0], x[0])] : []; };
+  const mineP = await roster(shuf([...own])), oppP = await roster(tries), P = mineP || oppP; if (!P) return out({ ok: false, error: 'Couldn\'t read the cards just now. Your pack is safe: try again in a minute.' });
+  let pack; const critics = crit ? CR((c) => c.area === 'cards') : [];
+  if (critics.length) {
+    const one = critics[0], two = CR((c) => c !== one && (c.area === 'cards' || extra(c)))[0], shine = rnd() < FB_SHINY ? any(crew.cards.filter((c) => c !== one && c !== two)) : null;
+    pack = [...deal(P, 1), leg(two, crew), leg(one, crew), ...(shine ? [leg(shine, crew, 'holo')] : plain())];
+  } else {
+    const spot = crew.cards.find((c) => c.area === area && area !== 'cards'), more = CR(extra)[0], c = spot && !has.has(no(spot)) ? spot : more && !has.has(no(more)) ? more : null;
+    pack = [...(mineP && oppP ? [...deal(oppP, 1), ...deal(mineP, 2)] : deal(P, 3)), ...(c ? [leg(c, crew)] : plain())];
+  }
+  const club = P.club;
   await mint(pack); await cardsPlace(kv, id, B, pack, now); B.cards.push(...pack); B.fbp = wait.filter((x) => x.id !== rid); await save(); await reg(pack, 'fb:' + rid);
   if (r && r.pk) { r.pk.st = 'rip'; r.pk.m = pack.map((c) => c.mint); await fbSave(kv, r).catch(() => {}); }
-  return view({ pack, team: { t: club.t, n: club.n, fb: 1 } });
+  return view({ pack, team: { t: club.t, n: club.n, fb: 1, crit: critics.length ? 1 : 0 } });
 }
 // ↩ Slip takes a feedback mini pack back: a pack nobody opened just goes; from an opened one, the cards still in that binder
 // (a card already traded to someone else stays theirs). It's written in the card record like a turn-in.
@@ -3362,7 +3382,7 @@ async function feedbackRoute(req, env, ctx) {
 
   if (o.do === 'send') {
     if (String(o.hp || '')) return out({ ok: true, id: 'thanks', tok: '' });   // a form robot filled the hidden box
-    const ty = FB_TYPES[o.ty] ? o.ty : '', t = txt(o.t, 3000), name = line(o.name, 40);
+    const ty = FB_TYPES[o.ty] ? o.ty : '', likes = o.area === 'cards' ? [...new Set((Array.isArray(o.likes) ? o.likes : []).map(String))].filter((x) => FB_LIKES.includes(x)).slice(0, FB_LIKES_MAX) : [], said = txt(o.t, 3000), tap = said.length < 8 && likes.length > 0, t = tap ? (said ? said + '. ' : '') + 'Just the taps on which cards they like most.' : said, name = line(o.name, 40);
     if (!ty) return out({ error: 'Pick what kind of feedback it is first.' }, 400);
     if (name.length < 2) return out({ error: 'Put your owner name on it, so we know who to thank.' }, 400);
     if (t.length < 8) return out({ error: 'Tell us a little more first.' }, 400);
@@ -3384,6 +3404,7 @@ async function feedbackRoute(req, env, ctx) {
       from, pics: pics.map((p) => ({ k: p.k, ct: p.ct, w: p.w, h: p.h })), st: 'new', note: '', talk: [], log: [{ at: Date.now(), x: 'sent' }],
       hints: (Array.isArray(o.hints) ? o.hints : []).slice(0, 8).filter((h) => h && FB_HINTS.includes(h.k) && ['shown', 'tried', 'no'].includes(h.did)).map((h) => ({ n: line(h.n, 60), k: h.k, did: h.did })) };
     for (let n = 0; n < pics.length; n++) { const key = 'feedback/' + id + '-' + n; if (R2) await R2.put(key, pics[n].b, { httpMetadata: { contentType: pics[n].ct } }); else await kv.put('fbp:' + key, pics[n].b); }
+    if (likes.length) r.likes = likes; if (tap) r.tap = 1;
     await save(r);
     if (env.FEEDBACK_CHANNEL && env.BOT_TOKEN) ctx.waitUntil(fetch(`${API}/channels/${env.FEEDBACK_CHANNEL}/messages`, { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN }, body: JSON.stringify({
       embeds: [{ title: FB_TYPES[ty] + ' · ' + ownFirst(name), description: t.slice(0, 600), color: ty === 'bug' ? 0xc8102e : ty === 'idea' ? 0xf2b705 : ty === 'close' ? 0x4ade80 : 0x3b82f6, url: 'https://smallball.club/feedback/admin/#' + id }], allowed_mentions: { parse: [] } }) }).catch(() => {}));

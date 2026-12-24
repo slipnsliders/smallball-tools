@@ -4,6 +4,7 @@
 // perfect games from docs/players/honors.json). Run: node scripts/cards-sets.mjs
 import fs from 'node:fs';
 import { cardName } from './card-names.mjs';
+import { CREW } from './crew-cards.mjs';
 import { drama } from '../docs/realstats/stats.mjs';
 
 const rd = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
@@ -266,6 +267,7 @@ STORIES.forEach(({ d, S, y }) => legendsCards.push({ no: lgNo(), sec: 'Legend Mo
   img: fs.existsSync(new URL(`../docs/lore/art/${d}.webp`, import.meta.url)) ? `/lore/art/${d}.webp` : '', lore: d + '/' }));
 const sets = [
   { id: 'legends', name: 'SmallBall Legends', icon: '🏆', note: 'The Legends set: 🏟 Legend Teams (every club with ' + LEG_TEAM_MIN + '+ PL1 titles), 👤 Legend People and 📜 Legend Moments (the old forums and today) from the Unofficial Timeline of SmallBall. Every Legends pack deals from it. Collect them all.', cards: legendsCards },
+  { id: 'feedback', name: 'Feedback Crew', icon: '📝', note: 'Only packs earned by sending feedback have these. Every part of the Club Kit has its own card, feedback about the cards earns the Card Critic pack, and player ideas that get built become cards too. The set keeps growing: ' + CREW.length + ' cards so far.', cards: CREW },
   { id: 'champs', name: 'PL1 Champions', icon: '🏆', note: 'Every Pro League 1 title, Seasons ' + champs[0].s + '–' + champs.at(-1).s + '. From hogziller\'s Record Book.', cards: champCards },
   { id: 'owners', name: 'All-time Great Owners', icon: '👑', note: 'Top 10 of the Record Book\'s big boards. Numbered /99; signed autos /25.', cards: greatCards },
   { id: 'lore', name: 'SmallBall Lore', icon: '📜', note: 'Moments from SmallBall history, 1999 to now.', cards: lore },

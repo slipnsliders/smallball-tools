@@ -210,14 +210,28 @@ ok(Object.keys(tp2).every((k) => k === "11"), "plans never touch anyone's long-t
 const nPlans = (await cb()).plans.length;
 await p.click(S$('[data-cbsheet="week"]'));
 ok(/Weekly presets…/.test(await p.locator(S$("[data-cbweekp] option")).first().innerText()), "the week shortcut reads “Weekly presets…”");
+// a week with days set is never wiped by one tap: it asks, Keep keeps it, Replace fills it, Undo brings it back
+const wkWas = JSON.stringify((await cb()).week);
 await p.selectOption(S$("[data-cbweekp]"), "game"); await p.waitForTimeout(150);
+ok(JSON.stringify((await cb()).week) === wkWas && /Game week replaces the/.test(await txt()), "a weekly preset over your own days asks first and changes nothing");
+await p.screenshot({ path: path.join(process.argv[3] || os.tmpdir(), "week-ask.png") });
+await p.click(S$('[data-cbwk="no"]')); await p.waitForTimeout(100);
+ok(JSON.stringify((await cb()).week) === wkWas && !(await p.locator(S$('[data-cbwk]')).count()), "Keep my week keeps it");
+await p.click(S$('[data-cbweek="clear"]')); await p.waitForTimeout(100);
+ok(JSON.stringify((await cb()).week) === wkWas && /This clears the/.test(await txt()), "Clear the week asks too");
+await p.click(S$('[data-cbwk="yes"]')); await p.waitForTimeout(100); ok(!Object.keys((await cb()).week).length, "…and clears it after Clear it");
+await p.click(S$('[data-cbwk="undo"]')); await p.waitForTimeout(100); ok(JSON.stringify((await cb()).week) === wkWas, "Undo brings the week back after a clear");
+await p.selectOption(S$("[data-cbweekp]"), "game"); await p.click(S$('[data-cbwk="yes"]')); await p.waitForTimeout(100);
+await p.click(S$('[data-cbwk="undo"]')); await p.waitForTimeout(100); ok(JSON.stringify((await cb()).week) === wkWas, "Undo brings it back after a preset");
+await p.selectOption(S$("[data-cbweekp]"), "game"); await p.click(S$('[data-cbwk="yes"]')); await p.waitForTimeout(150);
 C = await cb();
 ok(C.week[1] === "preset:hit" && C.week[5] === "preset:weak" && C.week[0] === "preset:bal" && C.plans.length === nPlans, "Game week: each day gets its Training Preset, and no saved plans are made");
-await p.selectOption(S$("[data-cbweekp]"), "fixwk"); await p.waitForTimeout(150);
+await p.selectOption(S$("[data-cbweekp]"), "fixwk"); await p.click(S$('[data-cbwk="yes"]')); await p.waitForTimeout(150);
 C = await cb(); ok(Object.values(C.week).every((v) => v === "preset:weak") && C.plans.length === nPlans, "Fix-it week: Fix weak spots itself on every day, nothing frozen");
 // a standard preset goes straight on a day (no saved plan needed)
 await p.selectOption(S$('[data-cbday="' + dow + '"]'), "preset:hit"); await p.waitForTimeout(100);
 C = await cb(); ok(C.week[dow] === "preset:hit" && C.plans.length === nPlans, "Hitting day goes straight on today, without a saved plan");
+ok(!(await p.locator(S$('[data-cbwk]')).count()), "Undo goes away once you change a day yourself");
 await p.click(S$('[data-cb="close"]')); await p.evaluate(() => document.querySelector("main .th-btns [data-atplan]").click()); await p.waitForTimeout(600);
 await p.click(S$('[data-cbsheet="plan"]')); await p.waitForTimeout(150);
 ok((await p.locator(S$("[data-cbplan]")).inputValue()) === "preset:hit" && (await balls("power")) === 3, "the ClipBoard opens on the scheduled Hitting day: the whole team on Hitting");

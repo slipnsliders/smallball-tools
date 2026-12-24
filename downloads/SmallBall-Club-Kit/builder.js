@@ -25,10 +25,13 @@
   const uSet = (a) => { try { localStorage.setItem(UKEY, JSON.stringify(a)); } catch (_) {} };
   const uSnap = (c, name) => ({ name, w: { bc: c.w.bc, bs: c.w.bs, bp: c.w.bp, r: c.w.r, d: c.w.d, tp: c.w.tp }, order: c.order, p9: c.p9, pw: JSON.parse(JSON.stringify(c.pw || {})) });
   const uSame = (u, c) => !!u && JSON.stringify(uSnap(c, u.name)) === JSON.stringify(uSnap({ w: u.w, order: u.order, p9: u.p9, pw: u.pw }, u.name));
+  // Slider changes that aren't saved in a preset. Switching presets puts them aside (cfg.mix) instead of dropping them.
+  const mixed = (c) => { const b = /^u\d$/.test(c.preset) ? uGet()[+c.preset[1]] : PRESETS[c.preset]; return !b || !uSame({ w: b.w, order: b.order, p9: b.p9 !== false, pw: b.pw || {} }, c); };
   function applyPreset(team, key) {
-    const old = cfg(team); let n;
-    if (/^u\d$/.test(key)) { const u = uGet()[+key[1]]; if (!u) return null; n = { ...old, preset: key, w: { ...u.w }, order: u.order, p9: u.p9 !== false, pw: JSON.parse(JSON.stringify(u.pw || {})) }; }
-    else if (PRESETS[key]) n = { ...old, preset: key, w: { ...PRESETS[key].w }, order: PRESETS[key].order };
+    const old = cfg(team), mix = mixed(old) ? { preset: old.preset, w: { ...old.w }, order: old.order, p9: old.p9, pw: old.pw } : old.mix; let n;
+    if (key === "mix") { if (!old.mix) return null; n = { ...old, ...old.mix, mix: null }; saveCfg(team, n); return n; }
+    if (/^u\d$/.test(key)) { const u = uGet()[+key[1]]; if (!u) return null; n = { ...old, mix, preset: key, w: { ...u.w }, order: u.order, p9: u.p9 !== false, pw: JSON.parse(JSON.stringify(u.pw || {})) }; }
+    else if (PRESETS[key]) n = { ...old, mix, preset: key, w: { ...PRESETS[key].w }, order: PRESETS[key].order, p9: true, pw: {} };
     else return null; saveCfg(team, n); return n;
   }
 
@@ -55,8 +58,9 @@
     const c = allCfg()[team] || {};
     const base = PRESETS[c.preset] || PRESETS.balanced;
     const pw = c.pw && typeof c.pw === "object" ? c.pw : {};
-    return { preset: c.preset || "balanced", pw, w: { ...base.w, ...(c.w || {}), pw }, order: c.order || base.order, p9: c.p9 !== false, orderOnly: !!c.orderOnly, locks: c.locks || [], saved: Array.isArray(c.saved) ? c.saved : [] };
+    return { preset: c.preset || "balanced", pw, w: { ...base.w, ...(c.w || {}), pw }, order: c.order || base.order, p9: c.p9 !== false, orderOnly: !!c.orderOnly, locks: c.locks || [], mix: c.mix || null, saved: Array.isArray(c.saved) ? c.saved : [] };
   }
+  const cfgName = (c) => { const u = /^u\d$/.test(c.preset) ? uGet()[+c.preset[1]] : null; return u ? "⭐ " + u.name : PRESETS[c.preset] ? PRESETS[c.preset].label : "your sliders"; };
   function saveCfg(team, c) { const a = allCfg(); a[team] = c; try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (_) {} }
 
   // ---------- reading SmallBall's form ----------
@@ -244,7 +248,7 @@
   #sbx-build .bh .xb-t { flex: 1 1 320px; min-width: 0; } #sbx-build .bh h3 { margin: 0; font-size: 18px; }
   #sbx-build .bh .xb-sub { margin: 3px 0 0; font: 400 12.5px/1.35 system-ui, sans-serif; opacity: .8; text-transform: none; letter-spacing: normal; }
   #sbx-build .bb { border: 0; border-radius: 999px; padding: 8px 14px; font: 800 13px/1 system-ui, sans-serif; cursor: pointer; background: rgba(255,255,255,.12); color: inherit; }
-  #sbx-build .bb.go { background: #facc15; color: #1b1300; }
+  #sbx-build a.bb { text-decoration: none; display: inline-block; } #sbx-build .bb.go { background: #facc15; color: #1b1300; }
   #sbx-build .bb:disabled { opacity: .5; cursor: wait; }
   #sbx-build .field, #sbx-build .ord { min-width: 0; }
   #sbx-build .cols { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px; margin-top: 12px; }
@@ -392,12 +396,15 @@
     if (ptl && sameForm(ptl, form) && !ST.preShown) preClose(team);   // the lineup is already back: nothing to do
     const preBar = ptl && !sameForm(ptl, form) ? `<div class="pretrain">🏋️ <b>Training moved your men around.</b> Want the lineup you had before training (${new Date(ptl.at).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })})?` +
       `<span><button class="bb go" data-act="pre" title="Fill the form with the lineup and batting order from before training">↩️ Put back my lineup</button>` +
-      `<button class="bb" data-act="opt" title="Build a fresh lineup with your settings instead">⚡ Optimize instead</button>` +
+      (window.__sbxLC && window.__sbxLC.has() ? `<button class="bb" data-act="card" title="Put your lineup card back and save it in SmallBall">🧢 Put it back on my lineup card</button>` : `<button class="bb" data-act="opt" title="Build a fresh lineup from your sliders instead">⚡ Use my sliders</button>`) +
       `<button class="bb" data-act="prekeep" title="Keep the lineup as it is now">Keep it as is</button></span></div>` : "";
     if (preBar) ST.preShown = true;
-    const live = sameLive(form, ST.server);
+    const live = sameLive(form, ST.server), LC = window.__sbxLC, cst = LC && LC.has() ? LC.status(String(team), ST.prof) : "";
+    // 🧢 the lineup card (lineup-card.js): off it, the owner puts it back with one press, or calls this lineup the card
+    const cardBar = !live || ST.busy ? "" : cst === "off" ? `<div class="live no">🧢 <b>Off your lineup card.</b> Something moved since you set it. <button class="bb go" data-act="card" title="Puts your card back and saves it in SmallBall">Put it back</button><button class="bb" style="margin:0" data-act="cardkeep" title="Your card for this club becomes the lineup it has now">Make this my card here</button></div>`
+      : cst === "road" ? `<div class="live no">🧢 <b>Still on a road card.</b> <button class="bb go" data-act="card" title="Puts your regular card back and saves it in SmallBall">Back to my regular card</button></div>` : "";
     const liveBar = ST.server ? (live
-      ? `<div class="live ok">✅ <b>Saved in SmallBall.</b> This is your club's real lineup and batting order.</div>`
+      ? `<div class="live ok">✅ <b>Saved in SmallBall.</b> This is your club's real lineup and batting order.${cst === "on" ? " 🧢 It's your lineup card." : ""}</div>`
       : `<div class="live no">⚠️ <b>Not saved in SmallBall yet.</b> The form below has changes your club isn't using. <button class="bb go" data-act="ssave" title="Press SmallBall's own Save for you">💾 Save to SmallBall</button></div>`) : "";
     const posOf = (id) => { const i = form.pos.indexOf(id); return i >= 0 ? POS[i] : ""; };
     const field = FIELD.map((i) => `<div class="slot" data-slot="${i}" style="grid-column:${AREA[i][0]};grid-row:${AREA[i][1]}"><b>${POS[i]}</b>${chip(form.pos[i], POS[i], c)}</div>`).join(""),
@@ -405,16 +412,15 @@
     const order = form.order.map((id, k) => `<li data-ord="${k}"><b>${k + 1}</b>${id ? chip(id, null, c, posOf(id)) : '<div class="chip">?</div>'}</li>`).join("");
     const U = uGet(), cur = /^u\d$/.test(c.preset) ? U[+c.preset[1]] : null;
     const pre = `<span class="plbl">⭐ My presets</span>` + U.map((u, i) => u ? `<button data-preset="u${i}" class="mine${c.preset === "u" + i ? " on" : ""}" title="Your preset: tap to use it">⭐ ${esc(u.name)}</button>` : `<button data-uslot="${i}" class="empty" title="Save your current settings here">＋ Custom ${i + 1}</button>`).join("") +
-      `<span class="plbl">Built in</span>` + Object.entries(PRESETS).map(([k, v]) => `<button data-preset="${k}" class="${c.preset === k ? "on" : ""}" title="${esc(v.tip)}">${v.label}</button>`).join("") +
+      `<span class="plbl">Built in</span>` + Object.entries(PRESETS).map(([k, v]) => `<button data-preset="${k}" class="${c.preset === k ? "on" : ""}" title="${esc(v.tip)}">${v.label}</button>`).join("") + (c.mix ? `<button data-preset="mix" class="mine" title="Bring back the slider changes you had before you picked a preset">↩ My last sliders</button>` : "") +
       (cur ? `<div class="ubar">⭐ <input data-uname maxlength="24" value="${esc(cur.name)}" title="Rename this preset"><span class="${uSame(cur, c) ? "ok" : "chg"}">${uSame(cur, c) ? "✅ saved" : "changed since saved"}</span><button class="bb go" data-usave>💾 Save my settings into it</button><button class="bb" data-uclear title="Empty this slot">🗑</button></div>` : "");
     const sl = SLIDERS.map(([k, label, tip]) => `<label title="${esc(tip)}"><span>${label}</span><input type="range" min="0" max="10" step="1" data-w="${k}" value="${c.w[k]}"><b>${c.w[k]}</b></label>`).join("");
     el.innerHTML = `<div class="bh"><div class="xb-t"><h3>🧩 Lineup Builder</h3><div class="xb-sub">Drag men between spots, the bench and the batting order (or tap one, then another). It fills SmallBall's form below; nothing is saved until you press <b>Save</b>.</div></div>` +
-      `<button class="bb go" data-act="opt" title="Build the lineup and batting order with your settings">⚡ Optimize my way</button>` +
-      `<button class="bb" data-act="cust">⚙️ ${ST.open ? "Hide settings" : "My settings"}</button>` +
-      `<button class="bb pwb" data-act="posw" title="Tell ⚡ Optimize what matters at every position">🎚 Position weights</button>` +
-      (ST.snapshot ? `<button class="bb" data-act="undo" title="Put the form back the way it was before your changes">↺ Undo my changes</button>` : "") + "</div>" + liveBar + preBar +
+      (LC ? `<a class="bb go" href="#/lineupcard" title="Make the calls once and set every club with one press">🧢 ${LC.has() ? "My lineup card" : "Fill out my lineup card"}</a>` : "") +
+      `<button class="bb" data-act="cust" title="Your presets, sliders and position weights">⚙️ ${ST.open ? "Hide sliders" : "Sliders (advanced)"}</button>` +
+      (ST.snapshot ? `<button class="bb" data-act="undo" title="Put the form back the way it was before your changes">↺ Undo my changes</button>` : "") + "</div>" + liveBar + cardBar + preBar +
       savedRow(c, form) +
-      (ST.open ? `<div class="cust"><div class="presets">${pre}</div><div class="sl">${sl}</div>` + posWeights(c) + `<div class="rules">` +
+      (ST.open ? `<div class="cust"><div class="rules" style="margin:0 0 12px"><button class="bb go" data-act="opt" title="Build the lineup and batting order from these sliders">⚡ Build it from my sliders</button><span>Fills the form for this club. Nothing is saved until you press Save.</span></div><div class="presets">${pre}</div><div class="sl">${sl}</div>` + posWeights(c) + `<div class="rules">` +
         `<label>Batting order: <select data-order>${Object.entries(ORDERS).map(([k, v]) => `<option value="${k}"${c.order === k ? " selected" : ""}>${v}</option>`).join("")}</select></label>` +
         `<label><input type="checkbox" data-p9${c.p9 ? " checked" : ""}> Pitcher bats 9th</label>` +
         `<label><input type="checkbox" data-oo${c.orderOnly ? " checked" : ""}> Only change the batting order</label>` +
@@ -469,6 +475,15 @@
     return s.dataset.slot != null ? { slot: Number(s.dataset.slot), node: s } : { ord: Number(s.dataset.ord), node: s };
   };
 
+  // 🧢 Puts this club back on the owner's lineup card and saves it (only ever from a press).
+  async function cardGo() {
+    const LC = window.__sbxLC, w = LC && LC.has() ? LC.want(String(ST.team), ST.prof) : null, sb = document.getElementById("lu-save");
+    if (!w || !sb) { msg("🧢 There's no lineup card for this club yet. Press 🧢 above to fill one out."); return; }
+    const was = readForm(ST.byName), rest = was.pos.filter((id) => id && !w.pos.includes(id)), to = { pos: [...w.pos, rest[0] || "", rest[1] || "", rest[2] || ""], order: w.order };
+    await change(to, "Your lineup card.");
+    if (!sameForm(to, readForm(ST.byName))) { msg("⚠️ Couldn't fill the whole card in. Check the form, then press <b>Save</b>."); return; }
+    ST.cardW = w; ST.snapshot = null; msg("🧢 Putting your card on and saving…"); sb.click();
+  }
   function wire() {
     const el = ST.el, team = ST.team;
     const c = () => cfg(team);
@@ -478,12 +493,14 @@
       else if (a === "posw") { ST.open = true; ST.pwOpen = true; render(); setTimeout(() => { const x = el.querySelector("details.posw"); if (x) x.scrollIntoView({ behavior: "smooth", block: "center" }); }, 50); }
       else if (a === "pre") { const p = preGet(team); if (p) await change(p, "Back to your lineup from before training."); }
       else if (a === "ssave") { const sb = document.getElementById("lu-save"); if (sb) { msg("💾 Saving to SmallBall…"); sb.click(); } else msg("Couldn't find SmallBall's Save button. Scroll down and press it."); }
+      else if (a === "card") await cardGo();
+      else if (a === "cardkeep") { window.__sbxLC.adopt(String(team), { pos: ST.server.pos, order: ST.server.order }); render(); msg("🧢 Done. This lineup is your card for this club now."); }
       else if (a === "prekeep") { preClose(team); render(); msg("👍 Keeping the lineup as it is."); }
       else if (a === "undo" && ST.snapshot) { const s = ST.snapshot; await change(s, "Back to how it was."); ST.snapshot = null; ST.why = ""; render(); msg("↺ Back to how it was before your changes."); }
       else if (a === "opt") {
         const conf = c(), t = optimize({ ...ST.form, byId: ST.byId }, conf);
         ST.why = explain(t, conf);
-        await change(t, "Optimized with " + (PRESETS[conf.preset] ? PRESETS[conf.preset].label : "your settings") + ".");
+        await change(t, "Built with " + esc(cfgName(conf)) + ".");
       }
     }));
     el.querySelectorAll("[data-preset]").forEach((b) => (b.onclick = () => { applyPreset(team, b.dataset.preset); render(); }));
@@ -582,10 +599,9 @@
     const outs = [...was].filter((id) => !FIELD.map((i) => t.pos[i]).includes(id)).map((id) => ST.byId.get(id).name);
     const lines = c.orderOnly ? [] : FIELD.map((i) => {
       const p = ST.byId.get(t.pos[i]);
-      return `<li><b>${POS[i]}</b> ${esc(p.name)}: ${POS[i] === "P" ? "pitching " + S(p, "pitch_skill") : `fit ${Math.round(DEF[POS[i]](p))} (${DEF_WHY[POS[i]]}), bat ${Math.round(offense(p, c.w))}`}</li>`;
+      return `<li><b>${POS[i]}</b> ${esc(p.name)}: ${POS[i] === "P" ? "pitching " + S(p, "pitch_skill") : `fit ${Math.round(defOf(p, POS[i], c.pw))} (${c.pw && c.pw[POS[i]] ? "your weights" : DEF_WHY[POS[i]]}), bat ${Math.round(offense(p, c.w))}`}</li>`;
     });
-    const name = PRESETS[c.preset] ? PRESETS[c.preset].label : "🎛️ Your custom mix";
-    return `<b>⚡ ${esc(name)}</b> · order: ${esc(ORDERS[c.order])}${c.p9 && c.order !== "keep" ? ", pitcher 9th" : ""}${c.locks.length ? ` · 🔒 ${c.locks.length} locked` : ""}` +
+    return `<b>⚡ ${esc(cfgName(c))}</b> · order: ${esc(ORDERS[c.order])}${c.p9 && c.order !== "keep" ? ", pitcher 9th" : ""}${c.locks.length ? ` · 🔒 ${c.locks.length} locked` : ""}` +
       (ins.length ? `<br>In: <b>${ins.map(esc).join(", ")}</b> · Out: ${outs.map(esc).join(", ")}` : c.orderOnly ? "" : "<br>Same nine men, maybe in new spots.") +
       (lines.length ? `<ul>${lines.join("")}</ul>` : "") + `<div style="opacity:.75;margin-top:4px">Bat = your mix of contact, batting skill, power and speed. Fit = glove, arm and speed for that position.</div>`;
   }
@@ -612,7 +628,8 @@
       });
       const order = (prof.batting_order || []).map((k) => String((bySlot.get(Number(prof.field_pos[k])) || {}).player_id));
       const badOrder = order.length === expect.order.length && order.some((id, i) => id !== expect.order[i]);
-      ST.server = serverForm(prof); ST.prof = Object.assign(ST.prof || {}, { field_pos: prof.field_pos, batting_order: prof.batting_order });
+      ST.server = serverForm(prof); ST.prof = Object.assign(ST.prof || {}, { field_pos: prof.field_pos, batting_order: prof.batting_order, roster: prof.roster });
+      try { const LC = window.__sbxLC, w = ST.cardW; ST.cardW = null; if (LC) { if (w && LC.same(w, ST.server)) LC.commit(String(ST.team), w); LC.saw(String(ST.team), prof); } } catch (_) {}
       if (!diffs.length && !badOrder) { say("✅ <b>Saved in SmallBall.</b> Checked: your club now plays this exact lineup and batting order.", true); msg("✅ Saved in SmallBall."); }
       if (diffs.length || badOrder) say("🧩 ⚠️ SmallBall didn't keep everything:<br>" + diffs.concat(badOrder ? ["Batting order: SmallBall has " + order.map((id) => esc(nm(id))).join(", ")] : []).join("<br>") +
         "<br><span style=\"font-weight:400;opacity:.85\">Reload the page and try again, or set it with the dropdowns. Please screenshot this for slipnsliders.</span>", false);
@@ -670,7 +687,8 @@
       try { sessionStorage.removeItem("sbx-lu-fix"); } catch (_) {}
       setTimeout(() => ST.el.scrollIntoView({ behavior: "smooth", block: "start" }), 300);
       const p = preGet(team), now = readForm(ST.byName);
-      if (fx.mode === "opt") { const conf = cfg(team), t = optimize({ ...now, byId: ST.byId }, conf); ST.why = explain(t, conf); await change(t, "Optimized with " + (PRESETS[conf.preset] ? PRESETS[conf.preset].label : "your settings") + "."); preClose(team); }
+      if (fx.mode === "opt") { const conf = cfg(team), t = optimize({ ...now, byId: ST.byId }, conf); ST.why = explain(t, conf); await change(t, "Built with " + esc(cfgName(conf)) + "."); preClose(team); }
+      else if (fx.mode === "card") { preClose(team); await cardGo(); }
       else if (fx.mode === "edit") { msg("🧩 Drag men around, or use ↩️ / ⚡ above. Press <b>Save</b> below when it looks right."); }
       else if (!p) msg("✅ Training done. There's no lineup from before training to put back (it's older than a day, or a man has left the club).");
       else if (sameForm(p, now)) { preClose(team); msg("✅ Training done. Your lineup is already the way it was before training."); }
@@ -693,7 +711,7 @@
   setTimeout(mount, 500);
   // 🧩 For the Deluxe Trainer's Lineup tab (kit.js): the same Optimize, settings and form-filling, on any page's form.
   window.__sbxLB = { PRESETS, cfg, saveCfg, optimize, serverForm, statLine, posWeights, applyPreset, userPresets: uGet,
-    elf: ELF, d1: D1, fit: (p, n) => (n && DEF[n] ? Math.round(DEF[n](p)) : null), fitWhy: (n) => DEF_WHY[n] || "",
+    elf: ELF, d1: D1, explain, cfgName, fit: (p, n) => (n && DEF[n] ? Math.round(DEF[n](p)) : null), fitWhy: (n) => DEF_WHY[n] || "",
     hot: (team, id) => { try { const h = (((window.__sbxHot || {})[team] || {}).map || {})[id]; return h ? (h.tag === "hot" ? "🔥" : "🧊") : ""; } catch (_) { return ""; } },
     async applyTo(doc, target, byId) { const old = DOC; DOC = doc; try { await apply(target, { byId }); const byName = new Map([...byId.values()].map((p) => [String(p.name).trim(), { id: String(p.player_id) }])); return readForm(byName); } finally { DOC = old; } } };
 })();

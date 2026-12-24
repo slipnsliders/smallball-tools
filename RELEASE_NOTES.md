@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.374.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.374.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.374.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.374.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.377.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.377.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.377.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.377.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.50 |
@@ -15,8 +15,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🧝 The elves now swap 4 men in each own-team Christmas pack (2 in a mix), so there's more to trade for.
 - 🎯 **Christmas packs lean on what people like**: the 3 special cards in a pack now come mostly from the 🏆 SmallBall Legends set, the 🎙 SBSN Booth and 📜 Lore; a rival's pack is their holo and 4 of their men plus your own men (missing ones first); a mix pack is two-thirds your club; 🍪 Cookies & Milk turns up in 1 pack in 3, and the holiday visitors a little more often. The card admin page has a new ❤️ What people like list.
 - 📒 **My binder and the Rip Dashboard are one tap away on every card page**: the cards bar now stays with you as you scroll (along the bottom on a phone, along the top on a computer), and it's there inside a single card, an offer and while you're opening a pack. Look at your binder or the dashboard mid-pack and your pack waits for you. Cards you haven't flipped yet stay face down in your binder.
+- 📝 **The Feedback Crew: a card set you earn by sending feedback** (website, live now): 28 cards so far and growing, with their own scorekeeper's-paper look. Feedback about the cards earns the 🃏 Card Critic pack, every other part of the Club Kit has its own card, and player ideas that got built are cards too. The card pages ask "Which cards do you like most?" with one-tap pictures. Still one pack a day, only for people who opt in.
 - 🎁 **The Christmas present now unwraps to the SmallBall Derby** (smallball.club/gift/): all six sports, with the eight baseball games underneath. Parents can wrap it again for another kid with a name on the tag, and pick whether it opens Christmas morning or right now.
 - 🧒 The Rip Party strip no longer shows on the kid pages (the kid games, the SmallBall Derby and the present). It stays everywhere else.
 - ⚾ **Baseball in the SmallBall Derby** (smallball.club/derby/?sport=baseball): one swing, ten pitches. Swipe through the ball as it gets there; the way you swipe is the way it goes, and a near-perfect one is a homer for 2 points. You can let a pitch go by for free. T-Ball hits off a tee.
@@ -121,6 +123,24 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📸 **Save a picture of a club's tracker (website):** a card with its rating, trips to 10★ and last 7 days, ready for Discord. The card is a scoreboard under the lights.
 - 🔝 **Tracker pages for the top clubs (website):** click any club on At the Top for its star history and trend, how long each rating lasts, its record at each rating, every trip to 10★ and a side-by-side with a rival. Press **This is my team** to keep yours at the top. Stars are now read about every 5 minutes. smallball.club/realstats/#/top
 - 🔝 **At the Top on Real Stats (website):** which clubs are at 10★ or close to it right now, every club's climb over the last 30 days, how long clubs stayed at 10★, and each time one moved in or out. smallball.club/realstats/#/top
+
+## December 24, 2026 (Club Kit 1.377.0: a coach in your trainer)
+- 🧢 **Put a coach in your trainer.** Pick one of eight SBSN characters to cheer your men on in the Deluxe and Standard Trainer: Hoss Mulligan (old-school skipper), Nico Barrientos (hype man), Dez Whitlow (calm teacher), Big Dog Dugan (wisecracker), Dottie Mae Pruitt (tough love), Brock Callahan (fired-up motivator), Synthia Small (kind and proud) and Gary Plainfield (deadpan). Each comes with a pack of lines in that style.
+- 💬 **Feed the coach your own lines.** Drop in your man's name, his skill or your club with one tap, and pick when it's said: a hello, any time, a homer, a skill gain, low on TP, out of TP, or the training wrap-up. Change or take out any line in the pack, use only your own, and rename the coach. For every club or just one.
+- 🔇 The coach stands beside the field, never on it, and only encourages: no training advice. Talk a little, normal or a lot, or no coach at all. 😤 Grumpy Mode sends the coach home. Your lines never leave your device.
+
+## December 24, 2026 (Club Kit 1.376.0: your lineup card)
+- 🧢 **My lineup card: you're the manager now.** Set your own rules once: what you want at each position, how the batting order runs, or the exact man you trust. Start from a blank card or one of three simple starters (Best gloves, Best bats, Most rest), then make it yours.
+- 📌 **Set every club with one press.** Check the clubs you want and press the button. The kit saves each lineup in SmallBall, one after another, and tells you if one didn't take. ↩ Undo puts them all back. The card stays until you change it.
+- 🔔 **Off your card? You decide.** When training or a trade moves men, the kit says which clubs are off your card. One press puts them back. It never saves a lineup on its own.
+- 🏟 **A card for each ballpark.** Every park has a few different ideas to try, or write your own. When a road game is at a park you made a card for, the kit asks before you press Play, and one press puts your regular card back after.
+- ⚙️ The Lineup Builder's old presets and sliders are still there under ⚙️ Sliders (advanced). Fixed: switching presets no longer keeps the last preset's position settings, and your own slider changes aren't lost when you tap a preset.
+- 🌱 On a brand-new Club Kit, AUTO-OPTIMIZE for the opponent's park starts off. If you already use the kit, nothing changes.
+
+## December 24, 2026 (Club Kit 1.375.0: your training week is safe from a stray tap)
+- 🗓 On the ClipBoard's Weekly Schedule, a weekly preset or Clear the week now shows the days you'd lose and asks first. Undo brings your week back.
+- 📈 The Gains and Loss Factory notes in the Deluxe Trainer give you the numbers and leave the call to you.
+- 📬 The Morning Round-Up's training tip now sends you to the ClipBoard by name.
 
 ## December 24, 2026 (Club Kit 1.374.0: the Community Channel is the Rip Dashboard)
 - 🃏 **The Community Channel is the Rip Dashboard** through Sunday night, Dec 27 (midnight Eastern): the newest packs, biggest pulls, free cards and the cards feed fill the page. The game plays small beside it with the chat under it, and on a phone ▶ Watch now is on top.
