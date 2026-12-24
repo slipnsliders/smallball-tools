@@ -11,23 +11,26 @@
 <!-- 🃏 Benton, Dec 24: 'Need a "Rip Dashboard" that shows everyone's latest rips, chase cards, etc. Kinda like SBSN view but on a website'.
      It has no data of its own: packs, big pulls and totals = the relay's /rips, the chase card = /grabs, trades = /trade, all read through
      ../cards/party/feed.mjs like the SBSN board. A pack is only there once its owner has flipped every card, and owners who turned
-     "show my pulls" off never are. ?demo = made-up packs. Test: node tools/rip-dashboard-test.mjs -->
+     "show my pulls" off never are. The cards feed ("a quick chat that people post and show off their favorite pull so far", then "the
+     main cards feed/trade forum") is ../cards/talk.mjs, the same posts as Trade talk on the trade page. ?demo = made-up packs. Test: node tools/rip-dashboard-test.mjs -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Archivo:wdth,wght@75..125,400..900&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;700;800&display=swap">
 <link rel="stylesheet" href="../cards/card-view.css?v=9">
-<link rel="stylesheet" href="rips.css?v=1">
+<link rel="stylesheet" href="../cards/talk.css?v=1">
+<link rel="stylesheet" href="rips.css?v=2">
 <link rel="stylesheet" href="../assets/one-style.css?v=1">
 <script src="../assets/sitebar.js?v=20261224c" defer></script>
 </head>
 <body>
 <main class="rd">
   <header class="rd-top">
-    <div><h1>Rip Dashboard</h1><p class="rd-sub"><span id="live" class="rd-live" hidden>LIVE</span> <span id="state">Loading the latest packs…</span></p></div>
+    <div><h1>Rip Dashboard</h1><p class="rd-sub"><span id="live" class="rd-live" hidden>LIVE</span> <span id="state">Loading the latest packs…</span></p><p class="rd-jump"><a href="#talk">💬 Post your favorite pull</a></p></div>
     <dl id="tot" class="rd-tot"></dl>
   </header>
   <div class="rd-cols">
     <div class="rd-main">
       <section id="hero" class="rd-hero" aria-live="polite"></section>
+      <section id="talk"><h2>💬 Cards feed</h2><p class="rd-hint">Show off your favorite pull so far, say who you're looking for, or put a card up for trade.</p><div id="posts"></div></section>
       <section>
         <div class="rd-h"><h2>Latest rips</h2><div id="who" class="rd-who" role="group" aria-label="Show one collector"></div></div>
         <div id="feed"></div>
@@ -45,7 +48,7 @@
   <p class="rd-note">Packs show up here once their owner has flipped every card, so nothing gets spoiled. Don't want yours shown? Turn it off on the <a href="https://smallball.club/cards/open/#mine">Rip page</a>, under My binder.</p>
 </main>
 <dialog id="dlg" class="rd-dlg"></dialog>
-<script type="module" src="rips.mjs?v=1"></script>
+<script type="module" src="rips.mjs?v=2"></script>
 <script src="../cards/seen.js?v=1" data-p="rips" defer></script>
 </body>
 </html>

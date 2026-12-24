@@ -1,0 +1,34 @@
+/* 💬 The cards feed (talk.mjs). Every class starts with ctk-, and the colors come from the page it sits on */
+.ctk-top{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.ctk button{font:inherit;color:inherit;cursor:pointer}
+.ctk .ctk-b{min-height:44px;padding:9px 16px;border:1px solid currentColor;border-radius:999px;background:none;font-weight:700;font-size:16px}
+.ctk .ctk-b.ctk-go{background:#f2b705;color:#1b1400;border-color:#f2b705}
+.ctk .ctk-b:disabled{opacity:.5;cursor:default}
+.ctk a.ctk-b{display:inline-flex;align-items:center;color:inherit;text-decoration:none}
+.ctk .ctk-l{border:0;background:none;padding:8px 4px;min-height:40px;font-size:15px;text-decoration:underline}
+.ctk .ctk-f[aria-pressed=true]{background:#f4ebd9;color:#0e1b33;border-color:#f4ebd9}
+.ctk :is(button,a,input,textarea):focus-visible{outline:3px solid #f5b301;outline-offset:2px}
+.ctk-box{border:2px solid #f5b301;border-radius:12px;padding:14px;margin:12px 0;background:rgba(0,0,0,.18)}
+.ctk-box h3{margin:0 0 6px;font-size:20px}.ctk-box p{margin:0 0 10px}
+.ctk :is(input,textarea){width:100%;box-sizing:border-box;font:inherit;font-size:16px;color:#fff;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.45);border-radius:10px;padding:11px 12px}
+.ctk :is(input,textarea)::placeholder{color:rgba(255,255,255,.72)}
+.ctk-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}.ctk-row input{flex:1 1 200px;width:auto}
+.ctk-err{color:#ffb3bd;font-weight:700}.ctk-err:empty{display:none}
+.ctk-sm{font-size:15px;opacity:.85}
+.ctk-pick{display:flex;gap:10px;overflow-x:auto;padding:6px 4px 12px;margin:8px 0}
+.ctk .ctk-c{display:block;flex:none;position:relative;width:calc(var(--w)*1px);height:calc(var(--w)*1.4357px);overflow:hidden;border:0;padding:0;background:none;border-radius:calc(var(--w)*.05px);text-align:left}
+.ctk-c>span{position:absolute;left:0;top:0;width:280px;height:402px;transform:scale(calc(var(--w)/280));transform-origin:0 0}
+.ctk-c .cc{box-shadow:none}.ctk-c :is(*,*::before,*::after){animation:none!important}
+.ctk-pick .ctk-c[aria-pressed=true]{outline:4px solid #f5b301;outline-offset:1px}
+.ctk-p{display:flex;gap:16px;padding:16px 0;border-top:1px solid rgba(255,255,255,.18)}
+.ctk-list>.ctk-p:first-child{border-top:0}
+.ctk-p>div{flex:1;min-width:0}
+.ctk-who{font-size:18px;font-weight:700;overflow-wrap:anywhere}.ctk-who span{font-size:14px;font-weight:400;opacity:.85}
+.ctk-tag{display:block;font-weight:700;color:#ffe27a}
+.ctk-say{font-size:17px;margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.ctk-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.ctk .ctk-act .ctk-b{padding:6px 14px;font-size:15px}
+.ctk .ctk-fire[aria-pressed=true]{background:#f2b705;color:#1b1400;border-color:#f2b705}
+.ctk-re{border-left:3px solid rgba(255,255,255,.35);padding:2px 0 2px 12px;margin-top:10px;overflow-wrap:anywhere}
+.ctk-re .ctk-l{padding:0 4px;min-height:0}
+@media(max-width:700px){.ctk-p{gap:12px}.ctk-top .ctk-b{flex:1 1 auto}.ctk-filt{flex-wrap:nowrap;overflow-x:auto;padding:3px}.ctk-filt .ctk-b{flex:none}}

@@ -1,0 +1,50 @@
+// 💬 The cards feed (docs/cards/talk.mjs) on the Rip Dashboard and its switch on the admin page, talking to the real relay and bot code
+// with fake storage (world() from card-trading-test.mjs). Needs Playwright + Chrome.
+// Run from the repo root: node tools/cards-feed-test.mjs [screenshot folder]     ONLY=computer or ONLY=phone runs one of them
+import fs from "fs"; import { createRequire } from "module";
+const rq = createRequire(import.meta.url), OUT = process.argv[2]; let pw; for (const m of ["playwright-core", "/opt/node-tools/node_modules/playwright-core", "/opt/npm-tools/node_modules/playwright-core"]) try { pw = pw || rq(m); } catch { /* next */ }
+const { world } = await import("./card-trading-test.mjs"), { tradeId } = await import("../docs/cards/trades.mjs");
+let fails = 0; const ok = (c, w) => { console.log((c ? "✅ " : "❌ ") + w); if (!c) fails++; };
+const P = JSON.parse(fs.readFileSync("docs/cards/packs/486/1064.json")), at = new Date(Date.now() - 36e5).toISOString();
+const mk = (from, n) => Array.from({ length: n }, (_, i) => ({ ...P.men[i % P.men.length], b: undefined, club: P.club, ed: "xmas", season: 486, mint: from + i, at, par: i === 4 ? "gold" : i % 5 ? "" : "holo", serial: i === 4 ? 7 : undefined }));
+const T = { html: "text/html", mjs: "text/javascript", js: "text/javascript", css: "text/css", json: "application/json", png: "image/png", jpg: "image/jpeg", svg: "image/svg+xml" }, cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type" };
+const b = await pw.chromium.launch({ executablePath: ["/opt/pw-browsers/chromium", "/usr/bin/google-chrome"].find((p) => fs.existsSync(p) && fs.statSync(p).isFile()), args: ["--no-sandbox"] });
+async function run(name, o) {
+  const W = await world({ ann: { clubs: ["1064"], cards: mk(1, 12) }, bob: { cards: mk(31, 10) }, cat: { cards: mk(51, 4) } }), n = name + ": ", errs = []; W.obj.limit = () => true;
+  for (const [k, x] of [["bob", "Bobcat"], ["cat", "Cat Five"]]) await W.as(k, { do: "name", x });
+  const old = await W.as("bob", { do: "post", x: "An old Trade talk post, words only" }); await W.as("cat", { do: "post", t: "show", c: tradeId({ mint: 55 - 4, at }), x: "Best one yet!" }); await W.as("bob", { do: "post", t: "trade", c: tradeId({ mint: 35, at }), x: "Any gold card" });
+  const cx = await b.newContext(o), wire = (q) => q.route("**/*", async (r) => { const q = r.request(), u = new URL(q.url()), J = (json) => r.fulfill({ json, headers: cors });
+    if (u.host === "smallball.club") { let f = "docs" + decodeURIComponent(u.pathname); if (f.endsWith("/")) f += "index.html"; return fs.existsSync(f) ? r.fulfill({ body: fs.readFileSync(f), contentType: T[f.split(".").pop()] || "text/plain", headers: cors }) : r.fulfill({ status: 404, body: "" }); }
+    if (q.method() === "OPTIONS") return r.fulfill({ status: 204, headers: cors });
+    if (u.pathname === "/trade") return J(await (await W.relay(new Request("https://r.test/trade" + u.search, q.method() === "POST" ? { method: "POST", body: q.postData() } : undefined))).json());
+    if (u.pathname === "/league/web") { const d = JSON.parse(q.postData()); return J(d.do === "login" ? { ok: true } : d.do === "verify" ? (d.code === "123456" ? { ok: true, email: "ann@example.com", k: "signkey-ann" } : { ok: false, error: "That code didn't work." }) : { ok: false }); }
+    if (u.pathname === "/rips") return J({ ok: true, now: Date.now(), packs: [{ id: "a-1", at: Date.now() - 6e4, who: "Bobcat", club: P.club, rx: {}, cards: mk(31, 10) }], big: [], show: [], lines: [], tot: { packs: 1, cards: 10, people: 1 } });
+    if (u.pathname === "/cards/fix") return J({ ok: true, all: [], santas: [], pulled: 0, max: 10 });
+    return /fonts\.g/.test(u.host) ? r.continue().catch(() => {}) : r.abort(); });
+  await wire(cx); const p = await cx.newPage(); p.on("pageerror", (e) => errs.push(e.message)); p.setDefaultTimeout(8000); await p.goto("https://smallball.club/rips/"); await p.waitForSelector(".ctk-p");
+  const L = p.locator(".ctk-p"), box = p.locator(".ctk-new");
+  ok(await L.count() === 3 && /words only/.test(await L.nth(2).textContent()) && await L.nth(1).locator(".cc").count() === 1, n + "old Trade talk posts and card posts in one list");
+  ok((await L.nth(0).locator("a").getAttribute("href")) === `https://smallball.club/cards/trade/#ask=${W.id.bob}.${tradeId({ mint: 35, at })}`, n + "Make an offer opens the trade page on that card");
+  await L.nth(1).locator(".ctk-c").click(); ok(await p.locator("#dlg[open] .cc").count() === 1, n + "a tap shows the card big"); await p.keyboard.press("Escape");
+  await p.locator("[data-tk=new][data-tkid=show]").click(); await box.locator("input").fill("ann@example.com"); await box.locator("button.ctk-go").click(); await box.locator("input[inputmode]").fill("999999"); await box.locator("button.ctk-go").click(); await p.waitForFunction(() => /didn't work/.test(document.querySelector(".ctk-new").textContent)); ok(true, n + "a wrong code says so");
+  await box.locator("input").fill("123456"); await box.locator("button.ctk-go").click(); await box.locator("h3", { hasText: "trading name" }).waitFor(); await box.locator("input").fill("Annie"); await box.locator("button.ctk-go").click(); await box.locator(".ctk-pick").waitFor();
+  ok(await box.locator(".ctk-pick .ctk-c").count() === 12 && await box.locator('.ctk-c[aria-pressed=true]').first().getAttribute("data-tkid") === tradeId({ mint: 5, at }), n + "my cards to pick from, the best one picked"); if (OUT) await p.locator("#talk").screenshot({ path: `${OUT}/feed-${name}-pick.png` });
+  await box.locator("textarea").fill("Look at www.spam.com"); await box.locator("button.ctk-go").click(); await p.waitForFunction(() => /no links/.test(document.querySelector(".ctk-new").textContent)); ok(true, n + "a link is refused, the words stay: " + (await box.locator("textarea").inputValue()));
+  await box.locator("textarea").fill("My <b>favorite</b>".replace(/<.?b>/g, "") + " so far!"); await box.locator(".ctk-pick .ctk-c").nth(1).click(); const want = await box.locator('.ctk-c[aria-pressed=true]').getAttribute("data-tkid"); ok(await box.locator("textarea").inputValue() === "My favorite so far!", n + "picking a card keeps my words"); await box.locator("button.ctk-go").click(); await p.waitForFunction(() => document.querySelectorAll(".ctk-p").length === 4);
+  const f = (await W.board("?feed=1")).posts[0]; ok(f.cid === want && f.t === "show" && /You/.test(await L.nth(0).textContent()) && /favorite so far/.test(await L.nth(0).textContent()) && !(await L.nth(0).locator("a").count()), n + "my pull is on top, no offer button on my own");
+  const B = L.filter({ hasText: "words only" }); await B.locator("[data-tk=re]").click(); await B.locator("input").fill("I have one"); await p.evaluate(() => 0); await B.locator("form button").click(); await p.locator(".ctk-re").waitFor(); ok(/I have one/.test(await L.nth(0).textContent()) && (await W.board("?feed=1")).posts[0].id === old.id, n + "a reply lifts the post to the top");
+  const fb = L.filter({ hasText: "Best one yet" }).locator("[data-tk=fire]"); await fb.click(); await p.waitForFunction(() => [...document.querySelectorAll("[data-tk=fire]")].some((x) => /1/.test(x.textContent))); await fb.click(); await p.waitForFunction(() => ![...document.querySelectorAll("[data-tk=fire]")].some((x) => /1/.test(x.textContent))); ok(true, n + "🔥 on and off");
+  await p.locator("[data-tk=new][data-tkid=trade]").click(); await box.locator("textarea").fill("Any holo"); await box.locator("button.ctk-go").click(); await p.waitForFunction(() => document.querySelectorAll(".ctk-p").length === 5); ok((await W.board()).list.some((x) => x.who === W.id.ann && x.x === "Any holo"), n + "a for-trade post puts the card on the trade board");
+  ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), n + "nothing runs off the side"); if (OUT) { await p.waitForTimeout(500); await p.locator("#talk").screenshot({ path: `${OUT}/feed-${name}.png` }); await p.evaluate(() => scrollTo(0, 0)); await p.screenshot({ path: `${OUT}/feed-${name}-page.png` }); }
+  await p.locator(".ctk-f", { hasText: "For trade" }).click(); ok(await L.count() === 2, n + "only for-trade posts"); await p.locator(".ctk-f", { hasText: "Everything" }).click();
+  const mineP = L.filter({ hasText: "favorite so far" }).locator("[data-tk=del]"); await mineP.click(); await mineP.click(); await p.waitForFunction(() => document.querySelectorAll(".ctk-p").length === 4); ok(true, n + "two taps delete my post");
+  if (name === "computer") {
+    const a = await cx.newPage(); a.on("pageerror", (e) => errs.push("admin " + e.message)); await a.goto("https://smallball.club/cards/fixes/"); await a.fill("#k", "s"); await a.locator("#k").locator("xpath=following::button[1]").click(); await a.locator("#tfd").waitFor({ timeout: 6000 });
+    ok(/\[.+\]/.test(await a.textContent("#trade")) && await a.locator("[data-tp]").count() === 5, "admin: posts with their cards, each with Take down"); if (OUT) await a.locator("#trade").screenshot({ path: `${OUT}/feed-admin.png` });
+    await a.click("#tfd"); await a.waitForFunction(() => /feed is CLOSED/.test(document.querySelector("#trade").textContent)); const x = await W.board(); ok(x.talkOff && !x.off, "admin: the feed closes, trading stays open"); await p.reload(); await p.waitForFunction(() => /closed right now/.test(document.querySelector("#talk").textContent)); ok(await L.count() === 0, "the dashboard says it's closed");
+    await a.click("#tfd"); await a.waitForFunction(() => /feed is open/.test(document.querySelector("#trade").textContent)); ok(!(await W.board()).talkOff, "admin: open again");
+  }
+  ok(!errs.length, n + "no page errors " + errs.join(" | ").slice(0, 300)); await cx.close();
+}
+const ONE = process.env.ONLY; if (ONE !== "phone") await run("computer", { viewport: { width: 1440, height: 900 } }); if (ONE !== "computer") await run("phone", { ...pw.devices["iPhone 13"] });
+await b.close(); console.log(fails ? fails + " FAILED" : "all ok"); process.exit(fails ? 1 : 0);
