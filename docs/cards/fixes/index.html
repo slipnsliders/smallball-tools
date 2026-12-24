@@ -30,6 +30,7 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
   <div class="box" id="record" hidden><h2 style="margin:0 0 6px">📜 Card record</h2><p class="muted">Every card ever handed out: which card, its serial, which pack, when and whose binder (names only, never emails). Entries are written once and never changed.</p>
     <button class="btn" id="recgo">Download the record</button> <span id="recmsg" class="muted"></span></div>
   <div class="box" id="party" hidden></div>
+  <div class="box" id="grabs" hidden></div>
   <div class="box" id="trade" hidden></div>
   <div class="box">🎁 <a href="../gifts/admin/">Donated tickets</a>: draw the winners and pick who gets the Deluxe Trainers. 📖 <a href="../../vault/admin/">Prize Vault record</a>: fill in who got a ticket.</div>
   <div class="box" id="tk" hidden></div>
@@ -49,7 +50,7 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
     call({ do: 'all' }).then(function (o) {
       if (!o.ok) { $('msg').innerHTML = '<span class="err">' + esc(o.error || 'Could not load.') + '</span>'; return; }
       try { sessionStorage.setItem('sbclan-admin', $('k').value.trim()); } catch (x) { }
-      all = o.all || []; paint(); tickets(); santas(); trading(); party(); $('record').hidden = false;
+      all = o.all || []; paint(); tickets(); santas(); trading(); party(); grabs(); $('record').hidden = false;
     }).catch(function () { $('msg').innerHTML = '<span class="err">Could not reach the bot.</span>'; });
   }
   // 🎄 the rip party's one switch (Benton, Dec 23: "until I turn it on manually"): packs, the SBSN party board and the Party tabs all follow it
@@ -60,6 +61,20 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
     box.innerHTML = '<h2 style="margin:0 0 6px">🎄 The Rip Party is ' + (o.on ? 'ON' : 'NOT STARTED') + '</h2><p class="muted">' + (o.on ? 'Started ' + when(o.at) + '. Everyone can open their Christmas packs, and SBSN shows the party board. Stopping closes the packs again; cards already pulled stay.' : 'Nothing opens by itself. Starting it opens everyone\'s Christmas packs, and brings up the party board on SBSN and the Party tabs. It takes up to a minute or two to reach everybody.') + '</p>' +
       '<button class="btn" id="psw">' + (o.on ? '⏹ Stop the Rip Party' : '▶ Start the Rip Party') + '</button> <span id="pmsg" class="muted"></span>';
     var sure = false; $('psw').onclick = function () { var b = $('psw'); if (!sure) { sure = true; b.textContent = o.on ? 'Tap again to stop it' : 'Tap again to start it for everyone'; setTimeout(function () { if (sure && $('psw') === b) party(o); }, 6000); return; } sure = false; b.disabled = true; $('pmsg').textContent = 'Working…'; call({ do: 'party', on: !o.on }).then(party).catch(function () { party({ error: 'Could not reach the bot. Load the page again to see the switch.' }); }); };
+  }
+  // 🎁 the Up for grabs packs on the party (sbsn-live /grabs): pause, open one now, how often, how many cards a person can win
+  function grabs(o, said) {
+    var ask = function (b, m) { b.key = $('k').value.trim(); fetch(TR.replace('/trade', '/grabs'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).then(function (r) { return r.json(); }).then(function (r) { grabs(r, r.ok ? m : ''); }).catch(function () { grabs({ error: 'Could not reach SBSN live.' }); }); };
+    if (!o) return ask({ do: 'stat' });
+    var box = $('grabs'); if (!o.ok && !box.innerHTML) { if (/not found/i.test(o.error || '')) return; } box.hidden = false;
+    if (!o.ok) { box.innerHTML = '<h2 style="margin:0 0 6px">🎁 Up for grabs packs</h2><p class="err">' + esc(o.error || 'Could not load.') + '</p><button class="btn s" id="gre">↻ Look again</button>'; $('gre').onclick = function () { grabs(); }; return; }
+    var C = o.cur, sel = function (id, v, L, w) { if (L.indexOf(v) < 0) L = L.concat(v); return '<select id="' + id + '">' + L.map(function (x) { return '<option value="' + x + '"' + (x === v ? ' selected' : '') + '>' + x + ' ' + w + '</option>'; }).join('') + '</select>'; };
+    box.innerHTML = '<h2 style="margin:0 0 6px">🎁 Up for grabs packs are ' + (o.off ? 'PAUSED' : o.on ? 'on' : 'ready') + '</h2><p class="muted">Six shiny cards open by themselves on the party board and in the Party tabs. Signed-in owners tap one each, and a random draw picks who gets each card. ' + (o.on ? '' : 'The first one opens about 10 minutes after you start the party. ') + 'Cards nobody picks come back in the next pack.</p>' +
+      '<p>' + (C && !C.done ? 'One is open right now, ' + C.n.reduce(function (a, b) { return a + b; }, 0) + ' picks so far. ' : o.next && !o.off ? 'Next one: ' + when(o.next) + '. ' : '') + o.given + ' cards won in the last 12 hours, ' + o.left + ' waiting for the next pack' + (o.waiting ? ', ' + o.waiting + ' on their way to a binder' : '') + '. ' + o.dogs + ' Hawt dog buyers.</p>' +
+      '<button class="btn" id="gsw">' + (o.off ? '▶ Turn it on' : '⏸ Pause it') + '</button> ' + (o.on && !o.off ? '<button class="btn s" id="gnow">🎁 Open one now</button> ' : '') +
+      '<p>' + sel('gev', o.every, [5, 10, 15, 20, 30, 60], 'minutes apart') + ' ' + sel('gwi', o.win, [45, 60, 75, 90, 120], 'seconds to pick') + ' ' + sel('gca', o.cap, [1, 2, 3, 5, 10], 'cards a person per 12 hours') + '</p><p class="muted">' + esc(said || '') + '</p>';
+    $('gsw').onclick = function () { ask({ do: 'set', off: !o.off }, o.off ? 'It is on again.' : 'Paused. The open cards wait for the next pack.'); }; if ($('gnow')) $('gnow').onclick = function () { ask({ do: 'now' }, 'Opening. It shows on the stream within a few seconds.'); };
+    $('gev').onchange = function () { ask({ do: 'set', every: Number(this.value) }, 'Saved.'); }; $('gwi').onchange = function () { ask({ do: 'set', win: Number(this.value) }, 'Saved.'); }; $('gca').onchange = function () { ask({ do: 'set', cap: Number(this.value) }, 'Saved.'); };
   }
   // 🔁 card trading: pause or open it (packs and binders aren't touched), and take down forum posts
   var TR = 'https://sbsn-live.bamafan425.workers.dev/trade';

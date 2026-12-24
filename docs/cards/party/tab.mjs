@@ -1,25 +1,67 @@
 // 🃏 The Party tab of the SBSN Live Companion (docs/sbsnlive/): rip and trade buttons, the newest pack with 🔥 / 😱, Pull of the
 // Party voting, big pulls, trades. mount(el) draws into el and keeps it fresh until el leaves the page.
 import { esc, cardHtml, smoothIn } from "../card-view.mjs?v=9";
-import { PARTY, GIFTS, SALE, ripFeed, tradeFeed, giftFeed, partyGo, givers, send, isBig, ago, packName, cardLine, whyBig, also } from "./feed.mjs?v=9";
+import { PARTY, GIFTS, SALE, ripFeed, tradeFeed, giftFeed, partyGo, givers, grabFeed, grabSend, mmss, send, isBig, ago, packName, cardLine, whyBig, also } from "./feed.mjs?v=10";
 const CSS = `.pt-go{display:flex;gap:8px;margin-bottom:10px}.pt-go a{flex:1;text-align:center;text-decoration:none;color:#fff;font:600 18px/1.2 'Barlow Condensed',Barlow,sans-serif;border-radius:10px;padding:14px 6px;background:#C8102E}.pt-go a+a{background:#16733a}
 .pt-one{display:flex;gap:14px;align-items:flex-start}.pt-cd{position:relative;flex:none;overflow:hidden}.pt-cd>div{position:absolute;left:0;top:0;width:280px;height:402px;transform-origin:0 0}
 .pt-one h2{margin:2px 0 4px;overflow-wrap:anywhere}.pt-k{font:600 13px/1.2 Barlow,sans-serif;color:#ffe27a;text-transform:uppercase;letter-spacing:.06em}.pt-t{min-width:0;flex:1}.pt-rx{display:flex;gap:8px;margin-top:10px}.pt-rx button,.pt-vt button{min-height:40px;border-radius:20px;padding:4px 14px}
 .pt-rw{display:flex;gap:10px;padding:8px 0;border-top:1px solid #22355a}.pt-rw:first-of-type{border-top:0}.pt-rw>div{flex:1;min-width:0}.pt-rw b{display:block;overflow-wrap:anywhere}.pt-rw small{color:#b9c2d6;font-size:14px}.pt-rw em{font-style:normal;color:#fde68a;white-space:nowrap;font-size:14px}
-.pt-vt{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #22355a}.pt-vt>div:nth-child(2){flex:1;min-width:0}.pt-vt button.on{background:#f5b301;color:#1a1300;border-color:#f5b301}`;
+.pt-vt{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #22355a}.pt-vt>div:nth-child(2){flex:1;min-width:0}.pt-vt button.on{background:#f5b301;color:#1a1300;border-color:#f5b301}
+.pt-gr{border-color:#f5b301!important}.pt-gh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.pt-gh b{font:600 26px/1 'Barlow Condensed',Barlow,sans-serif;color:#ffe27a;font-variant-numeric:tabular-nums}.pt-gg{display:grid;grid-template-columns:repeat(3,96px);justify-content:space-around;gap:12px 6px;margin-top:8px}.pt-gg>div{width:96px;text-align:center;font-size:14px;line-height:1.25;overflow-wrap:anywhere}.pt-gg button{width:96px;min-height:40px;margin-top:4px;border-radius:20px;padding:4px 6px}.pt-gg button.on{background:#f5b301;color:#1a1300;border-color:#f5b301}.pt-gg .pt-cd{border-radius:8px}.pt-gg .on .pt-cd{outline:3px solid #f5b301}
+.pt-in{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.pt-in input{flex:1;min-width:150px;min-height:44px;font-size:16px;border-radius:10px;border:1px solid #2b3f66;background:#0b1730;color:#fff;padding:0 12px}.pt-in button{min-height:44px;border-radius:10px;padding:4px 14px}.pt-code{font:600 26px/1.2 'Barlow Condensed',Barlow,sans-serif;color:#ffe27a}`;
 const LS = { get: (k) => { try { return localStorage.getItem(k) || ""; } catch (_) { return ""; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} } };
 const vid = () => { let v = LS.get("sbsn-party-v"); if (!/^[a-z0-9]{6,20}$/.test(v)) { v = Array.from({ length: 14 }, () => "abcdefghijklmnopqrstuvwxyz0123456789"[Math.floor(Math.random() * 36)]).join(""); LS.set("sbsn-party-v", v); } return v; };
 const card = (m, w) => `<div class="pt-cd" style="width:${w}px;height:${Math.round(w * 402 / 280)}px"><div style="transform:scale(${w / 280})">${cardHtml(m, m.club || { n: "", t: 0 })}</div></div>`;
 let R = null, T = null, G = null; const did = new Set();
+// 🎁 Up for grabs: tap one card before the clock runs out, a random draw picks who gets it. Same sign-in as the Rip page. Inside SmallBall's own
+// page (the 📺 Channel) the browser keeps that sign-in out, so there it's a button that opens the companion.
+const ME = () => { try { const o = JSON.parse(localStorage.getItem("sbx-alerts-me") || "null"); return o && o.e && o.k ? { e: o.e, k: o.k } : null; } catch (_) { return null; } };
+const web = (b) => fetch("https://smallball-bot.bamafan425.workers.dev/league/web", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ city: "alerts:" }, b)) }).then((r) => r.json()).catch(() => ({}));
+function grabBox(box, demo) {
+  box.innerHTML = "<div></div><div></div>"; const a = box.firstChild, b = box.lastChild, doc = box.ownerDocument, win = doc.defaultView || window; let g = null, me = null, skew = 0, sig = "", sigB = "", err = "", mail = "", note = "", busy = false, asked = "", dog = null;
+  const framed = (() => { try { return window.top !== window; } catch (_) { return true; } })(), now = () => Date.now() + skew, who = () => (demo ? {} : ME());
+  const ask = async (x) => { const m = who(); if (!m) return null; const o = await grabSend(Object.assign({}, m, x), demo); if (o && o.out) { try { localStorage.removeItem("sbx-alerts-me"); } catch (_) {} me = null; } return o; };
+  const draw = () => {
+    const C = g && g.cur, on = !!(g && g.on && !g.off), open = C && !C.done && now() < C.ends, m = who(), mine = me && C && me.id === C.id ? me.i : -1, k = JSON.stringify([on, C && [C.id, C.n, C.done, !!open], mine, me && me.left, err, !!m, busy, g && g.next]);
+    if (k !== sig) { sig = k;
+      const won = C && C.done && me ? C.done.find((d) => d.b === me.me) : null;
+      a.innerHTML = !on && !open ? "" : C && (open || C.done) ? `<section class="pt-gr"><div class="pt-gh"><h2>🎁 Up for grabs</h2><b data-cd></b></div><p class="hint">${open ? "Tap the one card you want. When the clock runs out, a random draw picks who gets each card." : won ? `<b style="color:#ffe27a">You won ${esc(cardLine(C.cards[won.i]))}!</b> It's on its way to your binder.` : C.done.length ? "The draw is done. Cards nobody picked come back in the next pack." : "Nobody picked a card, so the whole pack comes back next time."}</p>
+        <div class="pt-gg">${C.cards.map((c, i) => { const d = C.done && C.done.find((x) => x.i === i), n = C.n[i] || 0; return `<div class="${mine === i ? "on" : ""}">${card(c, 96)}<b>${esc(cardLine(c))}</b><br>${d ? `<span style="color:#ffe27a">🏆 ${esc(d.who)}</span>` : C.done ? "Back next time" : n ? n + (n === 1 ? " person" : " people") : "Nobody yet"}${open && m && !framed ? `<button type="button" data-gi="${i}" ${busy ? "disabled" : ""} class="${mine === i ? "on" : ""}">${mine === i ? "✓ Mine" : "I want it"}</button>` : ""}</div>`; }).join("")}</div>${err ? `<p class="hint" style="color:#ffb4a8">${esc(err)}</p>` : ""}</section>`
+        : `<section class="pt-gr"><div class="pt-gh"><h2>🎁 Up for grabs</h2><b data-cd></b></div><p class="hint">Six shiny cards go up for grabs about every ${g.every} minutes. Tap the one you want before the clock runs out, and a random draw picks who gets it. Up to ${g.cap} cards a person every 12 hours.</p></section>`;
+      smoothIn(a); }
+    const cd = a.querySelector("[data-cd]"); if (cd) cd.textContent = open ? mmss(C.ends - now()) : g.next > now() ? "Next in " + mmss(g.next - now()) : "Any moment now";
+    const kb = JSON.stringify([on, !!m, mail, note, framed, dog]); if (kb === sigB) return; sigB = kb;
+    b.innerHTML = !on ? "" : framed && !demo ? '<section><p class="hint">To pick a card, open this tab on its own page. Your SmallBall.club sign-in works there.</p><div class="pt-go" style="margin:0"><a href="https://smallball.club/sbsnlive/?tab=party" target="_blank" rel="noopener">🎁 Pick a card</a></div></section>'
+      : !m ? `<section><h2>Sign in to pick a card</h2><p class="hint">For SmallBall owners. The same email sign-in as SB Alerts and the Rip page.</p><div class="pt-in">${mail ? '<input data-code inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" aria-label="6-digit code"><button type="button" data-gv>Sign in</button>' : '<input data-mail type="email" autocomplete="email" placeholder="Your email" aria-label="Your email"><button type="button" data-gs>Email me a code</button>'}</div>${note ? `<p class="hint">${esc(note)}</p>` : ""}</section>`
+      : `<section><h2>🌭 Hot Dog Shower card</h2>${dog && dog.got ? '<p class="hint">Yours is in your binder. Thanks for buying a Hawt dog!</p>' : dog && dog.code ? `<p class="hint">Buy a Hawt dog on the stream during the party, then type this in the Twitch chat once. One card each.</p><div class="pt-code">!dogcard ${esc(dog.code)}</div><div class="pt-in"><button type="button" data-gc>📋 Copy it</button></div>` : '<p class="hint">Buy a Hawt dog with your Dingers on the stream during the party (type !hawtdog in the Twitch chat) and this card is yours. One each.</p><div class="pt-in"><button type="button" data-gd>Get my code</button></div>'}</section>`;
+  };
+  box.onclick = async (e) => {
+    const t = e.target.closest("button"); if (!t) return; e.stopPropagation();
+    if (t.dataset.gi != null) { if (busy) return; busy = true; err = ""; draw(); const o = await ask({ do: "tap", id: g.cur.id, i: Number(t.dataset.gi) }); busy = false; if (o && o.ok) { me = o; const f = await grabFeed(demo); if (f) g = f; } else err = (o && o.error) || "That didn't work. Try again."; draw(); }
+    else if (t.dataset.gs != null) { const x = b.querySelector("[data-mail]").value.trim(); if (!x) return; t.disabled = true; const o = await web({ do: "login", email: x }); if (o.ok) { mail = x; note = "Code sent to " + x + "."; } else note = o.error || "That didn't work. Try again."; sigB = ""; draw(); }
+    else if (t.dataset.gv != null) { t.disabled = true; const o = await web({ do: "verify", email: mail, code: b.querySelector("[data-code]").value.trim() }); if (o.ok && o.k) { try { localStorage.setItem("sbx-alerts-me", JSON.stringify({ e: o.email, k: o.k })); } catch (_) {} mail = note = ""; asked = ""; look(); } else { note = o.error || "That code didn't work."; sigB = ""; draw(); } }
+    else if (t.dataset.gd != null) { t.disabled = true; const o = await ask({ do: "dogcode" }); if (o && o.ok) dog = { code: o.code, got: o.got }; else note = (o && o.error) || ""; sigB = ""; draw(); }
+    else if (t.dataset.gc != null) { try { await win.navigator.clipboard.writeText("!dogcard " + dog.code); t.textContent = "✓ Copied. Paste it in the Twitch chat"; } catch (_) {} }
+  };
+  async function look() {
+    const o = await grabFeed(demo); if (o) { g = o; skew = o.now - Date.now(); }
+    // my own pick and wins: once per pack, once more after its draw, and never while signed out
+    const key = g && g.on ? (g.cur ? g.cur.id + !!g.cur.done : "-") : ""; if (key && key !== asked && who() && !framed) { asked = key; const m = await ask({ do: "me" }); if (m && m.ok) { me = m; if (m.dog && (m.dog.code || m.dog.got)) dog = m.dog; } }
+    draw();
+  }
+  (async () => { for (;;) { if (!doc.hidden || !g) await look().catch(() => {}); const C = g && g.cur, near = g && g.on && (C && !C.done || (g.next && g.next - now() < 15000)); await new Promise((r) => setTimeout(r, near ? 3000 : g && g.on ? 10000 : 45000)); if (!box.isConnected) return; } })();
+  const iv = setInterval(() => { if (!box.isConnected) return clearInterval(iv); if (g && !doc.hidden) draw(); }, 1000);
+}
 export function mount(el, demo) {
   const doc = el.ownerDocument; if (!doc.getElementById("pt-css")) { const s = doc.createElement("style"); s.id = "pt-css"; s.textContent = CSS; doc.head.appendChild(s); const l = doc.createElement("link"); l.rel = "stylesheet"; l.href = new URL("../card-view.css?v=9", import.meta.url); doc.head.appendChild(l); }
   let sig = "", msg = "";
+  el.innerHTML = "<div></div><div></div>"; const top = el.firstChild, main = el.lastChild; grabBox(top, demo);
   const paint = (force) => {
     const now = R ? R.now : Date.now(), p = R && R.packs[0], h = p && p.cards[0], V = R && R.vote, mine = LS.get("sbsn-party-vote"), row = (a, b, at) => `<div class="pt-rw"><div><b>${esc(a)}</b><small>${esc(b)}</small></div><em>${ago(at, now)}</em></div>`;
     const tr = T ? T.done.slice(0, 4).map((d) => [d.at, `${d.a} and ${d.b} traded`, d.give.map(cardLine).join(", ") + " for " + d.get.map(cardLine).join(", ")]).concat(T.up.slice(0, 4).map((u) => [u.at, `${u.who} put ${u.card.n} up for trade`, u.x ? "Looking for: " + u.x : cardLine(u.card)])).sort((a, b) => b[0] - a[0]).slice(0, 5) : [];
     const k = JSON.stringify([p && [p.id, p.rx, ago(p.at, now)], V && [V.open, V.n, V.opts.map((x) => x.votes)], mine, tr.map((x) => [x[1], ago(x[0], now)]), R && R.big.length, G && G.length, now < GIFTS.to, now < SALE.to, now < PARTY.open, msg, !!R]); if (!force && k === sig) return; sig = k;
     const t = (R && R.tot) || {};
-    el.innerHTML = `<div class="pt-go"><a href="https://smallball.club/cards/open/#mine" target="_blank" rel="noopener">🎁 Rip my packs</a><a href="https://smallball.club/cards/trade/" target="_blank" rel="noopener">🔁 Trade</a></div>` +
+    main.innerHTML = `<div class="pt-go"><a href="https://smallball.club/cards/open/#mine" target="_blank" rel="noopener">🎁 Rip my packs</a><a href="https://smallball.club/cards/trade/" target="_blank" rel="noopener">🔁 Trade</a></div>` +
       (V && V.opts.length > 1 ? `<section><h2>🏆 Pull of the Party</h2><p class="hint">${V.open ? "Vote for the best pull. You can change it until 10 PM Eastern." : "Voting is closed. Thanks for voting!"}</p>${V.opts.slice().sort((a, b) => (V.open ? 0 : b.votes - a.votes)).map((x) => `<div class="pt-vt">${card(x.card, 52)}<div><b>${esc(x.who)}: ${esc(cardLine(x.card))}</b><br><small>${x.votes} vote${x.votes === 1 ? "" : "s"}</small></div>${V.open ? `<button type="button" data-ptv="${esc(x.id)}" class="${mine === x.id ? "on" : ""}">${mine === x.id ? "✓ Mine" : "Vote"}</button>` : ""}</div>`).join("")}</section>` : "") +
       (p ? `<section><div class="pt-one">${card(h, 140)}<div class="pt-t"><div class="pt-k">${isBig(h) ? "🔥 Big pull" : "Just ripped"} · ${ago(p.at, now)}</div><h2>${esc(p.who)}</h2><div>${esc(cardLine(h))}</div><div class="hint">${esc([p.club.n, packName(p)].filter(Boolean).join(" · "))}</div>${also(p.cards.slice(1)) ? `<div class="hint">Also: ${esc(also(p.cards.slice(1)))}</div>` : ""}<div class="pt-rx">${["🔥", "😱"].map((e) => `<button type="button" data-ptr="${e}" data-id="${esc(p.id)}">${e} ${(p.rx || {})[e] || 0}</button>`).join("")}</div></div></div></section>`
         : `<section><h2>🃏 The Card Ripping Party</h2><p class="hint">${!R ? "Loading…" : now < PARTY.open ? "It hasn't started yet. Slip will turn it on live. Everyone gets five free Christmas packs, and the best pulls show up here and on SBSN." : "Waiting for the next pack. It could be yours!"}</p></section>`) +
@@ -28,9 +70,9 @@ export function mount(el, demo) {
       (R && R.big.length ? `<section><h2>🔥 Biggest pulls</h2>${R.big.slice(0, 5).map((x) => row(`${x.who}: ${cardLine(x.card)}`, whyBig(x.card), x.at)).join("")}</section>` : "") +
       (tr.length ? `<section><h2>🔁 Trade wire</h2>${tr.map((x) => row(x[1], x[2], x[0])).join("")}</section>` : "") +
       (t.packs ? `<p class="note">${t.packs.toLocaleString("en-US")} packs ripped · ${t.cards.toLocaleString("en-US")} cards · ${t.santa}/10 Santas · ${t.hawt}/12 Hawt Dogs found</p>` : "") + '<p class="note">Don\'t want your pulls shown? Turn it off on the Rip page, under My binder.</p>';
-    smoothIn(el);
+    smoothIn(main);
   };
-  el.onclick = async (e) => {
+  main.onclick = async (e) => {
     const r = e.target.closest("[data-ptr]"), v = e.target.closest("[data-ptv]"); if (!r && !v) return; e.stopPropagation(); msg = "";
     if (r) { const p = R.packs.find((x) => x.id === r.dataset.id), k = r.dataset.id + r.dataset.ptr; if (!p || did.has(k)) return; did.add(k); p.rx = Object.assign({}, p.rx, { [r.dataset.ptr]: ((p.rx || {})[r.dataset.ptr] || 0) + 1 }); paint(); if (!demo) send({ do: "rx", v: vid(), id: r.dataset.id, e: r.dataset.ptr }); return; }
     v.disabled = true; const o = demo ? { ok: true } : await send({ do: "vote", v: vid(), id: v.dataset.ptv }); if (o.ok) LS.set("sbsn-party-vote", v.dataset.ptv); else msg = o.error || "That didn't work. Try again."; paint(true);

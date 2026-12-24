@@ -41,6 +41,11 @@ export async function tradeFeed(demo) {
   return { off: !!o.off, up: (o.list || []).map((x) => ({ who: nm(x.who), card: x.c, x: x.x || "", at: x.at })), done: (o.done || []).map((x) => ({ a: nm(x.a), b: nm(x.b), give: x.give || [], get: x.get || [], at: x.at })).sort((x, y) => y.at - x.at) };
 }
 export async function ripFeed(demo) { if (demo) return (await demo_()).rips(); const o = await get(RELAY + "/rips"); return o && o.ok ? o : null; }
+// 🎁 Up for grabs packs (Benton, Dec 24): a pack opens by itself on the party, signed-in owners tap one card each, a random draw picks each
+// card's new owner. null = the relay doesn't have it (yet), and every page just leaves it out.
+export async function grabFeed(demo) { if (demo) return (await demo_()).grabs(); const o = await get(RELAY + "/grabs"); return o && o.ok ? o : null; }
+export const grabSend = async (b, demo) => (demo ? (await demo_()).grabTap(b) : fetch(RELAY + "/grabs", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) }).then((r) => r.json()).catch(() => ({ ok: false, error: "Couldn't reach SBSN just now. Try again." })));
+export const mmss = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
 let DEMO = null; const demo_ = () => (DEMO = DEMO || demoStart());
 async function demoStart() {
   const root = new URL("../packs/486/", import.meta.url), P = (await Promise.all([1064, 1008, 654, 8897, 748, 90].map((t) => get(root + t + ".json")))).filter((x) => x && x.men && x.men.length > 5);
@@ -56,7 +61,15 @@ async function demoStart() {
   };
   const t0 = Date.now(); for (let i = 0; i < 5; i++) make(t0 - (5 - i) * 60000);
   const LINES = ["Look what I pulled!", "Best card in my binder", "Not for trade. Ever.", "Make me an offer", "My favorite player", "Merry Christmas, SmallBall!"];
-  return { rips: () => { const now = Date.now(); if (now > next && !globalThis.__quiet) { if (next) make(now); next = now + 25000; } const v = globalThis.__vote ? { open: true, ends: now + 36e5, n: 14, opts: S.big.slice(0, 5).map((x, i) => Object.assign({ votes: 6 - i }, x)) } : null; return { ok: true, now, packs: S.packs.slice(), big: S.big.slice(0, 12), show: S.show.slice(0, 8), lines: LINES, tot: Object.assign({}, S.tot), vote: v }; },
+  // rehearsal of the Up for grabs packs: one opens after 12 seconds, 45 seconds to tap, a new one every 2 minutes
+  const GS = { no: 0, cur: null, next: t0 + 12000, me: -1 }, grabCards = (k) => { const g = (j, x) => slim(card(P[(k + j) % P.length], k + j * 2, x)); return [g(0, { par: "holo" }), g(1, { par: "gold", serial: 7 + k }), g(2, { par: "ref" }), g(3, { par: "holo" }), g(4, { par: "dog" }), { kind: "leg", set: "SmallBall Lore", id: "LR-01", no: "LR-01", n: "Play Ball", when: "1999", line: "SmallBall Baseball launches on RealArcade.", rare: "gold", par: "", ed: "xmas", mint: mint++, season: 486, at: new Date().toISOString(), club: { t: 0, n: "SmallBall" } }]; };
+  const grabs = () => {
+    const now = Date.now(); if (now >= GS.next && (!GS.cur || GS.cur.done)) { GS.no++; GS.me = -1; GS.cur = { id: "demo-g" + GS.no, no: GS.no, at: now, ends: now + 45000, cards: grabCards(GS.no), n: [0, 0, 0, 0, 0, 0], done: null }; GS.next = now + 120000; }
+    const C = GS.cur; if (C && !C.done) { if (now >= C.ends) C.done = [0, 1, 3, 5].filter((i) => C.n[i]).map((i) => ({ i, b: i === GS.me ? "me" : "x" + i, who: i === GS.me ? "You" : who[i % 5], of: C.n[i] })); else { const f = (now - C.at) / 45000; C.n = [5, 4, 0, 3, 0, 2].map((m, i) => Math.min(m, Math.floor(m * f * 1.6)) + (GS.me === i ? 1 : 0)); } }
+    return { ok: true, now, on: true, off: false, every: 15, win: 75, cap: 3, next: GS.next, cur: C && now - C.ends < 180000 ? Object.assign({}, C) : null };
+  };
+  const grabTap = (b) => { if (b.do === "tap") GS.me = b.i; return { ok: true, me: "me", id: GS.cur ? GS.cur.id : "", i: GS.me, left: 3, clubs: 1, code: "DEMO7", dog: { code: "", got: false } }; };
+  return { grabs, grabTap, rips: () => { const now = Date.now(); if (now > next && !globalThis.__quiet) { if (next) make(now); next = now + 25000; } const v = globalThis.__vote ? { open: true, ends: now + 36e5, n: 14, opts: S.big.slice(0, 5).map((x, i) => Object.assign({ votes: 6 - i }, x)) } : null; return { ok: true, now, packs: S.packs.slice(), big: S.big.slice(0, 12), show: S.show.slice(0, 8), lines: LINES, tot: Object.assign({}, S.tot), vote: v }; },
     gifts: () => { const now = Date.now(), W = ["Quick Train: Pitching", "Quick Train: Batting", "Stadium: Sample Park", "Quick Train: Running"]; return Array.from({ length: Math.min(9, 3 + Math.floor((now - t0) / 60000)) }, (_, i) => ({ id: "g" + i, who: who[(i * 2) % 5], what: W[i % 4], at: t0 - 6e5 + i * 6e4 })).reverse(); },
     trade: () => { const now = Date.now(), c = (i, j, x) => slim(card(P[i % P.length], j, x)); return { off: false, up: Array.from({ length: 14 }, (_, i) => ({ who: who[i % 5], card: c(i, i, i % 3 ? {} : { par: "holo" }), x: i % 2 ? "" : "any Christmas Star", at: now - 360000 - i * 9e5 })), done: [{ a: who[1], b: who[2], give: [c(1, 1, { par: "holo" })], get: [c(2, 2, { par: "gold", serial: 12 })], at: now - 120000 }] }; } };
 }

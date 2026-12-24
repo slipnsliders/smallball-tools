@@ -2202,6 +2202,7 @@ async function hillFbRoute(req, env, ctx) {
 //   { do: 'check', x, max, name }   the same word filter as battle cries; name: 1 also applies the first-name rule
 //   { do: 'elfsig', b, cards, sig } are these the 3 elf cards this bot dealt to binder b?
 //   { do: 'who', d }                who holds which man (binders whose id starts with d), for "Who has my men" on cards/trade/
+//   { do: 'grab', id, n | dog }     6 good cards for an Up for grabs pack on the stream, or one Hot Dog Shower gift card
 //   { do: 'log', rows }             one new, never-changed card record entry per traded card
 // 🎟 the mini pack for 10 turned-in cards: 4 men of a club picked like the "other club" Christmas packs (mostly the clubs you
 // play the most, else a club active this week), about 1 in 4 ending with a holo. The binder's own clubs are the ones it opened
@@ -2231,6 +2232,39 @@ async function cardsTurninPack(env, kv, who, tin, at, retired) {
   const name = B.name || '';
   await kv.put(CARDS_REG + CARDS_SEASON + ':r:' + at + ':' + who, JSON.stringify({ at, who, name, src: 'turn-in ' + tin, retired: true, cards: retired.slice(0, 10).map(cardSlim) })).catch(() => {});
   await kv.put(CARDS_REG + CARDS_SEASON + ':' + pack[0].mint + ':' + who, JSON.stringify({ at, who, name, src: 'turnin:' + t, cards: pack.map(cardSlim) })).catch(() => {});
+  return pack;
+}
+// 🎁 "Up for grabs" packs on the rip party broadcast (Benton, Dec 24: "make them some good ones!"): only shiny cards. Of every 6: 2 holos,
+// 1 gold, 2 refractors or Hot Dogs, 1 gold special (Lore, Booth, Great Owners, classics). Named men from 6★ and up clubs that played this week.
+// No gift cards, 1 of 1s, HAWT DOGs or Christmas Stars. They sit with the sbsn-live relay (/grabs) until somebody wins them; same id = same cards.
+// dog = one 🌧 Hot Dog Shower card (SB-HS), the gift for buying a Hawt dog on the stream during the party.
+async function cardsGrabPack(env, kv, id, n, dog) {
+  const kG = 'cards:grab:' + id, had = await kv.get(kG); if (had) return JSON.parse(had);
+  const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296, shuf = (a) => a.map((x) => [rnd(), x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]), at = Date.now(), iso = new Date(at).toISOString();
+  const S = await getJson('cards/sets.json'), sets = (S && S.sets) || [], find = (k) => sets.find((s) => s.id === k) || { cards: [] };
+  const L = (c, set) => ({ kind: 'leg', set, no: c.no, id: c.no, n: c.name, line: c.line || '', tag: c.tag || '', img: c.img || '', when: c.when || (c.season ? 'Season ' + c.season : ''), owner: c.owner || '', rare: c.rare || 'base', par: '', ed: 'xmas', club: { t: c.club || 0, n: c.clubName || 'SmallBall', st: 0 }, season: CARDS_SEASON, at: iso });
+  let pack = [];
+  if (dog) { const s = find('booth'), c = s.cards.find((x) => x.no === 'SB-HS'); if (!c) return null; pack = [L(c, s.name)]; }
+  else {
+    const OP = await getJson('cards/opponents.json'), gold = [];
+    for (const k of ['lore', 'booth', 'owners', 'classic', 'classics']) { const s = find(k), g = s.cards.filter((c) => c.rare === 'gold' && c.no !== 'SB-HS'); if (g.length) gold.push([s.name, g]); }
+    const want = shuf(['holo', 'holo', 'gold', 'ref', 'ref', 'leg']).slice(0, n).map((x) => (x === 'ref' && rnd() < 0.5 ? 'dog' : x)), I = await getJson('cards/packs/' + CARDS_SEASON + '/index.json'), star = new Map(((I && I.c) || []).map((c) => [String(c[0]), Number(c[2]) || 0]));
+    const act = shuf(((OP && OP.act) || []).map(String)), clubs = act.filter((c) => !((star.get(c) || 0) >= 6)).concat(act.filter((c) => star.get(c) >= 6));   // taken from the end: 6★ and up first
+    for (const w of want) {
+      if (w === 'leg' && gold.length) { const [name, g] = gold[Math.floor(rnd() * gold.length)]; pack.push(L(g[Math.floor(rnd() * g.length)], name)); continue; }
+      let MP = null, men = []; for (let i = 0; i < 6 && clubs.length && !men.length; i++) { MP = await getJson('cards/packs/' + CARDS_SEASON + '/' + clubs.pop() + '.json'); men = ((MP && MP.men) || []).filter((m) => m.n && !/^(Unnamed$|No\. )/.test(m.n)); } if (!men.length) return null;   // men with real names
+      const club = { t: MP.club.t, n: MP.club.n, st: MP.club.st }; if (MP.club.hat != null) { club.hat = MP.club.hat; club.uni = MP.club.uni; }
+      const par = w === 'leg' ? 'holo' : w, c = Object.assign({}, men[Math.floor(rnd() * men.length)], { par, ed: 'xmas', club, season: CARDS_SEASON, at: iso }); delete c.holo; if (par === 'gold') c.serial = 1 + Math.floor(rnd() * 50); pack.push(c);
+    }
+  }
+  const floor = Number(await kv.get('cards:mint:' + CARDS_SEASON)) || 0;   // serials: the same counter as every other card
+  const r0 = await call(env, 'tourney', { via: 'cardtake', takes: [{ key: 'mint:' + CARDS_SEASON, n: pack.length, max: 0, floor }] });
+  const st = r0 && r0.ok && Array.isArray(r0.starts) ? Number(r0.starts[0]) || 0 : floor + 1; if (!st) return null;
+  await kv.put('cards:mint:' + CARDS_SEASON, String(st + pack.length - 1)).catch(() => {});
+  pack.forEach((c, i) => { c.mint = st + i; });
+  const twin = await kv.get(kG); if (twin) return JSON.parse(twin);   // a resend that raced this one
+  await kv.put(kG, JSON.stringify(pack));
+  await kv.put(CARDS_REG + CARDS_SEASON + ':' + st + ':000000000000', JSON.stringify({ at, who: '000000000000', name: 'Up for grabs', src: dog ? 'hot dog shower' : 'grabs:' + id, cards: pack.map(cardSlim) })).catch(() => {});
   return pack;
 }
 async function cardsTradeRoute(req, env) {
@@ -2268,6 +2302,10 @@ async function cardsTradeRoute(req, env) {
     const pack = await cardsTurninPack(env, kv, who, tin, at, o.cards);
     if (!pack) return out({ ok: false, error: 'Couldn\'t make the pack. Try again in a minute.' }, 503);
     return out({ ok: true, pack });
+  }
+  if (o.do === 'grab') {   // 🎁 cards for the relay's Up for grabs packs, or one Hot Dog Shower gift (same id → same cards)
+    const kv = clanKV(env), id = String(o.id || '').replace(/[^\w-]/g, '').slice(0, 40); if (!kv || !id) return out({ ok: false }, 400);
+    const cards = await cardsGrabPack(env, kv, id, Math.max(1, Math.min(6, Number(o.n) || 6)), !!o.dog); return out(cards ? { ok: true, cards } : { ok: false, error: 'Couldn\'t make the pack.' }, cards ? 200 : 503);
   }
   if (o.do === 'log') {
     const kv = clanKV(env); if (!kv) return out({ ok: false }, 503);

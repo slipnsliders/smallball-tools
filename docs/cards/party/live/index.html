@@ -7,6 +7,7 @@
 <title>Card Ripping Party · live pulls</title>
 <!-- 🃏 The 🃏 Party tab of the Club Kit's Community Channel (kit.js, "chPty") shows this page beside the game. It is the SBSN Companion's
      Party tab (../tab.mjs) on its own. ?demo = made-up packs. -->
+<base href="/cards/party/"><!-- the cards' pictures are found from there, like on the board -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wdth,wght@75..125,400..900&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
 <style>
@@ -22,7 +23,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #f5b301;outline-offset:2p
 <body>
 <main id="party"></main>
 <script type="module">
-import { mount } from "../tab.mjs?v=10";
+import { mount } from "./tab.mjs?v=11";
 mount(document.getElementById("party"), new URLSearchParams(location.search).has("demo"));
 </script>
 </body>
