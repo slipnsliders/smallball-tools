@@ -1,0 +1,90 @@
+/* 🃏 The Rip Dashboard (index.html). Every class starts with rd- */
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#0e1b33;color:#f4ebd9;font:16px/1.45 Barlow,system-ui,sans-serif}
+.rd{max-width:1480px;margin:0 auto;padding:18px 16px 40px}
+.rd a{color:#8ec5ff}
+.rd h1,.rd h2,.rd p,.rd dl,.rd dd{margin:0}
+.rd h2{font-size:22px}
+.rd section{background:#16284a;border:1px solid #2b3f66;border-radius:12px;padding:16px}
+.rd section:empty{display:none}
+.rd button{font:600 16px/1.2 Barlow,system-ui,sans-serif;color:#f4ebd9;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+.rd :is(a,button):focus-visible,.rd-dlg :is(a,button):focus-visible{outline:3px solid #f5b301;outline-offset:2px}
+.rd-top{display:flex;flex-wrap:wrap;gap:14px 32px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.rd-sub{margin-top:8px!important;color:#c8d0e0}
+.rd-live{background:#c8102e;color:#fff;font-weight:800;font-size:14px;padding:3px 9px;border-radius:6px;margin-right:6px}
+.rd-tot{display:flex;flex-wrap:wrap;gap:8px 26px}
+.rd-tot div{display:flex;flex-direction:column-reverse}
+.rd-tot dt{font-size:14px;color:#c8d0e0}
+.rd-tot dd{font:700 32px/1 'Barlow Condensed',Barlow,sans-serif;color:#ffe27a;font-variant-numeric:tabular-nums}
+.rd-cols{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;align-items:start}
+.rd-main,.rd-side{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.rd-hint{color:#c8d0e0;font-size:15px}
+/* a card at any width: --w is the width in pixels */
+.rd-c{display:block;flex:none;position:relative;width:calc(var(--w)*1px);height:calc(var(--w)*1.4357px);overflow:hidden;border-radius:calc(var(--w)*.05px)}
+.rd-c>span{position:absolute;left:0;top:0;width:280px;height:402px;transform:scale(calc(var(--w)/280));transform-origin:0 0}
+.rd button.rd-c{transition:translate .15s}.rd button.rd-c:hover{translate:0 -3px}
+.rd-c .cc,.rd-c .cb{box-shadow:none}
+.rd-s :is(*,*::before,*::after){animation:none!important}   /* small cards hold still: there can be hundreds */
+/* the newest pack */
+.rd-hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;background:radial-gradient(ellipse at 20% 30%,#1c6b45 0,#0d3d2a 55%,#08251b 100%)!important;border-color:#2f6b4e!important}
+.rd-hero.hot{background:radial-gradient(ellipse at 20% 30%,#a3202b 0,#5d0f1c 55%,#2a0710 100%)!important;border-color:#f5b301!important}
+.rd-hero.one{display:block}
+.rd-hero .rd-c.rd-lead{--w:270}
+.rd-hero.new .rd-lead{animation:rdin .7s cubic-bezier(.2,1.3,.4,1) both}@keyframes rdin{from{opacity:0;transform:translateY(50px) rotate(-6deg)}}
+.rd-kick{font-weight:700;color:#ffe27a}
+.rd-hero h2{font-size:clamp(28px,3.6vw,46px);margin:2px 0 6px;overflow-wrap:anywhere}
+.rd-pull{font:700 26px/1.15 'Barlow Condensed',Barlow,sans-serif}
+.rd-row{display:flex;flex-wrap:wrap;gap:8px}
+.rd-hero .rd-row{grid-column:2;align-content:end}.rd-hero .rd-lead{grid-row:1/3}
+.rd-rx{display:flex;gap:8px;margin-top:12px}
+.rd .rd-rx button,.rd .rd-pill{min-height:44px;padding:6px 14px;border:1px solid #4a6296;border-radius:999px;background:rgba(14,27,51,.55)}
+.rd .rd-rx button[aria-pressed=true]{background:#f2b705;color:#1b1400;border-color:#f2b705}
+/* everyone's packs */
+.rd-h{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:6px}
+.rd-who{display:flex;flex-wrap:wrap;gap:8px}
+.rd .rd-pill[aria-pressed=true]{background:#f4ebd9;color:#0e1b33;border-color:#f4ebd9}
+.rd-p{display:grid;grid-template-columns:minmax(150px,230px) minmax(0,1fr);gap:8px 18px;align-items:center;padding:14px 0;border-top:1px solid #2b3f66}
+.rd-p:first-child{border-top:0}
+.rd-p b{font-size:19px;overflow-wrap:anywhere}
+.rd-p.new{animation:rdglow 2.5s ease-out both}@keyframes rdglow{from{background:rgba(245,179,1,.35)}}
+.rd-cards{display:flex;gap:8px;align-items:flex-end;overflow:hidden}
+.rd .rd-more{align-self:center;flex:none;color:#8ec5ff;min-height:44px;padding:6px 8px}
+.rd .rd-all{display:block;width:100%;min-height:48px;margin-top:8px;text-align:center;border:1px solid #4a6296;border-radius:999px}
+/* the side */
+.rd-chase{border:2px solid #f5b301!important}
+.rd-cg{display:flex;gap:14px;margin-top:12px}
+.rd-cd{font:700 40px/1 'Barlow Condensed',Barlow,sans-serif;color:#ffe27a;font-variant-numeric:tabular-nums}
+.rd-five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0}
+.rd-five>div{font-size:14px;line-height:1.2;overflow-wrap:anywhere}
+.rd-five .gone .rd-c{opacity:.35}
+.rd :is(a,button).rd-btn{display:block;text-align:center;text-decoration:none;padding:13px 16px;font-size:18px}
+.rd-li{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #2b3f66}
+.rd h2+.rd-li,.rd h2+p+.rd-li{border-top:0}
+.rd-li>div{flex:1}.rd-li b{display:block;overflow-wrap:anywhere}
+.rd-li small,.rd-p small{display:block;color:#c8d0e0;font-size:14px;line-height:1.35}
+.rd-n{font:700 24px/1 'Barlow Condensed',Barlow,sans-serif;color:#ffe27a;white-space:nowrap}
+.rd-tv{position:relative;aspect-ratio:16/9;margin-top:10px;border-radius:8px;overflow:hidden;background:#000}.rd-tv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.rd #tv .rd-btn{display:block;width:100%;margin-top:10px}
+.rd-note{color:#c8d0e0;font-size:15px;margin-top:20px!important;text-align:center}
+/* a whole pack, or one card big */
+.rd-dlg{background:#16284a;color:#f4ebd9;border:2px solid #f5b301;border-radius:14px;padding:18px;width:min(900px,96vw);max-height:92dvh;overflow:auto;font:16px/1.45 Barlow,system-ui,sans-serif}
+.rd-dlg::backdrop{background:rgba(5,10,22,.8)}
+.rd-dlg h2{margin:0 0 4px;font-size:26px}.rd-dlg p{margin:0 0 14px;color:#c8d0e0}
+.rd-dlg button{font:600 16px/1.2 Barlow,system-ui,sans-serif;color:#f4ebd9;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+.rd-dlg .rd-grid{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.rd-dlg .rd-x{display:block;margin:16px auto 0;min-height:44px;padding:8px 26px;border:1px solid #4a6296;border-radius:999px}
+.rd-dlg .rd-one{margin:0 auto}
+.rd-dlg.solo{width:auto;text-align:center}
+@media(max-width:1100px){.rd-cols{grid-template-columns:minmax(0,1fr)}.rd-side{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+@media(max-width:700px){
+.rd{padding:14px 10px 30px}.rd section{padding:14px 12px}
+.rd-cols,.rd-main,.rd-side{display:contents}.rd main{display:flex}
+main.rd{display:flex;flex-direction:column;gap:14px}.rd-top{margin:0}
+#hero{order:1}#chase{order:2}.rd-main>section:last-child{order:3}#tv{order:4}#big{order:5}#out{order:6}#show{order:7}#trades{order:8}.rd-note{order:9;margin:0!important}
+.rd-tot{gap:8px 20px}.rd-tot dd{font-size:27px}
+.rd-hero{grid-template-columns:auto minmax(0,1fr);gap:14px}.rd-hero .rd-c.rd-lead{--w:140}.rd-hero .rd-lead{grid-row:auto}.rd-hero .rd-row{grid-column:1/-1;flex-wrap:nowrap;overflow-x:auto;padding:4px}
+.rd-hero h2{font-size:26px}.rd-pull{font-size:21px}
+.rd-p{grid-template-columns:minmax(0,1fr)}
+.rd-who{flex-wrap:nowrap;overflow-x:auto;width:100%;padding:3px}.rd .rd-pill{flex:none}
+}
+@media(prefers-reduced-motion:reduce){.rd *{animation:none!important;transition:none!important}}

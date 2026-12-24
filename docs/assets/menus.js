@@ -17,7 +17,7 @@
     'play/': ['hill/', 'fantasy/', 'league/', 'tournaments/', 't/', 'tournament-kit/', 'vault/', 'playoff/', 'brawl/', 'hold-the-hill/', 'fun/', 'hit/', 'signup/', 'forum/', 'featured/', 'guides/hill.html', 'guides/tournaments.html'],
     'live/': ['sbsn', 'booth/', 'hottakes/', 'tonight/', 'broadcast-kit/', 'guides/sbsn.html'],
     'stats/': ['realstats/', 'records/', 'history/', 'honor/', 'owners/', 'sky/', 'archive/'],
-    'forums/': ['clans/', 'cards/', 'grab/', 'lore/', 'inbox/', 'guides/clans.html', 'guides/community.html'],
+    'forums/': ['clans/', 'cards/', 'rips/', 'grab/', 'lore/', 'inbox/', 'guides/clans.html', 'guides/community.html'],
     'club-kit/': ['update/', 'skins/', 'logos/', 'alerts/', 'app/', 'look/', 'guides/', 'privacy/']
   };
   var MENUS = {
@@ -83,6 +83,7 @@
     'forums/': { label: 'Community', groups: [
       ['Collector Cards', [
         ['🎁', 'Rip my packs', 'Free Christmas packs and your card binder', 'cards/open/#mine'],
+        ['📊', 'Rip Dashboard', "Everyone's latest rips, big pulls and the chase card", 'rips/'],
         ['⭐', 'Grab a free card', 'Up for grabs on SBSN: the first tap gets it', 'grab/'],
         ['🔁', 'Trade cards', 'Swap extras with other owners', 'cards/trade/'],
         ['🃏', 'All the card sets', 'Champions, great owners, lore and more', 'cards/']]],

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%83%8F%3C/text%3E%3C/svg%3E">
+<title>🃏 Rip Dashboard · SmallBall.club</title>
+<meta name="description" content="Every SmallBall owner's latest card packs, live: the newest rip, the chase card, the biggest pulls and the trades.">
+<meta property="og:title" content="🃏 Rip Dashboard"><meta property="og:description" content="Everyone's latest SmallBall card rips, live: big pulls, the chase card and trades.">
+<meta property="og:image" content="https://smallball.club/cards/teaser-poster.jpg">
+<!-- 🃏 Benton, Dec 24: 'Need a "Rip Dashboard" that shows everyone's latest rips, chase cards, etc. Kinda like SBSN view but on a website'.
+     It has no data of its own: packs, big pulls and totals = the relay's /rips, the chase card = /grabs, trades = /trade, all read through
+     ../cards/party/feed.mjs like the SBSN board. A pack is only there once its owner has flipped every card, and owners who turned
+     "show my pulls" off never are. ?demo = made-up packs. Test: node tools/rip-dashboard-test.mjs -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Archivo:wdth,wght@75..125,400..900&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="../cards/card-view.css?v=9">
+<link rel="stylesheet" href="rips.css?v=1">
+<link rel="stylesheet" href="../assets/one-style.css?v=1">
+<script src="../assets/sitebar.js?v=20261224c" defer></script>
+</head>
+<body>
+<main class="rd">
+  <header class="rd-top">
+    <div><h1>Rip Dashboard</h1><p class="rd-sub"><span id="live" class="rd-live" hidden>LIVE</span> <span id="state">Loading the latest packs…</span></p></div>
+    <dl id="tot" class="rd-tot"></dl>
+  </header>
+  <div class="rd-cols">
+    <div class="rd-main">
+      <section id="hero" class="rd-hero" aria-live="polite"></section>
+      <section>
+        <div class="rd-h"><h2>Latest rips</h2><div id="who" class="rd-who" role="group" aria-label="Show one collector"></div></div>
+        <div id="feed"></div>
+      </section>
+    </div>
+    <aside class="rd-side">
+      <section id="chase" class="rd-chase"></section>
+      <section id="tv"></section>
+      <section id="big"></section>
+      <section id="out"></section>
+      <section id="show"></section>
+      <section id="trades"></section>
+    </aside>
+  </div>
+  <p class="rd-note">Packs show up here once their owner has flipped every card, so nothing gets spoiled. Don't want yours shown? Turn it off on the <a href="https://smallball.club/cards/open/#mine">Rip page</a>, under My binder.</p>
+</main>
+<dialog id="dlg" class="rd-dlg"></dialog>
+<script type="module" src="rips.mjs?v=1"></script>
+</body>
+</html>
