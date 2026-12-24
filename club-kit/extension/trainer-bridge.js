@@ -204,16 +204,18 @@
   // 🎨 Modern field (Slip, Dec 21: "Add modern skin toggle"). Swaps DT's own field picture (t.img.field, the 1024×631 art
   // drawn under the 137 px header) for Slip's Nano Banana field, hosted on smallball.club (CORS open, so the canvas stays
   // clean for clips). Cages, machines, boards and men are DT's own sprites on top, so nothing moves. Off puts DT's picture
-  // back. If the picture can't load, DT's own field stays. Switch: sbx-dt-skin ("modern" = on).
+  // back. If the picture can't load, DT's own field stays. Switch: sbx-dt-skin
+  // (never touched or "modern" = on, Slip's default since Dec 24; "classic" or "" = off). html[data-sbx-dtfield] says what is showing.
   const DT_SKINS = { modern: "https://smallball.club/club-kit/dt-skins/modern-v1.webp" };
-  const dtSkinKey = () => { try { return localStorage.getItem("sbx-dt-skin") || ""; } catch (_) { return ""; } };
+  const dtSkinKey = () => { try { const v = localStorage.getItem("sbx-dt-skin"); return v === null ? "modern" : v; } catch (_) { return "modern"; } };
+  const dtSkinSay = (v) => { document.documentElement.dataset.sbxDtfield = v; };
   function dtSkin(t) {
     const I = t.img; if (!I) return; const want = DT_SKINS[dtSkinKey()] || ""; if (t.__sbxSkinWant === want) return;
     if (!t.__sbxField0 && I.field && !I.field.__sbxSkin) t.__sbxField0 = I.field;
     t.__sbxSkinWant = want;
-    if (!want) { if (t.__sbxField0) I.field = t.__sbxField0; dtSkinWall(t, false); return; }
+    if (!want) { if (t.__sbxField0) I.field = t.__sbxField0; dtSkinWall(t, false); dtSkinSay("classic"); return; }
     const im = new Image(); im.crossOrigin = "anonymous"; im.__sbxSkin = true;
-    im.onload = () => { if (t.__sbxSkinWant === want) { if (!t.__sbxField0 && I.field && !I.field.__sbxSkin) t.__sbxField0 = I.field; let f = im; try { f = dtSkinShade(im); } catch (_) {} I.field = f; dtSkinWall(t, true); } };
+    im.onload = () => { if (t.__sbxSkinWant === want) { if (!t.__sbxField0 && I.field && !I.field.__sbxSkin) t.__sbxField0 = I.field; let f = im; try { f = dtSkinShade(im); } catch (_) {} I.field = f; dtSkinWall(t, true); dtSkinSay("modern"); } };
     im.src = want;
   }
   // 🧱 One outfield wall on the Modern field (Slip, Dec 21: "Fence is peeling off in modern DT"): the Modern picture has its own
