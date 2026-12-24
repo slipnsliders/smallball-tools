@@ -1784,6 +1784,7 @@ async function cardsRoute(req, env) {
     const refill = !!B.legends;
     const S = await getJson('cards/sets.json'), set = (k) => (((S && S.sets) || []).find((x) => x.id === k) || {}).cards || [];
     const champs = set('champs'), lore = set('lore'), LG = set('legends'), lgSec = (k) => LG.filter((c) => c.sec === k), by = {};
+    if (!LG.length) return out({ ok: false, busy: true, error: 'Couldn\'t read the Legends set. Try again in a minute.' });   // never spend the pack on the old mix
     champs.forEach((c) => { (by[c.club] = by[c.club] || []).push(c); });
     const teams = Object.values(by).filter((l) => l.length >= 3); if (teams.length < 3) return out({ ok: false, error: 'Couldn\'t read the Legends sets. Try again in a minute.' });
     const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296, shuf = (a) => a.map((x) => [rnd(), x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
