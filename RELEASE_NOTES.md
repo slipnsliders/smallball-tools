@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🚨 **Stream-down alerts for SBSN:** when the Twitch stream drops or On Air freezes, the person running it gets a buzz through SB Alerts, and another when it's back.
 - ⚾ **Lockout League scoreboards in Discord (Tournament Central 4.50):** each series gets one scoreboard post with team chips and a pill for every day. It fills itself in as games finish, shows who's playing live, and one post wraps up all the finals. Newcomers and waiting list posts match.
 - 🎁 **Up for grabs packs (rip party):** while the party is on, six shiny cards open by themselves on SBSN about every 15 minutes and stay up while the show goes on. **How to claim one:** go to **smallball.club/grab**, sign in with your email, pick your club and tap the card you want. A random draw picks who gets each card, and it goes straight into the winner's binder. Cards nobody picks come back in the next pack.
 - 🌭 **Hot Dog Shower card (rip party):** buy a Hawt dog with your Dingers on the stream during the party and this card is yours, one each. Your code for the Twitch chat is in the 🃏 Party tab.
