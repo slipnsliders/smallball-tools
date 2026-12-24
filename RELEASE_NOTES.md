@@ -2,14 +2,14 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.357.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.357.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.357.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.357.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.358.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.358.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.358.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.358.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.49 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.67 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.70 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
@@ -17,6 +17,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 - 🧝 **The SmallBall elves mixed up the packs! (website):** your own Christmas pack still has 12 cards, but 3 of your men went to 3 other owners, and you got one of theirs from each. Open 🧩 My team on the trade page to see who has your men, and ask for a straight swap in one tap. Or keep them! The page also shows who else holds your men's cards. You can now ask for any card, even one that isn't up for trade, unless its owner switched that off. smallball.club/cards/trade/#team
 - 🎄 **The Card Ripping Party starts live (website):** Christmas packs no longer open at a set time. Slip turns the party on live, and the cards page, the Rip page and the SBSN Live Companion switch over by themselves.
+
+- ⛰️ Hold the Hill 4.70: 🎅 Christmas Eve: every charge you make that day, once it's played (win or lose), gets you 2 random items from Santa. They carry into Season 2, up to the limit of 5 each.- 🎄 **The Card Ripping Party starts live (website):** Christmas packs no longer open at a set time. Slip turns the party on live, and the cards page, the Rip page and the SBSN Live Companion switch over by themselves.
 - 🏋️ **$10 Deluxe Trainers, today's heads-up (website):** SmallBall's flash sale runs until Thu, Dec 24, 6:11 PM Eastern. The donate page and a small card on smallball.club say so and show how to give one to an owner who needs it. It all goes away by itself when the sale ends. smallball.club/cards/gifts/
 - 📧 **Phone only means phone only (Tournament Central 4.49):** if you turned off all emails in SB Alerts, the Lockout League stops emailing you too. Your phone alerts carry on. smallball.club/alerts/
 - 🎁 **The ticket collection joins the Card Ripping Party (website):** the party board on SBSN asks for spare tickets, shows who gave and thanks each new giver. The Party tab in the SBSN Live Companion has a button that shows you how to give one.
@@ -39,6 +41,12 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📸 **Save a picture of a club's tracker (website):** a card with its rating, trips to 10★ and last 7 days, ready for Discord. The card is a scoreboard under the lights.
 - 🔝 **Tracker pages for the top clubs (website):** click any club on At the Top for its star history and trend, how long each rating lasts, its record at each rating, every trip to 10★ and a side-by-side with a rival. Press **This is my team** to keep yours at the top. Stars are now read about every 5 minutes. smallball.club/realstats/#/top
 - 🔝 **At the Top on Real Stats (website):** which clubs are at 10★ or close to it right now, every club's climb over the last 30 days, how long clubs stayed at 10★, and each time one moved in or out. smallball.club/realstats/#/top
+
+## December 23, 2026 (Club Kit 1.358.0: 🌱 an easier first week)
+- 🌱 **A brand-new Club Kit takes it slow.** Day one is one small hello and three quick steps. After that you see at most one new thing a day for your first week. The full tour is still in the Club Kit menu whenever you want it.
+- **Used the kit before?** The hello has a link to bring your setup back.
+- **Back after a week or more away?** At most one nudge a day for your first two days.
+- The tour now fits a phone screen, and the walkthrough beside a game asks first instead of opening by itself.
 
 ## December 23, 2026 (Club Kit 1.357.0: 💾 your kit saves itself)
 - 💾 **The kit saves itself every day you use it** and keeps the last 7 days, on your device. If your settings ever go missing, it puts the newest save back by itself and tells you.
