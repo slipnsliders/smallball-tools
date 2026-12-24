@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.380.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.380.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.380.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.380.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.380.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.380.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.380.2 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.380.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.50 |
@@ -126,6 +126,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📸 **Save a picture of a club's tracker (website):** a card with its rating, trips to 10★ and last 7 days, ready for Discord. The card is a scoreboard under the lights.
 - 🔝 **Tracker pages for the top clubs (website):** click any club on At the Top for its star history and trend, how long each rating lasts, its record at each rating, every trip to 10★ and a side-by-side with a rival. Press **This is my team** to keep yours at the top. Stars are now read about every 5 minutes. smallball.club/realstats/#/top
 - 🔝 **At the Top on Real Stats (website):** which clubs are at 10★ or close to it right now, every club's climb over the last 30 days, how long clubs stayed at 10★, and each time one moved in or out. smallball.club/realstats/#/top
+
+## December 24, 2026 (Club Kit 1.380.2: the Skill circle frames your logo)
+- 🟢 **The Skill cage's green circle goes around the logo** in the Deluxe Trainer's outfield grass, not over it: one piece for each of the last 10, bright green when he was on target, with the percent in the gap at the bottom. A field with no logo or letters keeps the old circle.
 
 ## December 24, 2026 (Club Kit 1.380.1: behind the scenes)
 - 🧪 Behind the scenes: one link for the ticket test. Nothing changes for you.
