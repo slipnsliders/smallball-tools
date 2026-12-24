@@ -267,7 +267,18 @@ addEventListener("resize", () => document.querySelectorAll(".binder .slot").forE
 // 📺 the SBSN Rip Party (Dec 23): once the last card is flipped, tell SBSN which pack it was. SBSN reads the cards from the binder
 // itself, shows nothing for people who turned it off, and the pack never waits on it.
 let SRC = null;
-function tellSbsn() { const s = SRC; SRC = null; if (!s || !GIVEN || !MINE || !MINE.id || Date.now() > PARTY.end) return; const cards = GIVEN.filter((c) => !c.elfin && c.kind !== "wrap").map(tradeId).filter(Boolean), go = (n) => sbsn({ do: "pull", b: MINE.id, cards, src: s.src, no: s.no }).then((o) => { if (!o.ok && n) setTimeout(() => go(n - 1), 20000); }); if (cards.length) go(2); }
+// A pack left half way (page closed or reloaded): its cards were in the binder from the moment it was opened, but SBSN never heard of
+// it. So every opened pack is noted in this browser first, and one still there after 10 minutes is sent on a later look. The relay
+// only ever counts a pack once.
+const HALF = "sbx-rip-half", halves = (f) => { let L = []; try { L = JSON.parse(localStorage.getItem(HALF) || "[]"); if (!Array.isArray(L)) L = []; if (f) localStorage.setItem(HALF, JSON.stringify(f(L).slice(-20))); } catch (_) {} return L; };
+let NOTE = null;
+function notePack() { NOTE = null; if (!SRC || !GIVEN || PRACTICE || !MINE || !MINE.id) return; const cards = GIVEN.filter((c) => !c.elfin && c.kind !== "wrap").map(tradeId).filter(Boolean); if (!cards.length) return;
+  const x = NOTE = { b: MINE.id, cards, src: SRC.src, no: SRC.no, at: Date.now() }; halves((L) => L.concat(x)); }
+const same = (x, y) => x.b === y.b && x.cards[0] === y.cards[0], dropHalf = (x) => halves((L) => L.filter((y) => !same(x, y)));
+const sendPack = (x, n) => sbsn({ do: "pull", b: x.b, cards: x.cards, src: x.src, no: x.no }).then((o) => { if (o.ok) dropHalf(x); else if (n) setTimeout(() => sendPack(x, n - 1), 20000); });
+function sendHalves() { if (PRACTICE || !MINE || !MINE.id) return; halves().forEach((x) => { const age = Date.now() - x.at; if (age > 1.9 * 864e5 || Date.now() > PARTY.end) return dropHalf(x);
+  if (x.b === MINE.id && age > 6e5 && !(NOTE && same(NOTE, x))) sendPack(x, 0); }); }
+function tellSbsn() { const x = NOTE; SRC = NOTE = null; if (x && Date.now() <= PARTY.end) sendPack(x, 2); }
 function finish() {
   tellSbsn(); if (window.IN_RIPS && GIVEN && !PRACTICE) parent.postMessage({ sbRip: "done" }, location.origin);   // the dashboard looks for the pack in its feed
   $("#btns").hidden = false; keepBox(); $("#chat").hidden = !GIVEN; $("#again").hidden = !!GIVEN;
@@ -394,7 +405,7 @@ function wireSignIn(root, then) {
 async function loadMine() {
   if (!ME) { MINE = null; drawMine(); return; }
   const o = await post({ do: "me" });
-  if (!o.ok) { if (/sign in/i.test(o.error || "")) { ME = null; try { localStorage.setItem("sbx-alerts-me", "null"); } catch (_) {} } MINE = null; signMsg = o.error || ""; } else MINE = o;
+  if (!o.ok) { if (/sign in/i.test(o.error || "")) { ME = null; try { localStorage.setItem("sbx-alerts-me", "null"); } catch (_) {} } MINE = null; signMsg = o.error || ""; } else { MINE = o; sendHalves(); }
   drawMine();
   if (MINE && MINE.cards.some((c) => c.kind === "wrap")) { const m = MINE; await elves(m); if (MINE === m) drawMine(); }
   wantBox();
@@ -613,7 +624,7 @@ function drawMine() {
     SRC = { src: b.hasAttribute("data-leg") ? "leg" : b.hasAttribute("data-hill") ? "hill" : b.hasAttribute("data-drama") ? "drama" : b.hasAttribute("data-spk") ? "season" : b.hasAttribute("data-career") ? "career" : b.dataset.mini ? "mini" : "xmas", no: b.dataset.x || b.dataset.g || b.dataset.mix || b.hasAttribute("data-lg") ? Object.keys(o.xmas || {}).length : 0 };
     const home = o.pack[0].club; if (o.elf) { $("#msg").textContent = "🧝 The elves are busy…"; await elves(o, o.elf); }
     MINE = o; CUR = { club: o.team ? (o.team.season ? Object.assign({}, o.pack[o.pack.length - 1].club, { n: "📅 Season " + o.team.season + " pack" }) : o.team.career ? Object.assign({}, o.pack[0].club, { n: "🗂 Career · " + o.team.n }) : o.team.drama ? Object.assign({}, o.pack[0].club, { n: "🎭 Drama Gift" }) : o.team.hill || o.team.mini ? Object.assign({}, o.pack[o.pack.length - 1].club, { n: (o.team.mini ? "🎟 " : "⛰ Hill · ") + o.team.n }) : { t: o.team.t, n: "Legends · " + o.team.n, st: 9 }) : home, men: o.pack }; drawMine();
-    showPack(o.pack); scrollTo({ top: $("#stage").offsetTop - 10, behavior: "smooth" });
+    showPack(o.pack); notePack(); scrollTo({ top: $("#stage").offsetTop - 10, behavior: "smooth" });
     if (o.opp) alertLine("🤝 " + o.pack[0].club.n + ": a club you play a lot. Trade them their men for yours!");
   });
   $("#mineS").hidden = !MINE.cards.length;
