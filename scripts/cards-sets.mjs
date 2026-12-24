@@ -243,7 +243,29 @@ const footyCards = [
   ...d1.slice(0, 3).map(([r, id, n, t], i) => ({ no: 'FT-0' + (i + 2), name: clean(n), club: null, clubName: 'Footy club #' + id, line: `${t} Division 1 titles · #${r} all time`, tag: i ? 'Footy' : 'Footy GOAT', rare: 'gold' })),
   ...fo.slice(0, 2).map(([r, o, , , , tot], i) => ({ no: 'FT-0' + (i + 5), name: owner(o), clubName: 'Footy owner', line: `#${r} Footy owner power, last 10 seasons (${Number(tot).toLocaleString('en-US')} points)`, tag: 'Footy', rare: 'gold' })),
 ];
+// 🏆 The SmallBall Legends set (Benton, Dec 24: "Legend owners, legend teams, legend forum moments, legend lore, etc", "Its like a set").
+// One numbered checklist, three parts: 🏟 Legend Teams (every club with 3+ PL1 titles), 👤 Legend People (the people of the Lore page,
+// docs/lore/characters.json: its bios are already checked and public; booth characters and group entries stay out) and 📜 Forum
+// Moments (one per Lore story, docs/lore/<story>/story.json, with the story's own art). Legends packs deal from it.
+// Benton, Dec 24: "Smith is good to still include. He still lived." Nothing on a card says how anyone passed.
+const LEG_TEAM_MIN = 3;
+const legTeams = (() => { const by = new Map(); champs.forEach((c) => { const x = by.get(c.id) || { club: c.club, id: c.id, s: [], o: {}, run: 0 }; x.s.push(c.s); x.club = c.club; if (c.o) x.o[c.o] = (x.o[c.o] || 0) + 1; x.run = Math.max(x.run, c.run); by.set(c.id, x); });
+  return [...by.values()].filter((x) => x.s.length >= LEG_TEAM_MIN).sort((a, b) => b.s.length - a.s.length || a.s[0] - b.s[0]); })();
+const firstSentence = (t, n = 170) => { t = clean(t || ''); const m = t.match(/^.{20,}?[.!?](?=\s|$)/); let o = m ? m[0] : t; if (o.length > n) o = o.slice(0, n).replace(/\s+\S*$/, '') + '…'; return o; };
+const CHARS = (Jr0 => Jr0 || [])((() => { try { return JSON.parse(rd('docs/lore/characters.json')); } catch { return null; } })()).filter((c) => !['booth'].includes(c.type) && !['first-league-legends', 'chat-bots'].includes(c.id));
+const STORIES = fs.readdirSync(new URL('../docs/lore/', import.meta.url)).filter((d) => fs.existsSync(new URL(`../docs/lore/${d}/story.json`, import.meta.url))).sort()
+  .map((d) => { const S = JSON.parse(rd(`docs/lore/${d}/story.json`)); return { d, S, y: parseInt(String(S.dates || S.kicker || '').match(/(19|20)\d\d/)?.[0] || '2099', 10) }; }).sort((a, b) => a.y - b.y || a.d.localeCompare(b.d));
+const legendsCards = [];
+const lgNo = () => 'LG-' + String(legendsCards.length + 1).padStart(2, '0');
+legTeams.forEach((x) => { const o = Object.entries(x.o).sort((a, b) => b[1] - a[1])[0];
+  legendsCards.push({ no: lgNo(), sec: 'Legend Teams', name: x.club, club: x.id, owner: o ? o[0] : '', when: 'Seasons ' + x.s[0] + '–' + x.s.at(-1),
+    line: `${x.s.length} PL1 titles` + (x.run >= 3 ? ` · ${x.run} in a row at best` : ''), tag: x.run >= 3 ? 'Dynasty' : 'Legend Team', rare: x.s.length >= 10 ? 'gold' : 'base' }); });
+const TYPE_TAG = { founder: 'The Founder', legend: 'PL Legend', community: 'Community', relaunch: 'Relaunch Era', myth: 'SmallBall Myth' };
+CHARS.forEach((c) => legendsCards.push({ no: lgNo(), sec: 'Legend People', name: c.name, when: c.era || '', line: firstSentence(c.bio), tag: TYPE_TAG[c.type] || 'Legend', rare: c.type === 'founder' || c.type === 'legend' ? 'gold' : 'base', lore: 'people/#' + c.id }));
+STORIES.forEach(({ d, S, y }) => legendsCards.push({ no: lgNo(), sec: 'Legend Moments', name: clean(S.title || d), when: clean(String(S.dates || '')).replace(/\s*·.*$/, '').slice(0, 60), line: firstSentence(S.dek, 180), tag: y < 2020 ? 'Forum Moment' : 'Moment', rare: 'base',
+  img: fs.existsSync(new URL(`../docs/lore/art/${d}.webp`, import.meta.url)) ? `/lore/art/${d}.webp` : '', lore: d + '/' }));
 const sets = [
+  { id: 'legends', name: 'SmallBall Legends', icon: '🏆', note: 'The Legends set: 🏟 Legend Teams (every club with ' + LEG_TEAM_MIN + '+ PL1 titles), 👤 Legend People and 📜 Legend Moments (the old forums and today) from the Unofficial Timeline of SmallBall. Every Legends pack deals from it. Collect them all.', cards: legendsCards },
   { id: 'champs', name: 'PL1 Champions', icon: '🏆', note: 'Every Pro League 1 title, Seasons ' + champs[0].s + '–' + champs.at(-1).s + '. From hogziller\'s Record Book.', cards: champCards },
   { id: 'owners', name: 'All-time Great Owners', icon: '👑', note: 'Top 10 of the Record Book\'s big boards. Numbered /99; signed autos /25.', cards: greatCards },
   { id: 'lore', name: 'SmallBall Lore', icon: '📜', note: 'Moments from SmallBall history, 1999 to now.', cards: lore },

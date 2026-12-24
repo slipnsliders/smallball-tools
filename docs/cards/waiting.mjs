@@ -5,8 +5,8 @@ export function waiting(M) {
   const now = M.now, live = now >= M.xmasAt, open = live && !(M.xmasEnd && now >= M.xmasEnd), N = M.xmasN || 5, D = M.drip, done = Object.keys(M.xmas || {}).length, clubs = (M.clubs || []).length;
   const xmas = !open || !clubs ? 0 : Math.max(0, Math.min(N - done, (!D || D.now ? N : (M.xmasOwn || 1) + D.rel) - done)), L = [];
   if (xmas) L.push(xmas + " Christmas pack" + (xmas > 1 ? "s" : ""));
-  if (open && !M.legends) L.push("Legends pack");
-  if (live && !M.hill && M.hillClub) L.push("Hill pack");
+  if (open && !M.legSet) L.push(M.legends ? "Legends set pack" : "Legends pack");
+  if (live && (!M.hill || M.hillRe) && M.hillClub) L.push("Hill pack");
   if (M.spkS && !(M.spk || {})[M.spkS] && now >= M.spkAt && now < M.spkAt + 30 * 864e5) L.push("Season " + M.spkS + " pack");
   if (live && !M.drama && clubs) L.push("Drama Gift");
   if (live) (M.minis || []).forEach((t) => L.push(t.name + " mini pack"));
