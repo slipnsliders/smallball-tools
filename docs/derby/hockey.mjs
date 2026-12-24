@@ -21,15 +21,15 @@ function turn(lvl) {
 // ── the touch: the puck follows your finger from wherever you put it down ──
 function down(p) { if (G.ph !== "aim") return; G.f = [p]; G.from = [...G.p]; if (!G.on) { G.on = 1; } }
 function move(p) {
-  if (G.ph !== "aim" || !G.f) return; const a = G.f[0]; G.f.push(p); if (G.f.length > 40) G.f.splice(1, 1);
+  if (G.ph !== "aim" || !G.f) return; const a = G.f[0]; G.f.push(p); if (G.f.length > 600) G.f.splice(1, 1);
   G.want = [cl(G.from[0] + (p.x - a.x) * 1.25, 118, 282), cl(G.from[1] + (p.y - a.y) * .5, home() - 34, home() + 8)];
 }
 function up(gone) {
   if (G.ph !== "aim" || !G.f) return; const P = G.f, z = P[P.length - 1]; G.f = null; if (gone) return;
   if (G.Q.auto) return shoot(open(), G.Q.empty ? 104 : 96, .5);   // let go, and it finds the open side
-  let i = P.length - 1; while (i > 0 && z.t - P[i - 1].t < 180 && P[i - 1].y > P[i].y + .2) i--;   // the flick starts where the finger turned up the ice
-  const a = P[i], dt = Math.max(.016, (z.t - a.t) / 1000), dx = z.x - a.x, dy = z.y - a.y, speed = Math.hypot(dx, dy) / dt;
-  if (dy > -9 || speed < 80) return;   // still faking: the puck stays on your stick
+  const turned = (q) => { const low = Math.max(...q.map((b) => b.y)); return q.filter((b) => b.y >= low - 1.5).pop(); };   // the flick starts where the finger turned up the ice
+  let a = turned(P.filter((q) => z.t - q.t < 200)); if (z.y - a.y > -9) { a = turned(P); if (z.y - a.y > -25) return; }   // a slow push shoots too. Only sideways? Then he's still faking, and the puck stays on your stick
+  const dt = Math.max(.016, (z.t - a.t) / 1000), dx = z.x - a.x, dy = z.y - a.y, speed = Math.hypot(dx, dy) / dt;
   const pow = cl((speed - 200) / 1100), y = mix(118, 78, pow), x = mix(G.p[0], 200, .55) + dx / -dy * 95;   // straight up is at the net, wherever you are; slant it to pick a side
   shoot(x, y, pow);
 }
