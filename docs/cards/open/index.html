@@ -63,6 +63,10 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 .btn{border:0;border-radius:12px;padding:10px 16px;background:#ffe066;color:#1a1030;font:15px Bungee;cursor:pointer;text-decoration:none}
 .btn.alt{background:#24184a;color:#efeaff;font:700 15px "Space Grotesk"}
 .binder{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:10px 0 30px}
+.lk{background:rgba(0,0,0,.25);border-radius:12px;padding:10px 12px;margin:8px 0;color:#fff}.lk-row{display:flex;gap:10px;overflow-x:auto;padding:8px 2px}
+.lk-c{flex:0 0 112px;background:none;border:2px solid transparent;border-radius:10px;padding:4px;cursor:pointer;color:#fff;font:inherit}.lk-c.on{border-color:#ffe066;box-shadow:0 0 14px rgba(255,224,102,.6)}
+.lk-c .slot{display:block;aspect-ratio:280/402;position:relative;overflow:hidden}.lk-c .slot>div{width:280px;height:402px;transform-origin:0 0}.lk-t{display:block;font-size:12px;margin-top:4px}
+.lk-c .cc-nm,.lk-c .cc-tm,.lk-c .lg-nm,.lk-c .lg-line,.lk-c .lg-when,.lk-c .lg-tag,.lk-c .cc-foot,.lk-c .lg-ft,.lk-c .cc-pos,.lk-c .cc-badge{filter:blur(6px)}
 .binder .slot{aspect-ratio:280/402;position:relative;cursor:zoom-in;overflow:hidden;min-height:0;height:auto}
 .binder .slot .cc{padding:5px;border-radius:9px}
 .binder .cc-in{border-radius:6px}
@@ -299,12 +303,13 @@ async function practicePost(body) {
   const S = P.sess, now = Date.now() + P.skip, own = String(S.own.t), legPack = S.packs.find((x) => x.kind === "leg");
   const rel = Math.min(4, Math.floor((now - P.start) / 1800e3)), ownP = S.packs.filter((x) => x.kind === "own"), guP = S.packs.filter((x) => x.kind === "guest"), mxP = S.packs.filter((x) => x.kind === "mix"), opened = Object.keys(P.xmas).length;
   const mineDone = Object.values(P.xmas).filter((v) => v > 0).length, guDone = Object.values(P.xmas).filter((v) => v < 0).length;
-  const view = (extra) => { const lg = Math.max(0, Object.keys(P.xmas).length - 1); return Object.assign({ ok: true, id: "", clubs: [own], cards: P.cards, xmas: P.xmas, kept: {}, legends: P.leg, star: P.star, hill: null, hillClub: 0, minis: [], miniDone: {}, cap: 0, guests: (S.guests || []).filter((g) => !P.xmas[g.t] && !P.xmas["mix" + g.t]),
+  const view = (extra) => { const lg = Math.max(0, Object.keys(P.xmas).length - 1); return Object.assign({ ok: true, id: "", clubs: [own], cards: P.cards, xmas: P.xmas, kept: {}, legends: P.leg, star: P.star, hill: null, hillClub: 0, minis: [], miniDone: {}, cap: 0, likes: P.likes || null, guests: (S.guests || []).filter((g) => !P.xmas[g.t] && !P.xmas["mix" + g.t]),
     xmasAt: P.start, xmasEnd: P.start + 9 * 864e5, xmasN: 5, xmasOwn: 1, now, drip: { rel, lg, every: 1800e3, now: P.rn, next: rel < 4 ? P.start + (rel + 1) * 1800e3 : 0, wait: !P.rn && lg >= rel && rel < 4 } }, extra || {}); };
   const give = (pack, extra) => { pack = pack.map((c) => Object.assign({}, c)); P.cards = P.cards.concat(pack); if (pack.some((c) => c.par === "star")) P.star = 1; return view(Object.assign({ pack }, extra)); };
   const d = String(body.do);
   if (d === "me") return view();
   if (d === "ripnow") { P.rn = 1; return view(); }
+  if (d === "likes") { P.likes = { l: body.likes || [], at: now }; return view(); }
   if (d === "legends") { if (P.leg) return { ok: false, error: "You've had your Legends pack." }; P.leg = { n: legPack.team.n }; return give(legPack.pack, { team: legPack.team }); }
   if (d === "xmas") { const v = view(); if (opened >= 5) return { ok: false, error: "You've had all your Christmas packs." }; if (opened && v.drip.wait) return { ok: false, error: 'Your next Christmas pack comes out in ' + Math.max(1, Math.ceil((v.drip.next - now) / 60e3)) + ' min. Or press "I really wanna rip em now".' };
     const hadId = new Set(P.cards.map((c) => String(c.id)));
@@ -456,6 +461,25 @@ function slotBtn(m, where) {
 }
 // ⏳ holds the timer that brings in the next Christmas pack when it's out (30-minute timing, Benton Dec 24)
 function lgHtml() {}
+// 🔮 mystery cards (Benton, Dec 24: "showing them some sample cards with info blocked out and seeing what excites them"): tap the ones
+// you like and your packs lean that way (special cards ×3, a liked shiny look a bit more often). Shiny cards stay 15% either way.
+const LIKES = [["gold", "✨ Gold"], ["dog", "🌭 Hot Dogs"], ["ref", "🌈 Refractor"], ["lore", "📜 Lore"], ["booth", "🎙 SBSN Booth"], ["classic", "🎖 Old-time legends"], ["owners", "👑 Great Owners"]];
+let LK_OPEN = false, LK_PICK = new Set(), LK_CACHE = null;
+async function likesBox(clubs, live) {
+  const el = $("#lkBox"); if (!el || !MINE || !live) return;
+  const L = MINE.likes;
+  if (L && !LK_OPEN) { el.innerHTML = `<div class="sm" style="color:#fff;margin:6px 0">🔮 Your packs lean toward: <b>${L.l.length ? L.l.map((k) => (LIKES.find((x) => x[0] === k) || [k, k])[1]).join(", ") : "the normal mix"}</b> <button class="btn alt" type="button" id="lkCh" style="padding:3px 10px;font-size:12px">Change</button></div>`; $("#lkCh").onclick = () => { LK_OPEN = true; LK_PICK = new Set(L.l); likesBox(clubs, live); }; return; }
+  if (!LK_CACHE) { const [P, S] = await Promise.all([clubs[0] ? J(`../packs/${SEASON}/${clubs[0]}.json`) : null, J("../sets.json?v=" + Math.floor(Date.now() / 6e5))]);
+    const men = ((P && P.men) || []).filter((m) => !m.nw), man = (i, par) => men.length ? Object.assign({}, men[(i * 3) % men.length], { par, ed: "xmas", club: P.club, season: SEASON }) : null;
+    const set = (id) => ((((S && S.sets) || []).find((x) => x.id === id) || {}).cards || []), sp = (id, no, name) => { const c = set(id).find((x) => x.no === no) || set(id)[0]; return c ? { kind: "leg", set: name, no: c.no, id: c.no, n: c.name, line: c.line || "", tag: c.tag || "", img: c.img || "", when: c.when || "", rare: c.rare || "base", par: c.rare === "gold" ? "gold" : "", club: { t: c.club || 0, n: c.clubName || "SmallBall", st: 0 } } : null; };
+    LK_CACHE = { gold: Object.assign(man(1, "gold") || {}, { serial: 7 }), dog: man(2, "dog"), ref: man(3, "ref"), lore: sp("lore", "LR-15", "SmallBall Lore"), booth: sp("booth", "SB-17A", "SBSN Booth"), classic: sp("classic", "", "Classic Legends"), owners: sp("owners", "", "All-time Great Owners") }; }
+  el.innerHTML = `<div class="lk"><b>🔮 What gets you excited?</b> Tap the mystery cards you'd love to pull. Your packs will lean that way (same number of shiny cards for everyone).<div class="lk-row">${LIKES.filter(([k]) => LK_CACHE[k] && LK_CACHE[k].n).map(([k, t]) => `<button type="button" class="lk-c${LK_PICK.has(k) ? " on" : ""}" data-lk="${k}" aria-pressed="${LK_PICK.has(k)}"><span class="slot"><div>${cardHtml(LK_CACHE[k], LK_CACHE[k].club)}</div></span><span class="lk-t">${t}</span></button>`).join("")}</div>
+    <div class="xm"><button class="btn" type="button" id="lkSave">Save my picks</button><button class="btn alt" type="button" id="lkSkip">Skip, surprise me</button></div></div>`;
+  el.querySelectorAll(".lk-c .slot").forEach((s) => { smoothIn(s); fit(s); });
+  el.querySelectorAll("button[data-lk]").forEach((b) => b.onclick = () => { const k = b.dataset.lk; LK_PICK.has(k) ? LK_PICK.delete(k) : LK_PICK.add(k); b.classList.toggle("on"); b.setAttribute("aria-pressed", LK_PICK.has(k)); });
+  const send = async (l) => { const o = await post({ do: "likes", likes: l }); if (!o.ok) { alertLine(o.error); return; } LK_OPEN = false; MINE = o; drawMine(); };
+  $("#lkSave").onclick = () => send([...LK_PICK]); $("#lkSkip").onclick = () => send([]);
+}
 function drawMine() {
   const box = $("#mineX"), grid = $("#mineB"), xbox = $("#mineBox"); grid.innerHTML = ""; if (!MINE || !MINE.cards.length) $("#book").innerHTML = ""; xbox.innerHTML = ""; $("#boxH").hidden = $("#boxSm").hidden = true;
   if (!ME || !MINE) { $("#mineSm").textContent = "Cards you keep are saved here and stay yours when packs go live."; box.innerHTML = `<div class="keep" style="margin:10px 0">${signInHtml("Sign in to see your saved cards.")}</div>`; wireSignIn(box, drawMine); return; }
@@ -487,8 +511,8 @@ function drawMine() {
   const star = MINE.star ? `<b>🌟 You pulled Christmas Star No. ${MINE.star}!</b>` : `Rip all ${N} and the last one ends with a <b>🌟 Christmas Star</b>, the super mega hit.`;
   const legNote = " Plus one bonus <b>🏆 Legends pack</b>: a legendary club from SmallBall history, plus one 🎙 SBSN Booth card." + (MINE.hill || MINE.hillClub ? " And for playing on the Hill, a <b>⛰ Hill pack</b>: your Hill club's men, a Hill King and a classic Hill game." : " Play on the <a href=\"../../hill/\" style=\"color:#ffe066\">Hill</a> to earn a bonus ⛰ Hill pack.");
   box.innerHTML = `<div class="xmas"><b>🎄 Christmas packs (${Math.min(done, Math.max(N, clubs.length))}/${Math.max(N, clubs.length)}):</b> ${over ? "the Christmas Edition ran through New Year's Day. Thanks for ripping!" : open ? "they're here! Rip them any time through <b>New Year's Day</b>." : "they open when Slip starts the <b>rip party</b> live, and stay open through New Year's Day."} Everyone gets ${N}, and you choose each one: <b>🏠 your own team</b>, <b>🤝 a rival's team</b> (clubs you play a lot or with fun names) or <b>🎛 a mix</b>. Rival and mix packs also bring men you're still missing from your own teams. Every pack has SmallBall special cards mixed in: Lore, 🎙 SBSN Booth, Great Owners and classics. ${open && D && !D.now && done < N ? "The first pack is out now and a new one comes every 30 minutes. " : ""}🧝 The SmallBall elves mixed up the packs, so 3 men in each of your own-team packs (1 in a mix) went to other owners, and you have one of each of theirs. Swap back, or keep them! ${star}${legNote}
-    <div class="xm">${xm}</div>${sbsnBox()}${tkBoxes()}${PRIZES.map(prizeBox).join("")}${clubs.length ? "" : `<div class="sm" style="color:#fff">Add your clubs in the <a href="../../alerts/" style="color:#ffe066">SB Alerts app</a> to get their packs.</div>`}</div>` + roomHtml();
-  wireRoom(box); wireSbsn(box); wireTk(box);
+    <div id="lkBox"></div><div class="xm">${xm}</div>${sbsnBox()}${tkBoxes()}${PRIZES.map(prizeBox).join("")}${clubs.length ? "" : `<div class="sm" style="color:#fff">Add your clubs in the <a href="../../alerts/" style="color:#ffe066">SB Alerts app</a> to get their packs.</div>`}</div>` + roomHtml();
+  wireRoom(box); wireSbsn(box); wireTk(box); likesBox(clubs, open && !over);
   box.querySelectorAll("button[data-pz]").forEach((b) => b.onclick = async () => {
     const g = b.dataset.pz, how = b.dataset.how, P = PRIZES.find((x) => x.g === g), who = how === "pick" ? $("#pz-who-" + g).value.trim() : "", dbl = $("#pz-dbl-" + g).checked;
     if (how === "pick" && !who) { alertLine("Type who should get it."); return; }
