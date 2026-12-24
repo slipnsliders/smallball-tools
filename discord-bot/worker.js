@@ -174,6 +174,7 @@ export default {
     if (url.pathname === '/tonight/write') return tnAiRoute(req, env);   // ✨ SmallBall Tonight lines written by Claude (private kit, admin key)
     if (url.pathname === '/voices') return voicesRoute(req, env);   // 🎙 SmallBall Tonight's saved recordings and names library (private kit, admin key)
     if (url.pathname === '/tonight/story') return tnStoryRoute(req, env);   // 📖 SmallBall Tonight's story file: running storylines night to night (private kit, admin key)
+    if (url.pathname === '/sbsn/watch') return sbsnWatchRoute(req, env);   // 🚨 whose phone buzzes when the SBSN stream goes down (admin key)
     if (url.pathname === '/sbsn/want') return sbsnWantRoute(req, env);   // 📣 people asking for SBSN on Twitch: the sbsn-live relay says when to tell Slip (service binding only)
     if (url.pathname === '/pm/note') return pmNoteRoute(req, env, ctx);   // ✉️ owner messages: the sbsn-live relay asks for a phone/email alert (service binding only)
     if (url.pathname.indexOf('/homers') === 0) return homerRoute(req, env, url);   // 🏆 Longest homers: Club Kits report the homers they watch
@@ -3508,17 +3509,67 @@ async function pmNoteRoute(req, env, ctx) {
 // relay calls this over its BOT service binding (host 'smallball-bot', which nothing from the internet can have) and the bot
 // posts one heads-up to SBSN_CHANNEL, else the mods' LOGO_CHANNEL. Numbers only: nobody is named.
 //   POST /sbsn/want { now, today } → { ok }
+// 🚨 Stream down (Slip, Dec 24: "just in general when stream goes down. Can you do it to my SB alert?"). The relay checks Twitch
+// every 2 minutes and sends { down } here once per drop: 'twitch' | 'onair', then 'twitchback' | 'onairback' when it returns.
+// Each goes to the phones of the one SB Alerts address in KV 'sbsn:watch' (by email if no phone takes it), and to Discord
+// during the Rip Party only (discord: false otherwise). ok: false = nobody was told, so the relay tries again.
+//   POST /sbsn/watch { key, do: 'get' | 'on' | 'off' | 'test', email? } → { ok, email, devices }   admin key = SHARED_SECRET
+const SBSN_DOWN = {
+  twitch: ['🚨 The SBSN stream on Twitch just went off', 'Check the StreamYard tab on the streaming computer. If you ended it on purpose, ignore this.'],
+  onair: ['🚨 On Air stopped sending while Twitch is still live', 'The On Air tab may be frozen or closed. Reload it on the streaming computer. If you closed it on purpose, ignore this.'],
+  twitchback: ['✅ SBSN is back on Twitch', 'The stream is live again.'],
+  onairback: ['✅ On Air is sending again', 'The broadcast is running normally.'],
+};
+const SBSN_TW_URL = 'https://www.twitch.tv/smallballsportsnetwork';
+async function sbsnWatchGet(env) { try { return JSON.parse((await clanKV(env).get('sbsn:watch')) || 'null'); } catch (e) { return null; } }
+// → { on, sent, mailed, devices, why }: on = somebody asked for these alerts
+async function sbsnTell(env, title, body, kind, who) {
+  const W = who || await sbsnWatchGet(env); if (!W || !W.email) return { on: false, sent: 0, mailed: false, devices: 0, why: '' };
+  const rec = await pushRec(env, W.email); let r = { sent: 0, fails: [] };
+  if (rec && (rec.subs || []).length) {
+    r = await pushSendTo(env, W.email, rec, { title, body, url: SBSN_TW_URL, tag: 'sbsn-' + kind, kind: 's' });
+    rec.log = [{ at: Date.now(), t: r.msg.t, b: r.msg.b, u: r.msg.u, k: 's', p: r.sent ? 1 : 0, f: r.fails[0] || undefined }].concat(rec.log || []).slice(0, 30);
+    await pushPut(env, W.email, rec);
+  }
+  let mailed = false;
+  if (!r.sent && kind !== 'test') mailed = await mailRoute(new Request('https://smallball-bot/mail', { method: 'POST', body: JSON.stringify({ secret: env.SHARED_SECRET, to: W.email, subject: title, text: body + '\n\n' + SBSN_TW_URL, name: 'SBSN stream alert' }) }), env).then((x) => x.ok).catch(() => false);
+  return { on: true, sent: r.sent, mailed, devices: ((rec && rec.subs) || []).length, why: r.fails[0] || '' };
+}
+async function sbsnWatchRoute(req, env) {
+  const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...LOGO_CORS, 'content-type': 'application/json' } });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  const kv = clanKV(env); if (!kv) return out({ ok: false, error: 'Storage isn\'t connected to the bot yet.' }, 503);
+  if (req.method !== 'POST') return out({ ok: false, error: 'POST only' }, 405);
+  const o = await req.json().catch(() => ({}));
+  if (!env.SHARED_SECRET || o.key !== env.SHARED_SECRET) { await clanLimit(env, req, 'sbsnwatch', 20); return out({ ok: false, error: 'Wrong admin key.' }, 403); }
+  let W = await sbsnWatchGet(env);   // KV can lag a minute behind a change, so the page's own email wins for a test
+  const test = async () => { const r = await sbsnTell(env, '🔔 Test: SBSN stream alert', 'This is how your phone will tell you the stream went down. Nothing is wrong.', 'test', W); return out({ ok: true, email: W.email, devices: r.devices, sent: r.sent, why: r.why }); };
+  if (o.do === 'on') {
+    const email = pushTxt(o.email, 200).toLowerCase(); if (!/^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[a-z]{2,}$/i.test(email)) return out({ ok: false, error: 'Type the email you use for SB Alerts.' }, 400);
+    const rec = await pushRec(env, email); if (!rec || !(rec.subs || []).length) return out({ ok: false, error: 'No phone is signed up for alerts under that email. Open the SB Alerts app, turn on 📲 Phone alerts, then try again.' }, 400);
+    W = { email, at: Date.now() }; await kv.put('sbsn:watch', JSON.stringify(W)); return test();   // turning it on sends the first test
+  } else if (o.do === 'off') { W = null; await kv.put('sbsn:watch', 'null'); }
+  else if (o.do === 'test') {
+    const e = pushTxt(o.email, 200).toLowerCase(); if (e) W = { email: e };
+    if (!W || !W.email) return out({ ok: false, error: 'Turn the alerts on first.' }, 400);
+    return test();
+  } else if (o.do !== 'get') return out({ ok: false, error: 'Unknown request.' }, 400);
+  const rec = W && W.email ? await pushRec(env, W.email) : null;
+  return out({ ok: true, email: (W && W.email) || '', devices: ((rec && rec.subs) || []).length });
+}
 async function sbsnWantRoute(req, env) {
   const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json' } });
   if (req.method !== 'POST' || new URL(req.url).hostname !== 'smallball-bot') return out({ ok: false, error: 'not allowed' }, 403);
   const o = await req.json().catch(() => ({})), n = Math.floor(Number(o.now)) || 0, today = Math.max(n, Math.floor(Number(o.today)) || 0), ch = env.SBSN_CHANNEL || env.LOGO_CHANNEL;
-  const DOWN = { twitch: ['🚨 The SBSN stream on Twitch just went off', 'Check the StreamYard tab on the streaming computer. If you ended it on purpose, ignore this.'], onair: ['🚨 On Air stopped sending while Twitch is still live', 'The On Air tab may be frozen or closed. Reload it on the streaming computer.'] }[o.down];   // 🃏 the Rip Party runs with nobody at the desk (Dec 23)
+  const DOWN = Object.hasOwn(SBSN_DOWN, String(o.down)) ? SBSN_DOWN[o.down] : null, disc = o.discord !== false;
   if (!DOWN && (n < 2 || n > 9999)) return out({ ok: false, error: 'bad count' }, 400);
-  if (!ch || !env.BOT_TOKEN) return out({ ok: false, error: 'no channel' }, 503);
   if (DOWN) {
+    const t = await sbsnTell(env, DOWN[0], DOWN[1], /^onair/.test(o.down) ? 'onair' : 'stream').catch(() => ({ on: true, sent: 0, mailed: false }));
+    if (!disc || !ch || !env.BOT_TOKEN) return out({ ok: !t.on || !!t.sent || t.mailed, sent: t.sent, mailed: t.mailed });
     const r = await fetch(`${API}/channels/${ch}/messages`, { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN }, body: JSON.stringify({ embeds: [{ title: DOWN[0], url: 'https://www.twitch.tv/smallballsportsnetwork', color: 0xc8102e, description: DOWN[1] }], allowed_mentions: { parse: [] } }) }).catch(() => null);
-    return out({ ok: !!(r && r.ok) }, r && r.ok ? 200 : 502);
+    const ok = !!(r && r.ok) || !!t.sent || t.mailed; return out({ ok, sent: t.sent, mailed: t.mailed }, ok ? 200 : 502);
   }
+  if (!ch || !env.BOT_TOKEN) return out({ ok: false, error: 'no channel' }, 503);
   const r = await fetch(`${API}/channels/${ch}/messages`, { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN }, body: JSON.stringify({
     embeds: [{ title: '📣 ' + n + ' people want a live SBSN broadcast right now', url: 'https://smallball.club/sbsn/want/', color: 0x9146ff,
       description: 'They pressed the button in the last 2 hours, and Twitch is off. ' + today + ' asked today.\n[See when people ask](https://smallball.club/sbsn/want/)' }], allowed_mentions: { parse: [] } }) }).catch(() => null);
