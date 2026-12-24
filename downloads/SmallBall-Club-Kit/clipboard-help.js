@@ -56,7 +56,7 @@
       T("week", "Weekly schedule",
         "<ul><li>Each weekday can take a preset or one of your saved plans. Today's row is highlighted.</li>" +
         "<li>Choosing another plan from <b>Plan</b> at the top changes <b>today only</b>; the week stays as it is. Tomorrow goes back to its schedule.</li>" +
-        "<li><b>Weekly presets…</b> fills the whole week in one go; <b>Clear the week</b> empties it.</li>" +
+        "<li><b>Weekly presets…</b> fills the whole week in one go; <b>Clear the week</b> empties it. If you have days set, both ask first, and <b>Undo</b> brings your week back.</li>" +
         "<li>A day with nothing on it opens on a blank sheet.</li></ul>"),
       T("working", "Working plans and labels",
         "<p>What the ClipBoard shows is your <b>working plan</b> for today. The name at the top tells you what it is:</p>" +
