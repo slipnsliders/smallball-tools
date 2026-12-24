@@ -16,6 +16,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - 📜 **Lore card fixes (website):** 13 character cards now link stories they were missing from, and seven cards show the right years. smallball.club/lore/#characters
+- 🏖 **Beach ball mode** (smallball.club/hit/): pick a ball for the practice games. The beach ball is big, slow and bouncy, snowballs splat, water balloons splash, tennis balls zip and wiffle balls wobble. Whole games keep the baseball.
 - 🎁 **A present for your kid** (smallball.club/gift/): tap the bow, rip the paper and lift the lid, and eight little SmallBall games are inside. It opens Christmas morning. Pick who it's from, share the link, and tell us how it went.
 - 🎁 **Rip your packs on the Rip Dashboard (website):** press "Rip my packs" at smallball.club/rips/ and your packs open right there: sign in, pick a pack, flip your cards, and watch it land in everyone's feed on the same page. Close it half way and your pack waits for you. If you leave the page in the middle of a pack, every card is already in your binder and the pack still reaches the feed. Your binder opens there too.
 - 🥧 **A real TP pie in the mini games (website):** every swing, pitch, catch and throw at smallball.club/hit/ now eats a slice of cherry pie, and so does every 90 feet of running. The round lasts until the pie is gone. Skill gains pop up as you play, and each player gets a training report. It works like SmallBall's trainer, it's all pretend, and it stays on your device.
