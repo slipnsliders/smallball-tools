@@ -3,6 +3,7 @@ import { esc, cardHtml, smoothIn } from "../cards/card-view.mjs?v=14";
 import { mount } from "../cards/talk.mjs?v=3";
 import { booth, wireSwitch, cheerOn } from "../cards/cheer.mjs?v=1";
 import { openCard as bigCard } from "../cards/card-page.mjs?v=4";
+import { badge } from "../cards/todo.mjs?v=1";
 import { grabBox, CSS as GRAB } from "../cards/party/grab.mjs?v=6";
 import { RELAY, ripFeed, tradeFeed, partyGo, send, best, isBig, ago, packName, cardLine, whyBig, also } from "../cards/party/feed.mjs?v=15";
 const DEMO = new URLSearchParams(location.search).has("demo"), $ = (id) => document.getElementById(id);
@@ -89,6 +90,7 @@ D.addEventListener("click", (e) => {
 });
 D.addEventListener("close", () => { D.innerHTML = ""; delete D.dataset.pack; });
 
+if ($("todo") && !document.documentElement.classList.contains("rd-kit")) badge($("todo"));   // ⏳ Waiting on you: real tickets, packs, Hill items and trade offers
 wireSwitch($("cheerSw"), () => { if (packs.length) drawHero(); });   // 🎙 Brock and Sam on a big pull
 mount($("posts"), { big: (m) => { const k = keyOf(m); reg.set(k, m); openCard(k); } });   // 💬 the cards feed
 

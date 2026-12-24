@@ -94,6 +94,7 @@ body{margin:0;background:#0e1b33;color:#f4ebd9;font:16px/1.45 Barlow,system-ui,s
 main.rd{display:flex;flex-direction:column;gap:14px}.rd-top{margin:0}
 #hero{order:1}#free{order:2}.rd-first #free{order:-2}.rd-first #tv{order:-1!important}.rd-first .rd-top{order:-3}.rd-first :is(.rd-tot,.rd-jump,.rd-sub){display:none}#talk{order:3}.rd-main>section:last-child{order:4}#tv{order:5}#big{order:6}#out{order:7}#show{order:8}#trades{order:9}.rd-note{order:10;margin:0!important}
 .rd section.rd-rip{padding:0}.rd section.rd-rip:not(.off){position:fixed;inset:0;z-index:2147483000;height:auto;min-height:0;border:0;border-radius:0}.rd-ripping{overflow:hidden}.rd section.rd-rip.off{height:92dvh}
+.rd .rd-todo b{display:inline-block;min-width:24px;margin-left:4px;padding:2px 7px;border-radius:999px;background:#c8102e;color:#fff}.rd .rd-todo.tix{border-color:#ffe066;box-shadow:0 0 0 2px #ffe066}.rd .rd-todo[hidden]{display:none}
 .rd-first .rd-go{display:none}.rd-go .rd-btn{flex:1 1 140px}
 .rd-tot{gap:8px 20px}.rd-tot dd{font-size:27px}
 .rd-hero{grid-template-columns:auto minmax(0,1fr);gap:14px}.rd-hero .rd-c.rd-lead{--w:140}.rd-hero .rd-lead{grid-row:auto}.rd-hero .rd-row{grid-column:1/-1;flex-wrap:nowrap;overflow-x:auto;padding:4px}

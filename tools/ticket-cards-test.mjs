@@ -52,9 +52,9 @@ ok(!(await who("run", { do: "me" })).cards.some((c) => c.g === "tk"), "another c
 const p = await open("https://smallball.club/cards/open/?solo"); await p.waitForSelector("[data-tko]"); ok(true, "the winner sees a card waiting"); await p.locator("[data-tko]").scrollIntoViewIfNeeded(); await p.screenshot({ path: OUT + "/waiting.png" });
 await p.click("[data-tko]"); await p.click("#pk"); await p.waitForSelector(".fl.up .tk-nm", { timeout: 9000 }); await p.waitForTimeout(1500); await p.screenshot({ path: OUT + "/opened.png" });
 ok(await p.locator(".fl.up").innerText().then((t) => /World Park/i.test(t) && /Test Cup/.test(t) && /Donated by Fire Ant/.test(t)), "the card shows the ticket, the tournament and the donor");
-await p.locator("[data-tkr]").first().scrollIntoViewIfNeeded(); await p.screenshot({ path: OUT + "/redeem.png" });
+await p.locator('[data-tkp="send"]').first().scrollIntoViewIfNeeded(); await p.screenshot({ path: OUT + "/redeem.png" });
 const th = await who("thief", { do: "me" }); ok(!th.cards.some((c) => c.g === "tk"), "once it's in a binder nobody else can get it"); ok(!(await who("thief", { do: "tkredeem", tk: "t-test-cup-1046-championsprize", to: "1046" })).ok, "or redeem it");
-await p.selectOption("[data-tkt]", "1008"); await p.locator('[data-tkr][data-how=""]').click(); ok(await says(p, /is on its way to/), "the winner redeems it");
+await p.click('[data-tkp="send"]'); await p.click('.tkp [data-id="1008"]'); ok(await says(p, /You can only choose once/), "a check before it's sent"); await p.click('[data-tkp="yes"]'); ok(await says(p, /On its way/), "the winner redeems it");
 ok(!(await who("win", { do: "tkredeem", tk: "t-test-cup-1046-championsprize", to: "1046" })).ok, "only once");
 await a.reload(); await a.waitForSelector('#send [data-act="tksent"]'); ok(await says(a, /To send 1/) && await says(a, /Not the club that won it/), "it's on the send list, with a warning because it goes to a different owner's club"); await a.screenshot({ path: OUT + "/send.png", fullPage: true });
 await a.click('#send [data-act="tksent"]'); await a.click('#send [data-act="tksent"]'); ok(await says(a, /To send 0/), "✓ Sent (two taps) clears it");
