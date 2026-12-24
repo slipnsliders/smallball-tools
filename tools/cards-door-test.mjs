@@ -58,12 +58,12 @@ async function run(name, opt) {
   reset(); S.on = false; await p.evaluate(() => sessionStorage.clear()); await p.reload(); await p.waitForSelector("#you h2"); await p.waitForTimeout(500);
   ok(await p.locator(".doors a:visible").count() === 4 && !/LIVE now/.test(await p.innerText("main")), n + "party over: party doors and words are gone"); await pic("door-after"); S.on = true;
   // the bar on every card page
-  for (const [path, at] of [["cards/open/", "rip"], ["cards/trade/", "trade"], ["cards/gifts/", ""], ["rips/", "rips"], ["grab/", "grab"], ["cards/open/?practice", "rip"]]) {
+  for (const [path, at] of [["cards/open/?solo", "rip"], ["cards/trade/", "trade"], ["cards/gifts/", ""], ["rips/", "rips"], ["grab/", "grab"], ["cards/open/?solo&practice&s=0", "rip"]]) {
     await p.goto("https://smallball.club/" + path); await p.waitForSelector("#sbc-cards nav"); await p.waitForTimeout(500);
     const cur = await p.locator("#sbc-cards a[aria-current]").getAttribute("aria-label", { timeout: 1000 }).catch(() => "");
     ok(await p.locator("#sbc-cards a.home").isVisible() && await p.locator("#sbc-cards a.home").getAttribute("href") === URL0, n + path + " has a way back"); ok(!!cur === !!at, n + path + " marks where you are"); ok((await side()) <= 0, n + path + " nothing hangs off the side"); await pic("bar-" + path.replace(/\W+/g, "-"));
   }
-  await p.goto(URL0 + "open/#book"); await p.waitForSelector("#mineX .xmas"); await p.waitForTimeout(700); ok(await p.evaluate(() => { const m = document.querySelector("#mine").getBoundingClientRect(); return m.top < innerHeight && m.bottom > 0; }), n + "My binder lands on the binder");
+  await p.goto(URL0 + "open/#book"); const R = p.frameLocator("#rip iframe"); await R.locator("#mineX .xmas").waitFor(); await p.waitForTimeout(700); ok(/\/rips\/\?rip#book$/.test(p.url()) && await R.locator("#mine").evaluate((m) => { const r = m.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }), n + "My binder lands on the binder");
   ok(!errs.length, n + "no page errors " + errs.join(" | ")); await cx.close();
 }
 if (process.env.ONLY !== "phone") await run("computer", { viewport: { width: 1280, height: 900 } }); if (process.env.ONLY !== "computer") await run("phone", { viewport: { width: 390, height: 844 }, hasTouch: true, deviceScaleFactor: 2 });

@@ -49,7 +49,7 @@ ok((await adm({ do: "tkgive", src: "tour", slug: SLUG, club: "1046", why: "Champ
 ok(/already on another/.test((await adm({ do: "tkgive", club: "5", what: "Stadium", tid: "71" })).error), "the same ticket can't be on two cards");
 ok(!(await who("run", { do: "me" })).cards.some((c) => c.g === "tk"), "another club's owner doesn't get it");
 
-const p = await open("https://smallball.club/cards/open/"); await p.waitForSelector("[data-tko]"); ok(true, "the winner sees a card waiting"); await p.locator("[data-tko]").scrollIntoViewIfNeeded(); await p.screenshot({ path: OUT + "/waiting.png" });
+const p = await open("https://smallball.club/cards/open/?solo"); await p.waitForSelector("[data-tko]"); ok(true, "the winner sees a card waiting"); await p.locator("[data-tko]").scrollIntoViewIfNeeded(); await p.screenshot({ path: OUT + "/waiting.png" });
 await p.click("[data-tko]"); await p.click("#pk"); await p.waitForSelector(".fl.up .tk-nm", { timeout: 9000 }); await p.waitForTimeout(1500); await p.screenshot({ path: OUT + "/opened.png" });
 ok(await p.locator(".fl.up").innerText().then((t) => /World Park/i.test(t) && /Test Cup/.test(t) && /Donated by Fire Ant/.test(t)), "the card shows the ticket, the tournament and the donor");
 await p.locator("[data-tkr]").first().scrollIntoViewIfNeeded(); await p.screenshot({ path: OUT + "/redeem.png" });
