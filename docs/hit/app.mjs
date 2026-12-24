@@ -144,9 +144,10 @@ function useClub(c, id) { club = c; man = id === "me" && me ? me : c.men.find((m
 // It's a pie, like in SmallBall's trainer: a round lasts until his pie is gone. What a slice costs and teaches is in rules.mjs.
 const SPEED = ["Slow", "Regular", "Fast", "No limit"];
 const FILL = [["slow", "A little every hour, like SmallBall"], ["hour", "After an hour"], ["day", "Every morning"], ["me", "Only when I do it"]];
-const PAR0 = { pin: "", speed: 1, fill: "day", games: { hit: true, catch: true, pitch: true, throw: true, inning: true }, lvls: [true, true, true, true], team: true, ask: true };
+const PAR0 = { pin: "", speed: 1, fill: "day", games: { hit: true, catch: true, pitch: true, throw: true, run: true, steal: true, mitt: true, inning: true, derby: true }, lvls: [true, true, true, true], team: true, ask: true };
 let par = Object.assign({ ...PAR0 }, mem.get("par", {})), tank = mem.get("tp", { at: 0, v: [] });
 for (const k in GAMES) if (!(k in par.games)) par.games = { ...par.games, [k]: Object.values(par.games).every(Boolean) };   // a game added later starts on, unless a grown-up has turned some off
+const derbyOn = () => ("derby" in par.games ? par.games.derby : Object.values(par.games).every(Boolean));   // SmallBall Derby (docs/derby/) reads the same switch by the same rule
 const limited = () => par.speed < 3, spot = (m) => (m.me ? 60 : club.men.indexOf(m)), day = (t) => new Date(t - 5 * 36e5).toDateString();   // a new day starts at 5 AM
 const saveTank = () => mem.set("tp", tank);
 function fillUp() { tank = { at: 0, v: [] }; saveTank(); }
@@ -1273,7 +1274,8 @@ function grown(open) {
   $("gsay").textContent = limited() ? `Each guy's pie is cut into ${cut} slices. With ${n} guys, that's about ${Math.round(n * cut * .1)} minutes of play.` : "Every round starts with a whole new pie. They can play as long as they like.";
   // switches: at least one game and one level stay on
   const flip = (id, L, get, put) => $(id).replaceChildren(...L.map(([k, t]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.setAttribute("aria-pressed", !!get(k)); b.disabled = !!get(k) && L.filter(([q]) => get(q)).length < 2; b.onclick = () => { put(k, !get(k)); save(); }; return b; }));
-  flip("ggames", Object.entries(GAMES).map(([k, x]) => [k, x.name]), (k) => par.games[k], (k, v) => { par.games = { ...par.games, [k]: v }; });
+  flip("ggames", Object.entries(GAMES).map(([k, x]) => [k, x.name]), (k) => par.games[k], (k, v) => { par.games = { ...par.games, derby: derbyOn(), [k]: v }; });
+  { const b = document.createElement("button"); b.type = "button"; b.textContent = "SmallBall Derby"; b.setAttribute("aria-pressed", derbyOn()); b.onclick = () => { par.games = { ...par.games, derby: !derbyOn() }; save(); }; $("ggames").append(b); }
   flip("glvls", LEVELS.map((x, i) => [i, x.name + " " + x.age]), (i) => par.lvls[i], (i, v) => { par.lvls = par.lvls.map((x, q) => (q === i ? v : x)); });
   opts("gteam", [[true, "Can switch teams"], [false, "Stay on this team"]], par.team, (v) => { par.team = v; });
   opts("gasks", [[true, "Ask"], [false, "Don't ask"]], par.ask, (v) => { par.ask = v; });

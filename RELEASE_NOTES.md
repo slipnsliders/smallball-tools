@@ -16,6 +16,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - 🎙 **Brock and Sam cheer on your pulls (website):** flip a good card and somebody from the SBSN booth pops up beside it. A 1 of 1 or a prize gets both of them. They show up on big pulls on the Rip Dashboard too. No sound, and a switch turns them off.
+- ⚽ The Christmas present (smallball.club/gift/) has soccer from the SmallBall Derby inside too, and grown-ups can turn the Derby on or off on their screen.
 - 🎁 **New Lore story: The Wish List (website):** in September 2009 the forum wished for custom ballparks, page colors, movable trainers and black uniforms. See which wishes came true. smallball.club/lore/the-wish-list/
 - 📜 **Lore card fixes (website):** 13 character cards now link stories they were missing from, and seven cards show the right years. smallball.club/lore/#characters
 - ⚽ **SmallBall Derby** (smallball.club/derby/): one move from each sport, just you. First up is soccer: swipe a penalty kick, curve your finger and the ball bends. Ten tries, four levels, and it keeps your best. Basketball, hockey, golf and football come next.
