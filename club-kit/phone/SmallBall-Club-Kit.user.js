@@ -722,13 +722,13 @@ const SBX_MOBILE = true;
     ["opps", "🆚 Most played opponents"], ["squadtp", "🔋 TP column in the squad"], ["squadview", "🔀 Squad: Skills / Stats views"], ["mood", "🙂 Mood faces in the squad"], ["pitching", "🥎 Pitching stats in the squad"], ["compare", "🗓️ Compare two date ranges"], ["recap", "📊 Training Effectiveness for your clubs"], ["notes", "📝 Team notes"], ["teamtabs", "🗂️ Team page tabs on computers: 🧢 Squad & Lineup (the Lineup Builder right under the squad), 📈 Games & Trends, 🏟 Stadiums, 🎒 Inventory & Tickets, 🏅 Achievements, 🔋 Passive and ☰ All (off = the whole page in one scroll; phones and iPads always have tabs)"], ["livebar", "🚥 Live games bar: stack, row or hide"], ["grades", "🌈 Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
     ["cd", "⏲️ Game countdown: when each club can play again"], ["cdding", "🛎️ Chime when a club can play again (off to start)"], ["cdhide", "🙈 Hide scores of games still on the air behind their countdown (click to reveal)"],
     ["freeze", "🧊 Freeze records and stats until a game's report airs (off to start)"], ["skinbtn", "🏟 Stadium skins: your own picture for each park (in the 🧰 Club Kit menu)"], ["radio", "📻 SmallBall Radio (Mack and Dewey on the air all over SmallBall: games, training, scores and league news)"], ["optimizer", "🧪 PlayerOptimizer III by Jon2s (AUTO-OPTIMIZE next to Save)"], ["rotate", "🔁 Rotate Bench for Passive Training (next to Save)"], ["builder", "🧩 Lineup Builder: drag-and-drop lineup and your own optimizer (above the lineup editor)"],
-    ["box", "📰 Box scores after each game, with an alert when one's ready"], ["boxpop", "📰 Box score ready pop-up in the corner when one of your games has aired (😤 Grumpy Mode and its 🔕 link turn it off too; the Box score buttons stay)"], ["gtidy", "🧹 Tidy game lists: click a score for its box score, click a game (or ⋯) for its game card (watch, box score, SmallBall's report, game ID); 📺 Watch and 📰 Box shrink to icons"], ["mcast", "📡 Phones: mini SmallCast above the game (score, at bat, last play) in place of the live ticker, and the game and community chat below the game"], ["cast", "📡 SmallCast under the game player: line score, at bat, play by play, batters (no spoilers)"], ["daynite", "🌓 Day / night button in SmallBall's header while the 2005 look is on (it flips SmallBall's own Auto / Light / Dark switch, which the 2005 look follows)"], ["vinwings", "🕰️ SmallCast wings in the 2005 look while 🕰️ 2005 Classic or 🌙 2005 Night is on (off = today's dark wings)"], ["castwings", "🌐 Around the league with the game: final scores, standings, the Hill ladder, your clubs and SBTC spots, beside the player when there's room or in a strip under it"], ["gstars", "★ Star rows: SmallBall's long ★★★★ rows (Games lists, Pro League and star lists, club pages, match-ups) shrink to one star badge in your ⭐ Star style"], ["ptags", "🥎 Pitcher chips on your men: the club page, the Lineup Builder, the trainer and the Trainer’s Assistant"], ["tboard", "🧰 Trainer Board: the Trainer’s Assistant as one band across the top of the trainer (lineup, the man you picked, a field to send him to, Finish training)"], ["trails", "🛤️ Trainer side rails: your lineup on the left black bar, send-to spots on the right"], ["tnames", "🏷️ Name tags in the trainer: every man's name stays over his head (gold on the man you picked)"], ["stpp", "🎯 ST++ on the computer: the Standard Trainer's buttons fold into ⋯ More, one row of big icons right under the field (👟 Cleats · 📯 Horn · ⏩ speed · 😴 Rest all / 🏃 Send all to field · ↔ Full width · ✅ Finish), ⛔ Not training as chips, chalk lines for hits, and resting men spread out in the rest area"], ["stchalk", "🖍 Chalk lines for hits in the Standard Trainer (ST++): each hit leaves a chalk line and its distance on the grass for a minute or so. Off = no chalk lines, the rest of ST++ stays"], ["trnlook", "🎨 Trainer and game pages in your SmallBall look: Dark mode carries over and the header stays tidy; on computers and iPad, Radio · Skins · Multiview · Settings also sit in the trainer's toolbar"], ["nofs", "🖥️ Stay out of full screen: SmallBall's Deluxe Trainer won't throw your window into full screen when it opens or when you tap the field (its own ⛶ Full screen button still works when you press it)"], ["fitscreen", "⤢ Fit to my screen button on the trainer and the game page (computer and iPad): shows when the field or game is taller than your window; one click fits it, one more goes back to full size"], ["nochase", "🚫 Don't Chase Balls button in the trainer (beside A-Bat and Field Balls): when you turn it on, nobody runs after a batted ball and it goes straight back to the pitcher"], ["bumprest", "🪑 Replaced Man Rests button in the trainer: when you turn it on, the man you replace goes to the rest area instead of running to the spot your man left"], ["keeprest", "😴 Keep tired men resting: when SmallBall ends its OUT OF TP rest, men still under 5 TP stay in the rest area (📌 pinned men always stay)"], ["pinall", "📌 Pin everyone to start: when a club's trainer opens, every man starts pinned (a magnet won't move him, resting men stay resting); unpin anyone with 📌 (off to start)"], ["fun", "🎮 Fun mode button in the trainer (Batting Cage): when you turn it on, batting practice swings score points per 10 swings, with rings on the field, high scores for every man and a brag card for Discord. It only watches"], ["dkslim", "🧹 Phones: SmallBall's panel under the Deluxe Trainer (club banner, Team TP, AutoTrain, Positions, Rest All, ClipBoard, Lineup, Sound, Names, Close) folds into one slim row of small buttons (slide it sideways if it does not all fit)"], ["awake", "☀️ Phones and iPads: keep the screen on while a trainer is open (a phone that goes to sleep stops training)"], ["phdt", "📱 Phones: the Deluxe Trainer phone layout: a top board (Skill board, Gains, Losses, Man card, each sortable), tap a station to zoom in and swipe between zones, one toolbar with a big ✅ Finish training. Off = the older phone layout"], ["phst", "📱 Phones: the Standard Trainer phone layout (ST++): a top board (Skill board until you pick a man), one row of big buttons under the field (👟 Cleats · 📯 Horn · ⏩ speed · ✅ Finish), 😴 Rest all / 🏃 Send all to field + ⋯ More at the bottom, tap the grass to zoom, chalk lines for hits, resting men spread out. Off = SmallBall\u2019s own layout"], ["trnzoom", "🔍 Trainer size on phones: a 🔍 Size button in the trainer's toolbar shrinks or grows the whole trainer to fit your screen (a slider, Fit and 100%), remembered on the phone. Computers and iPads use ⤢ Fit instead"], ["batstats", "🏏 Batting stats in the trainer: each man's live average (fair balls per swing), hard hits, home runs and how far he hits (average, longest, last) this practice, on his card and in a 🏏 Batting list, plus a quick distance flash after each hit"], ["keepp", "⚾ Keep Player at Pitcher button in the trainer: when you turn it on, whoever is on the mound stays there throwing, even with no TP, when the team goes to rest"], ["speed", "🎛️ Trainer Speed button: Rational · Silent film comedy · Businessman · Star Trek · Insane; faster only uses your TP sooner, held under SmallBall's training limit (shared by all your trainer tabs)"], ["onetab", "⏸ One trainer per club: if the same club's trainer is open in two tabs, only one trains (the newer tab pauses, with a Train here instead button)"], ["tpalert", "🔔 TP alerts in the trainer: a heads-up when a man drops to 25% TP, 10% and empty, and when the whole club is out (levels, chime, buzz and pop-ups in ⚙ → 🔔 TP alerts) (off to start)"], ["bgtrain", "⏱️ Train in Background button in the trainer: when you turn it on, your drill keeps going while the tab is hidden or the window is minimized, until TP runs out. On a phone or iPad the time you were away is played back when you come back"], ["pitchln", "⚾ Pitch line: what kind of pitch it was and where it crossed the plate, beside SmallBall's MPH in the box score above the park, plus each pitcher's pitches, top speed and strikes-in-the-zone in Game Center"], ["flight", "📏 Ball flight: how far, how hard and how high each ball in play goes (homers say where they would have landed), in a pop-up over the game player, in Game Center (with the longest homer) and in the Community Channel's big-play lines"], ["hrboard", "🏆 Longest homers board: send each homer you watch (game, batter, distance; nothing about you) to the all-time board on the Community Channel, checked against SmallBall's box score"], ["kcards", "🅺 K Korner: hang a K on the stadium for every home strikeout (backwards K for called third strikes)"], ["kboth", "🅺 K Korner for both teams: the visiting club gets its own row (navy cards, gold K) (off to start)"], ["bobble", "🎈 Bobble heads: a 🎈 button beside S · M · L in the game player and the trainer gives every man a small body and a big head, only on your screen (computer only) (off to start)"], ["charge", "🥊 Challenge links: shows which club you're playing as, with a one-click switch"], ["live", "🏆 Tournaments button, with a card for each tournament you're in (your match, deadline, Start button)"], ["cchat", "💬 Community chat on every page: a 💬 Chat chip beside Hill · Farm · Tournaments opens SmallBall's chat roll, with an unread count"], ["boxding", "🎵 Chime when a box score is ready (off to start)"], ["boxnote", "💻 Desktop notification when a box score is ready (off to start)"]
+    ["box", "📰 Box scores after each game, with an alert when one's ready"], ["boxpop", "📰 Box score ready pop-up in the corner when one of your games has aired (😤 Grumpy Mode and its 🔕 link turn it off too; the Box score buttons stay)"], ["gtidy", "🧹 Tidy game lists: click a score for its box score, click a game (or ⋯) for its game card (watch, box score, SmallBall's report, game ID); 📺 Watch and 📰 Box shrink to icons"], ["mcast", "📡 Phones: mini SmallCast above the game (score, at bat, last play) in place of the live ticker, and the game and community chat below the game"], ["cast", "📡 SmallCast under the game player: line score, at bat, play by play, batters (no spoilers)"], ["daynite", "🌓 Day / night button in SmallBall's header while the 2005 look is on (it flips SmallBall's own Auto / Light / Dark switch, which the 2005 look follows)"], ["vinwings", "🕰️ SmallCast wings in the 2005 look while 🕰️ 2005 Classic or 🌙 2005 Night is on (off = today's dark wings)"], ["castwings", "🌐 Around the league with the game: final scores, standings, the Hill ladder, your clubs and SBTC spots, beside the player when there's room or in a strip under it"], ["gstars", "★ Star rows: SmallBall's long ★★★★ rows (Games lists, Pro League and star lists, club pages, match-ups) shrink to one star badge in your ⭐ Star style"], ["ptags", "🥎 Pitcher chips on your men: the club page, the Lineup Builder, the trainer and the Trainer’s Assistant"], ["tboard", "🧰 Trainer Board: the Trainer’s Assistant as one band across the top of the trainer (lineup, the man you picked, a field to send him to, Finish training)"], ["trails", "🛤️ Trainer side rails: your lineup on the left black bar, send-to spots on the right"], ["tnames", "🏷️ Name tags in the trainer: every man's name stays over his head (gold on the man you picked)"], ["stpp", "🎯 ST++ on the computer: the Standard Trainer's buttons fold into ⋯ More, one row of big icons right under the field (👟 Cleats · 📯 Horn · ⏩ speed · 😴 Rest all / 🏃 Send all to field · ↔ Full width · ✅ Finish), ⛔ Not training as chips, chalk lines for hits, and resting men spread out in the rest area"], ["stchalk", "🖍 Chalk lines for hits in the Standard Trainer (ST++): each hit leaves a chalk line and its distance on the grass for a minute or so. Off = no chalk lines, the rest of ST++ stays"], ["coach", "🧢 Coach in the trainers: an SBSN character beside the field who cheers your men on, with a ready-made pack of lines and any you feed in (⚙️ in the trainer → 🧢 Coach)"], ["trnlook", "🎨 Trainer and game pages in your SmallBall look: Dark mode carries over and the header stays tidy; on computers and iPad, Radio · Skins · Multiview · Settings also sit in the trainer's toolbar"], ["nofs", "🖥️ Stay out of full screen: SmallBall's Deluxe Trainer won't throw your window into full screen when it opens or when you tap the field (its own ⛶ Full screen button still works when you press it)"], ["fitscreen", "⤢ Fit to my screen button on the trainer and the game page (computer and iPad): shows when the field or game is taller than your window; one click fits it, one more goes back to full size"], ["nochase", "🚫 Don't Chase Balls button in the trainer (beside A-Bat and Field Balls): when you turn it on, nobody runs after a batted ball and it goes straight back to the pitcher"], ["bumprest", "🪑 Replaced Man Rests button in the trainer: when you turn it on, the man you replace goes to the rest area instead of running to the spot your man left"], ["keeprest", "😴 Keep tired men resting: when SmallBall ends its OUT OF TP rest, men still under 5 TP stay in the rest area (📌 pinned men always stay)"], ["pinall", "📌 Pin everyone to start: when a club's trainer opens, every man starts pinned (a magnet won't move him, resting men stay resting); unpin anyone with 📌 (off to start)"], ["fun", "🎮 Fun mode button in the trainer (Batting Cage): when you turn it on, batting practice swings score points per 10 swings, with rings on the field, high scores for every man and a brag card for Discord. It only watches"], ["dkslim", "🧹 Phones: SmallBall's panel under the Deluxe Trainer (club banner, Team TP, AutoTrain, Positions, Rest All, ClipBoard, Lineup, Sound, Names, Close) folds into one slim row of small buttons (slide it sideways if it does not all fit)"], ["awake", "☀️ Phones and iPads: keep the screen on while a trainer is open (a phone that goes to sleep stops training)"], ["phdt", "📱 Phones: the Deluxe Trainer phone layout: a top board (Skill board, Gains, Losses, Man card, each sortable), tap a station to zoom in and swipe between zones, one toolbar with a big ✅ Finish training. Off = the older phone layout"], ["phst", "📱 Phones: the Standard Trainer phone layout (ST++): a top board (Skill board until you pick a man), one row of big buttons under the field (👟 Cleats · 📯 Horn · ⏩ speed · ✅ Finish), 😴 Rest all / 🏃 Send all to field + ⋯ More at the bottom, tap the grass to zoom, chalk lines for hits, resting men spread out. Off = SmallBall\u2019s own layout"], ["trnzoom", "🔍 Trainer size on phones: a 🔍 Size button in the trainer's toolbar shrinks or grows the whole trainer to fit your screen (a slider, Fit and 100%), remembered on the phone. Computers and iPads use ⤢ Fit instead"], ["batstats", "🏏 Batting stats in the trainer: each man's live average (fair balls per swing), hard hits, home runs and how far he hits (average, longest, last) this practice, on his card and in a 🏏 Batting list, plus a quick distance flash after each hit"], ["keepp", "⚾ Keep Player at Pitcher button in the trainer: when you turn it on, whoever is on the mound stays there throwing, even with no TP, when the team goes to rest"], ["speed", "🎛️ Trainer Speed button: Rational · Silent film comedy · Businessman · Star Trek · Insane; faster only uses your TP sooner, held under SmallBall's training limit (shared by all your trainer tabs)"], ["onetab", "⏸ One trainer per club: if the same club's trainer is open in two tabs, only one trains (the newer tab pauses, with a Train here instead button)"], ["tpalert", "🔔 TP alerts in the trainer: a heads-up when a man drops to 25% TP, 10% and empty, and when the whole club is out (levels, chime, buzz and pop-ups in ⚙ → 🔔 TP alerts) (off to start)"], ["bgtrain", "⏱️ Train in Background button in the trainer: when you turn it on, your drill keeps going while the tab is hidden or the window is minimized, until TP runs out. On a phone or iPad the time you were away is played back when you come back"], ["pitchln", "⚾ Pitch line: what kind of pitch it was and where it crossed the plate, beside SmallBall's MPH in the box score above the park, plus each pitcher's pitches, top speed and strikes-in-the-zone in Game Center"], ["flight", "📏 Ball flight: how far, how hard and how high each ball in play goes (homers say where they would have landed), in a pop-up over the game player, in Game Center (with the longest homer) and in the Community Channel's big-play lines"], ["hrboard", "🏆 Longest homers board: send each homer you watch (game, batter, distance; nothing about you) to the all-time board on the Community Channel, checked against SmallBall's box score"], ["kcards", "🅺 K Korner: hang a K on the stadium for every home strikeout (backwards K for called third strikes)"], ["kboth", "🅺 K Korner for both teams: the visiting club gets its own row (navy cards, gold K) (off to start)"], ["bobble", "🎈 Bobble heads: a 🎈 button beside S · M · L in the game player and the trainer gives every man a small body and a big head, only on your screen (computer only) (off to start)"], ["charge", "🥊 Challenge links: shows which club you're playing as, with a one-click switch"], ["live", "🏆 Tournaments button, with a card for each tournament you're in (your match, deadline, Start button)"], ["cchat", "💬 Community chat on every page: a 💬 Chat chip beside Hill · Farm · Tournaments opens SmallBall's chat roll, with an unread count"], ["boxding", "🎵 Chime when a box score is ready (off to start)"], ["boxnote", "💻 Desktop notification when a box score is ready (off to start)"]
   ];
   let FEAT = {}; try { FEAT = JSON.parse(localStorage.getItem("sbx-features") || "{}"); } catch (_) {}
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["cardmsg", "supsug", "sbsnask", "newlg", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["coach", "cardmsg", "supsug", "sbsnask", "newlg", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["team05", "newlg", "newgm", "fanmode", "sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble", "tpalert", "grumpy", "supsug"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -4441,7 +4441,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["sqcards", "squadtp", "squadview", "mood", "grades", "hotcold", "pitching", "ptags", "builder", "optimizer", "rotate"]],
     ["lists", "📋 Games, Season & Explorer", "SmallBall's Games page, Season page and Team Explorer.", ["newlg", "newgm", "gamedue", "gamestabs", "seasontabs", "gmsel", "dlgclub", "plscout", "plhq", "gstars", "leagues", "livebar", "newclub", "explook"]],
     ["games", "📰 Box scores & spoilers", "Box scores, countdowns and spoiler control.", ["box", "boxpop", "gtidy", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze"]],
-    ["trainer", "🏋️ Trainer", "The trainer page and the Trainer’s Assistant Kit.", ["tplan", "tboard", "trails", "tnames", "tcodes", "sky", "nochase", "bumprest", "keeprest", "bgtrain", "tpalert", "phdt", "phst", "awake", "dkslim", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "stpp", "stchalk", "trnlook", "trnzoom", "fitscreen", "nofs"]],
+    ["trainer", "🏋️ Trainer", "The trainer page and the Trainer’s Assistant Kit.", ["tplan", "tboard", "trails", "tnames", "tcodes", "sky", "nochase", "bumprest", "keeprest", "bgtrain", "tpalert", "phdt", "phst", "awake", "dkslim", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "stpp", "stchalk", "coach", "trnlook", "trnzoom", "fitscreen", "nofs"]],
     ["player", "📺 Game player", "The game you're watching: SmallCast, clips, sizes and speeds.", ["cast", "castwings", "mcast", "clip", "wspeed", "easyw", "ezchips", "wlive", "wspot", "spdhide", "rvinn", "bigp", "smooth", "sprfx", "uniclash", "bobble", "kcards", "kboth", "flight", "hrboard", "pitchln"]],
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill and tournaments: the kit's own pages and cards.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live"]],
     ["look", "🕰️ 2005 look", "The 🕰️ 2005 Classic look (the default) and 🌙 2005 Night.", ["team05", "vintage", "daynite", "vinwings"]],
@@ -4565,6 +4565,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     // 🧝 Deluxe Trainer (Dec 19, DarkElf Mode): the DT switches from the trainer's men list, findable here too. Saves as you change it.
     const dtS = !q || match("decimal decimals fraction live re-read darkelf dark elf mode deluxe trainer dt skill chime sound bell gain rest area roomy roomier spread clump tp out of tp autotrain auto train one man 1 by 1") ? '<section id="ss-dt"><h3>🧝 Deluxe Trainer</h3><p>For the Deluxe Trainer. Also in DT itself: the 🧝 button on the kit bar and the switches at the bottom of the ☰ Men list. Saves as you change it.</p>' +
       '<div class="s-row"><label><input type="checkbox" data-dtset="elf"' + (dtElfOn() ? " checked" : "") + '> <b>🧝 DarkElf Mode</b></label><span class="muted">For training one man at a time: the skill chime rings for the man you picked.</span></div>' +
+      (on("coach") ? '<div class="s-row"><b style="min-width:140px">🧢 Coach</b><button type="button" data-coopen>Pick a coach and your lines</button><span class="muted">An SBSN character who cheers your men on in the trainer. Quiet in 😤 Grumpy Mode.</span></div>' : "") +
       '<div class="s-row"><b style="min-width:140px">🔔 Skill chime</b><label>Ring for <select data-dtset="chime">' + [["off", "nobody (off)"], ["pick", "the man I picked"], ["all", "everyone"]].map(([v, l]) => '<option value="' + v + '"' + (dtChime() === v ? " selected" : "") + ">" + l + "</option>").join("") + '</select></label><span class="muted">DT\'s star chime, only for a real point gained.</span></div>' +
       '<div class="s-row"><label><input type="checkbox" data-dtset="dec"' + (dtDecOn() ? " checked" : "") + '> <b>🔄 Live skills</b></label><span class="muted">While DT is open, the kit re-reads each man\'s real skills (read-only) so a resting man\'s numbers stay true (Skill board, man card, Lineup).</span></div>' +
       '<div class="s-row"><b style="min-width:140px">🧍 Player size</b><label>Men on the field <select data-dtset="size">' + DT_SZ.map(([v, l]) => '<option value="' + v + '"' + (dtSize() === v ? " selected" : "") + ">" + l + "</option>").join("") + '</select></label><span class="muted">L and XL draw the men bigger (where you grab them stays the same).</span></div>' +
@@ -7579,6 +7580,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   async function dtRailClick(e) {
     const t = e.target, rail = e.currentTarget, D = dtMen(); if (!D) return;
     { const lw = t.closest("[data-dtlast]"); if (lw && !t.closest("[data-dtpick]") && !(D.men || []).some((m) => m.act)) { const m = (D.men || []).find((x) => String(x.pid) === lw.dataset.dtlast); if (m) { await dtCmd({ op: "active", pid: m.pid }); m.act = true; } } }
+    if (t.closest('[data-dtx="coach"]')) { dtCpClose(); coOpen(false); return; }
     if (t.closest('[data-dtx="pen"]')) { try { localStorage.setItem("sbx-dt-pen", localStorage.getItem("sbx-dt-pen") === "catcher" ? "cage" : "catcher"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="dsb"]')) { try { localStorage.setItem("sbx-dt-board", localStorage.getItem("sbx-dt-board") === "0" ? "1" : "0"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="icons"]')) { try { localStorage.setItem("sbx-dt-icons", localStorage.getItem("sbx-dt-icons") === "0" ? "1" : "0"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
@@ -8642,6 +8644,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     ["rail", "icons", "🔘", "Header button icons", "📋 🤖 😴 🧢 beside ClipBoard, AutoTrain, Rest All and Positions.", () => (dtLsv("sbx-dt-icons") !== "0" ? "on" : "off")],
     ["rail", "cages", "⚾", "Cages on the field", "Power ball flights and craters, contact ring, skill heat on the big diamond.", () => (dtLsv("sbx-dt-cages") !== "0" ? "on" : "off")],
     ["rail", "pen", "🧤", "Bullpen", "The net, or a catcher crouched behind the PITCH board.", () => (dtLsv("sbx-dt-pen") === "catcher" ? "catcher" : "cage")],
+    ["rail", "coach", "🧢", "Coach", "An SBSN character who cheers your men on. Pick a style, feed in your own lines.", () => { const S = coGet(), w = coWho(S, coTeam()); return !coOk() ? "off" : w ? esc(coName(S, w).split(" ")[0]) : "pick one"; }],
     ["rail", "size", "🧍", "Player size", "Men on the field: M, L or XL. Tap to change.", () => dtSizeLbl()],
     ["rail", "pies", "🥧", "TP pies under men", "A TP pie on the grass under each man's feet.", () => (dtPiesOn() ? "on" : "off")],
     ["rail", "roomy", "🛋", "Roomier rest areas", "Each resting man gets his own spot, so they don't clump.", () => (dtRoomyOn() ? "on" : "off")],
@@ -8729,6 +8732,303 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
       "#sbx-dtk .sbx-fd-g{color:#5dff5d;font-weight:800}#sbx-dtk .sbx-fd-none{color:#7f8aa0}#sbx-dtk .sbx-fd-r{margin-left:auto;color:#ffd27a;font-weight:700}#sbx-dtk .sbx-fd-f{color:#9aa6bb;font-size:11.5px;padding:2px 4px}";
     document.head.appendChild(c);
   }
+  // ───────── 🧢 Coach (Benton, Dec 24: "Add a coach that you can feed lines to encourage them. Give a premade pack based on
+  // coaching style", "Use our Sbsn characters for now") ─────────
+  // One of the SBSN characters stands in the trainer's right wing (never on the field) and cheers in a speech bubble when
+  // something happens: training starts, a skill goes up, a homer in the cage, a man runs low or out of TP, you finish.
+  // Each coach is a style with a ready-made pack. Owners feed in their own lines, change or delete any line, rename the coach,
+  // and pick one coach for every club or a different one per club. Lines stay on this device (localStorage sbx-coach); nothing
+  // is sent anywhere. The coach only cheers: no line may tell an owner how to train (keep it that way when adding lines).
+  // Quiet by design: a gap between lines, silent in 😤 Grumpy Mode, and nothing shows until an owner picks a coach except one
+  // small button in the wing (computers), which ✕ puts away for good. Art: docs/club-kit/coach/<key>.webp, 5 frames of 160 x
+  // 166 (listen, talk, wow, blink, laugh) cut from the booth sheets.
+  // sbx-coach = {who, no: 1 (no coach, thanks), nm: {who: name}, talk: 0-2, mix: "mix" | "mine", club: {id: who},
+  //   mine: {moment: [lines]}, ed: {who: {moment: [lines]}} (a pack list the owner changed)}
+  const CO_ART = "https://smallball.club/club-kit/coach/", CO_KEY = "sbx-coach", CO_MAX = 90;
+  const CO_M = [["any", "💬 Any time"], ["start", "🟢 Training starts"], ["gain", "📈 A skill goes up"], ["hr", "💥 A homer in the cage"], ["low", "🔋 A man runs low on TP"], ["out", "😮‍💨 A man is out of TP"], ["end", "✅ You finish training"]];
+  const COACHES = {
+    hoss: { n: "Hoss Mulligan", st: "Old-school skipper", d: "Gruff old catcher. Home runs or bust.", l: {
+      start: ["All right, {club}. Hats on straight. Let's go to work.", "Field's open. That's my favorite sound in baseball.", "Dirt's dry, coffee's hot. No excuses, fellas."],
+      gain: ["{name}'s {skill} is up. That's how it's done, kid.", "There it is, {name}! I saw that.", "{name} got better today. Write it down.", "Attaboy, {name}. Now you look like a ballplayer.", "I don't hand these out much, {name}. Good work.", "{name}'s {skill} moved. The old man noticed.", "That's honest work, {name}."],
+      hr: ["Now THAT'S baseball, {name}!", "{name} hit that one into next week!", "Home run or bust, and {name} didn't bust!", "Somebody go find that ball. Tell 'em {name} sent you.", "I felt that one in my knees, {name}!"],
+      low: ["{name}'s got dirt on him and gas on the needle. Love it.", "Look at {name} grind. That's a ballplayer.", "{name}'s tired the right way.", "You're earning it, {name}."],
+      out: ["{name} emptied the tank. Tip your cap.", "That's a full day's work, {name}. Proud of you.", "{name} left it all out there. Nothing left but dirt.", "Go hit the bucket, {name}. You earned the seat."],
+      end: ["Good work, {club}. I'd go to war with this bunch.", "That's a day. Boots off, heads up.", "You boys made an old catcher smile. Don't tell anybody."],
+      any: ["I like this club. Don't let it go to your heads.", "Hear that? That's a club getting better.", "Nobody outworks {club}. Nobody.", "Heads up, chests out. You belong here.", "I've caught nine innings in July. You can do this.", "Good ballclubs are built on days like this.", "I've seen a lot of clubs. This one's got something."] } },
+    nico: { n: "Nico Barrientos", st: "Hype man", d: "The happiest man in any ballpark.", l: {
+      start: ["{club} is in the building! Let's GO!", "Oh, I have been waiting ALL DAY for this!", "New day, same fire! Come on, {club}!"],
+      gain: ["{name}! {skill} is UP! Let's go!", "Did you SEE that? {name} just leveled up!", "Everybody look at {name}! LOOK at him!", "{name} is cooking! Somebody open a window!", "That's my guy! That's {name}!", "Nobody picked {name}. I picked {name}!", "{name}'s {skill} going up, up, UP!"],
+      hr: ["GOODBYE! {name}, that was BEAUTIFUL!", "{name}! That ball needs a passport!", "I'm running a lap for {name}! I'm running a lap!", "Dance time! {name} went deep!", "OHHH! Do it again, {name}! Do it again!"],
+      low: ["{name}'s still smiling! That's heart!", "Give it up for {name}! What a shift!", "{name} is running on pure joy now!", "Look at {name} go! I'm tired just watching!"],
+      out: ["Standing ovation for {name}! Everybody up!", "{name} gave us EVERYTHING! High five!", "That's a wrap on {name}! What a show!", "{name}, go sit down, superstar!"],
+      end: ["Best day ever! I say that every day! I mean it!", "{club}, take a bow! What a workout!", "I love this team! See you next time!"],
+      any: ["Happiest place in baseball, right here!", "This club has SO much juice today!", "Nobody picked them. I was standing right here!", "Smile, fellas! We get to play baseball!", "Feel that? That's {club} energy!", "I tell everybody about this team. Everybody!", "If you're having half my fun, you're having plenty!"] } },
+    dez: { n: "Dez Whitlow", st: "Calm teacher", d: "Cool, patient, sees the little things.", l: {
+      start: ["Morning, {club}. Nice and easy. One rep at a time.", "Good to see everybody. Let's enjoy this.", "Deep breath. The game will come to us."],
+      gain: ["See that, {name}? Patience. It adds up.", "{name}'s {skill} took a step. A real one.", "Quiet work, {name}. I saw every bit of it.", "Ninety feet at a time, {name}. That was ninety.", "That's growth, {name}. Be proud of that.", "{name}, that didn't happen by accident.", "Little things, {name}. You're doing the little things."],
+      hr: ["Smooth, {name}. That's the word. Smooth.", "Easy swing, long ride. Beautiful, {name}.", "{name}, you didn't even have to look, did you?", "That one was all timing, {name}. Lovely.", "I'll be thinking about that swing tonight, {name}."],
+      low: ["{name} has been steady all day. I respect that.", "Look at {name}'s focus. Still there.", "Good rhythm, {name}. Tired and still sharp.", "{name} is showing us what steady looks like."],
+      out: ["That's a full day, {name}. Well done.", "{name}, you finished what you started.", "Nothing left to prove today, {name}.", "Take a seat and feel good about it, {name}."],
+      end: ["Better than when we started. That's the whole idea.", "Good day, {club}. Quiet progress is still progress.", "Thank you for the work today. It mattered."],
+      any: ["No rush. We're right where we should be.", "Ninety feet at a time, {club}.", "Good clubs are patient with each other. You are.", "I like what I'm seeing out there.", "Confidence is quiet. Listen to this group.", "Every one of you belongs on this field.", "The best part is the work. This is the best part."] } },
+    bigdog: { n: "Big Dog Dugan", st: "Wisecracker", d: "Runs the Hawt dog stand. Always joking.", l: {
+      start: ["Grill's on, gates are open. Morning, {club}!", "Who's hungry? For baseball! And lunch.", "Big Dog's here. Your day just got tastier."],
+      gain: ["{name}'s {skill} went up. So did my cholesterol!", "{name}, that was extra mustard!", "Order up! One better ballplayer, name of {name}!", "{name}'s on a roll. A bun, technically.", "Now you're sizzling, {name}!", "{name}, that one's going on the menu!", "I'd name a hot dog after you, {name}. I might."],
+      hr: ["HAWT DOG! {name} got all of that one!", "{name} hit that so far it needs a snack!", "That ball's at my cousin's house, {name}!", "Free relish for {name}! That's my top prize!", "I dropped a whole tray watching that, {name}!"],
+      low: ["{name}'s toasted. Golden brown. Perfect.", "Looking a little steamed, {name}. In a good way!", "{name}'s down to the last bite. What a trouper!", "Save me a seat, {name}. I've been standing all day too."],
+      out: ["{name}'s done. Put a fork in him! He was great!", "Kitchen's closed for {name}. Five stars!", "{name}, come get your hot dog. It's on the house.", "That's all the mustard {name} had. Beautiful."],
+      end: ["That's a wrap! Get it? Fine. Great work, {club}.", "Best crew I ever fed. Same time tomorrow?", "You worked, I ate. Teamwork!"],
+      any: ["I believe in {club} and in second lunches.", "You guys are the best thing since sliced buns.", "I'm not crying. It's the onions. Love this team.", "Two bites, one dog, zero doubts about {club}.", "Looking sharp! Not you, tray. The team!", "I'd bring this club home to meet my grill.", "Great hustle! I got winded just clapping."] } },
+    dottie: { n: "Dottie Mae Pruitt", st: "Tough love", d: "Barnstorming catcher. Salty, and on your side.", l: {
+      start: ["Coffee's poured. Let's see it, {club}.", "I've caught three thousand innings. Impress me.", "Up and at 'em, darlings. Daylight's burning."],
+      gain: ["Well, look at {name}. Told you that you had it.", "{name}'s {skill} is up. Took you long enough, sugar!", "That's my {name}. Stubborn as a mule and better for it.", "Hmph. Not bad, {name}. Not bad at all.", "I saw that, {name}. I see everything.", "{name}, you just earned a sip of my coffee.", "Knew it the day I met you, {name}."],
+      hr: ["{name}! I nearly spilled my coffee!", "I've seen barns smaller than that one, {name}!", "Lord have mercy, {name}! Where's that been hiding?", "They'll be talking about that one in three counties, {name}.", "I'd have called for a different pitch, {name}!"],
+      low: ["{name}'s dragging and still swinging. That's grit.", "Tired's just proof you showed up, {name}.", "I like the look in {name}'s eye.", "{name}'s tougher than a two-dollar steak."],
+      out: ["Sit down, {name}, before I get sentimental.", "{name} gave me every drop. That's all I ask.", "Done and done right, {name}.", "You did good, {name}. I don't say it twice."],
+      end: ["I've ridden buses with worse. You'll do, {club}.", "Good day's work. Now wash those uniforms.", "Cup's empty, job's done. I'm proud of you."],
+      any: ["I fuss because I care. Mostly.", "This club's got backbone. I know it when I see it.", "Chins up. You're better than you think.", "I've played on gravel. You're doing fine, darlings.", "Don't you dare quit on yourself. I haven't.", "Toughest bunch I've seen since '71.", "If I didn't believe in you, I'd be napping."] } },
+    brock: { n: "Brock Callahan", st: "Fired-up motivator", d: "Ex-quarterback. Wrong sport, right attitude.", l: {
+      start: ["Bring it in! {club} on three! One, two...", "Fourth quarter starts NOW! What? It's baseball? GO!", "I'm fired up! Who else is fired up?"],
+      gain: ["{name}! First down! I mean, {skill}! YES!", "That's a champion move, {name}. I would know.", "{name} wants it! You can SEE he wants it!", "Reminds me of me, {name}. Highest praise there is.", "Ring size, {name}? You're going to need one.", "{name}'s {skill} is climbing! Unstoppable!", "Put {name} on the poster!"],
+      hr: ["TOUCHDOWN, {name}! Whatever you call it! YES!", "{name} went DEEP! I love going deep!", "Spike the bat, {name}! Actually, don't. But WOW!", "That's a ring-ceremony swing, {name}!", "Hall of Fame stuff, {name}! I've seen the building!"],
+      low: ["{name}'s digging deep! That's fourth-quarter stuff!", "Champions look exactly like {name} right now!", "Heart like a lion, {name}!", "Look at that effort! {name}, you beast!"],
+      out: ["{name} left it ALL on the field! Respect!", "Victory formation, {name}! Take a knee!", "That's a full sixty minutes, {name}! Or nine innings!", "Game ball goes to {name}!"],
+      end: ["Hands in! {club}! What a session!", "That's how dynasties start. I've started a few.", "Everybody gets a chest bump! Line up!"],
+      any: ["I've got more rings than fingers, and I like THIS team.", "Winners train. Look around. Winners!", "Who's got it better than {club}? Nobody!", "I'd suit up with you guys any day!", "Eye of the tiger! Arm of the... also tiger!", "This is what a championship smells like!", "Believe it! I already do!"] } },
+    synthia: { n: "Synthia Small", st: "Kind and proud", d: "Radio's sweetheart. Proud of every one of you.", l: {
+      start: ["Hello, my dears. It's so good to see you all.", "There's my favorite ballclub. Good day, {club}.", "I brought cookies. They're for after."],
+      gain: ["Oh, {name}, how wonderful! I'm so proud.", "{name}'s {skill} went up! I'm calling everyone.", "Look at you grow, {name}.", "I always knew, {name}. I always did.", "Good for you, {name}! Good for you, dear.", "That deserves a gold star, {name}.", "{name}, you've made my whole afternoon."],
+      hr: ["Oh my stars, {name}! Clear over everything!", "{name}! I dropped my knitting!", "In all my years on the radio, {name}! Goodness!", "Up, up and away! Lovely, {name}!", "Somebody take a picture of {name} for the fridge!"],
+      low: ["{name} is trying so hard. Bless that heart.", "What a hard worker you are, {name}.", "I see you giving it your all, {name}.", "You're doing beautifully, {name}."],
+      out: ["You did so well today, {name}.", "Come sit by me, {name}. What a day you've had.", "{name}, I couldn't be prouder.", "That's plenty for one day, dear {name}. Well done."],
+      end: ["Thank you for a lovely day, {club}.", "Cookies, everyone! You've earned them.", "Until next time, my dears. I'll be listening."],
+      any: ["I tell all my friends about {club}, you know.", "Such a nice group. And talented, too!", "You're all doing better than you think, dears.", "I've loved this game a long time. You're why.", "Win or lose, you're my team.", "My, don't you all look handsome out there.", "I keep every one of your box scores."] } },
+    gary: { n: "Gary Plainfield", st: "Deadpan", d: "States the obvious. Means every word.", l: {
+      start: ["Training has started. I am pleased.", "This is a baseball field. I like our chances on it.", "Good day. That is a greeting and a forecast."],
+      gain: ["{name}'s {skill} was lower before. Now it is higher.", "{name} has improved. That is the good direction.", "I have reviewed it, {name}. It was good.", "Better is better than worse, {name}. Well done.", "{name} did the thing we hoped {name} would do.", "My chart of {name} goes up. I made it bigger.", "I am clapping, {name}. This is what it looks like."],
+      hr: ["{name} hit it far. Far is good.", "The ball left, {name}. It did not say goodbye.", "By my math, {name}, that was a home run.", "{name}, I raised one eyebrow. That's my limit.", "That ball is no longer here. Credit to {name}."],
+      low: ["{name} is tired because {name} worked. I checked.", "{name} has given most of it. Most is a lot.", "Effort detected, {name}. Large amounts.", "I admire {name}. That is a fact."],
+      out: ["{name} is finished. Finished well, I should add.", "{name} had some. {name} used all of it. Respect.", "Sitting is next for {name}. It was earned.", "Zero left. One hundred percent given, {name}."],
+      end: ["Training is over. It was good. I am smiling inside.", "In conclusion, {club}: nice.", "We came, we trained, we stopped. Excellent work."],
+      any: ["This club has players. I like all of them.", "In my expert opinion: keep being {club}.", "I feel joy. Please don't make it a thing.", "Statistically, I am your biggest fan.", "The harder you work, the more work you did. Bravo.", "I have a pointer and nothing to correct.", "I would describe today as a day. A great one."] } },
+  };
+  const CO = { el: null, sig: "", ses: "", seen: {}, ev: null, evAt: 0, q: null, at: 0, anyAt: 0, bag: {}, talkT: 0, pose: 0, txt: "", txtAt: 0, tab: "any" };
+  const CO_SK = ["pitching", "catching", "throwing", "running", "bat skill", "bat power", "bat contact"];
+  const coGet = () => { let o = {}; try { o = JSON.parse(localStorage.getItem(CO_KEY) || "{}") || {}; } catch (_) {} for (const k of ["nm", "club", "mine", "ed"]) if (!o[k] || typeof o[k] !== "object") o[k] = {}; if (![0, 1, 2].includes(o.talk)) o.talk = 1; return o; };
+  const coPut = (o) => { try { localStorage.setItem(CO_KEY, JSON.stringify(o)); return true; } catch (_) { return false; } };
+  const coTeam = () => { const i = document.getElementById("dt") && dtInfo(); return String((i && i.team) || (isTrainer() && tplanTeam()) || ""); };
+  const coWho = (S, team) => { const w = S.club[team] || S.who; return COACHES[w] ? w : ""; };
+  const coName = (S, w) => S.nm[w] || COACHES[w].n;
+  const coOk = () => on("coach") && !grumpy();
+  // 0 = nothing to show · 1 = the small "Pick a coach" button (computers only) · 2 = the coach
+  function coShow() { if (!coOk()) return 0; const S = coGet(); return coWho(S, coTeam()) ? 2 : S.no || MOBILE ? 0 : 1; }
+  const coPack = (S, w, m) => (S.ed[w] && Array.isArray(S.ed[w][m]) ? S.ed[w][m] : COACHES[w].l[m] || []);
+  const coMine = (S, m) => (Array.isArray(S.mine[m]) ? S.mine[m] : []);
+  const coFill = (t, V) => t.replace(/\{(name|skill|club)\}/g, (a, k) => V[k] || a);
+  // One line for a moment. Every line gets its turn before one repeats; the owner's own lines come up about half the time.
+  function coLine(m, V) {
+    const S = coGet(), w = coWho(S, coTeam()); if (!w) return "";
+    const fits = (L) => L.filter((t) => t && !/\{(name|skill|club)\}/.test(coFill(t, V)));
+    const mine = fits(coMine(S, m)), pack = S.mix === "mine" ? [] : fits(coPack(S, w, m)), own = mine.length && (!pack.length || Math.random() < 0.5), L = own ? mine : pack;
+    if (!L.length) return "";
+    const k = w + "|" + m + "|" + (own ? 1 : 0); let b = (CO.bag[k] || []).filter((t) => L.includes(t));
+    if (!b.length) { b = L.slice().sort(() => Math.random() - 0.5); if (b.length > 1 && b[0] === CO.lastRaw) b.push(b.shift()); }
+    const t = b.shift(); CO.bag[k] = b; CO.lastRaw = t; return coFill(t, V);
+  }
+  const coClub = (team) => { const n = String((PROF[team] && PROF[team].data && PROF[team].data.name) || nameOfClub(Number(team)) || ""); return /^club \d+$/.test(n) ? "this club" : n; };
+  const coVars = (team, name, skill) => ({ club: coClub(team), name: name ? tidyNm(name) : "", skill: skill || "" });
+  function coSay(m, V) { const t = coLine(m, V); if (!t) return false; coBubble(t, m === "hr" ? 2 : m === "end" || m === "start" || Math.random() < 0.3 ? 4 : 0); return true; }
+  function coBubble(t, after) {
+    CO.txt = t; CO.txtAt = CO.at = Date.now(); clearInterval(CO.talkT); coPaint();
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches; if (still) { coPose(after); return; }
+    if (after === 2) coPose(2);
+    let n = 0; const N = Math.min(14, Math.max(6, Math.round(t.length / 5)));
+    CO.talkT = setInterval(() => { n++; if (n >= N) { clearInterval(CO.talkT); coPose(after); setTimeout(() => { if (CO.txt === t) coPose(0); }, 2600); return; } coPose(after === 2 && n < 6 ? 2 : n % 2); }, 170);
+  }
+  function coPose(i) { CO.pose = i; const s = CO.el && CO.el.querySelector(".sbx-co-s i"); if (s) s.style.backgroundPosition = i * 25 + "% 0"; }
+  // what just happened, read from what the trainers already publish (read only): DT's men list; the Standard trainer's TP, skill log and batting stats
+  function coSense(team, dt) {
+    const H = document.documentElement, E = [], now = Date.now(), first = !CO.primed; let men = [], fm = 100, T = {}, bat = {};
+    if (dt) { fm = dt.fm || 100; men = dt.men.map((m) => ({ id: String(m.pid), n: m.name, tp: m.tp, s: m.s, p: m.st && m.st.power })); }
+    else {
+      let M = {}; try { M = JSON.parse(H.dataset.sbxStMen || "{}"); T = JSON.parse(H.dataset.sbxStTp || "{}"); bat = JSON.parse(sessionStorage.getItem("sbx-bat") || "{}") || {}; } catch (_) {}
+      fm = +M.fm || 100; const nm = M.nm || {}, B = String(bat.club || "") === team ? bat.men || {} : {};
+      men = Object.keys(T).map((id) => ({ id, n: nm[id] || "", tp: +T[id], hr: B[id] ? +B[id].hr || 0 : 0 }));
+      const from = CO.ev ? atEv.lastIndexOf(CO.ev) + 1 : first ? atEv.length : 0;
+      for (const e of atEv.slice(from)) if (String(e.team) === team) { const j = SKL.findIndex((x) => x[2] === e.k); E.push({ m: "gain", n: e.name, sk: CO_SK[j] || "" }); }
+      if (atEv.length) CO.ev = atEv[atEv.length - 1];
+    }
+    if (!men.length) return E;
+    for (const m of men) {
+      const P = CO.seen[m.id], pc = m.tp / fm * 100, N = CO.seen[m.id] = P || { hi: null, tp: pc, hr: m.hr || 0, pt: m.p ? m.p.t : 0 };
+      if (m.s) { const f = m.s.map((v) => Math.floor(+v + 1e-6)); if (N.hi) f.forEach((v, j) => { if (v > N.hi[j]) { N.hi[j] = v; E.push({ m: "gain", n: m.n, sk: CO_SK[j] }); } }); else N.hi = f; }
+      if (!P) continue;
+      if (m.p && m.p.t !== N.pt) { N.pt = m.p.t; if (+m.p.v >= 330) E.push({ m: "hr", n: m.n }); }
+      if ((m.hr || 0) > N.hr) E.push({ m: "hr", n: m.n }); if (m.hr != null) N.hr = m.hr;
+      if (pc < 1 && N.tp >= 1) E.push({ m: "out", n: m.n }); else if (pc <= 25 && N.tp > 25) E.push({ m: "low", n: m.n });
+      N.tp = pc;
+    }
+    CO.primed = now; return E;
+  }
+  const CO_GAP = [75, 30, 12], CO_ANY = [480, 240, 110], CO_PRI = { hr: 4, gain: 3, out: 2, low: 1 };   // seconds: quiet, normal, chatty
+  function coTick() {
+    if (!CO.el && !isTrainer() && !document.getElementById("dt")) return;
+    const D = document.getElementById("dt") ? dtMen() : null, team = coTeam(), show = coShow();
+    const here = D ? !atOff("dt") : isTrainer() && !!document.documentElement.dataset.sbxStMen && !document.documentElement.classList.contains("dt-open");
+    if (!show || !team || !here) { if (CO.el) { CO.el.remove(); CO.el = null; } CO.ses = ""; return; }
+    if (!D) coStPlace();
+    if (show !== 2) { coPaint(); return; }
+    const now = Date.now(), ses = team + (D ? "d" : "s"), S = coGet();
+    if (CO.ses !== ses) { CO.ses = ses; CO.seen = {}; CO.primed = 0; CO.ev = atEv[atEv.length - 1] || null; CO.q = null; CO.at = 0; CO.anyAt = now; CO.greet = now + 2500; }
+    const E = coSense(team, D);
+    if (document.hidden) { CO.q = null; CO.anyAt = now; coPaint(); return; }
+    for (const e of E) if (!CO.q || CO_PRI[e.m] >= CO_PRI[CO.q.m] || now - CO.q.at > 6000) CO.q = { ...e, at: now };
+    if (CO.q && now - CO.q.at > 9000) CO.q = null;   // old news
+    if (CO.greet && now > CO.greet && CO.el && CO.el.isConnected) { CO.greet = 0; coSay("start", coVars(team)); return; }
+    const gap = (now - CO.at) / 1000, need = CO_GAP[S.talk];
+    if (CO.q && gap >= (CO.q.m === "hr" ? need / 2 : need)) { const q = CO.q; CO.q = null; if (coSay(q.m, coVars(team, q.n, q.sk))) { CO.anyAt = now; return; } }
+    if (!CO.q && gap >= need && (now - CO.anyAt) / 1000 >= CO_ANY[S.talk]) { CO.anyAt = now; if (coSay("any", coVars(team))) return; }
+    if (CO.txt && now - CO.txtAt > 14000) { CO.txt = ""; }
+    if (!CO.txt && Math.random() < 0.18) { coPose(3); setTimeout(() => { if (CO.pose === 3) coPose(0); }, 160); }
+    coPaint();
+  }
+  function coCss() {
+    if (document.getElementById("sbx-coach-css")) return; const c = document.createElement("style"); c.id = "sbx-coach-css";
+    c.textContent = `#sbx-coach,#sbx-coach *{box-sizing:border-box;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;text-transform:none;letter-spacing:0;text-shadow:none;box-shadow:none;min-width:0;min-height:0;float:none}
+#sbx-coach{position:relative;display:grid;grid-template-columns:var(--coa,96px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;height:118px;margin:0 0 8px;overflow:hidden;border-radius:12px;background:linear-gradient(#141b2b,#0b101b);border:1px solid #2c3850;color:#e8ecf3;font:600 13px/1.3 Barlow,system-ui,sans-serif;text-align:left;flex:none}
+#sbx-coach.sbx-co-dt{position:absolute;right:8px;margin:0;z-index:3}
+#sbx-coach .sbx-co-s{all:unset!important;box-sizing:border-box!important;grid-area:1/1/3/2!important;align-self:end!important;cursor:pointer!important;display:block!important;width:var(--coa,96px)!important;aspect-ratio:160/125!important;overflow:hidden!important}
+#sbx-coach .sbx-co-s i{display:block;width:100%;aspect-ratio:160/166;background:0 0/500% 100% no-repeat}
+#sbx-coach .sbx-co-s:focus-visible{outline:2px solid #ffd27a!important;outline-offset:-2px!important}
+#sbx-coach .sbx-co-b{grid-area:1/2;align-self:center;position:relative;margin:8px 8px 4px 2px;padding:6px 9px;border-radius:12px;background:#f4ebd9;color:#111a2e;font-weight:700;opacity:0;transition:opacity .25s;max-height:calc(100% - 12px);overflow:hidden;overflow-wrap:anywhere}
+#sbx-coach .sbx-co-b.sbx-on{opacity:1}
+#sbx-coach .sbx-co-f{grid-area:2/2;display:flex;align-items:center;gap:4px;padding:0 6px 6px 2px}
+#sbx-coach .sbx-co-f b{flex:1;font-weight:800;font-size:13px;color:#fde68a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sbx-coach .sbx-co-f button,#sbx-coach.sbx-co-inv button{all:unset!important;box-sizing:border-box!important;flex:none!important;cursor:pointer!important;padding:4px 8px!important;border-radius:999px!important;background:#243049!important;color:#fff!important;font:800 12px/1.2 Barlow,system-ui,sans-serif!important;white-space:nowrap!important;text-align:center!important}
+#sbx-coach .sbx-co-f button:hover,#sbx-coach.sbx-co-inv button:hover{background:#34446a!important}
+#sbx-coach button:focus-visible{outline:2px solid #ffd27a!important}
+#sbx-coach.sbx-co-inv{display:flex;align-items:center;gap:6px;height:42px;padding:0 6px}
+#sbx-coach.sbx-co-inv button:first-child{flex:1!important;padding:8px!important;font-size:13px!important}
+#sbx-coach.sbx-co-sm .sbx-co-f b{visibility:hidden}
+#sbx-coach.sbx-co-sm .sbx-co-b{font-size:12px;line-height:1.2;padding:5px 7px;margin:6px 6px 3px 0}
+#sbx-coach.sbx-co-tall{display:flex;flex-direction:column;height:auto;align-items:center}
+#sbx-coach.sbx-co-tall .sbx-co-b{order:-1;width:calc(100% - 8px);margin:4px;min-height:62px;max-height:none;padding:5px 6px}
+#sbx-coach.sbx-co-tall .sbx-co-s{align-self:center!important}
+#sbx-coach.sbx-co-tall .sbx-co-f{padding:5px 0 6px;justify-content:center}#sbx-coach.sbx-co-tall .sbx-co-f b{display:none}#sbx-coach.sbx-co-tall .sbx-co-f button{padding:7px 6px!important;font-size:11px!important}
+#sbx-copanel{color:#e7ebf5;font:600 14px/1.4 Barlow,system-ui,sans-serif}
+#sbx-copanel *{box-sizing:border-box}
+#sbx-copanel button{font:800 13px/1.2 Barlow,system-ui,sans-serif!important;cursor:pointer!important;border:1px solid #334155!important;border-radius:999px!important;background:#1e293b!important;color:#fff!important;padding:8px 13px!important;min-height:0!important;min-width:0!important;width:auto;margin:0!important;text-transform:none!important;letter-spacing:0!important;box-shadow:none!important}
+#sbx-copanel button:hover{background:#34446a!important}
+#sbx-copanel button[aria-pressed=true]{background:#2b6be0!important;border-color:#2b6be0!important}
+#sbx-copanel button.sbx-co-go{background:#facc15!important;border-color:#facc15!important;color:#1b1300!important}
+#sbx-copanel h4{margin:18px 0 6px;font:800 15px/1.2 Barlow,system-ui,sans-serif;color:#fde68a}
+#sbx-copanel p{margin:0 0 8px;color:#cbd5e1;font-size:13px}
+#sbx-copanel input[type=text],#sbx-copanel select{font:600 15px/1.2 Barlow,system-ui,sans-serif;background:#13254a;color:#f4ebd9;border:1px solid #334155;border-radius:10px;padding:9px 10px;min-width:0;margin:0;height:auto}
+#sbx-copanel .sbx-co-r{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 8px}
+#sbx-copanel .sbx-co-r>b{min-width:92px;font-weight:800}
+#sbx-copanel .sbx-co-r>input{flex:1 1 220px}
+#sbx-copanel .sbx-co-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:8px}
+#sbx-copanel .sbx-co-g button{border-radius:12px!important;padding:0 8px 9px!important;display:flex!important;flex-direction:column;align-items:center;text-align:center;width:100%}
+#sbx-copanel .sbx-co-g button[aria-pressed=true]{background:#1d2a44!important;border-color:#ffd27a!important;box-shadow:0 0 0 1px #ffd27a!important}
+#sbx-copanel .sbx-co-g u{display:block;width:100px;height:78px;overflow:hidden;text-decoration:none}
+#sbx-copanel .sbx-co-g i{display:block;width:100px;height:104px;background:0 0/500% 100% no-repeat}
+#sbx-copanel .sbx-co-g b{display:block;margin-top:6px;font-size:14px;color:#fde68a}#sbx-copanel .sbx-co-g span{display:block;font-size:13px}#sbx-copanel .sbx-co-g small{display:block;margin-top:3px;font-size:12px;font-weight:600;color:#b3bcd3;line-height:1.25}
+#sbx-copanel .sbx-co-l{display:flex;gap:6px;align-items:center;margin:0 0 6px}#sbx-copanel .sbx-co-l input{flex:1}#sbx-copanel .sbx-co-l em{flex:none;width:20px;font-style:normal;text-align:center}
+#sbx-copanel .sbx-co-l button{padding:8px 10px!important}
+#sbx-copanel .sbx-co-msg{min-height:20px;color:#7ee081;font-weight:800;font-size:13px}`;
+    document.head.appendChild(c);
+  }
+  // draws the box (or the Pick a coach button) into CO.el; the caller decides where it stands
+  function coPaint() {
+    const show = coShow(); if (!show) { if (CO.el) { CO.el.remove(); CO.el = null; } return null; }
+    coCss(); let el = CO.el; if (!el) { el = CO.el = document.createElement("div"); el.id = "sbx-coach"; el.addEventListener("click", coClick); CO.sig = ""; }
+    const S = coGet(), w = show === 2 ? coWho(S, coTeam()) : "", sig = show + "|" + w + "|" + (w ? coName(S, w) : "");
+    if (CO.sig !== sig) { CO.sig = sig; el.classList.toggle("sbx-co-inv", show === 1);
+      el.innerHTML = show === 1 ? '<button type="button" data-co="set" title="Someone in your corner: a coach who cheers your men on while they train">🧢 Pick a coach</button><button type="button" data-co="no" title="No coach, thanks (you can pick one later in the trainer settings)" aria-label="No coach, thanks">✕</button>'
+        : '<button type="button" class="sbx-co-s" data-co="poke" title="Click for a word from ' + esc(coName(S, w)) + '" aria-label="A word from ' + esc(coName(S, w)) + '"><i style="background-image:url(' + CO_ART + w + '.webp)"></i></button><div class="sbx-co-b"></div><div class="sbx-co-f"><b></b><button type="button" data-co="feed" title="Give the coach a line of your own to say">💬 Feed a line</button><button type="button" data-co="set" title="Change the coach, the lines and how often" aria-label="Coach settings">⚙️</button></div>';
+      if (show === 2) el.querySelector(".sbx-co-f b").textContent = coName(S, w).split(" ")[0]; }
+    if (show === 2) { const b = el.querySelector(".sbx-co-b"); if (CO.txt && b.textContent !== CO.txt) { b.textContent = CO.txt; b.title = CO.txt; } b.classList.toggle("sbx-on", !!CO.txt); }
+    return el;
+  }
+  const coWide = (el, w) => { el.classList.toggle("sbx-co-tall", w < 150); const a = w >= 290 ? "118px" : w >= 230 ? "92px" : "66px"; if (el.style.getPropertyValue("--coa") !== a) el.style.setProperty("--coa", a); el.classList.toggle("sbx-co-sm", w < 230);
+    const fb = el.querySelector('[data-co="feed"]'), t = w < 290 ? "💬 Feed" : "💬 Feed a line"; if (fb && fb.textContent !== t) fb.textContent = t; };
+  const coH = () => { const s = coShow(); return s === 2 ? 126 : s === 1 ? 50 : 0; };   // room the Deluxe Trainer's right column leaves (box + gap)
+  function coDtPlace(stage, ph, top, w) {   // from dtRails: under the skill card in the right wing, or in the phone's column under the field
+    const el = coPaint(); if (!el) return;
+    el.classList.toggle("sbx-co-dt", !ph);
+    if (ph) { if (el.parentElement !== ph) ph.prepend(el); el.style.top = el.style.width = ""; coWide(el, ph.clientWidth || 360); return; }
+    if (el.parentElement !== stage) stage.appendChild(el);
+    if (el.style.top !== top + "px") el.style.top = top + "px"; if (el.style.width !== w + "px") el.style.width = w + "px"; coWide(el, w);
+  }
+  function coStPlace() {   // Standard trainer: the top of the Trainer's Assistant column, or under the field where there is none
+    const el = coPaint(); if (!el) return; el.classList.remove("sbx-co-dt"); el.style.top = el.style.width = "";
+    const R = document.getElementById("sbx-tbr"), crop = document.querySelector(".st-crop") || document.querySelector(".stage-wrap"), use = R && R.style.display !== "none" && R.childElementCount;
+    if (use) { if (R.firstElementChild !== el) R.prepend(el); } else if (crop) { if (crop.nextElementSibling !== el) crop.insertAdjacentElement("afterend", el); } else { el.remove(); return; }
+    coWide(el, el.clientWidth || 300);
+  }
+  function coClick(e) {
+    const b = e.target.closest("[data-co]"); if (!b) return; e.stopPropagation(); const k = b.dataset.co, team = coTeam();
+    if (k === "no") { const S = coGet(); S.no = 1; coPut(S); coPaint(); try { dtRails(); } catch (_) {} toast({ ico: "🧢", title: "No coach, then", text: "Change your mind any time: ⚙️ in the trainer, then 🧢 Coach.", ms: 5000 }); return; }
+    if (k === "poke") { if (!coSay("any", coVars(team))) coOpen(true); return; }
+    coOpen(k === "feed");
+  }
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-coopen]"); if (b) { e.preventDefault(); coOpen(false); } });
+  // ⚙️ the coach's page: feed a line, pick who, how much, and every line to change or delete
+  function coPanelHtml() {
+    const S = coGet(), team = coTeam(), w = coWho(S, team), m = CO.tab, own = team && S.club[team], nm = w ? coName(S, w).split(" ")[0] : "";
+    const face = (k) => '<u><i style="background-image:url(' + CO_ART + k + '.webp);background-position:' + (k === w ? 100 : 0) + '% 0"></i></u>';
+    const seg = (a, cur, L) => L.map(([v, t]) => '<button type="button" data-cos="' + a + '" data-v="' + v + '" aria-pressed="' + (String(v) === String(cur)) + '">' + t + "</button>").join("");
+    const opts = (cur) => CO_M.map(([k, t]) => '<option value="' + k + '"' + (k === cur ? " selected" : "") + ">" + t + "</option>").join("");
+    const line = (src, t, i) => '<div class="sbx-co-l"><em title="' + (src === "mine" ? "Yours" : "From the pack") + '">' + (src === "mine" ? "✍️" : "🧢") + '</em><input type="text" maxlength="' + CO_MAX + '" data-coe="' + src + '" data-i="' + i + '" value="' + esc(t) + '" aria-label="Line ' + (i + 1) + '"><button type="button" data-cot="' + src + '" data-i="' + i + '" title="Hear it" aria-label="Hear it">▶</button><button type="button" data-cox="' + src + '" data-i="' + i + '" title="Delete this line" aria-label="Delete this line">🗑</button></div>';
+    const feed = !w ? "" : '<h4>💬 Feed ' + esc(nm) + ' a line</h4><div class="sbx-co-r"><input type="text" maxlength="' + CO_MAX + '" data-cofeed placeholder="Way to go, {name}!" aria-label="Your line"><select data-cofm aria-label="When to say it">' + opts(m) + '</select><button type="button" class="sbx-co-go" data-coadd>Add</button></div><div class="sbx-co-r"><button type="button" data-cotok="{name}">+ man’s name</button><button type="button" data-cotok="{skill}">+ skill</button><button type="button" data-cotok="{club}">+ club</button><span class="sbx-co-msg" role="status"></span></div><p>Your lines work with every coach and stay on this device.</p>';
+    const pick = '<h4>' + (w ? "🧢 Your coach" : "🧢 Who’s your coach?") + '</h4><p>Eight styles, each with a pack of lines ready to go. One click and they’re on the job.</p>' + '<div class="sbx-co-g">' + Object.keys(COACHES).map((k) => '<button type="button" data-cow="' + k + '" aria-pressed="' + (k === w) + '">' + face(k) + "<b>" + esc(coName(S, k)) + "</b><span>" + esc(COACHES[k].st) + "</span><small>" + esc(COACHES[k].d) + "</small></button>").join("") + "</div>";
+    const set = !w ? "" : '<h4>⚙️ How it works</h4>' +
+      (team ? '<div class="sbx-co-r"><b>This coach is for</b>' + seg("scope", own ? "one" : "all", [["all", "Every club"], ["one", "Just " + esc(coClub(team))]]) + "</div>" : "") +
+      '<div class="sbx-co-r"><b>Talks</b>' + seg("talk", S.talk, [[0, "A little"], [1, "Normal"], [2, "A lot"]]) + "</div>" +
+      '<div class="sbx-co-r"><b>Says</b>' + seg("mix", S.mix === "mine" ? "mine" : "mix", [["mix", "The pack and my lines"], ["mine", "Only my lines"]]) + "</div>" +
+      '<div class="sbx-co-r"><b>Coach’s name</b><input type="text" maxlength="24" data-conm value="' + esc(coName(S, w)) + '" aria-label="Coach’s name"></div>' +
+      '<div class="sbx-co-r"><button type="button" data-conone>No coach</button></div>';
+    const lines = !w ? "" : '<h4>📋 Every line ' + esc(nm) + ' can say</h4><p>Click a line to change it. ✍️ = yours, 🧢 = from the pack.</p><div class="sbx-co-r">' + CO_M.map(([k, t]) => '<button type="button" data-cotab="' + k + '" aria-pressed="' + (k === m) + '">' + t + "</button>").join("") + "</div>" +
+      coMine(S, m).map((t, i) => line("mine", t, i)).join("") + (S.mix === "mine" ? (coMine(S, m).length ? "" : "<p>None of yours here yet, so " + esc(nm) + " stays quiet for this one.</p>") : coPack(S, w, m).map((t, i) => line("pack", t, i)).join("")) +
+      (S.ed[w] ? '<div class="sbx-co-r"><button type="button" data-coback>↺ Put ' + esc(nm) + "’s own pack back</button></div>" : "");
+    return w ? feed + pick + set + lines : pick;
+  }
+  function coOpen(focus) {
+    coCss(); const ov = sbxModal("🧢 Your coach", '<div id="sbx-copanel"></div>', true), P = ov.querySelector("#sbx-copanel"), box = ov.querySelector(".box");
+    if (document.fullscreenElement) document.fullscreenElement.appendChild(ov);   // DT's full screen shows only what is inside it
+    const paint = (msg) => { const y = box.scrollTop; P.innerHTML = coPanelHtml(); box.scrollTop = y; if (msg) { const q = P.querySelector(".sbx-co-msg"); if (q) q.textContent = msg; } };
+    const after = (msg) => { paint(msg); CO.sig = ""; try { if (document.getElementById("dt")) dtRails(); else if (isTrainer()) coTick(); } catch (_) {} };
+    const list = (S, src) => { const w = coWho(S, coTeam()), m = CO.tab; if (src === "mine") return (S.mine[m] = coMine(S, m).slice()); const E = S.ed[w] || (S.ed[w] = {}); return (E[m] = coPack(S, w, m).slice()); };
+    const clean = (t) => String(t || "").replace(/\s+/g, " ").trim().slice(0, CO_MAX);
+    const save = (S, msg) => { const ok = coPut(S); after(ok ? msg : "This browser’s storage is full, so that wasn’t saved."); };
+    const add = () => { const i = P.querySelector("[data-cofeed]"), t = clean(i.value); if (!t) { i.focus(); return; } const S = coGet(); CO.tab = P.querySelector("[data-cofm]").value; const L = list(S, "mine");
+      if (L.includes(t)) { after("You already gave that one."); return; } if (L.length >= 60) { after("That’s 60 lines for this moment. Delete one first."); return; }
+      L.unshift(t); save(S, "✓ Got it. Listen for it."); const n = P.querySelector("[data-cofeed]"); if (n) n.focus(); };
+    const demo = (t) => coFill(t, { name: "Lefty", skill: "bat skill", club: coClub(coTeam()) });
+    P.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const d = b.dataset, S = coGet(), team = coTeam();
+      if (d.coadd != null) return add();
+      if (d.cotok) { const i = P.querySelector("[data-cofeed]"), a = i.selectionStart ?? i.value.length, z = i.selectionEnd ?? a; i.value = (i.value.slice(0, a) + d.cotok + i.value.slice(z)).slice(0, CO_MAX); i.focus(); i.setSelectionRange(a + d.cotok.length, a + d.cotok.length); return; }
+      if (d.cow) { const was = coWho(S, team); if (team && S.club[team]) S.club[team] = d.cow; else S.who = d.cow; delete S.no; coPut(S); CO.txt = ""; after(); if (was !== d.cow && team) { CO.ses = team + (document.getElementById("dt") ? "d" : "s"); CO.greet = 0; CO.anyAt = Date.now(); coSay("start", coVars(team)); } return; }
+      if (d.cos === "talk") { S.talk = +d.v; return save(S); }
+      if (d.cos === "mix") { S.mix = d.v; return save(S); }
+      if (d.cos === "scope") { const w = coWho(S, team); if (d.v === "one") S.club[team] = w; else { delete S.club[team]; S.who = w; } return save(S); }
+      if (d.cotab) { CO.tab = d.cotab; return paint(); }
+      if (d.coback != null) { delete S.ed[coWho(S, team)]; return save(S, "↺ The pack is back. Your own lines are still here."); }
+      if (d.conone != null) { S.who = ""; S.no = 1; if (team) delete S.club[team]; coPut(S); CO.txt = ""; return after(); }
+      if (d.cot) { const t = P.querySelector('[data-coe="' + d.cot + '"][data-i="' + d.i + '"]').value; coBubble(demo(t), 0); const q = P.querySelector(".sbx-co-msg"); if (q) q.textContent = ""; b.textContent = "💬"; const l = b.closest(".sbx-co-l"), h = document.createElement("p"); h.textContent = "“" + demo(t) + "”"; if (!(l.nextElementSibling && l.nextElementSibling.dataset && l.nextElementSibling.dataset.demo)) { h.dataset.demo = "1"; l.after(h); } setTimeout(() => { h.remove(); b.textContent = "▶"; }, 4000); return; }
+      if (d.cox) { list(S, d.cox).splice(+d.i, 1); return save(S, "Deleted."); } });
+    P.addEventListener("change", (e) => { const t = e.target, S = coGet();
+      if (t.dataset.coe) { const L = list(S, t.dataset.coe), v = clean(t.value); if (v) L[+t.dataset.i] = v; else L.splice(+t.dataset.i, 1); const ok = coPut(S); if (!v || !ok) after(ok ? "Deleted." : "This browser’s storage is full, so that wasn’t saved."); }
+      else if (t.dataset.conm != null) { const w = coWho(S, coTeam()), v = clean(t.value).slice(0, 24); if (v && v !== COACHES[w].n) S.nm[w] = v; else delete S.nm[w]; save(S); } });
+    P.addEventListener("keydown", (e) => { if (e.key === "Escape") return; e.stopPropagation(); if (e.key === "Enter" && e.target.dataset.cofeed != null) { e.preventDefault(); add(); } });   // typing here never presses a trainer shortcut
+    paint(); if (focus) { const i = P.querySelector("[data-cofeed]"); if (i) i.focus(); }
+  }
+  // the coach's word on the ✅ Training wrap-up
+  function coWrap(team, name) {
+    try { if (coShow() !== 2) return ""; const S = coGet(), w = coWho(S, String(team)); if (!w) return ""; coCss(); const t = coLine("end", { club: name || coClub(team) }); if (!t) return "";
+      return '<div style="display:flex;align-items:center;gap:10px;margin:0 0 12px"><span style="flex:none;display:block;width:92px;height:72px;overflow:hidden"><i style="display:block;width:92px;height:96px;background:url(' + CO_ART + w + '.webp) 100% 0/500% 100% no-repeat"></i></span><div style="background:#f4ebd9;color:#111a2e;border-radius:12px;padding:8px 12px;font-weight:700">' + esc(t) + '<div style="font-size:12px;font-weight:800;color:#92400e">' + esc(coName(S, w)) + "</div></div></div>"; } catch (_) { return ""; }
+  }
+  setInterval(() => { try { coTick(); } catch (_) {} }, 1000);
   function dtRails() {
     try { dtzSync(); } catch (_) {}
     try { dkSlim(); } catch (_) {}
@@ -8756,11 +9056,11 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     let F = document.getElementById("sbx-dtft");
     if (stack) { if (!F) { F = document.createElement("div"); F.id = "sbx-dtft"; F.innerHTML = '<button type="button" data-dtft="board"><i>📊</i>Skills</button><button type="button" data-dtft="gain"><i>📈</i>Gains</button><button type="button" data-dtft="loss"><i>📉</i>Losses</button><button type="button" data-dtft="lu"><i>🧩</i>Lineup</button><button type="button" data-dtft="pw"><i>📋</i>ClipBoard</button>'; F.addEventListener("click", (e) => { const b = e.target.closest("[data-dtft]"); if (b) dtTab(b.dataset.dtft); }); stage.appendChild(F); } dtFtMark(); }
     else if (F) { F.remove(); F = null; }
-    const kH = flow ? 0 : stack ? Math.min(190, (menBot ? cTop - 6 : cTop - 78) - 6 - 46) : 0, cdH = Math.min(w < 260 ? 400 : 360, Math.max(w < 260 ? 380 : 330, Math.round((sr.height - 16) * 0.55))), fdH = Math.max(96, Math.min(300, Math.round(sr.height - 16 - 8 - 130 - cdH))), dtFd = dock && !MOBILE, kHd = dock ? (!dtFd ? Math.min(w < 260 ? 400 : 360, Math.max(240, Math.round((sr.height - 16) * 0.55))) : D.men.some((m) => m.act) || lastM ? fdH + 8 + cdH : Math.max(240, Math.round(sr.height - 16))) : 0;   // computer, nobody picked: 📈 Training now takes the whole column
+    const kH = flow ? 0 : stack ? Math.min(190, (menBot ? cTop - 6 : cTop - 78) - 6 - 46) : 0, cdH = Math.min(w < 260 ? 400 : 360, Math.max(w < 260 ? 380 : 330, Math.round((sr.height - 16) * 0.55))), fdH = Math.max(96, Math.min(300, Math.round(sr.height - 16 - 8 - 130 - cdH - (dock ? coH() : 0)))), dtFd = dock && !MOBILE, kHd = dock ? (!dtFd ? Math.min(w < 260 ? 400 : 360, Math.max(240, Math.round((sr.height - 16) * 0.55))) : D.men.some((m) => m.act) || lastM ? fdH + 8 + cdH : Math.max(240, Math.round(sr.height - 16))) : 0;   // computer, nobody picked: 📈 Training now takes the whole column
     for (const [x, open, k] of [[L, DTU.openL, 0], [R, DTU.openR, 1]]) {
       x.classList.toggle("stk", stack); x.classList.toggle("dock", dock || stack); x.classList.toggle("open", dock || stack || open);
       if (dock) x.style.width = w + "px";
-      const css = flow ? "" : !stack && dock && k ? "top:" + (kHd + 14) + "px" : stack ? (k ? "top:" + (cBot + 6) + "px;bottom:auto;height:" + sendH + "px" : menBot ? "top:" + (cBot + 6 + sendH + 4) + "px;bottom:auto;height:88px" : "top:" + Math.max(6, cTop - 72) + "px;bottom:auto;height:66px") : "";
+      const css = flow ? "" : !stack && dock && k ? "top:" + (kHd + 14 + coH()) + "px" : stack ? (k ? "top:" + (cBot + 6) + "px;bottom:auto;height:" + sendH + "px" : menBot ? "top:" + (cBot + 6 + sendH + 4) + "px;bottom:auto;height:88px" : "top:" + Math.max(6, cTop - 72) + "px;bottom:auto;height:66px") : "";
       if (x.dataset.stk !== css) { x.dataset.stk = css; x.style.top = x.style.bottom = x.style.height = ""; if (css) css.split(";").forEach((d) => { const [a, b] = d.split(":"); x.style[a] = b; }); }
     }
     if (flow) { const ph = dtPh(); if (ph) for (const n of [F, R, L]) if (n && n.parentElement !== ph) ph.appendChild(n); } else for (const n of [F, R, L]) if (n && n.parentElement !== stage) stage.appendChild(n);
@@ -8780,9 +9080,10 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     else if (V) V.remove();
     R.style.display = dock && vbar ? "none" : "";
     let SS = document.getElementById("sbx-dtst");
-    if (dock && vbar && K && (!dtFd || D.men.some((m) => m.act) || lastM)) { SS = dtRail("sbx-dtst"); SS.classList.add("dock", "open"); const sc = "d" + w + ":" + kHd; if (SS.dataset.stk !== sc) { SS.dataset.stk = sc; Object.assign(SS.style, { left: "auto", right: "8px", width: w + "px", top: (kHd + 16) + "px", bottom: "8px", height: "auto" }); }
+    if (dock && vbar && K && (!coH() || sr.height - kHd - 24 - coH() >= 84) && (!dtFd || D.men.some((m) => m.act) || lastM)) { SS = dtRail("sbx-dtst"); SS.classList.add("dock", "open"); const sc = "d" + w + ":" + kHd + ":" + coH(); if (SS.dataset.stk !== sc) { SS.dataset.stk = sc; Object.assign(SS.style, { left: "auto", right: "8px", width: w + "px", top: (kHd + 16 + coH()) + "px", bottom: "8px", height: "auto" }); }
       const ac = D.men.find((m) => m.act) || lastM, ssig = JSON.stringify([ac && ac.pid, ac && ac.st, D.boards, D.men.map((m) => [m.name, m.w, m.st])]); if (SS.dataset.sig !== ssig) { SS.dataset.sig = ssig; SS.querySelector(".body").innerHTML = dtStatsHtml(D, ac); } }
     else if (SS) SS.remove();
+    if (coShow() && (dock || flow)) coDtPlace(stage, flow ? dtPh() : null, kHd + 16, w); else if (coShow() === 2 && !stack && gap >= 84) coDtPlace(stage, null, 60, Math.min(w, 149)); else if (CO.el) { CO.el.remove(); CO.el = null; }   // 🧢 the coach: right wing, under the skill card
     const fm = D.fm || 100, act = D.men.find((m) => m.act) || null, sum = (a) => (a || []).reduce((x, y) => x + y, 0);
     const men = D.men.slice(); if (DTU.sort === "tp") men.sort((a, b) => b.tp - a.tp); else if (DTU.sort === "gain") men.sort((a, b) => sum(b.g) - sum(a.g));
     const lsig = JSON.stringify([dock, DTU.openL, DTU.sort, men, dtRaOn(), dtDirOn(), dkHide(), dtElfOn(), dtDecOn(), dtChime(), dtRoomyOn(), dtPiesOn(), dtSize(), dtSpentOn(), kitMxRest(), (() => { try { return localStorage.getItem("sbx-dt-cagetag") + localStorage.getItem("sbx-dt-welcome") + localStorage.getItem("sbx-dt-heat") + localStorage.getItem("sbx-dt-skin"); } catch (_) { return ""; } })(), !!document.querySelector("#dt .dt-desk .dk-rows")]);
@@ -9188,7 +9489,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     const report = "📋 Training wrap-up · " + (d.name || "") + "\n" + mins + " min · " + spent + " TP spent · +" + gained + " skill" + (best ? "\n⭐ Best jump: " + best.who + " " + best.sk + " +" + best.x : "") + "\n" +
       worked.slice(0, 6).map((m) => "• " + m.p.name + ": " + SKL.map(([, , nm], i) => (m.g[i] ? nm + " +" + m.g[i] : "")).filter(Boolean).join(", ")).filter((x) => !/: $/.test(x)).join("\n");
     const html =
-      '<div class="muted" style="margin:-4px 0 10px">Step 1 of 2 · ' + esc(d.name || "") + "</div>" +
+      '<div class="muted" style="margin:-4px 0 10px">Step 1 of 2 · ' + esc(d.name || "") + "</div>" + coWrap(team, d.name) +
       '<div style="display:flex;gap:8px;flex-wrap:wrap">' + stat(spent, "TP spent") + stat("+" + gained, "skill gained") + stat(spent ? (gained / spent * 10).toFixed(1) : "–", "skill per 10 TP") + stat(mins + "m", "in the trainer") + "</div>" +
       (best ? '<div style="margin-top:10px">⭐ <b>Best jump:</b> ' + esc(best.who) + " · " + best.sk + " <b>+" + best.x + "</b></div>" : "") +
       (I && onP + offP ? '<div class="muted" style="margin-top:4px">🎯 On plan +' + onP + " · off plan +" + offP + " (against " + esc(I.label) + ")</div>" : "") +
@@ -13416,7 +13717,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const bd0 = stbS && el.querySelector(".sbx-stb-bd"), top0 = bd0 ? bd0.scrollTop : 0, tab0 = bd0 ? el.dataset.stbt : "";   // the board redraws whenever a man's TP moves: keep your place
       el.innerHTML = (stbS ? stbHtml(roster, S, selP, M, team) : M) + F;
       if (stbS) { const k = AT.stbTab + "|" + AT.stbSort, bd = el.querySelector(".sbx-stb-bd"); if (bd && top0 && tab0 === k) bd.scrollTop = top0; el.dataset.stbt = k; requestAnimationFrame(stbPillAll); }
-      tbSide("l").innerHTML = L; tbSide("r").innerHTML = A; setTimeout(tbMarquee, 0);
+      tbSide("l").innerHTML = L; tbSide("r").innerHTML = A; try { if (CO.el && isTrainer()) coStPlace(); } catch (_) {} setTimeout(tbMarquee, 0);
     }
     placeTB();
   }
@@ -27488,7 +27789,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     const act = (b, alt) => '<button type="button" class="sbx-sps-act' + (alt ? " sbx-sps-alt" : "") + '" data-sps="' + esc(b.id) + '" title="' + esc(b.title || "") + '"' + (b.disabled ? " disabled" : "") + ">" + esc((SPS_IC[b.id] || "") + " " + (SPS_NM[b.id] || spsSplit(b.textContent.trim())[1])) + "</button>";
     const grp = (h, list, cls) => (list.length ? '<div class="sbx-sps-g' + (cls ? " " + cls : "") + '"><h3>' + h + "</h3>" + list.map(spsRow).join("") + "</div>" : "");
     return '<div class="sbx-sps-hd"><h2>⚙️ Trainer settings</h2><button type="button" class="sbx-sps-x" data-spsx>✕ Close</button></div>' +
-      '<div class="sbx-sps-now"><b>Do it now</b>' + now.map((b, i) => act(b, i > 0)).join("") + (go.length ? '<b class="sbx-sps-go">Go to</b>' + go.map((b) => act(b, true)).join("") : "") + (size.length ? '<span class="sbx-sps-sz"><button type="button" class="sbx-sps-act sbx-sps-alt" data-sps="sbx-stsz" title="' + esc(size[0].title || "") + '">🧍 Player size: ' + esc(spsSplit(size[0].textContent.trim())[1]) + "</button></span>" : "") + "</div>" +
+      '<div class="sbx-sps-now"><b>Do it now</b>' + now.map((b, i) => act(b, i > 0)).join("") + (go.length ? '<b class="sbx-sps-go">Go to</b>' + go.map((b) => act(b, true)).join("") : "") + (size.length ? '<span class="sbx-sps-sz"><button type="button" class="sbx-sps-act sbx-sps-alt" data-sps="sbx-stsz" title="' + esc(size[0].title || "") + '">🧍 Player size: ' + esc(spsSplit(size[0].textContent.trim())[1]) + "</button></span>" : "") + (coOk() ? '<button type="button" class="sbx-sps-act sbx-sps-alt" data-coopen title="Pick a coach, feed in your own lines">🧢 Coach</button>' : "") + "</div>" +
       '<div class="sbx-sps-cols"><div>' + grp("🏟 The field", field) + grp("🧰 Trainer’s Assistant", ta) + "</div><div>" + grp("🎯 Drills (Club Kit)", drills) + "</div></div>" +
       grp("⚙️ Trainer options", opt, "sbx-sps-wide") +
       '<div class="sbx-sps-ft">Green = on · grey = off · faded = locked right now. <button type="button" data-spsold>Show SmallBall’s own buttons</button></div>';
