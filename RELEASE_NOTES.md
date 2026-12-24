@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎟 **Real tickets are easy to use now**: every card that's a real SmallBall ticket (tournament prizes, Santa Small, Lefty Santa, the Golden Deluxe Trainer, Stadium cards and donated Christmas tickets) has the same three buttons wherever you open it: Send it to my club, Gift it to another club (type the club number, see its name, say yes) or Keep it for later. The card then says it's on its way, and shows Sent once it is.
+- ⏳ **Waiting on you**: a new tab in My binder and a button on the Rip Dashboard, with a count. Real tickets first, then packs to rip, Hill items you haven't used and trade offers to answer.
 - 🧝 The elves now swap 4 men in each own-team Christmas pack (2 in a mix), so there's more to trade for.
 - 🎯 **Christmas packs lean on what people like**: the 3 special cards in a pack now come mostly from the 🏆 SmallBall Legends set, the 🎙 SBSN Booth and 📜 Lore; a rival's pack is their holo and 4 of their men plus your own men (missing ones first); a mix pack is two-thirds your club; 🍪 Cookies & Milk turns up in 1 pack in 3, and the holiday visitors a little more often. The card admin page has a new ❤️ What people like list.
 - 📒 **My binder and the Rip Dashboard are one tap away on every card page**: the cards bar now stays with you as you scroll (along the bottom on a phone, along the top on a computer), and it's there inside a single card, an offer and while you're opening a pack. Look at your binder or the dashboard mid-pack and your pack waits for you. Cards you haven't flipped yet stay face down in your binder.
@@ -128,6 +130,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🧢 **Put a coach in your trainer.** Pick one of eight SBSN characters to cheer your men on in the Deluxe and Standard Trainer: Hoss Mulligan (old-school skipper), Nico Barrientos (hype man), Dez Whitlow (calm teacher), Big Dog Dugan (wisecracker), Dottie Mae Pruitt (tough love), Brock Callahan (fired-up motivator), Synthia Small (kind and proud) and Gary Plainfield (deadpan). Each comes with a pack of lines in that style.
 - 💬 **Feed the coach your own lines.** Drop in your man's name, his skill or your club with one tap, and pick when it's said: a hello, any time, a homer, a skill gain, low on TP, out of TP, or the training wrap-up. Change or take out any line in the pack, use only your own, and rename the coach. For every club or just one.
 - 🔇 The coach stands beside the field, never on it, and only encourages: no training advice. Talk a little, normal or a lot, or no coach at all. 😤 Grumpy Mode sends the coach home. Your lines never leave your device.
+
+## December 24, 2026 (Club Kit 1.376.1: a Christmas card pack for the Rip Party chip)
+- 🎄 **The Rip Party chip is a Christmas card pack:** red foil, snow on top, candy-cane ends and a fan of cards, on computers, phones and iPads. It shines now and then, but never with reduced motion or 😤 Grumpy Mode on. After Christmas Day (midnight Eastern) it is plain gold again, and it still goes away after Sunday, Dec 27.
 
 ## December 24, 2026 (Club Kit 1.376.0: your lineup card)
 - 🧢 **My lineup card: you're the manager now.** Set your own rules once: what you want at each position, how the batting order runs, or the exact man you trust. Start from a blank card or one of three simple starters (Best gloves, Best bats, Most rest), then make it yours.
