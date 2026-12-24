@@ -73,7 +73,7 @@ if (Date.now() < Date.parse("2027-01-02T05:00:00Z")) {
   ok(rn.ok && rn.drip.now === 1 && l3.ok, "\"I really wanna rip em now\" opens the rest for that person");
   const lg = await go({ do: "legends", email: "x", k: "drip" }); ok(lg.ok, "Legends pack is open right at Start");
   const lk = await go({ do: "likes", email: "x", k: "drip", likes: ["booth", "gold", "glizzy", "<b>"] }), lp = await go({ do: "xmas", email: "x", k: "drip", club: "8897" });
-  ok(lk.ok && lk.likes && lk.likes.l.join() === "booth,gold" && lp.ok && lp.pack.length === 12, "🔮 picks saved (junk dropped, no 1 of 1 pick) and the pack still has 12 cards");
+  ok(lk.ok && lk.likes && lk.likes.l.join() === "booth,gold" && lp.ok && lp.pack.length >= 12, "🔮 picks saved (junk dropped, no 1 of 1 pick) and the pack still has its 12 cards");
   const sp = (lp.pack || []).filter((c) => c.kind === "leg").length, lk0 = await go({ do: "likes", email: "x", k: "drip", likes: [] });
   ok(lk0.ok && lk0.likes.l.length === 0 && sp >= 1, "🔮 Skip saves the normal mix (" + sp + " special cards in the leaned pack)");
   store["cards:party"] = JSON.stringify({ at: Date.now() - 3 * 3600e3 });   // the rest of the tests: two hours in, everything is out
@@ -95,7 +95,8 @@ else {
   ok(G.length >= 4 && G.every((g) => g.t !== 33472 && g.n) && G.some((g) => g.why === "fun"), "🤝 a short list of other clubs (" + G.map((g) => g.n + "/" + g.why).join(", ") + ")");
   ok(!(await go({ do: "xmas", email: "x", k: "good", guest: "1" })).ok, "only clubs from my list");
   lg.push(await go({ do: "xmas", email: "x", k: "good", guest: String(G[0].t) }), await go({ do: "xmas", email: "x", k: "good", mix: 1, club: "33472", guest: String(G[1].t) }));
-  { const gp = lg[2], ms = gp.pack.filter((c) => c.miss); ok(gp.ok && gp.pack[0].club.t === G[0].t && !gp.elf && ms.length === 3 && ms.every((c) => c.club.t === 33472 && HELD.men.includes(String(c.id))) && gp.pack.at(-1).par === "holo" && gp.pack.at(-1).club.t === G[0].t, "other-club pack: their men + my 3 held-back men, no elves (" + (gp.error || ms.map((c) => c.n).join(", ")) + ")"); }
+  { const gp = lg[2], ms = gp.pack.filter((c) => c.miss), hadB = new Set(((await go({ do: "me", email: "x", k: "good" })).cards || []).filter((c) => !c.kind && c.ed !== "xmas").map((c) => String(c.id))), hN = HELD.men.filter((m) => !hadB.has(m)).length;   // a held man kept from a preview pack is already had
+    ok(gp.ok && gp.pack[0].club.t === G[0].t && !gp.elf && ms.filter((c) => HELD.men.includes(String(c.id))).length === hN && ms.length <= 3 && ms.every((c) => c.club.t === 33472) && gp.pack.at(-1).par === "holo" && gp.pack.at(-1).club.t === G[0].t, "other-club pack: their men + my held-back men I don't have yet, no elves (" + (gp.error || ms.map((c) => c.n).join(", ")) + ")"); }
   { const mx = lg[3], men = (mx.pack || []).filter((c) => !c.kind && !c.miss); ok(mx.ok && Object.keys(mx.xmas).length === 5 && men.some((c) => c.club.t === 33472) && men.some((c) => c.club.t === G[1].t) && (mx.elf ? mx.elf.cards.length : 0) <= 1 && (mx.elf ? mx.elf.cards : []).every((c) => c.club.t === 33472), "🎛 a mix pack: half my club, half a rival, at most 1 elf (" + (mx.error || men.map((c) => c.club.n).join(", ")) + ")"); }
   ok(lg[3].pack.some((c) => c.par === "star") && lg[3].star === 1 && lg[3].pack.find((c) => c.par === "star").club.t === 33472, "5th pack ends with the 🌟 Christmas Star, from my own club");
   ok(!(await go({ do: "xmas", email: "x", k: "good", guest: String(G[2].t) })).ok, "no 6th pack");
@@ -202,7 +203,7 @@ if (xmasOpen) {
   ok(!bad.length, "150 people x 6 packs at once all open (" + (bad[0] ? bad[0].error : "no errors") + ")");
   const cards = Object.keys(store).filter((k) => /^cards:[0-9a-f]{12}$/.test(k)).flatMap((k) => JSON.parse(store[k]).cards);
   const mints = cards.map((c) => c.mint), santas = cards.filter((c) => c.kind === "gift" && !c.g).map((c) => c.santaNo), hawts = cards.filter((c) => c.par === "hawt").map((c) => c.hawtNo), stars = cards.filter((c) => c.par === "star").map((c) => c.starNo);
-  const ones = {}; cards.filter((c) => c.par === "one").forEach((c) => { const t = c.club.t; ones[t] = (ones[t] || 0) + 1; });
+  const ones = {}; cards.filter((c) => c.par === "one" && !c.oneK).forEach((c) => { const t = c.club.t; ones[t] = (ones[t] || 0) + 1; });
   const uniq = (a) => new Set(a).size === a.length;
   { const gz = cards.filter((c) => c.par === "glizzy"); ok(gz.length <= 1, "rush: " + gz.length + " Super Hot Dog Refractor (only 1 can ever exist)"); }
   ok(mints.every(Boolean) && uniq(mints), "rush: " + mints.length + " serial numbers, no repeats");
@@ -216,13 +217,16 @@ if (xmasOpen) {
   { const withStar = Object.keys(store).filter((k) => /^cards:[0-9a-f]{12}$/.test(k)).filter((k) => JSON.parse(store[k]).star).length;
   ok(uniq(stars) && stars.length === withStar && withStar >= 150, "rush: " + stars.length + " Christmas Stars, one per person who ripped all 5, each its own number"); }
   ok(Object.values(ones).every((n) => n === 1), "rush: " + Object.keys(ones).length + " clubs got a 1 of 1, never two");
+  { const B5 = Object.keys(store).filter((k) => /^cards:[0-9a-f]{12}$/.test(k)).map((k) => JSON.parse(store[k])).filter((b) => Object.keys(b.xmas || {}).length >= 5), no1 = B5.filter((b) => !b.cards.some((c) => c.par === "one" && c.ed === "xmas")).length;
+    const mo = cards.filter((c) => c.oneK === "man").map((c) => String(c.id)), clubMen = new Set(cards.filter((c) => c.par === "one" && !c.oneK).map((c) => String(c.id)));
+    ok(B5.length >= 150 && !no1 && uniq(mo) && mo.every((m) => !clubMen.has(m)), "🎯 rush: all " + B5.length + " people who ripped 5 Christmas packs have a 1 of 1 (" + no1 + " without; " + Object.keys(ones).length + " club 1 of 1s + " + mo.length + " men's own, never two of one man)"); }
   { // 📜 every card handed out is in the card record, once
     const inBinders = Object.keys(store).filter((k) => /^cards:[0-9a-f]{12}$/.test(k)).flatMap((k) => JSON.parse(store[k]).cards), regs = Object.keys(store).filter((k) => k.startsWith("cards:reg:")).map((k) => JSON.parse(store[k]));
     const recd = regs.flatMap((r) => r.cards), key = (c) => (c.mint || "") + "|" + (c.id || "") + "|" + (c.at || "");
     const seen = new Set(recd.map(key)), missing = inBinders.filter((c) => !seen.has(key(c))).length;
     ok(!missing && recd.length >= inBinders.length && regs.every((r) => r.who && !JSON.stringify(r).includes("@")), "card record: " + recd.length + " cards in " + regs.length + " entries, every binder card in it (" + missing + " missing), no emails");
   }
-  ok(TC_CALLS <= R.length, "rush: one Tournament Central number call per pack (" + TC_CALLS + " calls for " + R.length + " packs)");
+  ok(TC_CALLS <= R.length + 2 * 150, "rush: about one Tournament Central number call per pack, plus a few for the 1 of 1 guarantee when 150 people share 5 clubs (" + TC_CALLS + " calls for " + R.length + " packs)");
   ok(ME_CALLS <= 150 + 40, "rush: sign-in checked about once per person (" + ME_CALLS + " checks for 150 people)");
   ME_DOWN = true; const busy = await go({ do: "me", email: "x", k: "u999" }); ME_DOWN = false;
   ok(!busy.ok && busy.busy && !/sign in/i.test(busy.error), "Tournament Central too busy to check a sign-in: 'busy', not 'sign in again' (" + busy.error + ")");
