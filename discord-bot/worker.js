@@ -1595,7 +1595,7 @@ async function cardsRoute(req, env) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
   const kv = clanKV(env); if (!kv) return out({ ok: false, error: 'Storage isn\'t connected to the bot yet.' }, 503);
   const read = async (id) => { try { return JSON.parse((await kv.get('cards:' + id)) || 'null') || { cards: [], kept: {}, xmas: {} }; } catch (e) { return { cards: [], kept: {}, xmas: {} }; } };
-  const pub = (B, id) => ({ id, name: B.name || '', held: B.held || null, likes: B.likes || null, cards: B.cards, kept: B.kept, keptm: B.keptm || {}, xmas: B.xmas, star: B.star || 0, legends: B.legends || null, santa: B.santa || null, dt: B.dt || null, lefty: B.lefty || null, park: B.park || null, tk: B.tk || {}, qt: CARDS_QT });
+  const pub = (B, id) => ({ id, name: B.name || '', held: B.held || null, likes: B.likes || null, drama: B.drama || null, cards: B.cards, kept: B.kept, keptm: B.keptm || {}, xmas: B.xmas, star: B.star || 0, legends: B.legends || null, santa: B.santa || null, dt: B.dt || null, lefty: B.lefty || null, park: B.park || null, tk: B.tk || {}, qt: CARDS_QT });
   const url = new URL(req.url);
   if (req.method === 'GET') { const id = String(url.searchParams.get('id') || '').replace(/[^0-9a-f]/g, '').slice(0, 12); if (!id) return out({ ok: false, error: 'Which binder?' }, 400); const B0 = await read(id); if (await cardsTourFill(kv, id, B0).catch(() => false)) await kv.put('cards:' + id, JSON.stringify(B0)).catch(() => {}); return out(Object.assign({ ok: true }, pub(B0, id), await cardsRoom(kv, id, B0)), 200, { 'cache-control': 'public, max-age=60' }); }
   if (req.method !== 'POST') return out({ ok: false, error: 'GET or POST only.' }, 405);
@@ -1761,6 +1761,26 @@ async function cardsRoute(req, env) {
       pack.forEach((c, i) => { c.mint = got[0] + i; }); }
     await cardsPlace(kv, id, B, pack, now); B.cards.push(...pack); B.legends = { t: ct, n: cn, at: now }; await save(); await reg(pack, 'legends:' + ct);
     return out(Object.assign({ ok: true, pack, team: { t: ct, n: cn, titles: T.length }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
+  }
+  if (String(b.do) === 'drama') {   // 🎭 Drama Gift (Benton, Dec 24: "Find a dramatic game from each owner and gift them a few drama cards?" → "Yes")
+    // Your 3 wildest games across your clubs (docs/cards/drama.json, the Hill/Real Stats Drama score), wins first, a wrapped gift on
+    // top of the 5 packs. Once per person (B.drama) and once per club (KV cards:drama:<club>), so a second email can't open it again.
+    // Not Christmas pack cards: no 1 of 1, no elves, no limited numbers beyond serials.
+    if (now < CARDS_XMAS) return out({ ok: false, error: 'Your Drama Gift opens when the rip party starts.' });
+    if (B.drama) return out({ ok: false, error: 'You already opened your Drama Gift.' });
+    const DJ = await getJson('cards/drama.json'), cols = (DJ && DJ.cols) || [], ix = (k) => cols.indexOf(k);
+    const free = []; for (const c of mine) { const g = await kv.get('cards:drama:' + c); if (!g || g === id) free.push(c); }
+    const rows = free.flatMap((c) => (((DJ && DJ.c) || {})[c] || []).map((x) => [c, x])).sort((p, q) => q[1][ix('won')] - p[1][ix('won')] || q[1][ix('drama')] - p[1][ix('drama')] || (p[1][ix('day')] < q[1][ix('day')] ? 1 : -1));
+    const seen = new Set(), pick = []; for (const [c, x] of rows) { if (seen.has(x[ix('id')])) continue; seen.add(x[ix('id')]); pick.push([c, x]); if (pick.length === 3) break; }
+    if (!free.length && mine.length) return out({ ok: false, error: 'The Drama Gift for your club was already opened from another sign-in.' });
+    if (!pick.length) return out({ ok: false, error: 'No games found for your clubs yet. Play a game and check back tomorrow.' });
+    const I = await getJson('cards/packs/' + CARDS_SEASON + '/index.json'), nm = {}; for (const c of ((I && I.c) || [])) nm[c[0]] = c;
+    const at = new Date(now).toISOString();
+    const pack = pick.map(([c, x]) => ({ kind: 'leg', set: 'Drama Gift', no: 'DG-' + x[ix('id')], id: 'DG-' + x[ix('id')], n: x[ix('title')], line: x[ix('line')], tag: '🎭 Drama ' + x[ix('drama')], tags: String(x[ix('tags')] || '').split('|').filter(Boolean), img: '', when: x[ix('day')], rare: x[ix('drama')] >= 25 ? 'gold' : 'base', par: '', game: x[ix('id')], drama: x[ix('drama')], won: x[ix('won')], season: x[ix('season')], dg: 1, club: { t: +c, n: (nm[c] && nm[c][1]) || 'Your club', st: (nm[c] && nm[c][2]) || 0 }, at }));
+    await mint(pack); await cardsPlace(kv, id, B, pack, now); B.cards.push(...pack); B.drama = { at: now, n: pack.length }; await save();
+    for (const c of new Set(pick.map((p) => p[0]))) await kv.put('cards:drama:' + c, id).catch(() => {});
+    await reg(pack, 'drama');
+    return out(Object.assign({ ok: true, pack, team: { t: pack[0].club.t, n: 'Drama Gift', drama: 1 }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
   }
   if (String(b.do) === 'hill') {   // ⛰ one Hill bonus pack per person for playing on the Hill or the Farm (Benton, Dec 22: "Bonus pack for hill players. And when you signup on the hill")
     // 8 cards: 6 men from your Hill club (the last one its holo), one 👑 Hill King owner card and one ⛰ Hill/Farm classic game.
