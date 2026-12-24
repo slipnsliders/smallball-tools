@@ -16,14 +16,14 @@ const say=t=>{$('msg').textContent=t};
 
 function item(r,boss){
   const c=el('article','tl-card tl-q'),out=el('p','tl-say'),f=el('div','tl-form');out.setAttribute('role','status');
-  c.append(el('small','',(r.on?'A note on “'+(r.ot||'an item')+'”':KIND[r.k]||'Item')+' from '+r.by+', '+new Date(r.at).toLocaleString()));
+  c.append(el('small','',(r.k==='there'?'“I was there” on “'+(r.ot||'an item')+'”':r.on?'A note on “'+(r.ot||'an item')+'”':KIND[r.k]||'Item')+' from '+(r.by||'someone who left no name')+', '+new Date(r.at).toLocaleString()));
   if(r.dn)c.append(el('p','tl-warn','Asked to take it down: '+r.dn.map(d=>d.why).join('; ')));
   if(r.flags.length)c.append(el('p','tl-warn','Held for you: '+r.flags.map(x=>x.note||x.kind).join('; ')+'.'+(r.m==='img'&&r.flags.some(x=>/name|contact|code/.test(x.kind))?' A picture can\'t be blacked out, so pass on it if that shows.':'')));
   const F={},add=(k,l,node,v)=>{const id=r.id+k,b=el('label','',l);b.htmlFor=id;node.id=id;node.className='tl-in';node.value=v||'';F[k]=node;f.append(b,node);return node};
   if(!r.on)add('title','Title',el('input'),r.title).maxLength=80;
-  const t=add('text','Words people will see',el('textarea'),r.text);t.rows=3;t.maxLength=1500;
+  if(r.k!=='there'){const t=add('text','Words people will see',el('textarea'),r.text);t.rows=3;t.maxLength=1500}
   if(!r.on){add('date','When',el('input'),r.date).maxLength=40;f.append(el('p','tl-why',r.y?(SURE[r.sure]||'')+' '+(r.why||''):'No date, so it goes to “When was this?” and people vote on the era.'))}
-  add('by','From',el('input'),r.by).maxLength=40;if(r.found)f.append(el('p','tl-why','Found: '+r.found));
+  add('by',r.k==='there'?'Name to show':'From (empty shows no name)',el('input'),r.by).maxLength=40;if(r.found)f.append(el('p','tl-why','Found: '+r.found));
   let full=null,hide=null;
   if(r.m)f.append(btn('tl-txt',{img:'Show the picture',vid:'Show the video',pdf:'Open the PDF'}[r.m]||'Download the original',async b=>{b.disabled=true;const x=await raw({do:'file',id:r.id}).catch(()=>null);
     if(!x||!x.ok){b.disabled=false;out.textContent='That file did not load.';return}const u=URL.createObjectURL(await x.blob());let n;

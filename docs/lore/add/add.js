@@ -1,5 +1,5 @@
 /* 🧵 "Add something" on the Unofficial Timeline of SmallBall. Files are opened here first: pictures are redrawn (which drops
-   where a photo was taken) and saved pages, Word and text files give up their words. The bot (discord-bot/worker.js,
+   where a photo was taken; ../picture.js) and saved pages, Word and text files give up their words. The bot (discord-bot/worker.js,
    timelineRoute) has Claude say what each one is; the sender fixes that and sends it to the approval list.
    Email codes come from ../../clans/clans.js (mailBox, mailKeep). */
 {
@@ -11,7 +11,6 @@ const SURE={sure:'Sure about the date',fairly:'Fairly sure about the date',guess
 const who=()=>$('tl-name').value.trim(),me=()=>{const m=typeof mailKeep!=='undefined'&&mailKeep.get();return m&&$('tl-credit').dataset.on?{email:m.e,ek:m.k}:{}};
 try{$('tl-name').value=localStorage.getItem(NAME)||''}catch(e){}
 $('tl-name').addEventListener('change',()=>{try{localStorage.setItem(NAME,who())}catch(e){}});
-const named=say=>{if(who().length>1)return true;say.textContent='Add your forum name at the top first.';$('tl-name').focus();return false};
 
 // ---- words out of files ----
 const BLOCK=/^(P|DIV|TR|TABLE|LI|UL|OL|H[1-6]|BLOCKQUOTE|PRE|HR|SECTION|ARTICLE|FIELDSET|DL|DT|DD)$/;
@@ -38,12 +37,8 @@ async function docxWords(buf){   // a Word file is a zip: find word/document.xml
       return[...d.getElementsByTagName('w:p')].map(q=>[...q.getElementsByTagName('*')].map(x=>x.tagName==='w:t'?x.textContent:x.tagName==='w:tab'||x.tagName==='w:br'?' ':'').join('')).join('\n').trim()}
     p+=46+nl+v.getUint16(p+30,true)+v.getUint16(p+32,true)}
   return ''}
-async function picture(f){   // redrawn at 1800 px at most: smaller, and without the hidden details photos carry
-  const u=URL.createObjectURL(f);try{const i=new Image();i.src=u;await i.decode();const k=Math.min(1,1800/Math.max(i.naturalWidth,i.naturalHeight)),c=el('canvas');c.width=Math.max(1,Math.round(i.naturalWidth*k));c.height=Math.max(1,Math.round(i.naturalHeight*k));
-    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));if(!b)throw 0;return b}
-  catch(e){throw new Error('This browser can\'t open that picture. Try saving it as a JPG or PNG.')}finally{URL.revokeObjectURL(u)}}
 async function open(f){   // → { body, text }
-  const n=f.name.toLowerCase();if(/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|heic|bmp)$/.test(n))return{body:await picture(f),text:''};
+  const n=f.name.toLowerCase();if(/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|heic|bmp)$/.test(n))return{body:await tlPicture(f),text:''};
   const vid=/^video\//.test(f.type)||/\.(mp4|mov|webm)$/.test(n);if(f.size>(vid?50:8)*1048576)throw new Error(vid?'That video is too big. 50 MB at most.':'That file is too big. Documents can be 8 MB.');
   if(vid||/\.pdf$/.test(n))return{body:f,text:''};
   if(!/\.(mhtml?|html?|txt|md|eml|log|docx)$/.test(n))throw new Error('That kind of file can\'t go on the timeline. Send a picture, a video, a PDF, a Word or text file, or a saved web page.');
@@ -76,7 +71,7 @@ function fix(box,file,up,g,body){
   if(g.read)f.append(el('p','tl-why',SURE[g.sure]+(g.why?'. '+g.why:'.')));
   const k=field(f,id+'k','Kind',el('select'));KINDS.forEach(([v,l])=>{const o=el('option','',l);o.value=v;k.append(o)});k.value=g.k;
   const go=el('button','go tl-sm','Send it in'),no=el('button','tl-txt','Never mind'),row=el('div','tl-row');no.type='button';no.onclick=()=>box.remove();row.append(go,no);f.append(row,say);box.append(f);
-  f.addEventListener('submit',async e=>{e.preventDefault();if(!named(say))return;go.disabled=true;say.textContent='Sending…';
+  f.addEventListener('submit',async e=>{e.preventDefault();go.disabled=true;say.textContent='Sending…';
     const r=await post({do:'send',id:up.id,tok:up.tok,k:k.value,title:t.value,text:x.value,date:d.value,by:who(),...me()});
     if(r.ok)box.replaceChildren(el('h3','',t.value),el('p','tl-say','Thanks! It goes on the timeline once someone checks it.'));else{go.disabled=false;say.textContent=r.error||'That did not work. Try again.'}})}
 
@@ -84,7 +79,7 @@ const pick=$('tl-file'),drop=$('tl-drop');
 pick.addEventListener('change',()=>{[...pick.files].slice(0,12).forEach(take);pick.value=''});
 drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
 drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');[...e.dataTransfer.files].slice(0,12).forEach(take)});
-$('tl-mem').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,say=$('tl-msay'),go=f.querySelector('button');if(!named(say))return;go.disabled=true;say.textContent='Sending…';
+$('tl-mem').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,say=$('tl-msay'),go=f.querySelector('button');go.disabled=true;say.textContent='Sending…';
   const r=await post({do:'send',k:'memory',title:f.title.value,text:f.words.value,date:f.when.value,by:who(),hp:f.website.value,...me()});go.disabled=false;
   if(r.ok){f.reset();say.textContent='Thanks! It goes on the timeline once someone checks it. Got another one?'}else say.textContent=r.error||'That did not work. Try again.'});
 

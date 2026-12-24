@@ -55,7 +55,14 @@
 .tl-row a,.tl-row button:not(.go),.tl-txt{background:none;border:0;padding:8px 0;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;font-size:16px;font-weight:600;color:inherit;cursor:pointer}
 .tl-notes{margin:10px 0 0;padding:0;list-style:none}.tl-notes li{border-top:1px solid #a89c7c;padding:9px 0}
 .tl-page{color:#15203a;max-height:420px;overflow:auto;white-space:pre-wrap;background:#fff;border-radius:8px;padding:12px;font-size:15px;margin-top:8px}
-.tl-gap{border:3px dashed currentColor;border-radius:12px;padding:16px 18px}.tl-gap p{margin:0 0 10px;font-weight:700}
+/* Joining in: lighter than the moments, straight on the grass until you tap */
+.tl-was{border:2px solid currentColor!important;border-radius:999px;padding:0 16px!important;text-decoration:none!important}.tl-was[aria-pressed=true]{background:#facc15!important;color:#1a1503!important;border-color:#facc15!important}
+.tl-card .tl-there{font-weight:600;margin-top:8px}
+.tl-ask{padding:4px 0 12px}.tl-ask>p{margin:0 0 8px;font-size:19px;font-weight:600;text-wrap:balance}
+.tl-type{display:block;width:100%;max-width:520px;min-height:48px;padding:0 18px;text-align:left;border:2px dashed #fff;border-radius:999px;background:rgba(0,0,0,.18);color:#fff;font-size:16px;font-weight:500;cursor:text}.tl-type:hover{background:rgba(0,0,0,.32)}
+.tl-year.tl-none{font-size:26px;opacity:.85}.tl-year.tl-none::before{background:none;border:3px solid #fff;box-shadow:none}
+.tl-join label:first-child{margin-top:0}.tl-pic{margin-top:10px;position:relative}.tl-pic input{position:absolute;opacity:0;width:1px;height:1px}.tl-form .tl-add{display:inline-flex;align-items:center;min-height:44px;margin:0;border:2px solid currentColor;border-radius:999px;padding:0 16px;cursor:pointer}.tl-pic input:focus-visible+.tl-add{outline:3px solid #2452a0;outline-offset:2px}
+.tl-wait{border:3px dashed #b5763a;box-shadow:none}
 .tl-float{background:#a30f28;color:#fff;padding-block:36px}.tl-float h2{margin:0;color:#fff}.tl-float>.wrap>p{margin:8px 0 18px}
 .tl-float .tl-card{margin-bottom:14px}.tl-votes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.tl-votes button{border:2px solid #15203a;background:none;color:#15203a;border-radius:999px;min-height:44px;padding:0 14px;font-size:15px;font-weight:600;cursor:pointer}.tl-votes button[aria-pressed=true]{background:#15203a;color:#fff}
 .tl-more .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:28px;padding-block:36px}
