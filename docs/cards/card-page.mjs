@@ -83,7 +83,7 @@ function options() {
   else { if (s && s.ask) L.push(act(`${HOME}trade/#ask=${s.ask}.${id}`, "🔁 Make an offer", "cvw-go")); if (canWant(m)) L.push(btn("want", "🙌 I want this one", s && s.ask ? "" : "cvw-go")); }
   L.push(btn("flip", "🔄 Flip it")); if (id && s && !s.soon && !s.gift) L.push(btn("share", "🔗 Share this card"), btn("say", "💬 Say something"));
   if (s && s.has && !mine) L.push(act(`${HOME}open/#b${s.has.id}`, `📒 ${esc(s.has.name === "Collector" ? "Their" : s.has.name + "'s")} other cards`));
-  if (!m.kind && m.id) L.push(act("https://smallball.club/realstats/#/p/" + m.id, "📊 His real stats")); if (t && m.kind !== "gift") L.push(act("https://smallball.club/realstats/#/c/" + t, "🏟 The club"));
+  if (!m.kind && m.id) L.push(act("https://smallball.club/realstats/#/p/" + m.id, "📊 His real stats")); if (t && (!m.kind || m.game)) L.push(act("https://smallball.club/realstats/#/c/" + t, "🏟 The club"));
   if (m.game) L.push(act("https://smallball.club/realstats/#/g/" + encodeURIComponent(m.game), "📊 Box score")); const g = m.game || (m.best && m.best.g); if (g && !m.kind || m.game) L.push(`<a class="cvw-b" href="https://play.smallball.com/games/${encodeURIComponent(g)}" target="_blank" rel="noopener">📺 Watch ${m.game ? "the" : "his best"} game</a>`);
   const h = L.join(""), o = $(".cvw-o"); if (o.dataset.h !== h) { o.dataset.h = h; o.innerHTML = h; }
 }
