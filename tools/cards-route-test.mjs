@@ -72,6 +72,10 @@ if (Date.now() < Date.parse("2027-01-02T05:00:00Z")) {
   const rn = await go({ do: "ripnow", email: "x", k: "drip" }), l3 = await go({ do: "xmas", email: "x", k: "drip", club: "8897" });
   ok(rn.ok && rn.drip.now === 1 && l3.ok, "\"I really wanna rip em now\" opens the rest for that person");
   const lg = await go({ do: "legends", email: "x", k: "drip" }); ok(lg.ok, "Legends pack is open right at Start");
+  const lk = await go({ do: "likes", email: "x", k: "drip", likes: ["booth", "gold", "glizzy", "<b>"] }), lp = await go({ do: "xmas", email: "x", k: "drip", club: "8897" });
+  ok(lk.ok && lk.likes && lk.likes.l.join() === "booth,gold" && lp.ok && lp.pack.length === 12, "🔮 picks saved (junk dropped, no 1 of 1 pick) and the pack still has 12 cards");
+  const sp = (lp.pack || []).filter((c) => c.kind === "leg").length, lk0 = await go({ do: "likes", email: "x", k: "drip", likes: [] });
+  ok(lk0.ok && lk0.likes.l.length === 0 && sp >= 1, "🔮 Skip saves the normal mix (" + sp + " special cards in the leaned pack)");
   store["cards:party"] = JSON.stringify({ at: Date.now() - 3 * 3600e3 });   // the rest of the tests: two hours in, everything is out
 }
 const x1 = await go({ do: "xmas", email: "x", k: "good", club: "33472" });
