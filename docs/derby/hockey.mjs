@@ -1,6 +1,6 @@
 // Hockey: one breakaway. Drag the puck side to side to fool the goalie, then flick it at the open net.
 // He slides after the puck, a little late: get him going one way and shoot the other. Drawn in "park" units: the net is x 142 to 258 and y 78 to 134.
-import { cl, mix, ease, man, fans } from "./kit.mjs?v=5";
+import { cl, mix, ease, man, fans } from "./kit.mjs?v=6";
 const L = 142, Rt = 258, TOP = 78, LINE = 134, PR = 5.6;
 // quick = how fast he follows the puck, sure = how little he slides past where he wants to be, read = how fast he goes for the shot, wait = seconds before he reads it, slow = up to this much longer some of the time, r = how much he covers, easy = how far outside still counts as in, auto = letting go shoots at the open side, clock = seconds before the horn
 export const LEVELS = [
@@ -9,7 +9,7 @@ export const LEVELS = [
   { text: "He's faster. Fake one way, then flick it the other!", quick: 5, sure: .75, read: 4.6, wait: .08, slow: .16, r: 22, easy: 12 },
   { text: "Fast goalie, five seconds. Fake, then flick right away!", quick: 6.5, sure: .72, read: 4.5, wait: .06, slow: .14, r: 21, easy: 2, clock: 5 }
 ];
-export const sport = { id: "hockey", name: "Hockey", title: "Hockey: breakaway", tries: 10, hint: "Drag to fake, then flick to shoot", hint0: "Tap to shoot!", bare: true, LEVELS, turn, down, move, up, key, step, draw, paintField, view: (v) => { V = v; } };
+export const sport = { id: "hockey", name: "Hockey", icon: "🏒", title: "Hockey: breakaway", tries: 10, hint: "Drag to fake, then flick to shoot", hint0: "Tap to shoot!", bare: true, LEVELS, turn, down, move, up, key, step, draw, paintField, view: (v) => { V = v; } };
 
 let G = null, V = null;
 export const now = () => G;

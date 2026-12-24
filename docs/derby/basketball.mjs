@@ -1,6 +1,6 @@
 // Basketball: one jump shot. Hold to jump, and let go at the top. The ring closes on the ball and turns gold when it's time.
 // Everything is drawn in "park" units: x 100 to 300 across the middle, the floor near the bottom, whatever the screen.
-import { cl, mix, ease, man, fans } from "./kit.mjs?v=5";
+import { cl, mix, ease, man, fans } from "./kit.mjs?v=6";
 const RX = 284, HALF = 14, BR = 6.6;   // the rim's middle, half its width, and the ball
 // top = seconds from the touch to the top of the jump (two numbers: it changes from shot to shot), good = how far off you can be and still make it, perf = how far off is still a swish, ring = when the ring fades away (part of the jump), spots = where you shoot from
 export const LEVELS = [
@@ -9,7 +9,7 @@ export const LEVELS = [
   { text: "Farther shots take a bigger jump. Watch the ring!", top: [.72, 1], good: .085, perf: .032, ring: 9, spots: [204, 176, 190, 160, 148] },
   { text: "The ring fades, so feel the top of the jump. He wants to block it!", top: [.6, .92], good: .066, perf: .025, ring: .55, spots: [196, 160, 180, 148, 170], block: 1 }
 ];
-export const sport = { id: "basketball", name: "Basketball", title: "Basketball: jump shot", tries: 10, hint: "Hold to jump, let go at the top", hint0: "Tap to shoot!", bare: true, LEVELS, turn, down, move() {}, up, key, lift, step, draw, paintField, view: (v) => { V = v; }, wall: (v) => floor(v) - 46 };
+export const sport = { id: "basketball", name: "Basketball", icon: "🏀", title: "Basketball: jump shot", tries: 10, hint: "Hold to jump, let go at the top", hint0: "Tap to shoot!", bare: true, LEVELS, turn, down, move() {}, up, key, lift, step, draw, paintField, view: (v) => { V = v; }, wall: (v) => floor(v) - 46 };
 
 let G = null, V = null;
 export const now = () => G;
