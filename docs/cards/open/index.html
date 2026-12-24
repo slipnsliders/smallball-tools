@@ -143,6 +143,7 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 <script type="module">
 import { esc, J, FRAME, SEASON, SET_NAME, smooth, smoothIn, PAR, fitBack, backHtml, cardHtml, PRETTY, RANK, clubCol, initials } from "../card-view.mjs?v=13";
 import { moves, withTrades, tradeId, RELAY, whoHas, wanted } from "../trades.mjs?v=4";
+import { wantBtn } from "../want.mjs?v=1";
 import { PARTY, partyGo, send as sbsn } from "../party/feed.mjs?v=9";
 const $ = (s) => document.querySelector(s);
 const PACK = 12;
@@ -235,7 +236,7 @@ function addBinder(m, where) {
     kb.addEventListener("click", async (e) => { e.stopPropagation(); kb.disabled = true; kb.textContent = "…"; const o = await post({ do: "keepman", club: club.t, man: m.id });
       if (!o.ok) { kb.textContent = "⭐ Keep"; kb.disabled = false; alertLine(o.error); return; } MINE = o; drawMine(); kb.textContent = "✓ Kept"; });
   }
-  s.addEventListener("click", () => { const b = document.createElement("div"); b.className = "big"; b.innerHTML = `<div class="flip" role="button" tabindex="0" aria-label="Flip the card"><div class="f">${cardHtml(m, club)}</div><div class="b">${backHtml(m, club)}</div></div><p class="tip">Tap the card to flip it · tap outside to close${notMine(m) ? `<br><a class="btn" style="margin-top:8px;pointer-events:auto;display:inline-block" href="../trade/#give=${tradeId(m)}">🤝 Offer him to his owner</a>` : ""}${where && MINE && (where.id === "mineB" || where.id === "mineBox" || where.classList.contains("bk-page")) && m.kind !== "gift" && m.kind !== "wrap" && !(m.tf && !m.tf.lock) && tradeId(m) ? `<br><a class="btn" style="margin-top:8px;pointer-events:auto;display:inline-block" href="../trade/#up=${tradeId(m)}">🔁 Put up for trade</a>${Date.now() >= PARTY.open && Date.now() < PARTY.end ? ' <button class="btn" type="button" data-sho style="margin-top:8px;pointer-events:auto">📺 Show it off on SBSN</button>' : ""}` : ""}</p>`;
+  s.addEventListener("click", () => { const b = document.createElement("div"); b.className = "big"; b.innerHTML = `<div class="flip" role="button" tabindex="0" aria-label="Flip the card"><div class="f">${cardHtml(m, club)}</div><div class="b">${backHtml(m, club)}</div></div><p class="tip">Tap the card to flip it · tap outside to close${!where && !GIVEN && !PRACTICE && !(MINE && MINE.cards.some((x) => tradeId(x) && tradeId(x) === tradeId(m))) ? `<br><span style="display:inline-block;margin-top:8px">${wantBtn(Object.assign({}, m, { club }))}</span>` : ""}${notMine(m) ? `<br><a class="btn" style="margin-top:8px;pointer-events:auto;display:inline-block" href="../trade/#give=${tradeId(m)}">🤝 Offer him to his owner</a>` : ""}${where && MINE && (where.id === "mineB" || where.id === "mineBox" || where.classList.contains("bk-page")) && m.kind !== "gift" && m.kind !== "wrap" && !(m.tf && !m.tf.lock) && tradeId(m) ? `<br><a class="btn" style="margin-top:8px;pointer-events:auto;display:inline-block" href="../trade/#up=${tradeId(m)}">🔁 Put up for trade</a>${Date.now() >= PARTY.open && Date.now() < PARTY.end ? ' <button class="btn" type="button" data-sho style="margin-top:8px;pointer-events:auto">📺 Show it off on SBSN</button>' : ""}` : ""}</p>`;
     document.body.appendChild(b); smoothIn(b); fitBack(b); const fl = b.querySelector(".flip"); fl.focus();
     b.addEventListener("click", async (e) => {   // 📺 pick a line, and the card goes on the broadcast
       const tip = b.querySelector(".tip"), sho = e.target.closest("[data-sho]"), ln = e.target.closest("[data-ln]"); if (!sho && !ln && !e.target.closest(".sbl")) return; e.stopImmediatePropagation();
@@ -401,7 +402,7 @@ async function wantBox() {
     <div class="xm"><a class="btn" href="../trade/#team=${first.t}">🔁 Ask for them</a><button class="btn alt" type="button" id="wantNo">Not now</button></div></div>`;
   $("#wantNo").onclick = () => { const s = wno(); ids.forEach((i) => s.add(i)); try { localStorage.setItem(WNO, JSON.stringify([...s].slice(-2000))); } catch (_) {} el.innerHTML = ""; };
 }
-const notMine = (m) => MINE && (MINE.clubs || []).length && !m.kind && m.id && m.club && Number(m.club.t) && !MINE.clubs.map(String).includes(String(m.club.t)) && !(m.tf && !m.tf.lock) && tradeId(m);
+const notMine = (m) => MINE && (MINE.clubs || []).length && !m.kind && m.id && m.club && Number(m.club.t) && !MINE.clubs.map(String).includes(String(m.club.t)) && !(m.tf && !m.tf.lock) && tradeId(m) && MINE.cards.some((x) => tradeId(x) === tradeId(m));   // only a card in my own binder
 // 📺 "Show my pulls on SBSN": on unless you switch it off. The switch and your name are only read when you open the box.
 let SB = null, sbMsg = "", sbOpen = false;
 function sbsnBox() {
@@ -745,7 +746,8 @@ window.SBC = { cardHtml, backHtml, smoothIn, fitBack };   // for the mockup/test
 const idx = await J(`../packs/${SEASON}/index.json`);
 IDX = (idx && idx.c) || [];
 $("#hint").textContent = IDX.length ? `${IDX.length} clubs have a Season ${SET_NAME} pack. Or open a link like smallball.club/cards/open/#<club ID>.` : "Couldn't load the clubs. Try again in a minute.";
-const route = () => { const h = location.hash; if (h === "#book") return $("#book").scrollIntoView(); if (/^#b[0-9a-f]{6,12}$/.test(h)) return showBinder(h.slice(2)); const t = h.replace(/\D/g, ""); if (t) openClub(t); };
+const toCareer = () => { const h = /^#career(?:=(\d+))?$/.exec(location.hash), q = $("#careerQ"); if (!h) return false; if (!q) { $("#mine").scrollIntoView(); return true; } const c = h[1] && IDX.find((x) => String(x[0]) === h[1]); if (c && !q.value) q.value = `${c[1]} · #${c[0]}`; q.scrollIntoView({ block: "center" }); return true; };   // 🙌 "Go to this pack" on a wanted card
+const route = () => { const h = location.hash; if (toCareer()) return; if (h === "#book") return $("#book").scrollIntoView(); if (/^#b[0-9a-f]{6,12}$/.test(h)) return showBinder(h.slice(2)); const t = h.replace(/\D/g, ""); if (t) openClub(t); };
 addEventListener("hashchange", route); route();
 if (PRACTICE) { await practicePost({ do: "me" }); const P = PRACTICE, n = P.all.indexOf(P.sess), S = P.sess, q = (k) => "?practice&s=" + k + "#mine";
   document.title = "Practice rip · SmallBall Collector Cards"; document.querySelector("h1").textContent = "Practice rip";
@@ -759,7 +761,7 @@ if (PRACTICE) { await practicePost({ do: "me" }); const P = PRACTICE, n = P.all.
   bar(); setInterval(bar, 30e3); addEventListener("popstate", () => location.reload());
   if (location.search !== q(n).split("#")[0]) history.replaceState(null, "", q(n));
 }
-await loadMine(); if (PRACTICE) $("#mine").scrollIntoView(); else if (location.hash === "#book") $(MINE && MINE.cards.length ? "#book" : "#mine").scrollIntoView();   // 📒 My binder from the cards front door
+await loadMine(); if (PRACTICE) $("#mine").scrollIntoView(); else if (location.hash === "#book") $(MINE && MINE.cards.length ? "#book" : "#mine").scrollIntoView(); else toCareer();   // 📒 My binder from the cards front door
 </script>
 <script src="../../assets/disclaimer.js?v=6" defer></script>
 <script src="../bar.js?v=1" data-at="rip" defer></script>

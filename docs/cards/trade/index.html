@@ -95,6 +95,7 @@ label{display:block;margin:12px 0 7px}
 import { esc, cardHtml, backHtml, smoothIn, fitBack, RANK, PRETTY, FRAME, PAR } from "../card-view.mjs?v=13";
 import { RELAY, tradeId, moves, withTrades, whoHas } from "../trades.mjs?v=4";
 import { mount } from "../talk.mjs?v=2";
+import { wantBtn, openWant } from "../want.mjs?v=1";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const API = "https://smallball-bot.bamafan425.workers.dev";
 let ME = null; try { ME = JSON.parse(localStorage.getItem("sbx-alerts-me") || "null"); } catch (_) {}
@@ -179,7 +180,7 @@ const V = {
     return nameBox() + elfHtml() + pickC + `<div class="box"><h2>${esc(club.n)}: ${men.length - miss} of ${men.length} men</h2><div>${miss ? `You're missing ${miss}. Tap <b>Ask</b> next to a collector who has him.` : "You have the whole team. You can still ask for a rarer card of one of your men."}</div>${miss && miss < men.length ? `<div class="row"><button type="button" class="chip" data-do="only" aria-pressed="${ONLY}">Only show missing men</button></div>` : ""}${T.fail ? '<div class="err" role="status">Couldn\'t look in the other binders just now. <button type="button" class="x" data-do="look">Try again</button></div>' : ""}</div>
     <div class="team">${men.filter((x) => !ONLY || !miss || !x.h.length).map(({ m, h, o }) => { const c = h.slice().sort((a, b) => RANK(b) - RANK(a))[0], n = T["all" + m.id] ? o.length : 3;
       return `<div class="man${c ? "" : " miss"}">${cd(c || Object.assign({}, m, { par: "", club, season: SEASON, cid: "need-" + m.id }))}<div><div class="who">${esc(m.n)}</div><div class="${c ? "ok" : "sm"}">${c ? "You have him" + (h.length > 1 ? " ×" + h.length : "") : "You need him"}</div>
-      ${o.length ? `<ul>${o.slice(0, n).map((x) => `<li><span><b>${esc(whoN(x))}</b><br>${parOf(x.p)}${x.elf != null ? " · 🧝 elf swap" : x.up ? " · up for trade" : ""}</span>${x.elf != null && MINE.offers.some((y) => same(y, MINE.elves.s[x.elf])) ? '<span class="ok">Asked</span>' : `<button type="button" class="btn${c ? " alt" : ""}" ${x.elf != null ? `data-elf="${x.elf}"` : `data-ask="${x.who}" data-card="${x.id}"`} aria-label="Ask ${esc(whoN(x))} for ${esc(m.n)}">Ask</button>`}</li>`).join("")}</ul>${o.length > n ? `<button type="button" class="x" data-all="${m.id}">${o.length - n} more</button>` : ""}` : T.fail ? "" : `<div class="sm">${!c && MINE.cards.some((y) => y.kind === "wrap" && String(y.id) === String(m.id)) ? "🧝 Still wrapped, with the elves." : "Nobody else has him yet."}</div>`}</div></div>`; }).join("")}</div>`;
+      ${o.length ? `<ul>${o.slice(0, n).map((x) => `<li><span><b>${esc(whoN(x))}</b><br>${parOf(x.p)}${x.elf != null ? " · 🧝 elf swap" : x.up ? " · up for trade" : ""}</span>${x.elf != null && MINE.offers.some((y) => same(y, MINE.elves.s[x.elf])) ? '<span class="ok">Asked</span>' : `<button type="button" class="btn${c ? " alt" : ""}" ${x.elf != null ? `data-elf="${x.elf}"` : `data-ask="${x.who}" data-card="${x.id}"`} aria-label="Ask ${esc(whoN(x))} for ${esc(m.n)}">Ask</button>`}</li>`).join("")}</ul>${o.length > n ? `<button type="button" class="x" data-all="${m.id}">${o.length - n} more</button>` : ""}` : T.fail ? "" : `<div class="sm">${!c && MINE.cards.some((y) => y.kind === "wrap" && String(y.id) === String(m.id)) ? "🧝 Still wrapped, with the elves." : "Nobody else has him yet." + (c ? "" : ` <button type="button" class="x" data-how="${m.id}">How to get him</button>`)}</div>`}</div></div>`; }).join("")}</div>`;
   },
   talk() { return '<div class="box" id="talk"></div>'; },   // the feed itself is put in by draw()
   mine() {
@@ -221,7 +222,7 @@ const go = (t) => { TAB = t; SHOWN = 40; if (location.hash !== "#" + t) history.
 const D = $("#dlg"), G = $("#big");
 function big(k) {
   const c = CARD.get(k); if (!c) return; let back = false; const F = FRAME(clubOf(c).st);
-  const show = () => { G.innerHTML = `<div class="f" role="button" tabindex="0" aria-label="Flip the card" style="--f1:${F[0]};--f2:${F[1]}">${back ? backHtml(c, clubOf(c)) : cardHtml(c, clubOf(c))}</div><p>Tap the card to flip it</p><p><button type="button" class="btn alt" data-do="shut">Close</button></p>`; smoothIn(G); fitBack(G); $(".f", G).onclick = (e) => { if (e.target.closest("a")) return; back = !back; show(); }; $(".f", G).onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); back = !back; show(); $(".f", G).focus(); } }; };
+  const show = () => { G.innerHTML = `<div class="f" role="button" tabindex="0" aria-label="Flip the card" style="--f1:${F[0]};--f2:${F[1]}">${back ? backHtml(c, clubOf(c)) : cardHtml(c, clubOf(c))}</div><p>Tap the card to flip it</p><p>${MINE && MINE.cards.some((x) => x.cid === k) ? "" : wantBtn(c)} <button type="button" class="btn alt" data-do="shut">Close</button></p>`; smoothIn(G); fitBack(G); $(".f", G).onclick = (e) => { if (e.target.closest("a")) return; back = !back; show(); }; $(".f", G).onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); back = !back; show(); $(".f", G).focus(); } }; };
   if (!G.open) G.showModal(); show();
 }
 function need(why) {   // signed in, with a name? If not, ask for that first
@@ -300,6 +301,7 @@ document.addEventListener("click", async (e) => {
   if (d.tab) { go(d.tab); if (d.tab === "offers" && ME) { await act({ do: "me" }); draw(); } return; }
   if (d.ch) { CH = d.ch; SHOWN = 40; return draw(); }
   if (d.big) return big(d.big);
+  if (d.how) { const P = TEAM[CLUB] && TEAM[CLUB].pack, m = P && P.men.find((x) => String(x.id) === d.how); return m && openWant(Object.assign({}, m, { par: "", club: P.club })); }
   if (d.up) return upBox(d.up);
   if (d.elf) {
     const x = MINE.elves.s[d.elf]; if (!need("They need to know who's asking.")) return; b.disabled = true;

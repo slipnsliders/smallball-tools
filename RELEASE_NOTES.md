@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🙌 **"I want this one" on every card (website):** look at any card and tap the button. It shows who has one and lets you ask for a trade, or tells you which pack to try. You can also save it, and the card pages tell you when somebody pulls one or puts one up for trade.
 - 🎭 Surprise bonus card: about 1 Christmas pack in 4 now slips in an extra card of one of your own clubs' wildest games. "Woah. A bonus card. And it's our game!"
 - 💬 Collector Cards: Trade talk on the trade page is now the same feed as the Rip Dashboard. Show off a pull, say who you're looking for or put a card up for trade, and it shows in both places.
 - 🃏 **One front door for cards (website):** smallball.club/cards/ now leads to everything: rip packs, your binder, trades, free cards, the party, the Rip Dashboard, practice packs, giving a ticket and every card set. Sign in there to see your packs and trade offers waiting. Every card page has a bar at the top that leads back to it.
