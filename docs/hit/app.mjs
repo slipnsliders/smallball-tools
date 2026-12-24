@@ -1280,13 +1280,14 @@ function settings() {
 }
 // the grown-ups' screen: a 4-digit PIN they make up the first time, then the TP settings. It keeps kids out of the settings; it isn't a real lock.
 let pin = "", pinMsg = "", sum = null;   // sum = the question before the first PIN, so a small child can't make it up and lock a parent out; 0 = answered
-const need = () => (!par.pin && sum ? 2 : 4), askSum = () => { sum = par.pin ? null : [6 + Math.floor(Math.random() * 4), 3 + Math.floor(Math.random() * 7)]; };
+// lost = they forgot the PIN: a harder question (always three digits), and then only the PIN and the pie settings go back to the start
+let lost = false; const need = () => (sum ? String(sum[0] * sum[1]).length : 4), some = (a, n) => a + Math.floor(Math.random() * n), askSum = () => { sum = lost ? [some(13, 7), some(8, 2)] : par.pin ? null : [some(6, 4), some(3, 7)]; };
 function grown(open) {
   $("gpin").hidden = open; $("gset").hidden = !open;
   if (!open) {
-    $("gask").textContent = pinMsg || (par.pin ? "Type your PIN." : sum ? `Grown-ups only: what is ${sum[0]} times ${sum[1]}?` : "Make up a 4-digit PIN. You'll need it to get back in here.");
+    $("gask").textContent = pinMsg || (lost ? `No problem. Grown-ups only: what is ${sum[0]} times ${sum[1]}?` : par.pin ? "Type your PIN." : sum ? `Grown-ups only: what is ${sum[0]} times ${sum[1]}?` : "Make up a 4-digit PIN. You'll need it to get back in here.");
     $("gdots").textContent = "●".repeat(pin.length) + "○".repeat(need() - pin.length);
-    $("gforgot").hidden = !par.pin; return;
+    $("gforgot").hidden = !par.pin; $("glost").hidden = lost; $("glostt").hidden = !lost; return;
   }
   const save = () => { mem.set("par", par); grown(true); }, opts = (id, L, on, go) => choose(id, L, on, (v) => { go(v); save(); });
   opts("gspeed", SPEED.map((x, i) => [i, x]), par.speed, (v) => { par.speed = v; });
@@ -1317,7 +1318,7 @@ function grown(open) {
 function key(k) {
   pinMsg = ""; if (k === "back") pin = pin.slice(0, -1); else if (pin.length < need()) pin += k;
   if (pin.length === need()) {
-    if (!par.pin && sum) { const ok = +pin === sum[0] * sum[1]; pin = ""; if (ok) sum = null; else { askSum(); pinMsg = `Not quite. What is ${sum[0]} times ${sum[1]}?`; } return grown(false); }
+    if (sum) { const ok = +pin === sum[0] * sum[1]; pin = ""; if (ok) { sum = null; if (lost) { lost = false; Object.assign(par, { pin: "", speed: PAR0.speed, size: PAR0.size, bite: PAR0.bite, fill: PAR0.fill, free: null }); mem.set("par", par); pinMsg = "That's right! Make up a new 4-digit PIN."; } } else { askSum(); pinMsg = `Not quite. What is ${sum[0]} times ${sum[1]}?`; } return grown(false); }
     if (!par.pin) { par.pin = pin; mem.set("par", par); pin = ""; return grown(true); }
     const ok = pin === par.pin; pin = ""; if (ok) return grown(true); pinMsg = "That's not it. Try again.";
   }
@@ -1378,7 +1379,7 @@ $("tdlg").addEventListener("close", () => { delete $("tnew").dataset.sure; $("tn
 $("mnew").onclick = () => { mem.set("match", null); start(); $("play").focus({ preventScroll: true }); };
 $("mother").onclick = () => { foe = null; foeAt++; $("mfoe").textContent = "Finding a team to play…"; newFoe(); };
 $("pick").onclick = () => { guys(); $("guys").showModal(); };
-$("grown").onclick = () => { $("gsure").hidden = true; pin = pinMsg = ""; askSum(); grown(false); $("gdlg").showModal(); };
+$("grown").onclick = () => { $("gsure").hidden = true; lost = false; pin = pinMsg = ""; askSum(); grown(false); $("gdlg").showModal(); };
 $("gkeys").onclick = (e) => { const b = e.target.closest("button"); if (b) key(b.dataset.k); };
 $("gdlg").addEventListener("keydown", (e) => { if ($("gpin").hidden) return; if (/^\d$/.test(e.key)) key(e.key); else if (e.key === "Backspace") key("back"); });
 $("gfull").onclick = () => { fillUp(); grown(true); $("gleft").textContent = "Done! Everybody has full TP."; };
@@ -1400,6 +1401,7 @@ $("gear").onclick = () => { settings(); $("sdlg").showModal(); };
 $("sdone").onclick = () => $("sdlg").close();
 $("sdlg").addEventListener("close", () => { if (scr === "start") start(); });
 $("gredo").onclick = () => { asks = {}; tunes = {}; mem.set("asks", asks); mem.set("tune", tunes); grown(true); };
+$("glost").onclick = () => { lost = true; pin = pinMsg = ""; askSum(); grown(false); $("gkeys").querySelector("button").focus(); };
 $("gnew").onclick = () => { par.pin = ""; pin = ""; pinMsg = ""; grown(false); };
 $("snd").onclick = () => { sound = !sound; mem.set("sound", sound); snd(); hush(.05); murmur(); };
 $("big").onclick = () => { const on = !wantFull; big(on); try { if (on) { const r = document.documentElement.requestFullscreen; r && r.call(document.documentElement).catch(() => {}); } else if (document.fullscreenElement) document.exitFullscreen(); } catch (_) {} };
