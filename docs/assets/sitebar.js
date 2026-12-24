@@ -20,7 +20,7 @@
   // Pages that belong to a menu item without living under it (bracket pages are SBTC, and so on).
   var also = { 'play/': ['hill/', 'fantasy/', 'league/', 'tournaments/', 't/', 'tournament-kit/', 'vault/', 'playoff/', 'brawl/', 'fun/', 'hit/', 'signup/', 'forum/', 'featured/'],
     'live/': ['booth/', 'sbsnlive/', 'sbsn/', 'hottakes/', 'tonight/', 'broadcast-kit/'], 'stats/': ['realstats/', 'records/', 'history/', 'honor/', 'owners/', 'sky/'],
-    'forums/': ['clans/', 'lore/', 'inbox/'], 'club-kit/': ['update/', 'skins/', 'logos/', 'alerts/', 'look/', 'pocket/', 'guides/'] };
+    'forums/': ['clans/', 'cards/', 'grab/', 'lore/', 'inbox/'], 'club-kit/': ['update/', 'skins/', 'logos/', 'alerts/', 'look/', 'pocket/', 'guides/'] };
   var slab = '"Alfa Slab One",Rockwell,Georgia,serif', body = 'Barlow,system-ui,-apple-system,"Segoe UI",sans-serif';
   var host = document.createElement('div'); host.id = 'sbk-bar';
   var sh = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;
@@ -66,13 +66,13 @@
   // The drop-down menus (one list for the whole site) live in menus.js.
   function menus() { if (window.SBMenus) window.SBMenus.build(document, nav, new URL(root, location.href).href, sh); }
   if (window.SBMenus) menus(); else {
-    var ms = document.createElement('script'); ms.src = root + 'assets/menus.js?v=20261223h'; ms.onload = menus; document.head.appendChild(ms);
+    var ms = document.createElement('script'); ms.src = root + 'assets/menus.js?v=20261224a'; ms.onload = menus; document.head.appendChild(ms);
   }
   // The bold "UNOFFICIAL" strip above everything (Slip, Dec 23: "make it really obvious we aren't small ball")
   var top = document.createElement('div'); top.className = 'unoff-top'; top.setAttribute('role', 'note'); top.innerHTML = '<b>UNOFFICIAL</b> <span>Fan site. We are not SmallBall.</span> <a href="https://play.smallball.com/#/shop" target="_blank" rel="noopener"><u>🎟️ </u>Go buy tickets at the <i>OFFICIAL SHOP</i> #GrowTheGame</a>';
   bar.appendChild(nav); bg.appendChild(bar); sh.appendChild(css); sh.appendChild(top); sh.appendChild(seam); sh.appendChild(bg);
   document.body.insertBefore(host, document.body.firstChild);
-  var un = document.createElement('script'); un.src = root + 'assets/disclaimer.js?v=3'; un.defer = true; document.head.appendChild(un);   // the "unofficial fan site" line at the bottom
+  var un = document.createElement('script'); un.src = root + 'assets/disclaimer.js?v=4'; un.defer = true; document.head.appendChild(un);   // the "unofficial fan site" line at the bottom
   var cp = document.createElement('script'); cp.src = root + 'assets/cfb-promo.js?v=4'; cp.defer = true; document.head.appendChild(cp);
   var mi = document.createElement('script'); mi.src = root + 'assets/smallmice.js?v=3'; mi.defer = true; document.head.appendChild(mi);   // 🐭 SmallMice support pop-up
   var rc = document.createElement('script'); rc.src = root + 'assets/sbsn-recaps.js?v=4'; rc.defer = true; document.head.appendChild(rc);   // 📺 Latest from SBSN (bracket + Hill pages)
