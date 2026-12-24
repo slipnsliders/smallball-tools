@@ -1,5 +1,5 @@
 // Derby sounds: made on the spot, plus the crowd clips the baseball games use (Lithodora's SFX pack, credits in ../hit/sfx/CREDITS.md).
-import { mem } from "./kit.mjs?v=6";
+import { mem } from "./kit.mjs?v=7";
 export let on = mem.get("sound", true); let AC = null, bed = null, loud = null, playing = false;
 const CLIPS = { crowd: .16, homer: .8, roar: .7, cheer: .75, claps: .38, aww: .4 }, clips = {};
 const out = (v) => v.connect(AC.destination);

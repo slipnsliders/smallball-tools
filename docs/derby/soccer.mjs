@@ -1,6 +1,6 @@
 // Soccer: one penalty kick. Swipe from the ball to where you want it; bend the swipe and the ball bends too.
 // Everything is drawn in "park" units: the goal mouth is x 100 to 300 and y 64 to 134, whatever the screen.
-import { cl, mix, ease, man, fans } from "./kit.mjs?v=6";
+import { cl, mix, ease, man, fans } from "./kit.mjs?v=7";
 const L = 100, Rt = 300, TOP = 64, LINE = 134;
 // tell = how far he leans before you kick, true = how often he dives the way he leans, wait = seconds before he reads the ball, go = how fast he dives, r = his reach, fool = how much a bend tricks him, sharp = how often he sees right through it, off = how badly he can misjudge it, fix = how far along the ball is before he sees where it is really going, easy = how far outside still counts as in, snap = the quick controls: he runs up while you swipe, so the ball goes as you let go, the bend follows the whole swipe, and a touch starts the next kick
 export const LEVELS = [
