@@ -62,6 +62,14 @@ export function batted(q, power, lvl, rip, rnd = Math.random) {
 // Our own numbers, not SmallBall's: SLICE (how many balls one try here stands for, so a round isn't 133 swings), GROW (an average man; SmallBall gives every man his own hidden pace) and START.
 export const BALL = .75, REFILL = 2.08, GROW = .315, START = 25, CLUB = 50;   // REFILL = TP an hour in the lineup. CLUB = where a real club's man is counted from: his true skills aren't known here
 export const SLICE = [3, 6, 12, 6];   // practice balls in one slice of pie: Slow, Regular, Fast, No limit. One slice = one swing, pitch, catch or throw, or 90 feet of running
+// ── a grown-up's pie settings (hit-par), shared by the kid games and SmallBall Derby ──
+// speed = Slow, Regular or Fast. size = how big a whole pie is. bite = how much of a slice one Derby try eats.
+// free = { who, until }: no limit for one player (his id, "me" for the kid's own, "*" for everybody) until the next morning. It always ends by itself.
+export const SIZE = [.5, 1, 2], DERBY = 1 / 3, REST = 1200;   // REST = seconds of play before a stretch break is suggested
+export const sliceOf = (par, part = 1) => SLICE[par.speed] * BALL / (par.size || 1) * part;   // in hundredths of a pie
+export const nextDay = (now = Date.now()) => { const d = new Date(now - 5 * 36e5); d.setHours(24, 0, 0, 0); return d.getTime() + 5 * 36e5; };   // a new day starts at 5 AM
+export const unlimited = (par, id, now = Date.now()) => !!par.free && now < par.free.until && (par.free.who === "*" || par.free.who === String(id));
+export const feastDay = (par, now = Date.now()) => { const d = new Date(now); return d.getMonth() === 11 && d.getDate() === 25 && par.speed === 1 && (par.size || 1) === 1 && par.fill === "day"; };   // Christmas: an empty pie is replaced after the round, unless a grown-up picked their own pie
 export const SKILLS = {   // SmallBall's own keys, names and stations, so a report could be turned into real practice balls later
   swing_skill: { n: "Bat Skill", i: "🎯", game: "hit", at: "skill" }, swing_power: { n: "Bat Power", i: "💥", game: "hit", at: "power" }, contact_odds: { n: "Contact", i: "🤝", game: "hit", at: "contact" },
   catch_skill: { n: "Catching", i: "🧤", game: "catch", at: "gun" }, pass_power: { n: "Throwing", i: "💪", game: "throw", at: "lane" }, run_speed: { n: "Running", i: "🏃", game: "run", at: "track" }, pitch_skill: { n: "Pitching", i: "⚾", game: "pitch", at: "pen" }

@@ -5,7 +5,7 @@
 <meta name="description" content="Hit homers, run down fly balls, steal bases and strike them out: SmallBall mini games for kids and grown-ups. Play with your own club's men. No sign-in, and nothing on your real team changes.">
 <meta property="og:title" content="⚾ Hit! · SmallBall.Club"><meta property="og:description" content="Hit homers, run down fly balls, steal bases and strike them out with your own men. SmallBall mini games for kids and grown-ups.">
 <meta property="og:image" content="https://smallball.club/hit/parks/ocean.jpg">
-<link rel="stylesheet" href="hit.css?v=13">
+<link rel="stylesheet" href="hit.css?v=14">
 <script src="../assets/sitebar.js?v=20261224i" defer></script>
 <link rel="stylesheet" href="../assets/one-style.css?v=1">
 </head><body>
@@ -31,6 +31,7 @@
     <p id="earn" hidden></p>
     <div class="tpr" id="tps"></div>
     <div class="ask" id="ask" hidden><b>How was that?</b><div id="askb" role="group" aria-label="How was that?"><button type="button" data-v="1">Too easy</button><button type="button" data-v="0">Just right</button><button type="button" data-v="-1">Too hard</button></div></div>
+    <div class="ask" id="rest" role="status" hidden><b>Stretch break!</b><span>You've played 20 minutes. Wiggle, get a drink, then come back.</span></div>
     <button type="button" class="play one-play" id="play">Play ball!</button>
     <div class="mset" id="mset" hidden>
       <div id="mold"><p id="moldt"></p><button type="button" class="ln" id="mnew">Start a new game instead</button></div>
@@ -78,9 +79,12 @@
     <h3>Games they can play</h3><div class="opts" id="ggames" role="group" aria-label="Games they can play"></div>
     <h3>Levels they can pick</h3><div class="opts" id="glvls" role="group" aria-label="Levels they can pick"></div>
     <h3>TP</h3><p>TP is a pie, like in SmallBall's trainer. Every swing, pitch, catch or throw eats a slice, and so does every 90 feet of running. When a guy's pie is gone, he naps. When the whole team is napping, playtime is done.</p>
-    <h3>How fast do they use TP?</h3><div class="opts" id="gspeed" role="group" aria-label="How fast do they use TP?"></div><p id="gsay" role="status"></p>
+    <h3>How much does each try eat?</h3><div class="opts" id="gspeed" role="group" aria-label="How much does each try eat?"></div><h3>How big is a pie?</h3><div class="opts" id="gsize" role="group" aria-label="How big is a pie?"></div><p id="gsay" role="status"></p>
+    <h3>A SmallBall Derby try eats</h3><div class="opts" id="gbite" role="group" aria-label="A SmallBall Derby try eats"></div>
     <h3>When does it refill?</h3><div class="opts" id="gfill" role="group" aria-label="When does it refill?"></div>
     <button type="button" class="one-main" id="gfull">Fill everybody up now</button><p id="gleft" role="status"></p>
+    <h3>Unlimited pie</h3><p id="gfreet" role="status"></p><button type="button" class="one-alt" id="gfree"></button>
+    <div id="gsure" class="sure" role="group" aria-labelledby="gsureh" hidden><b id="gsureh">Are you sure?</b><p id="gsuret"></p><button type="button" class="one-main" id="gno">No, keep the pie</button> <button type="button" class="one-alt" id="gyes">Yes, until 5 AM</button></div>
     <h3>Which team?</h3><div class="opts" id="gteam" role="group" aria-label="Which team?"></div>
     <h3>"How was that?" after new rounds</h3><div class="opts" id="gasks" role="group" aria-label="Check-in questions"></div><div id="gsaid"></div><button type="button" class="ln" id="gredo">Clear the answers and go back to regular speed</button>
     <h3>How is it going?</h3><p>Tell us what your kid loved, what was too hard, and what they asked for next.</p><button type="button" class="one-alt" id="gfb">Tell us</button>
@@ -126,5 +130,5 @@
   <p class="fine">Parks from the <a href="../skins/">Skin Gallery</a>, made by SmallBall players.</p>
 </div></dialog>
 <noscript><p style="padding:20px">This game needs JavaScript turned on.</p></noscript>
-<script type="module" src="app.mjs?v=16"></script>
+<script type="module" src="app.mjs?v=17"></script>
 </body></html>
