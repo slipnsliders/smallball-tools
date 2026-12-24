@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.360.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.360.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.360.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.360.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.361.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.361.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.361.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.361.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.49 |
@@ -15,9 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- 🃏 Rip party: your own club's Christmas pack and the Legends pack open at the start, then one more Christmas pack comes out every 30 minutes. Can't wait? Press "I really wanna rip em now" to open the rest. There's also a practice rip page that saves nothing.
+- 🃏 Rip party (website): pick one of your own clubs for each of your 5 free Christmas packs. The first pack and the Legends pack open at the start, then one more Christmas pack comes out every 30 minutes. Can't wait? Press "I really wanna rip em now" to open the rest. There's also a practice rip page that saves nothing.
 - 📜 Collector Cards: six new SmallBall Lore cards from the old forums (HMS Dauntless, Ten Apiece, Clan Wars, The Family Tree, Road Manager, Free Cookies), in every Legends pack. Malu gets a 1 of 1 holo HMS Dauntless.
-- ✨ **No more flicker on the Deluxe Trainer field** (Club Kit 1.360.1): on fast screens (144 Hz and up) the rest spot numbers, the throwing distances and the Skill cage plate blinked or went missing. They now stay put at any screen speed.
 - **Remembered (website):** a quiet page for SmallBallers who have passed away, linked from the bottom of the Lore page. smallball.club/remembered/
 - 🔗 **Read the original threads (website):** The 2007 SmallBall Awards, The Villain Vote and The Comeback Years now link the old forum threads they came from, next to each chapter and in Sources. smallball.club/lore/
 - ⏰ **The Week SmallBall Came Back (website):** a new Lore story, day by day: the poll of August 14, 2007, the morning everybody wondered if it was really the Commish, and the rush to the chat room. smallball.club/lore/
@@ -34,9 +33,6 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📜 **Two more from the archives (website):** **The 2007 SmallBall Awards** (Clan of the Year, Biggest Chatterbox, and one vote the Iron Bowl settled) and **SmallBall Road Manager**, the bus-driving game Lithodora built in 2010. smallball.club/lore/
 - 📜 **Found in the archives: two new Lore stories (website):** old forum pages from 2009 and 2010 fill the gap after Commish came back. **The Comeback Years** has the Clan Wars, the hunt for missing owners and the chat bots; **The Villain Vote** has Duke, Sphere of Influence and eight titles in nine seasons. Eight new character cards, too. smallball.club/lore/
 - ⭐ **Every star chip gets its decimal** (Club Kit 1.359.1, Slip, Dec 23: “we need 8.0 9.0 10.0 for whole numbers”): a chip used to show a bare ★8 when the kit didn’t know the club’s exact stars (clubs off the star lists). It now looks those clubs up (3 at a time, at most 80 every 10 minutes), so every chip shows its real decimal, like ★8.0 or ★9.4.
-- 📌 **Keep the radio in one tab** (Club Kit 1.361.0, by Lithodora, issue #340): with SmallBall Radio on, press 📌 on its panel (or tick it in ⚙ settings → 📻 SmallBall Radio) and your other SmallBall tabs won't take the radio away. It follows that tab from page to page and lets go when you close the tab or turn the radio off there. Another tab can still ask for it with "Play it here instead".
-- 🔥 **Fans' hot takes on SmallBall Radio** (Club Kit 1.361.0, by Lithodora, issue #973): now and then, between innings or between the league's stories, Mack reads an approved take from smallball.club/hottakes and Dewey answers. One every 20 to 30 minutes at most, and never the same one twice in a day. Untick Fans' hot takes in the Radio settings to leave them out.
-- 📻 **SmallBall Radio fixes** (Club Kit 1.361.0, by Lithodora): the Enhanced voices check no longer stays on "Checking…" forever; if it can't finish it says why, and Check again really tries again (#563). The folded radio bar is about a third narrower (#396). The Radio's help says Trainer's Assistant (#1234).
 - 🏷️ **Every page says it: this is an unofficial fan site (website):** a bold gold strip across the top of every page says "UNOFFICIAL fan site. We are not SmallBall." and sends you to SmallBall's own shop for tickets (#GrowTheGame), the header says it again under the SmallBall.Club name, and the front page welcomes you with it: fan-made and fan-run, to help support SmallBall. The bottom of every smallball.club page now says it isn't run by, affiliated with or endorsed by SmallBall or the Commish, with a link to a short "About this site" section. smallball.club/privacy/#unofficial
 - 🧝 **The SmallBall elves mixed up the packs! (website):** your own Christmas pack still has 12 cards, but 3 of your men went to 3 other owners, and you got one of theirs from each. Open 🧩 My team on the trade page to see who has your men, and ask for a straight swap in one tap. Or keep them! The page also shows who else holds your men's cards. You can now ask for any card, even one that isn't up for trade, unless its owner switched that off. smallball.club/cards/trade/#team
 
@@ -63,6 +59,13 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📸 **Save a picture of a club's tracker (website):** a card with its rating, trips to 10★ and last 7 days, ready for Discord. The card is a scoreboard under the lights.
 - 🔝 **Tracker pages for the top clubs (website):** click any club on At the Top for its star history and trend, how long each rating lasts, its record at each rating, every trip to 10★ and a side-by-side with a rival. Press **This is my team** to keep yours at the top. Stars are now read about every 5 minutes. smallball.club/realstats/#/top
 - 🔝 **At the Top on Real Stats (website):** which clubs are at 10★ or close to it right now, every club's climb over the last 30 days, how long clubs stayed at 10★, and each time one moved in or out. smallball.club/realstats/#/top
+
+## December 24, 2026 (Club Kit 1.361.1: rip party packs from your own clubs, and SmallBall Radio fixes)
+- 🎄 **Rip party packs, all yours:** the kit's rip party pop-up says how the packs work now. All 5 come from your own clubs: pick a club for each one (the same club again is fine), with SmallBall special cards mixed in.
+- ✨ **No more flicker on the Deluxe Trainer field** (Club Kit 1.360.1): on fast screens (144 Hz and up) the rest spot numbers, the throwing distances and the Skill cage plate blinked or went missing. They now stay put at any screen speed.
+- 📌 **Keep the radio in one tab** (Club Kit 1.361.0, by Lithodora, issue #340): with SmallBall Radio on, press 📌 on its panel (or tick it in ⚙ settings → 📻 SmallBall Radio) and your other SmallBall tabs won't take the radio away. It follows that tab from page to page and lets go when you close the tab or turn the radio off there. Another tab can still ask for it with "Play it here instead".
+- 🔥 **Fans' hot takes on SmallBall Radio** (Club Kit 1.361.0, by Lithodora, issue #973): now and then, between innings or between the league's stories, Mack reads an approved take from smallball.club/hottakes and Dewey answers. One every 20 to 30 minutes at most, and never the same one twice in a day. Untick Fans' hot takes in the Radio settings to leave them out.
+- 📻 **SmallBall Radio fixes** (Club Kit 1.361.0, by Lithodora): the Enhanced voices check no longer stays on "Checking…" forever; if it can't finish it says why, and Check again really tries again (#563). The folded radio bar is about a third narrower (#396). The Radio's help says Trainer's Assistant (#1234).
 
 ## December 23, 2026 (Club Kit 1.360.0: 👍 👎 clearer votes that go away)
 - 👍 👎 **Says what it's asking:** the question beside 📝 Feedback now asks "Do you like this page as a whole?" first, then about one feature on that page at a time, by name.
