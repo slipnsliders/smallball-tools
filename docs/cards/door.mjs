@@ -1,6 +1,6 @@
 // 🚪 The live parts of the Collector Cards front door (cards/index.html): what's waiting for you, the numbers on the doors and the newest
 // pulls. Every door is a plain link in the page, so all of them still work if any of this can't be reached.
-import { waiting } from "./waiting.mjs?v=1";
+import { waiting } from "./waiting.mjs?v=2";
 import { RELAY as TRADE } from "./trades.mjs?v=4";
 import { ripFeed, grabFeed, best, cardLine, ago, GIFTS } from "./party/feed.mjs?v=15";
 import { cardHtml, smoothIn, esc } from "./card-view.mjs?v=12";

@@ -134,7 +134,7 @@ function tint(root) {
   visReady.then(() => root.querySelectorAll("img.cc-vis[data-v]").forEach((im) => { if (VIS[im.dataset.v]) { im.src = VIS[im.dataset.v]; im.removeAttribute("data-v"); } }));
 }
 const PAR = { ref: "Refractor", gold: "Gold /50", holo: "Holo", one: "1 of 1", star: "🌟 Christmas Star", hawt: "🌭 HAWT DOG", glizzy: "🌭 Super Hot Dog Refractor", dog: "🌭 Hot Dog", sweater: "🧶 Ugly Sweater" };
-const ED = { xmas: " · 🎄 Christmas edition", preview: " · ⭐ Kept from a preview pack", hill: " · ⛰ Hill edition", mini: " · 🎟 Tournament mini pack", legends: " · 🏆 Legends", career: " · 🗂 Career" };
+const ED = { xmas: " · 🎄 Christmas edition", preview: " · ⭐ Kept from a preview pack", hill: " · ⛰ Hill edition", mini: " · 🎟 Tournament mini pack", fb: " · 📝 Feedback mini pack", legends: " · 🏆 Legends", career: " · 🗂 Career" };
 // Backs are always the same size as the front: squeeze the extras when there are many.
 function fitBack(root) { root.querySelectorAll(".cb-in").forEach((i) => { if (i.scrollHeight > i.clientHeight + 1) i.classList.add("tight"); }); }
 // 🗂 a Career card's back: his whole SmallBall career line as SmallBall shows it (roster cr), no season

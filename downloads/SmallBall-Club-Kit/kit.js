@@ -62,7 +62,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.368.0";   // filled in by the build
+  const KIT_VERSION = "1.369.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4102,6 +4102,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.369.0", d: "Dec 24", k: "small", items: ["🎁 <b>Feedback earns a mini pack of cards.</b> Send a sentence or two with 📝 Feedback and a 4-card mini pack is yours, one a day. It's only for owners who opt in to Collector Cards: you're asked once after you send, and No thanks is remembered."] },
     { v: "1.368.0", d: "Dec 24", k: "small", items: ["🎟 The Christmas Rip Party card and the packs-left reminder now say it: some of the free packs hide <b>real SmallBall tickets</b>."] },
     { v: "1.367.0", d: "Dec 24", k: "fix", items: ["💾 <b>Your settings save even when the browser is full.</b> Stadium pictures and the training log can use up all the room SmallBall gets, and then switches, notes and plans quietly stopped saving. The kit now keeps room for them, and only clears copies it can make again.", "💾 ⚙ settings → Back up / restore now shows how much room is used and what uses it."] },
     { v: "1.366.0", d: "Dec 24", k: "small", items: ["👍 👎 <b>Rate the page from the 📝 Feedback chip:</b> the thumbs sit right on it. Press one and it walks you through the page, lighting up one part at a time. Stop any time with ✕.", "🛠 <b>Votes stick:</b> if your browser's storage was full, the same question kept coming back. It doesn't any more."], mob: ["🛠 <b>Votes stick:</b> in ☰ → 📝 Feedback, a vote now saves even when your browser's storage is full."] },
@@ -27649,12 +27650,18 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
     if (bad()) { el.classList.add("sbx-rate-s"); if (bad()) { if (q || st === "done") { el.classList.add("sbx-rate-up"); put("left", Math.round(kb.left) + "px"); put("bottom", Math.round(parseFloat(fb.style.bottom) || 16) + fb.offsetHeight + 8 + "px"); put("height", "auto"); } if (bad()) { el.hidden = true; if (RT.nudge) RT.nudge = ""; } } }
     fb.classList.toggle("sbx-fb-join", !el.hidden && !el.classList.contains("sbx-rate-up")); rtRing(!el.hidden && q && !q.w ? q.id : "", q ? q.d : "");
   }
+  // 🎁 does the form offer a mini pack of cards (Benton, Dec 24: "People have to opt-in for cards tho")? 0 = no: card messages are off, or they
+  // said no thanks · 1 = new to cards, the form asks once · 2 = already in. Only a guess: the bot checks when the pack is picked up.
+  function fbCards() {
+    if (!on("cardmsg") || grumpy()) return 0; const g = (k) => { try { return localStorage.getItem(k) || ""; } catch (_) { return ""; } }; let b = ""; try { b = (JSON.parse(g("sbx-cardfree") || "{}") || {}).b; } catch (_) {}
+    return g("sbx-cards-like") || b ? 2 : fbLs(FB_KEY).nocards ? 0 : 1;
+  }
   function fbCtx() {
     if (FB.o.my) return mkCtx();
     const S = fbLs(FB_KEY), nm = myOwner() || S.name || "", own = [...ownIds()].map(Number), here = Number((/#\/team\/(\d+)/.exec(location.hash) || /[?&]team=(\d+)/.exec(location.search) || [])[1]) || 0;
     let store = false; try { store = !MOBILE && !TABLET && !DEFAULT_CLUBS.length && !(chrome.runtime.getManifest().permissions || []).includes("downloads"); } catch (_) {}
     if (nm && nm !== S.name) { S.name = nm; fbLs(FB_KEY, S); }
-    fbSay({ do: "ctx", name: nm, club: own.includes(here) ? here : own[0] || "", area: FB.o.area || fbArea(), topic: FB.o.topic || "", ty: FB.o.ty || "", open: FB.o.open || "", ss: on("supsug"), snap: fbCanSnap(), mine: S.mine || [], dot: !!S.dot, rates: rtGet().r, ask: rtAsk(), set: fbSet(), pops: POP_KINDS.filter((x) => popsGet().mute.includes(x[0])), back: FB.o.back || null,
+    fbSay({ do: "ctx", name: nm, club: own.includes(here) ? here : own[0] || "", area: FB.o.area || fbArea(), topic: FB.o.topic || "", ty: FB.o.ty || "", open: FB.o.open || "", ss: on("supsug"), snap: fbCanSnap(), mine: S.mine || [], dot: !!S.dot, rates: rtGet().r, ask: rtAsk(), cards: fbCards(), set: fbSet(), pops: POP_KINDS.filter((x) => popsGet().mute.includes(x[0])), back: FB.o.back || null,
       from: { ed: store ? "store edition" : kitEdition().replace("Chrome extension", "computer download"), ver: fbVer(), page: location.href, title: document.title, win: innerWidth + " × " + innerHeight, look: (palGet().preset || "SmallBall") + (sbDark() ? ", dark" : ", light"), opts: fbOpts() } });
   }
   // ───────── 🧰 My Club Kit (Slip, Dec 23: "CLub Kit has gotten so big, its time to let users experience how they want") ─────────
@@ -27709,6 +27716,7 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
     else if (d.do === "sent") { const S = fbLs(FB_KEY); S.mine = [{ id: String(d.id), tok: String(d.tok) }].concat((S.mine || []).filter((x) => x.id !== d.id)).slice(0, 12); S.seen = S.seen || Date.now(); fbLs(FB_KEY, S); }
     else if (d.do === "seen") { const S = fbLs(FB_KEY); S.seen = Date.now(); S.dot = false; fbLs(FB_KEY, S); fbDot(); }
     else if (d.do === "ss") ssSet(d.on !== false);
+    else if (d.do === "cards") { if (d.on) cardsLike(); else { const S = fbLs(FB_KEY); S.nocards = 1; fbLs(FB_KEY, S); } }
     else if (FB.o.my && d.do === "save") mkSave(d.s);
     else if (FB.o.my && d.do === "apply") mkApply(d);
     else if (FB.o.my && d.do === "undo") mkUndo(d.which === "orig" ? "orig" : "last");

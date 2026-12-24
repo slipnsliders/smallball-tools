@@ -7,7 +7,7 @@
      you're looking at (do:'ctx') and takes the screenshot (do:'snap' → do:'shot'); on its own the form works it out itself.
      Reports go to the bot (POST /feedback); each sender keeps a private token for their own reports (localStorage sbc-fb-mine,
      and the kit's sbx-fb). Slip's log is admin/. Every message has sbfb:1. -->
-<link rel="stylesheet" href="feedback.css?v=4">
+<link rel="stylesheet" href="feedback.css?v=5">
 <link rel="stylesheet" href="../assets/one-style.css?v=1">
 </head><body>
 <header class="hd">
@@ -35,13 +35,13 @@
     <section class="c who"><h2>Who's it from?</h2><div class="two"><div><label for="name">Owner name</label><input type="text" id="name" maxlength="40" autocomplete="nickname" required></div><div><label for="disc">Discord <small>(optional)</small></label><input type="text" id="disc" maxlength="40"></div></div>
       <details class="auto"><summary id="autos"></summary><dl id="autol"></dl></details></section>
     <div class="hp" aria-hidden="true"><input type="text" id="hp" tabindex="-1" autocomplete="off"></div>
-    <div class="bar"><div class="err" id="err" role="alert"></div><button class="send" id="send">⚾ Send it in</button></div>
+    <div class="bar"><div class="err" id="err" role="alert"></div><button class="send" id="send">⚾ Send it in</button><p class="pkl" id="pkl" hidden>🎁 A sentence or two earns a mini pack of cards. One a day, and only if you opt in.</p></div>
   </form>
   <section id="done" class="done" hidden></section>
   <section id="mine" hidden></section>
 </main>
 <div id="ed" class="ed" hidden role="dialog" aria-label="Mark the spot"></div>
 <input type="file" id="file" accept="image/*" hidden>
-<script src="hints.js?v=1"></script><script src="rate.js?v=3"></script><script src="feedback.js?v=4"></script>
+<script src="hints.js?v=1"></script><script src="rate.js?v=3"></script><script src="feedback.js?v=5"></script>
 <script>if(window.parent===window){var s=document.createElement('script');s.src='../assets/sitebar.js?v=20261224f';s.defer=true;document.head.appendChild(s)}</script>
 </body></html>
