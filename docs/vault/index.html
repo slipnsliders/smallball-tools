@@ -62,7 +62,7 @@ body>.wrap>header{text-align:left;border-bottom:6px solid #f2b705}
   </div>
   <p class="note" id="xmas-gifts">🎄 <b>Until Christmas morning (Fri, Dec 25, noon Eastern)</b>, tickets sent here become <a href="../cards/gifts/">Christmas ticket cards</a>: used now, or saved to help new owners get started.</p>
   <script>if(Date.now()>=Date.parse('2026-12-25T17:00:00Z'))document.getElementById('xmas-gifts').remove()</script>
-  <p class="note">Every other ticket goes to a winner: Tier 1 to tournament champions, Tier 2 to runners-up, Tier 3 to semifinalists. Prizes come as gift cards in the winner's <a href="../cards/open/">Collector Cards binder</a>: redeem the card and the real ticket is gifted from the vault, or regift it. Each one is sent by hand, and <a href="#record">the record</a> shows who got it.</p>
+  <p class="note">Every other ticket goes to a winner: Tier 1 to tournament champions, Tier 2 to runners-up, Tier 3 to semifinalists. Each winner gets a private prize link: send the ticket to any club, or keep it in the Vault for another winner. Prizes also wait as gift cards in the winner's <a href="../cards/open/">Collector Cards binder</a>. Each one is sent by hand, and <a href="#record">the record</a> shows who got it.</p>
 </div>
 
 <div id="app"><p class="empty">Opening the vault…</p></div>
@@ -102,6 +102,7 @@ var LOG=null,TO={},RF='all';
 function clubLink(id,n){return '<a href="https://play.smallball.com/#/team/'+encodeURIComponent(id)+'" target="_blank" rel="noopener">'+(n?esc(n)+' · #':'club #')+esc(id)+'</a>'}
 function went(x){var t=TO[x.id]||{},w=t.who?'<b>'+esc(t.who)+'</b>':t.club?clubLink(t.club,t.name):t.regift?'regifted to another owner':'',y=t.why?'<small>'+esc(t.why)+'</small>':'';
   if(x.out)return day(x.out)+(w?' → '+w:' <small>Who got it is being added</small>')+(w?y:'');
+  if(t.s==='kept')return '🏦 '+w+' won it and left it in the Vault for another winner'+y;
   if(t.hold)return '🌱 Saved for a new owner';
   if(t.s==='card'||t.s==='promised'||t.s==='sent')return w?'🎟 Promised to '+w+y:'🎟 On a card, waiting to be opened';
   return '<small>In the Vault</small>'}

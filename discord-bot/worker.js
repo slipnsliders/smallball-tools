@@ -163,6 +163,7 @@ export default {
     if (url.pathname === '/fantasy' || url.pathname === '/fantasy/daily') return fantasyRoute(req, env);   // 🏆 SmallBall Fantasy rosters (website pick page; GET = public rosters for the scoring robot)
     if (url.pathname === '/grownup') return grownRoute(req, env);   // 🌙 Grown-Up Time flagged betting list (Club Kit sends on/off; Slip's Bookie page reads it with the admin key)
     if (url.pathname === '/vault') return vaultRoute(req, env);   // 📖 the Prize Vault's public record: who each ticket went to
+    if (url.pathname === '/prize') return prizeRoute(req, env);   // 🎁 the prize link a winner gets (smallball.club/prize/#code): send it to a club, or keep it in the Vault
     if (url.pathname === '/cards/fix') return cardsFixRoute(req, env);   // ✏️ Collector Cards: request a change or correction to an owner card (list with the admin key)
     if (url.pathname === '/history') return historyRoute(req, env);   // 🧬 Team History: owners confirm, fix and add stories (review with the admin key)
     if (url.pathname === '/realstats/miss') return rsMissRoute(req, env);   // 🔎 Real Stats searches that found nothing (results with the admin key)   // 📋 Hold the Hill player feedback form (website; results with the admin key)
@@ -1466,17 +1467,36 @@ const CARDS_REG = 'cards:reg:';
 // an email, not that the club is yours, so the send list shows which club the card was for next to where it's being sent.
 // KV: cards:tk:<id> = the card as given (+ void / sent) · cards:tki = cards still open, read on each sign-in · cards:tkg:<id> = the
 // binder it went to · cards:tkr:<id> = how it was redeemed.
-const TK_SRC = ['tour', 'xmas', 'gift'];
+// 🎁 Prize links (Benton, Dec 24: "a nice prize link that lets them get their prize or request it to a certain team, or they can say
+// keep it in the vault"): every ticket card also has a private link, smallball.club/prize/#<code>. It's the same prize through another
+// door: the link and the binder card share one answer (cards:tkr:<id>), so it can only be answered, and paid, once. Whoever has the link can
+// answer, no sign-in, so Slip sends it privately and sees where the ticket is headed before he sends it.
+// More KV: cards:tkc:<code> = card id · cards:tkv:<id> = when the link was first opened. On the card: code, gen (goes up when Slip lets
+// them choose again), kept (left in the Vault: the ticket is free for another winner).
+const TK_SRC = ['tour', 'hill', 'xmas', 'gift'];
+const tkRed = async (kv, id) => { const r = await tkJson(kv, 'cards:tkr:' + id); return r && !r.open ? r : null; };   // { open } = Slip let them choose again
+const tkCode = () => [...crypto.getRandomValues(new Uint8Array(12))].map((x) => x.toString(16).padStart(2, '0')).join('');
+// save the winner's answer, once. Tournament Central's lock decides if two answers land together; if it can't be reached, the KV check has to do.
+async function tkAnswer(env, kv, T, red) {
+  if (await tkRed(kv, T.id)) return false;
+  const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(T.id)))].slice(0, 10).map((x) => x.toString(16).padStart(2, '0')).join('');
+  const r = await call(env, 'tourney', { via: 'cardtake', takes: [{ key: 'tkr:' + h + ':' + (T.gen || 0), n: 1, max: 1, floor: 0 }] });
+  if (r && r.ok && Array.isArray(r.starts) && !r.starts[0]) return false;
+  const put = async (k, v) => { try { await kv.put(k, v); } catch (e) { await new Promise((z) => setTimeout(z, 1100)); await kv.put(k, v); } };
+  await put('cards:tkr:' + T.id, JSON.stringify(red));
+  if (red.vault) { T.kept = red.at; await put('cards:tk:' + T.id, JSON.stringify(T)); }
+  return true;
+}
 const tkJson = async (kv, k) => { try { return JSON.parse((await kv.get(k)) || 'null'); } catch (e) { return null; } };
 const tkOpen = async (kv) => { const L = await tkJson(kv, 'cards:tki'); return Array.isArray(L) ? L : []; };
-const tkCard = (T, at) => ({ kind: 'gift', g: 'tk', id: 'TK-' + T.id, tkid: T.id, n: T.what, src: T.src, why: T.why || '', tour: T.tour || '', by: T.by || '', club: { t: Number(T.club), n: T.clubName || 'Club ' + T.club, st: 0 }, ed: T.src === 'xmas' ? 'xmas' : 'gift', season: CARDS_SEASON, at });
+const tkCard = (T, at) => ({ kind: 'gift', g: 'tk', id: 'TK-' + T.id, tkid: T.id, n: T.what, src: T.src === 'hill' ? 'tour' : T.src, why: T.why || '', tour: T.tour || '', by: T.by || '', club: { t: Number(T.club), n: T.clubName || 'Club ' + T.club, st: 0 }, ed: T.src === 'xmas' ? 'xmas' : 'gift', season: CARDS_SEASON, at });
 // every card given: the KV list and the open list together (a KV list can run a minute behind), newest first; also refreshes the open list
 async function tkAll(kv, extra) {
   const by = {}; for (const x of await tkOpen(kv)) by[x.id] = x;
   let cur; do { const pg = await kv.list({ prefix: 'cards:tk:', cursor: cur }); for (const k of pg.keys) { const id = k.name.slice(9); by[id] = by[id] || null; } cur = pg.list_complete ? null : pg.cursor; } while (cur);
   for (const id of Object.keys(by)) by[id] = (await tkJson(kv, 'cards:tk:' + id)) || by[id];
   if (extra) by[extra.id] = extra;
-  const L = Object.values(by).filter(Boolean).sort((a, b) => b.at - a.at), open = JSON.stringify(L.filter((x) => !x.void && !x.sent));
+  const L = Object.values(by).filter(Boolean).sort((a, b) => b.at - a.at), open = JSON.stringify(L.filter((x) => !x.void && !x.sent && !x.kept));
   if (open !== ((await kv.get('cards:tki')) || '[]')) await kv.put('cards:tki', open);
   return L;
 }
@@ -1658,6 +1678,13 @@ async function cardsRoute(req, env) {
     const c = Object.assign({}, G.card, { at: new Date(now).toISOString() }); await mint([c]);
     B.cards.push(c); B.gifts = Object.assign({}, B.gifts, { [G.key]: now }); await save(); await kv.put(kG, id); await reg([c], 'gift:' + G.key);
   }
+  // 🎁 a ticket card answered on its prize link (or opened up again by Slip): the binder shows the same answer
+  try {
+    let ch = false;
+    for (const [tid, S] of Object.entries(B.tk || {})) { const R = await tkJson(kv, 'cards:tkr:' + tid); if (!R) continue;
+      if (R.open) { if (S.red && S.red.at < R.at) { delete S.red; ch = true; } } else if (!S.red || S.red.at < R.at) { S.red = R; ch = true; } }
+    if (ch) await save();
+  } catch (e) { }
   // 🎟 ticket cards waiting for one of your clubs. Any trouble here leaves the rest of the sign-in alone; the card is tried again next time.
   try {
     for (const T of await tkOpen(kv)) {
@@ -1665,7 +1692,7 @@ async function cardsRoute(req, env) {
       const kG = 'cards:tkg:' + T.id, got = await kv.get(kG); if (got && got !== id) continue;
       if (!got) { if (!(await take('tkn:' + T.id, 1, 1, 0, false))) continue; await kv.put(kG, id); }   // only ever one binder, even if two sign-ins land at once
       const c = tkCard(T, new Date(now).toISOString()); await mint([c]);
-      B.cards.push(c); B.tk = Object.assign({}, B.tk, { [T.id]: { at: now } }); await save(); await reg([c], 'ticket:' + T.id);
+      B.cards.push(c); const R0 = await tkRed(kv, T.id); B.tk = Object.assign({}, B.tk, { [T.id]: Object.assign({ at: now }, R0 ? { red: R0 } : {}) }); await save(); await reg([c], 'ticket:' + T.id);
     }
   } catch (e) { }
   if (String(b.do) === 'me') return view();
@@ -1673,13 +1700,13 @@ async function cardsRoute(req, env) {
   if (String(b.do) === 'tkredeem') {
     const tid = String(b.tk || ''), S = (B.tk || {})[tid], T = S && await tkJson(kv, 'cards:tk:' + tid); if (!S || !T) return out({ ok: false, error: 'That card isn\'t in your binder.' });
     if (T.void) return out({ ok: false, error: 'Slip took this card back. Ask him on Discord if that looks wrong.' });
-    const kR = 'cards:tkr:' + tid; if (S.red || await kv.get(kR)) return out({ ok: false, error: 'Already redeemed. Slip will send it.' });
-    const rg = ['random', 'pick'].includes(String(b.regift)) ? String(b.regift) : '', who = String(b.who || '').replace(/[<>]/g, '').trim().slice(0, 60), to = String(b.to || '');
+    if (S.red || await tkRed(kv, tid)) return out({ ok: false, error: 'Already redeemed. Slip will send it.' });
+    const vt = b.vault === 1 || b.vault === true, rg = ['random', 'pick'].includes(String(b.regift)) ? String(b.regift) : '', who = String(b.who || '').replace(/[<>]/g, '').trim().slice(0, 60), to = String(b.to || '');
     if (rg === 'pick' && !who) return out({ ok: false, error: 'Type who should get it.' });
-    if (!rg && !mine.includes(to)) return out({ ok: false, error: 'Pick one of your clubs to send it to.' });
-    S.red = Object.assign(rg ? { regift: rg, who: rg === 'pick' ? who : '', at: now } : { to, at: now }, b.dbl ? { dbl: 1 } : {});
-    await kv.put(kR, JSON.stringify(Object.assign({ name: B.name || '' }, S.red))); await save();
-    return view();
+    if (!rg && !vt && !mine.includes(to)) return out({ ok: false, error: 'Pick one of your clubs to send it to.' });
+    const red = Object.assign(vt ? { vault: 1, at: now } : rg ? { regift: rg, who: rg === 'pick' ? who : '', at: now } : { to, at: now }, b.dbl ? { dbl: 1 } : {});
+    if (!(await tkAnswer(env, kv, T, Object.assign({ name: B.name || '' }, red)))) return out({ ok: false, error: 'Already redeemed. Slip will send it.' });
+    S.red = red; await save(); return view();
   }
   // 📦 move a card into the extras box (to make room) or back into the binder (if there's room). Traded-in cards can't be boxed here.
   if (String(b.do) === 'box' || String(b.do) === 'unbox') {
@@ -2363,8 +2390,10 @@ async function grownRoute(req, env) {
 // 📖 The Prize Vault's public record (Slip, Dec 23: "Prize vault transactions fully transparent on going in and out"). Tournament Central
 // writes every ticket in and out to docs/vault/log.json but can't see who a ticket was gifted to. This adds the "who": from the ticket
 // cards (they carry the Vault ticket id) and from what Slip types at smallball.club/vault/admin/. KV 'vault:rec' = { <ticket id>: … }.
-//   GET  /vault                                             { to: { <ticket id>: { s: 'card' | 'promised' | 'sent', club, name, who, why, hold } } }
+//   GET  /vault                                             { to: { <ticket id>: { s: 'card' | 'promised' | 'sent' | 'kept', club, name, who, why, hold } } }
 //   POST { key, do: 'all' } | { key, do: 'to', tid, club, name, who, why } | { key, do: 'hold', tid, on } | { key, do: 'clear', tid }   admin key = SHARED_SECRET
+//   POST { key, do: 'mark', keys: [<winner>], s: 'paid' | 'none' | '', what }   a winner settled without a card (KV 'vault:paid'; '' clears it).
+//     <winner> = tour|<slug>|<club>|<prize> or hill|<season>|<club>|<award>, as the payout manager (docs/vault/admin/) builds it.
 // A card nobody has opened yet says only that the ticket is on a card, so the surprise holds.
 async function vaultRoute(req, env) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' }, out = (o, status = 200, x) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, x || {}) });
@@ -2374,10 +2403,11 @@ async function vaultRoute(req, env) {
   if (req.method === 'GET') {
     const hit = cache && (await cache.match(ck)); if (hit) return hit;
     const to = {}, R = await rec();
-    await Promise.all((await tkAll(kv)).filter((T) => T.tid && !T.void).map(async (T) => {
-      const got = await kv.get('cards:tkg:' + T.id), red = got && await tkJson(kv, 'cards:tkr:' + T.id), why = [T.why, T.tour].filter(Boolean).join(' · ');
+    const live = (await tkAll(kv)).filter((T) => T.tid && !T.void);
+    await Promise.all(live.filter((T) => T === (live.find((x) => x.tid === T.tid && !x.kept) || live.find((x) => x.tid === T.tid))).map(async (T) => {   // left in the Vault, then given to someone else: the newer card counts
+      const red = await tkRed(kv, T.id), got = red || await kv.get('cards:tkg:' + T.id), why = [T.why, T.tour].filter(Boolean).join(' · ');
       const E = to[T.tid] = { s: T.sent ? 'sent' : red ? 'promised' : 'card', src: T.src }; if (!got) return;
-      E.why = why; if (!red) { E.club = T.club; E.name = T.clubName; } else if (red.regift) E.regift = 1;   // what they typed isn't shown: Slip adds the name once it's sent
+      E.why = why; if (T.kept) { E.s = 'kept'; E.club = T.club; E.name = T.clubName; } else if (!red) { E.club = T.club; E.name = T.clubName; } else if (red.regift) E.regift = 1;   // what they typed isn't shown: Slip adds the name once it's sent
       else { E.club = red.to; E.name = red.to === T.club ? T.clubName : ''; }
     }));
     for (const id of Object.keys(R)) to[id] = R[id].hold ? Object.assign({}, to[id], { hold: 1 }) : Object.assign({ s: 'sent' }, R[id]);
@@ -2386,20 +2416,48 @@ async function vaultRoute(req, env) {
   if (req.method !== 'POST') return out({ error: 'GET or POST only.' }, 405);
   const o = await req.json().catch(() => null) || {}, clean = (v, n) => String(v == null ? '' : v).replace(/[<>\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
   if (!(env.SHARED_SECRET && o.key === env.SHARED_SECRET)) { await clanLimit(env, req, 'cardfixadm', 20); return out({ error: 'Wrong admin key.' }, 403); }
-  const R = await rec(); if (o.do === 'all') return out({ ok: true, rec: R });
+  const R = await rec(), paid = (await tkJson(kv, 'vault:paid')) || {}; if (o.do === 'all') return out({ ok: true, rec: R, paid });
+  if (o.do === 'mark') {
+    const K = (Array.isArray(o.keys) ? o.keys : []).map((k) => clean(k, 200)).filter((k) => /^(tour|hill)\|[^|]+\|\d*\|[^|]+$/.test(k)).slice(0, 60); if (!K.length) return out({ error: 'Which winner?' }, 400);
+    for (const k of K) if (o.s === 'paid' || o.s === 'none') paid[k] = { s: o.s, what: clean(o.what, 60), at: Date.now() }; else delete paid[k];
+    await kv.put('vault:paid', JSON.stringify(paid)); return out({ ok: true, rec: R, paid });
+  }
   const tid = String(o.tid || '').replace(/\D/g, '').slice(0, 12); if (!tid) return out({ error: 'Which ticket?' }, 400);
   if (o.do === 'to') {
     const E = { club: String(o.club || '').replace(/\D/g, '').slice(0, 9), name: clean(o.name, 60), who: histName(clean(o.who, 60)), why: clean(o.why, 80), at: Date.now() };
     if (!E.club && !E.who) return out({ error: 'Who got it?' }, 400); R[tid] = E;
   } else if (o.do === 'hold') { if (o.on) R[tid] = { hold: 1, at: Date.now() }; else if (R[tid] && R[tid].hold) delete R[tid]; } else if (o.do === 'clear') delete R[tid]; else return out({ error: 'Unknown action.' }, 400);
   await kv.put('vault:rec', JSON.stringify(R)); if (cache) await cache.delete(ck).catch(() => {});
-  return out({ ok: true, rec: R });
+  return out({ ok: true, rec: R, paid });
+}
+// 🎁 Prize links: smallball.club/prize/#<code>. The code is the only key, so it never shows on a public page or file.
+//   POST /prize { c, do: 'see', peek } → the prize and where it stands (peek = Slip's own look: not counted as opened)
+//   POST /prize { c, do: 'take', to: <club ID> } | { c, do: 'take', vault: 1 }   once; Slip sends the real ticket by hand
+async function prizeRoute(req, env) {
+  const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...LOGO_CORS, 'content-type': 'application/json', 'cache-control': 'no-store' } });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  if (req.method !== 'POST') return out({ ok: false, error: 'POST only.' }, 405);
+  const kv = clanKV(env); if (!kv) return out({ ok: false, error: 'The Vault can\'t be reached right now. Try again in a minute.' }, 503);
+  if (!(await clanLimit(env, req, 'prize', 200))) return out({ ok: false, error: 'Too many tries from here. Wait an hour.' }, 429);
+  const o = await req.json().catch(() => null) || {}, c = String(o.c || ''), id = /^[0-9a-f]{24}$/.test(c) && await kv.get('cards:tkc:' + c), T = id && await tkJson(kv, 'cards:tk:' + id);
+  if (!T || T.code !== c) return out({ ok: false, gone: 1, error: 'This prize link doesn\'t work. Check that you copied all of it, or ask Slip for a new one.' }, 404);
+  if (T.void) return out({ ok: false, gone: 1, error: 'Slip took this prize back. Ask him on Discord if that looks wrong.' }, 410);
+  const show = (red) => out({ ok: true, prize: { what: T.what, why: T.why || '', tour: T.tour || '', src: T.src, by: T.by || '', club: T.club, clubName: T.clubName || '', at: T.at, sent: T.sent || 0,
+    red: red ? { to: red.to || '', vault: red.vault ? 1 : 0, regift: red.regift ? 1 : 0, at: red.at } : null } });
+  const was = await tkRed(kv, id);
+  if (o.do !== 'take') { if (!o.peek && !(await kv.get('cards:tkv:' + id))) await kv.put('cards:tkv:' + id, String(Date.now())).catch(() => {}); return show(was); }
+  if (was || T.sent) return out({ ok: false, done: 1, error: 'This prize already has an answer.' });
+  const to = String(o.to || '').replace(/\D/g, '').slice(0, 9), red = o.vault ? { vault: 1, at: Date.now(), via: 'link' } : { to, at: Date.now(), via: 'link' };
+  if (!o.vault && !to) return out({ ok: false, error: 'Which club should get it?' }, 400);
+  if (!(await tkAnswer(env, kv, T, red))) return out({ ok: false, done: 1, error: 'This prize already has an answer.' });
+  if (red.vault) await tkAll(kv, T);
+  return show(red);
 }
 // ✏️ Collector Cards change requests (Slip, Dec 22: "Add an option to request changes and correction for owner cards").
 // Anyone can ask from smallball.club/cards/ (✏️ under an owner card): what's wrong, what it should say, and a name or
 // handle so Slip can follow up (optional). Newest 300 in KV 'cardfix'. Slip reviews at smallball.club/cards/fixes/.
 //   POST /cards/fix { do: 'send', set, no, name, what, fix, who }   (5 an hour per address)
-//   POST /cards/fix { key, do: 'all' | 'done' | 'drop', id, note? }  admin key = SHARED_SECRET (ticket cards: tkall, tkgive, tkdrop, tksent)
+//   POST /cards/fix { key, do: 'all' | 'done' | 'drop', id, note? }  admin key = SHARED_SECRET (ticket cards: tkall, tkgive, tkdrop, tksent, tklink, tkagain)
 async function cardsFixRoute(req, env) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
   const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: H });
@@ -2429,28 +2487,34 @@ async function cardsFixRoute(req, env) {
     return out({ ok: true, entries: R.length, cards: R.reduce((a, r) => a + (r.cards || []).length, 0), record: R });
   }
   // 🎟 ticket cards: { key, do: 'tkall' } · 'tkgive' { src, club, clubName, what, why, tour, slug, tid, by } · 'tkdrop' { id } (until it's
-  // redeemed) · 'tksent' { id } · 'tkpool' { cursor } (everyone who ripped a pack, for the
+  // redeemed) · 'tksent' { id } · 'tklink' { id, fresh } (make its prize link, or a new one that ends the old) · 'tkagain' { id } (they may choose again, until it's sent) · 'tkpool' { cursor } (everyone who ripped a pack, for the
   // donated-ticket draw: binder id, name, one of their own clubs; 200 record entries a call, go on with the cursor it returns). The same prize (tournament + club + place) or the same Vault ticket can only be given once.
-  if (/^tk(all|give|drop|sent|pool)$/.test(String(o.do))) {
+  if (/^tk(all|give|drop|sent|pool|link|again)$/.test(String(o.do))) {
     if (!(env.SHARED_SECRET && o.key === env.SHARED_SECRET)) { await clanLimit(env, req, 'cardfixadm', 20); return out({ error: 'Wrong admin key.' }, 403); }
     if (o.do === 'tkpool') {
       const pg = await kv.list(Object.assign({ prefix: CARDS_REG + CARDS_SEASON + ':', limit: 200 }, o.cursor ? { cursor: String(o.cursor) } : {})), P = {};
       for (const r of await Promise.all(pg.keys.map((k) => tkJson(kv, k.name)))) { const m = r && /^(?:xmas|keep|keepman|hill|mini:[^:]+):(\d+)$/.exec(r.src || ''); if (m) P[r.who] = { id: r.who, name: r.name || (P[r.who] || {}).name || '', club: m[1] }; }
       return out({ ok: true, list: Object.values(P), cursor: pg.list_complete ? '' : pg.cursor });
     }
-    const all = await tkAll(kv), full = async (L) => out({ ok: true, list: await Promise.all(L.map(async (x) => Object.assign({}, x, { got: !!(await kv.get('cards:tkg:' + x.id)), red: await tkJson(kv, 'cards:tkr:' + x.id) }))) });
+    const all = await tkAll(kv), full = async (L) => out({ ok: true, list: await Promise.all(L.map(async (x) => Object.assign({}, x, { got: !!(await kv.get('cards:tkg:' + x.id)), red: await tkRed(kv, x.id), seen: Number(await kv.get('cards:tkv:' + x.id)) || 0 }))) });
     if (o.do === 'tkall') return full(all);
     if (o.do === 'tkgive') {
       const T = { slug: clean(o.slug, 60).replace(/[^\w-]/g, ""), src: TK_SRC.includes(o.src) ? o.src : 'gift', club: String(o.club || '').replace(/\D/g, '').slice(0, 9), clubName: clean(o.clubName, 60), what: clean(o.what, 60), why: clean(o.why, 60), tour: clean(o.tour, 80), tid: String(o.tid || '').replace(/\D/g, '').slice(0, 12), by: clean(o.by, 60), at: Date.now() };
       if (!T.club) return out({ error: 'Which club gets it?' }, 400); if (!T.what) return out({ error: 'Which ticket?' }, 400);
-      if (T.tid && all.some((x) => !x.void && x.tid === T.tid)) return out({ error: 'That ticket is already on another card.' });
-      const base = T.src === 'tour' && T.slug ? 't-' + T.slug + '-' + T.club + '-' + T.why.toLowerCase().replace(/[^a-z0-9]+/g, '') : T.at.toString(36) + Math.random().toString(36).slice(2, 6);
+      if (T.tid && all.some((x) => !x.void && !x.kept && x.tid === T.tid)) return out({ error: 'That ticket is already on another card.' });
+      const base = (T.src === 'tour' || T.src === 'hill') && T.slug ? T.src[0] + '-' + T.slug + '-' + T.club + '-' + T.why.toLowerCase().replace(/[^a-z0-9]+/g, '') : T.at.toString(36) + Math.random().toString(36).slice(2, 6);
       T.id = base; for (let n = 2; ; n++) { const h = (await tkJson(kv, 'cards:tk:' + T.id)) || all.find((x) => x.id === T.id); if (!h) break; if (!h.void) return out({ error: 'That prize already has a card.' }); T.id = base + '-' + n; }
+      T.code = tkCode(); await kv.put('cards:tkc:' + T.code, T.id);
       await kv.put('cards:tk:' + T.id, JSON.stringify(T)); return full(await tkAll(kv, T));
     }
-    const T = all.find((x) => x.id === String(o.id)); if (!T) return out({ error: 'Not found.' }, 404); const red = await kv.get('cards:tkr:' + T.id);
-    if (o.do === 'tkdrop') { if (red) return out({ error: 'It\'s already redeemed.' }); T.void = Date.now(); }
-    else { if (!red) return out({ error: 'It hasn\'t been redeemed yet.' }); T.sent = Date.now(); }
+    const T = all.find((x) => x.id === String(o.id)); if (!T) return out({ error: 'Not found.' }, 404); const red = await tkRed(kv, T.id);
+    if (o.do === 'tklink') { if (T.void) return out({ error: 'That prize was taken back.' }); if (!T.code || o.fresh) { const old = T.code; T.code = tkCode(); await kv.put('cards:tkc:' + T.code, T.id); if (old) await kv.delete('cards:tkc:' + old).catch(() => {}); } }
+    else if (o.do === 'tkagain') {
+      if (T.sent) return out({ error: 'It\'s already sent.' }); if (!red) return out({ error: 'It has no answer yet.' });
+      if (T.kept && T.tid && all.some((x) => x.id !== T.id && !x.void && !x.kept && x.tid === T.tid)) return out({ error: 'That ticket has gone to another winner since.' });
+      await kv.put('cards:tkr:' + T.id, JSON.stringify({ open: 1, at: Date.now() })); T.gen = (T.gen || 0) + 1; delete T.kept;
+    } else if (o.do === 'tkdrop') { if (red) return out({ error: 'It\'s already redeemed.' }); T.void = Date.now(); }
+    else { if (!red) return out({ error: 'It hasn\'t been redeemed yet.' }); if (red.vault) return out({ error: 'They left it in the Vault, so there\'s nothing to send.' }); T.sent = Date.now(); }
     await kv.put('cards:tk:' + T.id, JSON.stringify(T)); return full(await tkAll(kv, T));
   }
   if (o.do === 'santas' || o.do === 'sent') {   // 🎅 Santa Small redemptions: Slip's send list

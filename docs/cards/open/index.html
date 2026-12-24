@@ -394,11 +394,12 @@ function tkBoxes() {
   return L.map((c) => { const S = (MINE.tk || {})[c.tkid] || {}, id = c.tkid, R = S.red, from = `${c.src === "tour" ? "🏆" : "🎟"} <b>${esc(c.why || "Ticket card")}</b>${c.tour ? ` · ${esc(c.tour)}` : ""}`;
     if (!R && !tkSeen().includes(id)) return `<div class="sq">${from}: ${D}${esc(c.club.n)}</b> has a card waiting. <button class="btn" type="button" data-tko="${esc(id)}">🎁 Open it</button></div>`;
     if (R && R.regift) return `<div class="sq">${from}: you regifted <b>${esc(c.n)}</b> to ${R.who ? `<b>${esc(R.who)}</b>` : "a random owner"}. Slip will send it on.</div>`;
+    if (R && R.vault) return `<div class="sq">${from}: you left <b>${esc(c.n)}</b> in the Prize Vault for another winner. Thank you! 🏦</div>`;
     if (R) return `<div class="sq">${from}: <b>${esc(c.n)}</b> is on its way to <b>${esc(clubName(R.to))}</b>. Slip sends it by hand, so give it a little time.</div>`;
     return `<div class="sq">${from}: ${D}${esc(c.n)}</b>, a real SmallBall ticket.${c.by ? ` 💛 Donated by <b>${esc(c.by)}</b>.` : ""}<br>
       <select aria-label="Which club gets it" data-tkt="${esc(id)}">${(MINE.clubs || []).map((t) => `<option value="${esc(t)}"${String(t) === String(c.club.t) ? " selected" : ""}>${esc(clubName(t))}</option>`).join("")}</select>
       <button class="btn" type="button" data-tkr="${esc(id)}" data-how="">🎟 Redeem</button>
-      <div class="sm" style="color:#fff;margin-top:8px">🎁 Or pass it on: <button class="btn" type="button" data-tkr="${esc(id)}" data-how="random">🎲 Regift to a random owner</button> or <input data-tkw="${esc(id)}" maxlength="60" aria-label="Owner or club to give it to" placeholder="Owner or club to give it to" style="padding:5px 8px;border-radius:8px;border:1px solid #ccc;font:inherit"> <button class="btn" type="button" data-tkr="${esc(id)}" data-how="pick">🎁 Regift to them</button></div></div>`; }).join("");
+      <div class="sm" style="color:#fff;margin-top:8px">🎁 Or pass it on: <button class="btn" type="button" data-tkr="${esc(id)}" data-how="random">🎲 Regift to a random owner</button> or <input data-tkw="${esc(id)}" maxlength="60" aria-label="Owner or club to give it to" placeholder="Owner or club to give it to" style="padding:5px 8px;border-radius:8px;border:1px solid #ccc;font:inherit"> <button class="btn" type="button" data-tkr="${esc(id)}" data-how="pick">🎁 Regift to them</button> or <button class="btn" type="button" data-tkr="${esc(id)}" data-how="vault">🏦 Keep it in the Vault</button> for another winner</div></div>`; }).join("");
 }
 function wireTk(box) {
   box.querySelectorAll("button[data-tko]").forEach((b) => b.onclick = () => { const c = MINE.cards.find((x) => x.tkid === b.dataset.tko); if (!c) return;
@@ -406,8 +407,8 @@ function wireTk(box) {
     CUR = { club: c.club, men: [c] }; showPack([c]); $("#msg").textContent = "🎁 Your " + (c.why || "ticket card").replace(/^./, (x) => x.toLowerCase()) + "! Tap to open it"; $("#sub2").textContent = "1 card · 1 real ticket"; drawMine(); scrollTo({ top: $("#stage").offsetTop - 10, behavior: "smooth" }); });
   box.querySelectorAll("button[data-tkr]").forEach((b) => b.onclick = async () => { const id = b.dataset.tkr, how = b.dataset.how, sq = b.closest(".sq"), who = how === "pick" ? sq.querySelector("[data-tkw]").value.trim() : "", c = MINE.cards.find((x) => x.tkid === id);
     if (how === "pick" && !who) { alertLine("Type who should get it."); return; }
-    if (how && !confirm("Give your " + c.n + " to " + (who || "a random owner") + "? You can't undo this.")) return;
-    b.disabled = true; const o = await post(Object.assign({ do: "tkredeem", tk: id }, how ? { regift: how, who } : { to: sq.querySelector("[data-tkt]").value }));
+    if (how && !confirm(how === "vault" ? "Leave your " + c.n + " in the Prize Vault for another winner?" : "Give your " + c.n + " to " + (who || "a random owner") + "? You can't undo this.")) return;
+    b.disabled = true; const o = await post(Object.assign({ do: "tkredeem", tk: id }, how === "vault" ? { vault: 1 } : how ? { regift: how, who } : { to: sq.querySelector("[data-tkt]").value }));
     if (!o.ok) { alertLine(o.error); b.disabled = false; return; } MINE = o; drawMine(); });
 }
 // 📚 binder room (Benton, Dec 23: "I like it", on the binder plan): from January 2 a binder holds 100 cards free, with more
