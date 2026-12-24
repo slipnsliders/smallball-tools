@@ -407,7 +407,10 @@
   // contact %; 🟢 Skill = a heat map in a target ring in shallow centre (tight and hot when he's on target). Real: power
   // distance and every hit/miss (DT's readings). Made up: the direction of each power ball (DT has none), and 330 ft = homer.
   // Under the men (trails, ring, heat, board); pennants go on the wall after DT's own drawing. Switch: sbx-dt-cages ("0" = off).
-  const DTC = { team: null, pw: {}, ct: {}, sk: {}, by: {} };
+  // ☄️ Where the batting balls trace (Slip, Dec 24: "Trails on the diamond or cage only. Not both. No throw Catch or pitch"):
+  // sbx-dt-trails "cages" = inside the three cages, "off" = nowhere, anything else = on the big diamond (how it starts).
+  const DTC = { team: null, pw: {}, ct: {}, sk: {}, by: {}, fl: [], cg: [] };
+  const dtcWhere = () => { try { const v = localStorage.getItem("sbx-dt-trails"); return v === "cages" || v === "off" ? v : "diamond"; } catch (_) { return "diamond"; } };
   const dtCagesOn = () => { try { return localStorage.getItem("sbx-dt-cages") !== "0"; } catch (_) { return true; } };
   const DTC_H = { x: 455, y: 636 }, DTC_HR = 330, DTC_PPF = 376 / 330, DTC_COL = { power: "#ff4a3a", contact: "#ffb52e", skill: "#9be05a" };
   const dtcPt = (ft, deg) => ({ x: DTC_H.x + Math.sin(deg * Math.PI / 180) * ft * DTC_PPF, y: DTC_H.y - Math.cos(deg * Math.PI / 180) * ft * DTC_PPF });
@@ -416,21 +419,42 @@
     if (typeof t.reading !== "function") return; const rd = t.reading;
     t.reading = function (m, bd, v, ...a) {
       try { if (m && m.pid != null && isFinite(+v) && (bd === "power" || bd === "contact" || bd === "skill")) {
-        if (DTC.team !== this.teamId) { DTC.team = this.teamId; DTC.pw = {}; DTC.ct = {}; DTC.sk = {}; DTC.by = {}; }
+        if (DTC.team !== this.teamId) { DTC.team = this.teamId; DTC.pw = {}; DTC.ct = {}; DTC.sk = {}; DTC.by = {}; DTC.fl = []; DTC.cg = []; }
         const M = DTC[bd === "power" ? "pw" : bd === "contact" ? "ct" : "sk"], L = M[m.pid] || (M[m.pid] = []);
         L.push(bd === "power" ? { ft: +v, deg: Math.random() * 76 - 38 + (m.lefty ? 9 : -9), at: performance.now() } : +v > 0); if (L.length > 10) L.shift(); DTC.by[bd] = m.pid;
+        if (dtcWhere() === "diamond" && (bd === "skill" || (bd === "contact" && +v > 0))) { DTC.fl.push({ k: bd, on: +v > 0, a: Math.random() * 66 - 33, ft: 85 + Math.random() * 75, at: performance.now(), dur: bd === "skill" ? 850 : 600 }); if (DTC.fl.length > 12) DTC.fl.shift(); }
       } } catch (_) {}
       return rd.call(this, m, bd, v, ...a);
     };
+    // the ball off the bat inside a cage: DT throws it from swingResult, right after the reading
+    if (typeof t.swingResult !== "function" || typeof t.throwBall !== "function") return;
+    const sr = t.swingResult, tb = t.throwBall; let k = "";
+    t.swingResult = function (m, e, ...a) { const q = e && e.st && e.st.skill; k = q === "swing_power" ? "power" : q === "swing_skill" ? "skill" : "contact"; try { return sr.call(this, m, e, ...a); } finally { k = ""; } };
+    t.throwBall = function (x0, y0, z0, x1, y1, dur, h, ...a) { try { if (k && y1 < y0 && dtcWhere() === "cages") { DTC.cg.push({ k, x0, y0, z0, x1, y1, h, at: this.clock, dur }); if (DTC.cg.length > 20) DTC.cg.shift(); } } catch (_) {} return tb.call(this, x0, y0, z0, x1, y1, dur, h, ...a); };
   }
+  // a thin trail behind a ball that fades in about a second: pt(0…1) = its path, e = seconds since the hit, dur = seconds it flies
+  function dtcTail(g, pt, e, dur, col) {
+    const N = 18, L = 0.95, end = Math.min(1, e / dur); if (!(e > 0) || e > dur + L) return false; g.save(); g.globalCompositeOperation = "source-over"; g.lineCap = "round";
+    for (const [w, c, al] of [[4.4, "#0b1208", 0.32], [2.5, col, 1]]) for (let j = 0; j < N; j++) { const s1 = end * (j + 1) / N, k = Math.max(0, 1 - (e - s1 * dur) / L), p = pt(end * j / N), q = pt(s1); if (k * al < 0.01) continue; g.globalAlpha = k * al; g.strokeStyle = c; g.lineWidth = w * (0.45 + 0.55 * k); g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); }
+    g.restore(); return true;
+  }
+  function dtcCageTails(t) { const g = t.g; if (!g || !DTC.cg.length) return; if (DTC.team !== t.teamId || dtcWhere() !== "cages") { DTC.cg = []; return; }
+    DTC.cg = DTC.cg.filter((b) => dtcTail(g, (s) => [b.x0 + (b.x1 - b.x0) * s, b.y0 + (b.y1 - b.y0) * s - b.z0 * (1 - s) - 4 * b.h * s * (1 - s)], t.clock - b.at + 0.001, b.dur, DTC_COL[b.k]) || t.clock <= b.at); }
+  // Contact and Skill balls on the diamond: contact = a short liner into the infield; skill = at the target, or at its own newest
+  // piece of the circle when a logo is framed, bending round the side, so nothing crosses the logo. Direction is made up, hit or miss is real.
+  function dtcAim(t, f) { if (f.k === "contact") return dtcPt(f.ft, f.a);
+    const mk = t.img && t.img.field && t.img.field.__sbxMark, sk = dtcList("sk", "skill"); if (mk) { if (f.i == null) f.i = Math.max(0, (sk ? sk.length : 1) - 1); const R = dtcRing(mk), a = R.a0 + R.step * (f.i + 0.5); f.b = (f.i < 5 ? -1 : 1) * Math.max(0, R.rx - Math.abs(R.rx * Math.cos(a))) / 0.1024; return { x: R.X + R.rx * Math.cos(a), y: R.Y + R.ry * Math.sin(a) }; }
+    const d = f.on ? 7 : 46, a = f.a * 5.4 * Math.PI / 180; return { x: DTC_SK.x + Math.cos(a) * d, y: DTC_SK.y + Math.sin(a) * d * 0.65 }; }
+  const dtcSmall = (t, f) => { const E = f.e || (f.e = dtcAim(t, f)), H = Math.hypot(E.x - DTC_H.x, E.y - DTC_H.y) * (f.k === "contact" ? 0.12 : 0.2); return (s) => [DTC_H.x + (E.x - DTC_H.x) * s + (f.b || 0) * s * s * s * (1 - s), DTC_H.y - 4 + (E.y - DTC_H.y + 4) * s - 4 * H * s * (1 - s)]; };
   const dtcList = (k, bd) => { const pid = DTC.by[bd], L = pid != null && DTC[k][pid]; return L && L.length ? L : null; };
   function dtcChalk(g, fn) { for (let pass = 0; pass < 2; pass++) { g.save(); g.globalCompositeOperation = pass ? "source-over" : "soft-light"; g.globalAlpha = pass ? 0.45 : 1; try { fn(pass); } finally { g.restore(); } } }
   function dtcLabel(g, txt, x, y, col) { g.save(); g.font = "900 12px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 3; g.strokeStyle = "rgba(0,0,0,.55)"; g.fillStyle = col; g.strokeText(txt, x, y); g.fillText(txt, x, y); g.restore(); }
   // 🟢 Skill with a logo in the grass (Slip, Dec 24: "Skill and logo in the way. How do we have the green skill circle but then it
   // changes if you have logo"): the circle opens up and frames the logo, one piece for each of his last 10 (bright green = on
   // target, dark = missed, the newest edged in white), and the % sits in the gap at the bottom. Nothing is drawn on the logo.
+  const dtcRing = (mk) => ({ X: 455, Y: 373, rx: Math.max(88, mk.w * 1.26), ry: 64, a0: Math.PI / 2 + 0.62, step: (2 * Math.PI - 1.24) / 10 });
   function dtcSkillRing(g, sk, mk) {
-    const X = 455, Y = 373, rx = Math.max(88, mk.w * 1.26), ry = 64, gap = 0.62, a0 = Math.PI / 2 + gap, step = (2 * Math.PI - 2 * gap) / 10, n = sk.length, pc = Math.round(100 * sk.filter(Boolean).length / n);
+    const { X, Y, rx, ry, a0, step } = dtcRing(mk), n = sk.length, pc = Math.round(100 * sk.filter(Boolean).length / n);
     const arc = (i, col, w) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.ellipse(X, Y, rx, ry, 0, a0 + step * i + 0.035, a0 + step * (i + 1) - 0.035); g.stroke(); };
     g.save(); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; g.lineCap = "butt";
     for (let i = 0; i < 10; i++) { const on = sk[i]; if (i >= n) { arc(i, "rgba(6,18,8,.25)", 5); continue; } if (i === n - 1) arc(i, "rgba(255,255,255,.9)", 8); arc(i, "rgba(6,18,8,.55)", i === n - 1 ? 6 : 7); if (i < n && on) { g.shadowColor = DTC_COL.skill; g.shadowBlur = 7; arc(i, DTC_COL.skill, 4.5); g.shadowBlur = 0; } }
@@ -468,11 +492,10 @@
     // 🔴 power trails (Slip, Dec 21: "more satisfying when they show up … like a ball traveling and landing. A little bomb hole"):
     // each trail is the ball's own flight arc. The newest one draws itself behind the ball as it flies (dtCagesOver draws the
     // ball), then a homer leaves the park and the rest land in a scorched little crater that stays (older ones fade).
-    const now = performance.now();
-    if (pw) pw.forEach((h, i) => { const age = (i + 1) / pw.length, last = i === pw.length - 1, f = dtcFly(h, now), s = Math.min(1, f.s), N = Math.max(2, Math.ceil(28 * s));
-      if (s <= 0) return; const P = []; for (let k = 0; k <= N; k++) P.push(dtcArc(h, (k / N) * s));
-      dtcChalk(g, () => { g.globalAlpha *= 0.35 + 0.65 * age; g.strokeStyle = DTC_COL.power; g.lineWidth = last ? 2.4 : 1.5; g.setLineDash(last ? [] : [7, 4]); g.lineCap = "round";
-        g.beginPath(); P.forEach((q, k) => k ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)); g.stroke(); g.setLineDash([]); });
+    const now = performance.now(), dia = dtcWhere() === "diamond";
+    if (dia) DTC.fl = DTC.fl.filter((f) => dtcTail(g, dtcSmall(t, f), (now - f.at) / 1000 + 0.001, f.dur / 1000, DTC_COL[f.k]));
+    if (pw && dia) pw.forEach((h, i) => { const age = (i + 1) / pw.length, f = dtcFly(h, now); if (f.s <= 0) return;
+      if (h.at) dtcTail(g, (k) => { const q = dtcArc(h, k); return [q.x, q.y]; }, (now - h.at) / 1000, f.dur / 1000, DTC_COL.power);   // light, like the other two (Slip, Dec 24: "With light trails")
       if (f.s < 1 || h.ft >= DTC_HR) return;
       const L = dtcArc(h, 1), r = 4 + Math.min(4, h.ft / 80);   // 💣 the crater: dark scorched hole, a lighter dirt rim, burned into the grass
       g.save(); g.globalAlpha = 0.45 + 0.55 * age;
@@ -519,11 +542,12 @@
     g.restore();
   }
   function dtCagesOver(t) {
-    const g = t.g, pw = DTC.team === t.teamId && dtcList("pw", "power"); if (!g || !pw) return;
-    const now = performance.now(), wallS = (h) => DTC_HR / Math.min(h.ft, 430);   // a homer's pennant pops up as the ball clears the wall
+    const g = t.g, pw = DTC.team === t.teamId && dtcList("pw", "power"), dia = dtcWhere() === "diamond"; if (!g) return;
+    if (dia && DTC.team === t.teamId) for (const f of DTC.fl) { const s = (performance.now() - f.at) / f.dur; if (s < 0 || s >= 1) continue; const q = dtcSmall(t, f)(s); g.save(); g.fillStyle = "#fff"; g.strokeStyle = "rgba(0,0,0,.45)"; g.lineWidth = 0.8; g.beginPath(); g.arc(q[0], q[1], 3.2, 0, 7); g.fill(); g.stroke(); g.restore(); }
+    if (!pw) return; const now = performance.now(), wallS = (h) => DTC_HR / Math.min(h.ft, 430);   // a homer's pennant pops up as the ball clears the wall
     const hrs = dtcHrs(pw, now), best = Math.max(...pw.map((h) => h.ft));
     g.save(); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
-    for (const h of pw) try { dtcBall(g, h, now); } catch (_) {}
+    if (dia) for (const h of pw) try { dtcBall(g, h, now); } catch (_) {}
     for (const h of hrs) { const w = dtcPt(DTC_HR, h.deg), pop = Math.min(1, (dtcFly(h, now).e - wallS(h)) * 4), x = w.x, y = w.y - 30 * pop, gold = h.ft === best;   // pennant on the wall where it left
       g.strokeStyle = "#f2f2f2"; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y + 30); g.lineTo(x, y); g.stroke();
       const gr = g.createLinearGradient(x, y, x + 22, y + 6); gr.addColorStop(0, gold ? "#ffd84a" : DTC_COL.power); gr.addColorStop(1, gold ? "#e0a010" : "#b31b10");
@@ -765,7 +789,7 @@
   // flickered.) The 5 ms guess is only left for a man drawn outside draw().
   function dtxHook(t) {
     if (t.__sbxDtx) return; t.__sbxDtx = true;
-    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { const nw = performance.now(), nf = this.__sbxNewF; if (nf == null ? nw - (this.__sbxNumAt || 0) > 5 : nf) { if (nf) this.__sbxNewF = false; try { dtSkin(this); dtLook(this); } catch (_) {} try { if (dtWelcomeOn()) dtLookHide(this); } catch (_) {} try { dtPlate(this); } catch (_) {} try { dtPen(this); } catch (_) {} if (dtRoomy()) dtRestNums(this); if (dtCageTagOn()) dtCageTags(this); try { if (dtCagesOn()) dtCagesUnder(this); } catch (_) {} if (dtWelcomeOn()) dtWelcome(this); if (dtHeatOn()) dtHeat(this); } this.__sbxNumAt = nw; } catch (_) {} try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
+    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { const nw = performance.now(), nf = this.__sbxNewF; if (nf == null ? nw - (this.__sbxNumAt || 0) > 5 : nf) { if (nf) this.__sbxNewF = false; try { dtSkin(this); dtLook(this); } catch (_) {} try { if (dtWelcomeOn()) dtLookHide(this); } catch (_) {} try { dtPlate(this); } catch (_) {} try { dtPen(this); } catch (_) {} if (dtRoomy()) dtRestNums(this); if (dtCageTagOn()) dtCageTags(this); try { if (dtCagesOn()) dtCagesUnder(this); dtcCageTails(this); } catch (_) {} if (dtWelcomeOn()) dtWelcome(this); if (dtHeatOn()) dtHeat(this); } this.__sbxNumAt = nw; } catch (_) {} try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
       const k = dtSizeK(), g = this.g; if (k === 1 || !g || !m || !isFinite(m.x) || !isFinite(m.y)) return dm.call(this, m, ...a);
       g.save(); try { g.translate(m.x, m.y); g.scale(k, k); g.translate(-m.x, -m.y); return dm.call(this, m, ...a); } finally { g.restore(); } }; }
     try { dtHeatHook(t); } catch (_) {} try { dtCagesHook(t); } catch (_) {}
