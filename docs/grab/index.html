@@ -23,6 +23,11 @@ button{font:600 17px/1.15 'Barlow Condensed',Barlow,sans-serif;color:#f4ebd9;bac
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f5b301;outline-offset:2px}
 .pt-gg{grid-template-columns:repeat(auto-fit,96px)!important;justify-content:space-evenly!important}
 .pt-gr .pt-sp li{font-size:17px}
+/* 📺 Benton, Dec 24: "Make an easy link at grab to the rip watch party", "needs a bigger watch party button" */
+.gb-watch{display:block;margin:0 0 14px;padding:20px 12px;border-radius:12px;background:#c8102e;border:3px solid #f5b301;color:#fff;text-align:center;text-decoration:none}
+.gb-watch b{display:block;font:400 clamp(26px,8vw,40px)/1.1 'Alfa Slab One',serif}
+.gb-watch span{display:block;margin-top:6px;font-size:18px;font-weight:600}
+.gb-watch:hover{background:#a50d26}
 .more{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
 .more a{color:#8ec5ff;padding:10px 6px}
 </style>
@@ -34,8 +39,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f5b3
 <body>
 <main>
 <h1>Claim a card</h1>
+<a class="gb-watch" href="https://smallball.club/sbsnlive/"><b>📺 WATCH THE RIP PARTY</b><span>Live packs, free cards and SmallBall on SBSN</span></a>
 <div id="grab"><section><p class="hint">Loading…</p></section></div>
-<div class="more"><a href="https://smallball.club/sbsnlive/">📺 Watch the party</a><a href="https://smallball.club/cards/open/#mine">🃏 Rip my free packs</a></div>
+<div class="more"><a href="https://smallball.club/cards/open/#mine">🃏 Rip my free packs</a></div>
 </main>
 <script type="module">
 import { grabBox, CSS } from "../cards/party/grab.mjs?v=2";
