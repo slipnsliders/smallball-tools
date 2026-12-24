@@ -2402,7 +2402,7 @@ async function cardsTradeRoute(req, env) {
     do { const p = await kv.list({ prefix: 'cards:' + d, cursor }); for (const k of p.keys) if (/^cards:[0-9a-f]{12}$/.test(k.name)) keys.push(k.name); cursor = p.list_complete ? '' : p.cursor; } while (cursor);
     for (let i = 0; i < keys.length; i += 40) for (const [k, v] of await Promise.all(keys.slice(i, i + 40).map(async (k) => [k, await kv.get(k)]))) {
       let B = null; try { B = JSON.parse(v || 'null'); } catch (e) { continue; } if (!B || !Array.isArray(B.cards)) continue;
-      const c = B.cards.filter((x) => x && !x.kind && x.id && x.club && x.club.t && !(x.tf && !x.tf.lock) && Number(x.mint) > 0 && Date.parse(x.at) > 0).map((x) => [Number(x.mint) + '-' + Date.parse(x.at).toString(36), x.club.t, x.id, x.par || (x.one ? 'one' : ''), Date.parse(x.at), x.elf ? 1 : 0]);
+      const c = B.cards.filter((x) => x && !x.kind && !x.car && x.id && x.club && x.club.t && !(x.tf && !x.tf.lock) && Number(x.mint) > 0 && Date.parse(x.at) > 0).map((x) => [Number(x.mint) + '-' + Date.parse(x.at).toString(36), x.club.t, x.id, x.par || (x.one ? 'one' : ''), Date.parse(x.at), x.elf ? 1 : 0]);
       if (c.length) list.push({ b: k.slice(6), c });
     }
     return out({ ok: true, list });
