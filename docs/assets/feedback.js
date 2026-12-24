@@ -11,8 +11,8 @@
   document.head.appendChild(st);
   function say(o) { var f = panel && panel.firstChild; if (f && f.contentWindow) { o.sbfb = 1; f.contentWindow.postMessage(o, site); } }
   function close() { var p = panel; if (!p) return; panel = null; p.className = 'out'; setTimeout(function () { p.remove(); }, 300); tab.focus(); thumbs(); }
-  function open() {
-    if (panel) return; panel = document.createElement('div'); panel.id = 'sbc-fb'; panel.className = 'out'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Feedback');
+  function open(q) {   // q = a question to put on top of the form (a page's own button)
+    if (panel) return; topic = typeof q === 'string' ? q : ''; panel = document.createElement('div'); panel.id = 'sbc-fb'; panel.className = 'out'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Feedback');
     var f = document.createElement('iframe'); f.title = 'Feedback'; f.src = root + 'feedback/?in=site'; panel.appendChild(f); document.body.appendChild(panel);
     requestAnimationFrame(function () { requestAnimationFrame(function () { if (panel) panel.className = ''; }); });
   }
@@ -60,7 +60,7 @@
         if (!walk) { var q0 = here()[0]; walk = true; fin = 0; if (w !== 'show' && q0) vote(q0.id, w, q0.n); else thumbs(); }
         else if (w === 'next') go(); else if (w === 'name') save(); else if (w === 'x') { clearTimeout(tm); walk = false; at = ''; thumbs(); }
         else if (w === 'skip') { try { sessionStorage.setItem('sbc-fb-skip', JSON.stringify(skips().concat(id))); } catch (x) { } go(); }
-        else if (w === 'why') { clearTimeout(tm); walk = false; at = ''; thumbs(); topic = 'What would make ' + n + ' better?'; open(); }
+        else if (w === 'why') { clearTimeout(tm); walk = false; at = ''; thumbs(); open('What would make ' + n + ' better?'); }
         else vote(id, w, n);
         var f = el.isConnected && (el.querySelector('[data-r="' + w + '"]') || el.querySelector('input,button')); if (f) f.focus({ preventScroll: true });
       };

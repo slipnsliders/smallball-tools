@@ -1301,6 +1301,7 @@ $("grown").onclick = () => { pin = pinMsg = ""; grown(false); $("gdlg").showModa
 $("gkeys").onclick = (e) => { const b = e.target.closest("button"); if (b) key(b.dataset.k); };
 $("gdlg").addEventListener("keydown", (e) => { if ($("gpin").hidden) return; if (/^\d$/.test(e.key)) key(e.key); else if (e.key === "Backspace") key("back"); });
 $("gfull").onclick = () => { fillUp(); grown(true); $("gleft").textContent = "Done! Everybody has full TP."; };
+$("gfb").onclick = () => { $("gdlg").close(); if (window.SBFeedback) SBFeedback.open("How is kid mode going?"); else location.href = "../feedback/"; };
 $("gdone").onclick = () => $("gdlg").close();
 $("gdlg").addEventListener("close", () => start());
 $("ppick").onclick = () => { parks(); $("parks").showModal(); };
@@ -1328,7 +1329,7 @@ async function boot() {
   const q = new URLSearchParams(location.search), t = Number(q.get("club")) || 0, kept = mem.get("club", null), id = mem.get("man", "");
   const art = (async () => {
     const [a, p, b] = await Promise.all([J("men.json?v=5"), J("parks.json?v=3"), fetch("men.bin?v=5").then((r) => { if (!r.ok) throw new Error("men.bin " + r.status); return r.blob(); })]);
-    PARKS = p.parks; if (q.get("game") in GAMES) game = q.get("game"); usePark(q.get("park") || mem.get("park", ""));
+    PARKS = p.parks; if (q.get("game") in GAMES && par.games[q.get("game")]) game = q.get("game"); usePark(q.get("park") || mem.get("park", ""));
     SHEET = new Uint8Array(await new Response(b.stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()); ART = a;
   })();
   // the kept team is up right away; its men are looked up again after three days
