@@ -6,6 +6,7 @@
    Change the words here AND in those footers (search docs/ for data-unofficial). Check: node tools/disclaimer-check.mjs */
 (function () {
   var me = document.currentScript, root = me ? me.src.replace(/assets\/disclaimer\.js.*$/, '') : '/';
+  if (!window.__sbParty) { var pl = document.createElement('script'); pl.src = root + 'assets/party-live.js?v=1'; document.head.appendChild(pl); }   // 🎄 the rip party LIVE strip (only while it's on)
   function put() {
     if (window.parent !== window) return;   // inside the kit's side panel or another page's frame: the outer page says it
     if (!document.getElementById('sbk-bar') && !document.getElementById('sbk-unofficial-top') && !document.querySelector('.unoff-top')) {

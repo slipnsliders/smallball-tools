@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎄 **The Christmas Rip Party on every page (website):** while the party is on, a LIVE NOW strip at the top of every page takes you to your free packs, the stream and the cards up for grabs. The top menu has a new Collector Cards group under Community.
 - 🙋 Collector Cards: when another owner pulls one of your players, the Rip page asks if you want his card and shows who has him, so you can ask for a trade. And when you pull somebody else's player, tap 🤝 **Offer him to his owner** on the card: he goes up for trade and his owner gets a message from you with a link to make an offer.
 - 📋 Card admin page (smallball.club/cards/fixes/): a live text log and a sortable, searchable master list of every Collector Card ever made, with a sheet download.
 - 🚨 **Stream-down alerts for SBSN:** when the Twitch stream drops or On Air freezes, the person running it gets a buzz through SB Alerts, and another when it's back.
