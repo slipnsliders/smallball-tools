@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.370.1
+// @version      1.371.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -546,7 +546,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.370.1";   // filled in by the build
+  const KIT_VERSION = "1.371.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -1741,6 +1741,22 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
       #sbx-lb-ctl .seg button.on { background: #1d4ed8; color: #fff; }
       #sbx-lb-ctl .pill { font: inherit; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(239,68,68,.6); background: rgba(239,68,68,.12); color: inherit; cursor: pointer; }
       #livebar.sbx-lb-hide { display: none !important; }
+      #msgbar .mb-row.sbx-gb-gone, #msgbar.sbx-gb-quiet { display: none !important; }
+      #sbx-gbar { max-width: 1088px; width: 100%; margin: 8px auto 0; display: flex; flex-direction: column; gap: 4px; }
+      #sbx-gbar .sbx-gb-ln { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 4px 0 12px; border-radius: 12px; color: #fff; background: linear-gradient(120deg,#0f1b3d,#1b2b52); font: 600 14px/1.2 "IBM Plex Sans",system-ui,sans-serif; }
+      #sbx-gbar .sbx-gb-t { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 6px; }
+      #sbx-gbar .sbx-gb-t b { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #sbx-gbar .sbx-gb-t b.sbx-gb-a { flex-shrink: .1; max-width: 60%; }
+      #sbx-gbar .sbx-gb-t span { flex: none; opacity: .75; font-weight: 400; }
+      @media (max-width:640px) { #sbx-gbar .sbx-gb-t .sbx-gb-i { display: none; } }
+      #sbx-gbar .sbx-gb-go { flex: none; background: #fff; color: #cc0000; border-radius: 999px; padding: 6px 12px; font: italic 400 14px/1 Impact,"Anton",sans-serif; text-decoration: none; white-space: nowrap; }
+      #sbx-gbar .sbx-gb-go:hover { background: #cc0000; color: #fff; }
+      #sbx-gbar .sbx-gb-x { flex: none; width: 36px; height: 36px; padding: 0; margin: 0; border: 0; background: none; color: inherit; font: 400 22px/1 system-ui,sans-serif; cursor: pointer; }
+      #sbx-gbar .sbx-gb-ft { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12px; }
+      #sbx-gbar .sbx-gb-ft button { font: inherit; font-weight: 700; padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(127,127,127,.4); background: transparent; color: inherit; cursor: pointer; }
+      #sbx-gbar .sbx-gb-ft button.on { background: #1d4ed8; color: #fff; }
+      #sbx-gbar .sbx-gb-ft .sbx-gb-pill { font-weight: 800; border-color: rgba(239,68,68,.6); background: rgba(239,68,68,.12); }
+      #sbx-gbar .sbx-gb-ft .sbx-gb-x { width: 32px; height: 32px; padding: 0; border: 0; font-size: 22px; }
       #livebar.sbx-lb-row { flex-direction: row !important; flex-wrap: nowrap !important; overflow-x: auto; gap: 8px; scrollbar-width:auto; padding-bottom: 4px; }
       #livebar.sbx-lb-row .lb-row { flex: 0 0 auto !important; width: auto !important; max-width: 440px; gap: 8px; }
       #livebar.sbx-lb-row .lb-row .lb-game { white-space: nowrap; display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; font-size: 15px; }
@@ -3410,6 +3426,90 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // Live games bar (the site's own #livebar): keep it as the site stacks it, line the games up in one
   // row that scrolls sideways, or fold it away behind a "● N live" button. The choice is remembered.
   const LB_KEY = "sbx-livebar";
+  // ⚾ Game alerts (Slip, Dec 24): SmallBall's msgbar.js shows "X are playing your Y (BigLeague)." as a tall navy banner in
+  // #msgbar, one after another for 20 seconds each. The kit takes only those (tag SB-Server + "playing your"), presses the
+  // banner's own × (SmallBall remembers it as seen, in this browser) and shows them its way: one slim line, or one pill
+  // when there are several. Every other message (Commish, For you, SB-Server news, sales, notes) is left alone.
+  // localStorage sbx-gbar = slim (start) | pill | off | big (SmallBall's own). Waiting games live in sessionStorage sbx-gb.
+  const GB_KEY = "sbx-gbar", GB_SLIM = 20000, GB_KEEP = 30 * 60000;
+  const GB_RE = /^(.+?) (?:is|are) playing your (.+?)(?:\s*\((BigLeague|ProLeague|Exhibition)\))?[.!]?$/i;
+  const GB = { list: null, open: false, extra: 0, key: "", t: 0, mo: null, host: null, last: 0 };
+  const gbMode = () => { let m = ""; try { m = localStorage.getItem(GB_KEY); } catch (_) {} return ["pill", "off", "big"].includes(m) ? m : "slim"; };
+  function gbList() {
+    if (!GB.list) { try { GB.list = JSON.parse(sessionStorage.getItem("sbx-gb") || "[]"); } catch (_) {} if (!Array.isArray(GB.list)) GB.list = []; }
+    return GB.list;
+  }
+  const gbSave = (l) => { GB.list = l; try { sessionStorage.setItem("sbx-gb", JSON.stringify(l)); } catch (_) {} };
+  function gbSetMode(m) { try { localStorage.setItem(GB_KEY, m); } catch (_) {} if (m === "off" || m === "big") gbSave([]); GB.open = false; gbScan(); gbDraw(); }
+  function gbScan() {
+    const bar = document.getElementById("msgbar"), mode = gbMode(); if (!bar) return;
+    const row = bar.querySelector("#mb-msg .mb-row:not(.sbx-gb-gone)"), go = row && row.querySelector("a.mb-go"), x = row && row.querySelector(".mb-x");
+    const m = mode !== "big" && x && row.querySelector(".mb-tag.srv") && GB_RE.exec((row.querySelector(".mb-text")?.textContent || "").replace(/^\s*⚾\uFE0F?\s*/, "").trim());
+    if (m) {
+      const url = go ? go.getAttribute("href") || "" : "", id = (/[?&](?:watch|game)=(\d+)/.exec(url) || [])[1] || "";
+      row.classList.add("sbx-gb-gone");
+      if (mode !== "off") {
+        const l = gbList().filter((g) => !(id && g.id === id));
+        l.push({ id, url: /^[/#](?!\/)/.test(url) ? url : "", a: m[1], b: m[2], k: m[3] || "", at: Date.now() });
+        gbSave(l.slice(-20)); GB.last = Date.now();
+        clearTimeout(GB.t); GB.t = setTimeout(gbDraw, 700);   // the next banner comes 0.4 s later: wait for it, so several go straight to the pill
+      }
+      x.click();
+    }
+    const quiet = !!bar.querySelector(".mb-row") && !bar.querySelector(".mb-row:not(.sbx-gb-gone)");
+    if (bar.classList.contains("sbx-gb-quiet") !== quiet) bar.classList.toggle("sbx-gb-quiet", quiet);
+  }
+  function gbDraw() {
+    clearTimeout(GB.t);
+    const now = Date.now(), mode = gbMode(), bar = document.getElementById("livebar"), old = document.getElementById("sbx-gbar");
+    if (now - GB.last < 650) { GB.t = setTimeout(gbDraw, 700); return; }
+    const inBar = new Set(bar ? [...bar.querySelectorAll('.lb-row')].map((r) => r.dataset.game || (/[?&]watch=(\d+)/.exec(r.getAttribute("href") || "") || [])[1]).filter(Boolean) : []);
+    const folded = !!bar && !bar.hidden && bar.classList.contains("sbx-lb-hide");
+    let l = gbList().filter((g) => now - g.at < (g.keep || GB.open || mode === "pill" ? GB_KEEP : GB_SLIM));
+    if (bar && !bar.hidden && !folded) l = l.filter((g) => !inBar.has(g.id));   // its score is already showing in the live games bar
+    if (l.length > 1 || mode === "pill") l.forEach((g) => { g.keep = 1; });
+    // the pointer is on a line: don't take it away
+    if (old && l.length < gbList().length && matchMedia("(hover:hover)").matches && old.matches(":hover") && !GB.closing) { GB.t = setTimeout(gbDraw, 2000); return; }
+    gbSave(l);
+    if (!l.length) GB.open = false;
+    const asPill = !GB.open && l.length > 0 && (mode === "pill" || l.length > 1), shared = asPill && folded && on("livebar") && !!document.querySelector("#sbx-lb-ctl .pill");
+    const extra = shared ? l.filter((g) => !inBar.has(g.id)).length : 0;
+    if (extra !== GB.extra) { GB.extra = extra; if (on("livebar")) mountLiveCtl(); }
+    if (l.length) GB.t = setTimeout(gbDraw, Math.max(500, Math.min(...l.map((g) => g.at + (g.keep || GB.open ? GB_KEEP : GB_SLIM))) - now + 50));
+    if (!l.length || shared || !bar) { old?.remove(); GB.key = ""; return; }
+    const line = (g, i) => `<div class="sbx-gb-ln"><span class="sbx-gb-t" title="${esc(g.a + " vs " + g.b + (g.k ? " · " + g.k : ""))}"><span class="sbx-gb-i">⚾</span><b class="sbx-gb-a">${esc(g.a)}</b><span>vs</span><b>${esc(g.b)}</b></span>${g.url ? `<a class="sbx-gb-go" data-gb="go" data-i="${i}" href="${esc(g.url)}">Watch ›</a>` : ""}<button type="button" class="sbx-gb-x" data-gb="x" data-i="${i}" aria-label="Close" title="Close">×</button></div>`;
+    const seg = (v, t, d) => `<button type="button" data-gb="mode" data-m="${v}" class="${mode === v ? "on" : ""}" title="${d}">${t}</button>`;
+    const html = asPill
+      ? `<div class="sbx-gb-ft"><button type="button" class="sbx-gb-pill" data-gb="open" title="Show the games your clubs were just drawn into">⚾ ${l.length} new game${l.length === 1 ? "" : "s"} · show</button><button type="button" class="sbx-gb-x" data-gb="clear" aria-label="Close" title="Close">×</button></div>`
+      : l.map(line).join("") + (GB.open ? `<div class="sbx-gb-ft"><span>Game alerts</span>${seg("slim", "Slim", "One slim line, a pill when there are several")}${seg("pill", "Pill", "Always just the small pill")}${seg("off", "Off", "No game alerts here at all (⚙ Settings, Options brings them back)")}<button type="button" data-gb="fold">Fold ▴</button><button type="button" data-gb="clear">Clear</button></div>` : "");
+    let el = old;
+    if (!el || el.parentNode !== bar.parentNode) {
+      el?.remove(); GB.key = "";
+      el = document.createElement("div"); el.id = "sbx-gbar"; el.setAttribute("role", "status");
+      bar.parentNode.insertBefore(el, document.getElementById("sbx-lb-ctl") || bar);
+      el.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-gb]"); if (!b) return;
+        const d = b.dataset.gb, drop = () => gbSave(gbList().filter((g, i) => i !== Number(b.dataset.i)));
+        if (d === "go") { setTimeout(() => { drop(); gbNow(); }, 0); return; }   // after the browser has followed the link
+        if (d === "mode") { gbSetMode(b.dataset.m); return; }
+        if (d === "x") drop(); else if (d === "clear") gbSave([]); else GB.open = d === "open";
+        gbNow();
+      });
+    }
+    if (GB.key !== html) { GB.key = html; el.innerHTML = html; }
+  }
+  const gbNow = () => { GB.closing = true; try { gbDraw(); } finally { GB.closing = false; } };
+  function mountGb() {
+    const bar = document.getElementById("livebar"), host = bar && bar.parentNode;
+    if (!host) return;
+    const sig = bar.hidden + "|" + bar.classList.contains("sbx-lb-hide") + "|" + bar.querySelectorAll(".lb-row").length;
+    if (GB.sig !== sig) { GB.sig = sig; if (gbList().length) gbDraw(); }   // the live games bar came, went or folded: one pill, not two
+    if (GB.host === host) return;
+    GB.host = host; GB.mo?.disconnect();
+    GB.mo = new MutationObserver(() => { try { gbScan(); } catch (_) {} });
+    GB.mo.observe(host, { childList: true, subtree: true });
+    gbScan(); if (gbList().length) gbDraw();
+  }
   function mountLiveCtl() {
     const bar = document.getElementById("livebar");
     let ctl = document.getElementById("sbx-lb-ctl");
@@ -3426,15 +3526,16 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
       ctl.addEventListener("click", (e) => {
         const b = e.target.closest("button[data-lb]"); if (!b) return;
         try { localStorage.setItem(LB_KEY, b.dataset.lb); } catch (_) {}
-        ctl.dataset.k = ""; mountLiveCtl();
+        if (b.classList.contains("pill") && gbList().length) GB.open = true;
+        ctl.dataset.k = ""; mountLiveCtl(); if (gbList().length) gbNow();
       });
     }
-    const k = mode + "|" + n;
+    const nw = mode === "hide" ? GB.extra : 0, k = mode + "|" + n + "|" + nw;
     if (ctl.dataset.k === k) return;
     ctl.dataset.k = k;
     const seg = (v, label) => `<button type="button" data-lb="${v}" class="${mode === v ? "on" : ""}">${label}</button>`;
     ctl.innerHTML = mode === "hide"
-      ? `<button type="button" data-lb="${MOBILE ? "row" : "stack"}" class="pill" title="Show the live games"><i></i>${n} live game${n === 1 ? "" : "s"} · show</button>`
+      ? `<button type="button" data-lb="${MOBILE ? "row" : "stack"}" class="pill" title="Show the live games"><i></i>${n} live game${n === 1 ? "" : "s"}${nw ? ` + ${nw} new` : ""} · show</button>`
       : `<span class="lbl"><i></i>Live</span><span class="seg">${seg("stack", "Stack")}${seg("row", "Row")}${seg("hide", "Hide")}</span>`;
   }
 
@@ -4439,8 +4540,9 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     }).join("");
     // Options that already exist elsewhere in the kit, gathered here
     const ao = alertOpt(), atm = atMode(), ats = atSide();
-    const opts = match("time zone eastern times clock alerts pop-ups desktop chime sound asst trainer trainers assistant ta mode notes compare gains") ? '<section id="ss-options"><h3>🎛️ Options</h3><p>Finer settings for features above. These save as you change them.</p>' +
+    const opts = match("game alerts banner banners sb-server commish playing your slim pill time zone eastern times clock alerts pop-ups desktop chime sound asst trainer trainers assistant ta mode notes compare gains") ? '<section id="ss-options"><h3>🎛️ Options</h3><p>Finer settings for features above. These save as you change them.</p>' +
       '<div class="s-row"><b style="min-width:140px">🔔 Alerts</b><label><input type="checkbox" data-o="pop"' + (ao.pop ? " checked" : "") + "> Desktop pop-ups</label><label><input type=\"checkbox\" data-o=\"sound\"" + (ao.sound ? " checked" : "") + "> Chime with new alerts</label></div>" +
+      '<div class="s-row"><b style="min-width:140px">⚾ Game alerts</b><label>When someone plays your club, show <select data-gbar>' + [["slim", "one slim line, a pill for several"], ["pill", "just the pill"], ["off", "nothing"], ["big", "SmallBall’s big banner"]].map(([v, l]) => '<option value="' + v + '"' + (gbMode() === v ? " selected" : "") + ">" + l + "</option>").join("") + '</select></label><span class="muted">News from the Commish always shows in full.</span></div>' +
       '<div class="s-row"><b style="min-width:140px">🕐 Times</b><label>Show tournament, Hill and SBSN times in <select data-tz>' + TZ_LIST.map(([v, l]) => '<option value="' + v + '"' + (tzPick() === v ? " selected" : "") + ">" + esc(l) + "</option>").join("") + '</select></label><span class="muted">Eastern shows your own time beside it when you aren\'t on Eastern.</span></div>' +
       '<div class="s-row"><b style="min-width:140px">🧰 Trainer’s Assistant</b><label>Live board starts in <select data-atm><option value="plan"' + (atm === "plan" ? " selected" : "") + '>🎯 Compare to plan</option><option value="gains"' + (atm === "gains" ? " selected" : "") + '>📈 Just track gains</option></select></label><label><input type="checkbox" data-atn' + (ats.n ? " checked" : "") + "> 📝 Training notes open beside the trainer</label><label><input type=\"checkbox\" data-atr" + (atRestFirst() ? " checked" : "") + "> 😴 Start each practice with everyone in the rest area</label></div></section>" : "";
     const clubs = !q || match("clubs tabs dashboard order") ? '<section id="ss-clubs"><h3>⭐ Your clubs</h3><p>The clubs in your tabs and dashboard (as many as you like), in this order. Saves as you change it.</p><div data-clubs>' + setClubsHtml() + "</div></section>" : "";
@@ -4518,6 +4620,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     }));
     el.querySelectorAll("[data-pal]").forEach((b) => (b.onclick = () => { const p = palGet(), k = b.dataset.pal; p.preset = palCl(k) ? "classic" : k; if (palCl(k)) try { localStorage.setItem("sb.theme", k === "classicnight" ? "dark" : "light"); document.querySelector('.theme-switch [data-theme-set="' + (k === "classicnight" ? "dark" : "light") + '"]')?.click(); } catch (_) {} if (p.preset === "custom" && !p.c) p.c = Object.assign({}, PALETTES.midnight); palSet(p); paintSettings(); }));
     el.querySelectorAll("[data-palc]").forEach((i) => (i.oninput = () => { const p = palGet(); p.c = Object.assign({}, PALETTES.midnight, p.c || {}); p.c[i.dataset.palc] = i.value; p.preset = "custom"; palSet(p); }));
+    const gbs = el.querySelector("[data-gbar]"); if (gbs) gbs.onchange = () => gbSetMode(gbs.value);
     const tzs = el.querySelector("[data-tz]"); if (tzs) tzs.onchange = () => { try { if (tzs.value) localStorage.setItem(TZ_KEY, tzs.value); else localStorage.removeItem(TZ_KEY); } catch (_) {} };
     el.querySelectorAll("[data-cbset]").forEach((c) => (c.onchange = () => { const k = c.dataset.cbset; try { localStorage.setItem(k === "look" ? CB_LOOK : k === "fmt" ? CB_FMT : k === "logloc" ? CB_LOG : CB_TINT, k === "tint" ? (c.checked ? "1" : "0") : c.value); } catch (_) {} try { cbLookApply(); if (k === "logloc") cbLogApply(); atRedraw(); if (cbHost()) cbDraw(); } catch (_) {} }));
     const sm = el.querySelector("[data-atm]"); if (sm) sm.onchange = () => { try { localStorage.setItem(AT_MODE, sm.value); } catch (_) {} };
@@ -4586,6 +4689,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.371.0", d: "Dec 24", k: "small", items: ["⚾ <b>Slimmer game alerts:</b> SmallBall's big \"SB-Server … are playing your …\" banners are now one slim line with the matchup, Watch and ×. Several at once fold into one pill (it joins the live games pill when that's showing). Tap it to see them all.", "⚾ <b>Your pick:</b> open the pill for Slim, Pill or Off, or find ⚾ Game alerts in ⚙ Settings → 🎛️ Options, which can also bring back SmallBall's big banner. Everything else SmallBall and the Commish send still shows in full."] },
     { v: "1.370.1", d: "Dec 24", k: "small", items: ["⚾ <b>The SBMLB chip counts teams now:</b> the red number is how many of your Lockout League teams have a game you can play right now, not how many games are left. A team with 3 starts left counts once. Tap the chip to see each team's starts.", "⚾ <b>Cards fold when you press ▶ Play:</b> starting a game from the SBMLB card (or a Hill, Farm or tournament card) folds the card back to its chip, so it doesn't cover the next page. Tap the chip to open it again."] },
     { v: "1.370.0", d: "Dec 24", k: "small", items: ["⏩ <b>Five speed buttons in the Deluxe Trainer, right above FF:</b> 1×, 2×, 3×, 4× and 5×. One tap picks the speed, and the one that's on is lit. A player's idea!", "⏩ <b>4× is new</b> and takes the place of 1.5×. FF works with every speed. Faster only uses your TP sooner, and when SmallBall's training limit holds it back, the speed you're really getting shows under AutoTrain. The Standard Trainer's ⏩ button has the same five speeds."], mob: ["⏩ <b>Trainer speeds are now 1×, 2×, 3×, 4× and 5×.</b> 4× is new and takes the place of 1.5×. A player's idea!", "⏩ <b>On an iPad</b> the Deluxe Trainer has all five as buttons right above FF. On a phone, tap ⏩ to step through them."] },
     { v: "1.369.0", d: "Dec 24", k: "small", items: ["🎁 <b>Feedback earns a mini pack of cards.</b> Send a sentence or two with 📝 Feedback and a 4-card mini pack is yours, one a day. It's only for owners who opt in to Collector Cards: you're asked once after you send, and No thanks is remembered."] },
@@ -6201,7 +6305,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     popLite({ id: "sbx-sv-line", ms: 14000, art: '<span style="font-size:26px;line-height:1">💾</span>', t: k === "look" ? "Switches and look are reset" : "Your kit is back", s: k === "look" ? "Your clubs, notes and plans are all here." : at ? "Saved " + svWhen(at).replace(/^[TY](?=oday|ester)/, (c) => c.toLowerCase()) + "." : "Everything is where you left it.", b: k === "look" ? "Undo" : "See saves", go: () => openBackup() });
   }
   // ↺ "Switches and look": only how the kit looks and what is on. Clubs, notes, lineups, plans, logos, skins and sign-ins stay.
-  const SV_LOOK = /^sbx-(features|palette|pal-2005|starstyle|starcolor|pops|y05|y05-off|tabs-min|menus2|dash-collapsed|card-min|card-open|chips|squad-view|squad-prev|sq-num|sq-ro|sq-rng|sb-rng|wing-style|wing-scope|cast-(fold|place|pos|tab)|at-(focus|mode|place|pos|rails|restfirst|selpl|selpos|side|sort|tb|view|weak)|cb-(look|stfmt|tint|logloc)|dt-(size|sort|skin|heat|pies|roomy|icons|board|board-tab|pen|cages|cagetag|live|chime|darkelf|0rest|restall|direct-off)|st-board-tab|st-pcard-off|stpp-set|stpp-fs|bstop|bstop-fold|bonly|easy|wspd|wspot|wspot-on|livebar|livebar-m2|mdock-open|mcast-more|mcpan-off|trnzoom|batboard-z|bzoom|fit|nofs|tz|games-mode|games-open|my-view|mine-corner|chat-field|ch-corner|unis|onetab|tix-view|allclubs-sort|skins-off|bgtrain|keeprest|pinall)$/;
+  const SV_LOOK = /^sbx-(features|palette|pal-2005|starstyle|starcolor|pops|y05|y05-off|tabs-min|menus2|dash-collapsed|card-min|card-open|chips|squad-view|squad-prev|sq-num|sq-ro|sq-rng|sb-rng|wing-style|wing-scope|cast-(fold|place|pos|tab)|at-(focus|mode|place|pos|rails|restfirst|selpl|selpos|side|sort|tb|view|weak)|cb-(look|stfmt|tint|logloc)|dt-(size|sort|skin|heat|pies|roomy|icons|board|board-tab|pen|cages|cagetag|live|chime|darkelf|0rest|restall|direct-off)|st-board-tab|st-pcard-off|stpp-set|stpp-fs|bstop|bstop-fold|bonly|easy|wspd|wspot|wspot-on|livebar|livebar-m2|gbar|mdock-open|mcast-more|mcpan-off|trnzoom|batboard-z|bzoom|fit|nofs|tz|games-mode|games-open|my-view|mine-corner|chat-field|ch-corner|unis|onetab|tix-view|allclubs-sort|skins-off|bgtrain|keeprest|pinall)$/;
   async function svReset(all) {
     if (!(await svTake(all ? "before a fresh start" : "before a reset"))) return false;
     if (all && hasChromeStorage) await new Promise((res) => { try { chrome.storage.local.remove(EXT_KEYS, res); } catch (_) { res(); } });
@@ -28521,6 +28625,7 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
       safe(mountSuspects);
       if (on("games")) safe(mountGamesFold);
       if (on("livebar")) safe(mountLiveCtl);
+      safe(mountGb);
       safe(mountSquad);
       safe(phoneTables);
       if (MOBILE) { safe(hideMobileNote); safe(mountMenu); safe(mountTrnHead); safe(mountStf); safe(mountStHdr); safe(mountStz); safe(teamSections); safe(seasonSections); safe(mountTbar); safe(dlgClose); }
