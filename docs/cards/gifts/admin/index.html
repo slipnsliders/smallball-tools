@@ -56,7 +56,7 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
       say(''); paint();
     }).catch(function (e) { say(e.message || 'Could not load.', 1); });
   }
-  function left() { return tix.filter(function (t) { return !cards.some(function (c) { return c.tid === String(t.id); }); }); }
+  function left() { return tix.filter(function (t) { return !cards.some(function (c) { return !c.kept && c.tid === String(t.id); }); }); }
   function hold(t) { return !!(rec[t.id] || {}).hold; }
   function vcall(o) { o.key = $('k').value.trim(); return fetch(API.replace('/cards/fix', '/vault'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }).then(function (r) { return r.json(); }).then(function (o) { if (!o.ok) throw new Error(o.error || 'That did not work.'); rec = o.rec || {}; }); }
   function isDT(t) { return /deluxe/i.test(t.label); }
@@ -102,7 +102,7 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
       D.map(function (t, i) { return '<div class="tk"><b>' + esc(t.label) + '</b> <span class="muted">from ' + esc(t.owner || t.team) + '</span> <button class="btn s" data-h="' + esc(t.id) + '">' + (hold(t) ? (isDT(t) ? '↩ Stop saving' : '🎲 Put back in the draw') : '🌱 Save for a new owner') + '</button><br>' + (hold(t) ? '🌱 Saved for a new owner. ' : '') + '<input list="own" id="d' + i + '" placeholder="Owner name or club ID"> <button class="btn s" data-d="' + i + '">Check</button> <span id="s' + i + '"></span></div>'; }).join('');
     $('sug').innerHTML = '<h2>💬 Suggested for a Deluxe Trainer</h2>' + (sugs.length ? sugs.map(function (r) { return '<div class="tk"><b>' + esc(r.name) + '</b>: “' + esc(r.what) + '”' + (r.who ? ' <span class="muted">from ' + esc(r.who) + '</span>' : '') + ' <button class="btn s" data-s="' + esc(r.id) + '">✓ Done</button></div>'; }).join('') : '<p class="muted">None yet.</p>');
     var G = cards.filter(function (c) { return c.src === 'xmas'; });
-    $('done').innerHTML = '<h2>✓ Cards given</h2>' + (G.length ? G.map(function (c) { return '<div class="tk"><b>' + esc(c.what) + '</b> → ' + esc(who(c.club, '')) + ' <span class="muted">' + esc(c.why) + ' · from ' + esc(c.by) + ' · ' + (c.red ? 'redeemed, see your send list' : c.got ? 'in their binder' : 'waiting for them to sign in') + '</span>' + (c.red ? '' : ' <button class="btn s" data-x="' + esc(c.id) + '">Take back</button>') + '</div>'; }).join('') : '<p class="muted">None yet.</p>');
+    $('done').innerHTML = '<h2>✓ Cards given</h2>' + (G.length ? G.map(function (c) { return '<div class="tk"><b>' + esc(c.what) + '</b> → ' + esc(who(c.club, '')) + ' <span class="muted">' + esc(c.why) + ' · from ' + esc(c.by) + ' · ' + (c.kept ? 'they left it in the Vault for someone else' : c.red ? 'redeemed, see the <a href="../../../vault/admin/">payout manager</a>' : c.got ? 'in their binder' : 'waiting for them to sign in') + '</span>' + (c.red ? '' : ' <button class="btn s" data-x="' + esc(c.id) + '">Take back</button>') + '</div>'; }).join('') : '<p class="muted">None yet.</p>');
     var on = function (i, f) { if ($(i)) $(i).onclick = f; };
     on('dr', function () { this.disabled = true; drawAll().then(paint); }); on('re', drawAll); on('no', function () { picks = null; say(''); paint(); }); on('ok', giveAll);
     document.querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { var i = b.dataset.d, f = find($('d' + i).value), s = $('s' + i);

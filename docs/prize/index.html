@@ -1,0 +1,109 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%81%3C/text%3E%3C/svg%3E">
+<title>🎁 Your SmallBall prize</title><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta property="og:title" content="🎁 You won a SmallBall prize!"><meta property="og:description" content="Open the Prize Vault to see what's inside. Send it to any of your clubs, or keep it in the Vault for another winner."><meta property="og:image" content="https://smallball.club/prize/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<!-- 🎁 The prize link (Benton, Dec 24, 2026). The private code is the part after #, so it never reaches a server log or a link preview.
+     Bot POST /prize { c, do: 'see' | 'take', to | vault } (discord-bot/worker.js prizeRoute). Slip makes the links in vault/admin/, and
+     sends every real ticket by hand. ?peek=1 = Slip's own look: nothing is counted as opened and the buttons are off. -->
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e1b33;--panel:#15264a;--edge:#2a3c66;--ink:#f4ebd9;--muted:#b6c1d8;--gold:#f2b705;--cream:#f4ebd9;--navy:#0e1b33}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(circle at 50% 300px,#1d3566 0,#0e1b33 620px) no-repeat var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--gold)}button,input{font:inherit}button{cursor:pointer}
+main{max-width:620px;margin:0 auto;padding:26px 16px 50px;text-align:center}
+h1{margin:0 0 6px}.lead{margin:0 auto 18px;color:var(--muted);max-width:30em}.lead b{color:var(--ink)}
+/* the Vault door */
+.vault{position:relative;width:min(330px,82vw);aspect-ratio:1;margin:14px auto 6px;perspective:1100px;border:0;background:none;padding:0;display:block;color:inherit}
+.hole{position:absolute;inset:5%;border-radius:50%;background:radial-gradient(circle,#ffe9a8 0,#f2b705 34%,#6b4a00 78%,#241900 100%);box-shadow:0 0 0 14px #46546f,0 0 0 18px #24304a,0 18px 40px rgba(0,0,0,.5)}
+.door{position:absolute;inset:3%;border-radius:50%;background:radial-gradient(circle at 34% 28%,#eef2f8 0,#a9b5c9 30%,#66748f 68%,#3d4860 100%);box-shadow:inset 0 0 0 10px #55627d,inset 0 0 0 13px #cdd6e4,inset 0 0 26px rgba(0,0,0,.45);transform-origin:2% 50%;transition:transform 1.1s .75s cubic-bezier(.5,0,.2,1),opacity .4s 1.5s;backface-visibility:hidden}
+.bolt{position:absolute;left:50%;top:50%;width:5.5%;height:5.5%;margin:-2.75%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#7a879f 60%,#4b566d)}
+.wheel{position:absolute;inset:27%;transition:transform .9s cubic-bezier(.4,0,.2,1)}
+.go-in .wheel{transform:rotate(270deg)}.go-in .door{transform:rotateY(-108deg);opacity:0}
+.vault:focus-visible{outline:4px solid var(--gold);outline-offset:20px;border-radius:50%}
+.tap{font-weight:700;font-size:19px;color:var(--gold);margin:26px 0 0}
+/* the ticket */
+.ticket{position:relative;margin:8px auto 24px;max-width:520px;background:var(--cream);color:var(--navy);border-radius:14px;padding:22px 30px 20px;box-shadow:0 14px 34px rgba(0,0,0,.45);
+  -webkit-mask:radial-gradient(circle 15px at 0 50%,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 15px at 100% 50%,transparent 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 15px at 0 50%,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 15px at 100% 50%,transparent 98%,#000) right/51% 100% no-repeat}
+.ticket::before{content:"";position:absolute;inset:9px;border:2px dashed #c9a24a;border-radius:9px;pointer-events:none}
+.ticket .why{font-weight:800;color:#a50d26;font-size:16px}
+.ticket .what{font:400 clamp(28px,7.4vw,42px)/1.08 "Alfa Slab One",Rockwell,Georgia,serif;margin:6px 0 8px;overflow-wrap:anywhere}
+.ticket p{margin:3px 0;font-size:16px}.ticket .by{color:#5a4a1c;font-weight:600}
+.pop{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}@keyframes pop{from{transform:scale(.6);opacity:0}}
+/* the choices */
+.ask{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:18px;text-align:left;margin:0 0 14px}
+.ask h2{margin:0 0 4px;font-size:22px}.ask p{margin:0 0 12px;color:var(--muted)}
+.big{display:block;width:100%;min-height:52px;padding:10px 18px;border-radius:999px;border:0;font-weight:700;font-size:18px;overflow-wrap:anywhere}
+.one-alt.big{color:var(--ink)}
+.rowf{display:flex;gap:8px}.rowf input{flex:1;padding:11px 14px;border-radius:12px;border:2px solid var(--edge);background:var(--bg);color:var(--ink);font-size:17px}
+.rowf .big{width:auto;flex:none}
+.hits{display:grid;gap:6px;margin-top:8px}.hits button{display:flex;justify-content:space-between;gap:10px;text-align:left;background:var(--bg);border:1px solid var(--edge);border-radius:10px;padding:10px 12px;color:var(--ink)}.hits button:hover{border-color:var(--gold)}.hits small{color:var(--muted);white-space:nowrap;font-size:15px}
+.sure{border-color:var(--gold);text-align:center}.sure h2{margin-bottom:12px}.sure .big+.big{margin-top:10px}
+.done{text-align:center}.done h2{font-size:26px}.err{color:#ffb4b4;font-weight:600;min-height:1.5em;margin:6px 0}
+.small{font-size:15px;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){.wheel,.door{transition:none}.pop{animation:none}}
+</style><script src="../assets/sitebar.js?v=20261223k" defer></script><link rel="stylesheet" href="../assets/one-style.css?v=1">
+</head><body><main id="app" aria-live="polite"><p class="lead">Finding your prize…</p></main>
+<noscript><p style="text-align:center">This page needs JavaScript to open your prize.</p></noscript>
+<script>
+(function () {
+  var BOT = 'https://smallball-bot.bamafan425.workers.dev/prize', app = document.getElementById('app'), P = null, CLUBS = null, sent = false;
+  var code = location.hash.slice(1).trim().toLowerCase(), peek = /[?&]peek=1/.test(location.search);
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var $ = function (i) { return document.getElementById(i); };
+  var day = function (t) { return new Date(t).toLocaleDateString([], { month: 'long', day: 'numeric' }); };
+  function post(o) { o.c = code; if (peek) o.peek = 1; return fetch(BOT, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }).then(function (r) { return r.json(); }); }
+  function clubs() { return CLUBS ? Promise.resolve(CLUBS) : fetch('../owners/owners.json').then(function (r) { return r.json(); }).then(function (o) { CLUBS = []; (o.owners || []).forEach(function (w) { (w.teams || []).forEach(function (t) { CLUBS.push({ id: String(t.id), n: t.n, o: w.n }); }); }); return CLUBS; }).catch(function () { return []; }); }
+  function nameOf(id) { if (String(id) === String(P.club)) return P.clubName || 'Club #' + id; var c = (CLUBS || []).find(function (x) { return x.id === String(id); }); return c ? c.n : ''; }
+  function full(id) { var n = nameOf(id); return n && n !== 'Club #' + id ? n + ' (#' + id + ')' : 'club #' + id; }
+  function bad(t, again) { app.innerHTML = '<h1>🏦 Prize Vault</h1><p class="lead">' + esc(t) + '</p>' + (again ? '<button class="big one-main" id="re">Try again</button>' : '<p><a href="https://discord.gg/TyuPzcR5mR">Find Slip on Discord</a></p>'); if (again) $('re').onclick = load; }
+  function load() {
+    if (!code) return bad('This is where winners open their prizes. Your prize link has a code at the end, so check that you copied all of it.');
+    app.innerHTML = '<p class="lead">Finding your prize…</p>';
+    post({ do: 'see' }).then(function (o) { if (!o.ok) return bad(o.error || 'That didn\'t work.', !o.gone); P = o.prize; var seen; try { seen = localStorage.getItem('sb-prize-' + code.slice(0, 8)); } catch (e) { } P.red || seen ? clubs().then(function () { main(); }) : door(); })
+      .catch(function () { bad('The Vault can\'t be reached right now. Your prize is safe.', 1); });
+  }
+  function door() {
+    var bolts = ''; for (var i = 0; i < 12; i++) bolts += '<i class="bolt" style="transform:rotate(' + i * 30 + 'deg) translateY(-770%)"></i>';
+    app.innerHTML = '<h1>You won a prize!</h1><p class="lead"><b>' + esc(P.clubName || 'Club #' + P.club) + '</b>, there\'s something in the Prize Vault with your name on it.</p>' +
+      '<button class="vault" id="v" type="button" aria-label="Open the Vault"><span class="hole"></span><span class="door">' + bolts +
+      '<svg class="wheel" viewBox="0 0 100 100" aria-hidden="true"><g stroke="#8a1226" stroke-width="9" stroke-linecap="round"><path d="M50 6V94M12 28 88 72M12 72 88 28"/></g><circle cx="50" cy="50" r="31" fill="none" stroke="#c8102e" stroke-width="8"/><circle cx="50" cy="50" r="13" fill="#f2b705" stroke="#8a6400" stroke-width="3"/></svg></span></button>' +
+      '<p class="tap">Tap the Vault to open it</p>';
+    $('v').onclick = function () { $('v').disabled = true; $('v').classList.add('go-in'); try { localStorage.setItem('sb-prize-' + code.slice(0, 8), '1'); } catch (e) { }
+      var quick = matchMedia('(prefers-reduced-motion:reduce)').matches; Promise.all([clubs(), new Promise(function (r) { setTimeout(r, quick ? 0 : 1650); })]).then(function () { main(1); }); };
+  }
+  function ticket(pop) {
+    return '<div class="ticket' + (pop ? ' pop' : '') + '"><div class="why">' + (P.src === 'hill' ? '⛰️ ' : P.src === 'tour' ? '🏆 ' : '🎁 ') + esc(P.why || 'A gift from Slip') + '</div><div class="what">' + esc(P.what) + '</div><p>' + (P.tour ? esc(P.tour) + '<br>' : '') + '<b>' + esc(P.clubName || 'Club #' + P.club) + '</b></p>' + (P.by ? '<p class="by">💛 Donated by ' + esc(P.by) + '</p>' : '') + '</div>';
+  }
+  function main(pop) {
+    if (P.red) return over();
+    app.innerHTML = '<h1>' + (P.src === 'xmas' || P.src === 'gift' ? 'It\'s yours!' : 'Nice win!') + '</h1><p class="lead">This is a real SmallBall ticket. Where should it go?</p>' + ticket(pop) + '<div id="pick">' +
+      '<div class="ask"><button class="big one-main" id="own" type="button">🎟 Send it to ' + esc(P.clubName || 'club #' + P.club) + '</button></div>' +
+      '<div class="ask"><h2>Send it to another club</h2><p>Type a club\'s number or name, or an owner\'s name.</p><div class="rowf"><input id="q" autocomplete="off" aria-label="Club number or name" placeholder="Club number or name"></div><div class="hits" id="hits"></div></div>' +
+      '<div class="ask"><h2>Keep it in the Vault</h2><p>Don\'t need it? Another winner or a new owner will get it, and the public Vault record will say you left it.</p><button class="big one-alt" id="vlt" type="button">🏦 Keep it in the Vault</button></div>' +
+      '<p class="small">Not sure yet? Your prize will wait. Come back to this link when you\'re ready.</p></div>' + (peek ? '<p class="err">Preview only: the buttons don\'t do anything here.</p>' : '');
+    $('own').onclick = function () { sure({ to: P.club }); }; $('vlt').onclick = function () { sure({ vault: 1 }); };
+    $('q').oninput = function () { var q = this.value.trim().toLowerCase().replace(/^#/, ''), L = [], num = /^\d+$/.test(q); if (q.length > (num ? 0 : 1)) { L = (CLUBS || []).filter(function (c) { return num ? c.id.indexOf(q) === 0 : c.n.toLowerCase().indexOf(q) >= 0 || String(c.o).toLowerCase().indexOf(q) === 0; }).sort(function (a, b) { return (b.id === q) - (a.id === q) || a.id.length - b.id.length; }).slice(0, 6);
+        if (num && q.length < 10 && !L.some(function (c) { return c.id === q; })) L.unshift({ id: q, n: 'Club #' + q, o: 'not on our active list' }); }
+      $('hits').innerHTML = L.map(function (c) { return '<button type="button" data-c="' + esc(c.id) + '"><span><b>' + esc(c.n) + '</b> · ' + esc(c.o) + '</span><small>#' + esc(c.id) + '</small></button>'; }).join('') || (q.length > 1 ? '<span class="small">No active club matches. Type the club\'s number instead.</span>' : '');
+      $('hits').querySelectorAll('button').forEach(function (b) { b.onclick = function () { sure({ to: b.dataset.c }); }; }); };
+  }
+  function sure(o) {
+    $('pick').innerHTML = '<div class="ask sure"><h2>' + (o.vault ? 'Leave your ' + esc(P.what) + ' in the Vault for someone else?' : 'Send your ' + esc(P.what) + ' to ' + esc(full(o.to)) + '?') + '</h2>' + (o.vault || nameOf(o.to) ? '' : '<p>That club isn\'t on our active list, so check the number.</p>') +
+      '<button class="big one-main" id="yes" type="button"' + (peek ? ' disabled' : '') + '>' + (o.vault ? '🏦 Yes, keep it in the Vault' : '🎟 Yes, send it') + '</button><button class="big one-alt" id="no" type="button">Go back</button><p class="err" id="e" role="alert"></p></div>';
+    $('no').onclick = function () { main(); }; $('pick').scrollIntoView({ block: 'center' }); $('yes').focus({ preventScroll: true });
+    $('yes').onclick = function () { if (sent) return; sent = true; $('yes').disabled = $('no').disabled = true; $('yes').textContent = 'Working…';
+      post(Object.assign({ do: 'take' }, o)).then(function (r) { sent = false; if (r.ok) { P = r.prize; scrollTo(0, 0); return over(1); } if (r.done || r.gone) return load(); main(); sure(o); $('e').textContent = r.error || 'That didn\'t work. Try again.'; })
+        .catch(function () { sent = false; sure(o); $('e').textContent = 'The Vault can\'t be reached right now. Try again in a minute.'; }); };
+  }
+  function over(fresh) {
+    var R = P.red, h, t;
+    if (R.vault) { h = 'It stays in the Vault'; t = 'Thank you! Another winner or a new owner will get your <b>' + esc(P.what) + '</b>, and <a href="../vault/#record">the public record</a> shows you left it for them.'; }
+    else if (R.regift) { h = P.sent ? 'Your gift was sent' : 'You passed it on'; t = 'You gave this one to another owner from your card binder.' + (P.sent ? '' : ' Slip will send it to them.'); }
+    else if (P.sent) { h = 'Your prize was sent'; t = 'Slip sent it to <b>' + esc(full(R.to)) + '</b> on ' + day(P.sent) + '. Open that club\'s trainer and look in the ticket tray.'; }
+    else { h = fresh ? 'Got it!' : 'Your prize is on its way'; t = 'Your <b>' + esc(P.what) + '</b> is going to <b>' + esc(full(R.to)) + '</b>. Slip sends every ticket by hand, so give it a little time. This page will tell you when it\'s sent.'; }
+    app.innerHTML = '<h1>' + h + '</h1><p class="lead">' + t + '</p>' + ticket(fresh) + '<p class="small">Wrong club, or changed your mind? Tell Slip on <a href="https://discord.gg/TyuPzcR5mR">Discord</a>' + (P.sent ? '.' : ' before it\'s sent.') + '</p><p><a href="../vault/">See the Prize Vault</a></p>';
+  }
+  addEventListener('hashchange', function () { code = location.hash.slice(1).trim().toLowerCase(); load(); }); load();
+})();
+</script></body></html>
