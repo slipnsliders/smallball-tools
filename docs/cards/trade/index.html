@@ -94,8 +94,8 @@ label{display:block;margin:12px 0 7px}
 import { esc, cardHtml, smoothIn, RANK, PRETTY, PAR } from "../card-view.mjs?v=15";
 import { RELAY, tradeId, moves, withTrades, whoHas } from "../trades.mjs?v=4";
 import { mount } from "../talk.mjs?v=4";
-import { openWant } from "../want.mjs?v=3";
-import { openCard } from "../card-page.mjs?v=6";
+import { openWant } from "../want.mjs?v=4";
+import { openCard } from "../card-page.mjs?v=7";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const API = "https://smallball-bot.bamafan425.workers.dev";
 let ME = null; try { ME = JSON.parse(localStorage.getItem("sbx-alerts-me") || "null"); } catch (_) {}
@@ -344,7 +344,7 @@ function start() { const h = location.hash.slice(1), up = /^up=([0-9a-z-]+)$/.ex
 await Promise.all([loadBoard(), ME ? act({ do: "me" }) : 0]); start();
 </script>
 <script src="../../assets/sitebar.js?v=20261224f" defer></script>
-<script src="../bar.js?v=2" data-at="trade" defer></script>
+<script src="../bar.js?v=3" data-at="trade" defer></script>
 <script src="../seen.js?v=1" data-p="trade" defer></script>
 <script src="../ask.js?v=2" defer></script>
 </body>

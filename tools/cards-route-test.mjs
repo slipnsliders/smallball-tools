@@ -358,6 +358,12 @@ if (BOX && xmasOpen) {
   const m2 = await go({ do: "me", email: "x", k: "two" }), L = m2.cards.filter((c) => c.id === c0.id), m3 = await go({ do: "me", email: "x", k: "two" });
   ok(m2.cards.length === B.cards.length && !L[0].va && new Set(L.map((c) => c.va || "")).size === L.length && JSON.stringify(m2.cards) === JSON.stringify(m3.cards), "🎭 repeats already in a binder turn into variants once, same cards, same numbers (" + L.map((c) => c.va || "plain").join(", ") + ")");
 }
+// 🎯 what you're collecting: saved in the binder, only shown to its owner
+{ const w = (k, m) => ({ k, m: { id: 1, n: "Al", ...m }, at: 5 }), T = (x) => go({ do: "track", email: "x", k: "good", ...x }), a = await T({ goal: "team:1064", on: 1 }), b2 = await T({ goal: "set:legends", on: 1 }), c = await T({ goal: "team:1064", on: 0 }), d = await T({ goal: "<b>", on: 1 });
+  ok(a.track.g.join() === "team:1064" && b2.track.g.length === 2 && c.track.g.join() === "set:legends" && !d.ok, "🎯 follow and drop a collection, nonsense refused");
+  const e = await T({ add: [w("m:1064:1"), w("s:LG-01"), w("m:1064:1"), w("bad key"), w("m:1:2", { img: "javascript:1" }), w("m:1:3", { x: "y".repeat(4000) })] }), f = await T({ drop: ["m:1064:1"], add: Array.from({ length: 40 }, (_, i) => w("m:9:" + i)) }), me = await go({ do: "me", email: "x", k: "good" });
+  ok(e.track.w.map((x) => x.k).sort().join() === "m:1064:1,s:LG-01" && f.track.w.length === 30 && !f.track.w.some((x) => x.k === "m:1064:1"), "🎯 wanted cards: saved once each, bad ones left out, 30 at most"); ok(me.track.g[0] === "set:legends" && me.track.w.length === 30, "🎯 the sign-in brings them back");
+  const g = await go(null, "?id=" + me.id); ok(g && g.ok && !("track" in g), "🎯 a shared binder never shows them"); }
 // 📅 season-change pack: refused before Season 486 is over; after it, a mix of your clubs' men with 486 numbers + 486 moments, once
 { const sp = await go({ do: "season", email: "x", k: "hill2" });
   if (Date.now() < Date.parse("2027-01-02T05:00:00Z")) ok(!sp.ok && /Season 486/.test(sp.error), "📅 Season 486 pack waits for the season to end (" + sp.error + ")");

@@ -1560,6 +1560,7 @@ const cardNoSlot = (c) => !!c && (c.kind === 'gift' || c.par === 'one' || c.one 
 const cardTid = (c) => { const m = Number(c && c.mint), t = Date.parse((c && c.at) || ''); return m > 0 && t > 0 ? m + '-' + t.toString(36) : ''; };   // same as docs/cards/trades.mjs tradeId
 async function cardsMv(kv, id) { try { const o = JSON.parse((await kv.get('cards:mv:' + id)) || 'null'); return o && Array.isArray(o.out) ? o : { out: [], in: [] }; } catch (e) { return { out: [], in: [] }; } }
 const cardsUsed = (B, mv) => { const gone = new Set(mv.out || []); return (B.cards || []).filter((c) => !c.box && !cardNoSlot(c) && !gone.has(cardTid(c))).length + (mv.in || []).filter((c) => !c.box && !cardNoSlot(c)).length; };
+const CARDS_GOALS = 40, CARDS_WANTS = 30;   // 🎯 how many collections / wanted cards one owner can follow
 const cardsCap = (B) => CARDS_CAP_FREE + (Number(B.capx) || 0);
 // 🎭 variants (Benton, Dec 24: "different variants of your own player. Vintage, modern, worst game best game etc", "Make any repeats of a card
 // of same player turn into different variants"): a man you already have comes as a look you don't have of him yet (field va, drawn in
@@ -1888,7 +1889,7 @@ async function cardsRoute1(req, env, ctx, hold) {
   const minisFor = async () => { const out = []; for (const T of await cardsTourList()) { if ((B.mini || {})[T.slug]) continue; const c = mine.find((x) => T.clubs.includes(x)); if (c) out.push({ slug: T.slug, name: T.name, club: c }); } return out; };
   const hillRefill = () => !!B.hill && !B.hill.v2 && !B.hillRe;   // ⛰ Benton, Dec 24: "Refill any hill packs that been ripped once these are ready"
   const hillView = async () => ({ hill: B.hill || null, hillRe: hillRefill() ? 1 : 0, hillClub: B.hill && !hillRefill() ? '' : (await hillMine()) || (B.hill ? B.hill.t : ''), minis: await minisFor().catch(() => []), miniDone: B.mini || {} });
-  const view = async (extra) => out(Object.assign({ ok: true, clubs: mine, ...(await hillView()), ...(await cardsRoom(kv, id, B)), ...(extra || {}), rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), guests: await guestOpts(), xmasMine: CARDS_XMAS_MINE, xmasGuest: CARDS_XMAS_GUEST, xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
+  const view = async (extra) => out(Object.assign({ ok: true, clubs: mine, ...(await hillView()), ...(await cardsRoom(kv, id, B)), ...(extra || {}), rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), guests: await guestOpts(), xmasMine: CARDS_XMAS_MINE, xmasGuest: CARDS_XMAS_GUEST, xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now, track: B.track || null }, pub(B, id)));
   // 🎁 one-of-a-kind cards given to a person (Benton, Dec 22: "Holographic needs to go to Mo"): lands in the binder of
   // whoever signs in with one of the listed clubs, once ever (KV cards:gift:<key> holds the binder id it went to)
   for (const G of CARDS_GIFTS) {
@@ -1920,6 +1921,26 @@ async function cardsRoute1(req, env, ctx, hold) {
     }
   } catch (e) { }
   if (String(b.do) === 'me') return view();
+  // 🎯 what this owner is collecting (Benton, Dec 24: "let people track what they wanna collect/have collected"): B.track = { g: [the
+  // collections they follow], w: [{ k, m, at }] the cards they want }. Only ever sent to the owner, never with a shared binder.
+  // { goal, on } follows or drops a collection · { add: [...] } / { drop: [keys] } change the wanted cards · nothing = just read it.
+  if (String(b.do) === 'track') {
+    const T = { g: ((B.track || {}).g || []).slice(), w: ((B.track || {}).w || []).slice() }, was = JSON.stringify(T), goal = String(b.goal || '');
+    if (goal) {
+      if (!/^(set:[a-z]{2,20}|team:\d{1,9}|looks)$/.test(goal)) return out({ ok: false, error: 'Which collection?' }, 400);
+      T.g = T.g.filter((x) => x !== goal);
+      if (b.on) { if (T.g.length >= CARDS_GOALS) return out({ ok: false, error: 'You can follow up to ' + CARDS_GOALS + ' collections. Drop one first.' }); T.g.push(goal); }
+    }
+    const drop = new Set((Array.isArray(b.drop) ? b.drop : []).slice(0, 60).map(String)); T.w = T.w.filter((x) => !drop.has(x.k));
+    for (const x of (Array.isArray(b.add) ? b.add : []).slice(0, CARDS_WANTS).reverse()) {
+      const k = String((x && x.k) || ''), m = x && x.m;
+      if (!/^[sm]:[\w:.\-]{1,60}$/.test(k) || !m || typeof m !== 'object' || Array.isArray(m) || JSON.stringify(m).length > 3000 || (m.img && !/^(\/|https:\/\/smallball\.club\/)[\w\/.\-]+$/.test(String(m.img)))) continue;
+      if (!T.w.some((y) => y.k === k)) T.w.unshift({ k, m, at: Number(x.at) || now });
+    }
+    T.w = T.w.slice(0, CARDS_WANTS);
+    if (JSON.stringify(T) !== was) { B.track = T; await save(); }
+    return out({ ok: true, track: T });
+  }
   // 🎟 redeem a ticket card (once): the ticket goes to one of your clubs, or to someone else
   if (String(b.do) === 'tkredeem') {
     const tid = String(b.tk || ''), S = (B.tk || {})[tid], T = S && await tkJson(kv, 'cards:tk:' + tid); if (!S || !T) return out({ ok: false, error: 'That card isn\'t in your binder.' });
@@ -1996,7 +2017,7 @@ async function cardsRoute1(req, env, ctx, hold) {
       const got = await takeMany(asks); if (wantG && got[1] && cg) { pack.splice(cgAt, 1, Object.assign({}, CARDS_GLIZZY, { ed: 'hill', club: { t: 0, n: 'SmallBall', st: 0 }, at, mint: got[0] + pack.length - 2 })); B.glizzy = now; }
       pack.forEach((c, i) => { c.mint = got[0] + i; }); }
     await cardsPlace(kv, id, B, pack, now); B.cards.push(...pack); if (refill) B.legSetRe = { at: now, was: B.legends }; B.legends = { t: ct, n: 'Legends pack', at: now, mix: 1, set: 1 }; await save(); await reg(pack, 'legends:' + (refill ? 'refill' : 'set'));
-    return out(Object.assign({ ok: true, pack, team: { t: ct, n: 'Legends mix', mix: 1, refill: refill ? 1 : 0 }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
+    return out(Object.assign({ ok: true, pack, team: { t: ct, n: 'Legends mix', mix: 1, refill: refill ? 1 : 0 }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now, track: B.track || null }, pub(B, id)));
   }
   if (String(b.do) === 'season') {
     const S = CARDS_SPK.s; B.spk = B.spk || {};
@@ -2021,7 +2042,7 @@ async function cardsRoute1(req, env, ctx, hold) {
       for (const c of shuf(cg).slice(0, CARDS_XMAS_SPECIAL - mo.length)) mo.push({ kind: 'leg', set: 'Classic Games', no: c.no, id: c.no, n: c.name, line: c.line || '', tag: c.tag || '', img: '', when: c.when || '', rare: c.rare || 'base', par: '', game: c.game, drama: c.drama, ed: 'season', club: { t: c.club || 0, n: c.clubName || 'SmallBall', st: 0 }, at }); }
     const holoCard = men[hi], pack = [...men.filter((c) => c !== holoCard), ...mo, holoCard];
     await cardsGold(env, pack); await mint(pack); await cardsPlace(kv, id, B, pack, now); B.cards.push(...pack); B.spk[S] = now; await save(); await reg(pack, 'season:' + S);
-    return out(Object.assign({ ok: true, pack, team: { t: holoCard.club.t, n: 'Season ' + S, season: S }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
+    return out(Object.assign({ ok: true, pack, team: { t: holoCard.club.t, n: 'Season ' + S, season: S }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now, track: B.track || null }, pub(B, id)));
   }
   if (String(b.do) === 'career') {
     if (now < CARDS_XMAS) return out({ ok: false, error: 'Career packs open when the rip party starts.' });
@@ -2043,7 +2064,7 @@ async function cardsRoute1(req, env, ctx, hold) {
       sp.push(Object.assign({ kind: 'leg', set: x.name, no: c.no, id: c.no, n: c.name, line: c.line || '', tag: c.tag || '', img: c.img || '', when: c.when || (c.season ? 'Season ' + c.season : ''), owner: c.owner || '', rare: c.rare || 'base', par: '', ed: 'career', club: { t: c.club || 0, n: c.clubName || 'SmallBall', st: 0 }, at }, legSec(x, c))); }
     const pack = [...men.slice(0, -1), ...sp, men[men.length - 1]];
     await mint(pack); await cardsPlace(kv, id, B, pack, now); B.cards.push(...pack); B.career[ct] = now; await save(); await reg(pack, 'career:' + ct);
-    return out(Object.assign({ ok: true, pack, team: { t: club.t, n: club.n, career: 1 }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
+    return out(Object.assign({ ok: true, pack, team: { t: club.t, n: club.n, career: 1 }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now, track: B.track || null }, pub(B, id)));
   }
   // 🎭 a game card from drama.json (cols id, day, drama, won, title, line, tags, season) for club c; nm = pack index by club
   const dramaCard = (x, ix, c, nm, extra) => Object.assign({ kind: 'leg', set: 'Drama Gift', no: 'DG-' + x[ix('id')], id: 'DG-' + x[ix('id')], n: x[ix('title')], line: x[ix('line')], tag: '🎭 Drama ' + x[ix('drama')], tags: String(x[ix('tags')] || '').split('|').filter(Boolean), img: '', when: x[ix('day')], rare: x[ix('drama')] >= 25 ? 'gold' : 'base', par: '', game: x[ix('id')], drama: x[ix('drama')], won: x[ix('won')], season: x[ix('season')], dg: 1, club: { t: +c, n: (nm[c] && nm[c][1]) || 'Your club', st: (nm[c] && nm[c][2]) || 0 }, at: new Date(now).toISOString() }, extra || {});
@@ -2066,7 +2087,7 @@ async function cardsRoute1(req, env, ctx, hold) {
     await mint(pack); await cardsPlace(kv, id, B, pack, now); B.cards.push(...pack); B.drama = { at: now, n: pack.length }; await save();
     for (const c of new Set(pick.map((p) => p[0]))) await kv.put('cards:drama:' + c, id).catch(() => {});
     await reg(pack, 'drama');
-    return out(Object.assign({ ok: true, pack, team: { t: pack[0].club.t, n: 'Drama Gift', drama: 1 }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
+    return out(Object.assign({ ok: true, pack, team: { t: pack[0].club.t, n: 'Drama Gift', drama: 1 }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now, track: B.track || null }, pub(B, id)));
   }
   if (String(b.do) === 'hill') {   // ⛰ one Hill bonus pack per person for playing on the Hill or the Farm (Benton, Dec 22: "Bonus pack for hill players. And when you signup on the hill")
     // ⛰ v2 (Benton, Dec 24: "Hill packs need to include items and hill specific stuff"): 8 cards, mostly the Hill's own:
@@ -2117,7 +2138,7 @@ async function cardsRoute1(req, env, ctx, hold) {
     await mint(pack); await cardsPlace(kv, id, B, pack, now); B.cards.push(...pack);
     if (refill) B.hillRe = { at: now, was: B.hill };
     B.hill = { t: hc, n: club.n, at: now, v2: 1 }; await save(); await kv.put(kH, id).catch(() => {}); await reg(pack, (refill ? 'hill:refill:' : 'hill:') + hc);
-    return out(Object.assign({ ok: true, pack, team: { t: club.t, n: club.n, hill: 1, refill }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
+    return out(Object.assign({ ok: true, pack, team: { t: club.t, n: club.n, hill: 1, refill }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now, track: B.track || null }, pub(B, id)));
   }
   if (String(b.do) === 'hillitem') {   // 🎒 put a Hill item card's real item in your Hill bag, once (Benton, Dec 24: "collectible + item")
     const mt = Number(b.mint), c = (B.cards || []).find((x) => x.kind === 'hitem' && Number(x.mint) === mt);
@@ -2153,7 +2174,7 @@ async function cardsRoute1(req, env, ctx, hold) {
     const [m0, dg] = await takeMany([{ k: 'mint:' + CARDS_SEASON, n: pack.length }, ...dogTake]); pack.forEach((c, i) => { c.mint = m0 + i; });
     if (dg) { const c = pack[Math.floor(rnd() * 4)]; c.par = 'dog'; c.dogNo = dg; }
     await cardsTourFill(kv, id, { cards: pack, name: B.name }).catch(() => {}); await cardsPlace(kv, id, B, pack, now); B.cards.push(...pack); B.mini = Object.assign({}, B.mini, { [T.slug]: { t: mc, at: now } }); await save(); await kv.put(kM, id).catch(() => {}); await reg(pack, 'mini:' + T.slug + ':' + mc);
-    return out(Object.assign({ ok: true, pack, team: { t: club.t, n: club.n, mini: T.name }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
+    return out(Object.assign({ ok: true, pack, team: { t: club.t, n: club.n, mini: T.name }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now, track: B.track || null }, pub(B, id)));
   }
   // 🎁 redeem a prize card (once): send the real prize to one of your clubs, or pass it on (Benton, Dec 23: "Offer to regift it
   // to someone random or suggest someone"), and optionally ➕ Double it (they donate one more so another owner gets one too).
@@ -2402,7 +2423,7 @@ async function cardsRoute1(req, env, ctx, hold) {
     if (extra1) pulled.splice(Math.max(0, pulled.indexOf(holoCard)), 0, extra1);   // the guarantee's own man, with his own serial
     if (bonusC) { bonusC.mint = got[0] + asks[0].n - 1; pulled.splice(Math.max(0, pulled.length - 1), 0, bonusC); }   // 🎭 the bonus game card, the last serial reserved
     await cardsPlace(kv, id, B, pulled, now); B.cards.push(...pulled); { let k = t, i = 1; while (B.xmas[k]) k = t + '~' + (++i); B.xmas[k] = b.lg ? -now : now; } if (b.lg || b.mixG) { const gone = String(b.mixG || t); B.gopt = (B.gopt || []).filter((o) => String(o.t) !== gone); } if (b.mixG) { B.xmix = B.xmix || {}; B.xmix[opened + 1] = b.mixG; } await save(); await reg(pulled, (b.lg ? 'league:' : 'xmas:') + t + '#' + (opened + 1));
-    return out(Object.assign({ ok: true, pack: pulled, ...(elf.length ? { elf: { cards: elf, sig: await cardsElfSig(env, id, elf) } } : {}), opp: b.opp ? 1 : 0, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
+    return out(Object.assign({ ok: true, pack: pulled, ...(elf.length ? { elf: { cards: elf, sig: await cardsElfSig(env, id, elf) } } : {}), opp: b.opp ? 1 : 0, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now, track: B.track || null }, pub(B, id)));
   }
   return out({ ok: false, error: 'Unknown action.' }, 400);
 }

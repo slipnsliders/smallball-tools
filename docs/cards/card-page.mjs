@@ -5,7 +5,7 @@
 // answers with them those parts stay away and everything else works. #card=<id> on any of these pages opens that card (the share link).
 import { esc, cardHtml, backHtml, smoothIn, fitBack, FRAME, PRETTY, PAR } from "./card-view.mjs?v=15";
 import { RELAY, tradeId } from "./trades.mjs?v=4";
-import { canWant, holders, account, openWant } from "./want.mjs?v=3";
+import { canWant, holders, account, openWant } from "./want.mjs?v=4";
 
 const HOME = "https://smallball.club/cards/", RX = [["🔥", "Fire"], ["💀", "Dead"], ["⚾", "Baseball"], ["😱", "Wow"], ["🐐", "Greatest ever"], ["🌭", "Hot dog"]];
 const LS = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (_) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} } };

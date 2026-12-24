@@ -90,7 +90,7 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 .sbx-fin-c.b1{transform:translate(-62px,10px) rotate(-11deg) scale(.86);opacity:.9}.sbx-fin-c.b2{transform:translate(62px,10px) rotate(11deg) scale(.86);opacity:.9}
 .sbx-fin-c.f{z-index:2;filter:drop-shadow(0 0 18px rgba(255,224,102,.55))}
 .sbx-fin-go{font-size:18px;padding:12px 22px;width:100%;max-width:360px}
-.sbx-fin-x{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.sbx-fin-x .btn{font-size:14px;padding:7px 12px;margin:0}
+.sbx-fin-got{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin:0 auto 10px;max-width:640px;color:#efeaff;text-decoration:none;font:500 16px/1.35 "Space Grotesk",sans-serif}.sbx-fin-got em{font-style:normal;font-weight:700;color:#7cffcb}.sbx-fin-x{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.sbx-fin-x .btn{font-size:14px;padding:7px 12px;margin:0}
 @media (max-width:520px){.sbx-fin-fan{width:270px;height:236px}.sbx-fin-c{width:156px;height:224px;margin-left:-78px}.sbx-fin-c>div{transform:scale(.5571)}.sbx-fin-c.b1{transform:translate(-56px,8px) rotate(-11deg) scale(.86)}.sbx-fin-c.b2{transform:translate(56px,8px) rotate(11deg) scale(.86)}}
 @media (max-height:420px) and (min-width:560px){.sbx-fin{display:grid;grid-template-columns:auto minmax(0,1fr);max-width:760px;align-items:center}.sbx-fin-fan{grid-row:span 2;width:230px;height:206px}.sbx-fin-c{width:136px;height:196px;margin-left:-68px}.sbx-fin-c>div{transform:scale(.4857)}}
 @media (prefers-reduced-motion: reduce){.sbx-fin{animation:none}}
@@ -197,15 +197,16 @@ if (window.IN_RIPS) { document.documentElement.classList.add("in-rips");
   <div class="btns" id="btns" hidden><button class="btn" id="chat" type="button" hidden>💬 Share my snags in chat</button><button class="btn" id="again" type="button">🔁 Rip it again</button><button class="btn alt" id="share" type="button">📸 Share my best pull</button><a class="btn alt" href="../#sets">📚 See the card sets</a></div>
   <div class="keep" id="keep" hidden></div>
   <div class="binder" id="binder"></div>
-  <section class="mine" id="mine"><h2>📒 My binder</h2><div class="sm" id="mineSm">Cards you keep are saved here and stay yours.</div><div class="sbx-tabs" id="mTabs" role="group" aria-label="My cards" hidden></div><div id="waitX"></div><div id="mineX"></div><div id="want"></div><div class="btns" id="mineS" hidden><a class="btn" href="../trade/">🔁 Trade cards</a><button class="btn alt" id="chat2" type="button">💬 Share my binder in chat</button></div><div id="book"></div><div class="binder" id="mineB"></div><div class="sbx-bulk" id="bulk" hidden><div class="sbx-bulk-tape"></div><h2 id="boxH">📦 My bulk box</h2><div class="sm" id="boxSm">The big cardboard box for cards you want to keep but not in your binder. No limit, they take no binder room, and they're still yours to trade or turn in. Tap ⬆ to move one back into your binder.</div><div class="binder" id="mineBox"></div></div></section>
+  <section class="mine" id="mine"><h2>📒 My binder</h2><div class="sm" id="mineSm">Cards you keep are saved here and stay yours.</div><div class="sbx-tabs" id="mTabs" role="group" aria-label="My cards" hidden></div><div id="waitX"></div><div id="mineX"></div><div id="want"></div><div class="btns" id="mineS" hidden><a class="btn" href="../collections/" target="_top">🎯 My collections</a><a class="btn alt" href="../trade/">🔁 Trade cards</a><button class="btn alt" id="chat2" type="button">💬 Share my binder in chat</button></div><div id="book"></div><div class="binder" id="mineB"></div><div class="sbx-bulk" id="bulk" hidden><div class="sbx-bulk-tape"></div><h2 id="boxH">📦 My bulk box</h2><div class="sm" id="boxSm">The big cardboard box for cards you want to keep but not in your binder. No limit, they take no binder room, and they're still yours to trade or turn in. Tap ⬆ to move one back into your binder.</div><div class="binder" id="mineBox"></div></div></section>
   <p id="cheerSw" style="margin:0 0 12px"></p>
   <details class="how sbx-howall"><summary><b>How packs work</b></summary>🎄 while the rip party is on, everyone signed in gets 5 free Christmas packs, saved to their binder, and they choose each one: their own team, a rival's team or a mix (a rival pack is mostly your own men: the rival's holo and 4 of their men, then your men, missing ones first; a mix is two-thirds your club). Everyone gets at least one <b>1 of 1</b>: if your first four packs don't have one, your 5th brings it. Christmas Edition cards are only made until New Year's Day, then never printed again; ordinary cards keep turning up in packs all year. Every team pack is 12 cards: 9 men (the holo among them) and 3 SmallBall.club special cards, mostly from the SmallBall Legends set, the SBSN Booth and Lore, now and then Great Owners, Classic Legends or Classic Games. The elves swapped a few men in each own-club pack with other owners: trade to swap back. After that, every club gets a pack each season with its own men, built from SmallBall Real Stats. Each pack has one <b>holo</b>, a random man from the club (your own club's holo is drawn once and stays the same). Some cards come out as a <b>Refractor</b> (rainbow) or a numbered <b>Gold /50</b>. Christmas packs can also hold 🧶 <b>Ugly Sweater</b> cards (your man in a knit sweater in club colours), a 🍪 <b>Cookies &amp; Milk</b> card with your club's pitcher and catcher, and, for 10 lucky people, 🎅 <b>Santa Small</b>, redeemable for a real Quick Train ticket. About 1 card in 16 is a 🌭 <b>Hot Dog</b> (mustard-and-ketchup frame). The rarest of all is the 🌭 <b>HAWT DOG</b>, a sizzling super holo Refractor: only 12 exist each season, and one can turn up as the holo in any pack you rip for keeps. <b>RC</b> marks a rookie: a man in his first SmallBall season (brand-new men get one before their first game). <b>NEW</b> marks a man who just joined the club and hasn't played for it yet. Big numbers on the front are per 10 games; the line under them is his season. Tap a card in your binder, then tap it again to flip it: the back has his full season, per-10-game numbers and his best game.</details>
 </div>
 <script type="module">
 import { esc, J, FRAME, SEASON, SET_NAME, smooth, smoothIn, PAR, fitBack, backHtml, cardHtml, PRETTY, RANK, clubCol, initials } from "../card-view.mjs?v=15";
+import { build as collections, gained, goalClubs } from "../collect.mjs?v=1";
 import { moves, withTrades, tradeId, RELAY, whoHas, wanted } from "../trades.mjs?v=4";
 import { cheer, hush, ready, wireSwitch } from "../cheer.mjs?v=2";
-import { openCard } from "../card-page.mjs?v=6";
+import { openCard } from "../card-page.mjs?v=7";
 import { tickets, ticketPanel } from "../tickets.mjs?v=2";
 import { waiting } from "../waiting.mjs?v=5";
 import { tell, offersNow } from "../todo.mjs?v=1";
@@ -403,6 +404,15 @@ function frontDoor() {
   const bk = $("#sbxFdBook"); if (bk) bk.onclick = () => $("#mine").scrollIntoView({ behavior: "smooth", block: "start" });
   const all = $("#sbxFdAll"); if (all) all.onclick = () => { const x = document.querySelector("#mineX .xm") || $("#mine"); x.scrollIntoView({ behavior: "smooth", block: "start" }); };
 }
+// 🎯 what this pack did for your collections (../collect.mjs): the two it helped most, the ones you follow first. Comes in a moment later
+async function collected(given, before) {
+  if (PRACTICE || !MINE || !before) return;
+  try {
+    const G = (MINE.track && MINE.track.g) || [], clubs = given.map((c) => c.club && String(c.club.t)).filter((t) => t && (MINE.clubs || []).map(String).includes(t)), L = gained(await collections(MINE.cards, clubs.concat(goalClubs(G))), given).filter((x) => x.c.id !== "looks" || G.includes("looks")).sort((a, b) => G.includes(b.c.id) - G.includes(a.c.id)).slice(0, 2);
+    if (!L.length || !before.isConnected) return; const a = document.createElement("a"); a.className = "sbx-fin-got"; a.target = "_top"; a.href = "../collections/" + (L.length === 1 ? "#c=" + L[0].c.id : "");
+    a.innerHTML = L.map(({ c, n }) => `<span>${c.full ? "✅" : "🎯"} <b>${esc(c.name)}</b> ${c.full ? "is complete!" : `${c.have} of ${c.total}`} <em>+${n}</em></span>`).join(""); before.before(a);
+  } catch (_) {}
+}
 function doneBox() {
   const cards = GIVEN.filter((m) => m.kind !== "wrap"), top = cards.slice().sort((a, b) => RANK(b) - RANK(a)).slice(0, 3), best = top[0]; if (!best) return;
   const nx = nextStep(), M = MINE, N = M.xmasN || 5, allX = M.cards.filter((c) => c.ed === "xmas").length, el = GIVEN.some((m) => m.elfin), spot = $("#spot");
@@ -417,7 +427,7 @@ function doneBox() {
   spot.innerHTML = `<div class="sbx-fin"><div class="sbx-fin-fan" role="button" tabindex="0" title="See your best pull big" aria-label="See your best pull big">${[top[1] && slot(top[1], "b1"), top[2] && slot(top[2], "b2"), slot(best, "f")].filter(Boolean).join("")}</div>` +
     (nx.href ? `<a class="btn one-main sbx-fin-go" href="${nx.href}" target="_top">${esc(nx.t)}</a>` : `<button class="btn one-main sbx-fin-go" type="button" id="sbxNext"${nx.off ? " disabled" : ""}>${esc(nx.t)}</button>`) +
     `<div class="sbx-fin-x">${extras.slice(0, 4).map((x, i) => `<button class="btn alt" type="button" data-dx="${i}">${esc(x[0])}</button>`).join("")}</div></div>`;
-  $("#btns").hidden = true; $("#sbxDone").hidden = true;
+  $("#btns").hidden = true; $("#sbxDone").hidden = true; collected(cards, spot.querySelector(".sbx-fin-go"));
   const fan = spot.querySelector(".sbx-fin-fan"); fan.onclick = () => bigCard(best, best.club || CUR.club); fan.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fan.click(); } };
   // next: a Christmas pack is a choice (own, rival or mix), so the pack tiles come back right here; any other pack just opens
   const nb = $("#sbxNext"); if (nb && nx.go) nb.onclick = () => { if (/Christmas pack/.test(nx.t)) { FD_IDLE = true; frontDoor(); } else { const o = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = () => {}; try { nx.go(); } finally { Element.prototype.scrollIntoView = o; } } const st = $("#stage").getBoundingClientRect(); if (st.top < 0) scrollBy({ top: st.top - 10, behavior: "smooth" }); };
@@ -955,7 +965,7 @@ if (PRACTICE) { await practicePost({ do: "me" }); const P = PRACTICE, n = P.all.
 await loadMine(); if (PRACTICE) $("#mine").scrollIntoView(); else if (location.hash === "#waiting") $("#mine").scrollIntoView(); else if (location.hash === "#book") $(MINE && MINE.cards.length ? "#book" : "#mine").scrollIntoView(); else toCareer();   // 📒 My binder from the cards front door
 </script>
 <script src="../../assets/disclaimer.js?v=7" defer></script>
-<script src="../bar.js?v=2" data-at="rip" defer></script>
+<script src="../bar.js?v=3" data-at="rip" defer></script>
 <script src="../seen.js?v=1" data-p="rip" defer></script>
 </body>
 </html>

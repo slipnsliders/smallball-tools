@@ -4,7 +4,8 @@
 //   openWant(m)            opens the window for a card
 //   fromSet(c, set)        a checklist card (sets.json) as the same card a pack would hold
 // Who has it comes from the trading relay (GET /trade?club=), so binders that only take asks for cards they put up stay out of it.
-// Wanted cards are remembered on this device (localStorage sbx-card-wants) and looked up again when a card page opens.
+// Wanted cards are kept on this device (localStorage sbx-card-wants) and, once you're signed in, in your binder too (bot do:'track'), so
+// they follow you to any device. They are looked up again when a card page opens.
 import { esc, cardHtml, smoothIn, PAR, PRETTY } from "./card-view.mjs?v=15";
 import { RELAY, tradeId, whoHas } from "./trades.mjs?v=4";
 
@@ -100,7 +101,21 @@ export async function holders(m) {
   const pt = (x) => (x.same ? 8 : 0) + (x.up ? 4 : 0) + ((x.p || "") === par && !!x.car === !!m.car ? 2 : 0);
   return { list: list.sort((a, b) => pt(b) - pt(a)), names, part: R.some((x) => !x) };
 }
-const wants = () => LS.get(KEY, []);
+export const wants = () => LS.get(KEY, []);
+// the list in your binder is the real one once you're signed in: send what's new here (no s yet) and what was dropped here, take back the
+// whole list. Nothing is lost if it can't be reached: it goes along the next time.
+const DROP = KEY + "-drop", BOT = "https://smallball-bot.bamafan425.workers.dev/cards";
+const unwant = (k) => { LS.set(KEY, wants().filter((x) => x.k !== k)); LS.set(DROP, [...new Set(LS.get(DROP, []).concat(k))].slice(-60)); };
+export async function syncWants() {
+  const s = signed(); if (!s || !s.e || !s.k) return false;
+  const add = wants().filter((w) => !w.s).map((w) => ({ k: w.k, m: w.m, at: w.at })), sent = new Set(add.map((w) => w.k)), drop = LS.get(DROP, []).filter((k) => !sent.has(k));
+  const o = await fetch(BOT, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "track", email: s.e, k: s.k, add, drop }), signal: AbortSignal.timeout(20000) }).then((r) => r.json()).catch(() => null);
+  if (!o || !o.ok || !o.track) return false;
+  // what was added or dropped here while we asked stays, and goes along the next time
+  const here = new Map(wants().map((w) => [w.k, w])), gone = new Set(LS.get(DROP, []).filter((k) => !drop.includes(k))), later = [...here.values()].filter((w) => !w.s && !sent.has(w.k)), has = new Set(later.map((w) => w.k));
+  LS.set(DROP, [...gone]); LS.set(KEY, later.concat(o.track.w.filter((w) => !gone.has(w.k) && !has.has(w.k)).map((w) => Object.assign({ k: w.k, m: w.m, at: w.at }, here.get(w.k), { s: 1 }))).slice(0, MAX));
+  dispatchEvent(new Event("sbx-wants")); return true;
+}
 const seenOf = (H) => H.list.map((x) => x.id + (x.up ? "+" : ""));
 const kindOf = (x, m) => (x.car ? "Career card" + (x.p ? " · " : "") : "") + (x.p ? (PAR[x.p] || "Shiny") : x.car ? "" : special(m) ? "Special card" : "Regular");
 let D = null, CUR = null;
@@ -111,11 +126,14 @@ function dlg() {
     e.stopPropagation(); if (e.target === D) return D.close(); const b = e.target.closest("[data-cwd]"); if (!b) return; const d = b.dataset.cwd;
     if (d === "x") return D.close();
     if (d === "all") { CUR.all = true; return paint(); }
-    if (d === "keep") { const W = wants().filter((w) => w.k !== keyOf(CUR.m)); if (!CUR.kept) W.unshift({ k: keyOf(CUR.m), m: slim(CUR.m), seen: CUR.H ? seenOf(CUR.H) : [], at: Date.now() }); LS.set(KEY, W.slice(0, MAX)); CUR.kept = !CUR.kept; return paint("keep"); }
+    if (d === "keep") {
+      const k = keyOf(CUR.m); if (CUR.kept) unwant(k); else { LS.set(DROP, LS.get(DROP, []).filter((x) => x !== k)); LS.set(KEY, [{ k, m: slim(CUR.m), seen: CUR.H ? seenOf(CUR.H) : null, at: Date.now() }].concat(wants().filter((w) => w.k !== k)).slice(0, MAX)); }
+      CUR.kept = !CUR.kept; dispatchEvent(new Event("sbx-wants")); syncWants(); return paint("keep");
+    }
     if (d === "post") return post(b);
     if (d === "list") return listBox();
     if (d === "open") { const w = wants().find((x) => x.k === b.dataset.k); return w && openWant(w.m); }
-    if (d === "drop") { LS.set(KEY, wants().filter((x) => x.k !== b.dataset.k)); return listBox(); }
+    if (d === "drop") { unwant(b.dataset.k); dispatchEvent(new Event("sbx-wants")); syncWants(); return listBox(); }
     if (d === "retry") return openWant(CUR.m);
   });
   D.addEventListener("close", () => { D.innerHTML = ""; CUR = null; }); return D;
@@ -144,7 +162,7 @@ function paint(focus) {
   const pull = !W ? "" : `<h3>${L.length ? "Or try to pull it" : "Try to pull it"}</h3>${W.only ? "<p>Only one of these exists, so a trade is the only way to get it.</p>" : W.gone ? "<p>Those packs are over and won't come back, so a trade is the only way to get it now.</p>" : ""}${W.note ? `<p>${esc(W.note)}</p>` : ""}
     ${W.L.length ? `<ul class="cwt-p">${W.L.map(([h, x, u, b], i) => `<li><span><b>${esc(h)}</b><br>${esc(x)}</span>${u ? `<a class="cwt-a ${!L.length && !i ? "cwt-go" : ""}" href="${esc(u)}">${esc(b)}</a>` : ""}</li>`).join("")}</ul><p>${W.shiny ? "Shiny versions come up by luck. " : ""}Packs are random, so there's no promise it will be in there.</p>` : ""}`;
   D.innerHTML = `<div class="cwt-top"><div class="cwt-cd" aria-hidden="true"></div><div><h2 id="cwt-h">${esc(special(m) ? m.n : PRETTY(m))}</h2><p>${esc(special(m) ? m.set || "Special card" : m.club.n)}${one ? " · only one exists" : ""}</p>${mine.length ? "<p><b>✓ You already have one.</b></p>" : ""}</div></div>
-    ${has}${pull}<h3>Keep an eye out</h3><p>${CUR.kept ? "✓ Saved. When you open a card page here, we'll tell you if another one turns up." : "We'll remember it on this device and tell you on the card pages when somebody pulls one or puts one up for trade."}</p>
+    ${has}${pull}<h3>Keep an eye out</h3><p>${CUR.kept ? "✓ On your list. When you open a card page here, we'll tell you if another one turns up." : (signed() && signed().k ? "We'll keep it on your list" : "We'll remember it on this device") + " and tell you on the card pages when somebody pulls one or puts one up for trade."}</p>
     <div class="cwt-r"><button type="button" class="cwt-a" data-cwd="keep" aria-pressed="${!!CUR.kept}">${CUR.kept ? "Stop looking for it" : "🔔 Remember I want it"}</button>${CUR.posted ? '<span role="status">✓ Posted in the cards feed.</span>' : acc && acc.name ? '<button type="button" class="cwt-a" data-cwd="post">💬 Post it in the cards feed</button>' : `<a class="cwt-a" href="${HOME}trade/#talk">💬 Ask in the cards feed</a>`}</div>
     ${CUR.err ? `<p role="status">${esc(CUR.err)}</p>` : ""}<div class="cwt-r"><button type="button" class="cwt-a" data-cwd="x">Close</button>${wants().length ? `<button type="button" class="cwt-l" data-cwd="list">Cards I want (${wants().length})</button>` : ""}</div>`;
   D.querySelector(".cwt-cd").replaceWith(CUR.pic = CUR.pic || pic(m)); if (focus) { const b = D.querySelector(`[data-cwd=${focus}]`); if (b) b.focus(); }
@@ -160,9 +178,10 @@ function listBox() {
 
 // ---------- somebody has one you wanted: looked up when a card page opens, at most every 10 minutes ----------
 async function watch() {
-  const W = wants(); if (!W.length || Date.now() - LS.get(KEY + "-at", 0) < 600e3) return; LS.set(KEY + "-at", Date.now());
+  if (Date.now() - LS.get(KEY + "-at", 0) < 600e3) return; LS.set(KEY + "-at", Date.now()); await syncWants();
+  const W = wants(); if (!W.length) return;
   const a = await account(), hits = [];
-  for (const w of W) { const H = await holders(w.m); if (!H || H.part) continue; const old = new Set(w.seen || []), N = H.list.filter((x) => (!a || x.who !== a.me) && !old.has(x.id + (x.up ? "+" : "")) && !(old.has(x.id + "+") && !x.up)); w.seen = seenOf(H); if (N.length) hits.push([w, N[0], H.names[N[0].who] || "A collector"]); }
+  for (const w of W) { const H = await holders(w.m); if (!H || H.part) continue; if (!w.seen) { w.seen = seenOf(H); continue; } const old = new Set(w.seen), N = H.list.filter((x) => (!a || x.who !== a.me) && !old.has(x.id + (x.up ? "+" : "")) && !(old.has(x.id + "+") && !x.up)); w.seen = seenOf(H); if (N.length) hits.push([w, N[0], H.names[N[0].who] || "A collector"]); }
   const now = new Map(W.map((w) => [w.k, w.seen])); LS.set(KEY, wants().map((w) => (now.has(w.k) ? Object.assign(w, { seen: now.get(w.k) }) : w)));   // the list may have changed in another tab meanwhile
   if (!hits.length) return; const [w, x, who] = hits[0], t = document.createElement("div"); t.className = "cwt-t"; t.setAttribute("role", "status");
   t.innerHTML = `<span>🙌 <b>${esc(who)}</b> ${x.up ? "put up" : "has"} a card you want: <b>${esc(label(w.m))}</b>${hits.length > 1 ? `, and ${hits.length - 1} more on your list turned up` : ""}.</span><button type="button" class="cwt-go">Take a look</button><button type="button">Not now</button>`;

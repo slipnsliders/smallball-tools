@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1";})(document.querySelector('meta[name=viewport]'));</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AF%3C/text%3E%3C/svg%3E">
+<title>🎯 My collections · SmallBall.club Collector Cards</title>
+<meta property="og:title" content="🎯 My collections · SmallBall.club Collector Cards"><meta property="og:description" content="Finish your team, finish the sets. See what you have, what's missing and how to get it.">
+<meta property="og:image" content="https://smallball.club/cards/teaser-poster.jpg">
+<meta name="claude:search" content="SmallBall.club Collector Cards collections: progress on your team set, every set checklist, which cards you have, which are missing, and the cards you want.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@400;500;700&family=Archivo:wdth,wght@100..125,800..900&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../card-view.css?v=10">
+<style>
+/* 🎯 The collections page (Benton, Dec 24: "Make the goal to complete sets and collections. Organize our current setup to fit that and let
+   people track what they wanna collect/have collected"). What each collection is and how it's counted: ../collect.mjs.
+   Test: node tools/collections-test.mjs */
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#120b26;color:#efeaff;font:16px/1.5 "Space Grotesk",system-ui,sans-serif;overflow-x:hidden}
+a{color:#ffe066}button{font:inherit}
+.wrap{max-width:clamp(1100px,84vw,2600px);margin:0 auto;padding:0 16px}
+.top{background:repeating-conic-gradient(from 0deg at 50% 60%,#241552 0 6deg,#1a0f3c 6deg 12deg);padding:20px 0 18px;border-bottom:3px solid #ffe066}
+.kick{font:14px Bungee;letter-spacing:3px}.kick a{text-decoration:none}
+h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a24fff,0 0 26px rgba(162,79,255,.7)}
+.top p{margin:0;max-width:62ch;color:#e4dcff}
+h2{font:22px/1.2 Bungee;color:#ffe066;margin:26px 0 4px}.hint{margin:0 0 12px;color:#cfc4ff;max-width:70ch}
+:is(button,a,input):focus-visible{outline:3px solid #7cffcb;outline-offset:2px}
+input{background:#1c1240;border:1.5px solid #5a46a8;border-radius:12px;color:#fff;padding:10px 12px;font:16px "Space Grotesk",sans-serif;width:100%}input::placeholder{color:#b8acec}
+.btn{border:0;border-radius:12px;padding:11px 16px;background:#ffe066;color:#1a1030;font:15px Bungee;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.alt{background:#2c1f5e;color:#efeaff;font:700 15px "Space Grotesk"}.btn:disabled{opacity:.5;cursor:default}
+.box{background:#1c1240;border:2px solid #ffe066;border-radius:16px;padding:14px 16px;margin:18px 0}.box h2{margin:0 0 4px}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.row input{flex:1 1 200px;width:auto}.err{color:#ff9fae;font-weight:700}.sm{color:#cfc4ff;font-size:14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.col{position:relative;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;background:#1c1240;border:2px solid #3a2a7a;border-radius:16px;padding:14px 60px 14px 14px;min-height:104px}
+.col:hover{border-color:#ffe066}.col .ic{grid-row:1/4;width:56px;height:56px;border-radius:14px;background:#2c1f5e center/80% no-repeat;display:grid;place-items:center;font-size:30px}
+.col .go{border:0;background:none;color:#fff;font:700 18px/1.2 "Space Grotesk";text-align:left;padding:0;cursor:pointer;overflow-wrap:anywhere}.col .go::after{content:"";position:absolute;inset:0;border-radius:14px}
+.meter{height:12px;border-radius:999px;background:#0d0720;overflow:hidden}.meter i{display:block;height:100%;border-radius:999px;background:#7cffcb;min-width:3px}.meter.zero i{min-width:0}
+.col .n{font-size:15px;color:#cfc4ff}.col .n b{color:#fff}
+.star{position:absolute;right:8px;top:8px;z-index:2;width:44px;height:44px;border:0;border-radius:12px;background:none;color:#8a72e0;font-size:26px;line-height:1;cursor:pointer}.star:hover{background:#2c1f5e}.star[aria-pressed=true]{color:#ffe066}
+.full{border-color:#ffe066;background:linear-gradient(135deg,#4a3a14,#1c1240 60%)}.full .meter i{background:#ffe066}.full .n b{color:#ffe066}
+.head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:18px 0 6px}.head h2{margin:0;flex:1 1 260px;overflow-wrap:anywhere}
+.prog{max-width:640px}.prog p{margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.chip{border:1.5px solid #5a46a8;background:none;color:#efeaff;border-radius:999px;padding:9px 15px;font-size:15px;font-weight:700;cursor:pointer}.chip[aria-pressed=true]{background:#efeaff;color:#1a1030;border-color:#efeaff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(158px,9vw),1fr));gap:20px 14px;padding-bottom:20px}
+.it{display:flex;flex-direction:column;gap:7px;text-align:center}
+.cd{position:relative;aspect-ratio:280/402;overflow:hidden;cursor:zoom-in;border:0;background:none;padding:0;display:block;width:100%;text-align:left;color:inherit;border-radius:10px}
+.cd>div{position:absolute;left:0;top:0;transform-origin:0 0;width:280px;height:402px}.cd .cc{box-shadow:none}
+.miss .cd{filter:grayscale(1) brightness(.5)}.miss .cd:hover{filter:grayscale(.4) brightness(.8)}
+.has{color:#7cffcb;font-weight:700;font-size:15px}.nope{color:#cfc4ff;font-size:15px}
+.dots{display:flex;flex-wrap:wrap;gap:3px;justify-content:center}.dots span{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:15px;background:#2c1f5e}.dots span.no{filter:grayscale(1);opacity:.35}
+.look{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;background:#1c1240;border:1.5px solid #3a2a7a;border-radius:16px;padding:12px;text-align:left}.look .cd,.look .ph{width:92px;height:auto}.look .ph{aspect-ratio:280/402;border-radius:10px;border:2px dashed #5a46a8;display:grid;place-items:center;font-size:34px;filter:grayscale(1);opacity:.7}
+.look b{display:block;font-size:18px}.looks{grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
+.hits{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+#toast{position:fixed;left:50%;bottom:calc(16px + var(--sbc-lift,0px));transform:translateX(-50%);z-index:40;background:#efeaff;color:#1a1030;font-weight:700;border-radius:12px;padding:12px 16px;max-width:calc(100vw - 24px)}
+footer{color:#a99de0;font-size:14px;padding:20px 0 40px;max-width:80ch}
+@media (max-width:620px){.grid:not(.looks){grid-template-columns:1fr 1fr;gap:18px 12px}h2{font-size:20px}.head .btn{flex:1 1 auto}}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <div class="kick"><a href="../">🃏 SmallBall.club Collector Cards</a></div>
+  <h1>My collections</h1>
+  <p>Finish your team. Finish the sets. See what you have, what's missing and how to get it.</p>
+</div></div>
+<main class="wrap" id="main"><p>Counting your cards…</p></main>
+<div id="toast" role="status" hidden></div>
+<script type="module">
+import { esc, cardHtml, smoothIn, RANK, PRETTY, VARS } from "../card-view.mjs?v=15";
+import { moves, withTrades } from "../trades.mjs?v=4";
+import { build, top, follow, goalClubs, clubsIndex } from "../collect.mjs?v=1";
+import { openWant, fromSet, wants, syncWants, wantBtn } from "../want.mjs?v=4";
+import { openCard } from "../card-page.mjs?v=7";
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], main = $("#main");
+const API = "https://smallball-bot.bamafan425.workers.dev", KEY = "sbx-alerts-me", OFF = "Couldn't reach SmallBall.club. Try again in a minute.";
+let ME = null; try { ME = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (_) {}
+if (ME && (!ME.e || !ME.k)) ME = null;
+let CARDS = [], CLUBS = [], GOALS = [], L = [], down = false, mail = "", said = "", bad = false, filter = "all", shown = 60, more = false, LOGOS = new Set();
+const J = (u, b) => fetch(u, b ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) } : undefined).then((r) => r.json()).catch(() => null);
+const plural = (n, w) => n.toLocaleString("en-US") + " " + w + (n === 1 ? "" : "s");
+let tt = 0; const toast = (t) => { const e = $("#toast"); e.textContent = t; e.hidden = false; clearTimeout(tt); tt = setTimeout(() => { e.hidden = true; }, 3500); };
+
+// ---------- reading the binder ----------
+async function read() {
+  if (ME) {
+    const o = await J(API + "/cards", { do: "me", email: ME.e, k: ME.k });
+    if (o && o.ok) { CARDS = withTrades(o.cards || [], await moves(o.id)); CLUBS = (o.clubs || []).map(String); GOALS = (o.track && o.track.g) || []; down = false; syncWants(); }
+    else if (o && !o.busy && /sign in/i.test(o.error || "")) { ME = null; try { localStorage.setItem(KEY, "null"); } catch (_) {} said = o.error; bad = true; }
+    else down = true;
+  }
+  await count();
+}
+async function count() { L = await build(CARDS, CLUBS.concat(goalClubs(GOALS))); draw(); }
+
+// ---------- pieces ----------
+const REG = new Map(); let nr = 0;
+const cd = (c, own) => { const k = "k" + ++nr; REG.set(k, { c, own }); return `<button type="button" class="cd" data-big="${k}" aria-label="${esc(PRETTY(c))}"><div>${cardHtml(c, c.club || { t: 0, n: "SmallBall", st: 0 })}</div></button>`; };
+const SEE = new IntersectionObserver((E) => E.forEach((x) => { if (x.isIntersecting) { SEE.unobserve(x.target); smoothIn(x.target); } }), { rootMargin: "300px" });
+const RS = new ResizeObserver((E) => E.forEach((x) => { x.target.firstElementChild.style.transform = `scale(${x.target.clientWidth / 280})`; }));
+const dress = () => $$(".cd", main).forEach((e) => { RS.observe(e); SEE.observe(e); });
+const meter = (c) => `<div class="meter${c.have ? "" : " zero"}" role="img" aria-label="${c.have} of ${c.total}"><i style="width:${(c.part * 100).toFixed(1)}%"></i></div>`;
+const word = (c) => (c.full ? "<b>✅ Complete!</b> All " + c.total : `<b>${c.have} of ${c.total}</b>${c.grows ? " so far" : ""} · ${c.left} to go`) + (c.extra ? ` · ${c.extra} bonus` : "");
+const starB = (c) => `<button type="button" class="star" data-star="${c.id}" aria-pressed="${GOALS.includes(c.id)}" aria-label="${GOALS.includes(c.id) ? "Stop collecting" : "I'm collecting"} ${esc(c.name)}" title="${GOALS.includes(c.id) ? "You're collecting this" : "I'm collecting this"}">${GOALS.includes(c.id) ? "★" : "☆"}</button>`;
+const tile = (c) => `<article class="col${c.full ? " full" : ""}"><span class="ic" aria-hidden="true"${c.t && LOGOS.has(c.t) ? ` style="background-image:url('${API}/logos/${c.t}.png')"></span>` : `>${c.icon}</span>`}<button type="button" class="go" data-go="${c.id}">${esc(c.name)}</button>${meter(c)}<div class="n">${word(c)}${c.deep ? `<br>Every look: ${c.deep.have} of ${c.deep.total}` : ""}</div>${starB(c)}</article>`;
+const sect = (t, hint, list) => (list.length ? `<section><h2>${t}</h2>${hint ? `<p class="hint">${hint}</p>` : ""}<div class="cols">${list.map(tile).join("")}</div></section>` : "");
+const signBox = () => `<section class="box"><h2>${said && bad ? "Sign in again" : "Sign in to see what you have"}</h2><div>Same sign-in as your binder and SB Alerts. No password.</div>
+  <form class="row" id="sign">${mail ? '<input name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" aria-label="6-digit code" required><button class="btn">Sign in</button>' : '<input name="mail" type="email" autocomplete="email" placeholder="you@gmail.com" aria-label="Your email" required><button class="btn">Email me a code</button>'}</form>${said ? `<div class="${bad ? "err" : "sm"}" role="status">${esc(said)}</div>` : ""}</section>`;
+
+// ---------- the list ----------
+function home() {
+  const started = (a, b) => b.part - a.part || a.name.localeCompare(b.name), G = new Set(GOALS), mine = L.filter((c) => G.has(c.id)).sort(started), rest = L.filter((c) => !G.has(c.id));
+  const teams = rest.filter((c) => c.kind === "team").sort(started), S = rest.filter((c) => c.kind !== "team").sort((a, b) => b.part - a.part), near = ME && !mine.length ? top(L, [], 1)[0] : null, full = L.filter((c) => c.full).length, W = wants();
+  main.innerHTML = (ME ? "" : signBox()) + (down ? `<section class="box"><h2>We couldn't read your binder</h2><div>Your cards are safe. The counts below start at zero until we can.</div><div class="row"><button type="button" class="btn" data-again>Try again</button></div></section>` : "") +
+    (mine.length ? sect("★ What I'm collecting", full ? `${plural(full, "collection")} finished so far.` : "", mine) : ME && !down ? `<section class="box"><h2>Pick what you're collecting</h2><div>Tap the ☆ on a team or a set and it stays up here${near ? `. You're closest on <b>${esc(near.name)}</b>, with ${near.left} to go` : ""}.</div></section>` : "") +
+    sect("My teams", ME && !CLUBS.length ? "" : "One card of every man finishes the team. Then go for every look of every man.", more ? teams : teams.slice(0, 6)) + (teams.length > 6 && !more ? `<div class="row"><button type="button" class="btn alt" data-more>Show all ${teams.length} teams</button></div>` : "") +
+    (ME && !CLUBS.length && !down ? '<section><h2>My teams</h2><p class="hint">Add your clubs in <a href="../../alerts/">SB Alerts</a> and their team sets show up here.</p></section>' : "") +
+    sect("Sets", "", S) +
+    `<section><h2>Collect another team</h2><p class="hint">Any club can be a collection. Find it, then trade and rip for its men.</p><input type="search" id="q" placeholder="Club name or number" aria-label="Find a club" style="max-width:420px"><div class="hits" id="hits"></div></section>
+    <section><h2>Cards I want</h2>${W.length ? `<p class="hint">Tap one to see who has it and how to pull it.</p><div class="grid">${W.map((w, i) => `<div class="it">${want(w.m, i)}</div>`).join("")}</div>` : '<p class="hint">Open any collection and tap 🙌 I want this one on a card you\'re missing. We\'ll tell you when somebody has one.</p>'}</section>
+    <footer>Trades count the moment both sides say yes. Turned-in cards stop counting. Career cards, tournament cards and wrapped elf cards don't count toward a team.</footer>`;
+}
+const want = (m) => { const k = "w" + ++nr; REG.set(k, { c: m, want: 1 }); return `<button type="button" class="cd" data-big="${k}" aria-label="${esc(m.n)}"><div>${cardHtml(m, m.club || { t: 0, n: "", st: 0 })}</div></button><b>${esc(m.n)}</b>`; };
+
+// ---------- one collection ----------
+function detail(c) {
+  const seen = (x) => (filter === "all" ? 1 : filter === "have" ? x.got.length : !x.got.length && !x.bonus), all = c.items.filter(seen), sorted = c.kind === "set" && filter === "all" && c.id !== "set:legends" && c.id !== "set:feedback" ? all.slice().sort((a, b) => !!b.got.length - !!a.got.length || !!a.bonus - !!b.bonus) : all;
+  const miss = c.items.filter((x) => !x.got.length && !x.bonus).length, got = c.items.filter((x) => x.got.length).length, on = GOALS.includes(c.id);
+  const best = (x) => x.got.slice().sort((a, b) => RANK(b) - RANK(a))[0];
+  const one = (x) => {
+    if (c.kind === "looks") return `<div class="look it">${x.got.length ? cd(best(x), 1) : `<span class="ph" aria-hidden="true">${x.icon}</span>`}<div><b>${x.icon} ${esc(x.name)}</b><span class="sm">${esc(x.about)}</span><br>${x.got.length ? `<span class="has">✓ You have ${x.got.length}</span>` : '<span class="nope">Not yet</span>'}</div></div>`;
+    const m = x.card || fromSet(x.raw, c.set), dots = x.looks ? `<div class="dots" role="img" aria-label="${x.looks.filter((l) => l.on).length} of ${x.looks.length} looks">${x.looks.map((l) => `<span class="${l.on ? "" : "no"}" title="${l.v ? esc(VARS[l.v][1]) : "Regular"}${l.on ? "" : ", not yet"}">${l.v ? VARS[l.v][0] : "🃏"}</span>`).join("")}</div>` : "";
+    return x.got.length ? `<div class="it">${cd(best(x), 1)}<span class="has">✓ Got it${x.got.length > 1 ? " ×" + x.got.length : ""}</span>${dots}</div>` : `<div class="it miss">${cd(m)}${x.bonus ? '<span class="nope">Bonus card, not in packs</span>' : wantBtn(m, "cwt-mini")}${dots}</div>`;
+  };
+  main.innerHTML = `<div class="head"><button type="button" class="btn alt" data-back>‹ All collections</button><h2>${c.icon} ${esc(c.name)}</h2><button type="button" class="btn${on ? " alt" : ""}" data-star="${c.id}" aria-pressed="${on}">${on ? "★ You're collecting this" : "☆ I'm collecting this"}</button></div>
+    <div class="prog">${meter(c)}<p>${word(c)}${c.deep ? ` · Every look: <b>${c.deep.have} of ${c.deep.total}</b>` : ""}</p></div>
+    <p class="hint">${esc(c.kind === "team" ? "One card of every man finishes the team. The little pictures under each man are his looks. A man you already have always comes in a look you're missing." : c.sub)}</p>
+    ${c.full ? '<section class="box full"><h2>✅ You finished it!</h2><div>Every card in this collection is in your binder.</div></section>' : ""}
+    <div class="chips" role="group" aria-label="Which cards">${[["all", "All", c.items.length], ["miss", "Missing", miss], ["have", "Got it", got]].map(([k, t, n]) => `<button type="button" class="chip" data-f="${k}" aria-pressed="${filter === k}">${t} (${n})</button>`).join("")}</div>
+    <div class="grid${c.kind === "looks" ? " looks" : ""}">${sorted.slice(0, shown).map(one).join("") || `<p>${filter === "miss" ? "Nothing missing. Nice work!" : "None yet."}</p>`}</div>${sorted.length > shown ? `<div class="row" style="justify-content:center;margin-bottom:30px"><button type="button" class="btn alt" data-next>Show more (${sorted.length - shown} left)</button></div>` : ""}`;
+}
+const at = () => { const m = /^#c=(.+)$/.exec(location.hash); return m ? decodeURIComponent(m[1]) : ""; };
+async function draw() {
+  REG.clear(); const id = at(); let c = L.find((x) => x.id === id);
+  if (id && !c && /^team:\d+$/.test(id)) { const x = (await build(CARDS, [id.slice(5)])).find((y) => y.id === id); if (x && at() === id) c = x; }   // any club, by link
+  if (c) detail(c); else home(); dress();
+}
+addEventListener("hashchange", () => { filter = "all"; shown = 60; draw(); scrollTo(0, 0); });
+
+// ---------- taps ----------
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("button"); if (!b || !main.contains(b)) return; const d = b.dataset;
+  if (d.go) { location.hash = "c=" + d.go; return; }
+  if ("back" in d) { location.hash = ""; return; }
+  if (d.f) { filter = d.f; shown = 60; return draw(); }
+  if ("next" in d) { shown += 60; return draw(); }
+  if ("more" in d) { more = true; return draw(); }
+  if ("again" in d) { b.disabled = true; return read(); }
+  if (d.big) { const x = REG.get(d.big); if (!x) return; return x.want ? openWant(x.c) : openCard(x.c, { mine: !!x.own, clubs: CLUBS }); }
+  if (d.star) {
+    if (!ME) { said = "Sign in and we'll keep track of what you're collecting."; bad = false; location.hash = ""; setTimeout(() => { draw(); const f = $("#sign input"); if (f) f.focus(); }, 0); return; }
+    const on = !GOALS.includes(d.star), was = GOALS, c = L.find((x) => x.id === d.star), nm = c ? c.name : "this team"; GOALS = on ? GOALS.concat(d.star) : GOALS.filter((x) => x !== d.star); draw();
+    const o = await follow(ME, d.star, on); if (o && o.ok) { GOALS = o.track.g; toast(on ? `★ You're collecting ${nm}` : `Stopped collecting ${nm}`); if (on && !c) return count(); } else { GOALS = was; toast((o && o.error) || OFF); }
+    draw(); const n = $$("[data-star]", main).find((x) => x.dataset.star === d.star); if (n) n.focus({ preventScroll: true });
+  }
+});
+document.addEventListener("submit", async (e) => {
+  if (e.target.id !== "sign") return; e.preventDefault(); const v = $("input", e.target).value.trim(); $("button", e.target).disabled = true;
+  const o = await J(API + "/league/web", mail ? { city: "alerts:", do: "verify", email: mail, code: v } : { city: "alerts:", do: "login", email: v });
+  if (!o || !o.ok || (mail && !o.k)) { said = (o && o.error) || (o ? "That didn't work." : OFF); bad = true; draw(); return; }
+  if (!mail) { mail = v; said = "Code sent to " + v + "."; bad = false; draw(); $("#sign input").focus(); return; }
+  ME = { e: o.email, k: o.k }; mail = said = ""; try { localStorage.setItem(KEY, JSON.stringify(ME)); } catch (_) {} main.innerHTML = "<p>Counting your cards…</p>"; read();
+});
+document.addEventListener("input", async (e) => {
+  if (e.target.id !== "q") return; const q = e.target.value.trim().toLowerCase(), I = q.length > 1 ? await clubsIndex() : []; if (!$("#q") || $("#q").value.trim().toLowerCase() !== q) return;
+  const H = I.filter((c) => c.t === q || c.n.toLowerCase().includes(q)).sort((a, b) => (b.t === q) - (a.t === q) || b.n.toLowerCase().startsWith(q) - a.n.toLowerCase().startsWith(q)).slice(0, 12);
+  $("#hits").innerHTML = H.map((c) => `<button type="button" class="chip" data-go="team:${c.t}">${esc(c.n)} · #${c.t}</button>`).join("") || (q.length > 1 ? "<span>No club by that name has cards yet.</span>" : "");
+});
+let wn = wants().length; addEventListener("sbx-wants", () => { if (!at() && wants().length !== wn && !document.querySelector("dialog[open]")) draw(); wn = wants().length; });
+J(API + "/logos/index.json").then((x) => { if (x) { (Array.isArray(x) ? x : Object.keys(x.logos || x)).forEach((k) => LOGOS.add(String(typeof k === "object" ? k.id || k.club : k))); if (L.length && !at() && document.activeElement === document.body) draw(); } });
+read();
+</script>
+<script src="../../assets/sitebar.js?v=20261224f" defer></script>
+<script src="../bar.js?v=3" data-at="sets" defer></script>
+<script src="../seen.js?v=1" data-p="collections" defer></script>
+</body>
+</html>

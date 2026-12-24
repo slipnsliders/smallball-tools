@@ -1,7 +1,7 @@
 /* 🚪 The Collector Cards bar: the same row on every card page, so each one leads back to the front door (cards/) and on to the others
    (Benton, Dec 24, 2026: "Make a single front door for cards so they can all go to one spot and get to everywhere", then
    "Back to binder or rip dashboard easy from anywhere in cardsphere").
-   Add it to a card page with <script src="…/cards/bar.js?v=2" data-at="rip" defer></script>; data-at = the page's own key below ('' = none).
+   Add it to a card page with <script src="…/cards/bar.js?v=3" data-at="rip" defer></script>; data-at = the page's own key below ('' = none).
    It never scrolls away: on a computer it sticks to the top of the window, on phones and tablets it's a row along the bottom.
    A pop-up (<dialog>) covers the whole page, so an open one gets its own copy of the bar in the same place.
    A new card page: add a line to L. window.sbCardsAt("binder") changes which one is lit (the dashboard's packs panel does).
@@ -12,8 +12,8 @@
   if (window.__sbCards || window.parent !== window) return; window.__sbCards = 1;
   var me = document.currentScript, root = new URL('.', me.src).href, at = me.dataset.at || '', all = [];
   // [key, address, icon, name, shorter name on phones ('' = computers only, it's one tap away on the front door)]
-  var L = [['home', '', '🃏', 'Cards home', 'Home'], ['rip', 'open/#mine', '🎁', 'Rip packs', 'Rip'], ['binder', 'open/#book', '📒', 'My binder', 'My binder'], ['rips', '../rips/', '📊', 'Rip Dashboard', 'Dashboard'],
-    ['trade', 'trade/', '🔁', 'Trade', 'Trade'], ['grab', '../grab/', '⭐', 'Free card', ''], ['sets', '#sets', '📚', 'Card sets', '']];
+  var L = [['home', '', '🃏', 'Cards home', 'Home'], ['rip', 'open/#mine', '🎁', 'Rip packs', 'Rip'], ['binder', 'open/#book', '📒', 'My binder', 'Binder'], ['rips', '../rips/', '📊', 'Rip Dashboard', 'Dash'],
+    ['trade', 'trade/', '🔁', 'Trade', 'Trade'], ['grab', '../grab/', '⭐', 'Free card', ''], ['sets', 'collections/', '🎯', 'Collections', 'Sets']];
   var TOP = 54, LOW = 60, small = '(max-width:960px)', safe = 'env(safe-area-inset-bottom,0px)';
   function light(h) { h.shadowRoot.querySelectorAll('a').forEach(function (a) { if (a.dataset.k === at) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); }
   function todo() { var n = 0; try { n = Math.floor(Number((JSON.parse(localStorage.getItem('sbx-cards-todo') || 'null') || {}).n)) || 0; } catch (e) { }

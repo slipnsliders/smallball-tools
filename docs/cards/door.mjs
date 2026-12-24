@@ -1,8 +1,9 @@
 // 🚪 The live parts of the Collector Cards front door (cards/index.html): what's waiting for you, the numbers on the doors and the newest
 // pulls. Every door is a plain link in the page, so all of them still work if any of this can't be reached.
 import { waiting } from "./waiting.mjs?v=5";
-import { RELAY as TRADE } from "./trades.mjs?v=4";
+import { RELAY as TRADE, moves, withTrades } from "./trades.mjs?v=4";
 import { ripFeed, grabFeed, best, cardLine, ago, GIFTS } from "./party/feed.mjs?v=16";
+import { build, top, goalClubs } from "./collect.mjs?v=1";
 import { cardHtml, smoothIn, esc } from "./card-view.mjs?v=15";
 const API = "https://smallball-bot.bamafan425.workers.dev", $ = (s, r = document) => r.querySelector(s), KEY = "sbx-alerts-me", you = $("#you");
 const send = (u, body) => fetch(u, { method: "POST", signal: AbortSignal.timeout(20000), headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json()).catch(() => null);
@@ -33,7 +34,7 @@ async function mine() {
   const [M, T] = await Promise.all([send(API + "/cards", { do: "me", email: ME.e, k: ME.k }), send(TRADE, { do: "me", e: ME.e, k: ME.k })]);
   if (M && !M.ok && /sign in/i.test(M.error || "")) { ME = null; try { localStorage.setItem(KEY, "null"); } catch { /* fine */ } return signIn(M.error, 1); }
   if (!M || !M.ok) { you.innerHTML = '<h2>Your packs</h2><p>We couldn\'t check your packs just now. They\'re safe, and every button below still works.</p><button class="go" type="button">Try again</button>'; $("button", you).onclick = () => { you.innerHTML = "<p>Checking your packs…</p>"; mine(); }; return; }
-  try { dispatchEvent(new CustomEvent("sbx-have", { detail: (M.cards || []).map((c) => String(c.no || c.id)) })); } catch { /* the checklist just shows no ✓ */ }
+  goals(M);
   const W = waiting(M), ok = T && T.ok, offers = ok ? (T.offers || []).filter((o) => o.st === "open" && o.b === T.me).length : 0, cards = ok ? (T.cards || []).length : (M.cards || []).length, li = [];
   if (W.n) li.push(esc(names(W.packs)));
   if (W.next) li.push(`⏳ Next Christmas pack at <b>${clock(W.next)}</b>`);
@@ -47,6 +48,16 @@ async function mine() {
   $("#d-binder").textContent = cards ? `${cards.toLocaleString("en-US")} card${cards > 1 ? "s" : ""} so far` : "Empty until your first pack";
   if (offers) $("#d-trade").textContent = `${offers} offer${offers > 1 ? "s" : ""} waiting for you`;
   if (W.next) timer = setTimeout(mine, W.next + 4000);
+}
+
+// ---------- 🎯 the collections door: the one you follow that's closest to done (or the closest you've started), and ✓ on the checklists ----------
+async function goals(M) {
+  try {
+    const cards = withTrades(M.cards || [], await moves(M.id)), G = (M.track && M.track.g) || [], el = $("#d-goal");
+    dispatchEvent(new CustomEvent("sbx-have", { detail: cards.filter((c) => c.kind && c.kind !== "wrap").map((c) => String(c.no || c.id)) }));
+    const c = top(await build(cards, [...new Set(cards.map((x) => x.club && String(x.club.t)).filter((t) => (M.clubs || []).map(String).includes(t)))].concat(goalClubs(G))), G, 1)[0];
+    if (c && el) { el.innerHTML = `${G.includes(c.id) ? "" : "Closest to done: "}<strong>${esc(c.name)}</strong>, ${c.have} of ${c.total}. ${c.left} to go<span class="gm"><i style="width:${Math.round(c.part * 100)}%"></i></span>`; el.closest("a").href = "collections/#c=" + c.id; }
+  } catch { /* the door just keeps its plain words */ }
 }
 
 // ---------- the newest pulls: the best card of each of the last few packs. In a shadow root, because this page and the real cards both use .cc ----------
