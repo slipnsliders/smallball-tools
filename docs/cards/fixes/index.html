@@ -26,6 +26,12 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
 #ml-t{border-collapse:collapse;width:100%;font-size:13px}#ml-t th,#ml-t td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
 #ml-t th{position:sticky;top:0;background:var(--card);cursor:pointer;user-select:none;font-weight:700}#ml-t th:hover{color:var(--blue)}
 #ml-t td.ml-n{text-align:right;font-variant-numeric:tabular-nums}#ml-t tr.ml-ret td{opacity:.5;text-decoration:line-through}
+.gl-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}
+.gl-t{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}.gl-t b{display:block;font-size:22px}.gl-t span{font-size:13px;color:var(--mute)}
+.gl-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}.gl-cols h3{margin:10px 0 4px;font-size:16px}
+.gl-l{margin:0;padding-left:20px;font-size:14px}.gl-l li{margin:3px 0}.gl-l .muted{font-size:12px}
+.gl-hr{display:flex;align-items:flex-end;gap:2px;height:90px;margin-top:6px}.gl-hr div{flex:1;background:var(--gold);border-radius:3px 3px 0 0;min-height:1px}
+.gl-hx{display:flex;gap:2px;font-size:11px;color:var(--mute)}.gl-hx span{flex:1;text-align:center}
 .tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--good);color:#fff;margin-left:6px}
 </style><link rel="stylesheet" href="../../assets/one-style.css?v=1">
 </head><body>
@@ -34,6 +40,7 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
   <div class="box"><label>Admin key <span class="muted">(the bot's shared secret, same as Real Stats misses)</span><br><input type="password" id="k" autocomplete="off"></label><br>
     <button class="btn" id="go">Show requests</button><label class="muted"><input type="checkbox" id="showdone" style="width:auto"> show finished ones</label> <span id="msg" class="muted"></span>
     <p class="muted">Every ✏️ Request a change sent from an owner card on smallball.club/cards/, newest first. Fix the card (or tell a Claude session what to change), then press ✓ Done.</p></div>
+  <div class="box" id="gl" hidden><h2 style="margin:0 0 6px">📊 Party at a glance</h2><p class="muted" id="gl-msg">Reading every card… (it keeps itself up to date while 🔴 Live is on in the master list below)</p><div id="gl-body"></div></div>
   <div class="box" id="record" hidden><h2 style="margin:0 0 6px">📜 Card record</h2><p class="muted">Every card ever handed out: which card, its serial, which pack, when and whose binder (names only, never emails). Entries are written once and never changed.</p>
     <button class="btn" id="recgo">Download the record</button> <span id="recmsg" class="muted"></span></div>
   <div class="box" id="ml" hidden><h2 style="margin:0 0 6px">📋 Master list of every card</h2>
@@ -68,7 +75,7 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
     call({ do: 'all' }).then(function (o) {
       if (!o.ok) { $('msg').innerHTML = '<span class="err">' + esc(o.error || 'Could not load.') + '</span>'; return; }
       try { sessionStorage.setItem('sbclan-admin', $('k').value.trim()); } catch (x) { }
-      all = o.all || []; paint(); santas(); trading(); party(); stream(); grabs(); $('record').hidden = false; $('ml').hidden = false;
+      all = o.all || []; paint(); santas(); trading(); party(); stream(); grabs(); $('record').hidden = false; $('ml').hidden = false; $('gl').hidden = false; glStats(); if (!ML.loaded && !ML.busy) $('ml-go').click();
     }).catch(function () { $('msg').innerHTML = '<span class="err">Could not reach the bot.</span>'; });
   }
   // 🎄 the rip party's one switch (Benton, Dec 23: "until I turn it on manually"): packs, the SBSN party board and the Party tabs all follow it
@@ -184,7 +191,7 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
   // 📋 Master list + 📝 text log (Benton, Dec 24: "give me a text log and sheet of every card created as it gets ripped", "Sortable
   // searchable master list"). Reads the card record in pieces of 100 (do:'record' keys:1 / get:[…]), then only new entries every 15 s.
   // It only reads, so ripping never waits on it.
-  var ML = { seen: {}, rows: {}, names: {}, clubs: {}, log: [], sort: 'mint', dir: -1, all: false, busy: false, timer: 0, fresh: {} };
+  var ML = { ents: [], seen: {}, rows: {}, names: {}, clubs: {}, log: [], sort: 'mint', dir: -1, all: false, busy: false, timer: 0, fresh: {} };
   var COLS = [['mint', 'Serial #'], ['n', 'Card'], ['kind', 'Kind'], ['look', 'Look'], ['ed', 'Edition / set'], ['club', 'Club'], ['pack', 'Pack'], ['owner', 'Ripped by'], ['now', 'Now with'], ['at', 'When']];
   var LOOK = { holo: '✨ Holo', ref: '🌈 Refractor', gold: '🥇 Gold', dog: '🌭 Hot Dog', hawt: '🌭 HAWT DOG', sweater: '🧶 Ugly Sweater', one: '💎 1 of 1', star: '🌟 Christmas Star', glizzy: '🌭 Super Hot Dog Refractor' };
   var KIND = { man: 'Player', leg: 'Special', bat: 'Battery', gift: 'Gift', tk: 'Ticket' };
@@ -203,7 +210,7 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
   function cardText(c) { return (c.n || c.id || '?') + (c.pos ? ' ' + c.pos : '') + (c.par && LOOK[c.par] ? ' · ' + LOOK[c.par] : '') + (c.club ? ' · ' + clubName(c.club) : ''); }
   // one entry from the record: a pack/card handed out (makes rows), a trade (moves rows) or a turn-in (retires rows)
   function mlAdd(r, live) {
-    if (!r || ML.seen[r.key]) return; ML.seen[r.key] = 1; var cs = r.cards || [], t = r.at || 0, line;
+    if (!r || ML.seen[r.key]) return; ML.seen[r.key] = 1; ML.ents.push(r); var cs = r.cards || [], t = r.at || 0, line;
     if (r.who && r.name) ML.names[r.who] = r.name;
     if (r.from || r.to) {   // trade
       cs.forEach(function (c) { var x = ML.rows[c.mint]; if (x) { x.nowId = r.to; x.trades = (x.trades || 0) + 1; } });
@@ -231,7 +238,7 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
     return L;
   }
   function mlPaint() {
-    $('ml-body').hidden = false;
+    $('ml-body').hidden = false; glPaint();
     var lg = ML.log.slice().sort(function (a, b) { return b.t - a.t; }).slice(0, 300);
     $('ml-log').innerHTML = lg.map(function (l) { return l.live ? '<span class="ml-new">' + esc(l.s) + '</span>' : esc(l.s); }).join('\n') || 'Nothing ripped yet.';
     $('ml-t').querySelector('thead tr').innerHTML = COLS.map(function (c) { return '<th data-k="' + c[0] + '">' + c[1] + (ML.sort === c[0] ? (ML.dir > 0 ? ' ▲' : ' ▼') : '') + '</th>'; }).join('');
@@ -258,10 +265,10 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
       if (!o.ok) throw o; var nw = (o.keys || []).filter(function (k) { return !ML.seen[k]; });
       // trades and turn-ins read after the cards they touch
       nw.sort(function (a, b) { return (/:(t|r):/.test(a) ? 1 : 0) - (/:(t|r):/.test(b) ? 1 : 0); });
-      mlFetch(nw, function () { ML.busy = false; ML.loaded = true; mlPaint(); $('ml-msg').textContent = (nw.length ? nw.length + ' new entr' + (nw.length === 1 ? 'y' : 'ies') + ' · ' : '') + 'checked ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' }); });
+      mlFetch(nw, function () { ML.busy = false; ML.loaded = true; if (!ML.timer) mlLive(); mlPaint(); $('ml-msg').textContent = (nw.length ? nw.length + ' new entr' + (nw.length === 1 ? 'y' : 'ies') + ' · ' : '') + 'checked ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' }); });
     }).catch(function (o) { ML.busy = false; $('ml-msg').innerHTML = '<span class="err">' + esc((o && o.error) || 'Could not reach the bot.') + '</span>'; });
   }
-  function mlLive() { clearInterval(ML.timer); if ($('ml-live').checked && ML.loaded) ML.timer = setInterval(function () { if (!document.hidden) mlCheck(); }, 15000); }
+  function mlLive() { clearInterval(ML.timer); if ($('ml-live').checked && ML.loaded) ML.timer = setInterval(function () { if (!document.hidden) { mlCheck(); if (Date.now() - (GL.t || 0) > 3e5) { GL.t = Date.now(); glStats(); } } }, 15000); }
   $('ml-go').onclick = function () { $('ml-go').textContent = '↻ Check now'; mlCheck(); setTimeout(mlLive, 500); };
   $('ml-live').onchange = mlLive;
   var mlT = 0; $('ml-q').oninput = function () { clearTimeout(mlT); mlT = setTimeout(mlPaint, 200); };
@@ -273,6 +280,56 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
     dl('card-master-list-' + new Date().toISOString().slice(0, 10) + '.csv', '\ufeff' + csv, 'text/csv');
   };
   $('ml-txt').onclick = function () { dl('card-log-' + new Date().toISOString().slice(0, 10) + '.txt', ML.log.slice().sort(function (a, b) { return a.t - b.t; }).map(function (l) { return l.s; }).join('\n') + '\n', 'text/plain'); };
+  // 📊 Party at a glance (Benton, Dec 24: "make my admin dashboard show best rips and other data", "Total folks who have seen cards").
+  // Built from the same card record as the master list, plus do:'stats' (binders = people signed in, card page visitors).
+  // 🏆 Best rip: a pack is ranked by its best card, then by the rest. A card's rank is the relay's RIP_RANK (sbsn-live/worker.js,
+  // the stream's big-pull order), plus the Super Hot Dog Refractor: keep CARD_RANK in step with it and the public Rip Dashboard.
+  var GL = { st: null };
+  function CARD_BIG(c) { return c.g === 'dt' ? 5 : c.par === 'glizzy' ? 4.5 : c.par === 'hawt' ? 4 : c.kind === 'gift' ? (c.g ? 3.5 : 3) : c.par === 'one' || c.one ? 2 : 0; }
+  function CARD_RANK(c) { return CARD_BIG(c) * 100 + (c.par === 'star' ? 60 : c.par === 'gold' ? 40 : c.par === 'holo' ? 30 : c.kind === 'tour' ? 28 : c.kind === 'leg' ? 25 : c.kind === 'bat' ? 22 : c.vis ? 20 : c.par === 'sweater' ? 14 : c.par === 'dog' ? 12 : c.par === 'ref' ? 10 : 0); }
+  function PACK_SCORE(cards) { var r = cards.map(CARD_RANK).sort(function (a, b) { return b - a; }); return (r[0] || 0) + 0.1 * r.slice(1).reduce(function (a, b) { return a + b; }, 0); }
+  var PACKS = /^(xmas|league|legends|career|season|hill|mini|turnin|drama)$/;
+  function glStats() { call({ do: 'stats' }).then(function (o) { if (o && o.ok) { GL.st = o; glPaint(); } }).catch(function () { }); }
+  function glPaint() {
+    if (!ML.loaded) return; $('gl-msg').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '. Times are in your time zone.';
+    var packs = [], rippers = {}, byType = {}, xm = {}, hours = new Array(24).fill(0), trades = {}, grabbers = {}, grabs = 0, turnins = 0, rare = [], cnt = { one: 0, glizzy: 0, hawt: 0, gift: 0, santa: 0, star: 0, gold: 0, holo: 0, dt: 0 };
+    ML.ents.forEach(function (r) {
+      var src = String(r.src || ''), ty = src.split(':')[0], cs = r.cards || [];
+      if (r.from || r.to) { if (r.from === '000000000000' || /^grab/.test(src)) { grabs += cs.length; grabbers[r.to] = 1; } else trades[r.at + r.from + r.to] = 1; return; }
+      if (r.retired) { turnins++; return; }
+      if (PACKS.test(ty)) { packs.push(r); byType[ty] = (byType[ty] || 0) + 1; rippers[r.who] = (rippers[r.who] || 0) + 1; if (ty === 'xmas' || ty === 'league') xm[r.who] = (xm[r.who] || 0) + 1; hours[new Date(r.at).getHours()]++; }
+      if (r.who === '000000000000') return;
+      cs.forEach(function (c) {
+        if (c.par === 'one' || c.one) cnt.one++; if (c.par === 'glizzy') cnt.glizzy++; if (c.par === 'hawt') cnt.hawt++; if (c.par === 'star') cnt.star++; if (c.par === 'gold') cnt.gold++; if (c.par === 'holo') cnt.holo++; if (c.g === 'dt') cnt.dt++;
+        if (c.kind === 'gift') { cnt.gift++; if (c.santaNo) cnt.santa++; }
+        if (CARD_BIG(c)) rare.push({ c: c, who: r.who, at: r.at, src: src });
+      });
+    });
+    var people = Object.keys(rippers).length, st = GL.st, bind = st ? st.binders : 0, left = 0;
+    Object.keys(rippers).forEach(function (w) { left += Math.max(0, 5 - (xm[w] || 0)); }); if (bind > people) left += (bind - people) * 5;
+    var T = function (n, l) { return '<div class="gl-t"><b>' + esc(n) + '</b><span>' + l + '</span></div>'; };
+    var since = st && st.seen.since ? new Date(st.seen.since).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+    var today = st ? (st.seen.days[new Date().toISOString().slice(0, 10)] || 0) : 0;
+    var h = '<h3 style="margin:4px 0 0;font-size:16px">👀 Reach</h3><div class="gl-tiles">' +
+      T(st ? st.seen.people : '…', 'saw the card pages' + (since ? ' <i>(counted since ' + since + ')</i>' : ' (counting starts now)')) + T(st ? today : '…', 'card page visitors today (UTC day)') +
+      T(st ? bind : '…', 'signed in with a binder') + T(people, 'ripped at least one pack') + T(Object.keys(grabbers).length, 'claimed a free card') + '</div>';
+    h += '<h3 style="margin:4px 0 0;font-size:16px">🃏 Packs and cards</h3><div class="gl-tiles">' + T(packs.length, 'packs opened') + T(Object.keys(ML.rows).length, 'cards made') + T(left, 'Christmas packs not opened yet (of people signed in)') +
+      T(Object.keys(trades).length, 'trades') + T(grabs, 'free cards grabbed') + T(turnins, 'turn-ins') + '</div>';
+    h += '<div class="gl-tiles">' + T(cnt.one, '💎 1 of 1s') + T(cnt.glizzy, '🌭 Super Hot Dog Refractor') + T(cnt.hawt, '🌭 HAWT DOGs') + T(cnt.gift, '🎁 gift cards (' + cnt.santa + ' Santa Small)') + T(cnt.dt, '🏆 Golden Deluxe Trainers') + T(cnt.star, '🌟 Christmas Stars') + T(cnt.gold, '🥇 Golds') + T(cnt.holo, '✨ Holos') + '</div>';
+    if (packs.length) h += '<p class="muted">Gift card rate so far: 1 in ' + (cnt.gift ? Math.round(packs.length / cnt.gift) : '—') + ' packs · 1 of 1s: 1 in ' + (cnt.one ? Math.round(packs.length / cnt.one) : '—') + ' packs. Pack types: ' + Object.keys(byType).map(function (k) { return esc((PACK[k] || k) + ' ' + byType[k]); }).join(' · ') + '</p>';
+    var best = packs.map(function (r) { return { r: r, s: PACK_SCORE(r.cards || []) }; }).sort(function (a, b) { return b.s - a.s || a.r.at - b.r.at; }).slice(0, 10);
+    var top = (best[0] || {}).s, li = function (r) { var cs = (r.cards || []).slice().sort(function (a, b) { return CARD_RANK(b) - CARD_RANK(a); }).filter(function (c) { return CARD_RANK(c) > 0; }).slice(0, 4);
+      return '<li><b>' + esc(who(r.who)) + '</b> · ' + esc(packName(r.src)) + ' <span class="muted">' + esc(when(r.at)) + '</span><br>' + esc(cs.map(cardText).join(' · ') || 'all base cards') + '</li>'; };
+    h += '<div class="gl-cols"><div><h3>🏆 Best rips</h3><ol class="gl-l">' + (best.map(function (x) { return li(x.r); }).join('') || '<li class="muted">No packs yet.</li>') + '</ol></div>';
+    rare.sort(function (a, b) { return CARD_RANK(b.c) - CARD_RANK(a.c) || a.at - b.at; });
+    h += '<div><h3>💎 Rare pulls and who has them</h3><ol class="gl-l">' + (rare.slice(0, 25).map(function (x) { var m = ML.rows[x.c.mint]; return '<li>' + esc(cardText(x.c)) + ' <span class="muted">#' + esc(x.c.mint) + '</span><br>' + esc(who(x.who)) + (m && m.nowId && m.nowId !== x.who ? ' → now with ' + esc(who(m.nowId)) : '') + ' <span class="muted">' + esc(when(x.at)) + '</span></li>'; }).join('') || '<li class="muted">None yet.</li>') + '</ol>' + (rare.length > 25 ? '<p class="muted">' + (rare.length - 25) + ' more in the master list (search "1 of 1", "gift"…).</p>' : '') + '</div>';
+    var tr = Object.keys(rippers).sort(function (a, b) { return rippers[b] - rippers[a]; }).slice(0, 10), mx = Math.max.apply(null, hours) || 1;
+    h += '<div><h3>🔥 Top rippers</h3><ol class="gl-l">' + (tr.map(function (w) { return '<li>' + esc(who(w)) + ' <span class="muted">' + rippers[w] + ' packs</span></li>'; }).join('') || '<li class="muted">No one yet.</li>') + '</ol>' +
+      '<h3>⏰ Busiest hours</h3><div class="gl-hr">' + hours.map(function (n, i) { return '<div title="' + n + ' packs at ' + i + ':00" style="height:' + Math.round(n / mx * 100) + '%"></div>'; }).join('') + '</div><div class="gl-hx">' + hours.map(function (n, i) { return '<span>' + (i % 6 ? '' : (i % 12 || 12) + (i < 12 ? 'a' : 'p')) + '</span>'; }).join('') + '</div>';
+    if (st) { var D = Object.keys(st.seen.days).sort().slice(-7); if (D.length) h += '<h3>👀 Visitors by day</h3><ul class="gl-l">' + D.map(function (d) { return '<li>' + d + ': ' + st.seen.days[d] + '</li>'; }).join('') + '</ul>'; }
+    h += '</div></div>';
+    $('gl-body').innerHTML = h;
+  }
   $('k').addEventListener('keydown', function (e) { if (e.key === 'Enter') load(); });
   if ($('k').value) load();
 })();

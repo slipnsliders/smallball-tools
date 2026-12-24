@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📊 Card admin page: Party at a glance (best rips, rare pulls and who has them, top rippers, busiest hours, packs left) and how many people have looked at the card pages (counted from Dec 24, nothing personal kept).
 - 📊 **Rip Dashboard (website):** smallball.club/rips/ shows everyone's latest card packs as they're ripped, with the chase card and its countdown, the biggest pulls, the rare cards found so far and the newest trades. Tap any card to see it big, or pick one collector to see only their packs. It's in the menu under Community → Collector Cards, and on the LIVE NOW strip during the party.
 - 🔄 **Redraw a free card (website):** at smallball.club/grab, each signed-in owner can swap one unclaimed card for a new one, once every 12 hours. The ⭐ chase card stays put. And about half of the free cards are now from the SBSN Booth set.
 - ⏳ **Claim as many free cards as you like (website):** the limit of 3 in 12 hours is gone. At smallball.club/grab you can claim one card every 14 minutes for as long as the Rip Party lasts, and the page counts down to your next one.
