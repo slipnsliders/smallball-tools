@@ -101,4 +101,8 @@ main.rd{display:flex;flex-direction:column;gap:14px}.rd-top{margin:0}
 .rd-p{grid-template-columns:minmax(0,1fr)}
 .rd-who{flex-wrap:nowrap;overflow-x:auto;width:100%;padding:3px}.rd .rd-pill{flex:none}
 }
+/* inside the Club Kit's Community Channel (kit.mjs): the channel has its own bar and its own screen */
+.rd-kit :is(#sbk-bar,#sbk-unofficial-top,#sbc-fb-tab,#sbc-fb-rt,#tv,#cheerSw){display:none!important}
+.rd-kit{color-scheme:dark;scrollbar-color:#f5b301 #0e1b33}
+.rd-kit .rd{padding:14px 12px 24px}.rd-kit .rd h1{font-size:30px}.rd-kit .rd-top{margin-bottom:14px}
 @media(prefers-reduced-motion:reduce){.rd *{animation:none!important;transition:none!important}}
