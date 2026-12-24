@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.362.1";   // filled in by the build
+  const KIT_VERSION = "1.363.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4045,6 +4045,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.363.0", d: "Dec 24", k: "small", items: ["🎄 <b>The Christmas Rip Party, front and center:</b> a big Christmas pop-up with two buttons, 🎁 Rip my packs and 📺 Watch the party. It shows once, and never over a game or the trainer."] },
     { v: "1.362.1", d: "Dec 24", k: "fix", items: ["🎄 The rip party card now says it: <b>The Christmas Rip Party is ON!</b>"] },
     { v: "1.362.0", d: "Dec 24", k: "small", items: ["🎄 <b>Rip party packs, your pick:</b> choose each of your 5 free Christmas packs: your own team, a rival's team or a mix. Rival and mix packs also bring men you're still missing.", "🎁 <b>Up for grabs:</b> during the rip party, six shiny cards are up on SBSN. Go to <b>smallball.club/grab</b>, sign in with your email and tap the card you want: the first tap gets it. A new ⭐ chase card comes every 14 minutes.", "📺 <b>Watch the party:</b> the rip party pop-up has a button to the Community Channel, so you can rip your packs and watch at the same time.", "🌭 <b>Hot Dog Shower card:</b> buy a Hawt dog with your Dingers on the stream during the party and the card is yours, one each. Your code is in the 🃏 Party tab."] },
     { v: "1.361.1", d: "Dec 24", k: "small", items: ["🎄 <b>Rip party packs, all yours:</b> all 5 free Christmas packs come from your own clubs now. Pick a club for each one, with SmallBall special cards mixed in."] },
@@ -4978,7 +4979,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
 
   // 📣 One pop-up rule: one kit pop-up on screen at a time, and one announcement per visit (What's new, Tonight, CFB,
   // clans, logos); the rest wait for the next visit. SBSN going live may still slide out later, once nothing else is open.
-  const POP_IDS = ["sbx-modal", "sbx-tour", "sbx-sbsn-pop", "sbx-cfb-pop", "sbx-tnpromo", "sbx-clancard", "sbx-lnudge", "sbx-chnudge", "sbx-wantpop", "sbx-grumpy", "sbx-dtwalk", "sbx-line", "sbx-dtgive"], POP = { k: "" };
+  const POP_IDS = ["sbx-modal", "sbx-tour", "sbx-sbsn-pop", "sbx-cfb-pop", "sbx-tnpromo", "sbx-clancard", "sbx-lnudge", "sbx-chnudge", "sbx-wantpop", "sbx-grumpy", "sbx-dtwalk", "sbx-line", "sbx-dtgive", "sbx-xrip"], POP = { k: "" };
   // 📍 One spot (Slip, Dec 22: "Consistent spot where each nudge is coming from"): every nudge, reminder and toast comes in at
   // the bottom-left corner, just above the 🧰 Club Kit button (phones: above the bottom bar), sliding in from the left. A second
   // one stacks on top. While a game is on they keep off the field: under it, beside it, else the stands along its top edge,
@@ -5167,7 +5168,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   function popDeco() {
     if (!document.getElementById("sbx-pmute-css")) { const st = document.createElement("style"); st.id = "sbx-pmute-css"; st.textContent = ".sbx-pmute{display:inline-block;margin:6px 0 0;padding:0;background:none !important;border:0 !important;box-shadow:none !important;color:inherit;opacity:.7;font:600 11.5px/1.3 system-ui,sans-serif;text-decoration:underline;cursor:pointer;width:auto;min-width:0;height:auto}.sbx-pmute:hover{opacity:1}"; (document.head || document.documentElement).appendChild(st); }
     const add = (host, k) => { if (!host || host.querySelector(":scope > .sbx-pmute")) return; const b = document.createElement("button"); b.type = "button"; b.className = "sbx-pmute"; b.dataset.pmute = k; b.textContent = "🔕 Don't show me this one again"; host.appendChild(b); };
-    POP_EL.forEach(([id, k]) => add(document.getElementById(id), k)); add(document.querySelector("#sbx-dtgive .sdg-in"), "dtsale");
+    POP_EL.forEach(([id, k]) => add(document.getElementById(id), k)); add(document.querySelector("#sbx-dtgive .sdg-in"), "dtsale"); add(document.querySelector("#sbx-xrip .sxr-in"), "cards");
     const ln = document.getElementById("sbx-line"); if (ln && ln.dataset.sbxPk) add(ln, ln.dataset.sbxPk);
     const m = document.getElementById("sbx-modal");
     if (m && !m.dataset.sbxPk && ["new", "ssty", "pgt", "sky", "xmas", "cards"].includes(POP.last) && Date.now() - (POP.at || 0) < 4000) m.dataset.sbxPk = POP.last;
@@ -5178,7 +5179,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
         const b = e.target.closest && e.target.closest("[data-pmute]"); if (!b) return;
         e.preventDefault(); e.stopPropagation();
         const k = b.dataset.pmute; popMute(k, true);
-        const host = b.closest("#sbx-modal, #sbx-line, #sbx-dtgive, " + POP_EL.map(([id]) => "#" + id).join(", "));
+        const host = b.closest("#sbx-modal, #sbx-line, #sbx-dtgive, #sbx-xrip, " + POP_EL.map(([id]) => "#" + id).join(", "));
         const x = host && host.querySelector(".x, .sp-x, [data-x], [aria-label=Close]");
         if (x && x !== b) x.click(); if (host && host.isConnected) host.remove();
         toast({ ico: "🔕", title: "Got it. Never again.", text: ((POP_KINDS.find((p) => p[0] === k) || [, "That pop-up"])[1]) + " is muted. Change it in ⚙ → 📣 Pop-ups → Pick which.", ms: 6000 });
@@ -18850,34 +18851,67 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
   }
   (async function cardsParty() {
     const now = Date.now(); if (now > CARDS_PARTY_END) return;
-    try { if (localStorage.getItem("sbx-cards-party2")) return; } catch (_) {}
-    const live = await cardsLook(), KEY = live ? "sbx-cards-party2" : "sbx-cards-tease";
+    try { if (localStorage.getItem("sbx-cards-party3")) return; } catch (_) {}
+    const live = await cardsLook(), KEY = live ? "sbx-cards-party3" : "sbx-cards-tease";
     // a SmallBall tab left open gets the "it's on" card within 5 minutes of the start, without a reload
     if (!live) setTimeout(() => (function wait() { if (document.hidden) return setTimeout(wait, 60000); cardsParty(); })(), 300000);
     let seen = false; try { seen = !!localStorage.getItem(KEY); } catch (_) {}
     if (seen) return;
     let tries = 0;
+    // 🎄 The big one (Benton, Dec 24: "Big Christmas pop-up? For the cards?"): full screen, by itself, once per browser, also for everyone who only
+    // saw the small card (key party3). Same manners as the flash sale's: it waits for a quiet moment, never over the trainer, a game or
+    // the channel, and kind "cards" keeps 😤 Grumpy / 🔕 / 1️⃣ working. Its buttons only open pages.
+    let bigTries = 0;
+    const big = () => {
+      const again = () => { if (++bigTries < 360) setTimeout(big, 5000); }, a = document.activeElement;
+      if (!cardsOn() || !popOk("cards")) return;
+      if (location.pathname === "/training" || /[?&](watch|game)=/.test(location.search) || /^#\/sbsn/.test(location.hash) || document.hidden || !document.body || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))
+        || [".stage-wrap", "#sbx-chcorner", "#sbx-sbsn-mini"].some((q) => { const e = document.querySelector(q); return e && e.getClientRects().length; }) || !popTurn("cards", true)) return again();
+      try { localStorage.setItem(KEY, String(Date.now())); } catch (_) {}
+      if (!document.getElementById("sbx-xrip-css")) {
+        const st = document.createElement("style"); st.id = "sbx-xrip-css";
+        st.textContent = "#sbx-xrip{position:fixed;inset:0;z-index:2147483600;overflow:auto;display:flex;padding:calc(16px + env(safe-area-inset-top,0px)) 14px calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box;background:radial-gradient(circle,#ffffffa0 0 2px,transparent 2.6px) 0 0/120px 120px,radial-gradient(circle,#ffffff80 0 1.5px,transparent 2px) 40px 70px/90px 120px,linear-gradient(180deg,#991b1b,#b3261e);color:#fff7ed;font:18px/1.45 Barlow,system-ui,sans-serif;text-align:center}" +
+          "#sbx-xrip *{box-sizing:border-box;letter-spacing:normal;text-transform:none;text-shadow:none}#sbx-xrip b{color:#ffe07a;font:inherit;font-weight:800}#sbx-xrip .sxr-in{position:relative;margin:auto;min-width:0;width:min(860px,100%);padding:26px 24px 16px;border-radius:20px;border:4px solid #ffe07a;background:#0f3d22;box-shadow:0 20px 60px rgba(0,0,0,.5)}" +
+          "#sbx-xrip img{display:block;width:min(560px,100%);height:auto;margin:0 auto 10px;border:0;background:none}#sbx-xrip .sxr-t{margin:0 0 10px;font:400 clamp(30px,6vw,44px)/1.1 'Alfa Slab One',Rockwell,Georgia,serif;color:#fff7ed}#sbx-xrip .sxr-p{margin:0 auto 10px;max-width:620px;color:#fff7ed}" +
+          "#sbx-xrip .sxr-b{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:16px 0 6px}#sbx-xrip .sxr-b a{flex:1 1 260px;display:block;border-radius:14px;padding:20px 14px;font-weight:800;font-size:22px;line-height:1.1;text-decoration:none;background:#ffe07a;color:#3b0d12}#sbx-xrip .sxr-b a+a{background:#b3261e;color:#fff}" +
+          "#sbx-xrip .sxr-l{border:0;background:none;color:#fff7ed;font:700 15px/1 Barlow,system-ui,sans-serif;text-decoration:underline;padding:10px;cursor:pointer}#sbx-xrip .x{position:absolute;right:8px;top:8px;width:40px;height:40px;margin:0;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff7ed;font:700 20px/1 system-ui,sans-serif;cursor:pointer}#sbx-xrip :focus-visible{outline:3px solid #fff}@media(max-width:560px){#sbx-xrip .sxr-in{padding:22px 14px 12px}#sbx-xrip .sxr-b a{flex-basis:100%}}";
+        (document.head || document.documentElement).appendChild(st);
+      }
+      const ov = document.createElement("div"); ov.id = "sbx-xrip"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "The Christmas Rip Party is on");
+      ov.innerHTML = '<div class="sxr-in"><button class="x" type="button" aria-label="Close" title="Close">✕</button><img src="https://smallball.club/cards/img/party-fan.webp" width="1200" height="616" alt="Five Christmas Edition cards">' +
+        '<div class="sxr-t">The Christmas Rip Party is ON!</div><div class="sxr-p"><b>5 free Christmas packs</b> are yours, with a holo in every pack. Pick your own team, a rival or a mix. Rip all 5 for a 🌟 Christmas Star.</div>' +
+        '<div class="sxr-p">Watching on SBSN? Shiny cards are <b>up for grabs</b>, and the first tap gets the card.</div>' +
+        '<div class="sxr-b"><a href="https://smallball.club/cards/open/#mine" target="_blank" rel="noopener">🎁 Rip my packs</a><a href="/#/sbsn">📺 Watch the party</a></div><button class="sxr-l" type="button">Not now</button></div>';
+      const shut = () => { removeEventListener("keydown", key, true); removeEventListener("hashchange", shut); ov.remove(); try { a && a.focus && a.focus({ preventScroll: true }); } catch (_) {} };
+      const key = (e) => { if (!ov.isConnected) return removeEventListener("keydown", key, true); if (e.key === "Escape") { e.stopPropagation(); shut(); } };
+      ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest(".x,.sxr-l,a")) setTimeout(shut, 0); });
+      ov.querySelector("img").addEventListener("error", (e) => e.target.remove());
+      addEventListener("keydown", key, true); addEventListener("hashchange", shut);
+      document.body.appendChild(ov); const wide = ov.offsetWidth - document.documentElement.clientWidth; if (wide > 0) ov.style.paddingRight = 14 + wide + "px";   // a phone page that runs wider than the screen must not push the card off it
+      try { ov.querySelector(".sxr-b a").focus({ preventScroll: true }); } catch (_) {}
+    };
     const show = () => {
+      if (live) return big();
       if (!popOk("cards") || location.pathname === "/training" || /[?&](watch|game)=/.test(location.search)) return;
       if (popBusy() || !document.body) { if (++tries < 24) setTimeout(show, 5000); return; }
-      if (!live && !popTurn("cards")) { if (++tries < 24) setTimeout(show, 5000); return; }
+      if (!popTurn("cards")) { if (++tries < 24) setTimeout(show, 5000); return; }
       try { localStorage.setItem(KEY, String(Date.now())); } catch (_) {}
       popMark("cards");
-      popLite({ k: "cards", ms: 20000, art: '<span style="font-size:26px;line-height:1">🃏</span>', t: live ? "🎄 The Christmas Rip Party is ON!" : "🎄 Rip party coming soon", s: live ? "5 free Christmas packs are yours" : "Free card packs, coming soon", b: live ? "🎁 Open" : "See", go: open });
+      popLite({ k: "cards", ms: 20000, art: '<span style="font-size:26px;line-height:1">🃏</span>', t: "🎄 Rip party coming soon", s: "Free card packs, coming soon", b: "See", go: open });
     };
     const open = () => {
       const ov = sbxModal("🃏 The Card Ripping Party", "", false), box = ov.querySelector(".box");
       box.innerHTML = '<button class="x" type="button" title="Close">✕</button>' +
         '<div style="text-align:center;font-size:40px;line-height:1;margin:2px 0 6px">🎄🃏🎁</div>' +
-        '<h3 style="text-align:center;margin-bottom:6px">' + (live ? "The Christmas Rip Party is ON!" : "The rip party is coming") + "</h3>" +
-        '<p style="text-align:center;margin:0 0 12px">' + (live ? "Your <b>5 free Christmas packs</b>: you choose each one. <b>Your own team</b>, <b>a rival\u2019s team</b> (clubs you play a lot, or ones with fun names) or <b>a mix</b>. Rival and mix packs also bring men you\u2019re still missing, and there are SmallBall special cards in every pack. The first one is ready when the party starts, then a new one comes out every 30 minutes. <b>Watching the party?</b> Free shiny cards are <b>up for grabs</b> on SBSN, and the first tap gets the card. Claim yours at <a href='https://smallball.club/grab/' target='_blank' rel='noopener'><b>SmallBall.club/grab</b></a>. Every card is saved to your binder, and ripping all 5 ends with a 🌟 <b>Christmas Star</b>! Rip them any time through <b>New Year\u2019s Day</b>." : "Free <b>SmallBall.club Collector Cards</b> for everyone: <b>5 Christmas packs</b> each, and you choose each one: your own team, a rival\u2019s team or a mix. SmallBall special cards in every pack. The first one opens when Slip starts the party live, then a new one comes out every 30 minutes. Rip all 5 for a 🌟 <b>Christmas Star</b>!") + "</p>" +
+        '<h3 style="text-align:center;margin-bottom:6px">' + "The rip party is coming" + "</h3>" +
+        '<p style="text-align:center;margin:0 0 12px">' + "Free <b>SmallBall.club Collector Cards</b> for everyone: <b>5 Christmas packs</b> each, and you choose each one: your own team, a rival\u2019s team or a mix. SmallBall special cards in every pack. The first one opens when Slip starts the party live, then a new one comes out every 30 minutes. Rip all 5 for a 🌟 <b>Christmas Star</b>!" + "</p>" +
         '<ul style="margin:0 0 12px;padding-left:20px;line-height:1.55">' +
         "<li>⚾ Your own men, with your club's colours and logo</li>" +
         "<li>✨ A holo in every pack, plus Refractors and Gold /50s. Everybody pulls at least one 1 of 1</li>" +
         "<li>🎅 Rare holiday visitors: Santa Small, Snowball Sam, Comet and Cookies &amp; Milk</li>" +
         "<li>💬 Share your snags in the chat!</li></ul>" +
-        (live ? "" : '<p style="text-align:center;margin:0 0 12px;opacity:.85">Sign in with SB Alerts on the cards page (your clubs come from your alerts list). You can rip a preview pack now and keep your own men\u2019s cards.</p>') +
-        '<div class="acts" style="justify-content:center"><a class="b go" href="https://smallball.club/cards/open/#mine" target="_blank" rel="noopener" data-cgo>' + (live ? "🎁 Open my Christmas packs" : "🃏 Rip a preview pack") + '</a>' + (live ? '<a class="b" href="#/sbsn" data-cgo>📺 Watch the party</a>' : "") + '<button class="b" type="button" data-cno>Later</button></div>';
+        ('<p style="text-align:center;margin:0 0 12px;opacity:.85">Sign in with SB Alerts on the cards page (your clubs come from your alerts list). You can rip a preview pack now and keep your own men\u2019s cards.</p>') +
+        '<div class="acts" style="justify-content:center"><a class="b go" href="https://smallball.club/cards/open/#mine" target="_blank" rel="noopener" data-cgo>' + "🃏 Rip a preview pack" + '</a>' + '<button class="b" type="button" data-cno>Later</button></div>';
       box.querySelectorAll("[data-cgo]").forEach((a) => { a.onclick = () => ov.remove(); });
       box.querySelector("[data-cno]").onclick = () => ov.remove();
     };
