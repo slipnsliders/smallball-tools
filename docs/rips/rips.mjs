@@ -1,6 +1,7 @@
 // 🃏 The Rip Dashboard (smallball.club/rips/). Everything it knows comes from the same feeds as the SBSN Rip Party board; see index.html.
 import { esc, cardHtml, backHtml, fitBack, smoothIn, FRAME } from "../cards/card-view.mjs?v=12";
 import { mount } from "../cards/talk.mjs?v=1";
+import { wantBtn } from "../cards/want.mjs?v=1";
 import { grabBox, CSS as GRAB } from "../cards/party/grab.mjs?v=5";
 import { RELAY, ripFeed, tradeFeed, partyGo, send, best, isBig, ago, packName, cardLine, whyBig, also } from "../cards/party/feed.mjs?v=14";
 const DEMO = new URLSearchParams(location.search).has("demo"), $ = (id) => document.getElementById(id);
@@ -80,9 +81,9 @@ function openPack(id) {
   D.innerHTML = `<h2>${esc(p.who)}</h2><p>${esc([p.club.n, kind(p)].filter(Boolean).join(" · "))} · ${at(p.at)}</p><div class="rd-grid">${p.cards.map((m) => card(m, 150)).join("")}</div>${X}`; D.dataset.pack = id; smoothIn(D); if (!D.open) D.showModal(); D.scrollTop = 0;
 }
 function openCard(k) {
-  const m = reg.get(k); if (!m) return; const from = D.open ? D.dataset.pack || null : null, club = m.club || { n: "", t: 0 }, F = FRAME(club.st || 0); let flip = false;
+  const m = reg.get(k); if (!m) return; const from = D.open ? D.dataset.pack || null : null, club = m.club || { n: "", t: 0 }, F = FRAME(club.st || 0), canW = wantBtn(m); let flip = false;
   back = from; D.className = "rd-dlg solo"; const w = Math.min(320, innerWidth - 70);
-  const show = (focus) => { D.innerHTML = `<button type="button" class="rd-c rd-one" style="--w:${w};--f1:${F[0]};--f2:${F[1]}" data-flip aria-label="Flip the card">${flip ? `<span>${backHtml(m, club)}</span>` : inner(m)}</button><p style="margin:12px 0 0">Tap the card to flip it</p>${X}`; smoothIn(D); if (!D.open) D.showModal(); fitBack(D); const b = D.querySelector("[data-flip]"); b.onclick = (e) => { if (e.target.closest("a")) return; flip = !flip; show(true); }; if (focus) b.focus(); };
+  const show = (focus) => { D.innerHTML = `<button type="button" class="rd-c rd-one" style="--w:${w};--f1:${F[0]};--f2:${F[1]}" data-flip aria-label="Flip the card">${flip ? `<span>${backHtml(m, club)}</span>` : inner(m)}</button><p style="margin:12px 0 0">Tap the card to flip it</p>${canW ? `<p style="margin:10px 0 0">${canW}</p>` : ""}${X}`; smoothIn(D); if (!D.open) D.showModal(); fitBack(D); const b = D.querySelector("[data-flip]"); b.onclick = (e) => { if (e.target.closest("a")) return; flip = !flip; show(true); }; if (focus) b.focus(); };
   if (!from) delete D.dataset.pack; show();
 }
 D.addEventListener("click", (e) => {

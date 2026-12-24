@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🙌 **"I want this one" on every card (website):** look at any card and tap the button. It shows who has one and lets you ask for a trade, or tells you which pack to try. You can also save it, and the card pages tell you when somebody pulls one or puts one up for trade.
 - 💬 Collector Cards: Trade talk on the trade page is now the same feed as the Rip Dashboard. Show off a pull, say who you're looking for or put a card up for trade, and it shows in both places.
 - 🃏 **One front door for cards (website):** smallball.club/cards/ now leads to everything: rip packs, your binder, trades, free cards, the party, the Rip Dashboard, practice packs, giving a ticket and every card set. Sign in there to see your packs and trade offers waiting. Every card page has a bar at the top that leads back to it.
 - 📊 Card admin page: Party at a glance (best rips, rare pulls and who has them, top rippers, busiest hours, packs left) and how many people have looked at the card pages (counted from Dec 24, nothing personal kept).
