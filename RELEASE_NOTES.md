@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- ⚾ Behind the scenes: the kid games' baseball swing is now shared, ready for the SmallBall Derby (nothing changes in how it plays).
 - 🎁 **The Rip page opens on your packs**: signed in, your waiting packs fill the screen, big and ready to tap (or the time of the next one). Signed out, a spread of wrapped packs and the sign-in right there. Previewing any club's pack moved to "Just looking?" under it.
 - 🎒 **Hill item cards and trading**: a Hill item card can be traded once its item is in your Hill bag. Until then the card's page takes you to where you put it there.
 - ⛰ **Hill packs are Hill cards now**: a Hill reign, a Hill record, a Hill classic, a Hill King, 3 of your Hill club's men and one 🎒 **Hill item card** that is a real Hill item: put it in your Hill bag once from the Rip page and the card stays as a keepsake. Anyone who already ripped a Hill pack gets one fresh one.
