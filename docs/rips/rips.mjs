@@ -1,5 +1,6 @@
 // 🃏 The Rip Dashboard (smallball.club/rips/). Everything it knows comes from the same feeds as the SBSN Rip Party board; see index.html.
-import { esc, cardHtml, backHtml, fitBack, smoothIn, FRAME } from "../cards/card-view.mjs?v=9";
+import { esc, cardHtml, backHtml, fitBack, smoothIn, FRAME } from "../cards/card-view.mjs?v=12";
+import { mount } from "../cards/talk.mjs?v=1";
 import { RELAY, ripFeed, tradeFeed, grabFeed, partyGo, send, best, isBig, ago, mmss, packName, cardLine, whyBig, also } from "../cards/party/feed.mjs?v=14";
 const DEMO = new URLSearchParams(location.search).has("demo"), $ = (id) => document.getElementById(id);
 const LS = { get: (k) => { try { return localStorage.getItem(k) || ""; } catch (_) { return ""; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} } };
@@ -98,6 +99,8 @@ D.addEventListener("click", (e) => {
   if (e.target.closest("[data-x]")) { if (back) return openPack(back); D.close(); }
 });
 D.addEventListener("close", () => { D.innerHTML = ""; delete D.dataset.pack; back = null; });
+
+mount($("posts"), { big: (m) => { const k = keyOf(m); reg.set(k, m); openCard(k); } });   // 💬 the cards feed
 
 // ---------- taps ----------
 const vid = () => { let v = LS.get("sbsn-party-v"); if (!/^[a-z0-9]{6,20}$/.test(v)) { v = Array.from({ length: 14 }, () => "abcdefghijklmnopqrstuvwxyz0123456789"[Math.floor(Math.random() * 36)]).join(""); LS.set("sbsn-party-v", v); } return v; };   // same visitor id as the Party tab
