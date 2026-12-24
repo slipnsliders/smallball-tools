@@ -2601,6 +2601,13 @@ async function cardsFixRoute(req, env) {
   }
   if (o.do === 'record') {   // 📜 the card record: every entry, oldest first (admin key); fill:1 also writes binders not in it yet
     if (!(env.SHARED_SECRET && o.key === env.SHARED_SECRET)) { await clanLimit(env, req, 'cardfixadm', 20); return out({ error: 'Wrong admin key.' }, 403); }
+    // 📋 master list + live log (Benton, Dec 24: "a text log and sheet of every card created as it gets ripped", "Sortable searchable
+    // master list"): keys:1 gives only the entry names (cheap list calls), get:[names] reads up to 100 of them, so the admin page can
+    // load thousands of entries in pieces and then fetch just the new ones every few seconds. Read-only: ripping never waits on it.
+    if (o.keys) { const K = []; let c3; do { const pg = await kv.list(Object.assign({ prefix: CARDS_REG }, c3 ? { cursor: c3 } : {})); for (const k of pg.keys) K.push(k.name); c3 = pg.list_complete ? null : pg.cursor; } while (c3); return out({ ok: true, keys: K }); }
+    if (Array.isArray(o.get)) { const G = o.get.map(String).filter((k) => k.startsWith(CARDS_REG)).slice(0, 100);
+      const R2 = await Promise.all(G.map(async (k) => { try { const r = JSON.parse((await kv.get(k)) || 'null'); if (r) r.key = k; return r; } catch (e) { return null; } }));
+      return out({ ok: true, record: R2.filter(Boolean) }); }
     const R = []; let cur; do { const pg = await kv.list({ prefix: CARDS_REG, cursor: cur }); for (const k of pg.keys) { try { const r = JSON.parse((await kv.get(k.name)) || 'null'); if (r) { r.key = k.name; R.push(r); } } catch (e) { } } cur = pg.list_complete ? null : pg.cursor; } while (cur);
     if (o.fill) {   // binders whose owner hasn't signed in since the record started
       const have = new Set(R.map((r) => r.who)); let c2;

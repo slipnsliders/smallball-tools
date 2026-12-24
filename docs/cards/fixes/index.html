@@ -19,6 +19,13 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
 .q{font-size:17px;font-weight:700}.n{text-align:right;white-space:nowrap}.n b{font-size:18px}
 .notes{grid-column:1/-1;margin:0;padding-left:18px}.notes li{margin:2px 0}
 .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.acts input{width:min(320px,100%);padding:5px 10px}
+.ml-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.ml-bar input[type=search]{width:min(420px,100%)}
+#ml-log{margin:8px 0 0;max-height:260px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap}
+#ml-log .ml-new{color:var(--good);font-weight:700}
+.ml-wrap{max-height:70vh;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:8px}
+#ml-t{border-collapse:collapse;width:100%;font-size:13px}#ml-t th,#ml-t td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+#ml-t th{position:sticky;top:0;background:var(--card);cursor:pointer;user-select:none;font-weight:700}#ml-t th:hover{color:var(--blue)}
+#ml-t td.ml-n{text-align:right;font-variant-numeric:tabular-nums}#ml-t tr.ml-ret td{opacity:.5;text-decoration:line-through}
 .tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--good);color:#fff;margin-left:6px}
 </style><link rel="stylesheet" href="../../assets/one-style.css?v=1">
 </head><body>
@@ -29,6 +36,17 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
     <p class="muted">Every ✏️ Request a change sent from an owner card on smallball.club/cards/, newest first. Fix the card (or tell a Claude session what to change), then press ✓ Done.</p></div>
   <div class="box" id="record" hidden><h2 style="margin:0 0 6px">📜 Card record</h2><p class="muted">Every card ever handed out: which card, its serial, which pack, when and whose binder (names only, never emails). Entries are written once and never changed.</p>
     <button class="btn" id="recgo">Download the record</button> <span id="recmsg" class="muted"></span></div>
+  <div class="box" id="ml" hidden><h2 style="margin:0 0 6px">📋 Master list of every card</h2>
+    <p class="muted">One row per card ever made, packs opened before this list included. New cards show up by themselves while ripping goes on. Click a column to sort, type to search (name, club, owner, serial, pack, look…). Trades change "Now with"; turned-in cards are crossed out.</p>
+    <div class="ml-bar"><button class="btn" id="ml-go">Load the master list</button><label class="muted"><input type="checkbox" id="ml-live" checked style="width:auto"> 🔴 Live (checks every 15 seconds)</label><span id="ml-msg" class="muted"></span></div>
+    <div id="ml-body" hidden>
+      <h3 style="margin:10px 0 0;font-size:16px">📝 Text log <span class="muted">(newest on top)</span></h3>
+      <div id="ml-log"></div>
+      <div class="ml-bar"><button class="btn s" id="ml-txt">Download log (.txt)</button></div>
+      <div class="ml-bar"><input type="search" id="ml-q" placeholder="Search every card…"><button class="btn s" id="ml-csv">Download sheet (.csv)</button><span id="ml-cnt" class="muted"></span></div>
+      <div class="ml-wrap"><table id="ml-t"><thead><tr></tr></thead><tbody></tbody></table></div>
+      <div class="ml-bar"><button class="btn s" id="ml-more" hidden>Show all rows</button></div>
+    </div></div>
   <div class="box" id="party" hidden></div>
   <div class="box" id="stream" hidden></div>
   <div class="box" id="grabs" hidden></div>
@@ -50,7 +68,7 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
     call({ do: 'all' }).then(function (o) {
       if (!o.ok) { $('msg').innerHTML = '<span class="err">' + esc(o.error || 'Could not load.') + '</span>'; return; }
       try { sessionStorage.setItem('sbclan-admin', $('k').value.trim()); } catch (x) { }
-      all = o.all || []; paint(); santas(); trading(); party(); stream(); grabs(); $('record').hidden = false;
+      all = o.all || []; paint(); santas(); trading(); party(); stream(); grabs(); $('record').hidden = false; $('ml').hidden = false;
     }).catch(function () { $('msg').innerHTML = '<span class="err">Could not reach the bot.</span>'; });
   }
   // 🎄 the rip party's one switch (Benton, Dec 23: "until I turn it on manually"): packs, the SBSN party board and the Party tabs all follow it
@@ -163,6 +181,98 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
       $('recmsg').textContent = o.cards + ' cards in ' + o.entries + ' entries.';
     }).catch(function () { $('recgo').disabled = false; $('recmsg').innerHTML = '<span class="err">Could not reach the bot.</span>'; });
   };
+  // 📋 Master list + 📝 text log (Benton, Dec 24: "give me a text log and sheet of every card created as it gets ripped", "Sortable
+  // searchable master list"). Reads the card record in pieces of 100 (do:'record' keys:1 / get:[…]), then only new entries every 15 s.
+  // It only reads, so ripping never waits on it.
+  var ML = { seen: {}, rows: {}, names: {}, clubs: {}, log: [], sort: 'mint', dir: -1, all: false, busy: false, timer: 0, fresh: {} };
+  var COLS = [['mint', 'Serial #'], ['n', 'Card'], ['kind', 'Kind'], ['look', 'Look'], ['ed', 'Edition / set'], ['club', 'Club'], ['pack', 'Pack'], ['owner', 'Ripped by'], ['now', 'Now with'], ['at', 'When']];
+  var LOOK = { holo: '✨ Holo', ref: '🌈 Refractor', gold: '🥇 Gold', dog: '🌭 Hot Dog', hawt: '🌭 HAWT DOG', sweater: '🧶 Ugly Sweater', one: '💎 1 of 1', star: '🌟 Christmas Star', glizzy: '🌭 Super Hot Dog Refractor' };
+  var KIND = { man: 'Player', leg: 'Special', bat: 'Battery', gift: 'Gift', tk: 'Ticket' };
+  var PACK = { xmas: '🎄 Christmas pack', league: '🎄 League pack', legends: '🏆 Legends pack', career: '🗂 Career pack', season: '📅 Season pack', drama: '🎭 Drama Gift', hill: '⛰ Hill pack', mini: '🎟 Mini pack', keep: '🃏 Kept holo', keepman: '🃏 Kept man', turnin: '🎟 Turn-in pack', grabs: '🎁 Up for grabs', gift: '🎁 Gift', ticket: '🎟 Ticket card' };
+  fetch('../packs/486/index.json').then(function (r) { return r.json(); }).then(function (o) { (o.c || []).forEach(function (c) { ML.clubs[c[0]] = c[1]; }); if (ML.loaded) mlPaint(); }).catch(function () { });
+  function clubName(t) { return t ? (ML.clubs[t] ? ML.clubs[t] + ' (' + t + ')' : String(t)) : ''; }
+  function packName(src) {
+    src = String(src || ''); var m = /^([a-z]+)(?::(.*))?$/.exec(src); if (!m) return src;
+    var w = PACK[m[1]]; if (!w) return src; var rest = m[2] || '';
+    var cm = /^(\d+)(?:#(\d+))?$/.exec(rest);
+    if (cm) rest = clubName(+cm[1]) + (cm[2] ? ' · pack ' + cm[2] : ''); else if (m[1] === 'mini') rest = rest.split(':')[0];
+    return w + (rest ? ' · ' + rest : '');
+  }
+  function who(id) { return ML.names[id] || (id === '000000000000' ? 'Up for grabs' : id || ''); }
+  function when2(t) { return t ? new Date(t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit' }) : ''; }
+  function cardText(c) { return (c.n || c.id || '?') + (c.pos ? ' ' + c.pos : '') + (c.par && LOOK[c.par] ? ' · ' + LOOK[c.par] : '') + (c.club ? ' · ' + clubName(c.club) : ''); }
+  // one entry from the record: a pack/card handed out (makes rows), a trade (moves rows) or a turn-in (retires rows)
+  function mlAdd(r, live) {
+    if (!r || ML.seen[r.key]) return; ML.seen[r.key] = 1; var cs = r.cards || [], t = r.at || 0, line;
+    if (r.who && r.name) ML.names[r.who] = r.name;
+    if (r.from || r.to) {   // trade
+      cs.forEach(function (c) { var x = ML.rows[c.mint]; if (x) { x.nowId = r.to; x.trades = (x.trades || 0) + 1; } });
+      line = when2(t) + ' · 🔁 ' + cs.map(cardText).join(', ') + ' · ' + who(r.from) + ' → ' + who(r.to) + (r.src ? ' (' + r.src + ')' : '');
+    } else if (r.retired) {
+      cs.forEach(function (c) { var x = ML.rows[c.mint]; if (x) x.ret = t; });
+      line = when2(t) + ' · 🗑 ' + who(r.who) + ' turned in ' + cs.length + ' cards: ' + cs.map(function (c) { return '#' + c.mint; }).join(' ');
+    } else {
+      cs.forEach(function (c) { if (c.mint == null) return; ML.rows[c.mint] = { c: c, at: c.at ? Date.parse(c.at) || t : t, src: r.src, whoId: r.who, nowId: r.who }; });
+      line = when2(t) + ' · ' + who(r.who) + ' · ' + packName(r.src) + ' · ' + cs.length + ' card' + (cs.length === 1 ? '' : 's') + '\n' + cs.map(function (c) { return '    #' + (c.mint == null ? '?' : c.mint) + '  ' + cardText(c); }).join('\n');
+    }
+    ML.log.push({ t: t, s: line, live: live });
+  }
+  function rowOf(m) {
+    var x = ML.rows[m], c = x.c;
+    return { mint: +m, n: (c.n || c.id || '') + (c.pos ? ' (' + c.pos + ')' : '') + (c.rc ? ' RC' : '') + (c.nw ? ' NEW' : ''), kind: KIND[c.kind] || c.kind || 'Player',
+      look: LOOK[c.par] || c.par || 'Base', ed: [c.ed === 'xmas' ? 'Christmas' : c.ed, c.set, c.no].filter(Boolean).join(' · '), club: clubName(c.club), pack: packName(x.src),
+      owner: who(x.whoId), now: x.ret ? 'Turned in' : who(x.nowId) + (x.trades ? ' (traded ' + x.trades + '×)' : ''), at: x.at, ret: !!x.ret };
+  }
+  function mlRows() {
+    var q = $('ml-q').value.trim().toLowerCase(), L = Object.keys(ML.rows).map(rowOf);
+    if (q) L = L.filter(function (r) { return q.split(/\s+/).every(function (w) { return ('#' + r.mint + ' ' + r.n + ' ' + r.kind + ' ' + r.look + ' ' + r.ed + ' ' + r.club + ' ' + r.pack + ' ' + r.owner + ' ' + r.now + ' ' + when2(r.at)).toLowerCase().indexOf(w) >= 0; }); });
+    var k = ML.sort, d = ML.dir;
+    L.sort(function (a, b) { var x = a[k], y = b[k]; return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true })) * d || (a.mint - b.mint) * d; });
+    return L;
+  }
+  function mlPaint() {
+    $('ml-body').hidden = false;
+    var lg = ML.log.slice().sort(function (a, b) { return b.t - a.t; }).slice(0, 300);
+    $('ml-log').innerHTML = lg.map(function (l) { return l.live ? '<span class="ml-new">' + esc(l.s) + '</span>' : esc(l.s); }).join('\n') || 'Nothing ripped yet.';
+    $('ml-t').querySelector('thead tr').innerHTML = COLS.map(function (c) { return '<th data-k="' + c[0] + '">' + c[1] + (ML.sort === c[0] ? (ML.dir > 0 ? ' ▲' : ' ▼') : '') + '</th>'; }).join('');
+    $('ml-t').querySelectorAll('th').forEach(function (th) { th.onclick = function () { var k = th.dataset.k; if (ML.sort === k) ML.dir = -ML.dir; else { ML.sort = k; ML.dir = k === 'mint' || k === 'at' ? -1 : 1; } mlPaint(); }; });
+    var L = mlRows(), cap = ML.all ? L.length : 1000, total = Object.keys(ML.rows).length;
+    $('ml-t').querySelector('tbody').innerHTML = L.slice(0, cap).map(function (r) {
+      return '<tr' + (r.ret ? ' class="ml-ret"' : '') + '>' + COLS.map(function (c) { var v = c[0] === 'at' ? when2(r.at) : r[c[0]]; return '<td' + (c[0] === 'mint' ? ' class="ml-n"' : '') + '>' + esc(c[0] === 'mint' ? '#' + v : v) + '</td>'; }).join('') + '</tr>';
+    }).join('');
+    $('ml-more').hidden = L.length <= cap;
+    $('ml-cnt').textContent = (L.length === total ? total + ' cards' : L.length + ' of ' + total + ' cards match') + (L.length > cap ? ' · showing the first ' + cap : '');
+  }
+  function mlFetch(keys, done) {   // reads new entries 100 at a time
+    var i = 0, live = ML.loaded;
+    (function next() {
+      if (i >= keys.length) return done();
+      $('ml-msg').textContent = 'Reading ' + Math.min(i + 100, keys.length) + ' of ' + keys.length + '…';
+      call({ do: 'record', get: keys.slice(i, i + 100) }).then(function (o) { if (!o.ok) throw o; (o.record || []).sort(function (a, b) { return (a.at || 0) - (b.at || 0); }).forEach(function (r) { mlAdd(r, live); }); i += 100; next(); })
+        .catch(function (o) { ML.busy = false; $('ml-msg').innerHTML = '<span class="err">' + esc((o && o.error) || 'Could not reach the bot.') + '</span>'; });
+    })();
+  }
+  function mlCheck() {
+    if (ML.busy) return; ML.busy = true;
+    call({ do: 'record', keys: 1 }).then(function (o) {
+      if (!o.ok) throw o; var nw = (o.keys || []).filter(function (k) { return !ML.seen[k]; });
+      // trades and turn-ins read after the cards they touch
+      nw.sort(function (a, b) { return (/:(t|r):/.test(a) ? 1 : 0) - (/:(t|r):/.test(b) ? 1 : 0); });
+      mlFetch(nw, function () { ML.busy = false; ML.loaded = true; mlPaint(); $('ml-msg').textContent = (nw.length ? nw.length + ' new entr' + (nw.length === 1 ? 'y' : 'ies') + ' · ' : '') + 'checked ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' }); });
+    }).catch(function (o) { ML.busy = false; $('ml-msg').innerHTML = '<span class="err">' + esc((o && o.error) || 'Could not reach the bot.') + '</span>'; });
+  }
+  function mlLive() { clearInterval(ML.timer); if ($('ml-live').checked && ML.loaded) ML.timer = setInterval(function () { if (!document.hidden) mlCheck(); }, 15000); }
+  $('ml-go').onclick = function () { $('ml-go').textContent = '↻ Check now'; mlCheck(); setTimeout(mlLive, 500); };
+  $('ml-live').onchange = mlLive;
+  var mlT = 0; $('ml-q').oninput = function () { clearTimeout(mlT); mlT = setTimeout(mlPaint, 200); };
+  $('ml-more').onclick = function () { ML.all = true; mlPaint(); };
+  function dl(name, text, type) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type })); a.download = name; a.click(); }
+  $('ml-csv').onclick = function () {
+    var q = function (v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) || /^[=+\-@]/.test(v) ? '"' + (/^[=+\-@]/.test(v) ? "'" : '') + v.replace(/"/g, '""') + '"' : v; };
+    var csv = [COLS.map(function (c) { return c[1]; }).join(',')].concat(mlRows().map(function (r) { return COLS.map(function (c) { return q(c[0] === 'at' ? new Date(r.at).toISOString() : r[c[0]]); }).join(','); })).join('\n');
+    dl('card-master-list-' + new Date().toISOString().slice(0, 10) + '.csv', '\ufeff' + csv, 'text/csv');
+  };
+  $('ml-txt').onclick = function () { dl('card-log-' + new Date().toISOString().slice(0, 10) + '.txt', ML.log.slice().sort(function (a, b) { return a.t - b.t; }).map(function (l) { return l.s; }).join('\n') + '\n', 'text/plain'); };
   $('k').addEventListener('keydown', function (e) { if (e.key === 'Enter') load(); });
   if ($('k').value) load();
 })();
