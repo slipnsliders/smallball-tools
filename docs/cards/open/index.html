@@ -80,12 +80,6 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 .binder .cc-in{border-radius:6px}
 .binder .slot .sbk{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);z-index:9;border:0;border-radius:999px;padding:5px 12px;background:#ffe066;color:#1a1030;font:800 12px Inter,sans-serif;box-shadow:0 3px 0 #a24fff;cursor:pointer;white-space:nowrap}.binder .slot .sbk:disabled{background:#7cffcb;box-shadow:none;cursor:default}
 .binder .slot>div{transform-origin:0 0;width:280px;height:402px}
-.big{position:fixed;inset:0;z-index:20;background:rgba(10,6,24,.86);display:flex;align-items:center;justify-content:center;cursor:zoom-out}
-.big>div{width:300px;height:431px}
-.big .flip{position:relative;width:300px;height:431px;perspective:1400px;cursor:pointer}
-.big .flip>div{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .6s cubic-bezier(.3,.7,.3,1)}
-.big .flip .b{transform:rotateY(180deg)}.big .flip.on .f{transform:rotateY(-180deg)}.big .flip.on .b{transform:rotateY(0)}
-.big .tip{margin:0;position:absolute;bottom:22px;left:0;right:0;text-align:center;color:#cfc4ff;font:600 14px "Space Grotesk";pointer-events:none}
 .keep{margin:4px auto 10px;max-width:520px;background:#2a1a5c;border:2px solid #ffe066;border-radius:14px;padding:12px 16px;text-align:center;color:#efeaff}
 .keep .btn{margin-top:6px}.keep input{background:#120c2a;border:1.5px solid #5a46a8;border-radius:10px;color:#fff;padding:9px 12px;font:15px Inter,sans-serif;width:min(260px,100%);margin:6px 4px 0}
 .keep .err{color:#ff8fa0;font-size:13px;margin-top:6px}.keep .ok{color:#7cffcb;font-weight:700}
@@ -162,7 +156,7 @@ if (window.IN_RIPS) { document.documentElement.classList.add("in-rips");
 <script type="module">
 import { esc, J, FRAME, SEASON, SET_NAME, smooth, smoothIn, PAR, fitBack, backHtml, cardHtml, PRETTY, RANK, clubCol, initials } from "../card-view.mjs?v=13";
 import { moves, withTrades, tradeId, RELAY, whoHas, wanted } from "../trades.mjs?v=4";
-import { wantBtn } from "../want.mjs?v=1";
+import { openCard } from "../card-page.mjs?v=1";
 import { PARTY, partyGo, send as sbsn } from "../party/feed.mjs?v=9";
 const $ = (s) => document.querySelector(s);
 const PACK = 12;
@@ -246,6 +240,17 @@ function deal(given) {
   deck.addEventListener("click", next); deck.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); next(); } });
   next();
 }
+// 🃏 a tapped card: everything about it (../card-page.mjs). Practice cards aren't real ones, so they go without their serial's history
+function bigCard(m, club, where) {
+  const own = !PRACTICE && !!((where && (["mineB", "mineBox"].includes(where.id) || where.classList.contains("bk-page"))) || (!where && GIVEN) || (MINE && MINE.cards.some((x) => tradeId(x) && tradeId(x) === tradeId(m)))), c = Object.assign({}, m, { club }); if (PRACTICE) delete c.mint;
+  openCard(c, { mine: own, clubs: (MINE && MINE.clubs) || [], extra: (el) => {
+    if (!own || ["gift", "wrap"].includes(m.kind) || (m.tf && !m.tf.lock) || !tradeId(m) || !(Date.now() >= PARTY.open && Date.now() < PARTY.end)) return;   // 📺 pick a line, and the card goes on the broadcast
+    el.innerHTML = '<button class="cvw-b" type="button" data-sho style="margin-top:8px">📺 Show it off on SBSN</button>';
+    el.addEventListener("click", async (e) => { const ln = e.target.closest("[data-ln]");
+      if (e.target.closest("[data-sho]")) { el.innerHTML = `<p style="margin:12px 0 6px"><b>Pick what to say:</b></p><div class="cvw-r">${SB_LINES.map((x, i) => `<button class="cvw-b" type="button" data-ln="${i}">${esc(x)}</button>`).join("")}</div>`; return; }
+      if (ln) { el.querySelectorAll("button").forEach((x) => { x.disabled = true; }); const o = await sbsn({ do: "show", e: ME && ME.e, k: ME && ME.k, c: tradeId(m), line: Number(ln.dataset.ln) }); el.innerHTML = `<p style="margin-top:12px" role="status">${o.ok ? "📺 It's on its way! Watch SBSN in the next minute or so." : "❌ " + esc(o.error || "That didn't work. Try again in a minute.")}</p>`; } });
+  } });
+}
 function addBinder(m, where) {
   const club = m.club || CUR.club, s = document.createElement("div"); s.className = "slot"; s.title = "Tap to see it big";
   s.innerHTML = `<div>${cardHtml(m, club)}</div>`; (where || $("#binder")).appendChild(s); smoothIn(s); fit(s);
@@ -255,15 +260,7 @@ function addBinder(m, where) {
     kb.addEventListener("click", async (e) => { e.stopPropagation(); kb.disabled = true; kb.textContent = "…"; const o = await post({ do: "keepman", club: club.t, man: m.id });
       if (!o.ok) { kb.textContent = "⭐ Keep"; kb.disabled = false; alertLine(o.error); return; } MINE = o; drawMine(); kb.textContent = "✓ Kept"; });
   }
-  s.addEventListener("click", () => { const b = document.createElement("div"); b.className = "big"; b.innerHTML = `<div class="flip" role="button" tabindex="0" aria-label="Flip the card"><div class="f">${cardHtml(m, club)}</div><div class="b">${backHtml(m, club)}</div></div><p class="tip">Tap the card to flip it · tap outside to close${!where && !GIVEN && !PRACTICE && !(MINE && MINE.cards.some((x) => tradeId(x) && tradeId(x) === tradeId(m))) ? `<br><span style="display:inline-block;margin-top:8px">${wantBtn(Object.assign({}, m, { club }))}</span>` : ""}${notMine(m) ? `<br><a class="btn" style="margin-top:8px;pointer-events:auto;display:inline-block" href="../trade/#give=${tradeId(m)}">🤝 Offer him to his owner</a>` : ""}${where && MINE && (where.id === "mineB" || where.id === "mineBox" || where.classList.contains("bk-page")) && m.kind !== "gift" && m.kind !== "wrap" && !(m.tf && !m.tf.lock) && tradeId(m) ? `<br><a class="btn" style="margin-top:8px;pointer-events:auto;display:inline-block" href="../trade/#up=${tradeId(m)}">🔁 Put up for trade</a>${Date.now() >= PARTY.open && Date.now() < PARTY.end ? ' <button class="btn" type="button" data-sho style="margin-top:8px;pointer-events:auto">📺 Show it off on SBSN</button>' : ""}` : ""}</p>`;
-    document.body.appendChild(b); smoothIn(b); fitBack(b); const fl = b.querySelector(".flip"); fl.focus();
-    b.addEventListener("click", async (e) => {   // 📺 pick a line, and the card goes on the broadcast
-      const tip = b.querySelector(".tip"), sho = e.target.closest("[data-sho]"), ln = e.target.closest("[data-ln]"); if (!sho && !ln && !e.target.closest(".sbl")) return; e.stopImmediatePropagation();
-      if (sho) { tip.classList.add("sbl"); tip.style.pointerEvents = "auto"; tip.innerHTML = `<b>Pick what to say:</b><br>${SB_LINES.map((x, i) => `<button class="btn alt" type="button" data-ln="${i}" style="margin:6px 3px 0;padding:8px 12px;font-size:13px">${esc(x)}</button>`).join("")}`; return; }
-      if (ln) { tip.querySelectorAll("button").forEach((x) => { x.disabled = true; }); const o = await sbsn({ do: "show", e: ME && ME.e, k: ME && ME.k, c: tradeId(m), line: Number(ln.dataset.ln) }); tip.innerHTML = o.ok ? "📺 It's on its way! Watch SBSN in the next minute or so." : "❌ " + esc(o.error || "That didn't work. Try again in a minute."); }
-    });
-    b.addEventListener("click", (e) => { if (e.target.closest(".flip")) fl.classList.toggle("on"); else b.remove(); });
-    b.addEventListener("keydown", (e) => { if (e.key === "Escape") b.remove(); else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fl.classList.toggle("on"); } }); });
+  s.addEventListener("click", () => bigCard(m, club, where));
 }
 const fit = (s) => { const w = s.clientWidth; s.firstElementChild.style.transform = `scale(${w / 280})`; };
 addEventListener("resize", () => document.querySelectorAll(".binder .slot").forEach(fit));
@@ -438,7 +435,6 @@ async function wantBox() {
     <div class="xm"><a class="btn" href="../trade/#team=${first.t}">🔁 Ask for them</a><button class="btn alt" type="button" id="wantNo">Not now</button></div></div>`;
   $("#wantNo").onclick = () => { const s = wno(); ids.forEach((i) => s.add(i)); try { localStorage.setItem(WNO, JSON.stringify([...s].slice(-2000))); } catch (_) {} el.innerHTML = ""; };
 }
-const notMine = (m) => MINE && (MINE.clubs || []).length && !m.kind && m.id && m.club && Number(m.club.t) && !MINE.clubs.map(String).includes(String(m.club.t)) && !(m.tf && !m.tf.lock) && tradeId(m) && MINE.cards.some((x) => tradeId(x) === tradeId(m));   // only a card in my own binder
 // 📺 "Show my pulls on SBSN": on unless you switch it off. The switch and your name are only read when you open the box.
 let SB = null, sbMsg = "", sbOpen = false;
 function sbsnBox() {
@@ -800,7 +796,7 @@ const idx = await J(`../packs/${SEASON}/index.json`);
 IDX = (idx && idx.c) || [];
 $("#hint").textContent = IDX.length ? `${IDX.length} clubs have a Season ${SET_NAME} pack. Or open a link like smallball.club/cards/open/#<club ID>.` : "Couldn't load the clubs. Try again in a minute.";
 const toCareer = () => { const h = /^#career(?:=(\d+))?$/.exec(location.hash), q = $("#careerQ"); if (!h) return false; if (!q) { $("#mine").scrollIntoView(); return true; } const c = h[1] && IDX.find((x) => String(x[0]) === h[1]); if (c && !q.value) q.value = `${c[1]} · #${c[0]}`; q.scrollIntoView({ block: "center" }); return true; };   // 🙌 "Go to this pack" on a wanted card
-const route = () => { const h = location.hash; if (toCareer()) return; if (h === "#book") return $("#book").scrollIntoView(); if (/^#b[0-9a-f]{6,12}$/.test(h)) return showBinder(h.slice(2)); const t = h.replace(/\D/g, ""); if (t) openClub(t); };
+const route = () => { const h = location.hash; if (/^#card=/.test(h) || toCareer()) return; if (h === "#book") return $("#book").scrollIntoView(); if (/^#b[0-9a-f]{6,12}$/.test(h)) return showBinder(h.slice(2)); const t = h.replace(/\D/g, ""); if (t) openClub(t); };
 addEventListener("hashchange", route); route();
 if (PRACTICE) { await practicePost({ do: "me" }); const P = PRACTICE, n = P.all.indexOf(P.sess), S = P.sess, q = (k) => "?practice&s=" + k + "#mine";
   document.title = "Practice rip · SmallBall Collector Cards"; document.querySelector("h1").textContent = "Practice rip";
