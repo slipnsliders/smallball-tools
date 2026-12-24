@@ -83,7 +83,7 @@ const head = (tag, mid, right = "🎄 Christmas Edition") => `<div class="pb-hd 
 const CONF = (n) => { const C = ["#ffe27a", "#fff", "#3be36a", "#4aa8ff", "#ff5a5a"]; return Array.from({ length: n }, (_, i) => `<i class="pb-cf" style="left:${(i * 37) % 100}%;background:${C[i % 5]};animation-delay:-${(i * 0.61) % 4.5}s"></i>`).join(""); };
 const S = {
   pack({ p }) { const h = p.cards[0], rest = p.cards.slice(1), al = also(rest), k = kindOf(h);
-    return head("Just ripped", esc(packName(p))) + card(h, 60, 96, 1.36, -2, "pb-in") + `<div class="pb-who"><div class="pb-n pb-bb" style="${nz(p.who)}">${esc(p.who)}</div><div class="pb-w">opened ${p.club.n ? "a " + esc(p.club.n) : "a"} pack</div>
+    return head("Just ripped", esc(packName(p))) + card(h, 60, 96, 1.36, -2, "pb-in") + `<div class="pb-who"><div class="pb-n pb-bb" style="${nz(p.who)}">${esc(p.who)}</div><div class="pb-w">opened ${p.src === "leg" ? "a Legends" : p.club.n ? "a " + esc(p.club.n) : "a"} pack</div>
       <div class="pb-box"><div class="pb-k">Best pull</div><div class="pb-v pb-bb">${esc(cardLine(h))}</div><div class="pb-s">${esc([h.pos, h.club && h.club.n, h.mint ? "card #" + String(h.mint).padStart(4, "0") : ""].filter(Boolean).join(" · "))}</div></div>
       ${al ? `<div class="pb-box" style="--k:#7cffcb"><div class="pb-k">Also in the pack</div><div class="pb-s">${esc(al)}</div></div>` : ""}${tots()}</div>
       ${rest.length ? `<div class="pb-rest"><div class="pb-k">The rest of the pack</div><div>${rest.slice(0, 11).map((m, i) => card(m, i * 98.5, 0, .335)).join("")}</div></div>` : ""}`; },

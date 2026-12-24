@@ -37,7 +37,7 @@ function drawHero() {
   if (!p) { el.className = "rd-hero one"; put("hero", `<h2>${R ? "Waiting for the next pack" : "Loading…"}</h2><p class="rd-hint">It could be yours. Every SmallBall owner gets five free Christmas packs.</p>`); return; }
   const h = p.cards[0], rest = p.cards.slice(1), big = isBig(h), more = also(rest);
   if (!put("hero", card(h, 0, "rd-lead") + `<div><div class="rd-kick">${big ? "🔥 Big pull" : "Newest rip"} · ${at(p.at)}</div><h2>${esc(p.who)}</h2><div class="rd-pull">${esc(cardLine(h))}</div>
-    <p class="rd-hint">${esc(big ? whyBig(h) : [p.club.n, kind(p)].filter(Boolean).join(" · "))}</p>${more ? `<p class="rd-hint">Also in the pack: ${esc(more)}</p>` : ""}${rx(p)}</div>${rest.length ? `<div class="rd-row">${rest.map((m) => card(m, 84)).join("")}</div>` : ""}`, rxSig(p))) return;
+    <p class="rd-hint">${esc(big ? whyBig(h) : [p.src !== "leg" && p.club.n, kind(p)].filter(Boolean).join(" · "))}</p>${more ? `<p class="rd-hint">Also in the pack: ${esc(more)}</p>` : ""}${rx(p)}</div>${rest.length ? `<div class="rd-row">${rest.map((m) => card(m, 84)).join("")}</div>` : ""}`, rxSig(p))) return;
   el.className = "rd-hero" + (big ? " hot" : "") + (heroId && heroId !== p.id ? " new" : ""); heroId = p.id;
 }
 let feedSeen = null;
@@ -48,7 +48,7 @@ function drawFeed() {
   // everyone's list starts after the newest pack, which is the big one on top; the row holds as many cards as there's room for
   const L = who ? packs.filter((p) => p.who === who) : packs.slice(1), V = L.slice(0, shown), W = innerWidth, room = $("feed").clientWidth - (W < 700 ? 0 : 248), k = Math.max(2, 1 + Math.floor((room - (W < 700 ? 92 : 116) - 84) / (W < 700 ? 76 : 92)));
   const old = feedSeen; feedSeen = new Set(packs.map((p) => p.id));
-  put("feed", !L.length ? `<p class="rd-hint">${!R ? "Loading…" : packs.length ? "That's the only pack so far." : "No packs yet. Yours could be the first."}</p>` : V.map((p) => `<div class="rd-p${old && !old.has(p.id) ? " new" : ""}"><div><b>${esc(p.who)}</b><small>${esc([p.club.n, kind(p)].filter(Boolean).join(" · "))}</small><small>${at(p.at)}</small></div>
+  put("feed", !L.length ? `<p class="rd-hint">${!R ? "Loading…" : packs.length ? "That's the only pack so far." : "No packs yet. Yours could be the first."}</p>` : V.map((p) => `<div class="rd-p${old && !old.has(p.id) ? " new" : ""}"><div><b>${esc(p.who)}</b><small>${esc([p.src !== "leg" && p.club.n, kind(p)].filter(Boolean).join(" · "))}</small><small>${at(p.at)}</small></div>
       <div class="rd-cards">${p.cards.slice(0, k).map((m, i) => card(m, i ? (W < 700 ? 68 : 84) : (W < 700 ? 92 : 116))).join("")}<button type="button" class="rd-more" data-pack="${esc(p.id)}">${p.cards.length > k ? "+" + (p.cards.length - k) + " more" : "See the pack"}</button></div></div>`).join("") + (L.length > shown ? `<button type="button" class="rd-all" data-more>Show ${L.length - shown === 1 ? "1 more pack" : Math.min(10, L.length - shown) + " more packs"}</button>` : ""),
     JSON.stringify([who, shown, k, V.map((p) => p.id), L.length]));
 }
@@ -78,7 +78,7 @@ const D = $("dlg");
 const X = '<button type="button" class="rd-x" data-x>Close</button>';
 function openPack(id) {
   const p = packs.find((x) => x.id === id); if (!p) return; D.className = "rd-dlg";
-  D.innerHTML = `<h2>${esc(p.who)}</h2><p>${esc([p.club.n, kind(p)].filter(Boolean).join(" · "))} · ${at(p.at)}</p><div class="rd-grid">${p.cards.map((m) => card(m, 150)).join("")}</div>${X}`; D.dataset.pack = id; smoothIn(D); if (!D.open) D.showModal(); D.scrollTop = 0;
+  D.innerHTML = `<h2>${esc(p.who)}</h2><p>${esc([p.src !== "leg" && p.club.n, kind(p)].filter(Boolean).join(" · "))} · ${at(p.at)}</p><div class="rd-grid">${p.cards.map((m) => card(m, 150)).join("")}</div>${X}`; D.dataset.pack = id; smoothIn(D); if (!D.open) D.showModal(); D.scrollTop = 0;
 }
 function openCard(k) { const m = reg.get(k); if (m) bigCard(m); }   // everything about one card: ../cards/card-page.mjs. A pack it was opened from stays open underneath
 D.addEventListener("click", (e) => {
