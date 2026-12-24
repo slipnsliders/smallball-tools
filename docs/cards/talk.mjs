@@ -11,7 +11,7 @@
 //     more        how many posts to show at first (6)
 //     posted()    optional: a new post is up (a for-trade post also puts the card on the board)
 //   F.refresh()   look again now        F.stop()   when the element goes away for good
-import { esc, cardHtml, smoothIn, RANK, PRETTY } from "./card-view.mjs?v=13";
+import { esc, cardHtml, smoothIn, RANK, PRETTY } from "./card-view.mjs?v=14";
 import { RELAY, tradeId } from "./trades.mjs?v=4";
 const API = "https://smallball-bot.bamafan425.workers.dev", TRADE = "https://smallball.club/cards/trade/", OFF = "Couldn't reach SmallBall.club. Try again in a minute.";
 const KIND = { show: "🔥 Look what I pulled", want: "🔎 Looking for", trade: "🔁 Up for trade", say: "💭 On this card" };

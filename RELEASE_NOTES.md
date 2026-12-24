@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- ⛰ **Hill packs are Hill cards now**: a Hill reign, a Hill record, a Hill classic, a Hill King, 3 of your Hill club's men and one 🎒 **Hill item card** that is a real Hill item: put it in your Hill bag once from the Rip page and the card stays as a keepsake. Anyone who already ripped a Hill pack gets one fresh one.
 - ✅ After each pack: one tidy box with your best pull, "saved to your binder", and one button for what's next (your next pack, Legends, Drama Gift, a free card to grab…).
 - 🥧 **Parents set the pie** (smallball.club/hit/, Grown-ups screen): how much each try eats, how big a pie is, when it refills and what a Derby try costs. Unlimited pie asks "Are you sure?", is for one player, and turns itself off at 5 AM. The game suggests a stretch break every 20 minutes. Forgot your PIN? Answer a grown-up question and make a new one; players and best scores stay.
 - 🎙 **Brock and Sam cheer on your pulls (website):** flip a good card and somebody from the SBSN booth pops up beside it. A 1 of 1 or a prize gets both of them. They show up on big pulls on the Rip Dashboard too. No sound, and a switch turns them off.

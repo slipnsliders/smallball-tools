@@ -1414,6 +1414,10 @@ async function cardsSeenRoute(req, env) {
   return new Response('{"ok":true}', { headers: H });
 }
 const CARDS_XMAS_END = Date.parse('2027-01-02T05:00:00Z');
+// ⛰🎒 Hill item cards (Benton, Dec 24: "Hill packs need to include items", "collectible + item"): one per Hill pack, any item on sale
+// on the Hill (docs/hill/board.json items.items; never the 🎫 slot or 🥇 Golden Knuckles). Cheap ones come often, strong ones rarely:
+// weight = (₵1,000 / price)². The owner puts it in their Hill bag once (do:'hillitem' → Hill carditem); then it's a used collectible.
+const cardsItemW = (price) => Math.pow(1000 / Math.max(500, Number(price) || 2000), 2);
 const CARDS_BONUS_1IN = 4;   // 🎭 about 1 Christmas pack in 4 carries a surprise bonus game card of your own club
 // ⏳ packs come out over two hours (Benton, Dec 24: yes to "own club + Legends at Start, then one of the other four Christmas
 // packs every 30 minutes"; "let them click through 'I really wanna rip em now'"). Counted from when Slip pressed Start;
@@ -1623,7 +1627,7 @@ async function cardsRoute(req, env) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
   const kv = clanKV(env); if (!kv) return out({ ok: false, error: 'Storage isn\'t connected to the bot yet.' }, 503);
   const read = async (id) => { try { return JSON.parse((await kv.get('cards:' + id)) || 'null') || { cards: [], kept: {}, xmas: {} }; } catch (e) { return { cards: [], kept: {}, xmas: {} }; } };
-  const pub = (B, id) => ({ id, name: B.name || '', held: B.held || null, likes: B.likes || null, drama: B.drama || null, opt: B.opt ? 1 : 0, fbp: B.fbp || [], career: B.career || {}, careerDay: CARDS_CAREER_DAY, spk: B.spk || {}, spkS: CARDS_SPK.s, spkAt: CARDS_SPK.at, cards: B.cards, kept: B.kept, keptm: B.keptm || {}, xmas: B.xmas, star: B.star || 0, legends: B.legends || null, legRe: B.legRe ? 1 : 0, santa: B.santa || null, dt: B.dt || null, lefty: B.lefty || null, park: B.park || null, tk: B.tk || {}, qt: CARDS_QT });
+  const pub = (B, id) => ({ id, name: B.name || '', held: B.held || null, likes: B.likes || null, drama: B.drama || null, opt: B.opt ? 1 : 0, fbp: B.fbp || [], career: B.career || {}, careerDay: CARDS_CAREER_DAY, spk: B.spk || {}, spkS: CARDS_SPK.s, spkAt: CARDS_SPK.at, cards: B.cards, kept: B.kept, keptm: B.keptm || {}, xmas: B.xmas, star: B.star || 0, legends: B.legends || null, legRe: B.legRe ? 1 : 0, hillRe: B.hill && !B.hill.v2 && !B.hillRe ? 1 : 0, santa: B.santa || null, dt: B.dt || null, lefty: B.lefty || null, park: B.park || null, tk: B.tk || {}, qt: CARDS_QT });
   const url = new URL(req.url);
   if (req.method === 'GET') { const id = String(url.searchParams.get('id') || '').replace(/[^0-9a-f]/g, '').slice(0, 12); if (!id) return out({ ok: false, error: 'Which binder?' }, 400); const B0 = await read(id); if (await cardsTourFill(kv, id, B0).catch(() => false)) await kv.put('cards:' + id, JSON.stringify(B0)).catch(() => {}); return out(Object.assign({ ok: true }, pub(B0, id), await cardsRoom(kv, id, B0)), 200, { 'cache-control': 'public, max-age=60' }); }
   if (req.method !== 'POST') return out({ ok: false, error: 'GET or POST only.' }, 405);
@@ -1699,7 +1703,8 @@ async function cardsRoute(req, env) {
     if (H) walk([H.ace, H.ladder, H.farm]); return mine.find((c) => ids.has(c)) || ''; };
   // 🎟 mini packs you can rip now: one per tournament your club is entered in (Benton, Dec 22: "Mini packs for tournament sign ups")
   const minisFor = async () => { const out = []; for (const T of await cardsTourList()) { if ((B.mini || {})[T.slug]) continue; const c = mine.find((x) => T.clubs.includes(x)); if (c) out.push({ slug: T.slug, name: T.name, club: c }); } return out; };
-  const hillView = async () => ({ hill: B.hill || null, hillClub: B.hill ? '' : await hillMine(), minis: await minisFor().catch(() => []), miniDone: B.mini || {} });
+  const hillRefill = () => !!B.hill && !B.hill.v2 && !B.hillRe;   // ⛰ Benton, Dec 24: "Refill any hill packs that been ripped once these are ready"
+  const hillView = async () => ({ hill: B.hill || null, hillRe: hillRefill() ? 1 : 0, hillClub: B.hill && !hillRefill() ? '' : (await hillMine()) || (B.hill ? B.hill.t : ''), minis: await minisFor().catch(() => []), miniDone: B.mini || {} });
   const view = async (extra) => out(Object.assign({ ok: true, clubs: mine, ...(await hillView()), ...(await cardsRoom(kv, id, B)), ...(extra || {}), rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), guests: await guestOpts(), xmasMine: CARDS_XMAS_MINE, xmasGuest: CARDS_XMAS_GUEST, xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
   // 🎁 one-of-a-kind cards given to a person (Benton, Dec 22: "Holographic needs to go to Mo"): lands in the binder of
   // whoever signs in with one of the listed clubs, once ever (KV cards:gift:<key> holds the binder id it went to)
@@ -1869,25 +1874,70 @@ async function cardsRoute(req, env) {
     return out(Object.assign({ ok: true, pack, team: { t: pack[0].club.t, n: 'Drama Gift', drama: 1 }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
   }
   if (String(b.do) === 'hill') {   // ⛰ one Hill bonus pack per person for playing on the Hill or the Farm (Benton, Dec 22: "Bonus pack for hill players. And when you signup on the hill")
-    // 8 cards: 6 men from your Hill club (the last one its holo), one 👑 Hill King owner card and one ⛰ Hill/Farm classic game.
+    // ⛰ v2 (Benton, Dec 24: "Hill packs need to include items and hill specific stuff"): 8 cards, mostly the Hill's own:
+    // a Hill/Farm classic game, a 👑 Hill reign, a 🏅 Hill record (Season 1's awards), a 👑 Hill King owner card, a 🎒 Hill item card
+    // (a real item for your bag, once), and 3 men of your Hill club (the last one its holo).
     // Once per person (B.hill) and once per Hill club ever (KV cards:hill:<club>), so a second email can't rip the same club again.
+    // Anyone who ripped the old pack gets one fresh v2 pack (B.hillRe keeps the old record; old cards stay).
     if (now < CARDS_XMAS) return out({ ok: false, error: 'Your Hill pack opens when the rip party starts. Slip will turn it on live.' });
-    if (B.hill) return out({ ok: false, error: 'You already ripped your Hill pack.' });
-    const hc = await hillMine(); if (!hc) return out({ ok: false, error: 'Hill packs are for clubs on the Hill or the Farm. Sign a club up at smallball.club/hill/, add it to your SB Alerts clubs, and come back.', needHill: true });
-    const kH = 'cards:hill:' + hc, gotH = await kv.get(kH); if (gotH && gotH !== id) return out({ ok: false, error: 'That club\'s Hill pack has already been ripped.' });
+    const refill = hillRefill();
+    if (B.hill && !refill) return out({ ok: false, error: 'You already ripped your Hill pack.' });
+    const hc = (await hillMine()) || (refill ? String(B.hill.t) : ''); if (!hc) return out({ ok: false, error: 'Hill packs are for clubs on the Hill or the Farm. Sign a club up at smallball.club/hill/, add it to your SB Alerts clubs, and come back.', needHill: true });
+    const kH = 'cards:hill:' + hc, gotH = await kv.get(kH); if (gotH && gotH !== id && !refill) return out({ ok: false, error: 'That club\'s Hill pack has already been ripped.' });
     const HP = await getJson('cards/packs/' + CARDS_SEASON + '/' + hc + '.json'); if (!HP || !HP.men || !HP.men.length) return out({ ok: false, error: 'Couldn\'t read your Hill club\'s cards. Try again in a minute.' });
+    const HB = (await getJson('hill/board.json')) || {}, R1 = (await getJson('hill/recap/season-1.json')) || {};
     const S = await getJson('cards/sets.json'), set = (k) => (((S && S.sets) || []).find((x) => x.id === k) || {}).cards || [];
     const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296, shuf = (a) => a.map((x) => [rnd(), x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+    const pickW = (a, w) => { let t = a.reduce((s, x) => s + w(x), 0) * rnd(); for (const x of a) { t -= w(x); if (t <= 0) return x; } return a[a.length - 1]; };
     const at = new Date(now).toISOString(), club = { t: HP.club.t, n: HP.club.n, st: HP.club.st }; if (HP.club.hat != null) { club.hat = HP.club.hat; club.uni = HP.club.uni; }
-    const men = shuf(HP.men).slice(0, 6).map((m, i, a) => Object.assign({}, m, { par: i === a.length - 1 ? 'holo' : rnd() < 0.08 ? 'ref' : '', ed: 'hill', club, season: CARDS_SEASON, at }));
+    // the Hill name of this club's owner (to find their own reigns and records)
+    let who = ''; const walkW = (o) => { if (who || !o) return; if (Array.isArray(o)) o.forEach(walkW); else if (typeof o === 'object') { if (String(o.clubId) === hc && o.name) who = String(o.name); else Object.values(o).forEach(walkW); } };
+    walkW([HB.ace, HB.ladder, HB.farm]); const mineW = (n) => !!who && String(n || '').toLowerCase() === who.toLowerCase();
+    const men = shuf(HP.men).slice(0, 3).map((m, i, a) => Object.assign({}, m, { par: i === a.length - 1 ? 'holo' : rnd() < 0.08 ? 'ref' : '', ed: 'hill', club, season: CARDS_SEASON, at }));
     const L = (c, setName) => ({ kind: 'leg', set: setName, no: c.no, id: c.no, n: c.name, line: c.line || '', tag: c.tag || '', img: c.img || '', when: c.when || (c.season ? 'Season ' + c.season : ''), owner: c.owner || '', rare: c.rare || 'base', par: '', ed: 'hill', club: { t: c.club || 0, n: c.clubName || 'SmallBall', st: 0 }, at });
     const kings = set('today').filter((c) => /Hill King/.test(c.tag || '') || (c.tags || []).includes('Hill King')), games = set('classics').filter((c) => c.tag === 'Hill' || c.tag === 'Farm');
-    const pack = men.slice(0, -1);
-    if (games.length) pack.splice(2, 0, L(games[Math.floor(rnd() * games.length)], 'Classic Games'));
+    // 👑 a Hill reign: one of yours half the time if you've had one, else any reign, longer ones more often
+    const s0 = Date.parse(HB.seasonStart || '') || 0, reigns = (HB.reigns || []).filter((r) => r && r.name && r.club);
+    const ownR = reigns.filter((r) => mineW(r.name)), rg = ownR.length && rnd() < 0.5 ? pickW(ownR, (r) => 1 + (r.defenses || 0)) : reigns.length ? pickW(reigns, (r) => 1 + (r.defenses || 0) * 2) : null;
+    const reignC = rg && { kind: 'leg', set: 'Hill Reigns', no: 'HR-' + rg.n, id: 'HR-' + rg.n, n: rg.club, owner: histName(rg.name), tag: rg.revenge ? '🔥 Ace\'s Revenge' : 'Hill King',
+      line: (rg.defenses || 0) + ' defense' + (rg.defenses === 1 ? '' : 's') + ' · ' + (rg.pts || 0) + ' reign points · ' + (Date.parse(rg.start) < s0 ? 'Hill Season 1' : (HB.seasonName || 'Hold the Hill').replace(/^\W+/, '')) + (rg.end ? '' : ' · on the mound now'),
+      when: 'Reign #' + rg.n + ' · ' + histName(rg.name), rare: (rg.defenses || 0) >= 5 ? 'gold' : 'base', par: '', ed: 'hill', club: { t: 0, n: rg.club, st: 0 }, at };
+    // 🏅 a Hill record: one of Season 1's awards (yours half the time if you won one)
+    const aw = (R1.awards || []).filter((a) => a && a.who && a.name), ownA = aw.filter((a) => mineW(a.who)), ap = ownA.length && rnd() < 0.5 ? ownA[Math.floor(rnd() * ownA.length)] : aw.length ? aw[Math.floor(rnd() * aw.length)] : null;
+    const recC = ap && { kind: 'leg', set: 'Hill Records', no: 'HA-1-' + (aw.indexOf(ap) + 1), id: 'HA-1-' + (aw.indexOf(ap) + 1), n: ap.name.replace(/^\W+\s*/, ''), owner: histName(ap.who), tag: ap.icon || '🏅',
+      line: (ap.what || '') + ': ' + (ap.value || ''), when: 'Hill Season 1 · ' + histName(ap.who), rare: /Ace|Cup/.test(ap.name) ? 'gold' : 'base', par: '', ed: 'hill', club: { t: 0, n: ap.club, st: 0 }, at };
+    // 🎒 the item card
+    const IT = (HB.items && HB.items.items || []).filter((x) => x && x.k && !['slot', 'golden'].includes(x.k)), price = (x) => (HB.items.prices || {})[x.k] || x.price;
+    const itx = IT.length ? pickW(IT, (x) => cardsItemW(price(x))) : null;
+    const itemC = itx && { kind: 'hitem', set: 'Hill Items', id: 'HI-' + itx.k, no: 'HI-' + itx.k, n: itx.name, hi: { k: itx.k, icon: itx.icon || '🎒', what: itx.what || '', kind: itx.kind || '', price: price(itx) || 0 }, par: '', ed: 'hill', club, season: CARDS_SEASON, at };
+    const pack = [men[0]];
+    if (games.length) pack.push(L(games[Math.floor(rnd() * games.length)], 'Classic Games'));
+    if (reignC) pack.push(reignC);
+    pack.push(men[1] || men[0]);
+    if (recC) pack.push(recC);
     if (kings.length) pack.push(L(kings[Math.floor(rnd() * kings.length)], 'Playing Today'));
+    if (itemC) pack.push(itemC);
     pack.push(men[men.length - 1]);
-    await mint(pack); await cardsPlace(kv, id, B, pack, now); B.cards.push(...pack); B.hill = { t: hc, n: club.n, at: now }; await save(); await kv.put(kH, id).catch(() => {}); await reg(pack, 'hill:' + hc);
-    return out(Object.assign({ ok: true, pack, team: { t: club.t, n: club.n, hill: 1 }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
+    if (pack[1] === pack[0]) pack.splice(1, 1);
+    await mint(pack); await cardsPlace(kv, id, B, pack, now); B.cards.push(...pack);
+    if (refill) B.hillRe = { at: now, was: B.hill };
+    B.hill = { t: hc, n: club.n, at: now, v2: 1 }; await save(); await kv.put(kH, id).catch(() => {}); await reg(pack, (refill ? 'hill:refill:' : 'hill:') + hc);
+    return out(Object.assign({ ok: true, pack, team: { t: club.t, n: club.n, hill: 1, refill }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
+  }
+  if (String(b.do) === 'hillitem') {   // 🎒 put a Hill item card's real item in your Hill bag, once (Benton, Dec 24: "collectible + item")
+    const mt = Number(b.mint), c = (B.cards || []).find((x) => x.kind === 'hitem' && Number(x.mint) === mt);
+    if (!c || !c.hi) return out({ ok: false, error: 'That item card isn\'t in your binder.' });
+    if (c.used) return out({ ok: false, error: 'That card\'s item is already in your Hill bag.' });
+    if ((await cardsMv(kv, id)).out.includes(cardTid(c))) return out({ ok: false, error: 'That card was traded away.' });
+    if (!(await clanLimit(env, req, 'cardhi', 30))) return out({ ok: false, error: 'Too many tries from here. Wait an hour.' }, 429);
+    const me = await call(env, 'tourney', { do: 'me', city: 'alerts:', email: em, k: kk, via: 'web' });
+    if (!me) return out({ ok: false, busy: true, error: 'SmallBall.club is busy right now. Try again in a few seconds.' });
+    if (!me.ok || !me.email) return out({ ok: false, error: me.error || 'Sign in again.' });
+    const h = await call(env, 'hill', { via: 'alerts', action: 'carditem', email: me.email, item: c.hi.k, rid: id + '-' + c.mint, no_reply: true });
+    const said = String((h && h.content) || '');
+    if (!/^✅/.test(said)) return out({ ok: false, error: said.replace(/^❌\s*/, '') || 'The Hill didn\'t answer. Nothing was used. Try again in a minute.' });
+    c.used = now; await save();
+    return view({ said });
   }
   if (String(b.do) === 'mini') {   // 🎟 a 4-card mini pack for a tournament you're entered in (one per person per tournament, and per club)
     if (now < CARDS_XMAS) return out({ ok: false, error: 'Mini packs open when the rip party starts. Slip will turn it on live.' });

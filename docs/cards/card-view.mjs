@@ -163,6 +163,10 @@ function backHtml(m, club) {
   if (m.kind === "gift" && m.g === "tk") return `<div class="cb" style="--f1:#c8901c;--f2:#14284f"><div class="cb-in"><div class="cb-hd"><div class="cb-no">🎟</div><div><div class="cb-nm">${esc(m.n)}</div><div class="cb-sub">${esc(TK_TOP(m).replace(/^\S+ /, ""))}${m.tour ? " · " + esc(m.tour) : ""}</div></div></div>
     <div class="cb-bd"><div class="cb-best">Redeem it under <b>My binder</b> on the Rip page: pick your club, and Slip sends the real ticket to it by hand. Or regift it to someone else.${m.by ? ` Donated by <b>${esc(m.by)}</b>.` : ""}</div>
     </div><div class="cb-ft">SmallBall.club Collector Cards${m.mint ? " · #" + String(m.mint).padStart(4, "0") : ""}</div></div></div>`;
+  if (m.kind === "hitem") { const h = m.hi || {}; return `<div class="cb" style="--f1:#c8901c;--f2:#0f5132"><div class="cb-in"><div class="cb-hd"><div class="cb-no">${esc(h.icon || "🎒")}</div><div><div class="cb-nm">${esc(m.n)}</div><div class="cb-sub">⛰ Hill item${h.kind ? " · " + esc(h.kind) : ""}</div></div></div>
+    <div class="cb-bd"><div class="cb-best"><span class="cb-k">What it does</span><br>${esc(h.what || "")}.</div>
+      <div class="cb-fact">${m.used ? "✓ Used: this card's item went in the Hill bag. It's a keepsake now." : "🎒 A real Hold the Hill item: put it in your Hill bag once from My binder on the Rip page. Until then it can't be traded."}</div>${h.price ? `<div class="cb-fact">Shop price ₵${Number(h.price).toLocaleString("en-US")}</div>` : ""}
+      <div class="cb-fact">${m.mint ? `Serial #${m.mint}: no other card has this number.` : ""}</div><div class="cb-ft">SmallBall.club Collector Cards · ⛰ Hill Items</div></div></div></div>`; }
   if (m.kind === "gift" && m.g === "dt") return `<div class="cb" style="--f1:#c8901c;--f2:#5a3a00"><div class="cb-in"><div class="cb-hd"><div class="cb-no">🏆</div><div><div class="cb-nm">Golden Deluxe Trainer</div><div class="cb-sub">No. ${m.dtNo} of ${m.of || 3} · Christmas edition</div></div></div>
     <div class="cb-bd"><div class="cb-best">🎁 A Christmas gift from Slip. Redeem it under <b>My binder</b> on the Rip page: pick your club, and Slip sends a real SmallBall Deluxe Trainer to it by hand. Only ${m.of || 3} of these exist.</div>
       <div class="cb-fact">${m.mint ? `Serial #${m.mint}: no other card has this number.` : ""}</div><div class="cb-ft">SmallBall.club Collector Cards · Season ${SET_NAME} · 🎄 Christmas edition</div></div></div></div>`;
@@ -172,7 +176,7 @@ function backHtml(m, club) {
   if (m.kind === "leg") return `<div class="cb" style="--f1:#a24fff;--f2:#2b1f5c"><div class="cb-in"><div class="cb-hd"><div class="cb-no">${esc(m.no)}</div><div><div class="cb-nm">${esc(m.n)}</div><div class="cb-sub">${esc(m.set)} · ${esc(m.when || "")}</div></div></div>
     <div class="cb-bd"><div class="cb-best"><span class="cb-k">The story</span><br><b>${esc(m.line)}</b>${m.tag ? " · " + esc(m.tag) : ""}</div>${m.owner ? `<div class="cb-fact">Owner: <b>${esc(m.owner)}</b></div>` : ""}${m.club && m.club.t ? `<div class="cb-fact">Club #${m.club.t}</div>` : ""}
       <div class="cb-fact">${m.mint ? `Serial #${m.mint}: no other card has this number.` : ""}</div>
-      <div class="cb-ft">SmallBall.club Collector Cards · ${m.dg ? (m.bonus || m.set === "Bonus Game" ? "🎭 Bonus card · Our game" : "🎭 Drama Gift") : m.sm ? "📅 Season " + esc(m.sm) + " Moment" : "🏆 Legends · " + esc(m.no)}<br>${m.dg || m.sm ? `Watch it again: play.smallball.com/games/${esc(m.game)}` : m.set === "SBSN Booth" ? "Catch the cast on SBSN: twitch.tv and the Community Channel." : "Club history from hogziller's SmallBall Record Book. Thanks, hogziller!"}</div></div></div></div>`;
+      <div class="cb-ft">SmallBall.club Collector Cards · ${m.dg ? (m.bonus || m.set === "Bonus Game" ? "🎭 Bonus card · Our game" : "🎭 Drama Gift") : m.sm ? "📅 Season " + esc(m.sm) + " Moment" : m.ed === "hill" && /^Hill /.test(m.set) ? "⛰ Hill · " + esc(m.no) : "🏆 Legends · " + esc(m.no)}<br>${m.dg || m.sm ? `Watch it again: play.smallball.com/games/${esc(m.game)}` : m.set === "SBSN Booth" ? "Catch the cast on SBSN: twitch.tv and the Community Channel." : /^Hill /.test(m.set) ? "From the Hold the Hill board: smallball.club/hill/" : "Club history from hogziller's SmallBall Record Book. Thanks, hogziller!"}</div></div></div></div>`;
   if (m.car) return careerBack(m, club);
   const F = FRAME(club.st), b = m.b || {}, g = m.g, row = (l, a) => `<tr><td>${l}</td>${a.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`;
   const t = m.pit
@@ -211,15 +215,24 @@ function legZz(m) {
   const pose = m.set === "PL1 Champions" ? ["high", "clap", "cap"][zh(m.no) % 3] : ["cap", "clap", "stance"][zh(m.no) % 3];
   return `<div class="lz${m.set === "PL1 Champions" ? " glow" : ""}">${lights}<img class="lz-man" src="${S}${pose}.png"${c.t ? ` data-club="${esc(c.t)}"` : ""} alt="" draggable="false"><span class="lz-ball" style="left:${44 + zh(m.no + "b") % 8}%;top:${12 + zh(m.no + "t") % 14}%"></span><div class="lg-em lz-em mono">${esc(initials(c.n || m.n))}</div></div>`;
 }
-const LEG_ICO = { "PL1 Champions": "🏆", "All-time Great Owners": "👑", "SmallBall Lore": "📜", "SBSN Booth": "🎙" };
+const LEG_ICO = { "Hill Reigns": "👑", "Hill Records": "🏅", "PL1 Champions": "🏆", "All-time Great Owners": "👑", "SmallBall Lore": "📜", "SBSN Booth": "🎙" };
 function legHtml(m) {
   const c = m.club || {}, emo = m.set === "SmallBall Lore" ? "📜" : "";
   return `<div class="cc leg rare-${m.rare || "base"}${m.par ? " par-" + m.par : ""}" data-ct="${c.t || ""}" style="--f1:#a24fff;--f2:#2b1f5c"><div class="lg-in${m.img ? " art" : ""}"${m.img ? ` style="--img:url('${esc(m.img)}')"` : ""}>
     <div class="lg-set">${LEG_ICO[m.set] || "🏆"} ${esc(m.set === "All-time Great Owners" ? "Great Owner" : m.set)}</div>
     ${m.img ? '<div class="lg-sp"></div>' : legZz(m)}
     <div class="lg-when">${esc(m.when || "")}${m.one ? " · 1 of 1" + (m.owner ? " for " + esc(m.owner) : "") : m.par ? " · " + esc(PAR[m.par]) : ""}</div><div class="lg-nm">${esc(m.n)}</div><div class="lg-line">${esc(m.line)}</div>${m.tag ? `<div class="lg-tag">${esc(m.tag)}</div>` : ""}
-    <div class="lg-ft">SmallBall.club Collector Cards · ${m.dg ? (m.bonus || m.set === "Bonus Game" ? "🎭 Bonus card · Our game" : "🎭 Drama Gift") : m.sm ? "📅 Season " + esc(m.sm) + " Moment" : "🏆 Legends · " + esc(m.no)}${m.mint ? " · #" + String(m.mint).padStart(4, "0") : ""}<br>${m.dg || m.sm ? "One of your wildest games · Drama score from SmallBall Real Stats" : m.tag === "Moment" ? "Numbers from SmallBall Real Stats" : m.set === "SBSN Booth" ? "The SBSN cast · all made-up characters" : "From hogziller's SmallBall Record Book"}</div>
+    <div class="lg-ft">SmallBall.club Collector Cards · ${m.dg ? (m.bonus || m.set === "Bonus Game" ? "🎭 Bonus card · Our game" : "🎭 Drama Gift") : m.sm ? "📅 Season " + esc(m.sm) + " Moment" : m.ed === "hill" && /^Hill /.test(m.set) ? "⛰ Hill · " + esc(m.no) : "🏆 Legends · " + esc(m.no)}${m.mint ? " · #" + String(m.mint).padStart(4, "0") : ""}<br>${m.dg || m.sm ? "One of your wildest games · Drama score from SmallBall Real Stats" : m.tag === "Moment" ? "Numbers from SmallBall Real Stats" : m.set === "SBSN Booth" ? "The SBSN cast · all made-up characters" : /^Hill /.test(m.set) ? "From the Hold the Hill board" : "From hogziller's SmallBall Record Book"}</div>
     <div class="cc-shine"></div></div>${m.par === "glizzy" ? '<div class="cc-topper hd">🌭</div>' : ""}</div>`;
+}
+// ⛰🎒 Hill item card (Benton, Dec 24: "collectible + item"): a real Hill item the owner puts in their bag once; then it's stamped used
+function hiHtml(m) {
+  const h = m.hi || {}, w = String(h.what || ""), c = m.club || {};
+  return `<div class="cc gift dt" data-ct="${c.t || ""}"><div class="dt-in"><div class="dt-top">⛰ Hill item${h.kind ? " · " + esc(h.kind) : ""}</div>
+    <div class="lz glow dt-lz"><i class="lz-lt a"></i><i class="lz-lt b"></i><img class="lz-man dt-man" src="../../realstats/img/s/high.png" alt="" draggable="false"><span class="dt-gear">${esc(h.icon || "🎒")}</span><span class="dt-gear b">⛰</span></div>
+    <div class="dt-nm tk-nm">${esc(m.n)}</div><div class="dt-tk">${m.used ? "✓ Used: it went in the Hill bag" : "🎒 A REAL Hill item"}</div>
+    <div class="dt-line">${esc(w.length > 110 ? w.slice(0, 110).replace(/[\s,(:]+\S*$/, "") + "…" : w + ".")}${m.used ? "" : " Put it in your Hill bag once, from your binder. After that it's a keepsake."}</div>
+    <div class="dt-ft" style="margin-top:auto">SmallBall.club Collector Cards · ⛰ Hill Items${m.mint ? " · #" + String(m.mint).padStart(4, "0") : ""}</div><div class="cc-shine"></div></div></div>`;
 }
 // 🎅 Santa Small's gift card: redeemable for a Quick Train ticket from the Prize Vault (Slip, Dec 22)
 const svgUrl = (k) => "data:image/svg+xml," + encodeURIComponent(VIS_SVG[k]);
@@ -305,6 +318,7 @@ function cardHtml(m, club) {
   if (m.kind === "tour") return tourHtml(m);
   if (m.kind === "tph") return phHtml(m);
   if (m.kind === "leg") return legHtml(m);
+  if (m.kind === "hitem") return hiHtml(m);
   if (m.kind === "wrap") return `<div class="cc cwrap"><i></i><i></i><b>🧝</b><span>The elves have this one</span></div>`;
   if (m.kind === "gift") return giftHtml(m);
   if (m.kind === "bat") return batHtml(m, club);
@@ -319,6 +333,6 @@ function cardHtml(m, club) {
       <div class="cc-foot">SmallBall.club Collector Cards · ${m.car ? "🗂 Career card" : m.ed === "season" ? "Season " + esc(m.season) + " · 📅 Season pack" : "Season " + SET_NAME + (ED[m.ed] || "")} · No. ${m.id}${m.par === "gold" ? " · " + m.serial + "/50" : m.par === "hawt" ? " · 🌭 " + m.hawtNo + "/" + (m.hawtOf || 12) : ""}</div></div>
     <div class="cc-shine"></div>${X ? LIGHTS : ""}</div>${m.par === "star" ? '<div class="cc-topper">🌟</div>' : m.par === "hawt" ? '<div class="cc-topper hd">🌭</div>' : ""}</div>`;
 }
-const PRETTY = (m) => `${m.g === "tk" ? TK_TOP(m) + ": " + m.n : m.g === "lefty" ? "🎅 Lefty Santa Small " + m.leftyNo + "/" + (m.of || 3) : m.g === "park" ? "🏟 Stadium " + m.parkNo + "/" + (m.of || 5) : m.g === "dt" ? "🏆 Golden Deluxe Trainer " + m.dtNo + "/" + (m.of || 3) : m.kind === "tour" ? "🎟 " + (m.tour || "Tournament") + " card" : m.n}${m.par === "one" ? " 1 of 1" : m.par === "holo" ? " HOLO" : m.par === "gold" ? " Gold " + m.serial + "/50" : m.par === "ref" ? " Refractor" : m.par === "dog" ? " Hot Dog" : m.par === "hawt" ? " HAWT DOG " + m.hawtNo + "/" + (m.hawtOf || 12) : ""}${m.vis ? " with " + VIS_NAME[m.vis] : ""}`;
-const RANK = (m) => (m.par === "glizzy" ? 97 : m.g === "dt" ? 95 : m.g === "tk" ? 92 : m.g === "lefty" ? 93 : m.g === "park" ? 91 : m.par === "hawt" ? 90 : m.par === "one" ? 50 : m.par === "gold" ? 30 : m.par === "holo" ? 20 : m.par === "ref" ? 10 : m.par === "dog" ? 12 : 0) + (m.vis ? 15 : 0);
+const PRETTY = (m) => `${m.g === "tk" ? TK_TOP(m) + ": " + m.n : m.g === "lefty" ? "🎅 Lefty Santa Small " + m.leftyNo + "/" + (m.of || 3) : m.g === "park" ? "🏟 Stadium " + m.parkNo + "/" + (m.of || 5) : m.g === "dt" ? "🏆 Golden Deluxe Trainer " + m.dtNo + "/" + (m.of || 3) : m.kind === "tour" ? "🎟 " + (m.tour || "Tournament") + " card" : m.kind === "hitem" ? "🎒 " + m.n : m.n}${m.par === "one" ? " 1 of 1" : m.par === "holo" ? " HOLO" : m.par === "gold" ? " Gold " + m.serial + "/50" : m.par === "ref" ? " Refractor" : m.par === "dog" ? " Hot Dog" : m.par === "hawt" ? " HAWT DOG " + m.hawtNo + "/" + (m.hawtOf || 12) : ""}${m.vis ? " with " + VIS_NAME[m.vis] : ""}`;
+const RANK = (m) => (m.par === "glizzy" ? 97 : m.g === "dt" ? 95 : m.g === "tk" ? 92 : m.g === "lefty" ? 93 : m.g === "park" ? 91 : m.par === "hawt" ? 90 : m.kind === "hitem" ? 25 : m.par === "one" ? 50 : m.par === "gold" ? 30 : m.par === "holo" ? 20 : m.par === "ref" ? 10 : m.par === "dog" ? 12 : 0) + (m.vis ? 15 : 0);
 export { esc, J, FRAME, SEASON, SET_NAME, smooth, smoothIn, VIS_NAME, PAR, clubCol, initials, fitBack, backHtml, cardHtml, PRETTY, RANK };
