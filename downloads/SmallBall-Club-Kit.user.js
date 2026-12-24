@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.365.0
+// @version      1.366.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -489,7 +489,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.365.0";   // filled in by the build
+  const KIT_VERSION = "1.366.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4529,6 +4529,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.366.0", d: "Dec 24", k: "small", items: ["👍 👎 <b>Rate the page from the 📝 Feedback chip:</b> the thumbs sit right on it. Press one and it walks you through the page, lighting up one part at a time. Stop any time with ✕.", "🛠 <b>Votes stick:</b> if your browser's storage was full, the same question kept coming back. It doesn't any more."], mob: ["🛠 <b>Votes stick:</b> in ☰ → 📝 Feedback, a vote now saves even when your browser's storage is full."] },
     { v: "1.365.0", d: "Dec 24", k: "small", items: ["🃏 <b>Calmer card messages.</b> The Christmas Rip Party pop-up no longer takes over the screen, and one tap on <b>I'm not interested in cards, hide this</b> turns off everything about cards.", "🎁 Like cards? A small line in the corner tells you when a free card is ready or you have packs left to rip, a few times a day at most. The switch is ⚙ Settings → 📣 Pop-ups → 🃏 Card messages.", "🃏 Collector Cards in the 🧰 menu opens the new cards front page."] },
     { v: "1.364.0", d: "Dec 24", k: "small", items: ["🙋 <b>Want your players' cards?</b> When other owners pull your men in Collector Cards packs, the kit tells you who has them, at most once a day. Tap 🔁 Ask to offer a trade. Don't want it? Tap 🔕 on it."] },
     { v: "1.363.1", d: "Dec 24", k: "fix", items: ["🎄 Bolder title on the Christmas Rip Party pop-up."] },
@@ -26061,7 +26062,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     const c = chipsCfg(), st = sbsnState(), lk = sbsnKey(st);
     const pos = [["br", "↘ Bottom right"]].concat(MOBILE || TABLET ? [["bl", "↙ Bottom left"]] : [], [["tr", "↗ Top right"], ["tl", "↖ Top left"]]);
     const list = [["live", "🔴 SBSN LIVE", lk ? "Shows while SBSN is live on Twitch. Hiding it lasts for this show only." : "Shows while SBSN is live on Twitch (it isn't right now). Hiding it lasts for one show."],
-      ["chat", "💬 Chat", "SmallBall's Community chat"], ["hill", "⛰️ Hill", "Your Hold the Hill cards (when you have some)"], ["farm", "🌱 Farm", "Your Farm Hill cards (when you have some)"], ["tour", "🏆 Tournaments", "Tournaments and your tournament cards"], ["mlb", "⚾ SBMLB", "Your MLB Lockout League teams (shows when a club of yours is signed up)"]].concat(MOBILE ? [] : [["fb", "📝 Feedback", "Beside 🧰 Club Kit, bottom left. It stays in the 🧰 menu either way"], ["rate", "👍 👎 Quick vote", "Beside 📝 Feedback: one short question at a time about the page you're on, gone once you vote. You can always vote in the 📝 form"]]);
+      ["chat", "💬 Chat", "SmallBall's Community chat"], ["hill", "⛰️ Hill", "Your Hold the Hill cards (when you have some)"], ["farm", "🌱 Farm", "Your Farm Hill cards (when you have some)"], ["tour", "🏆 Tournaments", "Tournaments and your tournament cards"], ["mlb", "⚾ SBMLB", "Your MLB Lockout League teams (shows when a club of yours is signed up)"]].concat(MOBILE ? [] : [["fb", "📝 Feedback", "Beside 🧰 Club Kit, bottom left. It stays in the 🧰 menu either way"], ["rate", "👍 👎 Quick vote", "On the 📝 Feedback chip: rate the page, then a short walk through its parts. Gone once you vote. You can always vote in the 📝 form"]]);
     return '<section id="ss-chips"><h3>🔘 Chips</h3><p>The round buttons at the bottom of the page: pick the ones you want and where they sit. Saves as you change it.</p>' +
       '<div class="s-row"><b style="min-width:140px">📺 Watch SBSN on</b><select data-sbsndest><option value="comp"' + (sbsnToTw() ? "" : " selected") + '>The SBSN Companion (watch, chat and bet Dingers)</option><option value="tw"' + (sbsnToTw() ? " selected" : "") + ">Twitch</option></select></div>" +
       '<div class="s-row"><b style="min-width:140px">📍 Where</b><select data-chippos>' + pos.map(([v, l]) => '<option value="' + v + '"' + (c.pos === v ? " selected" : "") + ">" + l + "</option>").join("") + "</select></div>" +
@@ -27901,8 +27902,9 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
       "#sbx-fb-launch:hover{transform:translateY(-2px) rotate(-1.5deg)}#sbx-fb-launch[hidden],html.sbx-onair #sbx-fb-launch,html.sbx-focus #sbx-fb-launch{display:none!important}" +
       ".sbx-fb-dot{position:absolute;right:-3px;top:-4px;width:13px;height:13px;border-radius:999px;background:#facc15;box-shadow:0 0 0 2px #111a2e}" +
       "@media (max-width:1180px) and (hover:hover){#sbx-fb-launch .sbx-fb-w{display:none}}" +
-      "#sbx-rate{position:fixed;left:270px;bottom:16px;z-index:2147482998;box-sizing:border-box;display:flex;align-items:center;gap:4px;height:44px;margin:0;padding:3px 6px;border-radius:999px;background:#111a2e;color:#f4ebd9;box-shadow:0 6px 20px rgba(0,0,0,.35),0 0 0 1px #facc15;font:700 13px/1 system-ui,sans-serif;letter-spacing:normal;text-transform:none;white-space:nowrap}#sbx-rate[hidden],html.sbx-onair #sbx-rate,html.sbx-focus #sbx-rate{display:none!important}" +
-      "#sbx-rate .sbx-rate-n{padding:0 6px 0 11px;text-align:left}#sbx-rate .sbx-rate-n :is(b,small){display:block;margin:0;font:700 13px/1.3 system-ui,sans-serif;color:#f4ebd9}#sbx-rate .sbx-rate-n small{font-weight:400;font-size:12px;color:#fde68a}#sbx-rate.sbx-rate-s .sbx-rate-n small{display:none}#sbx-rate button{all:unset;box-sizing:border-box;cursor:pointer;min-width:34px;height:30px;padding:0 8px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font:700 13px/1 system-ui,sans-serif;color:#f4ebd9;transition:transform .12s ease}#sbx-rate button:hover{background:#1e293b}#sbx-rate button:active{transform:scale(.88)}#sbx-rate button:focus-visible{outline:2px solid #facc15}#sbx-rate button.sbx-rate-on{background:#facc15;color:#1b1300}#sbx-rate button:is([data-r=up],[data-r=down]){font-size:16px}#sbx-rate button:is([data-r=skip],[data-r=next]){color:#94a3b8}" +
+      "#sbx-rate{position:fixed;left:270px;bottom:16px;z-index:2147482998;box-sizing:border-box;display:flex;align-items:center;gap:3px;height:38px;margin:0;padding:0 7px 0 3px;border:2px solid #facc15;border-left:0;border-radius:0 999px 999px 0;background:#111a2e;color:#f4ebd9;box-shadow:0 6px 20px rgba(0,0,0,.35);font:700 13px/1 system-ui,sans-serif;letter-spacing:normal;text-transform:none;white-space:nowrap}#sbx-rate[hidden],html.sbx-onair #sbx-rate,html.sbx-focus #sbx-rate{display:none!important}" +
+      "#sbx-fb-launch.sbx-fb-join{border-right:0;border-radius:999px 0 0 999px;padding-right:9px}#sbx-fb-launch.sbx-fb-join:hover{transform:none;background:#1e293b}#sbx-rate::before{content:\"\";width:1px;height:20px;background:#475569}#sbx-rate.sbx-rate-up{border-left:2px solid #facc15;border-radius:14px;padding:6px 8px;max-width:calc(100vw - 20px);flex-wrap:wrap;white-space:normal}#sbx-rate.sbx-rate-up::before{display:none}#sbx-rate i{font-style:normal;margin-left:6px;color:#fde68a}@keyframes sbx-rate-bob{0%,60%,100%{transform:none}20%{transform:translateY(-5px) rotate(-10deg)}40%{transform:translateY(0) rotate(6deg)}}#sbx-rate.sbx-rate-nd button{animation:sbx-rate-bob 1.1s ease 3}#sbx-rate.sbx-rate-nd button+button{animation-delay:.18s}#sbx-rate-lit{position:fixed;z-index:2147482990;pointer-events:none;box-sizing:border-box;border:3px solid #facc15;border-radius:12px;box-shadow:0 0 0 2px #111a2e,0 0 22px rgba(250,204,21,.65)}#sbx-rate-lit[hidden]{display:none}#sbx-rate-lit b{position:absolute;left:-3px;bottom:100%;margin:0 0 3px;padding:3px 9px;border-radius:8px;background:#facc15;color:#1b1300;font:800 13px/1.3 system-ui,sans-serif;white-space:nowrap}#sbx-rate-lit.sbx-rate-in b{bottom:auto;top:3px;left:3px}@media (prefers-reduced-motion:reduce){#sbx-rate.sbx-rate-nd button{animation:none}}" +
+      "#sbx-rate .sbx-rate-n{padding:0 6px 0 9px;text-align:left}#sbx-rate .sbx-rate-n :is(b,small){display:block;margin:0;font:700 13px/1.2 system-ui,sans-serif;color:#f4ebd9}#sbx-rate .sbx-rate-n small{font-weight:400;font-size:12px;color:#fde68a}#sbx-rate.sbx-rate-s .sbx-rate-n small{display:none}#sbx-rate button{all:unset;box-sizing:border-box;cursor:pointer;min-width:34px;height:30px;padding:0 8px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font:700 13px/1 system-ui,sans-serif;color:#f4ebd9;transition:transform .12s ease}#sbx-rate button:hover{background:#1e293b}#sbx-rate button:active{transform:scale(.88)}#sbx-rate button:focus-visible{outline:2px solid #facc15}#sbx-rate button.sbx-rate-on{background:#facc15;color:#1b1300}#sbx-rate button:is([data-r=up],[data-r=down]){font-size:16px}#sbx-rate button:is([data-r=skip],[data-r=x]){color:#94a3b8}" +
       "#sbx-fbp{position:fixed;right:0;top:0;bottom:0;z-index:2147483600;box-sizing:border-box;width:min(500px,100vw);background:#0e1b33;box-shadow:-12px 0 40px rgba(0,0,0,.5);transform:none;transition:transform .28s cubic-bezier(.2,.8,.2,1)}#sbx-fbp.sbx-fbp-my{width:min(760px,100vw)}#sbx-fbp.sbx-fbp-out{transform:translateX(105%)}#sbx-fbp.sbx-fbp-snap{visibility:hidden!important;transition:none}" +
       "#sbx-fbp iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:transparent;color-scheme:dark}#sbx-fbp .sbx-fbp-w{position:absolute;left:0;right:0;top:40%;text-align:center;color:#f4ebd9;font:700 14px/1.6 system-ui,sans-serif}#sbx-fbp .sbx-fbp-w i{display:block;font-style:normal;font-size:40px;line-height:1.2;animation:sbx-fbp-r 1s linear infinite}#sbx-fbp .sbx-fbp-w a{color:#fde68a}@keyframes sbx-fbp-r{to{transform:rotate(360deg)}}" +
       "@media (prefers-reduced-motion:reduce){#sbx-fbp,#sbx-fb-launch{transition:none}#sbx-fbp .sbx-fbp-w i{animation:none}}";
@@ -27958,24 +27960,37 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
   // Beside 📝 Feedback, one question at a time (Slip, Dec 23: "Once someone votes on a feature it should disappear, and it should tell them that. be more
   // specific on what you're asking them, they like "the page as a whole" or a feature in the page", "Start with page as a whole then cycle to features on
   // the page"): the page as a whole, then the features on it that you have on (RT_PARTS). A thumb brings 🔁 Use it a lot, ⭐ Favorite (or 📝 Say why) for a
-  // moment, then the next question; an answered one never comes back. Skip = not this visit. Votes are changed in the form (Your votes). localStorage "sbx-rate" {tok,
+  // moment, then the next question; an answered one never comes back. Dec 24, Slip: "Make that chip part of the feedback chip", "start as just up down thumbs and
+  // then nudge to click and when it clicks it walks through elements of that page": at rest it is 👍 👎 on the 📝 chip (rtPlace); a press starts the walk (RT.walk),
+  // which lights up each part on the page (RT_AT, rtRing) and only asks about parts you can see. Skip = not this visit. Votes are changed in the form (Your votes). localStorage "sbx-rate" {tok,
   // r: {feature: {v 1/-1/0, u, f, n name}}}; the whole set goes to the bot each time (do:'rate'). Same page list and rules as
   // docs/feedback/rate.js: change them together (tools/feedback-rate-test.mjs). Off in ⚙ → 🔘 Chips, and under 😤 Grumpy Mode.
   const RT_PAGES = [["watch", "📺 Watching a game", /[?&]watch=/], ["trainerpage", "🏋️ Trainer’s Assistant", /^\/training/], ["sbsnch", "📺 Community Channel", /#\/sbsn/], ["cchat", "💬 Chat", /#\/chat/], ["hillpage", "⛰️ Hold the Hill", /#\/hill/], ["tourpage", "🏆 Tournaments", /#\/(tourneys|sbtc)/], ["allclubs", "📋 Master Team List", /#\/myclubs/], ["tixinv", "🎟 Ticket inventory", /#\/tickets/], ["plhq", "⭐ Pro League HQ", /#\/plhq/], ["seasonpage", "🗂️ Season page", /#\/season/], ["gamespage", "📋 Games page", /#\/games/], ["mysb", "🏠 My SmallBall", /#\/my\b/], ["clubpage", "🧢 Club page", /#\/team\/|^\/(#\/?)?$/]];
   // the switches to ask about on each page, most noticed first
-  const RT_PARTS = { watch: ["cast", "easyw", "wspeed", "clip", "flight", "pitchln", "castwings"], trainerpage: ["tboard", "tplan", "trails", "tnames", "speed"], hillpage: ["charge"], seasonpage: ["newlg", "leagues", "seasontabs", "daylead"], gamespage: ["newgm", "gamedue", "gamestabs", "plscout", "gmsel"], clubpage: ["stattrends", "squadview", "hotcold", "teamtabs", "dash", "parks"] };
-  const RT_KEY = "sbx-rate", RT = { open: "", done: "", key: "", tm: 0, st: 0, fresh: {} };
+  const RT_PARTS = { watch: ["cast", "easyw", "wspeed", "clip", "flight", "pitchln", "castwings"], trainerpage: ["tboard", "tplan", "trails", "tnames", "speed"], seasonpage: ["newlg", "leagues", "seasontabs", "daylead"], gamespage: ["newgm", "gamedue", "gamestabs", "plscout", "gmsel"], clubpage: ["stattrends", "squadview", "hotcold", "teamtabs", "dash", "parks"] };
+  // where each one is on the page. No line here = it has no spot of its own (asked without a light)
+  const RT_AT = { cast: "#sbx-cast,#sbx-mcast", easyw: "#sbx-ez-grp", wspeed: ".sbws-grp", clip: "#sbx-clip-grp", castwings: "#sbx-cw-l", tboard: "#sbx-tb,#sbx-tb-tab", tplan: "#sbx-finish,#sbx-tb [data-tb=fin]", trails: ".sbx-rail", speed: "#sbx-speed", newlg: "#sbx-lgd", leagues: "#sbx-lc,#sbx-lgs", seasontabs: "#sbx-ssec", daylead: '#sbx-lc [data-lcs="day"],#sbx-lgs [data-sel="day"]', newgm: "#sbx-gsec", gamestabs: "#sbx-gsec", gamedue: "#sbx-gdue", plscout: "#sbx-plscout", gmsel: "#sbx-gmsel",
+    stattrends: "#sbx-strend", squadview: "main h2 .sbx-seg", hotcold: "main .sbx-hot", teamtabs: "#sbx-tsec", dash: "#sbx-dash-wrap", parks: "main .parks",
+    y05homeor: "#sbx-y05p .y5-or", y05homebl: "#sbx-y05p .y5-bl", y05homegr: "#sbx-y05p .y5-gr", y05pro: "#sbx-y05p .y5-pl", y05stars: "#sbx-y05p .y5-lst", y05parks: "#sbx-y05p .y5-prk", team05head: "#sbx-tp5 .tp5-hd", team05now: "#sbx-tp5 .tp5-now,#sbx-tp5 .tp5-put", team05men: "#sbx-tp5 .tp5-men", team05wall: "#sbx-tp5 .tp5-wall", team05rank: "#sbx-tp5 .tp5-rks", team05side: "#sbx-tp5 .tp5-low aside", team05game: "#sbx-tp5 .tp5-gm" };
+  const RT_NM = { squadview: "🔀 Squad views: Skills, Stats, All", teamtabs: "🗂️ Team page tabs", stattrends: "📈 Stat trends", leagues: "🗂️ League center", seasontabs: "📑 Season page tabs", easyw: "😌 Easy watching", castwings: "🌐 Around the league" };   // plainer names than the ⚙ list, for a part you're looking at
+  const rtSpot = (id) => (RT_AT[id] ? [...document.querySelectorAll(RT_AT[id])].find((e) => { const b = e.getBoundingClientRect(); return b.width > 8 && b.height > 8 && getComputedStyle(e).visibility !== "hidden"; }) || null : undefined);   // null = not on the page right now
+  const RT_KEY = "sbx-rate", RT = { open: "", done: "", walk: "", key: "", lit: "", tm: 0, st: 0, nudge: "", held: 0, mem: null, skip: [], ready: false, fresh: {} };
   // every question for this page: {id, n: the name the vote is kept under, d: what the question calls it, w: the page as a whole}
   function rtAsk() {
-    const u = location.pathname + location.search + location.hash, y = document.getElementById("sbx-y05p") && y5Page(), names = Object.fromEntries(FEATURES.map(([k, l]) => [k, featSplit(l)[0].replace(/(, | \().*$/, "")]));
+    const u = location.pathname + location.search + location.hash, y = document.getElementById("sbx-y05p") && y5Page(), names = Object.fromEntries(FEATURES.map(([k, l]) => [k, RT_NM[k] || featSplit(l)[0].replace(/(, | \().*$/, "")]));
     if (y) return [[y.key, 1], ...(Y5PARTS[y.key] || []).map((k) => [k, 0])].map(([k, w]) => ({ id: "y05" + k, n: "🕰️ 2005 pages: " + Y5P[k], d: "🕰️ " + Y5P[k], w }));
     if (document.getElementById("sbx-tp5")) return [{ id: "team05", n: "🕰️ 2005 team page", d: "🕰️ 2005 team page", w: 1 }, ...Object.keys(TP5P).map((k) => ({ id: "team05" + k, n: "🕰️ 2005 team page: " + TP5P[k], d: "🕰️ " + TP5P[k], w: 0 }))];
     const pg = RT_PAGES.find((x) => x[2].test(u)); if (!pg) return []; const t = (/#\/team\/(\d+)/.exec(u) || [])[1];
     const L = (RT_PARTS[pg[0]] || []).filter((k) => names[k] && on(k) && !(k === "dash" && t && !ownIds().has(t)) && !(k === "gamestabs" && on("newgm")) && !(k === "seasontabs" && on("newlg")));
     return [{ id: pg[0], n: pg[1], d: pg[1], w: 1 }, ...L.map((k) => ({ id: k, n: names[k], d: names[k], w: 0 }))];
   }
-  const rtSkips = () => { try { return JSON.parse(sessionStorage.getItem("sbx-rate-skip") || "[]"); } catch (_) { return []; } };
-  function rtGet() { const o = fbLs(RT_KEY); if (!o.r || typeof o.r !== "object") o.r = {}; if (o.r.leagues && o.r.leagues.n === "🗂️ Season page") { o.r.seasonpage = o.r.seasonpage || o.r.leagues; delete o.r.leagues; } /* the first day's votes on the whole page */ if (!/^[a-f0-9]{32}$/.test(o.tok || "")) o.tok = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, "0")).join(""); return o; }
+  const rtHere = () => rtAsk().filter((x) => x.w || rtSpot(x.id) !== null);
+  const rtSkips = () => { try { return RT.skip.concat(JSON.parse(sessionStorage.getItem("sbx-rate-skip") || "[]")); } catch (_) { return RT.skip; } };
+  // Votes live in localStorage, in this page (RT.mem) and in the kit's own database. Slip, Dec 24: 👍, Next, and the same question again. His browser's
+  // page storage was full, so the vote never landed. The newest of the three counts.
+  function rtPut(o) { o.at = Math.max(Date.now(), ((RT.mem || {}).at || 0) + 1); RT.mem = JSON.parse(JSON.stringify(o)); try { localStorage.setItem(RT_KEY, JSON.stringify(o)); } catch (_) {} svTx("readwrite", (s) => { s.put(RT.mem, "v:rate"); }).catch(() => {}); return o; }
+  const rtLoad = () => { if (RT.load) return; RT.load = 1; const go = (v) => { if (v && v.r && (v.at || 0) > (rtGet().at || 0)) RT.mem = v; RT.ready = true; }; svTx("readonly", (s) => s.get("v:rate")).then(go, () => go()); };
+  function rtGet() { let o = fbLs(RT_KEY); if (RT.mem && (RT.mem.at || 0) > (o.at || 0)) o = JSON.parse(JSON.stringify(RT.mem)); if (!o.r || typeof o.r !== "object") o.r = {}; if (o.r.leagues && o.r.leagues.n === "🗂️ Season page") { o.r.seasonpage = o.r.seasonpage || o.r.leagues; delete o.r.leagues; } /* the first day's votes on the whole page */ if (!/^[a-f0-9]{32}$/.test(o.tok || "")) o.tok = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, "0")).join(""); return o; }
   function rtTap(o, what, name) {
     const r = { v: (o && o.v) || 0, u: (o && o.u) || 0, f: (o && o.f) || 0, n: name || (o && o.n) || "" };
     if (what === "up") { r.v = r.v === 1 ? 0 : 1; if (!r.v) r.f = 0; } else if (what === "down") { r.v = r.v === -1 ? 0 : -1; r.f = 0; } else if (what === "use") r.u = r.u ? 0 : 1; else if (what === "fav") { r.f = r.f ? 0 : 1; if (r.f) r.v = 1; }
@@ -27992,40 +28007,62 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
     bar.appendChild(d);
   });
   const rtName = () => myOwner() || fbLs(FB_KEY).name || "";
-  function rtSet(id, rec) { const o = rtGet(); if (rec) o.r[id] = rec; else delete o.r[id]; o.dirty = 1; fbLs(RT_KEY, o); rtSend(); }
+  function rtSet(id, rec) { const o = rtGet(); if (rec) o.r[id] = rec; else delete o.r[id]; o.dirty = 1; rtPut(o); rtSend(); }
   function rtSend() {   // a moment after the last press; what didn't get through goes with the next visit
     clearTimeout(RT.st); RT.st = setTimeout(async () => {
       const o = rtGet(), name = rtName(), sig = JSON.stringify(o.r); if (!o.dirty || name.length < 2) return;
-      try { const j = await (await fetch(FB_API, { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "rate", tok: o.tok, name, club: [...ownIds()][0] || "", ed: kitEdition(), r: o.r }) })).json(); const n = rtGet(); if (j.ok && JSON.stringify(n.r) === sig) { delete n.dirty; fbLs(RT_KEY, n); } } catch (_) {}
+      try { const j = await (await fetch(FB_API, { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "rate", tok: o.tok, name, club: [...ownIds()][0] || "", ed: kitEdition(), r: o.r }) })).json(); const n = rtGet(); if (j.ok && JSON.stringify(n.r) === sig) { delete n.dirty; rtPut(n); } } catch (_) {}
     }, 1200);
   }
+  // the light on the part being asked about: only an outline and its name, and never on the field
+  function rtRing(id, nm) {
+    let g = document.getElementById("sbx-rate-lit"); const e = id && rtSpot(id); if (!e) { g?.remove(); RT.lit = ""; return; }
+    if (RT.lit !== id) { RT.lit = id; const b = e.getBoundingClientRect(), H = innerHeight; if (location.pathname !== "/training" && (b.top < 60 || b.bottom > H - 80)) e.scrollIntoView({ block: b.height > H * .6 ? "start" : "center", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); }
+    if (!g) { g = document.createElement("div"); g.id = "sbx-rate-lit"; g.setAttribute("aria-hidden", "true"); g.innerHTML = "<b></b>"; document.body.appendChild(g); const run = () => { if (!g.isConnected) return; const t = rtSpot(RT.lit); if (t) put(t); else g.hidden = true; requestAnimationFrame(run); }; requestAnimationFrame(run); }
+    const put = (t) => {
+      const b = t.getBoundingClientRect(), L = Math.max(3, b.left - 5), T = Math.max(3, b.top - 5), R = Math.min(document.documentElement.clientWidth - 3, b.right + 5), B = Math.min(innerHeight - 3, b.bottom + 5); let F = null; try { F = spotField(); } catch (_) {}
+      const tag = T > 30 ? T - 26 : T; g.hidden = R - L < 12 || B - T < 12 || !!(F && L < F.right && R > F.left && tag < F.bottom && B > F.top); g.style.cssText = "left:" + L + "px;top:" + T + "px;width:" + (R - L) + "px;height:" + (B - T) + "px"; g.classList.toggle("sbx-rate-in", T <= 30);
+    };
+    const n = g.firstChild; if (n.textContent !== nm) n.textContent = nm; put(e);
+  }
   function rtPlace() {
-    const fb = document.getElementById("sbx-fb-launch"); let el = document.getElementById("sbx-rate"); const off = !fb || fb.hidden || !chipOn("rate") || grumpy() || rtName().length < 2, Q = off ? [] : rtAsk(), R = rtGet().r, skip = rtSkips(), pg = Q[0] ? Q[0].id : "";
-    if (RT.open && !Q.some((x) => x.id === RT.open)) RT.open = ""; if (RT.done !== pg) RT.done = "";
-    const next = Q.find((x) => !R[x.id] && !skip.includes(x.id)), q = Q.find((x) => x.id === RT.open) || next;
-    if (!q && !RT.done) { if (el) el.hidden = true; return; }
+    rtLoad(); const fb = document.getElementById("sbx-fb-launch"); let el = document.getElementById("sbx-rate"); const off = !RT.ready || !fb || fb.hidden || !chipOn("rate") || grumpy() || rtName().length < 2, Q = off ? [] : rtHere(), R = rtGet().r, skip = rtSkips(), pg = Q[0] ? Q[0].id : "";
+    if (RT.walk !== pg) { RT.walk = ""; RT.open = ""; } if (RT.done !== pg) RT.done = "";
+    const left = Q.filter((x) => !R[x.id] && !skip.includes(x.id)), next = left[0], after = RT.open && R[RT.open] && Q.find((x) => x.id === RT.open), q = RT.walk ? after || next : null, st = q ? (after ? "after" : "ask") : RT.done ? "done" : next ? "rest" : "";
+    if (!q) rtRing(""); if (fb) fb.classList.toggle("sbx-fb-join", !!st); if (!st) { RT.walk = ""; if (el) el.hidden = true; return; }
     if (!el) {
       el = document.createElement("div"); el.id = "sbx-rate"; el.setAttribute("role", "group"); document.body.appendChild(el);
-      const later = (ms) => { clearTimeout(RT.tm); RT.tm = setTimeout(() => { if (el.matches(":hover")) return later(2500); go(); }, ms); }, go = () => { clearTimeout(RT.tm); const was = RT.open, L = rtAsk(), r = rtGet().r, S = rtSkips(); RT.open = ""; RT.done = was && L.length && !L.some((x) => !r[x.id] && !S.includes(x.id)) ? L[0].id : ""; if (RT.done) later(6000); rtPlace(); };
+      const later = (ms) => { clearTimeout(RT.tm); RT.tm = setTimeout(() => { if (el.matches(":hover") && !RT.done && RT.held < 4) { RT.held++; return later(1500); } RT.done ? (RT.done = "", rtPlace()) : go(); }, ms); };
+      const go = () => { clearTimeout(RT.tm); const L = rtHere(), r = rtGet().r, S = rtSkips(); RT.open = ""; RT.held = 0; if (!L.some((x) => !r[x.id] && !S.includes(x.id))) { RT.walk = ""; RT.done = L.length ? L[0].id : ""; later(5000); } rtPlace(); };
+      const vote = (id, w, n) => { rtSet(id, rtTap(w === "up" || w === "down" ? null : rtGet().r[id], w, n)); RT.open = id; RT.held = 0; later(w === "up" || w === "down" ? 3500 : 1800); rtPlace(); };
       el.addEventListener("click", (e) => {
         const b = e.target.closest("button"), me = el.dataset.id, nm = el.dataset.n; if (!b) return; const w = b.dataset.r;
-        if (w === "next") go(); else if (w === "skip") { try { sessionStorage.setItem("sbx-rate-skip", JSON.stringify(rtSkips().concat(me))); } catch (_) {} rtPlace(); }
-        else if (w === "why") { go(); fbOpen({ topic: "What would make " + nm + " better?" }); }
-        else { rtSet(me, rtTap(w === "up" || w === "down" ? null : rtGet().r[me], w, nm)); RT.open = me; later(8000); rtPlace(); }
+        if (el.dataset.st === "rest") { const L = rtHere(), r = rtGet().r; if (!L.length) return; RT.walk = L[0].id; RT.done = ""; if (w !== "show" && !r[L[0].id] && !rtSkips().includes(L[0].id)) vote(L[0].id, w, L[0].n); else rtPlace(); if (el.hidden) { RT.walk = ""; rtPlace(); fbOpen(); return; } }   // no room for the walk here: the form asks the same
+        else if (w === "next") go(); else if (w === "x") { clearTimeout(RT.tm); RT.walk = RT.open = ""; rtPlace(); }
+        else if (w === "skip") { RT.skip.push(me); try { sessionStorage.setItem("sbx-rate-skip", JSON.stringify(rtSkips())); } catch (_) {} go(); }
+        else if (w === "why") { clearTimeout(RT.tm); RT.walk = RT.open = ""; rtPlace(); fbOpen({ topic: "What would make " + nm + " better?" }); }
+        else vote(me, w, nm);
         if (!el.hidden) (el.querySelector('[data-r="' + w + '"]') || el.querySelector("button"))?.focus({ preventScroll: true });
       });
     }
-    const o = (q && R[q.id]) || {}, open = !!q && RT.open === q.id, i = q ? Q.indexOf(q) + 1 : 0, key = [q ? q.id : "done", o.v, o.u, o.f, open, i, Q.length, !!next].join();
-    if (RT.key !== key) {
-      RT.key = key; el.dataset.id = q ? q.id : ""; el.dataset.n = q ? q.n : ""; el.setAttribute("aria-label", q ? "Rate " + q.n : "Votes"); const b = (k, on1, t, l) => '<button type="button" data-r="' + k + '" class="' + (on1 ? "sbx-rate-on" : "") + '"' + (k === "use" || k === "fav" ? ' aria-pressed="' + !!on1 + '"' : "") + ' title="' + esc(l) + '" aria-label="' + esc(l) + '">' + t + "</button>", say = (t, l) => '<span class="sbx-rate-n" role="status"><b>' + t + "</b><small>" + l + "</small></span>";
-      el.innerHTML = !q ? say("✓ That's everything on this page. Thanks!", "Change a vote any time in 📝 Feedback")
-        : open ? say((o.v === -1 ? "👎" : "👍") + " Thanks!", "Anything to add?") + b("use", o.u, (o.u ? "✓" : "🔁") + " Use it a lot", "I use it a lot") + (o.v === -1 ? b("why", 0, "📝 Say why", "Tell us why") : b("fav", o.f, (o.f ? "✓" : "⭐") + " Favorite", "My favorite")) + b("next", 0, next ? "Next ›" : "Done", next ? "Next question" : "Done")
-          : say(q.w ? "Do you like this page as a whole?" : "Do you like " + esc(q.d) + "?", (q.w ? esc(q.d) : "Just this feature") + " · goes away once you vote" + (Q.length > 1 ? " · " + i + " of " + Q.length : "")) + b("up", 0, "👍", "I like " + q.n) + b("down", 0, "👎", "Not for me: " + q.n) + b("skip", 0, "Skip", "Not now. Asks again another day");
+    const whole = next && next.w, o = (q && R[q.id]) || {}, i = q ? Q.indexOf(q) + 1 : 0, nud = st === "rest" && RT.nudge === pg, key = [st, q ? q.id : pg, o.v, o.u, o.f, i, Q.length, left.length, whole, nud].join();
+    if (st === "rest" && !RT["n:" + pg]) {   // 👋 one light nudge for each page in a visit
+      RT["n:" + pg] = 1; let seen = false; try { const k = "sbx-rate-nd", L = JSON.parse(sessionStorage.getItem(k) || "[]"); seen = L.includes(pg); sessionStorage.setItem(k, JSON.stringify(L.concat(pg))); } catch (_) {}
+      if (!seen) setTimeout(() => { if (RT.walk || RT.done) return; RT.nudge = pg; rtPlace(); setTimeout(() => { RT.nudge = ""; rtPlace(); }, 6000); }, 5000);
     }
-    // right after 📝, and never on the field, the watch bar or the chips on the right: without the second line first, then not at all
-    el.hidden = false; el.classList.remove("sbx-rate-s"); const f = fb.getBoundingClientRect(), L = Math.round(f.right + 8) + "px", B = (parseFloat(fb.style.bottom) || 16) - Math.round((el.offsetHeight - f.height) / 2) + "px"; if (el.style.left !== L) el.style.left = L; if (el.style.bottom !== B) el.style.bottom = B;
+    if (RT.key !== key) {
+      RT.key = key; el.dataset.st = st; el.dataset.id = q ? q.id : ""; el.dataset.n = q ? q.n : ""; el.classList.toggle("sbx-rate-nd", nud); el.setAttribute("aria-label", q ? "Rate " + q.n : st === "rest" ? "Rate this page" : "Votes"); const b = (k, on1, t, l) => '<button type="button" data-r="' + k + '" class="' + (on1 ? "sbx-rate-on" : "") + '"' + (k === "use" || k === "fav" ? ' aria-pressed="' + !!on1 + '"' : "") + ' title="' + esc(l) + '" aria-label="' + esc(l) + '">' + t + "</button>", say = (t, l) => '<span class="sbx-rate-n" role="status"><b>' + t + "</b><small>" + l + "</small></span>";
+      const many = left.length + (left.length === 1 ? " more thing" : " more things") + " to rate here", walk = " Then a short walk through its parts";
+      el.innerHTML = st === "done" ? say("✓ That's everything here. Thanks!", "Change a vote any time in 📝 Feedback")
+        : st === "rest" ? (nud ? '<span class="sbx-rate-n"><b>' + (whole ? "Like this page?" : many) + "</b></span>" : "") + (whole ? b("up", 0, "👍", "I like this page as a whole." + walk) + b("down", 0, "👎", "This page isn't for me." + walk) : b("show", 0, "👍 👎<i>" + left.length + "</i>", many))
+        : st === "after" ? say((o.v === -1 ? "👎" : "👍") + " Saved: " + (q.w ? "the page as a whole" : esc(q.d)), "Anything to add?") + b("use", o.u, (o.u ? "✓" : "🔁") + " Use it a lot", "I use it a lot") + (o.v === -1 ? b("why", 0, "📝 Say why", "Tell us why") : b("fav", o.f, (o.f ? "✓" : "⭐") + " Favorite", "My favorite")) + b("next", 0, next ? "Next ›" : "Done", next ? "Next question" : "Done")
+          : say(q.w ? "Do you like this page as a whole?" : "Do you like " + esc(q.d) + "?", (q.w ? esc(q.d) : "Just this feature") + " · goes away once you vote" + (Q.length > 1 ? " · " + i + " of " + Q.length : "")) + b("up", 0, "👍", "I like " + q.n) + b("down", 0, "👎", "Not for me: " + q.n) + b("skip", 0, "Skip", "Not now. Asks again another day") + b("x", 0, "✕", "Stop here. The rest can wait");
+    }
+    // the right half of the 📝 chip, and never on the field, the watch bar or the chips on the right: without the second line first, then as a bubble above it, then not at all
+    el.hidden = false; el.classList.remove("sbx-rate-s", "sbx-rate-up"); const f = fb.getBoundingClientRect(), kb = document.getElementById("sbx-set-launch").getBoundingClientRect(), put = (k, v) => { if (el.style[k] !== v) el.style[k] = v; }; put("left", Math.round(f.left + fb.offsetWidth) + "px"); put("bottom", fb.style.bottom || "16px"); put("height", fb.offsetHeight + "px");
     const bad = () => { const q = el.getBoundingClientRect(), hit = (r) => r && r.width && q.left < r.right + 6 && q.right > r.left - 6 && q.top < r.bottom && q.bottom > r.top; let F = null; try { F = spotField(); } catch (_) {} const wb = document.getElementById("sbx-wbar"), row = document.querySelectorAll("#sbx-live>div:last-child>*"); return q.right > innerWidth - 6 || hit(F) || (wb && hit(wb.getBoundingClientRect())) || [...row].some((x) => hit(x.getBoundingClientRect())); };
-    if (bad()) { el.classList.add("sbx-rate-s"); if (bad()) el.hidden = true; }
+    if (bad()) { el.classList.add("sbx-rate-s"); if (bad()) { if (q || st === "done") { el.classList.add("sbx-rate-up"); put("left", Math.round(kb.left) + "px"); put("bottom", Math.round(parseFloat(fb.style.bottom) || 16) + fb.offsetHeight + 8 + "px"); put("height", "auto"); } if (bad()) { el.hidden = true; if (RT.nudge) RT.nudge = ""; } } }
+    fb.classList.toggle("sbx-fb-join", !el.hidden && !el.classList.contains("sbx-rate-up")); rtRing(!el.hidden && q && !q.w ? q.id : "", q ? q.d : "");
   }
   function fbCtx() {
     if (FB.o.my) return mkCtx();
@@ -28046,7 +28083,7 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
   const mkSnap = () => { const S = fbLs(MK_KEY), g = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } }; return { at: Date.now(), feat: FEAT, pal: g(PAL_KEY), theme: g("sb.theme"), mode: popsGet().mode || "", s: { pre: S.up || "", up: S.up || "", ov: S.ov || {}, last: S.last || null, off: S.off || null } }; };
   function myKit() { fbClose(); fbOpen({ my: 1 }); }
   function mkCtx() {
-    const lab = Object.fromEntries(FEATURES), U = fbLs(MK_UNDO), S = fbLs(MK_KEY), rt = rtGet(); if (rt.tok !== fbLs(RT_KEY).tok) fbLs(RT_KEY, rt);
+    const lab = Object.fromEntries(FEATURES), U = fbLs(MK_UNDO), S = fbLs(MK_KEY), rt = rtGet(); if (rt.tok !== fbLs(RT_KEY).tok) rtPut(rt);
     fbSay({ do: "ctx", kit: 1, name: rtName(), club: String([...ownIds()][0] || ""), tok: rt.tok, ed: kitEdition(), set: fbSet().map((x) => x.concat(featSplit(lab[x[0]])[1])), groups: SET_GROUPS.map((x) => [x[0], x[1]]), look: mkLook(), looks: MK_LOOKS.map((k) => [k, PAL_NAMES[k]]), pop: popMode(), stars: Object.keys(rt.r).filter((k) => rt.r[k].f && lab[k]), s: Object.keys(S).length ? S : null, undo: { last: !!U.last, orig: !!U.orig } });
   }
   const mkPut = (k, v) => { try { const t = JSON.stringify(v); if (t.length > 24000) return false; localStorage.setItem(k, t); return true; } catch (_) { return false; } };
