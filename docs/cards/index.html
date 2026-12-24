@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%83%8F%3C/text%3E%3C/svg%3E">
-<title>🃏 SmallBall.club Collector Cards</title>
+<title>🃏 Collector Cards · SmallBall.club</title>
 <meta property="og:title" content="🃏 SmallBall.club Collector Cards"><meta property="og:description" content="Rip, collect, trade. SmallBall player cards, PL1 champions, all-time great owners and lore. Free packs for everyone at the rip party.">
 <meta property="og:image" content="https://smallball.club/cards/teaser-poster.jpg">
-<meta name="claude:search" content="Set checklists for SmallBall.club Collector Cards: PL1 Champions, All-time Great Owners, SmallBall Lore and more, with a teaser video. Free Christmas packs at the rip party, through New Year's Day.">
+<meta name="claude:search" content="The front door for SmallBall.club Collector Cards: rip free packs, your binder, trades, free cards, everyone's latest rips and all the set checklists: PL1 Champions, All-time Great Owners, SmallBall Lore and more, with a teaser video. Free Christmas packs at the rip party, through New Year's Day.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@400;500;700&family=Permanent+Marker&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@400;500;700&family=Permanent+Marker&family=Archivo:wdth,wght@100..125,800..900&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:#120b26;color:#efeaff;font:15px/1.5 "Space Grotesk",system-ui,sans-serif}
@@ -19,7 +19,6 @@ body{margin:0;background:#120b26;color:#efeaff;font:15px/1.5 "Space Grotesk",sys
 .hero .txt{flex:1 1 340px}
 .kick{font:16px Bungee;letter-spacing:3px;color:#ffe066}
 h1{font:clamp(34px,6vw,56px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a24fff,0 0 26px rgba(162,79,255,.7)}
-.when{display:inline-block;background:#ffe066;color:#1a1030;font:15px Bungee;padding:6px 12px;border-radius:10px;margin:6px 0 10px}
 .hero p{max-width:56ch;margin:6px 0;color:#d9d0ff}
 video{width:min(360px,100%);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 0 3px #ffe066}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 10px}
@@ -101,28 +100,66 @@ footer a{color:#ffe066}
 .nm{text-shadow:-1px -1px 0 #0b0718,1px -1px 0 #0b0718,-1px 1px 0 #0b0718,1px 1px 0 #0b0718,0 3px 0 rgba(0,0,0,.6);letter-spacing:.3px}
 .sb{font-size:11px;color:#e8e0ff}.lo{color:#fff}.st{font-size:10px;color:#fff}.no{font-size:11px}
 .cc .in.art .nm{margin-top:auto}.cc .in.art .lo{margin-top:0}
+/* 🚪 the front door */
+[hidden]{display:none!important}
+h2{font:24px/1.2 Bungee;color:#ffe066;margin:30px 0 10px;scroll-margin-top:12px}
+.hero .txt{flex:1 1 380px}.hero p{font-size:17px}
+.you{flex:1 1 330px;max-width:470px;background:#120b26;border:2px solid #ffe066;border-radius:16px;padding:16px 18px;font-size:16px}
+.you p{margin:0 0 8px}.you h2{margin:0 0 6px;font-size:22px}
+.you ol,.you ul{margin:0 0 12px;padding-left:22px}.you ul{list-style:none;padding:0}.you li{margin:4px 0}.you a:not(.go){color:#ffe066}
+.you form{display:flex;flex-wrap:wrap;gap:8px}.you input{flex:1 1 170px;background:#1c1240;border:1.5px solid #6a50d0;border-radius:12px;color:#fff;padding:11px 13px;font:inherit}
+.go{display:inline-block;border:0;border-radius:12px;background:#ffe066;color:#1a1030;font:17px/1.2 Bungee;padding:12px 18px;text-decoration:none;cursor:pointer}.go:hover{background:#fff0a8}.go:disabled{opacity:.6}
+.you .sm{font-size:14px;color:#c9bff5;margin:10px 0 0}.you .bad{color:#ffb3b3;font-weight:700}
+.doors{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0 14px}
+.doors:has([data-party-on]:not([hidden])){grid-template-columns:repeat(3,1fr)}
+.door{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-content:center;min-height:104px;padding:16px;border-radius:16px;background:#24184a;border:2px solid #4a3a8a;color:#efeaff;text-decoration:none;transition:transform .12s}
+.door:hover{transform:translateY(-2px);border-color:#ffe066}.door i{grid-row:1/3;align-self:center;font:normal 38px/1 system-ui}.door b{font:400 20px/1.1 Bungee;align-self:end}.door>span{font-size:15px;line-height:1.3;color:#cfc6ff;margin-top:4px}
+.door.main{background:#ffe066;border-color:#ffe066;color:#1a1030}.door.main>span{color:#3a2a5c}
+.door:focus-visible,.more-doors a:focus-visible,.go:focus-visible,.you input:focus-visible,.you a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.more-doors{display:flex;flex-wrap:wrap;gap:10px}.more-doors a{padding:11px 15px;border-radius:12px;background:#1c1240;color:#efeaff;font-weight:700;text-decoration:none}.more-doors a:hover{background:#3a2a7a}
+.learn{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}.learn .how{flex:1 1 420px;margin:0;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}.setp{margin:0;color:#c9bff5}
+@media (prefers-reduced-motion:reduce){.door{transition:none}}
+@media (max-width:760px){.hero{padding:18px 0}.hero .wrap{gap:14px}.you{max-width:none;flex-basis:100%}
+ .doors,.doors:has([data-party-on]:not([hidden])){grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+ .door{grid-template-columns:1fr;padding:13px;align-content:start}.door i{grid-row:auto;font-size:30px;margin-bottom:6px}.door b{font-size:17px}.door>span{font-size:14px}
+ .more-doors a{flex:1 1 auto;text-align:center}}
 </style>
 </head>
 <body>
+<!-- 🚪 The one front door for cards (Benton, Dec 24: "Make a single front door for cards so they can all go to one spot and get to
+     everywhere"). Every card page links back here with bar.js. A new card page: add a door here, a line in bar.js and one in
+     assets/menus.js. The admin page (fixes/) stays off it. What's waiting for you = waiting.mjs. Test: node tools/cards-door-test.mjs -->
 <header class="hero"><div class="wrap">
  <div class="txt">
   <div class="kick">SMALLBALL.CLUB</div>
   <h1>COLLECTOR CARDS</h1>
-  <div class="when">🎄 <span data-party-on hidden>The Christmas Rip Party is LIVE now · </span>Christmas Edition runs through New Year's Day</div>
-  <p>🎁 <a href="gifts/" style="color:#ffe066;font-weight:700">Give a ticket for Christmas</a>: gift one to club 1552 for another owner now, or for new owners as they join.</p>
-  <p><a href="open/#mine" style="display:inline-block;background:#ffe066;color:#1a1030;font:17px Bungee;padding:10px 16px;border-radius:12px;text-decoration:none;box-shadow:0 4px 0 #a24fff"><span data-party-on hidden>🎁 Rip your 5 free packs</span><span data-party-off>🃏 Rip your packs</span></a> <a href="trade/" style="display:inline-block;background:#24184a;color:#efeaff;font:700 17px 'Space Grotesk';padding:10px 16px;border-radius:12px;text-decoration:none">🔁 Trade cards</a> <a href="../rips/" style="display:inline-block;background:#24184a;color:#efeaff;font:700 17px 'Space Grotesk';padding:10px 16px;border-radius:12px;text-decoration:none">📊 Everyone's latest rips</a></p>
-  <p>Rip a pack for your club every season. Chase PL1 champions, all-time great owners and SmallBall lore. Trade your extras with other owners.</p>
-  <p>These are the set checklists. Rip packs and trade with other owners to collect them.</p>
+  <p>Rip free packs of real SmallBall men, fill your binder and trade. Everything about cards starts here.</p>
  </div>
- <video src="teaser.mp4" poster="teaser-poster.jpg" autoplay muted loop playsinline></video>
+ <section class="you" id="you" aria-live="polite"><p>Checking your packs…</p></section>
 </div></header>
 <main class="wrap">
- <div class="how">
+ <nav class="doors" aria-label="Everything about cards">
+  <a class="door main" href="open/#mine"><i>🎁</i><b>Rip packs</b><span id="d-rip"><span data-party-on hidden>5 free Christmas packs, plus a Legends pack</span><span data-party-off>Free packs for your clubs</span></span></a>
+  <a class="door" href="open/#book"><i>📒</i><b>My binder</b><span id="d-binder">Every card you own</span></a>
+  <a class="door" href="trade/"><i>🔁</i><b>Trade cards</b><span id="d-trade">Swap extras with other owners</span></a>
+  <a class="door" href="../grab/" data-party-on hidden><i>⭐</i><b>Grab a free card</b><span id="d-grab">The first tap gets it</span></a>
+  <a class="door" href="../sbsnlive/?tab=party" data-party-on hidden><i>📺</i><b>Watch the party</b><span>Live rips and SmallBall on SBSN</span></a>
+  <a class="door" href="../rips/"><i>📊</i><b>Rip Dashboard</b><span id="d-rips">Everyone's latest rips and big pulls</span></a>
+ </nav>
+ <nav class="more-doors" aria-label="More card pages">
+  <a href="trade/#team">🧩 Who has my men?</a><a href="trade/#talk">💬 Trade talk</a><a href="open/?practice">🎭 Practice packs</a><a href="gifts/">🎄 Give a ticket</a><a href="#sets">📚 All the card sets</a>
+ </nav>
+ <section id="just" hidden><h2>Just ripped</h2><div id="justX"></div></section>
+ <h2>How it works</h2>
+ <div class="learn"><div class="how">
   <div><b>Club packs</b><br>Every club gets a free pack of its own men when a season closes.</div>
   <div><b>League packs</b><br>Earned by playing. Full of other clubs' men, champions, owners and lore.</div>
   <div><b>Classic Games</b><br>The wildest Hill and PL1–3 games become cards the day they're played.</div>
   <div><b>Trade</b><br>Your own Owner card only shows up in other people's packs. Trade for it.</div>
  </div>
+ <video src="teaser.mp4" poster="teaser-poster.jpg" preload="none" autoplay muted loop playsinline></video></div>
+ <h2 id="sets">All the card sets</h2>
+ <p class="setp">Every card you can collect, set by set. <span data-party-on hidden>The Christmas Edition runs through New Year's Day.</span></p>
  <nav class="tabs" id="tabs"></nav>
  <div class="bar"><div class="note" id="note"></div><input type="search" id="q" placeholder="Search club, owner, walk-off…" aria-label="Search cards"></div>
  <div class="grid" id="grid"></div>
@@ -209,12 +246,13 @@ fetch('sets.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{D=d;document.ge
  fetch(BOT+'/logos/index.json').then(r=>r.json()).then(x=>{(Array.isArray(x)?x:Object.keys(x.logos||x)).forEach(k=>logos.add(String(typeof k==='object'?k.id||k.club:k)));draw();}).catch(()=>{});
 });
 </script>
-<script src="../assets/sitebar.js?v=20261224c" defer></script>
+<script src="../assets/sitebar.js?v=20261224d" defer></script>
 <dialog id="cfx" aria-labelledby="cfx-h"><h3 id="cfx-h">✏️ Request a change</h3><small id="cfx-card"></small>
 <label for="cfx-what">What's wrong or missing?</label><textarea id="cfx-what" rows="3" maxlength="600" placeholder="Wrong club, wrong name, a title or win we missed…"></textarea>
 <label for="cfx-fix">What should it say? <small>(optional)</small></label><input id="cfx-fix" maxlength="300">
 <label for="cfx-who">Your SmallBall name, so we can follow up <small>(optional)</small></label><input id="cfx-who" maxlength="60">
 <div id="cfx-msg" role="status"></div><div class="cfx-row"><button class="cfx-no" type="button" onclick="this.closest('dialog').close()">Cancel</button><button class="cfx-go" type="button" id="cfx-send">Send</button></div></dialog>
+<script type="module" src="door.mjs?v=1"></script>
 <script src="seen.js?v=1" data-p="checklist" defer></script>
 </body>
 </html>

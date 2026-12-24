@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🃏 **One front door for cards (website):** smallball.club/cards/ now leads to everything: rip packs, your binder, trades, free cards, the party, the Rip Dashboard, practice packs, giving a ticket and every card set. Sign in there to see your packs and trade offers waiting. Every card page has a bar at the top that leads back to it.
 - 📊 Card admin page: Party at a glance (best rips, rare pulls and who has them, top rippers, busiest hours, packs left) and how many people have looked at the card pages (counted from Dec 24, nothing personal kept).
 - 📊 **Rip Dashboard (website):** smallball.club/rips/ shows everyone's latest card packs as they're ripped, with the chase card and its countdown, the biggest pulls, the rare cards found so far and the newest trades. Tap any card to see it big, or pick one collector to see only their packs. It's in the menu under Community → Collector Cards, and on the LIVE NOW strip during the party.
 - 🔄 **Redraw a free card (website):** at smallball.club/grab, each signed-in owner can swap one unclaimed card for a new one, once every 12 hours. The ⭐ chase card stays put. And about half of the free cards are now from the SBSN Booth set.
