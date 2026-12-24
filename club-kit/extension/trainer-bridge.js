@@ -1435,14 +1435,14 @@
     const fm = (t.srv.fitMax && t.srv.fitMax()) || 100, act = t.men[t.active];
     const men = (t.men || []).filter((m) => m && m.pid != null).map((m) => { const c = t.srv.card(m.pid) || {}, b = DTK.base && DTK.base[m.pid], s = dtLiveS(t, m.pid, c), w = dtWhere(m);
       return { pid: m.pid, name: m.name, s, g: b ? s.map((v, j) => Math.max(0, Math.round(v) - b.s[j])) : null, tp: Math.max(0, Math.round(+t.srv.fitLeft(m.pid) || 0)), mood: Math.round(+c.mood || 0), w: w[0], wl: w[1], act: m === act, sched: m.sched || null, au: !!m.auto, st: (DTK.st && DTK.st[m.pid]) || null, mx: MX.cur[m.pid] || null, ...dtLeak(m.pid, s) }; });
-    const v = JSON.stringify({ team: t.teamId, fm, auto: !!t.auto, sp: DSP.lv, held: Date.now() - DSP.held < 4000, boards: t.boards || null, men });
+    const v = JSON.stringify({ team: t.teamId, fm, auto: !!t.auto, sp: DSP.lv, held: Date.now() - DSP.held < 4000, eff: Math.round(DSP.eff * 10) / 10, boards: t.boards || null, men });
     if (v !== dtMenSig) { dtMenSig = v; r.dataset.sbxDtMen = v; }
   } catch (_) {} }
   setInterval(dtMenPub, 500);
   document.addEventListener("sbx-dt-cmd", (e) => {
     let d; try { d = JSON.parse(e.detail); } catch (_) { return; }
     let out = { ok: false, msg: "The Deluxe Trainer isn't open." };
-    if (d.op === "speed") { DSP.lv = Math.max(0, Math.min(SP_LV.length - 1, Math.floor(+d.lv || 0))); DSP.acc = 0; document.dispatchEvent(new CustomEvent("sbx-dt-reply", { detail: JSON.stringify({ id: d.id, ok: true, lv: DSP.lv }) })); return; }
+    if (d.op === "speed") { DSP.lv = Math.max(0, Math.min(SP_LV.length - 1, Math.floor(+d.lv || 0))); DSP.acc = DSP.base = DSP.extra = DSP.eff = DSP.held = 0; document.dispatchEvent(new CustomEvent("sbx-dt-reply", { detail: JSON.stringify({ id: d.id, ok: true, lv: DSP.lv }) })); return; }
     if (d.op === "clip") {   // 📋 open DT's own ClipBoard (the kit's ClipBoard "Switch to SmallBall's ClipBoard")
       try { const t = dtNow(), b = t && t.root && t.root.querySelector("#dt-clip"); if (t && typeof t.openClip === "function") t.openClip(); else if (b) b.click(); out = { ok: !!(t && (t.openClip || b)) }; } catch (err) { out = { ok: false, msg: String(err) }; }
       document.dispatchEvent(new CustomEvent("sbx-dt-reply", { detail: JSON.stringify(Object.assign({ id: d.id }, out)) })); return;
@@ -2658,17 +2658,18 @@
     document.body.appendChild(box); setTimeout(() => box.remove(), 15000);
   }
   // ⏩ Trainer Speed (⚙ "speed" hides the button): like the old Deluxe Trainer's speed menu.
-  // Tap to cycle Rational 1× · Silent film comedy 1.5× · Businessman 2× · Star Trek 3× · Insane 5×. Faster only means
+  // Tap to cycle Rational 1× · Silent film comedy 2× · Businessman 3× · Star Trek 4× · Insane 5×. Faster only means
   // the pie gets used sooner: the extra steps are SmallBall's own 16 ms steps, so the same TP buys the same reps and
   // gains. The governor holds the real pace under ~5 reps a second (under SmallBall's 6): a pitcher-catcher-batter drill
   // can really run fast, a full field tops out around 1.5–1.7×. Visible tab only (hidden tabs are 🌙 at 1×), silent
   // extra steps, and it drops back to Rational when the team goes to rest (OUT OF TP), when anyone is picked up or sent
   // (the drill changes), or when the page reloads. It never starts drills, moves men or finishes training.
-  const SP_LV = [[1, "Rational"], [1.5, "Silent film comedy"], [2, "Businessman"], [3, "Star Trek"], [5, "Insane"]];
+  const SP_LV = [[1, "Rational"], [2, "Silent film comedy"], [3, "Businessman"], [4, "Star Trek"], [5, "Insane"]];
+  const spLvOf = (r) => { if (!r) return 0; const x = r.x || [1, 2, 2, 3, 5][r.lv] || 1; return Math.max(0, SP_LV.findIndex((v) => v[0] === x)); };   // saved before Dec 24: 1 · 1.5 · 2 · 3 · 5×; 1.5× is now 2×
   const SP = { lv: 0, acc: 0, last: 0, extra: 0, base: 0, eff: 1, held: 0, why: "", hooked: null };
   const spShown = () => { try { return localStorage.getItem("sbx-speed-btn") !== "0"; } catch (_) { return true; } };
   const spKey = "sbx-speed-lv";   // this tab only, so Chrome reloading a background tab (Memory Saver) keeps the speed
-  function spSave() { try { const D = trainer(); sessionStorage.setItem(spKey, JSON.stringify({ club: D && D.teamId, lv: SP.lv })); } catch (_) {} }
+  function spSave() { try { const D = trainer(); sessionStorage.setItem(spKey, JSON.stringify({ club: D && D.teamId, lv: SP.lv, x: SP_LV[SP.lv][0] })); } catch (_) {} }
   function spSet(lv, why) { if (SP.lv === lv) return; SP.lv = lv; spSave(); SP.acc = 0; SP.extra = 0; SP.base = 0; SP.eff = 1; SP.held = 0; SP.why = why || ""; spButton(); }
   function spHook(f) {
     // a pick-up (your hands or Send to) = a new drill. Wrap the field's own hold (other kit code may wrap it too, in any order).
@@ -2680,7 +2681,7 @@
     requestAnimationFrame(spFrame);
     const w = Math.min(64, ts - (SP.last || ts)); SP.last = ts;
     const D = trainer();
-    if (D && !SP.restored) { SP.restored = true; try { const r = JSON.parse(sessionStorage.getItem(spKey) || "null"); if (r && r.lv > 0 && r.lv < SP_LV.length && String(r.club) === String(D.teamId)) { SP.lv = r.lv; spButton(); } } catch (_) {} }
+    if (D && !SP.restored) { SP.restored = true; try { const r = JSON.parse(sessionStorage.getItem(spKey) || "null"); const lv = spLvOf(r); if (lv > 0 && String(r.club) === String(D.teamId)) { SP.lv = lv; spButton(); } } catch (_) {} }
     if (!D || !SP.lv || !spShown() || document.visibilityState !== "visible" || (typeof OT !== "undefined" && OT.paused)) { SP.acc = 0; return; }
     if (D.field && D.field.resting) { spSet(0, "the team went to rest (OUT OF TP)"); return; }
     SP.acc = Math.min(SP.acc + w * (SP_LV[SP.lv][0] - 1), 400); SP.base += w;
@@ -2726,17 +2727,18 @@
   // 1/60 s steps of DT's own clock while its tab is visible. DT pays no rest inside its steps (its only server calls are
   // card, fitLeft and rep), so faster only spends the TP sooner. Held under DT's 🌙 limit: 8 reps a second, 170 per 30 s.
   // Back to 1× when DT closes.
-  var DSP = { lv: 0, acc: 0, last: 0, held: 0 };
+  var DSP = { lv: 0, acc: 0, last: 0, held: 0, base: 0, extra: 0, eff: 0 };   // eff = the speed really reached over the last 3 s (0 = not measured yet)
   function dtSpFrame(ts) {
     requestAnimationFrame(dtSpFrame);
     const w = Math.min(64, ts - (DSP.last || ts)); DSP.last = ts; const t = dtNow();
     if (!t) { DSP.lv = 0; DSP.acc = 0; return; }
     if (!DSP.lv || document.visibilityState !== "visible" || typeof t.step !== "function") { DSP.acc = 0; return; }
-    DSP.acc = Math.min(DSP.acc + w * (SP_LV[DSP.lv][0] - 1), 400);
+    DSP.acc = Math.min(DSP.acc + w * (SP_LV[DSP.lv][0] - 1), 400); DSP.base += w;
     const reps = (ms) => { const c = performance.now() - ms; let n = 0; for (let i = DTK.log.length - 1; i >= 0 && DTK.log[i] >= c; i--) n++; return n; };
     const had = Object.prototype.hasOwnProperty.call(t, "sound"); t.sound = () => {};
-    try { while (DSP.acc >= 1000 / 60) { if (reps(1000) >= 8 || reps(30000) >= 170) { DSP.acc = 0; DSP.held = Date.now(); break; } t.step(1 / 60); DSP.acc -= 1000 / 60; } }
+    try { while (DSP.acc >= 1000 / 60) { if (reps(1000) >= 8 || reps(30000) >= 170) { DSP.acc = 0; DSP.held = Date.now(); break; } t.step(1 / 60); DSP.acc -= 1000 / 60; DSP.extra += 1000 / 60; } }
     catch (_) {} finally { if (!had) delete t.sound; }
+    if (DSP.base >= 3000) { DSP.eff = 1 + DSP.extra / DSP.base; DSP.base = DSP.extra = 0; }
   }
   requestAnimationFrame(dtSpFrame);
   setInterval(() => { try { const D = trainer(); if (D) { govHook(D); spHook(D.field); } spButton(); } catch (_) {} }, 500);
