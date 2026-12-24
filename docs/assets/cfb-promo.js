@@ -4,7 +4,7 @@
 (function () {
   if (window.SBCfbPromo) return; window.SBCfbPromo = 1;
   var me = document.currentScript, root = me ? me.src.replace(/assets\/cfb-promo\.js.*$/, '') : '/';
-  if (location.pathname.indexOf('/playoff/') >= 0) return;
+  if (/\/(playoff|hit|gift|derby)\//.test(location.pathname)) return;
   var KEY = 'sbcfb_promo_until';
   try { if (Date.now() < Number(localStorage.getItem(KEY) || 0)) return; } catch (e) { }
   function hide(days) { try { localStorage.setItem(KEY, String(Date.now() + days * 864e5)); } catch (e) { } }
