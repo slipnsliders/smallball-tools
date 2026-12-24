@@ -1522,8 +1522,7 @@ const tkCode = () => [...crypto.getRandomValues(new Uint8Array(12))].map((x) => 
 async function tkAnswer(env, kv, T, red) {
   if (await tkRed(kv, T.id)) return false;
   const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(T.id)))].slice(0, 10).map((x) => x.toString(16).padStart(2, '0')).join('');
-  const r = await call(env, 'tourney', { via: 'cardtake', takes: [{ key: 'tkr:' + h + ':' + (T.gen || 0), n: 1, max: 1, floor: 0 }] });
-  if (r && r.ok && Array.isArray(r.starts) && !r.starts[0]) return false;
+  if (!(await cardsTake(env, kv, [{ k: 'tkr:' + h + ':' + (T.gen || 0), n: 1, max: 1, floor: 0, mirror: false }]))[0]) return false;
   const put = async (k, v) => { try { await kv.put(k, v); } catch (e) { await new Promise((z) => setTimeout(z, 1100)); await kv.put(k, v); } };
   await put('cards:tkr:' + T.id, JSON.stringify(red));
   if (red.vault) { T.kept = red.at; await put('cards:tk:' + T.id, JSON.stringify(T)); }
@@ -1634,16 +1633,165 @@ async function cardsTourFill(kv, id, B) {
 // what the card record keeps of each card: enough to tell it apart and know what it was, without the stat lines
 const cardSlim = (c) => { const o = {}; for (const k of ['mint', 'kind', 'id', 'n', 'pos', 'par', 'ed', 'set', 'no', 'rare', 'serial', 'hawtNo', 'starNo', 'santaNo', 'dtNo', 'leftyNo', 'parkNo', 'vis', 'rc', 'nw', 'season', 'at']) if (c && c[k] != null && c[k] !== '') o[k] = c[k]; if (c && ['dt', 'lefty', 'park', 'tk'].includes(c.g)) o.g = c.g;
   if (c && c.club) o.club = c.club.t; if (c && c.p) o.p = c.p.id; if (c && c.c && c.kind === 'bat') o.c = c.c.id; return o; };
+// 🗄 The cards' own storage (Benton, Dec 24: "And fix the weaknesses"). KV alone let two devices save the same binder over each other, and
+// every card number waited on a Google script that only runs 30 at a time. Now each binder has one CardStore (a Cloudflare Durable Object,
+// binding CARDBOX, added by tools/deploy-bot.mjs) that lets one tap at a time change it, and one more CardStore hands out every card
+// number. KV still gets a copy of everything a moment later (the admin page, the "who has my men" list and the way back read that).
+// No CARDBOX binding = the old way (KV + Tournament Central), so the bot works with or without it.
+//   binder ('b:' + id): open → { tok, t } waits its turn · save { tok, t } · close { tok } · get → { t }
+//   numbers ('nums'): take { L: [{ k, n, max, floor, mirror }] } → { starts } · gold { men } → { nos } · claim { k, b, max, force } · unclaim { k }
+const BOX_HOLD = 60e3, BOX_WAIT = 20e3, GOLD_OF = 50;
+export class CardStore {
+  constructor(state, env) { this.S = state.storage; this.env = env; this.line = []; this.cur = null; this.N = new Map(); this.busy = new Map(); }
+  async fetch(req) {
+    const o = await req.json().catch(() => ({}));
+    try { const f = { open: 'bOpen', save: 'bSave', close: 'bClose', get: 'bGet', take: 'nTake', gold: 'nGold', claim: 'nClaim', unclaim: 'nUnclaim' }[o.do]; return Response.json(f ? await this[f](o) : { ok: false }); }
+    catch (e) { console.log('CardStore ' + o.do + ': ' + (e && e.message)); return Response.json({ ok: false, error: String((e && e.message) || e).slice(0, 200) }); }
+  }
+  // ---- one binder ----
+  // the newest copy: normally this one; KV's only if it was saved later (the bot ran the old way for a while)
+  async newest(id) {
+    const mine = await this.S.get('b'), kv = clanKV(this.env); let t = null; try { t = await kv.get('cards:' + id); } catch (e) { if (!mine) throw e; }
+    let v = -1; if (t) try { v = Number(JSON.parse(t).sv) || 0; } catch (e) { t = null; }
+    return mine && mine.sv >= v ? mine.t : t;
+  }
+  free() { while (this.line.length && !this.cur) { const w = this.line.shift(); if (!w.gone) { this.cur = w; w.until = Date.now() + BOX_HOLD; w.go(true); } } }
+  async bOpen(o) {
+    const w = { tok: crypto.randomUUID(), gone: false }, end = Date.now() + BOX_WAIT, turn = new Promise((r) => { w.go = r; }); this.line.push(w);
+    for (;;) {
+      if (this.cur && this.cur !== w && Date.now() > this.cur.until) this.cur = null;   // its owner never came back
+      this.free(); if (this.cur === w) break;
+      if (Date.now() > end) { w.gone = true; return { ok: false, busy: 1 }; }
+      let z; await Promise.race([turn, new Promise((r) => { z = setTimeout(r, 1000); })]); clearTimeout(z);
+    }
+    try { return { ok: true, tok: w.tok, t: await this.newest(o.id) }; } catch (e) { this.cur = null; this.free(); throw e; }
+  }
+  async bSave(o) {
+    if (!this.cur || this.cur.tok !== o.tok) return { ok: false, lost: 1 };   // somebody else's turn by now: saving would undo their change
+    this.cur.until = Date.now() + BOX_HOLD;
+    const B = JSON.parse(o.t), had = await this.S.get('b'); B.sv = Math.max(Number(B.sv) || 0, had ? had.sv : 0) + 1; const t = JSON.stringify(B);
+    await this.S.put('b', { sv: B.sv, t, id: o.id });
+    await this.copy();
+    return { ok: true, sv: B.sv };
+  }
+  bClose(o) { if (this.cur && this.cur.tok === o.tok) { this.cur = null; this.free(); } return { ok: true }; }
+  async bGet(o) { return { ok: true, t: await this.newest(o.id) }; }
+  // KV takes one write a second per key, so a refused copy is sent again a moment later (the alarm)
+  async copy() { const b = await this.S.get('b'); if (b) try { await clanKV(this.env).put('cards:' + b.id, b.t); } catch (e) { await this.S.setAlarm(Date.now() + 1500); } }
+  async alarm() {
+    await this.copy();
+    const D = await this.S.get('dirty'); if (!D) return; const kv = clanKV(this.env), left = {};
+    for (const [k, n] of Object.entries(D)) try { await kv.put('cards:' + k, String(n)); } catch (e) { left[k] = 1; }
+    const now = (await this.S.get('dirty')) || {}; for (const [k, n] of Object.entries(D)) if (!left[k] && now[k] === n) delete now[k];
+    if (Object.keys(now).length) { await this.S.put('dirty', now); await this.S.setAlarm(Date.now() + 3000); } else await this.S.delete('dirty');
+  }
+  // ---- the numbers ----
+  // Each counter carries on from where Tournament Central left it: the first ask for a key goes there once (it answers with the next
+  // free number), and from then on it's counted here. If the script can't be reached that one time, KV's copy is the start (serials jump 1,000 ahead, so
+  // a late copy can't repeat a number).
+  async nTake(o) {
+    const L = (Array.isArray(o.L) ? o.L : []).slice(0, 12), starts = await Promise.all(L.map((x) => this.one(x)));
+    const mir = L.map((x, i) => [x, starts[i]]).filter(([x, st]) => st && x.mirror !== false);
+    for (const [x] of mir.filter(([x]) => x.max)) await clanKV(this.env).put('cards:' + x.k, String(this.N.get(x.k))).catch(() => {});   // the limited cards' counts show on the admin page right away
+    if (mir.length) { const D = (await this.S.get('dirty')) || {}; for (const [x] of mir) D[x.k] = this.N.get(x.k); await this.S.put('dirty', D); if (!(await this.S.getAlarm())) await this.S.setAlarm(Date.now() + 3000); }
+    return { ok: true, starts };
+  }
+  async one(x) {
+    const k = String(x.k).slice(0, 120), n = Math.max(1, Math.min(200, Math.floor(Number(x.n) || 1))), max = Math.max(0, Math.floor(Number(x.max) || 0));
+    for (;;) {
+      if (!this.N.has(k)) { const v = await this.S.get('n:' + k); if (v != null && !this.N.has(k)) this.N.set(k, v); }
+      if (this.N.has(k)) { const cur = this.N.get(k); if (max && cur + n > max) return 0; this.N.set(k, cur + n); await this.S.put('n:' + k, cur + n); return cur + 1; }
+      if (this.busy.has(k)) { await this.busy.get(k); continue; }
+      let done; this.busy.set(k, new Promise((r) => { done = r; }));
+      try {
+        const kv = clanKV(this.env), copy = Math.max(Number(x.floor) || 0, x.mirror === false ? 0 : Number(await kv.get('cards:' + k)) || 0);
+        const r = await call(this.env, 'tourney', { via: 'cardtake', takes: [{ key: k, n, max, floor: copy }] }), good = r && r.ok && Array.isArray(r.starts);
+        const st = good ? Number(r.starts[0]) || 0 : max ? (copy + n > max ? 0 : copy + 1) : copy + 1001;
+        const now = st ? st + n - 1 : Math.max(copy, max); this.N.set(k, now); await this.S.put('n:' + k, now); return st;
+      } finally { this.busy.delete(k); done(); }
+    }
+  }
+  // 🥇 Gold /50 is a real 50 per man: a free number from 1 to 50, never one already on a card (the card record is read once for those)
+  async nGold(o) {
+    if (!this.G) { if (!this.gl) this.gl = this.goldLoad().finally(() => { this.gl = null; }); await this.gl; }
+    const nos = []; for (const m of (Array.isArray(o.men) ? o.men : []).slice(0, 40).map(String)) {
+      const used = this.G[m] = this.G[m] || [], left = []; for (let i = 1; i <= GOLD_OF; i++) if (!used.includes(i)) left.push(i);
+      const no = left.length ? left[crypto.getRandomValues(new Uint32Array(1))[0] % left.length] : 0; if (no) used.push(no); nos.push(no);
+    }
+    await this.S.put('gold', this.G); return { ok: true, nos };
+  }
+  async goldLoad() {
+    let G = await this.S.get('gold');
+    if (!G) {
+      const kv = clanKV(this.env), K = []; let c; G = {}; do { const pg = await kv.list(Object.assign({ prefix: CARDS_REG }, c ? { cursor: c } : {})); for (const k of pg.keys) K.push(k.name); c = pg.list_complete ? null : pg.cursor; } while (c);
+      for (let i = 0; i < K.length; i += 40) for (const t of await Promise.all(K.slice(i, i + 40).map((k) => kv.get(k)))) for (const x of ((t && JSON.parse(t).cards) || [])) if (x && !x.kind && x.serial && x.id) { const g = G[x.id] = G[x.id] || []; if (!g.includes(x.serial)) g.push(x.serial); }
+      await this.S.put('gold', G);
+    }
+    this.G = G;
+  }
+  // 🏠 at most `max` binders per club (force = one that opened packs before this rule: always let in, and counted)
+  async nClaim(o) { const k = 'c:' + String(o.k).slice(0, 60), L = (await this.S.get(k)) || []; if (L.includes(o.b)) return { ok: true }; if (L.length >= o.max && !o.force) return { ok: false, full: 1 }; L.push(o.b); await this.S.put(k, L); return { ok: true }; }
+  async nUnclaim(o) { await this.S.delete('c:' + String(o.k).slice(0, 60)); return { ok: true }; }
+}
+const cardBox = async (env, name, body) => { const r = await env.CARDBOX.get(env.CARDBOX.idFromName(name)).fetch('https://cards/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); return r.json(); };
+const cardB0 = (t) => { try { return JSON.parse(t || 'null'); } catch (e) { return null; } };
+// read a binder (its newest copy). null = nobody has that binder
+async function cardsRead(env, kv, id) { if (env.CARDBOX) { const r = await cardBox(env, 'b:' + id, { do: 'get', id }); if (r.ok) return cardB0(r.t); } return cardB0(await kv.get('cards:' + id)); }
+// 🔒 open a binder to change it: { B, save(B), close() }. Nobody else can change it until close(). null = still busy after a wait.
+async function cardsOpen(env, kv, id) {
+  if (!env.CARDBOX) return { B: cardB0(await kv.get('cards:' + id)), close: async () => {},
+    save: async (B) => { B.sv = (Number(B.sv) || 0) + 1; const v = JSON.stringify(B); try { await kv.put('cards:' + id, v); } catch (e) { await new Promise((r) => setTimeout(r, 1100)); await kv.put('cards:' + id, v); } } };   // KV takes one write a second per key: a quick second tap can be refused, so wait a moment and try once more
+  const r = await cardBox(env, 'b:' + id, { do: 'open', id }); if (!r.ok) return null;
+  return { B: cardB0(r.t), close: () => cardBox(env, 'b:' + id, { do: 'close', id, tok: r.tok }).catch(() => {}),
+    save: async (B) => { const s = await cardBox(env, 'b:' + id, { do: 'save', id, tok: r.tok, t: JSON.stringify(B) }); if (!s.ok) throw new Error('binder not saved: ' + (s.lost ? 'somebody else has it' : s.error)); B.sv = s.sv; } };
+}
+// 🔢 numbers that must never repeat: L = [{ k, n, max, floor, mirror }] → the first number of each (0 = none left)
+async function cardsTake(env, kv, L) {
+  if (env.CARDBOX) { const r = await cardBox(env, 'nums', { do: 'take', L }); if (!r.ok || !Array.isArray(r.starts)) throw new Error('no card numbers'); return r.starts; }
+  for (const x of L) if (x.floor == null) x.floor = Number(await kv.get('cards:' + x.k)) || 0;
+  const r = await call(env, 'tourney', { via: 'cardtake', takes: L.map((x) => ({ key: x.k, n: x.n, max: x.max || 0, floor: x.floor })) });
+  const good = r && r.ok && Array.isArray(r.starts) && r.starts.length === L.length;
+  return Promise.all(L.map(async (x, i) => {
+    const st = good ? Number(r.starts[i]) || 0 : x.max && x.floor + x.n > x.max ? 0 : x.floor + 1;
+    if (st && x.mirror !== false) await kv.put('cards:' + x.k, String(st + x.n - 1)).catch(() => {});
+    return st;
+  }));
+}
+// 🥇 give the men's Gold cards of a pack their real numbers. A man whose 50 are all out turns into a Refractor.
+async function cardsGold(env, cards) {
+  const G = env.CARDBOX ? cards.filter((c) => c.par === 'gold' && !c.kind && c.id) : []; if (!G.length) return;
+  const r = await cardBox(env, 'nums', { do: 'gold', men: G.map((c) => String(c.id)) }); if (!r.ok) throw new Error('no gold numbers');
+  G.forEach((c, i) => { if (r.nos[i]) c.serial = r.nos[i]; else { c.par = 'ref'; delete c.serial; } });
+}
+// 🏠 the free packs (Christmas, Legends, Career) belong to a club, so new emails can't open them over and over: at most CARDS_HOMES binders
+// per club (2, not 1: anyone can list any club in SB Alerts, and a friend who was first shouldn't lock the real owner out).
+// A binder needs one of its clubs once (B.home); one that opened any of these before the rule stays in. '' = fine, else what to say.
+const CARDS_HOMES = 2;
+async function cardsHome(env, B, id, clubs) {
+  if (!env.CARDBOX || B.home) return '';
+  const was = Object.keys(B.xmas || {}).length || B.legends || Object.keys(B.career || {}).length;
+  if (!clubs.length) return was ? '' : 'Add your club in the SB Alerts app first, then come back for your free packs.';
+  for (const t of clubs) { const r = await cardBox(env, 'nums', { do: 'claim', k: 'home:' + t, b: id, max: CARDS_HOMES, force: was ? 1 : 0 }); if (r.ok) { B.home = t; return ''; } if (!r.full) throw new Error('no answer about the club'); }
+  return 'The free packs for ' + (clubs.length > 1 ? 'your clubs were' : 'that club were') + ' already opened from other sign-ins. Use the email you ripped with before. If that wasn\'t you, tell Slip on Discord and he\'ll open yours.';
+}
 async function cardsRoute(req, env, ctx) {
+  const hold = {};   // the binder this request has open; closed on every way out
+  try { return await cardsRoute1(req, env, ctx, hold); }
+  catch (e) { if (!env.CARDBOX) throw e; console.log('cards: ' + (e && e.message)); return new Response(JSON.stringify({ ok: false, busy: true, error: 'The card shop is busy right now. Nothing was lost. Try again in a few seconds.' }), { status: 200, headers: { ...LOGO_CORS, 'content-type': 'application/json' } }); }
+  finally { if (hold.box) { const p = hold.box.close(); if (ctx && ctx.waitUntil) ctx.waitUntil(p); await p; } }
+}
+async function cardsRoute1(req, env, ctx, hold) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
   const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
   const kv = clanKV(env); if (!kv) return out({ ok: false, error: 'Storage isn\'t connected to the bot yet.' }, 503);
-  const read = async (id) => { try { return JSON.parse((await kv.get('cards:' + id)) || 'null') || { cards: [], kept: {}, xmas: {} }; } catch (e) { return { cards: [], kept: {}, xmas: {} }; } };
+  const blank = () => ({ cards: [], kept: {}, xmas: {} });
   const noWho = (S) => (S && S.red && S.red.who ? Object.assign({}, S, { red: Object.assign({}, S.red, { who: 'another owner' }) }) : S);   // a shared binder never shows who a ticket was gifted to
   const pub = (B, id) => ({ id, name: B.name || '', held: B.held || null, likes: B.likes || null, drama: B.drama || null, opt: B.opt ? 1 : 0, fbp: B.fbp || [], career: B.career || {}, careerDay: CARDS_CAREER_DAY, spk: B.spk || {}, spkS: CARDS_SPK.s, spkAt: CARDS_SPK.at, cards: B.cards, kept: B.kept, keptm: B.keptm || {}, xmas: B.xmas, star: B.star || 0, legends: B.legends || null, legRe: B.legRe ? 1 : 0, legSet: B.legends && (B.legends.set || B.legSetRe) ? 1 : 0, hillRe: B.hill && !B.hill.v2 && !B.hillRe ? 1 : 0, santa: B.santa || null, dt: B.dt || null, lefty: B.lefty || null, park: B.park || null, tk: B.tk || {}, qt: CARDS_QT });
   const url = new URL(req.url);
-  if (req.method === 'GET') { const id = String(url.searchParams.get('id') || '').replace(/[^0-9a-f]/g, '').slice(0, 12); if (!id) return out({ ok: false, error: 'Which binder?' }, 400); const B0 = await read(id); if (await cardsTourFill(kv, id, B0).catch(() => false)) await kv.put('cards:' + id, JSON.stringify(B0)).catch(() => {}); const P0 = pub(B0, id); for (const g of Object.keys(CARDS_PRIZE)) P0[g] = noWho(P0[g]); P0.tk = Object.fromEntries(Object.entries(P0.tk).map(([k, S]) => [k, noWho(S)])); return out(Object.assign({ ok: true }, P0, await cardsRoom(kv, id, B0)), 200, { 'cache-control': 'public, max-age=60' }); }
+  if (req.method === 'GET') { const id = String(url.searchParams.get('id') || '').replace(/[^0-9a-f]/g, '').slice(0, 12); if (!id) return out({ ok: false, error: 'Which binder?' }, 400); let B0 = (await cardsRead(env, kv, id)) || blank();
+    if (await cardsTourFill(kv, id, B0).catch(() => false)) { const box = await cardsOpen(env, kv, id); if (box) { hold.box = box; const B1 = box.B || blank(); if (await cardsTourFill(kv, id, B1).catch(() => false)) await box.save(B1).catch(() => {}); B0 = B1; } }
+    const P0 = pub(B0, id); for (const g of Object.keys(CARDS_PRIZE)) P0[g] = noWho(P0[g]); P0.tk = Object.fromEntries(Object.entries(P0.tk).map(([k, S]) => [k, noWho(S)])); return out(Object.assign({ ok: true, box: env.CARDBOX ? 1 : 0 }, P0, await cardsRoom(kv, id, B0)), 200, { 'cache-control': 'public, max-age=60' }); }
   if (req.method !== 'POST') return out({ ok: false, error: 'GET or POST only.' }, 405);
   const b = await req.json().catch(() => ({}));
   // 600 an hour per address (was 120): phones on the same carrier can share one address, and a party night is ~15 taps each
@@ -1664,7 +1812,8 @@ async function cardsRoute(req, env, ctx) {
   }
   const id = who.id;
   const mine = who.clubs.slice(0, CARDS_MAX_CLUBS);
-  const B = await read(id), now = Date.now(), CARDS_XMAS = await cardsGoAt(kv);   // when the rip party started (2099 = not yet)
+  const box = hold.box = await cardsOpen(env, kv, id); if (!box) return out({ ok: false, busy: true, error: 'Your binder is busy with another tap. Try again in a few seconds.' });
+  const B = box.B || blank(), now = Date.now(), CARDS_XMAS = await cardsGoAt(kv);   // when the rip party started (2099 = not yet)
   // ⏳ how many of the other-club Christmas packs are out for this person (CARDS_DRIP)
   // 🤝 this person's short list for the 2 other-club packs, kept until they pick (B.gopt)
   const guestOpts = async () => {
@@ -1681,8 +1830,7 @@ async function cardsRoute(req, env, ctx) {
   };
   const dripInfo = () => { const rel = now < CARDS_XMAS ? 0 : Math.min(CARDS_XMAS_N - CARDS_XMAS_OWN, Math.floor((now - CARDS_XMAS) / CARDS_DRIP)), lg = Math.max(0, Object.keys(B.xmas || {}).length - CARDS_XMAS_OWN);
     return { rel, lg, every: CARDS_DRIP, now: B.ripnow ? 1 : 0, next: rel < CARDS_XMAS_N - CARDS_XMAS_OWN ? CARDS_XMAS + (rel + 1) * CARDS_DRIP : 0, wait: !B.ripnow && lg >= rel && rel < CARDS_XMAS_N - CARDS_XMAS_OWN }; };
-  // KV takes one write a second per key: a quick second tap can be refused, so wait a moment and try once more
-  const save = async () => { const v = JSON.stringify(B); try { await kv.put('cards:' + id, v); } catch (e) { await new Promise((r) => setTimeout(r, 1100)); await kv.put('cards:' + id, v); } };
+  const save = () => box.save(B);
   // 📜 the card record (Benton, Dec 22: "Need a record of every card ever in circulation"): every pack or card handed out is
   // written once, as its own KV key (cards:reg:<season>:<first serial>:<binder>), never changed afterwards. Later trades can
   // add new entries. Who = the binder id + the name on the binder (never an email). One write per pack, so a rush stays quick.
@@ -1693,23 +1841,15 @@ async function cardsRoute(req, env, ctx) {
   else if (!B.reg0) B.reg0 = now;
   if (await cardsTourFill(kv, id, B).catch(() => false)) await save().catch(() => {});
   // every saved card gets its own serial number, counted across everyone (Slip: "unique between teams and cards")
-  // 🔢 Numbers that must never repeat (serials, the Santa cards, the HAWT DOGs, the Christmas Stars, a club's 1 of 1) are taken
+  // 🔢 Numbers that must never repeat (serials, the Santa cards, the HAWT DOGs, the Christmas Stars, a club's 1 of 1) come from
+  // cardsTake: the CardStore, or before that Tournament Central. They are taken
   // one at a time under Tournament Central's lock (cardTake_). KV alone can lag up to a minute between Cloudflare locations, so in a
   // rip-party rush two people could get the same number or an 11th Santa card. KV keeps a copy (the floor, and the fallback if the
   // script can't be reached). take() gives the first number taken, or 0 when max is reached.
   // takeMany asks for several counters in ONE call (a Christmas pack needs its serials plus maybe a HAWT DOG, a 1 of 1, a Star and
   // a Santa), so a rush puts one Tournament Central call per pack. The KV copies are best effort: KV refuses a second write to
   // the same key within a second, and a busy counter must never fail the pack.
-  const takeMany = async (L) => {
-    for (const x of L) if (x.floor == null) x.floor = Number(await kv.get('cards:' + x.k)) || 0;
-    const r = await call(env, 'tourney', { via: 'cardtake', takes: L.map((x) => ({ key: x.k, n: x.n, max: x.max || 0, floor: x.floor })) });
-    const good = r && r.ok && Array.isArray(r.starts) && r.starts.length === L.length;
-    return Promise.all(L.map(async (x, i) => {
-      const st = good ? Number(r.starts[i]) || 0 : x.max && x.floor + x.n > x.max ? 0 : x.floor + 1;
-      if (st && x.mirror !== false) await kv.put('cards:' + x.k, String(st + x.n - 1)).catch(() => {});
-      return st;
-    }));
-  };
+  const takeMany = (L) => cardsTake(env, kv, L);
   const take = async (k, n, max, floor, mirror = true) => (await takeMany([{ k, n, max, floor, mirror }]))[0];
   const mint = async (cards) => { const n = await take('mint:' + CARDS_SEASON, cards.length); cards.forEach((c, i) => { c.mint = n + i; }); };
   // ⛰ which of your clubs is on the Hill or the Farm right now (docs/hill/board.json, any clubId on the ladder, the Ace, the Farm)
@@ -1800,7 +1940,7 @@ async function cardsRoute(req, env, ctx) {
     // 🏟 Legend Team, two 👤 Legend People, a 📜 Legend Moment, a Lore card and a Classic Game; set cards you don't have come first.
     // Anyone who ripped a Legends pack before the set existed gets one set pack (B.legSetRe keeps the old record).
     if (B.legends && (B.legends.set || B.legSetRe)) return out({ ok: false, error: 'You already ripped your Legends pack.' });
-    const refill = !!B.legends;
+    const refill = !!B.legends; { const h = await cardsHome(env, B, id, mine); if (h) return out({ ok: false, home: 1, error: h }); }
     const S = await getJson('cards/sets.json'), set = (k) => (((S && S.sets) || []).find((x) => x.id === k) || {}).cards || [];
     const champs = set('champs'), lore = set('lore'), LG = set('legends'), lgSec = (k) => LG.filter((c) => c.sec === k), by = {};
     if (!LG.length) return out({ ok: false, busy: true, error: 'Couldn\'t read the Legends set. Try again in a minute.' });   // never spend the pack on the old mix
@@ -1851,7 +1991,7 @@ async function cardsRoute(req, env, ctx) {
     if (mo.length < CARDS_XMAS_SPECIAL) { const SS = await getJson('cards/sets.json'), cg = ((((SS && SS.sets) || []).find((x) => x.id === 'classics') || {}).cards || []).filter((c) => c.season === S && !seen.has(c.game));
       for (const c of shuf(cg).slice(0, CARDS_XMAS_SPECIAL - mo.length)) mo.push({ kind: 'leg', set: 'Classic Games', no: c.no, id: c.no, n: c.name, line: c.line || '', tag: c.tag || '', img: '', when: c.when || '', rare: c.rare || 'base', par: '', game: c.game, drama: c.drama, ed: 'season', club: { t: c.club || 0, n: c.clubName || 'SmallBall', st: 0 }, at }); }
     const holoCard = men[hi], pack = [...men.filter((c) => c !== holoCard), ...mo, holoCard];
-    await mint(pack); await cardsPlace(kv, id, B, pack, now); B.cards.push(...pack); B.spk[S] = now; await save(); await reg(pack, 'season:' + S);
+    await cardsGold(env, pack); await mint(pack); await cardsPlace(kv, id, B, pack, now); B.cards.push(...pack); B.spk[S] = now; await save(); await reg(pack, 'season:' + S);
     return out(Object.assign({ ok: true, pack, team: { t: holoCard.club.t, n: 'Season ' + S, season: S }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
   }
   if (String(b.do) === 'career') {
@@ -1859,6 +1999,7 @@ async function cardsRoute(req, env, ctx) {
     const ct = String(b.club || '').replace(/\D/g, ''); if (!ct) return out({ ok: false, error: 'Pick a club.' });
     B.career = B.career || {}; if (B.career[ct]) return out({ ok: false, error: 'You already ripped that club\'s Career pack. Each club once, ever.' });
     const today = Object.values(B.career).filter((t) => now - t < 864e5).length; if (today >= CARDS_CAREER_DAY) return out({ ok: false, wait: true, error: 'That\'s ' + CARDS_CAREER_DAY + ' Career packs today. More tomorrow!' });
+    { const h = await cardsHome(env, B, id, mine); if (h) return out({ ok: false, home: 1, error: h }); }
     const CP = await getJson('cards/packs/' + CARDS_SEASON + '/' + ct + '.json'); if (!CP || !CP.men || CP.men.length < 3) return out({ ok: false, error: 'That club has no Career pack yet.' });
     const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296, at = new Date(now).toISOString();
     const club = { t: CP.club.t, n: CP.club.n, st: CP.club.st }; if (CP.club.hat != null) { club.hat = CP.club.hat; club.uni = CP.club.uni; }
@@ -2079,6 +2220,7 @@ async function cardsRoute(req, env, ctx) {
     if (now >= CARDS_XMAS_END) return out({ ok: false, error: 'The Christmas Edition ran from Christmas Eve to New Year\'s Day. See you next season!' });
     if (!b.lg && !mine.includes(t)) return out({ ok: false, error: 'Christmas packs are for the clubs on your SB Alerts list.', needClub: true });
     if (opened >= CARDS_XMAS_N) return out({ ok: false, error: 'You\'ve had all your Christmas packs.' });
+    { const h = await cardsHome(env, B, id, [...(mine.includes(t) ? [t] : []), ...mine.filter((c) => c !== t)]); if (h) return out({ ok: false, home: 1, error: h }); }
     { const D = dripInfo(); if (opened >= CARDS_XMAS_OWN && D.wait) return out({ ok: false, wait: 1, next: D.next, error: 'Your next Christmas pack comes out in ' + Math.max(1, Math.ceil((D.next - now) / 60e3)) + ' min. Or press "I really wanna rip em now".' }); }
     // 🧩 your best club's held-back men (Benton, Dec 24: "those packs have a one set of players missing for each players best team"):
     // CARDS_HELD_N men (never its top man) that your own packs of that club leave out; they come in your other-club packs instead.
@@ -2226,6 +2368,7 @@ async function cardsRoute(req, env, ctx) {
     const iso = new Date(now).toISOString();
     if (num('l')) { const nL = num('l'); B.lefty = { no: nL, at: now }; pulled.push({ kind: 'gift', g: 'lefty', id: 'SQL-' + nL, n: 'Lefty Santa Small', leftyNo: nL, of: CARDS_LEFTY_MAX, club, ed: 'xmas', season: CARDS_SEASON, at: iso }); }
     if (num('p')) { const nP = num('p'); B.park = { no: nP, at: now }; pulled.push({ kind: 'gift', g: 'park', id: 'SP-' + nP, n: 'Stadium', parkNo: nP, of: CARDS_PARK_MAX, club, ed: 'xmas', season: CARDS_SEASON, at: iso }); }
+    await cardsGold(env, pulled);
     pulled.forEach((c, i) => { c.mint = got[0] + i; });   // a Santa that didn't come leaves one serial unused
     if (extra1) pulled.splice(Math.max(0, pulled.indexOf(holoCard)), 0, extra1);   // the guarantee's own man, with his own serial
     if (bonusC) { bonusC.mint = got[0] + asks[0].n - 1; pulled.splice(Math.max(0, pulled.length - 1), 0, bonusC); }   // 🎭 the bonus game card, the last serial reserved
@@ -2484,7 +2627,12 @@ async function hillFbRoute(req, env, ctx) {
 // play the most, else a club active this week), about 1 in 4 ending with a holo. The binder's own clubs are the ones it opened
 // its own Christmas pack or kept a holo from. The pack is saved under the turn-in id first, so the relay's resend gets the same one.
 async function cardsTurninPack(env, kv, who, tin, at, retired) {
-  let B; try { B = JSON.parse((await kv.get('cards:' + who)) || 'null'); } catch (e) { } if (!B) return null;
+  const box = await cardsOpen(env, kv, who); if (!box) return null;
+  try { return await cardsTurnin1(env, kv, who, tin, at, retired, box); } catch (e) { if (!env.CARDBOX) throw e; console.log('turnin: ' + (e && e.message)); return null; } finally { await box.close(); }
+}
+async function cardsTurnin1(env, kv, who, tin, at, retired, box) {
+  const B = box.B; if (!B) return null;
+  { const k = (B.tins || {})[tin]; if (k) return B.cards.filter((c) => k.includes(c.mint)); }   // already in the binder (the answer got lost)
   const own = new Set([...Object.keys(B.xmas || {}).filter((k) => B.xmas[k] > 0).map(xmasClub), ...Object.keys(B.hp || {})]);
   const OP = await getJson('cards/opponents.json'), w = {}, rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
   for (const c of own) for (const [x, n] of ((OP && OP.o && OP.o[c]) || [])) if (!own.has(String(x))) w[x] = (w[x] || 0) + n;
@@ -2495,16 +2643,12 @@ async function cardsTurninPack(env, kv, who, tin, at, retired) {
   const club = { t: MP.club.t, n: MP.club.n, st: MP.club.st }; if (MP.club.hat != null) { club.hat = MP.club.hat; club.uni = MP.club.uni; }
   const iso = new Date(at).toISOString(), shuf = (a) => a.map((x) => [rnd(), x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
   const pack = shuf(MP.men).slice(0, 4).map((m, i, a) => Object.assign({}, m, { par: i === a.length - 1 && rnd() < 0.25 ? 'holo' : rnd() < 0.05 ? 'ref' : '', ed: 'turnin', club, season: CARDS_SEASON, at: iso }));
-  // serials: the same counter as every other card (Tournament Central's lock, KV floor as the fallback)
-  const floor = Number(await kv.get('cards:mint:' + CARDS_SEASON)) || 0;
-  const r0 = await call(env, 'tourney', { via: 'cardtake', takes: [{ key: 'mint:' + CARDS_SEASON, n: pack.length, max: 0, floor }] });
-  const st = r0 && r0.ok && Array.isArray(r0.starts) ? Number(r0.starts[0]) || 0 : floor + 1; if (!st) return null;
-  await kv.put('cards:mint:' + CARDS_SEASON, String(st + pack.length - 1)).catch(() => {});
+  // serials: the same counter as every other card (cardsTake)
+  const [st] = await cardsTake(env, kv, [{ k: 'mint:' + CARDS_SEASON, n: pack.length }]); if (!st) return null;
   pack.forEach((c, i) => { c.mint = st + i; });
   const kT = 'cards:tin:' + tin; if (await kv.get(kT)) return JSON.parse(await kv.get(kT));   // a resend that raced this one
-  await kv.put(kT, JSON.stringify(pack));
   await cardsPlace(kv, who, B, pack, at);
-  B.cards = (B.cards || []).concat(pack); B.tin = (Number(B.tin) || 0) + 1; await kv.put('cards:' + who, JSON.stringify(B));
+  B.cards = (B.cards || []).concat(pack); B.tin = (Number(B.tin) || 0) + 1; B.tins = Object.fromEntries(Object.entries(B.tins || {}).slice(-19).concat([[tin, pack.map((c) => c.mint)]])); await box.save(B); await kv.put(kT, JSON.stringify(pack));
   const name = B.name || '';
   await kv.put(CARDS_REG + CARDS_SEASON + ':r:' + at + ':' + who, JSON.stringify({ at, who, name, src: 'turn-in ' + tin, retired: true, cards: retired.slice(0, 10).map(cardSlim) })).catch(() => {});
   await kv.put(CARDS_REG + CARDS_SEASON + ':' + pack[0].mint + ':' + who, JSON.stringify({ at, who, name, src: 'turnin:' + t, cards: pack.map(cardSlim) })).catch(() => {});
@@ -2538,10 +2682,8 @@ async function cardsGrabPack(env, kv, id, n, dog, chase, booth) {
       const par = w === 'leg' ? 'holo' : w, c = Object.assign({}, men[Math.floor(rnd() * men.length)], { par, ed: 'xmas', club, season: CARDS_SEASON, at: iso }); delete c.holo; if (par === 'gold') c.serial = 1 + Math.floor(rnd() * 50); pack.push(c);
     }
   }
-  const floor = Number(await kv.get('cards:mint:' + CARDS_SEASON)) || 0;   // serials: the same counter as every other card
-  const r0 = await call(env, 'tourney', { via: 'cardtake', takes: [{ key: 'mint:' + CARDS_SEASON, n: pack.length, max: 0, floor }] });
-  const st = r0 && r0.ok && Array.isArray(r0.starts) ? Number(r0.starts[0]) || 0 : floor + 1; if (!st) return null;
-  await kv.put('cards:mint:' + CARDS_SEASON, String(st + pack.length - 1)).catch(() => {});
+  await cardsGold(env, pack);
+  const [st] = await cardsTake(env, kv, [{ k: 'mint:' + CARDS_SEASON, n: pack.length }]); if (!st) return null;   // serials: the same counter as every other card
   pack.forEach((c, i) => { c.mint = st + i; });
   const twin = await kv.get(kG); if (twin) return JSON.parse(twin);   // a resend that raced this one
   await kv.put(kG, JSON.stringify(pack));
@@ -2754,6 +2896,11 @@ async function cardsFixRoute(req, env) {
     if (o.on === true && !was) { at = Date.now(); await kv.put(CARDS_GO, JSON.stringify({ at })); }
     if (o.on === false && was) { at = CARDS_HELD; await kv.delete(CARDS_GO); }
     return out({ ok: true, on: at < CARDS_HELD, at: at < CARDS_HELD ? at : 0 });
+  }
+  if (o.do === 'homefree') {   // 🏠 { key, do: 'homefree', club }: a club whose free packs went to other sign-ins can be used by 2 new ones (cardsHome)
+    if (!(env.SHARED_SECRET && o.key === env.SHARED_SECRET)) { await clanLimit(env, req, 'cardfixadm', 20); return out({ error: 'Wrong admin key.' }, 403); }
+    const t = String(o.club || '').replace(/\D/g, '').slice(0, 9); if (!t) return out({ error: 'Which club number?' }, 400); if (!env.CARDBOX) return out({ error: 'The new card storage isn\'t on.' }, 503);
+    const r = await cardBox(env, 'nums', { do: 'unclaim', k: 'home:' + t }); return out(r.ok ? { ok: true, club: t } : { error: 'No answer. Try again.' });
   }
   if (o.do === 'stats') {   // 📊 admin dashboard numbers the card record can't give: binders (people signed in) and card page reach
     if (!(env.SHARED_SECRET && o.key === env.SHARED_SECRET)) { await clanLimit(env, req, 'cardfixadm', 20); return out({ error: 'Wrong admin key.' }, 403); }
@@ -3372,10 +3519,14 @@ async function fbPack(env, C) {
 }
 // ↩ Slip takes a feedback mini pack back: a pack nobody opened just goes; from an opened one, the cards still in that binder
 // (a card already traded to someone else stays theirs). It's written in the card record like a turn-in.
-async function fbUnpack(kv, r) {
-  const who = r.pk.b, now = Date.now(); let B = null; try { B = JSON.parse((await kv.get('cards:' + who)) || 'null'); } catch (e) { } if (!B) return { gone: 0, left: 0 };
+async function fbUnpack(env, kv, r) {
+  const box = await cardsOpen(env, kv, r.pk.b); if (!box) throw new Error('That binder is busy. Try again in a few seconds.');
+  try { return await fbUnpack1(kv, r, box); } finally { await box.close(); }
+}
+async function fbUnpack1(kv, r, box) {
+  const who = r.pk.b, now = Date.now(), B = box.B; if (!B) return { gone: 0, left: 0 };
   const gone = new Set((await cardsMv(kv, who)).out || []), m = new Set(r.pk.m || []), out = (B.cards || []).filter((c) => c.ed === 'fb' && m.has(c.mint) && !gone.has(cardTid(c)));
-  B.fbp = (B.fbp || []).filter((x) => x.id !== r.id); B.cards = (B.cards || []).filter((c) => !out.includes(c)); await kv.put('cards:' + who, JSON.stringify(B));
+  B.fbp = (B.fbp || []).filter((x) => x.id !== r.id); B.cards = (B.cards || []).filter((c) => !out.includes(c)); await box.save(B);
   if (out.length) await kv.put(CARDS_REG + CARDS_SEASON + ':r:' + now + ':' + who, JSON.stringify({ at: now, who, name: B.name || '', src: 'fb taken back:' + r.id, retired: true, cards: out.map(cardSlim) })).catch(() => {});
   return { gone: out.length, left: m.size - out.length };
 }
@@ -3503,7 +3654,7 @@ async function feedbackRoute(req, env, ctx) {
   if (o.do === 'get') { const c = Object.assign({}, r); delete c.tok; return out({ ok: true, r: c }); }
   if (o.do === 'unpack') {
     if (!r.pk || r.pk.st === 'back') return out({ error: 'There\'s no mini pack to take back.' }, 400);
-    const x = await fbUnpack(kv, r); r.pk.st = 'back'; r.pk.n = x.gone; r.pk.left = x.left; r.log = r.log.concat([{ at: Date.now(), x: 'unpack' }]).slice(-40); await save(r);
+    let x; try { x = await fbUnpack(env, kv, r); } catch (e) { return out({ error: 'That binder is busy. Try again in a few seconds.' }, 503); } r.pk.st = 'back'; r.pk.n = x.gone; r.pk.left = x.left; r.log = r.log.concat([{ at: Date.now(), x: 'unpack' }]).slice(-40); await save(r);
     const c = Object.assign({}, r); delete c.tok; return out({ ok: true, r: c });
   }
   if (o.do === 'drop') {

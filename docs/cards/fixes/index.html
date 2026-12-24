@@ -58,6 +58,7 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
   <div class="box" id="stream" hidden></div>
   <div class="box" id="grabs" hidden></div>
   <div class="box" id="trade" hidden></div>
+  <div class="box" id="home" hidden><h2 style="margin:0 0 6px">🏠 Free packs per club</h2><p class="muted">Christmas, Legends and Career packs go to at most 2 sign-ins per club. If an owner says theirs were opened by somebody else, type the club number and 2 new sign-ins can open them.</p><input id="hm-c" inputmode="numeric" placeholder="Club number" aria-label="Club number"> <button class="btn s" id="hm-go">Open them again</button> <span id="hm-m" class="muted"></span></div>
   <div class="box">🏦 <a href="../../vault/admin/"><b>Prize Vault payout manager</b></a>: tournament and Hill prizes, prize links, what to send and who won what. 🎁 <a href="../gifts/admin/">Donated tickets</a>: draw the winners and pick who gets the Deluxe Trainers.</div>
   <div class="box" id="santa" hidden></div>
   <div class="box" id="out" hidden></div>
@@ -75,7 +76,7 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
     call({ do: 'all' }).then(function (o) {
       if (!o.ok) { $('msg').innerHTML = '<span class="err">' + esc(o.error || 'Could not load.') + '</span>'; return; }
       try { sessionStorage.setItem('sbclan-admin', $('k').value.trim()); } catch (x) { }
-      all = o.all || []; paint(); santas(); trading(); party(); stream(); grabs(); $('record').hidden = false; $('ml').hidden = false; $('gl').hidden = false; glStats(); if (!ML.loaded && !ML.busy) $('ml-go').click();
+      all = o.all || []; paint(); santas(); trading(); $('home').hidden = false; party(); stream(); grabs(); $('record').hidden = false; $('ml').hidden = false; $('gl').hidden = false; glStats(); if (!ML.loaded && !ML.busy) $('ml-go').click();
     }).catch(function () { $('msg').innerHTML = '<span class="err">Could not reach the bot.</span>'; });
   }
   // 🎄 the rip party's one switch (Benton, Dec 23: "until I turn it on manually"): packs, the SBSN party board and the Party tabs all follow it
@@ -119,6 +120,8 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
   // 🔁 card trading: pause or open it (packs and binders aren't touched), and take down forum posts
   var TR = 'https://sbsn-live.bamafan425.workers.dev/trade';
   function tcall(o) { o.key = $('k').value.trim(); return fetch(TR, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }).then(function (r) { return r.json(); }).catch(function () { return { ok: false, error: 'Could not reach the trading service.' }; }); }
+  $('hm-go').onclick = function () { var c = $('hm-c').value.replace(/\D/g, ''); if (!c) return; $('hm-m').textContent = '…';
+    fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key: $('k').value.trim(), do: 'homefree', club: c }) }).then(function (r) { return r.json(); }).catch(function () { return {}; }).then(function (o) { $('hm-m').textContent = o.ok ? '✓ Club ' + c + ' can open its free packs again.' : (o.error || 'Could not reach the bot.'); }); };
   function trading() {
     Promise.all([tcall({ do: 'switch' }), fetch(TR + '?now=' + Date.now()).then(function (r) { return r.json(); }).catch(function () { return {}; })]).then(function (a) {
       var s = a[0], b = s.posts ? s : a[1], nm = function (id) { return esc((b.names || {})[id] || 'Collector'); };
