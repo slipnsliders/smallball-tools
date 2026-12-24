@@ -16,7 +16,7 @@
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:#120b26;color:#efeaff;font:16px/1.5 "Space Grotesk",system-ui,sans-serif;overflow-x:hidden}
 a{color:#ffe066}button{font:inherit}
-.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.wrap{max-width:clamp(1100px,84vw,2600px);margin:0 auto;padding:0 16px}
 .top{background:repeating-conic-gradient(from 0deg at 50% 60%,#241552 0 6deg,#1a0f3c 6deg 12deg);padding:20px 0 18px;border-bottom:3px solid #ffe066}
 .kick{font:14px Bungee;letter-spacing:3px}.kick a{text-decoration:none}
 h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a24fff,0 0 26px rgba(162,79,255,.7)}
@@ -34,7 +34,7 @@ input::placeholder,textarea::placeholder{color:#b8acec}
 .btn{border:0;border-radius:12px;padding:10px 16px;background:#ffe066;color:#1a1030;font:15px Bungee;cursor:pointer;text-decoration:none;display:inline-block}
 .btn.alt{background:#2c1f5e;color:#efeaff;font:700 15px "Space Grotesk"}.btn:disabled{opacity:.5;cursor:default}
 :is(button,a,input,textarea):focus-visible{outline:3px solid #7cffcb;outline-offset:2px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:18px 14px;padding-bottom:30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(176px,9vw),1fr));gap:18px 14px;padding-bottom:30px}
 .tile{display:flex;flex-direction:column;gap:7px}
 .cd{position:relative;aspect-ratio:280/402;overflow:hidden;cursor:zoom-in;border:0;background:none;padding:0;display:block;width:100%;text-align:left;color:inherit;border-radius:10px}
 .cd>div{position:absolute;left:0;top:0;transform-origin:0 0;width:280px;height:402px}.cd .cc{box-shadow:none}
@@ -95,7 +95,7 @@ import { esc, cardHtml, smoothIn, RANK, PRETTY, PAR } from "../card-view.mjs?v=1
 import { RELAY, tradeId, moves, withTrades, whoHas } from "../trades.mjs?v=4";
 import { mount } from "../talk.mjs?v=3";
 import { openWant } from "../want.mjs?v=2";
-import { openCard } from "../card-page.mjs?v=4";
+import { openCard } from "../card-page.mjs?v=5";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const API = "https://smallball-bot.bamafan425.workers.dev";
 let ME = null; try { ME = JSON.parse(localStorage.getItem("sbx-alerts-me") || "null"); } catch (_) {}

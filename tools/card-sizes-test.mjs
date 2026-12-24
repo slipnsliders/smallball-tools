@@ -1,0 +1,43 @@
+// 📐 Every card page at every screen size (Benton, Dec 24, 2026: "Make sure cards scale on all size screens"): small phone to 4K, and
+// phones on their side. Every card must keep its shape, fit its box, stay on the screen, and a big card must be whole without scrolling.
+// Needs Playwright + Chrome. Run from the repo root: node tools/card-sizes-test.mjs [screenshot folder]   (ONLY=360x740,844x390)
+import fs from "fs"; import { createRequire } from "module";
+const rq = createRequire(import.meta.url), OUT = process.argv[2]; let pw; for (const m of ["playwright", "/opt/node-tools/node_modules/playwright-core"]) try { pw = pw || rq(m); } catch { /* next */ }
+let fails = 0; const ok = (c, w) => { console.log((c ? "✅ " : "❌ ") + w); if (!c) fails++; };
+const T = { html: "text/html", mjs: "text/javascript", js: "text/javascript", css: "text/css", json: "application/json", png: "image/png", jpg: "image/jpeg", webp: "image/webp", svg: "image/svg+xml" }, cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
+const P = JSON.parse(fs.readFileSync("docs/cards/packs/486/1064.json")), t0 = Date.now(), pars = ["holo", "", "gold", "", "dog", "ref"]; let mint = 1;
+const card = (i, x) => ({ ...P.men[i % P.men.length], b: undefined, club: P.club, ed: "xmas", season: 486, mint: mint++, at: new Date(t0).toISOString(), par: pars[i % 6], serial: 7, ...x });
+const pack = (k) => ({ id: "aaaaaaaaaaaa-" + k, at: t0 - k * 6e4, src: "xmas", no: 1, n: 12, club: { t: P.club.t, n: P.club.n }, who: ["Ann", "Bo", "Cal"][k % 3], rx: {}, cards: Array.from({ length: 13 }, (_, i) => card(i + k, i ? {} : { par: "one", one: 1 })) });
+const D = { "/rips": { ok: true, now: t0, packs: Array.from({ length: 12 }, (_, k) => pack(k + 1)), big: [{ id: "b1", at: t0, who: "Cal", card: card(3, { par: "one", one: 1 }) }], show: [], lines: [], tot: { packs: 12, cards: 144, people: 3 } },
+  "/grabs": { ok: true, now: t0, on: true, off: false, every: 14, cap: 0, next: t0 + 3e5, cur: { id: "g1", no: 1, at: t0, open: t0, ends: t0 + 84e4, cards: Array.from({ length: 6 }, (_, i) => card(i + 40, { mint: 900 + i })), got: [] }, last: [] },
+  "/trade": { ok: true, now: t0, names: { a1: "Ann", c1: "Cal" }, list: Array.from({ length: 7 }, (_, i) => ({ id: "l" + i, who: i % 2 ? "a1" : "c1", c: card(60 + i), x: "any Santa", at: t0 - 9e5 })), done: [{ id: "d1", a: "a1", b: "c1", give: [card(61)], get: [card(62)], at: t0 - 6e5 }], posts: [{ id: "p1", who: "a1", t: "show", x: "Look at him", c: card(9), at: t0 - 1e5, likes: 0, re: [] }], feed: [] },
+  "/cards/party": { ok: true, on: true, at: 1, end: t0 + 864e5, now: t0 } };
+const b = await pw.chromium.launch(fs.existsSync("/opt/pw-browsers/chromium") ? {} : { executablePath: "/usr/bin/google-chrome" });
+// cards on the screen now: wrong shape, bigger or smaller than their box, past the side. big = must be whole on the screen too
+const audit = (big) => { const bad = [], all = []; const walk = (r) => r.querySelectorAll("*").forEach((e) => { if (e.shadowRoot) walk(e.shadowRoot); if (e.matches(".cc,.cb")) all.push(e); }); walk(document); let n = 0;
+  for (const e of all) { const r = e.getBoundingClientRect(), s = getComputedStyle(e); if (!r.width || s.visibility === "hidden" || e.closest(".fl.out,.sbx-fd-fan,.off")) continue; const q = big && (e.getRootNode().host ? e.getRootNode().host.closest(".cvw") : e.closest("#deck")); if (big && !q) continue; n++;
+    const nm = (e.textContent || "").trim().slice(0, 14).replace(/\s+/g, " ") + " " + Math.round(r.width) + "×" + Math.round(r.height);
+    if (Math.abs(r.width / r.height - 280 / 402) > 0.02) bad.push("shape " + nm); let p = e.parentElement || e.getRootNode().host, row = false;
+    for (; p && p !== document.body; p = p.parentElement || (p.getRootNode().host || null)) { const o = getComputedStyle(p), pr = p.getBoundingClientRect(); if (/auto|scroll/.test(o.overflowX) && p.scrollWidth > p.clientWidth + 2) { row = true; break; } if (/hidden|clip/.test(o.overflowX) && !p.matches("#feed .rd-cards") && (r.right > pr.right + 2 || r.left < pr.left - 2)) { bad.push("cut by " + (p.className || p.id) + " " + nm); break; } }
+    if (!row && (r.left < -1 || r.right > innerWidth + 1)) bad.push("off the side " + nm);
+    if (r.width < 58) bad.push("tiny " + nm); if (big && (r.top < -1 || r.bottom > innerHeight + 1)) bad.push(`not whole on the screen ${Math.round(r.top)} to ${Math.round(r.bottom)} of ${innerHeight}: ` + nm); if (big) bad.w = Math.round(r.width); }
+  return { n, w: bad.w || 0, bad: [...new Set(bad)].slice(0, 4), side: document.documentElement.scrollWidth - innerWidth }; };
+const SIZES = [[320, 568], [360, 740], [430, 932], [667, 375], [844, 390], [768, 1024], [1024, 768], [1366, 768], [1920, 1080], [2560, 1440], [3840, 2160]].filter((s) => !process.env.ONLY || process.env.ONLY.split(",").includes(s.join("x")));
+async function run([w, h]) {
+  const n = `${w}×${h} `, ph = Math.min(w, h) < 500, c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: ph, isMobile: ph }), p = await c.newPage(), errs = []; p.on("pageerror", (e) => errs.push((e.stack || e.message).slice(0, 400))); p.setDefaultTimeout(15000);
+  await c.route("**/*", (r) => { const u = new URL(r.request().url()); if (u.host === "smallball.club") { let f = "docs" + decodeURIComponent(u.pathname); if (f.endsWith("/")) f += "index.html"; return fs.existsSync(f) ? r.fulfill({ body: fs.readFileSync(f), contentType: T[f.split(".").pop()] || "text/plain", headers: cors }) : r.fulfill({ status: 404, body: "" }); }
+    if (D[u.pathname]) return r.fulfill({ json: D[u.pathname], headers: cors }); return /fonts\.g/.test(u.host) ? r.continue().catch(() => {}) : r.fulfill({ status: 404, body: "{}", headers: cors }); });
+  const check = async (what, big, f = p) => { const a = await f.evaluate(audit, big); ok(a.n && !a.bad.length && a.side < 2, `${n}${what}: ${a.n} cards${big ? ", " + a.w + " wide" : ""}${a.side > 1 ? " PAGE TOO WIDE by " + a.side : ""} ${a.bad.join(" | ")}`); if (OUT) await p.screenshot({ path: `${OUT}/${w}x${h}-${what.replace(/\W+/g, "-")}.png` }); };
+  const part = async (what, f) => { try { await f(); } catch (e) { ok(false, n + what + " " + e.message.split("\n")[0]); } };
+  await part("dashboard", async () => { await p.goto("https://smallball.club/rips/"); await p.waitForSelector(".rd-p"); await p.waitForTimeout(900); await check("dashboard"); await p.locator("#hero [data-card]").first().click(); await p.waitForSelector(".cvw[open]"); await p.waitForTimeout(500); await check("card page", true); });
+  await part("trade", async () => { await p.goto("https://smallball.club/cards/trade/"); await p.waitForSelector(".cd .cc"); await p.waitForTimeout(700); await check("trade"); });
+  await part("front door", async () => { await p.goto("https://smallball.club/cards/"); await p.waitForTimeout(1500); await check("front door"); });
+  await part("pack", async () => { await p.goto("https://smallball.club/rips/?rip&practice&s=1"); const F = p.frameLocator("#rip iframe"); await F.locator("button[data-x]").first().click(); await F.locator("#pk").waitFor(); await p.waitForTimeout(900); const fr = p.frames().find((x) => /cards\/open/.test(x.url()));
+    const k = await fr.evaluate(() => { const r = document.querySelector("#pk").getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom), innerHeight, Math.round(r.width)]; }); ok(k[0] >= -8 && k[1] <= k[2] + 8, `${n}the pack is whole on the screen: ${k[0]} to ${k[1]} of ${k[2]}, ${k[3]} wide`); if (OUT) await p.screenshot({ path: `${OUT}/${w}x${h}-pack.png` });
+    await F.locator("#pk").click(); await F.locator("#deck .fl.up").waitFor(); await p.waitForTimeout(1300); await check("flipping", true, fr);
+    for (let i = 0; i < 60 && await F.locator("#btns").isHidden(); i++) { await F.locator("#deck").evaluate((d) => { if (!d.dataset.busy) d.click(); }).catch(() => {}); await p.waitForTimeout(250); } await p.waitForTimeout(600); await fr.evaluate(() => document.querySelector("#binder").scrollIntoView()); await p.waitForTimeout(300); await check("the pack's cards", false, fr);
+    await fr.evaluate(() => { const v = document.querySelector(".bk-cv"); if (v) v.click(); }); await p.waitForTimeout(700); await fr.evaluate(() => document.querySelector("#book").scrollIntoView()); await p.waitForTimeout(300); await check("binder", false, fr); });
+  ok(!errs.length, n + "no page errors " + errs.join(" | ").slice(0, 200)); await c.close();
+}
+const Q = SIZES.slice(); await Promise.all(Array.from({ length: 4 }, async () => { while (Q.length) await run(Q.shift()); }));
+await b.close(); console.log(fails ? fails + " failed" : "All good"); process.exit(fails ? 1 : 0);

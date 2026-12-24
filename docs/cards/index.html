@@ -13,7 +13,7 @@
 <style>
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:#120b26;color:#efeaff;font:15px/1.5 "Space Grotesk",system-ui,sans-serif}
-.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.wrap{max-width:clamp(1180px,84vw,2600px);margin:0 auto;padding:0 16px}
 .hero{background:repeating-conic-gradient(from 0deg at 50% 60%,#241552 0 6deg,#1a0f3c 6deg 12deg);padding:26px 0 24px;border-bottom:3px solid #ffe066}
 .hero .wrap{display:flex;flex-wrap:wrap;gap:22px;align-items:center}
 .hero .txt{flex:1 1 340px}
@@ -28,7 +28,7 @@ video{width:min(360px,100%);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
 .bar .note{color:#c9bff5;font-size:14px;max-width:70ch}
 input[type=search]{background:#1c1240;border:1.5px solid #4a3a8a;border-radius:10px;color:#fff;padding:9px 12px;font:inherit;width:240px;max-width:100%}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px;padding-bottom:30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(168px,9vw),1fr));gap:14px;padding-bottom:30px}
 .cc{position:relative;aspect-ratio:5/7;border-radius:12px;padding:6px;background:linear-gradient(135deg,#cfc6ff,#6a50d0 50%,#cfc6ff)}
 .cc.gold{background:linear-gradient(135deg,#fff3b0,#c8901c 45%,#fff3b0 70%,#b07a10)}
 .cc .in{position:relative;height:100%;border-radius:8px;overflow:hidden;background:radial-gradient(circle at 50% 28%,#3a2a7a,#140c30 75%);display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 8px}
@@ -211,7 +211,7 @@ function card(c,set){const x=cardIn(c,set);return `<div class="ckw">${c.game?`<a
 // 🏆 what you've collected (the front door's sign-in tells us: door.mjs sends the binder's card numbers), shown as ✓ Got it + "You have X of N" on the Legends set
 let HAVE=null; addEventListener('sbx-have',(e)=>{HAVE=new Set(e.detail||[]);if(D)draw();});
 let WANT=null; import('./want.mjs?v=2').then((m)=>{WANT=m;if(D)draw();}).catch(()=>{});
-let CP=null; import('./card-page.mjs?v=4').then((m)=>{CP=m;}).catch(()=>{});   // 🃏 tap a card: everything about it
+let CP=null; import('./card-page.mjs?v=5').then((m)=>{CP=m;}).catch(()=>{});   // 🃏 tap a card: everything about it
 document.addEventListener('click',e=>{const x=e.target.closest('.ckw .cc');if(!x||!CP||!WANT||e.target.closest('button'))return;e.preventDefault();const s=D.sets.find(y=>y.id===cur),c=s.cards.find(y=>y.no===x.querySelector('.no').textContent);if(c)CP.openCard(WANT.fromSet(c,s));});   // 🙌 "I want this one" under every card
 function cardIn(c,set){
  const sub = set==='legends' ? esc(c.sec||'')+(c.when?' · '+esc(c.when):'') : set==='feedback' ? (c.when===c.tag?'':esc(c.when)) : set==='champs' ? (c.owner?'Owner: '+esc(c.owner):'') : set==='owners' ? esc(c.clubName) : set==='highlights' ? esc(c.clubName)+' · '+esc(c.when) : set==='classics' ? esc(c.when)+' · Season '+esc(c.season) : (set==='today'||set==='duo'||set==='footy'||set==='classic') ? esc(c.clubName) : set==='booth' ? esc(c.when) : '';
