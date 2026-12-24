@@ -41,11 +41,11 @@
       if (o && o.ask) { page('🎁', 'Want in?', WHAT, '<p><button type="button" class="big one-main" data-in>Opt in and get my pack</button></p>'); box.querySelector('[data-in]').onclick = function () { claim(1); }; return; }
       if (o && o.retry && tries++ < 3) return setTimeout(function () { claim(yes); }, 4000);   // a report can take a few seconds to show up everywhere
       if (o && !o.busy && /sign in|signed out/i.test(o.error || '')) { ME = null; return signIn(o.error, 1); }
-      if (o && !o.busy && !o.retry) return page('📝', o.today ? 'One a day' : 'No pack this time', esc(o.error), '<p><a class="big one-main" href="../../rips/?rip">Go to my packs</a></p>');
+      if (o && !o.busy && !o.retry) return page('📝', o.week ? 'One a week' : o.today ? 'One a day' : 'No pack this time', esc(o.error), '<p><a class="big one-main" href="../../rips/?rip">Go to my packs</a></p>');
       tries = 0; page('⏳', 'Not yet', esc((o && o.error) || 'Couldn\'t reach SmallBall.club.') + ' Your pack is safe.', '<p><button type="button" class="big one-main" data-re>Try again</button></p>'); box.querySelector('[data-re]').onclick = function () { claim(yes); };
     });
   }
-  if (!R[0] || !R[1]) page('📝', 'Earn a mini pack', 'Send us feedback with a sentence or two, and a mini pack of cards is yours. One a day.', '<p><a class="big one-main" href="../">Give feedback</a></p>');
+  if (!R[0] || !R[1]) page('📝', 'Earn a mini pack', 'Send us feedback with a sentence or two, and a mini pack of cards is yours. One a ' + (Date.now() < 1798866000000 ? 'day.' : 'week.'), '<p><a class="big one-main" href="../">Give feedback</a></p>');
   else if (ME && ME.e && ME.k) claim(0); else signIn();
 })();
 </script>

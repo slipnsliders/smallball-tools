@@ -3,9 +3,9 @@
 //   openCard(m, { mine, extra })   m = the card. mine: it's in my own binder. extra(el) may add the page's own buttons to el
 // History, reactions and comments come from the trading relay (GET /trade?card=<id>, POST do:'rx', do:'post' t:'say'). Until the relay
 // answers with them those parts stay away and everything else works. #card=<id> on any of these pages opens that card (the share link).
-import { esc, cardHtml, backHtml, smoothIn, fitBack, FRAME, PRETTY, PAR } from "./card-view.mjs?v=15";
+import { esc, cardHtml, backHtml, smoothIn, fitBack, FRAME, PRETTY, PAR } from "./card-view.mjs?v=16";
 import { RELAY, tradeId } from "./trades.mjs?v=4";
-import { canWant, holders, account, openWant } from "./want.mjs?v=4";
+import { canWant, holders, account, openWant } from "./want.mjs?v=5";
 
 const HOME = "https://smallball.club/cards/", RX = [["🔥", "Fire"], ["💀", "Dead"], ["⚾", "Baseball"], ["😱", "Wow"], ["🐐", "Greatest ever"], ["🌭", "Hot dog"]];
 const LS = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (_) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} } };
@@ -14,7 +14,7 @@ const call = (b) => fetch(RELAY, { method: "POST", headers: { "content-type": "a
 const story = (id, fresh) => fetch(RELAY + "?card=" + id + (fresh ? "&now=" + Date.now() : ""), { signal: AbortSignal.timeout(12000) }).then((r) => r.json()).then((o) => (o && (o.id === id || o.ok === false) ? o : null)).catch(() => null);
 const OFF = "Couldn't reach SmallBall.club. Try again in a minute.";
 const when = (t) => new Date(t).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " ET";
-const PACK = { xmas: "a Christmas pack", league: "a Christmas pack", legends: "a Legends pack", season: "a Season pack", career: "a Career pack", drama: "a Drama Gift", hill: "a Hill pack", mini: "a tournament mini pack", turnin: "the mini pack for turning in 10 cards" };
+const PACK = { xmas: "a Christmas pack", league: "a Christmas pack", legends: "a Legends pack", season: "a Season pack", career: "a Career pack", week: "a weekly pack", play: "a Play pack", fb: "a feedback mini pack", drama: "a Drama Gift", hill: "a Hill pack", mini: "a tournament mini pack", turnin: "the mini pack for turning in 10 cards" };
 const NOBODY = "A private collector", nm = (n) => (n === "" ? NOBODY : n === "Collector" || n == null ? "A collector" : n);
 
 const CSS = `.cvw{width:min(calc(620px + 280px*var(--cvk,1.07)),calc(100vw - 16px));max-width:none;max-height:calc(100dvh - 16px);overflow:auto;box-sizing:border-box;padding:18px;border:2px solid #ffe066;border-radius:16px;background:#1c1240;color:#fff;font:400 16px/1.45 Barlow,system-ui,sans-serif;text-align:left}
@@ -64,7 +64,7 @@ addEventListener("resize", sizeUp);
 // the card itself sits in a shadow root: the checklist and the real cards both use .cc
 function flip(first) {
   if (!first) X.flip = !X.flip; const m = X.m, club = m.club || { n: "", t: 0, st: 0 }, F = FRAME(club.st || 0), el = $(".cvw-cd"), S = el.firstElementChild.shadowRoot || el.firstElementChild.attachShadow({ mode: "open" });
-  S.innerHTML = `<link rel="stylesheet" href="${new URL("card-view.css?v=10", import.meta.url).href}"><style>*{box-sizing:border-box}.p{width:280px;height:402px;transform:scale(var(--cvk));transform-origin:0 0;color:#fff;text-align:left;font:400 16px/1.4 Inter,system-ui,sans-serif;--f1:${F[0]};--f2:${F[1]}}</style><div class="p">${X.flip ? backHtml(m, club) : cardHtml(m, club)}</div>`;
+  S.innerHTML = `<link rel="stylesheet" href="${new URL("card-view.css?v=11", import.meta.url).href}"><style>*{box-sizing:border-box}.p{width:280px;height:402px;transform:scale(var(--cvk));transform-origin:0 0;color:#fff;text-align:left;font:400 16px/1.4 Inter,system-ui,sans-serif;--f1:${F[0]};--f2:${F[1]}}</style><div class="p">${X.flip ? backHtml(m, club) : cardHtml(m, club)}</div>`;
   const fit = () => fitBack(S); smoothIn(S); fit(); const l = S.querySelector("link"); if (l) l.onload = fit; S.querySelectorAll("a").forEach((a) => a.addEventListener("click", (e) => e.stopPropagation()));
 }
 const act = (href, t, cls = "") => `<a class="cvw-b ${cls}" href="${esc(href)}">${t}</a>`, btn = (d, t, cls = "") => `<button type="button" class="cvw-b ${cls}" data-cv="${d}">${t}</button>`;
@@ -74,7 +74,7 @@ export async function openCard(m, opt = {}) {
     <div><h2 id="cvw-n">${m.kind === "wrap" ? "🧝 Still wrapped" : esc(PRETTY(m))}</h2><p>${m.kind === "wrap" ? "The elves are swapping this one." : esc([sp ? m.set || "" : club.n, m.mint ? "card #" + String(m.mint).padStart(4, "0") : "", sp ? m.when || "" : m.pos || ""].filter(Boolean).join(" · "))}</p><div class="cvw-p"></div><div class="cvw-tk"></div><div class="cvw-r cvw-q"></div><div class="cvw-r cvw-o" style="margin-top:12px"></div><div class="cvw-e" role="status"></div><div class="cvw-m"></div><div class="cvw-c"></div><div class="cvw-hh"></div><div class="cvw-tt"></div></div></div>`;
   sizeUp(); flip(true); options(); body(); if (!D.open) D.showModal(); D.scrollTop = 0; $(".cvw-x").focus({ preventScroll: true });
   if (opt.extra) opt.extra($(".cvw-m"));
-  if (m.kind === "gift") import("./tickets.mjs?v=2").then((T) => { if (X === me) T.cardPanel($(".cvw-tk"), m, Object.assign({ mine: opt.mine }, opt.ticket)); }).catch(() => {});   // 🎟 a real ticket of yours: send it, gift it or keep it for later
+  if (m.kind === "gift") import("./tickets.mjs?v=3").then((T) => { if (X === me) T.cardPanel($(".cvw-tk"), m, Object.assign({ mine: opt.mine }, opt.ticket)); }).catch(() => {});   // 🎟 a real ticket of yours: send it, gift it or keep it for later
   account().then((a) => { if (X === me) { me.acc = a; options(); talk(); } });
   if (canWant(m)) holders(m).then((H) => { if (X === me) { me.H = H; copies(); } });
   if (me.id && !me.st) again(me);

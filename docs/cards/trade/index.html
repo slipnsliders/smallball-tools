@@ -10,7 +10,7 @@
 <meta name="claude:search" content="SmallBall.club Collector Cards trade forum: cards up for trade, posts about cards people are looking for, trade offers and finished trades.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@400;500;700&family=Archivo:wdth,wght@100..125,800..900&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../card-view.css?v=10">
+<link rel="stylesheet" href="../card-view.css?v=11">
 <link rel="stylesheet" href="../talk.css?v=1">
 <style>
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -91,11 +91,11 @@ label{display:block;margin:12px 0 7px}
 </div>
 <dialog id="dlg"></dialog>
 <script type="module">
-import { esc, cardHtml, smoothIn, RANK, PRETTY, PAR } from "../card-view.mjs?v=15";
+import { esc, cardHtml, smoothIn, RANK, PRETTY, PAR } from "../card-view.mjs?v=16";
 import { RELAY, tradeId, moves, withTrades, whoHas } from "../trades.mjs?v=4";
-import { mount } from "../talk.mjs?v=4";
-import { openWant } from "../want.mjs?v=4";
-import { openCard } from "../card-page.mjs?v=7";
+import { mount } from "../talk.mjs?v=5";
+import { openWant } from "../want.mjs?v=5";
+import { openCard } from "../card-page.mjs?v=8";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const API = "https://smallball-bot.bamafan425.workers.dev";
 let ME = null; try { ME = JSON.parse(localStorage.getItem("sbx-alerts-me") || "null"); } catch (_) {}
@@ -187,7 +187,7 @@ const V = {
     if (!MINE) return signHtml("See your binder and put cards up for trade.");
     const L = MINE.cards.filter((c) => match(c, "")).sort((a, b) => MINE.up.includes(b.cid) - MINE.up.includes(a.cid) || RANK(b) - RANK(a));
     if (!MINE.cards.length) return `<p class="empty">Your binder is empty. <a href="../open/">Rip a pack</a> and keep some cards first.</p>`;
-    return nameBox() + `<p class="sm">${MINE.cards.length} cards${MINE.cap ? " of " + MINE.cap : ""} · ${MINE.up.length} up for trade.</p><label class="tick"><input type="checkbox" id="hide"${MINE.hide ? " checked" : ""}><span>Only let people see and ask for cards I put up for trade</span></label>` + tools() + `<div class="grid">${L.slice(0, SHOWN).map((c) => { const up = MINE.up.includes(c.cid);
+    return nameBox() + `<p class="sm">${MINE.cards.length} cards${MINE.cap ? `, ${MINE.cards.filter((c) => !c.box && !c.car && !c.one && c.par !== "one" && c.kind !== "gift").length} of ${MINE.cap} binder slots used` : ""} · ${MINE.up.length} up for trade.</p><label class="tick"><input type="checkbox" id="hide"${MINE.hide ? " checked" : ""}><span>Only let people see and ask for cards I put up for trade</span></label>` + tools() + `<div class="grid">${L.slice(0, SHOWN).map((c) => { const up = MINE.up.includes(c.cid);
       return `<div class="tile${up ? " on" : ""}">${cd(c)}${c.no ? `<div class="sm">${esc(c.kind === "gift" ? "Gift cards can't be traded." : c.no)}</div>` : up ? `<div class="ok">Up for trade</div><button type="button" class="btn alt" data-down="${c.cid}">Take it down</button>` : `<button type="button" class="btn" data-up="${c.cid}">Put up for trade</button>`}${!c.no && !c.kind && Number(clubOf(c).t) && myClubs().length && !myClubs().includes(String(clubOf(c).t)) ? `<button type="button" class="x" data-give2="${c.cid}">🤝 Offer him to his owner</button>` : ""}</div>`; }).join("") || '<p class="empty">No cards match.</p>'}</div>` + more(L.length);
   },
   offers() {
@@ -346,6 +346,6 @@ await Promise.all([loadBoard(), ME ? act({ do: "me" }) : 0]); start();
 <script src="../../assets/sitebar.js?v=20261224f" defer></script>
 <script src="../bar.js?v=3" data-at="trade" defer></script>
 <script src="../seen.js?v=1" data-p="trade" defer></script>
-<script src="../ask.js?v=2" defer></script>
+<script src="../ask.js?v=3" defer></script>
 </body>
 </html>

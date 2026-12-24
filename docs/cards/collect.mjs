@@ -6,7 +6,7 @@
 //   set:<id>      a checklist from sets.json. Only cards some pack can deal count toward the total; the rest are bonus cards
 //   looks         one card in each look and shine, any men
 // Which ones an owner follows is saved in their binder (bot do:'track'), so it's the same on every device.
-import { VARS, PAR } from "./card-view.mjs?v=15";
+import { VARS, PAR } from "./card-view.mjs?v=16";
 import { tradeId } from "./trades.mjs?v=4";
 const BOT = "https://smallball-bot.bamafan425.workers.dev", HERE = (f) => new URL(f, import.meta.url), SEASON = 486;
 const get = (f) => fetch(HERE(f), { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);

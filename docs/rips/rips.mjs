@@ -1,11 +1,11 @@
 // 🃏 The Rip Dashboard (smallball.club/rips/). Everything it knows comes from the same feeds as the SBSN Rip Party board; see index.html.
-import { esc, cardHtml, smoothIn } from "../cards/card-view.mjs?v=15";
-import { mount } from "../cards/talk.mjs?v=4";
+import { esc, cardHtml, smoothIn } from "../cards/card-view.mjs?v=16";
+import { mount } from "../cards/talk.mjs?v=5";
 import { booth, wireSwitch, cheerOn } from "../cards/cheer.mjs?v=2";
-import { openCard as bigCard } from "../cards/card-page.mjs?v=7";
-import { badge } from "../cards/todo.mjs?v=1";
-import { grabBox, CSS as GRAB } from "../cards/party/grab.mjs?v=7";
-import { RELAY, ripFeed, tradeFeed, partyGo, send, best, isBig, ago, packName, cardLine, whyBig, also } from "../cards/party/feed.mjs?v=16";
+import { openCard as bigCard } from "../cards/card-page.mjs?v=8";
+import { badge } from "../cards/todo.mjs?v=2";
+import { grabBox, CSS as GRAB } from "../cards/party/grab.mjs?v=8";
+import { RELAY, ripFeed, tradeFeed, partyGo, send, best, isBig, ago, packName, cardLine, whyBig, also } from "../cards/party/feed.mjs?v=17";
 const DEMO = new URLSearchParams(location.search).has("demo"), $ = (id) => document.getElementById(id);
 const LS = { get: (k) => { try { return localStorage.getItem(k) || ""; } catch (_) { return ""; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} } };
 let R = null, T = null, on = false, skew = 0, okAt = 0, who = "", shown = 10, packs = [], tv = false;

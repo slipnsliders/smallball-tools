@@ -161,8 +161,9 @@ h2{font:24px/1.2 Bungee;color:#ffe066;margin:30px 0 10px;scroll-margin-top:12px}
  <h2>How it works</h2>
  <div class="learn"><div class="how">
   <div><b>Finish your collections</b><br>One card of every man finishes your team. Every set has a checklist. <a href="collections/" style="color:#ffe066">See yours</a>.</div>
-  <div><b>Club packs</b><br>Every club gets a free pack of its own men when a season closes.</div>
-  <div><b>League packs</b><br>Earned by playing. Full of other clubs' men, champions, owners and lore.</div>
+  <div><b>Weekly packs, from January 2</b><br>A free pack every week: 4 of your own men with that week's numbers, a Legends card, a fun one and 2 men to swap. Miss a week and it's gone.</div>
+  <div><b>Play packs, from January 2</b><br>Play 5 good matches in a week and rip 4 more cards.</div>
+  <div><b>Season packs</b><br>Every club gets a free pack of its own men when a season closes.</div>
   <div><b>Classic Games</b><br>The wildest Hill and PL1–3 games become cards the day they're played.</div>
   <div><b>Trade</b><br>Your own Owner card only shows up in other people's packs. Trade for it.</div>
  </div>
@@ -203,7 +204,7 @@ function zz(c,set){
  return `<div class="zz${set==='champs'?' glow':''}"><i class="lt a"></i><i class="lt b"></i><img class="man l" src="${SPR}${pose}.png"${huOf(c.club)} alt="">${lg}<span class="ball" style="left:${44+hsh(c.no+'b')%8}%;top:${10+hsh(c.no+'t')%14}%"></span></div>`;
 }
 // smooth the men the same way as on the cards themselves (shrink the 4× sprite, Scale2x, drop the ground shadow, club colours)
-let SMOOTH=null; import('./card-view.mjs?v=15').then((m)=>{SMOOTH=m.smooth;smoothMen();}).catch(()=>{});
+let SMOOTH=null; import('./card-view.mjs?v=16').then((m)=>{SMOOTH=m.smooth;smoothMen();}).catch(()=>{});
 function smoothMen(){ if(!SMOOTH) return; document.querySelectorAll('.zz img.man:not([data-ok])').forEach((im)=>{ im.dataset.ok=1; SMOOTH(im.getAttribute('src'), im.dataset.hu||undefined).then((u)=>{ if(im.isConnected) im.src=u; }); }); }
 function em(c,set){
  if(c.img) return '';
@@ -215,8 +216,8 @@ function em(c,set){
 function card(c,set){const x=cardIn(c,set);return `<div class="ckw">${c.game?`<a class="ccl" href="../realstats/#/g/${encodeURIComponent(c.game)}" title="Open the box score">${x}</a>`:x}${WANT?WANT.wantBtn(WANT.fromSet(c,D.sets.find(s=>s.id===set)),'cwt-mini'):''}</div>`;}
 // 🏆 what you've collected (the front door's sign-in tells us: door.mjs sends the binder's card numbers), shown as ✓ Got it + "You have X of N" on the Legends set
 let HAVE=null; addEventListener('sbx-have',(e)=>{HAVE=new Set(e.detail||[]);if(D)draw();});
-let WANT=null; import('./want.mjs?v=4').then((m)=>{WANT=m;if(D)draw();}).catch(()=>{});
-let CP=null; import('./card-page.mjs?v=7').then((m)=>{CP=m;}).catch(()=>{});   // 🃏 tap a card: everything about it
+let WANT=null; import('./want.mjs?v=5').then((m)=>{WANT=m;if(D)draw();}).catch(()=>{});
+let CP=null; import('./card-page.mjs?v=8').then((m)=>{CP=m;}).catch(()=>{});   // 🃏 tap a card: everything about it
 document.addEventListener('click',e=>{const x=e.target.closest('.ckw .cc');if(!x||!CP||!WANT||e.target.closest('button'))return;e.preventDefault();const s=D.sets.find(y=>y.id===cur),c=s.cards.find(y=>y.no===x.querySelector('.no').textContent);if(c)CP.openCard(WANT.fromSet(c,s));});   // 🙌 "I want this one" under every card
 function cardIn(c,set){
  const sub = set==='legends' ? esc(c.sec||'')+(c.when?' · '+esc(c.when):'') : set==='feedback' ? (c.when===c.tag?'':esc(c.when)) : set==='champs' ? (c.owner?'Owner: '+esc(c.owner):'') : set==='owners' ? esc(c.clubName) : set==='highlights' ? esc(c.clubName)+' · '+esc(c.when) : set==='classics' ? esc(c.when)+' · Season '+esc(c.season) : (set==='today'||set==='duo'||set==='footy'||set==='classic') ? esc(c.clubName) : set==='booth' ? esc(c.when) : '';
@@ -269,8 +270,8 @@ fetch('sets.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{D=d;document.ge
 <label for="cfx-fix">What should it say? <small>(optional)</small></label><input id="cfx-fix" maxlength="300">
 <label for="cfx-who">Your SmallBall name, so we can follow up <small>(optional)</small></label><input id="cfx-who" maxlength="60">
 <div id="cfx-msg" role="status"></div><div class="cfx-row"><button class="cfx-no" type="button" onclick="this.closest('dialog').close()">Cancel</button><button class="cfx-go" type="button" id="cfx-send">Send</button></div></dialog>
-<script type="module" src="door.mjs?v=7"></script>
+<script type="module" src="door.mjs?v=8"></script>
 <script src="seen.js?v=1" data-p="checklist" defer></script>
-<script src="ask.js?v=2" defer></script>
+<script src="ask.js?v=3" defer></script>
 </body>
 </html>

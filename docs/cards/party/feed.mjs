@@ -1,7 +1,7 @@
 // 🃏 The Rip Party's data, shared by the SBSN party board (cards/party/), the Just Ripped side window and the 🃏 Party tab in
 // the SBSN Live Companion: finished packs from the sbsn-live relay (/rips) and trades from the trade forum (/trade).
 // demo = made-up packs from real clubs' cards, for rehearsals; nothing is sent or saved.
-import { RANK, PRETTY } from "../card-view.mjs?v=15";
+import { RANK, PRETTY } from "../card-view.mjs?v=16";
 export const RELAY = "https://sbsn-live.bamafan425.workers.dev";
 export const PARTY = { open: Infinity, end: Date.parse("2027-01-02T05:00:00Z") };   // open = when Slip pressed ▶ Start (cards/fixes/), Infinity until then; the Christmas Edition ends after New Year's Day
 const get = (u, ms = 8000) => fetch(u, { signal: AbortSignal.timeout(ms) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -23,7 +23,7 @@ export const send = (b) => fetch(RELAY + "/rips", { method: "POST", headers: { "
 export const best = (m) => (m.kind === "gift" ? (m.g === "dt" ? 120 : m.g ? 85 : 80) : m.kind === "leg" ? 19 : 0) + (m.par === "star" ? 40 : m.par === "sweater" ? 14 : 0) + RANK(m);
 export const isBig = (m) => !!m && (m.par === "hawt" || m.kind === "gift" || m.par === "one" || m.par === "glizzy" || !!m.one);
 export const ago = (t, now) => { const m = Math.max(0, Math.floor((now - t) / 60000)); return m < 1 ? "just now" : m < 60 ? m + " min" : m < 1440 ? Math.floor(m / 60) + " hr" : Math.floor(m / 1440) + " d"; };
-export const packName = (p) => p.src === "leg" ? "Legends pack" : p.src === "hill" ? "Hill pack" : p.src === "mini" ? "Tournament mini pack" : p.src === "fb" ? "Feedback mini pack" : p.src === "turnin" ? "Turn-in pack" : p.no ? `Pack ${p.no} of 5` : "Christmas pack";
+export const packName = (p) => p.src === "leg" ? "Legends pack" : p.src === "hill" ? "Hill pack" : p.src === "mini" ? "Tournament mini pack" : p.src === "fb" ? "Feedback mini pack" : p.src === "week" ? "Weekly pack" : p.src === "play" ? "Play pack" : p.src === "turnin" ? "Turn-in pack" : p.no ? `Pack ${p.no} of 5` : "Christmas pack";
 const isDT = (m) => m.kind === "gift" && m.g === "dt";   // 🏆 the Golden Deluxe Trainer: a gift, never a chance pull: no odds and no "still out there" anywhere
 const KIND = (m) => isDT(m) ? "Golden Deluxe Trainer" : m.par === "hawt" ? "HAWT DOG" : m.par === "glizzy" ? "Super Hot Dog Refractor" : m.kind === "gift" ? (m.g === "park" ? "Stadium card" : m.g === "lefty" ? "Lefty Santa Small" : m.g ? m.n || "Gift card" : "Santa Small") : m.par === "one" || m.one ? "1 of 1" : m.par === "star" ? "Christmas Star" : m.par === "gold" ? "Gold " + (m.serial || "") + "/50" : m.par === "holo" ? "Holo" : m.par === "ref" ? "Refractor" : m.par === "dog" ? "Hot Dog" : m.par === "sweater" ? "Ugly Sweater" : m.kind === "leg" ? "Legend" : m.kind === "bat" ? "Cookies & Milk" : m.kind === "tour" ? "Tournament card" : "";
 export const kindOf = KIND;

@@ -265,13 +265,13 @@
       show('🎁', S.sentA === 'cards' ? 'Want the Card Critic pack for helping?' : 'Want a mini pack for helping?', 'Opt in to Collector Cards: free packs of SmallBall players to open, keep and trade.', '<p class="bs">' + (yes ? '<button type="button" class="big one-main" data-pk="yes">Yes, I\'m in</button>' : link(at, 'Yes, show me', ' data-pk="go"')) + '<button type="button" class="big g" data-pk="no">No thanks</button></p>');
     };
     var claim = function (yes) { return fetch(API.replace(/feedback$/, 'cards'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ do: 'fbclaim', email: me.e, k: me.k, id: o.id, tok: o.tok, yes: yes ? 1 : 0 }) }).then(function (r) { return r.json(); }).then(function (x) {
-      if (x.got) got(); else if (x.ask) ask(true); else if (x.today) show('🎁', 'Today\'s mini pack is already yours', 'You can earn another one tomorrow.', ''); else if (yes || packOk()) show('🎁', 'You earned ' + packNm() + '!', 'Sign in to pick it up.', link(at, 'Get my pack')); }).catch(function () { show('🎁', 'You earned ' + packNm() + '!', 'Pick it up on the next page.', link(at, 'Get my pack')); }); };
+      if (x.got) got(); else if (x.ask) ask(true); else if (x.today) show('🎁', (x.week ? 'This week' : 'Today') + '\'s mini pack is already yours', 'You can earn another one ' + (x.week ? 'from Saturday.' : 'tomorrow.'), ''); else if (yes || packOk()) show('🎁', 'You earned ' + packNm() + '!', 'Sign in to pick it up.', link(at, 'Get my pack')); }).catch(function () { show('🎁', 'You earned ' + packNm() + '!', 'Pick it up on the next page.', link(at, 'Get my pack')); }); };
     K.onclick = function (e) {
       var b = e.target.closest('[data-pk]'); if (!b) return; var w = b.dataset.pk;
       if (w === 'no') { ls(NOPE, '1'); packLine(); tell({ do: 'cards', on: false }); K.innerHTML = '<p>No problem. We won\'t ask again.</p>'; if ($('ssh')) $('ssh').hidden = false; }
       else { tell({ do: 'cards', on: true }); if (w === 'yes') { b.disabled = true; claim(true); } }
     };
-    if (kitHome()) { if (S.cards === 2) show('🎁', 'You earned ' + packNm() + '!', '4 cards. One pack a day.', link(at, 'Get my pack')); else ask(); return; }
+    if (kitHome()) { if (S.cards === 2) show('🎁', 'You earned ' + packNm() + '!', '4 cards. One pack a ' + (Date.now() < 1798866000000 ? 'day.' : 'week.'), link(at, 'Get my pack')); else ask(); return; }
     try { me = JSON.parse(ls('sbx-alerts-me') || 'null'); } catch (e) { } if (me && me.e && me.k) claim(); else { me = null; ask(); }
   }
   $('done').onclick = function (e) { var b = e.target.closest('[data-d]'); if (!b) return; if (b.dataset.d === 'again') home(); else if (b.dataset.d === 'mine') mine(); else { S.ss = true; tell({ do: 'ss', on: true }); b.closest('.hero').innerHTML = '<i>🦸</i><div><b>You\'re a Super Suggester!</b><span>Turn it off in ⚙ Settings → Pop-ups.</span></div>'; } };
