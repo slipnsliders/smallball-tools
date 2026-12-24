@@ -237,6 +237,10 @@ if (xmasOpen) {
     const recd = regs.flatMap((r) => r.cards), key = (c) => (c.mint || "") + "|" + (c.id || "") + "|" + (c.at || "");
     const seen = new Set(recd.map(key)), missing = inBinders.filter((c) => !seen.has(key(c))).length;
     ok(!missing && recd.length >= inBinders.length && regs.every((r) => r.who && !JSON.stringify(r).includes("@")), "card record: " + recd.length + " cards in " + regs.length + " entries, every binder card in it (" + missing + " missing), no emails");
+    // 📋 the admin master list reads the record in pieces: keys:1 = every entry name, get:[…] = up to 100 entries
+    const K = await fixP({ key: env.SHARED_SECRET, do: "record", keys: 1 }), bad = await fixP({ key: "nope", do: "record", keys: 1 });
+    const G = await fixP({ key: env.SHARED_SECRET, do: "record", get: K.keys.slice(0, 150).concat(["cards:abc"]) });
+    ok(K.ok && K.keys.length === regs.length && !bad.ok && G.ok && G.record.length === Math.min(100, K.keys.length) && G.record.every((r) => r.key && r.cards), "master list: " + K.keys.length + " entry names, read 100 at a time, admin key needed");
   }
   ok(TC_CALLS <= R.length + 2 * 150, "rush: about one Tournament Central number call per pack, plus a few for the 1 of 1 guarantee when 150 people share 5 clubs (" + TC_CALLS + " calls for " + R.length + " packs)");
   ok(ME_CALLS <= 150 + 40, "rush: sign-in checked about once per person (" + ME_CALLS + " checks for 150 people)");

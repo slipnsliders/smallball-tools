@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📋 Card admin page (smallball.club/cards/fixes/): a live text log and a sortable, searchable master list of every Collector Card ever made, with a sheet download.
 - 🚨 **Stream-down alerts for SBSN:** when the Twitch stream drops or On Air freezes, the person running it gets a buzz through SB Alerts, and another when it's back.
 - ⚾ **Lockout League scoreboards in Discord (Tournament Central 4.50):** each series gets one scoreboard post with team chips and a pill for every day. It fills itself in as games finish, shows who's playing live, and one post wraps up all the finals. Newcomers and waiting list posts match.
 - 🃏 The 🃏 Party tab inside SmallBall's 📺 Channel shows the players on the cards again (their pictures were missing).
