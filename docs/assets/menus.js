@@ -82,11 +82,12 @@
       ['🌤', 'Diamond in the Sky', 'Where rookied men play on', 'sky/']]]] },
     'forums/': { label: 'Community', groups: [
       ['Collector Cards', [
+        ['🃏', 'Cards home', 'Start here: packs, binder, trades and more', 'cards/'],
         ['🎁', 'Rip my packs', 'Free Christmas packs and your card binder', 'cards/open/#mine'],
         ['📊', 'Rip Dashboard', "Everyone's latest rips, big pulls and the chase card", 'rips/'],
         ['⭐', 'Grab a free card', 'Up for grabs on SBSN: the first tap gets it', 'grab/'],
         ['🔁', 'Trade cards', 'Swap extras with other owners', 'cards/trade/'],
-        ['🃏', 'All the card sets', 'Champions, great owners, lore and more', 'cards/']]],
+        ['📚', 'All the card sets', 'Champions, great owners, lore and more', 'cards/#sets']]],
       ['Clan HQ', [
         ['🛡️', 'All clans', 'Every clan and the heritage spots', 'clans/'],
         ['🪪', 'My Clan', 'Your clan at a glance', 'clans/me/'],
