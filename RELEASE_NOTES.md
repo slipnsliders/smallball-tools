@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.374.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.374.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.374.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.374.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.375.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.375.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.375.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.375.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.50 |
@@ -121,6 +121,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📸 **Save a picture of a club's tracker (website):** a card with its rating, trips to 10★ and last 7 days, ready for Discord. The card is a scoreboard under the lights.
 - 🔝 **Tracker pages for the top clubs (website):** click any club on At the Top for its star history and trend, how long each rating lasts, its record at each rating, every trip to 10★ and a side-by-side with a rival. Press **This is my team** to keep yours at the top. Stars are now read about every 5 minutes. smallball.club/realstats/#/top
 - 🔝 **At the Top on Real Stats (website):** which clubs are at 10★ or close to it right now, every club's climb over the last 30 days, how long clubs stayed at 10★, and each time one moved in or out. smallball.club/realstats/#/top
+
+## December 24, 2026 (Club Kit 1.375.0: your training week is safe from a stray tap)
+- 🗓 On the ClipBoard's Weekly Schedule, a weekly preset or Clear the week now shows the days you'd lose and asks first. Undo brings your week back.
+- 📈 The Gains and Loss Factory notes in the Deluxe Trainer give you the numbers and leave the call to you.
+- 📬 The Morning Round-Up's training tip now sends you to the ClipBoard by name.
 
 ## December 24, 2026 (Club Kit 1.374.0: the Community Channel is the Rip Dashboard)
 - 🃏 **The Community Channel is the Rip Dashboard** through Sunday night, Dec 27 (midnight Eastern): the newest packs, biggest pulls, free cards and the cards feed fill the page. The game plays small beside it with the chat under it, and on a phone ▶ Watch now is on top.

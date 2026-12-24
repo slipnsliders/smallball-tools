@@ -62,7 +62,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.374.0";   // filled in by the build
+  const KIT_VERSION = "1.375.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4215,6 +4215,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.375.0", d: "Dec 24", k: "small", items: ["🗓 <b>Your training week is safe from a stray tap:</b> on the ClipBoard's Weekly Schedule, a weekly preset or Clear the week now shows the days you'd lose and asks first. Undo brings your week back.", "📈 The Gains and Loss Factory notes in the Deluxe Trainer give you the numbers and leave the call to you."] },
     { v: "1.374.0", d: "Dec 24", k: "small", items: ["🃏 <b>The Community Channel is the Rip Dashboard</b> through Sunday night, Dec 27: the newest packs, biggest pulls, free cards and the cards feed fill the page. The game plays small beside it with the chat under it. On a phone, ▶ Watch now is on top.", "🃏 Ripping your packs, your binder and posting open on smallball.club in a new tab, because that's where your card sign-in works. On Monday the channel is back to normal. Turned 🃏 Card messages off? It never changed for you."] },
     { v: "1.373.0", d: "Dec 24", k: "small", items: ["🎟 <b>Ticket sales and SmallBall's other SB-Server banners are slim too:</b> a sale is one line with a Shop button, and it shares the pill with game alerts. Gifts, notes and other news get their own slim line; tap it to read it all.", "⚾ <b>Slim, Pill or Off</b> covers games and sales now. Messages from the Commish still show in full."] },
     { v: "1.372.0", d: "Dec 24", k: "small", items: ["🃏 <b>The Rip Party has its own chip.</b> Through Sunday night, Dec 27, a gold 🃏 Rip Party chip takes the place of the SBSN LIVE / Watch Together chip and opens the Rip Dashboard: the latest packs, free cards and your own packs to rip. The Community Channel is still in the menus.", "🃏 Turned 🃏 Card messages off? You keep the usual chip. On Monday it's back for everybody."] },
@@ -8483,8 +8484,8 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
       const cheap = [0, 1, 2, 3, 4, 5, 6].map((j) => ({ j, a: lvAvg(j) })).sort((a, b) => a.a - b.a), lo = cheap[0], hi = cheap[6];
       const idle = M.filter((x) => !x.sp && x.m.tp >= 30).sort((a, b) => b.m.tp - a.m.tp);
       const tips = [];
-      if (best && best.vs >= 1.1) tips.push("💎 <b>Best value:</b> " + esc(best.m.name) + " turned TP into skill at <b>" + best.vs.toFixed(1) + "×</b> the expected rate. Keep his baseballs where they are.");
-      if (worst && worst.vs <= 0.8 && worst !== best) tips.push("🔎 <b>Under expected:</b> " + esc(worst.m.name) + " at <b>" + worst.vs.toFixed(1) + "×</b>. Check his mood (" + worst.m.mood + ") and whether his baseballs sit on skills that are already high.");
+      if (best && best.vs >= 1.1) tips.push("💎 <b>Best value:</b> " + esc(best.m.name) + " turned TP into skill at <b>" + best.vs.toFixed(1) + "×</b> the expected rate, the best on the club.");
+      if (worst && worst.vs <= 0.8 && worst !== best) tips.push("🔎 <b>Under expected:</b> " + esc(worst.m.name) + " at <b>" + worst.vs.toFixed(1) + "×</b> the expected rate. His mood is " + worst.m.mood + ". Skills that are already high grow slower.");
       tips.push("💰 <b>Cheapest skill to grow:</b> " + FX_SH[lo.j] + " (club average " + lo.a + ", ~" + FX_RATE(lo.a) + " per 100 TP). Dearest: " + FX_SH[hi.j] + " (average " + hi.a + ", ~" + FX_RATE(hi.a) + ").");
       if (idle.length) tips.push("💤 <b>TP sitting idle:</b> " + idle.slice(0, 4).map((x) => esc(x.m.name) + " (" + x.m.tp + ")").join(", ") + ". That TP buys skill only when he trains.");
       const bySk = [0, 1, 2, 3, 4, 5, 6].map((j) => ({ j, g: sum(M.map((x) => x.g[j])), a: lvAvg(j) })), smx = Math.max(1, ...bySk.map((x) => x.g));
@@ -8506,7 +8507,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
       else tips.push("⏱ <b>Short range:</b> losses build over hours and days, so the daily leak rate shows from 24 h up.");
       if (top.l) tips.push("🎯 <b>Biggest leak:</b> " + FX_SH[top.j] + " −" + top.l + " across " + top.n + " m" + (top.n === 1 ? "an" : "en") + ".");
       const fix = rows.map((x) => { const j = x.l.indexOf(Math.max(...x.l)), S = x.m.sched || {}; return { x, j, has: (+S[FX_STN[j]] || 0) > 0 }; }).filter((f) => !f.has).slice(0, 4);
-      if (fix.length) tips.push("🧰 <b>Stop the bleeding:</b> " + fix.map((f) => esc(f.x.m.name) + " → " + FX_SH[f.j]).join(", ") + ". None of them has a ⚾ on that skill.");
+      if (fix.length) tips.push("🧰 <b>Losing it with no ⚾ on it:</b> " + fix.map((f) => esc(f.x.m.name) + " → " + FX_SH[f.j]).join(", ") + ". What do you want to do?");
       tips.push("⚖️ <b>Net:</b> +" + Gs + " gained, −" + Ls + " lost = <b>" + sgn(Gs - Ls) + "</b>.");
     }
     const men = rows.length ? '<div class="fx-rows"><div class="fx-r fx-l fx-h"><span>Man</span><span>Skill lost</span><span>Lost</span><span>Worst skill</span><span title="Skill gained minus skill lost in this range">Net</span></div>' +
@@ -8995,7 +8996,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
   // (its global .nm pill is what turned the station names into dark pills) nor the kit's own rules can reach it, and
   // nothing in here can leak out. Every class is "atc-…" so nothing collides with the native DT's dt-* names either.
   // Everything the ClipBoard shows is styled explicitly below, light colour scheme, system font fallbacks only.
-  const CB = { team: 0, sheet: "plan", planId: "", pid: "", per: "last", sess: -1, msg: "", toast: "", saveAs: false, delAsk: "", startAsk: false, menu: false, weak: null, gen: {}, scope: "me", ask: null, panel: "", help: "", preEd: "", preDel: "", roleDel: "", notes: false };
+  const CB = { team: 0, sheet: "plan", planId: "", pid: "", per: "last", sess: -1, msg: "", toast: "", saveAs: false, delAsk: "", startAsk: false, menu: false, weak: null, gen: {}, scope: "me", ask: null, panel: "", help: "", preEd: "", preDel: "", roleDel: "", notes: false, wkAsk: null, wkUndo: null };
   const CB_BALLSVG = '<svg class="atc-bi" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.6" fill="#fff" stroke="#b8b0a2"></circle><path d="M5.4 3.4c2.4 2 2.8 5 1.7 8-.7 1.9-1.9 3.4-3.4 4.3M14.6 3.4c-2.4 2-2.8 5-1.7 8 .7 1.9 1.9 3.4 3.4 4.3" fill="none" stroke="#d2232a" stroke-width="1.2" stroke-dasharray="1.5 1.1"></path></svg>';
   const CB_SCRATCH = "_";   // the blank sheet: a day with no plan chosen and nothing on the schedule (never saved by itself)
   function cbCss() {
@@ -9637,7 +9638,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     return '<div class="atc-nav"><div class="atc-who"><div class="atc-title">Weekly Schedule</div><div class="atc-sub">' + esc(nameOfClub(team) || "Club " + team) + "</div></div></div>" +
       "<h2>This week</h2><p>" + today + "</p>" +
       '<div class="atc-wrap"><table class="atc-st atc-days"><tbody><tr><th>Day</th><th class="atc-l">Plan</th><th></th></tr>' + rows + "</tbody></table></div>" +
-      '<div class="atc-row"><select data-cbweekp aria-label="Weekly presets: fill the whole week"><option value="">Weekly presets…</option>' + PW_WEEKS.map(([k, l]) => '<option value="' + k + '">' + esc(l) + "</option>").join("") + '</select><button type="button" class="atc-btn atc-sm" data-cbweek="clear">Clear the week</button></div>' +
+      '<div class="atc-row"><select data-cbweekp aria-label="Weekly presets: fill the whole week"><option value="">Weekly presets…</option>' + PW_WEEKS.map(([k, l]) => '<option value="' + k + '">' + esc(l) + "</option>").join("") + '</select><button type="button" class="atc-btn atc-sm" data-cbweek="clear">Clear the week</button></div>' + cbWeekNote(team, C) +
       '<p class="atc-small" style="margin-top:6px">Each day takes a Training Preset (the whole team, worked out that day: Fix weak spots from each man\'s skills that day) or one of your Saved Team Plans. Picking another plan up top changes today only, never the week.</p>' +
       "<h2>Saved team plans</h2>" + (C.plans.length ? '<div class="atc-wrap"><table class="atc-st atc-plans"><tbody><tr><th class="atc-l">Plan</th><th class="atc-l">On</th><th></th></tr>' + plans + "</tbody></table></div>" : "<p>None yet. You only need one when the team should train differently from a preset (say, everyone Hitting except the pitcher): set it up on the Training Plan sheet and press Save team plan.</p>") +
       '<div class="atc-row"><button type="button" class="atc-btn atc-sm" data-cb="new">New team plan</button></div>';
@@ -9765,6 +9766,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     if (t.classList && t.classList.contains("atc-shade")) { cbClose(); return; }
     if (CB.menu && !t.closest(".atc-menu") && !t.closest('[data-cb="menu"]')) { CB.menu = false; cbDraw(); if (!t.closest("button,select,input,textarea,a,summary,[data-cbman]")) return; }
     const C = cbClub(team), R = cbRoster(team), pids = R.map((p) => String(p.player_id)), id = cbPlanId(C);
+    if (CB.wkAsk && !t.closest("[data-cbwk]") && t.closest("button")) CB.wkAsk = null;   // you went on to something else: that's a no
     const sh = t.closest("[data-cbsheet]"); if (sh) { CB.sheet = sh.dataset.cbsheet; CB.msg = ""; CB.toast = ""; CB.menu = false; CB.top = true; cbDraw(); return; }
     const man = t.closest("[data-cbman]"); if (man) { cbGo(R, man.dataset.cbman); if (man.closest(".atc-ov")) CB.over = true; cbDraw(); return; }
     const stp = t.closest("[data-cbstep]"); if (stp) { const i = R.findIndex((p) => String(p.player_id) === CB.pid), j = i + +stp.dataset.cbstep; if (R[j]) cbGo(R, String(R[j].player_id)); cbDraw(); return; }
@@ -9772,7 +9774,8 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     const pr = t.closest("[data-cbper]"); if (pr) { CB.per = pr.dataset.cbper; CB.sess = -1; cbDraw(); return; }
     const inc = t.closest("[data-cbi]"), dec = t.closest("[data-cbd]");
     if (inc || dec) { cbEditMan(team, inc ? { kind: "inc", id: inc.dataset.cbi } : { kind: "dec", id: dec.dataset.cbd }); CB.toast = ""; cbDraw(); return; }
-    const wk = t.closest("[data-cbweek]"); if (wk) { cbWeekPreset(team, wk.dataset.cbweek); cbDraw(); return; }
+    const wq = t.closest("[data-cbwk]"); if (wq) { const q = wq.dataset.cbwk, A = CB.wkAsk; CB.wkAsk = null; if (q === "yes" && A && A.team === team) cbWeekPreset(team, A.key, true); else if (q === "undo") cbWeekUndo(team); cbDraw(); return; }
+    const wk = t.closest("[data-cbweek]"); if (wk) { cbWeekPreset(team, wk.dataset.cbweek); cbDraw(); cbWeekSee(); return; }
     const op = t.closest("[data-cbopen]"); if (op) { cbPick(team, op.dataset.cbopen); CB.sheet = "plan"; CB.top = true; cbDraw(); return; }
     const du = t.closest("[data-cbdup]"); if (du) { const src = cbShown(C, du.dataset.cbdup); if (src) { const p = Object.assign(JSON.parse(JSON.stringify(src)), { id: cbNewId(), name: (src.name + " copy").slice(0, 40), from: "new", at: Date.now() }); C.plans.push(p); cbPut(team, C); CB.msg = "Copied “" + esc(src.name) + "”" + (cbDirty(C, src.id) ? " (with its unsaved changes)" : "") + "."; } cbDraw(); return; }
     const dl = t.closest("[data-cbdel]"); if (dl) { CB.delAsk = dl.dataset.cbdel; cbDraw(); return; }
@@ -9866,24 +9869,40 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     if (t.matches("[data-cbpname]")) { const nm = t.value.trim().slice(0, 40), pk = t.dataset.cbpname; if (nm) cbPrePut((c) => { const u = (c.custom || []).find((x) => x.k === pk); if (u) u.name = nm; }); cbDraw(); return; }
     if (t.matches("[data-cbplan]")) { cbPick(team, t.value); CB.msg = ""; cbDraw(); return; }
     if (t.matches("[data-cbrename]")) { const nm = t.value.trim().slice(0, 40), pid = t.dataset.cbrename, i = C.plans.findIndex((p) => p.id === pid); if (nm && i >= 0) { C.plans[i].name = nm; if (C.drafts[pid]) C.drafts[pid].name = nm; cbPut(team, C); } cbDraw(); return; }
-    if (t.matches("[data-cbday]")) { if (t.value) C.week[t.dataset.cbday] = t.value; else delete C.week[t.dataset.cbday];
+    if (t.matches("[data-cbday]")) { CB.wkAsk = null; if (t.value) C.week[t.dataset.cbday] = t.value; else delete C.week[t.dataset.cbday];
       if (+t.dataset.cbday === cbNow().dow) { C.pick = null; CB.planId = ""; }   // changing today's day of the week is today's choice too
       cbPut(team, C); cbDraw(); return; }
-    if (t.matches("[data-cbweekp]")) { if (t.value) cbWeekPreset(team, t.value); cbDraw(); return; }
+    if (t.matches("[data-cbweekp]")) { if (t.value) cbWeekPreset(team, t.value); cbDraw(); cbWeekSee(); return; }
     if (t.matches("[data-cbfocus]")) { cbTplan(team, CB.pid, (x) => { const f = new Set(x.focus || []); t.checked ? f.add(t.dataset.cbfocus) : f.delete(t.dataset.cbfocus); x.focus = SKL.map(([k]) => k).filter((k) => f.has(k)); if (x.focus.length && !x.since) x.since = todayKey(); }); cbDraw(); return; }
     if (t.matches("[data-cbbud]")) { cbTplan(team, CB.pid, (x) => { const B = x.budget || {}, v = Math.round(+t.value || 0); if (v > 0) B[t.dataset.cbbud] = v; else delete B[t.dataset.cbbud]; x.budget = B; if (!x.since) x.since = todayKey(); }); cbDraw(); return; }
     if (t.matches("[data-cbnote]")) { cbTplan(team, CB.pid, (x) => { x.note = t.value.trim(); }); return; }
     if (t.matches("[data-cbclubnote]")) { cbTplan(team, "_club", (x) => { x.note = t.value.trim(); }); return; }
     if (t.matches("[data-cblogloc]")) { try { localStorage.setItem(CB_LOG, t.value); } catch (_) {} cbLogApply(); atRedraw(); cbDraw(); }
   }
-  function cbWeekPreset(team, key) {
-    const C = cbClub(team);
-    if (key === "clear") { C.week = {}; cbPut(team, C); CB.msg = ""; return; }
-    const W = PW_WEEKS.find((x) => x[0] === key); if (!W) return;
+  // Your own week is never wiped by one tap: a week with days set asks first (CB.wkAsk), and what was there can come
+  // back (CB.wkUndo) until a day is changed some other way.
+  const cbWeekDays = (C) => [1, 2, 3, 4, 5, 6, 0].map((d) => { const id = String((C.week || {})[d] ?? ""), p = id ? (id.startsWith("preset:") ? SBXCB.presetOf(id.slice(7)) : C.plans.find((x) => x.id === id)) : null; return p ? [d, p.name] : null; }).filter(Boolean);
+  const cbWeekKey = (w) => JSON.stringify([0, 1, 2, 3, 4, 5, 6].map((d) => String((w || {})[d] ?? "")));
+  function cbWeekPreset(team, key, yes) {
+    const C = cbClub(team), W = PW_WEEKS.find((x) => x[0] === key), next = {}; if (!W && key !== "clear") return;
     // Each day gets the Training Preset itself (worked out on the day), never a frozen copy of its balls.
-    C.week = {};
-    for (const [day, k] of Object.entries(W[2])) if (SBXCB.presetOf(k)) C.week[day] = "preset:" + k;
-    cbPut(team, C); CB.msg = "The week is filled in with " + esc(W[1]) + ".";
+    if (W) for (const [day, k] of Object.entries(W[2])) if (SBXCB.presetOf(k)) next[day] = "preset:" + k;
+    CB.wkAsk = null; CB.msg = ""; if (cbWeekKey(next) === cbWeekKey(C.week)) return;
+    if (!yes && cbWeekDays(C).length) { CB.wkAsk = { team, key }; return; }
+    CB.wkUndo = { team, was: C.week || {}, now: cbWeekKey(next), t: W ? "The week is filled in with " + esc(W[1]) + "." : "The week is empty." };
+    C.week = next; cbPut(team, C);
+  }
+  function cbWeekUndo(team) {
+    const U = CB.wkUndo, C = cbClub(team); CB.wkUndo = null; if (!U || U.team !== team || cbWeekKey(C.week) !== U.now) return;
+    C.week = U.was; for (const d of Object.keys(C.week)) { const id = String(C.week[d]); if (id.startsWith("preset:") ? !SBXCB.presetOf(id.slice(7)) : !C.plans.some((p) => p.id === id)) delete C.week[d]; }
+    cbPut(team, C); CB.msg = "Your week is back the way it was.";
+  }
+  function cbWeekSee() { const sr = cbSR(), b = sr && sr.querySelector("[data-cbwk]"); if (b) b.closest(".atc-note").scrollIntoView({ block: "center" }); }
+  function cbWeekNote(team, C) {
+    const A = CB.wkAsk, U = CB.wkUndo, b = (k, t, c) => '<button type="button" class="atc-btn atc-sm' + (c || "") + '" data-cbwk="' + k + '">' + t + "</button>", box = (cls, role, t, bs) => '<div class="atc-note' + cls + '" role="' + role + '" aria-label="Your week">' + t + ' <span class="atc-flex" style="margin-top:6px">' + bs + "</span></div>";
+    if (A && A.team === team) { const set = cbWeekDays(C), W = PW_WEEKS.find((x) => x[0] === A.key), many = set.length > 1;
+      return box(" atc-warn", "alertdialog", "<b>" + (W ? esc(W[1]) + " replaces" : "This clears") + " the " + (many ? set.length + " days" : "day") + " you set:</b> " + set.map(([d, n]) => CB_DAYS[d].slice(0, 3) + " " + esc(n)).join(", ") + ".", b("no", "Keep my week", " atc-blue") + b("yes", W ? "Replace it" : "Clear it")); }
+    return U && U.team === team && U.now === cbWeekKey(C.week) ? box("", "status", U.t, b("undo", "Undo")) : "";
   }
   // 📜 Training log location: the club page's log button and view follow the setting; the history is kept either way.
   function cbLogApply() {
