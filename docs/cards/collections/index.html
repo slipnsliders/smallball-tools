@@ -10,7 +10,7 @@
 <meta name="claude:search" content="SmallBall.club Collector Cards collections: progress on your team set, every set checklist, which cards you have, which are missing, and the cards you want.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@400;500;700&family=Archivo:wdth,wght@100..125,800..900&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../card-view.css?v=10">
+<link rel="stylesheet" href="../card-view.css?v=11">
 <style>
 /* 🎯 The collections page (Benton, Dec 24: "Make the goal to complete sets and collections. Organize our current setup to fit that and let
    people track what they wanna collect/have collected"). What each collection is and how it's counted: ../collect.mjs.
@@ -65,11 +65,11 @@ footer{color:#a99de0;font-size:14px;padding:20px 0 40px;max-width:80ch}
 <main class="wrap" id="main"><p>Counting your cards…</p></main>
 <div id="toast" role="status" hidden></div>
 <script type="module">
-import { esc, cardHtml, smoothIn, RANK, PRETTY, VARS } from "../card-view.mjs?v=15";
+import { esc, cardHtml, smoothIn, RANK, PRETTY, VARS } from "../card-view.mjs?v=16";
 import { moves, withTrades } from "../trades.mjs?v=4";
-import { build, top, follow, goalClubs, clubsIndex } from "../collect.mjs?v=1";
-import { openWant, fromSet, wants, syncWants, wantBtn } from "../want.mjs?v=4";
-import { openCard } from "../card-page.mjs?v=7";
+import { build, top, follow, goalClubs, clubsIndex } from "../collect.mjs?v=2";
+import { openWant, fromSet, wants, syncWants, wantBtn } from "../want.mjs?v=5";
+import { openCard } from "../card-page.mjs?v=8";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], main = $("#main");
 const API = "https://smallball-bot.bamafan425.workers.dev", KEY = "sbx-alerts-me", OFF = "Couldn't reach SmallBall.club. Try again in a minute.";
 let ME = null; try { ME = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (_) {}

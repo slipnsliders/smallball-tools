@@ -150,7 +150,7 @@
 .tph-man{height:150px;image-rendering:pixelated;filter:brightness(0) opacity(.45)}.tph-q{font:900 64px Archivo,sans-serif;color:rgba(255,255,255,.25);margin:-110px 0 40px}
 .tph-t{font:900 19px Archivo,sans-serif;color:#ffe066;text-transform:uppercase}.tph-s{font-size:12.5px;color:#d9d0ff;line-height:1.35}.tph-pill{background:#ffe066;color:#1a1030;border-radius:999px;padding:3px 10px;font:800 11px Inter,sans-serif}
 .tph-ft{position:absolute;bottom:10px;left:10px;right:10px;font-size:9px;color:#b9aee8}
-.cc-tl{position:absolute;left:8px;right:8px;bottom:118px;z-index:3;background:rgba(19,42,82,.92);border:1.5px solid #ffe066;color:#fff;border-radius:8px;padding:4px 8px;font:800 11px/1.25 Inter,sans-serif;text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.45)}
+.cc-tl{position:absolute;left:8px;right:8px;bottom:118px;z-index:3;background:rgba(19,42,82,.92);border:1.5px solid #ffe066;color:#fff;border-radius:8px;padding:4px 8px;font:800 11px/1.25 Inter,sans-serif;text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.45)}.cc-tl small{display:block;font:700 10px/1.2 Inter,sans-serif;color:#ffe066}
 /* 🏆 Golden Deluxe Trainer (Benton, Dec 23) */
 .cc.gift.dt{background:linear-gradient(135deg,#fff6c8,#c8901c 30%,#fff3b0 50%,#a06a00 70%,#ffe066);background-size:300% 300%;animation:holo 5s linear infinite;box-shadow:0 0 36px rgba(255,214,90,.75),0 14px 34px rgba(0,0,0,.55)}
 .dt-in{position:relative;z-index:1;box-sizing:border-box;width:100%;height:100%;border-radius:10px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#5a3a00,#1e1200 78%);color:#fff;display:flex;flex-direction:column;align-items:center;text-align:center;font-family:Inter,sans-serif}
