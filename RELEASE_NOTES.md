@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎁 **The Rip page opens on your packs**: signed in, your waiting packs fill the screen, big and ready to tap (or the time of the next one). Signed out, a spread of wrapped packs and the sign-in right there. Previewing any club's pack moved to "Just looking?" under it.
+- 🎒 **Hill item cards and trading**: a Hill item card can be traded once its item is in your Hill bag. Until then the card's page takes you to where you put it there.
+- ⛰ **Hill packs are Hill cards now**: a Hill reign, a Hill record, a Hill classic, a Hill King, 3 of your Hill club's men and one 🎒 **Hill item card** that is a real Hill item: put it in your Hill bag once from the Rip page and the card stays as a keepsake. Anyone who already ripped a Hill pack gets one fresh one.
 - ✅ After each pack: one tidy box with your best pull, "saved to your binder", and one button for what's next (your next pack, Legends, Drama Gift, a free card to grab…).
 - 🥧 **Parents set the pie** (smallball.club/hit/, Grown-ups screen): how much each try eats, how big a pie is, when it refills and what a Derby try costs. Unlimited pie asks "Are you sure?", is for one player, and turns itself off at 5 AM. The game suggests a stretch break every 20 minutes. Forgot your PIN? Answer a grown-up question and make a new one; players and best scores stay.
 - 🎙 **Brock and Sam cheer on your pulls (website):** flip a good card and somebody from the SBSN booth pops up beside it. A 1 of 1 or a prize gets both of them. They show up on big pulls on the Rip Dashboard too. No sound, and a switch turns them off.
@@ -22,6 +25,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🏆 Legends packs are now a mix of SmallBall legends (title teams from 3 clubs, a Great Owner, a Classic Legend, Lore, a Classic Game, a Booth card) instead of one club. Anyone who opened the old one-club pack gets one fresh Legends pack.
 - ✂️ Rip page: the Christmas packs box is one short line now, with the rules behind "How it works".
 - 🧵 **The Unofficial Timeline of SmallBall (website):** the Lore page is now one long timeline from 1999 to today, in six eras, with every story pinned to it. The people and the words (slang, jokes, ballparks, the Commish) have their own pages. Old Lore links still work. smallball.club/timeline/
+- 🧵 **The timeline is a ballpark now (website):** six eras, six parks with a crowd, a wall and grass, a SmallBall picture for every moment, a scoreboard of the years, and a runner who runs the base path as you scroll. smallball.club/timeline/
 - 🧵 **Add to the timeline (website):** drop in a picture, a saved forum page, a PDF, a Word file or a video, or just type a memory. Claude reads each file and works out what it is and when it's from. Someone checks everything before it shows, and people who send a lot can become the ones who check. smallball.club/lore/add/
 - 🧒 **Kinder to little kids** (smallball.club/hit/ and /gift/): at T-Ball any touch throws or swings, the game waits when nobody is there and keeps the pie, the present asks how old they are, the Grown-ups screen asks a times table before the first PIN, and on Christmas Day a finished pie is replaced right away.
 - ⚽ The Christmas present (smallball.club/gift/) has soccer from the SmallBall Derby inside too, and grown-ups can turn the Derby on or off on their screen.
