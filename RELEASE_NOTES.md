@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.362.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.362.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.362.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.362.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.362.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.362.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.362.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.362.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.50 |
@@ -71,6 +71,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📸 **Save a picture of a club's tracker (website):** a card with its rating, trips to 10★ and last 7 days, ready for Discord. The card is a scoreboard under the lights.
 - 🔝 **Tracker pages for the top clubs (website):** click any club on At the Top for its star history and trend, how long each rating lasts, its record at each rating, every trip to 10★ and a side-by-side with a rival. Press **This is my team** to keep yours at the top. Stars are now read about every 5 minutes. smallball.club/realstats/#/top
 - 🔝 **At the Top on Real Stats (website):** which clubs are at 10★ or close to it right now, every club's climb over the last 30 days, how long clubs stayed at 10★, and each time one moved in or out. smallball.club/realstats/#/top
+
+## December 24, 2026 (Club Kit 1.362.1: The Christmas Rip Party is ON!)
+- 🎄 The kit's rip party pop-up now says "The Christmas Rip Party is ON!"
+- 📺 **Watch the rip party (website):** a big button at the top of smallball.club/grab takes you straight to the stream.
 
 ## December 24, 2026 (Club Kit 1.362.0: choose your rip party packs, and Up for grabs)
 - 🎄 **Rip party packs, your pick:** the kit's rip party pop-up says the new rule. You choose each of your 5 free Christmas packs: your own team, a rival's team or a mix. Rival and mix packs also bring men you're still missing.
