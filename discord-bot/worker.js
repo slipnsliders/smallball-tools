@@ -2333,7 +2333,7 @@ async function cardsTurninPack(env, kv, who, tin, at, retired) {
 // 1 gold, 2 refractors or Hot Dogs, 1 gold special (Lore, Booth, Great Owners, classics). Named men from 6★ and up clubs that played this week.
 // No gift cards, 1 of 1s, HAWT DOGs or Christmas Stars. They sit with the sbsn-live relay (/grabs) until somebody wins them; same id = same cards.
 // dog = one 🌧 Hot Dog Shower card (SB-HS), the gift for buying a Hawt dog on the stream during the party.
-async function cardsGrabPack(env, kv, id, n, dog) {
+async function cardsGrabPack(env, kv, id, n, dog, chase) {
   const kG = 'cards:grab:' + id, had = await kv.get(kG); if (had) return JSON.parse(had);
   const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296, shuf = (a) => a.map((x) => [rnd(), x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]), at = Date.now(), iso = new Date(at).toISOString();
   const S = await getJson('cards/sets.json'), sets = (S && S.sets) || [], find = (k) => sets.find((s) => s.id === k) || { cards: [] };
@@ -2343,7 +2343,7 @@ async function cardsGrabPack(env, kv, id, n, dog) {
   else {
     const OP = await getJson('cards/opponents.json'), gold = [];
     for (const k of ['lore', 'booth', 'owners', 'classic', 'classics']) { const s = find(k), g = s.cards.filter((c) => c.rare === 'gold' && c.no !== 'SB-HS'); if (g.length) gold.push([s.name, g]); }
-    const want = shuf(['holo', 'holo', 'gold', 'ref', 'ref', 'leg']).slice(0, n).map((x) => (x === 'ref' && rnd() < 0.5 ? 'dog' : x)), I = await getJson('cards/packs/' + CARDS_SEASON + '/index.json'), star = new Map(((I && I.c) || []).map((c) => [String(c[0]), Number(c[2]) || 0]));
+    const want = (chase ? [rnd() < 0.7 ? 'gold' : 'leg'] : []).concat(shuf(['holo', 'holo', 'holo', 'ref', 'ref', 'leg'])).slice(0, n).map((x) => (x === 'ref' && rnd() < 0.5 ? 'dog' : x)), I = await getJson('cards/packs/' + CARDS_SEASON + '/index.json'), star = new Map(((I && I.c) || []).map((c) => [String(c[0]), Number(c[2]) || 0]));
     const act = shuf(((OP && OP.act) || []).map(String)), clubs = act.filter((c) => !((star.get(c) || 0) >= 6)).concat(act.filter((c) => star.get(c) >= 6));   // taken from the end: 6★ and up first
     for (const w of want) {
       if (w === 'leg' && gold.length) { const [name, g] = gold[Math.floor(rnd() * gold.length)]; pack.push(L(g[Math.floor(rnd() * g.length)], name)); continue; }
@@ -2398,9 +2398,9 @@ async function cardsTradeRoute(req, env) {
     if (!pack) return out({ ok: false, error: 'Couldn\'t make the pack. Try again in a minute.' }, 503);
     return out({ ok: true, pack });
   }
-  if (o.do === 'grab') {   // 🎁 cards for the relay's Up for grabs packs, or one Hot Dog Shower gift (same id → same cards)
+  if (o.do === 'grab') {   // 🎁 cards for the relay's Up for grabs packs (chase = the first one is the chase card: Gold /50 or a gold special), or one Hot Dog Shower gift (same id → same cards)
     const kv = clanKV(env), id = String(o.id || '').replace(/[^\w-]/g, '').slice(0, 40); if (!kv || !id) return out({ ok: false }, 400);
-    const cards = await cardsGrabPack(env, kv, id, Math.max(1, Math.min(6, Number(o.n) || 6)), !!o.dog); return out(cards ? { ok: true, cards } : { ok: false, error: 'Couldn\'t make the pack.' }, cards ? 200 : 503);
+    const cards = await cardsGrabPack(env, kv, id, Math.max(1, Math.min(6, Number(o.n) || 6)), !!o.dog, !!o.chase); return out(cards ? { ok: true, cards } : { ok: false, error: 'Couldn\'t make the pack.' }, cards ? 200 : 503);
   }
   if (o.do === 'log') {
     const kv = clanKV(env); if (!kv) return out({ ok: false }, 503);
