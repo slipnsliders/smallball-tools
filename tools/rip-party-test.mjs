@@ -13,6 +13,7 @@ const KV = { get: async (k) => kv[k] ?? null, put: async (k, v) => { kv[k] = v; 
 globalThis.fetch = async (u, o) => { u = String(u);
   if (u.includes("gql.twitch.tv")) return Response.json({ data: { user: { followers: { totalCount: 1 }, stream: live ? { id: "1", type: "live", viewersCount: 3, title: "x", createdAt: "2026-12-24T22:00:00Z" } : null } } });
   if (u.includes("discord.com")) { posts.push(JSON.parse(o.body)); return new Response("{}", { status: discord }); }
+  if (u.endsWith("/realstats/owners.json")) return Response.json({ c: { 189501: { o: "RGB" } } }); if (u.endsWith("/cards/packs/486/555.json")) return Response.json({ club: { t: 555, n: "Fresh Club" } }); if (!o || !o.body) return new Response("", { status: 404 });
   const b = JSON.parse(o.body), n = String(b.email).split("@")[0]; return Response.json(b.k === "signkey-" + n ? { ok: true, email: b.email, clubs: ["1008"] } : { ok: false, error: "no" }); };
 globalThis.caches = { default: { match: async () => null, put: async () => {} } };
 const benv = { CLANS: KV, TOURNEY_URL: "https://tc.test/", SHARED_SECRET: "s", BOT_TOKEN: "t", LOGO_CHANNEL: "9" }, objs = {}, env = { SBSN_KEY: "sk" };
@@ -52,6 +53,10 @@ await call({ do: "vote", v: "viewer1", id: r.vote.opts[1].id }); await call({ do
 // gift cards that aren't Santa Small carry g (dt, park, lefty): each has its own count and none of them is a Santa
 { const G = mk(401, 12, {}); [["dt", "dtNo"], ["park", "parkNo"], ["lefty", "leftyNo"]].forEach(([g, k], i) => Object.assign(G[i], { kind: "gift", g, [k]: 1, n: g })); save("eve", G); const t0 = r.tot; await call({ do: "pull", b: id.eve, cards: G.map(tradeId) }); const f = await feed();
   ok(f.tot.santa === t0.santa && f.tot.packs === t0.packs + 1 && ["dt", "park", "lefty"].every((g) => f.tot.gifts[g] === 1), "the other gift cards never count as Santas"); ok(f.big[0] && f.big[0].card.g === "dt", "the golden card leads the big pulls"); }
+// 🏷 no name picked: the owner name of the club whose own packs they opened, else that club's name
+{ const own = (b, club, from) => { const c = mk(from, 12).map((x) => ({ ...x, club })); kv["cards:" + b] = JSON.stringify({ cards: c, kept: {}, xmas: { [club.t + "~2"]: 5 }, reg0: 1 }); return c; }, put = (b, c) => call({ do: "pull", b, cards: c.map(tradeId), src: "xmas" }), nm = async (b) => { const m = await call(null, "/rips?n=60"), x = m.packs.find((p) => p.b === b); return x && x.who; };
+  await put("d00000000001", own("d00000000001", { t: 189501, n: "The Sandlot Bully" }, 501)); await put("d00000000002", own("d00000000002", { t: 777, n: "No Owner Club" }, 521)); T += 15000; const g = await feed(); ok(g.packs.some((p) => p.who === "RGB") && await nm("d00000000001") === "RGB", "no name picked: their owner name on SmallBall"); ok(await nm("d00000000002") === "No Owner Club", "no owner name either: their club's name");
+  const rn = async (b, c) => (await (await env.LIVE.get("rips").fetch("https://relay/ripname?b=" + b + (c ? "&c=" + c : ""))).json()).name; ok(await rn("d00000000003") === "" && await rn("d00000000003", "555") === "Fresh Club", "no cards yet: the club they claim as"); await objs.rips.ctx.storage.put("s:d00000000001", { off: true }); ok(await rn("d00000000001") === "" && await nm("d00000000001") === undefined, "pulls turned off: no name given out"); await objs.rips.ctx.storage.delete("s:d00000000001"); }
 // 🚨 the heads-up
 const tick = async (oa) => { T += 120000; if (oa) await call({ key: "sk", state: { live: true } }, "/state"); await RELAY.scheduled({}, env, { waitUntil: (p) => tick.p = p }); await tick.p; };
 await tick(1); ok(!posts.length, "all well: no heads-up");
