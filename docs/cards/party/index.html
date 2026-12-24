@@ -128,7 +128,7 @@ function put(k, x, html) {
 const can = { sale: () => giftsOpen() && saleOn(), tops: () => R.packs.length >= 3, market: () => T && !T.off && T.up.length >= 3, deals: () => T && T.done.length > 0 && T.done[0].give.length && T.done[0].get.length && now() - T.done[0].at < 6 * 36e5, how: () => true, chase: () => true, total: () => R.tot && R.tot.packs > 2, vote: () => R.vote && R.vote.opts.length >= 2, pack: () => R.packs.length > 0, gifts: () => G && (giftsOpen() || G.length > 0), soon: () => false && now() < PARTY.open && !DEMO };
 // 🎬 the extra cutaways and promos (promo.mjs). Loaded on their own: if that file ever fails, the board carries on without them
 let XT = null, xTurn = true, solid = 0;
-import("./promo.mjs?v=1").then((m) => { XT = m.extras({ esc, card, head, conf: CONF, now, PARTY, SALE, demo: DEMO, still: Q.has("scene"), rev: Q.has("rev"), tot: () => R && R.tot, packs: () => (R ? R.packs : []), up: () => (T && !T.off ? T.up : []), givers: () => givers(G || []), giftsOpen }); }).catch((e) => console.error(e));
+import("./promo.mjs?v=2").then((m) => { XT = m.extras({ esc, card, head, conf: CONF, now, PARTY, SALE, demo: DEMO, still: Q.has("scene"), rev: Q.has("rev"), tot: () => R && R.tot, packs: () => (R ? R.packs : []), up: () => (T && !T.off ? T.up : []), givers: () => givers(G || []), giftsOpen }); }).catch((e) => console.error(e));
 const extra = (t, x) => { put(x.k, null, x.h); XT.aired(t); until = t + (x.ms || XT.dur(x.k)); solid = x.ms ? until : 0; tell({ t: "seg", k: x.k }); };
 function next() {
   const t = Date.now(); if (!R) return;

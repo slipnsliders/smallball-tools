@@ -72,7 +72,7 @@
   var top = document.createElement('div'); top.className = 'unoff-top'; top.setAttribute('role', 'note'); top.innerHTML = '<b>UNOFFICIAL</b> <span>Fan site. We are not SmallBall.</span> <a href="https://play.smallball.com/#/shop" target="_blank" rel="noopener"><u>🎟️ </u>Go buy tickets at the <i>OFFICIAL SHOP</i> #GrowTheGame</a>';
   bar.appendChild(nav); bg.appendChild(bar); sh.appendChild(css); sh.appendChild(top); sh.appendChild(seam); sh.appendChild(bg);
   document.body.insertBefore(host, document.body.firstChild);
-  var un = document.createElement('script'); un.src = root + 'assets/disclaimer.js?v=6'; un.defer = true; document.head.appendChild(un);   // the "unofficial fan site" line at the bottom
+  var un = document.createElement('script'); un.src = root + 'assets/disclaimer.js?v=7'; un.defer = true; document.head.appendChild(un);   // the "unofficial fan site" line at the bottom
   var cp = document.createElement('script'); cp.src = root + 'assets/cfb-promo.js?v=4'; cp.defer = true; document.head.appendChild(cp);
   var mi = document.createElement('script'); mi.src = root + 'assets/smallmice.js?v=3'; mi.defer = true; document.head.appendChild(mi);   // 🐭 SmallMice support pop-up
   var rc = document.createElement('script'); rc.src = root + 'assets/sbsn-recaps.js?v=4'; rc.defer = true; document.head.appendChild(rc);   // 📺 Latest from SBSN (bracket + Hill pages)
