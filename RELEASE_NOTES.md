@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.380.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.380.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.380.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.380.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.380.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.380.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.380.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.380.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.50 |
@@ -126,6 +126,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📸 **Save a picture of a club's tracker (website):** a card with its rating, trips to 10★ and last 7 days, ready for Discord. The card is a scoreboard under the lights.
 - 🔝 **Tracker pages for the top clubs (website):** click any club on At the Top for its star history and trend, how long each rating lasts, its record at each rating, every trip to 10★ and a side-by-side with a rival. Press **This is my team** to keep yours at the top. Stars are now read about every 5 minutes. smallball.club/realstats/#/top
 - 🔝 **At the Top on Real Stats (website):** which clubs are at 10★ or close to it right now, every club's climb over the last 30 days, how long clubs stayed at 10★, and each time one moved in or out. smallball.club/realstats/#/top
+
+## December 24, 2026 (Club Kit 1.380.1: behind the scenes)
+- 🧪 Behind the scenes: one link for the ticket test. Nothing changes for you.
 
 ## December 24, 2026 (Club Kit 1.380.0: your own training field)
 - 🖌️ **Every club gets its own field in the Deluxe Trainer**, on computers, iPads and phones: the track, outfield wall and top bar in your club's cap and uniform colors, your logo on the grass and wall, and your club's name along the wall. A club with no logo gets its letters. **Field colors and logo** in ⚙️ DT settings (⚙️ More on phones) has ready-made schemes, your logo's colors and your own two colors. Save it for one club or use it for every club. Plain navy, with the logo and name switched off, is the field as it was.
