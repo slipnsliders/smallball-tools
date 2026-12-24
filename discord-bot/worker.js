@@ -4509,6 +4509,12 @@ async function tourneyPic(env, p, idx) {
     spec = { gold: p.gold || p.big === 'gold' || p.big === 'fire' ? 1 : 0, title: str(p.title, 30), right: str(p.right, 24), chip: str(p.chip, 16), farm: p.farm ? 1 : 0, head: str(p.head, 60), note: str(p.note, 110), win: p.win === 0 ? 0 : -1, rows,
       props: (Array.isArray(p.props) ? p.props : []).slice(0, 6).map((x) => ({ n: str(x && x.n, 40), k: str(x && x.k, 30), o: str(x && x.o, 7) })) };
     svg = async () => kit.D.resultSvg(Object.assign({}, spec, { rows: await withLogos(rows) }));
+  } else if (k === 'league') {   // ⚾ the Lockout League: its series with a pill per day, or clubs joining a team
+    const chip = (t) => { const x = Array.isArray(t) ? t : [], hex = (v, d) => (/^#[0-9a-f]{6}$/i.test(String(v)) ? String(v) : d); return [str(x[0], 4), hex(x[1], '#17213a'), hex(x[2], '#ffffff'), hex(x[3], '#facc15')]; };
+    const team = (q) => ({ t: chip(q && q.t), n: str(q && q.n, 30), r: str(q && q.r, 120), w: Number(q && q.w) || 0 }), sd = (x) => (x === 'a' || x === 'h' ? x : '');
+    const rows = (Array.isArray(p.rows) ? p.rows : []).slice(0, 8).map((r) => (r && r.a && r.h ? { a: team(r.a), h: team(r.h), win: sd(r.win), d: (Array.isArray(r.d) ? r.d : []).slice(0, 4).map((d) => ({ k: str(d && d.k, 4), s: sd(d && d.s), v: str(d && d.v, 9) })) } : { who: str(r && r.who, 40), id: str(r && r.id, 12), tag: str(r && r.tag, 12), to: { t: chip(r && r.to && r.to.t), n: str(r && r.to && r.to.n, 30) } }));
+    if (!rows.length) throw new Error('no league rows'); spec = { title: str(p.title, 30), sub: str(p.sub, 40), chip: str(p.chip, 24), tone: str(p.tone, 5), heads: (Array.isArray(p.heads) ? p.heads : []).slice(0, 4).map((x) => str(x, 8)), rows };
+    svg = () => kit.D.leagueSvg(spec);
   } else if (k === 'strip') { spec = { big: str(p.big, 24), small: str(p.small) }; svg = () => kit.D.stripSvg(Object.assign({}, spec, { man: kit.men.sprint })); }
   else throw new Error('no such picture');
   return { url: await artSave(env, Object.assign({ t: k }, spec), svg), clubs: got.map((g) => ({ color: g.color, say: g.say, own: g.own })) };
