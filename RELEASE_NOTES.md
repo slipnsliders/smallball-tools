@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎄 **The Christmas ticket tree is on the cards home and the Rip Dashboard**: see how many tickets owners have given, and tap it to give one. It says thank you once the collection closes (Christmas Day, noon Eastern).
 - 🎯 **My collections** (website, live now): finish your team, finish the sets. smallball.club/cards/collections/ shows every collection with a progress bar, which cards you have, which are missing and how to get them. Tap ☆ on the ones you're collecting and they stay on top, on any device you sign in on. Any club can be a collection, each man shows which looks you have, and the cards you want are saved to your account too. The cards home page shows the one you're closest to finishing, and every pack tells you what it added.
 - 🎭 **Repeats turn into variants** (website, live now): pull a man you already have and he comes in a new look: 📻 Vintage, ⚡ Modern, 🔥 Best Game, 🌧 Worst Game, 📋 Last 5, 💥 Comic Book, 🌙 Night Game or 🏛 Milestones, with his real numbers. Repeats already in your binder change too, the next time you sign in. The first copy of each man stays as it was, and every card keeps its number and its shine.
 - 🎉 **A real finish to every pack**: after the last card, your three best pulls fan out right where the cards were, with a big button for your next pack, plus Show it off, Share in chat and See them in my binder. On phones it used to sit below the screen.

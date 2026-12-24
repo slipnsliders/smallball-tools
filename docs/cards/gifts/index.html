@@ -139,8 +139,8 @@ footer{padding:28px 0 40px;font-size:14px}
   }
   function load() {
     get(0).then(function (v) {
-      var L = (v.log || []).filter(function (t) { return t.at >= GIFT_FROM; }).sort(function (a, b) { return b.at - a.at; });
-      meter(L.filter(function (t) { return t.at >= METER_FROM; }));
+      var L = (v.log || []).filter(function (t) { return t.at >= GIFT_FROM && t.at < GIFT_TO; }).sort(function (a, b) { return b.at - a.at; });
+      meter(L.filter(function (t) { return t.at >= METER_FROM && t.at < GIFT_TO; }));
       $('list').innerHTML = L.length ? L.map(function (t) { return '<div class="tk"><b>🎟 ' + esc(t.label) + '</b><span>from <b>' + esc(t.owner || t.team) + '</b>' + (t.owner && t.team ? ' <span class="sm">' + esc(t.team) + '</span>' : '') + '</span></div>'; }).join('') : 'None yet. Yours could be the first!';
     }).catch(function () { if (/^Count/.test($('mn').textContent)) $('mn').textContent = 'The count could not load just now'; if (!$('list').querySelector('.tk')) $('list').textContent = 'The list could not load just now. Your ticket still counts.'; });
   }

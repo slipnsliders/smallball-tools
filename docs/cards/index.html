@@ -112,8 +112,9 @@ h2{font:24px/1.2 Bungee;color:#ffe066;margin:30px 0 10px;scroll-margin-top:12px}
 .you form{display:flex;flex-wrap:wrap;gap:8px}.you input{flex:1 1 170px;background:#1c1240;border:1.5px solid #6a50d0;border-radius:12px;color:#fff;padding:11px 13px;font:inherit}
 .go{display:inline-block;border:0;border-radius:12px;background:#ffe066;color:#1a1030;font:17px/1.2 Bungee;padding:12px 18px;text-decoration:none;cursor:pointer}.go:hover{background:#fff0a8}.go:disabled{opacity:.6}
 .you .sm{font-size:14px;color:#c9bff5;margin:10px 0 0}.you .bad{color:#ffb3b3;font-weight:700}
-.doors{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0 14px}
+.doors{display:grid;grid-auto-flow:dense;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0 14px}
 .doors:has([data-party-on]:not([hidden])){grid-template-columns:repeat(3,1fr)}
+#sbx-tree{grid-column:1/-1}
 .door{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-content:center;min-height:104px;padding:16px;border-radius:16px;background:#24184a;border:2px solid #4a3a8a;color:#efeaff;text-decoration:none;transition:transform .12s}
 .door:hover{transform:translateY(-2px);border-color:#ffe066}.door i{grid-row:1/3;align-self:center;font:normal 38px/1 system-ui}.door b{font:400 20px/1.1 Bungee;align-self:end}.door>span{font-size:15px;line-height:1.3;color:#cfc6ff;margin-top:4px}
 .door.main{background:#ffe066;border-color:#ffe066;color:#1a1030}.door.main>span{color:#3a2a5c}
@@ -147,6 +148,7 @@ h2{font:24px/1.2 Bungee;color:#ffe066;margin:30px 0 10px;scroll-margin-top:12px}
   <a class="door" href="open/#book"><i>📒</i><b>My binder</b><span id="d-binder">Every card you own</span></a>
   <a class="door goal" href="collections/"><i>🎯</i><b>My collections</b><span id="d-goal">Finish your team, finish the sets. See what you have and what's missing</span></a>
   <a class="door" href="trade/"><i>🔁</i><b>Trade cards</b><span id="d-trade">Swap extras with other owners</span></a>
+  <div id="sbx-tree"></div>
   <a class="door" href="../grab/" data-party-on hidden><i>⭐</i><b>Grab a free card</b><span id="d-grab">The first tap gets it</span></a>
   <a class="door" href="../sbsnlive/?tab=party" data-party-on hidden><i>📺</i><b>Watch the party</b><span>Live rips and SmallBall on SBSN</span></a>
   <a class="door" href="../rips/"><i>📊</i><b>Rip Dashboard</b><span id="d-rips">Everyone's latest rips and big pulls</span></a>
@@ -261,6 +263,7 @@ fetch('sets.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{D=d;document.ge
 </script>
 <script src="../assets/sitebar.js?v=20261224f" defer></script>
 <script src="bar.js?v=3" data-at="home" defer></script>
+<script src="tree.js?v=1" defer></script>
 <dialog id="cfx" aria-labelledby="cfx-h"><h3 id="cfx-h">✏️ Request a change</h3><small id="cfx-card"></small>
 <label for="cfx-what">What's wrong or missing?</label><textarea id="cfx-what" rows="3" maxlength="600" placeholder="Wrong club, wrong name, a title or win we missed…"></textarea>
 <label for="cfx-fix">What should it say? <small>(optional)</small></label><input id="cfx-fix" maxlength="300">
