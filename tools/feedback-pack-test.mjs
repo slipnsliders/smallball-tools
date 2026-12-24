@@ -101,7 +101,7 @@ const snap = async (p, n) => { if (shot) await p.screenshot({ path: shot + n + "
 }
 for (const [v, want, what] of [[null, "", "an older kit: nothing about cards"], [0, "", "card messages hidden: nothing about cards"], [1, "Want a mini pack", "new to cards: one question"], [2, "You earned a mini pack", "already in: no question, straight to the pack"]]) {
   const c = await open(), p = await c.newPage(); await p.goto("https://play.smallball.com/" + (v == null ? "" : "?cards=" + v)); const f = await frame(p); await f.click('[data-ty="idea"]'); const line = await f.isVisible("#pkl"); await fill(f); const t = await says(f); ok(want ? t.includes(want) && line : !t && !line, "kit: " + what, t);
-  if (v === 1) { await snap(p, "kit-ask"); ok(await f.$eval("#ssh", (e) => e.hidden), "kit: one question at a time"); await f.click('[data-pk="no"]'); ok(await p.evaluate(() => got.some((d) => d.do === "cards" && d.on === false)) && !(await f.$eval("#ssh", (e) => e.hidden)), "kit: a no goes to the kit to keep"); }
+  if (v === 1) { await snap(p, "kit-ask"); ok(await f.$eval("#ssh", (e) => e.hidden), "kit: one question at a time"); await f.click('[data-pk="no"]'); ok(await p.waitForFunction(() => got.some((d) => d.do === "cards" && d.on === false), null, { timeout: 5000 }).then(() => true, () => false) && !(await f.$eval("#ssh", (e) => e.hidden)), "kit: a no goes to the kit to keep"); }
   if (v === 2) { await snap(p, "kit-earned"); const [q] = await Promise.all([c.waitForEvent("page"), f.click("#pk a")]); await q.waitForSelector("#box form"); ok(/smallball\.club\/feedback\/pack\//.test(q.url()), "kit: the pick-up page opens in its own tab"); }
   await c.close();
 }
