@@ -156,3 +156,6 @@ h3{font:700 18px/1.2 Barlow,system-ui,sans-serif;margin:18px 0 8px}
 #bpick{display:flex;align-items:center;justify-content:center;gap:6px}#bpick canvas{width:24px;height:24px;flex:none}
 #bpick[hidden]{display:none}
 #bgrid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}#bgrid canvas,#bgrid i{width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;image-rendering:auto;background:repeating-linear-gradient(90deg,#3f8f4c 0 16px,#46994f 16px 32px)}#bgrid i{background:var(--green)}
+/* unlimited pie: are you sure? */
+.sure{margin-top:10px;padding:14px;border:3px solid var(--gold);border-radius:14px}.sure b{font-size:20px}.sure p{margin:6px 0 12px}.sure button{margin:0 6px 6px 0}
+#rest span{display:block}
