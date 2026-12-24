@@ -5,7 +5,7 @@ const { chromium } = createRequire(import.meta.url)(execSync("npm root -g").toSt
 const { world } = await import("./card-trading-test.mjs");
 const MO = "654"; const pk = (t) => JSON.parse(fs.readFileSync(`docs/cards/packs/486/${t}.json`)); let mint = 100;
 const at = new Date(Date.now() - 3600e3).toISOString(), mk = (t, i, o = {}) => ({ ...pk(t).men[i], par: "", ed: "xmas", club: pk(t).club, season: 486, at, mint: mint++, ...o });
-const W = await world({ you: { clubs: ["1008"], cards: [mk("1008", 0), mk("1008", 1), mk(MO, 2, { par: "gold" }), mk(MO, 3)] }, mo: { clubs: [MO], cards: [mk("1008", 0), mk("1008", 2), mk("1008", 3), mk("1008", 4), mk(MO, 3)] }, jw: { clubs: ["8897"], cards: [mk("1008", 5), mk("1008", 2)] }, no: { clubs: [], cards: [] } });
+const W = await world({ you: { clubs: ["1008"], cards: [mk("1008", 0), mk("1008", 1), mk(MO, 2, { par: "gold", serial: 7 }), mk(MO, 3)] }, mo: { clubs: [MO], cards: [mk("1008", 0), mk("1008", 2), mk("1008", 3), mk("1008", 4), mk(MO, 3)] }, jw: { clubs: ["8897"], cards: [mk("1008", 5), mk("1008", 2)] }, no: { clubs: [], cards: [] } });
 for (const [k, c] of [["you", "1008"], ["mo", MO], ["jw", "8897"]]) { const kk = "cards:" + W.id[k], B = JSON.parse(W.kv[kk]); B.xmas = { [c]: Date.now() }; W.kv[kk] = JSON.stringify(B); }
 await W.as("mo", { do: "name", x: "Moonshot" });
 // a real Messages object beside the trading one

@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@400;500;700&family=Archivo:wdth,wght@100..125,800..900&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../card-view.css?v=9">
+<link rel="stylesheet" href="../talk.css?v=1">
 <style>
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:#120b26;color:#efeaff;font:16px/1.5 "Space Grotesk",system-ui,sans-serif;overflow-x:hidden}
@@ -44,7 +45,6 @@ input::placeholder,textarea::placeholder{color:#b8acec}
 .box h2{font:19px/1.15 Bungee;color:#ffe066;margin:0 0 6px}
 .sm{color:#cfc4ff;font-size:14px}.err{color:#ff9fae;font-weight:700}.ok{color:#7cffcb;font-weight:700}
 .say{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0}
-.re{border-left:3px solid #5a46a8;padding:2px 0 2px 12px;margin:10px 0 0}
 .x{border:0;background:none;color:#cfc4ff;text-decoration:underline;cursor:pointer;font-size:14px;padding:4px}
 .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.row input{flex:1 1 180px;width:auto}
 .swap{display:grid;grid-template-columns:auto 44px auto;justify-content:start;align-items:start;gap:8px;margin:10px 0}
@@ -94,10 +94,11 @@ label{display:block;margin:12px 0 7px}
 <script type="module">
 import { esc, cardHtml, backHtml, smoothIn, fitBack, RANK, PRETTY, FRAME, PAR } from "../card-view.mjs?v=12";
 import { RELAY, tradeId, moves, withTrades, whoHas } from "../trades.mjs?v=4";
+import { mount } from "../talk.mjs?v=1";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const API = "https://smallball-bot.bamafan425.workers.dev";
 let ME = null; try { ME = JSON.parse(localStorage.getItem("sbx-alerts-me") || "null"); } catch (_) {}
-let BOARD = null, MINE = null, TAB = "board", Q = "", CH = "all", WHO = "", SHOWN = 40, pendMail = "", signMsg = "";
+let BOARD = null, MINE = null, TAB = "board", Q = "", CH = "all", SHOWN = 40, pendMail = "", signMsg = "";
 const CARD = new Map();   // card id → card, for every card drawn on the page
 const J = (u, body) => fetch(u, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : undefined).then((r) => r.json()).catch(() => null);
 const OFF = "Couldn't reach SmallBall.club. Try again in a minute.";
@@ -159,9 +160,9 @@ const tools = () => `<div class="bar"><input type="search" id="q" value="${esc(Q
 const more = (n) => n > SHOWN ? `<p><button type="button" class="btn alt" data-do="more">Show more (${n - SHOWN} left)</button></p>` : "";
 const V = {
   board() {
-    const L = BOARD.list.filter((l) => (!WHO || l.who === WHO) && match(l.c, nm(l.who) + " " + l.x));
+    const L = BOARD.list.filter((l) => match(l.c, nm(l.who) + " " + l.x));
     if (!BOARD.list.length) return `<p class="empty">No cards are up for trade yet. Be the first: open <b>📒 My cards</b> and tap <b>Put up for trade</b> on one you'd swap.</p>`;
-    return tools() + (WHO ? `<p><b>${esc(nm(WHO))}'s cards</b> <button type="button" class="x" data-do="everyone">Show everyone's</button></p>` : "") + (L.length ? `<div class="grid">${L.slice(0, SHOWN).map((l) => `<div class="tile">${cd(Object.assign({}, l.c, { cid: l.id }))}<div class="who">${esc(nm(l.who))}</div>${l.x ? `<div class="want"><b>Wants:</b> ${esc(l.x)}</div>` : ""}${MINE && l.who === MINE.me ? `<button type="button" class="btn alt" data-down="${l.id}">Take it down</button>` : `<button type="button" class="btn" data-offer="${l.who}" data-card="${l.id}">Make an offer</button>`}</div>`).join("")}</div>${more(L.length)}` : '<p class="empty">No cards match. Try another search.</p>');
+    return tools() + (L.length ? `<div class="grid">${L.slice(0, SHOWN).map((l) => `<div class="tile">${cd(Object.assign({}, l.c, { cid: l.id }))}<div class="who">${esc(nm(l.who))}</div>${l.x ? `<div class="want"><b>Wants:</b> ${esc(l.x)}</div>` : ""}${MINE && l.who === MINE.me ? `<button type="button" class="btn alt" data-down="${l.id}">Take it down</button>` : `<button type="button" class="btn" data-offer="${l.who}" data-card="${l.id}">Make an offer</button>`}</div>`).join("")}</div>${more(L.length)}` : '<p class="empty">No cards match. Try another search.</p>');
   },
   team() {
     if (!MINE) return signHtml("See which of your own men you have, and who has the rest.");
@@ -180,14 +181,7 @@ const V = {
       return `<div class="man${c ? "" : " miss"}">${cd(c || Object.assign({}, m, { par: "", club, season: SEASON, cid: "need-" + m.id }))}<div><div class="who">${esc(m.n)}</div><div class="${c ? "ok" : "sm"}">${c ? "You have him" + (h.length > 1 ? " ×" + h.length : "") : "You need him"}</div>
       ${o.length ? `<ul>${o.slice(0, n).map((x) => `<li><span><b>${esc(whoN(x))}</b><br>${parOf(x.p)}${x.elf != null ? " · 🧝 elf swap" : x.up ? " · up for trade" : ""}</span>${x.elf != null && MINE.offers.some((y) => same(y, MINE.elves.s[x.elf])) ? '<span class="ok">Asked</span>' : `<button type="button" class="btn${c ? " alt" : ""}" ${x.elf != null ? `data-elf="${x.elf}"` : `data-ask="${x.who}" data-card="${x.id}"`} aria-label="Ask ${esc(whoN(x))} for ${esc(m.n)}">Ask</button>`}</li>`).join("")}</ul>${o.length > n ? `<button type="button" class="x" data-all="${m.id}">${o.length - n} more</button>` : ""}` : T.fail ? "" : `<div class="sm">${!c && MINE.cards.some((y) => y.kind === "wrap" && String(y.id) === String(m.id)) ? "🧝 Still wrapped, with the elves." : "Nobody else has him yet."}</div>`}</div></div>`; }).join("")}</div>`;
   },
-  talk() {
-    const form = MINE && MINE.name ? `<div class="box"><h2>Who are you looking for?</h2><textarea id="say" rows="3" maxlength="280" placeholder="Looking for any Teton Powder Pigs. I have two gold cards to swap." aria-label="Your post"></textarea><div class="row"><button type="button" class="btn" data-do="post">Post it</button><span class="err" id="sayE" role="status"></span></div></div>` : MINE ? nameBox() : signHtml("Sign in to post or reply.");
-    return form + (BOARD.posts.map((p) => { const n = BOARD.list.filter((l) => l.who === p.who).length, own = MINE && p.who === MINE.me;
-      return `<article class="box"><div class="who">${esc(nm(p.who))} <span class="sm">${ago(p.at)}</span></div><div class="say">${esc(p.x)}</div>
-      ${!own && n ? `<button type="button" class="x" data-see="${p.who}">See ${n} card${n > 1 ? "s" : ""} they have up for trade</button>` : ""}${own ? `<button type="button" class="x" data-del="${p.id}">Delete</button>` : ""}
-      ${p.re.map((r) => `<div class="re"><b>${esc(nm(r.who))}</b> <span class="sm">${ago(r.at)}</span>${MINE && r.who === MINE.me ? ` <button type="button" class="x" data-del="${p.id}" data-r="${r.id}">Delete</button>` : ""}<div class="say">${esc(r.x)}</div></div>`).join("")}
-      ${MINE && MINE.name ? `<form class="row" data-reply="${p.id}"><input maxlength="200" placeholder="Reply" aria-label="Reply to ${esc(nm(p.who))}"><button class="btn alt">Reply</button><span class="err" role="status"></span></form>` : ""}</article>`; }).join("") || '<p class="empty">No posts yet. Say which cards you\'re looking for and what you\'d swap.</p>');
-  },
+  talk() { return '<div class="box" id="talk"></div>'; },   // the feed itself is put in by draw()
   mine() {
     if (!MINE) return signHtml("See your binder and put cards up for trade.");
     const L = MINE.cards.filter((c) => match(c, "")).sort((a, b) => MINE.up.includes(b.cid) - MINE.up.includes(a.cid) || RANK(b) - RANK(a));
@@ -211,9 +205,17 @@ const nameBox = () => MINE.name ? "" : `<form class="box" id="nmF"><h2>Pick your
 function draw() {
   drawTabs();
   $("#main").innerHTML = (BOARD && BOARD.off ? `<div class="box" role="status"><h2>Trading is paused</h2><div>Your cards and offers are safe. Check back soon.</div></div>` : "") + (BOARD ? V[TAB]() : `<p class="empty">The trade forum didn't answer. <button type="button" class="btn alt" data-do="retry">Try again</button></p>`);
+  if ($("#talk")) $("#talk").append(feed());
   dress($("#main"));
 }
-const go = (t) => { TAB = t; SHOWN = 40; WHO = ""; if (location.hash !== "#" + t) history.replaceState(null, "", "#" + t); draw(); };
+// 💬 Trade talk is the cards feed (talk.mjs), the same posts as the Rip Dashboard (Benton, Dec 24: "Becomes the main cards feed/trade
+// forum"). It's made once, the first time you open the tab, and put back on every draw, so a half-written post is never lost.
+let FEED = null;
+function feed() {
+  if (!FEED) { FEED = document.createElement("div"); mount(FEED, { act, mine: () => MINE, more: 20, big: (c) => { CARD.set(cid(c), c); big(cid(c)); }, signed: (me) => { ME = me; signMsg = ""; }, posted: async () => { await Promise.all([loadBoard(true), act({ do: "me" })]); drawTabs(); } }); }
+  return FEED;
+}
+const go = (t) => { TAB = t; SHOWN = 40; if (location.hash !== "#" + t) history.replaceState(null, "", "#" + t); draw(); };
 
 // ---------- pop-ups ----------
 const D = $("#dlg"), G = $("#big");
@@ -310,9 +312,7 @@ document.addEventListener("click", async (e) => {
   if (d.club) { CLUB = d.club; return draw(); }
   if (d.all) { TEAM[CLUB]["all" + d.all] = 1; return draw(); }
   if (d.offer) return offerBox(d.offer, d.card);
-  if (d.see) { go("board"); WHO = d.see; Q = ""; CH = "all"; return draw(); }
   if (d.down) { b.disabled = true; const o = await act({ do: "down", c: d.down }); if (o.ok) return both(); b.disabled = false; b.textContent = o.error; return; }
-  if (d.del) { b.disabled = true; const o = await act({ do: "del", id: d.del, r: d.r }); if (o.ok) return both(); b.disabled = false; b.textContent = o.error; return; }
   if (d.yes || d.no || d.back) {
     if (d.yes && b.textContent !== "Yes, swap them") { b.textContent = "Yes, swap them"; return; }   // a second tap, because a trade can't be undone
     b.disabled = true; const o = await act({ do: d.yes ? "accept" : d.no ? "no" : "cancel", id: d.yes || d.no || d.back });
@@ -325,15 +325,13 @@ document.addEventListener("click", async (e) => {
   if (W === "only") { ONLY = !ONLY; return draw(); }
   if (W === "look") { loadTeam(CLUB, true); return draw(); }
   if (W === "more") { SHOWN += 40; return draw(); }
-  if (W === "everyone") { WHO = ""; return draw(); }
   if (W === "retry") { await loadBoard(true); return draw(); }
   if (W === "login" || W === "verify") { b.disabled = true; return sign(W); }
   if (W === "up") { b.disabled = true; const o = await act({ do: "up", c: d.c, x: $("#wn").value }); if (!o.ok) { b.disabled = false; return errAt(b, o.error); } await loadBoard(true); return D.close(); }
-  if (W === "post") { b.disabled = true; const o = await act({ do: "post", x: $("#say").value }); if (!o.ok) { b.disabled = false; $("#sayE").textContent = o.error; return; } return both(); }
 });
 document.addEventListener("submit", async (e) => {
   e.preventDefault(); const f = e.target, x = $("input", f).value.trim(), b = $("button.btn", f); if (!x) return; b.disabled = true;
-  const o = await act(f.dataset.reply ? { do: "reply", id: f.dataset.reply, x } : { do: "name", x }); if (!o.ok) { b.disabled = false; $(".err", f).textContent = o.error; return; } await both(); pend();
+  const o = await act({ do: "name", x }); if (!o.ok) { b.disabled = false; $(".err", f).textContent = o.error; return; } await both(); pend();
 });
 document.addEventListener("input", (e) => { if (e.target.id !== "q") return; Q = e.target.value; SHOWN = 40; const p = e.target.selectionStart; draw(); const q = $("#q"); if (q) { q.focus(); q.setSelectionRange(p, p); } });
 document.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.target.id === "mail" || e.target.id === "code")) sign(e.target.id === "mail" ? "login" : "verify"); });
