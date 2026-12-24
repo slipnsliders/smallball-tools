@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.361.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.361.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.361.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.361.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.362.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.362.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.362.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.362.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.50 |
@@ -17,8 +17,6 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 - 🚨 **Stream-down alerts for SBSN:** when the Twitch stream drops or On Air freezes, the person running it gets a buzz through SB Alerts, and another when it's back.
 - ⚾ **Lockout League scoreboards in Discord (Tournament Central 4.50):** each series gets one scoreboard post with team chips and a pill for every day. It fills itself in as games finish, shows who's playing live, and one post wraps up all the finals. Newcomers and waiting list posts match.
-- 🎁 **Up for grabs packs (rip party):** while the party is on, six shiny cards are up on SBSN while the show goes on. **How to claim one:** go to **smallball.club/grab**, sign in with your email, pick your club and tap the card you want. The first person to tap a card gets it, and it goes straight into their binder. Cards stay up until somebody claims them, and a new ⭐ chase card comes every 14 minutes.
-- 🌭 **Hot Dog Shower card (rip party):** buy a Hawt dog with your Dingers on the stream during the party and this card is yours, one each. Your code for the Twitch chat is in the 🃏 Party tab.
 - 🃏 The 🃏 Party tab inside SmallBall's 📺 Channel shows the players on the cards again (their pictures were missing).
 - 🗂 Collector Cards Career packs: rip any club's pack once, ever, for 9 Career cards (each man's whole SmallBall career on the back) and 3 SmallBall.club specials. About 1 pack in 25 has a shiny hit. Up to 10 a day.
 - 📦 Collector Cards: the extras box is now your 📦 bulk box, a big cardboard box under your binder for cards you want to keep but not in the binder. No limit, takes no binder room, and you can fill it any time.
@@ -72,6 +70,12 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📸 **Save a picture of a club's tracker (website):** a card with its rating, trips to 10★ and last 7 days, ready for Discord. The card is a scoreboard under the lights.
 - 🔝 **Tracker pages for the top clubs (website):** click any club on At the Top for its star history and trend, how long each rating lasts, its record at each rating, every trip to 10★ and a side-by-side with a rival. Press **This is my team** to keep yours at the top. Stars are now read about every 5 minutes. smallball.club/realstats/#/top
 - 🔝 **At the Top on Real Stats (website):** which clubs are at 10★ or close to it right now, every club's climb over the last 30 days, how long clubs stayed at 10★, and each time one moved in or out. smallball.club/realstats/#/top
+
+## December 24, 2026 (Club Kit 1.362.0: choose your rip party packs, and Up for grabs)
+- 🎄 **Rip party packs, your pick:** the kit's rip party pop-up says the new rule. You choose each of your 5 free Christmas packs: your own team, a rival's team or a mix. Rival and mix packs also bring men you're still missing.
+- 🎁 **Up for grabs packs (rip party):** while the party is on, six shiny cards are up on SBSN while the show goes on. **How to claim one:** go to **smallball.club/grab**, sign in with your email, pick your club and tap the card you want. The first person to tap a card gets it, and it goes straight into their binder. Cards stay up until somebody claims them, and a new ⭐ chase card comes every 14 minutes.
+- 📺 **Watch the party:** the kit's rip party pop-up has a button straight to the Community Channel, so you can rip your packs and watch at the same time.
+- 🌭 **Hot Dog Shower card (rip party):** buy a Hawt dog with your Dingers on the stream during the party and this card is yours, one each. Your code for the Twitch chat is in the 🃏 Party tab.
 
 ## December 24, 2026 (Club Kit 1.361.1: rip party packs from your own clubs, and SmallBall Radio fixes)
 - 🎄 **Rip party packs, all yours:** the kit's rip party pop-up says how the packs work now. All 5 come from your own clubs: pick a club for each one (the same club again is fine), with SmallBall special cards mixed in.
