@@ -208,6 +208,10 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
   }
   function who(id) { return ML.names[id] || (id === '000000000000' ? 'Up for grabs' : id || ''); }
   function when2(t) { return t ? new Date(t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit' }) : ''; }
+  // ❤️ which kind of card it is, for "What people like": special cards by set, men by their look
+  function likeCat(c) { var KN = { hitem: '🎒 Hill items', gift: '🎁 Gift cards', bat: '🍪 Cookies & Milk', tour: '🎟 Tournament cards', tph: '🎟 Tournament men', wrap: '🧝 Elf swaps' };
+    if (c.kind === 'leg') return (c.set || 'Special card') + (c.sec ? ' · ' + c.sec : ''); if (c.kind) return KN[c.kind] || c.kind; if (c.car) return '🗂 Career cards';
+    return 'Player cards' + (c.par && LOOK[c.par] ? ' · ' + LOOK[c.par] : ''); }
   function cardText(c) { return (c.n || c.id || '?') + (c.pos ? ' ' + c.pos : '') + (c.par && LOOK[c.par] ? ' · ' + LOOK[c.par] : '') + (c.club ? ' · ' + clubName(c.club) : ''); }
   // one entry from the record: a pack/card handed out (makes rows), a trade (moves rows) or a turn-in (retires rows)
   function mlAdd(r, live) {
@@ -293,10 +297,10 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
   function glStats() { call({ do: 'stats' }).then(function (o) { if (o && o.ok) { GL.st = o; glPaint(); } }).catch(function () { }); }
   function glPaint() {
     if (!ML.loaded) return; $('gl-msg').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '. Times are in your time zone.';
-    var packs = [], rippers = {}, byType = {}, xm = {}, hours = new Array(24).fill(0), trades = {}, grabbers = {}, grabs = 0, turnins = 0, rare = [], cnt = { one: 0, glizzy: 0, hawt: 0, gift: 0, santa: 0, star: 0, gold: 0, holo: 0, dt: 0 };
+    var liked = { trade: {}, grab: {} }, packs = [], rippers = {}, byType = {}, xm = {}, hours = new Array(24).fill(0), trades = {}, grabbers = {}, grabs = 0, turnins = 0, rare = [], cnt = { one: 0, glizzy: 0, hawt: 0, gift: 0, santa: 0, star: 0, gold: 0, holo: 0, dt: 0 };
     ML.ents.forEach(function (r) {
       var src = String(r.src || ''), ty = src.split(':')[0], cs = r.cards || [];
-      if (r.from || r.to) { if (r.from === '000000000000' || /^grab/.test(src)) { grabs += cs.length; grabbers[r.to] = 1; } else trades[r.at + r.from + r.to] = 1; return; }
+      if (r.from || r.to) { var gr = r.from === '000000000000' || /^grab/.test(src); if (gr) { grabs += cs.length; grabbers[r.to] = 1; } else trades[r.at + r.from + r.to] = 1; cs.forEach(function (c) { var k = likeCat(c), o = liked[gr ? 'grab' : 'trade']; o[k] = (o[k] || 0) + 1; }); return; }
       if (r.retired) { turnins++; return; }
       if (PACKS.test(ty)) { packs.push(r); byType[ty] = (byType[ty] || 0) + 1; rippers[r.who] = (rippers[r.who] || 0) + 1; if (ty === 'xmas' || ty === 'league') xm[r.who] = (xm[r.who] || 0) + 1; hours[new Date(r.at).getHours()]++; }
       if (r.who === '000000000000') return;
@@ -327,6 +331,11 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
     var tr = Object.keys(rippers).sort(function (a, b) { return rippers[b] - rippers[a]; }).slice(0, 10), mx = Math.max.apply(null, hours) || 1;
     h += '<div><h3>🔥 Top rippers</h3><ol class="gl-l">' + (tr.map(function (w) { return '<li>' + esc(who(w)) + ' <span class="muted">' + rippers[w] + ' packs</span></li>'; }).join('') || '<li class="muted">No one yet.</li>') + '</ol>' +
       '<h3>⏰ Busiest hours</h3><div class="gl-hr">' + hours.map(function (n, i) { return '<div title="' + n + ' packs at ' + i + ':00" style="height:' + Math.round(n / mx * 100) + '%"></div>'; }).join('') + '</div><div class="gl-hx">' + hours.map(function (n, i) { return '<span>' + (i % 6 ? '' : (i % 12 || 12) + (i < 12 ? 'a' : 'p')) + '</span>'; }).join('') + '</div>';
+    var lkL = function (o) { var K = Object.keys(o).sort(function (a, b) { return o[b] - o[a]; }).slice(0, 8); return K.length ? '<ol class="gl-l">' + K.map(function (k) { return '<li>' + esc(k) + ' <span class="muted">' + o[k] + '</span></li>'; }).join('') + '</ol>' : '<p class="muted">None yet.</p>'; };
+    var LKN = { gold: '🥇 Gold cards', dog: '🌭 Hot Dogs', ref: '🌈 Refractors', lore: '📜 Lore', booth: '🎙 SBSN Booth', classic: '🎖 Classic Legends / Games', owners: '👑 Great Owners' }, lp = {};
+    if (st && st.likes) Object.keys(st.likes).forEach(function (k) { lp[LKN[k] || k] = st.likes[k]; });
+    h += '<h3>❤️ What people like</h3><p class="muted" style="margin:0">What people chose themselves: the 🔮 mystery-card picks' + (st && st.likers ? ' (' + st.likers + ' people)' : '') + ', the cards they traded for, and the free cards they grabbed.</p>' +
+      '<b style="font-size:13px">🔮 Picked as exciting</b>' + lkL(lp) + '<b style="font-size:13px">🔁 Traded</b>' + lkL(liked.trade) + '<b style="font-size:13px">🙌 Grabbed free</b>' + lkL(liked.grab);
     if (st) { var D = Object.keys(st.seen.days).sort().slice(-7); if (D.length) h += '<h3>👀 Visitors by day</h3><ul class="gl-l">' + D.map(function (d) { return '<li>' + d + ': ' + st.seen.days[d] + '</li>'; }).join('') + '</ul>'; }
     h += '</div></div>';
     $('gl-body').innerHTML = h;
