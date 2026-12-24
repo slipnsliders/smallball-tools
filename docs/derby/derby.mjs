@@ -3,7 +3,7 @@
 //   turn(level) → a new try · down/move/up/key = the touch · step(dt) · draw(canvas, art) · paintField(canvas, view, layer) · view(v) = the screen changed
 // A sport tells the frame how a try went with host.done(points, big words, small words), then host.next().
 // Nothing leaves this browser. Best scores are kept as hit-derby.
-import * as K from "./kit.mjs?v=2"; import * as A from "./sound.mjs?v=2"; import * as soccer from "./soccer.mjs?v=2";
+import * as K from "./kit.mjs?v=3"; import * as A from "./sound.mjs?v=3"; import * as soccer from "./soccer.mjs?v=3";
 const $ = (id) => document.getElementById(id), { cl, mem } = K;
 const SPORTS = { soccer }, SOON = ["basketball", "hockey", "golf", "football"];   // baseball's swing stays in ../hit/
 const NAMES = [["T-Ball", "3 to 6"], ["Rookie", "7 to 9"], ["All-Star", "10 to 12"], ["Big League", "13 and up"]];
@@ -15,9 +15,9 @@ const host = { noise: A.play, buzz: (n) => { try { mem.get("set", {}).buzz !== f
 
 function say(a, b) { const [x, y] = $("say").children, was = x.textContent; x.textContent = a || ""; y.textContent = b || ""; $("say").classList.toggle("wow", /[A-Z]{3}/.test(a || "")); if (a && a !== was && !host.calm) { x.classList.remove("punch"); void x.offsetWidth; x.classList.add("punch"); } }
 function show(s) { scr = s; $("game").dataset.scr = s; $("start").hidden = s !== "start"; $("stop").hidden = $("score").hidden = s !== "play"; full(); A.murmur(s === "play"); }
-function hud() { $("dots").replaceChildren(K.pie()); $("pts").textContent = count(pts); const n = Math.min(S.tries - dots.length, K.slices()); $("left").textContent = n ? n + (n === 1 ? " try left" : " tries left") : "Last one!"; }
+function hud() { $("dots").hidden = K.nolimit(); $("dots").replaceChildren(K.pie()); $("pts").textContent = count(pts); const n = Math.min(S.tries - dots.length, K.tries()); $("left").textContent = n ? n + (n === 1 ? " try left" : " tries left") : "Last one!"; }
 function play() {
-  K.fresh(); if (K.tp() <= 0) return start();
+  K.fresh(); if (K.tp() <= 0 || !K.allowed || !K.lvls[lvl]) return start();
   dots = []; pts = 0; host.streak = 0; art.us = K.kit(); art.them = K.other(); began = Date.now(); say(); show("play"); hud(); A.wake(); A.play("whistle"); fresh(); $("cv").focus({ preventScroll: true });
 }
 function fresh() { G = S.turn(lvl); G.host = host; if (host.teach) say("", lvl ? S.hint : S.hint0 || S.hint); }
@@ -26,7 +26,7 @@ function done(n, big, note) {
   dots.push(n); pts += n; K.eat(); hud(); if (good && !saved.taught[S.id]) { saved.taught[S.id] = 1; mem.set("derby", saved); }
   say(big, good ? (fire ? `${host.streak} in a row! +${n}` : n > 1 ? "+" + n : "") : note); A.crowd(good ? (n > 1 ? "homer" : "cheer") : lvl > 1 ? "aww" : "claps"); if (fire) A.play("chime", cl((host.streak - 3) / 7)); if (good) cheer = 1.2;
 }
-function next() { say(); if (dots.length >= S.tries || K.slices() <= 0) over(); else fresh(); }
+function next() { say(); if (dots.length >= S.tries || K.tries() <= 0) over(); else fresh(); }
 function over() {
   const k = bestKey(), was = saved.best[k] || 0, made = dots.filter(Boolean).length; if (pts > was) { saved.best[k] = pts; mem.set("derby", saved); }
   K.jot(Math.min(300, (Date.now() - began) / 1000)); A.play("win"); start(count(pts) + "!", pts > was ? "A new best! " + made + " of " + dots.length + " went in." : made + " of " + dots.length + " went in." + (was ? " Best: " + was + "." : ""));
@@ -35,9 +35,9 @@ function start(title, note) {
   if (!K.lvls[lvl]) lvl = Math.max(0, K.lvls.indexOf(true)); K.fresh(); G = null; host.streak = 0; say(); show("start"); art.us = K.kit(); art.them = K.other(); G = S.turn(lvl); G.host = { ...host, teach: false, calm: host.calm, streak: 0 };
   const nap = K.tp() <= 0, off = !K.allowed, b = saved.best[bestKey()];
   $("title").textContent = title || (off ? "Not right now" : nap ? "Nap time!" : S.title); $("who").textContent = K.me.n; $("who").hidden = !K.me.n; $("pick").textContent = K.me.n ? "My player" : "Make my player";
-  $("whobest").textContent = off ? "A grown-up turned this one off." : (note ? note + " " : "") + (nap ? "Great job today! " + K.WAKE : note ? "" : b ? "Best: " + count(b) : "10 tries. How many can you make?");
+  $("whobest").textContent = off ? "A grown-up turned this one off." : (note ? note + " " : "") + (nap ? "Great job today! " + K.wake() : note ? "" : b ? "Best: " + count(b) : "10 tries. How many can you make?");
   $("play").textContent = nap ? "Good night!" : title ? "Go again!" : "Play!"; $("play").disabled = off || nap;
-  const t = document.createElement("span"); t.textContent = nap ? "No pie left" : K.plenty(K.slices()) + " of pie"; $("tps").replaceChildren(K.pie(), t);
+  const t = document.createElement("span"); t.textContent = K.nolimit() ? "Unlimited pie until morning" : nap ? "No pie left" : K.plenty(K.slices()) + " of pie"; $("tps").replaceChildren(...(K.nolimit() ? [t] : [K.pie(), t])); $("rest").hidden = !K.rest();
   $("sports").replaceChildren(...Object.entries(SPORTS).map(([k, s]) => { const o = document.createElement("button"); o.type = "button"; o.textContent = s.sport.name; o.setAttribute("aria-pressed", s === sp); o.onclick = () => { sp = s; S = s.sport; V = null; size(); start(); }; return o; })); $("sports").hidden = $("sports").children.length < 2; $("soon").textContent = SOON.length ? "Coming next: " + SOON.join(", ") : "";
   $("lv").replaceChildren(...NAMES.map(([n, a], i) => { const x = document.createElement("button"), s = document.createElement("small"); x.type = "button"; x.append(n, s); s.textContent = a; x.hidden = !K.lvls[i]; x.setAttribute("aria-pressed", i === lvl); x.onclick = () => { lvl = i; mem.set("lvl", i); start(); $("lv").children[i].focus(); }; return x; })); $("lv").style.gridTemplateColumns = `repeat(${K.lvls.filter(Boolean).length},1fr)`;
   $("lvt").textContent = S.LEVELS[lvl].text; if (title) $("play").focus({ preventScroll: true });
@@ -83,5 +83,5 @@ document.addEventListener("fullscreenchange", () => { if (!document.fullscreenEl
 const fit = () => { if (!$("game").classList.contains("big")) document.documentElement.style.setProperty("--bar", Math.round($("game").getBoundingClientRect().top + scrollY) + "px"); size(); };
 addEventListener("resize", fit); new ResizeObserver(fit).observe(document.body); new ResizeObserver(size).observe($("view"));
 
-if (location.hostname === "localhost") test = globalThis.derbyTest = { fast: 1, get now() { return { G, V, scr, pts, dots, host, slices: K.slices() }; }, kick: soccer.kick, tank: K.setTank };
+if (location.hostname === "localhost") test = globalThis.derbyTest = { fast: 1, get now() { return { G, V, scr, pts, dots, host, slices: K.slices(), tries: K.tries() }; }, kick: soccer.kick, tank: K.setTank };
 snd(); fit(); K.loadMen().then(() => { start(); fit(); requestAnimationFrame(loop); }).catch((e) => { console.error(e); say("Rain delay", "The game didn't load. Reload the page, or try a newer browser."); });

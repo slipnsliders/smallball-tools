@@ -1,6 +1,6 @@
 // Your player and the pie, for SmallBall Derby. They work the same as in ../hit/app.mjs (paint, tp, pie): keep the two alike.
 // The same player and the same TP as in the baseball games, read from this browser (hit-*), so a grown-up's limits count here too.
-import * as R from "../hit/rules.mjs?v=4";
+import * as R from "../hit/rules.mjs?v=5";
 export const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, u) => a + (b - a) * u, ease = (u) => { u = cl(u); return u * u * (3 - 2 * u); };
 export const mem = { get(k, d) { try { const v = JSON.parse(localStorage.getItem("hit-" + k)); return v == null ? d : v; } catch (_) { return d; } }, set(k, v) { try { localStorage.setItem("hit-" + k, JSON.stringify(v)); } catch (_) {} } };
 
@@ -47,10 +47,18 @@ export function man(c, im, k, n, x, y, z, turn = 0) {
 }
 export function face(p) { p.width = p.height = 48; const a = ART.at.idle, k = p.getContext("2d"); k.imageSmoothingEnabled = false; k.drawImage(kit(), 0, a.y, a.w, a.h, Math.round(24 - a.w / 2), 46 - a.ay, a.w, a.h); }
 
-// ── the pie: a grown-up's limit, shared with the baseball games. One try = one slice ──
-const par = Object.assign({ speed: 1, fill: "day", lvls: [true, true, true, true], games: {} }, mem.get("par", {})); let tank = mem.get("tp", { at: 0, v: [] }), free = 100;
-export const lvls = par.lvls, allowed = "derby" in par.games ? par.games.derby : Object.values(par.games).every(Boolean);   // same rule as the kid games: it starts on, unless a grown-up has turned some off
-const ME = 60, limited = par.speed < 3, save = () => mem.set("tp", tank);
+// ── the pie: a grown-up's limit, shared with the baseball games. Ten tries eat a few slices ──
+// A grown-up's settings (hit-par) are read again before every round, so a change counts right away
+const PAR0 = { speed: 1, fill: "day", size: 1, bite: R.DERBY, free: null, lvls: [true, true, true, true], games: {} };
+let par, limited, tank = mem.get("tp", { at: 0, v: [] });
+export let lvls, allowed;
+function settle() {
+  par = { ...PAR0, ...mem.get("par", {}) }; if (par.speed > 2) { par.speed = 1; par.free = { who: "*", until: R.nextDay() }; mem.set("par", par); }   // the old "No limit" ends by itself now
+  lvls = par.lvls; allowed = "derby" in par.games ? par.games.derby : Object.values(par.games).every(Boolean);   // same rule as the kid games: it starts on, unless a grown-up has turned some off
+  limited = !R.unlimited(par, "me");
+}
+settle(); export const nolimit = () => !limited;
+const ME = 60, save = () => mem.set("tp", tank);
 export const day = (t) => new Date(t - 5 * 36e5).toDateString();   // a new day starts at 5 AM
 export function tp() {
   if (!limited) return 100; const h = tank.at ? (Date.now() - tank.at) / 36e5 : 0;
@@ -58,12 +66,14 @@ export function tp() {
   if (par.fill === "slow" && h > .02) { tank.v = tank.v.map((v) => (v == null ? v : Math.min(100, v + h * R.REFILL))); tank.at = Date.now(); save(); }
   const v = tank.v[ME]; return v == null ? 100 : v;
 }
-const xmas = () => { const d = new Date(); return d.getMonth() === 11 && d.getDate() === 25 && par.speed === 1 && par.fill === "day"; };   // Christmas Day: an empty pie is swapped for a new one, unless a grown-up picked their own pie rules. Same rule as the kid games
-export const fresh = () => { free = 100; tank = mem.get("tp", tank); if (xmas() && tank.v.some((v) => v === 0)) { tank.v = tank.v.map((v) => (v === 0 ? null : v)); save(); } }, setTank = (v) => { tank = { at: Date.now(), v: Array(61).fill(v) }; save(); };
-const slice = R.SLICE[par.speed] * R.BALL, left = () => (limited ? tp() : free);
-export const slices = () => Math.max(left() > 0 ? 1 : 0, Math.floor(left() / slice + .01));
-export function eat() { const was = left(); if (was <= 0) return; let now = was - Math.min(was, slice); if (now < slice * .5) now = 0; if (limited) { tank.v[ME] = now; tank.at = Date.now(); save(); } else free = now; }
-export const WAKE = { slow: "A new slice bakes every couple of hours.", hour: "You'll be ready in an hour.", day: "You'll be ready in the morning.", me: "Ask a grown-up to fill you up." }[par.fill];
+export function fresh() { settle(); tank = mem.get("tp", tank); if (R.feastDay(par) && tank.v.includes(0)) { tank.v = tank.v.map((v) => v || null); save(); } }   // Christmas Day: an empty pie is swapped for a new one, unless a grown-up picked their own pie
+export const setTank = (v) => { tank = { at: Date.now(), v: Array(61).fill(v) }; save(); };
+const slice = () => R.sliceOf(par), bite = () => R.sliceOf(par, par.bite), left = () => tp(), fit = (n) => Math.max(left() > 0 ? 1 : 0, Math.floor(left() / n + .01));   // a whole slice, and what one try here eats: a grown-up picks how much
+export const slices = () => fit(slice()), tries = () => (limited ? fit(bite()) : Infinity);
+export function eat() { if (!limited) return; const was = left(); if (was <= 0) return; let now = was - Math.min(was, bite()); if (now < bite() * .5) now = 0; tank.v[ME] = now; tank.at = Date.now(); save(); }
+export const wake = () => ({ slow: "A new slice bakes every couple of hours.", hour: "You'll be ready in an hour.", day: "You'll be ready in the morning.", me: "Ask a grown-up to fill you up." }[par.fill]);
+// a stretch break after every 20 minutes of play in a day, counted together with the kid games
+export function rest() { const d = day(Date.now()), log = mem.get("log", {}), r = mem.get("rest", {}); if (log.d !== d || log.s - (r.d === d ? r.s : 0) < R.REST) return false; mem.set("rest", { d, s: log.s }); return true; }
 export const plenty = (n) => n + (n === 1 ? " slice" : " slices");
 export function jot(sec) { let log = mem.get("log", { d: "", n: {}, s: 0 }); const d = day(Date.now()); if (log.d !== d) log = { d, n: {}, s: 0 }; log.n.derby = (log.n.derby || 0) + 1; log.s += sec; mem.set("log", log); }   // for the grown-ups' screen
 const turnTo = (v, q) => { const t = v / 100 * Math.PI * 2 - Math.PI / 2; return (Math.cos(t) * q).toFixed(2) + " " + (Math.sin(t) * q).toFixed(2); };
@@ -72,6 +82,6 @@ const CHERRY = Array.from({ length: 11 }, (_, i) => { const t = i * 2.4 + .5, q 
 let ids = 0;
 export function pie() {
   const v = left(), n = slices(), o = document.createElement("span"), id = "dp" + ids++, gone = 100 - v; o.className = "pie"; o.setAttribute("role", "img"); o.setAttribute("aria-label", v <= 0 ? "No pie left" : plenty(n) + " of pie left"); let cuts = "";
-  for (let q = slice; q < 99.5; q += slice) if (q > gone + .1) cuts += `M${turnTo(q, 3)}L${turnTo(q, 27.5)}`;
+  const each = slice(); for (let q = each; q < 99.5; q += each) if (q > gone + .1) cuts += `M${turnTo(q, 3)}L${turnTo(q, 27.5)}`;
   o.innerHTML = `<svg viewBox="-32 -32 64 64" aria-hidden="true"><circle r="31" fill="#dfe7f5"/><circle r="28.5" fill="#20345f"/>${v > 0 ? `<clipPath id="${id}"><path d="${arc(gone, 100, 28)}"/></clipPath><g clip-path="url(#${id})"><circle r="28" fill="#e9a94f"/><circle r="26" fill="none" stroke="#f9d58c" stroke-width="4" stroke-dasharray="3.4 2.04"/><circle r="22" fill="#a81526" stroke="#b8752b" stroke-width="1.6"/>${CHERRY}<path d="${cuts}" stroke="#5e0d18" stroke-opacity=".55" stroke-width=".8" fill="none"/></g>` : ""}</svg>`; return o;
 }
