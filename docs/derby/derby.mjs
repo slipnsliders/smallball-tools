@@ -3,7 +3,7 @@
 //   turn(level) → a new try · down/move/up/key = the touch · step(dt) · draw(canvas, art) · paintField(canvas, view, layer) · view(v) = the screen changed
 // A sport tells the frame how a try went with host.done(points, big words, small words), then host.next().
 // Nothing leaves this browser. Best scores are kept as hit-derby.
-import * as K from "./kit.mjs?v=1"; import * as A from "./sound.mjs?v=1"; import * as soccer from "./soccer.mjs?v=1";
+import * as K from "./kit.mjs?v=2"; import * as A from "./sound.mjs?v=2"; import * as soccer from "./soccer.mjs?v=2";
 const $ = (id) => document.getElementById(id), { cl, mem } = K;
 const SPORTS = { soccer }, SOON = ["basketball", "hockey", "golf", "football"];   // baseball's swing stays in ../hit/
 const NAMES = [["T-Ball", "3 to 6"], ["Rookie", "7 to 9"], ["All-Star", "10 to 12"], ["Big League", "13 and up"]];
