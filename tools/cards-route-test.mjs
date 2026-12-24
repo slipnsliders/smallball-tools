@@ -212,6 +212,13 @@ if (xmasOpen) {
   { const xp = R.filter((o) => o.ok && o.pack && !o.team), sp = xp.map((o) => o.pack.filter((c) => c.kind === "leg" && !c.par?.startsWith("glizzy")).length), men = xp.map((o) => o.pack.filter((c) => !c.kind && !c.add1 && c.par !== "star").length);
     ok(xp.length && sp.every((n) => n >= 3) && men.every((n) => n <= 9) && xp.every((o, i) => sp[i] + men[i] >= 12), "🃏 every Christmas team pack: 3 SmallBall.club specials (more only to fill a small team), at most 9 men, 12 cards (specials " + [...new Set(sp)].join("/") + ", men " + [...new Set(men)].join("/") + ")");
     const cat = {}; xp.flatMap((o) => o.pack.filter((c) => c.kind === "leg" && c.set)).forEach((c) => { cat[c.set] = (cat[c.set] || 0) + 1; }); console.log("   specials by set:", JSON.stringify(cat)); }
+  { // 🎭 surprise bonus game cards: about 1 pack in 4, an extra card (never replacing one), own club's game, never twice in a binder
+    const xp = R.filter((o) => o.ok && o.pack && !o.team), bp = xp.filter((o) => o.pack.some((c) => c.bonus)), bc = bp.flatMap((o) => o.pack.filter((c) => c.bonus));
+    const binders = Object.keys(store).filter((k) => /^cards:[0-9a-f]{12}$/.test(k)).map((k) => JSON.parse(store[k])), dup = binders.filter((b) => { const g = b.cards.filter((c) => c.dg).map((c) => c.game); return new Set(g).size !== g.length; }).length;
+    ok(bc.length > xp.length / 10 && bc.length < xp.length / 2 && bp.every((o) => o.pack.filter((c) => c.bonus).length === 1 && o.pack.length >= 13 && !o.pack[o.pack.length - 1].bonus) && bc.every((c) => c.dg && c.mint && c.set === "Bonus Game" && c.game && c.par !== "one") && !dup,
+      "🎭 bonus game cards: " + bc.length + " in " + xp.length + " Christmas packs, each one extra (13+ cards, not the last card), no binder has a game twice");
+    const D = await go({ do: "drama", email: "x", k: "u" + RUSH.findIndex((t, i) => binders.some(() => true)) });   // the Drama Gift still opens after bonus cards
+    ok(D.ok || /No games/.test(D.error || ""), "Drama Gift still opens after bonus cards (" + (D.error || D.pack.length + " cards") + ")"); }
   ok(!bad.length, "150 people x 6 packs at once all open (" + (bad[0] ? bad[0].error : "no errors") + ")");
   const cards = Object.keys(store).filter((k) => /^cards:[0-9a-f]{12}$/.test(k)).flatMap((k) => JSON.parse(store[k]).cards);
   const mints = cards.map((c) => c.mint), santas = cards.filter((c) => c.kind === "gift" && !c.g).map((c) => c.santaNo), hawts = cards.filter((c) => c.par === "hawt").map((c) => c.hawtNo), stars = cards.filter((c) => c.par === "star").map((c) => c.starNo);
