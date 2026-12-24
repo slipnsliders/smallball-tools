@@ -1396,7 +1396,12 @@ async function cardsPartyRoute(req, env) {
   const kv = clanKV(env), at = kv ? await cardsGoAt(kv) : CARDS_HELD, now = Date.now(), on = now >= at && now < CARDS_XMAS_END;
   return new Response(JSON.stringify({ ok: !!kv, on, at: on ? at : 0, end: CARDS_XMAS_END, now }), { headers: { ...LOGO_CORS, 'content-type': 'application/json', 'cache-control': 'public, max-age=15' } });
 }
-const CARDS_XMAS_END = Date.parse('2027-01-02T05:00:00Z');   // 🎄 "Christmas Edition runs from Christmas eve to NY day" (Slip, Dec 22): through Jan 1, Eastern
+const CARDS_XMAS_END = Date.parse('2027-01-02T05:00:00Z');
+// ⏳ packs come out over two hours (Benton, Dec 24: yes to "own club + Legends at Start, then one of the other four Christmas
+// packs every 30 minutes"; "let them click through 'I really wanna rip em now'"). Counted from when Slip pressed Start;
+// a late arrival gets everything already out. do:'ripnow' lets one person open the rest right away (B.ripnow). Hill and
+// mini packs aren't timed.
+const CARDS_DRIP = 30 * 60e3;   // 🎄 "Christmas Edition runs from Christmas eve to NY day" (Slip, Dec 22): through Jan 1, Eastern
 // 🌭 HAWT DOG (Slip, Dec 22: "Ultra super rare HAWT DOG refractor super holo dope card"): the rarest pull. A kept pack's holo
 // turns HAWT DOG 1 time in CARDS_HAWT_P^-1, and only CARDS_HAWT_MAX exist each season, numbered in the order they're pulled.
 const CARDS_HAWT_P = 1 / 150, CARDS_HAWT_MAX = 12;
@@ -1570,6 +1575,9 @@ async function cardsRoute(req, env) {
   const id = who.id;
   const mine = who.clubs.slice(0, CARDS_MAX_CLUBS);
   const B = await read(id), now = Date.now(), CARDS_XMAS = await cardsGoAt(kv);   // when the rip party started (2099 = not yet)
+  // ⏳ how many of the other-club Christmas packs are out for this person (CARDS_DRIP)
+  const dripInfo = () => { const rel = now < CARDS_XMAS ? 0 : Math.min(CARDS_XMAS_N - CARDS_XMAS_OWN, Math.floor((now - CARDS_XMAS) / CARDS_DRIP)), lg = Object.values(B.xmas || {}).filter((v) => v < 0).length;
+    return { rel, lg, every: CARDS_DRIP, now: B.ripnow ? 1 : 0, next: rel < CARDS_XMAS_N - CARDS_XMAS_OWN ? CARDS_XMAS + (rel + 1) * CARDS_DRIP : 0, wait: !B.ripnow && lg >= rel && rel < CARDS_XMAS_N - CARDS_XMAS_OWN }; };
   // KV takes one write a second per key: a quick second tap can be refused, so wait a moment and try once more
   const save = async () => { const v = JSON.stringify(B); try { await kv.put('cards:' + id, v); } catch (e) { await new Promise((r) => setTimeout(r, 1100)); await kv.put('cards:' + id, v); } };
   // 📜 the card record (Benton, Dec 22: "Need a record of every card ever in circulation"): every pack or card handed out is
@@ -1607,7 +1615,7 @@ async function cardsRoute(req, env) {
   // 🎟 mini packs you can rip now: one per tournament your club is entered in (Benton, Dec 22: "Mini packs for tournament sign ups")
   const minisFor = async () => { const out = []; for (const T of await cardsTourList()) { if ((B.mini || {})[T.slug]) continue; const c = mine.find((x) => T.clubs.includes(x)); if (c) out.push({ slug: T.slug, name: T.name, club: c }); } return out; };
   const hillView = async () => ({ hill: B.hill || null, hillClub: B.hill ? '' : await hillMine(), minis: await minisFor().catch(() => []), miniDone: B.mini || {} });
-  const view = async (extra) => out(Object.assign({ ok: true, clubs: mine, ...(await hillView()), ...(await cardsRoom(kv, id, B)), ...(extra || {}), rule: CARDS_KEEP, xmasAt: CARDS_XMAS, xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
+  const view = async (extra) => out(Object.assign({ ok: true, clubs: mine, ...(await hillView()), ...(await cardsRoom(kv, id, B)), ...(extra || {}), rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
   // 🎁 one-of-a-kind cards given to a person (Benton, Dec 22: "Holographic needs to go to Mo"): lands in the binder of
   // whoever signs in with one of the listed clubs, once ever (KV cards:gift:<key> holds the binder id it went to)
   for (const G of CARDS_GIFTS) {
@@ -1684,7 +1692,7 @@ async function cardsRoute(req, env) {
     const booth = set('booth'); if (booth.length) { const c = booth[Math.floor(rnd() * booth.length)]; pack.push(L(c, 'SBSN Booth', c.rare === 'gold' ? 'gold' : '')); }   // 🎙 one SBSN Booth card (Slip, Dec 22)
     pack.push(L(best, 'PL1 Champions', 'holo'));
     await mint(pack); await cardsPlace(kv, id, B, pack, now); B.cards.push(...pack); B.legends = { t: ct, n: cn, at: now }; await save(); await reg(pack, 'legends:' + ct);
-    return out(Object.assign({ ok: true, pack, team: { t: ct, n: cn, titles: T.length }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
+    return out(Object.assign({ ok: true, pack, team: { t: ct, n: cn, titles: T.length }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
   }
   if (String(b.do) === 'hill') {   // ⛰ one Hill bonus pack per person for playing on the Hill or the Farm (Benton, Dec 22: "Bonus pack for hill players. And when you signup on the hill")
     // 8 cards: 6 men from your Hill club (the last one its holo), one 👑 Hill King owner card and one ⛰ Hill/Farm classic game.
@@ -1705,7 +1713,7 @@ async function cardsRoute(req, env) {
     if (kings.length) pack.push(L(kings[Math.floor(rnd() * kings.length)], 'Playing Today'));
     pack.push(men[men.length - 1]);
     await mint(pack); await cardsPlace(kv, id, B, pack, now); B.cards.push(...pack); B.hill = { t: hc, n: club.n, at: now }; await save(); await kv.put(kH, id).catch(() => {}); await reg(pack, 'hill:' + hc);
-    return out(Object.assign({ ok: true, pack, team: { t: club.t, n: club.n, hill: 1 }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
+    return out(Object.assign({ ok: true, pack, team: { t: club.t, n: club.n, hill: 1 }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
   }
   if (String(b.do) === 'mini') {   // 🎟 a 4-card mini pack for a tournament you're entered in (one per person per tournament, and per club)
     if (now < CARDS_XMAS) return out({ ok: false, error: 'Mini packs open when the rip party starts. Slip will turn it on live.' });
@@ -1726,7 +1734,7 @@ async function cardsRoute(req, env) {
     const [m0, dg] = await takeMany([{ k: 'mint:' + CARDS_SEASON, n: pack.length }, ...dogTake]); pack.forEach((c, i) => { c.mint = m0 + i; });
     if (dg) { const c = pack[Math.floor(rnd() * 4)]; c.par = 'dog'; c.dogNo = dg; }
     await cardsTourFill(kv, id, { cards: pack, name: B.name }).catch(() => {}); await cardsPlace(kv, id, B, pack, now); B.cards.push(...pack); B.mini = Object.assign({}, B.mini, { [T.slug]: { t: mc, at: now } }); await save(); await kv.put(kM, id).catch(() => {}); await reg(pack, 'mini:' + T.slug + ':' + mc);
-    return out(Object.assign({ ok: true, pack, team: { t: club.t, n: club.n, mini: T.name }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
+    return out(Object.assign({ ok: true, pack, team: { t: club.t, n: club.n, mini: T.name }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
   }
   // 🎁 redeem a prize card (once): send the real prize to one of your clubs, or pass it on (Benton, Dec 23: "Offer to regift it
   // to someone random or suggest someone"), and optionally ➕ Double it (they donate one more so another owner gets one too).
@@ -1748,12 +1756,18 @@ async function cardsRoute(req, env) {
     await kv.put(kR, JSON.stringify(Object.assign({ id, no: S.no, name: B.name || '', at: now }, S.red)));
     return view();
   }
+  if (String(b.do) === 'ripnow') {   // ⏳ "I really wanna rip em now": this person's other Christmas packs open right away
+    if (now < CARDS_XMAS) return out({ ok: false, error: 'Your Christmas packs open when the rip party starts. Slip will turn it on live.' });
+    if (!B.ripnow) { B.ripnow = now; await save(); }
+    return view();
+  }
   let t = String(b.club || '').replace(/\D/g, '').slice(0, 9);
   const opened = Object.keys(B.xmas || {}).length, ownDone = mine.filter((c) => B.xmas[c] > 0).length, ownLeft = mine.length ? Math.max(0, CARDS_XMAS_OWN - ownDone) : 0;
   if (String(b.do) === 'xmas' && b.league) {   // a 🎁 pack of another club, picked by the server: mostly the clubs you play the most
     if (now < CARDS_XMAS) return out({ ok: false, error: 'Your Christmas packs open when the rip party starts. Slip will turn it on live.' });
     if (now >= CARDS_XMAS_END) return out({ ok: false, error: 'The Christmas Edition ran from Christmas Eve to New Year\'s Day. See you next season!' });
     if (opened + ownLeft >= CARDS_XMAS_N) return out({ ok: false, error: ownLeft ? 'Rip your own club\'s pack too: pick one of your clubs.' : 'You\'ve had all your Christmas packs.' });
+    { const D = dripInfo(); if (D.wait) return out({ ok: false, wait: 1, next: D.next, error: 'Your next Christmas pack comes out in ' + Math.max(1, Math.ceil((D.next - now) / 60e3)) + ' min. Or press "I really wanna rip em now".' }); }
     // docs/cards/opponents.json (scripts/cards-opponents.mjs): each club's most-played opponents + clubs active in the last 7 days
     const OP = await getJson('cards/opponents.json'), ok = (c) => c && !B.xmas[c] && !mine.includes(String(c)), w = {};
     for (const c of mine) for (const [x, n] of ((OP && OP.o && OP.o[c]) || [])) if (ok(x)) w[x] = (w[x] || 0) + n;
@@ -1852,7 +1866,7 @@ async function cardsRoute(req, env) {
     if (num('p')) { const nP = num('p'); B.park = { no: nP, at: now }; pulled.push({ kind: 'gift', g: 'park', id: 'SP-' + nP, n: 'Stadium', parkNo: nP, of: CARDS_PARK_MAX, club, ed: 'xmas', season: CARDS_SEASON, at: iso }); }
     pulled.forEach((c, i) => { c.mint = got[0] + i; });   // a Santa that didn't come leaves one serial unused
     await cardsPlace(kv, id, B, pulled, now); B.cards.push(...pulled); B.xmas[t] = b.lg ? -now : now; await save(); await reg(pulled, (b.lg ? 'league:' : 'xmas:') + t);
-    return out(Object.assign({ ok: true, pack: pulled, ...(elf.length ? { elf: { cards: elf, sig: await cardsElfSig(env, id, elf) } } : {}), opp: b.opp ? 1 : 0, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
+    return out(Object.assign({ ok: true, pack: pulled, ...(elf.length ? { elf: { cards: elf, sig: await cardsElfSig(env, id, elf) } } : {}), opp: b.opp ? 1 : 0, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now }, pub(B, id)));
   }
   return out({ ok: false, error: 'Unknown action.' }, 400);
 }
