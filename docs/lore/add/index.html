@@ -4,11 +4,28 @@
 <title>Add to the timeline · Unofficial Timeline of SmallBall</title>
 <meta name="description" content="Send in a memory, a screenshot, a saved forum page or a date for the Unofficial Timeline of SmallBall.">
 <meta property="og:title" content="Add to the timeline · Unofficial Timeline of SmallBall"><meta property="og:description" content="Send in a memory, a screenshot, a saved forum page or a date for the Unofficial Timeline of SmallBall.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../../assets/site.css"><link rel="stylesheet" href="../lore.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../../assets/site.css"><link rel="stylesheet" href="../lore.css"><link rel="stylesheet" href="../timeline.css?v=2">
 <script src="../../assets/sitebar.js?v=20261224f" defer></script><link rel="stylesheet" href="../../assets/one-style.css?v=1">
 </head>
 <body><div class="wrap">
-<section class="lhero"><h1>Add something</h1><p>Anything that gives context: a memory, a screenshot, a saved forum page, a date. Someone checks every item before it shows.</p><div class="jump"><a href="../">← The timeline</a><a href="#submit">Other ways</a><a href="#your-timeline">Make your own timeline</a></div></section>
+<section class="lhero"><h1>Add something</h1><p>Anything that gives context: a memory, a screenshot, a saved forum page, a date. Someone checks every item before it shows.</p><div class="jump"><a href="../">← The timeline</a><a href="#submit">Other ways to send things</a><a href="#your-timeline">Make your own timeline</a></div></section>
+<section class="sec" id="send">
+<label class="tl-lab" for="tl-name">Your forum name</label><input class="tl-in tl-short" id="tl-name" maxlength="40" autocomplete="nickname">
+<div class="tl-two">
+<div><h2>Drop in a file</h2>
+<label class="tl-drop" id="tl-drop" for="tl-file"><b>Pick files or drop them here</b><span>Pictures, saved web pages, PDFs, Word and text files up to 8 MB. Videos up to 50 MB.</span><input type="file" id="tl-file" multiple accept="image/*,video/mp4,video/quicktime,video/webm,.pdf,.docx,.txt,.md,.htm,.html,.mht,.mhtml"></label>
+<p class="note2">Claude, an AI, reads each file and works out what it is and when it's from. You can fix anything it gets wrong. The original file stays private.</p></div>
+<div><h2>Or just tell it</h2>
+<form id="tl-mem" class="tl-form"><label for="tl-words">What do you remember?</label><textarea class="tl-in" id="tl-words" name="words" rows="4" maxlength="1500" required></textarea>
+<label for="tl-title">Give it a title, if you like</label><input class="tl-in" id="tl-title" name="title" maxlength="80">
+<label for="tl-when">When was it? "2005", "summer 2009" or "no idea"</label><input class="tl-in" id="tl-when" name="when" maxlength="40">
+<input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+<div class="tl-row"><button class="go tl-sm">Send it in</button></div><p class="tl-say" id="tl-msay" role="status"></p></form></div>
+</div>
+<div id="tl-items" aria-live="polite"></div>
+<details class="tl-det"><summary>Want to help check what comes in?</summary><p>Sign in with an email code before you send things, and each one that gets approved counts. At 10, Slip can make you a super user who approves for everybody else. Your email is never shown. The email with the code says Clan HQ, because it's the same sign-in.</p><div id="tl-credit"></div></details>
+<p class="rule">Leave out real names, phone numbers, addresses and anything personal. Someone checks every item before it shows.</p>
+</section>
 <section class="sec" id="submit"><h2>Other ways to send things</h2>
 <div class="submit">
 <div class="ways">
@@ -73,6 +90,7 @@ Please:
 <p class="note2">No old forum account? That's fine. Tell Claude what you remember and it'll build the timeline from that.</p>
 </section>
 </div>
+<script src="../../clans/clans.js?v=20261224b"></script><script src="add.js?v=1"></script>
 <footer><div class="wrap">The Unofficial Timeline of SmallBall is fan-made. Built from Home Plate News, the SmallBall Library, the old forums and the community's own memories. · <a href="../">The timeline</a> · <a href="../../">SmallBall.Club</a> · <a href="https://discord.gg/DH6KxXHgR">Discord</a></div></footer>
 <script>
 {

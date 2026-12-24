@@ -28,7 +28,7 @@
 .tl-card small{font-size:15px;color:#5a5340}
 .tl-card img,.tl-card video{display:block;width:100%;max-height:420px;object-fit:contain;border-radius:8px;background:#15203a;margin-bottom:10px}
 .tl-row{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:4px}
-.tl-row a,.tl-row button,.tl-txt{background:none;border:0;padding:8px 0;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;font-size:16px;font-weight:600;color:inherit;cursor:pointer}
+.tl-row a,.tl-row button:not(.go),.tl-txt{background:none;border:0;padding:8px 0;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;font-size:16px;font-weight:600;color:inherit;cursor:pointer}
 .tl-notes{margin:10px 0 0;padding:0;list-style:none}.tl-notes li{border-top:1px solid #d3c6a4;padding:9px 0}
 .tl-page{max-height:420px;overflow:auto;white-space:pre-wrap;background:#fff;border-radius:8px;padding:12px;font-size:15px;margin-top:8px}
 .tl-gap{border:3px dashed currentColor;border-radius:12px;padding:16px 18px}.tl-gap p{margin:0 0 10px;font-weight:700}
@@ -39,3 +39,17 @@
 .tl-rem{text-align:center;padding-block:4px 30px;margin:0 auto}
 .tl-form label{display:block;font-weight:600;margin:12px 0 4px}.tl-say{margin:8px 0 0;font-weight:600}
 @media(max-width:760px){.tl-line::before{left:8px}.tl-pin,.tl-pin:nth-child(even){width:auto;margin-left:36px}.tl-pin::after,.tl-pin:nth-child(even)::after{left:-22px;right:auto;width:22px}.tl-cols{height:72px;gap:1px}.tl-cols i{height:9px}.tl-era{padding-top:30px}}
+
+/* Add something (add/) and the approval list (review/) */
+.tl-lab{display:block;font-weight:700;margin-bottom:4px}.tl-short{max-width:340px;margin-bottom:22px}
+.tl-two{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:start}
+.tl-drop{display:grid;gap:8px;border:3px dashed currentColor;border-radius:12px;padding:26px 20px;cursor:pointer}.tl-drop.over{background:rgba(250,204,21,.14)}.tl-drop b{font-size:20px}.tl-drop input{font-size:16px;max-width:100%}
+.tl-item,.tl-q{margin-top:18px;max-width:760px}.tl-card .tl-in{border:1px solid #b9ab84}.tl-card .tl-txt{padding:8px 10px}
+.tl-steps{list-style:none;margin:0;padding:0}.tl-steps li{padding:5px 0 5px 28px;position:relative;color:#5a5340}.tl-steps li::before{content:"";position:absolute;left:0;top:10px;width:14px;height:14px;border-radius:999px;border:2px solid #5a5340}.tl-steps li.done::before,.tl-steps li.on::before{background:#facc15}.tl-steps li.on{color:#15203a;font-weight:700}
+.tl-card .tl-warn{background:#5e1520;color:#fff;border-radius:10px;padding:11px 14px;margin:10px 0}.tl-card .tl-why{color:#5a5340;margin-top:6px}
+.tl-det{margin:26px 0 10px}.tl-det summary{font-weight:700;cursor:pointer;padding:10px 0}.tl-det p{max-width:62ch}
+.tl-det input,.tl-sign input{border:0;border-radius:10px;padding:11px 13px;min-height:46px;background:#fff;color:#111;font-size:16px;max-width:100%}.okline{display:flex;flex-wrap:wrap;gap:8px}
+.tl-det button,.tl-sign button{min-height:44px;border-radius:999px;border:2px solid #6f7fa8;background:none;color:inherit;padding:0 16px;font-size:16px;font-weight:600;cursor:pointer}
+.tl-log{list-style:none;margin:0;padding:0;max-width:760px}.tl-log li{border-top:1px solid #34456d;padding:6px 0;display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:space-between;align-items:center}
+@media(max-width:760px){.tl-two{grid-template-columns:1fr}}
+.tl-form .tl-row{margin-top:14px;align-items:center}

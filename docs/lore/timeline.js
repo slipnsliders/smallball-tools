@@ -4,7 +4,7 @@
    Until the bot answers, the page shows our entries alone, without the buttons that need it. */
 {
 const BOT='https://smallball-bot.bamafan425.workers.dev/timeline';
-// Same eras, in the same order, as TL_ERAS in discord-bot/worker.js: change both.
+// Same eras, in the same order, as TL_ERAS in discord-bot/worker.js and ERAS in review/review.js: change them together.
 const ERAS=[
  ['First pitch',1999,2003,'#7a4c14','A Java game turns up on RealArcade, and people start building clubs.'],
  ['The golden age',2004,2005,'#7d5b06','Season 100, ten-title badges and a free Deluxe Trainer for everybody.'],
@@ -60,7 +60,7 @@ function down(x,b){
   f.addEventListener('submit',async e=>{e.preventDefault();go.disabled=true;const r=await post({do:'down',id:x.id,why:t.value});if(r.ok)f.replaceChildren(el('p','tl-say','Thanks. Slip will look at it.'));else{go.disabled=false;say.textContent=r.error}})}
 function card(x){
   const com=!!x.k,c=el('article','tl-card'+(com?' c':''));media(x,c);
-  c.append(el('time','',x.date||'No date yet'),el('h3','',x.title));if(x.text)c.append(el('p','',x.text));
+  c.append(el('time','',x.y?x.date:'No date yet'),el('h3','',x.title));if(x.text)c.append(el('p','',x.text));
   if(com)c.append(el('small','',(KIND[x.k]||'Item')+' from '+x.by+(x.ok?'. Checked by '+x.ok+'.':'.')));
   const N=theirs.filter(n=>n.on===x.id);if(N.length){const u=el('ul','tl-notes');N.forEach(n=>{const li=el('li','',n.text+' ');li.append(el('small','',n.by));u.append(li)});c.append(u)}
   const r=el('div','tl-row');if(x.u)r.append(link('','Read the full story',x.u));if(x.p)r.append(btn('','Read the page',b=>words(x,b)));
