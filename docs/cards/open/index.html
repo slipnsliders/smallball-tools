@@ -20,7 +20,7 @@ if (parent === window && !/[?&]solo\b/.test(location.search)) location.replace("
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:#120b26;color:#efeaff;font:15px/1.5 "Space Grotesk",system-ui,sans-serif;overflow-x:hidden}
 a{color:#ffe066}
-.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.wrap{max-width:clamp(1100px,84vw,2200px);margin:0 auto;padding:0 16px}
 .top{background:repeating-conic-gradient(from 0deg at 50% 60%,#241552 0 6deg,#1a0f3c 6deg 12deg);padding:20px 0 18px;border-bottom:3px solid #ffe066}
 .kick{font:14px Bungee;letter-spacing:3px;color:#ffe066}.kick a{text-decoration:none}
 h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a24fff,0 0 26px rgba(162,79,255,.7)}
@@ -35,6 +35,7 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 .msg{font:20px Bungee;color:#ffe066;text-align:center;min-height:32px;margin:6px 0;letter-spacing:1px}
 .sub2{color:#c9bff5;font-size:14px;text-align:center;min-height:21px}
 /* the pack */
+.pk,.deck{zoom:var(--k,1)}   /* 📐 --k: the pack and the card you flip, as big as the screen has room for (sizeUp below) */
 .pk{position:relative;width:260px;height:390px;cursor:pointer;filter:drop-shadow(0 16px 30px rgba(0,0,0,.6));transition:transform .2s}
 .pk:hover{transform:translateY(-4px) rotate(-1deg)}
 .pk-body,.pk-flap{position:absolute;left:0;right:0;border-radius:14px;background:linear-gradient(135deg,var(--f1),var(--f2) 35%,#2b1d63 50%,var(--f2) 65%,var(--f1));overflow:hidden}
@@ -67,7 +68,7 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 .btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0}
 .btn{border:0;border-radius:12px;padding:10px 16px;background:#ffe066;color:#1a1030;font:15px Bungee;cursor:pointer;text-decoration:none}
 .btn.alt{background:#24184a;color:#efeaff;font:700 15px "Space Grotesk"}
-.binder{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:10px 0 30px}
+.binder{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(150px,9vw),1fr));gap:12px;margin:10px 0 30px}
 .lk{background:rgba(0,0,0,.25);border-radius:12px;padding:10px 12px;margin:8px 0;color:#fff}.lk-row{display:flex;gap:10px;overflow-x:auto;padding:8px 2px}
 .lk-c{flex:0 0 112px;background:none;border:2px solid transparent;border-radius:10px;padding:4px;cursor:pointer;color:#fff;font:inherit}.lk-c.on{border-color:#ffe066;box-shadow:0 0 14px rgba(255,224,102,.6)}
 .lk-c .slot{display:block;aspect-ratio:280/402;position:relative;overflow:hidden}.lk-c .slot>div{width:280px;height:402px;transform-origin:0 0}.lk-t{display:block;font-size:12px;margin-top:4px}
@@ -103,6 +104,7 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 .bk-tab{border:0;border-radius:10px 10px 0 0;padding:8px 12px 9px;font:700 13px "Space Grotesk";background:#d9c7a4;color:#3b2f22;cursor:pointer}.bk-tab.on{background:#f6ecd4;color:#1a1410}
 .bk-x{border:0;border-radius:10px;padding:7px 11px;font:700 12px "Space Grotesk";background:#24184a;color:#efeaff;cursor:pointer}
 .bkb{position:relative;display:grid;grid-template-columns:repeat(var(--per),minmax(0,1fr));gap:26px;padding:12px;border-radius:14px;background:linear-gradient(90deg,#12233d,#1d3557 48%,#0b1a30 50%,#1d3557 52%,#12233d);box-shadow:0 22px 44px rgba(0,0,0,.5);touch-action:pan-y;user-select:none;-webkit-user-select:none;perspective:1800px;outline:none}
+.bkb{width:100%;max-width:max(600px,calc((100vh - 170px)*1.42));margin-left:auto;margin-right:auto}.bkb[style*="--per:1"]{max-width:max(330px,calc((100vh - 170px)*.74))}
 .bkb[style*="--per:1"]{padding-left:32px;background:linear-gradient(90deg,#0b1a30,#1d3557 6%,#12233d)}
 .binder.bk-page{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0;padding:10px 10px 22px;border-radius:8px;background:linear-gradient(180deg,#33435c,#26344a);position:relative;align-content:start}
 .bk-page::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:8px;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.15) 45%,rgba(255,255,255,.03) 52%,transparent 60%) var(--gx,50%) 0/260% 100%}
@@ -130,7 +132,8 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 .how{background:#1c1240;border:1.5px solid #3a2a7a;border-radius:14px;padding:12px 16px;margin:10px 0 30px;color:#d9d0ff;font-size:14px}
 .how b{color:#ffe066}
 .sbx-howall summary{cursor:pointer}
-@media (max-width:520px){.stage{min-height:500px}.deck{width:260px;height:373px}.pk{width:240px;height:360px}}
+@media (max-width:520px){.stage{min-height:500px}}
+@media (max-height:420px){.stage,.in-rips .stage{min-height:100vh;padding:6px 0;justify-content:flex-start}.stage .msg,.stage .sub2{position:absolute;left:0;top:10px;width:calc(50% - 16px - 140px*var(--k,1));font-size:14px;margin:0}.stage .sub2{top:auto;bottom:8px;left:auto;right:0;font-size:13px}.stage.chat .sub2{display:none}}
 @media (prefers-reduced-motion: reduce){.cc-shine,.pk-shine,.rays,.pk-tap,.par-holo,.par-hawt,.cc-dogs,.cc-topper{animation:none}}
 /* 📊 shown inside the Rip Dashboard (docs/rips/rip.mjs): the dashboard has the title and the site bar */
 /* 🎁 the front door (Benton, Dec 24: "This big blank space shows up right of the rip on rip page. Needs to be more inviting") */
@@ -188,8 +191,8 @@ if (window.IN_RIPS) { document.documentElement.classList.add("in-rips");
 <script type="module">
 import { esc, J, FRAME, SEASON, SET_NAME, smooth, smoothIn, PAR, fitBack, backHtml, cardHtml, PRETTY, RANK, clubCol, initials } from "../card-view.mjs?v=14";
 import { moves, withTrades, tradeId, RELAY, whoHas, wanted } from "../trades.mjs?v=4";
-import { cheer, hush, ready, wireSwitch } from "../cheer.mjs?v=1";
-import { openCard } from "../card-page.mjs?v=4";
+import { cheer, hush, ready, wireSwitch } from "../cheer.mjs?v=2";
+import { openCard } from "../card-page.mjs?v=5";
 import { tickets, ticketPanel } from "../tickets.mjs?v=1";
 import { waiting } from "../waiting.mjs?v=5";
 import { tell, offersNow } from "../todo.mjs?v=1";
@@ -240,6 +243,12 @@ function showPack(given) {
   pk.addEventListener("click", go); pk.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
 }
 // phones: their spot under the card scrolls into view too, as far as the top of the pack allows
+// 📐 how big the pack and the card you flip are (Benton, Dec 24: "Make sure cards scale on all size screens"): the biggest that fits
+// with its words above it and, on a wide window, Brock and Sam beside it. A phone on its side has the words beside the card.
+function sizeUp() { const w = document.documentElement.clientWidth, h = innerHeight; if (!w || !h) return; let k;
+  if (h <= 420) k = (h - 30) / 402; else if (w < 720) k = Math.min((w - 60) / 280, 1.35, Math.max((h - 250) / 402, Math.min(0.93, (h - 140) / 402)));
+  else k = Math.min((w - 440) / 280, 2.4, (h - 170) / 402); document.documentElement.style.setProperty("--k", Math.max(0.45, k).toFixed(3)); }
+addEventListener("resize", sizeUp); sizeUp();
 function seeCheer() { const s = $("#stage").getBoundingClientRect(), c = $("#cheer").getBoundingClientRect(), d = Math.min(c.bottom - innerHeight, s.top); if (innerWidth < 720 && c.height && d > 4) scrollBy({ top: d, behavior: "smooth" }); }
 function deal(given) {
   const cards = given || build(CUR); let i = 0;

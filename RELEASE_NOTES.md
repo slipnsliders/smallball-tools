@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📐 **Cards fit every screen** (website): packs, the card you flip, your binder and the big card pop-up now size themselves to your screen. Nothing is cut off on a small phone or a phone on its side, and cards are bigger on big monitors and TVs.
 - 🗄 **Collector Cards hold up in a crowd** (website, live now): two devices can't overwrite each other's binder, packs open faster because card numbers no longer wait on a slow script, Gold /50 cards have real numbers (never two the same for a man, never more than 50), and a club's free packs open for at most 2 sign-ins.
 - 🃏 **Which cards do you like most?** Tap all the ones you like on the card pages and they save right there, no form. Tap again to take one off. Want to say why? That's a link after, and it still earns the Card Critic pack.
 - 🎟 **Real tickets are easy to use now**: every card that's a real SmallBall ticket (tournament prizes, Santa Small, Lefty Santa, the Golden Deluxe Trainer, Stadium cards and donated Christmas tickets) has the same three buttons wherever you open it: Send it to my club, Gift it to another club (type the club number, see its name, say yes) or Keep it for later. The card then says it's on its way, and shows Sent once it is.

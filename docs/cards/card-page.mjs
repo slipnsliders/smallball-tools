@@ -17,10 +17,10 @@ const when = (t) => new Date(t).toLocaleString("en-US", { timeZone: "America/New
 const PACK = { xmas: "a Christmas pack", league: "a Christmas pack", legends: "a Legends pack", season: "a Season pack", career: "a Career pack", drama: "a Drama Gift", hill: "a Hill pack", mini: "a tournament mini pack", turnin: "the mini pack for turning in 10 cards" };
 const NOBODY = "A private collector", nm = (n) => (n === "" ? NOBODY : n === "Collector" || n == null ? "A collector" : n);
 
-const CSS = `.cvw{width:min(920px,calc(100vw - 16px));max-width:none;max-height:calc(100dvh - 16px);overflow:auto;box-sizing:border-box;padding:18px;border:2px solid #ffe066;border-radius:16px;background:#1c1240;color:#fff;font:400 16px/1.45 Barlow,system-ui,sans-serif;text-align:left}
+const CSS = `.cvw{width:min(calc(620px + 280px*var(--cvk,1.07)),calc(100vw - 16px));max-width:none;max-height:calc(100dvh - 16px);overflow:auto;box-sizing:border-box;padding:18px;border:2px solid #ffe066;border-radius:16px;background:#1c1240;color:#fff;font:400 16px/1.45 Barlow,system-ui,sans-serif;text-align:left}
 .cvw::backdrop{background:rgba(10,6,24,.84)}.cvw *{box-sizing:border-box}
-.cvw .cvw-g{display:grid;grid-template-columns:300px minmax(0,1fr);gap:22px;align-items:start}.cvw .cvw-l{position:sticky;top:0;text-align:center}
-.cvw .cvw-cd{display:block;width:300px;height:431px;margin:0 auto;padding:0;border:0;background:none;cursor:pointer}.cvw .cvw-cd span{display:block}.cvw h2{font:400 26px/1.15 "Alfa Slab One",Bungee,serif;color:#ffe066;margin:0 44px 2px 0;overflow-wrap:anywhere}
+.cvw .cvw-g{display:grid;grid-template-columns:calc(280px*var(--cvk,1.07)) minmax(0,1fr);gap:22px;align-items:start}.cvw .cvw-cd{position:relative}.cvw .cvw-cd>span{position:absolute;left:0;top:0;width:100%;height:100%}.cvw .cvw-l{position:sticky;top:0;text-align:center}
+.cvw .cvw-cd{display:block;width:calc(280px*var(--cvk,1.07));height:calc(402px*var(--cvk,1.07));margin:0 auto;padding:0;border:0;background:none;cursor:pointer}.cvw .cvw-cd span{display:block}.cvw h2{font:400 26px/1.15 "Alfa Slab One",Bungee,serif;color:#ffe066;margin:0 44px 2px 0;overflow-wrap:anywhere}
 .cvw h3{font:700 18px/1.2 Barlow,system-ui,sans-serif;color:#fff;margin:20px 0 8px}.cvw p{margin:0 0 8px;color:#e8e0ff}.cvw .cvw-s{font-size:15px;color:#cfc6ff}
 .cvw .cvw-r{display:flex;flex-wrap:wrap;gap:8px}.cvw .cvw-b{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid #8a72e0;background:none;color:#fff;font:700 16px/1.2 Barlow,system-ui,sans-serif;text-decoration:none;cursor:pointer}
 .cvw .cvw-b:hover{border-color:#ffe066}.cvw .cvw-b:disabled{opacity:.6;cursor:default}.cvw .cvw-go{background:#ffe066;border-color:#ffe066;color:#1a1030}.cvw .cwt-b{border-radius:12px;padding:8px 14px}
@@ -30,7 +30,8 @@ const CSS = `.cvw{width:min(920px,calc(100vw - 16px));max-width:none;max-height:
 .cvw .cvw-f{display:flex;gap:8px;margin-top:8px}.cvw .cvw-f input{flex:1;min-width:0;min-height:44px;padding:8px 12px;border-radius:12px;border:2px solid #8a72e0;background:#120b26;color:#fff;font:400 16px/1.3 Barlow,system-ui,sans-serif}
 .cvw .cvw-x{position:sticky;top:0;float:right;z-index:3;width:44px;height:44px;margin:-8px -8px 0 0;border:2px solid #8a72e0;border-radius:50%;background:#1c1240;color:#fff;font:700 20px/1 Barlow,system-ui,sans-serif;cursor:pointer}
 .cvw :is(a,button,input):focus-visible{outline:3px solid #fff;outline-offset:2px}.cvw .cvw-e:empty{display:none}.cvw .cvw-e{margin-top:8px}
-@media(max-width:760px){.cvw{padding:14px}.cvw .cvw-g{grid-template-columns:minmax(0,1fr);gap:14px}.cvw .cvw-l{position:static}.cvw .cvw-cd{width:244px;height:351px}.cvw h2{margin-right:0}.cvw .cvw-o{display:grid;grid-template-columns:1fr 1fr}.cvw .cvw-o>*{justify-content:center;text-align:center;padding:8px 6px;min-width:0;overflow-wrap:anywhere}.cvw .cvw-o>.cvw-go{grid-column:1/-1}.cvw .cvw-q{flex-wrap:nowrap;gap:5px}.cvw .cvw-rx{flex:1;min-width:0;padding:6px 0;font-size:16px}.cvw .cvw-rx b{margin-left:4px}}`;
+@media(max-height:480px){.cvw{padding:12px}.cvw .cvw-l>p{display:none}}
+@media(max-width:760px) and (min-height:481px){.cvw{padding:14px}.cvw .cvw-g{grid-template-columns:minmax(0,1fr);gap:14px}.cvw .cvw-l{position:static}.cvw h2{margin-right:0}.cvw .cvw-o{display:grid;grid-template-columns:1fr 1fr}.cvw .cvw-o>*{justify-content:center;text-align:center;padding:8px 6px;min-width:0;overflow-wrap:anywhere}.cvw .cvw-o>.cvw-go{grid-column:1/-1}.cvw .cvw-q{flex-wrap:nowrap;gap:5px}.cvw .cvw-rx{flex:1;min-width:0;padding:6px 0;font-size:16px}.cvw .cvw-rx b{margin-left:4px}}`;
 if (!document.getElementById("cvw-css")) { const s = document.createElement("style"); s.id = "cvw-css"; s.textContent = CSS; document.head.append(s); }
 
 let D = null, X = null;   // X = the card that's open: { m, id, opt, st: its story, acc, H: who has copies, flip, note }
@@ -54,11 +55,16 @@ function dlg() {
   D.addEventListener("submit", (e) => { e.preventDefault(); say(); });
   D.addEventListener("close", () => { D.innerHTML = ""; X = null; if (/^#card=/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search); }); return D;
 }
+// 📐 the card is as big as the screen has room for, and always whole: beside its facts on a wide or sideways screen, above them on a phone
+function sizeUp() {
+  if (!D) return; const R = getComputedStyle(document.documentElement), px = (v) => parseFloat(R.getPropertyValue(v)) || 0, w = innerWidth, h = innerHeight - px("--sbc-top") - px("--sbc-lift") - 20;
+  const k = h <= 440 ? (h - 28) / 402 : w <= 760 ? Math.min((w - 76) / 280, 1.15, (h - 150) / 402) : Math.min((w - 420) / 280, 2.4, (h - 74) / 402); D.style.setProperty("--cvk", Math.max(0.5, k).toFixed(3));
+}
+addEventListener("resize", sizeUp);
 // the card itself sits in a shadow root: the checklist and the real cards both use .cc
 function flip(first) {
   if (!first) X.flip = !X.flip; const m = X.m, club = m.club || { n: "", t: 0, st: 0 }, F = FRAME(club.st || 0), el = $(".cvw-cd"), S = el.firstElementChild.shadowRoot || el.firstElementChild.attachShadow({ mode: "open" });
-  const w = innerWidth <= 760 ? 244 : 300;
-  S.innerHTML = `<link rel="stylesheet" href="${new URL("card-view.css?v=9", import.meta.url).href}"><style>*{box-sizing:border-box}.p{width:280px;height:402px;transform:scale(${w / 280});transform-origin:0 0;color:#fff;text-align:left;font:400 16px/1.4 Inter,system-ui,sans-serif;--f1:${F[0]};--f2:${F[1]}}</style><div class="p">${X.flip ? backHtml(m, club) : cardHtml(m, club)}</div>`;
+  S.innerHTML = `<link rel="stylesheet" href="${new URL("card-view.css?v=9", import.meta.url).href}"><style>*{box-sizing:border-box}.p{width:280px;height:402px;transform:scale(var(--cvk));transform-origin:0 0;color:#fff;text-align:left;font:400 16px/1.4 Inter,system-ui,sans-serif;--f1:${F[0]};--f2:${F[1]}}</style><div class="p">${X.flip ? backHtml(m, club) : cardHtml(m, club)}</div>`;
   const fit = () => fitBack(S); smoothIn(S); fit(); const l = S.querySelector("link"); if (l) l.onload = fit; S.querySelectorAll("a").forEach((a) => a.addEventListener("click", (e) => e.stopPropagation()));
 }
 const act = (href, t, cls = "") => `<a class="cvw-b ${cls}" href="${esc(href)}">${t}</a>`, btn = (d, t, cls = "") => `<button type="button" class="cvw-b ${cls}" data-cv="${d}">${t}</button>`;
@@ -66,7 +72,7 @@ export async function openCard(m, opt = {}) {
   const me = (X = { m, id: tradeId(m), opt, st: opt.st || null, flip: false, all: false }), club = m.club || {}, sp = !!m.kind;
   dlg(); D.innerHTML = `<button type="button" class="cvw-x" data-cv="x" aria-label="Close">✕</button><div class="cvw-g"><div class="cvw-l"><button type="button" class="cvw-cd" data-cv="flip" aria-label="Flip the card"><span></span></button><p class="cvw-s" style="margin:10px 0 0">Tap the card to flip it</p></div>
     <div><h2 id="cvw-n">${m.kind === "wrap" ? "🧝 Still wrapped" : esc(PRETTY(m))}</h2><p>${m.kind === "wrap" ? "The elves are swapping this one." : esc([sp ? m.set || "" : club.n, m.mint ? "card #" + String(m.mint).padStart(4, "0") : "", sp ? m.when || "" : m.pos || ""].filter(Boolean).join(" · "))}</p><div class="cvw-p"></div><div class="cvw-tk"></div><div class="cvw-r cvw-q"></div><div class="cvw-r cvw-o" style="margin-top:12px"></div><div class="cvw-e" role="status"></div><div class="cvw-m"></div><div class="cvw-c"></div><div class="cvw-hh"></div><div class="cvw-tt"></div></div></div>`;
-  flip(true); options(); body(); if (!D.open) D.showModal(); D.scrollTop = 0; $(".cvw-x").focus({ preventScroll: true });
+  sizeUp(); flip(true); options(); body(); if (!D.open) D.showModal(); D.scrollTop = 0; $(".cvw-x").focus({ preventScroll: true });
   if (opt.extra) opt.extra($(".cvw-m"));
   if (m.kind === "gift") import("./tickets.mjs?v=1").then((T) => { if (X === me) T.cardPanel($(".cvw-tk"), m, Object.assign({ mine: opt.mine }, opt.ticket)); }).catch(() => {});   // 🎟 a real ticket of yours: send it, gift it or keep it for later
   account().then((a) => { if (X === me) { me.acc = a; options(); talk(); } });

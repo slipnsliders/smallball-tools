@@ -1,8 +1,8 @@
 // 🃏 The Rip Dashboard (smallball.club/rips/). Everything it knows comes from the same feeds as the SBSN Rip Party board; see index.html.
 import { esc, cardHtml, smoothIn } from "../cards/card-view.mjs?v=14";
 import { mount } from "../cards/talk.mjs?v=3";
-import { booth, wireSwitch, cheerOn } from "../cards/cheer.mjs?v=1";
-import { openCard as bigCard } from "../cards/card-page.mjs?v=4";
+import { booth, wireSwitch, cheerOn } from "../cards/cheer.mjs?v=2";
+import { openCard as bigCard } from "../cards/card-page.mjs?v=5";
 import { badge } from "../cards/todo.mjs?v=1";
 import { grabBox, CSS as GRAB } from "../cards/party/grab.mjs?v=6";
 import { RELAY, ripFeed, tradeFeed, partyGo, send, best, isBig, ago, packName, cardLine, whyBig, also } from "../cards/party/feed.mjs?v=15";
@@ -19,6 +19,7 @@ const kind = (p) => { const c = p.cards; return c.some((m) => m.car) ? "Career p
 // ---------- cards ----------
 const keyOf = (m) => [m.mint, m.id, m.at].join("|");
 const inner = (m) => `<span>${cardHtml(m, m.club || { n: "", t: 0 })}</span>`;
+const zf = () => innerWidth >= 3400 ? 2 : innerWidth >= 2400 ? 1.5 : innerWidth >= 1800 ? 1.2 : 1;   // 📐 bigger cards on big monitors and TVs (rips.css grows the lead card the same way)
 function card(m, w, cls = "rd-s") { const k = keyOf(m); reg.set(k, m); return `<button type="button" class="rd-c ${cls}" ${w ? `style="--w:${w}"` : ""} data-card="${esc(k)}" aria-label="${esc(cardLine(m))}, see it big">${inner(m)}</button>`; }
 
 // ---------- drawing: each box is redrawn only when what it shows has changed ----------
@@ -48,17 +49,17 @@ function drawFeed() {
   if (who && !n.has(who)) who = "";
   put("who", n.size < 2 ? "" : `<button type="button" class="rd-pill" data-who="" aria-pressed="${!who}">Everyone</button>` + [...n].map(([w, c]) => `<button type="button" class="rd-pill" data-who="${esc(w)}" aria-pressed="${who === w}">${esc(w)} ${c}</button>`).join(""));
   // everyone's list starts after the newest pack, which is the big one on top; the row holds as many cards as there's room for
-  const L = who ? packs.filter((p) => p.who === who) : packs.slice(1), V = L.slice(0, shown), W = innerWidth, room = $("feed").clientWidth - (W < 700 ? 0 : 248), k = Math.max(2, 1 + Math.floor((room - (W < 700 ? 92 : 116) - 84) / (W < 700 ? 76 : 92)));
+  const L = who ? packs.filter((p) => p.who === who) : packs.slice(1), V = L.slice(0, shown), W = innerWidth, z = zf(), room = $("feed").clientWidth - (W < 700 ? 0 : 248), k = Math.max(2, 1 + Math.floor((room - (W < 700 ? 92 : 116 * z) - 84) / (W < 700 ? 76 : 84 * z + 8)));
   const old = feedSeen; feedSeen = new Set(packs.map((p) => p.id));
   put("feed", !L.length ? `<p class="rd-hint">${!R ? "Loading…" : packs.length ? "That's the only pack so far." : "No packs yet. Yours could be the first."}</p>` : V.map((p) => `<div class="rd-p${old && !old.has(p.id) ? " new" : ""}"><div><b>${esc(p.who)}</b><small>${esc([p.src !== "leg" && p.club.n, kind(p)].filter(Boolean).join(" · "))}</small><small>${at(p.at)}</small></div>
-      <div class="rd-cards">${p.cards.slice(0, k).map((m, i) => card(m, i ? (W < 700 ? 68 : 84) : (W < 700 ? 92 : 116))).join("")}<button type="button" class="rd-more" data-pack="${esc(p.id)}">${p.cards.length > k ? "+" + (p.cards.length - k) + " more" : "See the pack"}</button></div></div>`).join("") + (L.length > shown ? `<button type="button" class="rd-all" data-more>Show ${L.length - shown === 1 ? "1 more pack" : Math.min(10, L.length - shown) + " more packs"}</button>` : ""),
-    JSON.stringify([who, shown, k, V.map((p) => p.id), L.length]));
+      <div class="rd-cards">${p.cards.slice(0, k).map((m, i) => card(m, Math.round(z * (i ? (W < 700 ? 68 : 84) : (W < 700 ? 92 : 116))))).join("")}<button type="button" class="rd-more" data-pack="${esc(p.id)}">${p.cards.length > k ? "+" + (p.cards.length - k) + " more" : "See the pack"}</button></div></div>`).join("") + (L.length > shown ? `<button type="button" class="rd-all" data-more>Show ${L.length - shown === 1 ? "1 more pack" : Math.min(10, L.length - shown) + " more packs"}</button>` : ""),
+    JSON.stringify([who, shown, k, z, V.map((p) => p.id), L.length]));
 }
 function drawTv() {
   const src = "https://player.twitch.tv/?channel=smallballsportsnetwork&muted=false&autoplay=true" + [...new Set([location.hostname, "smallball.club", "www.smallball.club"])].map((h) => "&parent=" + encodeURIComponent(h)).join("");
   put("tv", !on && !DEMO && !tv ? "" : `<h2>📺 Rip Party on SBSN</h2>${tv ? `<div class="rd-tv"><iframe src="${esc(src)}" title="SBSN live on Twitch" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div><button type="button" class="rd-btn one-alt" data-tv="0">Close the stream</button>` : `<button type="button" class="rd-btn one-watch" data-tv="1" style="border-radius:999px">Watch it right here</button>`}`);
 }
-const li = (m, a, b, r) => `<div class="rd-li">${m ? card(m, 60) : ""}<div><b>${a}</b><small>${b}</small></div>${r || ""}</div>`;
+const li = (m, a, b, r) => `<div class="rd-li">${m ? card(m, Math.round(60 * zf())) : ""}<div><b>${a}</b><small>${b}</small></div>${r || ""}</div>`;
 function drawSide() {
   const t = (R && R.tot) || {}, big = (R && R.big) || [], show = (R && R.show) || [], gift = t.gifts || {};
   put("big", !big.length ? "" : `<h2>🔥 Biggest pulls</h2>` + big.slice(0, 8).map((x) => li(x.card, `${esc(x.who)}: ${esc(cardLine(x.card))}`, `${esc(whyBig(x.card))} · ${at(x.at)}`)).join(""), JSON.stringify(big.map((x) => [x.id, x.who])) + "b");
@@ -80,7 +81,7 @@ const D = $("dlg");
 const X = '<button type="button" class="rd-x" data-x>Close</button>';
 function openPack(id) {
   const p = packs.find((x) => x.id === id); if (!p) return; D.className = "rd-dlg";
-  D.innerHTML = `<h2>${esc(p.who)}</h2><p>${esc([p.src !== "leg" && p.club.n, kind(p)].filter(Boolean).join(" · "))} · ${at(p.at)}</p><div class="rd-grid">${p.cards.map((m) => card(m, 150)).join("")}</div>${X}`; D.dataset.pack = id; smoothIn(D); if (!D.open) D.showModal(); D.scrollTop = 0;
+  D.innerHTML = `<h2>${esc(p.who)}</h2><p>${esc([p.src !== "leg" && p.club.n, kind(p)].filter(Boolean).join(" · "))} · ${at(p.at)}</p><div class="rd-grid">${p.cards.map((m) => card(m, Math.round(150 * zf()))).join("")}</div>${X}`; D.dataset.pack = id; smoothIn(D); if (!D.open) D.showModal(); D.scrollTop = 0;
 }
 function openCard(k) { const m = reg.get(k); if (m) bigCard(m); }   // everything about one card: ../cards/card-page.mjs. A pack it was opened from stays open underneath
 D.addEventListener("click", (e) => {
