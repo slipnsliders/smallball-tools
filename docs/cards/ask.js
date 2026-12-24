@@ -5,7 +5,7 @@
    through the feedback form, earns a pack.
    Once answered it's gone, on every card page ("Which cards do you like need to disappear after answering"): Done, the ✕, or picking some and leaving.
    Signed in, it's gone on their other devices too (/cards do:'liked'). They can still change their picks on the feedback form.
-   Add it to a card page: <div id="sbk-ask"></div> where it goes, and <script src="…/cards/ask.js?v=3" defer></script>.
+   Add it to a card page: <div id="sbk-ask"></div> where it goes, and <script src="…/cards/ask.js?v=4" defer></script>.
    The packs: fbPack() in discord-bot/worker.js. The set: scripts/crew-cards.mjs. */
 (function () {
   var box = document.getElementById('sbk-ask'), root = new URL('.', document.currentScript.src).href; if (!box || window.parent !== window) return;
