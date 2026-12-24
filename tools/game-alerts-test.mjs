@@ -1,5 +1,5 @@
 // ⚾ Game alerts check: SmallBall's own msgbar.js (read live, or a saved copy) on a stand-in page, with made-up messages.
-// The "X are playing your Y" banners become one slim line or one pill; every other message keeps SmallBall's full banner.
+// Games and shop sales become one slim line or one pill, other SB-Server news its own slim line; Commish messages stay full.
 // usage: node tools/game-alerts-test.mjs [--msgbar=file] [--shots=folder] [--ext=folder] [--phone=file.user.js]
 import { createRequire } from "module"; import { execFileSync } from "child_process";
 import fs from "fs"; import os from "os"; import path from "path"; import url from "url";
@@ -27,10 +27,10 @@ await ctx.route("**/*", async (r) => {
 });
 const errs = [], p = await ctx.newPage(); p.on("pageerror", (e) => errs.push(e.message));
 if (phone) await p.addInitScript({ content: `addEventListener("DOMContentLoaded",()=>{${fs.readFileSync(phone, "utf8")}\n});` });
-await p.addInitScript(() => { const s = (k, v) => localStorage.getItem(k) === null && localStorage.setItem(k, v); s("sbx-tour-v1", "1"); s("sbx-seen-version", "99.9.9"); s("sbx-store-move", '{"never":true}'); s("sbx-xmas-2026", "1"); s("sbx-grumpy-ad", "1"); s("sbx-pops", '{"mode":"grumpy"}'); s("sbx-features", '{"grumpy":true,"xmas":false,"mystart":false,"livebar":true}'); });
-const vis = () => p.evaluate(() => { const show = (e) => !!e && e.getClientRects().length > 0, g = document.getElementById("sbx-gbar"); return { full: [...document.querySelectorAll("#msgbar .mb-row")].filter(show).map((e) => e.querySelector(".mb-text").textContent), lines: g ? [...g.querySelectorAll(".sbx-gb-ln")].filter(show).map((e) => ({ t: e.querySelector(".sbx-gb-t").textContent, h: Math.round(e.getBoundingClientRect().height), href: e.querySelector("a")?.getAttribute("href") })) : [], pill: show(g?.querySelector(".sbx-gb-pill")) ? g.querySelector(".sbx-gb-pill").textContent : "", live: show(document.querySelector("#sbx-lb-ctl .pill")) ? document.querySelector("#sbx-lb-ctl .pill").textContent : "", wide: document.documentElement.scrollWidth > innerWidth, seen: JSON.parse(localStorage.getItem("sb.msgSeen") || "[]").length }; });
+await p.addInitScript(() => { if (sessionStorage.getItem("wipe")) { sessionStorage.removeItem("wipe"); sessionStorage.removeItem("sbx-gb"); localStorage.removeItem("sb.msgSeen"); } const s = (k, v) => localStorage.getItem(k) === null && localStorage.setItem(k, v); s("sbx-tour-v1", "1"); s("sbx-seen-version", "99.9.9"); s("sbx-store-move", '{"never":true}'); s("sbx-xmas-2026", "1"); s("sbx-grumpy-ad", "1"); s("sbx-pops", '{"mode":"grumpy"}'); s("sbx-features", '{"grumpy":true,"xmas":false,"mystart":false,"livebar":true}'); });
+const vis = () => p.evaluate(() => { const show = (e) => !!e && e.getClientRects().length > 0, g = document.getElementById("sbx-gbar"); return { full: [...document.querySelectorAll("#msgbar .mb-row")].filter(show).map((e) => e.querySelector(".mb-text").textContent), lines: g ? [...g.querySelectorAll(".sbx-gb-ln")].filter(show).map((e) => ({ t: e.querySelector(".sbx-gb-t,.sbx-gb-w").textContent, h: Math.round(e.getBoundingClientRect().height), href: e.querySelector("a")?.getAttribute("href") })) : [], txt: g ? [...g.querySelectorAll(".sbx-gb-ln")].filter(show).map((e) => e.textContent) : [], pill: show(g?.querySelector(".sbx-gb-pill")) ? g.querySelector(".sbx-gb-pill").textContent : "", live: show(document.querySelector("#sbx-lb-ctl .pill")) ? document.querySelector("#sbx-lb-ctl .pill").textContent : "", wide: document.documentElement.scrollWidth > innerWidth, seen: JSON.parse(localStorage.getItem("sb.msgSeen") || "[]").length }; });
 const shot = async (n) => { if (shots) { fs.mkdirSync(shots, { recursive: true }); await p.screenshot({ path: path.join(shots, `${phone ? "phone" : "computer"}-${n}.png`), clip: { x: 0, y: 0, width: view.width, height: 420 } }); } };
-const load = async (msgs, set = {}, wait = 3500) => { MSG = msgs; await p.goto("https://play.smallball.com/"); await p.evaluate((s) => { sessionStorage.removeItem("sbx-gb"); localStorage.removeItem("sb.msgSeen"); localStorage.removeItem("sbx-gbar"); for (const k in s) localStorage.setItem(k, s[k]); }, set); await p.reload(); await p.waitForTimeout(wait); return vis(); };
+const load = async (msgs, set = {}, wait = 3500) => { MSG = msgs; await p.goto("https://play.smallball.com/"); await p.evaluate((s) => { sessionStorage.setItem("wipe", "1"); localStorage.removeItem("sb.msgSeen"); localStorage.removeItem("sbx-gbar"); for (const k in s) localStorage.setItem(k, s[k]); }, set); await p.reload(); await p.waitForTimeout(wait); return vis(); };
 const bar = (rows, cls = "") => p.evaluate(([ids]) => { const b = document.getElementById("livebar"); b.hidden = !ids.length; b.innerHTML = ids.map((i) => `<a class="lb-row" href="/training?watch=${i}"><span class="lb-game">Game ${i}</span></a>`).join(""); }, [rows]);
 const tap = (s) => p.evaluate((q) => document.querySelector(q).click(), s);
 
@@ -53,13 +53,18 @@ await tap("#sbx-lb-ctl .pill"); await p.waitForTimeout(300); v = await vis(); ok
 await tap('#sbx-gbar [data-gb="clear"]'); v = await vis(); ok(!v.lines.length && !v.pill, "Clear empties it", v);
 
 v = await load([game("Head Hunters", "Mudcats", 501)], { "sbx-gbar": "pill", "sbx-livebar": "stack" }); ok(/1 new game · show/.test(v.pill) && !v.lines.length, "Pill: one game is a pill too", v);
-const sale = "Announcement: 24hr FLASH SALE DT Tickets only $10. Happy Holidays!", maint = "SmallBall goes down for maintenance at 9 PM. Who is playing your favorite song?";
-for (const m of ["slim", "pill", "off"]) {
-  v = await load([game("Head Hunters", "Mudcats", 501), news({ body: sale, url: "/#/shop", go_label: "Shop", sender: "server" })], { "sbx-gbar": m }, 4500);
-  ok(v.full.length === 1 && v.full[0] === sale, `${m}: an SB-Server announcement keeps its full banner`, v);
-  if (m === "off") ok(!v.lines.length && !v.pill, "off: no game alert", v); if (m === "slim") await shot("5-news");
-}
+const srv = (body, url, go_label) => news({ body, url, go_label, sender: "server" });
+const sale = () => srv("Announcement: 24hr FLASH SALE DT Tickets only $10. Happy Holidays!", "/#/shop", "Shop"), gift = () => srv("Lithodora sent your Alabama Tide Pride -XsT- a Super Rookie ticket and a long note that goes on and on past two lines on a phone, so tap it to read it all.", "/#/team/8897"), maint = "SmallBall goes down for maintenance at 9 PM. Who is playing your favorite song?";
+v = await load([sale()]); ok(v.lines.length === 1 && /24hr FLASH SALE/.test(v.txt[0]) && !/Announcement/.test(v.txt[0]) && /Shop/.test(v.txt[0]) && v.lines[0].h <= 44 && !v.full.length && !v.wide, "a ticket sale: one slim line with Shop", v); await shot("5-sale");
+v = await load([gift()]); ok(v.lines.length === 1 && !v.full.length && v.lines[0].h <= 60 && v.lines[0].href === "/#/team/8897" && !v.wide, "a gift or note: a slim line, two lines at most", v); await shot("6-gift");
+if (phone) { const h = v.lines[0].h; await tap("#sbx-gbar .sbx-gb-w"); v = await vis(); ok(v.lines[0].h > h, "tap it to read it all", v); }
+v = await load([game("Head Hunters", "Mudcats", 501), sale(), gift()], {}, 5500); ok(/2 alerts · show/.test(v.pill) && v.lines.length === 1 && /Lithodora/.test(v.txt[0]) && !v.full.length, "all at once: game and sale share the pill, the gift keeps its line", v); await shot("7-mix");
+await tap("#sbx-gbar .sbx-gb-pill"); v = await vis(); ok(v.lines.length === 3, "the pill opens both", v);
+await tap('#sbx-gbar [data-gb="clear"]'); v = await vis(); ok(v.lines.length === 1 && /Lithodora/.test(v.txt[0]), "Clear leaves the gift line", v);
+await tap('#sbx-gbar [data-gb="x"]'); v = await vis(); ok(!v.lines.length, "× closes the gift line", v);
+v = await load([game("Head Hunters", "Mudcats", 501), sale(), gift()], { "sbx-gbar": "off" }, 5500); ok(!v.pill && v.lines.length === 1 && /Lithodora/.test(v.txt[0]) && !v.full.length, "off: no games or sales, the gift still shows", v);
 v = await load([news({ body: maint })], {}); ok(v.full[0] === maint && !v.lines.length, "a Commish message is left alone", v);
+v = await load([news({ body: "Happy Holidays, Slip!", personal: true })], {}); ok(v.full.length === 1 && !v.lines.length, "a For you message is left alone", v);
 v = await load([game("Head Hunters", "Mudcats", 501)], { "sbx-gbar": "big" }); ok(v.full.length === 1 && !v.lines.length, "SmallBall's big banner: the kit leaves it alone", v); await shot("0-before");
 // the slim line leaves by itself after 20 seconds
 v = await load([game("Head Hunters", "Mudcats", 501)], {}); const was = v.lines.length; if (!phone) await p.mouse.move(5, 700); await p.waitForTimeout(20000); v = await vis(); ok(was === 1 && !v.lines.length && !v.pill, "the slim line goes away by itself after 20 seconds", v);
