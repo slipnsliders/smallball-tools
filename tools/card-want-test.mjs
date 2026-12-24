@@ -43,6 +43,6 @@ try {
   const e = await as("no"); await e.goto(url); await e.waitForSelector("text=You need a card to swap first"); ok("no cards: sent to rip a pack", true);
   await p.goto("https://smallball.club/cards/open/?solo"); await p.waitForSelector("#wantNo"); await p.click("#wantNo"); await p.reload(); await p.waitForTimeout(2500); ok("Not now stays quiet", !(await p.locator("#want .xmas").count()));
   // offer button on a big card in the binder
-  await p.evaluate(() => localStorage.setItem("sbx-binder-view", "grid")); await p.reload(); await p.waitForSelector("#mineB .slot"); const c = p.locator("#mineB .slot"); let own = 0, oth = 0; for (let i = 0; i < await c.count(); i++) { await c.nth(i).click(); (await p.locator(".big >> text=Offer him to his owner").count()) ? oth++ : own++; await p.keyboard.press("Escape"); await p.evaluate(() => document.querySelectorAll(".big").forEach((x) => x.remove())); } console.log("own", own, "others", oth);
+  await p.evaluate(() => localStorage.setItem("sbx-binder-view", "grid")); await p.reload(); await p.waitForSelector("#mineB .slot"); const c = p.locator("#mineB .slot"); let own = 0, oth = 0; for (let i = 0; i < await c.count(); i++) { await c.nth(i).click(); (await p.locator(".cvw >> text=Offer him to his owner").count()) ? oth++ : own++; await p.keyboard.press("Escape"); } console.log("own", own, "others", oth);
 } catch (e) { bad++; console.log("❌ stopped:", e.message.split("\n")[0], ""); }
 console.log("page errors:", errs.join(" | ") || "none"); await br.close(); process.exit(bad || errs.length ? 1 : 0);

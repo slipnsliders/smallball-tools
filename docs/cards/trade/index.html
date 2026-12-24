@@ -60,7 +60,6 @@ dialog h2{font:22px/1.1 Bungee;color:#ffe066;margin:0 0 4px}
 .pick .cd[aria-pressed=true]::after{content:"✓";position:absolute;right:6px;bottom:6px;z-index:9;background:#7cffcb;color:#0b2a1c;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font:900 17px Inter}
 label{display:block;margin:12px 0 7px}
 .end{position:sticky;bottom:-16px;background:#1c1240;padding:10px 0 4px;z-index:10}
-#big{background:none;border:0;width:300px;padding:0;overflow:visible}#big .f{width:300px;height:431px}#big p{text-align:center;color:#fff;margin:10px 0}
 .team{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;padding-bottom:30px}
 .man{display:grid;grid-template-columns:104px 1fr;gap:12px;background:#1c1240;border:1.5px solid #3a2a7a;border-radius:16px;padding:12px;align-content:start}
 .man.miss{border:2px dashed #ffe066}.man.miss .cd{filter:grayscale(1) brightness(.6)}
@@ -90,12 +89,12 @@ label{display:block;margin:12px 0 7px}
   <main id="main"><p class="empty">Loading the trade forum…</p></main>
 </div>
 <dialog id="dlg"></dialog>
-<dialog id="big" aria-label="Card, big"></dialog>
 <script type="module">
-import { esc, cardHtml, backHtml, smoothIn, fitBack, RANK, PRETTY, FRAME, PAR } from "../card-view.mjs?v=13";
+import { esc, cardHtml, smoothIn, RANK, PRETTY, PAR } from "../card-view.mjs?v=13";
 import { RELAY, tradeId, moves, withTrades, whoHas } from "../trades.mjs?v=4";
-import { mount } from "../talk.mjs?v=2";
-import { wantBtn, openWant } from "../want.mjs?v=1";
+import { mount } from "../talk.mjs?v=3";
+import { openWant } from "../want.mjs?v=2";
+import { openCard } from "../card-page.mjs?v=1";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const API = "https://smallball-bot.bamafan425.workers.dev";
 let ME = null; try { ME = JSON.parse(localStorage.getItem("sbx-alerts-me") || "null"); } catch (_) {}
@@ -219,12 +218,8 @@ function feed() {
 const go = (t) => { TAB = t; SHOWN = 40; if (location.hash !== "#" + t) history.replaceState(null, "", "#" + t); draw(); };
 
 // ---------- pop-ups ----------
-const D = $("#dlg"), G = $("#big");
-function big(k) {
-  const c = CARD.get(k); if (!c) return; let back = false; const F = FRAME(clubOf(c).st);
-  const show = () => { G.innerHTML = `<div class="f" role="button" tabindex="0" aria-label="Flip the card" style="--f1:${F[0]};--f2:${F[1]}">${back ? backHtml(c, clubOf(c)) : cardHtml(c, clubOf(c))}</div><p>Tap the card to flip it</p><p>${MINE && MINE.cards.some((x) => x.cid === k) ? "" : wantBtn(c)} <button type="button" class="btn alt" data-do="shut">Close</button></p>`; smoothIn(G); fitBack(G); $(".f", G).onclick = (e) => { if (e.target.closest("a")) return; back = !back; show(); }; $(".f", G).onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); back = !back; show(); $(".f", G).focus(); } }; };
-  if (!G.open) G.showModal(); show();
-}
+const D = $("#dlg");
+const big = (k) => { const c = CARD.get(k); if (c) openCard(Object.assign({}, c, { club: clubOf(c) }), { mine: !!(MINE && MINE.cards.some((x) => x.cid === k)), clubs: myClubs() }); };   // everything about one card: ../card-page.mjs
 function need(why) {   // signed in, with a name? If not, ask for that first
   if (MINE && MINE.name) return true;
   D.innerHTML = `<h2>One thing first</h2><p>${why}</p><div class="row"><button type="button" class="btn" data-do="tomine">${MINE ? "Pick my trading name" : "Sign in"}</button><button type="button" class="btn alt" data-do="shut">Not now</button></div>`; D.showModal(); return false;
@@ -296,7 +291,7 @@ D.addEventListener("close", () => { D.onclick = null; D.innerHTML = ""; draw(); 
 const both = async () => { await loadBoard(true); draw(); };
 const errAt = (el, t) => { const s = $(".err", el.closest(".row,form,.box,dialog") || document); if (s) s.textContent = t; };
 document.addEventListener("click", async (e) => {
-  const b = e.target.closest("button"); if (!b) { if (e.target === D) D.close(); if (e.target === G) G.close(); return; }
+  const b = e.target.closest("button"); if (!b) { if (e.target === D) D.close(); return; }
   const d = b.dataset;
   if (d.tab) { go(d.tab); if (d.tab === "offers" && ME) { await act({ do: "me" }); draw(); } return; }
   if (d.ch) { CH = d.ch; SHOWN = 40; return draw(); }
