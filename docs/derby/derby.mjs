@@ -3,9 +3,9 @@
 //   turn(level) → a new try · down/move/up/key = the touch · step(dt) · draw(canvas, art) · paintField(canvas, view, layer) · view(v) = the screen changed
 // A sport tells the frame how a try went with host.done(points, big words, small words), then host.next().
 // Nothing leaves this browser. Best scores are kept as hit-derby.
-import * as K from "./kit.mjs?v=7"; import * as A from "./sound.mjs?v=7"; import * as soccer from "./soccer.mjs?v=7"; import * as basketball from "./basketball.mjs?v=7"; import * as hockey from "./hockey.mjs?v=7"; import * as golf from "./golf.mjs?v=7"; import * as football from "./football.mjs?v=7";
+import * as K from "./kit.mjs?v=8"; import * as A from "./sound.mjs?v=8"; import * as soccer from "./soccer.mjs?v=8"; import * as basketball from "./basketball.mjs?v=8"; import * as hockey from "./hockey.mjs?v=8"; import * as golf from "./golf.mjs?v=8"; import * as football from "./football.mjs?v=8"; import * as baseball from "./baseball.mjs?v=8";
 const $ = (id) => document.getElementById(id), { cl, mem } = K;
-const SPORTS = { soccer, basketball, hockey, golf, football }, SOON = [];   // baseball's swing stays in ../hit/
+const SPORTS = { soccer, basketball, hockey, golf, football, baseball }, SOON = [];   // baseball uses the swing from ../hit/swing.mjs
 const NAMES = [["T-Ball", "3 to 6"], ["Rookie", "7 to 9"], ["All-Star", "10 to 12"], ["Big League", "13 and up"]];
 let sp = soccer, S = soccer.sport, lvl = cl(mem.get("lvl", 1) | 0, 0, 3), scr = "load", dots = [], pts = 0, G = null, began = 0, wantFull = false, V = null, last = 0, test = null, saved = mem.get("derby", { best: {}, taught: {} });
 { const want = new URLSearchParams(location.search).get("sport") || saved.sport; if (Object.hasOwn(SPORTS, want)) { sp = SPORTS[want]; S = sp.sport; } }   // ?sport=basketball opens on that one
@@ -86,5 +86,5 @@ document.addEventListener("fullscreenchange", () => { if (!document.fullscreenEl
 const fit = () => { if (!$("game").classList.contains("big")) document.documentElement.style.setProperty("--bar", Math.round($("game").getBoundingClientRect().top + scrollY) + "px"); size(); };
 addEventListener("resize", fit); new ResizeObserver(fit).observe(document.body); new ResizeObserver(size).observe($("view"));
 
-if (location.hostname === "localhost") test = globalThis.derbyTest = { fast: 1, get now() { return { G, V, scr, pts, dots, host, slices: K.slices(), tries: K.tries() }; }, kick: soccer.kick, shoot: basketball.shoot, flick: hockey.shoot, putt: golf.putt, solve: golf.solve, pass: football.pass, lead: football.lead, where: football.where, tank: K.setTank };
+if (location.hostname === "localhost") test = globalThis.derbyTest = { fast: 1, get now() { return { G, V, scr, pts, dots, host, slices: K.slices(), tries: K.tries() }; }, kick: soccer.kick, shoot: basketball.shoot, flick: hockey.shoot, putt: golf.putt, solve: golf.solve, pass: football.pass, lead: football.lead, where: football.where, bat: baseball.swing, tank: K.setTank };
 snd(); fit(); K.loadMen().then(() => { start(); fit(); requestAnimationFrame(loop); }).catch((e) => { console.error(e); say("Rain delay", "The game didn't load. Reload the page, or try a newer browser."); });
