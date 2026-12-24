@@ -6,6 +6,8 @@
 // recorded crowd sounds. A page script can't read the extension's files, so this reads sfx/*.mp3 and hands them over
 // with window.postMessage when game-sfx.js asks ("sbx-sfx-ask") or as the page loads with the pack on.
 (() => {
+  // When SmallBall's page storage is full, a save uses the spare room kit.js holds back ("sbx-spare"); kit.js makes it again.
+  const localStorage = (() => { let L = null; try { L = window.localStorage; } catch (_) {} return { getItem: (k) => L.getItem(k), removeItem: (k) => L.removeItem(k), setItem(k, v) { try { L.setItem(k, v); } catch (e) { if (!L.getItem("sbx-spare")) throw e; L.removeItem("sbx-spare"); L.setItem(k, v); } } }; })();
   if (window.top !== window) return;
   if (typeof SBX_MOBILE !== "undefined" && SBX_MOBILE) return;
   if (document.documentElement.dataset.sbxAudioUi) return;

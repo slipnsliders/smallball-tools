@@ -16,6 +16,8 @@
 // Double, Picked off…). Only with Easy on for now; ⚙ switch "ezchips" (localStorage sbx-ezchips). After a game the kit asks 👍 👎 once.
 // Never on 📺 On Air, in a frame (Community Channel, corner box, clip recorder) or in the recap studio.
 (() => {
+  // When SmallBall's page storage is full, a save uses the spare room kit.js holds back ("sbx-spare"); kit.js makes it again.
+  const localStorage = (() => { let L = null; try { L = window.localStorage; } catch (_) {} return { getItem: (k) => L.getItem(k), removeItem: (k) => L.removeItem(k), setItem(k, v) { try { L.setItem(k, v); } catch (e) { if (!L.getItem("sbx-spare")) throw e; L.removeItem("sbx-spare"); L.setItem(k, v); } } }; })();
   if (window.top !== window || window.__sbxEasy) return; window.__sbxEasy = 1;
   const Q = new URLSearchParams(location.search), GID = (/^\d+$/.exec(Q.get("watch") || "") || [])[0];
   if (!GID || ["embed", "stream", "sbxrecap", "sbxrecapf", "sbxrecapq", "sbxrecapv"].some((k) => Q.has(k))) return;
