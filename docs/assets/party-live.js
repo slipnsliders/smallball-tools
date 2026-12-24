@@ -3,13 +3,13 @@
    2 minutes, and goes away by itself when the party is stopped or over, so nothing says LIVE after that.
    Loaded by disclaimer.js (so by every page with the site bar) and by its own tag on pages with neither.
    Also, on any page: [data-party-on] shows only while it's on, [data-party-off] only while it isn't.
-   Never inside another page's frame, on admin or stream pages, on the Companion (its Party tab has it all) or on the Remembered page. */
+   Never inside another page's frame, on admin or stream pages, on the Companion (its Party tab has it all), on the Remembered page, or on the kid pages (hit, derby, gift). */
 (function () {
   if (window.__sbParty) return; window.__sbParty = 1;
   var me = document.currentScript, root = '/', KEY = 'sbc-party', host = null;
   try { root = new URL('..', me && me.src ? me.src : location.href).href; } catch (_) { }
   var path = location.pathname.replace(new URL(root, location.href).pathname, '/').replace(/index\.html$/, '');
-  if (window.parent !== window || /^\/(remembered|sbsnlive|remote|sbsnremote|producer|bookie|cards\/party|cards\/fixes)(\/|$)|\/admin(\/|$)/.test(path)) return;
+  if (window.parent !== window || /^\/(hit|derby|gift|remembered|sbsnlive|remote|sbsnremote|producer|bookie|cards\/party|cards\/fixes)(\/|$)|\/admin(\/|$)/.test(path)) return;
   function had() { try { var o = JSON.parse(sessionStorage.getItem(KEY) || '{}'); return !!o.on && Date.now() < o.end; } catch (_) { return false; } }
   function strip() {
     host = document.createElement('div'); host.id = 'sbc-party';
