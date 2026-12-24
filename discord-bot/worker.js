@@ -1493,7 +1493,7 @@ const CARDS_GIFTS = [{ key: 'walk-holo', clubs: ['654', '55139', '579368'],   //
     card: { kind: 'leg', set: 'SmallBall Lore', no: 'LR-17', id: 'LR-17-HOLO', n: 'HMS Dauntless', when: 'Jun 15, 2006', rare: 'gold', par: 'holo', one: 1, owner: 'Malu', ed: 'gift',
       line: 'PvT\'s community team made Second League. Twelve minutes after free tickets hit the forum, it was 1★. The confession took four years.', club: { t: 0, n: 'SmallBall', st: 0 }, season: 486 } }];
 const CARDS_VIS = ['santa', 'snow', 'comet', 'cookies'], CARDS_VIS_P = 0.06, CARDS_ONE_P = 1 / 3;   // holiday visitors (about 1 card in 25; was 1 in 12 until Benton's "more realistic", Dec 22); a club's single 1 of 1
-const CARDS_ELF_N = 3, CARDS_ELF_MIX = 1;
+const CARDS_ELF_N = 4, CARDS_ELF_MIX = 2;   // 🧝 "some more swap ups to force trades" (Benton, Dec 24 18:52Z): was 3 and 1; the relay takes up to 6 (sbsn-live PR 44)
 // 🔮 what a player said excites them (do:'likes'): leans the special cards (×CARDS_LIKE_W) and which shiny look a regular card gets.
 // Shiny cards stay 15% of regulars whatever they pick, and the 1 of 1, gifts and every limited card are untouched.
 const CARDS_LIKES = ['gold', 'dog', 'ref', 'lore', 'booth', 'classic', 'owners'], CARDS_LIKE_W = 3;

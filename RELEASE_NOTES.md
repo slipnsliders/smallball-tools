@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🧝 The elves now swap 4 men in each own-team Christmas pack (2 in a mix), so there's more to trade for.
 - 🎯 **Christmas packs lean on what people like**: the 3 special cards in a pack now come mostly from the 🏆 SmallBall Legends set, the 🎙 SBSN Booth and 📜 Lore; a rival's pack is their holo and 4 of their men plus your own men (missing ones first); a mix pack is two-thirds your club; 🍪 Cookies & Milk turns up in 1 pack in 3, and the holiday visitors a little more often. The card admin page has a new ❤️ What people like list.
 - 📒 **My binder and the Rip Dashboard are one tap away on every card page**: the cards bar now stays with you as you scroll (along the bottom on a phone, along the top on a computer), and it's there inside a single card, an offer and while you're opening a pack. Look at your binder or the dashboard mid-pack and your pack waits for you. Cards you haven't flipped yet stay face down in your binder.
 - 📝 **The Feedback Crew: a card set you earn by sending feedback** (website, live now): 28 cards so far and growing, with their own scorekeeper's-paper look. Feedback about the cards earns the 🃏 Card Critic pack, every other part of the Club Kit has its own card, and player ideas that got built are cards too. The card pages ask "Which cards do you like most?" with one-tap pictures. Still one pack a day, only for people who opt in.
