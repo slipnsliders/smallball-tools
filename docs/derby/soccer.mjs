@@ -1,6 +1,6 @@
 // Soccer: one penalty kick. Swipe from the ball to where you want it; bend the swipe and the ball bends too.
 // Everything is drawn in "park" units: the goal mouth is x 100 to 300 and y 64 to 134, whatever the screen.
-import { cl, mix, ease, man, fans } from "./kit.mjs?v=5";
+import { cl, mix, ease, man, fans } from "./kit.mjs?v=6";
 const L = 100, Rt = 300, TOP = 64, LINE = 134;
 // tell = how far he leans before you kick, true = how often he dives the way he leans, wait = seconds before he reads the ball, go = how fast he dives, r = his reach, fool = how much a bend tricks him, sharp = how often he sees right through it, off = how badly he can misjudge it, fix = how far along the ball is before he sees where it is really going, easy = how far outside still counts as in, snap = the quick controls: he runs up while you swipe, so the ball goes as you let go, the bend follows the whole swipe, and a touch starts the next kick
 export const LEVELS = [
@@ -9,7 +9,7 @@ export const LEVELS = [
   { text: "A smaller lean, and sometimes he's faking.", tell: 9, true: .72, wait: .12, go: 150, r: 25, fool: .8, sharp: .1, off: 26, fix: .7, easy: 7 },
   { text: "No lean. He reads the ball, so bend it. Too hard and it sails.", tell: 0, true: 0, wait: .14, go: 152, r: 20, fool: .75, sharp: .12, off: 64, fix: .65, easy: 0, snap: 1 }
 ];
-export const sport = { id: "soccer", name: "Soccer", title: "Soccer: penalty kick", tries: 10, hint: "Swipe from the ball to the goal", hint0: "Kick it!", LEVELS, turn, down, move, up, key, step, draw, paintField, view: (v) => view(v) };
+export const sport = { id: "soccer", name: "Soccer", icon: "⚽", title: "Soccer: penalty kick", tries: 10, hint: "Swipe from the ball to the goal", hint0: "Kick it!", LEVELS, turn, down, move, up, key, step, draw, paintField, view: (v) => view(v) };
 
 let G = null, V = null;   // G = this kick, V = the view
 export const now = () => G;

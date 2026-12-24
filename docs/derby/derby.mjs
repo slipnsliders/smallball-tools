@@ -3,9 +3,9 @@
 //   turn(level) → a new try · down/move/up/key = the touch · step(dt) · draw(canvas, art) · paintField(canvas, view, layer) · view(v) = the screen changed
 // A sport tells the frame how a try went with host.done(points, big words, small words), then host.next().
 // Nothing leaves this browser. Best scores are kept as hit-derby.
-import * as K from "./kit.mjs?v=5"; import * as A from "./sound.mjs?v=5"; import * as soccer from "./soccer.mjs?v=5"; import * as basketball from "./basketball.mjs?v=5"; import * as hockey from "./hockey.mjs?v=5";
+import * as K from "./kit.mjs?v=6"; import * as A from "./sound.mjs?v=6"; import * as soccer from "./soccer.mjs?v=6"; import * as basketball from "./basketball.mjs?v=6"; import * as hockey from "./hockey.mjs?v=6"; import * as golf from "./golf.mjs?v=6";
 const $ = (id) => document.getElementById(id), { cl, mem } = K;
-const SPORTS = { soccer, basketball, hockey }, SOON = ["golf", "football"];   // baseball's swing stays in ../hit/
+const SPORTS = { soccer, basketball, hockey, golf }, SOON = ["football"];   // baseball's swing stays in ../hit/
 const NAMES = [["T-Ball", "3 to 6"], ["Rookie", "7 to 9"], ["All-Star", "10 to 12"], ["Big League", "13 and up"]];
 let sp = soccer, S = soccer.sport, lvl = cl(mem.get("lvl", 1) | 0, 0, 3), scr = "load", dots = [], pts = 0, G = null, began = 0, wantFull = false, V = null, last = 0, test = null, saved = mem.get("derby", { best: {}, taught: {} });
 { const want = new URLSearchParams(location.search).get("sport") || saved.sport; if (Object.hasOwn(SPORTS, want)) { sp = SPORTS[want]; S = sp.sport; } }   // ?sport=basketball opens on that one
@@ -39,7 +39,7 @@ function start(title, note) {
   $("whobest").textContent = off ? "A grown-up turned this one off." : (note ? note + " " : "") + (nap ? "Great job today! " + K.wake() : note ? "" : b ? "Best: " + count(b) : "10 tries. How many can you make?");
   $("play").textContent = nap ? "Good night!" : title ? "Go again!" : "Play!"; $("play").disabled = off || nap;
   const t = document.createElement("span"); t.textContent = K.nolimit() ? "Unlimited pie until morning" : nap ? "No pie left" : K.plenty(K.slices()) + " of pie"; $("tps").replaceChildren(...(K.nolimit() ? [t] : [K.pie(), t])); $("rest").hidden = !K.rest();
-  $("sports").replaceChildren(...Object.entries(SPORTS).map(([k, s]) => { const o = document.createElement("button"); o.type = "button"; o.textContent = s.sport.name; o.setAttribute("aria-pressed", s === sp); o.onclick = () => { sp = s; S = s.sport; saved.sport = k; mem.set("derby", saved); G = null; V = null; start(); size(); [...$("sports").children].find((x) => x.textContent === S.name).focus(); }; return o; })); $("sports").hidden = $("sports").children.length < 2; $("soon").textContent = SOON.length ? "Coming next: " + SOON.join(", ") : "";
+  $("sports").replaceChildren(...Object.entries(SPORTS).map(([k, s]) => { const o = document.createElement("button"); o.type = "button"; o.textContent = s.sport.icon; o.title = s.sport.name; o.setAttribute("aria-label", s.sport.name); o.setAttribute("aria-pressed", s === sp); o.onclick = () => { sp = s; S = s.sport; saved.sport = k; mem.set("derby", saved); G = null; V = null; start(); size(); [...$("sports").children].find((x) => x.title === S.name).focus(); }; return o; })); $("sports").hidden = $("sports").children.length < 2; $("soon").textContent = SOON.length ? "Coming next: " + SOON.join(", ") : "";
   $("lv").replaceChildren(...NAMES.map(([n, a], i) => { const x = document.createElement("button"), s = document.createElement("small"); x.type = "button"; x.append(n, s); s.textContent = a; x.hidden = !K.lvls[i]; x.setAttribute("aria-pressed", i === lvl); x.onclick = () => { lvl = i; mem.set("lvl", i); start(); $("lv").children[i].focus(); }; return x; })); $("lv").style.gridTemplateColumns = `repeat(${K.lvls.filter(Boolean).length},1fr)`;
   $("lvt").textContent = S.LEVELS[lvl].text; if (title) $("play").focus({ preventScroll: true });
 }
@@ -86,5 +86,5 @@ document.addEventListener("fullscreenchange", () => { if (!document.fullscreenEl
 const fit = () => { if (!$("game").classList.contains("big")) document.documentElement.style.setProperty("--bar", Math.round($("game").getBoundingClientRect().top + scrollY) + "px"); size(); };
 addEventListener("resize", fit); new ResizeObserver(fit).observe(document.body); new ResizeObserver(size).observe($("view"));
 
-if (location.hostname === "localhost") test = globalThis.derbyTest = { fast: 1, get now() { return { G, V, scr, pts, dots, host, slices: K.slices(), tries: K.tries() }; }, kick: soccer.kick, shoot: basketball.shoot, flick: hockey.shoot, tank: K.setTank };
+if (location.hostname === "localhost") test = globalThis.derbyTest = { fast: 1, get now() { return { G, V, scr, pts, dots, host, slices: K.slices(), tries: K.tries() }; }, kick: soccer.kick, shoot: basketball.shoot, flick: hockey.shoot, putt: golf.putt, solve: golf.solve, tank: K.setTank };
 snd(); fit(); K.loadMen().then(() => { start(); fit(); requestAnimationFrame(loop); }).catch((e) => { console.error(e); say("Rain delay", "The game didn't load. Reload the page, or try a newer browser."); });
