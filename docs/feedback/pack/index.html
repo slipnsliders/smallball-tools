@@ -1,0 +1,53 @@
+<!doctype html><html lang="en" class="one-own-h1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
+<title>Your mini pack · SmallBall.Club</title><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<!-- 🎁 Where a feedback mini pack is picked up (Benton, Dec 24, 2026: "People have to opt-in for cards tho"). The form (../) sends people here
+     as pack/#<report id>.<its private token>. Signing in is the cards' own email sign-in (localStorage sbx-alerts-me, same as SB Alerts and
+     the Rip page) and is the opt-in for somebody new. Then the pack waits on the Rip Dashboard. Bot: POST /cards do:'fbclaim'. -->
+<link rel="stylesheet" href="../feedback.css?v=5">
+<link rel="stylesheet" href="../../assets/one-style.css?v=1">
+</head><body>
+<header class="hd"><div class="in"><div class="ball" aria-hidden="true">🎁</div><div class="ht"><h1>Your mini pack</h1><p>A thank you for helping make it better.</p></div></div></header>
+<main><section class="c pkc" id="box" aria-live="polite"></section></main>
+<script>
+(function () {
+  'use strict';
+  var API = 'https://smallball-bot.bamafan425.workers.dev', KEY = 'sbx-alerts-me', HOLD = 'sbc-fb-pack', box = document.getElementById('box'), ME = null, mail = '', R = null, tries = 0;
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var send = function (p, o) { return fetch(API + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }).then(function (r) { return r.json(); }).catch(function () { return null; }); };
+  var m = /^#([a-z0-9]{10,16})\.([a-f0-9]{32})$/.exec(location.hash);
+  try { if (m) { sessionStorage.setItem(HOLD, m[1] + '.' + m[2]); history.replaceState(null, '', location.pathname); } R = (m ? m[1] + '.' + m[2] : sessionStorage.getItem(HOLD) || '').split('.'); } catch (e) { R = m ? [m[1], m[2]] : ['']; }
+  try { ME = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
+  function page(icon, h, p, more) { box.innerHTML = '<div class="gift" aria-hidden="true">' + icon + '</div><h2>' + h + '</h2>' + (p ? '<p>' + p + '</p>' : '') + (more || ''); }
+  var WHAT = 'Collector Cards are free packs of SmallBall players. Open them, keep them in your binder and trade with other owners.';
+  function signIn(msg, bad) {
+    page('🎁', mail ? 'Check your email' : 'Want in?', mail ? 'We sent a 6-digit code to ' + esc(mail) + '.' : WHAT,
+      '<form>' + (mail ? '<input type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" aria-label="6-digit code" required>' : '<input type="text" inputmode="email" autocomplete="email" autocapitalize="none" placeholder="you@gmail.com" aria-label="Your email" required>') +
+      '<div class="err" role="alert">' + (bad ? esc(msg) : '') + '</div><button class="send one-main">' + (mail ? 'Get my pack' : 'Opt in with my email') + '</button></form><p class="muted">' + (mail ? '<button type="button" class="lk" data-back>Use another email</button>' : 'No password. It\'s the same sign-in as SB Alerts.') + '</p>');
+    var b = box.querySelector('[data-back]'); if (b) b.onclick = function () { mail = ''; signIn(); };
+    box.querySelector('form').onsubmit = function (e) {
+      e.preventDefault(); var v = box.querySelector('input').value.trim(), g = box.querySelector('.send'); if (!v) return; g.disabled = true; g.textContent = 'One moment…';
+      send('/league/web', mail ? { city: 'alerts:', do: 'verify', email: mail, code: v } : { city: 'alerts:', do: 'login', email: v }).then(function (o) {
+        if (!o) return signIn('Couldn\'t reach SmallBall.club. Try again in a minute.', 1);
+        if (!mail) { if (!o.ok) return signIn(o.error || 'That didn\'t work.', 1); mail = v; signIn(); return box.querySelector('input').focus(); }
+        if (!o.ok || !o.k) return signIn(o.error || 'That code didn\'t work.', 1);
+        ME = { e: o.email, k: o.k }; mail = ''; try { localStorage.setItem(KEY, JSON.stringify(ME)); } catch (x) { } claim(1);
+      });
+    };
+  }
+  function claim(yes) {
+    page('🎁', 'Getting your pack…');
+    send('/cards', { do: 'fbclaim', email: ME.e, k: ME.k, id: R[0], tok: R[1], yes: yes ? 1 : 0 }).then(function (o) {
+      if (o && o.got) { try { localStorage.removeItem('sbc-fb-nocards'); } catch (e) { } return o.open ? page('🎉', 'It\'s yours!', '4 cards are waiting for you.', '<p><a class="big one-main" href="../../rips/?rip">Rip it now</a></p>') : page('✅', 'You already opened this one', 'The cards are in your binder.', '<p><a class="big one-main" href="../../rips/?rip">See my cards</a></p>'); }
+      if (o && o.ask) { page('🎁', 'Want in?', WHAT, '<p><button type="button" class="big one-main" data-in>Opt in and get my pack</button></p>'); box.querySelector('[data-in]').onclick = function () { claim(1); }; return; }
+      if (o && o.retry && tries++ < 3) return setTimeout(function () { claim(yes); }, 4000);   // a report can take a few seconds to show up everywhere
+      if (o && !o.busy && /sign in|signed out/i.test(o.error || '')) { ME = null; return signIn(o.error, 1); }
+      if (o && !o.busy && !o.retry) return page('📝', o.today ? 'One a day' : 'No pack this time', esc(o.error), '<p><a class="big one-main" href="../../rips/?rip">Go to my packs</a></p>');
+      tries = 0; page('⏳', 'Not yet', esc((o && o.error) || 'Couldn\'t reach SmallBall.club.') + ' Your pack is safe.', '<p><button type="button" class="big one-main" data-re>Try again</button></p>'); box.querySelector('[data-re]').onclick = function () { claim(yes); };
+    });
+  }
+  if (!R[0] || !R[1]) page('📝', 'Earn a mini pack', 'Send us feedback with a sentence or two, and a mini pack of cards is yours. One a day.', '<p><a class="big one-main" href="../">Give feedback</a></p>');
+  else if (ME && ME.e && ME.k) claim(0); else signIn();
+})();
+</script>
+<script src="../../assets/sitebar.js?v=20261224f" defer></script>
+</body></html>
