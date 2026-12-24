@@ -19,6 +19,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎁 **Up for grabs packs (rip party):** while the party is on, six shiny cards open by themselves on SBSN about every 15 minutes. Signed-in owners tap the one they want in the 🃏 Party tab (smallball.club/sbsnlive), and a random draw picks who gets each card. Up to 3 cards a person every 12 hours. Cards nobody picks come back in the next pack.
 - 🌭 **Hot Dog Shower card (rip party):** buy a Hawt dog with your Dingers on the stream during the party and this card is yours, one each. Your code for the Twitch chat is in the 🃏 Party tab.
 - 🃏 The 🃏 Party tab inside SmallBall's 📺 Channel shows the players on the cards again (their pictures were missing).
+- 📦 Collector Cards: the extras box is now your 📦 bulk box, a big cardboard box under your binder for cards you want to keep but not in the binder. No limit, takes no binder room, and you can fill it any time.
 - 🎭 Rip party Drama Gift: unwrap your 3 wildest games as cards on the Rip page (wins first, by the same Drama score as the Hill and Real Stats), once per owner, on top of your 5 packs.
 - 🃏 Rip party: every team pack is 12 cards, 9 men and 3 SmallBall.club special cards from random sets (Lore, SBSN Booth, Great Owners, Classic Legends, Classic Games).
 - 🎯 Rip party: everyone gets at least one 1 of 1. If your first four Christmas packs have none, your 5th always brings one. Christmas Edition cards are never printed again after New Year's Day.

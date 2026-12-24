@@ -1716,7 +1716,7 @@ async function cardsRoute(req, env) {
   if (String(b.do) === 'box' || String(b.do) === 'unbox') {
     const c = (B.cards || []).find((x) => cardTid(x) === String(b.card || '')); if (!c) return out({ ok: false, error: 'That card isn\'t in your binder.' });
     if (String(b.do) === 'box') c.box = 1;
-    else if (c.box) { if (now >= CARDS_CAP_AT && cardsUsed(B, await cardsMv(kv, id)) >= cardsCap(B)) return out({ ok: false, full: true, error: 'Your binder is full. Move a card to the extras box or add pages first.' }); delete c.box; }
+    else if (c.box) { if (now >= CARDS_CAP_AT && cardsUsed(B, await cardsMv(kv, id)) >= cardsCap(B)) return out({ ok: false, full: true, error: 'Your binder is full. Move a card to your bulk box or add pages first.' }); delete c.box; }
     await save(); return view();
   }
   // ➕ more binder pages for Club Bucks from the Hill wallet. The Hill takes the money once per purchase id (rid), so a retry
