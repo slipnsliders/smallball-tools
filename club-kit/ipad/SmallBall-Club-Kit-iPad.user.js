@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.360.1
+// @version      1.361.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -490,7 +490,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.360.1";   // filled in by the build
+  const KIT_VERSION = "1.361.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4529,6 +4529,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.361.0", d: "Dec 23", k: "small", items: ["📌 <b>Keep the radio in one tab:</b> with SmallBall Radio on, press 📌 on its panel and your other SmallBall tabs won't take it away.", "🔥 <b>Fans' hot takes on the radio:</b> now and then Mack reads one from smallball.club/hottakes and Dewey answers. Don't want them? Untick Fans' hot takes in ⚙ settings → 📻 SmallBall Radio.", "📻 <b>A smaller folded radio bar</b>, and the Enhanced voices check no longer sits on “Checking…” for good: if it can't finish, it says why and lets you try again."], mob: [] },
     { v: "1.360.1", d: "Dec 23", k: "small", items: ["✨ <b>No more flicker on the Deluxe Trainer field:</b> on fast screens (144 Hz and up) the rest spot numbers, the throwing distances and the Skill cage plate blinked or went missing. They now stay put."] },
     { v: "1.360.0", d: "Dec 23", k: "small", items: ["👍 👎 <b>Clearer votes that go away:</b> the question beside 📝 Feedback now says if it means the page as a whole or just one feature on it. Vote and it is gone for good, then the next one takes its turn until that page has nothing left to ask. Skip waits for another day.", "✏️ <b>Change a vote any time</b> in 📝 Feedback, under Your votes. The 2005 pages work the same way."], mob: ["👍 👎 <b>Clearer votes that go away:</b> ☰ → 📝 Feedback asks about the page as a whole, then one feature at a time. Vote and it is gone; change it any time under Your votes."] },
     { v: "1.359.1", d: "Dec 23", k: "small", items: ["⭐ <b>Every star chip gets its decimal:</b> clubs that aren't on a star list now get looked up too, so chips show ★8.0 or ★9.4 instead of a bare ★8."] },
