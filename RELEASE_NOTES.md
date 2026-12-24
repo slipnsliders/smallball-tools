@@ -16,6 +16,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - 🔄 **Redraw a free card (website):** at smallball.club/grab, each signed-in owner can swap one unclaimed card for a new one, once every 12 hours. The ⭐ chase card stays put. And about half of the free cards are now from the SBSN Booth set.
+- ⏳ **Claim as many free cards as you like (website):** the limit of 3 in 12 hours is gone. At smallball.club/grab you can claim one card every 14 minutes for as long as the Rip Party lasts, and the page counts down to your next one.
 - 🎬 **More to watch at the Rip Party (SBSN):** the party screen now mixes in card stories, a chat quiz, the wildest games ever played, how to trade, what the elves did, Career packs, the rare cards still out there, the last call on Christmas cards and a countdown to Christmas.
 - 🎄 **The Christmas Rip Party on every page (website):** while the party is on, a LIVE NOW strip at the top of every page takes you to your free packs, the stream and the cards up for grabs. The top menu has a new Collector Cards group under Community.
 - 🙋 Collector Cards: when another owner pulls one of your players, the Rip page asks if you want his card and shows who has him, so you can ask for a trade. And when you pull somebody else's player, tap 🤝 **Offer him to his owner** on the card: he goes up for trade and his owner gets a message from you with a link to make an offer.
