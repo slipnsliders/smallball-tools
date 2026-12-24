@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.381.0
+// @version      1.382.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -545,7 +545,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.381.0";   // filled in by the build
+  const KIT_VERSION = "1.382.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4699,6 +4699,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.382.0", d: "Dec 24", k: "small", items: ["🧪 Behind the scenes: more for the ticket test, still off to start. Nothing changes for you."] },
     { v: "1.381.0", d: "Dec 24", k: "small", items: ["☄️ <b>Ball trails for the batting cages.</b> In the Deluxe Trainer, Power, Contact and Skill balls all fly on the big diamond now, each with a light trail in its own color that fades in about a second. Want them inside the cages instead, or no trails at all? Switch it in ⚙️ DT settings → Ball trails: diamond, cages or off."], mob: ["☄️ <b>Ball trails for the batting cages.</b> In the Deluxe Trainer, Power, Contact and Skill balls all fly on the big diamond now, each with a light trail in its own color that fades in about a second. Want them inside the cages instead, or no trails at all? Switch it in ⚙️ More on a phone or ⚙️ DT settings on an iPad → Ball trails: diamond, cages or off."] },
     { v: "1.380.2", d: "Dec 24", k: "fix", items: ["🟢 With a logo or letters in the outfield grass, the Skill cage's green circle goes around the logo, not over it: one piece for each of the last 10, bright green when he was on target, and the % in the gap at the bottom. No logo on your field? The circle is the one you know."], mob: ["🟢 With a logo or letters in the outfield grass, the Skill cage's green circle goes around the logo, not over it: one piece for each of the last 10, bright green when he was on target, and the % in the gap at the bottom. No logo on your field? The circle is the one you know."] },
     { v: "1.380.1", d: "Dec 24", k: "small", items: ["🧪 Behind the scenes: one link for the ticket test. Nothing changes for you."] },
@@ -24855,7 +24856,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   // page only draws the plusses. A ticket is used by the club that holds it, so another club's ticket is given first.
   // Never sent twice: when no answer comes back, the tray is read again instead of trying again. Prize Vault tickets
   // are prizes, so they are never offered.
-  const QD = { k: "", sel: "", busy: false, ask: null, done: null, msg: "", more: false, stuck: new Set(), tp: {} }, QD_FREQ = "sbx-qt-freq", QD_TR = "sbx-qt-tr-";
+  const QD = { k: "", sel: "", busy: false, ask: null, done: null, msg: "", more: false, stuck: new Set(), tp: {}, sn: {}, wait: new Set(), old: false, log: false, pic: false }, QD_FREQ = "sbx-qt-freq", QD_TR = "sbx-qt-tr-";
   const qdFreq = () => { try { return JSON.parse(localStorage.getItem(QD_FREQ) || "{}") || {}; } catch (_) { return {}; } };
   function qdCount(id) { try { const F = qdFreq(), f = F[id] || { n: 0 }; F[id] = { n: f.n + 1, at: Date.now() }; localStorage.setItem(QD_FREQ, JSON.stringify(F)); } catch (_) {} }
   const qdOk = (t) => txGroupOf(t)[0] === "qt" && !(Date.parse(t.ready_at || "") > Date.now()) && !QD.stuck.has(t.ticket_id);
@@ -24886,7 +24887,109 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   async function qdTp(id, age) {
     const u = "/teams/" + id + "/profile"; let d;
     if (age) d = await profileOf(id, age); else { delete GJP[u]; delete PROF[id]; d = await getJSON(u, true); }   // 0 = straight from SmallBall, no copy kept from a moment ago
-     return (QD.tp[id] = d && d.team_tp != null ? qdPct(d) : null);
+    if (d && d.roster) QD.sn[id] = d.roster.map((m) => [String(m.player_id), m.name || "#" + m.player_id, +m.tp || 0, SKL.map(([, k]) => Math.round((+m[k] || 0) * 10) / 10)]);
+    return (QD.tp[id] = d && d.team_tp != null ? qdPct(d) : null);
+  }
+  // 📋 The gains report (Benton, Dec 24: "QuickDraw needs a nice summary report for gains from QT and other options you think
+  // could be helpful pre and post", and "A guesstimate?" for before). Every number after is SmallBall's own: his skills and TP
+  // read right before the ticket and right after. The guess before is a range from results this device has really seen, never a
+  // made-up formula; with none yet it says so. Facts only, no advice. Kept on this device (sbx-qd-log), newest first.
+  const QD_LOG = "sbx-qd-log", qdN = (v) => (Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : v.toFixed(1)), qdUpN = (v) => (v > 0 ? "+" : "") + qdN(v);
+  const qdLog = () => { try { const L = JSON.parse(localStorage.getItem(QD_LOG) || "[]"); return Array.isArray(L) ? L : []; } catch (_) { return []; } };
+  function qdKeep(e) {
+    let L = [e, ...qdLog().filter((x) => x.at !== e.at)].slice(0, 120);
+    while (L.length) { try { localStorage.setItem(QD_LOG, JSON.stringify(L)); return; } catch (_) { L = L.slice(0, Math.floor(L.length / 2)); } }   // no room left: the oldest go first
+  }
+  // What a ticket trains: [skill number in SKL, share of the TP].
+  function qdSkills(t) {
+    const at = (k) => SKL.findIndex((x) => x[1] === k), M = t.kind === "batting_camp" ? { swing_skill: 1, swing_power: 1, contact_odds: 1 } : t.kind === "balance" ? Object.fromEntries(SKL.map((x) => [x[1], 1])) : t.mix && Object.keys(t.mix).length ? t.mix : { [t.arg]: 1 };
+    const L = Object.entries(M).map(([k, n]) => [at(k), +n || 0]).filter(([i, n]) => i >= 0 && n > 0), all = L.reduce((a, x) => a + x[1], 0); return L.map(([i, n]) => [i, n / all]).sort((a, b) => a[0] - b[0]);
+  }
+  // A man in a report: [id, name, TP before, TP after, skills before, skills after].
+  const qdMen = (a, b) => a.map((m) => { const n = b.find((x) => x[0] === m[0]); return n && [m[0], m[1], m[2], n[2], m[3], n[3]]; }).filter(Boolean);
+  const qdGain = (m, sk) => sk.reduce((s, [i]) => s + Math.max(0, m[5][i] - m[4][i]), 0);
+  const qdSum = (e) => { const sk = e.sk, g = e.m.reduce((s, m) => s + qdGain(m, sk), 0), tp = e.m.reduce((s, m) => s + Math.max(0, m[2] - m[3]), 0); return { g, tp }; };
+  const qdAvg = (e, i, w) => e.m.reduce((s, m) => s + m[w][i], 0) / Math.max(1, e.m.length);
+  const qdDay = (at) => new Date(at).toLocaleDateString("en-CA"), qdWhen = (at) => (qdDay(at) === todayKey() ? "today " + new Date(at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : new Date(at).toLocaleDateString([], { month: "short", day: "numeric" }));
+  // The guess: skill points per TP, from this team's last Quick Trains of the same kind; else what its own training on this
+  // device bought; else the same ticket on your other teams. A wider range the thinner the evidence.
+  function qdGuess(S, k, sk, men) {
+    const tp = men.reduce((s, m) => s + m[2], 0), room = men.reduce((s, m) => s + sk.reduce((a, [i]) => a + Math.max(0, 100 - m[3][i]), 0), 0); if (!tp || !men.length) return null;
+    const rate = (L) => L.map((e) => { const s = qdSum(e); return s.tp > 0 ? s.g / s.tp : null; }).filter((x) => x != null), done = qdLog().filter((e) => e.k === k && !e.p);
+    const make = (lo, hi, src) => { hi = Math.min(room, Math.ceil(hi * tp)); return { lo: Math.min(hi, Math.floor(lo * tp)), hi, n: men.length, src }; };
+    const own = rate(done.filter((e) => e.S === S).slice(0, 3)); if (own.length) { const w = own.length > 1 ? 0.15 : 0.3; return make(Math.min(...own) * (1 - w), Math.max(...own) * (1 + w), own.length > 1 ? "this team's last " + own.length + " like it" : "this team's last one like it"); }
+    const D = (ttrkAll()[S] || {}).days || {}, G = SKL.map(() => 0), A = SKL.map(() => 0); Object.values(D).forEach((d) => Object.values(d).forEach((M) => { (M.g || []).forEach((x, i) => { G[i] += x; }); (M.a || []).forEach((x, i) => { A[i] += x; }); }));
+    if (sk.length && sk.every(([i]) => A[i] >= 150)) { const r = sk.reduce((s, [i, w]) => s + (w * G[i]) / A[i], 0); return make(r * 0.65, r * 1.35, "this team's own training on this device"); }
+    const ot = rate(done.filter((e) => e.S !== S).slice(0, 5)); return ot.length ? make(Math.min(...ot) * 0.7, Math.max(...ot) * 1.3, "your other teams") : null;
+  }
+  const qdRange = (g) => (g.hi <= 0 ? "no gain" : g.lo === g.hi ? "+" + g.hi : (g.lo > 0 ? "+" + g.lo : "0") + " to +" + g.hi);
+  // Before: facts for the check.
+  function qdFacts(A) {
+    const men = A.men || [], sk = qdSkills(A.t), nm = sk.length === 1 ? SKL[sk[0][0]][2] : "skill", L = []; if (!men.length || !sk.length) return "";
+    const full = men.filter((m) => m[2] >= 95).length, low = men.filter((m) => m[2] < 50).length, top = men.filter((m) => sk.every(([i]) => m[3][i] >= 100));
+    const last = qdLog().find((e) => e.S === A.S), f = qdFreq()[A.S], g = A.g;
+    L.push(g ? '🔮 <b>Guesstimate: ' + qdRange(g) + "</b> " + nm + " points for the whole team" + (g.hi > 0 ? ", about " + (Math.floor(g.lo / g.n) === Math.ceil(g.hi / g.n) ? "" : Math.floor(g.lo / g.n) + " to ") + Math.ceil(g.hi / g.n) + " a man" : "") + '. <span class="muted">Based on ' + g.src + ".</span>" : "🔮 No guesstimate for this one yet. We'll know after it.");
+    L.push("🔋 " + full + " of " + men.length + " men are full" + (low ? ", " + low + (low === 1 ? " is" : " are") + " under half" : "") + "." + (A.tp != null && A.tp < 50 ? " <b>The team's TP is low.</b>" : ""));
+    if (sk.length === 1) L.push("📊 " + nm + " average now: <b>" + (men.reduce((s, m) => s + m[3][sk[0][0]], 0) / men.length).toFixed(1) + "</b>.");
+    if (top.length) L.push("💯 Already at 100: " + top.map((m) => esc(m[1])).join(", ") + ".");
+    if (last) { const s = qdSum(last); L.push("🕑 Last one here: " + esc(last.nm) + ", " + qdWhen(last.at) + (last.p ? "" : ", " + qdUpN(s.g) + " for " + Math.round(s.tp) + " TP") + "."); } else if (f && f.at) L.push("🕑 Last Quick Train here: " + qdWhen(f.at) + ".");
+    L.push("🎟 " + A.left + " Quick Train ticket" + (A.left === 1 ? "" : "s") + " left after this.");
+    return L.map((x) => "<li>" + x + "</li>").join("");
+  }
+  // After: who gained what. p: 1 = still waiting for SmallBall's skill numbers, 2 = they never came.
+  const qdOrder = (e) => e.m.slice().sort((a, b) => qdGain(b, e.sk) - qdGain(a, e.sk) || b[2] - b[3] - (a[2] - a[3]));
+  const qdManLine = (e, m) => (e.sk.length === 1 ? qdN(m[4][e.sk[0][0]]) + " → " + qdN(m[5][e.sk[0][0]]) : e.sk.filter(([i]) => m[5][i] > m[4][i]).map(([i]) => SKL[i][2] + " +" + qdN(m[5][i] - m[4][i])).join(" · ") || "no change");
+  const qdVs = (e) => { const g = e.g, a = qdSum(e).g; return !g ? "" : "Guesstimate was " + qdRange(g) + ": " + (a > g.hi ? "they beat it." : a < g.lo ? "it came in under." : "right in the range."); };
+  function qdRepHtml(e) {
+    const s = qdSum(e), one = e.sk.length === 1, old = QD.old;
+    const h = '<p class="qd-q">✅ <b>' + esc(e.c) + "</b> trained</p><p>" + esc(e.nm) + " · TP " + e.was + "% → " + e.now + "% · " + Math.round(s.tp) + " TP spent</p>" +
+      (e.p === 1 ? '<p role="status">The ticket was used. SmallBall\'s new skill numbers aren\'t in yet, checking…</p>' : e.p === 2 ? '<p role="status">The ticket was used, but SmallBall hasn\'t shown a skill change yet.</p>' :
+        '<p class="qd-big"><b>' + qdUpN(s.g) + "</b> " + (one ? SKL[e.sk[0][0]][2] : "skill") + " points</p>" + (e.g ? "<p>🔮 " + qdVs(e) + "</p>" : "") +
+        '<div class="qd-av">' + e.sk.map(([i]) => "<span>" + SKL[i][2] + " average <b>" + qdAvg(e, i, 4).toFixed(1) + " → " + qdAvg(e, i, 5).toFixed(1) + "</b></span>").join("") + "</div>" +
+        '<div class="qd-rs">' + qdOrder(e).map((m) => { const g = qdGain(m, e.sk); return '<div class="qd-r"><em>' + esc(m[1]) + "</em><i>" + qdManLine(e, m) + "</i><i>" + Math.round(Math.max(0, m[2] - m[3])) + ' TP</i><b class="' + (g > 0 ? "up" : "") + '">' + (g > 0 ? "+" + qdN(g) : "0") + "</b></div>"; }).join("") + "</div>") +
+      '<div class="qd-x">' + (e.p === 2 && Date.now() - e.at < 6e5 ? '<button type="button" class="b" data-qdre="1">↻ Check again</button>' : "") + (e.p ? "" : '<button type="button" class="b" data-qdpic="1">📷 Picture</button>') + '<a class="b" href="/training?team=' + e.S + '&sbxst=1">🏋️ Open trainer</a>' + (old ? "" : '<button type="button" class="b" data-qdlog="1">📋 Today\'s recap</button>') + "</div>";
+    return h + '<div class="qd-f"><button type="button" class="b go" ' + (old ? 'data-qdlog="1">‹ All reports' : 'data-qdnext="1">Next team ›') + "</button></div>";
+  }
+  const qdRow = (e) => { const s = qdSum(e); return '<button type="button" class="qd-r" data-qdrep="' + e.at + '"><em>' + esc(e.c) + "</em><i>" + esc(e.nm.replace(/^Quick Train: /, "")) + "</i><i>" + Math.round(s.tp) + " TP · " + qdWhen(e.at) + '</i><b class="' + (!e.p && s.g > 0 ? "up" : "") + '">' + (e.p ? "?" : qdUpN(s.g)) + "</b></button>"; };
+  const qdToday = () => qdLog().filter((e) => qdDay(e.at) === todayKey());
+  const qdTotal = (L) => { const n = new Set(L.map((e) => e.S)).size; let g = 0, tp = 0; L.forEach((e) => { const s = qdSum(e); if (!e.p) g += s.g; tp += s.tp; }); return { n, g, tp, t: L.length, q: L.filter((e) => e.p).length }; };
+  function qdLogHtml() {
+    const T = qdToday(), O = qdLog().filter((e) => !T.some((x) => x.at === e.at)), t = qdTotal(T);
+    return '<p class="qd-q">📋 <b>Today</b></p>' + (T.length ? '<p class="qd-big"><b>' + qdUpN(t.g) + "</b> points</p><p>" + t.t + " ticket" + (t.t === 1 ? "" : "s") + ", " + t.n + " team" + (t.n === 1 ? "" : "s") + ", " + Math.round(t.tp) + " TP spent" + (t.q ? ". " + t.q + " without skill numbers, not counted" : "") + '.</p><div class="qd-rs">' + T.map(qdRow).join("") + '</div><div class="qd-x"><button type="button" class="b" data-qdpic="1">📷 Picture</button></div>' : "<p>No Quick Trains here yet today.</p>") +
+      (O.length ? '<div class="qd-h">Earlier</div><div class="qd-rs">' + O.map(qdRow).join("") + "</div>" : "") + '<p class="muted">Kept on this device only, the newest 120. Tap one for the full report.</p><div class="qd-f"><button type="button" class="b go" data-qdnext="1">‹ Back to tickets</button></div>';
+  }
+  // SmallBall's numbers can land a moment after the TP: look again until they do, then once more to be sure. Stops when that
+  // team's trainer opens or another ticket goes to it, so nothing else gets counted as this ticket's gain.
+  async function qdPoll(e, a) {
+    const show = () => { if (QD.done && QD.done.at === e.at) QD.done = e; qdDraw(); }; QD.wait.add(e.at);
+    for (let n = 0, sure = 0; n < 6 && sure < 1; n++) {
+      await sleep(3000); if (qdTrainerOpen(e.S) || (QD.busy && QD.ask && QD.ask.S === e.S) || (qdLog().find((x) => x.S === e.S) || e).at !== e.at) break;
+      try { await qdTp(e.S, 0); const m = qdMen(a, QD.sn[e.S] || []); if (!m.length) continue; if (!e.p) sure = 1; if (m.some((x) => x[5].some((v, i) => v !== x[4][i]))) { m.forEach((x) => { const o = e.m.find((y) => y[0] === x[0]); x[3] = o ? o[3] : x[3]; }); e.m = m; e.p = 0; } } catch (_) {}
+      show();
+    }
+    if (e.p === 1) e.p = 2; QD.wait.delete(e.at); qdKeep(e); show();
+  }
+  // 📷 One picture of a report or of the day.
+  function qdPicOf() {
+    const e = QD.done; if (e) { const s = qdSum(e); return { t: e.c, s: e.nm + " · " + new Date(e.at).toLocaleDateString([], { month: "short", day: "numeric" }), big: qdUpN(s.g), b: (e.sk.length === 1 ? SKL[e.sk[0][0]][2] : "skill") + " points · " + Math.round(s.tp) + " TP spent", R: qdOrder(e).map((m) => [m[1], qdManLine(e, m), qdUpN(qdGain(m, e.sk))]) }; }
+    const L = qdToday(), t = qdTotal(L); return { t: "Quick Train day", s: new Date().toLocaleDateString([], { month: "long", day: "numeric" }), big: qdUpN(t.g), b: "points · " + t.n + " team" + (t.n === 1 ? "" : "s") + " · " + Math.round(t.tp) + " TP spent", R: L.map((x) => [x.c, x.nm.replace(/^Quick Train: /, ""), x.p ? "?" : qdUpN(qdSum(x).g)]) };
+  }
+  function qdPaint(c, P) {
+    const W = 1000, rh = 52, H = 330 + P.R.length * rh, x = c.getContext("2d"), F = (n, w) => { x.font = (w || 700) + " " + n + "px Barlow, system-ui, sans-serif"; };
+    const fit = (s, w) => { s = String(s); if (x.measureText(s).width <= w) return s; while (s.length > 1 && x.measureText(s + "…").width > w) s = s.slice(0, -1); return s + "…"; };
+    c.width = W; c.height = H; x.fillStyle = "#111a2e"; x.fillRect(0, 0, W, H); x.fillStyle = "#facc15"; x.fillRect(0, 0, W, 10); x.textBaseline = "alphabetic";
+    x.fillStyle = "#f4ebd9"; F(52, 800); x.fillText(fit(P.t, W - 90), 45, 85); x.fillStyle = "#cbd5e1"; F(28, 600); x.fillText(fit("⚡ " + P.s, W - 90), 45, 130);
+    x.fillStyle = "#4ade80"; F(84, 800); x.fillText(P.big, 45, 225); const bw = x.measureText(P.big).width; x.fillStyle = "#f4ebd9"; F(30, 600); x.fillText(fit(P.b, W - bw - 115), 70 + bw, 222);
+    P.R.forEach((r, i) => { const y = 260 + i * rh; if (i % 2 === 0) { x.fillStyle = "#1b2540"; x.fillRect(30, y, W - 60, rh); } x.textAlign = "left"; x.fillStyle = "#f4ebd9"; F(27); x.fillText(fit(r[0], 330), 45, y + 36); x.fillStyle = "#cbd5e1"; F(23, 600); x.fillText(fit(r[1], 440), 395, y + 35); x.textAlign = "right"; x.fillStyle = r[2].startsWith("+") ? "#4ade80" : "#cbd5e1"; F(28, 800); x.fillText(r[2], W - 45, y + 36); x.textAlign = "left"; });
+    x.fillStyle = "#cbd5e1"; F(22, 600); x.fillText("SmallBall Club Kit · QuickDraw QuickTrain", 45, H - 25);
+  }
+  const qdPicHtml = () => '<canvas class="qd-cv" role="img" aria-label="Picture of this report"></canvas><p role="status" data-qdps></p><div class="qd-x"><button type="button" class="b" data-qdpc="copy">📋 Copy</button><button type="button" class="b" data-qdpc="save">⬇ Save</button>' + (navigator.share && navigator.canShare ? '<button type="button" class="b" data-qdpc="share">📤 Share</button>' : "") + '</div><div class="qd-f"><button type="button" class="b go" data-qdpx="1">‹ Back</button></div>';
+  function qdPicGo(how) {
+    const c = document.querySelector("#sbx-modal .qd-cv"), say = (t) => { const p = document.querySelector("#sbx-modal [data-qdps]"); if (p) p.textContent = t; }; if (!c) return;
+    const blob = new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error("no picture"))), "image/png")), bad = () => say("That didn't work in this browser. Try ⬇ Save.");
+    if (how === "copy") { try { navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]).then(() => say("Copied. Paste it anywhere."), bad); } catch (_) { bad(); } }
+    else if (how === "save") blob.then((b) => { const a = document.createElement("a"), u = URL.createObjectURL(b); a.href = u; a.download = "quick-train.png"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1e4); say("Saved."); }).catch(() => say("The picture couldn't be saved."));
+    else blob.then((b) => { const d = { files: [new File([b], "quick-train.png", { type: "image/png" })] }; if (!navigator.canShare(d)) return bad(); return navigator.share(d); }).catch((x) => { if (!x || x.name !== "AbortError") bad(); });
   }
   // Benton, Dec 24: "Push QuickDraw quietly public and I'll let someone test". Its own switch, off to start, until a real ticket has gone through.
   const qdOn = () => on("tixinv") && on("qdraw");
@@ -24903,7 +25006,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   }
   async function qdOpen(team, kind) {
     if (!qdOn() || QD.busy) return;
-    QD.sel = team ? String(team) : ""; QD.msg = ""; QD.ask = null; QD.done = null; if (kind) QD.k = kind;
+    QD.sel = team ? String(team) : ""; QD.msg = ""; QD.ask = null; QD.done = null; QD.old = QD.log = QD.pic = false; if (kind) QD.k = kind;
     const ov = sbxModal("⚡ QuickDraw QuickTrain", '<div data-qd></div>', true); ov.dataset.qd = "1"; qdCss();
     ov.addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b || QD.busy || b.disabled) return;
@@ -24912,7 +25015,13 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
       else if (b.dataset.qdm) { QD.more = !QD.more; qdDraw(true); if (QD.more) qdTps(qdGroups().rest); }
       else if (b.dataset.qdgo) qdAsk();
       else if (Date.now() < (QD.ask ? QD.ask.at : 0)) return;
-      else if (b.dataset.qdnext) { QD.done = null; QD.msg = ""; qdDraw(true); }
+      else if (b.dataset.qdnext) { QD.done = null; QD.old = QD.log = false; QD.msg = ""; qdDraw(true); }
+      else if (b.dataset.qdlog) { QD.done = null; QD.old = false; QD.log = true; qdDraw(true); }
+      else if (b.dataset.qdrep) { QD.done = qdLog().find((x) => String(x.at) === b.dataset.qdrep) || null; QD.old = !!QD.done; if (QD.done && QD.done.p === 1 && !QD.wait.has(QD.done.at)) QD.done.p = 2; qdDraw(true); }
+      else if (b.dataset.qdre && QD.done) { const e = QD.done; e.p = 1; qdDraw(true); qdPoll(e, e.m.map((m) => [m[0], m[1], m[2], m[4]])); }
+      else if (b.dataset.qdpic) { QD.pic = true; qdDraw(true); }
+      else if (b.dataset.qdpx) { QD.pic = false; qdDraw(true); }
+      else if (b.dataset.qdpc) qdPicGo(b.dataset.qdpc);
       else if (b.dataset.qdback) { QD.ask = null; qdDraw(true); }
       else if (b.dataset.qdyes) qdGo();
     });
@@ -24942,7 +25051,13 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
 #sbx-modal .qd-m{border:0;background:none;color:#fde68a;font:700 13px system-ui,sans-serif;cursor:pointer;padding:10px 0}
 #sbx-modal .qd-f{position:sticky;bottom:-18px;background:#111a2e;padding:10px 0 18px;margin-bottom:-18px}#sbx-modal .qd-f button{width:100%;min-height:48px;font-size:16px}#sbx-modal .qd-f button:disabled{opacity:.45;cursor:default}
 #sbx-modal .qd-f p{margin:0 0 8px}
-#sbx-modal .qd-c{display:flex;flex-direction:column}#sbx-modal .qd-c ul{flex:1;font-size:15px}#sbx-modal .qd-c .qd-q{font-size:18px;margin:4px 0 10px}#sbx-modal .qd-c>button{align-self:flex-start;min-height:48px;font-size:16px;padding:9px 24px}#sbx-modal .qd-c>button:disabled{opacity:.45;cursor:default}`;
+#sbx-modal .qd-c{display:flex;flex-direction:column}#sbx-modal .qd-c ul{flex:1;font-size:15px}#sbx-modal .qd-c .qd-q{font-size:18px;margin:4px 0 10px}#sbx-modal .qd-c>button{align-self:flex-start;min-height:48px;font-size:16px;padding:9px 24px}#sbx-modal .qd-c>button:disabled{opacity:.45;cursor:default}
+#sbx-modal .qd-d>p{margin:0 0 8px}#sbx-modal .qd-big b{font-size:28px;color:#4ade80}
+#sbx-modal .qd-av{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;font-size:13px;color:#cbd5e1;margin-bottom:10px}
+#sbx-modal .qd-r{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:7px 10px;border:0;background:none;color:inherit;text-align:left;font:600 14px system-ui,sans-serif}#sbx-modal .qd-r:nth-child(odd){background:#1b2540;border-radius:10px}#sbx-modal button.qd-r{min-height:44px;cursor:pointer}
+#sbx-modal .qd-r em{flex:1 1 34%;min-width:0;font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sbx-modal .qd-r i{font-style:normal;font-size:13px;color:#cbd5e1}#sbx-modal .qd-r b{min-width:40px;text-align:right}#sbx-modal .qd-r b.up{color:#4ade80}
+#sbx-modal .qd-x{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0 4px}#sbx-modal .qd-x .b{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;border-radius:999px;padding:9px 15px;background:rgba(255,255,255,.12);color:inherit;font:700 13px/1 system-ui,sans-serif;text-decoration:none}
+#sbx-modal .qd-cv{display:block;width:100%;height:auto;border-radius:10px;margin-bottom:8px}`;
     document.head.appendChild(st);
   }
   function qdDraw(now) {
@@ -24953,12 +25068,12 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     if (A) {   // step 3: Confirm sits at the top, Back sits where Train was
       const wait = Date.now() < A.at, dis = wait || QD.busy ? " disabled" : "", team = "<b>" + esc(txClub(A.S)) + "</b>";
       const h = '<div class="qd-c" style="min-height:' + A.h + 'px"><p class="qd-q">Use this ticket on ' + team + '?</p><button type="button" class="b go" data-qdyes="1"' + dis + ">" + (QD.busy ? "Working…" : "✅ Yes, use it") + "</button><ul><li>" + txIcon(A.t) + " <b>" + esc(qdName(A.t)) + "</b></li><li>" + team + " (#" + A.S + ")" + (A.tp == null ? "" : " has <b>" + A.tp + "% TP</b> right now. Every man spends all of his") + ".</li><li>" +
-        (A.from === A.S ? "It uses its own ticket." : "The ticket is <b>" + esc(txClub(A.from)) + "</b>'s. It's given to " + team + " first, then used.") + "</li><li>A used ticket can't be taken back.</li></ul>" + '<div class="qd-f"><button type="button" class="b" data-qdback="1"' + dis + ">‹ Back, use nothing</button></div></div>";
+        (A.from === A.S ? "It uses its own ticket." : "The ticket is <b>" + esc(txClub(A.from)) + "</b>'s. It's given to " + team + " first, then used.") + "</li>" + qdFacts(A) + "<li>A used ticket can't be taken back.</li></ul>" + '<div class="qd-f"><button type="button" class="b" data-qdback="1"' + dis + ">‹ Back, use nothing</button></div></div>";
       if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; el.closest(".box").scrollTop = 0; } return;
     }
-    if (QD.done) {
-      const D = QD.done, n = Ks.reduce((a, x) => a + x.L.length, 0), h = '<div class="qd-c qd-d" style="min-height:' + D.h + 'px"><p class="qd-q">✅ <b>' + esc(txClub(D.S)) + "</b> trained</p><p>" + esc(D.nm) + "</p><p><b>TP " + D.was + "% → " + D.now + '%</b></p><p class="muted">The ticket left the tray and the TP moved. ' + n + " ticket" + (n === 1 ? "" : "s") + ' left.</p><div class="qd-f"><button type="button" class="b go" data-qdnext="1">Next team ›</button></div></div>';
-      if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; } return;
+    if (QD.done || QD.log) {   // the report, the day's recap, or a picture of either
+      const h = '<div class="qd-c qd-d">' + (QD.pic ? qdPicHtml() : QD.done ? qdRepHtml(QD.done) : qdLogHtml()) + "</div>";
+      if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; if (now) el.closest(".box").scrollTop = 0; if (QD.pic) qdPaint(el.querySelector(".qd-cv"), qdPicOf()); } return;
     }
     const K = Ks[i], G = qdGroups(), msg = QD.msg ? '<p role="status">' + QD.msg + "</p>" : "";
     let h;
@@ -24973,6 +25088,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
       h = '<div class="qd-k">' + nav(-1, "‹", "Previous") + '<div class="qd-tk"><u>Quick Train ticket</u>' + nm.replace(/^Quick Train: /, "") + "<small>You have " + K.L.length + (Ks.length > 1 ? " · ticket " + (i + 1) + " of " + Ks.length : "") + (QD.read ? " · still reading " + QD.read + "…" : "") + "</small></div>" + nav(1, "›", "Next") + "</div>" +
         sec("★ Favorites", G.fav) + sec("⚡ Teams you Quick Train most", G.fr) +
         (top ? (G.rest.length ? '<button type="button" class="qd-m" data-qdm="1">' + (QD.more ? "▾ Hide the other " : "▸ Show your other ") + G.rest.length + " team" + (G.rest.length === 1 ? "" : "s") + "</button>" + (QD.more ? '<div class="qd-l">' + G.rest.map(row).join("") + "</div>" : "") : "") : sec("Your teams", G.rest)) +
+        (qdLog().length ? '<button type="button" class="qd-m" data-qdlog="1">📋 Reports' + ((t) => (t.t ? ": " + t.t + " today, " + qdUpN(t.g) + " points" : ""))(qdTotal(qdToday())) + " ›</button>" : "") +
         '<div class="qd-f">' + msg +
         (S ? "<p>" + (open ? "🏋️ <b>" + club + "</b>'s trainer is open in another tab. Close it first." : tp === 0 ? "<b>" + club + "</b> has no TP to spend." :
           "Every man on <b>" + club + "</b> spends all his TP" + (tp == null ? "" : " (team at " + tp + "%)") + ". " + (src[0] === S ? "Uses its own ticket." : "The ticket comes from <b>" + esc(txClub(src[0])) + "</b>: it's given to " + club + ", then used.") + " You confirm on the next step.") + "</p>" : "") +
@@ -25000,7 +25116,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
       const [L, tp] = await Promise.all([qdInv(from), qdTp(S, 0)]);
       if (!L.some((x) => x.ticket_id === t.ticket_id)) return qdStop("That ticket isn't there any more. Nothing was used.");
       if (tp === 0) return qdStop("<b>" + esc(txClub(S)) + "</b> has no TP to spend. Nothing was used.");
-      if (qdUp()) { QD.ask = { S, from, t, tp, k: K.k, h, at: Date.now() + 1000 }; setTimeout(() => qdDraw(true), 1020); }
+      if (qdUp()) { const men = QD.sn[S] || []; QD.ask = { S, from, t, tp, k: K.k, h, men, g: qdGuess(S, K.k, qdSkills(t), men), left: qdKinds().reduce((a, x) => a + x.L.length, 0) - 1, at: Date.now() + 1000 }; setTimeout(() => qdDraw(true), 1020); }
     } catch (_) { qdStop("SmallBall didn't answer. Nothing was used."); }
     finally { QD.busy = false; qdDraw(true); }
   }
@@ -25025,11 +25141,11 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   }
   async function qdSpend(A) {
     const { S, from, t: t0 } = A, nm = "<b>" + esc(qdName(t0)) + "</b>", club = "<b>" + esc(txClub(S)) + "</b>", giver = "<b>" + esc(txClub(from)) + "</b>", moved = from !== S ? " The ticket is with " + club + " now." : "";
-    let t = t0, was, had;
+    let t = t0, was, had, m0 = [];
     if (qdTrainerOpen(S)) return qdStop(club + "'s trainer is open in another tab. Close it first. Nothing was used.");
     try {
       const L = await qdInv(from); if (!L.some((x) => x.ticket_id === t0.ticket_id)) return qdStop("That ticket isn't there any more. Nothing was used.");
-      was = await qdTp(S, 0); if (from !== S) had = new Set((await qdInv(S)).map((x) => x.ticket_id));
+      was = await qdTp(S, 0); m0 = QD.sn[S] || []; if (from !== S) had = new Set((await qdInv(S)).map((x) => x.ticket_id));
     } catch (_) { return qdStop("SmallBall didn't answer. Nothing was used."); }
     if (was === 0 || (was != null && A.tp != null && was < A.tp - 2)) return qdStop(club + "'s TP dropped to " + was + "% since you checked. Nothing was used.");
     if (from !== S) {
@@ -25049,7 +25165,9 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     const dropped = was != null && now != null && now < was, tp = was != null && now != null ? " TP " + was + "% → " + now + "%." : "";
     if (!u.ok && gone !== true) return qdStop("SmallBall didn't answer, so I can't tell if " + nm + " was used on " + club + "." + tp + " I won't send it again. Check its tray and TP first." + moved);
     qdCount(S); QD.sel = "";
-    if (gone && dropped) { QD.done = { S, nm: qdName(t0), was, now, h: A.h }; QD.msg = "✅ " + nm + " used on " + club + "." + tp; }
+    if (gone && dropped) {
+      const m = qdMen(m0, QD.sn[S] || []), sk = qdSkills(t0), e = { at: Date.now(), S, c: txClub(S), nm: qdName(t0), k: A.k, sk, was, now, g: A.g, m }; e.p = m.some((x) => x[5].some((v, i) => v !== x[4][i])) ? 0 : 1;
+      qdKeep(e); QD.old = false; QD.done = e; setTimeout(() => qdPoll(e, m0), 0); QD.msg = "✅ " + nm + " used on " + club + "." + tp; }
     else qdStop("SmallBall took " + nm + " for " + club + ", but I couldn't see " + (dropped ? "the ticket leave the tray" : "the TP move") + "." + tp + " Look at " + club + " before you use another.");
   }
   addEventListener("click", (e) => {
