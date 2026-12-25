@@ -327,7 +327,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   function cput(k, v) { try { localStorage.setItem('sbx-ac-' + k, JSON.stringify(v)); } catch (x) { } }
   function paint(o) {
     cput('me', o);
-    var same = ME && ME.e === o.email; ME = { e: o.email, k: o.k, clubs: o.clubs, loaded: same ? ME.loaded : 0, resO: same ? ME.resO : null, resKeep: same ? ME.resKeep : null };   // 🐞 keep the results drawn on screen (📰 Box read them and did nothing after a sign-in refresh) try { localStorage.setItem('sbx-alerts-me', JSON.stringify({ e: o.email, k: o.k })); } catch (x) { } try { widPrep(); } catch (x) { }
+    var same = ME && ME.e === o.email; ME = { e: o.email, k: o.k, clubs: o.clubs, loaded: same ? ME.loaded : 0, resO: same ? ME.resO : null, resKeep: same ? ME.resKeep : null };   /* 🐞 keep the results drawn on screen (📰 Box read them and did nothing after a sign-in refresh) */ try { localStorage.setItem('sbx-alerts-me', JSON.stringify({ e: o.email, k: o.k })); } catch (x) { } try { widPrep(); } catch (x) { }
     // 🔗 The Club Kit's one-tap Hill charges link this sign-in once: #kit=1 sends you back to SmallBall with it (it stays on your device).
     // ✉️ the web inbox (smallball.club/inbox/) sends you here to sign in: #inbox=1 sends you back to it
     try { if (sessionStorage.getItem('sbx-inboxlink')) { sessionStorage.removeItem('sbx-inboxlink'); location.href = '../inbox/'; return; } } catch (x) { }

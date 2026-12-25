@@ -62,7 +62,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.385.1";   // filled in by the build
+  const KIT_VERSION = "1.386.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4216,6 +4216,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.386.0", d: "Dec 24", k: "small", items: ["🏆 <b>One-tap tournament sign-ups.</b> On 🗂️ My SBTC, tap a club and it\u2019s in the tournament. No more Google form. Changed your mind? Tap Undo. The tournament pages and 🔁 Sign up again work the same way. The first time, sign in once with your email.", "🌱 <b>Add to the Farm in two taps.</b> If you\u2019re already on the Hill or the Farm, ➕ Add to the Farm on My SBTC asks once and puts the club on the ladder."] },
     { v: "1.385.1", d: "Dec 24", k: "fix", items: ["🚨 A Deluxe Trainer scoreboard that lights up for a new best now keeps the number that earned it, not the next ball’s."], mob: ["🚨 A Deluxe Trainer scoreboard that lights up for a new best now keeps the number that earned it, not the next ball’s."] },
     { v: "1.385.0", d: "Dec 24", k: "small", items: ["🚨 <b>Live scoreboards in the Deluxe Trainer.</b> Pitch speed, Throw, Power, Contact and Skill now show in lights: his newest number, his last 10, his average and best, or his hits and streak. A homer, a new best or 5 in a row lights the board up. Off in ⚙️ DT settings → Live scoreboards.", "🏠 <b>All three cages at home plate.</b> Power, Contact and Skill are stacked behind the plate, each with a 0 to 100 rating for his last 10. Power = his average against a 330 ft homer; Contact and Skill = how many he hit.", "⚾ <b>Truer ball trails.</b> Contact balls are line drives now, and Skill balls are singles that find the gaps."], mob: ["🚨 <b>Live scoreboards in the Deluxe Trainer.</b> Pitch speed, Throw, Power, Contact and Skill now show in lights: his newest number, his last 10, his average and best, or his hits and streak. A homer, a new best or 5 in a row lights the board up. Off in ⚙️ More on a phone or ⚙️ DT settings on an iPad → Live scoreboards.", "🏠 <b>All three cages at home plate.</b> Power, Contact and Skill are stacked behind the plate, each with a 0 to 100 rating for his last 10. Power = his average against a 330 ft homer; Contact and Skill = how many he hit.", "⚾ <b>Truer ball trails.</b> Contact balls are line drives now, and Skill balls are singles that find the gaps."] },
     { v: "1.384.0", d: "Dec 24", k: "small", items: ["⚡ <b>QuickDraw QuickTrain:</b> use Quick Train, Batting Camp and Balance tickets without opening the trainer. Pick a ticket, pick a team, check it, then ✅ Yes, use it. You see each man's guessed gain before and his real gain after. It's in the 🏋️ Training menu and on 🎟 Ticket inventory. Off switch: at the bottom of its box, or in ⚙️ All settings."] },
@@ -12548,7 +12549,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         `<div class="trc-m">${[t.stars, t.kinds, fmt].filter(Boolean).map(esc).join(" · ")}${t.start && t.status !== "live" ? ` · starts <b>${esc(when(t.start))}</b>` : ""}</div>` +
         `<div class="trc-m">👥 ${t.clubs || 0} club${t.clubs === 1 ? "" : "s"} in${t.prizes ? ` · 🎁 ${esc(String(t.prizes).slice(0, 70))}` : " · pays Club Bucks"}</div>` +
         (meIn.length ? `<div class="trc-me">🧢 You're in: <b>${meIn.map(esc).join(", ")}</b></div>` : "") +
-        `<div class="trc-b">${t.status === "signups" && t.form ? `<a class="go" href="${esc(t.form)}" target="_blank" rel="noopener">✍️ Sign up</a>` : ""}<a href="${esc(t.url || SBX_SITE + "tournaments/")}" target="_blank" rel="noopener">🗂️ ${t.status === "live" ? "Live bracket" : "Tournament page"}</a></div></div>`;
+        `<div class="trc-b">${t.status === "signups" && t.form ? `<a class="go" href="https://play.smallball.com/#/tourneys/${encodeURIComponent(t.slug)}" target="_blank" rel="noopener">✍️ Sign up</a>` : ""}<a href="${esc(t.url || SBX_SITE + "tournaments/")}" target="_blank" rel="noopener">🗂️ ${t.status === "live" ? "Live bracket" : "Tournament page"}</a></div></div>`;
     }).join("");
     if (wingScope() === "mine" && !trBody) return `<h4>🏆 Your tournaments</h4><div class="tr-none">None of your clubs are in an open tournament. ${L.length} open in all: pick 🌐 All of SmallBall in 📺 View to see them.</div>`;
     return `<h4>🏆 ${wingScope() === "mine" ? "Your tournaments" : "Tournaments"} <span class="tr-c">${L.length} open</span></h4>` + trBody;
@@ -23177,7 +23178,8 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     const E = D.entrants || [], P = D.preview || {}, mineE = E.filter((e) => mine.has(String(e.id)));
     let h = '<div class="hp-lbl"><span>Who\'s in</span><span>' + E.length + (P.size ? " of " + P.size + " spots" : "") + '</span></div><div class="hp-card">' +
       (E.length ? E.map((e, i) => '<div class="hp-row' + (mine.has(String(e.id)) ? " mine" : "") + '"><div class="hp-rk">' + (i + 1) + '</div><div class="w"><b>' + clubA(e.n, e.id) + (mine.has(String(e.id)) ? '<span class="hp-tag y">YOU</span>' : "") + "</b><span>" + esc(e.o || "") + (e.p ? " · with " + esc(e.p) : "") + '</span></div><div class="hp-rec">' + stChip(e.st || ((MY.clubs || []).find((c) => c.id === String(e.id)) || {}).st) + "</div></div>").join("") : '<div class="hp-msg">Nobody yet. Be the first!</div>') + "</div>";
-    if (D.form || t.form) h += '<div class="hp-foot"><a class="hp-btn" href="' + esc(D.form || t.form) + '" target="_blank" rel="noopener">✍️ ' + (mineE.length ? "Sign up another club" : "Sign up") + "</a></div>";
+    if (otFits(t, D)) h += '<div class="hp-foot"><button type="button" class="hp-btn" data-tlj="sbx-ot-p">✍️ ' + (mineE.length ? "Sign up another club" : "Sign up") + "</button></div>";
+    else if (D.form || t.form) h += '<div class="hp-foot"><a class="hp-btn" href="' + esc(D.form || t.form) + '" target="_blank" rel="noopener">✍️ ' + (mineE.length ? "Sign up another club" : "Sign up") + "</a></div>";
     if ((D.leagues || []).length > 1) h += '<div class="hp-note">' + D.leagues.map((l) => "<b>" + esc(l.n) + "</b>: " + esc(l.stars) + " (" + l.clubs + " in)").join(" · ") + "</div>";
     if (P.matches && P.matches.length) h += tpBracket(P.matches.filter((m) => m.b === "W" && m.r === 1), mine, false).replace("Winners bracket", "If it started now: round 1");
     return h;
@@ -23457,7 +23459,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     }
     const tabs = '<span class="tl-tabl">Switch ▸</span><button type="button" class="home" data-tphome title="All tournaments">🏠 All</button>' + list.map((x) => '<button type="button" data-tps="' + esc(x.slug) + '"' + (x.slug === TP.slug ? ' class="on"' : "") + ">" + (x.status === "signups" ? "✍️ " : x.status === "done" ? "🏁 " : "🔴 ") + esc(short(x.name)) + "</button>").join("");
     const act = '<div class="tl-act"><a class="hh-big" href="' + esc(t ? t.url : TOURNEY_HOME) + '" target="_blank" rel="noopener" data-hpweb>🗂️ Bracket website ↗<small>every match · chat · Hall of Champions</small></a>' +
-      (t && t.form && t.status === "signups" ? '<a class="hh-sm" href="' + esc(t.form) + '" target="_blank" rel="noopener">✍️ Sign up</a>' : "") + (D && D.chat ? '<a class="hh-sm" href="' + esc(D.chat) + '" target="_blank" rel="noopener">💬 Discord</a>' : "") +
+      (t && D && t.status === "signups" && otFits(t, D) ? '<button type="button" class="hh-sm" data-tlj="sbx-ot-p">✍️ Sign up</button>' : t && t.form && t.status === "signups" ? '<a class="hh-sm" href="' + esc(t.form) + '" target="_blank" rel="noopener">✍️ Sign up</a>' : "") + (D && D.chat ? '<a class="hh-sm" href="' + esc(D.chat) + '" target="_blank" rel="noopener">💬 Discord</a>' : "") +
       '<button type="button" class="hh-sm" data-hpx title="Back">' + (inl ? "← Back" : "✕ Close") + "</button></div>";
     sbCss(); el.innerHTML = '<div class="tl-hero" style="--c1:' + col[0] + ";--c2:" + col[1] + '"><div class="tl-ht">' + sbEm() + '<div class="tl-ttl">' + sbTag() + '<h1>' + esc(t ? short(t.name) : "Tournaments") + '</h1><div class="tl-sub">' + sub + "</div></div>" + (clubs || "") + "</div>" +
       '<div class="tl-tabs">' + tabs + "</div>" + (act ? '<div class="tl-acts">' + act + "</div>" : "") + "</div>" + '<div class="hp-body" style="padding-top:0;--c1:' + col[0] + ";--c2:" + col[1] + '">' + (t && D && TL.sp[t.slug] && !D.done ? '<div class="tl-sprule">🐢 Slow Pitch: <b>both clubs start a game every match</b> (BigLeague, not Exhibition). Total runs over the two games wins. 24 hours a match.</div>' : "") + now + body + (t && D ? sbPanel(t, D) : "") + sbFoot() + "</div>";
@@ -25265,6 +25267,9 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
 #sbx-hpage .ms-uph{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:7px;font-size:14px}#sbx-hpage .ms-uph small{color:var(--ink-3,#94a3b8);font-size:12px}
 #sbx-hpage .ms-upc{display:flex;flex-wrap:wrap;gap:6px}
 #sbx-hpage .ms-uc{display:inline-flex;align-items:center;gap:2px;padding:5px 10px;border-radius:999px;font:700 12px system-ui;color:var(--ink,#e5e7eb) !important;text-decoration:none;border:1px solid var(--line,#475569);background:rgba(255,255,255,.03)}#sbx-hpage .ms-uc:hover{border-color:#facc15;background:rgba(250,204,21,.1)}
+#sbx-hpage button.ms-uc{cursor:pointer}#sbx-hpage button.ms-uc:disabled,#sbx-hpage button.ms-a:disabled{opacity:.7;cursor:progress}#sbx-hpage .ot-in{border-color:#22c55e;background:rgba(34,197,94,.14);gap:8px}
+#sbx-hpage .ot-un{all:unset;cursor:pointer;text-decoration:underline;font-weight:800}#sbx-hpage .ot-un:focus-visible{outline:2px solid #facc15;outline-offset:2px}
+#sbx-hpage .ot-msg{flex-basis:100%;margin:6px 0 8px;padding:9px 12px;border-radius:12px;background:var(--panel,#111a2e);border:1px solid #facc15;font:600 14px/2 system-ui,sans-serif;color:var(--ink,#f8fafc)}#sbx-hpage .ms-alert>.ot-in{flex:none}
 #sbx-hpage .ms-a{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;font:800 12px system-ui,sans-serif;background:#facc15;color:#1b1300 !important;text-decoration:none;border:0;cursor:pointer;white-space:nowrap}
 #sbx-hpage .ms-a.g{background:#22c55e;color:#04210f !important}#sbx-hpage .ms-a.o{background:transparent;border:1px solid var(--line,#475569);color:var(--ink,#e5e7eb) !important}#sbx-hpage .ms-a.r{background:linear-gradient(180deg,#7a1f2b,#2b0d12);border:1px solid #ef4444;color:#fecaca !important}
 #sbx-hpage .ms-alert{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:linear-gradient(90deg,rgba(250,204,21,.15),transparent);border:1px solid rgba(250,204,21,.5);margin-bottom:8px;font-size:14px}
@@ -25304,11 +25309,11 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     try {
       const openT = list.filter((t) => t.status === "signups" && !(t.signupClose && t.signupClose < Date.now()) && TP.D[t.slug]), backAll = {};
       openT.forEach((t) => tpArr(TP.D[t.slug].back).forEach((id) => { backAll[String(id)] = 1; }));
-      const inAny = (id) => openT.some((t) => tStatus(t, TP.D[t.slug], id));
+      const inAny = (id) => openT.some((t) => !(otSt(t.slug, id) && otSt(t.slug, id).s !== "out") && otIn(t, TP.D[t.slug], id));   // one you just put in keeps its row, with Undo
       openT.forEach((t) => { const D = TP.D[t.slug], [lo, hi] = tStarRange(t);
         clubs.filter((c) => backAll[c.id] && !inAny(c.id) && (c.st == null || (c.st >= lo - 0.0001 && c.st <= hi + 0.0001))).forEach((c) =>
           alerts.push('<div class="ms-alert"><span>🔁 <b>' + esc(String(t.name).replace(/^SBTC\s+/i, "")) + (D.seasonal ? "</b>: new season! <b>" : "</b>: sign-ups are open! <b>") + esc(c.name) + "</b> played last time" + (D.seasonal ? " and isn't signed up automatically any more." : ".") + (t.signupClose ? " Closes" + cdn(new Date(t.signupClose).toISOString()) : "") +
-            '</span><a class="ms-a g" href="' + esc(signUrl(t, D, c)) + '" target="_blank" rel="noopener" title="' + (D && D.pf ? "The sign-up form opens filled in. " : "") + 'Or tap 🏆 Sign me up in the Slow Pitch Discord channel">🔁 Sign up again</a></div>')); });
+            "</span>" + otBtn(t, D, c, "a" + c.id, "🔁 Sign up again", "ms-a g") + "</div>" + otMsg("a" + c.id, t.slug))); });
     } catch (_) {}
     cfbEnsure(msRender);
     dueCfb(mine).filter((x) => x.due).forEach((x) => alerts.push('<div class="ms-alert"><span>🏈 <b>CFB Playoff · ' + esc(x.school) + " vs " + esc(x.oppSchool) + "</b>: " + esc(dueNm(x.me)) + " has started " + x.starts + " of " + x.need + " games · play by " + esc(liveWhen(x.g.air)) +
@@ -25323,11 +25328,12 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     const ups = [];
     list.forEach((t) => { const D = TP.D[t.slug]; if (t.status !== "signups" || (t.signupClose && t.signupClose < Date.now())) return;
       const [lo, hi] = tStarRange(t);
-      const ok = clubs.filter((c) => !tStatus(t, D, c.id) && (c.st == null || (c.st >= lo - 0.0001 && c.st <= hi + 0.0001)));
+      const ok = clubs.filter((c) => (otSt(t.slug, c.id) || !otIn(t, D, c.id)) && (c.st == null || (c.st >= lo - 0.0001 && c.st <= hi + 0.0001)));
       if (!ok.length) return;
-      ups.push('<details class="ms-upd"><summary>✍️ <b>' + esc(String(t.name).replace(/^SBTC\s+/i, "").replace(/\s+Tournament$/i, "")) + "</b> <small>" + ok.length + (ok.length === 1 ? " club can join" : " clubs can join") + (t.signupClose ? " · closes" + cdn(new Date(t.signupClose).toISOString()) : "") + ' ▾</small></summary><div class="ms-upc">' +
-        ok.map((c) => '<a class="ms-uc" href="' + esc(signUrl(t, D, c)) + '" target="_blank" rel="noopener" title="Sign up ' + esc(c.name) + (D && D.pf ? " (form opens filled in)" : "") + '">' + esc(c.name) + stChip(c.st) + "</a>").join("") + "</div></details>"); });
-    if (ups.length) h += '<div class="ms-ups"><span class="ms-upl">Sign-ups open</span>' + ups.join("") + "</div>";
+      const nIn = ok.filter((c) => otIn(t, D, c.id)).length, op = t.slug in OT.open ? OT.open[t.slug] : ok.length <= 8;
+      ups.push('<details class="ms-upd" data-otup="' + esc(t.slug) + '"' + (op ? " open" : "") + '><summary>✍️ <b>' + esc(String(t.name).replace(/^SBTC\s+/i, "").replace(/\s+Tournament$/i, "")) + "</b> <small>" + (ok.length - nIn) + (ok.length - nIn === 1 ? " club can join" : " clubs can join") + (t.signupClose ? " · closes" + cdn(new Date(t.signupClose).toISOString()) : "") + ' ▾</small></summary><div class="ms-upc">' +
+        ok.map((c) => otBtn(t, D, c, "u", "＋ " + esc(c.name) + stChip(c.st), "ms-uc")).join("") + otMsg("u", t.slug) + "</div></details>"); });
+    if (ups.length) h += '<div class="ms-ups"><span class="ms-upl">Sign-ups open: tap a club to put it in</span>' + ups.join("") + "</div>";
     const rankOf = (c) => hillRows.some((p) => String(p.clubId) === c.id) ? 0 : farmRows.some((p) => String(p.clubId) === c.id) ? 1 : list.some((t) => tStatus(t, TP.D[t.slug], c.id)) ? 2 : 3;
     h += '<div class="ms-grid">' + clubs.slice().sort((a, b) => rankOf(a) - rankOf(b)).map((c) => {
       const hr = hillRows.find((p) => String(p.clubId) === c.id), fr = farmRows.find((p) => String(p.clubId) === c.id);
@@ -25336,7 +25342,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
       if (fr) { const r = Number(fr.rank); if (!badge) badge = '<span class="ms-bd farm">' + (r === 0 ? "🌱 Ace" : "🌱 #" + r) + "</span>"; rows.push('<div class="ms-row"><span class="k">🌱</span><span class="v"><b>' + (r === 0 ? "Farm Ace" : "#" + r + " on the Farm") + "</b></span><small>" + fr.w + "–" + fr.l + "</small></div>"); acts.push('<a class="ms-a g" href="#/hill/farm/charge">🥊 Farm: who can I charge?</a>'); }
       if (!hr && !fr) {
         const farmOk = c.st != null && c.st <= farmMax + 0.0001;
-        if (farmOk) acts.push('<a class="ms-a g" href="' + esc(hillForm(H, "register", c)) + '" target="_blank" rel="noopener" title="Opens the Master Form\'s Register my club, filled in. ' + farmMax + '★ and under can join the Farm.">➕ Add to the Farm</a>');
+        if (farmOk) acts.push(onHill || farmRows.length ? otFarm(c, H) + otMsg("f" + c.id, "farm") : '<a class="ms-a g" href="' + esc(hillForm(H, "register", c)) + '" target="_blank" rel="noopener" title="Opens the Master Form\'s Register my club, filled in. ' + farmMax + '★ and under can join the Farm.">➕ Add to the Farm</a>');
         else if (!onHill) acts.push('<a class="ms-a r" href="' + esc(hillForm(H, "register", c)) + '" target="_blank" rel="noopener" title="Opens the Master Form\'s Register my club, filled in. One Hill club per owner.">➕ Join the Hill</a>');
       }
       list.forEach((t) => { const D = TP.D[t.slug], s = tStatus(t, D, c.id); if (!s) return;
@@ -25765,6 +25771,97 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   const sbEm = () => '<a class="sb-em" href="#/sbtc" title="SmallBall Tournament Central · My SBTC"><img src="' + SBTC_ICON + '" alt="SBTC"></a>';
   const sbFoot = () => '<div class="sb-foot"><img src="' + SBTC_ICON + '" alt="SBTC"><div class="t"><b>SmallBall Tournament Central</b><i>Tournaments · Hold the Hill · The Farm · Est. 2026</i><span>Sign-ups, the Hill bot, the sportsbook, results and chat all live in the SBTC Discord.</span></div><a class="j" href="' + SBTC_DISCORD + '" target="_blank" rel="noopener">💬 Join the SBTC Discord</a></div>';
 
+  // 🏆 One-tap sign-ups (Slip, Dec 24: "Need one touch sign up on My SBtC for teams already in system. it took me to Google form").
+  // A tap signs the club up through the same route as smallball.club/signup (Tournament Central do 'spin', 'spout' = Undo), with the
+  // SB Alerts sign-in the one-tap Hill charges use (hcLinked). ➕ Add to the Farm = bot do 'hfarm'. The Google forms are only the way
+  // round when there's no sign-in. The board files run a few minutes behind, so OT remembers what this tab did until they catch up.
+  const OT = { st: {}, msg: {}, open: {} }, OT_BACK = "sbx-ot-back";
+  const otKey = (slug, id) => slug + "|" + id;
+  const otSt = (slug, id) => OT.st[otKey(slug, id)] || null;
+  const otIn = (t, D, id) => { const o = otSt(t.slug, id); return o && o.s === "in" ? true : o && o.s === "out" ? false : !!tStatus(t, D, id); };
+  // Has a club of yours that this tournament's stars fit and that isn't in it yet
+  const otFits = (t, D) => { if (t.signupClose && t.signupClose < Date.now()) return false; const [lo, hi] = tStarRange(t); return (MY.clubs || []).some((c) => !otIn(t, D, c.id) && (c.st == null || (c.st >= lo - 0.0001 && c.st <= hi + 0.0001))); };
+  const otNm = (n) => String(n || "").replace(/\s*-?XsT-?\s*$/i, "");
+  // One club's button for one tournament: tap → signing up → ✓ in, with Undo. `where` = which list it sits in (its message shows there).
+  function otBtn(t, D, c, where, label, cls) {
+    const o = otSt(t.slug, c.id), at = ' data-ott="' + esc(t.slug) + '" data-otc="' + esc(c.id) + '" data-otn="' + esc(c.name) + '" data-otw="' + where + '" data-otf="' + esc(signUrl(t, D, c)) + '"';
+    if (o && o.s === "in") return '<span class="ms-uc ot-in">✓ ' + esc(otNm(c.name)) + " is in" + (o.out ? ' <button type="button" class="ot-un" data-ot="undo"' + at + ">Undo</button>" : "") + "</span>";
+    if (o && o.s === "busy") return '<button type="button" class="' + cls + '" disabled>⏳ ' + (o.un ? "Taking " + esc(otNm(c.name)) + " out…" : "Signing up " + esc(otNm(c.name)) + "…") + "</button>";
+    return '<button type="button" class="' + cls + '" data-ot="in"' + at + ' title="One tap signs up ' + esc(c.name) + '">' + label + "</button>";
+  }
+  const otMsg = (where, slug) => { const m = OT.msg[where + "|" + slug]; return m ? '<div class="ot-msg" role="status">' + m + "</div>" : ""; };
+  function otDraw() { const el = document.getElementById("sbx-hpage"); if (!el) return; const k = el.dataset.kind; if (k === "sbtc") msRender(); else if (k === "tour") tpRender(); else if (k === "hill") hpRender(); }
+  const otPost = (body) => { const L = hcLinked() || {}; return fetch(HC_API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ city: "alerts:", email: L.e, k: L.k }, body)) }).then((r) => r.json()); };
+  const otForm = (f, t) => (f ? ' <a class="ms-a o" href="' + esc(f) + '" target="_blank" rel="noopener">' + t + "</a>" : "");
+  const otLinkMsg = (f, t) => '🔗 <b>Sign in once, then it\'s one tap.</b> We email you a code and bring you straight back here. <button type="button" class="ms-a g" data-ot="link">🔗 Sign in and finish</button>' + otForm(f, t) + ' <button type="button" class="ms-a o" data-ot="x">Cancel</button>';
+  function otDo(d, undo) {   // d = { t: tournament, c: club ID, n: its name, w: which list, f: the form }
+    const key = otKey(d.t, d.c), mk = d.w + "|" + d.t, was = OT.st[key];
+    if (was && was.s === "busy") return;
+    if (!hcLinked()) { OT.pend = d; OT.msg[mk] = otLinkMsg(d.f, "Use the Google form"); otDraw(); return; }
+    delete OT.msg[mk]; OT.st[key] = { s: "busy", un: undo }; otDraw();
+    otPost({ do: undo ? "spout" : "spin", club: d.c, t: d.t }).then((o) => {
+      const er = String((o && o.error) || "");
+      if (o && o.ok) {
+        const row = (((o.open || []).find((x) => x.t === d.t) || {}).clubs || []).find((x) => String(x.id) === d.c), did = o.did && String(o.did.id) === d.c ? o.did : null;
+        OT.st[key] = undo ? { s: "out" } : { s: "in", out: did ? !!did.out : !!(row && row.out) };
+      } else if (!undo && /already signed up/i.test(er)) OT.st[key] = { s: "in", out: false };
+      else {
+        if (was) OT.st[key] = was; else delete OT.st[key];
+        if (/sign in/i.test(er)) { try { localStorage.removeItem(HC_LINK); } catch (_) {} OT.pend = d; OT.msg[mk] = otLinkMsg(d.f, "Use the Google form"); }
+        else OT.msg[mk] = "❌ " + esc(er || "SBTC didn't answer. Try again in a minute.") + (/isn't on your list/i.test(er) ? otForm(d.f, "Use the Google form") : "");
+      }
+      otDraw();
+    }).catch(() => { if (was) OT.st[key] = was; else delete OT.st[key]; OT.msg[mk] = "❌ Couldn't reach SBTC. Try again in a minute."; otDraw(); });
+  }
+  // 🌱 Add to the Farm: asks once (there's no Undo for it), then joins. The Hill can take a minute, so its board is watched too.
+  function otFarm(c, H) {
+    const o = otSt("farm", c.id), form = hillForm(H, "register", c), at = ' data-ott="farm" data-otc="' + esc(c.id) + '" data-otn="' + esc(c.name) + '" data-otw="f' + esc(c.id) + '" data-otf="' + esc(form) + '"';
+    if (o && o.s === "in") return '<span class="ms-uc ot-in">✓ On the Farm</span>';
+    if (o && o.s === "busy") return '<button type="button" class="ms-a g" disabled>⏳ Adding to the Farm…</button>';
+    if (o && o.s === "ask") return '<button type="button" class="ms-a g" data-ot="farm"' + at + '>✓ Yes, add to the Farm</button><button type="button" class="ms-a o" data-ot="farmno"' + at + ">Cancel</button>";
+    return '<button type="button" class="ms-a g" data-ot="farmask"' + at + ' title="' + esc(c.name) + ' joins the Farm Hill at the bottom of the ladder">➕ Add to the Farm</button>';
+  }
+  function otFarmDo(d) {
+    const key = otKey("farm", d.c), mk = d.w + "|farm";
+    if (!hcLinked()) { OT.pend = d; delete OT.st[key]; OT.msg[mk] = otLinkMsg(d.f, "Use the Master Form"); otDraw(); return; }
+    delete OT.msg[mk]; OT.st[key] = { s: "busy" }; otDraw();
+    const t0 = Date.now(); let done = false;
+    const end = (st, msg) => { if (done) return; done = true; clearTimeout(slow); clearInterval(poll); if (st) OT.st[key] = st; else delete OT.st[key]; if (msg) OT.msg[mk] = msg; else delete OT.msg[mk]; otDraw(); };
+    const slow = setTimeout(() => { if (!done) { OT.msg[mk] = "The Hill is busy with its 1-minute check, so this can take a minute. It updates by itself."; otDraw(); } }, 6000);
+    const poll = setInterval(() => {
+      if (Date.now() - t0 > 170000) return end(null, "⏳ No answer from the Hill yet. Look at the Farm ladder in a few minutes before trying again: it may already be in.");
+      liveGet("docs/hill/board.json").then((H) => { const F = H && H.farm; if (F && (F.ace ? [F.ace] : []).concat(F.ladder || []).some((p) => String(p.clubId) === d.c)) end({ s: "in" }); }).catch(() => {});
+    }, 12000);
+    otPost({ do: "hfarm", club: d.c, name: d.n }).then((o) => {
+      const er = String((o && (o.error || o.content)) || "").replace(/\*\*/g, "").replace(/^❌\s*/, "").split("\n")[0];
+      if (o && o.ok) return end({ s: "in" });
+      if (/already on the Farm/i.test(er)) return end({ s: "in" });
+      if (!o || !er || /didn't answer|try again in a minute/i.test(er)) return;   // no clear answer: the board decides
+      if (/sign in/i.test(er)) { try { localStorage.removeItem(HC_LINK); } catch (_) {} OT.pend = d; return end(null, otLinkMsg(d.f, "Use the Master Form")); }
+      end(null, "❌ " + esc(er) + (o.form ? otForm(d.f, "Use the Master Form") : ""));
+    }).catch(() => {});
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("#sbx-hpage [data-ot]"); if (!b || b.disabled || e.button) return;
+    e.preventDefault(); e.stopPropagation();
+    const k = b.dataset.ot, d = { t: b.dataset.ott, c: b.dataset.otc, n: b.dataset.otn, w: b.dataset.otw, f: b.dataset.otf };
+    if (k === "in" || k === "undo") otDo(d, k === "undo");
+    else if (k === "farmask") { OT.st[otKey("farm", d.c)] = { s: "ask" }; otDraw(); }
+    else if (k === "farmno") { delete OT.st[otKey("farm", d.c)]; otDraw(); }
+    else if (k === "farm") otFarmDo(d);
+    else if (k === "x") { OT.msg = {}; OT.pend = null; otDraw(); }
+    else if (k === "link") { try { if (OT.pend) sessionStorage.setItem(OT_BACK, JSON.stringify(Object.assign({ at: Date.now() }, OT.pend))); } catch (_) {} location.href = "https://smallball.club/alerts/#kit=1"; }
+  }, true);
+  document.addEventListener("toggle", (e) => { const d = e.target; if (d && d.dataset && d.dataset.otup) OT.open[d.dataset.otup] = d.open; }, true);
+  (function otBack() {   // back from signing in: open My SBTC and finish the sign-up you tapped (same tab, 20 minutes)
+    let d = null; try { d = JSON.parse(sessionStorage.getItem(OT_BACK) || "null"); } catch (_) {}
+    if (!d) return;
+    if (!hcLinked()) { if (Date.now() - d.at > 1200000) try { sessionStorage.removeItem(OT_BACK); } catch (_) {} return; }
+    try { sessionStorage.removeItem(OT_BACK); } catch (_) {}
+    if (Date.now() - d.at > 1200000) return;
+    setTimeout(() => { location.hash = "#/sbtc"; if (d.t === "farm") otFarmDo(d); else { d.w = "u"; OT.open[d.t] = true; otDo(d, false); } }, 1200);
+  })();
+
   // 🧢 My SBTC panel (bottom of the Hill and Tournament pages): every club of yours registered in the system (on the
   // Hill, the Farm or in a tournament), with stars and where it stands; sign-up chips for the tournament you're on.
   function sbPanel(t, D) {
@@ -25787,11 +25884,11 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     // this tournament's sign-ups: your clubs not in it yet that fit its stars
     let sign = "";
     if (t && D && t.status === "signups" && !(t.signupClose && t.signupClose < Date.now())) { const [lo, hi] = tStarRange(t), inIds = new Set((D.entrants || []).map((e) => String(e.id)));
-      sign = (MY.clubs || []).filter((c) => !inIds.has(c.id) && (c.st == null || (c.st >= lo - 0.0001 && c.st <= hi + 0.0001))).map((c) => '<a class="ms-a g" href="' + esc(signUrl(t, D, c)) + '" target="_blank" rel="noopener">✍️ Sign up ' + esc(c.name.replace(/\s*-?XsT-?\s*$/i, "")) + stChip(c.st) + "</a>").join(""); }
+      sign = (MY.clubs || []).filter((c) => (otSt(t.slug, c.id) || !inIds.has(c.id)) && (c.st == null || (c.st >= lo - 0.0001 && c.st <= hi + 0.0001))).map((c) => otBtn(t, D, c, "p", "✍️ Sign up " + esc(otNm(c.name)) + stChip(c.st), "ms-a g")).join(""); if (sign) sign += otMsg("p", t.slug); }
     const rows = [...reg.values()].map((r) => '<div class="tl-yr" style="color:inherit">' + tlLogo({ id: Number(r.id), n: r.name }, 1) + '<span class="n">' + clubA(r.name, r.id) + stChip(r.st) + "</span>" + r.what.map((w) => '<span class="s">' + esc(w) + "</span>").join("") + "</div>").join("");
     return '<div class="hh-h">🧢 My SBTC <span>' + reg.size + ' teams in the system · <a href="#/sbtc" style="color:#facc15;text-decoration:none">open My SBTC ›</a></span></div><div class="hh-box" style="border-left:4px solid #b5382f">' +
       (rows || '<div class="hh-msg">None of your clubs are in SBTC yet. <a href="#/sbtc" style="color:#facc15">Add one on My SBTC ›</a></div>') +
-      (sign ? '<div class="hh-sep"></div><div class="hh-msg" style="padding:0 0 6px">Not in ' + esc(String(t.name).replace(/^SBTC\s+/i, "")) + " yet:</div>" + '<div class="ms-acts">' + sign + "</div>" : "") + "</div>";
+      (sign ? '<div class="hh-sep"></div><div class="hh-msg" id="sbx-ot-p" style="padding:0 0 6px;scroll-margin-top:90px">One tap puts a club in ' + esc(String(t.name).replace(/^SBTC\s+/i, "")) + ":</div>" + '<div class="ms-acts">' + sign + "</div>" : "") + "</div>";
   }
   async function liveRefresh(force) {
     if (LIVE.busy || (document.hidden && !force && !on("alerts")) || !on("live")) return;
