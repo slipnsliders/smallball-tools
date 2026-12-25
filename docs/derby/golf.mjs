@@ -1,6 +1,7 @@
 // Golf: one putt. Pull back like a slingshot and let go. The green tilts, the little arrows run downhill, and the ball drifts with them.
 // The green is worked out flat, as if seen from above (x across, d = how far away), and drawn tipped back: one step away is .6 of a step up the screen.
-import { cl, mix, ease, man, fans } from "./kit.mjs?v=11";
+import { cue } from "./cue.mjs?v=12";
+import { cl, mix, ease, man, fans } from "./kit.mjs?v=12";
 const TIP = .6, SLOW = 62, BR = 4.4, DT = 1 / 120;   // SLOW = how fast the grass stops a ball
 // tilt = how hard the green leans (from, to), hill = up or down hill as well, twist = the lean can change halfway, see = how much of the roll the dots show, hole = its size, fast = the fastest a ball can go and still drop
 export const LEVELS = [
@@ -53,7 +54,7 @@ function step(dt) {
     }
     const [x, d] = [b.x, b.d], L = G.trail[G.trail.length - 1]; if (!L || Math.hypot(L[0] - x, L[1] - d) > 5) { G.trail.push([x, d]); if (G.trail.length > 60) G.trail.shift(); } return;
   }
-  if (G.ph === "drop" && G.t > .16) { G.ph = "done"; G.t = 0; G.good = 1; G.how = "in"; const [x, y] = at(h.x, h.d); G.shake = .35; party(x, y, G.pure ? 55 : 28); G.told = 1; G.end = 0; H.noise("chime", .4); H.done(G.pure ? 2 : 1, G.pure ? "DEAD CENTER!" : G.lip ? "It fell in!" : "It's in!", ""); }
+  if (G.ph === "drop" && G.t > .16) { G.ph = "done"; G.t = 0; G.good = 1; G.how = "in"; const [x, y] = at(h.x, h.d); G.shake = .35; party(x, y, G.pure ? 55 : 28); G.told = 1; G.end = 0; H.noise("chime", .4); H.bam(x, y - 34, G.pure); H.done(G.pure ? 2 : 1, G.pure ? "DEAD CENTER!" : G.lip ? "It fell in!" : "It's in!", ""); }
   if (G.ph === "done" && G.t > (G.good ? 1.35 : 1.1)) { G.ph = "over"; H.next(); }
 }
 function miss() {
@@ -105,8 +106,8 @@ function draw(c, art) {
   if (front) flag();
   // your pull: a rubber band from the ball
   if (G.ph === "aim" && G.aim && G.f) { const n = Math.hypot(G.aim.vx, G.aim.vd * TIP), ux = -G.aim.vx / n, uy = G.aim.vd * TIP / n, l = Math.min(82, G.aim.len) * .55, col = `hsl(${mix(130, 8, cl(G.aim.len / 82))},85%,52%)`; poly(c, [bx, by - 2, bx + ux * l, by - 2 + uy * l], 0, "rgba(14,27,51,.5)", 7); poly(c, [bx, by - 2, bx + ux * l, by - 2 + uy * l], 0, col, 4.4); dot(c, bx + ux * l, by - 2 + uy * l, 6, 6, "#fff", col, 3); }
-  // the first time: a finger shows how
-  if (G.ph === "aim" && H.teach && !G.f && !G.aim) { const w = H.calm ? .7 : (G.clock % 2) / 1.5, q = ease(w), y = by + mix(0, Math.min(34, V.y1 - by - 14), q); if (w < 1.15) { poly(c, [bx, by - 2, bx, y], 0, "#ffd84a", 4); dot(c, bx, y, 12, 12, "rgba(255,255,255,.4)", "#fff", 2.4); dot(c, bx, y, 5, 5, "#fff"); } }
+  // where your thumb goes, and what it does
+  if (G.ph === "aim" && H.guide && !G.f && !G.aim) { const y = by + 10, e = Math.min(V.y1 - 12, y + 48); cue(c, V, Q.auto ? [[bx, y]] : [[bx, y], [bx, e]], Q.auto ? "TAP TO PUTT!" : "PULL BACK!", { t: G.clock, big: H.guide > 1, calm: H.calm, at: Q.auto ? 0 : [bx + 66, y + 14] }); }
   for (const f of G.fx) { c.globalAlpha = cl((f.d - f.t) * 3); c.fillStyle = f.col; c.fillRect(f.x - f.r, f.y - f.r, f.r * 2, f.r * 2); } c.globalAlpha = 1;
 }
 // for the test: the putt that drops, found by trying a lot of them

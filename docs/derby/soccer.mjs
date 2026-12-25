@@ -1,6 +1,7 @@
 // Soccer: one penalty kick. Swipe from the ball to where you want it; bend the swipe and the ball bends too.
 // Everything is drawn in "park" units: the goal mouth is x 100 to 300 and y 64 to 134, whatever the screen.
-import { cl, mix, ease, man, fans } from "./kit.mjs?v=11";
+import { cue, pad } from "./cue.mjs?v=12";
+import { cl, mix, ease, man, fans } from "./kit.mjs?v=12";
 const L = 100, Rt = 300, TOP = 64, LINE = 134;
 // tell = how far he leans before you kick, true = how often he dives the way he leans, wait = seconds before he reads the ball, go = how fast he dives, r = his reach, fool = how much a bend tricks him, sharp = how often he sees right through it, off = how badly he can misjudge it, fix = how far along the ball is before he sees where it is really going, easy = how far outside still counts as in, snap = the quick controls: he runs up while you swipe, so the ball goes as you let go, the bend follows the whole swipe, and a touch starts the next kick
 export const LEVELS = [
@@ -84,7 +85,7 @@ function land() {
   if (!G.Q.empty && gap() < 1) { G.how = "save"; H.noise("glove"); H.buzz(20); H.done(0, "Saved!", G.k.go.wait ? (Math.abs(G.bend) < 8 && G.lvl > 2 ? "Try bending it" : "He read it") : "He guessed right"); return; }
   G.good = true; G.how = "goal"; G.bul = [x, y]; G.shake = .5 + .5 * G.pow; H.noise("net", G.pow); H.buzz(30);
   const corner = (x < L + 32 || x > Rt - 32) && y < TOP + 28; party(x, y, corner ? 60 : 30);
-  H.done(corner ? 2 : 1, corner ? "TOP CORNER!" : Math.abs(G.bend) > 24 ? "Bent it in!" : G.pow > .75 ? "ROCKET!" : "GOAL!", "");
+  H.bam(G.to[0], G.to[1], corner); H.done(corner ? 2 : 1, corner ? "TOP CORNER!" : Math.abs(G.bend) > 24 ? "Bent it in!" : G.pow > .75 ? "ROCKET!" : "GOAL!", "");
 }
 // ── the picture ──
 const poly = (c, p, f, s, w) => { c.beginPath(); for (let i = 0; i < p.length; i += 2) c[i ? "lineTo" : "moveTo"](p[i], p[i + 1]); if (f) { c.closePath(); c.fillStyle = f; c.fill(); } if (s) { c.strokeStyle = s; c.lineWidth = w; c.lineCap = "butt"; c.stroke(); } };
@@ -144,8 +145,8 @@ function draw(c, art) {
   // your swipe: it glows gold, wider as it goes
   if (G.path && G.path.length > 1) { const P = G.path, ox = bx - P[0].x, oy = by - P[0].y; c.lineCap = c.lineJoin = "round"; for (const [w, col] of [[9, "rgba(14,27,51,.35)"], [5.5, "#ffd84a"], [2, "#fff"]]) { c.beginPath(); P.forEach((p, i) => c[i ? "lineTo" : "moveTo"](p.x + ox, p.y + oy)); c.strokeStyle = col; c.lineWidth = w; c.stroke(); } }
   if (G.aim) { dot(c, G.aim.x, G.aim.y, 9, 9, "rgba(242,183,5,.3)", "#f2b705", 2.4); dot(c, G.aim.x, G.aim.y, 2, 2, "#fff"); }
-  // the first time: a finger shows how
-  if (G.ph === "aim" && G.host.teach && !G.path && !G.aim) { const w = G.host.calm ? 1 : (G.clock % 1.9) / 1.1, q = ease(w), pt = (v) => [mix(bx, 270, v) + (G.lvl > 1 ? 34 : 0) * Math.sin(v * 3.14), mix(by, 88, v)]; if (w < 1.35) { c.globalAlpha = .85 * cl((1.35 - w) * 5); for (let i = 0; i < 22; i++) { const [x, y] = pt(q * i / 21); dot(c, x, y, 1.4 + i * .06, 1.4 + i * .06, "#ffd84a"); } const [x, y] = pt(q); dot(c, x, y, 12, 12, "rgba(255,255,255,.4)", "#fff", 2.4); dot(c, x, y, 5, 5, "#fff"); c.globalAlpha = 1; } }
+  // where your thumb goes, and what it does
+  if (G.ph === "aim" && G.host.guide && !G.path && !G.aim) { const H = G.host, p = pad(V), y = p.y; cue(c, V, Q.empty ? [[p.x, y]] : [0, 1, 2, 3, 4, 5, 6].map((i) => [p.x + 48 * i / 6 + (G.lvl > 1 ? 26 * Math.sin(i / 6 * 3.14) : 0), y - 92 * i / 6]), Q.empty ? "TAP TO KICK!" : G.lvl > 1 ? "SWIPE A CURVE!" : "SWIPE TO KICK!", { t: G.clock, big: H.guide > 1, calm: H.calm }); }
   for (const f of G.fx) { c.globalAlpha = cl((f.d - f.t) * 3); c.fillStyle = f.col; c.fillRect(f.x - f.r, f.y - f.r, f.r * 2, f.r * 2); } c.globalAlpha = 1;
 }
 function flames(c, x, y, r) { const t = G.host.calm ? 0 : G.clock * 14; for (let i = 0; i < 7; i++) { const s = Math.sin(t + i * 2.1); c.globalAlpha = .75; dot(c, x + (i - 3) * r * .3, y - r * .5 - Math.abs(s) * r * .8, r * .42, r * .7, ["#ff5a1f", "#ffc629"][i % 2]); } c.globalAlpha = 1; }

@@ -1,6 +1,7 @@
 // Baseball: one swing. Swipe through the ball as it gets to the plate. It is the kid games' swing (../hit/swing.mjs), not a second one.
 // You stand behind home plate. Drawn in "park" units: the plate is at x 200 near the bottom, the wall is up at WALL.
-import { cl, mix, man, fans, me } from "./kit.mjs?v=11";
+import { cue, pad } from "./cue.mjs?v=12";
+import { cl, mix, man, fans, me } from "./kit.mjs?v=12";
 import * as B from "../hit/swing.mjs?v=1";
 const WALL = 96, CX = 200, BR = 4.6, WIND = 1.05, TEXT = ["The ball sits on a tee. Tap to hit it!", "Slow pitches. Swipe when the ring turns gold!", "Faster pitches, and no ring. A perfect swing is a homer!", "Real heat, with change-ups. Wait for it, then rip it!"];
 export const LEVELS = B.LEVELS.map((l, i) => ({ ...l, text: TEXT[i] }));
@@ -29,7 +30,7 @@ function contact() {
   const hr = B.homer(G.lvl, G.off, G.flick, [1, 1, .85, .65][G.lvl], G.lvl > 1 ? () => 1 : Math.random), a = B.aimOf(G.lvl, G.off, G.flick, me.L), H = G.host, s = Math.sin(a), far = hr ? 1.06 + Math.random() * .25 : .5 + Math.random() * .38;
   const y = hr ? WALL - 10 - Math.random() * 14 : mix(plate(), WALL + 5, far), x = cl(CX + s * (hr ? 135 : 125 * far), V.x0 + 14, V.x1 - 14);
   Object.assign(G, { ph: "fly", t: 0, hr, a: spot(), to: [x, y], h: hr ? 74 : 14 + Math.random() * 34, D: hr ? 1.9 : 1.15, ft: Math.round(hr ? 335 + (far - 1.06) * 440 : 330 * far), stop: hr ? .11 : .06, shake: hr ? 1 : .5 });
-  H.noise("crack", hr ? 1 : .5); H.buzz(hr ? [45, 30, 70] : 35); burst(...G.a, hr ? 24 : 10); H.say(hr ? "BOOM!" : "Crack!");
+  H.noise("crack", hr ? 1 : .5); H.buzz(hr ? [45, 30, 70] : 35); burst(...G.a, hr ? 24 : 10); H.bam(G.a[0], G.a[1] - 14, hr); H.say(hr ? "HOME RUN SWING!" : "Crack!");
 }
 function burst(x, y, n, up = 50) { if (!G.host.calm) for (let i = 0; i < n; i++) { const a = Math.random() * 7, v = 30 + Math.random() * 110; G.fx.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - up, t: 0, d: .6 + Math.random() * .7, r: 1.7, col: ["#ffc629", "#fff", "#ff8a1f", "#6fd0ff"][i % 4] }); } }
 function step(dt) {
@@ -94,7 +95,7 @@ function draw(c, art) {
   }
   // the gold streak your finger leaves
   c.lineCap = "round"; for (let i = 1; i < G.slash.length; i++) { const a = G.slash[i - 1], b = G.slash[i], k = cl(1 - (G.clock - b[2]) / .3); c.globalAlpha = k; c.strokeStyle = "#ffc629"; c.lineWidth = 1 + 4 * k; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); } c.globalAlpha = 1;
-  // the first time: a finger shows how
-  if (H.teach && G.sw < 0 && live()) { const w = G.lvl ? cl((G.t + B.LAG - G.T + .3) / .4) : calm ? .5 : (G.clock % 1.4) / 1.4, x = sx + (G.lvl ? mix(-34, 34, w) : 0), y = Math.min(sy + 30, V.y1 - 16); if (w > 0) dot(c, x, y, 11, 11, "rgba(255,216,74,.55)", "#fff", 2); }
+  // where your thumb goes, and what it does
+  if (H.guide && G.sw < 0 && (live() || G.ph === "wind")) { const p = pad(V), left = G.ph === "pitch" ? G.T - G.t : 9, now = G.lvl && left < .3, u = G.lvl ? (left > .45 ? .1 : cl(.2 + (.45 - left) / .45 * .5)) : undefined, dir = me.L ? -1 : 1; cue(c, V, G.lvl ? [[p.x - 34 * dir, p.y], [p.x + 34 * dir, p.y - 10]] : [[p.x, p.y]], G.lvl ? (now ? "NOW!" : left > 5 ? "GET READY…" : "SWIPE!") : "TAP TO SWING!", { t: G.clock, big: H.guide > 1, calm: H.calm, u, col: now ? "#8dff9a" : 0, at: p.tall ? [p.x, p.y + 36] : [p.x + 92, p.y] }); }
   for (const f of G.fx) { c.globalAlpha = cl((f.d - f.t) * 3); c.fillStyle = f.col; c.fillRect(f.x - f.r, f.y - f.r, f.r * 2, f.r * 2); } c.globalAlpha = 1;
 }
