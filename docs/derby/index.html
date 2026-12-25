@@ -11,7 +11,7 @@
 <script>
 // Opened from the Home Screen (or with ?app=1) it's just the game: no site menus, and its own opening screen. Everywhere else the site bar comes along.
 (function () { var app = matchMedia("(display-mode: standalone),(display-mode: fullscreen)").matches || navigator.standalone === true || /[?&]app=1/.test(location.search);
-  if (app) document.documentElement.classList.add("app"); else { var s = document.createElement("script"); s.src = "../assets/sitebar.js?v=20261224i"; document.head.appendChild(s); }
+  if (app) document.documentElement.classList.add("app"); else { var s = document.createElement("script"); s.src = "../assets/sitebar.js?v=20261224i"; document.addEventListener("DOMContentLoaded", function () { document.body.appendChild(s); }); }
   window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.derbyInstall = e; window.dispatchEvent(new Event("derby-install")); }); })();
 </script>
 <link rel="stylesheet" href="../assets/one-style.css?v=1">
@@ -66,5 +66,5 @@
   <p class="fine">Your name and colors stay on this device, and you're the same player in the <a href="../hit/">baseball games</a>. This is just a game: nothing on a real SmallBall team changes.</p>
 </div></dialog>
 <noscript><p style="padding:20px">This game needs JavaScript turned on.</p></noscript>
-<script type="module" src="derby.mjs?v=16"></script>
+<script type="module" src="derby.mjs?v=17"></script>
 </body></html>

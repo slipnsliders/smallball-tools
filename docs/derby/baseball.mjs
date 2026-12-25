@@ -1,11 +1,12 @@
 // Baseball: one swing. Swipe through the ball as it gets to the plate. It is the kid games' swing (../hit/swing.mjs), not a second one.
 // You stand behind home plate. Drawn in "park" units: the plate is at x 200 near the bottom, the wall is up at WALL.
-import { cue, pad } from "./cue.mjs?v=16";
-import { cl, mix, man, fans, me } from "./kit.mjs?v=16";
+import { cue, pad } from "./cue.mjs?v=17";
+import { cl, mix, man, me } from "./kit.mjs?v=17";
 import * as B from "../hit/swing.mjs?v=1";
+import { back } from "./scene.mjs?v=17";
 const WALL = 96, CX = 200, BR = 4.6, WIND = 1.05, TEXT = ["The ball sits on a tee. Tap to hit it!", "Slow pitches. Swipe when the ring turns gold!", "Faster pitches, and no ring. A perfect swing is a homer!", "Real heat, with change-ups. Wait for it, then rip it!"];
 export const LEVELS = B.LEVELS.map((l, i) => ({ ...l, text: TEXT[i] }));
-export const sport = { id: "baseball", name: "Baseball", icon: "⚾", title: "Baseball: home run!", tries: 10, hint: "Swipe through the ball as it gets there", hint0: "Tap to swing!", LEVELS, turn, down, move, up, key, step, draw, paintField, view: (v) => { V = v; }, wall: () => WALL };
+export const sport = { id: "baseball", name: "Baseball", icon: "⚾", title: "Baseball: home run!", tries: 10, hint: "Swipe through the ball as it gets there", hint0: "Tap to swing!", LEVELS, turn, down, move, up, key, step, draw, paintField, view: (v) => { V = v; }, wall: () => WALL - 16 };
 
 let G = null, V = null;
 export const now = () => G;
@@ -54,10 +55,9 @@ const at = (u) => [mix(G.a[0], G.to[0], u), mix(G.a[1], G.to[1], u) - 4 * G.h * 
 // ── the picture ──
 const poly = (c, p, f, s, w) => { c.beginPath(); for (let i = 0; i < p.length; i += 2) c[i ? "lineTo" : "moveTo"](p[i], p[i + 1]); if (f) { c.closePath(); c.fillStyle = f; c.fill(); } if (s) { c.strokeStyle = s; c.lineWidth = w; c.lineCap = "round"; c.stroke(); } };
 const dot = (c, x, y, a, b, f, s, w) => { c.beginPath(); c.ellipse(x, y, Math.max(0, a), Math.max(0, b), 0, 0, 7); if (f) { c.fillStyle = f; c.fill(); } if (s) { c.strokeStyle = s; c.lineWidth = w; c.stroke(); } };
-// The still parts, painted once for each screen size: mowed grass, the dirt and the lines, then the fans in two layers that take turns jumping
-function paintField(c, v, layer) {
-  const { x0, x1, y0, y1 } = v, P = plate(v), M = mound(v); if (layer) { fans(c, v, layer, WALL - 20); c.globalCompositeOperation = "source-atop"; c.fillStyle = "rgba(18,24,48,.6)"; c.fillRect(x0, y0, x1 - x0, y1 - y0); return; }   // the seats are dim, so the ball and the words stand out
-  c.fillStyle = "#1b2240"; c.fillRect(x0, y0, x1 - x0, WALL - y0); for (let y = WALL - 20; y > y0 - 12; y -= 10) { c.fillStyle = "rgba(0,0,0,.28)"; c.fillRect(x0, y + 6, x1 - x0, 3); }
+// The still parts, painted once for each screen size: mowed grass, the dirt and the lines. The crowd is drawn live, by scene.mjs
+function paintField(c, v) {
+  const { x0, x1, y0, y1 } = v, P = plate(v), M = mound(v); back(c, v, "baseball", WALL - 15);
   let seed = 11; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647, far = 520;
   for (let i = -22; i < 22; i++) { c.fillStyle = i & 1 ? "#4a9d44" : "#419039"; c.beginPath(); c.moveTo(CX + i * 24, WALL); c.lineTo(CX + (i + 1) * 24, WALL); c.lineTo(CX + (i + 1) * 74, y1 + 9); c.lineTo(CX + i * 74, y1 + 9); c.fill(); }   // mowed toward the plate
   c.fillStyle = "#b9794a"; c.fillRect(x0, WALL, x1 - x0, 8); c.fillStyle = "rgba(0,0,0,.18)"; c.fillRect(x0, WALL, x1 - x0, 2);   // the warning track

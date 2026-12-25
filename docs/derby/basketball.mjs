@@ -1,8 +1,9 @@
 // Basketball: you stand still, pull back like a slingshot, aim, and let go. Three of the ten are trick shots.
 // The ball really flies: it bounces off the rim, the glass, the floor and whatever else is in the way (fly() below), and the dots you aim with come from the same rules.
 // Everything is drawn in "park" units: x 100 to 300 across the middle, the floor near the bottom, whatever the screen.
-import { cue, pad, words } from "./cue.mjs?v=16";
-import { cl, mix, man, fans } from "./kit.mjs?v=16";
+import { cue, pad, words } from "./cue.mjs?v=17";
+import { cl, mix, man } from "./kit.mjs?v=17";
+import { back } from "./scene.mjs?v=17";
 const HALF = 14, BR = 6.6, KZ = 1.75, RIM = 122, HAND = 62;   // half the rim's width, the ball, how big you are, and how high the rim and your hands are
 const PULL = 92, SLOW = 100, FAST = 345, G0 = 330, H = 1 / 240;   // how far you can pull, the softest and the hardest shot, how hard the ball falls, and one tick of its flight
 // spot = how far from the hoop: the first shot, how much farther after each one that goes in, and the farthest · dots = how much of the way your dots show · help = how far off your pull can be and still be nudged to a good one · block = he jumps in front of you
@@ -128,11 +129,10 @@ function party(x, y, n) { if (G.host.calm) return; for (let i = 0; i < n; i++) {
 // ── the picture ──
 const poly = (c, p, f, s, w) => { c.beginPath(); for (let i = 0; i < p.length; i += 2) c[i ? "lineTo" : "moveTo"](p[i], p[i + 1]); if (f) { c.closePath(); c.fillStyle = f; c.fill(); } if (s) { c.strokeStyle = s; c.lineWidth = w; c.lineCap = "round"; c.stroke(); } };
 const dot = (c, x, y, a, b, f, s, w) => { c.beginPath(); c.ellipse(x, y, Math.max(0, a), Math.max(0, b), 0, 0, 7); if (f) { c.fillStyle = f; c.fill(); } if (s) { c.strokeStyle = s; c.lineWidth = w; c.stroke(); } };
-// The still parts, painted once for each screen size: the wooden floor, then the fans in two layers that take turns jumping
-function paintField(c, v, layer) {
+// The still parts, painted once for each screen size: the wooden floor and the street behind it
+function paintField(c, v) {
   const { x0, x1, y0, y1 } = v, F = floor(v), w = F - 46;
-  if (layer) { fans(c, v, layer, w - 9); c.globalCompositeOperation = "source-atop"; c.fillStyle = "rgba(18,24,48,.62)"; c.fillRect(x0, y0, x1 - x0, y1 - y0); return; }   // the lights are down in the seats, so the ball stands out
-  c.fillStyle = "#1b2240"; c.fillRect(x0, y0, x1 - x0, w + 12 - y0); for (let y = w - 9; y > y0 - 12; y -= 10) { c.fillStyle = "rgba(0,0,0,.28)"; c.fillRect(x0, y + 6, x1 - x0, 3); }
+  back(c, v, "basketball", w);
   const g = c.createLinearGradient(0, w, 0, w + 13); g.addColorStop(0, "#1f6fd0"); g.addColorStop(1, "#154b91"); c.fillStyle = g; c.fillRect(x0, w, x1 - x0, 13); c.fillStyle = "rgba(255,255,255,.5)"; c.fillRect(x0, w, x1 - x0, 1.3);
   let seed = 7; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   for (let i = 0, y = w + 13; y < y1; i++) { const h = 5 + i * 1.5; for (let x = x0 - R() * 60; x < x1; ) { const n = 50 + R() * 60; c.fillStyle = ["#d99b5a", "#dfa465", "#d29350", "#e3ab6d"][R() * 4 | 0]; c.fillRect(x, y, n + .5, h + .5); c.fillStyle = "rgba(90,45,10,.22)"; c.fillRect(x, y, .8, h); x += n; } c.fillStyle = "rgba(90,45,10,.18)"; c.fillRect(x0, y, x1 - x0, .8); y += h; }

@@ -45,11 +45,6 @@ export function man(c, im, k, n, x, y, z, turn = 0) {
   const a = ART.at[k]; n = cl(Math.floor(n), 0, a.n - 1); c.save(); c.translate(x, y); if (turn) { c.translate(0, -18 * z); c.rotate(turn); c.translate(0, 18 * z); }
   c.imageSmoothingEnabled = false; c.drawImage(im, (n % a.c) * a.w, a.y + Math.floor(n / a.c) * a.h, a.w, a.h, -a.ax * z, -a.ay * z, a.w * z, a.h * z); c.restore();
 }
-// the fans, in two layers (1 and 2) that take turns jumping. low = the front row
-export function fans(c, { x0, x1, y0 }, layer, low) {
-  let seed = 9; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647, F = ["#c8283a", "#2f6fd0", "#f2b705", "#ffffff", "#2e9a57", "#e7772c", "#8e4bb8"], S = ["#f0c49c", "#c98f63", "#8a5a3a", "#e2ab7c"], round = (x, y, a, b) => { c.beginPath(); c.ellipse(x, y, a, b, 0, 0, 7); c.fill(); };
-  for (let y = low; y > y0 - 12; y -= 10) for (let x = x0 - 4 - Math.abs(y % 4); x < x1 + 4; x += 7.5) { const gone = R() < .12, a = R(), b = R(), s = R(), h = R(), mine = R() < .5; if (gone || mine !== (layer === 1)) continue; const X = x + a * 2, Y = y + b * 1.5; c.fillStyle = F[s * 7 | 0]; c.fillRect(X - 2.6, Y, 5.2, 6); c.fillStyle = S[h * 4 | 0]; round(X, Y - 1.6, 2.1, 2.3); c.fillStyle = F[(s * 7 + 3) % 7 | 0]; c.fillRect(X - 2.1, Y - 4, 4.2, 1.7); }
-}
 export function face(p) { p.width = p.height = 48; const a = ART.at.idle, k = p.getContext("2d"); k.imageSmoothingEnabled = false; k.drawImage(kit(), 0, a.y, a.w, a.h, Math.round(24 - a.w / 2), 46 - a.ay, a.w, a.h); }
 
 // ── the pie: a grown-up's limit, shared with the baseball games. Ten tries eat a few slices ──

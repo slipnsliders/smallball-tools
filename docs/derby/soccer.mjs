@@ -2,8 +2,9 @@
 //   curve the swipe = sidespin, and it curls · speed up at the end = topspin, and it dips · fast and dead straight = no spin, and it knuckles
 // Every goal moves the next kick farther back (SPOT below).
 // Everything is drawn in "park" units: the goal mouth is x 100 to 300 and y 64 to 134, whatever the screen.
-import { cue, pad, words } from "./cue.mjs?v=16";
-import { cl, mix, ease, man, fans } from "./kit.mjs?v=16";
+import { cue, pad, words } from "./cue.mjs?v=17";
+import { cl, mix, ease, man } from "./kit.mjs?v=17";
+import { back } from "./scene.mjs?v=17";
 const L = 100, Rt = 300, TOP = 64, LINE = 134;
 // How far out you kick from, in yards: the first kick, how much farther after each goal, and the farthest. step: 0 = every kick from the same spot
 const SPOT = { first: 12, step: 2, most: 30 };
@@ -102,18 +103,15 @@ function land() {
 // ── the picture ──
 const poly = (c, p, f, s, w) => { c.beginPath(); for (let i = 0; i < p.length; i += 2) c[i ? "lineTo" : "moveTo"](p[i], p[i + 1]); if (f) { c.closePath(); c.fillStyle = f; c.fill(); } if (s) { c.strokeStyle = s; c.lineWidth = w; c.lineCap = "butt"; c.stroke(); } };
 const dot = (c, x, y, a, b, f, s, w) => { c.beginPath(); c.ellipse(x, y, Math.max(0, a), Math.max(0, b), 0, 0, 7); if (f) { c.fillStyle = f; c.fill(); } if (s) { c.strokeStyle = s; c.lineWidth = w; c.stroke(); } };
-// The still parts, painted once for each screen size: the grass, then the fans in two layers that take turns jumping
-function paintField(c, v, layer) {
+// The still parts, painted once for each screen size: the grass. The crowd is drawn live, by scene.mjs
+function paintField(c, v) {
   let seed = 9; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647, { x0, x1, y0, y1, by } = v;
-  if (!layer) {
-    c.fillStyle = "#29314d"; c.fillRect(x0, y0, x1 - x0, 66 - y0); for (let y = 45; y > y0 - 12; y -= 10) { c.fillStyle = "rgba(0,0,0,.28)"; c.fillRect(x0, y + 6, x1 - x0, 3); }
+  back(c, v, "soccer", 54);
     const g = c.createLinearGradient(0, 53, 0, 66); g.addColorStop(0, "#1f6fd0"); g.addColorStop(1, "#154b91"); c.fillStyle = g; c.fillRect(x0, 54, x1 - x0, 12); c.fillStyle = "rgba(255,255,255,.5)"; c.fillRect(x0, 54, x1 - x0, 1.3);
     for (let i = 0, y = 66; y < y1; i++) { const h = 11 + i * 4.5; c.fillStyle = i % 2 ? "#3f9a45" : "#4bab50"; c.fillRect(x0, y, x1 - x0, h + 1); y += h; }
     c.fillStyle = "rgba(0,0,0,.25)"; c.fillRect(x0, 66, x1 - x0, 4); for (let i = 0; i < 3200; i++) { c.fillStyle = R() < .5 ? "rgba(255,255,255,.07)" : "rgba(0,0,0,.07)"; c.fillRect(mix(x0, x1, R()), mix(70, y1, R()), 1.2, 1.2); }
     const W = "#f4fff0", yd = G ? G.yards : 12, b = mix(LINE, by, .8 * 12 / yd); poly(c, [x0, LINE, x1, LINE], 0, W, 2.4); poly(c, [84, LINE, 66, 164, 334, 164, 316, LINE], 0, W, 2); poly(c, [22, LINE, -40, b, 440, b, 378, LINE], 0, W, 2.5);
-    c.beginPath(); c.ellipse(200, b, 62, 24, 0, 0, Math.PI); c.stroke(); dot(c, 200, mix(LINE, by + 3, 12 / yd), 5, 2.6, W); return;
-  }
-  fans(c, v, layer, 45);
+    c.beginPath(); c.ellipse(200, b, 62, 24, 0, 0, Math.PI); c.stroke(); dot(c, 200, mix(LINE, by + 3, 12 / yd), 5, 2.6, W);
 }
 function net(c, b) {
   const at = (u, v) => { let x = mix(mix(118, 282, u), mix(104, 296, u), v), y = mix(70, 128, v); if (b) { const d = Math.hypot(x - b[0], y - b[1]), k = b[2] * Math.exp(-d * d / 620); x += (b[0] - x) * .16 * k; y -= 11 * k; } return [x, y]; };

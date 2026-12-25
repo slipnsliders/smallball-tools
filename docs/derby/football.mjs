@@ -1,7 +1,8 @@
 // Football: one pass. Pick the route he runs, hike it, and throw it where he will be. Press to see where it lands, slide if you like, and let go to throw.
 // The field is worked out flat, as if seen from above (x across, d = how far away), and drawn tipped back: one step away is .6 of a step up the screen.
-import { cue, words } from "./cue.mjs?v=16";
-import { cl, mix, ease, man, fans } from "./kit.mjs?v=16";
+import { cue, words } from "./cue.mjs?v=17";
+import { cl, mix, ease, man } from "./kit.mjs?v=17";
+import { back } from "./scene.mjs?v=17";
 const TIP = .6, END = 214;   // END = where the end zone starts
 // speed = how fast he runs, r = how far off he can still reach it, sweet = how close is right in his hands (2 points), show = the ring turns green when it's good, plays = which routes can come up (you pick one of three, and it stays drawn on the field), d = how close the defender stays, deep = one more waiting deep, clock = seconds before you get tackled
 export const LEVELS = [
@@ -75,10 +76,9 @@ function party(x, y, n) { if (G.host.calm) return; for (let i = 0; i < n; i++) {
 // ── the picture ──
 const poly = (c, p, f, s, w) => { c.beginPath(); for (let i = 0; i < p.length; i += 2) c[i ? "lineTo" : "moveTo"](p[i], p[i + 1]); if (f) { c.closePath(); c.fillStyle = f; c.fill(); } if (s) { c.strokeStyle = s; c.lineWidth = w; c.lineCap = c.lineJoin = "round"; c.stroke(); } };
 const dot = (c, x, y, a, b, f, s, w) => { c.beginPath(); c.ellipse(x, y, Math.max(0, a), Math.max(0, b), 0, 0, 7); if (f) { c.fillStyle = f; c.fill(); } if (s) { c.strokeStyle = s; c.lineWidth = w; c.stroke(); } };
-// The still parts, painted once for each screen size: the field, the goal posts, then the fans in two layers that take turns jumping
-function paintField(c, v, layer) {
-  const { x0, x1, y0, y1, by } = v, w = wall(v), Y = (d) => by - 4 - d * TIP; if (layer) { fans(c, v, layer, w - 9); const g = c.createLinearGradient(0, w - 150, 0, w - 40); g.addColorStop(0, "rgba(16,22,46,.72)"); g.addColorStop(1, "rgba(16,22,46,0)"); c.save(); c.globalCompositeOperation = "source-atop"; c.fillStyle = g; c.fillRect(x0, y0, x1 - x0, w - y0); c.restore(); return; }   // a night game: the top rows are dark, so the words stay easy to read
-  c.fillStyle = "#29314d"; c.fillRect(x0, y0, x1 - x0, w + 12 - y0); for (let y = w - 9; y > y0 - 12; y -= 10) { c.fillStyle = "rgba(0,0,0,.28)"; c.fillRect(x0, y + 6, x1 - x0, 3); }
+// The still parts, painted once for each screen size: the field, the goal posts. The crowd is drawn live, by scene.mjs
+function paintField(c, v) {
+  const { x0, x1, y0, y1, by } = v, w = wall(v), Y = (d) => by - 4 - d * TIP; back(c, v, "football", w);
   for (let d = -200; d < 300; d += 25) { c.fillStyle = (d / 25) % 2 ? "#3f9a45" : "#4bab50"; const a = Math.max(w + 10, Y(d + 25)), b = Math.min(y1, Y(d)); if (b > a) c.fillRect(x0, a, x1 - x0, b - a + .5); }
   c.fillStyle = "#1f4fa0"; c.fillRect(66, w + 14, 268, Y(END) - w - 14); c.fillStyle = "rgba(255,255,255,.9)"; c.font = '400 17px "Alfa Slab One",Rockwell,Georgia,serif'; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("SMALLBALL", 200, (w + 14 + Y(END)) / 2 + 1);
   const W = "rgba(255,255,255,.85)"; poly(c, [66, y1, 66, w + 14, 334, w + 14, 334, y1], 0, "#fff", 3); for (let d = END; d > -200; d -= 25) { const y = Y(d); if (y < y1) poly(c, [66, y, 334, y], 0, d === END ? "#fff" : W, d === END ? 3 : 1.4); }
