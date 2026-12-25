@@ -1,5 +1,5 @@
 {
- "updated": 1798023325360,
+ "updated": 1798196033526,
  "source": "https://scl.smallball.fans/",
  "clubs": [
   {
@@ -118,12 +118,17 @@
    "conf": "Big Ten"
   },
   {
+   "id": "445369",
+   "school": "Michigan State",
+   "conf": "Big Ten"
+  },
+  {
    "id": "410628",
    "school": "Nebraska",
    "conf": "Big Ten"
   },
   {
-   "id": "1381",
+   "id": "685",
    "school": "North Carolina",
    "conf": "Atlantic Coast (ACC)"
   },
@@ -131,6 +136,11 @@
    "id": "1443",
    "school": "Northwestern",
    "conf": "Big Ten"
+  },
+  {
+   "id": "117296",
+   "school": "Notre Dame",
+   "conf": "Atlantic Coast (ACC)"
   },
   {
    "id": "131351",
@@ -183,6 +193,11 @@
    "conf": "Southeastern (SEC)"
   },
   {
+   "id": "485656",
+   "school": "Texas A&M",
+   "conf": "Southeastern (SEC)"
+  },
+  {
    "id": "103253",
    "school": "Texas Tech",
    "conf": "Big 12"
@@ -221,6 +236,11 @@
    "id": "8897",
    "school": "West Virginia",
    "conf": "Big 12"
+  },
+  {
+   "id": "10392",
+   "school": "Wisconsin",
+   "conf": "Big Ten"
   }
  ]
 }
