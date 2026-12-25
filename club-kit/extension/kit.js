@@ -62,7 +62,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.382.0";   // filled in by the build
+  const KIT_VERSION = "1.383.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4216,6 +4216,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.383.0", d: "Dec 24", k: "small", items: ["🧪 Behind the scenes: a better ticket test, still off to start. Nothing changes for you."] },
     { v: "1.382.0", d: "Dec 24", k: "small", items: ["🧪 Behind the scenes: more for the ticket test, still off to start. Nothing changes for you."] },
     { v: "1.381.0", d: "Dec 24", k: "small", items: ["☄️ <b>Ball trails for the batting cages.</b> In the Deluxe Trainer, Power, Contact and Skill balls all fly on the big diamond now, each with a light trail in its own color that fades in about a second. Want them inside the cages instead, or no trails at all? Switch it in ⚙️ DT settings → Ball trails: diamond, cages or off."], mob: ["☄️ <b>Ball trails for the batting cages.</b> In the Deluxe Trainer, Power, Contact and Skill balls all fly on the big diamond now, each with a light trail in its own color that fades in about a second. Want them inside the cages instead, or no trails at all? Switch it in ⚙️ More on a phone or ⚙️ DT settings on an iPad → Ball trails: diamond, cages or off."] },
     { v: "1.380.2", d: "Dec 24", k: "fix", items: ["🟢 With a logo or letters in the outfield grass, the Skill cage's green circle goes around the logo, not over it: one piece for each of the last 10, bright green when he was on target, and the % in the gap at the bottom. No logo on your field? The circle is the one you know."], mob: ["🟢 With a logo or letters in the outfield grass, the Skill cage's green circle goes around the logo, not over it: one piece for each of the last 10, bright green when he was on target, and the % in the gap at the bottom. No logo on your field? The circle is the one you know."] },
@@ -24373,7 +24374,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   // page only draws the plusses. A ticket is used by the club that holds it, so another club's ticket is given first.
   // Never sent twice: when no answer comes back, the tray is read again instead of trying again. Prize Vault tickets
   // are prizes, so they are never offered.
-  const QD = { k: "", sel: "", busy: false, ask: null, done: null, msg: "", more: false, stuck: new Set(), tp: {}, sn: {}, wait: new Set(), old: false, log: false, pic: false }, QD_FREQ = "sbx-qt-freq", QD_TR = "sbx-qt-tr-";
+  const QD = { k: "", sel: "", busy: false, ask: null, done: null, msg: "", more: false, stuck: new Set(), tp: {}, sn: {}, wait: new Set(), old: false, log: false, pic: false, q: "", rank: null, all: false, fill: false, shop: null }, QD_FREQ = "sbx-qt-freq", QD_TR = "sbx-qt-tr-";
   const qdFreq = () => { try { return JSON.parse(localStorage.getItem(QD_FREQ) || "{}") || {}; } catch (_) { return {}; } };
   function qdCount(id) { try { const F = qdFreq(), f = F[id] || { n: 0 }; F[id] = { n: f.n + 1, at: Date.now() }; localStorage.setItem(QD_FREQ, JSON.stringify(F)); } catch (_) {} }
   const qdOk = (t) => txGroupOf(t)[0] === "qt" && !(Date.parse(t.ready_at || "") > Date.now()) && !QD.stuck.has(t.ticket_id);
@@ -24409,8 +24410,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   }
   // 📋 The gains report (Benton, Dec 24: "QuickDraw needs a nice summary report for gains from QT and other options you think
   // could be helpful pre and post", and "A guesstimate?" for before). Every number after is SmallBall's own: his skills and TP
-  // read right before the ticket and right after. The guess before is a range from results this device has really seen, never a
-  // made-up formula; with none yet it says so. Facts only, no advice. Kept on this device (sbx-qd-log), newest first.
+  // read right before the ticket and right after. The guess before is always a range, and marked a guess. Facts only, no advice. Kept on this device (sbx-qd-log), newest first.
   const QD_LOG = "sbx-qd-log", qdN = (v) => (Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : v.toFixed(1)), qdUpN = (v) => (v > 0 ? "+" : "") + qdN(v);
   const qdLog = () => { try { const L = JSON.parse(localStorage.getItem(QD_LOG) || "[]"); return Array.isArray(L) ? L : []; } catch (_) { return []; } };
   function qdKeep(e) {
@@ -24428,29 +24428,40 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   const qdSum = (e) => { const sk = e.sk, g = e.m.reduce((s, m) => s + qdGain(m, sk), 0), tp = e.m.reduce((s, m) => s + Math.max(0, m[2] - m[3]), 0); return { g, tp }; };
   const qdAvg = (e, i, w) => e.m.reduce((s, m) => s + m[w][i], 0) / Math.max(1, e.m.length);
   const qdDay = (at) => new Date(at).toLocaleDateString("en-CA"), qdWhen = (at) => (qdDay(at) === todayKey() ? "today " + new Date(at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : new Date(at).toLocaleDateString([], { month: "short", day: "numeric" }));
-  // The guess: skill points per TP, from this team's last Quick Trains of the same kind; else what its own training on this
-  // device bought; else the same ticket on your other teams. A wider range the thinner the evidence.
+  // 🔮 The guess, man by man, from the TP he has right now (Benton, Dec 24: "Estimate before based on TP", "Per player estimate
+  // and report"). Start: FX_RATE, the skill points 100 TP buys at each level that 📈 Gains already grades by; it drops as a skill
+  // climbs, so his climb is walked one point at a time and stops at 100. Then real results on this device sharpen it: past
+  // reports, and the training log. The team's results move everyone, a man's own move him. Always a range, always marked a guess.
+  const qdModel = (tp, v) => { let g = 0; while (tp > 0 && v + g < 100) { const c = 100 / FX_RATE(v + g); if (tp < c) { g += tp / c; break; } tp -= c; g++; } return Math.min(g, Math.max(0, 100 - v)); };
+  function qdProof(S, sk) {   // what really came of TP so far: [gained, expected] per man, for the team and for everyone
+    const M = {}, T = [0, 0], all = [0, 0]; let n = 0;
+    const add = (id, own, g, x) => { if (!(x > 0)) return; all[0] += g; all[1] += x; if (own) { T[0] += g; T[1] += x; } const m = M[id] || (M[id] = [0, 0]); m[0] += g; m[1] += x; };
+    qdLog().filter((e) => !e.p).slice(0, 40).forEach((e) => { const own = e.S === S; if (own) n++; e.m.forEach((m) => e.sk.forEach(([i, w]) => { if (sk.some((x) => x[0] === i) || own) add(m[0], own, Math.max(0, m[5][i] - m[4][i]), qdModel(Math.max(0, m[2] - m[3]) * w, m[4][i])); })); });
+    const seen = n; let log = false;
+    if (!n) Object.values((ttrkAll()[S] || {}).days || {}).forEach((d) => Object.entries(d).forEach(([id, r]) => sk.forEach(([i]) => { const tp = (r.a || [])[i] || 0, now = ((QD.sn[S] || []).find((x) => x[0] === id) || [])[3]; if (tp >= 5 && now) { add(id, true, (r.g || [])[i] || 0, (tp * FX_RATE(now[i])) / 100); log = true; } })));
+    return { M, T, all, n: seen, log };
+  }
   function qdGuess(S, k, sk, men) {
-    const tp = men.reduce((s, m) => s + m[2], 0), room = men.reduce((s, m) => s + sk.reduce((a, [i]) => a + Math.max(0, 100 - m[3][i]), 0), 0); if (!tp || !men.length) return null;
-    const rate = (L) => L.map((e) => { const s = qdSum(e); return s.tp > 0 ? s.g / s.tp : null; }).filter((x) => x != null), done = qdLog().filter((e) => e.k === k && !e.p);
-    const make = (lo, hi, src) => { hi = Math.min(room, Math.ceil(hi * tp)); return { lo: Math.min(hi, Math.floor(lo * tp)), hi, n: men.length, src }; };
-    const own = rate(done.filter((e) => e.S === S).slice(0, 3)); if (own.length) { const w = own.length > 1 ? 0.15 : 0.3; return make(Math.min(...own) * (1 - w), Math.max(...own) * (1 + w), own.length > 1 ? "this team's last " + own.length + " like it" : "this team's last one like it"); }
-    const D = (ttrkAll()[S] || {}).days || {}, G = SKL.map(() => 0), A = SKL.map(() => 0); Object.values(D).forEach((d) => Object.values(d).forEach((M) => { (M.g || []).forEach((x, i) => { G[i] += x; }); (M.a || []).forEach((x, i) => { A[i] += x; }); }));
-    if (sk.length && sk.every(([i]) => A[i] >= 150)) { const r = sk.reduce((s, [i, w]) => s + (w * G[i]) / A[i], 0); return make(r * 0.65, r * 1.35, "this team's own training on this device"); }
-    const ot = rate(done.filter((e) => e.S !== S).slice(0, 5)); return ot.length ? make(Math.min(...ot) * 0.7, Math.max(...ot) * 1.3, "your other teams") : null;
+    if (!men.length || !sk.length) return null;
+    const P = qdProof(S, sk), clamp = (x) => Math.max(0.3, Math.min(2.5, x)), base = P.T[1] >= 15 ? clamp(P.T[0] / P.T[1]) : P.all[1] >= 15 ? clamp(P.all[0] / P.all[1]) : 1;
+    const own = P.T[1] >= 15, w = own && P.n > 1 ? 0.15 : own && P.n ? 0.25 : own || P.all[1] >= 15 ? 0.3 : 0.4, gm = {}; let lo = 0, hi = 0;
+    men.forEach((m) => { const e = P.M[m[0]] || [0, 0], f = clamp((e[0] + base * 15) / (e[1] + 15)), g = sk.reduce((s, [i, p]) => s + qdModel(m[2] * p, m[3][i]), 0) * f, room = sk.reduce((s, [i]) => s + Math.max(0, 100 - m[3][i]), 0);
+      lo += Math.min(room, g * (1 - w)); hi += Math.min(room, g * (1 + w)); const h = Math.min(room, Math.ceil(g * (1 + w + 0.1))); gm[m[0]] = [Math.min(h, Math.floor(g * (1 - w - 0.1))), h]; });
+    return { lo: Math.floor(lo), hi: Math.ceil(hi), n: men.length, gm, src: "each man's TP and skill now" + (own ? (P.n ? ", and " + (P.n > 1 ? "this team's " + P.n + " past reports" : "this team's last report") : ", and this team's training on this device") : P.all[1] >= 15 ? ", and your other teams' reports" : "") + "." + (own || P.all[1] >= 15 ? "" : " A rough one: it sharpens after each report.") };
   }
   const qdRange = (g) => (g.hi <= 0 ? "no gain" : g.lo === g.hi ? "+" + g.hi : (g.lo > 0 ? "+" + g.lo : "0") + " to +" + g.hi);
-  // Before: facts for the check.
+  const qdRg = (r) => (!r ? "" : r[1] <= 0 ? "+0" : r[0] === r[1] ? "+" + r[1] : "+" + r[0] + "–" + r[1]);
+  const qdAllBtn = (n) => '<button type="button" class="qd-m" data-qdall="1">' + (QD.all ? "▾ Show fewer men" : "▸ All " + n + " men") + "</button>";
+  // Before: his TP now and his guessed gain, then the facts for the check.
   function qdFacts(A) {
-    const men = A.men || [], sk = qdSkills(A.t), nm = sk.length === 1 ? SKL[sk[0][0]][2] : "skill", L = []; if (!men.length || !sk.length) return "";
+    const men = A.men || [], sk = qdSkills(A.t), one = sk.length === 1, nm = one ? SKL[sk[0][0]][2] : "skill", L = []; if (!men.length || !sk.length) return "";
     const full = men.filter((m) => m[2] >= 95).length, low = men.filter((m) => m[2] < 50).length, top = men.filter((m) => sk.every(([i]) => m[3][i] >= 100));
-    const last = qdLog().find((e) => e.S === A.S), f = qdFreq()[A.S], g = A.g;
-    L.push(g ? '🔮 <b>Guesstimate: ' + qdRange(g) + "</b> " + nm + " points for the whole team" + (g.hi > 0 ? ", about " + (Math.floor(g.lo / g.n) === Math.ceil(g.hi / g.n) ? "" : Math.floor(g.lo / g.n) + " to ") + Math.ceil(g.hi / g.n) + " a man" : "") + '. <span class="muted">Based on ' + g.src + ".</span>" : "🔮 No guesstimate for this one yet. We'll know after it.");
+    const last = qdLog().find((e) => e.S === A.S), f = qdFreq()[A.S], g = A.g, gm = (g && g.gm) || {}, R = men.slice().sort((a, b) => (gm[b[0]] || [0, 0])[1] - (gm[a[0]] || [0, 0])[1]), show = QD.all ? R : R.slice(0, 4);
+    if (g) L.push('🔮 <b>Guesstimate: ' + qdRange(g) + "</b> " + nm + ' points for the team. <span class="muted">From ' + g.src + "</span>" + '<div class="qd-rs">' + show.map((m) => '<div class="qd-r"><em>' + esc(m[1]) + "<small>" + Math.round(m[2]) + " TP" + (one ? " · " + nm + " " + qdN(m[3][sk[0][0]]) : "") + "</small></em><b>" + qdRg(gm[m[0]]) + "</b></div>").join("") + "</div>" + (R.length > 4 ? qdAllBtn(R.length) : ""));
     L.push("🔋 " + full + " of " + men.length + " men are full" + (low ? ", " + low + (low === 1 ? " is" : " are") + " under half" : "") + "." + (A.tp != null && A.tp < 50 ? " <b>The team's TP is low.</b>" : ""));
-    if (sk.length === 1) L.push("📊 " + nm + " average now: <b>" + (men.reduce((s, m) => s + m[3][sk[0][0]], 0) / men.length).toFixed(1) + "</b>.");
     if (top.length) L.push("💯 Already at 100: " + top.map((m) => esc(m[1])).join(", ") + ".");
     if (last) { const s = qdSum(last); L.push("🕑 Last one here: " + esc(last.nm) + ", " + qdWhen(last.at) + (last.p ? "" : ", " + qdUpN(s.g) + " for " + Math.round(s.tp) + " TP") + "."); } else if (f && f.at) L.push("🕑 Last Quick Train here: " + qdWhen(f.at) + ".");
-    L.push("🎟 " + A.left + " Quick Train ticket" + (A.left === 1 ? "" : "s") + " left after this.");
+    L.push("🎟 " + A.left + " Quick Train ticket" + (A.left === 1 ? "" : "s") + " left after this" + (A.same === 0 ? ", none like this one" : "") + ".");
     return L.map((x) => "<li>" + x + "</li>").join("");
   }
   // After: who gained what. p: 1 = still waiting for SmallBall's skill numbers, 2 = they never came.
@@ -24458,15 +24469,42 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   const qdManLine = (e, m) => (e.sk.length === 1 ? qdN(m[4][e.sk[0][0]]) + " → " + qdN(m[5][e.sk[0][0]]) : e.sk.filter(([i]) => m[5][i] > m[4][i]).map(([i]) => SKL[i][2] + " +" + qdN(m[5][i] - m[4][i])).join(" · ") || "no change");
   const qdVs = (e) => { const g = e.g, a = qdSum(e).g; return !g ? "" : "Guesstimate was " + qdRange(g) + ": " + (a > g.hi ? "they beat it." : a < g.lo ? "it came in under." : "right in the range."); };
   function qdRepHtml(e) {
-    const s = qdSum(e), one = e.sk.length === 1, old = QD.old;
-    const h = '<p class="qd-q">✅ <b>' + esc(e.c) + "</b> trained</p><p>" + esc(e.nm) + " · TP " + e.was + "% → " + e.now + "% · " + Math.round(s.tp) + " TP spent</p>" +
-      (e.p === 1 ? '<p role="status">The ticket was used. SmallBall\'s new skill numbers aren\'t in yet, checking…</p>' : e.p === 2 ? '<p role="status">The ticket was used, but SmallBall hasn\'t shown a skill change yet.</p>' :
+    const s = qdSum(e), one = e.sk.length === 1, old = QD.old, gm = (e.g && e.g.gm) || {}, R = qdOrder(e), show = MOBILE && !QD.all ? R.slice(0, 5) : R;
+    const last = !old && !qdKinds().some((x) => x.k === e.k), btns = '<div class="qd-x">' + (last ? '<button type="button" class="b" data-qdfill="1">🛒 That was your last one: refill</button>' : "") + (e.p === 2 && Date.now() - e.at < 6e5 ? '<button type="button" class="b" data-qdre="1">↻ Check again</button>' : "") + (e.p ? "" : '<button type="button" class="b" data-qdpic="1">📷 Picture</button>') + '<a class="b" href="/training?team=' + e.S + '&sbxst=1">🏋️ Open trainer</a>' + (old ? "" : '<button type="button" class="b" data-qdlog="1">📋 Today\'s recap</button>') + "</div>";
+    const row = (m) => { const g = qdGain(m, e.sk), r = qdRg(gm[m[0]]); return '<div class="qd-r"><em>' + esc(m[1]) + "<small>" + (e.p && !(m[2] > m[3]) ? Math.round(m[2]) + " TP before" : Math.round(Math.max(0, m[2] - m[3])) + " TP") + (e.p ? "" : " · " + qdManLine(e, m)) + (r ? " · guess " + r : "") + '</small></em><b class="' + (!e.p && g > 0 ? "up" : "") + '">' + (e.p ? "…" : g > 0 ? "+" + qdN(g) : "0") + "</b></div>"; };
+    const h = '<p class="qd-q">✅ <b>' + esc(e.c) + "</b> trained</p><p>" + esc(e.nm) + (e.was == null || e.now == null || e.now >= e.was ? "" : " · TP " + e.was + "% → " + e.now + "% · " + Math.round(s.tp) + " TP spent") + "</p>" + (e.w ? '<p role="status">⚠️ ' + e.w + "</p>" : "") +
+      (e.p === 1 ? '<p role="status">The ticket was used. SmallBall\'s new skill numbers aren\'t in yet, checking…</p>' : e.p === 2 ? '<p role="status">The ticket was used, but SmallBall hasn\'t shown a skill change yet. This report is saved under 📋 Reports.</p>' :
         '<p class="qd-big"><b>' + qdUpN(s.g) + "</b> " + (one ? SKL[e.sk[0][0]][2] : "skill") + " points</p>" + (e.g ? "<p>🔮 " + qdVs(e) + "</p>" : "") +
-        '<div class="qd-av">' + e.sk.map(([i]) => "<span>" + SKL[i][2] + " average <b>" + qdAvg(e, i, 4).toFixed(1) + " → " + qdAvg(e, i, 5).toFixed(1) + "</b></span>").join("") + "</div>" +
-        '<div class="qd-rs">' + qdOrder(e).map((m) => { const g = qdGain(m, e.sk); return '<div class="qd-r"><em>' + esc(m[1]) + "</em><i>" + qdManLine(e, m) + "</i><i>" + Math.round(Math.max(0, m[2] - m[3])) + ' TP</i><b class="' + (g > 0 ? "up" : "") + '">' + (g > 0 ? "+" + qdN(g) : "0") + "</b></div>"; }).join("") + "</div>") +
-      '<div class="qd-x">' + (e.p === 2 && Date.now() - e.at < 6e5 ? '<button type="button" class="b" data-qdre="1">↻ Check again</button>' : "") + (e.p ? "" : '<button type="button" class="b" data-qdpic="1">📷 Picture</button>') + '<a class="b" href="/training?team=' + e.S + '&sbxst=1">🏋️ Open trainer</a>' + (old ? "" : '<button type="button" class="b" data-qdlog="1">📋 Today\'s recap</button>') + "</div>";
+        '<div class="qd-av">' + e.sk.map(([i]) => "<span>" + SKL[i][2] + " average <b>" + qdAvg(e, i, 4).toFixed(1) + " → " + qdAvg(e, i, 5).toFixed(1) + "</b></span>").join("") + "</div>") +
+      btns + '<div class="qd-rs">' + show.map(row).join("") + "</div>" + (MOBILE && R.length > 5 ? qdAllBtn(R.length) : "");
     return h + '<div class="qd-f"><button type="button" class="b go" ' + (old ? 'data-qdlog="1">‹ All reports' : 'data-qdnext="1">Next team ›') + "</button></div>";
   }
+  // 🤠 Refill (Benton, Dec 24: "Make it easy to refill your QT holster"): what you have of each, SmallBall's own price, and a
+  // button to SmallBall's Ticket Shop. Picking and paying happen there: the kit only reads the price list and never buys.
+  async function qdFill() {
+    QD.fill = true; qdDraw(true);
+    if (!QD.shop) { try { const j = await txCall("/shop"); QD.shop = {}; (j.items || []).forEach((x) => { QD.shop[x.sku] = x; }); } catch (_) { QD.shop = null; } if (QD.fill) qdDraw(); }
+  }
+  const QD_SHOP = "sbx-qd-shop";
+  function qdFillHtml() {
+    const Ks = qdKinds(), P = QD.shop || {}, L = [...Object.entries(TX_SK).map(([k, n]) => ["qt:" + k, "qt_" + k, n]), ["batting_camp", "batting_camp", "Batting Camp"], ["balance", "balance", "Balance"]];
+    const usd = (x) => (x && !x.coming_soon && x.price_cents ? "$" + (x.price_cents / 100).toFixed(2) : ""), wait = []; qdTeams().forEach((id) => ((TX.inv[id] || {}).t || []).forEach((t) => { const at = Date.parse(t.ready_at || ""); if (txGroupOf(t)[0] === "qt" && at > Date.now()) wait.push([id, at]); }));
+    const pk = P.qt_pack;
+    return '<p class="qd-q">🤠 <b>Refill your holster</b></p><div class="qd-rs">' + L.map(([k, sku, n]) => { const c = ((Ks.find((x) => x.k === k) || {}).L || []).length; return '<div class="qd-r"><em>' + n + "<small>" + (usd(P[sku]) ? usd(P[sku]) + " in the shop" : "&nbsp;") + '</small></em><b class="' + (c ? "up" : "") + '">' + c + "</b></div>"; }).join("") + "</div>" +
+      (wait.length ? "<p>⏳ " + wait.length + " still being crafted, next one ready " + new Date(Math.min(...wait.map((x) => x[1]))).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) + ".</p>" : "") +
+      (pk && usd(pk) ? "<p>📦 " + esc(pk.title) + ": one of each skill, " + usd(pk) + ".</p>" : "") +
+      '<div class="qd-x"><a class="b" href="/training' + (QD.sel ? "?team=" + QD.sel : "") + '">🎟 Have an old ticket code?</a></div><p class="muted">You pick and pay on SmallBall. The kit never buys anything. Tickets go to the club picked at the top of SmallBall\'s page, and QuickDraw can use them on any of your teams.</p>' +
+      '<div class="qd-f"><a class="b go qd-shop" href="/#/shop" data-qdshop="1">🛒 Open SmallBall\'s Ticket Shop</a><button type="button" class="b" data-qdnext="1">‹ Back to tickets</button></div>';
+  }
+  // On SmallBall's shop page, when you came from Refill: straight to the Quick Trains, with a way back.
+  function qdShopBar() {
+    let came = false; try { came = Date.now() - (+sessionStorage.getItem(QD_SHOP) || 0) < 36e5; } catch (_) {}
+    const at = document.getElementById("sbx-qdshop"), sku = came && /^#\/shop\b/.test(location.hash) && document.querySelector('.sku[data-sku^="qt_"]'); if (!sku) { at?.remove(); return; } if (at) return;
+    const d = document.createElement("div"); d.id = "sbx-qdshop"; d.style.cssText = "display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#111a2e;color:#f4ebd9;font:600 14px system-ui,sans-serif";
+    d.innerHTML = '<span style="flex:1;min-width:180px">🤠 Quick Trains are right here. You pick and pay on SmallBall.</span><button type="button" data-qdopen="" style="min-height:44px;border:0;border-radius:999px;padding:9px 15px;background:#facc15;color:#1b1300;font:700 13px system-ui,sans-serif;cursor:pointer">⚡ Back to QuickDraw</button>';
+    (sku.closest(".skus") || sku).insertAdjacentElement("beforebegin", d); d.scrollIntoView({ block: "center" });
+  }
+  setInterval(() => { try { if (!document.hidden) qdShopBar(); } catch (_) {} }, 1000);
   const qdRow = (e) => { const s = qdSum(e); return '<button type="button" class="qd-r" data-qdrep="' + e.at + '"><em>' + esc(e.c) + "</em><i>" + esc(e.nm.replace(/^Quick Train: /, "")) + "</i><i>" + Math.round(s.tp) + " TP · " + qdWhen(e.at) + '</i><b class="' + (!e.p && s.g > 0 ? "up" : "") + '">' + (e.p ? "?" : qdUpN(s.g)) + "</b></button>"; };
   const qdToday = () => qdLog().filter((e) => qdDay(e.at) === todayKey());
   const qdTotal = (L) => { const n = new Set(L.map((e) => e.S)).size; let g = 0, tp = 0; L.forEach((e) => { const s = qdSum(e); if (!e.p) g += s.g; tp += s.tp; }); return { n, g, tp, t: L.length, q: L.filter((e) => e.p).length }; };
@@ -24479,12 +24517,13 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   // team's trainer opens or another ticket goes to it, so nothing else gets counted as this ticket's gain.
   async function qdPoll(e, a) {
     const show = () => { if (QD.done && QD.done.at === e.at) QD.done = e; qdDraw(); }; QD.wait.add(e.at);
-    for (let n = 0, sure = 0; n < 6 && sure < 1; n++) {
-      await sleep(3000); if (qdTrainerOpen(e.S) || (QD.busy && QD.ask && QD.ask.S === e.S) || (qdLog().find((x) => x.S === e.S) || e).at !== e.at) break;
-      try { await qdTp(e.S, 0); const m = qdMen(a, QD.sn[e.S] || []); if (!m.length) continue; if (!e.p) sure = 1; if (m.some((x) => x[5].some((v, i) => v !== x[4][i]))) { m.forEach((x) => { const o = e.m.find((y) => y[0] === x[0]); x[3] = o ? o[3] : x[3]; }); e.m = m; e.p = 0; } } catch (_) {}
+    const T = [3, 3, 3, 3, 4, 5, 6, 8, 10, 15, 20, 20];   // about a minute and a half in all
+    for (let n = 0, sure = 0; n < T.length && sure < 1; n++) {
+      await sleep(e.p ? T[n] * 1000 : 3000); if (qdTrainerOpen(e.S) || (QD.busy && QD.ask && QD.ask.S === e.S) || (qdLog().find((x) => x.S === e.S) || e).at !== e.at) break;
+      try { const tp = await qdTp(e.S, 0); const m = qdMen(a, QD.sn[e.S] || []); if (!m.length) continue; if (e.was != null && tp != null && tp < e.was && !(e.now < e.was)) { e.now = tp; e.m = m; } if (!e.p) sure = 1; if (m.some((x) => x[5].some((v, i) => v !== x[4][i]))) { m.forEach((x) => { const o = e.m.find((y) => y[0] === x[0]); x[3] = o && o[3] < o[2] ? o[3] : x[3]; }); e.m = m; e.p = 0; } } catch (_) {}
       show();
     }
-    if (e.p === 1) e.p = 2; QD.wait.delete(e.at); qdKeep(e); show();
+    if (e.p === 1) e.p = 2; if (e.w) { try { if (!(await qdInv(e.S)).some((x) => x.ticket_id === e.id)) e.w = ""; } catch (_) {} } QD.wait.delete(e.at); qdKeep(e); show();
   }
   // 📷 One picture of a report or of the day.
   function qdPicOf() {
@@ -24523,18 +24562,22 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   }
   async function qdOpen(team, kind) {
     if (!qdOn() || QD.busy) return;
-    QD.sel = team ? String(team) : ""; QD.msg = ""; QD.ask = null; QD.done = null; QD.old = QD.log = QD.pic = false; if (kind) QD.k = kind;
+    QD.sel = team ? String(team) : ""; QD.msg = ""; QD.ask = null; QD.done = null; QD.old = QD.log = QD.pic = QD.fill = QD.all = false; QD.q = ""; qdRank(); if (kind) QD.k = kind;
     const ov = sbxModal("⚡ QuickDraw QuickTrain", '<div data-qd></div>', true); ov.dataset.qd = "1"; qdCss();
     ov.addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b || QD.busy || b.disabled) return;
       if (b.dataset.qdk) { const Ks = qdKinds(), i = Ks.findIndex((x) => x.k === QD.k), n = Ks.length; if (n) QD.k = Ks[(i + +b.dataset.qdk + n) % n].k; QD.msg = ""; qdDraw(true); }
       else if (b.dataset.qdt) { QD.sel = QD.sel === b.dataset.qdt ? "" : b.dataset.qdt; QD.msg = ""; qdDraw(true); }
-      else if (b.dataset.qdm) { QD.more = !QD.more; qdDraw(true); if (QD.more) qdTps(qdGroups().rest); }
+      else if (b.dataset.qdkk) { QD.k = b.dataset.qdkk; QD.msg = ""; qdDraw(true); }
+      else if (b.dataset.qdsort) { try { localStorage.setItem(QD_SORT, qdSorted() ? "0" : "1"); } catch (_) {} qdRank(); qdDraw(true); }
+      else if (b.dataset.qdm) { QD.more = !QD.more; qdDraw(true); if (QD.more) qdTps(qdGroups().rest).then(() => { if (qdSorted() && !QD.sel) { qdRank(); qdDraw(); } }); }
       else if (b.dataset.qdgo) qdAsk();
       else if (Date.now() < (QD.ask ? QD.ask.at : 0)) return;
-      else if (b.dataset.qdnext) { QD.done = null; QD.old = QD.log = false; QD.msg = ""; qdDraw(true); }
+      else if (b.dataset.qdnext) { QD.done = null; QD.old = QD.log = QD.fill = QD.all = false; QD.msg = ""; qdRank(); qdDraw(true); }
+      else if (b.dataset.qdall) { QD.all = !QD.all; qdDraw(true); }
+      else if (b.dataset.qdfill) { QD.done = null; QD.old = QD.log = false; qdFill(); }
       else if (b.dataset.qdlog) { QD.done = null; QD.old = false; QD.log = true; qdDraw(true); }
-      else if (b.dataset.qdrep) { QD.done = qdLog().find((x) => String(x.at) === b.dataset.qdrep) || null; QD.old = !!QD.done; if (QD.done && QD.done.p === 1 && !QD.wait.has(QD.done.at)) QD.done.p = 2; qdDraw(true); }
+      else if (b.dataset.qdrep) { QD.done = qdLog().find((x) => String(x.at) === b.dataset.qdrep) || null; QD.old = !!QD.done; const e = QD.done; if (e && e.p && !QD.wait.has(e.at)) { if (Date.now() - e.at < 6e5) { e.p = 1; qdPoll(e, e.m.map((m) => [m[0], m[1], m[2], m[4]])); } else e.p = 2; } qdDraw(true); }
       else if (b.dataset.qdre && QD.done) { const e = QD.done; e.p = 1; qdDraw(true); qdPoll(e, e.m.map((m) => [m[0], m[1], m[2], m[4]])); }
       else if (b.dataset.qdpic) { QD.pic = true; qdDraw(true); }
       else if (b.dataset.qdpx) { QD.pic = false; qdDraw(true); }
@@ -24542,14 +24585,22 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
       else if (b.dataset.qdback) { QD.ask = null; qdDraw(true); }
       else if (b.dataset.qdyes) qdGo();
     });
+    ov.addEventListener("input", (e) => { if (e.target.matches("[data-qdq]") && !e.isComposing) { QD.q = e.target.value; qdDraw(true); if (QD.q.trim()) { clearTimeout(QD.qt); QD.qt = setTimeout(() => qdTps(qdFind().filter((id) => QD.tp[id] == null)), 400); } } });
     qdDraw();
     const G = qdGroups(); if (QD.sel && G.rest.includes(QD.sel)) QD.more = true;
-    qdTps([...G.fav, ...G.fr, ...(QD.more || !(G.fav.length + G.fr.length) ? G.rest : [])]);
+    qdTps([...G.fav, ...G.fr, ...(QD.more || !(G.fav.length + G.fr.length) ? G.rest : [])]).then(() => { if (qdSorted() && !QD.sel) { qdRank(); qdDraw(); } });
     const todo = qdTeams().filter((id) => { const c = TX.inv[id]; return !(c && !c.err && !c.old && Date.now() - c.at < 60e3); });
     QD.read = todo.length; qdDraw();
     await pool3(todo, qdUp, async (id) => { await txLoadOne(id); QD.read--; qdDraw(); }); QD.read = 0; txSnapSave(); qdDraw();
   }
+  // Benton, Dec 24: "ISO used it and worked. Need to enhance tho". Quicker ways through a long list: a button per ticket, 🔋 Fullest
+  // first (favorites stay first; it sorts inside each group, and only when asked or on opening, so a row never moves under a
+  // finger) and a find box once there are many teams.
+  const QD_SORT = "sbx-qd-sort", qdSorted = () => { try { return localStorage.getItem(QD_SORT) === "1"; } catch (_) { return false; } };
+  const qdRank = () => { QD.rank = qdSorted() ? Object.assign({}, QD.tp) : null; };
+  const qdSort = (L) => (QD.rank ? L.slice().sort((a, b) => (QD.rank[b] ?? -1) - (QD.rank[a] ?? -1)) : L);
   const qdKindOf = (t) => (txGroupOf(t)[0] === "qt" ? qdKey(t) : "");
+  const qdFind = () => { const q = QD.q.trim().toLowerCase().replace(/^#/, ""); return q ? qdTeams().filter((id) => id.startsWith(q) || String(txClub(id)).toLowerCase().includes(q)) : []; };
   const qdUp = () => !!document.querySelector("#sbx-modal[data-qd]");
   const qdTps = (ids) => pool3(ids.slice(), qdUp, async (id) => { try { await qdTp(id, 60e3); } catch (_) {} qdDraw(); });
   function qdCss() {
@@ -24562,6 +24613,8 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
 #sbx-modal .qd-t{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 10px;border:2px solid #2b3654;border-radius:10px;background:#141c31;color:inherit;text-align:left;cursor:pointer;font:600 14px system-ui,sans-serif}
 #sbx-modal .qd-t{flex-wrap:wrap}#sbx-modal .qd-b{flex:1 0 100%;height:5px;border-radius:999px;background:#2b3654;overflow:hidden}#sbx-modal .qd-b s{display:block;height:100%;background:#4ade80}
 #sbx-modal .qd-k .qd-tk{background:#f4ebd9;color:#111a2e;border-radius:10px;overflow:hidden;padding-bottom:8px}#sbx-modal .qd-tk u{display:block;text-decoration:none;background:#c8352b;color:#fff;font-size:13px;font-weight:700;padding:3px;margin-bottom:6px}#sbx-modal .qd-k .qd-tk small{color:#111a2e}
+#sbx-modal .qd-ks,#sbx-modal .qd-tl{display:flex;flex-wrap:wrap;gap:6px}#sbx-modal .qd-tl{margin-top:10px}#sbx-modal .qd-ks button,#sbx-modal .qd-tl button{min-height:44px;padding:6px 12px;border:2px solid #2b3654;border-radius:999px;background:#141c31;color:inherit;font:700 13px system-ui,sans-serif;cursor:pointer}#sbx-modal .qd-ks button[aria-pressed=true],#sbx-modal .qd-tl button[aria-pressed=true]{border-color:#facc15;background:#1b2540}#sbx-modal .qd-ks b{color:#fde68a}
+#sbx-modal .qd-tl input{flex:1;min-width:0;min-height:44px;box-sizing:border-box;padding:6px 14px;border:2px solid #2b3654;border-radius:999px;background:#141c31;color:inherit;font:600 16px system-ui,sans-serif}
 #sbx-modal .qd-d{text-align:center}#sbx-modal .qd-d .qd-f{margin-top:auto}
 #sbx-modal .qd-t.on{border-color:#facc15;background:#1b2540}#sbx-modal .qd-t img{width:24px;height:24px;object-fit:contain;flex:none}
 #sbx-modal .qd-t em{flex:1;min-width:0;font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sbx-modal .qd-t i{font-style:normal;font-size:12px;color:#cbd5e1;white-space:nowrap}
@@ -24574,6 +24627,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
 #sbx-modal .qd-r{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:7px 10px;border:0;background:none;color:inherit;text-align:left;font:600 14px system-ui,sans-serif}#sbx-modal .qd-r:nth-child(odd){background:#1b2540;border-radius:10px}#sbx-modal button.qd-r{min-height:44px;cursor:pointer}
 #sbx-modal .qd-r em{flex:1 1 34%;min-width:0;font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sbx-modal .qd-r i{font-style:normal;font-size:13px;color:#cbd5e1}#sbx-modal .qd-r b{min-width:40px;text-align:right}#sbx-modal .qd-r b.up{color:#4ade80}
 #sbx-modal .qd-x{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0 4px}#sbx-modal .qd-x .b{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;border-radius:999px;padding:9px 15px;background:rgba(255,255,255,.12);color:inherit;font:700 13px/1 system-ui,sans-serif;text-decoration:none}
+@media (max-width:480px){#sbx-modal .qd-tl input{flex:1 0 100%}}#sbx-modal .qd-rs{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:2px 8px}#sbx-modal .qd-r small{display:block;font-size:12px;font-weight:500;color:#cbd5e1;overflow:hidden;text-overflow:ellipsis}#sbx-modal .qd-c ul .qd-rs{margin-top:6px}#sbx-modal .qd-f a.qd-shop{display:flex;align-items:center;justify-content:center;min-height:48px;box-sizing:border-box;border-radius:999px;background:#facc15;color:#1b1300;font:700 16px system-ui,sans-serif;text-decoration:none;margin-bottom:8px}
 #sbx-modal .qd-cv{display:block;width:100%;height:auto;border-radius:10px;margin-bottom:8px}`;
     document.head.appendChild(st);
   }
@@ -24586,32 +24640,37 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
       const wait = Date.now() < A.at, dis = wait || QD.busy ? " disabled" : "", team = "<b>" + esc(txClub(A.S)) + "</b>";
       const h = '<div class="qd-c" style="min-height:' + A.h + 'px"><p class="qd-q">Use this ticket on ' + team + '?</p><button type="button" class="b go" data-qdyes="1"' + dis + ">" + (QD.busy ? "Working…" : "✅ Yes, use it") + "</button><ul><li>" + txIcon(A.t) + " <b>" + esc(qdName(A.t)) + "</b></li><li>" + team + " (#" + A.S + ")" + (A.tp == null ? "" : " has <b>" + A.tp + "% TP</b> right now. Every man spends all of his") + ".</li><li>" +
         (A.from === A.S ? "It uses its own ticket." : "The ticket is <b>" + esc(txClub(A.from)) + "</b>'s. It's given to " + team + " first, then used.") + "</li>" + qdFacts(A) + "<li>A used ticket can't be taken back.</li></ul>" + '<div class="qd-f"><button type="button" class="b" data-qdback="1"' + dis + ">‹ Back, use nothing</button></div></div>";
-      if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; el.closest(".box").scrollTop = 0; } return;
+      if (el.dataset.h !== h) { const bx = el.closest(".box"), y = QD.all !== QD.all0 ? bx.scrollTop : 0; QD.all0 = QD.all; el.dataset.h = h; el.innerHTML = h; bx.scrollTop = y; } return;
     }
-    if (QD.done || QD.log) {   // the report, the day's recap, or a picture of either
-      const h = '<div class="qd-c qd-d">' + (QD.pic ? qdPicHtml() : QD.done ? qdRepHtml(QD.done) : qdLogHtml()) + "</div>";
-      if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; if (now) el.closest(".box").scrollTop = 0; if (QD.pic) qdPaint(el.querySelector(".qd-cv"), qdPicOf()); } return;
+    if (QD.done || QD.log || QD.fill) {   // the report, the day's recap, or a picture of either
+      const b0 = QD.all !== QD.all0; QD.all0 = QD.all; const h = '<div class="qd-c qd-d">' + (QD.pic ? qdPicHtml() : QD.done ? qdRepHtml(QD.done) : QD.fill ? qdFillHtml() : qdLogHtml()) + "</div>";
+      if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; if (now && !b0) el.closest(".box").scrollTop = 0; if (QD.pic) qdPaint(el.querySelector(".qd-cv"), qdPicOf()); } return;
     }
+    const reps = (qdLog().length ? '<button type="button" class="qd-m" data-qdlog="1">📋 Reports' + ((t) => (t.t ? ": " + t.t + " today, " + qdUpN(t.g) + " points" : ""))(qdTotal(qdToday())) + " ›</button>" : "");
     const K = Ks[i], G = qdGroups(), msg = QD.msg ? '<p role="status">' + QD.msg + "</p>" : "";
     let h;
-    if (!K) h = msg + "<p>" + (QD.read ? "Reading your tickets…" : !qdTeams().length ? "Sign in to SmallBall to see your teams." : "No Quick Train tickets on your teams right now. Batting Camp and Balance show here too when you have them.") + "</p>";
+    if (!K) h = msg + "<p>" + (QD.read ? "Reading your tickets…" : !qdTeams().length ? "Sign in to SmallBall to see your teams." : "No Quick Train tickets on your teams right now. Batting Camp and Balance show here too when you have them.") + "</p>" + reps + (!QD.read && qdTeams().length ? '<div class="qd-f"><button type="button" class="b go" data-qdfill="1">🤠 Refill your holster</button></div>' : "");
     else {
       const has = {}; K.L.forEach(([id]) => { has[id] = (has[id] || 0) + 1; });
       const row = (id) => '<button type="button" class="qd-t' + (QD.sel === id ? " on" : "") + '" data-qdt="' + id + '" aria-pressed="' + (QD.sel === id) + '" title="#' + id + '">' + logoImg(id, "tx-lg") + "<em>" + esc(txClub(id)) + "</em><i>" + (QD.tp[id] == null ? "" : QD.tp[id] + "% TP") + (has[id] ? " · 🎟 " + has[id] : "") + "</i>" + (QD.tp[id] == null ? "" : '<span class="qd-b"><s style="width:' + QD.tp[id] + '%"></s></span>') + "</button>";
-      const sec = (t, L) => (L.length ? '<div class="qd-h">' + t + '</div><div class="qd-l">' + L.map(row).join("") + "</div>" : "");
+      const sec = (t, L) => (L.length ? '<div class="qd-h">' + t + '</div><div class="qd-l">' + qdSort(L).map(row).join("") + "</div>" : "");
       const S = QD.sel && qdTeams().includes(QD.sel) ? QD.sel : "", src = S && qdFrom(K, S), top = G.fav.length + G.fr.length, tp = S ? QD.tp[S] : null;
       const open = S && qdTrainerOpen(S), nm = esc(qdName(K.t)), club = S && esc(txClub(S));
       const nav = (d, c, l) => (Ks.length > 1 ? '<button type="button" data-qdk="' + d + '" aria-label="' + l + ' ticket">' + c + "</button>" : "");
       h = '<div class="qd-k">' + nav(-1, "‹", "Previous") + '<div class="qd-tk"><u>Quick Train ticket</u>' + nm.replace(/^Quick Train: /, "") + "<small>You have " + K.L.length + (Ks.length > 1 ? " · ticket " + (i + 1) + " of " + Ks.length : "") + (QD.read ? " · still reading " + QD.read + "…" : "") + "</small></div>" + nav(1, "›", "Next") + "</div>" +
+        (Ks.length > 2 ? '<div class="qd-ks">' + Ks.map((x) => '<button type="button" data-qdkk="' + esc(x.k) + '" aria-pressed="' + (x.k === K.k) + '">' + esc(qdName(x.t).replace(/^(Quick Train|Crafted): /, "")) + " <b>" + x.L.length + "</b></button>").join("") + "</div>" : "") +
+        '<div class="qd-tl">' + (qdTeams().length > 7 ? '<input type="search" data-qdq placeholder="🔎 Find a team" aria-label="Find a team" autocomplete="off" spellcheck="false" value="' + esc(QD.q) + '">' : "") + '<button type="button" data-qdsort="1" aria-pressed="' + !!QD.rank + '" title="Most TP first. Your favorites still come first">🔋 Fullest first</button><button type="button" data-qdfill="1">🛒 Refill</button></div>' +
+        (QD.q.trim() ? ((F) => (F.length ? sec("Found", F) : '<p role="status">No team of yours matches that.</p>'))(qdFind()) :
         sec("★ Favorites", G.fav) + sec("⚡ Teams you Quick Train most", G.fr) +
-        (top ? (G.rest.length ? '<button type="button" class="qd-m" data-qdm="1">' + (QD.more ? "▾ Hide the other " : "▸ Show your other ") + G.rest.length + " team" + (G.rest.length === 1 ? "" : "s") + "</button>" + (QD.more ? '<div class="qd-l">' + G.rest.map(row).join("") + "</div>" : "") : "") : sec("Your teams", G.rest)) +
-        (qdLog().length ? '<button type="button" class="qd-m" data-qdlog="1">📋 Reports' + ((t) => (t.t ? ": " + t.t + " today, " + qdUpN(t.g) + " points" : ""))(qdTotal(qdToday())) + " ›</button>" : "") +
+        (top ? (G.rest.length ? '<button type="button" class="qd-m" data-qdm="1">' + (QD.more ? "▾ Hide the other " : "▸ Show your other ") + G.rest.length + " team" + (G.rest.length === 1 ? "" : "s") + "</button>" + (QD.more ? '<div class="qd-l">' + qdSort(G.rest).map(row).join("") + "</div>" : "") : "") : sec("Your teams", G.rest))) +
+        reps +
         '<div class="qd-f">' + msg +
         (S ? "<p>" + (open ? "🏋️ <b>" + club + "</b>'s trainer is open in another tab. Close it first." : tp === 0 ? "<b>" + club + "</b> has no TP to spend." :
           "Every man on <b>" + club + "</b> spends all his TP" + (tp == null ? "" : " (team at " + tp + "%)") + ". " + (src[0] === S ? "Uses its own ticket." : "The ticket comes from <b>" + esc(txClub(src[0])) + "</b>: it's given to " + club + ", then used.") + " You confirm on the next step.") + "</p>" : "") +
         '<button type="button" class="b go" data-qdgo="1"' + (!S || open || tp === 0 || QD.busy ? " disabled" : "") + ">" + (QD.busy ? "Checking…" : S ? "⚡ Train " + club : "Pick a team") + "</button></div>";
     }
-    if (el.dataset.h !== h) { const bx = el.closest(".box"), y = bx.scrollTop; el.dataset.h = h; el.innerHTML = h; bx.scrollTop = y; }
+    if (el.dataset.h !== h) { const bx = el.closest(".box"), y = bx.scrollTop, a = document.activeElement, c = a && a.matches("[data-qdq]") && el.contains(a) ? a.selectionStart : null; el.dataset.h = h; el.innerHTML = h; bx.scrollTop = y;
+      if (c != null) { const q = el.querySelector("[data-qdq]"); if (q) { q.focus({ preventScroll: true }); try { q.setSelectionRange(c, c); } catch (_) {} } } }   // keep typing where you were
   }
   // One send. ok = SmallBall said yes, no = SmallBall refused (nothing happened), lost = no clear answer.
   async function qdSend(path, body) {
@@ -24633,7 +24692,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
       const [L, tp] = await Promise.all([qdInv(from), qdTp(S, 0)]);
       if (!L.some((x) => x.ticket_id === t.ticket_id)) return qdStop("That ticket isn't there any more. Nothing was used.");
       if (tp === 0) return qdStop("<b>" + esc(txClub(S)) + "</b> has no TP to spend. Nothing was used.");
-      if (qdUp()) { const men = QD.sn[S] || []; QD.ask = { S, from, t, tp, k: K.k, h, men, g: qdGuess(S, K.k, qdSkills(t), men), left: qdKinds().reduce((a, x) => a + x.L.length, 0) - 1, at: Date.now() + 1000 }; setTimeout(() => qdDraw(true), 1020); }
+      if (qdUp()) { const men = QD.sn[S] || []; QD.ask = { S, from, t, tp, k: K.k, h, men, g: qdGuess(S, K.k, qdSkills(t), men), left: qdKinds().reduce((a, x) => a + x.L.length, 0) - 1, same: K.L.length - 1, at: Date.now() + 1000 }; setTimeout(() => qdDraw(true), 1020); }
     } catch (_) { qdStop("SmallBall didn't answer. Nothing was used."); }
     finally { QD.busy = false; qdDraw(true); }
   }
@@ -24653,7 +24712,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     finally {
       try { if (localStorage.getItem(QD_LOCK) === me) localStorage.removeItem(QD_LOCK); } catch (_) {}
       QD.busy = false; QD.ask = null; txSnapSave(); qdDraw(true); txRender();
-      if (!qdUp()) sbxModal("⚡ QuickDraw QuickTrain", "<p>" + QD.msg + "</p>");   // closed while it worked: still say what happened
+      if (!qdUp()) sbxModal("⚡ QuickDraw QuickTrain", "<p>" + QD.msg + "</p>" + (QD.done ? '<div class="acts"><button type="button" class="b go" data-qdshow="1">📋 See the report</button></div>' : ""));   // closed while it worked: still say what happened
     }
   }
   async function qdSpend(A) {
@@ -24679,17 +24738,18 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     let gone = null, now = null;
     try { gone = !(await qdInv(S)).some((x) => x.ticket_id === t.ticket_id); } catch (_) {}
     try { now = await qdTp(S, 0); if (now != null && was != null && now >= was) { await sleep(2500); now = await qdTp(S, 0); } } catch (_) { now = null; }
-    const dropped = was != null && now != null && now < was, tp = was != null && now != null ? " TP " + was + "% → " + now + "%." : "";
+    const tp = was != null && now != null ? " TP " + was + "% → " + now + "%." : "";
     if (!u.ok && gone !== true) return qdStop("SmallBall didn't answer, so I can't tell if " + nm + " was used on " + club + "." + tp + " I won't send it again. Check its tray and TP first." + moved);
     qdCount(S); QD.sel = "";
-    if (gone && dropped) {
-      const m = qdMen(m0, QD.sn[S] || []), sk = qdSkills(t0), e = { at: Date.now(), S, c: txClub(S), nm: qdName(t0), k: A.k, sk, was, now, g: A.g, m }; e.p = m.some((x) => x[5].some((v, i) => v !== x[4][i])) ? 0 : 1;
+    {   // SmallBall said yes, or the ticket left the tray: either way there is always a report. What hasn't shown up yet is said in it, and looked for again
+      const m = qdMen(m0, QD.sn[S] || []), sk = qdSkills(t0), e = { at: Date.now(), id: t.ticket_id, S, c: txClub(S), nm: qdName(t0), k: A.k, sk, was, now, g: A.g, m, w: gone === false ? "The ticket still shows in the tray. Don't use another until it's gone." : "" }; e.p = m.some((x) => x[5].some((v, i) => v !== x[4][i])) ? 0 : 1;
       qdKeep(e); QD.old = false; QD.done = e; setTimeout(() => qdPoll(e, m0), 0); QD.msg = "✅ " + nm + " used on " + club + "." + tp; }
-    else qdStop("SmallBall took " + nm + " for " + club + ", but I couldn't see " + (dropped ? "the ticket leave the tray" : "the TP move") + "." + tp + " Look at " + club + " before you use another.");
   }
   addEventListener("click", (e) => {
     const a = e.target.closest && e.target.closest("[data-qdopen]");
-    if (a) { e.preventDefault(); e.stopPropagation(); document.getElementById("sbx-tmenu")?.remove(); qdOpen(a.dataset.qdopen, a.dataset.qdkind); return; }
+    const sh = e.target.closest && e.target.closest("[data-qdshop]"); if (sh) { try { sessionStorage.setItem(QD_SHOP, String(Date.now())); } catch (_) {} document.getElementById("sbx-modal")?.remove(); return; }
+    const sr = e.target.closest && e.target.closest("[data-qdshow]"); if (sr) { e.preventDefault(); e.stopPropagation(); const d = QD.done || qdLog()[0]; qdOpen(""); QD.done = d; qdDraw(true); return; }
+    if (a) { e.preventDefault(); e.stopPropagation(); document.getElementById("sbx-tmenu")?.remove(); if (a.closest("#sbx-qdshop")) qdTeams().forEach((id) => { if (TX.inv[id]) TX.inv[id].at = 0; }); qdOpen(a.dataset.qdopen, a.dataset.qdkind); return; }
     // A Quick Train used in the trainer's own tray counts toward "teams you Quick Train most" too.
     if (isTrainer() && e.target.id === "inv-yes" && /^(Quick Train|Crafted|Batting Camp|Balance)/.test((document.getElementById("inv-ask-title") || {}).textContent || "")) { const v = (document.getElementById("pr-team") || {}).value; if (/^\d+$/.test(v || "")) qdCount(v); }
   }, true);
