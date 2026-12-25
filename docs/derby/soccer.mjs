@@ -2,9 +2,9 @@
 //   curve the swipe = sidespin, and it curls · speed up at the end = topspin, and it dips · fast and dead straight = no spin, and it knuckles
 // Every goal moves the next kick farther back (SPOT below).
 // Everything is drawn in "park" units: the goal mouth is x 100 to 300 and y 64 to 134, whatever the screen.
-import { cue, pad, words } from "./cue.mjs?v=17";
-import { cl, mix, ease, man } from "./kit.mjs?v=17";
-import { back } from "./scene.mjs?v=17";
+import { cue, pad, words } from "./cue.mjs?v=18";
+import { cl, mix, ease, man } from "./kit.mjs?v=18";
+import { back } from "./scene.mjs?v=18";
 const L = 100, Rt = 300, TOP = 64, LINE = 134;
 // How far out you kick from, in yards: the first kick, how much farther after each goal, and the farthest. step: 0 = every kick from the same spot
 const SPOT = { first: 12, step: 2, most: 30 };

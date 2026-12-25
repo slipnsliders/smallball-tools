@@ -1,8 +1,8 @@
 // 🎉 What's behind the play: a painted backdrop for each sport, and a crowd that sits, cheers when you make one and groans when you miss.
-// The pictures are in art/. fans.webp = 8 fans across, 3 poses down (sit, cheer, groan). people.webp = snacks, camera, flag, drum across, 2 poses down.
-import { cl } from "./kit.mjs?v=17";
-const pic = (n, then) => { const i = new Image(); i.onload = () => then && then(); i.src = "art/" + n + ".webp?v=1"; return i; }, BACK = {}; let FANS = null, FOLK = null;
-export function load(ids, then) { FANS = pic("fans", then); FOLK = pic("people", then); for (const id of ids) BACK[id] = pic(id, then); }
+// The pictures are in art/. fans.webp = 8 fans across, 3 poses down (sit, cheer, groan). golf.webp = the mini putt pieces, seen from above. people.webp = snacks, camera, flag, drum across, 2 poses down.
+import { cl } from "./kit.mjs?v=18";
+const pic = (n, then) => { const i = new Image(); i.onload = () => then && then(); i.src = "art/" + n + ".webp?v=1"; return i; }, BACK = {}; let FANS = null, FOLK = null, GOLF = null;
+export function load(ids, then) { FANS = pic("fans", then); FOLK = pic("people", then); GOLF = pic("golf", then); for (const id of ids) BACK[id] = pic(id, then); }
 const TINT = { basketball: .3, soccer: .12, hockey: .1, football: .05, baseball: .16 };   // how much darker the picture gets, so the ball and the words stand out
 // the backdrop, from the top of the screen down to the wall at y = w
 export function back(c, v, id, w) {
@@ -23,4 +23,13 @@ export function crowd(c, v, w, [cheer, groan], t, calm, few) {
     }
   }
   c.restore();
+}
+// ── the mini putt pieces ── where each one is in golf.webp: x, y, width, height
+const AT = { mill: [14, 34, 187, 133], blades: [232, 12, 177, 177], castle: [430, 12, 209, 178], spin: [4, 284, 206, 37], log: [232, 278, 177, 51], post: [476, 244, 118, 119], pipe: [690, 242, 119, 123], pond: [34, 406, 147, 198], sand: [232, 416, 178, 179], hill: [432, 406, 207, 197], volcano: [664, 422, 171, 167] }, tints = new Map();
+// one piece, w by h, with its middle at (x, y). tint = paint it that color (the pipes, so you can tell which goes where)
+export function piece(c, n, x, y, w, h, tint) {
+  const [sx, sy, sw, sh] = AT[n]; if (!GOLF || !GOLF.naturalWidth) { c.fillStyle = tint || "#8e99b0"; c.fillRect(x - w / 2, y - h / 2, w, h); return; }   // no picture yet: a plain block, so you still see what's in the way
+  c.imageSmoothingEnabled = true; if (!tint) { c.drawImage(GOLF, sx, sy, sw, sh, x - w / 2, y - h / 2, w, h); return; }
+  let t = tints.get(n + tint); if (!t) { t = document.createElement("canvas"); t.width = sw; t.height = sh; const k = t.getContext("2d"); k.drawImage(GOLF, sx, sy, sw, sh, 0, 0, sw, sh); k.globalCompositeOperation = "color"; k.fillStyle = tint; k.fillRect(0, 0, sw, sh); k.globalCompositeOperation = "destination-in"; k.drawImage(GOLF, sx, sy, sw, sh, 0, 0, sw, sh); tints.set(n + tint, t); }
+  c.drawImage(t, x - w / 2, y - h / 2, w, h);
 }
