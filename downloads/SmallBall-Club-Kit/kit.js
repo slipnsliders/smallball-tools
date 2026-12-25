@@ -62,7 +62,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.384.0";   // filled in by the build
+  const KIT_VERSION = "1.385.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4216,6 +4216,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.385.0", d: "Dec 24", k: "small", items: ["🚨 <b>Live scoreboards in the Deluxe Trainer.</b> Pitch speed, Throw, Power, Contact and Skill now show in lights: his newest number, his last 10, his average and best, or his hits and streak. A homer, a new best or 5 in a row lights the board up. Off in ⚙️ DT settings → Live scoreboards.", "🏠 <b>All three cages at home plate.</b> Power, Contact and Skill are stacked behind the plate, each with a 0 to 100 rating for his last 10. Power = his average against a 330 ft homer; Contact and Skill = how many he hit.", "⚾ <b>Truer ball trails.</b> Contact balls are line drives now, and Skill balls are singles that find the gaps."], mob: ["🚨 <b>Live scoreboards in the Deluxe Trainer.</b> Pitch speed, Throw, Power, Contact and Skill now show in lights: his newest number, his last 10, his average and best, or his hits and streak. A homer, a new best or 5 in a row lights the board up. Off in ⚙️ More on a phone or ⚙️ DT settings on an iPad → Live scoreboards.", "🏠 <b>All three cages at home plate.</b> Power, Contact and Skill are stacked behind the plate, each with a 0 to 100 rating for his last 10. Power = his average against a 330 ft homer; Contact and Skill = how many he hit.", "⚾ <b>Truer ball trails.</b> Contact balls are line drives now, and Skill balls are singles that find the gaps."] },
     { v: "1.384.0", d: "Dec 24", k: "small", items: ["⚡ <b>QuickDraw QuickTrain:</b> use Quick Train, Batting Camp and Balance tickets without opening the trainer. Pick a ticket, pick a team, check it, then ✅ Yes, use it. You see each man's guessed gain before and his real gain after. It's in the 🏋️ Training menu and on 🎟 Ticket inventory. Off switch: at the bottom of its box, or in ⚙️ All settings."] },
     { v: "1.383.0", d: "Dec 24", k: "small", items: ["🧪 Behind the scenes: a better ticket test, still off to start. Nothing changes for you."] },
     { v: "1.382.0", d: "Dec 24", k: "small", items: ["🧪 Behind the scenes: more for the ticket test, still off to start. Nothing changes for you."] },
@@ -7139,6 +7140,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     if (t.closest('[data-dtx="roomy"]')) { try { localStorage.setItem("sbx-dt-roomy", dtRoomyOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="mxr"]')) { try { localStorage.setItem("sbx-mx-rest", kitMxRest() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="skin"]')) { try { localStorage.setItem("sbx-dt-skin", dtModern() ? "classic" : "modern"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
+    if (t.closest('[data-dtx="signs"]')) { try { localStorage.setItem("sbx-dt-signs", localStorage.getItem("sbx-dt-signs") === "0" ? "1" : "0"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="trails"]')) { try { localStorage.setItem("sbx-dt-trails", { diamond: "cages", cages: "off", off: "diamond" }[dtTrail()]); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="look"]')) { dtCpClose(); dtLookOpen(); return; }
     if (t.closest('[data-dtx="heat"]')) { try { localStorage.setItem("sbx-dt-heat", localStorage.getItem("sbx-dt-heat") === "0" ? "1" : "0"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
@@ -8159,7 +8161,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
   // run the same code as the men-list rows (dtRailClick); top-bar buttons it replaces stay hidden in the bar and are pressed
   // for you. Esc or ✕ closes. Phones keep their own ⚙️ More sheet.
   const dtLsv = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
-  const DT_SET_KEYS = ["sbx-dt-direct-off", "sbx-dt-restall", "sbx-dt-0rest", "sbx-mx-rest", "sbx-dt-darkelf", "sbx-dt-chime", "sbx-dt-live", "sbx-dt-size", "sbx-dt-pies", "sbx-dt-roomy", "sbx-dt-cagetag", "sbx-dt-welcome", "sbx-dt-heat", "sbx-dt-skin", "sbx-dt-look", "sbx-dt-trails", "sbx-dk-hide", "sbx-dt-board", "sbx-dt-icons", "sbx-dt-cages", "sbx-dt-pen"];
+  const DT_SET_KEYS = ["sbx-dt-direct-off", "sbx-dt-restall", "sbx-dt-0rest", "sbx-mx-rest", "sbx-dt-darkelf", "sbx-dt-chime", "sbx-dt-live", "sbx-dt-size", "sbx-dt-pies", "sbx-dt-roomy", "sbx-dt-cagetag", "sbx-dt-welcome", "sbx-dt-heat", "sbx-dt-skin", "sbx-dt-look", "sbx-dt-trails", "sbx-dt-signs", "sbx-dk-hide", "sbx-dt-board", "sbx-dt-icons", "sbx-dt-cages", "sbx-dt-pen"];
   const DTCP = [
     ["🧰 Tools", [
     ["press", "[data-dtboard=\"board\"]", "📊", "Skill board", "Every man's skills side by side, live. Click a column to sort.", () => ""],
@@ -8193,6 +8195,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     ["rail", "heat", "🔥", "Throw heat map + averages", "Where his last 10 throws landed, and averages on the boards.", () => (dtLsv("sbx-dt-heat") === "0" ? "off" : "on")],
     ["rail", "cagetag", "📏", "Throw lane distances", "Faint distance marks along the throwing lane.", () => (dtLsv("sbx-dt-cagetag") === "0" ? "off" : "on")],
     ["rail", "welcome", "👋", "Welcome in the grass", "A short welcome fades through the outfield when DT opens.", () => (dtLsv("sbx-dt-welcome") === "0" ? "off" : "on")],
+    ["rail", "signs", "🚨", "Live scoreboards", "Pitch speed, Throw, Power, Contact and Skill in lights, with his last 10, average, best and streak. Off = SmallBall’s own boards.", () => (dtLsv("sbx-dt-signs") !== "0" ? "on" : "off")],
     ["rail", "trails", "☄️", "Ball trails", "Where Power, Contact and Skill balls leave a trail: the big diamond, their cages, or nowhere.", () => dtTrail()],
     ["rail", "look", "🖌️", "Field colors and logo", "Your club's colors on the track and wall, your logo on the grass. Pick a scheme or your own.", () => dtLookLbl()],
     ["rail", "skin", "🎨", "Modern field", "Striped grass, running track, padded wall. Cages and men stay put.", () => (dtModern() ? "on" : "off")],
@@ -8766,6 +8769,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
         '<button type="button" class="mrow" data-dtx="cagetag" style="text-align:center;font-size:12px!important" title="Faint distance marks painted along the throwing lane, in feet from the thrower (a number every 50 ft)">📏 Throw lane distances: <b>' + ((() => { try { return localStorage.getItem("sbx-dt-cagetag") === "0" ? "off" : "on"; } catch (_) { return "on"; } })()) + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="welcome" style="text-align:center;font-size:12px!important" title="When the trainer opens a club, a short welcome fades in and out of the outfield grass (about 7 seconds, nothing stays)">👋 Welcome in the grass: <b>' + ((() => { try { return localStorage.getItem("sbx-dt-welcome") === "0" ? "off" : "on"; } catch (_) { return "on"; } })()) + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="skin" style="text-align:center;font-size:12px!important" title="A modern look for the trainer field: striped grass, a running track, a dark outfield wall. Cages, boards and men stay where they are">🎨 Modern field: <b>' + (dtModern() ? "on" : "off") + "</b></button>" +
+        '<button type="button" class="mrow" data-dtx="signs" style="text-align:center;font-size:12px!important" title="Pitch speed, Throw, Power, Contact and Skill in lights, with his last 10, average, best and streak. Off = SmallBall’s own boards">🚨 Live scoreboards: <b>' + (dtLsv("sbx-dt-signs") !== "0" ? "on" : "off") + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="trails" style="text-align:center;font-size:12px!important" title="Where Power, Contact and Skill balls leave a trail: on the big diamond, in their cages, or nowhere">☄️ Ball trails: <b>' + dtTrail() + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="look" style="text-align:center;font-size:12px!important" title="Your club\'s colors on the track, wall and top bar, your logo on the grass and your name on the wall">🖌️ Field colors and logo: <b>' + dtLookLbl() + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="heat" style="text-align:center;font-size:12px!important" title="A soft glow on the throwing lane where the man’s last 10 throws landed, and each man’s average on the THROW, POWER and PITCH boards">🔥 Throw heat map + board averages: <b>' + ((() => { try { return localStorage.getItem("sbx-dt-heat") === "0" ? "off" : "on"; } catch (_) { return "on"; } })()) + "</b></button>" +
