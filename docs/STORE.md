@@ -46,7 +46,7 @@ review, so the banner would nag store users about a version they can't get yet).
 >
 > • Club dashboard, quick club tabs and star tracking
 > • Squad stats, Player of the game, box score tools and Team trends
-> • Lineup Builder and lineup card (your own rules; a lineup is saved only when you press the button)
+> • Lineup Builder (your own presets, for one team or all of them; a lineup is saved only when you press the button)
 > • Trainer helpers such as Don't Chase Balls and Fit to my screen, all off until you turn them on
 > • SmallBall Radio: Mack and Dewey call your games and practice
 > • Hold the Hill and SmallBall Tournament Central cards

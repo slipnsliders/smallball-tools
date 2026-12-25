@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.386.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.386.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.386.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.386.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.387.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.387.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.387.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.387.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.51 |
@@ -150,6 +150,12 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📸 **Save a picture of a club's tracker (website):** a card with its rating, trips to 10★ and last 7 days, ready for Discord. The card is a scoreboard under the lights.
 - 🔝 **Tracker pages for the top clubs (website):** click any club on At the Top for its star history and trend, how long each rating lasts, its record at each rating, every trip to 10★ and a side-by-side with a rival. Press **This is my team** to keep yours at the top. Stars are now read about every 5 minutes. smallball.club/realstats/#/top
 - 🔝 **At the Top on Real Stats (website):** which clubs are at 10★ or close to it right now, every club's climb over the last 30 days, how long clubs stayed at 10★, and each time one moved in or out. smallball.club/realstats/#/top
+
+## December 24, 2026 (Club Kit 1.387.0: the Lineup Builder is back, and one button for all your teams)
+- 🧩 **The Lineup Builder is back the way it was.** The lineup card walk-through is gone. Lineups you set with it stay as they are.
+- ⭐ **It opens on your own preset.** Move the sliders to how you want your teams to play and save it. The ready-made presets are there to pick from. They're general styles, the same for every team.
+- 📌 **Use this for all my teams.** Check your teams, press once, and every lineup is set with your preset and saved in SmallBall. ↩ Undo puts them all back.
+- 🧢 When training moves men out of a lineup you saved, the kit says which teams, and one press puts them back. It never saves a lineup on its own.
 
 ## December 24, 2026 (Club Kit 1.386.0: one-tap tournament sign-ups)
 - 🏆 **One-tap tournament sign-ups (Club Kit 1.386.0, Tournament Central 4.51):** on My SBTC, tap a club and it's in the tournament, with Undo. No Google form. The tournament pages and 🔁 Sign up again work the same way. It works for every club of an owner who's already in the system. The first time, you sign in once with your email.
