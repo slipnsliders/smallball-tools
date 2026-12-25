@@ -176,6 +176,7 @@ export default {
     if (url.pathname === '/tonight/write') return tnAiRoute(req, env);   // ✨ SmallBall Tonight lines written by Claude (private kit, admin key)
     if (url.pathname === '/voices') return voicesRoute(req, env);   // 🎙 SmallBall Tonight's saved recordings and names library (private kit, admin key)
     if (url.pathname === '/tonight/story') return tnStoryRoute(req, env);   // 📖 SmallBall Tonight's story file: running storylines night to night (private kit, admin key)
+    if (url.pathname === '/tonight/ok') return tnOkRoute(req, env);   // ✅ tonight's AI lines, read and approved from Slip's phone (private kit + smallball.club/tonight/lines/, admin key)
     if (url.pathname === '/sbsn/watch') return sbsnWatchRoute(req, env);   // 🚨 whose phone buzzes when the SBSN stream goes down (admin key)
     if (url.pathname === '/sbsn/want') return sbsnWantRoute(req, env);   // 📣 people asking for SBSN on Twitch: the sbsn-live relay says when to tell Slip (service binding only)
     if (url.pathname === '/pm/note') return pmNoteRoute(req, env, ctx);   // ✉️ owner messages: the sbsn-live relay asks for a phone/email alert (service binding only)
@@ -1285,6 +1286,49 @@ async function tnAiRoute(req, env) {
   if (seg) return out({ cards: (a.cards || []).slice(0, 8).map((c) => ({ h: txt(c.h, 120), sub: txt(c.sub, 160), facts: (c.facts || []).slice(0, 5).map((f) => txt(f, 140)).filter(Boolean), lines: (c.lines || []).slice(0, 6).map((l) => [TN_AI_WHO.includes(l.who) ? l.who : 'rex', txt(l.text, 300)]).filter((l) => l[1]) })), left });
   if (!show) return out({ text: txt(a.text, 300), left });
   return out({ cards: (a.cards || []).map((c) => ({ i: Number(c.i) || 0, lines: (c.lines || []).slice(0, 8).map((l) => [TN_AI_WHO.includes(l.who) ? l.who : 'rex', txt(l.text, 300)]).filter((l) => l[1]) })), left });
+}
+// ✅ Tonight's lines (Dec 24, 2026; road map Phase 1: "read the night's AI-written lines and approve them in one tap"). About half
+// an hour before the final edition, the private kit's On Air tab builds the show, has Claude rewrite its lines and sends both
+// versions here. Slip reads them at smallball.club/tonight/lines/. When the final is built for real, On Air asks for the approved
+// ones: a line airs only on a card whose facts haven't changed since (k = a fingerprint of the card), and every other card says
+// its plain line, so nobody waits on anybody. POST only, admin key = SHARED_SECRET:
+//   { do: 'put', day, cards: [{ k, seg, h, sub, facts, plain: [[who, text]], lines: [[who, text]] }] }   once a night, tells his phone
+//   { do: 'get', day? } → { day, at, cards, marks: { k: 'ok' | 'no' } }   (no day = the newest night)
+//   { do: 'mark', day, marks }   the whole list each time, so a slow read can't lose a tap
+// KV: tnok:last = day, tnok:<day> = the lines, tnok:<day>:m = the marks; all kept 3 days.
+async function tnOkRoute(req, env) {
+  const H = { ...LOGO_CORS, 'content-type': 'application/json' };
+  const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: H });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  if (req.method !== 'POST') return out({ error: 'POST only.' }, 405);
+  const o = await req.json().catch(() => ({}));
+  if (!env.SHARED_SECRET || o.key !== env.SHARED_SECRET) { await clanLimit(env, req, 'tnok', 20); return out({ error: 'Wrong admin key.' }, 403); }
+  const kv = clanKV(env); if (!kv) return out({ error: 'The bot has no KV store bound.' }, 503);
+  const KEEP = { expirationTtl: 3 * 86400 }, isDay = (d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d || ''));
+  const txt = (s, n) => String(s == null ? '' : s).replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
+  const read = async (k) => { try { return JSON.parse((await kv.get(k)) || 'null'); } catch (e) { return null; } };
+  const isKey = (k) => /^-?\d{1,12}$/.test(k);
+  if (o.do === 'put') {
+    if (!isDay(o.day)) return out({ error: 'Which night?' }, 400);
+    const turns = (L) => (Array.isArray(L) ? L : []).slice(0, 8).map((l) => [txt(l && l[0], 12).replace(/[^a-z]/g, ''), txt(l && l[1], 300)]).filter((l) => l[0] && l[1]);
+    const cards = (Array.isArray(o.cards) ? o.cards : []).slice(0, 40).map((c) => ({ k: String((c && c.k) || ''), seg: txt(c && c.seg, 80), h: txt(c && c.h, 120), sub: txt(c && c.sub, 160), facts: txt(c && c.facts, 400), plain: turns(c && c.plain), lines: turns(c && c.lines) })).filter((c) => isKey(c.k) && c.lines.length);
+    if (!cards.length) return out({ error: 'No lines sent.' }, 400);
+    const first = !(await read('tnok:' + o.day));
+    await kv.put('tnok:' + o.day, JSON.stringify({ day: o.day, at: Date.now(), cards }), KEEP); await kv.put('tnok:last', JSON.stringify(o.day), KEEP);
+    if (!first) await kv.delete('tnok:' + o.day + ':m');   // new words need a new look
+    const n = cards.reduce((x, c) => x + c.lines.length, 0);
+    const told = await sbsnTell(env, '🌙 Tonight\'s lines are ready to read', `${n} lines for the midnight Eastern final. One tap approves them. Anything you skip airs its plain score line.`, 'lines', null, { url: 'https://smallball.club/tonight/lines/', tag: 'sbsn-lines', from: 'SmallBall Tonight' }).catch(() => ({ sent: 0, mailed: false }));
+    return out({ ok: true, cards: cards.length, lines: n, told: !!(told.sent || told.mailed) });
+  }
+  const day = isDay(o.day) ? o.day : await read('tnok:last');
+  if (o.do === 'get') { const N = day ? await read('tnok:' + day) : null; return out(N ? { ok: true, day: N.day, at: N.at, cards: N.cards, marks: (await read('tnok:' + day + ':m')) || {} } : { ok: true, day: '', at: 0, cards: [], marks: {} }); }
+  if (o.do === 'mark') {
+    const N = day ? await read('tnok:' + day) : null; if (!N) return out({ error: 'Those lines are gone. Reload the page.' }, 404);
+    if (Number(o.at) !== N.at) return out({ error: 'New lines came in since you opened this. Reload the page.' }, 409);
+    const m = o.marks && typeof o.marks === 'object' ? o.marks : {}, marks = {}; for (const c of N.cards) if (m[c.k] === 'ok' || m[c.k] === 'no') marks[c.k] = m[c.k];
+    await kv.put('tnok:' + day + ':m', JSON.stringify(marks), KEEP); return out({ ok: true, marks });
+  }
+  return out({ error: 'Unknown request.' }, 400);
 }
 // 📖 SmallBall Tonight's story file (Dec 11, 2026; Slip: "story files … the show continually getting better on itself").
 // Each night the private kit's On Air tab sends the final edition's facts (POST /tonight/story, op "write"); Claude
