@@ -1,7 +1,7 @@
 // Football: one pass. Pick the route he runs, hike it, and throw it where he will be. Press to see where it lands, slide if you like, and let go to throw.
 // The field is worked out flat, as if seen from above (x across, d = how far away), and drawn tipped back: one step away is .6 of a step up the screen.
-import { cue, words } from "./cue.mjs?v=15";
-import { cl, mix, ease, man, fans } from "./kit.mjs?v=15";
+import { cue, words } from "./cue.mjs?v=16";
+import { cl, mix, ease, man, fans } from "./kit.mjs?v=16";
 const TIP = .6, END = 214;   // END = where the end zone starts
 // speed = how fast he runs, r = how far off he can still reach it, sweet = how close is right in his hands (2 points), show = the ring turns green when it's good, plays = which routes can come up (you pick one of three, and it stays drawn on the field), d = how close the defender stays, deep = one more waiting deep, clock = seconds before you get tackled
 export const LEVELS = [

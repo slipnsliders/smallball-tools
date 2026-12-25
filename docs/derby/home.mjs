@@ -1,6 +1,6 @@
 // Putting the Derby on a Home Screen, and what it does once it's there: its own opening screen, no site menus, and it plays with no internet.
-import { man } from "./kit.mjs?v=15";
-import { CLIPS } from "./sound.mjs?v=15";
+import { man } from "./kit.mjs?v=16";
+import { CLIPS } from "./sound.mjs?v=16";
 const $ = (id) => document.getElementById(id), el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; };
 const real = matchMedia("(display-mode: standalone),(display-mode: fullscreen)").matches || navigator.standalone === true;   // really opened from an icon
 export const app = document.documentElement.classList.contains("app");
