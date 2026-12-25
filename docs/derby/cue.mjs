@@ -1,5 +1,6 @@
 // 👍 The help on the field, for every sport: where your thumb goes, which way it moves, and a big BAM! when it works.
-import { cl, mix, ease } from "./kit.mjs?v=18";
+import { cl, mix, ease } from "./kit.mjs?v=19";
+import { burstPic } from "./scene.mjs?v=19";
 const GOLD = "#ffd84a", INK = "#12294d", FONT = (n) => `400 ${n}px "Alfa Slab One",Rockwell,Georgia,serif`;
 const ring = (c, x, y, r, f, s, w) => { c.beginPath(); c.arc(x, y, Math.max(0, r), 0, 7); if (f) { c.fillStyle = f; c.fill(); } if (s) { c.strokeStyle = s; c.lineWidth = w; c.stroke(); } };
 // words with a dark edge, so they read on grass, ice and wood alike
@@ -38,5 +39,5 @@ export function burst(c, V, b, t, calm) {
   const u = t - b.t; if (u < 0 || u > LAST) return; const grow = calm ? 1 : u < .1 ? mix(.3, 1.25, u / .1) : 1.25 - .25 * ease((u - .1) / .12), z = (b.big ? 1.25 : 1) * grow, R = 31, wide = 9 * b.w.length / 4;
   const x = cl(b.x, V.x0 + 50 * z, V.x1 - 50 * z), y = Math.max(b.y, V.y0 + 40 * z); c.save(); c.globalAlpha = cl((LAST - u) * 6); c.translate(x, y); c.rotate(b.turn); c.scale(z, z); c.lineJoin = "round";
   const star = (r, k, f, s, w) => { c.beginPath(); for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, d = i % 2 ? r * .7 : r * (1 + .16 * Math.sin(i * 2.4)); c.lineTo(Math.cos(a) * (d + wide) * k, Math.sin(a) * d * .82); } c.closePath(); c.fillStyle = f; c.fill(); if (s) { c.strokeStyle = s; c.lineWidth = w; c.stroke(); } };
-  star(R + 5, 1, b.big ? "#e8452c" : "#ff8a1f", INK, 3); star(R - 4, 1, "#ffd84a"); words(c, b.w, 0, 1, 19, "#fff"); c.restore();
+  if (!burstPic(c, b.big, 74 + wide * 2.4)) { star(R + 5, 1, b.big ? "#e8452c" : "#ff8a1f", INK, 3); star(R - 4, 1, "#ffd84a"); } words(c, b.w, 0, 1, 19, "#fff"); c.restore();
 }

@@ -3,8 +3,8 @@
 //   turn(level) → a new try · down/move/up/key = the touch · step(dt) · draw(canvas, art) · paintField(canvas, view, layer) · view(v) = the screen changed
 // A sport tells the frame how a try went with host.done(points, big words, small words), then host.next().
 // Nothing leaves this browser. Best scores are kept as hit-derby.
-import * as K from "./kit.mjs?v=18"; import * as Scene from "./scene.mjs?v=18"; import * as A from "./sound.mjs?v=18"; import * as soccer from "./soccer.mjs?v=18"; import * as basketball from "./basketball.mjs?v=18"; import * as hockey from "./hockey.mjs?v=18"; import * as golf from "./golf.mjs?v=18"; import * as football from "./football.mjs?v=18"; import * as baseball from "./baseball.mjs?v=18";
-import * as H from "./home.mjs?v=18"; import * as C from "./cue.mjs?v=18";
+import * as K from "./kit.mjs?v=19"; import * as Scene from "./scene.mjs?v=19"; import * as A from "./sound.mjs?v=19"; import * as soccer from "./soccer.mjs?v=19"; import * as basketball from "./basketball.mjs?v=19"; import * as hockey from "./hockey.mjs?v=19"; import * as golf from "./golf.mjs?v=19"; import * as football from "./football.mjs?v=19"; import * as baseball from "./baseball.mjs?v=19";
+import * as H from "./home.mjs?v=19"; import * as C from "./cue.mjs?v=19";
 const $ = (id) => document.getElementById(id), { cl, mem } = K;
 const SPORTS = { soccer, basketball, hockey, golf, football, baseball }, SOON = [];   // baseball uses the swing from ../hit/swing.mjs
 const NAMES = [["T-Ball", "3 to 6"], ["Rookie", "7 to 9"], ["All-Star", "10 to 12"], ["Big League", "13 and up"]];
@@ -28,7 +28,7 @@ function fresh() { told = 0; boom = null; const was = S.zoom; if (S.id === "golf
 function done(n, big, note) {
   told = G.clock; const good = n > 0; host.streak = n >= (S.hot || 1) ? host.streak + 1 : 0; const fire = host.streak >= 3; if (fire) n++;
   dots.push(n); pts += n; for (let i = S.cost || 1; i > 0; i--) K.eat(); hud(); if (good && (saved.taught[S.id] | 0) < 3) { saved.taught[S.id] = (saved.taught[S.id] | 0) + 1; mem.set("derby", saved); }
-  say(big, good ? (fire ? `${host.streak} in a row! +${n}` : n > 1 ? "+" + n : "") : note); cold = good ? 0 : cold + 1; A.result(n, cold, lvl > 1); if (fire) A.play("chime", cl((host.streak - 3) / 7)); if (good) cheer = 1.2; else groan = 1.1;
+  say(big, good ? (fire ? `${host.streak} in a row! +${n}` : n > 1 ? "+" + n : "") : note); cold = good ? 0 : cold + 1; A.result(n, cold, lvl > 1); if (fire) A.play("chime", cl((host.streak - 3) / 7)); if (good) cheer = 1.2; else groan = 1.1; if (!host.calm && (n > 1 || dots.length === S.tries && good)) Scene.celebrate(V, G.clock, Math.min(5, n));
 }
 // All-Star and Big League don't make you wait: once you've seen how it went, your next touch starts the next try (and counts as its first touch, unless there's a play to look at first)
 function skip() { if (lvl < 2 || !told || G.clock - told < .4 || dots.length >= S.tries || K.tries() <= 0) return true; G.ph = "over"; return next() && G.ph !== "set"; }
@@ -72,7 +72,7 @@ function size() {
 function draw(dt) {
   if (!V || !G || !art.us) return; cheer = Math.max(0, cheer - dt); groan = Math.max(0, groan - dt); const { z, x0, y0 } = V, sh = host.calm ? 0 : G.shake * 2.2 * z / 2, ox = sh ? Math.sin(G.clock * 71) * sh : 0, oy = sh ? Math.cos(G.clock * 83) * sh : 0;
   c.setTransform(1, 0, 0, 1, ox, oy);  c.drawImage(field, 0, 0);
-  c.setTransform(z, 0, 0, z, -x0 * z + ox, -y0 * z + oy); if (S.id !== "golf") Scene.crowd(c, V, wall(), [cheer, groan], G.clock, host.calm, S.id === "soccer" || S.id === "hockey"); S.draw(c, art); if (boom) C.burst(c, V, boom, G.clock, host.calm);
+  c.setTransform(z, 0, 0, z, -x0 * z + ox, -y0 * z + oy); if (S.id !== "golf") Scene.crowd(c, V, wall(), [cheer, groan], G.clock, host.calm, S.id === "soccer" || S.id === "hockey"); S.draw(c, art); Scene.moments(c, V, G.clock); if (boom) C.burst(c, V, boom, G.clock, host.calm);
 }
 function loop(ms) { const dt = Math.min(.05, (ms - (last || ms)) / 1000); last = ms; if (G && V) { for (let i = 0; i < (test ? test.fast : 1); i++) if (scr === "play" && G) S.step(dt); else if (G) G.clock += dt; draw(dt); } requestAnimationFrame(loop); }
 function full() { const on = wantFull || (scr === "play" && (H.app || small.matches)); $("game").classList.toggle("big", on); document.body.style.overflow = on || H.app ? "hidden" : ""; $("big").hidden = H.app || (scr === "play" && small.matches); $("big").setAttribute("aria-pressed", wantFull); $("big").title = wantFull ? "Small screen" : "Full screen"; $("big").setAttribute("aria-label", "Full screen"); size(); }

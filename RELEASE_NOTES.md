@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎆 Fireworks and a party popper for the big moments in the Derby, and a pirate ship, a dinosaur, a waterfall and palms around the mini putt holes.
 - 🎅 **More Santa Smalls on the way**: if you'd opened a Christmas pack by Christmas morning, each pack you still have now has a 1 in 5 shot at a Santa Small (a real Quick Train ticket). Still 10 in all, one per person.
 
 ## December 24, 2026 (Club Kit 1.388.0: 🔒 Lock skill at)

@@ -1,9 +1,9 @@
 // Golf: three holes of mini putt, dealt from the 45 in holes.mjs so they change every round. Pull back like a slingshot and let go.
 // You look straight down on it. x is across the hole, d is how far along it is. On a tall screen the hole runs up, on a wide one it runs to the right.
-import { cue } from "./cue.mjs?v=18";
-import * as M from "./holes.mjs?v=18";
-import { cl, mix, man, mem } from "./kit.mjs?v=18";
-import { piece } from "./scene.mjs?v=18";
+import { cue } from "./cue.mjs?v=19";
+import * as M from "./holes.mjs?v=19";
+import { cl, mix, man, mem } from "./kit.mjs?v=19";
+import { piece, thing, girth, ONCE, MANY } from "./scene.mjs?v=19";
 const BR = 4.4, MAX = 6, PULL = 92, FAR = 760;   // MAX = putts before you pick it up, PULL = the longest pull, FAR = how far that one rolls
 // see = how much of the roll the dots show, hole = the cup's size, fast = the fastest a ball can go and still drop, hills = how much slopes push, quick = how fast windmills and gates move, open = nothing gets in the way
 export const LEVELS = [
@@ -87,12 +87,12 @@ const dot = (c, x, y, a, b, f, s, w) => { c.beginPath(); c.ellipse(x, y, Math.ma
 function paintField(c, v) {
   const { x0, x1, y0, y1 } = v; let seed = 23; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647; c.fillStyle = "#3f9a45"; c.fillRect(x0, y0, x1 - x0, y1 - y0); c.save(); c.translate(200, 200); c.rotate(-.6); for (let i = -14; i < 14; i++) if (i % 2) { c.fillStyle = "#46a34c"; c.fillRect(-700, i * 34, 1400, 34); } c.restore();
   for (let i = 0; i < 2200; i++) { c.fillStyle = R() < .5 ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.09)"; c.fillRect(mix(x0, x1, R()), mix(y0, y1, R()), 1.3, 2); }
-  const [ax, ay] = at(82, -12), [bx, by] = at(318, DEPTH + 12), bed = [Math.min(ax, bx), Math.max(ax, bx), Math.min(ay, by), Math.max(ay, by)], free = (x, y, r) => x + r < bed[0] || x - r > bed[1] || y + r < bed[2] || y - r > bed[3];
-  const blob = (x, y, r, col, lite) => { dot(c, x + 2.5, y + 3, r, r, "rgba(0,0,0,.22)"); for (let i = 0; i < 9; i++) { const a = i * .698, k = r * .62; dot(c, x + Math.cos(a) * k, y + Math.sin(a) * k, r * .42, r * .42, col); } dot(c, x, y, r * .8, r * .8, col); for (let i = 0; i < 6; i++) { const a = R() * 7, k = R() * r * .6; dot(c, x - r * .15 + Math.cos(a) * k, y - r * .2 + Math.sin(a) * k, r * .2, r * .2, lite); } };
-  const palm = (x, y, r) => { for (let i = 0; i < 7; i++) { const a = i * .9 + .3, X = x + Math.cos(a) * r, Y = y + Math.sin(a) * r, q = [x + Math.cos(a + .45) * r * .62, y + Math.sin(a + .45) * r * .62], w = [x + Math.cos(a - .35) * r * .5, y + Math.sin(a - .35) * r * .5]; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(...q, X, Y); c.quadraticCurveTo(...w, x, y); c.fillStyle = i % 2 ? "#2f9a4a" : "#38ad55"; c.fill(); c.strokeStyle = "#1d6a33"; c.lineWidth = .9; c.stroke(); } dot(c, x, y, r * .15, r * .15, "#8a5a2c"); };
+  const [ax, ay] = at(82, -30), [bx, by] = at(318, DEPTH + 12), bed = [Math.min(ax, bx), Math.max(ax, bx), Math.min(ay, by), Math.max(ay, by)];
   const posy = (x, y) => { const col = ["#ffd84a", "#ff7ab8", "#fff", "#ff8a3c"][R() * 4 | 0]; for (let i = 0; i < 5; i++) dot(c, x + Math.cos(i * 1.257) * 2.3, y + Math.sin(i * 1.257) * 2.3, 1.7, 1.7, col); dot(c, x, y, 1.4, 1.4, "#b9731a"); };
-  const shade = (x, y, r) => { dot(c, x + 3, y + 4, r, r, "rgba(0,0,0,.22)"); for (let i = 0; i < 8; i++) { c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, i * Math.PI / 4, (i + 1) * Math.PI / 4); c.closePath(); c.fillStyle = i % 2 ? "#fff" : "#e8452c"; c.fill(); } dot(c, x, y, r, r, 0, INK, 1); dot(c, x, y, 1.6, 1.6, INK); };
-  const home = (x, y) => Math.hypot(x - spot()[0], y - spot()[1] + 14) > 44; const put = []; for (let i = 0; i < 900 && put.length < 70; i++) { const x = mix(x0, x1, R()), y = mix(y0, y1, R()), k = R(), r = k < .16 ? 17 : k < .36 ? 15 : k < .41 ? 13 : k < .56 ? 7 : 4; if (!free(x, y, r + 3) || !home(x, y) || put.some((q) => Math.hypot(q[0] - x, q[1] - y) < q[2] + r + 3)) continue; put.push([x, y, r]); if (k < .16) palm(x, y, r + 3); else if (k < .36) blob(x, y, r, "#1f7a3c", "#3aa65a"); else if (k < .41) shade(x, y, r); else if (k < .56) blob(x, y, r, "#2a8a44", "#54b868"); else posy(x, y); }
+  const [ex, ey] = spot(), put = [], fits = (x, y, a, b) => (x + a < bed[0] || x - a > bed[1] || y + b < bed[2] || y - b > bed[3]) && (Math.abs(x - ex) > a + 26 || Math.abs(y - ey + 14) > b + 30) && put.every((q) => Math.abs(q[0] - x) > q[2] + a || Math.abs(q[1] - y) > q[3] + b);
+  const place = (n, a, b, tries, over, draw) => { for (let i = 0; i < tries; i++) { const x = mix(x0 + a * over, x1 - a * over, R()), y = mix(y0 + b * over, y1 - b * over, R()); if (fits(x, y, a + 2, b + 2)) { put.push([x, y, a, b]); draw(x, y); return; } } };
+  for (const n of ONCE) place(n, ...girth(n), 160, .9, (x, y) => thing(c, n, x, y));   // the special ones first, all in sight, where there's room
+  for (let i = 0; i < 34; i++) { const n = MANY[i % MANY.length]; place(n, ...girth(n), 24, .2, (x, y) => thing(c, n, x, y)); } for (let i = 0; i < 40; i++) place("", 4, 4, 6, 1, posy);
 }
 const spot = () => (S.wide ? [V.x0 + 30, V.y1 - 10] : [V.x0 + 28, V.y1 - 10]);   // Eugene's place: the bottom left corner, clear of every hole
 // each hole gets its own carpet
