@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- ⛳ **Derby mini putt from straight above** (smallball.club/derby/?sport=golf): you look down on the hole now, and all 45 are 70% longer with more on them. On a phone the hole runs up the screen, on a wide screen it runs across.
 - ⚽ **Real spin in Derby soccer** (smallball.club/derby/?sport=soccer): curve your swipe and it curls, speed up at the end and it dips, hit it hard and straight for a knuckleball. You can see the ball turn. Every goal moves your next kick two yards farther back, from 12 out to 30.
 - ⛳ **Mini putt in the SmallBall Derby** (smallball.club/derby/?sport=golf): golf is three holes of mini putt now, dealt from 45. Windmills, castle gates, pipes, ponds, logs, bumpers and a volcano. You see all 45 before one comes back, and a hole in one is 5 points.
 - 👍 **SmallBall Derby shows you how** (smallball.club/derby/): every sport marks the spot for your thumb and the move to make ("Swipe to kick!", "Hold here!", "Pull back!"), and a big BAM! pops up when it works. 🏒 In hockey you can skate up and down the ice now, not just side to side. 🏈 In football you pick his route from three cards, and it stays drawn on the field.
