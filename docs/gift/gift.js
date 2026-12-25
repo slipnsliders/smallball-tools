@@ -61,18 +61,21 @@
   }
   function bits(n, cols, ball) { if (calm) return; for (var i = 0; i < n; i++) { var e = document.createElement("i"), a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 190; e.className = "pop" + (ball && i % 5 === 0 ? " ball" : ""); if (!/ball/.test(e.className)) e.style.background = cols[i % cols.length]; e.style.setProperty("--x", Math.cos(a) * d + "px"); e.style.setProperty("--y", Math.sin(a) * d - 70 + "px"); e.style.setProperty("--r", Math.random() * 900 - 450 + "deg"); stage.querySelector(".scene").append(e); setTimeout(function (x) { x.remove(); }, 1400, e); } }
 
-  // unwrapping
+  // unwrapping. The drawn present takes over once its picture has loaded; until then, or if it can't, the one drawn in the page is used
+  var art = $("art"), reel = 0, frame = function (n) { art.style.backgroundPosition = n % 4 / 3 * 100 + "% " + (n > 3 ? 100 : 0) + "%"; };
+  var film = function (L, ms) { clearInterval(reel); if (calm) L = L.slice(-1); frame(L[0]); reel = setInterval(function () { L.shift(); if (L.length) frame(L[0]); if (L.length < 2) clearInterval(reel); }, ms || 110); };   // 0 wrapped, 1 and 2 shaking, 3 bow off, 4 paper off, 5 glowing, 6 pop, 7 open
+  var pic = new Image(); pic.onload = function () { frame([0, 3, 4, 7][step]); art.hidden = false; }; pic.src = "box.webp?v=1";
   var HINT = ["Tap the bow!", "Rip the paper!", "Open the box!"];
   function left() { var h = Math.ceil((OPEN - Date.now()) / 36e5); return h > 1 ? "No peeking! " + h + " hours to go" : "No peeking! Almost time"; }
   function wait() { $("hint").textContent = ready() ? HINT[step] || "" : "Opens Christmas morning!"; }
   $("box").onclick = function () {
     if (busy || step > 2) return; stage.classList.remove("hop"); void stage.offsetWidth; stage.classList.add("hop");
-    if (!ready()) { snd("no"); $("hint").textContent = left(); return; }
-    busy = true; step++; stage.dataset.step = step; try { navigator.vibrate && navigator.vibrate(step > 2 ? [30, 40, 60] : 20); } catch (e) {}
+    if (!ready()) { snd("no"); film([1, 2, 1, 2, 0]); $("hint").textContent = left(); return; }
+    busy = true; step++; film([[], [1, 2, 1, 3], [3, 4], [5, 5, 6, 6, 6, 7]][step], step > 2 ? 150 : 90); stage.dataset.step = step; try { navigator.vibrate && navigator.vibrate(step > 2 ? [30, 40, 60] : 20); } catch (e) {}
     if (step === 1) { snd("bow"); bits(10, ["#f2b705", "#ffd23f"]); } else if (step === 2) { snd("rip"); bits(26, ["#b3152b", "#f8f3e6", "#c9283c"]); } else { snd("ta"); bits(60, ["#f2b705", "#fff", "#c8102e", "#15803d"], true); $("dog").className = "happy"; }
     setTimeout(function () { busy = false; if (step > 2) { $("inside").hidden = false; $("box").disabled = true; $("ta").focus({ preventScroll: true }); var t = stage.getBoundingClientRect().top; if (t < 0 || t > 160) scrollBy({ top: t, behavior: calm ? "auto" : "smooth" }); } else wait(); }, step > 2 ? 900 : 650);
   };
-  function wrap() { step = 0; stage.dataset.step = 0; $("inside").hidden = true; $("box").disabled = false; $("dog").className = "sit"; stage.classList.remove("hop"); named(); wait(); $("box").focus({ preventScroll: true }); }
+  function wrap() { step = 0; film([0]); stage.dataset.step = 0; $("inside").hidden = true; $("box").disabled = false; $("dog").className = "sit"; stage.classList.remove("hop"); named(); wait(); $("box").focus({ preventScroll: true }); }
   $("again").onclick = wrap;
   $("rewrap").onclick = function () { wrap(); snd("bow"); stage.classList.add("hop"); $("hint").textContent = ready() ? "All wrapped! Hand it over." : "All wrapped until Christmas morning!"; scrollTo({ top: stage.getBoundingClientRect().top + scrollY, behavior: calm ? "auto" : "smooth" }); };
   wait(); if (!ready()) setInterval(function () { if (step === 0 && ready() && $("hint").textContent !== HINT[0]) wait(); }, 2e4);
