@@ -62,7 +62,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.385.0";   // filled in by the build
+  const KIT_VERSION = "1.385.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4216,6 +4216,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.385.1", d: "Dec 24", k: "fix", items: ["🚨 A Deluxe Trainer scoreboard that lights up for a new best now keeps the number that earned it, not the next ball’s."], mob: ["🚨 A Deluxe Trainer scoreboard that lights up for a new best now keeps the number that earned it, not the next ball’s."] },
     { v: "1.385.0", d: "Dec 24", k: "small", items: ["🚨 <b>Live scoreboards in the Deluxe Trainer.</b> Pitch speed, Throw, Power, Contact and Skill now show in lights: his newest number, his last 10, his average and best, or his hits and streak. A homer, a new best or 5 in a row lights the board up. Off in ⚙️ DT settings → Live scoreboards.", "🏠 <b>All three cages at home plate.</b> Power, Contact and Skill are stacked behind the plate, each with a 0 to 100 rating for his last 10. Power = his average against a 330 ft homer; Contact and Skill = how many he hit.", "⚾ <b>Truer ball trails.</b> Contact balls are line drives now, and Skill balls are singles that find the gaps."], mob: ["🚨 <b>Live scoreboards in the Deluxe Trainer.</b> Pitch speed, Throw, Power, Contact and Skill now show in lights: his newest number, his last 10, his average and best, or his hits and streak. A homer, a new best or 5 in a row lights the board up. Off in ⚙️ More on a phone or ⚙️ DT settings on an iPad → Live scoreboards.", "🏠 <b>All three cages at home plate.</b> Power, Contact and Skill are stacked behind the plate, each with a 0 to 100 rating for his last 10. Power = his average against a 330 ft homer; Contact and Skill = how many he hit.", "⚾ <b>Truer ball trails.</b> Contact balls are line drives now, and Skill balls are singles that find the gaps."] },
     { v: "1.384.0", d: "Dec 24", k: "small", items: ["⚡ <b>QuickDraw QuickTrain:</b> use Quick Train, Batting Camp and Balance tickets without opening the trainer. Pick a ticket, pick a team, check it, then ✅ Yes, use it. You see each man's guessed gain before and his real gain after. It's in the 🏋️ Training menu and on 🎟 Ticket inventory. Off switch: at the bottom of its box, or in ⚙️ All settings."] },
     { v: "1.383.0", d: "Dec 24", k: "small", items: ["🧪 Behind the scenes: a better ticket test, still off to start. Nothing changes for you."] },

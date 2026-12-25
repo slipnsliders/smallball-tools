@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.385.0
+// @version      1.385.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -545,7 +545,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.385.0";   // filled in by the build
+  const KIT_VERSION = "1.385.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4699,6 +4699,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.385.1", d: "Dec 24", k: "fix", items: ["🚨 A Deluxe Trainer scoreboard that lights up for a new best now keeps the number that earned it, not the next ball’s."], mob: ["🚨 A Deluxe Trainer scoreboard that lights up for a new best now keeps the number that earned it, not the next ball’s."] },
     { v: "1.385.0", d: "Dec 24", k: "small", items: ["🚨 <b>Live scoreboards in the Deluxe Trainer.</b> Pitch speed, Throw, Power, Contact and Skill now show in lights: his newest number, his last 10, his average and best, or his hits and streak. A homer, a new best or 5 in a row lights the board up. Off in ⚙️ DT settings → Live scoreboards.", "🏠 <b>All three cages at home plate.</b> Power, Contact and Skill are stacked behind the plate, each with a 0 to 100 rating for his last 10. Power = his average against a 330 ft homer; Contact and Skill = how many he hit.", "⚾ <b>Truer ball trails.</b> Contact balls are line drives now, and Skill balls are singles that find the gaps."], mob: ["🚨 <b>Live scoreboards in the Deluxe Trainer.</b> Pitch speed, Throw, Power, Contact and Skill now show in lights: his newest number, his last 10, his average and best, or his hits and streak. A homer, a new best or 5 in a row lights the board up. Off in ⚙️ More on a phone or ⚙️ DT settings on an iPad → Live scoreboards.", "🏠 <b>All three cages at home plate.</b> Power, Contact and Skill are stacked behind the plate, each with a 0 to 100 rating for his last 10. Power = his average against a 330 ft homer; Contact and Skill = how many he hit.", "⚾ <b>Truer ball trails.</b> Contact balls are line drives now, and Skill balls are singles that find the gaps."] },
     { v: "1.384.0", d: "Dec 24", k: "small", items: ["⚡ <b>QuickDraw QuickTrain:</b> use Quick Train, Batting Camp and Balance tickets without opening the trainer. Pick a ticket, pick a team, check it, then ✅ Yes, use it. You see each man's guessed gain before and his real gain after. It's in the 🏋️ Training menu and on 🎟 Ticket inventory. Off switch: at the bottom of its box, or in ⚙️ All settings."] },
     { v: "1.383.0", d: "Dec 24", k: "small", items: ["🧪 Behind the scenes: a better ticket test, still off to start. Nothing changes for you."] },
@@ -31610,7 +31611,7 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
     t.reading = function (m, bd, v, ...a) {
       try { if (DTB_AT[bd] && m && m.pid != null && isFinite(+v)) { if (DTB.team !== this.teamId) { DTB.team = this.teamId; DTB.L = {}; DTB.S = {}; DTB.B = {}; }
         const k = bd + ":" + m.pid, L = DTB.L[k] || (DTB.L[k] = []), yn = bd === "contact" || bd === "skill", now = performance.now(), o = DTB.S[bd] || {}; L.push(+v); if (L.length > 10) L.shift();
-        let b; try { b = this.mem && this.mem.best && this.mem.best(m.pid, bd); } catch (_) {} if (b == null || !isFinite(+b)) b = null; const n = { pid: m.pid, L, at: now, old: o.big, fl: o.fl, flAt: o.flAt }, run = yn ? dtcRun(L) : 0, say = (s) => { n.fl = s; n.flAt = now; };
+        let b; try { b = this.mem && this.mem.best && this.mem.best(m.pid, bd); } catch (_) {} if (b == null || !isFinite(+b)) b = null; const n = { pid: m.pid, L, at: now, old: o.big, fl: o.fl, flAt: o.flAt, flV: o.flV }, run = yn ? dtcRun(L) : 0, say = (s) => { n.fl = s; n.flAt = now; n.flV = n.big; };
         if (yn) { n.big = Math.round(100 * L.filter(Boolean).length / L.length); n.st = [["", L.filter(Boolean).length + "/" + L.length], ["STREAK", run === 10 ? "10+" : run]]; if (run && run % 5 === 0 && !(run === 10 && o.pid === m.pid && o.run === 10)) say(run + " IN A ROW"); n.run = run; }
         else { const was = Math.max(b == null ? 0 : +b, DTB.B[k] || 0), best = DTB.B[k] = Math.max(was, +v); n.big = Math.round(+v); n.st = [["AVG", Math.round(L.reduce((p, q) => p + q, 0) / L.length)], ["BEST", Math.round(best)]]; if (+v > was && (b != null || L.length > 5)) say("NEW BEST"); else if (bd === "power" && +v >= DTC_HR) say("HOMER!"); }
         DTB.S[bd] = n; } } catch (_) {}
@@ -31635,7 +31636,7 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
     for (const sd of [0, 1]) for (let i = 0; i < 3; i++) { const on = lit ? (i + step + sd) % 3 === 0 || calm : i !== 1; x.fillStyle = on ? "#fff3c4" : "#a16207"; if (on) { x.shadowColor = "#ffd23a"; x.shadowBlur = lit ? 9 : 4; } x.beginPath(); x.arc(sd ? W - 6.5 - i * 4 : 6.5 + i * 4, 8, 1.25, 0, 7); x.fill(); x.shadowBlur = 0; }   // the marquee bulbs either side of the name
     const mid = 13 + (H - 13 - 15) / 2 + 0.5, fy = H - 9.5;
     if (!d) { T("READY", 12, "#7a5200", W / 2, mid + 4, "center", 900); }
-    else if (lit && fA < 1.4) { x.fillStyle = step % 4 < 2 || calm ? "#ffd23a" : "#ff8a2a"; x.fillRect(3, 13, W - 6, H - 16); const px = W > 90 ? 15 : d.fl.length > 8 ? 11.5 : 13; T(d.fl, px, "#1a1200", W / 2, (13 + H - 3) / 2 - 5, "center", 900); T(d.big + (yn ? "%" : " " + unit), 13, "#1a1200", W / 2, (13 + H - 3) / 2 + 9, "center", 900); }
+    else if (lit && fA < 1.4) { x.fillStyle = step % 4 < 2 || calm ? "#ffd23a" : "#ff8a2a"; x.fillRect(3, 13, W - 6, H - 16); const px = W > 90 ? 15 : d.fl.length > 8 ? 11.5 : 13; T(d.fl, px, "#1a1200", W / 2, (13 + H - 3) / 2 - 5, "center", 900); T(d.flV + (yn ? "%" : " " + unit), 13, "#1a1200", W / 2, (13 + H - 3) / 2 + 9, "center", 900); }
     else {
       const hot = unit === "MPH" ? (d.big >= 80 ? "#ff6b6b" : d.big >= 70 ? "#ff9f43" : d.big >= 60 ? "#ffd23a" : "#7dd3fc") : "#ffd23a", px = W > 90 ? 27 : yn ? (d.big > 99 ? 18 : 22) : 20, nx = W > 90 ? 38 : 32, uw = yn ? 5 : W > 90 ? 9 : 6;
       x.save(); x.beginPath(); x.rect(3, 13, W - 6, H - 28); x.clip(); x.translate(nx, mid); const p = flip ? fp : 1; x.scale(1, flip ? Math.max(0.04, Math.abs(1 - 2 * p)) : 1); x.shadowColor = hot; x.shadowBlur = 12; const s = String(flip && p < 0.5 ? d.old : d.big), w = T(s, px, hot, -uw, 0.5, "center", 900); x.shadowBlur = 0; T(unit, yn ? 10 : 7, hot, -uw + w / 2 + 1, yn ? 3 : px * 0.2, "left", 900); x.restore();
