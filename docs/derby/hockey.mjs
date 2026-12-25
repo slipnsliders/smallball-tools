@@ -1,8 +1,8 @@
 // Hockey: one breakaway. Skate up, back and side to side with the puck to fool the goalie, then flick it at the open net.
 // Up close the shot gets there sooner, but he fills more of the net.
 // He slides after the puck, a little late: get him going one way and shoot the other. Drawn in "park" units: the net is x 142 to 258 and y 78 to 134.
-import { cue, pad } from "./cue.mjs?v=13";
-import { cl, mix, ease, man, fans } from "./kit.mjs?v=13";
+import { cue, pad } from "./cue.mjs?v=14";
+import { cl, mix, ease, man, fans } from "./kit.mjs?v=14";
 const L = 142, Rt = 258, TOP = 78, LINE = 134, PR = 5.6;
 // quick = how fast he follows the puck, sure = how little he slides past where he wants to be, read = how fast he goes for the shot, wait = seconds before he reads it, slow = up to this much longer some of the time, r = how much he covers, easy = how far outside still counts as in, auto = letting go shoots at the open side, clock = seconds before the horn
 export const LEVELS = [
