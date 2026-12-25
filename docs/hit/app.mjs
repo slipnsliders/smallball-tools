@@ -71,14 +71,20 @@ const SET0 = { v: 2, swing: "swipe", ball: 1, kind: "base", ring: "level", calm:
 if (!(mem.get("set", { v: 2 }).v >= 2)) { set.v = 2; set.swing = "swipe"; mem.set("set", set); }   // swipe became the normal swing on Dec 23
 // The balls. A practice game can use any of them; Game mode always plays with a baseball.
 // big = how much bigger it looks, slow = longer on its way in, win = how forgiving the swing is, air and lift = longer and higher off the bat,
-// hop = how high it bounces once it's down, wob = how far it wanders, mess = what it leaves in the grass instead of a crater
+// hop = how high it bounces once it's down, wob = how far it wanders, mess = what it leaves in the grass instead of a crater, at = its picture in balls.webp, col = its color until that has loaded
+const BALLPIC = new Image(); BALLPIC.src = "balls.webp?v=1";
 const BALLS = {
-  base: { n: "Baseball", t: "The real one", big: 1, slow: 1, win: 1, air: 1, lift: 1 },
-  beach: { n: "Beach ball", t: "Big, slow and floaty", big: 2.8, slow: 1.45, win: 1.5, air: 1.55, lift: 1.4, hop: 46, snd: "boing", say: "BOING!" },
-  snow: { n: "Snowball", t: "Goes splat", big: 1.4, slow: 1.1, win: 1.15, air: 1, lift: 1, mess: "snow", snd: "splat", say: "SPLAT!", bits: ["#fff", "#dcecff", "#b9d6f5"] },
-  tennis: { n: "Tennis ball", t: "Zips and bounces", big: 1, slow: .85, win: 1, air: .85, lift: 1.1, hop: 26, snd: "thwock", say: "THWOCK!" },
-  wiffle: { n: "Wiffle ball", t: "Wobbles all over", big: 1.15, slow: 1.2, win: 1.1, air: 1.15, lift: 1.1, hop: 8, wob: 7, snd: "tock", say: "TOCK!" },
-  water: { n: "Water balloon", t: "Look out, splash!", big: 1.6, slow: 1.15, win: 1.2, air: 1.1, lift: 1, mess: "water", snd: "sploosh", say: "SPLOOSH!", bits: ["#8fd3ff", "#fff", "#3f9ff0"] },
+  base: { n: "Baseball", t: "The real one", at: 0, big: 1, slow: 1, win: 1, air: 1, lift: 1 },
+  beach: { n: "Beach ball", t: "Big, slow and floaty", big: 2.8, slow: 1.45, win: 1.5, air: 1.55, lift: 1.4, hop: 46, snd: "boing", say: "BOING!", at: 1 },
+  snow: { n: "Snowball", t: "Goes splat", big: 1.4, slow: 1.1, win: 1.15, air: 1, lift: 1, mess: "snow", snd: "splat", say: "SPLAT!", bits: ["#fff", "#dcecff", "#b9d6f5"], at: 2 },
+  tennis: { n: "Tennis ball", t: "Zips and bounces", big: 1, slow: .85, win: 1, air: .85, lift: 1.1, hop: 26, snd: "thwock", say: "THWOCK!", at: 4 },
+  wiffle: { n: "Wiffle ball", t: "Wobbles all over", big: 1.15, slow: 1.2, win: 1.1, air: 1.15, lift: 1.1, hop: 8, wob: 7, snd: "tock", say: "TOCK!", at: 3 },
+  water: { n: "Water balloon", t: "Look out, splash!", big: 1.6, slow: 1.15, win: 1.2, air: 1.1, lift: 1, mess: "water", snd: "sploosh", say: "SPLOOSH!", bits: ["#8fd3ff", "#fff", "#3f9ff0"], at: 6 },
+  jingle: { n: "Ornament", t: "Fresh off the tree", big: 1.4, slow: 1.1, win: 1.15, air: 1.1, lift: 1.1, hop: 14, snd: "bling", say: "JINGLE!", bits: ["#ffc629", "#e4283c", "#fff"], at: 5, col: "#d8232f" },
+  soft: { n: "Softball", t: "Big and easy to see", big: 1.5, slow: 1.1, win: 1.25, air: 1, lift: 1, snd: "thwock", say: "WHACK!", at: 10, col: "#f2c22e" },
+  yarn: { n: "Ball of yarn", t: "Soft, and in no hurry", big: 1.6, slow: 1.3, win: 1.3, air: 1.3, lift: 1.2, hop: 10, snd: "tock", say: "FLUMP!", bits: ["#f07a26", "#ffb27a"], at: 7, col: "#ee7422" },
+  disco: { n: "Disco ball", t: "Sparkles everywhere", big: 1.5, slow: 1.05, win: 1.15, air: 1.15, lift: 1.2, hop: 12, snd: "bling", say: "BLING!", bits: ["#fff", "#6fd0ff", "#ffc629", "#ff8ad4"], at: 8, col: "#c3ced8" },
+  melon: { n: "Watermelon", t: "What a mess", big: 1.9, slow: 1.2, win: 1.3, air: 1, lift: .9, mess: "melon", snd: "splat", say: "SPLOOSH!", bits: ["#e4283c", "#2f7a35", "#ff8a8a"], at: 9, col: "#2f7a35" },
 };
 let rub = "base"; const rubUp = () => { const L = Object.keys(BALLS); rub = set.kind === "any" ? L[Math.floor(Math.random() * L.length)] : set.kind in BALLS ? set.kind : "base"; }, toy = () => (M || game === "inning" ? BALLS.base : BALLS[rub]);
 const wob = (u) => (toy().wob || 0) * Math.sin(u * 15) * 4 * u * (1 - u), hopAt = (t) => { const h = toy().hop; return h && !still.matches ? h * Math.abs(Math.sin(t * 4.2)) * Math.exp(-t * 1.5) : 0; };
@@ -244,6 +250,7 @@ function noise(k, hi = 1) {   // hi = how high a tick sounds
     if (k === "splat") { hiss(n, .16, 900, 1.1); return ping(n, 170, .08, .5, "sine", 70); }
     if (k === "sploosh") { hiss(n, .34, 1500, .9); return ping(n, 420, .14, .35, "sine", 120); }
     if (k === "thwock") { hiss(n, .02, 1500, 1); return ping(n, 460, .1, .6, "sine", 210); }
+    if (k === "bling") { [1568, 2093, 2637].forEach((f, i) => ping(n + i * .05, f, .3, .3, "sine")); return; }
     if (k === "tock") { ping(n, 900, .06, .5); return ping(n, 1500, .04, .25); }
     if (k === "win") { [523, 659, 784, 1047].forEach((f, i) => { const o = AC.createOscillator(), v = AC.createGain(), t = n + i * .09; o.type = "square"; o.frequency.value = f; v.gain.setValueAtTime(.05, t); v.gain.exponentialRampToValueAtTime(.001, t + .16); o.connect(v).connect(AC.destination); o.start(t); o.stop(t + .18); }); return; }
     if (k === "tick") { const o = AC.createOscillator(), v = AC.createGain(); o.type = "triangle"; o.frequency.value = 520 * hi; v.gain.setValueAtTime(.16, n); v.gain.exponentialRampToValueAtTime(.001, n + .05); o.connect(v).connect(AC.destination); o.start(n); o.stop(n + .06); return; }
@@ -351,7 +358,7 @@ function drawPits() {
   for (const q of pits) {
     const [X, Y] = P(q.x, q.y), z = cam.z, r = q.r * z * cl((clock - q.t) / .09, .3, 1), e = (k, col, dy = 0) => { c.fillStyle = col; c.beginPath(); c.ellipse(X, Y + dy * z, r * k, r * k * .6, 0, 0, 7); c.fill(); };
     if (q.mess) {   // a splat of snow or a puddle, with its drops
-      const [rim, mid, lit] = q.mess === "snow" ? ["#c3d9f0", "#f4f9ff", "#fff"] : ["#2f7fc4", "#5fb4ee", "#d7f0ff"];
+      const [rim, mid, lit] = q.mess === "snow" ? ["#c3d9f0", "#f4f9ff", "#fff"] : q.mess === "melon" ? ["#2f7a35", "#e4384a", "#ff9aa2"] : ["#2f7fc4", "#5fb4ee", "#d7f0ff"];
       for (let i = 0; i < 9; i++) { const a = q.a + i * .7, d = r * (1.2 + (i * 7 % 5) * .16), w = r * (.12 + i % 3 * .06); c.fillStyle = mid; c.beginPath(); c.ellipse(X + Math.cos(a) * d, Y + Math.sin(a) * d * .6, w, w * .6, 0, 0, 7); c.fill(); }
       e(1.1, rim); e(.98, mid); c.fillStyle = lit; c.beginPath(); c.ellipse(X - r * .3, Y - r * .18, r * .3, r * .1, -.3, 0, 7); c.fill(); continue;
     }
@@ -1028,7 +1035,9 @@ function ball(x, y, h, big, air) {   // air = its shadow is drawn already
 // the other balls, drawn at (x, y), r across from the middle, turned by a
 function paintBall(c, id, x, y, r, a, px) {
   const disc = (f, X = 0, Y = 0, k = 1) => { c.fillStyle = f; c.beginPath(); c.arc(X, Y, r * k, 0, 7); c.fill(); }, spin = Math.sin(a) * .5;
-  c.save(); c.translate(x, y); c.lineCap = "round";
+  c.save(); c.translate(x, y); c.lineCap = "round"; const k = BALLS[id];
+  if (BALLPIC.naturalWidth) { const w = BALLPIC.naturalWidth / 4; c.rotate(a * .5); c.imageSmoothingEnabled = true; c.drawImage(BALLPIC, k.at % 4 * w, (k.at >> 2) * w, w, w, -r * 1.03, -r * 1.03, r * 2.06, r * 2.06); c.strokeStyle = "#12294d"; c.lineWidth = Math.max(px * .8, r * .07); c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke(); c.restore(); return; }
+  if (k.col) disc(k.col);   // the drawings below stand in until the picture has loaded
   if (id === "beach") {
     c.rotate(a * .4); ["#e4283c", "#fff", "#ffc629", "#fff", "#1f7ae0", "#fff"].forEach((f, i) => { c.fillStyle = f; c.beginPath(); c.moveTo(-r * .2, -r * .25); c.arc(0, 0, r, i * Math.PI / 3, (i + 1) * Math.PI / 3 + .02); c.closePath(); c.fill(); });
     disc("#fff", -r * .2, -r * .25, .2); c.rotate(-a * .4);
@@ -1224,7 +1233,7 @@ function parks() {
   $("pgrid").replaceChildren(...PARKS.map((p) => { const i = document.createElement("img"); i.src = "parks/" + p.f + ".th.jpg?v=1"; i.alt = ""; i.width = 280; i.height = Math.round(280 * p.h / p.w); return row([i, tx(p.name, "b"), tx("Art by " + p.by, "small")], p === K, go(p.f)); }),
     row([tx("?", "i"), tx("Surprise me!", "b"), tx("Any park", "small")], false, () => { const o = PARKS.filter((p) => p !== K); go(o[Math.floor(Math.random() * o.length)].f)(); }));
 }
-const ballPic = (id, px) => { const p = document.createElement("canvas"), k = p.getContext("2d"); p.width = p.height = px; if (id !== "base") { paintBall(k, id, px / 2, px * (id === "water" ? .56 : .5), px * .38, .5, 1); return p; }
+const ballPic = (id, px) => { const p = document.createElement("canvas"), k = p.getContext("2d"); p.width = p.height = px; if (id !== "base" || BALLPIC.naturalWidth) { paintBall(k, id, px / 2, px * (id === "water" && !BALLPIC.naturalWidth ? .56 : .5), px * .38, .5, 1); return p; }
   const r = px * .38, m = px / 2; k.fillStyle = "#fff"; k.strokeStyle = "#12294d"; k.lineWidth = r * .09; k.beginPath(); k.arc(m, m, r, 0, 7); k.fill(); k.stroke(); k.strokeStyle = "#c8102e"; for (const s of [-1, 1]) { k.beginPath(); k.arc(m + s * r * 1.05, m, r * .8, s < 0 ? -.8 : 2.35, s < 0 ? .8 : 3.95); k.stroke(); } return p; };
 function balls() {
   const tx = (t, k) => { const e = document.createElement(k); e.textContent = t; return e; };
