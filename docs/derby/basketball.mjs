@@ -1,9 +1,9 @@
 // Basketball: you stand still, pull back like a slingshot, aim, and let go. Three of the ten are trick shots.
 // The ball really flies: it bounces off the rim, the glass, the floor and whatever else is in the way (fly() below), and the dots you aim with come from the same rules.
 // Everything is drawn in "park" units: x 100 to 300 across the middle, the floor near the bottom, whatever the screen.
-import { cue, pad, words } from "./cue.mjs?v=17";
-import { cl, mix, man } from "./kit.mjs?v=17";
-import { back } from "./scene.mjs?v=17";
+import { cue, pad, words } from "./cue.mjs?v=18";
+import { cl, mix, man } from "./kit.mjs?v=18";
+import { back } from "./scene.mjs?v=18";
 const HALF = 14, BR = 6.6, KZ = 1.75, RIM = 122, HAND = 62;   // half the rim's width, the ball, how big you are, and how high the rim and your hands are
 const PULL = 92, SLOW = 100, FAST = 345, G0 = 330, H = 1 / 240;   // how far you can pull, the softest and the hardest shot, how hard the ball falls, and one tick of its flight
 // spot = how far from the hoop: the first shot, how much farther after each one that goes in, and the farthest · dots = how much of the way your dots show · help = how far off your pull can be and still be nudged to a good one · block = he jumps in front of you

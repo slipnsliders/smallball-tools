@@ -1,5 +1,5 @@
 // 👍 The help on the field, for every sport: where your thumb goes, which way it moves, and a big BAM! when it works.
-import { cl, mix, ease } from "./kit.mjs?v=17";
+import { cl, mix, ease } from "./kit.mjs?v=18";
 const GOLD = "#ffd84a", INK = "#12294d", FONT = (n) => `400 ${n}px "Alfa Slab One",Rockwell,Georgia,serif`;
 const ring = (c, x, y, r, f, s, w) => { c.beginPath(); c.arc(x, y, Math.max(0, r), 0, 7); if (f) { c.fillStyle = f; c.fill(); } if (s) { c.strokeStyle = s; c.lineWidth = w; c.stroke(); } };
 // words with a dark edge, so they read on grass, ice and wood alike
