@@ -3,8 +3,8 @@
 //   turn(level) → a new try · down/move/up/key = the touch · step(dt) · draw(canvas, art) · paintField(canvas, view, layer) · view(v) = the screen changed
 // A sport tells the frame how a try went with host.done(points, big words, small words), then host.next().
 // Nothing leaves this browser. Best scores are kept as hit-derby.
-import * as K from "./kit.mjs?v=15"; import * as A from "./sound.mjs?v=15"; import * as soccer from "./soccer.mjs?v=15"; import * as basketball from "./basketball.mjs?v=15"; import * as hockey from "./hockey.mjs?v=15"; import * as golf from "./golf.mjs?v=15"; import * as football from "./football.mjs?v=15"; import * as baseball from "./baseball.mjs?v=15";
-import * as H from "./home.mjs?v=15"; import * as C from "./cue.mjs?v=15";
+import * as K from "./kit.mjs?v=16"; import * as A from "./sound.mjs?v=16"; import * as soccer from "./soccer.mjs?v=16"; import * as basketball from "./basketball.mjs?v=16"; import * as hockey from "./hockey.mjs?v=16"; import * as golf from "./golf.mjs?v=16"; import * as football from "./football.mjs?v=16"; import * as baseball from "./baseball.mjs?v=16";
+import * as H from "./home.mjs?v=16"; import * as C from "./cue.mjs?v=16";
 const $ = (id) => document.getElementById(id), { cl, mem } = K;
 const SPORTS = { soccer, basketball, hockey, golf, football, baseball }, SOON = [];   // baseball uses the swing from ../hit/swing.mjs
 const NAMES = [["T-Ball", "3 to 6"], ["Rookie", "7 to 9"], ["All-Star", "10 to 12"], ["Big League", "13 and up"]];
@@ -93,5 +93,5 @@ document.addEventListener("fullscreenchange", () => { if (!document.fullscreenEl
 const fit = () => { if (!$("game").classList.contains("big")) document.documentElement.style.setProperty("--bar", Math.round($("game").getBoundingClientRect().top + scrollY) + "px"); size(); };
 addEventListener("resize", fit); new ResizeObserver(fit).observe(document.body); new ResizeObserver(size).observe($("view"));
 
-if (location.hostname === "localhost") test = globalThis.derbyTest = { fast: 1, get now() { return { G, V, scr, pts, dots, host, slices: K.slices(), tries: K.tries() }; }, kick: soccer.kick, shoot: basketball.shoot, flick: hockey.shoot, putt: golf.putt, solve: golf.solve, deal: (d) => { const was = S.zoom; G = S.turn(lvl, d); G.host = host; if (S.zoom !== was) stepBack(was / S.zoom); }, hole: (n) => { G = golf.turn(lvl, [], n); G.host = host; say(...S.intro(dots.length)); }, pass: football.pass, lead: football.lead, where: football.where, cards: football.cards, bat: baseball.swing, tank: K.setTank };
+if (location.hostname === "localhost") test = globalThis.derbyTest = { fast: 1, get now() { return { G, V, scr, pts, dots, host, slices: K.slices(), tries: K.tries() }; }, kick: soccer.kick, shoot: basketball.shoot, aim: basketball.solve, pull: basketball.pullFor, flick: hockey.shoot, putt: golf.putt, solve: golf.solve, deal: (d) => { const was = S.zoom; G = S.turn(lvl, d); G.host = host; if (S.zoom !== was) stepBack(was / S.zoom); }, hole: (n) => { G = golf.turn(lvl, [], n); G.host = host; say(...S.intro(dots.length)); }, trick: (n) => { G = S.turn(lvl, dots, n); G.host = host; size(); say(...S.intro()); }, pass: football.pass, lead: football.lead, where: football.where, cards: football.cards, bat: baseball.swing, tank: K.setTank };
 snd(); fit(); K.loadMen().then(() => { start(); H.splash(K, dog, () => { A.wake(); A.play("chime", 0); }); fit(); requestAnimationFrame(loop); }).catch((e) => { console.error(e); say("Rain delay", "The game didn't load. Reload the page, or try a newer browser."); });
