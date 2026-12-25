@@ -51,17 +51,21 @@ const go = async (w) => { await tap("[data-qdgo]", 1700); await tap("[data-qdyes
 const more = async () => { if (await p.$("#sbx-modal [data-qdnext]")) await tap("[data-qdnext]"); if (!(await p.$('#sbx-modal [data-qdt="102"]'))) await tap("[data-qdm]", 900); };
 await open(); let s = await st();
 if (!process.argv.includes("--on")) {   // --on: a kit where it has no switch (the private one)
-ok(!s && (await p.evaluate(() => { const n = document.querySelectorAll("[data-qdopen]").length, b = document.createElement("a"); b.dataset.qdopen = "101"; document.body.append(b); b.click(); b.remove(); return n + document.querySelectorAll("#sbx-modal[data-qd]").length; })) === 0, "off to start: no buttons, and its address opens nothing", s);
 const F = () => p.evaluate(() => JSON.parse(localStorage.getItem("sbx-features") || "{}")), offer = () => p.evaluate(() => (document.querySelector("#sbx-modal[data-qdoffer]") || {}).textContent || "");
-ok(!/QuickDraw/.test(await p.evaluate(() => document.querySelector("#sbx-hpage").innerText)), "while off, the tickets page doesn't mention it");
-ok(/Turn on this test/.test(await offer()) && !("qdraw" in (await F())), "the link only asks, nothing is turned on", await offer());
+ok(s && !("qdraw" in (await F())) && /Turn QuickDraw off/.test(s.all) && (await p.evaluate(() => /QuickDraw/.test(document.querySelector("#sbx-hpage").innerText))), "on to start, with its button on the tickets page", s);
+await tap("[data-qdoff]", 600); ok(/QuickDraw is off/.test(await offer()) && (await F()).qdraw === false && !(await st()), "the off button turns it off and says so", await offer()); if (shot) await p.screenshot({ path: shot.replace(/\.png$/, "-off.png") }); await tap("[data-qdno]", 500); await open(); s = await st();
+ok(!s && !/QuickDraw/.test(await p.evaluate(() => document.querySelector("#sbx-hpage").innerText)), "it stays off after a reload; the tickets page doesn't mention it");
+ok(/Turn on QuickDraw/.test(await offer()) && (await F()).qdraw === false, "the link only asks, nothing is turned on", await offer());
 if (shot) await p.screenshot({ path: shot.replace(/\.png$/, "-offer.png") });
 await p.evaluate(() => localStorage.setItem("sbx-seen-version", "1.300.0")); await p.goto("about:blank"); await p.goto("https://play.smallball.com/#/tickets/quickdraw"); await p.waitForTimeout(9000);
-ok(/Turn on this test/.test(await offer()), "opened straight from the link right after an update, the question stays up", await p.evaluate(() => (document.querySelector("#sbx-modal") || {}).textContent));
-await tap("[data-qdno]", 900); ok(!(await offer()) && !("qdraw" in (await F())), "No thanks leaves it off");
+ok(/Turn on QuickDraw/.test(await offer()), "opened straight from the link right after an update, the question stays up", await p.evaluate(() => (document.querySelector("#sbx-modal") || {}).textContent));
+await tap("[data-qdno]", 900); ok(!(await offer()) && (await F()).qdraw === false, "No thanks leaves it off");
 await p.evaluate(() => { const F = JSON.parse(localStorage.getItem("sbx-features") || "{}"); F.tixinv = false; localStorage.setItem("sbx-features", JSON.stringify(F)); });
-await open(); ok(/Turn on this test/.test(await offer()), "the link asks with Ticket inventory off too"); await tap("[data-qdturn]", 3000); s = await st();
+await open(); ok(/Turn on QuickDraw/.test(await offer()), "the link asks with Ticket inventory off too"); await tap("[data-qdturn]", 3000); s = await st();
 ok(s && (await F()).qdraw === true && (await F()).tixinv === true && posts.length === 0, "Turn on opens it right there, nothing used", [s, await F(), posts]);
+// a tester who had turned it off again: "off" left no mark then, only the reports did
+const was = (o) => p.evaluate((o) => { localStorage.removeItem("sbx-qd-on"); const F = JSON.parse(localStorage.getItem("sbx-features") || "{}"); delete F.qdraw; localStorage.setItem("sbx-features", JSON.stringify(F)); o ? localStorage.setItem("sbx-qd-log", "[]") : localStorage.removeItem("sbx-qd-log"); }, o);
+await was(1); await open(); ok(!(await st()) && (await F()).qdraw === false, "a tester who turned it off keeps it off"); await p.evaluate(() => { const F = JSON.parse(localStorage.getItem("sbx-features")); delete F.qdraw; localStorage.setItem("sbx-features", JSON.stringify(F)); }); await open(); ok(await st(), "and turning it on again sticks"); await was(0);
 await open(); s = await st();
 }
 ok(s && /Pitching/.test(s.k) && /You have 3/.test(s.k), "opens on Pitching with 3 tickets", s);
