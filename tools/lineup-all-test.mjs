@@ -1,0 +1,84 @@
+// 🧩 Lineup Builder presets + 📌 Use this for all my teams, end to end on a stand-in SmallBall (nothing real is touched).
+// 1. Presets keep to themselves, and the owner's own preset is the default (a new kit gets "My preset").
+// 2. In the kit: one press asks which teams, the next sets and saves them all; undo; moved men are pointed out and one press puts
+//    them back; a save SmallBall drops is reported; teams set with the old lineup card carry over; nothing saves without a press.
+// usage: node tools/lineup-all-test.mjs [kit folder] [--shots=prefix]   phone / iPad edition: --phone file.user.js | --ipad file.user.js
+import { createRequire } from "module"; import fs from "fs"; import os from "os"; import path from "path"; import url from "url";
+const require = createRequire(import.meta.url);
+let pw; for (const p of ["playwright-core", "/opt/npm-tools/node_modules/playwright-core", "/opt/node-tools/node_modules/playwright-core", "/opt/node22/lib/node_modules/playwright"]) { try { pw = require(p); break; } catch (_) {} }
+if (!pw) { console.error("playwright-core not found"); process.exit(2); }
+const root = path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), ".."), shot = (process.argv.find((a) => a.startsWith("--shots=")) || "").slice(8), args = process.argv.slice(2).filter((a) => !a.startsWith("--shots="));
+const ipad = args[0] === "--ipad", phone = ipad || args[0] === "--phone"; if (phone) args.shift();
+const kit = path.resolve(args[0] || path.join(root, "club-kit/extension")), src = phone ? fs.readFileSync(kit, "utf8") : "", ext = phone ? path.join(root, "club-kit/extension") : kit;
+let fail = 0; const ok = (c, m, x) => { console.log((c ? "  ok   " : "  FAIL ") + m + (c || x === undefined ? "" : "  -> " + JSON.stringify(x))); if (!c) fail++; };
+
+// ---------- a stand-in SmallBall: three clubs of ours, two of somebody else's ----------
+const SP = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"], K = ["pitch_skill", "catch_skill", "pass_power", "run_speed", "swing_skill", "swing_power", "contact_odds"];
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, names = "Gus Otis Ray Walt Cleo Hank Mel Ike Bo Teddy Sal Roy".split(" ");
+const club = (id, name, home, mine) => ({ name, mine, home_park_id: home, star10: 8, stars: 76, team_tp: 1200, team_tp_max: 1200, record: [], roster: names.map((n, i) => ({ player_id: id * 100 + i, slot: i, name: n + " " + "ABCDEFGHIJKL"[i] + ".", tp: 100, ...Object.fromEntries(K.map((k) => [k, 30 + Math.floor(rnd() * 60)])), pitch_skill: i < 3 ? 60 + i * 9 : 9 })), field_pos: [0, 1, 2, 3, 4, 5, 6, 7, 8], batting_order: [1, 2, 3, 4, 5, 6, 7, 8, 0] });
+const DB = { 101: club(101, "Tin Cans", 2, true), 102: club(102, "River Mules", 7, true), 103: club(103, "Saltwater Nine", 12, true), 900: club(900, "Rivals", 12, false), 901: club(901, "Others", 5, false) }, SAVES = [];
+const PAGE = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SmallBall</title><style>body{margin:0;background:#0b1220;color:#eee;font:14px sans-serif}button{border:3px solid red;text-transform:uppercase}.card,.note,.row,.grid,.pick,.spot,.park{border:5px dashed lime;padding:20px}label{display:block;letter-spacing:3px}main{padding:12px}</style></head><body>
+<header class="top"><nav id="nav"><a href="#/">Home</a><a href="#/team">Team</a><a href="#/games">Games</a><a href="#/season">Season</a><a id="nav-training" href="/training">Training</a><a href="#/community">Community</a><a href="#/shop">Shop</a></nav><select id="who-team"><option value="101">Tin Cans</option><option value="102">River Mules</option><option value="103">Saltwater Nine</option></select></header><main id="view"></main><script>
+const PS=["1B","2B","SS","3B","LF","CF","RF","P","C","B1","B2","B3"],SP=${JSON.stringify(SP)},V=document.getElementById("view");
+async function go(){const m=/^#\\/team\\/(\\d+)/.exec(location.hash);if(!m){V.innerHTML="<h1>SmallBall</h1>";return}const id=m[1],d=await(await fetch("/teams/"+id+"/profile")).json();
+if(!d.mine){V.innerHTML='<h1>'+d.name+'</h1><div class="matchup"><b>You at '+d.name+'</b><button id="mu-play">Play</button></div>';return}
+const by=s=>d.roster.find(p=>p.slot===s),f=PS.slice(0,9).map(k=>by(d.field_pos[SP.indexOf(k)]).player_id),pos=[...f,...d.roster.map(p=>p.player_id).filter(x=>!f.includes(x))].map(String);let ord=d.batting_order.map(k=>String(by(d.field_pos[k]).player_id));const nm=i=>d.roster.find(p=>String(p.player_id)===i).name;
+V.innerHTML='<h1>'+d.name+'</h1><h2>Lineup</h2><div id="t-lineup"><div>'+PS.map((k,i)=>'<label>'+k+' <select data-pos="'+i+'">'+d.roster.map(p=>'<option value="'+p.player_id+'">'+p.name+'</option>').join("")+'</select></label>').join("")+'</div><ol class="order"></ol></div><button id="lu-save">Save</button><span id="lu-msg"></span>';
+const S=[...V.querySelectorAll("select[data-pos]")],sync=()=>{S.forEach((s,i)=>s.value=pos[i]);const o=V.querySelector("ol.order");o.innerHTML=ord.map((x,i)=>'<li><span>'+(i+1)+'</span>'+nm(x)+'<button data-u="'+i+'">▲</button></li>').join("");o.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{const i=+b.dataset.u;if(i){[ord[i-1],ord[i]]=[ord[i],ord[i-1]];sync()}})};sync();
+S.forEach((s,i)=>s.addEventListener("change",()=>{const v=s.value,j=pos.indexOf(v),was=pos[i];pos[i]=v;pos[j]=was;if(i<9&&j>8)ord[ord.indexOf(was)]=v;if(i>8&&j<9)ord[ord.indexOf(v)]=was;sync()}));
+V.querySelector("#lu-save").onclick=async()=>{await fetch("/teams/"+id+"/lineup",{method:"POST",body:JSON.stringify({pos:pos.slice(0,9),ord})});V.querySelector("#lu-msg").textContent="Saved"}}
+addEventListener("hashchange",go);go();</script></body></html>`;
+const route = async (r) => {
+  const q = r.request(), u = new URL(q.url()); if (u.protocol === "chrome-extension:") return r.continue(); if (u.host !== "play.smallball.com") return r.abort();
+  const j = (d, status = 200) => r.fulfill({ status, contentType: "application/json", body: JSON.stringify(d) }); let m;
+  if ((m = /^\/teams\/(\d+)\/profile$/.exec(u.pathname))) return DB[m[1]] ? j(DB[m[1]]) : j({}, 404);
+  if ((m = /^\/teams\/(\d+)\/lineup$/.exec(u.pathname))) { const b = JSON.parse(q.postData()), d = DB[m[1]], F = ["1B", "2B", "SS", "3B", "LF", "CF", "RF", "P", "C"], sl = (id) => d.roster.find((p) => String(p.player_id) === id).slot; SAVES.push(+m[1]); if (d.jam) return j({ ok: true });
+    d.field_pos = SP.map((k) => sl(b.pos[F.indexOf(k)])); d.batting_order = b.ord.map((id) => d.field_pos.indexOf(sl(id))); return j({ ok: true }); }
+  if (/art\.jpg$/.test(u.pathname)) return r.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="8"><rect width="16" height="8" fill="#2f7d3b"/></svg>' });
+  return q.resourceType() === "document" ? r.fulfill({ contentType: "text/html", body: PAGE }) : j({});
+};
+const exe = "/usr/bin/google-chrome", flags = ["--no-sandbox"];
+
+// ---------- 1 and 2: the two files on their own ----------
+{
+  const br = await pw.chromium.launch({ executablePath: exe, headless: true, args: flags }), p = await br.newPage(); await p.route("**/*", route); await p.goto("https://play.smallball.com/#/");
+  for (const f of ["builder.js", "lineup-all.js"]) await p.addScriptTag({ content: fs.readFileSync(path.join(ext, f), "utf8") });
+  const x = await p.evaluate(() => { const L = window.__sbxLB, o = {}, st = (n) => L.cfg(1);
+    L.applyPreset(1, "power"); const c = L.cfg(1); L.saveCfg(1, { ...c, pw: { SS: { g: 1, a: 9, s: 0 } }, p9: false, w: { ...c.w, bp: 1 }, preset: "custom" });
+    L.applyPreset(1, "defense"); const d = L.cfg(1); o.clean = [d.preset, JSON.stringify(d.pw), d.p9, d.w.d]; o.mix = !!d.mix; L.applyPreset(1, "mix"); const e = L.cfg(1); o.back = [e.preset, e.pw.SS && e.pw.SS.a, e.p9, e.w.bp, !!e.mix];
+    L.applyPreset(2, "power"); L.applyPreset(2, "smallball"); o.nomix = L.cfg(2).mix; localStorage.setItem("sbx-builder-presets", JSON.stringify([{ name: "Homer <b>", w: c.w, order: "best", p9: false, pw: {} }])); L.applyPreset(3, "u0"); o.nm = [L.cfgName(L.cfg(3)), L.cfg(3).p9, L.cfgName(L.cfg(1))]; return o; });
+  ok(x.clean.join() === "defense,{},true,10", "picking a built-in preset resets position weights and Pitcher bats 9th", x.clean); ok(x.mix && x.back.join() === "custom,9,false,1,false", "↩ My last sliders brings the changes back", x); ok(x.nomix == null, "nothing to bring back when nothing was changed", x.nomix); ok(x.nm.join("|") === "⭐ Homer <b>|false|your sliders", "a custom preset is called by its own name", x.nm);
+  await br.close();
+}
+
+// ---------- 3: in the kit ----------
+let ctx, br; const init = () => { try { if (localStorage.getItem("sbx-t0")) return; for (const [k, v] of [["sbx-t0", "1"], ["sbx-tour-v1", "1"], ["sbx-start", "sb"], ["sbx-ease", '{"from":""}'], ["sbx-grumpy-ad", "1"], ["sbx-features", '{"radio":false,"mystart":false,"grumpy":false}'], ["sbx-pops", JSON.stringify({ mode: "all", mute: ["xmas", "cards", "sbsn", "chn", "tnp", "new", "cfb", "logo", "bonly", "mykit", "dtsale", "want", "clan", "clip"], seen: {} })]]) localStorage.setItem(k, v); } catch (_) {} };
+if (phone) { br = await pw.chromium.launch({ executablePath: exe, headless: true, args: flags }); ctx = await br.newContext({ ...pw.devices[ipad ? "iPad Pro 11 landscape" : "iPhone 13"], isMobile: !ipad }); }
+else ctx = await pw.chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), "cklc-")), { executablePath: exe, headless: true, viewport: { width: 1300, height: 950 }, args: [`--disable-extensions-except=${kit}`, `--load-extension=${kit}`, ...flags] });
+await ctx.route("**/*", route); await ctx.addInitScript(init);
+const p = await ctx.newPage(), errs = []; p.on("pageerror", (e) => errs.push(e.message)); const pic = async (n, full) => { if (shot) await p.screenshot({ path: `${shot}-${n}.png`, fullPage: !!full }); };
+const open = async (h) => { await p.goto("about:blank"); await p.goto("https://play.smallball.com/" + h); if (phone) await p.addScriptTag({ content: src }); await p.waitForTimeout(3500); };
+const go = async (h) => { await p.evaluate((h) => { location.hash = h; }, h); await p.waitForTimeout(900); };
+const L = "#sbx-build [data-lall]", tx = (s) => p.evaluate((s) => (document.querySelector(s) || {}).textContent || "", s), A = (a) => p.evaluate((a) => { const b = document.querySelector('#sbx-build [data-la="' + a + '"]'); if (!b || b.disabled) return false; b.click(); return true; }, a), ls = (k) => p.evaluate((k) => JSON.parse(localStorage.getItem(k) || "null"), k), flat = (id) => JSON.stringify([DB[id].field_pos, DB[id].batting_order]);
+const has = (s, re, ms) => p.waitForFunction(([s, r]) => new RegExp(r).test((document.querySelector(s) || {}).textContent || ""), [s, re.source], { timeout: ms || 60000 }).then(() => true, () => false), swap = (id) => { const f = DB[id].field_pos; [f[5], f[7]] = [f[7], f[5]]; };
+await p.goto("https://play.smallball.com/"); await p.evaluate(() => localStorage.setItem("sbx-builder", JSON.stringify({ 102: { preset: "balanced", w: { bc: 5, bs: 5, bp: 5, r: 4, d: 5, tp: 0 }, order: "classic", locks: ["10203"] }, 103: { preset: "power", w: { bc: 3, bs: 4, bp: 10, r: 2, d: 3, tp: 0 }, order: "classic" } })));
+await open("#/team/101"); ok(await has("#sbx-build", /Optimize my way/, 15000) && !/lineup card/i.test(await tx("#sbx-build")), "the old screen is back, no lineup card"); let c = await ls("sbx-builder"); ok(/Using ⭐ My preset/.test(await tx(L)) && c[102].preset === "u0" && c[102].locks.join() === "10203" && c[103].preset === "power" && (await ls("sbx-builder-presets"))[0].name === "My preset", "it opens on the owner's own preset; a picked ready-made one stays", [await tx(L), c]); await pic("open", true);
+await p.click("#sbx-build [data-act=cust]"); ok(/Ready-made/.test(await tx("#sbx-build .presets")), "ready-made presets are there to choose from"); await p.evaluate(() => { const r = document.querySelector('#sbx-build [data-w="d"]'); r.value = "10"; r.dispatchEvent(new Event("input")); r.dispatchEvent(new Event("change")); }); ok(/You've changed it/.test(await tx(L)), "a moved slider shows as changed", await tx(L)); await pic("sliders", true);
+const before = [101, 102, 103].map(flat), lock = DB[102].roster[3].slot; await A("ask"); ok(/Set 3 teams/.test(await tx(L)) && !SAVES.length, "it asks which teams first", await tx(L)); await p.click('[data-lac="103"]'); ok(/Set 2 teams/.test(await tx(L)), "a team can be left out"); await pic("ask", true);
+const wide = await p.evaluate(() => { const r = document.querySelector("#sbx-build .sbla").getBoundingClientRect(), b = document.querySelector("#sbx-build").getBoundingClientRect(); return r.right > b.right + 1 || [...document.querySelectorAll("#sbx-build .sbla .bb")].some((x) => x.getBoundingClientRect().right > r.right + 1); }); ok(!wide, "it fits inside the builder");
+await A("go"); ok(await has(L, /2 teams play your preset/), "one press sets them", await tx(L)); ok(SAVES.join() === "102,101" && flat(103) === before[2] && flat(101) !== before[0], "each saved once, the unchecked one left alone", SAVES); ok(DB[102].field_pos.indexOf(lock) === JSON.parse(before[1])[0].indexOf(lock), "a locked man stays put"); c = await ls("sbx-builder"); ok(c[101].w.d === 10 && c[102].w.d === 10 && c[102].locks.join() === "10203" && c[103].w.d === 3 && (await ls("sbx-builder-presets"))[0].w.d === 10, "the settings went with it, and into the preset", c); ok(!(await p.evaluate(() => document.querySelector('iframe[src*="sbxlu=2"]'))), "the hidden page is gone"); ok(/Saved in SmallBall/.test(await tx("#sbx-build .live")), "the page shows what was saved"); await pic("set", true);
+const set = [101, 102].map(flat); await A("undo"); ok(await has(L, /2 teams back to the lineup before/) && flat(101) === before[0] && flat(102) === before[1] && (await ls("sbx-builder"))[102].w.d === 5, "undo puts lineups and settings back", [await tx(L), flat(101)]);
+await A("ask"); ok(/Set 2 teams/.test(await tx(L)), "it remembers who was left out"); await A("go"); await has(L, /2 teams play your preset/); ok([101, 102].map(flat).join() === set.join(), "and sets them again");
+// training moves men on the team on screen and on another one
+SAVES.length = 0; swap(102); await open("#/team/102"); ok(await has(L, /Men have moved on River Mules/, 15000) && !SAVES.length, "a moved man: it says so and saves nothing", await tx(L)); await pic("moved", true); await A("back"); ok(await has(L, /1 team back in place/) && SAVES.join() === "102" && flat(102) === set[1], "one press puts him back", SAVES);
+// saving a lineup yourself makes it the one to keep
+await open("#/team/101"); const sel = await p.evaluate(() => { const S = [...document.querySelectorAll("select[data-pos]")], v = S[1].value; S[0].value = v; S[0].dispatchEvent(new Event("change", { bubbles: true })); return v; }); await p.click("#lu-save"); await p.waitForTimeout(3500); ok((await ls("sbx-lall")).clubs[101].form.pos[0] === sel && !/Men have moved on Tin/.test(await tx(L)), "a lineup you save yourself isn't called moved", await tx(L));
+// SmallBall drops a save
+DB[102].jam = 1; DB[102].field_pos = [0, 1, 2, 3, 4, 5, 6, 7, 8]; await A("ask"); await A("go"); ok(await has(L, /kept the lineup from before/) && /didn't keep all of it/.test(await tx(L)), "a dropped save is reported, not called done", await tx(L)); DB[102].jam = 0; await pic("drop", true);
+// optimize still only fills the form
+SAVES.length = 0; if (!(await p.$("#sbx-build .presets"))) await p.click("#sbx-build [data-act=cust]"); await p.click('#sbx-build [data-preset="power"]'); await p.click("#sbx-build [data-act=opt]"); ok(await has("#sbx-build .msg", /Built with/, 20000) && !SAVES.length, "Optimize my way fills the form and saves nothing");
+// someone who set teams with the old lineup card
+const form = (id) => { const d = DB[id], by = (s) => String(d.roster.find((m) => m.slot === s).player_id), F = ["1B", "2B", "SS", "3B", "LF", "CF", "RF", "P", "C"]; return { pos: F.map((k) => by(d.field_pos[SP.indexOf(k)])), order: d.batting_order.map((k) => by(d.field_pos[k])) }; };
+await p.evaluate((f) => { localStorage.removeItem("sbx-lall"); localStorage.setItem("sbx-lcard", JSON.stringify({ clubs: { 103: { rev: 1, form: f, at: 5 } }, skip: { 101: 1 }, road: {} })); }, form(103)); swap(103); await open("#/lineupcard"); ok(await has("#sbx-build", /Optimize my way/, 15000), "an old lineup card link opens the builder"); await open("#/team/103"); ok(await has(L, /Men have moved on Saltwater Nine/, 15000) && (await ls("sbx-lcard")).clubs[103], "a team set with the old card is still looked after, and the card's own settings are kept", await tx(L));
+ok(!errs.length, "no page errors", errs); await ctx.close(); if (br) await br.close();
+console.log(fail ? `\n${fail} FAILED` : "\nAll good."); process.exit(fail ? 1 : 0);
