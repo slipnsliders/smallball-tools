@@ -1,5 +1,5 @@
 // Derby sounds: made on the spot, plus the crowd clips the baseball games use (Lithodora's SFX pack, credits in ../hit/sfx/CREDITS.md).
-import { mem } from "./kit.mjs?v=16";
+import { mem } from "./kit.mjs?v=17";
 export let on = mem.get("sound", true); let AC = null, bed = null, loud = null, playing = false;
 export const CLIPS = { crowd: .16, homer: .8, roar: .7, cheer: .75, cheer2: .26, yay: .25, claps: .38, claps2: .22, rally: .25, aww: .4, ooh: .28, groan: .22 }, clips = {};
 let bus = null, bend = 1, sport = "soccer";   // bend = a little higher or lower each time, so the same hit never sounds quite the same twice

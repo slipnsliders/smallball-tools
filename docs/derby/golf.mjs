@@ -1,8 +1,8 @@
 // Golf: three holes of mini putt, dealt from the 45 in holes.mjs so they change every round. Pull back like a slingshot and let go.
 // You look straight down on it. x is across the hole, d is how far along it is. On a tall screen the hole runs up, on a wide one it runs to the right.
-import { cue } from "./cue.mjs?v=16";
-import * as M from "./holes.mjs?v=16";
-import { cl, mix, man, mem } from "./kit.mjs?v=16";
+import { cue } from "./cue.mjs?v=17";
+import * as M from "./holes.mjs?v=17";
+import { cl, mix, man, mem } from "./kit.mjs?v=17";
 const BR = 4.4, MAX = 6, PULL = 92, FAR = 760;   // MAX = putts before you pick it up, PULL = the longest pull, FAR = how far that one rolls
 // see = how much of the roll the dots show, hole = the cup's size, fast = the fastest a ball can go and still drop, hills = how much slopes push, quick = how fast windmills and gates move, open = nothing gets in the way
 export const LEVELS = [
@@ -83,8 +83,8 @@ function party(x, y, n) { if (G.host.calm) return; for (let i = 0; i < n; i++) {
 const poly = (c, p, f, s, w) => { c.beginPath(); for (let i = 0; i < p.length; i += 2) c[i ? "lineTo" : "moveTo"](p[i], p[i + 1]); if (f) { c.closePath(); c.fillStyle = f; c.fill(); } if (s) { c.strokeStyle = s; c.lineWidth = w; c.lineCap = c.lineJoin = "round"; c.stroke(); } };
 const dot = (c, x, y, a, b, f, s, w) => { c.beginPath(); c.ellipse(x, y, Math.max(0, a), Math.max(0, b), 0, 0, 7); if (f) { c.fillStyle = f; c.fill(); } if (s) { c.strokeStyle = s; c.lineWidth = w; c.stroke(); } };
 // The grass and everything beside the hole, seen from above. No fans here: you're looking down
-function paintField(c, v, layer) {
-  if (layer) return; const { x0, x1, y0, y1 } = v; let seed = 23; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647; c.fillStyle = "#3f9a45"; c.fillRect(x0, y0, x1 - x0, y1 - y0); c.save(); c.translate(200, 200); c.rotate(-.6); for (let i = -14; i < 14; i++) if (i % 2) { c.fillStyle = "#46a34c"; c.fillRect(-700, i * 34, 1400, 34); } c.restore();
+function paintField(c, v) {
+  const { x0, x1, y0, y1 } = v; let seed = 23; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647; c.fillStyle = "#3f9a45"; c.fillRect(x0, y0, x1 - x0, y1 - y0); c.save(); c.translate(200, 200); c.rotate(-.6); for (let i = -14; i < 14; i++) if (i % 2) { c.fillStyle = "#46a34c"; c.fillRect(-700, i * 34, 1400, 34); } c.restore();
   for (let i = 0; i < 2200; i++) { c.fillStyle = R() < .5 ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.09)"; c.fillRect(mix(x0, x1, R()), mix(y0, y1, R()), 1.3, 2); }
   const [ax, ay] = at(82, -12), [bx, by] = at(318, DEPTH + 12), bed = [Math.min(ax, bx), Math.max(ax, bx), Math.min(ay, by), Math.max(ay, by)], free = (x, y, r) => x + r < bed[0] || x - r > bed[1] || y + r < bed[2] || y - r > bed[3];
   const blob = (x, y, r, col, lite) => { dot(c, x + 2.5, y + 3, r, r, "rgba(0,0,0,.22)"); for (let i = 0; i < 9; i++) { const a = i * .698, k = r * .62; dot(c, x + Math.cos(a) * k, y + Math.sin(a) * k, r * .42, r * .42, col); } dot(c, x, y, r * .8, r * .8, col); for (let i = 0; i < 6; i++) { const a = R() * 7, k = R() * r * .6; dot(c, x - r * .15 + Math.cos(a) * k, y - r * .2 + Math.sin(a) * k, r * .2, r * .2, lite); } };

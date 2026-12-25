@@ -3,15 +3,15 @@
 //   turn(level) → a new try · down/move/up/key = the touch · step(dt) · draw(canvas, art) · paintField(canvas, view, layer) · view(v) = the screen changed
 // A sport tells the frame how a try went with host.done(points, big words, small words), then host.next().
 // Nothing leaves this browser. Best scores are kept as hit-derby.
-import * as K from "./kit.mjs?v=16"; import * as A from "./sound.mjs?v=16"; import * as soccer from "./soccer.mjs?v=16"; import * as basketball from "./basketball.mjs?v=16"; import * as hockey from "./hockey.mjs?v=16"; import * as golf from "./golf.mjs?v=16"; import * as football from "./football.mjs?v=16"; import * as baseball from "./baseball.mjs?v=16";
-import * as H from "./home.mjs?v=16"; import * as C from "./cue.mjs?v=16";
+import * as K from "./kit.mjs?v=17"; import * as Scene from "./scene.mjs?v=17"; import * as A from "./sound.mjs?v=17"; import * as soccer from "./soccer.mjs?v=17"; import * as basketball from "./basketball.mjs?v=17"; import * as hockey from "./hockey.mjs?v=17"; import * as golf from "./golf.mjs?v=17"; import * as football from "./football.mjs?v=17"; import * as baseball from "./baseball.mjs?v=17";
+import * as H from "./home.mjs?v=17"; import * as C from "./cue.mjs?v=17";
 const $ = (id) => document.getElementById(id), { cl, mem } = K;
 const SPORTS = { soccer, basketball, hockey, golf, football, baseball }, SOON = [];   // baseball uses the swing from ../hit/swing.mjs
 const NAMES = [["T-Ball", "3 to 6"], ["Rookie", "7 to 9"], ["All-Star", "10 to 12"], ["Big League", "13 and up"]];
 let sp = soccer, S = soccer.sport, lvl = cl(mem.get("lvl", 1) | 0, 0, 3), scr = "load", dots = [], pts = 0, G = null, began = 0, wantFull = false, V = null, last = 0, test = null, saved = mem.get("derby", { best: {}, taught: {} });
 { const want = new URLSearchParams(location.search).get("sport") || saved.sport; if (Object.hasOwn(SPORTS, want)) { sp = SPORTS[want]; S = sp.sport; } }   // ?sport=basketball opens on that one
 const quiet = matchMedia("(prefers-reduced-motion: reduce)"), calmSet = !!mem.get("set", {}).calm, small = matchMedia("(max-width:600px),(max-height:520px)");
-const dog = new Image(); dog.src = "../hit/eugene.png?v=1"; const art = { us: null, them: null, dog };
+const dog = new Image(); dog.src = "../hit/eugene.png?v=1"; Scene.load(["soccer", "basketball", "hockey", "football", "baseball"], () => { if (V) { V.key = ""; size(); } }); const art = { us: null, them: null, dog };
 const bestKey = () => (S.board || S.id) + "/" + lvl, count = (n) => n + (n === 1 ? " point" : " points");
 const host = { noise: A.play, buzz: (n) => { try { mem.get("set", {}).buzz !== false && navigator.vibrate && navigator.vibrate(n); } catch (_) {} }, say, done, next, ago: (t = performance.now()) => cl((t - last) / 1000, -.05, .05), streak: 0, get calm() { return quiet.matches || calmSet; }, get teach() { return !saved.taught[S.id]; },
   get guide() { return (saved.taught[S.id] | 0) < 3 || cold > 1 ? 2 : lvl < 2 ? 1 : 0; },   // the help on the field: 2 = a hand shows the move (until it has worked three times, and again after two misses in a row), 1 = just the spot for your thumb, 0 = none
@@ -28,7 +28,7 @@ function fresh() { told = 0; boom = null; const was = S.zoom; if (S.id === "golf
 function done(n, big, note) {
   told = G.clock; const good = n > 0; host.streak = n >= (S.hot || 1) ? host.streak + 1 : 0; const fire = host.streak >= 3; if (fire) n++;
   dots.push(n); pts += n; for (let i = S.cost || 1; i > 0; i--) K.eat(); hud(); if (good && (saved.taught[S.id] | 0) < 3) { saved.taught[S.id] = (saved.taught[S.id] | 0) + 1; mem.set("derby", saved); }
-  say(big, good ? (fire ? `${host.streak} in a row! +${n}` : n > 1 ? "+" + n : "") : note); cold = good ? 0 : cold + 1; A.result(n, cold, lvl > 1); if (fire) A.play("chime", cl((host.streak - 3) / 7)); if (good) cheer = 1.2;
+  say(big, good ? (fire ? `${host.streak} in a row! +${n}` : n > 1 ? "+" + n : "") : note); cold = good ? 0 : cold + 1; A.result(n, cold, lvl > 1); if (fire) A.play("chime", cl((host.streak - 3) / 7)); if (good) cheer = 1.2; else groan = 1.1;
 }
 // All-Star and Big League don't make you wait: once you've seen how it went, your next touch starts the next try (and counts as its first touch, unless there's a play to look at first)
 function skip() { if (lvl < 2 || !told || G.clock - told < .4 || dots.length >= S.tries || K.tries() <= 0) return true; G.ph = "over"; return next() && G.ph !== "set"; }
@@ -59,7 +59,7 @@ function mine() {   // your player: a name, colors and a look
 $("mename").oninput = (e) => { K.me.n = e.target.value.trim().slice(0, 14); K.saveMe(); }; $("mename").onkeydown = (e) => { if (e.key === "Enter") e.target.blur(); };
 
 // ── the screen ──
-const cv = $("cv"), c = cv.getContext("2d"), layers = [0, 1, 2].map(() => document.createElement("canvas")); let cheer = 0, told = 0, cold = 0, boom = null, slide = null;   // cold = misses in a row
+const cv = $("cv"), c = cv.getContext("2d"), field = document.createElement("canvas"); let cheer = 0, groan = 0, told = 0, cold = 0, boom = null, slide = null;   // cold = misses in a row
 const wall = () => (S.wall ? S.wall(V) : 54);   // the wall the fans stand behind
 function size() {
   const r = $("view").getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1), W = Math.round(r.width * d), H = Math.round(r.height * d), playing = scr === "play"; if (!W || !H) return;
@@ -67,14 +67,12 @@ function size() {
   // room at the top for the score and the big words, so they never cover a man. In a tall view the kick is a longer one
   const top = (playing ? (wide ? (r.height < 420 ? 72 : 122) : r.width > 600 ? 276 : 232) : wide ? 60 : r.height > 150 ? 104 : 8) * d, z0 = wide ? Math.min((H - top) / 205, W / 264) : Math.min(W / 264, (H - top) / 190), far = S.zoom || 1, z = z0 * far, side = !playing && wide ? W * .3 : W / 2;   // far = a sport can step back from the goal (soccer does, after every one you make)
   const y0 = 62 - top / z, y1 = y0 + H / z, x0 = 200 - side / z, by = cl(y1 - (wide ? 36 : 58), 200, 330 + 160 * (1 / far - 1)); V = { key, W, H, d, z, x0, x1: x0 + W / z, y0, y1, by }; S.view(V);
-  layers.forEach((l, i) => { l.width = W; l.height = i ? Math.max(1, Math.ceil((wall() + 6 - y0) * z)) : H; const k = l.getContext("2d"); k.setTransform(z, 0, 0, z, -x0 * z, -y0 * z); S.paintField(k, V, i); });
+  field.width = W; field.height = H; const k = field.getContext("2d"); k.setTransform(z, 0, 0, z, -x0 * z, -y0 * z); S.paintField(k, V);
 }
 function draw(dt) {
-  if (!V || !G || !art.us) return; cheer = Math.max(0, cheer - dt); const { z, x0, y0 } = V, sh = host.calm ? 0 : G.shake * 2.2 * z / 2, ox = sh ? Math.sin(G.clock * 71) * sh : 0, oy = sh ? Math.cos(G.clock * 83) * sh : 0;
-  c.setTransform(1, 0, 0, 1, ox, oy); c.drawImage(layers[0], 0, 0); const hop = (i) => (cheer && !host.calm ? -Math.abs(Math.sin(cheer * 11 + i * 1.6)) * 3.4 * z * Math.min(1, cheer * 2) : 0);
-  // the fans jump behind the wall
-  c.save(); c.beginPath(); c.rect(-9, -9, V.W + 18, (wall() - y0) * z + 9); c.clip(); c.drawImage(layers[1], 0, hop(0)); c.drawImage(layers[2], 0, hop(1)); c.restore();
-  c.setTransform(z, 0, 0, z, -x0 * z + ox, -y0 * z + oy); S.draw(c, art); if (boom) C.burst(c, V, boom, G.clock, host.calm);
+  if (!V || !G || !art.us) return; cheer = Math.max(0, cheer - dt); groan = Math.max(0, groan - dt); const { z, x0, y0 } = V, sh = host.calm ? 0 : G.shake * 2.2 * z / 2, ox = sh ? Math.sin(G.clock * 71) * sh : 0, oy = sh ? Math.cos(G.clock * 83) * sh : 0;
+  c.setTransform(1, 0, 0, 1, ox, oy);  c.drawImage(field, 0, 0);
+  c.setTransform(z, 0, 0, z, -x0 * z + ox, -y0 * z + oy); if (S.id !== "golf") Scene.crowd(c, V, wall(), [cheer, groan], G.clock, host.calm, S.id === "soccer" || S.id === "hockey"); S.draw(c, art); if (boom) C.burst(c, V, boom, G.clock, host.calm);
 }
 function loop(ms) { const dt = Math.min(.05, (ms - (last || ms)) / 1000); last = ms; if (G && V) { for (let i = 0; i < (test ? test.fast : 1); i++) if (scr === "play" && G) S.step(dt); else if (G) G.clock += dt; draw(dt); } requestAnimationFrame(loop); }
 function full() { const on = wantFull || (scr === "play" && (H.app || small.matches)); $("game").classList.toggle("big", on); document.body.style.overflow = on || H.app ? "hidden" : ""; $("big").hidden = H.app || (scr === "play" && small.matches); $("big").setAttribute("aria-pressed", wantFull); $("big").title = wantFull ? "Small screen" : "Full screen"; $("big").setAttribute("aria-label", "Full screen"); size(); }
