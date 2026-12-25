@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.387.1
+// @version      1.388.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -546,7 +546,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.387.1";   // filled in by the build
+  const KIT_VERSION = "1.388.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4700,6 +4700,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.388.0", d: "Dec 24", k: "big", t: "🔒 LOCK SKILL AT", mob: [], items: ["🔒 <b>Lock skill at:</b> in the Deluxe Trainer, every skill on the man card in the side bar has a 🔒 next to its balls. Tap it and pick a level (80, 85, 90, 95, 99, 100, or ±1). When he gets there, his balls for that skill go to his next skill with balls (➡️ Next skill), or he walks to rest (😴 Rest). Each man keeps his own locks, and you can change them mid-training. A lock he has reached turns red."] },
     { v: "1.387.1", d: "Dec 24", k: "small", items: ["🌙 <b>Last night’s SmallBall Tonight.</b> When the newest full show is on YouTube, it’s in the Community menu for three days."] },
     { v: "1.387.0", d: "Dec 24", k: "big", items: ["🧩 <b>The Lineup Builder is back the way it was.</b> The lineup card walk-through is gone. Lineups you set with it stay as they are.", "⭐ <b>It opens on your own preset.</b> Move the sliders to how you want your teams to play. The ready-made presets are general styles to pick from, the same for every team.", "📌 <b>Use this for all my teams:</b> check your teams, press once, and every lineup is set with your preset and saved in SmallBall. ↩ Undo puts them back.", "🧢 When training moves men out of a lineup you saved, one press puts them back."] },
     { v: "1.386.0", d: "Dec 24", k: "small", items: ["🏆 <b>One-tap tournament sign-ups.</b> On 🗂️ My SBTC, tap a club and it\u2019s in the tournament. No more Google form. Changed your mind? Tap Undo. The tournament pages and 🔁 Sign up again work the same way. The first time, sign in once with your email.", "🌱 <b>Add to the Farm in two taps.</b> If you\u2019re already on the Hill or the Farm, ➕ Add to the Farm on My SBTC asks once and puts the club on the ladder."] },
@@ -7636,6 +7637,12 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     if (t.closest('[data-dtx="cagetag"]')) { try { localStorage.setItem("sbx-dt-cagetag", localStorage.getItem("sbx-dt-cagetag") === "0" ? "1" : "0"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="spent"]')) { try { localStorage.setItem("sbx-dt-0rest", dtSpentOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="ra"]')) { try { localStorage.setItem("sbx-dt-restall", dtRaOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
+    const lkb = t.closest("[data-dtlk]"), lkv = t.closest("[data-dtlkv]"), lkd = t.closest("[data-dtlkdo]"), lkx = t.closest("[data-dtlkx]");
+    if (lkb || lkv || lkd || lkx) { const act = (D.men || []).find((m) => m.act); if (!act) return;
+      if (lkb) { const k = act.pid + ":" + lkb.dataset.dtlk; DTU.lkSel = DTU.lkSel === k ? "" : k; }
+      else if (lkv) { const [id, v] = lkv.dataset.dtlkv.split(":"); sklkSet(act.pid, id, v === "off" ? null : +v); }
+      else if (lkd) sklkDoSet(act.pid, lkd.dataset.dtlkdo); else DTU.lkSel = "";
+      rail.dataset.sig = ""; dtRails(); return; }
     const bs = t.closest("[data-dtbstep]"), be = t.closest('[data-dtx="beven"]');
     if (bs || be) { const act = (D.men || []).find((m) => m.act); if (!act) return; let S; if (be) S = Object.assign({}, DT_DEF); else { const [id, n] = bs.dataset.dtbstep.split(":"), S0 = dtBpSched(act), Z = { power: 0, skill: 0, contY: 0, pen: 0, lane: 0, gun: 0, track: 0 }; S = n === "all" ? Object.assign(Z, { [id]: 10 }) : n === "clr" ? Object.assign(Z, S0, { [id]: 0 }) : dtStep(S0, id, n); }
       rail.dataset.sig = ""; await dtBpCommit(act, S); return; }
@@ -7660,6 +7667,34 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ⚾ Baseball panel (Slip, Dec 5: "make it easier to control how many baseballs for each skill. Slider? Pop up + / -").
   // One row per skill: his number, − , a 0–10 slider, +. Still 10 balls a man: going over takes one from his biggest other pile.
   const DT_BPS = [["pen", 0, "Pitch"], ["gun", 1, "Catch"], ["lane", 2, "Throw"], ["track", 3, "Run"], ["skill", 4, "Bat Skill"], ["power", 5, "Power"], ["contY", 6, "Contact"]];
+
+  // 🔒 Lock skill at: X (Slip, Dec 24: "let players set their own skill cap to send them back at … send them back at 100 or x or
+  // send them to next skill", "done with giving out balls", "Lock button next to each skill and when you click on it an option to
+  // cap it comes up"). A 🔒 beside each skill's balls on the side bar man card; tap it for the levels. Per man, kept on this computer
+  // (localStorage sbx-sklk {pid:{station:level}}, sbx-sklk-do {pid:"next"|"rest"}, Next skill to start). The bridge does the rest
+  // (SKL block): once he reaches it, those balls move on to his next skill, or he rests. Nothing happens until a lock is set.
+  const sklkAll = () => { try { return JSON.parse(localStorage.getItem("sbx-sklk") || "{}") || {}; } catch (_) { return {}; } };
+  const sklkOf = (pid) => sklkAll()[String(pid)] || {};
+  const sklkDo = (pid) => { try { return (JSON.parse(localStorage.getItem("sbx-sklk-do") || "{}") || {})[String(pid)] === "rest" ? "rest" : "next"; } catch (_) { return "next"; } };
+  const sklkSig = () => { try { return (localStorage.getItem("sbx-sklk") || "") + (localStorage.getItem("sbx-sklk-do") || ""); } catch (_) { return ""; } };
+  function sklkSet(pid, id, v) { const A = sklkAll(), k = String(pid), P = A[k] || {}; if (v == null) delete P[id]; else P[id] = Math.max(1, Math.min(100, Math.round(v)));
+    if (Object.keys(P).length) A[k] = P; else delete A[k]; try { localStorage.setItem("sbx-sklk", JSON.stringify(A)); } catch (_) {} }
+  function sklkDoSet(pid, v) { let A = {}; try { A = JSON.parse(localStorage.getItem("sbx-sklk-do") || "{}") || {}; } catch (_) {} A[String(pid)] = v; try { localStorage.setItem("sbx-sklk-do", JSON.stringify(A)); } catch (_) {} }
+  function sklkBtn(act, id, si, nm) { const cap = sklkOf(act.pid)[id], v = Math.floor(+act.s[si]), hit = cap != null && v >= cap, sel = DTU.lkSel === act.pid + ":" + id;
+    const tt = cap == null ? "Lock " + nm + " at… (pick a level: when he gets there, his " + nm + " balls go to his next skill, or he rests)" : "Lock skill at: " + cap + (hit ? " · he's there: no more " + nm + " for him" : "") + " · tap to change";
+    return '<button type="button" class="sbx-klk' + (cap != null ? " sbx-on" : "") + (hit ? " sbx-hit" : "") + (sel ? " sbx-sel" : "") + '" data-dtlk="' + id + '" title="' + tt + '" aria-label="' + tt + '">🔒' + (cap != null ? "<b>" + cap + "</b>" : "") + "</button>"; }
+  function sklkPad(act) { const sel = DTU.lkSel || "", p = String(act.pid) + ":"; if (!sel.startsWith(p)) return ""; const id = sel.slice(p.length), B = DT_BPS.find((x) => x[0] === id); if (!B) return "";
+    const nm = SKL[B[1]][2], cap = sklkOf(act.pid)[id], v = Math.floor(+act.s[B[1]]), base = cap != null ? cap : Math.min(100, v + 1), d = sklkDo(act.pid);
+    const o = (val, tx, on) => '<button type="button" data-dtlkv="' + id + ":" + val + '"' + (on ? ' class="sbx-on"' : "") + ">" + tx + "</button>";
+    return '<div class="sbx-klp"><div class="sbx-klp-t">🔒 Lock skill at: <b>' + (cap != null ? cap : "–") + '</b><span></span><button type="button" data-dtlkx="1" class="sbx-klp-x" title="Close">✓</button></div><div class="sbx-klp-s">' + esc(nm) + " · he has " + v + " now</div>" +
+      '<div class="sbx-klp-g">' + o("off", "Off", cap == null) + [80, 85, 90, 95, 99, 100].map((n) => o(n, String(n), cap === n)).join("") + o(Math.max(1, base - 1), "−1") + o(Math.min(100, base + 1), "+1") + "</div>" +
+      '<div class="sbx-klp-g"><span>When he gets there:</span><button type="button" data-dtlkdo="next"' + (d === "next" ? ' class="sbx-on"' : "") + ' title="His leftover balls for a locked skill go to his next skill that has balls">➡️ Next skill</button><button type="button" data-dtlkdo="rest"' + (d === "rest" ? ' class="sbx-on"' : "") + ' title="He walks to rest">😴 Rest</button></div></div>'; }
+  (function sklkCss() { if (document.getElementById("sbx-sklk-css")) return; const s = document.createElement("style"); s.id = "sbx-sklk-css";
+    s.textContent = "#sbx-dtk .kr.kr2{grid-template-columns:minmax(0,1fr) auto auto!important}#sbx-dtk .kr.kr2{column-gap:3px!important}#sbx-dtk .sbx-klk{width:24px;min-width:24px;min-height:28px!important;padding:0!important;border-radius:8px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:0;font:800 10px/1 Inter,system-ui,sans-serif!important;background:#ffffff0a!important;border:1px dashed #ffffff3a!important;color:#cbd5e1!important;opacity:.6;white-space:nowrap;cursor:pointer}#sbx-dtk .sbx-klk b{font:900 10.5px/1 Inter,system-ui,sans-serif;margin-top:1px}#sbx-dtk .sbx-klk.sbx-on{font-size:8px!important}#sbx-dtk .sbx-klk:hover{opacity:1}#sbx-dtk .sbx-klk.sbx-on{opacity:1;border:1px solid #60a5fa!important;background:#1d4ed838!important;color:#dbeafe!important}#sbx-dtk .sbx-klk.sbx-hit{border-color:#ef4444!important;background:#ef444433!important;color:#fecaca!important}#sbx-dtk .sbx-klk.sbx-sel{outline:2px solid #ffd23a;outline-offset:1px;opacity:1}" +
+      "#sbx-dtk .sbx-klp{margin:2px 0;padding:6px;border-radius:12px;background:#132a46;border:1px solid #60a5fa;display:flex;flex-direction:column;gap:5px;font:12px/1.3 Inter,system-ui,sans-serif;color:#e8f0e2}#sbx-dtk .sbx-klp-t{display:flex;align-items:center;gap:4px;font-weight:800;white-space:nowrap}#sbx-dtk .sbx-klp-t b{color:#93c5fd}#sbx-dtk .sbx-klp-t span{flex:1}#sbx-dtk .sbx-klp-s{margin-top:-4px;font-size:11px;opacity:.7}#sbx-dtk .sbx-krn .kq2{padding:0 4px!important;font-size:11px!important}#sbx-dtk .sbx-krn .kq2 b{font-size:15px!important}#sbx-dtk .sbx-krn .sbx-klk{width:20px;min-width:20px}#sbx-dtk .sbx-klp-g{display:flex;flex-wrap:wrap;gap:4px;align-items:center}#sbx-dtk .sbx-klp-g span{font-weight:700;opacity:.8;margin-right:2px}#sbx-dtk .sbx-klp button{min-height:28px!important;min-width:34px;padding:0 8px!important;border-radius:10px!important;font:800 12px Inter,system-ui,sans-serif!important;background:#ffffff14!important;border:1px solid #ffffff22!important;color:#fff!important;cursor:pointer}#sbx-dtk .sbx-klp button.sbx-on{background:#60a5fa!important;border-color:#60a5fa!important;color:#08101f!important}#sbx-dtk .sbx-klp .sbx-klp-x{background:#1f9d55!important;border-color:#1f9d55!important}";
+    (document.head || document.documentElement).appendChild(s); })();
+  document.addEventListener("sbx-sklock", (ev) => { try { const d = JSON.parse(ev.detail || "{}"); if (!d || !d.name) return;
+    DTU.toast = "🔒 " + d.name + " reached " + (d.sk || []).map((x) => x[0] + " " + x[1]).join(", ") + (d.act === "next" && d.to ? ": his balls go to " + d.to + "." : ": off to rest."); DTU.toastAt = Date.now(); try { dtRails(); } catch (_) {} } catch (_) {} });
   const dtKcol = (v) => tierColor(Math.max(1, Math.min(10, Math.floor(v / 10))))   // 🌈 the star colours, like the squad cards (Slip, Dec 11);
   const dtStep = (S0, id, n) => (+n > 0 ? SBXCB.inc(S0, id) : SBXCB.dec(S0, id));   // the ClipBoard's +/− rules (bag first, then the largest other skill)
   const dtTo = (S0, id, v) => { let S = SBXCB.norm(S0); for (let i = 0; i < 10 && (S[id] || 0) !== v; i++) { const N = (S[id] || 0) < v ? SBXCB.inc(S, id) : SBXCB.dec(S, id); if (SBXCB.same(N, S)) break; S = N; } return S; };
@@ -7804,8 +7839,8 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
         (slim ? b(n >= 10 ? "clr" : "all", "⚾" + n, n >= 10 ? "Clear " + nm : "All 10 balls on " + nm, false, "sbx-kall" + (n >= 10 ? " sbx-on" : "")) : '<b class="' + (n ? "" : "z") + '">' + n + "</b>") + b(1, "+", "One ball more", n >= 10) +
         (slim ? "" : b("all", "ALL", "All 10 balls on " + nm, false, "sbx-kall" + (n >= 10 ? " sbx-on" : "")) + b("clr", "✕", "Clear: take all his balls off " + nm, !n, "sbx-kclr")) + "</span>"; };
     const body = '<div class="kr kr2' + (w < 260 ? " sbx-krn" : "") + '">' + DT_BPS.map(([id, si, nm]) => { const v = dtSv(act.e && dtDecOn() ? act.e[si] : act.s[si]), g = act.g && act.g[si], c = dtKcol(v);
-      return '<button type="button" class="kq2' + (si === onSi ? " on" : "") + '" data-dtsend="' + id + '" title="' + esc(SKL[si][2]) + ': send him to train it" style="background:linear-gradient(90deg,' + c + "40 " + Math.max(3, Math.min(100, v)) + "%,#ffffff0a " + Math.max(3, Math.min(100, v)) + '%)!important"><span>' + nm.replace("Bat ", "") + (g ? '<i class="up">+' + g + "</i>" : "") + '</span><b style="color:' + c + '">' + v + "</b></button>" + step(id, +S[id] || 0, esc(SKL[si][2])); }).join("") + "</div>";
-    return head + body +
+      return '<button type="button" class="kq2' + (si === onSi ? " on" : "") + '" data-dtsend="' + id + '" title="' + esc(SKL[si][2]) + ': send him to train it" style="background:linear-gradient(90deg,' + c + "40 " + Math.max(3, Math.min(100, v)) + "%,#ffffff0a " + Math.max(3, Math.min(100, v)) + '%)!important"><span>' + nm.replace("Bat ", "") + (g ? '<i class="up">+' + g + "</i>" : "") + '</span><b style="color:' + c + '">' + v + "</b></button>" + step(id, +S[id] || 0, esc(SKL[si][2])) + sklkBtn(act, id, si, esc(SKL[si][2])); }).join("") + "</div>";
+    return head + body + sklkPad(act) +
       '<div class="kf' + (w < 300 ? " sbx-kfn" : "") + '"><button type="button" data-dtx="beven" title="2 on each bat skill, 1 on the rest">⚖️' + (w < 300 ? "" : " Even") + '</button><button type="button" data-dtx="bclr" title="Clear his baseballs">↺' + (w < 300 ? "" : " Clear") + '</button>' +
       '<button type="button" data-dtx="auto1" class="' + (act.au ? "on" : "") + '" title="AutoTrain just him while you set up the others">' + (act.au ? "🤖 Stop him" : "🤖 Auto him") + '</button><button type="button" data-dtx="auto" class="' + (D.auto ? "on" : "") + '" title="DT\'s own AutoTrain for everyone with baseballs">' + (D.auto ? "⏹ All" : "▶ All") + "</button></div>";
   }
@@ -9264,7 +9299,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
         (document.querySelector("#dt .dt-desk .dk-rows") ? '<button type="button" class="mrow" data-dtx="dkh" style="text-align:center;font-size:12px!important" title="SmallBall\'s roster under the field (the player cards): show it or tuck it away">🃏 SmallBall\'s roster: <b>' + (dkHide() ? "hidden" : "shown") + "</b></button>" : "");
     }
     const fresh = Date.now() - DTU.toastAt < 6000 ? DTU.toast : "";
-    if (K) { if (act) act.sched = dtBpSched(act); const ksig = JSON.stringify([act, dtFd && !act && lastM, fm, kH, kHd, w, D.auto, dock && vbar ? fresh : "", dtFd ? [D.men.map((m) => [m.w, m.g, m.tp, m.st && m.st[m.w] && m.st[m.w].last]), !!DTU.trkOpen, Math.floor(Date.now() / 4000)] : 0]);
+    if (K) { if (act) act.sched = dtBpSched(act); const ksig = JSON.stringify([act, DTU.lkSel || "", sklkSig(), dtFd && !act && lastM, fm, kH, kHd, w, D.auto, dock && vbar ? fresh : "", dtFd ? [D.men.map((m) => [m.w, m.g, m.tp, m.st && m.st[m.w] && m.st[m.w].last]), !!DTU.trkOpen, Math.floor(Date.now() / 4000)] : 0]);
       // 👆 Clicks that land (Slip, Dec 22: "button clicks in desktop DT have been a little off, like auto him"): this card redraws
       // twice a second while men train and was the one list that didn't hold still during a press, so about 1 click in 4 was lost.
       if (K.dataset.sig !== ksig && !kitPressed()) { K.dataset.sig = ksig; const fdS = (K.querySelector(".sbx-fd-top") || {}).scrollTop || 0; const KN = ["Pitch", "Catch", "Throw", "Run", "Bat Skill", "Power", "Contact"], kcol = dtKcol;
@@ -32066,6 +32101,41 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
       mxTell(Object.assign(base, { act, st: stId && MX_SN[stId] ? [MX_SN[stId]] : [] }));
     }
     MX.cur = cur;
+  } catch (_) {} }, 1000);
+
+  // 🔒 Lock skill at: X (Slip, Dec 24): the owner picks, per man, the level a skill stops at (kit side bar card → localStorage
+  // sbx-sklk {pid:{station:level}}, sbx-sklk-do {pid:"next"|"rest"}). Once his skill reaches it: in AutoTrain that station's
+  // leftover reps go to his next station (card order) that still has reps or balls and no lock reached, or none are left and DT's
+  // own dispatch rests him; without AutoTrain, a man standing at that station walks to his next skill with balls, or rests (once
+  // per lock per session: send him back and he stays). Nothing happens until a lock is set. Read each second, so a change counts now.
+  const SKL_ORD = ["pen", "gun", "lane", "track", "skill", "power", "contY"], SKLX = { done: new Set(), team: null };
+  const sklRead = (k) => { try { return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (_) { return {}; } };
+  function sklTell(o) { try { document.dispatchEvent(new CustomEvent("sbx-sklock", { detail: JSON.stringify(o) })); } catch (_) {} }
+  setInterval(() => { try {
+    const t = dtNow(); if (!t) return; if (t.teamId !== SKLX.team) { SKLX.team = t.teamId; SKLX.done.clear(); }
+    const A = sklRead("sbx-sklk"); if (!Object.keys(A).length) return; const DO = sklRead("sbx-sklk-do");
+    for (const m of t.men || []) { if (!m || m.pid == null || m.gone) continue; const P = A[String(m.pid)]; if (!P) continue;
+      const c = t.srv.card(m.pid); if (!c) continue;
+      const hit = SKL_ORD.filter((id) => P[id] != null && Math.floor(+c[MX_ST[id]]) >= +P[id]); if (!hit.length) continue;
+      const rest = DO[String(m.pid)] === "rest", S = m.sched || {}, nm = (id) => MX_NM[MX_ST[id]], sk = (ids) => ids.map((id) => [nm(id), +P[id]]);
+      if (m.auto && m.left) {
+        const from = hit.filter((id) => (+m.left[id] || 0) > 0); if (!from.length) continue;
+        let moved = 0; from.forEach((id) => { moved += +m.left[id] || 0; m.left[id] = 0; });
+        let to = "";
+        if (!rest) { to = SKL_ORD.find((id) => !hit.includes(id) && (+m.left[id] || 0) > 0) || SKL_ORD.find((id) => !hit.includes(id) && (+S[id] || 0) > 0) || ""; if (to) m.left[to] = (+m.left[to] || 0) + moved; }
+        if (!to) for (const id of Object.keys(m.left)) m.left[id] = 0;   // nothing left for him: DT's own dispatch walks him to rest
+        sklTell({ pid: String(m.pid), name: m.name || "", sk: sk(from), act: to ? "next" : "rest", to: to ? nm(to) : "" }); continue;
+      }
+      const stId = m.slot && m.slot.st ? m.slot.st.id : m.run || m.toTrack ? "track" : "";
+      if (!stId || !hit.includes(stId) || m.mode === "held" || m.mode === "rest" || t.drag === m) continue;
+      const key = m.pid + ":" + stId + ":" + P[stId]; if (SKLX.done.has(key)) continue; SKLX.done.add(key);
+      const room = (id) => t.men.filter((o) => o !== m && o.slot && o.slot.st && o.slot.st.id === id).length < (id === "track" ? 99 : DT_CAP[id] || 1);
+      let to = rest ? "" : SKL_ORD.find((id) => !hit.includes(id) && (+S[id] || 0) > 0 && (id === "track" || DT_ST[id]) && room(id)) || "";
+      if (to === "track") t.toTrack(m);
+      else if (to) { const [x, y] = DT_ST[to]; t.leave(m); t.walkTo(m, x, y, () => { try { t.dropMan(m); } catch (_) {} }); }
+      else if (typeof t.goRest === "function") t.goRest(m, null);
+      sklTell({ pid: String(m.pid), name: m.name || "", sk: sk([stId]), act: to ? "next" : "rest", to: to ? nm(to) : "" });
+    }
   } catch (_) {} }, 1000);
   function stFocusPub() { try { const D = trainer(), f = D && D.field && D.field.focus, v = f && !f.gone ? String(f.pid) : "", r = document.documentElement; if (r.dataset.sbxFocus !== v) r.dataset.sbxFocus = v; } catch (_) {} }
   // ⚡ Live TP for the Standard trainer's kit lists (Slip, Dec 15: "any other lag points?"): the kit read TP from the club's
