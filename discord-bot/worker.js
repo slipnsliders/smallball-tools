@@ -176,6 +176,7 @@ export default {
     if (url.pathname === '/tonight/write') return tnAiRoute(req, env);   // ✨ SmallBall Tonight lines written by Claude (private kit, admin key)
     if (url.pathname === '/voices') return voicesRoute(req, env);   // 🎙 SmallBall Tonight's saved recordings and names library (private kit, admin key)
     if (url.pathname === '/tonight/story') return tnStoryRoute(req, env);   // 📖 SmallBall Tonight's story file: running storylines night to night (private kit, admin key)
+    if (url.pathname === '/tonight/last') return tnLastRoute(req, env);   // 🌙 the newest SmallBall Tonight on YouTube, for the Club Kit's Community menu
     if (url.pathname === '/tonight/ok') return tnOkRoute(req, env);   // ✅ tonight's AI lines, read and approved from Slip's phone (private kit + smallball.club/tonight/lines/, admin key)
     if (url.pathname === '/sbsn/watch') return sbsnWatchRoute(req, env);   // 🚨 whose phone buzzes when the SBSN stream goes down (admin key)
     if (url.pathname === '/sbsn/want') return sbsnWantRoute(req, env);   // 📣 people asking for SBSN on Twitch: the sbsn-live relay says when to tell Slip (service binding only)
@@ -1339,6 +1340,26 @@ async function tnOkRoute(req, env) {
     await kv.put('tnok:' + day + ':m', JSON.stringify(marks), KEEP); return out({ ok: true, marks });
   }
   return out({ error: 'Unknown request.' }, 400);
+}
+// 🌙 Last night's SmallBall Tonight on YouTube (Dec 24, 2026; road map Phase 1). Slip uploads the final by hand and pastes the video's
+// link on the Producer Desk; the Club Kit's Community menu shows it. KV: tnlast.
+//   GET → { url, day, title } (url '' = nothing to show)
+//   POST, admin key = SHARED_SECRET: { do: 'put', url, day, title } (any YouTube address, kept as youtu.be/<id>) or { do: 'clear' }
+async function tnLastRoute(req, env) {
+  const out = (o, status = 200, cache = 'no-store') => new Response(JSON.stringify(o), { status, headers: { ...LOGO_CORS, 'content-type': 'application/json', 'cache-control': cache } });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  const kv = clanKV(env); if (!kv) return out({ error: 'The bot has no KV store bound.' }, 503);
+  if (req.method === 'GET') { let v = null; try { v = JSON.parse((await kv.get('tnlast')) || 'null'); } catch (e) { v = null; } return out(v && v.url ? { url: v.url, day: v.day, title: v.title } : { url: '' }, 200, 'public, max-age=300'); }
+  if (req.method !== 'POST') return out({ error: 'GET or POST only.' }, 405);
+  const o = await req.json().catch(() => ({}));
+  if (!env.SHARED_SECRET || o.key !== env.SHARED_SECRET) { await clanLimit(env, req, 'tnok', 20); return out({ error: 'Wrong admin key.' }, 403); }
+  if (o.do === 'clear') { await kv.delete('tnlast'); return out({ ok: true, url: '' }); }
+  if (o.do !== 'put') return out({ error: 'Unknown request.' }, 400);
+  let id = ''; try { const u = new URL(String(o.url || '')), h = u.hostname.replace(/^(www|m)\./, ''); id = h === 'youtu.be' ? u.pathname.slice(1).split('/')[0] : h === 'youtube.com' ? u.searchParams.get('v') || (u.pathname.match(/^\/(?:live|shorts|embed)\/([\w-]+)/) || [])[1] || '' : ''; } catch (e) { id = ''; }
+  if (!/^[\w-]{11}$/.test(id)) return out({ error: 'That is not a link to a YouTube video.' }, 400);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(o.day || ''))) return out({ error: 'Which night?' }, 400);
+  const v = { url: 'https://youtu.be/' + id, day: o.day, title: String(o.title || '').replace(/[<>]/g, '').slice(0, 120) };
+  await kv.put('tnlast', JSON.stringify(v)); return out({ ok: true, ...v });
 }
 // 📖 SmallBall Tonight's story file (Dec 11, 2026; Slip: "story files … the show continually getting better on itself").
 // Each night the private kit's On Air tab sends the final edition's facts (POST /tonight/story, op "write"); Claude

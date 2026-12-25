@@ -14,6 +14,12 @@ let [st, j] = await call({ key: "nope", do: "get" }); ok("wrong key: 403", st ==
 [st, j] = await call({ key: "sekrit", do: "mark", day, at, marks: { 123: "ok", "-77": "no", 999: "ok" } }); ok("mark: only real cards", st === 200 && j.marks["123"] === "ok" && j.marks["-77"] === "no" && !j.marks["999"], j);
 [st, j] = await call({ key: "sekrit", do: "mark", day, at: at - 5, marks: { 123: "ok" } }); ok("an old page can't approve new words", st === 409, j);
 await call({ key: "sekrit", do: "put", day, cards }); [st, j] = await call({ key: "sekrit", do: "get", day }); ok("new words need a new look", !Object.keys(j.marks).length, j);
+// 🌙 /tonight/last: the newest show's YouTube link for the Club Kit
+{ const last = async (b, key = "sekrit") => { const r = await W.fetch(new Request("https://bot.test/tonight/last", b ? { method: "POST", body: JSON.stringify(Object.assign({ key }, b)), headers: { "cf-connecting-ip": "1.2.3.4" } } : {}), env, { waitUntil() {} }); return [r.status, await r.json()]; };
+  ok("last: nothing yet", (await last())[1].url === ""); ok("last: wrong key", (await last({ do: "put", url: "https://youtu.be/abcdefghijk", day }, "x"))[0] === 403);
+  for (const u of ["https://youtu.be/abcdefghijk?si=1", "https://www.youtube.com/watch?v=abcdefghijk&t=4", "https://m.youtube.com/live/abcdefghijk"]) ok("last: takes " + u, (await last({ do: "put", url: u, day, title: "T" }))[1].url === "https://youtu.be/abcdefghijk");
+  for (const u of ["https://evil.test/watch?v=abcdefghijk", "https://youtube.com/@sbsn", "javascript:alert(1)"]) ok("last: refuses " + u, (await last({ do: "put", url: u, day }))[0] === 400);
+  const g = (await last())[1]; ok("last: anyone can read it", g.day === day && g.url === "https://youtu.be/abcdefghijk", g); await last({ do: "clear" }); ok("last: cleared", (await last())[1].url === ""); }
 // the page
 const { chromium } = createRequire("/opt/node-tools/node_modules/")("playwright-core"), b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: ["--no-sandbox"] });
 const pg = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message));

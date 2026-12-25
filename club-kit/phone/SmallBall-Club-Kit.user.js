@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.387.0
+// @version      1.387.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -545,7 +545,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.387.0";   // filled in by the build
+  const KIT_VERSION = "1.387.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4699,6 +4699,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.387.1", d: "Dec 24", k: "small", items: ["🌙 <b>Last night’s SmallBall Tonight.</b> When the newest full show is on YouTube, it’s in the Community menu for three days."] },
     { v: "1.387.0", d: "Dec 24", k: "big", items: ["🧩 <b>The Lineup Builder is back the way it was.</b> The lineup card walk-through is gone. Lineups you set with it stay as they are.", "⭐ <b>It opens on your own preset.</b> Move the sliders to how you want your teams to play. The ready-made presets are general styles to pick from, the same for every team.", "📌 <b>Use this for all my teams:</b> check your teams, press once, and every lineup is set with your preset and saved in SmallBall. ↩ Undo puts them back.", "🧢 When training moves men out of a lineup you saved, one press puts them back."] },
     { v: "1.386.0", d: "Dec 24", k: "small", items: ["🏆 <b>One-tap tournament sign-ups.</b> On 🗂️ My SBTC, tap a club and it\u2019s in the tournament. No more Google form. Changed your mind? Tap Undo. The tournament pages and 🔁 Sign up again work the same way. The first time, sign in once with your email.", "🌱 <b>Add to the Farm in two taps.</b> If you\u2019re already on the Hill or the Farm, ➕ Add to the Farm on My SBTC asks once and puts the club on the ladder."] },
     { v: "1.385.1", d: "Dec 24", k: "fix", items: ["🚨 A Deluxe Trainer scoreboard that lights up for a new best now keeps the number that earned it, not the next ball’s."], mob: ["🚨 A Deluxe Trainer scoreboard that lights up for a new best now keeps the number that earned it, not the next ball’s."] },
@@ -17419,12 +17420,22 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     if (ok && now < s && s - now < 24 * 3600e3) return { live: false, d, s };
     return null;
   }
+  // 🌙 Last night's SmallBall Tonight on YouTube (Dec 24): the producer pastes the video's link on the Producer Desk, the bot keeps it
+  // (GET /tonight/last), and the Community menu shows it for three days. Asked at most once an hour; localStorage "sbx-tnl".
+  const TNL = { busy: false };
+  function tnlGet() {
+    let c = null; try { c = JSON.parse(localStorage.getItem("sbx-tnl") || "null"); } catch (_) {}
+    if (!TNL.busy && !(c && Date.now() - c.at < 3600000)) { TNL.busy = true;
+      fetch("https://smallball-bot.bamafan425.workers.dev/tonight/last", { credentials: "omit" }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((d) => { TNL.busy = false; try { localStorage.setItem("sbx-tnl", JSON.stringify({ at: Date.now(), d: d && d.url ? { url: d.url, day: d.day } : d ? null : c && c.d })); } catch (_) {} }); }
+    const d = c && c.d, t = d ? Date.parse(d.day + "T12:00:00Z") : 0; return d && /^https:\/\/youtu\.be\/[\w-]{11}$/.test(d.url) && Date.now() - t < 3.5 * 864e5 ? { url: d.url, on: new Date(t).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" }) } : null;
+  }
   const SBSN_SAW = "sbx-sbsn-saw", sbsnSaw = () => { try { return localStorage.getItem(SBSN_SAW) || ""; } catch (_) { return ""; } };
   document.addEventListener("click", (e) => {
     if (!SBSN.live || !e.target.closest || !e.target.closest("[data-sbsn], #sbx-sbsn, #sbx-sbsn-pop .sp-go, #sbx-sbsn-pop .sp-mini")) return;
     try { const st = sbsnState(); if (st && st.live) localStorage.setItem(SBSN_SAW, st.key || String(st.d.start || "live")); } catch (_) {}
   }, true);
   function mountSbsn() {
+    tnlGet();
     if (Date.now() - SBSN.at > 120000 && !SBSN.busy) {
       SBSN.busy = true;
       const bot = fetch(SBSN_BOT, { credentials: "omit" }).then((r) => (r.ok ? r.json() : null)).then((b) => { SBSN.b = b && "live" in b ? b : null; }).catch(() => {});
@@ -25493,7 +25504,8 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
         (on("sbsnch") ? '<a href="#/sbsn"><span class="tq-ic">📺</span><span class="tq-nm">Community Watch-a-Long</span><span class="tq-tp">Channel</span></a>' : "") +
         (() => { const sn = +((String((SEASON.data && SEASON.data.name) || "").match(/\d{3,}/) || [])[0] || 0), ed = sn > 484 ? sn - 484 : 0;   // 📰 Home Plate News: one edition a season, Season 485 = #/news/1 (Slip, Dec 19)
           return '<a href="' + (ed ? "#/news/" + ed : "#/hpn") + '"><span class="tq-ic">📰</span><span class="tq-nm">Home Plate News</span><span class="tq-tp">' + (ed ? "Newest · No. " + ed : "Newest") + '</span></a><a href="#/hpn"><span class="tq-ic">🗞️</span><span class="tq-nm">HPN archive</span><span class="tq-tp">Every edition</span></a>'; })() +
-        '<a href="https://www.twitch.tv/smallballsportsnetwork" target="_blank" rel="noopener"' + (SBSN.live ? ' class="tq-live" title="SBSN is live on Twitch right now"' : "") + '><span class="tq-ic">' + (SBSN.live ? "🔴" : "🟣") + '</span><span class="tq-nm">SBSN on Twitch</span>' + (SBSN.live ? '<span class="tq-b tq-r2">LIVE</span>' : "") + "</a>" + '<a href="' + esc(fo ? fo.getAttribute("href") || FORUMS : FORUMS) + '"' + (!fo || fo.target ? ' target="' + esc(fo ? fo.target : "_blank") + '" rel="noopener"' : "") + '><span class="tq-ic">🗣️</span><span class="tq-nm">Forums</span></a>'; }
+        '<a href="https://www.twitch.tv/smallballsportsnetwork" target="_blank" rel="noopener"' + (SBSN.live ? ' class="tq-live" title="SBSN is live on Twitch right now"' : "") + '><span class="tq-ic">' + (SBSN.live ? "🔴" : "🟣") + '</span><span class="tq-nm">SBSN on Twitch</span>' + (SBSN.live ? '<span class="tq-b tq-r2">LIVE</span>' : "") + "</a>" +
+        (() => { const L = tnlGet(); return L ? '<a href="' + esc(L.url) + '" target="_blank" rel="noopener" title="The newest full SmallBall Tonight, on YouTube"><span class="tq-ic">🌙</span><span class="tq-nm">SmallBall Tonight</span><span class="tq-tp">' + esc(L.on) + "</span></a>" : ""; })() + '<a href="' + esc(fo ? fo.getAttribute("href") || FORUMS : FORUMS) + '"' + (!fo || fo.target ? ' target="' + esc(fo ? fo.target : "_blank") + '" rel="noopener"' : "") + '><span class="tq-ic">🗣️</span><span class="tq-nm">Forums</span></a>'; }
     if (!h && k === "teams") h = '<div class="tq-sx"><input type="search" data-ndq placeholder="🔎 Find any club, owner or ID" autocomplete="off" spellcheck="false"></div><div class="tq-sxr" hidden></div><a class="tq-mtl" href="/explorer">🔭 Team Explorer<span class="tq-tp">every club</span></a>';
     return { h, F };
   }

@@ -24,6 +24,7 @@ const GAMES = (id) => ({ rows: [
 await ctx.route("**/*", async (r) => {
   const u = new URL(r.request().url());
   if (u.host === "smallball.club" && u.pathname === "/owners/owners.json") return r.fulfill({ contentType: "application/json", body: JSON.stringify({ owners: [{ n: "Hogziller", teams: [{ id: 555, n: "Hog Callers" }] }, { n: "Slip", teams: [{ id: 101, n: "Sliders" }] }] }) });
+  if (u.pathname === "/tonight/last") return r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ url: "https://youtu.be/abcdefghijk", day: new Date().toISOString().slice(0, 10), title: "T" }) });
   if (u.host !== "play.smallball.com") return r.abort();
   const j = (d) => r.fulfill({ contentType: "application/json", body: JSON.stringify(d) });
   let m;
@@ -102,6 +103,7 @@ await p.hover('#sbx-tmenu .tq-sub > a'); await p.waitForTimeout(400);
 ok(await p.evaluate(() => getComputedStyle(document.querySelector("#sbx-tmenu .tq-fly")).display === "block"), "Train › opens the clubs flyout");
 if (shot) await p.screenshot({ path: shot.replace(/\.png$/, "-training.png"), clip: { x: 0, y: 0, width: 900, height: 360 } });
 d = await drop("community"); ok(d && d.nd.includes("chat") && d.nd.includes("pm") && /Forums/.test(d.txt), "Community menu has Chat, Messages, Forums", d);
+ok(await p.evaluate(() => { const x = document.querySelector('#sbx-tmenu a[href="https://youtu.be/abcdefghijk"]'); return !!x && /SmallBall Tonight/.test(x.textContent) && x.target === "_blank"; }), "Community menu has the newest SmallBall Tonight", d);
 d = await drop("my"); ok(d && d.nd.join() === "my:clubs,my:due,pm", "My SmallBall menu has My clubs, Due up, Messages", d);
 ok(await p.evaluate(() => !document.querySelector('#nav a[href="#/shop"][data-sbx-drop]')), "Shop stays a plain link");
 ok(await p.evaluate(() => { const x = document.getElementById("sbx-forums"); return !x || getComputedStyle(x).display === "none"; }), "the separate Forums link is gone from the top menu on a computer");
