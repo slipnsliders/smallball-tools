@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎅 **More Santa Smalls on the way**: if you'd opened a Christmas pack by Christmas morning, each pack you still have now has a 1 in 5 shot at a Santa Small (a real Quick Train ticket). Still 10 in all, one per person.
 
 ## December 24, 2026 (Club Kit 1.388.0: 🔒 Lock skill at)
 - 🔒 **Lock skill at** (Club Kit 1.388.0, Slip: “let players set their own skill cap … send them back at 100 or x or send them to next skill”, “Lock button next to each skill”): a 🔒 beside each skill on the Deluxe Trainer side bar man card picks the level; at it, his balls move to his next skill or he rests. Per man, change any time. Computer for now.

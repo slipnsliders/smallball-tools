@@ -1542,6 +1542,10 @@ const CARDS_HAWT_P = 1 / 150, CARDS_HAWT_MAX = 12;
 // at most CARDS_SANTA_MAX in all, one per person, about 1 Christmas pack in 60. Redeem = pick your club + the skill you'd like;
 // it lands on Slip's list (smallball.club/cards/fixes/) and he sends the Quick Train ticket from the Prize Vault by hand.
 const CARDS_SANTA_P = 1 / 60, CARDS_SANTA_MAX = 10;
+// 🎅 Benton, Dec 25 05:17Z ("Why no Santa smalls yet?" … "Add some into any packs that are still left from folks who have already ripped"):
+// anyone who opened a Christmas pack before CARDS_SANTA_BOOST_AT gets a 1 in CARDS_SANTA_BOOST^-1 shot in each pack they still have.
+// Still 10 in all and one per person (the same Tournament Central counter).
+const CARDS_SANTA_BOOST = 1 / 5, CARDS_SANTA_BOOST_AT = Date.parse('2026-12-25T05:30:00Z');
 // 🎅 Lefty Santa Small + 🏟 Stadium (Benton, Dec 23: "add 5 stadium. and 3 Lefty Santa smalls"; stadium = a real SmallBall stadium
 // item, his pick): random gift cards in Christmas packs, one of each per person, numbered apart (safe TC counters with a max).
 // A Lefty Santa is good for a Quick Train ticket like Santa; a Stadium card for a stadium item Slip sends by hand.
@@ -2531,7 +2535,7 @@ async function cardsRoute1(req, env, ctx, hold) {
     // 🎯 everyone gets at least one 1 of 1 (Benton, Dec 24: "Each person needs to get at least 1"): your 5th Christmas pack
     // always has one if the first four didn't. Gift 1 of 1s and the Super Hot Dog Refractor don't count (B.one1 is set only here).
     const one1Taken = await kv.get(ok1), need1 = !B.one1 && opened + 1 >= CARDS_XMAS_N;
-    const wantH = rnd() < CARDS_HAWT_P, want1 = (need1 || rnd() < CARDS_ONE_P) && !one1Taken, wantS = opened + 1 >= CARDS_XMAS_N && !B.star, wantQ = !B.santa && rnd() < CARDS_SANTA_P;
+    const wantH = rnd() < CARDS_HAWT_P, want1 = (need1 || rnd() < CARDS_ONE_P) && !one1Taken, wantS = opened + 1 >= CARDS_XMAS_N && !B.star, wantQ = !B.santa && rnd() < (Object.values(B.xmas || {}).some((x) => Math.abs(x) < CARDS_SANTA_BOOST_AT) ? CARDS_SANTA_BOOST : CARDS_SANTA_P);
     let dtFor = 0; if (!B.dt) for (const c of mine) { const h = (await hx('dtgift|' + c)).slice(0, 12), i = CARDS_DT_FOR.findIndex((L) => L.includes(h)); if (i >= 0) { dtFor = i + 1; break; } }
     const wantL = !B.lefty && rnd() < CARDS_LEFTY_P, wantP = !B.park && rnd() < CARDS_PARK_P;
     const wantD = !B.dt && (dtFor || (CARDS_DT_RANDOM > 0 && now >= CARDS_XMAS + CARDS_DT_AFTER && rnd() < CARDS_DT_P));
