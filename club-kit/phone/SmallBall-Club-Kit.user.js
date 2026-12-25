@@ -8901,15 +8901,15 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
   }
   const coClub = (team) => { const n = String((PROF[team] && PROF[team].data && PROF[team].data.name) || nameOfClub(Number(team)) || ""); return /^club \d+$/i.test(n) ? "" : n; };   // not known yet = lines with the club's name wait their turn
   const coVars = (team, name, skill) => ({ club: coClub(team), name: name ? tidyNm(name) : "", skill: skill || "" });
-  function coSay(m, V) { const t = coLine(m, V); if (!t) return false; coBubble(t, m === "hr" ? 2 : m === "end" || m === "start" || Math.random() < 0.3 ? 4 : 0); return true; }
-  function coBubble(t, after) {
+  function coSay(m, V) { const t = coLine(m, V); if (!t) return false; coBubble(t); return true; }
+  function coBubble(t) {
     CO.txt = t; CO.txtAt = CO.at = Date.now(); clearInterval(CO.talkT); coPaint();
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches; if (still) { coPose(after); return; }
-    if (after === 2) coPose(2);
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches; if (still) { coPose(0); return; }
+    coPose(1); CO.el && CO.el.classList.add("sbx-co-talk");
     let n = 0; const N = Math.min(14, Math.max(6, Math.round(t.length / 5)));
-    CO.talkT = setInterval(() => { n++; if (n >= N) { clearInterval(CO.talkT); coPose(after); setTimeout(() => { if (CO.txt === t) coPose(0); }, 2600); return; } coPose(after === 2 && n < 6 ? 2 : n % 2); }, 170);
+    CO.talkT = setInterval(() => { n++; if (n >= N) { clearInterval(CO.talkT); CO.el && CO.el.classList.remove("sbx-co-talk"); coPose(0); } }, 170);
   }
-  function coPose(i) { CO.pose = i; const s = CO.el && CO.el.querySelector(".sbx-co-s i"); if (s) s.style.backgroundPosition = i * 25 + "% 0"; }
+  function coPose(i) { CO.pose = i; const s = CO.el && CO.el.querySelector(".sbx-co-s i"); if (s) s.style.backgroundPosition = (i ? 100 : 0) + "% 0"; }   // the art has two poses: proud (thumb up) and talking
   // what just happened, read from what the trainers already publish (read only): DT's men list; the Standard trainer's TP, skill log and batting stats
   function coSense(team, dt) {
     const H = document.documentElement, E = [], now = Date.now(), first = !CO.primed; let men = [], fm = 100, T = {}, bat = {};
@@ -8953,7 +8953,6 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     if (CO.q && gap >= (CO.q.m === "hr" ? need / 2 : need)) { const q = CO.q; CO.q = null; if (coSay(q.m, coVars(team, q.n, q.sk))) { CO.anyAt = now; return; } }
     if (!CO.q && gap >= need && (now - CO.anyAt) / 1000 >= CO_ANY[S.talk]) { CO.anyAt = now; if (coSay("any", coVars(team))) return; }
     if (CO.txt && now - CO.txtAt > 14000) { CO.txt = ""; }
-    if (!CO.txt && Math.random() < 0.18) { coPose(3); setTimeout(() => { if (CO.pose === 3) coPose(0); }, 160); }
     coPaint();
   }
   function coCss() {
@@ -8961,8 +8960,9 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     c.textContent = `#sbx-coach,#sbx-coach *{box-sizing:border-box;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;text-transform:none;letter-spacing:0;text-shadow:none;box-shadow:none;min-width:0;min-height:0;float:none}
 #sbx-coach{position:relative;display:grid;grid-template-columns:var(--coa,96px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;height:118px;margin:0 0 8px;overflow:hidden;border-radius:12px;background:linear-gradient(#141b2b,#0b101b);border:1px solid #2c3850;color:#e8ecf3;font:600 13px/1.3 Barlow,system-ui,sans-serif;text-align:left;flex:none}
 #sbx-coach.sbx-co-dt{position:absolute;right:8px;margin:0;z-index:3}
-#sbx-coach .sbx-co-s{all:unset!important;box-sizing:border-box!important;grid-area:1/1/3/2!important;align-self:end!important;cursor:pointer!important;display:block!important;width:var(--coa,96px)!important;aspect-ratio:160/125!important;overflow:hidden!important}
-#sbx-coach .sbx-co-s i{display:block;width:100%;aspect-ratio:160/166;background:0 0/500% 100% no-repeat}
+#sbx-coach .sbx-co-s{all:unset!important;box-sizing:border-box!important;grid-area:1/1/3/2!important;align-self:end!important;cursor:pointer!important;display:block!important;width:var(--coa,96px)!important;aspect-ratio:3/4!important;overflow:hidden!important}
+#sbx-coach .sbx-co-s i{display:block;width:100%;aspect-ratio:3/4;background:0 0/200% 100% no-repeat;transform-origin:50% 100%}
+@media (prefers-reduced-motion:no-preference){#sbx-coach.sbx-co-talk .sbx-co-s i{animation:sbx-co-bob .34s ease-in-out infinite}}@keyframes sbx-co-bob{50%{transform:scaleY(.975)}}
 #sbx-coach .sbx-co-s:focus-visible{outline:2px solid #ffd27a!important;outline-offset:-2px!important}
 #sbx-coach .sbx-co-b{grid-area:1/2;align-self:center;position:relative;margin:8px 8px 4px 2px;padding:6px 9px;border-radius:12px;background:#f4ebd9;color:#111a2e;font-weight:700;opacity:0;transition:opacity .25s;max-height:calc(100% - 12px);overflow:hidden;overflow-wrap:anywhere}
 #sbx-coach .sbx-co-b.sbx-on{opacity:1}
@@ -8994,8 +8994,8 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
 #sbx-copanel .sbx-co-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:8px}
 #sbx-copanel .sbx-co-g button{border-radius:12px!important;padding:0 8px 9px!important;display:flex!important;flex-direction:column;align-items:center;text-align:center;width:100%}
 #sbx-copanel .sbx-co-g button[aria-pressed=true]{background:#1d2a44!important;border-color:#ffd27a!important;box-shadow:0 0 0 1px #ffd27a!important}
-#sbx-copanel .sbx-co-g u{display:block;width:100px;height:78px;overflow:hidden;text-decoration:none}
-#sbx-copanel .sbx-co-g i{display:block;width:100px;height:104px;background:0 0/500% 100% no-repeat}
+#sbx-copanel .sbx-co-g u{display:block;width:84px;height:112px;margin-top:6px;overflow:hidden;text-decoration:none}
+#sbx-copanel .sbx-co-g i{display:block;width:84px;height:112px;background:0 0/200% 100% no-repeat}
 #sbx-copanel .sbx-co-g b{display:block;margin-top:6px;font-size:14px;color:#fde68a}#sbx-copanel .sbx-co-g span{display:block;font-size:13px}#sbx-copanel .sbx-co-g small{display:block;margin-top:3px;font-size:12px;font-weight:600;color:#b3bcd3;line-height:1.25}
 #sbx-copanel .sbx-co-l{display:flex;gap:6px;align-items:center;margin:0 0 6px}#sbx-copanel .sbx-co-l input{flex:1}#sbx-copanel .sbx-co-l em{flex:none;width:20px;font-style:normal;text-align:center}
 #sbx-copanel .sbx-co-l button{padding:8px 10px!important}
@@ -9009,12 +9009,12 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     const S = coGet(), w = show === 2 ? coWho(S, coTeam()) : "", sig = show + "|" + w + "|" + (w ? coName(S, w) : "");
     if (CO.sig !== sig) { CO.sig = sig; el.classList.toggle("sbx-co-inv", show === 1);
       el.innerHTML = show === 1 ? '<button type="button" data-co="set" title="Someone in your corner: a coach who cheers your men on while they train">🧢 Pick a coach</button><button type="button" data-co="no" title="No coach, thanks (you can pick one later in the trainer settings)" aria-label="No coach, thanks">✕</button>'
-        : '<button type="button" class="sbx-co-s" data-co="poke" title="Click for a word from ' + esc(coName(S, w)) + '" aria-label="A word from ' + esc(coName(S, w)) + '"><i style="background-image:url(' + CO_ART + w + '.webp)"></i></button><div class="sbx-co-b"></div><div class="sbx-co-f"><b></b><button type="button" data-co="feed" title="Give the coach a line of your own to say">💬 Feed a line</button><button type="button" data-co="set" title="Change the coach, the lines and how often" aria-label="Coach settings">⚙️</button></div>';
+        : '<button type="button" class="sbx-co-s" data-co="poke" title="Click for a word from ' + esc(coName(S, w)) + '" aria-label="A word from ' + esc(coName(S, w)) + '"><i style="background-image:url(' + CO_ART + w + '-2.webp)"></i></button><div class="sbx-co-b"></div><div class="sbx-co-f"><b></b><button type="button" data-co="feed" title="Give the coach a line of your own to say">💬 Feed a line</button><button type="button" data-co="set" title="Change the coach, the lines and how often" aria-label="Coach settings">⚙️</button></div>';
       if (show === 2) el.querySelector(".sbx-co-f b").textContent = coName(S, w).split(" ")[0]; }
     if (show === 2) { const b = el.querySelector(".sbx-co-b"); if (CO.txt && b.textContent !== CO.txt) { b.textContent = CO.txt; b.title = CO.txt; } b.classList.toggle("sbx-on", !!CO.txt); }
     return el;
   }
-  const coWide = (el, w) => { el.classList.toggle("sbx-co-tall", w < 150); const a = w >= 290 ? "118px" : w >= 230 ? "92px" : "66px"; if (el.style.getPropertyValue("--coa") !== a) el.style.setProperty("--coa", a); el.classList.toggle("sbx-co-sm", w < 230);
+  const coWide = (el, w) => { el.classList.toggle("sbx-co-tall", w < 150); const a = w >= 230 || w < 150 ? "84px" : "70px"; if (el.style.getPropertyValue("--coa") !== a) el.style.setProperty("--coa", a); el.classList.toggle("sbx-co-sm", w < 230);
     const fb = el.querySelector('[data-co="feed"]'), t = w < 290 ? "💬 Feed" : "💬 Feed a line"; if (fb && fb.textContent !== t) fb.textContent = t; };
   const coH = () => { const s = coShow(); return s === 2 ? 126 : s === 1 ? 50 : 0; };   // room the Deluxe Trainer's right column leaves (box + gap)
   function coDtPlace(stage, ph, top, w) {   // from dtRails: under the skill card in the right wing, or in the phone's column under the field
@@ -9040,7 +9040,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
   // ⚙️ the coach's page: feed a line, pick who, how much, and every line to change or delete
   function coPanelHtml() {
     const S = coGet(), team = coTeam(), w = coWho(S, team), m = CO.tab, own = team && S.club[team], nm = w ? coName(S, w).split(" ")[0] : "";
-    const face = (k) => '<u><i style="background-image:url(' + CO_ART + k + '.webp);background-position:' + (k === w ? 100 : 0) + '% 0"></i></u>';
+    const face = (k) => '<u><i style="background-image:url(' + CO_ART + k + '-2.webp);background-position:0 0"></i></u>';
     const seg = (a, cur, L) => L.map(([v, t]) => '<button type="button" data-cos="' + a + '" data-v="' + v + '" aria-pressed="' + (String(v) === String(cur)) + '">' + t + "</button>").join("");
     const opts = (cur) => CO_M.map(([k, t]) => '<option value="' + k + '"' + (k === cur ? " selected" : "") + ">" + t + "</option>").join("");
     const line = (src, t, i) => '<div class="sbx-co-l"><em title="' + (src === "mine" ? "Yours" : "From the pack") + '">' + (src === "mine" ? "✍️" : "🧢") + '</em><input type="text" maxlength="' + CO_MAX + '" data-coe="' + src + '" data-i="' + i + '" value="' + esc(t) + '" aria-label="Line ' + (i + 1) + '"><button type="button" data-cot="' + src + '" data-i="' + i + '" title="Hear it" aria-label="Hear it">▶</button><button type="button" data-cox="' + src + '" data-i="' + i + '" title="Delete this line" aria-label="Delete this line">🗑</button></div>';
@@ -9079,7 +9079,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
       if (d.cotab) { CO.tab = d.cotab; return paint(); }
       if (d.coback != null) { delete S.ed[coWho(S, team)]; return save(S, "↺ The pack is back. Your own lines are still here."); }
       if (d.conone != null) { S.who = ""; S.no = 1; if (team) delete S.club[team]; coPut(S); CO.txt = ""; return after(); }
-      if (d.cot) { const t = P.querySelector('[data-coe="' + d.cot + '"][data-i="' + d.i + '"]').value; coBubble(demo(t), 0); const q = P.querySelector(".sbx-co-msg"); if (q) q.textContent = ""; b.textContent = "💬"; const l = b.closest(".sbx-co-l"), h = document.createElement("p"); h.textContent = "“" + demo(t) + "”"; if (!(l.nextElementSibling && l.nextElementSibling.dataset && l.nextElementSibling.dataset.demo)) { h.dataset.demo = "1"; l.after(h); } setTimeout(() => { h.remove(); b.textContent = "▶"; }, 4000); return; }
+      if (d.cot) { const t = P.querySelector('[data-coe="' + d.cot + '"][data-i="' + d.i + '"]').value; coBubble(demo(t)); const q = P.querySelector(".sbx-co-msg"); if (q) q.textContent = ""; b.textContent = "💬"; const l = b.closest(".sbx-co-l"), h = document.createElement("p"); h.textContent = "“" + demo(t) + "”"; if (!(l.nextElementSibling && l.nextElementSibling.dataset && l.nextElementSibling.dataset.demo)) { h.dataset.demo = "1"; l.after(h); } setTimeout(() => { h.remove(); b.textContent = "▶"; }, 4000); return; }
       if (d.cox) { list(S, d.cox).splice(+d.i, 1); return save(S, "Deleted."); } });
     P.addEventListener("change", (e) => { const t = e.target, S = coGet();
       if (t.dataset.coe) { const L = list(S, t.dataset.coe), v = clean(t.value); if (v) L[+t.dataset.i] = v; else L.splice(+t.dataset.i, 1); const ok = coPut(S); if (!v || !ok) after(ok ? "Deleted." : "This browser’s storage is full, so that wasn’t saved."); }
@@ -9090,7 +9090,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
   // the coach's word on the ✅ Training wrap-up
   function coWrap(team, name) {
     try { if (coShow() !== 2) return ""; const S = coGet(), w = coWho(S, String(team)); if (!w) return ""; coCss(); const t = coLine("end", { club: name || coClub(team) }); if (!t) return "";
-      return '<div style="display:flex;align-items:center;gap:10px;margin:0 0 12px"><span style="flex:none;display:block;width:92px;height:72px;overflow:hidden"><i style="display:block;width:92px;height:96px;background:url(' + CO_ART + w + '.webp) 100% 0/500% 100% no-repeat"></i></span><div style="background:#f4ebd9;color:#111a2e;border-radius:12px;padding:8px 12px;font-weight:700">' + esc(t) + '<div style="font-size:12px;font-weight:800;color:#92400e">' + esc(coName(S, w)) + "</div></div></div>"; } catch (_) { return ""; }
+      return '<div style="display:flex;align-items:center;gap:10px;margin:0 0 12px"><span style="flex:none;display:block;width:72px;height:96px"><i style="display:block;width:72px;height:96px;background:url(' + CO_ART + w + '-2.webp) 0 0/200% 100% no-repeat"></i></span><div style="background:#f4ebd9;color:#111a2e;border-radius:12px;padding:8px 12px;font-weight:700">' + esc(t) + '<div style="font-size:12px;font-weight:800;color:#92400e">' + esc(coName(S, w)) + "</div></div></div>"; } catch (_) { return ""; }
   }
   setInterval(() => { try { coTick(); } catch (_) {} }, 1000);
   // 🎨 Modern is the field everyone starts with (Slip, Dec 24: "Default to modern trainer mode on DT for folks and let them know
