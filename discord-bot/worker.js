@@ -416,6 +416,16 @@ async function leagueWeb(req, env) {
     const content = String((h && h.content) || '❌ The Hill didn\'t answer. Try again in a minute.'), btn = ((((h && h.components) || [])[0] || {}).components || [])[0] || {};
     return new Response(JSON.stringify({ ok: /^✅/.test(content), content: content, play: btn.url || '', form: content.indexOf('📧') >= 0 }), { headers: H });
   }
+  // 🌱 One-tap Add to the Farm from the Club Kit's My SBTC (Slip, Dec 24): same alerts sign-in check, then the Hill registers the club
+  // on the Farm as the owner it already knows (form: true = that email isn't on the Hill, so it has to be the Master Form).
+  if (String(b.do) === 'hfarm') {
+    if (!(await clanLimit(env, req, 'hfarm', 30))) return new Response(JSON.stringify({ ok: false, error: 'Too many sign-ups from here. Wait an hour.' }), { status: 429, headers: H });
+    const me = await call(env, 'tourney', { do: 'me', city: 'alerts:', email: String(b.email || '').slice(0, 160), k: String(b.k || '').slice(0, 160), via: 'web' });
+    if (!me || !me.ok || !me.email) return new Response(JSON.stringify({ ok: false, error: (me && me.error) || 'Sign in again.' }), { headers: H });
+    const h = await call(env, 'hill', { via: 'alerts', action: 'farmjoin', email: me.email, club: String(b.club || '').replace(/\D/g, '').slice(0, 12), name: String(b.name || '').slice(0, 60), no_reply: true });
+    const content = String((h && h.content) || '❌ The Hill didn\'t answer. Try again in a minute.'), ok = /^✅/.test(content);
+    return new Response(JSON.stringify({ ok: ok, content: content, error: ok ? '' : content.replace(/^❌\s*/, ''), form: content.indexOf('📧') >= 0 }), { headers: H });
+  }
   // 🛒 Hill Shop (Slip, Dec 15): the shop page on SmallBall.club reads your wallet/bag (hshop) and buys an item (hbuy) with the
   // same alerts sign-in check as hcharge; the Hill runs its normal shop step (balance, Ace price, Golden Knuckles never sold).
   if (String(b.do) === 'hshop' || String(b.do) === 'hbuy') {
