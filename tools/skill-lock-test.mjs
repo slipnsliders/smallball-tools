@@ -26,7 +26,7 @@ await p.evaluate(() => {
   window.__C = C; window.__gr = []; window.__walk = [];
   window.__sbDt = { teamId: 202, active: 0, men: [
       { pid: 7, name: "Cy Young", mode: "train", sched: { pen: 5, power: 5 }, slot: { st: { id: "pen", skill: "pitch_skill" } } },
-      { pid: 8, name: "Ty Cobb", mode: "train", auto: true, sched: { power: 6, skill: 4 }, left: { power: 5, skill: 3 }, slot: { st: { id: "power" } } }],
+      { pid: 8, name: "Ty Cobb", mode: "train", auto: true, sched: { power: 6, skill: 4 }, left: { power: 5, skill: 3 }, slot: { st: { id: "skill" } } }],
     link: { config: { skill_cap: 100 }, on() {} }, leave(m) { m.slot = null; }, walkTo(m, x, y, cb) { window.__walk.push([m.pid, x, y]); cb && cb(); }, dropMan() {}, toTrack(m) { window.__walk.push([m.pid, "track"]); },
     srv: { card: (id) => C[id], fitLeft: () => 50, fitMax: () => 100, config: { skill_cap: 100 } }, goRest(m) { m.mode = "rest"; m.slot = null; window.__gr.push(m.pid); } };
   document.documentElement.classList.add("dt-open"); });
