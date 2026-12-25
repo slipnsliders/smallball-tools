@@ -5,7 +5,7 @@ const req = createRequire(import.meta.url); let pw = null;
 for (const m of ["playwright-core", "playwright", execSync("npm root -g").toString().trim() + "/playwright", "/opt/node-tools/node_modules/playwright"]) { try { pw = req(m); break; } catch (_) {} }
 if (!pw) { console.log("No playwright here."); process.exit(1); }
 const shots = process.argv[2], only = process.argv[3], part = (n) => !only || only === n; let fails = 0; const ok = (c, w) => { console.log((c ? "✅ " : "❌ ") + w); if (!c) fails++; };
-const TY = { ".html": "text/html", ".mjs": "text/javascript", ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".png": "image/png", ".jpg": "image/jpeg" };
+const TY = { ".html": "text/html", ".mjs": "text/javascript", ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp" };
 const srv = http.createServer((q, r) => { let f = path.join("docs", decodeURIComponent(q.url.split("?")[0])); if (f.endsWith("/")) f += "index.html"; fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { "content-type": TY[path.extname(f)] || "application/octet-stream" }); r.end(e ? "" : d); }); });
 await new Promise((r) => srv.listen(0, r)); const U = `http://localhost:${srv.address().port}/hit/`;
 const b = await pw.chromium.launch({ executablePath: fs.existsSync("/usr/bin/google-chrome") ? "/usr/bin/google-chrome" : undefined, args: ["--no-sandbox"] });
@@ -32,14 +32,14 @@ if (part("sizes")) await Promise.all([["phone", 390, 760, 2], ["phone-small", 32
 
 if (part("balls")) { // beach ball mode and the rest: practice only, own best scores, a baseball in Game mode
   const p = await open(390, 760, 2); await p.click("#lv button:nth-child(2)");
-  await p.click("#bpick"); await p.waitForTimeout(200); ok(await p.locator("#bgrid button").count() === 7, "six balls and a surprise"); await snap(p, "balls");
-  for (const [i, n] of [[2, "beach"], [3, "snow"], [4, "tennis"], [5, "wiffle"], [6, "water"]]) {
+  await p.click("#bpick"); await p.waitForTimeout(200); ok(await p.locator("#bgrid button").count() === 12, "eleven balls and a surprise"); await snap(p, "balls");
+  for (const [i, n] of [[2, "beach"], [3, "snow"], [4, "tennis"], [5, "wiffle"], [6, "water"], [7, "jingle"], [8, "soft"], [9, "yarn"], [10, "disco"], [11, "melon"]]) {
     if (i > 2) await p.click("#bpick"); await p.click(`#bgrid button:nth-child(${i})`); await p.evaluate(() => hitTest.tank(100)); await p.click("#play");
     await p.waitForFunction(() => hitTest.now.g.ph === "pitch" && hitTest.now.g.t > hitTest.now.g.T * .6, null, { polling: 16 }); await snap(p, "ball-" + n + "-in");
     await p.waitForFunction(() => { const g = hitTest.now.g; if (g.ph === "pitch" && g.sw < 0 && g.t + hitTest.LAG >= g.T + .05) hitTest.swing(); return g.ph === "fly"; }, null, { polling: 8, timeout: 30000 }); const say = await p.innerText("#say b"); await p.waitForTimeout(350); await snap(p, "ball-" + n + "-fly");
-    ok(/BOING|SPLAT|THWOCK|TOCK|SPLOOSH/.test(say), n + ": " + say); await p.waitForFunction(() => hitTest.now.g.ph === "done", null, { timeout: 9000 }); await p.waitForTimeout(250); await snap(p, "ball-" + n + "-down"); await p.click("#stop"); await p.waitForSelector("#start:not([hidden])");
+    ok(/BOING|SPLAT|THWOCK|TOCK|SPLOOSH|JINGLE|WHACK|FLUMP|BLING/.test(say), n + ": " + say); await p.waitForFunction(() => hitTest.now.g.ph === "done", null, { timeout: 9000 }); await p.waitForTimeout(250); await snap(p, "ball-" + n + "-down"); await p.click("#stop"); await p.waitForSelector("#start:not([hidden])");
   }
-  ok(await p.evaluate(() => JSON.parse(localStorage["hit-train"]).log.map((e) => e.ball).join()) === "beach,snow,tennis,wiffle,water", "the training report knows which ball");
+  ok(await p.evaluate(() => JSON.parse(localStorage["hit-train"]).log.map((e) => e.ball).join()) === "beach,snow,tennis,wiffle,water,jingle,soft,yarn,disco,melon", "the training report knows which ball");
   for (const [k, i] of [["catch", 2], ["mitt", 7], ["pitch", 3], ["throw", 4]]) { await p.evaluate(() => hitTest.tank(100)); await p.click("#bpick"); await p.click("#bgrid button:nth-child(2)"); await p.click(`#modes button:nth-child(${i})`); await p.click("#play"); await p.waitForTimeout(k === "catch" ? 1800 : k === "pitch" ? 500 : 1300); await snap(p, "beach-" + k); await p.click("#stop"); await p.waitForSelector("#start:not([hidden])"); }
   await p.evaluate(() => hitTest.tank(100)); await p.click("#modes button:nth-child(2)"); await p.click("#play"); await p.waitForFunction(() => hitTest.now.g.ph === "done" && hitTest.now.g.t > .35, null, { timeout: 15000, polling: 16 }); await snap(p, "beach-bounce"); await p.click("#stop"); await p.waitForSelector("#start:not([hidden])");
   await p.click("#modes button:last-child"); ok(!await p.isVisible("#bpick"), "whole games keep the baseball"); await p.reload(); await p.waitForSelector("#start:not([hidden])"); await p.click("#modes button:first-child"); ok(/Beach/.test(await p.innerText("#bpick")), "the ball is remembered"); ok(!p.errs.length, "no errors " + p.errs.join(" | ")); await p.context().close();

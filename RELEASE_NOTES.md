@@ -16,6 +16,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - 🏀 **Derby basketball is pull and shoot now** (smallball.club/derby/?sport=basketball): stand still, pull back, aim the dots and let go. The ball really bounces off the rim and the glass, and each one you make moves you farther back. Shots 4, 7 and 10 are trick shots worth 3: off the glass, over the pie tower, off a trampoline, through a ring, or at a hoop on wheels.
+- 🎾 **Drawn balls in the kid games** (smallball.club/hit/), plus five new ones to pick: Christmas ornament, softball, ball of yarn, disco ball and watermelon. Practice games only, like before.
 - 🎁 The Christmas present (smallball.club/gift/) has new hand-drawn art: it shakes, the bow comes off, the paper rips and the lid pops.
 - ⛳ **Derby mini putt from straight above** (smallball.club/derby/?sport=golf): you look down on the hole now, and all 45 are 70% longer with more on them. On a phone the hole runs up the screen, on a wide screen it runs across.
 - ⚽ **Real spin in Derby soccer** (smallball.club/derby/?sport=soccer): curve your swipe and it curls, speed up at the end and it dips, hit it hard and straight for a knuckleball. You can see the ball turn. Every goal moves your next kick two yards farther back, from 12 out to 30.
