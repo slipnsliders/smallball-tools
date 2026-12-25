@@ -677,7 +677,6 @@
     }
     if (LUF) luFrame();
     if (busy) return;
-    ownFirst(team);
     const f = readForm(ST.byName); if (!f) return;
     const sig = JSON.stringify(f);
     if (sig !== ST.sig) { ST.sig = sig; render(); }
@@ -708,6 +707,7 @@
   document.addEventListener("change", (e) => { if (!busy && e.target && e.target.matches && e.target.matches("select[data-pos]")) { clearTimeout(t); t = setTimeout(mount, 150); } }, true);
   window.addEventListener("hashchange", () => setTimeout(mount, 300));
   setTimeout(mount, 500);
+  if (window.top === window) ownFirst("");
   // 🧩 For the Deluxe Trainer's Lineup tab (kit.js): the same Optimize, settings and form-filling, on any page's form.
   window.__sbxLB = { PRESETS, cfg, saveCfg, optimize, serverForm, statLine, posWeights, applyPreset, userPresets: uGet, changed: (t) => mixed(cfg(t)), here: () => (ST.el && ST.el.isConnected && ST.team) || "",
     rawCfg: (t, v) => { const a = allCfg(); if (v === undefined) return a[t] || null; if (v) a[t] = v; else delete a[t]; try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (_) {} },
