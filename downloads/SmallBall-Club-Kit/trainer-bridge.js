@@ -967,6 +967,41 @@
     }
     MX.cur = cur;
   } catch (_) {} }, 1000);
+
+  // 🔒 Lock skill at: X (Slip, Dec 24): the owner picks, per man, the level a skill stops at (kit side bar card → localStorage
+  // sbx-sklk {pid:{station:level}}, sbx-sklk-do {pid:"next"|"rest"}). Once his skill reaches it: in AutoTrain that station's
+  // leftover reps go to his next station (card order) that still has reps or balls and no lock reached, or none are left and DT's
+  // own dispatch rests him; without AutoTrain, a man standing at that station walks to his next skill with balls, or rests (once
+  // per lock per session: send him back and he stays). Nothing happens until a lock is set. Read each second, so a change counts now.
+  const SKL_ORD = ["pen", "gun", "lane", "track", "skill", "power", "contY"], SKLX = { done: new Set(), team: null };
+  const sklRead = (k) => { try { return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (_) { return {}; } };
+  function sklTell(o) { try { document.dispatchEvent(new CustomEvent("sbx-sklock", { detail: JSON.stringify(o) })); } catch (_) {} }
+  setInterval(() => { try {
+    const t = dtNow(); if (!t) return; if (t.teamId !== SKLX.team) { SKLX.team = t.teamId; SKLX.done.clear(); }
+    const A = sklRead("sbx-sklk"); if (!Object.keys(A).length) return; const DO = sklRead("sbx-sklk-do");
+    for (const m of t.men || []) { if (!m || m.pid == null || m.gone) continue; const P = A[String(m.pid)]; if (!P) continue;
+      const c = t.srv.card(m.pid); if (!c) continue;
+      const hit = SKL_ORD.filter((id) => P[id] != null && Math.floor(+c[MX_ST[id]]) >= +P[id]); if (!hit.length) continue;
+      const rest = DO[String(m.pid)] === "rest", S = m.sched || {}, nm = (id) => MX_NM[MX_ST[id]], sk = (ids) => ids.map((id) => [nm(id), +P[id]]);
+      if (m.auto && m.left) {
+        const from = hit.filter((id) => (+m.left[id] || 0) > 0); if (!from.length) continue;
+        let moved = 0; from.forEach((id) => { moved += +m.left[id] || 0; m.left[id] = 0; });
+        let to = "";
+        if (!rest) { to = SKL_ORD.find((id) => !hit.includes(id) && (+m.left[id] || 0) > 0) || SKL_ORD.find((id) => !hit.includes(id) && (+S[id] || 0) > 0) || ""; if (to) m.left[to] = (+m.left[to] || 0) + moved; }
+        if (!to) for (const id of Object.keys(m.left)) m.left[id] = 0;   // nothing left for him: DT's own dispatch walks him to rest
+        sklTell({ pid: String(m.pid), name: m.name || "", sk: sk(from), act: to ? "next" : "rest", to: to ? nm(to) : "" }); continue;
+      }
+      const stId = m.slot && m.slot.st ? m.slot.st.id : m.run || m.toTrack ? "track" : "";
+      if (!stId || !hit.includes(stId) || m.mode === "held" || m.mode === "rest" || t.drag === m) continue;
+      const key = m.pid + ":" + stId + ":" + P[stId]; if (SKLX.done.has(key)) continue; SKLX.done.add(key);
+      const room = (id) => t.men.filter((o) => o !== m && o.slot && o.slot.st && o.slot.st.id === id).length < (id === "track" ? 99 : DT_CAP[id] || 1);
+      let to = rest ? "" : SKL_ORD.find((id) => !hit.includes(id) && (+S[id] || 0) > 0 && (id === "track" || DT_ST[id]) && room(id)) || "";
+      if (to === "track") t.toTrack(m);
+      else if (to) { const [x, y] = DT_ST[to]; t.leave(m); t.walkTo(m, x, y, () => { try { t.dropMan(m); } catch (_) {} }); }
+      else if (typeof t.goRest === "function") t.goRest(m, null);
+      sklTell({ pid: String(m.pid), name: m.name || "", sk: sk([stId]), act: to ? "next" : "rest", to: to ? nm(to) : "" });
+    }
+  } catch (_) {} }, 1000);
   function stFocusPub() { try { const D = trainer(), f = D && D.field && D.field.focus, v = f && !f.gone ? String(f.pid) : "", r = document.documentElement; if (r.dataset.sbxFocus !== v) r.dataset.sbxFocus = v; } catch (_) {} }
   // ⚡ Live TP for the Standard trainer's kit lists (Slip, Dec 15: "any other lag points?"): the kit read TP from the club's
   // saved profile, which it only re-reads every 30 s or so, so the TP bars lagged. Each man's TP left, straight from the

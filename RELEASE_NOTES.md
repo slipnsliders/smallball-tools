@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.387.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.387.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.387.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.387.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.388.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.388.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.388.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.388.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.51 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 24, 2026 (Club Kit 1.388.0: 🔒 Lock skill at)
+- 🔒 **Lock skill at** (Club Kit 1.388.0, Slip: “let players set their own skill cap … send them back at 100 or x or send them to next skill”, “Lock button next to each skill”): a 🔒 beside each skill on the Deluxe Trainer side bar man card picks the level; at it, his balls move to his next skill or he rests. Per man, change any time. Computer for now.
 - 🔁 **Accepting a trade offer without a trading name** now asks for the name right there and then finishes the trade. The same goes for turning an offer down, putting a card up, making an offer, commenting on a card and turning in 10.
 - ⛳ Derby mini putt has hand-drawn windmills, castles, ponds, pipes, logs and volcanoes.
 - 📱 **The Derby scrolls on phones again**: on some phones the Play button was below the screen and the page would not scroll. Play now stays in sight.
