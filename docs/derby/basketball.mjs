@@ -1,6 +1,7 @@
 // Basketball: one jump shot. Hold to jump, and let go at the top. The ring closes on the ball and turns gold when it's time.
 // Everything is drawn in "park" units: x 100 to 300 across the middle, the floor near the bottom, whatever the screen.
-import { cl, mix, ease, man, fans } from "./kit.mjs?v=11";
+import { cue, pad } from "./cue.mjs?v=12";
+import { cl, mix, ease, man, fans } from "./kit.mjs?v=12";
 const RX = 284, HALF = 14, BR = 6.6;   // the rim's middle, half its width, and the ball
 // top = seconds from the touch to the top of the jump (two numbers: it changes from shot to shot), good = how far off you can be and still make it, perf = how far off is still a swish, ring = when the ring fades away (part of the jump), spots = where you shoot from
 export const LEVELS = [
@@ -76,7 +77,7 @@ function step(dt) {
     else if (s.hit === "board") { H.noise("board"); G.shake = .3; }
     else if (s.hit === "slap") { H.noise("glove"); H.buzz(25); G.shake = .7; }
     else if (s.hit === "floor") H.noise("bounce", .5);
-    else if (s.hit === "in") { G.net = 1; H.noise("net", G.how === "swish" ? .9 : .4); H.buzz(30); G.shake = .5; party(x, y, G.how === "swish" ? 55 : 26); }
+    else if (s.hit === "in") { G.net = 1; H.noise("net", G.how === "swish" ? .9 : .4); H.buzz(30); G.shake = .5; party(x, y, G.how === "swish" ? 55 : 26); H.bam(x - 52, y - 6, G.how === "swish"); }
     const late = G.off > 0, tip = late ? "Let go a little sooner" : "Let go a little later";
     if (!G.told) {
       if (s.hit === "in") tell(G.how === "swish" ? 2 : 1, G.how === "swish" ? "SWISH!" : G.segs.length > 6 ? "It rolled in!" : "It's good!", "");
@@ -142,8 +143,8 @@ function draw(c, art) {
   if (G.ph === "hold") {
     const u = G.t / G.top, gold = Math.abs(G.t - G.top) < Q.good, a = cl((Q.ring - u) * 6 + (Q.ring > 1 ? 1 : 0)), r = BR + 2 + Math.abs(1 - u) * 34; if (a > 0) { c.globalAlpha = a; dot(c, ...b, r, r, gold ? "rgba(242,183,5,.3)" : 0, gold ? "#ffd84a" : "#fff", gold ? 4 : 2.4); if (!gold && u < 1) dot(c, ...b, BR + 3, BR + 3, 0, "rgba(255,216,74,.8)", 1.4); c.globalAlpha = 1; }
   }
-  // the first time: a finger shows how
-  if (G.ph === "aim" && H.teach) { const w = H.calm ? .5 : (G.clock % 1.9) / 1.9, press = w > .15 && w < .7, x = G.x - 4, y = Math.min(F + 36, V.y1 - 20), q = cl((w - .15) / .55); dot(c, x, y, press ? 11 : 14, press ? 11 : 14, press ? "rgba(255,216,74,.55)" : "rgba(255,255,255,.3)", "#fff", 2.4); if (press) { c.beginPath(); c.arc(x, y, 17, -Math.PI / 2, -Math.PI / 2 + q * Math.PI * 2); c.strokeStyle = "#ffd84a"; c.lineWidth = 4; c.stroke(); } else if (w >= .7 && w < .9) dot(c, x, y, 17 + (w - .7) * 60, 17 + (w - .7) * 60, 0, `rgba(255,216,74,${(.9 - w) * 5})`, 3); }
+  // where your thumb goes, and what it does
+  if (H.guide && (G.ph === "aim" || G.ph === "hold")) { const p = pad(V), up = G.ph === "hold", gold = up && G.t > G.top - Q.good, o = { t: G.clock, big: H.guide > 1, calm: H.calm, u: up ? .5 : undefined }; if (!up || (!Q.easy && Q.ring > 1)) cue(c, V, [[p.x, p.y]], Q.easy ? "TAP TO SHOOT!" : !up ? "HOLD HERE!" : gold ? "LET GO!" : "HOLD IT…", { ...o, big: o.big && !up, col: gold ? "#8dff9a" : 0 }); }
   for (const f of G.fx) { c.globalAlpha = cl((f.d - f.t) * 3); c.fillStyle = f.col; c.fillRect(f.x - f.r, f.y - f.r, f.r * 2, f.r * 2); } c.globalAlpha = 1;
 }
 function flames(c, x, y, r) { const t = G.host.calm ? 0 : G.clock * 14; for (let i = 0; i < 7; i++) { const s = Math.sin(t + i * 2.1); c.globalAlpha = .75; dot(c, x + (i - 3) * r * .3, y - r * .5 - Math.abs(s) * r * .8, r * .42, r * .7, ["#ff5a1f", "#ffc629"][i % 2]); } c.globalAlpha = 1; }
