@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.384.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.384.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.384.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.384.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.385.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.385.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.385.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.385.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.50 |
@@ -150,6 +150,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📸 **Save a picture of a club's tracker (website):** a card with its rating, trips to 10★ and last 7 days, ready for Discord. The card is a scoreboard under the lights.
 - 🔝 **Tracker pages for the top clubs (website):** click any club on At the Top for its star history and trend, how long each rating lasts, its record at each rating, every trip to 10★ and a side-by-side with a rival. Press **This is my team** to keep yours at the top. Stars are now read about every 5 minutes. smallball.club/realstats/#/top
 - 🔝 **At the Top on Real Stats (website):** which clubs are at 10★ or close to it right now, every club's climb over the last 30 days, how long clubs stayed at 10★, and each time one moved in or out. smallball.club/realstats/#/top
+
+## December 24, 2026 (Club Kit 1.385.0: live scoreboards in the Deluxe Trainer)
+- 🚨 **Live scoreboards.** Pitch speed, Throw, Power, Contact and Skill in lights, with his last 10, average and best, or hits and streak. A homer, a new best or 5 in a row lights the board up. **Live scoreboards** in ⚙️ DT settings (⚙️ More on phones) turns them off.
+- 🏠 **All three cages behind home plate**, each with a 0 to 100 rating for his last 10. Power = his average against a 330 ft homer; Contact and Skill = how many of the 10 he hit.
+- ⚾ **Truer ball trails.** Contact balls are line drives; Skill balls are singles that find the gaps.
 
 ## December 24, 2026 (Club Kit 1.384.0: QuickDraw QuickTrain)
 - ⚡ <b>QuickDraw QuickTrain:</b> use Quick Train, Batting Camp and Balance tickets without opening the trainer. Pick a ticket, pick a team, check it, then ✅ Yes, use it. You see each man's guessed gain before and his real gain after. It's in the 🏋️ Training menu and on 🎟 Ticket inventory. Off switch: at the bottom of its box, or in ⚙️ All settings.
