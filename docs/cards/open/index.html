@@ -206,7 +206,8 @@ import { esc, J, FRAME, SEASON, SET_NAME, smooth, smoothIn, PAR, fitBack, backHt
 import { build as collections, gained, goalClubs } from "../collect.mjs?v=2";
 import { moves, withTrades, tradeId, RELAY, whoHas, wanted } from "../trades.mjs?v=4";
 import { cheer, hush, ready, wireSwitch } from "../cheer.mjs?v=2";
-import { openCard } from "../card-page.mjs?v=8";
+import { openCard } from "../card-page.mjs?v=9";
+import { askName, NONAME } from "../name.mjs?v=1";
 import { tickets, ticketPanel } from "../tickets.mjs?v=3";
 import { waiting } from "../waiting.mjs?v=6";
 import { tell, offersNow } from "../todo.mjs?v=2";
@@ -674,7 +675,8 @@ const REGULAR = (c) => !c.kind && !c.par && !c.one && !c.car && !(c.tf && !c.tf.
 //   // 🎟 a tournament card still filling in isn't yours to turn in yet
 let MODE = "", PICK = new Set(), HELD = null, BUYING = 0;
 const heldIds = (id) => fetch(RELAY + "?b=" + id + "&held=1", { signal: AbortSignal.timeout(4000) }).then((r) => r.json()).then((o) => new Set((o && o.held) || [])).catch(() => new Set());
-const retire = (cards) => fetch(RELAY, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "retire", cards, e: ME && ME.e, k: ME && ME.k }) }).then((r) => r.json()).catch(() => ({ ok: false, error: "Couldn't reach the trade desk. Nothing was turned in. Try again in a minute." }));
+const desk = (b) => fetch(RELAY, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ e: ME && ME.e, k: ME && ME.k }, b)) }).then((r) => r.json()).catch(() => ({ ok: false, error: "Couldn't reach the trade desk. Nothing was turned in. Try again in a minute." }));
+const retire = async (cards) => { const o = await desk({ do: "retire", cards }); if (!o.needName) return o; return await askName((x) => desk({ do: "name", x }), "Then your 10 cards are turned in.") ? desk({ do: "retire", cards }) : { ok: false, error: NONAME }; };
 function roomHtml() {
   if (!MINE || !(MINE.cap || MINE.capNext)) return "";
   const used = MINE.cards.filter((c) => !c.box && !NOSLOT(c)).length, boxed = MINE.cards.filter((c) => c.box).length, cap = MINE.cap || MINE.capNext, cb = (p) => "₵" + Number(p).toLocaleString("en-US");

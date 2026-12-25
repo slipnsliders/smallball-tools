@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🔁 **Accepting a trade offer without a trading name** now asks for the name right there and then finishes the trade. The same goes for turning an offer down, putting a card up, making an offer, commenting on a card and turning in 10.
 - ⛳ Derby mini putt has hand-drawn windmills, castles, ponds, pipes, logs and volcanoes.
 - 📱 **The Derby scrolls on phones again**: on some phones the Play button was below the screen and the page would not scroll. Play now stays in sight.
 - 🎉 **A real crowd in the Derby** (smallball.club/derby/): big fans who cheer when you make one and hold their heads when you miss, flags and drums, and a painted place for each sport, from a city court at sunset to a snowy pond.

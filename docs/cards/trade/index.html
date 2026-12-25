@@ -95,7 +95,8 @@ import { esc, cardHtml, smoothIn, RANK, PRETTY, PAR } from "../card-view.mjs?v=1
 import { RELAY, tradeId, moves, withTrades, whoHas } from "../trades.mjs?v=4";
 import { mount } from "../talk.mjs?v=5";
 import { openWant } from "../want.mjs?v=5";
-import { openCard } from "../card-page.mjs?v=8";
+import { openCard } from "../card-page.mjs?v=9";
+import { askName, NONAME } from "../name.mjs?v=1";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const API = "https://smallball-bot.bamafan425.workers.dev";
 let ME = null; try { ME = JSON.parse(localStorage.getItem("sbx-alerts-me") || "null"); } catch (_) {}
@@ -106,9 +107,13 @@ const OFF = "Couldn't reach SmallBall.club. Try again in a minute.";
 async function act(b) {   // every change: answers { ok } or { error }
   const o = (await J(RELAY, Object.assign({ e: ME && ME.e, k: ME && ME.k }, b))) || { ok: false, error: OFF };
   if (o.out) { ME = null; try { localStorage.setItem("sbx-alerts-me", "null"); } catch (_) {} MINE = null; signMsg = o.error; }
+  if (o.needName && b.do !== "name") return await named(WHY[b.do]) ? act(b) : { ok: false, error: NONAME };   // no name yet: ask right here, then finish what was tapped
   if (o.ok && o.cards) { MINE = o; o.cards.forEach((c) => { if (c.limbo) c.kind = "wrap"; }); }
   return o;
 }
+// ✏️ no trading name yet: a small box asks for one right where you are (../name.mjs)
+const WHY = { accept: "Then your trade goes through.", no: "Then we'll turn the offer down.", up: "Then your card goes up for trade.", offer: "Then you can make your offer." };
+const named = (then) => askName((x) => act({ do: "name", x }), then);
 const loadBoard = async (fresh) => { const o = await J(RELAY + (fresh ? "?now=" + Date.now() : "")); if (o && o.ok) BOARD = o; return !!(o && o.ok); };
 const nm = (id) => (MINE && id === MINE.me ? "You" : (BOARD && BOARD.names[id]) || Object.values(TEAM).map((t) => t.who && t.who.names[id]).find(Boolean) || (MINE && MINE.names && MINE.names[id]) || "Collector");
 const ago = (t) => { const m = Math.max(0, Math.round((Date.now() - t) / 6e4)); return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " d ago"; };
@@ -221,18 +226,19 @@ const go = (t) => { TAB = t; SHOWN = 40; if (location.hash !== "#" + t) history.
 // ---------- pop-ups ----------
 const D = $("#dlg");
 const big = (k) => { const c = CARD.get(k); if (c) openCard(Object.assign({}, c, { club: clubOf(c) }), { mine: !!(MINE && MINE.cards.some((x) => x.cid === k)), clubs: myClubs() }); };   // everything about one card: ../card-page.mjs
-function need(why) {   // signed in, with a name? If not, ask for that first
+function need(why, then) {   // signed in, with a name? If not, ask for that first, then go on with what was tapped
   if (MINE && MINE.name) return true;
-  D.innerHTML = `<h2>One thing first</h2><p>${why}</p><div class="row"><button type="button" class="btn" data-do="tomine">${MINE ? "Pick my trading name" : "Sign in"}</button><button type="button" class="btn alt" data-do="shut">Not now</button></div>`; D.showModal(); return false;
+  if (MINE) { named(why).then((ok) => { if (ok) { draw(); then(); } }); return false; }
+  D.innerHTML = `<h2>Sign in first</h2><p>${why}</p><div class="row"><button type="button" class="btn" data-do="tomine">Sign in</button><button type="button" class="btn alt" data-do="shut">Not now</button></div>`; D.showModal(); $("[data-do=tomine]", D).addEventListener("click", () => { PEND = then; }); return false;
 }
 function upBox(k) {
-  if (!need("Other collectors need to know whose card it is.")) return;
+  if (!need("Other collectors need to know whose card it is.", () => upBox(k))) return;
   const c = MINE.cards.find((x) => x.cid === k); if (!c) return;
   D.innerHTML = `<h2>Put ${esc(c.n)} up for trade</h2><p class="sm">The card stays in your binder until you accept an offer.</p><div class="few" style="margin:10px 0">${cd(c, "disabled")}</div><label for="wn">What would you like for this card? <span class="sm">(you can leave this blank)</span></label><input id="wn" maxlength="80" placeholder="Any Powder Pigs holo"><div class="row"><button type="button" class="btn" data-do="up" data-c="${k}">Put up for trade</button><button type="button" class="btn alt" data-do="shut">Cancel</button><span class="err" role="status"></span></div>`;
   D.showModal(); dress(D);
 }
 async function askBox(who, k, b) {   // a card that may not be up for trade: read that binder first
-  if (!need("They need to know who's asking.")) return;
+  if (!need("They need to know who's asking.", () => askBox(who, k))) return;
   if (b) b.disabled = true; const [o, mv] = await Promise.all([J(API + "/cards?id=" + who), moves(who)]); if (b) b.disabled = false;
   const L = o && o.cards && mv ? withTrades(o.cards, mv).map((c) => Object.assign({}, c, { cid: tradeId(c) })) : [], c = L.find((x) => x.cid === k);
   if (!c) {
@@ -269,11 +275,11 @@ let PEND = null;
 function pend() {
   if (!PEND || !MINE) return;
   if (!MINE.cards.length) { PEND = null; D.innerHTML = '<h2>You need a card to swap first</h2><p>Rip a free pack, then come back and make your offer.</p><div class="row"><a class="btn" href="../open/">Rip a pack</a><button type="button" class="btn alt" data-do="shut">Not now</button></div>'; return D.showModal(); }
-  if (!MINE.name) return;
+  if (!MINE.name) return void named("Then you can go on with your trade.").then((ok) => { if (ok) { draw(); pend(); } });
   const f = PEND; PEND = null; f();
 }
 function offerBox(who, first, extra, name) {
-  if (!need("You need your binder open to make an offer.")) return;
+  if (!need("They need to know who's asking.", () => offerBox(who, first, extra, name))) return;
   name = name || nm(who); const theirs = (extra || []).map((c) => ({ id: c.cid, c })).concat(BOARD.list.filter((l) => l.who === who && !(extra || []).some((c) => c.cid === l.id))), ok = MINE.cards.filter((c) => !c.no).sort((a, b) => MINE.up.includes(b.cid) - MINE.up.includes(a.cid) || RANK(b) - RANK(a));
   const get = new Set([first]), give = new Set();
   if (!ok.length) { D.innerHTML = '<h2>No cards to offer yet</h2><p>Rip a pack and keep some cards first.</p><div class="row"><a class="btn" href="../open/">Rip a pack</a><button type="button" class="btn alt" data-do="shut">Close</button></div>'; return D.showModal(); }
@@ -300,7 +306,7 @@ document.addEventListener("click", async (e) => {
   if (d.how) { const P = TEAM[CLUB] && TEAM[CLUB].pack, m = P && P.men.find((x) => String(x.id) === d.how); return m && openWant(Object.assign({}, m, { par: "", club: P.club })); }
   if (d.up) return upBox(d.up);
   if (d.elf) {
-    const x = MINE.elves.s[d.elf]; if (!need("They need to know who's asking.")) return; b.disabled = true;
+    const x = MINE.elves.s[d.elf]; b.disabled = true;
     const o = await act({ do: "offer", to: x.b, give: [x.got], get: [x.lost], x: "The elves mixed up our packs. Swap back?", tell: true, from: String((x.lc && x.lc.club && x.lc.club.t) || myClubs()[0] || ""), fromName: (x.lc && x.lc.club && x.lc.club.n) || "" });
     if (!o.ok) { b.disabled = false; const er = b.parentNode.querySelector(".err"); if (er) er.textContent = o.error; else b.textContent = "Try again"; return; } await act({ do: "me" }); return draw();
   }

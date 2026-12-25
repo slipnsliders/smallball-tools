@@ -69,7 +69,7 @@ import { esc, cardHtml, smoothIn, RANK, PRETTY, VARS } from "../card-view.mjs?v=
 import { moves, withTrades } from "../trades.mjs?v=4";
 import { build, top, follow, goalClubs, clubsIndex } from "../collect.mjs?v=2";
 import { openWant, fromSet, wants, syncWants, wantBtn } from "../want.mjs?v=5";
-import { openCard } from "../card-page.mjs?v=8";
+import { openCard } from "../card-page.mjs?v=9";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], main = $("#main");
 const API = "https://smallball-bot.bamafan425.workers.dev", KEY = "sbx-alerts-me", OFF = "Couldn't reach SmallBall.club. Try again in a minute.";
 let ME = null; try { ME = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (_) {}
