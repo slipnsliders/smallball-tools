@@ -1,0 +1,84 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
+<meta name="robots" content="noindex">
+<title>Tonight's lines · SmallBall Tonight</title>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet">
+<!-- ✅ Slip's nightly read-through (Dec 24): the lines Claude wrote for SmallBall Tonight's midnight Eastern final. Admin key = the
+     bot's shared secret, remembered on this phone only (localStorage sb-tn-lines) so it opens in one tap from the alert. Marks go to
+     POST /tonight/ok { do:'mark' }. A card with no OK airs its plain line; so does one whose facts changed after this was written. -->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0E1B33;color:#F4EBD9;font:500 17px/1.45 Barlow,system-ui,sans-serif;padding-bottom:110px}
+header{background:#C8102E;padding:14px 18px}
+.top,main{max-width:640px;margin:0 auto}
+h1{margin:0;font:400 26px/1.1 "Alfa Slab One",Georgia,serif;color:#fff}
+header p{margin:5px 0 0;color:#fff;font-size:15px}
+main{padding:14px;display:flex;flex-direction:column;gap:12px}
+.box{background:#16264a;border:1px solid #2a3d66;border-radius:14px;padding:14px}
+.box.ok{border-color:#4ade80}.box.no{opacity:.75}
+h2{margin:0 0 8px;font-size:18px;line-height:1.25;color:#fff}
+.ln{margin:7px 0}.ln b{color:#ffd166}
+details{margin-top:8px;font-size:15px;color:#9fb0d0}summary{cursor:pointer;padding:6px 0}
+.row{display:flex;gap:8px;margin-top:10px}
+button{font:inherit;font-weight:700;cursor:pointer;min-height:46px;border-radius:12px;border:1px solid #2a3d66;background:#0E1B33;color:#F4EBD9;padding:0 14px}
+.row button{flex:1}.row .y.on{background:#4ade80;border-color:#4ade80;color:#06260f}.row .n.on{background:#33456e}
+.go{background:#ffd166;border-color:#ffd166;color:#1b1300}
+input{width:100%;font:inherit;padding:11px;border-radius:10px;border:1px solid #2a3d66;background:#0E1B33;color:#F4EBD9;margin:8px 0}
+#bar{position:fixed;left:0;right:0;bottom:0;background:#0b1529;border-top:1px solid #2a3d66;padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
+#bar div{max-width:640px;margin:0 auto}#bar button{width:100%;font-size:18px;min-height:54px}
+#msg{color:#ffd166;min-height:1.3em}
+#sbk-unofficial{margin-bottom:96px}
+</style><link rel="stylesheet" href="../../assets/one-style.css?v=1">
+</head><body>
+<header><div class="top"><h1>Tonight's lines</h1><p id="sub">For the midnight Eastern final (10 PM Mountain)</p></div></header>
+<main>
+  <div class="box" id="login" hidden><b>Admin key</b><input type="password" id="k" autocomplete="off" aria-label="Admin key"><button class="go one-main" id="open">Open tonight's lines</button></div>
+  <div id="msg" role="status"></div>
+  <div id="list" style="display:flex;flex-direction:column;gap:12px"></div>
+</main>
+<div id="bar" hidden><div><button class="go one-main" id="all">✅ OK every line</button></div></div>
+<script>
+(function () {
+  var API = 'https://smallball-bot.bamafan425.workers.dev/tonight/ok', KEEP = 'sb-tn-lines';
+  var WHO = { rex: 'Rex', dez: 'Dez', nico: 'Nico', hoss: 'Hoss', val: 'Val', sam: 'Sam', ann: 'Announcer' };
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var key = '', N = null, saving = Promise.resolve(), turn = 0;
+  try { key = localStorage.getItem(KEEP) || ''; } catch (e) { }
+  function call(o) { o.key = key; return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }).then(function (r) { return r.json(); }); }
+  function say(t) { $('msg').textContent = t; }
+  function load() {
+    say('Loading…');
+    call({ do: 'get' }).then(function (o) {
+      if (!o || !o.ok) { $('login').hidden = false; say((o && o.error) || 'Couldn\'t open the lines.'); return; }
+      try { localStorage.setItem(KEEP, key); } catch (e) { }
+      $('login').hidden = true; N = o; say(''); paint();
+    }).catch(function () { say('Couldn\'t reach the bot. Check your signal and reload.'); });
+  }
+  function turns(L) { return L.map(function (l) { return '<div class="ln"><b>' + esc(WHO[l[0]] || l[0]) + ':</b> ' + esc(l[1]) + '</div>'; }).join(''); }
+  function paint() {
+    if (!N.cards.length) { $('bar').hidden = true; $('list').innerHTML = '<div class="box">No lines yet tonight. They\'re written about 11:30 PM Eastern (9:30 PM Mountain) while SBSN is on the air.</div>'; return; }
+    var old = Date.now() - N.at > 6 * 3600e3;
+    var when = new Date(N.at).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+    $('sub').textContent = old ? 'These are from ' + when + '. That show has aired.' : 'For the midnight Eastern final (10 PM Mountain). Written ' + when + '.';
+    var left = N.cards.filter(function (c) { return !N.marks[c.k]; }).length;
+    $('bar').hidden = old; $('all').disabled = !left; $('all').textContent = !left ? '✅ All set for tonight' : left < N.cards.length ? '✅ OK the other ' + left : '✅ OK every line';
+    $('list').innerHTML = N.cards.map(function (c, i) {
+      var m = N.marks[c.k] || '';
+      return '<section class="box ' + m + '"><h2>' + esc(c.h || c.seg) + '</h2>' + turns(c.lines) +
+        '<details><summary>The plain version and the facts</summary>' + turns(c.plain) + (c.facts ? '<div class="ln">' + esc(c.facts) + '</div>' : '') + '</details>' +
+        (old ? '' : '<div class="row"><button class="y' + (m === 'ok' ? ' on' : '') + '" data-i="' + i + '" data-m="ok" aria-pressed="' + (m === 'ok') + '">✅ OK</button><button class="n' + (m === 'no' ? ' on' : '') + '" data-i="' + i + '" data-m="no" aria-pressed="' + (m === 'no') + '">Plain line</button></div>') + '</section>';
+    }).join('');
+  }
+  function save() {   // one at a time, always the whole list; only the last tap's answer is shown
+    var my = ++turn; say('Saving…'); paint();
+    saving = saving.then(function () { if (my !== turn) return; return call({ do: 'mark', day: N.day, at: N.at, marks: N.marks }).then(function (o) { if (my !== turn) return; say(o && o.ok ? 'Saved. On Air picks it up by itself.' : (o && o.error) || 'Didn\'t save. Tap again.'); }, function () { if (my === turn) say('Didn\'t save. Check your signal and tap again.'); }); });
+  }
+  $('open').addEventListener('click', function () { key = $('k').value.trim(); if (key) load(); });
+  $('k').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('open').click(); });
+  $('all').addEventListener('click', function () { N.cards.forEach(function (c) { N.marks[c.k] = N.marks[c.k] || 'ok'; }); save(); });
+  $('list').addEventListener('click', function (e) { var b = e.target.closest('button[data-m]'); if (!b) return; var k = N.cards[b.dataset.i].k; if (N.marks[k] === b.dataset.m) delete N.marks[k]; else N.marks[k] = b.dataset.m; save(); });
+  if (key) load(); else $('login').hidden = false;
+})();
+</script>
+<script src="../../assets/disclaimer.js" defer></script>
+</body></html>
