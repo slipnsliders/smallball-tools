@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📱 **The Derby scrolls on phones again**: on some phones the Play button was below the screen and the page would not scroll. Play now stays in sight.
 - 🎉 **A real crowd in the Derby** (smallball.club/derby/): big fans who cheer when you make one and hold their heads when you miss, flags and drums, and a painted place for each sport, from a city court at sunset to a snowy pond.
 - 🏀 **Derby basketball is pull and shoot now** (smallball.club/derby/?sport=basketball): stand still, pull back, aim the dots and let go. The ball really bounces off the rim and the glass, and each one you make moves you farther back. Shots 4, 7 and 10 are trick shots worth 3: off the glass, over the pie tower, off a trampoline, through a ring, or at a hoop on wheels.
 - 🎾 **Drawn balls in the kid games** (smallball.club/hit/), plus five new ones to pick: Christmas ornament, softball, ball of yarn, disco ball and watermelon. Practice games only, like before.
