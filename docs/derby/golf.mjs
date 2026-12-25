@@ -1,6 +1,6 @@
 // Golf: one putt. Pull back like a slingshot and let go. The green tilts, the little arrows run downhill, and the ball drifts with them.
 // The green is worked out flat, as if seen from above (x across, d = how far away), and drawn tipped back: one step away is .6 of a step up the screen.
-import { cl, mix, ease, man, fans } from "./kit.mjs?v=10";
+import { cl, mix, ease, man, fans } from "./kit.mjs?v=11";
 const TIP = .6, SLOW = 62, BR = 4.4, DT = 1 / 120;   // SLOW = how fast the grass stops a ball
 // tilt = how hard the green leans (from, to), hill = up or down hill as well, twist = the lean can change halfway, see = how much of the roll the dots show, hole = its size, fast = the fastest a ball can go and still drop
 export const LEVELS = [
