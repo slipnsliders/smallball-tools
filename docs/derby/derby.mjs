@@ -2,9 +2,9 @@
 // This file is the frame: picking, tries, points, the pie and the screen. Each sport is its own file with the same few parts (see soccer.mjs):
 //   turn(level) → a new try · down/move/up/key = the touch · step(dt) · draw(canvas, art) · paintField(canvas, view, layer) · view(v) = the screen changed
 // A sport tells the frame how a try went with host.done(points, big words, small words), then host.next().
-// Nothing leaves this browser. Best scores are kept as hit-derby.
-import * as K from "./kit.mjs?v=22"; import * as Scene from "./scene.mjs?v=22"; import * as A from "./sound.mjs?v=22"; import * as soccer from "./soccer.mjs?v=22"; import * as basketball from "./basketball.mjs?v=22"; import * as hockey from "./hockey.mjs?v=22"; import * as golf from "./golf.mjs?v=22"; import * as football from "./football.mjs?v=22"; import * as baseball from "./baseball.mjs?v=22";
-import * as H from "./home.mjs?v=22"; import * as C from "./cue.mjs?v=22"; import * as Arc from "../assets/arcade.mjs?v=1";
+// Best scores are kept in this browser as hit-derby. Nothing leaves it, unless a grown-up turns on the high score board (top.mjs).
+import * as K from "./kit.mjs?v=23"; import * as Scene from "./scene.mjs?v=23"; import * as A from "./sound.mjs?v=23"; import * as soccer from "./soccer.mjs?v=23"; import * as basketball from "./basketball.mjs?v=23"; import * as hockey from "./hockey.mjs?v=23"; import * as golf from "./golf.mjs?v=23"; import * as football from "./football.mjs?v=23"; import * as baseball from "./baseball.mjs?v=23";
+import * as H from "./home.mjs?v=23"; import * as C from "./cue.mjs?v=23"; import * as Arc from "../assets/arcade.mjs?v=1"; import * as T from "./top.mjs?v=23";
 const $ = (id) => document.getElementById(id), { cl, mem } = K;
 const SPORTS = { soccer, basketball, hockey, golf, football, baseball }, SOON = [];   // baseball uses the swing from ../hit/swing.mjs
 const NAMES = [["T-Ball", "3 to 6"], ["Rookie", "7 to 9"], ["All-Star", "10 to 12"], ["Big League", "13 and up"]];
@@ -18,7 +18,7 @@ const host = { noise: A.play, buzz: (n) => { try { mem.get("set", {}).buzz !== f
   bam(x, y, big) { boom = C.bam(x, y, big, G.clock); } };
 
 function say(a, b) { const [x, y] = $("say").children, was = x.textContent; x.textContent = a || ""; y.textContent = b || ""; $("say").classList.toggle("wow", /[A-Z]{3}/.test(a || "")); if (a && a !== was && !host.calm) { x.classList.remove("punch"); void x.offsetWidth; x.classList.add("punch"); } }
-function show(s) { scr = s; $("game").dataset.scr = s; $("start").hidden = s !== "start"; $("gamesb").hidden = $("stop").hidden = $("score").hidden = s !== "play"; full(); A.murmur(s === "play"); }
+function show(s) { scr = s; $("game").dataset.scr = s; $("start").hidden = s !== "start"; $("topb").hidden = s !== "start"; $("gamesb").hidden = $("stop").hidden = $("score").hidden = s !== "play"; full(); A.murmur(s === "play"); }
 function hud() { $("dots").hidden = K.nolimit(); $("dots").replaceChildren(K.pie()); $("pts").textContent = count(pts); const n = Math.min(S.tries - dots.length, Math.ceil(K.tries() / (S.cost || 1))), u = S.unit || "try"; $("left").textContent = n ? n + " " + (n === 1 ? u : u === "try" ? "tries" : u + "s") + " left" : "Last one!"; }
 function play() {
   K.fresh(); if (K.tp() <= 0 || !K.allowed || !K.lvls[lvl]) return start();
@@ -36,10 +36,11 @@ function stepBack(k) { size(); if (host.calm || !(k > 1)) return; const r = cv.g
 function next() { say(); if (dots.length >= S.tries || K.tries() <= 0) { over(); return false; } fresh(); return true; }
 function over() {
   const k = bestKey(), was = saved.best[k] || 0, made = dots.filter(Boolean).length; if (pts > was) { saved.best[k] = pts; mem.set("derby", saved); }
-  K.jot(Math.min(300, (Date.now() - began) / 1000)); A.tune("win"); start(count(pts) + "!", S.recap ? (pts > was ? "A new best! " : "") + S.recap(dots) + (was && pts <= was ? " Best: " + was + "." : "") : pts > was ? "A new best! " + made + " of " + dots.length + " went in." : made + " of " + dots.length + " went in." + (was ? " Best: " + was + "." : ""), S.stars ? S.stars(pts) : made > 7 ? 3 : made > 4 ? 2 : 1);
+  const sec = (Date.now() - began) / 1000, id = S.id; K.jot(Math.min(300, sec)); A.tune("win"); T.round(id, lvl, pts, sec).then((t) => ranked(t, id)); start(count(pts) + "!", S.recap ? (pts > was ? "A new best! " : "") + S.recap(dots) + (was && pts <= was ? " Best: " + was + "." : "") : pts > was ? "A new best! " + made + " of " + dots.length + " went in." : made + " of " + dots.length + " went in." + (was ? " Best: " + was + "." : ""), S.stars ? S.stars(pts) : made > 7 ? 3 : made > 4 ? 2 : 1);
 }
+function ranked(t, id) { if (!t || scr !== "start" || S.id !== id || !$("game").classList.contains("won")) return; $("rank").textContent = "🏆 " + t; $("rank").hidden = false; A.play("chime", .6); }   // where the round landed on the shared board
 function start(title, note, won = 0) {   // won = 1 to 3 stars, after a round
-  $("stars").hidden = !won; $("logo").hidden = !!won; $("stars").setAttribute("aria-label", won + " of 3 stars"); [...$("stars").children].forEach((s, i) => s.classList.toggle("got", i < won));
+  $("rank").hidden = true; $("stars").hidden = !won; $("logo").hidden = !!won; $("stars").setAttribute("aria-label", won + " of 3 stars"); [...$("stars").children].forEach((s, i) => s.classList.toggle("got", i < won));
   if (!K.lvls[lvl]) lvl = Math.max(0, K.lvls.indexOf(true)); K.fresh(); G = null; host.streak = 0; say(); show("start"); art.us = K.kit(S.bare); art.them = K.other(S.bare); G = S.turn(lvl); G.host = { ...host, teach: false, guide: 0, calm: host.calm, streak: 0 }; size();
   const nap = K.tp() <= 0, off = !K.allowed, b = saved.best[bestKey()];
   $("title").textContent = title || (off ? "Not right now" : nap ? "Nap time!" : S.title); $("who").textContent = K.me.n; $("who").hidden = !K.me.n; $("picks").textContent = K.me.n ? "My player" : "Make my player"; K.face($("mini"));
@@ -86,7 +87,7 @@ function draw(dt) {
   c.setTransform(1, 0, 0, 1, ox, oy);  c.drawImage(field, 0, 0);
   c.setTransform(z, 0, 0, z, -x0 * z + ox, -y0 * z + oy); if (S.id !== "golf") Scene.crowd(c, V, wall(), [cheer, groan], G.clock, host.calm, S.id === "soccer" || S.id === "hockey"); S.draw(c, art); Scene.moments(c, V, G.clock); if (boom) C.burst(c, V, boom, G.clock, host.calm);
 }
-function loop(ms) { const dt = Math.min(.05, (ms - (last || ms)) / 1000); last = ms; if (G && V) { for (let i = 0; i < (Arc.paused() ? 0 : test ? test.fast : 1); i++) if (scr === "play" && G) S.step(dt); else if (G) G.clock += dt; draw(dt); } requestAnimationFrame(loop); }
+function loop(ms) { const dt = Math.min(.05, (ms - (last || ms)) / 1000); last = ms; if (G && V) { for (let i = 0; i < (Arc.paused() || T.paused() ? 0 : test ? test.fast : 1); i++) if (scr === "play" && G) S.step(dt); else if (G) G.clock += dt; draw(dt); } requestAnimationFrame(loop); }
 function full() { const on = wantFull || (scr === "play" && (H.app || small.matches)) || (scr === "ball" && (H.app || (frameOn && small.matches))); $("game").classList.toggle("big", on); document.body.style.overflow = on || H.app ? "hidden" : ""; $("big").hidden = H.app || (scr === "play" && small.matches); $("big").setAttribute("aria-pressed", wantFull); $("big").title = wantFull ? "Small screen" : "Full screen"; $("big").setAttribute("aria-label", "Full screen"); size(); }
 
 // ── touch ──
@@ -96,7 +97,8 @@ cv.addEventListener("pointermove", (e) => { if (e.pointerId !== finger || scr !=
 const lift = (e) => { if (e.pointerId !== finger) return; finger = null; if (scr === "play") S.up(e.type === "pointercancel", e.timeStamp); }; cv.addEventListener("pointerup", lift); cv.addEventListener("pointercancel", lift);
 cv.addEventListener("keydown", (e) => { if (scr !== "play") return; if ((e.key === " " || e.key === "Enter") && !e.repeat && !skip()) return e.preventDefault(); if (S.key(e.key)) e.preventDefault(); });
 cv.addEventListener("keyup", (e) => { if (scr === "play" && S.lift) S.lift(e.key); });
-$("play").onclick = play; $("gamesb").onclick = () => Arc.tray(S.id, pick); H.setup(() => { if (scr === "start") start(); }); $("stop").onclick = () => (dots.length ? over() : start()); $("pick").onclick = () => { mine(); $("guys").showModal(); }; $("done").onclick = () => { if (K.me.n) mem.set("man", "me"); $("guys").close(); }; $("guys").onclose = () => start(); $("guys").onclick = (e) => { if (e.target === $("guys")) $("guys").close(); };
+const scores = () => T.open(S.id, lvl, { games: Arc.GAMES.filter((g) => g.page === "derby"), levels: NAMES.map(([n]) => n), grown: () => $("grown").click() }); $("topb").onclick = $("rank").onclick = scores;
+$("play").onclick = play; $("gamesb").onclick = () => Arc.tray(S.id, pick); H.setup(() => { const won = $("game").classList.contains("won"), id = S.id; T.sync().then((me) => { if (me && won) { $("game").classList.add("won"); ranked(me.day ? `You're #${me.day} today!` : "You're on the board!", id); } }); if (scr === "start") start(); }); T.sync(); $("stop").onclick = () => (dots.length ? over() : start()); $("pick").onclick = () => { mine(); $("guys").showModal(); }; $("done").onclick = () => { if (K.me.n) mem.set("man", "me"); $("guys").close(); }; $("guys").onclose = () => start(); $("guys").onclick = (e) => { if (e.target === $("guys")) $("guys").close(); };
 const snd = () => { $("snd").setAttribute("aria-pressed", A.on); $("snd").textContent = A.on ? "🔊" : "🔇"; $("snd").title = A.on ? "Sound on" : "Sound off"; $("snd").setAttribute("aria-label", "Sound"); }; $("snd").onclick = () => { A.flip(); snd(); };
 $("big").onclick = () => { wantFull = !wantFull; full(); try { if (wantFull) { const r = document.documentElement.requestFullscreen; r && r.call(document.documentElement).catch(() => {}); } else if (document.fullscreenElement) document.exitFullscreen(); } catch (_) {} };
 document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && wantFull) { wantFull = false; full(); } });
