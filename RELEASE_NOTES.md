@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.397.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.397.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.397.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.397.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.398.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.398.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.398.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.398.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.59 |
@@ -31,6 +31,12 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎛 **Control room** (Slip's own page, admin key): one sorted to-do list of prizes to send, decisions and people waiting, trends and a panel per system, with the payout manager and other admin pages opening inside it.
 - 🔔 **SB Alerts shows your day at a glance**: Due Up lists the next games in each group with the time left and ▶ Play, no tap needed. The red numbers now count games to start now, and add up to Due Up. On iPhone, the top no longer hides under the clock and the gap under Open SmallBall is closed.
 - 📲 **Lockout League and CFB Playoff alerts on your phone** (Tournament Central 4.57): tick 📲 beside each one in SB Alerts → 🔔 Alerts. The league sends the day's games at 10 AM Eastern, a last call when your club hasn't played, finals and series results. The CFB Playoff sends one when your game's window opens. Email, phone or both.
+
+## December 26, 2026 (Club Kit 1.398.0: build your own Leagues page)
+- 🧩 **Build your own Leagues page.** On the 2005 Leagues page, press 🧩 Build my page. Drag any box, or use the arrows, and add from 15 more: home run and hit leaders, batting average, strikeouts, no-hitters, classic games, big upsets, League of Honor, a note to yourself and more.
+- 🎨 **Six looks for each box:** 2005, Clean, Scoreboard, Newspaper, Ticket or No frame, in six colors, with 5, 10 or 25 rows.
+- 📄 **Ready-made pages** to start from, and ↶ Undo for anything. Your page saves by itself on that computer.
+- It is part of the 🕰️ 2005 pages trial on computers.
 
 ## December 26, 2026 (Club Kit 1.397.0: a new 2005 Leagues page)
 - 🏆 **The 2005 Leagues page is rebuilt.** The 2005 boxes, laid out for today: one-tap links across the top (Live, your own ProLeague, Top 10, Top 100 and more), a season clock that shows every day of the season and the games played, where all your clubs stand, who leads each ProLeague, the BigLeague top 10 and Hold the Hill.
