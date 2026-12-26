@@ -165,6 +165,7 @@ export default {
     if (url.pathname === '/grownup') return grownRoute(req, env);   // 🌙 Grown-Up Time flagged betting list (Club Kit sends on/off; Slip's Bookie page reads it with the admin key)
     if (url.pathname === '/vault') return vaultRoute(req, env);   // 📖 the Prize Vault's public record: who each ticket went to
     if (url.pathname === '/prize') return prizeRoute(req, env, ctx);   // 🎁 the prize link a winner gets (smallball.club/prize/#code): send it to a club, or keep it in the Vault
+    if (url.pathname === '/cards/xlink') return cardsXlinkRoute(req, env);   // 🎄 Slip's Christmas Day Santa links
     if (url.pathname === '/cards/fix') return cardsFixRoute(req, env);   // ✏️ Collector Cards: request a change or correction to an owner card (list with the admin key)
     if (url.pathname === '/history') return historyRoute(req, env);   // 🧬 Team History: owners confirm, fix and add stories (review with the admin key)
     if (url.pathname === '/timeline' || url.pathname.indexOf('/timeline/') === 0) return timelineRoute(req, env, ctx, url);   // 🧵 the Unofficial Timeline: what people send in, sorted by Claude, checked by Slip and super users
@@ -1549,6 +1550,13 @@ const CARDS_SANTA_BOOST = 1 / 5, CARDS_SANTA_BOOST_AT = Date.parse('2026-12-25T0
 // 🎅 Lefty Santa Small + 🏟 Stadium (Benton, Dec 23: "add 5 stadium. and 3 Lefty Santa smalls"; stadium = a real SmallBall stadium
 // item, his pick): random gift cards in Christmas packs, one of each per person, numbered apart (safe TC counters with a max).
 // A Lefty Santa is good for a Quick Train ticket like Santa; a Stadium card for a stadium item Slip sends by hand.
+// 🎄 Christmas Day links (Benton, Dec 25: "remove a lefty Santa and 5 QT Santa cards from rotation and give me links I can send out
+// manually today on Christmas … a single card but obvious that its a real free ticket! Anyone with or without club kit should be able
+// to redeem and see it"): packs now stop CARDS_XLINK_OFF[g] short of the max, and each link (smallball.club/cards/santa/#<token>)
+// shows one card anyone can redeem once: club number + skill → Slip's send list (/cards/fixes/), like a Santa from a pack.
+// Only sha256('xlink|' + token) is here; the tokens went to Slip privately.
+const CARDS_XLINKS = { '78ad1823d00608b45814e608': ['lefty', 1], '40bd6e90cb43adc685ecfafc': ['santa', 1], '42b8a7cf6338711c10d65f44': ['santa', 2], 'dac76fcd106b829b4549cc20': ['santa', 3], 'eddc67248fc7dc665313971a': ['santa', 4], '3ccbad5d0c0fa6e935e47ad4': ['santa', 5] };
+const CARDS_XLINK_OFF = { santa: 5, lefty: 1 };
 const CARDS_LEFTY_P = 1 / 150, CARDS_LEFTY_MAX = 3, CARDS_PARK_P = 1 / 120, CARDS_PARK_MAX = 5;
 // every gift card that redeems for a real prize: binder slot, what it gets, whether a QT skill is picked
 const CARDS_PRIZE = { santa: { n: 'Santa Small', what: 'Quick Train ticket', skill: 1 }, lefty: { n: 'Lefty Santa Small', what: 'Quick Train ticket', skill: 1 }, dt: { n: 'Golden Deluxe Trainer', what: 'Deluxe Trainer' }, park: { n: 'Stadium', what: 'stadium item' } };
@@ -2566,8 +2574,8 @@ async function cardsRoute1(req, env, ctx, hold) {
     if (need1 && one1Taken && men1[0]) asks.push({ k: 'onem:' + CARDS_SEASON + ':' + men1[0].id, n: 1, max: 1, floor: 0, mirror: false, w: 'm' });
     if (want1 && oc1) asks.push({ k: 'onen:' + CARDS_SEASON + ':' + t, n: 1, max: 1, floor: 0, mirror: false, w: '1' }, { k: 'onem:' + CARDS_SEASON + ':' + oc1.id, n: 1, max: 1, floor: 0, mirror: false, w: '1m' });
     if (wantS) asks.push({ k: 'star:' + CARDS_SEASON, n: 1, w: 's' });
-    if (wantQ) asks.push({ k: 'santa:' + CARDS_SEASON, n: 1, max: CARDS_SANTA_MAX, w: 'q' });
-    if (wantL) asks.push({ k: 'lefty:' + CARDS_SEASON, n: 1, max: CARDS_LEFTY_MAX, w: 'l' });
+    if (wantQ) asks.push({ k: 'santa:' + CARDS_SEASON, n: 1, max: CARDS_SANTA_MAX - CARDS_XLINK_OFF.santa, w: 'q' });
+    if (wantL) asks.push({ k: 'lefty:' + CARDS_SEASON, n: 1, max: CARDS_LEFTY_MAX - CARDS_XLINK_OFF.lefty, w: 'l' });
     if (wantP) asks.push({ k: 'park:' + CARDS_SEASON, n: 1, max: CARDS_PARK_MAX, w: 'p' });
     if (wantD) asks.push(dtFor ? { k: 'dtc' + dtFor + ':' + CARDS_SEASON, n: 1, max: 1, w: 'd' } : { k: 'dtr:' + CARDS_SEASON, n: 1, max: CARDS_DT_RANDOM, w: 'd' });
     const got = await takeMany(asks), num = (w) => got[asks.findIndex((x) => x.w === w)] || 0;
@@ -3129,6 +3137,28 @@ async function prizeRoute(req, env, ctx) {
 // handle so Slip can follow up (optional). Newest 300 in KV 'cardfix'. Slip reviews at smallball.club/cards/fixes/.
 //   POST /cards/fix { do: 'send', set, no, name, what, fix, who }   (5 an hour per address)
 //   POST /cards/fix { key, do: 'all' | 'done' | 'drop', id, note? }  admin key = SHARED_SECRET (ticket cards: tkall, tkgive, tkdrop, tksent, tklink, tkagain)
+// 🎄 one Christmas Day Santa link: { t, do: 'look' } → the card and whether it's claimed; { t, do: 'claim', club, skill, who } → once
+async function cardsXlinkRoute(req, env) {
+  const kv = clanKV(env), out = (o, st) => Response.json(o, { status: st || 200, headers: { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' } });
+  if (req.method === 'OPTIONS') return new Response(null, { headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'content-type' } });
+  if (req.method !== 'POST') return out({ error: 'POST only.' }, 405);
+  let o = {}; try { o = await req.json(); } catch (e) { }
+  const t = String(o.t || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40), d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('xlink|' + t)), h = [...new Uint8Array(d)].map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 24), L = CARDS_XLINKS[h];
+  if (!t || !L) { if (!(await clanLimit(env, req, 'xlinkbad', 30))) return out({ error: 'Too many tries. Wait an hour.' }, 429); return out({ error: 'That link isn\'t a Santa card. Check you copied all of it.' }, 404); }
+  const [g, i] = L, P = CARDS_PRIZE[g], kR = 'cards:xlink:' + h, card = { g, no: i, n: P.n, what: P.what, skill: !!P.skill, skills: CARDS_QT };
+  const done = JSON.parse((await kv.get(kR)) || 'null');
+  if (o.do !== 'claim') return out({ ok: true, card, claimed: done ? { to: done.to, at: done.at, skill: done.skill || '' } : null });
+  if (done) return out({ ok: false, error: 'This Santa card was already claimed, for club #' + done.to + '.', card, claimed: { to: done.to, at: done.at, skill: done.skill || '' } });
+  if (!(await clanLimit(env, req, 'xlinkclaim', 20))) return out({ error: 'Too many tries. Wait an hour.' }, 429);
+  const to = String(o.club || '').replace(/\D/g, '').slice(0, 9); if (!to) return out({ error: 'Type your club number (the #number on your team page).' });
+  const sk = CARDS_QT.includes(String(o.skill)) ? String(o.skill) : ''; if (P.skill && !sk) return out({ error: 'Pick a skill for your Quick Train.' });
+  const who = String(o.who || '').replace(/[<>]/g, '').trim().slice(0, 40);
+  const c = await cardBox(env, 'nums', { do: 'claim', k: 'xlink:' + h, b: to, max: 1 }).catch(() => null);
+  if (!c || !c.ok) return out({ error: c && c.full ? 'Someone just claimed this Santa card.' : 'No answer. Try again in a minute.' });
+  const r = { id: 'xlink-' + g + '-' + i, no: '🎄 link ' + i, name: who || 'Christmas link', to, at: Date.now(), link: 1 }; if (sk) r.skill = sk;
+  await kv.put(kR, JSON.stringify(r)); await kv.put('cards:' + g + ':' + CARDS_SEASON + ':r:' + r.id, JSON.stringify(r));   // on Slip's send list with the pack Santas
+  return out({ ok: true, card, claimed: { to, at: r.at, skill: sk } });
+}
 async function cardsFixRoute(req, env) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
   const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: H });
