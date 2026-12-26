@@ -12,7 +12,7 @@ const games = [["phone", 390, 844], ["small", 360, 640], ["ipad", 820, 1180], ["
   const B = await p.locator("#box").boundingBox(); ok(B.y + B.height < h + 40, name + ": the present is on the first screen"); ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + ": nothing sticks out sideways");
   await p.clock.setFixedTime(new Date(2026, 11, 25, 6)); await p.reload(); await p.waitForTimeout(300); ok(await p.textContent("#hint") === "Tap the bow!", name + ": opens Christmas morning");
   for (let i = 1; i < 4; i++) { await p.click("#box"); await p.waitForTimeout(i < 3 ? 900 : 300); await shot(p, name + "-" + i); await p.waitForTimeout(i < 3 ? 0 : 1300); }
-  ok(await p.locator("#go").isVisible() && await p.locator(".games a").count() === 14, name + ": three taps, six sports and eight baseball games"); await shot(p, name + "-open"); await shot(p, name + "-all", { fullPage: true });
+  ok(await p.locator("#go").isVisible() && await p.locator(".games a").count() === 9, name + ": three taps, six sports and a Quick Game of 3, 6 or 9 innings"); await shot(p, name + "-open"); await shot(p, name + "-all", { fullPage: true });
   await p.click("#who >> text=Grandma"); ok(/grandma”/.test(await p.textContent("h1")), name + ": the grown-up changes"); await p.fill("#other", "Papa Joe"); ok(/Papa Joe”/.test(await p.textContent("h1")), name + ": or any name");
   await p.click("#fb"); await p.waitForTimeout(700); ok(await p.locator("#sbc-fb").count() === 1, name + ": the feedback form opens"); await shot(p, name + "-fb"); await p.reload();
   ok(await p.inputValue("#other") === "Papa Joe", name + ": remembered"); for (let i = 1; i < 4; i++) { await p.click("#box"); await p.waitForTimeout(1000); }

@@ -1,6 +1,6 @@
 // Your player and the pie, for SmallBall Derby. They work the same as in ../hit/app.mjs (paint, tp, pie): keep the two alike.
 // The same player and the same TP as in the baseball games, read from this browser (hit-*), so a grown-up's limits count here too.
-import * as R from "../hit/rules.mjs?v=5";
+import * as R from "../hit/rules.mjs?v=6";
 export const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, u) => a + (b - a) * u, ease = (u) => { u = cl(u); return u * u * (3 - 2 * u); };
 export const mem = { get(k, d) { try { const v = JSON.parse(localStorage.getItem("hit-" + k)); return v == null ? d : v; } catch (_) { return d; } }, set(k, v) { try { localStorage.setItem("hit-" + k, JSON.stringify(v)); } catch (_) {} } };
 

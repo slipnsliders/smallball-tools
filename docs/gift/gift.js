@@ -27,14 +27,14 @@
   };
   $("fb").onclick = function () { if (window.SBFeedback) SBFeedback.open("How did kid mode go?"); else location.href = "../feedback/"; };
 
-  // what's inside: SmallBall Derby first, unless a grown-up turned it off (same rule as the Derby page), and the baseball games under it
+  // what's inside: SmallBall Derby first, unless a grown-up turned it off (same rule as the Derby page), and a Quick Game of baseball under it
   var P = (get("hit-par") || {}).games, derby = !P || ("derby" in P ? P.derby : Object.keys(P).every(function (k) { return P[k]; }));
   if (derby) ["Soccer", "Basketball", "Hockey", "Golf", "Football", "Baseball"].forEach(function (x, i) {
     var a = document.createElement("a"), t = document.createElement("b"); a.href = "../derby/?sport=" + x.toLowerCase(); a.className = "sport"; a.style.backgroundPositionY = i * 20 + "%"; t.textContent = x; a.append(t); a.addEventListener("click", keep); $("games").append(a);
   });
   else { $("go").href = "../hit/"; $("go").textContent = "Play ball!"; $("ta").textContent = "It's your own SmallBall!"; }
-  [["Hit", "hit"], ["Catch", "catch"], ["Pitch", "pitch"], ["Throw", "throw"], ["Run", "run"], ["Steal", "steal"], ["Mitt", "mitt"], ["Game", "inning"]].forEach(function (x, i) {
-    var a = document.createElement("a"), m = document.createElement("i"); a.href = "../hit/?game=" + x[1]; m.style.backgroundPositionY = -56 * i + "px"; m.style.animationDelay = -i * .13 + "s"; a.append(m, x[0]); a.addEventListener("click", keep); $("mini").append(a);
+  [3, 6, 9].forEach(function (n, i) {
+    var a = document.createElement("a"), m = document.createElement("i"); a.href = (derby ? "../derby/" : "../hit/") + "?game=inning&go=1&len=" + n; m.style.backgroundPositionY = -56 * [0, 2, 7][i] + "px"; m.style.animationDelay = -i * .13 + "s"; a.append(m, n + " innings"); a.addEventListener("click", keep); $("mini").append(a);
   });
   // how old: the level the games open on (levels a grown-up turned off aren't offered)
   var L = (get("hit-par") || {}).lvls, lv = get("hit-lvl");

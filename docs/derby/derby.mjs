@@ -3,8 +3,8 @@
 //   turn(level) → a new try · down/move/up/key = the touch · step(dt) · draw(canvas, art) · paintField(canvas, view, layer) · view(v) = the screen changed
 // A sport tells the frame how a try went with host.done(points, big words, small words), then host.next().
 // Best scores are kept in this browser as hit-derby. The only thing that leaves it is a round's score for the high score board, under a made-up name (top.mjs).
-import * as K from "./kit.mjs?v=23"; import * as Scene from "./scene.mjs?v=23"; import * as A from "./sound.mjs?v=23"; import * as soccer from "./soccer.mjs?v=23"; import * as basketball from "./basketball.mjs?v=23"; import * as hockey from "./hockey.mjs?v=23"; import * as golf from "./golf.mjs?v=23"; import * as football from "./football.mjs?v=23"; import * as baseball from "./baseball.mjs?v=23";
-import * as H from "./home.mjs?v=23"; import * as C from "./cue.mjs?v=23"; import * as Arc from "../assets/arcade.mjs?v=1"; import * as T from "./top.mjs?v=23";
+import * as K from "./kit.mjs?v=24"; import * as Scene from "./scene.mjs?v=24"; import * as A from "./sound.mjs?v=24"; import * as soccer from "./soccer.mjs?v=24"; import * as basketball from "./basketball.mjs?v=24"; import * as hockey from "./hockey.mjs?v=24"; import * as golf from "./golf.mjs?v=24"; import * as football from "./football.mjs?v=24"; import * as baseball from "./baseball.mjs?v=24";
+import * as H from "./home.mjs?v=24"; import * as C from "./cue.mjs?v=24"; import * as Arc from "../assets/arcade.mjs?v=2"; import * as T from "./top.mjs?v=24";
 const $ = (id) => document.getElementById(id), { cl, mem } = K;
 const SPORTS = { soccer, basketball, hockey, golf, football, baseball }, SOON = [];   // baseball uses the swing from ../hit/swing.mjs
 const NAMES = [["T-Ball", "3 to 6"], ["Rookie", "7 to 9"], ["All-Star", "10 to 12"], ["Big League", "13 and up"]];
@@ -52,17 +52,17 @@ function start(title, note, won = 0) {   // won = 1 to 3 stars, after a round
   $("lvt").textContent = S.LEVELS[lvl].text; if (title) $("play").focus({ preventScroll: true });
 }
 // ── one place for every game: a tap on a sport starts it here, a baseball game opens in a frame over this page ──
-let frame = null, frameOn = false; const where = (q) => { try { const u = new URL(location.href); u.searchParams.delete("sport"); u.searchParams.delete("game"); u.searchParams.delete("go"); u.searchParams.set(...q); u.hash = ""; history.replaceState(null, "", u); } catch (_) {} };   // a reload comes back to the same game
-function pick(k) {
-  A.wake(); say(); if (Arc.game(k).page === "hit") { if (navigator.onLine !== false) return ball(k, true); if (scr === "play") start(); $("game").classList.add("won"); $("whobest").textContent = Arc.game(k).name + " needs the internet. The six sports don't!"; return; } unball();
+let frame = null, frameOn = false; const where = (q) => { try { const u = new URL(location.href); u.searchParams.delete("sport"); u.searchParams.delete("game"); u.searchParams.delete("go"); u.searchParams.delete("len"); u.searchParams.set(...q); u.hash = ""; history.replaceState(null, "", u); } catch (_) {} };   // a reload comes back to the same game
+function pick(k, n) {   // n = how many innings, for a Quick Game
+  A.wake(); say(); if (Arc.game(k).page === "hit") { if (navigator.onLine !== false) return ball(k, true, n); if (scr === "play") start(); $("game").classList.add("won"); $("whobest").textContent = Arc.game(k).name + " needs the internet. The six sports don't!"; return; } unball();
   if (S.id !== k) { sp = SPORTS[k]; S = sp.sport; saved.sport = k; mem.set("derby", saved); G = null; V = null; } where(["sport", k]); start(); size(); if ($("rest").hidden) play(); else scrollTo({ top: 0 });   // time for a stretch? Say so first
 }
-function ball(k, go) {
-  if (frame) frame.remove(); frame = document.createElement("iframe"); frame.id = "ball"; frame.title = Arc.game(k).name; frame.allow = "autoplay; fullscreen"; frame.src = `../hit/?in=derby&game=${k}${go ? "&go=1" : ""}`; $("game").append(frame); frame.onload = () => { try { frame.contentWindow.focus(); } catch (_) {} };
+function ball(k, go, n) {
+  if (frame) frame.remove(); frame = document.createElement("iframe"); frame.id = "ball"; frame.title = Arc.game(k).name; frame.allow = "autoplay; fullscreen"; frame.src = `../hit/?in=derby&game=${k}${go ? "&go=1" : ""}${n ? "&len=" + n : ""}`; $("game").append(frame); frame.onload = () => { try { frame.contentWindow.focus(); } catch (_) {} };
   G = null; where(["game", k]); frameOn = !!go; show("ball");
 }
 function unball() { if (!frame) return; frame.remove(); frame = null; frameOn = false; Object.assign(K.me, mem.get("me", {})); lvl = cl(mem.get("lvl", lvl) | 0, 0, 3); K.fresh(); }   // the pie, the player and the level may have changed in there
-addEventListener("message", (e) => { if (!frame || e.origin !== location.origin || e.source !== frame.contentWindow || !e.data) return; if (e.data.arc && Arc.game(e.data.arc)) pick(e.data.arc); else if (e.data.scr) { frameOn = e.data.scr === "hit"; if (Arc.game(e.data.game)) where(["game", e.data.game]); full(); } });
+addEventListener("message", (e) => { if (!frame || e.origin !== location.origin || e.source !== frame.contentWindow || !e.data) return; if (e.data.arc && Arc.game(e.data.arc)) pick(e.data.arc, e.data.len); else if (e.data.scr) { frameOn = e.data.scr === "hit"; if (Arc.game(e.data.game)) where(["game", e.data.game]); full(); } });
 function mine() {   // your player: a name, colors and a look
   K.face($("face")); if (document.activeElement !== $("mename")) $("mename").value = K.me.n;
   const row = (id, L, cur, pick, col) => $(id).replaceChildren(...L.map(([v, t], i) => { const b = document.createElement("button"); b.type = "button"; b.style.background = col(v); b.setAttribute("aria-label", t); b.setAttribute("aria-pressed", v === cur); b.onclick = () => { pick(v); mine(); $(id).children[i].focus(); }; return b; }));
@@ -107,4 +107,4 @@ addEventListener("resize", fit); new ResizeObserver(fit).observe(document.body);
 
 if (location.hostname === "localhost") test = globalThis.derbyTest = { fast: 1, get now() { return { G, V, scr, pts, dots, host, slices: K.slices(), tries: K.tries() }; }, kick: soccer.kick, shoot: basketball.shoot, aim: basketball.solve, pull: basketball.pullFor, flick: hockey.shoot, putt: golf.putt, solve: golf.solve, deal: (d) => { const was = S.zoom; G = S.turn(lvl, d); G.host = host; if (S.zoom !== was) stepBack(was / S.zoom); }, hole: (n) => { G = golf.turn(lvl, [], n); G.host = host; say(...S.intro(dots.length)); }, trick: (n) => { G = S.turn(lvl, dots, n); G.host = host; size(); say(...S.intro()); }, pass: football.pass, lead: football.lead, where: football.where, cards: football.cards, bat: baseball.swing, tank: K.setTank };
 snd(); fit(); const first = new URLSearchParams(location.search), wantBall = first.get("game");
-K.loadMen().then(() => { start(); if (wantBall && Arc.game(wantBall)?.page === "hit" && Arc.on(wantBall)) ball(wantBall, first.has("go")); else if (first.has("go") && !H.app) play(); H.splash(K, dog, () => { A.wake(); A.play("chime", 0); }); fit(); requestAnimationFrame(loop); }).catch((e) => { console.error(e); say("Rain delay", "The game didn't load. Reload the page, or try a newer browser."); });
+K.loadMen().then(() => { start(); if (wantBall && Arc.game(wantBall)?.page === "hit" && Arc.on(wantBall)) ball(wantBall, first.has("go"), +first.get("len")); else if (first.has("go") && !H.app) play(); H.splash(K, dog, () => { A.wake(); A.play("chime", 0); }); fit(); requestAnimationFrame(loop); }).catch((e) => { console.error(e); say("Rain delay", "The game didn't load. Reload the page, or try a newer browser."); });
