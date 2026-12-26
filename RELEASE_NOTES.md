@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.397.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.397.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.397.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.397.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.399.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.399.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.399.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.399.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.59 |
@@ -15,7 +15,6 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- 🧰 **Club Kit 1.398.0: My SmallBall is the home for your kit, with a front page.** The Morning Round-Up newspaper sits on top of your clubs, with a peek at the Community chat and the newest forum topics, card packs to rip, Home Plate News, the Hill, SBSN and tournaments. One button folds it away. The new 🧰 My Club Kit tab has your setup, the questions, a list of what changed lately with an on/off switch beside each, and a control panel with every switch.
 - ⚾ **One Quick Game for baseball.** smallball.club/derby/ now shows the six Derby sports, then a Quick Game with 3, 6 or 9 innings. Everything comes up inside the game: hit, run out your own hit, steal a base, pitch, catch, throw, and block pitches behind the plate. The separate baseball buttons are gone.
 - 🎬 **Hold the Hill 4.74: four more title charge cartoons**: a mound brawl, a Trojan hot dog, a bun catapult and a football cannon. They take turns, and each charge keeps its cartoon to the end.
 - 🎬 **Hold the Hill 4.73: title charges come with a cartoon.** Charge the Ace and Big Dog Dugan army-crawls up the hill at Brock Callahan with an exploding hot dog. The result shows who's wearing the crown.
@@ -32,6 +31,16 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎛 **Control room** (Slip's own page, admin key): one sorted to-do list of prizes to send, decisions and people waiting, trends and a panel per system, with the payout manager and other admin pages opening inside it.
 - 🔔 **SB Alerts shows your day at a glance**: Due Up lists the next games in each group with the time left and ▶ Play, no tap needed. The red numbers now count games to start now, and add up to Due Up. On iPhone, the top no longer hides under the clock and the gap under Open SmallBall is closed.
 - 📲 **Lockout League and CFB Playoff alerts on your phone** (Tournament Central 4.57): tick 📲 beside each one in SB Alerts → 🔔 Alerts. The league sends the day's games at 10 AM Eastern, a last call when your club hasn't played, finals and series results. The CFB Playoff sends one when your game's window opens. Email, phone or both.
+
+## December 26, 2026 (Club Kit 1.399.0: My SmallBall front page and My Club Kit)
+- 🧰 **My SmallBall is the home for your kit, with a front page.** The Morning Round-Up newspaper sits on top of your clubs, with a peek at the Community chat and the newest forum topics, card packs to rip, Home Plate News, the Hill, SBSN, tournaments and both Discords. One button folds it away. The new 🧰 My Club Kit tab has your setup, the questions, a list of what changed lately with an on/off switch beside each, and a control panel with every switch.
+- 💬 **Both Discords are one tap away:** SmallBall's own and SmallBall.Club's, on the front page, in the Community menu and across the website. The old SmallBall.Club invite had stopped working; every link now goes to a good one.
+
+## December 26, 2026 (Club Kit 1.398.0: build your own Leagues page)
+- 🧩 **Build your own Leagues page.** On the 2005 Leagues page, press 🧩 Build my page. Drag any box, or use the arrows, and add from 15 more: home run and hit leaders, batting average, strikeouts, no-hitters, classic games, big upsets, League of Honor, a note to yourself and more.
+- 🎨 **Six looks for each box:** 2005, Clean, Scoreboard, Newspaper, Ticket or No frame, in six colors, with 5, 10 or 25 rows.
+- 📄 **Ready-made pages** to start from, and ↶ Undo for anything. Your page saves by itself on that computer.
+- It is part of the 🕰️ 2005 pages trial on computers.
 
 ## December 26, 2026 (Club Kit 1.397.0: a new 2005 Leagues page)
 - 🏆 **The 2005 Leagues page is rebuilt.** The 2005 boxes, laid out for today: one-tap links across the top (Live, your own ProLeague, Top 10, Top 100 and more), a season clock that shows every day of the season and the games played, where all your clubs stand, who leads each ProLeague, the BigLeague top 10 and Hold the Hill.

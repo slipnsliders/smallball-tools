@@ -33,6 +33,7 @@ const all = async (p, t) => {
   ok(s && !s.tags, t("names and posts can't put tags on the page"));
   ok(s && /2 new/.test(s.txt), t("chat says how many are new"), s && s.txt.slice(0, 400));
   ok(s && s.hpn.includes("#/hpn") && s.hpn.some((h) => /news\/77/.test(h)), t("Home Plate News links to the newest issue and every edition"), s && s.hpn);
+  ok(await p.evaluate(() => ["qHekKnNgmc", "TyuPzcR5mR"].every((c) => document.querySelector(`#sbx-myfp [data-piece="discord"] a[href="https://discord.gg/${c}"]`))), t("both Discords are linked"));
   ok(s && /Free card packs/.test(s.txt), t("packs to rip show in the cards box"));
   ok(s && /Get your own paper/.test(s.txt), t("not signed in to SB Alerts: a way to get your own paper"));
   ok(s && s.over <= 0 && s.small === 0, t("nothing runs off the side, no text under 12px"), s && [s.over, s.small]);

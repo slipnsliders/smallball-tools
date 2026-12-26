@@ -73,4 +73,4 @@ function card(l, extra) {
 }
 
 // The site's drop-down menus.
-(function () { if (window.SBMenus) return; const s = document.createElement('script'); s.src = new URL('../assets/menus.js?v=20261224g', FSITE).href; document.head.appendChild(s); })();
+(function () { if (window.SBMenus) return; const s = document.createElement('script'); s.src = new URL('../assets/menus.js?v=20261226a', FSITE).href; document.head.appendChild(s); })();

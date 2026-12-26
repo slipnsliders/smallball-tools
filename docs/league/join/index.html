@@ -40,7 +40,7 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
 <p class="kick"><a href="../" style="color:inherit;text-decoration:none">⚾ SmallBall MLB Lockout League</a></p>
 <h1 id="title">Join up with your team's squad</h1>
 <p class="lead">Every MLB team is a <b>squad of SmallBall owners</b>, up to 8 of them. You don't play alone: your squad wins or loses together, so share lineups, scout the other side, and train each other stronger.</p>
-<div class="trial" id="trial"><b>🧪 This is a trial run.</b> Forgot to play, or still getting the hang of it? That's fine. <b>Play when you remember</b>, and ask questions anytime in our <a href="https://discord.gg/DH6KxXHgR">Discord</a> or on the <a href="../feedback/">feedback page</a>. These first few weeks are about getting our feet under us.</div>
+<div class="trial" id="trial"><b>🧪 This is a trial run.</b> Forgot to play, or still getting the hang of it? That's fine. <b>Play when you remember</b>, and ask questions anytime in our <a href="https://discord.gg/TyuPzcR5mR">Discord</a> or on the <a href="../feedback/">feedback page</a>. These first few weeks are about getting our feet under us.</div>
 
 <div class="card" id="v-start">
   <h2>🤝 Pick your squad</h2>
@@ -170,7 +170,7 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
     $('me-add').hidden = all.length >= max;
     if (WANT && !all.some(function (x) { return x.city === WANT; })) { $('team2').value = WANT; WANT = ''; squad('team2', 'sq2'); }
     $('me-dc').innerHTML = r.discord ? '<h2>💬 Discord</h2><p class="ok">✓ Linked. You\'ll get pinged in the league channel.</p>'
-      : '<h2>💬 Link Discord</h2><p>In our Discord, type this (it\'s just for you):</p><p><code>/league link:' + esc(r.link) + '</code></p><p class="muted">Then your series pings and <code>/league</code> work with your Discord account for all your teams. <a href="https://discord.gg/DH6KxXHgR">Open Discord</a></p>';
+      : '<h2>💬 Link Discord</h2><p>In our Discord, type this (it\'s just for you):</p><p><code>/league link:' + esc(r.link) + '</code></p><p class="muted">Then your series pings and <code>/league</code> work with your Discord account for all your teams. <a href="https://discord.gg/TyuPzcR5mR">Open Discord</a></p>';
     try { $('lg-sba').href = '../../alerts/#em=' + encodeURIComponent(ME.e) + '&clubs=' + encodeURIComponent(all.map(function (x) { return x.id; }).join(' ')); } catch (e) { }   // 📲 SB Alerts, your email and clubs filled in
     $('t-sba').hidden = !r.sbaOff; $('t-email').checked = !!r.emailOn; $('t-daily').checked = !!r.emailOn && r.emailDaily !== false; $('t-daily').disabled = !r.emailOn; $('t-dc').checked = !!r.discordOn;
     Array.prototype.forEach.call(document.querySelectorAll('[data-leave]'), function (btn) {

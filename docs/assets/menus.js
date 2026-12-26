@@ -100,7 +100,8 @@
       ['Talk', [
         ['📺', 'Community Watch-a-Long', 'Watch a game together with everyone, with chat', 'https://play.smallball.com/#/sbsn'],
         ['🗣️', 'Forums', 'Longer talk, strategy and write-ups', 'forums/'],
-        ['💬', 'Discord', 'Sign-ups, the Hill, trash talk and help', 'https://discord.gg/DH6KxXHgR'],
+        ['💬', 'SmallBall.Club Discord', 'Sign-ups, the Hill, trash talk and help', 'https://discord.gg/TyuPzcR5mR'],
+        ['⚾', 'SmallBall Discord', 'The official server of the game itself', 'https://discord.gg/qHekKnNgmc'],
         ['✉️', 'Messages', 'Read and answer other owners on any phone or computer', 'inbox/'],
         ['📜', 'The Timeline', 'SmallBall from 1999 to today, built by you', 'lore/'],
         ['📝', 'Feedback', 'Tell us what to fix or make better', 'feedback/'],
