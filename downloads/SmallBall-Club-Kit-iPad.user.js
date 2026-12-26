@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.393.0
+// @version      1.394.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -546,7 +546,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.393.0";   // filled in by the build
+  const KIT_VERSION = "1.394.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4700,6 +4700,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.394.0", d: "Dec 25", k: "small", items: ["⏳ <b>Time left clock in the Deluxe Trainer.</b> The top bar says about how long until your men finish, and when. Before you start, it says how long AutoTrain would take.", "✋ <b>Keep some TP back.</b> Press ✋ Keep on his card, or set every man in ⚙️ DT settings → Keep TP back. AutoTrain spends only what's above it, and he rests when he's down to it.", "🌇 <b>Day, sunset and night on the training field.</b> The light follows your clock: sunset from 5 PM, night from 8 PM. Want one look all the time? ⚙️ DT settings → Day, sunset, night.", "⬇️ <b>Download your training log.</b> The button on a club's 📜 Training log saves every session as a spreadsheet file: each man, his TP and what he gained."], mob: ["⏳ <b>Time left clock in the Deluxe Trainer.</b> A line by the trainer buttons says about how long until your men finish, and when. Before you start, it says how long AutoTrain would take.", "✋ <b>Keep some TP back.</b> Set it for each man or the whole club: ⚙️ More on a phone or ⚙️ DT settings on an iPad → Keep TP back. AutoTrain spends only what's above it, and he rests when he's down to it.", "🌇 <b>Day, sunset and night on the training field.</b> The light follows your clock: sunset from 5 PM, night from 8 PM. Want one look all the time? ⚙️ More on a phone or ⚙️ DT settings on an iPad → Day, sunset, night.", "⬇️ <b>Download your training log.</b> The button on a club's 📜 Training log saves every session as a spreadsheet file: each man, his TP and what he gained."] },
     { v: "1.393.0", d: "Dec 25", k: "small", items: ["🏷️ <b>Station names step aside.</b> With SmallBall’s Names button on, every man already has a name over him, so the names at the stations hide. Want both, or none? ⚙️ DT settings → Station names."], mob: ["🏷️ <b>Station names step aside.</b> With SmallBall’s Names button on, every man already has a name over him, so the names at the stations hide. Want both, or none? ⚙️ More on a phone or ⚙️ DT settings on an iPad → Station names."] },
     { v: "1.392.1", d: "Dec 25", k: "fix", items: ["🧢 The coach's ✕ button isn't cut off in the Standard Trainer's narrow side column any more."] },
     { v: "1.392.0", d: "Dec 25", k: "small", items: ["☄️ <b>Smooth ball trails in the Deluxe Trainer.</b> Every ball leaves one clean, glowing line, thin at the bat and full at the ball. No more squiggles.", "🏷️ <b>Names at the stations.</b> The man who is up has his name on top of his cage or by his spot. Catchers and throwers too. Off in ⚙️ DT settings → Scoreboards and names.", "🎨 <b>One club logo on the field.</b> It stays in the outfield and is off the catch circle."], mob: ["☄️ <b>Smooth ball trails in the Deluxe Trainer.</b> Every ball leaves one clean, glowing line, thin at the bat and full at the ball. No more squiggles.", "🏷️ <b>Names at the stations.</b> The man who is up has his name on top of his cage or by his spot. Catchers and throwers too. Off in ⚙️ More on a phone or ⚙️ DT settings on an iPad → Scoreboards and names.", "🎨 <b>One club logo on the field.</b> It stays in the outfield and is off the catch circle."] },
@@ -6349,7 +6350,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     popLite({ id: "sbx-sv-line", ms: 14000, art: '<span style="font-size:26px;line-height:1">💾</span>', t: k === "look" ? "Switches and look are reset" : "Your kit is back", s: k === "look" ? "Your clubs, notes and plans are all here." : at ? "Saved " + svWhen(at).replace(/^[TY](?=oday|ester)/, (c) => c.toLowerCase()) + "." : "Everything is where you left it.", b: k === "look" ? "Undo" : "See saves", go: () => openBackup() });
   }
   // ↺ "Switches and look": only how the kit looks and what is on. Clubs, notes, lineups, plans, logos, skins and sign-ins stay.
-  const SV_LOOK = /^sbx-(features|palette|pal-2005|starstyle|starcolor|pops|y05|y05-off|tabs-min|menus2|dash-collapsed|card-min|card-open|chips|squad-view|squad-prev|sq-num|sq-ro|sq-rng|sb-rng|wing-style|wing-scope|cast-(fold|place|pos|tab)|at-(focus|mode|place|pos|rails|restfirst|selpl|selpos|side|sort|tb|view|weak)|cb-(look|stfmt|tint|logloc)|dt-(size|sort|skin|heat|pies|roomy|icons|board|board-tab|pen|cages|cagetag|live|chime|darkelf|0rest|restall|direct-off)|st-board-tab|st-pcard-off|stpp-set|stpp-fs|bstop|bstop-fold|bonly|easy|wspd|wspot|wspot-on|livebar|livebar-m2|gbar|mdock-open|mcast-more|mcpan-off|trnzoom|batboard-z|bzoom|fit|nofs|tz|games-mode|games-open|my-view|mine-corner|chat-field|ch-corner|unis|onetab|tix-view|allclubs-sort|skins-off|bgtrain|keeprest|pinall)$/;
+  const SV_LOOK = /^sbx-(features|palette|pal-2005|starstyle|starcolor|pops|y05|y05-off|tabs-min|menus2|dash-collapsed|card-min|card-open|chips|squad-view|squad-prev|sq-num|sq-ro|sq-rng|sb-rng|wing-style|wing-scope|cast-(fold|place|pos|tab)|at-(focus|mode|place|pos|rails|restfirst|selpl|selpos|side|sort|tb|view|weak)|cb-(look|stfmt|tint|logloc)|dt-(size|sort|skin|light|heat|pies|roomy|icons|board|board-tab|pen|cages|cagetag|live|chime|darkelf|0rest|restall|direct-off)|st-board-tab|st-pcard-off|stpp-set|stpp-fs|bstop|bstop-fold|bonly|easy|wspd|wspot|wspot-on|livebar|livebar-m2|gbar|mdock-open|mcast-more|mcpan-off|trnzoom|batboard-z|bzoom|fit|nofs|tz|games-mode|games-open|my-view|mine-corner|chat-field|ch-corner|unis|onetab|tix-view|allclubs-sort|skins-off|bgtrain|keeprest|pinall)$/;
   async function svReset(all) {
     if (!(await svTake(all ? "before a fresh start" : "before a reset"))) return false;
     if (all && hasChromeStorage) await new Promise((res) => { try { chrome.storage.local.remove(EXT_KEYS, res); } catch (_) { res(); } });
@@ -7406,6 +7407,15 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     put(now, "left", Math.round(66 * k) + "px"); put(now, "top", Math.round(107 * k) + "px");
     r.classList.add("sbx-dtspf-on");
   }
+  // ⏳ Time left (Benton, Dec 25): "how long until the men finish", worked out in trainer-bridge.js (ETA block). Beside the
+  // session's minutes on a computer or iPad; on a phone, a line of its own under the buttons.
+  function dtEta(el, k) {
+    let E = null; try { E = JSON.parse(document.documentElement.dataset.sbxDtEta || "null"); } catch (_) {} let e = el.querySelector(".sbx-eta");
+    if (!E || atOff("dt")) { e?.remove(); return; } if (!e) { e = document.createElement("span"); e.className = "sbx-eta"; k.insertAdjacentElement("afterend", e); }
+    const left = Math.max(0, E.end - Date.now()) / 1000, dur = (s) => (s < 50 ? "under a minute" : s < 5400 ? Math.max(1, Math.round(s / 60)) + " min" : (Math.round(s / 360) / 10) + " hours"), at = new Date(E.end).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }), slim = innerWidth <= 640;
+    const run = E.s === "run", tx = "⏳ " + (run ? (left < 50 ? "under a minute left" : "about " + dur(left) + " left" + (slim ? "" : " · done " + at)) : "AutoTrain: about " + dur(E.sec)); if (e.textContent !== tx) e.textContent = tx;
+    const tt = (run ? "About when everyone training now will be done. Last to finish: " + E.men.map((m) => m[0] + " (" + dur(m[1]) + ")").join(", ") + "." : "About how long AutoTrain would take with the baseballs you've dealt.") + " An estimate: it learns your men's pace as they go."; if (e.title !== tt) e.title = tt;
+  }
   function dtBar() {
     const top0 = document.querySelector("#dt .dt-top"), bar = document.getElementById("sbx-dtbar");
     if (!top0) { document.documentElement.classList.remove("sbx-nobigx"); if (bar) bar.remove(); document.getElementById("sbx-dtrow")?.remove(); document.getElementById("sbx-dtph")?.remove(); return; }
@@ -7417,7 +7427,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
         // Computer/iPad men list: TP left as a bar (Slip, Dec 21: bars read better in the wing; pies stay on phones and the field).
         "html.sbx-dtcpb #sbx-dtl .sbx-dtpie{flex:0 1 64px;min-width:28px;width:auto;height:8px;border-radius:4px;background:linear-gradient(90deg,#3fbf5a calc(var(--p)*1%),#ffffff26 0);box-shadow:0 1px 2px #0008}html.sbx-dtcpb #sbx-dtl .sbx-dtpie.low{background:linear-gradient(90deg,#e7b43a calc(var(--p)*1%),#ffffff26 0)}html.sbx-dtcpb #sbx-dtl .sbx-dtpie.empty{background:#ffffff26;box-shadow:0 0 0 1.5px #ff8a2a inset}" +
         "#sbx-dtbar .dtnar{display:none}html.dt-open #sbx-zoompop{z-index:2147483647!important}#sbx-dtbar button[data-dtspeed][aria-pressed=true]{background:#7c3aed!important;color:#fff!important;border-color:#7c3aed!important}#sbx-dtbar button[data-dtboard][aria-pressed=true]{background:#ffd23a!important;color:#111!important;border-color:#ffd23a!important}html.dt-open #sbx-modal{z-index:2147483646!important}html.dt-open #dt{z-index:2147483640!important}html.dt-open #sbx-mdock,html.dt-open #sbx-finish,html.dt-open #sbx-tb,html.dt-open .sbx-tbs,html.dt-open .sbx-rail,html.dt-open #sbx-dock,html.dt-open #sbx-batboard,html.dt-open #sbx-trnkit,html.dt-open #sbx-atnotes,html.dt-open #sbx-selbug{display:none!important}" +
-        "#sbx-dtbar{display:inline-flex;align-items:center;gap:6px;margin-left:6px;padding-left:8px;border-left:1px solid rgba(255,255,255,.25)}#sbx-dtbar .k{font:800 11px system-ui,sans-serif;opacity:.85;white-space:nowrap}#sbx-dtbar button{white-space:nowrap}" +
+        "#sbx-dtbar{display:inline-flex;align-items:center;gap:6px;margin-left:6px;padding-left:8px;border-left:1px solid rgba(255,255,255,.25)}#sbx-dtbar .k{font:800 11px system-ui,sans-serif;opacity:.85;white-space:nowrap}#sbx-dtbar button{white-space:nowrap}#sbx-dtbar .sbx-eta{font:800 13px/1.2 system-ui,sans-serif;color:#ffe07a;white-space:nowrap}@media(max-width:640px){#sbx-dtbar .sbx-eta{flex:1 0 100%;order:9;text-align:center;font-size:12px}}" +
         "#sbx-dtbar button[data-dtfin]{background:#16a34a!important;color:#fff!important;border-color:#16a34a!important}#sbx-dtbar button[data-dtbg][aria-pressed=true]{background:#1e3a8a!important;color:#fff!important}#sbx-dtbar button[data-dtelf][aria-pressed=true]{background:#0f766e!important;color:#fff!important;border-color:#0f766e!important}";
       document.head.appendChild(st); }
     let el = bar;
@@ -7462,6 +7472,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     let sm = null; try { sm = JSON.parse(document.documentElement.dataset.sbxDtSum || "null"); } catch (_) {}
     const t = sm ? "⏱ " + sm.min + "m · " + sm.spent + " TP · +" + sm.gained + " skill" + (sm.bg ? " · 🌙 " + sm.bg + "m away" : "") : "";
     const k = el.querySelector(".k"); if (k.textContent !== t) k.textContent = t;
+    dtEta(el, k);
     // ⚙️ DT settings (computer and iPad): opens the full-screen control panel; sits just before Finish.
     { let cb = el.querySelector("[data-dtcp]"); if (!cb) { cb = document.createElement("button"); cb.type = "button"; cb.dataset.dtcp = "1"; cb.title = "Club Kit: every DT setting and tool in one place"; cb.textContent = "⚙️ DT settings"; cb.addEventListener("click", (e) => { e.stopPropagation(); dtCpOpen(); }); }
       const fin = el.querySelector("[data-dtfin]"); if (fin && cb.nextElementSibling !== fin) fin.insertAdjacentElement("beforebegin", cb); }
@@ -7635,6 +7646,8 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     if (t.closest('[data-dtx="roomy"]')) { try { localStorage.setItem("sbx-dt-roomy", dtRoomyOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="mxr"]')) { try { localStorage.setItem("sbx-mx-rest", kitMxRest() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="skin"]')) { try { localStorage.setItem("sbx-dt-skin", dtModern() ? "classic" : "modern"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
+    if (t.closest('[data-dtx="keep"]')) { dtCpClose(); tpKeepOpen(); return; }
+    if (t.closest('[data-dtx="light"]')) { try { const n = { auto: "day", day: "sunset", sunset: "night", night: "" }[dtLightSet()]; if (n) localStorage.setItem("sbx-dt-light", n); else localStorage.removeItem("sbx-dt-light"); if (!dtModern()) localStorage.setItem("sbx-dt-skin", "modern"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="signs"]')) { try { localStorage.setItem("sbx-dt-signs", localStorage.getItem("sbx-dt-signs") === "0" ? "1" : "0"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="stnames"]')) { try { localStorage.setItem("sbx-dt-stnames", { auto: "both", always: "off", off: "auto" }[dtStNm()]); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="trails"]')) { try { localStorage.setItem("sbx-dt-trails", { diamond: "cages", cages: "off", off: "diamond" }[dtTrail()]); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
@@ -7651,9 +7664,14 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
       else sklkAllSet([act.pid], w === "me");
       rail.dataset.sig = ""; dtRails(); return; }
     if (lkb || lkv || lkd || lkx) { const act = (D.men || []).find((m) => m.act); if (!act) return;
-      if (lkb) { const k = act.pid + ":" + lkb.dataset.dtlk; DTU.lkSel = DTU.lkSel === k ? "" : k; }
+      if (lkb) { DTU.kpSel = ""; const k = act.pid + ":" + lkb.dataset.dtlk; DTU.lkSel = DTU.lkSel === k ? "" : k; }
       else if (lkv) { const [id, v] = lkv.dataset.dtlkv.split(":"); sklkSet(act.pid, id, v === "off" ? null : +v); }
       else if (lkd) sklkDoSet(act.pid, lkd.dataset.dtlkdo); else DTU.lkSel = "";
+      rail.dataset.sig = ""; dtRails(); return; }
+    const kpb = t.closest("[data-dtkp]"), kpv = t.closest("[data-dtkpv]"), kpa = t.closest("[data-dtkpall]");
+    if (kpb || kpv || kpa || t.closest("[data-dtkpx]")) { const act = (D.men || []).find((m) => m.act); if (!act) return;
+      if (kpb) { DTU.lkSel = ""; DTU.kpSel = DTU.kpSel === String(act.pid) ? "" : String(act.pid); } else if (kpv) tpKeepSet([act.pid], +kpv.dataset.dtkpv);
+      else if (kpa) { const v = +kpa.dataset.dtkpall; tpKeepSet((D.men || []).map((m) => m.pid), v); DTU.toast = v ? "✋ Every man on this club keeps " + v + " TP back." : "✋ Nobody on this club keeps TP back."; DTU.toastAt = Date.now(); } else DTU.kpSel = "";
       rail.dataset.sig = ""; dtRails(); return; }
     const bs = t.closest("[data-dtbstep]"), be = t.closest('[data-dtx="beven"]');
     if (bs || be) { const act = (D.men || []).find((m) => m.act); if (!act) return; let S; if (be) S = Object.assign({}, DT_DEF); else { const [id, n] = bs.dataset.dtbstep.split(":"), S0 = dtBpSched(act), Z = { power: 0, skill: 0, contY: 0, pen: 0, lane: 0, gun: 0, track: 0 }; S = n === "all" ? Object.assign(Z, { [id]: 10 }) : n === "clr" ? Object.assign(Z, S0, { [id]: 0 }) : dtStep(S0, id, n); }
@@ -7714,10 +7732,46 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     sklkSet(A.pid, r.dataset.dtlkr, +r.value); try { dtRails(); } catch (_) {} }, true);
   (function sklkCss() { if (document.getElementById("sbx-sklk-css")) return; const s = document.createElement("style"); s.id = "sbx-sklk-css";
     s.textContent = "#sbx-dtk .kr.kr2{grid-template-columns:minmax(0,1fr) auto auto!important}#sbx-dtk .kr.kr2{column-gap:3px!important}#sbx-dtk .sbx-klk{width:24px;min-width:24px;min-height:28px!important;padding:0!important;border-radius:8px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:0;font:800 10px/1 Inter,system-ui,sans-serif!important;background:#ffffff0a!important;border:1px dashed #ffffff3a!important;color:#cbd5e1!important;opacity:.6;white-space:nowrap;cursor:pointer}#sbx-dtk .sbx-klk b{font:900 10.5px/1 Inter,system-ui,sans-serif;margin-top:1px}#sbx-dtk .sbx-klk:hover{opacity:1}#sbx-dtk .sbx-klk.sbx-on{opacity:1;border:1px solid #60a5fa!important;background:#1d4ed838!important;color:#bfdbfe!important}#sbx-dtk .sbx-klk.sbx-hit{border-color:#ef4444!important;background:#ef444433!important;color:#fecaca!important}#sbx-dtk .sbx-klk.sbx-sel{outline:2px solid #ffd23a;outline-offset:1px;opacity:1}" +
-      "#sbx-dtk .sbx-klp{margin:2px 0;padding:6px;border-radius:12px;background:#1e2952;border:1px solid #60a5fa;display:flex;flex-direction:column;gap:5px;font:12px/1.3 Inter,system-ui,sans-serif;color:#e8f0e2}#sbx-dtk .sbx-klp-t{display:flex;align-items:center;gap:4px;font-weight:800;white-space:nowrap}#sbx-dtk .sbx-klp-t b{color:#93c5fd}#sbx-dtk .sbx-klp-t span{flex:1}#sbx-dtk .sbx-klp-s{margin-top:-4px;font-size:11px;opacity:.7}#sbx-dtk .sbx-krn .kq2{padding:0 4px!important;font-size:11px!important}#sbx-dtk .sbx-krn .kq2 b{font-size:15px!important}#sbx-dtk .sbx-krn .sbx-klk{width:20px;min-width:20px}#sbx-dtk .sbx-klp-g{display:flex;flex-wrap:wrap;gap:4px;align-items:center}#sbx-dtk .sbx-klp-g span{font-weight:700;opacity:.8;margin-right:2px}#sbx-dtk .sbx-klp button{min-height:28px!important;min-width:34px;padding:0 8px!important;border-radius:10px!important;font:800 12px Inter,system-ui,sans-serif!important;background:#ffffff14!important;border:1px solid #ffffff22!important;color:#fff!important;cursor:pointer}#sbx-dtk .sbx-klp button.sbx-on{background:#60a5fa!important;border-color:#60a5fa!important;color:#1b1300!important}#sbx-dtk .sbx-klp-sl{display:flex;align-items:center;gap:8px}#sbx-dtk .sbx-klp-sl input{flex:1;min-width:0;height:28px;margin:0;accent-color:#facc15;cursor:pointer}#sbx-dtk .sbx-klp-sl b{min-width:30px;text-align:right;font:900 18px/1 Inter,system-ui,sans-serif;color:#facc15}#sbx-dtk .sbx-klp .sbx-klp-go{background:#facc15!important;border-color:#facc15!important;color:#1b1300!important}#sbx-dtk .sbx-klp-all{padding-top:5px;border-top:1px solid #ffffff22}#sbx-dtk .sbx-klp .sbx-klp-x{background:#1f9d55!important;border-color:#1f9d55!important}";
+      "#sbx-dtk .sbx-klp{margin:2px 0;padding:6px;border-radius:12px;background:#1e2952;border:1px solid #60a5fa;display:flex;flex-direction:column;gap:5px;font:12px/1.3 Inter,system-ui,sans-serif;color:#e8f0e2}#sbx-dtk .sbx-klp-t{display:flex;align-items:center;gap:4px;font-weight:800;white-space:nowrap}#sbx-dtk .sbx-klp-t b{color:#93c5fd}#sbx-dtk .sbx-klp-t span{flex:1}#sbx-dtk .sbx-klp-s{margin-top:-4px;font-size:11px;opacity:.7}#sbx-dtk .sbx-krn .kq2{padding:0 4px!important;font-size:11px!important}#sbx-dtk .sbx-krn .kq2 b{font-size:15px!important}#sbx-dtk .sbx-krn .sbx-klk{width:20px;min-width:20px}#sbx-dtk .sbx-klp-g{display:flex;flex-wrap:wrap;gap:4px;align-items:center}#sbx-dtk .sbx-klp-g span{font-weight:700;opacity:.8;margin-right:2px}#sbx-dtk .sbx-klp button{min-height:28px!important;min-width:34px;padding:0 8px!important;border-radius:10px!important;font:800 12px Inter,system-ui,sans-serif!important;background:#ffffff14!important;border:1px solid #ffffff22!important;color:#fff!important;cursor:pointer}#sbx-dtk .sbx-klp button.sbx-on{background:#60a5fa!important;border-color:#60a5fa!important;color:#1b1300!important}#sbx-dtk .sbx-klp-sl{display:flex;align-items:center;gap:8px}#sbx-dtk .sbx-klp-sl input{flex:1;min-width:0;height:28px;margin:0;accent-color:#facc15;cursor:pointer}#sbx-dtk .sbx-klp-sl b{min-width:30px;text-align:right;font:900 18px/1 Inter,system-ui,sans-serif;color:#facc15}#sbx-dtk .sbx-klp .sbx-klp-go{background:#facc15!important;border-color:#facc15!important;color:#1b1300!important}#sbx-dtk .sbx-klp-all{padding-top:5px;border-top:1px solid #ffffff22}#sbx-dtk .sbx-klp .sbx-klp-x{background:#1f9d55!important;border-color:#1f9d55!important}" +
+      "#sbx-dtk .sbx-kpb{flex:none;min-height:24px!important;height:24px!important;padding:0 7px!important;border-radius:8px!important;font:800 12px/1 Inter,system-ui,sans-serif!important;background:#ffffff0a!important;border:1px dashed #ffffff3a!important;color:#cbd5e1!important;white-space:nowrap;cursor:pointer}#sbx-dtk .sbx-kpb.sbx-kps{padding:0 4px!important}#sbx-dtk .sbx-kpb.sbx-on{border:1px solid #facc15!important;background:#facc1526!important;color:#fde68a!important}#sbx-dtk .sbx-kpb.sbx-hit{background:#facc15!important;color:#1b1300!important}#sbx-dtk .sbx-kpn{margin-top:-3px;font-size:12px;opacity:.8}";
     (document.head || document.documentElement).appendChild(s); })();
   document.addEventListener("sbx-sklock", (ev) => { try { const d = JSON.parse(ev.detail || "{}"); if (!d || !d.name) return;
     DTU.toast = "🔒 " + d.name + " reached " + (d.sk || []).map((x) => x[0] + " " + x[1]).join(", ") + (d.act === "next" && d.to ? ": his balls go to " + d.to + "." : ": off to rest."); DTU.toastAt = Date.now(); try { dtRails(); } catch (_) {} } catch (_) {} });
+  // ✋ Keep some TP back (Benton, Dec 25: "always leave this man 20 TP"): ✋ on his TP line opens the picker. Per man, on this
+  // computer (localStorage sbx-tp-keep {pid: TP}); the bridge (KPT block) holds AutoTrain and hand training to it.
+  const tpKeepAll = () => { try { return JSON.parse(localStorage.getItem("sbx-tp-keep") || "{}") || {}; } catch (_) { return {}; } };
+  const tpKeepOf = (pid) => +tpKeepAll()[String(pid)] || 0;
+  function tpKeepSet(pids, v) { const A = tpKeepAll(), was = {}; for (const pid of pids) { was[pid] = +A[String(pid)] || 0; if (v > 0) A[String(pid)] = Math.min(100, Math.round(v)); else delete A[String(pid)]; }
+    try { localStorage.setItem("sbx-tp-keep", JSON.stringify(A)); } catch (_) {} for (const pid of pids) if (was[pid] !== (+A[String(pid)] || 0)) dtCmd({ op: "keep", pid, was: was[pid] }); }
+  function tpKeepBtn(act, w) { const k = tpKeepOf(act.pid), tt = k ? "Keeping " + k + " of his TP back. Tap to change" : "Keep some of his TP back: training stops when he gets down to it";
+    return '<button type="button" class="sbx-kpb' + (w < 260 ? " sbx-kps" : "") + (k ? " sbx-on" : "") + (k && act.tp <= k + 1 ? " sbx-hit" : "") + '" data-dtkp="1" title="' + tt + '" aria-label="' + tt + '" aria-expanded="' + (DTU.kpSel === String(act.pid)) + '">✋' + (w < 300 ? (k ? " " + k : "") : k ? " Keep " + k : " Keep") + "</button>"; }
+  function tpKeepPad(act, fm) { if (DTU.kpSel !== String(act.pid)) return ""; const k = tpKeepOf(act.pid), top = Math.min(100, Math.round(fm || 100)), base = k || 20, men = ((dtMen() || {}).men || []), all = k > 0 && men.every((m) => tpKeepOf(m.pid) === k);
+    const o = (v, tx, on) => '<button type="button" data-dtkpv="' + v + '"' + (on ? ' class="sbx-on"' : "") + ">" + tx + "</button>";
+    return '<div class="sbx-klp"><div class="sbx-klp-t">✋ TP to keep: ' + (k ? "<b>" + k + "</b>" : "none") + '<span></span><button type="button" data-dtkpx="1" class="sbx-klp-x" title="Close">✓</button></div><div class="sbx-kpn">He has ' + act.tp + " now. He rests when he's down to this.</div>" +
+      '<div class="sbx-klp-sl"><input type="range" min="1" max="' + top + '" step="1" value="' + base + '" data-dtkpr="1" aria-label="TP to keep back"><b class="sbx-klp-n">' + base + "</b></div>" +
+      '<div class="sbx-klp-g">' + o(0, "Off", !k) + [10, 20, 30, 50].map((v) => o(v, v, k === v)).join("") + '<button type="button" class="sbx-klp-go" data-dtkpv="' + base + '">Keep <b class="sbx-klp-n">' + base + "</b></button></div>" +
+      '<div class="sbx-klp-g sbx-klp-all">' + (all ? '<button type="button" data-dtkpall="0" title="Nobody on this club keeps TP back">👥 Off for the whole club</button>' : '<button type="button" data-dtkpall="' + base + '" title="Every man on this club keeps this much back">👥 Whole club: keep <b class="sbx-klp-n">' + base + "</b></button>") + "</div></div>"; }
+  document.addEventListener("input", (e) => { const r = e.target && e.target.closest && e.target.closest("input[data-dtkpr]"), P = r && r.closest(".sbx-klp"); if (!P) return;
+    P.querySelectorAll(".sbx-klp-n").forEach((n) => (n.textContent = r.value)); const g = P.querySelector(".sbx-klp-go"), a = P.querySelector('[data-dtkpall]:not([data-dtkpall="0"])'); if (g) g.dataset.dtkpv = r.value; if (a) a.dataset.dtkpall = r.value; }, true);
+  document.addEventListener("change", (e) => { const r = e.target && e.target.closest && e.target.closest("input[data-dtkpr]"); if (!r) return; const A = ((dtMen() || {}).men || []).find((m) => m.act); if (!A) return;
+    tpKeepSet([A.pid], +r.value); try { dtRails(); } catch (_) {} }, true);
+  document.addEventListener("sbx-tpkeep", (ev) => { try { const d = JSON.parse(ev.detail || "{}"); DTU.toast = d.all ? "✋ Everyone is down to the TP you're keeping." : "✋ " + d.name + " is down to the " + d.k + " TP you're keeping."; DTU.toastAt = Date.now(); dtRails(); } catch (_) {} });
+  // The same for every man in one list, on any screen: ⚙️ DT settings (or More on a phone) → Keep TP back.
+  const tpKeepLbl = () => { const A = tpKeepAll(), n = ((dtMen() || {}).men || []).filter((m) => +A[String(m.pid)] > 0).length; return n ? n + (n === 1 ? " man" : " men") : "off"; };
+  function tpKeepOpen() {
+    const host = document.getElementById("dt"); if (!host) return; dtLkCss(); dtLookClose();
+    const el = document.createElement("div"); el.id = "sbx-dtlk"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Keep TP back");
+    const draw = () => { const M = (dtMen() || {}).men || [], at = el.scrollTop, b = (k, tx, tt, st) => '<button type="button" ' + k + ' title="' + tt + '" aria-label="' + tt + '" style="background:#243049!important;min-width:40px!important;padding:11px 6px!important;text-align:center!important' + (st || "") + '">' + tx + "</button>";
+      el.innerHTML = '<button type="button" class="sbx-lk-x" data-lkx aria-label="Close">✕</button><h2>✋ Keep TP back</h2><p>Training stops when a man is down to his number. Tickets and Quick Trains don\'t look at it.</p>' +
+        '<h3>Whole club</h3><div style="display:flex;gap:6px">' + [0, 10, 20, 30, 50].map((v) => b('data-kta="' + v + '"', v || "Off", v ? "Every man keeps " + v + " TP" : "Nobody keeps TP back", ";flex:1!important")).join("") + "</div><h3>Each man</h3>" +
+        M.map((m) => { const k = tpKeepOf(m.pid), n = esc(m.name); return '<div style="display:flex;align-items:center;gap:6px;margin-top:6px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700">' + n + ' <small style="font-size:12px;font-weight:400;color:#9aa6bb">' + m.tp + " TP</small></span>" + b('data-ktm="' + esc(String(m.pid)) + ':-5"', "−", n + ": keep 5 less") + '<b style="width:34px;text-align:center;font-weight:900;color:' + (k ? "#fde68a" : "#9aa6bb") + '">' + (k || "Off") + "</b>" + b('data-ktm="' + esc(String(m.pid)) + ':5"', "+", n + ": keep 5 more") + "</div>"; }).join("");
+      el.scrollTop = at; };
+    el.addEventListener("click", (e) => { e.stopPropagation(); const a = e.target.closest("[data-kta]"), m = e.target.closest("[data-ktm]"); if (e.target.closest("[data-lkx]")) { dtLookClose(); return; }
+      if (a) tpKeepSet(((dtMen() || {}).men || []).map((x) => x.pid), +a.dataset.kta); else if (m) { const [pid, d] = m.dataset.ktm.split(":"); tpKeepSet([pid], Math.max(0, tpKeepOf(pid) + +d)); } else return;
+      draw(); const L = document.getElementById("sbx-dtl"); if (L) L.dataset.sig = ""; try { dtRails(); } catch (_) {} });
+    for (const n of ["pointerdown", "mousedown", "touchstart", "wheel", "keydown"]) el.addEventListener(n, (e) => { if (e.key !== "Escape") e.stopPropagation(); }, { passive: true });
+    document.addEventListener("keydown", dtLkEsc, true); host.appendChild(el); draw();
+  }
   const dtKcol = (v) => tierColor(Math.max(1, Math.min(10, Math.floor(v / 10))))   // 🌈 the star colours, like the squad cards (Slip, Dec 11);
   const dtStep = (S0, id, n) => (+n > 0 ? SBXCB.inc(S0, id) : SBXCB.dec(S0, id));   // the ClipBoard's +/− rules (bag first, then the largest other skill)
   const dtTo = (S0, id, v) => { let S = SBXCB.norm(S0); for (let i = 0; i < 10 && (S[id] || 0) !== v; i++) { const N = (S[id] || 0) < v ? SBXCB.inc(S, id) : SBXCB.dec(S, id); if (SBXCB.same(N, S)) break; S = N; } return S; };
@@ -7853,7 +7907,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     const tpP = Math.max(0, Math.min(100, Math.round(act.tp / (fm || 100) * 100)));
     const head = '<div class="kh"><canvas class="kspr" width="84" height="84" data-pid="' + esc(String(act.pid)) + '" aria-hidden="true"></canvas><b>' + esc(act.name) + '</b><span class="wl">' + (DT_ICON[act.w] || "") + " " + esc(act.wl) + "</span></div>" +
       // a message ("Give him some baseballs first.") takes this line for a few seconds: under the buttons it was cut off
-      (fresh ? '<div class="kdm"><b class="sbx-kmsg" title="' + esc(fresh) + '">' + esc(fresh) + "</b></div>" : '<div class="kdm"><q><i style="width:' + tpP + '%"></i></q><span>' + act.tp + " TP</span><span>🙂 " + act.mood + '</span><span class="bt">⚾ ' + n10 + "/10</span></div>");
+      (fresh ? '<div class="kdm"><b class="sbx-kmsg" title="' + esc(fresh) + '">' + esc(fresh) + "</b></div>" : '<div class="kdm">' + (w < 260 ? "" : '<q><i style="width:' + tpP + '%"></i></q>') + '<span>' + act.tp + " TP</span>" + tpKeepBtn(act, w) + "<span>🙂 " + act.mood + '</span><span class="bt">⚾' + (w < 260 ? n10 : " " + n10 + "/10") + "</span></div>");
     // One tap per skill (Slip, Dec 23: "One tapping on the right side man card to click ALL balls or clear for each skill"): ✕ takes
     // all his balls off that skill, ALL puts all 10 on it; − / + still move one. A very narrow column has no room for two more
     // buttons, so there the ball count itself is the button: all 10, or none when it already has all 10.
@@ -7863,7 +7917,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
         (slim ? "" : b("all", "ALL", "All 10 balls on " + nm, false, "sbx-kall" + (n >= 10 ? " sbx-on" : "")) + b("clr", "✕", "Clear: take all his balls off " + nm, !n, "sbx-kclr")) + "</span>"; };
     const body = '<div class="kr kr2' + (w < 260 ? " sbx-krn" : "") + '">' + DT_BPS.map(([id, si, nm]) => { const v = dtSv(act.e && dtDecOn() ? act.e[si] : act.s[si]), g = act.g && act.g[si], c = dtKcol(v);
       return '<button type="button" class="kq2' + (si === onSi ? " on" : "") + '" data-dtsend="' + id + '" title="' + esc(SKL[si][2]) + ': send him to train it" style="background:linear-gradient(90deg,' + c + "40 " + Math.max(3, Math.min(100, v)) + "%,#ffffff0a " + Math.max(3, Math.min(100, v)) + '%)!important"><span>' + nm.replace("Bat ", "") + (g ? '<i class="up">+' + g + "</i>" : "") + '</span><b style="color:' + c + '">' + v + "</b></button>" + step(id, +S[id] || 0, esc(SKL[si][2])) + sklkBtn(act, id, si, esc(SKL[si][2])); }).join("") + "</div>";
-    return head + body + sklkPad(act) +
+    return head + tpKeepPad(act, fm) + body + sklkPad(act) +
       '<div class="kf' + (w < 300 ? " sbx-kfn" : "") + '"><button type="button" data-dtx="beven" title="2 on each bat skill, 1 on the rest">⚖️' + (w < 300 ? "" : " Even") + '</button><button type="button" data-dtx="bclr" title="Clear his baseballs">↺' + (w < 300 ? "" : " Clear") + '</button>' +
       '<button type="button" data-dtx="auto1" class="' + (act.au ? "on" : "") + '" title="AutoTrain just him while you set up the others">' + (act.au ? "🤖 Stop him" : "🤖 Auto him") + '</button><button type="button" data-dtx="auto" class="' + (D.auto ? "on" : "") + '" title="DT\'s own AutoTrain for everyone with baseballs">' + (D.auto ? "⏹ All" : "▶ All") + "</button></div>";
   }
@@ -8702,7 +8756,10 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
   // run the same code as the men-list rows (dtRailClick); top-bar buttons it replaces stay hidden in the bar and are pressed
   // for you. Esc or ✕ closes. Phones keep their own ⚙️ More sheet.
   const dtLsv = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
-  const DT_SET_KEYS = ["sbx-dt-direct-off", "sbx-dt-restall", "sbx-dt-0rest", "sbx-mx-rest", "sbx-dt-darkelf", "sbx-dt-chime", "sbx-dt-live", "sbx-dt-size", "sbx-dt-pies", "sbx-dt-roomy", "sbx-dt-cagetag", "sbx-dt-welcome", "sbx-dt-heat", "sbx-dt-skin", "sbx-dt-look", "sbx-dt-trails", "sbx-dt-signs", "sbx-dt-stnames", "sbx-dk-hide", "sbx-dt-board", "sbx-dt-icons", "sbx-dt-cages", "sbx-dt-pen"];
+  // 🌇 Day, sunset, night (Benton, Dec 25): the light on the Modern field (dtLight in trainer-bridge.js). None saved = follow the clock.
+  const dtLightSet = () => { const v = dtLsv("sbx-dt-light"); return /^(day|sunset|night)$/.test(v || "") ? v : "auto"; };
+  const dtLightLbl = () => (!dtModern() ? "off" : dtLightSet() === "auto" ? "by the clock" : dtLightSet());
+  const DT_SET_KEYS = ["sbx-dt-light", "sbx-dt-direct-off", "sbx-dt-restall", "sbx-dt-0rest", "sbx-mx-rest", "sbx-dt-darkelf", "sbx-dt-chime", "sbx-dt-live", "sbx-dt-size", "sbx-dt-pies", "sbx-dt-roomy", "sbx-dt-cagetag", "sbx-dt-welcome", "sbx-dt-heat", "sbx-dt-skin", "sbx-dt-look", "sbx-dt-trails", "sbx-dt-signs", "sbx-dt-stnames", "sbx-dk-hide", "sbx-dt-board", "sbx-dt-icons", "sbx-dt-cages", "sbx-dt-pen"];
   const DTCP = [
     ["🧰 Tools", [
     ["press", "[data-dtboard=\"board\"]", "📊", "Skill board", "Every man's skills side by side, live. Click a column to sort.", () => ""],
@@ -8718,6 +8775,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     ["press", "[data-dtbg]", "⏱️", "Background training", "Keep DT going when you switch tabs.", () => (dtLsv("sbx-bgtrain") === "1" ? "on" : "off")],
     ["rail", "dir", "🏋️", "Train opens DT", "Kit Train buttons open the Deluxe Trainer for clubs that have it.", () => (dtDirOn() ? "on" : "off")],
     ["rail", "ra", "😴", "Start with Rest All", "When DT opens a club, everyone starts in the rest area.", () => (dtRaOn() ? "on" : "off")],
+    ["rail", "keep", "✋", "Keep TP back", "Always leave a man some TP. AutoTrain spends only what's above his number, then he rests.", () => tpKeepLbl()],
     ["rail", "spent", "😮‍💨", "0 TP walks to rest", "A man out of TP walks to rest, so AutoTrain can send the next man.", () => (dtSpentOn() ? "on" : "off")],
     ["rail", "mxr", "🚩", "Maxed men walk to rest", "A maxed man stops spending TP for nothing: he rests, or AutoTrain skips those balls.", () => (kitMxRest() ? "on" : "off"), () => kitMxLab()],
     ["rail", "elf", "🧝", "DarkElf Mode", "For training one man at a time: the skill chime rings for the man you picked.", () => (dtElfOn() ? "on" : "off")],
@@ -8740,6 +8798,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     ["rail", "stnames", "🏷️", "Station names", "Each man’s name on top of his cage or by his spot. Auto = hides while SmallBall’s Names button is on, always = shows both, off = never.", () => dtStNm()],
     ["rail", "trails", "☄️", "Ball trails", "Where Power, Contact and Skill balls leave a trail: the big diamond, their cages, or nowhere.", () => dtTrail()],
     ["rail", "look", "🖌️", "Field colors and logo", "Your club's colors on the track and wall, your logo on the grass. Pick a scheme or your own.", () => dtLookLbl()],
+    ["rail", "light", "🌇", "Day, sunset, night", "The light on the Modern field: by the clock (sunset from 5 PM, night from 8 PM), or always one. Men and boards stay bright.", () => dtLightLbl()],
     ["rail", "skin", "🎨", "Modern field", "Striped grass, running track, padded wall. Cages and men stay put.", () => (dtModern() ? "on" : "off")],
     ["rail", "dkh", "🃏", "SmallBall's roster", "SmallBall's player cards under the field: shown or tucked away.", () => (dkHide() ? "hidden" : "shown")],
     ]],
@@ -9297,6 +9356,8 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
         '<button type="button" class="mrow" data-dtx="stnames" style="text-align:center;font-size:12px!important" title="Each man’s name on top of his cage or by his spot. Auto = hides while SmallBall’s Names button is on, always = shows both, off = never">🏷️ Station names: <b>' + dtStNm() + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="trails" style="text-align:center;font-size:12px!important" title="Where Power, Contact and Skill balls leave a trail: on the big diamond, in their cages, or nowhere">☄️ Ball trails: <b>' + dtTrail() + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="look" style="text-align:center;font-size:12px!important" title="Your club\'s colors on the track, wall and top bar, your logo on the grass and your name on the wall">🖌️ Field colors and logo: <b>' + dtLookLbl() + "</b></button>" +
+        '<button type="button" class="mrow" data-dtx="keep" style="text-align:center;font-size:12px!important" title="Always leave a man some TP: training stops when he is down to his number">✋ Keep TP back: <b>' + tpKeepLbl() + "</b></button>" +
+        '<button type="button" class="mrow" data-dtx="light" style="text-align:center;font-size:12px!important" title="The light on the Modern field: by the clock, or always day, sunset or night">🌇 Day, sunset, night: <b>' + dtLightLbl() + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="heat" style="text-align:center;font-size:12px!important" title="A soft glow on the throwing lane where the man’s last 10 throws landed, and each man’s average on the THROW, POWER and PITCH boards">🔥 Throw heat map + board averages: <b>' + ((() => { try { return localStorage.getItem("sbx-dt-heat") === "0" ? "off" : "on"; } catch (_) { return "on"; } })()) + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="spent" style="text-align:center;font-size:12px!important" title="A man who runs out of TP at a station walks to rest, so AutoTrain can send its next man in">😮‍💨 0 TP walks to rest: <b>' + (dtSpentOn() ? "on" : "off") + "</b></button>" +
         (!kitMxLab() ? "" : '<button type="button" class="mrow" data-dtx="mxr" style="text-align:center;font-size:12px!important" title="A maxed man (his skill at 100, or stuck at his ceiling) stops spending TP for nothing: he walks to rest, or AutoTrain skips those balls">🚩 Maxed men walk to rest: <b>' + (kitMxRest() ? "on" : "off") + "</b></button>") +
@@ -9306,7 +9367,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
         (document.querySelector("#dt .dt-desk .dk-rows") ? '<button type="button" class="mrow" data-dtx="dkh" style="text-align:center;font-size:12px!important" title="SmallBall\'s roster under the field (the player cards): show it or tuck it away">🃏 SmallBall\'s roster: <b>' + (dkHide() ? "hidden" : "shown") + "</b></button>" : "");
     }
     const fresh = Date.now() - DTU.toastAt < 6000 ? DTU.toast : "";
-    if (K) { if (act) act.sched = dtBpSched(act); const ksig = JSON.stringify([act, DTU.lkSel || "", sklkSig(), dtFd && !act && lastM, fm, kH, kHd, w, D.auto, dock && vbar ? fresh : ""]);
+    if (K) { if (act) act.sched = dtBpSched(act); const ksig = JSON.stringify([act, DTU.lkSel || "", sklkSig(), DTU.kpSel || "", localStorage.getItem("sbx-tp-keep"), dtFd && !act && lastM, fm, kH, kHd, w, D.auto, dock && vbar ? fresh : ""]);
       // 👆 Clicks that land (Slip, Dec 22: "button clicks in desktop DT have been a little off, like auto him"): this card redraws
       // twice a second while men train and was the one list that didn't hold still during a press, so about 1 click in 4 was lost.
       if (K.dataset.sig !== ksig && !kitPressed()) { K.dataset.sig = ksig; const KN = ["Pitch", "Catch", "Throw", "Run", "Bat Skill", "Power", "Contact"], kcol = dtKcol;
@@ -16536,6 +16597,22 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     return '<div class="trd">' + head + '<table><thead><tr><th>Skill</th><th>Club avg</th><th>Change</th><th style="text-align:center">Trend</th><th>Gained</th><th class="hm">TP spent</th><th class="hm">Per 100 TP</th></tr></thead><tbody>' + body + "</tbody></table>" +
       '<div class="ft">Change is the club average now vs ' + esc(since) + (short ? " (the oldest reading the kit has for this range)" : "") + ". Gained = skill points your men picked up in training" + (tracked ? "" : " (shows once the kit has seen a training session)") + ". Roster moves can shift the average too.</div></div>";
   }
+  // ⬇️ The training log as a spreadsheet file (Benton, Dec 25): one line per man per session, oldest first. Made and saved here
+  // in the browser; nothing is sent anywhere.
+  function logCsvText(team) {
+    const S = ((tpLogAll()[team] || {}).sessions || []).slice().sort((a, b) => a.at - b.at), P = (PROF[team] && PROF[team].data) || {}, R = P.roster || [], out = [];
+    const nm = (id) => String((R.find((x) => String(x.player_id) === String(id)) || {}).name || "#" + id).replace(/^\s*\d+\s*\.?\s*/, "").replace(/\*+/g, "").trim();
+    const q = (v) => { let s = String(v == null ? "" : v); if (typeof v !== "number" && /^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }, club = String(P.name || "Club " + team).trim();
+    out.push(["Date", "Time", "Club", "Man", "TP spent"].concat(SKL.map((x) => x[2]), "Skill gained"));
+    for (const s of S) { const d = new Date(s.at), z = (n) => String(n).padStart(2, "0"), day = d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()), tm = z(d.getHours()) + ":" + z(d.getMinutes()), sp = s.spent || {}, ids = [...new Set(Object.keys(sp).filter((id) => sp[id] > 0).concat(Object.keys(s.after || {}).filter((id) => (s.before || {})[id] && s.after[id].some((v, i) => v > s.before[id][i]))))]; let n = 0;
+      for (const id of ids) { const b = (s.before || {})[id], a = (s.after || {})[id], g = SKL.map((_, i) => (a && b ? Math.max(0, Math.round((a[i] - b[i]) * 10) / 10) : 0)); n++; out.push([day, tm, club, nm(id), Math.round(+sp[id] || 0)].concat(g, Math.round(g.reduce((x, y) => x + y, 0) * 10) / 10)); }
+      if (!n) out.push([day, tm, club, "Whole club", Math.round(+s.total || 0)].concat(SKL.map(() => ""), "")); }
+    return "\ufeff" + out.map((r) => r.map(q).join(",")).join("\r\n") + "\r\n";
+  }
+  function logCsv(team) {
+    const club = String(((PROF[team] || {}).data || {}).name || "club-" + team).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "club-" + team, a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([logCsvText(team)], { type: "text/csv;charset=utf-8" })); a.download = "training-log-" + club + "-" + todayKey() + ".csv"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  }
   function logPanel(host) {
     const m = location.hash.match(/^#\/team\/(\d+)/); if (!m) return;
     const team = Number(m[1]); logCss();
@@ -16568,10 +16645,11 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     }
     const pas = PRIVATE_PASSIVE ? PRIVATE_PASSIVE.html(team) : "";
     const more = (pas ? '<div class="pasw">' + pas + "</div>" : "") + "";
-    const html = '<div class="lh"><h3>📜 Training log</h3><span class="k">Every session the kit has seen for this club (it reads your TP and skills each time you visit). Press one for who gained what.</span></div>' +
+    const html = '<div class="lh"><h3>📜 Training log</h3>' + (rows.length ? '<button type="button" class="btn sbx-ldl" data-ldl="1" title="Every session here as a spreadsheet file (CSV): one line per man, with his TP and skill gains">⬇️ Download</button>' : "") + '<span class="k">Every session the kit has seen for this club (it reads your TP and skills each time you visit). Press one for who gained what.</span></div>' +
       '<div class="sum"><div><b>' + W.length + '</b><span>sessions this week</span></div><div><b>' + wtp.toLocaleString() + '</b><span>TP spent</span></div><div><b class="g">+' + wg + '</b><span>skill gained</span></div><div><b>' + (wtp ? Math.round(wg / wtp * 100) : "–") + '</b><span>skill per 100 TP</span></div>' + (topSk ? '<div><b>' + esc(names[topSk[1]]) + '</b><span>most gained (+' + topSk[0] + ")</span></div>" : "") + "</div>" + trendCard(team) + skillBoard(team) + lossCard(team) +
       (rows.length ? list : '<div class="empty">No sessions logged yet. Train, then come back to this club page: the kit spots each session from your TP and skills between visits.</div>') + more;
     if (box.dataset.h !== html) { const op = [...box.querySelectorAll("details.ss")].map((d, i) => (d.open ? i : -1)).filter((i) => i >= 0); box.innerHTML = html; box.dataset.h = html; const ds = box.querySelectorAll("details.ss"); op.forEach((i) => ds[i] && (ds[i].open = true)); const mo = box.querySelector("details.more"); if (mo) mo.ontoggle = () => { box.dataset.openMore = mo.open ? "1" : ""; }; }
+    if (!box.dataset.ldb) { box.dataset.ldb = "1"; box.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-ldl]"); if (b && box.contains(b)) logCsv(+((location.hash.match(/^#\/team\/(\d+)/) || [])[1] || team)); }); }
     if (!box.dataset.lfb) { box.dataset.lfb = "1"; box.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-lfm],[data-lfd]"); if (!b || !box.contains(b)) return; try { if (b.dataset.lfm) localStorage.setItem(LF_MODE, b.dataset.lfm); else localStorage.setItem(LF_DAYS, b.dataset.lfd); } catch (_) {} const c = box.querySelector(".trd.lf"); if (c) c.outerHTML = lossCard(team); }); }
     if (!box.dataset.trb) { box.dataset.trb = "1"; box.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-trd]"); if (!b || !box.contains(b)) return; try { localStorage.setItem(TREND_KEY, b.dataset.trd); } catch (_) {} const c = box.querySelector(".trd"); if (c) c.outerHTML = trendCard(team); const n = box.querySelector('[data-trd="' + b.dataset.trd + '"]'); if (n) n.focus(); }); }
   }
@@ -31376,9 +31454,33 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
   const dtLookTone = (C, l, avg) => { const k = l / avg; return C.map((v) => (k <= 1 ? v * Math.pow(k, 0.85) : v + (255 - v) * Math.min(0.75, (k - 1) * 0.3))); };
   // never lighter than this, so the men's white uniforms and the lane lines still show on a white or yellow club's track
   const dtLookMain = (h) => { const m = dtLookRgb(h), l = dtLookLum(...m); return l > 135 ? m.map((v) => v * 135 / l) : m; };
+  // 🌇 Day, sunset and night on the training field (Benton, Dec 25). Only light, painted once into the kit's own copy of the
+  // Modern field: a low gold sun with long warm grass, or a dark blue evening with the stadium lights on the diamond and every
+  // station. It is under the men, the balls, the cages and the boards, so nobody gets darker or harder to see. localStorage
+  // sbx-dt-light: none = follow the clock on this computer (sunset from 5 PM, night from 8 PM, day from 6 AM), or day / sunset / night.
+  function dtLightNow() {
+    let v = ""; try { v = localStorage.getItem("sbx-dt-light") || ""; } catch (_) {} if (v === "day" || v === "sunset" || v === "night") return v;
+    const h = new Date().getHours(); return h >= 20 || h < 6 ? "night" : h >= 17 ? "sunset" : "day";
+  }
+  const DT_LAMPS = [[455, 470, 330, 0.9], [650, 548, 130, 0.8], [815, 170, 130, 0.8], [775, 490, 130, 0.7], [125, 385, 130, 0.8], [686, 105, 150, 0.6], [878, 320, 140, 0.8], [280, 505, 120, 0.7], [90, 80, 120, 0.55], [200, 170, 120, 0.55], [455, 235, 230, 0.45]];   // where the lights point: the field, each station, the rest areas
+  function dtLight(f, mode, x0, y0) {   // x0, y0 = where this piece of the field starts (the welcome's patch of grass)
+    if (mode === "day") return; const g = f.getContext("2d"), k = x0 == null ? f.width / 1024 : f.width / 260, H = 1024 * f.height / f.width;
+    g.save(); g.setTransform(k, 0, 0, k, -(x0 || 0) * k, -(y0 || 0) * k); const W = 1024, Hh = x0 == null ? H : 900, all = () => g.fillRect(0, 0, W, Hh), night = mode === "night";
+    // the shade first: a piece as dark as the hour, thinned out wherever a light points
+    const S = document.createElement("canvas"); S.width = 256; S.height = Math.round(Hh / 4); const s = S.getContext("2d"); s.scale(0.25, 0.25);
+    if (night) { s.fillStyle = "rgba(6,14,44,.66)"; s.fillRect(0, 0, W, Hh); s.globalCompositeOperation = "destination-out";
+      for (const [x, y, r, a] of DT_LAMPS) { const q = s.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, "rgba(0,0,0," + a * 0.72 + ")"); q.addColorStop(0.55, "rgba(0,0,0," + a * 0.36 + ")"); q.addColorStop(1, "rgba(0,0,0,0)"); s.fillStyle = q; s.fillRect(x - r, y - r, r * 2, r * 2); } }
+    else { const q = s.createLinearGradient(0, 0, W, Hh * 0.55); q.addColorStop(0, "rgba(255,170,70,.05)"); q.addColorStop(0.5, "rgba(190,80,50,.16)"); q.addColorStop(1, "rgba(52,28,92,.46)"); s.fillStyle = q; s.fillRect(0, 0, W, Hh); }
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(S, 0, 0, W, Hh);
+    // then the color of the light itself
+    g.globalCompositeOperation = "soft-light";
+    if (night) { const q = g.createRadialGradient(455, 440, 40, 455, 440, 430); q.addColorStop(0, "rgba(225,240,255,.55)"); q.addColorStop(1, "rgba(120,160,255,0)"); g.fillStyle = q; all(); }
+    else { const q = g.createRadialGradient(60, 40, 30, 60, 40, 1050); q.addColorStop(0, "rgba(255,196,84,.95)"); q.addColorStop(0.5, "rgba(255,140,60,.6)"); q.addColorStop(1, "rgba(180,60,110,.25)"); g.fillStyle = q; all(); }
+    g.restore();
+  }
   function dtLook(t) {
-    const I = t.img, im = t.__sbxSkinIm; if (!I || !im) return; const L = dtLookNow(t), k = L ? L.k : ""; if (t.__sbxLookK === k) return; t.__sbxLookK = k;
-    const put = (lg) => { if (t.__sbxLookK !== k || t.__sbxSkinIm !== im) return; let f = im; try { f = dtSkinShade(im); if (L) dtLookField(f, L, lg); } catch (_) { try { f = dtSkinShade(im); } catch (_) {} } I.field = f; dtLookBar(t, L, lg); };
+    const I = t.img, im = t.__sbxSkinIm; if (!I || !im) return; const L = dtLookNow(t), li = dtLightNow(), k = (L ? L.k : "") + "~" + li; if (t.__sbxLookK === k) return; t.__sbxLookK = k;
+    const put = (lg) => { if (t.__sbxLookK !== k || t.__sbxSkinIm !== im) return; let f = im; try { f = dtSkinShade(im); if (L) dtLookField(f, L, lg); dtLight(f, li); if (f.__sbxPatch) dtLight(f.__sbxPatch, li, 325, 161); } catch (_) { try { f = dtSkinShade(im); } catch (_) {} } I.field = f; dtLookBar(t, L, lg); };
     if (!L || !L.logo) { put(null); return; }
     const lg = new Image(); if (!/^data:/.test(L.logo)) lg.crossOrigin = "anonymous"; lg.onload = () => put(lg.width ? lg : null); lg.onerror = () => put(null); lg.src = L.logo;
   }
@@ -32129,6 +32231,100 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
       sklTell({ pid: String(m.pid), name: m.name || "", sk: sk([stId]), act: to ? "next" : "rest", to: to ? nm(to) : "" });
     }
   } catch (_) {} }, 1000);
+  // ✋ Keep some TP back (Benton, Dec 25: "always leave this man 20 TP"). Set per man on the side bar man card, kept on this
+  // computer in localStorage sbx-tp-keep {pid: TP}. AutoTrain deals only the TP above it, and a man who gets down to it stops:
+  // on AutoTrain he has no reps left, so DT's own dispatch rests him; by hand he walks to rest once per number and session
+  // (send him back and he stays). Tickets and Quick Trains don't look at it. Read each second, so a change counts now.
+  const KPT = { done: new Set(), team: null };
+  const keepRead = () => { try { return JSON.parse(localStorage.getItem("sbx-tp-keep") || "{}") || {}; } catch (_) { return {}; } };
+  const keepSkip = () => false;   // men whose TP another tool is already minding
+  function keepOf(m, A) { const v = +(A || keepRead())[String(m.pid)] || 0; return v > 0 && !keepSkip(m) ? v : 0; }
+  const DT_IDS = ["power", "skill", "contY", "pen", "lane", "gun", "track"];   // DT's own station order
+  const dtPer = (t) => { const cf = (t.srv && t.srv.config) || {}; return Math.max(1e-6, (cf.fit_per_rep == null ? 1 : +cf.fit_per_rep) * Math.max(0, cf.drill_rep_mult == null ? 1 : +cf.drill_rep_mult)); };
+  const dtRepsLeft = (t, m, A) => Math.max(0, Math.floor((Math.max(0, +t.srv.fitLeft(m.pid) || 0) - keepOf(m, A)) / dtPer(t) + 1e-6));
+  // his reps over his baseballs, rounded the way DT's own startAuto() does it
+  function dtDeal(S, reps) {
+    const L = {}, e = DT_IDS.reduce((a, id) => a + (+(S || {})[id] || 0), 0); if (!(e > 0)) return L;
+    const it = DT_IDS.filter((id) => (+S[id] || 0) > 0).map((id) => ({ id, x: reps * S[id] / e })); let r = 0; for (const o of it) { L[o.id] = Math.floor(o.x); r += L[o.id]; }
+    const a = [...it].sort((o, l) => (L[o.id] === 0 ? -1 : 0) - (L[l.id] === 0 ? -1 : 0) || l.x % 1 - o.x % 1); for (let o = 0; r < reps && a.length; o = (o + 1) % a.length) { L[a[o].id]++; r++; }
+    return L;
+  }
+  const dtLeftN = (m) => Object.values(m.left || {}).reduce((a, v) => a + (+v || 0), 0);
+  function keepTell(o) { try { document.dispatchEvent(new CustomEvent("sbx-tpkeep", { detail: JSON.stringify(o) })); } catch (_) {} }
+  function keepHook(t) {
+    if (t.__sbxKeep || typeof t.startAuto !== "function") return; const sa = t.startAuto; t.__sbxKeep = true;
+    t.startAuto = function (...a) { const r = sa.apply(this, a); try { if (this.auto) {
+      const A = keepRead(); let cut = 0; for (const m of this.men || []) { if (!m.auto || !keepOf(m, A)) continue; m.left = dtDeal(m.sched, dtRepsLeft(this, m, A)); if (!dtLeftN(m)) { m.auto = false; cut++; } }
+      if (cut && !this.men.some((m) => m.auto)) { this.stopAuto(); keepTell({ all: 1 }); } } } catch (_) {} return r; };
+  }
+  setInterval(() => { try {
+    const t = dtNow(); if (!t) return; if (t.teamId !== KPT.team) { KPT.team = t.teamId; KPT.done.clear(); }
+    keepHook(t); const A = keepRead(); if (!Object.keys(A).length) return;
+    for (const m of t.men || []) { if (!m || m.pid == null || m.gone) continue; const k = keepOf(m, A); if (!k || dtRepsLeft(t, m, A) > 0) continue;
+      const say = { pid: String(m.pid), name: m.name || "", k }, key = m.pid + ":" + k;
+      if (m.auto) { if (dtLeftN(m) > 0) { for (const id of Object.keys(m.left)) m.left[id] = 0; keepTell(say); } KPT.done.add(key); continue; }
+      const at = (m.slot && m.slot.st) || m.run || m.toTrack || m.post; if (!at || m.mode === "held" || m.mode === "rest" || t.drag === m || KPT.done.has(key)) continue;
+      KPT.done.add(key); if (typeof t.goRest === "function" && !(m.post && !(m.slot && m.slot.st) && !(+t.srv.fitLeft(m.pid) > 0))) { t.goRest(m, null); keepTell(say); }
+    }
+  } catch (_) {} }, 1000);
+
+  // ⏳ Time left (Benton, Dec 25): how long until the men finish training. Every 2 s the kit plays the rest of the session
+  // forward in a quick sum: each man's reps left per station (AutoTrain's own numbers, or his TP above what you keep back),
+  // one man per station (4 at the catching gun, any number on the track), a walk between stations, and the pace men really
+  // go at here (it starts from DT's usual pace and learns from the TP each man spends). Kit speed counts, with SmallBall's
+  // limit of about 5½ reps a second. Nobody training: how long AutoTrain would take. An estimate, so the kit says "about".
+  // html[data-sbx-dt-eta] = {s:"run"|"plan", end, sec, men:[[name, sec]]}. Read only.
+  const ETA = { L: {}, prev: {}, clk: null, at: 0, rate: 1, end: 0, sig: "", team: null };
+  const etaCap = (id) => (id === "track" || id === "dia" ? 99 : DT_CAP[id] || 1);
+  const etaXY = (id) => DT_ST[id] || (id === "track" ? [120, 420] : id === "circle" ? [280, 642] : [450, 560]);
+  const etaPace = (t, m) => 1.35 - 0.7 * Math.max(0, Math.min(100, +((t.srv.card(m.pid) || {}).mood) || 50)) / 100;
+  function etaDef(id, pace, n) {   // trainer seconds between one man's reps, n men there, before anything is learned
+    if (id === "gun") return n * (1.3 + 1.8 * pace / Math.sqrt(n)); if (id === "circle") return n < 2 ? Infinity : n * (1.2 + pace);
+    if (id === "dia") return 6; return (id === "pen" ? 2.1 : id === "lane" ? 2.2 : id === "track" ? 2 : 1.6) * pace;
+  }
+  const etaFix = (id) => { const l = ETA.L[id]; return l ? (l.x + 12) / (l.r + 12) : 1; };
+  const etaDead = (id) => { const l = ETA.L[id]; return !!l && l.x > 8 && l.r < 0.5; };   // men standing there spend no TP
+  const etaAt = (m) => (m.slot && m.slot.st ? m.slot.st.id : m.mode === "run" || m.run ? "track" : m.post && m.mode !== "walk" ? "dia" : "");
+  function etaLearn(t) {
+    const now = performance.now(), ck = +t.clock || 0, dc = ETA.clk == null ? 0 : (ck - ETA.clk) / (+t.ff > 0 ? +t.ff : 1), dr = (now - ETA.at) / 1000, per = dtPer(t), cur = {}, n = {};
+    for (const m of t.men || []) { const id = etaAt(m); if (id) n[id] = (n[id] || 0) + 1; }
+    for (const m of t.men || []) { if (!m || m.pid == null) continue; const id = etaAt(m), f = +t.srv.fitLeft(m.pid) || 0, p = ETA.prev[m.pid]; cur[m.pid] = [id, f];
+      if (!id || !p || p[0] !== id || !(dc > 0 && dc < 60) || !(f >= per)) continue; const d = etaDef(id, etaPace(t, m), n[id]); if (!isFinite(d)) continue;
+      const l = ETA.L[id] || (ETA.L[id] = { x: 0, r: 0 }); l.x += dc / d; l.r += Math.max(0, p[1] - f) / per; if (l.x > 150) { l.x /= 2; l.r /= 2; } }
+    if (dc > 0 && dr > 0.5 && dr < 6 && !DSP.lv && document.visibilityState === "visible") ETA.rate = ETA.rate * 0.8 + Math.max(0.3, Math.min(1.1, dc / dr)) * 0.2;   // a slow computer runs DT's clock slower
+    ETA.prev = cur; ETA.clk = ck; ETA.at = now;
+  }
+  function etaLeft(t, m, A, plan) {   // his reps left: {station: reps} on AutoTrain, a number when he trains where he stands
+    if (plan) return dtDeal(m.sched, dtRepsLeft(t, m, A)); if (m.auto && m.left) return { ...m.left }; return null;
+  }
+  function etaSim(t, plan) {
+    const A = keepRead(), W = [], used = {}, x = SP_LV[DSP.lv][0];
+    (t.men || []).forEach((m, i) => { if (!m || m.pid == null || m.gone) return; const L = etaLeft(t, m, A, plan), id = plan ? "" : etaAt(m) || (m.toTrack ? "track" : ""), tp = dtRepsLeft(t, m, A), sp = 55 + 0.75 * (+((t.srv.card(m.pid) || {}).run_speed) || 50);
+      let l = L; if (!l) { if (!id || etaDead(id) || (id === "circle" && t.men.filter((o) => etaAt(o) === "circle").length < 2)) return; l = { [id]: tp }; }
+      let sum = 0; for (const k in l) sum += +l[k] || 0; if (!(sum > 0) || !(tp > 0)) return;
+      const o = { m, i, l, tp, at: id && l[id] > 0 ? id : "", walk: 0, xy: [+m.x || 450, +m.y || 450], sp, pace: etaPace(t, m), end: 0 }; if (o.at) used[o.at] = (used[o.at] || 0) + 1; W.push(o); });
+    if (!W.length) return null; let left = W.length, T = 0, real = 0;
+    while (left && T < 14400) { T++; let R = 0;
+      for (const o of W) { if (o.end) continue;
+        if (!o.at) { const r = o.i % 7, ids = DT_IDS.slice(r).concat(DT_IDS.slice(0, r)).filter((k) => o.l[k] > 0); if (!ids.length) { const k = Object.keys(o.l).find((q) => o.l[q] > 0); if (!k) { o.end = real || 0.01; left--; continue; } ids.push(k); }
+          const to = ids.find((k) => (used[k] || 0) < etaCap(k)); if (!to) continue; const p = etaXY(to); used[to] = (used[to] || 0) + 1; o.at = to; o.walk = Math.hypot(p[0] - o.xy[0], p[1] - o.xy[1]) / o.sp + 1; o.xy = p; }
+        if (o.walk > 0) { o.walk--; continue; }
+        const d = etaDef(o.at, o.pace, used[o.at]) * etaFix(o.at); if (!isFinite(d)) { o.end = real || 0.01; left--; continue; }
+        const q = Math.min(1 / d, o.l[o.at], o.tp); o.l[o.at] -= q; o.tp -= q; R += q;
+        if (o.tp < 1e-6) { used[o.at]--; o.end = real + 1; left--; } else if (o.l[o.at] < 1e-6) { o.l[o.at] = 0; used[o.at]--; o.at = ""; } }
+      real += 1 / Math.max(0.2, x > 1 && R > 0 ? Math.min(x, Math.max(1, 5.6 / R)) : x) / ETA.rate; }
+    return { sec: real, men: W.map((o) => [String(o.m.name || ""), Math.round(o.end || real)]).sort((a, b) => b[1] - a[1]) };
+  }
+  setInterval(() => { try {
+    const t = dtNow(), r = document.documentElement; if (!t) { if (r.dataset.sbxDtEta) delete r.dataset.sbxDtEta; ETA.clk = null; ETA.prev = {}; ETA.sig = ""; return; }
+    if (ETA.team !== t.teamId) { ETA.team = t.teamId; ETA.clk = null; ETA.prev = {}; ETA.sig = ""; }
+    etaLearn(t); let s = "run", o = etaSim(t, false); if (!o && !t.auto) { s = "plan"; o = etaSim(t, true); }
+    if (!o) { if (r.dataset.sbxDtEta) delete r.dataset.sbxDtEta; ETA.sig = ""; return; }
+    // the same men at it: ease toward the new sum so the clock doesn't jump about; anything you change counts at once
+    const now = Date.now(), end = now + o.sec * 1000, sig = [s, DSP.lv, t.auto, localStorage.getItem("sbx-tp-keep"), o.men.length].join("|"), was = ETA.end - now;
+    ETA.end = s === "run" && sig === ETA.sig && was > 0 && Math.abs(end - ETA.end) < Math.max(20000, was * 0.25) ? ETA.end + (end - ETA.end) * 0.2 : end; ETA.sig = sig;
+    r.dataset.sbxDtEta = JSON.stringify({ s, end: Math.round(ETA.end), sec: Math.round((ETA.end - now) / 1000), n: o.men.length, men: o.men.slice(0, 4) });
+  } catch (_) {} }, 2000);
   function stFocusPub() { try { const D = trainer(), f = D && D.field && D.field.focus, v = f && !f.gone ? String(f.pid) : "", r = document.documentElement; if (r.dataset.sbxFocus !== v) r.dataset.sbxFocus = v; } catch (_) {} }
   // ⚡ Live TP for the Standard trainer's kit lists (Slip, Dec 15: "any other lag points?"): the kit read TP from the club's
   // saved profile, which it only re-reads every 30 s or so, so the TP bars lagged. Each man's TP left, straight from the
@@ -32810,13 +33006,15 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
       else if (d.op === "auto1") {
         // 🤖 AutoTrain just him (Slip, Dec 5: "start individuals 1 by 1 auto training while we set lineup of others"). Same as
         // DT's own startAuto(), for one man: his TP in reps, split over his baseballs (DT's own rounding), then e.auto on.
-        if (d.on) { const cf = t.srv.config || {}, per = Math.max(1e-6, (+cf.fit_per_rep || 1) * Math.max(0, cf.drill_rep_mult == null ? 1 : +cf.drill_rep_mult)), reps = Math.floor(Math.max(0, +t.srv.fitLeft(m.pid) || 0) / per), S = m.sched || {};
-          const ids = ["power", "skill", "contY", "pen", "lane", "gun", "track"], e = ids.reduce((a, id) => a + (+S[id] || 0), 0);
-          if (e <= 0) out.msg = "Add baseballs first"; else if (reps <= 0) out.msg = "He's out of TP.";
-          else { const L = {}, it = ids.filter((id) => (+S[id] || 0) > 0).map((id) => ({ id, x: reps * S[id] / e })); let r = 0; for (const o of it) { L[o.id] = Math.floor(o.x); r += L[o.id]; }
-            const a = [...it].sort((o, l) => (L[o.id] === 0 ? -1 : 0) - (L[l.id] === 0 ? -1 : 0) || l.x % 1 - o.x % 1); for (let o = 0; r < reps && a.length; o = (o + 1) % a.length) { L[a[o].id]++; r++; }
+        if (d.on) { const S = m.sched || {}, e = DT_IDS.reduce((a, id) => a + (+S[id] || 0), 0), reps = dtRepsLeft(t, m);
+          if (e <= 0) out.msg = "Add baseballs first"; else if (reps <= 0) out.msg = keepOf(m) && +t.srv.fitLeft(m.pid) >= dtPer(t) ? "He's down to the " + keepOf(m) + " TP you're keeping." : "He's out of TP.";
+          else { const L = dtDeal(S, reps);
             m.left = L; m.auto = true; if (!t.auto) { t.auto = true; t.autoNext = 0; } try { t.syncAuto(); } catch (_) {} out = { ok: true }; } }
         else { m.auto = false; if (t.auto && !t.men.some((o) => o.auto)) { t.auto = false; try { t.syncAuto(); } catch (_) {} } out = { ok: true }; }
+      }
+      else if (d.op === "keep") {   // ✋ his kept TP just changed: a man on AutoTrain gets the same split over the new number of reps
+        const n = m.auto ? dtLeftN(m) : 0, to = n ? dtRepsLeft(t, m) : 0; if (n && keepOf(m) !== +d.was) m.left = dtDeal(m.left, to);
+        KPT.done.delete(m.pid + ":" + keepOf(m)); out = { ok: true };
       }
       else if (d.op === "sched") {
         // ⚾ TP plan → DT's ClipBoard: his 10 baseballs across DT's stations (the same numbers DT's own dialog sets, saved

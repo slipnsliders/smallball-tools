@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.393.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.393.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.393.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.393.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.394.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.394.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.394.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.394.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.59 |
@@ -20,6 +20,12 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎛 **Control room** (Slip's own page, admin key): one sorted to-do list of prizes to send, decisions and people waiting, trends and a panel per system, with the payout manager and other admin pages opening inside it.
 - 🔔 **SB Alerts shows your day at a glance**: Due Up lists the next games in each group with the time left and ▶ Play, no tap needed. The red numbers now count games to start now, and add up to Due Up. On iPhone, the top no longer hides under the clock and the gap under Open SmallBall is closed.
 - 📲 **Lockout League and CFB Playoff alerts on your phone** (Tournament Central 4.57): tick 📲 beside each one in SB Alerts → 🔔 Alerts. The league sends the day's games at 10 AM Eastern, a last call when your club hasn't played, finals and series results. The CFB Playoff sends one when your game's window opens. Email, phone or both.
+
+## December 25, 2026 (Club Kit 1.394.0: time left, TP kept back, and night on the field)
+- ⏳ **Time left clock in the Deluxe Trainer.** The top bar says about how long until your men finish, and when. Before you start, it says how long AutoTrain would take.
+- ✋ **Keep some TP back.** Press ✋ Keep on his card, or set every man in ⚙️ DT settings → Keep TP back. AutoTrain spends only what's above it, and he rests when he's down to it.
+- 🌇 **Day, sunset and night on the training field.** The light follows your clock: sunset from 5 PM, night from 8 PM. Want one look all the time? ⚙️ DT settings → Day, sunset, night.
+- ⬇️ **Download your training log.** The button on a club's 📜 Training log saves every session as a spreadsheet file: each man, his TP and what he gained.
 
 ## December 25, 2026 (Club Kit 1.393.0: station names step aside)
 - 🏷️ **Station names hide while SmallBall's Names button is on**, so no man shows his name twice. Want both, or none? Trainer settings → Station names.

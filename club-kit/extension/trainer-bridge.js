@@ -234,9 +234,33 @@
   const dtLookTone = (C, l, avg) => { const k = l / avg; return C.map((v) => (k <= 1 ? v * Math.pow(k, 0.85) : v + (255 - v) * Math.min(0.75, (k - 1) * 0.3))); };
   // never lighter than this, so the men's white uniforms and the lane lines still show on a white or yellow club's track
   const dtLookMain = (h) => { const m = dtLookRgb(h), l = dtLookLum(...m); return l > 135 ? m.map((v) => v * 135 / l) : m; };
+  // 🌇 Day, sunset and night on the training field (Benton, Dec 25). Only light, painted once into the kit's own copy of the
+  // Modern field: a low gold sun with long warm grass, or a dark blue evening with the stadium lights on the diamond and every
+  // station. It is under the men, the balls, the cages and the boards, so nobody gets darker or harder to see. localStorage
+  // sbx-dt-light: none = follow the clock on this computer (sunset from 5 PM, night from 8 PM, day from 6 AM), or day / sunset / night.
+  function dtLightNow() {
+    let v = ""; try { v = localStorage.getItem("sbx-dt-light") || ""; } catch (_) {} if (v === "day" || v === "sunset" || v === "night") return v;
+    const h = new Date().getHours(); return h >= 20 || h < 6 ? "night" : h >= 17 ? "sunset" : "day";
+  }
+  const DT_LAMPS = [[455, 470, 330, 0.9], [650, 548, 130, 0.8], [815, 170, 130, 0.8], [775, 490, 130, 0.7], [125, 385, 130, 0.8], [686, 105, 150, 0.6], [878, 320, 140, 0.8], [280, 505, 120, 0.7], [90, 80, 120, 0.55], [200, 170, 120, 0.55], [455, 235, 230, 0.45]];   // where the lights point: the field, each station, the rest areas
+  function dtLight(f, mode, x0, y0) {   // x0, y0 = where this piece of the field starts (the welcome's patch of grass)
+    if (mode === "day") return; const g = f.getContext("2d"), k = x0 == null ? f.width / 1024 : f.width / 260, H = 1024 * f.height / f.width;
+    g.save(); g.setTransform(k, 0, 0, k, -(x0 || 0) * k, -(y0 || 0) * k); const W = 1024, Hh = x0 == null ? H : 900, all = () => g.fillRect(0, 0, W, Hh), night = mode === "night";
+    // the shade first: a piece as dark as the hour, thinned out wherever a light points
+    const S = document.createElement("canvas"); S.width = 256; S.height = Math.round(Hh / 4); const s = S.getContext("2d"); s.scale(0.25, 0.25);
+    if (night) { s.fillStyle = "rgba(6,14,44,.66)"; s.fillRect(0, 0, W, Hh); s.globalCompositeOperation = "destination-out";
+      for (const [x, y, r, a] of DT_LAMPS) { const q = s.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, "rgba(0,0,0," + a * 0.72 + ")"); q.addColorStop(0.55, "rgba(0,0,0," + a * 0.36 + ")"); q.addColorStop(1, "rgba(0,0,0,0)"); s.fillStyle = q; s.fillRect(x - r, y - r, r * 2, r * 2); } }
+    else { const q = s.createLinearGradient(0, 0, W, Hh * 0.55); q.addColorStop(0, "rgba(255,170,70,.05)"); q.addColorStop(0.5, "rgba(190,80,50,.16)"); q.addColorStop(1, "rgba(52,28,92,.46)"); s.fillStyle = q; s.fillRect(0, 0, W, Hh); }
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(S, 0, 0, W, Hh);
+    // then the color of the light itself
+    g.globalCompositeOperation = "soft-light";
+    if (night) { const q = g.createRadialGradient(455, 440, 40, 455, 440, 430); q.addColorStop(0, "rgba(225,240,255,.55)"); q.addColorStop(1, "rgba(120,160,255,0)"); g.fillStyle = q; all(); }
+    else { const q = g.createRadialGradient(60, 40, 30, 60, 40, 1050); q.addColorStop(0, "rgba(255,196,84,.95)"); q.addColorStop(0.5, "rgba(255,140,60,.6)"); q.addColorStop(1, "rgba(180,60,110,.25)"); g.fillStyle = q; all(); }
+    g.restore();
+  }
   function dtLook(t) {
-    const I = t.img, im = t.__sbxSkinIm; if (!I || !im) return; const L = dtLookNow(t), k = L ? L.k : ""; if (t.__sbxLookK === k) return; t.__sbxLookK = k;
-    const put = (lg) => { if (t.__sbxLookK !== k || t.__sbxSkinIm !== im) return; let f = im; try { f = dtSkinShade(im); if (L) dtLookField(f, L, lg); } catch (_) { try { f = dtSkinShade(im); } catch (_) {} } I.field = f; dtLookBar(t, L, lg); };
+    const I = t.img, im = t.__sbxSkinIm; if (!I || !im) return; const L = dtLookNow(t), li = dtLightNow(), k = (L ? L.k : "") + "~" + li; if (t.__sbxLookK === k) return; t.__sbxLookK = k;
+    const put = (lg) => { if (t.__sbxLookK !== k || t.__sbxSkinIm !== im) return; let f = im; try { f = dtSkinShade(im); if (L) dtLookField(f, L, lg); dtLight(f, li); if (f.__sbxPatch) dtLight(f.__sbxPatch, li, 325, 161); } catch (_) { try { f = dtSkinShade(im); } catch (_) {} } I.field = f; dtLookBar(t, L, lg); };
     if (!L || !L.logo) { put(null); return; }
     const lg = new Image(); if (!/^data:/.test(L.logo)) lg.crossOrigin = "anonymous"; lg.onload = () => put(lg.width ? lg : null); lg.onerror = () => put(null); lg.src = L.logo;
   }
@@ -987,6 +1011,100 @@
       sklTell({ pid: String(m.pid), name: m.name || "", sk: sk([stId]), act: to ? "next" : "rest", to: to ? nm(to) : "" });
     }
   } catch (_) {} }, 1000);
+  // ✋ Keep some TP back (Benton, Dec 25: "always leave this man 20 TP"). Set per man on the side bar man card, kept on this
+  // computer in localStorage sbx-tp-keep {pid: TP}. AutoTrain deals only the TP above it, and a man who gets down to it stops:
+  // on AutoTrain he has no reps left, so DT's own dispatch rests him; by hand he walks to rest once per number and session
+  // (send him back and he stays). Tickets and Quick Trains don't look at it. Read each second, so a change counts now.
+  const KPT = { done: new Set(), team: null };
+  const keepRead = () => { try { return JSON.parse(localStorage.getItem("sbx-tp-keep") || "{}") || {}; } catch (_) { return {}; } };
+  const keepSkip = () => false;   // men whose TP another tool is already minding
+  function keepOf(m, A) { const v = +(A || keepRead())[String(m.pid)] || 0; return v > 0 && !keepSkip(m) ? v : 0; }
+  const DT_IDS = ["power", "skill", "contY", "pen", "lane", "gun", "track"];   // DT's own station order
+  const dtPer = (t) => { const cf = (t.srv && t.srv.config) || {}; return Math.max(1e-6, (cf.fit_per_rep == null ? 1 : +cf.fit_per_rep) * Math.max(0, cf.drill_rep_mult == null ? 1 : +cf.drill_rep_mult)); };
+  const dtRepsLeft = (t, m, A) => Math.max(0, Math.floor((Math.max(0, +t.srv.fitLeft(m.pid) || 0) - keepOf(m, A)) / dtPer(t) + 1e-6));
+  // his reps over his baseballs, rounded the way DT's own startAuto() does it
+  function dtDeal(S, reps) {
+    const L = {}, e = DT_IDS.reduce((a, id) => a + (+(S || {})[id] || 0), 0); if (!(e > 0)) return L;
+    const it = DT_IDS.filter((id) => (+S[id] || 0) > 0).map((id) => ({ id, x: reps * S[id] / e })); let r = 0; for (const o of it) { L[o.id] = Math.floor(o.x); r += L[o.id]; }
+    const a = [...it].sort((o, l) => (L[o.id] === 0 ? -1 : 0) - (L[l.id] === 0 ? -1 : 0) || l.x % 1 - o.x % 1); for (let o = 0; r < reps && a.length; o = (o + 1) % a.length) { L[a[o].id]++; r++; }
+    return L;
+  }
+  const dtLeftN = (m) => Object.values(m.left || {}).reduce((a, v) => a + (+v || 0), 0);
+  function keepTell(o) { try { document.dispatchEvent(new CustomEvent("sbx-tpkeep", { detail: JSON.stringify(o) })); } catch (_) {} }
+  function keepHook(t) {
+    if (t.__sbxKeep || typeof t.startAuto !== "function") return; const sa = t.startAuto; t.__sbxKeep = true;
+    t.startAuto = function (...a) { const r = sa.apply(this, a); try { if (this.auto) {
+      const A = keepRead(); let cut = 0; for (const m of this.men || []) { if (!m.auto || !keepOf(m, A)) continue; m.left = dtDeal(m.sched, dtRepsLeft(this, m, A)); if (!dtLeftN(m)) { m.auto = false; cut++; } }
+      if (cut && !this.men.some((m) => m.auto)) { this.stopAuto(); keepTell({ all: 1 }); } } } catch (_) {} return r; };
+  }
+  setInterval(() => { try {
+    const t = dtNow(); if (!t) return; if (t.teamId !== KPT.team) { KPT.team = t.teamId; KPT.done.clear(); }
+    keepHook(t); const A = keepRead(); if (!Object.keys(A).length) return;
+    for (const m of t.men || []) { if (!m || m.pid == null || m.gone) continue; const k = keepOf(m, A); if (!k || dtRepsLeft(t, m, A) > 0) continue;
+      const say = { pid: String(m.pid), name: m.name || "", k }, key = m.pid + ":" + k;
+      if (m.auto) { if (dtLeftN(m) > 0) { for (const id of Object.keys(m.left)) m.left[id] = 0; keepTell(say); } KPT.done.add(key); continue; }
+      const at = (m.slot && m.slot.st) || m.run || m.toTrack || m.post; if (!at || m.mode === "held" || m.mode === "rest" || t.drag === m || KPT.done.has(key)) continue;
+      KPT.done.add(key); if (typeof t.goRest === "function" && !(m.post && !(m.slot && m.slot.st) && !(+t.srv.fitLeft(m.pid) > 0))) { t.goRest(m, null); keepTell(say); }
+    }
+  } catch (_) {} }, 1000);
+
+  // ⏳ Time left (Benton, Dec 25): how long until the men finish training. Every 2 s the kit plays the rest of the session
+  // forward in a quick sum: each man's reps left per station (AutoTrain's own numbers, or his TP above what you keep back),
+  // one man per station (4 at the catching gun, any number on the track), a walk between stations, and the pace men really
+  // go at here (it starts from DT's usual pace and learns from the TP each man spends). Kit speed counts, with SmallBall's
+  // limit of about 5½ reps a second. Nobody training: how long AutoTrain would take. An estimate, so the kit says "about".
+  // html[data-sbx-dt-eta] = {s:"run"|"plan", end, sec, men:[[name, sec]]}. Read only.
+  const ETA = { L: {}, prev: {}, clk: null, at: 0, rate: 1, end: 0, sig: "", team: null };
+  const etaCap = (id) => (id === "track" || id === "dia" ? 99 : DT_CAP[id] || 1);
+  const etaXY = (id) => DT_ST[id] || (id === "track" ? [120, 420] : id === "circle" ? [280, 642] : [450, 560]);
+  const etaPace = (t, m) => 1.35 - 0.7 * Math.max(0, Math.min(100, +((t.srv.card(m.pid) || {}).mood) || 50)) / 100;
+  function etaDef(id, pace, n) {   // trainer seconds between one man's reps, n men there, before anything is learned
+    if (id === "gun") return n * (1.3 + 1.8 * pace / Math.sqrt(n)); if (id === "circle") return n < 2 ? Infinity : n * (1.2 + pace);
+    if (id === "dia") return 6; return (id === "pen" ? 2.1 : id === "lane" ? 2.2 : id === "track" ? 2 : 1.6) * pace;
+  }
+  const etaFix = (id) => { const l = ETA.L[id]; return l ? (l.x + 12) / (l.r + 12) : 1; };
+  const etaDead = (id) => { const l = ETA.L[id]; return !!l && l.x > 8 && l.r < 0.5; };   // men standing there spend no TP
+  const etaAt = (m) => (m.slot && m.slot.st ? m.slot.st.id : m.mode === "run" || m.run ? "track" : m.post && m.mode !== "walk" ? "dia" : "");
+  function etaLearn(t) {
+    const now = performance.now(), ck = +t.clock || 0, dc = ETA.clk == null ? 0 : (ck - ETA.clk) / (+t.ff > 0 ? +t.ff : 1), dr = (now - ETA.at) / 1000, per = dtPer(t), cur = {}, n = {};
+    for (const m of t.men || []) { const id = etaAt(m); if (id) n[id] = (n[id] || 0) + 1; }
+    for (const m of t.men || []) { if (!m || m.pid == null) continue; const id = etaAt(m), f = +t.srv.fitLeft(m.pid) || 0, p = ETA.prev[m.pid]; cur[m.pid] = [id, f];
+      if (!id || !p || p[0] !== id || !(dc > 0 && dc < 60) || !(f >= per)) continue; const d = etaDef(id, etaPace(t, m), n[id]); if (!isFinite(d)) continue;
+      const l = ETA.L[id] || (ETA.L[id] = { x: 0, r: 0 }); l.x += dc / d; l.r += Math.max(0, p[1] - f) / per; if (l.x > 150) { l.x /= 2; l.r /= 2; } }
+    if (dc > 0 && dr > 0.5 && dr < 6 && !DSP.lv && document.visibilityState === "visible") ETA.rate = ETA.rate * 0.8 + Math.max(0.3, Math.min(1.1, dc / dr)) * 0.2;   // a slow computer runs DT's clock slower
+    ETA.prev = cur; ETA.clk = ck; ETA.at = now;
+  }
+  function etaLeft(t, m, A, plan) {   // his reps left: {station: reps} on AutoTrain, a number when he trains where he stands
+    if (plan) return dtDeal(m.sched, dtRepsLeft(t, m, A)); if (m.auto && m.left) return { ...m.left }; return null;
+  }
+  function etaSim(t, plan) {
+    const A = keepRead(), W = [], used = {}, x = SP_LV[DSP.lv][0];
+    (t.men || []).forEach((m, i) => { if (!m || m.pid == null || m.gone) return; const L = etaLeft(t, m, A, plan), id = plan ? "" : etaAt(m) || (m.toTrack ? "track" : ""), tp = dtRepsLeft(t, m, A), sp = 55 + 0.75 * (+((t.srv.card(m.pid) || {}).run_speed) || 50);
+      let l = L; if (!l) { if (!id || etaDead(id) || (id === "circle" && t.men.filter((o) => etaAt(o) === "circle").length < 2)) return; l = { [id]: tp }; }
+      let sum = 0; for (const k in l) sum += +l[k] || 0; if (!(sum > 0) || !(tp > 0)) return;
+      const o = { m, i, l, tp, at: id && l[id] > 0 ? id : "", walk: 0, xy: [+m.x || 450, +m.y || 450], sp, pace: etaPace(t, m), end: 0 }; if (o.at) used[o.at] = (used[o.at] || 0) + 1; W.push(o); });
+    if (!W.length) return null; let left = W.length, T = 0, real = 0;
+    while (left && T < 14400) { T++; let R = 0;
+      for (const o of W) { if (o.end) continue;
+        if (!o.at) { const r = o.i % 7, ids = DT_IDS.slice(r).concat(DT_IDS.slice(0, r)).filter((k) => o.l[k] > 0); if (!ids.length) { const k = Object.keys(o.l).find((q) => o.l[q] > 0); if (!k) { o.end = real || 0.01; left--; continue; } ids.push(k); }
+          const to = ids.find((k) => (used[k] || 0) < etaCap(k)); if (!to) continue; const p = etaXY(to); used[to] = (used[to] || 0) + 1; o.at = to; o.walk = Math.hypot(p[0] - o.xy[0], p[1] - o.xy[1]) / o.sp + 1; o.xy = p; }
+        if (o.walk > 0) { o.walk--; continue; }
+        const d = etaDef(o.at, o.pace, used[o.at]) * etaFix(o.at); if (!isFinite(d)) { o.end = real || 0.01; left--; continue; }
+        const q = Math.min(1 / d, o.l[o.at], o.tp); o.l[o.at] -= q; o.tp -= q; R += q;
+        if (o.tp < 1e-6) { used[o.at]--; o.end = real + 1; left--; } else if (o.l[o.at] < 1e-6) { o.l[o.at] = 0; used[o.at]--; o.at = ""; } }
+      real += 1 / Math.max(0.2, x > 1 && R > 0 ? Math.min(x, Math.max(1, 5.6 / R)) : x) / ETA.rate; }
+    return { sec: real, men: W.map((o) => [String(o.m.name || ""), Math.round(o.end || real)]).sort((a, b) => b[1] - a[1]) };
+  }
+  setInterval(() => { try {
+    const t = dtNow(), r = document.documentElement; if (!t) { if (r.dataset.sbxDtEta) delete r.dataset.sbxDtEta; ETA.clk = null; ETA.prev = {}; ETA.sig = ""; return; }
+    if (ETA.team !== t.teamId) { ETA.team = t.teamId; ETA.clk = null; ETA.prev = {}; ETA.sig = ""; }
+    etaLearn(t); let s = "run", o = etaSim(t, false); if (!o && !t.auto) { s = "plan"; o = etaSim(t, true); }
+    if (!o) { if (r.dataset.sbxDtEta) delete r.dataset.sbxDtEta; ETA.sig = ""; return; }
+    // the same men at it: ease toward the new sum so the clock doesn't jump about; anything you change counts at once
+    const now = Date.now(), end = now + o.sec * 1000, sig = [s, DSP.lv, t.auto, localStorage.getItem("sbx-tp-keep"), o.men.length].join("|"), was = ETA.end - now;
+    ETA.end = s === "run" && sig === ETA.sig && was > 0 && Math.abs(end - ETA.end) < Math.max(20000, was * 0.25) ? ETA.end + (end - ETA.end) * 0.2 : end; ETA.sig = sig;
+    r.dataset.sbxDtEta = JSON.stringify({ s, end: Math.round(ETA.end), sec: Math.round((ETA.end - now) / 1000), n: o.men.length, men: o.men.slice(0, 4) });
+  } catch (_) {} }, 2000);
   function stFocusPub() { try { const D = trainer(), f = D && D.field && D.field.focus, v = f && !f.gone ? String(f.pid) : "", r = document.documentElement; if (r.dataset.sbxFocus !== v) r.dataset.sbxFocus = v; } catch (_) {} }
   // ⚡ Live TP for the Standard trainer's kit lists (Slip, Dec 15: "any other lag points?"): the kit read TP from the club's
   // saved profile, which it only re-reads every 30 s or so, so the TP bars lagged. Each man's TP left, straight from the
@@ -1668,13 +1786,15 @@
       else if (d.op === "auto1") {
         // 🤖 AutoTrain just him (Slip, Dec 5: "start individuals 1 by 1 auto training while we set lineup of others"). Same as
         // DT's own startAuto(), for one man: his TP in reps, split over his baseballs (DT's own rounding), then e.auto on.
-        if (d.on) { const cf = t.srv.config || {}, per = Math.max(1e-6, (+cf.fit_per_rep || 1) * Math.max(0, cf.drill_rep_mult == null ? 1 : +cf.drill_rep_mult)), reps = Math.floor(Math.max(0, +t.srv.fitLeft(m.pid) || 0) / per), S = m.sched || {};
-          const ids = ["power", "skill", "contY", "pen", "lane", "gun", "track"], e = ids.reduce((a, id) => a + (+S[id] || 0), 0);
-          if (e <= 0) out.msg = "Add baseballs first"; else if (reps <= 0) out.msg = "He's out of TP.";
-          else { const L = {}, it = ids.filter((id) => (+S[id] || 0) > 0).map((id) => ({ id, x: reps * S[id] / e })); let r = 0; for (const o of it) { L[o.id] = Math.floor(o.x); r += L[o.id]; }
-            const a = [...it].sort((o, l) => (L[o.id] === 0 ? -1 : 0) - (L[l.id] === 0 ? -1 : 0) || l.x % 1 - o.x % 1); for (let o = 0; r < reps && a.length; o = (o + 1) % a.length) { L[a[o].id]++; r++; }
+        if (d.on) { const S = m.sched || {}, e = DT_IDS.reduce((a, id) => a + (+S[id] || 0), 0), reps = dtRepsLeft(t, m);
+          if (e <= 0) out.msg = "Add baseballs first"; else if (reps <= 0) out.msg = keepOf(m) && +t.srv.fitLeft(m.pid) >= dtPer(t) ? "He's down to the " + keepOf(m) + " TP you're keeping." : "He's out of TP.";
+          else { const L = dtDeal(S, reps);
             m.left = L; m.auto = true; if (!t.auto) { t.auto = true; t.autoNext = 0; } try { t.syncAuto(); } catch (_) {} out = { ok: true }; } }
         else { m.auto = false; if (t.auto && !t.men.some((o) => o.auto)) { t.auto = false; try { t.syncAuto(); } catch (_) {} } out = { ok: true }; }
+      }
+      else if (d.op === "keep") {   // ✋ his kept TP just changed: a man on AutoTrain gets the same split over the new number of reps
+        const n = m.auto ? dtLeftN(m) : 0, to = n ? dtRepsLeft(t, m) : 0; if (n && keepOf(m) !== +d.was) m.left = dtDeal(m.left, to);
+        KPT.done.delete(m.pid + ":" + keepOf(m)); out = { ok: true };
       }
       else if (d.op === "sched") {
         // ⚾ TP plan → DT's ClipBoard: his 10 baseballs across DT's stations (the same numbers DT's own dialog sets, saved
