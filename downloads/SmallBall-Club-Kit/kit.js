@@ -62,7 +62,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.392.0";   // filled in by the build
+  const KIT_VERSION = "1.392.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4216,6 +4216,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.392.1", d: "Dec 25", k: "fix", items: ["🧢 The coach's ✕ button isn't cut off in the Standard Trainer's narrow side column any more."] },
     { v: "1.392.0", d: "Dec 25", k: "small", items: ["☄️ <b>Smooth ball trails in the Deluxe Trainer.</b> Every ball leaves one clean, glowing line, thin at the bat and full at the ball. No more squiggles.", "🏷️ <b>Names at the stations.</b> The man who is up has his name on top of his cage or by his spot. Catchers and throwers too. Off in ⚙️ DT settings → Scoreboards and names.", "🎨 <b>One club logo on the field.</b> It stays in the outfield and is off the catch circle."], mob: ["☄️ <b>Smooth ball trails in the Deluxe Trainer.</b> Every ball leaves one clean, glowing line, thin at the bat and full at the ball. No more squiggles.", "🏷️ <b>Names at the stations.</b> The man who is up has his name on top of his cage or by his spot. Catchers and throwers too. Off in ⚙️ More on a phone or ⚙️ DT settings on an iPad → Scoreboards and names.", "🎨 <b>One club logo on the field.</b> It stays in the outfield and is off the catch circle."] },
     { v: "1.391.0", d: "Dec 25", k: "small", items: ["🧢 <b>A coach is there from the start.</b> Haven't picked one? The eight SBSN coaches take turns, a different one each time you train. Like who you got? Press 👍 Keep.", "🧢 Your pick stays your pick, and if you sent the coach home, that stays too. ✕ says no thanks, and 🔄 Take turns in the coach's ⚙️ brings the rotation back."] },
     { v: "1.390.0", d: "Dec 25", k: "small", items: ["📋 <b>Clearer scoreboards in the Deluxe Trainer.</b> Pitch, Throw, Power, Contact and Skill are bigger and plainer: who is up, his last ball, his average and best, or his hits and streak. No more flashing. Off in ⚙️ DT settings → Bigger scoreboards.", "⚾ <b>Only ball trails on the diamond.</b> Power is red, Contact is yellow, Skill is green. The circles and labels are gone. Contact and Skill balls stay closer to the infield, and their trails are easier to see.", "🧹 <b>A cleaner right side.</b> Training now and Station bests left the side bar: they are the 🏋️ Now and 🏆 Bests tabs on the top scoreboard. The man card and his ball selectors come first, then the coach."], mob: ["📋 <b>Clearer scoreboards in the Deluxe Trainer.</b> Pitch, Throw, Power, Contact and Skill are bigger and plainer: who is up, his last ball, his average and best, or his hits and streak. No more flashing. Off in ⚙️ More on a phone or ⚙️ DT settings on an iPad → Bigger scoreboards.", "⚾ <b>Only ball trails on the diamond.</b> Power is red, Contact is yellow, Skill is green. The circles and labels are gone. Contact and Skill balls stay closer to the infield, and their trails are easier to see.", "🧹 <b>A cleaner right side.</b> Training now and Station bests left the side bar: they are the 🏋️ Now and 🏆 Bests tabs on the top scoreboard. The man card and his ball selectors come first, then the coach."] },
@@ -8482,7 +8483,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
 #sbx-coach .sbx-co-f button{all:unset!important;box-sizing:border-box!important;flex:none!important;cursor:pointer!important;padding:4px 8px!important;border-radius:999px!important;background:#243049!important;color:#fff!important;font:800 12px/1.2 Barlow,system-ui,sans-serif!important;white-space:nowrap!important;text-align:center!important}
 #sbx-coach .sbx-co-f button:hover{background:#34446a!important}
 #sbx-coach button:focus-visible{outline:2px solid #ffd27a!important}
-#sbx-coach.sbx-co-sm .sbx-co-f b{visibility:hidden}#sbx-coach.sbx-co-tall .sbx-co-f .sbx-co-no{display:none!important}
+#sbx-coach.sbx-co-sm .sbx-co-f{justify-content:flex-end;gap:3px}#sbx-coach.sbx-co-sm .sbx-co-f b{display:none}#sbx-coach.sbx-co-sm .sbx-co-f button{padding:4px 7px!important}#sbx-coach.sbx-co-tall .sbx-co-f .sbx-co-no{display:none!important}
 #sbx-coach.sbx-co-sm .sbx-co-b{font-size:12px;line-height:1.2;padding:5px 7px;margin:6px 6px 3px 0}
 #sbx-coach.sbx-co-tall{display:flex;flex-direction:column;height:auto;align-items:center}
 #sbx-coach.sbx-co-tall .sbx-co-b{order:-1;width:calc(100% - 8px);margin:4px;min-height:62px;max-height:none;padding:5px 6px}
