@@ -1,5 +1,5 @@
 {
-"version": "1.409.0",
+"version": "1.410.0",
 "files": [
 {
 "p": "PlayerOptimizer-III-README.txt",
@@ -98,8 +98,8 @@
 },
 {
 "p": "kit.js",
-"h": "e7ab1f454cca9930c5283df755b9d2905a8f11dd47fe5842f7236a579c22ba99",
-"s": 4031656
+"h": "f23f006fb94c44967ebb832ffd850b4e5b337b315a21587931041bb2fb6b3e30",
+"s": 4040465
 },
 {
 "p": "kokoro/README.md",
@@ -173,7 +173,7 @@
 },
 {
 "p": "manifest.json",
-"h": "a8a2e3e877797c55a976ca7d124d6fef46ec9516cb45ff48c8f350d1a6c81714",
+"h": "235e08f630ef8924e8180b0824c96ddbfe4d72b501730d13458747e88785a6fc",
 "s": 3787
 },
 {
