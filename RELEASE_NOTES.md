@@ -2,19 +2,22 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.388.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.388.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.388.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.388.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.388.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.388.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.388.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.388.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.51 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.56 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.72 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 25, 2026 (Club Kit 1.388.1: ⏩ speed buttons fixed)
+- ⏩ **Every speed button in the game player does its job again** (Club Kit 1.388.1). Watching a live game from the start, the speeds used to lock at 1× once the game finished airing. On slower computers 4×, 5× and 8× all came out the same; now 8× is 8×. At the live moment the kit tells you, under the game, why nothing speeds up. A faster speed on a finished game skips the 10-second first pitch wait. And the lit button is always the speed you are getting.
 - 📅 **SBSN Companion:** when SBSN runs on its new program guide, the Game tab lists today's shows and when they start, Eastern first. The guide isn't on yet, so nothing shows until then.
 - 🎅 **Christmas Santa links**: Slip can send a Santa Small card by link (smallball.club/cards/santa/). Anyone can open it, with or without the Club Kit, and claim the real Quick Train ticket once with their club number.
 - 🎄 The Season of Giving page now reads right after the Christmas collection closed. Tickets sent now show in the Prize Vault record.
