@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📅 **SBSN Companion:** when SBSN runs on its new program guide, the Game tab lists today's shows and when they start, Eastern first. The guide isn't on yet, so nothing shows until then.
 - 🎅 **Christmas Santa links**: Slip can send a Santa Small card by link (smallball.club/cards/santa/). Anyone can open it, with or without the Club Kit, and claim the real Quick Train ticket once with their club number.
 - 🎄 The Season of Giving page now reads right after the Christmas collection closed. Tickets sent now show in the Prize Vault record.
 - 🎆 Fireworks and a party popper for the big moments in the Derby, and a pirate ship, a dinosaur, a waterfall and palms around the mini putt holes.
