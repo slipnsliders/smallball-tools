@@ -62,7 +62,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.408.0";   // filled in by the build
+  const KIT_VERSION = "1.408.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -284,7 +284,7 @@ html.sbx-bigt .sbx-tbs .zh{font-size:.9em;letter-spacing:.03em}html.sbx-bigt .sb
 html.sbx-bigt .sbx-tbs .bn{font-size:.85em}html.sbx-bigt #sbx-tbl .lg button,html.sbx-bigt #sbx-tbl .lg .empty{font-size:.9em}html.sbx-bigt #sbx-tbl i.sk{font-size:.8em}html.sbx-bigt .sbx-tbs .empty{opacity:.8}
 html.sbx-bigt #sbx-tb .zh{font-size:12px}html.sbx-bigt #sbx-tb .z{font-size:max(1em,13px)}
 html.sbx-bigt #sbx-tb .sbx-stb-r{grid-template-columns:minmax(7em,2.5fr) repeat(7,minmax(2em,1fr)) minmax(2.6em,1fr)}html.sbx-bigt #sbx-tb .sbx-stb-r.sbx-stb-h{font-size:13px;grid-template-columns:minmax(8em,2.5fr) repeat(7,minmax(2.3em,1fr)) minmax(3em,1fr)}
-html.sbx-bigt #sbx-tb .sbx-stb-bd{scroll-snap-type:y mandatory;scroll-padding-top:20px}html.sbx-bigt #sbx-tb .sbx-stb-r[data-atman]{scroll-snap-align:start;scroll-margin-top:var(--stbav,0px)}html.sbx-bigt #sbx-tb .sbx-stb-r{line-height:21px}html.sbx-bigt #sbx-tb .sbx-stb-r[data-atman]{height:var(--stbr,22px)}html.sbx-bigt #sbx-tb .sbx-stm{gap:8px}html.sbx-bigt #sbx-tb .sbx-stm-l{gap:4px;justify-content:flex-start}html.sbx-bigt #sbx-tb .sbx-stm-h .pt{padding:2px 8px}html.sbx-bigt #sbx-tb .sbx-stm-s{padding:3px 0 4px}html.sbx-bigt #sbx-tb .sbx-stm-n{height:25px;line-height:1.04}html.sbx-bigt #sbx-tb .sbx-stm-v{margin-top:0}html.sbx-bigt #sbx-tb .sbx-stm-f{font-size:12px;line-height:14px;margin-bottom:10px}html.sbx-bigt #sbx-tb .sbx-stm-tp{position:sticky;top:2px;align-self:flex-start;width:102px;height:102px}@media (max-width:1500px){html.sbx-bigt #sbx-tb .sbx-stm-n{letter-spacing:-.5px}html.sbx-bigt #sbx-tb .sbx-stm-g{gap:3px}html.sbx-bigt #sbx-tb .sbx-stm-tp{width:92px;height:92px}html.sbx-bigt #sbx-tb .sbx-stm-tp b{font-size:32px}html.sbx-bigt #sbx-tb .sbx-stm-tp small{letter-spacing:0}}html.sbx-bigt #sbx-tb .sbx-stb-r.sbx-stb-h{line-height:20px}html.sbx-bigt #sbx-tb .sbx-stb-av~.sbx-stb-r{--stbav:22px}@supports not (-moz-appearance:none){html.sbx-bigt #sbx-tb .sbx-stb-bd{scrollbar-color:auto}}
+html.sbx-bigt #sbx-tb .sbx-stb-bd{scroll-snap-type:y mandatory;scroll-padding-top:20px}html.sbx-bigt #sbx-tb .sbx-stb-r[data-atman]{scroll-snap-align:start;scroll-margin-top:var(--stbav,0px)}html.sbx-bigt #sbx-tb .sbx-stb-r{line-height:21px}html.sbx-bigt #sbx-tb .sbx-stb-r[data-atman]{height:var(--stbr,22px)}html.sbx-bigt #sbx-tb .sbx-stm{gap:4px 8px;align-content:start}html.sbx-bigt #sbx-tb .sbx-stm-l{gap:4px;justify-content:flex-start}html.sbx-bigt #sbx-tb .sbx-stm-h .pt{padding:2px 8px}html.sbx-bigt #sbx-tb .sbx-stm-s{padding:3px 0 4px}html.sbx-bigt #sbx-tb .sbx-stm-v{margin-top:0}html.sbx-bigt #sbx-tb .sbx-stm-f{font-size:12px;line-height:14px}html.sbx-bigt #sbx-tb .sbx-stm-tp{width:86px;height:86px}html.sbx-bigt #sbx-tb .sbx-stm-tp b{font-size:32px}html.sbx-bigt #sbx-tb .sbx-stm-tp small{letter-spacing:0}@media (max-width:1300px){html.sbx-bigt #sbx-tb .sbx-stm-tp{width:70px;height:70px}html.sbx-bigt #sbx-tb .sbx-stm-tp::before{inset:7px}html.sbx-bigt #sbx-tb .sbx-stm-tp b{font-size:26px}html.sbx-bigt #sbx-tb .sbx-stb-tab{font-size:13px;padding:.3em .6em}}html.sbx-bigt #sbx-tb .sbx-stb-r.sbx-stb-h{line-height:20px}html.sbx-bigt #sbx-tb .sbx-stb-av~.sbx-stb-r{--stbav:22px}@supports not (-moz-appearance:none){html.sbx-bigt #sbx-tb .sbx-stb-bd{scrollbar-color:auto}}
 html.sbx-bigt #sbx-stpplu h4,html.sbx-bigt #sbx-stppctl h4,html.sbx-bigt #sbx-stpplu .sbx-stpp-in h4,html.sbx-bigt #sbx-stppctl .sbx-stpp-in h4{font-size:13px;letter-spacing:.03em}html.sbx-bigt #sbx-stpplu .sbx-stpp-in .sbx-lu-c{font-size:14px}html.sbx-bigt #sbx-stpplu .sbx-stpp-in .sbx-lu-c .sbx-lu-p{font-size:12px}
 html.sbx-bigt #sbx-dtk.dock:not(.stk) .body{overflow-x:hidden}@media (max-width:1500px){html.sbx-bigt #sbx-dtl.dock:not(.stk) .body{padding:5px 2px 5px 4px}html.sbx-bigt #sbx-dtl.dock:not(.stk) .mrow[data-dtpick]{padding:5px 4px 6px!important}html.sbx-bigt #sbx-dtl.dock:not(.stk) .mrow[data-dtpick] .nm{font-size:14px;letter-spacing:-.4px}html.sbx-bigt #sbx-dtk.dock:not(.stk) .kf button{font-size:12px!important;padding-left:6px!important;padding-right:6px!important}html.sbx-bigt #sbx-dtk.dock:not(.stk) .kdm{gap:5px}html.sbx-bigt #sbx-dtk.dock:not(.stk) .kdm>span{font-size:12px}html.sbx-bigt #sbx-dtk.dock:not(.stk) .kh .wl{display:none}}
 html.sbx-bigt{--sbx-fs-1:12px}:where(html.sbx-bigt [id^="sbx-"]:not(#sbx-dsb)) small{font-size:max(12px,.833em)}html.sbx-bigt main .gp-fix table.sbx-fxt .sbx-fxw-k{width:70px}
@@ -4217,6 +4217,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.408.1", d: "Dec 26", k: "fix", items: ["🏷️ <b>The Standard Trainer's Man card fits.</b> Skill names and numbers stay inside their boxes on every screen size, gains like +11 too. A player sent this one in.", "📋 The training plan line under the boxes isn't cut off any more, and 🏏 On deck and 😴 Rest area fit their buttons on the little field."] },
     { v: "1.408.0", d: "Dec 26", k: "small", sw: ["chal"], items: ["🌍 <b>Challenges and Achievements is on the Leagues page.</b> A purple button takes you there, whichever Leagues page you use. Before, only the 2005 page had it.", "🏁 <b>The Around the World leaderboard is out front.</b> See the top clubs and where yours sit, right on the Leagues page. The full list has its own Leaderboard tab.", "🧳 <b>Visited countries.</b> Play a club from a country and you've visited it, win or lose. Win and you've beaten it. A fair fight turns it gold. Your map and the leaderboard show all three."] },
     { v: "1.407.1", d: "Dec 26", k: "fix", items: ["📡 <b>SmallCast keeps up for the whole game.</b> Its play by play used to stop around the 2nd or 3rd inning, and the box score's last plays and the Radio's calls stopped with it. Now they run to the last out."] },
     { v: "1.407.0", d: "Dec 26", k: "small", sw: ["cstory"], items: ["📖 <b>Our story: say who your club is.</b> On your own club's page, press <b>📖 Write our story</b> beside its name. Add a team quote, where the name comes from and who you are as a club. Once a mod says OK, everybody with the Club Kit sees the quote under your name and can open the story. Look for 📖 Our story on other clubs' pages too."] },
@@ -13336,7 +13337,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   const AT_TB = "sbx-at-tb";
   const tbOpen = () => { try { return localStorage.getItem(AT_TB) !== "0"; } catch (_) { return true; } };
   const tbActive = () => on("tboard") && tbOpen();
-  const TB_FIELD = { CF: [380, 46], LF: [160, 100], RF: [600, 100], SS: [282, 156], "2B": [478, 156], P: [380, 212], "3B": [200, 238], "1B": [560, 238], C: [482, 302], BOX: [90, 300], REST: [670, 300] };
+  const TB_FIELD = { CF: [380, 46], LF: [160, 100], RF: [600, 100], SS: [282, 156], "2B": [478, 156], P: [380, 212], "3B": [200, 238], "1B": [560, 238], C: [482, 302], BOX: [102, 300], REST: [658, 300] };
   function tbCss() {
     if (document.getElementById("sbx-tb-css")) return;
     const s = document.createElement("style"); s.id = "sbx-tb-css";
@@ -13556,7 +13557,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       }
       const at = {}; roster.forEach((p) => { if (p.position) at[p.position] = p; });
       const nm = selP ? atShort(tidyNm(selP.name)) : "him";
-      const spot = (k) => { const [x, y] = TB_FIELD[k], deck = k === "BOX", rest = k === "REST", who = at[k], w = deck || rest ? 150 : 104;
+      const spot = (k) => { const [x, y] = TB_FIELD[k], deck = k === "BOX", rest = k === "REST", who = at[k], w = deck || rest ? 200 : 104;
         const lab = deck ? "🏏 On deck" : rest ? "😴 Rest area" : k === "P" ? "⚾ P" : k, sub = deck ? "bats next" : rest ? "sit him out" : who ? atShort(tidyNm(who.name)) : "open";
         const tt = selP ? (selP.position === k ? nm + " is here" : "Send " + nm + " to " + lab + (who && !deck && !rest ? " (swaps with " + atShort(tidyNm(who.name)) + ")" : "")) : "Pick a man first";
         return '<g class="sp' + (deck ? " deck" : rest ? " rest" : "") + (selP && selP.position === k ? " here" : "") + '" data-rsend="' + k + '"><title>' + esc(tt) + '</title><rect x="' + (x - w / 2) + '" y="' + (y - 27) + '" width="' + w + '" height="54" rx="10"/>' +
@@ -13568,7 +13569,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         '<path d="M380 330 L28 70 M380 330 L732 70" stroke="#f1efe8" stroke-width="3" opacity=".9"/>' +
         '<rect x="373" y="181" width="14" height="14" fill="#f1efe8" transform="rotate(45 380 188)"/><rect x="303" y="237" width="14" height="14" fill="#f1efe8" transform="rotate(45 310 244)"/><rect x="443" y="237" width="14" height="14" fill="#f1efe8" transform="rotate(45 450 244)"/>' +
         '<path d="M372 312 L388 312 L388 320 L380 326 L372 320 Z" fill="#f1efe8"/>' +
-        ["CF", "LF", "RF", "SS", "2B", "P", "3B", "1B", "C", "BOX", "REST"].map(spot).join("") + "</svg>" + '<div style="font-size:13px;opacity:.85;text-align:center;margin-top:2px">👆👆 Double-tap a spot to send him running</div>' + "</div>";
+        ["CF", "LF", "RF", "SS", "2B", "P", "3B", "1B", "C", "BOX", "REST"].map(spot).join("") + "</svg>" + '<div style="font-size:13px;opacity:.85;text-align:center;margin-top:2px;white-space:nowrap">👆👆 Double-tap and he runs</div>' + "</div>";
       const A = '<div class="az"><div class="zh">🧰 Trainer’s Assistant <button type="button" data-tb="hide" title="Hide the Trainer Board (show the scoreboard)" style="all:unset;cursor:pointer;color:#94a3b8">▴</button></div>' +
         '<div class="st">Since <b>' + new Date(S.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + "</b> · <b>" + spent + "</b> TP · <b>+" + gains + "</b> skill</div>" +
         (on("tplan") ? '<button type="button" class="b fin" data-tb="fin" title="See what this session did, then sort out your lineup">✅ Finish training</button>' : "") +
@@ -13606,7 +13607,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const st = document.createElement("style"); st.id = "sbx-stb-css";
     st.textContent = `#sbx-tb .sbx-stb, #sbx-tb .sbx-stb-tb, #sbx-tb .sbx-stb-tb *, #sbx-tb .sbx-stb-r, #sbx-tb .sbx-stb-r *, #sbx-tb .sbx-stb-none { box-sizing: border-box; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-transform: none; letter-spacing: 0; box-shadow: none; text-shadow: none; }
 #sbx-tb .sbx-stb { display: flex; flex-direction: column; gap: .3em; min-width: 0; min-height: 0; overflow: hidden; background: linear-gradient(#0c1018, #05070b); border-radius: .6em; box-shadow: inset 0 0 0 1px #2a3242; padding: .35em .5em; font: 600 .95em/1.25 system-ui, "Segoe UI", sans-serif; color: #e8ecf3; }
-html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55fr 1fr; }
+html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minmax(0, 1fr) clamp(206px, 29%, 380px); }
 #sbx-tb .sbx-stb-tb { display: flex; gap: .3em; align-items: center; flex-wrap: wrap; }
 #sbx-tb .sbx-stb-tab { padding: .15em .6em; border-radius: .8em; background: #1b2230; font-weight: 700; font-size: .92em; color: #aeb8ca; cursor: pointer; white-space: nowrap; }
 #sbx-tb .sbx-stb-tab.sbx-on { background: #2b6be0; color: #fff; }
@@ -13636,22 +13637,23 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
 #sbx-tb .sbx-stb-mm { position: absolute; left: 45%; bottom: 5px; transform: translateX(-50%); z-index: 3; font: 800 12px/1 system-ui, sans-serif; color: #1b1300; background: #ffd27a; padding: 4px 12px; border-radius: 999px; box-shadow: 0 2px 8px #000c; cursor: pointer; white-space: nowrap; }
 #sbx-tb .sbx-stb-mm[hidden] { display: none; }
 #sbx-tb .sbx-stm, #sbx-tb .sbx-stm * { box-sizing: border-box; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-transform: none; letter-spacing: 0; box-shadow: none; text-shadow: none; }
-#sbx-tb .sbx-stm { display: flex; gap: 10px; align-items: stretch; min-height: 100%; color: #e7ebf5; font: 600 13px/1.25 system-ui, "Segoe UI", sans-serif; }
-#sbx-tb .sbx-stm-l { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 7px; }
+#sbx-tb .sbx-stm { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px 10px; align-content: center; align-items: center; color: #e7ebf5; font: 600 13px/1.25 system-ui, "Segoe UI", sans-serif; }
+#sbx-tb .sbx-stm-l { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 7px; }
 #sbx-tb .sbx-stm-h { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 17px; line-height: 1; }
 #sbx-tb .sbx-stm-h small { font-weight: 700; font-size: 12px; color: #9fb0c8; }
 #sbx-tb .sbx-stm-h .pt { margin-left: auto; font-weight: 700; font-size: 11px; background: #22304d; color: #cbd5e1; padding: 3px 7px; border-radius: 999px; cursor: pointer; }
 #sbx-tb .sbx-stm-h .pt.on { background: #1d4ed8; color: #fff; }
-#sbx-tb .sbx-stm-g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+#sbx-tb .sbx-stm-g { container-type: inline-size; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
 #sbx-tb .sbx-stm-s { --c: #cbd5e1; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 14%, #0b1222), #0b1222); border: 1.5px solid color-mix(in srgb, var(--c) 70%, #0b1222); border-top: 4px solid var(--c); border-radius: 8px; padding: 6px 1px 9px; text-align: center; }
 #sbx-tb .sbx-stm-s.sbx-stm-pl { box-shadow: 0 0 0 1.5px #ffd27a; }
-#sbx-tb .sbx-stm-n { font-weight: 800; font-size: 9.5px; line-height: 1.1; color: #fff; height: 2.2em; display: flex; align-items: center; justify-content: center; overflow: hidden; text-transform: uppercase; }
+#sbx-tb .sbx-stm-n { font-weight: 700; font-size: clamp(9px, calc(((100cqw - 18px) / 7 - 5px) / 4.35), 14px); letter-spacing: -.3px; line-height: 1.04; color: #fff; height: 25px; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
 #sbx-tb .sbx-stm-v { margin-top: 3px; display: flex; justify-content: center; align-items: baseline; gap: 1px; }
-#sbx-tb .sbx-stm-v b { font-weight: 800; font-size: 28px; line-height: 1; color: color-mix(in srgb, var(--c) 80%, #fff); text-shadow: 0 1px 2px #000a; font-variant-numeric: tabular-nums; }
+#sbx-tb .sbx-stm-v { height: 28px; align-items: center; } #sbx-tb .sbx-stm-v b { font-weight: 800; font-size: clamp(12px, calc(((100cqw - 18px) / 7 - 6px - var(--g, 0) * 7.4px + var(--d, 2) * 1px) / (var(--d, 2) * .65)), 28px); letter-spacing: -1px; line-height: 1; color: color-mix(in srgb, var(--c) 80%, #fff); text-shadow: 0 1px 2px #000a; font-variant-numeric: tabular-nums; }
 #sbx-tb .sbx-stm-v em { font-style: normal; font-weight: 800; font-size: 12px; line-height: 1; color: #4ade80; text-shadow: 0 1px 2px #000; white-space: nowrap; }
 #sbx-tb .sbx-stm-f { font-size: 12.5px; color: #9fb0c8; } #sbx-tb .sbx-stm-f b { color: #fde68a; }
-#sbx-tb .sbx-stm-l > .sbx-cbg, #sbx-tb .sbx-stm-l > .sbx-bat, #sbx-tb .sbx-stm-l > .nx, #sbx-tb .sbx-stm-l > .tip { font-size: 12px; color: #cbd5e1; margin: 0; }
-#sbx-tb .sbx-stm-tp { flex: none; align-self: center; width: 104px; height: 104px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(#3fbf5a calc(var(--p) * 1%), #22304d 0); position: relative; }
+#sbx-tb .sbx-stm-b { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; min-width: 0; }
+#sbx-tb .sbx-stm-b > .sbx-cbg, #sbx-tb .sbx-stm-b > .sbx-bat, #sbx-tb .sbx-stm-b > .nx, #sbx-tb .sbx-stm-b > .tip { font-size: 12px; color: #cbd5e1; margin: 0; }
+#sbx-tb .sbx-stm-tp { width: 104px; height: 104px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(#3fbf5a calc(var(--p) * 1%), #22304d 0); position: relative; }
 #sbx-tb .sbx-stm-tp::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: #0b1222; }
 #sbx-tb .sbx-stm-tp > div { position: relative; text-align: center; }
 #sbx-tb .sbx-stm-tp b { display: block; font-weight: 800; font-size: 40px; line-height: 1; color: #fff; }
@@ -13664,10 +13666,9 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     const tp = Math.round(+selP.tp || 0), sp = Math.max(0, Math.round(b.tp - (+selP.tp || 0)));
     let gsum = 0;
     const tiles = SKL.map(([k, key, nm], i) => { const v = Math.round(+selP[key] || 0), g = Math.max(0, v - Math.round(+b.s[i] || 0)); gsum += g;
-      return '<div class="sbx-stm-s' + (f.includes(k) ? " sbx-stm-pl" : "") + '" style="--c:' + dtKcol(v) + '" title="' + esc(nm) + " " + v + (g ? " (+" + g + " this session)" : "") + (f.includes(k) ? " · in his plan" : "") + '"><div class="sbx-stm-n">' + (f.includes(k) ? "🎯 " : "") + esc(nm).replace(/^Bat /, "Bat<br>") + '</div><div class="sbx-stm-v"><b>' + v + "</b>" + (g ? "<em>+" + g + "</em>" : "") + "</div></div>"; }).join("");
+      return '<div class="sbx-stm-s' + (f.includes(k) ? " sbx-stm-pl" : "") + '" style="--c:' + dtKcol(v) + '" title="' + esc(nm) + " " + v + (g ? " (+" + g + " this session)" : "") + (f.includes(k) ? " · in his plan" : "") + '"><div class="sbx-stm-n">' + esc(nm).replace(/^Bat /, "Bat<br>") + '</div><div class="sbx-stm-v" style="--d:' + String(v).length + ";--g:" + (g ? String(g).length + 1 : 0) + '"><b>' + v + "</b>" + (g ? "<em>+" + g + "</em>" : "") + "</div></div>"; }).join("");
     const pct = Math.max(0, Math.min(100, tp));
-    return '<div class="sbx-stm"><div class="sbx-stm-l"><div class="sbx-stm-h">' + esc(tidyNm(selP.name)) + "<small>" + esc(selP.position || "bench") + "</small>" + ptb + '</div><div class="sbx-stm-g">' + tiles + '</div><div class="sbx-stm-f">This session: ' + (gsum ? "<b>+" + gsum + " skill</b>" : "no gains yet") + " · " + (sp ? sp + " TP spent" : "no TP spent") + "</div>" + G + tail +
-      '</div><div class="sbx-stm-tp" style="--p:' + pct + '" title="' + tp + ' TP left"><div><b>' + tp + "</b><small>TP LEFT</small></div></div></div>";
+    return '<div class="sbx-stm"><div class="sbx-stm-l"><div class="sbx-stm-h">' + esc(tidyNm(selP.name)) + "<small>" + esc(selP.position || "bench") + "</small>" + ptb + '</div><div class="sbx-stm-g">' + tiles + '</div></div><div class="sbx-stm-tp" style="--p:' + pct + '" title="' + tp + ' TP left"><div><b>' + tp + '</b><small>TP left</small></div></div><div class="sbx-stm-b"><div class="sbx-stm-f">This session: ' + (gsum ? "<b>+" + gsum + " skill</b>" : "no gains yet") + " · " + (sp ? sp + " TP spent" : "no TP spent") + "</div>" + G + tail + "</div></div>";
   }
   // 📊 Team average on the Skill board (Slip, Dec 23: "ST needs team averages too"): same sums as the DT scoreboard's row (dsbAvg in
   // trainer-bridge.js). Pitching counts only the club's pitchers when the kit knows them; the weakest other skill is underlined.
