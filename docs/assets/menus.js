@@ -16,7 +16,7 @@
   var OWN = {
     'play/': ['hill/', 'fantasy/', 'league/', 'tournaments/', 't/', 'tournament-kit/', 'vault/', 'playoff/', 'brawl/', 'hold-the-hill/', 'fun/', 'hit/', 'derby/', 'signup/', 'forum/', 'featured/', 'guides/hill.html', 'guides/tournaments.html'],
     'live/': ['sbsn', 'booth/', 'hottakes/', 'tonight/', 'broadcast-kit/', 'guides/sbsn.html'],
-    'stats/': ['realstats/', 'records/', 'history/', 'honor/', 'owners/', 'sky/', 'archive/'],
+    'stats/': ['realstats/', 'records/', 'history/', 'challenges/', 'honor/', 'owners/', 'sky/', 'archive/'],
     'forums/': ['clans/', 'cards/', 'rips/', 'grab/', 'lore/', 'inbox/', 'guides/clans.html', 'guides/community.html'],
     'club-kit/': ['update/', 'skins/', 'logos/', 'alerts/', 'app/', 'look/', 'guides/', 'privacy/']
   };
@@ -79,6 +79,7 @@
       ['📖', 'Record Book', 'Pro League history by hogziller', 'records/'],
       ['🧬', 'Team History', 'Who owned your club before you', 'history/'],
       ['🎖️', 'Honor List', 'Honor and SBPR for every club', 'honor/'],
+      ['🌍', 'Around the World', 'Who has beaten clubs from the most countries', 'challenges/'],
       ['👥', 'Active Owners', 'Every active owner + SmallBall Health', 'owners/'],
       ['🌤', 'Diamond in the Sky', 'Where rookied men play on', 'sky/']]]] },
     'forums/': { label: 'Community', groups: [
