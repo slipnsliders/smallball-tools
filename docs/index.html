@@ -43,21 +43,23 @@
 @media(max-width:980px){.dr-g{grid-template-columns:repeat(2,minmax(0,1fr))}.dr:first-child{grid-column:1/-1}}
 @media(max-width:640px){.rot{padding:6px 36px 6px 12px;min-height:0;font-size:14px;gap:8px}.rot-s{flex-wrap:nowrap}.rot-s>span,.rot-d{display:none}.rot-s>b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rot-s a.go{margin-left:0;padding:5px 11px;font-size:13px}.ln-r b{font-size:17px}}
 .ln-r[hidden]{display:none}
-/* 🌙 The night ballpark on top (Benton, Dec 26): lights on while a SmallBall game is live, off when none is. The two pictures line up exactly. */
-.nb{position:relative;isolation:isolate;display:grid;align-content:space-between;justify-items:center;gap:16px;min-height:clamp(470px,58vh,640px);margin-top:12px;padding:clamp(20px,3vw,34px) 18px clamp(20px,3vw,30px);text-align:center;overflow:hidden;box-sizing:border-box}
-.nb-pic{position:absolute;inset:0;z-index:-1;max-width:1800px;margin:0 auto}
-.nb-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
-.nb-pic .nb-on{opacity:0;transition:opacity 1.8s ease}.nb.lit .nb-on{opacity:1}
-.nb-pic::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,27,51,.35),rgba(14,27,51,0) 45%,rgba(14,27,51,0) 72%,#0e1b33)}
-@media(min-width:1800px){.nb-pic{-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}}
-.nb h1{font-size:clamp(30px,3.9vw,54px);line-height:1.06;text-shadow:0 3px 14px rgba(0,0,0,.75)}.nb h1 span{display:block}
-.nb .wel{margin:0 0 10px;text-shadow:0 2px 8px rgba(0,0,0,.8)}.nb .wel b{text-shadow:none}
-.nb-b{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:14px;width:100%}.nb-b .row{justify-content:center}
-.nb .btn:not(.main){background:rgba(9,18,36,.82)}.nb .btn:not(.main):hover{background:#15264a}
-.nb-s{display:inline-flex;align-items:center;gap:9px;max-width:100%;padding:8px 15px;border-radius:999px;background:rgba(9,18,36,.86);color:#f4ebd9;font:700 15px/1.25 Barlow,system-ui,sans-serif;text-decoration:none}.nb-s:hover{background:#15264a}
-.nb-s span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nb-s i{flex:none;width:10px;height:10px;border-radius:50%;background:#aab5cd}.nb.lit .nb-s i{background:#ff3048;box-shadow:0 0 0 3px rgba(255,48,72,.25)}
-@media(max-width:640px){.nb{min-height:530px;padding-inline:12px}.nb .wel{font-size:15px}.nb-pic{top:84px}.nb-pic::after{background:linear-gradient(180deg,#0e1b33,rgba(14,27,51,0) 22%,rgba(14,27,51,0) 72%,#0e1b33)}}
-@media(prefers-reduced-motion:reduce){.nb-pic .nb-on{transition:none}}
+/* 🏟 The ballpark on top (Benton, Dec 26): daylight by day, lights on by night (your own clock), and the Live now board is its scoreboard.
+   The picture hangs on the board: --s = its scale, and the outfield fence (355px down the 1344x756 picture) sits --up above the board's foot. */
+.nb{--s:1.55;--up:0px;--top:#0f182a;position:relative;isolation:isolate;margin-top:12px;padding:22px 18px 150px;text-align:center;overflow:hidden;background:var(--top)}
+.nb.day{--top:#51a8e7}
+.nb-f{position:relative;width:min(520px,100%);margin:26px auto 0}
+.nb-pic{position:absolute;z-index:-1;left:50%;top:calc(100% - var(--up) - 355px*var(--s));width:calc(1344px*var(--s));height:calc(756px*var(--s));margin-left:calc(-672px*var(--s));background:url(assets/home/ballpark-lights-on-wide.webp) 0 0/100% 100% no-repeat}
+.nb.day .nb-pic{background-image:url(assets/home/ballpark-day-wide.webp)}
+.nb::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;z-index:-1;background:linear-gradient(180deg,rgba(14,27,51,0),#0e1b33)}
+@media(min-width:2083px){.nb{--s:1.95}}@media(min-width:2620px){.nb-pic{-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}}
+.nb h1{font-size:clamp(30px,3.5vw,48px);line-height:1.06;text-shadow:0 3px 14px rgba(0,0,0,.75)}.nb h1 span{display:block}
+.nb .wel{margin:0 0 8px;text-shadow:0 2px 8px rgba(0,0,0,.8)}.nb .wel b{text-shadow:none}
+.nb.day h1{color:#0e1b33;text-shadow:0 2px 0 rgba(244,235,217,.55)}.nb.day .wel{color:#0e1b33;text-shadow:none}
+.nb .row{justify-content:center;margin-top:16px}.nb .btn:not(.main){background:rgba(9,18,36,.86);color:#f4ebd9}.nb .btn:not(.main):hover{background:#15264a}
+.nb .ln{text-align:left;background:#14402e;border:5px solid #f4ebd9;border-radius:8px;box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.hero-t{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px clamp(24px,4.5vw,64px)}.hero-t p{margin:0}
+@media(max-width:820px){.hero-t{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.nb{--s:.82;--up:250px;padding:20px 12px 78px}.nb .wel{font-size:15px}.nb-f{margin-top:52px}}
 </style>
 <script src="assets/sbsn-live.js?v=5" defer></script><link rel="stylesheet" href="assets/one-style.css?v=1">
 <script src="assets/party-live.js?v=4" defer></script>
@@ -71,17 +73,11 @@
 <script>try { if (localStorage.getItem('sbctl')) { document.getElementById('ctl').hidden = false; var ctlN = Number(localStorage.getItem('sbctl-n')) || 0; document.getElementById('ctl-n').textContent = (ctlN ? ctlN + ' need you ' : 'Open ') + '›'; } } catch (e) { }   // 🎛 only in a browser signed in to control/ (Benton's)</script>
 <main>
 <section class="nb" id="nb" aria-label="Welcome">
-<div class="nb-pic" aria-hidden="true"><img src="assets/home/ballpark-lights-off-wide.webp" width="1344" height="756" alt="" fetchpriority="high"><img class="nb-on" data-src="assets/home/ballpark-lights-on-wide.webp" width="1344" height="756" alt=""></div>
-<div><p class="wel">Welcome to the <b>UNOFFICIAL</b> SmallBall fan site</p>
-<h1>Come for the Club Kit. <span>Stay for the rest.</span></h1></div>
-<div class="nb-b"><div class="row"><a class="btn main" href="https://chromewebstore.google.com/detail/smallball-club-kit/fkhbfckgfhmlakmdmciohkggjiibijee" rel="noopener">Add to Chrome</a><a class="btn" href="guides/club-kit.html">Other browsers and phones</a></div>
-<a class="nb-s" href="live/"><i></i><span id="nb-t">See what's on</span></a></div>
-</section>
-<section class="hero"><div class="wrap hero-g">
-<div>
-<p class="lede">SmallBall the way you remember it, plus everything the community runs around it: ladders, leagues, tournaments, a TV network and the record books. <b>We are not SmallBall.</b> All of this is <b>fan-made and fan-run, to help support the game</b>.</p>
-<p class="fine"><span id="kit-ver">Free</span> for Chrome, Edge, Brave and Opera from the Chrome Web Store, and for Firefox from <a href="https://addons.mozilla.org/firefox/addon/smallball-club-kit/" rel="noopener">Firefox Add-ons</a>. Phones: <a href="guides/club-kit.html">install guide</a>. On the old download version? <a href="guides/store.html">Move over</a>.</p>
-</div>
+<script>/* 6 AM to 6 PM on your clock = daylight */ (function () { var nb = document.getElementById('nb'); function sun() { var h = new Date().getHours(); nb.classList.toggle('day', h >= 6 && h < 18); } sun(); setInterval(sun, 60000); })();</script>
+<p class="wel">Welcome to the <b>UNOFFICIAL</b> SmallBall fan site</p>
+<h1>Come for the Club Kit. <span>Stay for the rest.</span></h1>
+<div class="row"><a class="btn main" href="https://chromewebstore.google.com/detail/smallball-club-kit/fkhbfckgfhmlakmdmciohkggjiibijee" rel="noopener">Add to Chrome</a><a class="btn" href="guides/club-kit.html">Other browsers and phones</a></div>
+<div class="nb-f"><div class="nb-pic" aria-hidden="true"></div>
 <div class="ln" role="group" aria-label="Live now around SmallBall">
 <div class="ln-top"><span>Live now</span><span id="ln-clock"></span></div>
 <a class="ln-r hot" href="cards/open/#mine" data-party-on hidden><span class="ic">🎄</span><span class="tx"><b><span class="k">Christmas Rip Party · </span><span class="now">5 free packs</span></b><small class="nx">Real SmallBall tickets are hidden in some of them</small></span><span class="tag" data-tag="live">LIVE</span></a>
@@ -92,6 +88,11 @@
 <a class="ln-r" id="sb-bat" href="realstats/"><span class="ic">📊</span><span class="tx"><b><span class="k">Today's top bat · </span><span class="now">SmallBall Real Stats</span></b><small class="nx">Every good-match game since Season 485</small></span><span class="tag val" id="sb-bat-v"></span></a>
 <span id="bd-season" hidden></span><span class="lamp" id="bd-lamp" hidden><i></i><span></span></span>
 </div>
+</div>
+</section>
+<section class="hero"><div class="wrap hero-t">
+<p class="lede">SmallBall the way you remember it, plus everything the community runs around it: ladders, leagues, tournaments, a TV network and the record books. <b>We are not SmallBall.</b> All of this is <b>fan-made and fan-run, to help support the game</b>.</p>
+<p class="fine"><span id="kit-ver">Free</span> for Chrome, Edge, Brave and Opera from the Chrome Web Store, and for Firefox from <a href="https://addons.mozilla.org/firefox/addon/smallball-club-kit/" rel="noopener">Firefox Add-ons</a>. Phones: <a href="guides/club-kit.html">install guide</a>. On the old download version? <a href="guides/store.html">Move over</a>.</p>
 </div></section>
 
 <section class="doors" aria-label="Where to go"><div class="wrap"><div class="dr-g">
@@ -224,29 +225,16 @@ SmallBall.Club is fan-made by Slip (slipnsliders) with Lithodora and the SmallBa
   }
   if (lamp && window.MutationObserver) new MutationObserver(lampSync).observe(lamp, { attributes: true, attributeFilter: ['class'] });
   doors();
-  /* 🌙 The ballpark's lights: on while a SmallBall game is live. On Air's feed knows the game on SBSN and the other live games;
-     when On Air is off, the Community Channel's pick says. Nothing readable = lights stay as they are (off at first). Names only, never a score. */
-  var nb = document.getElementById('nb'), nbOn = nb.querySelector('.nb-on'), nbT = document.getElementById('nb-t');
-  function lights(on, words) {
-    nbT.textContent = words;
-    if (!on) { nb.classList.remove('lit'); return; }
-    if (nbOn.src) { nb.classList.add('lit'); return; }
-    nbOn.onload = function () { nb.classList.add('lit'); }; nbOn.src = nbOn.getAttribute('data-src');
-  }
-  function names(g) { return g && g.away && g.home ? g.away + ' at ' + g.home : ''; }
-  function feed(u) { return fetch(u, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
+  /* 📺 The SBSN line names the game that's really live, from On Air's own feed. Names only, never a score. No feed = the line stays as it was. */
+  var sb = document.getElementById('sb-sbsn'), was = null;
   function look() {
     if (document.hidden) return;
-    feed('https://sbsn-live.bamafan425.workers.dev/state').then(function (d) {
-      var fresh = d && d.live === true && Date.now() - d.at < 5 * 60e3, g = fresh && d.game, ch = fresh && d.ch, air = !!(g && ch && ch.live && !g.over), ids = {};
-      if (air) ids[ch.id] = 1;
-      if (fresh) ((d.req && d.req.pick) || []).concat(d.pro || []).forEach(function (x) { if (x && x.live === true && !(ch && x.id === ch.id)) ids[x.id] = 1; });
-      var n = Object.keys(ids).length;
-      if (n) return lights(true, air && names(g) ? 'Live on SBSN: ' + names(g) : n + (n === 1 ? ' game' : ' games') + ' live right now');
-      return feed('https://smallball-bot.bamafan425.workers.dev/channel').then(function (c) {
-        var p = c && c.pick, on = !!(p && p.live && p.until > c.now);
-        lights(on, on ? (names(p) ? 'Live now: ' + names(p) : 'A game is live right now') : 'No live game right now. See what\'s on');
-      });
+    fetch('https://sbsn-live.bamafan425.workers.dev/state', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+      var g = d && d.game, on = !!(d && d.live === true && Date.now() - d.at < 5 * 60e3 && d.ch && d.ch.live && g && g.away && g.home && !g.over);
+      if (on) {
+        if (!was) was = [sb.querySelector('.now').textContent, sb.querySelector('.nx').textContent, sb.classList.contains('hot')];
+        txt('sb-sbsn', '.now', g.away + ' at ' + g.home); txt('sb-sbsn', '.nx', 'On the air now with Mack and Dewey'); sb.classList.add('hot');
+      } else if (was) { txt('sb-sbsn', '.now', was[0]); txt('sb-sbsn', '.nx', was[1]); sb.classList.toggle('hot', was[2]); was = null; }
     }).catch(function () { });
   }
   look(); setInterval(look, 60000); document.addEventListener('visibilitychange', look);
