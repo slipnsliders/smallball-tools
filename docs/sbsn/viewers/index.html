@@ -57,6 +57,10 @@ th{color:#9fb0d0;font-weight:500}
 .line span{flex:1}
 .line button{background:#2a3d66;border:0;color:#fff;border-radius:8px;padding:5px 10px;font-size:13px;flex:none}
 .ok{color:#7bd88f}
+.vb{display:grid;grid-template-columns:170px 1fr;gap:4px 12px;align-items:center;padding:8px 0;border-bottom:1px solid #22355c}
+.vb:last-child{border-bottom:0}.vb .n b{display:block;color:#fff;font-weight:600}.vb .n span{font-size:13px;color:#9fb0d0}
+.vb .r{display:flex;align-items:center;gap:8px;font-size:14px;margin:3px 0}.vb .r i{display:block;height:14px;border-radius:0 4px 4px 0;min-width:2px;flex:none}.vb .r .muted{white-space:nowrap}
+@media(max-width:560px){.vb{grid-template-columns:1fr}}
 details summary{cursor:pointer;color:#ffd166;font-size:14px;margin-top:8px}
 </style><link rel="stylesheet" href="../../assets/one-style.css?v=1">
 </head><body>
@@ -79,6 +83,12 @@ details summary{cursor:pointer;color:#ffd166;font-size:14px;margin-top:8px}
     <div class="legend"><span><i class="sw c1"></i>📺 Community Channel peak</span><span><i class="sw c2"></i>🟣 Twitch peak</span></div>
     <div class="chart" id="c2"></div>
     <details><summary>Show as a table</summary><div class="tblwrap" id="t2"></div></details>
+  </section>
+
+  <section class="q"><h2>🕐 By time of day <span class="muted">average crowd, last 4 weeks</span></h2>
+    <div class="legend"><span><i class="sw c1"></i>📺 Community Channel</span><span><i class="sw c2"></i>🟣 Twitch, while it was live</span></div>
+    <div id="c4"><div class="empty">Loading…</div></div>
+    <p class="muted" style="margin:8px 0 0">Eastern time. A part of the day needs at least an hour of counting before it shows a number.</p>
   </section>
 
   <section class="q"><h2>❤️ Twitch followers</h2><div class="chart" id="c3"></div></section>
@@ -192,6 +202,19 @@ details summary{cursor:pointer;color:#ffd166;font-size:14px;margin-top:8px}
     $('t2').innerHTML = '<table><tr><th>Day</th><th>📺 Peak</th><th>📺 Viewer-hours</th><th>🟣 Peak</th><th>🟣 Avg live</th><th>🟣 Hours live</th><th>❤️ Followers</th></tr>' + R.slice().reverse().map(function (d) { return '<tr><td>' + dayL(d.d) + '</td><td>' + d.cP + '</td><td>' + d.cH + '</td><td>' + d.tP + '</td><td>' + (d.tL ? d.tA : '–') + '</td><td>' + (d.tL ? Math.round(d.tL / 6) / 10 : '–') + '</td><td>' + (d.f == null ? '–' : d.f + (d.fN ? ' (+' + d.fN + ')' : '')) + '</td></tr>'; }).join('') + '</table>';
   }
 
+  // 🕐 The average crowd in each part of SBSN's day (its Eastern clock), from the 2-minute counts. Twitch counts only while it was live.
+  var DAYP = [[30, 'Overnight', '12:30 to 5 AM'], [300, 'Early morning', '5 to 7 AM'], [420, 'Morning', '7 to 10 AM'], [600, 'Late morning', '10 AM to noon'], [720, 'Midday', 'Noon to 3 PM'], [900, 'Afternoon', '3 to 7 PM'], [1140, 'SmallBall Tonight', '7 PM to 12:30 AM']];
+  var ETF = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' });
+  function etMin(ms) { var h = 0, m = 0; ETF.formatToParts(new Date(ms)).forEach(function (p) { if (p.type === 'hour') h = Number(p.value); if (p.type === 'minute') m = Number(p.value); }); return h * 60 + m; }
+  function drawParts(P) {
+    var A = DAYP.map(function () { return { c: 0, cn: 0, t: 0, tn: 0 }; });
+    P.forEach(function (p) { var m = etMin(p[0]), k = DAYP.length - 1; DAYP.forEach(function (d, i) { if (m >= d[0]) k = i; }); if (m < DAYP[0][0]) k = DAYP.length - 1; var a = A[k]; if (p[1] != null && p[1] >= 0) { a.c += p[1]; a.cn++; } if (p[2] != null && p[2] >= 0) { a.t += p[2]; a.tn++; } });
+    var mx = 0.1; A.forEach(function (a) { a.ca = a.cn >= 30 ? a.c / a.cn : null; a.ta = a.tn >= 30 ? a.t / a.tn : null; mx = Math.max(mx, a.ca || 0, a.ta || 0); });
+    function bar(v, c, none) { return '<div class="r">' + (v == null ? '<span class="muted">' + none + '</span>' : '<i style="width:' + Math.round(v / mx * 78) + '%;background:' + c + '"></i><b>' + (Math.round(v * 10) / 10) + '</b>') + '</div>'; }
+    $('c4').innerHTML = DAYP.map(function (d, i) { return '<div class="vb"><div class="n"><b>' + d[1] + '</b><span>' + d[2] + '</span></div><div>' + bar(A[i].ca, C1, 'Channel: not enough yet') + bar(A[i].ta, C2, 'Twitch: not live enough yet') + '</div></div>'; }).join('');
+  }
+  function loadParts() { fetch(API + '?d=1&h=672', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.ok && (j.pts || []).length) drawParts(j.pts); else throw 0; }).catch(function () { if (!$('c4').querySelector('.vb')) $('c4').innerHTML = '<div class="empty">Couldn\'t load this just now.</div>'; }); }
+
   // ❤️ followers: one line, goal dashed
   function drawFol() {
     var box = $('c3'), R = (DATA.days || []).filter(function (d) { return d.f != null; }), G = DATA.goals || {};
@@ -258,6 +281,7 @@ details summary{cursor:pointer;color:#ffd166;font-size:14px;margin-top:8px}
       .catch(function () { if (!DATA) { $('tiles').innerHTML = '<div class="tile"><div class="k">Couldn\'t reach the viewer counter just now. Try again in a minute.</div></div>'; $('gl').textContent = ''; } })
       .then(function () { busy = false; });
   }
+  loadParts(); setInterval(function () { if (!document.hidden) loadParts(); }, 1800000);
   load(); setInterval(function () { if (!document.hidden) load(); }, 120000);
   addEventListener('resize', function () { if (DATA) { drawLines(); drawDays(); drawFol(); } });
 })();
