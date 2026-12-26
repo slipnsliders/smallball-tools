@@ -39,6 +39,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🏁 The Around the World leaderboard is right on the Leagues page: the top clubs and where yours sit. The full list has its own Leaderboard tab, and leads smallball.club/challenges/.
 - 🧳 Visited countries. Play a club from a country and you've visited it, win or lose. Win and you've beaten it. The map and the leaderboard show both, and gold as before.
 
+## December 26, 2026 (Club Kit 1.407.1: SmallCast keeps up for the whole game)
+- 📡 **SmallCast's play by play runs to the last out.** It used to stop around the 2nd or 3rd inning, and the box score's last plays and the Radio's calls stopped with it. Fixed on the computer, phone and iPad.
+
 ## December 26, 2026 (Club Kit 1.407.0: Our story)
 - 📖 **Our story: say who your club is**. On your own club's page, press 📖 Write our story beside its name and add a team quote, where the name comes from and who you are as a club. A mod gives it an OK, then everybody with the Club Kit sees the quote under your name and can open the story. It also shows on the club's Team History page at smallball.club/history.
 

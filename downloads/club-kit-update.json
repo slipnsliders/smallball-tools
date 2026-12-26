@@ -98,8 +98,8 @@
 },
 {
 "p": "kit.js",
-"h": "759c2f4fa68a0fbb55e083fe13a33ccb2b7f1c6febe60174d3597e59935c0002",
-"s": 4036790
+"h": "a883cd5cdec6ce1c5300e37eee52d6558f054eed5b95dc76b32be45db9608ca6",
+"s": 4037058
 },
 {
 "p": "kokoro/README.md",
@@ -173,8 +173,13 @@
 },
 {
 "p": "manifest.json",
-"h": "530fe30d5712e352589b77f1ef5a7e24ff295865bf808e6c4e3bc7e41af94bcf",
-"s": 3773
+"h": "ece7f80d59c178a34472d416df6160dac44209d41838233c4733417314b67223",
+"s": 3787
+},
+{
+"p": "playlog.js",
+"h": "c3e1de22026cb47200faa00afbcd13963527638e97a036c621e6855ba1d06bd6",
+"s": 1631
 },
 {
 "p": "po3-content.js",

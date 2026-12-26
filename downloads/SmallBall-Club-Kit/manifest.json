@@ -31,7 +31,7 @@
     { "matches": ["https://play.smallball.com/training*"], "js": ["bigplayers.js", "uniforms.js"], "run_at": "document_start", "world": "MAIN", "all_frames": true },
     { "matches": ["https://play.smallball.com/training*"], "js": ["bobble.js"], "run_at": "document_start", "world": "MAIN", "all_frames": true },
     { "matches": ["https://play.smallball.com/training*"], "js": ["trainer-bridge.js"], "run_at": "document_idle", "world": "MAIN" },
-    { "matches": ["https://play.smallball.com/training*"], "js": ["gc-bridge.js"], "run_at": "document_start", "world": "MAIN", "all_frames": true },
+    { "matches": ["https://play.smallball.com/training*"], "js": ["gc-bridge.js", "playlog.js"], "run_at": "document_start", "world": "MAIN", "all_frames": true },
     { "matches": ["https://www.twitch.tv/*"], "js": ["twitch.js"], "run_at": "document_idle" }
   ]
 }
