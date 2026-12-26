@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>🃏 Cards on SBSN · On Air</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%83%8F%3C/text%3E%3C/svg%3E">
+<!-- The collector cards in SBSN On Air's side panel (private kit, bigpark.js: "Big Park"). It draws one card on a clear background,
+     the front and then sometimes the back; On Air draws everything around it. They talk in small messages:
+       On Air → here:  { sbxHost: 1, clubs: {a, h}, bat: {t, n} }  the two clubs and who's batting, every 2 seconds
+                       { sbxHost: 1, show, why, h, strip }          "a card, please": h = the panel's height, strip = the bet strip's
+                       { sbxHost: 1, go }                           it's on screen now
+       here → On Air:  { sbxOnAir: 1, t: "beat", have, ca, ch, big } still here; the clubs' colors; big = a 1 of 1 just pulled
+                       { sbxOnAir: 1, t: "on", seq, title, a, b, col, cheer }  the card is drawn: the words to put around it
+     Read-only: nothing is sent anywhere. Alone in a browser it shows a card every few seconds (a preview). -->
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@500;600&family=Bungee&family=Space+Grotesk:wght@500;700&family=Archivo:wdth,wght@100..125,800..900&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../card-view.css?v=11">
+<style>
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:transparent}
+.oa-w{position:absolute;left:0;top:0;width:565px;perspective:1400px}
+.oa-c{position:absolute;width:280px;height:402px;transform-origin:0 0}
+.oa-f{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.4,0,.2,1);filter:drop-shadow(0 0 16px rgba(255,226,122,.7))}
+.oa-f>div{position:absolute;inset:0;backface-visibility:hidden}.oa-f>.bk{transform:rotateY(180deg)}.oa-f.flip{transform:rotateY(180deg)}
+.oa-in{animation:oain .7s cubic-bezier(.2,1.3,.4,1) both}@keyframes oain{from{opacity:0;translate:0 60px;rotate:-7deg}}
+@media (prefers-reduced-motion: reduce){.oa-in{animation:none}.oa-f{transition:none}}
+</style>
+</head>
+<body>
+<div class="oa-w" id="w"></div>
+<script type="module">
+import { cardHtml, backHtml, fitBack, smoothIn, clubCol, SEASON, J } from "../card-view.mjs?v=17";
+import { ripFeed, tradeFeed, kindOf, isBig } from "../party/feed.mjs?v=17";
+import { fromSet } from "../want.mjs?v=5";
+const HOSTS = ["https://play.smallball.com"], W = document.getElementById("w"), inside = window.parent !== window, MIN = 60000;
+const say = (o) => { if (inside) for (const h of HOSTS) { try { window.parent.postMessage(Object.assign({ sbxOnAir: 1 }, o), h); } catch (_) {} } };
+// what has been on already: the same card stays off for two hours (this browser only; the page reloads with every game)
+const KEY = "sbx-onair-cards"; let seen = {}; try { seen = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (_) {}
+const id = (m) => [m.kind || "", m.id, m.mint || "", m.par || "", (m.club && m.club.t) || ""].join("|"), fresh = (m) => !(Date.now() - (seen[id(m)] || 0) < 120 * MIN);
+const mark = (m) => { seen[id(m)] = Date.now(); for (const k of Object.keys(seen)) if (Date.now() - seen[k] > 180 * MIN) delete seen[k]; try { localStorage.setItem(KEY, JSON.stringify(seen)); } catch (_) {} };
+let rips = null, trade = null, sets = [], clubs = { a: 0, h: 0 }, bat = null, turn = 0, up = null, started = Date.now();
+const packs = new Map(), cols = {};
+const pack = (t) => { if (!t) return null; if (!packs.has(t)) { packs.set(t, null); J(new URL(`../packs/${SEASON}/${t}.json`, import.meta.url).href).then((p) => packs.set(t, p && Array.isArray(p.men) ? p : null)).catch(() => {}); } return packs.get(t); };
+const color = (t, k) => { if (t) Promise.resolve(clubCol(t)).then((c) => { cols[k] = (c && c.f1) || ""; }).catch(() => {}); };
+async function load() { const [r, t] = await Promise.all([ripFeed().catch(() => null), tradeFeed().catch(() => null)]); if (r) rips = r; if (t) trade = t; beat(); }
+J(new URL("../sets.json", import.meta.url).href).then((o) => { sets = ((o && o.sets) || []).filter((s) => /^(legends|lore|booth)$/.test(s.id)).flatMap((s) => s.cards.map((c) => fromSet(c, s))); }).catch(() => {});
+
+const flat = (s) => String(s || "").replace(/[^\p{L}\p{N}]/gu, "").toLowerCase(), stat = (v) => (v == null ? "" : v.toFixed(3).replace(/^0/, ""));
+const man = (p, m, title) => { const s = m.s || {}, line = s.avg != null && m.b && m.b.ab ? `${stat(s.avg)} this season` : p.club.n; return { m: Object.assign({}, m, { club: p.club, season: SEASON }), club: p.club, title, a: m.n, b: line, col: "blue", back: 1 }; };
+const why = (m) => { const k = kindOf(m); return k === "1 of 1" ? "1 of 1. Only one ever" : [m.n, k].filter(Boolean).join(", "); };
+const list = {
+  rip() { const now = rips ? rips.now || Date.now() : 0, x = rips && (rips.packs || []).find((p) => now - p.at < 60 * MIN && p.cards && p.cards[0] && fresh(p.cards[0])); return x ? { m: x.cards[0], title: "JUST RIPPED!", a: x.who, b: why(x.cards[0]), col: "red", cheer: isBig(x.cards[0]) } : null; },
+  bat() { if (!bat) return null; const p = pack(bat.t), k = flat(bat.n), m = p && k && p.men.find((x) => flat(x.raw) === k || flat(x.n) === k); return m && fresh(Object.assign({ club: p.club }, m)) ? man(p, m, "AT THE PLATE") : null; },
+  big() { const x = rips && (rips.big || []).find((y) => y.card && fresh(y.card)); return x ? { m: x.card, title: "BIG PULL", a: x.who, b: why(x.card), col: "pur", cheer: 1 } : null; },
+  trade() { const x = trade && !trade.off && trade.up.find((y) => y.card && fresh(y.card)); return x ? { m: x.card, title: "UP FOR TRADE", a: x.who, b: "SmallBall.club/cards", col: "grn" } : null; },
+  star() { for (const t of turn % 2 ? [clubs.a, clubs.h] : [clubs.h, clubs.a]) { const p = pack(t), m = p && p.men.filter((x) => x.s && x.s.ops != null && fresh(Object.assign({ club: p.club }, x))).sort((x, y) => y.s.ops - x.s.ops)[0]; if (m) return man(p, m, "IN THIS GAME"); } return null; },
+  legend() { const L = sets.filter(fresh), m = L.length ? L[Math.floor(Math.random() * L.length)] : null; return m ? { m, title: /Booth/.test(m.set) ? "THE SBSN CAST" : "LEGENDS", a: m.n, b: m.when || m.tag || m.set, col: "gold" } : null; },
+};
+const ORDER = ["bat", "big", "bat", "trade", "star", "legend"];
+function next(hot) { const r = list.rip(); if (r) return r; if (hot) { const b = list.big(); if (b) return b; } for (let i = 0; i < ORDER.length; i++) { const x = list[ORDER[turn++ % ORDER.length]](); if (x) return x; } return null; }
+const hot = () => !!(rips && (rips.big || []).some((x) => x.card && (x.card.par === "one" || x.card.one) && (rips.now || 0) - x.at < 10 * MIN && x.at > started && fresh(x.card)));   // pulled while we're on the air, never an old one
+function beat() { say({ t: "beat", have: rips || sets.length || pack(clubs.a) || pack(clubs.h) ? 1 : 0, ca: cols.a || "", ch: cols.h || "", big: hot() }); }
+
+function draw(x, h, strip) {   // one card, as big as the room between the title and the name plate allows
+  const top = 100, room = Math.max(150, h - top - (strip + 14 + 122) - 16), k = Math.min(room / 402, 1.15), w = 280 * k, club = x.m.club || x.club || { t: 0, n: "SmallBall", st: 0 };
+  W.innerHTML = `<div class="oa-in" style="position:absolute;inset:0"><div class="oa-c" style="left:${(565 - w) / 2}px;top:${top}px;transform:scale(${k})"><div class="oa-f"><div>${cardHtml(x.m, club)}</div>${x.back ? `<div class="bk">${backHtml(x.m, club)}</div>` : ""}</div></div></div>`;
+  W.querySelectorAll("a").forEach((a) => a.replaceWith(...a.childNodes)); smoothIn(W); fitBack(W);
+  const im = [...W.querySelectorAll("img")]; return Promise.race([Promise.all(im.map((i) => (i.complete ? 0 : new Promise((ok) => { i.onload = i.onerror = ok; })))), new Promise((ok) => setTimeout(ok, 900))]);
+}
+let flipT = 0; const flip = () => { clearTimeout(flipT); const f = W.querySelector(".oa-f"); if (f && f.querySelector(".bk")) flipT = setTimeout(() => f.classList.add("flip"), 10000); };
+async function show(seq, hotNow, h, strip) {
+  const x = next(hotNow); if (!x) return; clearTimeout(flipT); await draw(x, h, strip); up = { seq, m: x.m };
+  say({ t: "on", seq, title: x.title, a: x.a, b: x.b, col: x.col, cheer: x.cheer ? 1 : 0 }); if (!inside) { mark(x.m); flip(); }
+}
+addEventListener("message", (e) => {
+  if (!inside || e.source !== window.parent || !HOSTS.includes(e.origin)) return; const d = e.data; if (!d || d.sbxHost !== 1) return;
+  if (d.clubs) { const a = Number(d.clubs.a) || 0, h = Number(d.clubs.h) || 0; if (a !== clubs.a || h !== clubs.h) { clubs = { a, h }; pack(a); pack(h); color(a, "a"); color(h, "h"); } bat = d.bat && d.bat.n ? { t: Number(d.bat.t) || 0, n: String(d.bat.n).slice(0, 60) } : null; }
+  if (d.show) show(Number(d.show), d.why === "big", Math.max(300, Math.min(1400, Number(d.h) || 710)), Math.max(0, Math.min(200, Number(d.strip) || 0)));
+  if (d.go && up && up.seq === Number(d.go)) { mark(up.m); flip(); }
+});
+load(); setInterval(load, 45000); setInterval(beat, 5000); beat();
+if (!inside) { document.body.style.background = "#1a2850"; setTimeout(() => show(0, false, 710, 0), 2500); setInterval(() => show(0, false, 710, 0), 14000); }
+</script>
+</body>
+</html>
