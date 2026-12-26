@@ -1,5 +1,5 @@
 {
- "updated": 1798249178345,
+ "updated": 1798249238428,
  "list": [
   {
    "slug": "sbtc-slow-pitch-minor-league-5",
@@ -49,7 +49,7 @@
    "wave": 35,
    "signupClose": 1798250100000,
    "start": 1798250400000,
-   "clubs": 1,
+   "clubs": 2,
    "status": "signups",
    "finished": 0,
    "champ": null,
