@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📰 **Club Kit 1.397.0: My SmallBall has a front page.** The Morning Round-Up newspaper sits on top of your clubs, with a peek at the Community chat and the newest forum topics beside it. Under it: card packs to rip and free cards, Home Plate News, Hold the Hill, SBSN and tournaments taking sign-ups. Signed in to SB Alerts, you can read your whole paper right there. One button folds it away.
 - ⚾ **One Quick Game for baseball.** smallball.club/derby/ now shows the six Derby sports, then a Quick Game with 3, 6 or 9 innings. Everything comes up inside the game: hit, run out your own hit, steal a base, pitch, catch, throw, and block pitches behind the plate. The separate baseball buttons are gone.
 - 🎬 **Hold the Hill 4.74: four more title charge cartoons**: a mound brawl, a Trojan hot dog, a bun catapult and a football cannon. They take turns, and each charge keeps its cartoon to the end.
 - 🎬 **Hold the Hill 4.73: title charges come with a cartoon.** Charge the Ace and Big Dog Dugan army-crawls up the hill at Brock Callahan with an exploding hot dog. The result shows who's wearing the crown.
