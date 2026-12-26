@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.409.0
+// @version      1.410.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -545,7 +545,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.409.0";   // filled in by the build
+  const KIT_VERSION = "1.410.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -1952,6 +1952,17 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
       #sbx-peaks .pk-l { display: block; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; position: relative; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
       #sbx-peaks .pk-l img { position: absolute; left: -7.2px; top: 0; width: 60.7px; height: 45.5px; max-width: none; display: block; }
       .th-side > #sbx-peaks { justify-content: flex-end; margin: 10px 0 0; }
+      /* 🧢 The club header never falls apart (Slip, Dec 26 2026): the records, badges and buttons keep to their own side. With no room for that, or behind the 2005 page, they go in tidy rows under the name */
+      html:not(.sbx-m) main > .teamhead > .th-side { flex: 0 1 auto; max-width: 580px; }
+      html:not(.sbx-m) main:has(> #sbx-tp5) > .teamhead > div:first-child { flex: 1 0 100%; }
+      html:not(.sbx-m) main:has(> #sbx-tp5) > .teamhead > .th-side { flex: 1 0 100%; max-width: none; flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 20px; margin: 0; }
+      html:not(.sbx-m) main:has(> #sbx-tp5) > .teamhead > .th-side > * { margin: 0; } html:not(.sbx-m) main:has(> #sbx-tp5) > .teamhead > .th-side > .th-btns { order: 9; flex: 1 0 100%; justify-content: flex-start; }
+      @media (max-width: 1120px) { html:not(.sbx-m) main > .teamhead > div:first-child:not(:last-child) { flex: 1 0 100%; } html:not(.sbx-m) main > .teamhead > .th-side { flex: 1 0 100%; max-width: none; flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 20px; margin: 0; } html:not(.sbx-m) main > .teamhead > .th-side > * { margin: 0; } html:not(.sbx-m) main > .teamhead > .th-side > .th-btns { order: 9; flex: 1 0 100%; justify-content: flex-start; } }
+      /* 🃏 SmallBall's player card (click a man on a club page): as wide as SmallBall meant it, his name beside his picture, and one line per game */
+      #dlg .box.pprof { max-width: 760px; } #dlg .pprof .pp-head { justify-content: flex-start; } #dlg .pprof .pp-line { grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); }
+      #dlg .pprof tr.sbx-gtidy > td { white-space: nowrap; } #dlg .pprof tr.sbx-gtidy > td:nth-child(2) { white-space: normal; } #dlg .pprof td.sbx-bxsc::after { content: none; }
+      #dlg .pprof tr.sbx-gtidy a.sbx-gwatch:not(.sbx-glk) { font-size: inherit !important; } #dlg .pprof tr.sbx-gtidy a.sbx-gwatch:not(.sbx-glk)::before { content: none; }
+      #dlg .pprof .sbx-gmore { display: none !important; } #dlg .pprof .sbx-bxcell { margin-left: 2px; } #dlg .pprof tr.sbx-gtidy button.sbx-bxl { padding: 0 4px !important; min-height: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
       @keyframes sbx-pk-spin { 0% { transform: rotateY(0deg); } 100% { transform: rotateY(360deg); } }
       @media (prefers-reduced-motion: reduce) { #sbx-peaks .pk-s u { animation: none; } }
       #sbx-honor { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; }
@@ -4696,6 +4707,8 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.410.0", d: "Dec 26", sw: ["team05"], items: ["↕ <b>Every table on the 2005 team page sorts.</b> Click a heading in the player table, the skill board or Recent Games. Click again to flip it, and a third time for the page's own order. Sorting Recent Games covers the whole season.", "🃏 <b>The player card is easy to read.</b> Click a man on a club page: each game is one line with its score, his whole stat line fits, and it wears the 2005 look when you do.", "🧢 <b>The club header stays tidy.</b> Leaving the 2005 page for Squad & Lineup used to push the records and buttons down the right side. They sit in rows under the name now, and every tab is in view, 2005 page too."],
+      mob: ["🃏 <b>The player card is easy to read.</b> Tap SmallBall's player view on a man: each game is one line with its score."] },
     { v: "1.409.0", d: "Dec 26", items: ["⭐ <b>One star look for everybody:</b> Simple decimal with chips (★7.4, each rating in its own color) won the vote and is the kit's normal look. In ⚙ → ⭐ Star style you can pick Simple decimal or plain Simple, each with or without chips. If you picked a look before, you keep it. The star vote is closed."] },
     { v: "1.408.1", d: "Dec 26", k: "fix", items: ["🏷️ <b>The Standard Trainer's Man card fits.</b> Skill names and numbers stay inside their boxes on every screen size, gains like +11 too. A player sent this one in.", "📋 The training plan line under the boxes isn't cut off any more, and 🏏 On deck and 😴 Rest area fit their buttons on the little field."] },
     { v: "1.408.0", d: "Dec 26", k: "small", sw: ["chal"], items: ["🌍 <b>Challenges and Achievements is on the Leagues page.</b> A purple button takes you there, whichever Leagues page you use. Before, only the 2005 page had it.", "🏁 <b>The Around the World leaderboard is out front.</b> See the top clubs and where yours sit, right on the Leagues page. The full list has its own Leaderboard tab.", "🧳 <b>Visited countries.</b> Play a club from a country and you've visited it, win or lose. Win and you've beaten it. A fair fight turns it gold. Your map and the leaderboard show all three."] },
@@ -14855,7 +14868,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
       }
       const b = cell.querySelector(".sbx-bxl"), u = CD_UNTIL[gid], locked = u != null && u > now;
       const row = a.closest("tr"), tr = tidy && row && !row.closest(".gp-fix") ? row : null;
-      if (tr) bs_tidyRow(tr, a, cell, gid);
+      if (tr) { bs_tidyRow(tr, a, cell, gid); a.classList.toggle("sbx-glk", !!locked); }   // still on the air: the player card keeps its score hidden
       const txt = tr ? (locked ? "🔒" : "📰") : locked ? "🔒 Box score" : "📰 Box score";
       if (b && b.textContent !== txt) { b.textContent = txt; b.title = locked ? `Box score unlocks when this game's report airs (${etWhen(u - SKEW)})` : `Box score for game ${gid}`; }
     }
@@ -28596,7 +28609,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     st.textContent = "#sbx-tsec{position:sticky;top:0;z-index:40;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 2px;margin:4px 0 6px;background:var(--bg,#0b1220)}#sbx-tsec::-webkit-scrollbar{display:none}"
       + "#sbx-tsec button{flex:none;border:1px solid var(--line,#334155);background:var(--panel,#111a2e);color:var(--ink,#e5e7eb);border-radius:999px;padding:8px 13px;font:800 13px/1 system-ui,-apple-system,sans-serif;cursor:pointer;white-space:nowrap}"
       + "#sbx-tsec button.on{background:var(--blue-dark,#2563eb);border-color:var(--blue,#60a5fa);color:#fff}#sbx-tsec.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}"
-      + "html:not(.sbx-m):not(.sbx-t) #sbx-tsec{top:0!important;z-index:30!important;padding:8px 4px!important;margin:6px 0 10px!important;box-shadow:0 4px 10px rgba(0,0,0,.18)}html:not(.sbx-m):not(.sbx-t) #sbx-tsec button{font-size:14px;padding:9px 15px}"
+      + "html:not(.sbx-m):not(.sbx-t) #sbx-tsec{top:0!important;z-index:30!important;padding:8px 4px!important;margin:6px 0 10px!important;box-shadow:0 4px 10px rgba(0,0,0,.18)}html:not(.sbx-m):not(.sbx-t) #sbx-tsec button{font-size:14px;padding:9px 15px}html:not(.sbx-m):not(.sbx-t) #sbx-tsec{flex-wrap:wrap}"
       + "#sbx-tixall{display:inline-block;margin:2px 0 10px}"
       + ["y05", "squad", "games", "pl", "parks", "inv", "ach", "set"].map((k) => 'html[data-sbx-tsec="' + k + '"] main > [data-sbxsec]:not([data-sbxsec="' + k + '"]){display:none!important}').join("");
     document.head.appendChild(st);
@@ -28680,7 +28693,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   // 🧩 It starts as a plain copy, and the player adds the kit features they want (Slip, Dec 23: "An exact copy … then let them build where the
   // club kit features they want show up. So start from a base they know and then customize"). Y05X = the features: "spot" ones go in one of
   // the Y05S spots, "sw" ones are on or off where they stand. A feature with its own kit switch uses that switch's key. Kept per page in localStorage "sbx-y05", so later 2005 pages can use the same parts.
-  const TP5 = { all: "", fx: {}, t: 0, build: false, rate: false, pick: "", drag: false };
+  const TP5 = { all: "", sort: {}, fx: {}, t: 0, build: false, rate: false, pick: "", drag: false };
   const Y05K = "sbx-y05", Y05S = { team: [["head", "Under the header"], ["men", "Under the players"], ["side", "Left column"], ["game", "Above Recent Games"], ["end", "Bottom of the page"]], home: [["top", "Under the header"], ["or", "Orange column"], ["bl", "Blue column"], ["gr", "Green column"]], leagues: [["top", "Across the top"], ["mid", "Main column"], ["right", "Right column"], ["end", "Across the bottom"]], help: [["top", "Under the header"], ["end", "Bottom of the page"]], shop: [["top", "Under the header"]], news: [["top", "Above the paper"]], table: [["top", "Above the list"], ["end", "Below the list"]] };
   const Y05X = { rate: ["⭐ Rating", "spot"], rec: ["📊 Records", "spot"], form: ["🔥 Last 10 games", "spot"], honor: ["🎖 SBPR", "spot"], tp: ["🔋 Team TP", "spot", 1], skill: ["💪 Skill board", "spot", 1], links: ["🔗 Kit shortcuts", "spot", 1],
     play: ["Training and Play buttons", "sw", 1], teamtabs: ["Club page tabs on top", "sw"], owner: ["Owner's name", "sw"], logo: ["Club logo", "sw"], clans: ["Clan tag", "sw"], newest: ["Newest games first", "sw"], ours: ["This club's runs first", "sw"],
@@ -28772,8 +28785,8 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     // the men: this season's line. SO and ERA are for the men who pitched, as in 2005
     h += '<table class="tp5-men"><thead><tr><th>Player</th><th>Pos</th><th>Games</th><th>AB</th><th>Hits</th><th>AVG</th><th>1B</th><th>2B</th><th>3B</th><th>HR</th><th>RBI</th><th title="Strikeouts he threw">SO</th><th title="Runs allowed per 9 innings. Every run counts, earned or not">ERA</th></tr></thead><tbody>' + R.map((m) => {
       const c = m.season || {}, one = Math.max(0, (+c.hits || 0) - (+c.doubles || 0) - (+c.triples || 0) - (+c.home_runs || 0)), z = Z && Z.men ? Z.men.get(String(m.player_id)) : null, w = Z === undefined ? "…" : "-", pit = z && z.ip > 0;
-      return '<tr class="man" data-pid="' + esc(m.player_id) + '" tabindex="0" title="His player card: every season and his career"><td>' + esc(m.name || "") + "</td><td>" + esc(m.position || "bench") + "</td>" + [c.games, c.at_bats, c.hits].map((v) => "<td>" + n(v) + "</td>").join("") + "<td>" + (c.at_bats ? a3(c.hits / c.at_bats) : ".000") + "</td>" +
-        [one, c.doubles, c.triples, c.home_runs, c.rbi].map((v) => "<td>" + n(v) + "</td>").join("") + "<td>" + (pit ? n(z.ka) : w) + "</td><td>" + (pit ? (z.ra * 9 / z.ip).toFixed(2) : w) + "</td></tr>"; }).join("") + "</tbody></table>" + tp5Fb("men") + spot("men");
+      return '<tr class="man" data-pid="' + esc(m.player_id) + '" tabindex="0" title="His player card: every season and his career"><td>' + esc(m.name || "") + "</td><td" + ' data-s="' + (["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"].indexOf(m.position) + 1 || 10) + '">' + esc(m.position || "bench") + "</td>" + [c.games, c.at_bats, c.hits].map((v) => '<td data-s="' + (+v || 0) + '">' + n(v) + "</td>").join("") + "<td>" + (c.at_bats ? a3(c.hits / c.at_bats) : ".000") + "</td>" +
+        [one, c.doubles, c.triples, c.home_runs, c.rbi].map((v) => '<td data-s="' + (+v || 0) + '">' + n(v) + "</td>").join("") + "<td>" + (pit ? n(z.ka) : w) + "</td><td>" + (pit ? (z.ra * 9 / z.ip).toFixed(2) : w) + "</td></tr>"; }).join("") + "</tbody></table>" + tp5Fb("men") + spot("men");
     // the wall: Deluxe Trainer, highest league, stars today and best ever, titles, then the stadiums (home outlined)
     const best = pkBest(id, P).best, tl = +P.top_league || 0, dt = ((P.inventory || {}).unlocks || []).some((u) => u.kind === "dt"), img = (src, t, href, c) => "<" + (href ? 'a href="' + href + '"' : "span") + ' class="' + (c || "tp5-bdg") + '" title="' + esc(t) + '"><img src="' + src + '" alt="' + esc(t) + '"></' + (href ? "a" : "span") + ">", s1 = (k) => "/img/stars/s1_" + String(k).padStart(2, "0") + ".gif";
     const parks = [{ park_id: 2, name: "League field" }, ...(P.parks || []).filter((p) => +p.park_id !== 2)];
@@ -28792,12 +28805,30 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     const row = (g, lab) => {
       const hm = String(g.home_team_id) === id, oid = hm ? g.away_team_id : g.home_team_id, on1 = hm ? g.away_name : g.home_name, us = +(hm ? g.home_runs : g.away_runs), them = +(hm ? g.away_runs : g.home_runs), sc = W.ours ? us + ":" + them : (+g.away_runs) + ":" + (+g.home_runs), os = +g.opp_star10 || 0, gid = g.game_id, when = g.first_pitch_at || g.finished_at || g.requested_at;
       const done = gid && !g.live && (hm ? g.home_runs : g.away_runs) != null && (!g.status || g.status === "final");
-      return "<tr><td>" + lab + "</td><td>" + (gid ? tp5Day(when) : "n/a") + '</td><td><a href="#/team/' + esc(oid) + '">' + esc(on1 || "Club " + oid) + "</a></td><td>" + (gid ? '<a href="/training?watch=' + esc(gid) + '" title="Watch this game">' + esc(gid) + "</a>" : "") + "</td><td>" + (W.ostars ? (os ? os + "★" : "") : esc((LT && LT.get(String(oid))) || "")) + "</td><td>" + (g.live ? '<a class="tp5-live" href="/training?watch=' + esc(gid) + '">LIVE</a>' : done ? (g.kind === "exhibition" ? sc : '<a href="#/game/' + esc(gid) + '" title="Box score. ' + RUNS + '">' + sc + "</a>") : "n/a") + "</td><td>" + (done ? (us > them ? "W" : us < them ? "L" : "T") : "?") + "</td></tr>"; };
+      return "<tr><td>" + lab + '</td><td data-s="' + (gid ? Date.parse(when) || "" : "") + '">' + (gid ? tp5Day(when) : "n/a") + '</td><td><a href="#/team/' + esc(oid) + '">' + esc(on1 || "Club " + oid) + "</a></td><td>" + (gid ? '<a href="/training?watch=' + esc(gid) + '" title="Watch this game">' + esc(gid) + "</a>" : "") + "</td><td" + (W.ostars ? ' data-s="' + (os || "") + '"' : "") + ">" + (W.ostars ? (os ? os + "★" : "") : esc((LT && LT.get(String(oid))) || "")) + '</td><td data-s="' + (done ? us - them : "") + '">' + (g.live ? '<a class="tp5-live" href="/training?watch=' + esc(gid) + '">LIVE</a>' : done ? (g.kind === "exhibition" ? sc : '<a href="#/game/' + esc(gid) + '" title="Box score. ' + RUNS + '">' + sc + "</a>") : "n/a") + "</td><td>" + (done ? (us > them ? "W" : us < them ? "L" : "T") : "?") + "</td></tr>"; };
     const G = P.games || [], by = (k) => G.filter((g) => g.kind === k), F = pro ? tp5Fix(id) : null, sect = (t) => '<tr class="tp5-sec"><td colspan="7">' + t + "</td></tr>", few = (L, k) => { const o = TP5.all === id ? L.slice() : L.slice(0, k); return W.newest ? o : o.reverse(); }, B = by("big"), E = by("exhibition"), gp = by("pro");
     const fx = Array.isArray(F) && F.length ? F.slice().sort((x, y) => x.round - y.round).map((x) => { const g = gp.find((q) => q.game_id === x.game_id); return row(Object.assign({ kind: "pro" }, x, g || {}), x.round || ""); }) : few(gp, 99).map((g) => row(g, "PRO")), more = TP5.all !== id && (B.length > 30 || E.length > 10);
-    h += '<div class="tp5-gm">' + spot("game") + '<h2>Recent Games</h2><table><thead><tr><th>League</th><th>Date</th><th>Opponent</th><th>Id</th><th>' + (W.ostars ? "Stars" : "Letters") + '</th><th title="' + RUNS + '">Score</th><th>W/L</th></tr></thead><tbody>' + (B.length ? few(B, 30).map((g) => row(g, "BIG")).join("") : '<tr><td colspan="7">No BigLeague games yet this season.</td></tr>') + (fx.length ? sect("ProLeague Games") + fx.join("") : "") + (E.length ? sect("Exhibition Games") + few(E, 10).map((g) => row(g, "EX")).join("") : "") +
+    h += '<div class="tp5-gm">' + spot("game") + '<h2>Recent Games</h2><table><thead><tr><th>League</th><th>Date</th><th>Opponent</th><th>Id</th><th>' + (W.ostars ? "Stars" : "Letters") + '</th><th title="' + RUNS + '. Sorts by how much this club won or lost by">Score</th><th>W/L</th></tr></thead><tbody>' + (B.length ? few(B, 30).map((g) => row(g, "BIG")).join("") : '<tr><td colspan="7">No BigLeague games yet this season.</td></tr>') + (fx.length ? sect("ProLeague Games") + fx.join("") : "") + (E.length ? sect("Exhibition Games") + few(E, 10).map((g) => row(g, "EX")).join("") : "") +
       "</tbody></table>" + (more ? '<button type="button" class="tp5-all" data-tp5all>Show all ' + n(B.length + E.length + fx.length) + " games</button>" : "") + '<div class="tp5-ft">To view the opposing team\'s stats, click on the team name.</div>' + tp5Fb("game") + "</div></div>" + spot("end");
     return h;
+  }
+  // ↕ Every table on the page sorts (Slip, Dec 26 2026: "Tables aren't sortable on 2005 team page"). Click a heading: best first (words A to Z), again: the
+  // other way round, a third time: back to the page's own order. A cell sorts by its data-s when it has one, else by what it says; "-", "?" and
+  // n/a always go last. Recent Games sorts inside each part (BigLeague, ProLeague, Exhibition), over the whole season, not just the last 30.
+  const TP5T = { men: ".tp5-men", sk: ".tp5-sk", gm: ".tp5-gm table" };
+  function tp5Sort(el) {
+    for (const [k, q] of Object.entries(TP5T)) for (const t of el.querySelectorAll(q)) {
+      const S = TP5.sort[k], hs = [...t.querySelectorAll("thead th")], bd = t.tBodies[0], val = (tr) => { const c = tr.cells[S[0]], v = c ? (c.dataset.s != null ? c.dataset.s : c.textContent.trim()) : ""; return /^(|-|\?|…|n\/a)$/.test(v) ? null : isNaN(v) ? v.toLowerCase().replace(/^[^\p{L}\p{N}]+/u, "") : +v; };
+      hs.forEach((th, i) => { const on1 = S && S[0] === i, l = th.textContent; if (on1) th.setAttribute("aria-sort", S[1] > 0 ? "ascending" : "descending"); th.innerHTML = '<button type="button" data-tp5sort="' + k + ":" + i + '">' + esc(l) + (on1 ? (S[1] > 0 ? " ▴" : " ▾") : "") + "</button>"; th.title = (th.title ? th.title + ". " : "") + (on1 && S[2] ? "Click for the page's own order" : "Click to sort"); });
+      if (!S || !bd || !hs[S[0]]) continue;
+      const parts = [[]]; for (const tr of [...bd.rows]) { if (tr.classList.contains("tp5-sec")) parts.push([tr], []); else parts[parts.length - 1].push(tr); }
+      for (const p of parts) { if (p.length > 1) { const v = new Map(p.map((tr) => [tr, val(tr)])); p.sort((a, b) => { const x = v.get(a), y = v.get(b); return x === null || y === null ? (x === null) - (y === null) : (typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y))) * S[1]; }); } bd.append(...p); }
+    }
+  }
+  function tp5SortBy(el, id, b) {
+    const [k, n] = b.dataset.tp5sort.split(":"), i = +n, S = TP5.sort[k], t = b.closest("table"), c = [...t.tBodies[0].rows].map((r) => r.cells[i]).filter((x) => x && x.colSpan === 1).map((x) => (x.dataset.s != null ? x.dataset.s : x.textContent.trim())).filter((x) => !/^(|-|\?|…|n\/a)$/.test(x));
+    const up = /^(Pos|ERA)$/.test(b.textContent.replace(/ [▴▾]$/, "")) || (!/^W\/L/.test(b.textContent) && (!c.length || c.some((x) => isNaN(x)))) ? 1 : -1;
+    TP5.sort[k] = !S || S[0] !== i ? [i, up, 0] : S[2] ? null : [i, -S[1], 1]; if (k === "gm") TP5.all = id; el._h = ""; mountTeam05();
   }
   const tp5Since = (d) => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d || ""); return m ? +m[2] + "/" + +m[3] + "/" + m[1] : "-"; };   // a plain date: no time zone, so it can't slip a day
   function y05Wire(el, key, mount) {   // every 2005 page: 🧩 build, 💬 rate, placing and dragging features, the small touches. key() = the page's saved layout
@@ -29099,13 +29130,13 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
         const b = e.target.closest("button, [role=button]"); if (!b) return; const D = b.dataset;
         if (D.tp5off != null) { TP5.build = false; tp5Set(false); } else if (D.tp5all != null) { TP5.all = id; mountTeam05(); } else if (D.tp5v) { const k = "team05" + (D.tp5p || ""); rtSet(k, rtTap(null, D.tp5v, "🕰️ 2005 team page" + (D.tp5p ? ": " + TP5P[D.tp5p] : ""))); RT.fresh[k] = Date.now(); mountTeam05(); rtPlace(); setTimeout(mountTeam05, 8100); }
         else if (D.tp5say != null) fbOpen({ topic: "🕰️ 2005 team page" + (D.tp5say ? ", " + TP5P[D.tp5say] : "") + ": what would you change?" });
-        else if (D.tp5go) { tsecSet(D.tp5go); window.scrollTo({ top: 0 }); } });
+        else if (D.tp5sort) tp5SortBy(el, id, b); else if (D.tp5go) { tsecSet(D.tp5go); window.scrollTo({ top: 0 }); } });
     }
     const bar = document.getElementById("sbx-tsec"), first = bar && bar.parentNode === main ? bar.nextElementSibling : [...main.children].find((x) => x.tagName === "H2");
     if (first !== el) { if (first) first.insertAdjacentElement("beforebegin", el); else main.appendChild(el); }
     document.documentElement.classList.toggle("sbx-y05-tabs", !!y05Get("team").w.teamtabs); if (TP5.drag) return;
     const html = tp5Html(id, P);
-    if (el._h !== html) { el._h = html; const f = el.contains(document.activeElement) ? document.activeElement : null, q = f && Object.keys(f.dataset || {}).find((k) => /^tp5/.test(k)) && JSON.stringify(f.dataset); el.innerHTML = html; if (q) [...el.querySelectorAll("button, input, [role=button]")].find((x) => JSON.stringify(x.dataset) === q)?.focus({ preventScroll: true }); }
+    if (el._h !== html) { el._h = html; const f = el.contains(document.activeElement) ? document.activeElement : null, q = f && Object.keys(f.dataset || {}).find((k) => /^tp5/.test(k)) && JSON.stringify(f.dataset); el.innerHTML = html; tp5Sort(el); if (q) [...el.querySelectorAll("button, input, [role=button]")].find((x) => JSON.stringify(x.dataset) === q)?.focus({ preventScroll: true }); }
     if (scoutSeason(+id, P.roster || []) === undefined && !TP5.t) TP5.t = setTimeout(() => { TP5.t = 0; mountTeam05(); }, 700);   // the pitching line is on its way
   }
   function tbarTeam() {
@@ -30795,6 +30826,14 @@ html.sbx-vin.sbx-m.sbx-menu-on header.top { background: #fff !important; border-
 html.sbx-vin #sbx-pcards .pc-card { background: linear-gradient(#f1f5f9, #fff 40px) !important; border: 1px solid #8f94c8 !important; border-radius: 6px !important; }
 html.sbx-vin #sbx-pc-bar button { background: linear-gradient(#fff, #c9cce6) !important; color: #1a2266 !important; border: 1px solid #6c70a8 !important; border-radius: 4px !important; }
 html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed="true"] { background: linear-gradient(#3b49a8, #2b3990) !important; color: #fff !important; }
+/* 🃏 SmallBall's player card in the 2005 look */
+html.sbx-vin #dlg .box.pprof { padding: 0 18px 18px; border: 1px solid #6c70a8; border-radius: 12px 12px 0 0; background: #fff; color: #111; font: 13px/1.4 Arial, Helvetica, sans-serif; }
+html.sbx-vin #dlg .pprof .pp-head { margin: 0 -18px; padding: 10px 48px 10px 18px; background: linear-gradient(90deg, #fff, #e3e5f3); border-bottom: 1px solid #6c70a8; } html.sbx-vin #dlg .pprof .pp-head h3 { font: bold 22px/1.2 Arial, Helvetica, sans-serif !important; color: #000 !important; text-transform: none; letter-spacing: 0; }
+html.sbx-vin #dlg .pprof .pp-band { margin: 16px 0 0; padding: 5px 9px; border: 0; background: linear-gradient(#7d0e13, #e2343e); align-items: center; } html.sbx-vin #dlg .pprof :is(.pp-band h3, .pp-band span) { margin: 0; color: #fff !important; font: bold 13px/1.3 Arial, Helvetica, sans-serif !important; letter-spacing: 1px; text-transform: none; }
+html.sbx-vin #dlg .pprof .pp-line { grid-template-columns: repeat(9, 1fr); gap: 0; margin: 0; border: solid #b4b8de; border-width: 0 0 0 1px; } html.sbx-vin #dlg .pprof .pp-line div { padding: 5px 2px; border: solid #b4b8de; border-width: 0 1px 1px 0; border-radius: 0; background: #fff; } html.sbx-vin #dlg .pprof .pp-line b { color: #990000; font: bold 15px/1.3 Arial, Helvetica, sans-serif; } html.sbx-vin #dlg .pprof .pp-line span { color: #333; font-size: 12px; }
+html.sbx-vin #dlg .pprof > h4 { margin: 14px 0 5px; color: #1a2266; font: bold 14px/1.3 Arial, Helvetica, sans-serif; } html.sbx-vin #dlg .pprof table { width: 100%; border-collapse: collapse; font: 13px Arial, Helvetica, sans-serif; } html.sbx-vin #dlg .pprof th { padding: 5px 6px; border: 0; background: #b4b8de !important; color: #1a2266 !important; font: bold 12px Arial, Helvetica, sans-serif; letter-spacing: 0; text-transform: none; position: static; }
+html.sbx-vin #dlg .pprof td { padding: 4px 6px; border: 0; color: #111; font: 13px Arial, Helvetica, sans-serif; } html.sbx-vin #dlg .pprof tbody tr:nth-child(even) td { background: #efefef; } html.sbx-vin #dlg .pprof :is(td, li, .pp-head, .pp-team) a { color: #2233cc; } html.sbx-vin #dlg .pprof .pp-team { background: #f1f5f9; border-radius: 4px; }
+@media (max-width: 640px) { html.sbx-vin #dlg .pprof .pp-line { grid-template-columns: repeat(6, 1fr); } }
 /* 🕰️ The 2005 team page (switch "team05"): one block, drawn after an April 2005 team page. mountTeam05 in this file. */
 html:not([data-sbx-tsec="y05"]) #sbx-tp5 { display: none !important; }
 html[data-sbx-tsec="y05"] main > :is(.teamhead, #sbx-scout) { display: none !important; }
@@ -30825,6 +30864,7 @@ html[data-sbx-tsec="y05"] main > :is(.teamhead, #sbx-scout) { display: none !imp
 #sbx-tp5 th { padding: 5px 7px; background: linear-gradient(#7d0e13, #e2343e) !important; color: #fff !important; font: bold 13px Arial, Helvetica, sans-serif; letter-spacing: 1px; text-align: right; position: static; }
 #sbx-tp5 td { padding: 4px 7px; border: 0; text-align: right; font-variant-numeric: tabular-nums; } #sbx-tp5 tbody tr:nth-child(even) td { background: #efefef; }
 #sbx-tp5 :is(th, td):first-child, #sbx-tp5 .tp5-gm :is(th, td):is(:nth-child(2), :nth-child(3)) { text-align: left; }
+#sbx-tp5 th button { all: unset; box-sizing: border-box; cursor: pointer; } #sbx-tp5 th button:hover { text-decoration: underline; } #sbx-tp5 th button:focus-visible { outline: 2px solid currentColor; }
 #sbx-tp5 .tp5-men { width: calc(100% - 16px); margin: 8px 8px 18px; } #sbx-tp5 .tp5-men td:first-child { color: #990000; font-weight: bold; } #sbx-tp5 .tp5-men tr.man { cursor: pointer; } #sbx-tp5 tbody tr:hover td { background: #fef9c3; }
 #sbx-tp5 .tp5-bar { height: 15px; background: #e3e5f3; border: solid #8f94c8; border-width: 1px 0 0; }
 #sbx-tp5 .tp5-wall { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 16px 12px; border-bottom: 3px double #b4b8de; margin: 0 12px; } #sbx-tp5 .tp5-wall img { display: block; }
