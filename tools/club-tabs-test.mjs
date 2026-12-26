@@ -1,6 +1,6 @@
 // 🧢 Club tabs check: loads the Club Kit on a stand-in SmallBall page and checks the row of club buttons at the top of the page:
 // the whole name shows (SmallBall allows 32 characters), the star chip never touches the club number, and nothing sticks out of its button, with long names, marks and a countdown,
-// with 6 clubs and with 12, at a few window widths, in the three star styles.
+// with 6 clubs and with 12, at a few window widths, in the four star styles.
 // usage: node tools/club-tabs-test.mjs [folder of the kit] [shot-prefix]
 import { createRequire } from "module";
 const require = createRequire(import.meta.url);
@@ -33,7 +33,7 @@ const open = async (n, style) => {
   N = n;
   const sw = ctx.serviceWorkers()[0] || await ctx.waitForEvent("serviceworker", { timeout: 10000 });
   await sw.evaluate(([ids, pic]) => new Promise((r) => chrome.storage.local.set({ sbxClubs: ids, sbxClubSets: [ids], sbxLogos: Object.fromEntries(ids.map((i) => [i, pic])) }, r)), [NAMES.slice(AT, AT + n).map((_, i) => ID0 + AT + i), PIC]);
-  await p.evaluate((st) => { localStorage.setItem("sbx-tour-v1", "1"); localStorage.setItem("sbx-tnpromo-at", String(Date.now())); localStorage.setItem("sbx-starstyle", st); localStorage.setItem("sbx-starvote", "1"); localStorage.setItem("sbx-starstyle-seen", String(Date.now())); }, style);
+  await p.evaluate((st) => { localStorage.setItem("sbx-tour-v1", "1"); localStorage.setItem("sbx-tnpromo-at", String(Date.now())); localStorage.setItem("sbx-starstyle", st); }, style);
   await p.reload(); await p.waitForFunction((k) => document.querySelectorAll("#sbx-tabs button[data-club] .sbx-sb").length >= k, n, { timeout: 20000 }).catch(() => {});
 };
 // every club button: parts in order, no overlap, all inside the button
@@ -53,7 +53,7 @@ const look = (busy) => p.evaluate((busy) => {
   }
   return { n: all.length, chips: document.querySelectorAll("#sbx-tabs .sbx-sb").length, bad };
 }, busy);
-for (const [n, style, at = 0] of [[6, "dcc"], [6, "dec"], [6, "simple"], [6, "dcc", 7], [8, "dcc", 5], [13, "dcc"]]) {
+for (const [n, style, at = 0] of [[6, "dcc"], [6, "dec"], [6, "sic"], [6, "simple"], [6, "dcc", 7], [8, "dcc", 5], [13, "dcc"]]) {
   AT = at;
   await open(n, style);
   await p.addStyleTag({ content: "body > *:not(header){display:none!important}" });

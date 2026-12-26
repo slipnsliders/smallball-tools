@@ -57,7 +57,7 @@
   const SRC = {
     own: ['Owners', () => file('docs/owners/owners.json')], hill: ['Hold the Hill', () => file('docs/hill/board.json')], lg: ['Lockout League', () => file('docs/league/league.json')], tour: ['Tournaments', () => file('docs/tournaments/index.json')],
     cfb: ['CFB Playoff', () => file('docs/playoff/cfb.json')], vault: ['Prize Vault', () => file('docs/vault/vault.json')], log: ['Vault log', () => file('docs/vault/log.json')], twists: ['Hill twists', () => file('hold-the-hill/twists.json')],
-    to: ['Vault record', () => json(BOT + '/vault')], star: ['Star style vote', () => json(BOT + '/starvote')], page: ['Page vote', () => json(BOT + '/pagevote')], live: ['SBSN on air', () => json(BOT + '/live')], views: ['SBSN viewers', () => json(TV + '/views')], rips: ['Card packs', () => json(TV + '/rips?n=1')],
+    to: ['Vault record', () => json(BOT + '/vault')], page: ['Page vote', () => json(BOT + '/pagevote')], live: ['SBSN on air', () => json(BOT + '/live')], views: ['SBSN viewers', () => json(TV + '/views')], rips: ['Card packs', () => json(TV + '/rips?n=1')],
     ver: ['Club Kit version', () => file('downloads/version.json')], bots: ['Robots', robots], teamPage: ['', () => fetch(RAW + 'docs/tournaments/admin/index.html', { method: 'HEAD' }).then((r) => ({ on: r.ok }))],
     idx: ['Real Stats', () => file('docs/realstats/index.json')],
   };
@@ -108,7 +108,7 @@
     if (D.twists && D.hill && /holiday/i.test(D.hill.seasonName || '')) { const t = iso(now + DAY); if (now + DAY < Date.parse(D.hill.seasonEnd) && !D.twists[t.slice(5)]) add('call', 'twist', '⛰️', 'Pick tomorrow\'s Hill twist', 'https://claude.ai/', 'Tell Claude', { d: 'The Holiday Ladder has nothing set for ' + dayN(t + 'T17:00:00Z') + '.', due: 'by midnight', hot: 1, sig: t }); }
     const PR = B ? B.prs.filter((p) => now - p.at > 72e5) : [];   // younger ones are usually merged within the hour, with nothing to ask
     if (PR.length) add('call', 'prs', PR.length, PR.length === 1 ? 'Build waiting for your OK' : 'Builds waiting for your OK', PR.length === 1 ? PR[0].u : 'https://github.com/slipnsliders/smallball-tools/pulls', 'Look', { due: ago(Math.min(...PR.map((p) => p.at))), sub: PR.map((p) => [p.t.replace(/\s*\(.*\)$/, ''), '#' + p.n]), sig: PR.map((p) => p.n).join() });
-    [['star', 'Star style', 'https://smallball.club/club-kit/', () => 0], ['page', 'Leagues and Games page', 'club-kit/page-vote/', (v) => 20 - v.n]].forEach(([k, name, u, short]) => { const v = D[k]; if (!v) return;
+    [['page', 'Leagues and Games page', 'club-kit/page-vote/', (v) => 20 - v.n]].forEach(([k, name, u, short]) => { const v = D[k]; if (!v) return;
       if (v.ends < now && now - v.ends < 14 * DAY) add('call', 'vote-' + k, '🗳️', 'Settle the ' + name + ' vote', u, 'See', { d: many(v.n, 'person', 'people') + ' voted.', due: 'closed ' + md(iso(v.ends)), sig: 'x' });
       else if (v.ends > now && short(v) > 0) add('eye', 'vote-' + k, v.n, 'Votes on the ' + name + ' choice', u, 'See', { d: 'It was meant to reach 20 by ' + dayN(v.ends) + ', ' + clock(v.ends) + '.', due: 'ends ' + md(iso(v.ends)), hot: soon(v.ends), sig: iso(now) }); });
     if (D.a_changes && D.a_changes.dt) add('call', 'dtsug', D.a_changes.dt, D.a_changes.dt === 1 ? 'Owner suggested for a Deluxe Trainer' : 'Owners suggested for a Deluxe Trainer', 'cards/gifts/admin/', 'Read', { sig: D.a_changes.dt });

@@ -38,7 +38,7 @@ async function run(name, o, fn) {
     const go = async (h = "/") => { await p.goto("about:blank"); await p.goto("https://play.smallball.com" + h); if (o.phone) await p.addScriptTag({ content: PHONE }); };
     await p.goto("https://play.smallball.com/"); await p.waitForTimeout(300);
     await p.evaluate(([ls, mute]) => { localStorage.clear(); const L = { "sbx-tour-v1": "1", "sbx-xmas-2026": "1", "sbx-grumpy-ad": "1", "sbx-cards-tease": "1", "sbx-cards-party": "1", "sbx-dt-sale": "1", "sbx-seen-version": "9.9.9", "sbx-store-move": JSON.stringify({ never: true }), "sbx-pops": JSON.stringify({ mute }), ...ls }; for (const k in L) localStorage.setItem(k, L[k]); },
-      [o.ls || {}, ["new", "tnp", "sbsn", "chn", "want", "chban", "ssty", "pgt", "cfb", "clan", "logo", "sky", "xmas", "cards", "dtsale", "bb"].filter((k) => !o.nomute && k !== o.kind)]);
+      [o.ls || {}, ["new", "tnp", "sbsn", "chn", "want", "chban", "pgt", "cfb", "clan", "logo", "sky", "xmas", "cards", "dtsale", "bb"].filter((k) => !o.nomute && k !== o.kind)]);
     const get = (id) => p.evaluate((id) => { const e = document.getElementById(id); if (!e) return null; return { lite: e.classList.contains("sbx-lite"), vid: !!e.querySelector("video"), txt: e.textContent, r: e.getBoundingClientRect().toJSON() }; }, id);
     const wait = async (id, ms) => { for (const e = Date.now() + ms; Date.now() < e; ) { const g = await get(id); if (g) { await p.waitForTimeout(800); return get(id); } await p.waitForTimeout(150); } return null; };
     const shot = async (n) => { if (shots) await p.screenshot({ path: path.join(shots, n + ".png") }); };
@@ -102,7 +102,6 @@ const cases = [
   ["xrip-tabs", { kind: "cards", ls: { "sbx-cards-go": JSON.stringify({ on: 1, t: now }), "sbx-cards-party3": "" } }, async (t) => { await t.p.evaluate(() => localStorage.setItem("sbx-cards-party3", "1")); t.ok(!(await t.wait("sbx-xrip", 25000)), "seen in another tab while this one waited: not shown here"); }],
   ["xrip-game", { kind: "cards", at: "/training?watch=5", ls: { "sbx-cards-go": JSON.stringify({ on: 1, t: now }), "sbx-cards-party3": "" } }, no("sbx-xrip", 15000, "never over a game")],
   ["spot-sky", { kind: "sky", ls: { "sbx-sky-ask": JSON.stringify([{ pid: 9, n: "Al Ace", pos: "SS", st: 6, cn: "Aces", tix: "rookie", hat: 1, uni: 1, skin: 1 }]) } }, line("sky", /Al Ace/, "#sbx-modal .box")],
-  ...(now < Date.UTC(2026, 11, 24) ? [["spot-stars", { kind: "ssty" }, line("star vote", /Star Style/, "#sbx-modal .box")]] : []),
   ["spot-tonight", { kind: "tnp" }, spot("sbx-tnpromo", 12000, "Tonight video")], ["spot-tonight-phone", { kind: "tnp", phone: 1 }, spot("sbx-tnpromo", 12000, "Tonight video")],
   ["spot-channel", { kind: "chn", driver: 1 }, spot("sbx-chnudge", 25000, "Community Channel")],
   ["spot-live", { kind: "sbsn", live: () => "s9" }, spot("sbx-sbsn-pop", 9000, "SBSN is live")], ["spot-clan", { kind: "clan" }, spot("sbx-clancard", 9000, "clan card")],
