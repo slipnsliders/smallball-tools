@@ -7,10 +7,10 @@
 main,.hd .in{max-width:1180px}
 .lg{display:grid;grid-template-columns:minmax(300px,2fr) 3fr;gap:16px;align-items:start}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.tabs button{border:2px solid var(--line);background:transparent;border-radius:999px;min-height:42px;padding:0 14px;font-weight:700}.tabs button.on{background:var(--gold);color:#1b1400;border-color:var(--gold)}
-.it{display:block;width:100%;text-align:left;border:0;border-left:6px solid var(--gold);background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:7px}.it[data-ty=bug]{border-left-color:#ff5a6e}.it[data-ty=old]{border-left-color:#6db3ff}.it[data-ty=close]{border-left-color:#4ade80}.it.on{outline:3px solid #ffd166}
+.it{display:block;width:100%;text-align:left;border:0;border-left:6px solid var(--gold);background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:7px}.it[data-ty=bug]{border-left-color:#ff5a6e}.it[data-ty=old]{border-left-color:#6db3ff}.it[data-ty=close]{border-left-color:#4ade80}.it[data-ty=tidy]{border-left-color:#b9a2ff}.it.on{outline:3px solid #ffd166}
 .it b{font-size:16px}.it small{display:block;color:var(--soft);font-size:13.5px}.it span.s{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .one{position:sticky;top:12px;background:var(--card);border-radius:16px;padding:16px;max-height:calc(100vh - 24px);overflow:auto}.one h2{margin:0;font-size:24px;color:#fff}
-.one .pics{display:grid;grid-template-columns:1.5fr 1fr;gap:10px;margin:10px 0}.one .pics a{display:block}.one .pics img{width:100%;max-height:300px;object-fit:contain;background:#081021;border-radius:10px;display:block}
+.one .pics{display:grid;grid-template-columns:1.5fr 1fr;gap:10px;margin:10px 0}.one .pics.td{grid-template-columns:1fr 1fr}#tl{margin-bottom:12px}.one .pics a{display:block}.one .pics img{width:100%;max-height:300px;object-fit:contain;background:#081021;border-radius:10px;display:block}
 .one blockquote{margin:10px 0;padding:10px 14px;background:var(--navy);border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px}.one .pr{border:2px solid #6b4fc4}
 .sb{display:grid;gap:7px}.sb details{background:var(--card);border-radius:12px;padding:10px 12px}.sb summary{display:grid;grid-template-columns:minmax(150px,1.4fr) repeat(4,58px) minmax(80px,1fr);gap:8px;align-items:center;font-weight:700;font-size:16px}.sb summary span{white-space:nowrap}.sb i{display:flex;height:10px;border-radius:999px;overflow:hidden;background:var(--navy)}.sb i u{background:#4ade80}.sb i s{background:#ff5a6e}.sb p{margin:8px 0 0;font-size:15px}
 .kb{display:grid;grid-template-columns:minmax(130px,1.3fr) minmax(70px,2fr) 60px;gap:10px;align-items:center;font-size:16px}.kb em{font-style:normal}.kb i{display:flex;height:10px;border-radius:999px;overflow:hidden;background:var(--card)}.kb i u{background:var(--gold,#facc15)}
@@ -28,6 +28,7 @@ main,.hd .in{max-width:1180px}
     <div class="tabs" id="ty"></div><div class="tabs" id="st"></div>
     <div id="sb" hidden></div>
     <div class="row" id="tools"><input type="text" id="q" placeholder="Search names, words, places" aria-label="Search" style="max-width:340px"><button class="big g" id="csv">⬇ Log for Google Sheets</button><button class="big g" id="tpb">🦸 Super Suggester questions</button></div>
+    <section class="c" id="tl" hidden><h2>🧹 The Tidy Spots link</h2><div class="muted">No passcode: anyone who has this link can see the spots and pictures and send new ones. Press 🛠 Planned to approve a spot, ✅ Done when it's fixed.</div><div class="row"><button class="big one-main" id="tlc">📋 Copy the link</button><button class="big g" id="tlo">Open the page</button><button class="big g" id="tln">Make a new link</button></div><div class="muted" id="tls" role="status"></div></section>
     <section class="c" id="tp" hidden></section>
     <div class="lg" id="lg"><div id="list"></div><div id="one"></div></div>
   </div>
@@ -37,7 +38,7 @@ main,.hd .in{max-width:1180px}
 (function () {
   'use strict';
   var API = 'https://smallball-bot.bamafan425.workers.dev/feedback', KEY = '', ROWS = [], TOP = [], F = { ty: 'bug', st: 'open' }, CUR = null, PICS = [];
-  var TY = { bug: '🐞 Broken', idea: '💡 Ideas', close: '🎯 So close', old: '⏪ Liked it before' }, ST = { new: '📥 New', look: '👀 Looking', plan: '🛠 Planned', done: '✅ Done', no: '🚫 Not now' };
+  var TY = { bug: '🐞 Broken', idea: '💡 Ideas', close: '🎯 So close', old: '⏪ Liked it before', tidy: '🧹 Tidy spots' }, PK = { spot: 'The spot', before: 'Now', after: 'Tidied' }, ST = { new: '📥 New', look: '👀 Looking', plan: '🛠 Planned', done: '✅ Done', no: '🚫 Not now' };
   var $ = function (i) { return document.getElementById(i); }, esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var tick = function (id) { return '#' + id.slice(-5).toUpperCase(); }, when = function (t) { return new Date(t).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ET'; };
   var raw = function (o) { o.key = KEY; return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }); };
@@ -46,7 +47,7 @@ main,.hd .in{max-width:1180px}
   function load() {
     KEY = $('k').value.trim(); if (!KEY) return; ROWS = [];
     (function more(cur) { return api({ do: 'all', cur: cur }).then(function (o) { ROWS = ROWS.concat(o.rows); if (o.topics) TOP = o.topics; if (o.cur) return more(o.cur); }); })('').then(function () {
-      try { sessionStorage.setItem('sbclan-admin', KEY); } catch (e) { } $('login').hidden = true; $('app').hidden = false; paint(); var h = location.hash.slice(1); if (h) show(h);
+      try { sessionStorage.setItem('sbclan-admin', KEY); } catch (e) { } $('login').hidden = true; $('app').hidden = false; paint(); var h = location.hash.slice(1); if (h === 'tidy') { F.ty = 'tidy'; paint(); } else if (h) show(h);
     }).catch(function () { });
   }
   function tabs(el, L, cur, fn) { el.innerHTML = L.map(function (x) { return '<button type="button" data-v="' + x[0] + '"' + (x[0] === cur ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join(''); el.onclick = function (e) { var b = e.target.closest('[data-v]'); if (b) fn(b.dataset.v); }; }
@@ -56,9 +57,15 @@ main,.hd .in{max-width:1180px}
     $('sum').textContent = ROWS.length + ' reports · ' + n(function (r) { return r.st === 'new'; }) + ' new · ' + n(function (r) { return r.w; }) + ' waiting on you';
     tabs($('ty'), Object.keys(TY).map(function (k) { return [k, TY[k] + ' ' + n(function (r) { return r.ty === k && open(r); })]; }).concat([['all', '📜 Whole log'], ['rates', '📊 Scoreboard'], ['cards', '🃏 Cards they like'], ['kits', '🧰 Setups']]), F.ty, function (v) { F.ty = v; if (v === 'rates') { paint(); return rates(); } if (v === 'kits') { paint(); return kits(); } if (v === 'cards') { paint(); return cards(); } if (v === 'all') F.st = 'all'; else if (F.st === 'all') F.st = 'open'; paint(); });
     tabs($('st'), [['open', 'Open'], ['all', 'All']].concat(Object.keys(ST).map(function (k) { return [k, ST[k]]; })), F.st, function (v) { F.st = v; paint(); });
-    var sbd = F.ty === 'rates' || F.ty === 'kits' || F.ty === 'cards'; $('sb').hidden = !sbd; $('st').hidden = $('tools').hidden = $('lg').hidden = sbd; if (sbd) return;
+    var sbd = F.ty === 'rates' || F.ty === 'kits' || F.ty === 'cards'; $('sb').hidden = !sbd; $('st').hidden = $('tools').hidden = $('lg').hidden = sbd; $('tl').hidden = F.ty !== 'tidy'; if (F.ty === 'tidy') tidyLink(); if (sbd) return;
     var L = seen(); $('list').innerHTML = L.map(function (r) { return '<button type="button" class="it' + (CUR === r.id ? ' on' : '') + '" data-id="' + r.id + '" data-ty="' + esc(r.ty) + '"><b>' + esc(r.n) + '</b>' + (r.ss ? ' 🦸' : '') + (r.p ? ' 📸' : '') + (r.pr ? ' ✨' : '') + (r.w ? ' 💬' : '') + (r.pk && r.pk !== 'back' ? ' 🎁' : '') + '<span class="s">' + esc(r.s) + '</span><small>' + ST[r.st] + ' · ' + esc(r.area) + ' · ' + when(r.at) + '</small></button>'; }).join('') || '<p class="muted">Nothing here.</p>';
   }
+  // 🧹 the private link to ../../tidy/: its code lives with the bot, so it is fetched first and the buttons work in one press
+  var TL = '', TLB = false;
+  function tidyLink(fresh) { if ((TL && !fresh) || TLB) return; TLB = true; api({ do: 'tidylink', fresh: fresh ? 1 : 0 }).then(function (o) { TLB = false; TL = o.link; if (fresh) $('tls').textContent = 'New link ready. The old one stops working within a minute. Copy the new one and send it.'; }).catch(function () { TLB = false; }); }
+  $('tlc').onclick = function () { if (!TL) { tidyLink(); $('tls').textContent = 'One moment, then press it again.'; return; } navigator.clipboard.writeText(TL).then(function () { $('tls').textContent = '✓ Copied. Paste it in a message to the player.'; }, function () { $('tls').textContent = TL; }); };
+  $('tlo').onclick = function () { if (TL) window.open(TL, '_blank', 'noopener'); else tidyLink(); };
+  $('tln').onclick = function () { var b = $('tln'); if (!b.dataset.s) { b.dataset.s = 1; b.textContent = 'Stop the old link?'; return; } delete b.dataset.s; b.textContent = 'Make a new link'; tidyLink(true); };
   $('list').onclick = function (e) { var b = e.target.closest('[data-id]'); if (b) show(b.dataset.id); };
   function show(id) { api({ do: 'get', id: id }).then(function (o) { CUR = id; history.replaceState(null, '', '#' + id); one(o.r); paint(); if (innerWidth < 861) $('one').scrollIntoView(); }).catch(function () { }); }
   // what the form suggested while they typed, and what came of it
@@ -70,13 +77,13 @@ main,.hd .in{max-width:1180px}
     var f = r.from, info = [['Page', f.page], ['Using', f.ed ? 'Club Kit ' + (f.ver || '') + ' (' + f.ed + ')' : 'The website'], ['Browser', f.br], ['Device', [f.dev, f.os].filter(Boolean).join(' · ')], ['Window', (f.win || '?') + ' of ' + (f.scr || '?') + ' at ' + (f.zoom || '1×')], ['Colors', f.look], ['Kit settings', f.sw], ['Other choices', f.opts], ['Club', r.club ? '#' + r.club : ''], ['Discord', r.disc], ['They said', [r.often, r.sev].filter(Boolean).join(' · ')], ['Likes most', (r.likes || []).map(likeNm).join(', ')], ['We asked', r.topic], ['Time zone', f.tz]].filter(function (x) { return x[1]; });
     PICS.forEach(URL.revokeObjectURL); PICS = [];
     $('one').innerHTML = '<div class="one"><h2>' + esc(r.name) + (r.ss ? ' 🦸' : '') + '</h2><div class="muted">' + esc(tick(r.id)) + ' · ' + TY[r.ty] + ' · ' + when(r.at) + '</div><blockquote>' + esc(r.t) + '</blockquote>' +
-      (r.pics.length ? '<div class="pics">' + r.pics.map(function (p, i) { return '<a target="_blank" data-p="' + i + '" aria-label="' + (p.k === 'spot' ? 'The spot' : 'Full screen') + '"><span class="muted">' + (p.k === 'spot' ? 'The spot' : 'Full screen') + '</span><img alt=""></a>'; }).join('') + '</div>' : '') +
+      (r.pics.length ? '<div class="pics' + (r.ty === 'tidy' ? ' td' : '') + '">' + r.pics.map(function (p, i) { return '<a target="_blank" data-p="' + i + '" aria-label="' + (PK[p.k] || 'Full screen') + '"><span class="muted">' + (PK[p.k] || 'Full screen') + '</span><img alt=""></a>'; }).join('') + '</div>' : '') +
       (r.prompt ? '<b>✨ Their prompt to Claude</b><blockquote class="pr">' + esc(r.prompt) + '</blockquote>' : '') +
       (r.hints || []).map(function (h, i) { return '<div class="hint" style="margin:8px 0"><i>🔎</i><div><strong>' + esc(sug(h)) + '</strong><span>We suggested it, ' + DID[h.did] + '.</span></div>' + (h.did === 'shown' ? '<div class="hb"><button type="button" class="yes" data-ans="' + i + '">Use as my answer</button></div>' : '') + '</div>'; }).join('') +
       (r.pk ? '<div class="hint" style="margin:8px 0"><i>🎁</i><div><strong>' + { wait: 'Earned a mini pack', rip: 'Earned a mini pack, opened', back: 'Mini pack taken back' }[r.pk.st] + '</strong><span>' + (r.pk.st === 'back' ? (r.pk.n ? r.pk.n + (r.pk.n === 1 ? ' card is' : ' cards are') + ' out of their binder.' : r.pk.m ? 'No cards were left to take.' : 'They hadn\'t opened it.') + (r.pk.left ? ' ' + r.pk.left + ' already traded away.' : '') : when(r.pk.at) + (r.pk.st === 'wait' ? ', not opened yet.' : '.')) + '</span></div>' + (r.pk.st === 'back' ? '' : '<div class="hb"><button type="button" class="nah" id="pkb">Take it back</button></div>') + '</div>' : '') +
       '<div class="tabs" id="sets"></div><dl>' + info.map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' +
       r.talk.map(function (x) { return '<div class="say' + (x.w === 'me' ? '' : ' me') + '"><b>' + (x.w === 'me' ? esc(r.name) : 'You') + ' · ' + when(x.at) + '</b>' + esc(x.t) + '</div>'; }).join('') +
-      '<label for="rep">Answer ' + esc(r.name) + ' <small>(they see it in the form)</small></label><textarea id="rep" rows="2" maxlength="1000"></textarea><label for="note">Your private note</label><textarea id="note" rows="2" maxlength="1500">' + esc(r.note) + '</textarea>' +
+      '<label for="rep">Answer ' + esc(r.name) + '' + (r.ty === 'tidy' ? ' <small>(everyone with the Tidy Spots link sees it)</small>' : ' <small>(they see it in the form)</small>') + '</label><textarea id="rep" rows="2" maxlength="1000"></textarea><label for="note">Your private note</label><textarea id="note" rows="2" maxlength="1500">' + esc(r.note) + '</textarea>' +
       '<div class="row"><button class="big one-main" id="sv">Save</button><button class="big g" id="cp">📋 Copy for Claude</button><button class="big g" id="dr">🗑 Delete</button></div>' +
       '<details class="auto"><summary>🧾 History</summary><dl>' + r.log.map(function (l) { return '<dt>' + when(l.at) + '</dt><dd>' + esc(ST[l.x] || ({ reply: '💬 You answered', pack: '🎁 Earned a mini pack', unpack: '↩ Pack taken back' }[l.x] || '📨 Sent')) + '</dd>'; }).join('') + '</dl></details></div>';
     tabs($('sets'), Object.keys(ST).map(function (k) { return [k, ST[k]]; }), r.st, function (v) { put({ st: v }); });

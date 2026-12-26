@@ -4071,9 +4071,12 @@ async function rsMissRoute(req, env) {
 //   POST /feedback { do:'kit', tok, name, club, s:{…}|null }   🧰 My Club Kit answers, only from players who said yes (fb:k:<tok>; null deletes)
 //   POST /feedback { key, do:'kits', cur? }           everyone's answers, for the log's 🧰 Setups tab
 //   POST /feedback { do:'digest', gh:<GitHub pass> }  the daily summary for Slip's private repo (fbRobot, fbDigest)
+//   POST /feedback { do:'tidy', k }                  🧹 the Tidy Spots board (docs/tidy/): newest spots with first name, status and answers. k = the code in the
+//                                                    private link; anyone who has the link can read, send (ty:'tidy', k, a before picture) and open its pictures
+//   POST /feedback { key, do:'tidylink', fresh? }    that code (made the first time; fresh = a new one, so the old link stops working)
 //   POST /feedback { key, do:'topics', topics:[…] }  the Super Suggester list (admin key = SHARED_SECRET)
 // Set Worker variable FEEDBACK_CHANNEL to get a short line in a Discord channel for each new report (no pictures; off until set).
-const FB_TYPES = { bug: '🐞 Something\'s broken', idea: '💡 Idea', close: '🎯 So close', old: '⏪ Liked it better before' };
+const FB_TYPES = { bug: '🐞 Something\'s broken', idea: '💡 Idea', close: '🎯 So close', old: '⏪ Liked it better before', tidy: '🧹 Tidy spot' };
 const FB_HINTS = ['off', 'hides', 'offer', 'grumpy', 'mute', 'na', 'update'];   // 🔎 what the form suggested while they typed (docs/feedback/hints.js)
 const FB_ST = ['new', 'look', 'plan', 'done', 'no'], FB_PIC_MAX = 1600 * 1024, FB_PICS = 4;
 const FB_TOPICS = [
@@ -4084,6 +4087,11 @@ const FB_TOPICS = [
   { id: 'phone', q: 'What is the most annoying thing on a phone?', area: 'phone' },
 ];
 const fbUrl = (s) => String(s == null ? '' : s).replace(/[<>\s]/g, '').replace(/([?&#])(k|key|e|em|email|tok|token|code|auth|secret|pass|password)=[^&#]*/gi, '$1').slice(0, 300);   // never keep a sign-in key or an address out of a link
+// 🧹 Tidy Spots (Benton, Dec 26: "have him keep looking for visual tidy spots and making suggestions", "No need to pass code just if someone has
+// link"). Same reports as the rest of the log, ty 'tidy'. The link's code lives here and never in the repo, which anyone can read.
+const TIDY_KEY = 'fb:tidycode', TIDY_SHOW = 60, TIDY_WAIT = 150;   // spots on the board · unread ones before the page asks for a pause
+const tidyOk = async (kv, k) => { const c = await kv.get(TIDY_KEY); return !!c && c.length >= 20 && String(k || '') === c; };
+async function tidyKeys(kv) { const L = []; let cursor; do { const l = await kv.list({ prefix: 'fb:r:', limit: 1000, cursor }); L.push(...l.keys.filter((x) => (x.metadata || {}).ty === 'tidy')); cursor = l.list_complete ? '' : l.cursor; } while (cursor); return L; }
 // 🧰 one player's My Club Kit answers (docs/my-kit/), kept to known shapes and short plain values
 function fbKit(s, line) {
   const id = (v) => (/^[a-z0-9]{1,24}$/.test(String(v == null ? '' : v)) ? String(v) : ''), ids = (v, n) => (Array.isArray(v) ? v : []).map(id).filter(Boolean).slice(0, n), obj = (v) => (v && typeof v === 'object' ? v : {});
@@ -4257,15 +4265,20 @@ async function feedbackRoute(req, env, ctx) {
     if (!ty) return out({ error: 'Pick what kind of feedback it is first.' }, 400);
     if (name.length < 2) return out({ error: 'Put your owner name on it, so we know who to thank.' }, 400);
     if (t.length < 8) return out({ error: 'Tell us a little more first.' }, 400);
+    const tidy = ty === 'tidy'; if (tidy && !(await tidyOk(kv, o.k))) return out({ error: 'This link has stopped working. Ask Slip for the new one.', link: 0 }, 403);
     const pics = [];
-    for (const p of (Array.isArray(o.pics) ? o.pics : []).slice(0, FB_PICS)) {
+    for (const p of (Array.isArray(o.pics) ? o.pics : []).slice(0, tidy ? 2 : FB_PICS)) {
       let b; try { b = skinB64(p.b64, /^data:image\/\w+;base64,/); } catch (e) { return out({ error: 'One of the pictures didn\'t come through. Take it off and add it again.' }, 400); }
       const z = b.length > 24 ? imgSize(b) : null;
       if (!z || !z.w || !z.h || z.w > 4000 || z.h > 6000) return out({ error: 'Screenshots need to be a normal PNG or JPG picture.' }, 400);
       if (b.length > FB_PIC_MAX) return out({ error: 'One of the pictures is too big.' }, 413);
-      pics.push({ b, k: p.k === 'spot' ? 'spot' : 'full', ct: z.type === 'png' ? 'image/png' : 'image/jpeg', w: z.w, h: z.h });
+      pics.push({ b, k: tidy ? (p.k === 'after' ? 'after' : 'before') : p.k === 'spot' ? 'spot' : 'full', ct: z.type === 'png' ? 'image/png' : 'image/jpeg', w: z.w, h: z.h });
     }
-    if (!(await clanLimit(env, req, 'feedback', 10))) return out({ error: 'That\'s a lot of feedback for one hour. Thank you! Try again a little later.' }, 429);
+    if (tidy) {
+      if (pics.filter((p) => p.k === 'before').length !== 1) return out({ error: 'Add a picture of how it looks now.' }, 400);
+      if (!(await clanLimit(env, req, 'feedbacktidy', 30))) return out({ error: 'That\'s a lot of spots for one hour. Thank you! Try again a little later.' }, 429);
+      if ((await tidyKeys(kv)).filter((x) => x.metadata.st === 'new').length >= TIDY_WAIT) return out({ error: 'Slip has a big pile to read first. Try again in a few days.' }, 429);
+    } else if (!(await clanLimit(env, req, 'feedback', 10))) return out({ error: 'That\'s a lot of feedback for one hour. Thank you! Try again a little later.' }, 429);
     const rnd = crypto.getRandomValues(new Uint8Array(20)), hex = [...rnd].map((x) => x.toString(16).padStart(2, '0')).join('');
     const id = (9e12 - Date.now()).toString(36) + hex.slice(0, 4), f = o.from && typeof o.from === 'object' ? o.from : {}, from = {};
     ['ed', 'ver', 'os', 'br', 'dev', 'scr', 'win', 'zoom', 'look', 'lang', 'tz', 'title', 'sw', 'opts'].forEach((k) => { const v = line(f[k], k === 'sw' ? 2500 : k === 'opts' ? 1200 : 90); if (v) from[k] = v; });
@@ -4313,12 +4326,18 @@ async function feedbackRoute(req, env, ctx) {
   }
   if (o.do === 'pic') {
     const r = await load(okId(o.id)), n = Math.floor(Number(o.n)) || 0;
-    if (!r || !(admin || mine(r)) || !r.pics[n]) return out({ error: 'No picture there.' }, 404);
+    if (!r || !(admin || mine(r) || (r.ty === 'tidy' && await tidyOk(kv, o.k))) || !r.pics[n]) return out({ error: 'No picture there.' }, 404);
     const key = 'feedback/' + r.id + '-' + n; let b = null;
     if (R2) { const g = await R2.get(key); if (g) b = await g.arrayBuffer(); }
     if (!b) b = await kv.get('fbp:' + key, 'arrayBuffer');
     if (!b) return out({ error: 'That picture is gone.' }, 404);
     return new Response(b, { headers: { ...LOGO_CORS, 'content-type': r.pics[n].ct, 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff' } });
+  }
+  if (o.do === 'tidy') {
+    if (!(await tidyOk(kv, o.k))) return out({ error: (await clanLimit(env, req, 'feedbacktidyk', 60)) ? 'This link has stopped working. Ask Slip for the new one.' : 'Too many tries. Wait an hour.', link: 0 }, 403);
+    const K = await tidyKeys(kv), n = {}; K.forEach((x) => { n[x.metadata.st] = (n[x.metadata.st] || 0) + 1; });
+    const spots = (await Promise.all(K.slice(0, TIDY_SHOW).map((x) => load(x.name.slice(5))))).filter(Boolean).map((r) => ({ id: r.id, at: r.at, up: r.up || r.at, st: r.st, area: r.area, sev: r.sev, t: r.t, name: ownFirst(r.name), pics: r.pics.map((p) => ({ k: p.k, w: p.w, h: p.h })), talk: r.talk }));
+    return out({ ok: true, n, all: K.length, spots }, 200, { 'cache-control': 'private, no-store' });
   }
   if (o.do === 'say') {
     const r = await load(okId(o.id)); if (!mine(r)) return out({ error: 'That report isn\'t on this device.' }, 404);
@@ -4348,6 +4367,10 @@ async function feedbackRoute(req, env, ctx) {
     const l = await kv.list({ prefix: 'fb:k:', limit: 100, cursor: o.cur || undefined });
     const rows = await Promise.all(l.keys.map(async (k) => { try { return JSON.parse(await kv.get(k.name)); } catch (e) { return null; } }));
     return out({ ok: true, rows: rows.filter(Boolean), cur: l.list_complete ? '' : l.cursor || '' });
+  }
+  if (o.do === 'tidylink') {
+    let c = await kv.get(TIDY_KEY); if (!c || o.fresh === 1) { c = [...crypto.getRandomValues(new Uint8Array(12))].map((x) => x.toString(16).padStart(2, '0')).join(''); await kv.put(TIDY_KEY, c); }
+    return out({ ok: true, link: 'https://smallball.club/tidy/#' + c });
   }
   if (o.do === 'unrate') { if (/^[a-f0-9]{32}$/.test(String(o.id || ''))) await kv.delete('fb:v:' + o.id); return out({ ok: true }); }
   if (o.do === 'topics') {

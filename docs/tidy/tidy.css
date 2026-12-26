@@ -1,0 +1,21 @@
+/* 🧹 tidy/ (on top of ../feedback/feedback.css). Lavender = tidy spots, same as in Slip's log. */
+main,.hd .in{max-width:860px}body{--ty:#f2b705}
+.td-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.td-slot{border:2px dashed #4c639a;border-radius:14px;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;min-height:170px}
+.td-slot.over{border-color:var(--gold);background:#1d3260}.td-slot.has{border-style:solid;border-color:var(--line);justify-content:flex-start}
+.td-slot>b{font-size:17px;color:#fff}.td-slot>span{color:var(--soft);font-size:14.5px}.td-slot img{width:100%;height:170px;object-fit:contain;background:#081021;border-radius:10px;display:block}
+.td-p{margin:10px 0 0;color:var(--soft);font-size:14.5px}.td-send{margin:2px 0 4px}
+.td-look{margin-top:22px}.td-look p{margin:0 0 10px}.td-look li{margin:5px 0}.td-look ul{margin:8px 0 0;padding-left:20px}.td-look details{margin-top:12px}.td-look summary{color:#ffd166;font-weight:700;padding:6px 0}.td-look summary::after{content:" ▾"}
+.td-n{border-top:1px solid var(--line);padding:10px 0}.td-n:first-child{border:0;padding-top:0}.td-n b{display:block;font-size:17px;color:#fff}.td-n span{color:var(--cream)}
+.td-h{font-size:24px;color:#fff;margin:28px 0 10px}#flt{margin-bottom:12px}
+.td-s{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px}
+.td-top{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14.5px;color:var(--soft)}.td-top .st{color:var(--cream)}.td-top .st.look{color:#1b1400}.td-top .st.plan{color:#06182e}.td-top .st.done{color:#06260f}
+.td-s>p{margin:10px 0;font-size:17px;white-space:pre-wrap;overflow-wrap:anywhere}
+.td-s .td-two button{border:0;padding:0;background:none;text-align:left;width:100%}.td-s .td-two button span{display:block;font-weight:700;font-size:14.5px;margin-bottom:4px}
+.td-s .td-two i{display:block;background:#081021;border-radius:10px;overflow:hidden;font-style:normal;max-height:300px;min-height:60px;width:100%}.td-s img:not([src]){visibility:hidden}.td-s .td-two{align-items:start}.td-s .td-two img{width:100%;height:100%;object-fit:contain;display:block}
+.td-s .td-one{grid-template-columns:1fr}
+.td-say{flex-flow:row wrap;gap:8px;margin-top:10px}.td-say input{flex:1 1 200px;width:auto}.td-say .err{flex:1 1 100%}
+.td-news{background:#143d26;border:2px solid #4ade80;border-radius:14px;padding:11px 14px;font-weight:700;margin-bottom:12px}
+dialog{border:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#050a16;color:var(--cream)}dialog[open]{display:flex;flex-direction:column}
+.td-bar{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px}.td-pic{flex:1;min-height:0;overflow:auto;display:grid;place-items:center;padding:0 10px 10px}.td-pic img{max-width:100%;max-height:100%;object-fit:contain}
+@media(max-width:520px){.td-s .td-two{grid-template-columns:1fr}.td-slot{padding:10px 8px;min-height:150px}.td-slot img{height:120px}.td-slot .big{padding:0 12px}}

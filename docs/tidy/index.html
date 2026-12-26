@@ -1,0 +1,38 @@
+<!doctype html><html lang="en" class="one-own-h1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
+<title>Tidy Spots · SmallBall.Club</title><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%B9%3C/text%3E%3C/svg%3E">
+<!-- 🧹 Tidy Spots (Benton, Dec 26, 2026): a private link for a player with a good eye. They add a picture of how something looks now,
+     their own tidied version if they have one, and a note; the list under it shows what Slip said yes to and what's fixed.
+     The link is smallball.club/tidy/#<code>. The code is kept by the bot (POST /feedback do:'tidy'), never in this repo, which
+     anyone can read. Spots are feedback reports of type 'tidy': Slip answers them, and copies or renews the link, on
+     feedback/admin/ → 🧹 Tidy spots. Not in any menu. Test: node tools/tidy-test.mjs -->
+<link rel="stylesheet" href="../feedback/feedback.css?v=6"><link rel="stylesheet" href="tidy.css?v=1">
+<link rel="stylesheet" href="../assets/one-style.css?v=1">
+</head><body>
+<header class="hd"><div class="in"><div class="ball" aria-hidden="true">🧹</div><div class="ht"><h1>Tidy Spots</h1><p>See something that could look better? Show us.</p></div></div></header>
+<main>
+  <section class="c" id="nolink" hidden><h2 id="nlh">This page needs its private link</h2><p id="nlp">Open the whole link Slip sent you, with everything after the #. If it stopped working, ask Slip for the new one.</p></section>
+  <div id="app" hidden>
+    <div class="td-news" id="news" role="status" hidden></div>
+    <form id="f" novalidate>
+      <section class="c"><h2>Show us the spot</h2>
+        <div class="td-two"><div class="td-slot" id="s0"></div><div class="td-slot" id="s1"></div></div>
+        <p class="td-p">Everyone with this link can see your pictures, so crop out anything private.</p></section>
+      <section class="c"><h2 id="tq">What should change?</h2><textarea id="t" rows="3" maxlength="1500" aria-labelledby="tq" placeholder="The words on the skill boxes are cut off. Smaller letters would fit."></textarea>
+        <label id="kl">What's wrong with it? <small>(optional)</small></label><div class="chips" id="kind" role="group" aria-labelledby="kl"></div>
+        <label id="al">Where is it?</label><div class="chips" id="area" role="group" aria-labelledby="al"></div>
+        <label for="name">Your owner name</label><input type="text" id="name" maxlength="40" autocomplete="nickname"></section>
+      <div class="hp" aria-hidden="true"><input type="text" id="hp" tabindex="-1" autocomplete="off"></div>
+      <div class="td-send"><div class="err" id="err" role="alert"></div><button class="send" id="send">Send this spot</button></div>
+    </form>
+    <section class="c td-look"><h2>Where to look next</h2><div id="next"></div><button type="button" class="big g" id="more">Show me other places</button>
+      <details><summary>What good looks like</summary><ul>
+        <li>No word or number is ever cut off.</li><li>You can read it without leaning in.</li><li>Things line up, with even space around them.</li>
+        <li>One gold button in each spot, for the main thing to press.</li><li>Green means Play or on. Red means LIVE, Watch or a warning. Blue is a link.</li><li>Nothing covers the players on the field.</li></ul></details></section>
+    <section id="board"><h2 class="td-h">The list</h2><div class="chips" id="flt" role="group" aria-label="Which spots"></div><div id="list"></div></section>
+  </div>
+</main>
+<dialog id="big" aria-label="Picture"><div class="td-bar"><div class="chips" id="bt"></div><button type="button" class="big g" id="bx">Close</button></div><div class="td-pic"><img id="bi" alt=""></div></dialog>
+<input type="file" id="file" accept="image/*" hidden>
+<script src="tidy.js?v=1"></script><script src="../assets/disclaimer.js" defer></script>
+</body></html>
