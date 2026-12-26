@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎨 **New pixel-art packs**: every pack on the Rip page now has drawn wrapper art (red-and-green Christmas, gold Hill and tournament, parchment Legends, blue for club and season packs) with the club's name on the label, and it tears open with cards sticking out.
 - 🎉 Eight more fans in the Derby crowd: 16 different faces now.
 - 🥧 **Pie Pal, skill stickers and an umpire in the kid games** (smallball.club/hit/): Pie Pal shows how much pie is left, the skills you gain have their own stickers, and an umpire calls safe, out, strike three, fouls and homers from the corner.
 - ➕ **Tournament Central 4.59: the commish can put your club in for you.** If signing up isn't working for you, ask, and your club goes in with the same checks as a normal sign-up.
