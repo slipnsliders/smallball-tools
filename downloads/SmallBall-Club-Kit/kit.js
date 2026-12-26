@@ -62,7 +62,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.400.0";   // filled in by the build
+  const KIT_VERSION = "1.401.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4216,6 +4216,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.401.0", d: "Dec 26", k: "small", items: ["⭐ <b>ProLeague games: straight to your game.</b> <b>▶ Play as</b> in Pro League HQ, on your team page, in My SmallBall → Due up and in the ⚡ bar on the Games page now opens the Games page with that one game on a card at the top: your club, the opponent and Play. No more looking for them in the fixtures table. <b>▶ you start</b> on the HQ's Opponents and Table tabs goes there too.", "🛠 <b>The ProLeague fixtures table stays open.</b> It folded itself away once you had started all of your own games. Tap Hide or Show on it any time."] },
     { v: "1.400.0", d: "Dec 26", k: "small", items: ["🟢 <b>User Leagues has its own page.</b> The User Leagues door on the 2005 Leagues page now opens every league run by players: Hold the Hill, the Farm Hill, the Lockout League, the College Football Playoff, and the leagues other groups run, with your own spots in them. It used to open Tournaments. Part of the 🕰️ 2005 pages trial on computers."], mob: [] },
     { v: "1.399.0", d: "Dec 26", k: "big", items: ["📰 <b>My SmallBall has a front page.</b> The Morning Round-Up newspaper lands on top of your clubs, with the big story, yesterday's best and how many games you have to start. Beside it: a peek at the Community chat and the newest forum topics.", "🃏 Under the paper: packs to rip and free cards, the newest Home Plate News, Hold the Hill, what's on SBSN, tournaments taking sign-ups, and both Discords. The cards box stays away if you turned Card messages off.", "🧰 <b>Your kit has a home:</b> the new My Club Kit tab on My SmallBall. See what changed lately and turn it on or off right there, flip any switch in the control panel, or let a few questions set the kit up for you.", "☀ Signed in to SB Alerts? <b>Read your full paper</b> opens your own Round-Up right on the page. Just want your clubs? Press <b>Fold the front page</b> and it stays folded."] },
     { v: "1.398.0", d: "Dec 26", k: "big", sw: ["team05"], items: ["🧩 <b>Build your own Leagues page.</b> On the 2005 Leagues page, press <b>🧩 Build my page</b>. Every box can move, and there are 15 more to add: home run leaders, batting average, no-hitters, classic games, big upsets, a note to yourself and more. Press 🎨 on a box to pick one of six looks (2005, Clean, Scoreboard, Newspaper, Ticket, No frame), its color and how many rows it shows. Or start from a ready-made page. ↶ Undo takes anything back. It is part of the 🕰️ 2005 pages trial on computers."], mob: [] },
@@ -20612,7 +20613,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     if (tn.dataset.h !== th) { tn.dataset.h = th; tn.innerHTML = th; }
     [...col.children].forEach((c) => {
       if (/^(sbx-gdue|sbx-chban|g-msg)$/.test(c.id) || /^(SCRIPT|STYLE)$/.test(c.tagName)) return;
-      tag(c, c === acts || c.matches(".gp-fix, #sbx-plscout") ? "pro" : c.id === "sbx-gcards" ? [its.some(isHill) ? "lg" : "", nt ? "tour" : ""].join(" ").trim() || "none" : c.id === "sbx-gtn" ? "tour" : c.id === "sbx-glg" ? "lg" : c.id === "sbx-ghist" ? "hist" : "quick");
+      tag(c, c === acts || c.matches(".gp-fix, #sbx-plscout, #sbx-plgo") ? "pro" : c.id === "sbx-gcards" ? [its.some(isHill) ? "lg" : "", nt ? "tour" : ""].join(" ").trim() || "none" : c.id === "sbx-gtn" ? "tour" : c.id === "sbx-glg" ? "lg" : c.id === "sbx-ghist" ? "hist" : "quick");
     });
     const side = main.querySelector(".gp-side"), my = side && [...side.querySelectorAll(":scope > .gres")].pop();
     if (side) { if (wide) { if (side.dataset.sbxgs) delete side.dataset.sbxgs; } else tag(side, "live"); }
@@ -20796,8 +20797,8 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
   // schedule of games left to start and games to be started against you). Phase 1: club chips, the game-set switch and the
   // 📋 To do list, plus a ⭐ Pro League block on your own club's page (data-sbxsec="pl", the team page's ⭐ Pro League tab).
   // In SmallBall's ProLeague fixtures the visiting club (@) starts the game: SmallBall shows Play on your away rows and
-  // "their visit" on your home rows. Read-only: ▶ Play as switches SmallBall's club picker, opens the ProLeague fixtures
-  // on the Games page and outlines SmallBall's own Play; the kit never presses it. Shares PL Scout's cached reads (SCO).
+  // "their visit" on your home rows. Read-only: ▶ Play as switches SmallBall's club picker, opens the Games page
+  // with that one game on a card at the top (plgoTick); the kit never presses Play. Shares PL Scout's cached reads (SCO).
   const PLHQ = { F: {}, ST: {}, busy: false, at: 0, club: "", pt: 0, n: 0, of: 0, pb: {}, open: "", logAll: "", tab: (() => { try { const v = localStorage.getItem("sbx-plhq-tab"); return ["opp", "table", "mine"].includes(v) ? v : "todo"; } catch (_) { return "todo"; } })() };
   const PLHQ_SETS = [["plbl", "⭐ PL + BigLeague", "ProLeague and BigLeague games"], ["pl", "⭐ ProLeague only", "ProLeague games only"], ["good", "🤝 Good matches", "good matches only (ProLeague or BigLeague)"]];
   const plhqSet = () => { let v = ""; try { v = localStorage.getItem("sbx-plhq-set") || ""; } catch (_) {} return PLHQ_SETS.some((s) => s[0] === v) ? v : "plbl"; };
@@ -20853,7 +20854,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     const fm = !f ? (it.st === "mine" || it.st === "theirs" ? '<small class="pq-f">Form …</small>' : "") : f.fail ? '<small class="pq-f">Form: couldn\'t load</small>' :
       '<small class="pq-f' + (f.n < 5 ? " few" : "") + '" title="' + esc(PLHQ_SETS.find((x) => x[0] === set)[2]) + ' this season">' + (f.n ? plhqDots(f) + "Form <b>" + f.w10 + "–" + f.l10 + "</b> last " + f.n10 + (f.n > f.n10 ? " · " + f.w + "–" + f.l + " in " + f.n : "") + (f.stk ? " · " + f.stk : "") + (f.n < 5 ? " · only " + f.n + (f.n === 1 ? " game" : " games") : "") : "No games yet") + "</small>";
     let act = "";
-    if (it.st === "mine") act = '<a class="sbx-k-btn sm pq-go" href="#/games" data-pqgo="' + esc(it.me) + ":" + esc(String(it.x.fixture_id)) + '" title="Switches to ' + esc(dueNm(it.me)) + ' and opens your ProLeague fixtures on the Games page with SmallBall\'s Play outlined. You press Play.">▶ Play as ' + esc(dueNm(it.me)) + "</a>";
+    if (it.st === "mine") act = pqPlay(it.me, it.x.fixture_id, "▶ Play as " + esc(dueNm(it.me)), "pq-go");
     else if (it.st === "theirs") act = '<span class="pq-wait" title="In the ProLeague the visiting club starts the game">⏳ They start it</span>';
     else if (it.st === "live") act = '<a class="pq-live" href="/training?watch=' + esc(String(it.x.game_id || "")) + '">🔴 Live · watch</a>';
     else { const g = scRes(it.x, it.me); act = '<span class="pq-res pq-bx ' + g.w + '" role="button" tabindex="0" data-boxg="' + esc(String(it.x.game_id)) + '" title="Box score">' + g.w + " " + g.a + "–" + g.b + '</span> <a class="pq-w" href="/training?watch=' + esc(String(it.x.game_id)) + '" title="Watch again">▶ Watch</a>'; }
@@ -20909,7 +20910,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     L.forEach((it) => { const k = it.me + "|" + it.oid; if (!m.has(k)) m.set(k, { k, me: it.me, oid: it.oid, oname: it.oname, lg: it.lg, lgName: it.lgName, fx: [] }); m.get(k).fx.push(it); });
     return [...m.values()];
   }
-  const plhqFxChip = (it) => '<span class="pq-fxc ' + it.st + '">' + (it.away ? "@" : "vs") + " · " + (it.st === "mine" ? "▶ you start" : it.st === "theirs" ? "⏳ they start" : it.st === "live" ? "🔴 live" : (() => { const g = scRes(it.x, it.me); return it.x.game_id ? '<span class="pq-bx" role="button" tabindex="0" data-boxg="' + esc(String(it.x.game_id)) + '" title="Box score">' + g.w + " " + g.a + "–" + g.b + '</span>' : g.w + " " + g.a + "–" + g.b; })()) + "</span>";
+  const plhqFxChip = (it) => '<span class="pq-fxc ' + it.st + '">' + (it.away ? "@" : "vs") + " · " + (it.st === "mine" ? '<span class="pq-ys" role="button" data-pqgo="' + esc(it.me) + ":" + esc(String(it.x.fixture_id)) + '" title="Go to this game. You press Play.">▶ you start</span>' : it.st === "theirs" ? "⏳ they start" : it.st === "live" ? "🔴 live" : (() => { const g = scRes(it.x, it.me); return it.x.game_id ? '<span class="pq-bx" role="button" tabindex="0" data-boxg="' + esc(String(it.x.game_id)) + '" title="Box score">' + g.w + " " + g.a + "–" + g.b + '</span>' : g.w + " " + g.a + "–" + g.b; })()) + "</span>";
   function plhqReport(o, set) {
     const G = plhqGames(o.oid), MG = plhqGames(o.me), P = plhqProf(o.oid); plhqProf(o.me);
     if (!G || !MG) return '<div class="pq-wait">⏳ Reading both clubs\' games…</div>';
@@ -21132,7 +21133,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
 #sbx-hpage[data-kind="plhq"] .pq-chev{font-style:normal;font-weight:800;color:var(--blue,#7cb2e6)}
 #sbx-hpage[data-kind="plhq"] .pq-fxs{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 #sbx-hpage[data-kind="plhq"] .pq-fxc{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--ground,rgba(0,0,0,.2));color:var(--ink-2,#b3bcd3)}
-#sbx-hpage[data-kind="plhq"] .pq-fxc.mine{background:#f59e0b;color:#1b1300}#sbx-hpage[data-kind="plhq"] .pq-fxc.live{background:#ef4444;color:#fff}
+#sbx-hpage[data-kind="plhq"] .pq-fxc.mine{background:#f59e0b;color:#1b1300}#sbx-hpage[data-kind="plhq"] .pq-ys{cursor:pointer;text-decoration:underline}#sbx-hpage[data-kind="plhq"] .pq-fxc.live{background:#ef4444;color:#fff}
 #sbx-hpage[data-kind="plhq"] .pq-rep{padding:2px 14px 14px;border-top:1px solid var(--line,rgba(255,255,255,.15))}
 #sbx-hpage[data-kind="plhq"] .pq-sec{margin:14px 0 0}
 #sbx-hpage[data-kind="plhq"] .pq-sec h4{margin:0 0 8px;font-size:14px;font-weight:800}
@@ -21308,7 +21309,7 @@ html.sbx-m #sbx-hpage[data-kind="plhq"] .pq-seg{margin-left:0}
       h += '<div class="pq-tabs">' + tb("todo", "📋 To do") + tb("opp", "🔎 Opponents <small>" + nOpp + "</small>") + tb("table", "📊 Table") + tb("mine", "📈 My season") + "</div>";
       h += PLHQ.tab === "opp" ? plhqOppView(L, set, multi) : PLHQ.tab === "table" ? plhqTable(clubs, cur, set, multi) : PLHQ.tab === "mine" ? plhqMine(clubs, cur, set, multi) : plhqTodo(L, set, multi);
     }
-    if (clubs.length) h += '<div class="pq-k">In the ProLeague the visiting club starts the game (<b>@</b> = you visit, so you press Play; <b>vs</b> = they visit you). <b>▶ Play as</b> switches to that club and opens your ProLeague fixtures on the Games page with SmallBall\'s Play outlined; you press it. Form counts this season\'s ' + esc(PLHQ_SETS.find((x) => x[0] === set)[2]) + "; exhibitions never count.</div>";
+    if (clubs.length) h += '<div class="pq-k">In the ProLeague the visiting club starts the game (<b>@</b> = you visit, so you press Play; <b>vs</b> = they visit you). <b>▶ Play as</b> switches to that club and opens the Games page with that game at the top, ready for you to press Play. Form counts this season\'s ' + esc(PLHQ_SETS.find((x) => x[0] === set)[2]) + "; exhibitions never count.</div>";
     if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
     // 📜 "All their games" from PL Scout: hold the Game log in view while the parts above it are still loading
     if (Date.now() < (PLHQ.toLog || 0)) { const gl = el.querySelector(".pq-oc.op [data-pqgl]"); if (gl) { gl.style.scrollMarginTop = "120px"; gl.scrollIntoView({ block: "start" }); } }
@@ -21331,20 +21332,71 @@ html.sbx-m #sbx-hpage[data-kind="plhq"] .pq-seg{margin-left:0}
       el.addEventListener("toggle", (e) => { if (e.target.matches && e.target.matches("details.pq-g.done")) { PLHQ.dOpen = e.target.open; } }, true);
     }
   }
-  // ▶ Play as: your club in SmallBall's picker, the Games page on its ⭐ ProLeague tab, and that fixture's own Play outlined
+  // ▶ Play as: your club in SmallBall's picker, then the Games page with that one game on a card at the top and SmallBall's
+  // Play for it (Slip, Dec 26: being dropped at the fixtures table "and then relooking for opponent is confusing"). The Play
+  // on the card is a copy of the fixture's own SmallBall button, so the owner's press opens SmallBall's Official Game box for
+  // that fixture; the kit never presses it. No copy is made when SmallBall offers no Play for that game.
+  const PLGO = { me: "", fid: "", at: 0, seen: false, shut: false };
+  const pqPlay = (me, fid, lbl, cls) => '<a class="sbx-k-btn sm' + (cls ? " " + cls : "") + '" href="#/games" data-pqgo="' + esc(me) + ":" + esc(String(fid)) + '" title="Switches to ' + esc(dueNm(me)) + ' and opens the Games page with this game at the top. You press Play.">' + lbl + "</a>";
   function plhqGo(me, fid) {
     const sel = document.getElementById("who-team");
     if (sel && sel.value !== me && [...sel.options].some((o) => o.value === me)) { sel.value = me; sel.dispatchEvent(new Event("input", { bubbles: true })); sel.dispatchEvent(new Event("change", { bubbles: true })); }
+    Object.assign(PLGO, { me: String(me), fid: String(fid), at: Date.now(), seen: false });
     try { GSEC.k = "pro"; if (/^#\/games\b/.test(location.hash)) gamesSections(); } catch (_) {}
-    setTimeout(() => {
-      location.hash = "#/games";
-      let n = 0; const t = setInterval(() => {
-        const fx = document.querySelector("main .gp-fix"); if (fx && fx.tagName === "DETAILS" && !fx.open) fx.open = true;
-        const b = fx && fx.querySelector('button.sbx-fxsc[data-scx="' + fid + '"]'), tr = b && b.closest("tr"), pb = tr && [...tr.querySelectorAll("button, a")].find((x) => !x.classList.contains("sbx-fxsc") && /^\s*play\s*$/i.test(x.textContent || ""));
-        if (pb || ++n > 60) { clearInterval(t); const tg = pb || fx; if (tg) { tg.scrollIntoView({ block: "center", behavior: "smooth" }); if (pb) { pb.classList.add("sbx-flash"); setTimeout(() => pb.classList.remove("sbx-flash"), 3200); } } }
-      }, 150);
-    }, 350);
+    setTimeout(() => { location.hash = "#/games"; }, 350);
   }
+  function plgoTick() {
+    const games = /^#\/games\b/.test(location.hash), fx = games ? document.querySelector("main .gp-fix") : null;
+    // SmallBall folds the fixtures away once you have no game left to start, which looks like the table is gone (Slip, Dec 26).
+    // Open it each time the page is drawn, unless you folded it yourself.
+    if (fx && fx.tagName === "DETAILS" && !fx.dataset.sbxfo) {
+      fx.dataset.sbxfo = "1"; plgoCss(); if (!PLGO.shut) fx.open = true;
+      const sm = fx.querySelector("summary"); if (sm) sm.addEventListener("click", () => { PLGO.shut = fx.open; });
+    }
+    let el = document.getElementById("sbx-plgo");
+    if (!PLGO.fid) { el?.remove(); return; }
+    const age = Date.now() - PLGO.at, who = document.getElementById("who-team");
+    if (age > 3000 && (!games || (who && who.value !== PLGO.me))) { PLGO.fid = ""; el?.remove(); return; }
+    const acts = games ? document.querySelector("main .gp-acts") : null, col = acts && acts.parentElement;
+    if (!col || (who && who.value !== PLGO.me)) { el?.remove(); return; }
+    const F = PLHQ.F[PLGO.me] || SCO.c["f" + PLGO.me], x = Array.isArray(F) ? F.find((f) => String(f.fixture_id) === PLGO.fid) : null;
+    const own = fx && fx.querySelector('button[data-play="pro"][data-fixture="' + PLGO.fid.replace(/\D/g, "") + '"]');
+    if (!own && age < 1500) return;   // SmallBall is still drawing this club's page
+    plgoCss();
+    const oid = x ? String(x.home_team_id) : "", onm = x ? honClub(x.home_name) : own ? own.dataset.oppname || "" : "", r = x && plhqRowOf(x.league_id, oid), wait = !own && age < 9000;
+    const side = (id, nm, st) => "<span>" + (id ? logoOf(id, nm) : "") + "<b>" + esc(nm) + "</b>" + (st != null ? sbOf(id, st) : "") + "</span>", mr = x && plhqRowOf(x.league_id, PLGO.me);
+    const h = '<div class="pg-k">⭐ Your ProLeague game<button type="button" class="pg-x" data-pgx title="Close" aria-label="Close">✕</button></div><div class="pg-v">' + side(PLGO.me, dueNm(PLGO.me), mr && mr.star10 != null ? +mr.star10 : null) + "<i>at</i>" + side(oid, onm || "your opponent", r && r.star10 != null ? +r.star10 : null) + '<span class="pg-p"></span></div>' +
+      '<div class="pg-n">' + (own ? "Press Play to open SmallBall's Official Game box for this game. Your other fixtures are below." : wait ? "Loading this game…" : "SmallBall isn't offering Play for this game right now. It may already be under way or played. Every fixture is below.") + "</div>";
+    if (!el || el.parentElement !== col) {
+      el?.remove(); el = document.createElement("section"); el.id = "sbx-plgo"; el.dataset.sbxgs = "pro"; col.prepend(el);
+      el.addEventListener("click", (e) => { if (e.target.closest("[data-pgx]")) { PLGO.fid = ""; el.remove(); } });
+    }
+    const key = h + (own ? "1" : "0"); if (el.dataset.h !== key) {
+      el.dataset.h = key; el.innerHTML = h;
+      if (own) { const b = document.createElement("button"); b.type = "button"; b.className = "btn red sbx-plgo-b"; b.textContent = "Play"; b.dataset.play = "pro"; b.dataset.fixture = own.dataset.fixture; b.dataset.oppname = own.dataset.oppname || onm; el.querySelector(".pg-p").appendChild(b); }
+    }
+    if (own && !PLGO.seen) { PLGO.seen = true; el.scrollIntoView({ block: "center" }); }
+  }
+  function plgoCss() {
+    if (document.getElementById("sbx-plgo-css")) return;
+    const st = document.createElement("style"); st.id = "sbx-plgo-css";
+    st.textContent = `main .gp-fix > summary::after{content:"Show ▾";margin-left:auto;font:700 13px/1.2 system-ui,sans-serif;color:var(--blue,#7cb2e6)}main .gp-fix[open] > summary::after{content:"Hide ▴"}
+html[data-sbx-gsec="pro"] #sbx-plgo ~ :is(.gp-acts,#sbx-plscout){display:none!important}
+#sbx-plgo{margin:0 0 14px;padding:12px 16px 14px;border-radius:14px;border:2px solid #f59e0b;background:#0f1a33;color:#fff}
+#sbx-plgo .pg-k{display:flex;align-items:center;justify-content:space-between;font:800 13px/1.2 system-ui,sans-serif;color:#facc15}
+#sbx-plgo .pg-x{all:unset;cursor:pointer;padding:6px 8px;font-size:14px;color:#fff}#sbx-plgo .pg-x:focus-visible{outline:2px solid #facc15;border-radius:8px}
+#sbx-plgo .pg-v{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:6px 0 8px}
+#sbx-plgo .pg-v > span{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%}
+#sbx-plgo .pg-v b{font:400 20px/1.15 Impact,Anton,sans-serif;color:#fff;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#sbx-plgo .pg-v i{font:700 14px/1 system-ui,sans-serif;color:#94a3b8}
+#sbx-plgo .sc-logo{width:34px;height:34px;border-radius:10px;object-fit:contain;flex:none}#sbx-plgo .sc-logo.nl{display:inline-grid;place-items:center;font:400 14px Impact,sans-serif;background:rgba(127,127,127,.2)}
+#sbx-plgo .pg-v > .pg-p{margin-left:auto}#sbx-plgo .pg-p:empty{display:none}
+#sbx-plgo .sbx-plgo-b{font-size:20px!important;padding:10px 32px!important;min-height:44px}
+#sbx-plgo .pg-n{font-size:13px;color:#cbd5e1}
+html.sbx-m #sbx-plgo .pg-v > .pg-p{margin-left:0;width:100%}html.sbx-m #sbx-plgo .sbx-plgo-b{width:100%}`;
+    document.head.appendChild(st);
+  }
+  setInterval(() => { try { if (!document.hidden) plgoTick(); } catch (_) {} }, 250);
   // ⭐ Pro League on your own club's page: that club's games to start and games coming at it, with a link to the HQ.
   // A direct child of main tagged data-sbxsec="pl", so the team page tabs give it its own ⭐ Pro League tab.
   function mountPlTeam() {
@@ -25885,7 +25937,7 @@ html.sbx-t #sbx-my table.my-due thead{display:none}html.sbx-t #sbx-my table.my-d
       const icon = (d) => /^\p{Extended_Pictographic}/u.test(d.what) ? "" : d.tab === "lg" ? (/CFB/.test(d.what) ? "🏈" : "⚾") : /Hill|Farm/i.test(d.what) ? "⛰️" : /Pro ?League/i.test(d.what) ? "⭐" : "🏆";
       h += '<div class="ac-wrap"><table class="my-due"><thead><tr>' + ["Club", "", "Game", "Details"].map((t) => '<th><button type="button" tabindex="-1" style="cursor:default">' + t + "</button></th>").join("") + "</tr></thead><tbody>";
       h += due.map((d) => { const id = String(d.me); return '<tr><td class="c"><a href="#/team/' + id + '">' + (logoImg(id, "ac-lg") || "") + "<span>" + esc(dueNm(id)) + "<small>#" + id + "</small></span></a></td>" +
-        '<td class="ac-ac">' + duePlay(d.me, d.opp, "▶ Go to game") + "</td><td class=\"my-gm\"><b>" + (icon(d) + " " + esc(d.what)).trim() + '</b></td><td class="my-why">' + d.line + "</td></tr>"; }).join("");
+        '<td class="ac-ac">' + (d.fid ? pqPlay(d.me, d.fid, "▶ Go to game") : duePlay(d.me, d.opp, "▶ Go to game")) + "</td><td class=\"my-gm\"><b>" + (icon(d) + " " + esc(d.what)).trim() + '</b></td><td class="my-why">' + d.line + "</td></tr>"; }).join("");
       if (!due.length) h += '<tr><td colspan="4" class="ac-empty">✅ Nothing to start right now. Hill charges, tournament matches, Pro League, Lockout League and playoff games show up here when you can start one.</td></tr>';
       h += "</tbody></table></div>";
     } else {
@@ -25918,7 +25970,7 @@ html.sbx-t #sbx-my table.my-due thead{display:none}html.sbx-t #sbx-my table.my-d
   function mysTab(t) { MYS.tab = t; const h = t === "kit" ? "#/my/kit" : "#/my"; if (location.hash !== h) try { history.replaceState(null, "", h); } catch (_) {} mysRender(); }
   function mysClick(e) {
     const mf = e.target.closest("[data-myf]"); if (mf) { myfClick(mf.dataset.myf); return; }
-    if (e.target.closest("[data-due]")) return dueClick(e);
+    if (e.target.closest("[data-due], [data-pqgo]")) return dueClick(e);
     const t = e.target.closest("[data-myt]"); if (t) { e.preventDefault(); mysTab(t.dataset.myt); return; }
     const kt = e.target.closest("[data-kt]"); if (kt) { ktClick(kt.dataset.kt); return; }
     const vb = e.target.closest("[data-myv]"); if (vb) { try { localStorage.setItem(MYS_VIEW, vb.dataset.myv); } catch (_) {} mysRender(); return; }
@@ -26187,7 +26239,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     const bar = document.getElementById("sbx-gsec"), anchor = bar && bar.parentElement === acts.parentElement ? bar : acts;
     if (!el) { el = document.createElement("div"); el.id = "sbx-gdue"; el.setAttribute("role", "status"); el.addEventListener("click", dueClick); }
     if (el.nextElementSibling !== anchor) anchor.insertAdjacentElement("beforebegin", el);
-    const row = (x) => '<div class="gd-r"><span class="gd-w"><b>' + esc(x.what) + "</b><span>" + x.line + "</span></span>" + (x.fid ? '<a class="sbx-k-btn sm" href="#/games" data-pqgo="' + esc(x.me) + ":" + esc(x.fid) + '" title="Switches to ' + esc(dueNm(x.me)) + ' and outlines that fixture\'s Play on the ⭐ ProLeague tab. You press Play.">▶ Play as ' + esc(dueNm(x.me)) + "</a>" : duePlay(x.me, x.opp, "▶ Play as " + esc(dueNm(x.me)))) + "</div>";
+    const row = (x) => '<div class="gd-r"><span class="gd-w"><b>' + esc(x.what) + "</b><span>" + x.line + "</span></span>" + (x.fid ? pqPlay(x.me, x.fid, "▶ Play as " + esc(dueNm(x.me))) : duePlay(x.me, x.opp, "▶ Play as " + esc(dueNm(x.me)))) + "</div>";
     // "Due" is only for games somebody is waiting on; ProLeague games are ones you can start in any order (Slip, Dec 22)
     const nd = L.filter((x) => x.tab !== "pro").length, np = L.reduce((t, x) => t + (x.tab === "pro" ? x.n || 1 : 0), 0), T = [];
     if (nd) T.push("⚡ " + nd + (nd === 1 ? " game due" : " games due")); if (np) T.push("⭐ " + np + (np === 1 ? " PL game" : " PL games") + " you can start");
@@ -27435,7 +27487,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     const tag = (el, k) => { if (el && el.dataset.sbxgs !== k) el.dataset.sbxgs = k; };
     [...acts.parentElement.children].forEach((c) => {
       if (c === acts || c.id === "sbx-gsec" || c.id === "sbx-gdue" || c.id === "g-msg" || /^(SCRIPT|STYLE)$/.test(c.tagName)) return;
-      tag(c, c.matches(".gp-rule") ? "big" : c.matches(".gp-find") ? "big ex" : c.matches(".gp-fix, #sbx-plscout") ? "pro" : c.id === "sbx-gcards" ? "tour" : c.id === "sbx-glg" ? "lg" : "big");
+      tag(c, c.matches(".gp-rule") ? "big" : c.matches(".gp-find") ? "big ex" : c.matches(".gp-fix, #sbx-plscout, #sbx-plgo") ? "pro" : c.id === "sbx-gcards" ? "tour" : c.id === "sbx-glg" ? "lg" : "big");
     });
     // SmallBall's right column (On the air) holds a live game player in a frame. It is never hidden: hiding that
     // player on an iPhone crashed Safari (Dec 5). On a phone it simply stays below the tabbed part, as before.
