@@ -62,6 +62,7 @@ def build(ed, v):
         f"// @version      {v}\n"
         f"// @description  {e['description']}\n"
         "// @match        https://play.smallball.com/*\n"
+        "// @exclude      https://play.smallball.com/soccer*\n"
         "// @run-at       document-idle\n"
         "// @inject-into  page\n"
         "// @grant        none\n"

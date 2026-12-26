@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.410.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.410.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.410.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.410.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.411.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.411.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.411.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.411.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.62 |
@@ -16,6 +16,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - ⚽ **SmallBall Soccer Tracker** (smallball.club/soccer/): a countdown to the new game's first season, what we know and don't know yet, and the story of the old SmallBall Football: every Pro League 1 champion, how it played, and a search to find your old club.
+- **smallball.club front page: less sky.** The picture at the top is shorter, so the headline, the scoreboard and the field fit on one screen. The headline fits on one line on computers and the Live now board is tighter.
 - 🎬 **The new SBSN film on the website's front page** (smallball.club): the ballpark takes turns with Twelve Minutes, the story of who sank the HMS Dauntless, with a button to watch it on YouTube. Dots switch between them and ❚❚ stops the turning.
 - 🏟 **A ballpark on the website's front page** (smallball.club): daylight by day and stadium lights by night, by your own clock. The outfield scoreboard is the Live now board: the Hill, the Lockout League, tournaments, SBSN and today's top bat.
 - ✏️ **Edit mine** in the Skin Gallery: the browser that shared a skin can rename it, fix the maker name or swap in a new picture, without deleting it. Mods get 🛠 **Manage player skins** in the Gallery's mod mode: every player-made skin (hidden ones too) by maker, with 🙈 Hide / 👁 Unhide, ✏️ Edit, 🖼 Replace picture and 🗑 Delete, plus Hide all / Delete all for one maker.
@@ -42,6 +43,13 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎛 **Control room** (Slip's own page, admin key): one sorted to-do list of prizes to send, decisions and people waiting, trends and a panel per system, with the payout manager and other admin pages opening inside it.
 - 🔔 **SB Alerts shows your day at a glance**: Due Up lists the next games in each group with the time left and ▶ Play, no tap needed. The red numbers now count games to start now, and add up to Due Up. On iPhone, the top no longer hides under the clock and the gap under Open SmallBall is closed.
 - 📲 **Lockout League and CFB Playoff alerts on your phone** (Tournament Central 4.57): tick 📲 beside each one in SB Alerts → 🔔 Alerts. The league sends the day's games at 10 AM Eastern, a last call when your club hasn't played, finals and series results. The CFB Playoff sends one when your game's window opens. Email, phone or both.
+
+## December 26, 2026 (Club Kit 1.411.0: Twelve Minutes, full screen)
+- 🎬 **A new SBSN film: Twelve Minutes.** Who sank the HMS Dauntless? The Club Kit tells you about it once, full screen, with a button to watch it on YouTube. It never shows during a game or in the trainer. Computer, phone and iPad.
+- 😤 Grumpy Mode sees it too, one time only.
+
+## December 26, 2026 (Club Kit 1.410.2: the kit keeps to baseball)
+- ⚾ The kit stays off SmallBall's other sports pages, so their menus and links work as SmallBall made them. Nothing changes on the baseball side.
 
 ## December 26, 2026 (Club Kit 1.410.1: DT settings keeps its place)
 - ⚙️ **DT settings stays where you were.** Flip a switch far down the list and the panel keeps its place. It used to jump back to the top every time. Computer and iPad. A player sent this one in.
