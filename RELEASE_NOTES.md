@@ -18,6 +18,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📅 **SBSN Companion:** when SBSN runs on its new program guide, the Game tab lists today's shows and when they start, Eastern first. The guide isn't on yet, so nothing shows until then.
 - 🎅 **Christmas Santa links**: Slip can send a Santa Small card by link (smallball.club/cards/santa/). Anyone can open it, with or without the Club Kit, and claim the real Quick Train ticket once with their club number.
 - 🎄 The Season of Giving page now reads right after the Christmas collection closed. Tickets sent now show in the Prize Vault record.
+- 🔔 **SB Alerts is easier to read** (https://smallball.club/alerts/): ⚡ Due Up is now one short list, one line for each thing that wants you, with the time left and ▶ Play. Tap a line, or one of the new icons at the top, to open that part. ⛰️ The Hill has its own section, like the Lockout League and Pro League. Every switch is on a second tab, 🔔 Alerts.
+- ⚡ **QuickDraw QuickTrain in SB Alerts**: see which of your clubs has the most TP to spend and open QuickDraw in one tap. Tickets are still picked and confirmed in the Club Kit.
+- 📧 **Every email in one place**: Lockout League and CFB Playoff emails can now be turned on or off in SB Alerts too (Tournament Central 4.56), and Turn off all emails covers them. The link in a league email goes straight to those switches if you have SB Alerts.
 - 🎆 Fireworks and a party popper for the big moments in the Derby, and a pirate ship, a dinosaur, a waterfall and palms around the mini putt holes.
 - 🎅 **More Santa Smalls on the way**: if you'd opened a Christmas pack by Christmas morning, each pack you still have now has a 1 in 5 shot at a Santa Small (a real Quick Train ticket). Still 10 in all, one per person.
 
