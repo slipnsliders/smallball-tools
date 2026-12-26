@@ -1,0 +1,37 @@
+# 🌍 Challenges robot: every hour, counts the Around the World tour for the Club Kit's Challenges and Achievements page and
+# smallball.club/challenges (scripts/challenges.mjs). Reads Real Stats' files in the repo and SmallBall's public achievements
+# pages (no cookie, no secret, at most 120 clubs a run, only clubs that played since the last read). Commits only
+# docs/challenges/, as "Challenges update", when it changed.
+name: Challenges
+
+on:
+  schedule:
+    - cron: "12 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: challenges
+  cancel-in-progress: false
+
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Count the tours
+        run: node scripts/challenges.mjs --max 120 --pause 500
+      - name: Commit the counts
+        run: |
+          git add docs/challenges/ 2>/dev/null || true
+          if git diff --cached --quiet; then echo "No change."; exit 0; fi
+          git config user.name "SmallBall Tools robot"; git config user.email "robot@users.noreply.github.com"
+          git commit -q -m "Challenges update"
+          for i in 1 2 3; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0; sleep 5; done
+          exit 1
