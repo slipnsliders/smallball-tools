@@ -263,7 +263,7 @@ fetch('sets.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{D=d;document.ge
  fetch(BOT+'/logos/index.json').then(r=>r.json()).then(x=>{(Array.isArray(x)?x:Object.keys(x.logos||x)).forEach(k=>logos.add(String(typeof k==='object'?k.id||k.club:k)));draw();}).catch(()=>{});
 });
 </script>
-<script src="../assets/sitebar.js?v=20261226a" defer></script>
+<script src="../assets/sitebar.js?v=20261226b" defer></script>
 <script src="bar.js?v=4" data-at="home" defer></script>
 <script src="tree.js?v=1" defer></script>
 <dialog id="cfx" aria-labelledby="cfx-h"><h3 id="cfx-h">✏️ Request a change</h3><small id="cfx-card"></small>

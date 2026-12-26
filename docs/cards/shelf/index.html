@@ -111,7 +111,7 @@ fetch(new URL(`../packs/${SEASON}/index.json`, import.meta.url)).then((r) => r.j
 draw();
 for (;;) { if (!document.hidden || !S) { if (!busy) { await feed(); if (who() && !me && !note) await mine(); draw(); } } await new Promise((r) => setTimeout(r, S && (S.soon || S.cards.some((x) => !x.got)) ? 5000 : 15000)); }
 </script>
-<script src="../../assets/sitebar.js?v=20261226a" defer></script>
+<script src="../../assets/sitebar.js?v=20261226b" defer></script>
 <script src="../bar.js?v=4" data-at="shelf" defer></script>
 <script src="../seen.js?v=1" data-p="shelf" defer></script>
 </body>

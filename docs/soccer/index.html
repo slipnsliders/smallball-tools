@@ -1,0 +1,143 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%BD%3C/text%3E%3C/svg%3E">
+<title>⚽ SmallBall Soccer Tracker</title>
+<meta property="og:title" content="⚽ SmallBall Soccer Tracker"><meta property="og:description" content="SmallBall Soccer starts January 1, 2027. What we know so far, plus 445 seasons of the old SmallBall Football.">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<!-- ⚽ SmallBall Soccer Tracker (Benton, Dec 26, 2026: "holds all the information and we keep an eye on it soon as it goes live ...
+     include all info on previous version of footy we can find").
+     To update: add a line at the top of NEWS, move an answered question from ASK to KNOW, all in the script below. START = first season.
+     The game page's status and version: status.json, kept by scripts/soccer-watch.mjs (hourly). Never put the invite-only rules here
+     before the game opens (Benton, Dec 26). Old game data: old.js (champions, club list). Longer old leaderboards live in the Record Book (records/#footy). -->
+<style>
+:root{--bg:#0e1b33;--panel:#15264a;--edge:#2a3c66;--ink:#f4ebd9;--muted:#aab5cd;--gold:#f2b705}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif}
+a{color:var(--gold)}
+.hero{padding:34px 16px 30px;text-align:center;border-bottom:6px solid var(--gold);background:linear-gradient(rgba(14,27,51,.55),rgba(14,27,51,.82)),url(../derby/art/soccer.webp) center 62%/cover}
+.hero h1{margin:0}.hero p{margin:8px auto 0;max-width:620px;font-size:18px}
+.clock{display:flex;justify-content:center;gap:10px;margin:18px 0 10px}
+.clock div{min-width:70px;padding:8px 6px;border:1px solid var(--edge);border-radius:14px;background:var(--bg)}
+.clock b{display:block;font-size:30px;line-height:1.1;color:var(--gold);font-variant-numeric:tabular-nums}.clock span{font-size:14px;color:var(--muted)}
+.wrap{max-width:1120px;margin:0 auto;padding:18px 16px 40px}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.one-alt,.one-main{display:inline-block;padding:9px 18px;text-decoration:none;font-weight:700}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+section{min-width:0;margin:0 0 18px;padding:16px 18px;border:1px solid var(--edge);border-radius:14px;background:var(--panel);scroll-margin-top:80px}
+h2{font-size:22px;margin:0 0 10px}h3{margin:18px 0 6px;font-size:18px}
+section p{margin:0 0 10px}ul{margin:0;padding-left:20px}li{margin:0 0 7px}
+blockquote{margin:0 0 12px;padding:4px 0 4px 14px;border-left:4px solid var(--gold)}
+.note{color:var(--muted);font-size:14px;margin:8px 0 0}
+.old{margin:30px 0 14px}.old h2{font-size:28px}
+input[type=search]{width:100%;min-height:44px;margin-bottom:10px;padding:0 12px;border:1px solid var(--edge);border-radius:9px;background:var(--bg);color:var(--ink);font-size:16px}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:15px}
+th{padding:4px 8px;border-bottom:2px solid var(--edge);text-align:left;color:var(--muted);font-size:14px}
+td{padding:6px 8px;border-bottom:1px solid var(--edge);vertical-align:top}.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}td.n{overflow-wrap:normal}
+.more{min-height:44px;padding:0 18px;margin-top:12px;border:1px solid var(--edge);border-radius:999px;background:none;color:var(--ink);font-size:16px;font-weight:700;cursor:pointer}
+.time{list-style:none;padding:0}.time li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;padding:9px 0;margin:0;border-bottom:1px solid var(--edge)}.time li:last-child{border:0}.time b{color:var(--gold)}
+dl{display:grid;grid-template-columns:112px minmax(0,1fr);gap:7px 12px;margin:0}dt{font-weight:700}dd{margin:0}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr);gap:0}}
+@media(max-width:600px){#top :is(th,td):nth-child(3){display:none}th,td{padding-left:5px;padding-right:5px}}
+@media(max-width:480px){.clock{gap:6px}.clock div{min-width:62px}.time li{grid-template-columns:74px minmax(0,1fr)}}
+</style><script src="../assets/sitebar.js?v=20261226b" defer></script><link rel="stylesheet" href="../assets/one-style.css?v=1">
+</head><body>
+<header class="hero"><h1>⚽ SmallBall Soccer Tracker</h1><p id="lead">A brand new SmallBall game. The first season starts in:</p>
+<div class="clock" id="clock" role="timer" aria-label="Time until the first season"></div><p class="note" id="when"></p></header>
+<div class="wrap">
+<nav class="jump" aria-label="On this page"><a class="one-alt" href="#new">The new game</a><a class="one-alt" href="#find">Find your old club</a><a class="one-alt" href="#old">The old game</a><a class="one-alt" href="#champs">Every champion</a></nav>
+<div class="two"><div>
+<section id="new"><h2>What we know</h2><blockquote>“SmallBall Soccer is NOT SmallBall Football. This starts fresh!”<br><span class="note">The Commish on Discord, December 26, 2026</span></blockquote><ul id="know"></ul><p id="page" hidden></p></section>
+<section><h2>News</h2><ul class="time" id="news"></ul></section></div><div>
+<section><h2>What we don't know yet</h2><ul id="ask"></ul><p class="note">Each one gets its answer here as soon as there is one.</p></section>
+<section><h2>Get ready</h2><ul>
+<li>Had a team in the old game? <a href="#find">Find its number</a> and write it down. The Commish plans to honor old teams once he can reach the old data.</li>
+<li>Still have old Football ticket emails? Keep them. Never post the codes anywhere.</li>
+<li>Old numbers belong to the old game. New clubs are numbered from 1000 up, so the new 1012 is not the old 1012.</li>
+<li>Talk it over in <a href="https://smallball-sports.forumotion.com/f10-the-soccer-club" target="_blank" rel="noopener">The Soccer Club</a> on the forums.</li></ul></section></div></div>
+
+<section id="find"><h2>Find your old club</h2><p>Search the old game by club number, club name or owner.</p><input id="q" type="search" placeholder="Club number, name or owner" aria-label="Find an old club"><div id="hits" aria-live="polite"></div>
+<p class="note">This is what players remembered and wrote down, so many clubs are missing. The owner is the last one listed. Add yours in the <a href="https://smallball-sports.forumotion.com/t19-official-soccer-team-id-owner-thread" target="_blank" rel="noopener">team and owner thread</a>.</p></section>
+
+<div class="old" id="old"><h2>The old game: SmallBall Football</h2><p>Everybody called it footy. It ran beside SmallBall Baseball for hundreds of seasons, from 2003 until SmallBall went dark in 2019.</p></div>
+<div class="two"><div>
+<section><h2>How it played</h2><ul><li>You trained your own squad of 15 players.</li><li>Games were fully animated and took about 10 minutes.</li><li>Pro Leagues ran like baseball's, but fewer clubs moved up each season.</li><li>Draws counted, so a season record was wins, draws and losses.</li></ul>
+<h3>The eight skills</h3><dl><dt>Aiming</dt><dd>How close a kick or pass goes to its target</dd><dt>Kick Power</dt><dd>How hard and how far he kicks</dd><dt>Running</dt><dd>Top speed</dd><dt>Dribbling</dt><dd>Keeping the ball when somebody tries to take it</dd><dt>Driving</dt><dd>Speed with the ball at his feet</dd><dt>Interception</dt><dd>Cutting off passes, and taking them</dd><dt>Reaction</dt><dd>How fast he changes direction</dd><dt>Goalie</dt><dd>Guarding the goal</dd></dl>
+<h3>What good owners did</h3><ul><li>Tried everybody in goal, then kept the one who learned Goalie and Reaction fastest.</li><li>Trained Interception and Reaction for the whole team.</li><li>Gave forwards Aiming, Kick Power and Driving.</li><li>Started with a 4-4-2. Some swore three at the back never worked.</li></ul>
+<p class="note">From tips by the Commish, NRaider, Gamer JT, yagadan05, FluffyMatt and others in <a href="https://smallball-sports.forumotion.com/t13-everything-you-d-need-to-know-about-sbfb-for-newbies" target="_blank" rel="noopener">the old beginner's guide</a>. The new game may play differently.</p></section>
+</div><div>
+<section><h2>Its story</h2><ul class="time">
+<li><b>2003</b><span>The first seasons are tests: alpha, then beta. JTTHEBRICK starts playing in April. In November <a href="https://www.bigsoccer.com/threads/smallball-baseball.81538/" target="_blank" rel="noopener">the Commish tells a soccer forum</a>, “There is Soccer too (we call it football)”.</span></li>
+<li><b>Dec 2003</b><span>It opens for real. Baseball is free, but <a href="https://www.piratesahoy.net/threads/smallball.103/" target="_blank" rel="noopener">full play in Football costs $19.95</a>. Season 37 is the first one that isn't a test.</span></li>
+<li><b>2007</b><span>Football breaks while the Commish is away. It comes back up the same summer he does. <a href="../lore/commish-returns/">Read that story</a>.</span></li>
+<li><b>2009</b><span>The Commish hands out FA tickets and footy gets busy again. BryceHockey runs a hockey-themed league with room for 30 clubs.</span></li>
+<li><b>2010</b><span>lostpatriot drops the Season 212 table into chat: “got 1st and 2nd”.</span></li>
+<li><b>2019</b><span>Season 445 is the last one on record. We think it ended that summer, when SmallBall went dark.</span></li>
+<li><b>2026</b><span>SmallBall Soccer is announced. It is a new game with new clubs.</span></li></ul></section>
+<section><h2>What owners said</h2>
+<blockquote>“You can train in a few minutes easily and the games are only 10 minutes each.”<br><span class="note">BryceHockey, 2009</span></blockquote>
+<blockquote>“Footy Hate: Everybody (I suck so i hate playing anyone)”<br><span class="note">bigshotuk2006 on picking a biggest rival, 2007</span></blockquote>
+<blockquote>“I will say YagaDan with his 9256823457863458762323487562 footy teams.”<br><span class="note">SuperBallz on the same question</span></blockquote>
+<p class="note">More from <a href="../lore/slipninterviews/">Slip'N'Interviews</a>.</p></section></div></div>
+<section id="titles"><h2>Most Pro League 1 titles</h2><div id="top"></div><p class="note">All-time wins, power rankings and the Season 444 standings are in the <a href="../records/#footy">Record Book</a>, from hogziller's stats.</p></section>
+<section id="champs"><h2>Every Pro League 1 champion</h2><p>Seasons 4 to 445. Seasons 1 to 3 had no champion.</p><input id="cq" type="search" placeholder="Season, club or owner" aria-label="Search the champions"><div id="clist"></div>
+<p class="note">Collected by dr_love on the <a href="https://smallball-sports.forumotion.com/t17-proleague-1-championships-by-season-soccer" target="_blank" rel="noopener">SmallBall forums</a>. An “a” or “b” season was an alpha or beta test. If you know a missing owner, say so there.</p></section>
+</div>
+<script src="old.js?v=1"></script>
+<script>
+(function () {
+  'use strict';
+  var START = Date.UTC(2027, 0, 1, 8);   // the first moment of 2027, Pacific
+  var KNOW = [
+    'The first season starts at the first moment of 2027, Pacific time.',
+    'Everybody starts fresh. Club numbers start at 1000.',
+    'The old Football data can\'t be reached right now. The Commish says he will get to it, and then “all your teams and tickets from yesteryear will be honored in some way, shape, or form.”'];
+  var ASK = ['Where to sign up, and what a club costs', 'How training and games work in the new version', 'How long a season is and how clubs move up', 'What old teams and old tickets will turn into'];
+  var NEWS = [   // newest first
+    ['Dec 26', 'We find the game\'s own page already up. It is an alpha test, invite only.'],
+    ['Dec 26', 'The Commish announces SmallBall Soccer on Discord. This page opens.'],
+    ['Dec 17', 'The player forums open a soccer section with the old guides, champions and club list.']];
+
+  var $ = function (id) { return document.getElementById(id); }, D = window.SBFB;
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  $('know').innerHTML = KNOW.map(function (t) { return '<li>' + t + '</li>'; }).join('');
+  $('ask').innerHTML = ASK.map(function (t) { return '<li>' + t + '</li>'; }).join('');
+  $('news').innerHTML = NEWS.map(function (n) { return '<li><b>' + n[0] + '</b><span>' + n[1] + '</span></li>'; }).join('');
+  $('when').textContent = 'That is ' + new Date(START).toLocaleString([], { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }) + ' where you are.';
+  var tick;
+  function clock() {
+    var s = Math.floor((START - Date.now()) / 1000);
+    if (s <= 0) { clearInterval(tick); $('lead').textContent = 'The first season has started.'; $('when').textContent = 'It began at the first moment of 2027, Pacific time.'; $('clock').innerHTML = '<a class="one-main" href="https://play.smallball.com/">Open SmallBall</a>'; return; }
+    $('clock').innerHTML = [[Math.floor(s / 86400), 'days'], [Math.floor(s / 3600) % 24, 'hours'], [Math.floor(s / 60) % 60, 'minutes'], [s % 60, 'seconds']].map(function (x) { return '<div><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('');
+  }
+  tick = setInterval(clock, 1000); clock();
+
+  // The game's own page, read hourly by scripts/soccer-watch.mjs
+  fetch('status.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (s) {
+    var a = '<a href="https://play.smallball.com/soccer" target="_blank" rel="noopener">play.smallball.com/soccer</a>', day = function (t) { return new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric' }); };
+    $('page').innerHTML = s.state === 'alpha' ? '<b>The game\'s page:</b> ' + a + '. For now it says “invite only, and everything may change.”' + (s.ver ? ' Version ' + esc(s.ver) + '.' : '') : '<b>The game\'s page has changed</b> and no longer says invite only: ' + a + '.';
+    $('page').hidden = false;
+    var L = s.log.slice(0, -1).slice(0, 4).map(function (x, i) { return '<li><b>' + day(x[0]) + '</b><span>' + (x[1] !== s.log[i + 1][1] && x[1] !== 'alpha' ? 'The game\'s page no longer says invite only.' : 'The game\'s page moves to version ' + esc(x[2]) + '.') + '</span></li>'; }).join('');
+    if (L) $('news').insertAdjacentHTML('afterbegin', L);
+  }).catch(function () {});
+
+  var C = {}, O = {}, club = function (id) { return C[id] = C[id] || { id: id, o: '', n: [], t: 0 }; };
+  D.clubs.forEach(function (r) { club(r[0]).o = r[1]; });
+  D.champs.forEach(function (r) {
+    var c = club(r[2]); c.t++; if (c.n.indexOf(r[1]) < 0) c.n.push(r[1]); if (!c.o) c.o = r[3];
+    if (r[3]) { var o = O[r[3]] = O[r[3]] || { n: 0, c: {}, last: '' }; o.n++; o.c[r[2]] = r[1]; o.last = r[0]; }
+  });
+  var all = Object.keys(C).map(function (k) { return C[k]; }), hay = function (c) { return (c.o + ' ' + c.n.join(' ')).toLowerCase(); };
+  $('q').oninput = function () {
+    var q = this.value.trim().replace(/^#/, '').toLowerCase(); if (!q) { $('hits').innerHTML = ''; return; }
+    var num = /^\d+$/.test(q), H = all.filter(function (c) { return num ? String(c.id).indexOf(q) === 0 || hay(c).indexOf(q) >= 0 : hay(c).indexOf(q) >= 0; }).sort(function (a, b) { return (String(b.id) === q) - (String(a.id) === q) || a.id - b.id; });
+    $('hits').innerHTML = H.length ? '<table><thead><tr><th>Number</th><th>Club</th><th>Owner</th><th class="n">Titles</th></tr></thead><tbody>' + H.slice(0, 40).map(function (c) { return '<tr><td>' + c.id + '</td><td>' + (c.n.length ? esc(c.n[c.n.length - 1]) : 'Name not saved') + '</td><td>' + (esc(c.o) || 'Unknown') + '</td><td class="n">' + (c.t || '') + '</td></tr>'; }).join('') + '</tbody></table>' + (H.length > 40 ? '<p class="note">Showing 40 of ' + H.length + '. Type a little more.</p>' : '') : '<p>Not on the list. That doesn\'t mean it is lost, only that nobody has written it down here yet.</p>';
+  };
+  $('top').innerHTML = '<table><thead><tr><th>Owner</th><th class="n">Titles</th><th>Clubs</th><th class="n">Last title</th></tr></thead><tbody>' + Object.keys(O).sort(function (a, b) { return O[b].n - O[a].n || a.localeCompare(b); }).slice(0, 12).map(function (k) { var o = O[k]; return '<tr><td><b>' + esc(k) + '</b></td><td class="n"><b>' + o.n + '</b></td><td>' + Object.keys(o.c).map(function (i) { return esc(o.c[i]); }).join(', ') + '</td><td class="n">Season ' + o.last + '</td></tr>'; }).join('') + '</tbody></table>';
+  var more = false, R = D.champs.slice().reverse();
+  function champs() {
+    var q = $('cq').value.trim().toLowerCase(), H = R.filter(function (r) { return !q || r[0].toLowerCase() === q || String(r[2]) === q || (r[1] + ' ' + r[3]).toLowerCase().indexOf(q) >= 0; }), n = more ? H.length : 15;
+    $('clist').innerHTML = H.length ? '<table><thead><tr><th>Season</th><th>Champion</th><th>Owner</th></tr></thead><tbody>' + H.slice(0, n).map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + esc(r[1]) + ' <span class="note">#' + r[2] + '</span></td><td>' + (esc(r[3]) || 'Unknown') + '</td></tr>'; }).join('') + '</tbody></table>' + (H.length > n ? '<button type="button" class="more" id="cm">Show all ' + H.length + '</button>' : '') : '<p>No champion found.</p>';
+    if ($('cm')) $('cm').onclick = function () { more = true; champs(); };
+  }
+  $('cq').oninput = function () { more = false; champs(); }; champs();
+})();
+</script></body></html>

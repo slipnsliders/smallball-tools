@@ -12,7 +12,7 @@
 <script>
 // Opened from the Home Screen (or with ?app=1) it's just the game: no site menus, and its own opening screen. Everywhere else the site bar comes along.
 (function () { var app = matchMedia("(display-mode: standalone),(display-mode: fullscreen)").matches || navigator.standalone === true || /[?&]app=1/.test(location.search);
-  if (app) document.documentElement.classList.add("app"); else { var s = document.createElement("script"); s.src = "../assets/sitebar.js?v=20261226a"; document.addEventListener("DOMContentLoaded", function () { document.body.appendChild(s); }); }
+  if (app) document.documentElement.classList.add("app"); else { var s = document.createElement("script"); s.src = "../assets/sitebar.js?v=20261226b"; document.addEventListener("DOMContentLoaded", function () { document.body.appendChild(s); }); }
   window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.derbyInstall = e; window.dispatchEvent(new Event("derby-install")); }); })();
 </script>
 <link rel="stylesheet" href="../assets/one-style.css?v=1">
