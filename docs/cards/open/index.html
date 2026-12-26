@@ -38,6 +38,14 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 .pk,.deck{zoom:var(--k,1)}   /* 📐 --k: the pack and the card you flip, as big as the screen has room for (sizeUp below) */
 .pk{position:relative;width:260px;height:390px;cursor:pointer;filter:drop-shadow(0 16px 30px rgba(0,0,0,.6));transition:transform .2s}
 .pk:hover{transform:translateY(-4px) rotate(-1deg)}
+/* 🎨 pixel pack art (Benton, Dec 26 picked "Yes, all packs now"): img/packs/<kind>-sealed|open.webp, 210×338, words in the label */
+.pk.sbx-pa{width:250px;height:402px;filter:drop-shadow(0 16px 26px rgba(0,0,0,.6))}
+.sbx-pa-img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;user-select:none}
+.sbx-pa-lb{position:absolute;left:21%;right:21%;top:77.6%;height:6.6%;display:flex;align-items:center;justify-content:center;font:400 15px/1 Bungee;color:#3a2400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:top .2s}
+.sbx-pa-se{position:absolute;left:0;right:0;top:85.6%;font:700 11px "Space Grotesk";letter-spacing:1px;color:#fff;text-align:center;text-shadow:0 1px 3px #000;text-transform:uppercase}
+.pk.sbx-pa .pk-tap{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);margin:0;white-space:nowrap}
+.pk.sbx-pa.rip{animation:sbxPaPop .5s ease-out}.pk.sbx-pa.rip .sbx-pa-lb{top:76.6%}.pk.sbx-pa.rip .sbx-pa-se,.pk.sbx-pa.rip .pk-tap{opacity:0}
+@keyframes sbxPaPop{0%{transform:scale(1)}30%{transform:scale(1.06) rotate(-2deg)}60%{transform:scale(.98) rotate(1deg)}100%{transform:none}}
 .pk-body,.pk-flap{position:absolute;left:0;right:0;border-radius:14px;background:linear-gradient(135deg,var(--f1),var(--f2) 35%,#2b1d63 50%,var(--f2) 65%,var(--f1));overflow:hidden}
 .pk-body{top:46px;bottom:0;border-top-left-radius:4px;border-top-right-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px}
 .pk-flap{top:0;height:50px;border-bottom-left-radius:2px;border-bottom-right-radius:2px;background-size:200% 100%;transition:transform .7s cubic-bezier(.3,1.4,.6,1),opacity .7s}
@@ -167,7 +175,12 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 .sbx-fd-sign input{padding:10px 12px;border-radius:10px;border:2px solid #ffe066;font:700 16px "Space Grotesk";min-width:240px;margin:0 6px 6px 0}
 .sbx-fd-more{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 @keyframes sbxFdBob{50%{translate:0 -5px}}
-@media (max-width:520px){.sbx-fd-pk{width:104px;height:156px}.sbx-fd-pk i{font-size:26px}.sbx-fd-pk b{font-size:12px}.sbx-fd-row{gap:10px}.sbx-fd-fan .sbx-fd-pk:nth-child(n+4){display:none}}
+.sbx-fd-pk[data-art]{height:212px;background:var(--pa) no-repeat center/100% 100%;padding:0;border-radius:0;box-shadow:none;filter:drop-shadow(0 10px 16px rgba(0,0,0,.5));image-rendering:pixelated}
+.sbx-fd-pk[data-art]>span{display:block;position:relative;background:none;padding:0;border-radius:0}
+.sbx-fd-pk[data-art] i{display:none}
+.sbx-fd-pk[data-art] b{position:absolute;left:19%;right:19%;top:77.4%;height:6.8%;display:flex;align-items:center;justify-content:center;font:400 11px/1 Bungee;color:#3a2400;text-shadow:none;white-space:nowrap;overflow:hidden}
+.sbx-fd-pk[data-art] small{position:absolute;left:6px;right:6px;top:85.4%;font:700 10px/1.1 "Space Grotesk";color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+@media (max-width:520px){.sbx-fd-pk{width:104px;height:156px}.sbx-fd-pk[data-art]{height:168px}.sbx-fd-pk[data-art] b{font-size:9px}.sbx-fd-pk[data-art] small{font-size:9px}.sbx-fd-pk i{font-size:26px}.sbx-fd-pk b{font-size:12px}.sbx-fd-row{gap:10px}.sbx-fd-fan .sbx-fd-pk:nth-child(n+4){display:none}}
 .sbx-peek{margin:4px 0 14px;text-align:center}.sbx-peek>summary{cursor:pointer;color:#cbbcff;font:700 15px "Space Grotesk";list-style:none;padding:8px}.sbx-peek>summary::-webkit-details-marker{display:none}.sbx-peek[open]>summary{color:#ffe066}.sbx-peek .pick{max-width:520px;margin:6px auto 0;text-align:left}
 .slot.sbx-seal>*{visibility:hidden}.slot.sbx-seal::after{content:"Still in\A your pack";white-space:pre;position:absolute;inset:0;display:grid;place-items:center;text-align:center;border:2px solid #ffe066;border-radius:8px;background:repeating-linear-gradient(45deg,#3a2a7a 0 10px,#2c1f63 10px 20px);color:#ffe066;font:700 14px/1.3 "Space Grotesk";cursor:default}
 .in-rips{overscroll-behavior:contain}.in-rips .top{padding:12px 0 10px}.in-rips :is(.top .kick,h1,#sbk-party){display:none}.in-rips .stage{min-height:500px}
@@ -252,9 +265,11 @@ function showPack(given) {
   PULLS = []; GIVEN = given || null; OPENING = true; if (!given) unseal(); $("#keep").hidden = true; $("#sbxDone").hidden = true; $("#binder").innerHTML = ""; $("#btns").hidden = true; $("#rays").classList.remove("on", "hd");
   const fb = given && SRC && SRC.src === "fb"; $("#msg").textContent = fb ? (SRC.crit ? "🃏 Your Card Critic pack! Tap to rip it" : "📝 Your feedback mini pack! Tap to rip it") : given && SRC && SRC.src === "week" ? "🗓 Your weekly pack! Tap to rip it" : given && SRC && SRC.src === "play" ? "⚾ Your Play pack! Tap to rip it" : given ? "🎄 Your Christmas pack! Tap to rip it" : "Tap the pack to rip it"; $("#sub2").textContent = `${Math.min(PACK, CUR.men.length)} cards${fb ? "" : " · 1 holo guaranteed"}`;
   $("#cheer").hidden = true; hush($("#cheer"));
-  $("#spot").innerHTML = `<div class="pk" id="pk" role="button" tabindex="0" aria-label="Rip the pack" style="--f1:${F[0]};--f2:${F[1]}"><div class="pk-flap"><div class="pk-shine"></div></div><div class="pk-body"><div class="pk-shine"></div>
-    <div class="pk-logo">SmallBall.club<br>Collector Cards</div><div class="pk-club">${esc(c.n)}</div><div class="pk-se">Season ${SET_NAME} · ★${c.st || "?"} · #${c.t}</div><div class="pk-tap">TAP TO RIP</div></div></div>`;
-  const pk = $("#pk"), go = () => { if (pk.classList.contains("rip")) return; pk.classList.add("rip"); $("#msg").textContent = "…"; setTimeout(() => { pk.classList.add("gone"); setTimeout(() => deal(GIVEN), 550); }, 650); };
+  const art = packArt(given ? (SRC || {}).src : "preview"), lb = String(c.n || ""), fs = Math.max(9, Math.min(15, Math.round(150 / Math.max(1, lb.length * 0.66))));
+  [art + "-open"].forEach((k) => { const i = new Image(); i.src = PACK_IMG(k); });
+  $("#spot").innerHTML = `<div class="pk sbx-pa" id="pk" role="button" tabindex="0" aria-label="Rip the pack" data-art="${art}"><img class="sbx-pa-img" src="${PACK_IMG(art + "-sealed")}" alt="">
+    <b class="sbx-pa-lb" style="font-size:${fs}px">${esc(lb)}</b><i class="sbx-pa-se">Season ${SET_NAME} · ★${c.st || "?"} · #${c.t}</i><div class="pk-tap">TAP TO RIP</div></div>`;
+  const pk = $("#pk"), go = () => { if (pk.classList.contains("rip")) return; pk.classList.add("rip"); pk.querySelector(".sbx-pa-img").src = PACK_IMG(art + "-open"); $("#msg").textContent = "…"; setTimeout(() => { pk.classList.add("gone"); setTimeout(() => deal(GIVEN), 550); }, 650); };
   pk.addEventListener("click", go); pk.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
 }
 // phones: their spot under the card scrolls into view too, as far as the top of the pack allows
@@ -376,13 +391,16 @@ function nextStep() {
 // folds into "Just looking?" under the stage. Gone as soon as a pack is on the stage.
 let FD_IDLE = true;
 const WK_AT = Date.parse("2027-01-02T05:00:00Z"), wkDay = (t) => new Date(t).toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });   // the weekly packs open (bot: CARDS_CAP_AT)
+// 🎨 which pack art a pack gets: 🎄 Christmas (own, rival, mix, Drama Gift), 🏆 Legends, ⛰ gold (Hill, tournament minis), and blue for every club/season pack
+const PACK_IMG = (k) => "../img/packs/" + k + ".webp";
+function packArt(src) { src = String(src || ""); return /^(xmas|league|drama|data-(x|g|mix|drama))$/.test(src) ? "holiday" : /^(leg|data-leg)$/.test(src) ? "legends" : /^(hill|mini|data-(hill|mini))$/.test(src) ? "gold" : "everyday"; }
 const FD_KIND = [["data-x", "sbx-fd-x", "🎄", "My team", 2], ["data-g", "sbx-fd-g", "🤝", "A rival", 1], ["data-mix", "sbx-fd-m", "🎛", "A mix", 1], ["data-leg", "sbx-fd-l", "🏆", "Legends", 1],
   ["data-hill", "sbx-fd-h", "⛰", "Hill pack", 1], ["data-week", "sbx-fd-l", "🗓", "Weekly pack", 1], ["data-play", "sbx-fd-h", "⚾", "Play pack", 1], ["data-drama", "sbx-fd-l", "🎭", "Drama Gift", 1], ["data-spk", "sbx-fd-g", "📅", "Season pack", 1], ["data-mini", "sbx-fd-g", "🎟", "Mini pack", 2], ["data-fb", "sbx-fd-g", "📝", "Feedback pack", 2]];
 function frontDoor() {
   const weekly = Date.now() >= WK_AT, live = !PRACTICE && (weekly || (Date.now() >= PARTY.open && Date.now() < PARTY.end)), peek = $("#sbxPeek");
   if (!FD_IDLE || !live) { if (FD_IDLE && peek) peek.open = true; return; }
   const pv = $("#pv"); if (pv) pv.style.display = "none"; if (peek) peek.open = false;
-  const spot = $("#spot"), pkT = (cls, ic, top, sub, tag, i) => `<span class="sbx-fd-pk ${cls}" style="--d:${(i * 0.35).toFixed(2)}s"><span><i>${ic}</i><b>${esc(top)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span>${tag ? `<em>${esc(tag)}</em>` : ""}</span>`;
+  const spot = $("#spot"), pkT = (cls, ic, top, sub, tag, i, art) => `<span class="sbx-fd-pk ${cls}" data-art="${art || "holiday"}" style="--d:${(i * 0.35).toFixed(2)}s;--pa:url(${PACK_IMG((art || "holiday") + "-sealed")})"><span><i>${ic}</i><b>${esc(top)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span>${tag ? `<em>${esc(tag)}</em>` : ""}</span>`;
   if (ME && !MINE && !signMsg) { $("#msg").textContent = "🎁 Getting your packs…"; $("#sub2").textContent = ""; spot.innerHTML = `<div class="sbx-fd"><div class="sbx-fd-row sbx-fd-fan">${[0, 1, 2].map((i) => pkT(weekly ? "sbx-fd-l" : "sbx-fd-x", weekly ? "🗓" : "🎁", weekly ? "Weekly pack" : "Christmas pack", "", "", i)).join("")}</div></div>`; return; }
   if ((!ME || !MINE) && weekly) {
     $("#msg").textContent = "🗓 A free pack every week"; $("#sub2").textContent = "";
@@ -402,7 +420,7 @@ function frontDoor() {
   for (const [a, cls, ic, top, max] of FD_KIND) [...document.querySelectorAll(`#mineX button[${a}]:not(:disabled)`)].slice(0, max).forEach((b) => {
     const t = b.cloneNode(true); t.querySelectorAll("small,select").forEach((x) => x.remove());
     const sub = t.textContent.replace(/^[\s🎁🏆⛰🎟📝📅🗓⚾]+/u, "").replace(/^(Rip your|Rip this week's pack|Unwrap your)\s*/i, "").replace(/\s+/g, " ").trim();
-    tiles.push([b, pkT(cls, ic, top, /^(Legends pack|Hill pack|Play pack|🎭 Drama Gift)$/.test(sub) ? "" : sub, "TAP TO RIP", tiles.length)]); });
+    tiles.push([b, pkT(cls, ic, top, /^(Legends pack|Hill pack|Play pack|🎭 Drama Gift)$/.test(sub) ? "" : sub, "TAP TO RIP", tiles.length, packArt(a))]); });
   const nx = nextStep(), shown = new Set(tiles.map((x) => x[0])), more = [...document.querySelectorAll("#mineX button[data-x],#mineX button[data-g],#mineX button[data-mix],#mineX button[data-mini],#mineX button[data-fb]")].some((b) => !shown.has(b));
   if (tiles.length) {
     const X = MINE.xmas || {}, N = MINE.xmasN || 5, done = Object.keys(X).length;
