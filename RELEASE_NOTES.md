@@ -9,12 +9,13 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.59 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.72 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.73 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎬 **Hold the Hill 4.73: title charges come with a cartoon.** Charge the Ace and Big Dog Dugan army-crawls up the hill at Brock Callahan with an exploding hot dog. The result shows who's wearing the crown.
 - 🎮 **All 14 kid games in one place** (smallball.club/derby/ and smallball.club/hit/): one screen with every sport and every baseball game. Tap one and it starts. The Games button switches while you play, and a Next button waits after each round.
 - 📺 **SBSN card shelf**: a page at smallball.club/claim where owners will claim cards SBSN rips on the air. It's empty until the first Rip Break.
 - 📬 **Prizes go out faster**: the Prize Vault's payout manager now has one "Ready to send" list, with each ticket, club name and number, and it can open right on SmallBall (staff page).
