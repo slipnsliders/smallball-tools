@@ -35,7 +35,7 @@ ok(c && /Grumpy Mode/.test(c.txt) && /pop-up about pop-ups/.test(c.txt) && /Go G
 ok(c && c.r.left >= 0 && c.r.bottom <= 900 && c.r.width <= 355, "small, bottom-left, on screen", c && c.r);
 if (shot) await p.screenshot({ path: shot.replace(/\.png$/, "-1.png") });
 await p.evaluate(() => document.querySelector("#sbx-grumpy .sbx-gr-on").click()); await p.waitForTimeout(200); c = await card(p);
-ok(c && /Hmph/.test(c.txt) && /Grinch/.test(c.txt), "Go Grumpy: Hmph + the Grinch line", c && c.txt);
+ok(c && /Hmph/.test(c.txt) && !/lights/.test(c.txt), "Go Grumpy: Hmph, and nothing about the Christmas lights", c && c.txt);
 ok((await LS(p)).f.grumpy === true, "saved as on");
 await p.waitForTimeout(6500); ok(!(await card(p)), "the card goes away by itself");
 // grumpy: a new Tonight promo id would normally show the video card
