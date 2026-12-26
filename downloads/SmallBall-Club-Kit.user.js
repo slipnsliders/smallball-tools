@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.395.0
+// @version      1.395.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -545,7 +545,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.395.0";   // filled in by the build
+  const KIT_VERSION = "1.395.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4699,6 +4699,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.395.1", d: "Dec 26", k: "small", items: ["📺 <b>The SBSN chip is back.</b> The Rip Party chip is done, so the SBSN LIVE / Watch Together chip is in its usual spot, and the Community Channel shows the game first again. The Rip Dashboard is still at smallball.club/rips/."] },
     { v: "1.395.0", d: "Dec 25", k: "small", items: ["🧢 <b>The coaches are on their feet.</b> All eight have new drawings, standing in their gear: Nico with the bat, Hoss with the glove, Dez with the stopwatch. They talk with an arm out, then finish with a proud look."] },
     { v: "1.394.0", d: "Dec 25", k: "small", items: ["⏳ <b>Time left clock in the Deluxe Trainer.</b> The top bar says about how long until your men finish, and when. Before you start, it says how long AutoTrain would take.", "✋ <b>Keep some TP back.</b> Press ✋ Keep on his card, or set every man in ⚙️ DT settings → Keep TP back. AutoTrain spends only what's above it, and he rests when he's down to it.", "🌇 <b>Day, sunset and night on the training field.</b> The light follows your clock: sunset from 5 PM, night from 8 PM. Want one look all the time? ⚙️ DT settings → Day, sunset, night.", "⬇️ <b>Download your training log.</b> The button on a club's 📜 Training log saves every session as a spreadsheet file: each man, his TP and what he gained."], mob: ["⏳ <b>Time left clock in the Deluxe Trainer.</b> A line by the trainer buttons says about how long until your men finish, and when. Before you start, it says how long AutoTrain would take.", "✋ <b>Keep some TP back.</b> Set it for each man or the whole club: ⚙️ More on a phone or ⚙️ DT settings on an iPad → Keep TP back. AutoTrain spends only what's above it, and he rests when he's down to it.", "🌇 <b>Day, sunset and night on the training field.</b> The light follows your clock: sunset from 5 PM, night from 8 PM. Want one look all the time? ⚙️ More on a phone or ⚙️ DT settings on an iPad → Day, sunset, night.", "⬇️ <b>Download your training log.</b> The button on a club's 📜 Training log saves every session as a spreadsheet file: each man, his TP and what he gained."] },
     { v: "1.393.0", d: "Dec 25", k: "small", items: ["🏷️ <b>Station names step aside.</b> With SmallBall’s Names button on, every man already has a name over him, so the names at the stations hide. Want both, or none? ⚙️ DT settings → Station names."], mob: ["🏷️ <b>Station names step aside.</b> With SmallBall’s Names button on, every man already has a name over him, so the names at the stations hide. Want both, or none? ⚙️ More on a phone or ⚙️ DT settings on an iPad → Station names."] },
@@ -17684,7 +17685,8 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
   // Sunday, Dec 27 (midnight Eastern) the SBSN LIVE / Community Channel chip is a gold Rip Party chip that opens the Rip Dashboard.
   // It opens the website itself: that's where the card sign-in works. Then the old chips are back by themselves. Anyone who
   // turned card messages off ("cardmsg") keeps the old chips. To change the last day, change RIP_END.
-  const RIP_END = Date.UTC(2026, 11, 28, 5), ripTime = () => Date.now() < RIP_END && on("cardmsg");
+  // Benton, Dec 26: "Rip party Chip can be Sbsn again", so it ended early.
+  const RIP_END = Date.UTC(2026, 11, 26, 13), ripTime = () => Date.now() < RIP_END && on("cardmsg");
   // 🎄 Benton, Dec 24: "Make rip party button more Christmas and card y". Until Christmas Day ends (midnight Eastern) the chip is a
   // red foil card pack: snow on top, candy-cane crimps at both ends, fanned cards, and a shine now and then (never with reduced
   // motion or Grumpy Mode). After that it is the plain gold chip until RIP_END.
