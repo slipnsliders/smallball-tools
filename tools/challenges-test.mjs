@@ -1,6 +1,6 @@
 // Checks the Challenges robot's counting (scripts/challenges.mjs) on made-up games: node tools/challenges-test.mjs
 import assert from "assert";
-import { count, badges, addRead, nextStops, BADGES } from "../scripts/challenges.mjs";
+import { count, badges, addRead, nextStops, together, BADGES } from "../scripts/challenges.mjs";
 const row = (h, hr = 0) => [1, "Man", "P", 0, 4, h, 0, 0, hr], nine = (h, hr) => Array.from({ length: 9 }, () => row(h, hr));
 const side = (t, r, s10, o = {}) => ({ t, n: o.n || "Club " + t, r, s: Math.ceil(s10 / 10), s10, ln: o.ln || [r, 0, 0, 0, 0, 0, 0, 0, 0], b: o.b || nine(1) });
 let n = 0; const game = (a, h, o = {}) => ({ id: ++n, at: o.at || "2026-12-1" + (n % 9) + "T18:00:00Z", k: o.k || "big", inn: o.inn || 9, a, h });
@@ -31,4 +31,6 @@ const Q = { ...P, 5: { n: "Dane 2", o: "Di", c2: "dk" }, 6: { n: "Swede", o: "Ed
 const S = { 1: 60, 2: 55, 3: 50, 4: 40, 5: 52, 6: 30, 7: 85, 8: 50 };
 assert.deepEqual(nextStops({ 1: { w: ["be"] } }, Q, S, ["1", "2", "3", "4", "5", "6", "7"]), { 1: [["dk", 5, 1], ["se", 6, 0], ["fi", 7, 1]] });
 assert.deepEqual(nextStops({ 1: { w: ["be", "dk", "se", "fi"] }, 2: { w: [] } }, Q, S, ["4", "5", "6", "7"]), {});
+// together: every stamp, and the countries nobody has beaten, with the club seen most lately
+assert.deepEqual(together({ 1: { w: ["be", "us"] }, 2: { w: ["us"] } }, ["us", "be", "dk", "zz"], Q, { 4: "2026-12-10", 5: "2026-12-12" }, S), { st: 3, un: [["dk", 5, "Dane 2", 6], ["zz", 0, "", 0]] });
 console.log("Challenges robot: all good.");

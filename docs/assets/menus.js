@@ -79,7 +79,7 @@
       ['📖', 'Record Book', 'Pro League history by hogziller', 'records/'],
       ['🧬', 'Team History', 'Who owned your club before you', 'history/'],
       ['🎖️', 'Honor List', 'Honor and SBPR for every club', 'honor/'],
-      ['🌍', 'Around the World', 'Who has beaten clubs from the most countries', 'challenges/'],
+      ['🌍', 'Around the World', 'Where every club has been, and where nobody has yet', 'challenges/'],
       ['👥', 'Active Owners', 'Every active owner + SmallBall Health', 'owners/'],
       ['🌤', 'Diamond in the Sky', 'Where rookied men play on', 'sky/']]]] },
     'forums/': { label: 'Community', groups: [
