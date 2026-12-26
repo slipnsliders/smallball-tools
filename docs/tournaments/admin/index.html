@@ -1,0 +1,98 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>➕ Add a team · admin</title><meta name="robots" content="noindex">
+<!-- ➕ Benton's page (Dec 25): put a club in any SBTC tournament that's taking sign-ups, for its owner. Talks to the bot's POST /entries
+     with the admin key (the bot's shared secret, same key as cards/fixes/; kept only in this tab's sessionStorage). Tournament Central
+     (adAdd_ in SmallBallTournament.gs) does the normal sign-up. Not linked from any public page. Test: node tools/add-team-test.mjs -->
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{color-scheme:light dark;--bg:light-dark(#F3F5F9,#0C1220);--card:light-dark(#FFFFFF,#141C2E);--ink:light-dark(#121A2B,#E6EBF5);--mute:light-dark(#566176,#9AA6BD);--line:light-dark(#DDE3EC,#26314A);--blue:light-dark(#1B4F9C,#7FA8EA);--gold:#F2B84B;--good:light-dark(#17753F,#4ADE80);--bad:light-dark(#B42318,#f87171)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif}
+a{color:var(--blue)}button{font:inherit;cursor:pointer}button:disabled{opacity:.5;cursor:default}
+header{background:#0E2A5C;color:#F6F3EA;padding:14px 18px}header a{color:#F6F3EA;font-size:14px}h1{margin:4px 0 0;font-size:26px}h2{margin:0 0 6px;font-size:20px}
+main{max-width:760px;margin:0 auto;padding:18px;display:flex;flex-direction:column;gap:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+label{display:block;font-weight:700}
+input{font:inherit;padding:8px 12px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:min(420px,100%);margin-top:4px}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--gold);color:#1b1300;font-weight:700;margin:8px 6px 0 0}
+.btn.s{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:500}
+.muted{color:var(--mute);font-size:14px;font-weight:400}.err{color:var(--bad)}.good{color:var(--good);font-weight:700}
+.at-row{border-top:1px solid var(--line);padding:12px 0}.at-row:first-child{border-top:0}.at-n{font-size:18px;font-weight:700}
+.at-club{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:6px 0}.at-club .btn{margin:0;flex:none}
+details{margin-top:10px}summary{cursor:pointer;min-height:32px}
+</style><link rel="stylesheet" href="../../assets/one-style.css?v=1">
+</head><body>
+<header><a href="../">← Tournaments</a><h1>➕ Add a team</h1></header>
+<main>
+  <div class="box"><label>Admin key <span class="muted">(same key as the prize pages)</span><br><input type="password" id="k" autocomplete="off"></label>
+    <button class="btn s" id="go">Open</button> <span id="msg" role="status"></span></div>
+  <div class="box" id="add" hidden>
+    <label>Club ID <span class="muted">(one, or several with spaces between)</span><br><input id="ids" inputmode="text" autocomplete="off" placeholder="12345"></label>
+    <button class="btn one-main" id="look">Look up</button> <span id="lmsg" role="status"></span>
+    <p class="muted" style="margin:8px 0 0">Adding or taking out a team posts the usual note in that tournament's Discord channel.</p>
+    <div id="found"></div>
+  </div>
+  <div id="open" style="display:contents"></div>
+</main>
+<script>
+(function () {
+  var API = 'https://smallball-bot.bamafan425.workers.dev/entries', open = [], clubs = [], busy = false;
+  var $ = function (i) { return document.getElementById(i); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  try { $('k').value = sessionStorage.getItem('sbclan-admin') || ''; } catch (x) { }
+  function call(o) { o.key = $('k').value.trim(); return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }).then(function (r) { return r.json(); }, function () { throw new Error('No answer. Press Refresh before trying again, in case it went through.'); }).then(function (o) { if (!o.ok) { var e = new Error(o.error || 'That did not work.'); e.ask = o.ask; throw e; } return o; }); }
+  function say(i, t, bad) { $(i).innerHTML = t ? '<span class="' + (bad ? 'err' : 'muted') + '">' + esc(t) + '</span>' : ''; }
+  function when(ms) { return new Date(ms).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }); }
+  function star(s) { return s === '' || s == null ? '' : ' · ' + esc(s) + '★'; }
+  function load() {
+    if (!$('k').value.trim()) { say('msg', 'Type the admin key first.', 1); return; }
+    say('msg', 'Loading…'); $('go').disabled = true;
+    call({ do: 'list' }).then(function (o) { try { sessionStorage.setItem('sbclan-admin', $('k').value.trim()); } catch (x) { } open = o.open; say('msg', ''); $('go').textContent = 'Refresh'; $('add').hidden = false; paint(); })
+      .catch(function (e) { say('msg', e.message, 1); }).then(function () { $('go').disabled = false; });
+  }
+  function look() {
+    var ids = ($('ids').value.match(/\d+/g) || []).filter(function (x, i, a) { return a.indexOf(x) === i; }).slice(0, 20);
+    if (!ids.length) { say('lmsg', 'Type a club ID. It is the number on the club page.', 1); return; }
+    clubs = []; paint(); $('look').disabled = true;
+    (function next(i) {
+      if (i >= ids.length) { say('lmsg', ''); $('look').disabled = false; return; }
+      say('lmsg', 'Looking up ' + ids[i] + '…');
+      call({ do: 'look', club: ids[i] }).then(function (o) { clubs.push(o); }, function (e) { clubs.push({ id: ids[i], err: e.message }); }).then(function () { paint(); next(i + 1); });
+    })(0);
+  }
+  function state(c, t) { if (t.clubs.some(function (x) { return x.id === c.id; })) return 'in'; var f = (c.fits || []).filter(function (x) { return x.t === t.t; })[0]; f = f ? f.s : 'ok'; return f === 'in' ? 'ok' : f; }
+  function paint() {
+    // what's typed in the Discord boxes stays when the list is drawn again
+    document.querySelectorAll('[data-dn]').forEach(function (x) { var c = clubs[x.dataset.dn]; if (c && c.id === x.dataset.id) c.dn = x.value; });
+    document.querySelectorAll('[data-di]').forEach(function (x) { var c = clubs[x.dataset.di]; if (c && c.id === x.dataset.id) c.di = x.value; });
+    $('found').innerHTML = clubs.map(function (c, i) {
+      if (c.err) return '<div class="at-row"><span class="at-n">' + esc(c.id) + '</span><br><span class="err">' + esc(c.err) + '</span></div>';
+      return '<div class="at-row"><span class="at-n">' + esc(c.n) + '</span> <span class="muted">' + esc(c.id) + star(c.st) + (c.owner ? ' · owner ' + esc(c.owner) : '') + '</span><br>' +
+        '<span class="muted">' + (c.who ? 'Goes in as ' + esc(c.who) + (c.tag ? ', who gets tagged in Discord.' : '. No Discord ID on file, so no tags.') : 'We don\'t have this owner on file. The club can still go in, but nobody gets tagged unless you add a Discord user ID below.') + '</span>' +
+        '<details' + (c.dn || c.di ? ' open' : '') + '><summary class="muted">Discord name or ID (optional)</summary><label class="muted">Discord name<br><input data-dn="' + i + '" data-id="' + esc(c.id) + '" value="' + esc(c.dn) + '"></label><label class="muted">Discord user ID<br><input data-di="' + i + '" data-id="' + esc(c.id) + '" value="' + esc(c.di) + '" inputmode="numeric"></label></details>' +
+        open.map(function (t, j) { var s = state(c, t); return s === 'in' ? '<p class="good" style="margin:8px 0 0">✓ In the ' + esc(t.name) + '</p>' : s === 'stars' ? '<p class="muted" style="margin:8px 0 0">' + esc(t.name) + ' is for ' + esc(t.stars) + '.</p>' : s === 'full' ? '<p class="muted" style="margin:8px 0 0">' + esc(t.name) + ' is full.</p>' :
+          '<button class="btn" data-add="' + i + '" data-t="' + j + '"' + (busy ? ' disabled' : '') + '>➕ Add to ' + esc(t.name) + '</button>'; }).join('') +
+        (c.ask ? '<p class="err" style="margin:8px 0 0">' + esc(c.ask.why) + '</p><button class="btn s" data-force="' + i + '"' + (busy ? ' disabled' : '') + '>Add it anyway</button>' : '') + (c.bad ? '<p class="err" style="margin:8px 0 0">' + esc(c.bad) + '</p>' : '') + '</div>';
+    }).join('');
+    $('open').innerHTML = open.length ? open.map(function (t, j) {
+      return '<div class="box"><h2>' + esc(t.name) + '</h2><span class="muted">' + esc(t.stars) + ' · ' + t.clubs.length + ' in' + (t.close ? ' · closes ' + esc(when(t.close)) : '') + (/^https:/.test(t.page) ? ' · <a href="' + esc(t.page) + '" target="_blank" rel="noopener">page</a>' : '') + '</span>' +
+        t.clubs.map(function (c, n) { return '<div class="at-club"><span><b>' + esc(c.n) + '</b> <span class="muted">' + esc(c.id) + star(c.st) + (c.who ? ' · ' + esc(c.who) : '') + '</span></span><button class="btn s" data-drop="' + n + '" data-t="' + j + '"' + (busy ? ' disabled' : '') + '>' + (t.sure === c.id ? 'Sure? Take out' : 'Take out') + '</button></div>'; }).join('') + '</div>';
+    }).join('') : $('add').hidden ? '' : '<div class="box"><h2>Nothing is open right now</h2><span class="muted">A tournament shows up here while it takes sign-ups, until its bracket is drawn.</span></div>';
+    var each = function (q, f) { document.querySelectorAll(q).forEach(function (b) { b.onclick = function () { f(b.dataset); }; }); };
+    each('[data-add]', function (d) { add(clubs[d.add], open[d.t].t, false); });
+    each('[data-force]', function (d) { var c = clubs[d.force]; add(c, c.ask.t, true); });
+    each('[data-drop]', function (d) { var t = open[d.t], c = t.clubs[d.drop]; if (t.sure !== c.id) { t.sure = c.id; paint(); return; }
+      run({ do: 'drop', t: t.t, club: c.id }, 'Taking ' + c.n + ' out…', c.n + ' is out.', function (e) { say('msg', e.message, 1); }); });
+  }
+  function add(c, t, force) {
+    paint(); c.ask = null; c.bad = '';   // paint() first keeps what was typed
+    run({ do: 'add', t: t, club: c.id, discord: c.dn || '', discordId: c.di || '', force: force }, 'Adding ' + c.n + '…', c.n + ' is in.', function (e) { if (e.ask) c.ask = { why: e.message, t: t }; else c.bad = e.message; });
+  }
+  function run(o, doing, done, fail) {
+    if (busy) return; busy = true; paint(); say('msg', doing); say('lmsg', doing);
+    call(o).then(function (r) { open = r.open; say('msg', done); say('lmsg', done); }, function (e) { say('msg', ''); say('lmsg', ''); fail(e); }).then(function () { busy = false; paint(); });
+  }
+  $('go').onclick = load; $('look').onclick = look;
+  $('k').onkeydown = function (e) { if (e.key === 'Enter') load(); }; $('ids').onkeydown = function (e) { if (e.key === 'Enter' && !$('look').disabled) look(); };
+  if ($('k').value) load();
+})();
+</script></body></html>
