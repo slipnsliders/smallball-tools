@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.410.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.410.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.410.2 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.410.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.411.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.411.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.411.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.411.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.62 |
@@ -42,6 +42,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎛 **Control room** (Slip's own page, admin key): one sorted to-do list of prizes to send, decisions and people waiting, trends and a panel per system, with the payout manager and other admin pages opening inside it.
 - 🔔 **SB Alerts shows your day at a glance**: Due Up lists the next games in each group with the time left and ▶ Play, no tap needed. The red numbers now count games to start now, and add up to Due Up. On iPhone, the top no longer hides under the clock and the gap under Open SmallBall is closed.
 - 📲 **Lockout League and CFB Playoff alerts on your phone** (Tournament Central 4.57): tick 📲 beside each one in SB Alerts → 🔔 Alerts. The league sends the day's games at 10 AM Eastern, a last call when your club hasn't played, finals and series results. The CFB Playoff sends one when your game's window opens. Email, phone or both.
+
+## December 26, 2026 (Club Kit 1.411.0: Twelve Minutes, full screen)
+- 🎬 **A new SBSN film: Twelve Minutes.** Who sank the HMS Dauntless? The Club Kit tells you about it once, full screen, with a button to watch it on YouTube. It never shows during a game or in the trainer. Computer, phone and iPad.
+- 😤 Grumpy Mode sees it too, one time only.
 
 ## December 26, 2026 (Club Kit 1.410.2: the kit keeps to baseball)
 - ⚾ The kit stays off SmallBall's other sports pages, so their menus and links work as SmallBall made them. Nothing changes on the baseball side.

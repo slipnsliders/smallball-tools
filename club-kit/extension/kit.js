@@ -66,7 +66,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.410.2";   // filled in by the build
+  const KIT_VERSION = "1.411.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4228,6 +4228,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.411.0", d: "Dec 26", k: "small", items: ["🎬 <b>A new SBSN film: Twelve Minutes.</b> Who sank the HMS Dauntless? The kit tells you about it once, full screen, with a button to watch it on YouTube. It waits until you're out of a game or the trainer.", "😤 Yes, Grumpy Mode sees it too. Once. Then the kit goes back to leaving you alone."] },
     { v: "1.410.2", d: "Dec 26", k: "fix", items: ["⚾ <b>The kit keeps to baseball.</b> It stays off SmallBall's other sports pages, so their menus and links work as SmallBall made them."] },
     { v: "1.410.1", d: "Dec 26", k: "fix", mob: ["⚙️ On iPad, the Deluxe Trainer’s settings panel keeps its place when you flip a switch. It used to jump back to the top."], items: ["⚙️ <b>DT settings stays where you were.</b> Flip a switch far down the list and the panel keeps its place. It used to jump back to the top every time. A player sent this one in."] },
     { v: "1.410.0", d: "Dec 26", sw: ["team05"], items: ["↕ <b>Every table on the 2005 team page sorts.</b> Click a heading in the player table, the skill board or Recent Games. Click again to flip it, and a third time for the page's own order. Sorting Recent Games covers the whole season.", "🃏 <b>The player card is easy to read.</b> Click a man on a club page: each game is one line with its score, his whole stat line fits, and it wears the 2005 look when you do.", "🧢 <b>The club header stays tidy.</b> Leaving the 2005 page for Squad & Lineup used to push the records and buttons down the right side. They sit in rows under the name now, and every tab is in view, 2005 page too."],
