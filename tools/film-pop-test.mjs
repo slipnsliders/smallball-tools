@@ -15,7 +15,7 @@ const route = async (r) => {
   return r.abort();
 };
 const ME = "https://play.smallball.com/", errs = [];
-const base = { "sbx-pops": JSON.stringify({ mute: ["xmas"], seen: {} }), "sbx-tour-v1": "1", "sbx-grumpy-ad": "1", "sbx-starvote": "simple", "sbx-dt-sale": "1", "sbx-cards-tease": "1", "sbx-cards-party": "1", "sbx-seen-version": "99.0.0", "sbx-tnpromo": "open-2026-12b", "sbx-tnpromo-toss": String(Date.now()), "sbx-tnpromo-at": String(Date.now()), "sbx-ease": JSON.stringify({ from: "", n: 9, last: Date.now() }) };
+const base = { "sbx-pops": JSON.stringify({ mute: ["xmas", "pgt", "ssty"], seen: {} }), "sbx-tour-v1": "1", "sbx-grumpy-ad": "1", "sbx-starvote": "simple", "sbx-dt-sale": "1", "sbx-cards-tease": "1", "sbx-cards-party": "1", "sbx-seen-version": "99.0.0", "sbx-tnpromo": "open-2026-12b", "sbx-tnpromo-toss": String(Date.now()), "sbx-tnpromo-at": String(Date.now()), "sbx-ease": JSON.stringify({ from: "", n: 9, last: Date.now() }) };
 const up = (p) => p.evaluate(() => !!document.getElementById("sbx-film"));
 async function fresh(ctx, { ls = {}, url = ME, prep } = {}) {   // a clean browser as that player, then the page
   const p = await ctx.newPage(); p.on("pageerror", (e) => errs.push(e.message));
@@ -43,7 +43,7 @@ const runs = [
   async (ctx) => { const p = await fresh(ctx, { url: ME + "training" }); await p.waitForTimeout(10000); ok(!(await up(p)), "not in a game or the trainer"); },
   async (ctx) => { const p = await fresh(ctx, { url: ME + "#/sbsn" }); await p.waitForTimeout(10000); ok(!(await up(p)), "not on the Community Channel"); },
   async (ctx) => { const p = await fresh(ctx, { prep: () => { const v = document.createElement("iframe"); v.id = "tv"; v.style.cssText = "position:fixed;right:0;bottom:0;width:320px;height:180px"; document.body.appendChild(v); } }); await p.waitForTimeout(10000); ok(!(await up(p)), "waits while something is playing in the corner"); await p.evaluate(() => document.getElementById("tv").remove()); ok(await seen(p), "and shows once that is closed"); },
-  async (ctx) => { const p = await fresh(ctx, { ls: { "sbx-pops": JSON.stringify({ mute: ["xmas", "film"], seen: {} }) } }); await p.waitForTimeout(10000); ok(!(await up(p)), "🔕 unticked in Pick which: stays away"); },
+  async (ctx) => { const p = await fresh(ctx, { ls: { "sbx-pops": JSON.stringify({ mute: ["xmas", "pgt", "ssty", "film"], seen: {} }) } }); await p.waitForTimeout(10000); ok(!(await up(p)), "🔕 unticked in Pick which: stays away"); },
   async (ctx) => { const p = await fresh(ctx, { ls: { "sbx-ease": JSON.stringify({ from: "new", n: 1, day: new Date().toDateString(), last: Date.now(), k: "" }) } }); await p.waitForTimeout(10000); ok(!(await up(p)), "not on a new kit's first day"); },
   async (ctx) => { const p = await fresh(ctx, { prep: () => document.getElementById("nm").focus() }); await p.bringToFront(); await p.waitForTimeout(10000); ok(!(await up(p)), "waits while you type"); },
 ];
