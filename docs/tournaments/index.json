@@ -1,5 +1,5 @@
 {
- "updated": 1798250141426,
+ "updated": 1798250738165,
  "list": [
   {
    "slug": "sbtc-slow-pitch-minor-league-5",
@@ -120,10 +120,18 @@
    "signupClose": 1797044280000,
    "start": 1797044580000,
    "clubs": 7,
-   "status": "live",
-   "finished": 0,
-   "champ": null,
-   "runner": null
+   "status": "done",
+   "finished": 1797050069341,
+   "champ": {
+    "n": "PHENOMENON (UofA) (DaM)",
+    "o": "iSo",
+    "id": 14957
+   },
+   "runner": {
+    "n": "Resurreccion",
+    "o": "-FM-",
+    "id": 757
+   }
   },
   {
    "slug": "sbtc-slow-pitch-minor-league-3",
