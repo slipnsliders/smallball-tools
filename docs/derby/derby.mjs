@@ -3,8 +3,8 @@
 //   turn(level) → a new try · down/move/up/key = the touch · step(dt) · draw(canvas, art) · paintField(canvas, view, layer) · view(v) = the screen changed
 // A sport tells the frame how a try went with host.done(points, big words, small words), then host.next().
 // Nothing leaves this browser. Best scores are kept as hit-derby.
-import * as K from "./kit.mjs?v=20"; import * as Scene from "./scene.mjs?v=20"; import * as A from "./sound.mjs?v=20"; import * as soccer from "./soccer.mjs?v=20"; import * as basketball from "./basketball.mjs?v=20"; import * as hockey from "./hockey.mjs?v=20"; import * as golf from "./golf.mjs?v=20"; import * as football from "./football.mjs?v=20"; import * as baseball from "./baseball.mjs?v=20";
-import * as H from "./home.mjs?v=20"; import * as C from "./cue.mjs?v=20";
+import * as K from "./kit.mjs?v=21"; import * as Scene from "./scene.mjs?v=21"; import * as A from "./sound.mjs?v=21"; import * as soccer from "./soccer.mjs?v=21"; import * as basketball from "./basketball.mjs?v=21"; import * as hockey from "./hockey.mjs?v=21"; import * as golf from "./golf.mjs?v=21"; import * as football from "./football.mjs?v=21"; import * as baseball from "./baseball.mjs?v=21";
+import * as H from "./home.mjs?v=21"; import * as C from "./cue.mjs?v=21";
 const $ = (id) => document.getElementById(id), { cl, mem } = K;
 const SPORTS = { soccer, basketball, hockey, golf, football, baseball }, SOON = [];   // baseball uses the swing from ../hit/swing.mjs
 const NAMES = [["T-Ball", "3 to 6"], ["Rookie", "7 to 9"], ["All-Star", "10 to 12"], ["Big League", "13 and up"]];
