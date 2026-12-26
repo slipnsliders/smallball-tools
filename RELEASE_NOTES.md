@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎄 The Season of Giving page now reads right after the Christmas collection closed. Tickets sent now show in the Prize Vault record.
 - 🎆 Fireworks and a party popper for the big moments in the Derby, and a pirate ship, a dinosaur, a waterfall and palms around the mini putt holes.
 - 🎅 **More Santa Smalls on the way**: if you'd opened a Christmas pack by Christmas morning, each pack you still have now has a 1 in 5 shot at a Santa Small (a real Quick Train ticket). Still 10 in all, one per person.
 
