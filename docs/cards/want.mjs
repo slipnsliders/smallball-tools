@@ -6,7 +6,7 @@
 // Who has it comes from the trading relay (GET /trade?club=), so binders that only take asks for cards they put up stay out of it.
 // Wanted cards are kept on this device (localStorage sbx-card-wants) and, once you're signed in, in your binder too (bot do:'track'), so
 // they follow you to any device. They are looked up again when a card page opens.
-import { esc, cardHtml, smoothIn, PAR, PRETTY } from "./card-view.mjs?v=16";
+import { esc, cardHtml, smoothIn, PAR, PRETTY } from "./card-view.mjs?v=17";
 import { RELAY, tradeId, whoHas } from "./trades.mjs?v=4";
 
 const HOME = "https://smallball.club/cards/", KEY = "sbx-card-wants", MAX = 30;

@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎅 **Lefty Santa is a real Lefty ticket** (it said Quick Train by mistake): no skill to pick when you redeem it.
 
 ## December 25, 2026 (Club Kit 1.388.1: ⏩ speed buttons fixed)
 - ⏩ **Every speed button in the game player does its job again** (Club Kit 1.388.1). Watching a live game from the start, the speeds used to lock at 1× once the game finished airing. On slower computers 4×, 5× and 8× all came out the same; now 8× is 8×. At the live moment the kit tells you, under the game, why nothing speeds up. A faster speed on a finished game skips the 10-second first pitch wait. And the lit button is always the speed you are getting.

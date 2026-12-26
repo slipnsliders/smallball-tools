@@ -162,7 +162,7 @@ footer{padding:28px 0 40px;font-size:14px}
 })();
 </script>
 <script type="module">
-import { cardHtml, smoothIn } from "../card-view.mjs?v=16";
+import { cardHtml, smoothIn } from "../card-view.mjs?v=17";
 const tk = (n, by, why) => ({ kind: "gift", g: "tk", src: "xmas", n, by, why, club: { t: "", n: "a new owner" } });
 const box = document.getElementById("cards");
 box.innerHTML = [tk("Deluxe Trainer", "You", "Season of Giving"), { kind: "gift", santaNo: 1, of: 10, club: {} }, tk("Quick Train", "You", "Season of Giving")].map((m) => '<div class="c">' + cardHtml(m) + "</div>").join("");
