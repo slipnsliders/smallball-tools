@@ -14,10 +14,12 @@ await Promise.all([["computer", 1280, 900], ["phone", 390, 664]].map(async ([n, 
   const p = await c.newPage(), err = []; p.on("pageerror", (e) => err.push(e.message)); const shot = (k) => pics && p.screenshot({ path: `${pics}/${n}-${k}.png` });
   await p.goto(at); await p.waitForTimeout(800); await shot("top");
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), n + ": nothing sticks out sideways");
+  const z = await p.evaluate(() => { const r = document.querySelector(".hero").getBoundingClientRect(), i = [...document.querySelectorAll(".hero>*,.go2>*")].map((e) => e.getBoundingClientRect()); return [Math.round(r.bottom), innerHeight, Math.max(...i.map((x) => x.bottom)), document.querySelector(".go2").getBoundingClientRect().bottom, document.querySelector(".down").getBoundingClientRect().top]; });
+  ok(Math.abs(z[0] - z[1]) < 3 && z[2] <= z[1] && z[3] <= z[4], n + ": the opening fills the screen and nothing is cut off", z);
   await p.fill("#q", "7694"); ok(/MerovinGian/.test(await p.innerText("#hits")), n + ": finds an old club by number");
   await p.fill("#cq", "212"); ok(/lostpatriot/.test(await p.innerText("#clist")), n + ": finds a season's champion");
   ok(/play\.smallball\.com\/soccer/.test(await p.innerText("#page")), n + ": shows the game's page");
-  await p.click("#pbtn"); const f = await (await p.waitForSelector("#box iframe")).contentFrame(); await f.waitForFunction(() => globalThis.derbyTest && derbyTest.now.scr === "play", null, { timeout: 20000 }); await p.waitForTimeout(1500); await shot("play");
+  await p.click("#hbtn"); const f = await (await p.waitForSelector("#box iframe")).contentFrame(); await f.waitForFunction(() => globalThis.derbyTest && derbyTest.now.scr === "play", null, { timeout: 20000 }); await p.waitForTimeout(1500); await shot("play");
   const r = await (await f.$("#cv")).boundingBox(), x = r.x + r.width / 2, y = r.y + r.height * .8; await p.mouse.move(x, y); await p.mouse.down(); for (let i = 1; i <= 6; i++) { await p.mouse.move(x + i * 8, y - i * .08 * r.height); await p.waitForTimeout(16); } await p.mouse.up();
   ok(await f.waitForFunction(() => derbyTest.now.dots.length === 1, null, { timeout: 9000 }).then(() => true, () => false), n + ": a swipe takes a penalty kick");
   await p.click("#pbtn"); ok(!(await p.$("#box iframe")), n + ": Close puts the game away"); ok(!err.length, n + ": no page errors", err); await c.close();

@@ -15,7 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- ⚽ **SmallBall Soccer Tracker** (smallball.club/soccer/): a countdown to the new game's first season, what we know and don't know yet, and the story of the old SmallBall Football: every Pro League 1 champion, how it played, and a search to find your old club. You can take SmallBall Derby penalty kicks right on the page while you wait.
+- ⚽ **SmallBall Soccer Tracker** (smallball.club/soccer/): a full-screen countdown to the new game's first season, what we know and don't know yet, and the story of the old SmallBall Football: every Pro League 1 champion, how it played, and a search to find your old club. You can take SmallBall Derby penalty kicks right on the page while you wait.
 - **smallball.club front page: less sky.** The picture at the top is shorter, so the headline, the scoreboard and the field fit on one screen. The headline fits on one line on computers and the Live now board is tighter.
 - 🎬 **The new SBSN film on the website's front page** (smallball.club): the ballpark takes turns with Twelve Minutes, the story of who sank the HMS Dauntless, with a button to watch it on YouTube. Dots switch between them and ❚❚ stops the turning.
 - 🏟 **A ballpark on the website's front page** (smallball.club): daylight by day and stadium lights by night, by your own clock. The outfield scoreboard is the Live now board: the Hill, the Lockout League, tournaments, SBSN and today's top bat.
