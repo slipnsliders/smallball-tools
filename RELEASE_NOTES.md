@@ -16,6 +16,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - 🎬 **Hold the Hill 4.73: title charges come with a cartoon.** Charge the Ace and Big Dog Dugan army-crawls up the hill at Brock Callahan with an exploding hot dog. The result shows who's wearing the crown.
+- 🏆 **SmallBall Derby has a high score board.** Tap 🏆 Scores to see the best rounds today, this week and all time, for each of the six sports at Rookie, All-Star and Big League. Players show up under a made-up name like "Turbo Moose 27", and a kid's own name is never sent. A grown-up can turn it off in the Grown-ups screen, and the scores come down. smallball.club/derby/
 - 🎮 **All 14 kid games in one place** (smallball.club/derby/ and smallball.club/hit/): one screen with every sport and every baseball game. Tap one and it starts. The Games button switches while you play, and a Next button waits after each round.
 - 📺 **SBSN card shelf**: a page at smallball.club/claim where owners will claim cards SBSN rips on the air. It's empty until the first Rip Break.
 - 📬 **Prizes go out faster**: the Prize Vault's payout manager now has one "Ready to send" list, with each ticket, club name and number, and it can open right on SmallBall (staff page).

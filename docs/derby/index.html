@@ -6,7 +6,7 @@
 <meta property="og:title" content="🏆 SmallBall Derby · SmallBall.Club"><meta property="og:description" content="One sport, one move, ten tries. How many can you make?">
 <link rel="stylesheet" href="../hit/hit.css?v=14">
 <link rel="stylesheet" href="../assets/arcade.css?v=1">
-<link rel="stylesheet" href="derby.css?v=5">
+<link rel="stylesheet" href="derby.css?v=6">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/app-180.png"><meta name="theme-color" content="#0e1b33">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SB Derby"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>
@@ -22,6 +22,7 @@
 <div class="view" id="view">
   <canvas id="cv" tabindex="0" aria-label="The field. Swipe to play, or use the arrow keys to aim and the space bar to go."></canvas>
   <div class="tools">
+    <button type="button" id="topb" hidden>🏆 Scores</button>
     <button type="button" id="gamesb" hidden>Games</button>
     <button type="button" id="stop" hidden>Stop</button>
     <button type="button" id="snd" aria-pressed="true" aria-label="Sound">🔊</button>
@@ -36,6 +37,7 @@
   <section class="box start" id="start" hidden>
     <h1 id="title">SmallBall Derby</h1>
     <p class="who"><b id="who"></b><span id="whobest"></span></p>
+    <button type="button" id="rank" hidden></button>
     <div class="ask" id="rest" role="status" hidden><b>Stretch break!</b><span>You've played 20 minutes. Wiggle, get a drink, then come back.</span></div>
     <div class="tpr" id="tps"></div>
     <button type="button" class="play one-play" id="play">Play!</button>
@@ -66,8 +68,8 @@
   <div class="look"><span>Hat</span><div id="mehat" role="group" aria-label="Hat color"></div></div>
   <div class="look"><span>Jersey</span><div id="meuni" role="group" aria-label="Jersey color"></div></div>
   <div class="look"><span>Look</span><div id="meskin" role="group" aria-label="Look"></div></div>
-  <p class="fine">Your name and colors stay on this device, and you're the same player in the <a href="../hit/">baseball games</a>. This is just a game: nothing on a real SmallBall team changes.</p>
+  <p class="fine">Your name and colors stay on this device (the high score board uses a made-up name), and you're the same player in the <a href="../hit/">baseball games</a>. This is just a game: nothing on a real SmallBall team changes.</p>
 </div></dialog>
 <noscript><p style="padding:20px">This game needs JavaScript turned on.</p></noscript>
-<script type="module" src="derby.mjs?v=22"></script>
+<script type="module" src="derby.mjs?v=23"></script>
 </body></html>

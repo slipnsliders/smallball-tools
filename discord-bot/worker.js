@@ -147,6 +147,7 @@ export default {
     if (url.pathname === '/skins' || url.pathname.indexOf('/skins/') === 0) return skinRoute(req, env, ctx, url);   // 🏟 community skins
     if (url.pathname.indexOf('/featured/') === 0) return featRoute(req, env, ctx, url);   // 🌐 featured tournaments and leagues
     if (url.pathname === '/mlbcard' || url.pathname.indexOf('/mlbcard/') === 0) return mlbCardRoute(req, env);   // ⚾🃏 SBMLB team cards: squad look vote, motto, Club Bucks pot (League Central + Clubhouse)
+    if (url.pathname === '/derbytop') return derbyTopRoute(req, env, url);   // 🏆 SmallBall Derby high scores (smallball.club/derby/): made-up names only
     if (url.pathname === '/league/web') return leagueWeb(req, env);   // ⚾ Lockout League sign-up on the website
     if (url.pathname === '/entries') return entriesRoute(req, env);   // ➕ the organizer adds a team to an open tournament (smallball.club/tournaments/admin/, admin key)
     if (url.pathname === '/forum-feed') return forumFeedRoute(req);   // 🗣️ the SmallBall forums' latest topics for smallball.club/forums/
@@ -2826,6 +2827,60 @@ async function starVoteRoute(req, env) {
   const keys = Object.keys(all); if (keys.length > 5000) keys.sort((a, b) => (all[a].at || 0) - (all[b].at || 0)).slice(0, keys.length - 5000).forEach((k) => delete all[k]);
   await kv.put('starvote', JSON.stringify(all));
   return out({ ok: true, v: row.v, f: row.f || null, fc: row.fc || null });
+}
+// 🏆 SmallBall Derby high scores (Benton, Dec 26: "Need a shared leaderboard and high score for certain modes"). Kids play this, so:
+// a player is a made-up name picked by NUMBERS from the lists in docs/derby/top.mjs (never typed words), a grown-up turns it on first,
+// and nothing else about a player is kept. The device's own secret id is stored only as a fingerprint. The game runs in the browser, so
+// a score can't be proven: impossible ones are refused, and the admin key can take one down.
+//   GET  /derbytop?b=soccer/1                          { day, week, all }: best 10 each, rows { u, a, c, n, p }
+//   POST /derbytop { id, b, v, p, t, name:[a,c,n] }    a finished round (p = points, t = seconds) → { ok, u, me: { day, week, all } } = your places (0 = not in the best 100)
+//   POST { do:'name', id, name }  a new made-up name on every score you have  ·  { do:'gone', id }  takes all of them off
+//   POST { do:'wipe', key, u, b } admin: one player off (b left out = everywhere)
+// KV: derbytop:r:<v>:<board>:<period>:<99 - points>:<fingerprint> (best first, so the first page is the top) + derbytop:p:<fingerprint> = the player's own scores
+const DTOP = { soccer: { v: 1, max: 28 }, basketball: { v: 1, max: 31 }, hockey: { v: 1, max: 28 }, golf: { v: 1, max: 16, min: 3 }, football: { v: 1, max: 28 }, baseball: { v: 1, max: 28 } };   // raise v here and in top.mjs when a sport's scoring changes: that starts a fresh board
+const DTOP_A = 40, DTOP_C = 40;   // how many words each list has
+const dtopPer = (now) => { const d = new Date(now - 5 * 36e5), day = d.toISOString().slice(0, 10), m = new Date(d.getTime() - ((d.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10); return { day: 'd' + day, week: 'w' + m, all: 'all' }; };   // a day ends at midnight Eastern (standard time), a week on Sunday night
+async function derbyTopRoute(req, env, url) {
+  const H = { ...LOGO_CORS, 'content-type': 'application/json' }, out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  const kv = clanKV(env); if (!kv) return out({ error: 'The board isn\'t connected yet.' }, 503);
+  const board = (b) => { const m = /^([a-z]+)\/([123])$/.exec(String(b || '')); return m && Object.hasOwn(DTOP, m[1]) ? { b: m[0], ...DTOP[m[1]] } : null; };
+  const rowKey = (B, per, p, u) => `derbytop:r:${B.v}:${B.b}:${per}:${String(99 - p).padStart(2, '0')}:${u}`, now = Date.now(), P = dtopPer(now);
+  const top = async (B, per) => (await kv.list({ prefix: `derbytop:r:${B.v}:${B.b}:${per}:`, limit: 100 })).keys.map((k) => ({ u: k.name.split(':').pop(), ...k.metadata })).sort((x, y) => y.p - x.p || x.at - y.at);
+  if (req.method === 'GET') {
+    const B = board(url.searchParams.get('b')); if (!B) return out({ error: 'No board like that.' }, 404);
+    const L = await Promise.all(['day', 'week', 'all'].map((k) => top(B, P[k]))), show = (l) => l.slice(0, 10).map(({ u, a, c, n, p }) => ({ u, a, c, n, p }));
+    return out({ v: B.v, day: show(L[0]), week: show(L[1]), all: show(L[2]) }, 200, { 'cache-control': 'public, max-age=20' });
+  }
+  if (req.method !== 'POST') return out({ error: 'GET or POST only.' }, 405);
+  const o = await req.json().catch(() => null) || {};
+  const read = async (u) => { try { return JSON.parse((await kv.get('derbytop:p:' + u)) || 'null') || { s: {} }; } catch (e) { return { s: {} }; } };
+  const live = (per) => per === 'all' || per === P.day || per === P.week, each = (me, f) => Promise.all(Object.entries(me.s).flatMap(([b, x]) => { const B = board(b); return B ? Object.entries(x).filter(([per, r]) => live(per) && r.v === B.v).map(([per, r]) => f(B, per, r, x)) : []; }));
+  const ttl = (per) => (per === 'all' ? {} : { expirationTtl: (per[0] === 'd' ? 2 : 9) * 86400 }), put = (B, per, r, u, name) => kv.put(rowKey(B, per, r.p, u), '', { metadata: { a: name[0], c: name[1], n: name[2], p: r.p, at: r.at }, ...ttl(per) });
+  if (o.do === 'wipe') {
+    if (!env.SHARED_SECRET || o.key !== env.SHARED_SECRET) { await clanLimit(env, req, 'derbytopadm', 20); return out({ error: 'Wrong admin key.' }, 403); }
+    const u = String(o.u || ''), me = await read(u); await each(me, (B, per, r, x) => { if (o.b && B.b !== o.b) return; delete x[per]; return kv.delete(rowKey(B, per, r.p, u)); });
+    await kv.put('derbytop:p:' + u, JSON.stringify(me)); return out({ ok: true });
+  }
+  if (!/^[0-9a-f]{32}$/.test(String(o.id || ''))) return out({ error: 'Something is missing.' }, 400);
+  const u = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('derbytop|' + o.id)))].slice(0, 8).map((x) => x.toString(16).padStart(2, '0')).join('');
+  if (o.do === 'gone') { const me = await read(u); await each(me, (B, per, r) => kv.delete(rowKey(B, per, r.p, u))); await kv.delete('derbytop:p:' + u); return out({ ok: true }); }   // never turned away: a grown-up can always take it back
+  const N = Array.isArray(o.name) ? o.name : [], whole = (x, a, b) => Number.isInteger(x) && x >= a && x <= b; if (!whole(N[0], 0, DTOP_A - 1) || !whole(N[1], 0, DTOP_C - 1) || !whole(N[2], 1, 99)) return out({ error: 'Pick a name first.' }, 400);
+  const name = [N[0], N[1], N[2]];
+  if (o.do === 'name') {
+    if (!(await clanLimit(env, req, 'derbytopn', 20))) return out({ error: 'That\'s a lot of new names. Try again in an hour.' }, 429);
+    const me = await read(u); await each(me, (B, per, r) => put(B, per, r, u, name)); return out({ ok: true, u });
+  }
+  const B = board(o.b); if (!B) return out({ error: 'No board like that.' }, 404);
+  if (o.v !== B.v) return out({ error: 'Reload the page to play for the new board.' }, 409);
+  if (!whole(o.p, 1, B.max) || !(Number(o.t) >= (B.min || 8))) return out({ error: 'That score doesn\'t add up.' }, 400);
+  if (!(await clanLimit(env, req, 'derbytop', 120))) return out({ error: 'That\'s a lot of rounds for one hour!' }, 429);
+  const me = await read(u), mine = me.s[B.b] || {}, x = {};
+  for (const per of Object.keys(mine)) if (live(per) && mine[per].v === B.v) x[per] = mine[per];   // yesterday's and last week's run out by themselves
+  let changed = 0; for (const per of Object.values(P)) { const was = x[per]; if (was && was.p >= o.p) continue; x[per] = { p: o.p, at: now, v: B.v }; changed++; await put(B, per, x[per], u, name); if (was) await kv.delete(rowKey(B, per, was.p, u)); }
+  if (changed) { me.s[B.b] = x; await kv.put('derbytop:p:' + u, JSON.stringify(me)); }
+  const places = {}, best = {}; await Promise.all(Object.entries(P).map(async ([k, per]) => { const L = (await top(B, per)).filter((r) => r.u !== u), r = x[per], i = L.filter((q) => q.p > r.p || (q.p === r.p && q.at < r.at)).length; places[k] = i < 100 ? i + 1 : 0; best[k] = r.p; }));   // counted without your own row, because a list can be a minute behind
+  return out({ ok: true, u, me: places, best });
 }
 async function pageVoteRoute(req, env) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };

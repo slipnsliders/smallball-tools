@@ -1,5 +1,6 @@
 // ⚾ Hit! (smallball.club/hit/): SmallBall mini games (Hit, Catch, Pitch, Throw, Run, Steal and Mitt, plus whole games) with SmallBall's own men, for kids and grown-ups.
 // It never talks to SmallBall and saves nothing on a server: team, guy, look, level, TP, the PIN and best scores stay in this browser (hit-*).
+// (The Derby's high score board is the one exception, with a made-up name; a grown-up can turn it off here: par.top, docs/derby/top.mjs.)
 // Teams come from the site's own files: docs/realstats/ (club names, men, hands.json) and docs/cards/club-colors.json.
 // The men are SmallBall's sprites as color numbers (men.bin, made by scripts/hit-art.mjs), painted here in the club's colors.
 import * as Arc from "../assets/arcade.mjs?v=1";
@@ -1312,6 +1313,7 @@ function settings() {
 let pin = "", pinMsg = "", sum = null;   // sum = the question before the first PIN, so a small child can't make it up and lock a parent out; 0 = answered
 // lost = they forgot the PIN: a harder question (always three digits), and then only the PIN and the pie settings go back to the start
 let lost = false; const need = () => (sum ? String(sum[0] * sum[1]).length : 4), some = (a, n) => a + Math.floor(Math.random() * n), askSum = () => { sum = lost ? [some(13, 7), some(8, 2)] : par.pin ? null : [some(6, 4), some(3, 7)]; };
+const takeDown = async () => { try { if (!mem.get("top", {}).id) return true; $("gtopsay").textContent = "Taking the scores down…"; const ok = await (await import("../derby/top.mjs?v=23")).leave(); $("gtopsay").textContent = ok ? "Their scores are off the board." : "No internet right now. The scores come down the next time the Derby is open and online."; return ok; } catch (_) { return false; } };
 function grown(open) {
   $("gpin").hidden = open; $("gset").hidden = !open;
   if (!open) {
@@ -1337,6 +1339,7 @@ function grown(open) {
   { const b = document.createElement("button"); b.type = "button"; b.textContent = "SmallBall Derby"; b.setAttribute("aria-pressed", derbyOn()); b.onclick = () => { par.games = { ...par.games, derby: !derbyOn() }; save(); }; $("ggames").append(b); }
   flip("glvls", LEVELS.map((x, i) => [i, x.name + " " + x.age]), (i) => par.lvls[i], (i, v) => { par.lvls = par.lvls.map((x, q) => (q === i ? v : x)); });
   opts("gteam", [[true, "Can switch teams"], [false, "Stay on this team"]], par.team, (v) => { par.team = v; });
+  opts("gtop", [[true, "On"], [false, "Off"]], par.top !== false, (v) => { par.top = v; if (!v) takeDown(); else $("gtopsay").textContent = ""; });
   opts("gasks", [[true, "Ask"], [false, "Don't ask"]], par.ask, (v) => { par.ask = v; });
   const T = log.d === day(Date.now()) ? log : { n: {}, s: 0 }, tot = Object.values(T.n).reduce((a, b) => a + b, 0);
   $("gtoday").textContent = tot ? `Today: ${tot} round${tot === 1 ? "" : "s"}, about ${Math.max(1, Math.round(T.s / 60))} minute${T.s < 90 ? "" : "s"}.` : "Nobody has played yet today.";
@@ -1437,7 +1440,7 @@ $("gnew").onclick = () => { par.pin = ""; pin = ""; pinMsg = ""; grown(false); }
 $("snd").onclick = () => { sound = !sound; mem.set("sound", sound); snd(); hush(.05); murmur(); };
 $("big").onclick = () => { const on = !wantFull; big(on); try { if (on) { const r = document.documentElement.requestFullscreen; r && r.call(document.documentElement).catch(() => {}); } else if (document.fullscreenElement) document.exitFullscreen(); } catch (_) {} };
 document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) big(false); });
-$("forget").onclick = () => { try { Object.keys(localStorage).filter((k) => k.startsWith("hit-")).forEach((k) => localStorage.removeItem(k)); } catch (_) {} for (const o of [looks, bests]) for (const k in o) delete o[k]; par = { ...PAR0 }; Object.assign(set, SET0); tunes = {}; asks = {}; train = { v: 1, men: {}, log: [] }; now1 = {}; earned = null; log = { d: "", n: {}, s: 0 }; game = "hit"; foe = null; foeAt = 0; $("game").dataset.side = set.side; tank = { at: 0, v: [] }; me = null; club = HOUSE; man = HOUSE.men[0]; lvl = 1; sound = true; usePark(); snd(); $("gdlg").close(); };
+$("forget").onclick = () => { takeDown(); const noTop = par.top === false; try { Object.keys(localStorage).filter((k) => k.startsWith("hit-") && k !== "hit-top").forEach((k) => localStorage.removeItem(k)); } catch (_) {} for (const o of [looks, bests]) for (const k in o) delete o[k]; par = { ...PAR0 }; Object.assign(set, SET0); if (noTop) { par.top = false; mem.set("par", par); } tunes = {}; asks = {}; train = { v: 1, men: {}, log: [] }; now1 = {}; earned = null; log = { d: "", n: {}, s: 0 }; game = "hit"; foe = null; foeAt = 0; $("game").dataset.side = set.side; tank = { at: 0, v: [] }; me = null; club = HOUSE; man = HOUSE.men[0]; lvl = 1; sound = true; usePark(); snd(); $("gdlg").close(); };
 const fit = () => { if (!$("game").classList.contains("big")) document.documentElement.style.setProperty("--bar", Math.round($("game").getBoundingClientRect().top + scrollY) + "px"); size(); };
 addEventListener("resize", fit); new ResizeObserver(fit).observe(document.body); if ("ResizeObserver" in window) new ResizeObserver(size).observe($("view"));
 

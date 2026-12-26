@@ -46,3 +46,21 @@
 /* ── A baseball game, open on this page ── */
 #ball{position:absolute;inset:0;z-index:65;width:100%;height:100%;border:0;background:var(--bg)}
 #game[data-scr=ball] :is(.view,.ctl){visibility:hidden}
+/* ── High scores: the shared board ── */
+#topb{background:#ffd84a;color:#12294d;border-color:#12294d}
+#rank{display:block;width:100%;min-height:48px;margin:4px 0 8px;border:3px solid #ffd84a;border-radius:16px;background:#0e3f8f;color:#fff;font-size:20px}#rank[hidden]{display:none}
+#top{width:min(460px,calc(100% - 16px));max-height:calc(100% - 16px);margin:auto;padding:12px 14px;border:3px solid #ffd84a;border-radius:20px;background:linear-gradient(#2f86e8,#1559c0);color:#fff;overflow:auto}
+#top::backdrop{background:rgba(8,20,39,.6)}
+#top h2{margin:0;font:400 28px/1.1 "Alfa Slab One",Rockwell,Georgia,serif;color:#fff;text-shadow:0 3px 0 #0e1b33}
+#top h3{margin:8px 0 6px;font-size:18px;color:#ffd84a;text-align:center}
+#top p{margin:0;color:#fff}#top .gtop{position:static;margin:0 0 10px;padding:0;background:none}
+.tsp,.tlv,.tpe{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-bottom:6px}
+.tsp button,.tlv button,.tpe button{min-width:0;min-height:44px;padding:2px;border:3px solid transparent;border-radius:12px;background:#0e3f8f;color:#fff;font-size:16px}.tsp button{font-size:22px}
+#top [aria-pressed=true]{background:#fff;color:#12294d;border-color:#ffd84a}
+.tlist{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:4px;min-height:200px;align-content:start;grid-template-columns:minmax(0,1fr)}
+.tlist li{display:flex;align-items:center;gap:8px;min-height:36px;padding:2px 12px 2px 8px;border-radius:12px;background:#12294d;font-size:18px}
+.tlist b{width:26px;text-align:center;color:#dbe9ff}.tlist i{font-style:normal;font-size:22px;width:28px;text-align:center}.tlist span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tlist strong{font:400 22px/1 "Alfa Slab One",Rockwell,Georgia,serif;color:#ffd84a}
+.tlist .t1{background:#8a5a00}.tlist .me{outline:3px solid #ffd84a}.tlist .tnone{justify-content:center;min-height:90px;text-align:center}
+.tfoot{display:grid;gap:8px;text-align:center}.trow{display:flex;gap:8px}.trow button{flex:1;min-height:48px;margin:0}
+@media (min-height:600px){#top[open]{display:flex;flex-direction:column}#top>*{flex:none}#top .tlist{flex:0 1 auto;min-height:120px;overflow:auto;padding:3px}}   /* the list scrolls, your name and the buttons stay in sight */
+@media (max-width:350px){#top{padding:10px}#top h2{font-size:22px}.tlv button,.tpe button{font-size:14px}}
