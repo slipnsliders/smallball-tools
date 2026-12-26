@@ -62,7 +62,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.410.0";   // filled in by the build
+  const KIT_VERSION = "1.410.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4224,6 +4224,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.410.1", d: "Dec 26", k: "fix", mob: ["⚙️ On iPad, the Deluxe Trainer’s settings panel keeps its place when you flip a switch. It used to jump back to the top."], items: ["⚙️ <b>DT settings stays where you were.</b> Flip a switch far down the list and the panel keeps its place. It used to jump back to the top every time. A player sent this one in."] },
     { v: "1.410.0", d: "Dec 26", sw: ["team05"], items: ["↕ <b>Every table on the 2005 team page sorts.</b> Click a heading in the player table, the skill board or Recent Games. Click again to flip it, and a third time for the page's own order. Sorting Recent Games covers the whole season.", "🃏 <b>The player card is easy to read.</b> Click a man on a club page: each game is one line with its score, his whole stat line fits, and it wears the 2005 look when you do.", "🧢 <b>The club header stays tidy.</b> Leaving the 2005 page for Squad & Lineup used to push the records and buttons down the right side. They sit in rows under the name now, and every tab is in view, 2005 page too."],
       mob: ["🃏 <b>The player card is easy to read.</b> Tap SmallBall's player view on a man: each game is one line with its score."] },
     { v: "1.409.0", d: "Dec 26", items: ["⭐ <b>One star look for everybody:</b> Simple decimal with chips (★7.4, each rating in its own color) won the vote and is the kit's normal look. In ⚙ → ⭐ Star style you can pick Simple decimal or plain Simple, each with or without chips. If you picked a look before, you keep it. The star vote is closed."] },
@@ -8376,18 +8377,24 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
       '<div class="sbx-cp-ft"><button type="button" data-cpdef>' + (Date.now() - (DTU.defArm || 0) < 4000 ? "Tap again to reset every DT switch" : "↺ Back to DT defaults") + '</button><button type="button" data-cpx>Done</button></div></div>';
   }
   function dtCpClose() { document.getElementById("sbx-dtcp")?.remove(); }
+  // Redraws the panel where it was (a player, Dec 26: every switch jumped back to the top): same scroll, same button focused.
+  function dtCpDraw(el) {
+    const bx = el.querySelector(".sbx-cp-in"), y = bx ? bx.scrollTop : 0, a = document.activeElement, k = a && el.contains(a) ? (a.dataset.cpr != null ? '[data-cpr="' + CSS.escape(a.dataset.cpr) + '"]' : a.dataset.cpdef != null ? "[data-cpdef]" : "") : "";
+    el.innerHTML = dtCpHtml(); if (!bx) return;
+    if (k) el.querySelector(k)?.focus({ preventScroll: true }); el.querySelector(".sbx-cp-in").scrollTop = y;
+  }
   function dtCpOpen() {
     dtCpCss(); let el = document.getElementById("sbx-dtcp");
     if (!el) { el = document.createElement("div"); el.id = "sbx-dtcp";
       el.addEventListener("click", (e) => { const t = e.target;
         if (t === el || t.closest("[data-cpx]")) { dtCpClose(); return; }
-        if (t.closest("[data-cpdef]")) { const L = document.getElementById("sbx-dtl"), b = document.createElement("button"); b.dataset.dtx = "dtdef"; if (L) dtRailClick({ target: b, currentTarget: L }); setTimeout(() => { if (el.isConnected) el.innerHTML = dtCpHtml(); }, 60); return; }
+        if (t.closest("[data-cpdef]")) { const L = document.getElementById("sbx-dtl"), b = document.createElement("button"); b.dataset.dtx = "dtdef"; if (L) dtRailClick({ target: b, currentTarget: L }); setTimeout(() => { if (el.isConnected) dtCpDraw(el); }, 60); return; }
         const c = t.closest("[data-cpk]"); if (!c) return; const kind = c.dataset.cpk, ref = c.dataset.cpr;
         if (kind === "press") { const b = document.querySelector("#sbx-dtbar " + ref); if (b) { if (/dtboard|dtlu|dttix|dtst/.test(ref)) dtCpClose(); b.click(); } }
         else { const L = document.getElementById("sbx-dtl"), b = document.createElement("button"); b.dataset.dtx = ref; if (ref === "board" || ref === "kitset") dtCpClose(); if (L) dtRailClick({ target: b, currentTarget: L }); }
-        setTimeout(() => { if (el.isConnected) el.innerHTML = dtCpHtml(); }, 80); });
+        setTimeout(() => { if (el.isConnected) dtCpDraw(el); }, 80); });
       document.addEventListener("keydown", (e) => { if (e.key === "Escape" && document.getElementById("sbx-dtcp")) { dtCpClose(); e.stopPropagation(); } }, true); }
-    el.innerHTML = dtCpHtml(); (document.getElementById("dt") || document.body).appendChild(el);
+    dtCpDraw(el); (document.getElementById("dt") || document.body).appendChild(el);
   }
   // ───────── 🧢 Coach (Benton, Dec 24: "Add a coach that you can feed lines to encourage them. Give a premade pack based on
   // coaching style", "Use our Sbsn characters for now") ─────────
