@@ -7,7 +7,7 @@
 //      SmallBall's own and the tour board ranks by it. At most --max clubs a run, only ones that played since the last read.
 // Official games only (BigLeague and ProLeague), like SmallBall's own count. Ties and games between one owner's clubs don't count.
 // Writes, only when something changed:
-//   docs/challenges/board.json   { v, updated_at, since, now: countries with a club, clubs, rows: [[id, club, owner, star10, countries, of, gold]], news: [[when, id, country, beaten club, gold 1/0]], have: [clubs with each badge] }
+//   docs/challenges/board.json   { v, updated_at, since, now: countries with a club, clubs, us: { st: stamps by every club, un: [[country nobody has beaten, a club there, its name, stars]] }, rows: [[id, club, owner, star10, countries, of, gold]], news: [[when, id, country, beaten club, gold 1/0]], have: [clubs with each badge] }
 //   docs/challenges/c/<last digit of the club ID>.json   { v, c: { "<id>": { p: { "<country>": [game, day, beaten club, its star10, runs, runs against, gold 1/0, own star10] }, az, st: [star levels beaten], ow: owners beaten, b: [wins for each badge] } } }
 //   docs/challenges/next.json    { v, cn: { country: name }, t: { club ID: [name, star10] }, c: { "<id>": [[country, club to beat, gold 1/0], ...] } }: each touring club's
 //                                best next countries (nextStops below), for the kit, the status page and SB Alerts.
@@ -19,7 +19,7 @@ import fs from "fs";
 import path from "path";
 import { pathToFileURL } from "url";
 
-export const SINCE = "2026-12-04", FAIR = 10, GIANT = 15, NEWS = 200, STOPS = 6;
+export const SINCE = "2026-12-04", FAIR = 10, GIANT = 15, NEWS = 200, STOPS = 6, VAULT = "1552";   // VAULT = the SmallBall.club Prize Vault: suggested only when nobody else flies its flag
 export const BADGES = ["everybody", "walkoff", "comeback", "night", "onezero", "giant", "nohitter", "nine"];   // the order of `b`; the kit names them
 const num = (x) => +x || 0, sum = (a) => a.reduce((t, x) => t + num(x), 0);
 export const fresh = () => ({ p: {}, az: "", st: [], ow: 0, b: BADGES.map(() => 0) });
@@ -92,6 +92,19 @@ export function nextStops(R, places, star, clubs, n = STOPS) {
   return out;
 }
 
+// What every club has done together (Benton, Dec 26 2026: "Less of a competition and more of a journey together"): all stamps, and
+// the countries with a club that nobody has beaten yet, each with one club to play there (the one seen most lately).
+export function together(R, now, places, newest, star) {
+  const been = new Set(), out = []; let st = 0;
+  for (const r of Object.values(R)) { st += r.w.length; for (const a of r.w) been.add(a); }
+  for (const a of now) {
+    if (been.has(a)) continue;
+    const t = Object.keys(places).filter((id) => places[id].c2 === a).sort((x, y) => (x === VAULT) - (y === VAULT) || String(newest[y] || "").localeCompare(String(newest[x] || "")) || x - y)[0];
+    out.push(t ? [a, +t, places[t].n || "Club " + t, Math.ceil(num(star[t]) / 10)] : [a, 0, "", 0]);
+  }
+  return { st, un: out.sort((x, y) => x[0].localeCompare(y[0])) };
+}
+
 async function main() {
   const arg = (k, d) => { const i = process.argv.indexOf("--" + k); return i > 0 ? process.argv[i + 1] : d; };
   const BASE = arg("base", "https://play.smallball.com").replace(/\/$/, ""), OUT = arg("out", "docs/challenges"), PAUSE = +arg("pause", 500), MAX = +arg("max", 120), J = (f) => JSON.parse(fs.readFileSync(f, "utf8"));
@@ -108,7 +121,7 @@ async function main() {
   for (const id in C) wins[id] = Object.keys(C[id].p).length;
 
   const R = had("read.json", {}), B0 = had("board.json", { news: [] }), news = B0.news.slice(), when = new Date().toISOString();
-  let now = B0.now || 0; try { now = (await get("/world")).filter((x) => x.now > 0).length || now; } catch (e) { console.log(e.message); }
+  let now = B0.now || 0, lands = null; try { lands = (await get("/world")).filter((x) => x.now > 0).map((x) => x.a2); now = lands.length || now; } catch (e) { console.log(e.message); }
   const due = Object.keys(C).filter((id) => newest[id] && wins[id] && (!R[id] || R[id].g < newest[id]))
     .sort((a, b) => (R[b] ? R[b].w.length : wins[b]) - (R[a] ? R[a].w.length : wins[a]));
   // the leaders first, then whoever has waited longest, so a busy top never starves the rest
@@ -131,7 +144,7 @@ async function main() {
   let files = 0; const put = (f, d) => { const p = path.join(OUT, f), t = JSON.stringify(d) + "\n"; if (!fs.existsSync(p) || fs.readFileSync(p, "utf8") !== t) { fs.writeFileSync(p, t); files++; } };
   for (let i = 0; i < 10; i++) put("c/" + i + ".json", { v: 1, c: Object.fromEntries(Object.entries(C).filter(([id]) => +id % 10 === i)) });
   put("read.json", R); put("next.json", { v: 1, cn, t: T, c: stops });
-  const board = { v: 1, updated_at: B0.updated_at || when, since: SINCE, now, clubs: rows.length, rows, news, have };
+  const board = { v: 1, updated_at: B0.updated_at || when, since: SINCE, now, clubs: rows.length, us: lands && lands.length ? together(R, lands, places, newest, star) : B0.us, rows, news, have };
   if (JSON.stringify(board) !== JSON.stringify(B0)) put("board.json", { ...board, updated_at: when });
   console.log(`Challenges: ${G.length} games, ${Object.keys(C).length} clubs with a win. Read ${read} of ${due.length} clubs due. ${files} file(s) changed. Leader: ${rows[0] ? rows[0][1] + " " + rows[0][4] : "none"}`);
 }

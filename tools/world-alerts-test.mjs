@@ -19,10 +19,10 @@ const old = [T(90), 11, "cu", "Miami", 0], a = [T(20), 11, "co", "Cereal Killers
 board([old]); who({ World: "yes" }); ok(tick() === "0,0", "the first run only marks where to start");
 board([a, old]); ok(tick() === "0,1", "a new country: one email, no phone"); const m = run("ML[0]");
 ok(m[1] === "🌍 Test <Tigers> beat Colombia (34 countries)", "subject: " + m[1]); ok(m[2].includes("Test &lt;Tigers&gt;") && !m[2].includes("<Tigers>"), "names are escaped");
-ok(["Cereal Killers", "Gold stamp", "Peru", "Lima Llamas", "5.2★", "sbx_as=11#/team/77", "smallball.club/challenges/#11"].every((x) => m[2].includes(x)), "it says who, gold, and the next stop with Play");
+ok(["Cereal Killers", "Gold stamp", "Peru", "Lima Llamas", "6★", "sbx_as=11#/team/77", "smallball.club/challenges/#11"].every((x) => m[2].includes(x)), "it says who, gold, and the next stop with Play");
 ok(tick() === "0,0", "the same country is never sent twice");
 who({ Push: "w" }); board([b, a, old]); ok(tick() === "1,0", "phone only"); ok(/^fan@example.com \| w \| 🌍 Test Bears beat Peru \(2 countries\) \| Stamped!/.test(run("PH[0]")), run("PH[0]"));
-run("SP.WC_AT = '" + old[0] + "'"); who({ Push: "w", World: "yes" }); ok(tick() === "1,1", "two clubs, still one note"); ok(run("ML[0][1]") === "🌍 2 new countries for your clubs" && run("PH[0]").includes("Next stop: Peru. Beat Lima Llamas (5.2★) for gold"), run("PH[0]"));
+run("SP.WC_AT = '" + old[0] + "'"); who({ Push: "w", World: "yes" }); ok(tick() === "1,1", "two clubs, still one note"); ok(run("ML[0][1]") === "🌍 2 new countries for your clubs" && run("PH[0]").includes("Next stop: Peru. Beat Lima Llamas (6★) for gold"), run("PH[0]"));
 run("SP.WC_AT = '" + old[0] + "'"); who({ World: "yes", Prefs: '{"11":{"e":0}}' }); tick(); ok(run("ML[0][1]") === "🌍 Test Bears beat Peru (2 countries)", "a club with email off is left out");
 run("SP.WC_AT = '" + old[0] + "'"); who({}); ok(tick() === "0,0" && !run("SP.WC_AT"), "nobody asked: nothing sent, and no pile-up for the first person who does");
 who({ World: "yes", On: "no" }); ok(tick() === "0,0", "paused: nothing");

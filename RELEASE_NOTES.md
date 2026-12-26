@@ -2,13 +2,13 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.403.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.403.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.403.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.403.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.404.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.404.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.404.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.404.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.61 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.62 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.74 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
@@ -31,6 +31,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎛 **Control room** (Slip's own page, admin key): one sorted to-do list of prizes to send, decisions and people waiting, trends and a panel per system, with the payout manager and other admin pages opening inside it.
 - 🔔 **SB Alerts shows your day at a glance**: Due Up lists the next games in each group with the time left and ▶ Play, no tap needed. The red numbers now count games to start now, and add up to Due Up. On iPhone, the top no longer hides under the clock and the gap under Open SmallBall is closed.
 - 📲 **Lockout League and CFB Playoff alerts on your phone** (Tournament Central 4.57): tick 📲 beside each one in SB Alerts → 🔔 Alerts. The league sends the day's games at 10 AM Eastern, a last call when your club hasn't played, finals and series results. The CFB Playoff sends one when your game's window opens. Email, phone or both.
+
+## December 26, 2026 (Club Kit 1.404.0: a journey together)
+- 🌍 **Around the World is a journey together.** No finish date and no winner. The Tour board is now "The journey": how many countries our clubs have been to between us, every club on the tour, and the countries nobody has beaten yet, with a club to play in each. Same on smallball.club/challenges/.
+- ⭐ Next stops and the Around the World alerts now show a club's stars the way SmallBall does (a 5★ club was showing as 4.3★).
 
 ## December 26, 2026 (Club Kit 1.403.0: Around the World alerts and next stops)
 - 🔔 **Around the World alerts** (Tournament Central 4.61): an email or a phone alert when your club beats a new country, with the next ones to try. Off to start: turn it on in SB Alerts → 🔔 Alerts.
