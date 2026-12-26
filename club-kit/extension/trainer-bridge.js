@@ -54,7 +54,7 @@
     const men = (t.men || []).filter((m) => m && m.pid != null);
     if (DTK.team !== t.teamId || !DTK.base) {
       const base = {}; let ok = 0;
-      for (const m of men) { const c = t.srv.card(m.pid); if (!c) continue; ok++; base[m.pid] = { tp: Math.round(+t.srv.fitLeft(m.pid) || 0), s: DT_SK.map((k) => Math.round(+c[k] || 0)) }; }
+      for (const m of men) { const c = t.srv.card(m.pid); if (!c) continue; ok++; base[m.pid] = { tp: Math.round(+t.srv.fitLeft(m.pid) || 0), s: DT_SK.map((k) => Math.round(+c[k] || 0)), f: DT_SK.map((k) => Math.round((+c[k] || 0) * 10) / 10) }; }
       if (!ok) return;
       DTK.team = t.teamId; DTK.at = Date.now(); DTK.base = base; DTK.st = {};
       // 😴 Start DT with Rest All (Slip, Dec 4; on to start, localStorage sbx-dt-restall "0" = off): everyone starts in the
