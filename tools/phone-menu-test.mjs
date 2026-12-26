@@ -65,6 +65,10 @@ await p.evaluate(() => document.querySelector("#sbx-menu [data-pc='0']").click()
 ok(s && s.cl.length >= 3 && /All of/.test(s.cl[s.cl.length - 1]), "Play shows its highlights and All of Play", s && s.cl);
 await p.evaluate(() => document.querySelector('#sbx-menu [data-pk="community"] .pm-h').click()); await p.waitForTimeout(200); s = await st();
 ok(s && s.lines.includes("Chat") && s.lines.includes("Messages") && s.lines.includes("Forums"), "Community: Chat, Messages, Forums", s && s.lines);
+ok(await p.evaluate(() => { const x = document.querySelector('#sbx-menu .pm-open a[href="https://smallball.club/cards/"]'); return !!x && /Collector Cards/.test(x.textContent) && x.target === "_blank"; }), "Community has 🃏 Collector Cards", s && s.lines);
+await p.evaluate(() => document.querySelector("#sbx-menu [data-pc='3']").click()); await p.waitForTimeout(200); s = await st();
+ok(s && s.cl[0] === "Collector Cards", "SmallBall.club's Community button starts with Collector Cards", s && s.cl);
+if (shot) await p.screenshot({ path: shot + "-community.png" });
 if (shot) { await p.evaluate(() => { document.querySelector('#sbx-menu [data-pk="training"] .pm-h').click(); document.querySelector("#sbx-menu [data-pc='0']").click(); }); await p.waitForTimeout(1200); await p.screenshot({ path: shot + "-training.png" });
   await p.evaluate(() => { const m = document.querySelector("#sbx-menu .mp"); m.scrollTop = m.scrollHeight; }); await p.waitForTimeout(200); await p.screenshot({ path: shot + "-bottom.png" }); }
 // today's dark look (2005 look off)
