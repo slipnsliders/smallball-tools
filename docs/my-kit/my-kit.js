@@ -155,7 +155,7 @@
   }
   if (EMB) {
     $('x').hidden = false; $('v').innerHTML = '<p>Reading your kit…</p>';
-    window.addEventListener('message', function (e) { if (e.source !== parent || HOSTS.indexOf(e.origin) < 0 || !e.data || e.data.sbfb !== 1) return; PO = e.origin; if (e.data.do === 'ctx' && e.data.kit) load(e.data); else if (e.data.do === 'no') { BUSY = false; draw(); toast(e.data.why || 'That didn’t save.'); } });
+    window.addEventListener('message', function (e) { if (e.source !== parent || HOSTS.indexOf(e.origin) < 0 || !e.data || e.data.sbfb !== 1) return; PO = e.origin; if (e.data.do === 'ctx' && e.data.kit) { load(e.data); if (e.data.go === 'ask' && !startAsk.did) { startAsk.did = 1; startAsk(); } } else if (e.data.do === 'no') { BUSY = false; draw(); toast(e.data.why || 'That didn’t save.'); } });
     HOSTS.forEach(function (h) { try { parent.postMessage({ sbfb: 1, do: 'ready' }, h); } catch (x) { } });
   } else load({ set: K.list.map(function (x) { return [x.k, x.n, x.d, x.d, '', x.t]; }), groups: K.USE.concat([['core', '🌐 Basics'], ['clubs', '🧢 Several clubs'], ['pl', '⭐ ProLeague'], ['hill', '⛰️ Hill and Farm'], ['tour', '🏆 Tournaments and leagues'], ['fan', '🏆 Fantasy'], ['pop', '📣 Pop-ups'], ['keep', '🎛️ Your own choice'], ['fix', '🧹 Quiet fixes']]), pop: 'all' });
 })();

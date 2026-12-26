@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.397.0
+// @version      1.398.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -546,7 +546,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.397.0";   // filled in by the build
+  const KIT_VERSION = "1.398.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4351,7 +4351,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
       const b = e.target.closest("[data-k]"); if (!b) return;
       const k = b.dataset.k; m.remove(); if (k === "clan") return;
       if (k === "radio") document.getElementById("sbx-radio-launch")?.click(); else if (k === "mv") document.getElementById("tk-launch")?.click(); else if (k === "tt") document.getElementById("tt-launch")?.click();
-      else if (k === "skins") openSkins(); else if (k === "set") openSettings(setSecHere()); else if (k === "new") whatsNew(true); else if (k === "tour") openTour(0); else if (k === "ssty") sstyPicker(); else if (k === "pgt") pgtPicker(); else if (k === "sflip") sstyFlip(); else if (k === "fb") fbOpen(); else if (k === "mykit") myKit();
+      else if (k === "skins") openSkins(); else if (k === "set") openSettings(setSecHere()); else if (k === "new") whatsNew(true); else if (k === "tour") openTour(0); else if (k === "ssty") sstyPicker(); else if (k === "pgt") pgtPicker(); else if (k === "sflip") sstyFlip(); else if (k === "fb") fbOpen(); else if (k === "mykit") kitHome();
     });
     document.body.appendChild(m);
     const r = kb.getBoundingClientRect();
@@ -4514,6 +4514,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   }
   // No browser dialogs (they can freeze helpers): an unsaved change just asks once, inside the page.
   function confirmLeave() { const b = document.querySelector("#sbx-set .s-save"); if (b && !b.dataset.warned) { b.dataset.warned = "1"; b.querySelector("span").textContent = "You have unsaved switches. Close again to drop them."; return false; } return true; }
+  function featNext(pend) { const next = Object.assign({}, FEAT); for (const [k, v] of Object.entries(pend || {})) { if (OFF_TO_START.includes(k)) { if (v) next[k] = true; else delete next[k]; } else { if (v) delete next[k]; else next[k] = false; } } return next; }
   function featOn(k) { return ST.pend && k in ST.pend ? ST.pend[k] : on(k); }
   // 🛡️ Spoiler Guard (Slip, Dec 9): three levels that set the spoiler switches together. Full: scores hidden behind the
   // countdown, records frozen until the report airs, no speed buttons, no inning buttons. Half (how the kit starts):
@@ -4617,8 +4618,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     }));
     const un = el.querySelector("[data-undo]"); if (un) un.onclick = () => { ST.pend = null; paintSettings(); };
     const ap = el.querySelector("[data-apply]"); if (ap) ap.onclick = () => {
-      const next = Object.assign({}, FEAT);
-      for (const [k, v] of Object.entries(ST.pend || {})) { if (OFF_TO_START.includes(k)) { if (v) next[k] = true; else delete next[k]; } else { if (v) delete next[k]; else next[k] = false; } }
+      const next = featNext(ST.pend);
       try { localStorage.setItem("sbx-features", JSON.stringify(next)); } catch (_) {}
       setTimeout(() => location.reload(), 50);
     };
@@ -4641,7 +4641,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
       const t = b.dataset.t;
       if (t === "defaults") { ST.pend = {}; for (const [k] of FEATURES) { const def = !OFF_TO_START.includes(k); if (featAvail(k) && on(k) !== def) ST.pend[k] = def; } if (!Object.keys(ST.pend).length) ST.pend = null; paintSettings(); return; }
       document.getElementById("sbx-set")?.remove(); ST.pend = null;
-      ({ new: () => whatsNew(true), health: openHealth, backup: openBackup, skins: openSkins, tour: () => openTour(0), fb: () => fbOpen(), mykit: () => myKit() })[t]();
+      ({ new: () => whatsNew(true), health: openHealth, backup: openBackup, skins: openSkins, tour: () => openTour(0), fb: () => fbOpen(), mykit: kitHome })[t]();
     }));
     el.querySelectorAll("[data-dtset]").forEach((c) => (c.onchange = () => { const k = c.dataset.dtset; try {
       if (k === "elf") { localStorage.setItem("sbx-dt-darkelf", c.checked ? "1" : "0"); }
@@ -4700,7 +4700,8 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
-    { v: "1.397.0", d: "Dec 26", k: "big", items: ["📰 <b>My SmallBall has a front page.</b> The Morning Round-Up newspaper lands on top of your clubs, with the big story, yesterday's best and how many games you have to start. Beside it: a peek at the Community chat and the newest forum topics.", "🃏 Under the paper: packs to rip and free cards, the newest Home Plate News, Hold the Hill, what's on SBSN and tournaments taking sign-ups. The cards box stays away if you turned Card messages off.", "☀ Signed in to SB Alerts? <b>Read your full paper</b> opens your own Round-Up right on the page. Just want your clubs? Press <b>Fold the front page</b> and it stays folded."] },
+    { v: "1.398.0", d: "Dec 26", k: "big", items: ["📰 <b>My SmallBall has a front page.</b> The Morning Round-Up newspaper lands on top of your clubs, with the big story, yesterday's best and how many games you have to start. Beside it: a peek at the Community chat and the newest forum topics.", "🃏 Under the paper: packs to rip and free cards, the newest Home Plate News, Hold the Hill, what's on SBSN and tournaments taking sign-ups. The cards box stays away if you turned Card messages off.", "🧰 <b>Your kit has a home:</b> the new My Club Kit tab on My SmallBall. See what changed lately and turn it on or off right there, flip any switch in the control panel, or let a few questions set the kit up for you.", "☀ Signed in to SB Alerts? <b>Read your full paper</b> opens your own Round-Up right on the page. Just want your clubs? Press <b>Fold the front page</b> and it stays folded."] },
+    { v: "1.397.0", d: "Dec 26", k: "big", sw: ["team05"], items: ["🏆 <b>A new 2005 Leagues page.</b> The 2005 boxes, laid out for today. One-tap links across the top (Live, your own ProLeague, Top 10, Top 100 and more), a season clock with every day of the season and the games played, where all your clubs stand, who leads each ProLeague, the BigLeague top 10 and Hold the Hill. Press any column to sort it, or a league to open its table right there. It is part of the 🕰️ 2005 pages trial on computers."], mob: [] },
     { v: "1.396.0", d: "Dec 26", k: "small", items: ["🃏 <b>Collector Cards are in the menus.</b> Point at <b>Community</b>, or <b>SmallBall.club ▾</b> → Community, and pick 🃏 Collector Cards for your packs, free cards, trades and binder."], mob: ["🃏 <b>Collector Cards are in the menu.</b> On a phone, tap <b>☰ MENU</b> → Community. On an iPad, tap <b>SmallBall.club ▾</b> → Community. Pick 🃏 Collector Cards for your packs, free cards, trades and binder."] },
     { v: "1.395.1", d: "Dec 26", k: "small", items: ["📺 <b>The SBSN chip is back.</b> The Rip Party chip is done, so the SBSN LIVE / Watch Together chip is in its usual spot, and the Community Channel shows the game first again. The Rip Dashboard is still at smallball.club/rips/."] },
     { v: "1.395.0", d: "Dec 25", k: "small", items: ["🧢 <b>The coaches are on their feet.</b> All eight have new drawings, standing in their gear: Nico with the bat, Hoss with the glove, Dez with the stopwatch. They talk with an arm out, then finish with a proud look."] },
@@ -25625,7 +25626,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     let h = "";
     if (k === "teams") { if (F.own.length)
       h = '<div class="tq-sx"><input type="search" data-ndq placeholder="🔎 Find any club, owner or ID" autocomplete="off" spellcheck="false"></div><div class="tq-sxr" hidden></div><div class="tq-hd">' + (F.fav.length ? "★ Favorites" : "Your clubs") + "</div>" + F.list.map((id) => club(id, "team")).join("") + "<hr>" + (on("allclubs") ? '<a class="tq-mtl" href="#/myclubs">📋 Master Team List<span class="tq-tp">' + F.own.length + " club" + (F.own.length === 1 ? "" : "s") + "</span></a>" : "") + '<a class="tq-mtl" href="/explorer">🔭 Team Explorer<span class="tq-tp">every club</span></a>'; }
-    else if (k === "my") h = it("my:clubs", "🧢", "My clubs") + it("my:due", "⚡", "Due up", badge(due.length)) + it("pm", "✉️", "Messages", badge(PM.unread, true));
+    else if (k === "my") h = it("my:clubs", "🧢", "My clubs") + it("my:due", "⚡", "Due up", badge(due.length)) + it("pm", "✉️", "Messages", badge(PM.unread, true)) + it("my:kit", "🧰", "My Club Kit");
     else if (k === "games" && on("newgm")) h = GNEW.filter(([g]) => g !== "all" && g !== "live").map(([g, l]) => it("gsec:" + g, l.split(" ")[0], l.slice(l.indexOf(" ") + 1), badge(dn(g)))).join("") + (on("plhq") ? "<hr>" + it("plhq", "⭐", "Pro League HQ") : "");
     else if (k === "season" && on("newlg")) h = it("lgp:bst", "🔴", "BigLeague") + it("lgp:pst", "🔵", "ProLeague") + (on("plhq") ? it("plhq", "⭐", "Pro League HQ") : "") + it("lgp:ul", "🟢", "User Leagues") + "<hr>" + it("lgp:front", "🧢", "Where your clubs stand") + (on("leagues") ? it("lgp:stats", "⭐", "Season stats") : "");
     else if (k === "games") h = GSECS.filter(([g]) => g !== "all").map(([g, l]) => it("gsec:" + g, l.split(" ")[0], l.slice(l.indexOf(" ") + 1), badge(dn(g)))).join("") + (on("plhq") ? "<hr>" + it("plhq", "⭐", "Pro League HQ") : "");
@@ -25666,7 +25667,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     if (act === "team") toTeam(arg);
     else if (act === "train") { navPick(arg); location.href = "/training?team=" + encodeURIComponent(arg); }
     else if (act === "trainhere") { if (cur) location.href = "/training?team=" + encodeURIComponent(cur); }
-    else if (act === "my") { MYS.tab = arg === "due" ? "due" : "clubs"; if (SBXR.kind === "my") mysRender(); else location.hash = "#/my"; }
+    else if (act === "my") { if (SBXR.kind === "my") mysTab(arg); else { location.hash = arg === "kit" ? "#/my/kit" : "#/my"; if (arg === "due") setTimeout(() => { if (SBXR.kind === "my") mysTab("due"); }, 50); } }
     else if (act === "pm" || act === "chat") { if (CC.open && !PM.full) try { ccToggle(false); } catch (_) {} location.hash = act === "pm" ? "#/chat/pm" : "#/chat"; }   // 💬 the full-screen chat (Slip, Dec 19)
     else if (act === "gsec") { GSEC.k = arg; if (/^#\/games\b/.test(location.hash)) gamesSections(); else location.hash = "#/games"; }
     else if (act === "lgp") lgpGo(arg);
@@ -25758,7 +25759,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
       SBXR.mo.observe(main, { childList: true }); }
     const kindChanged = SBXR.kind !== r.kind; SBXR.kind = r.kind;
     if (r.kind === "my") {
-      clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); clearInterval(AC.t); AC.t = 0; mysRender(); if (kindChanged) mysLoad();
+      clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); clearInterval(AC.t); AC.t = 0; if (r.arg === "kit") MYS.tab = "kit"; else if (MYS.tab === "kit") MYS.tab = "clubs"; mysRender(); if (kindChanged) mysLoad();
     } else if (r.kind === "hill") {
       clearTimeout(TP.t); HP.tab = ["farm", "bucks", "book"].includes(r.arg) ? r.arg : r.arg === "farm/charge" ? "farm" : "hill"; if (/charge$/.test(r.arg)) HP.jump = 1;
       if (kindChanged) hpFoldChips(); HP.H = LIVE.H || HP.H; hpRender(); if (kindChanged || !HP.t) { hpLoad(); clearInterval(HP.t); HP.t = setInterval(() => { if (!document.hidden && SBXR.kind === "hill") hpLoad(); }, 120000); }
@@ -26012,7 +26013,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     if (v === "all") return own;
     let f = []; try { f = clubList().map(String).filter((x) => own.includes(x)); } catch (_) {} return f.length ? f : own;
   }
-  // Slip (Dec 18, 9:26 PM MT): My SmallBall = the Master Team List, kept simple (since Dec 26 with the front page above it, myfDraw). Tabs 🧢 My clubs · ⚡ Due up · ✉️ Messages,
+  // Slip (Dec 18, 9:26 PM MT): My SmallBall = the Master Team List, kept simple (since Dec 26 with the front page above it, myfDraw). Tabs 🧢 My clubs · ⚡ Due up · ✉️ Messages · 🧰 My Club Kit (ktHtml),
   // ★ Favorites / All clubs, Play + Train right by the club name, a train note under the TP bar (no Train or Due column).
   // Same rows and look as the Master Team List (acRows / AC_CSS, re-aimed at this page).
   const MYS_CSS = `
@@ -26100,6 +26101,38 @@ html.sbx-t #sbx-my table.my-due thead{display:none}html.sbx-t #sbx-my table.my-d
 #sbx-myfp .myf-c{display:block}#sbx-myfp .myf-c>div+div{display:none}#sbx-myfp .myf-m{display:block}#sbx-myfp .myf-ear,#sbx-myfp .myf-j .myf-i+.myf-i,#sbx-myfp .myf-p .myf-a span,#sbx-myfp .myf-f span:last-child{display:none}
 #sbx-myfp .myf-p{padding:10px 14px 12px}#sbx-myfp .myf-t{font-size:34px}#sbx-myfp .myf-h{font-size:24px}#sbx-myfp .myf-d{-webkit-line-clamp:4}
 #sbx-myfp .myf-z{display:flex;overflow-x:auto;overscroll-behavior-x:contain;padding:0 2px 6px;margin-top:6px}#sbx-myfp .myf-y{flex:0 0 230px}}
+#sbx-kt{color:var(--ink,#e5e7eb);font:14px/1.45 var(--f-body,system-ui,sans-serif)}
+#sbx-kt button{font-family:inherit}
+#sbx-kt .kt-b{background:var(--panel,#111a2e);border:1px solid var(--line,#2b3654);border-radius:var(--r,16px);min-width:0;overflow:hidden}
+#sbx-kt .kt-bh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:9px 14px;border-bottom:1px solid var(--line,#2b3654);background:var(--panel-2,#1e293b)}
+#sbx-kt .kt-bh b{font-size:16px;font-weight:800}#sbx-kt .kt-bh .kt-m{margin-left:auto}
+#sbx-kt .kt-m{font-size:13px;color:var(--ink-3,#8791ab)}
+#sbx-kt .kt-you{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px 16px;margin:12px 0}
+#sbx-kt .kt-you>div:first-child{flex:1 1 260px;min-width:0}#sbx-kt .kt-you h2{all:unset;display:block;font:800 18px/1.25 var(--f-body,system-ui,sans-serif)}
+#sbx-kt .kt-a{display:flex;flex-wrap:wrap;gap:8px}
+#sbx-kt .kt-go,#sbx-kt .kt-alt{all:unset;box-sizing:border-box;cursor:pointer;border-radius:999px;padding:8px 14px;font:800 13px/1.25 var(--f-body,system-ui,sans-serif);text-align:center;border:1px solid var(--line,#2b3654);background:var(--panel-2,#1e293b);color:var(--ink,#e5e7eb)}
+#sbx-kt .kt-go{background:#f5b301;border-color:#f5b301;color:#111}#sbx-kt .kt-alt.on{background:var(--blue-dark,#5b86f0);border-color:var(--blue,#7aa2ff);color:#fff}
+#sbx-kt :is(.kt-go,.kt-alt):hover{filter:brightness(1.08)}#sbx-kt :is(button,input,select):focus-visible{outline:2px solid var(--blue,#7aa2ff);outline-offset:2px}
+#sbx-kt .kt-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+#sbx-kt .kt-f{display:flex;flex-wrap:wrap;gap:6px;padding:9px 14px;border-bottom:1px solid var(--line,#2b3654)}#sbx-kt .kt-f .kt-alt{padding:5px 11px}
+#sbx-kt .kt-r{display:flex;gap:12px;align-items:flex-start;padding:10px 14px;border-bottom:1px solid var(--line,#2b3654)}#sbx-kt .kt-r:last-child{border-bottom:0}
+#sbx-kt .kt-r.ch{background:rgba(245,179,1,.14)}
+#sbx-kt .kt-x{flex:1;min-width:0;overflow-wrap:anywhere}#sbx-kt .kt-x b{font-weight:800}#sbx-kt .kt-x p{margin:1px 0 0;font-size:13px;line-height:1.4;color:var(--ink-2,#b3bcd3)}
+#sbx-kt .kt-x small{display:block;margin-top:2px;font-size:12px;color:var(--ink-3,#8791ab)}
+#sbx-kt .kt-new{display:inline-block;background:#dc2626;color:#fff;border-radius:999px;padding:0 7px;margin-right:6px;font-size:12px;font-weight:800}
+#sbx-kt .kt-l{all:unset;cursor:pointer;color:var(--blue,#7aa2ff);font-weight:700}
+#sbx-kt .kt-sw{all:unset;box-sizing:border-box;flex:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;width:46px;font:800 12px/1.2 var(--f-body,system-ui,sans-serif);color:var(--ink-3,#8791ab)}
+#sbx-kt .kt-sw i{display:block;width:42px;height:24px;border-radius:999px;background:#64748b;position:relative}#sbx-kt .kt-sw i:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff}
+#sbx-kt .kt-sw[aria-checked="true"] i{background:#16a34a}#sbx-kt .kt-sw[aria-checked="true"] i:after{left:21px}
+#sbx-kt .kt-q{box-sizing:border-box;width:100%;font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--line,#2b3654);background:var(--panel,#111a2e);color:var(--ink,#e5e7eb)}
+#sbx-kt .kt-d{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:9px 14px;border-bottom:1px solid var(--line,#2b3654)}#sbx-kt .kt-d>b{flex:0 0 122px}#sbx-kt .kt-d .kt-alt{padding:5px 11px}
+#sbx-kt .kt-t{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 14px}
+#sbx-kt .kt-t button{all:unset;box-sizing:border-box;cursor:pointer;padding:8px 12px;border:1px solid var(--line,#2b3654);border-radius:10px;background:var(--panel-2,#1e293b);min-width:0}#sbx-kt .kt-t button:hover{border-color:var(--blue,#7aa2ff)}
+#sbx-kt .kt-t b{display:block;font-weight:800;font-size:14px}#sbx-kt .kt-t small{font-size:12px;color:var(--ink-3,#8791ab)}
+#sbx-kt .kt-more{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-top:1px solid var(--line,#2b3654)}#sbx-kt .kt-more .kt-alt{padding:6px 11px}
+#sbx-kt .kt-e{padding:12px 14px;font-size:13px;color:var(--ink-3,#8791ab)}
+#sbx-kt .kt-save{position:sticky;bottom:76px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;width:fit-content;max-width:100%;box-sizing:border-box;margin:12px auto 0;padding:9px 14px;border-radius:16px;background:#1b2230;color:#fff;box-shadow:0 8px 18px rgba(0,0,0,.35);font-weight:700}
+@media (max-width:900px){#sbx-kt .kt-g{grid-template-columns:minmax(0,1fr)}#sbx-kt .kt-d>b{flex-basis:100%}}
 `;
   // 📰 The front page of My SmallBall (Benton, Dec 26: "When you get to that page there needs to be some SmallBall feel to it. The
   // Round-Up newspaper there. Quick peak into the chat and new forums posts. Link to hpn. Etc"). Sits between the tabs and the club
@@ -26189,7 +26222,7 @@ html.sbx-t #sbx-my table.my-due thead{display:none}html.sbx-t #sbx-my table.my-d
   function myfDraw() {
     const el = document.querySelector("#sbx-my .my-fp"); if (!el || SBXR.kind !== "my") return;
     let h = "";
-    if (MYS.tab !== "due") {
+    if (MYS.tab !== "due" && MYS.tab !== "kit") {
       if (!document.getElementById("sbx-myf-font")) { const st = document.createElement("style"); st.id = "sbx-myf-font"; st.textContent = '@font-face{font-family:"Roundup Masthead";src:url(' + MYF_ART + 'roundup-masthead.woff2) format("woff2");font-display:swap}@font-face{font-family:"Roundup Headline";src:url(' + MYF_ART + 'roundup-headline.woff2) format("woff2");font-display:swap}'; document.head.appendChild(st); }
       let due = 0; try { const set = new Set(mysClubs()); due = dueList().filter((d) => set.has(String(d.me))).length; } catch (_) {}
       if (myfFold()) { const L = myfNews()[0]; h = '<div class="myf-sh"><span>☀ ' + esc(L ? L.h : "The SmallBall Morning Round-Up") + '</span><button type="button" class="myf-v" data-myf="unfold">▾ Open the front page</button></div>'; }
@@ -26225,6 +26258,84 @@ html.sbx-t #sbx-my table.my-due thead{display:none}html.sbx-t #sbx-my table.my-d
     try { if (k === "fold") localStorage.setItem(MYF_FOLD, "1"); else localStorage.removeItem(MYF_FOLD); } catch (_) {}
     myfDraw();
   }
+  // 🧰 My Club Kit tab (Benton, Dec 26: "That's where we could have build my club kit and have settings/questionaire/ and feature update log
+  // that lets folks see recent changes and toggle on or off. This needs to stay organized with so many changes. Club kit settings button
+  // and control panel there too"). Address #/my/kit. Three parts, always in this order: your kit now (Build my kit and the questions open
+  // the 🧰 My Club Kit panel, myKit) · 🆕 what changed · 🎛️ the control panel (the same switches as ⚙ settings, one place at a time).
+  // KT_LOG is the update log: ONE line per feature, never one per release, newest first. Shipping something players notice? Add a line,
+  // or move that feature's line to the top with a new date and words. Fixes stay out (✨ What's new has them).
+  //   id · d: date · on: its switch in FEATURES ("fold" = the front page's own fold) or go: the settings part with its choices
+  //   n: name (left out = the switch's own name) · x: one or two plain sentences · pc: 1 = computers and iPads only
+  const KT_LOG = [
+    { id: "kithome", d: "Dec 26", n: "🧰 Your kit has a home", x: "Setups, questions, recent changes and switches are together on this page. The ⚙ settings are still there too." },
+    { id: "front", d: "Dec 26", on: "fold", n: "📰 Front page on My SmallBall", x: "The Morning Round-Up, the newest chat and forum posts, cards and Home Plate News above your clubs." },
+    { id: "team05", d: "Dec 26", on: "team05", pc: 1, x: "Pages laid out like 2005, now with a new Leagues page. 🧩 Build my page adds what you want." },
+    { id: "coach", d: "Dec 25", on: "coach", x: "Eight SBSN characters cheer your men on beside the field. Pick one or let them take turns." },
+    { id: "dtday", d: "Dec 25", n: "⏳ Time left, and day and night, in the Deluxe Trainer", x: "The top bar says about when your men finish. The field follows your clock. More in ⚙️ DT settings, in the trainer." },
+    { id: "qdraw", d: "Dec 24", on: "qdraw", x: "Use Quick Train, Batting Camp and Balance tickets without opening the trainer." },
+    { id: "builder", d: "Dec 24", on: "builder", x: "It opens on your own preset now, and one press uses it for all your teams." },
+    { id: "gbar", d: "Dec 24", go: "options", n: "⚾ Slimmer game alerts", x: "SmallBall's big banners are one slim line. Pick slim, just the pill, or off." },
+    { id: "cardmsg", d: "Dec 24", on: "cardmsg", x: "A small line when a free card is ready or you have packs left. Off = the kit never mentions cards." },
+    { id: "easyw", d: "Dec 23", on: "easyw", x: "The waiting between pitches flies by, and the plays run at normal speed." },
+    { id: "ezchips", d: "Dec 23", on: "ezchips", x: "A label floats up over the man after a play: Strikeout, Double, Picked off." },
+    { id: "radio", d: "Dec 23", on: "radio", pc: 1, x: "Mack and Dewey can stay in one tab now, and they read hot takes from fans." },
+  ];
+  const KT_SEEN = "sbx-kt-seen", KT = { g: "", q: "", f: "all", more: false, pend: {}, nw: null };
+  const ktLab = (k) => { const f = FEATURES.find((x) => x[0] === k); if (!f || !featAvail(k)) return null; const [n, d] = featSplit(f[1]), x = (d.includes("(") ? d : d.replace(/\)$/, "")).replace(/^off to start$/, "Starts off."); return [n, x.charAt(0) === "(" ? x : x.charAt(0).toUpperCase() + x.slice(1)]; };
+  const ktLog = () => KT_LOG.filter((e) => !(e.pc && MOBILE) && (!e.on || e.on === "fold" || ktLab(e.on)));
+  const ktNew = () => { let seen = ""; try { seen = localStorage.getItem(KT_SEEN) || ""; } catch (_) {} const L = ktLog(), i = L.findIndex((e) => e.id + e.d === seen); return new Set((i < 0 ? L.filter((e) => e.d === L[0].d) : L.slice(0, i)).map((e) => e.id)); };
+  const ktOn = (k) => (k === "fold" ? !myfFold() : k in KT.pend ? KT.pend[k] : on(k));
+    const KT_SET = { simple: "🙂 Keep it simple", purist: "🕰️ 2005 purist", twist: "✨ 2005 purist, modern twist", data: "📊 Data hound", trainer: "🏋️ Trainer", comp: "⚔️ Competitor", fan: "📺 Fan", all: "🎪 Everything" };   // the names in docs/my-kit/setups.js (TYPES)
+  const ktSw = (k, nm) => '<button type="button" class="kt-sw" role="switch" aria-checked="' + ktOn(k) + '" aria-label="' + esc(nm.replace(/^\P{L}+/u, "")) + '" data-kt="sw:' + k + '"><i></i>' + (ktOn(k) ? "On" : "Off") + "</button>";
+  const ktRow = (k) => { const L = ktLab(k); return L ? '<div class="kt-r' + (k in KT.pend ? " ch" : "") + '"><div class="kt-x"><b>' + esc(L[0]) + "</b>" + (L[1] ? "<p>" + esc(L[1]) + "</p>" : "") + "</div>" + ktSw(k, L[0]) + "</div>" : ""; };
+  function ktUpd() {
+    const all = ktLog(), L = all.filter((e) => KT.f === "all" || (KT.f === "new" ? KT.nw.has(e.id) : e.on && ktOn(e.on) === (KT.f === "on"))), cut = KT.more ? L : L.slice(0, 6);
+    const chip = (k, t) => '<button type="button" class="kt-alt' + (KT.f === k ? " on" : "") + '" aria-pressed="' + (KT.f === k) + '" data-kt="f:' + k + '">' + t + "</button>";
+    return '<section class="kt-b" data-piece="kitlog"><div class="kt-bh"><b>🆕 What changed</b><button type="button" class="kt-l kt-m" data-kt="t:new">Every update ›</button></div><div class="kt-f">' + chip("all", "All") + (KT.nw.size ? chip("new", "New to you " + KT.nw.size) : "") + chip("on", "On") + chip("off", "Off") + "</div>" +
+      (cut.map((e) => { const nm = e.n || ktLab(e.on)[0]; return '<div class="kt-r' + (e.on in KT.pend ? " ch" : "") + '"><div class="kt-x">' + (KT.nw.has(e.id) ? '<span class="kt-new">New</span>' : "") + "<b>" + esc(nm) + "</b><p>" + esc(e.x) + "</p><small>" + esc(e.d) + ' · <button type="button" class="kt-l" data-kt="fb:' + e.id + '">Tell us what you think</button></small></div>' + (e.on ? ktSw(e.on, nm) : e.go ? '<button type="button" class="kt-alt" data-kt="set:' + e.go + '">Choose ›</button>' : "") + "</div>"; }).join("") || '<div class="kt-e">Nothing here right now.</div>') +
+      (L.length > 6 ? '<div class="kt-e"><button type="button" class="kt-l" data-kt="more">' + (KT.more ? "▴ Show less" : "▾ Show " + (L.length - 6) + " more") + "</button></div>" : "") + "</section>";
+  }
+  function ktPlaces() {
+    const q = KT.q.trim().toLowerCase();
+    if (q) { const L = SET_GROUPS.flatMap((g) => g[3]).filter((k) => { const l = ktLab(k); return l && l.join(" ").toLowerCase().includes(q); }); return L.map(ktRow).join("") || '<div class="kt-e">No switch matches that. Try ⚙️ All settings for sounds, colors and chips.</div>'; }
+    const g = SET_GROUPS.find((x) => x[0] === KT.g);
+    if (g) return '<div class="kt-f"><button type="button" class="kt-alt" data-kt="g:">‹ All places</button><b style="align-self:center;font-weight:800">' + g[1] + "</b></div>" + g[3].map(ktRow).join("");
+    return '<div class="kt-t">' + SET_GROUPS.map(([id, t, , keys]) => { const K = keys.filter(ktLab); return K.length ? '<button type="button" data-kt="g:' + id + '"><b>' + t + "</b><small>" + K.filter(ktOn).length + " of " + K.length + " on ›</small></button>" : ""; }).join("") + "</div>";
+  }
+  function ktPanel() {
+    const gd = Object.keys(GUARD).find((g) => Object.entries(GUARD[g]).every(([k, v]) => !featAvail(k) || ktOn(k) === v)) || "", pm = popMode(), lk = mkLook();
+    const row = (t, at, cur, L) => '<div class="kt-d"><b>' + t + "</b>" + L.map(([k, l]) => '<button type="button" class="kt-alt' + (cur === k ? " on" : "") + '" aria-pressed="' + (cur === k) + '" data-kt="' + at + ":" + k + '">' + l + "</button>").join("") + "</div>";
+    return '<section class="kt-b" data-piece="kitpanel"><div class="kt-bh"><b>🎛️ Control panel</b><button type="button" class="kt-l kt-m" data-kt="set:">⚙️ All settings ›</button></div>' +
+      row("🛡️ Hide scores", "guard", gd, [["full", "🔒 Full"], ["half", "🌓 Half"], ["off", "🔓 Off"]]) + row("📣 Pop-ups", "pop", pm, [["all", "All"], ["once", "Once each"], ["none", "None"]]) + (MK_LOOKS.length ? row("🎨 Look", "look", lk, [["classic", "2005"], ["classicnight", "2005 Night"], ["smallball", "SmallBall"]]) : "") +
+      '<div class="kt-d"><input class="kt-q" type="search" aria-label="Find a switch" placeholder="Find a switch: chat, box scores, Hill…" value="' + esc(KT.q) + '"></div><div class="kt-p">' + ktPlaces() + "</div>" +
+      '<div class="kt-more">' + [["skins", "🏟 Skins"], ["backup", "💾 Back up"], ["tour", "🎓 Tour"], ["health", "🩺 Health check"], ["fb", "📝 Feedback"]].filter((x) => x[0] !== "skins" || on("skinbtn")).map(([k, t]) => '<button type="button" class="kt-alt" data-kt="t:' + k + '">' + t + "</button>").join("") + "</div></section>";
+  }
+  function ktHtml() {
+    if (!KT.nw) { KT.nw = ktNew(); const L = ktLog(); try { localStorage.setItem(KT_SEEN, L[0].id + L[0].d); } catch (_) {} }
+    const S = fbLs(MK_KEY), K = FEATURES.map((x) => x[0]).filter(featAvail), up = KT_SET[S.up] || "", n = Object.keys(KT.pend).length;
+    return '<div id="sbx-kt"><section class="kt-b kt-you" data-piece="kitnow"><div><h2>' + (up ? "Your setup: " + up : S.up ? "Your own setup" : "Make the kit yours") + '</h2><span class="kt-m">' + K.filter(ktOn).length + " of " + K.length + " features on · Club Kit " + esc(fbVer()) + '</span></div><div class="kt-a"><button type="button" class="kt-go" data-kt="mykit">🧰 Build my kit</button><button type="button" class="kt-alt" data-kt="ask">❓ Answer a few questions</button>' + (fbLs(MK_UNDO).last ? '<button type="button" class="kt-alt" data-kt="undo">↩ Undo my last change</button>' : "") + "</div></section>" +
+      '<div class="kt-g">' + ktUpd() + ktPanel() + "</div>" + (n ? '<div class="kt-save" role="status"><span>' + n + " switch" + (n === 1 ? "" : "es") + ' changed</span><button type="button" class="kt-alt" data-kt="drop">Never mind</button><button type="button" class="kt-go" data-kt="save">Save and reload</button></div>' : "") + "</div>";
+  }
+  function ktSave() {   // like "Use this setup": keeps an undo, then reloads
+    const next = featNext(KT.pend), U = fbLs(MK_UNDO), was = mkSnap(); mkPut(MK_UNDO, { orig: U.orig || was, last: was });
+    try { localStorage.setItem("sbx-features", JSON.stringify(next)); } catch (_) { toast({ ico: "💾", title: "Not saved", text: "This browser has no room left. Nothing was changed.", ms: 6000 }); return; }
+    KT.pend = {}; mkGo("set");
+  }
+  const ktPend = (k, v) => { if (v === on(k)) delete KT.pend[k]; else KT.pend[k] = v; };
+  function ktClick(a) {
+    const i = a.indexOf(":"), c = i < 0 ? a : a.slice(0, i), v = i < 0 ? "" : a.slice(i + 1);
+    if (c === "sw") { if (v === "fold") myfClick(myfFold() ? "unfold" : "fold"); else ktPend(v, !ktOn(v)); }
+    else if (c === "f") KT.f = v; else if (c === "more") KT.more = !KT.more; else if (c === "g") { KT.g = v; KT.q = ""; }
+    else if (c === "guard") Object.entries(GUARD[v] || {}).forEach(([k, x]) => { if (featAvail(k)) ktPend(k, x); });
+    else if (c === "pop") popModeSet(v);
+    else if (c === "look") { const p = palGet(); p.preset = palCl(v) ? "classic" : v; if (palCl(v)) sbThemeSet(v === "classicnight" ? "dark" : "light"); palSet(p); }
+    else if (c === "drop") KT.pend = {}; else if (c === "save") return ktSave();
+    else if (c === "mykit") return myKit(); else if (c === "ask") { fbClose(); return fbOpen({ my: 1, go: "ask" }); } else if (c === "undo") return mkUndo("last");
+    else if (c === "set") return openSettings(v);
+    else if (c === "fb") { const e = KT_LOG.find((x) => x.id === v); return fbOpen({ topic: e ? "What do you think of this one: " + (e.n || ktLab(e.on)[0]) : "" }); }
+    else if (c === "t") return ({ new: () => whatsNew(true), health: openHealth, backup: openBackup, skins: openSkins, tour: () => openTour(0), fb: () => fbOpen() })[v]();
+    mysRender();
+  }
   function mysSet(f, val) { FEAT[f] = val; try { const all = JSON.parse(localStorage.getItem("sbx-features") || "{}") || {}; all[f] = val; localStorage.setItem("sbx-features", JSON.stringify(all)); } catch (_) {} }
   function mysRender() {
     const el = document.getElementById("sbx-hpage"); if (!el || el.dataset.kind !== "my") return;
@@ -26235,11 +26346,12 @@ html.sbx-t #sbx-my table.my-due thead{display:none}html.sbx-t #sbx-my table.my-d
     const all = acRows().filter((r) => set.has(r.id)), ok = all.filter((r) => !r.wait), waiting = all.filter((r) => r.wait);
     const due = dueList().filter((d) => set.has(String(d.me)));
     // top: title, tabs, refresh
-    let h = '<div class="ac-top"><div class="ac-tl"><h1>My SmallBall<small>' + (tab === "due" ? "Games you can start right now. ▶ Go to game picks the club and opens the opponent; you press SmallBall's Play." : "Every club you own on one page. Click a column to sort, a row to open the club.") + "</small></h1></div>" +
+    let h = '<div class="ac-top"><div class="ac-tl"><h1>My SmallBall<small>' + (tab === "kit" ? "Your Club Kit, your way: how it's set up, what changed lately, and every switch." : tab === "due" ? "Games you can start right now. ▶ Go to game picks the club and opens the opponent; you press SmallBall's Play." : "Every club you own on one page. Click a column to sort, a row to open the club.") + "</small></h1></div>" +
       '<div class="my-tb"><button type="button" data-myt="clubs" class="' + (tab === "clubs" ? "on" : "") + '">🧢 My clubs</button><button type="button" data-myt="due" class="' + (tab === "due" ? "on" : "") + '">⚡ Due up' + (due.length ? '<i class="y">' + due.length + "</i>" : "") + "</button>" +
-      '<button type="button" data-my="pm" title="Opens your messages in the chat window">✉️ Messages' + (PM.unread ? "<i>" + PM.unread + "</i>" : "") + "</button></div>" +
-      '<span style="font-size:12px;color:var(--ink-3,#8791ab)">' + (AC.busy ? "Updating " + ok.filter((r) => !r.old).length + " of " + all.length + "…" : AC.at ? "Updated " + new Date(AC.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "") + '</span><button type="button" class="ac-rf" data-acr="1">↻ Refresh</button></div>';
+      '<button type="button" data-my="pm" title="Opens your messages in the chat window">✉️ Messages' + (PM.unread ? "<i>" + PM.unread + "</i>" : "") + "</button>" + '<button type="button" data-myt="kit" class="' + (tab === "kit" ? "on" : "") + '">🧰 My Club Kit' + (tab !== "kit" && !KT.nw && ktNew().size ? '<i class="y">' + ktNew().size + "</i>" : "") + "</button></div>" + (tab === "kit" ? "</div>" :
+      '<span style="font-size:12px;color:var(--ink-3,#8791ab)">' + (AC.busy ? "Updating " + ok.filter((r) => !r.old).length + " of " + all.length + "…" : AC.at ? "Updated " + new Date(AC.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "") + '</span><button type="button" class="ac-rf" data-acr="1">↻ Refresh</button></div>');
     const top = h; h = "";
+    if (tab === "kit") h = ktHtml(); else {
     // ★ Favorites / All clubs (+ the Master Team List filters on My clubs)
     const vb = (k, t, n) => '<button type="button" data-myv="' + k + '" class="' + (v === k ? "on" : "") + '"' + (k === "fav" ? ' title="Your club bar picks"' : "") + ">" + t + "<b>" + n + "</b></button>";
     h += '<div class="ac-chips">' + (own.length > 1 ? vb("fav", "★ Favorites", favN || own.length) + vb("all", "🧢 All clubs", own.length) : "");
@@ -26273,16 +26385,20 @@ html.sbx-t #sbx-my table.my-due thead{display:none}html.sbx-t #sbx-my table.my-d
       h += "</tbody></table></div>";
     }
     h += '<div class="my-f"><span>Read-only: nothing is played or trained for you.</span><span>🏠 Start page: ' + (on("mystart") ? '<b>My SmallBall</b> · <button type="button" data-my="start0">Use SmallBall\'s home instead</button>' : "<b>SmallBall's home</b> · <button type=\"button\" data-my=\"start1\">Start on My SmallBall</button>") + "</span></div>";
+    }
     let box = el.querySelector("#sbx-my");
-    if (!box) { el.innerHTML = '<div id="sbx-my"></div>'; box = el.querySelector("#sbx-my"); box.addEventListener("click", mysClick); }
+    if (!box) { el.innerHTML = '<div id="sbx-my"></div>'; box = el.querySelector("#sbx-my"); box.addEventListener("click", mysClick); box.addEventListener("input", (e) => { if (e.target.classList.contains("kt-q")) { KT.q = e.target.value; mysRender(); } }); }
     if (!box.querySelector(".my-fp")) box.innerHTML = '<div class="my-hd"></div><div class="my-fp"></div><div class="my-bd"></div>';
-    const put = (q, x) => { const d = box.querySelector(q); if (d.dataset.h !== x) { d.dataset.h = x; d.innerHTML = x; } };
+    const put = (q, x) => { const d = box.querySelector(q); if (d.dataset.h !== x) { const q0 = d.querySelector(".kt-q"), a = q0 && document.activeElement === q0 ? q0.selectionStart : -1; d.dataset.h = x; d.innerHTML = x; const q1 = a >= 0 && d.querySelector(".kt-q"); if (q1) { q1.focus(); q1.setSelectionRange(a, a); } } };
     put(".my-hd", top); put(".my-bd", h); myfDraw();
   }
+  // the 🧰 tab has its own address (#/my/kit), so a reload or a link comes back to it
+  function mysTab(t) { MYS.tab = t; const h = t === "kit" ? "#/my/kit" : "#/my"; if (location.hash !== h) try { history.replaceState(null, "", h); } catch (_) {} mysRender(); }
   function mysClick(e) {
     const mf = e.target.closest("[data-myf]"); if (mf) { myfClick(mf.dataset.myf); return; }
     if (e.target.closest("[data-due]")) return dueClick(e);
-    const t = e.target.closest("[data-myt]"); if (t) { e.preventDefault(); MYS.tab = t.dataset.myt; mysRender(); return; }
+    const t = e.target.closest("[data-myt]"); if (t) { e.preventDefault(); mysTab(t.dataset.myt); return; }
+    const kt = e.target.closest("[data-kt]"); if (kt) { ktClick(kt.dataset.kt); return; }
     const vb = e.target.closest("[data-myv]"); if (vb) { try { localStorage.setItem(MYS_VIEW, vb.dataset.myv); } catch (_) {} mysRender(); return; }
     const s = e.target.closest("[data-acs]"); if (s) { const k = s.dataset.acs; AC.sort = AC.sort.k === k ? { k, d: -AC.sort.d } : { k, d: k === "nm" || k === "pl" ? 1 : -1 }; try { localStorage.setItem("sbx-allclubs-sort", JSON.stringify(AC.sort)); } catch (_) {} mysRender(); return; }
     const f = e.target.closest("[data-acf]"); if (f) { AC.f = f.dataset.acf; mysRender(); return; }
@@ -26297,7 +26413,7 @@ html.sbx-t #sbx-my table.my-due thead{display:none}html.sbx-t #sbx-my table.my-d
     const tr = e.target.closest("tr[data-acid]"); if (tr) location.hash = "#/team/" + tr.dataset.acid;
   }
   async function mysLoad() {
-    MYS.tab = "clubs";   // opening My SmallBall always starts on the team list
+    MYS.tab = /^#\/my\/kit/.test(location.hash) ? "kit" : "clubs";   // opening My SmallBall always starts on the team list
     clearInterval(MYS.t);
     MYS.t = setInterval(() => { if (SBXR.kind !== "my") { clearInterval(MYS.t); MYS.t = 0; return; } if (!document.hidden) { dueLoad(); acLoad(false); myfLoad(); mysRender(); } }, 60000);
     try { dueLoad(); } catch (_) {}
@@ -28272,7 +28388,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     play: ["Training and Play buttons", "sw", 1], teamtabs: ["Club page tabs on top", "sw"], owner: ["Owner's name", "sw"], logo: ["Club logo", "sw"], clans: ["Clan tag", "sw"], newest: ["Newest games first", "sw"], ours: ["This club's runs first", "sw"],
     ostars: ["Opponents' stars, not Letters", "sw"], clubs: ["🧢 My clubs", "spot"], live: ["🔴 Games on now", "spot"], honor5: ["🎖 Top Honor", "spot"], clock: ["⏳ Season change", "spot"], mine: ["Light up my clubs", "sw"], flags: ["Country flags", "sw"], owners: ["Owners' names", "sw"], badge: ["Kit star ratings", "sw"] };
   // which features each page offers. "table" = every 2005 list (Top 100, the Pro, star and stadium leagues, live games …) shares one layout
-  const Y05P = { team: ["rate", "rec", "form", "honor", "tp", "skill", "links", "play", "teamtabs", "owner", "logo", "clans", "newest", "ours", "ostars"], home: ["clubs", "live", "honor5", "clock", "links"], leagues: ["clubs", "live", "honor5", "clock", "links"], help: ["clubs", "live", "honor5", "clock", "links"], shop: ["clubs", "live", "honor5", "clock", "links"], news: ["clubs", "live", "honor5", "clock", "links"], table: ["clubs", "live", "honor5", "clock", "links", "mine", "flags", "owners", "badge"] };
+  const Y05P = { team: ["rate", "rec", "form", "honor", "tp", "skill", "links", "play", "teamtabs", "owner", "logo", "clans", "newest", "ours", "ostars"], home: ["clubs", "live", "honor5", "clock", "links"], leagues: ["live", "honor5", "links"], help: ["clubs", "live", "honor5", "clock", "links"], shop: ["clubs", "live", "honor5", "clock", "links"], news: ["clubs", "live", "honor5", "clock", "links"], table: ["clubs", "live", "honor5", "clock", "links", "mine", "flags", "owners", "badge"] };
   function y05Get(page) {   // { s: { spot: [features] }, w: { switch: 1 } }, only names it knows, each feature once
     let d = {}; try { d = (JSON.parse(localStorage.getItem(Y05K) || "{}") || {})[page] || {}; } catch (_) {}
     const o = { s: {}, w: {} }, seen = new Set(); for (const [k] of Y05S[page]) o.s[k] = (Array.isArray((d.s || {})[k]) ? d.s[k] : []).filter((x) => Y05P[page].includes(x) && Y05X[x][1] === "spot" && !seen.has(x) && seen.add(x));
@@ -28405,7 +28521,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   // his 40 April 2005 captures: Home Plate ("#/"), the Leagues ("#/season"), Teams of a country ("#/world/xx") and the lists behind them, which
   // have their own addresses ("#/y05/top100"). One block #sbx-y05p at the top of <main>; SmallBall's own page stays untouched behind it.
   // Same switch as the team page (team05), same 🧩 parts and saved layout. Read-only: the lists SmallBall's own pages read.
-  const Y5 = { d: {}, at: {}, busy: {}, q: "", hits: null, more: 1, pg: "" }, Y5ART = SBX_SITE + "assets/y05/", Y5OFF = "sbx-y05-off";
+  const Y5 = { sort: {}, lg: 0, d: {}, at: {}, busy: {}, q: "", hits: null, more: 1, pg: "" }, Y5ART = SBX_SITE + "assets/y05/", Y5OFF = "sbx-y05-off";
   const Y5LG = ["", "First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Junior"];
   function y5Off(k, v) { let o = {}; try { o = JSON.parse(localStorage.getItem(Y5OFF) || "{}") || {}; } catch (_) {} if (v === undefined) return !!o[k]; if (v) o[k] = 1; else delete o[k]; try { localStorage.setItem(Y5OFF, JSON.stringify(o)); } catch (_) {} }
   function y5Get(url, ttl) {   // undefined = on its way, null = can't be read
@@ -28459,18 +28575,52 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     if (id === "search") { const f = (k, l, w) => '<label><span>' + l + ':</span><input data-y5s="' + k + '" autocomplete="off" style="width:' + w + 'px"></label>', R = Y5.hits; return ["Search Team", '<div class="y5-duo"><img src="' + Y5ART + 'fielder.jpg" alt=""><div class="y5-find"><p>Enter team info</p><form data-y5find>' + f("name", "Team Name", 185) + f("code", "Letters", 88) + f("id", "ID", 88) + '<div><button type="submit">GO</button></div></form><b>Enter <i>just one</i> of the above fields<br>to perform a search.</b></div></div>' + (R === undefined ? y5Wait() : R ? y5Table(R.map((t) => Object.assign({ wins: t.career_wins, losses: (+t.career_games || 0) - (+t.career_wins || 0) }, t)), {}) : "")]; }
     return ["Nothing here", '<p class="y5-wait">' + y5A("#/season", "Back to the Leagues") + "</p>"];
   }
-  function y5Pro() {   // the ProLeagues table on the Leagues page
-    const M = y5Get("/season"); if (!M || !M.leagues) return y5Wait(M);
-    return '<div class="y5-box y5-pl"><h2>ProLeagues</h2><table><thead><tr><th>#</th><th>League</th><th>Teams</th><th>Places</th><th>Go up</th><th>Drop</th></tr></thead><tbody>' + M.leagues.filter((l) => +l.league_id > 0).map((l) => "<tr><td>" + l.league_id + "</td><td>" + y5A("#/y05/pro" + l.league_id, esc(l.name)) + "</td><td>" + (l.teams || 0) + "</td><td>" + (l.team_limit || "") + "</td><td>" + (l.rise || "-") + "</td><td>" + (l.fall || "-") + "</td></tr>").join("") + "</tbody></table></div>";
+  // a 2005 table where every column sorts. cols: [label, class, words first A to Z]; a cell is a value, or [what it sorts by, its HTML]
+  function y5Grid(id, cols, rows, cap) {
+    const S = Y5.sort[id], v = (r) => { const c = r.c[S[0]]; return Array.isArray(c) ? c[0] : c; }, R = rows.slice(); if (S) R.sort((a, b) => { const x = v(a), y = v(b); return (typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y))) * S[1]; });
+    return '<div class="y5-scr"><table class="y5-grid"><thead><tr>' + cols.map((c, i) => '<th class="' + (c[1] || "") + '"' + (S && S[0] === i ? ' aria-sort="' + (S[1] > 0 ? "ascending" : "descending") + '"' : "") + '><button type="button" data-y5sort="' + id + ":" + i + ":" + (c[2] ? 1 : -1) + '" title="Sort by this">' + c[0] + (S && S[0] === i ? (S[1] > 0 ? " ▴" : " ▾") : "") + "</button></th>").join("") + "</tr></thead><tbody>" + R.slice(0, cap || 999).map((r) => '<tr class="' + (r.k || "") + '">' + r.c.map((c, i) => '<td class="' + (cols[i][1] || "") + '">' + (Array.isArray(c) ? c[1] : esc(c)) + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>";
+  }
+  const y5Sb = (n) => (+n ? '<i class="y5-sb" title="' + +n + ' stars">' + +n + "★</i>" : ""), y5Box = (t, c, b) => '<div class="y5-box ' + c + '"><h2>' + t + "</h2>" + b + "</div>", y5Rec = (r) => (+r.wins || 0) + "–" + (+r.losses || 0), y5Tbl = (n) => { const k = n ? "p" + n : "big"; return LC.live[k] || (LC.busy[k] ? undefined : y5Get("/season/standings?league=" + n)); };   // the Season page's own copy first, so nothing is asked for twice
+  function y5Stand(n, cap) {   // one league's table
+    const d = y5Tbl(n), own = ownIds(); if (!d || !d.rows) return y5Wait(d);
+    return y5Grid("lg" + n, [["#", "", 1], ["★"], ["Club", "y5-tl", 1], ["W"], ["L"], ["Pct"], ["R"], ["RA"]], d.rows.map((r) => { const w = +r.wins || 0, l = +r.losses || 0, u = r.outlook; return { k: (u === "up" || (u === "in" && !n) ? "y5-up" : n && (u === "down" || u === "out") ? "y5-dn" : "") + (own.has(String(r.team_id)) ? " y5-me" : ""), c: [+r.rank || 0, [+r.star10 || 0, y5Sb(r.star10)], [r.name || "", y5A("#/team/" + esc(r.team_id), esc(r.name || "Club " + r.team_id))], w, l, [w + l ? w / (w + l) : 0, y5Pct(w, l)], +r.runs_for || 0, +r.runs_against || 0] }; }), cap);
+  }
+  function y5Pro() {   // the ProLeagues: who leads each one, and any one's table when it's pressed
+    const M = y5Get("/season"); if (!M || !M.leagues) return y5Box("ProLeagues", "y5-pl", y5Wait(M)); const L = M.leagues.filter((l) => +l.league_id > 0), O = L.find((l) => +l.league_id === Y5.lg);
+    if (O) return y5Box(esc(O.name) + " Pro League", "y5-pl", '<p class="y5-sub"><button type="button" class="y5-bt" data-y5lg="0">‹ All ProLeagues</button>' + plBadge(O.league_id) + "<span>" + (O.teams || 0) + ' clubs. <em class="y5-kup">Going up</em> <em class="y5-kdn">Dropping</em> if the season ended now.</span></p>' + y5Stand(O.league_id, 25) + '<p class="y5-c">' + y5A("#/y05/pro" + O.league_id, "The full " + esc(O.name) + " League page") + "</p>");
+    return y5Box("ProLeagues", "y5-pl", y5Grid("pl", [["#", "", 1], ["League", "y5-tl", 1], ["In first", "y5-tl", 1], ["Clubs"], ["Go up"], ["Drop"]], L.map((l) => { const n = +l.league_id, d = +l.teams ? y5Tbl(n) : { rows: [] }, t = d && d.rows && d.rows[0], pc = l.team_limit ? Math.min(100, Math.round((l.teams / l.team_limit) * 100)) : 0; return { c: [[n, plBadge(n) || n], [l.name, '<button type="button" class="y5-a" data-y5lg="' + n + '">' + esc(l.name) + "</button>"], t ? [t.name || "", y5Sb(t.star10) + " " + y5A("#/team/" + esc(t.team_id), esc(t.name)) + " <em>" + y5Rec(t) + "</em>"] : ["", d === undefined ? "…" : "-"], [+l.teams || 0, '<span class="y5-fill" title="' + (l.teams || 0) + " of " + (l.team_limit || "?") + ' places taken"><s style="width:' + pc + '%"></s><b>' + (l.teams || 0) + "</b></span>"], [+l.rise || 0, l.rise || "-"], [+l.fall || 0, l.fall || "-"]] }; })));
   }
   const y5Fb = (k) => tp5Vote("y05" + k, Y5P[k], Y5WHOLE.includes(k), (w) => 'data-y5v="' + w + '" data-y5p="' + k + '"', 'data-y5say="' + k + '"');
   const Y5WHOLE = ["home", "leagues", "table", "help", "shop", "news"], Y5PARTS = { home: ["homeor", "homebl", "homegr"], leagues: ["pro", "stars", "parks"] };   // whole pages, and the parts on them
   const Y5P = { home: "Home Plate", homeor: "Orange column", homebl: "Blue column", homegr: "Green column", leagues: "Leagues page", pro: "ProLeagues table", stars: "Leagues of Stars", parks: "Leagues of the Stadiums", table: "2005 lists", help: "How to Play", shop: "SmallBall Mall", news: "Home Plate News" };
   const Y5PARKS = [[13, "Centennial Field"], [11, "Jurassic Park"], [12, "Ocean Park"], [4, "Homerun stadium"], [5, "World Park"], [6, "Monster Park"], [7, "BrickYard"], [8, "Alice's Park"], [9, "Field of Dreams"], [10, "Letterbox Park"]];
-  function y5Leagues(spot) {
-    const b = (h, t) => y5A(h, t, "y5-lk"), M = y5Get("/season"), S = y5Get("/season/stars?star=9"), cnt = {}; for (const c of ((S || {}).counts || [])) cnt[c.star] = c.clubs;
-    return y5Head("Welcome to the Leagues!") + spot("top") + '<div class="y5-hub"><p>' + b("#/y05/live", "Live Games") + b("#/y05/recent", "Recent Games") + '</p><hr><div class="y5-g3">' + b("#/y05/top10", "Top 10") + b("#/y05/most", "Most Games Played") + b("#/y05/new", "Newest Teams") + b("#/y05/top100", "Top 100") + b("#/y05/wins", "Most Win") + b("#/y05/seasons", "Past Seasons") + "</div><hr>" + y5Pro() + "<p>" + b("#/library", "Official SmallBall ProLeague Rules") + "</p><p>" + b("#/y05/qual", "ProLeague Qualification List") + b("#/y05/honor", "League of Honor") + "</p>" + y5Fb("pro") + '<hr><div class="y5-box y5-lst"><h2>☆ Leagues of Stars ☆</h2><div>' + [10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map((k) => '<a href="#/y05/star' + k + '" title="League of ' + k + " star teams" + (cnt[k] != null ? ": " + cnt[k] + " clubs" : "") + '"><img src="/img/stars/s1_' + String(k).padStart(2, "0") + '.gif" alt="' + k + ' star league">' + y5Stars(k) + "</a>").join("") + "</div></div>" + y5Fb("stars") +
-      '<div class="y5-box y5-prk"><h2>Leagues of the Stadiums</h2><div>' + Y5PARKS.map(([k, l]) => { const d = Y5.d["/parks/" + k + "/card"]; return '<a href="#/y05/park' + k + '"><img src="/parks/' + k + '/art.jpg" alt="">' + esc((d && d.name) || l) + "</a>"; }).join("") + "</div></div>" + y5Fb("parks") + "<p>" + b("#/tourneys", "User Leagues") + "</p><p>" + b("#/world", "Leagues of the World") + "</p>" + spot("end") + "</div>";
+  function y5Clock(s) {   // how long is left, when it ends, and how far along it is
+    if (!s.closes_at || !s.opened_at) return ""; const a = +new Date(s.opened_at), z = +new Date(s.closes_at), left = Math.max(0, z - Date.now()), days = Math.max(1, Math.round((z - a) / 864e5)), gone = Math.min(days, Math.max(0, (Date.now() - a) / 864e5)), d = Math.floor(left / 864e5), h = Math.floor(left / 36e5) % 24, n = (v) => (+v || 0).toLocaleString(), next = +(String(s.name || "").match(/\d+/) || [0])[0] + 1, today = Math.min(days, Math.floor(gone) + 1);
+    const cell = (l, v, t) => "<div" + (t ? ' title="' + t + '"' : "") + "><span>" + l + "</span><b>" + v + "</b></div>";
+    return y5Box("Season clock", "y5-clk", '<div class="y5-ck"><p><b>' + (left ? (d ? d + "d " + h + "h" : h + "h " + (Math.floor(left / 6e4) % 60) + "m") : "Any minute") + "</b>" + (next > 1 ? "until Season " + next : "until the season changes") + '</p><div class="y5-day"><span>Day <b>' + today + "</b> of " + days + '</span><i role="img" aria-label="Day ' + today + " of " + days + '">' + Array.from({ length: days }, (_, i) => '<u class="' + (i + 1 < today ? "on" : i + 1 === today ? "now" : "") + '"></u>').join("") + "</i><span>Ends <b>" + new Date(z).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + "</b> your time</span></div></div>" +
+      '<div class="y5-cf">' + (s.big_games != null ? cell("BigLeague games", n(s.big_games)) : "") + (s.fixtures ? cell("ProLeague games", n(s.pro_games) + " of " + n(s.fixtures), "Played so far, of the whole season's schedule") + cell("ProLeague played", Math.round((s.pro_games / s.fixtures) * 100) + "%") + cell("Season gone", Math.round((gone / days) * 100) + "%") : "") + (s.all_games != null ? cell("All games", n(s.all_games)) + cell("A day, on average", n(Math.round(s.all_games / Math.max(1, gone)))) : "") + "</div>");
+  }
+  function y5Quick() {   // one tap each, the shortest names that still say it. The club's own leagues come first
+    const G = y5Get("/games/all", 60000), on = ((G || {}).rows || []).filter((g) => g.live).length, own = ownIds(), M = y5Get("/season"), my = ((M || {}).leagues || []).filter((l) => +l.league_id > 0 && +l.teams && ((y5Tbl(+l.league_id) || {}).rows || []).some((r) => own.has(String(r.team_id)))).slice(0, 4), q = (h, t, c, i) => y5A(h, t, "y5-q" + (c ? " " + c : "")).replace("<a ", '<a title="' + i + '" ');
+    return '<div class="y5-qs">' + q("#/y05/live", "Live" + (on ? " <b>" + on + "</b>" : ""), "y5-ql", "Live games") + my.map((l) => q("#/y05/pro" + l.league_id, esc(l.name), "y5-qm", "Your club's ProLeague")).join("") + [["recent", "Recent", "Recent games"], ["top10", "Top 10", "Top 10 clubs"], ["top100", "Top 100", "Top 100 clubs"], ["wins", "Wins", "Most wins"], ["most", "Games", "Most games played"], ["honor", "Honor", "League of Honor"], ["qual", "Qualify", "ProLeague Qualification list"], ["new", "New", "Newest teams"], ["seasons", "Past", "Past seasons"], ["search", "Search", "Find a club"]].map(([k, t, i]) => q("#/y05/" + k, t, "", i)).join("") + q("#/world", "World", "", "Leagues of the World") + q("#/library", "Rules", "", "Official SmallBall ProLeague Rules") + "</div>";
+  }
+  function y5Mine(M) {   // every club you own: BigLeague, ProLeague and the Hill
+    const ids = [...shownIds()].map(String); if (!ids.length) return ""; const L = ((M || {}).leagues || []).filter((l) => +l.league_id > 0 && +l.teams), big = y5Tbl(0), H = LIVE.H || y5Get("docs/hill/board.json", 120000), at = (d, id) => ((d || {}).rows || []).find((r) => String(r.team_id) === id), wait = !big || L.some((l) => y5Tbl(+l.league_id) === undefined);
+    const no = [99999, wait ? "…" : "-"], rows = ids.map((id) => { const b = at(big, id), l = L.find((x) => at(y5Tbl(+x.league_id), id)), p = l && at(y5Tbl(+l.league_id), id), nm = (b && b.name) || (p && p.name) || clubName(id), st = +((b && b.star10) || (p && p.star10)) || lgpStar(id), hl = lgpSpots(H, id).map((x) => x.t).join(", "), w = (+(b || {}).wins || 0) + (+(p || {}).wins || 0), x = (+(b || {}).losses || 0) + (+(p || {}).losses || 0);
+      return { s: st, c: [[st, y5Sb(st)], [nm, y5A("#/team/" + esc(id), esc(nm))], b ? [+b.rank, "<b>#" + b.rank + "</b> <em>" + y5Rec(b) + "</em>"] : no, p ? [+l.league_id * 10000 + +p.rank, y5A("#/y05/pro" + l.league_id, esc(l.name) + " #" + p.rank) + " <em>" + y5Rec(p) + "</em>"] : no, [hl ? 0 : 1, hl ? y5A("#/hill", esc(hl)) : "-"], [w, w + "–" + x]] }; }).sort((a, b) => b.s - a.s);
+    return y5Box("Where my clubs stand", "y5-mine", y5Grid("mine", [["★"], ["Club", "y5-tl", 1], ["BigLeague", "", 1], ["ProLeague", "", 1], ["Hill", "", 1], ["W–L"]], rows, Y5.all ? 0 : 10) + (rows.length > 10 && !Y5.all ? '<p class="y5-c"><button type="button" class="y5-bt" data-y5all>Show all ' + rows.length + " clubs</button></p>" : ""));
+  }
+  function y5Hill() {
+    const H = LIVE.H || y5Get("docs/hill/board.json", 120000), own = ownIds(); if (!H || !(H.ladder || []).length) return "";
+    return y5Box(y5A("#/hill", "Hold the Hill"), "y5-hil", (H.ace && H.ace.name ? '<p class="y5-c">On the mound: <b>' + esc(H.ace.name) + "</b></p>" : "") + y5Grid("hill", [["#", "", 1], ["Owner", "y5-tl", 1], ["W"], ["L"]], H.ladder.map((p) => ({ k: own.has(String(p.clubId)) ? "y5-me" : "", c: [+p.rank || 0, [p.name || "", "<b>" + esc(p.name) + "</b><br><em>" + esc(p.club || "") + "</em>"], +p.w || 0, +p.l || 0] })), 6));
+  }
+  function y5Leagues(spot) {   // the 2005 boxes, opened up (Slip's pick, Dec 26 2026)
+    const M = y5Get("/season"), S = y5Get("/season/stars?star=9"), s = (M && M.season) || {}, cnt = {}, n = (v) => (+v || 0).toLocaleString(); for (const c of ((S || {}).counts || [])) cnt[c.star] = c.clubs;
+    const door = (h, c, pic, t, a, b) => (h[0] === "#" ? '<a href="' + h + '"' : '<button type="button" data-y5to="' + h + '"') + ' class="y5-door ' + c + '"><img src="' + pic + '" alt=""><span><b>' + t + "</b>" + a + "<br>" + b + "</span></" + (h[0] === "#" ? "a>" : "button>");
+    return y5Head("Welcome to the Leagues!") + spot("top") + y5Quick() + y5Clock(s) + '<div class="y5-doors">' + door("#/y05/top100", "y5-dr", "/img/BigLeague.jpg", "BigLeague", "Open to every club", s.big_games != null ? n(s.big_games) + " games so far" : "The Top 100") + door("pl", "y5-db", "/img/ProLeague.jpg", "ProLeague", "Nine leagues, First to Junior", s.pro_games != null ? n(s.pro_games) + " games so far" : "Go up or drop each season") + door("#/tourneys", "y5-dg", Y5ART + "tournament.png", "User Leagues", "Run by players", "The Hill, Lockout League and more") + "</div>" + y5Mine(M) +
+      '<div class="y5-lg2"><div>' + y5Pro() + y5Fb("pro") + y5Box("BigLeague standings", "y5-big", y5Stand(0, 10) + '<p class="y5-c">' + y5A("#/y05/top100", "Top 100") + ' &nbsp; <em class="y5-kup">Blue</em> clubs are in line to move up to the ProLeague.</p>') + "</div><div>" +
+      y5Box("☆ Leagues of Stars ☆", "y5-lst", "<div>" + [10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map((k) => '<a href="#/y05/star' + k + '" title="League of ' + k + ' star teams"><img src="/img/stars/s1_' + String(k).padStart(2, "0") + '.gif" alt="' + k + ' star league">' + (cnt[k] != null ? "<span>" + n(cnt[k]) + (cnt[k] === 1 ? " club" : " clubs") + "</span>" : y5Stars(k)) + "</a>").join("") + "</div>") + y5Fb("stars") + y5Hill() + "</div></div>" +
+      y5Box("Leagues of the Stadiums", "y5-prk", "<div>" + Y5PARKS.map(([k, l]) => { const d = Y5.d["/parks/" + k + "/card"]; return '<a href="#/y05/park' + k + '"><img src="/parks/' + k + '/art.jpg" alt="">' + esc((d && d.name) || l) + "</a>"; }).join("") + "</div>") + y5Fb("parks") + spot("end");
   }
   function y5Home(spot) {
     const M = y5Get("/season"), S = y5Get("/site/summary"), s = (M && M.season) || {}, n = (v) => (v == null ? "…" : (+v || 0).toLocaleString()), end = s.closes_at ? new Date(s.closes_at) : null, days = s.opened_at ? Math.max(0, Math.floor((Date.now() - new Date(s.opened_at)) / 864e5)) : "…";
@@ -28511,12 +28661,14 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     if (!use) { if (el) { el.remove(); TP5.build = false; TP5.drag = false; } H.classList.remove("sbx-y05on", "sbx-y05np"); Y5.pg = ""; return; }
     if (!main.firstElementChild && !el) return;   // SmallBall is still drawing
     const at = pg.id + (pg.n || ""); if (Y5.pg !== at) { Y5.pg = at; Y5.more = 1; TP5.pick = ""; tick = false; if (pg.id !== "search") Y5.hits = null; }
-    H.classList.toggle("sbx-y05on", !pg.keep); H.classList.toggle("sbx-y05np", pg.id === "news");
+    el?.classList.toggle("y5-wide", pg.id === "leagues"); H.classList.toggle("sbx-y05on", !pg.keep); H.classList.toggle("sbx-y05np", pg.id === "news");
     if (!el || !el.isConnected) {
-      el?.remove(); el = document.createElement("div"); el.id = "sbx-y05p"; y05Wire(el, () => y5Page()?.key || "home", () => mountY05());
+      el?.remove(); el = document.createElement("div"); el.id = "sbx-y05p"; el.classList.toggle("y5-wide", pg.id === "leagues"); y05Wire(el, () => y5Page()?.key || "home", () => mountY05());
       el.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const D = b.dataset, p = y5Page();
         if (D.y5off != null) { TP5.build = false; if (p.off) { y5Off(p.off, true); mountY05(); } else { const to = /^(live|recent)$/.test(p.id) ? "#/games" : p.id === "search" ? "#/teams" : "#/season"; if (to === "#/season") y5Off("leagues", true); location.hash = to; } window.scrollTo({ top: 0 }); }
         else if (D.y5v) { const k = "y05" + D.y5p; rtSet(k, rtTap(null, D.y5v, "🕰️ 2005 pages: " + Y5P[D.y5p])); RT.fresh[k] = Date.now(); mountY05(); rtPlace(); setTimeout(() => mountY05(), 8100); } else if (D.y5say) fbOpen({ topic: "🕰️ 2005 pages, " + Y5P[D.y5say] + ": what would you change?" }); else if (D.y5more != null) { Y5.more++; mountY05(); }
+        else if (D.y5sort) { const [k, i, d] = D.y5sort.split(":"), S = Y5.sort[k]; Y5.sort[k] = S && S[0] === +i ? [+i, -S[1]] : [+i, +d]; mountY05(); } else if (D.y5all != null) { Y5.all = 1; mountY05(); }
+        else if (D.y5lg) { Y5.lg = +D.y5lg; mountY05(); el.querySelector(".y5-pl")?.scrollIntoView({ block: "nearest" }); } else if (D.y5to) el.querySelector(".y5-" + D.y5to)?.scrollIntoView({ block: "start", behavior: "smooth" });
         else if (D.y5go) { const t = [...document.querySelectorAll("main .sku-body b, main > h2")].find((x) => !el.contains(x) && x.textContent.toLowerCase().includes(D.y5go)); if (t) (t.closest(".sku") || t).scrollIntoView({ block: "center", behavior: "smooth" }); } });
       el.addEventListener("change", (e) => { if (e.target.dataset && e.target.dataset.y5jump != null && e.target.value) { const v = e.target.value; e.target.value = ""; if (/^https?:/.test(v)) window.open(v, "_blank", "noopener"); else location.hash = v; } });
       el.addEventListener("submit", (e) => { e.preventDefault(); const q = [...el.querySelectorAll("[data-y5s]")].map((x) => x.value.trim()).find(Boolean); if (!q) return; Y5.q = q; Y5.hits = undefined; y5Paint(el); getJSON("/games/find?q=" + encodeURIComponent(q)).then((d) => { if (Y5.q === q) Y5.hits = (d && d.rows) || []; }).catch(() => { Y5.hits = []; }).finally(() => mountY05()); });
@@ -29423,7 +29575,7 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
       const nd = e.target.closest("a[data-nd]"); if (nd) { e.preventDefault(); close(); navGo(nd.dataset.nd); return; }
       if (e.target.closest("a")) { setTimeout(close, 0); return; }   // any other link: let it open, then close the sheet
       const l = e.target.closest("[data-ml]"); if (l) { close(); links[+l.dataset.ml].click(); return; }
-      if (e.target.closest("[data-mykit]")) { close(); myKit(); return; }
+      if (e.target.closest("[data-mykit]")) { close(); kitHome(); return; }
       if (e.target.closest("[data-mfb]")) { close(); fbOpen(); return; }
       if (e.target.closest("[data-mset]")) { close(); openSettings(); return; }
       if (e.target.closest("[data-mskin]")) { close(); openSkins(); return; }
@@ -29658,9 +29810,10 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
   const mkLook = () => { const p = palGet().preset || "smallball"; return palCl(p) ? (sbDark() ? "classicnight" : "classic") : p; };
   const mkSnap = () => { const S = fbLs(MK_KEY), g = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } }; return { at: Date.now(), feat: FEAT, pal: g(PAL_KEY), theme: g("sb.theme"), mode: popsGet().mode || "", s: { pre: S.up || "", up: S.up || "", ov: S.ov || {}, last: S.last || null, off: S.off || null } }; };
   function myKit() { fbClose(); fbOpen({ my: 1 }); }
+  function kitHome() { if (!on("mysb") || !document.getElementById("nav") || /^\/(training|watch)/.test(location.pathname) || /[?&](watch|game)=/.test(location.search)) return myKit(); if (SBXR.kind === "my") mysTab("kit"); else location.hash = "#/my/kit"; }
   function mkCtx() {
     const lab = Object.fromEntries(FEATURES), U = fbLs(MK_UNDO), S = fbLs(MK_KEY), rt = rtGet(); if (rt.tok !== fbLs(RT_KEY).tok) rtPut(rt);
-    fbSay({ do: "ctx", kit: 1, name: rtName(), club: String([...ownIds()][0] || ""), tok: rt.tok, ed: kitEdition(), set: fbSet().map((x) => x.concat(featSplit(lab[x[0]])[1])), groups: SET_GROUPS.map((x) => [x[0], x[1]]), look: mkLook(), looks: MK_LOOKS.map((k) => [k, PAL_NAMES[k]]), pop: popMode(), stars: Object.keys(rt.r).filter((k) => rt.r[k].f && lab[k]), s: Object.keys(S).length ? S : null, undo: { last: !!U.last, orig: !!U.orig } });
+    fbSay({ do: "ctx", kit: 1, go: FB.o.go || "", name: rtName(), club: String([...ownIds()][0] || ""), tok: rt.tok, ed: kitEdition(), set: fbSet().map((x) => x.concat(featSplit(lab[x[0]])[1])), groups: SET_GROUPS.map((x) => [x[0], x[1]]), look: mkLook(), looks: MK_LOOKS.map((k) => [k, PAL_NAMES[k]]), pop: popMode(), stars: Object.keys(rt.r).filter((k) => rt.r[k].f && lab[k]), s: Object.keys(S).length ? S : null, undo: { last: !!U.last, orig: !!U.orig } });
   }
   const mkPut = (k, v) => { try { const t = JSON.stringify(v); if (t.length > 24000) return false; localStorage.setItem(k, t); return true; } catch (_) { return false; } };
   const mkSave = (s) => !!s && typeof s === "object" && !Array.isArray(s) && mkPut(MK_KEY, s);
@@ -30315,11 +30468,17 @@ html.sbx-vin.sbx-y05on main.wrap > :not(#sbx-y05p) { display: none !important; }
 #sbx-y05p .y5-blue td { border: 1px solid #8f94c8; } #sbx-y05p :is(.y5-blue tbody tr:nth-child(odd), tr.y5-up:nth-child(odd)) td { background: #cddceb; } #sbx-y05p :is(.y5-blue tbody tr:nth-child(even), tr.y5-up:nth-child(even)) td { background: #ddeeff; }
 #sbx-y05p .y5-tb tbody tr:nth-child(even):not(.y5-up, .y5-dn) td { background: #efefef; } #sbx-y05p tr.y5-dn td { background: #fde8e8; } #sbx-y05p tbody tr.y5-me td { background: #fef9c3 !important; } #sbx-y05p .y5-fl { height: 11px; vertical-align: -1px; border: 1px solid #b4b8de; }
 #sbx-y05p .y5-st { display: inline-flex; flex-direction: column; align-items: center; } #sbx-y05p .y5-st i { display: flex; } #sbx-y05p .y5-st :is(u, s) { width: 7px; height: 7px; } #sbx-y05p .y5-st u { background: #cc0000; clip-path: polygon(50% 0, 63% 36%, 100% 36%, 70% 58%, 81% 96%, 50% 73%, 19% 96%, 30% 58%, 0 36%, 37% 36%); } #sbx-y05p .y5-gms .y5-st { margin-right: 4px; vertical-align: middle; } #sbx-y05p .y5-nt { font-weight: bold; text-align: center; }
-#sbx-y05p .y5-hub { max-width: 572px; margin: 0 auto; padding: 8px 5px; border: 1px solid #b4b8de; background: #fff; text-align: center; } #sbx-y05p a.y5-lk { display: inline-block; margin: 1px; padding: 4px 5px; border: 1px solid #6c70a8; background: #dddddd; font: bold 13px Arial, Helvetica, sans-serif; } #sbx-y05p .y5-g3 { display: inline-grid; grid-template-columns: auto auto auto; gap: 2px 4px; text-align: left; }
-#sbx-y05p .y5-box { margin: 14px auto 4px; border: 1px solid #6c70a8; border-radius: 8px 8px 0 0; overflow: hidden; background: #dddddd; } #sbx-y05p .y5-box h2 { margin: 0; padding: 1px 6px; border: 0; background: linear-gradient(90deg, #2b3990, #6c70a8) !important; color: #fff !important; font: bold 18px/20px Arial, Helvetica, sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; text-align: left; }
-#sbx-y05p .y5-pl { max-width: 400px; } #sbx-y05p .y5-pl table { width: calc(100% - 12px); margin: 6px; border-collapse: separate; border-spacing: 2px; background: none; } #sbx-y05p .y5-pl th { padding: 1px 3px; border: 0; background: none !important; color: #1a2266 !important; letter-spacing: 0; text-align: center; } #sbx-y05p .y5-pl td { height: 16px; padding: 0 4px; background: #fff; text-align: center; }
-#sbx-y05p .y5-lst { max-width: 270px; } #sbx-y05p .y5-lst > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 22px 5px; padding: 6px; background: #fff; } #sbx-y05p .y5-lst a { display: flex; flex-direction: column; align-items: center; } #sbx-y05p .y5-lst a:first-child { grid-column: 1 / -1; } #sbx-y05p .y5-lst a:hover { text-decoration: none; } #sbx-y05p .y5-lst img { width: 62px; height: 60px; object-fit: contain; }
-#sbx-y05p .y5-prk > div { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px 2px; padding: 8px 4px; } #sbx-y05p .y5-prk a { font: bold 12px Arial, sans-serif; } #sbx-y05p .y5-prk img { display: block; width: 80px; height: 60px; margin: 0 auto 2px; object-fit: cover; border-radius: 6px; }
+#sbx-y05p.y5-wide { max-width: 1180px; } #sbx-y05p :is(.y5-doors, .y5-lg2) { display: grid; gap: 12px; align-items: start; } #sbx-y05p .y5-doors { align-items: stretch; } #sbx-y05p .y5-doors { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 12px 0; } #sbx-y05p .y5-lg2 { grid-template-columns: minmax(0, 1fr) 290px; }
+#sbx-y05p .y5-qs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; } #sbx-y05p a.y5-q { flex: 1 1 auto; padding: 8px 9px; border: 1px solid #6c70a8; border-radius: 4px; background: linear-gradient(#fff, #c9cce6); color: #1a2266; font: bold 13px/16px Arial, Helvetica, sans-serif; text-align: center; white-space: nowrap; } #sbx-y05p a.y5-q:hover { background: #fef9c3; color: #1a2266; text-decoration: none; } #sbx-y05p a:is(.y5-ql, .y5-ql:hover) { background: #990000; color: #fff; } #sbx-y05p a:is(.y5-qm, .y5-qm:hover) { background: #2b3990; color: #fff; }
+#sbx-y05p .y5-ck { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; padding: 8px 14px; background: #fff; } #sbx-y05p .y5-ck p { margin: 0; text-align: center; } #sbx-y05p .y5-ck p b { display: block; color: #990000; font-size: 28px; line-height: 1.1; } #sbx-y05p .y5-day { display: grid; grid-template-columns: 1fr auto; gap: 5px 12px; } #sbx-y05p .y5-day i { grid-column: 1 / -1; grid-row: 2; display: flex; gap: 3px; } #sbx-y05p .y5-day u { flex: 1; height: 12px; border: 1px solid #8f94c8; background: #fff; } #sbx-y05p .y5-day u.on { background: #6c70a8; } #sbx-y05p .y5-day u.now { background: #dc2626; }
+#sbx-y05p .y5-cf { display: flex; flex-wrap: wrap; gap: 1px; padding-top: 1px; } #sbx-y05p .y5-cf div { flex: 1 1 120px; padding: 5px 10px; background: #f1f5f9; text-align: center; } #sbx-y05p .y5-cf span { display: block; font-size: 12px; } #sbx-y05p .y5-cf b { font-size: 15px; }
+#sbx-y05p .y5-door { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid #1a2266; border-radius: 14px 14px 0 0; background: #2b3990; color: #fff; font: 13px/1.4 Arial, Helvetica, sans-serif; text-align: left; cursor: pointer; } #sbx-y05p .y5-door:hover { color: #fff; text-decoration: none; box-shadow: 0 0 0 2px #f59e0b; } #sbx-y05p .y5-door.y5-dr { background: #990000; } #sbx-y05p .y5-door.y5-dg { background: #14632d; } #sbx-y05p .y5-door img { box-sizing: border-box; width: 84px; height: 66px; padding: 3px; object-fit: contain; border-radius: 6px; background: #ffffff; } #sbx-y05p .y5-door b { display: block; font-size: 22px; font-style: italic; line-height: 1.15; }
+#sbx-y05p .y5-scr { margin: 6px; overflow-x: auto; } #sbx-y05p .y5-grid th { padding: 0; border: 0; border-bottom: 2px solid #8f94c8; background: #f1f5f9 !important; } #sbx-y05p .y5-grid th button { width: 100%; padding: 6px 5px; border: 0; background: none; color: #1a2266 !important; font: bold 12px Arial, Helvetica, sans-serif; white-space: nowrap; cursor: pointer; } #sbx-y05p .y5-grid th button:hover { text-decoration: underline; } #sbx-y05p .y5-grid td { height: 24px; padding: 2px 5px; text-align: center; white-space: nowrap; } #sbx-y05p .y5-grid tbody tr:nth-child(even):not(.y5-up, .y5-dn) td { background: #efefef; } #sbx-y05p .y5-grid :is(td.y5-tl, th.y5-tl button) { text-align: left; } #sbx-y05p .y5-grid td.y5-tl { min-width: 108px; white-space: normal; overflow-wrap: break-word; } #sbx-y05p .y5-pl .y5-grid td:nth-child(2):has(.y5-a) { min-width: 0; white-space: nowrap; } #sbx-y05p .y5-grid td a, #sbx-y05p .y5-grid .y5-a { font-weight: bold; font-size: 13px; }
+#sbx-y05p .y5-sb { display: inline-block; padding: 0 5px; border-radius: 9px; background: #990000; color: #fff; font: normal bold 12px/16px Arial, Helvetica, sans-serif; } #sbx-y05p .y5-fill { position: relative; display: inline-block; width: 60px; border: 1px solid #8f94c8; background: #fff; } #sbx-y05p .y5-fill s { position: absolute; inset: 0 auto 0 0; background: #c9cce6; } #sbx-y05p .y5-fill b { position: relative; }
+#sbx-y05p .y5-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 6px; } #sbx-y05p :is(.y5-kup, .y5-kdn) { padding: 1px 5px; background: #cddceb; font-style: normal; } #sbx-y05p .y5-kdn { background: #fde8e8; } #sbx-y05p .y5-box h2 a { color: #fff; }
+#sbx-y05p .y5-box { margin: 0 0 12px; border: 1px solid #6c70a8; border-radius: 8px 8px 0 0; overflow: hidden; background: #dddddd; } #sbx-y05p .y5-box h2 { margin: 0; padding: 1px 6px; border: 0; background: linear-gradient(90deg, #2b3990, #6c70a8) !important; color: #fff !important; font: bold 18px/20px Arial, Helvetica, sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; text-align: left; }
+#sbx-y05p .y5-lst > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 6px; padding: 6px; background: #fff; } #sbx-y05p .y5-lst a span { color: #333; font: 12px Arial, sans-serif; } #sbx-y05p .y5-lst a { display: flex; flex-direction: column; align-items: center; } #sbx-y05p .y5-lst a:first-child { grid-column: 1 / -1; } #sbx-y05p .y5-lst a:hover { text-decoration: none; } #sbx-y05p .y5-lst img { width: 62px; height: 60px; object-fit: contain; }
+#sbx-y05p .y5-prk > div { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; padding: 8px; text-align: center; } #sbx-y05p .y5-prk a { font: bold 12px Arial, sans-serif; } #sbx-y05p .y5-prk img { display: block; width: 100%; aspect-ratio: 4 / 3; height: auto; margin: 0 auto 2px; object-fit: cover; border-radius: 6px; }
 #sbx-y05p .y5-sea { max-width: 400px; margin: 0 auto 20px; padding: 6px 14px; border: 1px solid #b4b8de; } #sbx-y05p .y5-sea h2 { margin: 0; padding: 0 0 8px; border: 0; border-bottom: 1px solid #8f94c8; background: none; font: bold 28px Arial, sans-serif; } #sbx-y05p .y5-sea ol { margin: 16px 0; padding-left: 30px; font-weight: bold; } #sbx-y05p .y5-sea p { border-top: 1px solid #111; padding-top: 5px; }
 #sbx-y05p .y5-find { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 300px; border: 1px solid #8f94c8; background: #eaffff; text-align: center; } #sbx-y05p .y5-find > p { font-size: 16px; } #sbx-y05p .y5-find i { color: #cc0000; font-style: normal; } #sbx-y05p .y5-find form { width: 280px; margin-bottom: 26px; border: solid #8f94c8; border-width: 7px 1px; border-radius: 6px; background: #fff; }
 #sbx-y05p .y5-find label { display: flex; align-items: center; gap: 8px; margin: 5px 4px; font-weight: bold; } #sbx-y05p .y5-find label:first-child { margin-top: 14px; } #sbx-y05p .y5-find label span { width: 76px; white-space: nowrap; text-align: right; } #sbx-y05p .y5-find input { box-sizing: border-box; height: 22px; padding: 1px 4px; border: 1px solid #666; border-radius: 2px; background: #fff; color: #111; font: 13px Arial, sans-serif; } #sbx-y05p .y5-find form div { margin-top: 14px; padding: 5px; background: repeating-linear-gradient(#fff 0 2px, #e3e5f3 2px 4px); } #sbx-y05p .y5-find form button { padding: 2px 11px; border: 2px solid #1a2266; border-radius: 9px; background: #dc2626; color: #fff; font: bold 13px Arial, sans-serif; cursor: pointer; }
@@ -30339,7 +30498,7 @@ html.sbx-vin.sbx-y05np main .np { padding: 10px 10px 14px; border: 0; border-rad
 html.sbx-vin.sbx-y05np main .np :is(.np-story, .np-cols, .np-full) { margin: 0 0 6px; padding: 8px 10px; border: 3px double #b4b8de; border-left: 24px solid #6c70a8; border-radius: 0; background: #fff; } html.sbx-vin.sbx-y05np main .np .np-cols .np-story { padding: 0; border: 0; } html.sbx-vin.sbx-y05np main .np-cols { column-rule: 3px double #b4b8de; }
 html.sbx-vin.sbx-y05np main .np :is(h1, h2, h2 a) { margin: 0 0 4px; padding: 0; border: 0; background: none !important; color: #111 !important; font: normal 28px/1.15 "Times New Roman", Times, serif !important; letter-spacing: 0; text-transform: none !important; text-align: left; justify-content: flex-start; } html.sbx-vin.sbx-y05np main .np :is(h1, .np-story.lead h2, .np-story.lead h2 a) { font-size: 46px !important; } html.sbx-vin.sbx-y05np main .np .np-box h3 { padding: 0; background: none !important; color: #111 !important; font: italic 24px Arial, Helvetica, sans-serif !important; text-align: left; }
 html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p :is(.y5-hd, .y5-bx, .y5-qk, .y5-ml) img:not(.y5-pk, .y5-flag, .y5-fl) { padding: 3px; border-radius: 6px; background: #ebebeb; } html:not(.sbx-vin-n) #sbx-y05p :is(.y5-hd > img:not(.y5-pk, .y5-flag), .y5-bx img, .y5-ml img) { mix-blend-mode: multiply; }
-@media (max-width: 760px) { #sbx-y05p :is(.y5-duo, .y5-cols, .y5-top, .y5-qk, .y5-tp, .y5-shs) { grid-template-columns: minmax(0, 1fr); } #sbx-y05p .y5-duo > img { display: none; } #sbx-y05p .y5-prk > div { grid-template-columns: repeat(3, 1fr); } #sbx-y05p .y5-frame { overflow-x: auto; } }
+@media (max-width: 760px) { #sbx-y05p :is(.y5-duo, .y5-cols, .y5-top, .y5-qk, .y5-tp, .y5-shs) { grid-template-columns: minmax(0, 1fr); } #sbx-y05p .y5-duo > img { display: none; } #sbx-y05p .y5-prk > div { grid-template-columns: repeat(5, 1fr); } #sbx-y05p :is(.y5-lg2, .y5-doors, .y5-ck) { grid-template-columns: minmax(0, 1fr); } #sbx-y05p .y5-frame { overflow-x: auto; } }
 `;
   // 🌙 2005 Night: every color in VIN_CSS swapped for its night shade (text colors by one table, fills and borders by
   // the other), so the night look follows any change to the day look by itself.
