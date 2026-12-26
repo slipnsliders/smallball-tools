@@ -34,7 +34,7 @@ async function mine() {
   const [M, T] = await Promise.all([send(API + "/cards", { do: "me", email: ME.e, k: ME.k }), send(TRADE, { do: "me", e: ME.e, k: ME.k })]);
   if (M && !M.ok && /sign in/i.test(M.error || "")) { ME = null; try { localStorage.setItem(KEY, "null"); } catch { /* fine */ } return signIn(M.error, 1); }
   if (!M || !M.ok) { you.innerHTML = '<h2>Your packs</h2><p>We couldn\'t check your packs just now. They\'re safe, and every button below still works.</p><button class="go" type="button">Try again</button>'; $("button", you).onclick = () => { you.innerHTML = "<p>Checking your packs…</p>"; mine(); }; return; }
-  goals(M);
+  goals(M); earned();
   const W = waiting(M), ok = T && T.ok, offers = ok ? (T.offers || []).filter((o) => o.st === "open" && o.b === T.me).length : 0, cards = ok ? (T.cards || []).length : (M.cards || []).length, li = [];
   if (W.n) li.push(esc(names(W.packs)));
   if (W.next) li.push(`⏳ Next Christmas pack at <b>${clock(W.next)}</b>`);
@@ -50,6 +50,12 @@ async function mine() {
   $("#d-binder").textContent = cards ? `${cards.toLocaleString("en-US")} card${cards > 1 ? "s" : ""} so far` : "Empty until your first pack";
   if (offers) $("#d-trade").textContent = `${offers} offer${offers > 1 ? "s" : ""} waiting for you`;
   if (W.next) timer = setTimeout(mine, W.next + 4000);
+}
+
+// ---------- 🏅 the earned cards door: how many are waiting on the passport page ----------
+async function earned() {
+  const o = await send(API + "/cards", { do: "earned", email: ME.e, k: ME.k }); if (!o || !o.ok) return; const n = (o.due || []).length, h = Object.keys(o.earn || {}).length;
+  if (n) $("#d-earn").innerHTML = `<strong>${n} new</strong> for you to pick up`; else if (h) $("#d-earn").textContent = `${h} earned so far`;
 }
 
 // ---------- 🎯 the collections door: the one you follow that's closest to done (or the closest you've started), and ✓ on the checklists ----------

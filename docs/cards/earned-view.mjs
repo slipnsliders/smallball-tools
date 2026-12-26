@@ -4,7 +4,9 @@
 //   world  🌍 Around the World (Benton, Dec 26, 2026: "special SmallBall cards for beating each country and to go with the race around
 //          the world", "You can get a non shiny bland visitor card for visiting"): lv v = played there, no win yet · w = beat a club from
 //          there (stamped) · g = gold stamp · j = a journey card (j: its key, st: countries on the suitcase)
+//   story, take, film, king  🏅 Moment cards: moments-view.mjs
 import { esc } from "./esc.mjs?v=1";
+import { MOMENTS, front, back } from "./moments-view.mjs?v=1";
 const at = (f) => new URL(f, import.meta.url).href, S = "../../realstats/img/s/";
 const day = (d) => (d ? new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) : "");
 const zh = (s) => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h); };
@@ -38,6 +40,6 @@ function worldBack(m) {
   return `<div class="cb" style="--f1:${col[0]};--f2:${col[1]}"><div class="cb-in"><div class="cb-hd"><div class="cb-no wt-no">${m.lv === "j" ? "🧳" : "🌍"}</div><div><div class="cb-nm">${esc(m.n)}</div><div class="cb-sub">${esc(m.ct || "Around the World")}${c.t ? " · Club #" + esc(c.t) : ""}</div></div></div>
     <div class="cb-bd">${body}${m.no ? `<div class="cb-fact">No. ${+m.no}: ${m.no === 1 ? "the first collector" : "collector number " + (+m.no).toLocaleString("en-US")} to pick this card up.</div>` : ""}<div class="cb-ft">SmallBall.club Collector Cards · Earned, never in packs<br>Can't be traded. Takes no binder room.</div></div></div></div>`;
 }
-const KINDS = { world: [worldFace, worldBack] };
+const KINDS = { world: [worldFace, worldBack] }; for (const k of MOMENTS) KINDS[k] = [front, back];
 export const earnHtml = (m) => (KINDS[m.ek] || KINDS.world)[0](m);
 export const earnBack = (m) => (KINDS[m.ek] || KINDS.world)[1](m);

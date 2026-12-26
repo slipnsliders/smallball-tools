@@ -118,6 +118,7 @@ jobs:
           SB_COOKIE: ${{ secrets.SB_COOKIE }}   # 🃏 cards-packs.mjs reads club rosters so men with no games yet get a card too
         run: |
           node scripts/classic-games.mjs
+          node scripts/king-cards.mjs        # 👑 every time a club took the Hill, for the earned King of the Hill cards (docs/cards/kings.json)
           node scripts/upsets.mjs
           node scripts/phenomena.mjs
           node scripts/cards-sets.mjs

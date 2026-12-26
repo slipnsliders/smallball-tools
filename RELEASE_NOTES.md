@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🏅 **Four new Collector Cards you earn** (smallball.club/cards/passport/): 👑 King of the Hill for every time you took the Hill, 📖 Our story with your club's own story (it changes when your story does), 🔥 Hot Take if yours gets read on SBSN, and 🎬 a card for every Long Story Small film you watch to the end. They never come in packs.
 - **SBSN viewers page:** a new "By time of day" part shows the average crowd in each part of the day, for the Community Channel and Twitch.
 - 🔥 **Hot Takes are back on SBSN.** Send a one-line take at smallball.club/hottakes, no sign-in. The best ones get read on the air. The Morning Round-Up tells everybody about it once.
 - ⚾ **One Quick Game for baseball.** smallball.club/derby/ now shows the six Derby sports, then a Quick Game with 3, 6 or 9 innings. Everything comes up inside the game: hit, run out your own hit, steal a base, pitch, catch, throw, and block pitches behind the plate. The separate baseball buttons are gone.

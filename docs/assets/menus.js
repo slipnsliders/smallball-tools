@@ -88,6 +88,7 @@
         ['🎁', 'Rip my packs', 'Free Christmas packs and your card binder', 'cards/open/#mine'],
         ['📊', 'Rip Dashboard', "Everyone's latest rips, big pulls and the chase card", 'rips/'],
         ['⭐', 'Grab a free card', 'Up for grabs on SBSN: the first tap gets it', 'grab/'],
+        ['🏅', 'Cards you earn', 'King of the Hill, Our story, hot takes and films', 'cards/passport/'],
         ['🔁', 'Trade cards', 'Swap extras with other owners', 'cards/trade/'],
         ['🎯', 'My collections', "Finish your team and the sets: what you have, what's missing", 'cards/collections/'],
         ['📚', 'All the card sets', 'Champions, great owners, lore and more', 'cards/#sets']]],

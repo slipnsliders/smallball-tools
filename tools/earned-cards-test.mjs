@@ -1,7 +1,7 @@
 // 🏅 Earned cards (cardsEarned in discord-bot/worker.js) and the 🌍 country cards (worldDue), with the real worker, a stand-in store and
 // made-up country files, then the passport page in Chrome. Nothing real is touched.
 //   node tools/earned-cards-test.mjs [screenshot folder] [--bot]      (--bot = no page)
-import fs from "fs"; import http from "http"; import path from "path"; import { createRequire } from "module";
+import fs from "fs"; import http from "http"; import path from "path"; import { createRequire } from "module"; import { createHash } from "crypto";
 const real = globalThis.fetch, names = JSON.parse(fs.readFileSync("docs/challenges/map.json", "utf8")).names, F = {
   "read.json": { 100: { g: "", w: ["cu", "br"], of: 9, v: ["jp"] }, 200: { g: "", w: ["br"], of: 9 }, 300: { g: "", w: Object.keys(names).slice(0, 130), of: 130 } },
   "board.json": { now: 124, us: { st: 9, un: [["ad", 1, "x", 1]] }, rows: [[100, "The Hundreds"], [200, "Two Hundred <b>"], [300, "World Tour FC"]] },
@@ -16,7 +16,7 @@ globalThis.fetch = async (u, o) => {
   try { return new Response(fs.readFileSync("docs/" + m[1])); } catch { return new Response("", { status: 404 }); }
 };
 const src = fs.readFileSync("discord-bot/worker.js", "utf8"), tmp = fs.mkdtempSync("/tmp/earn-"); fs.cpSync("discord-bot", tmp, { recursive: true }); fs.writeFileSync(tmp + "/package.json", '{"type":"module"}');
-const live = /world: \{ on: true/.test(src); fs.writeFileSync(tmp + "/worker.js", src.replace("world: { on: false", "world: { on: true"));   // tested switched on, whatever the file says
+const live = /world: \{ on: true/.test(src); fs.writeFileSync(tmp + "/worker.js", src.replace("world: { on: false", "world: { on: true").replace(/dauntless: '[0-9a-f]{64}'/, "dauntless: '" + createHash("sha256").update("film:dauntless:TESTWORD").digest("hex") + "'"));   // tested switched on, whatever the file says
 const { default: W, CardStore } = await import(tmp + "/worker.js"), { fakeBox } = await import("./card-box-fake.mjs");
 const kvs = {}, KV = { get: async (k) => kvs[k] ?? null, put: async (k, v) => { kvs[k] = v; }, delete: async (k) => { delete kvs[k]; }, list: async ({ prefix }) => ({ keys: Object.keys(kvs).filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }) };
 const env = { CLANS: KV, TOURNEY_URL: "https://tc.test/", SHARED_SECRET: "s" }; env.CARDBOX = fakeBox(CardStore, env, kvs).ns;
@@ -37,6 +37,23 @@ console.log("Country cards are switched " + (live ? "ON" : "OFF") + " in worker.
   const size = JSON.stringify(r.earn).length; ok(size < 60000, "its whole album is " + Math.round(size / 1024) + " KB"); ok(!(await go("d-300")).due.length, "and stays put"); }
 { const r = await go("e-400", { take: 1, yes: 1 }); ok(r.earn["world:is"].lv === "w" && r.earn["world:ca"].lv === "v" && asked === 1, "a club the robot hasn't read is asked from SmallBall", r.earn); sbDown = true; const x = await go("f-400"); ok(x.ok && !x.due.length, "SmallBall down: no error, nothing yet", x); }
 { const r = await go("none"); ok(r.ok && !r.due.length && !r.clubs.length, "no clubs: nothing"); const k = F["read.json"]; F["read.json"] = null; delete F["read.json"]; const f = fs.readFileSync; const y = await go("a-100"); ok(y.ok && Object.keys(y.earn).length >= 5, "cards you hold show whatever happens"); F["read.json"] = k; void f; }
+// 🏅 the moment cards: Our story, Hot Take, Long Story Small, King of the Hill (every test above has none of them waiting: no story, no take, clubs 100 to 400 never took the Hill)
+{ const K = JSON.parse(fs.readFileSync("docs/cards/kings.json", "utf8")).kings, mine = K.filter((k) => k.c === "8897"), put = (live, x) => { kvs["story:8897"] = JSON.stringify({ live, ...x }); };
+  put({ q: "Quote one.", nm: "Name.", we: "", by: "Slip", k: "11", at: 1 }, { pend: { q: "Not approved yet", k: "11", at: 2 } });
+  kvs.hottakes = JSON.stringify([{ id: "H1", t: "Take one", heat: 3, club: "8897", name: "Ann Example", credit: true, st: "aired", aired: 1000, reply: "Ha." }, { id: "H2", t: "Not aired", club: "8897", st: "ok" }, { id: "H3", t: "Someone else", club: "9", st: "aired", aired: 5 }, { id: "H4", t: "Quiet one", club: "8897", name: "Bo", credit: false, st: "aired", aired: 9 }]);
+  const a = await go("k-8897", { take: 1, yes: 1 }), E = a.earn, kg = Object.values(E).filter((c) => c.ek === "king");
+  ok(kg.length === mine.length && kg.length > 10 && kg.every((c) => c.took && c.no === 1), "King of the Hill: one per takeover (" + kg.length + ")", kg); const S = E["story:8897"];
+  ok(S && S.q === "Quote one." && S.by === "Slip" && !/Not approved/.test(JSON.stringify(E)), "Our story: the approved words only", S);
+  ok(E["take:H1"].by === "Ann" && E["take:H1"].reply === "Ha." && E["take:H4"] && !E["take:H4"].by && !E["take:H2"] && !E["take:H3"], "Hot take: only aired ones, first name only, no name when they asked for none", E);
+  ok(!(await go("k-8897")).due.length, "then nothing waits"); put({ q: "Quote two.", nm: "Name.", by: "Slip", k: "11", at: 3 }); let r = await go("k-8897", { take: 1 }), c = r.earn["story:8897"];
+  ok(r.got.join() === "story:8897" && c.q === "Quote two." && c.no === S.no && c.at === S.at && c.up, "the story changes, so does its card: same number, same first day", c);
+  put({ q: "New owner here.", by: "Other", k: "22", at: 4 }); r = await go("k-8897", { take: 1 }); ok(!r.got.length && r.earn["story:8897"].q === "Quote two.", "a new owner's story never lands on the old owner's card", r.got);
+  put(undefined); r = await go("k-8897", { take: 1 }); ok(r.earn["story:8897"].gone && !r.earn["story:8897"].q && !(await go("k-8897")).due.length, "a story taken down leaves the card too", r.earn["story:8897"]); put({ q: "Back again.", by: "Slip", k: "11", at: 5 }); r = await go("k-8897", { take: 1 }); ok(r.earn["story:8897"].q === "Back again." && !r.earn["story:8897"].gone, "and a new one brings it back");
+  const b = await go("l-8897", { take: 1, yes: 1 }), d = await go("m-8897", { take: 1, yes: 1 }); ok(Object.keys(b.earn).length > 10 && !Object.keys(d.earn).length, "at most 2 sign-ins get a club's cards", [Object.keys(b.earn).length, Object.keys(d.earn).length]);
+  const w = await go("m-8897", { do: "filmword", word: "wrong" }); ok(!w.ok && /card word/.test(w.error), "a wrong card word gets nothing", w);
+  ok(/^[0-9a-f]{64}$/.test(/dauntless: '([^']+)'/.exec(src)[1]), "the real card word isn't in the file, only a scrambled copy");
+  const x = await go("m-8897", { do: "filmword", word: " test-word " }), y = await go("m-8897", { take: 1, yes: 1 }), z = await go("m-8897", { do: "filmword", word: "TESTWORD" }); ok(x.film === "dauntless" && y.earn["film:dauntless"] && y.earn["film:dauntless"].no === 1 && z.had === 1, "the right one gives the film's card, once", [x, y.earn, z]);
+  put(undefined); kvs.hottakes = "[]"; }
 for (const [id] of Object.entries(names)) if (!fs.existsSync(`docs/cards/img/world/${id}.webp`)) ok(false, "no picture for " + id);
 if (!process.argv.includes("--bot")) {
   const { chromium } = createRequire(import.meta.url)("playwright"), shots = process.argv[2], T = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".webp": "image/webp", ".png": "image/png" };
