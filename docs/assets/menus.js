@@ -69,7 +69,7 @@
         ['📺', 'Multiview', 'Watch several games at once', 'broadcast-kit/']]],
       ['Be on the show', [
         ['📼', 'Send a clip', 'Your best play could air on SmallBall Tonight', 'tonight/submit/'],
-        ['🔥', 'Hot Takes', 'Send a take for SBSN and the Discord hot corner', 'hottakes/'],
+        ['🔥', 'Hot Takes', 'Send a take to be read on SBSN', 'hottakes/'],
         ['🎙️', 'Write for the booth', 'Send lines for Mack and Dewey', 'booth/']]],
       ['How to watch', [
         ['🎓', 'How to bet Dingers', 'Three taps, play money only', 'sbsnlive/guide/'],

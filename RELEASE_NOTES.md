@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🔥 **Hot Takes are back on SBSN.** Send a one-line take at smallball.club/hottakes, no sign-in. The best ones get read on the air. The Morning Round-Up tells everybody about it once.
 - ⚾ **One Quick Game for baseball.** smallball.club/derby/ now shows the six Derby sports, then a Quick Game with 3, 6 or 9 innings. Everything comes up inside the game: hit, run out your own hit, steal a base, pitch, catch, throw, and block pitches behind the plate. The separate baseball buttons are gone.
 - 🎬 **Hold the Hill 4.74: four more title charge cartoons**: a mound brawl, a Trojan hot dog, a bun catapult and a football cannon. They take turns, and each charge keeps its cartoon to the end.
 - 🎬 **Hold the Hill 4.73: title charges come with a cartoon.** Charge the Ace and Big Dog Dugan army-crawls up the hill at Brock Callahan with an exploding hot dog. The result shows who's wearing the crown.
