@@ -164,6 +164,7 @@ export default {
     if (url.pathname === '/fantasy' || url.pathname === '/fantasy/daily') return fantasyRoute(req, env);   // 🏆 SmallBall Fantasy rosters (website pick page; GET = public rosters for the scoring robot)
     if (url.pathname === '/grownup') return grownRoute(req, env);   // 🌙 Grown-Up Time flagged betting list (Club Kit sends on/off; Slip's Bookie page reads it with the admin key)
     if (url.pathname === '/vault') return vaultRoute(req, env);   // 📖 the Prize Vault's public record: who each ticket went to
+    if (url.pathname === '/control') return controlRoute(req, env, ctx);   // 🎛 the control room (smallball.club/control/): signed-in browsers read the short to-do lists
     if (url.pathname === '/prize') return prizeRoute(req, env, ctx);   // 🎁 the prize link a winner gets (smallball.club/prize/#code): send it to a club, or keep it in the Vault
     if (url.pathname === '/cards/xlink') return cardsXlinkRoute(req, env);   // 🎄 Slip's Christmas Day Santa links
     if (url.pathname === '/cards/fix') return cardsFixRoute(req, env);   // ✏️ Collector Cards: request a change or correction to an owner card (list with the admin key)
@@ -3107,6 +3108,98 @@ async function vaultRoute(req, env) {
   } else if (o.do === 'hold') { if (o.on) R[tid] = { hold: 1, at: Date.now() }; else if (R[tid] && R[tid].hold) delete R[tid]; } else if (o.do === 'clear') delete R[tid]; else return out({ error: 'Unknown action.' }, 400);
   await kv.put('vault:rec', JSON.stringify(R)); if (cache) await cache.delete(ck).catch(() => {});
   return out({ ok: true, rec: R, paid });
+}
+// 🎛 The SmallBall control room (smallball.club/control/, Benton's own dashboard). It signs a browser in once with the admin key and gives
+// it a token of its own, so the key is never kept on a phone or computer. A token can only read the short lists below, save the Done and
+// Tomorrow marks, and sign out: every change still happens on the real admin pages, with the key.
+//   POST { do: 'login', key }                 → { token }; only its hash is kept (KV 'control:dev:<hash>', 90 days from the last visit)
+//   POST { do: 'read', token, what }          what = one of CONTROL_READ; only the few fields the page shows ever leave here
+//   POST { do: 'marks', token, set }          set = { <item>: { sig, until } | null }; without set it only reads (KV 'control:marks')
+//   POST { do: 'out', token, all }            sign this browser out (all: every browser)
+//   POST { do: 'desk', secret, n }            Tournament Central's email and phone alert counts, twice a day (KV 'control:desk')
+const CONTROL_DAYS = 90 * 86400;
+const controlAsk = async (route, path, body, env, ctx) => {   // the bot's own admin answer, asked for from the inside
+  const u = new URL('https://bot' + path), r = await route(new Request(u, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({}, body, { key: env.SHARED_SECRET })) }), env, ctx, u);
+  const j = await r.json(); if (!j.ok) throw new Error(j.error || 'No answer'); return j;
+};
+const CONTROL_READ = {
+  async cards(env, ctx) {   // 🎟 ticket cards: who picked a club, who hasn't answered, which Vault tickets are taken
+    const L = (await controlAsk(cardsFixRoute, '/cards/fix', { do: 'tkall' }, env, ctx)).list.filter((c) => !c.void);
+    return { list: L.map((c) => ({ src: c.src, slug: c.slug, club: c.club, name: c.clubName, what: c.what, why: c.why, tour: c.tour, tid: c.tid || '', at: c.at,
+      s: c.sent ? 'sent' : c.kept || (c.red && c.red.vault) ? 'kept' : c.red ? 'send' : 'wait', to: c.red && !c.red.vault ? String(c.red.to || '') : '', gift: c.red && c.red.regift ? 1 : 0, since: c.red ? c.red.at || 0 : 0 })) };
+  },
+  async vault(env, ctx) {   // winners settled without a card, tickets on hold, tickets with a name on the record
+    const j = await controlAsk(vaultRoute, '/vault', { do: 'all' }, env, ctx), R = j.rec || {};
+    return { paid: Object.keys(j.paid || {}), hold: Object.keys(R).filter((k) => R[k].hold), named: Object.keys(R).filter((k) => !R[k].hold) };
+  },
+  async pulls(env, ctx) {   // 🎅 prizes pulled from packs and not sent yet
+    const j = await controlAsk(cardsFixRoute, '/cards/fix', { do: 'santas' }, env, ctx), M = j.more || {};
+    const of = (L, what) => (L || []).filter((r) => !r.sent).map((r) => ({ what: r.skill ? what + ' (' + r.skill + ')' : what, to: String(r.to || ''), at: r.at || 0 }));
+    return { list: [].concat(of(j.dts, 'Golden Deluxe Trainer'), of((M.lefty || {}).list, 'Lefty Santa'), of((M.park || {}).list, 'Stadium card'), of(j.santas, 'Santa Small')) };
+  },
+  async changes(env, ctx) {   // ✏️ card changes asked for, and Deluxe Trainer suggestions
+    const L = (await controlAsk(cardsFixRoute, '/cards/fix', { do: 'all' }, env, ctx)).all.filter((r) => !r.done), dt = L.filter((r) => r.set === 'DT').length;
+    return { cards: L.length - dt, dt, since: Math.min(...L.map((r) => r.at || Date.now()), Date.now()) };
+  },
+  async feedback(env, ctx) {
+    let rows = [], cur = ''; for (let n = 0; n < 6; n++) { const j = await controlAsk(feedbackRoute, '/feedback', { do: 'all', cur }, env, ctx); rows = rows.concat(j.rows); cur = j.cur; if (!cur) break; }
+    const N = rows.filter((r) => r.st === 'new'), ty = {}; N.forEach((r) => { ty[r.ty] = (ty[r.ty] || 0) + 1; });
+    return { all: rows.length, fresh: N.length, ty, reply: rows.filter((r) => r.w).length, since: Math.min(...N.map((r) => r.at || Date.now()), Date.now()) };
+  },
+  async timeline(env) {
+    const kv = clanKV(env), t = { fresh: 0, down: 0 }; let cursor;
+    do { const l = await kv.list({ prefix: 'tl:n:', cursor }); l.keys.forEach((k) => { const m = k.metadata || {}; if (m.dn) t.down++; else if (m.st === 'new') t.fresh++; }); cursor = l.list_complete ? null : l.cursor; } while (cursor);
+    return t;
+  },
+  async history(env, ctx) { return { fresh: (await controlAsk(historyRoute, '/history', { do: 'all' }, env, ctx)).all.filter((r) => r.st === 'new').length }; },
+  async clans(env, ctx) {
+    const a = await controlAsk(clanRoute, '/clans/admin', { do: 'list' }, env, ctx), f = await controlAsk(clanRoute, '/clans/admin', { do: 'feedback' }, env, ctx);
+    return { apps: a.apps.filter((x) => x.state === 'pending').length, notes: f.feedback.filter((x) => !x.done).length };
+  },
+  async featured(env, ctx) {
+    const L = (await controlAsk(featRoute, '/featured/admin', { do: 'list' }, env, ctx)).listings;
+    return { fresh: L.filter((l) => l.state === 'pending').length, check: L.filter((l) => l.state === 'live' && (l.change || l.reports)).length };
+  },
+  async desk(env) { return { desk: await tkJson(clanKV(env), 'control:desk') }; },   // null until Tournament Central has sent its first counts
+  async watch(env, ctx) { const j = await controlAsk(sbsnWatchRoute, '/sbsn/watch', { do: 'get' }, env, ctx); return { on: !!j.email && j.devices > 0 }; },
+};
+async function controlRoute(req, env, ctx) {
+  const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...LOGO_CORS, 'content-type': 'application/json', 'cache-control': 'no-store' } });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  if (req.method !== 'POST') return out({ error: 'POST only.' }, 405);
+  const kv = clanKV(env); if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
+  const o = await req.json().catch(() => null) || {}, dev = (t) => sha('control|' + t).then((h) => 'control:dev:' + h), now = Date.now();
+  if (o.do === 'login') {
+    if (!env.SHARED_SECRET || o.key !== env.SHARED_SECRET) return out({ error: (await clanLimit(env, req, 'controladm', 20)) ? 'Wrong admin key.' : 'Too many tries. Wait an hour.' }, 403);
+    const token = [...crypto.getRandomValues(new Uint8Array(32))].map((x) => x.toString(16).padStart(2, '0')).join('');
+    await kv.put(await dev(token), JSON.stringify({ at: now }), { expirationTtl: CONTROL_DAYS }); return out({ ok: true, token });
+  }
+  if (o.do === 'desk') {
+    if (!env.SHARED_SECRET || o.secret !== env.SHARED_SECRET) { await clanLimit(env, req, 'controladm', 20); return out({ error: 'not allowed' }, 403); }
+    const n = { at: now }; for (const k of ['readers', 'app7', 'push', 'mail']) if (Number.isFinite((o.n || {})[k])) n[k] = o.n[k];
+    await kv.put('control:desk', JSON.stringify(n)); return out({ ok: true });
+  }
+  const id = /^[0-9a-f]{64}$/.test(String(o.token || '')) ? await dev(o.token) : '', me = id && await tkJson(kv, id);
+  if (!me) return out({ error: 'Sign in again.', gone: 1 }, 403);
+  if (o.do === 'out') {
+    const K = [id]; let cursor; if (o.all) do { const l = await kv.list({ prefix: 'control:dev:', cursor }); K.push(...l.keys.map((k) => k.name)); cursor = l.list_complete ? null : l.cursor; } while (cursor);
+    await Promise.all([...new Set(K)].map((k) => kv.delete(k))); return out({ ok: true });
+  }
+  if (o.do === 'read') {
+    const f = Object.prototype.hasOwnProperty.call(CONTROL_READ, o.what) && CONTROL_READ[o.what]; if (!f) return out({ error: 'Nothing by that name.' }, 400);
+    try { return out(Object.assign({ ok: true }, await f(env, ctx))); } catch (e) { console.log('control', o.what, String(e && e.message || e).slice(0, 120)); return out({ error: 'Could not read that right now.' }, 502); }
+  }
+  if (o.do === 'marks') {
+    const M = (await tkJson(kv, 'control:marks')) || {}, S = o.set && typeof o.set === 'object' ? Object.entries(o.set).slice(0, 40) : [];
+    if (now - me.at > 7 * 864e5) await kv.put(id, JSON.stringify({ at: now }), { expirationTtl: CONTROL_DAYS });   // still in use: 90 more days
+    if (S.length) {
+      for (const [k, v] of S) { if (!/^[\w-]{1,60}$/.test(k)) continue; if (v) M[k] = { sig: String(v.sig || '').slice(0, 200), until: Number(v.until) || 0, at: now }; else delete M[k]; }
+      for (const k of Object.keys(M)) if (now - M[k].at > 60 * 864e5) delete M[k];
+      await kv.put('control:marks', JSON.stringify(M));
+    }
+    return out({ ok: true, marks: M });
+  }
+  return out({ error: 'Unknown action.' }, 400);
 }
 // 🎁 Prize links: smallball.club/prize/#<code>. The code is the only key, so it never shows on a public page or file.
 //   POST /prize { c, do: 'see', peek } → the prize and where it stands (peek = Slip's own look: not counted as opened)

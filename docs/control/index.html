@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" class="one-own-h1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Control room</title>
+<!-- Benton's own dashboard: what needs doing, and how every part of SmallBall Tools is getting on. Signs in once with the admin key
+     (bot POST /control gives this browser a token of its own; the key is never saved). Not linked from public pages. -->
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="img/app-192.png"><link rel="apple-touch-icon" href="img/app-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Control room"><meta name="theme-color" content="#071026">
+<style>
+:root{color-scheme:dark;--bg:#0a1531;--pan:#12224a;--pan2:#182c5c;--line:#2b437c;--ink:#f6f0e0;--mute:#b3bfdc;--gold:#f2b705;--bar:#cb8f00;--bar2:#5f7fc4;--up:#4ade80;--flat:#fde047;--down:#ff8f8f;--link:#9cc4ff}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg) repeating-linear-gradient(115deg,#ffffff06 0 2px,#0000 2px 9px);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:400;margin:0;line-height:1.08}.big{font-family:"Alfa Slab One",Rockwell,Georgia,serif;line-height:1.08}
+h1{font-size:clamp(28px,3.4vw,46px)}h2{font-size:22px}h3{margin:0;font-size:16px;font-weight:700}
+p{margin:0}a{color:var(--link)}button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1880px;margin:auto;padding:0 max(16px,1.6vw)}
+header{background:#071026;border-bottom:4px solid var(--gold);padding:18px 0}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 40px;align-items:center;justify-content:space-between}
+.mute{color:var(--mute);font-size:14px}.warn{color:var(--flat)}
+.score{display:flex;flex-wrap:wrap;gap:6px 26px}.score div{display:flex;align-items:center;gap:9px;font-weight:600}.score .big{font-size:36px}.score .g{color:var(--gold)}
+.up{color:var(--up)}.flat{color:var(--flat)}.down{color:var(--down)}
+section,article,#login{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:18px}
+.hd{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+#login{max-width:460px;margin:24px auto;display:grid;gap:12px}#login input{width:100%;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 14px}
+.one-main,.sm{min-height:44px;border-radius:99px;border:1px solid var(--line);background:none;padding:0 16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink);white-space:nowrap}
+.sm:hover,.tl:hover{background:var(--pan2)}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:16px 0}
+.tl{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:11px 14px;text-align:left;min-height:60px;font-weight:700;line-height:1.25}.tl small{display:block;font-weight:500;font-size:13px;color:var(--mute)}.tl:disabled{cursor:default;opacity:.75}
+.top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}.side{display:grid;gap:16px}
+/* Needs you: one line each, the count in front, everything else folded */
+.gp{margin-top:16px}.gp>h3,.gp>summary{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--gold);font-weight:700;padding-bottom:6px}.gp>summary{cursor:pointer;min-height:44px;color:var(--mute)}.gp i{font-style:normal;font-size:13px;background:var(--pan2);color:var(--ink);border-radius:99px;padding:1px 9px}.gp.bad>h3{color:var(--down)}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;border-top:1px solid var(--line);align-items:start;padding:7px 0}
+.it summary{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:44px;cursor:pointer;list-style:none}.it summary::-webkit-details-marker{display:none}
+.it .n{font-family:"Alfa Slab One",Rockwell,Georgia,serif;font-size:24px;text-align:center;color:var(--gold)}.it .t{font-weight:700;line-height:1.25}.it .t::after{content:" ▾";color:var(--mute);font-weight:400}.it [open] .t::after{content:" ▴"}
+.it .due{font-size:13px;color:var(--mute);white-space:nowrap}.it .due.hot{color:var(--flat);font-weight:700}
+.it .bd{padding:4px 0 8px 54px;font-size:15px;color:var(--mute)}.it ul{list-style:none;margin:6px 0;padding:0;color:var(--ink)}.it li{display:flex;flex-wrap:wrap;gap:0 12px;justify-content:space-between;padding:5px 0;border-top:1px dashed var(--line)}
+.bt{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+#undo{display:flex;gap:12px;align-items:center;padding-top:12px;margin-top:10px;border-top:1px solid var(--line)}
+.key{display:flex;gap:16px;font-size:14px;color:var(--mute);flex-wrap:wrap;margin-top:8px}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+svg{display:block;width:100%;overflow:visible}svg text{fill:var(--mute);font:13px Barlow,sans-serif}svg .v{fill:var(--ink);font-weight:700}
+#tip{position:fixed;z-index:9;background:#f6f0e0;color:#0a1531;border-radius:8px;padding:7px 11px;font-size:14px;font-weight:600;pointer-events:none;max-width:230px}
+.tr{display:grid;grid-template-columns:minmax(0,1fr) 88px 62px 84px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.tr b{font-weight:700}.tr .v{font-size:22px;font-weight:800;text-align:right}.tr .w{text-align:right;font-size:15px}.tr small{display:block;color:var(--mute);font-size:13px}.w{font-weight:700}
+.sp{display:flex;align-items:end;gap:2px;height:30px}.sp i{flex:1;background:var(--bar2);border-radius:2px 2px 0 0;max-width:12px}.sp i:last-child{background:var(--bar)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px;margin:16px 0}
+article{display:flex;flex-direction:column;gap:12px}article .hd{margin:0}
+.lead{display:flex;align-items:baseline;gap:12px}.lead .big{font-size:40px}
+dl{margin:0;font-size:15px}dl div{display:flex;justify-content:space-between;gap:14px;padding:6px 0;border-top:1px solid var(--line)}dt{color:var(--mute)}dd{margin:0;font-weight:700;text-align:right}
+.meter{font-size:14px}.meter span{display:flex;justify-content:space-between;gap:8px}.meter u{display:block;height:8px;border-radius:4px;background:var(--line);margin:4px 0 8px;overflow:hidden}.meter u i{display:block;height:100%;background:var(--bar)}.meter .ok i{background:var(--up)}
+article>a{margin-top:auto;font-weight:600;min-height:28px}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}.days div{background:var(--pan2);border-radius:10px;padding:11px 12px;font-size:15px}.days b{display:block;color:var(--gold)}
+footer{padding:8px 0 40px;font-size:15px;color:var(--mute);display:grid;gap:12px;justify-items:start}footer details{max-width:760px}footer summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--ink)}footer li{margin:4px 0}
+#pane{position:fixed;inset:0;z-index:2147483000;background:var(--bg);display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}#pane>div{display:flex;gap:12px;align-items:center;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;background:#071026;border-bottom:3px solid var(--gold)}#pane b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pane iframe{flex:1;width:100%;border:0;background:#fff}
+@media(max-width:1050px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){section,article{padding:14px}.tools{grid-template-columns:1fr 1fr}.it summary{grid-template-columns:36px minmax(0,1fr);gap:0 8px}.it .due{grid-column:2}.it .bd{padding-left:0}.tl{min-height:48px;padding:9px 12px;font-size:15px}.tl:enabled small{display:none}.tr{grid-template-columns:minmax(0,1fr) auto 70px}.tr .sp{display:none}.score .big{font-size:28px}.score{gap:4px 16px}}
+</style><link rel="stylesheet" href="../assets/one-style.css?v=1">
+</head><body>
+<header><div class="wrap"><div><h1>Control room</h1><p class="mute" id="when">SmallBall Tools, all in one place</p></div><div class="score" id="score" hidden></div></div></header>
+<main class="wrap">
+<form id="login" hidden><h2>Sign in once</h2><p class="mute">Use the admin key. This browser remembers you for 90 days after your last visit, but never keeps the key itself.</p>
+<label for="k">Admin key</label><input type="password" id="k" autocomplete="off" required><button class="one-main">Open the control room</button><p id="err" class="warn" role="alert"></p></form>
+<div id="app" hidden>
+<div class="tools" id="tools" role="group" aria-label="Admin tools"></div>
+<div class="top">
+<section id="needs"><div class="hd"><h2>Needs you</h2><span class="mute">Tap a line for more</span></div><div id="q" aria-live="polite"><p class="mute">Reading everything…</p></div>
+<div id="undo" role="status" hidden><span></span><button class="sm" id="ub">Undo</button></div><p class="mute" id="miss" style="margin-top:12px" hidden></p></section>
+<div class="side"><section><div class="hd"><h2 id="th">Games a day</h2></div><p class="mute" id="tn"></p>
+<div class="key"><span><i style="background:var(--bar)"></i>Good matches</span><span><i style="background:var(--bar2)"></i>Other games</span></div>
+<svg id="chart" height="200" role="img" aria-label="Games a day, good matches and other games"></svg><div id="rows" style="margin-top:12px"></div>
+<p class="mute" style="padding-top:10px;border-top:1px solid var(--line)">Arrows compare the last 3 finished days with up to 7 before. Within 5% is steady.</p></section>
+<section><div class="hd"><h2>Coming up</h2><span class="mute">Eastern time</span></div><div class="days" id="days"></div></section></div>
+</div>
+<div class="grid" id="grid"></div>
+<footer><details id="home"><summary>📌 Keep it on your Home Screen</summary><button class="one-main" id="inst" hidden>Install the app</button>
+<ul><li><b>iPhone or iPad:</b> open this page in Safari, tap Share, then Add to Home Screen. The icon asks for the key once more, the first time.</li><li><b>Android:</b> open the ⋮ menu, then Add to Home screen.</li><li><b>Chrome or Edge on a computer:</b> click the install icon at the end of the address bar.</li><li><b>Firefox on a computer:</b> press Ctrl+D (⌘D on a Mac) to bookmark it.</li></ul><p>The smallball.club home page also shows you a Control room button in any browser you sign in with.</p></details>
+<div class="bt"><button class="sm" id="re">Refresh</button><button class="sm" id="out">Sign out</button><button class="sm" id="outall">Sign out everywhere</button></div><p data-unofficial>SmallBall.Club is an unofficial fan site. It isn't run by, affiliated with or endorsed by SmallBall or the Commish.</p></footer>
+</div></main>
+<div id="tip" hidden></div>
+<div id="pane" role="dialog" aria-modal="true" aria-label="Admin page" hidden><div><button class="sm" id="back">← Control room</button><b id="pt"></b><a class="sm" id="pn" target="_blank" rel="noopener">New tab</a></div></div>
+<script src="app.js?v=1"></script>
+</body></html>

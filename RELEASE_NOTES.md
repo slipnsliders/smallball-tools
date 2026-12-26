@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎛 **Control room** (Slip's own page, admin key): one sorted to-do list of prizes to send, decisions and people waiting, trends and a panel per system, with the payout manager and other admin pages opening inside it.
 - 🔔 **SB Alerts shows your day at a glance**: Due Up lists the next games in each group with the time left and ▶ Play, no tap needed. The red numbers now count games to start now, and add up to Due Up. On iPhone, the top no longer hides under the clock and the gap under Open SmallBall is closed.
 
 ## December 25, 2026 (Club Kit 1.390.0: clearer Deluxe Trainer scoreboards)
