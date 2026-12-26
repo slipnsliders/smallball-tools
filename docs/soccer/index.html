@@ -7,7 +7,7 @@
      include all info on previous version of footy we can find").
      To update: add a line at the top of NEWS, move an answered question from ASK to KNOW, all in the script below. START = first season.
      The game page's status and version: status.json, kept by scripts/soccer-watch.mjs (hourly). Never put the invite-only rules here
-     before the game opens (Benton, Dec 26). Old game data: old.js (champions, club list). Longer old leaderboards live in the Record Book (records/#footy). -->
+     before the game opens; "Sources are saying" is vague teasers only: no numbers, quotes or where it came from (Benton, Dec 26). Old game data: old.js (champions, club list). Longer old leaderboards live in the Record Book (records/#footy). -->
 <style>
 :root{--bg:#0e1b33;--panel:#15264a;--edge:#2a3c66;--ink:#f4ebd9;--muted:#aab5cd;--gold:#f2b705}
 *{box-sizing:border-box}
@@ -54,7 +54,18 @@ dl{display:grid;grid-template-columns:112px minmax(0,1fr);gap:7px 12px;margin:0}
 <section id="play"><div><h2>Play while you wait</h2><p>Ten penalty kicks from our <a href="../derby/?sport=soccer">SmallBall Derby</a>. Swipe to shoot, and bend it if you can. It's our own mini game, not the new SmallBall Soccer.</p></div><button type="button" id="pbtn" class="one-play" aria-expanded="false" aria-controls="box">Play</button><div id="box" hidden></div></section>
 <div class="two"><div>
 <section id="new"><h2>What we know</h2><blockquote>“SmallBall Soccer is NOT SmallBall Football. This starts fresh!”<br><span class="note">The Commish on Discord, December 26, 2026</span></blockquote><ul id="know"></ul><p id="page" hidden></p></section>
-<section><h2>News</h2><ul class="time" id="news"></ul></section></div><div>
+<section id="sources"><h2>Sources are saying…</h2><ul>
+<li>If you played the original, the ball may bounce the way you remember.</li>
+<li>Baseball owners won't feel lost running a club.</li>
+<li>No two men are alike. Some pick things up fast, and some may never get it.</li>
+<li>The man in goal has homework of his own.</li>
+<li>A spot on the bench isn't the worst place to be.</li>
+<li>Skip practice and your men will let you know how they feel about it.</li>
+<li>Somebody was seen running after a magnet.</li>
+<li>Ticket collectors may want to clear off the workbench.</li></ul>
+<p class="note">Just whispers. None of this is official, and any of it could change before the first season.</p></section>
+</div><div>
+<section><h2>News</h2><ul class="time" id="news"></ul></section>
 <section><h2>What we don't know yet</h2><ul id="ask"></ul><p class="note">Each one gets its answer here as soon as there is one.</p></section>
 <section><h2>Get ready</h2><ul>
 <li>Had a team in the old game? <a href="#find">Find its number</a> and write it down. The Commish plans to honor old teams once he can reach the old data.</li>
