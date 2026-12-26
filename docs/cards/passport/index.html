@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1";})(document.querySelector('meta[name=viewport]'));</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%8D%3C/text%3E%3C/svg%3E">
 <title>🌍 My Passport · SmallBall.club Collector Cards</title>
-<meta property="og:title" content="🌍 My Passport · SmallBall.club Collector Cards"><meta property="og:description" content="Beat a club from a country and its card is yours. See every country card you've earned.">
+<meta property="og:title" content="🌍 My Passport · SmallBall.club Collector Cards"><meta property="og:description" content="Collector Cards you earn instead of pull: take the Hill, tell your club's story, get a hot take on the air, beat a country.">
 <meta property="og:image" content="https://smallball.club/cards/teaser-poster.jpg">
-<meta name="claude:search" content="SmallBall.club Around the World passport: a Collector Card for every country your clubs have beaten, visitor cards, gold stamps and journey cards.">
+<meta name="claude:search" content="SmallBall.club Around the World passport: the Collector Cards you earn: a card for every country your clubs have beaten, King of the Hill, Our story, Hot Take and Long Story Small film cards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@400;500;700&family=Archivo:wdth,wght@100..125,800..900&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../card-view.css?v=11">
-<link rel="stylesheet" href="../earned-view.css?v=1">
+<link rel="stylesheet" href="../earned-view.css?v=2">
 <style>
 /* 🌍 The passport: the album for cards you earn instead of pull (Benton, Dec 26, 2026: "special SmallBall cards for beating each country and to
    go with the race around the world"). The bot's /cards do:'earned' decides what a sign-in has earned; faces: ../earned-view.mjs.
@@ -47,6 +47,7 @@ footer{color:#a99de0;font-size:14px;padding:20px 0 40px;max-width:80ch}
 .pp-fan{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:16px 0 26px}.pp-fan .cd{width:min(200px,42vw)}
 .pp-big{border:0;padding:16px;margin:auto;background:#1c1240;color:#efeaff;border-radius:18px;width:min(360px,calc(100vw - 20px));text-align:center}.pp-big::backdrop{background:rgba(6,3,18,.86)}
 .pp-big .bx{width:280px;height:402px;margin:0 auto 12px;text-align:left}.pp-big .row{justify-content:center}
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px;margin:12px 0 26px}.way{display:flex;gap:14px;align-items:center;background:#1c1240;border:1.5px solid #4a3a8a;border-radius:16px;padding:12px}.way .it{flex:0 0 120px}.way b{display:block;font-size:18px}.way p{margin:3px 0 0;color:#cfc4ff}
 .new .cd{animation:ppin .5s both}@keyframes ppin{from{transform:scale(1.5) rotate(-6deg);opacity:0}}@media (prefers-reduced-motion:reduce){.new .cd{animation:none}}
 </style>
 </head>
@@ -54,13 +55,13 @@ footer{color:#a99de0;font-size:14px;padding:20px 0 40px;max-width:80ch}
 <div class="top"><div class="wrap">
   <div class="kick"><a href="../">🃏 SmallBall.club Collector Cards</a></div>
   <h1>My Passport</h1>
-  <p>Beat a club from a country and its card is yours. Play there without a win and you get a plain visitor card. A gold stamp makes it a gold card.</p>
+  <p>These cards never come in a pack. You earn them by playing and joining in, and each one has your number on it.</p>
 </div></div>
 <main class="wrap" id="main"><p>Opening your passport…</p></main>
 <dialog class="pp-big" id="big" aria-label="Card"></dialog>
 <script type="module">
 import { esc, smoothIn } from "../card-view.mjs?v=18";
-import { earnHtml, earnBack } from "../earned-view.mjs?v=1";
+import { earnHtml, earnBack } from "../earned-view.mjs?v=2";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], main = $("#main"), big = $("#big");
 const API = "https://smallball-bot.bamafan425.workers.dev", KEY = "sbx-alerts-me", OFF = "Couldn't reach SmallBall.club. Try again in a minute.";
 let ME = null; try { ME = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (_) {} if (ME && (!ME.e || !ME.k)) ME = null;
@@ -68,6 +69,16 @@ let O = null, NEW = new Set(), mail = "", said = "", bad = false, ask = false, f
 const J = (u, b) => fetch(u, b ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) } : { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const plural = (n, w) => n.toLocaleString("en-US") + " " + (n === 1 ? w : w === "country" ? "countries" : w + "s"), CONT = ["North America", "South America", "Europe", "Africa", "Asia", "Oceania", "Antarctica"];
 const SAMPLE = [{ lv: "v", n: "Japan", a2: "jp", club: { n: "Your club" } }, { lv: "w", n: "Cuba", a2: "cu", ct: "North America", club: { n: "Your club" } }, { lv: "g", n: "Brazil", a2: "br", ct: "South America", club: { n: "Your club" } }, { lv: "j", n: "Frequent Flyer", line: "10 countries beaten. The bus driver wants a raise.", st: ["cu", "br", "gb", "ke", "jp", "us", "ca", "au", "it"] }].map((c) => ({ kind: "earn", ek: "world", ...c }));
+
+// 🏅 the moment cards: what each one is for, with a sample
+const NOW = "2026-12-26T18:00:00Z", WAYS = [
+  ["king", "👑 King of the Hill", 'Take the Hill in <a href="../../hill/">Hold the Hill</a>. One card for every time, with the date and the club you beat.', { c: "", club: "Your club", took: NOW, beat: "The old Ace", sc: [6, 4], end: "2026-12-27T20:00:00Z", d: 2 }],
+  ["story", "📖 Our story", "Write your club's story from its team page with the Club Kit. Once it's approved it becomes a card, and the card changes when your story does.", { c: "", club: "Your club", q: "Your team quote goes here.", by: "you" }],
+  ["take", "🔥 Hot take", 'Send a <a href="../../hottakes/">hot take</a> with your club number. If it gets read on SBSN, the card is yours.', { c: "", t: "Your take goes here, word for word.", heat: 3, aired: NOW, by: "you" }],
+  ["film", "🎬 Long Story Small", "Watch one of SBSN's history films to the end, then type its card word here. Every film has its own card.", { f: "dauntless" }]].map(([ek, t, how, c]) => ({ ek, t, how, c: { kind: "earn", ek, n: t, ...c } }));
+let word = "", wsaid = "", wbad = false;
+const wordBox = () => `<section class="box" id="word"><h2>🎬 Got a card word?</h2><div>It's on the screen right after a Long Story Small film on SBSN.</div><form class="row" id="wordf"><input name="w" value="${esc(word)}" autocomplete="off" autocapitalize="characters" maxlength="30" placeholder="Card word" aria-label="Card word" required><button class="btn alt">Get my card</button></form>${wsaid ? `<div class="${wbad ? "err" : "sm"}" role="status">${esc(wsaid)}</div>` : ""}</section>`;
+const ways = (L) => (L.length ? `<section><h2>${L.length === WAYS.length ? "Cards you can earn" : "More cards you can earn"}</h2><div class="ways">${L.map((w) => `<div class="way">${cd(w.c)}<div><b>${w.t}</b><p>${w.how}</p></div></div>`).join("")}</div></section>` : "");
 
 async function read(take, yes) {
   if (ME) { const o = await J(API + "/cards", { do: "earned", email: ME.e, k: ME.k, take: take ? 1 : 0, yes: yes ? 1 : 0 });
@@ -82,33 +93,37 @@ const cd = (c, miss) => { const k = "k" + ++nr; cards.set(k, c); return `<div cl
 const RS = new ResizeObserver((E) => E.forEach((x) => { x.target.firstElementChild.style.transform = `scale(${x.target.clientWidth / 280})`; })), SEE = new IntersectionObserver((E) => E.forEach((x) => { if (x.isIntersecting) { SEE.unobserve(x.target); smoothIn(x.target); } }), { rootMargin: "300px" });
 function draw() {
   cards.clear(); const fan = `<div class="pp-fan">${SAMPLE.map((c) => cd(c)).join("")}</div>`;
-  if (!ME) { main.innerHTML = signBox() + "<h2>What you can earn</h2>" + fan; return dress(); }
+  if (!ME) { main.innerHTML = signBox() + ways(WAYS) + "<h2>🌍 Country cards</h2>" + fan; return dress(); }
   if (!O) { main.innerHTML = `<section class="box"><h2>We couldn't open your passport</h2><div>${esc(said || OFF)}</div><div class="row"><button type="button" class="btn" data-again>Try again</button></div></section>`; return; }
   const E = Object.values(O.earn || {}), W = E.filter((c) => c.ek === "world"), L = W.filter((c) => c.lv !== "j"), Jn = W.filter((c) => c.lv === "j"), beat = L.filter((c) => c.lv !== "v"), gold = L.filter((c) => c.lv === "g"), vis = L.filter((c) => c.lv === "v"), due = (O.due || []).length || O.left || 0;
   const have = new Set(L.map((c) => c.a2)), not = Object.keys(CN).filter((a) => !have.has(a)).map((a) => ({ kind: "earn", ek: "world", lv: "w", n: CN[a], a2: a, ct: (NAMES[a] || [])[1], club: { n: "Nobody" }, id: "" }));
   const F = [["all", "All", W.length], ["w", "Beaten", beat.length], ["g", "Gold", gold.length], ["v", "Visited", vis.length], ["j", "Journey", Jn.length], ["not", "Not yet", not.length]], by = (a, b) => a.n.localeCompare(b.n);
-  const top = ask ? `<section class="box"><h2>🌍 ${plural(due, "card")} waiting for you</h2><div>These are Collector Cards, SmallBall.club's free cards. Want to start collecting?</div><div class="row"><button type="button" class="btn" data-yes>Yes, stamp my passport</button><a class="btn alt" href="../">What are the cards?</a></div></section>`
-    : due ? `<section class="box"><h2>🌍 ${plural(due, "new card")} for you</h2><div>Your clubs have been traveling.</div><div class="row"><button type="button" class="btn" data-take>Stamp my passport</button></div></section>`
-    : !W.length ? (!(O.on || []).includes("world") ? '<section class="box"><h2>Country cards are coming soon</h2><div>Your wins already count, so there\'s nothing you need to do.</div></section>' : (O.clubs || []).length ? '<section class="box"><h2>No stamps yet</h2><div>Win a BigLeague or ProLeague game and the other club\'s country is your first card. It takes about an hour to show up here.</div></section>' : '<section class="box"><h2>Add your clubs first</h2><div>Your passport reads the clubs in SB Alerts.</div><div class="row"><a class="btn" href="../../alerts/">Open SB Alerts</a></div></section>') : "";
+  const top = ask ? `<section class="box"><h2>🏅 ${plural(due, "card")} waiting for you</h2><div>You earned these. They're Collector Cards, SmallBall.club's free cards. Want to start collecting?</div><div class="row"><button type="button" class="btn" data-yes>Yes, give me my cards</button><a class="btn alt" href="../">What are the cards?</a></div></section>`
+    : due ? `<section class="box"><h2>🏅 ${plural(due, "new card")} for you</h2><div>You earned them, so they're yours to keep.</div><div class="row"><button type="button" class="btn" data-take>Get my cards</button></div></section>`
+    : !W.length && ((O.on || []).includes("world") || !(O.clubs || []).length) ? ((O.clubs || []).length ? '<section class="box"><h2>No stamps yet</h2><div>Win a BigLeague or ProLeague game and the other club\'s country is your first card. It takes about an hour to show up here.</div></section>' : '<section class="box"><h2>Add your clubs first</h2><div>Your passport reads the clubs in SB Alerts.</div><div class="row"><a class="btn" href="../../alerts/">Open SB Alerts</a></div></section>') : "";
   const grid = (A, miss) => `<div class="grid pp-grid">${A.map((c) => cd(c, miss)).join("")}</div>`, sect = (t, A, miss) => (A.length ? `<section><h2>${t}</h2>${grid(A, miss)}</section>` : "");
   const show = { w: beat, g: gold, v: vis, all: L, not }[filter] || [], fresh = L.concat(Jn).filter((c) => NEW.has(c.id)), rest = E.filter((c) => c.ek !== "world");
-  main.innerHTML = top + (said ? `<p class="err" role="status">${esc(said)}</p>` : "") + (W.length ? `<p class="pp-n"><b>${plural(beat.length, "country")}</b> beaten, <b>${gold.length}</b> gold, ${vis.length} visited</p>
+  const mom = WAYS.map((w) => sect(w.t, rest.filter((c) => c.ek === w.ek).sort((a, b) => String(b.took || b.aired || b.at).localeCompare(String(a.took || a.aired || a.at))))).join("");
+  main.innerHTML = top + mom + ((O.on || []).includes("film") ? wordBox() : "") + ways(WAYS.filter((w) => (O.on || []).includes(w.ek) && !rest.some((c) => c.ek === w.ek))) + (said ? `<p class="err" role="status">${esc(said)}</p>` : "") + (W.length ? `<p class="pp-n"><b>${plural(beat.length, "country")}</b> beaten, <b>${gold.length}</b> gold, ${vis.length} visited</p>
     <div class="chips" role="group" aria-label="Which cards">${F.map(([k, t, n]) => `<button type="button" class="chip" data-f="${k}" aria-pressed="${filter === k}">${t} (${n})</button>`).join("")}</div>` : fanIf()) +
-    (W.length ? (filter === "all" && fresh.length && fresh.length < W.length ? sect("✨ Just stamped", fresh) : "") + (filter === "all" || filter === "j" ? sect("🧳 Journey cards", Jn) : "") + CONT.concat("").map((t) => sect(t || "Elsewhere", show.filter((c) => (t ? c.ct === t : !CONT.includes(c.ct))).sort(by), filter === "not")).join("") + (filter !== "all" && filter !== "j" && !show.length ? "<p>None yet.</p>" : "") : "") + sect("🏅 Other cards you earned", rest) +
-    `<footer>One card per country, all your clubs together. Country cards come only from playing, never from packs, and they can't be traded. They take no room in your binder. <a href="../../challenges/">See the Around the World map</a>.</footer>`;
-  function fanIf() { return "<h2>What you can earn</h2>" + fan; }
+    (W.length ? (filter === "all" && fresh.length && fresh.length < W.length ? sect("✨ Just stamped", fresh) : "") + (filter === "all" || filter === "j" ? sect("🧳 Journey cards", Jn) : "") + CONT.concat("").map((t) => sect(t || "Elsewhere", show.filter((c) => (t ? c.ct === t : !CONT.includes(c.ct))).sort(by), filter === "not")).join("") + (filter !== "all" && filter !== "j" && !show.length ? "<p>None yet.</p>" : "") : "") +
+    `<footer>Earned cards never come in packs and can't be traded. They take no room in your binder. Country cards: one per country, all your clubs together. <a href="../../challenges/">See the Around the World map</a>.</footer>`;
+  function fanIf() { return `<h2>🌍 Country cards</h2><p class="hint">${(O.on || []).includes("world") ? "Beat a club from a country and its card is yours. Play there without a win and you get a plain visitor card." : "Coming soon: a card for every country your clubs have beaten. Your wins already count, so there's nothing you need to do."}</p>` + fan; }
   dress();
 }
-const dress = () => $$(".cd", main).forEach((e) => { RS.observe(e); SEE.observe(e); });
+let jumped = false;   // smallball.club/word lands on the card word box
+const dress = () => { if (ME && O && !jumped && location.hash === "#word" && $("#word")) { jumped = true; $("#word").scrollIntoView({ block: "center" }); $("#word input").focus({ preventScroll: true }); } dress1(); }, dress1 = () => $$(".cd", main).forEach((e) => { RS.observe(e); SEE.observe(e); });
 document.addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
   if (d.big) { const c = cards.get(d.big); let back = false; const show = () => { big.innerHTML = `<div class="bx">${back ? earnBack(c) : earnHtml(c)}</div><div class="row"><button type="button" class="btn" data-flip>${back ? "See the front" : "Turn it over"}</button><button type="button" class="btn alt" data-x>Close</button></div>`; smoothIn(big); $("[data-flip]", big).onclick = () => { back = !back; show(); $("[data-flip]", big).focus(); }; $("[data-x]", big).onclick = () => big.close(); }; show(); return big.showModal(); }
   if (d.f) { filter = d.f; draw(); const n = $(`[data-f="${d.f}"]`); if (n) n.focus({ preventScroll: true }); return; }
-  if ("take" in d || "yes" in d) { b.disabled = true; b.textContent = "Stamping…"; return read(1, "yes" in d); }
+  if ("take" in d || "yes" in d) { b.disabled = true; b.textContent = "Getting them…"; return read(1, "yes" in d); }
   if ("again" in d) { b.disabled = true; return read(); }
 });
 big.addEventListener("click", (e) => { if (e.target === big) big.close(); });
 document.addEventListener("submit", async (e) => {
+  if (e.target.id === "wordf") { e.preventDefault(); word = $("input", e.target).value.trim(); $("button", e.target).disabled = true; const o = await J(API + "/cards", { do: "filmword", word, email: ME.e, k: ME.k });
+    wbad = !o || !o.ok; wsaid = wbad ? (o && o.error) || OFF : o.had ? "You already used that card word." : "That's it! Your film card is waiting at the top of the page."; if (!wbad) word = ""; return read(); }
   if (e.target.id !== "sign") return; e.preventDefault(); const v = $("input", e.target).value.trim(); $("button", e.target).disabled = true;
   const o = await J(API + "/league/web", mail ? { city: "alerts:", do: "verify", email: mail, code: v } : { city: "alerts:", do: "login", email: v });
   if (!o || !o.ok || (mail && !o.k)) { said = (o && o.error) || (o ? "That didn't work." : OFF); bad = true; return draw(); }
@@ -119,7 +134,7 @@ Promise.all([J("../../challenges/map.json"), J("../../challenges/next.json")]).t
 read();
 </script>
 <script src="../../assets/sitebar.js?v=20261224f" defer></script>
-<script src="../bar.js?v=3" data-at="" defer></script>
+<script src="../bar.js?v=4" data-at="earned" defer></script>
 <script src="../seen.js?v=1" data-p="passport" defer></script>
 </body>
 </html>

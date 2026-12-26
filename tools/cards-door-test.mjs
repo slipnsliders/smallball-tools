@@ -41,7 +41,7 @@ async function run(name, opt) {
   const pic = async (f, full) => { if (OUT) { await p.waitForTimeout(900); await p.screenshot({ path: `${OUT}/${f}-${name}.png`, fullPage: !!full }); } }, URL0 = "https://smallball.club/cards/", side = () => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   await p.goto(URL0); await p.waitForSelector("#you form"); await p.waitForSelector("#just:not([hidden])"); await pic("door-new");
   const doors = await p.$$eval(".doors a.door:not([hidden]), .more-doors a", (L) => L.map((a) => a.getAttribute("href")));
-  ok(doors.length === 12, n + "12 doors while the party is on"); ok(!(await p.content()).includes('href="fixes/'), n + "no door to the admin page");
+  ok(doors.length === 13, n + "13 doors while the party is on"); ok(!(await p.content()).includes('href="fixes/'), n + "no door to the admin page");
   const gone = doors.filter((h) => { const u = new URL(h, URL0); return !fs.existsSync("docs" + u.pathname + "index.html"); }); ok(!gone.length, n + "every door leads to a page that exists " + gone);
   ok((await side()) <= 0, n + "nothing hangs off the side");
   ok(await p.locator("#justX a").count() === 4 && /Ann <b>X<\/b>/.test(await p.locator("#justX a").nth(1).textContent()), n + "4 newest pulls, names stay plain text");
@@ -50,13 +50,13 @@ async function run(name, opt) {
   await p.fill("#you input", "123456"); await p.click("#you .go"); await p.waitForSelector("#you ul"); const t = await p.textContent("#you");
   ok(/4 packs ready to rip/.test(t) && /1 trade offer/.test(t), n + "signed in: packs and offers waiting"); ok(await p.evaluate(() => JSON.parse(localStorage.getItem("sbx-alerts-me")).k) === "kk", n + "same sign-in as the other pages");
   ok(/3 cards/.test(await p.textContent("#d-binder")) && /5 up right now/.test(await p.textContent("#d-grab")) && /22 packs/.test(await p.textContent("#d-rips")), n + "numbers on the doors"); await pic("door-mine", 0);
-  ok(S.posts.every(([u, x]) => ["me", "login", "verify"].includes(x.do)), n + "it only ever looks: nothing is opened, redeemed or traded");
+  ok(S.posts.every(([u, x]) => ["me", "login", "verify"].includes(x.do) || (x.do === "earned" && !x.take)), n + "it only ever looks: nothing is opened, redeemed or traded");
   S.me = { ...base, xmas: { a: 1, b: 1 }, legends: { n: "x", set: 1 }, legSet: 1, drama: 1 }; S.offers = 0; await p.reload(); await p.waitForSelector("#you ul"); ok(/all caught up/.test(await p.textContent("#you")) && /Next Christmas pack at/.test(await p.textContent("#you")), n + "caught up, with the next pack's time");
   S.me = { ok: false, error: "Sign in again." }; await p.reload(); await p.waitForSelector("#you form"); ok(await p.evaluate(() => localStorage.getItem("sbx-alerts-me")) === "null", n + "an old sign-in asks again");
   // everything down: the doors still work
   await p.evaluate(() => localStorage.setItem("sbx-alerts-me", '{"e":"a@b.co","k":"kk"}')); S.down = true; await p.reload(); await p.waitForSelector("#you button"); ok(/couldn't check/.test(await p.textContent("#you")) && await p.isVisible('.doors a[href="open/#mine"]') && !(await p.isVisible("#just")), n + "feeds down: it says so and the doors stay");
   reset(); S.on = false; await p.evaluate(() => sessionStorage.clear()); await p.reload(); await p.waitForSelector("#you h2"); await p.waitForTimeout(500);
-  ok(await p.locator(".doors a.door:visible").count() === 5 && !/LIVE now/.test(await p.innerText("main")), n + "party over: party doors and words are gone"); await pic("door-after"); S.on = true;
+  ok(await p.locator(".doors a.door:visible").count() === 6 && !/LIVE now/.test(await p.innerText("main")), n + "party over: party doors and words are gone"); await pic("door-after"); S.on = true;
   // the bar on every card page, still there at the bottom of the page: My binder and Rip Dashboard always in reach
   const reach = (host) => p.evaluate((q) => { const r = document.querySelector(q).shadowRoot; return ["binder", "rips"].every((k) => { const a = r.querySelector(`[data-k=${k}]`), b = a.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2; return b.width > 40 && b.height >= 36 && b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight && document.elementFromPoint(x, y) === document.querySelector(q) && a.scrollWidth <= a.clientWidth + 1; }); }, host);
   for (const [path, at] of [["cards/open/?solo", "rip"], ["cards/trade/", "trade"], ["cards/gifts/", ""], ["rips/", "rips"], ["grab/", "grab"], ["cards/open/?solo&practice&s=0", "rip"], ["cards/", "home"], ["feedback/pack/", ""]]) {

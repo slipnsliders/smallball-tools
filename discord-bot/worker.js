@@ -2038,10 +2038,14 @@ async function wkPack(env, C) {
 // nn: 1 on a due card = no number yet. A kind with on: false gives nothing; what people already hold still shows.
 const EARN = {
   world: { on: false, due: worldDue },   // 🌍 a card per country (docs/challenges, scripts/challenges.mjs)
+  story: { on: true, due: storyDue },   // 📖 the club's approved story (storyRoute)
+  take: { on: true, due: takeDue },   // 🔥 a Hot Take read on the air (hotTakesRoute)
+  film: { on: true, due: filmDue },   // 🎬 a Long Story Small film, for its card word
+  king: { on: true, due: kingDue },   // 👑 every time a club took the Hill (docs/cards/kings.json, scripts/king-cards.mjs)
 };
 const EARN_MAX = 400;   // new or changed cards in one go
 async function earnDue(C) {
-  const E = C.B.earn || {}, out = [], plain = (c) => { const { at, up, no, nn, ...x } = c; return JSON.stringify(Object.keys(x).sort().map((k) => [k, x[k]])); };
+  const E = C.B.earn || {}, out = [], plain = (c) => { const { at, up, no, nn, ...x } = c; return JSON.stringify(Object.keys(x).sort().filter((k) => x[k] !== undefined).map((k) => [k, x[k]])); };
   for (const [ek, K] of Object.entries(EARN)) {
     if (!K.on) continue; let L = []; try { L = await K.due(C); } catch (e) { console.log('earned ' + ek + ': ' + (e && e.message)); C.missed = 1; }   // one kind's trouble never blocks the others
     for (const x of L) { const c = Object.assign({}, x, { kind: 'earn', ek }), had = E[c.id]; if (!had || plain(had) !== plain(c)) out.push(c); }
@@ -2060,6 +2064,54 @@ async function cardsEarned(env, C) {
   const no = {}; need.forEach((c, i) => { no[c.id] = r.nos[i]; });
   for (const { nn, ...c } of G) { const had = E[c.id], n = (had && had.no) || no[c.id]; E[c.id] = Object.assign(c, { at: had ? had.at : at }, had ? { up: at } : {}, n ? { no: n } : {}); }
   B.earn = E; await save(); return say({ got: G.map((c) => c.id), left: D.length - G.length });
+}
+// 🏅 Moment cards (Benton, Dec 26, 2026: "Every new feature and part of the club kit and Sbsn should be thought of how it can make more cards or
+// packs to earn", then "Yeah all those. Story card should update if they update"). Faces: docs/cards/moments-view.mjs.
+// story, take and king belong to a club's owner, and anyone can list any club in SB Alerts, so at most CARDS_HOMES sign-ins get each club's
+// (first come; cards/fixes/ → 🏠 Free packs per club opens it again). A card already held never needs the club again.
+async function earnClub(C, t) {
+  const M = C.ec = C.ec || {}; if (t in M) return M[t]; if (!C.env.CARDBOX) return false;
+  const r = await cardBox(C.env, 'nums', { do: 'claim', k: 'earn:' + t, b: C.id, max: CARDS_HOMES }); if (!r.ok && !r.full) throw new Error('no answer about the club'); return (M[t] = !!r.ok);
+}
+async function storyDue(C) {
+  const E = C.B.earn || {}, out = [], ids = [...new Set(C.clubs.concat(Object.keys(E).filter((k) => /^story:\d+$/.test(k)).map((k) => k.slice(6))))];
+  await Promise.all(ids.map(async (t) => {
+    const id = 'story:' + t, h = E[id], x = (JSON.parse((await C.kv.get(storyKey(t))) || 'null') || {}).live;
+    if (!x) { if (h && !h.gone) out.push({ id, n: h.n, c: t, club: h.club, k: h.k, gone: 1 }); return; }   // taken down: the words go off the card too
+    if (h ? h.k !== String(x.k || '') : !(await earnClub(C, t))) return;   // the club changed hands: the old owner's card keeps the old owner's story
+    const club = await earnName(t, h && h.club), c = { id, n: 'Our story: ' + club, c: t, club, k: String(x.k || '') }; for (const f of ['q', 'nm', 'we', 'by']) if (x[f]) c[f] = x[f]; out.push(c);
+  }));
+  return out;
+}
+// a club's name: from the site's own list, else the name the card already has
+async function earnName(t, was) { const L = await getJson('cards/packs/' + CARDS_SEASON + '/' + t + '.json'); return (L && L.club && L.club.n) || was || 'Club ' + t; }
+async function takeDue(C) {
+  const out = []; for (const r of JSON.parse((await C.kv.get('hottakes')) || '[]')) {
+    if (!r.aired || !r.club || !C.clubs.includes(String(r.club)) || !(await earnClub(C, String(r.club)))) continue;
+    const id = 'take:' + r.id, h = (C.B.earn || {})[id]; out.push(Object.assign({ id, n: 'Hot take', t: r.t, heat: r.heat, c: String(r.club), aired: h ? h.aired : r.aired }, r.credit && r.name ? { by: ownFirst(r.name) } : {}, r.reply ? { reply: r.reply } : {}));   // aired = the first time: a re-air changes nothing
+  }
+  return out;
+}
+async function kingDue(C) {
+  const K = await getJson('cards/kings.json'); if (!K || !K.kings) throw new Error('no kings file'); const E = C.B.earn || {}, out = [];
+  for (const k of K.kings) {
+    const id = 'king:' + k.c + ':' + k.at.replace(/\D/g, '').slice(0, 12); if (!E[id] && !(C.clubs.includes(k.c) && (await earnClub(C, k.c)))) continue;
+    out.push(Object.assign({ id, n: 'King of the Hill', c: k.c, club: k.n, took: k.at }, k.beat ? { beat: k.beat, sc: k.sc, g: k.g } : {}, k.end ? { end: k.end, d: k.d } : {}));   // changes once, when the reign ends
+  }
+  return out;
+}
+// 🎬 each film shows its card word on SBSN at the end (FILMS in the private kit's stream.js). Only a scrambled copy is kept here.
+// New film: SHA-256 of "film:<key>:<WORD>" (capitals, letters and numbers only), plus its entry in docs/cards/films.mjs.
+const FILM_WORDS = { dauntless: 'f058bf6a0f9309aa1a88993156656d7dc6d836f7a2af39e11aa70452407c025f' };
+async function filmDue({ B }) { return Object.keys(B.films || {}).map((f) => ({ id: 'film:' + f, n: 'Long Story Small', f })); }
+async function filmWord(env, req, { B, b, now, save, out }) {   // POST /cards { do: 'filmword', word }: then the card is waiting under do: 'earned'
+  const w = String(b.word || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 30); if (!w) return out({ ok: false, error: 'Type the card word first.' });
+  if (!(await clanLimit(env, req, 'filmword', 20))) return out({ ok: false, error: 'That\'s a lot of guesses. Try again in an hour.' });
+  for (const [f, h] of Object.entries(FILM_WORDS)) {
+    const x = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('film:' + f + ':' + w)))].map((v) => v.toString(16).padStart(2, '0')).join(''); if (x !== h) continue;
+    if ((B.films || {})[f]) return out({ ok: true, film: f, had: 1 }); B.films = Object.assign({}, B.films, { [f]: now }); await save(); return out({ ok: true, film: f });
+  }
+  return out({ ok: false, error: 'That isn\'t a card word. It\'s on the screen right after a Long Story Small film on SBSN.' });
 }
 // 🌍 Around the World cards (Benton, Dec 26, 2026: "special SmallBall cards for beating each country and to go with the race around the
 // world", "Need to win for stamp. You can get a non shiny bland visitor card for visiting"). One card per country per collector, all their
@@ -2376,7 +2428,8 @@ async function cardsRoute1(req, env, ctx, hold) {
   // 🎭 a game card from drama.json (cols id, day, drama, won, title, line, tags, season) for club c; nm = pack index by club
   const dramaCard = (x, ix, c, nm, extra) => Object.assign({ kind: 'leg', set: 'Drama Gift', no: 'DG-' + x[ix('id')], id: 'DG-' + x[ix('id')], n: x[ix('title')], line: x[ix('line')], tag: '🎭 Drama ' + x[ix('drama')], tags: String(x[ix('tags')] || '').split('|').filter(Boolean), img: '', when: x[ix('day')], rare: x[ix('drama')] >= 25 ? 'gold' : 'base', par: '', game: x[ix('id')], drama: x[ix('drama')], won: x[ix('won')], season: x[ix('season')], dg: 1, club: { t: +c, n: (nm[c] && nm[c][1]) || 'Your club', st: (nm[c] && nm[c][2]) || 0 }, at: new Date(now).toISOString() }, extra || {});
   if (/^(weekly|play)$/.test(String(b.do))) return wkPack(env, { kv, id, B, b, now, mine, take, mint, save, reg, out, view });   // 🗓 the weekly pack and the play pack
-  if (String(b.do) === 'earned') return cardsEarned(env, { kv, B, b, now, mine, save, out });   // 🏅 cards you earn, never in packs
+  if (String(b.do) === 'earned') return cardsEarned(env, { kv, id, B, b, now, mine, save, out });   // 🏅 cards you earn, never in packs
+  if (String(b.do) === 'filmword') return filmWord(env, req, { B, b, now, save, out });
   if (/^fb(claim|rip)$/.test(String(b.do))) return fbPack(env, { kv, id, B, b, now, mine, take, mint, save, reg, out, view });   // 📝 feedback mini packs
   if (String(b.do) === 'drama') {   // 🎭 Drama Gift (Benton, Dec 24: "Find a dramatic game from each owner and gift them a few drama cards?" → "Yes")
     // Your 3 wildest games across your clubs (docs/cards/drama.json, the Hill/Real Stats Drama score), wins first, a wrapped gift on
@@ -3439,7 +3492,7 @@ async function cardsFixRoute(req, env) {
   if (o.do === 'homefree') {   // 🏠 { key, do: 'homefree', club }: a club whose free packs went to other sign-ins can be used by 2 new ones (cardsHome)
     if (!(env.SHARED_SECRET && o.key === env.SHARED_SECRET)) { await clanLimit(env, req, 'cardfixadm', 20); return out({ error: 'Wrong admin key.' }, 403); }
     const t = String(o.club || '').replace(/\D/g, '').slice(0, 9); if (!t) return out({ error: 'Which club number?' }, 400); if (!env.CARDBOX) return out({ error: 'The new card storage isn\'t on.' }, 503);
-    const r = await cardBox(env, 'nums', { do: 'unclaim', k: 'home:' + t }); return out(r.ok ? { ok: true, club: t } : { error: 'No answer. Try again.' });
+    const r = await cardBox(env, 'nums', { do: 'unclaim', k: 'home:' + t }); if (r.ok) await cardBox(env, 'nums', { do: 'unclaim', k: 'earn:' + t }); return out(r.ok ? { ok: true, club: t } : { error: 'No answer. Try again.' });
   }
   if (o.do === 'stats') {   // 📊 admin dashboard numbers the card record can't give: binders (people signed in) and card page reach
     if (!(env.SHARED_SECRET && o.key === env.SHARED_SECRET)) { await clanLimit(env, req, 'cardfixadm', 20); return out({ error: 'Wrong admin key.' }, 403); }
