@@ -2940,7 +2940,7 @@ async function cardsTurnin1(env, kv, who, tin, at, retired, box) {
 // (never Christmas), each card stamped with the day it aired and a running On Air number (air: { at, n }). Golds count against
 // the weekly CARDS_WK_GOLD from Jan 2 (cardsGold), never a 1 of 1. The relay keeps the shelf, one claim per person per shelf,
 // and asks for a new pack only when the shelf has room. Off until the screen is ready (CARDS_ONAIR_ON).
-const CARDS_ONAIR_ON = false;
+const CARDS_ONAIR_ON = true;
 async function cardsGrabPack(env, kv, id, n, dog, chase, booth, air) {
   const ED = air ? 'onair' : 'xmas', kG = 'cards:' + (air ? 'air:' : 'grab:') + id, had = await kv.get(kG); if (had) return JSON.parse(had);
   const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296, shuf = (a) => a.map((x) => [rnd(), x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]), at = Date.now(), iso = new Date(at).toISOString();
