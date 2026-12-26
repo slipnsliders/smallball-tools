@@ -8,6 +8,7 @@ const SKIP = {   // not pages a visitor lands on
   "cards/party/index.html": "picture drawn over the SBSN stream",
   "cards/party/live/index.html": "frame inside the SBSN Companion",
   "cards/onair/index.html": "cards drawn over the SBSN stream",
+  "cards/ripbreak/index.html": "picture drawn over the SBSN stream",
   "club-kit/page-vote/index.html": "admin", "realstats/misses/index.html": "admin", "history/review/index.html": "admin",
   "hill/feedback/results/index.html": "admin", "cards/fixes/index.html": "admin",
 };

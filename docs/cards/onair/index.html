@@ -29,34 +29,36 @@
 <body>
 <div class="oa-w" id="w"></div>
 <script type="module">
-import { cardHtml, backHtml, fitBack, smoothIn, clubCol, SEASON, J } from "../card-view.mjs?v=17";
+import { cardHtml, backHtml, fitBack, smoothIn, clubCol, SEASON, J } from "../card-view.mjs?v=18";
 import { ripFeed, tradeFeed, kindOf, isBig } from "../party/feed.mjs?v=17";
-import { fromSet } from "../want.mjs?v=5";
+import { fromSet } from "../want.mjs?v=6";
+import { shelfFeed, airStamp } from "../shelf.mjs?v=1";
 const HOSTS = ["https://play.smallball.com"], W = document.getElementById("w"), inside = window.parent !== window, MIN = 60000;
 const say = (o) => { if (inside) for (const h of HOSTS) { try { window.parent.postMessage(Object.assign({ sbxOnAir: 1 }, o), h); } catch (_) {} } };
 // what has been on already: the same card stays off for two hours (this browser only; the page reloads with every game)
 const KEY = "sbx-onair-cards"; let seen = {}; try { seen = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (_) {}
 const id = (m) => [m.kind || "", m.id, m.mint || "", m.par || "", (m.club && m.club.t) || ""].join("|"), fresh = (m) => !(Date.now() - (seen[id(m)] || 0) < 120 * MIN);
 const mark = (m) => { seen[id(m)] = Date.now(); for (const k of Object.keys(seen)) if (Date.now() - seen[k] > 180 * MIN) delete seen[k]; try { localStorage.setItem(KEY, JSON.stringify(seen)); } catch (_) {} };
-let rips = null, trade = null, sets = [], clubs = { a: 0, h: 0 }, bat = null, turn = 0, up = null, started = Date.now();
+let rips = null, trade = null, shelf = null, sets = [], clubs = { a: 0, h: 0 }, bat = null, turn = 0, up = null, started = Date.now();
 const packs = new Map(), cols = {};
 const pack = (t) => { if (!t) return null; if (!packs.has(t)) { packs.set(t, null); J(new URL(`../packs/${SEASON}/${t}.json`, import.meta.url).href).then((p) => packs.set(t, p && Array.isArray(p.men) ? p : null)).catch(() => {}); } return packs.get(t); };
 const color = (t, k) => { if (t) Promise.resolve(clubCol(t)).then((c) => { cols[k] = (c && c.f1) || ""; }).catch(() => {}); };
-async function load() { const [r, t] = await Promise.all([ripFeed().catch(() => null), tradeFeed().catch(() => null)]); if (r) rips = r; if (t) trade = t; beat(); }
+async function load() { const [r, t, s] = await Promise.all([ripFeed().catch(() => null), tradeFeed().catch(() => null), shelfFeed()]); if (r) rips = r; shelf = s; if (t) trade = t; beat(); }
 J(new URL("../sets.json", import.meta.url).href).then((o) => { sets = ((o && o.sets) || []).filter((s) => /^(legends|lore|booth)$/.test(s.id)).flatMap((s) => s.cards.map((c) => fromSet(c, s))); }).catch(() => {});
 
 const flat = (s) => String(s || "").replace(/[^\p{L}\p{N}]/gu, "").toLowerCase(), stat = (v) => (v == null ? "" : v.toFixed(3).replace(/^0/, ""));
 const man = (p, m, title) => { const s = m.s || {}, line = s.avg != null && m.b && m.b.ab ? `${stat(s.avg)} this season` : p.club.n; return { m: Object.assign({}, m, { club: p.club, season: SEASON }), club: p.club, title, a: m.n, b: line, col: "blue", back: 1 }; };
 const why = (m) => { const k = kindOf(m); return k === "1 of 1" ? "1 of 1. Only one ever" : [m.n, k].filter(Boolean).join(", "); };
 const list = {
-  rip() { const now = rips ? rips.now || Date.now() : 0, x = rips && (rips.packs || []).find((p) => now - p.at < 60 * MIN && p.cards && p.cards[0] && fresh(p.cards[0])); return x ? { m: x.cards[0], title: "JUST RIPPED!", a: x.who, b: why(x.cards[0]), col: "red", cheer: isBig(x.cards[0]) } : null; },
+  rip() { const now = rips ? rips.now || Date.now() : 0, x = rips && (rips.packs || []).find((p) => now - p.at < 60 * MIN && p.cards && p.cards[0] && fresh(p.cards[0])); return x ? { m: x.cards[0], title: "JUST RIPPED", a: x.who, b: why(x.cards[0]), col: "red", cheer: isBig(x.cards[0]) } : null; },
   bat() { if (!bat) return null; const p = pack(bat.t), k = flat(bat.n), m = p && k && p.men.find((x) => flat(x.raw) === k || flat(x.n) === k); return m && fresh(Object.assign({ club: p.club }, m)) ? man(p, m, "AT THE PLATE") : null; },
   big() { const x = rips && (rips.big || []).find((y) => y.card && fresh(y.card)); return x ? { m: x.card, title: "BIG PULL", a: x.who, b: why(x.card), col: "pur", cheer: 1 } : null; },
   trade() { const x = trade && !trade.off && trade.up.find((y) => y.card && fresh(y.card)); return x ? { m: x.card, title: "UP FOR TRADE", a: x.who, b: "SmallBall.club/cards", col: "grn" } : null; },
+  shelf() { const x = shelf && !shelf.off && shelf.cards.find((y) => !y.got && fresh(y.card)); return x ? { m: x.card, title: "CLAIM IT FREE", a: "SmallBall.club/claim", b: airStamp(x.card), col: "grn" } : null; },   // 📺 an SBSN card waiting on the Rip Break shelf
   star() { for (const t of turn % 2 ? [clubs.a, clubs.h] : [clubs.h, clubs.a]) { const p = pack(t), m = p && p.men.filter((x) => x.s && x.s.ops != null && fresh(Object.assign({ club: p.club }, x))).sort((x, y) => y.s.ops - x.s.ops)[0]; if (m) return man(p, m, "IN THIS GAME"); } return null; },
   legend() { const L = sets.filter(fresh), m = L.length ? L[Math.floor(Math.random() * L.length)] : null; return m ? { m, title: /Booth/.test(m.set) ? "THE SBSN CAST" : "LEGENDS", a: m.n, b: m.when || m.tag || m.set, col: "gold" } : null; },
 };
-const ORDER = ["bat", "big", "bat", "trade", "star", "legend"];
+const ORDER = ["bat", "shelf", "big", "bat", "trade", "star", "legend"];
 function next(hot) { const r = list.rip(); if (r) return r; if (hot) { const b = list.big(); if (b) return b; } for (let i = 0; i < ORDER.length; i++) { const x = list[ORDER[turn++ % ORDER.length]](); if (x) return x; } return null; }
 const hot = () => !!(rips && (rips.big || []).some((x) => x.card && (x.card.par === "one" || x.card.one) && (rips.now || 0) - x.at < 10 * MIN && x.at > started && fresh(x.card)));   // pulled while we're on the air, never an old one
 function beat() { say({ t: "beat", have: rips || sets.length || pack(clubs.a) || pack(clubs.h) ? 1 : 0, ca: cols.a || "", ch: cols.h || "", big: hot() }); }

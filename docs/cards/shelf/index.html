@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped */</script>
+<title>📺 Claim an SBSN card · SmallBall.club</title>
+<meta name="description" content="Cards SBSN ripped on the air, free for SmallBall owners. Sign in with your email and tap the one you want.">
+<meta property="og:title" content="📺 Claim a card SBSN ripped on the air"><meta property="og:description" content="Free for SmallBall owners. Sign in with your email and tap the one you want.">
+<meta property="og:image" content="https://smallball.club/cards/teaser-poster.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%BA%3C/text%3E%3C/svg%3E">
+<!-- 📺 The Rip Break shelf (Benton, Dec 26, 2026: "Rip Break should rip packs that then sit in a claimable spot. Exclusives from SBSN.").
+     Short address: smallball.club/claim, which the Rip Break screen shows with a QR code. The list and the claims are the sbsn-live
+     relay's /shelf; the sign-in is the same one as SB Alerts and the card binder (localStorage "sbx-alerts-me"). Somebody new can tap a
+     card first: the pick is kept while they sign in. ?demo = six sample cards and a make-believe sign-in, nothing is sent. -->
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@500;600&family=Barlow:wght@400;600;700&family=Bungee&family=Space+Grotesk:wght@500;700&family=Archivo:wdth,wght@100..125,800..900&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../card-view.css?v=11">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0E1B33;color:#F4EBD9;font:17px/1.5 Barlow,system-ui,sans-serif;min-height:100vh}
+.sh a{color:#fde68a}.sh{max-width:900px;margin:0 auto;padding:0 0 48px}
+.sh-top{background:#C8102E;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sh h1{font:400 34px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:.04em;margin:0;color:#fff}
+.sh-n{font:600 18px/1.2 Oswald,sans-serif;white-space:nowrap}
+.sh-in{padding:16px}.sh-in>p{margin:0 0 14px}
+.sh-bx{background:#1a2850;border:1px solid rgba(244,235,217,.22);border-radius:10px;padding:16px;margin:0 0 18px}
+.sh-bx h2{font:400 26px/1.1 "Bebas Neue",Impact,sans-serif;letter-spacing:.03em;margin:0 0 6px;color:#fff}.sh-bx p{margin:0 0 10px}.sh-bx p:last-child{margin:0}
+.sh-ok{background:#0f6b3f}.sh-bad{color:#ffb4a8}
+.sh-f{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.sh-f input{flex:1 1 200px;min-height:50px;font:inherit;font-size:17px;padding:0 12px;border-radius:8px;border:1px solid #6f82ad;background:#0E1B33;color:#fff}
+.sh button{font:600 18px/1.2 Oswald,sans-serif;min-height:50px;padding:8px 18px;border-radius:8px;border:1px solid #6f82ad;background:#22355f;color:#fff;cursor:pointer}
+.sh button.go{background:#C8102E;border-color:#C8102E}.sh button:disabled{opacity:.6;cursor:default}.sh button.lk{background:none;border:0;padding:8px 0;color:#fde68a;text-decoration:underline;font:inherit}
+.sh button:focus-visible,.sh a:focus-visible,.sh input:focus-visible{outline:3px solid #fde68a;outline-offset:2px}
+.sh-hits{display:grid;gap:6px}.sh-hits button{text-align:left}
+.sh-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px 14px}
+.sh-c{text-align:center;display:flex;flex-direction:column;align-items:center}.sh-c b{display:block;font:600 16px/1.3 Oswald,sans-serif;margin:8px 0;color:#fff;overflow-wrap:anywhere;flex:1}.sh-c button{width:100%}
+.sh-cd{width:150px;height:215px;position:relative;overflow:hidden;border-radius:9px;cursor:pointer}.sh-cd>div{position:absolute;left:0;top:0;width:280px;height:402px;transform-origin:0 0;transform:scale(.5357)}
+.sh-c.pick .sh-cd{outline:4px solid #fde68a}.sh-c.gone .sh-cd{opacity:.35;cursor:default}.sh-w{font:600 17px/1.3 Oswald,sans-serif;color:#fde68a;min-height:50px;display:grid;place-items:center}
+@media (min-width:700px){.sh-g{grid-template-columns:repeat(3,1fr)}.sh-cd{width:220px;height:316px}.sh-cd>div{transform:scale(.7857)}}
+</style>
+</head>
+<body>
+<main class="sh">
+  <div class="sh-top"><h1>📺 Claim an SBSN card</h1><div class="sh-n" id="n"></div></div>
+  <div class="sh-in">
+    <p>SBSN rips packs on the air that you can't get anywhere else. The cards wait here until somebody claims them. They're free, the first tap gets the card, and you can claim one from each Rip Break.</p>
+    <div id="msg" role="status"></div><div id="sign"></div><div id="cards"></div>
+  </div>
+</main>
+<script type="module">
+import { cardHtml, smoothIn, esc, SEASON } from "../card-view.mjs?v=18";
+import { shelfFeed, shelfSend, sampleShelf, airWhat } from "../shelf.mjs?v=1";
+const $ = (i) => document.getElementById(i), DEMO = new URLSearchParams(location.search).has("demo"), LK = "sbx-alerts-me", SK = "sbsn-shelf";
+const LS = { get() { try { const o = JSON.parse(localStorage.getItem(LK) || "null"); return o && o.e && o.k ? { e: o.e, k: o.k } : null; } catch (_) { return null; } }, set(o) { try { o ? localStorage.setItem(LK, JSON.stringify(o)) : localStorage.removeItem(LK); } catch (_) {} } };
+// what somebody new has typed and picked so far: phones often reload a page while its owner looks up the code in their mail
+const kept = (() => { try { const o = JSON.parse(sessionStorage.getItem(SK) || "null"); return !DEMO && o && Date.now() - o.t < 25 * 60000 ? o : {}; } catch (_) { return {}; } })();
+let mail = kept.mail || "", stage = kept.stage || "mail", club = kept.club || "", want = kept.want || "";   // stage: mail → (club, for a new email) → code
+const save = () => { if (!DEMO) try { sessionStorage.setItem(SK, JSON.stringify({ mail, stage, club, want, t: Date.now() })); } catch (_) {} };
+let S = null, me = null, demoIn = false, busy = false, note = "", bad = false, IDX = [], failed = false;
+const who = () => (DEMO ? (demoIn ? {} : null) : LS.get()), clubs = () => (me && me.mine) || [], ready = () => !!who() && !!me && clubs().length > 0, tell = (t, b = true) => { note = t; bad = b; };
+const web = (b) => fetch("https://smallball-bot.bamafan425.workers.dev/league/web", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ city: "alerts:" }, b)) }).then((r) => r.json()).catch(() => ({ ok: false, error: "Couldn't reach SmallBall.club just now. Try again." }));
+const call = async (b) => { if (!DEMO) return web(b); if (b.do === "login") return { ok: false, error: "No alerts use that email yet." }; if (b.do === "start") club = b.club; return { ok: true, email: "you@example.com", k: "demo" }; };
+const ask = async (b) => {
+  if (DEMO) { const x = S.cards.find((y) => String(y.card.mint) === String(b.m)); if (b.do === "tap") { x.got = { who: "You", at: Date.now() }; return (me = { ok: true, mine: [club || 8897], used: true, card: x.card }); } return { ok: true, mine: [club || 8897], used: false, card: null }; }
+  const m = who(); if (!m) return null; const o = await shelfSend(Object.assign({}, m, b)); if (o && o.out) { LS.set(null); me = null; tell("Please sign in again."); } return o;
+};
+const nm = (t) => { const x = IDX.find((y) => String(y[0]) === String(t)); return x ? x[1] : "club #" + t; };
+
+const put = (el, html) => { if (el._h === html) return false; el._h = html; el.innerHTML = html; return true; };
+function draw() {
+  const L = (S && S.cards) || [], m = who(), rd = ready(), mine = me && me.card, left = L.filter((x) => !x.got).length, dis = busy ? "disabled" : "", pick = want && L.find((x) => String(x.card.mint) === String(want) && !x.got);
+  $("n").textContent = S && L.length ? (left ? `${left} card${left === 1 ? "" : "s"} left` : "All claimed") : "";
+  put($("msg"), mine ? `<div class="sh-bx sh-ok"><h2>It's yours!</h2><p><b>${esc(airWhat(mine))}</b> ${me.way ? "is on its way to your binder." : "is in your binder."} You can claim another one after the next Rip Break.</p><p><a href="../open/#mine">See it in my binder</a></p></div>`
+    : rd && me.used ? '<div class="sh-bx"><p>You already claimed a card from this shelf. You can claim again after the next Rip Break.</p></div>'
+    : rd ? `<div class="sh-bx sh-ok"><p>You're signed in as <b>${esc(nm(clubs()[0]))}</b>. ${left ? "Tap the card you want." : "You're ready for the next Rip Break."}</p></div>` : "");
+  const no = note ? `<p class="${bad ? "sh-bad" : ""}" role="status">${esc(note)}</p>` : "", wish = pick ? `<p>You picked <b>${esc(airWhat(pick.card))}</b>. Finish signing in and it's yours, if nobody beats you to it.</p>` : "";
+  const find = '<div class="sh-f"><input id="clubq" type="search" autocomplete="off" placeholder="Your club\'s name or ID" aria-label="Your club\'s name or ID"></div><div class="sh-hits" id="hits"></div>';
+  const fine = '<p>This also turns on free SmallBall.club match emails for your club. Turn them off any time at <a href="../../alerts/">SmallBall.club/alerts</a>.</p>';
+  const foc = document.activeElement && document.activeElement.id, vals = [...$("sign").querySelectorAll("input")].map((e) => [e.id, e.value]);
+  if (put($("sign"), rd ? (note ? `<div class="sh-bx">${no}</div>` : "") : m && !me ? (note ? `<div class="sh-bx">${no}<button type="button" data-a="again">Try again</button></div>` : "") : m ? `<div class="sh-bx"><h2>Which club is yours?</h2>${wish}<p>You're signed in. Pick your club once and you're ready.</p>${find}${fine}${no}</div>`
+    : stage === "code" ? `<div class="sh-bx"><h2>Type the code from your email</h2>${wish}<p>We sent a 6-digit code to <b>${esc(mail)}</b>. It can take a minute, and it may be in your spam folder.</p><div class="sh-f"><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" aria-label="6-digit code"><button type="button" class="go" data-a="code" ${dis}>Sign in</button></div>${no}<button type="button" class="lk" data-a="back">Use a different email or get a new code</button></div>`
+    : stage === "club" ? `<div class="sh-bx"><h2>Which club is yours?</h2>${wish}<p>You're new here, welcome! Cards go into a binder for SmallBall owners, so tell us your club once.</p>${find}${fine}${no}<button type="button" class="lk" data-a="back">Use a different email</button></div>`
+    : `<div class="sh-bx"><h2>Sign in to claim</h2>${wish}<p>No password needed. We email you a code. It's the same sign-in as SB Alerts and your card binder.</p><div class="sh-f"><input id="mail" type="email" autocomplete="email" placeholder="Your email" aria-label="Your email"><button type="button" class="go" data-a="mail" ${dis}>${busy ? "Sending…" : "Email me a code"}</button></div>${no}</div>`)) {
+    for (const [i, v] of vals) if ($(i) && i !== "code") $(i).value = v; if ($("mail") && !$("mail").value) $("mail").value = mail; if (foc && $(foc) && $("sign").contains($(foc))) $(foc).focus(); hits();
+  }
+  const can = (x) => !x.got && !(rd && me.used) && !busy;
+  if (put($("cards"), !S ? (failed ? '<div class="sh-bx"><p>Couldn\'t load the shelf just now. It tries again by itself in a few seconds.</p></div>' : "<p>Loading the cards…</p>")
+    : !L.length ? `<div class="sh-bx"><h2>${S.soon ? "New cards in a minute" : "The shelf is empty"}</h2><p>${S.soon ? "SBSN is ripping a pack on the air right now. The cards land here as soon as they've been shown." : "The next cards land here after the next Rip Break on SBSN."} <a href="../../sbsn/">Watch SBSN</a></p></div>`
+    : `<div class="sh-g">${L.map((x) => { const t = esc(airWhat(x.card)), k = esc(x.card.mint), my = mine && String(mine.mint) === String(x.card.mint); return `<div class="sh-c ${x.got ? (my ? "" : "gone") : String(want) === String(x.card.mint) ? "pick" : ""}"><div class="sh-cd" ${can(x) ? `data-m="${k}"` : ""}><div>${cardHtml(x.card, x.card.club || { t: 0, n: "SmallBall", st: 0 }).replace(/<(\/?)a\b[^>]*>/g, "<$1span>")}</div></div><b>${t}</b>${x.got ? `<div class="sh-w">${my ? "Yours!" : "Claimed by " + esc(x.got.who)}</div>` : rd && me.used ? "" : `<button type="button" class="${rd ? "go" : ""}" data-m="${k}" aria-label="Claim ${t}" ${dis}>Claim it</button>`}</div>`; }).join("")}</div>`)) smoothIn($("cards"));
+}
+function hits() {
+  const e = $("hits"), i = $("clubq"); if (!e || !i) return; const t = i.value.trim().toLowerCase().replace(/^#/, ""), L = t ? IDX.filter((x) => String(x[0]) === t || x[1].toLowerCase().includes(t)).slice(0, 6) : [];
+  e.innerHTML = L.map((x) => `<button type="button" data-c="${x[0]}">${esc(x[1])} #${x[0]}</button>`).join("") + (/^\d{3,8}$/.test(t) && !L.some((x) => String(x[0]) === t) ? `<button type="button" data-c="${t}">Use club #${t}</button>` : t.length > 2 && !L.length ? "<p>No club with that name has played this season. Type its ID instead: the number on its SmallBall club page.</p>" : "");
+}
+const work = async (f) => { if (busy) return; busy = true; note = ""; draw(); try { await f(); } catch (_) { tell("That didn't work. Try again."); } finally { busy = false; save(); draw(); } };
+const oops = (o) => tell((o && o.error) || "That didn't work. Try again.");
+const sendCode = async () => { const o = await call(club ? { do: "start", email: mail, club } : { do: "login", email: mail }); if (o.ok) stage = "code"; else if (/no alerts use that email/i.test(o.error || "")) stage = "club"; else oops(o); };
+const tap = async (m) => { want = ""; const o = await ask({ do: "tap", m }); if (o && o.ok) me = o; else if (!note) oops(o); await feed(); };
+async function mine() { if (!who()) return; const o = await ask({ do: "me" }); if (o && o.ok) { me = o; if (want && ready()) { if (me.used) want = ""; else await tap(want); } } else if (o && !o.out) oops(o); }
+async function feed() { if (DEMO) { S = S || await sampleShelf(); return; } const o = await shelfFeed(); failed = !o; if (o) { if (S && o.no !== S.no && me) me = null; S = o; } }
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-a],[data-c],[data-m]"); if (!b || busy) return; const d = b.dataset;
+  if (d.m) { if (ready()) return work(() => tap(d.m)); want = d.m; save(); draw(); $("sign").scrollIntoView({ behavior: "smooth", block: "center" }); const i = $("sign").querySelector("input"); if (i) i.focus({ preventScroll: true }); return; }
+  if (d.c) { club = d.c; if (!who()) return work(sendCode); return work(async () => { const m = who(), o = await call({ do: "prefs", email: m.e, k: m.k, club, emailOn: true }); if (o.ok) { club = ""; await mine(); } else oops(o); }); }
+  if (d.a === "again") return work(mine);
+  if (d.a === "back") { stage = "mail"; club = ""; note = ""; save(); return draw(); }
+  if (d.a === "mail") { mail = $("mail").value.trim(); club = ""; if (!mail) { tell("Type your email first."); return draw(); } return work(sendCode); }
+  if (d.a === "code") { const n = $("code").value.trim(); if (!n) { tell("Type the 6-digit code from the email."); return draw(); } return work(async () => { const o = await call({ do: "verify", email: mail, code: n }); if (!o.ok || !o.k) return oops(o); if (DEMO) demoIn = true; else LS.set({ e: o.email, k: o.k }); stage = "mail"; if (!DEMO) club = ""; await mine(); }); }
+});
+document.addEventListener("input", (e) => { if (e.target.id === "clubq") hits(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.tagName === "INPUT") { const b = $("sign").querySelector(".go,[data-c]"); if (b) { e.preventDefault(); b.click(); } } });
+fetch(new URL(`../packs/${SEASON}/index.json`, import.meta.url)).then((r) => r.json()).then((o) => { IDX = o.c || []; draw(); hits(); }).catch(() => {});
+draw();
+for (;;) { if (!document.hidden || !S) { if (!busy) { await feed(); if (who() && !me && !note) await mine(); draw(); } } await new Promise((r) => setTimeout(r, S && (S.soon || S.cards.some((x) => !x.got)) ? 5000 : 15000)); }
+</script>
+<script src="../../assets/sitebar.js?v=20261224f" defer></script>
+<script src="../bar.js?v=3" data-at="shelf" defer></script>
+<script src="../seen.js?v=1" data-p="shelf" defer></script>
+</body>
+</html>
