@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎄 The Christmas Rip Party banner is down from the top of the website. Free Christmas packs can still be opened through New Year's Day at smallball.club/cards/open/.
 - 🧹 **Tidy Spots**: a page behind a private link where a player with a good eye sends before and after pictures of things that could look better, and sees what got approved and fixed. Slip answers them in the feedback log (staff page).
 - 🌍 smallball.club/challenges/ links to your passport, where country cards are waiting.
 - 🌍 **A Collector Card for every country you beat** (smallball.club/cards/passport/): beat a club from a country and you earn its stamped, shiny card. A gold stamp makes it gold. Play there without a win and you get a plain visitor card until you do win. Journey cards mark 5, 10, 25 countries and up. Every win you already have counts.
