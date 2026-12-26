@@ -211,10 +211,8 @@ if (xmasOpen) {
 }
 // 🎅🏟 Lefty Santa + Stadium: redeem with Double it, regift, and the old Santa route still works
 { const B = JSON.parse(store["cards:" + id]); B.lefty = { no: 2, at: Date.now() }; B.park = { no: 4, at: Date.now() }; store["cards:" + id] = JSON.stringify(B); }
-{ const a = await go({ do: "giftredeem", email: "x", k: "good", g: "lefty", to: "33472" });
-  ok(!a.ok, "Lefty Santa needs a skill");
-  const b = await go({ do: "giftredeem", email: "x", k: "good", g: "lefty", to: "33472", skill: "Pitching", dbl: 1 });
-  ok(b.ok && b.lefty.red.skill === "Pitching" && b.lefty.red.dbl === 1, "Lefty Santa redeemed, doubled");
+{ const b = await go({ do: "giftredeem", email: "x", k: "good", g: "lefty", to: "33472", dbl: 1 });
+  ok(b.ok && !b.lefty.red.skill && b.lefty.red.to === "33472" && b.lefty.red.dbl === 1, "Lefty Santa (a Lefty ticket, no skill) redeemed, doubled");
   const c = await go({ do: "giftredeem", email: "x", k: "good", g: "park", regift: "random" });
   ok(c.ok && c.park.red.regift === "random" && !(await go({ do: "giftredeem", email: "x", k: "good", g: "park", to: "33472" })).ok, "Stadium regifted to a random owner, once");
   ok(!(await go({ do: "giftredeem", email: "x", k: "good", g: "nope", to: "33472" })).ok, "unknown prize refused");

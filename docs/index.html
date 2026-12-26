@@ -52,6 +52,8 @@
 <nav class="menu" aria-label="Main"><a href="play/">Play</a><a href="live/">Watch</a><a href="stats/">Stats</a><a href="forums/">Community</a><a class="kit" href="club-kit/">Club Kit</a><a class="sb" href="https://play.smallball.com/" aria-label="Play SmallBall at play.smallball.com"><span class="sm">Small</span><span class="bl">Ball</span></a></nav></header></div>
 <div class="wrap"><div class="rot" id="rot" hidden role="region" aria-label="News"><div class="rot-s" id="rot-s"></div><span class="rot-d" id="rot-d" aria-hidden="true"></span><button type="button" class="rot-x" id="rot-x" aria-label="Hide for 3 days">×</button></div></div>
 
+<div class="wrap" id="ctl" hidden><style>#ctl a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin:12px 0;padding:0 18px;border:2px solid #f2b705;border-radius:12px;background:#071026;color:#f6f0e0;font-weight:700;text-decoration:none}#ctl a:hover{background:#12224a}</style><a href="control/"><span>🎛 Control room</span><span id="ctl-n"></span></a></div>
+<script>try { if (localStorage.getItem('sbctl')) { document.getElementById('ctl').hidden = false; var ctlN = Number(localStorage.getItem('sbctl-n')) || 0; document.getElementById('ctl-n').textContent = (ctlN ? ctlN + ' need you ' : 'Open ') + '›'; } } catch (e) { }   // 🎛 only in a browser signed in to control/ (Benton's)</script>
 <main>
 <section class="hero"><div class="wrap hero-g">
 <div>

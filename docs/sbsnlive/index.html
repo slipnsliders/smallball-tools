@@ -263,6 +263,7 @@
   .ser .sr { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; } .ser .sr b { overflow-wrap: anywhere; } .ser .sr span { font-size: 22px; font-weight: 700; }
   .ser small, .chin small, .chin > b { display: block; } .ser small, .chin small { color: var(--mut); font-size: 13px; } .chin { background: #2a2410; border: 1px solid #e2b340; border-radius: 10px; padding: 8px 10px; margin-top: 8px; }
   .rql button { flex: none; min-width: 74px; padding: 6px 8px; line-height: 1.1; } .rql button small { display: block; font-size: 11px; color: var(--mut); }
+  .gdl { list-style: none; margin: 4px 0; padding: 0; } .gdl li { display: flex; gap: 12px; padding: 6px 0; } .gdl b { flex: 0 0 112px; color: var(--amber); } .gdl span { min-width: 0; } .gdl small { display: block; color: var(--mut); }
   .upq { margin: 4px 0 0; padding-left: 1.4em; } .upq li { padding: 3px 0; } .upq small { color: var(--mut); }
   .lb { list-style: none; margin: 0; padding: 0; } .lb li.me { background: #1d3358; border-radius: 8px; padding-left: 6px; }
   .lb li { display: flex; gap: 8px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); }
@@ -810,7 +811,7 @@
     if (!liveOn()) return `<section><h2>📺 The game</h2><div class="empty">${LIVE.at ? "The live score shows here while SBSN is on the air." : "Looking for the live score…"}</div><p class="note">The score, box score and open bets come straight from the broadcast, drawn big enough to read on a phone.</p></section>${reqHtml()}`;
     const S = LIVE.s, g = S.game;
     const cardNote = S.card === "brb" ? "☕ Be right back" : S.card === "soon" ? "⏳ Starting soon" : S.card === "recap" ? "🎬 Recap on the air" : "";
-    if (!g) return `<section><h2>📺 ${esc(S.title || "SBSN")}</h2><div class="empty">${cardNote || "Between games. The next one is coming up."}</div></section>${reqHtml()}${topHtml()}`;
+    if (!g) return `<section><h2>📺 ${esc(S.title || "SBSN")}</h2><div class="empty">${cardNote || "Between games. The next one is coming up."}</div></section>${guideHtml()}${reqHtml()}${topHtml()}`;
     const n = Math.max(9, (g.a && g.a.line.length) || 0, (g.h && g.h.line.length) || 0), cols = Array.from({ length: n }, (_, i) => i + 1);
     const row = (nm, x) => `<tr><th>${esc(nm)}</th>${cols.map((i) => `<td>${x && x.line[i - 1] != null ? x.line[i - 1] : ""}</td>`).join("")}<td class="t">${x ? x.r : ""}</td><td class="t">${x ? x.h : ""}</td><td class="t">${x ? x.e : ""}</td></tr>`;
     const bat = (nm, x) => x && (x.p || []).length ? `<h3>${esc(nm)}</h3><table class="box"><tr><th></th><th>AB</th><th>H</th><th>HR</th><th>RBI</th><th>BB</th><th>K</th></tr>${x.p.map((p) => `<tr><th>${esc(p.n)}</th><td>${p.ab}</td><td>${p.h}</td><td>${p.hr}</td><td>${p.rbi}</td><td>${p.bb}</td><td>${p.k}</td></tr>`).join("")}</table>` : "";
@@ -821,7 +822,14 @@
       ${voteHtml() ? `<section>${voteHtml()}</section>` : ""}
       ${g.a || g.h ? `<section><h2>Line score</h2><div class="scroll"><table class="ls"><tr><th></th>${cols.map((i) => `<td>${i}</td>`).join("")}<td class="t">R</td><td class="t">H</td><td class="t">E</td></tr>${row(g.away, g.a)}${row(g.home, g.h)}</table></div></section>` : ""}
       ${liveCards()}
-      ${g.a || g.h ? `<section><h2>Box score</h2>${bat(g.away, g.a)}${bat(g.home, g.h)}</section>` : ""}${reqHtml()}${topHtml()}`;
+      ${g.a || g.h ? `<section><h2>Box score</h2>${bat(g.away, g.a)}${bat(g.home, g.h)}</section>` : ""}${guideHtml()}${reqHtml()}${topHtml()}`;
+  }
+  // 📅 Today on SBSN: the channel's program guide, sent with the live snapshot (s.guide) only while the guide is switched on.
+  let GDET = false; const gTime = (t, tz) => new Date(t).toLocaleTimeString("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" }).replace(":00", "");
+  function guideHtml() {
+    const G = liveOn() && LIVE.s.guide, L = G && Array.isArray(G.next) ? G.next.filter((x) => x && Number(x.t) > Date.now() - 60000) : []; if (!G || !G.now || !L.length) return "";
+    const row = (x) => { const et = gTime(Number(x.t), "America/New_York"), me = gTime(Number(x.t)); return `<li><b>${esc(et)} ET</b><span>${esc(x.n)}${x.d ? `<small>${esc(x.d)}</small>` : ""}${me !== et ? `<small>${esc(me)} your time</small>` : ""}</span></li>`; };
+    return `<section id="today"><h2>📅 Today on SBSN</h2><p class="note" style="margin-top:0">On now: <b>${esc(G.now.n)}</b>${G.now.d ? ". " + esc(G.now.d) : ""}</p><ul class="gdl">${L.slice(0, 4).map(row).join("")}</ul>${L.length > 4 ? `<details id="gddet"${GDET ? " open" : ""}><summary>The rest of the day</summary><ul class="gdl">${L.slice(4).map(row).join("")}</ul></details>` : ""}<p class="note">Shows start at the first break after their time.</p></section>`;
   }
   function topHtml() {   // 🏆 Dinger leaders: 📅 Today (won since midnight ET) or 🏆 All-time (balances)
     const B = liveOn() && LIVE.s.bets; if (!B) return "";
@@ -1477,7 +1485,7 @@
     else if (t.dataset && t.dataset.rchk) send(t.dataset.rchk + " " + (t.checked ? 1 : 0));
     else if (t.dataset && t.dataset.rsel) send(t.dataset.rsel + " " + String(t.value).replace(/\s+/g, "_"));
   });
-  APP.addEventListener("toggle", (e) => { if (e.target.id === "mrdet") RDET = e.target.open; }, true);
+  APP.addEventListener("toggle", (e) => { if (e.target.id === "mrdet") RDET = e.target.open; if (e.target.id === "gddet") GDET = e.target.open; }, true);
   APP.addEventListener("click", onClick); APP.addEventListener("input", onInput); APP.addEventListener("submit", onSubmit); APP.addEventListener("keydown", onKey);
   document.getElementById("stage").addEventListener("click", onClick); document.getElementById("popped").addEventListener("click", onClick);
 

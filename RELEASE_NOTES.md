@@ -2,20 +2,41 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.388.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.388.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.388.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.388.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.390.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.390.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.390.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.390.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.51 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.56 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.72 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- ➕ **Tournament Central 4.55: the commish can put your club in for you.** If signing up isn't working for you, ask, and your club goes in with the same checks as a normal sign-up.
+- ➕ **Tournament Central 4.58: the commish can put your club in for you.** If signing up isn't working for you, ask, and your club goes in with the same checks as a normal sign-up.
+- 🎛 **Control room** (Slip's own page, admin key): one sorted to-do list of prizes to send, decisions and people waiting, trends and a panel per system, with the payout manager and other admin pages opening inside it.
+- 🔔 **SB Alerts shows your day at a glance**: Due Up lists the next games in each group with the time left and ▶ Play, no tap needed. The red numbers now count games to start now, and add up to Due Up. On iPhone, the top no longer hides under the clock and the gap under Open SmallBall is closed.
+- 📲 **Lockout League and CFB Playoff alerts on your phone** (Tournament Central 4.57): tick 📲 beside each one in SB Alerts → 🔔 Alerts. The league sends the day's games at 10 AM Eastern, a last call when your club hasn't played, finals and series results. The CFB Playoff sends one when your game's window opens. Email, phone or both.
+
+## December 25, 2026 (Club Kit 1.390.0: clearer Deluxe Trainer scoreboards)
+- 📋 **Clearer scoreboards.** Pitch, Throw, Power, Contact and Skill are bigger and plainer: who is up, his last ball, his average and best, or his hits and streak. No more flashing.
+- ⚾ **Only ball trails on the diamond.** Power red, Contact yellow, Skill green. The circles and labels are gone. Contact and Skill balls stay closer to the infield, with trails that are easier to see.
+- 🧹 **A cleaner right side.** The man card and ball selectors, then the coach. Training now and Station bests are the 🏋️ Now and 🏆 Bests tabs on the top scoreboard.
+
+## December 25, 2026 (Club Kit 1.389.0: 🔒 lock skills at any number)
+- 🔒 **Lock skill at any number** (Club Kit 1.389.0, Slip: “pick exact number… slider that starts 5 points above their current skill level. Easy selector for 100… lock all skills to send home at 100”): slider + −1/+1 + one-tap 100 in the lock picker; 🔒 All his skills at 100 → rest; 👥 Whole club at 100.
+- 🎅 **Lefty Santa is a real Lefty ticket** (it said Quick Train by mistake): no skill to pick when you redeem it.
+
+## December 25, 2026 (Club Kit 1.388.1: ⏩ speed buttons fixed)
+- ⏩ **Every speed button in the game player does its job again** (Club Kit 1.388.1). Watching a live game from the start, the speeds used to lock at 1× once the game finished airing. On slower computers 4×, 5× and 8× all came out the same; now 8× is 8×. At the live moment the kit tells you, under the game, why nothing speeds up. A faster speed on a finished game skips the 10-second first pitch wait. And the lit button is always the speed you are getting.
+- 📅 **SBSN Companion:** when SBSN runs on its new program guide, the Game tab lists today's shows and when they start, Eastern first. The guide isn't on yet, so nothing shows until then.
+- 🎅 **Christmas Santa links**: Slip can send a Santa Small card by link (smallball.club/cards/santa/). Anyone can open it, with or without the Club Kit, and claim the real Quick Train ticket once with their club number.
+- 🎄 The Season of Giving page now reads right after the Christmas collection closed. Tickets sent now show in the Prize Vault record.
+- 🔔 **SB Alerts is easier to read** (https://smallball.club/alerts/): ⚡ Due Up is now one short list, one line for each thing that wants you, with the time left and ▶ Play. Tap a line, or one of the new icons at the top, to open that part. ⛰️ The Hill has its own section, like the Lockout League and Pro League. Every switch is on a second tab, 🔔 Alerts.
+- ⚡ **QuickDraw QuickTrain in SB Alerts**: see which of your clubs has the most TP to spend and open QuickDraw in one tap. Tickets are still picked and confirmed in the Club Kit.
+- 📧 **Every email in one place**: Lockout League and CFB Playoff emails can now be turned on or off in SB Alerts too (Tournament Central 4.56), and Turn off all emails covers them. The link in a league email goes straight to those switches if you have SB Alerts.
 - 🎆 Fireworks and a party popper for the big moments in the Derby, and a pirate ship, a dinosaur, a waterfall and palms around the mini putt holes.
 - 🎅 **More Santa Smalls on the way**: if you'd opened a Christmas pack by Christmas morning, each pack you still have now has a 1 in 5 shot at a Santa Small (a real Quick Train ticket). Still 10 in all, one per person.
 

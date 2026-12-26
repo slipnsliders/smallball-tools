@@ -1,7 +1,7 @@
 // 🃏 The Rip Party's data, shared by the SBSN party board (cards/party/), the Just Ripped side window and the 🃏 Party tab in
 // the SBSN Live Companion: finished packs from the sbsn-live relay (/rips) and trades from the trade forum (/trade).
 // demo = made-up packs from real clubs' cards, for rehearsals; nothing is sent or saved.
-import { RANK, PRETTY } from "../card-view.mjs?v=16";
+import { RANK, PRETTY } from "../card-view.mjs?v=17";
 export const RELAY = "https://sbsn-live.bamafan425.workers.dev";
 export const PARTY = { open: Infinity, end: Date.parse("2027-01-02T05:00:00Z") };   // open = when Slip pressed ▶ Start (cards/fixes/), Infinity until then; the Christmas Edition ends after New Year's Day
 const get = (u, ms = 8000) => fetch(u, { signal: AbortSignal.timeout(ms) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);

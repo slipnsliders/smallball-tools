@@ -100,8 +100,12 @@
   // ms per real ms. Shown only while the game's live window is open (checked every 30 s with the page's own, untouched
   // fetch). The kit's wings copy it. In the live view, ⏮ From the start opens it as a replay you can speed up.
   const goLive = () => { spotSet(null); location.assign("/training?watch=" + GID); };
-  let liveAt = null;   // { clk: game ms of the live point, t: when it was read }
-  const liveNow = () => liveAt && Math.round(liveAt.clk + (Date.now() - liveAt.t) * 1.6);
+  let liveAt = null;   // { clk: game ms of the live point, t: when it was read }; set = show ⏩ Live and ⏮ From the start
+  // How far the game may be played right now: Infinity = it has all aired, null = the game's details aren't read yet.
+  // (Dec 25 audit: SmallBall keeps body data-live="1" until the page is reloaded, so a game you were behind on locked at
+  // 1× for good once its live window ended, and one failed read of the details locked every speed too.)
+  const livePt = () => (!META || !META.fin ? null : META.lu <= Date.now() ? Infinity : Math.max(0, (Date.now() - META.fin - META.pre) * 1.6));
+  const liveNow = () => { const p = livePt(); return p === null || p === Infinity ? null : Math.round(p); };
   const paintLive = () => {
     for (const four of document.querySelectorAll('#sc-speed [data-speed="4"], #stage-ctl [data-speed="4"]')) {
       let row = four.parentElement; if (!row) continue;
@@ -144,7 +148,7 @@
     if (!document.getElementById("sbws-css")) { const st = document.createElement("style"); st.id = "sbws-css"; st.textContent = "#stage-ctl .sbws-grp .sbws-note{color:#fff;font:600 10px/1 var(--f-body,sans-serif);padding:5px 4px 5px 8px;white-space:nowrap;align-self:center}#stage-ctl .sbws-grp button{white-space:nowrap}"; (document.head || document.documentElement).appendChild(st); }
   };
   const T0 = Date.now();
-  let liveTimer = 0;
+  let liveTimer = 0, misses = 0;
   const liveCheck = async () => {
     try {
       const g = await (await realFetch("/games/" + GID, { credentials: "same-origin", cache: "no-store" })).json();
@@ -155,6 +159,7 @@
     } catch (_) {}
     paintLive();
     clearTimeout(liveTimer); if (liveAt) liveTimer = setTimeout(liveCheck, 30000);
+    else if (!META && ++misses < 40) liveTimer = setTimeout(liveCheck, Math.min(30000, 3000 * misses));   // couldn't read it: try again
   };
   if (LATE) setTimeout(liveCheck, 300); else window.addEventListener("load", () => setTimeout(liveCheck, 1500));
   if (RESUMED) setTimeout(paintLive, 21000);   // 📍 Your spot tucks away after 20 s
@@ -196,7 +201,7 @@
           const twin = [...document.querySelectorAll('[data-speed="' + v + '"]')].find((x) => x !== b && !x.dataset.sbwsFwd);
           if (twin) { b.dataset.sbwsFwd = "1"; twin.click(); setTimeout(() => { delete b.dataset.sbwsFwd; }, 50); }
         }
-        setTimeout(() => sync(String(v)), 0);
+        setTimeout(lit, 0);
       }, 0));
       const a = row.querySelector(':scope > [data-speed="' + after + '"]');
       if (a) a.after(b); else row.appendChild(b);
@@ -209,7 +214,7 @@
   // Clicking any speed (SmallBall's own too) keeps the pressed look the same in every row.
   document.addEventListener("click", (e) => {
     const b = e.target && e.target.closest && e.target.closest("[data-speed]");
-    if (b) setTimeout(() => sync(b.dataset.speed), 0);
+    if (b) setTimeout(lit, 0);
   }, true);
   // Scan right away on each change, so the buttons are in place while the page is still loading, before
   // SmallBall's own scripts (lower down the page) run and wire them.
@@ -226,17 +231,23 @@
   // live. It never runs past the live point, unless Grown-Up Time is on (below).
   const LV = () => !!(document.body && document.body.dataset.live === "1");
   const STEP = 16;
-  let KS = 1, lastClk = -1, carry = 0, BUSY = false, OWN = false;   // OWN: the kit plays a 3×/5×/8× on a replay (phones)
+  // KS: the speed the kit plays. OWN: on a replay too (phones' 3×/5×/8×). NS: the speed SmallBall plays itself on a replay.
+  let KS = 1, NS = 1, lastClk = -1, lastT = 0, wait = 0, carry = 0, BUSY = false, OWN = false;
+  const lit = () => { const v = LV() || OWN || KS > 1 ? KS : NS; sync(v <= 8 ? String(v) : ""); };   // the lit button is always the speed you're getting
   const say = (txt, ms) => {
-    const ctl = document.getElementById("stage-ctl"); if (!ctl) return;
-    let n = ctl.querySelector(":scope > .sbws-say");
-    if (!n) { n = document.createElement("div"); n.className = "sbws-say"; ctl.append(n); }   // floats above the bar: never moves a button (Slip: "the 8x button was liking to move around")
+    // Its own last line in the kit's bar under the game: seen, off the field, and it never moves a button (Slip: "the 8x
+    // button was liking to move around"). It used to hang off SmallBall's row, and once the kit moved that row under the
+    // game (Dec 13) every one of these lines landed off the top of the page, so nobody saw them.
+    const ctl = document.getElementById("sbx-wbar") || document.getElementById("stage-ctl"); if (!ctl) return;
+    let n = document.querySelector(".sbws-say");
+    if (!n) { n = document.createElement("div"); n.className = "sbws-say"; n.setAttribute("role", "status"); }
+    if (n.parentNode !== ctl) ctl.append(n);
     n.textContent = txt; clearTimeout(n._t); n._t = setTimeout(() => n.remove(), ms || 4000);
   };
   const setKS = (v, own) => {
     KS = v; carry = 0; OWN = !!own && v > 1;
     for (const b of document.querySelectorAll("#stage-ctl .sbws-gu [data-sbwsh]")) b.setAttribute("aria-pressed", String(Number(b.dataset.sbwsh) === v));
-    if (v <= 8) setTimeout(() => sync(String(v)), 0); else setTimeout(() => sync(""), 0);
+    setTimeout(lit, 0);
   };
   // Clicking a speed button on a live game: the kit's speed (SmallBall's own click handler does nothing there).
   // On a replay SmallBall handles its speeds itself, and the kit's own stepping stops.
@@ -247,20 +258,27 @@
       if (LATE && b.classList.contains("sbws-spd") && v > 1) {   // 📱 a button SmallBall never wired: SmallBall to 1×, the kit plays the rest
         const one = [...document.querySelectorAll('[data-speed="1"]')].find((x) => x.offsetWidth) || document.querySelector('[data-speed="1"]');
         if (one && one !== b) one.click();
-        setKS(v, true); return;
+        setKS(v, true); if (v > 1) skipPoster(); return;
       }
-      if (KS > 1) setKS(1); return;
+      NS = v; carry = 0; if (KS > 1) setKS(1); if (v > 1) skipPoster(); return;
     }
-    const sm = window.smallball, lv = liveNow();
-    if (v > 1 && !grown() && (lv == null || (Number(sm && sm.clock) || 0) >= lv - 4000)) { setKS(1); say("🔴 You're at the live moment"); return; }
+    const sm = window.smallball, lv = livePt();
+    if (v > 1 && !grown() && lv !== null && (Number(sm && sm.clock) || 0) >= lv - 4000) { setKS(1); say("🔴 You're at the live moment, so there's nothing to speed up. ⏮ From the start lets you watch faster.", 6000); return; }
     setKS(v);
   }, true);
+  // A finished game opens on SmallBall's 10-second "first pitch" card, and no speed does anything until it's gone. Picking
+  // a faster speed starts the game: SmallBall's own scrubber, set to the first pitch. Not for a game still on the air.
+  const skipPoster = () => {
+    const N = document.getElementById("rv-scrub");
+    if (N && document.body.dataset.pregame === "1" && livePt() === Infinity) { N.value = "0"; N.dispatchEvent(new Event("change", { bubbles: true })); }
+  };
   // SmallBall hides the speed row on a live game; show it again (wspeed on).
   const lvCss = () => {   // added once the page has a <head> (at document_start it may not)
     if (document.getElementById("sbws-lv-css") || !document.head) return;
     const st = document.createElement("style"); st.id = "sbws-lv-css";
     st.textContent = 'body[data-mode="watch"][data-live="1"] #sc-speed{display:flex!important}' +
       "#stage-ctl .sbws-say{position:absolute;right:0;bottom:calc(100% + 6px);z-index:3;color:#fff;font:600 10px/1.3 var(--f-body,sans-serif);padding:5px 9px;width:max-content;max-width:min(330px,92vw);background:rgba(200,16,46,.9);border-radius:12px;pointer-events:none}" +
+      "#sbx-wbar > .sbws-say{order:99;flex:0 0 100%;box-sizing:border-box;color:#fff;background:#c8102e;border-radius:12px;font:600 13px/1.35 system-ui,sans-serif;padding:7px 12px}" +
       "#stage-ctl button.sbws-spd[data-speed=\"8\"]{font-size:12px;font-weight:700;min-width:36px;padding:6px 11px}" +
       "@media (max-width:820px){#stage-ctl:has(.sbws-gu){left:6px;right:6px;flex-wrap:wrap;justify-content:flex-end;row-gap:4px}#stage-ctl:has(.sbws-gu) button{min-width:30px;padding:7px 8px}}" +
       "#stage-ctl .sbws-gu{align-items:center}#stage-ctl .sbws-gu .sbws-gl{color:#ffd166;font:600 10px/1 var(--f-body,sans-serif);padding:5px 4px 5px 8px;white-space:nowrap}#stage-ctl .sbws-gu button{white-space:nowrap}";
@@ -272,18 +290,25 @@
       lvCss();
       const sm = window.smallball;
       if (!sm || sm.mode !== "watch") { lastClk = -1; return; }
-      const clk = Number(sm.clock) || 0;
-      if (KS <= 1 || BUSY || sm.gameOver || typeof sm.step !== "function") { lastClk = clk; return; }
-      if (!LV() && !grown() && !OWN) { setKS(1); lastClk = clk; return; }
-      const d = lastClk < 0 ? 0 : clk - lastClk;   // how far SmallBall's own clock moved since last frame (0 = paused)
+      // Real time decides how far to play (Dec 25 audit). SmallBall plays at most 400 game ms a frame, so on a slow
+      // computer its 4×, 5× and 8× all came out the same (about 2.6×). Whatever it falls short of the speed you picked is
+      // played here, on a replay as on a live game. At 1× nothing is added.
+      const clk = Number(sm.clock) || 0, now = performance.now(), dt = lastT ? Math.min(now - lastT, 250) : 0; lastT = now;
+      if (KS > 1 && !LV() && !grown() && !OWN) setKS(1);
+      const V = KS > 1 ? KS : LV() ? 1 : NS;
+      if (V <= 1 || BUSY || sm.gameOver || typeof sm.step !== "function") { lastClk = clk; carry = 0; return; }
+      const d = lastClk < 0 ? 0 : clk - lastClk;   // how far SmallBall's own clock moved since last frame (0 = paused, back or far = a jump)
+      wait = Math.min(wait + dt, 250);
       if (d > 0 && d < 1000) {
         let cap = Infinity;
-        if (!grown() && LV()) { const lv = liveNow(); cap = lv == null ? clk : lv - 3000; }
-        carry += d * (KS - 1);
-        let n = Math.min(Math.floor(carry / STEP), 3000); carry -= n * STEP;
-        while (n-- > 0 && !sm.gameOver && (Number(sm.clock) || 0) < cap) sm.step(STEP);
-        if (cap !== Infinity && (Number(sm.clock) || 0) >= cap) { setKS(1); say("🔴 Caught up: you're at the live moment", 5000); }
-      }
+        if (!grown() && LV()) { const lv = livePt(); cap = lv === null ? clk : lv - 3000; }   // not read yet: wait at 1×, the speed stays picked
+        carry = Math.max(-1000, Math.min(carry + wait * 1.6 * V - d, 250 * 1.6 * V)); wait = 0;
+        if (KS > 1 || carry > 100) {   // SmallBall keeping up by itself: leave it be
+          let n = Math.min(Math.floor(carry / STEP), 3000); if (n > 0) carry -= n * STEP;
+          while (n-- > 0 && !sm.gameOver && (Number(sm.clock) || 0) < cap) sm.step(STEP);
+        }
+        if (cap !== Infinity && cap !== clk && (Number(sm.clock) || 0) >= cap) { setKS(1); say("🔴 Caught up: you're at the live moment", 5000); }
+      } else if (d || wait >= 250) carry = wait = 0;   // a jump, or paused (a fast screen draws some frames between two steps)
       lastClk = Number(sm.clock) || 0;
     } catch (_) {}
   };
@@ -389,7 +414,7 @@
     const b = e.target && e.target.closest && e.target.closest('[data-speed="8"]'); if (!b || !e.isTrusted || grown()) return;
     const now = Date.now(); eights = eights.filter((t) => now - t < 4000).concat(now);
     if (e.altKey || eights.length >= 5) { eights = []; ask(); return; }
-    if (eights.length === 1 && !(now - (Number(lsGet("sbx-grown-nudge")) || 0) < 20 * 3600e3)) {
+    if (eights.length === 1 && livePt() !== null && (Number((window.smallball || {}).clock) || 0) < livePt() - 4000 && !(now - (Number(lsGet("sbx-grown-nudge")) || 0) < 20 * 3600e3)) {
       try { localStorage.setItem("sbx-grown-nudge", String(now)); } catch (_) {}
       setTimeout(() => say("⏳ Running low on time? Many responsibilities? Press 8× five times for 🌙 Grown-Up Time: a permanent speed dial with faster options.", 9000), 50);
     }

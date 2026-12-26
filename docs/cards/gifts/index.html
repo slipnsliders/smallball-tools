@@ -85,7 +85,7 @@ footer{padding:28px 0 40px;font-size:14px}
   <div class="meter" role="status"><div class="n" id="mn">Counting the presents…</div>
     <div class="bar" id="bar" role="progressbar" aria-label="Tickets given" aria-valuemin="0"><b id="fill"></b></div>
     <div class="ends"><span id="mdt"></span><span id="goal"></span></div>
-    <div>Every ticket given since Wed, Dec 23, 6:28 PM Eastern. New ones show up in 10 to 20 minutes.</div></div>
+    <div id="mwhen">Every ticket given since Wed, Dec 23, 6:28 PM Eastern. New ones show up in 10 to 20 minutes.</div></div>
 
   <h2>What your ticket turns into</h2>
   <div class="cards" id="cards"></div>
@@ -95,7 +95,7 @@ footer{padding:28px 0 40px;font-size:14px}
   <div class="steps">
     <div class="bx"><b class="t">1 · Pick a ticket</b>Use one from any of your clubs, or buy one in SmallBall's <a href="https://play.smallball.com/#/shop" target="_blank" rel="noopener">Ticket Shop</a>.</div>
     <div class="bx"><b class="t">2 · Gift it to club 1552</b>In that club's trainer, click the ticket in the tray, choose <b>Gift</b> and send it to:<br><button class="id" id="vid" type="button" title="Copy the club ID">1552</button><div class="sm">SmallBall.club Prize Vault. Tap to copy.</div></div>
-    <div class="bx"><b class="t">3 · That's it</b>No form to fill in. It shows up below with your name, usually in 10 to 20 minutes.</div>
+    <div class="bx"><b class="t">3 · That's it</b>No form to fill in. <span id="shows">It shows up below with your name, usually in 10 to 20 minutes.</span></div>
   </div>
 
   <h2>Who gets them</h2>
@@ -116,7 +116,7 @@ footer{padding:28px 0 40px;font-size:14px}
     <button class="go" id="send" type="submit">Send to Slip</button><p id="msg" role="status"></p>
   </form>
 
-  <h2>Tickets given so far</h2>
+  <h2 id="lh">Tickets given so far</h2>
   <div class="bx" id="list">Checking the tray…</div>
   <footer><a href="../">🃏 Collector Cards</a> · <a href="../../vault/">🏦 Prize Vault</a> · <a href="https://discord.gg/TyuPzcR5mR">💬 Discord</a></footer>
 </div>
@@ -134,7 +134,7 @@ footer{padding:28px 0 40px;font-size:14px}
     var n = L.length, d = L.filter(isDt).length, g = GOALS.filter(function (x) { return x > n; })[0] || n, show = L.slice().sort(function (a, b) { return isDt(b) - isDt(a) || b.at - a.at; }).slice(0, 36);
     $('mn').textContent = n ? n + (n === 1 ? ' present' : ' presents') + ' under the tree' : 'The tree is waiting for its first present';
     $('fill').style.width = Math.round(100 * n / g) + '%'; $('bar').setAttribute('aria-valuemax', g); $('bar').setAttribute('aria-valuenow', n);
-    $('mdt').textContent = d ? '🏋️ ' + d + (d === 1 ? ' Deluxe Trainer' : ' Deluxe Trainers') : ''; $('goal').textContent = 'Next goal: ' + g;
+    $('mdt').textContent = d ? '🏋️ ' + d + (d === 1 ? ' Deluxe Trainer' : ' Deluxe Trainers') : ''; $('goal').textContent = Date.now() >= GIFT_TO ? '' : 'Next goal: ' + g;
     $('gifts').innerHTML = n ? show.map(function (t) { var w = isDt(t) ? ['#ffcf4a', '#b3202c'] : WRAP[(Number(t.id) || 0) % WRAP.length], who = t.owner || t.team; return '<div class="pr' + (isDt(t) ? ' dt' : '') + '" style="--b:' + w[0] + ';--r:' + w[1] + '" title="' + esc(t.label + ' from ' + who) + '"><i></i><span>' + esc(who) + '</span></div>'; }).join('') + (n > show.length ? '<div class="pr"><span>+' + (n - show.length) + ' more</span></div>' : '') : '<div class="pr none">🎁 Yours could be the first one here!</div>';
   }
   function load() {
@@ -144,7 +144,13 @@ footer{padding:28px 0 40px;font-size:14px}
       $('list').innerHTML = L.length ? L.map(function (t) { return '<div class="tk"><b>🎟 ' + esc(t.label) + '</b><span>from <b>' + esc(t.owner || t.team) + '</b>' + (t.owner && t.team ? ' <span class="sm">' + esc(t.team) + '</span>' : '') + '</span></div>'; }).join('') : 'None yet. Yours could be the first!';
     }).catch(function () { if (/^Count/.test($('mn').textContent)) $('mn').textContent = 'The count could not load just now'; if (!$('list').querySelector('.tk')) $('list').textContent = 'The list could not load just now. Your ticket still counts.'; });
   }
-  function clock() { if (Date.now() >= GIFT_TO) $('when').textContent = '🎄 The Christmas collection has closed. Thank you! Tickets sent now go to the regular Prize Vault.'; }
+  function clock() {
+    if (Date.now() < GIFT_TO) return;
+    $('when').textContent = '🎄 The Christmas collection has closed. Thank you! Tickets sent now go to the regular Prize Vault.';
+    $('mwhen').textContent = 'Every ticket given from Wed, Dec 23, 6:28 PM Eastern to Christmas Day at noon.';
+    $('shows').innerHTML = 'It shows up in the <a href="../../vault/#record">Prize Vault record</a> with your name, usually in 10 to 20 minutes.';
+    $('lh').textContent = 'Tickets given for Christmas';
+  }
   clock(); load(); setInterval(function () { if (!document.hidden) { clock(); load(); } }, 180000);
   $('vid').onclick = function () { var b = this; try { navigator.clipboard.writeText('1552').then(function () { b.textContent = 'Copied ✓'; setTimeout(function () { b.textContent = '1552'; }, 1500); }, function () { }); } catch (e) { } };
   $('f').onsubmit = function (e) {
@@ -156,7 +162,7 @@ footer{padding:28px 0 40px;font-size:14px}
 })();
 </script>
 <script type="module">
-import { cardHtml, smoothIn } from "../card-view.mjs?v=16";
+import { cardHtml, smoothIn } from "../card-view.mjs?v=17";
 const tk = (n, by, why) => ({ kind: "gift", g: "tk", src: "xmas", n, by, why, club: { t: "", n: "a new owner" } });
 const box = document.getElementById("cards");
 box.innerHTML = [tk("Deluxe Trainer", "You", "Season of Giving"), { kind: "gift", santaNo: 1, of: 10, club: {} }, tk("Quick Train", "You", "Season of Giving")].map((m) => '<div class="c">' + cardHtml(m) + "</div>").join("");

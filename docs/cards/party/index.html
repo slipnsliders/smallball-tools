@@ -47,7 +47,7 @@
 <body>
 <div id="fit"></div>
 <script type="module">
-import { esc, cardHtml, smoothIn } from "../card-view.mjs?v=16";
+import { esc, cardHtml, smoothIn } from "../card-view.mjs?v=17";
 import { PARTY, GIFTS, SALE, ripFeed, tradeFeed, giftFeed, partyGo, givers, grabFeed, mmss, best, isBig, ago, packName, cardLine, kindOf, whyBig, also } from "./feed.mjs?v=17";
 const Q = new URLSearchParams(location.search), DEMO = Q.has("demo"), SIDE = Q.get("v") === "side", fit = document.getElementById("fit"), W = SIDE ? 340 : 1920, H = SIDE ? 735 : 1080;
 const size = () => { const k = SIDE ? Math.min(innerWidth / W, innerHeight / H) : 1; fit.style.width = W + "px"; fit.style.height = H + "px"; fit.style.transform = SIDE ? `translate(${(innerWidth - W * k) / 2}px,0) scale(${k})` : `scale(${innerWidth / W},${innerHeight / H})`; };

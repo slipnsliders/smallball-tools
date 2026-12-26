@@ -158,7 +158,7 @@ function backHtml(m, club) {
       <div class="cb-fact">${m.mint ? `Serial #${m.mint}: no other card has this number.` : ""}</div><div class="cb-ft">SmallBall.club Collector Cards · Season ${SET_NAME} · 🎟 Tournament edition</div></div></div></div>`;
   if (m.kind === "gift" && (m.g === "lefty" || m.g === "park")) { const L = m.g === "lefty", no = L ? m.leftyNo : m.parkNo, of = m.of || (L ? 3 : 5);
     return `<div class="cb" style="--f1:${L ? "#1d4e89" : "#2f6b2f"};--f2:${L ? "#0b2340" : "#143314"}"><div class="cb-in"><div class="cb-hd"><div class="cb-no">${L ? "🎅" : "🏟"}</div><div><div class="cb-nm">${L ? "Lefty Santa Small" : "Stadium"}</div><div class="cb-sub">No. ${no} of ${of} · Christmas edition</div></div></div>
-    <div class="cb-bd"><div class="cb-best">Redeem it under <b>My binder</b> on the Rip page: pick your club${L ? " and a skill" : ""}, and Slip sends a real ${L ? "Quick Train ticket" : "SmallBall stadium item"} to it by hand. Or regift it. Only ${of} of these exist.</div>
+    <div class="cb-bd"><div class="cb-best">Redeem it under <b>My binder</b> on the Rip page: pick your club, and Slip sends a real ${L ? "Lefty ticket" : "SmallBall stadium item"} to it by hand. Or regift it. Only ${of} of these exist.</div>
       <div class="cb-fact">${m.mint ? `Serial #${m.mint}: no other card has this number.` : ""}</div><div class="cb-ft">SmallBall.club Collector Cards · Season ${SET_NAME} · 🎄 Christmas edition</div></div></div></div>`; }
   if (m.kind === "gift" && m.g === "tk") return `<div class="cb" style="--f1:#c8901c;--f2:#14284f"><div class="cb-in"><div class="cb-hd"><div class="cb-no">🎟</div><div><div class="cb-nm">${esc(m.n)}</div><div class="cb-sub">${esc(TK_TOP(m).replace(/^\S+ /, ""))}${m.tour ? " · " + esc(m.tour) : ""}</div></div></div>
     <div class="cb-bd"><div class="cb-best">Redeem it under <b>My binder</b> on the Rip page: pick your club, and Slip sends the real ticket to it by hand. Or regift it to someone else.${m.by ? ` Donated by <b>${esc(m.by)}</b>.` : ""}</div>
@@ -275,8 +275,8 @@ function giftHtml(m) {
   if (m.g === "lefty") return `<div class="cc gift lefty" data-ct="${(m.club || {}).t || ""}"><div class="gf-in"><div class="cc-snow"></div>
     <div class="gf-top">🎅 Lefty Santa · ${m.leftyNo} of ${m.of || 3}</div>
     <img class="gf-santa gf-lefty" src="${svgUrl("santa")}" alt="Lefty Santa Small">
-    <div class="gf-nm">Lefty Santa</div><div class="gf-tk">🎟 Quick Train ticket</div>
-    <div class="gf-line">The rarest Santa: he swings from the other side. Redeem him for a real Quick Train ticket. Only ${m.of || 3} in all.</div>
+    <div class="gf-nm">Lefty Santa</div><div class="gf-tk">🎟 Lefty ticket</div>
+    <div class="gf-line">The rarest Santa: he swings from the other side. Redeem him for a real Lefty ticket. Only ${m.of || 3} in all.</div>
     <div class="gf-ft">SmallBall.club Collector Cards · Season ${SET_NAME} · 🎄 Christmas edition${m.mint ? " · #" + String(m.mint).padStart(4, "0") : ""}</div>${LIGHTS}</div></div>`;
   return `<div class="cc gift" data-ct="${(m.club || {}).t || ""}"><div class="gf-in"><div class="cc-snow"></div>
     <div class="gf-top">🎅 Santa's Gift · ${m.santaNo} of ${m.of || 10}</div>

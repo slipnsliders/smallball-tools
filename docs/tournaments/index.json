@@ -1,5 +1,5 @@
 {
- "updated": 1798251699064,
+ "updated": 1798256330375,
  "list": [
   {
    "slug": "sbtc-slow-pitch-minor-league-5",
@@ -47,13 +47,21 @@
    "kinds": "BigLeague",
    "stars": "Any club",
    "wave": 35,
-   "signupClose": 1798252200000,
-   "start": 1798252500000,
+   "signupClose": 1798251300000,
+   "start": 1798251600000,
    "clubs": 6,
-   "status": "signups",
-   "finished": 0,
-   "champ": null,
-   "runner": null
+   "status": "done",
+   "finished": 1798256321203,
+   "champ": {
+    "n": "Flying Lavender Zebras",
+    "o": "ArchHen",
+    "id": 131351
+   },
+   "runner": {
+    "n": "Resurreccion",
+    "o": "-FM-",
+    "id": 757
+   }
   },
   {
    "slug": "sbtc-slow-pitch-minor-league-4",
