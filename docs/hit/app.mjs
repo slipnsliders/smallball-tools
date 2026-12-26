@@ -188,7 +188,7 @@ const plus = (work) => Object.entries(work).filter(([, w]) => w.points).sort((a,
 let ups = [];
 function gains(got) {
   if (Object.keys(got).length) ups.push(clock);
-  for (const k in got) if (got[k].points) { const d = document.createElement("span"); d.textContent = `${R.SKILLS[k].i} +${got[k].points} ${R.SKILLS[k].n}`; $("gain").append(d); setTimeout(() => d.remove(), 2200); }
+  for (const k in got) if (got[k].points) { const d = document.createElement("span"); d.append(sticker(k), `+${got[k].points} ${R.SKILLS[k].n}`); $("gain").append(d); setTimeout(() => d.remove(), 2200); }
   while ($("gain").children.length > 4) $("gain").firstChild.remove();
 }
 function drawUps() {
@@ -198,6 +198,10 @@ function drawUps() {
 
 // ── the pie ──
 // Cherry, cut into slices, one bite at a time clockwise. The plate keeps a crumb for every try: gold, green or gray.
+const sheet = (f, done) => { const i = new Image(); i.onload = done; i.src = f; return i; };   // drawn sheets, four across and two down; until one has loaded, the code's own drawings stand in
+const PALPIC = sheet("pal.webp?v=1", () => redraw()), STICK = sheet("stickers.webp?v=1"), UMPPIC = sheet("ump.webp?v=1");
+const cellOf = (el, i) => { el.style.backgroundPosition = `${i % 4 * 100 / 3}% ${(i >> 2) * 100}%`; return el; };
+const pic = (i, clip) => `<image href="pal.webp?v=1" x="${-36.1 - 72.2 * i}" y="-36.3" width="288.8" height="145.3" preserveAspectRatio="none" clip-path="url(#${clip})"/>`;
 let bitten = null, crumbs = [];   // crumbs = [where the try started, how it went]
 const arc = (a, b, q) => { const p = (v) => { const t = v / 100 * Math.PI * 2 - Math.PI / 2; return (Math.cos(t) * q).toFixed(2) + " " + (Math.sin(t) * q).toFixed(2); }; return b - a > 99.9 ? `M0 ${-q}A${q} ${q} 0 1 1 0 ${q}A${q} ${q} 0 1 1 0 ${-q}Z` : `M0 0L${p(a)}A${q} ${q} 0 ${b - a > 50 ? 1 : 0} 1 ${p(b)}Z`; };
 const turnTo = (v, q) => { const t = v / 100 * Math.PI * 2 - Math.PI / 2; return [Math.cos(t) * q, Math.sin(t) * q].map((x) => x.toFixed(2)); };
@@ -206,12 +210,13 @@ const CHERRY = Array.from({ length: 11 }, (_, i) => { const t = i * 2.4 + .5, q 
 const wedge = (a, b) => {   // golden crust, cherries, and thin cuts between the slices
   if (b - a < .05) return ""; const cut = slice(), L = [], id = "pw" + wedges++;
   for (let v = cut; v < 99.5; v += cut) if (v > a + .1 && v < b - .1) { const [x, y] = turnTo(v, 27.5), [x0, y0] = turnTo(v, 3); L.push(`M${x0} ${y0}L${x} ${y}`); }
+  if (PALPIC.naturalWidth) return `<clipPath id="${id}"><path d="${arc(a, b, 31)}"/></clipPath>${pic(0, id)}<path d="${L.join("")}" stroke="#3d1206" stroke-opacity=".6" stroke-width=".9" fill="none"/>${b - a < 99.9 ? `<path d="${arc(a, b, 29)}" fill="none" stroke="#5a2a0c" stroke-width="1" stroke-linejoin="round"/>` : ""}`;
   return `<clipPath id="${id}"><path d="${arc(a, b, 28)}"/></clipPath><g clip-path="url(#${id})"><circle r="28" fill="#e9a94f"/><circle r="26" fill="none" stroke="#f9d58c" stroke-width="4" stroke-dasharray="3.4 2.04"/><circle r="22" fill="#a81526" stroke="#b8752b" stroke-width="1.6"/>${CHERRY}<path d="${L.join("")}" stroke="#5e0d18" stroke-opacity=".55" stroke-width=".8" fill="none"/></g><path d="${arc(a, b, 28)}" fill="none" stroke="#8a5016" stroke-width="1.2" stroke-linejoin="round"/>`;
 };
 function pie(m, big) {
   const v = pieLeft(m), n = slices(m), o = document.createElement("span"), gone = 100 - v; o.className = "pie"; o.setAttribute("role", "img"); o.setAttribute("aria-label", v <= 0 ? "No pie left" : `${n} ${n === 1 ? "slice" : "slices"} of pie left, ${Math.ceil(v)} TP`);
   const bite = big && bitten ? bitten : null, [bx, by] = bite ? turnTo((bite[0] + bite[1]) / 2, 22) : [0, 0];
-  o.innerHTML = `<svg viewBox="-32 -32 64 64" aria-hidden="true"><circle r="31" fill="#dfe7f5"/><circle r="28.5" fill="#20345f"/>${big ? crumbs.map(([a, k]) => { const [x, y] = turnTo(a + slice() / 2, 18); return `<circle class="${k}" cx="${x}" cy="${y}" r="2.6"/>`; }).join("") : ""}${wedge(gone, 100)}${bite ? `<g class="bite" style="--x:${bx}px;--y:${by}px">${wedge(...bite)}</g>` : ""}</svg>`; return o;
+  o.innerHTML = `<svg viewBox="-32 -32 64 64" aria-hidden="true">${PALPIC.naturalWidth ? `<clipPath id="tin${wedges}"><circle r="31.5"/></clipPath>${pic(1, "tin" + wedges++)}` : `<circle r="31" fill="#dfe7f5"/><circle r="28.5" fill="#20345f"/>`}${big ? crumbs.map(([a, k]) => { const [x, y] = turnTo(a + slice() / 2, 18); return `<circle class="${k}" cx="${x}" cy="${y}" r="2.6"/>`; }).join("") : ""}${wedge(gone, 100)}${bite ? `<g class="bite" style="--x:${bx}px;--y:${by}px">${wedge(...bite)}</g>` : ""}</svg>`; return o;
 }
 function pieHud() { $("dots").replaceChildren(pie(man, true)); bitten = null; const n = slices(man); $("left").textContent = n ? plural2(n) + " left" : "All gone!"; }
 const plural2 = (n) => n + (n === 1 ? " slice" : " slices");
@@ -274,7 +279,14 @@ function noise(k, hi = 1) {   // hi = how high a tick sounds
 
 // ── the game ──
 const BIG = /BOOM|BOING|SPLAT|THWOCK|TOCK|SPLOOSH|ROBBED|DIVING|DOUBLE|SPLASH|What a|He's out/;
-const say = (a, b) => { const [x, y] = $("say").children, was = x.textContent; x.textContent = a || ""; y.textContent = b || ""; if (a && a !== was) { $("say").classList.toggle("wow", BIG.test(a) || a === K.hr); x.classList.remove("punch"); void x.offsetWidth; if (!still.matches) x.classList.add("punch"); } };
+const CALLS = [[2, /^Strike three/], [1, /^Safe|stolen/i], [2, /out!$|^Out at |^DOUBLE PLAY|^Picked off/], [5, /HOME RUN|INSIDE THE PARK|^Gone!/], [6, /^Foul/], [4, /^Your turn to bat|^Take the field/]];
+let umpOff = 0;
+function umpire(a) {   // he makes the call down in the corner, off the play
+  let i = a && a === K.hr ? 5 : (CALLS.find(([, x]) => x.test(a)) || [0])[0]; if (i === 2 && (/^Strike three/.test(a) || game === "pitch")) i = 3;
+  if (!i || !UMPPIC.naturalWidth) { if (!a) $("ump").hidden = true; return; }
+  const u = cellOf($("ump"), i); u.hidden = true; void u.offsetWidth; u.hidden = false; clearTimeout(umpOff); umpOff = setTimeout(() => { u.hidden = true; }, 1500);
+}
+const say = (a, b) => { const [x, y] = $("say").children, was = x.textContent; x.textContent = a || ""; y.textContent = b || ""; if (a !== was) umpire(a || ""); if (a && a !== was) { $("say").classList.toggle("wow", BIG.test(a) || a === K.hr); x.classList.remove("punch"); void x.offsetWidth; if (!still.matches) x.classList.add("punch"); } };
 const homers = () => dots.filter((d) => d === "hr").length, plural = (n, k = game) => n + " " + (n === 1 ? GAMES[k].one : GAMES[k].many), points = () => (game === "run" ? took : game === "hit" ? homers() : dots.filter((d) => d !== "miss").length + (game === "throw" && lvl > 1 ? homers() : 0));
 const bestKey = (m = man, l = lvl, k = game) => m.id + "/" + (k === "hit" ? "" : k) + l + (k === "inning" || set.kind === "base" ? "" : set.kind), bests = mem.get("best", {});
 function show(s) { scr = s; $("game").dataset.scr = s; $("start").hidden = s !== "start"; $("game").dataset.game = game; $("swing").hidden = s !== "hit" || game !== "hit"; $("stop").hidden = s !== "hit"; $("score").hidden = s !== "hit" || !!M; board(); $("swing").textContent = set.swing === "swipe" && lvl ? "SWIPE!" : "SWING!"; full(); murmur(); }
@@ -1176,9 +1188,18 @@ function ask() {
     $("play").focus({ preventScroll: true });
   };
 }
+const PAL = { wave: 2, cheer: 3, tip: 4, surprised: 5, tired: 6, asleep: 7 };
+function pal(m, nap) {   // Pie Pal stands in for the pie on the start screen: how he feels is how much is left
+  if (!PALPIC.naturalWidth) return pie(m); const o = cellOf(document.createElement("span"), PAL[nap ? "asleep" : limited(m) && pieLeft(m) < 25 ? "tired" : !$("rest").hidden ? "tip" : title1 ? "cheer" : "wave"]);
+  o.className = "pal"; o.setAttribute("role", "img"); o.setAttribute("aria-label", nap ? "Pie Pal is asleep" : "Pie Pal"); return o;
+}
+function redraw() { if (scr === "start") pieRow(tp(man) <= 0); }   // the drawings came in after the page did
+const sticker = (k) => { const i = STICKERS.indexOf(k), o = document.createElement("i"); if (STICK.naturalWidth && i >= 0) { o.className = "stk"; cellOf(o, i); } else o.textContent = R.SKILLS[k] ? R.SKILLS[k].i + " " : ""; return o; };
+const STICKERS = ["pitch_skill", "catch_skill", "pass_power", "run_speed", "swing_skill", "swing_power", "contact_odds", "star"];
 function pieRow(nap) {   // his pie, and what the last round taught him
-  const e = title1 && earned && (earned.find((x) => x.player_id === man.id) || earned[0]), t = document.createElement("span"); $("tps").replaceChildren(...(limited(man) ? [pie(man), t] : [t])); t.textContent = !limited(man) ? "Unlimited pie until morning" : nap ? "All gone!" : plural2(slices(man)) + " of pie";
-  $("earn").textContent = e ? plus(e.work) || "Good practice!" : ""; $("earn").hidden = !e; $("rep").hidden = !train.log.length;
+  const e = title1 && earned && (earned.find((x) => x.player_id === man.id) || earned[0]), t = document.createElement("span"); $("tps").replaceChildren(...(limited(man) || PALPIC.naturalWidth ? [pal(man, nap), t] : [t])); t.textContent = !limited(man) ? "Unlimited pie until morning" : nap ? "All gone!" : plural2(slices(man)) + " of pie";
+  $("earn").textContent = e ? plus(e.work) || "Good practice!" : "";
+  if (e) $("earn").prepend(...Object.keys(e.work).filter((k) => e.work[k].points).map(sticker)); $("earn").hidden = !e; $("rep").hidden = !train.log.length;
 }
 let title1 = "";
 // a stretch break after every 20 minutes of play in a day (Derby minutes count too: they share the log)
@@ -1248,7 +1269,7 @@ function report(id = man.id) {
   $("rh").textContent = name(id) + "'s training"; $("rsay").textContent = mine ? `★${R.stars(R.overall(B.s))} overall. ${plural2(today.reduce((n, e) => n + e.slices, 0))} of pie today.` : `${plural2(today.reduce((n, e) => n + e.slices, 0))} of pie today. This is what it would teach him.`;
   $("rtab").replaceChildren(...Object.entries(R.SKILLS).map(([k, x]) => {
     const r = el("div", null, "sk"), b = el("i"), w = el("span", null, "tk"); if (mine) { b.style.width = B.s[k] + "%"; w.append(b); }
-    const all = mine ? B.s[k] - R.START : B.s[k] - R.CLUB, d = sum(today, k); r.append(el("b", x.i + " " + x.n), mine ? w : el("span", "Play " + GAMES[x.game].name, "hint1"), el("span", mine ? String(Math.floor(B.s[k])) : up(all) || "–", "lvl1"), el("em", up(d) ? up(d) + " today" : "")); return r;
+    const all = mine ? B.s[k] - R.START : B.s[k] - R.CLUB, d = sum(today, k); const nm = el("b"); nm.append(sticker(k), x.n); r.append(nm, mine ? w : el("span", "Play " + GAMES[x.game].name, "hint1"), el("span", mine ? String(Math.floor(B.s[k])) : up(all) || "–", "lvl1"), el("em", up(d) ? up(d) + " today" : "")); return r;
   }));
   if (mine) { const low = Object.keys(R.SKILLS).sort((a, b) => B.s[a] - B.s[b])[0], hi = Object.keys(R.SKILLS).sort((a, b) => B.s[b] - B.s[a])[0]; $("rtip").textContent = B.s[hi] - B.s[low] < 3 ? "Every slice of pie teaches something. What do you want to be great at?" : `${R.SKILLS[low].n} has the most room to grow, so a slice goes farther there. Play ${GAMES[R.SKILLS[low].game].name}!`; } else $("rtip").textContent = "Low skills grow fast. The better a skill gets, the more pie the next point takes.";
   const when = (t) => (day(t) === day(Date.now()) ? new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : new Date(t).toLocaleDateString([], { month: "short", day: "numeric" }));
@@ -1426,6 +1447,6 @@ async function boot() {
   await Promise.race([team, new Promise((r) => setTimeout(r, 4000))]);
   if (scr === "load") start();
 }
-if (location.hostname === "localhost") test = globalThis.hitTest = { get train() { return { train, now1, slices: slices(man), left: pieLeft(man) }; }, fast: 1, each: null, LAG, get now() { return { M, g, game, scr, K, waiting, touched }; }, clock: (s) => { log = { d: day(Date.now()), n: {}, s }; }, get sum() { return sum && sum[0] * sum[1]; }, tank: (v) => { tank = { at: Date.now(), v: Array(61).fill(v) }; saveTank(); }, swing: () => swing(), jump, meet: (off, pow) => { man.r = "5" + pow + "55"; g = { ph: "pitch", t: 0, sw: 0, fx: [], off, T: LEVELS[lvl].T }; contact(); const F = g.fly; pops = []; return g.missed ? "miss" : F.foul ? "foul" : F.hr ? "hr" : F.out ? (F.k || (F.gr ? "ground" : "fly")) + " out" : String(F.bases); }, hold: (v) => { press = v; }, pitch: (off) => throwPitch([hand(), [HX + g.to + off, HY + 6]], 450) };
+if (location.hostname === "localhost") test = globalThis.hitTest = { say, get train() { return { train, now1, slices: slices(man), left: pieLeft(man) }; }, fast: 1, each: null, LAG, get now() { return { M, g, game, scr, K, waiting, touched }; }, clock: (s) => { log = { d: day(Date.now()), n: {}, s }; }, get sum() { return sum && sum[0] * sum[1]; }, tank: (v) => { tank = { at: Date.now(), v: Array(61).fill(v) }; saveTank(); }, swing: () => swing(), jump, meet: (off, pow) => { man.r = "5" + pow + "55"; g = { ph: "pitch", t: 0, sw: 0, fx: [], off, T: LEVELS[lvl].T }; contact(); const F = g.fly; pops = []; return g.missed ? "miss" : F.foul ? "foul" : F.hr ? "hr" : F.out ? (F.k || (F.gr ? "ground" : "fly")) + " out" : String(F.bases); }, hold: (v) => { press = v; }, pitch: (off) => throwPitch([hand(), [HX + g.to + off, HY + 6]], 450) };
 // The Derby shows the Grown-ups screen in a frame of its own (docs/derby/home.mjs), so it works inside the Home Screen app too
 boot().then(() => { if (location.hash !== "#grown") return; $("grown").click(); if (window.parent !== window) document.head.append(Object.assign(document.createElement("style"), { textContent: "main,#sbk-bar,#sbk-unofficial{visibility:hidden!important}" })), $("gdlg").addEventListener("close", () => window.parent.postMessage("grown-done", location.origin)); });

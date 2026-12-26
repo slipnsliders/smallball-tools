@@ -159,3 +159,12 @@ h3{font:700 18px/1.2 Barlow,system-ui,sans-serif;margin:18px 0 8px}
 /* unlimited pie: are you sure? */
 .sure{margin-top:10px;padding:14px;border:3px solid var(--gold);border-radius:14px}.sure b{font-size:20px}.sure p{margin:6px 0 12px}.sure button{margin:0 6px 6px 0}
 #rest span{display:block}
+/* Pie Pal, the skill stickers and the umpire: sheets of four across, two down. app.mjs picks the picture */
+.pal{display:inline-block;flex:none;width:76px;height:76px;margin:-6px 0;background:url(pal.webp?v=1) 0 0/400% 200%}
+.stk{display:inline-block;flex:none;width:28px;height:28px;margin:-4px 6px -4px -6px;vertical-align:middle;background:url(stickers.webp?v=1) 0 0/400% 200%}
+#earn .stk{width:36px;height:36px;margin:0 6px 0 0}
+#ump{position:absolute;right:6px;bottom:6px;width:clamp(96px,27vmin,190px);aspect-ratio:236/228;pointer-events:none;background:url(ump.webp?v=1) 0 0/400% 200%;animation:ump .22s ease-out}#ump[hidden]{display:none}
+@keyframes ump{from{transform:translateY(40%);opacity:0}}
+@media (max-height:640px) and (max-aspect-ratio:1/1){.pal{width:52px;height:52px;margin:-4px 0}}
+@media (prefers-reduced-motion:reduce){#ump{animation:none}}
+@media (min-aspect-ratio:1/1) and (max-height:900px){.pal{width:44px;height:44px;margin:-5px 0}}

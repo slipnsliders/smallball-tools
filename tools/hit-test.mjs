@@ -1,5 +1,5 @@
 // ⚾ Hit! (smallball.club/hit/): plays the game on phone, sideways phone, iPad and computer sizes. Needs Chrome + playwright-core or playwright.
-//   node tools/hit-test.mjs [screenshot folder] [part]     parts, to run side by side: sizes round timing tp catch pitch throw swipe me new parks sound eugene game season run steal mitt real pie balls little parents
+//   node tools/hit-test.mjs [screenshot folder] [part]     parts, to run side by side: sizes round timing tp catch pitch throw swipe me new parks sound eugene game season run steal mitt real pie balls little parents pal
 import fs from "fs"; import http from "http"; import path from "path"; import { createRequire } from "module"; import { execSync } from "child_process";
 const req = createRequire(import.meta.url); let pw = null;
 for (const m of ["playwright-core", "playwright", execSync("npm root -g").toString().trim() + "/playwright", "/opt/node-tools/node_modules/playwright"]) { try { pw = req(m); break; } catch (_) {} }
@@ -17,6 +17,13 @@ const waitFor = (p, s) => p.waitForFunction((s) => document.querySelector("#say 
 const vouch = async (p) => { const n = await p.evaluate(() => hitTest.sum); if (n) for (const k of String(n)) await p.click(`#gkeys [data-k="${k}"]`); };   // the grown-ups' question before the first PIN
 const wholePie = async (p) => { await p.evaluate(() => { hitTest.fast = 2; }); for (let i = 0; i < 60 && await p.isVisible("#dots"); i++) { await p.waitForFunction((n) => document.querySelector("#game").dataset.scr === "start" || (document.querySelectorAll("#dots .hr,#dots .hit,#dots .miss").length === n && !document.querySelector("#say b").textContent), i, { timeout: 9000, polling: 20 }); if (await p.isVisible("#dots")) await p.keyboard.press("Space"); } await p.evaluate(() => { hitTest.fast = 1; }); };   // swing until his pie is gone
 
+if (part("pal")) {   // Pie Pal, the skill stickers and the umpire
+  const p = await open(390, 760, 1, "?game=hit"), at = (q) => p.evaluate((q) => { const e = document.querySelector(q); return e && !e.hidden ? e.style.backgroundPosition : ""; }, q);
+  ok(await p.isVisible("#tps .pal") && /^66/.test(await at("#tps .pal")), "Pie Pal waves next to the slices");
+  await p.click("#lv button:nth-child(1)"); await p.click("#play"); ok(await p.locator("#dots image").count() >= 2, "the drawn pie sits in its tin");
+  for (const [t, i] of [["Safe!", 1], ["Out at first!", 2], ["Strike three!", 3], ["Foul ball!", 6], ["DOUBLE PLAY!", 2], ["Stolen base!", 1]]) { await p.evaluate((t) => { hitTest.say(""); hitTest.say(t); }, t); const [x, y] = (await at("#ump")).split(" ").map(parseFloat); ok(Math.round(x * 3 / 100) + (y > 50 ? 4 : 0) === i, "the umpire calls: " + t); }
+  await p.evaluate(() => { hitTest.say(""); hitTest.say("Nice hit!"); }); ok(await p.isHidden("#ump"), "no call on an ordinary hit"); ok(!p.errs.length, "no errors " + p.errs); await p.context().close();
+}
 if (part("sizes")) await Promise.all([["phone", 390, 760, 2], ["phone-small", 320, 568, 2], ["sideways", 760, 360, 2], ["ipad", 820, 1180, 2], ["computer", 1366, 768, 1]].map(async ([n, w, h, d]) => {
   const p = await open(w, h, d); await snap(p, n + "-start");
   const inside = await p.evaluate(() => { const g = document.querySelector("#game").getBoundingClientRect(), r = document.querySelector("#play").getBoundingClientRect(); return r.top >= g.top && r.bottom <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth && r.height >= 44; });
