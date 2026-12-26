@@ -1,6 +1,6 @@
 // 🏆 The high score board: everyone's best rounds, one board for each sport and level. T-Ball has none, because nearly every tap scores there.
-// Kids play this. A player is a made-up name picked from the two lists below (never typed), only its numbers are sent, and nothing is sent at all
-// until a grown-up turns the board on (hit-par: top). What is sent: those numbers, the sport, the level, the points and how long the round took. The kid's own name, colors and look never leave the device.
+// Kids play this. A player is a made-up name picked from the two lists below (never typed), only its numbers are sent, and a
+// grown-up can turn the board off (hit-par: top = false), which takes the scores down. It starts on (Benton, Dec 26: "Live, but on for everyone"). What is sent: those numbers, the sport, the level, the points and how long the round took. The kid's own name, colors and look never leave the device.
 // hit-top = { id, name:[a,c,n], u, best } · id = this device's secret, so only it can change its scores. The other half is derbyTopRoute in discord-bot/worker.js.
 const BOT = "https://smallball-bot.bamafan425.workers.dev/derbytop";
 export const V = { soccer: 1, basketball: 1, hockey: 1, golf: 1, football: 1, baseball: 1 };   // raise it here and in the bot when a sport's scoring changes: that starts a fresh board
@@ -9,25 +9,25 @@ export const A = "Turbo Super Mighty Rocket Cosmic Lucky Zippy Bouncy Dizzy Jumb
 export const C = "Moose🦌 Penguin🐧 Tiger🐯 Llama🦙 Otter🦦 Panda🐼 Shark🦈 Dragon🐲 Turtle🐢 Koala🐨 Fox🦊 Frog🐸 Lion🦁 Octopus🐙 Unicorn🦄 Dino🦖 Hippo🦛 Giraffe🦒 Raccoon🦝 Sloth🦥 Hedgehog🦔 Bison🦬 Eagle🦅 Owl🦉 Dolphin🐬 Whale🐳 Crab🦀 Lobster🦞 Zebra🦓 Rhino🦏 Kangaroo🦘 Flamingo🦩 Parrot🦜 Duck🦆 Bear🐻 Wolf🐺 Hamster🐹 Bunny🐰 Bee🐝 Gator🐊".split(" ").map((x) => { const at = x.search(/[^A-Za-z]/); return [x.slice(0, at), x.slice(at)]; });
 const mem = { get(k, d) { try { const v = JSON.parse(localStorage.getItem("hit-" + k)); return v == null ? d : v; } catch (_) { return d; } }, set(k, v) { try { localStorage.setItem("hit-" + k, JSON.stringify(v)); } catch (_) {} } };
 const any = (n) => Math.floor(Math.random() * n), roll = () => [any(A.length), any(C.length), 1 + any(99)];
-export const on = () => !!mem.get("par", {}).top, has = (sport, lvl) => sport in V && lvl > 0;
+export const on = () => mem.get("par", {}).top !== false, has = (sport, lvl) => sport in V && lvl > 0;
 export const words = ([a, c, n]) => `${A[a] || "Super"} ${(C[c] || C[0])[0]} ${n}`, pic = ([, c]) => (C[c] || C[0])[1];
 const mine = () => { const m = mem.get("top", {}); if (!m.name) { m.name = roll(); mem.set("top", m); } return m; };
 async function ask(o) {
   const stop = new AbortController(), t = setTimeout(() => stop.abort(), 9000);
   try { const r = await fetch(BOT + (typeof o === "string" ? "?b=" + o : ""), { signal: stop.signal, referrerPolicy: "no-referrer", ...(typeof o === "string" ? {} : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(o) }) }); return await r.json(); } catch (_) { return null; } finally { clearTimeout(t); }
 }
-let held = null, got = null, note = "";   // held = the round just played, so it still counts when a grown-up turns the board on right after it
+let held = null, got = null, note = "";   // held = the round just played, so it still counts if the internet comes back or a grown-up turns the board back on
 const today = () => new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 10);   // the board's day: midnight Eastern
 const monday = () => { const d = new Date(Date.now() - 5 * 36e5); return new Date(d.getTime() - ((d.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10); };
 async function send() {
-  if (!held || !on()) return null; const m = mine(), h = held; if (!m.id) { m.id = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, "0")).join(""); mem.set("top", m); }
+  if (!held || !on() || (mem.get("top", {}).gone && !(await leave()))) return null; const m = mine(), h = held; if (!m.id) { m.id = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, "0")).join(""); mem.set("top", m); }
   const r = await ask({ id: m.id, b: h.b, v: h.v, p: h.p, t: h.t, name: m.name }); if (!r) return null; if (held === h) held = null; if (!r.ok) { note = r.error || ""; return null; }
   const now = mem.get("top", {}); now.u = r.u; now.best = { ...now.best, [h.b]: { d: today(), w: monday(), ...r.best, at: r.me } }; mem.set("top", now); got = null; return r.me;
 }
 // a round is over: says where it landed ("#3 today!"), or nothing
 export async function round(sport, lvl, pts, sec) {
   held = null; if (!has(sport, lvl) || pts < 1) return ""; held = { b: sport + "/" + lvl, v: V[sport], p: pts, t: Math.round(sec) };
-  const me = await send(); if (!me) return ""; for (const [k, t] of [["all", "all time"], ["week", "this week"], ["day", "today"]]) if (me[k] && me[k] <= (k === "day" ? 100 : 10)) return `You're #${me[k]} ${t}!`; return "";
+  const me = await send(); if (!me) return ""; for (const [k, t] of [["all", "all time"], ["week", "this week"], ["day", "today"]]) if (me[k] && me[k] <= (k === "day" ? 100 : 10)) return `${words(mine().name)}, you're #${me[k]} ${t}!`; return "";
 }
 // a grown-up turned it off (or starts the whole game over): every score comes down. With no internet it's tried again the next time the Derby opens
 export async function leave() { const m = mem.get("top", {}); if (!m.id) return true; m.gone = 1; mem.set("top", m); const r = await ask({ do: "gone", id: m.id }); if (!r || !r.ok) return false; const now = mem.get("top", {}); if (now.id === m.id) mem.set("top", { name: now.name }); got = null; return true; }
@@ -54,11 +54,11 @@ export function open(sport, lvl, { games, levels, grown }) {
       if (!L.length) say("Nobody yet. Be the first!"); else list.replaceChildren(...L.map((r, i) => { const w = [r.a, r.c, r.n], me = r.u === m.u; return el("li", { className: (me ? "me " : "") + (i < 3 ? "t" + (i + 1) : "") }, el("b", { textContent: i < 10 ? i + 1 : my.at[at.per] || "·" }), el("i", { textContent: pic(w), ariaHidden: "true" }), el("span", { textContent: words(w) + (me ? " (you)" : "") }), el("strong", { textContent: r.p })); }));
     }
     const shut = el("button", { type: "button", className: "one-alt", textContent: "Close", onclick: () => box.close() }), foot = el("div", { className: "tfoot" });
-    foot.append(el("p", {}, on() ? "On the board you're " : "Your board name could be ", el("b", { textContent: pic(m.name) + " " + words(m.name) })));
+    if (on()) foot.append(el("p", {}, "On the board you're ", el("b", { textContent: pic(m.name) + " " + words(m.name) })));
     const swap = el("button", { type: "button", className: "one-alt", textContent: "New name" }); swap.dataset.f = "swap";
     swap.onclick = async () => { const m = mine(), old = m.name; m.name = roll(); mem.set("top", m); note = ""; draw(); if (!m.id) return; const r = await ask({ do: "name", id: m.id, name: m.name }); if (!r || !r.ok) { const n = mem.get("top", {}); if (String(n.name) === String(m.name)) { n.name = old; mem.set("top", n); } note = (r && r.error) || "No internet right now. Your old name stays."; } else if (got && got.r) got = null; draw(); };
-    const row = el("div", { className: "trow" }, swap); if (!on()) { const j = el("button", { type: "button", className: "one-main", textContent: "Put me on the board" }); j.dataset.f = "join"; j.onclick = () => { box.close(); grown(); }; row.append(j); }
-    foot.append(row, el("p", { className: "fine", role: "status", textContent: note || (on() ? "The game makes up the names. Your real name is never sent." : "A grown-up turns it on. The game makes up the names, and your real name is never sent.") }));
+    const row = el("div", { className: "trow" }); if (on()) row.append(swap); else { const j = el("button", { type: "button", className: "one-main", textContent: "Put me on the board" }); j.dataset.f = "join"; j.onclick = () => { box.close(); grown(); }; row.append(j); }
+    foot.append(row, el("p", { className: "fine", role: "status", textContent: note || (on() ? "The game makes up the names. Your real name is never sent." : "A grown-up turned the board off for this device. They can turn it back on.") }));
     box.replaceChildren(el("div", { className: "gtop" }, el("h2", { id: "toph", textContent: "High scores" }), shut), group("tsp", "Which sport", games.map((g) => tab("s" + g.k, g.icon, g.k === at.sport, () => { at.sport = g.k; }, g.name))),
       group("tlv", "Which level", levels.slice(1).map((n, i) => tab("l" + i, n, i + 1 === at.lvl, () => { at.lvl = i + 1; }))), group("tpe", "Since when", PER.map(([k, t]) => tab("p" + k, t, k === at.per, () => { at.per = k; }))), el("h3", { textContent: `${G.name}, ${levels[at.lvl]}` }), list, foot);
     const self = list.querySelector(".me"); if (self) list.scrollTop = self.offsetTop - list.offsetTop - list.clientHeight / 2;   // on a phone the list scrolls: start where you are

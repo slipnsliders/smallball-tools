@@ -2,7 +2,7 @@
 // This file is the frame: picking, tries, points, the pie and the screen. Each sport is its own file with the same few parts (see soccer.mjs):
 //   turn(level) → a new try · down/move/up/key = the touch · step(dt) · draw(canvas, art) · paintField(canvas, view, layer) · view(v) = the screen changed
 // A sport tells the frame how a try went with host.done(points, big words, small words), then host.next().
-// Best scores are kept in this browser as hit-derby. Nothing leaves it, unless a grown-up turns on the high score board (top.mjs).
+// Best scores are kept in this browser as hit-derby. The only thing that leaves it is a round's score for the high score board, under a made-up name (top.mjs).
 import * as K from "./kit.mjs?v=23"; import * as Scene from "./scene.mjs?v=23"; import * as A from "./sound.mjs?v=23"; import * as soccer from "./soccer.mjs?v=23"; import * as basketball from "./basketball.mjs?v=23"; import * as hockey from "./hockey.mjs?v=23"; import * as golf from "./golf.mjs?v=23"; import * as football from "./football.mjs?v=23"; import * as baseball from "./baseball.mjs?v=23";
 import * as H from "./home.mjs?v=23"; import * as C from "./cue.mjs?v=23"; import * as Arc from "../assets/arcade.mjs?v=1"; import * as T from "./top.mjs?v=23";
 const $ = (id) => document.getElementById(id), { cl, mem } = K;
