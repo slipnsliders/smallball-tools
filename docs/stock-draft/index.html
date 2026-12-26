@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
+<!-- Not linked from anywhere, and shows nothing until data.json says "state": "open". The numbers come from a tool that runs by hand;
+     never hand-edit them. index.html?sample shows made-up clubs (sample.json). Test: node tools/stock-draft-test.mjs -->
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%81%3C/text%3E%3C/svg%3E">
+<title>Stock Draft Report · SmallBall.Club</title>
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+main{padding-block:30px 60px}
+.sd-lead{max-width:64ch;color:var(--muted);margin:0 0 8px}
+.sd-sample{display:inline-block;background:var(--gold);color:#1b1400;font-weight:700;border-radius:8px;padding:6px 12px;margin:8px 0}
+.sd-g{width:100%;border-collapse:separate;border-spacing:3px;font-variant-numeric:tabular-nums;margin-top:18px}
+.sd-g th{font-size:14px;font-weight:600;color:var(--muted);padding:2px}.sd-g th:first-child{text-align:left}
+.sd-g td{height:40px;text-align:center;border-radius:4px;padding:0 2px}.sd-g td.sd-n{text-align:left;width:26%}.sd-g td.sd-t{font-weight:700}
+.sd-g button{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;min-height:40px;line-height:1.15;padding:10px 6px;font-weight:600;border-radius:4px}
+.sd-g button:hover{background:var(--panel)}.sd-g button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sd-g button:focus-visible,.sd-s:focus-visible,.sd-w:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.sd-k{font-size:14px;color:var(--muted);max-width:74ch;margin:8px 0}
+.sd-club{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:22px;margin-top:26px;scroll-margin-top:90px}
+.sd-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}.sd-top h2,.sd-top h3{margin:0}
+.sd-w,.sd-s{font:600 16px Barlow,sans-serif;min-height:44px;max-width:100%;border-radius:999px;border:2px solid var(--edge);background:var(--bg2);color:var(--ink);padding:8px 16px;cursor:pointer}
+.sd-w[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1b1400}
+.sd-two{display:grid;grid-template-columns:1.2fr 1fr;gap:30px;margin-top:22px}
+.sd-two h3{margin-bottom:10px}
+.sd-f{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:18px}.sd-f div{border-top:2px solid var(--edge);padding-top:8px;font-size:14px;color:var(--muted)}.sd-f b{display:block;font-size:24px;line-height:1.2;color:var(--ink)}
+.sd-club svg{display:block;width:100%;height:270px}
+.sd-r{display:grid;grid-template-columns:96px 1fr 40px;gap:8px;align-items:center;margin:7px 0;font-size:16px}
+.sd-b{position:relative;height:20px;background:var(--bg2);border-radius:4px}.sd-b i,.sd-b u{position:absolute;left:0;top:0;height:20px;border-radius:4px;background:#4a80ff}.sd-b.sd-c i{height:9px}.sd-b u{top:auto;bottom:0;height:9px;background:var(--gold)}
+.sd-b b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.sd-men{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 26px;margin-top:20px}.sd-men p{margin:0}.sd-men b{display:block}
+.sd-list li{padding:4px 0}
+@media(max-width:760px){.sd-two{grid-template-columns:1fr;gap:22px}.sd-f{grid-template-columns:1fr 1fr}.sd-g{border-spacing:2px}.sd-g td{font-size:14px}.sd-g td.sd-n{width:28%}.sd-g button{font-size:14px;padding:8px 3px}.sd-club{padding:18px 14px}}
+</style>
+<script src="../assets/sitebar.js?v=20261224f" defer></script><link rel="stylesheet" href="../assets/one-style.css?v=1">
+</head>
+<body><main class="wrap" id="sd"><h1>Stock Draft Report</h1><p class="sd-lead" role="status">Loading…</p></main>
+<script type="module" src="app.mjs"></script>
+</body></html>
