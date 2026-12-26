@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.391.0
+// @version      1.392.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -545,7 +545,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.391.0";   // filled in by the build
+  const KIT_VERSION = "1.392.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4699,6 +4699,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.392.0", d: "Dec 25", k: "small", items: ["☄️ <b>Smooth ball trails in the Deluxe Trainer.</b> Every ball leaves one clean, glowing line, thin at the bat and full at the ball. No more squiggles.", "🏷️ <b>Names at the stations.</b> The man who is up has his name on top of his cage or by his spot. Catchers and throwers too. Off in ⚙️ DT settings → Scoreboards and names.", "🎨 <b>One club logo on the field.</b> It stays in the outfield and is off the catch circle."], mob: ["☄️ <b>Smooth ball trails in the Deluxe Trainer.</b> Every ball leaves one clean, glowing line, thin at the bat and full at the ball. No more squiggles.", "🏷️ <b>Names at the stations.</b> The man who is up has his name on top of his cage or by his spot. Catchers and throwers too. Off in ⚙️ More on a phone or ⚙️ DT settings on an iPad → Scoreboards and names.", "🎨 <b>One club logo on the field.</b> It stays in the outfield and is off the catch circle."] },
     { v: "1.391.0", d: "Dec 25", k: "small", items: ["🧢 <b>A coach is there from the start.</b> Haven't picked one? The eight SBSN coaches take turns, a different one each time you train. Like who you got? Press 👍 Keep.", "🧢 Your pick stays your pick, and if you sent the coach home, that stays too. ✕ says no thanks, and 🔄 Take turns in the coach's ⚙️ brings the rotation back."] },
     { v: "1.390.0", d: "Dec 25", k: "small", items: ["📋 <b>Clearer scoreboards in the Deluxe Trainer.</b> Pitch, Throw, Power, Contact and Skill are bigger and plainer: who is up, his last ball, his average and best, or his hits and streak. No more flashing. Off in ⚙️ DT settings → Bigger scoreboards.", "⚾ <b>Only ball trails on the diamond.</b> Power is red, Contact is yellow, Skill is green. The circles and labels are gone. Contact and Skill balls stay closer to the infield, and their trails are easier to see.", "🧹 <b>A cleaner right side.</b> Training now and Station bests left the side bar: they are the 🏋️ Now and 🏆 Bests tabs on the top scoreboard. The man card and his ball selectors come first, then the coach."], mob: ["📋 <b>Clearer scoreboards in the Deluxe Trainer.</b> Pitch, Throw, Power, Contact and Skill are bigger and plainer: who is up, his last ball, his average and best, or his hits and streak. No more flashing. Off in ⚙️ More on a phone or ⚙️ DT settings on an iPad → Bigger scoreboards.", "⚾ <b>Only ball trails on the diamond.</b> Power is red, Contact is yellow, Skill is green. The circles and labels are gone. Contact and Skill balls stay closer to the infield, and their trails are easier to see.", "🧹 <b>A cleaner right side.</b> Training now and Station bests left the side bar: they are the 🏋️ Now and 🏆 Bests tabs on the top scoreboard. The man card and his ball selectors come first, then the coach."] },
     { v: "1.389.0", d: "Dec 25", k: "small", mob: [], items: ["🔒 <b>Lock skill at any number:</b> the 🔒 picker on the Deluxe Trainer man card has a slider that opens 5 points above his skill, so you can pick the exact level, plus −1/+1, a one-tap 100 and Off. <b>🔒 All his skills at 100 → rest</b> locks all seven at once and sends him to rest when he gets there; <b>👥 Whole club at 100</b> does it for every man (tap again to take them off)."] },
@@ -8731,7 +8732,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     ["rail", "heat", "🔥", "Throw heat map + averages", "Where his last 10 throws landed, and averages on the boards.", () => (dtLsv("sbx-dt-heat") === "0" ? "off" : "on")],
     ["rail", "cagetag", "📏", "Throw lane distances", "Faint distance marks along the throwing lane.", () => (dtLsv("sbx-dt-cagetag") === "0" ? "off" : "on")],
     ["rail", "welcome", "👋", "Welcome in the grass", "A short welcome fades through the outfield when DT opens.", () => (dtLsv("sbx-dt-welcome") === "0" ? "off" : "on")],
-    ["rail", "signs", "📋", "Bigger scoreboards", "Pitch, Throw, Power, Contact and Skill: who is up, his last ball, average and best, or his hits and streak. Off = SmallBall’s own boards.", () => (dtLsv("sbx-dt-signs") !== "0" ? "on" : "off")],
+    ["rail", "signs", "📋", "Scoreboards and names", "Pitch, Throw, Power, Contact and Skill: his last ball, average and best, or his hits and streak, with each man’s name at his station. Off = SmallBall’s own boards.", () => (dtLsv("sbx-dt-signs") !== "0" ? "on" : "off")],
     ["rail", "trails", "☄️", "Ball trails", "Where Power, Contact and Skill balls leave a trail: the big diamond, their cages, or nowhere.", () => dtTrail()],
     ["rail", "look", "🖌️", "Field colors and logo", "Your club's colors on the track and wall, your logo on the grass. Pick a scheme or your own.", () => dtLookLbl()],
     ["rail", "skin", "🎨", "Modern field", "Striped grass, running track, padded wall. Cages and men stay put.", () => (dtModern() ? "on" : "off")],
@@ -9286,7 +9287,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
         '<button type="button" class="mrow" data-dtx="cagetag" style="text-align:center;font-size:12px!important" title="Faint distance marks painted along the throwing lane, in feet from the thrower (a number every 50 ft)">📏 Throw lane distances: <b>' + ((() => { try { return localStorage.getItem("sbx-dt-cagetag") === "0" ? "off" : "on"; } catch (_) { return "on"; } })()) + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="welcome" style="text-align:center;font-size:12px!important" title="When the trainer opens a club, a short welcome fades in and out of the outfield grass (about 7 seconds, nothing stays)">👋 Welcome in the grass: <b>' + ((() => { try { return localStorage.getItem("sbx-dt-welcome") === "0" ? "off" : "on"; } catch (_) { return "on"; } })()) + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="skin" style="text-align:center;font-size:12px!important" title="A modern look for the trainer field: striped grass, a running track, a dark outfield wall. Cages, boards and men stay where they are">🎨 Modern field: <b>' + (dtModern() ? "on" : "off") + "</b></button>" +
-        '<button type="button" class="mrow" data-dtx="signs" style="text-align:center;font-size:12px!important" title="Pitch, Throw, Power, Contact and Skill: who is up, his last ball, average and best, or his hits and streak. Off = SmallBall’s own boards">📋 Bigger scoreboards: <b>' + (dtLsv("sbx-dt-signs") !== "0" ? "on" : "off") + "</b></button>" +
+        '<button type="button" class="mrow" data-dtx="signs" style="text-align:center;font-size:12px!important" title="Pitch, Throw, Power, Contact and Skill: his last ball, average and best, or his hits and streak, with each man’s name at his station. Off = SmallBall’s own boards">📋 Scoreboards and names: <b>' + (dtLsv("sbx-dt-signs") !== "0" ? "on" : "off") + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="trails" style="text-align:center;font-size:12px!important" title="Where Power, Contact and Skill balls leave a trail: on the big diamond, in their cages, or nowhere">☄️ Ball trails: <b>' + dtTrail() + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="look" style="text-align:center;font-size:12px!important" title="Your club\'s colors on the track, wall and top bar, your logo on the grass and your name on the wall">🖌️ Field colors and logo: <b>' + dtLookLbl() + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="heat" style="text-align:center;font-size:12px!important" title="A soft glow on the throwing lane where the man’s last 10 throws landed, and each man’s average on the THROW, POWER and PITCH boards">🔥 Throw heat map + board averages: <b>' + ((() => { try { return localStorage.getItem("sbx-dt-heat") === "0" ? "off" : "on"; } catch (_) { return "on"; } })()) + "</b></button>" +
@@ -31287,7 +31288,7 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
     if (L.lg) {
       const stamp = (cx, cy, h, sq, a) => { const s = Math.min(h / lg.height, h * 1.5 / lg.width), w = lg.width * s, y = lg.height * s; g.save(); g.translate(cx, cy); g.scale(1, sq); g.globalAlpha = a * 0.75; g.drawImage(lg, -w / 2, -y / 2, w, y); g.globalCompositeOperation = "soft-light"; g.globalAlpha = a; g.drawImage(lg, -w / 2, -y / 2, w, y); g.restore(); };
       const word = (cx, cy, px, a, sq) => { g.save(); g.translate(cx, cy); g.scale(1, sq); g.font = F(px); g.globalAlpha = a; g.lineJoin = "round"; g.lineWidth = px / 7; g.strokeStyle = main; g.strokeText(L.ini, 0, 0); g.fillStyle = L.ink; g.fillText(L.ini, 0, 0); g.restore(); };
-      if (lg) { stamp(455, 236, 132, 0.78, 0.62); stamp(280, 507, 118, 0.7, 0.55); } else if (L.ini) { word(455, 236, 92, 0.6, 0.75); word(280, 507, 64, 0.55, 0.68); }
+      if (lg) { stamp(455, 236, 132, 0.78, 0.62); } else if (L.ini) { word(455, 236, 92, 0.6, 0.75); }
       f.__sbxPatch = P;
       // how big that mark is on the field
       if (lg) { const s = Math.min(132 / lg.height, 198 / lg.width); f.__sbxMark = { w: lg.width * s / 2, h: lg.height * s * 0.39 }; } else if (L.ini) { g.font = F(92); f.__sbxMark = { w: g.measureText(L.ini).width / 2 + 6, h: 33 }; } }
@@ -31453,26 +31454,35 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
     t.swingResult = function (m, e, ...a) { const q = e && e.st && e.st.skill; k = q === "swing_power" ? "power" : q === "swing_skill" ? "skill" : "contact"; try { return sr.call(this, m, e, ...a); } finally { k = ""; } };
     t.throwBall = function (x0, y0, z0, x1, y1, dur, h, ...a) { try { if (k && y1 < y0 && dtcWhere() === "cages") { DTC.cg.push({ k, x0, y0, z0, x1, y1, h, at: this.clock, dur }); if (DTC.cg.length > 20) DTC.cg.shift(); } } catch (_) {} return tb.call(this, x0, y0, z0, x1, y1, dur, h, ...a); };
   }
-  // a thin trail behind a ball that fades in about a second: pt(0…1) = its path, e = seconds since the hit, dur = seconds it flies
+  // The trail behind a ball: pt(0…1) = its path, e = seconds since the hit, dur = seconds it flies. One smooth ribbon, thin at
+  // the bat and full at the ball, fading out behind it in about a second (Slip, Dec 25: "nice smooth ball trails. Visually
+  // appealing"). Each layer (soft glow, color, bright middle) is a single filled shape, so there are no joints to see.
   function dtcTail(g, pt, e, dur, col) {
-    const N = 26, L = 0.95, end = Math.min(1, e / dur); if (!(e > 0) || e > dur + L) return false; g.save(); g.globalCompositeOperation = "source-over"; g.lineCap = "round";
-    for (const [w, c, al] of [[4.4, "#0b1208", 0.32], [2.5, col, 1]]) for (let j = 0; j < N; j++) { const s1 = end * (j + 1) / N, k = Math.max(0, 1 - (e - s1 * dur) / L), p = pt(end * j / N), q = pt(s1); if (k * al < 0.01) continue; g.globalAlpha = k * al; g.strokeStyle = c; g.lineWidth = w * (0.45 + 0.55 * k); g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); }
+    const L = 0.95, end = Math.min(1, e / dur); if (!(e > 0) || e > dur + L) return false;
+    const s0 = Math.max(0, Math.min(end, (e - L) / dur)), N = 36, P = []; for (let i = 0; i <= N; i++) P.push(pt(s0 + (end - s0) * i / N));
+    const A = P[0], B = P[N], dx = B[0] - A[0], dy = B[1] - A[1], len = Math.hypot(dx, dy); if (len < 2) return true;
+    const live = Math.max(0, 1 - Math.max(0, e - dur) / L), Q = P.map((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(N, i + 1)], x = b[0] - a[0], y = b[1] - a[1], d = Math.hypot(x, y) || 1; return [p[0], p[1], -y / d, x / d]; });
+    const rgb = [1, 3, 5].map((i) => parseInt(col.slice(i, i + 2), 16)), mix = (k) => rgb.map((v) => Math.round(v + (255 - v) * k)).join(",");
+    g.save(); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; g.shadowBlur = 0;
+    for (const [w, c, al] of [[7.5, mix(0), 0.2], [4.6, mix(0), 0.32], [2.7, mix(0), 1], [1, mix(0.72), 0.85]]) {
+      const G = g.createLinearGradient(A[0], A[1], B[0], B[1]); for (const k of [0, 0.25, 0.5, 0.75, 1]) G.addColorStop(k, "rgba(" + c + "," + (al * live * k).toFixed(3) + ")");
+      const R = (i) => w / 2 * (0.2 + 0.8 * i / N); g.fillStyle = G; g.beginPath(); Q.forEach((q, i) => { const r = R(i); g[i ? "lineTo" : "moveTo"](q[0] + q[2] * r, q[1] + q[3] * r); });
+      g.arc(B[0], B[1], R(N), Math.atan2(Q[N][3], Q[N][2]), Math.atan2(-Q[N][3], -Q[N][2]), true); for (let i = N; i >= 0; i--) { const q = Q[i], r = R(i); g.lineTo(q[0] - q[2] * r, q[1] - q[3] * r); } g.closePath(); g.fill(); }
     g.restore(); return true;
   }
   function dtcCageTails(t) { const g = t.g; if (!g || !DTC.cg.length) return; if (DTC.team !== t.teamId || dtcWhere() !== "cages") { DTC.cg = []; return; }
     DTC.cg = DTC.cg.filter((b) => dtcTail(g, (s) => [b.x0 + (b.x1 - b.x0) * s, b.y0 + (b.y1 - b.y0) * s - b.z0 * (1 - s) - 4 * b.h * s * (1 - s)], t.clock - b.at + 0.001, b.dur, DTC_COL[b.k]) || t.clock <= b.at); }
   // Contact and Skill balls on the diamond (Slip, Dec 25: "Contact tails should be line drives. Skills should find gaps and be
   // seeing eye singles", then "They have gone too far away. Power is still good"): both stay close, well inside Power's flies, and
-  // the ball and trail are as big and last as long as Power's. Contact = a flat liner over the infield that drops in just behind
-  // it; Skill = a bouncer through a gap (either side of second, or the holes) that stops where the grass starts; a Skill miss is a
-  // grounder that dies in the infield. The paths are straight. Hit or miss is real, the direction is made up.
+  // the ball and trail are as big and last as long as Power's. Contact = a liner over the infield that drops in just behind it;
+  // Skill = a low one through a gap (either side of second, or the holes) that rolls to where the grass starts; a Skill miss is a
+  // grounder that dies in the infield. One smooth curve each, no hops (Slip, Dec 25: "Make sure the ball lines aren't squiggling"). Hit or miss is real, the direction is made up.
   function dtcAim(f) { const sd = f.a < 0.5 ? -1 : 1, u = (f.a * 2) % 1;
     if (f.k === "contact") return dtcPt(150 + 40 * f.b, sd * (6 + 32 * u));
     if (!f.on) return dtcPt(80 + 34 * f.b, sd * 36 * u);
     return dtcPt(170 + 8 * f.b, sd * (u < 0.5 ? 9 + 12 * u : 22 + 9 * u)); }
-  const dtcSmall = (f) => { const E = f.e || (f.e = dtcAim(f)), dx = E.x - DTC_H.x, dy = E.y - DTC_H.y;
-    return (s) => { let p = s, z; if (f.k === "contact") z = s < 0.84 ? 5 * (1 - s / 0.84) + 40 * (s / 0.84) * (1 - s / 0.84) : 14 * (s - 0.84) * (1 - s) / 0.0256 * 0.25; else { p = 1 - Math.pow(1 - s, 1.7); const n = p * 5; z = p > 0.98 ? 0 : 9 * Math.pow(1 - p, 1.2) * Math.abs(Math.sin(n * Math.PI)); }
-      const y = DTC_H.y - 2 + dy * p; return [DTC_H.x + dx * p, y - z, y]; }; };
+  const dtcSmall = (f) => { const E = f.e || (f.e = dtcAim(f)), dx = E.x - DTC_H.x, dy = E.y - DTC_H.y, up = f.k === "contact" ? 26 : f.on ? 11 : 0;
+    return (s) => { const p = f.k === "contact" ? s : 1 - Math.pow(1 - s, 1.7), y = DTC_H.y - 2 + dy * p; return [DTC_H.x + dx * p, y - 4 * up * p * (1 - p), y]; }; };
   const dtcList = (k, bd) => { const pid = DTC.by[bd], L = pid != null && DTC[k][pid]; return L && L.length ? L : null; };
   const dtcHrs = (pw, now) => pw.filter((h) => h.ft >= DTC_HR && dtcFly(h, now).e >= DTC_HR / Math.min(h.ft, 430));   // homers whose ball has cleared the wall
   // 🏠 Ratings behind home plate (Slip, Dec 24: "Put power bar with hr stats at the plate somehow nicely I don't like it in the
@@ -31495,7 +31505,7 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
   // 📋 Scoreboards (Slip, Dec 25: "Upgrade the actual scoreboards around the cages with numbers and the stats", then "Scoreboards got
   // too zazzy. Lets make sure they display information. Extend them if needed"). DT draws five small board pictures with one line
   // on each. The kit draws its own bigger board at the same spot and in the same order as DT's picture (so a man in front of it
-  // stays in front), and holds back DT's own lines for that frame. Plain rows, a word and a number: whose board it is, his last
+  // stays in front), and holds back DT's own lines for that frame. Plain rows, a word and a number: which station, the man's last
   // ball, his average (last 10) and his best; or his last 10 as a %, how many he hit and his streak. No bulbs, no flashing; a new
   // best only turns its number gold for a few seconds. All real readings. Drawn again only when something on it changes.
   // Switch: sbx-dt-signs ("0" = DT's own boards).
@@ -31521,19 +31531,37 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
     x.fillStyle = "rgba(255,255,255,.85)"; rr(0, W, H, 4); x.fill(); x.fillStyle = (LK && LK.main) || "#1d2a44"; rr(0.9, W - 1.8, H - 1.8, 3.4); x.fill(); x.fillStyle = "#0b101b"; rr(3, W - 6, H - 6, 2); x.fill();
   }
   function dtbDraw(t, bd, D, LK, now) {   // one board, W × (H + posts), at 3 dots per field point
-    const [, , W, H, P, nm, col, ink] = D, S = 3, d = DTB.team === t.teamId ? DTB.S[bd] : null, gold = !!(d && d.gold && now - d.gold < 5000);
-    const C = DTB.C[bd] || (DTB.C[bd] = { sig: "" }), sig = [d && d.pid, d && d.at, LK && LK.main, gold].join("|"); if (C.sig === sig && C.c) return C.c; C.sig = sig;
+    const [, , W, H, P, nm, col, ink] = D, S = 3, up = dtnAt(t, bd === "contact" ? "contY" : bd === "pitch" ? "pen" : bd === "throw" ? "lane" : bd)[0], d0 = DTB.team === t.teamId ? DTB.S[bd] : null, d = up && d0 && d0.pid !== up.pid ? null : d0, gold = !!(d && d.gold && now - d.gold < 5000);
+    const C = DTB.C[bd] || (DTB.C[bd] = { sig: "" }), sig = [d && d.pid, d && d.at, LK && LK.main, gold, !!up].join("|"); if (C.sig === sig && C.c) return C.c; C.sig = sig;
     const c = C.c || (C.c = document.createElement("canvas")); if (c.width !== W * S || c.height !== (H + P) * S) { c.width = W * S; c.height = (H + P) * S; } const x = c.getContext("2d"); x.setTransform(S, 0, 0, S, 0, 0); x.clearRect(0, 0, W, H + P); x.textBaseline = "middle";
     if (P) for (const px of [W * 0.2, W * 0.8]) { x.fillStyle = "#334155"; x.fillRect(px - 2.5, H - 2, 5, P + 2); }
     dtbFrame(x, W, H, LK);
     const T = (s, px, cl, X, Y, al, wt) => { x.font = dtbFont(px, wt); x.textAlign = al; x.fillStyle = cl; x.fillText(s, X, Y); return x.measureText(s).width; };
     x.fillStyle = col; x.fillRect(3, 3, W - 6, 14); const w0 = T(nm, 10.5, ink, 7, 10.5, "left", 900);
-    if (d) { let s = d.nm; x.font = dtbFont(9.5, 700); while (s.length > 2 && x.measureText(s).width > W - 18 - w0) s = s.replace(/…$/, "").slice(0, -1) + "…"; T(s, 9.5, ink, W - 7, 10.6, "right", 700); }
+    if (d && !up) { let s = d.nm; x.font = dtbFont(9.5, 700); while (s.length > 2 && x.measureText(s).width > W - 18 - w0) s = s.replace(/…$/, "").slice(0, -1) + "…"; T(s, 9.5, ink, W - 7, 10.6, "right", 700); }
     const row = (lb, v, y, px, cl) => { T(lb, 10.5, "#cbd5e1", 7, y, "left", 700); const [, a, u] = /^([\d,]+)( (?:ft|mph))$/.exec(v) || [0, v, ""]; let X = W - 7; if (u) X -= T(u, Math.min(px, 9.5), cl, X, y + (px > 12 ? 3 : 0.6), "right", 800); T(a, px, cl, X, y, "right", 900); };
     if (!d) { T("No balls yet", 11, "#94a3b8", W / 2, 17 + (H - 20) / 2, "center", 700); return c; }
     row(d.big[0], d.big[1], 27.4, d.big[1] === "100%" ? 15.5 : 18, "#ffd84a"); x.fillStyle = "rgba(255,255,255,.16)"; x.fillRect(6, 37, W - 12, 0.8);
     row(d.st[0][0], d.st[0][1], 44.2, 11.5, "#fff"); row(d.st[1][0], d.st[1][1], 56.4, 11.5, gold ? "#ffd84a" : "#fff");
     return c;
+  }
+  // 🏷️ Who is up, right at his station (Slip, Dec 25: "Put player at stations on top of cage or in a logical spot", "Player name
+  // name at stations"): a name plate on top of each cage and of the bullpen net, one by the thrower's feet, one per man round the
+  // catch circle, and a list over the catching gun. All on the ground, under every man. Goes with the 📋 scoreboards switch.
+  const DTN_AT = [["power", 648, 532, "power"], ["contY", 776, 472, "contact"], ["skill", 816, 143, "skill"], ["pen", 124, 572, "pitch"], ["lane", 686, 243, "throw"]];
+  const dtnAt = (t, id) => (t.men || []).filter((m) => m && m.slot && m.slot.st && m.slot.st.id === id && m.mode === "train");
+  const DTN_C = new Map();
+  function dtnTag(g, di, s, cx, cy, col) {   // one plate, its picture kept so a frame only copies it
+    const k = s + "|" + col; let c = DTN_C.get(k); if (!c) { c = document.createElement("canvas"); const S = 3, x = c.getContext("2d"), f = dtbFont(10.5, 800); x.font = f; const w = Math.ceil(x.measureText(s).width) + 14, h = 15; c.width = w * S; c.height = h * S; x.scale(S, S);
+      x.beginPath(); if (x.roundRect) x.roundRect(0.6, 0.6, w - 1.2, h - 1.2, 4); else x.rect(0.6, 0.6, w - 1.2, h - 1.2); x.fillStyle = "rgba(11,16,27,.92)"; x.fill(); x.lineWidth = 1.2; x.strokeStyle = col; x.stroke();
+      x.font = f; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#fff"; x.fillText(s, w / 2, h / 2 + 0.6); if (DTN_C.size > 80) DTN_C.clear(); DTN_C.set(k, c); }
+    const w = c.width / 3, h = c.height / 3; g.save(); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.imageSmoothingQuality = "high"; di.call(g, c, cx - w / 2, cy - h / 2, w, h); g.restore();
+  }
+  function dtnField(t) {
+    const g = t.g; if (!g || !dtbOn()) return; const di = g.drawImage, cut = (n) => (n.length > 11 ? n.slice(0, 10) + "…" : n);
+    for (const [id, x, y, bd] of DTN_AT) { const m = dtnAt(t, id)[0]; if (m) dtnTag(g, di, dtbName(m), x, id === "pen" && t.img.display_pitch && t.img.display_pitch.__sbxPen ? 552 : y, DTB_AT[bd][6]); }
+    for (const m of dtnAt(t, "circle")) dtnTag(g, di, dtbName(m), m.slot.x, m.slot.y + (m.slot.x === 360 ? 12 : 17), "#cbd5e1");
+    const L = dtnAt(t, "gun").map((m) => cut(dtbName(m))); for (let i = 0; i < L.length; i += 2) dtnTag(g, di, L.slice(i, i + 2).join(" · "), 882, 318 + 8 * i, "#ffd84a");
   }
   // DT draws its board pictures with drawImage, in order with the men: swap the kit's board in right there
   function dtbSwap(t) {
@@ -31556,7 +31584,7 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
     if (dia) DTC.fl = DTC.fl.filter((f) => dtcTail(g, dtcSmall(f), (now - f.at) / 1000 + 0.001, f.dur / 1000, DTC_COL[f.k]));
     if (pw && dia) pw.forEach((h) => { const f = dtcFly(h, now), age = Math.min(1, 6 - (now - h.at - f.dur) / 1000); if (f.s <= 0) return;
       if (h.at) dtcTail(g, (k) => { const q = dtcArc(h, k); return [q.x, q.y]; }, (now - h.at) / 1000, f.dur / 1000, DTC_COL.power);   // light, like the other two (Slip, Dec 24: "With light trails")
-      if (f.s < 1 || h.ft >= DTC_HR || !(age > 0)) return;
+      if (f.s < 1 || h.ft >= DTC_HR || !(age > 0) || Math.hypot(dtcArc(h, 1).x - 455, dtcArc(h, 1).y - 700.5) > 402) return;   // no hole on the wall itself
       const L = dtcArc(h, 1), r = 4 + Math.min(4, h.ft / 80);   // 💣 the crater: dark scorched hole, a lighter dirt rim, burned into the grass
       g.save(); g.globalAlpha = age;
       const gr = g.createRadialGradient(L.x, L.y, 0, L.x, L.y, r * 2.2); gr.addColorStop(0, "rgba(40,22,10,.85)"); gr.addColorStop(0.45, "rgba(70,40,18,.6)"); gr.addColorStop(0.7, "rgba(150,105,60,.45)"); gr.addColorStop(1, "rgba(150,105,60,0)");
@@ -31844,7 +31872,7 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
   // flickered.) The 5 ms guess is only left for a man drawn outside draw().
   function dtxHook(t) {
     if (t.__sbxDtx) return; t.__sbxDtx = true;
-    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { const nw = performance.now(), nf = this.__sbxNewF; if (nf == null ? nw - (this.__sbxNumAt || 0) > 5 : nf) { if (nf) this.__sbxNewF = false; try { dtSkin(this); dtLook(this); } catch (_) {} try { if (dtWelcomeOn()) dtLookHide(this); } catch (_) {} try { dtPlate(this); } catch (_) {} try { dtPen(this); } catch (_) {} if (dtRoomy()) dtRestNums(this); if (dtCageTagOn()) dtCageTags(this); try { if (dtCagesOn()) dtCagesUnder(this); dtcCageTails(this); } catch (_) {} if (dtWelcomeOn()) dtWelcome(this); if (dtHeatOn()) dtHeat(this); } this.__sbxNumAt = nw; } catch (_) {} try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
+    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { const nw = performance.now(), nf = this.__sbxNewF; if (nf == null ? nw - (this.__sbxNumAt || 0) > 5 : nf) { if (nf) this.__sbxNewF = false; try { dtSkin(this); dtLook(this); } catch (_) {} try { if (dtWelcomeOn()) dtLookHide(this); } catch (_) {} try { dtPlate(this); } catch (_) {} try { dtPen(this); } catch (_) {} if (dtRoomy()) dtRestNums(this); if (dtCageTagOn()) dtCageTags(this); try { if (dtCagesOn()) dtCagesUnder(this); dtcCageTails(this); } catch (_) {} try { dtnField(this); } catch (_) {} if (dtWelcomeOn()) dtWelcome(this); if (dtHeatOn()) dtHeat(this); } this.__sbxNumAt = nw; } catch (_) {} try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
       const k = dtSizeK(), g = this.g; if (k === 1 || !g || !m || !isFinite(m.x) || !isFinite(m.y)) return dm.call(this, m, ...a);
       g.save(); try { g.translate(m.x, m.y); g.scale(k, k); g.translate(-m.x, -m.y); return dm.call(this, m, ...a); } finally { g.restore(); } }; }
     try { dtHeatHook(t); } catch (_) {} try { dtCagesHook(t); } catch (_) {} try { dtbHook(t); } catch (_) {}
