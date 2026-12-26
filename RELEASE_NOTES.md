@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🔔 **SB Alerts shows your day at a glance**: Due Up lists the next games in each group with the time left and ▶ Play, no tap needed. The red numbers now count games to start now, and add up to Due Up. On iPhone, the top no longer hides under the clock and the gap under Open SmallBall is closed.
 
 ## December 25, 2026 (Club Kit 1.390.0: clearer Deluxe Trainer scoreboards)
 - 📋 **Clearer scoreboards.** Pitch, Throw, Power, Contact and Skill are bigger and plainer: who is up, his last ball, his average and best, or his hits and streak. No more flashing.
@@ -31,7 +32,6 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎅 **Christmas Santa links**: Slip can send a Santa Small card by link (smallball.club/cards/santa/). Anyone can open it, with or without the Club Kit, and claim the real Quick Train ticket once with their club number.
 - 🎄 The Season of Giving page now reads right after the Christmas collection closed. Tickets sent now show in the Prize Vault record.
 - 🔔 **SB Alerts is easier to read** (https://smallball.club/alerts/): ⚡ Due Up is now one short list, one line for each thing that wants you, with the time left and ▶ Play. Tap a line, or one of the new icons at the top, to open that part. ⛰️ The Hill has its own section, like the Lockout League and Pro League. Every switch is on a second tab, 🔔 Alerts.
-- 🔔 **SB Alerts shows your day at a glance**: Due Up lists the next games in each group with the time left and ▶ Play, no tap needed. The red numbers now count games to start now, and add up to Due Up. On iPhone, the top no longer hides under the clock and the gap under Open SmallBall is closed.
 - ⚡ **QuickDraw QuickTrain in SB Alerts**: see which of your clubs has the most TP to spend and open QuickDraw in one tap. Tickets are still picked and confirmed in the Club Kit.
 - 📧 **Every email in one place**: Lockout League and CFB Playoff emails can now be turned on or off in SB Alerts too (Tournament Central 4.56), and Turn off all emails covers them. The link in a league email goes straight to those switches if you have SB Alerts.
 - 🎆 Fireworks and a party popper for the big moments in the Derby, and a pirate ship, a dinosaur, a waterfall and palms around the mini putt holes.
