@@ -23,14 +23,14 @@ assert.equal(has(side(1, 6, 60, { b: nine(0), ln: [0, 0, 0, 0, 0, 0, 0, 0, 6] })
 assert.equal(has(side(1, 6, 60, { b: nine(0), ln: [6, 0, 0, 0, 0, 0, 0, 0] }), side(2, 5, 60, { ln: [0, 0, 0, 0, 0, 0, 0, 0, 5] }), true), "");
 assert.equal(has(side(1, 6, 60, { b: nine(0) }), side(2, 5, 75, { b: nine(0) }), false, { inn: 12 }), "night,giant,nohitter");
 // the news only lists countries that weren't there last time
-const R = {}, N = [], A = (...w) => ({ countries: ["be", "dk", "fr"].map((a2) => ({ a2, wins: w.includes(a2) ? 1 : 0 })) });
+const R = {}, N = [], A = (...w) => ({ countries: ["be", "dk", "fr"].map((a2) => ({ a2, games: a2 === "fr" ? 2 : w.includes(a2) ? 1 : 0, wins: w.includes(a2) ? 1 : 0 })) });
 assert.deepEqual(addRead(R, N, "1", A("be"), "x", "t1"), []); assert.deepEqual(addRead(R, N, "1", A("be", "dk"), "y", "t2"), ["dk"]);
-assert.deepEqual(N, [["t2", 1, "dk"]]); assert.equal(addRead(R, N, "1", {}, "z", "t3"), null); assert.equal(R[1].of, 3);
+assert.deepEqual(N, [["t2", 1, "dk"]]); assert.equal(addRead(R, N, "1", {}, "z", "t3"), null); assert.equal(R[1].of, 3); assert.deepEqual(R[1].v, ["fr"]);   // played, not beaten = visited
 // next stops: the weakest club that still gives gold comes first, never your own clubs, a country already beaten or a club nobody plays
 const Q = { ...P, 5: { n: "Dane 2", o: "Di", c2: "dk" }, 6: { n: "Swede", o: "Ed", c2: "se" }, 7: { n: "Finn", o: "Flo", c2: "fi" }, 8: { n: "Asleep", o: "Gus", c2: "no" } };
 const S = { 1: 60, 2: 55, 3: 50, 4: 40, 5: 52, 6: 30, 7: 85, 8: 50 };
 assert.deepEqual(nextStops({ 1: { w: ["be"] } }, Q, S, ["1", "2", "3", "4", "5", "6", "7"]), { 1: [["dk", 5, 1], ["se", 6, 0], ["fi", 7, 1]] });
 assert.deepEqual(nextStops({ 1: { w: ["be", "dk", "se", "fi"] }, 2: { w: [] } }, Q, S, ["4", "5", "6", "7"]), {});
 // together: every stamp, and the countries nobody has beaten, with the club seen most lately
-assert.deepEqual(together({ 1: { w: ["be", "us"] }, 2: { w: ["us"] } }, ["us", "be", "dk", "zz"], Q, { 4: "2026-12-10", 5: "2026-12-12" }, S), { st: 3, un: [["dk", 5, "Dane 2", 6], ["zz", 0, "", 0]] });
+assert.deepEqual(together({ 1: { w: ["be", "us"] }, 2: { w: ["us"], v: ["dk"] } }, ["us", "be", "dk", "zz"], Q, { 4: "2026-12-10", 5: "2026-12-12" }, S), { st: 3, vis: 3, un: [["dk", 5, "Dane 2", 6, 1], ["zz", 0, "", 0, 0]] });
 console.log("Challenges robot: all good.");

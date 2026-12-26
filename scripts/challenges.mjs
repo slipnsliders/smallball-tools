@@ -7,11 +7,11 @@
 //      SmallBall's own and the tour board ranks by it. At most --max clubs a run, only ones that played since the last read.
 // Official games only (BigLeague and ProLeague), like SmallBall's own count. Ties and games between one owner's clubs don't count.
 // Writes, only when something changed:
-//   docs/challenges/board.json   { v, updated_at, since, now: countries with a club, clubs, us: { st: stamps by every club, un: [[country nobody has beaten, a club there, its name, stars]] }, rows: [[id, club, owner, star10, countries, of, gold]], news: [[when, id, country, beaten club, gold 1/0]], have: [clubs with each badge] }
+//   docs/challenges/board.json   { v, updated_at, since, now: countries with a club, clubs, us: { st: stamps by every club, vis: countries somebody has played, un: [[country nobody has beaten, a club there, its name, stars, visited 1/0]] }, rows: [[id, club, owner, star10, countries beaten, of, gold, countries visited (played, won or not)]], news: [[when, id, country, beaten club, gold 1/0]], have: [clubs with each badge] }
 //   docs/challenges/c/<last digit of the club ID>.json   { v, c: { "<id>": { p: { "<country>": [game, day, beaten club, its star10, runs, runs against, gold 1/0, own star10] }, az, st: [star levels beaten], ow: owners beaten, b: [wins for each badge] } } }
 //   docs/challenges/next.json    { v, cn: { country: name }, t: { club ID: [name, star10] }, c: { "<id>": [[country, club to beat, gold 1/0], ...] } }: each touring club's
 //                                best next countries (nextStops below), for the kit, the status page and SB Alerts.
-//   docs/challenges/read.json    the robot's notes: { "<id>": { g: newest game when read, w: countries beaten, of } }. Don't hand-edit.
+//   docs/challenges/read.json    the robot's notes: { "<id>": { g: newest game when read, w: countries beaten, v: countries played but not beaten, of } }. Don't hand-edit.
 // A stamp once given is kept, even if the beaten club changes its flag later. Never skills, mood or fit.
 //
 //   node scripts/challenges.mjs [--max 120] [--pause 500] [--base https://play.smallball.com] [--out docs/challenges]
@@ -67,7 +67,8 @@ export function count(games, places, old = {}) {
 export function addRead(R, news, id, ans, newest, when) {
   const L = (ans && ans.countries) || []; if (!L.length) return null;
   const w = L.filter((x) => x.wins > 0).map((x) => x.a2).sort(), was = R[id], add = was ? w.filter((x) => !was.w.includes(x)) : [];
-  R[id] = { g: newest, w, of: L.length };
+  // visited = played there, no win yet (Benton, Dec 26 2026: "Visiting a country is playing but not winning")
+  R[id] = { g: newest, w, v: L.filter((x) => x.games > 0 && !(x.wins > 0)).map((x) => x.a2).sort(), of: L.length };
   for (const a of add) news.unshift([when, +id, a]);
   news.splice(NEWS); return add;
 }
@@ -95,14 +96,14 @@ export function nextStops(R, places, star, clubs, n = STOPS) {
 // What every club has done together (Benton, Dec 26 2026: "Less of a competition and more of a journey together"): all stamps, and
 // the countries with a club that nobody has beaten yet, each with one club to play there (the one seen most lately).
 export function together(R, now, places, newest, star) {
-  const been = new Set(), out = []; let st = 0;
-  for (const r of Object.values(R)) { st += r.w.length; for (const a of r.w) been.add(a); }
+  const been = new Set(), seen = new Set(), out = []; let st = 0;
+  for (const r of Object.values(R)) { st += r.w.length; for (const a of r.w) been.add(a); for (const a of r.v || []) seen.add(a); }
   for (const a of now) {
     if (been.has(a)) continue;
     const t = Object.keys(places).filter((id) => places[id].c2 === a).sort((x, y) => (x === VAULT) - (y === VAULT) || String(newest[y] || "").localeCompare(String(newest[x] || "")) || x - y)[0];
-    out.push(t ? [a, +t, places[t].n || "Club " + t, Math.ceil(num(star[t]) / 10)] : [a, 0, "", 0]);
+    out.push(t ? [a, +t, places[t].n || "Club " + t, Math.ceil(num(star[t]) / 10), seen.has(a) ? 1 : 0] : [a, 0, "", 0, seen.has(a) ? 1 : 0]);
   }
-  return { st, un: out.sort((x, y) => x[0].localeCompare(y[0])) };
+  return { st, vis: now.filter((a) => been.has(a) || seen.has(a)).length, un: out.sort((x, y) => x[0].localeCompare(y[0])) };
 }
 
 async function main() {
@@ -122,7 +123,7 @@ async function main() {
 
   const R = had("read.json", {}), B0 = had("board.json", { news: [] }), news = B0.news.slice(), when = new Date().toISOString();
   let now = B0.now || 0, lands = null; try { lands = (await get("/world")).filter((x) => x.now > 0).map((x) => x.a2); now = lands.length || now; } catch (e) { console.log(e.message); }
-  const due = Object.keys(C).filter((id) => newest[id] && wins[id] && (!R[id] || R[id].g < newest[id]))
+  const due = Object.keys(C).filter((id) => newest[id] && wins[id] && (!R[id] || !R[id].v || R[id].g < newest[id]))
     .sort((a, b) => (R[b] ? R[b].w.length : wins[b]) - (R[a] ? R[a].w.length : wins[a]));
   // the leaders first, then whoever has waited longest, so a busy top never starves the rest
   const first = due.slice(0, Math.ceil(MAX / 2)), rest = due.slice(first.length).sort((a, b) => String((R[a] || {}).g || "").localeCompare(String((R[b] || {}).g || "")));
@@ -131,7 +132,7 @@ async function main() {
     try { if (addRead(R, news, id, await get("/teams/" + id + "/achievements"), newest[id], when)) read++; bad = 0; } catch (e) { if (++bad >= 5) { console.log("SmallBall isn't answering, stopping here: " + e.message); break; } }
     await sleep(PAUSE);
   }
-  const rows = Object.keys(R).filter((id) => R[id].w.length).map((id) => [+id, (places[id] || {}).n || name[id] || "Club " + id, (places[id] || {}).o || "", star[id] || 0, R[id].w.length, R[id].of, Object.entries((C[id] || fresh()).p).filter(([k, p]) => p[6] && R[id].w.includes(k)).length])
+  const rows = Object.keys(R).filter((id) => R[id].w.length).map((id) => [+id, (places[id] || {}).n || name[id] || "Club " + id, (places[id] || {}).o || "", star[id] || 0, R[id].w.length, R[id].of, Object.entries((C[id] || fresh()).p).filter(([k, p]) => p[6] && R[id].w.includes(k)).length, R[id].v ? R[id].w.length + R[id].v.length : null])
     .sort((a, b) => b[4] - a[4] || b[6] - a[6] || a[0] - b[0]);
   // who beat whom, for stamps the robot could trace to a game
   for (const n of news) if (n.length < 4) { const p = ((C[n[1]] || {}).p || {})[n[2]]; if (p) n.push(p[2], p[6]); }
