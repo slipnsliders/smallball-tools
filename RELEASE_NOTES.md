@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.407.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.407.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.407.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.407.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.408.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.408.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.408.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.408.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.62 |
@@ -33,6 +33,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎛 **Control room** (Slip's own page, admin key): one sorted to-do list of prizes to send, decisions and people waiting, trends and a panel per system, with the payout manager and other admin pages opening inside it.
 - 🔔 **SB Alerts shows your day at a glance**: Due Up lists the next games in each group with the time left and ▶ Play, no tap needed. The red numbers now count games to start now, and add up to Due Up. On iPhone, the top no longer hides under the clock and the gap under Open SmallBall is closed.
 - 📲 **Lockout League and CFB Playoff alerts on your phone** (Tournament Central 4.57): tick 📲 beside each one in SB Alerts → 🔔 Alerts. The league sends the day's games at 10 AM Eastern, a last call when your club hasn't played, finals and series results. The CFB Playoff sends one when your game's window opens. Email, phone or both.
+
+## December 26, 2026 (Club Kit 1.408.0: the Around the World leaderboard)
+- 🌍 Challenges and Achievements has a purple button on the Leagues page, whichever Leagues page you use. Before, only the 2005 page had it.
+- 🏁 The Around the World leaderboard is right on the Leagues page: the top clubs and where yours sit. The full list has its own Leaderboard tab, and leads smallball.club/challenges/.
+- 🧳 Visited countries. Play a club from a country and you've visited it, win or lose. Win and you've beaten it. The map and the leaderboard show both, and gold as before.
 
 ## December 26, 2026 (Club Kit 1.407.1: SmallCast keeps up for the whole game)
 - 📡 **SmallCast's play by play runs to the last out.** It used to stop around the 2nd or 3rd inning, and the box score's last plays and the Radio's calls stopped with it. Fixed on the computer, phone and iPad.
