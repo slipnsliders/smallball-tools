@@ -62,7 +62,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.406.1";   // filled in by the build
+  const KIT_VERSION = "1.407.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -222,6 +222,7 @@
     ["tixinv", "🎟 Ticket inventory: a full page (🎟 Tickets beside SmallBall's club picker, and in the Master Team List) with every ticket on every club you own. Gift a ticket or donate it to the Prize Vault right there, one confirm each; Use opens that club's trainer"], ["qdraw", "⚡ QuickDraw QuickTrain: use Quick Train, Batting Camp and Balance tickets without opening the trainer. Pick a ticket and a team, press Train, check it, then ✅ Yes, use it. Nothing is used before that. Needs 🎟 Ticket inventory on"],
     ["allclubs", "📋 Master Team List: a full page (in SmallBall's club picker, and a 📋 button beside it) with every club you own in one table: stars, TP, when each can train, good-match record and ProLeague status. Sort by any column"],
     ["gmsel", "🔁 Playing as switch on the Games page: click SmallBall's PLAYING AS card to switch to another of your clubs"],
+    ["cstory", "📖 Our story: a club's quote under its name and a small button that opens its story. On your own club, the same button is where you write yours"],
     ["challas", "⚔️ Challenge as: on another club's page, a row of your clubs under SmallBall's matchup to switch who you play as without leaving the page (✓ same stars, ⏳ when each can play), and a 🧢 Playing as pill that follows you down the page"],
     ...(pgtOpen() ? [["newlg", "🗂 New Leagues page (trial): the Season page becomes Leagues, with a BigLeague door, a ProLeague door and a User Leagues door, and where your clubs stand in all three. Off = the old Season page"],
       ["newgm", "⚔️ New Games page (trial): Quick challenge first, tabs for ProLeague, User Leagues and Tournaments, and 📜 History with every game your club has played. Off = the old Games page"]] : []),
@@ -245,7 +246,7 @@
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["coach", "cardmsg", "supsug", "sbsnask", "newlg", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "nofs", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "qdraw", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "chal", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["coach", "cardmsg", "supsug", "sbsnask", "newlg", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "nofs", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "qdraw", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "chal", "gamestabs", "cstory", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["team05", "newlg", "newgm", "fanmode", "sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble", "tpalert", "grumpy", "supsug"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -3954,7 +3955,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // "Save and reload"; the clubs list and the small options save as you change them.
   const SET_GROUPS = [
     ["every", "🌐 Every page", "The top menu, the club bar, the bottom-left 🧰 Club Kit button and the bottom-right chips.", ["mysb", "mystart", "tabs", "selector", "allclubs", "tixinv", "qdraw", "alert", "totop", "explorer", "clans", "mdock", "cchat", "alerts", "radio", "skinbtn", "sbsn", "sbsnch", "sbsnask"]],
-    ["clubpage", "🏠 Club page", "What shows on your own club's page and other clubs' pages.", ["dash", "season", "tier", "train", "notes", "teamtabs", "games", "stattrends", "sbsnvids", "sbsnout", "pog", "nohit", "daylead", "achtidy", "parks", "opps", "compare", "recap", "plmove", "challas", "scout"]],
+    ["clubpage", "🏠 Club page", "What shows on your own club's page and other clubs' pages.", ["dash", "season", "tier", "train", "notes", "teamtabs", "games", "stattrends", "sbsnvids", "sbsnout", "pog", "nohit", "daylead", "achtidy", "parks", "opps", "compare", "recap", "plmove", "cstory", "challas", "scout"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["sqcards", "squadtp", "squadview", "mood", "grades", "hotcold", "pitching", "ptags", "builder", "optimizer", "rotate"]],
     ["lists", "📋 Games, Season & Explorer", "SmallBall's Games page, Season page and Team Explorer.", ["newlg", "newgm", "gamedue", "gamestabs", "seasontabs", "gmsel", "dlgclub", "plscout", "plhq", "chal", "gstars", "leagues", "livebar", "newclub", "explook"]],
     ["games", "📰 Box scores & spoilers", "Box scores, countdowns and spoiler control.", ["box", "boxpop", "gtidy", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze"]],
@@ -4216,6 +4217,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.407.0", d: "Dec 26", k: "small", sw: ["cstory"], items: ["📖 <b>Our story: say who your club is.</b> On your own club's page, press <b>📖 Write our story</b> beside its name. Add a team quote, where the name comes from and who you are as a club. Once a mod says OK, everybody with the Club Kit sees the quote under your name and can open the story. Look for 📖 Our story on other clubs' pages too."] },
     { v: "1.406.1", d: "Dec 26", k: "fix", items: ["🎄 <b>The Christmas lights are down</b> until next year, around SmallBall and on the Community Channel. Their ⚙ switch is gone too. Thanks for a fun December!"] },
     { v: "1.406.0", d: "Dec 26", k: "small", items: ["📈 <b>A new training report.</b> Press Finish training in either trainer. See the three men who grew most on the winners' steps, a chart of what your club gained in each skill, and a card for every man who trained. Green is what he gained and red is what slipped, down to a tenth of a point. Tap a skill in the chart to put the men who gained most in it first.", "🎉 New stars and big numbers (a man's first 80 in Running, say) get their own badge, and the ring by each name shows his TP left.", "🦊 Firefox: SmallBall's moving players show up now instead of an empty spot."] },
     { v: "1.405.0", d: "Dec 26", k: "small", items: ["⏳ <b>Two times on the Deluxe Trainer's clock.</b> \"Training now\" is about how long until the men who are out there finish. \"Whole club\" also counts the resting men who still have TP, as if you sent them out now. Hold your mouse over it for the finish times and who's last.", "🎯 The clock learns your men's pace better, so the time stays closer as they go."], mob: ["⏳ <b>Two times on the Deluxe Trainer's clock.</b> \"Training now\" is about how long until the men who are out there finish. \"Whole club\" also counts the resting men who still have TP, as if you sent them out now.", "🎯 The clock learns your men's pace better, so the time stays closer as they go."] },
@@ -25997,6 +25999,7 @@ html.sbx-t #sbx-my table.my-due thead{display:none}html.sbx-t #sbx-my table.my-d
   //   id · d: date · on: its switch in FEATURES ("fold" = the front page's own fold) or go: the settings part with its choices
   //   n: name (left out = the switch's own name) · x: one or two plain sentences · pc: 1 = computers and iPads only
   const KT_LOG = [
+    { id: "cstory", d: "Dec 26", on: "cstory", x: "A team quote under a club's name and a small Our story button. Write yours from your own club's page." },
     { id: "wrapup", d: "Dec 26", n: "📈 New training report", x: "Finish training now shows who grew most, a chart of your club's gains and a card for every man." },
     { id: "kithome", d: "Dec 26", n: "🧰 Your kit has a home", x: "Setups, questions, recent changes and switches are together on this page. The ⚙ settings are still there too." },
     { id: "front", d: "Dec 26", on: "fold", n: "📰 Front page on My SmallBall", x: "The Morning Round-Up, the newest chat and forum posts, cards and Home Plate News above your clubs." },
@@ -27418,6 +27421,111 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   });
   window.addEventListener("hashchange", () => setTimeout(pmTeamBtn, 600));
   setInterval(pmTeamBtn, 2000);
+  // 📖 Our story (Benton, Dec 26: "Team quote and context about the name or who they are as a club"; "Needs to be more discreet. Up near
+  // their team name. Small our story button"; "Quote can be under name"): a club's quote under its name and a small button beside it that
+  // opens the story. The owner writes it from the same button on their own club; a mod approves it (bot /story). The button's words are
+  // drawn by CSS, so the club's name (h1's text) stays clean for everything that reads it. A story from an earlier owner never shows here.
+  const CST = {}, CST_API = "https://smallball-bot.bamafan425.workers.dev/story", CST_F = [["q", "Team quote", 60, 1], ["nm", "Where does the name come from?", 400, 5], ["we", "Who are you as a club?", 300, 4]];
+  function cstTok() { let t = ""; try { t = localStorage.getItem("sbx-cst-tok") || ""; if (t.length < 16) { t = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join(""); localStorage.setItem("sbx-cst-tok", t); } } catch (_) {} return t; }
+  const cstPost = (o) => fetch(CST_API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(o) }).then((r) => r.json()).then((j) => { if (!j || !j.ok) throw new Error((j && j.error) || "That didn't work. Try again in a minute."); return j; });
+  function cstLoad(id, mine) {
+    const c = CST[id]; if (c && (c.busy || Date.now() - c.at < (c.err ? 60000 : 600000))) return;
+    const n = CST[id] = Object.assign({}, c, { busy: 1, at: Date.now() });
+    Promise.all([mine ? cstPost({ do: "mine", club: id, tok: cstTok() }) : fetch(CST_API + "?id=" + id).then((r) => r.json()), profileOf(id, 600000)]).then(([s, p]) => {
+      if (!s || !s.ok) throw 0; const k = String((p && p.owner_id) || "");
+      Object.assign(n, { busy: 0, err: 0, k, live: s.live && String(s.live.k) === k ? s.live : null, pend: s.pend && String(s.pend.k) === k ? s.pend : null, no: s.no && String(s.no.k) === k ? s.no : null }); cstMount();
+    }).catch(() => { n.busy = 0; n.err = 1; });
+  }
+  function cstCss() {
+    if (document.getElementById("sbx-cst-css")) return;
+    const st = document.createElement("style"); st.id = "sbx-cst-css";
+    st.textContent = `.teamhead h1 #sbx-cstb{order:9;flex:none;display:inline-flex;align-items:center;margin:0 0 0 10px;padding:5px 11px;border-radius:999px;border:1px solid rgba(127,140,200,.6);background:rgba(127,140,200,.16);color:inherit;font:700 13px/1.2 Barlow,system-ui,sans-serif;letter-spacing:0;text-transform:none;text-shadow:none;box-shadow:none;cursor:pointer;vertical-align:middle;white-space:nowrap;min-height:0;width:auto}
+#sbx-cstb::after{content:attr(data-t)}#sbx-cstb:hover{background:rgba(127,140,200,.32)}#sbx-cstb:focus-visible{outline:2px solid #facc15;outline-offset:2px}
+#sbx-cstq{font:italic 600 16px/1.35 Barlow,system-ui,sans-serif;color:#facc15;margin:4px 0;max-width:560px;overflow-wrap:anywhere}html.sbx-lt #sbx-cstq{color:#92400e}
+#sbx-cstory{position:absolute;z-index:2147483000;box-sizing:border-box;width:460px;max-width:calc(100vw - 24px);padding:14px 16px;border-radius:12px;border:1px solid #64748b;background:#17213a;color:#e2e8f0;box-shadow:0 14px 44px rgba(0,0,0,.6);font:15px/1.5 Barlow,system-ui,sans-serif;text-align:left;overflow-wrap:anywhere}
+#sbx-cstory *{box-sizing:border-box;text-shadow:none;text-transform:none;letter-spacing:0}
+#sbx-cstory .cst-h{display:flex;align-items:center;gap:10px;margin:0 0 8px;font:400 18px/1.2 "Alfa Slab One",Georgia,serif;color:#fff}
+#sbx-cstory .cst-k{margin:8px 0 1px;font:800 13px/1.3 "Barlow Condensed",Barlow,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#facc15}
+#sbx-cstory p{margin:0;color:#e2e8f0}#sbx-cstory .cst-s{margin:10px 0 0;font-size:13px;color:#cbd5e1}
+#sbx-cstory label{display:block;margin:10px 0 0;font:700 14px/1.4 Barlow,sans-serif;color:#fff}#sbx-cstory label span{float:right;font-weight:600;font-size:13px;color:#cbd5e1}
+#sbx-cstory textarea{display:block;width:100%;margin:3px 0 0;padding:8px 10px;border:1px solid #64748b;border-radius:8px;background:#0b1220;color:#fff;font:16px/1.4 Barlow,system-ui,sans-serif;resize:vertical;min-height:0}
+#sbx-cstory .cst-a{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:12px 0 0}
+#sbx-cstory button,#sbx-cstory a{margin:0;min-height:0;width:auto;font:700 14px/1.2 Barlow,sans-serif;cursor:pointer;box-shadow:none}
+#sbx-cstory .cst-l{padding:4px 0;border:0;background:none;color:#93b4ff;text-decoration:underline}
+#sbx-cstory .cst-go{padding:9px 20px;border:0;border-radius:999px;background:#facc15;color:#1a1300;font-weight:800}#sbx-cstory .cst-go:disabled{opacity:.6;cursor:default}
+#sbx-cstory .cst-x{margin-left:auto;padding:4px 8px;border:0;background:none;color:#cbd5e1;font-size:18px}
+#sbx-cstory .cst-m{margin:10px 0 0;font-weight:700;color:#facc15}#sbx-cstory :is(button,a,textarea):focus-visible{outline:2px solid #facc15;outline-offset:2px}`;
+    document.head.appendChild(st);
+  }
+  function cstMount() {
+    const m = /^#\/team\/(\d+)/.exec(location.hash), h1 = document.querySelector("main .teamhead h1"), id = m && m[1], pop = document.getElementById("sbx-cstory");
+    let b = document.getElementById("sbx-cstb"), q = document.getElementById("sbx-cstq");
+    if (pop && (pop.dataset.id !== id || !h1 || !on("cstory"))) cstClose();
+    if (!on("cstory") || !m || !h1 || !ownIds().size) { b?.remove(); q?.remove(); return; }
+    const mine = ownIds().has(id); cstLoad(id, mine); const c = CST[id];
+    if (!c || c.k === undefined) { if (b && b.dataset.id !== id) { b.remove(); q?.remove(); } return; }
+    const has = c.live, word = has && (has.nm || has.we) || mine && has ? "📖 Our story" : mine ? "📖 Write our story" : "";
+    if (!word) b?.remove();
+    else {
+      cstCss();
+      if (!b || !h1.contains(b) || b.dataset.id !== id) { b?.remove(); b = document.createElement("button"); b.type = "button"; b.id = "sbx-cstb"; b.dataset.id = id; b.setAttribute("aria-haspopup", "dialog"); h1.appendChild(b); }
+      if (b.dataset.t !== word) { b.dataset.t = word; b.setAttribute("aria-label", word.slice(3)); }
+    }
+    if (!has || !has.q) { q?.remove(); return; }
+    cstCss(); const t = "“" + has.q + "”";
+    if (!q || q.previousElementSibling !== h1) { q?.remove(); q = document.createElement("div"); q.id = "sbx-cstq"; h1.insertAdjacentElement("afterend", q); }
+    if (q.textContent !== t) q.textContent = t;
+    cstPlace(h1, q);
+  }
+  // Beside a tall logo the quote tucks in right under the name; with no room for that it takes its own line under the logo.
+  function cstPlace(h1, q) {
+    const T = [...h1.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()); let mg = "4px 0", w = "";
+    if (T && !MOBILE) {
+      const r = document.createRange(); r.selectNodeContents(T); const t = r.getBoundingClientRect(), h = h1.getBoundingClientRect(), mb = parseFloat(getComputedStyle(h1).marginBottom) || 0, qh = q.offsetHeight, left = t.left - h.left;
+      if (t.width && h.bottom - t.bottom > 14 && h.width - left > 240) { const up = t.bottom + 3 - h.bottom - mb; mg = Math.round(up) + "px 0 " + Math.max(4, Math.round(-up - qh + 4)) + "px " + Math.round(left) + "px"; w = Math.round(h.width - left) + "px"; }
+    }
+    if (q.dataset.mg !== mg + w) { q.dataset.mg = mg + w; q.style.margin = mg; q.style.maxWidth = w; }
+  }
+  function cstClose(back) { const p = document.getElementById("sbx-cstory"); if (!p) return; p.remove(); if (back) document.getElementById("sbx-cstb")?.focus(); }
+  function cstOpen(id, edit, note) {
+    const b = document.getElementById("sbx-cstb"), c = CST[id]; if (!b || !c) return; cstCss(); cstClose();
+    const mine = ownIds().has(id), L = c.live, d = document.createElement("div"), v = c.pend || c.no || L || {}; edit = mine && (edit || !L);
+    d.id = "sbx-cstory"; d.dataset.id = id; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", edit ? "Write our story" : "Our story");
+    const head = (t) => '<div class="cst-h">📖 ' + t + '<button type="button" class="cst-x" data-cst="x" aria-label="Close">✕</button></div>', msg = note ? '<p class="cst-m" role="status">' + esc(note) + "</p>" : "";
+    if (edit) d.innerHTML = head(L ? "Change our story" : "Write our story") + (c.pend ? '<p class="cst-s">A mod is looking at this one. You can still change it.</p>' : c.no ? '<p class="cst-s">A mod said no to this one. Change it and send it again.</p>' : "")
+      + CST_F.map(([k, t, n, rows]) => "<label>" + t + "<span>" + (v[k] || "").length + " of " + n + '</span><textarea data-f="' + k + '" rows="' + rows + '" maxlength="' + n + '">' + esc(v[k] || "") + "</textarea></label>").join("")
+      + '<div class="cst-a"><button type="button" class="cst-go" data-cst="send">Send it in</button>' + (L ? '<button type="button" class="cst-l" data-cst="drop">Take our story down</button>' : "") + '</div><p class="cst-s">Fill in one or all three. A mod gives it an OK first, then everybody with the Club Kit can read it. Use first names only.</p>' + (msg || '<p class="cst-m" role="status" hidden></p>');
+    else d.innerHTML = head("Our story") + (L ? (L.nm ? '<div class="cst-k">Where the name comes from</div><p>' + esc(L.nm) + "</p>" : "") + (L.we ? '<div class="cst-k">Who we are</div><p>' + esc(L.we) + "</p>" : "") + (!L.nm && !L.we ? "<p>“" + esc(L.q) + "”</p>" : "") + (L.by ? '<p class="cst-s">Told by ' + esc(L.by) + ", the owner</p>" : "") : "")
+      + (c.pend ? '<p class="cst-s">Your newest version is waiting for a mod.</p>' : "") + '<div class="cst-a">' + (mine ? '<button type="button" class="cst-l" data-cst="edit">✏️ Change it</button>' : "") + '<a class="cst-l" href="https://smallball.club/history/#club-' + id + '" target="_blank" rel="noopener">🧬 Team History</a>' + (mine ? "" : '<button type="button" class="cst-l" data-cst="flag">Something wrong? Tell a mod</button>') + "</div>" + (msg || '<p class="cst-m" role="status" hidden></p>');
+    document.body.appendChild(d);
+    const r = b.getBoundingClientRect(), W = document.documentElement.clientWidth; d.style.top = Math.round(r.bottom + scrollY + 8) + "px"; d.style.left = Math.round(scrollX + Math.max(12, Math.min(r.left - 40, W - d.offsetWidth - 12))) + "px";
+    const R = d.getBoundingClientRect(), by = Math.min(R.bottom + 12 - innerHeight, R.top - 130); if (by > 0) window.scrollBy(0, by);   // bring all of it into view, its top kept under the page's own header
+    (d.querySelector("textarea") && !MOBILE ? d.querySelector("textarea") : d.querySelector(".cst-x")).focus({ preventScroll: true });
+  }
+  document.addEventListener("click", async (e) => {
+    const t = e.target.closest ? e.target : null; if (!t) return;
+    const B = t.closest("#sbx-cstb"), P = document.getElementById("sbx-cstory");
+    if (B) { e.preventDefault(); if (P) cstClose(); else cstOpen(B.dataset.id); return; }
+    if (!P) return; if (!P.contains(t)) { if (!P.querySelector("textarea")) cstClose(); return; }   // a half-written story stays open
+    const a = t.closest("[data-cst]"), id = P.dataset.id, c = CST[id]; if (!a || !c) return; const act = a.dataset.cst;
+    if (act === "x") return cstClose(true); if (act === "edit") return cstOpen(id, true);
+    const say = (x) => { const m = P.querySelector(".cst-m"); if (m) { m.hidden = false; m.textContent = x; } };
+    if (act === "drop" && !a.dataset.sure) { a.dataset.sure = "1"; a.textContent = "Tap again to take it down"; return; }
+    a.disabled = true;
+    try {
+      if (act === "send") {
+        const o = { do: "send", club: id, k: c.k, tok: cstTok() }; P.querySelectorAll("textarea").forEach((x) => { o[x.dataset.f] = x.value; }); say("Sending…");
+        const j = await cstPost(o); c.pend = j.pend; c.no = null; c.at = Date.now(); if (P.isConnected) cstOpen(id, true, "✅ Sent! It shows here once a mod says OK."); return;
+      }
+      if (act === "drop") { const j = await cstPost({ do: "drop", club: id, tok: cstTok() }); if (j.gone) { c.live = c.pend = c.no = null; cstClose(); cstMount(); } else say("You're on a different browser than the one that wrote it, so a mod will take it down."); return; }
+      if (act === "flag") { await cstPost({ do: "flag", club: id }); say("✅ Thanks. A mod will look at it."); }
+    } catch (er) { say("❌ " + String((er && er.message) || er)); a.disabled = false; }
+  });
+  document.addEventListener("input", (e) => { const x = e.target; if (x && x.closest && x.closest("#sbx-cstory") && x.dataset.f) { const s = x.parentNode.querySelector("span"); if (s) s.textContent = x.value.length + " of " + x.maxLength; } });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && document.getElementById("sbx-cstory")) { e.stopPropagation(); cstClose(true); } });
+  window.addEventListener("hashchange", () => { cstClose(); setTimeout(cstMount, 500); });
+  window.addEventListener("resize", cstMount);
+  setInterval(cstMount, 1500);
   // 📰 box scores: "Send your opponent a message:" under the score (only when one of the two clubs is yours)
   function pmBoxRow(d, gid) {
     if (!on("cchat")) return "";
