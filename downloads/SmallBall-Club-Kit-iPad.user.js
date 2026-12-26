@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.404.0
+// @version      1.405.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -546,7 +546,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.404.0";   // filled in by the build
+  const KIT_VERSION = "1.405.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4701,6 +4701,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.405.0", d: "Dec 26", k: "small", items: ["⏳ <b>Two times on the Deluxe Trainer's clock.</b> \"Training now\" is about how long until the men who are out there finish. \"Whole club\" also counts the resting men who still have TP, as if you sent them out now. Hold your mouse over it for the finish times and who's last.", "🎯 The clock learns your men's pace better, so the time stays closer as they go."], mob: ["⏳ <b>Two times on the Deluxe Trainer's clock.</b> \"Training now\" is about how long until the men who are out there finish. \"Whole club\" also counts the resting men who still have TP, as if you sent them out now.", "🎯 The clock learns your men's pace better, so the time stays closer as they go."] },
     { v: "1.404.0", d: "Dec 26", k: "small", sw: ["chal"], items: ["🌍 <b>Around the World is a journey together.</b> No finish date and no winner. The Tour board is now <b>The journey</b>: how many countries our clubs have been to between us, every club on the tour, and the countries nobody has beaten yet, with a club to play in each. Go be the first."] },
     { v: "1.403.0", d: "Dec 26", k: "small", sw: ["chal"], items: ["🎯 <b>Next stops on Around the World.</b> Your club's map now picks four countries to beat next, with a club to play in each one and whether a win turns the stamp gold.", "🔔 <b>Around the World alerts.</b> Get an email or a phone alert when your club beats a new country, with where to go next. They are off to start: turn them on in SB Alerts."] },
     { v: "1.402.0", d: "Dec 26", k: "big", sw: ["chal"], items: ["🌍 <b>Challenges and Achievements.</b> Can one club beat a team from every country? The new page shows your club's world map: where it has won, where it hasn't, and who plays from each country. SmallBall has counted since your very first game, so there is nothing to log. Beat a club no more than one star below yours and the stamp turns gold. See who's furthest on the <b>Tour board</b>, every SmallBall achievement and what your club is closest to, each player's achievements, and extra goals like A to Z and Never say die. Find it in the <b>Leagues</b> menu and <b>SmallBall.club ▾</b> (phones: ☰ MENU), or the purple door on the 2005 Leagues page."] },
@@ -7419,14 +7420,16 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     put(now, "left", Math.round(66 * k) + "px"); put(now, "top", Math.round(107 * k) + "px");
     r.classList.add("sbx-dtspf-on");
   }
-  // ⏳ Time left (Benton, Dec 25): "how long until the men finish", worked out in trainer-bridge.js (ETA block). Beside the
+  // ⏳ Time left (Benton, Dec 25): "how long until the men finish", and since Dec 26 two times: the men training now and the
+  // whole club, resting men too. Worked out in trainer-bridge.js (ETA block). Beside the
   // session's minutes on a computer or iPad; on a phone, a line of its own under the buttons.
   function dtEta(el, k) {
     let E = null; try { E = JSON.parse(document.documentElement.dataset.sbxDtEta || "null"); } catch (_) {} let e = el.querySelector(".sbx-eta");
     if (!E || atOff("dt")) { e?.remove(); return; } if (!e) { e = document.createElement("span"); e.className = "sbx-eta"; k.insertAdjacentElement("afterend", e); }
-    const left = Math.max(0, E.end - Date.now()) / 1000, dur = (s) => (s < 50 ? "under a minute" : s < 5400 ? Math.max(1, Math.round(s / 60)) + " min" : (Math.round(s / 360) / 10) + " hours"), at = new Date(E.end).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }), slim = innerWidth <= 640;
-    const run = E.s === "run", tx = "⏳ " + (run ? (left < 50 ? "under a minute left" : "about " + dur(left) + " left" + (slim ? "" : " · done " + at)) : "AutoTrain: about " + dur(E.sec)); if (e.textContent !== tx) e.textContent = tx;
-    const tt = (run ? "About when everyone training now will be done. Last to finish: " + E.men.map((m) => m[0] + " (" + dur(m[1]) + ")").join(", ") + "." : "About how long AutoTrain would take with the baseballs you've dealt.") + " An estimate: it learns your men's pace as they go."; if (e.title !== tt) e.title = tt;
+    const F = E.all || E, run = E.s === "run", two = run && F.n > E.n, slim = innerWidth <= 640, left = (o) => (run ? Math.max(0, o.end - Date.now()) / 1000 : o.sec), dur = (s) => (s < 50 ? "under a min" : s < 5400 ? Math.max(1, Math.round(s / 60)) + " min" : (Math.round(s / 360) / 10) + " hours"), at = (o) => new Date(o.end).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    const tx = "⏳ " + (two ? (innerWidth < 1500 && !slim ? "Now: " : "Training now: ") + dur(left(E)).replace("under a", "<1") + " · Whole club: " + dur(left(F)).replace("under a", "<1") : "Whole club: " + (left(F) < 50 ? "" : "about ") + dur(left(F)) + (run && !slim ? " · done " + at(F) : "")); if (e.textContent !== tx) e.textContent = tx;
+    const last = (o) => "Last to finish: " + o.men.map((m) => m[0] + " (" + dur(m[1]) + ")").join(", ") + ".", men = (n) => (n === 1 ? "1 man" : n + " men");
+    const tt = (two ? "Training now: " + men(E.n) + ", done about " + at(E) + ". " + last(E) + "\n" : "") + "Whole club: " + (run ? "done about " + at(F) + (two ? " if the " + men(F.n - E.n) + " resting with TP left " + (F.n - E.n === 1 ? "starts" : "start") + " now" : "") : "about how long " + men(F.n) + " with TP left would take on AutoTrain") + ". " + last(F) + "\nResting men count with the baseballs you've dealt, or spread around if you haven't. TP you keep back isn't counted. An estimate: it learns your men's pace as they go."; if (e.title !== tt) e.title = tt;
   }
   function dtBar() {
     const top0 = document.querySelector("#dt .dt-top"), bar = document.getElementById("sbx-dtbar");
@@ -32973,9 +32976,12 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
   // forward in a quick sum: each man's reps left per station (AutoTrain's own numbers, or his TP above what you keep back),
   // one man per station (4 at the catching gun, any number on the track), a walk between stations, and the pace men really
   // go at here (it starts from DT's usual pace and learns from the TP each man spends). Kit speed counts, with SmallBall's
-  // limit of about 5½ reps a second. Nobody training: how long AutoTrain would take. An estimate, so the kit says "about".
-  // html[data-sbx-dt-eta] = {s:"run"|"plan", end, sec, men:[[name, sec]]}. Read only.
-  const ETA = { L: {}, prev: {}, clk: null, at: 0, rate: 1, end: 0, sig: "", team: null };
+  // limit of about 5½ reps a second. An estimate, so the kit says "about". Two sums (Benton, Dec 26: "account for all men
+  // even resting"): the men training now, and the whole club = those men plus every resting man with TP he may still spend,
+  // as if he were sent out now with his baseballs (none dealt: spread around). A skill at its 🔒 lock takes none of it.
+  // html[data-sbx-dt-eta] = {s:"run"|"plan", end, sec, n, men:[[name, sec]], all:{end, sec, n, men}}; "plan" = nobody is
+  // training, and then the two are the same. Read only.
+  const ETA = { L: {}, prev: {}, clk: null, at: 0, rate: 1, E: {}, team: null };
   const etaCap = (id) => (id === "track" || id === "dia" ? 99 : DT_CAP[id] || 1);
   const etaXY = (id) => DT_ST[id] || (id === "track" ? [120, 420] : id === "circle" ? [280, 642] : [450, 560]);
   const etaPace = (t, m) => 1.35 - 0.7 * Math.max(0, Math.min(100, +((t.srv.card(m.pid) || {}).mood) || 50)) / 100;
@@ -32989,19 +32995,29 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
   function etaLearn(t) {
     const now = performance.now(), ck = +t.clock || 0, dc = ETA.clk == null ? 0 : (ck - ETA.clk) / (+t.ff > 0 ? +t.ff : 1), dr = (now - ETA.at) / 1000, per = dtPer(t), cur = {}, n = {};
     for (const m of t.men || []) { const id = etaAt(m); if (id) n[id] = (n[id] || 0) + 1; }
-    for (const m of t.men || []) { if (!m || m.pid == null) continue; const id = etaAt(m), f = +t.srv.fitLeft(m.pid) || 0, p = ETA.prev[m.pid]; cur[m.pid] = [id, f];
+    for (const m of t.men || []) { if (!m || m.pid == null) continue; const id = etaAt(m), f = +t.srv.fitLeft(m.pid) || 0, p = ETA.prev[m.pid], same = p && p[0] === id; cur[m.pid] = [id, f, same ? p[2] : 0, same ? p[3] : false];
       if (!id || !p || p[0] !== id || !(dc > 0 && dc < 60) || !(f >= per)) continue; const d = etaDef(id, etaPace(t, m), n[id]); if (!isFinite(d)) continue;
-      const l = ETA.L[id] || (ETA.L[id] = { x: 0, r: 0 }); l.x += dc / d; l.r += Math.max(0, p[1] - f) / per; if (l.x > 150) { l.x /= 2; l.r /= 2; } }
+      // the pace counts from his first rep on: getting set would make every short visit look slow. Nothing for a long time counts too (a dead post)
+      const l = ETA.L[id] || (ETA.L[id] = { x: 0, r: 0 }), c = cur[m.pid], y = Math.max(0, p[1] - f) / per; let q = dc / d; if (!c[3]) { if (y > 0) { c[3] = true; continue; } c[2] += q; if (c[2] < 8) continue; q = c[2]; c[2] = 0; } l.x += q; l.r += y; if (l.x > 150) { l.x /= 2; l.r /= 2; } }
     if (dc > 0 && dr > 0.5 && dr < 6 && !DSP.lv && document.visibilityState === "visible") ETA.rate = ETA.rate * 0.8 + Math.max(0.3, Math.min(1.1, dc / dr)) * 0.2;   // a slow computer runs DT's clock slower
     ETA.prev = cur; ETA.clk = ck; ETA.at = now;
   }
   function etaLeft(t, m, A, plan) {   // his reps left: {station: reps} on AutoTrain, a number when he trains where he stands
     if (plan) return dtDeal(m.sched, dtRepsLeft(t, m, A)); if (m.auto && m.left) return { ...m.left }; return null;
   }
-  function etaSim(t, plan) {
-    const A = keepRead(), W = [], used = {}, x = SP_LV[DSP.lv][0];
-    (t.men || []).forEach((m, i) => { if (!m || m.pid == null || m.gone) return; const L = etaLeft(t, m, A, plan), id = plan ? "" : etaAt(m) || (m.toTrack ? "track" : ""), tp = dtRepsLeft(t, m, A), sp = 55 + 0.75 * (+((t.srv.card(m.pid) || {}).run_speed) || 50);
-      let l = L; if (!l) { if (!id || etaDead(id) || (id === "circle" && t.men.filter((o) => etaAt(o) === "circle").length < 2)) return; l = { [id]: tp }; }
+  const ETA_EVEN = { power: 2, skill: 2, contY: 2, pen: 1, lane: 1, gun: 1, track: 1 };
+  function etaRest(t, m, A, K) {   // a resting man, sent out now: his baseballs (or an even spread) without the skills already at their lock
+    const c = t.srv.card(m.pid) || {}, P = K.at[String(m.pid)] || {}, S = m.sched || {}, own = DT_IDS.some((id) => +S[id] > 0), hit = DT_IDS.filter((id) => P[id] != null && Math.floor(+c[MX_ST[id]]) >= +P[id]);
+    const L = etaLeft(t, m, A, true); if (own && K.then[String(m.pid)] === "rest" && hit.some((id) => +S[id] > 0)) return {};
+    if (!hit.length && Object.keys(L).length) return L;
+    if (!own && Object.keys(L).length) return L;   // on a plan of his own, not on baseballs
+    const D = { ...(own ? S : ETA_EVEN) }; for (const id of hit) D[id] = 0; return dtDeal(D, dtRepsLeft(t, m, A));
+  }
+  function etaSim(t, all) {
+    const A = keepRead(), K = { at: sklRead("sbx-sklk"), then: sklRead("sbx-sklk-do") }, W = [], used = {}, x = SP_LV[DSP.lv][0];
+    (t.men || []).forEach((m, i) => { if (!m || m.pid == null || m.gone) return; const L = etaLeft(t, m, A, false), tp = dtRepsLeft(t, m, A), sp = 55 + 0.75 * (+((t.srv.card(m.pid) || {}).run_speed) || 50);
+      let l = L, id = etaAt(m) || (m.toTrack ? "track" : "");
+      if (!l) { if (id && !etaDead(id) && !(id === "circle" && t.men.filter((o) => etaAt(o) === "circle").length < 2)) l = { [id]: tp }; else if (!all) return; else { l = etaRest(t, m, A, K); id = ""; } }
       let sum = 0; for (const k in l) sum += +l[k] || 0; if (!(sum > 0) || !(tp > 0)) return;
       const o = { m, i, l, tp, at: id && l[id] > 0 ? id : "", walk: 0, xy: [+m.x || 450, +m.y || 450], sp, pace: etaPace(t, m), end: 0 }; if (o.at) used[o.at] = (used[o.at] || 0) + 1; W.push(o); });
     if (!W.length) return null; let left = W.length, T = 0, real = 0;
@@ -33017,14 +33033,15 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
     return { sec: real, men: W.map((o) => [String(o.m.name || ""), Math.round(o.end || real)]).sort((a, b) => b[1] - a[1]) };
   }
   setInterval(() => { try {
-    const t = dtNow(), r = document.documentElement; if (!t) { if (r.dataset.sbxDtEta) delete r.dataset.sbxDtEta; ETA.clk = null; ETA.prev = {}; ETA.sig = ""; return; }
-    if (ETA.team !== t.teamId) { ETA.team = t.teamId; ETA.clk = null; ETA.prev = {}; ETA.sig = ""; }
-    etaLearn(t); let s = "run", o = etaSim(t, false); if (!o && !t.auto) { s = "plan"; o = etaSim(t, true); }
-    if (!o) { if (r.dataset.sbxDtEta) delete r.dataset.sbxDtEta; ETA.sig = ""; return; }
+    const t = dtNow(), r = document.documentElement; if (!t) { if (r.dataset.sbxDtEta) delete r.dataset.sbxDtEta; ETA.clk = null; ETA.prev = {}; ETA.E = {}; return; }
+    if (ETA.team !== t.teamId) { ETA.team = t.teamId; ETA.clk = null; ETA.prev = {}; ETA.E = {}; }
+    etaLearn(t); const o = etaSim(t, false), w = etaSim(t, true);
+    if (!o && !w) { if (r.dataset.sbxDtEta) delete r.dataset.sbxDtEta; ETA.E = {}; return; }
     // the same men at it: ease toward the new sum so the clock doesn't jump about; anything you change counts at once
-    const now = Date.now(), end = now + o.sec * 1000, sig = [s, DSP.lv, t.auto, localStorage.getItem("sbx-tp-keep"), o.men.length].join("|"), was = ETA.end - now;
-    ETA.end = s === "run" && sig === ETA.sig && was > 0 && Math.abs(end - ETA.end) < Math.max(20000, was * 0.25) ? ETA.end + (end - ETA.end) * 0.2 : end; ETA.sig = sig;
-    r.dataset.sbxDtEta = JSON.stringify({ s, end: Math.round(ETA.end), sec: Math.round((ETA.end - now) / 1000), n: o.men.length, men: o.men.slice(0, 4) });
+    const now = Date.now(), ease = (k, q) => { if (!q) { delete ETA.E[k]; return null; } const end = now + q.sec * 1000, sig = [!!o, DSP.lv, t.auto, localStorage.getItem("sbx-tp-keep"), q.men.length].join("|"), e = ETA.E[k] || {}, was = e.end - now;
+      const to = o && sig === e.sig && was > 0 && Math.abs(end - e.end) < Math.max(20000, was * 0.25) ? e.end + (end - e.end) * 0.2 : end; ETA.E[k] = { end: to, sig }; const sec = Math.round((to - now) / 1000); return { end: Math.round(to), sec, n: q.men.length, men: q.men.slice(0, 4).map((m) => [m[0], Math.min(m[1], sec)]) }; };
+    const R = ease("run", o), F = ease("all", w) || R; if (R && F.end < R.end) { F.end = R.end; F.sec = R.sec; }   // the whole club never finishes before part of it
+    r.dataset.sbxDtEta = JSON.stringify({ s: R ? "run" : "plan", ...(R || F), all: F });
   } catch (_) {} }, 2000);
   function stFocusPub() { try { const D = trainer(), f = D && D.field && D.field.focus, v = f && !f.gone ? String(f.pid) : "", r = document.documentElement; if (r.dataset.sbxFocus !== v) r.dataset.sbxFocus = v; } catch (_) {} }
   // ⚡ Live TP for the Standard trainer's kit lists (Slip, Dec 15: "any other lag points?"): the kit read TP from the club's

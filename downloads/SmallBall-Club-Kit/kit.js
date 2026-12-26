@@ -62,7 +62,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.404.0";   // filled in by the build
+  const KIT_VERSION = "1.405.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4217,6 +4217,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.405.0", d: "Dec 26", k: "small", items: ["⏳ <b>Two times on the Deluxe Trainer's clock.</b> \"Training now\" is about how long until the men who are out there finish. \"Whole club\" also counts the resting men who still have TP, as if you sent them out now. Hold your mouse over it for the finish times and who's last.", "🎯 The clock learns your men's pace better, so the time stays closer as they go."], mob: ["⏳ <b>Two times on the Deluxe Trainer's clock.</b> \"Training now\" is about how long until the men who are out there finish. \"Whole club\" also counts the resting men who still have TP, as if you sent them out now.", "🎯 The clock learns your men's pace better, so the time stays closer as they go."] },
     { v: "1.404.0", d: "Dec 26", k: "small", sw: ["chal"], items: ["🌍 <b>Around the World is a journey together.</b> No finish date and no winner. The Tour board is now <b>The journey</b>: how many countries our clubs have been to between us, every club on the tour, and the countries nobody has beaten yet, with a club to play in each. Go be the first."] },
     { v: "1.403.0", d: "Dec 26", k: "small", sw: ["chal"], items: ["🎯 <b>Next stops on Around the World.</b> Your club's map now picks four countries to beat next, with a club to play in each one and whether a win turns the stamp gold.", "🔔 <b>Around the World alerts.</b> Get an email or a phone alert when your club beats a new country, with where to go next. They are off to start: turn them on in SB Alerts."] },
     { v: "1.402.0", d: "Dec 26", k: "big", sw: ["chal"], items: ["🌍 <b>Challenges and Achievements.</b> Can one club beat a team from every country? The new page shows your club's world map: where it has won, where it hasn't, and who plays from each country. SmallBall has counted since your very first game, so there is nothing to log. Beat a club no more than one star below yours and the stamp turns gold. See who's furthest on the <b>Tour board</b>, every SmallBall achievement and what your club is closest to, each player's achievements, and extra goals like A to Z and Never say die. Find it in the <b>Leagues</b> menu and <b>SmallBall.club ▾</b> (phones: ☰ MENU), or the purple door on the 2005 Leagues page."] },
@@ -6935,14 +6936,16 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     put(now, "left", Math.round(66 * k) + "px"); put(now, "top", Math.round(107 * k) + "px");
     r.classList.add("sbx-dtspf-on");
   }
-  // ⏳ Time left (Benton, Dec 25): "how long until the men finish", worked out in trainer-bridge.js (ETA block). Beside the
+  // ⏳ Time left (Benton, Dec 25): "how long until the men finish", and since Dec 26 two times: the men training now and the
+  // whole club, resting men too. Worked out in trainer-bridge.js (ETA block). Beside the
   // session's minutes on a computer or iPad; on a phone, a line of its own under the buttons.
   function dtEta(el, k) {
     let E = null; try { E = JSON.parse(document.documentElement.dataset.sbxDtEta || "null"); } catch (_) {} let e = el.querySelector(".sbx-eta");
     if (!E || atOff("dt")) { e?.remove(); return; } if (!e) { e = document.createElement("span"); e.className = "sbx-eta"; k.insertAdjacentElement("afterend", e); }
-    const left = Math.max(0, E.end - Date.now()) / 1000, dur = (s) => (s < 50 ? "under a minute" : s < 5400 ? Math.max(1, Math.round(s / 60)) + " min" : (Math.round(s / 360) / 10) + " hours"), at = new Date(E.end).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }), slim = innerWidth <= 640;
-    const run = E.s === "run", tx = "⏳ " + (run ? (left < 50 ? "under a minute left" : "about " + dur(left) + " left" + (slim ? "" : " · done " + at)) : "AutoTrain: about " + dur(E.sec)); if (e.textContent !== tx) e.textContent = tx;
-    const tt = (run ? "About when everyone training now will be done. Last to finish: " + E.men.map((m) => m[0] + " (" + dur(m[1]) + ")").join(", ") + "." : "About how long AutoTrain would take with the baseballs you've dealt.") + " An estimate: it learns your men's pace as they go."; if (e.title !== tt) e.title = tt;
+    const F = E.all || E, run = E.s === "run", two = run && F.n > E.n, slim = innerWidth <= 640, left = (o) => (run ? Math.max(0, o.end - Date.now()) / 1000 : o.sec), dur = (s) => (s < 50 ? "under a min" : s < 5400 ? Math.max(1, Math.round(s / 60)) + " min" : (Math.round(s / 360) / 10) + " hours"), at = (o) => new Date(o.end).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    const tx = "⏳ " + (two ? (innerWidth < 1500 && !slim ? "Now: " : "Training now: ") + dur(left(E)).replace("under a", "<1") + " · Whole club: " + dur(left(F)).replace("under a", "<1") : "Whole club: " + (left(F) < 50 ? "" : "about ") + dur(left(F)) + (run && !slim ? " · done " + at(F) : "")); if (e.textContent !== tx) e.textContent = tx;
+    const last = (o) => "Last to finish: " + o.men.map((m) => m[0] + " (" + dur(m[1]) + ")").join(", ") + ".", men = (n) => (n === 1 ? "1 man" : n + " men");
+    const tt = (two ? "Training now: " + men(E.n) + ", done about " + at(E) + ". " + last(E) + "\n" : "") + "Whole club: " + (run ? "done about " + at(F) + (two ? " if the " + men(F.n - E.n) + " resting with TP left " + (F.n - E.n === 1 ? "starts" : "start") + " now" : "") : "about how long " + men(F.n) + " with TP left would take on AutoTrain") + ". " + last(F) + "\nResting men count with the baseballs you've dealt, or spread around if you haven't. TP you keep back isn't counted. An estimate: it learns your men's pace as they go."; if (e.title !== tt) e.title = tt;
   }
   function dtBar() {
     const top0 = document.querySelector("#dt .dt-top"), bar = document.getElementById("sbx-dtbar");

@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.404.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.404.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.404.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.404.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.405.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.405.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.405.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.405.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.62 |
@@ -31,6 +31,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎛 **Control room** (Slip's own page, admin key): one sorted to-do list of prizes to send, decisions and people waiting, trends and a panel per system, with the payout manager and other admin pages opening inside it.
 - 🔔 **SB Alerts shows your day at a glance**: Due Up lists the next games in each group with the time left and ▶ Play, no tap needed. The red numbers now count games to start now, and add up to Due Up. On iPhone, the top no longer hides under the clock and the gap under Open SmallBall is closed.
 - 📲 **Lockout League and CFB Playoff alerts on your phone** (Tournament Central 4.57): tick 📲 beside each one in SB Alerts → 🔔 Alerts. The league sends the day's games at 10 AM Eastern, a last call when your club hasn't played, finals and series results. The CFB Playoff sends one when your game's window opens. Email, phone or both.
+
+## December 26, 2026 (Club Kit 1.405.0: training now and the whole club)
+- ⏳ **Two times on the Deluxe Trainer's clock.** "Training now" is about how long until the men who are out there finish. "Whole club" also counts the resting men who still have TP, as if you sent them out now. Hold your mouse over it for the finish times and who's last.
+- 🎯 The clock learns your men's pace better, so the time stays closer as they go.
 
 ## December 26, 2026 (Club Kit 1.404.0: a journey together)
 - 🌍 **Around the World is a journey together.** No finish date and no winner. The Tour board is now "The journey": how many countries our clubs have been to between us, every club on the tour, and the countries nobody has beaten yet, with a club to play in each. Same on smallball.club/challenges/.
