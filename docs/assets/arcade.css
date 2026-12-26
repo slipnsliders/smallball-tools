@@ -1,0 +1,63 @@
+/* 🎮 The kid games' shared look: the opening screen, the grid of every game and the Games tray. Used by /derby/ and /hit/, after hit.css. */
+.view{container-type:size}
+.logo{position:absolute;left:0;right:0;top:12px;display:block;text-align:center;pointer-events:none;color:#fff;font:400 20px/1 "Alfa Slab One",Rockwell,Georgia,serif}
+.logo i{position:relative;z-index:1;display:inline-block;font-style:normal;background:#c8102e;border:3px solid #0e1b33;border-radius:10px;padding:4px 12px;transform:rotate(-3deg)}
+.logo b{display:block;margin-top:-5px;font-size:58px;font-weight:400;letter-spacing:1px;color:#ffd84a}
+.logo b span,.splash strong{-webkit-text-stroke:9px #0e1b33;paint-order:stroke fill}
+.logo b span{display:inline-block;filter:drop-shadow(0 5px 0 #0e1b33);animation:hop 2.6s ease-in-out infinite}
+.logo b span:nth-child(odd){rotate:-4deg}.logo b span:nth-child(even){rotate:4deg}
+.logo b span:nth-child(2){animation-delay:.1s}.logo b span:nth-child(3){animation-delay:.2s}.logo b span:nth-child(4){animation-delay:.3s}.logo b span:nth-child(5){animation-delay:.4s}
+@keyframes hop{0%,24%,100%{transform:none}10%{transform:translateY(-9px) scale(1.06)}}
+#game:not([data-scr=start]) .view .logo,#game:not([data-scr=start]) .stars{display:none}
+@container (max-height:150px){.view .logo,.stars{display:none}}
+#game[data-scr=start] .ctl{background:linear-gradient(#2f86e8,#1559c0)}
+#start :is(p,.tpr,.who span,.lvt){color:#fff}
+#start #title{color:#fff;font-size:28px;margin-top:4px;text-shadow:0 3px 0 #0e1b33}
+#play:not(:disabled){border:3px solid #fff;animation:glow 1.8s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 7px 0 #0b4d24,0 0 0 7px rgba(255,216,74,.85)}}
+@keyframes puff{50%{transform:scale(1.025)}}
+#start .lv button{background:#0e3f8f;border-color:#0e3f8f;color:#fff}#start .lv i{display:block;font-style:normal;font-size:20px;line-height:1.2}#start .lv small{color:#dbe9ff}
+#start .lv [aria-pressed=true]{background:#fff;color:#12294d;border-color:#ffd84a}#start .lv [aria-pressed=true] small{color:#3b4d6d}
+.chips{display:flex;gap:8px;margin-top:10px}
+.chips button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:5px 10px;text-align:left;background:#fff;color:#12294d;border:0;border-radius:16px;box-shadow:0 5px 0 #0b3a80;font-size:16px}
+.chips button:active{transform:translateY(4px);box-shadow:0 1px 0 #0b3a80}
+.chips canvas,.chips img{flex:none;width:42px;height:42px;border-radius:10px;image-rendering:pixelated;background:#3f8f4c}.chips img{image-rendering:auto}
+.tools button{min-width:46px;font-size:18px}
+@media (min-aspect-ratio:1/1){#game[data-scr=start] .tools{right:auto;left:10px;flex-direction:column}.view .logo,.stars{margin-left:56px}.logo{right:auto;left:3vw;width:min(420px,44vw)}.logo b{font-size:clamp(48px,8vw,92px)}.stars{right:auto;left:3vw;width:min(420px,44vw)}.stars i{font-size:clamp(44px,7vw,80px)}#game[data-scr=start] .ctl{border-color:#ffd84a;background:linear-gradient(#2f86e8,#1559c0)}}
+@media (max-height:640px) and (max-aspect-ratio:1/1),(max-height:520px){#start #title{font-size:24px}#play{min-height:50px;margin-bottom:12px}.view{min-height:54px}.ctl{padding-top:6px}.logo b{font-size:44px}}
+/* ── every game in one grid: six sports, then eight baseball games. A tap starts one ── */
+.arc{display:grid;grid-template-columns:repeat(12,1fr);gap:9px 6px;margin:0 0 14px}
+.arc button{--c:#c8102e;--d:#7a0a1c;grid-column:span 3;min-width:0;min-height:54px;padding:3px 1px 4px;border:3px solid transparent;border-radius:14px;background:var(--c);color:#fff;box-shadow:0 4px 0 var(--d);line-height:1.1}
+.arc button[data-page=derby]{grid-column:span 4}
+.arc i{display:block;font-style:normal;font-size:24px;line-height:1.15}.arc small{display:block;font-size:14px;font-weight:700;white-space:nowrap}
+.arc button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--d)}
+.arc [data-k=soccer]{--c:#15803d;--d:#0b4d24}.arc [data-k=basketball]{--c:#b4500f;--d:#6b2d05}.arc [data-k=hockey]{--c:#0e7490;--d:#083f4f}.arc [data-k=golf]{--c:#3f7d20;--d:#234a10}.arc [data-k=football]{--c:#7c3f1d;--d:#452009}
+.arc [data-page=hit]{--c:#12294d;--d:#081427}
+.arc [aria-pressed=true]{border-color:#ffd84a}
+#start .play{margin:6px 0 14px;min-height:60px}
+#next{display:block;width:100%;min-height:52px;margin:0 0 14px;border:0;border-radius:16px;background:var(--gold);color:#12294d;font-size:20px}
+#arctray{width:min(460px,calc(100% - 20px));margin:auto;padding:14px;border:3px solid #ffd84a;border-radius:20px;background:linear-gradient(#2f86e8,#1559c0);color:#fff;text-align:center}
+#arctray::backdrop{background:rgba(8,20,39,.6)}
+#arctray h2{margin:0 0 10px;font:400 28px/1.1 "Alfa Slab One",Rockwell,Georgia,serif;color:#fff;text-shadow:0 3px 0 #0e1b33}
+#arckeep{width:100%;min-height:54px;border:0;border-radius:16px;background:var(--green);color:#fff;font-size:20px}
+#gamesb{background:#ffd84a;color:#12294d;border-color:#12294d}
+/* In a tall window the opening screen can be longer than the phone: the page scrolls. Play sits above the grid, so it's always in reach */
+@media (max-aspect-ratio:1/1){
+  html:not(.app) #game:not(.big):not([data-scr=play]):not([data-scr=hit]):not([data-scr=ball]){height:auto;min-height:calc(100vh - var(--bar,80px));min-height:calc(100dvh - var(--bar,80px));overflow:visible}
+  html:not(.app) #game[data-scr=start]:not(.big) .view{flex:1 0 120px;min-height:0}
+  #game.big[data-scr=start] .ctl{flex:0 1 auto;overflow:auto}
+  #game[data-scr=start] :is(.who,.tpr){display:inline-flex;flex-wrap:wrap;justify-content:center;vertical-align:middle;align-items:center;gap:4px 8px;margin:2px 4px}
+}
+@media (max-height:520px){.arc button{min-height:40px}.arc i{font-size:18px}.arc small{font-size:13px}}
+@media (prefers-reduced-motion:reduce){.logo b span,#play:not(:disabled){animation:none!important}}
+/* A phone with the browser's own bars showing: every tile still fits on the first screen */
+@media (max-aspect-ratio:1/1) and (max-width:480px) and (max-height:760px){
+  html:not(.app) #game[data-scr=start]:not(.big) .view{flex-basis:58px}
+  #game[data-scr=start] .ctl{padding:6px 10px}#start #title{font-size:24px;margin:0}
+  #game[data-scr=start]:not(.won):not(.nap) #whobest{display:none}
+  #start .pal{width:44px;height:44px;margin:-6px 0}#start .tpr .pie{width:30px;height:30px}
+  #start .play{min-height:52px;margin:3px 0 11px;font-size:26px!important}
+  .arc{gap:8px 6px;margin-bottom:12px}.arc button{min-height:49px;padding:1px 1px 3px}.arc i{font-size:21px}
+  #start .tools button{padding:4px 10px}
+}
+@media (max-aspect-ratio:1/1) and (max-height:560px){#play{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));z-index:3}}
