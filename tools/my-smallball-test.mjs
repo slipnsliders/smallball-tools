@@ -52,7 +52,7 @@ let s = await page();
 ok(s && s.kind === "my", "My SmallBall page is drawn", s && s.kind);
 ok(s && s.hid, "SmallBall's own home under it is hidden");
 ok(s && s.badge && s.cur === "page" && s.logo, "My SmallBall is the first link in SmallBall's menu, marked current (no badge on the logo)", s && [s.badge, s.cur, s.logo]);
-ok(s && s.tabs.length === 3 && /My clubs/.test(s.tabs[0]) && /Due up/.test(s.tabs[1]) && /Messages/.test(s.tabs[2]) && /My clubs/.test(s.tab), "tabs My clubs / Due up / Messages, My clubs open", s && s.tabs);
+ok(s && s.tabs.length === 4 && /My Club Kit/.test(s.tabs[3]) && /My clubs/.test(s.tabs[0]) && /Due up/.test(s.tabs[1]) && /Messages/.test(s.tabs[2]) && /My clubs/.test(s.tab), "tabs My clubs / Due up / Messages / My Club Kit, My clubs open", s && s.tabs);
 ok(s && s.rows === 3 && s.play === 3, "one row per club, Play right after the club name", s && [s.rows, s.play]);
 ok(s && !s.th.some((t) => /Train|Due/.test(t)) && s.note.length === 3 && s.note.every((n) => /ready|Full/.test(n)), "no Train/Due columns; train note under each TP bar", s && [s.th, s.note]);
 ok(s && s.v.some((x) => /Favorites/.test(x)), "★ Favorites is the default", s && s.v);
@@ -110,7 +110,7 @@ await p.hover("#sbx-clubnav"); await p.waitForTimeout(500); await p.evaluate(() 
 ok(await p.evaluate(() => { const x = document.querySelector('#sbx-cmenu .sub a[href="https://smallball.club/cards/"]'); return !!x && /Collector Cards/.test(x.textContent); }), "SmallBall.club ▾ → Community has Collector Cards");
 if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + "-club.png" });
 await p.mouse.move(1200, 900); await p.waitForTimeout(600);
-d = await drop("my"); ok(d && d.nd.join() === "my:clubs,my:due,pm", "My SmallBall menu has My clubs, Due up, Messages", d);
+d = await drop("my"); ok(d && d.nd.join() === "my:clubs,my:due,pm,my:kit", "My SmallBall menu has My clubs, Due up, Messages, My Club Kit", d);
 ok(await p.evaluate(() => !document.querySelector('#nav a[href="#/shop"][data-sbx-drop]')), "Shop stays a plain link");
 ok(await p.evaluate(() => { const x = document.getElementById("sbx-forums"); return !x || getComputedStyle(x).display === "none"; }), "the separate Forums link is gone from the top menu on a computer");
 d = await drop("training"); ok(d && await p.evaluate(() => [...document.querySelectorAll("#sbx-tmenu span")].every((x) => getComputedStyle(x).borderTopWidth === "0px" && getComputedStyle(x).backgroundColor !== "rgb(255, 255, 255)")), "SmallBall's own page styles don't leak into the menu");

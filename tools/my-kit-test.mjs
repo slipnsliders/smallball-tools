@@ -33,9 +33,10 @@ else ctx = await pw.chromium.launchPersistentContext(fs.mkdtempSync(path.join(os
 await ctx.route("**/*", route); await ctx.addInitScript(init);
 const p = await ctx.newPage(), errs = []; p.on("pageerror", (e) => errs.push(e.message)); const pic = async (n) => { if (shot) await p.screenshot({ path: `${shot}-${n}.png` }); };
 const boot = async () => { if (phone) await p.addScriptTag({ content: src }); await p.waitForFunction(() => document.getElementById("sbx-set-launch") || document.getElementById("sbx-menubtn"), null, { timeout: 30000 }); await p.waitForTimeout(phone ? 2500 : 1500); };
-const openIt = async () => {
+const openIt = async (b = "mykit") => {   // My Club Kit in any menu = the 🧰 tab on My SmallBall; its gold button opens the setups
   if (phone && !ipad) { await p.evaluate(() => document.getElementById("sbx-menubtn").click()); await p.waitForTimeout(400); await p.click("#sbx-menu [data-mykit]"); } else { await p.click("#sbx-set-launch"); await p.click('#sbx-kitmenu [data-k="mykit"]'); }
-  const f = await (await p.waitForSelector("#sbx-fbp:not(.sbx-fbp-out) iframe")).contentFrame(); await f.waitForSelector("[data-pre]"); await p.waitForTimeout(500); return f;
+  await p.waitForSelector("#sbx-kt", { timeout: 9000 }); await p.click(`#sbx-kt [data-kt="${b}"]`);
+  const f = await (await p.waitForSelector("#sbx-fbp:not(.sbx-fbp-out) iframe")).contentFrame(); await f.waitForSelector(b === "ask" ? '[data-type="data"]' : "[data-pre]"); await p.waitForTimeout(500); return f;
 };
 const LS = (k) => p.evaluate((k) => JSON.parse(localStorage.getItem(k) || "null"), k), reload = async (f, sel) => { await Promise.all([p.waitForNavigation({ timeout: 12000 }), f.click(sel)]); await boot(); };
 await p.goto("https://play.smallball.com/#/season"); await boot(); let f = await openIt(); await pic("1-door");
@@ -46,7 +47,7 @@ await f.click('[data-tab="kit"]'); await f.fill("#find", "stat trends"); await f
 let F = await LS("sbx-features"); const has = !phone || src.includes('"stattrends"'); ok(F.radio === false && F.cchat === false && !("stattrends" in F && has), "Use this setup writes the switches, a favorite stays on", F); ok(F.cdding === true && !("mdock" in F) && !("gstars" in F), "the player's own extras and the quiet fixes are left alone", F);
 await p.waitForSelector("#sbx-mk-line", { timeout: 9000 }).catch(() => {}); ok(/set up/.test(await p.textContent("#sbx-mk-line").catch(() => "")), "one quiet line after the reload"); await pic("3-after");
 await Promise.all([p.waitForNavigation({ timeout: 12000 }), p.click("#sbx-mk-line .sbx-lite-go")]); await boot(); ok(JSON.stringify(await LS("sbx-features")) === before, "Undo puts every switch back", await LS("sbx-features"));
-f = await openIt(); await f.click("[data-ask]"); await f.click('[data-type="data"]'); await f.click('[data-type="fan"]'); await f.fill("#own", "Night-shift skipper"); await pic("4-q1"); await f.click('[data-step="1"]'); await f.click('[data-use="train"][data-v="0"]'); await pic("5-q2"); let seen = 2;
+f = await openIt("ask"); await f.click('[data-type="data"]'); await f.click('[data-type="fan"]'); await f.fill("#own", "Night-shift skipper"); await pic("4-q1"); await f.click('[data-step="1"]'); await f.click('[data-use="train"][data-v="0"]'); await pic("5-q2"); let seen = 2;
 ok(await f.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "questions fit the panel");
 for (let n = 0; n < 12; n++) { const t = await f.textContent(".mk-q h2"); if (/know the score/.test(t)) await f.click('[data-sp="pure"]'); if (/clubs do you run/.test(t)) await f.click('[data-nudge="once"]'); if (/Where do you/.test(t)) { await f.click('[data-devok="1"]'); await f.click('[data-dv="iphone"][data-v="2"]'); await pic("6-dev"); } if (/away\?/.test(t)) { await f.click('[data-way="b"]'); ok(/#wz=1&want=dcf&ways=ep&clubs=3249/.test(await f.getAttribute(".mk-c a", "href")), "alerts hand the picks to SB Alerts", await f.getAttribute(".mk-c a", "href")); await pic("7-alerts"); } if (/Show me/.test(await f.textContent('[data-step="1"]'))) break; await f.click('[data-step="1"]'); seen++; }
 ok(seen === 9, "all 9 questions, and nobody is asked to send anything yet", seen); await f.click('[data-step="1"]'); await p.waitForTimeout(300); await pic("8-mine");

@@ -1,7 +1,7 @@
 # ⛰️ Hold the Hill
 
 A King-of-the-Hill BigLeague ladder for SmallBall, run from a Google Sheet, a Google Form and Apps Script,
-with Discord webhooks and a live Hill Board web page. **Join:** https://discord.gg/DH6KxXHgR
+with Discord webhooks and a live Hill Board web page. **Join:** https://discord.gg/TyuPzcR5mR
 
 ![Hold the Hill](art/HoldTheHill-teaser.png)
 
