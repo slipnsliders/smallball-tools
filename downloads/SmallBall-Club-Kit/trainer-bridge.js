@@ -507,14 +507,14 @@
     x.fillStyle = "rgba(255,255,255,.85)"; rr(0, W, H, 4); x.fill(); x.fillStyle = (LK && LK.main) || "#1d2a44"; rr(0.9, W - 1.8, H - 1.8, 3.4); x.fill(); x.fillStyle = "#0b101b"; rr(3, W - 6, H - 6, 2); x.fill();
   }
   function dtbDraw(t, bd, D, LK, now) {   // one board, W × (H + posts), at 3 dots per field point
-    const [, , W, H, P, nm, col, ink] = D, S = 3, up = dtnAt(t, bd === "contact" ? "contY" : bd === "pitch" ? "pen" : bd === "throw" ? "lane" : bd)[0], d0 = DTB.team === t.teamId ? DTB.S[bd] : null, d = up && d0 && d0.pid !== up.pid ? null : d0, gold = !!(d && d.gold && now - d.gold < 5000);
-    const C = DTB.C[bd] || (DTB.C[bd] = { sig: "" }), sig = [d && d.pid, d && d.at, LK && LK.main, gold, !!up].join("|"); if (C.sig === sig && C.c) return C.c; C.sig = sig;
+    const [, , W, H, P, nm, col, ink] = D, S = 3, up = dtnAt(t, bd === "contact" ? "contY" : bd === "pitch" ? "pen" : bd === "throw" ? "lane" : bd)[0], d0 = DTB.team === t.teamId ? DTB.S[bd] : null, d = up && d0 && d0.pid !== up.pid ? null : d0, tag = !!up && (t.names || dtnOn(t)), gold = !!(d && d.gold && now - d.gold < 5000);
+    const C = DTB.C[bd] || (DTB.C[bd] = { sig: "" }), sig = [d && d.pid, d && d.at, LK && LK.main, gold, tag].join("|"); if (C.sig === sig && C.c) return C.c; C.sig = sig;
     const c = C.c || (C.c = document.createElement("canvas")); if (c.width !== W * S || c.height !== (H + P) * S) { c.width = W * S; c.height = (H + P) * S; } const x = c.getContext("2d"); x.setTransform(S, 0, 0, S, 0, 0); x.clearRect(0, 0, W, H + P); x.textBaseline = "middle";
     if (P) for (const px of [W * 0.2, W * 0.8]) { x.fillStyle = "#334155"; x.fillRect(px - 2.5, H - 2, 5, P + 2); }
     dtbFrame(x, W, H, LK);
     const T = (s, px, cl, X, Y, al, wt) => { x.font = dtbFont(px, wt); x.textAlign = al; x.fillStyle = cl; x.fillText(s, X, Y); return x.measureText(s).width; };
     x.fillStyle = col; x.fillRect(3, 3, W - 6, 14); const w0 = T(nm, 10.5, ink, 7, 10.5, "left", 900);
-    if (d && !up) { let s = d.nm; x.font = dtbFont(9.5, 700); while (s.length > 2 && x.measureText(s).width > W - 18 - w0) s = s.replace(/…$/, "").slice(0, -1) + "…"; T(s, 9.5, ink, W - 7, 10.6, "right", 700); }
+    if (d && !tag) { let s = d.nm; x.font = dtbFont(9.5, 700); while (s.length > 2 && x.measureText(s).width > W - 18 - w0) s = s.replace(/…$/, "").slice(0, -1) + "…"; T(s, 9.5, ink, W - 7, 10.6, "right", 700); }
     const row = (lb, v, y, px, cl) => { T(lb, 10.5, "#cbd5e1", 7, y, "left", 700); const [, a, u] = /^([\d,]+)( (?:ft|mph))$/.exec(v) || [0, v, ""]; let X = W - 7; if (u) X -= T(u, Math.min(px, 9.5), cl, X, y + (px > 12 ? 3 : 0.6), "right", 800); T(a, px, cl, X, y, "right", 900); };
     if (!d) { T("No balls yet", 11, "#94a3b8", W / 2, 17 + (H - 20) / 2, "center", 700); return c; }
     row(d.big[0], d.big[1], 27.4, d.big[1] === "100%" ? 15.5 : 18, "#ffd84a"); x.fillStyle = "rgba(255,255,255,.16)"; x.fillRect(6, 37, W - 12, 0.8);
@@ -523,9 +523,12 @@
   }
   // 🏷️ Who is up, right at his station (Slip, Dec 25: "Put player at stations on top of cage or in a logical spot", "Player name
   // name at stations"): a name plate on top of each cage and of the bullpen net, one by the thrower's feet, one per man round the
-  // catch circle, and a list over the catching gun. All on the ground, under every man. Goes with the 📋 scoreboards switch.
+  // catch circle, and a list over the catching gun. All on the ground, under every man. SmallBall's own Names button (t.names) puts a
+  // name over every man, so ours step aside while it is on (Slip, Dec 25: "yeah do that. have option for both names if people want").
+  // Switch: sbx-dt-stnames ("both" = always, "off" = never, anything else = only while Names is off).
   const DTN_AT = [["power", 648, 532, "power"], ["contY", 776, 472, "contact"], ["skill", 816, 143, "skill"], ["pen", 124, 572, "pitch"], ["lane", 686, 243, "throw"]];
   const dtnAt = (t, id) => (t.men || []).filter((m) => m && m.slot && m.slot.st && m.slot.st.id === id && m.mode === "train");
+  const dtnOn = (t) => { let v = ""; try { v = localStorage.getItem("sbx-dt-stnames"); } catch (_) {} return v === "both" || (v !== "off" && !t.names); };
   const DTN_C = new Map();
   function dtnTag(g, di, s, cx, cy, col) {   // one plate, its picture kept so a frame only copies it
     const k = s + "|" + col; let c = DTN_C.get(k); if (!c) { c = document.createElement("canvas"); const S = 3, x = c.getContext("2d"), f = dtbFont(10.5, 800); x.font = f; const w = Math.ceil(x.measureText(s).width) + 14, h = 15; c.width = w * S; c.height = h * S; x.scale(S, S);
@@ -534,7 +537,7 @@
     const w = c.width / 3, h = c.height / 3; g.save(); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.imageSmoothingQuality = "high"; di.call(g, c, cx - w / 2, cy - h / 2, w, h); g.restore();
   }
   function dtnField(t) {
-    const g = t.g; if (!g || !dtbOn()) return; const di = g.drawImage, cut = (n) => (n.length > 11 ? n.slice(0, 10) + "…" : n);
+    const g = t.g; if (!g || !dtnOn(t)) return; const di = g.drawImage, cut = (n) => (n.length > 11 ? n.slice(0, 10) + "…" : n);
     for (const [id, x, y, bd] of DTN_AT) { const m = dtnAt(t, id)[0]; if (m) dtnTag(g, di, dtbName(m), x, id === "pen" && t.img.display_pitch && t.img.display_pitch.__sbxPen ? 552 : y, DTB_AT[bd][6]); }
     for (const m of dtnAt(t, "circle")) dtnTag(g, di, dtbName(m), m.slot.x, m.slot.y + (m.slot.x === 360 ? 12 : 17), "#cbd5e1");
     const L = dtnAt(t, "gun").map((m) => cut(dtbName(m))); for (let i = 0; i < L.length; i += 2) dtnTag(g, di, L.slice(i, i + 2).join(" · "), 882, 318 + 8 * i, "#ffd84a");
