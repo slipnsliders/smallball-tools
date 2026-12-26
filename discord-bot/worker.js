@@ -1549,7 +1549,7 @@ const CARDS_SANTA_P = 1 / 60, CARDS_SANTA_MAX = 10;
 const CARDS_SANTA_BOOST = 1 / 5, CARDS_SANTA_BOOST_AT = Date.parse('2026-12-25T05:30:00Z');
 // 🎅 Lefty Santa Small + 🏟 Stadium (Benton, Dec 23: "add 5 stadium. and 3 Lefty Santa smalls"; stadium = a real SmallBall stadium
 // item, his pick): random gift cards in Christmas packs, one of each per person, numbered apart (safe TC counters with a max).
-// A Lefty Santa is good for a Quick Train ticket like Santa; a Stadium card for a stadium item Slip sends by hand.
+// A Lefty Santa is good for a real Lefty ticket (Benton, Dec 26: "Lefty Santa says quick train and choose a skill??"; it said QT until then); a Stadium card for a stadium item Slip sends by hand.
 // 🎄 Christmas Day links (Benton, Dec 25: "remove a lefty Santa and 5 QT Santa cards from rotation and give me links I can send out
 // manually today on Christmas … a single card but obvious that its a real free ticket! Anyone with or without club kit should be able
 // to redeem and see it"): packs now stop CARDS_XLINK_OFF[g] short of the max, and each link (smallball.club/cards/santa/#<token>)
@@ -1559,7 +1559,7 @@ const CARDS_XLINKS = { '78ad1823d00608b45814e608': ['lefty', 1], '40bd6e90cb43ad
 const CARDS_XLINK_OFF = { santa: 5, lefty: 1 };
 const CARDS_LEFTY_P = 1 / 150, CARDS_LEFTY_MAX = 3, CARDS_PARK_P = 1 / 120, CARDS_PARK_MAX = 5;
 // every gift card that redeems for a real prize: binder slot, what it gets, whether a QT skill is picked
-const CARDS_PRIZE = { santa: { n: 'Santa Small', what: 'Quick Train ticket', skill: 1 }, lefty: { n: 'Lefty Santa Small', what: 'Quick Train ticket', skill: 1 }, dt: { n: 'Golden Deluxe Trainer', what: 'Deluxe Trainer' }, park: { n: 'Stadium', what: 'stadium item' } };
+const CARDS_PRIZE = { santa: { n: 'Santa Small', what: 'Quick Train ticket', skill: 1 }, lefty: { n: 'Lefty Santa Small', what: 'Lefty ticket' }, dt: { n: 'Golden Deluxe Trainer', what: 'Deluxe Trainer' }, park: { n: 'Stadium', what: 'stadium item' } };
 const CARDS_QT = ['Pitching', 'Throwing', 'Running', 'Catching', 'Bat Power', 'Bat Contact', 'Bat Skill'];
 // 🏆 Golden Deluxe Trainer (Benton, Dec 23: "3 golden deluxe trainer cards in the Christmas packs"): gifts from Slip to the
 // owners he picked. Each comes in that owner's first Christmas pack (clubs matched by fingerprint, so the surprise holds) and
