@@ -9236,30 +9236,71 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     atWrapUp(AT.sess.team);
   }
   everyVis(() => { try { if (document.documentElement.classList.contains("dt-open") || document.getElementById("sbx-dtbar")) dtBar(); } catch (_) {} }, 700);
+  // ✅ The training report (Slip, Dec 26: "Finish training skill report should be better"): every man against every skill, before →
+  // after, with drops shown too. wuRead does the sums (tenths, from the session's start), wuHtml draws them, atWrapUp runs the steps.
+  const WU_S = ["Pitch", "Catch", "Throw", "Run", "Skill", "Power", "Contact"], wuN = (v) => (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, ""), wuG = (v) => (v > 0 ? "+" : "−") + wuN(Math.abs(v));
+  function wuCss() {
+    if (document.getElementById("sbx-wu-css")) return; const st = document.createElement("style"); st.id = "sbx-wu-css"; const B = "#sbx-modal .sbx-wu ", G = "minmax(140px,1.5fr) repeat(7,minmax(74px,1fr)) minmax(96px,1fr)";
+    st.textContent = ["#sbx-modal .box.sbx-wu{width:min(1060px,100%);max-height:92vh;padding-bottom:0}",
+      B + ".sbx-wu-co{zoom:.75}" + B + ".sbx-wu-top{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}",
+      B + ".sbx-wu-t{background:#1b2540;border-radius:10px;padding:10px 12px;text-align:center}" + B + ".sbx-wu-t b{display:block;font:900 24px/1 system-ui,sans-serif;color:#fde68a}" + B + ".sbx-wu-t.sbx-wu-dn b{color:#fca5a5}" + B + ".sbx-wu-t span{display:block;margin-top:5px;font-size:13px;color:#cbd5e1}",
+      B + ".sbx-wu-big{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}" + B + ".sbx-wu-big span{background:#1b2540;border:1px solid #facc15;border-radius:999px;padding:5px 11px;font-size:13px}",
+      B + ".sbx-wu-r{display:grid;grid-template-columns:" + G + ";gap:4px;align-items:center;padding:4px 0;border-bottom:1px solid #2b3654}",
+      B + ".sbx-wu-h{margin-top:12px}" + B + ".sbx-wu-h button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;padding:5px 2px;border-radius:10px;font:700 13px/1.2 system-ui,sans-serif;color:#cbd5e1}" + B + ".sbx-wu-h button:first-child{text-align:left;padding-left:8px}" + B + ".sbx-wu-h button[aria-pressed=true]{background:#2b3654;color:#fde68a}" + B + ".sbx-wu-h button:focus-visible{outline:2px solid #fde68a}",
+      B + ".sbx-wu-h button em{display:block;font:900 15px/1.2 system-ui,sans-serif;color:#7ee081}" + B + ".sbx-wu-h button em.sbx-wu-m{color:#fca5a5}",
+      B + ".sbx-wu-who b{display:block;font-size:15px;line-height:1.2}" + B + ".sbx-wu-who small{font-size:13px;color:#7ee081;font-weight:700}",
+      B + ".sbx-wu-c{text-align:center;border-radius:10px;padding:4px 2px;font-size:13px;line-height:1.25;color:#b3bcd3}" + B + ".sbx-wu-c i{display:none}" + B + ".sbx-wu-c b{display:block;font-size:15px;color:#7ee081}",
+      B + ".sbx-wu-up{background:#1b2540;box-shadow:inset 0 3px 0 var(--c);color:#f4ebd9}" + B + ".sbx-wu-lo{background:#1b2540;box-shadow:inset 0 3px 0 #dc2626;color:#f4ebd9}" + B + ".sbx-wu-lo b{color:#fca5a5}",
+      B + ".sbx-wu-tp{text-align:center;font-size:13px;color:#cbd5e1}" + B + ".sbx-wu-tp b{color:#f4ebd9}" + B + ".sbx-wu-bar{height:6px;border-radius:999px;background:#2b3654;overflow:hidden;margin-top:4px}" + B + ".sbx-wu-bar u{display:block;height:100%;background:#22c55e}",
+      B + ".sbx-wu-no{margin:10px 0 4px;font-size:13px;color:#cbd5e1}",
+      B + ".acts{position:sticky;bottom:0;background:#111a2e;margin:8px -20px 0;padding:10px 20px 14px;border-top:1px solid #2b3654;align-items:center}" + B + ".acts .msg{margin:0 auto 0 0;min-height:0}",
+      "@media (max-width:820px){" + B + ".sbx-wu-top{gap:6px}" + B + ".sbx-wu-t{padding:9px 3px}" + B + ".sbx-wu-t b{font-size:18px}" + B + ".sbx-wu-t span{font-size:12px}" + B + ".sbx-wu-h{display:flex;flex-wrap:wrap}" + B + ".sbx-wu-h button{padding:7px 9px;background:#1b2540;min-height:32px}" + B + ".sbx-wu-h button em{display:inline;margin-left:4px;font-size:13px}" +
+        B + ".sbx-wu-m1{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0}" + B + ".sbx-wu-m1 .sbx-wu-who{flex:1 1 55%}" + B + ".sbx-wu-m1 .sbx-wu-tp{order:1;flex:0 0 112px}" + B + ".sbx-wu-m1 .sbx-wu-c{order:2;display:none;flex:0 1 auto;padding:6px 9px}" + B + ".sbx-wu-m1 .sbx-wu-up," + B + ".sbx-wu-m1 .sbx-wu-lo{display:block}" + B + ".sbx-wu-c i{display:block;font-style:normal;font-weight:700}}"].join("\n");
+    document.head.appendChild(st);
+  }
+  function wuRead(team, d, S) {
+    const I = cbIntent(team), star = (v) => Math.max(1, Math.ceil(v.reduce((x, y) => x + y, 0) / 70 - 1e-9));   // a man's stars: the plain average of his seven skills, rounded up to the next ten
+    const W = { men: [], club: SKL.map(() => 0), spent: 0, up: 0, down: 0, onP: 0, offP: 0, plan: I ? I.label : "", big: [] };
+    for (const p of d.roster || []) {
+      const b = S.base[p.player_id]; if (!b) continue;   // joined after the trainer opened: nothing to measure from
+      const was = b.f || b.s, now = SKL.map(([, k]) => Math.round((+p[k] || 0) * (b.f ? 10 : 1)) / (b.f ? 10 : 1)), g = now.map((v, i) => Math.round((v - was[i]) * 10) / 10);
+      const up = g.reduce((x, y) => x + Math.max(0, y), 0), down = g.reduce((x, y) => x + Math.max(0, -y), 0), sp = Math.max(0, Math.round(b.tp - (+p.tp || 0))), PM = I && I.men[String(p.player_id)], nm = tidyNm(p.name);
+      g.forEach((x, i) => { W.club[i] += x; if (x > 0 && I) { if (PM && PM[SBXCB.IDS[i]]) W.onP += x; else W.offP += x; } });
+      const s0 = star(was), s1 = star(now); if (s1 > s0 && (p.overall == null || +p.overall === s1)) W.big.push([200 + s1, "⭐ <b>" + esc(nm) + "</b> is now " + s1 + "★"]);
+      now.forEach((v, i) => { const t = Math.floor(v / 10); if (t > Math.floor(was[i] / 10) && t >= 5) W.big.push([v, (t === 10 ? "💯 " : "🎉 ") + "<b>" + esc(nm) + "</b> " + (t === 10 ? "maxed " + SKL[i][2] : "reached " + t * 10 + " " + SKL[i][2])]); });
+      W.spent += sp; W.up += up; W.down += down; W.men.push({ p, nm, was, now, g, up, down, sp, left: Math.max(0, Math.round(+p.tp || 0)) });
+    }
+    W.big.sort((x, y) => y[0] - x[0]); W.worked = W.men.filter((m) => m.up || m.down || m.sp); W.sat = W.men.filter((m) => !(m.up || m.down || m.sp)); return W;
+  }
+  function wuText(W, name, mins) {
+    const cut = (x) => x.replace(/<[^>]+>/g, ""), un = (x) => { const t = document.createElement("textarea"); t.innerHTML = cut(x); return t.value; };
+    return "📋 Training report · " + name + "\n" + W.worked.length + " men · " + W.spent + " TP spent · +" + wuN(W.up) + " skill" + (W.down >= 0.05 ? " · −" + wuN(W.down) + " slipped" : "") + " · " + mins + " min\n" + W.big.slice(0, 5).map((x) => un(x[1]) + "\n").join("") +
+      W.worked.slice().sort((a, b) => b.up - a.up).map((m) => "• " + m.nm + ": " + (m.g.map((x, i) => (x ? SKL[i][2] + " " + Math.floor(m.was[i]) + "→" + Math.floor(m.now[i]) + " (" + wuG(x) + ")" : "")).filter(Boolean).join(", ") || "no change yet")).join("\n");
+  }
+  function wuHtml(W, mins, sort, all) {
+    const top = all ? 99 : innerWidth <= 820 ? 3 : 6, T = (n, l, c) => '<div class="sbx-wu-t' + (c || "") + '"><b>' + n + "</b><span>" + l + "</span></div>";
+    const L = W.worked.slice().sort((a, b) => (sort < 0 ? b.up - a.up || b.sp - a.sp : sort === 7 ? b.sp - a.sp : b.g[sort] - a.g[sort] || b.up - a.up));
+    const hd = (i, t, v) => '<button type="button" data-wsort="' + i + '" aria-pressed="' + (sort === i) + '" title="Sort by ' + t + '">' + t + (v ? '<em class="' + (v < 0 ? "sbx-wu-m" : "") + '">' + wuG(v) + "</em>" : "") + "</button>";
+    const row = (m) => '<div class="sbx-wu-r sbx-wu-m1"><div class="sbx-wu-who"><b>' + esc(m.nm) + "</b><small>" + (m.up ? "+" + wuN(m.up) + " skill" : '<span class="muted">no gains yet</span>') + "</small></div>" +
+      m.g.map((x, i) => '<div class="sbx-wu-c' + (x > 0 ? " sbx-wu-up" : x < 0 ? " sbx-wu-lo" : "") + '" style="--c:' + tierColor(Math.max(1, Math.min(10, Math.floor(m.now[i] / 10)))) + '" title="' + SKL[i][2] + ": " + wuN(m.was[i]) + " → " + wuN(m.now[i]) + '"><i>' + SKL[i][2] + "</i>" + (x ? (Math.floor(m.was[i]) === Math.floor(m.now[i]) ? "" : Math.floor(m.was[i]) + " → ") + Math.floor(m.now[i]) + "<b>" + wuG(x) + "</b>" : Math.floor(m.now[i])) + "</div>").join("") +
+      '<div class="sbx-wu-tp"><b>' + m.sp + "</b> used · <b>" + m.left + '</b> left<div class="sbx-wu-bar"><u style="width:' + Math.min(100, m.left) + '%"></u></div></div></div>';
+    return '<div class="sbx-wu-top">' + T("+" + wuN(W.up), "skill gained") + (W.down >= 0.05 ? T("−" + wuN(W.down), "skill slipped", " sbx-wu-dn") : T(mins + "m", "in the trainer")) + T(W.spent, "TP spent") + T(W.worked.length + " of " + W.men.length, "men trained") + "</div>" +
+      (W.big.length ? '<div class="sbx-wu-big">' + W.big.slice(0, top).map((x) => "<span>" + x[1] + "</span>").join("") + (W.big.length > top ? '<button type="button" class="b" data-wall>+ ' + (W.big.length - top) + " more</button>" : "") + "</div>" : "") +
+      (W.onP + W.offP ? '<div class="sbx-wu-no">🎯 +' + wuN(W.onP) + " in the skills you planned, +" + wuN(W.offP) + " in others (" + esc(W.plan) + ")</div>" : "") +
+      (L.length ? '<div class="sbx-wu-r sbx-wu-h">' + hd(-1, "Most gained") + WU_S.map((t, i) => hd(i, t, Math.round(W.club[i] * 10) / 10)).join("") + hd(7, "TP") + "</div>" + L.map(row).join("") : '<div class="sbx-wu-no">Nobody trained this session.</div>') +
+      (W.sat.length && L.length ? '<div class="sbx-wu-no">😴 <b>Didn\'t train:</b> ' + W.sat.slice().sort((a, b) => b.left - a.left).map((m) => esc(m.nm) + " (" + m.left + " TP)").join(", ") + "</div>" : "");
+  }
   async function atWrapUp(team) {
     const DH = dtElfOn() ? dtMen() : null;   // 🧝 session bests, read before DT closes
-    const ov = sbxModal("✅ Training wrap-up", '<div class="muted">Reading your club…</div>', true);
+    const ov = sbxModal("✅ Training report", '<div class="muted">Reading your club…</div>', true);
     let d; try { d = await profileOf(team, 0); } catch (_) { d = PROF[team] && PROF[team].data; }
     const S = AT.sess; if (!d || !S || S.team !== team) { ov.querySelector(".box").innerHTML += '<div class="msg">Couldn\'t read this session. Close and try again.</div>'; return; }
-    const roster = d.roster || [], I = cbIntent(team);   // on / off plan against what this session was set to train (left out when unknown)
-    let spent = 0, gained = 0, onP = 0, offP = 0, best = null;
-    const men = roster.map((p) => {
-      const b = S.base[p.player_id] || { tp: +p.tp || 0, s: SKL.map(() => 0) };
-      const g = SKL.map(([, k], i) => Math.max(0, Math.round(+p[k] || 0) - b.s[i])), sum = g.reduce((x, y) => x + y, 0);
-      const sp = Math.max(0, Math.round(b.tp - (+p.tp || 0))), W = I && I.men[String(p.player_id)];
-      g.forEach((x, i) => { if (W) { if (W[SBXCB.IDS[i]]) onP += x; else offP += x; } if (x && (!best || x > best.x)) best = { x, who: p.name, sk: SKL[i][2] }; });
-      spent += sp; gained += sum;
-      return { p, g, sum, sp, left: Math.round(+p.tp || 0) };
-    });
-    const mins = Math.max(1, Math.round((Date.now() - S.at) / 60000));
+    const roster = d.roster || [], mins = Math.max(1, Math.round((Date.now() - S.at) / 60000));
+    let W = wuRead(team, d, S), sort = -1, all = false, live = true;
     const slip = [];   // 🧝 💧 men now below a skill's best from this session (checked against the fresh read above)
     if (DH && String(DH.team) === String(team)) for (const p of roster) { const m = (DH.men || []).find((x) => String(x.pid) === String(p.player_id)); if (!m || !Array.isArray(m.hi)) continue;
       const L = SKL.map(([, kk, nm], j) => { const v = +p[kk]; return isFinite(v) && Math.floor(v + 1e-6) < Math.floor(+m.hi[j] + 1e-6) ? nm + " " + Math.floor(v) + " (best " + Math.floor(+m.hi[j] + 1e-6) + ")" : ""; }).filter(Boolean);
       if (L.length) slip.push(esc(p.name) + ": " + L.join(", ")); }
-    const worked = men.filter((m) => m.sum || m.sp).sort((a, b) => b.sum - a.sum || b.sp - a.sp);
-    const next = men.filter((m) => m.left >= 10).sort((a, b) => b.left - a.left).slice(0, 4);
-    const row = (m) => '<div class="row"><b>' + esc(m.p.name) + '</b><span style="flex:1">' + (m.sum ? SKL.map(([, , nm], i) => (m.g[i] ? nm + " <b>+" + m.g[i] + "</b>" : "")).filter(Boolean).join(" · ") : '<span class="muted">no gains yet</span>') + '</span><span class="muted" style="white-space:nowrap">' + m.sp + " TP spent · " + m.left + " left</span></div>";
-    const stat = (n, l) => '<div style="flex:1;min-width:110px;background:rgba(255,255,255,.08);border-radius:12px;padding:10px 12px;text-align:center"><div style="font:900 24px/1 system-ui,sans-serif;color:#fde68a">' + n + '</div><div class="muted" style="margin-top:4px">' + l + "</div></div>";
     // How the lineup stands next to the one from when you opened the trainer.
     let pre = null; try { pre = (JSON.parse(localStorage.getItem(PRETRAIN_KEY) || "{}") || {})[team] || null; } catch (_) {}
     if (pre && (!pre.open || Date.now() - pre.at > 24 * 3600e3)) pre = null;
@@ -9269,23 +9310,21 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
       d.field_pos.forEach((slot, k) => { const p = bySlot.get(Number(slot)); if (p && pre.field[SP[k]] && pre.field[SP[k]] !== String(p.player_id)) moved++; });
     }
     const go = (mode) => dtEndOk(() => { try { localStorage.removeItem("sbx-dt-lusaved"); } catch (_) {} try { sessionStorage.setItem("sbx-lu-fix", JSON.stringify({ team: String(team), restore: mode === "restore", mode, at: Date.now() })); } catch (_) {} location.href = "/#/team/" + team; });
-    const report = "📋 Training wrap-up · " + (d.name || "") + "\n" + mins + " min · " + spent + " TP spent · +" + gained + " skill" + (best ? "\n⭐ Best jump: " + best.who + " " + best.sk + " +" + best.x : "") + "\n" +
-      worked.slice(0, 6).map((m) => "• " + m.p.name + ": " + SKL.map(([, , nm], i) => (m.g[i] ? nm + " +" + m.g[i] : "")).filter(Boolean).join(", ")).filter((x) => !/: $/.test(x)).join("\n");
-    const html =
-      '<div class="muted" style="margin:-4px 0 10px">Step 1 of 2 · ' + esc(d.name || "") + "</div>" + coWrap(team, d.name) +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap">' + stat(spent, "TP spent") + stat("+" + gained, "skill gained") + stat(spent ? (gained / spent * 10).toFixed(1) : "–", "skill per 10 TP") + stat(mins + "m", "in the trainer") + "</div>" +
-      (best ? '<div style="margin-top:10px">⭐ <b>Best jump:</b> ' + esc(best.who) + " · " + best.sk + " <b>+" + best.x + "</b></div>" : "") +
-      (I && onP + offP ? '<div class="muted" style="margin-top:4px">🎯 On plan +' + onP + " · off plan +" + offP + " (against " + esc(I.label) + ")</div>" : "") +
+    wuCss();
+    const box = ov.querySelector(".box"); box.classList.add("sbx-wu");
+    box.innerHTML = '<button class="x" type="button" title="Close">✕</button><h3>✅ Training report</h3><div class="muted" style="margin:-4px 0 10px">Step 1 of 2 · ' + esc(d.name || "") + " · " + mins + " min in the trainer</div>" + '<div class="sbx-wu-co">' + coWrap(team, d.name) + "</div><div data-wbody></div>" +
       (slip.length ? '<h4 style="margin:14px 0 4px">💧 Below today\'s best</h4><div class="muted" style="margin-bottom:4px">These slipped since their best this session. A couple of balls tops them back up before you leave.</div>' + slip.map((x) => '<div class="row">' + x + "</div>").join("") : "") +
-      '<h4 style="margin:14px 0 4px">Who grew</h4>' + (worked.length ? worked.map(row).join("") : '<div class="muted">Nobody trained this session.</div>') +
-      (next.length ? '<h4 style="margin:14px 0 4px">Next time</h4><div class="muted">Most TP still to spend: ' + next.map((m) => esc(m.p.name) + " (" + m.left + ")").join(", ") + "</div>" : "") +
-      '<div class="acts"><button class="b" type="button" data-wcopy>📋 Copy report</button><button class="b go" type="button" data-wnext>Next: my lineup →</button></div><div class="msg"></div>';
-    const box = ov.querySelector(".box"); box.innerHTML = '<button class="x" type="button" title="Close">✕</button><h3>✅ Training wrap-up</h3>' + html;
-    box.querySelector("[data-wcopy]").onclick = () => { try { navigator.clipboard.writeText(report); box.querySelector(".msg").textContent = "Copied. Paste it anywhere."; } catch (_) {} };
+      '<div class="acts"><div class="msg"></div><button class="b" type="button" data-wcopy>📋 Copy report</button><button class="b go" type="button" data-wnext>Next: my lineup →</button></div>';
+    const body = box.querySelector("[data-wbody]"), draw = () => { body.innerHTML = wuHtml(W, mins, sort, all); };
+    draw();
+    body.addEventListener("click", (e) => { const b = e.target.closest("[data-wsort]"); if (b) { sort = +b.dataset.wsort; draw(); } if (e.target.closest("[data-wall]")) { all = true; draw(); } });
+    // SmallBall is still scoring the last few reps when you press Finish: read once more so they count.
+    setTimeout(async () => { try { if (!live || !ov.isConnected) return; const d2 = await profileOf(team, 0), W2 = wuRead(team, d2, S); if (!live || !ov.isConnected || kitPressed() || (W2.up === W.up && W2.down === W.down && W2.spent === W.spent)) return; W = W2; draw(); } catch (_) {} }, 5000);
+    box.querySelector("[data-wcopy]").onclick = () => { const say = (t) => { const m = box.querySelector(".msg"); if (m) m.textContent = t; }; try { navigator.clipboard.writeText(wuText(W, d.name || "", mins)).then(() => say("Copied. Paste it anywhere."), () => say("Your browser wouldn't let the kit copy.")); } catch (_) { say("Your browser wouldn't let the kit copy."); } };
     box.querySelector("[data-wnext]").onclick = () => {
       let luS = null; try { const x = JSON.parse(localStorage.getItem("sbx-dt-lusaved") || "null"); if (x && x.team === String(team) && Date.now() - x.at < 12 * 36e5) luS = x; } catch (_) {}
       const keepFirst = !!luS || dtOpen(), keepB = (cls) => '<button class="' + cls + '" type="button" data-wl="keep" style="padding:14px;font-size:15px">💾 Keep the positions from this training session <span style="font-weight:500;opacity:.85">(your lineup as it is now · finishes training)</span></button>';
-      box.innerHTML = '<button class="x" type="button" title="Close">✕</button><h3>🧩 Your lineup</h3><div class="muted" style="margin:-4px 0 10px">Step 2 of 2</div>' +
+      live = false; box.classList.remove("sbx-wu"); box.innerHTML = '<button class="x" type="button" title="Close">✕</button><h3>🧩 Your lineup</h3><div class="muted" style="margin:-4px 0 10px">Step 2 of 2</div>' +
         (pre ? (moved ? "<p>Training moved <b>" + moved + "</b> of your starters off the spots they had when you opened the trainer.</p>" : "<p>Your starters are where they were when you opened the trainer" + (Array.isArray(d.field_pos) ? "" : " (as far as the kit can tell)") + ".</p>")
           : "<p>The kit didn't note a lineup when you opened the trainer, so there's nothing to put back. You can still optimize or edit it.</p>") +
         (luS ? '<div class="msg" style="margin:0 0 10px;background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.5)">💾 You saved a lineup in the Deluxe Trainer at ' + new Date(luS.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + '. Keep it with the green button.</div>' : "") +
@@ -13690,7 +13729,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     const roster = stLive(c.data.roster).slice().sort((a, b) => (b.position ? 1 : 0) - (a.position ? 1 : 0) || (+a.bats || 99) - (+b.bats || 99));
     // The session starts when you open the trainer: everything on the board is since then.
     if (!AT.sess || AT.sess.team !== team) {
-      const base = {}; roster.forEach((p) => { base[p.player_id] = { tp: +p.tp || 0, s: SKL.map(([, k]) => Math.round(+p[k] || 0)) }; });
+      const base = {}; roster.forEach((p) => { base[p.player_id] = { tp: +p.tp || 0, s: SKL.map(([, k]) => Math.round(+p[k] || 0)), f: SKL.map(([, k]) => Math.round((+p[k] || 0) * 10) / 10) }; });
       AT.sess = { team, at: Date.now(), base };
     }
     const S = AT.sess, plan = tplanAll()[team] || {}, mode = atMode(), cmp = mode === "plan";
