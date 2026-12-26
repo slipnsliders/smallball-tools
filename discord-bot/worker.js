@@ -148,6 +148,7 @@ export default {
     if (url.pathname.indexOf('/featured/') === 0) return featRoute(req, env, ctx, url);   // 🌐 featured tournaments and leagues
     if (url.pathname === '/mlbcard' || url.pathname.indexOf('/mlbcard/') === 0) return mlbCardRoute(req, env);   // ⚾🃏 SBMLB team cards: squad look vote, motto, Club Bucks pot (League Central + Clubhouse)
     if (url.pathname === '/league/web') return leagueWeb(req, env);   // ⚾ Lockout League sign-up on the website
+    if (url.pathname === '/entries') return entriesRoute(req, env);   // ➕ the organizer adds a team to an open tournament (smallball.club/tournaments/admin/, admin key)
     if (url.pathname === '/forum-feed') return forumFeedRoute(req);   // 🗣️ the SmallBall forums' latest topics for smallball.club/forums/
     if (url.pathname === '/live') return liveRoute(req, env);   // 🔴 SBSN live alert for the Club Kits
     if (url.pathname === '/channel') return channelRoute(req, env, ctx);   // 📺 SBSN Community Channel: what's on when On Air is off
@@ -399,6 +400,24 @@ async function forward(env, where, payload) {
   const o = await call(env, where, Object.assign({}, payload, { no_reply: true }));
   const content = (o && o.content) || '❌ The ' + (where === 'hill' ? 'Hill' : 'tournament') + ' didn\'t answer. Try again in a minute.';
   await patch(payload, content, (o && o.components) || []);
+}
+
+// ➕ Add a team (Benton, Dec 25): smallball.club/tournaments/admin/ puts a club in an open tournament for its owner.
+//   POST /entries { key, do: 'list' | 'look' | 'add' | 'drop', t, club, discord?, discordId?, force? }   admin key = SHARED_SECRET
+// The key is checked here, then Tournament Central does the work (adAdd_, via 'admin').
+async function entriesRoute(req, env) {
+  const H = Object.assign({ 'content-type': 'application/json' }, LOGO_CORS), out = (o, s) => new Response(JSON.stringify(Object.assign({ ok: false }, o)), { status: s || 200, headers: H });
+  if (req.method === 'OPTIONS') return new Response(null, { headers: LOGO_CORS });
+  if (req.method !== 'POST') return out({ error: 'POST only.' }, 405);
+  const o = (await req.json().catch(() => null)) || {};
+  if (!env.SHARED_SECRET || o.key !== env.SHARED_SECRET) {
+    if (!(await clanLimit(env, req, 'entriesadm', 20))) return out({ error: 'Too many tries. Wait an hour.' }, 429);
+    return out({ error: 'Wrong admin key.' }, 403);
+  }
+  if (['list', 'look', 'add', 'drop'].indexOf(String(o.do)) < 0) return out({ error: 'Unknown step.' }, 400);
+  const s = (v, n) => String(v == null ? '' : v).slice(0, n);
+  const r = await call(env, 'tourney', { via: 'admin', do: String(o.do), t: s(o.t, 80), club: s(o.club, 12).replace(/\D/g, ''), discord: s(o.discord, 40), discordId: s(o.discordId, 24), force: o.force === true });
+  return out(r || { error: 'Tournament Central didn\'t answer. Press Refresh before trying again, in case it went through.' });
 }
 
 // ⚾ Lockout League website sign-up: the page posts here, we add the shared secret and pass it to the tournament
