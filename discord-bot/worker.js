@@ -1782,7 +1782,7 @@ export class CardStore {
   constructor(state, env) { this.S = state.storage; this.env = env; this.line = []; this.cur = null; this.N = new Map(); this.busy = new Map(); }
   async fetch(req) {
     const o = await req.json().catch(() => ({}));
-    try { const f = { open: 'bOpen', save: 'bSave', close: 'bClose', get: 'bGet', take: 'nTake', gold: 'nGold', claim: 'nClaim', unclaim: 'nUnclaim', homes: 'nHomes' }[o.do]; return Response.json(f ? await this[f](o) : { ok: false }); }
+    try { const f = { open: 'bOpen', save: 'bSave', close: 'bClose', get: 'bGet', take: 'nTake', gold: 'nGold', claim: 'nClaim', unclaim: 'nUnclaim', homes: 'nHomes', earn: 'nEarn' }[o.do]; return Response.json(f ? await this[f](o) : { ok: false }); }
     catch (e) { console.log('CardStore ' + o.do + ': ' + (e && e.message)); return Response.json({ ok: false, error: String((e && e.message) || e).slice(0, 200) }); }
   }
   // ---- one binder ----
@@ -1869,6 +1869,12 @@ export class CardStore {
   // 🏠 at most `max` binders per club (force = one that opened packs before this rule: always let in, and counted)
   async nClaim(o) { const k = 'c:' + String(o.k).slice(0, 60), L = (await this.S.get(k)) || []; if (L.includes(o.b)) return { ok: true }; if (L.length >= o.max && !o.force) return { ok: false, full: 1 }; L.push(o.b); await this.S.put(k, L); return { ok: true }; }
   async nUnclaim(o) { await this.S.delete('c:' + String(o.k).slice(0, 60)); return { ok: true }; }
+  // 🏅 earned cards: the next number of each card id (No. 1 = the first collector to earn it). Loaded first, then counted in one go.
+  async nEarn(o) {
+    const L = (Array.isArray(o.ids) ? o.ids : []).slice(0, 400).map((x) => 'e:' + String(x).slice(0, 80)), E = this.E = this.E || new Map();
+    await Promise.all(L.map(async (k) => { if (!E.has(k)) { const v = Number(await this.S.get(k)) || 0; if (!E.has(k)) E.set(k, v); } }));
+    const nos = L.map((k) => { E.set(k, E.get(k) + 1); return E.get(k); }); await Promise.all(L.map((k) => this.S.put(k, E.get(k)))); return { ok: true, nos };
+  }
   // 🤝 some clubs whose owner collects (not o.b's own, not in o.not), in random order: { list: [[club, binder]] }
   async nHomes(o) {
     const not = new Set((o.not || []).map(String)), L = [...(await this.S.list({ prefix: 'c:home:' }))].map(([k, v]) => [k.slice(7), v]).filter(([t, v]) => !not.has(t) && Array.isArray(v) && v.length && !v.includes(o.b));
@@ -2021,6 +2027,79 @@ async function wkPack(env, C) {
   await cardsGold(env, pack); await mint(pack); await cardsPlace(kv, id, B, pack, now); B.cards.push(...pack);
   B[key] = Object.assign({}, B[key], { [w]: now }); await save(); await reg(pack, (play ? 'play:' : 'week:') + w);
   return view({ pack, team: { t: own[0].club.t, n: play ? 'Play pack' : 'Weekly pack', [play ? 'play' : 'week']: 1 } });
+}
+// 🏅 Earned cards: nobody can pull them from a pack. They sit in their own album, B.earn = { "<card id>": card }, not in B.cards, so they
+// take no binder room and can't be traded or turned in, and they aren't in the card record (that one counts cards out of packs).
+//   POST /cards { do: 'earned' }            → { ok, on, earn, due: [ids waiting] }, changes nothing
+//   POST /cards { do: 'earned', take: 1 }   → { ok, on, earn, got: [ids new or changed], left: ids still waiting }; { ask: 1 } until somebody who never opted in to cards sends yes: 1
+// A card: { kind: 'earn', ek: its kind, id: '<kind>:…', n: title, at: first earned, up: last changed, no: its number for that id, …own fields }.
+// To add a kind: an entry in EARN and a face in docs/cards/earned-view.mjs. due() lists everything these clubs have earned right now. A card
+// they already hold that comes back with other fields is updated in place (same number, same first day). Nothing earned is ever taken away.
+// nn: 1 on a due card = no number yet. A kind with on: false gives nothing; what people already hold still shows.
+const EARN = {
+  world: { on: false, due: worldDue },   // 🌍 a card per country (docs/challenges, scripts/challenges.mjs)
+};
+const EARN_MAX = 400;   // new or changed cards in one go
+async function earnDue(C) {
+  const E = C.B.earn || {}, out = [], plain = (c) => { const { at, up, no, nn, ...x } = c; return JSON.stringify(Object.keys(x).sort().map((k) => [k, x[k]])); };
+  for (const [ek, K] of Object.entries(EARN)) {
+    if (!K.on) continue; let L = []; try { L = await K.due(C); } catch (e) { console.log('earned ' + ek + ': ' + (e && e.message)); C.missed = 1; }   // one kind's trouble never blocks the others
+    for (const x of L) { const c = Object.assign({}, x, { kind: 'earn', ek }), had = E[c.id]; if (!had || plain(had) !== plain(c)) out.push(c); }
+  }
+  return out;
+}
+async function cardsEarned(env, C) {
+  const { B, b, now, save, out } = C, on = Object.keys(EARN).filter((k) => EARN[k].on), D = await earnDue(Object.assign(C, { env, clubs: C.mine }));
+  const say = (x) => out(Object.assign({ ok: true, on, clubs: C.mine, earn: B.earn || {} }, C.missed ? { missed: 1 } : {}, x));
+  if (!b.take) return say({ due: D.map((c) => c.id) });
+  if (!D.length) return say({ got: [], left: 0 });
+  if (!B.opt && !(B.cards || []).length) { if (!b.yes) return say({ ask: 1, due: D.map((c) => c.id) }); B.opt = { at: now, by: 'earned' }; }
+  if (!env.CARDBOX) return out({ ok: false, busy: true, error: 'The card shop is busy right now. Nothing was lost. Try again in a few seconds.' });
+  const E = Object.assign({}, B.earn), G = D.slice(0, EARN_MAX), at = new Date(now).toISOString(), need = G.filter((c) => !c.nn && !(E[c.id] || {}).no);
+  const r = need.length ? await cardBox(env, 'nums', { do: 'earn', ids: need.map((c) => c.id) }) : { ok: true, nos: [] }; if (!r.ok) throw new Error('no earned numbers');
+  const no = {}; need.forEach((c, i) => { no[c.id] = r.nos[i]; });
+  for (const { nn, ...c } of G) { const had = E[c.id], n = (had && had.no) || no[c.id]; E[c.id] = Object.assign(c, { at: had ? had.at : at }, had ? { up: at } : {}, n ? { no: n } : {}); }
+  B.earn = E; await save(); return say({ got: G.map((c) => c.id), left: D.length - G.length });
+}
+// 🌍 Around the World cards (Benton, Dec 26, 2026: "special SmallBall cards for beating each country and to go with the race around the
+// world", "Need to win for stamp. You can get a non shiny bland visitor card for visiting"). One card per country per collector, all their
+// clubs together, and the same card grows: lv v = visited (played, no win yet) → w = beaten → g = gold stamp (a win over a club no more
+// than one star below). Journey cards (lv j) count the country cards, and stay as they were on the day they were earned.
+// Countries: docs/challenges/read.json (w beaten, v visited) and c/<digit>.json (p: the winning game since Dec 4). A club the robot hasn't
+// read is asked straight from SmallBall's public page.
+const WORLD_TRIP = [[5, 'Bags Packed', '5 countries beaten. Somebody has to carry the bats.'], [10, 'Frequent Flyer', '10 countries beaten. The bus driver wants a raise.'], [25, 'Road Warriors', '25 countries beaten. Home is wherever the bus stops.'],
+  [50, 'Fifty Flags', '50 countries beaten. The suitcase won’t close anymore.'], [75, 'Around the Horn', '75 countries beaten. First, second, third, and most of the globe.'], [100, 'The Century Club', '100 countries beaten. There’s hardly any map left.']];
+const WORLD_CONT = { 'Africa': 'af', 'Asia': 'as', 'Europe': 'eu', 'North America': 'na', 'South America': 'sa', 'Oceania': 'oc' }, WORLD_CONT_N = 5, WORLD_ALL = [50, 100];
+let worldMem = null;   // country names, kept while this worker lives
+async function worldDue({ clubs, B }) {
+  if (!clubs.length) return [];
+  const [R, BD, M] = await Promise.all([getJson('challenges/read.json'), getJson('challenges/board.json'), worldMem || getJson('challenges/map.json')]); if (!R || !BD || !M || !M.names) throw new Error('no world files');
+  worldMem = worldMem || { names: M.names }; const N = M.names, name = {}, best = {}, C = {}; for (const r of BD.rows || []) name[r[0]] = r[1];
+  await Promise.all([...new Set(clubs.map((c) => +c % 10))].map(async (d) => { const x = await getJson('challenges/c/' + d + '.json'); if (!x) throw new Error('no stamps file ' + d); Object.assign(C, x.c); }));
+  const rank = { v: 1, w: 2, g: 3 };
+  for (const t of clubs) {
+    let r = R[t];
+    if (!r) try { const a = await fetch('https://play.smallball.com/teams/' + t + '/achievements', { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(6000), cf: { cacheTtl: 600 } }), L = a.ok ? (await a.json()).countries || [] : []; r = { w: L.filter((x) => x.wins > 0).map((x) => x.a2), v: L.filter((x) => !(x.wins > 0) && x.games > 0).map((x) => x.a2) }; } catch (e) { r = null; }
+    if (!r) continue; if (!name[t]) { const P = await getJson('cards/packs/' + CARDS_SEASON + '/' + t + '.json'); name[t] = (P && P.club && P.club.n) || 'Club ' + t; }
+    const p = (C[t] || {}).p || {}, club = { t: +t, n: name[t] };
+    for (const a of r.w || []) { const g = p[a], c = { lv: g && g[6] ? 'g' : 'w', club }; if (g) c.gm = [g[0], g[1], g[2], g[4], g[5]]; put(a, c); }
+    for (const a of r.v || []) put(a, { lv: 'v', club });
+  }
+  // the better level wins; at the same level a win we know the game of, then the earlier one
+  function put(a, c) { if (!/^[a-z]{2}$/.test(a)) return; const h = best[a]; if (!h || rank[c.lv] > rank[h.lv] || (c.lv === h.lv && c.gm && (!h.gm || c.gm[1] < h.gm[1]))) best[a] = c; }
+  const E = B.earn || {}, out = [], held = (a) => E['world:' + a], beat = [];
+  for (const a of new Set([...Object.keys(best), ...Object.keys(E).filter((k) => /^world:[a-z]{2}$/.test(k)).map((k) => k.slice(6))])) {
+    const c = best[a], h = held(a), better = c && (!h || rank[c.lv] > rank[h.lv]), ct = (N[a] || [])[1] || '';
+    if (better) out.push(Object.assign({ id: 'world:' + a, n: (N[a] || [a.toUpperCase()])[0], a2: a, ct }, c, c.lv === 'v' ? { nn: 1 } : {}));   // a card already held only ever goes up a level
+    if ((better ? c : h).lv !== 'v') beat.push([a, ct]);
+  }
+  const trip = (key, n, line, L) => { const id = 'world:j-' + key; if (!E[id]) out.push({ id, n, line, lv: 'j', st: L.slice(0, 9) }); }, all = beat.map((x) => x[0]);
+  for (const [n, t, line] of WORLD_TRIP) if (all.length >= n) trip(n, t, line, all.slice(n > 9 ? n - 9 : 0));
+  for (const [ct, k] of Object.entries(WORLD_CONT)) { const L = beat.filter((x) => x[1] === ct).map((x) => x[0]); if (L.length >= WORLD_CONT_N) trip(k, 'Toured ' + ct, WORLD_CONT_N + ' countries beaten in ' + ct + '.', L); }
+  if (Object.keys(WORLD_CONT).every((ct) => beat.some((x) => x[1] === ct))) trip('six', 'Six Continents', 'A win on every continent with a ballpark crowd. Penguins don’t count.', Object.keys(WORLD_CONT).map((ct) => beat.find((x) => x[1] === ct)[0]));
+  // 🤝 "more of a journey together": everybody with a stamp gets these when all clubs together get there
+  const us = BD.us || {}, open = (us.un || []).length, done = BD.now - open; if (all.length && us.un && BD.now > 0) { for (const n of WORLD_ALL) if (done >= n) trip('us' + n, 'All of Us: ' + n, 'Together, our clubs have beaten ' + n + ' countries. You helped.', all); if (!open) trip('usall', 'All of Us: Every Country', 'Every country with a club has been beaten by one of us. You helped.', all); }
+  return out;
 }
 async function cardsRoute(req, env, ctx) {
   const hold = {};   // the binder this request has open; closed on every way out
@@ -2297,6 +2376,7 @@ async function cardsRoute1(req, env, ctx, hold) {
   // 🎭 a game card from drama.json (cols id, day, drama, won, title, line, tags, season) for club c; nm = pack index by club
   const dramaCard = (x, ix, c, nm, extra) => Object.assign({ kind: 'leg', set: 'Drama Gift', no: 'DG-' + x[ix('id')], id: 'DG-' + x[ix('id')], n: x[ix('title')], line: x[ix('line')], tag: '🎭 Drama ' + x[ix('drama')], tags: String(x[ix('tags')] || '').split('|').filter(Boolean), img: '', when: x[ix('day')], rare: x[ix('drama')] >= 25 ? 'gold' : 'base', par: '', game: x[ix('id')], drama: x[ix('drama')], won: x[ix('won')], season: x[ix('season')], dg: 1, club: { t: +c, n: (nm[c] && nm[c][1]) || 'Your club', st: (nm[c] && nm[c][2]) || 0 }, at: new Date(now).toISOString() }, extra || {});
   if (/^(weekly|play)$/.test(String(b.do))) return wkPack(env, { kv, id, B, b, now, mine, take, mint, save, reg, out, view });   // 🗓 the weekly pack and the play pack
+  if (String(b.do) === 'earned') return cardsEarned(env, { kv, B, b, now, mine, save, out });   // 🏅 cards you earn, never in packs
   if (/^fb(claim|rip)$/.test(String(b.do))) return fbPack(env, { kv, id, B, b, now, mine, take, mint, save, reg, out, view });   // 📝 feedback mini packs
   if (String(b.do) === 'drama') {   // 🎭 Drama Gift (Benton, Dec 24: "Find a dramatic game from each owner and gift them a few drama cards?" → "Yes")
     // Your 3 wildest games across your clubs (docs/cards/drama.json, the Hill/Real Stats Drama score), wins first, a wrapped gift on
