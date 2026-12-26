@@ -66,7 +66,7 @@
   // The drop-down menus (one list for the whole site) live in menus.js.
   function menus() { if (window.SBMenus) window.SBMenus.build(document, nav, new URL(root, location.href).href, sh); }
   if (window.SBMenus) menus(); else {
-    var ms = document.createElement('script'); ms.src = root + 'assets/menus.js?v=20261226c'; ms.onload = menus; document.head.appendChild(ms);
+    var ms = document.createElement('script'); ms.src = root + 'assets/menus.js?v=20261226d'; ms.onload = menus; document.head.appendChild(ms);
   }
   // The bold "UNOFFICIAL" strip above everything (Slip, Dec 23: "make it really obvious we aren't small ball")
   var top = document.createElement('div'); top.className = 'unoff-top'; top.setAttribute('role', 'note'); top.innerHTML = '<b>UNOFFICIAL</b> <span>Fan site. We are not SmallBall.</span> <a href="https://play.smallball.com/#/shop" target="_blank" rel="noopener"><u>🎟️ </u>Go buy tickets at the <i>OFFICIAL SHOP</i> #GrowTheGame</a>';
