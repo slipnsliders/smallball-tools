@@ -5,7 +5,7 @@
 // there it's one button that opens the page. The first person to tap a card has it, right away (Benton: "each pack's claimable until
 // someone claims it"), and a new chase card, the first of the six, comes every 14 minutes. One claim per owner every 14 minutes too, counted
 // from their last one, with a countdown.
-import { esc, cardHtml, smoothIn, SEASON } from "../card-view.mjs?v=17";
+import { esc, cardHtml, smoothIn, SEASON } from "../card-view.mjs?v=18";
 import { grabFeed, grabSend, mmss, cardLine } from "./feed.mjs?v=17";
 export const CSS = `.pt-cd{position:relative;flex:none;overflow:hidden}.pt-cd>div{position:absolute;left:0;top:0;width:280px;height:402px;transform-origin:0 0}
 .pt-gr{border-color:#f5b301!important}.pt-gh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.pt-gh b{font:600 26px/1 'Barlow Condensed',Barlow,sans-serif;color:#ffe27a;font-variant-numeric:tabular-nums;white-space:nowrap}
