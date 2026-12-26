@@ -43,6 +43,21 @@
 @media(max-width:980px){.dr-g{grid-template-columns:repeat(2,minmax(0,1fr))}.dr:first-child{grid-column:1/-1}}
 @media(max-width:640px){.rot{padding:6px 36px 6px 12px;min-height:0;font-size:14px;gap:8px}.rot-s{flex-wrap:nowrap}.rot-s>span,.rot-d{display:none}.rot-s>b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rot-s a.go{margin-left:0;padding:5px 11px;font-size:13px}.ln-r b{font-size:17px}}
 .ln-r[hidden]{display:none}
+/* 🌙 The night ballpark on top (Benton, Dec 26): lights on while a SmallBall game is live, off when none is. The two pictures line up exactly. */
+.nb{position:relative;isolation:isolate;display:grid;align-content:space-between;justify-items:center;gap:16px;min-height:clamp(470px,58vh,640px);margin-top:12px;padding:clamp(20px,3vw,34px) 18px clamp(20px,3vw,30px);text-align:center;overflow:hidden;box-sizing:border-box}
+.nb-pic{position:absolute;inset:0;z-index:-1;max-width:1800px;margin:0 auto}
+.nb-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.nb-pic .nb-on{opacity:0;transition:opacity 1.8s ease}.nb.lit .nb-on{opacity:1}
+.nb-pic::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,27,51,.35),rgba(14,27,51,0) 45%,rgba(14,27,51,0) 72%,#0e1b33)}
+@media(min-width:1800px){.nb-pic{-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}}
+.nb h1{font-size:clamp(30px,3.9vw,54px);line-height:1.06;text-shadow:0 3px 14px rgba(0,0,0,.75)}.nb h1 span{display:block}
+.nb .wel{margin:0 0 10px;text-shadow:0 2px 8px rgba(0,0,0,.8)}.nb .wel b{text-shadow:none}
+.nb-b{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:14px;width:100%}.nb-b .row{justify-content:center}
+.nb .btn:not(.main){background:rgba(9,18,36,.82)}.nb .btn:not(.main):hover{background:#15264a}
+.nb-s{display:inline-flex;align-items:center;gap:9px;max-width:100%;padding:8px 15px;border-radius:999px;background:rgba(9,18,36,.86);color:#f4ebd9;font:700 15px/1.25 Barlow,system-ui,sans-serif;text-decoration:none}.nb-s:hover{background:#15264a}
+.nb-s span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nb-s i{flex:none;width:10px;height:10px;border-radius:50%;background:#aab5cd}.nb.lit .nb-s i{background:#ff3048;box-shadow:0 0 0 3px rgba(255,48,72,.25)}
+@media(max-width:640px){.nb{min-height:530px;padding-inline:12px}.nb .wel{font-size:15px}.nb-pic{top:84px}.nb-pic::after{background:linear-gradient(180deg,#0e1b33,rgba(14,27,51,0) 22%,rgba(14,27,51,0) 72%,#0e1b33)}}
+@media(prefers-reduced-motion:reduce){.nb-pic .nb-on{transition:none}}
 </style>
 <script src="assets/sbsn-live.js?v=5" defer></script><link rel="stylesheet" href="assets/one-style.css?v=1">
 <script src="assets/party-live.js?v=4" defer></script>
@@ -55,12 +70,16 @@
 <div class="wrap" id="ctl" hidden><style>#ctl a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin:12px 0;padding:0 18px;border:2px solid #f2b705;border-radius:12px;background:#071026;color:#f6f0e0;font-weight:700;text-decoration:none}#ctl a:hover{background:#12224a}</style><a href="control/"><span>🎛 Control room</span><span id="ctl-n"></span></a></div>
 <script>try { if (localStorage.getItem('sbctl')) { document.getElementById('ctl').hidden = false; var ctlN = Number(localStorage.getItem('sbctl-n')) || 0; document.getElementById('ctl-n').textContent = (ctlN ? ctlN + ' need you ' : 'Open ') + '›'; } } catch (e) { }   // 🎛 only in a browser signed in to control/ (Benton's)</script>
 <main>
+<section class="nb" id="nb" aria-label="Welcome">
+<div class="nb-pic" aria-hidden="true"><img src="assets/home/ballpark-lights-off-wide.webp" width="1344" height="756" alt="" fetchpriority="high"><img class="nb-on" data-src="assets/home/ballpark-lights-on-wide.webp" width="1344" height="756" alt=""></div>
+<div><p class="wel">Welcome to the <b>UNOFFICIAL</b> SmallBall fan site</p>
+<h1>Come for the Club Kit. <span>Stay for the rest.</span></h1></div>
+<div class="nb-b"><div class="row"><a class="btn main" href="https://chromewebstore.google.com/detail/smallball-club-kit/fkhbfckgfhmlakmdmciohkggjiibijee" rel="noopener">Add to Chrome</a><a class="btn" href="guides/club-kit.html">Other browsers and phones</a></div>
+<a class="nb-s" href="live/"><i></i><span id="nb-t">See what's on</span></a></div>
+</section>
 <section class="hero"><div class="wrap hero-g">
 <div>
-<p class="wel">Welcome to the <b>UNOFFICIAL</b> SmallBall fan site</p>
-<h1>Come for the Club Kit. <span>Stay for the rest.</span></h1>
 <p class="lede">SmallBall the way you remember it, plus everything the community runs around it: ladders, leagues, tournaments, a TV network and the record books. <b>We are not SmallBall.</b> All of this is <b>fan-made and fan-run, to help support the game</b>.</p>
-<div class="row"><a class="btn main" href="https://chromewebstore.google.com/detail/smallball-club-kit/fkhbfckgfhmlakmdmciohkggjiibijee" rel="noopener">Add to Chrome</a><a class="btn" href="guides/club-kit.html">Other browsers and phones</a></div>
 <p class="fine"><span id="kit-ver">Free</span> for Chrome, Edge, Brave and Opera from the Chrome Web Store, and for Firefox from <a href="https://addons.mozilla.org/firefox/addon/smallball-club-kit/" rel="noopener">Firefox Add-ons</a>. Phones: <a href="guides/club-kit.html">install guide</a>. On the old download version? <a href="guides/store.html">Move over</a>.</p>
 </div>
 <div class="ln" role="group" aria-label="Live now around SmallBall">
@@ -205,6 +224,32 @@ SmallBall.Club is fan-made by Slip (slipnsliders) with Lithodora and the SmallBa
   }
   if (lamp && window.MutationObserver) new MutationObserver(lampSync).observe(lamp, { attributes: true, attributeFilter: ['class'] });
   doors();
+  /* 🌙 The ballpark's lights: on while a SmallBall game is live. On Air's feed knows the game on SBSN and the other live games;
+     when On Air is off, the Community Channel's pick says. Nothing readable = lights stay as they are (off at first). Names only, never a score. */
+  var nb = document.getElementById('nb'), nbOn = nb.querySelector('.nb-on'), nbT = document.getElementById('nb-t');
+  function lights(on, words) {
+    nbT.textContent = words;
+    if (!on) { nb.classList.remove('lit'); return; }
+    if (nbOn.src) { nb.classList.add('lit'); return; }
+    nbOn.onload = function () { nb.classList.add('lit'); }; nbOn.src = nbOn.getAttribute('data-src');
+  }
+  function names(g) { return g && g.away && g.home ? g.away + ' at ' + g.home : ''; }
+  function feed(u) { return fetch(u, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
+  function look() {
+    if (document.hidden) return;
+    feed('https://sbsn-live.bamafan425.workers.dev/state').then(function (d) {
+      var fresh = d && d.live === true && Date.now() - d.at < 5 * 60e3, g = fresh && d.game, ch = fresh && d.ch, air = !!(g && ch && ch.live && !g.over), ids = {};
+      if (air) ids[ch.id] = 1;
+      if (fresh) ((d.req && d.req.pick) || []).concat(d.pro || []).forEach(function (x) { if (x && x.live === true && !(ch && x.id === ch.id)) ids[x.id] = 1; });
+      var n = Object.keys(ids).length;
+      if (n) return lights(true, air && names(g) ? 'Live on SBSN: ' + names(g) : n + (n === 1 ? ' game' : ' games') + ' live right now');
+      return feed('https://smallball-bot.bamafan425.workers.dev/channel').then(function (c) {
+        var p = c && c.pick, on = !!(p && p.live && p.until > c.now);
+        lights(on, on ? (names(p) ? 'Live now: ' + names(p) : 'A game is live right now') : 'No live game right now. See what\'s on');
+      });
+    }).catch(function () { });
+  }
+  look(); setInterval(look, 60000); document.addEventListener('visibilitychange', look);
 })();</script>
 <script src="assets/front.js?v=20261224b"></script><script src="assets/tz.js?v=1"></script><script src="assets/cfb-promo.js?v=4" defer></script><script src="assets/dt-sale.js?v=2" defer></script><script src="hill/recap/card.js?v=1" defer></script><script src="assets/smallmice.js?v=3" defer></script>
 </body></html>

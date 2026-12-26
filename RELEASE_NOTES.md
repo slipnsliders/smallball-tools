@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🌙 **A night ballpark on the website's front page** (smallball.club): the lights are on while a SmallBall game is live and off when none is, with a link to what's on.
 - ✏️ **Edit mine** in the Skin Gallery: the browser that shared a skin can rename it, fix the maker name or swap in a new picture, without deleting it. Mods get 🛠 **Manage player skins** in the Gallery's mod mode: every player-made skin (hidden ones too) by maker, with 🙈 Hide / 👁 Unhide, ✏️ Edit, 🖼 Replace picture and 🗑 Delete, plus Hide all / Delete all for one maker.
 - 🎄 The Christmas Rip Party banner is down from the top of the website. Free Christmas packs can still be opened through New Year's Day at smallball.club/cards/open/.
 - 🧹 **Tidy Spots**: a page behind a private link where a player with a good eye sends before and after pictures of things that could look better, and sees what got approved and fixed. Slip answers them in the feedback log (staff page).
