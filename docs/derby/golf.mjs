@@ -1,9 +1,9 @@
 // Golf: three holes of mini putt, dealt from the 45 in holes.mjs so they change every round. Pull back like a slingshot and let go.
 // You look straight down on it. x is across the hole, d is how far along it is. On a tall screen the hole runs up, on a wide one it runs to the right.
-import { cue } from "./cue.mjs?v=20";
-import * as M from "./holes.mjs?v=20";
-import { cl, mix, man, mem } from "./kit.mjs?v=20";
-import { piece, thing, girth, ONCE, MANY } from "./scene.mjs?v=20";
+import { cue } from "./cue.mjs?v=21";
+import * as M from "./holes.mjs?v=21";
+import { cl, mix, man, mem } from "./kit.mjs?v=21";
+import { piece, thing, girth, ONCE, MANY } from "./scene.mjs?v=21";
 const BR = 4.4, MAX = 6, PULL = 92, FAR = 760;   // MAX = putts before you pick it up, PULL = the longest pull, FAR = how far that one rolls
 // see = how much of the roll the dots show, hole = the cup's size, fast = the fastest a ball can go and still drop, hills = how much slopes push, quick = how fast windmills and gates move, open = nothing gets in the way
 export const LEVELS = [
