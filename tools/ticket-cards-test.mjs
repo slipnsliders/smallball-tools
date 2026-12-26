@@ -44,7 +44,7 @@ ok(await says(a, /Champion's prize · Mike · Maple Heights Mustangs/) && await 
 ok(!(await a.content()).includes("DONATED"), "a donated Christmas ticket isn't offered as a prize");
 ok(await a.locator(".tksel").first().evaluate((s) => s.selectedOptions[0].text) === "Stadium: World Park (from Fire Ant)", "the champion's row starts on a Tier 1 ticket");
 await a.screenshot({ path: OUT + "/give.png", fullPage: true });
-await a.locator("[data-give]").first().click(); ok(await a.locator("#wait [data-note]").first().waitFor().then(() => true) && /World Park[\s\S]*not opened yet/.test(await a.locator("#wait").innerText()), "one tap makes the prize link");
+await a.locator("[data-give]").first().click(); ok(await a.locator("#wait summary").click().then(() => a.locator("#wait [data-note]").first().waitFor()).then(() => true) && /World Park[\s\S]*not opened yet/.test(await a.locator("#wait").innerText()), "one tap makes the prize link");
 ok((await adm({ do: "tkgive", src: "tour", slug: SLUG, club: "1046", why: "Champion's prize", what: "Name Changer", tid: "72" })).error === "That prize already has a card.", "the same prize can't be given twice");
 ok(/already on another/.test((await adm({ do: "tkgive", club: "5", what: "Stadium", tid: "71" })).error), "the same ticket can't be on two cards");
 ok(!(await who("run", { do: "me" })).cards.some((c) => c.g === "tk"), "another club's owner doesn't get it");
@@ -56,8 +56,8 @@ await p.locator('[data-tkp="send"]').first().scrollIntoViewIfNeeded(); await p.s
 const th = await who("thief", { do: "me" }); ok(!th.cards.some((c) => c.g === "tk"), "once it's in a binder nobody else can get it"); ok(!(await who("thief", { do: "tkredeem", tk: "t-test-cup-1046-championsprize", to: "1046" })).ok, "or redeem it");
 await p.click('[data-tkp="send"]'); await p.click('.tkp [data-id="1008"]'); ok(await says(p, /You can only choose once/), "a check before it's sent"); await p.click('[data-tkp="yes"]'); ok(await says(p, /On its way/), "the winner redeems it");
 ok(!(await who("win", { do: "tkredeem", tk: "t-test-cup-1046-championsprize", to: "1046" })).ok, "only once");
-await a.reload(); await a.waitForSelector('#send [data-act="tksent"]'); ok(await says(a, /To send 1/) && await says(a, /Not the club that won it/), "it's on the send list, with a warning because it goes to a different owner's club"); await a.screenshot({ path: OUT + "/send.png", fullPage: true });
-await a.click('#send [data-act="tksent"]'); await a.click('#send [data-act="tksent"]'); ok(await says(a, /To send 0/), "✓ Sent (two taps) clears it");
+await a.reload(); await a.waitForSelector("#send .pr"); ok(await says(a, /Fix these first 1/) && await says(a, /isn't the club that won it/), "it's on the send list, to check first because it goes to a different owner's club"); await a.screenshot({ path: OUT + "/send.png", fullPage: true });
+await a.click("#send [data-fine]"); await a.click("#send summary"); await a.click("#send [data-hand]"); await a.click("#send [data-hand]"); ok(await says(a, /Nothing to send/), "I sent it (two taps) clears it");
 let g = await adm({ do: "tkgive", src: "tour", slug: SLUG, club: "1395", clubName: "Bangtan", why: "Runner-up prize", what: "Name Changer", tid: "72" }); const id = g.list[0].id;
 ok((await adm({ do: "tkdrop", id })).ok && !(await who("run", { do: "me" })).cards.some((c) => c.g === "tk"), "a card can be taken back before they sign in");
 g = await adm({ do: "tkgive", src: "tour", slug: SLUG, club: "1395", clubName: "Bangtan", why: "Runner-up prize", what: "Name Changer", tid: "72" }); ok(g.ok && g.list.some((x) => x.id === id + "-2"), "and given again");
