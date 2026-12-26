@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🌍 **A Collector Card for every country you beat** (smallball.club/cards/passport/): beat a club from a country and you earn its stamped, shiny card. A gold stamp makes it gold. Play there without a win and you get a plain visitor card until you do win. Journey cards mark 5, 10, 25 countries and up. Every win you already have counts.
 - 🏅 **Four new Collector Cards you earn** (smallball.club/cards/passport/): 👑 King of the Hill for every time you took the Hill, 📖 Our story with your club's own story (it changes when your story does), 🔥 Hot Take if yours gets read on SBSN, and 🎬 a card for every Long Story Small film you watch to the end. They never come in packs.
 - **SBSN viewers page:** a new "By time of day" part shows the average crowd in each part of the day, for the Community Channel and Twitch.
 - 🔥 **Hot Takes are back on SBSN.** Send a one-line take at smallball.club/hottakes, no sign-in. The best ones get read on the air. The Morning Round-Up tells everybody about it once.
