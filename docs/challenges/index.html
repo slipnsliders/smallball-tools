@@ -27,15 +27,16 @@ td button{min-height:40px;padding:0;border:0;background:none;color:var(--ink);fo
 .more{padding:0 18px;margin-top:12px;border:1px solid var(--edge);border-radius:999px;background:none;color:var(--ink);font-weight:700;cursor:pointer}
 .map{display:block;width:100%;height:auto;border-radius:8px;background:var(--bg)}.map path,.map circle{fill:#24345c;stroke:var(--bg);stroke-width:.6}.map .o{fill:#aab5cd}.map .v{fill:#7d5aa9}.map .w{fill:var(--won)}.map .g{fill:var(--gold)}
 .key{display:flex;flex-wrap:wrap;gap:4px 18px;margin:10px 0 0;font-size:14px}.key i{display:inline-block;width:14px;height:14px;margin-right:6px;border-radius:3px;background:#24345c;vertical-align:-2px}.key .o{background:#aab5cd}.key .v{background:#7d5aa9}.key .w{background:var(--won)}.key .g{background:var(--gold)}
-.pills{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}.pills span{padding:3px 10px;border:1px solid var(--won);border-radius:999px;font-size:14px}.pills .g{border-color:var(--gold)}
+a.one-alt{display:inline-block;padding:8px 16px;text-decoration:none;font-weight:700}.pills{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}.pills span{padding:3px 10px;border:1px solid var(--won);border-radius:999px;font-size:14px}.pills .g{border-color:var(--gold)}
 .big b{font-size:26px;color:var(--gold)}.note{color:var(--muted);font-size:14px;margin:10px 0 0}.news{list-style:none;margin:0;padding:0}.news li{padding:7px 0;border-bottom:1px solid var(--edge)}.news li:last-child{border:0}section p{margin:0 0 10px}
-@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#board :is(th,td):nth-child(3){display:none}#board :is(th,td){padding-left:3px;padding-right:3px}}@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
 </style><script src="../assets/sitebar.js?v=20261224f" defer></script><link rel="stylesheet" href="../assets/one-style.css?v=1">
 </head><body><div class="wrap">
 <header><h1>🌍 Around the World</h1><p id="sub">One club. Beat a team from every country in SmallBall.</p><a class="one-main" href="https://play.smallball.com/#/challenges">Open my club's map in SmallBall</a> <span class="note">Needs the <a href="../club-kit/">Club Kit</a>.</span></header>
 <section id="club" hidden></section>
 <div class="two"><section><h2>Leaderboard</h2><input id="q" type="search" placeholder="Find a club, owner or club ID" aria-label="Find a club, owner or club ID"><div id="board"><p>Loading…</p></div></section>
-<div><section id="us" hidden></section>
+<div><section><h2>Get your country cards</h2><p>Every country you beat earns a stamped Collector Card. A gold stamp earns a gold one, and playing there without a win earns a plain visitor card. Past wins count.</p><a class="one-alt" href="../cards/passport/">Open my passport</a></section>
+<section id="us" hidden></section>
 <section><h2>Newest stamps</h2><div id="news"></div></section>
 <section><h2>How it counts</h2><p>Every club is already playing. SmallBall counts the countries from a club's very first game, so there is nothing to sign up for or log.</p><p><b>Visited:</b> you have played a club from there, win or lose.</p><p>Any win in a BigLeague or ProLeague game stamps a country.</p><p><b>Gold stamp:</b> beat a club no more than one star below yours. Those are counted since December 4, 2026.</p><p>Games between two clubs with the same owner never give a gold stamp.</p><p class="note" id="upd"></p></section></div></div>
 </div>
