@@ -178,7 +178,7 @@ let wn = wants().length; addEventListener("sbx-wants", () => { if (!at() && want
 J(API + "/logos/index.json").then((x) => { if (x) { (Array.isArray(x) ? x : Object.keys(x.logos || x)).forEach((k) => LOGOS.add(String(typeof k === "object" ? k.id || k.club : k))); if (L.length && !at() && document.activeElement === document.body) draw(); } });
 read();
 </script>
-<script src="../../assets/sitebar.js?v=20261224f" defer></script>
+<script src="../../assets/sitebar.js?v=20261226a" defer></script>
 <script src="../bar.js?v=4" data-at="sets" defer></script>
 <script src="../seen.js?v=1" data-p="collections" defer></script>
 </body>
