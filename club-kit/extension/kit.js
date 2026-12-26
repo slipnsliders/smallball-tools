@@ -62,7 +62,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.406.0";   // filled in by the build
+  const KIT_VERSION = "1.406.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -186,8 +186,7 @@
   const pgtOpen = () => { try { return Date.now() >= PGT_START || localStorage.getItem("sbx-pgt-preview") === "1"; } catch (_) { return Date.now() >= PGT_START; } };   // sbx-pgt-preview = look early, for testing
   const pgtLive = () => pgtOpen() && Date.now() < PGT_END;
   const FEATURES = [
-    ["grumpy", "😤 Grumpy Mode: one switch and the Club Kit stops popping things up at you. No promos, no What's new cards, no votes, no \"hey, watch this!\" nudges. Everything still works; it just keeps quiet. Things you switched on yourself (TP alerts, box score chimes, the red LIVE chip) still work, and the 🎄 lights stay up: we're grumpy, not the Grinch. For See each once, or to pick which pop-ups you get, use ⚙ → 📣 Pop-ups (off to start)"],
-    ["xmas", "🎄 Christmas lights: a string of twinkling lights around the edge of SmallBall, with holly in the top corners (until the day after Christmas; it never covers a button you can press)"],
+    ["grumpy", "😤 Grumpy Mode: one switch and the Club Kit stops popping things up at you. No promos, no What's new cards, no votes, no \"hey, watch this!\" nudges. Everything still works; it just keeps quiet. Things you switched on yourself (TP alerts, box score chimes, the red LIVE chip) still work. For See each once, or to pick which pop-ups you get, use ⚙ → 📣 Pop-ups (off to start)"],
     ["tnpromo", "🌙 SmallBall Tonight reminders: the show's open (Rex, Dez, Nico and Hoss dancing to the show's theme) plays once in a small video player with how to send in your clips, then a small reminder line at most once a day that slides away by itself"],
     ["wnpop", "✨ What's new pop-up: after an update with a major new feature, one card shows what's new (⚙ → ✨ What's new always has every update, big and small)"],
     ["sbsnask", "📣 Ask for a live SBSN broadcast: a button under the game on game pages, and a small \"Would you watch this on Twitch right now?\" card when a ProLeague or Hill game starts while the broadcast is off (at most once each morning, afternoon and night)"],
@@ -246,7 +245,7 @@
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["coach", "cardmsg", "supsug", "sbsnask", "newlg", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "qdraw", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "chal", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["coach", "cardmsg", "supsug", "sbsnask", "newlg", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "nofs", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "qdraw", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "chal", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["team05", "newlg", "newgm", "fanmode", "sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble", "tpalert", "grumpy", "supsug"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -3964,7 +3963,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill and tournaments: the kit's own pages and cards.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live"]],
     ["look", "🕰️ 2005 look", "The 🕰️ 2005 Classic look (the default) and 🌙 2005 Night.", ["team05", "vintage", "daynite", "vinwings"]],
     ["badges", "🖼️ Logos & badges", "Logos, flags and badges next to club names.", ["logos", "logoshare", "logotrim", "kitlogos", "noflags", "nokits", "srank", "honor", "peaks"]],
-    ["pops", "📣 Pop-ups & seasonal", "One kit pop-up at a time, and only one announcement per visit (What's new, Tonight, SBSN, CFB, clans, logos); the rest wait for your next visit. Seasonal items end by themselves.", ["supsug", "grumpy", "wnpop", "clipnudge", "tnpromo", "cfbpop", "chnudge", "cardmsg", "xmas"]],
+    ["pops", "📣 Pop-ups & seasonal", "One kit pop-up at a time, and only one announcement per visit (What's new, Tonight, SBSN, CFB, clans, logos); the rest wait for your next visit. Seasonal items end by themselves.", ["supsug", "grumpy", "wnpop", "clipnudge", "tnpromo", "cfbpop", "chnudge", "cardmsg"]],
   ];
   const ST = { pend: null, q: "", sec: "" };
   // ⚙ opens the settings page at the part for the page you're on
@@ -4217,6 +4216,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.406.1", d: "Dec 26", k: "fix", items: ["🎄 <b>The Christmas lights are down</b> until next year, around SmallBall and on the Community Channel. Their ⚙ switch is gone too. Thanks for a fun December!"] },
     { v: "1.406.0", d: "Dec 26", k: "small", items: ["📈 <b>A new training report.</b> Press Finish training in either trainer. See the three men who grew most on the winners' steps, a chart of what your club gained in each skill, and a card for every man who trained. Green is what he gained and red is what slipped, down to a tenth of a point. Tap a skill in the chart to put the men who gained most in it first.", "🎉 New stars and big numbers (a man's first 80 in Running, say) get their own badge, and the ring by each name shows his TP left.", "🦊 Firefox: SmallBall's moving players show up now instead of an empty spot."] },
     { v: "1.405.0", d: "Dec 26", k: "small", items: ["⏳ <b>Two times on the Deluxe Trainer's clock.</b> \"Training now\" is about how long until the men who are out there finish. \"Whole club\" also counts the resting men who still have TP, as if you sent them out now. Hold your mouse over it for the finish times and who's last.", "🎯 The clock learns your men's pace better, so the time stays closer as they go."], mob: ["⏳ <b>Two times on the Deluxe Trainer's clock.</b> \"Training now\" is about how long until the men who are out there finish. \"Whole club\" also counts the resting men who still have TP, as if you sent them out now.", "🎯 The clock learns your men's pace better, so the time stays closer as they go."] },
     { v: "1.404.0", d: "Dec 26", k: "small", sw: ["chal"], items: ["🌍 <b>Around the World is a journey together.</b> No finish date and no winner. The Tour board is now <b>The journey</b>: how many countries our clubs have been to between us, every club on the tour, and the countries nobody has beaten yet, with a club to play in each. Go be the first."] },
@@ -5375,7 +5375,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     FEAT.grumpy = !!v;
     try { const all = JSON.parse(localStorage.getItem("sbx-features") || "{}") || {}; if (v) all.grumpy = true; else delete all.grumpy; localStorage.setItem("sbx-features", JSON.stringify(all)); } catch (_) {}
     if (v) { POP_EL.forEach(([id]) => document.getElementById(id)?.remove()); document.querySelectorAll(".sbx-hinudge, #sbx-line").forEach((n) => n.remove()); }
-    if (say) toast(v ? { ico: "😤", title: "Grumpy Mode is on. Hmph.", text: "No more kit pop-ups, promos or nudges. The 🎄 lights stay up, though: we're grumpy, not the Grinch.", ms: 7000 } : { ico: "🙂", title: "Grumpy Mode is off", text: "Pop-ups are back (one at a time, like always).", ms: 6000 });
+    if (say) toast(v ? { ico: "😤", title: "Grumpy Mode is on. Hmph.", text: "No more kit pop-ups, promos or nudges.", ms: 7000 } : { ico: "🙂", title: "Grumpy Mode is off", text: "Pop-ups are back (one at a time, like always).", ms: 6000 });
   }
   function popModeSet(m) {
     if (m === "pick") return openPopPick();
@@ -5459,7 +5459,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     const bye = (ms) => setTimeout(() => el.remove(), ms);
     const say = (face, t, p) => { el.innerHTML = '<div class="sbx-gr-hd"><span class="sbx-gr-face">' + face + '</span><span class="sbx-gr-t">' + t + '</span></div><div class="sbx-gr-p">' + p + "</div>"; };
     el.addEventListener("click", (e) => {
-      if (e.target.closest(".sbx-gr-on")) { grumpySet(true); say("😤", "Grumpy Mode is on. Hmph.", "No more kit pop-ups, promos or nudges. The 🎄 lights stay up, though: we're grumpy, not the Grinch."); bye(6000); }
+      if (e.target.closest(".sbx-gr-on")) { grumpySet(true); say("😤", "Grumpy Mode is on. Hmph.", "No more kit pop-ups, promos or nudges."); bye(6000); }
       else if (e.target.closest(".sbx-gr-1")) { popModeSet("once"); el.querySelector(".sbx-gr-acts")?.remove(); say("1️⃣", "Once each it is.", "You'll see each kind of pop-up one time, then it leaves you alone. Mildly grumpy. We respect that."); bye(6000); }
       else if (e.target.closest(".sbx-gr-no")) { say("🙂", "Pop-ups it is!", "Grumpy Mode will be waiting in ⚙ → 📣 Pop-ups if you ever wake up on the wrong side of the dugout."); bye(4500); }
       else if (e.target.closest(".sbx-gr-x")) el.remove();
@@ -17794,10 +17794,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
       "#sbx-chpage .ch-b.alt{background:var(--chP);color:var(--chT);border:1px solid var(--chL)}#sbx-chpage .ch-b:focus-visible{outline:3px solid #fff;outline-offset:2px}" +
       "#sbx-chpage .ch-ban{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#d42a3a;color:#fff;border-radius:10px;padding:10px 14px;margin-bottom:10px;font-weight:700}#sbx-chpage .ch-ban span{font-weight:400;opacity:.92;flex:1 1 240px}#sbx-chpage .ch-ban[hidden]{display:none}" +
       "#sbx-chpage .ch-body{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;align-items:start}" +
-      "#sbx-chpage .ch-col{position:relative;min-width:0;display:flex;flex-direction:column;gap:8px}#sbx-chpage .ch-col.xl{padding:13px;border-radius:14px}" +
-      "#sbx-chpage .ch-xl{position:absolute;inset:0;pointer-events:none;display:none}#sbx-chpage .ch-col.xl .ch-xl{display:block}" +
-      "#sbx-chpage .ch-xl i{position:absolute;width:8px;height:11px;margin:-5px 0 0 -4px;border-radius:50% 50% 45% 45%;background:var(--b);box-shadow:0 0 6px 2px var(--b);animation:sbxChTw 2.4s ease-in-out infinite;animation-delay:var(--d)}" +
-      "@keyframes sbxChTw{0%,100%{opacity:1}50%{opacity:.35;box-shadow:none}}" +
+      "#sbx-chpage .ch-col{position:relative;min-width:0;display:flex;flex-direction:column;gap:8px}" +
       "#sbx-chpage .ch-sb{display:grid;grid-template-columns:minmax(0,2fr) auto minmax(0,1fr);align-items:stretch;background:#0d1626;border:1px solid #1e2d45;border-radius:10px;color:#e8eef7;font:14px/1.3 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow:hidden}#sbx-chpage .ch-sb[hidden]{display:none}" +
       "#sbx-chpage .ch-sb>div{padding:9px 14px;min-width:0}#sbx-chpage .ch-sb>div+div{border-left:1px solid #1e2d45}" +
       "#sbx-chpage .ch-lines[hidden]{display:none}#sbx-hpage #sbx-chpage .sb-ls table,#sbx-hpage #sbx-chpage .sb-ls thead,#sbx-hpage #sbx-chpage .sb-ls tbody,#sbx-hpage #sbx-chpage .sb-ls tr,#sbx-hpage #sbx-chpage .sb-ls th,#sbx-hpage #sbx-chpage .sb-ls td{background:transparent!important;border:0!important;box-shadow:none!important;font-family:inherit!important}" +
@@ -17835,7 +17832,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
       "#sbx-chpage .ch-tip{margin-top:8px;color:var(--chM);font-size:13px}" +
       "#sbx-chpage .ch-sting,#sbx-chcorner .ch-sting{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;font:900 clamp(18px,3.4vw,40px)/1.15 system-ui,sans-serif;color:#fff;background:rgba(212,42,58,.94)}" +
       "#sbx-chpage .ch-sting.back,#sbx-chcorner .ch-sting.back{background:rgba(20,133,122,.94)}" +
-      "@media (max-width:820px){#sbx-chpage{padding:10px;border-radius:0;margin:0}#sbx-chpage .ch-body{grid-template-columns:minmax(0,1fr)}#sbx-chpage .ch-vb{font-size:12px}#sbx-chpage .ch-vt{font-size:10px}#sbx-chpage .ch-c{height:55vh;min-height:300px}#sbx-chpage .ch-col.xl{padding:10px}#sbx-chpage .ch-sb{grid-template-columns:auto minmax(0,1fr)}#sbx-chpage .ch-sb .sb-ls{grid-column:1/-1;border-bottom:1px solid #1e2d45}#sbx-chpage .ch-sb>div+div{border-left:0}#sbx-chpage .ch-sb .sb-now{border-left:1px solid #1e2d45!important}#sbx-chpage .sb-ls tbody th{font-size:14px}#sbx-chpage .sb-ls td:not(.r):not(.h),#sbx-chpage .sb-ls thead th:not(.r):not(.h):not(:first-child){display:none}#sbx-chpage .sb-now .hd{display:none}}" +
+      "@media (max-width:820px){#sbx-chpage{padding:10px;border-radius:0;margin:0}#sbx-chpage .ch-body{grid-template-columns:minmax(0,1fr)}#sbx-chpage .ch-vb{font-size:12px}#sbx-chpage .ch-vt{font-size:10px}#sbx-chpage .ch-c{height:55vh;min-height:300px}#sbx-chpage .ch-sb{grid-template-columns:auto minmax(0,1fr)}#sbx-chpage .ch-sb .sb-ls{grid-column:1/-1;border-bottom:1px solid #1e2d45}#sbx-chpage .ch-sb>div+div{border-left:0}#sbx-chpage .ch-sb .sb-now{border-left:1px solid #1e2d45!important}#sbx-chpage .sb-ls tbody th{font-size:14px}#sbx-chpage .sb-ls td:not(.r):not(.h),#sbx-chpage .sb-ls thead th:not(.r):not(.h):not(:first-child){display:none}#sbx-chpage .sb-now .hd{display:none}}" +
       // 🃏 Rip Party days (chRip): the dashboard is the big part, the game sits small at the top right with the chat under it
       "#sbx-chpage .ch-dash{position:relative;min-width:0;border-radius:10px;overflow:hidden;background:#0e1b33}#sbx-chpage .ch-dash iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}" +
       "#sbx-chpage.sbx-rip .ch-tip,#sbx-chpage.sbx-rip .ch-sbi{display:none}#sbx-chpage.sbx-rip .ch-c{height:420px;min-height:0}#sbx-chpage.sbx-rip .ch-col .ch-strip{margin:0}" +
@@ -17853,7 +17850,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
       "#sbx-chcorner .v{position:relative;overflow:hidden;background:#000}#sbx-chcorner .v .ch-off{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;line-height:1.35;color:#c7d8e1}" +
       "#sbx-chcorner.mg{--chA:#1d4f91;background:#0b1322}#sbx-chcorner .bar [data-bug]{min-width:0;overflow:hidden}#sbx-chcorner.mg .bar .sbx-ch-bug{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
       CSB_CSS.replace(/\.csb/g, "#sbx-chcorner .csb") +
-      "html.sbx-focus #sbx-chcorner{display:none!important}@media (prefers-reduced-motion:reduce){.sbx-ch-bug i,#sbx-chpage .ch-xl i{animation:none}}";
+      "html.sbx-focus #sbx-chcorner{display:none!important}@media (prefers-reduced-motion:reduce){.sbx-ch-bug i{animation:none}}";
     (document.head || document.documentElement).appendChild(st);
   }
   const chBug = () => (CH.tw ? '<span class="sbx-ch-bug"><i></i>LIVE ON TWITCH</span>' : '<span class="sbx-ch-bug">📺 COMMUNITY CHANNEL <small>AUTO</small></span>');
@@ -17868,7 +17865,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
       el = document.createElement("div"); el.id = "sbx-chpage";
       el.innerHTML = '<div class="ch-ban" hidden>🎙 Slip\'s in the booth<span>SBSN is live on Twitch, and this channel is following the stream.</span><a class="ch-b" style="background:#fff;color:#a8121f" target="_blank" rel="noopener" href="' + esc(SBSN_TW) + '">▶ Watch on Twitch</a></div>' +
         '<div class="ch-top"><span data-bug></span><span class="ch-n" data-n hidden></span><div class="ch-g" data-g></div><button type="button" class="ch-b" data-corner title="Keep this channel playing in a small box you can drag, on every SmallBall page">📌 Corner box</button></div>' +
-        '<div class="ch-body"><div class="ch-col"><div class="ch-xl" aria-hidden="true"></div><div class="ch-sb" data-sb hidden></div><div class="ch-v" data-v></div></div>' + CH_CHAT_HTML + '</div>' + '<div class="ch-hr" data-hr hidden></div>' +
+        '<div class="ch-body"><div class="ch-col"><div class="ch-sb" data-sb hidden></div><div class="ch-v" data-v></div></div>' + CH_CHAT_HTML + '</div>' + '<div class="ch-hr" data-hr hidden></div>' +
         '<div class="ch-tip">📌 Corner box: keep watching while you use SmallBall; drag it anywhere, ⤢ brings you back here. 📺 Channel chat is everyone watching here, as you on SmallBall. When SBSN goes live on Twitch, its chat (and bets) show up as a 🟣 Twitch tab.</div>';
       host.appendChild(el);
       if (CH_LITE) { el.querySelector("[data-corner]")?.remove(); const tip = el.querySelector(".ch-tip"); if (tip) tip.textContent = "📺 Channel, ⚾ Game and 🌐 SmallBall chat all work as you on SmallBall."; }
@@ -18080,30 +18077,13 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
       '<div class="sb-now"><span class="hd">📺 COMMUNITY CHANNEL</span>' + (now ? "<b>" + esc(now.replace(/^Now batting:\s*/i, "🏏 ")) + "</b>" : "") + (last || mphW ? "<em>" + esc([last, mphW].filter(Boolean).join(" · ")) + "</em>" : "") +
       (F ? '<em style="color:' + (F.hr ? "#facc15" : "#bae6fd") + '" title="' + esc(flTip(F)) + '">' + flLine(F) + "</em>" : "") + "</div>";
   }
-  // 🎄 The Christmas lights go around the channel's game (and its scoreboard) only, never over the Twitch chat:
-  // Twitch turns chat typing off when anything covers its box. Same dates and ⚙ switch as the kit's lights.
-  function chLights() {
-    const el = document.getElementById("sbx-chpage"), col = el && el.querySelector(".ch-col"); if (!col) return;
-    const want = on("xmas") && Date.now() < XMAS_KIT_END;
-    col.classList.toggle("xl", want);
-    const xl = col.querySelector(".ch-xl"); if (!want || !xl) { if (xl) xl.innerHTML = ""; return; }
-    const w = col.offsetWidth, h = col.offsetHeight, key = w + "x" + h; if (!w || !h || xl.dataset.k === key) return; xl.dataset.k = key;
-    const C = ["#ef4444", "#facc15", "#22c55e", "#3b82f6", "#f97316"], gap = 26, pad = 6, out = []; let k = 0;
-    const put = (x, y) => out.push('<i style="left:' + Math.round(x) + "px;top:" + Math.round(y) + "px;--b:" + C[k % C.length] + ";--d:" + ((k++ * 0.37) % 2.4).toFixed(2) + 's"></i>');
-    const nx = Math.max(2, Math.round((w - 2 * pad) / gap)), ny = Math.max(2, Math.round((h - 2 * pad) / gap));
-    for (let i = 0; i < nx; i++) put(pad + i * (w - 2 * pad) / nx, pad);
-    for (let i = 0; i < ny; i++) put(w - pad, pad + i * (h - 2 * pad) / ny);
-    for (let i = 0; i < nx; i++) put(w - pad - i * (w - 2 * pad) / nx, h - pad);
-    for (let i = 0; i < ny; i++) put(pad, h - pad - i * (h - 2 * pad) / ny);
-    xl.innerHTML = out.join("");
-  }
   function chFit() {   // 💬 chat box as tall as the game column (wide screens), so long chat scrolls inside it
     const pg = document.getElementById("sbx-chpage"); if (!pg || pg.classList.contains("cw")) return;
     const col = pg.querySelector(".ch-col"), c = pg.querySelector(".ch-c"); if (!col || !c || pg.classList.contains("sbx-rip")) return;
     const h = innerWidth > 820 ? Math.max(420, col.offsetHeight) + "px" : "";
     if (c.style.height !== h) { c.style.height = h; const L = c.querySelector(".ch-ol"); if (L) L.scrollTop = L.scrollHeight; }
   }
-  setInterval(() => { try { if (chOnPage() && !document.hidden) { chSbPaint(); chLights(); chFit(); crPlays(); crPaint(); } } catch (_) {} }, 1000);
+  setInterval(() => { try { if (chOnPage() && !document.hidden) { chSbPaint(); chFit(); crPlays(); crPaint(); } } catch (_) {} }, 1000);
   // 💬 Three chats beside the channel (Slip, Dec 14): 🟣 SBSN Twitch chat, 🌐 SmallBall's Community chat, and ⚾ the shared
   // game's own SmallBall chat, so people without Twitch can talk about the game. The SmallBall ones read /chat and
   // /games/<id>/chat like the rest of the kit; nothing is posted unless you press Send (Community: POST /chat as you;
@@ -18648,7 +18628,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
       ".sbx-chfx.k-hill .tab{background:linear-gradient(180deg,#ef4444,#9f1239);color:#fff}.sbx-chfx.k-hill .tab small{background:#1f0509;color:#fecdd3}.sbx-chfx.k-farm .tab{background:linear-gradient(180deg,#4ade80,#15803d);color:#052e16}.sbx-chfx.k-farm .tab small{background:#052e16;color:#bbf7d0}.sbx-chfx.k-fdog .tab{background:linear-gradient(180deg,#ffe58a,#4ade80);color:#052e16}.sbx-chfx.k-fdog .tab small{background:#052e16;color:#fde68a}" +
       "#sbx-chpage .ch-v>.sbx-chfx{inset:0}#sbx-chpage .ch-v.hfx{overflow:visible}#sbx-chpage .ch-v.hfx>iframe{border-radius:10px}#sbx-chpage .ch-c iframe{min-height:0}" +
       ".stage-wrap>.sbx-chfx{inset:0}.stage-wrap>.sbx-chfx::before,.stage-wrap>.sbx-chfx::after{inset:0;border-radius:0;padding:4px}.stage-wrap>.sbx-chfx .tab{top:34px;font-size:11px;padding:4px 10px}" +
-      "#sbx-chpage .ch-col.hfx .ch-xl{display:none!important}#sbx-chpage .ch-v.hfx .ch-vt{display:none}" +
+      "#sbx-chpage .ch-v.hfx .ch-vt{display:none}" +
       // intro card + up next slate (over the park)
       ".sbx-chcard{position:absolute;inset:0;z-index:8;pointer-events:none;display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#fff}" +
       ".sbx-chcard.intro{align-items:flex-end;justify-content:flex-start;padding:0 0 9% 4%}.sbx-chcard.intro .in{background:linear-gradient(100deg,rgba(8,20,32,.95),rgba(16,42,58,.92));border-left:6px solid var(--k,#14857a);border-radius:6px;padding:14px 22px 14px 18px;box-shadow:0 12px 34px rgba(0,0,0,.55);animation:sbxChIn 6.5s ease forwards;max-width:80%}" +
@@ -19550,64 +19530,6 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: 1.55f
     const art = el.querySelector("[data-art]"), SEQ = [0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 7]; let i = 0;
     const anim = setInterval(() => { if (!el.isConnected) return clearInterval(anim); const f = SEQ[i++ % SEQ.length]; art.style.backgroundPosition = (f / (n - 1)) * 100 + "% 0"; }, 130);
   }
-  // 🎄 SEASONAL: Christmas lights frame (Dec 12, 2026, Slip: "a Christmas lights border and frame to the club kit until
-  // day after christmas"). Same look as On Air's frame in the private stream.js (xmasPaint). Four thin strings of
-  // twinkling bulbs hug the very edges of the window (top, bottom, left, right) with holly in the two top corners. It
-  // only paints a thin band at the edge and lets every click through (pointer-events: none), so nothing of SmallBall's
-  // is blocked. Hides for good after Sat Dec 26 (Eastern). ⚙ switch "xmas" (📻 Extras). Not in the trainer, not in
-  // frames, and steps aside for On Air (it has its own lights).
-  // To retire it: delete this block, the safe(mountXmas) line in tick(), the "xmas" feature entry, and "xmas" in MOBILE_KEEP and SET_GROUPS.
-  var XMAS_KIT_END = 1798347600000;   // Sun Dec 27, 2026 12:00 AM ET
-  var XMAS_KIT = { w: 0, h: 0, rt: 0 };
-  function mountXmas() {
-    let el = document.getElementById("sbx-xmas-kit");
-    const p = location.pathname, want = on("xmas") && Date.now() < XMAS_KIT_END && window.top === window && !!document.body
-      && !(p.indexOf("/training") === 0 && !/[?&]watch=/.test(location.search))
-      && !document.getElementById("sbx-onair") && !document.getElementById("sbx-xmas")
-      && !/^#\/(sbsn|chat)\b/.test(location.hash) && !/[?&]sbch=1\b/.test(location.search);   // 📺 channel page / 💬 full-screen chat: Twitch turns chat typing off when anything (even these see-through lights) covers its chat box
-    if (!want) { if (el) el.remove(); return; }
-    if (el && XMAS_KIT.w === innerWidth && XMAS_KIT.h === innerHeight) return;
-    if (!document.getElementById("sbx-xmas-kit-css")) {
-      const st = document.createElement("style"); st.id = "sbx-xmas-kit-css"; st.textContent = `
-      #sbx-xmas-kit { position: fixed; inset: 0; z-index: 2147482900; pointer-events: none; overflow: hidden; --xb: 7px; --xs: 13px; }
-      html.sbx-m #sbx-xmas-kit { --xb: 6px; --xs: 11px; }
-      #sbx-xmas-kit * { pointer-events: none; }
-      #sbx-xmas-kit .xs { position: absolute; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.45)); }
-      #sbx-xmas-kit .xs.t, #sbx-xmas-kit .xs.b { left: 0; right: 0; height: var(--xs); }
-      #sbx-xmas-kit .xs.l, #sbx-xmas-kit .xs.r { top: var(--xs); bottom: var(--xs); width: var(--xs); }
-      #sbx-xmas-kit .xs.t { top: 0; } #sbx-xmas-kit .xs.b { bottom: 0; } #sbx-xmas-kit .xs.l { left: 0; } #sbx-xmas-kit .xs.r { right: 0; }
-      #sbx-xmas-kit .xw { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-      #sbx-xmas-kit .xb { position: absolute; width: var(--xb); height: calc(var(--xb) * 1.7); border-radius: 50% 50% 46% 46% / 40% 40% 60% 60%; background: var(--c); box-shadow: 0 0 6px 2px var(--c); animation: sbxXmasKit 2.6s ease-in-out infinite; animation-delay: var(--d); }
-      #sbx-xmas-kit .xb::before { content: ""; position: absolute; left: 1px; right: 1px; top: -3px; height: 3px; border-radius: 2px; background: #3f4a3c; }
-      #sbx-xmas-kit .t .xb { top: 2px; margin-left: calc(var(--xb) / -2); }
-      #sbx-xmas-kit .b .xb { bottom: 2px; margin-left: calc(var(--xb) / -2); transform: rotate(180deg); }
-      #sbx-xmas-kit .l .xb { left: 2px; margin-top: calc(var(--xb) / -2); transform: rotate(-90deg); }
-      #sbx-xmas-kit .r .xb { right: 2px; margin-top: calc(var(--xb) / -2); transform: rotate(90deg); }
-      #sbx-xmas-kit .xh { position: absolute; top: -4px; width: 44px; height: 44px; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.45)); }
-      html.sbx-m #sbx-xmas-kit .xh { width: 32px; height: 32px; top: -3px; }
-      #sbx-xmas-kit .xh.l { left: -4px; } #sbx-xmas-kit .xh.r { right: -4px; transform: scaleX(-1); }
-      @keyframes sbxXmasKit { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
-      @media (prefers-reduced-motion: reduce) { #sbx-xmas-kit .xb { animation: none; } }
-      @media print { #sbx-xmas-kit { display: none; } }`; document.head.appendChild(st);
-    }
-    XMAS_KIT.w = innerWidth; XMAS_KIT.h = innerHeight;
-    const cols = ["#ff3b3b", "#ffd23f", "#3be36a", "#4aa8ff", "#ff8a2b"], gap = MOBILE ? 30 : 38;
-    // a sagging wire (drawn along x, 0..1000) with bulbs hanging at each low point; side strings are the same wire turned
-    const strip = (cls, len, off) => {
-      const K = Math.max(6, Math.round(len / gap)), vert = cls === "l" || cls === "r";
-      let d = "M0,2"; for (let i = 0; i < K; i++) { const x0 = (i * 1000) / K, x1 = ((i + 1) * 1000) / K; d += ` Q${((x0 + x1) / 2).toFixed(1)},18 ${x1.toFixed(1)},2`; }
-      const flip = cls === "b" ? ' transform="translate(0,20) scale(1,-1)"' : "";
-      const svg = vert
-        ? `<svg class="xw" viewBox="0 0 20 1000" preserveAspectRatio="none"><path d="${d}" transform="${cls === "l" ? "matrix(0,1,1,0,0,0)" : "matrix(0,1,-1,0,20,0)"}" fill="none" stroke="#3d5a35" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`
-        : `<svg class="xw" viewBox="0 0 1000 20" preserveAspectRatio="none"><path d="${d}"${flip} fill="none" stroke="#3d5a35" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
-      return `<div class="xs ${cls}">${svg}` + Array.from({ length: K }, (_, i) => `<i class="xb" style="${vert ? "top" : "left"}:${(((i + 0.5) / K) * 100).toFixed(2)}%;--c:${cols[(i + off) % cols.length]};--d:${(((i + off) * 0.37) % 2.6).toFixed(2)}s"></i>`).join("") + `</div>`;
-    };
-    const holly = (h) => `<svg class="xh ${h}" viewBox="0 0 64 64"><path d="M4 8 C18 4 28 12 32 24 C22 20 14 24 9 34 C7 22 1 18 4 8Z" fill="#1f7a3a" stroke="#0f4d22" stroke-width="1.2"/><path d="M10 4 C24 10 26 20 26 32 C32 25 41 24 48 28 C43 16 33 7 10 4Z" fill="#2a9147" stroke="#0f4d22" stroke-width="1.2"/><circle cx="24" cy="18" r="4.4" fill="#d81e2c"/><circle cx="31" cy="13" r="4" fill="#e5313d"/><circle cx="18" cy="12" r="3.8" fill="#c71a27"/></svg>`;
-    if (!el) { el = document.createElement("div"); el.id = "sbx-xmas-kit"; el.setAttribute("aria-hidden", "true"); }
-    el.innerHTML = strip("t", innerWidth, 0) + strip("b", innerWidth, 2) + strip("l", innerHeight, 1) + strip("r", innerHeight, 3) + holly("l") + holly("r");
-    if (!el.isConnected) document.body.appendChild(el);
-  }
-  addEventListener("resize", () => { clearTimeout(XMAS_KIT.rt); XMAS_KIT.rt = setTimeout(() => { try { mountXmas(); } catch (_) {} }, 300); });
   function mountTnPromo() {
     let el = document.getElementById("sbx-tnpromo"); const due = TNP.closed ? "" : tnpDue();
     if (el) { if (location.pathname.indexOf("/training") === 0) el.remove(); return; }
@@ -30078,7 +30000,6 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
       if (on("sbsn")) safe(mountSbsn);
       if (on("cfbpop")) safe(mountCfbPop);
       if (on("tnpromo")) safe(mountTnPromo);
-      safe(mountXmas);   // 🎄 SEASONAL (until Dec 26)
       if (on("tcodes")) safe(mountTcodes);
       if (on("clans")) { safe(mountClanLink); safe(() => { mountClanTag().catch(() => {}); }); safe(() => { clanNudge().catch(() => {}); }); }
       if (on("tplan")) safe(mountAsst);
