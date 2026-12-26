@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.389.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.389.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.389.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.389.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.390.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.390.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.390.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.390.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.56 |
@@ -15,6 +15,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 25, 2026 (Club Kit 1.390.0: clearer Deluxe Trainer scoreboards)
+- 📋 **Clearer scoreboards.** Pitch, Throw, Power, Contact and Skill are bigger and plainer: who is up, his last ball, his average and best, or his hits and streak. No more flashing.
+- ⚾ **Only ball trails on the diamond.** Power red, Contact yellow, Skill green. The circles and labels are gone. Contact and Skill balls stay closer to the infield, with trails that are easier to see.
+- 🧹 **A cleaner right side.** The man card and ball selectors, then the coach. Training now and Station bests are the 🏋️ Now and 🏆 Bests tabs on the top scoreboard.
 
 ## December 25, 2026 (Club Kit 1.389.0: 🔒 lock skills at any number)
 - 🔒 **Lock skill at any number** (Club Kit 1.389.0, Slip: “pick exact number… slider that starts 5 points above their current skill level. Easy selector for 100… lock all skills to send home at 100”): slider + −1/+1 + one-tap 100 in the lock picker; 🔒 All his skills at 100 → rest; 👥 Whole club at 100.
