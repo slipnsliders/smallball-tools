@@ -1,6 +1,6 @@
 // 🕰️ The other 2005 pages (switch "team05"): Home Plate, the Leagues and every list behind them. Each draws, starts plain, takes features,
 // goes back to today's layout and never shows without the 2005 look.
-// --part=build or looks: only the boxes of 🧩 Build my page on the Leagues (tools/build-leagues-part.mjs)
+// --part=build, looks or users: only the boxes of 🧩 Build my page on the Leagues, or the User Leagues page (tools/build-leagues-part.mjs)
 // usage: node tools/y05-pages-test.mjs --page=a saved copy of SmallBall's main page [--ext=folder] [--shots=folder] [--live=a folder: use SmallBall's own public lists, saved there]
 import { createRequire } from "module";
 const require = createRequire(import.meta.url);
@@ -33,6 +33,7 @@ await ctx.route("**/*", async (r) => { const u = new URL(r.request().url()), j =
   if (u.host === "slipnsliders.github.io" && (m = u.pathname.match(/assets\/y05\/([\w.]+)$/))) { const f = path.join(root, "docs/assets/y05", m[1]); return fs.existsSync(f) ? r.fulfill({ path: f }) : r.fulfill({ status: 404, body: "" }); }
   if (u.host === "raw.githubusercontent.com") { m = (u.pathname.match(/\/main\/(docs\/(?:seasons|players|realstats)\/.+)$/) || [])[1]; if ((live || (arg("part") && /players|realstats/.test(m || ""))) && m && fs.existsSync(path.join(root, m))) return r.fulfill({ path: path.join(root, m), contentType: "application/json" });
     if (m === "docs/players/honor.json") return j({ clubs: Object.fromEntries(many(9).map((c, i) => [c.team_id, { n: c.name, h: 9.9 - i / 10, hw: i === 8 ? 3 : 40 }])) }); if (m === "docs/seasons/index.json") return j({ seasons: [{ n: "486" }] }); if (m === "docs/seasons/486/standings.json") return j({ 0: { rows: many(60) } }); if (m === "docs/hill/board.json" || /\/main\/docs\/hill\/board\.json$/.test(u.pathname)) return live ? r.fulfill({ path: path.join(root, "docs/hill/board.json"), contentType: "application/json" }) : j({ ace: { name: "AceMan", club: "Aces", clubId: "150" }, ladder: many(9).map((c, i) => ({ rank: i + 1, name: "Owner" + i, club: c.name, clubId: String(c.team_id), w: 9 - i, l: i })) }); return r.fulfill({ status: 404, body: "" }); }
+  if (u.pathname === "/featured/list.json") return r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ tournament: [], league: [{ id: "a1", name: "Test College League <x>", link: "https://example.com/", when: "Starts in January", entry: "Free" }, { id: "b2", name: "Second Outside League", link: "javascript:alert(1)" }] }) });
   if (u.host !== "play.smallball.com") return r.abort();
   if (u.pathname === "/") return r.fulfill({ contentType: "text/html", body: real });
   if (u.pathname === "/account/me") return j({ account: { id: 5, nick: "Tester", email: "" }, teams: [{ team_id: live ? 1016 : 101, name: live ? "The Cubs" : "Club number 1", star10: 6 }] });
