@@ -19,23 +19,24 @@ const full = {
 };
 const quietDay = { ...full, due: { ok: true, due: [], deck: [], found: [], gm: [{ ev: "🎯 Good match · BigLeague", line: "Your 11 vs Gus · 99 · both 6★", play: play(11, 99) }] }, live: { ok: true, live: [] }, results: { ok: true, results: [] }, pl: { ok: true, clubs: [] }, sp: { ok: true, open: [], auto: [] }, ru: { ok: true, off: true } };
 const b = await pw.chromium.launch(); let fails = 0; const ok = (c, what) => { console.log((c ? "✅ " : "❌ ") + what); if (!c) fails++; };
-async function open(ans, me = {}, size = { width: 390, height: 844 }, q = "?app=1", hash = "", empty = false) {
+async function open(ans, me = {}, size = { width: 390, height: 844 }, q = "?app=1", hash = "", empty = false, sat = 0) {
   const ctx = await b.newContext({ viewport: size, deviceScaleFactor: 2, serviceWorkers: "block" }), p = await ctx.newPage(), sent = [], errs = [];
   p.on("pageerror", (e) => errs.push(String(e)));
-  let ME = { ok: true, email: "fan@example.com", k: "k", clubs: ["11", "12"], on: true, deck: true, deckHour: 12, prefs: {}, chal: true, ru: true, hill: false, push: "md", noMail: "", tpAt: 0, tpSeen: {}, lgMail: "yes", cfbMail: "yes", ...me };
+  let ME = { ok: true, email: "fan@example.com", k: "k", clubs: ["11", "12"], on: true, deck: true, deckHour: 12, prefs: {}, chal: true, ru: true, hill: false, push: "md", noMail: "", tpAt: 0, tpSeen: {}, lgMail: "yes", cfbMail: "yes", evPh: 1, ...me };
   await p.route((u) => u.hostname !== "127.0.0.1", async (r) => {
     const q = r.request(), u = q.url(), j = (o) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: JSON.stringify(o) });
     if (q.method() === "OPTIONS") return j({});
     if (/hill\/board/.test(u)) return j(empty ? { ladder: [], charges: [] } : board); if (/league\/league/.test(u)) return j(empty ? { cities: [], series: [] } : league);
     if (/\/league\/web/.test(u)) { const x = JSON.parse(q.postData()); sent.push(x);
-      if (x.do === "prefs") { const P = x.prefs ? JSON.parse(x.prefs) : {}; ME = { ...ME, on: x.emailOn, noMail: P._ex == null ? ME.noMail : P._ex.replace("-", ""), lgMail: P._lg || ME.lgMail, cfbMail: P._cfb || ME.cfbMail }; return j(ME); }
+      if (x.do === "prefs") { const P = x.prefs ? JSON.parse(x.prefs) : {}; ME = { ...ME, on: x.emailOn, push: P._px == null ? ME.push : P._px.replace("-", ""), noMail: P._ex == null ? ME.noMail : P._ex.replace("-", ""), lgMail: P._lg || ME.lgMail, cfbMail: P._cfb || ME.cfbMail }; return j(ME); }
       return j(x.do === "me" || x.do === "unsub" ? ME : ans[x.do] || { ok: false }); }
     if (/\/pm$/.test(u)) { const x = JSON.parse(q.postData()); return j(x.do === "list" ? { ok: true, unread: empty ? 0 : 2, rows: [] } : { ok: true, me: ["11"] }); }
     if (/\/push\//.test(u)) return j({ ok: true, devices: 1, log: [{ t: "⚔ Challenged", b: "Rivals started a game", at: now, p: 1 }] });
     return r.abort(); });
   await p.route("**/owners/owners.json", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ owners: [{ n: "Fan", teams: [{ id: 11, n: "Test Tigers" }, { id: 12, n: "Test Bears" }] }] }) }));
   await p.route("**/fantasy/**", (r) => r.abort());
-  await p.addInitScript(() => localStorage.setItem("sbx-alerts-me", JSON.stringify({ e: "fan@example.com", k: "k" })));
+  await p.addInitScript(() => { localStorage.setItem("sbx-alerts-me", JSON.stringify({ e: "fan@example.com", k: "k" })); localStorage.setItem("sbx-fold", '{"c-due":1}'); });
+  if (sat) await (await ctx.newCDPSession(p)).send("Emulation.setSafeAreaInsetsOverride", { insets: { top: sat, topMax: sat, bottom: 34, bottomMax: 34 } });
   await p.goto(BASE + q + hash, { waitUntil: "load" }); await p.waitForTimeout(900);
   return { p, sent, errs, done: () => ctx.close(), pic: async (n) => { if (PICS) { fs.mkdirSync(PICS, { recursive: true }); await p.screenshot({ path: path.join(PICS, n + ".png") }); } }, open: () => p.$$eval(".sect.open", (L) => L.filter((x) => x.offsetHeight).map((x) => x.id).join()), rows: () => p.$$eval("#due-list [data-go]", (L) => L.map((x) => x.dataset.go).join()) };
 }
@@ -44,6 +45,9 @@ await Promise.all([
     const X = await open(full), { p } = X; await X.pic("1-today");
     ok(await X.rows() === "c-live,c-t,c-mound,c-lg,c-pl,c-pm,c-res,c-ru", "busy day: one line each, soonest deadline first: " + await X.rows());
     ok(await X.open() === "", "nothing else is open to start"); ok(await p.textContent("#due-n") === "4", "Due Up count: " + await p.textContent("#due-n"));
+    const day = await p.innerText("#due-list"); ok(await p.isVisible("#due-list") && ["Test Tigers vs Brock", "Test Tigers vs Sam", "Test Bears vs Val", "Hill Folk", "Rivals", "Tied today"].every((x) => day.includes(x)), "the day's games show without a tap, even if Due Up was folded before");
+    ok(/^4 games to start · first deadline .+ left\)$/.test(await p.innerText("#due-sub")), "the day in one line: " + await p.innerText("#due-sub"));
+    const bd = await p.$$eval("#icons [data-sec]", (L) => L.filter((a) => ["c-t", "c-mound", "c-lg", "c-pl"].includes(a.dataset.sec)).reduce((n, a) => n + (Number(a.querySelector(".bd").textContent) || 0), 0)); ok(bd === 4, "the red numbers add up to Due Up: " + bd);
     ok(await p.$eval('#due-list [data-go="c-t"] a.play', (a) => a.href) === play(11, 55), "▶ Play starts the soonest game");
     for (const [id, has] of [["c-t", "Brock"], ["c-mound", "Mack"], ["c-lg", "Boston"], ["c-pl", "Valley Cats"], ["c-live", "Rivals"], ["c-res", "Hill Folk"], ["c-pm", "Open inbox"], ["c-ru", "Read it"]]) {
       await p.click(`#due-list [data-go="${id}"] .t`); await p.waitForTimeout(450); const t = await p.innerText("#" + id); ok(await X.open() === id && t.includes(has), "a tap opens only " + id); await X.pic("2-" + id); }
@@ -56,16 +60,26 @@ await Promise.all([
   (async () => { // emails
     const X = await open(full), { p } = X; const last = () => JSON.parse(X.sent.filter((x) => x.do === "prefs").pop().prefs);
     await p.click("#tab-set"); await p.waitForTimeout(300); await X.pic("4-alerts-emails"); ok(!(await p.isVisible("#c-due")) && await p.isVisible("#c-mail"), "Alerts tab");
-    await p.selectOption("#ev-lg", "series"); await p.waitForTimeout(300); ok(last()._lg === "series" && last()._own === 1 && last()._cfb === undefined, "Lockout League: series only is sent");
+    await p.selectOption("#ev-lgk", "series"); await p.waitForTimeout(300); ok(last()._lg === "series" && last()._own === 1 && last()._cfb === undefined, "Lockout League: series only is sent");
+    await p.click('[data-w="pl"]'); await p.waitForTimeout(300); await p.click('[data-w="pb"]'); await p.waitForTimeout(300); ok(last()._px === "mdlb" && await p.isChecked('[data-w="pl"]') && await p.isChecked('[data-w="pb"]'), "Lockout League and CFB on the phone: " + last()._px);
+    await p.click('[data-all="p"]'); await p.waitForTimeout(300); ok(last()._px.length === 10 && /l.*b/.test(last()._px), "phone All on has them too"); await p.click('[data-all="p"]'); await p.waitForTimeout(300); ok(last()._px === "-", "and All off");
     await p.click("#ev-cfb"); await p.waitForTimeout(300); ok(last()._cfb === "no" && last()._lg === undefined, "CFB off is sent, league left alone");
     await p.click("#b-mailall"); await p.waitForTimeout(300); ok(last()._lg === "no" && last()._ex.length === 8 && /OFF/.test(await p.innerText("#mail-state")), "Turn off all emails covers the league too"); await X.pic("5-all-off");
-    await p.selectOption("#ev-lg", "yes"); await p.waitForTimeout(300); ok(/1 of 10/.test(await p.innerText("#mail-state")), "only league emails back on: " + await p.innerText("#mail-state"));
+    await p.click("#ev-lg"); await p.waitForTimeout(300); ok(/1 of 10/.test(await p.innerText("#mail-state")), "only league emails back on: " + await p.innerText("#mail-state"));
     await p.click("#b-mailall"); await p.waitForTimeout(300); await p.click("#b-mailall"); await p.waitForTimeout(300); ok(last()._lg === "yes" && last()._cfb === "yes" && last()._ex === "-", "and all back on");
     await p.click("#c-deck h2"); await p.waitForTimeout(200); ok(await p.isVisible("#t-deck") && await p.isChecked("#t-deck"), "a folded switch opens"); await p.click("#tab-now"); await p.click('#due-list [data-go="c-t"] .t'); ok(await p.isVisible('#icons [data-sec="c-mound"] .bd'), "Due Up and the icon numbers stay after a save"); ok(!X.errs.length, "no page errors " + X.errs); await X.done(); })(),
   (async () => { const X = await open(quietDay, { lgMail: undefined, cfbMail: undefined }, undefined, undefined, "", true), { p } = X; await X.pic("6-quiet-day");
     ok(/Nothing due/.test(await p.innerText("#due-list")) && await X.rows() === "c-gm", "quiet day: nothing due, good matches offered: " + await X.rows()); ok(await p.$("#ev-lg") === null, "not in the league (or before the script update): no league row");
     await p.click('#due-list [data-go="c-gm"] .t'); await p.waitForTimeout(400); ok((await p.innerText("#gm-wrap")).includes("Gus"), "good matches open"); await p.click('#gm-wrap [data-gm="0"]'); await p.waitForTimeout(200); ok(/is hidden/.test(await p.innerText("#due-list")), "Hide still works"); await p.click("#due-list [data-gm]"); await p.waitForTimeout(200); ok(await X.rows() === "c-gm", "and comes back");
     ok(await p.$eval('#icons [data-sec="c-pl"]', (a) => /season/.test(a.href) && a.classList.contains("none")), "an empty icon goes to the page itself"); ok(!X.errs.length, "no page errors " + X.errs); await X.done(); })(),
+  (async () => { // an iPhone's clock strip and a full day
+    const more = { ...full, due: { ...full.due, due: [...full.due.due, ...[21, 22, 23].map((n) => ({ ev: "⚾ Lockout League · game 1", line: `Your 12 vs Owner ${n} · ${n} (the Boston Red Sox)`, by: now + 19 * H, play: play(12, n) }))] }, pl: { ok: true, clubs: [{ ...full.pl.clubs[0], mine: Array.from({ length: 50 }, () => full.pl.clubs[0].mine[0]) }] } };
+    const X = await open(more, {}, { width: 393, height: 852 }, undefined, "", false, 59), { p } = X; await X.pic("9-iphone");
+    const box = (s) => p.$eval(s, (e) => { const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; });
+    ok((await box(".apphead"))[0] >= 70, "the name and greeting start below the clock: " + await box(".apphead")); ok((await box(".openbar"))[1] === 852, "Open SmallBall sits at the very bottom");
+    await p.$eval(".wrap", (w) => (w.scrollTop = 300)); ok((await box(".wrap"))[0] === 59, "nothing scrolls under the clock"); await X.pic("10-iphone-scrolled");
+    ok(await p.innerText('#icons [data-sec="c-pl"] .bd') === "1" && /50 left this season/i.test(await p.innerText('#due-list [data-go="c-pl"]')), "Pro League's number is what's due, not the season"); ok(/next 3/i.test(await p.innerText('#due-list [data-go="c-lg"]')), "a long group stops at three"); ok(!X.errs.length, "no page errors " + X.errs); await X.done();
+    const Y = await open(full, { evPh: undefined }); await Y.p.click("#tab-set"); ok(await Y.p.$('[data-w="pl"]') === null, "before the script update: no phone box that wouldn't work"); await Y.done(); })(),
   (async () => { const X = await open(full, {}, undefined, "?app=1", "#e=fan@example.com&k=k&go=mail"); ok(await X.p.isVisible("#c-mail"), "an email's link lands on the email switches"); await X.done();
     const Y = await open(full, {}, undefined, "?app=1", "#ru"); ok(await Y.open() === "c-ru" && await Y.p.isVisible("#ru-paper"), "a Round-Up alert opens the paper"); await Y.done(); })(),
   (async () => { const X = await open(full, {}, { width: 1280, height: 900 }, ""); await X.pic("7-computer"); ok(await X.p.isVisible("#icons") && !X.errs.length, "computer, website view"); await X.done();
