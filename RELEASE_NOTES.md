@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.408.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.408.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.408.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.408.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.409.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.409.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.409.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.409.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.62 |
@@ -40,6 +40,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎛 **Control room** (Slip's own page, admin key): one sorted to-do list of prizes to send, decisions and people waiting, trends and a panel per system, with the payout manager and other admin pages opening inside it.
 - 🔔 **SB Alerts shows your day at a glance**: Due Up lists the next games in each group with the time left and ▶ Play, no tap needed. The red numbers now count games to start now, and add up to Due Up. On iPhone, the top no longer hides under the clock and the gap under Open SmallBall is closed.
 - 📲 **Lockout League and CFB Playoff alerts on your phone** (Tournament Central 4.57): tick 📲 beside each one in SB Alerts → 🔔 Alerts. The league sends the day's games at 10 AM Eastern, a last call when your club hasn't played, finals and series results. The CFB Playoff sends one when your game's window opens. Email, phone or both.
+
+## December 26, 2026 (Club Kit 1.409.0: the stars are settled)
+- ⭐ **One star look for everybody.** Simple decimal with chips (★7.4, each rating in its own color) won the vote and is the Club Kit's normal look.
+- 🎨 In ⚙ → ⭐ Star style you can pick **Simple decimal** or plain **Simple**, each with or without chips. Colors work with all four. If you picked a look before, you keep it.
+- 🗳 The star vote and its reminders are gone.
 
 ## December 26, 2026 (Club Kit 1.408.1: the Man card fits)
 - 🏷️ **The Standard Trainer's Man card fits.** Skill names and numbers stay inside their boxes on every screen size, gains like +11 too. A player sent this one in.

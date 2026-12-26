@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.408.1
+// @version      1.409.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -546,7 +546,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.408.1";   // filled in by the build
+  const KIT_VERSION = "1.409.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -1793,14 +1793,10 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
       a.sbx-srank:hover { filter: brightness(1.2); opacity: 1; }
       .teamhead .facts .fact a.sbx-srank { margin-left: 0; font-size: 13px; }
       .sbx-sb { display: inline-flex; align-items: center; justify-content: center; gap: 0; font: 900 13px/1.25 system-ui, sans-serif; white-space: nowrap; font-variant-numeric: tabular-nums; letter-spacing: 0; vertical-align: middle; color: color-mix(in srgb, var(--c, #f5b301) 78%, #000); }
-      html[data-theme="dark"] .sbx-sb.sbx-sbt { color: color-mix(in srgb, var(--c, #f5b301) 82%, #fff); }
-      .sbx-sb .sbx-sbs { display: inline-block; width: .8em; text-align: center; margin-left: 1px; opacity: .8; }
-      .sbx-sb.sbx-sba .sbx-sbs { font-size: .68em; }
-      .sbx-sb.sbx-sblv .sbx-sbs { color: var(--s); opacity: 1; font-weight: 900; }
-      html[data-theme="dark"] .sbx-sb.sbx-sblv .sbx-sbs { filter: brightness(1.5) saturate(1.2); }
       .sbx-sb.sbx-sbc { box-sizing: border-box; width: 4.4em; padding: 1px 6px; border-radius: 999px; background: color-mix(in srgb, var(--c, #f5b301) 30%, #fff); border: 1.5px solid color-mix(in srgb, var(--c, #f5b301) 85%, #000); color: color-mix(in srgb, var(--c, #f5b301) 62%, #000); }
       html[data-theme="dark"] .sbx-sb.sbx-sbc { background: color-mix(in srgb, var(--c, #f5b301) 28%, #0b1020); border-color: var(--c, #f5b301); color: color-mix(in srgb, var(--c, #f5b301) 70%, #fff); }
       .sbx-sb.sbx-sbd { color: color-mix(in srgb, var(--c, #f5b301) 78%, #000); } html[data-theme="dark"] .sbx-sb.sbx-sbd { color: color-mix(in srgb, var(--c, #f5b301) 82%, #fff); }
+      .sbx-sb.sbx-sbc.sbx-sbn { width: 3.4em; }   /* no decimal: a shorter chip, still all one width */
       .sbx-sb.sbx-sbd small { font-size: .72em; opacity: .85; margin-left: 0; }
       .sbx-sb.sbx-sbbig { font-size: 20px; } .sbx-sb.sbx-sbbig.sbx-sbc { font-size: 16px; }
       .sbx-sb .sbx-sbst { color: inherit; }
@@ -4347,7 +4343,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     if (document.getElementById("tt-launch")) rows.push(it("tt", "🏆", "Tournament Kit", "The old tournament tools"));
     if (on("clans")) { const st = clanGet(), mem = !!(st && st.slug && st.mt); rows.push(it("clan", "🛡️", mem ? "My Clan [" + (st.tag || "") + "]" : "Clan HQ", mem ? "Your clan's spot on Clan HQ" : "SmallBall's clans, old and new", mem ? clanMeUrl(st) : CLAN_HQ)); }
     m.innerHTML = '<div class="hd">🧰 Club Kit ' + esc(KIT_VERSION) + "</div>" + it("mykit", "🧰", "My Club Kit", "Set it up your way") + rows.join("") + (rows.length ? "<hr>" : "") +
-      (pgtLive() ? it("pgt", "🗳", "New Leagues and Games pages", pgtDone() ? "Your votes are in" : "Try them and vote") : "") + it("ssty", "⭐", "Star style", sstyTrial() && !sstyLs(SSTY_VOTED) ? "Try the new looks and vote" : sstyName(sstyGet())) + it("sflip", "⇄", sstyGet() === "dcc" ? "Star chips: on" : "Star chips: off", "Flip to compare with and without") + it("fb", "📝", "Feedback", "Broken, an idea, or liked it better before") + it("set", "⚙️", "All settings", "Every switch, with a search box") + it("new", "✨", "What's new", "Everything that changed lately") + it("tour", "🎓", "Take the tour", "A quick walk around the kit");
+      (pgtLive() ? it("pgt", "🗳", "New Leagues and Games pages", pgtDone() ? "Your votes are in" : "Try them and vote") : "") + it("ssty", "⭐", "Star style", sstyName(sstyGet())) + it("sflip", "⇄", sstyChips() ? "Star chips: on" : "Star chips: off", "Flip to compare with and without") + it("fb", "📝", "Feedback", "Broken, an idea, or liked it better before") + it("set", "⚙️", "All settings", "Every switch, with a search box") + it("new", "✨", "What's new", "Everything that changed lately") + it("tour", "🎓", "Take the tour", "A quick walk around the kit");
     m.addEventListener("click", (e) => {
       const b = e.target.closest("[data-k]"); if (!b) return;
       const k = b.dataset.k; m.remove(); if (k === "clan") return;
@@ -4383,7 +4379,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
         rest.map((o) => `<div class="prow${isRetired(o.id) ? " zz" : ""}"><label><input type="checkbox" value="${o.id}"> ${esc(o.name)} <span class="muted">${o.id}</span></label><span class="mv">${pmd(o.id)}</span></div>`).join("") +
         (hid.length ? `<details class="phid"${hidOpen ? " open" : ""}><summary>🙈 ${hid.length} hidden club${hid.length === 1 ? "" : "s"}</summary>` + hid.map((o) => `<div class="prow"><label>${esc(o.name)} <span class="muted">${o.id}</span></label><span class="mv"><button type="button" data-pm="show" data-id="${o.id}" title="Bring this club back to your lists">👁 Unhide</button></span></div>`).join("") + "</details>" : "");
     };
-    pop.innerHTML = `<button type="button" data-t="all" style="width:100%;margin-bottom:10px;border:0;border-radius:10px;padding:10px;background:#facc15;color:#1b1300;font-weight:800;cursor:pointer">⚙️ Settings${(() => { const g = SET_GROUPS.find((x) => x[0] === setSecHere()); return g ? " for this page: " + g[1] : " (full page)"; })()}</button>${pgtLive() ? '<button type="button" data-t="pgt" style="width:100%;margin-bottom:10px;border:1.5px solid #a16207;border-radius:10px;padding:9px;background:#fff7d6;color:#1b1300;font-weight:800;cursor:pointer">🗳 New Leagues and Games pages' + (pgtDone() ? "" : ": try & vote") + "</button>" : ""}<button type="button" data-t="ssty" style="width:100%;margin-bottom:10px;border:1.5px solid #a16207;border-radius:10px;padding:9px;background:#fff7d6;color:#1b1300;font-weight:800;cursor:pointer">⭐ Star style${sstyTrial() && !sstyLs(SSTY_VOTED) ? " · 🗳 try & vote" : ": " + esc(sstyName(sstyGet()))}</button><button type="button" data-t="sflip" style="width:100%;margin-bottom:10px;border:1.5px solid #a16207;border-radius:10px;padding:9px;background:#fff;color:#1b1300;font-weight:800;cursor:pointer">⇄ Star chips ${sstyGet() === "dcc" ? "on · tap to try without" : "off · tap to try with"}</button><div class="sbx-popm-row" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><b style="margin-right:2px">📣 Pop-ups:</b>${[["all", "All"], ["once", "1️⃣ Once each"], ["none", "😤 Grumpy"], ["pick", "🔕 Pick which…"]].map(([v, l]) => `<button type="button" data-popm="${v}" style="border:1.5px solid #475569;border-radius:999px;padding:5px 10px;font-weight:800;cursor:pointer;background:${popMode() === v ? "#facc15" : "#f1f5f9"};color:#1e293b">${l}</button>`).join("")}</div><b>Your tabs and dashboard</b><div class="muted">Tick the clubs you want; the numbers are their order. Use the arrows to move one. 💤 retires a club (Play and Train get a "type WAKE" check); 🙈 hides it from every kit list.</div><div class="plist">${clubsHtml()}</div>` +
+    pop.innerHTML = `<button type="button" data-t="all" style="width:100%;margin-bottom:10px;border:0;border-radius:10px;padding:10px;background:#facc15;color:#1b1300;font-weight:800;cursor:pointer">⚙️ Settings${(() => { const g = SET_GROUPS.find((x) => x[0] === setSecHere()); return g ? " for this page: " + g[1] : " (full page)"; })()}</button>${pgtLive() ? '<button type="button" data-t="pgt" style="width:100%;margin-bottom:10px;border:1.5px solid #a16207;border-radius:10px;padding:9px;background:#fff7d6;color:#1b1300;font-weight:800;cursor:pointer">🗳 New Leagues and Games pages' + (pgtDone() ? "" : ": try & vote") + "</button>" : ""}<button type="button" data-t="ssty" style="width:100%;margin-bottom:10px;border:1.5px solid #a16207;border-radius:10px;padding:9px;background:#fff7d6;color:#1b1300;font-weight:800;cursor:pointer">⭐ Star style: ${esc(sstyName(sstyGet()))}</button><button type="button" data-t="sflip" style="width:100%;margin-bottom:10px;border:1.5px solid #a16207;border-radius:10px;padding:9px;background:#fff;color:#1b1300;font-weight:800;cursor:pointer">⇄ Star chips ${sstyChips() ? "on · tap to try without" : "off · tap to try with"}</button><div class="sbx-popm-row" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><b style="margin-right:2px">📣 Pop-ups:</b>${[["all", "All"], ["once", "1️⃣ Once each"], ["none", "😤 Grumpy"], ["pick", "🔕 Pick which…"]].map(([v, l]) => `<button type="button" data-popm="${v}" style="border:1.5px solid #475569;border-radius:999px;padding:5px 10px;font-weight:800;cursor:pointer;background:${popMode() === v ? "#facc15" : "#f1f5f9"};color:#1e293b">${l}</button>`).join("")}</div><b>Your tabs and dashboard</b><div class="muted">Tick the clubs you want; the numbers are their order. Use the arrows to move one. 💤 retires a club (Play and Train get a "type WAKE" check); 🙈 hides it from every kit list.</div><div class="plist">${clubsHtml()}</div>` +
       `<div class="sec"><b>Club Kit ${esc(KIT_VERSION)}</b> <span class="muted">· ${esc(kitEdition())}</span><div class="sbx-tbtns"><button type="button" data-t="tour">🎓 Tour</button><button type="button" data-t="new">✨ What's new</button><button type="button" data-t="health">🩺 Health check</button><button type="button" data-t="backup">💾 Back up / restore</button></div></div>` +
       `<div class="btns"><button type="button" data-a="save">Save</button><button type="button" data-a="reset">Use default</button></div>`;
     document.body.appendChild(pop);
@@ -4701,6 +4697,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.409.0", d: "Dec 26", items: ["⭐ <b>One star look for everybody:</b> Simple decimal with chips (★7.4, each rating in its own color) won the vote and is the kit's normal look. In ⚙ → ⭐ Star style you can pick Simple decimal or plain Simple, each with or without chips. If you picked a look before, you keep it. The star vote is closed."] },
     { v: "1.408.1", d: "Dec 26", k: "fix", items: ["🏷️ <b>The Standard Trainer's Man card fits.</b> Skill names and numbers stay inside their boxes on every screen size, gains like +11 too. A player sent this one in.", "📋 The training plan line under the boxes isn't cut off any more, and 🏏 On deck and 😴 Rest area fit their buttons on the little field."] },
     { v: "1.408.0", d: "Dec 26", k: "small", sw: ["chal"], items: ["🌍 <b>Challenges and Achievements is on the Leagues page.</b> A purple button takes you there, whichever Leagues page you use. Before, only the 2005 page had it.", "🏁 <b>The Around the World leaderboard is out front.</b> See the top clubs and where yours sit, right on the Leagues page. The full list has its own Leaderboard tab.", "🧳 <b>Visited countries.</b> Play a club from a country and you've visited it, win or lose. Win and you've beaten it. A fair fight turns it gold. Your map and the leaderboard show all three."] },
     { v: "1.407.1", d: "Dec 26", k: "fix", items: ["📡 <b>SmallCast keeps up for the whole game.</b> Its play by play used to stop around the 2nd or 3rd inning, and the box score's last plays and the Radio's calls stopped with it. Now they run to the last out."] },
@@ -5773,7 +5770,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // Every kit pop-up also carries a small 🔕 "Don't show me this one again" link (popDeco), and ⚙ → 📣 Pop-ups → Pick which
   // lists every kind with a tick. All in localStorage sbx-pops {mode, mute[], seen{kind: when}}. Things a player asked for
   // (TP alerts, box score chimes, the LIVE chip, anything opened from ⚙) are never touched.
-  const POP_KINDS = [["bonly", "⚾ Baseball only is on (once, on a game page)"], ["ezask", "🏷️ Like the play chips? (once, under the field after an 😌 Easy game)"], ["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight reminders (the video once, then a small line)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["want", "📣 Would you watch this on Twitch? (when a ProLeague or Hill game starts)"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["ssty", "⭐ Star style vote"], ["pgt", "🗳 New Leagues and Games pages: try and vote"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["dtskin", "🎨 The Deluxe Trainer has a new field (once)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["cardfree", "🎁 A free card is ready, or you have packs left to rip"], ["cardask", "🙋 Another owner pulled your player's card"], ["dtsale", "🎄 Season of Giving and the $10 Deluxe Trainer sale (once, ends Dec 24)"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"], ["ssq", "🦸 Super Suggester questions (only if you turned it on)"], ["mykit", "🧰 My Club Kit invite (once)"], ["lucard", "🧢 Men moved out of your lineups (once a day at most)"]];
+  const POP_KINDS = [["bonly", "⚾ Baseball only is on (once, on a game page)"], ["ezask", "🏷️ Like the play chips? (once, under the field after an 😌 Easy game)"], ["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight reminders (the video once, then a small line)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["want", "📣 Would you watch this on Twitch? (when a ProLeague or Hill game starts)"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["pgt", "🗳 New Leagues and Games pages: try and vote"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["dtskin", "🎨 The Deluxe Trainer has a new field (once)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["cardfree", "🎁 A free card is ready, or you have packs left to rip"], ["cardask", "🙋 Another owner pulled your player's card"], ["dtsale", "🎄 Season of Giving and the $10 Deluxe Trainer sale (once, ends Dec 24)"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"], ["ssq", "🦸 Super Suggester questions (only if you turned it on)"], ["mykit", "🧰 My Club Kit invite (once)"], ["lucard", "🧢 Men moved out of your lineups (once a day at most)"]];
   const POP_EL = [["sbx-tnpromo", "tnp"], ["sbx-chnudge", "chn"], ["sbx-wantpop", "want"], ["sbx-sbsn-pop", "sbsn"], ["sbx-cfb-pop", "cfb"], ["sbx-clancard", "clan"], ["sbx-lnudge", "logo"], ["sbx-clip-nudge", "clip"], ["sbx-chban", "chban"], ["sbx-dtwalk", "dtwalk"], ["sbx-boxtoast", "boxpop"]];
   const POPS_KEY = "sbx-pops", PAGE_T0 = Date.now();
   function popsGet() { let o = {}; try { o = JSON.parse(localStorage.getItem(POPS_KEY) || "{}") || {}; } catch (_) {} if (!Array.isArray(o.mute)) o.mute = []; if (!o.seen || typeof o.seen !== "object") o.seen = {}; return o; }
@@ -5890,7 +5887,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     POP_EL.forEach(([id, k]) => add(document.getElementById(id), k)); add(document.querySelector("#sbx-dtgive .sdg-in"), "dtsale");
     const ln = document.getElementById("sbx-line"); if (ln && ln.dataset.sbxPk) add(ln, ln.dataset.sbxPk);
     const m = document.getElementById("sbx-modal");
-    if (m && !m.dataset.sbxPk && ["new", "ssty", "pgt", "sky", "xmas", "cards"].includes(POP.last) && Date.now() - (POP.at || 0) < 4000) m.dataset.sbxPk = POP.last;
+    if (m && !m.dataset.sbxPk && ["new", "pgt", "sky", "xmas", "cards"].includes(POP.last) && Date.now() - (POP.at || 0) < 4000) m.dataset.sbxPk = POP.last;
     if (m && m.dataset.sbxPk) add(m.querySelector(".box"), m.dataset.sbxPk);
     if (!popDeco.on) {
       popDeco.on = true;
@@ -15576,34 +15573,29 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
     }
     return STARL.map;
   }
-  // ⭐ Star styles (Slip, Dec 19): six ways to show a club's star rating, picked per player (localStorage sbx-starstyle).
-  // A rating covers 10 club stars (7★ = 61–70). Levels: bottom 3 = low (− / ▼), middle 4 = no mark, top 3 = high (+ / ▲).
-  // "dec" adds a small .0–.9 (61 stars = 7.0, 70 = 7.9). 5-day trial with a vote (bot /starvote) until SSTY_END.
-  const SSTY = [["simple", "Simple", "Today's look: just the star rating"], ["pmt", "+/− text", "A + or − on clubs near the top or bottom of their rating"], ["pmc", "+/− chips", "The same in a colored chip, all one width"], ["art", "Arrows text", "▲ or ▼ on clubs near the top or bottom of their rating"], ["arc", "Arrow chips", "The same in a colored chip, all one width"], ["dec", "Simple + decimal", "The star rating with a small .0 to .9 for where the club sits inside it"], ["dcc", "Decimal chips", "The decimal in a colored chip, all one width"]];
-  // 🎨 Star colors (Slip, Dec 19): a second pick + vote. tier = each rating its own color (TIER_COLORS), gold = every
-  // rating gold, heat = cool blue (low) to hot red (high), level = gold rating with a green + / ▲ and red − / ▼, mono = plain ink.
-  const SCLR = [["tier", "Tier colors", "Each star rating its own color"], ["gold", "Classic gold", "Every rating in SmallBall gold"], ["heat", "Heat scale", "Cool blue for low ratings up to hot red for high ones"], ["level", "Level colors", "Gold rating, green + or ▲, red − or ▼"], ["mono", "Plain", "No color: the page's own text color"]];
+  // ⭐ Star styles: how a club's star rating looks, picked per player (localStorage sbx-starstyle). Benton, Dec 26: Simple
+  // decimal with chips in tier colors won the vote and is everyone's start; Simple and Simple decimal, each with or
+  // without chips, are the four choices. A rating covers 10 club stars (7★ = 61–70), so 61 stars = 7.0 and 70 = 7.9.
+  const SSTY = [["dcc", "Simple decimal with chips", "The rating and a small .0 to .9 for where the club sits inside it, in a colored chip. The kit's normal look."], ["dec", "Simple decimal", "The same decimal without the chip"], ["sic", "Simple with chips", "Just the star rating, in a colored chip"], ["simple", "Simple", "Just the star rating"]];
+  // 🎨 Star colors: tier = each rating its own color (TIER_COLORS, the start), gold = every rating gold, heat = cool blue
+  // (low) to hot red (high), mono = plain ink. A saved "level" (gold + colored signs, gone with the signs) is gold.
+  const SCLR = [["tier", "Tier colors", "Each star rating its own color. The kit's normal look."], ["gold", "Classic gold", "Every rating in SmallBall gold"], ["heat", "Heat scale", "Cool blue for low ratings up to hot red for high ones"], ["mono", "Plain", "No color: the page's own text color"]];
   const SCLR_HEAT = ["#64748b", "#1d4ed8", "#2563eb", "#0891b2", "#0d9488", "#16a34a", "#65a30d", "#ca8a04", "#ea580c", "#dc2626", "#be123c"];
   const SCLR_KEY = "sbx-starcolor";
-  function sclrGet() { let v = ""; try { v = localStorage.getItem(SCLR_KEY) || ""; } catch (_) {} return SCLR.some((x) => x[0] === v) ? v : "tier"; }
+  function sclrGet() { let v = ""; try { v = localStorage.getItem(SCLR_KEY) || ""; } catch (_) {} if (v === "level") v = "gold"; return SCLR.some((x) => x[0] === v) ? v : "tier"; }
   const sclrName = (v) => (SCLR.find((x) => x[0] === v) || SCLR[0])[1];
-  function sclrOf(t, cl) { cl = cl || sclrGet(); t = Math.max(1, Math.min(10, t | 0)); return cl === "gold" || cl === "level" ? "#e0a100" : cl === "heat" ? SCLR_HEAT[t] : cl === "mono" ? "#64748b" : tierColor(t); }
-  const SSTY_KEY = "sbx-starstyle", SSTY_VOTED = "sbx-starvote", SSTY_SEEN = "sbx-starstyle-seen", SSTY_ID = "sbx-starvote-id";
-  const SSTY_END = Date.parse("2026-12-24T17:00:00Z"), SSTY_API = "https://smallball-bot.bamafan425.workers.dev/starvote";
-  const sstyLs = (k, v) => { try { if (v === undefined) return localStorage.getItem(k) || ""; localStorage.setItem(k, v); } catch (_) {} return ""; };
-  // Dec 21 (Slip): trimmed to the two favorites + Simple; everyone else starts on Decimal chips, with a one-tap chips flip.
-  const SSTY_KEEP = ["dcc", "dec", "simple"], SSTY_SHOW = () => SSTY_KEEP.map((k) => SSTY.find((x) => x[0] === k)).filter(Boolean);
-  function sstyGet() { const v = sstyLs(SSTY_KEY); return SSTY_KEEP.includes(v) ? v : "dcc"; }
-  function sstyFlip() { sstySet(sstyGet() === "dcc" ? "dec" : "dcc"); }
+  function sclrOf(t, cl) { cl = cl || sclrGet(); t = Math.max(1, Math.min(10, t | 0)); return cl === "gold" ? "#e0a100" : cl === "heat" ? SCLR_HEAT[t] : cl === "mono" ? "#64748b" : tierColor(t); }
+  const SSTY_KEY = "sbx-starstyle", SSTY_FLIP = { dcc: "dec", dec: "dcc", sic: "simple", simple: "sic" };   // the same look with or without its chip
+  function sstyGet() { let v = ""; try { v = localStorage.getItem(SSTY_KEY) || ""; } catch (_) {} return SSTY_FLIP[v] ? v : "dcc"; }
+  const sstyChips = () => /^(dcc|sic)$/.test(sstyGet());
+  function sstyFlip() { sstySet(SSTY_FLIP[sstyGet()]); }
   const sstyOn = () => sstyGet() !== "simple";
   const sstyName = (v) => (SSTY.find((x) => x[0] === v) || SSTY[0])[1];
-  const sstyTrial = () => Date.now() < SSTY_END;
-  function sstyId() { let id = sstyLs(SSTY_ID); if (!id) { id = "k" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); sstyLs(SSTY_ID, id); } return id; }
   function starLvl(stars) {
     if (stars == null || stars === "" || isNaN(+stars)) return null;
     const s = Math.max(1, Math.min(100, Math.round(+stars))), t = Math.max(1, Math.ceil(s / 10)), r = s - (t - 1) * 10;
-    const k = r <= 3 ? "lo" : r >= 8 ? "hi" : "mi", lo = (t - 1) * 10;
-    return { s, t, r, k, tip: s + " club stars (" + (s / 10).toFixed(1) + " out of 10). SmallBall rounds up to " + t + "★ (" + t + "★ = " + (lo + 1) + "–" + t * 10 + " stars). Decimal ." + (r - 1) + " = where " + s + " sits inside " + t + "★ (" + (lo + 1) + " = " + t + ".0, " + t * 10 + " = " + t + ".9). Click or tap for more." };
+    const lo = (t - 1) * 10;
+    return { s, t, r, tip: s + " club stars (" + (s / 10).toFixed(1) + " out of 10). SmallBall rounds up to " + t + "★ (" + t + "★ = " + (lo + 1) + "–" + t * 10 + " stars). Decimal ." + (r - 1) + " = where " + s + " sits inside " + t + "★ (" + (lo + 1) + " = " + t + ".0, " + t * 10 + " = " + t + ".9). Click or tap for more." };
   }
   // One star badge in the player's style. tier = the rating SmallBall shows (star10); a club whose stars disagree
   // (SmallBall's star10 can lag) gets the rating with no mark. sz "big" = club cards.
@@ -15634,12 +15626,8 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
     const L = L0 && L0.t === t ? L0 : null, big = sz === "big" ? " sbx-sbbig" : "";
     const tip = L ? L.tip : t + "★ club (SmallBall's star rating; click for how it works)", dat = ' data-sbt="' + t + '"' + (L ? ' data-sbs="' + L.s + '"' : "");
     const cc = sclrOf(t, cl);
-    if (st === "dec" || st === "dcc") return '<span class="sbx-sb sbx-sbd' + (st === "dcc" ? " sbx-sbc" : "") + big + '" style="--c:' + cc + '"' + dat + ' title="' + esc(tip) + '"><span class="sbx-sbst">★</span>' + t + (L ? "<small>." + (L.r - 1) + "</small>" : "") + "</span>";
-    if (st === "simple") return '<span class="sbx-sb sbx-sbd' + big + '" style="--c:' + tierColor(t) + '"' + dat + ' title="' + esc(tip) + '"><span class="sbx-sbst">★</span>' + t + "</span>";
-    const ar = st === "art" || st === "arc", chip = st === "pmc" || st === "arc";
-    const mk = !L || L.k === "mi" ? "" : ar ? (L.k === "hi" ? "▲" : "▼") : (L.k === "hi" ? "+" : "−");
-    const lv = cl === "level" && mk ? "; --s:" + (L.k === "hi" ? "#16a34a" : "#dc2626") : "";
-    return '<span class="sbx-sb ' + (chip ? "sbx-sbc" : "sbx-sbt") + (ar ? " sbx-sba" : "") + (lv ? " sbx-sblv" : "") + big + '" style="--c:' + cc + lv + '"' + dat + ' title="' + esc(tip) + '"><span class="sbx-sbst">★</span>' + t + '<span class="sbx-sbs">' + mk + "</span></span>";
+    const chip = st === "dcc" || st === "sic", dec = st === "dcc" || st === "dec";
+    return '<span class="sbx-sb sbx-sbd' + (chip ? " sbx-sbc" : "") + (dec ? "" : " sbx-sbn") + big + '" style="--c:' + cc + '"' + dat + ' title="' + esc(tip) + '"><span class="sbx-sbst">★</span>' + t + (dec && L ? "<small>." + (L.r - 1) + "</small>" : "") + "</span>";
   }
   // ⭐ Click or tap a star badge (Slip, Dec 21): how the number is made and how SmallBall rounds up.
   function sbExplain(sv, t) {
@@ -15651,7 +15639,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
       rows.push("The kit's decimal shows where the club sits <b>inside</b> " + t + "★: " + (lo + 1) + " stars = " + t + ".0, " + t * 10 + " stars = " + t + ".9. This club is <b>★" + t + "." + (L.r - 1) + "</b>, " + (L.r === 10 ? "the very top of " + t + "★" + (t < 10 ? ", 1 star from " + (t + 1) + "★." : ".") : L.r === 1 ? "the very bottom of " + t + "★." : (t < 10 ? (11 - L.r) + " stars from " + (t + 1) + "★." : (100 - L.s) + " from the 100-star top.")));
     } else rows.push("SmallBall gives every club 1 to 100 club stars and rounds up to the star rating: " + t + "★ = " + (lo + 1) + "–" + t * 10 + " stars. The kit hasn't read this club's exact stars yet, so it shows just the rating.");
     rows.push('<span class="sbx-sbtip-f">Good matches are clubs with the same star rating. Change the look in ⚙ → ⭐ Star style.</span>');
-    rows.push('<button type="button" class="sbx-sbflip" data-sbflip>' + (sstyGet() === "dcc" ? "⇄ Try it without chips" : "⇄ Try it with chips") + "</button>");
+    rows.push('<button type="button" class="sbx-sbflip" data-sbflip>' + (sstyChips() ? "⇄ Try it without chips" : "⇄ Try it with chips") + "</button>");
     return rows.map((x) => "<p>" + x + "</p>").join("");
   }
   function sbTipClose() { document.getElementById("sbx-sbtip")?.remove(); }
@@ -15687,59 +15675,30 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
     if (after && after.parentNode === facts) after.after(f); else facts.appendChild(f);
   }
   function sstySet(v) {
-    sstyLs(SSTY_KEY, v);
+    try { localStorage.setItem(SSTY_KEY, v); } catch (_) {}
     try { document.querySelectorAll(".sbx-slvlf").forEach((x) => x.remove()); } catch (_) {}
     try { if (document.getElementById("sbx-dash")) buildDash(true); } catch (_) {}
   }
   function sclrSet(v) { try { localStorage.setItem(SCLR_KEY, v); } catch (_) {} sstySet(sstyGet()); }
-  function sstySend(v, fin) {
-    if (!sstyTrial()) return Promise.resolve(null);
-    return fetch(SSTY_API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: fin ? "vote" : "try", id: sstyId(), v, c: sclrGet() }) }).then((r) => r.json()).catch(() => null);
-  }
-  function sstyTally(box) {
-    fetch(SSTY_API).then((r) => r.json()).then((d) => {
-      if (!d || !d.t || !box) return; const n = d.n || 0;
-      const bar = (L, T) => L.map(([k, nm]) => { const c = (T || {})[k] || 0, pc = n ? Math.round(c * 100 / n) : 0; return '<div class="sbx-sstl"><span>' + esc(nm) + '</span><i style="width:' + pc + '%"></i><em>' + pc + "%</em></div>"; }).join("");
-      box.innerHTML = "<b>🗳 Final votes so far (" + n + ")</b>" + bar(SSTY, d.t) + (d.tc ? '<b style="display:block;margin-top:8px">🎨 Colors</b>' + bar(SCLR, d.tc) : "");
-    }).catch(() => { if (box) box.textContent = "Couldn't read the vote count right now."; });
-  }
-  // The picker: six styles with examples, Use this, and (during the trial) 🗳 Cast my final vote.
+  // The picker: four styles and the colors, each with examples. A pick shows on the page right away.
   function sstyPicker() {
-    sstyLs(SSTY_SEEN, String(Date.now()));
-    const trial = sstyTrial(), days = Math.max(1, Math.ceil((SSTY_END - Date.now()) / 864e5)), voted = sstyLs(SSTY_VOTED);
-    const css = '<style>#sbx-modal .sbx-ssg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin:10px 0}#sbx-modal .sbx-sso{all:unset;box-sizing:border-box;cursor:pointer;border:2px solid rgba(255,255,255,.15);border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.05)}#sbx-modal .sbx-sso.on{border-color:#facc15;background:rgba(250,204,21,.12)}#sbx-modal .sbx-sso b{display:block;font-size:13px;margin-bottom:5px}#sbx-modal .sbx-sso .sbx-sb.sbx-sbc{width:3.7em;font-size:12px;padding:1px 4px}#sbx-modal .sbx-sso .sbx-ssx{display:flex;gap:4px;flex-wrap:nowrap;align-items:center;background:#fdf6e3;border-radius:8px;padding:5px 6px}#sbx-modal .sbx-sso small{display:block;opacity:.7;font-size:11px;margin-top:5px;line-height:1.3}#sbx-modal .sbx-sstl{display:grid;grid-template-columns:120px 1fr 40px;gap:6px;align-items:center;font-size:12px;margin-top:4px}#sbx-modal .sbx-sstl i{display:block;height:7px;border-radius:4px;background:#facc15;min-width:2px}#sbx-modal .sbx-sstl em{font-style:normal;opacity:.8;text-align:right}</style>';
+    const css = '<style>#sbx-modal .sbx-ssg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin:10px 0}#sbx-modal .sbx-sso{all:unset;box-sizing:border-box;cursor:pointer;border:2px solid rgba(255,255,255,.15);border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.05)}#sbx-modal .sbx-sso.on{border-color:#facc15;background:rgba(250,204,21,.12)}#sbx-modal .sbx-sso b{display:block;color:inherit;font-size:13px;margin-bottom:5px}#sbx-modal .sbx-sso .sbx-sb.sbx-sbc{width:3.7em;font-size:12px;padding:1px 4px}#sbx-modal .sbx-sso .sbx-sb.sbx-sbc.sbx-sbn{width:2.9em}#sbx-modal .sbx-sso .sbx-ssx{display:flex;gap:4px;flex-wrap:nowrap;align-items:center;background:#fdf6e3;border-radius:8px;padding:5px 6px}#sbx-modal .sbx-sso small{display:block;opacity:.7;font-size:11px;margin-top:5px;line-height:1.3}</style>';
     const paint = () => {
-      const cur = sstyGet(), v2 = sstyLs(SSTY_VOTED);
-      return css + '<div class="muted">' + (trial ? "⭐ <b>Star Style Trial: " + days + " day" + (days === 1 ? "" : "s") + " left.</b> Try each look on your own pages, then vote for the Club Kit's new default. Your pick changes the stars on your club cards, the Master Team List, club pages and the League center right away." : "Pick how star ratings look in the kit.") + "</div>" +
-        '<div class="sbx-ssg">' + SSTY_SHOW().map(([k, nm, d]) => '<button type="button" class="sbx-sso' + (k === cur ? " on" : "") + '" data-ssp="' + k + '"><b>' + (k === cur ? "🔘 " : "⚪ ") + esc(nm) + '</b><span class="sbx-ssx">' + [88, 66, 42].map((x) => starBadge(x, Math.ceil(x / 10), "", k)).join("") + "</span><small>" + esc(d) + "</small></button>").join("") + "</div>" +
-        '<h4 style="margin:12px 0 0;font-size:15px">🎨 Colors</h4><div class="sbx-ssg">' + SCLR.map(([k, nm, d]) => { const ccur = sclrGet(), pst = cur === "simple" ? "dcc" : cur; return '<button type="button" class="sbx-sso' + (k === ccur ? " on" : "") + '" data-ssc="' + k + '"><b>' + (k === ccur ? "🔘 " : "⚪ ") + esc(nm) + '</b><span class="sbx-ssx">' + [88, 66, 42].map((x) => starBadge(x, Math.ceil(x / 10), "", pst, k)).join("") + "</span><small>" + esc(d) + "</small></button>"; }).join("") + "</div>" +
-        (cur === "simple" ? '<div class="muted">Colors show with every style but Simple (the examples use Decimal chips).</div>' : "") +
-        '<div class="muted">Your picks stay your settings' + (trial ? " after the trial" : "") + ". Change them any time in ⚙ → ⭐ Star style, or flip chips on and off by tapping any star badge.</div>" +
-        (trial ? '<div class="acts">' + (v2 ? '<span class="muted" style="margin-right:auto">✅ You voted for <b>' + esc(sstyName(v2.split("|")[0])) + (v2.split("|")[1] ? " · " + esc(sclrName(v2.split("|")[1])) : "") + "</b>. You can change your vote until the trial ends.</span>" : "") + '<button type="button" class="b" data-ssclose>Keep trying</button><button type="button" class="b go" data-ssvote>🗳 Cast my final vote: ' + esc(sstyName(cur)) + " · " + esc(sclrName(sclrGet())) + "</button></div>" : '<div class="acts"><button type="button" class="b go" data-ssclose>Done</button></div>') +
-        '<div class="msg" data-ssmsg></div><div data-sstally></div>';
+      const cur = sstyGet(), ccur = sclrGet(), eg = (k, c) => [88, 66, 42].map((x) => starBadge(x, Math.ceil(x / 10), "", k, c)).join("");
+      const card = (at, on1) => ([k, nm, d]) => '<button type="button" class="sbx-sso' + (k === on1 ? " on" : "") + '" data-' + at + '="' + k + '" aria-pressed="' + (k === on1) + '"><b>' + (k === on1 ? "🔘 " : "⚪ ") + esc(nm) + '</b><span class="sbx-ssx">' + (at === "ssp" ? eg(k) : eg(cur, k)) + "</span><small>" + esc(d) + "</small></button>";
+      return css + '<div class="muted">Pick how star ratings look in the kit.</div><div class="sbx-ssg">' + SSTY.map(card("ssp", cur)).join("") + "</div>" +
+        '<h4 style="margin:12px 0 0;font-size:15px">🎨 Colors</h4><div class="sbx-ssg">' + SCLR.map(card("ssc", ccur)).join("") + "</div>" +
+        '<div class="muted">Change these any time in ⚙ → ⭐ Star style, or turn chips on and off by tapping any star badge.</div><div class="acts"><button type="button" class="b go" data-ssclose>Done</button></div>';
     };
     const ov = sbxModal("⭐ Star style", paint(), true), box = ov.querySelector(".box"), x = box.querySelector(".x"), h = box.querySelector("h3");
     const wire = () => {
       box.querySelectorAll("[data-ssp]").forEach((b) => (b.onclick = () => { sstySet(b.dataset.ssp); redo(); }));
       box.querySelectorAll("[data-ssc]").forEach((b) => (b.onclick = () => { sclrSet(b.dataset.ssc); redo(); }));
       box.querySelectorAll("[data-ssclose]").forEach((b) => (b.onclick = () => ov.remove()));
-      const vb = box.querySelector("[data-ssvote]");
-      if (vb) vb.onclick = () => { const v = sstyGet(); vb.disabled = true; vb.textContent = "Sending…"; sstySend(v, true).then((d) => { if (d && d.ok) { sstyLs(SSTY_VOTED, v + "|" + sclrGet()); redo(); const m = box.querySelector("[data-ssmsg]"); if (m) m.textContent = "🗳 Thanks! Your vote for " + sstyName(v) + " · " + sclrName(sclrGet()) + " is in, and it stays your setting."; sstyTally(box.querySelector("[data-sstally]")); } else { vb.disabled = false; vb.textContent = "🗳 Try again"; const m = box.querySelector("[data-ssmsg]"); if (m) m.textContent = (d && d.error) || "Couldn't reach the vote box. Try again in a minute."; } }); };
-      if (sstyLs(SSTY_VOTED) && !box.querySelector("[data-sstally]").innerHTML) sstyTally(box.querySelector("[data-sstally]"));
     };
-    const redo = () => { const keep = box.querySelector("[data-sstally]")?.innerHTML || ""; box.innerHTML = ""; box.appendChild(x); box.appendChild(h); const d = document.createElement("div"); d.innerHTML = paint(); while (d.firstChild) box.appendChild(d.firstChild); const t = box.querySelector("[data-sstally]"); if (t) t.innerHTML = keep; wire(); };
+    const redo = () => { box.innerHTML = ""; box.appendChild(x); box.appendChild(h); const d = document.createElement("div"); d.innerHTML = paint(); while (d.firstChild) box.appendChild(d.firstChild); wire(); };
     wire();
     return ov;
-  }
-  // During the trial the picker pops up on SmallBall's main pages (not the trainer or a game) until the player casts
-  // a final vote (even for Simple): first visit, then again once a day (Slip, Dec 19). Opening it from ⚙ counts as seen.
-  function sstyPop() {
-    if (!sstyTrial() || sstyLs(SSTY_VOTED) || location.pathname !== "/" || /^#\/(login|new)\b/.test(location.hash)) return;
-    const seen = +sstyLs(SSTY_SEEN) || 0; if (seen && Date.now() - seen < 20 * 3600e3) return;
-    if (!sstyPop.t0) { sstyPop.t0 = Date.now(); return; }
-    if (Date.now() - sstyPop.t0 < 6000 || !popTurn("ssty")) return;
-    sstyLs(SSTY_SEEN, String(Date.now()));   // once a day, even if it's left alone
-    popLite({ k: "ssty", ms: 20000, art: '<span style="font-size:26px;line-height:1">⭐</span>', t: "Star Style Trial", s: "Try the new stars, then vote", b: "🗳 Try & vote", go: () => sstyPicker() });
   }
   // 🗳 Leagues and Games trial (Slip, Dec 21 2026: "a new trial or voting period"): both pages start off. From Dec 22 (Slip: "Push this now", moved up from Dec 26) to noon
   // Mountain on Jan 1 players can turn each one on, go back any time, and vote New or Old on each (bot /pagevote, one row per
@@ -15804,7 +15763,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
     popLite({ k: "pgt", ms: 20000, art: '<span style="font-size:26px;line-height:1">🗳</span>', t: "New Leagues & Games pages", s: "Try them, then vote", b: "Try & vote", go: () => pgtPicker() });
   }
   function sstyRow() {
-    return '<div class="s-row s-guard"><b style="min-width:140px">⭐ Star style</b><span style="display:inline-flex;gap:6px;align-items:center">' + starBadge(68, 7) + starBadge(62, 7) + "</span><span>" + esc(sstyName(sstyGet())) + " · 🎨 " + esc(sclrName(sclrGet())) + '</span><button type="button" class="s-btn" data-sstyopen>' + (sstyTrial() ? "🗳 Try & vote" : "Change") + "</button></div>";
+    return '<div class="s-row s-guard"><b style="min-width:140px">⭐ Star style</b><span style="display:inline-flex;gap:6px;align-items:center">' + starBadge(68, 7) + starBadge(62, 7) + "</span><span>" + esc(sstyName(sstyGet())) + " · 🎨 " + esc(sclrName(sclrGet())) + '</span><button type="button" class="s-btn" data-sstyopen>' + "Change" + "</button></div>";
   }
   function starTxt(team, tier) {
     const m = starRanks(), x = m && m[team];
@@ -26498,6 +26457,7 @@ html.sbx-t #sbx-my table.my-due thead{display:none}html.sbx-t #sbx-my table.my-d
   //   id · d: date · on: its switch in FEATURES ("fold" = the front page's own fold) or go: the settings part with its choices
   //   n: name (left out = the switch's own name) · x: one or two plain sentences · pc: 1 = computers and iPads only
   const KT_LOG = [
+    { id: "ssty", d: "Dec 26", n: "⭐ The stars are settled", x: "Simple decimal with chips won the vote. Pick Simple decimal or Simple, with or without chips, in ⚙ → ⭐ Star style." },
     { id: "cstory", d: "Dec 26", on: "cstory", x: "A team quote under a club's name and a small Our story button. Write yours from your own club's page." },
     { id: "wrapup", d: "Dec 26", n: "📈 New training report", x: "Finish training now shows who grew most, a chart of your club's gains and a card for every man." },
     { id: "kithome", d: "Dec 26", n: "🧰 Your kit has a home", x: "Setups, questions, recent changes and switches are together on this page. The ⚙ settings are still there too." },
@@ -30575,7 +30535,7 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
       safe(() => { for (const [k, ls] of [["wspeed", "sbx-wspd"], ["easyw", "sbx-easyw"], ["ezchips", "sbx-ezchips"], ["wlive", "sbx-wlive"], ["wspot", "sbx-wspot-on"], ["bigp", "sbx-bigp"], ["smooth", "sbx-smooth"], ["sprfx", "sbx-sprfx"], ["uniclash", "sbx-uniclash"]]) { const v = on(k) ? "1" : "0"; if (localStorage.getItem(ls) !== v) localStorage.setItem(ls, v); } });
       safe(fitStage); safe(trnLook); safe(trnZoom); safe(mountStpp);
       if (on("dash")) safe(mountDash);
-      safe(mountUniw); safe(mountStarLvl); safe(sstyPop); safe(pgtPop); safe(grumpyAd); safe(popDeco);   // 😤 the one pop-up about pop-ups + 🔕 on every pop-up
+      safe(mountUniw); safe(mountStarLvl); safe(pgtPop); safe(grumpyAd); safe(popDeco);   // 😤 the one pop-up about pop-ups + 🔕 on every pop-up
       if (on("srank")) { safe(mountStarFact); safe(fillStarRanks); if (location.hash === "#/season") safe(starJump); }
       if (on("logos")) safe(decorate);
       if (on("logoshare")) safe(decorateLinks);
