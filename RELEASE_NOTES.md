@@ -8,7 +8,7 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.390.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.56 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.57 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.72 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
