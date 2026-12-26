@@ -1,5 +1,5 @@
 {
- "updated": 1798249925916,
+ "updated": 1798249942228,
  "list": [
   {
    "slug": "sbtc-slow-pitch-minor-league-5",
@@ -50,6 +50,24 @@
    "signupClose": 1798250100000,
    "start": 1798250400000,
    "clubs": 4,
+   "status": "signups",
+   "finished": 0,
+   "champ": null,
+   "runner": null
+  },
+  {
+   "slug": "christmas-night-live-tournament",
+   "name": "Christmas Night Live Tournament",
+   "url": "https://script.google.com/a/turf2050.com/macros/s/AKfycbwiJfMDDm6BZwworhGwABcVO4FFGee67GwYftL58AwW4Ufb101LJyrhLiT8bioE8Ym-jw/exec",
+   "form": "https://docs.google.com/forms/d/e/1FAIpQLSf1aN_Gq-OotEd1viZndvbu2ncnFTaDrfiKGIjKt9zAthOEoQ/viewform",
+   "prizes": "SUPER ROOKIE",
+   "fmt": "single",
+   "kinds": "BigLeague",
+   "stars": "Any club",
+   "wave": 35,
+   "signupClose": 1798250100000,
+   "start": 1798250400000,
+   "clubs": 5,
    "status": "signups",
    "finished": 0,
    "champ": null,
