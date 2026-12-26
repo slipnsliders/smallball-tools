@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- **smallball.club front page: less sky.** The picture at the top is shorter, so the headline, the scoreboard and the field fit on one screen. The headline fits on one line on computers and the Live now board is tighter.
 - 🎬 **The new SBSN film on the website's front page** (smallball.club): the ballpark takes turns with Twelve Minutes, the story of who sank the HMS Dauntless, with a button to watch it on YouTube. Dots switch between them and ❚❚ stops the turning.
 - 🏟 **A ballpark on the website's front page** (smallball.club): daylight by day and stadium lights by night, by your own clock. The outfield scoreboard is the Live now board: the Hill, the Lockout League, tournaments, SBSN and today's top bat.
 - ✏️ **Edit mine** in the Skin Gallery: the browser that shared a skin can rename it, fix the maker name or swap in a new picture, without deleting it. Mods get 🛠 **Manage player skins** in the Gallery's mod mode: every player-made skin (hidden ones too) by maker, with 🙈 Hide / 👁 Unhide, ✏️ Edit, 🖼 Replace picture and 🗑 Delete, plus Hide all / Delete all for one maker.

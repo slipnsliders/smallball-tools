@@ -63,7 +63,7 @@
 .ds-pic{position:absolute;inset:0;z-index:-1;overflow:hidden}
 .ds.on .ds-pic{background:url(assets/home/dauntless-storm-wide.webp) 50% 60%/cover no-repeat}
 .ds-pic::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,6,14,.7),rgba(3,6,14,.08) 46%,rgba(3,6,14,.25) 68%,#0e1b33)}
-.ds-ship{position:absolute;left:50%;top:39%;height:41%;width:min(600px,96%);transform:translateX(-50%);overflow:hidden;-webkit-mask:linear-gradient(180deg,#000 88%,transparent);mask:linear-gradient(180deg,#000 88%,transparent)}
+.ds-ship{position:absolute;left:50%;top:48%;height:38%;width:min(600px,96%);transform:translateX(-50%);overflow:hidden;-webkit-mask:linear-gradient(180deg,#000 88%,transparent);mask:linear-gradient(180deg,#000 88%,transparent)}
 .ds-ship img{position:absolute;left:8%;top:9%;width:84%;transform:rotate(-13deg);transform-origin:50% 75%;filter:brightness(.72) saturate(.85);animation:ds-roll 7s ease-in-out infinite alternate}
 @keyframes ds-roll{from{transform:translateY(0) rotate(-13deg)}to{transform:translateY(14px) rotate(-9deg)}}
 .ds-rain{position:absolute;inset:-160px 0 0;opacity:.3;background:repeating-linear-gradient(101deg,transparent 0 83px,#aab5cd 83px 84px,transparent 84px 131px);-webkit-mask:repeating-linear-gradient(180deg,#000 0 34px,transparent 34px 160px);mask:repeating-linear-gradient(180deg,#000 0 34px,transparent 34px 160px);animation:ds-rain .7s linear infinite}
@@ -78,11 +78,15 @@
 .nb-c button{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;background:none;color:#f4ebd9;font:800 13px/1 Barlow,sans-serif;cursor:pointer}
 .nb-c i{width:13px;height:13px;border:2px solid #f4ebd9;border-radius:50%;background:rgba(9,18,36,.6);box-shadow:0 1px 4px rgba(0,0,0,.6)}.nb-c [aria-current=true] i{background:#f2b705;border-color:#f2b705}
 #nb-p span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(9,18,36,.8)}
-@media(max-width:640px){.ds{padding:26px 14px 70px}.ds.on .ds-pic{background-image:url(assets/home/dauntless-storm-phone.webp)}.ds-ship{top:49%;height:33%}.ds-ship img{left:2%;top:7%;width:96%}.ds .k{font-size:15px;letter-spacing:.14em}.ds .t{font-size:min(27vw,112px)}.ds-go{padding:17px 24px}}
+@media(max-width:640px){.ds{padding:26px 14px 70px}.ds.on .ds-pic{background-image:url(assets/home/dauntless-storm-phone.webp)}.ds-ship{top:54%;height:32%}.ds-ship img{left:2%;top:7%;width:96%}.ds .k{font-size:15px;letter-spacing:.14em}.ds .t{font-size:min(27vw,112px)}.ds-go{padding:17px 24px}}
 @media(prefers-reduced-motion:reduce){.ds,.nb.film .ds{transition:none}.ds *{animation:none!important}}
 .hero-t{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px clamp(24px,4.5vw,64px)}.hero-t p{margin:0}
 @media(max-width:820px){.hero-t{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:640px){.nb{--s:.82;--up:250px;padding:20px 12px 78px}.nb .wel{font-size:15px}.nb-f{margin-top:52px}}
+/* Less sky (Benton, Dec 26: "just a little too tall"): a tighter board, and one-line headline on computers */
+.nb .ln{padding:8px 14px 4px}.nb .ln-top{padding-bottom:7px}.nb .ln-r{padding:4px 2px}.nb .ln-r b{line-height:1.12}.nb .ln-r small{line-height:1.25}
+@media(min-width:641px){.nb{padding-top:16px}.nb .wel{margin-bottom:4px}.nb .row{margin-top:12px}.nb-f{margin-top:18px}}
+@media(min-width:1100px){.nb h1{font-size:clamp(38px,3.3vw,48px)}.nb h1 span{display:inline}}
+@media(max-width:640px){.nb{--s:.82;--up:204px;padding:20px 12px 78px}.nb .wel{font-size:15px}.nb-f{margin-top:52px}}
 </style>
 <script src="assets/sbsn-live.js?v=5" defer></script><link rel="stylesheet" href="assets/one-style.css?v=1">
 <script src="assets/party-live.js?v=4" defer></script>
