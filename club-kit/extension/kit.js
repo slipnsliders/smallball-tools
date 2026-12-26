@@ -62,7 +62,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.388.0";   // filled in by the build
+  const KIT_VERSION = "1.388.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4216,6 +4216,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.388.1", d: "Dec 25", k: "fix", items: ["⏩ <b>Every speed button does its job again.</b> Watching a live game from the start, the speeds locked at 1× once the game finished airing. Now they keep going.", "🐢 <b>8× is really 8×</b> on slower computers too, where 4×, 5× and 8× all looked the same.", "🔴 At the live moment there is nothing to speed up, and the kit now says so under the game. (That note used to land off the screen.)", "⚾ Pick a faster speed on a finished game and it starts right away, without the 10-second first pitch wait."], mob: ["⏩ <b>Every speed button does its job again.</b> Watching a live game from the start, the speeds locked at 1× once the game finished airing. Now they keep going.", "🔴 At the live moment there is nothing to speed up, and the kit now says so under the game. The lit button is always the speed you are getting.", "⚾ Pick a faster speed on a finished game and it starts right away, without the 10-second first pitch wait."] },
     { v: "1.388.0", d: "Dec 24", k: "big", t: "🔒 LOCK SKILL AT", mob: [], items: ["🔒 <b>Lock skill at:</b> in the Deluxe Trainer, every skill on the man card in the side bar has a 🔒 next to its balls. Tap it and pick a level (80, 85, 90, 95, 99, 100, or ±1). When he gets there, his balls for that skill go to his next skill with balls (➡️ Next skill), or he walks to rest (😴 Rest). Each man keeps his own locks, and you can change them mid-training. A lock he has reached turns red."] },
     { v: "1.387.1", d: "Dec 24", k: "small", items: ["🌙 <b>Last night’s SmallBall Tonight.</b> When the newest full show is on YouTube, it’s in the Community menu for three days."] },
     { v: "1.387.0", d: "Dec 24", k: "big", items: ["🧩 <b>The Lineup Builder is back the way it was.</b> The lineup card walk-through is gone. Lineups you set with it stay as they are.", "⭐ <b>It opens on your own preset.</b> Move the sliders to how you want your teams to play. The ready-made presets are general styles to pick from, the same for every team.", "📌 <b>Use this for all my teams:</b> check your teams, press once, and every lineup is set with your preset and saved in SmallBall. ↩ Undo puts them back.", "🧢 When training moves men out of a lineup you saved, one press puts them back."] },
@@ -11322,7 +11323,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   function wingClick(e) {
     const wv = e.target.closest("[data-wvol]"); if (wv && wv.tagName !== "INPUT") { e.preventDefault(); document.dispatchEvent(new CustomEvent("sbx-radio-vol", { detail: wv.dataset.wvol })); return; }
     const d = e.target.closest("[data-href]"); if (d) { e.preventDefault(); e.stopPropagation(); window.open(d.dataset.href, "_blank", "noopener"); return; }
-    const wlv = e.target.closest("[data-wlive]"); if (wlv) { e.preventDefault(); [...document.querySelectorAll(".stage-wrap .sbws-live")].find((x) => x.offsetWidth)?.click(); return; }
+    const wlv = e.target.closest("[data-wlive]"); if (wlv) { e.preventDefault(); [...document.querySelectorAll("#stage-ctl .sbws-live")].find((x) => x.offsetWidth)?.click(); return; }
     const wq = e.target.closest("[data-wspeed]"); if (wq) { e.preventDefault(); [...document.querySelectorAll("#stage-ctl [data-speed]")].find((x) => x.offsetWidth && x.dataset.speed === wq.dataset.wspeed)?.click(); setTimeout(() => { if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } }, 300); return; }
     const wz = e.target.closest("[data-wsize]"); if (wz) { e.preventDefault(); [...document.querySelectorAll("#stage-ctl [data-size]")].find((x) => x.offsetWidth && x.dataset.size === wz.dataset.wsize)?.click(); setTimeout(() => { if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } }, 300); return; }
     const wvo = e.target.closest("[data-wview]"); if (wvo) { e.preventDefault(); wviewOpen(document.querySelector("#sbx-wbar .wb-vw") || wvo); return; }
@@ -11927,7 +11928,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   function wingSize() {
     const sz = [...document.querySelectorAll("#stage-ctl [data-size]")].filter((x) => x.offsetWidth);
     const sp = [...document.querySelectorAll("#stage-ctl [data-speed]")].filter((x) => x.offsetWidth);
-    const spd = sp.length ? `<div class="wsz" title="Replay speed">${sp.map((x) => `<button type="button" data-wspeed="${esc(x.dataset.speed)}" class="${x.getAttribute("aria-pressed") === "true" ? "on" : ""}" title="Replay speed ${esc(x.textContent.trim())}">${esc(x.textContent.trim())}</button>`).join("")}${[...document.querySelectorAll(".stage-wrap .sbws-live")].some((x) => x.offsetWidth) ? '<button type="button" data-wlive="1" title="Jump to where the live game is now">⏩ Live</button>' : ""}</div>` : "";
+    const spd = sp.length ? `<div class="wsz" title="Replay speed">${sp.map((x) => `<button type="button" data-wspeed="${esc(x.dataset.speed)}" class="${x.getAttribute("aria-pressed") === "true" ? "on" : ""}" title="Replay speed ${esc(x.textContent.trim())}">${esc(x.textContent.trim())}</button>`).join("")}${[...document.querySelectorAll("#stage-ctl .sbws-live")].some((x) => x.offsetWidth) ? '<button type="button" data-wlive="1" title="Jump to where the live game is now">⏩ Live</button>' : ""}</div>` : "";
     const mu = MUTE_OK ? `<div class="wsz wmute" title="Game sound">${muteBtn("")}</div>` : "";
     const cw = clipWing();
     if (!sz.length) return spd + cw + mu;
