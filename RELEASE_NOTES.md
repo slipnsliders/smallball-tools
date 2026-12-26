@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📺 **SBSN card shelf**: a page at smallball.club/claim where owners will claim cards SBSN rips on the air. It's empty until the first Rip Break.
 - 📬 **Prizes go out faster**: the Prize Vault's payout manager now has one "Ready to send" list, with each ticket, club name and number (staff page).
 - 🔓 **Tournament Central 4.60: sign-ups can reopen for a few minutes after the draw**, as long as no game has started. Everyone already in stays in, and the bracket is drawn again when they close. Start over now leaves a finished tournament alone.
 - 📺 Collector Cards: the cards side of SBSN On Air packs for the Rip Break is ready but switched off until the screen is done. Each card will carry the day it aired and its own On Air number.
