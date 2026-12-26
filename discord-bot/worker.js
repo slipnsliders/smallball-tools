@@ -170,6 +170,7 @@ export default {
     if (url.pathname === '/prize') return prizeRoute(req, env, ctx);   // 🎁 the prize link a winner gets (smallball.club/prize/#code): send it to a club, or keep it in the Vault
     if (url.pathname === '/cards/xlink') return cardsXlinkRoute(req, env);   // 🎄 Slip's Christmas Day Santa links
     if (url.pathname === '/cards/fix') return cardsFixRoute(req, env);   // ✏️ Collector Cards: request a change or correction to an owner card (list with the admin key)
+    if (url.pathname === '/story') return storyRoute(req, env);   // 📖 Our story: a club's quote and story on its team page (Club Kit), approved by a mod in Discord
     if (url.pathname === '/history') return historyRoute(req, env);   // 🧬 Team History: owners confirm, fix and add stories (review with the admin key)
     if (url.pathname === '/timeline' || url.pathname.indexOf('/timeline/') === 0) return timelineRoute(req, env, ctx, url);   // 🧵 the Unofficial Timeline: what people send in, sorted by Claude, checked by Slip and super users
     if (url.pathname === '/realstats/miss') return rsMissRoute(req, env);   // 🔎 Real Stats searches that found nothing (results with the admin key)   // 📋 Hold the Hill player feedback form (website; results with the admin key)
@@ -203,6 +204,7 @@ export default {
       const id = i.data.custom_id;
       if (id.indexOf('logo_') === 0) return logoButton(i, env, id);   // 🖼 shared logo approvals
       if (id.indexOf('cc_') === 0) return cardButton(i, env, ctx, id, base);
+      if (id.indexOf('story_') === 0) return storyButton(i, env, id, base);   // 📖 Our story: Approve / Reject / Take it down
       if (id.indexOf('mlb_') === 0) return mlbButton(i, env, id, base);   // ⚾🃏 team motto Approve / Reject   // 🃏 club cards: look, words, and the mods' Approve / Reject / Block
       if (id.indexOf('skin_') === 0) return skinButton(i, env, id);   // 🏟 community skin Feature / Remove
       if (id.indexOf('clan_') === 0) return clanButton(i, env, id);   // 🛡️ clan applications
@@ -3553,6 +3555,93 @@ async function historyRoute(req, env) {
   await kv.put('hist:pub', JSON.stringify(pub));
   if (o.do === 'drop') await kv.delete('hist:n:' + id); else await kv.put('hist:n:' + id, JSON.stringify(r));
   return out({ ok: true });
+}
+// 📖 Our story (Benton, Dec 26: "Team quote and context about the name or who they are as a club"; "Quote can be under name", "Small our
+// story button"). An owner writes a quote, where the name comes from and who the club is, in the Club Kit on their own team page. Words go
+// through ccCheck, then a mod's Approve in CARD_CHANNEL (like battle cries). Nothing shows before that; a change keeps the old words up.
+// The club must be on the account's public SmallBall owner page, but nothing proves who is typing, so a person always approves.
+// KV story:<club> = { live, pend, past: [], th } · live/pend = { q, nm, we, by, k, at } · k = SmallBall account that wrote it (the kit hides
+// a story once the club has another owner; smallball.club/history/ keeps it) · th = hash of the writing browser's token, never public.
+//   GET  /story?id=1789                      { live, past }
+//   POST { do: 'send', club, k, tok, q, nm, we } · { do: 'mine', club, tok } · { do: 'drop', club, tok } · { do: 'flag', club, why }
+const STORY_MAX = { q: 60, nm: 400, we: 300 }, STORY_LB = { q: 'Team quote', nm: 'Where the name comes from', we: 'Who we are' };
+const storyKey = (c) => 'story:' + c, storyPub = (x) => (x ? { q: x.q || '', nm: x.nm || '', we: x.we || '', by: x.by || '', k: String(x.k || ''), at: x.at || 0 } : null);
+async function storyHash(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('story|' + t)); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 24); }
+async function storyPost(env, club, title, text, color, buttons) {
+  const ch = env.CARD_CHANNEL || env.LOGO_CHANNEL; if (!ch || !env.BOT_TOKEN) return false;
+  const r = await fetch(`${API}/channels/${ch}/messages`, { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN }, body: JSON.stringify({
+    embeds: [{ title: title.slice(0, 250), url: 'https://play.smallball.com/#/team/' + club, color, description: text.slice(0, 3500) }],
+    components: [{ type: 1, components: buttons.map(([style, label, custom_id]) => ({ type: 2, style, label, custom_id })) }], allowed_mentions: { parse: [] } }) }).catch(() => null);
+  return !!(r && r.ok);
+}
+const storyText = (x) => Object.keys(STORY_LB).filter((f) => x && x[f]).map((f) => '**' + STORY_LB[f] + ':** ' + (f === 'q' ? '“' + x[f] + '”' : x[f])).join('\n\n');
+async function storyRoute(req, env) {
+  const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({ ...LOGO_CORS, 'content-type': 'application/json' }, extra || {}) });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  const kv = clanKV(env); if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
+  const read = async (c) => { try { return JSON.parse((await kv.get(storyKey(c))) || 'null') || {}; } catch (e) { return {}; } };
+  if (req.method === 'GET') {
+    const id = String(new URL(req.url).searchParams.get('id') || '').replace(/\D/g, '').slice(0, 9); if (!id) return out({ error: 'Which club?' }, 400);
+    const r = await read(id); return out({ ok: true, live: storyPub(r.live), past: (r.past || []).map(storyPub) }, 200, { 'cache-control': 'public, max-age=60' });
+  }
+  if (req.method !== 'POST') return out({ error: 'GET or POST only.' }, 405);
+  const o = await req.json().catch(() => ({})) || {}, club = String(o.club || '').replace(/\D/g, '').slice(0, 9), tok = String(o.tok || '').slice(0, 80);
+  if (!club) return out({ error: 'Which club?' }, 400);
+  const r = await read(club), th = tok.length >= 16 ? await storyHash(tok) : '', same = !!th && r.th === th;
+  if (o.do === 'mine') return out({ ok: true, live: storyPub(r.live), pend: r.pend && r.pend.th === th ? storyPub(r.pend) : null, no: r.no && r.no.th === th ? storyPub(r.no) : null });
+  if (o.do === 'send') {
+    if (!th) return out({ error: 'Reload the page and try again.' }, 400);
+    const v = {}, bad = [];
+    for (const f of Object.keys(STORY_MAX)) { const c = ccCheck(String(o[f] || '').replace(/[–—]/g, '-'), STORY_MAX[f]); if (c.why) bad.push(STORY_LB[f] + ': ' + c.why + '.'); else v[f] = c.t; }
+    if (bad.length) return out({ error: bad.join(' ') }, 400);
+    if (!v.q && !v.nm && !v.we) return out({ error: 'Write at least one of the three first.' }, 400);
+    if (!(await clanLimit(env, req, 'story', 12))) return out({ error: 'That\'s a lot of changes for one hour. Try again later.' }, 429);
+    const k = String(o.k || '').replace(/\D/g, '').slice(0, 9); let d = null;
+    try { const x = await fetch('https://play.smallball.com/owners/' + k, { headers: { accept: 'application/json', 'user-agent': 'SmallBall-Tools our story' }, signal: AbortSignal.timeout(12000) }); if (x.ok) d = await x.json(); } catch (e) { }
+    if (!d) return out({ error: 'SmallBall didn\'t answer. Try again in a minute.' }, 502);
+    if (String(d.account_id) !== k || !(d.clubs || []).some((c) => String(c.team_id) === club)) return out({ error: 'SmallBall doesn\'t list this club on your account.' }, 403);
+    if (await kv.get('story:block:' + k)) return out({ error: 'The mods turned off stories for this account.' }, 403);
+    const nick = String(d.nick || ''), by = /\S@\S+\.\S/.test(nick) ? '' : histName(nick.replace(/[<>\u0000-\u001f]/g, ' ').trim().slice(0, 40)), at = Date.now(), c = (d.clubs || []).find((x) => String(x.team_id) === club);
+    if (r.live && r.live.k === k && ['q', 'nm', 'we'].every((f) => (r.live[f] || '') === (v[f] || ''))) return out({ error: 'Nothing changed yet.' }, 400);
+    r.pend = Object.assign({}, v, { by, k, at, th }); delete r.no; await kv.put(storyKey(club), JSON.stringify(r));
+    const warn = r.live && r.live.k === k && r.th && r.th !== th ? '\n\n⚠️ Sent from a different browser than the story that is up now.' : '';
+    const ok = await storyPost(env, club, '📖 ' + (r.live && r.live.k === k ? 'Changed' : 'New') + ' club story: ' + String(c.name || '').slice(0, 60) + ' · ' + club, (by ? 'From ' + by.replace(/([*_`~|\\])/g, '\\$1') + '\n\n' : '') + storyText(v) + warn + '\n\nPassed the automatic check. Nothing new shows until you approve it.', 0xf2b705,
+      [[3, 'Approve', 'story_ok:' + club + ':' + at], [4, 'Reject', 'story_no:' + club + ':' + at], [2, 'Block their stories', 'story_block:' + club + ':' + k]]);
+    if (!ok) { delete r.pend; await kv.put(storyKey(club), JSON.stringify(r)); return out({ error: 'Stories can\'t be checked right now, so nothing was sent. Try later.' }, 503); }
+    return out({ ok: true, pend: storyPub(r.pend) });
+  }
+  if (o.do === 'drop' && same) { delete r.live; delete r.pend; delete r.no; await kv.put(storyKey(club), JSON.stringify(r)); return out({ ok: true, gone: 1 }); }
+  if (o.do === 'drop' || o.do === 'flag') {   // a flag, or an owner on another device: a mod looks
+    if (!r.live) return out({ error: 'There is no story up for this club.' }, 404);
+    if (!(await clanLimit(env, req, 'storyflag', 4))) return out({ error: 'That\'s a lot for one hour. Try again later.' }, 429);
+    const ok = await storyPost(env, club, (o.do === 'drop' ? '📖 Someone using this club asks to take its story down' : '🚩 A player flagged a club story') + ' · ' + club, storyText(r.live), 0xc8102e, [[4, 'Take it down', 'story_down:' + club + ':' + r.live.at]]);
+    return ok ? out({ ok: true, asked: 1 }) : out({ error: 'Couldn\'t reach the mods right now. Try later.' }, 503);
+  }
+  return out({ error: 'Unknown step.' }, 400);
+}
+async function storyButton(i, env, id, base) {
+  const say = (t) => json({ type: 4, data: { flags: EPHEMERAL, content: t } }); let perms = 0n; try { perms = BigInt((i.member && i.member.permissions) || '0'); } catch (e) { perms = 0n; }
+  if (!(perms & LOGO_MOD_BITS)) return say('Only mods can do that.');
+  const m = /^story_(ok|no|down|block|unblock):(\d+):(\d+)$/.exec(id), kv = clanKV(env); if (!m || !kv) return say('That button is out of date.');
+  const who = base.user.global_name || base.user.username || 'a mod', e = ((i.message && i.message.embeds) || [])[0] || {}, key = storyKey(m[2]);
+  const done = (line, color, b) => json({ type: 7, data: { embeds: [{ title: e.title, url: e.url, description: e.description, color, footer: { text: line } }], components: b ? [{ type: 1, components: b.map(([style, label, custom_id]) => ({ type: 2, style, label, custom_id })) }] : [] } });
+  let r = {}; try { r = JSON.parse((await kv.get(key)) || 'null') || {}; } catch (x) { r = {}; }
+  const save = () => kv.put(key, JSON.stringify(r));
+  if (m[1] === 'unblock') { await kv.delete('story:block:' + m[3]); return done('✅ Unblocked by ' + who + '. They can send stories again.', 0x64748b); }
+  if (m[1] === 'block') {
+    await kv.put('story:block:' + m[3], '1'); if (r.pend && r.pend.k === m[3]) delete r.pend; if (r.live && r.live.k === m[3]) delete r.live; await save();
+    return done('🚫 Blocked by ' + who + '. This club\'s story is down and the account can\'t send more.', 0xc8102e, [[2, 'Unblock', 'story_unblock:' + m[2] + ':' + m[3]]]);
+  }
+  if (m[1] === 'down') {
+    if (!r.live || String(r.live.at) !== m[3]) return done('Out of date: this story was changed or taken down since.', 0x64748b);
+    delete r.live; await save(); return done('✖️ Taken down by ' + who + '.', 0x64748b);
+  }
+  if (!r.pend || String(r.pend.at) !== m[3]) return done('Out of date: they sent something newer, or took it back.', 0x64748b);
+  const p = r.pend; delete r.pend;
+  if (m[1] === 'no') { r.no = p; await save(); return done('✖️ Rejected by ' + who + '. The old story, if any, stays.', 0x64748b); }
+  if (r.live && r.live.k !== p.k) r.past = [r.live].concat(r.past || []).slice(0, 5);   // the club has a new owner: the old story stays on Team History
+  r.th = p.th; r.live = storyPub(p); await save();
+  return done('✅ Approved by ' + who + '. It shows on the club\'s page now.', 0x16a34a, [[4, 'Take it down', 'story_down:' + m[2] + ':' + p.at]]);
 }
 // 🧵 The Unofficial Timeline of SmallBall (smallball.club/lore/; Slip, Dec 24: "Let people put ANYTHING on master timeline that
 // will give context. Being to take in files and sort what they are and build the PAGE", "I approve and we can have super users
