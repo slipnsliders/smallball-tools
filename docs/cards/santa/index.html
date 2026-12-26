@@ -43,7 +43,7 @@ h1{font:400 30px/1.15 "Bungee",sans-serif;color:#ffe066;margin:16px 0 6px}
   <p class="sx-fine">You don't need the Club Kit or an account: just your SmallBall club number. Slip sends the ticket by hand from the SmallBall.club Prize Vault, so it can take a little while. <a href="../">SmallBall.club Collector Cards</a></p>
 </div>
 <script type="module">
-import { esc, cardHtml } from "../card-view.mjs?v=17";
+import { esc, cardHtml } from "../card-view.mjs?v=18";
 const API = "https://smallball-bot.bamafan425.workers.dev/cards/xlink", T = location.hash.replace(/^#/, "").replace(/[^A-Za-z0-9_-]/g, "");
 const $ = (s) => document.querySelector(s);
 const post = (b) => fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ t: T }, b)) }).then((r) => r.json()).catch(() => ({ error: "No answer. Check your connection and try again." }));

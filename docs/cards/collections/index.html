@@ -65,10 +65,10 @@ footer{color:#a99de0;font-size:14px;padding:20px 0 40px;max-width:80ch}
 <main class="wrap" id="main"><p>Counting your cards…</p></main>
 <div id="toast" role="status" hidden></div>
 <script type="module">
-import { esc, cardHtml, smoothIn, RANK, PRETTY, VARS } from "../card-view.mjs?v=17";
+import { esc, cardHtml, smoothIn, RANK, PRETTY, VARS } from "../card-view.mjs?v=18";
 import { moves, withTrades } from "../trades.mjs?v=4";
 import { build, top, follow, goalClubs, clubsIndex } from "../collect.mjs?v=2";
-import { openWant, fromSet, wants, syncWants, wantBtn } from "../want.mjs?v=5";
+import { openWant, fromSet, wants, syncWants, wantBtn } from "../want.mjs?v=6";
 import { openCard } from "../card-page.mjs?v=9";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], main = $("#main");
 const API = "https://smallball-bot.bamafan425.workers.dev", KEY = "sbx-alerts-me", OFF = "Couldn't reach SmallBall.club. Try again in a minute.";

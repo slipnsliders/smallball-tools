@@ -6,7 +6,7 @@
 // Who has it comes from the trading relay (GET /trade?club=), so binders that only take asks for cards they put up stay out of it.
 // Wanted cards are kept on this device (localStorage sbx-card-wants) and, once you're signed in, in your binder too (bot do:'track'), so
 // they follow you to any device. They are looked up again when a card page opens.
-import { esc, cardHtml, smoothIn, PAR, PRETTY } from "./card-view.mjs?v=17";
+import { esc, cardHtml, smoothIn, PAR, PRETTY } from "./card-view.mjs?v=18";
 import { RELAY, tradeId, whoHas } from "./trades.mjs?v=4";
 
 const HOME = "https://smallball.club/cards/", KEY = "sbx-card-wants", MAX = 30;
@@ -30,6 +30,7 @@ export function ways(m, now, sets) {
   const add = (h, x, u, b) => L.push([h, x, u, b]);
   const wk = (x) => { if (!xmas) add("🗓 Weekly pack", x + " Free, one a week.", rip, "Go to my packs"); }, day = xmas ? "One pack a day." : "One pack a week.";   // the weekly packs start as the Christmas Edition ends (bot: wkPack)
   if (/HOLO$|-G$/.test(no) || m.par === "one" || m.par === "glizzy") return { L, only: true };
+  if (m.air) return { L, note: "This one came in an SBSN On Air pack, stamped with the day it aired, so there is only one like it. A trade is the way." };
   if (m.kind === "bat") { if (xmas) add("🎄 Christmas pack", `It sometimes turns up in ${club}'s Christmas packs, through New Year's Day.`, rip, "Go to my packs"); return { L, gone: !xmas }; }
   if (special(m)) {
     const S = (id) => ((sets || []).find((x) => x.id === id) || { cards: [] }).cards, k = no.slice(0, 2), c = (sets || []).flatMap((x) => x.cards).find((x) => x.no === no) || {}, tags = [c.tag || m.tag || ""].concat(c.tags || []).join(" ");

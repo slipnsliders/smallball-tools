@@ -204,7 +204,7 @@ function zz(c,set){
  return `<div class="zz${set==='champs'?' glow':''}"><i class="lt a"></i><i class="lt b"></i><img class="man l" src="${SPR}${pose}.png"${huOf(c.club)} alt="">${lg}<span class="ball" style="left:${44+hsh(c.no+'b')%8}%;top:${10+hsh(c.no+'t')%14}%"></span></div>`;
 }
 // smooth the men the same way as on the cards themselves (shrink the 4× sprite, Scale2x, drop the ground shadow, club colours)
-let SMOOTH=null; import('./card-view.mjs?v=17').then((m)=>{SMOOTH=m.smooth;smoothMen();}).catch(()=>{});
+let SMOOTH=null; import('./card-view.mjs?v=18').then((m)=>{SMOOTH=m.smooth;smoothMen();}).catch(()=>{});
 function smoothMen(){ if(!SMOOTH) return; document.querySelectorAll('.zz img.man:not([data-ok])').forEach((im)=>{ im.dataset.ok=1; SMOOTH(im.getAttribute('src'), im.dataset.hu||undefined).then((u)=>{ if(im.isConnected) im.src=u; }); }); }
 function em(c,set){
  if(c.img) return '';
@@ -216,7 +216,7 @@ function em(c,set){
 function card(c,set){const x=cardIn(c,set);return `<div class="ckw">${c.game?`<a class="ccl" href="../realstats/#/g/${encodeURIComponent(c.game)}" title="Open the box score">${x}</a>`:x}${WANT?WANT.wantBtn(WANT.fromSet(c,D.sets.find(s=>s.id===set)),'cwt-mini'):''}</div>`;}
 // 🏆 what you've collected (the front door's sign-in tells us: door.mjs sends the binder's card numbers), shown as ✓ Got it + "You have X of N" on the Legends set
 let HAVE=null; addEventListener('sbx-have',(e)=>{HAVE=new Set(e.detail||[]);if(D)draw();});
-let WANT=null; import('./want.mjs?v=5').then((m)=>{WANT=m;if(D)draw();}).catch(()=>{});
+let WANT=null; import('./want.mjs?v=6').then((m)=>{WANT=m;if(D)draw();}).catch(()=>{});
 let CP=null; import('./card-page.mjs?v=9').then((m)=>{CP=m;}).catch(()=>{});   // 🃏 tap a card: everything about it
 document.addEventListener('click',e=>{const x=e.target.closest('.ckw .cc');if(!x||!CP||!WANT||e.target.closest('button'))return;e.preventDefault();const s=D.sets.find(y=>y.id===cur),c=s.cards.find(y=>y.no===x.querySelector('.no').textContent);if(c)CP.openCard(WANT.fromSet(c,s));});   // 🙌 "I want this one" under every card
 function cardIn(c,set){
