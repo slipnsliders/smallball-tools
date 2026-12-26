@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.401.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.401.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.401.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.401.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.402.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.402.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.402.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.402.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.59 |
@@ -31,6 +31,13 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎛 **Control room** (Slip's own page, admin key): one sorted to-do list of prizes to send, decisions and people waiting, trends and a panel per system, with the payout manager and other admin pages opening inside it.
 - 🔔 **SB Alerts shows your day at a glance**: Due Up lists the next games in each group with the time left and ▶ Play, no tap needed. The red numbers now count games to start now, and add up to Due Up. On iPhone, the top no longer hides under the clock and the gap under Open SmallBall is closed.
 - 📲 **Lockout League and CFB Playoff alerts on your phone** (Tournament Central 4.57): tick 📲 beside each one in SB Alerts → 🔔 Alerts. The league sends the day's games at 10 AM Eastern, a last call when your club hasn't played, finals and series results. The CFB Playoff sends one when your game's window opens. Email, phone or both.
+
+## December 26, 2026 (Club Kit 1.402.0: Challenges and Achievements)
+- 🌍 **Around the World.** Can one club beat a team from every country? Your club's world map shows where it has won, where it hasn't, and which clubs play from each country. SmallBall has counted since your very first game, so there is nothing to log. Beat a club no more than one star below yours and the stamp turns gold (counted since December 4).
+- 🏁 **Tour board.** Every club on the tour, ranked by countries. Tap one to see its map. The same board is on smallball.club/challenges/.
+- 🏅 **SmallBall's own achievements in one place,** with the six your club is closest to on top, and a tab for each player's achievements and medals.
+- 🎯 **A few extra goals from the Club Kit:** A to Z, Star ladder, Meet the neighbors, and eight for one great win.
+- Find it in the Leagues menu and SmallBall.club ▾ (phones: ☰ MENU), or the purple door on the 2005 Leagues page. Computer, phone and iPad.
 
 ## December 26, 2026 (Club Kit 1.401.0: ProLeague games, straight to your game)
 - ⭐ **▶ Play as opens your game, not a list.** From Pro League HQ, your team page, My SmallBall → Due up and the ⚡ bar on the Games page, you land on one card at the top of the Games page: your club, the opponent and Play. Your press opens SmallBall's Official Game box for that game.
