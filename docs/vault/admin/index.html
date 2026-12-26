@@ -68,7 +68,7 @@ details{border-top:1px solid var(--line);padding:9px 0}details:first-of-type{bor
   function load() {
     if (!$('k').value.trim()) return; say('Loading…');
     Promise.all([post('/vault', { do: 'all' }), post('/cards/fix', { do: 'santas' }), post('/cards/fix', { do: 'tkall' }), live('vault/log.json'), get('../../owners/owners.json'), get(BOT + '/vault'), live('vault/vault.json'), live('tournaments/index.json'), maybe(live('hill/board.json'))]).then(function (a) {
-      try { sessionStorage.setItem('sbclan-admin', $('k').value.trim()); } catch (x) { }
+      try { sessionStorage.setItem('sbclan-admin', $('k').value.trim()); } catch (x) { } if (KIT) kitSay({ key: $('k').value.trim() });
       rec = a[0].rec; paid = a[0].paid || {}; cards = a[2].list; LOG = a[3].log || []; owners = a[4].owners || []; TO = a[5].to || {}; VT = a[6].tickets || [];
       byClub = {}; owners.forEach(function (o) { (o.teams || []).forEach(function (t) { byClub[t.id] = { o: o, t: t }; }); });
       $('own').innerHTML = owners.map(function (o) { return '<option value="' + esc(o.n) + '">'; }).join('');
@@ -79,7 +79,7 @@ details{border-top:1px solid var(--line);padding:9px 0}details:first-of-type{bor
         b[1].concat(B && B.seasonClosed ? [B] : []).forEach(function (D) { if (D) EV.push(hill(D)); });
         EV.sort(function (x, y) { return y.at - x.at; }); $('keybox').hidden = true; $('stats').hidden = $('tabs').hidden = false; tab('do'); say(''); paint(); back();
       });
-    }).catch(function (e) { say(e.message || 'Could not load.', 1); });
+    }).catch(function (e) { say(e.message || 'Could not load.', 1); if (KIT) $('keybox').hidden = false; });
   }
   // [{ club, name, owner, why, tier }] from a bracket; a Scramble team is two clubs, one prize each
   function winners(t, B) {
@@ -160,12 +160,14 @@ details{border-top:1px solid var(--line);padding:9px 0}details:first-of-type{bor
   }
   function picked() { return ROWS.filter(function (R) { return R.s === 'ready' && !OFF[R.k]; }); }
   function sendBtn() { var n = picked().length, b = $('sendall'); if (b) { b.disabled = !n; b.textContent = n ? '🎁 Send ' + (n === 1 ? 'this ticket' : n === 2 ? 'both tickets' : 'these ' + n + ' tickets') : 'Nothing ticked'; } }
-  function goSend(L) { if (!L.length) return; L.forEach(function (R) { PAY.tid[R.k] = R.tid; }); keep(); location.href = 'https://play.smallball.com/#/tickets/pay/' + L.map(function (R) { return R.tid + '-' + R.to; }).join('.'); }
+  function goSend(L) { if (!L.length) return; L.forEach(function (R) { PAY.tid[R.k] = R.tid; }); keep(); var s = L.map(function (R) { return R.tid + '-' + R.to; }).join('.'); if (KIT) kitSay({ send: s }); else location.href = 'https://play.smallball.com/#/tickets/pay/' + s; }
   function markAll(L, done) { var ok = 0, p = Promise.resolve(); L.forEach(function (R) { p = p.then(function () { return R.mark(R); }).then(function () { ok++; delete PAY.to[R.k]; delete PAY.tid[R.k]; delete PAY.ok[R.k]; keep(); }); }); return p.then(function () { paint(); say(done || '✓ Marked as sent.'); }, function (e) { paint(); say(ok + ' of ' + L.length + ' marked as sent. ' + (e.message || 'The bot did not answer.') + ' The tickets themselves are sent: use "✓ I sent it" on the rest.', 1); }); }
   // back from SmallBall: #sent=<ticket>-<club>.… are the ones the Club Kit just sent
   function back() {
-    var m = /^#sent=([\d.-]+)$/.exec(location.hash); if (!m) return; history.replaceState(null, '', location.pathname);
-    var S = m[1].split('.'), L = ROWS.filter(function (R) { return S.indexOf(R.tid + '-' + R.to) >= 0; }); if (!L.length) return say('Those tickets are already marked as sent.');
+    var m = /^#sent=([\d.-]+)$/.exec(location.hash); if (!m) return; history.replaceState(null, '', location.pathname); sentBack(m[1]);
+  }
+  function sentBack(s) {
+    var S = s.split('.'), L = ROWS.filter(function (R) { return S.indexOf(R.tid + '-' + R.to) >= 0; }); if (!L.length) return say('Those tickets are already marked as sent.');
     say('Marking ' + L.length + ' as sent…'); markAll(L, '🎉 ' + L.length + ' ticket' + (L.length === 1 ? '' : 's') + ' sent and marked. The winners\' prize pages say so too.');
   }
   function packRow(p) { var r = p.red; return '<div class="tk"><b>' + esc(p.what) + '</b> <span class="muted">' + esc(p.why) + '</span>' + (r.name ? ' · ' + esc(r.name) : '') + '<br>→ ' + dest(r) + ' ' + tag(p.sent ? 'sent' : 'send') + (p.sent ? ' <span class="muted">' + day(p.sent) + '</span>' : '') + '</div>'; }
@@ -188,7 +190,7 @@ details{border-top:1px solid var(--line);padding:9px 0}details:first-of-type{bor
     $('stats').innerHTML = box(nR, 'to send', 1, 'do:send') + box(nPay, 'need a prize picked', 1, 'do:pay') + box(wait.length, 'waiting on the winner', 0, 'do:wait') + box(fr.length, 'tickets free to give', 0, 'vault:stock');
     var op = {}; all('details[data-more][open]', function (d) { op[d.dataset.more] = 1; });
     var g1 = '', g2 = ''; ROWS.forEach(function (R, i) { if (R.s === 'ready') g1 += sendRow(R, i); else g2 += sendRow(R, i); });
-    $('send').innerHTML = (nR ? '' : '<h2>📬 Nothing to send 🎉</h2>') + (g1 ? '<div><h2>📬 Ready to send <span class="muted">' + n1 + '</span></h2><p class="muted">The gold button opens SmallBall with all of this filled in. Press Send there, and you land back here with them marked sent.</p>' + g1 + '<div class="bar"><button class="btn big one-main" id="sendall"></button><span class="muted">Works on the computer with your private Club Kit. On a phone, open More on a line to send it by hand.</span></div></div>' : '') + (g2 ? '<div><h2 style="margin-top:' + (g1 ? 22 : 0) + 'px">✋ Fix these first <span class="muted">' + (nR - n1) + '</span></h2><p class="muted">Each one says what it needs. Then it moves up to Ready to send.</p>' + g2 + '</div>' : '');
+    $('send').innerHTML = (nR ? '' : '<h2>📬 Nothing to send 🎉</h2>') + (g1 ? '<div><h2>📬 Ready to send <span class="muted">' + n1 + '</span></h2><p class="muted">' + (KIT ? 'Press the gold button, check the list, then press Yes. They get marked sent by themselves.' : 'The gold button opens SmallBall with all of this filled in. Press Send there, and you land back here with them marked sent.') + '</p>' + g1 + '<div class="bar"><button class="btn big one-main" id="sendall"></button><span class="muted">' + (KIT ? '' : 'Needs your private Club Kit (1.69.5.1047 or newer). Easier: open 📬 Payouts from the 🧰 Club Kit button on SmallBall. On a phone, open More on a line to send it by hand.') + '</span></div></div>' : '') + (g2 ? '<div><h2 style="margin-top:' + (g1 ? 22 : 0) + 'px">✋ Fix these first <span class="muted">' + (nR - n1) + '</span></h2><p class="muted">Each one says what it needs. Then it moves up to Ready to send.</p>' + g2 + '</div>' : '');
     all('details[data-more]', function (d) { d.open = !!op[d.dataset.more]; });
     $('pay').innerHTML = '<h2>🏆 These winners need a prize <span class="muted">' + nPay + '</span></h2><p class="muted">Pick a ticket, then choose: <b>a prize link</b> lets the winner say which club gets it, or <b>send it</b> straight to the club that won. Keep prize links private: whoever has one can claim it.</p>' + (now.map(function (e) { return '<div style="margin-top:12px"><b>' + (e.src === 'hill' ? '⛰️ ' : '🏆 ') + esc(e.name) + '</b> <span class="muted">finished ' + day(e.at) + '</span>' + isOpen(e).map(function (w) { return winRow(e, w); }).join('') + rest(e) + '</div>'; }).join('') || '<p>Every recent winner is settled.</p>') + (old ? '<p class="muted">' + old + ' earlier winners aren\'t marked paid or not. <a href="#" id="older">Go through them</a></p>' : '');
     var wo = document.querySelector('#wait details'); wo = wo && wo.open;
@@ -265,6 +267,16 @@ details{border-top:1px solid var(--line);padding:9px 0}details:first-of-type{bor
   }
   function byClubIs(o) { return byClub[1552] && byClub[1552].o.k === o.k; }   // never Slip
   $('go').onclick = load; $('k').addEventListener('keydown', function (e) { if (e.key === 'Enter') load(); }); $('find').oninput = function () { hist(); wire(); };
-  if ($('k').value) load();
+  // 📬 Payouts panel in the private Club Kit (payPanel in its kit.js): this page in a frame over SmallBall. The kit hands over the saved
+  // admin key, takes the tickets to send, and says which ones went. Only ever talks to play.smallball.com, its parent.
+  var SB = 'https://play.smallball.com', KIT = parent !== window && /[?&]in=kit\b/.test(location.search);
+  function kitSay(o) { o.sbpay = 1; parent.postMessage(o, SB); }
+  if (KIT) {
+    document.querySelector('header').hidden = true; $('keybox').hidden = true; say('Loading…');
+    addEventListener('message', function (e) { var d = e.data; if (e.source !== parent || e.origin !== SB || !d || d.sbpay !== 1) return;
+      if (typeof d.key === 'string') { if (d.key) { $('k').value = d.key; load(); } else { $('keybox').hidden = false; say('Type the admin key once. Your Club Kit remembers it.'); } }
+      if (typeof d.sent === 'string' && /^[\d.-]+$/.test(d.sent)) sentBack(d.sent); });
+    kitSay({ ready: 1 });
+  } else if ($('k').value) load();
 })();
 </script></body></html>
