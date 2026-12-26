@@ -36,12 +36,22 @@ ok(n === 7, "side bar card: a 🔒 beside each of the 7 skills", n);
 if (n) {
   await p.click('#sbx-dtk [data-dtlk="pen"]'); await p.waitForTimeout(900);
   ok(await p.evaluate(() => !!document.querySelector("#sbx-dtk .sbx-klp")), "tapping 🔒 opens the level picker");
-  await p.click('#sbx-dtk [data-dtlkv="pen:90"]'); await p.waitForTimeout(900);
-  ok(await p.evaluate(() => (JSON.parse(localStorage.getItem("sbx-sklk") || "{}")[7] || {}).pen === 90), "picking 90 saves Cy's Pitch lock at 90");
+  ok(await p.evaluate(() => +(document.querySelector('#sbx-dtk input[data-dtlkr="pen"]') || {}).value === 93), "the slider opens 5 above his skill (88 → 93)");
+  await p.evaluate(() => { const r = document.querySelector('#sbx-dtk input[data-dtlkr="pen"]'); r.value = "90"; r.dispatchEvent(new Event("input", { bubbles: true })); r.dispatchEvent(new Event("change", { bubbles: true })); }); await p.waitForTimeout(900);
+  ok(await p.evaluate(() => (JSON.parse(localStorage.getItem("sbx-sklk") || "{}")[7] || {}).pen === 90), "sliding to 90 saves Cy's Pitch lock at exactly 90");
   ok(await p.evaluate(() => /🔒\s*90/.test((document.querySelector('#sbx-dtk [data-dtlk="pen"]') || {}).textContent || "")), "his 🔒 shows 90");
   await p.click('#sbx-dtk [data-dtlkv="pen:91"]'); await p.waitForTimeout(700);
   ok(await p.evaluate(() => (JSON.parse(localStorage.getItem("sbx-sklk") || "{}")[7] || {}).pen === 91), "+1 makes it 91");
-  await p.click('#sbx-dtk [data-dtlkv="pen:90"]'); await p.waitForTimeout(700);
+  await p.click('#sbx-dtk [data-dtlkv="pen:100"]'); await p.waitForTimeout(700);
+  ok(await p.evaluate(() => (JSON.parse(localStorage.getItem("sbx-sklk") || "{}")[7] || {}).pen === 100), "one tap on 100 locks at 100");
+  await p.click('#sbx-dtk [data-dtlkall="me"]'); await p.waitForTimeout(700);
+  const all = await p.evaluate(() => ({ a: JSON.parse(localStorage.getItem("sbx-sklk") || "{}")[7] || {}, d: JSON.parse(localStorage.getItem("sbx-sklk-do") || "{}")[7] }));
+  ok(Object.keys(all.a).length === 7 && Object.values(all.a).every((v) => v === 100) && all.d === "rest", "🔒 All his skills at 100 → rest", all);
+  await p.click('#sbx-dtk [data-dtlkall="team"]'); await p.waitForTimeout(700);
+  ok(await p.evaluate(() => { const A = JSON.parse(localStorage.getItem("sbx-sklk") || "{}"); return [7, 8].every((k) => A[k] && Object.values(A[k]).length === 7 && Object.values(A[k]).every((v) => v === 100)); }), "👥 Whole club at 100");
+  await p.click('#sbx-dtk [data-dtlkall="team"]'); await p.waitForTimeout(700);
+  ok(await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem("sbx-sklk") || "{}")).length === 0), "👥 tapped again unlocks the whole club");
+  await p.evaluate(() => { localStorage.setItem("sbx-sklk", JSON.stringify({ 7: { pen: 90 } })); localStorage.setItem("sbx-sklk-do", "{}"); }); await p.waitForTimeout(900);
   if (shot) { const k = await p.$("#sbx-dtk"); await k.screenshot({ path: shot }); }
   await p.waitForTimeout(1200);
   ok(await p.evaluate(() => !window.__walk.length && !window.__gr.length), "below his lock (88 < 90): nothing happens");
