@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.390.0
+// @version      1.391.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -546,7 +546,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.390.0";   // filled in by the build
+  const KIT_VERSION = "1.391.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4700,6 +4700,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.391.0", d: "Dec 25", k: "small", items: ["🧢 <b>A coach is there from the start.</b> Haven't picked one? The eight SBSN coaches take turns, a different one each time you train. Like who you got? Press 👍 Keep.", "🧢 Your pick stays your pick, and if you sent the coach home, that stays too. ✕ says no thanks, and 🔄 Take turns in the coach's ⚙️ brings the rotation back."] },
     { v: "1.390.0", d: "Dec 25", k: "small", items: ["📋 <b>Clearer scoreboards in the Deluxe Trainer.</b> Pitch, Throw, Power, Contact and Skill are bigger and plainer: who is up, his last ball, his average and best, or his hits and streak. No more flashing. Off in ⚙️ DT settings → Bigger scoreboards.", "⚾ <b>Only ball trails on the diamond.</b> Power is red, Contact is yellow, Skill is green. The circles and labels are gone. Contact and Skill balls stay closer to the infield, and their trails are easier to see.", "🧹 <b>A cleaner right side.</b> Training now and Station bests left the side bar: they are the 🏋️ Now and 🏆 Bests tabs on the top scoreboard. The man card and his ball selectors come first, then the coach."], mob: ["📋 <b>Clearer scoreboards in the Deluxe Trainer.</b> Pitch, Throw, Power, Contact and Skill are bigger and plainer: who is up, his last ball, his average and best, or his hits and streak. No more flashing. Off in ⚙️ More on a phone or ⚙️ DT settings on an iPad → Bigger scoreboards.", "⚾ <b>Only ball trails on the diamond.</b> Power is red, Contact is yellow, Skill is green. The circles and labels are gone. Contact and Skill balls stay closer to the infield, and their trails are easier to see.", "🧹 <b>A cleaner right side.</b> Training now and Station bests left the side bar: they are the 🏋️ Now and 🏆 Bests tabs on the top scoreboard. The man card and his ball selectors come first, then the coach."] },
     { v: "1.389.0", d: "Dec 25", k: "small", mob: [], items: ["🔒 <b>Lock skill at any number:</b> the 🔒 picker on the Deluxe Trainer man card has a slider that opens 5 points above his skill, so you can pick the exact level, plus −1/+1, a one-tap 100 and Off. <b>🔒 All his skills at 100 → rest</b> locks all seven at once and sends him to rest when he gets there; <b>👥 Whole club at 100</b> does it for every man (tap again to take them off)."] },
     { v: "1.388.1", d: "Dec 25", k: "fix", items: ["⏩ <b>Every speed button does its job again.</b> Watching a live game from the start, the speeds locked at 1× once the game finished airing. Now they keep going.", "🐢 <b>8× is really 8×</b> on slower computers too, where 4×, 5× and 8× all looked the same.", "🔴 At the live moment there is nothing to speed up, and the kit now says so under the game. (That note used to land off the screen.)", "⚾ Pick a faster speed on a finished game and it starts right away, without the 10-second first pitch wait."], mob: ["⏩ <b>Every speed button does its job again.</b> Watching a live game from the start, the speeds locked at 1× once the game finished airing. Now they keep going.", "🔴 At the live moment there is nothing to speed up, and the kit now says so under the game. The lit button is always the speed you are getting.", "⚾ Pick a faster speed on a finished game and it starts right away, without the 10-second first pitch wait."] },
@@ -8724,7 +8725,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     ["rail", "icons", "🔘", "Header button icons", "📋 🤖 😴 🧢 beside ClipBoard, AutoTrain, Rest All and Positions.", () => (dtLsv("sbx-dt-icons") !== "0" ? "on" : "off")],
     ["rail", "cages", "⚾", "Cages on the field", "Ball trails on the big diamond (Power red, Contact yellow, Skill green) and the ratings behind home plate.", () => (dtLsv("sbx-dt-cages") !== "0" ? "on" : "off")],
     ["rail", "pen", "🧤", "Bullpen", "The net, or a catcher crouched behind the PITCH board.", () => (dtLsv("sbx-dt-pen") === "catcher" ? "catcher" : "cage")],
-    ["rail", "coach", "🧢", "Coach", "An SBSN character who cheers your men on. Pick a style, feed in your own lines.", () => { const S = coGet(), w = coWho(S, coTeam()); return !coOk() ? "off" : w ? esc(coName(S, w).split(" ")[0]) : "pick one"; }],
+    ["rail", "coach", "🧢", "Coach", "An SBSN character who cheers your men on. Pick a style, feed in your own lines.", () => { const S = coGet(), w = coWho(S, coTeam()); return !coOk() ? "off" : coPick(S, coTeam()) ? esc(coName(S, w).split(" ")[0]) : w ? "taking turns" : "no coach"; }],
     ["rail", "size", "🧍", "Player size", "Men on the field: M, L or XL. Tap to change.", () => dtSizeLbl()],
     ["rail", "pies", "🥧", "TP pies under men", "A TP pie on the grass under each man's feet.", () => (dtPiesOn() ? "on" : "off")],
     ["rail", "roomy", "🛋", "Roomier rest areas", "Each resting man gets his own spot, so they don't clump.", () => (dtRoomyOn() ? "on" : "off")],
@@ -8862,11 +8863,24 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
   const coGet = () => { let o = {}; try { o = JSON.parse(localStorage.getItem(CO_KEY) || "{}") || {}; } catch (_) {} for (const k of ["nm", "club", "mine", "ed"]) if (!o[k] || typeof o[k] !== "object") o[k] = {}; if (![0, 1, 2].includes(o.talk)) o.talk = 1; return o; };
   const coPut = (o) => { try { localStorage.setItem(CO_KEY, JSON.stringify(o)); return true; } catch (_) { return false; } };
   const coTeam = () => { const i = document.getElementById("dt") && dtInfo(); return String((i && i.team) || (isTrainer() && tplanTeam()) || ""); };
-  const coWho = (S, team) => { const w = S.club[team] || S.who; return COACHES[w] ? w : ""; };
+  const coPick = (S, team) => { const w = S.club[team] || S.who; return COACHES[w] ? w : ""; };   // the owner's own pick
+  // Nobody picked yet (Slip, Dec 25: "Have a coach appear defaultly for folks. Rotate one each time until they pick."): the
+  // eight take turns, the next one each time a club's training is opened. A reload, or DT ↔ Standard, within half an hour is the same visit.
+  function coGuest(team) {
+    const K = Object.keys(COACHES), now = Date.now(); let t = CO.turn;
+    if (!t || (team && t.team !== team)) {
+      let o = null; try { o = JSON.parse(localStorage.getItem("sbx-coach-turn") || "null"); } catch (_) {}
+      const n = o && Number.isInteger(o.n) ? o.n : Math.floor(Math.random() * K.length) - 1;
+      if (!team) return K[(n + K.length) % K.length];
+      t = CO.turn = { team, n: o && o.team === team && now - o.at < 18e5 ? n : (n + 1) % K.length, at: 0 };
+    }
+    if (team && now - t.at > 6e4) { t.at = now; try { localStorage.setItem("sbx-coach-turn", JSON.stringify(t)); } catch (_) {} }
+    return K[t.n % K.length];
+  }
+  const coWho = (S, team) => coPick(S, team) || (S.no ? "" : coGuest(team));
   const coName = (S, w) => S.nm[w] || COACHES[w].n;
   const coOk = () => on("coach") && !grumpy();
-  // 0 = nothing to show · 1 = the small "Pick a coach" button (computers only) · 2 = the coach
-  function coShow() { if (!coOk()) return 0; const S = coGet(); return coWho(S, coTeam()) ? 2 : S.no || MOBILE ? 0 : 1; }
+  const coShow = () => coOk() && !!coWho(coGet(), coTeam());
   const coPack = (S, w, m) => (S.ed[w] && Array.isArray(S.ed[w][m]) ? S.ed[w][m] : COACHES[w].l[m] || []);
   const coMine = (S, m) => (Array.isArray(S.mine[m]) ? S.mine[m] : []);
   const coFill = (t, V) => t.replace(/\{(name|skill|club)\}/g, (a, k) => V[k] || a);
@@ -8922,7 +8936,6 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     const here = D ? !atOff("dt") : isTrainer() && !!document.documentElement.dataset.sbxStMen && !document.documentElement.classList.contains("dt-open");
     if (!show || !team || !here) { if (CO.el) { CO.el.remove(); CO.el = null; } CO.ses = ""; return; }
     if (!D) coStPlace();
-    if (show !== 2) { coPaint(); return; }
     const now = Date.now(), ses = team + (D ? "d" : "s"), S = coGet();
     if (CO.ses !== ses) { CO.ses = ses; CO.seen = {}; CO.primed = 0; CO.ev = atEv[atEv.length - 1] || null; CO.q = null; CO.at = 0; CO.anyAt = now; CO.greet = now + 2500; }
     const E = coSense(team, D);
@@ -8949,12 +8962,10 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
 #sbx-coach .sbx-co-b.sbx-on{opacity:1}
 #sbx-coach .sbx-co-f{grid-area:2/2;display:flex;align-items:center;gap:4px;padding:0 6px 6px 2px}
 #sbx-coach .sbx-co-f b{flex:1;font-weight:800;font-size:13px;color:#fde68a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#sbx-coach .sbx-co-f button,#sbx-coach.sbx-co-inv button{all:unset!important;box-sizing:border-box!important;flex:none!important;cursor:pointer!important;padding:4px 8px!important;border-radius:999px!important;background:#243049!important;color:#fff!important;font:800 12px/1.2 Barlow,system-ui,sans-serif!important;white-space:nowrap!important;text-align:center!important}
-#sbx-coach .sbx-co-f button:hover,#sbx-coach.sbx-co-inv button:hover{background:#34446a!important}
+#sbx-coach .sbx-co-f button{all:unset!important;box-sizing:border-box!important;flex:none!important;cursor:pointer!important;padding:4px 8px!important;border-radius:999px!important;background:#243049!important;color:#fff!important;font:800 12px/1.2 Barlow,system-ui,sans-serif!important;white-space:nowrap!important;text-align:center!important}
+#sbx-coach .sbx-co-f button:hover{background:#34446a!important}
 #sbx-coach button:focus-visible{outline:2px solid #ffd27a!important}
-#sbx-coach.sbx-co-inv{display:flex;align-items:center;gap:6px;height:42px;padding:0 6px}
-#sbx-coach.sbx-co-inv button:first-child{flex:1!important;padding:8px!important;font-size:13px!important}
-#sbx-coach.sbx-co-sm .sbx-co-f b{visibility:hidden}
+#sbx-coach.sbx-co-sm .sbx-co-f b{visibility:hidden}#sbx-coach.sbx-co-tall .sbx-co-f .sbx-co-no{display:none!important}
 #sbx-coach.sbx-co-sm .sbx-co-b{font-size:12px;line-height:1.2;padding:5px 7px;margin:6px 6px 3px 0}
 #sbx-coach.sbx-co-tall{display:flex;flex-direction:column;height:auto;align-items:center}
 #sbx-coach.sbx-co-tall .sbx-co-b{order:-1;width:calc(100% - 8px);margin:4px;min-height:62px;max-height:none;padding:5px 6px}
@@ -8983,21 +8994,23 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
 #sbx-copanel .sbx-co-msg{min-height:20px;color:#7ee081;font-weight:800;font-size:13px}`;
     document.head.appendChild(c);
   }
-  // draws the box (or the Pick a coach button) into CO.el; the caller decides where it stands
+  // draws the box into CO.el; the caller decides where it stands
   function coPaint() {
     const show = coShow(); if (!show) { if (CO.el) { CO.el.remove(); CO.el = null; } return null; }
     coCss(); let el = CO.el; if (!el) { el = CO.el = document.createElement("div"); el.id = "sbx-coach"; el.addEventListener("click", coClick); CO.sig = ""; }
-    const S = coGet(), w = show === 2 ? coWho(S, coTeam()) : "", sig = show + "|" + w + "|" + (w ? coName(S, w) : "");
-    if (CO.sig !== sig) { CO.sig = sig; el.classList.toggle("sbx-co-inv", show === 1);
-      el.innerHTML = show === 1 ? '<button type="button" data-co="set" title="Someone in your corner: a coach who cheers your men on while they train">🧢 Pick a coach</button><button type="button" data-co="no" title="No coach, thanks (you can pick one later in the trainer settings)" aria-label="No coach, thanks">✕</button>'
-        : '<button type="button" class="sbx-co-s" data-co="poke" title="Click for a word from ' + esc(coName(S, w)) + '" aria-label="A word from ' + esc(coName(S, w)) + '"><i style="background-image:url(' + CO_ART + w + '.webp)"></i></button><div class="sbx-co-b"></div><div class="sbx-co-f"><b></b><button type="button" data-co="feed" title="Give the coach a line of your own to say">💬 Feed a line</button><button type="button" data-co="set" title="Change the coach, the lines and how often" aria-label="Coach settings">⚙️</button></div>';
-      if (show === 2) el.querySelector(".sbx-co-f b").textContent = coName(S, w).split(" ")[0]; }
-    if (show === 2) { const b = el.querySelector(".sbx-co-b"); if (CO.txt && b.textContent !== CO.txt) { b.textContent = CO.txt; b.title = CO.txt; } b.classList.toggle("sbx-on", !!CO.txt); }
+    const S = coGet(), team = coTeam(), w = coWho(S, team), guest = !coPick(S, team), sig = w + "|" + guest + "|" + coName(S, w);
+    if (CO.sig !== sig) { CO.sig = sig;
+      el.innerHTML = '<button type="button" class="sbx-co-s" data-co="poke" title="Click for a word from ' + esc(coName(S, w)) + '" aria-label="A word from ' + esc(coName(S, w)) + '"><i style="background-image:url(' + CO_ART + w + '.webp)"></i></button><div class="sbx-co-b"></div><div class="sbx-co-f"><b></b>' +
+          (guest ? '<button type="button" data-co="keep" title="Keep ' + esc(coName(S, w)) + ' for every club (until you pick, a different coach shows up each time)">👍 Keep</button>' : '<button type="button" data-co="feed" title="Give the coach a line of your own to say">💬 Feed a line</button>') +
+          '<button type="button" data-co="set" title="Pick a coach, feed in your own lines, how often" aria-label="Coach settings">⚙️</button>' +
+          (guest ? '<button type="button" class="sbx-co-no" data-co="no" title="No coach, thanks (you can pick one later in the trainer settings)" aria-label="No coach, thanks">✕</button>' : "") + "</div>";
+      el.querySelector(".sbx-co-f b").textContent = coName(S, w).split(" ")[0]; }
+    const b = el.querySelector(".sbx-co-b"); if (CO.txt && b.textContent !== CO.txt) { b.textContent = CO.txt; b.title = CO.txt; } b.classList.toggle("sbx-on", !!CO.txt);
     return el;
   }
   const coWide = (el, w) => { el.classList.toggle("sbx-co-tall", w < 150); const a = w >= 290 ? "118px" : w >= 230 ? "92px" : "66px"; if (el.style.getPropertyValue("--coa") !== a) el.style.setProperty("--coa", a); el.classList.toggle("sbx-co-sm", w < 230);
     const fb = el.querySelector('[data-co="feed"]'), t = w < 290 ? "💬 Feed" : "💬 Feed a line"; if (fb && fb.textContent !== t) fb.textContent = t; };
-  const coH = () => { const s = coShow(); return s === 2 ? 126 : s === 1 ? 50 : 0; };   // room the Deluxe Trainer's right column leaves (box + gap)
+  const coH = () => (coShow() ? 126 : 0);   // room the Deluxe Trainer's right column leaves (box + gap)
   function coDtPlace(stage, ph, top, w) {   // from dtRails: under the skill card in the right wing, or in the phone's column under the field
     const el = coPaint(); if (!el) return;
     el.classList.toggle("sbx-co-dt", !ph);
@@ -9014,29 +9027,31 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
   function coClick(e) {
     const b = e.target.closest("[data-co]"); if (!b) return; e.stopPropagation(); const k = b.dataset.co, team = coTeam();
     if (k === "no") { const S = coGet(); S.no = 1; coPut(S); coPaint(); try { dtRails(); } catch (_) {} toast({ ico: "🧢", title: "No coach, then", text: "Change your mind any time: ⚙️ in the trainer, then 🧢 Coach.", ms: 5000 }); return; }
+    if (k === "keep") { const S = coGet(), w = coWho(S, team); S.who = w; delete S.no; coPut(S); coPaint(); toast({ ico: "🧢", title: coName(S, w) + " is your coach", text: "Feed in your own lines with 💬, or change coaches in ⚙️.", ms: 5000 }); return; }
     if (k === "poke") { if (!coSay("any", coVars(team))) coOpen(true); return; }
     coOpen(k === "feed");
   }
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-coopen]"); if (b) { e.preventDefault(); coOpen(false); } });
   // ⚙️ the coach's page: feed a line, pick who, how much, and every line to change or delete
   function coPanelHtml() {
-    const S = coGet(), team = coTeam(), w = coWho(S, team), m = CO.tab, own = team && S.club[team], nm = w ? coName(S, w).split(" ")[0] : "";
-    const face = (k) => '<u><i style="background-image:url(' + CO_ART + k + '.webp);background-position:' + (k === w ? 100 : 0) + '% 0"></i></u>';
+    const S = coGet(), team = coTeam(), w = coWho(S, team), m = CO.tab, own = team && S.club[team], mine = coPick(S, team), nm = w ? coName(S, w).split(" ")[0] : "";
+    const face = (k) => '<u><i style="background-image:url(' + CO_ART + k + '.webp);background-position:' + (k === mine ? 100 : 0) + '% 0"></i></u>';
     const seg = (a, cur, L) => L.map(([v, t]) => '<button type="button" data-cos="' + a + '" data-v="' + v + '" aria-pressed="' + (String(v) === String(cur)) + '">' + t + "</button>").join("");
     const opts = (cur) => CO_M.map(([k, t]) => '<option value="' + k + '"' + (k === cur ? " selected" : "") + ">" + t + "</option>").join("");
     const line = (src, t, i) => '<div class="sbx-co-l"><em title="' + (src === "mine" ? "Yours" : "From the pack") + '">' + (src === "mine" ? "✍️" : "🧢") + '</em><input type="text" maxlength="' + CO_MAX + '" data-coe="' + src + '" data-i="' + i + '" value="' + esc(t) + '" aria-label="Line ' + (i + 1) + '"><button type="button" data-cot="' + src + '" data-i="' + i + '" title="Hear it" aria-label="Hear it">▶</button><button type="button" data-cox="' + src + '" data-i="' + i + '" title="Delete this line" aria-label="Delete this line">🗑</button></div>';
     const feed = !w ? "" : '<h4>💬 Feed ' + esc(nm) + ' a line</h4><div class="sbx-co-r"><input type="text" maxlength="' + CO_MAX + '" data-cofeed placeholder="Way to go, {name}!" aria-label="Your line"><select data-cofm aria-label="When to say it">' + opts(m) + '</select><button type="button" class="sbx-co-go" data-coadd>Add</button></div><div class="sbx-co-r"><button type="button" data-cotok="{name}">+ man’s name</button><button type="button" data-cotok="{skill}">+ skill</button><button type="button" data-cotok="{club}">+ club</button><span class="sbx-co-msg" role="status"></span></div><p>Your lines work with every coach and stay on this device.</p>';
-    const pick = '<h4>' + (w ? "🧢 Your coach" : "🧢 Who’s your coach?") + '</h4><p>Eight styles, each with a pack of lines ready to go. One click and they’re on the job.</p>' + '<div class="sbx-co-g">' + Object.keys(COACHES).map((k) => '<button type="button" data-cow="' + k + '" aria-pressed="' + (k === w) + '">' + face(k) + "<b>" + esc(coName(S, k)) + "</b><span>" + esc(COACHES[k].st) + "</span><small>" + esc(COACHES[k].d) + "</small></button>").join("") + "</div>";
+    const pick = '<h4>' + (mine ? "🧢 Your coach" : "🧢 Who’s your coach?") + '</h4><p>Eight styles, each with a pack of lines ready to go. One click and they’re on the job.' + (mine || S.no ? "" : " Until you pick, a different one shows up each time you train. " + esc(nm) + " is up now.") + "</p>" + '<div class="sbx-co-g">' + Object.keys(COACHES).map((k) => '<button type="button" data-cow="' + k + '" aria-pressed="' + (k === mine) + '">' + face(k) + "<b>" + esc(coName(S, k)) + "</b><span>" + esc(COACHES[k].st) + "</span><small>" + esc(COACHES[k].d) + "</small></button>").join("") + "</div>";
+    const turns = '<button type="button" data-coturn title="A different coach each time you train">🔄 Take turns</button>';
     const set = !w ? "" : '<h4>⚙️ How it works</h4>' +
-      (team ? '<div class="sbx-co-r"><b>This coach is for</b>' + seg("scope", own ? "one" : "all", [["all", "Every club"], ["one", "Just " + esc(coClub(team) || "this club")]]) + "</div>" : "") +
+      (team && mine ? '<div class="sbx-co-r"><b>This coach is for</b>' + seg("scope", own ? "one" : "all", [["all", "Every club"], ["one", "Just " + esc(coClub(team) || "this club")]]) + "</div>" : "") +
       '<div class="sbx-co-r"><b>Talks</b>' + seg("talk", S.talk, [[0, "A little"], [1, "Normal"], [2, "A lot"]]) + "</div>" +
       '<div class="sbx-co-r"><b>Says</b>' + seg("mix", S.mix === "mine" ? "mine" : "mix", [["mix", "The pack and my lines"], ["mine", "Only my lines"]]) + "</div>" +
       '<div class="sbx-co-r"><b>Coach’s name</b><input type="text" maxlength="24" data-conm value="' + esc(coName(S, w)) + '" aria-label="Coach’s name"></div>' +
-      '<div class="sbx-co-r"><button type="button" data-conone>No coach</button></div>';
+      '<div class="sbx-co-r"><button type="button" data-conone>No coach</button>' + (mine ? turns : "") + "</div>";
     const lines = !w ? "" : '<h4>📋 Every line ' + esc(nm) + ' can say</h4><p>Click a line to change it. ✍️ = yours, 🧢 = from the pack.</p><div class="sbx-co-r">' + CO_M.map(([k, t]) => '<button type="button" data-cotab="' + k + '" aria-pressed="' + (k === m) + '">' + t + "</button>").join("") + "</div>" +
       coMine(S, m).map((t, i) => line("mine", t, i)).join("") + (S.mix === "mine" ? (coMine(S, m).length ? "" : "<p>None of yours here yet, so " + esc(nm) + " stays quiet for this one.</p>") : coPack(S, w, m).map((t, i) => line("pack", t, i)).join("")) +
       (S.ed[w] ? '<div class="sbx-co-r"><button type="button" data-coback>↺ Put ' + esc(nm) + "’s own pack back</button></div>" : "");
-    return w ? feed + pick + set + lines : pick;
+    return w ? feed + pick + set + lines : pick + '<div class="sbx-co-r" style="margin-top:12px">' + turns + "</div>";
   }
   function coOpen(focus) {
     coCss(); const ov = sbxModal("🧢 Your coach", '<div id="sbx-copanel"></div>', true), P = ov.querySelector("#sbx-copanel"), box = ov.querySelector(".box");
@@ -9059,6 +9074,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
       if (d.cos === "scope") { const w = coWho(S, team); if (d.v === "one") S.club[team] = w; else { delete S.club[team]; S.who = w; } return save(S); }
       if (d.cotab) { CO.tab = d.cotab; return paint(); }
       if (d.coback != null) { delete S.ed[coWho(S, team)]; return save(S, "↺ The pack is back. Your own lines are still here."); }
+      if (d.coturn != null) { S.who = ""; delete S.no; S.club = {}; coPut(S); CO.txt = ""; return after(); }
       if (d.conone != null) { S.who = ""; S.no = 1; if (team) delete S.club[team]; coPut(S); CO.txt = ""; return after(); }
       if (d.cot) { const t = P.querySelector('[data-coe="' + d.cot + '"][data-i="' + d.i + '"]').value; coBubble(demo(t), 0); const q = P.querySelector(".sbx-co-msg"); if (q) q.textContent = ""; b.textContent = "💬"; const l = b.closest(".sbx-co-l"), h = document.createElement("p"); h.textContent = "“" + demo(t) + "”"; if (!(l.nextElementSibling && l.nextElementSibling.dataset && l.nextElementSibling.dataset.demo)) { h.dataset.demo = "1"; l.after(h); } setTimeout(() => { h.remove(); b.textContent = "▶"; }, 4000); return; }
       if (d.cox) { list(S, d.cox).splice(+d.i, 1); return save(S, "Deleted."); } });
@@ -9070,7 +9086,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
   }
   // the coach's word on the ✅ Training wrap-up
   function coWrap(team, name) {
-    try { if (coShow() !== 2) return ""; const S = coGet(), w = coWho(S, String(team)); if (!w) return ""; coCss(); const t = coLine("end", { club: name || coClub(team) }); if (!t) return "";
+    try { if (!coShow()) return ""; const S = coGet(), w = coWho(S, String(team)); if (!w) return ""; coCss(); const t = coLine("end", { club: name || coClub(team) }); if (!t) return "";
       return '<div style="display:flex;align-items:center;gap:10px;margin:0 0 12px"><span style="flex:none;display:block;width:92px;height:72px;overflow:hidden"><i style="display:block;width:92px;height:96px;background:url(' + CO_ART + w + '.webp) 100% 0/500% 100% no-repeat"></i></span><div style="background:#f4ebd9;color:#111a2e;border-radius:12px;padding:8px 12px;font-weight:700">' + esc(t) + '<div style="font-size:12px;font-weight:800;color:#92400e">' + esc(coName(S, w)) + "</div></div></div>"; } catch (_) { return ""; }
   }
   setInterval(() => { try { coTick(); } catch (_) {} }, 1000);
@@ -9248,7 +9264,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     if (dsbOff && dock && vbar && K && (!coH() || sr.height - kHd - 24 - coH() >= 84) && (!dtFd || D.men.some((m) => m.act) || lastM)) { SS = dtRail("sbx-dtst"); SS.classList.add("dock", "open"); const sc = "d" + w + ":" + kHd + ":" + coH(); if (SS.dataset.stk !== sc) { SS.dataset.stk = sc; Object.assign(SS.style, { left: "auto", right: "8px", width: w + "px", top: (kHd + 16 + coH()) + "px", bottom: "8px", height: "auto" }); }
       const ac = D.men.find((m) => m.act) || lastM, ssig = JSON.stringify([ac && ac.pid, ac && ac.st, D.boards, D.men.map((m) => [m.name, m.w, m.st])]); if (SS.dataset.sig !== ssig) { SS.dataset.sig = ssig; SS.querySelector(".body").innerHTML = dtStatsHtml(D, ac); } }
     else if (SS) SS.remove();
-    if (coShow() && (dock || flow)) coDtPlace(stage, flow ? dtPh() : null, kHd + 16, w); else if (coShow() === 2 && !stack && gap >= 84) coDtPlace(stage, null, 60, Math.min(w, 149)); else if (CO.el) { CO.el.remove(); CO.el = null; }   // 🧢 the coach: right wing, under the skill card
+    if (coShow() && (dock || flow)) coDtPlace(stage, flow ? dtPh() : null, kHd + 16, w); else if (coShow() && !stack && gap >= 84) coDtPlace(stage, null, 60, Math.min(w, 149)); else if (CO.el) { CO.el.remove(); CO.el = null; }   // 🧢 the coach: right wing, under the skill card
     const fm = D.fm || 100, act = D.men.find((m) => m.act) || null, sum = (a) => (a || []).reduce((x, y) => x + y, 0);
     const men = D.men.slice(); if (DTU.sort === "tp") men.sort((a, b) => b.tp - a.tp); else if (DTU.sort === "gain") men.sort((a, b) => sum(b.g) - sum(a.g));
     const lsig = JSON.stringify([dock, DTU.openL, DTU.sort, men, dtRaOn(), dtDirOn(), dkHide(), dtElfOn(), dtDecOn(), dtChime(), dtRoomyOn(), dtPiesOn(), dtSize(), dtSpentOn(), kitMxRest(), (() => { try { return localStorage.getItem("sbx-dt-cagetag") + localStorage.getItem("sbx-dt-welcome") + localStorage.getItem("sbx-dt-heat") + localStorage.getItem("sbx-dt-skin"); } catch (_) { return ""; } })(), !!document.querySelector("#dt .dt-desk .dk-rows")]);
