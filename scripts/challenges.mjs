@@ -7,8 +7,10 @@
 //      SmallBall's own and the tour board ranks by it. At most --max clubs a run, only ones that played since the last read.
 // Official games only (BigLeague and ProLeague), like SmallBall's own count. Ties and games between one owner's clubs don't count.
 // Writes, only when something changed:
-//   docs/challenges/board.json   { v, updated_at, since, now: countries with a club, clubs, rows: [[id, club, owner, star10, countries, of, gold]], news: [[when, id, country]], have: [clubs with each badge] }
+//   docs/challenges/board.json   { v, updated_at, since, now: countries with a club, clubs, rows: [[id, club, owner, star10, countries, of, gold]], news: [[when, id, country, beaten club, gold 1/0]], have: [clubs with each badge] }
 //   docs/challenges/c/<last digit of the club ID>.json   { v, c: { "<id>": { p: { "<country>": [game, day, beaten club, its star10, runs, runs against, gold 1/0, own star10] }, az, st: [star levels beaten], ow: owners beaten, b: [wins for each badge] } } }
+//   docs/challenges/next.json    { v, cn: { country: name }, t: { club ID: [name, star10] }, c: { "<id>": [[country, club to beat, gold 1/0], ...] } }: each touring club's
+//                                best next countries (nextStops below), for the kit, the status page and SB Alerts.
 //   docs/challenges/read.json    the robot's notes: { "<id>": { g: newest game when read, w: countries beaten, of } }. Don't hand-edit.
 // A stamp once given is kept, even if the beaten club changes its flag later. Never skills, mood or fit.
 //
@@ -17,7 +19,7 @@ import fs from "fs";
 import path from "path";
 import { pathToFileURL } from "url";
 
-export const SINCE = "2026-12-04", FAIR = 10, GIANT = 15, NEWS = 40;
+export const SINCE = "2026-12-04", FAIR = 10, GIANT = 15, NEWS = 200, STOPS = 6;
 export const BADGES = ["everybody", "walkoff", "comeback", "night", "onezero", "giant", "nohitter", "nine"];   // the order of `b`; the kit names them
 const num = (x) => +x || 0, sum = (a) => a.reduce((t, x) => t + num(x), 0);
 export const fresh = () => ({ p: {}, az: "", st: [], ow: 0, b: BADGES.map(() => 0) });
@@ -70,6 +72,26 @@ export function addRead(R, news, id, ans, newest, when) {
   news.splice(NEWS); return add;
 }
 
+// The countries each club should try next (Benton, Dec 26 2026: "we need to encourage filling out countries"). R = the robot's notes,
+// star = each club's latest star10, clubs = who can be suggested (played lately). One club per country it hasn't beaten: the
+// weakest one that still gives a gold stamp, or the strongest one below that. The easiest gold comes first, then plain stamps.
+export function nextStops(R, places, star, clubs, n = STOPS) {
+  const by = {}, out = {};
+  for (const id of clubs) { const p = places[id]; if (p && p.c2 && star[id]) (by[p.c2] = by[p.c2] || []).push(id); }
+  for (const a in by) by[a].sort((x, y) => star[x] - star[y] || x - y);
+  for (const id in R) {
+    const me = star[id], own = (places[id] || {}).o; if (!me || !R[id].w.length) continue; const won = new Set(R[id].w), L = [];
+    for (const a in by) {
+      if (won.has(a)) continue; const T = by[a].filter((t) => t !== id && !(own && places[t].o === own)); if (!T.length) continue;
+      const fair = T.find((t) => star[t] >= me - FAIR), t = fair && star[fair] <= me + 5 ? fair : T.filter((x) => star[x] < me - FAIR).pop() || fair;
+      L.push([a, +t, star[t] >= me - FAIR ? 1 : 0]);
+    }
+    const hard = (x) => (star[x[1]] > me + 5 ? 2 : x[2] ? 0 : 1);
+    L.sort((x, y) => hard(x) - hard(y) || star[x[1]] - star[y[1]] || x[0].localeCompare(y[0])); if (L.length) out[id] = L.slice(0, n);
+  }
+  return out;
+}
+
 async function main() {
   const arg = (k, d) => { const i = process.argv.indexOf("--" + k); return i > 0 ? process.argv[i + 1] : d; };
   const BASE = arg("base", "https://play.smallball.com").replace(/\/$/, ""), OUT = arg("out", "docs/challenges"), PAUSE = +arg("pause", 500), MAX = +arg("max", 120), J = (f) => JSON.parse(fs.readFileSync(f, "utf8"));
@@ -98,11 +120,17 @@ async function main() {
   }
   const rows = Object.keys(R).filter((id) => R[id].w.length).map((id) => [+id, (places[id] || {}).n || name[id] || "Club " + id, (places[id] || {}).o || "", star[id] || 0, R[id].w.length, R[id].of, Object.entries((C[id] || fresh()).p).filter(([k, p]) => p[6] && R[id].w.includes(k)).length])
     .sort((a, b) => b[4] - a[4] || b[6] - a[6] || a[0] - b[0]);
+  // who beat whom, for stamps the robot could trace to a game
+  for (const n of news) if (n.length < 4) { const p = ((C[n[1]] || {}).p || {})[n[2]]; if (p) n.push(p[2], p[6]); }
+  const last = Object.values(newest).sort().pop() || "", lately = Object.keys(newest).filter((id) => Date.parse(last) - Date.parse(newest[id]) < 14 * 864e5);
+  const stops = nextStops(R, places, star, lately), T = {}, cn = {};
+  for (const L of Object.values(stops)) for (const [, t] of L) T[t] = [(places[t] || {}).n || name[t] || "Club " + t, star[t]];
+  for (const p of Object.values(places)) if (p.c2 && p.cn) cn[p.c2] = p.cn;
   const have = BADGES.map((_, i) => Object.values(C).filter((c) => c.b[i]).length);
   fs.mkdirSync(path.join(OUT, "c"), { recursive: true });
   let files = 0; const put = (f, d) => { const p = path.join(OUT, f), t = JSON.stringify(d) + "\n"; if (!fs.existsSync(p) || fs.readFileSync(p, "utf8") !== t) { fs.writeFileSync(p, t); files++; } };
   for (let i = 0; i < 10; i++) put("c/" + i + ".json", { v: 1, c: Object.fromEntries(Object.entries(C).filter(([id]) => +id % 10 === i)) });
-  put("read.json", R);
+  put("read.json", R); put("next.json", { v: 1, cn, t: T, c: stops });
   const board = { v: 1, updated_at: B0.updated_at || when, since: SINCE, now, clubs: rows.length, rows, news, have };
   if (JSON.stringify(board) !== JSON.stringify(B0)) put("board.json", { ...board, updated_at: when });
   console.log(`Challenges: ${G.length} games, ${Object.keys(C).length} clubs with a win. Read ${read} of ${due.length} clubs due. ${files} file(s) changed. Leader: ${rows[0] ? rows[0][1] + " " + rows[0][4] : "none"}`);

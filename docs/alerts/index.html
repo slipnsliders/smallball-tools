@@ -385,7 +385,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
         '<td style="text-align:right"><button class="sec" data-rm="' + c + '" title="Take this club out of SB Alerts" style="padding:3px 8px;font-size:13px;margin:0">✕</button></td></tr>'; }).join('');
     [].forEach.call($('me-prefs').querySelectorAll('[data-rm]'), function (b) { b.onclick = function () { var c = b.getAttribute('data-rm'); if (!confirm('Take club ' + c + ' out of SB Alerts (email and phone)?')) return; save(ME.clubs.filter(function (x) { return x !== c; }), $('t-on').checked, '✓ Removed'); }; });
     [].forEach.call($('me-prefs').querySelectorAll('input'), function (b) { b.onchange = function () { saveDeck('✓ Saved', 'me'); }; });
-    ME.push = o.push || ''; ME.noMail = o.noMail || ''; ME.lgMail = o.lgMail || ''; ME.cfbMail = o.cfbMail || ''; ME.evPh = !!o.evPh; ME.evSet = {}; ME.ru = o.ru === true; wayPaint(); $('s-tp').value = String(o.tpAt != null ? o.tpAt : 0); $('st-tp').textContent = o.tpAt ? o.tpAt + '%' : 'Off'; $('st-tp').classList.toggle('on', !!o.tpAt); tpSeen(o.tpSeen || {});
+    ME.push = o.push || ''; ME.noMail = o.noMail || ''; ME.lgMail = o.lgMail || ''; ME.cfbMail = o.cfbMail || ''; ME.world = o.world || ''; ME.evPh = !!o.evPh; ME.evSet = {}; ME.ru = o.ru === true; wayPaint(); $('s-tp').value = String(o.tpAt != null ? o.tpAt : 0); $('st-tp').textContent = o.tpAt ? o.tpAt + '%' : 'Off'; $('st-tp').classList.toggle('on', !!o.tpAt); tpSeen(o.tpSeen || {});
     if (!ME.loaded) { ME.loaded = 1; loadLg(); loadPl(); loadFan(); loadDue(); loadLive(); loadRes(); pushMe(); loadSp(); loadRu(''); var pc = cget('pm'); if (pc && pc.e === ME.e) pmDraw(pc.j); loadPm(); if (/(^#|&)msgs(&|$)/.test(location.hash)) pmSheet(''); }
     if (WZ && !WZ.used) { WZ.used = 1; wzApply(); }
     $('me-clubs').innerHTML = o.clubs.map(function (c) { return '<span class="club">' + c + ' <button data-c="' + c + '" title="Remove">✕</button></span>'; }).join('');
@@ -394,7 +394,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   function saveDeck(msg, w) {
     var P = {}; [].forEach.call($('me-prefs').querySelectorAll('input'), function (b) { var a = b.getAttribute('data-p').split(':'); P[a[0]] = P[a[0]] || {}; P[a[0]][a[1]] = b.checked ? 1 : 0; });
     $('ok-deck').textContent = ''; $('e-deck').textContent = ''; $('ok-chal').textContent = ''; $('ok-ru').textContent = ''; $('ok-hill').textContent = ''; P._chal = $('t-chal').checked ? 1 : 0; P._hill = $('t-hill').checked ? 1 : 0; P._chk = [].filter.call($('chal-kinds').querySelectorAll('input'), function (b) { return b.checked; }).map(function (b) { return b.getAttribute('data-k'); }).join('') || '-'; P._mine = [].filter.call($('chal-mine').querySelectorAll('input'), function (b) { return b.checked; }).map(function (b) { return b.getAttribute('data-m'); }).join('') || '-'; P._ru = $('t-ru').checked ? 1 : 0; P._ruh = Number($('s-ruh').value); P._rus = [].filter.call($('ru-secs').querySelectorAll('input'), function (b) { return b.checked; }).map(function (b) { return b.getAttribute('data-s'); }).join('') || '-';
-    P._px = ME.push || '-'; P._ex = ME.noMail || '-'; P._own = 1; if (ME.evSet && ME.evSet.lg) P._lg = ME.evSet.lg; if (ME.evSet && ME.evSet.cfb) P._cfb = ME.evSet.cfb; ME.evSet = {}; P._tp = Number($('s-tp').value) || 0; ['way', 'tp'].forEach(function (k) { $('ok-' + k).textContent = ''; });
+    P._px = ME.push || '-'; P._ex = ME.noMail || '-'; P._own = 1; if (ME.evSet && ME.evSet.lg) P._lg = ME.evSet.lg; if (ME.evSet && ME.evSet.cfb) P._cfb = ME.evSet.cfb; if (ME.evSet && ME.evSet.we) P._we = ME.evSet.we; ME.evSet = {}; P._tp = Number($('s-tp').value) || 0; ['way', 'tp'].forEach(function (k) { $('ok-' + k).textContent = ''; });
     api({ do: 'prefs', email: ME.e, k: ME.k, emailOn: $('t-on').checked, deck: $('t-deck').checked, deckHour: Number($('s-hour').value), prefs: JSON.stringify(P) }, null, $('e-' + (w || 'deck'))).then(function (o) { if (o) { paint(o); $('ok-' + (w || 'deck')).textContent = msg; } });
   }
   (function () { var h = ''; for (var i = 0; i < 24; i++) h += '<option value="' + i + '">' + ((i % 12) || 12) + ':00 ' + (i < 12 ? 'AM' : 'PM') + ' ET</option>'; $('s-hour').innerHTML = h; $('s-ruh').innerHTML = h; })();
@@ -1168,16 +1168,17 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   // ⚾🏈 The Lockout League and the CFB Playoff are rows here too (Benton, Dec 25: "Everything runs through there"). Tournament
   // Central 4.56 sends lgMail (yes / series / no) and cfbMail (yes / no) only when this address is in them.
   function evOn() { return (ME.lgMail && ME.lgMail !== 'no' ? 1 : 0) + (ME.cfbMail === 'yes' ? 1 : 0); }
-  function mailAny() { return WAYS.some(function (w) { return ME.noMail.indexOf(w[0]) < 0; }) || evOn() > 0; }
-  function mailAll(on) { ME.noMail = on ? '' : WAYS.map(function (w) { return w[0]; }).join(''); if (ME.lgMail) ME.lgMail = ME.evSet.lg = on ? 'yes' : 'no'; if (ME.cfbMail) ME.cfbMail = ME.evSet.cfb = on ? 'yes' : 'no'; }
+  function mailAny() { return WAYS.some(function (w) { return ME.noMail.indexOf(w[0]) < 0; }) || evOn() > 0 || ME.world === 'yes'; }
+  function mailAll(on) { ME.noMail = on ? '' : WAYS.map(function (w) { return w[0]; }).join(''); if (ME.lgMail) ME.lgMail = ME.evSet.lg = on ? 'yes' : 'no'; if (ME.cfbMail) ME.cfbMail = ME.evSet.cfb = on ? 'yes' : 'no'; if (ME.world) ME.world = ME.evSet.we = on ? 'yes' : 'no'; }
   // 📲 v4.57: l = Lockout League, b = CFB Playoff on the phone. o.evPh = Tournament Central can send them.
-  function pushAll() { return WAYS.map(function (w) { return w[0]; }).join('') + (ME.evPh && ME.lgMail ? 'l' : '') + (ME.evPh && ME.cfbMail ? 'b' : ''); }
+  function pushAll() { return WAYS.map(function (w) { return w[0]; }).join('') + (ME.evPh && ME.lgMail ? 'l' : '') + (ME.evPh && ME.cfbMail ? 'b' : '') + (ME.world ? 'w' : ''); }
   function pushFull() { return pushAll().split('').every(function (k) { return ME.push.indexOf(k) >= 0; }); }
   function wayPaint() {
     var ph = function (k) { return '<td class="c' + (ME.evPh ? '"><input type="checkbox" data-w="p' + k + '"' + (ME.push.indexOf(k) >= 0 ? ' checked' : '') + '>' : ' muted">–') + '</td>'; };
     $('way').innerHTML = '<tr class="h"><td></td><td class="c">📧 Email</td><td class="c">📲 Phone</td></tr>' +
       (ME.lgMail ? '<tr><td>⚾ Lockout League' + (ME.lgMail === 'no' ? '' : '<select id="ev-lgk" aria-label="Which Lockout League emails">' + [['yes', 'Every email'], ['series', 'Series emails only']].map(function (x) { return '<option value="' + x[0] + '"' + (ME.lgMail === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>') + '</td><td class="c"><input type="checkbox" id="ev-lg"' + (ME.lgMail !== 'no' ? ' checked' : '') + '></td>' + ph('l') + '</tr>' : '') +
       (ME.cfbMail ? '<tr><td>🏈 CFB Playoff</td><td class="c"><input type="checkbox" id="ev-cfb"' + (ME.cfbMail === 'yes' ? ' checked' : '') + '></td>' + ph('b') + '</tr>' : '') +
+      (ME.world ? '<tr><td>🌍 Around the World (your club beats a new country, and where to go next)</td><td class="c"><input type="checkbox" id="ev-we"' + (ME.world === 'yes' ? ' checked' : '') + '></td>' + ph('w') + '</tr>' : '') +
       WAYS.map(function (w) {
       return '<tr><td>' + w[1] + '</td><td class="c"><input type="checkbox" data-w="e' + w[0] + '"' + (ME.noMail.indexOf(w[0]) < 0 ? ' checked' : '') + '></td>' +
         '<td class="c"><input type="checkbox" data-w="p' + w[0] + '"' + (ME.push.indexOf(w[0]) >= 0 ? ' checked' : '') + '></td></tr>'; }).join('') +
@@ -1187,6 +1188,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
       wayPaint(); saveDeck('✓ Saved', 'way'); }; });
     if ($('ev-lg')) $('ev-lg').onchange = function () { ME.lgMail = ME.evSet.lg = this.checked ? 'yes' : 'no'; saveDeck('✓ Saved', 'way'); };
     if ($('ev-lgk')) $('ev-lgk').onchange = function () { ME.lgMail = ME.evSet.lg = this.value; saveDeck('✓ Saved', 'way'); };
+    if ($('ev-we')) $('ev-we').onchange = function () { ME.world = ME.evSet.we = this.checked ? 'yes' : 'no'; saveDeck('✓ Saved', 'way'); };
     if ($('ev-cfb')) $('ev-cfb').onchange = function () { ME.cfbMail = ME.evSet.cfb = this.checked ? 'yes' : 'no'; saveDeck('✓ Saved', 'way'); };
     [].forEach.call($('way').querySelectorAll('input[data-w]'), function (b) { b.onchange = function () {
       var k = b.getAttribute('data-w'), ch = k[1];
@@ -1199,7 +1201,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   }
   // 📧 Slip, Dec 19: "Make sure its obvious how to turn emails on and off in one central place": one card, one big switch.
   function mailState() {
-    var tot = WAYS.length + (ME.lgMail ? 1 : 0) + (ME.cfbMail ? 1 : 0), on = WAYS.filter(function (w) { return ME.noMail.indexOf(w[0]) < 0; }).length + evOn(), paused = $('t-on') && !$('t-on').checked;
+    var tot = WAYS.length + (ME.lgMail ? 1 : 0) + (ME.cfbMail ? 1 : 0) + (ME.world ? 1 : 0), on = WAYS.filter(function (w) { return ME.noMail.indexOf(w[0]) < 0; }).length + evOn() + (ME.world === 'yes' ? 1 : 0), paused = $('t-on') && !$('t-on').checked;
     $('mail-state').innerHTML = paused ? '⏸ Everything is paused (email and phone). Tick ⏯ All alerts on in 📋 Your clubs to start again.'
       : !on ? '📧 Emails are <span style="color:#ff8a8a">OFF</span>. Phone alerts and this app carry on.'
       : '📧 Emails are <span style="color:#22c55e">ON</span> for ' + (on === tot ? 'every kind of alert you switch on below.' : on + ' of ' + tot + ' kinds.');
