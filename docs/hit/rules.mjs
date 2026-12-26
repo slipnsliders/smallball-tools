@@ -17,6 +17,10 @@ export function grounder(M, who, gone) {   // gone = the bases where a runner wa
   const f = forced(M), all = [{ who, from: 0, to: 1 }, ...stay(M).map((m) => (m.from < f ? { ...m, to: m.from + 1 } : m))]; for (const m of all) if (m.to > m.from && gone.includes(m.to)) { m.out = true; M.outs++; }
   if (!all.some((m) => m.out)) M.hits[M.half]++; return place(M, all);
 }
+// runners on their own: who goes for base b on his own hit (out = they got him there, so the hit is worth a base less), a steal from a base, and a pitch that got away
+export function ran(M, who, b, out) { const n = out ? Math.max(1, b - 1) : b, r = hit(M, n, who); if (out) { if (n < 4) M.on[n - 1] = null; M.outs++; } return r; }
+export function steal(M, from, safe) { const r = place(M, stay(M).map((m) => (m.from === from ? (safe ? { ...m, to: from + 1 } : { ...m, to: from + 1, out: true }) : m))); if (!safe) { M.outs++; if (M.outs > 2) { M.at[M.half]--; M.pa--; } } return r; }   // three outs on a steal: the same batter leads off next time
+export const wild = (M) => place(M, stay(M).map((m) => ({ ...m, to: m.from + 1 })));
 export function strike(M) { M.strikes++; return M.strikes > 2; }
 export function ball(M) { M.balls++; return M.balls > 3; }
 // the batter is done. Says what comes next: "" = the next batter, "side" = switch sides, "over" = that's the game
