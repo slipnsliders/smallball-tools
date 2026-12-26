@@ -796,6 +796,11 @@ async function logoButton(i, env, id) {
 //   POST /skins/thumb        { id, thumb, key | token }   add a missing thumbnail (mods with the bot key, or the maker)
 //   GET  /skins/remove?key=<SHARED_SECRET>&id=<id>     backup removal (the Gallery's ?mod mode uses this)
 //   GET  /skins/rebuild?key=<SHARED_SECRET>            rebuild the list from the per-skin records (also runs hourly)
+//   POST /skins/admin        { action, id, key: SHARED_SECRET | token }  🛠 skin manager (Gallery ?mod) and ✏️ Edit mine:
+//                            list (mod: every player-made skin, hidden ones too) · hide / unhide (mod: out of / back in the
+//                            Gallery and the Club Kits) · edit { name, by, [mod: vintage, era, from] } · replace { image, thumb }
+//                            (a new picture, checked like a share; v goes up so pages fetch it fresh). Makers can edit and
+//                            replace their own skin with the token from share time.
 //   POST /skins/delete       { id, token }   the maker deletes their own skin. submit answers with a one-time token
 //                            the sharer's browser keeps (sbx-skin-mine); only its SHA-256 is stored, under skin:own:<id>
 // 🧱 Built to last (Dec 16, 2026 audit):
@@ -847,7 +852,7 @@ async function skinIndex(env) { try { return JSON.parse((await skinKV(env).get('
 async function skinStats(env) { try { return JSON.parse((await skinKV(env).get('skin:stats')) || '{}') || {}; } catch (e) { return {}; } }
 const skinB64 = (s, re) => { const b64 = String(s || '').replace(re, ''); return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); };
 // the parts of a row worth keeping (and small enough for a key's 1 KB of metadata)
-const SKIN_ROW_KEYS = ['id', 'park', 'name', 'by', 'w', 'h', 'at', 'type', 'likes', 'uses', 'featured', 'vintage', 'era', 'from', 'th', 'r2', 'hidden', 'tags'];
+const SKIN_ROW_KEYS = ['id', 'park', 'name', 'by', 'w', 'h', 'at', 'type', 'likes', 'uses', 'featured', 'vintage', 'era', 'from', 'th', 'r2', 'hidden', 'tags', 'v'];
 function skinRowPack(r) {
   const o = {}; for (const k of SKIN_ROW_KEYS) if (r[k] !== undefined && r[k] !== '' && r[k] !== false && !(Array.isArray(r[k]) && !r[k].length)) o[k] = r[k];
   while (JSON.stringify(o).length > 1000 && o.name && o.name.length > 8) o.name = o.name.slice(0, -4);   // a key's metadata holds 1 KB
@@ -1021,6 +1026,42 @@ async function skinRoute(req, env, ctx, url) {
     const row = (await skinIndex(env)).find((r) => r.id === id); if (!row) return out({ error: 'No such skin.' }, 404);
     const next = Object.assign({}, row, { tags }); await skinRowPut(env, next); await skinRebuild(env, next);
     return out({ ok: true, tags });
+  }
+  if (req.method === 'POST' && p === '/skins/admin') {   // 🛠 mods (the bot key) · ✏️ makers (their share token) for edit/replace
+    const o = await req.json().catch(() => ({})), act = String(o.action || ''), id = String(o.id || ''), tok = String(o.token || '');
+    const mod = !!env.SHARED_SECRET && String(o.key || '') === env.SHARED_SECRET;
+    let owner = false;
+    if (!mod && (act === 'edit' || act === 'replace') && /^[a-z0-9-]{4,60}$/.test(id) && /^[0-9a-f]{36}$/.test(tok)) { const want = await kv.get('skin:own:' + id); owner = !!want && want === await skinHash(tok); }
+    if (!mod && !owner) return out({ error: tok ? 'Only the browser that shared this skin can change it. Ask a mod.' : 'not allowed' }, 403);
+    if (act === 'list') return out({ ok: true, skins: await skinIndex(env) });
+    if (!/^[a-z0-9-]{4,60}$/.test(id)) return out({ error: 'Which skin?' }, 400);
+    const row = (await skinIndex(env)).find((r) => r.id === id); if (!row) return out({ error: 'That skin is gone.' }, 404);
+    const next = Object.assign({}, row);
+    if (act === 'hide') next.hidden = true;
+    else if (act === 'unhide') delete next.hidden;
+    else if (act === 'edit') {
+      const name = skinClean(o.name, 40), by = skinClean(o.by, 30);
+      if (name.length < 2 || by.length < 2) return out({ error: 'A name and a maker, please (2 letters or more).' }, 400);
+      next.name = name; next.by = by;
+      if (mod && 'vintage' in o) { if (o.vintage) Object.assign(next, { vintage: true, era: skinClean(o.era, 20), from: skinClean(o.from, 30) }); else { delete next.vintage; delete next.era; delete next.from; } }
+    } else if (act === 'replace') {
+      const b64 = String(o.image || '').replace(/^data:image\/(jpeg|png);base64,/, '');
+      if (b64.length > SKIN_MAX * 1.4) return out({ error: 'That picture is too big (1.5 MB at most). Save it as a JPG.' }, 413);
+      let bytes; try { bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); } catch (e) { return out({ error: 'That picture could not be read.' }, 400); }
+      if (bytes.length > SKIN_MAX) return out({ error: 'That picture is too big (1.5 MB at most). Save it as a JPG.' }, 413);
+      const sz = imgSize(bytes), [W, H] = SKIN_SIZE[row.park] || [0, 0], WW = Math.round(H * 1160 / 730);
+      if (!sz) return out({ error: 'Skins have to be a JPG or PNG picture.' }, 400);
+      if ((sz.w !== W || sz.h !== H) && !(WW > W + 8 && sz.w === WW && sz.h === H)) return out({ error: `A ${SKIN_PARKS[row.park]} skin has to be exactly ${W}×${H}${WW > W + 8 ? ` (or ${WW}×${H} for a full art skin)` : ''}. This one is ${sz.w}×${sz.h}.` }, 400);
+      const r2 = await skinFilePut(env, id, bytes, sz.type);
+      const th = o.thumb ? skinThumb(o.thumb) : null;
+      if (th) await skinFilePut(env, id + '.th', th, 'jpg');
+      next.type = sz.type; next.v = (row.v || 0) + 1; if (r2) next.r2 = 1;
+      if (th) next.th = 1; else delete next.th;   // no fresh thumbnail: the old one would show the old picture
+      if (!th && skinR2(env)) { try { await skinR2(env).delete('skins/' + id + '.th'); } catch (e) { /* gone */ } }
+      if (typeof caches !== 'undefined') for (const e of ['.jpg', '.png', '.th.jpg']) ctx.waitUntil(caches.default.delete(url.origin + '/skins/' + id + e).catch(() => {}));
+    } else return out({ error: 'Unknown action.' }, 400);
+    await skinRowPut(env, next); await skinRebuild(env, next);
+    return out({ ok: true, skin: skinRowPack(next) });
   }
   if (req.method === 'POST' && p === '/skins/delete') {   // 🗑 Delete mine: only with the token handed back at share time
     const o = await req.json().catch(() => ({})), id = String(o.id || ''), tok = String(o.token || '');
