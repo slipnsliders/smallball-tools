@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.407.0
+// @version      1.407.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -546,7 +546,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.407.0";   // filled in by the build
+  const KIT_VERSION = "1.407.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4701,6 +4701,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.407.1", d: "Dec 26", k: "fix", items: ["📡 <b>SmallCast keeps up for the whole game.</b> Its play by play used to stop around the 2nd or 3rd inning, and the box score's last plays and the Radio's calls stopped with it. Now they run to the last out."] },
     { v: "1.407.0", d: "Dec 26", k: "small", sw: ["cstory"], items: ["📖 <b>Our story: say who your club is.</b> On your own club's page, press <b>📖 Write our story</b> beside its name. Add a team quote, where the name comes from and who you are as a club. Once a mod says OK, everybody with the Club Kit sees the quote under your name and can open the story. Look for 📖 Our story on other clubs' pages too."] },
     { v: "1.406.1", d: "Dec 26", k: "fix", items: ["🎄 <b>The Christmas lights are down</b> until next year, around SmallBall and on the Community Channel. Their ⚙ switch is gone too. Thanks for a fun December!"] },
     { v: "1.406.0", d: "Dec 26", k: "small", items: ["📈 <b>A new training report.</b> Press Finish training in either trainer. See the three men who grew most on the winners' steps, a chart of what your club gained in each skill, and a card for every man who trained. Green is what he gained and red is what slipped, down to a tenth of a point. Tap a skill in the chart to put the men who gained most in it first.", "🎉 New stars and big numbers (a man's first 80 in Running, say) get their own badge, and the ring by each name shows his TP left.", "🦊 Firefox: SmallBall's moving players show up now instead of an empty spot."] },
@@ -35926,4 +35927,27 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
   const tick = () => { try { paint(); if (ON && okNow && (LIVE === undefined ? Date.now() - readAt > 5000 : LIVE && Date.now() - readAt > 30000)) readLive(); } catch (_) {} };
   if (document.readyState !== "loading") tick(); else document.addEventListener("DOMContentLoaded", tick);
   setInterval(tick, 1000);
+})();
+// 📡 Keeps SmallBall's play-by-play moving (Dec 26, a player: "does the smallcast in top right always get stuck around
+// 2nd or 3rd inning?"). SmallBall's player keeps its last 40 plays (window.smallball.log, newest first) and redraws its
+// list (#playlog, the newest 12) only when the NUMBER of plays changes. Once 40 are kept the number stops changing, so the
+// list freezes for the rest of the game, and with it everything that reads it: SmallCast, the box score up top, the Radio.
+// This drops old plays the list doesn't show, so the number keeps moving and SmallBall redraws its own list as usual.
+// Runs in the page itself, in every frame with a game. Nothing is sent anywhere and the game is never touched.
+(() => {
+  if (window.__sbxPlaylog) return; window.__sbxPlaylog = 1;
+  if (!/[?&](watch|game)=\d/.test(location.search)) return;
+  const SHOWN = 12, FULL = 30, flat = (s) => String(s || "").replace(/\s+/g, "");
+  let late = 0;
+  setInterval(() => {
+    try {
+      const e = window.smallball, log = e && e.log; if (!Array.isArray(log) || log.length <= SHOWN) { late = 0; return; }
+      if (log.length >= FULL) { log.length = SHOWN + 1; late = 0; return; }
+      // The new number can happen to be the one it last drew (after a jump to another inning): if the newest play still
+      // isn't on the list two looks in a row, drop one more.
+      const top = document.querySelector("#playlog .ev"); if (!top) { late = 0; return; }
+      if (flat(top.textContent) === flat((log[0].half || "") + log[0].text)) late = 0;
+      else if (++late >= 2) { log.length--; late = 0; }
+    } catch (_) {}
+  }, 400);
 })();
