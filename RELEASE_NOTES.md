@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎮 **All 14 kid games in one place** (smallball.club/derby/ and smallball.club/hit/): one screen with every sport and every baseball game. Tap one and it starts. The Games button switches while you play, and a Next button waits after each round.
 - 📺 **SBSN card shelf**: a page at smallball.club/claim where owners will claim cards SBSN rips on the air. It's empty until the first Rip Break.
 - 📬 **Prizes go out faster**: the Prize Vault's payout manager now has one "Ready to send" list, with each ticket, club name and number, and it can open right on SmallBall (staff page).
 - 🔓 **Tournament Central 4.60: sign-ups can reopen for a few minutes after the draw**, as long as no game has started. Everyone already in stays in, and the bracket is drawn again when they close. Start over now leaves a finished tournament alone.

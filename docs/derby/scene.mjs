@@ -1,6 +1,6 @@
 // 🎉 What's behind the play: a painted backdrop for each sport, and a crowd that sits, cheers when you make one and groans when you miss.
 // The pictures are in art/. fans.webp and fans-2.webp = 8 fans across, 3 poses down (sit, cheer, groan). golf.webp = the mini putt pieces, seen from above. park.webp = what stands around the holes. moments.webp = fireworks, bursts and a popper. people.webp = snacks, camera, flag, drum across, 2 poses down.
-import { cl } from "./kit.mjs?v=21";
+import { cl } from "./kit.mjs?v=22";
 const pic = (n, then, v = 1) => { const i = new Image(); i.onload = () => then && then(); i.src = "art/" + n + ".webp?v=" + v; return i; }, BACK = {}; let FANS = null, MORE = null, FOLK = null, GOLF = null, PARK = null, FX = null;
 export function load(ids, then) { FANS = pic("fans", then); MORE = pic("fans-2", then, 2); FOLK = pic("people", then); GOLF = pic("golf", then); PARK = pic("park", then); FX = pic("moments"); for (const id of ids) BACK[id] = pic(id, then); }
 const TINT = { basketball: .3, soccer: .12, hockey: .1, football: .05, baseball: .16 };   // how much darker the picture gets, so the ball and the words stand out

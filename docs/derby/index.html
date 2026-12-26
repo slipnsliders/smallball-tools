@@ -5,7 +5,8 @@
 <meta name="description" content="One sport, one move, ten tries. Swipe a penalty kick, sink a trick shot or crush a home run with your own little player. No sign-in, and nothing on your real team changes.">
 <meta property="og:title" content="🏆 SmallBall Derby · SmallBall.Club"><meta property="og:description" content="One sport, one move, ten tries. How many can you make?">
 <link rel="stylesheet" href="../hit/hit.css?v=14">
-<link rel="stylesheet" href="derby.css?v=4">
+<link rel="stylesheet" href="../assets/arcade.css?v=1">
+<link rel="stylesheet" href="derby.css?v=5">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/app-180.png"><meta name="theme-color" content="#0e1b33">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SB Derby"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>
@@ -21,6 +22,7 @@
 <div class="view" id="view">
   <canvas id="cv" tabindex="0" aria-label="The field. Swipe to play, or use the arrow keys to aim and the space bar to go."></canvas>
   <div class="tools">
+    <button type="button" id="gamesb" hidden>Games</button>
     <button type="button" id="stop" hidden>Stop</button>
     <button type="button" id="snd" aria-pressed="true" aria-label="Sound">🔊</button>
     <button type="button" id="big" aria-pressed="false" aria-label="Full screen">⛶</button>
@@ -32,17 +34,18 @@
 </div>
 <div class="ctl">
   <section class="box start" id="start" hidden>
-    <div class="sports" id="sports" role="group" aria-label="Which sport"></div>
     <h1 id="title">SmallBall Derby</h1>
     <p class="who"><b id="who"></b><span id="whobest"></span></p>
     <div class="ask" id="rest" role="status" hidden><b>Stretch break!</b><span>You've played 20 minutes. Wiggle, get a drink, then come back.</span></div>
     <div class="tpr" id="tps"></div>
     <button type="button" class="play one-play" id="play">Play!</button>
+    <button type="button" id="next" hidden></button>
+    <div id="sports" role="group" aria-label="Pick a game"></div>
     <div class="lv" id="lv" role="group" aria-label="How hard"></div>
     <p class="lvt" id="lvt"></p>
     <p class="lvt" id="soon"></p>
     <div class="chips"><button type="button" id="pick"><canvas id="mini" aria-hidden="true"></canvas><span id="picks">Make my player</span></button><button type="button" id="home" hidden><img src="img/app-192.png" alt=""><span>Put it on my Home Screen</span></button></div>
-    <p class="lvt links"><a id="more" href="../hit/">Baseball games</a><button type="button" class="ln" id="grown">Grown-ups</button></p>
+    <p class="lvt links"><button type="button" class="ln" id="grown">Grown-ups</button></p>
     <p class="lvt foot">SmallBall.Club is an unofficial fan site.</p>
   </section>
 </div>
@@ -66,5 +69,5 @@
   <p class="fine">Your name and colors stay on this device, and you're the same player in the <a href="../hit/">baseball games</a>. This is just a game: nothing on a real SmallBall team changes.</p>
 </div></dialog>
 <noscript><p style="padding:20px">This game needs JavaScript turned on.</p></noscript>
-<script type="module" src="derby.mjs?v=21"></script>
+<script type="module" src="derby.mjs?v=22"></script>
 </body></html>

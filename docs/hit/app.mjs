@@ -2,6 +2,7 @@
 // It never talks to SmallBall and saves nothing on a server: team, guy, look, level, TP, the PIN and best scores stay in this browser (hit-*).
 // Teams come from the site's own files: docs/realstats/ (club names, men, hands.json) and docs/cards/club-colors.json.
 // The men are SmallBall's sprites as color numbers (men.bin, made by scripts/hit-art.mjs), painted here in the club's colors.
+import * as Arc from "../assets/arcade.mjs?v=1";
 import * as R from "./rules.mjs?v=5";
 import * as B from "./swing.mjs?v=1";
 const { LAG, LEVELS, swingAt } = B;
@@ -289,9 +290,18 @@ function umpire(a) {   // he makes the call down in the corner, off the play
 const say = (a, b) => { const [x, y] = $("say").children, was = x.textContent; x.textContent = a || ""; y.textContent = b || ""; if (a !== was) umpire(a || ""); if (a && a !== was) { $("say").classList.toggle("wow", BIG.test(a) || a === K.hr); x.classList.remove("punch"); void x.offsetWidth; if (!still.matches) x.classList.add("punch"); } };
 const homers = () => dots.filter((d) => d === "hr").length, plural = (n, k = game) => n + " " + (n === 1 ? GAMES[k].one : GAMES[k].many), points = () => (game === "run" ? took : game === "hit" ? homers() : dots.filter((d) => d !== "miss").length + (game === "throw" && lvl > 1 ? homers() : 0));
 const bestKey = (m = man, l = lvl, k = game) => m.id + "/" + (k === "hit" ? "" : k) + l + (k === "inning" || set.kind === "base" ? "" : set.kind), bests = mem.get("best", {});
-function show(s) { scr = s; $("game").dataset.scr = s; $("start").hidden = s !== "start"; $("game").dataset.game = game; $("swing").hidden = s !== "hit" || game !== "hit"; $("stop").hidden = s !== "hit"; $("score").hidden = s !== "hit" || !!M; board(); $("swing").textContent = set.swing === "swipe" && lvl ? "SWIPE!" : "SWING!"; full(); murmur(); }
+function show(s) { scr = s; $("game").dataset.scr = s; $("start").hidden = s !== "start"; $("game").dataset.game = game; $("swing").hidden = s !== "hit" || game !== "hit"; $("gamesb").hidden = $("stop").hidden = s !== "hit"; $("score").hidden = s !== "hit" || !!M; board(); $("swing").textContent = set.swing === "swipe" && lvl ? "SWIPE!" : "SWING!"; full(); murmur(); if (IN) window.parent.postMessage({ scr: s, game }, location.origin); }
 function score() { if (M) return board(); while (crumbs.length < dots.length) crumbs.push([crumbAt, dots[crumbs.length]]); crumbAt = 100 - pieLeft(man); pieHud(); $("hrs").textContent = plural(points()); }
 let crumbAt = 0, began = 0, took = 0, press = false, count = 0;   // count = strikes on this batter
+// ── every game, from anywhere: a baseball game starts right here, a sport belongs to the Derby (the page around this one, or a page of its own) ──
+const IN = window.parent !== window && /[?&]in=derby/.test(location.search);
+function quit() { if (M) { saveM(); jotM(); return leaveM(); } closeBook(); say(); g = { ph: "idle", t: 0, sw: -1, fx: [] }; }
+function pick(k) {
+  if (scr === "hit") quit();
+  if (Arc.game(k).page === "derby") { if (IN) window.parent.postMessage({ arc: k }, location.origin); else location.href = `../derby/?sport=${k}&go=1`; return; }
+  game = k; mem.set("game", k); cam = null; if (!IN) try { const u = new URL(location.href); u.searchParams.set("game", k); history.replaceState(null, "", u); } catch (_) {}
+  start(); if (k === "inning") { $("play").focus({ preventScroll: true }); scrollTo({ top: 0 }); } else if ($("rest").hidden) play();   // a whole game has choices to make first
+}
 function play() {
   if (game === "inning") { if (awake().length) return playM(); }
   if (tp(man) <= 0) { const m = awake()[0]; if (m) { man = m; mem.set("man", m.id); start(); } return; }
@@ -1172,7 +1182,7 @@ function paintGame(hit, L, tick, calm) {
   }
 }
 let test = null;   // tools/hit-test.mjs, on localhost only: runs the clock faster and plays along
-function loop(ms) { const dt = Math.min(.05, (ms - (last || ms)) / 1000); last = ms; if (test) for (let i = 0; i < test.fast; i++) { step(dt); if (test.each) { touched = true; test.each(); } } else step(dt); draw(dt); requestAnimationFrame(loop); }
+function loop(ms) { const dt = Math.min(.05, (ms - (last || ms)) / 1000); last = ms; if (Arc.paused()) { draw(0); return requestAnimationFrame(loop); } if (test) for (let i = 0; i < test.fast; i++) { step(dt); if (test.each) { touched = true; test.each(); } } else step(dt); draw(dt); requestAnimationFrame(loop); }
 
 // ── the screens ──
 // "How was that?" after the first rounds of a new game or level, until they say Just right (3 rounds at most)
@@ -1211,11 +1221,10 @@ function start(title, note) {
   $("ask").hidden = true; delete $("game").dataset.ask;
   if (!par.games[game]) { game = Object.keys(GAMES).find((k) => par.games[k]); }   // a grown-up turned this one off
   if (!par.lvls[lvl]) lvl = par.lvls.indexOf(true);
-  $("modes").replaceChildren(...Object.keys(GAMES).filter((k) => par.games[k]).map((k) => { const b = document.createElement("button"); b.type = "button"; b.textContent = GAMES[k].name; b.setAttribute("aria-pressed", k === game); b.onclick = () => { game = k; mem.set("game", k); cam = null; start(); [...$("modes").children].find((x) => x.textContent === GAMES[k].name).focus(); }; return b; }));
-  $("modes").hidden = $("modes").children.length < 2;
-  show("start"); $("title").textContent = title || GAMES[game].title; $("title").classList.toggle("same", !title && !$("modes").hidden); $("play").textContent = title ? GAMES[game].again : "Play ball!";
+  $("game").classList.toggle("won", !!title); Arc.tiles($("modes"), game, pick); if (title) Arc.nextUp($("next"), game, pick); else $("next").hidden = true;
+  show("start"); $("title").textContent = title || GAMES[game].title; $("play").textContent = title ? GAMES[game].again : "Play ball!";
   const b = bests[bestKey()], nap = tp(man) <= 0, any = awake().length;
-  if (nap) { if (!title) $("title").classList.remove("same"); if (!title) $("title").textContent = any ? "Nap time!" : "All tired out!"; $("play").textContent = any ? "Next guy up!" : "Good night!"; note = (title && note ? note + " " : "") + (any ? (man.me ? "You're out of TP." : "He's out of TP.") : "Great job today! " + WAKE[par.fill]); }
+  if (nap) { if (!title) $("title").textContent = any ? "Nap time!" : "All tired out!"; $("play").textContent = any ? "Next guy up!" : "Good night!"; note = (title && note ? note + " " : "") + (any ? (man.me ? "You're out of TP." : "He's out of TP.") : "Great job today! " + WAKE[par.fill]); }
   $("play").disabled = nap && !any; pieRow(nap); $("game").classList.toggle("nap", nap);
   $("who").textContent = man.n || "Me"; $("whobest").textContent = note || (b ? "Best: " + plural(b) : club.t && !man.me ? club.n : "");
   $("lv").replaceChildren(...LEVELS.map((L, i) => { const x = document.createElement("button"), s = document.createElement("small"); x.type = "button"; x.append(L.name, s); s.textContent = L.age; x.setAttribute("aria-pressed", i === lvl); x.onclick = () => { lvl = i; mem.set("lvl", i); start(); $("lv").children[i].focus(); }; x.hidden = !par.lvls[i]; return x; }));
@@ -1345,10 +1354,10 @@ function key(k) {
   }
   grown(false);
 }
-function snd() { $("snd").textContent = sound ? "Sound on" : "Sound off"; $("snd").setAttribute("aria-pressed", sound); }
+function snd() { $("snd").textContent = sound ? "🔊" : "🔇"; $("snd").title = sound ? "Sound on" : "Sound off"; $("snd").setAttribute("aria-pressed", sound); }
 // the game covers the whole page while you bat on a phone, or when Full screen is on
 let wantFull = false; const small = matchMedia("(max-width:820px),(max-height:520px)");
-function full() { const on = wantFull || (scr === "hit" && small.matches); $("game").classList.toggle("big", on); document.body.style.overflow = on ? "hidden" : ""; $("big").hidden = scr === "hit" && small.matches; $("big").setAttribute("aria-pressed", wantFull); $("big").textContent = wantFull ? "Small screen" : "Full screen"; size(); }
+function full() { const on = wantFull || (scr === "hit" && small.matches); $("game").classList.toggle("big", on); document.body.style.overflow = on ? "hidden" : ""; $("big").hidden = IN || (scr === "hit" && small.matches); $("big").setAttribute("aria-pressed", wantFull); $("big").title = wantFull ? "Small screen" : "Full screen"; size(); }
 function big(on) { wantFull = on; full(); }
 
 $("play").onclick = play;
@@ -1392,7 +1401,8 @@ addEventListener("keydown", (e) => { if (scr !== "hit" || e.repeat || (e.key !==
 $("rep").onclick = () => { report(); $("rdlg").showModal(); };
 $("rdone").onclick = () => $("rdlg").close();
 addEventListener("pagehide", closeBook);
-$("stop").onclick = () => { if (M) { saveM(); jotM(); return leaveM(); } closeBook(); say(); g = { ph: "idle", t: 0, sw: -1, fx: [] }; start(); $("play").focus({ preventScroll: true }); };
+$("stop").onclick = () => { const whole = !!M; quit(); if (whole) return; start(); $("play").focus({ preventScroll: true }); };
+$("gamesb").onclick = () => Arc.tray(M ? "inning" : game, pick);
 $("mtable").onclick = standings;
 $("tdone").onclick = () => $("tdlg").close();
 $("tnew").onclick = () => { const b = $("tnew"); if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Sure? This clears the season. Tap again"; return; } const K = kept(); if (K && K.season) mem.set("match", null); mem.set("season", null); $("tdlg").close(); start(); };
@@ -1445,7 +1455,7 @@ async function boot() {
   const get = t || (mine && mine.t), team = get && !(mine && Date.now() - mine.at < 2592e5) ? loadClub(get).then((x) => { if (scr === "load") useClub(x, id); else mem.set("club", x); }).catch(() => {}) : null;
   try { await art; } catch (e) { console.error(e); say("Rain delay", "The game didn't load. Reload the page, or try a newer browser."); return; }
   await Promise.race([team, new Promise((r) => setTimeout(r, 4000))]);
-  if (scr === "load") start();
+  if (scr === "load") { start(); if (q.has("go") && game === q.get("game")) { if (game !== "inning") play(); } else if (IN) start(); }
 }
 if (location.hostname === "localhost") test = globalThis.hitTest = { say, get train() { return { train, now1, slices: slices(man), left: pieLeft(man) }; }, fast: 1, each: null, LAG, get now() { return { M, g, game, scr, K, waiting, touched }; }, clock: (s) => { log = { d: day(Date.now()), n: {}, s }; }, get sum() { return sum && sum[0] * sum[1]; }, tank: (v) => { tank = { at: Date.now(), v: Array(61).fill(v) }; saveTank(); }, swing: () => swing(), jump, meet: (off, pow) => { man.r = "5" + pow + "55"; g = { ph: "pitch", t: 0, sw: 0, fx: [], off, T: LEVELS[lvl].T }; contact(); const F = g.fly; pops = []; return g.missed ? "miss" : F.foul ? "foul" : F.hr ? "hr" : F.out ? (F.k || (F.gr ? "ground" : "fly")) + " out" : String(F.bases); }, hold: (v) => { press = v; }, pitch: (off) => throwPitch([hand(), [HX + g.to + off, HY + 6]], 450) };
 // The Derby shows the Grown-ups screen in a frame of its own (docs/derby/home.mjs), so it works inside the Home Screen app too

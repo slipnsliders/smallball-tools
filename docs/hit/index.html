@@ -5,43 +5,50 @@
 <meta name="description" content="Hit homers, run down fly balls, steal bases and strike them out: SmallBall mini games for kids and grown-ups. Play with your own club's men. No sign-in, and nothing on your real team changes.">
 <meta property="og:title" content="⚾ Hit! · SmallBall.Club"><meta property="og:description" content="Hit homers, run down fly balls, steal bases and strike them out with your own men. SmallBall mini games for kids and grown-ups.">
 <meta property="og:image" content="https://smallball.club/hit/parks/ocean.jpg">
-<link rel="stylesheet" href="hit.css?v=15">
-<script src="../assets/sitebar.js?v=20261224i" defer></script>
+<link rel="stylesheet" href="hit.css?v=16">
+<link rel="stylesheet" href="../assets/arcade.css?v=1">
+<script>
+// Inside the Derby (docs/derby/derby.mjs opens these games in a frame) the page around it has the site bar already
+if (window.parent !== window) document.documentElement.classList.add("framed"); else { var s = document.createElement("script"); s.src = "../assets/sitebar.js?v=20261224i"; s.defer = true; addEventListener("DOMContentLoaded", function () { document.head.appendChild(s); }); }
+</script>
 <link rel="stylesheet" href="../assets/one-style.css?v=1">
 </head><body>
 <main id="game" data-scr="load">
 <div class="view" id="view">
   <canvas id="cv" tabindex="-1" aria-label="The batter at home plate"></canvas>
   <div class="tools">
+    <button type="button" id="gamesb" hidden>Games</button>
     <button type="button" id="stop" hidden>Stop</button>
-    <button type="button" id="gear">Settings</button>
-    <button type="button" id="snd" aria-pressed="true">Sound on</button>
-    <button type="button" id="big" aria-pressed="false">Full screen</button>
+    <button type="button" id="gear" aria-label="Settings" title="Settings">⚙️</button>
+    <button type="button" id="snd" aria-pressed="true" aria-label="Sound">🔊</button>
+    <button type="button" id="big" aria-pressed="false" aria-label="Full screen">⛶</button>
   </div>
   <div class="score" id="score" hidden><div class="dots" id="dots"></div><p><b id="hrs">0 homers</b><small id="left"></small></p></div>
   <div class="score mb" id="board" hidden><b role="img"></b><span></span><span></span><span class="bs" role="img"><i></i><i></i><i></i></span><span role="img"></span><span class="os" role="img"><i></i><i></i></span></div>
+  <div class="logo" id="logo" aria-hidden="true"><i>SmallBall</i><b><span>D</span><span>E</span><span>R</span><span>B</span><span>Y</span></b></div>
   <div id="ump" aria-hidden="true" hidden></div>
   <div id="gain" aria-hidden="true"></div>
   <div class="say" id="say" role="status" aria-live="polite"><b></b><span></span></div>
 </div>
 <div class="ctl">
   <section class="box start" id="start" hidden>
-    <div class="modes" id="modes" role="group" aria-label="Which game"></div>
     <h1 id="title">Hit!</h1>
     <p class="who"><b id="who"></b><span id="whobest"></span></p>
     <p id="earn" hidden></p>
     <div class="tpr" id="tps"></div>
-    <div class="ask" id="ask" hidden><b>How was that?</b><div id="askb" role="group" aria-label="How was that?"><button type="button" data-v="1">Too easy</button><button type="button" data-v="0">Just right</button><button type="button" data-v="-1">Too hard</button></div></div>
     <div class="ask" id="rest" role="status" hidden><b>Stretch break!</b><span>You've played 20 minutes. Wiggle, get a drink, then come back.</span></div>
     <button type="button" class="play one-play" id="play">Play ball!</button>
+    <button type="button" id="next" hidden></button>
+    <div class="ask" id="ask" hidden><b>How was that?</b><div id="askb" role="group" aria-label="How was that?"><button type="button" data-v="1">Too easy</button><button type="button" data-v="0">Just right</button><button type="button" data-v="-1">Too hard</button></div></div>
     <div class="mset" id="mset" hidden>
       <div id="mold"><p id="moldt"></p><button type="button" class="ln" id="mnew">Start a new game instead</button></div>
       <div id="mpick"><div class="opts" id="mkind" role="group" aria-label="One game or a season"></div><p><b id="mfoe"></b> <button type="button" class="ln" id="mother">Another team</button></p><div class="opts" id="mlen" role="group" aria-label="How long"></div></div>
       <button type="button" class="ln" id="mtable" hidden>Standings and stats</button>
     </div>
+    <div id="modes" role="group" aria-label="Pick a game"></div>
     <div class="lv" id="lv" role="group" aria-label="How hard"></div>
     <p class="lvt" id="lvt"></p>
-    <div class="two"><button type="button" class="one-alt" id="pick" aria-label="Pick your player">Player</button><button type="button" class="one-alt" id="ppick" aria-label="Pick a park">Park</button><button type="button" class="one-alt" id="bpick" aria-label="Pick a ball">Ball</button></div>
+    <div class="chips"><button type="button" class="one-alt" id="pick" aria-label="Pick your player">Player</button><button type="button" class="one-alt" id="ppick" aria-label="Pick a park">Park</button><button type="button" class="one-alt" id="bpick" aria-label="Pick a ball">Ball</button></div>
     <button type="button" class="ln" id="rep" hidden>Training report</button>
     <button type="button" class="ln" id="grown">Grown-ups</button>
   </section>
@@ -131,5 +138,5 @@
   <p class="fine">Parks from the <a href="../skins/">Skin Gallery</a>, made by SmallBall players.</p>
 </div></dialog>
 <noscript><p style="padding:20px">This game needs JavaScript turned on.</p></noscript>
-<script type="module" src="app.mjs?v=22"></script>
+<script type="module" src="app.mjs?v=23"></script>
 </body></html>

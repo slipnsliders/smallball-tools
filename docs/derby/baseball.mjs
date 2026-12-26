@@ -1,9 +1,9 @@
 // Baseball: one swing. Swipe through the ball as it gets to the plate. It is the kid games' swing (../hit/swing.mjs), not a second one.
 // You stand behind home plate. Drawn in "park" units: the plate is at x 200 near the bottom, the wall is up at WALL.
-import { cue, pad } from "./cue.mjs?v=21";
-import { cl, mix, man, me } from "./kit.mjs?v=21";
+import { cue, pad } from "./cue.mjs?v=22";
+import { cl, mix, man, me } from "./kit.mjs?v=22";
 import * as B from "../hit/swing.mjs?v=1";
-import { back } from "./scene.mjs?v=21";
+import { back } from "./scene.mjs?v=22";
 const WALL = 96, CX = 200, BR = 4.6, WIND = 1.05, TEXT = ["The ball sits on a tee. Tap to hit it!", "Slow pitches. Swipe when the ring turns gold!", "Faster pitches, and no ring. A perfect swing is a homer!", "Real heat, with change-ups. Wait for it, then rip it!"];
 export const LEVELS = B.LEVELS.map((l, i) => ({ ...l, text: TEXT[i] }));
 export const sport = { id: "baseball", name: "Baseball", icon: "⚾", title: "Baseball: home run!", tries: 10, hint: "Swipe through the ball as it gets there", hint0: "Tap to swing!", LEVELS, turn, down, move, up, key, step, draw, paintField, view: (v) => { V = v; }, wall: () => WALL - 16 };
