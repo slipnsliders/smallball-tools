@@ -4,6 +4,10 @@
 (() => {
   "use strict";
 
+  // ⚽ SmallBall Soccer is its own game on the same site (/soccer). This kit is for baseball and stays off that page, where its
+  // link helper used to send every menu link to the baseball site. The manifest and the phone/iPad scripts skip it too.
+  if (/^\/soccer(?:\/|$)/.test(location.pathname)) return;
+
   // 💾 Room to save (Slip, Dec 24): SmallBall's page storage holds about 5 MB, shared by SmallBall and the kit. Once it was
   // full, every switch, note and plan quietly failed to save. In this file `localStorage` is this guard. When a save doesn't
   // fit it (1) clears copies the kit can fetch or work out again (KS_COPIES: never notes, plans, logs, settings or your own
@@ -62,7 +66,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.410.1";   // filled in by the build
+  const KIT_VERSION = "1.410.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4224,6 +4228,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.410.2", d: "Dec 26", k: "fix", items: ["⚾ <b>The kit keeps to baseball.</b> It stays off SmallBall's other sports pages, so their menus and links work as SmallBall made them."] },
     { v: "1.410.1", d: "Dec 26", k: "fix", mob: ["⚙️ On iPad, the Deluxe Trainer’s settings panel keeps its place when you flip a switch. It used to jump back to the top."], items: ["⚙️ <b>DT settings stays where you were.</b> Flip a switch far down the list and the panel keeps its place. It used to jump back to the top every time. A player sent this one in."] },
     { v: "1.410.0", d: "Dec 26", sw: ["team05"], items: ["↕ <b>Every table on the 2005 team page sorts.</b> Click a heading in the player table, the skill board or Recent Games. Click again to flip it, and a third time for the page's own order. Sorting Recent Games covers the whole season.", "🃏 <b>The player card is easy to read.</b> Click a man on a club page: each game is one line with its score, his whole stat line fits, and it wears the 2005 look when you do.", "🧢 <b>The club header stays tidy.</b> Leaving the 2005 page for Squad & Lineup used to push the records and buttons down the right side. They sit in rows under the name now, and every tab is in view, 2005 page too."],
       mob: ["🃏 <b>The player card is easy to read.</b> Tap SmallBall's player view on a man: each game is one line with its score."] },
