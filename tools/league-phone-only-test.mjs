@@ -2,7 +2,7 @@
 // nothing is sent. Run from the repo root: node tools/league-phone-only-test.mjs
 import fs from "node:fs"; import vm from "node:vm";
 const ctx = vm.createContext({ console, Date, JSON, Math, Utilities: { formatDate: () => "" } });
-vm.runInContext(fs.readFileSync("tournament-script/SmallBallTournament.gs", "utf8"), ctx);
+vm.runInContext(fs.readFileSync("tournament-script/SmallBallTournament.gs", "utf8").replace(/^const (lgWinStart_|lgEndOf_|lgDaysOf_|lgWinAt_|cfbTimes_|lgView_) =/gm, "var $1 ="), ctx);
 const run = (code) => vm.runInContext(code, ctx);
 let fails = 0; const ok = (c, what) => { console.log((c ? "✅ " : "❌ ") + what); if (!c) fails++; };
 run(`var CFBR, OTHER, UNV, web, AL_LINK, ALR = [], SENT = [], BROKEN = false, REP = { City: 'Atlanta', ClubID: '11', Email: 'Fan@example.com', EmailOK: 'yes', NotifyEmail: 'yes' };
@@ -48,4 +48,25 @@ start("-"); ok(run("(() => { const v = web({ do: 'unsub' }); return v.lgMail + v
 start("-"); ok(save({ _ex: "-", _own: 1 }, false).startsWith("no|no|") && run("REP.NotifyEmail") === "yes", "pause everything pauses both and keeps the picks");
 run("AL_LINK = (e) => mailPrefs_(LG_MAIL_, e)"); run("LG_AL_ROWS_ = null"); ok(/alerts\/.*go=mail/.test(run("AL_LINK('fan@example.com')")), "league email footer opens SB Alerts for someone who has it"); ok(/league\/join/.test(run("AL_LINK('else@example.com')")), "and the league page for someone who doesn't");
 run("SENT = []; lgSendCode_('fan@example.com', '123456', 'x')"); ok(run("SENT.length") === 1, "sign-in codes always go");
+// 📲 Lockout League and CFB Playoff on the phone (4.57), beside or instead of email
+run(`var PH = [], SP = {}, HOUR = 11, T0 = 1e12, NOW, SER, PV; pushTo_ = (e, k, on, m) => { if (on) PH.push([e, k, m.title, m.body, m.url]); return 1; };
+  Utilities.formatDate = (d, z, f) => f === 'H' ? String(HOUR) : 'Sat 9 PM'; PropertiesService = { getScriptProperties: () => ({ getProperty: (k) => SP[k] || null, setProperty: (k, v) => { SP[k] = v; } }) };
+  lgWinAt_ = () => 0; lgWinStart_ = () => T0; lgEndOf_ = () => T0 + 3 * LG_DAY_MS_; lgDaysOf_ = () => 3; lgSeries_ = () => ({ rows: SER }); lgRepsX_ = () => ({ rows: [REP] });
+  lgView_ = (s, club) => Object.assign({ club, me: 'Atlanta', them: 'Boston', mw: 1, tw: 0, nd: 3, n: 1, cap: 3, playedN: 0, games: [{ o: '22', played: false }] }, PV); chSubs_ = () => SUBS; var SUBS = {};
+  PV = {}; SER = [{ SeriesID: 'S1', Window: 0, Start: T0, Home: 'Atlanta', Away: 'Boston', Status: 'open' }];`);
+const who = (push, noMail = "-", on = "yes") => run(`LG_AL_ROWS_ = null; REP.NotifyEmail = 'yes'; PH = []; SENT = []; ALR = [{ Email: 'fan@example.com', Clubs: '11', On: '${on}', Push: '${push}', NoMail: '${noMail}' }];`);
+const tick = (h, hour) => run(`HOUR = ${hour}; PH = []; lgPhoneTick_(T0 + ${h} * 36e5); PH.map((x) => x[1] + ':' + x[2]).join('|')`);
+who("m"); ok(tick(11, 11) === "" && run("JSON.stringify(SP)") === "{}", "nobody ticked it: nothing sent, nothing marked");
+who("ml"); ok(tick(7, 7) === "", "nothing before 10 AM Eastern"); ok(tick(10, 10) === "l:⚾ Lockout League: Series 1 starts today", "the day's games at 10 AM: " + run("PH[0] && PH[0][2]"));
+ok(/1 to play/.test(run("PH[0][3]")) && /sbx_as=11#\/team\/22/.test(run("PH[0][4]")), "says what's left and opens the next game"); ok(tick(11, 11) === "", "once a day");
+ok(tick(20.5, 20) === "l:⏰ 4 hours left in today's Lockout League game", "last call when nothing's been played"); ok(tick(21, 21) === "", "last call once");
+run("PV = { playedN: 1 }"); ok(tick(34, 10) === "l:⚾ Lockout League: Game 2 today" && tick(44.5, 20) === "", "day 2, and no last call for a club that has played");
+run("SER[0].Status = 'final'"); ok(tick(73, 1) === "", "a series result waits for the morning"); ok(tick(82, 10) === "l:🏁 Lockout League: series final" && tick(83, 11) === "", "then comes once");
+const final = () => run(`(() => { PH = []; SENT = []; lgGameMail_({ Home: 'Atlanta', Away: 'Boston', Start: String(Date.now() - 36e5), Days: '[{}]' }, [REP], [{ gid: '1', t: Date.now(), by: '11', vs: '22', br: 5, vr: 2, side: 'h', ok: 1 }]); return SENT.length + '/' + PH.length; })()`);
+who("l"); ok(final() === "1/1", "a game's final: email and phone"); who("l", ALL + "x"); run("REP.NotifyEmail = 'no'"); ok(final() === "0/1", "phone only: " + final()); who("m"); ok(final() === "1/0", "email only"); who("l", "-", "no"); ok(final() === "0/0", "paused: neither");
+run("SUBS = { 11: [{ e: 'fan@example.com', kinds: 'e', mine: 'f' }] }"); who("lf"); ok(final() === "0/0", "📦 Final scores already sends it: no second buzz"); who("l"); ok(final() === "0/1", "Final scores not on the phone: the league sends it"); run("SUBS = {}");
+run(`CFBR.ClubID = '12'; cfbTimes_ = () => ({ air: Date.now() + 1e8 }); var CG = { Event: 'e1', Label: 'Rose Bowl', SchoolA: 'Ohio State', SchoolB: 'Oregon' }; CFBR.Event = 'e1';`);
+const cfb = () => run(`(() => { PH = []; SENT = []; cfbWindowEmails_(CG, { a: '12', b: '55', oa: 'Fan', ob: 'Gus' }, [CFBR]); return SENT.length + '/' + PH.length; })()`);
+who("b"); run("CFBR.NotifyEmail = 'yes'"); ok(cfb() === "1/1" && /Ohio State vs Oregon/.test(run("PH[0][3]")), "CFB window opens: email and phone"); run("CFBR.NotifyEmail = 'no'"); ok(cfb() === "0/1", "CFB phone only"); who("l"); ok(cfb() === "0/0", "CFB off on both");
+start("-"); ok(run(`web({ do: 'prefs', emailOn: true, prefs: JSON.stringify({ _px: 'mdcftrphlb', _ex: '-', _own: 1 }) }).push`) === "mdcftrphlb" && run("web({ do: 'me' }).evPh") === 1, "the page can save both letters");
 console.log(fails ? fails + " failed" : "All good"); process.exit(fails ? 1 : 0);
