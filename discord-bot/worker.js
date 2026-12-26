@@ -2037,7 +2037,7 @@ async function wkPack(env, C) {
 // they already hold that comes back with other fields is updated in place (same number, same first day). Nothing earned is ever taken away.
 // nn: 1 on a due card = no number yet. A kind with on: false gives nothing; what people already hold still shows.
 const EARN = {
-  world: { on: false, due: worldDue },   // 🌍 a card per country (docs/challenges, scripts/challenges.mjs)
+  world: { on: true, due: worldDue },   // 🌍 a card per country (docs/challenges, scripts/challenges.mjs)
   story: { on: true, due: storyDue },   // 📖 the club's approved story (storyRoute)
   take: { on: true, due: takeDue },   // 🔥 a Hot Take read on the air (hotTakesRoute)
   film: { on: true, due: filmDue },   // 🎬 a Long Story Small film, for its card word
