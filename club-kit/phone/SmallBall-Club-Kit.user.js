@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.411.0
+// @version      1.411.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @exclude      https://play.smallball.com/soccer*
@@ -550,7 +550,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.411.0";   // filled in by the build
+  const KIT_VERSION = "1.411.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4712,6 +4712,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.411.1", d: "Dec 26", k: "fix", items: ["☀️ <b>The Deluxe Trainer field stays in daylight.</b> It no longer turns to sunset or night by your clock, and the Day, sunset, night setting is gone. Your field colors and logo stay as they were."] },
     { v: "1.411.0", d: "Dec 26", k: "small", items: ["🎬 <b>A new SBSN film: Twelve Minutes.</b> Who sank the HMS Dauntless? The kit tells you about it once, full screen, with a button to watch it on YouTube. It waits until you're out of a game or the trainer.", "😤 Yes, Grumpy Mode sees it too. Once. Then the kit goes back to leaving you alone."] },
     { v: "1.410.2", d: "Dec 26", k: "fix", items: ["⚾ <b>The kit keeps to baseball.</b> It stays off SmallBall's other sports pages, so their menus and links work as SmallBall made them."] },
     { v: "1.410.1", d: "Dec 26", k: "fix", mob: ["⚙️ On iPad, the Deluxe Trainer’s settings panel keeps its place when you flip a switch. It used to jump back to the top."], items: ["⚙️ <b>DT settings stays where you were.</b> Flip a switch far down the list and the panel keeps its place. It used to jump back to the top every time. A player sent this one in."] },
@@ -7685,7 +7686,6 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     if (t.closest('[data-dtx="mxr"]')) { try { localStorage.setItem("sbx-mx-rest", kitMxRest() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="skin"]')) { try { localStorage.setItem("sbx-dt-skin", dtModern() ? "classic" : "modern"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="keep"]')) { dtCpClose(); tpKeepOpen(); return; }
-    if (t.closest('[data-dtx="light"]')) { try { const n = { auto: "day", day: "sunset", sunset: "night", night: "" }[dtLightSet()]; if (n) localStorage.setItem("sbx-dt-light", n); else localStorage.removeItem("sbx-dt-light"); if (!dtModern()) localStorage.setItem("sbx-dt-skin", "modern"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="signs"]')) { try { localStorage.setItem("sbx-dt-signs", localStorage.getItem("sbx-dt-signs") === "0" ? "1" : "0"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="stnames"]')) { try { localStorage.setItem("sbx-dt-stnames", { auto: "both", always: "off", off: "auto" }[dtStNm()]); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="trails"]')) { try { localStorage.setItem("sbx-dt-trails", { diamond: "cages", cages: "off", off: "diamond" }[dtTrail()]); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
@@ -8794,10 +8794,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
   // run the same code as the men-list rows (dtRailClick); top-bar buttons it replaces stay hidden in the bar and are pressed
   // for you. Esc or ✕ closes. Phones keep their own ⚙️ More sheet.
   const dtLsv = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
-  // 🌇 Day, sunset, night (Benton, Dec 25): the light on the Modern field (dtLight in trainer-bridge.js). None saved = follow the clock.
-  const dtLightSet = () => { const v = dtLsv("sbx-dt-light"); return /^(day|sunset|night)$/.test(v || "") ? v : "auto"; };
-  const dtLightLbl = () => (!dtModern() ? "off" : dtLightSet() === "auto" ? "by the clock" : dtLightSet());
-  const DT_SET_KEYS = ["sbx-dt-light", "sbx-dt-direct-off", "sbx-dt-restall", "sbx-dt-0rest", "sbx-mx-rest", "sbx-dt-darkelf", "sbx-dt-chime", "sbx-dt-live", "sbx-dt-size", "sbx-dt-pies", "sbx-dt-roomy", "sbx-dt-cagetag", "sbx-dt-welcome", "sbx-dt-heat", "sbx-dt-skin", "sbx-dt-look", "sbx-dt-trails", "sbx-dt-signs", "sbx-dt-stnames", "sbx-dk-hide", "sbx-dt-board", "sbx-dt-icons", "sbx-dt-cages", "sbx-dt-pen"];
+  const DT_SET_KEYS = ["sbx-dt-direct-off", "sbx-dt-restall", "sbx-dt-0rest", "sbx-mx-rest", "sbx-dt-darkelf", "sbx-dt-chime", "sbx-dt-live", "sbx-dt-size", "sbx-dt-pies", "sbx-dt-roomy", "sbx-dt-cagetag", "sbx-dt-welcome", "sbx-dt-heat", "sbx-dt-skin", "sbx-dt-look", "sbx-dt-trails", "sbx-dt-signs", "sbx-dt-stnames", "sbx-dk-hide", "sbx-dt-board", "sbx-dt-icons", "sbx-dt-cages", "sbx-dt-pen"];
   const DTCP = [
     ["🧰 Tools", [
     ["press", "[data-dtboard=\"board\"]", "📊", "Skill board", "Every man's skills side by side, live. Click a column to sort.", () => ""],
@@ -8836,7 +8833,6 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     ["rail", "stnames", "🏷️", "Station names", "Each man’s name on top of his cage or by his spot. Auto = hides while SmallBall’s Names button is on, always = shows both, off = never.", () => dtStNm()],
     ["rail", "trails", "☄️", "Ball trails", "Where Power, Contact and Skill balls leave a trail: the big diamond, their cages, or nowhere.", () => dtTrail()],
     ["rail", "look", "🖌️", "Field colors and logo", "Your club's colors on the track and wall, your logo on the grass. Pick a scheme or your own.", () => dtLookLbl()],
-    ["rail", "light", "🌇", "Day, sunset, night", "The light on the Modern field: by the clock (sunset from 5 PM, night from 8 PM), or always one. Men and boards stay bright.", () => dtLightLbl()],
     ["rail", "skin", "🎨", "Modern field", "Striped grass, running track, padded wall. Cages and men stay put.", () => (dtModern() ? "on" : "off")],
     ["rail", "dkh", "🃏", "SmallBall's roster", "SmallBall's player cards under the field: shown or tucked away.", () => (dkHide() ? "hidden" : "shown")],
     ]],
@@ -9401,7 +9397,6 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
         '<button type="button" class="mrow" data-dtx="trails" style="text-align:center;font-size:12px!important" title="Where Power, Contact and Skill balls leave a trail: on the big diamond, in their cages, or nowhere">☄️ Ball trails: <b>' + dtTrail() + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="look" style="text-align:center;font-size:12px!important" title="Your club\'s colors on the track, wall and top bar, your logo on the grass and your name on the wall">🖌️ Field colors and logo: <b>' + dtLookLbl() + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="keep" style="text-align:center;font-size:12px!important" title="Always leave a man some TP: training stops when he is down to his number">✋ Keep TP back: <b>' + tpKeepLbl() + "</b></button>" +
-        '<button type="button" class="mrow" data-dtx="light" style="text-align:center;font-size:12px!important" title="The light on the Modern field: by the clock, or always day, sunset or night">🌇 Day, sunset, night: <b>' + dtLightLbl() + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="heat" style="text-align:center;font-size:12px!important" title="A soft glow on the throwing lane where the man’s last 10 throws landed, and each man’s average on the THROW, POWER and PITCH boards">🔥 Throw heat map + board averages: <b>' + ((() => { try { return localStorage.getItem("sbx-dt-heat") === "0" ? "off" : "on"; } catch (_) { return "on"; } })()) + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="spent" style="text-align:center;font-size:12px!important" title="A man who runs out of TP at a station walks to rest, so AutoTrain can send its next man in">😮‍💨 0 TP walks to rest: <b>' + (dtSpentOn() ? "on" : "off") + "</b></button>" +
         (!kitMxLab() ? "" : '<button type="button" class="mrow" data-dtx="mxr" style="text-align:center;font-size:12px!important" title="A maxed man (his skill at 100, or stuck at his ceiling) stops spending TP for nothing: he walks to rest, or AutoTrain skips those balls">🚩 Maxed men walk to rest: <b>' + (kitMxRest() ? "on" : "off") + "</b></button>") +
@@ -32218,33 +32213,9 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
   const dtLookTone = (C, l, avg) => { const k = l / avg; return C.map((v) => (k <= 1 ? v * Math.pow(k, 0.85) : v + (255 - v) * Math.min(0.75, (k - 1) * 0.3))); };
   // never lighter than this, so the men's white uniforms and the lane lines still show on a white or yellow club's track
   const dtLookMain = (h) => { const m = dtLookRgb(h), l = dtLookLum(...m); return l > 135 ? m.map((v) => v * 135 / l) : m; };
-  // 🌇 Day, sunset and night on the training field (Benton, Dec 25). Only light, painted once into the kit's own copy of the
-  // Modern field: a low gold sun with long warm grass, or a dark blue evening with the stadium lights on the diamond and every
-  // station. It is under the men, the balls, the cages and the boards, so nobody gets darker or harder to see. localStorage
-  // sbx-dt-light: none = follow the clock on this computer (sunset from 5 PM, night from 8 PM, day from 6 AM), or day / sunset / night.
-  function dtLightNow() {
-    let v = ""; try { v = localStorage.getItem("sbx-dt-light") || ""; } catch (_) {} if (v === "day" || v === "sunset" || v === "night") return v;
-    const h = new Date().getHours(); return h >= 20 || h < 6 ? "night" : h >= 17 ? "sunset" : "day";
-  }
-  const DT_LAMPS = [[455, 470, 330, 0.9], [650, 548, 130, 0.8], [815, 170, 130, 0.8], [775, 490, 130, 0.7], [125, 385, 130, 0.8], [686, 105, 150, 0.6], [878, 320, 140, 0.8], [280, 505, 120, 0.7], [90, 80, 120, 0.55], [200, 170, 120, 0.55], [455, 235, 230, 0.45]];   // where the lights point: the field, each station, the rest areas
-  function dtLight(f, mode, x0, y0) {   // x0, y0 = where this piece of the field starts (the welcome's patch of grass)
-    if (mode === "day") return; const g = f.getContext("2d"), k = x0 == null ? f.width / 1024 : f.width / 260, H = 1024 * f.height / f.width;
-    g.save(); g.setTransform(k, 0, 0, k, -(x0 || 0) * k, -(y0 || 0) * k); const W = 1024, Hh = x0 == null ? H : 900, all = () => g.fillRect(0, 0, W, Hh), night = mode === "night";
-    // the shade first: a piece as dark as the hour, thinned out wherever a light points
-    const S = document.createElement("canvas"); S.width = 256; S.height = Math.round(Hh / 4); const s = S.getContext("2d"); s.scale(0.25, 0.25);
-    if (night) { s.fillStyle = "rgba(6,14,44,.66)"; s.fillRect(0, 0, W, Hh); s.globalCompositeOperation = "destination-out";
-      for (const [x, y, r, a] of DT_LAMPS) { const q = s.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, "rgba(0,0,0," + a * 0.72 + ")"); q.addColorStop(0.55, "rgba(0,0,0," + a * 0.36 + ")"); q.addColorStop(1, "rgba(0,0,0,0)"); s.fillStyle = q; s.fillRect(x - r, y - r, r * 2, r * 2); } }
-    else { const q = s.createLinearGradient(0, 0, W, Hh * 0.55); q.addColorStop(0, "rgba(255,170,70,.05)"); q.addColorStop(0.5, "rgba(190,80,50,.16)"); q.addColorStop(1, "rgba(52,28,92,.46)"); s.fillStyle = q; s.fillRect(0, 0, W, Hh); }
-    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(S, 0, 0, W, Hh);
-    // then the color of the light itself
-    g.globalCompositeOperation = "soft-light";
-    if (night) { const q = g.createRadialGradient(455, 440, 40, 455, 440, 430); q.addColorStop(0, "rgba(225,240,255,.55)"); q.addColorStop(1, "rgba(120,160,255,0)"); g.fillStyle = q; all(); }
-    else { const q = g.createRadialGradient(60, 40, 30, 60, 40, 1050); q.addColorStop(0, "rgba(255,196,84,.95)"); q.addColorStop(0.5, "rgba(255,140,60,.6)"); q.addColorStop(1, "rgba(180,60,110,.25)"); g.fillStyle = q; all(); }
-    g.restore();
-  }
   function dtLook(t) {
-    const I = t.img, im = t.__sbxSkinIm; if (!I || !im) return; const L = dtLookNow(t), li = dtLightNow(), k = (L ? L.k : "") + "~" + li; if (t.__sbxLookK === k) return; t.__sbxLookK = k;
-    const put = (lg) => { if (t.__sbxLookK !== k || t.__sbxSkinIm !== im) return; let f = im; try { f = dtSkinShade(im); if (L) dtLookField(f, L, lg); dtLight(f, li); if (f.__sbxPatch) dtLight(f.__sbxPatch, li, 325, 161); } catch (_) { try { f = dtSkinShade(im); } catch (_) {} } I.field = f; dtLookBar(t, L, lg); };
+    const I = t.img, im = t.__sbxSkinIm; if (!I || !im) return; const L = dtLookNow(t), k = (L ? L.k : "") + "~"; if (t.__sbxLookK === k) return; t.__sbxLookK = k;
+    const put = (lg) => { if (t.__sbxLookK !== k || t.__sbxSkinIm !== im) return; let f = im; try { f = dtSkinShade(im); if (L) dtLookField(f, L, lg); } catch (_) { try { f = dtSkinShade(im); } catch (_) {} } I.field = f; dtLookBar(t, L, lg); };
     if (!L || !L.logo) { put(null); return; }
     const lg = new Image(); if (!/^data:/.test(L.logo)) lg.crossOrigin = "anonymous"; lg.onload = () => put(lg.width ? lg : null); lg.onerror = () => put(null); lg.src = L.logo;
   }

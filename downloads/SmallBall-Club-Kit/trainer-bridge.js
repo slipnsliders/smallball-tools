@@ -234,33 +234,9 @@
   const dtLookTone = (C, l, avg) => { const k = l / avg; return C.map((v) => (k <= 1 ? v * Math.pow(k, 0.85) : v + (255 - v) * Math.min(0.75, (k - 1) * 0.3))); };
   // never lighter than this, so the men's white uniforms and the lane lines still show on a white or yellow club's track
   const dtLookMain = (h) => { const m = dtLookRgb(h), l = dtLookLum(...m); return l > 135 ? m.map((v) => v * 135 / l) : m; };
-  // 🌇 Day, sunset and night on the training field (Benton, Dec 25). Only light, painted once into the kit's own copy of the
-  // Modern field: a low gold sun with long warm grass, or a dark blue evening with the stadium lights on the diamond and every
-  // station. It is under the men, the balls, the cages and the boards, so nobody gets darker or harder to see. localStorage
-  // sbx-dt-light: none = follow the clock on this computer (sunset from 5 PM, night from 8 PM, day from 6 AM), or day / sunset / night.
-  function dtLightNow() {
-    let v = ""; try { v = localStorage.getItem("sbx-dt-light") || ""; } catch (_) {} if (v === "day" || v === "sunset" || v === "night") return v;
-    const h = new Date().getHours(); return h >= 20 || h < 6 ? "night" : h >= 17 ? "sunset" : "day";
-  }
-  const DT_LAMPS = [[455, 470, 330, 0.9], [650, 548, 130, 0.8], [815, 170, 130, 0.8], [775, 490, 130, 0.7], [125, 385, 130, 0.8], [686, 105, 150, 0.6], [878, 320, 140, 0.8], [280, 505, 120, 0.7], [90, 80, 120, 0.55], [200, 170, 120, 0.55], [455, 235, 230, 0.45]];   // where the lights point: the field, each station, the rest areas
-  function dtLight(f, mode, x0, y0) {   // x0, y0 = where this piece of the field starts (the welcome's patch of grass)
-    if (mode === "day") return; const g = f.getContext("2d"), k = x0 == null ? f.width / 1024 : f.width / 260, H = 1024 * f.height / f.width;
-    g.save(); g.setTransform(k, 0, 0, k, -(x0 || 0) * k, -(y0 || 0) * k); const W = 1024, Hh = x0 == null ? H : 900, all = () => g.fillRect(0, 0, W, Hh), night = mode === "night";
-    // the shade first: a piece as dark as the hour, thinned out wherever a light points
-    const S = document.createElement("canvas"); S.width = 256; S.height = Math.round(Hh / 4); const s = S.getContext("2d"); s.scale(0.25, 0.25);
-    if (night) { s.fillStyle = "rgba(6,14,44,.66)"; s.fillRect(0, 0, W, Hh); s.globalCompositeOperation = "destination-out";
-      for (const [x, y, r, a] of DT_LAMPS) { const q = s.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, "rgba(0,0,0," + a * 0.72 + ")"); q.addColorStop(0.55, "rgba(0,0,0," + a * 0.36 + ")"); q.addColorStop(1, "rgba(0,0,0,0)"); s.fillStyle = q; s.fillRect(x - r, y - r, r * 2, r * 2); } }
-    else { const q = s.createLinearGradient(0, 0, W, Hh * 0.55); q.addColorStop(0, "rgba(255,170,70,.05)"); q.addColorStop(0.5, "rgba(190,80,50,.16)"); q.addColorStop(1, "rgba(52,28,92,.46)"); s.fillStyle = q; s.fillRect(0, 0, W, Hh); }
-    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(S, 0, 0, W, Hh);
-    // then the color of the light itself
-    g.globalCompositeOperation = "soft-light";
-    if (night) { const q = g.createRadialGradient(455, 440, 40, 455, 440, 430); q.addColorStop(0, "rgba(225,240,255,.55)"); q.addColorStop(1, "rgba(120,160,255,0)"); g.fillStyle = q; all(); }
-    else { const q = g.createRadialGradient(60, 40, 30, 60, 40, 1050); q.addColorStop(0, "rgba(255,196,84,.95)"); q.addColorStop(0.5, "rgba(255,140,60,.6)"); q.addColorStop(1, "rgba(180,60,110,.25)"); g.fillStyle = q; all(); }
-    g.restore();
-  }
   function dtLook(t) {
-    const I = t.img, im = t.__sbxSkinIm; if (!I || !im) return; const L = dtLookNow(t), li = dtLightNow(), k = (L ? L.k : "") + "~" + li; if (t.__sbxLookK === k) return; t.__sbxLookK = k;
-    const put = (lg) => { if (t.__sbxLookK !== k || t.__sbxSkinIm !== im) return; let f = im; try { f = dtSkinShade(im); if (L) dtLookField(f, L, lg); dtLight(f, li); if (f.__sbxPatch) dtLight(f.__sbxPatch, li, 325, 161); } catch (_) { try { f = dtSkinShade(im); } catch (_) {} } I.field = f; dtLookBar(t, L, lg); };
+    const I = t.img, im = t.__sbxSkinIm; if (!I || !im) return; const L = dtLookNow(t), k = (L ? L.k : "") + "~"; if (t.__sbxLookK === k) return; t.__sbxLookK = k;
+    const put = (lg) => { if (t.__sbxLookK !== k || t.__sbxSkinIm !== im) return; let f = im; try { f = dtSkinShade(im); if (L) dtLookField(f, L, lg); } catch (_) { try { f = dtSkinShade(im); } catch (_) {} } I.field = f; dtLookBar(t, L, lg); };
     if (!L || !L.logo) { put(null); return; }
     const lg = new Image(); if (!/^data:/.test(L.logo)) lg.crossOrigin = "anonymous"; lg.onload = () => put(lg.width ? lg : null); lg.onerror = () => put(null); lg.src = L.logo;
   }
