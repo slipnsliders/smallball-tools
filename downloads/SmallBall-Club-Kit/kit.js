@@ -154,7 +154,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.417.3";   // filled in by the build
+  const KIT_VERSION = "1.418.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4324,6 +4324,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.418.0", d: "Dec 27", k: "small", sw: ["team05"], mob: [], items: ["🕰️ <b>Your 2005 team page has all your kit buttons now.</b> 📋 ClipBoard, 📜 Training log, Training and Play a game sit under your club's name, and every other kit part is on from the start: rating, records, last 10 games, Team TP, the skill board and more.", "✓ <b>Keep it or lose it.</b> Each part has a small ✓ and −. ✓ keeps it, − takes it off, and there's an Undo. <b>✓ Keep all</b> settles the whole page. Anything you took off waits in <b>🧩 Build my page</b>, with a button for the plain 2005 page too. If you already built your page, it stays the way you left it, plus the two new buttons."] },
     { v: "1.417.3", d: "Dec 27", k: "fix", items: ["🧢 The note about bringing a coach back on a phone points to the right place now: ⚙️ settings → 🧝 Deluxe Trainer → 🧢 Coach."] },
     { v: "1.417.2", d: "Dec 27", k: "fix", mob: ["🧢 <b>More room in the trainer on phones.</b> On a phone, the coach is off unless you picked one. Want one? ⚙️ settings → 🧝 Deluxe Trainer → 🧢 Coach."], items: ["🧢 <b>More room in the trainer on phones.</b> The coach is off there unless you picked one. Computers and iPads still take turns until you pick."] },
     { v: "1.417.1", d: "Dec 27", k: "fix", items: ["📱 <b>The training report fits your phone screen again.</b> Next: my lineup was hiding behind the browser's bar at the bottom. Now the report stays inside what you can see, on Simple and Pictures, upright or sideways, and the two buttons are bigger. Every other kit box like it on phones and iPads got the same fix."] },
@@ -26338,7 +26339,7 @@ html.sbx-t #sbx-my table.my-due thead{display:none}html.sbx-t #sbx-my table.my-d
     { id: "wrapup", d: "Dec 26", n: "📈 New training report", x: "Finish training now shows who grew most, a chart of your club's gains and a card for every man." },
     { id: "kithome", d: "Dec 26", n: "🧰 Your kit has a home", x: "Setups, questions, recent changes and switches are together on this page. The ⚙ settings are still there too." },
     { id: "front", d: "Dec 26", on: "fold", n: "📰 Front page on My SmallBall", x: "The Morning Round-Up, the newest chat and forum posts, cards and Home Plate News above your clubs." },
-    { id: "team05", d: "Dec 26", on: "team05", pc: 1, x: "Your team page and the front page laid out like 2005. With it on, Leagues can wear its 2005 look too." },
+    { id: "team05", d: "Dec 27", on: "team05", pc: 1, x: "Your team page and the front page laid out like 2005, with your kit buttons on it. With it on, Leagues can wear its 2005 look too." },
     { id: "coach", d: "Dec 25", on: "coach", x: "Eight SBSN characters cheer your men on beside the field. Pick one or let them take turns." },
     { id: "dtday", d: "Dec 25", n: "⏳ Time left, and day and night, in the Deluxe Trainer", x: "The top bar says about when your men finish. The field follows your clock. More in ⚙️ DT settings, in the trainer." },
     { id: "qdraw", d: "Dec 24", on: "qdraw", x: "Use Quick Train, Batting Camp and Balance tickets without opening the trainer." },
@@ -28557,21 +28558,43 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   // opens SmallBall's own player card. Its colors live in VIN_CSS, so 🌙 Night follows by itself.
   // 🧩 It starts as a plain copy, and the player adds the kit features they want (Slip, Dec 23: "An exact copy … then let them build where the
   // club kit features they want show up. So start from a base they know and then customize"). Y05X = the features: "spot" ones go in one of
+  // Dec 27 2026, Slip: "Let's default to 2005 team pages having all those buttons on and then the other stuff as well but with a little check or
+  // minus to keep or lose it". So the team page now starts with everything on (y05All), and on your own club each part has a ✓ (keep it, the two
+  // little buttons go away) and a − (take it off, with an Undo). Its saved layout has v: 2 and n = the parts not decided yet. A layout saved before
+  // that stays as it was, and only gets the new header buttons. The plain 2005 page is one press away in 🧩.
   // the Y05S spots, "sw" ones are on or off where they stand. A feature with its own kit switch uses that switch's key. Kept per page in localStorage "sbx-y05", so later 2005 pages can use the same parts.
-  const TP5 = { all: "", sort: {}, fx: {}, t: 0, build: false, rate: false, pick: "", drag: false };
+  const TP5 = { all: "", sort: {}, fx: {}, t: 0, build: false, rate: false, pick: "", drag: false, undo: null, kp: 0 };
   const Y05K = "sbx-y05", Y05S = { team: [["head", "Under the header"], ["men", "Under the players"], ["side", "Left column"], ["game", "Above Recent Games"], ["end", "Bottom of the page"]], home: [["top", "Under the header"], ["or", "Orange column"], ["bl", "Blue column"], ["gr", "Green column"]], leagues: [["top", "Across the top"], ["mid", "Main column"], ["right", "Right column"], ["end", "Across the bottom"]], help: [["top", "Under the header"], ["end", "Bottom of the page"]], shop: [["top", "Under the header"]], news: [["top", "Above the paper"]], table: [["top", "Above the list"], ["end", "Below the list"]] };
   const Y05X = { rate: ["⭐ Rating", "spot"], rec: ["📊 Records", "spot"], form: ["🔥 Last 10 games", "spot"], honor: ["🎖 SBPR", "spot"], tp: ["🔋 Team TP", "spot", 1], skill: ["💪 Skill board", "spot", 1], links: ["🔗 Kit shortcuts", "spot", 1],
-    play: ["Training and Play buttons", "sw", 1], teamtabs: ["Club page tabs on top", "sw"], owner: ["Owner's name", "sw"], logo: ["Club logo", "sw"], clans: ["Clan tag", "sw"], newest: ["Newest games first", "sw"], ours: ["This club's runs first", "sw"],
+    plan: ["📋 ClipBoard button", "sw", 1], log: ["📜 Training log button", "sw", 1], play: ["Training and Play buttons", "sw", 1], teamtabs: ["Club page tabs on top", "sw"], owner: ["Owner's name", "sw"], logo: ["Club logo", "sw"], clans: ["Clan tag", "sw"], newest: ["Newest games first", "sw"], ours: ["This club's runs first", "sw"],
     ostars: ["Opponents' stars, not Letters", "sw"], clubs: ["🧢 My clubs", "spot"], live: ["🔴 Games on now", "spot"], honor5: ["🎖 Top Honor", "spot"], clock: ["⏳ Season change", "spot"], mine: ["Light up my clubs", "sw"], flags: ["Country flags", "sw"], owners: ["Owners' names", "sw"], badge: ["Kit star ratings", "sw"] };
   // which features each page offers. "table" = every 2005 list (Top 100, the Pro, star and stadium leagues, live games …) shares one layout
-  const Y05P = { team: ["rate", "rec", "form", "honor", "tp", "skill", "links", "play", "teamtabs", "owner", "logo", "clans", "newest", "ours", "ostars"], home: ["clubs", "live", "honor5", "clock", "links"], leagues: [], help: ["clubs", "live", "honor5", "clock", "links"], shop: ["clubs", "live", "honor5", "clock", "links"], news: ["clubs", "live", "honor5", "clock", "links"], table: ["clubs", "live", "honor5", "clock", "links", "mine", "flags", "owners", "badge"] };
+  const Y05P = { team: ["rate", "rec", "form", "honor", "tp", "skill", "links", "plan", "log", "play", "teamtabs", "owner", "logo", "clans", "newest", "ours", "ostars"], home: ["clubs", "live", "honor5", "clock", "links"], leagues: [], help: ["clubs", "live", "honor5", "clock", "links"], shop: ["clubs", "live", "honor5", "clock", "links"], news: ["clubs", "live", "honor5", "clock", "links"], table: ["clubs", "live", "honor5", "clock", "links", "mine", "flags", "owners", "badge"] };
+  const Y05NEW = ["plan", "log"];   // the header buttons that came with v: 2
+  const y05All = () => ({ v: 2, s: { head: ["rate", "rec", "form", "honor", "tp"], men: ["skill"], side: ["links"] }, w: Object.fromEntries(Y05P.team.filter((x) => Y05X[x][1] === "sw").map((x) => [x, 1])), n: Y05P.team.slice() });
+  const y05Plain = () => ({ v: 2, s: {}, w: {}, n: [] });
   function y05Get(page) {   // { s: { spot: [features] }, w: { switch: 1 } }, only names it knows, each feature once
-    let d = {}; try { d = (JSON.parse(localStorage.getItem(Y05K) || "{}") || {})[page] || {}; } catch (_) {}
+    let d = {}; try { d = (JSON.parse(localStorage.getItem(Y05K) || "{}") || {})[page] || (page === "team" ? y05All() : {}); } catch (_) {}
+    if (page === "team" && d.v !== 2) d = { v: 2, s: d.s, w: Object.assign({}, d.w, Object.fromEntries(Y05NEW.map((x) => [x, 1]))), n: Y05NEW };
     if (page === "leagues") return y5Lay(d); if (page === "table" && Y5.m && !d.w) d = { s: d.s, w: { mine: 1, badge: 1 } }; const o = { s: {}, w: {} }, seen = new Set(); for (const [k] of Y05S[page]) o.s[k] = (Array.isArray((d.s || {})[k]) ? d.s[k] : []).filter((x) => Y05P[page].includes(x) && Y05X[x][1] === "spot" && !seen.has(x) && seen.add(x));
-    for (const k of Y05P[page]) if (Y05X[k][1] === "sw" && (d.w || {})[k]) o.w[k] = 1; return o;
+    for (const k of Y05P[page]) if (Y05X[k][1] === "sw" && (d.w || {})[k]) o.w[k] = 1;
+    if (page === "team") { o.v = 2; o.n = (Array.isArray(d.n) ? d.n : []).filter((x) => o.w[x] || seen.has(x)); } return o;
   }
   function y05Put(page, o) { let a = {}; if (page === "leagues") { Y5.undo.push(localStorage.getItem(Y05K) || "{}"); Y5.undo.splice(0, Y5.undo.length - 30); } try { a = JSON.parse(localStorage.getItem(Y05K) || "{}") || {}; } catch (_) {} if (o) a[page] = o; else delete a[page]; try { localStorage.setItem(Y05K, JSON.stringify(a)); } catch (_) {} }
-  function y05Move(page, x, spot, before) { /* before = the box it was dropped on: it goes in front of it */ const o = y05Get(page); for (const [k] of Y05S[page]) o.s[k] = o.s[k].filter((y) => y !== x); if (spot && o.s[spot]) { const i = before ? o.s[spot].indexOf(before) : -1; o.s[spot].splice(i < 0 ? o.s[spot].length : i, 0, x); } y05Put(page, o); }
+  function y05Move(page, x, spot, before) { /* before = the box it was dropped on: it goes in front of it */ const o = y05Get(page); for (const [k] of Y05S[page]) o.s[k] = o.s[k].filter((y) => y !== x); if (spot && o.s[spot]) { const i = before ? o.s[spot].indexOf(before) : -1; o.s[spot].splice(i < 0 ? o.s[spot].length : i, 0, x); } if (o.n) o.n = o.n.filter((y) => y !== x); if (page === "team") TP5.undo = null; y05Put(page, o); }
+  // ✓ keep: its little buttons go away. − lose: it comes off (Undo right there, and it waits in 🧩 Build my page)
+  function y05Keep(x) { const o = y05Get("team"); o.n = x ? o.n.filter((y) => y !== x) : []; TP5.undo = null; y05Put("team", o); }
+  function y05Lose(x) { const o = y05Get("team"); TP5.undo = [Y05X[x][0], y05Get("team")]; for (const k in o.s) o.s[k] = o.s[k].filter((y) => y !== x); delete o.w[x]; o.n = o.n.filter((y) => y !== x); y05Put("team", o); }
+  function tp5Kp(x, Y) {
+    if (!Y.n || !Y.n.includes(x)) return ""; TP5.kp++; const l = esc(Y05X[x][0].replace(/^[^\p{L}]+/u, ""));
+    return '<span class="tp5-kp" role="group" aria-label="' + l + '"><button type="button" data-tp5keep="' + x + '" title="Keep: ' + l + '" aria-label="Keep: ' + l + '">✓</button><button type="button" data-tp5lose="' + x + '" title="Take off: ' + l + '" aria-label="Take off: ' + l + '">−</button></span>';
+  }
+  // the header buttons are today's own (ClipBoard, Training log), so they show only when today's header has them, and do the same thing
+  const tp5Src = (x) => document.querySelector("main .th-btns " + { plan: "[data-atplan]", log: "[data-atlog]" }[x]);
+  function tp5Btn(x) {
+    if (x === "log") try { if (localStorage.getItem("sbx-squad-view") === "recap") localStorage.setItem("sbx-squad-view", localStorage.getItem("sbx-squad-prev") || "skills"); } catch (_) {}   // that button closes an open log; here it always opens it
+    const b = tp5Src(x); if (b) b.click();
+  }
   const tp5On = () => !MOBILE && !TABLET && on("team05") && vinUse();
   function tp5Set(v) {
     mysSet("team05", v); try { localStorage.setItem("sbx-tp5-seen", "1"); } catch (_) {}
@@ -28619,14 +28642,14 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   }
   const tp5Spot = (k, id, P, Y) => y05Spot("team", k, Y, (x) => tp5Feat(x, id, P));
   function y05Spot(page, k, Y, feat) {   // one spot: its features, and while building, its dashed frame
-    const L = Y.s[k].map((x) => [x, feat(x)]), nm = Y05S[page].find((x) => x[0] === k)[1];
-    if (!TP5.build) { let h = "", strip = ""; const flush = () => { if (strip) h += '<div class="tp5-now">' + strip + "</div>"; strip = ""; }; for (const [, v] of L) { if (v && v.wide) { flush(); h += v.wide; } else strip += v; } flush(); return h; }
+    const L = Y.s[k].map((x) => [x, feat(x)]), nm = Y05S[page].find((x) => x[0] === k)[1], kp = (x) => (page === "team" ? tp5Kp(x, Y) : "");
+    if (!TP5.build) { let h = "", strip = ""; const flush = () => { if (strip) h += '<div class="tp5-now">' + strip + "</div>"; strip = ""; }; for (const [x, v] of L) { const c = v ? kp(x) : ""; if (v && v.wide) { flush(); h += (c ? '<div class="tp5-kl"><span>' + Y05X[x][0] + c + "</span></div>" : "") + v.wide; } else strip += c ? '<div class="tp5-kw">' + v + c + "</div>" : v; } flush(); return h; }
     return '<div class="tp5-spot' + (TP5.pick ? " tp5-hot" : "") + '" data-tp5spot="' + k + '">' + L.map(([x, v]) => '<div class="tp5-put" draggable="true" data-tp5x="' + x + '"><div class="tp5-pt"><span class="tp5-mv" role="button" tabindex="0" data-tp5pick="' + x + '" aria-pressed="' + (TP5.pick === x) + '" title="Drag it, or click it and then click another spot">' + Y05X[x][0] + '</span><button type="button" data-tp5out="' + x + '" title="Take it off" aria-label="Take off ' + esc(Y05X[x][0]) + '">✕</button></div>' + (v && v.wide ? v.wide : v ? '<div class="tp5-now">' + v + "</div>" : "<em>Nothing to show " + (page === "team" ? "for this club" : "right now") + "</em>") + "</div>").join("") + '<button type="button" class="tp5-here" data-tp5here="' + k + '"' + (TP5.pick ? "" : " disabled") + ">" + (TP5.pick ? "Put " + Y05X[TP5.pick][0] + " here" : nm) + "</button></div>";
   }
   // the features are spans, not buttons: Firefox can't drag a <button>
   function y05Tray(page, Y, mine) {   // 🧩 the tray: drag a feature to a dashed spot, or press it and then the spot
-    const used = new Set(Object.values(Y.s).flat()), ks = Y05P[page].filter((x) => !Y05X[x][2] || mine), sw = ks.filter((x) => Y05X[x][1] === "sw"), free = ks.filter((x) => Y05X[x][1] === "spot" && !used.has(x));
-    return '<div class="tp5-tray"><p><b>🧩 Drag a feature to any dashed spot,</b> or click it and then click the spot.</p><div>' + (free.map((x) => '<span class="tp5-chip" role="button" tabindex="0" draggable="true" data-tp5x="' + x + '" data-tp5pick="' + x + '" aria-pressed="' + (TP5.pick === x) + '">' + Y05X[x][0] + "</span>").join("") || "<em>Every feature is on the page.</em>") + "</div>" + (sw.length ? "<p>Small touches, on or off:</p><div>" + sw.map((x) => '<label><input type="checkbox" data-tp5sw="' + x + '"' + (Y.w[x] ? " checked" : "") + "> " + esc(Y05X[x][0]) + "</label>").join("") + "</div>" : "") + '<div><button type="button" data-tp5done>✅ Done</button><button type="button" data-tp5plain>Start over</button></div></div>';
+    const used = new Set(Object.values(Y.s).flat()), ks = Y05P[page].filter((x) => (!Y05X[x][2] || mine) && (!Y05NEW.includes(x) || tp5Src(x))), sw = ks.filter((x) => Y05X[x][1] === "sw"), free = ks.filter((x) => Y05X[x][1] === "spot" && !used.has(x));
+    return '<div class="tp5-tray"><p><b>🧩 Drag a feature to any dashed spot,</b> or click it and then click the spot.</p><div>' + (free.map((x) => '<span class="tp5-chip" role="button" tabindex="0" draggable="true" data-tp5x="' + x + '" data-tp5pick="' + x + '" aria-pressed="' + (TP5.pick === x) + '">' + Y05X[x][0] + "</span>").join("") || "<em>Every feature is on the page.</em>") + "</div>" + (sw.length ? "<p>Small touches, on or off:</p><div>" + sw.map((x) => '<label><input type="checkbox" data-tp5sw="' + x + '"' + (Y.w[x] ? " checked" : "") + "> " + esc(Y05X[x][0]) + "</label>").join("") + "</div>" : "") + '<div><button type="button" data-tp5done>✅ Done</button>' + (page === "team" ? '<button type="button" data-tp5full>Everything on</button><button type="button" data-tp5plain>Plain 2005 page</button>' : '<button type="button" data-tp5plain>Start over</button>') + "</div></div>";
   }
   function tp5Clan(id, P) {   // the owner's clan tag beside the club's name, as on today's page
     if (!on("clans") || !P.owner_id) return "";
@@ -28635,16 +28658,22 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   }
   function tp5Html(id, P) {
     const Y = y05Get("team"), W = Y.w, spot = (k) => tp5Spot(k, id, P, Y), n = (v) => (+v || 0).toLocaleString(), a3 = (x) => x.toFixed(3).replace(/^0/, ""), mine = !!P.mine, st = Math.max(0, Math.min(10, +P.star10 || 0));
+    if (!mine || TP5.build) Y.n = []; TP5.kp = 0; const kp = (x) => tp5Kp(x, Y), clan = W.clans ? tp5Clan(id, P) : "";
     const H = ((honrLoad() || {}).clubs || {})[id], hon = H && H.h != null && (H.hw || 0) >= 10 ? (+H.h).toFixed(1) : "";
     const R = (P.roster || []).slice().sort((x, y) => (x.bats ?? 99) - (y.bats ?? 99) || (x.slot || 0) - (y.slot || 0)), Z = scoutSeason(+id, R);
     const hat = tp5Hat(P.hat || 0), uni = tp5Uni(P.uni || 0), logo = logoSrc(id);
     const cap = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 23c0-9 5-14 12-14s11 5 11 12c-7-2-15-1-23 2z" fill="' + hat + '" stroke="#111" stroke-width="1.2"/><path d="M9 23c-3 1-6 3-6 5 5 1 12 0 17-3 4-2 8-3 12-4-7-2-15-1-23 2z" fill="' + hat + '" stroke="#111" stroke-width="1.2"/><path d="M21 9c-3 4-4 8-4 12M21 9c4 3 6 7 6 11" fill="none" stroke="#111" stroke-opacity=".45"/></svg>';
     const shirt = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M14 8l-9 5 3 8 4-2v14h16V19l4 2 3-8-9-5c-2 4-10 4-12 0z" fill="' + uni + '" stroke="#111" stroke-width="1.2" stroke-linejoin="round"/><path d="M20 11v22" stroke="#fff" stroke-opacity=".7"/></svg>';
     const nine = '<span class="tp5-stars" title="' + st + ' star club today">' + [0, 1, 2, 3].map((r) => "<i>" + "★".repeat(Math.max(0, Math.min(3, st - r * 3))) + "</i>").filter((x) => x !== "<i></i>").join("") + "<b>today</b></span>";
-    let h = '<div class="tp5-try"><span>🕰️ <b>Trial:</b> the 2005 team page. Add the kit features you want, where you want them.</span><button type="button" data-tp5build aria-pressed="' + TP5.build + '">🧩 Build my page</button>' + tp5RateB(["", ...Object.keys(TP5P)].map((k) => "team05" + k)) + '<button type="button" data-tp5off>↩ Today\'s layout</button></div>' + tp5Fb("") + (TP5.build ? y05Tray("team", Y, !!P.mine) : "");
-    h += '<section class="tp5-box"><div class="tp5-hd"><h1>' + esc(P.name || "") + (W.clans ? tp5Clan(id, P) : "") + "</h1>" + nine + (mine && W.play ? '<span class="tp5-go"><a href="/training?team=' + id + '">Training</a><a class="tp5-play" href="#/games">Play a game</a></span>' : "") +
-      '<span class="tp5-kit">' + (logo && W.logo ? '<i title="Club logo"><img src="' + esc(logo) + '" alt=""></i>' : "") + '<i title="Cap">' + cap + '</i><i title="Uniform">' + shirt + "</i></span></div>";
-    h += '<div class="tp5-id"><b class="tp5-no">ID#: ' + esc(id) + "</b><span>since: <b>" + esc(tp5Since(P.founded_on)) + "</b></span>" + (P.owner_nick && W.owner ? '<span>Owner: <a href="#/owner/' + esc(P.owner_id) + '"><b>' + esc(P.owner_nick) + "</b></a></span>" : "") +
+    // the bar is written last, once it's known whether any ✓ − is on the page
+    const bar = () => '<div class="tp5-try"><span>🕰️ <b>Trial:</b> the 2005 team page' + (TP5.kp ? " with all your kit parts on. <b>✓</b> keeps a part, <b>−</b> takes it off." : ".") + "</span>" + (TP5.kp ? '<button type="button" data-tp5keep="">✓ Keep all</button>' : "") + '<button type="button" data-tp5build aria-pressed="' + TP5.build + '">🧩 Build my page</button>' + tp5RateB(["", ...Object.keys(TP5P)].map((k) => "team05" + k)) + '<button type="button" data-tp5off>↩ Today\'s layout</button></div>' +
+      (TP5.undo ? '<div class="tp5-kl tp5-und" role="status"><span>' + (TP5.undo[0] ? "<b>" + esc(TP5.undo[0]) + "</b> is off. It waits in 🧩 Build my page." : "Your page changed.") + '</span><button type="button" data-tp5undo>↶ Undo</button></div>' : "") + tp5Fb("") + (TP5.build ? y05Tray("team", Y, !!P.mine) : "");
+    const btn = (x) => { const b = mine && W[x] && tp5Src(x); return b ? '<span class="tp5-kw"><button type="button" data-tp5btn="' + x + '" title="' + esc(b.title) + '">' + esc(x === "log" ? "📜 Training log" + (b.dataset.pas === "1" ? " 🔋" : "") : b.textContent) + "</button>" + kp(x) + "</span>" : ""; };
+    const go = btn("plan") + btn("log") + (mine && W.play ? '<span class="tp5-kw"><a href="/training?team=' + id + '">🏋️ Training</a><a class="tp5-play" href="#/games">Play a game</a>' + kp("play") + "</span>" : "");
+    let h = W.teamtabs && kp("teamtabs") ? '<div class="tp5-kl"><span>⬆ Club page tabs on top' + kp("teamtabs") + "</span></div>" : "";
+    h += '<section class="tp5-box"><div class="tp5-hd"><h1>' + esc(P.name || "") + (clan && clan + kp("clans")) + "</h1>" + nine +
+      '<span class="tp5-kit">' + (logo && W.logo ? '<i title="Club logo"><img src="' + esc(logo) + '" alt=""></i>' + kp("logo") : "") + '<i title="Cap">' + cap + '</i><i title="Uniform">' + shirt + "</i></span></div>" + (go ? '<div class="tp5-go">' + go + "</div>" : "");
+    h += '<div class="tp5-id"><b class="tp5-no">ID#: ' + esc(id) + "</b><span>since: <b>" + esc(tp5Since(P.founded_on)) + "</b></span>" + (P.owner_nick && W.owner ? '<span>Owner: <a href="#/owner/' + esc(P.owner_id) + '"><b>' + esc(P.owner_nick) + "</b></a>" + kp("owner") + "</span>" : "") +
       '<span title="The average stars of every club it has beaten">Honor Rating: ' + (hon ? '<a href="https://smallball.club/honor/?club=' + id + '" target="_blank" rel="noopener"><b>' + hon + "</b></a>" : "<b>-</b>") + "</span>" +
       (P.country_a2 ? '<a href="#/world/' + esc(P.country_a2) + '"><img src="/img/flag/svg/' + esc(P.country_a2) + '.svg" alt=""> <b>' + esc(P.country_name || "") + "</b></a>" : "") + "</div>" + (TP5.rate ? '<div class="tp5-fb2">' + tp5Fb("head") + tp5Fb("now") + "</div>" : "") + spot("head");
     // the men: this season's line. SO and ERA are for the men who pitched, as in 2005
@@ -28673,9 +28702,10 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       return "<tr><td>" + lab + '</td><td data-s="' + (gid ? Date.parse(when) || "" : "") + '">' + (gid ? tp5Day(when) : "n/a") + '</td><td><a href="#/team/' + esc(oid) + '">' + esc(on1 || "Club " + oid) + "</a></td><td>" + (gid ? '<a href="/training?watch=' + esc(gid) + '" title="Watch this game">' + esc(gid) + "</a>" : "") + "</td><td" + (W.ostars ? ' data-s="' + (os || "") + '"' : "") + ">" + (W.ostars ? (os ? os + "★" : "") : esc((LT && LT.get(String(oid))) || "")) + '</td><td data-s="' + (done ? us - them : "") + '">' + (g.live ? '<a class="tp5-live" href="/training?watch=' + esc(gid) + '">LIVE</a>' : done ? (g.kind === "exhibition" ? sc : '<a href="#/game/' + esc(gid) + '" title="Box score. ' + RUNS + '">' + sc + "</a>") : "n/a") + "</td><td>" + (done ? (us > them ? "W" : us < them ? "L" : "T") : "?") + "</td></tr>"; };
     const G = P.games || [], by = (k) => G.filter((g) => g.kind === k), F = pro ? tp5Fix(id) : null, sect = (t) => '<tr class="tp5-sec"><td colspan="7">' + t + "</td></tr>", few = (L, k) => { const o = TP5.all === id ? L.slice() : L.slice(0, k); return W.newest ? o : o.reverse(); }, B = by("big"), E = by("exhibition"), gp = by("pro");
     const fx = Array.isArray(F) && F.length ? F.slice().sort((x, y) => x.round - y.round).map((x) => { const g = gp.find((q) => q.game_id === x.game_id); return row(Object.assign({ kind: "pro" }, x, g || {}), x.round || ""); }) : few(gp, 99).map((g) => row(g, "PRO")), more = TP5.all !== id && (B.length > 30 || E.length > 10);
-    h += '<div class="tp5-gm">' + spot("game") + '<h2>Recent Games</h2><table><thead><tr><th>League</th><th>Date</th><th>Opponent</th><th>Id</th><th>' + (W.ostars ? "Stars" : "Letters") + '</th><th title="' + RUNS + '. Sorts by how much this club won or lost by">Score</th><th>W/L</th></tr></thead><tbody>' + (B.length ? few(B, 30).map((g) => row(g, "BIG")).join("") : '<tr><td colspan="7">No BigLeague games yet this season.</td></tr>') + (fx.length ? sect("ProLeague Games") + fx.join("") : "") + (E.length ? sect("Exhibition Games") + few(E, 10).map((g) => row(g, "EX")).join("") : "") +
+    const touch = ((L) => (L ? '<div class="tp5-kl">' + L + "</div>" : ""))(["newest", "ours", "ostars"].map((x) => { const c = W[x] && kp(x); return c ? "<span>" + esc(Y05X[x][0]) + c + "</span>" : ""; }).join(""));
+    h += '<div class="tp5-gm">' + spot("game") + "<h2>Recent Games</h2>" + touch + '<table><thead><tr><th>League</th><th>Date</th><th>Opponent</th><th>Id</th><th>' + (W.ostars ? "Stars" : "Letters") + '</th><th title="' + RUNS + '. Sorts by how much this club won or lost by">Score</th><th>W/L</th></tr></thead><tbody>' + (B.length ? few(B, 30).map((g) => row(g, "BIG")).join("") : '<tr><td colspan="7">No BigLeague games yet this season.</td></tr>') + (fx.length ? sect("ProLeague Games") + fx.join("") : "") + (E.length ? sect("Exhibition Games") + few(E, 10).map((g) => row(g, "EX")).join("") : "") +
       "</tbody></table>" + (more ? '<button type="button" class="tp5-all" data-tp5all>Show all ' + n(B.length + E.length + fx.length) + " games</button>" : "") + '<div class="tp5-ft">To view the opposing team\'s stats, click on the team name.</div>' + tp5Fb("game") + "</div></div>" + spot("end");
-    return h;
+    return bar() + h;
   }
   // ↕ Every table on the page sorts (Slip, Dec 26 2026: "Tables aren't sortable on 2005 team page"). Click a heading: best first (words A to Z), again: the
   // other way round, a third time: back to the page's own order. A cell sorts by its data-s when it has one, else by what it says; "-", "?" and
@@ -28700,9 +28730,10 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     el.addEventListener("click", (e) => {
       const b = e.target.closest("button, [role=button]"); if (!b) return; const D = b.dataset;
       if (D.tp5build != null || D.tp5done != null) { TP5.build = !TP5.build; TP5.pick = ""; } else if (D.tp5rate != null) TP5.rate = !TP5.rate; else if (D.tp5pick) TP5.pick = TP5.pick === D.tp5pick ? "" : D.tp5pick; else if (D.tp5here) { if (!TP5.pick) return; y05Move(key(), TP5.pick, D.tp5here); TP5.pick = ""; }
-      else if (D.tp5out) y05Move(key(), D.tp5out, ""); else if (D.tp5plain != null) { y05Put(key(), null); TP5.pick = ""; } else return;
+      else if (D.tp5out) y05Move(key(), D.tp5out, ""); else if (D.tp5keep != null) y05Keep(D.tp5keep); else if (D.tp5lose) y05Lose(D.tp5lose); else if (D.tp5undo != null) { if (TP5.undo) y05Put("team", TP5.undo[1]); TP5.undo = null; }
+      else if (D.tp5plain != null || D.tp5full != null) { const t = key() === "team"; if (t) TP5.undo = ["", y05Get("team")]; y05Put(key(), t && D.tp5plain != null ? y05Plain() : null); TP5.pick = ""; } else return;
       mount(); });
-    el.addEventListener("change", (e) => { const k = e.target.dataset && e.target.dataset.tp5sw; if (!k) return; const o = y05Get(key()); if (e.target.checked) o.w[k] = 1; else delete o.w[k]; y05Put(key(), o); mount(); });
+    el.addEventListener("change", (e) => { const k = e.target.dataset && e.target.dataset.tp5sw; if (!k) return; const o = y05Get(key()); if (e.target.checked) o.w[k] = 1; else delete o.w[k]; if (o.n) { o.n = o.n.filter((x) => x !== k); TP5.undo = null; } y05Put(key(), o); mount(); });
     // dragging: nothing redraws until the drop, and only the page's own features can be dropped. Its own data type, so a miss never makes Firefox open the text
     const spotOf = (e) => e.target.closest && e.target.closest("[data-tp5spot]"), hot = (z) => el.querySelectorAll(".tp5-over").forEach((x) => { if (x !== z) x.classList.remove("tp5-over"); });
     el.addEventListener("dragstart", (e) => { const x = e.target.closest && e.target.closest("[data-tp5x]"); if (!x) return; TP5.drag = x.dataset.tp5x; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/x-sbx-y05", TP5.drag); });
@@ -29049,7 +29080,7 @@ html.sbx-y05m main > :not(#sbx-y05p) { display: none !important; }
     const use = !!(head && id && tp5On()), seen = () => { try { return localStorage.getItem("sbx-tp5-seen") === "1"; } catch (_) { return true; } };
     // one quiet line for players on the 2005 look, until they try it or close it
     if (head && id && !use && !MOBILE && !TABLET && vinUse() && !grumpy() && !seen() && ownIds().has(id)) {
-      if (!ask || ask.nextElementSibling !== head) { ask?.remove(); ask = document.createElement("div"); ask.id = "sbx-tp5ask"; ask.innerHTML = '<span>🕰️ <b>Trial:</b> your team page the way it was laid out in 2005.</span><button type="button" data-tp5try>Try it</button><button type="button" data-tp5no title="No thanks" aria-label="No thanks">✕</button>';
+      if (!ask || ask.nextElementSibling !== head) { ask?.remove(); ask = document.createElement("div"); ask.id = "sbx-tp5ask"; ask.innerHTML = '<span>🕰️ <b>Trial:</b> your team page the way it was laid out in 2005, with all your kit buttons.</span><button type="button" data-tp5try>Try it</button><button type="button" data-tp5no title="No thanks" aria-label="No thanks">✕</button>';
         ask.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.tp5try != null) tp5Set(true); else { try { localStorage.setItem("sbx-tp5-seen", "1"); } catch (_) {} ask.remove(); } }); head.insertAdjacentElement("beforebegin", ask); }
     } else ask?.remove();
     if (!use) { if (el) { el.remove(); TP5.build = false; TP5.drag = false; } return; }
@@ -29057,12 +29088,12 @@ html.sbx-y05m main > :not(#sbx-y05p) { display: none !important; }
     if (!c || Date.now() - c.at > 120000) { if (TP5.busy !== id) { TP5.busy = id; profileOf(id, 120000).catch(() => {}).finally(() => { TP5.busy = ""; if (PROF[id]) setTimeout(mountTeam05, 0); }); } }
     if (!P) { if (el && el.dataset.team !== id) el.remove(); return; }   // today's page shows until the club is read
     if (!el || el.dataset.team !== id || !el.isConnected) {
-      el?.remove(); el = document.createElement("div"); el.id = "sbx-tp5"; el.dataset.team = id; el.dataset.sbxsec = "y05"; TP5.all = ""; y05Wire(el, () => "team", mountTeam05);
+      el?.remove(); el = document.createElement("div"); el.id = "sbx-tp5"; el.dataset.team = id; el.dataset.sbxsec = "y05"; TP5.all = ""; TP5.undo = null; y05Wire(el, () => "team", mountTeam05);
       el.addEventListener("click", (e) => {
         const b = e.target.closest("button, [role=button]"); if (!b) return; const D = b.dataset;
         if (D.tp5off != null) { TP5.build = false; tp5Set(false); } else if (D.tp5all != null) { TP5.all = id; mountTeam05(); } else if (D.tp5v) { const k = "team05" + (D.tp5p || ""); rtSet(k, rtTap(null, D.tp5v, "🕰️ 2005 team page" + (D.tp5p ? ": " + TP5P[D.tp5p] : ""))); RT.fresh[k] = Date.now(); mountTeam05(); rtPlace(); setTimeout(mountTeam05, 8100); }
         else if (D.tp5say != null) fbOpen({ topic: "🕰️ 2005 team page" + (D.tp5say ? ", " + TP5P[D.tp5say] : "") + ": what would you change?" });
-        else if (D.tp5sort) tp5SortBy(el, id, b); else if (D.tp5go) { tsecSet(D.tp5go); window.scrollTo({ top: 0 }); } });
+        else if (D.tp5btn) tp5Btn(D.tp5btn); else if (D.tp5sort) tp5SortBy(el, id, b); else if (D.tp5go) { tsecSet(D.tp5go); window.scrollTo({ top: 0 }); } });
     }
     const bar = document.getElementById("sbx-tsec"), first = bar && bar.parentNode === main ? bar.nextElementSibling : [...main.children].find((x) => x.tagName === "H2");
     if (first !== el) { if (first) first.insertAdjacentElement("beforebegin", el); else main.appendChild(el); }
@@ -30774,7 +30805,7 @@ html[data-sbx-tsec="y05"] main > :is(.teamhead, #sbx-scout) { display: none !imp
 #sbx-tp5ask span { flex: 1; }
 #sbx-tp5 { margin: 0 auto; color: #111; font: 13px/1.35 Arial, Helvetica, sans-serif; }
 :is(#sbx-tp5, #sbx-y05p) a { color: #2233cc; text-decoration: none; } :is(#sbx-tp5, #sbx-y05p) a:hover { text-decoration: underline; }
-:is(:is(#sbx-tp5, #sbx-y05p) .tp5-try, #sbx-tp5ask) button, :is(#sbx-tp5, #sbx-y05p) .tp5-go a, :is(#sbx-tp5, #sbx-y05p) .tp5-all { background: linear-gradient(#fff, #c9cce6); color: #1a2266; border: 1px solid #6c70a8; border-radius: 4px; padding: 5px 10px; font: bold 12px Arial, Helvetica, sans-serif; cursor: pointer; }
+:is(:is(#sbx-tp5, #sbx-y05p) .tp5-try, #sbx-tp5ask) button, :is(#sbx-tp5, #sbx-y05p) .tp5-go .tp5-kw > :is(a, button), .tp5-und button, :is(#sbx-tp5, #sbx-y05p) .tp5-all { background: linear-gradient(#fff, #c9cce6); color: #1a2266; border: 1px solid #6c70a8; border-radius: 4px; padding: 5px 10px; font: bold 12px Arial, Helvetica, sans-serif; cursor: pointer; }
 :is(:is(#sbx-tp5, #sbx-y05p) .tp5-try, #sbx-tp5ask) button:hover { color: #cc0000; }
 :is(#sbx-tp5, #sbx-y05p) .tp5-try { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0; color: #333; } :is(#sbx-tp5, #sbx-y05p) .tp5-try span { flex: 1; }
 :is(#sbx-tp5, #sbx-y05p) .tp5-try button[aria-pressed="true"] { background: linear-gradient(#3b49a8, #2b3990); color: #fff; border-color: #1a2266; }
@@ -30785,7 +30816,13 @@ html[data-sbx-tsec="y05"] main > :is(.teamhead, #sbx-scout) { display: none !imp
 #sbx-tp5 .tp5-hd { display: flex; align-items: center; gap: 18px; min-height: 74px; padding: 6px 18px; background: linear-gradient(90deg, rgba(227,229,243,0), #e3e5f3), repeating-linear-gradient(#fff 0 2px, #eef0f8 2px 4px); }
 #sbx-tp5 .tp5-hd h1 { flex: 1; min-width: 0; margin: 0; font: bold 24px/1.15 Arial, Helvetica, sans-serif !important; color: #000; overflow-wrap: anywhere; }
 #sbx-tp5 .tp5-stars { display: flex; flex-direction: column; align-items: center; line-height: 1; } #sbx-tp5 .tp5-stars i { color: #cc0000; font: normal 12px/10px Arial, sans-serif; letter-spacing: 1px; } #sbx-tp5 .tp5-stars b { margin-top: 3px; color: #1a2266; font-size: 12px; }
-#sbx-tp5 .tp5-go { display: flex; gap: 6px; } #sbx-tp5 .tp5-go a:hover { text-decoration: none; color: #cc0000; } #sbx-tp5 .tp5-go a.tp5-play { background: linear-gradient(#e2343e, #a3101b); color: #fff; border-color: #7d0e13; }
+#sbx-tp5 .tp5-go { display: flex; flex-wrap: wrap; gap: 6px 10px; padding: 7px 18px; background: #e3e5f3; border-top: 1px solid #b4b8de; } #sbx-tp5 .tp5-go .tp5-kw { align-items: center; gap: 6px; } #sbx-tp5 .tp5-go :is(a, button) { letter-spacing: 0; text-transform: none; }
+/* ✓ − on every part until you've picked */
+#sbx-tp5 .tp5-kw { display: flex; } #sbx-tp5 .tp5-now > .tp5-kw { flex: 1 1 auto; border-right: 1px solid #b4b8de; } #sbx-tp5 .tp5-now > .tp5-kw:last-child, #sbx-tp5 .tp5-now .tp5-kw .tp5-cl:last-of-type { border-right: 0; }
+#sbx-tp5 .tp5-kp { display: inline-flex; gap: 2px; margin-left: 6px; vertical-align: middle; } #sbx-tp5 .tp5-go .tp5-kp { margin-left: 0; } #sbx-tp5 .tp5-now .tp5-kp { flex-direction: column; justify-content: center; margin: 0 6px 0 0; }
+#sbx-tp5 .tp5-kp button { box-sizing: border-box; min-width: 0; width: 20px; height: 20px; padding: 0; border: 1px solid #6c70a8; border-radius: 4px; background: #fff; color: #1a2266; font: bold 13px/1 Arial, sans-serif; letter-spacing: 0; text-align: center; cursor: pointer; } #sbx-tp5 .tp5-kp button:hover { background: #1d7a35; color: #fff; } #sbx-tp5 .tp5-kp button + button:hover { background: #a3101b; }
+#sbx-tp5 .tp5-kl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 4px 8px; color: #1a2266; font: 12px Arial, sans-serif; } #sbx-tp5 .tp5-kl > span { white-space: nowrap; } #sbx-tp5 .tp5-und { margin: 0 0 8px; border: 1px solid #8f94c8; border-radius: 4px; background: #f1f5f9; font-size: 13px; }
+#sbx-tp5 .tp5-go .tp5-kw > :is(a, button):hover { text-decoration: none; color: #cc0000; } #sbx-tp5 .tp5-go a.tp5-play { background: linear-gradient(#e2343e, #a3101b); color: #fff; border-color: #7d0e13; }
 #sbx-tp5 .tp5-kit { display: flex; gap: 10px; } #sbx-tp5 .tp5-kit i { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 35% 30%, #fff, #c9cce6 75%); box-shadow: 0 0 0 2px #8f94c8, 0 2px 4px rgba(0,0,0,.35); } #sbx-tp5 .tp5-kit svg { width: 38px; height: 38px; } #sbx-tp5 .tp5-kit img { width: 40px; height: 40px; object-fit: contain; }
 #sbx-tp5 .tp5-id { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; padding: 7px 24px; background: #b4b8de; border-bottom: 1px solid #6c70a8; color: #1a2266; } #sbx-tp5 .tp5-id a { color: #1a2266; } #sbx-tp5 .tp5-id .tp5-no { color: #cc0000; font-size: 15px; letter-spacing: 1px; } #sbx-tp5 .tp5-id img { height: 13px; vertical-align: -2px; border: 1px solid #8f94c8; }
 :is(#sbx-tp5, #sbx-y05p) .tp5-now { display: flex; flex-wrap: wrap; background: linear-gradient(#fff, #e3e5f3); border-bottom: 1px solid #8f94c8; } :is(#sbx-tp5, #sbx-y05p) .tp5-cl { flex: 1 1 auto; padding: 6px 12px 7px; border-right: 1px solid #b4b8de; text-align: center; } :is(#sbx-tp5, #sbx-y05p) .tp5-cl:last-child { border-right: 0; }
