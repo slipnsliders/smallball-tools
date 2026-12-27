@@ -1,7 +1,7 @@
 // PlayerOptimizer III by Jon2s, built into the SmallBall Club Kit with his blessing.
 // Club Kit changes: it runs only while switched on in the kit's ⚙ Features (on to start), and the squad-table
 // skill-number columns are left out (the lineup optimizer is unchanged).
-if ((() => { try { return JSON.parse(localStorage.getItem("sbx-features") || "{}").optimizer !== false; } catch (_) { return true; } })())
+if ((() => { try { const K = (JSON.parse(sessionStorage.getItem("sbx-keep") || "{}") || {})["sbx-features"], v = localStorage.getItem("sbx-features"); return JSON.parse((K && K.was === v ? K.v : v) || "{}").optimizer !== false; } catch (_) { return true; } })())
 (() => {
   let cachedTeamData = null;
   let suppressInjection = false;

@@ -6,6 +6,10 @@
 // The old Fun-mode skins (The Range, Long Range, Jurassic Darts) used to show only in exhibitions; since the game-player
 // Fun modes were retired (Dec 1, 2026) they're ordinary skins that show in every game, like any other.
 (() => {
+  // Full page storage: read what kit.js kept for this tab too, like trainer-bridge.js (see its top). The same lines, on purpose.
+  const localStorage = (() => { let L = null, K = null; try { L = window.localStorage; } catch (_) {} document.addEventListener("sbx-keep", () => { K = null; });
+    const held = (k) => { if (!K) { try { K = JSON.parse(sessionStorage.getItem("sbx-keep") || "{}") || {}; } catch (_) { K = {}; } } return Object.prototype.hasOwnProperty.call(K, k) ? K[k] : null; }, gone = (k) => { if (held(k)) document.dispatchEvent(new CustomEvent("sbx-unkeep", { detail: k })); };
+    return { getItem(k) { const v = L.getItem(k), x = held(k); return x && x.was === v ? x.v : v; }, removeItem(k) { L.removeItem(k); gone(k); }, setItem(k, v) { try { L.setItem(k, v); } catch (e) { if (!L.getItem("sbx-spare")) throw e; L.removeItem("sbx-spare"); L.setItem(k, v); } gone(k); } }; })();
   let skins = {}, rot = {};
   try { localStorage.setItem("sbx-skins-js", "1"); } catch (_) {}   // lets the phone/iPad kit know the SmallBall Skins script is installed
   try {

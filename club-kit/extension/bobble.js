@@ -17,6 +17,10 @@
 // The ⚙ switch "bobble" (off to start, saved in localStorage "sbx-features"): with it off this installs nothing.
 // The 🎈 button beside S · M · L turns heads on and off (localStorage "sbx-bobble" = "1") without a reload.
 (() => {
+  // Full page storage: read what kit.js kept for this tab too, like trainer-bridge.js (see its top). The same lines, on purpose.
+  const localStorage = (() => { let L = null, K = null; try { L = window.localStorage; } catch (_) {} document.addEventListener("sbx-keep", () => { K = null; });
+    const held = (k) => { if (!K) { try { K = JSON.parse(sessionStorage.getItem("sbx-keep") || "{}") || {}; } catch (_) { K = {}; } } return Object.prototype.hasOwnProperty.call(K, k) ? K[k] : null; }, gone = (k) => { if (held(k)) document.dispatchEvent(new CustomEvent("sbx-unkeep", { detail: k })); };
+    return { getItem(k) { const v = L.getItem(k), x = held(k); return x && x.was === v ? x.v : v; }, removeItem(k) { L.removeItem(k); gone(k); }, setItem(k, v) { try { L.setItem(k, v); } catch (e) { if (!L.getItem("sbx-spare")) throw e; L.removeItem("sbx-spare"); L.setItem(k, v); } gone(k); } }; })();
   if (window.__sbxBobble) return; window.__sbxBobble = true;
   // The ⚙ switch itself (saved in sbx-features by the settings page before it reloads), so turning it on or off
   // takes effect on that same reload.

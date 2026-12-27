@@ -12,6 +12,10 @@
 // Switches: ⚙ → 📰 Games & box scores → 🔍 XL players / ✨ Smooth players / 🎨 Modern finish (the kit mirrors them
 // to sbx-bigp / sbx-smooth / sbx-sprfx here). Off = SmallBall exactly as it ships.
 (() => {
+  // Full page storage: read what kit.js kept for this tab too, like trainer-bridge.js (see its top). The same lines, on purpose.
+  const localStorage = (() => { let L = null, K = null; try { L = window.localStorage; } catch (_) {} document.addEventListener("sbx-keep", () => { K = null; });
+    const held = (k) => { if (!K) { try { K = JSON.parse(sessionStorage.getItem("sbx-keep") || "{}") || {}; } catch (_) { K = {}; } } return Object.prototype.hasOwnProperty.call(K, k) ? K[k] : null; }, gone = (k) => { if (held(k)) document.dispatchEvent(new CustomEvent("sbx-unkeep", { detail: k })); };
+    return { getItem(k) { const v = L.getItem(k), x = held(k); return x && x.was === v ? x.v : v; }, removeItem(k) { L.removeItem(k); gone(k); }, setItem(k, v) { try { L.setItem(k, v); } catch (e) { if (!L.getItem("sbx-spare")) throw e; L.removeItem("sbx-spare"); L.setItem(k, v); } gone(k); } }; })();
   const get = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
   const XL = "sbxxl", XL_SCALE = 1.8;
   const xlOn = get("sbx-bigp") !== "0";
