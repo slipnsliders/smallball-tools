@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.423.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.423.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.423.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.423.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.424.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.424.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.424.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.424.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.63 |
@@ -50,6 +50,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎛 **Control room** (Slip's own page, admin key): one sorted to-do list of prizes to send, decisions and people waiting, trends and a panel per system, with the payout manager and other admin pages opening inside it.
 - 🔔 **SB Alerts shows your day at a glance**: Due Up lists the next games in each group with the time left and ▶ Play, no tap needed. The red numbers now count games to start now, and add up to Due Up. On iPhone, the top no longer hides under the clock and the gap under Open SmallBall is closed.
 - 📲 **Lockout League and CFB Playoff alerts on your phone** (Tournament Central 4.57): tick 📲 beside each one in SB Alerts → 🔔 Alerts. The league sends the day's games at 10 AM Eastern, a last call when your club hasn't played, finals and series results. The CFB Playoff sends one when your game's window opens. Email, phone or both.
+
+## December 27, 2026 (Club Kit 1.424.0: college home parks)
+- 🎓 **College home parks**: open a SmallBall College League game and the home school's own ballpark shows, when a skin maker has painted one for the park they play in. Your own skins come back for every other game, and a line under the field turns it off. Tennessee's Lindsey Nelson Stadium by TRD is first. On a phone or iPad you need the small SmallBall Skins script, same as for other skins.
+- 🏟 **Which schools still need a park**: smallball.club/scl/parks lists every school, its real ballpark and the SmallBall park to paint for.
 
 ## December 27, 2026 (Club Kit 1.423.0: College League games on the Community Channel)
 - 🎓 **SmallBall College League games cut in on the Community Channel**: when one is live, it comes on the way Lockout League games do, with a Breaking In card over the scoreboard (never the field) and each club's school under its name, in plain words. Lockout League games still go first, and a game viewers picked is left alone. First games: Friday, January 1, 9:30 PM Eastern.
