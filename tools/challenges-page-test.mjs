@@ -67,13 +67,13 @@ await p.evaluate(() => localStorage.setItem("sbx-y05", JSON.stringify({ leagues:
 ok(!(await p.$('#sbx-y05p [data-y5box="tour"]')), "taken off, the leaderboard stays off"); await p.evaluate(() => localStorage.removeItem("sbx-y05"));
 // SmallBall's own Season page: the new Leagues page (purple door) and the old one (purple button), both with the leaderboard
 for (const nl of [true, false]) {
-  await set({ team05: false, newlg: nl }); await p.reload(); await p.evaluate(() => { document.querySelector("main").innerHTML = '<div class="ss-hero"><h1 class="page">Season 486</h1></div><h2>The BigLeague lists</h2><p>Lists</p>'; }); await wait(4500);
+  await set({ team05: false, newlg: nl, lgpage: false }); await p.reload(); await p.evaluate(() => { document.querySelector("main").innerHTML = '<div class="ss-hero"><h1 class="page">Season 486</h1></div><h2>The BigLeague lists</h2><p>Lists</p>'; }); await wait(4500);
   const nm = nl ? "the new Leagues page" : "the old Season page"; ok(await p.isVisible(nl ? "#sbx-lgd .dch" : "#sbx-lgc .sbx-chp").catch(() => false), nm + ": the purple button");
   ok(/The Razors/.test(await p.innerText("#sbx-lgc").catch(() => "")) && await p.isVisible("#sbx-lgc") && (await p.$$("#sbx-lgc .sbx-chr")).length >= 6, nm + ": the leaderboard"); await shot(nl ? "leagues-new" : "leagues-old");
   for (const w of [800, 390]) { await p.setViewportSize({ width: w, height: 850 }); await wait(300); ok(await fits("#sbx-lgc") && (!nl || await fits("#sbx-lgd")), nm + " fits at " + w); if (w === 390) await shot(nl ? "leagues-new-390" : "leagues-old-390"); } await p.setViewportSize({ width: 1300, height: 1000 });
   if (nl) { await p.click("#sbx-lgd .dch"); await wait(1200); ok(/^#\/challenges/.test(await p.evaluate(() => location.hash)) && !(await p.$("#sbx-lgc")), "the purple button opens the page"); await p.evaluate(() => { location.hash = "#/season"; }); await wait(500); }
 }
-await set({ team05: true, newlg: false });
+await set({ team05: true, newlg: false, lgpage: true });
 await set({ chal: false }); await p.reload(); await wait(3500); ok(!(await p.$('#sbx-y05p [href="#/challenges"]')) && !(await p.$('#sbx-y05p [data-y5box="tour"]')), "switched off: no door, link or box"); await p.evaluate(() => { location.hash = "#/challenges"; }); await wait(900); ok(!(await p.$(P)), "and no page");
 await set({ chal: true, team05: false }); down = true; await p.evaluate(() => { location.hash = "#/challenges/8897"; }); await p.reload(); await wait(4000); ok(/didn't answer/.test(await text()), "SmallBall down: it says so");
 ok(!wrote, "nothing was sent to SmallBall", wrote); ok(!errs.length, "no page errors", errs.slice(0, 5));

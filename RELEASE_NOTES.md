@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.416.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.416.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.416.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.416.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.417.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.417.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.417.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.417.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.62 |
@@ -45,6 +45,12 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎛 **Control room** (Slip's own page, admin key): one sorted to-do list of prizes to send, decisions and people waiting, trends and a panel per system, with the payout manager and other admin pages opening inside it.
 - 🔔 **SB Alerts shows your day at a glance**: Due Up lists the next games in each group with the time left and ▶ Play, no tap needed. The red numbers now count games to start now, and add up to Due Up. On iPhone, the top no longer hides under the clock and the gap under Open SmallBall is closed.
 - 📲 **Lockout League and CFB Playoff alerts on your phone** (Tournament Central 4.57): tick 📲 beside each one in SB Alerts → 🔔 Alerts. The league sends the day's games at 10 AM Eastern, a last call when your club hasn't played, finals and series results. The CFB Playoff sends one when your game's window opens. Email, phone or both.
+
+## December 26, 2026 (Club Kit 1.417.0: Season is now Leagues)
+- 🏆 **Season is now Leagues, for everyone.** The Leagues page takes the place of the Season page on computers, phones and iPads. It keeps the 2005 layout in a clean, modern look, by day and by night: one-tap links, a season clock, a door for each league, where all your clubs stand, the ProLeagues, the BigLeague, the star leagues, the Hill and the stadiums.
+- 🧩 **Build my page** works on it: move, add or restyle any box. Pages built during the 2005 trial are kept.
+- ↩ **Old Season page** at the top brings the old page back, and 🏆 New Leagues page there returns. It is also a switch in ⚙ settings.
+- The vote on the Leagues page is over. The vote on the new Games page goes on until January 1.
 
 ## December 26, 2026 (Club Kit 1.416.0: training records get their own room)
 - 📈 **Training records have plenty of room now.** They were the biggest thing in SmallBall's small 5 MB space, about a quarter MB for every club. They moved into your browser's bigger storage, so owners of many clubs won't run out. It happens by itself and nothing is deleted.
