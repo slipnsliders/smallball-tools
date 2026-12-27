@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.422.0
+// @version      1.423.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @exclude      https://play.smallball.com/soccer*
@@ -643,7 +643,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.422.0";   // filled in by the build
+  const KIT_VERSION = "1.423.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4815,6 +4815,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.423.0", d: "Dec 27", k: "small", items: ["🎓 <b>College League games on the Community Channel.</b> When a SmallBall College League game is live, it cuts in on the <b>📺 Community Channel</b> the way Lockout League games do, with a Breaking In card over the scoreboard and each club's school under its name. Lockout League games still go first, and a game viewers picked is left alone."] },
     { v: "1.422.0", d: "Dec 27", sw: ["school"], items: ["🎓 <b>School pride.</b> A club that plays in the SmallBall College League now wears its school next to its name, in the school's colors: on its club page and in SmallBall's own lists. If you play for a school too, its rivals get a 🔥, and rivalry games are marked in your College League schedule. Switch it off in ⚙ Settings → 🖼️ Logos & badges."] },
     { v: "1.421.0", d: "Dec 27", k: "small", sw: ["scl"], items: ["🎓 <b>Your College League games are in the kit.</b> If your club plays in the SmallBall College League, its schedule is on <b>My SBTC</b> and the <b>Tournaments</b> page: who you play, when the window is open, how many you start and how many they start. When it's your turn, it's in <b>Due Up</b> with ▶ Play. Results stay behind a tap. The schedule comes straight from the College League's own site."] },
     { v: "1.420.0", d: "Dec 27", k: "small", mob: [], items: ["🎧 <b>Radio and your music play together, with DJ Nico.</b> SmallBall Radio isn’t muted by GCool’s Jukebox any more: YouTube’s music gets quieter while the booth talks, then comes back up. Nico Barrientos calls each new song, out loud when the Radio is on and in words when it’s off. Spotify’s volume can’t be turned for you, so there the booth talks over the music. Want only music, or no DJ? Press <b>☰ Music</b>."] },
@@ -18992,7 +18993,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
   function chSbPaint() {
     const el = document.getElementById("sbx-chpage"), box = el && el.querySelector("[data-sb]"); if (!box) return;
     const LG = lgPaintOf(chNow());   // ⚾ a Lockout League game: city badges on the board, home team's colours
-    { const T = LG && LG_T[LG.h], k = T ? T.join() : ""; if (T) lgCss();
+    { const T = lgCol(LG, "h"), k = T ? T.join() : ""; if (T) lgCss();
       if (el.dataset.lg !== k) { el.dataset.lg = k; el.classList.toggle("lgx", !!T); if (T) { el.style.setProperty("--lg1", T[1]); el.style.setProperty("--lg3", T[3]); } } }
     let d = null; try { d = el.querySelector("[data-v] iframe")?.contentDocument; } catch (_) {}
     const sb = d && d.querySelector('.stage-wrap .sb[aria-label="Scoreboard"], .stage-wrap .sb'), t = sb && sb.querySelector(".sb-line table");
@@ -19011,7 +19012,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
     const sig = [t.innerHTML, time, dia, bso, now, last, mphW, n.away, n.home, n.id, F && F.seq, LG && LG.a].join("|");
     if (box.dataset.sig === sig) return; box.dataset.sig = sig; box.hidden = false;
     const head = [...tr[0].children].slice(1).map((c) => '<th class="' + esc(c.className.replace(/[^\w -]/g, "")) + '">' + esc(tx(c)) + "</th>").join("");
-    const row = (r, nm, bat, cy) => "<tr><th title=\"" + esc(nm) + (cy ? " · " + esc(cy) : "") + "\">" + (bat ? "<em>▶</em>" : "") + (cy ? lgBadge(cy) : "") + esc(nm) + (cy ? '<small class="lgc">' + esc(cy) + "</small>" : "") + "</th>" + [...r.querySelectorAll("td")].map((c) => '<td class="' + esc(c.className.replace(/[^\w -]/g, "")) + '">' + esc(tx(c)) + "</td>").join("") + "</tr>";
+    const row = (r, nm, bat, cy) => "<tr><th title=\"" + esc(nm) + (cy ? " · " + esc(cy) : "") + "\">" + (bat ? "<em>▶</em>" : "") + (cy && !LG.cg ? lgBadge(cy) : "") + esc(nm) + (cy ? '<small class="lgc">' + esc(cy) + "</small>" : "") + "</th>" + [...r.querySelectorAll("td")].map((c) => '<td class="' + esc(c.className.replace(/[^\w -]/g, "")) + '">' + esc(tx(c)) + "</td>").join("") + "</tr>";
     const ord = (k) => k + (k % 100 >= 11 && k % 100 <= 13 ? "TH" : ["TH", "ST", "ND", "RD"][k % 10] || "TH");
     const dots = (lbl, L) => "<span>" + lbl + (L || []).map((c) => '<i class="' + esc(c) + '"></i>').join("") + "</span>";
     box.innerHTML = '<div class="sb-ls"><table><thead><tr><th></th>' + head + "</tr></thead><tbody>" + row(tr[1], n.away || tx(tr[1].querySelector("th")), inn && top, LG && LG.a) + row(tr[2], n.home || tx(tr[2].querySelector("th")), inn && !top, LG && LG.h) + "</tbody></table></div>" +
@@ -19326,11 +19327,30 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
   // shows our own letter badge in team colours, never a team name or logo (same rule as SBSN broadcasts).
   const LG_T = {"Baltimore": ["BAL", "#DF4601", "#FFFFFF", "#000000"], "Boston": ["BOS", "#0C2340", "#FFFFFF", "#BD3039"], "The Bronx": ["NYY", "#0C2340", "#FFFFFF", "#C4CED3"], "Tampa Bay": ["TB", "#092C5C", "#8FBCE6", "#F5D130"], "Toronto": ["TOR", "#134A8E", "#FFFFFF", "#E8291C"], "Chicago South Side": ["CWS", "#27251F", "#FFFFFF", "#C4CED4"], "Cleveland": ["CLE", "#00385D", "#FFFFFF", "#E50022"], "Detroit": ["DET", "#0C2340", "#FFFFFF", "#FA4616"], "Kansas City": ["KC", "#004687", "#FFFFFF", "#BD9B60"], "Twin Cities": ["MIN", "#002B5C", "#FFFFFF", "#D31145"], "Anaheim": ["LAA", "#BA0021", "#FFFFFF", "#003263"], "Arlington": ["TEX", "#003278", "#FFFFFF", "#C0111F"], "Houston": ["HOU", "#002D62", "#FFFFFF", "#EB6E1F"], "Sacramento": ["ATH", "#003831", "#EFB21E", "#EFB21E"], "Seattle": ["SEA", "#0C2C56", "#FFFFFF", "#005C5C"], "Atlanta": ["ATL", "#13274F", "#FFFFFF", "#CE1141"], "Miami": ["MIA", "#000000", "#00A3E0", "#EF3340"], "Philadelphia": ["PHI", "#E81828", "#FFFFFF", "#002D72"], "Queens": ["NYM", "#002D72", "#FFFFFF", "#FF5910"], "Washington": ["WSH", "#AB0003", "#FFFFFF", "#14225A"], "Chicago North Side": ["CHC", "#0E3386", "#FFFFFF", "#CC3433"], "Cincinnati": ["CIN", "#C6011F", "#FFFFFF", "#000000"], "Milwaukee": ["MIL", "#12284B", "#FFC52F", "#FFC52F"], "Pittsburgh": ["PIT", "#27251F", "#FDB827", "#FDB827"], "St. Louis": ["STL", "#C41E3A", "#FFFFFF", "#0C2340"], "Denver": ["COL", "#33006F", "#FFFFFF", "#C4CED4"], "Los Angeles": ["LAD", "#005A9C", "#FFFFFF", "#EF3E42"], "Phoenix": ["ARI", "#A71930", "#FFFFFF", "#E3D4AD"], "San Diego": ["SD", "#2F241D", "#FFC425", "#FFC425"], "San Francisco": ["SF", "#27251F", "#FD5A1E", "#FD5A1E"]};   // city → [badge letters, colour, letter colour, trim]
   const LGC = { D: null, at: 0, side: new Map(), ask: new Set(), cutAt: 0, css: false };
-  const lgTag = (x) => ("⚾ Lockout League · " + x.a + " at " + x.h).slice(0, 60);
+  const lgTag = (x) => (lgName(x) + " · " + x.a + " at " + x.h).slice(0, 60);
   const lgBadge = (c) => { const t = LG_T[c]; return t ? '<span class="sbx-lgb" style="background:' + t[1] + ";color:" + t[2] + ";border-color:" + t[3] + '">' + t[0] + "</span>" : ""; };
   async function lgChData() {
     if (!LGC.D || Date.now() - LGC.at > 60000) { LGC.at = Date.now(); const D = await liveGet("docs/league/league.json").catch(() => null); if (D && Array.isArray(D.series)) LGC.D = D; }
     return LGC.D;
+  }
+  // 🎓 SmallBall College League on the channel (Dec 27, Benton: SCL gets what the Lockout League has; school names in plain words, never
+  // a logo or mascot). A live college game cuts in like a Lockout League one (which still goes first). Matched from SmallBall's live list
+  // against docs/scl/schedule.json, our robot's copy of SCL's public feed: a Big League game with the fixture's own away and home clubs,
+  // inside its window. A copy more than 12 hours old isn't used. Same maps and drawing as above, marked cg.
+  const CGC = { D: null, at: 0 }, CGC_T = ["", "#1e3a8a", "#FFFFFF", "#e3a83b"], lgCol = (x, s) => (x ? (x.cg ? (s === "a" ? ["", "#1d4ed8", "#FFFFFF", "#e3a83b"] : CGC_T) : LG_T[x[s]]) : null);
+  const lgName = (x) => (x.cg ? "🎓 College League" : "⚾ Lockout League");
+  async function cgChData() {
+    if (Date.now() - CGC.at > 300000) { CGC.at = Date.now(); CGC.p = liveGet("docs/scl/schedule.json").then((D) => { if (D && Array.isArray(D.games)) CGC.D = D; }).catch(() => {}); }
+    await CGC.p;   // two askers at once wait for the same read
+    return CGC.D && Date.now() - Number(CGC.D.updated) < 43200000 ? CGC.D : null;
+  }
+  async function cgChMatch(rows) {
+    const M = new Map(); if (!rows || !rows.length) return M; const D = await cgChData(), now = Date.now(); if (!D) return M;
+    const nm = (v) => String(v || "").replace(/\s+/g, " ").trim().slice(0, 40), pick = (id, g) => { if (nm(g.a && g.a.s) && nm(g.h && g.h.s)) { const x = { a: nm(g.a.s), h: nm(g.h.s), cg: 1 }; M.set(id, x); LGC.side.set(id, x); } };
+    const by = new Map(D.games.filter((g) => g && g.r && g.r.g).map((g) => [Number(g.r.g), g]));
+    for (const r of rows) { const id = Number(r && r.game_id), a = String(r.away_team_id || ""), h = String(r.home_team_id || ""); if (!id || !a || !h || (r.kind && r.kind !== "big")) continue;
+      const g = by.get(id) || D.games.find((x) => x && x.a && x.h && x.a.id === a && x.h.id === h && x.o <= now && now < x.c + 7200000 && !(x.r && x.r.g) && !/^(final|forfeit|vacated|resolved)$/.test(x.st)); if (g) pick(id, g); }
+    return M;
   }
   // game id → { a: the away club's city, h: the home club's city } for the league games in `rows` (SmallBall game rows)
   async function lgChMatch(rows) {
@@ -19351,13 +19371,15 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
   function lgPaintOf(n) {
     const id = n && Number(n.id); if (!id) return null;
     if (LGC.side.has(id)) return LGC.side.get(id);
-    const t = /Lockout League · (.+?) at (.+)$/.exec(String(n.tag || ""));
+    const t = /Lockout League · (.+?) at (.+)$/.exec(String(n.tag || "")), c = /^🎓 College League · (.+?) at (.+)$/.exec(String(n.tag || ""));
+    if (c && String(n.tag).length < 59) { const x = { a: c[1], h: c[2], cg: 1 }; LGC.side.set(id, x); return x; }
     if (t && LG_T[t[1]] && LG_T[t[2]]) { const x = { a: t[1], h: t[2] }; LGC.side.set(id, x); return x; }
     if (!LGC.ask.has(id)) { LGC.ask.add(id);
       (async () => { let g = null; try { g = await (await fetch("/games/" + id, { credentials: "same-origin", cache: "no-store" })).json(); } catch (_) {}
         if (!g || !g.away_team_id) { setTimeout(() => LGC.ask.delete(id), 60000); return; }
-        const D = await lgChData(); if (!D) { setTimeout(() => LGC.ask.delete(id), 60000); return; }
-        const M = await lgChMatch([{ game_id: id, away_team_id: g.away_team_id, home_team_id: g.home_team_id, kind: g.kind }]);
+        const D = await lgChData(), R = [{ game_id: id, away_team_id: g.away_team_id, home_team_id: g.home_team_id, kind: g.kind }]; if ((await cgChMatch(R)).has(id)) return;
+        if (!D) { setTimeout(() => LGC.ask.delete(id), 60000); return; }
+        const M = await lgChMatch(R);
         if (!M.has(id)) LGC.side.set(id, null); })();
     }
     return null;
@@ -19366,7 +19388,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
   async function lgCutIn() {
     const p = CH.pick; if (!p || Date.now() - LGC.cutAt < 30000) return; LGC.cutAt = Date.now();
     if (/^\s*(⏭|🗳)/.test(String(p.tag || "")) || lgPaintOf(p)) return;
-    const M = await lgChMatch(await crRows()); if (!M.size || M.has(Number(p.id))) return;
+    const R = await crRows(); let M = await lgChMatch(R); if (!M.size) M = await cgChMatch(R); if (!M.size || M.has(Number(p.id))) return;   // 🎓 then a College League game
     CH.dirAt = 0; await chDirect(p.id);
   }
   function lgCss() {
@@ -19406,6 +19428,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
         } catch (_) {}
       }
     } catch (_) {}
+    try { (await cgChMatch(live)).forEach((x, g) => { tag.set(g, lgTag(x)); score.set(g, 115); }); } catch (_) {}   // 🎓 College League next
     try { (await lgChMatch(live)).forEach((x, g) => { tag.set(g, lgTag(x)); score.set(g, 120); }); } catch (_) {}   // ⚾ Lockout League first
     const sc = (r) => score.get(Number(r.game_id)) || (r.kind === "pro" ? 50 : r.kind === "big" ? 40 : 10);
     const tg = (r) => tag.get(Number(r.game_id)) || (r.kind === "pro" ? "⭐ ProLeague" : r.kind === "big" ? "🔥 Big game" : "📡 Live");
@@ -20077,6 +20100,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
         } catch (_) {}
       }
     } catch (_) {}
+    try { (await cgChMatch(await crRows())).forEach((x, g) => T.set(g, { g: "cg", t: lgTag(x), o: 0 })); } catch (_) {}   // 🎓 College League games
     try { (await lgChMatch(await crRows())).forEach((x, g) => T.set(g, { g: "lg", t: lgTag(x), o: 0 })); } catch (_) {}   // ⚾ Lockout League games
     CRK.tags = T; CRK.tagsAt = Date.now(); return T;
   }
@@ -20089,7 +20113,8 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
     const tour = rows.filter((r) => (T.get(Number(r.game_id)) || {}).g === "tour"), rest = rows.filter((r) => !T.has(Number(r.game_id))).sort((a, b) => ko(a) - ko(b));
     const sec = (h, L, f) => (L.length ? '<div class="pkg"><b>' + h + "</b><small>" + L.length + '</small></div><div class="vo">' + L.map(f).join("") + "</div>" : "");
     const lg = rows.filter((r) => (T.get(Number(r.game_id)) || {}).g === "lg");
-    const all = sec("⚾ Lockout League", lg, (r) => btn(r, T.get(Number(r.game_id)).t)) + sec("⛰️ Hill games", hill, (r) => btn(r, T.get(Number(r.game_id)).t)) + sec("🏆 Tournament games", tour, (r) => btn(r, T.get(Number(r.game_id)).t)) + sec("📡 Every live game", rest.slice(0, 24), (r) => btn(r, kt(r)));
+    const cg = rows.filter((r) => (T.get(Number(r.game_id)) || {}).g === "cg");
+    const all = sec("⚾ Lockout League", lg, (r) => btn(r, T.get(Number(r.game_id)).t)) + sec("🎓 College League", cg, (r) => btn(r, T.get(Number(r.game_id)).t)) + sec("⛰️ Hill games", hill, (r) => btn(r, T.get(Number(r.game_id)).t)) + sec("🏆 Tournament games", tour, (r) => btn(r, T.get(Number(r.game_id)).t)) + sec("📡 Every live game", rest.slice(0, 24), (r) => btn(r, kt(r)));
     return all ? '<div class="pkl">' + all + "</div>" : '<div class="pkm">' + (CRK.rows ? "No other live games right now." : "Loading the live games…") + "</div>";
   }
   async function crRows() {
@@ -20258,7 +20283,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
           '<div class="vo">' + V.opts.map((o) => '<button type="button" data-pick="' + Number(o.id) + '"' + (mine === o.id ? ' class="me"' : "") + ' style="--p:' + (tot ? Math.round((100 * (o.n || 0)) / tot) : 0) + '%"><i></i><span>' + esc(o.away) + " at " + esc(o.home) + "</span><em>" + esc(o.tag || "") + (o.n ? " · " + o.n : "") + (mine === o.id ? " · ✓ your pick" : "") + "</em></button>").join("") + "</div>"; } }
     { const k0 = n ? crKind(n) : "", vt = el.querySelector("[data-strip] [data-vt]");   // ⛰️ the Hill tab or the game's tag, in the strip
       const L0 = !k0 && lgPaintOf(n); if (L0) lgCss();
-      if (vt) { const F0 = k0 && CR_FX[k0], h = F0 ? "<i>" + esc(F0[0]) + "</i><small>" + esc(F0[1]) + "</small>" : L0 ? "<i>⚾ Lockout League</i>" + lgBadge(L0.a) + esc(L0.a) + " <small>at</small>" + lgBadge(L0.h) + esc(L0.h) : n ? esc(String(n.tag || "").replace(/^[^\w]+/, "")) : "", c0 = "ch-vt" + (F0 ? " hx k-" + k0 : "");
+      if (vt) { const F0 = k0 && CR_FX[k0], h = F0 ? "<i>" + esc(F0[0]) + "</i><small>" + esc(F0[1]) + "</small>" : L0 ? "<i>" + lgName(L0) + "</i>" + (L0.cg ? "" : lgBadge(L0.a)) + esc(L0.a) + " <small>at</small>" + (L0.cg ? "" : lgBadge(L0.h)) + esc(L0.h) : n ? esc(String(n.tag || "").replace(/^[^\w]+/, "")) : "", c0 = "ch-vt" + (F0 ? " hx k-" + k0 : "");
         if (vt.innerHTML !== h) vt.innerHTML = h; if (vt.className !== c0) vt.className = c0; } }
     st?.querySelectorAll(":scope > .sbx-chcap, :scope > .sbx-chfl").forEach((x) => x.remove());   // (1.212 and older drew these on the park)
     if (!st) return;
@@ -20295,9 +20320,9 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
     const F = CR_FX[kind], m = (n.away && n.home ? esc(n.away) + "<em>at</em>" + esc(n.home) : "Game #" + n.id), tg = esc(String(n.tag || n.title || "").slice(0, 60));
     const sig = mode + "|" + key + "|" + (mode === "slate" ? Math.ceil((CR.slate - now) / 1000) : "");
     if (card.dataset.sig === sig) return; card.dataset.sig = sig;
-    card.className = "sbx-chcard " + mode; card.style.setProperty("--k", F ? F[2] : LGn && LG_T[LGn.h] ? LG_T[LGn.h][3] : "#14857a");
-    if (mode === "lgbrk") { lgCss(); card.style.setProperty("--la", (LG_T[LGn.a] || [])[1] || "#0b1626"); card.style.setProperty("--lh", (LG_T[LGn.h] || [])[1] || "#0b1626");
-      card.innerHTML = '<div class="in"><small>⚾ BREAKING IN · LOCKOUT LEAGUE</small><div class="m">' + lgBadge(LGn.a) + esc(LGn.a) + "<em>at</em>" + lgBadge(LGn.h) + esc(LGn.h) + '</div><div class="t">' + (n.live ? "Live now on the Community Channel" : "⟲ Replay on the Community Channel") + "</div></div>"; return; }
+    card.className = "sbx-chcard " + mode; card.style.setProperty("--k", F ? F[2] : lgCol(LGn, "h") ? lgCol(LGn, "h")[3] : "#14857a");
+    if (mode === "lgbrk") { lgCss(); card.style.setProperty("--la", (lgCol(LGn, "a") || [])[1] || "#0b1626"); card.style.setProperty("--lh", (lgCol(LGn, "h") || [])[1] || "#0b1626");
+      card.innerHTML = '<div class="in"><small>' + (LGn.cg ? "🎓 BREAKING IN · COLLEGE LEAGUE" : "⚾ BREAKING IN · LOCKOUT LEAGUE") + '</small><div class="m">' + (LGn.cg ? "" : lgBadge(LGn.a)) + esc(LGn.a) + "<em>at</em>" + (LGn.cg ? "" : lgBadge(LGn.h)) + esc(LGn.h) + '</div><div class="t">' + (n.live ? "Live now on the Community Channel" : "⟲ Replay on the Community Channel") + "</div></div>"; return; }
     if (mode === "intro") card.innerHTML = '<div class="in"><small>' + (F ? esc(F[0].toUpperCase()) + " · " : "") + (n.live ? "NOW ON THE COMMUNITY CHANNEL" : "⟲ REPLAY · COMMUNITY CHANNEL") + '</small><div class="m">' + m + "</div>" + (tg ? '<div class="t">' + tg + "</div>" : "") + "</div>";
     else card.innerHTML = '<div class="in"><small>COMMUNITY CHANNEL</small><div class="up">UP NEXT</div><div class="m" style="margin-top:12px">' + m + "</div>" + (tg ? '<div class="t">' + tg + "</div>" : "") + '<div class="cd">' + Math.max(1, Math.ceil((CR.slate - now) / 1000)) + "</div>" +
       (CR.tk.length ? '<div class="ar">' + CR.tk.filter((x) => !/class="hd"/.test(x)).slice(0, 3).join(" &nbsp;·&nbsp; ") + "</div>" : "") + (CR.n > 1 ? '<div class="ar">👀 ' + CR.n + " watching with you</div>" : "") + "</div>";
