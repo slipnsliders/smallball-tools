@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.425.0
+// @version      1.425.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @exclude      https://play.smallball.com/soccer*
@@ -643,7 +643,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.425.0";   // filled in by the build
+  const KIT_VERSION = "1.425.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4832,6 +4832,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.425.1", d: "Dec 27", k: "fix", items: ["🔧 A small behind-the-scenes update. Nothing changes in your kit."] },
     { v: "1.425.0", d: "Dec 27", k: "small", mob: [], items: ["📺 <b>Watch while you train.</b> Press <b>📺 Watch</b> on GCool’s Jukebox beside the Deluxe Trainer’s field. First up: <b>Twelve Minutes</b>, SBSN’s film about who sank the HMS Dauntless, led in by our Adopt a Team ad, with two short SBSN spots after it. Every ad has a Skip button, and SmallBall Radio stays quiet until the film ends. On a small window, open it from ⚙️ DT settings → GCool’s Jukebox."] },
     { v: "1.424.0", d: "Dec 27", sw: ["sclpark"], items: ["🎓 <b>College home parks.</b> Open a SmallBall College League game and the home school's own ballpark shows, when a skin maker has painted one for the park they play in. Your own skins come back for every other game. The list of schools still waiting for a park is at <a href=\"https://smallball.club/scl/parks/\" target=\"_blank\" rel=\"noopener\">smallball.club/scl/parks</a>."] },
     { v: "1.423.0", d: "Dec 27", k: "small", items: ["🎓 <b>College League games on the Community Channel.</b> When a SmallBall College League game is live, it cuts in on the <b>📺 Community Channel</b> the way Lockout League games do, with a Breaking In card over the scoreboard and each club's school under its name. Lockout League games still go first, and a game viewers picked is left alone."] },
@@ -8501,7 +8502,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // Hidden test features in the phone kit. Only someone who opens a SmallBall page with ?sbx_lab=1 sees them (?sbx_lab=0 =
   // off again). Each Lab feature has its own switch in the 🧪 menu; when one is ready for everyone it moves to a normal switch.
   const LAB = (() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q) localStorage.setItem("sbx-lab", q[1]); return MOBILE && localStorage.getItem("sbx-lab") === "1"; } catch (_) { return false; } })();
-  const labX = {};   // what a Lab file (club-kit/lab/, phone script only) plugs into the trainer: row, head, btn, panel, clear, on, sig
+  const labX = {};   // what a Lab file (club-kit/lab/, phone script only) plugs into the trainer: row, head, btn, panel, clear, on, sig, sw
   const LAB_F = [["hdr", "📋 DT scoreboard: the kit's own board in place of SmallBall's top scoreboard (Gains and Losses by session, 24h, 3, 7, 14 days, Skill board with team averages, Man card); each can grow, float or move", 1], ["tb", "🧰 One toolbar: ⏩ Speed, 🤖 Auto all, 😴 Rest all, ⚙️ More (every other trainer button) and a big ✅ Finish training; Background training starts on", 1], ["zones", "👆 Tap zones in the Deluxe Trainer: tap a station to zoom in on it, swipe the grass with your thumb to slide to the next zone, tap the grass (or 🔭 Whole field) to zoom back out; tapping or dragging a man works as always", 1], ["stbot", "📊 Station numbers row at the bottom, under the trainer buttons", 1], ["stf", "📱 ST++ Focus in the Standard Trainer: SmallBall's button rows fold into ⋯ More, four big buttons at the bottom (😴 Rest all, ⚾ Field balls, 🏏 A-Bat, ⋯ More), ✅ Finish up top, and your men in one swipe row under the field", 1], ["strest", "🔢 Numbered rest spots in the Standard Trainer: roster man #1 always rests on spot 1, #2 on spot 2… (12 spots, spread out, numbers on the grass)", 1], ["strestl", "⬅ Numbered rest spots on the LEFT side of the Standard Trainer (foul ground past 3B, by the bench) instead of the right", 1], ["stbp", "⚾ BP mode in the Standard Trainer (test): 🧑‍🏫 BP Coach (the pitcher and catcher throw batting practice but send no reps and spend no TP) and ⏭ Auto on deck (when the on-deck circle opens, the next man in roster order with TP walks over from the bench or rest area). Both in the row under the field", 1], ["strestw", "🛋 Spread-out rest in the Standard Trainer: SmallBall's usual rest area by 1B with the men spread apart (no numbers); extra men use the 3 bench circles past 3B when they're free. Wins over the numbered-spot switches", 1], ["strests", "↔ Split rest in the Standard Trainer: roster #1–6 rest on the left side (by the bench), #7–12 on the right (wins over the left-side switch)", 1], ["stz", "👆 ST++ tap to zoom in the Standard Trainer: tap the field to zoom in there, swipe to look around, tap the grass to zoom back out", 1], ["sthdr", "📋 ST++ top board in the Standard Trainer: 👤 Man card, 📊 Skill board, 📈 Gains and 📉 Losses where SmallBall's scoreboard was", 1]];
   // 📱 Dec 20 (Slip: "Then send it! Let her fly to the public!"): the Lab DT pieces are every phone's DT now, behind the
   // buried ⚙ Trainer switch `phdt` (on to start). Lab testers keep their own per-piece switches; 🔒 per-skill locks stay Lab only.
@@ -9923,6 +9924,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
         '<button type="button" class="mrow" data-dtx="spent" style="text-align:center;font-size:12px!important" title="A man who runs out of TP at a station walks to rest, so AutoTrain can send its next man in">😮‍💨 0 TP walks to rest: <b>' + (dtSpentOn() ? "on" : "off") + "</b></button>" +
         (!kitMxLab() ? "" : '<button type="button" class="mrow" data-dtx="mxr" style="text-align:center;font-size:12px!important" title="A maxed man (his skill at 100, or stuck at his ceiling) stops spending TP for nothing: he walks to rest, or AutoTrain skips those balls">🚩 Maxed men walk to rest: <b>' + (kitMxRest() ? "on" : "off") + "</b></button>") +
         '<button type="button" class="mrow" data-dtx="ra" style="text-align:center;font-size:12px!important" title="When DT opens a club, everyone starts in the rest area (DT\'s own Rest All)">😴 Start DT with Rest All: <b>' + (dtRaOn() ? "on" : "off") + "</b></button>" +
+        (labX.sw ? labX.sw() : "") +
         '<button type="button" class="mrow" data-dtx="cages" style="text-align:center;font-size:12px!important" title="Ball trails on the big diamond (Power red, Contact yellow, Skill green) and the ratings behind home plate">⚾ Cages on the field: <b>' + (dtLsv("sbx-dt-cages") !== "0" ? "on" : "off") + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="pen" style="text-align:center;font-size:12px!important" title="The bullpen: DT’s net, or a catcher crouched behind the PITCH board">🧤 Bullpen: <b>' + (dtLsv("sbx-dt-pen") === "catcher" ? "catcher" : "cage") + "</b></button>" +
         (document.querySelector("#dt .dt-desk .dk-rows") ? '<button type="button" class="mrow" data-dtx="dkh" style="text-align:center;font-size:12px!important" title="SmallBall\'s roster under the field (the player cards): show it or tuck it away">🃏 SmallBall\'s roster: <b>' + (dkHide() ? "hidden" : "shown") + "</b></button>" : "");

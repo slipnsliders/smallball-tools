@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.425.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.425.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.425.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.425.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.425.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.425.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.425.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.425.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.64 |
@@ -24,7 +24,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 💤 **Sleeping clubs on the Farm Hill** (Hold the Hill 4.76): an inactive Farm club can lose its spot and show as 💤 under the ladder. It comes back at #3 as soon as its owner charges a Farm club with it.
 - 🧵 **New on the Unofficial Timeline: “Is this game dead?”** (smallball.club/lore/is-this-game-dead/): the forum thread from the years SmallBall was away, 24 posts from 2021 to 2023, and who came back. Five new moments fill in 2021, 2022 and 2023.
 - ⚽ **The Morning Round-Up leads with SmallBall Soccer** on Sunday, December 27: when the first season starts, what the Commish has said, and a link to the countdown.
-- ⚽ **SmallBall Soccer Tracker** (smallball.club/soccer/): a full-screen countdown on a floodlit soccer ground to the new game's first season, what we know and don't know yet, and the story of the old SmallBall Football: every Pro League 1 champion, how it played, and a search to find your old club. You can take SmallBall Derby penalty kicks right on the page while you wait. "Sources are saying" near the top lists the rumors about the new game.
+- ⚽ **SmallBall Soccer Tracker** (smallball.club/soccer/): a full-screen countdown on a floodlit soccer ground to the new game's first season, what we know and don't know yet, and the story of the old SmallBall Football: every Pro League 1 champion, how it played, and a search to find your old club. You can take SmallBall Derby penalty kicks right on the page while you wait. "Sources are saying" near the top lists the rumors about the new game, and a version tracker shows each new version of the game's page and when it appeared.
 - ⚽ **SmallBall Soccer on the website's front page** (smallball.club): a third screen takes turns with the ballpark and the Dauntless. It counts down to the first season and opens the soccer tracker, in daylight by day and under the lights at night.
 - **smallball.club front page: less sky.** The picture at the top is shorter, so the headline, the scoreboard and the field fit on one screen. The headline fits on one line on computers and the Live now board is tighter.
 - 🎬 **The new SBSN film on the website's front page** (smallball.club): the ballpark takes turns with Twelve Minutes, the story of who sank the HMS Dauntless, with a button to watch it on YouTube. Dots switch between them and ❚❚ stops the turning.
@@ -53,6 +53,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎛 **Control room** (Slip's own page, admin key): one sorted to-do list of prizes to send, decisions and people waiting, trends and a panel per system, with the payout manager and other admin pages opening inside it.
 - 🔔 **SB Alerts shows your day at a glance**: Due Up lists the next games in each group with the time left and ▶ Play, no tap needed. The red numbers now count games to start now, and add up to Due Up. On iPhone, the top no longer hides under the clock and the gap under Open SmallBall is closed.
 - 📲 **Lockout League and CFB Playoff alerts on your phone** (Tournament Central 4.57): tick 📲 beside each one in SB Alerts → 🔔 Alerts. The league sends the day's games at 10 AM Eastern, a last call when your club hasn't played, finals and series results. The CFB Playoff sends one when your game's window opens. Email, phone or both.
+
+## December 27, 2026 (Club Kit 1.425.1: small update)
+- 🔧 A small behind-the-scenes update for the phone Lab, where new ideas get tried out. Nothing changes in your kit.
 
 ## December 27, 2026 (Club Kit 1.425.0: Watch while you train)
 - 📺 **Watch while you train** (computers): press 📺 Watch on GCool’s Jukebox beside the Deluxe Trainer’s field. First up is **Twelve Minutes**, SBSN’s 7-minute film about who sank the HMS Dauntless. The Adopt a Team ad leads in and two short SBSN spots follow; every ad has a Skip button. SmallBall Radio stays quiet until the film ends, and the film carries on when you open the next club. On a small window, open it from ⚙️ DT settings → GCool’s Jukebox.
