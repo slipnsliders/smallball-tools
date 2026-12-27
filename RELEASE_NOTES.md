@@ -15,7 +15,6 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- 📣 **New Hill callouts** (Hold the Hill 4.75): one picture shows who's called out, who they can charge and the odds, with a lot more trash talk that doesn't repeat. Main Hill only.
 - ⚽ **The Morning Round-Up leads with SmallBall Soccer** on Sunday, December 27: when the first season starts, what the Commish has said, and a link to the countdown.
 - ⚽ **SmallBall Soccer Tracker** (smallball.club/soccer/): a full-screen countdown on a floodlit soccer ground to the new game's first season, what we know and don't know yet, and the story of the old SmallBall Football: every Pro League 1 champion, how it played, and a search to find your old club. You can take SmallBall Derby penalty kicks right on the page while you wait. "Sources are saying" near the top lists the rumors about the new game.
 - ⚽ **SmallBall Soccer on the website's front page** (smallball.club): a third screen takes turns with the ballpark and the Dauntless. It counts down to the first season and opens the soccer tracker, in daylight by day and under the lights at night.
@@ -46,6 +45,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎛 **Control room** (Slip's own page, admin key): one sorted to-do list of prizes to send, decisions and people waiting, trends and a panel per system, with the payout manager and other admin pages opening inside it.
 - 🔔 **SB Alerts shows your day at a glance**: Due Up lists the next games in each group with the time left and ▶ Play, no tap needed. The red numbers now count games to start now, and add up to Due Up. On iPhone, the top no longer hides under the clock and the gap under Open SmallBall is closed.
 - 📲 **Lockout League and CFB Playoff alerts on your phone** (Tournament Central 4.57): tick 📲 beside each one in SB Alerts → 🔔 Alerts. The league sends the day's games at 10 AM Eastern, a last call when your club hasn't played, finals and series results. The CFB Playoff sends one when your game's window opens. Email, phone or both.
+
+## December 26, 2026 (Hold the Hill 4.75: new callouts)
+- 📣 **New Hill callouts** (Hold the Hill 4.75): one picture shows who's called out, who they can charge and the odds, with a lot more trash talk that doesn't repeat. Main Hill only.
 
 ## December 26, 2026 (Club Kit 1.412.1: Deluxe Trainer switches do what they say)
 - ☄️ **Deluxe Trainer switches do what they say.** When SmallBall's part of your browser's storage is full, a switch showed its new setting but the field kept the old one. Ball trails: cages now moves the trails to the cages, off turns them off, and Bullpen, station names, scoreboards and the other trainer switches work too.
