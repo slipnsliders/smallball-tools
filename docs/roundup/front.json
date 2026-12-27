@@ -1,9 +1,14 @@
 {
   "_about": "Front-page story for the Morning Round-Up. It leads the paper only on 'day' (Eastern date). {games} {players} {clubs} {parks} are filled from realstats/index.json when the paper is made. fh/f = an optional list of findings (facts only), q = an optional reader quote. Tournament Central 3.97+ (f needs 3.98).",
-  "day": "2026-12-24",
-  "k": "🎁 Today only",
-  "h": "Deluxe Trainers are $10 until 6:11 PM Eastern",
-  "d": "Half price in SmallBall's own Ticket Shop, today only. If you've thought about giving one, this is the day: gift it to club 1552 and it goes out as a Christmas ticket card to an owner who could really use it, or waits in the Prize Vault for a new owner. Any other ticket is welcome too, until noon Eastern on Christmas Day. Every ticket that goes in or out is listed at smallball.club/vault.",
-  "u": "https://smallball.club/cards/gifts/",
-  "ut": "How to give one"
+  "day": "2026-12-27",
+  "k": "⚽ Big news",
+  "h": "SmallBall Soccer kicks off New Year's Day",
+  "d": "The Commish has announced a brand new game, and it's soccer. The first season starts at the first moment of 2027 Pacific time, which is 3 AM Eastern on Friday, January 1. Everybody starts fresh. We're counting down to the second on the SmallBall Soccer Tracker, with everything we know so far and penalty kicks to play while you wait.",
+  "fh": "What the Commish has told us",
+  "f": [
+    "It's a new game with new clubs, and club numbers start at 1000.",
+    "Teams and tickets from the old game can't be reached yet. He says they \"will be honored in some way, shape, or form.\""
+  ],
+  "u": "https://smallball.club/soccer/",
+  "ut": "See the countdown"
 }
