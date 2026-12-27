@@ -6,8 +6,12 @@
 // recorded crowd sounds. A page script can't read the extension's files, so this reads sfx/*.mp3 and hands them over
 // with window.postMessage when game-sfx.js asks ("sbx-sfx-ask") or as the page loads with the pack on.
 (() => {
-  // When SmallBall's page storage is full, a save uses the spare room kit.js holds back ("sbx-spare"); kit.js makes it again.
-  const localStorage = (() => { let L = null; try { L = window.localStorage; } catch (_) {} return { getItem: (k) => L.getItem(k), removeItem: (k) => L.removeItem(k), setItem(k, v) { try { L.setItem(k, v); } catch (e) { if (!L.getItem("sbx-spare")) throw e; L.removeItem("sbx-spare"); L.setItem(k, v); } } }; })();
+  // When SmallBall's page storage is full, a save uses the spare room kit.js holds back ("sbx-spare"); kit.js makes it again. What
+  // didn't fit at all kit.js keeps in this tab (sessionStorage "sbx-keep"), and a read looks there too: without that a switch
+  // showed its new setting while the field went on with the old one. "sbx-keep" (event) = that list changed, "sbx-unkeep" = a newer save here.
+  const localStorage = (() => { let L = null, K = null; try { L = window.localStorage; } catch (_) {} document.addEventListener("sbx-keep", () => { K = null; });
+    const held = (k) => { if (!K) { try { K = JSON.parse(sessionStorage.getItem("sbx-keep") || "{}") || {}; } catch (_) { K = {}; } } return Object.prototype.hasOwnProperty.call(K, k) ? K[k] : null; }, gone = (k) => { if (held(k)) document.dispatchEvent(new CustomEvent("sbx-unkeep", { detail: k })); };
+    return { getItem(k) { const v = L.getItem(k), x = held(k); return x && x.was === v ? x.v : v; }, removeItem(k) { L.removeItem(k); gone(k); }, setItem(k, v) { try { L.setItem(k, v); } catch (e) { if (!L.getItem("sbx-spare")) throw e; L.removeItem("sbx-spare"); L.setItem(k, v); } gone(k); } }; })();
   if (window.top !== window) return;
   if (typeof SBX_MOBILE !== "undefined" && SBX_MOBILE) return;
   if (document.documentElement.dataset.sbxAudioUi) return;

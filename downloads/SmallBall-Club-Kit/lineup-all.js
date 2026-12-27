@@ -4,7 +4,9 @@
 // Replaces the lineup card walk-through (Club Kit 1.376.0 to 1.385.0); clubs set with it are carried over, and its own settings stay
 // in sbx-lcard, unused. builder.js draws panel() inside itself and calls set() after every save the owner makes.
 (() => {
-  const localStorage = (() => { let L = null; try { L = window.localStorage; } catch (_) {} return { getItem: (k) => L.getItem(k), removeItem: (k) => L.removeItem(k), setItem(k, v) { try { L.setItem(k, v); } catch (e) { if (!L.getItem("sbx-spare")) throw e; L.removeItem("sbx-spare"); L.setItem(k, v); } } }; })();
+  const localStorage = (() => { let L = null, K = null; try { L = window.localStorage; } catch (_) {} document.addEventListener("sbx-keep", () => { K = null; });
+    const held = (k) => { if (!K) { try { K = JSON.parse(sessionStorage.getItem("sbx-keep") || "{}") || {}; } catch (_) { K = {}; } } return Object.prototype.hasOwnProperty.call(K, k) ? K[k] : null; }, gone = (k) => { if (held(k)) document.dispatchEvent(new CustomEvent("sbx-unkeep", { detail: k })); };
+    return { getItem(k) { const v = L.getItem(k), x = held(k); return x && x.was === v ? x.v : v; }, removeItem(k) { L.removeItem(k); gone(k); }, setItem(k, v) { try { L.setItem(k, v); } catch (e) { if (!L.getItem("sbx-spare")) throw e; L.removeItem("sbx-spare"); L.setItem(k, v); } gone(k); } }; })();
   if (window.top !== window || window.__sbxLA) return;
   try { if (JSON.parse(localStorage.getItem("sbx-features") || "{}").builder === false) return; } catch (_) {}
   const KEY = "sbx-lall", UKEY = "sbx-lall-undo", OLD = "sbx-lcard", POS = ["1B", "2B", "SS", "3B", "LF", "CF", "RF", "P", "C"];

@@ -1,5 +1,5 @@
 {
-"version": "1.412.0",
+"version": "1.412.1",
 "files": [
 {
 "p": "PlayerOptimizer-III-README.txt",
@@ -23,8 +23,8 @@
 },
 {
 "p": "audio.js",
-"h": "a44d3d16269d8f95d735f50b163373a7ed557ab7cdb0823a20f37bf196d334f5",
-"s": 16787
+"h": "f251208ef8d1e2e54a8a91776c81ddbe33f13d402b4fdb2c9076988af7b60a83",
+"s": 17517
 },
 {
 "p": "bigplayers.js",
@@ -38,8 +38,8 @@
 },
 {
 "p": "builder.js",
-"h": "c944c62b4cc058fdf09c8b1940607b05030a9a6525cc5be2df9acab3a4922597",
-"s": 67203
+"h": "3b65b45ab576238cf6bae7ceacd33085d17464af1950bcb3111fbc84bbeb308b",
+"s": 67933
 },
 {
 "p": "clipboard-core.js",
@@ -53,8 +53,8 @@
 },
 {
 "p": "easywatch.js",
-"h": "83efa8662db468a2cee0497ec80e1290cc6c2fbc3b8b463f763d3f99cfb7f6d0",
-"s": 13387
+"h": "b2257742e9d975eb51b214d23ff415617c8884771fa82c4718d0ee5a3932e3a4",
+"s": 14117
 },
 {
 "p": "freeze.js",
@@ -98,8 +98,8 @@
 },
 {
 "p": "kit.js",
-"h": "6e3b33bef5b6386b3e62163f08589b2259a97a54f5907db5361cc37e7aa2bf70",
-"s": 4061945
+"h": "b1a5777ffee79fa9f0867870f06820fc504b83cbbefd5e803d4bdc26b4a54be8",
+"s": 4062669
 },
 {
 "p": "kokoro/README.md",
@@ -168,12 +168,12 @@
 },
 {
 "p": "lineup-all.js",
-"h": "3707b0141f23b90aa71d79474712e3740b07a0cd31dcd723870c08ff59b5b7f2",
-"s": 19141
+"h": "1a63b80ea2d1d5df261c910417a8d252778618834424f850ea9abb111ba03dc6",
+"s": 19595
 },
 {
 "p": "manifest.json",
-"h": "8bed26f2628686b7e4824e2037f3ecc2f412d77dbebfec4f75927c143c4103c8",
+"h": "9b3697fdc94259e3dcc39056e37c5f3ef536d0dfc5d801a1bbdeecb0de5f963a",
 "s": 4082
 },
 {
@@ -393,8 +393,8 @@
 },
 {
 "p": "trainer-bridge.js",
-"h": "24b937c41c5666c57c5c113cb915da27c817205863aa581225465629371c7ea9",
-"s": 308578
+"h": "dd67c798bfe6719b96940fca64146afeb16345ae5e59468142690bd4c9b33721",
+"s": 309308
 },
 {
 "p": "twitch.js",
@@ -413,8 +413,8 @@
 },
 {
 "p": "watchspeed.js",
-"h": "80b8145284677365e7f6366b3d44c45cab418c2663c7af2b96b0c40acb267c25",
-"s": 35994
+"h": "98f87393b9697ca704af91e9e0bea7af0a1f04ea3f698b7146574424e8cd61ad",
+"s": 36724
 }
 ]
 }

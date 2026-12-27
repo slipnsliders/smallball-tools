@@ -16,8 +16,12 @@
 // Double, Picked off…). Only with Easy on for now; ⚙ switch "ezchips" (localStorage sbx-ezchips). After a game the kit asks 👍 👎 once.
 // Never on 📺 On Air, in a frame (Community Channel, corner box, clip recorder) or in the recap studio.
 (() => {
-  // When SmallBall's page storage is full, a save uses the spare room kit.js holds back ("sbx-spare"); kit.js makes it again.
-  const localStorage = (() => { let L = null; try { L = window.localStorage; } catch (_) {} return { getItem: (k) => L.getItem(k), removeItem: (k) => L.removeItem(k), setItem(k, v) { try { L.setItem(k, v); } catch (e) { if (!L.getItem("sbx-spare")) throw e; L.removeItem("sbx-spare"); L.setItem(k, v); } } }; })();
+  // When SmallBall's page storage is full, a save uses the spare room kit.js holds back ("sbx-spare"); kit.js makes it again. What
+  // didn't fit at all kit.js keeps in this tab (sessionStorage "sbx-keep"), and a read looks there too: without that a switch
+  // showed its new setting while the field went on with the old one. "sbx-keep" (event) = that list changed, "sbx-unkeep" = a newer save here.
+  const localStorage = (() => { let L = null, K = null; try { L = window.localStorage; } catch (_) {} document.addEventListener("sbx-keep", () => { K = null; });
+    const held = (k) => { if (!K) { try { K = JSON.parse(sessionStorage.getItem("sbx-keep") || "{}") || {}; } catch (_) { K = {}; } } return Object.prototype.hasOwnProperty.call(K, k) ? K[k] : null; }, gone = (k) => { if (held(k)) document.dispatchEvent(new CustomEvent("sbx-unkeep", { detail: k })); };
+    return { getItem(k) { const v = L.getItem(k), x = held(k); return x && x.was === v ? x.v : v; }, removeItem(k) { L.removeItem(k); gone(k); }, setItem(k, v) { try { L.setItem(k, v); } catch (e) { if (!L.getItem("sbx-spare")) throw e; L.removeItem("sbx-spare"); L.setItem(k, v); } gone(k); } }; })();
   if (window.top !== window || window.__sbxEasy) return; window.__sbxEasy = 1;
   const Q = new URLSearchParams(location.search), GID = (/^\d+$/.exec(Q.get("watch") || "") || [])[0];
   if (!GID || ["embed", "stream", "sbxrecap", "sbxrecapf", "sbxrecapq", "sbxrecapv"].some((k) => Q.has(k))) return;

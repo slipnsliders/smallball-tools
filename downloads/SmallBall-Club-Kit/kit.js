@@ -20,7 +20,7 @@
     if (!L) return { getItem: () => null, setItem() { throw new Error("no page storage"); }, removeItem() {}, key: () => null, length: 0, kept: () => 0, room: () => false };
     const SPARE = "sbx-spare", TAB = "sbx-keep", BIG = /^sbx-skins$/, kept = new Map();
     const isFull = (e) => !!e && (e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED" || e.code === 22);
-    const tab = () => { try { const o = {}; kept.forEach((x, k) => { if (x.v.length + (x.was || "").length < 40000) o[k] = x; }); if (Object.keys(o).length) sessionStorage.setItem(TAB, JSON.stringify(o)); else sessionStorage.removeItem(TAB); } catch (_) {} };
+    const tab = () => { try { const o = {}; kept.forEach((x, k) => { if (x.v.length + (x.was || "").length < 40000) o[k] = x; }); if (Object.keys(o).length) sessionStorage.setItem(TAB, JSON.stringify(o)); else sessionStorage.removeItem(TAB); } catch (_) {} try { document.dispatchEvent(new Event(TAB)); } catch (_) {} };   // the event tells the scripts inside the page (trainer-bridge.js…), which read the same list
     const db = (fn) => { Promise.resolve().then(() => svTx("readwrite", fn)).catch(() => {}); };   // svTx is made further down: never call it at once
     const drop = (k) => { if (!kept.delete(k)) return; tab(); db((s) => { s.delete("o:" + k); }); };
     const peek = (k) => { const x = kept.get(k); if (!x) return null; if (L.getItem(k) === x.was) return x; drop(k); return null; };
@@ -48,10 +48,11 @@
       }
     }
     try { const o = JSON.parse(sessionStorage.getItem(TAB) || "{}") || {}; for (const k of Object.keys(o)) if (o[k] && typeof o[k].v === "string") kept.set(k, o[k]); } catch (_) {}
+    try { document.addEventListener("sbx-unkeep", (e) => { drop(String(e.detail)); }); } catch (_) {}   // a script inside the page saved something newer
     if (window.top === window) setTimeout(async () => {
       try {
         const K = await svTx("readonly", (s) => s.getAllKeys()) || [], V = await svTx("readonly", (s) => s.getAll()) || [];
-        K.forEach((q, i) => { q = String(q); if (!q.startsWith("o:") || !V[i] || kept.has(q.slice(2))) return; kept.set(q.slice(2), V[i]); peek(q.slice(2)); });
+        K.forEach((q, i) => { q = String(q); if (!q.startsWith("o:") || !V[i] || kept.has(q.slice(2))) return; kept.set(q.slice(2), V[i]); peek(q.slice(2)); }); if (kept.size) tab();
       } catch (_) {}
       roomSoon(0);
     }, 1200);
@@ -66,7 +67,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.412.0";   // filled in by the build
+  const KIT_VERSION = "1.412.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4228,6 +4229,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.412.1", d: "Dec 26", k: "fix", items: ["☄️ <b>Deluxe Trainer switches do what they say.</b> When SmallBall's part of your browser's storage is full, a switch showed its new setting but the field kept the old one. Ball trails: cages now moves the trails to the cages, off turns them off, and Bullpen, station names, scoreboards and the other trainer switches work too."] },
     { v: "1.412.0", d: "Dec 26", k: "small", mob: [], items: ["🔲 <b>Fit to screen for the Deluxe Trainer.</b> A new button at the top zooms the trainer so the whole field and both sides fit your window, on any computer screen. It stays on until you press it again, and your own zoom comes back when you leave. On a small laptop the words get smaller too.", "↔️ The trainer's top buttons sit in the middle, even with a long club name."] },
     { v: "1.411.1", d: "Dec 26", k: "fix", items: ["☀️ <b>The Deluxe Trainer field stays in daylight.</b> It no longer turns to sunset or night by your clock, and the Day, sunset, night setting is gone. Your field colors and logo stay as they were."] },
     { v: "1.411.0", d: "Dec 26", k: "small", items: ["🎬 <b>A new SBSN film: Twelve Minutes.</b> Who sank the HMS Dauntless? The kit tells you about it once, full screen, with a button to watch it on YouTube. It waits until you're out of a game or the trainer.", "😤 Yes, Grumpy Mode sees it too. Once. Then the kit goes back to leaving you alone."] },
