@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.418.1
+// @version      1.419.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @exclude      https://play.smallball.com/soccer*
@@ -643,7 +643,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.418.1";   // filled in by the build
+  const KIT_VERSION = "1.419.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4813,6 +4813,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.419.0", d: "Dec 27", k: "small", mob: [], items: ["🎵 <b>GCool’s Jukebox.</b> Play your workout music beside the Deluxe Trainer’s field. Press <b>＋ Add music</b> on the right, paste a YouTube or Spotify link (a playlist, an album or one song), and big speakers show up in the field’s corners. SmallBall Radio is muted while your music plays. On a small window, open it from ⚙️ DT settings → GCool’s Jukebox. The idea came from GCool."] },
     { v: "1.418.1", d: "Dec 27", k: "fix", sw: ["team05"], mob: [], items: ["🕰️ <b>Play a game is red again</b> on the 2005 team page."] },
     { v: "1.418.0", d: "Dec 27", k: "small", sw: ["team05"], mob: [], items: ["🕰️ <b>Your 2005 team page has all your kit buttons now.</b> 📋 ClipBoard, 📜 Training log, Training and Play a game sit under your club's name, and every other kit part is on from the start: rating, records, last 10 games, Team TP, the skill board and more.", "✓ <b>Keep it or lose it.</b> Each part has a small ✓ and −. ✓ keeps it, − takes it off, and there's an Undo. <b>✓ Keep all</b> settles the whole page. Anything you took off waits in <b>🧩 Build my page</b>, with a button for the plain 2005 page too. If you already built your page, it stays the way you left it, plus the two new buttons."] },
     { v: "1.417.3", d: "Dec 27", k: "fix", items: ["🧢 The note about bringing a coach back on a phone points to the right place now: ⚙️ settings → 🧝 Deluxe Trainer → 🧢 Coach."] },
@@ -7836,6 +7837,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   async function dtRailClick(e) {
     const t = e.target, rail = e.currentTarget, D = dtMen(); if (!D) return;
     { const lw = t.closest("[data-dtlast]"); if (lw && !t.closest("[data-dtpick]") && !(D.men || []).some((m) => m.act)) { const m = (D.men || []).find((x) => String(x.pid) === lw.dataset.dtlast); if (m) { await dtCmd({ op: "active", pid: m.pid }); m.act = true; } } }
+    if (t.closest('[data-dtx="juke"]')) { try { localStorage.removeItem("sbx-dt-jukebox"); } catch (_) {} dtCpClose(); dtRails(); jkOpen(); return; }
     if (t.closest('[data-dtx="links"]')) { dtlShow(!dtlOn()); dtRails(); return; }
     if (t.closest('[data-dtx="coach"]')) { dtCpClose(); coOpen(false); return; }
     if (t.closest('[data-dtx="pen"]')) { try { localStorage.setItem("sbx-dt-pen", localStorage.getItem("sbx-dt-pen") === "catcher" ? "cage" : "catcher"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
@@ -9060,7 +9062,113 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
       else if (t.closest("[data-tlhide]")) { dtlShow(false); dtRails(); ov.remove(); toast({ ico: "🔗", title: "Links put away", text: "Bring them back in ⚙️ DT settings → While they train links.", ms: 7000 }); }
       else if (t.closest("[data-tlok]")) ov.remove(); });
   }
-  const DT_SET_KEYS = ["sbx-dt-links", "sbx-dt-linkbox", "sbx-dt-fit", "sbx-dt-direct-off", "sbx-dt-restall", "sbx-dt-0rest", "sbx-mx-rest", "sbx-dt-darkelf", "sbx-dt-chime", "sbx-dt-live", "sbx-dt-size", "sbx-dt-pies", "sbx-dt-roomy", "sbx-dt-cagetag", "sbx-dt-welcome", "sbx-dt-heat", "sbx-dt-skin", "sbx-dt-look", "sbx-dt-trails", "sbx-dt-signs", "sbx-dt-stnames", "sbx-dk-hide", "sbx-dt-board", "sbx-dt-icons", "sbx-dt-cages", "sbx-dt-pen"];
+  // ───────── 🎵 GCool's Jukebox (GCool on Discord, Dec 27: "Yknow what the DT field is missing actually? Some big speakers. Can I
+  // tether in YouTube or Spotify for a workout playlist?"; Benton: "GCool's jukebox") ─────────
+  // A thin bar in the Deluxe Trainer's right wing (never on the field), under the coach. Paste a YouTube or Spotify link and that
+  // site's own player opens right there; big speakers stand in the field's bottom corners while it's open (trainer-bridge.js dtJuke,
+  // painted under the men, told by html[data-sbx-juke]: 1 = open, 2 = playing). Computers only, like the links box.
+  // The kit never touches the sound itself: only the site's own frame, built from the link's ID (never from the pasted text).
+  // YouTube tells the kit when it plays, pauses or can't (its player messages); its player must stay in sight and 200 px tall.
+  // SmallBall Radio is muted while music plays and comes back after, through the radio's own "sbx-radio-vol" event.
+  // Picking the next club loads a new page, so the spot in the music rides along in sessionStorage (sbx-jk-now) for 10 minutes.
+  // Saved: sbx-juke = {L: [{k: "yt" | "sp", t: kind, id, n: name}], last: id}; sbx-dt-jukebox "0" = switched off.
+  const JK = { el: null, on: null, st: 0, title: "", err: "", idx: 0, sec: 0, rv: null, tight: false, tried: false }, JK_MAX = 12, JK_H = 42;
+  const jkCan = () => !MOBILE && !TABLET, jkOn = () => jkCan() && dtLsv("sbx-dt-jukebox") !== "0";
+  function jkGet() { let o = null; try { o = JSON.parse(dtLsv("sbx-juke")); } catch (_) {} o = o && typeof o === "object" ? o : {}; o.L = (Array.isArray(o.L) ? o.L : []).filter((x) => x && /^(yt|sp)$/.test(x.k) && /^[a-z]+$/.test(x.t) && /^[\w-]{10,80}$/.test(x.id)).slice(0, JK_MAX); return o; }
+  const jkSave = (o) => { try { localStorage.setItem("sbx-juke", JSON.stringify(o)); return true; } catch (_) { return false; } };
+  const JK_NM = { yt: "YouTube", sp: "Spotify" }, jkName = (x) => x.n || JK_NM[x.k] + " " + (x.t === "list" ? "playlist" : x.t);
+  // a pasted link → {k, t, id}, or {err: what to do instead}
+  function jkParse(s) {
+    s = String(s || "").trim(); const uri = /^spotify:(playlist|album|track|artist|show|episode):([A-Za-z0-9]{22})$/.exec(s); if (uri) return { k: "sp", t: uri[1], id: uri[2] };
+    let u = null; try { u = new URL(/^https?:\/\//i.test(s) ? s : "https://" + s); } catch (_) {} const bad = { err: "That's not a YouTube or Spotify link. Copy the playlist's link with its Share button." }; if (!u) return bad;
+    const h = u.hostname.toLowerCase().replace(/^(www|m|music)\./, ""), p = u.pathname;
+    if (h === "open.spotify.com") { const m = /^\/(?:intl-[a-z-]+\/)?(?:embed\/)?(playlist|album|track|artist|show|episode)\/([A-Za-z0-9]{22})\/?$/.exec(p); return m ? { k: "sp", t: m[1], id: m[2] } : { err: "Open a playlist, album or song on Spotify, then copy its link." }; }
+    if (h === "spotify.link" || h === "spotify.app.link") return { err: "That's a short Spotify link. Open it first, then copy the full link from the address bar." };
+    if (h !== "youtube.com" && h !== "youtu.be" && h !== "youtube-nocookie.com") return bad;
+    const list = u.searchParams.get("list") || "", v = h === "youtu.be" ? p.slice(1).split("/")[0] : u.searchParams.get("v") || (/^\/(?:shorts|live|embed)\/([\w-]{11})(?:\/|$)/.exec(p) || [])[1] || "";
+    if (/^(PL|UU|OL|FL)[\w-]{8,70}$/.test(list)) return { k: "yt", t: "list", id: list };
+    if (/^[\w-]{11}$/.test(v)) return { k: "yt", t: "video", id: v };
+    return { err: list ? "YouTube keeps mixes, Liked videos and Watch later to itself. Save the songs to a playlist of your own (Public or Unlisted), then copy its link." : "Open a playlist or video on YouTube, then copy its link." };
+  }
+  const jkUrl = (x) => x.k === "sp" ? "https://open.spotify.com/" + x.t + "/" + x.id : x.t === "list" ? "https://www.youtube.com/playlist?list=" + x.id : "https://www.youtube.com/watch?v=" + x.id;
+  function jkSrc(x, at) {
+    if (x.k === "sp") return "https://open.spotify.com/embed/" + x.t + "/" + x.id + "?utm_source=generator&theme=0";
+    const q = new URLSearchParams({ autoplay: "1", playsinline: "1", rel: "0", enablejsapi: "1", origin: location.origin, loop: "1" }); if (x.t === "list") { q.set("list", x.id); if (at && at.idx) q.set("index", String(at.idx)); } else q.set("playlist", x.id);
+    if (at && at.sec > 5) q.set("start", String(Math.floor(at.sec))); return "https://www.youtube.com/embed/" + (x.t === "list" ? "videoseries" : x.id) + "?" + q;
+  }
+  const jkNeed = () => !JK.on ? JK_H : (JK.on.k === "yt" ? 200 : 152) + 74;   // the player, its title row and the row under it
+  // while the site hasn't said (Spotify until its first message), an open player counts as playing for the radio only
+  const jkLoud = () => !!JK.on && !!JK.el && JK.el.isConnected && !JK.err && (JK.st === 2 || (JK.on.k === "sp" && JK.st === 0));
+  function jkSay() { const r = document.documentElement, v = !JK.on || !JK.el || !JK.el.isConnected ? "" : JK.st === 2 ? "2" : "1"; if ((r.dataset.sbxJuke || "") !== v) { if (v) r.dataset.sbxJuke = v; else delete r.dataset.sbxJuke; } jkRadio(); }
+  function jkRadio() {
+    const r = document.documentElement.dataset, vol = +r.sbxRadioVol || 0, say = (d) => document.dispatchEvent(new CustomEvent("sbx-radio-vol", { detail: d }));
+    if (jkLoud()) { if (JK.rv == null && r.sbxRadioOn === "1" && vol > 0) { JK.rv = vol; say(0); } }
+    else if (JK.rv != null) { const v = JK.rv; JK.rv = null; if (!vol) say(v); }
+    const n = JK.el && JK.el.querySelector(".sbx-jk-r"); if (n) n.hidden = !(JK.rv > 0);
+  }
+  document.addEventListener("sbx-radio-state", (e) => { if (!JK.on) return; if (JK.rv > 0 && e.detail && e.detail.vol > 0) JK.rv = 0;   // the owner turned the radio back up: his call until the music stops
+    setTimeout(jkRadio, 0); });
+  function jkKeep() { try { if (JK.on) sessionStorage.setItem("sbx-jk-now", JSON.stringify({ x: JK.on, idx: JK.idx, sec: JK.sec, at: Date.now() })); else sessionStorage.removeItem("sbx-jk-now"); } catch (_) {} }
+  window.addEventListener("pagehide", () => { if (!JK.on) return; jkKeep(); if (JK.rv > 0) { const v = JK.rv; JK.rv = null; document.dispatchEvent(new CustomEvent("sbx-radio-vol", { detail: v })); } });
+  window.addEventListener("message", (e) => {
+    const f = JK.el && JK.el.querySelector("iframe"); if (!f || !JK.on || e.source !== f.contentWindow) return;
+    let d = e.data; if (typeof d === "string") { try { d = JSON.parse(d); } catch (_) { return; } } if (!d || typeof d !== "object") return;
+    if (JK.on.k === "yt" && e.origin === "https://www.youtube.com") { const i = d.info;
+      if (d.event === "onError") JK.err = +i === 101 || +i === 150 ? "Its owner only lets it play on YouTube itself." : +i === 100 ? "This one was taken down or is private." : "YouTube couldn't play this one.";
+      const s = d.event === "onStateChange" ? i : i && typeof i === "object" ? i.playerState : null; if (typeof s === "number") { JK.st = s === 1 || s === 3 ? 2 : 1; if (s === 1) JK.err = ""; }
+      if (i && typeof i === "object") { if (typeof i.currentTime === "number") JK.sec = i.currentTime; if (typeof i.playlistIndex === "number" && i.playlistIndex >= 0) JK.idx = i.playlistIndex; const t = i.videoData && i.videoData.title; if (typeof t === "string" && t) JK.title = t.slice(0, 120); }
+    } else if (JK.on.k === "sp" && e.origin === "https://open.spotify.com") { const p = d.payload; if (d.type === "playback_update" && p && typeof p.isPaused === "boolean") JK.st = p.isPaused ? 1 : 2; } else return;
+    jkFoot(); jkSay();
+  });
+  // Spotify may not say when it plays: a click into its player counts as pressing ▶, until it says otherwise
+  window.addEventListener("blur", () => setTimeout(() => { const a = document.activeElement; if (JK.on && JK.on.k === "sp" && !JK.st && a && a.tagName === "IFRAME" && JK.el && JK.el.contains(a)) { JK.st = 2; jkSay(); } }, 0));
+  function jkPlay(x, at) {
+    if (!x) return; const o = jkGet(); o.last = x.id; jkSave(o); JK.tried = true;
+    if (JK.room != null && JK.room < (x.k === "yt" ? 274 : 226)) { window.open(jkUrl(x), "sbxjuke", "popup,width=520,height=640"); return; }   // no room for a player beside the field: its own small window
+    JK.on = x; JK.st = 0; JK.title = JK.err = ""; JK.idx = (at && at.idx) || 0; JK.sec = (at && at.sec) || 0; JK.at = at || null; if (JK.el) JK.el.dataset.sig = ""; jkKeep(); dtRails();
+  }
+  function jkStop() { JK.on = null; JK.st = 0; JK.at = null; if (JK.el) JK.el.dataset.sig = ""; jkKeep(); jkSay(); dtRails(); }
+  function jkGone() { if (JK.el) { if (JK.on) { JK.at = { idx: JK.idx, sec: JK.sec }; JK.st = 0; } JK.el.remove(); JK.el = null; } JK.room = null; jkSay(); }
+  function jkFoot() { const t = JK.el && JK.el.querySelector(".sbx-jk-t"); if (!t || !JK.on) return; const s = JK.err || JK.title || (JK.on.k === "sp" ? "Press ▶ in the player. Log in to Spotify in this browser to hear whole songs." : "Starting. If it doesn't, press ▶ in the player."); if (t.textContent !== s) { t.textContent = s; t.title = s; } }
+  // the room the jukebox takes in the right wing, box and gap; the coach steps aside while an open player needs his spot
+  const jkH = () => (jkOn() ? jkNeed() + 8 : 0);
+  function jkPlace(stage, top, w, room) {
+    if (!jkOn()) { if (JK.on) jkStop(); jkGone(); return; }
+    JK.room = room + coH(); if (!JK.on && (room < JK_H || (room < 240 && dtlOn() && !jkGet().L.length))) { jkGone(); return; }   // short window, no music yet: the links keep the spot (DT settings still opens it)
+    if (!document.getElementById("sbx-juke-css")) { const c = document.createElement("style"); c.id = "sbx-juke-css";
+      c.textContent = `#sbx-juke,#sbx-juke *{box-sizing:border-box;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;text-transform:none;letter-spacing:0;text-shadow:none;box-shadow:none;min-width:0;min-height:0;float:none;text-align:left}
+#sbx-juke{position:absolute;right:8px;z-index:3;overflow:hidden;border-radius:12px;background:linear-gradient(#141b2b,#0b101b);border:1px solid #2c3850;color:#e8ecf3;font:600 13px/1.25 Barlow,Inter,system-ui,sans-serif}
+#sbx-juke .sbx-jk-h{display:flex;align-items:center;gap:6px;height:40px;padding:0 8px 0 10px}
+#sbx-juke .sbx-jk-h b{flex:1;font-size:15px;font-weight:800;color:#fde68a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sbx-juke button{all:unset!important;box-sizing:border-box!important;flex:none!important;cursor:pointer!important;font-size:12px!important;font-weight:700!important;color:#fff!important;background:#243049!important;border-radius:999px!important;padding:5px 10px!important;white-space:nowrap!important}
+#sbx-juke button:hover{background:#34446a!important}#sbx-juke button:focus-visible{outline:2px solid #fde68a!important}
+#sbx-juke iframe{display:block;width:100%;background:#000}
+#sbx-juke .sbx-jk-f{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;font-size:12px;color:#9fb0cc}#sbx-juke .sbx-jk-t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sbx-juke .sbx-jk-r[hidden]{display:none}#sbx-juke .sbx-jk-r{flex:none;color:#fde68a}#sbx-juke a{flex:none;color:#fde68a}`;
+      document.head.appendChild(c); }
+    let el = JK.el; if (!el || !el.isConnected) { el = JK.el = document.createElement("div"); el.id = "sbx-juke"; el.setAttribute("role", "region"); el.setAttribute("aria-label", "GCool's Jukebox"); stage.appendChild(el);
+      el.addEventListener("click", (e) => { const b = e.target.closest("[data-jk]"); if (!b) return; const o = jkGet(); if (b.dataset.jk === "stop") jkStop(); else if (b.dataset.jk === "go" && o.L.length) jkPlay(o.L.find((x) => x.id === o.last) || o.L[0]); else jkOpen(); }); }
+    if (el.style.top !== top + "px") el.style.top = top + "px"; if (el.style.width !== w + "px") el.style.width = w + "px";
+    // the player is only ever built once per pick: redrawing or moving a frame starts its music over
+    const o = jkGet(), last = o.L.find((x) => x.id === o.last) || o.L[0], sig = JK.on ? "on|" + JK.on.k + JK.on.id : "off|" + (last ? last.id + jkName(last) : "") + (w < 250); if (el.dataset.sig === sig) { jkSay(); return; } if (!JK.on && kitPressed()) return; el.dataset.sig = sig;
+    if (JK.on) { const x = JK.on; el.innerHTML = '<div class="sbx-jk-h"><b title="GCool\'s Jukebox">🎵 ' + esc(x.n || "GCool’s Jukebox") + '</b><button type="button" data-jk="open">☰ Music</button><button type="button" data-jk="stop" title="Stop the music and put the player away" aria-label="Stop the music">✕</button></div>';
+      const f = document.createElement("iframe"); f.title = JK_NM[x.k] + " player"; f.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-write"; f.referrerPolicy = "strict-origin-when-cross-origin"; f.style.height = (x.k === "yt" ? 200 : 152) + "px";
+      if (x.k === "yt") f.addEventListener("load", () => { let n = 0; const hi = () => { if (!f.isConnected || JK.st || n++ > 20) return; try { f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "https://www.youtube.com"); } catch (_) {} setTimeout(hi, 500); }; hi(); });
+      f.src = jkSrc(x, JK.at); el.appendChild(f);
+      el.insertAdjacentHTML("beforeend", '<div class="sbx-jk-f"><span class="sbx-jk-t"></span><span class="sbx-jk-r" hidden title="SmallBall Radio comes back when the music stops">📻 muted</span><a href="' + esc(jkUrl(x)) + '" target="_blank" rel="noopener">' + JK_NM[x.k] + " ↗</a></div>"); jkFoot();
+    } else el.innerHTML = '<div class="sbx-jk-h"><b>🎵 ' + (w < 250 ? "Jukebox" : "GCool’s Jukebox") + "</b>" + (last ? '<button type="button" data-jk="go" title="' + esc("Play " + jkName(last)) + '">▶ Play</button><button type="button" data-jk="open" title="Your music" aria-label="Your music">☰</button>' : '<button type="button" data-jk="open">＋ Add music</button>') + "</div>";
+    jkSay();
+  }
+  // first time on this page: carry on with what was playing on the club before
+  function jkBack() { if (JK.tried) return; JK.tried = true; try { const o = JSON.parse(sessionStorage.getItem("sbx-jk-now")); const x = o && o.x; if (x && Date.now() - o.at < 6e5 && /^(yt|sp)$/.test(x.k) && /^[a-z]+$/.test(x.t) && /^[\w-]{10,80}$/.test(x.id)) { JK.on = x; JK.at = { idx: +o.idx || 0, sec: +o.sec || 0 }; JK.idx = JK.at.idx; JK.sec = JK.at.sec; } } catch (_) {} }
+  function jkOpen() {
+    const ov = sbxModal("🎵 GCool’s Jukebox", '<p class="muted" style="margin:0 0 10px">Workout music for the Deluxe Trainer. Paste a YouTube or Spotify link: a playlist, an album or one song.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input data-jkin type="url" inputmode="url" placeholder="Paste a link" aria-label="YouTube or Spotify link" style="flex:2 1 220px;min-width:0;box-sizing:border-box;border-radius:10px;border:1px solid #334155;background:#13254a;color:#f4ebd9;font-size:15px;padding:9px 10px"><input data-jknm maxlength="40" placeholder="Name it (optional)" aria-label="Name" style="flex:1 1 130px;min-width:0;box-sizing:border-box;border-radius:10px;border:1px solid #334155;background:#13254a;color:#f4ebd9;font-size:15px;padding:9px 10px"><button type="button" class="b go" data-jkadd>▶ Add and play</button></div><div class="msg" role="status"></div><div data-jklist></div><p class="muted" style="margin:12px 0 0">Spotify plays whole songs when you’re logged in to it in this browser, and short previews if not. SmallBall Radio is muted while your music plays. Your links stay on this device.</p><div class="acts"><button type="button" class="b" data-jkhide>Hide the jukebox</button></div>');
+    const list = ov.querySelector("[data-jklist]"), msg = ov.querySelector(".msg"), inp = ov.querySelector("[data-jkin]"), nm = ov.querySelector("[data-jknm]");
+    const draw = () => { const L = jkGet().L; list.innerHTML = L.length ? '<div style="font-weight:800;margin:12px 0 2px">Your music</div>' + L.map((x, i) => '<div class="row" style="align-items:center"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(jkName(x)) + ' <span class="muted">' + JK_NM[x.k] + '</span></span><button type="button" class="b" data-jkgo="' + i + '">▶ Play</button><button type="button" class="b" data-jkdel="' + i + '" aria-label="' + esc("Remove " + jkName(x)) + '">✕</button></div>').join("") : ""; };
+    const add = () => { const x = jkParse(inp.value); if (x.err) { msg.textContent = x.err; inp.focus(); return; } const o = jkGet(), was = o.L.find((y) => y.id === x.id); x.n = nm.value.trim().slice(0, 40) || (was && was.n) || ""; o.L = [x, ...o.L.filter((y) => y.id !== x.id)]; if (o.L.length > JK_MAX) { msg.textContent = "That's " + JK_MAX + " saved already. Take one off first."; return; } if (!jkSave(o)) { msg.textContent = "Couldn't save it: this browser's storage is full. Playing it anyway."; jkPlay(x); return; } ov.remove(); jkPlay(x); };
+    draw(); inp.focus(); inp.addEventListener("input", () => { msg.textContent = ""; }); for (const f of [inp, nm]) f.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") add(); else if (e.key === "Escape") ov.remove(); });
+    ov.addEventListener("click", (e) => { const t = e.target, g = t.closest("[data-jkgo]"), d = t.closest("[data-jkdel]"); if (t.closest("[data-jkadd]")) add(); else if (t.closest("[data-jkhide]")) { ov.remove(); jkStop(); try { localStorage.setItem("sbx-dt-jukebox", "0"); } catch (_) {} dtRails(); toast({ ico: "🎵", title: "Jukebox put away", text: "Bring it back in ⚙️ DT settings → GCool’s Jukebox.", ms: 7000 }); } else if (g) { const x = jkGet().L[+g.dataset.jkgo]; ov.remove(); jkPlay(x); } else if (d) { const o = jkGet(); o.L.splice(+d.dataset.jkdel, 1); jkSave(o); draw(); dtRails(); } });
+  }
+  const DT_SET_KEYS = ["sbx-dt-links", "sbx-dt-linkbox", "sbx-dt-jukebox", "sbx-dt-fit", "sbx-dt-direct-off", "sbx-dt-restall", "sbx-dt-0rest", "sbx-mx-rest", "sbx-dt-darkelf", "sbx-dt-chime", "sbx-dt-live", "sbx-dt-size", "sbx-dt-pies", "sbx-dt-roomy", "sbx-dt-cagetag", "sbx-dt-welcome", "sbx-dt-heat", "sbx-dt-skin", "sbx-dt-look", "sbx-dt-trails", "sbx-dt-signs", "sbx-dt-stnames", "sbx-dk-hide", "sbx-dt-board", "sbx-dt-icons", "sbx-dt-cages", "sbx-dt-pen"];
   const DTCP = [
     ["🧰 Tools", [
     ["press", "[data-dtboard=\"board\"]", "📊", "Skill board", "Every man's skills side by side, live. Click a column to sort.", () => ""],
@@ -9085,6 +9193,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     ]],
     ["🎨 Field and look", [
     ["press", "[data-dtfit]", "🔲", "Fit to screen", "Zoom the trainer so the whole field and both sides fit your window.", () => (dtFitOn() ? "on" : "off"), dtFitCan],
+    ["rail", "juke", "🎵", "GCool’s Jukebox", "Your YouTube or Spotify workout playlist beside the field, with big speakers in the corners.", () => (jkOn() ? "on" : "off"), jkCan],
     ["rail", "links", "🔗", "While they train links", "The links box in the bottom-right corner. They open in a new tab.", () => (dtlOn() ? "on" : "off"), dtlCan],
     ["rail", "dsb", "📊", "Computer scoreboard", "Tabs over DT's top board: Skills, Gains, Losses, Man card, Training now, Station bests.", () => (dtLsv("sbx-dt-board") !== "0" ? "on" : "off")],
     ["rail", "icons", "🔘", "Header button icons", "📋 🤖 😴 🧢 beside ClipBoard, AutoTrain, Rest All and Positions.", () => (dtLsv("sbx-dt-icons") !== "0" ? "on" : "off")],
@@ -9254,7 +9363,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
   const coWho = (S, team) => coPick(S, team) || (S.no || (MOBILE && !S.turn) ? "" : coGuest(team));
   const coName = (S, w) => S.nm[w] || COACHES[w].n;
   const coOk = () => on("coach") && !grumpy();
-  const coShow = () => coOk() && !!coWho(coGet(), coTeam());
+  const coShow = () => coOk() && !JK.tight && !!coWho(coGet(), coTeam());
   const coPack = (S, w, m) => (S.ed[w] && Array.isArray(S.ed[w][m]) ? S.ed[w][m] : COACHES[w].l[m] || []);
   const coMine = (S, m) => (Array.isArray(S.mine[m]) ? S.mine[m] : []);
   const coFill = (t, V) => t.replace(/\{(name|skill|club)\}/g, (a, k) => V[k] || a);
@@ -9590,7 +9699,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     try { const r = PROF[D.team] && PROF[D.team].data && PROF[D.team].data.roster, v = Object.keys(pitchMap(String(D.team), r && r.length ? r : D.men.map((m) => ({ player_id: String(m.pid), name: m.name, pitch_skill: (m.s || [])[0] || 0, pass_power: (m.s || [])[2] || 0 })))).join(",");
       if (document.documentElement.dataset.sbxDtPit !== v) document.documentElement.dataset.sbxDtPit = v; } catch (_) {}
     document.documentElement.classList.toggle("sbx-dtk-flow", !!(D && stage && cv && (D.men || []).length && !atOff("dt") && dtFlow()));
-    if (!D || !stage || !cv || !(D.men || []).length || atOff("dt")) { document.getElementById("sbx-dtl")?.remove(); document.getElementById("sbx-dtr")?.remove(); document.getElementById("sbx-dtk")?.remove(); document.getElementById("sbx-dtbp")?.remove(); document.getElementById("sbx-dtft")?.remove(); document.getElementById("sbx-dtst")?.remove(); document.getElementById("sbx-dtlinks")?.remove(); document.getElementById("sbx-dtlu")?.remove(); document.getElementById("sbx-dtpw")?.remove(); return; }
+    if (!D || !stage || !cv || !(D.men || []).length || atOff("dt")) { document.getElementById("sbx-dtl")?.remove(); document.getElementById("sbx-dtr")?.remove(); document.getElementById("sbx-dtk")?.remove(); document.getElementById("sbx-dtbp")?.remove(); document.getElementById("sbx-dtft")?.remove(); document.getElementById("sbx-dtst")?.remove(); if (!stage || atOff("dt")) jkGone(); document.getElementById("sbx-dtlinks")?.remove(); document.getElementById("sbx-dtlu")?.remove(); document.getElementById("sbx-dtpw")?.remove(); return; }
     dtCss(); try { dtSkinNote(); } catch (_) {}
     // 🕘 Last picked man stays (Slip, Dec 21: "We could keep last selected there since desktop full screen needs less space"):
     // after you unpick him his card stays; touching his card picks him again.
@@ -9600,6 +9709,8 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     const lastM = !MOBILE && !D.men.some((m) => m.act) ? D.men.find((m) => String(m.pid) === DTU.lastPid) || D.men[0] : null;
     const L = dtRail("sbx-dtl"), R = dtRail("sbx-dtr"); if (!L || !R) return;
     const flow = dtFlow(), sr = stage.getBoundingClientRect(), cr = cv.getBoundingClientRect(), gap = Math.floor(cr.left - sr.left) - 14, dock = !flow && gap >= 170, w = Math.min(340, gap);
+    // 🎵 an open player that doesn't fit under the man card and the coach takes the coach's spot
+    if (jkOn() && dock && gap >= 206) jkBack(); JK.tight = false; JK.tight = !!(JK.on && dock && coShow() && sr.height - (DTU.cardH || 400) - 24 - 126 < jkNeed());
     const vb = Math.min(sr.bottom, window.innerHeight || sr.bottom), tg = Math.floor(cr.top - sr.top) - 12, bg = Math.floor(vb - cr.bottom) - 12, stack = flow || (!dock && tg >= 60 && bg >= 60);
     // Phone portrait (Slip, Dec 5: lots of black space top and bottom): look at the top, thumbs at the bottom. When the bottom band
     // has room, the Send row and the men row both sit under the field and the top band becomes a big skill card for the picked man.
@@ -9636,11 +9747,13 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     // Station bests only comes back here if that scoreboard is off. The club's best ever is still kept either way.
     const dsbOff = dtLsv("sbx-dt-board") === "0";
     if (dock && !MOBILE && !dsbOff) { const bs = JSON.stringify(D.men.map((m) => [m.name, m.st])); if (DTU.bestSig !== bs) { DTU.bestSig = bs; dtStatsHtml(D, null); } }
-    if (dsbOff && dock && vbar && K && (!coH() || sr.height - kHd - 24 - coH() >= 84) && (!dtFd || D.men.some((m) => m.act) || lastM)) { SS = dtRail("sbx-dtst"); SS.classList.add("dock", "open"); const sc = "d" + w + ":" + kHd + ":" + coH(); if (SS.dataset.stk !== sc) { SS.dataset.stk = sc; Object.assign(SS.style, { left: "auto", right: "8px", width: w + "px", top: (kHd + 16 + coH()) + "px", bottom: "8px", height: "auto" }); }
+    if (dsbOff && dock && vbar && K && (!coH() && !jkH() || sr.height - kHd - 24 - coH() - jkH() >= 84) && (!dtFd || D.men.some((m) => m.act) || lastM)) { SS = dtRail("sbx-dtst"); SS.classList.add("dock", "open"); const sc = "d" + w + ":" + kHd + ":" + (coH() + jkH()); if (SS.dataset.stk !== sc) { SS.dataset.stk = sc; Object.assign(SS.style, { left: "auto", right: "8px", width: w + "px", top: (kHd + 16 + coH() + jkH()) + "px", bottom: "8px", height: "auto" }); }
       const ac = D.men.find((m) => m.act) || lastM, ssig = JSON.stringify([ac && ac.pid, ac && ac.st, D.boards, D.men.map((m) => [m.name, m.w, m.st])]); if (SS.dataset.sig !== ssig) { SS.dataset.sig = ssig; SS.querySelector(".body").innerHTML = dtStatsHtml(D, ac); } }
     else if (SS) { SS.remove(); SS = null; }
     if (coShow() && (dock || flow)) coDtPlace(stage, flow ? dtPh() : null, kHd + 16, w); else if (coShow() && !stack && gap >= 84) coDtPlace(stage, null, 60, Math.min(w, 149)); else if (CO.el) { CO.el.remove(); CO.el = null; }   // 🧢 the coach: right wing, under the skill card
-    if (dock && vbar && !SS) dtLinks(stage, String(D.team), kHd + 16 + coH(), w, sr.height - kHd - 24 - coH()); else document.getElementById("sbx-dtlinks")?.remove();   // 🔗 what's left of the right wing
+    if (dock && vbar) jkPlace(stage, kHd + 16 + coH(), w, sr.height - kHd - 24 - coH()); else jkGone();   // 🎵 the jukebox: under the coach
+    const jh = dock && vbar && JK.el ? jkH() : 0;
+    if (dock && vbar && !SS) dtLinks(stage, String(D.team), kHd + 16 + coH() + jh, w, sr.height - kHd - 24 - coH() - jh); else document.getElementById("sbx-dtlinks")?.remove();   // 🔗 what's left of the right wing
     const fm = D.fm || 100, act = D.men.find((m) => m.act) || null, sum = (a) => (a || []).reduce((x, y) => x + y, 0);
     const men = D.men.slice(); if (DTU.sort === "tp") men.sort((a, b) => b.tp - a.tp); else if (DTU.sort === "gain") men.sort((a, b) => sum(b.g) - sum(a.g));
     const lsig = JSON.stringify([dock, DTU.openL, DTU.sort, men, dtRaOn(), dtDirOn(), dkHide(), dtElfOn(), dtDecOn(), dtChime(), dtRoomyOn(), dtPiesOn(), dtSize(), dtSpentOn(), kitMxRest(), (() => { try { return localStorage.getItem("sbx-dt-cagetag") + localStorage.getItem("sbx-dt-welcome") + localStorage.getItem("sbx-dt-heat") + localStorage.getItem("sbx-dt-skin"); } catch (_) { return ""; } })(), !!document.querySelector("#dt .dt-desk .dk-rows")]);
@@ -33056,6 +33169,30 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
     };
   }
   function dtbQuiet(t) { const B = t.boards, I = t.img, keep = {}; if (!B || !I) return null; for (const bd in DTB_AT) if (I["display_" + bd] && typeof B[bd] === "string") { keep[bd] = B[bd]; B[bd] = ""; } return keep; }
+  // 🔊 GCool's Jukebox speakers (GCool, Dec 27: "Some big speakers"): two stacks in the field's bottom corners, outside the track,
+  // while the kit's jukebox is open (html[data-sbx-juke], set by kit.js). Painted under the men, so nobody is ever covered. The
+  // cones thump at a steady beat while music plays (the kit can't hear the song); still with "reduce motion" on.
+  const DTJ = { c: null, still: window.matchMedia("(prefers-reduced-motion: reduce)") };
+  function dtJukeBox() {   // the stack without its cones, 46 × 104 at 3 dots per field point
+    const c = document.createElement("canvas"); c.width = 138; c.height = 312; const x = c.getContext("2d"); x.scale(3, 3);
+    for (const [y, h] of [[1, 36], [38, 65]]) { const g = x.createLinearGradient(0, 0, 46, 0); g.addColorStop(0, "#3b4252"); g.addColorStop(0.18, "#1b2330"); g.addColorStop(1, "#0c1018");
+      x.fillStyle = g; x.strokeStyle = "#05070b"; x.lineWidth = 1; x.beginPath(); x.roundRect(1, y, 44, h, 4); x.fill(); x.stroke();
+      x.strokeStyle = "#e0a526"; x.lineWidth = 1; x.beginPath(); x.roundRect(3, y + 2, 40, h - 4, 3); x.stroke();
+      x.fillStyle = "#8a95a3"; for (const a of [5.5, 40.5]) for (const b of [y + 4.5, y + h - 4.5]) { x.beginPath(); x.arc(a, b, 0.9, 0, 7); x.fill(); } }
+    return c;
+  }
+  function dtJuke(t) {
+    const v = document.documentElement.dataset.sbxJuke, g = t.g; if (!v || !g) return; const c = DTJ.c || (DTJ.c = dtJukeBox());
+    const b = v === "2" && !DTJ.still.matches ? Math.exp(-((performance.now() % 500) / 500) * 5) : 0;
+    g.save(); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.imageSmoothingQuality = "high";
+    for (const x0 of [3, 975]) { const y0 = 661;
+      g.fillStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.ellipse(x0 + 25, y0 + 102, 26, 5, 0, 0, 7); g.fill(); g.drawImage(c, x0, y0, 46, 104);
+      for (const [cy, r, k] of [[19, 11, 0.6], [57, 13, 1], [86, 13, 1]]) { const y = y0 + cy, x = x0 + 23, q = r * (1 + 0.1 * b * k);
+        g.fillStyle = "#05070b"; g.beginPath(); g.arc(x, y, r + 2, 0, 7); g.fill(); g.strokeStyle = "#7f8aa0"; g.lineWidth = 1; g.stroke();
+        const gr = g.createRadialGradient(x - 2, y - 3, 1, x, y, q); gr.addColorStop(0, "#5b6573"); gr.addColorStop(0.55, "#2a3340"); gr.addColorStop(1, "#111720"); g.fillStyle = gr; g.beginPath(); g.arc(x, y, q, 0, 7); g.fill();
+        g.fillStyle = b > 0.3 ? "#ffd27a" : "#e0a526"; g.beginPath(); g.arc(x, y, q * 0.34, 0, 7); g.fill(); } }
+    g.restore();
+  }
   function dtCagesUnder(t) {
     const g = t.g; if (!g || DTC.team !== t.teamId) return;
     const ct = dtcList("ct", "contact"), sk = dtcList("sk", "skill");
@@ -33357,7 +33494,7 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
   // flickered.) The 5 ms guess is only left for a man drawn outside draw().
   function dtxHook(t) {
     if (t.__sbxDtx) return; t.__sbxDtx = true;
-    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { const nw = performance.now(), nf = this.__sbxNewF; if (nf == null ? nw - (this.__sbxNumAt || 0) > 5 : nf) { if (nf) this.__sbxNewF = false; try { dtSkin(this); dtLook(this); } catch (_) {} try { if (dtWelcomeOn()) dtLookHide(this); } catch (_) {} try { dtPlate(this); } catch (_) {} try { dtPen(this); } catch (_) {} if (dtRoomy()) dtRestNums(this); if (dtCageTagOn()) dtCageTags(this); try { if (dtCagesOn()) dtCagesUnder(this); dtcCageTails(this); } catch (_) {} try { dtnField(this); } catch (_) {} if (dtWelcomeOn()) dtWelcome(this); if (dtHeatOn()) dtHeat(this); } this.__sbxNumAt = nw; } catch (_) {} try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
+    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { const nw = performance.now(), nf = this.__sbxNewF; if (nf == null ? nw - (this.__sbxNumAt || 0) > 5 : nf) { if (nf) this.__sbxNewF = false; try { dtSkin(this); dtLook(this); } catch (_) {} try { if (dtWelcomeOn()) dtLookHide(this); } catch (_) {} try { dtPlate(this); } catch (_) {} try { dtJuke(this); } catch (_) {} try { dtPen(this); } catch (_) {} if (dtRoomy()) dtRestNums(this); if (dtCageTagOn()) dtCageTags(this); try { if (dtCagesOn()) dtCagesUnder(this); dtcCageTails(this); } catch (_) {} try { dtnField(this); } catch (_) {} if (dtWelcomeOn()) dtWelcome(this); if (dtHeatOn()) dtHeat(this); } this.__sbxNumAt = nw; } catch (_) {} try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
       const k = dtSizeK(), g = this.g; if (k === 1 || !g || !m || !isFinite(m.x) || !isFinite(m.y)) return dm.call(this, m, ...a);
       g.save(); try { g.translate(m.x, m.y); g.scale(k, k); g.translate(-m.x, -m.y); return dm.call(this, m, ...a); } finally { g.restore(); } }; }
     try { dtHeatHook(t); } catch (_) {} try { dtCagesHook(t); } catch (_) {} try { dtbHook(t); } catch (_) {}
