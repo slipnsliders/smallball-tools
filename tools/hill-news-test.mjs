@@ -96,6 +96,23 @@ const day1 = await show(() => G.autoNextSeason_(), "open", [/Season 6 is OPEN/],
 // odd values draw, a failure rests, and CLUB_CARDS=false turns the pictures off
 for (const v of [{}, { kind: "zzz", rows: "x", plate: 4 }, { kind: "wrap", rows: [null, [], ["<b>&", "x".repeat(300), "🔥"]] }, { big: "word ".repeat(60), note: "word ".repeat(90) }]) assert.equal((await draw({ news: v })).ok, true);
 for (const [k, v] of pics) assert.ok(Buffer.from(v).readUInt32BE(16) >= Buffer.from(v).readUInt32BE(20) * 1.3, k + " is wide enough for Discord");
+// 📣 v4.75 the callouts: one picture with the facts, short lines that ping and don't repeat, the plain facts when it can't be drawn, main Hill only
+{ const keep = { ...G }, L = (c, d, title, aml) => ({ key: c + d, title, ch: "Owner " + c, df: "Owner " + d, chEmail: "p" + c, dfEmail: "p" + d, chRank: c, dfRank: d, aml, hml: -aml });
+  Object.assign(G, { challenges_: () => ({ rows: [] }), seasonOpen_: () => true, seasonOver_: () => false, lastTitle_: () => new Date(clock - 3 * 864e5) });
+  men.forEach((m) => { m.Joined = "2026-12-01T00:00:00Z"; }); props.POT_LINES = JSON.stringify({ lines: [L(1, 0, true, 105), L(2, 1, false, -110), L(3, 1, false, 260), L(3, 2, false, 160)] });
+  sent = []; assert.match(G.nudgeTick_(true), /3 callout\(s\) posted/); let c = last(), t = JSON.stringify(sent);
+  assert.equal(c.kind, "callout"); assert.equal(c.farm, 0); assert.equal(sent.length, 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(c.rows.map((r) => [r[0], r[2], r[4]]))), [["Owner 1", "Owner 0", "+105"], ["Owner 2", "#1 Owner 1", "−110"], ["Owner 3", "#1 Owner 1", "+260"]]);
+  assert.equal(c.rows[2][3], "or Owner 2"); assert.equal(c.rows[1][3], "the only one in reach"); assert.match(c.rows[0][3], /3 days unchallenged/);
+  for (const m of men.slice(1)) assert.ok(sent[0].content.includes(m.DiscordID), "tagged above the card"); assert.doesNotMatch(t, /in reach:|\{\w+\}|Brawl/); assert.ok(E()[0].image, "the picture is in the card");
+  const before = asks.length; assert.match(G.nudgeTick_(true), /Nobody was due/); assert.equal(asks.length, before, "once a day each");
+  delete props.NUDGED; t = plain(() => G.nudgeTick_(true)); assert.match(t, /in reach: \*\*Owner 1\*\* \(#1\), \*\*Owner 2\*\* \(#2\) · you \+260 vs Owner 1/); assert.doesNotMatch(t, /\{\w+\}/);
+  for (const n of ["NUDGE_LADDER", "NUDGE_MOUND", "NUDGE_ACE", "BELL_HECKLE_"]) { const list = vm.runInContext(n, G), got = Array.from({ length: 60 }, () => G.freshLine_("T" + n, list)), gap = Math.floor(list.length * 2 / 3); assert.doesNotMatch(list.join(), /Brawl/);
+    got.forEach((x, i) => assert.ok(!got.slice(Math.max(0, i - gap), i).includes(x), n + " repeats too soon")); assert.ok(new Set(got).size > gap); }
+  props.SAID_X = "broken"; assert.ok(G.freshLine_("X", ["a"])); delete props.SAID_X;
+  const big = { ...c, rows: [["philipgonzales3", "#3 · idle 12 days", "The Ace", "x", "+105"], ["A very long owner name here", "#12 · idle 2 days", "#10 Another very long owner name", "or philipgonzales3, slipnsliders, Jacksonyoung", "−3235"]] };
+  for (const v of [c, big]) assert.equal((await draw({ news: v })).ok, true); cfg.NUDGES = "FALSE"; assert.match(G.nudgeTick_(true), /off/); delete cfg.NUDGES; Object.assign(G, keep); }
+
 down = true; cache = {}; assert.equal(G.newsPic_("wrap", {}), ""); assert.ok(cache.NEWS_ART_DOWN); down = false; assert.equal(G.newsPic_("wrap", {}), ""); cache = {}; cfg.CLUB_CARDS = "FALSE"; assert.equal(G.newsPic_("wrap", {}), "");
 assert.deepEqual(logs.filter((l) => /ERROR/.test(l)), []);
 if (save) for (const [f, v] of pics) fs.writeFileSync(path.join(save, path.basename(f)), v);

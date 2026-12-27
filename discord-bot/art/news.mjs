@@ -4,7 +4,7 @@
 import { clean, wide, txt, CALM, calmBox, calmFrame } from './draw.mjs';
 
 // The man on each kind, whether it has the gold edge, and whether the middle of each row is somebody's name. Colors: CALM in draw.mjs, the same for all of them (Slip, Dec 22: "Lets make the colors more uniform").
-const KIND = { takes: ['swing'], holds: ['windup'], ace: ['windup', 1], short: ['slide'], revenge: ['swing', 1], poth: ['stance'], twist: ['sprint'], wrap: ['slide'], count: ['windup'], open: ['swing', 1], gang: ['sprint'], iron: ['gun', 1], promo: ['sprint'], awards: ['swing', 1], golf: ['swing', 0, 1] };
+const KIND = { takes: ['swing'], holds: ['windup'], ace: ['windup', 1], short: ['slide'], revenge: ['swing', 1], poth: ['stance'], twist: ['sprint'], wrap: ['slide'], count: ['windup'], open: ['swing', 1], gang: ['sprint'], iron: ['gun', 1], promo: ['sprint'], awards: ['swing', 1], golf: ['swing', 0, 1], callout: ['swing'] };
 export const newsMan = (kind) => (KIND[kind] || KIND.short)[0];
 // Breaks words onto at most `n` lines; what still doesn't fit is shortened by txt().
 function lines(s, f, z, max, n) {
@@ -12,7 +12,7 @@ function lines(s, f, z, max, n) {
   while (w.length) { if (out.length === n - 1) { a = w.join(' '); break; } if (a && wide(a + ' ' + w[0], f) * z > max) { out.push(a); a = ''; } else a += (a ? ' ' : '') + w.shift(); }
   return a ? out.concat(a) : out;
 }
-// { kind, title, right, big, note, plate: [small, large], rows: [[label, middle, value]], farm (a wood frame), man } → 1200 wide
+// { kind, title, right, big, note, plate: [small, large], rows: [[label, middle, value]] (callout rows: see below), farm (a wood frame), man } → 1200 wide
 export function newsSvg(o) {
   const [, gold, names] = KIND[o.kind] || KIND.short, C = CALM, rows = (Array.isArray(o.rows) ? o.rows : []).filter(Array.isArray).slice(0, 8), P = Array.isArray(o.plate) && clean(o.plate[1], 'slab') ? o.plate : null;
   const side = P ? 250 : o.man && (o.big || o.note) ? 170 : 0, room = 1084 - side; let y = 123, s = '';
@@ -26,7 +26,19 @@ export function newsSvg(o) {
     else if (o.man) s += `<image x="${1158 - 150}" y="${mid - 62}" width="140" height="124" preserveAspectRatio="xMidYMid meet" image-rendering="optimizeSpeed" xlink:href="${o.man}"/>`;
     y += 14;
   }
-  if (rows.length) {
+  // 📣 Callouts: who is called out (in the name color, with their spot and how long they've sat) and who they can charge.
+  // Each row is [name, small line under it, target, small line under that, odds].
+  if (o.kind === 'callout' && rows.length) {
+    const R = rows.slice(0, 6), rh = 122, h = R.length * rh + 12; s += calmBox(33, y, 1134, h); y += 6;
+    R.forEach((r, i) => {
+      const vz = Math.min(230, wide(clean(r[4], 'slab'), 'slab') * 52), mid = 1080 - vz - 470;
+      s += (i ? `<path d="M52 ${y}H1148" stroke="${C.line}" stroke-width="2"/>` : '')
+        + txt(r[0], { x: 58, y: y + 58, z: 52, min: 32, max: 372, c: C.name }) + txt(r[1], { x: 59, y: y + 101, z: 36, min: 26, max: 372, c: C.soft })
+        + `<path d="M446 ${y + 41}l20 20l-20 20" fill="none" stroke="${C.soft}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`
+        + txt(r[2], { x: 494, y: y + 58, z: 52, min: 32, max: mid + 40, c: C.word }) + txt(r[3], { x: 495, y: y + 101, z: 36, min: 26, max: mid + 40, c: C.soft })
+        + txt(r[4], { x: 1144, y: y + 79, z: 52, min: 30, max: 230, f: 'slab', plain: 1, c: C.word, a: 'end' }); y += rh;
+    }); y += 20;
+  } else if (rows.length) {
     const h = rows.length * 68 + 16; s += calmBox(33, y, 1134, h); y += 8;
     rows.forEach((r, i) => {
       const vz = Math.min(400, wide(clean(r[2], 'slab'), 'slab') * 42), m = clean(r[1], 'cond');

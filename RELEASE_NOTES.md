@@ -9,12 +9,13 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.62 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.74 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.75 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📣 **New Hill callouts** (Hold the Hill 4.75): one picture shows who's called out, who they can charge and the odds, with a lot more trash talk that doesn't repeat. Main Hill only.
 - ⚽ **The Morning Round-Up leads with SmallBall Soccer** on Sunday, December 27: when the first season starts, what the Commish has said, and a link to the countdown.
 - ⚽ **SmallBall Soccer Tracker** (smallball.club/soccer/): a full-screen countdown on a floodlit soccer ground to the new game's first season, what we know and don't know yet, and the story of the old SmallBall Football: every Pro League 1 champion, how it played, and a search to find your old club. You can take SmallBall Derby penalty kicks right on the page while you wait. "Sources are saying" near the top lists the rumors about the new game.
 - ⚽ **SmallBall Soccer on the website's front page** (smallball.club): a third screen takes turns with the ballpark and the Dauntless. It counts down to the first season and opens the soccer tracker, in daylight by day and under the lights at night.
