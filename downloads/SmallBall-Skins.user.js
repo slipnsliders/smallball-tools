@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Skins (phone and iPad)
 // @namespace    slipnsliders.smallball.skins
-// @version      1.414.1
+// @version      1.415.0
 // @description  Shows the stadium skins you picked in the Club Kit (🏟 Skins) in SmallBall's game player. Goes with the phone or iPad Club Kit. Nothing is sent anywhere.
 // @match        https://play.smallball.com/training*
 // @run-at       document-start
@@ -23,16 +23,33 @@
     const held = (k) => { if (!K) { try { K = JSON.parse(sessionStorage.getItem("sbx-keep") || "{}") || {}; } catch (_) { K = {}; } } return Object.prototype.hasOwnProperty.call(K, k) ? K[k] : null; }, gone = (k) => { if (held(k)) document.dispatchEvent(new CustomEvent("sbx-unkeep", { detail: k })); };
     return { getItem(k) { const v = L.getItem(k), x = held(k); return x && x.was === v ? x.v : v; }, removeItem(k) { L.removeItem(k); gone(k); }, setItem(k, v) { try { L.setItem(k, v); } catch (e) { if (!L.getItem("sbx-spare")) throw e; L.removeItem("sbx-spare"); L.setItem(k, v); } gone(k); } }; })();
   let skins = {}, rot = {};
-  try { localStorage.setItem("sbx-skins-js", "1"); } catch (_) {}   // lets the phone/iPad kit know the SmallBall Skins script is installed
+  // 🗄 The pictures live in the browser's database now (kit.js, "The big store"): page storage only says which parks have one
+  // ("sbx-db-skins" = stamp|2,8). The database answers in a few thousandths of a second; a park's picture asked for before
+  // that waits for it (at most 3 seconds, then SmallBall's own shows).
+  const parks = (k) => { try { return (String(localStorage.getItem(k) || "").split("|")[1] || "").split(",").filter(Boolean); } catch (_) { return []; } };
+  let want = [], wantR = [], got = null;
+  try { localStorage.setItem("sbx-skins-js", "2"); } catch (_) {}   // lets the phone/iPad kit know the SmallBall Skins script is installed
   try {
     if (localStorage.getItem("sbx-skins-off") === "1") return;
     skins = JSON.parse(localStorage.getItem("sbx-skins") || "{}") || {};
     // 🔀 Rotate skins (Dec 16): while it's on, the kit keeps this game's Gallery skin for each park in "sbx-skins-rot";
     // it wins over your own skin for that park, and "sbx-skin-rot-used" tells the kit which one showed (it lines up the next)
     const r = JSON.parse(localStorage.getItem("sbx-skin-rot") || "null");
-    if (r && r.on) rot = JSON.parse(localStorage.getItem("sbx-skins-rot") || "{}") || {};
+    if (r && r.on) { rot = JSON.parse(localStorage.getItem("sbx-skins-rot") || "{}") || {}; wantR = parks("sbx-db-skins-rot"); }
+    want = parks("sbx-db-skins");
   } catch (_) { return; }
-  if (!Object.keys(skins).length && !Object.keys(rot).length) return;
+  if (!Object.keys(skins).length && !Object.keys(rot).length && !want.length && !wantR.length) return;
+  if (want.length || wantR.length) got = new Promise((res) => {
+    const end = () => { want = wantR = []; res(); }; setTimeout(end, 3000);
+    try {
+      const q = indexedDB.open("sbx-kit-save", 1); q.onupgradeneeded = () => q.result.createObjectStore("s"); q.onerror = q.onblocked = end;
+      q.onsuccess = () => { try {
+        const tx = q.result.transaction("s", "readonly"), s = tx.objectStore("s"), a = want.length ? s.get("b:sbx-skins") : null, b = wantR.length ? s.get("b:sbx-skins-rot") : null;
+        const read = (r) => { try { return JSON.parse((r && r.result && r.result.v) || "{}") || {}; } catch (_) { return {}; } };
+        tx.oncomplete = () => { if (want.length || wantR.length) { skins = { ...read(a), ...skins }; rot = { ...read(b), ...rot }; } q.result.close(); end(); }; tx.onerror = tx.onabort = end;
+      } catch (_) { end(); } };
+    } catch (_) { end(); }
+  });
   const desc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
   if (!desc || !desc.set) return;
   let txt = null;
@@ -52,14 +69,21 @@
   }
   Object.defineProperty(HTMLImageElement.prototype, "src", {
     configurable: true, enumerable: desc.enumerable,
-    get() { return desc.get.call(this); },
+    get() { return this.sbxWait || desc.get.call(this); },
     set(v) {
+      if (this.sbxWait) { delete this.sbxWait; delete this.complete; delete this.decode; }
       if (typeof v === "string") {
         let id = null;
         // Park pictures as files: /parks/<n>/art.jpg (current site), or the older park<n>.jpg names.
         const m = /\/parks\/(\d{1,2})\/art\.(?:jpe?g|png|webp)(?:[?#].*)?$/i.exec(v) || /(?:^|\/)park(\d{1,2})(?:-hi)?\.jpe?g(?:[?#].*)?$/i.exec(v);
         if (m) id = m[1];
         else if (v.length > 20000 && v.startsWith("data:image/")) id = parkOf(v);   // built into the page (older site)
+        if (id && (want.includes(id) || wantR.includes(id))) {   // still on its way: hold the picture back, and tell the player it isn't there yet
+          const img = this; Object.defineProperty(img, "sbxWait", { value: v, configurable: true });
+          Object.defineProperty(img, "complete", { get: () => false, configurable: true });
+          Object.defineProperty(img, "decode", { value: () => got.then(() => HTMLImageElement.prototype.decode.call(img)), configurable: true });
+          got.then(() => { if (img.sbxWait === v) img.src = v; }); return;
+        }
         const r = id && rot[id], s = (r && r.src && r) || (id && skins[id]);
         if (s && s.src) { v = s.src; skinImg = this; skinSrc = v; skinWide = typeof s.wide === "string" ? s.wide : ""; sides();
           if (s === r) try { localStorage.setItem("sbx-skin-rot-used", JSON.stringify({ park: id, id: r.gal || "", at: Date.now() })); } catch (_) {} }

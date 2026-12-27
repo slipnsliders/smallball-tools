@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.414.1
+// @version      1.415.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @exclude      https://play.smallball.com/soccer*
@@ -507,9 +507,20 @@ const SBX_TABLET = true;
   // 📈 The training records grow by themselves (about 250 KB a club). They never take the room held back for settings: what
   // doesn't fit goes straight to (3), so one more day of training can't block a switch.
   const KS_LOGS = /^sbx-(tplog-v1|traintrack|bud-log)$/;
+  // 🗄 The big store (Slip, Dec 26: "Move pictures and training records"). KS_BIG keys live in IndexedDB ("b:" + key in "sbx-kit-save"),
+  // which holds far more than page storage. The same localStorage calls work: this tab keeps the value in memory, a write goes to
+  // the database at once, and page storage only gets a small stamp ("sbx-db-…" = which copy is the newest, plus the parks for the
+  // stadium pictures, which skins.js reads before a game draws). A tab whose stamp is old loads the newest first; it never saves
+  // over it. `localStorage.ready` = loaded, `flush()` = safely written. The old copy leaves page storage only after the new one
+  // was read back the same. No database (some private windows): everything stays in page storage as before.
+  const KS_BIGS = ["sbx-skins", "sbx-skins-rot"], KS_BIG = new RegExp("^(" + KS_BIGS.join("|") + ")$");
+  const ksMerge = (k, a, b) => {   // a = what the big store has, b = a copy found in page storage (an open tab with an older kit wrote it)
+    let A = {}, B = {}; try { A = JSON.parse(a) || {}; } catch (_) {} try { B = JSON.parse(b) || {}; } catch (_) {}
+    return JSON.stringify({ ...A, ...B });
+  };
   const localStorage = (() => {
     let L = null; try { L = window.localStorage; } catch (_) {}
-    if (!L) return { getItem: () => null, setItem() { throw new Error("no page storage"); }, removeItem() {}, key: () => null, length: 0, kept: () => 0, room: () => true, clear: () => 0 };
+    if (!L) return { getItem: () => null, setItem() { throw new Error("no page storage"); }, removeItem() {}, key: () => null, length: 0, kept: () => 0, room: () => true, clear: () => 0, ready: Promise.resolve(), fresh: async () => {}, flush: async () => true, inDb: () => 0 };
     const SPARE = "sbx-spare", TAB = "sbx-keep", BIG = /^sbx-skins$/, HOLD = 60000, kept = new Map(); let ready = false;
     const isFull = (e) => !!e && (e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED" || e.code === 22);
     const tab = () => { try { const o = {}; kept.forEach((x, k) => { if (x.v.length + (x.was || "").length < 40000) o[k] = x; }); if (Object.keys(o).length) sessionStorage.setItem(TAB, JSON.stringify(o)); else sessionStorage.removeItem(TAB); } catch (_) {} try { document.dispatchEvent(new Event(TAB)); } catch (_) {} };   // the event tells the scripts inside the page (trainer-bridge.js…), which read the same list
@@ -537,8 +548,54 @@ const SBX_TABLET = true;
     }
     let again = 0; const roomSoon = (ms) => { clearTimeout(again); again = setTimeout(() => { try { room(); } catch (_) {} back(); }, ms); };
     function back() { for (const k of [...kept.keys()]) { const x = peek(k); if (!x) continue; try { if (fit(k, x.v)) drop(k); } catch (_) {} } }
+    // ── the big store. st: 0 = not loaded yet, 1 = on, -1 = no database here
+    const big = new Map(), busy = new Map(), puts = new Set(), back2 = new Set(), stuck = new Set(), META = (k) => "sbx-db-" + k.slice(4), hand = typeof SBX_MOBILE !== "undefined" || typeof SBX_TABLET !== "undefined";
+    let st = 0, putBad = false, isReady; const readyP = new Promise((r) => { isReady = r; });
+    const meta = (k) => L.getItem(META(k)), stampOf = (m) => String(m || "").split("|")[0];
+    // phones and iPads: the pictures move only once the SmallBall Skins script there knows where to look (it leaves "2")
+    const isBig = (k) => KS_BIG.test(k) && st >= 0 && !stuck.has(k) && !(hand && /^sbx-skins/.test(k) && L.getItem("sbx-skins-js") !== "2" && !meta(k));
+    const isLog = (k) => !/^sbx-skins/.test(k), stale = (k) => { const m = meta(k), x = big.get(k); return !!m && stampOf(m) !== (x ? x.n : ""); };
+    const putMeta = (k, x) => { let t = x.n; if (!isLog(k) && x.v != null) { try { t += "|" + Object.keys(JSON.parse(x.v) || {}).join(","); } catch (_) {} } else if (x.v == null) t += "|"; if (meta(k) === t) return;
+      try { if (fit(META(k), t)) return; L.removeItem(SPARE); roomSoon(4000); if (!fit(META(k), t)) L.removeItem(META(k)); } catch (_) {} };
+    const bGet = (k) => svTx("readonly", (s) => s.get("b:" + k));
+    const bPut = (k, x) => svTx("readwrite", (s) => { const r = s.put(x, "b:" + k); try { s.transaction.commit(); } catch (_) {} return r; });
+    function write(k, v) {
+      const x = { v, n: Date.now().toString(36) + Math.random().toString(36).slice(2, 7) }; big.set(k, x); putMeta(k, x);
+      const p = bPut(k, x).catch(() => null).then((ok) => { puts.delete(p); if (ok != null) { if (back2.delete(k)) L.removeItem(k); return; } putBad = true; try { if (v != null) { L.setItem(k, v); back2.add(k); } } catch (_) {} });   // didn't take: page storage if it fits, joined up on the next page
+      puts.add(p); return p;
+    }
+    async function flush() { putBad = false; while (puts.size) await Promise.all([...puts]); return !putBad; }
+    const say = (k) => { try { document.dispatchEvent(new CustomEvent("sbx-big", { detail: k })); } catch (_) {} };   // it is (or has been) loaded: what is on screen may draw again
+    const load = (k) => { if (!busy.has(k)) busy.set(k, (async () => {
+      for (let i = 0; i < 9; i++) {
+        const x = await bGet(k).catch(() => null), m = meta(k), c = big.get(k); if (c && m && c.n === stampOf(m)) return;   // saved here meanwhile
+        if (x && (!m || x.n === stampOf(m) || i === 8)) { big.set(k, x); putMeta(k, x); break; }   // i = 8: that tab closed before its save landed
+        if (!x && (!m || i === 8)) { big.set(k, { v: null, n: "" }); if (m) L.removeItem(META(k)); break; }
+        await new Promise((r) => setTimeout(r, 80));
+      }
+      if (st === 1) say(k);
+    })().finally(() => busy.delete(k))); return busy.get(k); };
+    async function moveIn(k) {   // what page storage still holds goes across, and leaves only once it reads back the same
+      for (let i = 0; i < 3; i++) {
+        const o = peek(k), raw = L.getItem(k), v = o ? o.v : raw; if (v == null) return;
+        const c = big.get(k), nv = c && c.v != null ? ksMerge(k, c.v, v) : v;
+        await write(k, nv); const back = await bGet(k).catch(() => null);
+        if (!back || back.v !== (big.get(k) || {}).v || big.get(k).v !== nv) { if (back && stale(k)) { await load(k); continue; } stuck.add(k); big.delete(k); if (!c || c.v == null) L.removeItem(META(k)); return; }
+        if (L.getItem(k) === raw) { drop(k); L.removeItem(k); if (!stale(k)) putMeta(k, big.get(k)); return; }
+      }
+    }
+    async function openBig() {
+      try {
+        if ((await svTx("readonly", (s) => s.getAllKeys())) == null) st = -1;
+        else { for (const k of KS_BIGS) if (isBig(k)) { await load(k); await moveIn(k); } else stuck.add(k); st = 1; }   // decided once for this page
+      } catch (_) { st = -1; }
+      isReady(); if (st === 1) KS_BIGS.forEach(say);
+    }
+    try { addEventListener("storage", (e) => { if (st === 1 && /^sbx-db-skins/.test(e.key || "") && stale("sbx-" + e.key.slice(7))) load("sbx-" + e.key.slice(7)); }); } catch (_) {}
+    const more = () => { const S = new Set(kept.keys()); if (st === 1) big.forEach((x, k) => { if (x.v != null && isBig(k)) S.add(k); }); return [...S].filter((k) => L.getItem(k) == null); };
     function setItem(k, v) {
       k = String(k); v = String(v);
+      if (isBig(k)) { if (!st) { if (!isLog(k)) readyP.then(() => { const b = big.get(k); setItem(k, st === 1 && b && b.v != null ? ksMerge(k, b.v, v) : v); }); return; } if (isLog(k) && stale(k)) { load(k); return; } write(k, v); return; }   // a record from an old copy is left out: the next read of the club logs it
       try { L.setItem(k, v); drop(k); return; } catch (e) {
         if (!isFull(e) || !/^sbx/.test(k) || KS_COPIES.includes(k)) throw e;
         if (fit(k, v)) { drop(k); return; }
@@ -552,12 +609,11 @@ const SBX_TABLET = true;
     try { document.addEventListener("sbx-unkeep", (e) => { drop(String(e.detail)); }); } catch (_) {}   // a script inside the page saved something newer
     if (window.top === window) setTimeout(async () => {
       try {
-        const K = await svTx("readonly", (s) => s.getAllKeys()) || [], V = await svTx("readonly", (s) => s.getAll()) || [];
-        K.forEach((q, i) => { q = String(q); if (!q.startsWith("o:") || !V[i] || kept.has(q.slice(2))) return; kept.set(q.slice(2), V[i]); peek(q.slice(2)); }); if (kept.size) tab();
+        for (const q of (await svTx("readonly", (s) => s.getAllKeys()) || []).map(String)) { if (!q.startsWith("o:") || kept.has(q.slice(2))) continue; const x = await svTx("readonly", (s) => s.get(q)); if (!x || kept.has(q.slice(2))) continue; kept.set(q.slice(2), x); peek(q.slice(2)); } if (kept.size) tab();
       } catch (_) {}
-      ready = true; roomSoon(1200);
+      await openBig(); ready = true; roomSoon(1200);
     }, 0);
-    else ready = true;
+    else { ready = true; st = -1; isReady(); }
     // 🧹 the player's own "Clear old copies": how much came free. Rotating skins stay while Rotate is on (a park's next one is lined up there)
     function clear() {
       let n = 0, rot = false; try { rot = !!(JSON.parse(L.getItem("sbx-skin-rot") || "null") || {}).on; } catch (_) {}
@@ -565,17 +621,19 @@ const SBX_TABLET = true;
       room(); back(); return n;
     }
     return {
-      getItem(k) { const x = kept.size ? peek(String(k)) : null; return x ? x.v : L.getItem(k); }, setItem,
-      removeItem(k) { drop(String(k)); L.removeItem(k); },
-      key(i) { return i < L.length ? L.key(i) : [...kept.keys()].filter((k) => L.getItem(k) == null)[i - L.length] ?? null; },
-      get length() { return L.length + [...kept.keys()].filter((k) => L.getItem(k) == null).length; },
+      getItem(k) { k = String(k); if (isBig(k) && (st === 1 || (big.has(k) && L.getItem(k) == null))) { if (stale(k)) load(k); const b = big.get(k); return b ? b.v : null; } const x = kept.size ? peek(k) : null; return x ? x.v : L.getItem(k); }, setItem,
+      removeItem(k) { k = String(k); if (isBig(k)) { if (!st) readyP.then(() => this.removeItem(k)); else if (big.get(k) && big.get(k).v != null || stale(k)) write(k, null); } drop(k); L.removeItem(k); },
+      key(i) { return i < L.length ? L.key(i) : more()[i - L.length] ?? null; },
+      get length() { return L.length + more().length; },
+      // fresh = this tab has the newest of everything
+      ready: readyP, flush, fresh: async () => { await readyP; for (const k of KS_BIGS) if (st === 1 && isBig(k) && stale(k)) await load(k); }, inDb: (k) => (st === 1 && isBig(k) && big.get(k) && big.get(k).v || "").length,
       kept: () => kept.size, room: () => (L.getItem(SPARE) || "").length >= HOLD, clear,
     };
   })();
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.414.1";   // filled in by the build
+  const KIT_VERSION = "1.415.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3879,11 +3937,12 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   }
   // Save the skins list; if storage is full, squeeze every saved skin lighter once and try again before giving up.
   async function skinsPut(all) {
-    try { localStorage.setItem(SKIN_KEY, JSON.stringify(all)); return; } catch (e) { if (!e || e.name !== "QuotaExceededError") throw e; }
+    const save = async () => { localStorage.setItem(SKIN_KEY, JSON.stringify(all)); if (!(await localStorage.flush())) throw new DOMException("full", "QuotaExceededError"); };
+    try { await save(); return; } catch (e) { if (!e || e.name !== "QuotaExceededError") throw e; }
     const was = localStorage.getItem(SKIN_KEY);
     try { localStorage.removeItem(SKIN_KEY); } catch (_) {}   // make room while we squeeze
     for (const k of Object.values(all)) { if (k && typeof k.src === "string" && k.src.length > 60000) { try { k.src = await skinShrink(k.src, 0.45); } catch (_) {} } if (k && typeof k.wide === "string" && k.wide.length > 60000) { try { k.wide = await skinShrink(k.wide, 0.4); } catch (_) {} } }
-    try { localStorage.setItem(SKIN_KEY, JSON.stringify(all)); }
+    try { await save(); }
     catch (e) { try { if (was) localStorage.setItem(SKIN_KEY, was); } catch (_) {} throw e; }   // still too big: keep what was saved before
   }
   // 📱 Phone/iPad: skins show in games only with the small SmallBall Skins userscript (it has to run before the game player draws
@@ -4080,6 +4139,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   const setGet = () => { try { const v = JSON.parse(localStorage.getItem(SET_KEY) || "null"); return v && v.key ? v : null; } catch (_) { return null; } };
   const setPicks = (st) => { const best = {}; (galList || []).forEach((k) => { if (st.by.test(String(k.by || "")) && st.name.test(String(k.name || "")) && (!best[k.park] || (k.at || 0) > (best[k.park].at || 0))) best[k.park] = k; }); return best; };
   async function skinSetOff() {
+    await localStorage.fresh();
     const cur = setGet(); if (!cur) return;
     if (!(await galLoad())) throw new Error("gallery");
     const all = skinsGet();
@@ -4092,6 +4152,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     await skinsPut(all); localStorage.removeItem(SET_KEY);
   }
   async function skinSetOn(st) {
+    await localStorage.fresh();
     if (!(await galLoad())) throw new Error("gallery");
     let cur = setGet(); if (cur && cur.key !== st.key) { await skinSetOff(); cur = null; }
     const picks = Object.values(setPicks(st)), all = skinsGet(), prev = (cur && cur.prev) || {}, ids = [];
@@ -4155,6 +4216,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   }
   // put one gallery skin in a park's rotation slot (lighter pictures than your own skins: phones keep up to 11 of these)
   async function rotLoad(park, k) {
+    await localStorage.fresh();
     const e = await galEntry(k), all = rotSkinsGet();
     if (MOBILE || TABLET) { try { e.src = await skinShrink(e.src, 0.5); if (e.wide) e.wide = await skinShrink(e.wide, 0.45); } catch (_) {} }
     all[park] = e;
@@ -4165,6 +4227,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   }
   // fill every park's slot (when Rotate is switched on or the picks change)
   async function rotFill(note) {
+    await localStorage.fresh();
     if (!(await galLoad())) throw new Error("gallery");
     const st = rotGet(), parks = [...new Set(rotPool(st, 0).map((k) => k.park))];
     const all = rotSkinsGet(); for (const p of Object.keys(all)) if (!parks.includes(Number(p))) delete all[p];
@@ -4316,7 +4379,9 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // 🏟 Skins: stadium skins in their own window, opened from a launcher at the bottom left (stacked above
   // the Broadcast and Tournament Kit buttons when those are installed). Computer editions only.
   const STENCILS = "https://github.com/slipnsliders/smallball-tools/raw/main/downloads/SmallBall-Skin-Maker-Stencils.zip";
+  let skWait = true; localStorage.ready.then(() => { skWait = false; });
   function openSkins(tab) {
+    if (skWait) { localStorage.ready.then(() => { skWait = false; openSkins(tab); }); return; }   // the pictures are still loading (a moment after the page opens)
     let ov = document.getElementById("sbx-skins"); if (ov) { ov.remove(); if (!tab) return; }
     ov = document.createElement("div"); ov.id = "sbx-skins"; if (MOBILE || TABLET) ov.className = MOBILE ? "touch phone" : "touch";
     ov.innerHTML = `<div class="win" role="dialog" aria-label="Stadium skins">
@@ -4737,6 +4802,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.415.0", d: "Dec 26", k: "small", items: ["🏟 <b>Room for all your stadium pictures.</b> They moved out of SmallBall's small 5 MB space into your browser's bigger storage, so a full set of skins no longer crowds out your settings. It happens by itself and nothing is deleted.", "💾 ⚙ → <b>Back up / restore</b> shows what moved and how much room it uses there. On a phone or iPad the pictures move once your SmallBall Skins script has updated."] },
     { v: "1.414.1", d: "Dec 26", k: "fix", items: ["💾 <b>A full browser no longer breaks your switches.</b> SmallBall and the kit share about 5 MB in your browser. When that fills up, settings now always get the last of the room, every part of the kit sees the change, and your other open tabs do too.", "🧹 <b>Clear old copies.</b> ⚙ → 💾 Back up / restore shows what's using the room, with one button to clear what the kit can fetch again. Settings, notes, plans, training records and stadium pictures stay. If your browser is full, the kit tells you."] },
     { v: "1.414.0", d: "Dec 26", k: "small", items: ["📋 <b>A simpler training report.</b> Press Finish training and it opens as one table of numbers: what each man gained in each skill, the TP he used and the TP he has left. Tap a skill to sort by it. The picture version is one tap away on <b>Pictures</b>, and the kit remembers which one you like."] },
     { v: "1.413.0", d: "Dec 26", k: "small", mob: [], items: ["🔗 <b>Links while they train.</b> The empty corner of the Deluxe Trainer now has a box of links: your club page, Games, My clubs, Tickets, SBSN, the Hill, tournaments and Real Stats. A game that's due shows on top with a ▶ Go button. ✎ Edit picks your own links, up to 8.", "↗️ They open in a new tab, so the trainer stays open. If Background training is off, the box says so and turns it on in one tap."] },
@@ -6304,8 +6370,9 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   const csGet = (keys) => new Promise((res) => { try { chrome.storage.local.get(keys, (r) => res(r || {})); } catch (_) { res({}); } });
   const csSet = (o) => new Promise((res) => { try { chrome.storage.local.set(o, () => res(!chrome.runtime.lastError)); } catch (_) { res(false); } });
   const lsRaw = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
-  const kitKeys = () => { const L = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^sbx/.test(k)) L.push(k); } } catch (_) {} return L; };
+  const kitKeys = () => { const L = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^sbx/.test(k) && !/^sbx-db-/.test(k)) L.push(k); } } catch (_) {} return L; };
   async function kitSnap(withPics) {
+    await localStorage.fresh();   // the big store too, or a save would miss it
     const ls = {};
     for (const k of kitKeys()) if (!BACKUP_SKIP.test(k) && (withPics || !BIG_KEYS.test(k))) ls[k] = lsRaw(k);
     let ext = null;
@@ -6322,6 +6389,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // saves). Clubs, notes and logos live in different places on a computer and a phone, so they are moved to where this one
   // keeps them. Returns what didn't fit (SmallBall's page storage holds about 5 MB).
   async function kitPut(d, exact) {
+    await localStorage.fresh();
     const ls = Object.assign({}, d.ls), full = []; let ext = d.ext || {};
     if (!d.ext && ls[LS_STORE]) { try { ext = JSON.parse(ls[LS_STORE]) || {}; } catch (_) {} }
     delete ls[LS_STORE];
@@ -6337,6 +6405,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
       if (hasChromeStorage) { if (!(await csSet(put))) full.push("clubs"); }
       else { try { localStorage.setItem(LS_STORE, JSON.stringify({ ...lsGet(), ...put })); } catch (_) { full.push(LS_STORE); } }
     }
+    if (!(await localStorage.flush())) full.push("sbx-skins");
     return full;
   }
   function kitRead(raw) {
@@ -6389,6 +6458,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     return L.sort((a, b) => Date.parse(b[1].at) - Date.parse(a[1].at));
   }
   async function svUse(d, auto) {   // go back to one of this device's own saves; pictures you still have stay
+    await localStorage.fresh();
     if (d.cl && !lsRaw(CL_KEY) && (auto || /fresh/.test(d.why || ""))) { try { localStorage.setItem(CL_KEY, d.cl); } catch (_) {} }   // the online copy carries on, unless the player had turned it off
     d = { ...d, ls: { ...d.ls }, ext: d.ext ? { ...d.ext } : null };
     if (!d.why) {
@@ -6423,7 +6493,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     if (all && hasChromeStorage) await new Promise((res) => { try { chrome.storage.local.remove(EXT_KEYS, res); } catch (_) { res(); } });
     for (const k of kitKeys()) if (all ? !/^sbx-box-v/.test(k) : SV_LOOK.test(k)) { try { localStorage.removeItem(k); } catch (_) {} }
     if (all) { try { localStorage.setItem(SV_FRESH, String(Date.now())); } catch (_) {} }
-    svGo(all ? "fresh" : "look"); return true;
+    await localStorage.flush(); svGo(all ? "fresh" : "look"); return true;
   }
   // ───────── ☁️ Online copy with a kit code (Slip OK'd it Dec 23: "Yes, for players who turn it on") ─────────
   // Off until a player turns it on. The kit makes a 16-letter code and locks the copy with it (AES-GCM) before it leaves the
@@ -6490,11 +6560,11 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   } catch (_) {} }, 25000);
   // what the kit keeps in SmallBall's page storage, biggest first
   function kitRoom() {
-    const N = { "sbx-skins": "stadium pictures", "sbx-skins-rot": "rotating skins", "sbx-tplog-v1": "training records", "sbx-traintrack": "training records", "sbx-bud-log": "training records", "sbx-sk-est": "training records", [LS_STORE]: "clubs, notes and logos", "sbx-radio-hist-v1": "the Radio's memory" }, T = {}, L = []; let sb = 0, all = 0;
-    try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), n = (lsRaw(k) || "").length + k.length; all += n; if (N[k]) T[N[k]] = (T[N[k]] || 0) + n; else if (KS_COPIES.includes(k)) T["old copies"] = (T["old copies"] || 0) + n; else if (!/^sbx/.test(k)) sb += n; } } catch (_) { return ""; }
+    const N = { "sbx-skins": "stadium pictures", "sbx-skins-rot": "rotating skins", "sbx-tplog-v1": "training records", "sbx-traintrack": "training records", "sbx-bud-log": "training records", "sbx-sk-est": "training records", [LS_STORE]: "clubs, notes and logos", "sbx-radio-hist-v1": "the Radio's memory" }, T = {}, big2 = {}, L = []; let sb = 0, all = 0;
+    try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), D = localStorage.inDb(k), n = (lsRaw(k) || "").length + k.length; if (D) { big2[N[k] || k] = (big2[N[k] || k] || 0) + D; continue; } all += n; if (N[k]) T[N[k]] = (T[N[k]] || 0) + n; else if (KS_COPIES.includes(k)) T["old copies"] = (T["old copies"] || 0) + n; else if (!/^sbx/.test(k)) sb += n; } } catch (_) { return ""; }
     L.push(...Object.entries(T), ["SmallBall itself", sb]);
     const mb = (n) => (n / 1048576).toFixed(1) + " MB", big = L.filter((x) => x[1] > 52000).sort((a, b) => b[1] - a[1]).slice(0, 4).map((x) => x[0] + " " + mb(x[1]));
-    return (localStorage.room() ? "" : "⚠️ This browser's room for SmallBall is full. " + (big.some((x) => /^(stadium|rotating)/.test(x)) ? "Taking out a stadium picture you don't use frees the most. " : "") + "Your settings are still being saved. ") + "Room used: " + mb(all) + " of about 5 MB" + (big.length ? " (" + big.join(", ") + ")" : "") + ".";
+    return (localStorage.room() ? "" : "⚠️ This browser's room for SmallBall is full. " + (big.some((x) => /^(stadium|rotating)/.test(x)) ? "Taking out a stadium picture you don't use frees the most. " : "") + "Your settings are still being saved. ") + "Room used: " + mb(all) + " of about 5 MB" + (big.length ? " (" + big.join(", ") + ")" : "") + "." + (Object.keys(big2).length ? " In the browser's bigger storage, out of the way: " + Object.entries(big2).map(([t, n]) => t + " " + mb(Math.max(n, 52429))).join(", ") + "." : "");
   }
   function openBackup() {
     const hand = MOBILE || TABLET;
@@ -18367,6 +18437,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
     v.style.aspectRatio = String(ar); pg.style.setProperty("--chpf", (ar / PLAYER_AR).toFixed(4));
     Object.assign(f.style, { position: "absolute", top: "0", height: "100%", width: wp.toFixed(3) + "%", left: (-(wp - 100) / 2).toFixed(3) + "%", clipPath: cut > 0.2 ? "inset(0 " + cut.toFixed(3) + "% 0 " + cut.toFixed(3) + "% round 10px)" : "" });
   }
+  document.addEventListener("sbx-big", (e) => { if (e.detail !== "sbx-skins") return; try { const v = document.querySelector("#sbx-chpage [data-v]"); if (v) { delete v.dataset.par; chFitPark(v, chNow()); } } catch (_) {} });
   addEventListener("storage", (e) => { if (e.key !== "sbx-skins" && e.key !== "sbx-skins-off") return; try { const v = document.querySelector("#sbx-chpage [data-v]"); if (v) { delete v.dataset.par; chFitPark(v, chNow()); } } catch (_) {} });   // a skin changed in another tab
   function chParkReset(v) { const pg = document.getElementById("sbx-chpage"); if (v) { v.style.aspectRatio = ""; delete v.dataset.par; } if (pg) pg.style.removeProperty("--chpf"); }
   function chFrame(host, n, scale, pop) {
