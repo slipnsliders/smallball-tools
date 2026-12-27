@@ -8,13 +8,15 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.424.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.63 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.64 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.78 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎓 **The College League in your Morning Round-Up** (Tournament Central 4.64): your school's series first, with the games you start and a ▶ Play button, then yesterday's SCL scores and what opens next. Leave it out any time under What's in your paper in SB Alerts.
+- 🎓 **College League scoreboards for Discord**: one per matchup of conferences each week, with every series on it, filling in as games are played. Scores wait until the game has aired. They start once a channel is picked.
 - 🎓 **College League alerts in SB Alerts** (Tournament Central 4.63): if your club plays for a school in the SmallBall College League, tick 📲 beside 🎓 College League under 🔔 Alerts to hear about your games on your phone. You hear when your window opens and which games you start, with a ▶ Play button, get a last call 12 hours before it closes if your game isn't played, and the final once it has aired. Off until you tick it. SCL already sends its own emails, so ours stay off unless you ask for them. smallball.club/alerts/
 - 🎓 **SmallBall College League page** (smallball.club/scl/): this week's college matchups and who starts each game, every school in the league, and which ones are still open, with a button to pick yours on SCL's site. Choose your school to see just its games. Scores stay hidden until you tap. It's in the Play menu under Leagues. A college ballpark at dusk, with the outfield tailgate in full swing, runs across the top.
 - 💤 **ZZZ mode on the Hill and the Farm, starting with Season 2** (Hold the Hill 4.78, Benton, Dec 27): a club that goes 5 days without playing a charge of its own drops one spot a day until it does. A heads-up posts the day before, sleeping clubs show 💤 on the leaderboard, and the Ace and Farm Dog are exempt.

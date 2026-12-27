@@ -342,7 +342,7 @@ export function teamsSvg(o) {
 // ⚾ The Lockout League's Discord posts (Slip, Dec 24: "MLB Discord announcements need updating to game pills and chips"), on the same calm board.
 // A team is a chip in its own colors (our letters, never a logo) and every day of the series is a pill that fills in with the team that won it.
 // { title, sub, chip, tone (a CHIP key), heads: [a word per day], rows } where a row is either
-//   a series: { a, h: { t: [letters, back, words, edge], n: team, r: its reps, w: games won }, d: [{ k: win | now | live | rain | off | '', s: a | h | '' (who won or leads), v: the day's score }], win: a | h | '' }
+//   a series: { a, h: { t: [letters, back, words, edge], n: team, r: its reps, w: games won }, d: [{ k: win | now | live | rain | off | '', s: a | h | '' (who won or leads), v: the day's score, l: another word than TODAY or NO GAMES }], win: a | h | '' }
 //   or a club that joins a team: { who, id, tag, to: { t, n } }
 export function leagueSvg(o) {
   const C = CALM, rows = (o.rows || []).slice(0, 8), heads = (o.heads || []).slice(0, 4), n = heads.length, PW = 118, GAP = 10, SW = 84, px = 1167 - n * (PW + GAP) + GAP, cw = o.chip ? Math.min(420, wid(o.chip, 36) + 40) : 0;
@@ -369,9 +369,9 @@ export function leagueSvg(o) {
       if (d.k === 'win' && t) { s += `<rect x="${x + 3}" y="${y + 3}" width="${PW - 6}" height="150" rx="14" fill="${t[1]}" stroke="${t[3]}" stroke-width="6"/>` + txt(t[0], { x: cx, y: y + 82, z: 54, max: PW - 20, a: 'middle', c: t[2] }) + txt(d.v, { x: cx, y: y + 125, z: 36, min: 22, max: PW - 20, a: 'middle', c: t[2] }); return; }
       s += `<rect x="${x + 2}" y="${y + 2}" width="${PW - 4}" height="152" rx="14" fill="${on ? C.row : C.bg}" stroke="${on ? C.word : C.line}" stroke-width="${on ? 4 : 2}"/>`;
       if (on) {   // today: who leads so far, the day's score, and red when a game is on the air
-        s += (t ? team(t, x + 14, y + 14, PW - 28, 46, 33) : txt(d.v ? 'TIED' : 'TODAY', { x: cx, y: y + (d.v ? 48 : d.k === 'live' ? 74 : 89), z: 34, max: PW - 16, a: 'middle', c: C.word })) + (d.v ? txt(d.v, { x: cx, y: y + 101, z: 42, min: 24, max: PW - 16, a: 'middle', c: C.word }) : '')
-          + (d.k === 'live' ? `<rect x="${x + 14}" y="${y + 111}" width="${PW - 28}" height="34" rx="8" fill="${CHIP.LIVE}"/>` + txt('LIVE', { x: cx, y: y + 137, z: 29, max: PW - 30, a: 'middle' }) : d.v ? txt('TODAY', { x: cx, y: y + 137, z: 27, max: PW - 16, a: 'middle', c: C.soft }) : '');
-      } else s += d.k === 'rain' ? txt('NO', { x: cx, y: y + 74, z: 32, max: PW - 16, a: 'middle', c: C.soft }) + txt('GAMES', { x: cx, y: y + 106, z: 32, max: PW - 16, a: 'middle', c: C.soft }) : `<rect x="${cx - 15}" y="${y + 75}" width="30" height="7" fill="${C.line}"/>`;
+        s += (t ? team(t, x + 14, y + 14, PW - 28, 46, 33) : txt(d.v ? 'TIED' : d.l || 'TODAY', { x: cx, y: y + (d.v ? 48 : d.k === 'live' ? 74 : 89), z: 34, max: PW - 16, a: 'middle', c: C.word })) + (d.v ? txt(d.v, { x: cx, y: y + 101, z: 42, min: 24, max: PW - 16, a: 'middle', c: C.word }) : '')
+          + (d.k === 'live' ? `<rect x="${x + 14}" y="${y + 111}" width="${PW - 28}" height="34" rx="8" fill="${CHIP.LIVE}"/>` + txt('LIVE', { x: cx, y: y + 137, z: 29, max: PW - 30, a: 'middle' }) : d.v ? txt(d.l || 'TODAY', { x: cx, y: y + 137, z: 27, max: PW - 16, a: 'middle', c: C.soft }) : '');
+      } else s += d.k === 'rain' && d.l ? txt(d.l, { x: cx, y: y + 89, z: 32, max: PW - 16, a: 'middle', c: C.soft }) : d.k === 'rain' ? txt('NO', { x: cx, y: y + 74, z: 32, max: PW - 16, a: 'middle', c: C.soft }) + txt('GAMES', { x: cx, y: y + 106, z: 32, max: PW - 16, a: 'middle', c: C.soft }) : `<rect x="${cx - 15}" y="${y + 75}" width="30" height="7" fill="${C.line}"/>`;
     });
     y += 168;
   });
