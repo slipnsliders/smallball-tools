@@ -709,8 +709,10 @@
   function dsbRange(kind) { let v = null; try { v = localStorage.getItem("sbx-dt-board-rg-" + kind); } catch (_) {} return DSB_RG.find((x) => x[0] === v) || DSB_RG[kind === "loss" ? 2 : 0]; }
   function dsbHist(t, R, days) {
     const now = Date.now(), start = now - days * 864e5;
-    if (DSBH.team !== t.teamId || now - DSBH.at > 15000) { DSBH.team = t.teamId; DSBH.at = now; DSBH.K = [];
-      try { DSBH.K = (((JSON.parse(localStorage.getItem("sbx-tplog-v1") || "{}") || {})[t.teamId] || {}).skh || []).filter((k) => k && k.sk); } catch (_) {} }
+    if (DSBH.team !== t.teamId || now - DSBH.at > 15000) { if (DSBH.team !== t.teamId) DSBH.K = []; DSBH.team = t.teamId; DSBH.at = now;
+      const use = (v) => { try { const K = (((JSON.parse(v || "{}") || {})[t.teamId] || {}).skh || []).filter((k) => k && k.sk); if (K.length && DSBH.team === t.teamId) DSBH.K = K; } catch (_) {} };
+      use(localStorage.getItem("sbx-tplog-v1"));   // 🗄 since Dec 26 the records are in the browser's database (kit.js, "The big store"); page storage only where there is none
+      try { const q = indexedDB.open("sbx-kit-save", 1); q.onupgradeneeded = () => q.result.createObjectStore("s"); q.onsuccess = () => { try { const r = q.result.transaction("s", "readonly").objectStore("s").get("b:sbx-tplog-v1"); r.onsuccess = () => { q.result.close(); if (r.result) use(r.result.v); }; r.onerror = () => q.result.close(); } catch (_) { q.result.close(); } }; } catch (_) {} }
     const K = DSBH.K.slice(), sk = {}, b0 = {};
     if (DTK.base && DTK.team === t.teamId) { for (const id of Object.keys(DTK.base)) b0[id] = DTK.base[id].s; K.push({ at: DTK.at, sk: b0 }); }
     K.sort((a, b) => a.at - b.at); let bi = 0; for (let i = 0; i < K.length; i++) { if (K[i].at <= start) bi = i; else break; }

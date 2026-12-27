@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.415.0
+// @version      1.416.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @exclude      https://play.smallball.com/soccer*
@@ -513,10 +513,20 @@ const SBX_TABLET = true;
   // stadium pictures, which skins.js reads before a game draws). A tab whose stamp is old loads the newest first; it never saves
   // over it. `localStorage.ready` = loaded, `flush()` = safely written. The old copy leaves page storage only after the new one
   // was read back the same. No database (some private windows): everything stays in page storage as before.
-  const KS_BIGS = ["sbx-skins", "sbx-skins-rot"], KS_BIG = new RegExp("^(" + KS_BIGS.join("|") + ")$");
+  const KS_BIGS = ["sbx-skins", "sbx-skins-rot", "sbx-tplog-v1", "sbx-traintrack"], KS_BIG = new RegExp("^(" + KS_BIGS.join("|") + ")$");
   const ksMerge = (k, a, b) => {   // a = what the big store has, b = a copy found in page storage (an open tab with an older kit wrote it)
     let A = {}, B = {}; try { A = JSON.parse(a) || {}; } catch (_) {} try { B = JSON.parse(b) || {}; } catch (_) {}
-    return JSON.stringify({ ...A, ...B });
+    if (/^sbx-skins/.test(k)) return JSON.stringify({ ...A, ...B });
+    // training records, club by club: every entry of both, in order (that older tab may have started from nothing, so never "the newer one")
+    const at = (x) => (Array.isArray(x) ? +x[0] : +(x && (x.at || x.a))) || 0, snap = (x) => +((x && x.snap) || {}).at || 0;
+    for (const t of Object.keys(B)) {
+      const a1 = A[t], b1 = B[t]; if (!a1) { A[t] = b1; continue; } const [o, n] = snap(b1) >= snap(a1) ? [a1, b1] : [b1, a1], x = { ...o, ...n };
+      for (const f of ["sessions", "skh", "hist", "lto", "trk"]) { if (!o[f] || !n[f]) continue; const M = new Map(); for (const e of [...o[f], ...n[f]]) M.set(at(e), e); x[f] = [...M.values()].sort((p, q) => at(p) - at(q)); }
+      if (o.days && n.days) { x.days = { ...o.days }; for (const d of Object.keys(n.days)) { const y = { ...(o.days[d] || {}) }; for (const [m, r] of Object.entries(n.days[d])) if (!y[m] || (+r.at || 0) >= (+y[m].at || 0) && (+r.tp || 0) >= (+y[m].tp || 0)) y[m] = r; x.days[d] = y; } }
+      if (o.acc && n.acc && o.acc.since < n.acc.since) x.acc = o.acc;
+      A[t] = x;
+    }
+    return JSON.stringify(A);
   };
   const localStorage = (() => {
     let L = null; try { L = window.localStorage; } catch (_) {}
@@ -633,7 +643,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.415.0";   // filled in by the build
+  const KIT_VERSION = "1.416.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4802,6 +4812,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.416.0", d: "Dec 26", k: "small", items: ["📈 <b>Training records have plenty of room now.</b> They were the biggest thing in SmallBall's small 5 MB space, about a quarter MB for every club. They moved into your browser's bigger storage, so owners of many clubs won't run out. It happens by itself and nothing is deleted."] },
     { v: "1.415.0", d: "Dec 26", k: "small", items: ["🏟 <b>Room for all your stadium pictures.</b> They moved out of SmallBall's small 5 MB space into your browser's bigger storage, so a full set of skins no longer crowds out your settings. It happens by itself and nothing is deleted.", "💾 ⚙ → <b>Back up / restore</b> shows what moved and how much room it uses there. On a phone or iPad the pictures move once your SmallBall Skins script has updated."] },
     { v: "1.414.1", d: "Dec 26", k: "fix", items: ["💾 <b>A full browser no longer breaks your switches.</b> SmallBall and the kit share about 5 MB in your browser. When that fills up, settings now always get the last of the room, every part of the kit sees the change, and your other open tabs do too.", "🧹 <b>Clear old copies.</b> ⚙ → 💾 Back up / restore shows what's using the room, with one button to clear what the kit can fetch again. Settings, notes, plans, training records and stadium pictures stay. If your browser is full, the kit tells you."] },
     { v: "1.414.0", d: "Dec 26", k: "small", items: ["📋 <b>A simpler training report.</b> Press Finish training and it opens as one table of numbers: what each man gained in each skill, the TP he used and the TP he has left. Tap a skill to sort by it. The picture version is one tap away on <b>Pictures</b>, and the kit remembers which one you like."] },
@@ -33077,8 +33088,10 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
   function dsbRange(kind) { let v = null; try { v = localStorage.getItem("sbx-dt-board-rg-" + kind); } catch (_) {} return DSB_RG.find((x) => x[0] === v) || DSB_RG[kind === "loss" ? 2 : 0]; }
   function dsbHist(t, R, days) {
     const now = Date.now(), start = now - days * 864e5;
-    if (DSBH.team !== t.teamId || now - DSBH.at > 15000) { DSBH.team = t.teamId; DSBH.at = now; DSBH.K = [];
-      try { DSBH.K = (((JSON.parse(localStorage.getItem("sbx-tplog-v1") || "{}") || {})[t.teamId] || {}).skh || []).filter((k) => k && k.sk); } catch (_) {} }
+    if (DSBH.team !== t.teamId || now - DSBH.at > 15000) { if (DSBH.team !== t.teamId) DSBH.K = []; DSBH.team = t.teamId; DSBH.at = now;
+      const use = (v) => { try { const K = (((JSON.parse(v || "{}") || {})[t.teamId] || {}).skh || []).filter((k) => k && k.sk); if (K.length && DSBH.team === t.teamId) DSBH.K = K; } catch (_) {} };
+      use(localStorage.getItem("sbx-tplog-v1"));   // 🗄 since Dec 26 the records are in the browser's database (kit.js, "The big store"); page storage only where there is none
+      try { const q = indexedDB.open("sbx-kit-save", 1); q.onupgradeneeded = () => q.result.createObjectStore("s"); q.onsuccess = () => { try { const r = q.result.transaction("s", "readonly").objectStore("s").get("b:sbx-tplog-v1"); r.onsuccess = () => { q.result.close(); if (r.result) use(r.result.v); }; r.onerror = () => q.result.close(); } catch (_) { q.result.close(); } }; } catch (_) {} }
     const K = DSBH.K.slice(), sk = {}, b0 = {};
     if (DTK.base && DTK.team === t.teamId) { for (const id of Object.keys(DTK.base)) b0[id] = DTK.base[id].s; K.push({ at: DTK.at, sk: b0 }); }
     K.sort((a, b) => a.at - b.at); let bi = 0; for (let i = 0; i < K.length; i++) { if (K[i].at <= start) bi = i; else break; }
