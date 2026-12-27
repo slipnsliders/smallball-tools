@@ -8640,7 +8640,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     if (at && at.sec > 5) q.set("start", String(Math.floor(at.sec))); return "https://www.youtube.com/embed/" + (x.t === "list" ? "videoseries" : x.id) + "?" + q;
   }
   const JK_FILMS = [{ k: "yt", t: "video", id: "9ynazg4oJzc", w: 1, n: "Twelve Minutes", q: "Who sank the HMS Dauntless?", len: "7 min", story: "lore/hms-dauntless/" }];
-  const JK_AD = "https://smallball.club/sbsn/films/adopt-a-team.mp4";
+  const JK_AD = "https://smallball.club/sbsn/films/adopt-a-team.mp4?v=1";
   const JK_CUT = {   // who (coach art), the park behind, headline, line, page, Nico's read
     hill: ["hoss", "ballpark-lights-on", "Hold the Hill", "Charge the club above you. Knock off the Ace.", "hill/", "Think you're king of the hill? Go prove it!"],
     tour: ["dottie", "ballpark-day", "Tournaments", "Brackets all season. Trophies and bragging rights.", "tournaments/", "Brackets all season! Sign your club up!"],
