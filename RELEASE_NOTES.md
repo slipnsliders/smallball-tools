@@ -8,13 +8,15 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.421.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.62 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.64 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.78 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎓 **The College League in your Morning Round-Up** (Tournament Central 4.64): your school's series first, with the games you start and a ▶ Play button, then yesterday's SCL scores and what opens next. Leave it out any time under What's in your paper in SB Alerts.
+- 🎓 **College League scoreboards for Discord**: one per matchup of conferences each week, with every series on it, filling in as games are played. Scores wait until the game has aired. They start once a channel is picked.
 - 🎓 **SmallBall College League page** (smallball.club/scl/): this week's college matchups and who starts each game, every school in the league, and which ones are still open, with a button to pick yours on SCL's site. Choose your school to see just its games. Scores stay hidden until you tap. It's in the Play menu under Leagues.
 - 💤 **ZZZ mode on the Hill and the Farm, starting with Season 2** (Hold the Hill 4.78, Benton, Dec 27): a club that goes 5 days without playing a charge of its own drops one spot a day until it does. A heads-up posts the day before, sleeping clubs show 💤 on the leaderboard, and the Ace and Farm Dog are exempt.
 - 💤 **Sleeping clubs on the Farm Hill** (Hold the Hill 4.76): an inactive Farm club can lose its spot and show as 💤 under the ladder. It comes back at #3 as soon as its owner charges a Farm club with it.

@@ -1,4 +1,4 @@
-// 🎓 SmallBall College League in the Morning Round-Up and on Discord (Tournament Central 4.63): the real script on a pretend clock with a
+// 🎓 SmallBall College League in the Morning Round-Up and on Discord (Tournament Central 4.64): the real script on a pretend clock with a
 // made-up week of games, a pretend Discord that keeps and edits messages, and the real bot drawing the pictures. Nothing touches the network.
 // Run: node tools/scl-roundup-discord-test.mjs [folder to save the pictures and the papers in]
 import fs from "node:fs"; import vm from "node:vm"; import path from "node:path"; import assert from "node:assert"; import crypto from "node:crypto"; import { fileURLToPath } from "node:url";
