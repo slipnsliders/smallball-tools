@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.421.0
+// @version      1.422.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @exclude      https://play.smallball.com/soccer*
@@ -642,7 +642,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.421.0";   // filled in by the build
+  const KIT_VERSION = "1.422.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -807,6 +807,7 @@ const SBX_MOBILE = true;
     ...(pgtOpen() ? [["newlg", "🗂 Leagues in tabs: the December trial version of the Season page, for when 🏆 Leagues page is off"],
       ["newgm", "⚔️ New Games page (trial): Quick challenge first, tabs for ProLeague, User Leagues and Tournaments, and 📜 History with every game your club has played. Off = the old Games page"]] : []),
     ["gamedue", "⚡ Game due on the Games page: a small bar above the tabs when any club of yours has a tournament, Hill, Lockout League or CFB Playoff game to start, with ▶ Play as that club (switches the club and opens the opponent; you press SmallBall's Play), plus a 🏟 Leagues tab"],
+    ["school", "🎓 School chips: a club that plays in the SmallBall College League wears its school next to its name, in the school's colors, on its club page and in SmallBall's own lists. 🔥 marks a rival of a school you play for"],
     ["scl", "🎓 College League schedule: when a club of yours plays in the SmallBall College League (SCL), its games, play windows and results show on My SBTC, the Tournaments page and the Leagues tab, and the ones you start show in Due Up. It only shows for clubs in SCL"],
     ["gamestabs", "📑 Games page tabs: ⚾ BigLeague · ⭐ ProLeague · 🎪 Exhibition · 🏆 Tournaments · 🏟 Leagues (and 📺 Live on phone and iPad), one at a time instead of one long page; ☰ All shows everything"], ["seasontabs", "📑 Season page tabs on computers: 📍 Overview · 🏟 BigLeague · 🏆 ProLeague · 📊 Lists · ⭐ Star Leagues · 🪜 Ladder · ☰ All (phones and iPads always have them)"],
     ["plscout", "🔎 PL Scout in the ProLeague fixtures on the Games page: each opponent's stars, ProLeague record and form right where you press Play, and a 🔎 Scout button for the full report (park, record, last 10, lineup and pitcher)"],
@@ -828,7 +829,7 @@ const SBX_MOBILE = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["lgpage", "coach", "cardmsg", "supsug", "sbsnask", "newlg", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "scl", "nofs", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "qdraw", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "chal", "gamestabs", "cstory", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["lgpage", "coach", "cardmsg", "supsug", "sbsnask", "newlg", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "scl", "school", "nofs", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "qdraw", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "chal", "gamestabs", "cstory", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["team05", "newlg", "newgm", "fanmode", "sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble", "tpalert", "grumpy", "supsug"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -4559,7 +4560,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     ["player", "📺 Game player", "The game you're watching: SmallCast, clips, sizes and speeds.", ["cast", "castwings", "mcast", "clip", "wspeed", "easyw", "ezchips", "wlive", "wspot", "spdhide", "rvinn", "bigp", "smooth", "sprfx", "uniclash", "bobble", "kcards", "kboth", "flight", "hrboard", "pitchln"]],
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill and tournaments: the kit's own pages and cards.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live"]],
     ["look", "🕰️ 2005 look", "The 🕰️ 2005 Classic look (the default) and 🌙 2005 Night.", ["team05", "vintage", "daynite", "vinwings"]],
-    ["badges", "🖼️ Logos & badges", "Logos, flags and badges next to club names.", ["logos", "logoshare", "logotrim", "kitlogos", "noflags", "nokits", "srank", "honor", "peaks"]],
+    ["badges", "🖼️ Logos & badges", "Logos, flags and badges next to club names.", ["logos", "logoshare", "logotrim", "kitlogos", "noflags", "nokits", "srank", "honor", "peaks", "school"]],
     ["pops", "📣 Pop-ups & seasonal", "One kit pop-up at a time, and only one announcement per visit (What's new, Tonight, SBSN, CFB, clans, logos); the rest wait for your next visit. Seasonal items end by themselves.", ["supsug", "grumpy", "wnpop", "clipnudge", "tnpromo", "cfbpop", "chnudge", "cardmsg"]],
   ];
   const ST = { pend: null, q: "", sec: "" };
@@ -4813,6 +4814,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.422.0", d: "Dec 27", sw: ["school"], items: ["🎓 <b>School pride.</b> A club that plays in the SmallBall College League now wears its school next to its name, in the school's colors: on its club page and in SmallBall's own lists. If you play for a school too, its rivals get a 🔥, and rivalry games are marked in your College League schedule. Switch it off in ⚙ Settings → 🖼️ Logos & badges."] },
     { v: "1.421.0", d: "Dec 27", k: "small", sw: ["scl"], items: ["🎓 <b>Your College League games are in the kit.</b> If your club plays in the SmallBall College League, its schedule is on <b>My SBTC</b> and the <b>Tournaments</b> page: who you play, when the window is open, how many you start and how many they start. When it's your turn, it's in <b>Due Up</b> with ▶ Play. Results stay behind a tap. The schedule comes straight from the College League's own site."] },
     { v: "1.420.0", d: "Dec 27", k: "small", mob: [], items: ["🎧 <b>Radio and your music play together, with DJ Nico.</b> SmallBall Radio isn’t muted by GCool’s Jukebox any more: YouTube’s music gets quieter while the booth talks, then comes back up. Nico Barrientos calls each new song, out loud when the Radio is on and in words when it’s off. Spotify’s volume can’t be turned for you, so there the booth talks over the music. Want only music, or no DJ? Press <b>☰ Music</b>."] },
     { v: "1.419.0", d: "Dec 27", k: "small", mob: [], items: ["🎵 <b>GCool’s Jukebox.</b> Play your workout music beside the Deluxe Trainer’s field. Press <b>＋ Add music</b> on the right, paste a YouTube or Spotify link (a playlist, an album or one song), and big speakers show up in the field’s corners. SmallBall Radio is muted while your music plays. On a small window, open it from ⚙️ DT settings → GCool’s Jukebox. The idea came from GCool."] },
@@ -21502,6 +21504,53 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
     if (el.previousElementSibling !== after) after.insertAdjacentElement("afterend", el);
     if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
   }
+  // 🎓 School chips (switch "school", Dec 27, 2026): a club in the SmallBall College League wears its school by its name, on its
+  // club page and on club links in SmallBall's own lists. The words are drawn by CSS (content: attr()), never added to the page's
+  // text, so whatever reads a club's name still gets just the name. Who plays for which school: docs/featured/scl.json (our daily
+  // copy of SCL's public list). Plain school colors from SCHOOL_COL, no logos. RIVALS is ours: well-known pairs, for fun only.
+  const SCH = { m: null, at: 0, busy: 0, sig: "" };
+  const RIVALS = new Set("Alabama~Auburn|Alabama~LSU|Alabama~Tennessee|Arizona~Arizona State|Arkansas~Missouri|Arkansas~Texas|Auburn~Georgia|BYU~Utah|Baylor~TCU|Boston College~Notre Dame|Boston College~Syracuse|California~Stanford|Clemson~South Carolina|Colorado~Nebraska|Duke~North Carolina|Florida~Florida State|Florida~Georgia|Florida~Miami|Florida~Tennessee|Florida State~Miami|Georgia~Georgia Tech|Illinois~Northwestern|Indiana~Kentucky|Indiana~Purdue|Iowa~Iowa State|Iowa~Minnesota|Iowa~Nebraska|Kansas~Kansas State|Kansas~Missouri|Kentucky~Louisville|Kentucky~Tennessee|LSU~Ole Miss|Maryland~Virginia|Michigan~Michigan State|Michigan~Minnesota|Michigan~Notre Dame|Michigan~Ohio State|Minnesota~Wisconsin|Mississippi State~Ole Miss|NC State~North Carolina|Nebraska~Oklahoma|North Carolina~Virginia|Notre Dame~Stanford|Notre Dame~USC|Ohio State~Penn State|Oklahoma~Oklahoma State|Oklahoma~Texas|Oregon~Washington|Penn State~Pittsburgh|Pittsburgh~West Virginia|SMU~TCU|Tennessee~Vanderbilt|Texas~Texas A&M|Texas~Texas Tech|UCLA~USC|Virginia~Virginia Tech|Virginia Tech~West Virginia".split("|"));
+  const schName = (n) => String(n || "").replace(/ \(FL\)$/, ""), schRival = (a, b) => RIVALS.has([schName(a), schName(b)].sort().join("~"));
+  function schLoad() {
+    if (!SCH.busy && Date.now() - SCH.at > 3600000) { SCH.busy = 1; let ok = false;
+      liveGet("docs/featured/scl.json").then((d) => { if (!d || !Array.isArray(d.clubs)) return; ok = true;
+        SCH.m = new Map(d.clubs.filter((x) => x && /^\d{1,12}$/.test(String(x.id)) && x.school).map((x) => [String(x.id), { n: String(x.school).slice(0, 40), c: String(x.conf || "").slice(0, 60) }]));
+      }).catch(() => {}).finally(() => { SCH.busy = 0; SCH.at = ok ? Date.now() : Date.now() - 3300000; }); }
+    return SCH.m;
+  }
+  // the school of yours that this one is a rival of, if any
+  const schMine = (mine, id, n) => (mine.has(id) ? "" : [...mine.values()].find((s) => schRival(s, n)) || "");
+  function mountSchools() {
+    const M = on("school") ? schLoad() : null, off = !M || !M.size;
+    const drop = (e) => { e.removeAttribute("data-sbxsch"); e.style.removeProperty("--sb"); e.style.removeProperty("--sc"); e.style.removeProperty("--st"); if (!e.getAttribute("style")) e.removeAttribute("style"); };
+    if (off) { document.querySelectorAll("a[data-sbxsch]").forEach(drop); document.querySelectorAll(".sbx-school").forEach((e) => e.remove()); return; }
+    if (!document.getElementById("sbx-school-css")) { const st = document.createElement("style"); st.id = "sbx-school-css"; st.textContent = SCH_CSS; document.head.appendChild(st); }
+    const mine = new Map([...shownIds()].map(String).filter((id) => M.has(id)).map((id) => [id, M.get(id).n]));   // your own clubs in SCL
+    const paint = (e, x, t) => { if (e.getAttribute("data-sbxsch") === t) return; drop(e); schoolStyle(x.n).split(";").filter(Boolean).forEach((v) => { const i = v.indexOf(":"); e.style.setProperty(v.slice(0, i), v.slice(i + 1)); }); e.setAttribute("data-sbxsch", t); };
+    // the club's own page: beside its name
+    const pid = (location.hash.match(/^#\/team\/(\d+)/) || [])[1], h1 = pid && document.querySelector("main .teamhead h1"), me = h1 && M.get(pid);
+    document.querySelectorAll(".sbx-school").forEach((e) => { if (!me || e.parentElement !== h1 || e.dataset.club !== pid) e.remove(); });
+    if (me) {
+      let a = h1.querySelector(".sbx-school"); const rv = schMine(mine, pid, me.n);
+      if (!a) { a = document.createElement("a"); a.className = "sbx-school"; a.dataset.club = pid; a.href = "https://scl.smallball.fans/"; a.target = "_blank"; a.rel = "noopener"; h1.appendChild(a); }
+      paint(a, me, "🎓 " + me.n);
+      const tip = "Plays for " + me.n + (me.c ? " (" + me.c + ")" : "") + " in the SmallBall College League" + (rv ? ". A rival of your " + rv + "!" : "");
+      if (a.title !== tip) { a.title = tip; a.setAttribute("aria-label", tip); }
+      if (rv) a.dataset.rival = "🔥 Rival of your " + rv; else delete a.dataset.rival;
+    }
+    // club links in SmallBall's own lists: one chip a row for each club
+    const seen = new Map();
+    document.querySelectorAll('main a[href*="#/team/"]').forEach((a) => {
+      const id = (/#\/team\/(\d+)$/.exec(a.getAttribute("href") || "") || [])[1], x = id && M.get(id), had = a.hasAttribute("data-sbxsch");
+      if (!x) { if (had) drop(a); return; }
+      const w = a.textContent.trim(), row = a.closest("tr, li") || a.parentElement, k = seen.get(row) || seen.set(row, new Set()).get(row);
+      if (k.has(id) || a.closest('[id^="sbx"], h1') || a.matches('.btn, [class*="btn"], [role="button"]') || a.querySelector("div, p, table") || !/[a-z]/i.test(w) || /^(view|visit|open|play|scout|see|watch|challenge|schedule)\b/i.test(w) && w.length < 16) { if (had) drop(a); return; }
+      k.add(id); paint(a, x, "🎓 " + x.n + (schMine(mine, id, x.n) ? " 🔥" : ""));
+    });
+  }
+  const SCH_CSS = `a[data-sbxsch]:not(.sbx-school)::after,a.sbx-school::before,a.sbx-school[data-rival]::after{content:attr(data-sbxsch);display:inline-block;box-sizing:border-box;margin:0 0 0 6px;padding:1px 7px;border-radius:999px;border:2px solid var(--sc,#facc15);background:var(--sb,#17213a);color:var(--st,#fff);font:800 12px/1.3 Barlow,system-ui,sans-serif;letter-spacing:0;text-transform:none;text-shadow:none;vertical-align:middle;white-space:nowrap}
+a.sbx-school:is(:link,:visited,:hover){display:inline-flex;flex-wrap:wrap;gap:6px;margin-left:10px;vertical-align:middle;text-decoration:none!important;border:0;background:none;letter-spacing:0}
+a.sbx-school::before,a.sbx-school[data-rival]::after{margin:0;padding:3px 10px;font-size:15px}a.sbx-school[data-rival]::after{content:attr(data-rival);border-color:#facc15;background:#b91c1c;color:#fff}`;
   // 🎖️ Honor badge (switch "honor") on every club's page: SBPR, the SmallBall Power Rating (this season, chess-style,
   // with its tier: top 1% 🥇 Hall of Honor, 10% 🥈, 25% 🥉) and Honor (average stars of the clubs it has beaten, whole
   // career), from docs/players/honor.json (scripts/honor.mjs, the robot). One small file, read every 30 min. Read-only.
@@ -26856,7 +26905,7 @@ P .ca-say{font-size:15px}P .ca-say b{font-size:21px}P .ca-note{margin:8px 0 0;fo
     cfbEnsure(msRender);
     dueCfb(mine).filter((x) => x.due).forEach((x) => alerts.push('<div class="ms-alert"><span>🏈 <b>CFB Playoff · ' + esc(x.school) + " vs " + esc(x.oppSchool) + "</b>: " + esc(dueNm(x.me)) + " has started " + x.starts + " of " + x.need + " games · play by " + esc(liveWhen(x.g.air)) +
       '</span><a class="ms-a g" href="' + esc(liveStart(x.me, String(x.opp.id))) + '" title="Opens SmallBall as your club on the other club\'s page: you press Play (not Exhibition)">▶ Play</a></div>'));
-    sclLoad(); sclClubs().filter((id) => !isAsleep(id)).forEach((id) => sclReady(id).forEach((x) => alerts.push('<div class="ms-alert"><span>🎓 <b>College League · ' + esc(x.g.a.n) + " vs " + esc(x.g.h.n) + "</b>: " + esc(dueNm(id)) + " has " + x.n + " to start · play by " + esc(liveWhen(x.g.c)) + '</span><a class="ms-a g" href="' + esc(liveStart(id, x.g.h.id)) + '" title="Opens SmallBall as your club on the other club\'s page: you press Play (not Exhibition)">▶ Play</a></div>')));
+    sclLoad(); sclClubs().filter((id) => !isAsleep(id)).forEach((id) => sclReady(id).forEach((x) => alerts.push('<div class="ms-alert"><span>🎓 <b>College League · ' + (schRival(x.g.a.n, x.g.h.n) ? "🔥 Rivalry game · " : "") + esc(x.g.a.n) + " vs " + esc(x.g.h.n) + "</b>: " + esc(dueNm(id)) + " has " + x.n + " to start · play by " + esc(liveWhen(x.g.c)) + '</span><a class="ms-a g" href="' + esc(liveStart(id, x.g.h.id)) + '" title="Opens SmallBall as your club on the other club\'s page: you press Play (not Exhibition)">▶ Play</a></div>')));
     const cfbH = cfbRows(mine), sclH = sclHtml();
     if (alerts.length) h += '<div class="hh-h">⚡ Needs you now <span>' + alerts.length + "</span></div>" + alerts.join("");
     if (cfbH) h += '<div class="hh-h">🏈 CFB Playoff <span><a href="' + SBX_SITE + 'playoff/" target="_blank" rel="noopener" style="color:inherit">Bracket ›</a></span></div>' + cfbH;
@@ -27550,6 +27599,7 @@ html.sbx-t #sbx-my table.my-due thead{display:none}html.sbx-t #sbx-my table.my-d
 .sbx-scl-t{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:16px;font-weight:800}.sbx-scl-t small{font-size:13px;font-weight:500;opacity:.8}
 .sbx-scl-r{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 0;border-top:1px solid var(--line,#334155);margin-top:8px}.sbx-scl-r+.sbx-scl-r{margin-top:0}
 .sbx-scl-w{flex:1 1 260px;min-width:0;overflow-wrap:anywhere}.sbx-scl-w small{display:block;font-size:13px;opacity:.8}.sbx-scl-w a{color:inherit!important;font-weight:800}
+.sbx-scl-rv{display:inline-block;padding:1px 8px;border-radius:999px;border:2px solid #facc15;background:#b91c1c;color:#fff;font-size:12px;white-space:nowrap}
 .sbx-scl-s{flex:0 1 auto;font-size:13px;font-weight:700}
 .sbx-scl-c a.sbx-scl-p:is(:link,:visited,:hover,:focus,:active){flex:none;padding:7px 13px;border-radius:999px;background:#15803d;color:#fff!important;font:800 13px/1.2 system-ui,sans-serif;text-decoration:none!important}
 .sbx-scl-c details{margin-top:6px}.sbx-scl-c summary{cursor:pointer;font-size:13px;font-weight:700}
@@ -27569,7 +27619,7 @@ html.sbx-t #sbx-my table.my-due thead{display:none}html.sbx-t #sbx-my table.my-d
     const row = (x) => {
       const r = fresh && ready.find((y) => y.g.h.id === x.op.id && y.g.o === x.g.o && y.g.c === x.g.c), live = x.g.o <= now && now < x.g.c, sch = x.op.id ? '<a href="#/team/' + x.op.id + '">' + esc(x.op.n) + "</a>" : "<b>" + esc(x.op.n) + "</b>";
       const s = [x.me ? "You start " + x.me : "", x.th ? "They start " + x.th : "", x.wait ? "⏳ " + x.wait + " waiting on SCL" : ""].filter(Boolean).join(" · ");
-      return '<div class="sbx-scl-r"><span class="sbx-scl-w">vs ' + sch + (x.op.id ? " <small style=\"display:inline\">" + x.op.id + "</small>" : "") + "<small>" + esc(x.g.ev) + "</small><small>" + (now < x.g.o ? "🗓️ Opens " + esc(sclWhen(x.g.o)) : live ? "🟢 Open now · play by " + esc(sclWhen(x.g.c)) + cdn(new Date(x.g.c).toISOString()) : "Window closed " + esc(sclWhen(x.g.c))) + '</small></span><span class="sbx-scl-s">' + s + "</span>" +
+      return '<div class="sbx-scl-r"><span class="sbx-scl-w">vs ' + sch + (x.op.id ? " <small style=\"display:inline\">" + x.op.id + "</small>" : "") + (schRival(x.g.a.n, x.g.h.n) ? ' <b class="sbx-scl-rv">🔥 Rivalry game</b>' : "") + "<small>" + esc(x.g.ev) + "</small><small>" + (now < x.g.o ? "🗓️ Opens " + esc(sclWhen(x.g.o)) : live ? "🟢 Open now · play by " + esc(sclWhen(x.g.c)) + cdn(new Date(x.g.c).toISOString()) : "Window closed " + esc(sclWhen(x.g.c))) + '</small></span><span class="sbx-scl-s">' + s + "</span>" +
         (r ? '<a class="sbx-scl-p" href="' + esc(liveStart(id, x.op.id)) + '" data-due="' + id + ":" + x.op.id + '" title="Switches to ' + esc(dueNm(id)) + " and opens " + esc(x.op.n) + "'s page. You press SmallBall's Play (BigLeague, not Exhibition).\">▶ Play" + (r.n > 1 ? " (" + r.n + " left)" : "") + "</a>" : "") + "</div>"; };
     let h = L.length ? L.slice(0, top).map(row).join("") : '<p class="sbx-scl-n">No games on the schedule right now.</p>';
     const det = (k, sum, body) => '<details data-scl="' + id + k + '"' + (SCL.open[id + k] ? " open" : "") + "><summary>" + sum + "</summary>" + body + "</details>";
@@ -27596,7 +27646,7 @@ html.sbx-t #sbx-my table.my-due thead{display:none}html.sbx-t #sbx-my table.my-d
     dueLeague(mine).filter((r) => r.opps.length).forEach((r) => { const o = r.opps[0];
       add({ tab: "lg", me: r.me, opp: o.id, what: "⚾ " + ((D && D.name) || "Lockout League") + " · " + r.team, line: "Game " + r.day + ": <b>" + esc(dueNm(r.me)) + "</b> vs " + esc(tOwn({ o: o.n })) + " <code>" + esc(o.id) + "</code> (the " + esc(r.oppTeam) + ") · " + r.left + " of " + ((D && D.perDay) || 3) + " left today" + (r.bat ? " · " + lgBatHtml(r.bat, true) : "") + (r.opps.length > 1 ? " · " + (r.opps.length - 1) + " more on the " + (on("newgm") ? "⛰️ User Leagues" : "🏟 Leagues") + " tab" : "") + (D && D.trial !== false ? " · 🧪 trial run, play when you can" : "") + cdn(new Date(r.ends).toISOString()) }); });
     dueCfb(mine).filter((x) => x.due).forEach((x) => add({ tab: "lg", me: x.me, opp: String(x.opp.id), what: "🏈 CFB Playoff · " + x.school + " vs " + x.oppSchool, line: "<b>" + esc(dueNm(x.me)) + "</b> vs " + esc(tOwn(x.opp)) + " <code>" + esc(x.opp.id) + "</code> · you've started " + x.starts + " of " + x.need + (x.g.air ? " · play by <b>" + esc(etWhen(x.g.air, { weekday: "short" })) + "</b>" + cdn(new Date(x.g.air).toISOString()) : "") }));
-    sclClubs().filter((id) => mine.has(id)).forEach((id) => sclReady(id).forEach((x) => add({ tab: "lg", me: id, opp: x.g.h.id, what: "🎓 College League · " + x.g.ev, line: "<b>" + esc(dueNm(id)) + "</b> (" + esc(x.g.a.n) + ") vs " + esc(x.g.h.n) + " <code>" + x.g.h.id + "</code> · " + x.n + " to start · play by <b>" + esc(liveWhen(x.g.c)) + "</b>" + cdn(new Date(x.g.c).toISOString()) })));
+    sclClubs().filter((id) => mine.has(id)).forEach((id) => sclReady(id).forEach((x) => add({ tab: "lg", me: id, opp: x.g.h.id, what: "🎓 College League · " + (schRival(x.g.a.n, x.g.h.n) ? "🔥 Rivalry game · " : "") + x.g.ev, line: "<b>" + esc(dueNm(id)) + "</b> (" + esc(x.g.a.n) + ") vs " + esc(x.g.h.n) + " <code>" + x.g.h.id + "</code> · " + x.n + " to start · play by <b>" + esc(liveWhen(x.g.c)) + "</b>" + cdn(new Date(x.g.c).toISOString()) })));
     // ⭐ Pro League HQ phase 5: each ProLeague club's next fixture it starts (the visiting club starts), one row per club
     if (on("plhq") && !noPl) {
       if (!PLHQ.busy && Date.now() - PLHQ.at > 600000) plhqLoad(false);
@@ -31506,7 +31556,7 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
       safe(logoNudge);
       safe(storeMove);
       safe(mountSeasonPill); safe(explLook);
-      safe(mountPlStatus); safe(mountPlqHead); safe(mountHonHead); safe(mountPeakHead); safe(mountHonorBadge); safe(mountStatTrends); safe(mountScoutGames); safe(gamesSections); safe(mountGamesDue); safe(mountChallengeAs); safe(mountGamesSwitch); safe(mountSafeBanner); safe(mountLeagues); safe(moveSprites);
+      safe(mountPlStatus); safe(mountPlqHead); safe(mountHonHead); safe(mountPeakHead); safe(mountHonorBadge); safe(mountSchools); safe(mountStatTrends); safe(mountScoutGames); safe(gamesSections); safe(mountGamesDue); safe(mountChallengeAs); safe(mountGamesSwitch); safe(mountSafeBanner); safe(mountLeagues); safe(moveSprites);
       if (on("parks")) safe(mountParkRecords);
       if (on("achtidy")) safe(mountAchTidy);
       safe(mountSuspects);
