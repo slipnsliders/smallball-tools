@@ -63,6 +63,7 @@
 .ds-pic{position:absolute;inset:0;z-index:-1;overflow:hidden}
 .ds.on .ds-pic{background:url(assets/home/dauntless-storm-wide.webp) 50% 60%/cover no-repeat}
 #sc.on .ds-pic{background:#0b1626 url(assets/home/soccer-night-wide.webp) 50% 100%/cover no-repeat}#sc .ds-pic::after{background:linear-gradient(180deg,rgba(3,6,14,.55),rgba(3,6,14,.2) 50%,rgba(3,6,14,0) 72%,rgba(14,27,51,.1) 84%,#0e1b33)}
+.nb.day #sc.on .ds-pic{background-image:url(assets/home/soccer-day-wide.webp)}.nb.day #sc .ds-pic::after{background:linear-gradient(180deg,rgba(9,24,52,.72),rgba(9,24,52,.5) 45%,rgba(9,24,52,0) 72%,rgba(14,27,51,.1) 84%,#0e1b33)}
 @media(min-width:1600px){#sc.on .ds-pic{background-position-y:90%}}@media(min-width:2000px){#sc.on .ds-pic{background-size:2000px auto;-webkit-mask:linear-gradient(90deg,transparent calc(50% - 1000px),#000 calc(50% - 780px),#000 calc(50% + 780px),transparent calc(50% + 1000px));mask:linear-gradient(90deg,transparent calc(50% - 1000px),#000 calc(50% - 780px),#000 calc(50% + 780px),transparent calc(50% + 1000px))}}
 #sc .k b{color:#f2b705}#sc .t{font-size:clamp(60px,9.6vw,122px)}#sc .ds-go{background:#f2b705;color:#0e1b33}#sc .ds-go:hover{background:#ffc93a}
 .ds-pic::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,6,14,.7),rgba(3,6,14,.08) 46%,rgba(3,6,14,.25) 68%,#0e1b33)}
@@ -81,7 +82,7 @@
 .nb-c button{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;background:none;color:#f4ebd9;font:800 13px/1 Barlow,sans-serif;cursor:pointer}
 .nb-c i{width:13px;height:13px;border:2px solid #f4ebd9;border-radius:50%;background:rgba(9,18,36,.6);box-shadow:0 1px 4px rgba(0,0,0,.6)}.nb-c [aria-current=true] i{background:#f2b705;border-color:#f2b705}
 #nb-p span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(9,18,36,.8)}
-@media(max-width:640px){.ds{padding:26px 14px 70px}.ds.on .ds-pic{background-image:url(assets/home/dauntless-storm-phone.webp)}#sc.on .ds-pic{background-image:url(assets/home/soccer-night-phone.webp)}#sc .t{font-size:min(22vw,92px)}.ds-ship{top:54%;height:32%}.ds-ship img{left:2%;top:7%;width:96%}.ds .k{font-size:15px;letter-spacing:.14em}.ds .t{font-size:min(27vw,112px)}.ds-go{padding:17px 24px}}
+@media(max-width:640px){.ds{padding:26px 14px 70px}.ds.on .ds-pic{background-image:url(assets/home/dauntless-storm-phone.webp)}#sc.on .ds-pic{background-image:url(assets/home/soccer-night-phone.webp)}.nb.day #sc.on .ds-pic{background-image:url(assets/home/soccer-day-phone.webp)}#sc .t{font-size:min(22vw,92px)}.ds-ship{top:54%;height:32%}.ds-ship img{left:2%;top:7%;width:96%}.ds .k{font-size:15px;letter-spacing:.14em}.ds .t{font-size:min(27vw,112px)}.ds-go{padding:17px 24px}}
 @media(prefers-reduced-motion:reduce){.ds,.ds.up{transition:none}.ds *{animation:none!important}}
 .hero-t{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px clamp(24px,4.5vw,64px)}.hero-t p{margin:0}
 @media(max-width:820px){.hero-t{grid-template-columns:minmax(0,1fr)}}
