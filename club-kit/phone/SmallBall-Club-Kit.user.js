@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.417.0
+// @version      1.417.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @exclude      https://play.smallball.com/soccer*
@@ -642,7 +642,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.417.0";   // filled in by the build
+  const KIT_VERSION = "1.417.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4812,6 +4812,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.417.1", d: "Dec 27", k: "fix", items: ["📱 <b>The training report fits your phone screen again.</b> Next: my lineup was hiding behind the browser's bar at the bottom. Now the report stays inside what you can see, on Simple and Pictures, upright or sideways, and the two buttons are bigger. Every other kit box like it on phones and iPads got the same fix."] },
     { v: "1.417.0", d: "Dec 26", k: "big", items: ["🏆 <b>Season is now Leagues.</b> The new Leagues page is what everyone sees at Season, on computers, phones and iPads. It keeps the 2005 layout in a clean, modern look: one-tap links, a season clock, a door for each league, and where all your clubs stand.", "🧩 <b>Make it yours.</b> Press Build my page to move, add or restyle any box. If you built a page during the 2005 trial, your boxes are still there.", "↩ <b>Like the old one better?</b> Press <b>Old Season page</b> at the top. You can switch back any time. With the 2005 pages on, a button puts the 2005 look back on Leagues."] },
     { v: "1.416.0", d: "Dec 26", k: "small", items: ["📈 <b>Training records have plenty of room now.</b> They were the biggest thing in SmallBall's small 5 MB space, about a quarter MB for every club. They moved into your browser's bigger storage, so owners of many clubs won't run out. It happens by itself and nothing is deleted."] },
     { v: "1.415.0", d: "Dec 26", k: "small", items: ["🏟 <b>Room for all your stadium pictures.</b> They moved out of SmallBall's small 5 MB space into your browser's bigger storage, so a full set of skins no longer crowds out your settings. It happens by itself and nothing is deleted.", "💾 ⚙ → <b>Back up / restore</b> shows what moved and how much room it uses there. On a phone or iPad the pictures move once your SmallBall Skins script has updated."] },
@@ -5807,7 +5808,9 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
       #sbx-modal .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px}
       #sbx-modal button.b{border:0;border-radius:999px;padding:9px 15px;font:700 13px/1 system-ui,sans-serif;cursor:pointer;background:rgba(255,255,255,.12);color:inherit}#sbx-modal button.b.go{background:#facc15;color:#1b1300}#sbx-modal .acts a.b{border-radius:999px;padding:9px 15px;font:700 13px/1 system-ui,sans-serif;text-decoration:none;background:rgba(255,255,255,.12);color:inherit}#sbx-modal .acts a.b.go{background:#facc15;color:#1b1300}
       #sbx-modal textarea{width:100%;min-height:110px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:#13254a;color:#f4ebd9;font:12px/1.35 ui-monospace,monospace;padding:8px;box-sizing:border-box}
-      #sbx-modal .muted{opacity:.72;font-size:12.5px}#sbx-modal a{color:#fde68a}#sbx-modal .msg{font-size:13px;margin-top:8px;min-height:1em}`;
+      #sbx-modal .muted{opacity:.72;font-size:12.5px}#sbx-modal a{color:#fde68a}#sbx-modal .msg{font-size:13px;margin-top:8px;min-height:1em}
+      /* phones and iPads: never taller than what really shows. vh also counts the part behind Safari's bars, which hid the bottom buttons (Benton, Dec 27) */
+      html:is(.sbx-m,.sbx-t) #sbx-modal{box-sizing:border-box;grid-template-rows:minmax(0,1fr);max-height:100dvh;padding:calc(10px + env(safe-area-inset-top,0px)) calc(10px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(10px + env(safe-area-inset-left,0px))}html:is(.sbx-m,.sbx-t) #sbx-modal>.box.box.box{box-sizing:border-box;max-height:100%;overscroll-behavior:contain}html.sbx-m #sbx-modal .acts .b{min-height:44px}`;
       document.head.appendChild(st);
     }
     const ov = document.createElement("div"); ov.id = "sbx-modal";
@@ -10029,7 +10032,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
       B + ".sbx-wu-tr{position:relative;height:20px;border-radius:7px;background:#0f172a;overflow:hidden}" + B + ".sbx-wu-tr u{position:absolute;top:0;bottom:0;left:0;background:color-mix(in srgb,var(--c) 50%,#2b3654)}" + B + ".sbx-wu-tr u.sbx-wu-ad{background:#22c55e;opacity:.85}" + B + ".sbx-wu-tr u.sbx-wu-ls{background:#b91c1c}" + B + ".sbx-wu-tr span{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 7px;font:800 13px/1 system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}",
       B + ".sbx-wu-zz{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:12px;background:#1b2540;border-radius:14px;padding:8px 12px}" + B + ".sbx-wu-zz>span{display:flex;align-items:center;gap:6px;font-size:14px}" + B + ".sbx-wu-zz .pl-spr{width:48px;height:48px}",
       B + ".sbx-wu-co{zoom:.75}",
-      B + ".acts{position:sticky;bottom:0;z-index:2;background:#111a2e;margin:12px -20px 0;padding:10px 20px 14px;border-top:1px solid #2b3654;align-items:center}" + B + ".acts .msg{margin:0 auto 0 0;min-height:0}",
+      B + ".acts{position:sticky;bottom:0;z-index:2;background:#111a2e;margin:12px -20px 0;padding:10px 20px 14px;border-top:1px solid #2b3654;align-items:center}" + B + ".acts .msg{margin:0 auto 0 0;min-height:0}html.sbx-m #sbx-modal .sbx-wu .acts{flex-wrap:nowrap;padding-top:8px;padding-bottom:8px}html.sbx-m #sbx-modal .sbx-wu .acts .b{flex:1 1 auto;white-space:nowrap}html.sbx-m #sbx-modal .sbx-wu .acts .msg:empty{display:none}html.sbx-m #sbx-modal .sbx-wu .acts:has(.msg:not(:empty)){flex-wrap:wrap}html.sbx-m #sbx-modal .sbx-wu .acts .msg:not(:empty){flex:1 0 100%}",
       // Simple: numbers only (Benton, Dec 26)
       "#sbx-modal .box.sbx-wu.sbx-wu-sim{width:min(860px,100%)}#sbx-modal .sbx-wu-sim .sbx-wu-co{display:none}" + B + ".sbx-wu-hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:-4px 0 10px}" + B + ".sbx-wu-sw{display:inline-flex;background:#1b2540;border-radius:999px;padding:3px}" + B + ".sbx-wu-sw button{all:unset;box-sizing:border-box;cursor:pointer;padding:9px 14px;font:700 14px/1.2 system-ui,sans-serif;color:#f4ebd9;border-radius:999px}" + B + ".sbx-wu-sw button[aria-pressed=true]{background:#f4ebd9;color:#111a2e}" + B + ".sbx-wu-sw button:focus-visible," + B + ".sbx-wu-t th button:focus-visible{outline:2px solid #fde68a}",
       B + ".sbx-wu-sum{font-size:16px;color:#cbd5e1;margin:0 0 10px}" + B + ".sbx-wu-sum b{color:#f4ebd9}" + B + ".sbx-wu-sum b.sbx-wu-gn{font-size:24px;color:#7ee081}",

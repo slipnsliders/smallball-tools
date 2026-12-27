@@ -2,14 +2,14 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.417.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.417.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.417.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.417.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.417.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.417.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.417.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.417.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.62 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.76 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.77 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
@@ -48,6 +48,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎛 **Control room** (Slip's own page, admin key): one sorted to-do list of prizes to send, decisions and people waiting, trends and a panel per system, with the payout manager and other admin pages opening inside it.
 - 🔔 **SB Alerts shows your day at a glance**: Due Up lists the next games in each group with the time left and ▶ Play, no tap needed. The red numbers now count games to start now, and add up to Due Up. On iPhone, the top no longer hides under the clock and the gap under Open SmallBall is closed.
 - 📲 **Lockout League and CFB Playoff alerts on your phone** (Tournament Central 4.57): tick 📲 beside each one in SB Alerts → 🔔 Alerts. The league sends the day's games at 10 AM Eastern, a last call when your club hasn't played, finals and series results. The CFB Playoff sends one when your game's window opens. Email, phone or both.
+
+## December 27, 2026 (Club Kit 1.417.1: the training report fits phones)
+- 📱 **The training report fits your phone screen again.** Next: my lineup was hiding behind the browser's bar at the bottom. Now the report stays inside what you can see, on Simple and Pictures, upright or sideways, and the two buttons are bigger. Every other kit box like it on phones and iPads got the same fix.
 
 ## December 26, 2026 (Club Kit 1.417.0: Season is now Leagues)
 - 🏆 **Season is now Leagues, for everyone.** The Leagues page takes the place of the Season page on computers, phones and iPads. It keeps the 2005 layout in a clean, modern look, by day and by night: one-tap links, a season clock, a door for each league, where all your clubs stand, the ProLeagues, the BigLeague, the star leagues, the Hill and the stadiums.
