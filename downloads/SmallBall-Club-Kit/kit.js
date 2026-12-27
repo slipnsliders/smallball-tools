@@ -66,7 +66,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.411.1";   // filled in by the build
+  const KIT_VERSION = "1.412.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -281,7 +281,7 @@ html.sbx-bigt #sbx-dtk.dock:not(.stk) .kq2>span{font-size:13px}html.sbx-bigt #sb
 html.sbx-bigt #sbx-dtk .sbx-fd-h{font-size:15px}html.sbx-bigt #sbx-dtk .sbx-fd-h small{font-size:12px}html.sbx-bigt #sbx-dtk .sbx-fd-sh{font-size:14px!important}html.sbx-bigt #sbx-dtk .sbx-fd-t b{font-size:15px;max-width:none}
 html.sbx-bigt #sbx-dtk :is(.sbx-fd-t em,.sbx-fd-l,.sbx-fd-f){font-size:13px}html.sbx-bigt #sbx-dtk .body>button[data-dtpick]{font-size:12px!important}
 html.sbx-bigt #sbx-dtst h5{flex-wrap:wrap;gap:0 6px}html.sbx-bigt #sbx-dtst h5 small{font-size:12px!important}html.sbx-bigt #sbx-dtst .sn{font-size:15px}html.sbx-bigt #sbx-dtst .sx,html.sbx-bigt #sbx-dtst .sl{font-size:13px}
-html.sbx-bigt #sbx-dtbar .k{font-size:12px!important}html.sbx-bigt #sbx-dkmini .dk-tp span,html.sbx-bigt #sbx-dkmini .dk-tp b{font-size:20px!important;white-space:nowrap}html.sbx-bigt #sbx-dkmini .dk-tp{gap:8px}html.sbx-bigt #sbx-dkmini .dk-tp>:not(span):not(b){max-width:80px}html.sbx-bigt #sbx-dkmini .dk-bsub{flex-wrap:nowrap!important}html.sbx-bigt #sbx-dkmini .dk-bsub small{font-size:19px!important;line-height:1!important;white-space:nowrap}
+html.sbx-bigt #sbx-dtbar .k{font-size:12px!important}html.sbx-bigt :is(#sbx-dkmini,#sbx-dktp) .dk-tp span,html.sbx-bigt :is(#sbx-dkmini,#sbx-dktp) .dk-tp b{font-size:20px!important;white-space:nowrap}html.sbx-bigt :is(#sbx-dkmini,#sbx-dktp) .dk-tp{gap:8px}html.sbx-bigt :is(#sbx-dkmini,#sbx-dktp) .dk-tp>:not(span):not(b){max-width:80px}html.sbx-bigt #sbx-dkmini .dk-bsub{flex-wrap:nowrap!important}html.sbx-bigt #sbx-dkmini .dk-bsub small{font-size:19px!important;line-height:1!important;white-space:nowrap}
 html.sbx-bigt #sbx-dtboard{font-size:15px}html.sbx-bigt #sbx-dtboard .tabs button{font-size:15px!important}html.sbx-bigt #sbx-dtboard .dtsb thead th,html.sbx-bigt #sbx-dtboard h4{font-size:14px}html.sbx-bigt #sbx-dtboard h4 small{font-size:13px}
 html.sbx-bigt #sbx-dtboard :is(.note,.fx-src,.fx-lg,.fx-k span,.fx-k i,.fx-tt span,.fx-thin){font-size:13px}html.sbx-bigt #sbx-dtboard .fx-r.fx-h{font-size:12px;letter-spacing:0;opacity:.75}@media (min-width:1100px){html.sbx-bigt #sbx-dtboard .fx-ask .fx-r{grid-template-columns:86px minmax(30px,1fr) 56px 64px 76px}}html.sbx-bigt #sbx-dtboard .fx-r:not(.fx-h),html.sbx-bigt #sbx-dtboard div.fx-tips>div{font-size:15px}html.sbx-bigt #sbx-dtboard .fx-rg button{font-size:14px!important}
 html.sbx-bigt .sbx-tbs .zh{font-size:.9em;letter-spacing:.03em}html.sbx-bigt .sbx-tbs button.m.tpb .tp{font-size:.9em;opacity:1}html.sbx-bigt .sbx-tbs .az .ls{font-size:1em}html.sbx-bigt .sbx-tbs .az .ls .lh{font-size:.85em;opacity:.8}
@@ -4228,6 +4228,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.412.0", d: "Dec 26", k: "small", mob: [], items: ["🔲 <b>Fit to screen for the Deluxe Trainer.</b> A new button at the top zooms the trainer so the whole field and both sides fit your window, on any computer screen. It stays on until you press it again, and your own zoom comes back when you leave. On a small laptop the words get smaller too.", "↔️ The trainer's top buttons sit in the middle, even with a long club name."] },
     { v: "1.411.1", d: "Dec 26", k: "fix", items: ["☀️ <b>The Deluxe Trainer field stays in daylight.</b> It no longer turns to sunset or night by your clock, and the Day, sunset, night setting is gone. Your field colors and logo stay as they were."] },
     { v: "1.411.0", d: "Dec 26", k: "small", items: ["🎬 <b>A new SBSN film: Twelve Minutes.</b> Who sank the HMS Dauntless? The kit tells you about it once, full screen, with a button to watch it on YouTube. It waits until you're out of a game or the trainer.", "😤 Yes, Grumpy Mode sees it too. Once. Then the kit goes back to leaving you alone."] },
     { v: "1.410.2", d: "Dec 26", k: "fix", items: ["⚾ <b>The kit keeps to baseball.</b> It stays off SmallBall's other sports pages, so their menus and links work as SmallBall made them."] },
@@ -6905,6 +6906,40 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     const t = off ? "📇 Show player card ▾" : "🙈 Hide player card"; if (b.textContent !== t) { b.textContent = t; b.title = off ? "Show SmallBall's big player card again" : "Fold away SmallBall's big player card (the scoreboard above shows the same man)"; }
   }
   everyVis(() => { try { stPcardTgl(); } catch (_) {} }, 700);
+  // 🔲 Fit to screen (Benton, Dec 26: "this is the size we're going for … a fit to screen button that helps all resolutions get
+  // to this size"). His size is DT on a 1920×1080 page. alerts-bg.js sets the browser's own zoom so this window is that
+  // big inside, so every click, panel and picture still lines up. Stays on until pressed again, follows the window's size, and
+  // steps aside if the player zooms by hand. Computers only. Saved: sbx-dt-fit; dtkit-fitprev = the zoom to go back to (Firefox).
+  const DTF = { z: 0, prev: 0, tab: false, busy: false, sig: "", at: 0 };
+  const dtFitCan = () => { try { return !MOBILE && !TABLET && window.top === window && !!(chrome.runtime && chrome.runtime.id); } catch (_) { return false; } };
+  const dtFitOn = () => { try { return localStorage.getItem("sbx-dt-fit") === "1"; } catch (_) { return false; } };
+  const dtFitSet = (v) => { try { localStorage.setItem("sbx-dt-fit", v ? "1" : "0"); } catch (_) {} DTF.sig = ""; };
+  const dtFitPrev = (v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem("dtkit-fitprev") || "null"); if (v) localStorage.setItem("dtkit-fitprev", JSON.stringify(v)); else localStorage.removeItem("dtkit-fitprev"); } catch (_) {} return null; };
+  async function dtFit() {
+    if (DTF.busy || !dtFitCan()) return;
+    const go = dtOpen() && !atOff("dt") && dtFitOn(), sig = innerWidth + "x" + innerHeight + "@" + devicePixelRatio;
+    if (go && DTF.z && !DTF.tab && Date.now() - DTF.at > 3000) { DTF.at = Date.now(); dtFitPrev({ z: DTF.prev, at: DTF.at }); }
+    if (go ? DTF.sig === sig : !DTF.z) return;
+    DTF.busy = true;
+    try {
+      if (go) {
+        const r = await chrome.runtime.sendMessage({ sbxDtFit: "fit", w: innerWidth, h: innerHeight, z0: DTF.z });
+        if (r && r.user) { DTF.z = 0; dtFitPrev(null); dtFitSet(false); }
+        else if (r && r.z) { if (!DTF.z) { const p = r.tab ? null : dtFitPrev(); DTF.prev = (p && p.z) || r.prev; DTF.tab = r.tab; }
+          DTF.z = r.z; if (!DTF.tab) { DTF.at = Date.now(); dtFitPrev({ z: DTF.prev, at: DTF.at }); }
+          await new Promise((k) => setTimeout(k, 350)); }
+        DTF.sig = innerWidth + "x" + innerHeight + "@" + devicePixelRatio;
+      } else { const p = DTF.prev; DTF.z = 0; DTF.sig = ""; dtFitPrev(null); await chrome.runtime.sendMessage({ sbxDtFit: "off", prev: p }); }
+    } catch (_) { DTF.sig = sig; }
+    DTF.busy = false; try { dtBar(); } catch (_) {}
+  }
+  if (dtFitCan()) {
+    let t = 0; setInterval(dtFit, 1000); addEventListener("resize", () => { clearTimeout(t); t = setTimeout(dtFit, 250); });
+    addEventListener("pagehide", () => { if (DTF.z && !DTF.tab) dtFitPrev({ z: DTF.prev, at: 0 }); });
+    // Firefox only: a trainer tab was closed or left while fitted, so this page gives the site its old zoom back
+    const back = () => { const p = dtFitPrev(); if (!p || DTF.z || dtOpen()) return; if (Date.now() - (p.at || 0) < 8000) { setTimeout(back, 9000); return; } dtFitPrev(null); chrome.runtime.sendMessage({ sbxDtFit: "off", prev: p.z }).catch(() => {}); };
+    setTimeout(back, isTrainer() ? 6000 : 300);
+  }
   // 🏷 Club banner up top (Slip, Dec 21: "Figure out how to incorporate the team name banner … in a better way but keep the SB
   // look add our logos tho if they have it"): SmallBall's own banner (club name, stars, Team TP, ▶ Next club) sat under the field,
   // mostly off screen. The kit shows a copy of it, made smaller, at the right end of the kit's top bar, using SmallBall's own
@@ -6912,10 +6947,10 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // row under the field is tucked away while the copy shows. Read-only.
   function dtBanner(bar) {
     const o = document.querySelector("#dt .dt-desk .dk-top"), r = document.documentElement; let m = document.getElementById("sbx-dkmini");
-    if (!o || !bar || !bar.parentElement) { m?.remove(); r.classList.remove("sbx-dkmini-on"); return; }
+    if (!o || !bar || !bar.parentElement) { m?.remove(); document.getElementById("sbx-dktp")?.remove(); r.classList.remove("sbx-dkmini-on"); return; }
     if (!document.getElementById("sbx-dkmini-css")) { const c = document.createElement("style"); c.id = "sbx-dkmini-css";
       c.textContent = "html.sbx-dkmini-on #dt .dt-desk .dk-top{display:none!important}#sbx-dkmini{margin-left:auto;display:flex;align-items:center;zoom:.62;flex:none;cursor:default}#sbx-dkmini .dk-top{padding-right:0!important;flex-wrap:nowrap!important}#sbx-dkmini .dk-banner{max-width:none}#sbx-dkmini .sbx-dkm-logo{width:44px;height:44px;flex:none;border-radius:50%;object-fit:cover;background:#fff;box-shadow:0 0 0 3px #fff,0 2px 4px #0008}#sbx-dkmini [data-do]{cursor:pointer}" +
-        "#sbx-dtrow{justify-content:center}#sbx-dtrow.sbx-dkm-row{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center}#sbx-dtrow.sbx-dkm-row>#sbx-dtbar{grid-column:2;justify-content:center}#sbx-dtrow.sbx-dkm-row>#sbx-dkmini{grid-column:3;justify-self:end;margin-left:0}" +
+        "#sbx-dtrow{justify-content:center}#sbx-dtrow.sbx-dkm-row{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center}#sbx-dtrow.sbx-dkm-row>#sbx-dtbar{grid-column:2;justify-content:center}#sbx-dtrow.sbx-dkm-row>#sbx-dkmini{grid-column:3;justify-self:end;margin-left:0}#sbx-dkmini.sbx-dkm-split .dk-tp{display:none!important}#sbx-dtrow>#sbx-dktp{grid-column:1;grid-row:1;justify-self:start;zoom:.62}#sbx-dtrow.sbx-dkm-row>:is(#sbx-dtbar,#sbx-dkmini){grid-row:1}" +
         "html.sbx-dtspf-on #sbx-dtbar button[data-dtspeed]{display:none!important}#sbx-dtspf{position:absolute;z-index:6;display:flex;gap:3px;box-sizing:border-box;pointer-events:none}#dt #sbx-dtspf button{box-sizing:border-box;flex:1 1 0;width:auto!important;min-width:0!important;min-height:0!important;height:100%!important;margin:0!important;padding:0!important;display:flex;align-items:center;justify-content:center;gap:3px;border-radius:999px!important;border:2px solid #ffffff59!important;background:var(--sbx-spc)!important;color:#fff!important;font:800 13px/1 Inter,system-ui,sans-serif!important;cursor:pointer;pointer-events:auto;white-space:nowrap;box-shadow:0 2px 6px #0009;filter:brightness(.72)}#dt #sbx-dtspf button:hover{filter:brightness(.9)}#dt #sbx-dtspf button[aria-pressed=true]{filter:none;border-color:#fff!important;box-shadow:0 0 0 2px #ffd23a}#dt #sbx-dtspf button:focus-visible{outline:2px solid #fff;outline-offset:2px}#sbx-dtspf button i{font-style:normal;font-size:12px}#sbx-dtspf.sbx-spf-s button i{display:none}#sbx-dtspf .sbx-spf-now{position:absolute;white-space:nowrap;color:#ffd23a;font:800 12px/1 Inter,system-ui,sans-serif;text-shadow:0 1px 3px #000;pointer-events:none}";
       document.head.appendChild(c); }
     if (!m) { m = document.createElement("div"); m.id = "sbx-dkmini";
@@ -6928,7 +6963,15 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     // own banner stays under the field).
     const row = bar.parentElement, inRow = row.id === "sbx-dtrow"; m.style.display = ""; row.classList.toggle("sbx-dkm-row", inRow);
     const rw = row.clientWidth - 24, bw = bar.getBoundingClientRect().width, mw = m.getBoundingClientRect().width;
-    if (inRow && mw > (rw - bw) / 2) { row.classList.remove("sbx-dkm-row"); if (bw + mw + 12 > rw) { m.style.display = "none"; r.classList.remove("sbx-dkmini-on"); return; } }
+    let T = document.getElementById("sbx-dktp"); const side = (rw - bw) / 2 - 10; m.style.zoom = ""; m.classList.remove("sbx-dkm-split"); m.style.marginLeft = "";
+    let split = false;
+    if (inRow && mw > side) {   // a long club name: Team TP moves to the left end and the banner shrinks a little, so the buttons stay in the middle
+      m.classList.add("sbx-dkm-split"); const w1 = m.getBoundingClientRect().width; split = w1 * 0.8 <= side;
+      if (split && w1 > side) m.style.zoom = String(Math.floor((620 * side) / w1) / 1000); }
+    if (split) { const tp = m.querySelector(".dk-tp"); if (!T) { T = document.createElement("div"); T.id = "sbx-dktp"; }
+      if (T.parentElement !== row) row.insertBefore(T, bar); const h = tp ? tp.outerHTML : ""; if (T.dataset.sig !== h) { T.dataset.sig = h; T.innerHTML = h; } }
+    else { T?.remove(); m.classList.remove("sbx-dkm-split");
+      if (inRow && mw > side) { row.classList.remove("sbx-dkm-row"); m.style.marginLeft = "12px"; if (bw + mw + 12 > rw) { m.style.display = "none"; r.classList.remove("sbx-dkmini-on"); return; } } }
     r.classList.add("sbx-dkmini-on");
   }
   // ⏩ Kit speed right above SmallBall's own round FF button (Slip, Dec 21: "Add our speed above the SB FF button. Some folks
@@ -6976,7 +7019,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     if (!top0) { document.documentElement.classList.remove("sbx-nobigx"); if (bar) bar.remove(); document.getElementById("sbx-dtrow")?.remove(); document.getElementById("sbx-dtph")?.remove(); return; }
     atOffMark(); const top = dtTopVis() || dtRow() || top0;
     if (!document.getElementById("sbx-dt-css")) { const st = document.createElement("style"); st.id = "sbx-dt-css";
-      st.textContent = "html.sbx-nobigx #dt .dt-bigx{display:none!important}html.sbx-nobigx.sbx-dtcpb #dt #dt-bigfs{display:none!important}#sbx-dtbar button[data-dtfs][aria-pressed=true]{background:#1d4fb8!important;color:#fff!important}" +
+      st.textContent = "html.sbx-nobigx #dt .dt-bigx{display:none!important}html.sbx-nobigx.sbx-dtcpb #dt #dt-bigfs{display:none!important}#sbx-dtbar button:is([data-dtfs],[data-dtfit])[aria-pressed=true]{background:#1d4fb8!important;color:#fff!important}" +
         "html.sbx-dtcpb:not(.sbx-atoff-dt) #sbx-dtbar [data-dtat],html.sbx-dtcpb #sbx-dtbar [data-dtboard],html.sbx-dtcpb #sbx-dtbar [data-dtlu],html.sbx-dtcpb #sbx-dtbar [data-dtxl],html.sbx-dtcpb #sbx-dtbar [data-dtbg],html.sbx-dtcpb #sbx-dtbar [data-dttix],html.sbx-dtcpb #sbx-dtbar [data-dtst],html.sbx-dtcpb #sbx-dtbar [data-dtelf]{display:none!important}#sbx-dtbar button[data-dtcp]{background:#ffe07a!important;color:#1b1300!important;border-color:#f0b429!important;font-weight:800!important}html:not(.sbx-dtcpb) #sbx-dtbar [data-dtcp],html:not(.sbx-dtcpb) #sbx-dtbar [data-dtfs]{display:none!important}" +
         "html.sbx-dtcpb #sbx-dtl .body>button.mrow[data-dtx]:not([data-dtx=board]):not([data-dtx=tix]):not([data-dtx=st]):not([data-dtx=cp]){display:none!important}#sbx-dtl .body>button.mrow[data-dtx=cp]{display:none}html.sbx-dtcpb #sbx-dtl .body>button.mrow[data-dtx=cp]{display:flex!important;align-items:center;justify-content:center;min-height:42px!important;margin:2px 0 8px!important;font:900 15px system-ui,sans-serif!important;color:#1b1300!important;background:linear-gradient(#ffe07a,#f0b429)!important;border:2px solid #fff3c4!important;border-radius:12px!important;box-shadow:0 2px 10px rgba(240,180,41,.45)!important}" +
         // Computer/iPad men list: TP left as a bar (Slip, Dec 21: bars read better in the wing; pies stay on phones and the field).
@@ -7022,6 +7065,11 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     let bg = false; try { bg = localStorage.getItem("sbx-bgtrain") === "1"; } catch (_) {}
     const nar = innerWidth <= 640, b = el.querySelector("[data-dtbg]"), bt = nar ? "⏱️" : bg ? "⏱️ Background: on" : "⏱️ Background";
     if (b.getAttribute("aria-pressed") !== String(bg)) b.setAttribute("aria-pressed", String(bg)); if (b.textContent !== bt) b.textContent = bt;
+    { let zb2 = el.querySelector("[data-dtfit]"); if (!dtFitCan()) zb2?.remove(); else {
+        if (!zb2) { zb2 = document.createElement("button"); zb2.type = "button"; zb2.dataset.dtfit = "1"; zb2.addEventListener("click", (e) => { e.stopPropagation(); dtFitSet(!dtFitOn()); dtBar(); dtFit(); }); }
+        const cb = el.querySelector("[data-dtcp]"); if (cb && zb2.nextElementSibling !== cb) cb.insertAdjacentElement("beforebegin", zb2);
+        const f = dtFitOn(), tx = f ? "🔲 Fit: on" : "🔲 Fit to screen"; if (zb2.textContent !== tx) zb2.textContent = tx; if (zb2.getAttribute("aria-pressed") !== String(f)) zb2.setAttribute("aria-pressed", String(f));
+        zb2.title = f ? "Go back to your own browser zoom" : "Zoom the trainer so the whole field and both sides fit this window. It stays on until you press it again."; } }
     const fb = el.querySelector("[data-dtfin]"), ft = nar ? "✅ Finish" : "✅ Finish training"; if (fb.textContent !== ft) fb.textContent = ft;
     
     let sm = null; try { sm = JSON.parse(document.documentElement.dataset.sbxDtSum || "null"); } catch (_) {}
@@ -7038,7 +7086,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
         if (!fb2) { fb2 = document.createElement("button"); fb2.type = "button"; fb2.dataset.dtfs = "1"; fb2.addEventListener("click", (e) => { e.stopPropagation(); const f = document.querySelector("#dt #dt-bigfs"), isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement), going = !isFs(); if (f) f.click(); setTimeout(dtBar, 300);
           // the browser can still refuse (a work PC's rules, a small pop-out window): say so on the button for 6 seconds instead of doing nothing
           setTimeout(() => { if (going && !isFs() && fb2.isConnected) { fb2.dataset.noUntil = Date.now() + 6000; dtBar(); setTimeout(dtBar, 6100); } }, 700); }); }
-        const cb = el.querySelector("[data-dtcp]"); if (cb && fb2.nextElementSibling !== cb) cb.insertAdjacentElement("beforebegin", fb2);
+        const cb = el.querySelector("[data-dtcp]"); if (cb && !(fb2.nextElementSibling === cb || (fb2.nextElementSibling && fb2.nextElementSibling.dataset.dtfit))) (el.querySelector("[data-dtfit]") || cb).insertAdjacentElement("beforebegin", fb2);
         const pr = fs.getAttribute("aria-pressed") === "true", no = !pr && Date.now() < (+fb2.dataset.noUntil || 0), tx = pr ? "⛶ Exit full screen" : no ? "Your browser said no. Try F11" : "⛶ Full screen"; if (fb2.textContent !== tx) fb2.textContent = tx; if (fb2.getAttribute("aria-pressed") !== String(pr)) fb2.setAttribute("aria-pressed", String(pr)); fb2.title = pr ? "Leave full screen" : "Fill the whole screen with the trainer"; } }
     if (!MOBILE) { try { dtBanner(el); } catch (_) {} try { dtSpeedFF(el); } catch (_) {} }
   }
@@ -8310,7 +8358,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
   // run the same code as the men-list rows (dtRailClick); top-bar buttons it replaces stay hidden in the bar and are pressed
   // for you. Esc or ✕ closes. Phones keep their own ⚙️ More sheet.
   const dtLsv = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
-  const DT_SET_KEYS = ["sbx-dt-direct-off", "sbx-dt-restall", "sbx-dt-0rest", "sbx-mx-rest", "sbx-dt-darkelf", "sbx-dt-chime", "sbx-dt-live", "sbx-dt-size", "sbx-dt-pies", "sbx-dt-roomy", "sbx-dt-cagetag", "sbx-dt-welcome", "sbx-dt-heat", "sbx-dt-skin", "sbx-dt-look", "sbx-dt-trails", "sbx-dt-signs", "sbx-dt-stnames", "sbx-dk-hide", "sbx-dt-board", "sbx-dt-icons", "sbx-dt-cages", "sbx-dt-pen"];
+  const DT_SET_KEYS = ["sbx-dt-fit", "sbx-dt-direct-off", "sbx-dt-restall", "sbx-dt-0rest", "sbx-mx-rest", "sbx-dt-darkelf", "sbx-dt-chime", "sbx-dt-live", "sbx-dt-size", "sbx-dt-pies", "sbx-dt-roomy", "sbx-dt-cagetag", "sbx-dt-welcome", "sbx-dt-heat", "sbx-dt-skin", "sbx-dt-look", "sbx-dt-trails", "sbx-dt-signs", "sbx-dt-stnames", "sbx-dk-hide", "sbx-dt-board", "sbx-dt-icons", "sbx-dt-cages", "sbx-dt-pen"];
   const DTCP = [
     ["🧰 Tools", [
     ["press", "[data-dtboard=\"board\"]", "📊", "Skill board", "Every man's skills side by side, live. Click a column to sort.", () => ""],
@@ -8334,6 +8382,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     ["rail", "dec", "🔄", "Live skills", "Re-reads each man's real skills now and then, so resting men's numbers don't go stale.", () => (dtDecOn() ? "on" : "off")],
     ]],
     ["🎨 Field and look", [
+    ["press", "[data-dtfit]", "🔲", "Fit to screen", "Zoom the trainer so the whole field and both sides fit your window.", () => (dtFitOn() ? "on" : "off"), dtFitCan],
     ["rail", "dsb", "📊", "Computer scoreboard", "Tabs over DT's top board: Skills, Gains, Losses, Man card, Training now, Station bests.", () => (dtLsv("sbx-dt-board") !== "0" ? "on" : "off")],
     ["rail", "icons", "🔘", "Header button icons", "📋 🤖 😴 🧢 beside ClipBoard, AutoTrain, Rest All and Positions.", () => (dtLsv("sbx-dt-icons") !== "0" ? "on" : "off")],
     ["rail", "cages", "⚾", "Cages on the field", "Ball trails on the big diamond (Power red, Contact yellow, Skill green) and the ratings behind home plate.", () => (dtLsv("sbx-dt-cages") !== "0" ? "on" : "off")],

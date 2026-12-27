@@ -106,3 +106,24 @@ chrome.runtime.onMessage.addListener((m) => {
   if (!m || m.t !== "sbx-uninstall-self") return;
   try { const p = chrome.management.uninstallSelf({ showConfirmDialog: true }); if (p && p.catch) p.catch(() => {}); } catch (_) {}
 });
+
+// 🔲 Fit to screen (Deluxe Trainer): kit.js asks for the browser zoom that gives the trainer a 1920×1080 page on this window.
+// Chrome keeps it to the one tab; Firefox zooms by site, so kit.js asks for the old zoom back when the trainer closes.
+chrome.runtime.onMessage.addListener((m, s, reply) => {
+  if (!m || !m.sbxDtFit || !s || s.id !== chrome.runtime.id || !s.tab) return;
+  const T = chrome.tabs, id = s.tab.id;
+  (async () => {
+    const z = await T.getZoom(id);
+    if (m.sbxDtFit === "off") {
+      try { await T.setZoomSettings(id, { scope: "per-origin" }); } catch (_) {}
+      if (m.prev > 0 && Math.abs((await T.getZoom(id)) - m.prev) > 0.005) await T.setZoom(id, m.prev);
+      return { ok: true };
+    }
+    if (m.z0 && Math.abs(z - m.z0) > 0.012) return { user: true, z };   // the player zoomed by hand: theirs wins
+    const want = Math.max(0.5, Math.min(3, Math.min((m.w * z) / 1920, (m.h * z) / 1080)));
+    let tab = false; try { await T.setZoomSettings(id, { scope: "per-tab" }); tab = true; } catch (_) {}
+    if (Math.abs(want - z) > 0.012) await T.setZoom(id, want);
+    return { z: await T.getZoom(id), prev: z, tab };
+  })().then(reply, () => reply(null));
+  return true;
+});

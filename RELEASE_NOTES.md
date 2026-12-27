@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.411.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.411.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.411.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.411.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.412.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.412.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.412.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.412.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.62 |
@@ -45,6 +45,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎛 **Control room** (Slip's own page, admin key): one sorted to-do list of prizes to send, decisions and people waiting, trends and a panel per system, with the payout manager and other admin pages opening inside it.
 - 🔔 **SB Alerts shows your day at a glance**: Due Up lists the next games in each group with the time left and ▶ Play, no tap needed. The red numbers now count games to start now, and add up to Due Up. On iPhone, the top no longer hides under the clock and the gap under Open SmallBall is closed.
 - 📲 **Lockout League and CFB Playoff alerts on your phone** (Tournament Central 4.57): tick 📲 beside each one in SB Alerts → 🔔 Alerts. The league sends the day's games at 10 AM Eastern, a last call when your club hasn't played, finals and series results. The CFB Playoff sends one when your game's window opens. Email, phone or both.
+
+## December 26, 2026 (Club Kit 1.412.0: Fit to screen for the Deluxe Trainer)
+- 🔲 **Fit to screen.** A new button at the top of the Deluxe Trainer zooms it so the whole field and both sides fit your window, on any computer screen. It stays on until you press it again, and your own zoom comes back when you leave. On a small laptop the words get smaller too.
+- ↔️ The trainer's top buttons sit in the middle, even with a long club name.
 
 ## December 26, 2026 (Club Kit 1.411.1: the training field stays in daylight)
 - ☀️ **The Deluxe Trainer field stays in daylight.** It no longer turns to sunset or night by your clock, and the Day, sunset, night setting is gone. Your field colors and logo stay as they were. Computer, phone and iPad.
