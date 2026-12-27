@@ -50,7 +50,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📲 **Lockout League and CFB Playoff alerts on your phone** (Tournament Central 4.57): tick 📲 beside each one in SB Alerts → 🔔 Alerts. The league sends the day's games at 10 AM Eastern, a last call when your club hasn't played, finals and series results. The CFB Playoff sends one when your game's window opens. Email, phone or both.
 
 ## December 27, 2026 (Club Kit 1.417.2: no coach on phones unless you pick one)
-- 🧢 **More room in the trainer on phones.** The coach is off there unless you picked one. To bring one in: ⚙️ settings → 🏋️ Trainer → 🧢 Coach. iPads and computers still take turns until you pick.
+- 🧢 **More room in the trainer on phones.** The coach is off there unless you picked one. To bring one in: ⚙️ settings → 🧝 Deluxe Trainer → 🧢 Coach. iPads and computers still take turns until you pick.
 
 ## December 27, 2026 (Club Kit 1.417.1: the training report fits phones)
 - 📱 **The training report fits your phone screen again.** Next: my lineup was hiding behind the browser's bar at the bottom. Now the report stays inside what you can see, on Simple and Pictures, upright or sideways, and the two buttons are bigger. Every other kit box like it on phones and iPads got the same fix.
