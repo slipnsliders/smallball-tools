@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.412.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.412.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.412.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.412.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.413.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.413.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.413.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.413.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.62 |
@@ -48,6 +48,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## December 26, 2026 (Hold the Hill 4.75: new callouts)
 - 📣 **New Hill callouts** (Hold the Hill 4.75): one picture shows who's called out, who they can charge and the odds, with a lot more trash talk that doesn't repeat. Main Hill only.
+
+## December 26, 2026 (Club Kit 1.413.0: links while they train)
+- 🔗 **Links while they train** (computers). The empty bottom-right corner of the Deluxe Trainer now has a box of links: your club page, Games, My clubs, Tickets, SBSN, the Hill, tournaments and Real Stats. A game that's due shows on top with a ▶ Go button. ✎ Edit picks your own links, up to 8, or puts the box away.
+- ↗️ They open in a new tab, so the trainer stays open. If Background training is off, the box says so and turns it on in one tap.
 
 ## December 26, 2026 (Club Kit 1.412.1: Deluxe Trainer switches do what they say)
 - ☄️ **Deluxe Trainer switches do what they say.** When SmallBall's part of your browser's storage is full, a switch showed its new setting but the field kept the old one. Ball trails: cages now moves the trails to the cages, off turns them off, and Bullpen, station names, scoreboards and the other trainer switches work too.
