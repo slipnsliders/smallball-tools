@@ -2,9 +2,9 @@
 //   curve the swipe = sidespin, and it curls · speed up at the end = topspin, and it dips · fast and dead straight = no spin, and it knuckles
 // Every goal moves the next kick farther back (SPOT below).
 // Everything is drawn in "park" units: the goal mouth is x 100 to 300 and y 64 to 134, whatever the screen.
-import { cue, pad, words } from "./cue.mjs?v=24";
-import { cl, mix, ease, man } from "./kit.mjs?v=24";
-import { back } from "./scene.mjs?v=24";
+import { cue, pad, words } from "./cue.mjs?v=25";
+import { cl, mix, ease, man, dye, me, otherLook } from "./kit.mjs?v=25";
+import { back } from "./scene.mjs?v=25";
 const L = 100, Rt = 300, TOP = 64, LINE = 134;
 // How far out you kick from, in yards: the first kick, how much farther after each goal, and the farthest. step: 0 = every kick from the same spot
 const SPOT = { first: 12, step: 2, most: 30 };
@@ -128,6 +128,33 @@ function ball(c, x, y, r) {
 function swirl(c, x, y, r, side, top, a) {
   if (a < .05) return; const t = G.host.calm ? 0 : G.clock * 9; c.save(); c.translate(x, y); c.globalAlpha = a; c.lineCap = "round"; const flat = Math.abs(side) > top * 30, s = flat ? Math.sign(side) : 1; if (!flat) c.rotate(-Math.PI / 2); for (const [w, col] of [[3.4, "rgba(18,41,77,.75)"], [1.9, "#ffd84a"]]) for (let i = 0; i < 2; i++) { const from = t * s + i * Math.PI; c.beginPath(); c.ellipse(0, 0, r * 1.75, r * .62, 0, from, from - s * 1.7, s > 0); c.strokeStyle = col; c.lineWidth = w; c.stroke(); } c.restore();
 }
+// ── the two men: 16 poses in art/soccer-men.png (scripts/derby-soccer-men.py), painted in the player's colors ──
+const MEN = new Image(), CW = 112, CH = 126; MEN.src = new URL("art/soccer-men.png?v=1", import.meta.url).href; let dyed = {};
+const lying = () => ready() && G.k.dive && Math.abs(G.k.dx) >= 5 && G.ph !== "fly" && G.t > .4;   // the dive is over
+const ready = () => MEN.complete && MEN.naturalWidth > 0;
+const men = (who, look) => { const k = look.join(); if (!dyed[who] || dyed[who].k !== k) dyed[who] = { k, im: dye(MEN, ...look) }; return dyed[who].im; };
+// p = which pose, the dot (ax, ay) of its cell goes on (x, y), z = size, flip = facing the other way
+function pose(c, im, p, ax, ay, x, y, z, flip, turn = 0) { c.save(); c.translate(x, y); if (flip) c.scale(-1, 1); if (turn) c.rotate(turn); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high"; c.drawImage(im, p % 4 * CW, (p >> 2) * CH, CW, CH, -ax * z, -ay * z, CW * z, CH * z); c.restore(); }
+function keeper(c) {
+  const k = G.k, im = men("them", otherLook()), z = .62, s = Math.sign(k.dx), far = Math.abs(k.dx), calm = G.host.calm, x = 200 + k.lean + k.dx, foot = LINE + 3, [hx, hy] = hands(), shade = (w) => dot(c, x, foot - 1, w, 3, "rgba(0,0,0,.3)");
+  if (k.dive && far >= 5) {   // he dives left in the picture, so the other way is flipped. In the air his gloves are what's lined up
+    if (k.dive < .3) { shade(16); return pose(c, im, 12, 54, 112, x, foot, z, s > 0); }
+    shade(26); return lying() ? pose(c, im, 14, 16, 112, hx, foot, z, s > 0) : pose(c, im, 13, 16, 47, hx, Math.min(hy, foot - 38), z, s > 0);
+  }
+  const done = G.ph === "done" || G.ph === "over"; shade(15);
+  if ((G.how === "out" || G.how === "post") && done && G.t > .3) return pose(c, im, 15, 56, 112, x, foot, z);
+  if (k.dive && k.up > 9) return pose(c, im, 10, 56, 113, x, foot - Math.max(0, k.up - 14), z);
+  if (k.dive && (k.up < -3 || G.how === "save")) return pose(c, im, 11, 57, 112, x, foot, z);
+  const sway = calm ? 0 : Math.sin(G.clock * (G.lvl === 3 ? 7 : 3.4)); pose(c, im, k.lean < -3 ? 9 : k.lean > 3 ? 9 : sway > .3 && !k.lean ? 9 : 8, 56, 112, x + sway * 1.5, foot, z, k.lean < -3);
+}
+const STEPS = [0, 1, 2, 3, 2, 1, 4];   // the run up, ending with his leg back
+function kicker(c, mx, my, u) {
+  const im = men("us", [me.hat, me.uni, me.skin]), z = KZ() * .4, calm = G.host.calm, done = G.ph === "done" || G.ph === "over"; let p = 0, y = my;
+  if (G.ph === "run" || G.ph === "aim") p = u > .05 ? STEPS[Math.min(6, Math.floor(u * 7))] : 0;
+  else if (G.ph === "fly") p = G.stop > 0 || G.t < .1 ? 5 : 6;
+  else if (done && G.good) { p = 7; if (!calm) y -= Math.abs(Math.sin(G.t * 8)) * 7; }
+  dot(c, mx, my - 1, 15 * z / .7, 4.4 * z / .7, "rgba(0,0,0,.3)"); pose(c, im, p, 55, 114, mx, y, z);
+}
 function draw(c, art) {
   const k = G.k, Q = G.Q, done = G.ph === "done" || G.ph === "over", hot = G.host.streak >= 3, [bx, by] = ballAt();
   // the goal, and him in it
@@ -137,12 +164,12 @@ function draw(c, art) {
   if (done) {
     const t = G.t, [x, y] = G.to;
     if (G.how === "goal") bz = [x + (200 - x) * .05 * ease(t * 3), mix(y, LINE - 5, ease((t - .12) / .4)), 4.7, 20 + t];
-    else if (G.how === "save") { const [hx, hy] = hands(); bz = [hx, hy, 4.7, 20]; }
+    else if (G.how === "save") { const [hx, hy] = hands(); bz = [hx, lying() ? LINE - 4 : hy, 4.7, 20]; }
     else if (G.how === "post") bz = [x + G.off[0] * t, Math.min(LINE + 26, y + G.off[1] * t * (1 + t)), 4.7 + t, 20 + t * 9];
     else bz = [x + (x - bx) * .25 * t, y - 26 * t, 4.7 - 2 * t, 20 + t * 9];
   }
   if (bz) bz[2] *= 1.15 * (1 + .4 * G.deep); const behind = done && G.how !== "save" && G.how !== "post"; if (behind && bz[2] > .5) ball(c, ...bz);
-  if (!Q.empty) {
+  if (!Q.empty && ready()) keeper(c); else if (!Q.empty) {
     const lean = k.lean * .024, bob = G.lvl === 3 && G.ph === "aim" && !G.host.calm ? Math.sin(G.clock * 7) * 3 : 0;
     if (!k.dive || Math.abs(k.dx) < 5) man(c, art.them, k.up > 9 && k.dive ? "high" : "stand", k.up > 9 && k.dive ? 13 : 0, 200 + k.lean + bob + k.dx, LINE + 3 - Math.max(0, k.up - 9), 1.45, lean);
     else { const s = Math.sign(k.dx), a = cl(Math.abs(k.dx) / 60); man(c, art.them, s < 0 ? "diveL" : "diveR", mix(4, 14, k.dive), 200 + k.dx - s * 8, LINE + 3 - Math.max(0, k.up) * .8 - 7 * a, 1.45, s * .72 * ease(a)); }
@@ -152,7 +179,7 @@ function draw(c, art) {
   const hop = G.how === "goal" && !G.host.calm ? Math.abs(Math.sin(G.t * 9)) * 9 * cl(1.4 - G.t) : 0; if (art.dog.naturalWidth) { dot(c, 96, by + 6, 15, 4.5, "rgba(0,0,0,.28)"); c.imageSmoothingEnabled = true; c.drawImage(art.dog, 0, 376, 106, 94, 74, by - 33 - hop, 46, 40.8); }
   // your man
   const z = KZ(), u = G.ph === "run" ? mix(G.lead || 0, 1, cl(G.t / RUN())) : G.ph === "aim" ? G.lead || 0 : 1, mx = mix(200 - 38, 200 - 9, u), my = mix(by + 24, by + 9, u);
-  if (G.ph === "aim" && !(u > .05)) man(c, art.us, "go1", 8, mx, my - (G.host.calm ? 0 : Math.abs(Math.sin(G.clock * 5)) * 1.6), z); else man(c, art.us, "go1", G.ph === "run" || G.ph === "aim" ? u * 14 : G.ph === "fly" ? 7 : G.good ? (G.clock * 20) % 15 : 9, mx + (done && G.good ? Math.min(26, G.t * 26) : 0), my, z);
+  if (ready()) kicker(c, mx + (done && G.good ? Math.min(26, G.t * 26) : 0), my, u); else if (G.ph === "aim" && !(u > .05)) man(c, art.us, "go1", 8, mx, my - (G.host.calm ? 0 : Math.abs(Math.sin(G.clock * 5)) * 1.6), z); else man(c, art.us, "go1", G.ph === "run" || G.ph === "aim" ? u * 14 : G.ph === "fly" ? 7 : G.good ? (G.clock * 20) % 15 : 9, mx + (done && G.good ? Math.min(26, G.t * 26) : 0), my, z);
   // the ball, on its spot or on its way
   if (G.ph === "aim" || G.ph === "run") { dot(c, bx + 2, by + 6, 8, 3.6, "rgba(0,0,0,.32)"); if (hot) flames(c, bx, by, 8); ball(c, bx, by, 8 * (1 + .3 * G.deep));
     if (G.yards > SPOT.first) words(c, G.yards + " YARDS", bx + 58, by + 6, 10, "#fff"); }
