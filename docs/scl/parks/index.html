@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%93%3C/text%3E%3C/svg%3E">
+<title>🏟 College home parks · SmallBall.Club</title>
+<meta property="og:title" content="🏟 College home parks"><meta property="og:description" content="Every College League school, its real ballpark, and the SmallBall park its skin has to fit."><meta property="og:image" content="https://smallball.club/assets/home/ballpark-lights-on-wide.webp">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<!-- 🏟 College home parks (Benton, Dec 27, 2026): the working list for people painting stadium skins for the SmallBall College League.
+     Data: ../parks.json, kept by scripts/scl-parks.mjs. Checked skins and real ballpark names are hand-edited in ../stadiums.json.
+     Test: node tools/scl-parks-test.mjs -->
+<style>
+:root{--bg:#0e1b33;--panel:#15264a;--edge:#2a3c66;--ink:#f4ebd9;--muted:#aab5cd;--gold:#f2b705}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif}
+a{color:var(--gold)}[hidden]{display:none!important}
+.wrap{max-width:1120px;margin:0 auto;padding:26px 16px 40px}
+h1{margin:0 0 8px}h2{margin:30px 0 4px;font-size:28px}h3{margin:0;font-size:20px}p{margin:0 0 12px;max-width:760px}
+.note{color:var(--muted);font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.pill{min-height:44px;padding:0 14px;border:1px solid var(--edge);border-radius:999px;background:var(--panel);color:var(--ink);font:700 16px Barlow,system-ui,sans-serif;cursor:pointer}
+.pill[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.box{min-width:0;padding:14px 16px;border:1px solid var(--edge);border-radius:14px;background:var(--panel)}
+.box img{display:block;width:100%;height:auto;border-radius:8px;margin:0 0 10px}
+.box small{display:block;color:var(--muted);font-size:14px}.box b{color:var(--ink)}.box .do{margin:8px 0 0}
+</style><script src="../../assets/sitebar.js?v=20261226b" defer></script><link rel="stylesheet" href="../../assets/one-style.css?v=1">
+</head><body>
+<div class="wrap">
+<h1>🏟 College home parks</h1>
+<p>When you watch a <a href="../">SmallBall College League</a> game with the Club Kit, the home school's own ballpark shows, if somebody has painted it. This is the list of who has one and who still needs one.</p>
+<p>A skin only lines up in the SmallBall park it was painted for, so paint for the park shown on each card. That's where the club played its last home game, and it changes here if they move.</p>
+<p id="sum" aria-live="polite">Loading the list…</p>
+<div class="bar" id="pick"></div>
+<div id="list"></div>
+<h2>Painting one</h2>
+<p>Open the Prompt Maker from a school's card (it's set to the right park), then <a href="../../skins/#share">share your skin to the Gallery</a> with the school or ballpark in its name. It shows up here to be checked, and then it goes into games by itself.</p>
+<p class="note">Leave out school logos and mascots if you want your park on SBSN too. School colors, the ballpark's name and the scenery are all fine.</p>
+</div>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); }, D, view = 'need';
+  var PARKS = { 2: 'League Field', 3: 'Training Field', 4: 'Homerun Stadium', 5: 'World Park', 6: 'Monster Park', 7: 'BrickYard', 8: "Alice's Park", 9: 'Field of Dreams', 10: 'Letterbox Park', 11: 'Jurassic Park', 12: 'Ocean Park', 13: 'Centennial Field' };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var gal = function (k, t) { return '<a href="../../skins/?skin=' + encodeURIComponent(k.id) + '">' + esc(t) + '</a>'; };
+  // on = a checked skin fits the park they play in now · move = painted, but for another park · need = nothing yet
+  function state(s) { s.k = D.skins.filter(function (k) { return k.sid === s.sid; }); s.fit = s.k.filter(function (k) { return k.park === s.park; })[0]; s.f = D.found.filter(function (k) { return k.sid === s.sid; }); return !s.club ? 'open' : s.fit ? 'on' : s.k.length ? 'move' : 'need'; }
+  function card(s) {
+    var k = s.fit || s.k[0], h = '<div class="box">' + (k ? '<img src="' + esc(k.img) + '" alt="' + esc(k.name) + '" width="800" height="600" loading="lazy">' : '') + '<h3>' + esc(s.n) + '</h3>';
+    h += '<small>' + (s.st ? esc(s.st) + ', ' : '') + esc(s.city) + '</small>';
+    if (!s.st) h += '<small>No varsity baseball team, so there is no real ballpark to copy. Make one up.</small>';
+    if (s.club) h += '<small>' + (s.park ? 'Plays in <b>' + esc(PARKS[s.park] || 'Park ' + s.park) + '</b> on SmallBall' : 'No home game seen yet') + '</small>';
+    if (s.s === 'on') h += '<small>In games now: ' + gal(k, k.name) + ' by ' + esc(k.by) + (k.logos ? '. Has school logos.' : '') + '</small>';
+    if (s.s === 'move') h += '<small>' + gal(k, k.name) + ' by ' + esc(k.by) + ' is painted for <b>' + esc(PARKS[k.park]) + '</b>. It shows once it is repainted for ' + esc(PARKS[s.park] || 'their park') + ', or if the club moves there.</small>';
+    s.f.forEach(function (x) { h += '<small>New in the Gallery, waiting to be checked: ' + gal(x, x.name) + ' by ' + esc(x.by) + '</small>'; });
+    if (s.park && s.s !== 'on') h += '<p class="do"><a href="../../skins/prompt/?park=' + s.park + '">Prompt Maker for this park</a></p>';
+    return h + '</div>';
+  }
+  var V = [['need', 'Need one'], ['move', 'Wrong park'], ['on', 'In games now'], ['open', 'Schools nobody has claimed']];
+  function draw() {
+    var n = function (k) { return D.schools.filter(function (s) { return s.s === k; }); };
+    $('sum').innerHTML = '<b>' + n('on').length + '</b> of ' + D.schools.filter(function (s) { return s.club; }).length + ' claimed schools have their park in games. ' + n('move').length + ' more are painted for a different park, and ' + n('need').length + ' need one.';
+    $('pick').innerHTML = V.map(function (v) { return '<button type="button" class="pill" data-v="' + v[0] + '" aria-pressed="' + (v[0] === view) + '">' + v[1] + ' (' + n(v[0]).length + ')</button>'; }).join('');
+    var L = n(view), by = {}; L.forEach(function (s) { var p = view === 'open' ? 0 : s.park; (by[p] = by[p] || []).push(s); });
+    $('list').innerHTML = L.length ? Object.keys(by).sort(function (a, b) { return by[b].length - by[a].length || a - b; }).map(function (p) {
+      return (+p ? '<h2>' + esc(PARKS[p]) + '</h2><p class="note">' + by[p].length + (by[p].length === 1 ? ' school plays' : ' schools play') + ' here</p>' : '') + '<div class="grid">' + by[p].map(card).join('') + '</div>'; }).join('') : '<p>Nobody on this list right now.</p>';
+  }
+  $('pick').addEventListener('click', function (e) { var b = e.target.closest('[data-v]'); if (b) { view = b.dataset.v; draw(); } });
+  fetch('../parks.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { D = j; D.schools.forEach(function (s) { s.s = state(s); }); draw(); })
+    .catch(function () { $('sum').textContent = "The list didn't load. Try again in a minute."; });
+})();
+</script>
+</body></html>
