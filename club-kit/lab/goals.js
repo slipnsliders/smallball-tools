@@ -19,11 +19,13 @@
     let estAt = 0, est = {}; const estNow = () => { if (Date.now() - estAt > 3000) { estAt = Date.now(); try { est = JSON.parse(localStorage.getItem("sbx-sk-est") || "{}") || {}; } catch (_) { est = {}; } } return est; };
     // his own rate, else the average of the men watched so far, else a plain start value
     function rate(pid, i, f, d) { const D = estNow(), k = SKL[i][1], v = ((D[pid] || {})[k] || {})[f]; if (v > 0) return { v, seen: true }; const L = Object.values(D).map((x) => (x[k] || {})[f]).filter((x) => x > 0); return L.length ? { v: L.reduce((a, x) => a + x, 0) / L.length, seen: true } : { v: d, seen: false }; }
-    // TP each goal needs from these levels. A cage swing trains its own skill half the time and the other two bat skills a quarter each.
+    // How a cage's TP lands: [its own skill, each other bat skill]. The trainer splits it half and two quarters; 🎯 Cages train only their skill sends it all to its own.
+    const split = () => (labOn("cagef") ? [1, 0] : [0.5, 0.25]);
+    // TP each goal needs from these levels
     function need(m, g, at, per) {
-      const N = [0, 0, 0, 0, 0, 0, 0], T = zero(); let seen = true;
+      const N = [0, 0, 0, 0, 0, 0, 0], T = zero(), [own, oth] = split(); let seen = true;
       IDS.forEach((id, i) => { if (g[id] == null) return; const r = rate(m.pid, i, "lr", 0.1); if (!r.seen) seen = false; N[i] = Math.max(0, g[id] - at[i]) / r.v * per; if (i < 4) T[id] = N[i]; });
-      const x = [0, 0, 0]; for (let z = 0; z < 40; z++) for (let j = 0; j < 3; j++) x[j] = Math.max(0, (N[4 + j] - 0.25 * (x[0] + x[1] + x[2] - x[j])) / 0.5); x.forEach((v, j) => { if (g[IDS[4 + j]] != null) T[IDS[4 + j]] = v; });
+      const x = [0, 0, 0]; for (let z = 0; z < 40; z++) for (let j = 0; j < 3; j++) x[j] = Math.max(0, (N[4 + j] - oth * (x[0] + x[1] + x[2] - x[j])) / own); x.forEach((v, j) => { if (g[IDS[4 + j]] != null) T[IDS[4 + j]] = v; });
       IDS.forEach((id, i) => { if (N[i] > 0) T[id] = Math.max(T[id], per); });   // the other cages may cover a small bat goal, but he still gets a ball for it
       return { T, sum: IDS.reduce((a, id) => a + T[id], 0), seen };
     }
