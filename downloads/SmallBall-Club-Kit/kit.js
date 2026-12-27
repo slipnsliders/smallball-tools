@@ -154,7 +154,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.417.1";   // filled in by the build
+  const KIT_VERSION = "1.417.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4324,6 +4324,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.417.2", d: "Dec 27", k: "fix", mob: ["🧢 <b>More room in the trainer on phones.</b> On a phone, the coach is off unless you picked one. Want one? ⚙️ settings → 🏋️ Trainer → 🧢 Coach."], items: ["🧢 <b>More room in the trainer on phones.</b> The coach is off there unless you picked one. Computers and iPads still take turns until you pick."] },
     { v: "1.417.1", d: "Dec 27", k: "fix", items: ["📱 <b>The training report fits your phone screen again.</b> Next: my lineup was hiding behind the browser's bar at the bottom. Now the report stays inside what you can see, on Simple and Pictures, upright or sideways, and the two buttons are bigger. Every other kit box like it on phones and iPads got the same fix."] },
     { v: "1.417.0", d: "Dec 26", k: "big", items: ["🏆 <b>Season is now Leagues.</b> The new Leagues page is what everyone sees at Season, on computers, phones and iPads. It keeps the 2005 layout in a clean, modern look: one-tap links, a season clock, a door for each league, and where all your clubs stand.", "🧩 <b>Make it yours.</b> Press Build my page to move, add or restyle any box. If you built a page during the 2005 trial, your boxes are still there.", "↩ <b>Like the old one better?</b> Press <b>Old Season page</b> at the top. You can switch back any time. With the 2005 pages on, a button puts the 2005 look back on Leagues."] },
     { v: "1.416.0", d: "Dec 26", k: "small", items: ["📈 <b>Training records have plenty of room now.</b> They were the biggest thing in SmallBall's small 5 MB space, about a quarter MB for every club. They moved into your browser's bigger storage, so owners of many clubs won't run out. It happens by itself and nothing is deleted."] },
@@ -8754,7 +8755,9 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     if (team && now - t.at > 6e4) { t.at = now; try { localStorage.setItem("sbx-coach-turn", JSON.stringify(t)); } catch (_) {} }
     return K[t.n % K.length];
   }
-  const coWho = (S, team) => coPick(S, team) || (S.no ? "" : coGuest(team));
+  // Phones start with no coach (Benton, Dec 27: "Coach mode in mobile needs to default to OFF. Screen space valuable"): one shows up
+  // there only once he's picked, or with 🔄 Take turns (turn: 1). iPads and computers still take turns from the start.
+  const coWho = (S, team) => coPick(S, team) || (S.no || (MOBILE && !S.turn) ? "" : coGuest(team));
   const coName = (S, w) => S.nm[w] || COACHES[w].n;
   const coOk = () => on("coach") && !grumpy();
   const coShow = () => coOk() && !!coWho(coGet(), coTeam());
@@ -8917,7 +8920,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     const opts = (cur) => CO_M.map(([k, t]) => '<option value="' + k + '"' + (k === cur ? " selected" : "") + ">" + t + "</option>").join("");
     const line = (src, t, i) => '<div class="sbx-co-l"><em title="' + (src === "mine" ? "Yours" : "From the pack") + '">' + (src === "mine" ? "✍️" : "🧢") + '</em><input type="text" maxlength="' + CO_MAX + '" data-coe="' + src + '" data-i="' + i + '" value="' + esc(t) + '" aria-label="Line ' + (i + 1) + '"><button type="button" data-cot="' + src + '" data-i="' + i + '" title="Hear it" aria-label="Hear it">▶</button><button type="button" data-cox="' + src + '" data-i="' + i + '" title="Delete this line" aria-label="Delete this line">🗑</button></div>';
     const feed = !w ? "" : '<h4>💬 Feed ' + esc(nm) + ' a line</h4><div class="sbx-co-r"><input type="text" maxlength="' + CO_MAX + '" data-cofeed placeholder="Way to go, {name}!" aria-label="Your line"><select data-cofm aria-label="When to say it">' + opts(m) + '</select><button type="button" class="sbx-co-go" data-coadd>Add</button></div><div class="sbx-co-r"><button type="button" data-cotok="{name}">+ man’s name</button><button type="button" data-cotok="{skill}">+ skill</button><button type="button" data-cotok="{club}">+ club</button><span class="sbx-co-msg" role="status"></span></div><p>Your lines work with every coach and stay on this device.</p>';
-    const pick = '<h4>' + (mine ? "🧢 Your coach" : "🧢 Who’s your coach?") + '</h4><p>Eight styles, each with a pack of lines ready to go. One click and they’re on the job.' + (mine || S.no ? "" : " Until you pick, a different one shows up each time you train. " + esc(nm) + " is up now.") + "</p>" + '<div class="sbx-co-g">' + Object.keys(COACHES).map((k) => '<button type="button" data-cow="' + k + '" aria-pressed="' + (k === mine) + '">' + face(k) + "<b>" + esc(coName(S, k)) + "</b><span>" + esc(COACHES[k].st) + "</span><small>" + esc(COACHES[k].d) + "</small></button>").join("") + "</div>";
+    const pick = '<h4>' + (mine ? "🧢 Your coach" : "🧢 Who’s your coach?") + '</h4><p>Eight styles, each with a pack of lines ready to go. One click and they’re on the job.' + (mine || !w ? "" : " Until you pick, a different one shows up each time you train. " + esc(nm) + " is up now.") + "</p>" + '<div class="sbx-co-g">' + Object.keys(COACHES).map((k) => '<button type="button" data-cow="' + k + '" aria-pressed="' + (k === mine) + '">' + face(k) + "<b>" + esc(coName(S, k)) + "</b><span>" + esc(COACHES[k].st) + "</span><small>" + esc(COACHES[k].d) + "</small></button>").join("") + "</div>";
     const turns = '<button type="button" data-coturn title="A different coach each time you train">🔄 Take turns</button>';
     const set = !w ? "" : '<h4>⚙️ How it works</h4>' +
       (team && mine ? '<div class="sbx-co-r"><b>This coach is for</b>' + seg("scope", own ? "one" : "all", [["all", "Every club"], ["one", "Just " + esc(coClub(team) || "this club")]]) + "</div>" : "") +
@@ -8951,8 +8954,8 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
       if (d.cos === "scope") { const w = coWho(S, team); if (d.v === "one") S.club[team] = w; else { delete S.club[team]; S.who = w; } return save(S); }
       if (d.cotab) { CO.tab = d.cotab; return paint(); }
       if (d.coback != null) { delete S.ed[coWho(S, team)]; return save(S, "↺ The pack is back. Your own lines are still here."); }
-      if (d.coturn != null) { S.who = ""; delete S.no; S.club = {}; coPut(S); CO.txt = ""; return after(); }
-      if (d.conone != null) { S.who = ""; S.no = 1; if (team) delete S.club[team]; coPut(S); CO.txt = ""; return after(); }
+      if (d.coturn != null) { S.who = ""; S.turn = 1; delete S.no; S.club = {}; coPut(S); CO.txt = ""; return after(); }
+      if (d.conone != null) { S.who = ""; S.no = 1; delete S.turn; if (team) delete S.club[team]; coPut(S); CO.txt = ""; return after(); }
       if (d.cot) { const t = P.querySelector('[data-coe="' + d.cot + '"][data-i="' + d.i + '"]').value; coBubble(demo(t)); const q = P.querySelector(".sbx-co-msg"); if (q) q.textContent = ""; b.textContent = "💬"; const l = b.closest(".sbx-co-l"), h = document.createElement("p"); h.textContent = "“" + demo(t) + "”"; if (!(l.nextElementSibling && l.nextElementSibling.dataset && l.nextElementSibling.dataset.demo)) { h.dataset.demo = "1"; l.after(h); } setTimeout(() => { h.remove(); b.textContent = "▶"; }, 4000); return; }
       if (d.cox) { list(S, d.cox).splice(+d.i, 1); return save(S, "Deleted."); } });
     P.addEventListener("change", (e) => { const t = e.target, S = coGet();
