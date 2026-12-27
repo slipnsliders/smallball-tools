@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.417.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.417.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.417.2 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.417.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.417.3 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.417.3 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.417.3 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.417.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.62 |
@@ -48,6 +48,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎛 **Control room** (Slip's own page, admin key): one sorted to-do list of prizes to send, decisions and people waiting, trends and a panel per system, with the payout manager and other admin pages opening inside it.
 - 🔔 **SB Alerts shows your day at a glance**: Due Up lists the next games in each group with the time left and ▶ Play, no tap needed. The red numbers now count games to start now, and add up to Due Up. On iPhone, the top no longer hides under the clock and the gap under Open SmallBall is closed.
 - 📲 **Lockout League and CFB Playoff alerts on your phone** (Tournament Central 4.57): tick 📲 beside each one in SB Alerts → 🔔 Alerts. The league sends the day's games at 10 AM Eastern, a last call when your club hasn't played, finals and series results. The CFB Playoff sends one when your game's window opens. Email, phone or both.
+
+## December 27, 2026 (Club Kit 1.417.3: a small note fix)
+- 🧢 **The coach note points to the right place.** To bring a coach back on a phone: ⚙️ settings → 🧝 Deluxe Trainer → 🧢 Coach.
 
 ## December 27, 2026 (Club Kit 1.417.2: no coach on phones unless you pick one)
 - 🧢 **More room in the trainer on phones.** The coach is off there unless you picked one. To bring one in: ⚙️ settings → 🧝 Deluxe Trainer → 🧢 Coach. iPads and computers still take turns until you pick.
