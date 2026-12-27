@@ -5,10 +5,10 @@ let props = {}, clock, P, ch, reigns, posts, locked, resting;
 const mt = (d, f) => { const x = new Date(+d - 7 * H).toISOString(); return f === "H" ? x.slice(11, 13) : x.slice(0, 10); };
 const G = vm.createContext({ console, PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props[k] ?? null, setProperty: (k, v) => { props[k] = v; } }) }, CacheService: { getScriptCache: () => ({ get: () => null, put: () => {} }) }, Utilities: { formatDate: (d, z, f) => mt(d, f) } });
 vm.runInContext(fs.readFileSync(path.join(root, "hold-the-hill/HoldTheHill.gs"), "utf8"), G);
-const C = { ZZZ_ON: "TRUE", ZZZ_DAYS: 5, ZZZ_WARN_DAYS: 4, ZZZ_HOUR: 10, SEASON_START: "", SEASON_END: "" };
+const C = { SEASON: 2, ZZZ_FROM_SEASON: 2, ZZZ_ON: "TRUE", ZZZ_DAYS: 5, ZZZ_WARN_DAYS: 4, ZZZ_HOUR: 10, SEASON_START: "", SEASON_END: "" };
 Object.assign(G, { cfg_: () => C, now_: () => new Date(clock), players_: () => ({ rows: P }), challenges_: () => ({ rows: ch }), readTable_: () => ({ rows: reigns }), writeRow_: () => {}, trackClimb_: () => {}, log_: () => {}, post_: (s) => posts.push(s), refreshFormChoices: () => {}, potTick_: () => {}, linksLine_: () => "", chargeLock_: (p) => locked[p.Email], restUntil_: (e) => resting[e] });
 const T0 = Date.parse("2027-01-10T18:00:00Z");   // 11 AM Mountain
-const reset = (n = 5) => { clock = T0; props = { ZZZ: JSON.stringify({ from: 1 }) }; posts = []; locked = {}; resting = {}; reigns = []; P = Array.from({ length: n + 1 }, (_, r) => ({ Email: "p" + r, Discord: "o" + r, Club: "Club " + r, ClubID: "" + (100 + r), Rank: r, Status: "Active", Joined: new Date(T0 - 60 * DAY) })); ch = P.map((p) => charge(p.Rank, 1)); };
+const reset = (n = 5) => { clock = T0; props = { ZZZ_S2: JSON.stringify({ from: 1 }) }; posts = []; locked = {}; resting = {}; reigns = []; P = Array.from({ length: n + 1 }, (_, r) => ({ Email: "p" + r, Discord: "o" + r, Club: "Club " + r, ClubID: "" + (100 + r), Rank: r, Status: "Active", Joined: new Date(T0 - 60 * DAY) })); ch = P.map((p) => charge(p.Rank, 1)); };
 const charge = (r, days, Status = "Done", df = 0) => ({ Type: "Ladder", Status, Challenger: "p" + r, Defender: "p" + df, Created: new Date(T0 - days * DAY) });
 const idle = (r, days) => { ch = ch.filter((c) => c.Challenger !== "p" + r); ch.push(charge(r, days)); }, tick = (h = 0) => { clock += h * H; G.zzzTick_(C); };
 const order = () => P.filter((p) => p.Rank !== "").sort((a, b) => a.Rank - b.Rank).map((p) => p.Email.slice(1)).join("");
@@ -32,7 +32,9 @@ reset(); idle(2, 6); locked.p2 = {}; tick(); assert.equal(order(), "012345"); re
 reset(); idle(2, 6); clock -= 2 * H; tick(); assert.equal(order(), "012345"); reset(); idle(2, 6); C.ZZZ_ON = "FALSE"; tick(); assert.equal(order(), "012345"); C.ZZZ_ON = "TRUE";
 // a heads-up from day 4, once a day
 reset(); idle(3, 4.2); tick(); tick(1); assert.equal(order(), "012345"); assert.equal(posts.length, 1); assert.match(posts[0], /getting sleepy/);
-// launch: a club idle for weeks gets its heads-up first and starts sliding at the next day's check. The Farm keeps its own clock.
-reset(); props = {}; idle(2, 30); tick(); assert.equal(order(), "012345"); assert.match(posts[0], /getting sleepy/); tick(23); assert.equal(order(), "013245");
-reset(); idle(2, 6); props.ZZZ_FARM = props.ZZZ; delete props.ZZZ; G.withLad_("farm", () => tick()); assert.equal(order(), "013245"); assert.ok(!props.ZZZ);
+// nothing before Season 2, not even the clock; then everyone starts fresh: heads-up on day 4, first slide on day 5
+reset(); props = { ZZZ: JSON.stringify({ from: 1 }) }; idle(2, 30); C.SEASON = 1.5; tick(); assert.equal(order(), "012345"); assert.equal(posts.length, 0); assert.ok(!props.ZZZ_S2); assert.deepEqual({ ...G.zzzIdle_(C, G.players_(), G.challenges_()) }, {});
+C.SEASON = 2; const awake = () => ch.forEach((c) => { if (c.Challenger !== "p2") c.Created = new Date(clock); }); for (const [d, o, n] of [[0, "012345", 0], [3, "012345", 0], [1, "012345", 1], [1, "013245", 2]]) { clock += d * DAY; awake(); tick(); assert.equal(order(), o); assert.equal(posts.length, n); }
+// the Farm keeps its own clock
+reset(); idle(2, 6); props.ZZZ_S2_FARM = props.ZZZ_S2; delete props.ZZZ_S2; G.withLad_("farm", () => tick()); assert.equal(order(), "013245"); assert.ok(!props.ZZZ_S2);
 console.log("Hill ZZZ mode test: all good");
