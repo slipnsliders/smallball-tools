@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎓 **SmallBall College League games in the Club Kit** (1.421.0): clubs in the College League see who they play, when the window is open and who starts, on My SBTC, the Tournaments page and the Leagues tab, with a ▶ Play in Due Up when it's their turn. Results stay behind a tap. The schedule comes from the College League's own public feed.
 - 💤 **ZZZ mode on the Hill and the Farm, starting with Season 2** (Hold the Hill 4.78, Benton, Dec 27): a club that goes 5 days without playing a charge of its own drops one spot a day until it does. A heads-up posts the day before, sleeping clubs show 💤 on the leaderboard, and the Ace and Farm Dog are exempt.
 - 💤 **Sleeping clubs on the Farm Hill** (Hold the Hill 4.76): an inactive Farm club can lose its spot and show as 💤 under the ladder. It comes back at #3 as soon as its owner charges a Farm club with it.
 - 🧵 **New on the Unofficial Timeline: “Is this game dead?”** (smallball.club/lore/is-this-game-dead/): the forum thread from the years SmallBall was away, 24 posts from 2021 to 2023, and who came back. Five new moments fill in 2021, 2022 and 2023.
