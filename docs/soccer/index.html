@@ -6,7 +6,7 @@
 <!-- ⚽ SmallBall Soccer Tracker (Benton, Dec 26, 2026: "holds all the information and we keep an eye on it soon as it goes live ...
      include all info on previous version of footy we can find").
      To update: add a line at the top of NEWS, move an answered question from ASK to KNOW, all in the script below. START = first season.
-     The game page's status and version: status.json, kept by scripts/soccer-watch.mjs (about every half hour). New version = add a line to VER (what changed, as a rumor). Never put the invite-only rules here
+     The game page's status and version: status.json, kept by scripts/soccer-watch.mjs (about every half hour). New version = add a line to VER (a vague rumor only, never what really changed: Benton, Dec 27, "Don't tip the hand"). Never put the invite-only rules here
      before the game opens; "Sources are saying" gives the main points as rumors (Benton, Dec 26: "Less vague and more prominent"): no training rates, quotes or where it came from. Old game data: old.js (champions, club list). Longer old leaderboards live in the Record Book (records/#footy). -->
 <style>
 :root{--bg:#0e1b33;--panel:#15264a;--edge:#2a3c66;--ink:#f4ebd9;--muted:#aab5cd;--gold:#f2b705}
@@ -55,6 +55,7 @@ dl{display:grid;grid-template-columns:112px minmax(0,1fr);gap:7px 12px;margin:0}
 <div class="wrap" id="all">
 <nav class="jump" aria-label="On this page"><a class="one-alt" href="#sources">Sources are saying</a><a class="one-alt" href="#new">What we know</a><a class="one-alt" href="#versions">Version tracker</a><a class="one-alt" href="#find">Find your old club</a><a class="one-alt" href="#old">The old game</a><a class="one-alt" href="#champs">Every champion</a></nav>
 <section id="sources"><h2>Sources are saying…</h2><ul>
+<li><b>Something new at practice.</b> Word is the trainer just picked up a trick. Nobody's saying what.</li>
 <li><b>The original is under the hood.</b> The ball moves the way it did in the 2003 game.</li>
 <li><b>Fifteen men to a club.</b> Eleven start and four sit. Every man gets his own random gifts, so some learn a skill fast and some never will.</li>
 <li><b>Nine skills, two just for the keeper.</b> Jumping and catching belong to the man in goal, and they don't count toward your club's stars.</li>
@@ -71,7 +72,7 @@ dl{display:grid;grid-template-columns:112px minmax(0,1fr);gap:7px 12px;margin:0}
 <section id="play"><div><h2>Play while you wait</h2><p>Ten penalty kicks from our <a href="../derby/?sport=soccer">SmallBall Derby</a>. Swipe to shoot, and bend it if you can. It's our own mini game, not the new SmallBall Soccer.</p></div><button type="button" id="pbtn" class="one-play" aria-expanded="false" aria-controls="box">Play</button><div id="box" hidden></div></section>
 <div class="two"><div>
 <section id="new"><h2>What we know</h2><blockquote>“SmallBall Soccer is NOT SmallBall Football. This starts fresh!”<br><span class="note">The Commish on Discord, December 26, 2026</span></blockquote><ul id="know"></ul><p id="page" hidden></p></section>
-<section id="versions" hidden><h2>Version tracker</h2><p>The game's page is on version</p><p class="ver" id="vnow"></p><ul class="time" id="vlist"></ul><button type="button" class="more" id="vmore" hidden>Show older versions</button><p class="note">Dates are when we first saw each version. We look at the page about every half hour. What changed is our own read, not official notes.</p></section>
+<section id="versions" hidden><h2>Version tracker</h2><p>The game's page is on version</p><p class="ver" id="vnow"></p><ul class="time" id="vlist"></ul><button type="button" class="more" id="vmore" hidden>Show older versions</button><p class="note">Dates are when we first saw each version. We look at the page about every half hour. Hints are rumors, not official notes.</p></section>
 </div><div>
 <section><h2>News</h2><ul class="time" id="news"></ul></section>
 <section><h2>What we don't know yet</h2><ul id="ask"></ul><p class="note">Each one gets its answer here as soon as there is one.</p></section>
@@ -123,9 +124,9 @@ dl{display:grid;grid-template-columns:112px minmax(0,1fr);gap:7px 12px;margin:0}
     ['Dec 26', 'The Commish announces SmallBall Soccer on Discord. This page opens.'],
     ['Dec 17', 'The player forums open a soccer section with the old guides, champions and club list.']];
 
-  // What changed in each version, as a rumor (same rule as "Sources are saying"). A version with no line here just shows its date.
+  // A vague hint per version, never what really changed (same rule as "Sources are saying"). A version with no line here just shows its date.
   var VER = {
-    '0.9.12': '<b>Tap a man in practice and he\'s the magnet.</b> Sources say his teammates look for him first, he carries the ball at the goal, a defender often slides in on him, and he shoots more often and from farther out.',
+    '0.9.12': 'Something stirred at practice. Sources are talking.',
     '0.9.9': 'We didn\'t catch what changed.',
     '0.9.8': 'The first version we saw.' };
 
