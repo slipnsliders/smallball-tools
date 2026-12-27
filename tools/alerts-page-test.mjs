@@ -28,7 +28,7 @@ async function open(ans, me = {}, size = { width: 390, height: 844 }, q = "?app=
     if (q.method() === "OPTIONS") return j({});
     if (/hill\/board/.test(u)) return j(empty ? { ladder: [], charges: [] } : board); if (/league\/league/.test(u)) return j(empty ? { cities: [], series: [] } : league);
     if (/\/league\/web/.test(u)) { const x = JSON.parse(q.postData()); sent.push(x);
-      if (x.do === "prefs") { const P = x.prefs ? JSON.parse(x.prefs) : {}; ME = { ...ME, on: x.emailOn, push: P._px == null ? ME.push : P._px.replace("-", ""), noMail: P._ex == null ? ME.noMail : P._ex.replace("-", ""), lgMail: P._lg || ME.lgMail, cfbMail: P._cfb || ME.cfbMail, world: ME.world && (P._we || ME.world) }; return j(ME); }
+      if (x.do === "prefs") { const P = x.prefs ? JSON.parse(x.prefs) : {}; ME = { ...ME, on: x.emailOn, push: P._px == null ? ME.push : P._px.replace("-", ""), noMail: P._ex == null ? ME.noMail : P._ex.replace("-", ""), lgMail: P._lg || ME.lgMail, cfbMail: P._cfb || ME.cfbMail, world: ME.world && (P._we || ME.world), scl: ME.scl && (P._sc || ME.scl) }; return j(ME); }
       return j(x.do === "me" || x.do === "unsub" ? ME : ans[x.do] || { ok: false }); }
     if (/\/pm$/.test(u)) { const x = JSON.parse(q.postData()); return j(x.do === "list" ? { ok: true, unread: empty ? 0 : 2, rows: [] } : { ok: true, me: ["11"] }); }
     if (/\/push\//.test(u)) return j({ ok: true, devices: 1, log: [{ t: "⚔ Challenged", b: "Rivals started a game", at: now, p: 1 }] });
@@ -62,6 +62,13 @@ await Promise.all([
     await p.click("#tab-set"); await p.waitForTimeout(300); ok(!(await p.isChecked("#ev-we")) && !(await p.isChecked('[data-w="pw"]')) && /Around the World/.test(await p.innerText("#way")), "Around the World: its own row, off to start");
     await p.click("#ev-we"); await p.waitForTimeout(300); ok(last()._we === "yes" && await p.isChecked("#ev-we"), "email on"); await p.click('[data-w="pw"]'); await p.waitForTimeout(300); ok(last()._px === "mdcftrphlbw" && last()._we === undefined, "phone on, nothing else touched");
     await p.$eval("#way", (e) => e.scrollIntoView()); await X.pic("7-world"); await p.click("#b-mailall"); await p.waitForTimeout(300); ok(last()._we === "no", "Turn off all emails covers it"); ok(!X.errs.length, "no page errors " + X.errs); await X.done();
+  })(),
+  (async () => { // 🎓 College League
+    const X = await open(full, { scl: "no", push: "md" }), { p } = X, last = () => { const L = X.sent.filter((x) => x.do === "prefs"); return JSON.parse(L[L.length - 1].prefs); };
+    await p.click("#tab-set"); await p.waitForTimeout(300); ok(/College League/.test(await p.innerText("#way")) && !(await p.isChecked("#ev-sc")) && !(await p.isChecked('[data-w="pg"]')), "College League: its own row, off to start");
+    await p.click("#ev-sc"); await p.waitForTimeout(300); ok(last()._sc === "yes" && await p.isChecked("#ev-sc"), "email on"); await p.click('[data-w="pg"]'); await p.waitForTimeout(300); ok(last()._px === "mdg" && last()._sc === undefined, "phone on, nothing else touched");
+    await p.$eval("#way", (e) => e.scrollIntoView()); await X.pic("8-college"); await p.click("#b-mailall"); await p.waitForTimeout(300); ok(last()._sc === "no", "Turn off all emails covers it"); await p.click("#b-mailall"); await p.waitForTimeout(300); ok(last()._sc === undefined && !(await p.isChecked("#ev-sc")) && /every kind/.test(await p.innerText("#mail-state")), "Turn emails back on leaves it off: the league sends its own"); ok(!X.errs.length, "no page errors " + X.errs); await X.done();
+    const Y = await open(full); await Y.p.click("#tab-set"); await Y.p.waitForTimeout(300); ok(!/College League/.test(await Y.p.innerText("#way")), "no school, no row"); await Y.done();
   })(),
   (async () => { // emails
     const X = await open(full), { p } = X; const last = () => JSON.parse(X.sent.filter((x) => x.do === "prefs").pop().prefs);
