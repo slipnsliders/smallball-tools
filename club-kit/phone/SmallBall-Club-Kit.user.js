@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.419.0
+// @version      1.420.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @exclude      https://play.smallball.com/soccer*
@@ -642,7 +642,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.419.0";   // filled in by the build
+  const KIT_VERSION = "1.420.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4812,6 +4812,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.420.0", d: "Dec 27", k: "small", mob: [], items: ["🎧 <b>Radio and your music play together, with DJ Nico.</b> SmallBall Radio isn’t muted by GCool’s Jukebox any more: YouTube’s music gets quieter while the booth talks, then comes back up. Nico Barrientos calls each new song, out loud when the Radio is on and in words when it’s off. Spotify’s volume can’t be turned for you, so there the booth talks over the music. Want only music, or no DJ? Press <b>☰ Music</b>."] },
     { v: "1.419.0", d: "Dec 27", k: "small", mob: [], items: ["🎵 <b>GCool’s Jukebox.</b> Play your workout music beside the Deluxe Trainer’s field. Press <b>＋ Add music</b> on the right, paste a YouTube or Spotify link (a playlist, an album or one song), and big speakers show up in the field’s corners. SmallBall Radio is muted while your music plays. On a small window, open it from ⚙️ DT settings → GCool’s Jukebox. The idea came from GCool."] },
     { v: "1.418.1", d: "Dec 27", k: "fix", sw: ["team05"], mob: [], items: ["🕰️ <b>Play a game is red again</b> on the 2005 team page."] },
     { v: "1.418.0", d: "Dec 27", k: "small", sw: ["team05"], mob: [], items: ["🕰️ <b>Your 2005 team page has all your kit buttons now.</b> 📋 ClipBoard, 📜 Training log, Training and Play a game sit under your club's name, and every other kit part is on from the start: rating, records, last 10 games, Team TP, the skill board and more.", "✓ <b>Keep it or lose it.</b> Each part has a small ✓ and −. ✓ keeps it, − takes it off, and there's an Undo. <b>✓ Keep all</b> settles the whole page. Anything you took off waits in <b>🧩 Build my page</b>, with a button for the plain 2005 page too. If you already built your page, it stays the way you left it, plus the two new buttons."] },
@@ -9250,10 +9251,13 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
   // painted under the men, told by html[data-sbx-juke]: 1 = open, 2 = playing). Computers only, like the links box.
   // The kit never touches the sound itself: only the site's own frame, built from the link's ID (never from the pasted text).
   // YouTube tells the kit when it plays, pauses or can't (its player messages); its player must stay in sight and 200 px tall.
-  // SmallBall Radio is muted while music plays and comes back after, through the radio's own "sbx-radio-vol" event.
+  // SmallBall Radio plays along (Benton, Dec 27: "Songs work in with radio. Maybe Nico DJs"): YouTube's music dips while the booth
+  // talks (the radio's own "sbx-audio-duck" event) and comes back up after. Spotify's player has no volume to turn. Owners who want
+  // only music can mute the radio in ☰ Music ("sbx-radio-vol"); it comes back when the music stops.
+  // 🎧 Nico Barrientos DJs: he calls each new song. Out loud only while the radio is on, only when the booth is quiet; else in words.
   // Picking the next club loads a new page, so the spot in the music rides along in sessionStorage (sbx-jk-now) for 10 minutes.
-  // Saved: sbx-juke = {L: [{k: "yt" | "sp", t: kind, id, n: name}], last: id}; sbx-dt-jukebox "0" = switched off.
-  const JK = { el: null, on: null, st: 0, title: "", err: "", idx: 0, sec: 0, rv: null, tight: false, tried: false }, JK_MAX = 12, JK_H = 42;
+  // Saved: sbx-juke = {L: [{k: "yt" | "sp", t: kind, id, n: name}], last: id, rad: 0 = radio muted, nico: 0 = no DJ}; sbx-jk-vol = YouTube's volume to go back to after a dip; sbx-dt-jukebox "0" = switched off.
+  const JK = { el: null, on: null, st: 0, title: "", err: "", idx: 0, sec: 0, rv: null, tight: false, tried: false, rt: 0, rq: 0, base: null, dk: false, va: 0, vq: 0, mt: false, say: null, line: "", said: "", dj: 0 }, JK_MAX = 12, JK_H = 42;
   const jkCan = () => !MOBILE && !TABLET, jkOn = () => jkCan() && dtLsv("sbx-dt-jukebox") !== "0";
   function jkGet() { let o = null; try { o = JSON.parse(dtLsv("sbx-juke")); } catch (_) {} o = o && typeof o === "object" ? o : {}; o.L = (Array.isArray(o.L) ? o.L : []).filter((x) => x && /^(yt|sp)$/.test(x.k) && /^[a-z]+$/.test(x.t) && /^[\w-]{10,80}$/.test(x.id)).slice(0, JK_MAX); return o; }
   const jkSave = (o) => { try { localStorage.setItem("sbx-juke", JSON.stringify(o)); return true; } catch (_) { return false; } };
@@ -9283,34 +9287,91 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
   function jkSay() { const r = document.documentElement, v = !JK.on || !JK.el || !JK.el.isConnected ? "" : JK.st === 2 ? "2" : "1"; if ((r.dataset.sbxJuke || "") !== v) { if (v) r.dataset.sbxJuke = v; else delete r.dataset.sbxJuke; } jkRadio(); }
   function jkRadio() {
     const r = document.documentElement.dataset, vol = +r.sbxRadioVol || 0, say = (d) => document.dispatchEvent(new CustomEvent("sbx-radio-vol", { detail: d }));
-    if (jkLoud()) { if (JK.rv == null && r.sbxRadioOn === "1" && vol > 0) { JK.rv = vol; say(0); } }
+    if (jkLoud() && jkGet().rad === 0) { if (JK.rv == null && r.sbxRadioOn === "1" && vol > 0) { JK.rv = vol; say(0); } }
     else if (JK.rv != null) { const v = JK.rv; JK.rv = null; if (!vol) say(v); }
     const n = JK.el && JK.el.querySelector(".sbx-jk-r"); if (n) n.hidden = !(JK.rv > 0);
   }
   document.addEventListener("sbx-radio-state", (e) => { if (!JK.on) return; if (JK.rv > 0 && e.detail && e.detail.vol > 0) JK.rv = 0;   // the owner turned the radio back up: his call until the music stops
     setTimeout(jkRadio, 0); });
-  function jkKeep() { try { if (JK.on) sessionStorage.setItem("sbx-jk-now", JSON.stringify({ x: JK.on, idx: JK.idx, sec: JK.sec, at: Date.now() })); else sessionStorage.removeItem("sbx-jk-now"); } catch (_) {} }
-  window.addEventListener("pagehide", () => { if (!JK.on) return; jkKeep(); if (JK.rv > 0) { const v = JK.rv; JK.rv = null; document.dispatchEvent(new CustomEvent("sbx-radio-vol", { detail: v })); } });
+  // ---- the dip: YouTube's own volume, down while the radio or Nico talks, then back to where the owner had it ----
+  const JK_DIP = 0.25;
+  function jkVol(n) { const f = JK.el && JK.el.querySelector("iframe"); if (!f || !JK.on || JK.on.k !== "yt") return; JK.va = Date.now(); JK.vq = n; try { f.contentWindow.postMessage(JSON.stringify({ event: "command", func: "setVolume", args: [n] }), "https://www.youtube.com"); } catch (_) {} }
+  function jkFade(to) { clearInterval(JK.vt); const from = JK.vq; let i = 0; JK.vt = setInterval(() => { i++; jkVol(Math.round(from + (to - from) * i / 4)); if (i >= 4) clearInterval(JK.vt); }, 80); }
+  function jkMix() {
+    const want = jkLoud() && JK.on.k === "yt" && (!!JK.rt || !!JK.say);
+    if (want && !JK.dk && JK.base > 0 && !JK.mt) { JK.dk = true; JK.vq = JK.base; try { localStorage.setItem("sbx-jk-vol", String(JK.base)); } catch (_) {} jkFade(Math.max(1, Math.round(JK.base * JK_DIP))); }
+    else if (!want && JK.dk) { JK.dk = false; if (JK.base !== JK.vq) jkFade(JK.base); try { localStorage.removeItem("sbx-jk-vol"); } catch (_) {} }
+  }
+  // what YouTube says its volume is: the owner's own setting, unless the kit just moved it
+  function jkHeard(v, muted) {
+    JK.mt = muted === true; if (typeof v !== "number" || Date.now() - JK.va < 900) return;
+    if (JK.base == null) { const was = +dtLsv("sbx-jk-vol") || 0; try { localStorage.removeItem("sbx-jk-vol"); } catch (_) {} JK.base = was > v ? was : v; if (was > v) jkVol(was); jkMix(); return; }   // the last page closed mid-dip
+    if (!JK.dk) JK.base = v; else if (Math.abs(v - JK.vq) > 2) JK.base = JK.vq = v;
+  }
+  document.addEventListener("sbx-audio-duck", (e) => { let d = null; try { d = JSON.parse(e.detail); } catch (_) {} if (!d) return; clearTimeout(JK.rt);
+    if (d.on) { if (JK.say) jkHush(); JK.rt = setTimeout(() => { JK.rt = 0; JK.rq = Date.now(); jkMix(); }, Math.min(60000, Math.max(2000, +d.ms || 20000)) + 1500); }
+    else if (JK.rt) JK.rt = setTimeout(() => { JK.rt = 0; JK.rq = Date.now(); jkMix(); }, 700);   // a short gap between lines doesn't bounce the music
+    jkMix(); });
+  // ---- 🎧 Nico on the decks ----
+  const NJ = {
+    both: ["Nico on the decks! This is {song}, by {by}!", "Turn it up! {by}, with {song}!", "Here comes {song}! {by}, do your thing!", "Next up: {song}, by {by}. Let's go!", "{by} is in the building! {song}!", "Quick hands on the record! {song}, by {by}!"],
+    song: ["Nico on the decks! This is {song}!", "Turn it up! {song}!", "Next up: {song}. Let's go!", "I picked this one. Okay, you picked it. {song}!", "Oh, I know this one! {song}!"],
+    start: ["DJ Nico on the decks! Let's work, {club}!", "Big speakers, big swings! Let's go, {club}!", "You bring the bats, I bring the beat!"],
+    shout: ["Still going, {club}? I love it!", "Somebody turn those speakers up!", "I played short in Miami. This is how we warmed up!", "Feel that beat? Now swing on it!", "No slow songs on my shift!", "Big shout-out to GCool for the speakers!"] };
+  const jkNico = () => jkGet().nico !== 0 && !grumpy();
+  // a video's title → the song and who plays it, without the "(Official Video)" part
+  function jkSong(t) {
+    t = String(t || "").replace(/[([{][^)\]}]*[)\]}]/g, " ").replace(/\s[|•].*$/, "").replace(/\b(((official|lyrics?|music|hd|4k) )*(video|audio|visuali[sz]er)|official|lyrics|hd|4k|remastered)\s*$/i, "").replace(/[^\p{L}\p{N}\p{M}\s'’&.,!?+:/$-]/gu, " ").replace(/\s+/g, " ").trim();
+    const m = /^(.{2,40}?) [-–—:] (.{2,50})$/.exec(t); if (m) return { by: m[1].trim(), song: m[2].trim() }; return t.length > 1 && t.length <= 50 ? { song: t } : null;
+  }
+  const jkAloud = () => { const r = document.documentElement.dataset; return r.sbxRadioOn === "1" && +r.sbxRadioVol > 0 && !(JK.rv > 0) && typeof speechSynthesis !== "undefined" && !JK.dumb; };
+  function jkVoice() { const L = speechSynthesis.getVoices().filter((v) => /^en/i.test(v.lang)); for (const q of [/\b(Guy|Andrew|Christopher|Eric|Roger|Steffan)\b/, /\b(Mark|David)\b/, /\b(Aaron|Reed|Eddy|Rocko|Alex)\b/, /\bMale\b/i, /Daniel|George/]) { const v = L.find((x) => q.test(x.name) && /US/i.test(x.lang)) || L.find((x) => q.test(x.name)); if (v) return v; } return L[0] || null; }
+  function jkLine(t) { JK.line = t; clearTimeout(JK.lt); if (t) JK.lt = setTimeout(() => jkLine(""), 9000); jkFoot(); }
+  function jkDone() { if (!JK.say) return; clearTimeout(JK.say.t); JK.say = null; jkFoot(); jkMix(); }
+  function jkHush() { if (!JK.say) return; jkDone(); try { speechSynthesis.cancel(); } catch (_) {} }
+  // the radio comes first: a line of its own waits a moment for Nico to finish, then cuts him off (the radio thinks its voice is stuck after 2 seconds)
+  function jkYield() { if (JK.yl) return; JK.yl = true; const S = speechSynthesis, raw = S.speak.bind(S);
+    S.speak = function (u) { if (!JK.say || JK.say.u === u) return raw(u); const t0 = Date.now(), go = () => { if (JK.say && Date.now() - t0 < 1200) { setTimeout(go, 50); return; } if (JK.say) { jkHush(); setTimeout(() => raw(u), 130); } else raw(u); }; go(); }; }
+  function jkTalk(t) {
+    clearTimeout(JK.wt); if (!jkAloud()) { jkLine(t); return; } const t0 = Date.now(), on = JK.on;
+    const go = () => { if (JK.on !== on || !jkLoud() || !jkNico()) return; if (!jkAloud() || Date.now() - t0 > 15000) { jkLine(t); return; }   // the booth never stopped for breath: words only
+      const S = speechSynthesis; if (JK.rt || Date.now() - JK.rq < 600 || S.speaking || S.pending) { JK.wt = setTimeout(go, 300); return; }
+      jkYield(); const u = new SpeechSynthesisUtterance(t), v = jkVoice(), me = JK.say = { u, up: false }; if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-US"; u.pitch = 1.12; u.rate = 1.16; u.volume = Math.min(1, +document.documentElement.dataset.sbxRadioVol / 100 || 1);
+      const end = () => { if (JK.say === me) jkDone(); }; u.onstart = () => { me.up = true; }; u.onend = end; u.onerror = end;
+      jkLine(t); jkMix(); me.t = setTimeout(() => { if (JK.say !== me) return; if (!me.up) { JK.dumb = true; jkHush(); return; } me.t = setTimeout(() => { if (JK.say === me) jkHush(); }, 2000 + t.length * 95); }, 2500);   // no voice on this computer: words from now on
+      setTimeout(() => { if (JK.say === me) S.speak(u); }, 350); };
+    go();
+  }
+  function jkDj() {
+    if (!jkLoud() || !jkNico()) return; const now = Date.now(), g = JK.title ? jkSong(JK.title) : null; let k = "";
+    if (JK.title && JK.title !== JK.said) k = g ? (g.by ? "both" : "song") : "start"; else if (!JK.title && JK.on.k === "sp" && JK.said !== JK.on.id) k = "start"; else if (JK.said && now - JK.dj > 8 * 60000) k = "shout";
+    if (!k || (k !== "shout" && now - JK.dj < 4000)) return; JK.said = JK.title || JK.on.id; JK.dj = now; jkKeep();
+    const team = coTeam(), club = coClub(team) || "everybody", L = NJ[k].filter((x) => x !== JK.lastL), t = L[Math.floor(Math.random() * L.length)]; JK.lastL = t;
+    clearTimeout(JK.wt); JK.wt = setTimeout(() => jkTalk(t.replace("{song}", () => g.song).replace("{by}", () => g.by).replace("{club}", () => club)), k === "shout" ? 0 : 1500);
+  }
+  setInterval(() => { if (JK.on) jkDj(); }, 5000);
+  function jkKeep() { try { if (JK.on) sessionStorage.setItem("sbx-jk-now", JSON.stringify({ x: JK.on, idx: JK.idx, sec: JK.sec, said: JK.said, dj: JK.dj, at: Date.now() })); else sessionStorage.removeItem("sbx-jk-now"); } catch (_) {} }
+  window.addEventListener("pagehide", () => { if (!JK.on) return; jkKeep(); if (JK.say) jkHush(); if (JK.dk) { clearInterval(JK.vt); jkVol(JK.base); } if (JK.rv > 0) { const v = JK.rv; JK.rv = null; document.dispatchEvent(new CustomEvent("sbx-radio-vol", { detail: v })); } });
   window.addEventListener("message", (e) => {
     const f = JK.el && JK.el.querySelector("iframe"); if (!f || !JK.on || e.source !== f.contentWindow) return;
     let d = e.data; if (typeof d === "string") { try { d = JSON.parse(d); } catch (_) { return; } } if (!d || typeof d !== "object") return;
     if (JK.on.k === "yt" && e.origin === "https://www.youtube.com") { const i = d.info;
       if (d.event === "onError") JK.err = +i === 101 || +i === 150 ? "Its owner only lets it play on YouTube itself." : +i === 100 ? "This one was taken down or is private." : "YouTube couldn't play this one.";
       const s = d.event === "onStateChange" ? i : i && typeof i === "object" ? i.playerState : null; if (typeof s === "number") { JK.st = s === 1 || s === 3 ? 2 : 1; if (s === 1) JK.err = ""; }
-      if (i && typeof i === "object") { if (typeof i.currentTime === "number") JK.sec = i.currentTime; if (typeof i.playlistIndex === "number" && i.playlistIndex >= 0) JK.idx = i.playlistIndex; const t = i.videoData && i.videoData.title; if (typeof t === "string" && t) JK.title = t.slice(0, 120); }
+      if (i && typeof i === "object") { if ("volume" in i || "muted" in i) jkHeard(i.volume, "muted" in i ? i.muted : JK.mt); if (typeof i.currentTime === "number") JK.sec = i.currentTime; if (typeof i.playlistIndex === "number" && i.playlistIndex >= 0) JK.idx = i.playlistIndex; const t = i.videoData && i.videoData.title; if (typeof t === "string" && t) JK.title = t.slice(0, 120); }
     } else if (JK.on.k === "sp" && e.origin === "https://open.spotify.com") { const p = d.payload; if (d.type === "playback_update" && p && typeof p.isPaused === "boolean") JK.st = p.isPaused ? 1 : 2; } else return;
-    jkFoot(); jkSay();
+    jkFoot(); jkSay(); jkMix(); if (JK.title !== JK.said) jkDj();
   });
   // Spotify may not say when it plays: a click into its player counts as pressing ▶, until it says otherwise
-  window.addEventListener("blur", () => setTimeout(() => { const a = document.activeElement; if (JK.on && JK.on.k === "sp" && !JK.st && a && a.tagName === "IFRAME" && JK.el && JK.el.contains(a)) { JK.st = 2; jkSay(); } }, 0));
+  window.addEventListener("blur", () => setTimeout(() => { const a = document.activeElement; if (JK.on && JK.on.k === "sp" && !JK.st && a && a.tagName === "IFRAME" && JK.el && JK.el.contains(a)) { JK.st = 2; jkSay(); jkDj(); } }, 0));
   function jkPlay(x, at) {
     if (!x) return; const o = jkGet(); o.last = x.id; jkSave(o); JK.tried = true;
     if (JK.room != null && JK.room < (x.k === "yt" ? 274 : 226)) { window.open(jkUrl(x), "sbxjuke", "popup,width=520,height=640"); return; }   // no room for a player beside the field: its own small window
-    JK.on = x; JK.st = 0; JK.title = JK.err = ""; JK.idx = (at && at.idx) || 0; JK.sec = (at && at.sec) || 0; JK.at = at || null; if (JK.el) JK.el.dataset.sig = ""; jkKeep(); dtRails();
+    JK.on = x; JK.st = 0; JK.title = JK.err = JK.said = ""; JK.dj = 0; jkLine(""); JK.idx = (at && at.idx) || 0; JK.sec = (at && at.sec) || 0; JK.at = at || null; if (JK.el) JK.el.dataset.sig = ""; jkKeep(); dtRails();
   }
-  function jkStop() { JK.on = null; JK.st = 0; JK.at = null; if (JK.el) JK.el.dataset.sig = ""; jkKeep(); jkSay(); dtRails(); }
+  function jkStop() { clearTimeout(JK.wt); jkHush(); if (JK.dk) { clearInterval(JK.vt); JK.dk = false; jkVol(JK.base); try { localStorage.removeItem("sbx-jk-vol"); } catch (_) {} } JK.on = null; jkLine(""); JK.st = 0; JK.at = null; if (JK.el) JK.el.dataset.sig = ""; jkKeep(); jkSay(); dtRails(); }
   function jkGone() { if (JK.el) { if (JK.on) { JK.at = { idx: JK.idx, sec: JK.sec }; JK.st = 0; } JK.el.remove(); JK.el = null; } JK.room = null; jkSay(); }
-  function jkFoot() { const t = JK.el && JK.el.querySelector(".sbx-jk-t"); if (!t || !JK.on) return; const s = JK.err || JK.title || (JK.on.k === "sp" ? "Press ▶ in the player. Log in to Spotify in this browser to hear whole songs." : "Starting. If it doesn't, press ▶ in the player."); if (t.textContent !== s) { t.textContent = s; t.title = s; } }
+  function jkFoot() { const t = JK.el && JK.el.querySelector(".sbx-jk-t"); if (!t || !JK.on) return; const s = JK.err || JK.title || (JK.on.k === "sp" ? "Press ▶ in the player. Log in to Spotify in this browser to hear whole songs." : "Starting. If it doesn't, press ▶ in the player."); const l = JK.err ? "" : JK.line, w = l || s, f = t.parentElement; if (t.textContent !== w) { t.textContent = w; t.title = w; } f.classList.toggle("sbx-jk-on", !!l); f.classList.toggle("sbx-jk-up", !!JK.say); const n = f.querySelector(".sbx-jk-n"); if (n) n.hidden = !jkNico(); }
   // the room the jukebox takes in the right wing, box and gap; the coach steps aside while an open player needs his spot
   const jkH = () => (jkOn() ? jkNeed() + 8 : 0);
   function jkPlace(stage, top, w, room) {
@@ -9324,7 +9385,9 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
 #sbx-juke button{all:unset!important;box-sizing:border-box!important;flex:none!important;cursor:pointer!important;font-size:12px!important;font-weight:700!important;color:#fff!important;background:#243049!important;border-radius:999px!important;padding:5px 10px!important;white-space:nowrap!important}
 #sbx-juke button:hover{background:#34446a!important}#sbx-juke button:focus-visible{outline:2px solid #fde68a!important}
 #sbx-juke iframe{display:block;width:100%;background:#000}
-#sbx-juke .sbx-jk-f{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;font-size:12px;color:#9fb0cc}#sbx-juke .sbx-jk-t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sbx-juke .sbx-jk-r[hidden]{display:none}#sbx-juke .sbx-jk-r{flex:none;color:#fde68a}#sbx-juke a{flex:none;color:#fde68a}`;
+#sbx-juke .sbx-jk-f{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;font-size:12px;color:#9fb0cc}#sbx-juke .sbx-jk-t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sbx-juke .sbx-jk-r[hidden]{display:none}#sbx-juke .sbx-jk-r{flex:none;color:#fde68a}#sbx-juke a{flex:none;color:#fde68a}
+#sbx-juke .sbx-jk-n{flex:none;width:28px;height:28px;border-radius:50%;background:#243049 url(${CO_ART}nico-2.webp) -14px -1px/123px 82px no-repeat}#sbx-juke .sbx-jk-n[hidden]{display:none}#sbx-juke .sbx-jk-up .sbx-jk-n{background-position:-76px -1px;outline:2px solid #fde68a}
+#sbx-juke .sbx-jk-on .sbx-jk-t{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;color:#f4ebd9}#sbx-juke .sbx-jk-on a{display:none}`;
       document.head.appendChild(c); }
     let el = JK.el; if (!el || !el.isConnected) { el = JK.el = document.createElement("div"); el.id = "sbx-juke"; el.setAttribute("role", "region"); el.setAttribute("aria-label", "GCool's Jukebox"); stage.appendChild(el);
       el.addEventListener("click", (e) => { const b = e.target.closest("[data-jk]"); if (!b) return; const o = jkGet(); if (b.dataset.jk === "stop") jkStop(); else if (b.dataset.jk === "go" && o.L.length) jkPlay(o.L.find((x) => x.id === o.last) || o.L[0]); else jkOpen(); }); }
@@ -9334,19 +9397,21 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     if (JK.on) { const x = JK.on; el.innerHTML = '<div class="sbx-jk-h"><b title="GCool\'s Jukebox">🎵 ' + esc(x.n || "GCool’s Jukebox") + '</b><button type="button" data-jk="open">☰ Music</button><button type="button" data-jk="stop" title="Stop the music and put the player away" aria-label="Stop the music">✕</button></div>';
       const f = document.createElement("iframe"); f.title = JK_NM[x.k] + " player"; f.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-write"; f.referrerPolicy = "strict-origin-when-cross-origin"; f.style.height = (x.k === "yt" ? 200 : 152) + "px";
       if (x.k === "yt") f.addEventListener("load", () => { let n = 0; const hi = () => { if (!f.isConnected || JK.st || n++ > 20) return; try { f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "https://www.youtube.com"); } catch (_) {} setTimeout(hi, 500); }; hi(); });
-      f.src = jkSrc(x, JK.at); el.appendChild(f);
-      el.insertAdjacentHTML("beforeend", '<div class="sbx-jk-f"><span class="sbx-jk-t"></span><span class="sbx-jk-r" hidden title="SmallBall Radio comes back when the music stops">📻 muted</span><a href="' + esc(jkUrl(x)) + '" target="_blank" rel="noopener">' + JK_NM[x.k] + " ↗</a></div>"); jkFoot();
+      JK.base = null; JK.dk = false; JK.mt = false; clearInterval(JK.vt); f.src = jkSrc(x, JK.at); el.appendChild(f);
+      el.insertAdjacentHTML("beforeend", '<div class="sbx-jk-f"><span class="sbx-jk-n" role="img" aria-label="DJ Nico" title="DJ Nico calls the songs. Turn him off in ☰ Music."></span><span class="sbx-jk-t"></span><span class="sbx-jk-r" hidden title="SmallBall Radio comes back when the music stops">📻 muted</span><a href="' + esc(jkUrl(x)) + '" target="_blank" rel="noopener">' + JK_NM[x.k] + " ↗</a></div>"); jkFoot();
     } else el.innerHTML = '<div class="sbx-jk-h"><b>🎵 ' + (w < 250 ? "Jukebox" : "GCool’s Jukebox") + "</b>" + (last ? '<button type="button" data-jk="go" title="' + esc("Play " + jkName(last)) + '">▶ Play</button><button type="button" data-jk="open" title="Your music" aria-label="Your music">☰</button>' : '<button type="button" data-jk="open">＋ Add music</button>') + "</div>";
     jkSay();
   }
   // first time on this page: carry on with what was playing on the club before
-  function jkBack() { if (JK.tried) return; JK.tried = true; try { const o = JSON.parse(sessionStorage.getItem("sbx-jk-now")); const x = o && o.x; if (x && Date.now() - o.at < 6e5 && /^(yt|sp)$/.test(x.k) && /^[a-z]+$/.test(x.t) && /^[\w-]{10,80}$/.test(x.id)) { JK.on = x; JK.at = { idx: +o.idx || 0, sec: +o.sec || 0 }; JK.idx = JK.at.idx; JK.sec = JK.at.sec; } } catch (_) {} }
+  function jkBack() { if (JK.tried) return; JK.tried = true; try { const o = JSON.parse(sessionStorage.getItem("sbx-jk-now")); const x = o && o.x; if (x && Date.now() - o.at < 6e5 && /^(yt|sp)$/.test(x.k) && /^[a-z]+$/.test(x.t) && /^[\w-]{10,80}$/.test(x.id)) { JK.on = x; JK.at = { idx: +o.idx || 0, sec: +o.sec || 0 }; JK.idx = JK.at.idx; JK.sec = JK.at.sec; JK.said = String(o.said || ""); JK.dj = +o.dj || 0; } } catch (_) {} }
   function jkOpen() {
-    const ov = sbxModal("🎵 GCool’s Jukebox", '<p class="muted" style="margin:0 0 10px">Workout music for the Deluxe Trainer. Paste a YouTube or Spotify link: a playlist, an album or one song.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input data-jkin type="url" inputmode="url" placeholder="Paste a link" aria-label="YouTube or Spotify link" style="flex:2 1 220px;min-width:0;box-sizing:border-box;border-radius:10px;border:1px solid #334155;background:#13254a;color:#f4ebd9;font-size:15px;padding:9px 10px"><input data-jknm maxlength="40" placeholder="Name it (optional)" aria-label="Name" style="flex:1 1 130px;min-width:0;box-sizing:border-box;border-radius:10px;border:1px solid #334155;background:#13254a;color:#f4ebd9;font-size:15px;padding:9px 10px"><button type="button" class="b go" data-jkadd>▶ Add and play</button></div><div class="msg" role="status"></div><div data-jklist></div><p class="muted" style="margin:12px 0 0">Spotify plays whole songs when you’re logged in to it in this browser, and short previews if not. SmallBall Radio is muted while your music plays. Your links stay on this device.</p><div class="acts"><button type="button" class="b" data-jkhide>Hide the jukebox</button></div>');
+    const ov = sbxModal("🎵 GCool’s Jukebox", '<p class="muted" style="margin:0 0 10px">Workout music for the Deluxe Trainer. Paste a YouTube or Spotify link: a playlist, an album or one song.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input data-jkin type="url" inputmode="url" placeholder="Paste a link" aria-label="YouTube or Spotify link" style="flex:2 1 220px;min-width:0;box-sizing:border-box;border-radius:10px;border:1px solid #334155;background:#13254a;color:#f4ebd9;font-size:15px;padding:9px 10px"><input data-jknm maxlength="40" placeholder="Name it (optional)" aria-label="Name" style="flex:1 1 130px;min-width:0;box-sizing:border-box;border-radius:10px;border:1px solid #334155;background:#13254a;color:#f4ebd9;font-size:15px;padding:9px 10px"><button type="button" class="b go" data-jkadd>▶ Add and play</button></div><div class="msg" role="status"></div><div data-jklist></div><p class="muted" style="margin:12px 0 0">Spotify plays whole songs when you’re logged in to it in this browser, and short previews if not. Your links stay on this device.</p><div class="row" style="align-items:center;margin-top:8px"><span style="flex:1"><b>📻 SmallBall Radio with your music</b><br><span class="muted">YouTube’s music gets quieter while the booth talks. Spotify’s can’t, so the booth talks over it.</span></span><button type="button" class="b" data-jkrad></button></div><div class="row" style="align-items:center"><span style="flex:1"><b>🎧 Nico DJs</b><br><span class="muted">He calls the songs. You hear him when the Radio is on, and read him when it’s off.</span></span><button type="button" class="b" data-jkdj></button></div><div class="acts"><button type="button" class="b" data-jkhide>Hide the jukebox</button></div>');
     const list = ov.querySelector("[data-jklist]"), msg = ov.querySelector(".msg"), inp = ov.querySelector("[data-jkin]"), nm = ov.querySelector("[data-jknm]");
     const draw = () => { const L = jkGet().L; list.innerHTML = L.length ? '<div style="font-weight:800;margin:12px 0 2px">Your music</div>' + L.map((x, i) => '<div class="row" style="align-items:center"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(jkName(x)) + ' <span class="muted">' + JK_NM[x.k] + '</span></span><button type="button" class="b" data-jkgo="' + i + '">▶ Play</button><button type="button" class="b" data-jkdel="' + i + '" aria-label="' + esc("Remove " + jkName(x)) + '">✕</button></div>').join("") : ""; };
     const add = () => { const x = jkParse(inp.value); if (x.err) { msg.textContent = x.err; inp.focus(); return; } const o = jkGet(), was = o.L.find((y) => y.id === x.id); x.n = nm.value.trim().slice(0, 40) || (was && was.n) || ""; o.L = [x, ...o.L.filter((y) => y.id !== x.id)]; if (o.L.length > JK_MAX) { msg.textContent = "That's " + JK_MAX + " saved already. Take one off first."; return; } if (!jkSave(o)) { msg.textContent = "Couldn't save it: this browser's storage is full. Playing it anyway."; jkPlay(x); return; } ov.remove(); jkPlay(x); };
-    draw(); inp.focus(); inp.addEventListener("input", () => { msg.textContent = ""; }); for (const f of [inp, nm]) f.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") add(); else if (e.key === "Escape") ov.remove(); });
+    const sw = () => { const o = jkGet(); for (const [q, v, a, b] of [["[data-jkrad]", o.rad !== 0, "Plays along", "Muted"], ["[data-jkdj]", o.nico !== 0, "On", "Off"]]) { const b0 = ov.querySelector(q); b0.textContent = v ? "✓ " + a : b; b0.setAttribute("aria-pressed", String(v)); } };
+    ov.addEventListener("click", (e) => { const k = e.target.closest("[data-jkrad]") ? "rad" : e.target.closest("[data-jkdj]") ? "nico" : ""; if (!k) return; const o = jkGet(); if (o[k] === 0) delete o[k]; else o[k] = 0; jkSave(o); sw(); if (o.nico === 0) { jkHush(); jkLine(""); } jkFoot(); jkRadio(); });
+    sw(); draw(); inp.focus(); inp.addEventListener("input", () => { msg.textContent = ""; }); for (const f of [inp, nm]) f.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") add(); else if (e.key === "Escape") ov.remove(); });
     ov.addEventListener("click", (e) => { const t = e.target, g = t.closest("[data-jkgo]"), d = t.closest("[data-jkdel]"); if (t.closest("[data-jkadd]")) add(); else if (t.closest("[data-jkhide]")) { ov.remove(); jkStop(); try { localStorage.setItem("sbx-dt-jukebox", "0"); } catch (_) {} dtRails(); toast({ ico: "🎵", title: "Jukebox put away", text: "Bring it back in ⚙️ DT settings → GCool’s Jukebox.", ms: 7000 }); } else if (g) { const x = jkGet().L[+g.dataset.jkgo]; ov.remove(); jkPlay(x); } else if (d) { const o = jkGet(); o.L.splice(+d.dataset.jkdel, 1); jkSave(o); draw(); dtRails(); } });
   }
   const DT_SET_KEYS = ["sbx-dt-links", "sbx-dt-linkbox", "sbx-dt-jukebox", "sbx-dt-fit", "sbx-dt-direct-off", "sbx-dt-restall", "sbx-dt-0rest", "sbx-mx-rest", "sbx-dt-darkelf", "sbx-dt-chime", "sbx-dt-live", "sbx-dt-size", "sbx-dt-pies", "sbx-dt-roomy", "sbx-dt-cagetag", "sbx-dt-welcome", "sbx-dt-heat", "sbx-dt-skin", "sbx-dt-look", "sbx-dt-trails", "sbx-dt-signs", "sbx-dt-stnames", "sbx-dk-hide", "sbx-dt-board", "sbx-dt-icons", "sbx-dt-cages", "sbx-dt-pen"];
