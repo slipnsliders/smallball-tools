@@ -11,7 +11,7 @@ function world() {
   const W = { t: Date.parse("2027-01-05T18:00:00Z"), sheets: {}, props: {}, sent: [], gh: [], mail: [], answer: 204, choices: [], alerts: [] };
   class D extends Date { constructor(...a) { a.length ? super(...a) : super(W.t); } static now() { return W.t; } }
   const sheet = (n) => { const rows = []; return W.sheets[n] = { rows, getName: () => n, setFrozenRows() {}, appendRow: (r) => rows.push(r.map(sheetVal)), getDataRange: () => ({ getValues: () => rows.map((r) => [...r]) }),
-    getRange: (r, c) => ({ setValues: (v) => v.forEach((x, i) => { rows[r - 1 + i] = x.map(sheetVal); }), setValue: (v) => { rows[r - 1][c - 1] = sheetVal(v); }, getValue: () => rows[r - 1][c - 1] }) }; };
+    getLastRow: () => rows.length, getRange: (r, c, h) => ({ clearContent: () => rows.splice(r - 1, h),  setValues: (v) => v.forEach((x, i) => { rows[r - 1 + i] = x.map(sheetVal); }), setValue: (v) => { rows[r - 1][c - 1] = sheetVal(v); }, getValue: () => rows[r - 1][c - 1] }) }; };
   const ss = { getSheetByName: (n) => W.sheets[n] || null, insertSheet: sheet, setSpreadsheetTimeZone() {}, getId: () => "ss" };
   const items = [], mk = () => { const o = { title: "" }, p = new Proxy(o, { get: (_, k) => k === "getTitle" ? () => o.title : (v) => { if (k === "setTitle") o.title = v; if (k === "setChoiceValues" && o.title === "Who are you charging?") { assert.equal(new Set(v).size, v.length, "no repeated choices"); W.choices = v; } return p; } }); items.push(p); return p; };
   const form = new Proxy({}, { get: (_, k) => k === "getId" ? () => "form1" : k === "getPublishedUrl" ? () => "https://forms.test/cup" : k === "getItems" ? () => items : /^add/.test(k) ? mk : () => {} });
@@ -129,6 +129,9 @@ test("rehearsal: nothing leaves the sheet until LIVE is TRUE", () => {
   const W = ladder(); W.props.GITHUB_TOKEN = "k"; W.cfg("DISCORD_WEBHOOK_URL", "https://hook.test/main"); W.charge("B", "C"); W.play("D", "C", 1, 0); assert.equal(W.sent.length + W.gh.length + W.mail.length, 0); assert.ok(W.rows("Posts").every((p) => p.Status === "Preview"));
   W.cfg("LIVE", true); W.play("F", "E", 1, 0); assert.equal(W.sent.length, 3, "only new posts go out, not the rehearsal"); assert.ok(W.sent.every((s) => s.allowed_mentions.parse.join() === "users")); assert.ok(W.gh.length > 0);
   const g = W.gh.length; W.tick(); assert.equal(W.gh.length, g, "no change, no save"); W.answer = 500; W.charge("H", "G"); assert.equal(W.rows("Posts").at(-1).Status, "Waiting"); W.answer = 204; W.tick(); assert.equal(W.rows("Posts").at(-1).Status, "Sent"); W.charge("A", "B"); assert.equal(W.mail.length, 1);
+});
+test("clearing the rehearsal empties the ladder, and refuses once it is real", () => {
+  const W = ladder(); W.cfg("LIVE", "TRUE"); assert.throws(() => W.G.clear_(), /real ladder/); assert.equal(W.rows("Players").length, 8); W.cfg("LIVE", "FALSE"); W.G.clear_(); assert.equal(W.rows("Players").length + W.rows("Posts").length, 0); assert.equal(W.props.STATE, undefined); assert.equal(W.board().phase, "signup"); assert.equal(W.choices.length, 1); assert.equal(W.join("A", 1000), "");
 });
 test("the board is public: no emails, owner names or IDs, and it can never save over the Hill's", () => {
   const W = ladder(); W.join("Jane Doe", 1500, { [W.G.K.Q.DISCORD_ID]: "123456789012345678" }); for (const [x, y] of [["Ann Lee", "Ann"], ["José García López", "José"], ["The Sweeper", "The Sweeper"], ["Big Al Lee", "Big Al"], ["slip_n", "slip_n"], ["a@b.co", "Someone"]]) assert.equal(W.G.shown_({ Discord: x }), y); const s = JSON.stringify(W.board()); assert.doesNotMatch(s, /@|owner"|FC owner|123456789012345678|Doe"/);

@@ -30,7 +30,7 @@ Every number is on the sheet's Config tab.
 1. Make a **new** Google Sheet (never the Hill's), Extensions → Apps Script, paste in `KeepTheCup.gs`, save, reload the sheet.
 2. 🏆 Keep the Cup → **Set up the tabs and form**. Send a few test forms; the Posts tab shows what Discord would have got.
 3. Put the soccer channel's webhook in Config and connect the website board.
-4. Clear the test rows from Players, Charges, Results, Reigns, Points and Posts, then set `LIVE` to TRUE. From here posts are real.
+4. 🏆 menu → **Clear the rehearsal**, then set `LIVE` to TRUE. From here posts are real.
 5. Sign-ups, then **Do the blind draw**.
 6. On the site: take the `noindex` line out of `docs/cup/index.html`, add the page to `docs/assets/menus.json`, add a line to
    `RELEASE_NOTES.md`, and add the `Keep the Cup board update` commits to the data-commit list in `CLAUDE.md`.

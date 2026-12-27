@@ -649,6 +649,7 @@ function onOpen() {
     .addItem('Take the selected club off the ladder', 'adminRemove')
     .addItem('Give the Cup to the selected club', 'adminGive')
     .addItem('Check everything now', 'adminCheck')
+    .addItem('Clear the rehearsal', 'adminClear')
     .addToUi();
 }
 function ui_(fn) {
@@ -688,6 +689,21 @@ function adminVoid() {
 }
 function adminRemove() { ui_(function (ui) { const e = selected_('Players', 'Email'); if (sure_(ui, 'Take this club off the ladder? Their open match is called off and everyone below moves up.')) run_(function (w) { remove_(w, e); }); }); }
 function adminGive() { ui_(function (ui) { const e = selected_('Players', 'Email'); if (sure_(ui, 'Give the Cup to this club?')) run_(function (w) { give_(w, e); }); }); }
+function adminClear() { ui_(function (ui) { if (sure_(ui, 'Erase every sign-up, charge, result and post from the rehearsal?')) return clear_(); }); }
+function clear_() {   // before opening: the test clubs go, and so does everything the ladder remembers about them
+  const lock = LockService.getScriptLock();
+  lock.waitLock(150000);
+  try {
+    if (config_().live) fail_('LIVE is TRUE, so this is the real ladder. Nothing was erased.');
+    ['Players', 'Charges', 'Results', 'Reigns', 'Points', 'Posts'].forEach(function (n) {
+      const sh = SpreadsheetApp.getActive().getSheetByName(n), last = sh.getLastRow();
+      if (last > 1) sh.getRange(2, 1, last - 1, TABS[n].length).clearContent();
+    });
+    ['STATE', 'BOARD_HASH'].forEach(function (k) { props_().deleteProperty(k); });
+    after_();
+    return 'Cleared. The hat is empty.';
+  } finally { lock.releaseLock(); }
+}
 function remove_(w, email) {
   const p = me_(w, email), c = openFor_(w, p), had = holder_(w) === p;
   if (c) void_(w, c, name_(p) + ' left the ladder');
