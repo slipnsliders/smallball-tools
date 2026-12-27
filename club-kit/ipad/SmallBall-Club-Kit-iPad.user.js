@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.412.0
+// @version      1.412.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @exclude      https://play.smallball.com/soccer*
@@ -505,7 +505,7 @@ const SBX_TABLET = true;
     if (!L) return { getItem: () => null, setItem() { throw new Error("no page storage"); }, removeItem() {}, key: () => null, length: 0, kept: () => 0, room: () => false };
     const SPARE = "sbx-spare", TAB = "sbx-keep", BIG = /^sbx-skins$/, kept = new Map();
     const isFull = (e) => !!e && (e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED" || e.code === 22);
-    const tab = () => { try { const o = {}; kept.forEach((x, k) => { if (x.v.length + (x.was || "").length < 40000) o[k] = x; }); if (Object.keys(o).length) sessionStorage.setItem(TAB, JSON.stringify(o)); else sessionStorage.removeItem(TAB); } catch (_) {} };
+    const tab = () => { try { const o = {}; kept.forEach((x, k) => { if (x.v.length + (x.was || "").length < 40000) o[k] = x; }); if (Object.keys(o).length) sessionStorage.setItem(TAB, JSON.stringify(o)); else sessionStorage.removeItem(TAB); } catch (_) {} try { document.dispatchEvent(new Event(TAB)); } catch (_) {} };   // the event tells the scripts inside the page (trainer-bridge.js…), which read the same list
     const db = (fn) => { Promise.resolve().then(() => svTx("readwrite", fn)).catch(() => {}); };   // svTx is made further down: never call it at once
     const drop = (k) => { if (!kept.delete(k)) return; tab(); db((s) => { s.delete("o:" + k); }); };
     const peek = (k) => { const x = kept.get(k); if (!x) return null; if (L.getItem(k) === x.was) return x; drop(k); return null; };
@@ -533,10 +533,11 @@ const SBX_TABLET = true;
       }
     }
     try { const o = JSON.parse(sessionStorage.getItem(TAB) || "{}") || {}; for (const k of Object.keys(o)) if (o[k] && typeof o[k].v === "string") kept.set(k, o[k]); } catch (_) {}
+    try { document.addEventListener("sbx-unkeep", (e) => { drop(String(e.detail)); }); } catch (_) {}   // a script inside the page saved something newer
     if (window.top === window) setTimeout(async () => {
       try {
         const K = await svTx("readonly", (s) => s.getAllKeys()) || [], V = await svTx("readonly", (s) => s.getAll()) || [];
-        K.forEach((q, i) => { q = String(q); if (!q.startsWith("o:") || !V[i] || kept.has(q.slice(2))) return; kept.set(q.slice(2), V[i]); peek(q.slice(2)); });
+        K.forEach((q, i) => { q = String(q); if (!q.startsWith("o:") || !V[i] || kept.has(q.slice(2))) return; kept.set(q.slice(2), V[i]); peek(q.slice(2)); }); if (kept.size) tab();
       } catch (_) {}
       roomSoon(0);
     }, 1200);
@@ -551,7 +552,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.412.0";   // filled in by the build
+  const KIT_VERSION = "1.412.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4713,6 +4714,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.412.1", d: "Dec 26", k: "fix", items: ["☄️ <b>Deluxe Trainer switches do what they say.</b> When SmallBall's part of your browser's storage is full, a switch showed its new setting but the field kept the old one. Ball trails: cages now moves the trails to the cages, off turns them off, and Bullpen, station names, scoreboards and the other trainer switches work too."] },
     { v: "1.412.0", d: "Dec 26", k: "small", mob: [], items: ["🔲 <b>Fit to screen for the Deluxe Trainer.</b> A new button at the top zooms the trainer so the whole field and both sides fit your window, on any computer screen. It stays on until you press it again, and your own zoom comes back when you leave. On a small laptop the words get smaller too.", "↔️ The trainer's top buttons sit in the middle, even with a long club name."] },
     { v: "1.411.1", d: "Dec 26", k: "fix", items: ["☀️ <b>The Deluxe Trainer field stays in daylight.</b> It no longer turns to sunset or night by your clock, and the Day, sunset, night setting is gone. Your field colors and logo stay as they were."] },
     { v: "1.411.0", d: "Dec 26", k: "small", items: ["🎬 <b>A new SBSN film: Twelve Minutes.</b> Who sank the HMS Dauntless? The kit tells you about it once, full screen, with a button to watch it on YouTube. It waits until you're out of a game or the trainer.", "😤 Yes, Grumpy Mode sees it too. Once. Then the kit goes back to leaving you alone."] },
@@ -31274,8 +31276,12 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
 // (presets, sliders, rules, 🔒 locks). It only fills in SmallBall's own lineup form: nothing is saved until you
 // press Save yourself. Your settings are kept per club in this browser. Turn it off in the Club Kit's ⚙ under Features.
 (() => {
-  // When SmallBall's page storage is full, a save uses the spare room kit.js holds back ("sbx-spare"); kit.js makes it again.
-  const localStorage = (() => { let L = null; try { L = window.localStorage; } catch (_) {} return { getItem: (k) => L.getItem(k), removeItem: (k) => L.removeItem(k), setItem(k, v) { try { L.setItem(k, v); } catch (e) { if (!L.getItem("sbx-spare")) throw e; L.removeItem("sbx-spare"); L.setItem(k, v); } } }; })();
+  // When SmallBall's page storage is full, a save uses the spare room kit.js holds back ("sbx-spare"); kit.js makes it again. What
+  // didn't fit at all kit.js keeps in this tab (sessionStorage "sbx-keep"), and a read looks there too: without that a switch
+  // showed its new setting while the field went on with the old one. "sbx-keep" (event) = that list changed, "sbx-unkeep" = a newer save here.
+  const localStorage = (() => { let L = null, K = null; try { L = window.localStorage; } catch (_) {} document.addEventListener("sbx-keep", () => { K = null; });
+    const held = (k) => { if (!K) { try { K = JSON.parse(sessionStorage.getItem("sbx-keep") || "{}") || {}; } catch (_) { K = {}; } } return Object.prototype.hasOwnProperty.call(K, k) ? K[k] : null; }, gone = (k) => { if (held(k)) document.dispatchEvent(new CustomEvent("sbx-unkeep", { detail: k })); };
+    return { getItem(k) { const v = L.getItem(k), x = held(k); return x && x.was === v ? x.v : v; }, removeItem(k) { L.removeItem(k); gone(k); }, setItem(k, v) { try { L.setItem(k, v); } catch (e) { if (!L.getItem("sbx-spare")) throw e; L.removeItem("sbx-spare"); L.setItem(k, v); } gone(k); } }; })();
   // 🧩 Also runs inside the Deluxe Trainer's Lineup pop-up (a frame of the club page with ?sbxlu=1); off in any other frame.
   const LUF = window.top !== window && /[?&]sbxlu=1/.test(location.search);
   if (window.top !== window && !LUF) return;
@@ -31998,7 +32004,9 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
 // Replaces the lineup card walk-through (Club Kit 1.376.0 to 1.385.0); clubs set with it are carried over, and its own settings stay
 // in sbx-lcard, unused. builder.js draws panel() inside itself and calls set() after every save the owner makes.
 (() => {
-  const localStorage = (() => { let L = null; try { L = window.localStorage; } catch (_) {} return { getItem: (k) => L.getItem(k), removeItem: (k) => L.removeItem(k), setItem(k, v) { try { L.setItem(k, v); } catch (e) { if (!L.getItem("sbx-spare")) throw e; L.removeItem("sbx-spare"); L.setItem(k, v); } } }; })();
+  const localStorage = (() => { let L = null, K = null; try { L = window.localStorage; } catch (_) {} document.addEventListener("sbx-keep", () => { K = null; });
+    const held = (k) => { if (!K) { try { K = JSON.parse(sessionStorage.getItem("sbx-keep") || "{}") || {}; } catch (_) { K = {}; } } return Object.prototype.hasOwnProperty.call(K, k) ? K[k] : null; }, gone = (k) => { if (held(k)) document.dispatchEvent(new CustomEvent("sbx-unkeep", { detail: k })); };
+    return { getItem(k) { const v = L.getItem(k), x = held(k); return x && x.was === v ? x.v : v; }, removeItem(k) { L.removeItem(k); gone(k); }, setItem(k, v) { try { L.setItem(k, v); } catch (e) { if (!L.getItem("sbx-spare")) throw e; L.removeItem("sbx-spare"); L.setItem(k, v); } gone(k); } }; })();
   if (window.top !== window || window.__sbxLA) return;
   try { if (JSON.parse(localStorage.getItem("sbx-features") || "{}").builder === false) return; } catch (_) {}
   const KEY = "sbx-lall", UKEY = "sbx-lall-undo", OLD = "sbx-lcard", POS = ["1B", "2B", "SS", "3B", "LF", "CF", "RF", "P", "C"];
@@ -32145,8 +32153,12 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
 // or select him. It only acts when you press a kit button; it never plays, trains or saves anything by itself.
 // The one switch that changes the drill itself is 🚫 Don't Chase Balls (below), and only when you turn it on.
 (() => {
-  // When SmallBall's page storage is full, a save uses the spare room kit.js holds back ("sbx-spare"); kit.js makes it again.
-  const localStorage = (() => { let L = null; try { L = window.localStorage; } catch (_) {} return { getItem: (k) => L.getItem(k), removeItem: (k) => L.removeItem(k), setItem(k, v) { try { L.setItem(k, v); } catch (e) { if (!L.getItem("sbx-spare")) throw e; L.removeItem("sbx-spare"); L.setItem(k, v); } } }; })();
+  // When SmallBall's page storage is full, a save uses the spare room kit.js holds back ("sbx-spare"); kit.js makes it again. What
+  // didn't fit at all kit.js keeps in this tab (sessionStorage "sbx-keep"), and a read looks there too: without that a switch
+  // showed its new setting while the field went on with the old one. "sbx-keep" (event) = that list changed, "sbx-unkeep" = a newer save here.
+  const localStorage = (() => { let L = null, K = null; try { L = window.localStorage; } catch (_) {} document.addEventListener("sbx-keep", () => { K = null; });
+    const held = (k) => { if (!K) { try { K = JSON.parse(sessionStorage.getItem("sbx-keep") || "{}") || {}; } catch (_) { K = {}; } } return Object.prototype.hasOwnProperty.call(K, k) ? K[k] : null; }, gone = (k) => { if (held(k)) document.dispatchEvent(new CustomEvent("sbx-unkeep", { detail: k })); };
+    return { getItem(k) { const v = L.getItem(k), x = held(k); return x && x.was === v ? x.v : v; }, removeItem(k) { L.removeItem(k); gone(k); }, setItem(k, v) { try { L.setItem(k, v); } catch (e) { if (!L.getItem("sbx-spare")) throw e; L.removeItem("sbx-spare"); L.setItem(k, v); } gone(k); } }; })();
   const key = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
   const REST = { x: 160, y: 60 };   // inside SmallBall's rest area (foul ground past first base)
   function findMan(f, d) {
@@ -35452,8 +35464,12 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
 // its click on to a twin, and the pressed look is kept in step across rows. The kit's wings copy the visible row.
 // Nothing is sent anywhere and no game or player is touched.
 (() => {
-  // When SmallBall's page storage is full, a save uses the spare room kit.js holds back ("sbx-spare"); kit.js makes it again.
-  const localStorage = (() => { let L = null; try { L = window.localStorage; } catch (_) {} return { getItem: (k) => L.getItem(k), removeItem: (k) => L.removeItem(k), setItem(k, v) { try { L.setItem(k, v); } catch (e) { if (!L.getItem("sbx-spare")) throw e; L.removeItem("sbx-spare"); L.setItem(k, v); } } }; })();
+  // When SmallBall's page storage is full, a save uses the spare room kit.js holds back ("sbx-spare"); kit.js makes it again. What
+  // didn't fit at all kit.js keeps in this tab (sessionStorage "sbx-keep"), and a read looks there too: without that a switch
+  // showed its new setting while the field went on with the old one. "sbx-keep" (event) = that list changed, "sbx-unkeep" = a newer save here.
+  const localStorage = (() => { let L = null, K = null; try { L = window.localStorage; } catch (_) {} document.addEventListener("sbx-keep", () => { K = null; });
+    const held = (k) => { if (!K) { try { K = JSON.parse(sessionStorage.getItem("sbx-keep") || "{}") || {}; } catch (_) { K = {}; } } return Object.prototype.hasOwnProperty.call(K, k) ? K[k] : null; }, gone = (k) => { if (held(k)) document.dispatchEvent(new CustomEvent("sbx-unkeep", { detail: k })); };
+    return { getItem(k) { const v = L.getItem(k), x = held(k); return x && x.was === v ? x.v : v; }, removeItem(k) { L.removeItem(k); gone(k); }, setItem(k, v) { try { L.setItem(k, v); } catch (e) { if (!L.getItem("sbx-spare")) throw e; L.removeItem("sbx-spare"); L.setItem(k, v); } gone(k); } }; })();
   try {
     if (localStorage.getItem("sbx-wspd") === "0") return;
     if (sessionStorage.getItem("sbx-onair-tab") === "1") { const oa = JSON.parse(localStorage.getItem("sbx-onair-v1") || "null"); if (oa && oa.on) return; }
@@ -35880,8 +35896,12 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
 // Double, Picked off…). Only with Easy on for now; ⚙ switch "ezchips" (localStorage sbx-ezchips). After a game the kit asks 👍 👎 once.
 // Never on 📺 On Air, in a frame (Community Channel, corner box, clip recorder) or in the recap studio.
 (() => {
-  // When SmallBall's page storage is full, a save uses the spare room kit.js holds back ("sbx-spare"); kit.js makes it again.
-  const localStorage = (() => { let L = null; try { L = window.localStorage; } catch (_) {} return { getItem: (k) => L.getItem(k), removeItem: (k) => L.removeItem(k), setItem(k, v) { try { L.setItem(k, v); } catch (e) { if (!L.getItem("sbx-spare")) throw e; L.removeItem("sbx-spare"); L.setItem(k, v); } } }; })();
+  // When SmallBall's page storage is full, a save uses the spare room kit.js holds back ("sbx-spare"); kit.js makes it again. What
+  // didn't fit at all kit.js keeps in this tab (sessionStorage "sbx-keep"), and a read looks there too: without that a switch
+  // showed its new setting while the field went on with the old one. "sbx-keep" (event) = that list changed, "sbx-unkeep" = a newer save here.
+  const localStorage = (() => { let L = null, K = null; try { L = window.localStorage; } catch (_) {} document.addEventListener("sbx-keep", () => { K = null; });
+    const held = (k) => { if (!K) { try { K = JSON.parse(sessionStorage.getItem("sbx-keep") || "{}") || {}; } catch (_) { K = {}; } } return Object.prototype.hasOwnProperty.call(K, k) ? K[k] : null; }, gone = (k) => { if (held(k)) document.dispatchEvent(new CustomEvent("sbx-unkeep", { detail: k })); };
+    return { getItem(k) { const v = L.getItem(k), x = held(k); return x && x.was === v ? x.v : v; }, removeItem(k) { L.removeItem(k); gone(k); }, setItem(k, v) { try { L.setItem(k, v); } catch (e) { if (!L.getItem("sbx-spare")) throw e; L.removeItem("sbx-spare"); L.setItem(k, v); } gone(k); } }; })();
   if (window.top !== window || window.__sbxEasy) return; window.__sbxEasy = 1;
   const Q = new URLSearchParams(location.search), GID = (/^\d+$/.exec(Q.get("watch") || "") || [])[0];
   if (!GID || ["embed", "stream", "sbxrecap", "sbxrecapf", "sbxrecapq", "sbxrecapv"].some((k) => Q.has(k))) return;

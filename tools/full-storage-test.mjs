@@ -47,6 +47,16 @@ await p.evaluate(() => { window.localStorage.setItem("site-stuff", "x"); window.
 await p.evaluate(() => { window.localStorage.clear(); }); await fill(); await p.evaluate(() => G.setItem("sbx-c", "keepme")); await p.waitForTimeout(300); r = await p.evaluate(() => { const L = []; for (let i = 0; i < G.length; i++) L.push(G.key(i)); return L; }); ok(r.includes("sbx-c") && !r.includes(null), "a kept value is in the list of keys (autosave sees it)", r);
 await p.evaluate(() => window.localStorage.setItem("site-stuff", "x")); await p.reload(); await start(); await p.waitForTimeout(1800);
 r = await p.evaluate(async () => [window.localStorage.getItem("sbx-c"), G.kept(), (await DBK()).map(String), sessionStorage.getItem("sbx-keep")]); ok(r[0] === "keepme" && !r[1] && !r[2].some((k) => k.startsWith("o:")) && !r[3], "room again: it goes back to its place and the extra copies are cleared", r);
+
+// ── the scripts inside the page (trainer-bridge.js) see what didn't fit, so a switch works the field and not only its label
+const bsrc = phone ? code : fs.readFileSync(path.join(kit, "trainer-bridge.js"), "utf8"), bm = /  const localStorage = \(\(\) => \{ let L = null, K = null;[\s\S]*?\n    return \{ getItem\(k\)[^\n]*\}\)\(\);/.exec(bsrc);
+ok(bm, "the page scripts' guard is there"); const page = "(() => {" + (bm ? bm[0] : "") + " window.B = localStorage; })();";
+await p.evaluate(page); await p.evaluate(() => { window.localStorage.clear(); window.localStorage.setItem("sbx-dt-pen", "cage"); }); await fill();
+r = await p.evaluate(() => { const a = B.getItem("sbx-dt-trails"); G.setItem("sbx-dt-trails", "cages"); const b = B.getItem("sbx-dt-trails"); G.setItem("sbx-dt-trails", "off"); return [a, b, B.getItem("sbx-dt-trails"), window.localStorage.getItem("sbx-dt-trails"), B.getItem("sbx-dt-pen")]; });
+ok(r[0] === null && r[1] === "cages" && r[2] === "off" && r[3] === null && r[4] === "cage", "full: a switch that didn't fit is seen inside the page at once", r);
+await p.waitForTimeout(300); const p2 = p; p = await ctx.newPage(); await p.goto("https://lab.test/"); await p.evaluate(page); await start(); await p.waitForTimeout(1700); ok(await p.evaluate(() => B.getItem("sbx-dt-trails")) === "off", "…and in a new tab"); await p.close(); p = p2;
+r = await p.evaluate(() => { G.setItem("sbx-dt-pen", "catcher"); const a = [G.getItem("sbx-dt-pen"), B.getItem("sbx-dt-pen")]; B.setItem("sbx-dt-pen", "cage"); return [...a, G.getItem("sbx-dt-pen"), B.getItem("sbx-dt-pen")]; }); ok(r.join() === "catcher,catcher,cage,cage", "…and a newer save inside the page wins on both sides", r);
+r = await p.evaluate(() => { B.removeItem("sbx-dt-trails"); return [G.getItem("sbx-dt-trails"), B.getItem("sbx-dt-trails")]; }); ok(r[0] === null && r[1] === null, "…a removal too", r);
 await p.close();
 
 // ── the whole kit on a full page
