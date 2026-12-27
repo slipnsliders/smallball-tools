@@ -4,9 +4,9 @@
 //   world  🌍 Around the World (Benton, Dec 26, 2026: "special SmallBall cards for beating each country and to go with the race around
 //          the world", "You can get a non shiny bland visitor card for visiting"): lv v = played there, no win yet · w = beat a club from
 //          there (stamped) · g = gold stamp · j = a journey card (j: its key, st: countries on the suitcase)
-//   story, take, film, king  🏅 Moment cards: moments-view.mjs
+//   story, take, film, movie, king  🏅 Moment cards: moments-view.mjs
 import { esc } from "./esc.mjs?v=1";
-import { MOMENTS, front, back } from "./moments-view.mjs?v=1";
+import { MOMENTS, front, back } from "./moments-view.mjs?v=2";
 const at = (f) => new URL(f, import.meta.url).href, S = "../../realstats/img/s/";
 const day = (d) => (d ? new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) : "");
 const zh = (s) => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h); };

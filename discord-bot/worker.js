@@ -2081,6 +2081,7 @@ const EARN = {
   story: { on: true, due: storyDue },   // 📖 the club's approved story (storyRoute)
   take: { on: true, due: takeDue },   // 🔥 a Hot Take read on the air (hotTakesRoute)
   film: { on: true, due: filmDue },   // 🎬 a Long Story Small film, for its card word
+  movie: { on: false, due: movieDue },   // 🎟 Movie Night: a film watched to the end in the Deluxe Trainer. OFF until Benton says go
   king: { on: true, due: kingDue },   // 👑 every time a club took the Hill (docs/cards/kings.json, scripts/king-cards.mjs)
 };
 const EARN_MAX = 400;   // new or changed cards in one go
@@ -2152,6 +2153,16 @@ async function filmWord(env, req, { B, b, now, save, out }) {   // POST /cards {
     if ((B.films || {})[f]) return out({ ok: true, film: f, had: 1 }); B.films = Object.assign({}, B.films, { [f]: now }); await save(); return out({ ok: true, film: f });
   }
   return out({ ok: false, error: 'That isn\'t a card word. It\'s on the screen right after a Long Story Small film on SBSN.' });
+}
+// 🎟 Movie Night (Benton, Dec 27, 2026: "I like it"): the Club Kit counts the seconds of a film that really played in the trainer, and its end
+// card links to cards/passport/#movie=<film>, which sends POST /cards { do: 'movie', f }. The bot can't see the watching, so this one is on trust:
+// no limited number, one per film per collector.
+async function movieDue({ B }) { return Object.keys(B.movies || {}).map((f) => ({ id: 'movie:' + f, n: 'Movie Night', f })); }
+async function movieNight(env, req, { B, b, now, save, out }) {
+  const f = String(b.f || ''); if (!EARN.movie.on || !Object.hasOwn(FILM_WORDS, f)) return out({ ok: false, error: 'There\'s no Movie Night card for that yet.' });
+  if ((B.movies || {})[f]) return out({ ok: true, film: f, had: 1 });
+  if (!(await clanLimit(env, req, 'movie', 20))) return out({ ok: false, error: 'That\'s a lot of tries. Try again in an hour.' });
+  B.movies = Object.assign({}, B.movies, { [f]: now }); await save(); return out({ ok: true, film: f });
 }
 // 🌍 Around the World cards (Benton, Dec 26, 2026: "special SmallBall cards for beating each country and to go with the race around the
 // world", "Need to win for stamp. You can get a non shiny bland visitor card for visiting"). One card per country per collector, all their
@@ -2470,6 +2481,7 @@ async function cardsRoute1(req, env, ctx, hold) {
   if (/^(weekly|play)$/.test(String(b.do))) return wkPack(env, { kv, id, B, b, now, mine, take, mint, save, reg, out, view });   // 🗓 the weekly pack and the play pack
   if (String(b.do) === 'earned') return cardsEarned(env, { kv, id, B, b, now, mine, save, out });   // 🏅 cards you earn, never in packs
   if (String(b.do) === 'filmword') return filmWord(env, req, { B, b, now, save, out });
+  if (String(b.do) === 'movie') return movieNight(env, req, { B, b, now, save, out });
   if (/^fb(claim|rip)$/.test(String(b.do))) return fbPack(env, { kv, id, B, b, now, mine, take, mint, save, reg, out, view });   // 📝 feedback mini packs
   if (String(b.do) === 'drama') {   // 🎭 Drama Gift (Benton, Dec 24: "Find a dramatic game from each owner and gift them a few drama cards?" → "Yes")
     // Your 3 wildest games across your clubs (docs/cards/drama.json, the Hill/Real Stats Drama score), wins first, a wrapped gift on
