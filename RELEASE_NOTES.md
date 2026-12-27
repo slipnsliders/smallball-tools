@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.420.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.420.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.420.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.420.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.421.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.421.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.421.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.421.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.62 |
@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎓 **SmallBall College League page** (smallball.club/scl/): this week's college matchups and who starts each game, every school in the league, and which ones are still open, with a button to pick yours on SCL's site. Choose your school to see just its games. Scores stay hidden until you tap. It's in the Play menu under Leagues.
 - 💤 **ZZZ mode on the Hill and the Farm, starting with Season 2** (Hold the Hill 4.78, Benton, Dec 27): a club that goes 5 days without playing a charge of its own drops one spot a day until it does. A heads-up posts the day before, sleeping clubs show 💤 on the leaderboard, and the Ace and Farm Dog are exempt.
 - 💤 **Sleeping clubs on the Farm Hill** (Hold the Hill 4.76): an inactive Farm club can lose its spot and show as 💤 under the ladder. It comes back at #3 as soon as its owner charges a Farm club with it.
 - 🧵 **New on the Unofficial Timeline: “Is this game dead?”** (smallball.club/lore/is-this-game-dead/): the forum thread from the years SmallBall was away, 24 posts from 2021 to 2023, and who came back. Five new moments fill in 2021, 2022 and 2023.
@@ -48,6 +49,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎛 **Control room** (Slip's own page, admin key): one sorted to-do list of prizes to send, decisions and people waiting, trends and a panel per system, with the payout manager and other admin pages opening inside it.
 - 🔔 **SB Alerts shows your day at a glance**: Due Up lists the next games in each group with the time left and ▶ Play, no tap needed. The red numbers now count games to start now, and add up to Due Up. On iPhone, the top no longer hides under the clock and the gap under Open SmallBall is closed.
 - 📲 **Lockout League and CFB Playoff alerts on your phone** (Tournament Central 4.57): tick 📲 beside each one in SB Alerts → 🔔 Alerts. The league sends the day's games at 10 AM Eastern, a last call when your club hasn't played, finals and series results. The CFB Playoff sends one when your game's window opens. Email, phone or both.
+
+## December 27, 2026 (Club Kit 1.421.0: College League schedule)
+- 🎓 **SmallBall College League games in the Club Kit**: clubs in the College League see who they play, when the window is open and who starts, on My SBTC, the Tournaments page and the Leagues tab, with a ▶ Play in Due Up when it's their turn. Results stay behind a tap. The schedule comes from the College League's own public feed.
 
 ## December 27, 2026 (Club Kit 1.420.0: Radio and your music together, with DJ Nico)
 - 🎧 **SmallBall Radio plays along with GCool’s Jukebox** (computers) instead of being muted. YouTube’s music gets quieter while the booth talks and comes back up after. **DJ Nico** (Nico Barrientos) calls each new song: out loud when the Radio is on, in words when it’s off, and never over the booth. Spotify’s volume can’t be turned for you, so there the booth talks over the music. ☰ Music has a switch for each: Radio plays along or muted, Nico on or off.
