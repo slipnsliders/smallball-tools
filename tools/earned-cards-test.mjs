@@ -16,7 +16,7 @@ globalThis.fetch = async (u, o) => {
   try { return new Response(fs.readFileSync("docs/" + m[1])); } catch { return new Response("", { status: 404 }); }
 };
 const src = fs.readFileSync("discord-bot/worker.js", "utf8"), tmp = fs.mkdtempSync("/tmp/earn-"); fs.cpSync("discord-bot", tmp, { recursive: true }); fs.writeFileSync(tmp + "/package.json", '{"type":"module"}');
-const live = /world: \{ on: true/.test(src); fs.writeFileSync(tmp + "/worker.js", src.replace("world: { on: false", "world: { on: true").replace(/dauntless: '[0-9a-f]{64}'/, "dauntless: '" + createHash("sha256").update("film:dauntless:TESTWORD").digest("hex") + "'"));   // tested switched on, whatever the file says
+const live = /world: \{ on: true/.test(src); fs.writeFileSync(tmp + "/worker.js", src.replace("world: { on: false", "world: { on: true").replace("movie: { on: false", "movie: { on: true").replace(/dauntless: '[0-9a-f]{64}'/, "dauntless: '" + createHash("sha256").update("film:dauntless:TESTWORD").digest("hex") + "'"));   // tested switched on, whatever the file says
 const { default: W, CardStore } = await import(tmp + "/worker.js"), { fakeBox } = await import("./card-box-fake.mjs");
 const kvs = {}, KV = { get: async (k) => kvs[k] ?? null, put: async (k, v) => { kvs[k] = v; }, delete: async (k) => { delete kvs[k]; }, list: async ({ prefix }) => ({ keys: Object.keys(kvs).filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }) };
 const env = { CLANS: KV, TOURNEY_URL: "https://tc.test/", SHARED_SECRET: "s" }; env.CARDBOX = fakeBox(CardStore, env, kvs).ns;
@@ -53,6 +53,8 @@ console.log("Country cards are switched " + (live ? "ON" : "OFF") + " in worker.
   const w = await go("m-8897", { do: "filmword", word: "wrong" }); ok(!w.ok && /card word/.test(w.error), "a wrong card word gets nothing", w);
   ok(/^[0-9a-f]{64}$/.test(/dauntless: '([^']+)'/.exec(src)[1]), "the real card word isn't in the file, only a scrambled copy");
   const x = await go("m-8897", { do: "filmword", word: " test-word " }), y = await go("m-8897", { take: 1, yes: 1 }), z = await go("m-8897", { do: "filmword", word: "TESTWORD" }); ok(x.film === "dauntless" && y.earn["film:dauntless"] && y.earn["film:dauntless"].no === 1 && z.had === 1, "the right one gives the film's card, once", [x, y.earn, z]);
+  const no = await go("m-8897", { do: "movie", f: "constructor" }), m1 = await go("m-8897", { do: "movie", f: "dauntless" }), m2 = await go("m-8897", { take: 1 }), m3 = await go("m-8897", { do: "movie", f: "dauntless" }), M = m2.earn["movie:dauntless"];
+  ok(!no.ok && m1.ok && M && M.n === "Movie Night" && M.no === 1 && m3.had === 1 && !(await go("m-8897")).due.length, "Movie Night: one card per film, and no card for a film that isn't there", [no, m1, m2.got, m3]);
   put(undefined); kvs.hottakes = "[]"; }
 for (const [id] of Object.entries(names)) if (!fs.existsSync(`docs/cards/img/world/${id}.webp`)) ok(false, "no picture for " + id);
 if (!process.argv.includes("--bot")) {
@@ -70,6 +72,10 @@ if (!process.argv.includes("--bot")) {
     await pg.click(".pp-grid .cd"); await pg.waitForSelector("dialog[open] .cc"); await pg.click("dialog[open] [data-flip]"); await pg.waitForSelector("dialog[open] .cb"); await pg.waitForTimeout(500); if (shots) await pg.screenshot({ path: `${shots}/passport-${nm}-back.png` });
     await pg.keyboard.press("Escape"); ok(await pg.locator("dialog[open]").count() === 0, nm + ": a card opens, turns over and closes");
     await pg.click('[data-f="v"]'); await pg.waitForTimeout(300); if (nm === "phone") ok(await pg.locator(".pp-grid .cd").count() === 2, "phone: Visited shows the 2 visitor cards"); if (shots) await pg.screenshot({ path: `${shots}/passport-${nm}-visited.png`, fullPage: true });
+    // 🍿 the trainer's "Get my card" link, signed out first
+    await pg.evaluate(() => localStorage.setItem("sbx-alerts-me", "null")); await pg.goto("about:blank"); await pg.goto(base + "#movie=dauntless"); await pg.waitForSelector("#sign"); ok(/Movie Night card is ready/.test(await pg.textContent("#main")), nm + ": signed out, the link says a Movie Night card is waiting"); if (shots) await pg.screenshot({ path: `${shots}/movie-${nm}-out.png` });
+    await pg.evaluate((k) => localStorage.setItem("sbx-alerts-me", JSON.stringify({ e: "x", k })), key); await pg.reload(); await pg.waitForSelector("[data-take]"); await pg.click("[data-take]"); await pg.waitForSelector("button .mo-movie"); await pg.waitForTimeout(900); ok(await pg.locator("button .mo-movie").count() === 1 && !(await pg.evaluate(() => location.hash)), nm + ": signed in, the card lands in the album"); if (shots) await pg.screenshot({ path: `${shots}/movie-${nm}.png` });
+    await pg.goto("about:blank"); await pg.goto(base + "#movie=dauntless"); await pg.waitForSelector("button .mo-movie"); ok(/already yours/.test(await pg.textContent("#main")), nm + ": the same link again says it's already yours");
     ok(!errs.length, nm + ": no page errors", errs); await pg.close();
   }
   await br.close(); srv.close();

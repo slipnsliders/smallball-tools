@@ -1,9 +1,9 @@
 // 🏅 Moment cards: earned Collector Cards for things people do around the Club Kit and SBSN (Benton, Dec 26: "Every new feature …
 // should be thought of how it can make more cards"; "Yeah all those. Story card should update if they update").
-//   story = 📖 Our story · take = 🔥 a Hot Take that aired · film = 🎬 a Long Story Small film · king = 👑 taking the Hill
+//   story = 📖 Our story · take = 🔥 a Hot Take that aired · film = 🎬 a Long Story Small film · movie = 🎟 a film watched in the trainer · king = 👑 taking the Hill
 // front(m) and back(m) return a card's HTML, same 280×402 size as every other card. Styles: earned-view.css (mo-).
 // Awarded by EARN in discord-bot/worker.js.
-import { FILMS } from "./films.mjs";
+import { FILMS } from "./films.mjs?v=2";
 const HERE = import.meta.url, S = new URL("../realstats/img/s/", HERE).href;
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const day = (t, o) => { const d = new Date(t); return isNaN(d) ? "" : d.toLocaleDateString("en-US", Object.assign({ month: "long", day: "numeric", year: "numeric", timeZone: "America/New_York" }, o)); };
@@ -34,6 +34,8 @@ const FRONT = {
     <div class="mo-sbsn"><b>SBSN presents</b><span>${esc(f.when)}</span></div><div class="mo-sp"></div>
     <div class="mo-lss">Long Story <i>Small</i></div><div class="mo-nm">${esc(f.n)}</div><div class="mo-line">${esc(f.line)}</div>
     <div class="mo-ft">${FT} · 🎬 Film ${esc(f.no)}${num(m)}</div><div class="cc-shine"></div></div></div>`; },
+  movie: (m) => { const f = FILMS[m.f] || { n: m.n }; return `<div class="cc mo mo-movie"><div class="mo-in"${f.night ? ` style="--img:url('${new URL("img/films/" + f.night, HERE).href}')"` : ""}><div class="mo-top">🍿 Movie Night</div>
+    <div class="mo-tk"><div class="mo-tk-m"><div class="mo-nm" style="font-size:${big(String(f.n), [[15, 16.5], [30, 15], [99, 13]])}px">${esc(f.n)}</div><div class="mo-line">Seen to the end while training</div><div class="mo-ft">SmallBall.club · ${m.at ? esc(day(m.at, { month: "short" })) : "Collector Cards"}</div></div><div class="mo-tk-s"><span>Admit<br>one</span>${m.no ? `<b>No. ${esc(m.no)}</b>` : ""}</div></div><div class="cc-shine"></div></div></div>`; },
 };
 const wrap = (f1, f2, ic, nm, sub, body, ft) => `<div class="cb" style="--f1:${f1};--f2:${f2}"><div class="cb-in"><div class="cb-hd"><div class="cb-no">${ic}</div><div><div class="cb-nm">${esc(nm)}</div><div class="cb-sub">${esc(sub)}</div></div></div>
   <div class="cb-bd">${body}<div class="cb-ft">${FT} · ${ft}</div></div></div></div>`;
@@ -44,6 +46,7 @@ const BACK = {
   story: (m) => wrap("#c8901c", "#5a3a1c", "📖", m.club, `Our story · #${m.c}`, `${m.gone ? '<div class="cb-best">The story that was here came down. Send a new one from your team page, and this card shows it once it is approved.</div>' : ""}${m.q ? `<div class="cb-best"><b>“${esc(m.q)}”</b></div>` : ""}<div class="mo-tale${String((m.nm || "") + (m.we || "")).length > 420 ? " long" : ""}">${m.nm ? `<span class="cb-k">Where the name comes from</span><p>${esc(m.nm)}</p>` : ""}${m.we ? `<span class="cb-k">Who we are</span><p>${esc(m.we)}</p>` : ""}</div>${String((m.nm || "") + (m.we || "")).length > 420 ? "" : no(m)}`, "This card changes when the club's story does"),
   take: (m) => wrap("#ff6b35", "#7a1408", "🔥", "Hot take", `Aired on SBSN ${day(m.aired)}`, `<div class="cb-best"><span class="cb-k">The take</span><br><b>${esc(m.t)}</b></div>${m.reply ? `<div class="cb-best"><span class="cb-k">The booth says</span><br>${esc(m.reply)}</div>` : ""}<div class="cb-fact">${m.by ? "Said by <b>" + esc(m.by) + "</b>. " : ""}You get this card when your take is read on the air.</div>${no(m)}`, "Send yours: smallball.club/hottakes"),
   film: (m) => { const f = FILMS[m.f] || { n: m.n }; return wrap("#c8102e", "#0a1226", "🎬", f.n, `Long Story Small · Film ${f.no}`, `<div class="cb-best">${esc(f.line)}</div><div class="cb-fact">A true story from SmallBall's past: ${esc(f.when)}.</div><div class="cb-fact">You watched it to the end and caught the card word.</div>${no(m)}`, "Long Story Small, an SBSN Original"); },
+  movie: (m) => { const f = FILMS[m.f] || { n: m.n }; return wrap("#fbbf24", "#0a1226", "🍿", "Movie Night", f.n, `<div class="cb-best">The men trained. You watched <b>${esc(f.n)}</b> to the end.</div><div class="cb-fact">${esc(f.line)}</div><div class="cb-fact">On the big screen: a true story from ${esc(f.when)}.</div>${no(m)}`, "Watch while you train, in the Deluxe Trainer"); },
 };
 export const MOMENTS = Object.keys(FRONT);
 export const front = (m) => FRONT[m.ek](m);
