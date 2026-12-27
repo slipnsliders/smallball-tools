@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.418.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.418.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.418.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.418.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.419.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.419.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.419.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.419.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.62 |
@@ -48,6 +48,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎛 **Control room** (Slip's own page, admin key): one sorted to-do list of prizes to send, decisions and people waiting, trends and a panel per system, with the payout manager and other admin pages opening inside it.
 - 🔔 **SB Alerts shows your day at a glance**: Due Up lists the next games in each group with the time left and ▶ Play, no tap needed. The red numbers now count games to start now, and add up to Due Up. On iPhone, the top no longer hides under the clock and the gap under Open SmallBall is closed.
 - 📲 **Lockout League and CFB Playoff alerts on your phone** (Tournament Central 4.57): tick 📲 beside each one in SB Alerts → 🔔 Alerts. The league sends the day's games at 10 AM Eastern, a last call when your club hasn't played, finals and series results. The CFB Playoff sends one when your game's window opens. Email, phone or both.
+
+## December 27, 2026 (Club Kit 1.419.0: GCool’s Jukebox)
+- 🎵 **GCool’s Jukebox in the Deluxe Trainer** (computers): press ＋ Add music beside the field and paste a YouTube or Spotify link: a playlist, an album or one song. The player opens right there, never over the field, and big speakers stand in the field’s bottom corners and thump while it plays. YouTube carries on when you open the next club. SmallBall Radio is muted while your music plays and comes back after. On a small window, open it from ⚙️ DT settings → GCool’s Jukebox. Spotify plays whole songs when you’re logged in to it in the same browser. The idea came from GCool.
 
 ## December 27, 2026 (Club Kit 1.418.1: red Play button on the 2005 team page)
 - 🕰️ **Play a game is red again** on the 2005 team page.

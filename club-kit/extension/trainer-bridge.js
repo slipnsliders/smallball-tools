@@ -556,6 +556,30 @@
     };
   }
   function dtbQuiet(t) { const B = t.boards, I = t.img, keep = {}; if (!B || !I) return null; for (const bd in DTB_AT) if (I["display_" + bd] && typeof B[bd] === "string") { keep[bd] = B[bd]; B[bd] = ""; } return keep; }
+  // 🔊 GCool's Jukebox speakers (GCool, Dec 27: "Some big speakers"): two stacks in the field's bottom corners, outside the track,
+  // while the kit's jukebox is open (html[data-sbx-juke], set by kit.js). Painted under the men, so nobody is ever covered. The
+  // cones thump at a steady beat while music plays (the kit can't hear the song); still with "reduce motion" on.
+  const DTJ = { c: null, still: window.matchMedia("(prefers-reduced-motion: reduce)") };
+  function dtJukeBox() {   // the stack without its cones, 46 × 104 at 3 dots per field point
+    const c = document.createElement("canvas"); c.width = 138; c.height = 312; const x = c.getContext("2d"); x.scale(3, 3);
+    for (const [y, h] of [[1, 36], [38, 65]]) { const g = x.createLinearGradient(0, 0, 46, 0); g.addColorStop(0, "#3b4252"); g.addColorStop(0.18, "#1b2330"); g.addColorStop(1, "#0c1018");
+      x.fillStyle = g; x.strokeStyle = "#05070b"; x.lineWidth = 1; x.beginPath(); x.roundRect(1, y, 44, h, 4); x.fill(); x.stroke();
+      x.strokeStyle = "#e0a526"; x.lineWidth = 1; x.beginPath(); x.roundRect(3, y + 2, 40, h - 4, 3); x.stroke();
+      x.fillStyle = "#8a95a3"; for (const a of [5.5, 40.5]) for (const b of [y + 4.5, y + h - 4.5]) { x.beginPath(); x.arc(a, b, 0.9, 0, 7); x.fill(); } }
+    return c;
+  }
+  function dtJuke(t) {
+    const v = document.documentElement.dataset.sbxJuke, g = t.g; if (!v || !g) return; const c = DTJ.c || (DTJ.c = dtJukeBox());
+    const b = v === "2" && !DTJ.still.matches ? Math.exp(-((performance.now() % 500) / 500) * 5) : 0;
+    g.save(); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.imageSmoothingQuality = "high";
+    for (const x0 of [3, 975]) { const y0 = 661;
+      g.fillStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.ellipse(x0 + 25, y0 + 102, 26, 5, 0, 0, 7); g.fill(); g.drawImage(c, x0, y0, 46, 104);
+      for (const [cy, r, k] of [[19, 11, 0.6], [57, 13, 1], [86, 13, 1]]) { const y = y0 + cy, x = x0 + 23, q = r * (1 + 0.1 * b * k);
+        g.fillStyle = "#05070b"; g.beginPath(); g.arc(x, y, r + 2, 0, 7); g.fill(); g.strokeStyle = "#7f8aa0"; g.lineWidth = 1; g.stroke();
+        const gr = g.createRadialGradient(x - 2, y - 3, 1, x, y, q); gr.addColorStop(0, "#5b6573"); gr.addColorStop(0.55, "#2a3340"); gr.addColorStop(1, "#111720"); g.fillStyle = gr; g.beginPath(); g.arc(x, y, q, 0, 7); g.fill();
+        g.fillStyle = b > 0.3 ? "#ffd27a" : "#e0a526"; g.beginPath(); g.arc(x, y, q * 0.34, 0, 7); g.fill(); } }
+    g.restore();
+  }
   function dtCagesUnder(t) {
     const g = t.g; if (!g || DTC.team !== t.teamId) return;
     const ct = dtcList("ct", "contact"), sk = dtcList("sk", "skill");
@@ -857,7 +881,7 @@
   // flickered.) The 5 ms guess is only left for a man drawn outside draw().
   function dtxHook(t) {
     if (t.__sbxDtx) return; t.__sbxDtx = true;
-    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { const nw = performance.now(), nf = this.__sbxNewF; if (nf == null ? nw - (this.__sbxNumAt || 0) > 5 : nf) { if (nf) this.__sbxNewF = false; try { dtSkin(this); dtLook(this); } catch (_) {} try { if (dtWelcomeOn()) dtLookHide(this); } catch (_) {} try { dtPlate(this); } catch (_) {} try { dtPen(this); } catch (_) {} if (dtRoomy()) dtRestNums(this); if (dtCageTagOn()) dtCageTags(this); try { if (dtCagesOn()) dtCagesUnder(this); dtcCageTails(this); } catch (_) {} try { dtnField(this); } catch (_) {} if (dtWelcomeOn()) dtWelcome(this); if (dtHeatOn()) dtHeat(this); } this.__sbxNumAt = nw; } catch (_) {} try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
+    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { const nw = performance.now(), nf = this.__sbxNewF; if (nf == null ? nw - (this.__sbxNumAt || 0) > 5 : nf) { if (nf) this.__sbxNewF = false; try { dtSkin(this); dtLook(this); } catch (_) {} try { if (dtWelcomeOn()) dtLookHide(this); } catch (_) {} try { dtPlate(this); } catch (_) {} try { dtJuke(this); } catch (_) {} try { dtPen(this); } catch (_) {} if (dtRoomy()) dtRestNums(this); if (dtCageTagOn()) dtCageTags(this); try { if (dtCagesOn()) dtCagesUnder(this); dtcCageTails(this); } catch (_) {} try { dtnField(this); } catch (_) {} if (dtWelcomeOn()) dtWelcome(this); if (dtHeatOn()) dtHeat(this); } this.__sbxNumAt = nw; } catch (_) {} try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
       const k = dtSizeK(), g = this.g; if (k === 1 || !g || !m || !isFinite(m.x) || !isFinite(m.y)) return dm.call(this, m, ...a);
       g.save(); try { g.translate(m.x, m.y); g.scale(k, k); g.translate(-m.x, -m.y); return dm.call(this, m, ...a); } finally { g.restore(); } }; }
     try { dtHeatHook(t); } catch (_) {} try { dtCagesHook(t); } catch (_) {} try { dtbHook(t); } catch (_) {}
