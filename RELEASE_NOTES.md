@@ -9,12 +9,13 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.64 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.78 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.79 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎬 **Hold the Hill 4.79: two more title charge cartoons**: the SmallMice sneak off with a sleeping Ace's crown, and four mascots stampede up the hill at a T-shirt cannon. Seven cartoons take turns now.
 - 🎓 **The College League in your Morning Round-Up** (Tournament Central 4.64): your school's series first, with the games you start and a ▶ Play button, then yesterday's SCL scores and what opens next. Leave it out any time under What's in your paper in SB Alerts.
 - 🎓 **College League scoreboards for Discord**: one per matchup of conferences each week, with every series on it, filling in as games are played. Scores wait until the game has aired. They start once a channel is picked.
 - 🎓 **College League alerts in SB Alerts** (Tournament Central 4.63): if your club plays for a school in the SmallBall College League, tick 📲 beside 🎓 College League under 🔔 Alerts to hear about your games on your phone. You hear when your window opens and which games you start, with a ▶ Play button, get a last call 12 hours before it closes if your game isn't played, and the final once it has aired. Off until you tick it. SCL already sends its own emails, so ours stay off unless you ask for them. smallball.club/alerts/
