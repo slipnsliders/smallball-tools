@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.425.0
+// @version      1.425.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @exclude      https://play.smallball.com/soccer*
@@ -642,7 +642,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.425.0";   // filled in by the build
+  const KIT_VERSION = "1.425.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4831,6 +4831,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.425.1", d: "Dec 27", k: "fix", items: ["🔧 A small behind-the-scenes update. Nothing changes in your kit."] },
     { v: "1.425.0", d: "Dec 27", k: "small", mob: [], items: ["📺 <b>Watch while you train.</b> Press <b>📺 Watch</b> on GCool’s Jukebox beside the Deluxe Trainer’s field. First up: <b>Twelve Minutes</b>, SBSN’s film about who sank the HMS Dauntless, led in by our Adopt a Team ad, with two short SBSN spots after it. Every ad has a Skip button, and SmallBall Radio stays quiet until the film ends. On a small window, open it from ⚙️ DT settings → GCool’s Jukebox."] },
     { v: "1.424.0", d: "Dec 27", sw: ["sclpark"], items: ["🎓 <b>College home parks.</b> Open a SmallBall College League game and the home school's own ballpark shows, when a skin maker has painted one for the park they play in. Your own skins come back for every other game. The list of schools still waiting for a park is at <a href=\"https://smallball.club/scl/parks/\" target=\"_blank\" rel=\"noopener\">smallball.club/scl/parks</a>."] },
     { v: "1.423.0", d: "Dec 27", k: "small", items: ["🎓 <b>College League games on the Community Channel.</b> When a SmallBall College League game is live, it cuts in on the <b>📺 Community Channel</b> the way Lockout League games do, with a Breaking In card over the scoreboard and each club's school under its name. Lockout League games still go first, and a game viewers picked is left alone."] },
@@ -8500,7 +8501,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // Hidden test features in the phone kit. Only someone who opens a SmallBall page with ?sbx_lab=1 sees them (?sbx_lab=0 =
   // off again). Each Lab feature has its own switch in the 🧪 menu; when one is ready for everyone it moves to a normal switch.
   const LAB = (() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q) localStorage.setItem("sbx-lab", q[1]); return MOBILE && localStorage.getItem("sbx-lab") === "1"; } catch (_) { return false; } })();
-  const labX = {};   // what a Lab file (club-kit/lab/, phone script only) plugs into the trainer: row, head, btn, panel, clear, on, sig
+  const labX = {};   // what a Lab file (club-kit/lab/, phone script only) plugs into the trainer: row, head, btn, panel, clear, on, sig, sw
   const LAB_F = [["hdr", "📋 DT scoreboard: the kit's own board in place of SmallBall's top scoreboard (Gains and Losses by session, 24h, 3, 7, 14 days, Skill board with team averages, Man card); each can grow, float or move", 1], ["tb", "🧰 One toolbar: ⏩ Speed, 🤖 Auto all, 😴 Rest all, ⚙️ More (every other trainer button) and a big ✅ Finish training; Background training starts on", 1], ["zones", "👆 Tap zones in the Deluxe Trainer: tap a station to zoom in on it, swipe the grass with your thumb to slide to the next zone, tap the grass (or 🔭 Whole field) to zoom back out; tapping or dragging a man works as always", 1], ["stbot", "📊 Station numbers row at the bottom, under the trainer buttons", 1], ["stf", "📱 ST++ Focus in the Standard Trainer: SmallBall's button rows fold into ⋯ More, four big buttons at the bottom (😴 Rest all, ⚾ Field balls, 🏏 A-Bat, ⋯ More), ✅ Finish up top, and your men in one swipe row under the field", 1], ["strest", "🔢 Numbered rest spots in the Standard Trainer: roster man #1 always rests on spot 1, #2 on spot 2… (12 spots, spread out, numbers on the grass)", 1], ["strestl", "⬅ Numbered rest spots on the LEFT side of the Standard Trainer (foul ground past 3B, by the bench) instead of the right", 1], ["stbp", "⚾ BP mode in the Standard Trainer (test): 🧑‍🏫 BP Coach (the pitcher and catcher throw batting practice but send no reps and spend no TP) and ⏭ Auto on deck (when the on-deck circle opens, the next man in roster order with TP walks over from the bench or rest area). Both in the row under the field", 1], ["strestw", "🛋 Spread-out rest in the Standard Trainer: SmallBall's usual rest area by 1B with the men spread apart (no numbers); extra men use the 3 bench circles past 3B when they're free. Wins over the numbered-spot switches", 1], ["strests", "↔ Split rest in the Standard Trainer: roster #1–6 rest on the left side (by the bench), #7–12 on the right (wins over the left-side switch)", 1], ["stz", "👆 ST++ tap to zoom in the Standard Trainer: tap the field to zoom in there, swipe to look around, tap the grass to zoom back out", 1], ["sthdr", "📋 ST++ top board in the Standard Trainer: 👤 Man card, 📊 Skill board, 📈 Gains and 📉 Losses where SmallBall's scoreboard was", 1]];
   // 📱 Dec 20 (Slip: "Then send it! Let her fly to the public!"): the Lab DT pieces are every phone's DT now, behind the
   // buried ⚙ Trainer switch `phdt` (on to start). Lab testers keep their own per-piece switches; 🔒 per-skill locks stay Lab only.
@@ -8881,6 +8882,19 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     const rg = t.closest("[data-lhrg]"); if (rg) { const [p, k] = rg.dataset.lhrg.split(":"); labSet("rg-" + p, k); redo(); return; }
     const p = t.closest("[data-lhpick]"); if (p) { await dtCmd({ op: "active", pid: p.dataset.lhpick }); setTimeout(() => { try { labHdr(); } catch (_) {} }, 80); }
   }
+  // 🎯 Cages train only their skill (Benton, Dec 27: "Add in cages for skills only on the lab for my mobile private DT"). Lab only.
+  // The Power cage sends only Power, the Skill cage only Bat Skill, the Contact cage only Contact. The holding back happens in
+  // cages-bridge.js; this is the switch (🧪 Lab list, and ⚙️ More → Trainer switches). Goals read it too: see split() in goals.js.
+  if (LAB) {
+    LAB_F.push(["cagef", "🎯 Cages train only their skill: Power cage sends only Power, Skill cage only Bat Skill, Contact cage only Contact. The other swings are held back, so they cost no TP", 1]);
+    const pub = () => { const r = document.documentElement, w = labOn("cagef") ? "1" : ""; if ((r.dataset.sbxLabCagef || "") !== w) { if (w) r.dataset.sbxLabCagef = w; else delete r.dataset.sbxLabCagef; } };
+    labX.sw = () => '<button type="button" class="mrow" data-dtx="lab-cagef">🎯 Cages train only their skill: <b>' + (labOn("cagef") ? "on" : "off") + "</b></button>";
+    document.addEventListener("click", (e) => {
+      if (!e.target || !e.target.closest || !e.target.closest('[data-dtx="lab-cagef"]')) return; e.preventDefault(); e.stopPropagation();
+      labSet("cagef", labOn("cagef") ? "0" : "1"); pub(); const L = document.getElementById("sbx-dtl"); if (L) L.dataset.sig = ""; try { dtRails(); labHdr(); } catch (_) {}
+    }, true);
+    pub(); setInterval(pub, 500);
+  }
   // 🎯 Goals: the TP budget for phones (Benton, Dec 27, picked "1 first, then 2": goals on his card, then a club board). Lab only.
   // A goal is a level for one skill. The kit turns a man's goals into two things the trainer already has: his ten baseballs, split by
   // the TP each goal still needs, and 🔒 Lock skill at, so AutoTrain moves on when a goal is reached and rests him when all are.
@@ -8902,11 +8916,13 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     let estAt = 0, est = {}; const estNow = () => { if (Date.now() - estAt > 3000) { estAt = Date.now(); try { est = JSON.parse(localStorage.getItem("sbx-sk-est") || "{}") || {}; } catch (_) { est = {}; } } return est; };
     // his own rate, else the average of the men watched so far, else a plain start value
     function rate(pid, i, f, d) { const D = estNow(), k = SKL[i][1], v = ((D[pid] || {})[k] || {})[f]; if (v > 0) return { v, seen: true }; const L = Object.values(D).map((x) => (x[k] || {})[f]).filter((x) => x > 0); return L.length ? { v: L.reduce((a, x) => a + x, 0) / L.length, seen: true } : { v: d, seen: false }; }
-    // TP each goal needs from these levels. A cage swing trains its own skill half the time and the other two bat skills a quarter each.
+    // How a cage's TP lands: [its own skill, each other bat skill]. The trainer splits it half and two quarters; 🎯 Cages train only their skill sends it all to its own.
+    const split = () => (labOn("cagef") ? [1, 0] : [0.5, 0.25]);
+    // TP each goal needs from these levels
     function need(m, g, at, per) {
-      const N = [0, 0, 0, 0, 0, 0, 0], T = zero(); let seen = true;
+      const N = [0, 0, 0, 0, 0, 0, 0], T = zero(), [own, oth] = split(); let seen = true;
       IDS.forEach((id, i) => { if (g[id] == null) return; const r = rate(m.pid, i, "lr", 0.1); if (!r.seen) seen = false; N[i] = Math.max(0, g[id] - at[i]) / r.v * per; if (i < 4) T[id] = N[i]; });
-      const x = [0, 0, 0]; for (let z = 0; z < 40; z++) for (let j = 0; j < 3; j++) x[j] = Math.max(0, (N[4 + j] - 0.25 * (x[0] + x[1] + x[2] - x[j])) / 0.5); x.forEach((v, j) => { if (g[IDS[4 + j]] != null) T[IDS[4 + j]] = v; });
+      const x = [0, 0, 0]; for (let z = 0; z < 40; z++) for (let j = 0; j < 3; j++) x[j] = Math.max(0, (N[4 + j] - oth * (x[0] + x[1] + x[2] - x[j])) / own); x.forEach((v, j) => { if (g[IDS[4 + j]] != null) T[IDS[4 + j]] = v; });
       IDS.forEach((id, i) => { if (N[i] > 0) T[id] = Math.max(T[id], per); });   // the other cages may cover a small bat goal, but he still gets a ball for it
       return { T, sum: IDS.reduce((a, id) => a + T[id], 0), seen };
     }
@@ -10101,6 +10117,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
         '<button type="button" class="mrow" data-dtx="spent" style="text-align:center;font-size:12px!important" title="A man who runs out of TP at a station walks to rest, so AutoTrain can send its next man in">😮‍💨 0 TP walks to rest: <b>' + (dtSpentOn() ? "on" : "off") + "</b></button>" +
         (!kitMxLab() ? "" : '<button type="button" class="mrow" data-dtx="mxr" style="text-align:center;font-size:12px!important" title="A maxed man (his skill at 100, or stuck at his ceiling) stops spending TP for nothing: he walks to rest, or AutoTrain skips those balls">🚩 Maxed men walk to rest: <b>' + (kitMxRest() ? "on" : "off") + "</b></button>") +
         '<button type="button" class="mrow" data-dtx="ra" style="text-align:center;font-size:12px!important" title="When DT opens a club, everyone starts in the rest area (DT\'s own Rest All)">😴 Start DT with Rest All: <b>' + (dtRaOn() ? "on" : "off") + "</b></button>" +
+        (labX.sw ? labX.sw() : "") +
         '<button type="button" class="mrow" data-dtx="cages" style="text-align:center;font-size:12px!important" title="Ball trails on the big diamond (Power red, Contact yellow, Skill green) and the ratings behind home plate">⚾ Cages on the field: <b>' + (dtLsv("sbx-dt-cages") !== "0" ? "on" : "off") + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="pen" style="text-align:center;font-size:12px!important" title="The bullpen: DT’s net, or a catcher crouched behind the PITCH board">🧤 Bullpen: <b>' + (dtLsv("sbx-dt-pen") === "catcher" ? "catcher" : "cage") + "</b></button>" +
         (document.querySelector("#dt .dt-desk .dk-rows") ? '<button type="button" class="mrow" data-dtx="dkh" style="text-align:center;font-size:12px!important" title="SmallBall\'s roster under the field (the player cards): show it or tuck it away">🃏 SmallBall\'s roster: <b>' + (dkHide() ? "hidden" : "shown") + "</b></button>" : "");
@@ -34076,6 +34093,14 @@ html.sbx-vin-n #sbx-y05p .y5-duo > img { opacity: .4; } html.sbx-vin-n #sbx-y05p
   function etaDef(id, pace, n) {   // trainer seconds between one man's reps, n men there, before anything is learned
     if (id === "gun") return n * (1.3 + 1.8 * pace / Math.sqrt(n)); if (id === "circle") return n < 2 ? Infinity : n * (1.2 + pace);
     if (id === "dia") return 6; return (id === "pen" ? 2.1 : id === "lane" ? 2.2 : id === "track" ? 2 : 1.6) * pace;
+  }
+  // 🎯 Cages train only their skill, the trainer's side (switch: cages.js). The trainer sends one rep per swing: half to the
+  // cage's own skill, the rest to the other two bat skills. With the switch on, a swing for another skill is simply not sent, so it
+  // costs no TP and gives no gain. Nothing is added or changed. The diamond and every other station are left alone.
+  { const OWN = { power: "swing_power", skill: "swing_skill", contY: "contact_odds" }, on = () => document.documentElement.dataset.sbxLabCagef === "1";
+    setInterval(() => { try { const t = dtNow(); if (!t || t.__sbxCagef || !t.__sbxRep || typeof t.rep !== "function") return; const rp = t.rep;
+      t.rep = function (man, skill, sid, ...a) { if (OWN[sid] && skill !== OWN[sid] && on()) return; return rp.call(this, man, skill, sid, ...a); }; t.__sbxCagef = true; } catch (_) {} }, 250);
+    const def = etaDef; etaDef = function (id, ...a) { return def(id, ...a) * (OWN[id] && on() ? 2 : 1); };   // half the swings count, so the ⏳ clock allows twice the time
   }
   const etaFix = (id) => { const l = ETA.L[id]; return l ? (l.x + 12) / (l.r + 12) : 1; };
   const etaDead = (id) => { const l = ETA.L[id]; return !!l && l.x > 8 && l.r < 0.5; };   // men standing there spend no TP
