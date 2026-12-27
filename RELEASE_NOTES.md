@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.417.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.417.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.417.3 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.417.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.418.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.418.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.418.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.418.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.62 |
@@ -48,6 +48,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎛 **Control room** (Slip's own page, admin key): one sorted to-do list of prizes to send, decisions and people waiting, trends and a panel per system, with the payout manager and other admin pages opening inside it.
 - 🔔 **SB Alerts shows your day at a glance**: Due Up lists the next games in each group with the time left and ▶ Play, no tap needed. The red numbers now count games to start now, and add up to Due Up. On iPhone, the top no longer hides under the clock and the gap under Open SmallBall is closed.
 - 📲 **Lockout League and CFB Playoff alerts on your phone** (Tournament Central 4.57): tick 📲 beside each one in SB Alerts → 🔔 Alerts. The league sends the day's games at 10 AM Eastern, a last call when your club hasn't played, finals and series results. The CFB Playoff sends one when your game's window opens. Email, phone or both.
+
+## December 27, 2026 (Club Kit 1.418.0: all your buttons on the 2005 team page)
+- 🕰️ **Your 2005 team page has all your kit buttons now.** 📋 ClipBoard, 📜 Training log, Training and Play a game sit under your club's name, and every other kit part is on from the start: rating, records, last 10 games, Team TP, the skill board and more.
+- ✓ **Keep it or lose it.** Each part has a small ✓ and −. ✓ keeps it, − takes it off, with an Undo. Anything you took off waits in 🧩 Build my page. A page you already built stays the way you left it, plus the two new buttons.
 
 ## December 27, 2026 (Club Kit 1.417.3: a small note fix)
 - 🧢 **The coach note points to the right place.** To bring a coach back on a phone: ⚙️ settings → 🧝 Deluxe Trainer → 🧢 Coach.
