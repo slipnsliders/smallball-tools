@@ -15,7 +15,7 @@ await Promise.all([["computer", 1280, 900], ["phone", 390, 664]].map(async ([n, 
   await p.goto(at); await p.waitForTimeout(800); await shot("top");
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), n + ": nothing sticks out sideways");
   const z = await p.evaluate(() => { const r = document.querySelector(".hero").getBoundingClientRect(), i = [...document.querySelectorAll(".hero>*,.go2>*")].map((e) => e.getBoundingClientRect()); return [Math.round(r.bottom), innerHeight, Math.max(...i.map((x) => x.bottom)), document.querySelector(".go2").getBoundingClientRect().bottom, document.querySelector(".down").getBoundingClientRect().top]; });
-  ok(Math.abs(z[0] - z[1]) < 3 && z[2] <= z[1] && z[3] <= z[4], n + ": the opening fills the screen and nothing is cut off", z);
+  ok(Math.abs(z[0] - z[1]) < 3 && z[2] <= z[1] && (!z[4] || z[3] <= z[4]), n + ": the opening fills the screen and nothing is cut off", z);
   await p.fill("#q", "7694"); ok(/MerovinGian/.test(await p.innerText("#hits")), n + ": finds an old club by number");
   await p.fill("#cq", "212"); ok(/lostpatriot/.test(await p.innerText("#clist")), n + ": finds a season's champion");
   ok(/play\.smallball\.com\/soccer/.test(await p.innerText("#page")), n + ": shows the game's page");

@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%BD%3C/text%3E%3C/svg%3E">
 <title>⚽ SmallBall Soccer Tracker</title>
-<meta property="og:title" content="⚽ SmallBall Soccer Tracker"><meta property="og:description" content="SmallBall Soccer starts January 1, 2027. What we know so far, plus 445 seasons of the old SmallBall Football.">
+<meta property="og:image" content="https://smallball.club/soccer/art/wide.webp"><meta property="og:title" content="⚽ SmallBall Soccer Tracker"><meta property="og:description" content="SmallBall Soccer starts January 1, 2027. What we know so far, plus 445 seasons of the old SmallBall Football.">
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
 <!-- ⚽ SmallBall Soccer Tracker (Benton, Dec 26, 2026: "holds all the information and we keep an eye on it soon as it goes live ...
      include all info on previous version of footy we can find").
@@ -13,9 +13,9 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif}
 a{color:var(--gold)}
-/* full-screen opening: fills what the site bar leaves (--top, set in the script) */
-.hero{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(100vh - var(--top,110px));min-height:calc(100svh - var(--top,110px));padding:24px 16px 76px;text-align:center;border-bottom:6px solid var(--gold);background:linear-gradient(rgba(14,27,51,.62),rgba(14,27,51,.3) 45%,rgba(14,27,51,.86)),url(../derby/art/soccer.webp) center 62%/cover;text-shadow:0 2px 10px var(--bg)}
-.go2{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:22px 0 0}.go2>*{min-height:48px;padding:11px 26px;border:0;border-radius:999px;font:700 18px/26px Barlow,system-ui,sans-serif;text-decoration:none;text-shadow:none;cursor:pointer}
+/* full-screen opening, art/wide.webp and tall.webp (Gemini): words in the sky, goal and ball showing, buttons on the grass. Fills what the site bar leaves (--top, set in the script) */
+.hero{position:relative;display:flex;flex-direction:column;align-items:center;min-height:calc(100vh - var(--top,110px));min-height:calc(100svh - var(--top,110px));padding:24px 16px 76px;text-align:center;border-bottom:6px solid var(--gold);background:linear-gradient(rgba(14,27,51,.45),rgba(14,27,51,0) 50%,rgba(14,27,51,0) 72%,rgba(14,27,51,.8)),url(art/wide.webp) center 70%/cover;text-shadow:0 2px 10px var(--bg)}
+.go2{display:grid;grid-template-columns:1fr 1fr;gap:110px;margin:auto 0 0}.go2>*{min-height:48px;padding:11px 26px;border:0;border-radius:999px;font:700 18px/26px Barlow,system-ui,sans-serif;text-decoration:none;text-shadow:none;cursor:pointer}
 .down{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);padding:10px 16px;color:var(--ink);font-weight:700;text-decoration:none;white-space:nowrap}
 .hero h1{margin:0}.hero p{margin:8px auto 0;max-width:620px;font-size:18px}
 .clock{display:flex;justify-content:center;gap:10px;margin:18px 0 10px}
@@ -32,7 +32,7 @@ blockquote{margin:0 0 12px;padding:4px 0 4px 14px;border-left:4px solid var(--go
 .note{color:var(--muted);font-size:14px;margin:8px 0 0}
 #play{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 18px;align-items:center}#play p{margin:0}#play h2{margin:0 0 4px}#pbtn{min-height:48px;padding:0 26px;border:0;border-radius:999px;font-size:18px;font-weight:700;cursor:pointer}#box{grid-column:1/-1}#box iframe{display:block;width:100%;height:min(640px,82vh);height:min(640px,82svh);border:0;border-radius:14px;background:var(--bg)}
 .hero .note{color:var(--ink)}
-@media(max-width:600px){.hero{padding:14px 12px 58px}.clock{margin:12px 0 4px}.go2{gap:8px;margin-top:14px}.go2>*{padding:11px 16px;font-size:16px}.down{bottom:6px}#play{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#when{padding:2px 14px;border-radius:999px;background:var(--bg)}.hero{padding:14px 12px 16px;background-image:linear-gradient(rgba(14,27,51,.45),rgba(14,27,51,0) 50%,rgba(14,27,51,0) 72%,rgba(14,27,51,.8)),url(art/tall.webp);background-position:center bottom}.clock{margin:12px 0 4px}.go2{gap:8px}.go2>*{padding:11px 16px;font-size:16px}.down{display:none}#play{grid-template-columns:minmax(0,1fr)}}
 #sources{padding:20px 22px;border:3px solid var(--gold)}#sources h2{font-size:28px}#sources ul{columns:2;column-gap:36px;font-size:18px}#sources li{break-inside:avoid;margin-bottom:10px}#sources b{color:var(--gold)}
 @media(max-width:860px){#sources{padding:16px}#sources ul{columns:1}}
 .old{margin:30px 0 14px}.old h2{font-size:28px}
@@ -48,7 +48,7 @@ dl{display:grid;grid-template-columns:112px minmax(0,1fr);gap:7px 12px;margin:0}
 @media(max-width:480px){.clock{gap:6px}.clock div{min-width:62px}.time li{grid-template-columns:74px minmax(0,1fr)}}
 </style><script src="../assets/sitebar.js?v=20261226b" defer></script><link rel="stylesheet" href="../assets/one-style.css?v=1">
 </head><body>
-<header class="hero"><h1>⚽ SmallBall Soccer Tracker</h1><p id="lead">A brand new SmallBall game. The first season starts in:</p>
+<header class="hero"><h1>⚽ SmallBall Soccer Tracker</h1><p id="lead">The first season starts in:</p>
 <div class="clock" id="clock" role="timer" aria-label="Time until the first season"></div><p class="note" id="when"></p>
 <div class="go2"><button type="button" id="hbtn" class="one-play">Play penalty kicks</button><a class="one-alt" href="#sources">Sources say…</a></div><a class="down" href="#all">Everything else ↓</a></header>
 <div class="wrap" id="all">
@@ -126,11 +126,11 @@ dl{display:grid;grid-template-columns:112px minmax(0,1fr);gap:7px 12px;margin:0}
   $('know').innerHTML = KNOW.map(function (t) { return '<li>' + t + '</li>'; }).join('');
   $('ask').innerHTML = ASK.map(function (t) { return '<li>' + t + '</li>'; }).join('');
   $('news').innerHTML = NEWS.map(function (n) { return '<li><b>' + n[0] + '</b><span>' + n[1] + '</span></li>'; }).join('');
-  $('when').textContent = 'That is ' + new Date(START).toLocaleString([], { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }) + ' where you are.';
+  $('when').textContent = new Date(START).toLocaleString([], { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
   var tick;
   function clock() {
     var s = Math.floor((START - Date.now()) / 1000);
-    if (s <= 0) { clearInterval(tick); $('lead').textContent = 'The first season has started.'; $('when').textContent = 'It began at the first moment of 2027, Pacific time.'; $('clock').innerHTML = '<a class="one-main" href="https://play.smallball.com/">Open SmallBall</a>'; return; }
+    if (s <= 0) { clearInterval(tick); $('lead').textContent = 'The first season has started.'; $('when').textContent = 'It began at the first moment of 2027, Pacific time.'; $('clock').innerHTML = '<a class="one-main" href="https://play.smallball.com/soccer">Open SmallBall Soccer</a>'; return; }
     $('clock').innerHTML = [[Math.floor(s / 86400), 'days'], [Math.floor(s / 3600) % 24, 'hours'], [Math.floor(s / 60) % 60, 'minutes'], [s % 60, 'seconds']].map(function (x) { return '<div><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('');
   }
   tick = setInterval(clock, 1000); clock();
