@@ -14,7 +14,7 @@
   var TOP = [['play/', 'Play', '', '⚾'], ['live/', 'Watch', '', 'dot'], ['stats/', 'Stats', '', '📊'], ['forums/', 'Community', '', '💬'], ['club-kit/', 'Club Kit', 'kit', '🧰'], ['support/', '🐭 Support', 'sup', '']];   // Support: its own button, no menu (Slip, Dec 18)
   // Which top item a page belongs to (longest matching start of its address wins).
   var OWN = {
-    'play/': ['hill/', 'fantasy/', 'league/', 'tournaments/', 't/', 'tournament-kit/', 'vault/', 'playoff/', 'brawl/', 'hold-the-hill/', 'fun/', 'hit/', 'derby/', 'soccer/', 'signup/', 'forum/', 'featured/', 'guides/hill.html', 'guides/tournaments.html'],
+    'play/': ['hill/', 'fantasy/', 'league/', 'scl/', 'tournaments/', 't/', 'tournament-kit/', 'vault/', 'playoff/', 'brawl/', 'hold-the-hill/', 'fun/', 'hit/', 'derby/', 'soccer/', 'signup/', 'forum/', 'featured/', 'guides/hill.html', 'guides/tournaments.html'],
     'live/': ['sbsn', 'booth/', 'hottakes/', 'tonight/', 'broadcast-kit/', 'guides/sbsn.html'],
     'stats/': ['realstats/', 'records/', 'history/', 'challenges/', 'honor/', 'owners/', 'sky/', 'archive/'],
     'forums/': ['clans/', 'cards/', 'rips/', 'grab/', 'lore/', 'inbox/', 'guides/clans.html', 'guides/community.html'],
@@ -33,6 +33,7 @@
         ['🗣', 'Series HQ', 'Every series up close, with the chirp board', 'league/series/', 'hub'],
         ['📜', 'Matchup HQ', 'The all-time story between two teams', 'league/matchup/', 'hub'],
         ['💬', 'League Community', 'The whole league\'s chat plus every chirp board', 'league/community/', 'hub'],
+        ['🎓', 'SmallBall College League', 'Matchups, schools, claim yours', 'scl/'],
         ['⚽', 'SmallBall Soccer', 'New game, starts January 1: news and old footy', 'soccer/'],
         ['🌐', 'More leagues around SmallBall', 'Run by other groups', 'featured/?k=league'],
         ['➕', 'Submit your league', 'Get it listed here', 'featured/submit/?k=league', 'hub']]],
@@ -171,8 +172,9 @@
   function addFeat(d) {
     spots.forEach(function (sp) {
       if (sp.done) return; sp.done = true;
-      var ls = (d[sp.kind] || []).filter(function (l) { return l.nav; }).slice(0, 5), doc = sp.doc, before = sp.head.nextSibling;
-      // Slip (Dec 18): featured leagues like SCL sit beside ours, just above "More leagues around SmallBall"
+      var ls = (d[sp.kind] || []).filter(function (l) { return l.nav && !/^https?:\/\/scl\.smallball\.fans(\/|$)/.test(l.link || ''); }).slice(0, 5), doc = sp.doc, before = sp.head.nextSibling;
+      // SCL has its own line above (scl/), so its featured listing doesn't show twice in the menu.
+      // Slip (Dec 18): featured leagues sit beside ours, just above "More leagues around SmallBall"
       for (var n = sp.head.nextSibling; n && n.className !== 'ddh'; n = n.nextSibling) if (n.href && n.href.indexOf('featured/?k=' + sp.kind) >= 0) { before = n; break; }
       ls.forEach(function (l) {
         var x = doc.createElement('a'); x.href = sp.root + 'featured/?k=' + l.kind + '#l-' + l.id;
