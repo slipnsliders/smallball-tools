@@ -67,7 +67,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.413.0";   // filled in by the build
+  const KIT_VERSION = "1.414.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4229,6 +4229,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.414.0", d: "Dec 26", k: "small", items: ["📋 <b>A simpler training report.</b> Press Finish training and it opens as one table of numbers: what each man gained in each skill, the TP he used and the TP he has left. Tap a skill to sort by it. The picture version is one tap away on <b>Pictures</b>, and the kit remembers which one you like."] },
     { v: "1.413.0", d: "Dec 26", k: "small", mob: [], items: ["🔗 <b>Links while they train.</b> The empty corner of the Deluxe Trainer now has a box of links: your club page, Games, My clubs, Tickets, SBSN, the Hill, tournaments and Real Stats. A game that's due shows on top with a ▶ Go button. ✎ Edit picks your own links, up to 8.", "↗️ They open in a new tab, so the trainer stays open. If Background training is off, the box says so and turns it on in one tap."] },
     { v: "1.412.1", d: "Dec 26", k: "fix", items: ["☄️ <b>Deluxe Trainer switches do what they say.</b> When SmallBall's part of your browser's storage is full, a switch showed its new setting but the field kept the old one. Ball trails: cages now moves the trails to the cages, off turns them off, and Bullpen, station names, scoreboards and the other trainer switches work too."] },
     { v: "1.412.0", d: "Dec 26", k: "small", mob: [], items: ["🔲 <b>Fit to screen for the Deluxe Trainer.</b> A new button at the top zooms the trainer so the whole field and both sides fit your window, on any computer screen. It stays on until you press it again, and your own zoom comes back when you leave. On a small laptop the words get smaller too.", "↔️ The trainer's top buttons sit in the middle, even with a long club name."] },
@@ -9430,6 +9431,12 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
       B + ".sbx-wu-zz{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:12px;background:#1b2540;border-radius:14px;padding:8px 12px}" + B + ".sbx-wu-zz>span{display:flex;align-items:center;gap:6px;font-size:14px}" + B + ".sbx-wu-zz .pl-spr{width:48px;height:48px}",
       B + ".sbx-wu-co{zoom:.75}",
       B + ".acts{position:sticky;bottom:0;z-index:2;background:#111a2e;margin:12px -20px 0;padding:10px 20px 14px;border-top:1px solid #2b3654;align-items:center}" + B + ".acts .msg{margin:0 auto 0 0;min-height:0}",
+      // Simple: numbers only (Benton, Dec 26)
+      "#sbx-modal .box.sbx-wu.sbx-wu-sim{width:min(860px,100%)}#sbx-modal .sbx-wu-sim .sbx-wu-co{display:none}" + B + ".sbx-wu-hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:-4px 0 10px}" + B + ".sbx-wu-sw{display:inline-flex;background:#1b2540;border-radius:999px;padding:3px}" + B + ".sbx-wu-sw button{all:unset;box-sizing:border-box;cursor:pointer;padding:9px 14px;font:700 14px/1.2 system-ui,sans-serif;color:#f4ebd9;border-radius:999px}" + B + ".sbx-wu-sw button[aria-pressed=true]{background:#f4ebd9;color:#111a2e}" + B + ".sbx-wu-sw button:focus-visible," + B + ".sbx-wu-t th button:focus-visible{outline:2px solid #fde68a}",
+      B + ".sbx-wu-sum{font-size:16px;color:#cbd5e1;margin:0 0 10px}" + B + ".sbx-wu-sum b{color:#f4ebd9}" + B + ".sbx-wu-sum b.sbx-wu-gn{font-size:24px;color:#7ee081}",
+      B + "table.sbx-wu-t{width:100%;margin:0;border:0;border-collapse:collapse;background:none;font:15px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums}" + B + ".sbx-wu-t :is(tr,thead,tbody){background:none;border:0}" + B + ".sbx-wu-t :is(th,td){padding:8px 6px;text-align:right;border:0;border-bottom:1px solid #2b3654;white-space:nowrap;background:none;color:#cbd5e1;text-transform:none;letter-spacing:0}" + B + ".sbx-wu-t :is(th,td):first-child{text-align:left;padding-left:0;font-weight:700;color:#f4ebd9;max-width:190px;overflow:hidden;text-overflow:ellipsis}",
+      B + ".sbx-wu-t th," + B + ".sbx-wu-t th button{font:600 13px/1.4 system-ui,sans-serif}" + B + ".sbx-wu-t th button{all:unset;cursor:pointer;color:#cbd5e1;padding:6px 0;font:600 13px/1.4 system-ui,sans-serif}" + B + ".sbx-wu-t th button[aria-pressed=true]{color:#fde68a;text-decoration:underline}" + B + ".sbx-wu-t td.sbx-wu-gn{color:#7ee081}" + B + ".sbx-wu-t td.sbx-wu-rd{color:#fca5a5}" + B + ".sbx-wu-t td.sbx-wu-tl{font-weight:800}" + B + ".sbx-wu-t tr.sbx-wu-cl td{border-top:2px solid #cbd5e1;border-bottom:0;font-weight:800}" + B + ".sbx-wu-ab{display:none}" + B + ".sbx-wu-no{color:#cbd5e1;margin:12px 0 0;font-size:14px}",
+      "@media (max-width:700px){" + B + ".sbx-wu-fl{display:none}" + B + ".sbx-wu-ab{display:inline}#sbx-modal .box.sbx-wu-sim{padding-left:12px;padding-right:12px}#sbx-modal .box.sbx-wu-sim .acts{margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}" + B + "table.sbx-wu-t{font-size:12.5px}" + B + ".sbx-wu-pl{display:none}" + B + ".sbx-wu-t :is(th,td){padding:8px 1px}" + B + ".sbx-wu-t :is(th,td):first-child{max-width:70px}" + B + ".sbx-wu-t :is(th,td).sbx-wu-lf{display:none}" + B + ".sbx-wu-t th button{font-size:12px}}",
       "@media (max-width:820px){" + B + ".sbx-wu-hero{grid-template-columns:minmax(0,1fr)}" + B + ".sbx-wu-st .pl-spr{width:76px;height:76px}" + B + ".sbx-wu-p1 .pl-spr{width:88px;height:88px}" + B + ".sbx-wu-up{height:96px;font-size:12px}" + B + ".sbx-wu-cols small{font-size:11px}" + B + ".sbx-wu-tt b{font-size:18px}" + B + ".sbx-wu-cols{gap:2px}" + B + ".sbx-wu-g{grid-template-columns:minmax(0,1fr)}}"].join("\n");
     document.head.appendChild(st);
   }
@@ -9473,6 +9480,19 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
       '<div class="sbx-wu-g">' + by((m) => (sort < 0 ? m.up : m.g[sort])).map(card).join("") + "</div>" +
       (W.sat.length ? '<div class="sbx-wu-zz"><b>😴 Didn\'t train</b>' + W.sat.map((m) => "<span>" + spr(m, "breather") + esc(m.nm) + ring(m.left) + "</span>").join("") + "</div>" : "");
   }
+  // Simple mode: one table, numbers only. What each man gained, what it cost and what he has left. Tap a skill to sort by it.
+  const wuPics = () => { try { return localStorage.getItem("sbx-wu-view") === "pics"; } catch (_) { return false; } };
+  function wuSimple(W, sort) {
+    if (!W.worked.length) return '<div class="sbx-wu-box">Nobody trained this session.</div>';
+    const AB = ["P", "C", "T", "R", "Sk", "Pw", "Ct"], two = (a, b) => '<span class="sbx-wu-fl">' + a + '</span><span class="sbx-wu-ab">' + b + "</span>", last = (m) => m.nm.trim().split(/\s+/).slice(1).join(" ") || m.nm, n1 = (v) => (v > 0 ? '<span class="sbx-wu-pl">+</span>' : "−") + (Math.round(Math.abs(v) * 10) / 10).toFixed(1);
+    const cnt = {}; W.men.forEach((m) => (cnt[last(m)] = (cnt[last(m)] || 0) + 1)); const short = (m) => esc(cnt[last(m)] > 1 ? m.nm[0] + ". " + last(m) : last(m));
+    const td = (v, c) => '<td class="' + (v > 0 ? "sbx-wu-gn" : "sbx-wu-rd") + (c || "") + '">' + (v ? n1(v) : "") + "</td>", L = W.worked.slice().sort((a, b) => (sort < 0 ? 0 : b.g[sort] - a.g[sort]) || b.up - a.up);
+    return '<p class="sbx-wu-sum"><b class="sbx-wu-gn">+' + wuN(W.up) + "</b> skill for <b>" + W.spent + "</b> TP" + (W.down >= 0.05 ? " · −" + wuN(W.down) + " slipped" : "") + "</p>" +
+      '<table class="sbx-wu-t"><thead><tr><th></th>' + SKL.map((k, i) => '<th><button type="button" data-wsort="' + i + '" aria-pressed="' + (sort === i) + '" aria-label="Sort by ' + k[2] + '" title="Put the men who gained most ' + k[2] + ' first">' + two(WU_S[i], AB[i]) + "</button></th>").join("") + "<th>Total</th><th>" + two("TP used", "TP") + '</th><th class="sbx-wu-lf">TP left</th></tr></thead><tbody>' +
+      L.map((m) => '<tr><td title="' + esc(m.nm) + '">' + two(esc(m.nm), short(m)) + "</td>" + m.g.map((x) => td(x)).join("") + td(m.up, " sbx-wu-tl") + "<td>" + m.sp + '</td><td class="sbx-wu-lf">' + m.left + "</td></tr>").join("") +
+      '<tr class="sbx-wu-cl"><td>Club</td>' + W.cu.map((x) => td(x)).join("") + td(W.up) + "<td>" + W.spent + '</td><td class="sbx-wu-lf"></td></tr></tbody></table>' +
+      (W.sat.length ? '<p class="sbx-wu-no">Didn\'t train: ' + W.sat.map((m) => esc(m.nm) + " (" + m.left + " TP)").join(", ") + "</p>" : "");
+  }
   async function atWrapUp(team) {
     const DH = dtElfOn() ? dtMen() : null;   // 🧝 session bests, read before DT closes
     const ov = sbxModal("✅ Training report", '<div class="muted">Reading your club…</div>', true);
@@ -9495,13 +9515,14 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     const go = (mode) => dtEndOk(() => { try { localStorage.removeItem("sbx-dt-lusaved"); } catch (_) {} try { sessionStorage.setItem("sbx-lu-fix", JSON.stringify({ team: String(team), restore: mode === "restore", mode, at: Date.now() })); } catch (_) {} location.href = "/#/team/" + team; });
     wuCss();
     const box = ov.querySelector(".box"); box.classList.add("sbx-wu");
-    box.innerHTML = '<button class="x" type="button" title="Close">✕</button><h3>✅ Training report</h3><div class="muted" style="margin:-4px 0 10px">Step 1 of 2 · ' + esc(d.name || "") + " · " + mins + " min in the trainer</div>" + '<div class="sbx-wu-co">' + coWrap(team, d.name) + "</div><div data-wbody></div>" +
+    box.innerHTML = '<button class="x" type="button" title="Close">✕</button><h3>✅ Training report</h3><div class="sbx-wu-hd"><span class="muted">Step 1 of 2 · ' + esc(d.name || "") + " · " + mins + ' min in the trainer</span><span class="sbx-wu-sw" role="group" aria-label="How to show the report"><button type="button" data-wview="simple">Simple</button><button type="button" data-wview="pics">Pictures</button></span></div>' + '<div class="sbx-wu-co">' + coWrap(team, d.name) + "</div><div data-wbody></div>" +
       (slip.length ? '<h4 style="margin:14px 0 4px">💧 Below today\'s best</h4><div class="muted" style="margin-bottom:4px">These slipped since their best this session. A couple of balls tops them back up before you leave.</div>' + slip.map((x) => '<div class="row">' + x + "</div>").join("") : "") +
       '<div class="acts"><div class="msg"></div><button class="b" type="button" data-wcopy>📋 Copy report</button><button class="b go" type="button" data-wnext>Next: my lineup →</button></div>';
-    const body = box.querySelector("[data-wbody]"), draw = () => { body.innerHTML = wuHtml(W, mins, sort, all); sprHydrate(body);
+    let pics = wuPics(); const body = box.querySelector("[data-wbody]"), draw = () => { const sim = !pics; box.classList.toggle("sbx-wu-sim", sim); box.querySelectorAll("[data-wview]").forEach((b) => b.setAttribute("aria-pressed", (b.dataset.wview === "pics") === pics)); if (sim) { body.innerHTML = wuSimple(W, sort); return; } body.innerHTML = wuHtml(W, mins, sort, all); sprHydrate(body);
       // the top man starts as a still picture and moves once SmallBall's moves file is read (slow in Firefox)
       const el = body.querySelector("[data-wulive]"); if (el) { const [reel, dir, hat, uni, skin] = el.dataset.wulive.split("|"); reelsLoad().then((R) => { const A = R && el.isConnected && animFrames(R, reel, +dir, hat, uni, skin); if (A) sprEnh(...el.dataset.spr.split("|")).then(() => { if (el.isConnected) animMount(el, A); }); }).catch(() => {}); } };
     draw();
+    box.querySelectorAll("[data-wview]").forEach((b) => (b.onclick = () => { pics = b.dataset.wview === "pics"; try { localStorage.setItem("sbx-wu-view", pics ? "pics" : "simple"); } catch (_) {} draw(); }));
     body.addEventListener("click", (e) => { const b = e.target.closest("[data-wsort]"); if (b) { sort = sort === +b.dataset.wsort ? -1 : +b.dataset.wsort; draw(); } if (e.target.closest("[data-wall]")) { all = true; draw(); } });
     // SmallBall is still scoring the last few reps when you press Finish: read once more so they count.
     setTimeout(async () => { try { if (!live || !ov.isConnected) return; const d2 = await profileOf(team, 0), W2 = wuRead(d2, S); if (!live || !ov.isConnected || kitPressed() || (W2.up === W.up && W2.down === W.down && W2.spent === W.spent)) return; W = W2; draw(); } catch (_) {} }, 5000);
@@ -9509,7 +9530,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     box.querySelector("[data-wnext]").onclick = () => {
       let luS = null; try { const x = JSON.parse(localStorage.getItem("sbx-dt-lusaved") || "null"); if (x && x.team === String(team) && Date.now() - x.at < 12 * 36e5) luS = x; } catch (_) {}
       const keepFirst = !!luS || dtOpen(), keepB = (cls) => '<button class="' + cls + '" type="button" data-wl="keep" style="padding:14px;font-size:15px">💾 Keep the positions from this training session <span style="font-weight:500;opacity:.85">(your lineup as it is now · finishes training)</span></button>';
-      live = false; box.classList.remove("sbx-wu"); box.innerHTML = '<button class="x" type="button" title="Close">✕</button><h3>🧩 Your lineup</h3><div class="muted" style="margin:-4px 0 10px">Step 2 of 2</div>' +
+      live = false; box.classList.remove("sbx-wu", "sbx-wu-sim"); box.innerHTML = '<button class="x" type="button" title="Close">✕</button><h3>🧩 Your lineup</h3><div class="muted" style="margin:-4px 0 10px">Step 2 of 2</div>' +
         (pre ? (moved ? "<p>Training moved <b>" + moved + "</b> of your starters off the spots they had when you opened the trainer.</p>" : "<p>Your starters are where they were when you opened the trainer" + (Array.isArray(d.field_pos) ? "" : " (as far as the kit can tell)") + ".</p>")
           : "<p>The kit didn't note a lineup when you opened the trainer, so there's nothing to put back. You can still optimize or edit it.</p>") +
         (luS ? '<div class="msg" style="margin:0 0 10px;background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.5)">💾 You saved a lineup in the Deluxe Trainer at ' + new Date(luS.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + '. Keep it with the green button.</div>' : "") +
