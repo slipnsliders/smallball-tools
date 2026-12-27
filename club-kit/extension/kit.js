@@ -66,7 +66,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.411.0";   // filled in by the build
+  const KIT_VERSION = "1.411.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4228,6 +4228,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.411.1", d: "Dec 26", k: "fix", items: ["☀️ <b>The Deluxe Trainer field stays in daylight.</b> It no longer turns to sunset or night by your clock, and the Day, sunset, night setting is gone. Your field colors and logo stay as they were."] },
     { v: "1.411.0", d: "Dec 26", k: "small", items: ["🎬 <b>A new SBSN film: Twelve Minutes.</b> Who sank the HMS Dauntless? The kit tells you about it once, full screen, with a button to watch it on YouTube. It waits until you're out of a game or the trainer.", "😤 Yes, Grumpy Mode sees it too. Once. Then the kit goes back to leaving you alone."] },
     { v: "1.410.2", d: "Dec 26", k: "fix", items: ["⚾ <b>The kit keeps to baseball.</b> It stays off SmallBall's other sports pages, so their menus and links work as SmallBall made them."] },
     { v: "1.410.1", d: "Dec 26", k: "fix", mob: ["⚙️ On iPad, the Deluxe Trainer’s settings panel keeps its place when you flip a switch. It used to jump back to the top."], items: ["⚙️ <b>DT settings stays where you were.</b> Flip a switch far down the list and the panel keeps its place. It used to jump back to the top every time. A player sent this one in."] },
@@ -7201,7 +7202,6 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     if (t.closest('[data-dtx="mxr"]')) { try { localStorage.setItem("sbx-mx-rest", kitMxRest() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="skin"]')) { try { localStorage.setItem("sbx-dt-skin", dtModern() ? "classic" : "modern"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="keep"]')) { dtCpClose(); tpKeepOpen(); return; }
-    if (t.closest('[data-dtx="light"]')) { try { const n = { auto: "day", day: "sunset", sunset: "night", night: "" }[dtLightSet()]; if (n) localStorage.setItem("sbx-dt-light", n); else localStorage.removeItem("sbx-dt-light"); if (!dtModern()) localStorage.setItem("sbx-dt-skin", "modern"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="signs"]')) { try { localStorage.setItem("sbx-dt-signs", localStorage.getItem("sbx-dt-signs") === "0" ? "1" : "0"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="stnames"]')) { try { localStorage.setItem("sbx-dt-stnames", { auto: "both", always: "off", off: "auto" }[dtStNm()]); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="trails"]')) { try { localStorage.setItem("sbx-dt-trails", { diamond: "cages", cages: "off", off: "diamond" }[dtTrail()]); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
@@ -8310,10 +8310,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
   // run the same code as the men-list rows (dtRailClick); top-bar buttons it replaces stay hidden in the bar and are pressed
   // for you. Esc or ✕ closes. Phones keep their own ⚙️ More sheet.
   const dtLsv = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
-  // 🌇 Day, sunset, night (Benton, Dec 25): the light on the Modern field (dtLight in trainer-bridge.js). None saved = follow the clock.
-  const dtLightSet = () => { const v = dtLsv("sbx-dt-light"); return /^(day|sunset|night)$/.test(v || "") ? v : "auto"; };
-  const dtLightLbl = () => (!dtModern() ? "off" : dtLightSet() === "auto" ? "by the clock" : dtLightSet());
-  const DT_SET_KEYS = ["sbx-dt-light", "sbx-dt-direct-off", "sbx-dt-restall", "sbx-dt-0rest", "sbx-mx-rest", "sbx-dt-darkelf", "sbx-dt-chime", "sbx-dt-live", "sbx-dt-size", "sbx-dt-pies", "sbx-dt-roomy", "sbx-dt-cagetag", "sbx-dt-welcome", "sbx-dt-heat", "sbx-dt-skin", "sbx-dt-look", "sbx-dt-trails", "sbx-dt-signs", "sbx-dt-stnames", "sbx-dk-hide", "sbx-dt-board", "sbx-dt-icons", "sbx-dt-cages", "sbx-dt-pen"];
+  const DT_SET_KEYS = ["sbx-dt-direct-off", "sbx-dt-restall", "sbx-dt-0rest", "sbx-mx-rest", "sbx-dt-darkelf", "sbx-dt-chime", "sbx-dt-live", "sbx-dt-size", "sbx-dt-pies", "sbx-dt-roomy", "sbx-dt-cagetag", "sbx-dt-welcome", "sbx-dt-heat", "sbx-dt-skin", "sbx-dt-look", "sbx-dt-trails", "sbx-dt-signs", "sbx-dt-stnames", "sbx-dk-hide", "sbx-dt-board", "sbx-dt-icons", "sbx-dt-cages", "sbx-dt-pen"];
   const DTCP = [
     ["🧰 Tools", [
     ["press", "[data-dtboard=\"board\"]", "📊", "Skill board", "Every man's skills side by side, live. Click a column to sort.", () => ""],
@@ -8352,7 +8349,6 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
     ["rail", "stnames", "🏷️", "Station names", "Each man’s name on top of his cage or by his spot. Auto = hides while SmallBall’s Names button is on, always = shows both, off = never.", () => dtStNm()],
     ["rail", "trails", "☄️", "Ball trails", "Where Power, Contact and Skill balls leave a trail: the big diamond, their cages, or nowhere.", () => dtTrail()],
     ["rail", "look", "🖌️", "Field colors and logo", "Your club's colors on the track and wall, your logo on the grass. Pick a scheme or your own.", () => dtLookLbl()],
-    ["rail", "light", "🌇", "Day, sunset, night", "The light on the Modern field: by the clock (sunset from 5 PM, night from 8 PM), or always one. Men and boards stay bright.", () => dtLightLbl()],
     ["rail", "skin", "🎨", "Modern field", "Striped grass, running track, padded wall. Cages and men stay put.", () => (dtModern() ? "on" : "off")],
     ["rail", "dkh", "🃏", "SmallBall's roster", "SmallBall's player cards under the field: shown or tucked away.", () => (dkHide() ? "hidden" : "shown")],
     ]],
@@ -8917,7 +8913,6 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
         '<button type="button" class="mrow" data-dtx="trails" style="text-align:center;font-size:12px!important" title="Where Power, Contact and Skill balls leave a trail: on the big diamond, in their cages, or nowhere">☄️ Ball trails: <b>' + dtTrail() + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="look" style="text-align:center;font-size:12px!important" title="Your club\'s colors on the track, wall and top bar, your logo on the grass and your name on the wall">🖌️ Field colors and logo: <b>' + dtLookLbl() + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="keep" style="text-align:center;font-size:12px!important" title="Always leave a man some TP: training stops when he is down to his number">✋ Keep TP back: <b>' + tpKeepLbl() + "</b></button>" +
-        '<button type="button" class="mrow" data-dtx="light" style="text-align:center;font-size:12px!important" title="The light on the Modern field: by the clock, or always day, sunset or night">🌇 Day, sunset, night: <b>' + dtLightLbl() + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="heat" style="text-align:center;font-size:12px!important" title="A soft glow on the throwing lane where the man’s last 10 throws landed, and each man’s average on the THROW, POWER and PITCH boards">🔥 Throw heat map + board averages: <b>' + ((() => { try { return localStorage.getItem("sbx-dt-heat") === "0" ? "off" : "on"; } catch (_) { return "on"; } })()) + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="spent" style="text-align:center;font-size:12px!important" title="A man who runs out of TP at a station walks to rest, so AutoTrain can send its next man in">😮‍💨 0 TP walks to rest: <b>' + (dtSpentOn() ? "on" : "off") + "</b></button>" +
         (!kitMxLab() ? "" : '<button type="button" class="mrow" data-dtx="mxr" style="text-align:center;font-size:12px!important" title="A maxed man (his skill at 100, or stuck at his ceiling) stops spending TP for nothing: he walks to rest, or AutoTrain skips those balls">🚩 Maxed men walk to rest: <b>' + (kitMxRest() ? "on" : "off") + "</b></button>") +
