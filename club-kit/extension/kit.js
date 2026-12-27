@@ -14,15 +14,21 @@
   // skins), one at a time and only as many as needed; (2) uses the spare room it holds back ("sbx-spare"), which the other
   // kit scripts may also use; (3) keeps the value in this tab and in IndexedDB ("o:" + key) and puts it back once there is room.
   // `was` = what page storage held at that moment: if that has changed since, someone saved something newer and it wins.
-  const KS_COPIES = ["sbx-box-v2", "sbx-dash-cache", "sbx-potg-v1", "sbx-skins-rot", "sbx-park-cache-v1", "sbx-clan-owners", "sbx-shared-logos"];
+  const KS_COPIES = ["sbx-box-v2", "sbx-dash-cache", "sbx-potg-v1", "sbx-skins-rot", "sbx-park-cache-v1", "sbx-clan-owners", "sbx-shared-logos", "sbx-hands"];
+  // 📈 The training records grow by themselves (about 250 KB a club). They never take the room held back for settings: what
+  // doesn't fit goes straight to (3), so one more day of training can't block a switch.
+  const KS_LOGS = /^sbx-(tplog-v1|traintrack|bud-log)$/;
   const localStorage = (() => {
     let L = null; try { L = window.localStorage; } catch (_) {}
-    if (!L) return { getItem: () => null, setItem() { throw new Error("no page storage"); }, removeItem() {}, key: () => null, length: 0, kept: () => 0, room: () => false };
-    const SPARE = "sbx-spare", TAB = "sbx-keep", BIG = /^sbx-skins$/, kept = new Map();
+    if (!L) return { getItem: () => null, setItem() { throw new Error("no page storage"); }, removeItem() {}, key: () => null, length: 0, kept: () => 0, room: () => true, clear: () => 0 };
+    const SPARE = "sbx-spare", TAB = "sbx-keep", BIG = /^sbx-skins$/, HOLD = 60000, kept = new Map(); let ready = false;
     const isFull = (e) => !!e && (e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED" || e.code === 22);
     const tab = () => { try { const o = {}; kept.forEach((x, k) => { if (x.v.length + (x.was || "").length < 40000) o[k] = x; }); if (Object.keys(o).length) sessionStorage.setItem(TAB, JSON.stringify(o)); else sessionStorage.removeItem(TAB); } catch (_) {} try { document.dispatchEvent(new Event(TAB)); } catch (_) {} };   // the event tells the scripts inside the page (trainer-bridge.js…), which read the same list
     const db = (fn) => { Promise.resolve().then(() => svTx("readwrite", fn)).catch(() => {}); };   // svTx is made further down: never call it at once
-    const drop = (k) => { if (!kept.delete(k)) return; tab(); db((s) => { s.delete("o:" + k); }); };
+    // the other open SmallBall tabs hear about it at once (page storage tells them by itself, but only about what fitted)
+    let BC = null; try { BC = new BroadcastChannel("sbx-keep"); BC.onmessage = (e) => { const d = e.data || {}; if (typeof d.k !== "string" || !/^sbx/.test(d.k)) return; if (d.x && typeof d.x.v === "string") kept.set(d.k, d.x); else kept.delete(d.k); tab(); }; } catch (_) {}
+    const tell = (k, x) => { try { if (BC) BC.postMessage({ k, x }); } catch (_) {} };
+    const drop = (k) => { if (!kept.delete(k)) return; tab(); tell(k, null); db((s) => { s.delete("o:" + k); }); };
     const peek = (k) => { const x = kept.get(k); if (!x) return null; if (L.getItem(k) === x.was) return x; drop(k); return null; };
     function clearOne() {   // the rotating Gallery skins go one park at a time
       for (const k of KS_COPIES) {
@@ -34,7 +40,12 @@
     }
     const fit = (k, v) => { for (;;) { try { L.setItem(k, v); return true; } catch (e) { if (!isFull(e)) throw e; if (!clearOne()) return false; } } };
     // holds back room for settings, and leaves a little free for SmallBall's own saves
-    function room() { const had = L.getItem(SPARE) != null; if (fit(SPARE, "0".repeat(80000))) { L.setItem(SPARE, "0".repeat(60000)); return true; } return had; }
+    // no room for all of it: hold back what there is, so settings get the last of it and the training records don't
+    function room() {
+      const had = (L.getItem(SPARE) || "").length; if (fit(SPARE, "0".repeat(HOLD + 20000))) { L.setItem(SPARE, "0".repeat(HOLD)); return true; }
+      for (const n of [40000, 20000, 8000, 3000]) { if (n <= had) break; try { L.setItem(SPARE, "0".repeat(n + 4000)); L.setItem(SPARE, "0".repeat(n)); break; } catch (_) {} }
+      return false;
+    }
     let again = 0; const roomSoon = (ms) => { clearTimeout(again); again = setTimeout(() => { try { room(); } catch (_) {} back(); }, ms); };
     function back() { for (const k of [...kept.keys()]) { const x = peek(k); if (!x) continue; try { if (fit(k, x.v)) drop(k); } catch (_) {} } }
     function setItem(k, v) {
@@ -43,8 +54,9 @@
         if (!isFull(e) || !/^sbx/.test(k) || KS_COPIES.includes(k)) throw e;
         if (fit(k, v)) { drop(k); return; }
         if (BIG.test(k)) throw e;   // your own skins: the skin window says it didn't fit
-        if (L.getItem(SPARE) != null) { L.removeItem(SPARE); roomSoon(4000); if (fit(k, v)) { drop(k); return; } }
-        const x = { v, was: L.getItem(k) }; kept.set(k, x); tab(); db((s) => { s.put(x, "o:" + k); });
+        if (KS_LOGS.test(k)) { if (!ready) return; }   // this page hasn't read back what was kept yet: the next read of the club logs it
+        else if (L.getItem(SPARE) != null) { L.removeItem(SPARE); roomSoon(4000); if (fit(k, v)) { drop(k); return; } }
+        const x = { v, was: L.getItem(k) }; kept.set(k, x); tab(); tell(k, x); db((s) => { s.put(x, "o:" + k); });
       }
     }
     try { const o = JSON.parse(sessionStorage.getItem(TAB) || "{}") || {}; for (const k of Object.keys(o)) if (o[k] && typeof o[k].v === "string") kept.set(k, o[k]); } catch (_) {}
@@ -54,20 +66,27 @@
         const K = await svTx("readonly", (s) => s.getAllKeys()) || [], V = await svTx("readonly", (s) => s.getAll()) || [];
         K.forEach((q, i) => { q = String(q); if (!q.startsWith("o:") || !V[i] || kept.has(q.slice(2))) return; kept.set(q.slice(2), V[i]); peek(q.slice(2)); }); if (kept.size) tab();
       } catch (_) {}
-      roomSoon(0);
-    }, 1200);
+      ready = true; roomSoon(1200);
+    }, 0);
+    else ready = true;
+    // 🧹 the player's own "Clear old copies": how much came free. Rotating skins stay while Rotate is on (a park's next one is lined up there)
+    function clear() {
+      let n = 0, rot = false; try { rot = !!(JSON.parse(L.getItem("sbx-skin-rot") || "null") || {}).on; } catch (_) {}
+      for (const k of KS_COPIES) { if (rot && k === "sbx-skins-rot") continue; const v = L.getItem(k); if (v != null) { n += k.length + v.length; L.removeItem(k); } }
+      room(); back(); return n;
+    }
     return {
       getItem(k) { const x = kept.size ? peek(String(k)) : null; return x ? x.v : L.getItem(k); }, setItem,
       removeItem(k) { drop(String(k)); L.removeItem(k); },
       key(i) { return i < L.length ? L.key(i) : [...kept.keys()].filter((k) => L.getItem(k) == null)[i - L.length] ?? null; },
       get length() { return L.length + [...kept.keys()].filter((k) => L.getItem(k) == null).length; },
-      kept: () => kept.size, room: () => L.getItem(SPARE) != null,
+      kept: () => kept.size, room: () => (L.getItem(SPARE) || "").length >= HOLD, clear,
     };
   })();
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.414.0";   // filled in by the build
+  const KIT_VERSION = "1.414.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4229,6 +4248,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.414.1", d: "Dec 26", k: "fix", items: ["💾 <b>A full browser no longer breaks your switches.</b> SmallBall and the kit share about 5 MB in your browser. When that fills up, settings now always get the last of the room, every part of the kit sees the change, and your other open tabs do too.", "🧹 <b>Clear old copies.</b> ⚙ → 💾 Back up / restore shows what's using the room, with one button to clear what the kit can fetch again. Settings, notes, plans, training records and stadium pictures stay. If your browser is full, the kit tells you."] },
     { v: "1.414.0", d: "Dec 26", k: "small", items: ["📋 <b>A simpler training report.</b> Press Finish training and it opens as one table of numbers: what each man gained in each skill, the TP he used and the TP he has left. Tap a skill to sort by it. The picture version is one tap away on <b>Pictures</b>, and the kit remembers which one you like."] },
     { v: "1.413.0", d: "Dec 26", k: "small", mob: [], items: ["🔗 <b>Links while they train.</b> The empty corner of the Deluxe Trainer now has a box of links: your club page, Games, My clubs, Tickets, SBSN, the Hill, tournaments and Real Stats. A game that's due shows on top with a ▶ Go button. ✎ Edit picks your own links, up to 8.", "↗️ They open in a new tab, so the trainer stays open. If Background training is off, the box says so and turns it on in one tap."] },
     { v: "1.412.1", d: "Dec 26", k: "fix", items: ["☄️ <b>Deluxe Trainer switches do what they say.</b> When SmallBall's part of your browser's storage is full, a switch showed its new setting but the field kept the old one. Ball trails: cages now moves the trails to the cages, off turns them off, and Bullpen, station names, scoreboards and the other trainer switches work too."] },
@@ -5312,7 +5332,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // Every kit pop-up also carries a small 🔕 "Don't show me this one again" link (popDeco), and ⚙ → 📣 Pop-ups → Pick which
   // lists every kind with a tick. All in localStorage sbx-pops {mode, mute[], seen{kind: when}}. Things a player asked for
   // (TP alerts, box score chimes, the LIVE chip, anything opened from ⚙) are never touched.
-  const POP_KINDS = [["film", "🎬 A new Long Story Small film (once per film, even in Grumpy Mode)"], ["bonly", "⚾ Baseball only is on (once, on a game page)"], ["ezask", "🏷️ Like the play chips? (once, under the field after an 😌 Easy game)"], ["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight reminders (the video once, then a small line)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["want", "📣 Would you watch this on Twitch? (when a ProLeague or Hill game starts)"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["pgt", "🗳 New Leagues and Games pages: try and vote"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["dtskin", "🎨 The Deluxe Trainer has a new field (once)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["cardfree", "🎁 A free card is ready, or you have packs left to rip"], ["cardask", "🙋 Another owner pulled your player's card"], ["dtsale", "🎄 Season of Giving and the $10 Deluxe Trainer sale (once, ends Dec 24)"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"], ["ssq", "🦸 Super Suggester questions (only if you turned it on)"], ["mykit", "🧰 My Club Kit invite (once)"], ["lucard", "🧢 Men moved out of your lineups (once a day at most)"]];
+  const POP_KINDS = [["film", "🎬 A new Long Story Small film (once per film, even in Grumpy Mode)"], ["bonly", "⚾ Baseball only is on (once, on a game page)"], ["ezask", "🏷️ Like the play chips? (once, under the field after an 😌 Easy game)"], ["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight reminders (the video once, then a small line)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["want", "📣 Would you watch this on Twitch? (when a ProLeague or Hill game starts)"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["pgt", "🗳 New Leagues and Games pages: try and vote"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["dtskin", "🎨 The Deluxe Trainer has a new field (once)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["cardfree", "🎁 A free card is ready, or you have packs left to rip"], ["cardask", "🙋 Another owner pulled your player's card"], ["dtsale", "🎄 Season of Giving and the $10 Deluxe Trainer sale (once, ends Dec 24)"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"], ["ssq", "🦸 Super Suggester questions (only if you turned it on)"], ["mykit", "🧰 My Club Kit invite (once)"], ["lucard", "🧢 Men moved out of your lineups (once a day at most)"], ["room", "💾 This browser is out of room for the kit (once every two weeks at most)"]];
   const POP_EL = [["sbx-tnpromo", "tnp"], ["sbx-chnudge", "chn"], ["sbx-wantpop", "want"], ["sbx-sbsn-pop", "sbsn"], ["sbx-cfb-pop", "cfb"], ["sbx-clancard", "clan"], ["sbx-lnudge", "logo"], ["sbx-clip-nudge", "clip"], ["sbx-chban", "chban"], ["sbx-dtwalk", "dtwalk"], ["sbx-boxtoast", "boxpop"]];
   const POPS_KEY = "sbx-pops", PAGE_T0 = Date.now();
   function popsGet() { let o = {}; try { o = JSON.parse(localStorage.getItem(POPS_KEY) || "{}") || {}; } catch (_) {} if (!Array.isArray(o.mute)) o.mute = []; if (!o.seen || typeof o.seen !== "object") o.seen = {}; return o; }
@@ -5973,12 +5993,18 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     // phones: ask the browser not to throw the saves out when it tidies up (Firefox would show a question, so not there)
     if ((MOBILE || TABLET) && !/Firefox\/|FxiOS/.test(navigator.userAgent)) { try { navigator.storage.persist().catch(() => {}); } catch (_) {} }
   }
+  // 💾 Out of room, and clearing old copies didn't help: say so once in a while, not on the trainer or in a game. Nothing is lost.
+  if (window.top === window) setTimeout(() => { try {
+    const K = "sbx-room-said"; if (localStorage.room() || kitNew() || /^\/training/.test(location.pathname) || !popOk("room") || popBusy() || Date.now() - (Number(lsRaw(K)) || 0) < 14 * 864e5) return;
+    localStorage.setItem(K, String(Date.now())); popMark("room");
+    popLite({ k: "room", ms: 20000, art: '<span style="font-size:26px;line-height:1">💾</span>', t: "This browser is full", s: "Your settings still save. See what's using the room.", b: "Show me", go: () => openBackup() });
+  } catch (_) {} }, 25000);
   // what the kit keeps in SmallBall's page storage, biggest first
   function kitRoom() {
-    const N = { "sbx-skins": "stadium pictures", "sbx-skins-rot": "rotating skins", "sbx-tplog-v1": "training log", [LS_STORE]: "clubs, notes and logos" }, L = []; let sb = 0, all = 0;
-    try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), n = (lsRaw(k) || "").length + k.length; all += n; if (N[k]) L.push([N[k], n]); else if (!/^sbx/.test(k)) sb += n; } } catch (_) { return ""; }
-    L.push(["SmallBall itself", sb]);
-    const mb = (n) => (n / 1048576).toFixed(1) + " MB", big = L.filter((x) => x[1] > 52000).sort((a, b) => b[1] - a[1]).slice(0, 3).map((x) => x[0] + " " + mb(x[1]));
+    const N = { "sbx-skins": "stadium pictures", "sbx-skins-rot": "rotating skins", "sbx-tplog-v1": "training records", "sbx-traintrack": "training records", "sbx-bud-log": "training records", "sbx-sk-est": "training records", [LS_STORE]: "clubs, notes and logos", "sbx-radio-hist-v1": "the Radio's memory" }, T = {}, L = []; let sb = 0, all = 0;
+    try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), n = (lsRaw(k) || "").length + k.length; all += n; if (N[k]) T[N[k]] = (T[N[k]] || 0) + n; else if (KS_COPIES.includes(k)) T["old copies"] = (T["old copies"] || 0) + n; else if (!/^sbx/.test(k)) sb += n; } } catch (_) { return ""; }
+    L.push(...Object.entries(T), ["SmallBall itself", sb]);
+    const mb = (n) => (n / 1048576).toFixed(1) + " MB", big = L.filter((x) => x[1] > 52000).sort((a, b) => b[1] - a[1]).slice(0, 4).map((x) => x[0] + " " + mb(x[1]));
     return (localStorage.room() ? "" : "⚠️ This browser's room for SmallBall is full. " + (big.some((x) => /^(stadium|rotating)/.test(x)) ? "Taking out a stadium picture you don't use frees the most. " : "") + "Your settings are still being saved. ") + "Room used: " + mb(all) + " of about 5 MB" + (big.length ? " (" + big.join(", ") + ")" : "") + ".";
   }
   function openBackup() {
@@ -5989,6 +6015,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
       <div class="muted" style="margin-top:6px">The kit saves itself every day you use it and keeps the last ${SV_DAYS}. ${hand ? "Clearing this browser's website data erases these too, so " + (clOk() ? "turn on the online copy or keep a file somewhere else." : "keep a file somewhere else as well.") : "If your settings ever go missing, it puts the newest one back by itself."}</div>
       ${clOk() ? '<p style="margin-top:18px"><b>☁️ Online copy</b></p><div data-cl></div>' : ""}
       <div data-room class="muted" style="margin-top:6px"></div>
+      <div class="acts" style="justify-content:flex-start"><button class="b" type="button" data-room-clear title="Clears only what the kit can fetch again: club cards, box scores, shared logos and the like">🧹 Clear old copies</button></div>
       <p style="margin-top:18px"><b>Move to another computer or phone</b></p>
       <div class="muted">1. Get your kit out of here. 2. On the other device, open this same window and use Restore.</div>
       <p><label class="muted"><input type="checkbox" data-pics> Include logos and stadium pictures (bigger)</label></p>
@@ -6007,6 +6034,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     const bad = (full) => { msg("⚠️ Put back, except for what didn't fit in this browser: " + (full.includes("sbx-skins") ? "stadium pictures" : "some larger items") + ". Reloading…"); };
     let code = "", saves = [], got = null;
     $("[data-room]").textContent = kitRoom();
+    $("[data-room-clear]").onclick = () => { const n = localStorage.clear(); $("[data-room]").textContent = kitRoom(); msg(n > 2000 ? "🧹 " + (n > 104857 ? (n / 1048576).toFixed(1) + " MB" : Math.round(n / 1024) + " KB") + " cleared. Your settings, notes, plans, training records and stadium pictures are all still here." : "Nothing old to clear. " + (localStorage.room() ? "You have room." : "What's using the space is listed above.")); };
     const build = async () => { code = ""; $("[data-cp]").disabled = $("[data-dl]").disabled = $("[data-share]").disabled = true; const c = await makeBackup($("[data-pics]").checked); code = c; $("[data-cp]").disabled = $("[data-dl]").disabled = $("[data-share]").disabled = false; };
     const name = "SmallBall-Club-Kit-backup-" + new Date().toISOString().slice(0, 10) + ".txt";
     const file = () => new File([code], name, { type: "text/plain" });

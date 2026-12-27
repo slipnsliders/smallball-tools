@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.414.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.414.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.414.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.414.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.414.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.414.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.414.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.414.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.62 |
@@ -45,6 +45,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎛 **Control room** (Slip's own page, admin key): one sorted to-do list of prizes to send, decisions and people waiting, trends and a panel per system, with the payout manager and other admin pages opening inside it.
 - 🔔 **SB Alerts shows your day at a glance**: Due Up lists the next games in each group with the time left and ▶ Play, no tap needed. The red numbers now count games to start now, and add up to Due Up. On iPhone, the top no longer hides under the clock and the gap under Open SmallBall is closed.
 - 📲 **Lockout League and CFB Playoff alerts on your phone** (Tournament Central 4.57): tick 📲 beside each one in SB Alerts → 🔔 Alerts. The league sends the day's games at 10 AM Eastern, a last call when your club hasn't played, finals and series results. The CFB Playoff sends one when your game's window opens. Email, phone or both.
+
+## December 26, 2026 (Club Kit 1.414.1: a full browser no longer breaks your switches)
+- 💾 **A full browser no longer breaks your switches.** SmallBall and the kit share about 5 MB in your browser. When that fills up, settings now always get the last of the room, every part of the kit sees the change, and your other open tabs do too.
+- 🧹 **Clear old copies.** ⚙ → 💾 Back up / restore shows what's using the room, with one button to clear what the kit can fetch again. Settings, notes, plans, training records and stadium pictures stay. If your browser is full, the kit tells you.
 
 ## December 26, 2026 (Club Kit 1.414.0: a simpler training report)
 - 📋 **A simpler training report** (computers, phones and iPads): press Finish training and it opens as one table of numbers. See what each man gained in each skill, the TP he used and the TP he has left, with your club's total at the bottom. Drops show in red. Tap a skill to sort by it. The picture version is one tap away on **Pictures**, and the kit remembers which one you like.
