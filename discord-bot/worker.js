@@ -2081,7 +2081,7 @@ const EARN = {
   story: { on: true, due: storyDue },   // 📖 the club's approved story (storyRoute)
   take: { on: true, due: takeDue },   // 🔥 a Hot Take read on the air (hotTakesRoute)
   film: { on: true, due: filmDue },   // 🎬 a Long Story Small film, for its card word
-  movie: { on: false, due: movieDue },   // 🎟 Movie Night: a film watched to the end in the Deluxe Trainer. OFF until Benton says go
+  movie: { on: true, due: movieDue },   // 🎟 Movie Night: a film watched to the end in the Deluxe Trainer
   king: { on: true, due: kingDue },   // 👑 every time a club took the Hill (docs/cards/kings.json, scripts/king-cards.mjs)
 };
 const EARN_MAX = 400;   // new or changed cards in one go

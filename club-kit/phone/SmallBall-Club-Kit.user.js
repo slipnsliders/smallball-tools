@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.425.1
+// @version      1.426.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @exclude      https://play.smallball.com/soccer*
@@ -642,7 +642,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.425.1";   // filled in by the build
+  const KIT_VERSION = "1.426.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4831,6 +4831,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.426.0", d: "Dec 27", k: "small", mob: [], items: ["🍿 <b>Earn a Movie Night card.</b> Press <b>📺 Watch</b> on GCool’s Jukebox beside the Deluxe Trainer’s field and see <b>Twelve Minutes</b> to the end. Press <b>🎟 Get my card</b> when it shows up, sign in with your SB Alerts email, and the card is in your passport for good."] },
     { v: "1.425.1", d: "Dec 27", k: "fix", items: ["🔧 A small behind-the-scenes update. Nothing changes in your kit."] },
     { v: "1.425.0", d: "Dec 27", k: "small", mob: [], items: ["📺 <b>Watch while you train.</b> Press <b>📺 Watch</b> on GCool’s Jukebox beside the Deluxe Trainer’s field. First up: <b>Twelve Minutes</b>, SBSN’s film about who sank the HMS Dauntless, led in by our Adopt a Team ad, with two short SBSN spots after it. Every ad has a Skip button, and SmallBall Radio stays quiet until the film ends. On a small window, open it from ⚙️ DT settings → GCool’s Jukebox."] },
     { v: "1.424.0", d: "Dec 27", sw: ["sclpark"], items: ["🎓 <b>College home parks.</b> Open a SmallBall College League game and the home school's own ballpark shows, when a skin maker has painted one for the park they play in. Your own skins come back for every other game. The list of schools still waiting for a park is at <a href=\"https://smallball.club/scl/parks/\" target=\"_blank\" rel=\"noopener\">smallball.club/scl/parks</a>."] },
