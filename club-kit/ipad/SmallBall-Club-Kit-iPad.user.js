@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.418.0
+// @version      1.418.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @exclude      https://play.smallball.com/soccer*
@@ -643,7 +643,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.418.0";   // filled in by the build
+  const KIT_VERSION = "1.418.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4813,6 +4813,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.418.1", d: "Dec 27", k: "fix", sw: ["team05"], mob: [], items: ["🕰️ <b>Play a game is red again</b> on the 2005 team page."] },
     { v: "1.418.0", d: "Dec 27", k: "small", sw: ["team05"], mob: [], items: ["🕰️ <b>Your 2005 team page has all your kit buttons now.</b> 📋 ClipBoard, 📜 Training log, Training and Play a game sit under your club's name, and every other kit part is on from the start: rating, records, last 10 games, Team TP, the skill board and more.", "✓ <b>Keep it or lose it.</b> Each part has a small ✓ and −. ✓ keeps it, − takes it off, and there's an Undo. <b>✓ Keep all</b> settles the whole page. Anything you took off waits in <b>🧩 Build my page</b>, with a button for the plain 2005 page too. If you already built your page, it stays the way you left it, plus the two new buttons."] },
     { v: "1.417.3", d: "Dec 27", k: "fix", items: ["🧢 The note about bringing a coach back on a phone points to the right place now: ⚙️ settings → 🧝 Deluxe Trainer → 🧢 Coach."] },
     { v: "1.417.2", d: "Dec 27", k: "fix", mob: ["🧢 <b>More room in the trainer on phones.</b> On a phone, the coach is off unless you picked one. Want one? ⚙️ settings → 🧝 Deluxe Trainer → 🧢 Coach."], items: ["🧢 <b>More room in the trainer on phones.</b> The coach is off there unless you picked one. Computers and iPads still take turns until you pick."] },
@@ -31310,7 +31311,7 @@ html[data-sbx-tsec="y05"] main > :is(.teamhead, #sbx-scout) { display: none !imp
 #sbx-tp5 .tp5-kp { display: inline-flex; gap: 2px; margin-left: 6px; vertical-align: middle; } #sbx-tp5 .tp5-go .tp5-kp { margin-left: 0; } #sbx-tp5 .tp5-now .tp5-kp { flex-direction: column; justify-content: center; margin: 0 6px 0 0; }
 #sbx-tp5 .tp5-kp button { box-sizing: border-box; min-width: 0; width: 20px; height: 20px; padding: 0; border: 1px solid #6c70a8; border-radius: 4px; background: #fff; color: #1a2266; font: bold 13px/1 Arial, sans-serif; letter-spacing: 0; text-align: center; cursor: pointer; } #sbx-tp5 .tp5-kp button:hover { background: #1d7a35; color: #fff; } #sbx-tp5 .tp5-kp button + button:hover { background: #a3101b; }
 #sbx-tp5 .tp5-kl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 4px 8px; color: #1a2266; font: 12px Arial, sans-serif; } #sbx-tp5 .tp5-kl > span { white-space: nowrap; } #sbx-tp5 .tp5-und { margin: 0 0 8px; border: 1px solid #8f94c8; border-radius: 4px; background: #f1f5f9; font-size: 13px; }
-#sbx-tp5 .tp5-go .tp5-kw > :is(a, button):hover { text-decoration: none; color: #cc0000; } #sbx-tp5 .tp5-go a.tp5-play { background: linear-gradient(#e2343e, #a3101b); color: #fff; border-color: #7d0e13; }
+#sbx-tp5 .tp5-go .tp5-kw > :is(a, button):hover { text-decoration: none; color: #cc0000; } #sbx-tp5 .tp5-go .tp5-kw > a.tp5-play.tp5-play { background: linear-gradient(#e2343e, #a3101b); color: #fff; border-color: #7d0e13; }
 #sbx-tp5 .tp5-kit { display: flex; gap: 10px; } #sbx-tp5 .tp5-kit i { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 35% 30%, #fff, #c9cce6 75%); box-shadow: 0 0 0 2px #8f94c8, 0 2px 4px rgba(0,0,0,.35); } #sbx-tp5 .tp5-kit svg { width: 38px; height: 38px; } #sbx-tp5 .tp5-kit img { width: 40px; height: 40px; object-fit: contain; }
 #sbx-tp5 .tp5-id { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; padding: 7px 24px; background: #b4b8de; border-bottom: 1px solid #6c70a8; color: #1a2266; } #sbx-tp5 .tp5-id a { color: #1a2266; } #sbx-tp5 .tp5-id .tp5-no { color: #cc0000; font-size: 15px; letter-spacing: 1px; } #sbx-tp5 .tp5-id img { height: 13px; vertical-align: -2px; border: 1px solid #8f94c8; }
 :is(#sbx-tp5, #sbx-y05p) .tp5-now { display: flex; flex-wrap: wrap; background: linear-gradient(#fff, #e3e5f3); border-bottom: 1px solid #8f94c8; } :is(#sbx-tp5, #sbx-y05p) .tp5-cl { flex: 1 1 auto; padding: 6px 12px 7px; border-right: 1px solid #b4b8de; text-align: center; } :is(#sbx-tp5, #sbx-y05p) .tp5-cl:last-child { border-right: 0; }
