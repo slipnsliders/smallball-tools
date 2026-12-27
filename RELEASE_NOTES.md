@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.422.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.422.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.422.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.422.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.424.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.424.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.424.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.424.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.64 |
@@ -18,7 +18,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎓 **The College League in your Morning Round-Up** (Tournament Central 4.64): your school's series first, with the games you start and a ▶ Play button, then yesterday's SCL scores and what opens next. Leave it out any time under What's in your paper in SB Alerts.
 - 🎓 **College League scoreboards for Discord**: one per matchup of conferences each week, with every series on it, filling in as games are played. Scores wait until the game has aired. They start once a channel is picked.
 - 🎓 **College League alerts in SB Alerts** (Tournament Central 4.63): if your club plays for a school in the SmallBall College League, tick 📲 beside 🎓 College League under 🔔 Alerts to hear about your games on your phone. You hear when your window opens and which games you start, with a ▶ Play button, get a last call 12 hours before it closes if your game isn't played, and the final once it has aired. Off until you tick it. SCL already sends its own emails, so ours stay off unless you ask for them. smallball.club/alerts/
-- 🎓 **SmallBall College League page** (smallball.club/scl/): this week's college matchups and who starts each game, every school in the league, and which ones are still open, with a button to pick yours on SCL's site. Choose your school to see just its games. Scores stay hidden until you tap. It's in the Play menu under Leagues.
+- 🎓 **SmallBall College League page** (smallball.club/scl/): this week's college matchups and who starts each game, every school in the league, and which ones are still open, with a button to pick yours on SCL's site. Choose your school to see just its games. Scores stay hidden until you tap. It's in the Play menu under Leagues. A college ballpark at dusk, with the outfield tailgate in full swing, runs across the top.
 - 💤 **ZZZ mode on the Hill and the Farm, starting with Season 2** (Hold the Hill 4.78, Benton, Dec 27): a club that goes 5 days without playing a charge of its own drops one spot a day until it does. A heads-up posts the day before, sleeping clubs show 💤 on the leaderboard, and the Ace and Farm Dog are exempt.
 - 💤 **Sleeping clubs on the Farm Hill** (Hold the Hill 4.76): an inactive Farm club can lose its spot and show as 💤 under the ladder. It comes back at #3 as soon as its owner charges a Farm club with it.
 - 🧵 **New on the Unofficial Timeline: “Is this game dead?”** (smallball.club/lore/is-this-game-dead/): the forum thread from the years SmallBall was away, 24 posts from 2021 to 2023, and who came back. Five new moments fill in 2021, 2022 and 2023.
@@ -52,6 +52,13 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎛 **Control room** (Slip's own page, admin key): one sorted to-do list of prizes to send, decisions and people waiting, trends and a panel per system, with the payout manager and other admin pages opening inside it.
 - 🔔 **SB Alerts shows your day at a glance**: Due Up lists the next games in each group with the time left and ▶ Play, no tap needed. The red numbers now count games to start now, and add up to Due Up. On iPhone, the top no longer hides under the clock and the gap under Open SmallBall is closed.
 - 📲 **Lockout League and CFB Playoff alerts on your phone** (Tournament Central 4.57): tick 📲 beside each one in SB Alerts → 🔔 Alerts. The league sends the day's games at 10 AM Eastern, a last call when your club hasn't played, finals and series results. The CFB Playoff sends one when your game's window opens. Email, phone or both.
+
+## December 27, 2026 (Club Kit 1.424.0: college home parks)
+- 🎓 **College home parks**: open a SmallBall College League game and the home school's own ballpark shows, when a skin maker has painted one for the park they play in. Your own skins come back for every other game, and a line under the field turns it off. Tennessee's Lindsey Nelson Stadium by TRD is first. On a phone or iPad you need the small SmallBall Skins script, same as for other skins.
+- 🏟 **Which schools still need a park**: smallball.club/scl/parks lists every school, its real ballpark and the SmallBall park to paint for.
+
+## December 27, 2026 (Club Kit 1.423.0: College League games on the Community Channel)
+- 🎓 **SmallBall College League games cut in on the Community Channel**: when one is live, it comes on the way Lockout League games do, with a Breaking In card over the scoreboard (never the field) and each club's school under its name, in plain words. Lockout League games still go first, and a game viewers picked is left alone. First games: Friday, January 1, 9:30 PM Eastern.
 
 ## December 27, 2026 (Club Kit 1.422.0: school chips)
 - 🎓 **School chips**: a club that plays in the SmallBall College League wears its school next to its name, in the school's colors, on its club page and in SmallBall's own lists. If you play for a school too, its rivals get a 🔥, and rivalry games are marked in your College League schedule and Due Up. The switch is in ⚙ Settings → 🖼️ Logos & badges.
