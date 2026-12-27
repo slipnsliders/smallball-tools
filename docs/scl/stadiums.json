@@ -1,6 +1,6 @@
 {
-"about": "Hand-edited. Real home ballparks of the College League schools (st empty = no varsity baseball team today), and the Gallery skins somebody here looked at and matched to a school. A skin only shows in a game played in the SmallBall park it was painted for. logos: 1 = school logos or mascots are painted in. show: all = every checked skin, clean = only skins without logos, off = none. scripts/scl-parks.mjs turns this into parks.json.",
-"show": {"kit": "all", "sbsn": "clean"},
+"about": "Hand-edited. Real home ballparks of the College League schools (st empty = no varsity baseball team today), and the Gallery skins somebody here looked at and matched to a school. A skin only shows in a game played in the SmallBall park it was painted for. logos: 1 = school logos or mascots are painted in. show: all = every checked skin, clean = only skins without logos, off = none (Benton, Dec 27 2026: show them everywhere, logos included). scripts/scl-parks.mjs turns this into parks.json.",
+"show": {"kit": "all", "sbsn": "all"},
 "skins": [
  {"id": "c05-lindsey-nelson-stadium-8t91x", "sid": "tennessee", "logos": 1},
  {"id": "c07-baylor-bears-pa9dv", "sid": "baylor", "logos": 1},

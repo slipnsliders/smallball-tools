@@ -32,7 +32,7 @@ h1{margin:0 0 8px}h2{margin:30px 0 4px;font-size:28px}h3{margin:0;font-size:20px
 <div id="list"></div>
 <h2>Painting one</h2>
 <p>Open the Prompt Maker from a school's card (it's set to the right park), then <a href="../../skins/#share">share your skin to the Gallery</a> with the school or ballpark in its name. It shows up here to be checked, and then it goes into games by itself.</p>
-<p class="note">Leave out school logos and mascots if you want your park on SBSN too. School colors, the ballpark's name and the scenery are all fine.</p>
+<p class="note">Parks on this list show on SBSN and the Community Channel too.</p>
 </div>
 <script>
 (function () {
@@ -48,7 +48,7 @@ h1{margin:0 0 8px}h2{margin:30px 0 4px;font-size:28px}h3{margin:0;font-size:20px
     h += '<small>' + (s.st ? esc(s.st) + ', ' : '') + esc(s.city) + '</small>';
     if (!s.st) h += '<small>No varsity baseball team, so there is no real ballpark to copy. Make one up.</small>';
     if (s.club) h += '<small>' + (s.park ? 'Plays in <b>' + esc(PARKS[s.park] || 'Park ' + s.park) + '</b> on SmallBall' : 'No home game seen yet') + '</small>';
-    if (s.s === 'on') h += '<small>In games now: ' + gal(k, k.name) + ' by ' + esc(k.by) + (k.logos ? '. Has school logos.' : '') + '</small>';
+    if (s.s === 'on') h += '<small>In games now: ' + gal(k, k.name) + ' by ' + esc(k.by) + '</small>';
     if (s.s === 'move') h += '<small>' + gal(k, k.name) + ' by ' + esc(k.by) + ' is painted for <b>' + esc(PARKS[k.park]) + '</b>. It shows once it is repainted for ' + esc(PARKS[s.park] || 'their park') + ', or if the club moves there.</small>';
     s.f.forEach(function (x) { h += '<small>New in the Gallery, waiting to be checked: ' + gal(x, x.name) + ' by ' + esc(x.by) + '</small>'; });
     if (s.park && s.s !== 'on') h += '<p class="do"><a href="../../skins/prompt/?park=' + s.park + '">Prompt Maker for this park</a></p>';

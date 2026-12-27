@@ -1,4 +1,4 @@
-{"show":{"kit":"all","sbsn":"clean"},"skins":[
+{"show":{"kit":"all","sbsn":"all"},"skins":[
 {"id":"c05-lindsey-nelson-stadium-8t91x","sid":"tennessee","club":"114372","park":5,"name":"Lindsey Nelson Stadium","by":"TRD","img":"https://smallball-bot.bamafan425.workers.dev/skins/c05-lindsey-nelson-stadium-8t91x.jpg","logos":1},
 {"id":"c07-baylor-bears-pa9dv","sid":"baylor","club":"1121","park":7,"name":"Baylor Bears","by":"TRD","img":"https://smallball-bot.bamafan425.workers.dev/skins/c07-baylor-bears-pa9dv.jpg","logos":1},
 {"id":"c02-kansas-jayhawks-p8z3s","sid":"kansas","club":"1064","park":2,"name":"Kansas Jayhawks","by":"TRD","img":"https://smallball-bot.bamafan425.workers.dev/skins/c02-kansas-jayhawks-p8z3s.jpg","logos":1}],"found":[],"games":[["131351","114372",1798857000000,1799202600000,""],["117296","1121",1798857000000,1799202600000,""],["1048","1064",1798857000000,1799202600000,""],["35490","1121",1799461800000,1799807400000,""],["66348","114372",1799461800000,1799807400000,""],["77879","1064",1799461800000,1799807400000,""]],"schools":[
