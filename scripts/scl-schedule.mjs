@@ -14,13 +14,13 @@ const time = (v) => { const t = Date.parse(v); return Number.isFinite(t) ? t : 0
 const runs = (v) => (Number.isInteger(v) && v >= 0 ? v : null);
 
 // One feed game in our short form: ev/kind/name = its event, n = slot, o/c = window opens/closes, a/h = away/home
-// (s school, sid school id, id club), st = status, r = result (o outcome, g SmallBall game id, a/h runs)
+// (s school, sid school id, id club), st = status, r = result (o outcome, g SmallBall game id, a/h runs, t first pitch or 0)
 export function game(g) {
   const side = (s) => ({ s: text(s && s.schoolName, 60), sid: text(s && s.schoolId, 60), id: id(s && s.clubId) });
   const out = { id: text(g.id, 120), ev: text(g.event && g.event.id, 80), kind: text(g.event && g.event.kind, 30), name: text(g.event && g.event.name, 90), n: runs(g.slot),
     o: time(g.opensAt), c: time(g.closesAt), a: side(g.away), h: side(g.home), st: text(g.status, 30) };
   const r = g.result;
-  if (r) out.r = { o: text(r.outcome, 30), g: id(r.gameId), a: runs(r.awayRuns), h: runs(r.homeRuns) };
+  if (r) out.r = { o: text(r.outcome, 30), g: id(r.gameId), a: runs(r.awayRuns), h: runs(r.homeRuns), t: time(r.firstPitchAt) };
   return out.id && out.o && out.c ? out : null;
 }
 export function schools(d) {

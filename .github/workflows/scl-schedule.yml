@@ -1,11 +1,11 @@
-# 🎓 College League matchups robot: about every 20 minutes, copies the SmallBall College League's public schedule and
+# 🎓 College League matchups robot: about every 10 minutes, copies the SmallBall College League's public schedule and
 # results into docs/scl/schedule.json for smallball.club/scl/ (scripts/scl-schedule.mjs). No secret. Commits only that
 # file, as "College League schedule update", and only when something changed (or every 6 hours to show it still checks).
 name: College League schedule
 
 on:
   schedule:
-    - cron: "8,28,48 * * * *"
+    - cron: "3-59/10 * * * *"
   workflow_dispatch:
 
 permissions:
