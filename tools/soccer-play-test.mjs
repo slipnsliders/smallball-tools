@@ -19,6 +19,7 @@ await Promise.all([["computer", 1280, 900], ["phone", 390, 664]].map(async ([n, 
   await p.fill("#q", "7694"); ok(/MerovinGian/.test(await p.innerText("#hits")), n + ": finds an old club by number");
   await p.fill("#cq", "212"); ok(/lostpatriot/.test(await p.innerText("#clist")), n + ": finds a season's champion");
   ok(/play\.smallball\.com\/soccer/.test(await p.innerText("#page")), n + ": shows the game's page");
+  ok(/^\d+\.\d+\.\d+$/.test(await p.innerText("#vnow")) && (await p.$$("#vlist li")).length > 2, n + ": the version tracker lists the versions");
   await p.click("#hbtn"); const f = await (await p.waitForSelector("#box iframe")).contentFrame(); await f.waitForFunction(() => globalThis.derbyTest && derbyTest.now.scr === "play", null, { timeout: 20000 }); await p.waitForTimeout(1500); await shot("play");
   const r = await (await f.$("#cv")).boundingBox(), x = r.x + r.width / 2, y = r.y + r.height * .8; await p.mouse.move(x, y); await p.mouse.down(); for (let i = 1; i <= 6; i++) { await p.mouse.move(x + i * 8, y - i * .08 * r.height); await p.waitForTimeout(16); } await p.mouse.up();
   ok(await f.waitForFunction(() => derbyTest.now.dots.length === 1, null, { timeout: 9000 }).then(() => true, () => false), n + ": a swipe takes a penalty kick");

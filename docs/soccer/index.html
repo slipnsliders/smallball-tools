@@ -6,7 +6,7 @@
 <!-- ⚽ SmallBall Soccer Tracker (Benton, Dec 26, 2026: "holds all the information and we keep an eye on it soon as it goes live ...
      include all info on previous version of footy we can find").
      To update: add a line at the top of NEWS, move an answered question from ASK to KNOW, all in the script below. START = first season.
-     The game page's status and version: status.json, kept by scripts/soccer-watch.mjs (hourly). Never put the invite-only rules here
+     The game page's status and version: status.json, kept by scripts/soccer-watch.mjs (about every half hour). New version = add a line to VER (what changed, as a rumor). Never put the invite-only rules here
      before the game opens; "Sources are saying" gives the main points as rumors (Benton, Dec 26: "Less vague and more prominent"): no training rates, quotes or where it came from. Old game data: old.js (champions, club list). Longer old leaderboards live in the Record Book (records/#footy). -->
 <style>
 :root{--bg:#0e1b33;--panel:#15264a;--edge:#2a3c66;--ink:#f4ebd9;--muted:#aab5cd;--gold:#f2b705}
@@ -41,6 +41,7 @@ input[type=search]{width:100%;min-height:44px;margin-bottom:10px;padding:0 12px;
 th{padding:4px 8px;border-bottom:2px solid var(--edge);text-align:left;color:var(--muted);font-size:14px}
 td{padding:6px 8px;border-bottom:1px solid var(--edge);vertical-align:top}.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}td.n{overflow-wrap:normal}
 .more{min-height:44px;padding:0 18px;margin-top:12px;border:1px solid var(--edge);border-radius:999px;background:none;color:var(--ink);font-size:16px;font-weight:700;cursor:pointer}
+.ver{font:42px/1 'Alfa Slab One',serif;color:var(--gold)}
 .time{list-style:none;padding:0}.time li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;padding:9px 0;margin:0;border-bottom:1px solid var(--edge)}.time li:last-child{border:0}.time b{color:var(--gold)}
 dl{display:grid;grid-template-columns:112px minmax(0,1fr);gap:7px 12px;margin:0}dt{font-weight:700}dd{margin:0}
 @media(max-width:860px){.two{grid-template-columns:minmax(0,1fr);gap:0}}
@@ -52,7 +53,7 @@ dl{display:grid;grid-template-columns:112px minmax(0,1fr);gap:7px 12px;margin:0}
 <div class="clock" id="clock" role="timer" aria-label="Time until the first season"></div><p class="note" id="when"></p>
 <div class="go2"><button type="button" id="hbtn" class="one-play">Play penalty kicks</button><a class="one-alt" href="#sources">Sources say…</a></div><a class="down" href="#all">Everything else ↓</a></header>
 <div class="wrap" id="all">
-<nav class="jump" aria-label="On this page"><a class="one-alt" href="#sources">Sources are saying</a><a class="one-alt" href="#new">What we know</a><a class="one-alt" href="#find">Find your old club</a><a class="one-alt" href="#old">The old game</a><a class="one-alt" href="#champs">Every champion</a></nav>
+<nav class="jump" aria-label="On this page"><a class="one-alt" href="#sources">Sources are saying</a><a class="one-alt" href="#new">What we know</a><a class="one-alt" href="#versions">Version tracker</a><a class="one-alt" href="#find">Find your old club</a><a class="one-alt" href="#old">The old game</a><a class="one-alt" href="#champs">Every champion</a></nav>
 <section id="sources"><h2>Sources are saying…</h2><ul>
 <li><b>The original is under the hood.</b> The ball moves the way it did in the 2003 game.</li>
 <li><b>Fifteen men to a club.</b> Eleven start and four sit. Every man gets his own random gifts, so some learn a skill fast and some never will.</li>
@@ -70,6 +71,7 @@ dl{display:grid;grid-template-columns:112px minmax(0,1fr);gap:7px 12px;margin:0}
 <section id="play"><div><h2>Play while you wait</h2><p>Ten penalty kicks from our <a href="../derby/?sport=soccer">SmallBall Derby</a>. Swipe to shoot, and bend it if you can. It's our own mini game, not the new SmallBall Soccer.</p></div><button type="button" id="pbtn" class="one-play" aria-expanded="false" aria-controls="box">Play</button><div id="box" hidden></div></section>
 <div class="two"><div>
 <section id="new"><h2>What we know</h2><blockquote>“SmallBall Soccer is NOT SmallBall Football. This starts fresh!”<br><span class="note">The Commish on Discord, December 26, 2026</span></blockquote><ul id="know"></ul><p id="page" hidden></p></section>
+<section id="versions" hidden><h2>Version tracker</h2><p>The game's page is on version</p><p class="ver" id="vnow"></p><ul class="time" id="vlist"></ul><button type="button" class="more" id="vmore" hidden>Show older versions</button><p class="note">Dates are when we first saw each version. We look at the page about every half hour. What changed is our own read, not official notes.</p></section>
 </div><div>
 <section><h2>News</h2><ul class="time" id="news"></ul></section>
 <section><h2>What we don't know yet</h2><ul id="ask"></ul><p class="note">Each one gets its answer here as soon as there is one.</p></section>
@@ -121,6 +123,12 @@ dl{display:grid;grid-template-columns:112px minmax(0,1fr);gap:7px 12px;margin:0}
     ['Dec 26', 'The Commish announces SmallBall Soccer on Discord. This page opens.'],
     ['Dec 17', 'The player forums open a soccer section with the old guides, champions and club list.']];
 
+  // What changed in each version, as a rumor (same rule as "Sources are saying"). A version with no line here just shows its date.
+  var VER = {
+    '0.9.12': '<b>Tap a man in practice and he\'s the magnet.</b> Sources say his teammates look for him first, he carries the ball at the goal, a defender often slides in on him, and he shoots more often and from farther out.',
+    '0.9.9': 'We didn\'t catch what changed.',
+    '0.9.8': 'The first version we saw.' };
+
   var $ = function (id) { return document.getElementById(id); }, D = window.SBFB;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
   $('know').innerHTML = KNOW.map(function (t) { return '<li>' + t + '</li>'; }).join('');
@@ -135,12 +143,16 @@ dl{display:grid;grid-template-columns:112px minmax(0,1fr);gap:7px 12px;margin:0}
   }
   tick = setInterval(clock, 1000); clock();
 
-  // The game's own page, read hourly by scripts/soccer-watch.mjs
+  // The game's own page, read by scripts/soccer-watch.mjs
   fetch('status.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (s) {
     var a = '<a href="https://play.smallball.com/soccer" target="_blank" rel="noopener">play.smallball.com/soccer</a>', day = function (t) { return new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric' }); };
     $('page').innerHTML = s.state === 'alpha' ? '<b>The game\'s page:</b> ' + a + '. For now it says “invite only, and everything may change.”' + (s.ver ? ' Version ' + esc(s.ver) + '.' : '') : '<b>The game\'s page has changed</b> and no longer says invite only: ' + a + '.';
     $('page').hidden = false;
-    var L = s.log.slice(0, -1).slice(0, 4).map(function (x, i) { return '<li><b>' + day(x[0]) + '</b><span>' + (x[1] !== s.log[i + 1][1] && x[1] !== 'alpha' ? 'The game\'s page no longer says invite only.' : 'The game\'s page moves to version ' + esc(x[2]) + '.') + '</span></li>'; }).join('');
+    var L = s.log.filter(function (x, i) { return s.log[i + 1] && x[1] !== s.log[i + 1][1] && x[1] !== 'alpha'; }).map(function (x) { return '<li><b>' + day(x[0]) + '</b><span>The game\'s page no longer says invite only.</span></li>'; }).join('');
+    // every version once, newest first
+    var V = s.log.filter(function (x, i) { return x[2] && (!s.log[i + 1] || s.log[i + 1][2] !== x[2]); }), time = function (t) { return new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
+    var list = function (n) { $('vlist').innerHTML = V.slice(0, n).map(function (x) { return '<li><b>' + esc(x[2]) + '</b><span>' + day(x[0]) + ', ' + time(x[0]) + (VER[x[2]] ? '<br>' + VER[x[2]] : '') + '</span></li>'; }).join(''); $('vmore').hidden = V.length <= n; };
+    if (V.length) { $('vnow').textContent = V[0][2]; list(6); $('vmore').onclick = function () { list(99); }; $('versions').hidden = false; }
     if (L) $('news').insertAdjacentHTML('afterbegin', L);
   }).catch(function () {});
 
