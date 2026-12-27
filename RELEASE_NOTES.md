@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.413.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.413.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.413.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.413.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.414.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.414.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.414.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.414.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.62 |
@@ -45,6 +45,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎛 **Control room** (Slip's own page, admin key): one sorted to-do list of prizes to send, decisions and people waiting, trends and a panel per system, with the payout manager and other admin pages opening inside it.
 - 🔔 **SB Alerts shows your day at a glance**: Due Up lists the next games in each group with the time left and ▶ Play, no tap needed. The red numbers now count games to start now, and add up to Due Up. On iPhone, the top no longer hides under the clock and the gap under Open SmallBall is closed.
 - 📲 **Lockout League and CFB Playoff alerts on your phone** (Tournament Central 4.57): tick 📲 beside each one in SB Alerts → 🔔 Alerts. The league sends the day's games at 10 AM Eastern, a last call when your club hasn't played, finals and series results. The CFB Playoff sends one when your game's window opens. Email, phone or both.
+
+## December 26, 2026 (Club Kit 1.414.0: a simpler training report)
+- 📋 **A simpler training report** (computers, phones and iPads): press Finish training and it opens as one table of numbers. See what each man gained in each skill, the TP he used and the TP he has left, with your club's total at the bottom. Drops show in red. Tap a skill to sort by it. The picture version is one tap away on **Pictures**, and the kit remembers which one you like.
 
 ## December 26, 2026 (Hold the Hill 4.75: new callouts)
 - 📣 **New Hill callouts** (Hold the Hill 4.75): one picture shows who's called out, who they can charge and the odds, with a lot more trash talk that doesn't repeat. Main Hill only.
