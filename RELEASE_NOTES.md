@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.415.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.415.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.415.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.415.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.416.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.416.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.416.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.416.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.62 |
@@ -45,6 +45,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎛 **Control room** (Slip's own page, admin key): one sorted to-do list of prizes to send, decisions and people waiting, trends and a panel per system, with the payout manager and other admin pages opening inside it.
 - 🔔 **SB Alerts shows your day at a glance**: Due Up lists the next games in each group with the time left and ▶ Play, no tap needed. The red numbers now count games to start now, and add up to Due Up. On iPhone, the top no longer hides under the clock and the gap under Open SmallBall is closed.
 - 📲 **Lockout League and CFB Playoff alerts on your phone** (Tournament Central 4.57): tick 📲 beside each one in SB Alerts → 🔔 Alerts. The league sends the day's games at 10 AM Eastern, a last call when your club hasn't played, finals and series results. The CFB Playoff sends one when your game's window opens. Email, phone or both.
+
+## December 26, 2026 (Club Kit 1.416.0: training records get their own room)
+- 📈 **Training records have plenty of room now.** They were the biggest thing in SmallBall's small 5 MB space, about a quarter MB for every club. They moved into your browser's bigger storage, so owners of many clubs won't run out. It happens by itself and nothing is deleted.
 
 ## December 26, 2026 (Club Kit 1.415.0: stadium pictures get their own room)
 - 🏟 **Room for all your stadium pictures.** They moved out of SmallBall's small 5 MB space into your browser's bigger storage, so a full set of skins no longer crowds out your settings. It happens by itself and nothing is deleted.
