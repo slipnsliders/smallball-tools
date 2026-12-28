@@ -97,6 +97,7 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 .cta{text-align:center}.big{display:block;font-size:22px;padding:16px}
 .nights,.duo,.links,.low{grid-template-columns:1fr}.nt{min-height:168px}.n3{background-size:cover}}
 @media(max-width:560px){.wall{grid-template-columns:repeat(3,1fr)}.wall .far{display:none}.tk{gap:10px;padding:14px 22px}.tk.top{padding:16px 24px}.tk.top b{font-size:28px}}
+.dt[hidden]{display:none}.tk.dt{background:radial-gradient(circle at 0 50%,transparent 11px,#cfe3ff 12px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 11px,#cfe3ff 12px) right/51% 100% no-repeat}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.wall li{animation:none}}
 </style><script src="../assets/sitebar.js?v=20261228i" defer></script><link rel="stylesheet" href="../assets/one-style.css?v=1">
 </head><body>
@@ -150,7 +151,8 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 </div>
 <div><h2>What you play for</h2>
 <div class="tk top"><i>1st</i><span><b>Stadium ticket</b><small>Win the Elite bracket and get a new ballpark</small></span></div>
-<div class="tk"><i>1st</i><span><b>Quick Train ticket</b><small>Win any other bracket</small></span></div>
+<div class="tk dt" hidden><i>1st</i><span><b>Deluxe Trainer ticket</b><small>Win the under 5★ bracket. This weekend only, Jan 1 to 3</small></span></div>
+<div class="tk"><i>1st</i><span><b>Quick Train ticket</b><small id="qt1">Win any other bracket</small></span></div>
 <div class="tk"><i>2nd</i><span><b>Quick Train ticket</b><small>In every bracket</small></span></div>
 <div class="tk"><i>3rd</i><span><b>Quick Train ticket</b><small>In every bracket</small></span></div>
 <div class="tk"><i>4th</i><span><b>Quick Train ticket</b><small>In every bracket</small></span></div>
@@ -186,7 +188,7 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 <details><summary>Will people see my players' skills?</summary><p>No. We need the exact numbers to run the game, but we never publish them.</p></details>
 <details><summary>Do these games count anywhere?</summary><p>Only in the Sim Cup's own <a href="results/">standings and game history</a>. They stay out of SmallBall's standings, Real Stats, the record books and Hold the Hill.</p></details>
 <details><summary>Is this the Sunday Sandlot Scramble?</summary><p>No. In the Scramble you team up with another club and play real games. Here each club plays for itself, and the games run without you.</p></details>
-<details><summary>What if my bracket is nearly empty?</summary><p>A bracket needs four clubs. If it has fewer, those clubs move into the next bracket up. If the 8 to 10★ bracket is short, it joins the 5 to 7.9★ one. If Elite is short, its clubs play in 8 to 10★ and that champion wins the Stadium ticket.</p></details>
+<details><summary>What if my bracket is nearly empty?</summary><p>A bracket needs four clubs. If it has fewer, those clubs move into the next bracket up. If the 8 to 10★ bracket is short, it joins the 5 to 7.9★ one. If Elite is short, its clubs play in 8 to 10★ and that champion wins the Stadium ticket.<span class="dt" hidden> If the under 5★ bracket is short this weekend, its clubs move up and the Deluxe Trainer ticket isn't given out.</span></p></details>
 <details><summary>How does Elite work?</summary><p>It's for clubs at 8★ and up, and each owner gets one club in it. Your first 8★+ club goes in by itself. To send a different one, sign in above and press "Send to Elite" next to it. A club plays in one bracket only, so your other clubs stay in 8 to 10★.</p></details>
 <details><summary>Do I have to sign up every week?</summary><p>No. Your club stays in until you take it out here. Sign-ups after Friday's deadline count for the next weekend.</p></details>
 <details><summary>Can I back out?</summary><p>Yes, right here, any time before sign-ups close on Friday. After that you're in for that weekend; if something is wrong, tell Slip in <a href="https://discord.gg/TyuPzcR5mR">Discord</a>.</p></details>
@@ -218,6 +220,7 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
   function spot(id) { var L = up().in, x = L.filter(function (y) { return y.id === id; })[0]; if (!x) return ''; var B = L.filter(function (y) { return y.bk === x.bk; }), k = B.indexOf(x) + 1, nm = BK.filter(function (b) { return b[0] === x.bk; })[0][1]; return x.wait ? 'Waiting list for ' + nm + ', spot ' + (k - S.cap) : 'In' + (x.st == null ? '' : ', ' + nm + ' bracket'); }
   function draw() {
     if (S.at) $('f-when').textContent = nights();
+    var dt = S.n === 1; [].forEach.call(document.querySelectorAll('.dt'), function (x) { x.hidden = !dt; }); $('qt1').textContent = dt ? 'Win the 8 to 10★ or the 5 to 7.9★ bracket' : 'Win any other bracket';   // Benton, Dec 27: a Deluxe Trainer for the under 5★ champion, "for just this week"
     $('s-cap').textContent = S.cap; $('s-close').textContent = S.close ? ' (' + when(S.close) + ')' : ''; $('q-bet').textContent = S.at ? ' (' + when(S.at) + ')' : '';
     (S.nights || []).forEach(function (t, i) { var e = $('n' + (i + 1)); if (e) e.textContent = new Date(t).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'America/New_York' }); });
     var tot = S.in.filter(function (x) { return !x.wait; }).length, k0 = 0; $('w-n').textContent = tot + ' club' + (tot === 1 ? '' : 's') + ' in'; $('w-h').textContent = S.next ? 'This weekend\'s field' : 'Who\'s in';
