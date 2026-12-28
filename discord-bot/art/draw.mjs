@@ -243,6 +243,22 @@ const pairArt = (D, u, c, x, y, w) => c.clubs.slice(0, 2).map((k, j) => {
   return rowOn(D, u + 'p' + j, k, x, yy, w, 73) + calmBadge(k, x + 28, yy + 9, 55) + calmName(k, { x: x + 98, y: yy + 51, z: 42, min: 26, max: r - x - 98 }) + tag;
 }).join('');
 
+// 🎓 A table: the College League's Coaches Poll or a conference's standings. rows: { p: place, t: chip, n: name, r: owner and club ID, c: [a word or number per column] }.
+// A column that says ▲2 or ▼1 is a move: an arrow is drawn for it, since the font has none.
+export function tableSvg(o) {
+  const C = CALM, rows = (o.rows || []).slice(0, 12), heads = (o.heads || []).slice(0, 3), CW = 150, px = 1150 - heads.length * CW; let y = 118, s = calmHead(o.title, o.sub);
+  if (heads.some(Boolean)) { heads.forEach((h, i) => { s += txt(h, { x: px + i * CW + CW / 2, y: y + 22, z: 30, max: CW - 10, a: 'middle', c: C.soft }); }); y += 34; }
+  rows.forEach((r) => {
+    s += calmBox(33, y, 1134, 78) + txt(r.p, { x: 92, y: y + 55, z: 44, min: 26, max: 92, a: 'middle', f: 'slab', plain: 1, c: C.word })
+      + `<rect x="150" y="${y + 11}" width="104" height="56" rx="10" fill="${r.t[1]}" stroke="${r.t[3]}" stroke-width="4"/>` + txt(r.t[0], { x: 202, y: y + 53, z: 40, max: 88, a: 'middle', c: r.t[2] })
+      + txt(r.n, { x: 274, y: y + (r.r ? 41 : 54), z: 42, min: 28, max: px - 290, c: C.word }) + (r.r ? txt(r.r, { x: 275, y: y + 69, z: 27, min: 24, max: px - 290, c: C.soft }) : '');
+    (r.c || []).slice(0, heads.length).forEach((v, i) => { const cx = px + i * CW + CW / 2, m = /^([▲▼])(\d+)$/.exec(v), up = m && m[1] === '▲', col = up ? '#4cc26b' : '#ff6b6b';
+      s += m ? `<path d="${up ? `M${cx - 34} ${y + 52}h28l-14 -24z` : `M${cx - 34} ${y + 28}h28l-14 24z`}" fill="${col}"/>` + txt(m[2], { x: cx + 14, y: y + 53, z: 40, max: 60, a: 'middle', c: col }) : txt(v, { x: cx, y: y + 53, z: v === 'NEW' ? 32 : 42, min: 26, max: CW - 14, a: 'middle', c: v === 'NEW' ? '#4cc26b' : C.word }); });
+    y += 88;
+  });
+  return calmFrame(y + 21, '', s);
+}
+
 // The scoreboard for one match: { br: 'F' for the final (a gold edge), title, chip, tone (a CHIP key), ids: [game IDs], cols: [column heads], foot, win: 0 | 1 | -1,
 // rows: [{ …club, cells: [] }, { … }], or for a Scramble [{ seed, cells, clubs: [a, b] }, …] } → 1200×590
 export function boardSvg(b) {
