@@ -18,7 +18,7 @@
   // The same top menu as menus.js (TOP there); menus.js swaps these for the drop-downs and marks the page's section.
   var items = [['Play', 'play/'], ['Watch', 'live/'], ['Stats', 'stats/'], ['Community', 'forums/'], ['Club Kit', 'club-kit/'], ['🐭 Support', 'support/']];
   // Pages that belong to a menu item without living under it (bracket pages are SBTC, and so on).
-  var also = { 'play/': ['hill/', 'fantasy/', 'league/', 'scl/', 'tournaments/', 't/', 'tournament-kit/', 'vault/', 'playoff/', 'brawl/', 'fun/', 'hit/', 'derby/', 'signup/', 'forum/', 'featured/'],
+  var also = { 'play/': ['hill/', 'fantasy/', 'league/', 'scl/', 'tournaments/', 't/', 'tournament-kit/', 'vault/', 'playoff/', 'brawl/', 'fun/', 'hit/', 'derby/', 'signup/', 'simcup/', 'forum/', 'featured/'],
     'live/': ['booth/', 'sbsnlive/', 'sbsn/', 'hottakes/', 'tonight/', 'broadcast-kit/'], 'stats/': ['realstats/', 'records/', 'history/', 'honor/', 'owners/', 'sky/'],
     'forums/': ['clans/', 'cards/', 'rips/', 'grab/', 'lore/', 'inbox/'], 'club-kit/': ['update/', 'skins/', 'logos/', 'alerts/', 'look/', 'pocket/', 'guides/'] };
   var slab = '"Alfa Slab One",Rockwell,Georgia,serif', body = 'Barlow,system-ui,-apple-system,"Segoe UI",sans-serif';

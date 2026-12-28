@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Sunday Simmer · organizer</title>
+<!-- 🎲 Sim Cup organizer page (Benton's): set the date and lock time, see who signed up, take a club out. Admin key = the bot's
+     shared secret, kept only in this tab (sessionStorage sbclan-admin, same as the other admin pages). Times are typed in Eastern. -->
+<style>
+:root{--bg:#0b1428;--panel:#0e1b33;--edge:#2a3c66;--ink:#f4ebd9;--muted:#aab5cd}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:18px 14px 40px}a{color:#f2b705}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:16px;margin:0 0 14px}
+h2{margin:0 0 8px;font-size:20px}label{display:block;font-weight:700;margin:10px 0 4px}.muted{color:var(--muted);font-size:14px}
+input,select{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--edge);background:#15264a;color:var(--ink);color-scheme:dark}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:10px 16px;cursor:pointer;margin-top:12px}
+.row{border-top:1px solid #1d2d52;padding:10px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row span{flex:1 1 240px;overflow-wrap:anywhere}.row small{display:block;color:var(--muted)}.row button{margin:0;padding:7px 12px}
+#msg{font-weight:700;min-height:1.5em;margin:0 0 10px}
+</style><link rel="stylesheet" href="../../assets/one-style.css?v=1"></head><body><div class="wrap">
+<h1>Sunday Simmer</h1><p><a href="../">Open the sign-up page</a></p><p id="msg" role="status"></p>
+<div class="card" id="login"><label for="k">Admin key</label><input id="k" type="password" autocomplete="off"><button class="go" id="b-in">Open</button></div>
+<div id="v" hidden>
+<div class="card"><h2>Date and sign-ups</h2>
+<label for="at">Show starts (Eastern time)</label><input id="at" type="datetime-local">
+<label for="cl">Sign-ups close and lineups lock (Eastern time)</label><input id="cl" type="datetime-local"><p class="muted" style="margin:4px 0 0">Leave a day before the show so the games can be prepared. Empty = no closing time.</p>
+<label for="cap">Clubs in the bracket</label><select id="cap"><option>4</option><option>8</option><option>16</option></select>
+<label for="op">Sign-ups</label><select id="op"><option value="1">Open</option><option value="0">Closed</option></select>
+<button class="go" id="b-save">Save</button></div>
+<div class="card"><h2 id="n"></h2><div id="list"></div><button class="one-alt" id="b-copy">Copy the club list</button></div>
+</div></div>
+<script>
+(function () {
+  var API = 'https://smallball-bot.bamafan425.workers.dev/simcup', key = '', D = null, OWN = {};
+  function $(i) { return document.getElementById(i); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function et(ms) { if (!ms) return ''; var p = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = x.value; }); return p.year + '-' + p.month + '-' + p.day + 'T' + p.hour + ':' + p.minute; }
+  function ms(v) { if (!v) return 0; var t = Date.parse(v + 'Z'), g = t; for (var i = 0; i < 3; i++) g += t - Date.parse(et(g) + 'Z'); return g; }   // the Eastern clock time, whatever zone this browser is in
+  function call(b) { b.key = key; $('msg').textContent = 'One moment…'; return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).then(function (r) { return r.json(); }).catch(function () { return {}; }).then(function (o) { $('msg').textContent = o.ok ? '' : o.error || 'The bot didn\'t answer. Try again.'; if (o.ok) { D = o; draw(); } return o.ok; }); }
+  function draw() {
+    $('login').hidden = true; $('v').hidden = false; $('at').value = et(D.cfg.at); $('cl').value = et(D.cfg.close); $('cap').value = D.cfg.cap; $('op').value = D.cfg.open ? '1' : '0'; list();
+  }
+  function list() {
+    var A = D.all, seen = {}; A.forEach(function (x) { var o = OWN[x.id]; if (o) seen[o.k] = (seen[o.k] || 0) + 1; });
+    $('n').textContent = A.length + (A.length === 1 ? ' club' : ' clubs') + ' signed up';
+    $('list').innerHTML = A.map(function (x, i) { var o = OWN[x.id]; return '<div class="row"><span>' + (i < D.cfg.cap ? i + 1 : 'Waiting ' + (i + 1 - D.cfg.cap)) + '. <b>' + esc(x.n) + '</b> #' + esc(x.id) + '<small>' + (o ? esc(o.n) + ' · ' + esc(o.st) + '★' + (seen[o.k] > 1 ? ' · ⚠️ same owner as another club here' : '') + '<br>' : '') + esc(x.mail) + (x.dc ? ' · Discord: ' + esc(x.dc) : '') + '</small></span><button class="one-alt" data-x="' + esc(x.id) + '">Take out</button></div>'; }).join('') || '<p class="muted">Nobody yet.</p>';
+  }
+  function open() { key = $('k').value.trim() || key; if (key) call({ do: 'all' }).then(function (ok) { if (ok) try { sessionStorage.setItem('sbclan-admin', key); } catch (e) { } }); }
+  $('b-in').onclick = open; $('k').onkeydown = function (e) { if (e.key === 'Enter') open(); };
+  $('b-save').onclick = function () {
+    var at = ms($('at').value), cl = ms($('cl').value); if (at && cl && cl > at) { $('msg').textContent = 'Sign-ups have to close before the show starts.'; return; }
+    call({ do: 'set', at: at, close: cl, cap: Number($('cap').value), open: $('op').value === '1' }).then(function (ok) { if (ok) $('msg').textContent = 'Saved. The sign-up page shows it within a minute.'; });
+  };
+  $('list').onclick = function (e) {
+    var b = e.target.closest('[data-x]'); if (!b) return; if (b.textContent !== 'Tap again') { b.textContent = 'Tap again'; setTimeout(function () { b.textContent = 'Take out'; }, 4000); return; }
+    call({ do: 'drop', club: b.getAttribute('data-x') });
+  };
+  $('b-copy').onclick = function () { navigator.clipboard.writeText(D.all.map(function (x, i) { return (i + 1) + '. ' + x.n + ' #' + x.id; }).join('\n')).then(function () { $('msg').textContent = 'Copied.'; }, function () { $('msg').textContent = 'Couldn\'t copy.'; }); };
+  fetch('../../owners/owners.json').then(function (r) { return r.json(); }).then(function (o) { o.owners.forEach(function (w) { (w.teams || []).forEach(function (t) { OWN[t.id] = { k: w.k, n: w.n, st: t.st }; }); }); if (D) list(); }).catch(function () { });
+  try { key = sessionStorage.getItem('sbclan-admin') || ''; } catch (e) { } if (key) open();
+})();
+</script></body></html>
