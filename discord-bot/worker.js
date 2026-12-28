@@ -426,9 +426,9 @@ async function entriesRoute(req, env) {
 // 🎲 Sim Cup sign-ups (Benton, Dec 27, 2026), smallball.club/simcup/: owners put a club in a tournament whose games are
 // simulated and aired on SBSN. Signing in = the SB Alerts sign-in (Tournament Central checks it), and the club must be on that list.
 //   GET  /simcup                                public: date, lock time, open or closed, clubs in order (no emails)
-//   POST { do: 'me', email, k }                 your clubs, and which one is in
-//   POST { do: 'join', email, k, club, dc }     one club per person; the first `cap` play, the rest are the waiting list
-//   POST { do: 'out', email, k }                take it out again
+//   POST { do: 'me', email, k }                 your clubs, and which ones are in
+//   POST { do: 'join', email, k, club, dc }     one club at a time, as many as you like; the first `cap` play, the rest wait
+//   POST { do: 'out', email, k, club }          take it out again
 //   POST { key, do: 'all' | 'set' | 'drop' }    admin key: everything; { at, close, open, cap }; { club }
 // KV: one key per club (simcup:e:<club>), so two sign-ups at once can't erase each other; simcup:cfg = the settings.
 const SIMCUP = 'simcup:e:';
@@ -443,14 +443,13 @@ async function simCupRoute(req, env) {
   const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({ ...LOGO_CORS, 'content-type': 'application/json' }, extra || {}) });
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
   const kv = clanKV(env); if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
-  const cfg = Object.assign({ at: 0, close: 0, open: true, cap: 8 }, JSON.parse((await kv.get('simcup:cfg')) || '{}'));
+  const cfg = Object.assign({ at: 0, close: 0, open: true, cap: 32 }, JSON.parse((await kv.get('simcup:cfg')) || '{}'));
   const isOpen = () => cfg.open && (!cfg.close || Date.now() < cfg.close);
   const list = async () => {
     const L = []; let cursor; do { const p = await kv.list({ prefix: SIMCUP, cursor }); p.keys.forEach((k) => L.push(Object.assign({ id: k.name.slice(SIMCUP.length) }, k.metadata))); cursor = p.list_complete ? '' : p.cursor; } while (cursor);
     return L;
   };
-  // plus / minus: a change made just now, which the storage's own list can take a minute to show
-  const pub = (L, plus, minus) => ({ ok: true, at: cfg.at, close: cfg.close, open: isOpen(), cap: cfg.cap, in: L.filter((x) => x.id !== minus && !(plus && x.id === plus.id)).concat(plus || []).sort((a, b) => a.at - b.at).map((x) => ({ id: x.id, n: x.n, at: x.at })) });
+  const pub = (L) => ({ ok: true, at: cfg.at, close: cfg.close, open: isOpen(), cap: cfg.cap, in: L.slice().sort((a, b) => a.at - b.at).map((x) => ({ id: x.id, n: x.n, at: x.at })) });
   if (req.method === 'GET') return out(pub(await list()), 200, { 'cache-control': 'public, max-age=20' });
   if (req.method !== 'POST') return out({ error: 'GET or POST only.' }, 405);
   const o = (await req.json().catch(() => null)) || {}, club = String(o.club || '').replace(/\D/g, '').slice(0, 9);
@@ -459,7 +458,7 @@ async function simCupRoute(req, env) {
     if (o.do === 'set') {
       const t = (v) => (Number(v) > 0 && Number(v) < 4e12 ? Math.round(Number(v)) : 0);
       if (o.at != null) cfg.at = t(o.at); if (o.close != null) cfg.close = t(o.close); if (o.open != null) cfg.open = o.open === true;
-      if (o.cap != null) cfg.cap = [4, 8, 16].includes(Number(o.cap)) ? Number(o.cap) : cfg.cap;
+      if (o.cap != null) cfg.cap = [8, 16, 32].includes(Number(o.cap)) ? Number(o.cap) : cfg.cap;
       await kv.put('simcup:cfg', JSON.stringify(cfg));
     } else if (o.do === 'drop') { if (!club) return out({ error: 'Which club?' }, 400); await kv.delete(SIMCUP + club); }
     else if (o.do !== 'all') return out({ error: 'Unknown step.' }, 400);
@@ -471,21 +470,24 @@ async function simCupRoute(req, env) {
   const me = await call(env, 'tourney', { do: 'me', city: 'alerts:', email: String(o.email || '').slice(0, 160), k: String(o.k || '').slice(0, 160), via: 'web' });
   if (!me) return out({ error: 'Sign-in didn\'t answer. Try again in a minute.' }, 502);
   if (!me.ok || !me.email) return out({ error: me.error || 'Sign in again.', signin: 1 });
-  const mail = String(me.email).toLowerCase(), eh = (await storyHash('simcup|' + mail)).slice(0, 16), clubs = (me.clubs || []).map(String), L = await list();
-  let mine = null;   // read off the clubs' own keys: storage's list can lag a minute behind
-  for (const id of [...new Set(clubs.concat(L.filter((x) => x.eh === eh).map((x) => x.id)))]) { const r = JSON.parse((await kv.get(SIMCUP + id)) || 'null'); if (r && r.eh === eh) { mine = { id, n: r.n, at: r.at, eh }; break; } }
-  if (o.do === 'me') return out(Object.assign(pub(L, mine), { mine: mine ? mine.id : '', clubs: await Promise.all(clubs.slice(0, 20).map(async (id) => ({ id, n: (await simCupClub(id)) || 'Club ' + id }))) }));
+  const mail = String(me.email).toLowerCase(), eh = (await storyHash('simcup|' + mail)).slice(0, 16), clubs = (me.clubs || []).map(String); let L = await list();
+  // your own clubs are read off their own keys: storage's list can lag a minute behind
+  const ids = [...new Set(clubs.concat(L.filter((x) => x.eh === eh).map((x) => x.id)))], mine = [];
+  await Promise.all(ids.map(async (id) => { const r = JSON.parse((await kv.get(SIMCUP + id)) || 'null'); if (r && r.eh === eh) mine.push({ id, n: r.n, at: r.at, eh }); }));
+  const back = (M, extra) => out(Object.assign(pub(L.filter((x) => x.eh !== eh && !M.some((m) => m.id === x.id)).concat(M)), { mine: M.map((x) => x.id) }, extra || {}));
+  if (o.do === 'me') return back(mine, { clubs: await Promise.all(clubs.slice(0, 40).map(async (id) => ({ id, n: (await simCupClub(id)) || 'Club ' + id }))) });
   if (!isOpen()) return out({ error: o.do === 'out' ? 'Lineups are locked. Tell Slip in Discord if you can\'t be in it.' : 'Sign-ups are closed.' }, 409);
-  if (o.do === 'out') { if (mine) await kv.delete(SIMCUP + mine.id); return out(Object.assign(pub(L, null, mine && mine.id), { mine: '' })); }
+  const had = mine.find((x) => x.id === club);
+  if (o.do === 'out') { if (had) await kv.delete(SIMCUP + club); return back(mine.filter((x) => x !== had)); }
   if (!clubs.includes(club)) return out({ error: 'That club isn\'t on your SB Alerts list. Add it there first, then come back.' }, 400);
-  if (mine) return out(mine.id === club ? Object.assign(pub(L, mine), { mine: club }) : { error: 'One club per person, and ' + mine.n + ' is already in. Take it out first to switch.' }, mine.id === club ? 200 : 409);
+  if (had) return back(mine);
   if (await kv.get(SIMCUP + club)) return out({ error: 'Someone else already signed this club up. If it\'s yours, tell Slip in Discord.' }, 409);
   const n = await simCupClub(club);
   if (n === '') return out({ error: 'SmallBall didn\'t answer. Try again in a minute.' }, 502);
   if (n === null) return out({ error: 'This club hasn\'t played a game yet. We copy your lineup from its latest game, so play one first.' }, 400);
   const row = { n, at: Date.now(), eh };
   await kv.put(SIMCUP + club, JSON.stringify(Object.assign({ mail, dc: String(o.dc || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 40) }, row)), { metadata: row });
-  return out(Object.assign(pub(L, Object.assign({ id: club }, row)), { mine: club }));
+  return back(mine.concat(Object.assign({ id: club }, row)));
 }
 
 // ⚾ Lockout League website sign-up: the page posts here, we add the shared secret and pass it to the tournament

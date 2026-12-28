@@ -2,9 +2,9 @@
 <html lang="en" class="one-own-h1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
 <title>Sunday Simmer · sign up · SmallBall.Club</title>
 <meta name="theme-color" content="#0b1428">
-<meta name="description" content="Eight SmallBall clubs, one night on SBSN, and every game plays itself. Sign your club up. The champion gets a Stadium ticket.">
+<meta name="description" content="Up to 32 SmallBall clubs, one night on SBSN, and every game plays itself. Sign your clubs up. The champion gets a Stadium ticket.">
 <meta property="og:title" content="🍲 Sunday Simmer: the tournament that plays itself">
-<meta property="og:description" content="Eight clubs, one night on SBSN. Sign up, then sit back and watch your club play. The champion gets a Stadium ticket.">
+<meta property="og:description" content="Up to 32 clubs, one night on SBSN. Sign up, then sit back and watch your club play. The champion gets a Stadium ticket.">
 <meta property="og:image" content="https://smallball.club/simcup/practice-game.webp">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%B2%3C/text%3E%3C/svg%3E">
 <!-- 🎲 Sim Cup sign-up (Benton, Dec 27, 2026). The name "Sunday Simmer" is his idea and may still change: the address and the
@@ -34,10 +34,8 @@ input.code{font-size:28px;letter-spacing:8px;text-align:center;font-weight:700}
 button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:12px 20px;min-height:46px;cursor:pointer;margin-top:14px}
 button:disabled{cursor:progress}
 :is(button,a,input,summary):focus-visible{outline:3px solid #fff;outline-offset:2px}
-.pick{display:flex;gap:10px;align-items:center;width:100%;margin:8px 0 0;border-radius:10px;background:#15264a;color:var(--ink);border:2px solid var(--edge);text-align:left}
-.pick[aria-checked=true]{border-color:var(--gold)}.pick small{color:var(--muted);font-weight:400;margin-left:auto}
+.mine{display:flex;gap:10px;align-items:center;border-top:1px solid #1d2d52;padding:10px 0}.mine:first-child{border-top:0}.mine span{flex:1}.mine small{display:block;color:var(--muted)}.mine .ok{color:var(--ok);font-weight:700}.mine button{margin:0;white-space:nowrap;padding:9px 16px}
 .err{color:#ff8a8a;font-weight:700;margin:10px 0 0}.err:empty{display:none}
-.in{font-size:19px;margin:0 0 6px}.in b{color:#fff}
 ol.who{list-style:none;margin:0;padding:0}.who li{display:flex;gap:12px;align-items:baseline;border-top:1px solid #1d2d52;padding:9px 0}.who li:first-child{border-top:0}
 .who i{font-style:normal;color:var(--gold);font-weight:700;width:22px;text-align:right;flex:none}.who small{color:var(--muted);margin-left:auto;white-space:nowrap}.who .free{color:var(--muted)}.who .me{color:var(--ok);font-weight:700}
 .steps{margin:0;padding:0;list-style:none;counter-reset:s}.steps li{counter-increment:s;position:relative;padding:0 0 16px 48px}
@@ -52,14 +50,14 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 <header class="hero">
   <p class="kick">🍲 The first Sim Cup, on SBSN</p>
   <h1>Sunday Simmer</h1>
-  <p class="lead">The tournament that plays itself. Put your club in, then sit back and watch it play for a Stadium ticket.</p>
+  <p class="lead">The tournament that plays itself. Put your clubs in, then sit back and watch them play for a Stadium ticket.</p>
 </header>
 <main class="wrap">
-<div class="facts"><div><small>When</small><b id="f-when">A Sunday night, date coming soon</b></div><div><small>Where</small><b><a href="https://www.twitch.tv/SmallBallSportsNetwork">SBSN on Twitch</a></b></div><div><small>Who</small><b><span id="f-cap">8</span> clubs, any star level, free</b></div></div>
+<div class="facts"><div><small>When</small><b id="f-when">A Sunday night, date coming soon</b></div><div><small>Where</small><b><a href="https://www.twitch.tv/SmallBallSportsNetwork">SBSN on Twitch</a></b></div><div><small>Who</small><b>Up to <span id="f-cap">32</span> clubs, any star level, free</b></div></div>
 
 <div class="card sign" id="sign">
   <div id="v-form">
-    <h2>Sign up your club</h2>
+    <h2>Sign up your clubs</h2>
     <label for="club">Club ID <small>(the number at the end of your club page's address)</small></label><input id="club" inputmode="numeric" placeholder="like 465942">
     <label for="em">Email <small>(we send a code; never shown)</small></label><input id="em" type="email" autocomplete="email" placeholder="you@example.com">
     <button class="go" id="b-send">Email me a code</button>
@@ -72,14 +70,12 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
     <button class="go" id="b-code">Confirm</button> <button class="one-alt" id="b-back">Back</button>
   </div>
   <div id="v-pick" hidden>
-    <h2>Which club is playing?</h2>
-    <p class="muted" style="margin:0">One club per person.</p>
-    <div id="clubs" role="radiogroup" aria-label="Your clubs"></div>
+    <h2 id="p-h">Your clubs</h2>
+    <p id="p-t" style="margin:0 0 6px"></p>
+    <div id="clubs"></div>
     <label for="dc">Discord name <small>(optional, so we can reach you about a prize)</small></label><input id="dc" maxlength="40" autocomplete="off">
-    <button class="go" id="b-join">Put my club in</button>
-    <p class="muted" style="margin:10px 0 0">By signing up you're saying this is your club, and that it's OK for us to copy its lineup and simulate its games on SBSN.</p>
+    <p class="muted" style="margin:10px 0 0">By putting a club in you're saying it's yours, and that it's OK for us to copy its lineup and simulate its games on SBSN. Club missing? Add it to your list in <a href="../alerts/">SB Alerts</a>.</p>
   </div>
-  <div id="v-in" hidden><h2 id="in-h">You're in!</h2><p class="in" id="in-t"></p><p class="muted" id="in-n" style="margin:0"></p><button class="one-alt" id="b-out">Take my club out</button></div>
   <div id="v-shut" hidden><h2>Sign-ups are closed</h2><p style="margin:0">Lineups are locked. Come watch on <a href="https://www.twitch.tv/SmallBallSportsNetwork">SBSN</a>.</p></div>
   <p class="err" id="err" role="alert"></p>
   <p class="muted" id="who" style="margin:12px 0 0" hidden></p>
@@ -89,46 +85,47 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 
 <section><h2>What is it?</h2>
 <p>Most SmallBall tournaments need two owners to start their games on time. This one doesn't. <b>Nobody has to press Play.</b></p>
-<p>We copy your club's lineup, batting order and players' skills, then run each matchup through SmallBall's own game engine. That gives us a full nine-inning game, pitch by pitch, which SBSN shows on the SmallBall field like any other game.</p>
+<p>We copy your club's lineup, batting order and players' skills, then run each matchup through SmallBall's own game engine. That gives us a full nine-inning game, pitch by pitch, which SBSN can show on the SmallBall field like any other game.</p>
 <p>These are <b>simulated games, not real SmallBall games</b>. Your real club isn't touched: no training points spent, no tired players, and no change to its record or standings.</p>
 <figure><img src="practice-game.webp" width="1000" height="756" loading="lazy" alt="A simulated game at Ocean Park with the SBSN booth crew in the corners"><figcaption>A practice game from our test show.</figcaption></figure>
 </section>
 
 <section><h2>How the night goes</h2>
 <ol class="steps">
-<li><b>Sign up.</b> The first <span id="s-cap">8</span> clubs are in. After that you're on the waiting list, and you move up if someone drops out.</li>
+<li><b>Sign up.</b> Put in as many of your clubs as you like. The first <span id="s-cap">32</span> clubs are in, and the rest wait for someone to drop out.</li>
 <li><b>Get your lineup ready.</b> When sign-ups close<span id="s-close"></span>, we copy the lineup from your club's most recent real game. To change it, play a game with the lineup you want before then.</li>
-<li><b>See the bracket.</b> Clubs are seeded by stars. Lose once and you're out. The higher seed plays at home.</li>
-<li><b>Watch.</b> The games air on SBSN, one round after another, up to the final. You don't have to be there to win.</li>
+<li><b>See the bracket.</b> It's double elimination: lose once and you drop to the losers bracket, lose twice and you're out. If you have more than one club in, we keep them apart as long as we can.</li>
+<li><b>Watch.</b> We move fast. Early rounds and most losers bracket games air as their biggest play and the result. The last games air in full: the winners final, the losers final and the grand final. You don't have to be there to win.</li>
 </ol></section>
 
 <section><h2>Prizes</h2>
 <div class="prizes"><div class="top"><h3>🏆 Champion</h3><p><b>A Stadium ticket</b>, for a new ballpark for your club.</p></div>
-<div><h3>2nd, 3rd and 4th</h3><p><b>A Quick Train ticket each</b>, a quick boost in one skill. Reach the semifinals and you've won something.</p></div></div>
-<p class="muted" style="margin-top:12px">These are real SmallBall tickets, sent to your club after the show. The two clubs that lose in the semifinals are 3rd and 4th, so there's no extra game.</p>
+<div><h3>2nd, 3rd and 4th</h3><p><b>A Quick Train ticket each</b>, a quick boost in one skill. Make the last four and you've won something.</p></div></div>
+<p class="muted" style="margin-top:12px">These are real SmallBall tickets, sent to your club after the show. The losers bracket settles 3rd and 4th.</p>
 </section>
 
 <section><h2>Good questions</h2>
 <details><summary>Is it fair?</summary><p>Every matchup is played once, and that result stands. We don't rerun a game because we didn't like how it came out.</p></details>
 <details><summary>How close is it to real SmallBall?</summary><p>Very close, because it's the same engine. We replayed 159 real games to check: ours averaged 14.4 runs a game and the real ones 15.1. As in a real game, the better club usually wins and close matchups can go either way.</p></details>
-<details><summary>Is it really live?</summary><p>The show is live. The games are worked out before they air, so scores stay secret until the last out on SBSN.</p></details>
+<details><summary>Is it really live?</summary><p>The show is live. The games are worked out before they air, so results stay secret until they air on SBSN.</p></details>
+<details><summary>What if the losers bracket club wins the grand final?</summary><p>Then both clubs have lost once, so they play one more game for the title.</p></details>
 <details><summary>Can I bet on it?</summary><p>No. The result exists before the game airs, so there are no bets on these games.</p></details>
 <details><summary>Will people see my players' skills?</summary><p>No. We need the exact numbers to run the game, but we never publish them.</p></details>
 <details><summary>Do these games count anywhere?</summary><p>Only in this bracket. They stay out of SmallBall's standings, Real Stats, the record books and Hold the Hill.</p></details>
-<details><summary>Is this the Sunday Sandlot Scramble?</summary><p>No. In the Scramble you team up with another club and play real games. Here you enter one club and the games play themselves.</p></details>
+<details><summary>Is this the Sunday Sandlot Scramble?</summary><p>No. In the Scramble you team up with another club and play real games. Here each club plays for itself, and the games run without you.</p></details>
 <details><summary>Can I back out?</summary><p>Yes, right here, any time before sign-ups close. After that, tell Slip in <a href="https://discord.gg/TyuPzcR5mR">Discord</a>.</p></details>
 </section>
 </main>
 <script>
 (function () {
-  var BOT = 'https://smallball-bot.bamafan425.workers.dev', ME = null, S = null, C = [], pick = '', pend = '', want = '';
+  var BOT = 'https://smallball-bot.bamafan425.workers.dev', ME = null, S = null, C = [], pend = '', want = '';
   function $(i) { return document.getElementById(i); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function when(ms) {
     var o = { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }, d = new Date(ms), et = d.toLocaleString('en-US', Object.assign({ timeZone: 'America/New_York' }, o)), my = d.toLocaleString('en-US', o);
     return et + ' ET' + (my === et ? '' : ' (' + d.toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' }) + ' your time)');
   }
-  function show(v) { ['v-form', 'v-code', 'v-pick', 'v-in', 'v-shut'].forEach(function (x) { $(x).hidden = x !== v; }); }
+  function show(v) { ['v-form', 'v-code', 'v-pick', 'v-shut'].forEach(function (x) { $(x).hidden = x !== v; }); }
   function post(path, body, btn, said) {
     var was = btn && btn.textContent; $('err').textContent = ''; if (btn) { btn.disabled = true; btn.textContent = said || 'One moment…'; }
     return fetch(BOT + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return { error: 'Couldn\'t reach the sign-up desk. Try again in a minute.' }; })
@@ -143,25 +140,20 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
     if (h.length < S.cap && S.open) h.push('<li class="free"><i>+</i>' + (S.cap - h.length) + ' spot' + (S.cap - h.length === 1 ? '' : 's') + ' left</li>');
     var w = S.in.slice(S.cap); if (w.length) h.push('<li class="free">Waiting list</li>'); w.forEach(function (x, i) { h.push(li(x, i + 1)); });
     $('list').innerHTML = h.join('') || '<li class="free">Nobody signed up.</li>';
-    function li(x, n) { return '<li' + (x.id === S.mine ? ' class="me"' : '') + '><i>' + n + '</i><span>' + esc(x.n) + '</span><small>#' + esc(x.id) + '</small></li>'; }
+    function li(x, n) { return '<li' + ((S.mine || []).indexOf(x.id) >= 0 ? ' class="me"' : '') + '><i>' + n + '</i><span>' + esc(x.n) + '</span><small>#' + esc(x.id) + '</small></li>'; }
   }
   function mineView() {
-    if (S.mine) {
-      var n = spot(S.mine), x = S.in[n - 1], w = n > S.cap; show('v-in');
-      $('in-h').textContent = w ? 'You\'re on the waiting list' : 'You\'re in!';
-      $('in-t').innerHTML = '<b>' + esc(x.n) + '</b> has ' + (w ? 'waiting spot ' + (n - S.cap) : 'spot ' + n + ' of ' + S.cap) + '.';
-      $('in-n').textContent = w ? 'You move up if someone drops out. Check this page before the show.' : S.at ? 'See you on SBSN, ' + when(S.at) + '.' : 'The date will go up here and in our Discord.';
-      $('b-out').hidden = !S.open; return;
-    }
-    if (!S.open) return show('v-shut');
-    if (!ME) return show('v-form');
-    if (!C.length) { show('v-form'); return; }
-    if (!C.some(function (c) { return c.id === pick; })) pick = C.some(function (c) { return c.id === want; }) ? want : C[0].id;
-    show('v-pick');
-    $('clubs').innerHTML = C.map(function (c) { return '<button type="button" class="pick" role="radio" aria-checked="' + (c.id === pick) + '" data-c="' + esc(c.id) + '">' + esc(c.n) + '<small>#' + esc(c.id) + '</small></button>'; }).join('');
+    var M = S.mine || []; if (!S.open && !M.length) return show('v-shut');
+    if (!ME || !C.length) return show('v-form');
+    show('v-pick'); $('p-h').textContent = M.length ? (M.length === 1 ? 'You\'re in!' : 'You\'re in with ' + M.length + ' clubs!') : 'Your clubs';
+    $('p-t').textContent = !S.open ? 'Sign-ups are closed and lineups are locked.' : !M.length ? 'Put in as many as you like.' : S.at ? 'See you on SBSN, ' + when(S.at) + '.' : 'The date will go up here and in our Discord.';
+    $('clubs').innerHTML = C.slice().sort(function (a, b) { return (b.id === want) - (a.id === want); }).map(function (c) {
+      var n = spot(c.id), on = M.indexOf(c.id) >= 0;
+      return '<div class="mine"><span>' + esc(c.n) + '<small>#' + esc(c.id) + (on ? ' · <b class="ok">' + (n > S.cap ? 'Waiting list, spot ' + (n - S.cap) : 'In, spot ' + n + ' of ' + S.cap) + '</b>' : '') + '</small></span>' + (!S.open ? '' : on ? '<button type="button" class="one-alt" data-out="' + esc(c.id) + '" aria-label="Take out ' + esc(c.n) + '">Take out</button>' : '<button type="button" class="one-main" data-in="' + esc(c.id) + '" aria-label="Put in ' + esc(c.n) + '">Put in</button>') + '</div>';
+    }).join('');
   }
   function who() { $('who').hidden = !ME; if (ME) { $('who').innerHTML = 'Signed in as ' + esc(ME.e) + '. <a href="#" id="b-off">Not you?</a>'; $('b-off').onclick = function (e) { e.preventDefault(); out(); }; } }
-  function out() { ME = null; C = []; if (S) S.mine = ''; try { localStorage.removeItem('sbx-alerts-me'); } catch (x) { } who(); if (S) { draw(); mineView(); } else show('v-form'); }
+  function out() { ME = null; C = []; if (S) S.mine = []; try { localStorage.removeItem('sbx-alerts-me'); } catch (x) { } who(); if (S) { draw(); mineView(); } else show('v-form'); }
   function mine() { return post('/simcup', { do: 'me', email: ME.e, k: ME.k }).then(function (o) { who(); if (!o) return; S = o; C = o.clubs || []; draw(); mineView(); }); }
   $('b-send').onclick = function () {
     var e = $('em').value.trim().toLowerCase(); want = cid($('club').value);
@@ -175,9 +167,11 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
     });
   };
   $('code').onkeydown = function (e) { if (e.key === 'Enter') $('b-code').click(); };
-  $('clubs').onclick = function (e) { var b = e.target.closest('[data-c]'); if (b) { pick = b.getAttribute('data-c'); mineView(); $('clubs').querySelector('[data-c="' + pick + '"]').focus(); } };
-  $('b-join').onclick = function () { post('/simcup', { do: 'join', email: ME.e, k: ME.k, club: pick, dc: $('dc').value }, this, 'Putting you in…').then(function (o) { if (o) { S = o; draw(); mineView(); } }); };
-  $('b-out').onclick = function () { post('/simcup', { do: 'out', email: ME.e, k: ME.k }, this, 'Taking it out…').then(function (o) { if (o) { S = o; draw(); mineView(); } }); };
+  $('clubs').onclick = function (e) {
+    var b = e.target.closest('button'); if (!b) return; var add = b.getAttribute('data-in'), id = add || b.getAttribute('data-out');
+    [].forEach.call($('clubs').querySelectorAll('button'), function (x) { x.disabled = true; });
+    post('/simcup', { do: add ? 'join' : 'out', email: ME.e, k: ME.k, club: id, dc: $('dc').value }, b, add ? 'Putting in…' : 'Taking out…').then(function (o) { if (o) { S = o; draw(); } if (ME) mineView(); });
+  };
   try { ME = JSON.parse(localStorage.getItem('sbx-alerts-me') || 'null'); if (!ME || !ME.e || !ME.k) ME = null; } catch (x) { }
   fetch(BOT + '/simcup', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (o) { if (!o.ok) throw 0; if (!S) { S = o; draw(); if (!ME && !S.open) show('v-shut'); } })
     .catch(function () { if (!S) $('list').innerHTML = '<li class="free">The list didn\'t load. Refresh in a minute.</li>'; });
