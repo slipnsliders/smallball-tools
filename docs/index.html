@@ -131,6 +131,7 @@
 <a class="ds-go" id="sc-go" href="soccer/">See the soccer tracker</a><p class="s">What we know, plus the old game's champions.</p></div>
 </div>
 <div class="nb-c" id="nb-c" role="group" aria-label="Front page pictures"><button type="button" aria-label="Show the ballpark" aria-current="true"><i></i></button><button type="button" aria-label="Show the film Twelve Minutes" aria-current="false"><i></i></button><button type="button" aria-label="Show SmallBall Soccer" aria-current="false"><i></i></button><button type="button" id="nb-p" aria-label="Stop taking turns"><span>❚❚</span></button></div>
+<script>/* 🔄 Each visit opens on the picture after the last one you saw. Done here, before the page is drawn, so the ballpark doesn't flash first. */ (function () { var nb = document.getElementById('nb'), s = [document.getElementById('nb-1')].concat([].slice.call(nb.querySelectorAll('.ds'))), n = 0; try { var was = localStorage.getItem('sb-front'); if (was !== null) n = (Number(was) + 1) % s.length || 0; } catch (e) { } nb.setAttribute('data-first', n); if (n) s[n].classList.add('on', 'up'); })();</script>
 </section>
 <section class="hero"><div class="wrap hero-t">
 <p class="lede">SmallBall the way you remember it, plus everything the community runs around it: ladders, leagues, tournaments, a TV network and the record books. <b>We are not SmallBall.</b> All of this is <b>fan-made and fan-run, to help support the game</b>.</p>
@@ -210,7 +211,7 @@
 <section class="sec" id="everything" style="padding-top:0"><div class="wrap">
 <h2>Everything on SmallBall.Club</h2>
 <p class="intro">Every page, in one place.</p>
-<div class="dir"><div><h3>The Club Kit</h3><ul><li><a href="club-kit/">What the kit does</a></li><li><a href="guides/club-kit.html">Install guide</a></li><li><a href="guides/store.html">Move to the store version</a></li><li><a href="update/">Update on a phone or iPad</a></li><li><a href="skins/">Skin Gallery</a></li><li><a href="skins/builder/">Skin Builder</a></li><li><a href="logos/maker/">Logo Maker</a></li><li><a href="broadcast-kit/">Multiview: watch four games at once</a></li><li><a href="fun/">Hitting Derby and fun modes</a></li></ul></div><div><h3>SBTC</h3><ul><li><a href="hill/">Live Hold the Hill Leaderboard</a></li><li><a href="guides/hill.html">Hold the Hill rules</a></li><li><a href="tournaments/">SBTC: Tournament Central</a></li><li><a href="vault/">Prize Vault</a></li><li><a href="playoff/">SmallBall College Football Playoff</a></li><li><a href="tournament-kit/">Run your own: Tournament Kit</a></li></ul></div><div><h3>Clan HQ and community</h3><ul><li><a href="clans/">Clan HQ</a></li><li><a href="clans/apply/">Claim or start a clan</a></li><li><a href="lore/">SmallBall Lore</a></li><li><a href="booth/">Write for the booth</a></li><li><a href="https://discord.gg/TyuPzcR5mR">Discord</a></li><li><a href="forums/">Forums</a></li></ul></div><div><h3>SBSN and the rest</h3><ul><li><a href="live/">Next broadcast</a></li><li><a href="https://www.twitch.tv/SmallBallSportsNetwork">SBSN on Twitch</a></li><li><a href="guides/">All guides</a></li><li><a href="support/">Support the kit</a></li><li><a href="privacy/">Privacy</a></li><li><a href="https://github.com/slipnsliders/smallball-tools">Source on GitHub</a></li></ul></div></div></div></section>
+<div class="dir"><div><h3>The Club Kit</h3><ul><li><a href="club-kit/">What the kit does</a></li><li><a href="guides/club-kit.html">Install guide</a></li><li><a href="guides/store.html">Move to the store version</a></li><li><a href="update/">Update on a phone or iPad</a></li><li><a href="skins/">Skin Gallery</a></li><li><a href="skins/builder/">Skin Builder</a></li><li><a href="logos/maker/">Logo Maker</a></li><li><a href="fun/">Hitting Derby and fun modes</a></li></ul></div><div><h3>SBTC</h3><ul><li><a href="hill/">Live Hold the Hill Leaderboard</a></li><li><a href="guides/hill.html">Hold the Hill rules</a></li><li><a href="tournaments/">SBTC: Tournament Central</a></li><li><a href="vault/">Prize Vault</a></li><li><a href="playoff/">SmallBall College Football Playoff</a></li><li><a href="tournament-kit/">Run your own: Tournament Kit</a></li></ul></div><div><h3>Clan HQ and community</h3><ul><li><a href="clans/">Clan HQ</a></li><li><a href="clans/apply/">Claim or start a clan</a></li><li><a href="lore/">SmallBall Lore</a></li><li><a href="booth/">Write for the booth</a></li><li><a href="https://discord.gg/TyuPzcR5mR">Discord</a></li><li><a href="forums/">Forums</a></li></ul></div><div><h3>SBSN and the rest</h3><ul><li><a href="live/">Next broadcast</a></li><li><a href="https://www.twitch.tv/SmallBallSportsNetwork">SBSN on Twitch</a></li><li><a href="guides/">All guides</a></li><li><a href="support/">Support the kit</a></li><li><a href="privacy/">Privacy</a></li><li><a href="https://github.com/slipnsliders/smallball-tools">Source on GitHub</a></li></ul></div></div></div></section>
 <section class="sec" style="padding-top:0"><div class="wrap fair">
 <div><h2>Fair play, in plain words</h2>
 <p>The Club Kit is read-only on SmallBall. It shows you more and saves you clicks.</p>
@@ -267,33 +268,33 @@ SmallBall.Club is fan-made by Slip (slipnsliders) with Lithodora and the SmallBa
   }
   if (lamp && window.MutationObserver) new MutationObserver(lampSync).observe(lamp, { attributes: true, attributeFilter: ['class'] });
   doors();
-  /* 🎬 The ballpark and the film take turns: 12 seconds of ballpark, 9 of film. Waits while the mouse or keyboard is on it, while it's off
-     the screen, and stops for good on ❚❚, a picked dot or a tap. Only dots (no turning) if this browser asks for less motion or already opened the film. */
+  /* 🎬 The front page pictures take turns, and each visit opens on the next one (sb-front = the last one shown). Waits while the mouse or keyboard
+     is on a link or button in it (not just anywhere: it fills the screen, so the mouse is nearly always there) and while it's off the screen.
+     Stops until the next visit on ❚❚, a picked dot or a tap (a scroll doesn't count). No turning, only a new one each visit, if this browser asks for less motion. */
   (function () {
     var $ = function (id) { return document.getElementById(id); }, nb = $('nb'), b = document.querySelectorAll('#nb-c button'), stop = $('nb-p');
-    // the slides, in the order of the dots: element, seconds, its button, what this browser remembers once it was opened (then the slide sits out the turns; its dot still works)
-    var S = [{ el: $('nb-1'), sec: 12 }, { el: $('ds'), sec: 9, go: $('ds-go'), key: 'sb-ds-seen' }, { el: $('sc'), sec: 9, go: $('sc-go'), key: 'sb-sc-seen' }];
-    var at = 0, run = true, seen = true, left = S[0].sec;
-    S.forEach(function (x) { try { x.off = !!x.key && localStorage.getItem(x.key) === '1'; } catch (e) { } });
-    function next() { for (var i = 1; i < S.length; i++) { var n = (at + i) % S.length; if (!S[n].off) return n; } return at; }
+    // the slides, in the order of the dots: element, seconds, its button
+    var S = [{ el: $('nb-1'), sec: 12 }, { el: $('ds'), sec: 9, go: $('ds-go') }, { el: $('sc'), sec: 9, go: $('sc-go') }];
+    var at = 0, run = true, seen = true, left = 0;
+    function next() { return (at + 1) % S.length; }
     if (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) run = false;
-    if (next() === at) run = false;
-    function load(x) { if (!x.key || x.el.classList.contains('on')) return; x.el.classList.add('on'); var im = x.el.querySelector('img[data-src]'); if (im) im.src = im.getAttribute('data-src'); }
-    function show(n) { load(S[n]); at = n; left = S[n].sec; S.forEach(function (x, i) { x.el.inert = i !== n; if (x.key) x.el.classList.toggle('up', i === n); b[i].setAttribute('aria-current', String(i === n)); }); }
+    function load(x) { if (!x.go) return; x.el.classList.add('on'); var im = x.el.querySelector('img[data-src]'); if (im) { im.src = im.getAttribute('data-src'); im.removeAttribute('data-src'); } }
+    function show(n) { load(S[n]); at = n; left = S[n].sec; try { localStorage.setItem('sb-front', String(n)); } catch (e) { } S.forEach(function (x, i) { x.el.inert = i !== n; if (x.go) x.el.classList.toggle('up', i === n); b[i].setAttribute('aria-current', String(i === n)); }); }
     function turn(on) { run = on; stop.firstChild.textContent = on ? '❚❚' : '▶'; stop.setAttribute('aria-label', on ? 'Stop taking turns' : 'Take turns'); }
     S.forEach(function (x, i) {
       b[i].onclick = function () { turn(false); show(i); };
-      if (x.go) x.go.addEventListener('click', function () { turn(false); x.off = true; try { localStorage.setItem(x.key, '1'); } catch (e) { } });
+      if (x.go) x.go.addEventListener('click', function () { turn(false); });
     });
-    stop.onclick = function () { if (!run && next() === at) S.forEach(function (x) { x.off = false; }); turn(!run); };
-    nb.addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch' && !e.target.closest('#nb-c')) turn(false); });
+    stop.onclick = function () { turn(!run); };
+    nb.addEventListener('pointerup', function (e) { if (e.pointerType === 'touch' && !e.target.closest('#nb-c')) turn(false); });
     if (window.IntersectionObserver) new IntersectionObserver(function (x) { seen = x[x.length - 1].isIntersecting; }, { threshold: .35 }).observe(nb);
-    turn(run);
+    show(Number(nb.getAttribute('data-first')) || 0); turn(run);
+    window.addEventListener('pageshow', function (e) { if (e.persisted) show(next()); });   // came back with the Back button
     // ⚽ SmallBall Soccer opens at the first moment of 2027, Pacific (same START as soccer/index.html)
     function count() { var h = Math.ceil((Date.UTC(2027, 0, 1, 8) - Date.now()) / 36e5), d = Math.floor(h / 24), n = function (v, w) { return v + ' ' + w + (v === 1 ? '' : 's'); }; $('sc-q').textContent = h <= 0 ? 'The first season is here' : 'The first season starts in ' + (d ? n(d, 'day') + (h % 24 ? ', ' + n(h % 24, 'hour') : '') : n(h, 'hour')); }
     count(); setInterval(count, 60000);
     setInterval(function () {
-      if (!run || !seen || document.hidden || nb.matches(':hover') || (nb.contains(document.activeElement) && document.activeElement.matches(':focus-visible'))) return;
+      if (!run || !seen || document.hidden || nb.querySelector('a:hover,button:not(#nb-p):hover') || (nb.contains(document.activeElement) && document.activeElement.matches(':focus-visible'))) return;
       left--; if (left === 6) load(S[next()]); if (left <= 0) show(next());
     }, 1000);
   })();
@@ -311,5 +312,5 @@ SmallBall.Club is fan-made by Slip (slipnsliders) with Lithodora and the SmallBa
   }
   look(); setInterval(look, 60000); document.addEventListener('visibilitychange', look);
 })();</script>
-<script src="assets/front.js?v=20261228i"></script><script src="assets/tz.js?v=1"></script><script src="assets/cfb-promo.js?v=4" defer></script><script src="assets/dt-sale.js?v=2" defer></script><script src="hill/recap/card.js?v=1" defer></script><script src="assets/smallmice.js?v=3" defer></script>
+<script src="assets/front.js?v=20261228j"></script><script src="assets/tz.js?v=1"></script><script src="assets/cfb-promo.js?v=4" defer></script><script src="assets/dt-sale.js?v=2" defer></script><script src="hill/recap/card.js?v=1" defer></script><script src="assets/smallmice.js?v=3" defer></script>
 </body></html>

@@ -11,6 +11,11 @@ CHECK=0
 if [[ "${1:-}" == "--check" ]]; then OUT=$(mktemp -d); CHECK=1; fi
 mkdir -p "$OUT"
 
+# Two versions of a file left stuck together (merge conflict marks) would break the kit: stop before building anything
+if grep -rlE '^(<{7}|>{7})( |$)' club-kit broadcast-kit scripts docs/club-kit RELEASE_NOTES.md RELEASE_TAG --include='*.js' --include='*.mjs' --include='*.json' --include='*.html' --include='*.md' --include='RELEASE_TAG'; then
+  echo "Conflict marks in the files above. Fix them first." >&2; exit 1
+fi
+
 # The website's top-menu list as JSON, for the Club Kit's SmallBall.club ▾ menu (reads it once a day)
 if [[ $CHECK -eq 0 ]]; then node scripts/menus-json.mjs; fi
 

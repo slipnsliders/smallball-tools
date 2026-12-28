@@ -71,8 +71,7 @@
         ['🎰', 'Live Companion', 'Watch, chat and bet Dingers in one place', 'sbsnlive/'],
         ['🟣', 'Watch on Twitch', 'twitch.tv/smallballsportsnetwork', 'https://www.twitch.tv/smallballsportsnetwork'],
         ['📣', 'Ask for a live broadcast', 'SBSN not on Twitch right now? Say you\'d watch', 'sbsn/want/'],
-        ['📈', 'SBSN viewers', 'Channel + Twitch crowd history, goals, share', 'sbsn/viewers/'],
-        ['📺', 'Multiview', 'Watch several games at once', 'broadcast-kit/']]],
+        ['📈', 'SBSN viewers', 'Channel + Twitch crowd history, goals, share', 'sbsn/viewers/']]],
       ['Be on the show', [
         ['📼', 'Send a clip', 'Your best play could air on SmallBall Tonight', 'tonight/submit/'],
         ['🔥', 'Hot Takes', 'Send a take to be read on SBSN', 'hottakes/'],

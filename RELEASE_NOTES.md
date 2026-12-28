@@ -2,19 +2,39 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.443.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.443.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.443.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.443.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.447.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.447.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.447.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.447.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.67 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.68 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.90 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎬 Website front page: each visit opens on the next picture (ballpark, film, Soccer), and they keep turning while your mouse rests on them.
+
+## December 28, 2026 (Club Kit 1.447.1)
+- 🏠 Team page buttons line up on phones and iPads.
+
+## December 28, 2026 (Club Kit 1.447.0: the new layout on phones and iPads)
+- 📱 **Team pages, Help, Shop and Home Plate News** (Club Kit 1.447.0) have the new layout on phones and iPads, in the 2005 look and in Modern. ↩ Today's layout at the top of a page brings the old one back.
+- 📊 The SBPR table on the Stats page fits a phone in the Modern look.
+
+
+## December 28, 2026 (Club Kit 1.446.0: Multiview is put away)
+- 📺 **Multiview is put away** (Club Kit 1.446.0, computers): it is gone from the 🧰 Club Kit menu, the game page, SmallCast and the smallball.club menus. ⚙️ All settings → 📺 Game player → **Multiview** brings it back.
+
+## December 28, 2026 (Club Kit 1.445.0: the Weekend Sim Cup)
+- 🏆 **Tournaments are back. They just look different** (Club Kit 1.445.0): the kit tells you once, in a big window, about the Weekend Sim Cup: free, any club, no time commitment. Sign up at [smallball.club/simcup](https://smallball.club/simcup/) by Friday, January 1, 6 PM ET. It stays away in Grumpy Mode and stops when sign-ups close.
+
+## December 28, 2026 (Club Kit 1.444.0: one layout everywhere)
+- 🏠 **One layout everywhere** (Club Kit 1.444.0): team pages, Help, Shop and Home Plate News (computers) and Games (every device) match Home Plate and Leagues, in the 2005 look and in Modern. On for everyone.
+- 🧰 **Every kit button is on your team page:** ✓ keeps a part, − takes it off, 🧩 Build my page moves things around.
+- ↩ **Today's layout** at the top of a page brings the old one back.
 - 🗞 **The Weekend Sim Cup leads the December 28 Morning Round-Up** (Tournament Central 4.68, live now): front-page stories can carry a picture and a big button.
 
 ## December 28, 2026 (Club Kit 1.443.1: a smoother Follow the ball)
