@@ -25,7 +25,7 @@ button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:10px 16
 <label for="op">Sign-ups</label><select id="op"><option value="1">Open</option><option value="0">Closed</option></select>
 <button class="go" id="b-save">Save</button></div>
 <div class="card"><h2>Results and refunds</h2><p class="muted" style="margin:0">The show sends the results by itself. Use this only if it didn't, or to fix a mistake. Saving pays the Club Bucks bets.</p>
-<label for="bk">Bracket</label><select id="bk"><option value="4">Elite</option><option value="3">8 to 10★</option><option value="2">5 to 7.9★</option><option value="1">Under 5★</option></select>
+<label for="bk">Bracket</label><select id="bk"><option value="4">Elite</option><option value="3">8 to 10★</option><option value="2">5 to 7.9★</option><option value="1">Under 5★</option><option value="6">Mo Mode Elite</option><option value="5">Mo Mode 7.9★ and under</option></select>
 <div id="pl"></div><button class="go" id="b-res">Save the results</button> <button class="one-alt" id="b-off"></button><p class="muted" id="off-t" style="margin:8px 0 0"></p></div>
 <div class="card"><h2>Add a club</h2><p class="muted" style="margin:0">Put a club in for someone. If its owner signs up later with their own email, it becomes theirs and keeps its place.</p>
 <label for="ac">Club (type its name, paste its page address, or type its number)</label><input id="ac" list="acl" autocomplete="off"><datalist id="acl"></datalist>
@@ -49,9 +49,9 @@ button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:10px 16
   function list() {
     var A = D.all, seen = {}; A.forEach(function (x) { var o = OWN[x.id]; if (o) seen[o.k] = (seen[o.k] || 0) + 1; });
     $('n').textContent = A.length + (A.length === 1 ? ' club' : ' clubs') + ' signed up' + (D.next ? ' for next weekend' : '');
-    $('list').innerHTML = A.map(function (x, i) { var o = OWN[x.id]; return '<div class="row"><span>' + (i + 1) + '. <b>' + esc(x.n) + '</b> #' + esc(x.id) + '<small>' + BK[x.bk] + (x.st == null ? ' (stars not known yet)' : ', ' + Number(x.st).toFixed(1) + '★') + (x.wait ? ' · waiting list' : x.pi ? ' · Play-In' : '') + '<br>' + (o ? esc(o.n) + (seen[o.k] > 1 ? ' · same owner has ' + seen[o.k] + ' in' : '') + '<br>' : '') + (x.org ? 'Added by you' : esc(x.mail)) + (x.dc ? ' · Discord: ' + esc(x.dc) : '') + '</small></span><button class="one-alt" data-x="' + esc(x.id) + '">Take out</button></div>'; }).join('') || '<p class="muted">Nobody yet.</p>';
+    $('list').innerHTML = A.map(function (x, i) { var o = OWN[x.id]; return '<div class="row"><span>' + (i + 1) + '. <b>' + esc(x.n) + '</b> #' + esc(x.id) + '<small>' + BK[x.bk] + (x.st == null ? ' (stars not known yet)' : ', ' + Number(x.st).toFixed(1) + '★') + (x.wait ? ' · waiting list' : x.pi ? ' · Play-In' : '') + (x.mo && x.bk < 5 ? ' · picked Mo Mode' : '') + '<br>' + (o ? esc(o.n) + (seen[o.k] > 1 ? ' · same owner has ' + seen[o.k] + ' in' : '') + '<br>' : '') + (x.org ? 'Added by you' : esc(x.mail)) + (x.dc ? ' · Discord: ' + esc(x.dc) : '') + '</small></span><button class="one-alt" data-x="' + esc(x.id) + '">Take out</button></div>'; }).join('') || '<p class="muted">Nobody yet.</p>';
   }
-  var BK = { 4: 'Elite', 3: '8 to 10★', 2: '5 to 7.9★', 1: 'Under 5★' };
+  var BK = { 4: 'Elite', 3: '8 to 10★', 2: '5 to 7.9★', 1: 'Under 5★', 6: 'Mo Mode Elite', 5: 'Mo Mode 7.9★ and under' };
   function places() {
     var b = Number($('bk').value), F = D.in.filter(function (x) { return x.bk === b && !x.wait; }), P = (D.res && D.res[b] && D.res[b].places) || [], h = '';
     for (var i = 0; i < Math.min(4, F.length); i++) h += '<label for="p' + i + '">' + ['Champion', '2nd', '3rd', '4th'][i] + '</label><select id="p' + i + '"><option value="">Pick a club</option>' + F.map(function (x) { return '<option value="' + esc(x.id) + '"' + (P[i] === x.id ? ' selected' : '') + '>' + esc(x.n) + ' #' + esc(x.id) + '</option>'; }).join('') + '</select>';

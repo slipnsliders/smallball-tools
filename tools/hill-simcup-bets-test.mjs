@@ -119,6 +119,11 @@ const show = async (w) => { now = SHOW + MIN; assert.ok((await draw(w)).draw); a
   w.feed.open = false; w.feed.alive = { 2: { 1: { w: ["500", "530"], l: ["501", "502"], t: SHOW + HR } } }; now = SHOW + 2 * HR; w.tick(); assert.equal(lost.Status, "Open"); w.cache = {}; assert.equal(w.lines().length, 4, "only the clubs still in");
   now = SHOW + 2 * DAY + 2 * HR; w.feed.res = { 2: { places: ["500", "530", "501", "502"], t: now } }; w.tick(11); assert.deepEqual([lost, won].map((x) => x.Status), ["Lost", "Won"], "out in the Play-In = a lost bet, not a refund");
 }
+{ // the two Mo Mode brackets have bets of their own
+  const w = world(16); now = LOCK - HR; w.feed = { ok: true, n: 2, off: false, open: true, at: SHOW, nights: [SHOW, SHOW + DAY, SHOW + 2 * DAY], cap: 32, res: null, in: Array.from({ length: 16 }, (_, i) => ({ id: String(100 + i), n: "A Very Long Club Name That Goes On And On " + i, bk: i < 8 ? 6 : 5, mo: true })) };
+  const L = w.lines(); assert.equal(L.length, 32); assert.ok(L.every((l) => l.length <= 90 && /SIM CUP Mo Mode( Elite)? · /.test(l)), "short enough"); const e = w.bet(w.lab(/Mo Mode Elite · .*wins/)), m = w.bet(w.lab(/Mo Mode · .*wins/)); assert.deepEqual([e, m].map((b) => b.Pick.split("|")[3]), ["6", "5"]);
+  w.feed.open = false; now = SHOW + 2 * DAY + 2 * HR; const id = (b) => b.Pick.split("|")[1], pl = (b, k) => [id(b), ...w.feed.in.filter((x) => x.bk === k && x.id !== id(b)).map((x) => x.id)].slice(0, 4); w.feed.res = { 6: { places: pl(e, 6), t: now }, 5: { places: pl(m, 5).reverse(), t: now } }; w.tick(11); assert.deepEqual([e.Status, m.Status], ["Won", "Lost"]);
+}
 { // the prices: every club's chances add up, better stars never cost less, the house keeps an edge
   const G = world().G, imp = (o) => (o < 0 ? -o / (100 - o) : 100 / (100 + o));
   for (const n of [4, 8, 13, 16, 21, 32]) { const st = Array.from({ length: n }, (_, i) => 9 - i * 0.15), R = [...G.simChances_(st)]; assert.ok(Math.abs(R.reduce((a, x) => a + x.win, 0) - 1) < 1e-9 && Math.abs(R.reduce((a, x) => a + x.top, 0) - 4) < 1e-9); R.forEach((x, i) => { assert.ok(x.top >= x.win); if (i) assert.ok(x.win <= R[i - 1].win + 0.03); }); assert.ok(R.reduce((a, x) => a + imp(G.simOdds_(x.win, 1.12)), 0) > 1.05); }
