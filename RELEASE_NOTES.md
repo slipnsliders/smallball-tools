@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.426.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.426.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.426.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.426.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.427.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.427.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.427.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.427.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.66 |
@@ -58,6 +58,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎛 **Control room** (Slip's own page, admin key): one sorted to-do list of prizes to send, decisions and people waiting, trends and a panel per system, with the payout manager and other admin pages opening inside it.
 - 🔔 **SB Alerts shows your day at a glance**: Due Up lists the next games in each group with the time left and ▶ Play, no tap needed. The red numbers now count games to start now, and add up to Due Up. On iPhone, the top no longer hides under the clock and the gap under Open SmallBall is closed.
 - 📲 **Lockout League and CFB Playoff alerts on your phone** (Tournament Central 4.57): tick 📲 beside each one in SB Alerts → 🔔 Alerts. The league sends the day's games at 10 AM Eastern, a last call when your club hasn't played, finals and series results. The CFB Playoff sends one when your game's window opens. Email, phone or both.
+
+## December 27, 2026 (Club Kit 1.427.0: the College League page)
+- 🎓 **A page for the SmallBall College League** in the Club Kit: conference standings, the Coaches Poll, brackets and every known champion back to season 1. Open it from the Leagues menu, My SBTC, Tournaments or the Games page. Your school stands out. It comes from the College League's public feeds, with links back to its own site, which keeps the official record. With Spoiler Guard on Full, results wait for a tap.
 
 ## December 27, 2026 (Club Kit 1.426.0: Movie Night card)
 - 🍿 **Movie Night card** (computers): see Twelve Minutes to the end on GCool’s Jukebox beside the Deluxe Trainer’s field, then press 🎟 Get my card. It goes in your passport at smallball.club/cards/passport/ with your own number on it. Skipping to the end doesn’t count. The other cards you can earn are listed there too.

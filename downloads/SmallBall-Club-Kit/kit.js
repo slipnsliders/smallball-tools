@@ -154,7 +154,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.426.0";   // filled in by the build
+  const KIT_VERSION = "1.427.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -321,7 +321,7 @@
     ["gamedue", "⚡ Game due on the Games page: a small bar above the tabs when any club of yours has a tournament, Hill, Lockout League or CFB Playoff game to start, with ▶ Play as that club (switches the club and opens the opponent; you press SmallBall's Play), plus a 🏟 Leagues tab"],
     ["school", "🎓 School chips: a club that plays in the SmallBall College League wears its school next to its name, in the school's colors, on its club page and in SmallBall's own lists. 🔥 marks a rival of a school you play for"],
     ["sclpark", "🎓 College home parks: in a SmallBall College League game, the home school's own ballpark shows if a skin maker has painted one for that park. Your own skins come back for every other game (takes effect on the next game you open)"],
-    ["scl", "🎓 College League schedule: when a club of yours plays in the SmallBall College League (SCL), its games, play windows and results show on My SBTC, the Tournaments page and the Leagues tab, and the ones you start show in Due Up. It only shows for clubs in SCL"],
+    ["scl", "🎓 College League schedule: when a club of yours plays in the SmallBall College League (SCL), its games, play windows and results show on My SBTC, the Tournaments page and the Leagues tab, and the ones you start show in Due Up. Also the College League page: standings, the Coaches Poll, brackets and past champions"],
     ["gamestabs", "📑 Games page tabs: ⚾ BigLeague · ⭐ ProLeague · 🎪 Exhibition · 🏆 Tournaments · 🏟 Leagues (and 📺 Live on phone and iPad), one at a time instead of one long page; ☰ All shows everything"], ["seasontabs", "📑 Season page tabs on computers: 📍 Overview · 🏟 BigLeague · 🏆 ProLeague · 📊 Lists · ⭐ Star Leagues · 🪜 Ladder · ☰ All (phones and iPads always have them)"],
     ["plscout", "🔎 PL Scout in the ProLeague fixtures on the Games page: each opponent's stars, ProLeague record and form right where you press Play, and a 🔎 Scout button for the full report (park, record, last 10, lineup and pitcher)"],
     ["mysb", "🏠 My SmallBall: one page for everything you came to do (Due Up, your latest finals, what's on now, messages, your clan), with a gold My badge by SmallBall's logo to get there"], ["mystart", "🏠 Start on My SmallBall: the first page of each visit to play.smallball.com opens My SmallBall instead of SmallBall's home (off = SmallBall's home, as before)"],
@@ -4343,6 +4343,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.427.0", d: "Dec 27", sw: ["scl"], items: ["🎓 <b>The College League has its own page.</b> See the SmallBall College League's conference standings, Coaches Poll, brackets and every known champion back to season 1. It's under <b>Leagues</b>, and linked from My SBTC, Tournaments and the Games page. Your school stands out, and each part links to the College League's own site, which keeps the official record. The poll and brackets fill in once the season gets going."] },
     { v: "1.426.0", d: "Dec 27", k: "small", mob: [], items: ["🍿 <b>Earn a Movie Night card.</b> Press <b>📺 Watch</b> on GCool’s Jukebox beside the Deluxe Trainer’s field and see <b>Twelve Minutes</b> to the end. Press <b>🎟 Get my card</b> when it shows up, sign in with your SB Alerts email, and the card is in your passport for good."] },
     { v: "1.425.1", d: "Dec 27", k: "fix", items: ["🔧 A small behind-the-scenes update. Nothing changes in your kit."] },
     { v: "1.425.0", d: "Dec 27", k: "small", mob: [], items: ["📺 <b>Watch while you train.</b> Press <b>📺 Watch</b> on GCool’s Jukebox beside the Deluxe Trainer’s field. First up: <b>Twelve Minutes</b>, SBSN’s film about who sank the HMS Dauntless, led in by our Adopt a Team ad, with two short SBSN spots after it. Every ad has a Skip button, and SmallBall Radio stays quiet until the film ends. On a small window, open it from ⚙️ DT settings → GCool’s Jukebox."] },
@@ -24228,7 +24229,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     sbCss();
     el.innerHTML = '<div class="tl-hero" style="--c1:#1e3a8a;--c2:#60a5fa"><div class="tl-ht">' + sbEm() + '<div class="tl-ttl">' + sbTag() + '<h1>Tournament Central</h1><div class="tl-sub">' + (TP.idx ? (open.length + (cfbCard ? 1 : 0)) + " open now · " + past.length + " played" : "Loading…") + "</div></div></div></div>" +
       '<div class="hp-body th-wrap">' + (open.length || cfbCard ? '<div class="th-sec">🔴 Open now</div><div class="th-grid">' + cfbCard + open.map(card).join("") + "</div>" : TP.idx ? '<div class="tl-empty">Nothing open right now. Watch the SBTC Discord for the next one.</div>' : "") +
-      (sclH ? '<div class="th-sec">🎓 SmallBall College League · ' + sclLink("My SCL schedule ›") + "</div>" + sclH : "") +
+      (sclH ? '<div class="th-sec">🎓 SmallBall College League · ' + sclLink("My SCL schedule ›") + " · " + clpLink() + "</div>" + sclH : "") +
       (past.length ? '<div class="th-sec">🏁 Played</div><div class="th-past">' + past.map(row).join("") + "</div>" : "") + sbFoot() + "</div>";
     el.querySelectorAll("[data-tps]").forEach((b) => { b.onclick = (e) => { e.preventDefault(); TP.home = false; if (inl) { location.hash = "#/tourneys/" + encodeURIComponent(b.dataset.tps); return; } TP.slug = b.dataset.tps; tpRender(); tpLoad(); el.scrollTop = 0; }; });
     paintCdn();
@@ -25678,7 +25679,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   const caMedal = (w) => (w >= 50 ? "🥇" : w >= 10 ? "🥈" : w >= 1 ? "🥉" : ""), CA_TIER = { bronze: "🥉", silver: "🥈", gold: "🥇" }, caN = (v) => (+v || 0).toLocaleString(), caS = (n, w) => caN(n) + " " + w + (n === 1 ? "" : "s");
   const caStar = (n) => (n ? '<span class="ca-st">' + esc(n) + "★</span>" : "");
   const caDay = (d) => new Date(d + "T12:00:00").toLocaleDateString([], { month: "short", day: "numeric" });
-  function caPaint() { clearTimeout(CA.pt); CA.pt = setTimeout(() => { try { caRender(); if (lgpHere()) seasonSections(); } catch (_) {} }, 80); }
+  function caPaint() { clearTimeout(CA.pt); CA.pt = setTimeout(() => { try { caRender(); clpRender(); if (lgpHere()) seasonSections(); } catch (_) {} }, 80); }
   function caGet(u, ttl) {   // undefined = on its way, null = can't be read. Three reads at a time
     if (!CA.busy[u] && Date.now() - (CA.at[u] || 0) > (ttl || 600000)) { CA.busy[u] = 1; CA.q.push(u); caPump(); }
     return CA.d[u];
@@ -25813,7 +25814,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   }
   setInterval(() => { try { if (!document.hidden) mountChalLink(); } catch (_) {} }, 2000);
   function caCss() {
-    if (document.getElementById("sbx-ca-css")) return; const st = document.createElement("style"); st.id = "sbx-ca-css"; const P = '#sbx-hpage[data-kind="chal"]';
+    if (document.getElementById("sbx-ca-css")) return; const st = document.createElement("style"); st.id = "sbx-ca-css"; const P = '#sbx-hpage:is([data-kind="chal"],[data-kind="scl"])';   // 🎓 the College League page wears the same look
     st.textContent = `
 P{color:var(--ink,#e5e7eb);font:500 14px/1.4 var(--f-body,system-ui,sans-serif);--ca-gold:#f0a500;--ca-won:#5b86f0}
 P :is(p,h3,h4){margin:0 0 8px}P h3{font-size:19px}P h4{margin-top:12px;font-size:14px}P small{display:block;font-size:12.5px;color:var(--ink-2,#b3bcd3)}
@@ -25839,6 +25840,79 @@ P .ca-say{font-size:15px}P .ca-say b{font-size:21px}P .ca-note{margin:8px 0 0;fo
   }
   // end of 🌍 Challenges and Achievements
 
+  // 🎓 SmallBall College League page (#/scl, #/scl/<tab>; Dec 27, 2026: SCL's owner opened public feeds and is fine with the kit using them,
+  // "with SCL remaining the official source of record"). Standings, Coaches Poll, brackets and past champions, exactly as SCL publishes them:
+  // read from our own copies in docs/scl/ (the scl-schedule robot saves them in SCL's shape), so the kit never asks SCL's site for these.
+  // No logos or school art: SCL's terms say a logo link isn't a license. Always credit SCL and link back to its matching page.
+  const CLP = { tab: "standings", show: false };
+  const CLP_TABS = [["standings", "Standings", "competition/results"], ["rankings", "Coaches Poll", "competition/rankings"], ["brackets", "Brackets", "competition/postseason"], ["champions", "Past champions", "hall-of-fame/"]];
+  const clpGet = (k) => caGet("docs/scl/" + k + ".json", 300000), clpL = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === "object") : []), clpI = (v) => (/^\d{1,12}$/.test(String(v == null ? "" : v)) ? String(v) : "");
+  const clpRec = (r) => (+(r || {}).w || 0) + "-" + (+(r || {}).l || 0) + (+(r || {}).t ? "-" + +r.t : "");
+  const clpSay = (t) => '<p class="ca-wait">' + t + "</p>";
+  const clpMe = (id) => !!id && ownIds().has(String(id));
+  function clpSch(name, id, more) { id = clpI(id); const n = esc(name || "Unknown"); return '<span class="sbx-clp-s" style="' + schoolStyle(name) + '">' + (id ? '<a href="#/team/' + id + '">' + n + "</a>" : "<b>" + n + "</b>") + (more || "") + "</span>"; }
+  function clpTable(cols, rows) {   // cols: [label, words]; rows: {k: yours, c: html cells}. SCL's order is the order, so nothing sorts
+    return '<div class="ca-scroll"><table><thead><tr>' + cols.map((c) => '<th scope="col"' + (c[1] ? ' class="ca-l"' : "") + ">" + c[0] + "</th>").join("") + "</tr></thead><tbody>" + rows.map((r) => "<tr" + (r.k ? ' class="ca-me"' : "") + ">" + r.c.map((c, i) => "<td" + (cols[i][1] ? ' class="ca-l"' : "") + ">" + c + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>";
+  }
+  function clpStand(D) {
+    const C = clpL(D.conferences).map((c) => ({ n: String(c.name || ""), T: clpL(c.teams) })).filter((c) => c.T.length); if (!C.length) return clpSay("No standings yet. They show here when the College League publishes them.");
+    const gp = (t) => ["w", "l", "t"].reduce((n, k) => n + (+(t.overallRecord || {})[k] || 0), 0), any = C.some((c) => c.T.some(gp)), mine = (c) => c.T.some((t) => clpMe(t.clubId)); let star = false;
+    C.sort((a, b) => mine(b) - mine(a));
+    const h = C.map((c) => { const on2 = c.T.some(gp), T = c.T.slice().sort((a, b) => (on2 ? (+a.position || 999) - (+b.position || 999) : 0) || String(a.schoolName).localeCompare(String(b.schoolName)));
+      return caBox("", esc(c.n), clpTable(on2 ? [["#"], ["School", 1], ["Conf"], ["All"], ["Runs"], ["Streak"]] : [["School", 1], ["Conf"], ["All"]], T.map((t) => { const s = t.playedStreak || {}, set = t.reviewRequired === true; if (on2 && set) star = true;
+        const nm = clpSch(t.schoolName, t.clubId), cf = clpRec(t.conferenceRecord), al = clpRec(t.overallRecord);
+        return { k: clpMe(t.clubId), c: on2 ? [(+t.position || "–") + (set ? "*" : ""), nm, cf, al, (+t.runsFor || 0) + "-" + (+t.runsAgainst || 0), /^[WLT]$/.test(s.result) && +s.games ? s.result + +s.games : "–"] : [nm, cf, al] }; }))); }).join("");
+    return (any ? "" : '<p class="ca-say">No games are in yet, so schools are listed by name. The order comes from the College League once they play.</p>') + '<div class="sbx-clp-g">' + h + "</div>" + (any ? '<p class="ca-note">' + (star ? "* The College League is still settling this spot. " : "") + "A forfeit counts as a win or a loss, but not in runs or streaks.</p>" : "");
+  }
+  function clpPoll(D) {
+    const P = D.poll, R = clpL(D.rankings).filter((r) => +r.rank); if (!P || !R.length) return clpSay("No Coaches Poll yet. It shows here when the College League publishes its first one.");
+    const top = R.filter((r) => r.ranked !== false).sort((a, b) => a.rank - b.rank), oth = R.filter((r) => r.ranked === false).sort((a, b) => b.points - a.points), old = top.some((r) => r.previousRank != null), id = clpIds(), wk = (n) => (+n ? "Week " + +n : "Preseason"), at = Date.parse(P.publishedAt);
+    const mv = (r) => { if (r.previousRank == null) return "New"; const d = r.previousRank - r.rank; return d > 0 ? "▲ " + d : d < 0 ? "▼ " + -d : "–"; }, late = D.rankingWeek != null && +D.rankingWeek !== +P.week;
+    return '<p class="ca-say"><b>' + wk(late ? D.rankingWeek : P.week) + "</b>" + (late ? ". Nobody voted in the newest one, so the last poll stands." : (at ? ", out " + esc(etWhen(at, { month: "short", day: "numeric" })) : "") + (+P.electorate ? ". " + (+P.ballotCount || 0) + " of " + +P.electorate + " coaches voted." : ".")) + "</p>" +
+      caBox("", "Coaches Poll", clpTable([["#"], ["School", 1], ["Points"], ["1st"]].concat(old ? [["Move"]] : []), top.map((r) => ({ k: clpMe(id[r.schoolId]), c: [+r.rank, clpSch(r.schoolName, id[r.schoolId], "<small>" + esc(r.conference || "") + "</small>"), +r.points || 0, +r.firstPlaceVotes || "–"].concat(old ? [mv(r)] : []) }))) +
+        (oth.length ? "<h4>Also got votes</h4><p>" + oth.map((r) => esc(r.schoolName) + " " + (+r.points || 0)).join(", ") + "</p>" : ""), "sbx-clp-p");
+  }
+  function clpTeams() { const M = {}; clpL((clpGet("standings") || {}).conferences).forEach((c) => clpL(c.teams).forEach((t) => { M[t.entryId] = M["s:" + t.schoolId] = { n: t.schoolName, id: clpI(t.clubId) }; })); return M; }
+  const clpIds = () => { const M = clpTeams(), o = {}; Object.keys(M).forEach((k) => { if (k.startsWith("s:")) o[k.slice(2)] = M[k].id; }); return o; };
+  function clpBrackets(D) {
+    const L = clpL(D.tournaments), M = clpTeams(), nice = (s) => String(s || "").replace(/^\d+:/, "").replace(/-/g, " ").replace(/\b\w/g, (x) => x.toUpperCase()), who = (e, s) => M[e] || M["s:" + s] || { n: nice(s || e), id: "" };
+    if (!L.length) return clpSay("No brackets yet. Conference tournaments and the national postseason show here when the College League publishes them.");
+    return '<div class="ca-stack">' + L.map((t) => {
+      const S = {}, X = clpL(t.matches), nm = Object.fromEntries(X.map((m) => [m.id, m.name])), by = {}; clpL(t.seeds).forEach((s) => (S[s.entryId] = s)); X.forEach((m) => (by[+m.round || 0] = by[+m.round || 0] || []).push(m));
+      const from = (s) => { const m = /^([SWL]):(.+)$/.exec(String(s || "")); return !m ? "To be decided" : m[1] === "S" ? "Seed " + esc(m[2]) : (m[1] === "W" ? "Winner of " : "Loser of ") + esc(nm[m[2]] || "an earlier game"); };
+      const side = (e, src, m) => { if (!e) return '<p class="sbx-clp-t">' + from(src) + "</p>"; const s = S[e] || {}, w = who(e, s.schoolId), won = m.winnerEntryId === e; return '<p class="sbx-clp-t' + (won ? " sbx-clp-w" : "") + '">' + (+s.seed ? "<i>" + +s.seed + "</i>" : "") + clpSch(w.n, w.id) + (won ? "<b>✓</b>" : "") + "</p>"; };
+      const my = X.some((m) => [m.leftEntryId, m.rightEntryId].some((e) => e && clpMe(who(e).id))), c = t.champion, cw = c && who(c.entryId, c.schoolId);
+      return caBox("", esc(t.name), (cw ? '<p class="ca-say">🏆 <b>' + esc(cw.n) + "</b> won it.</p>" : my ? "<p>One of your clubs is in this one.</p>" : "") + (X.length ? Object.keys(by).sort((a, b) => a - b).map((r) => (+r ? "<h4>Round " + r + "</h4>" : "") + '<div class="ca-cards">' + by[r].map((m) => '<div class="ca-card"><b>' + esc(m.name) + "</b>" + side(m.leftEntryId, m.leftSource, m) + side(m.rightEntryId, m.rightSource, m) + (+m.winsNeeded > 1 ? "<small>First to " + +m.winsNeeded + " wins</small>" : "") + "</div>").join("") + "</div>").join("") : "<p>The matchups aren't out yet.</p>"));
+    }).join("") + "</div>";
+  }
+  function clpChamps(D) {
+    const L = clpL(D.champions).filter((c) => +c.season).sort((a, b) => b.season - a.season); if (!L.length) return clpSay("The list of champions isn't here yet.");
+    const N = {}; L.forEach((c) => { if (c.schoolName) (N[c.schoolName] = N[c.schoolName] || []).push(+c.season); }); const top = Object.entries(N).filter((x) => x[1].length > 1).sort((a, b) => b[1].length - a[1].length || b[1][0] - a[1][0]);
+    return '<div class="ca-two">' + caBox("", "Champions by season", clpTable([["Season", 1], ["School", 1], ["Club"]], L.map((c) => { const id = clpI(c.clubId); return { k: clpMe(id), c: [+c.season, c.schoolName ? clpSch(c.schoolName) : "Not known", id ? '<a href="#/team/' + id + '">' + id + "</a>" : ""] }; }))) +
+      (top.length ? '<div class="ca-stack">' + caBox("", "Most titles", clpTable([["Titles"], ["School", 1], ["Seasons", 1]], top.map(([n, s]) => ({ c: [s.length, clpSch(n), s.slice().sort((a, b) => a - b).join(", ")] }))) + '<p class="ca-note">Counted by the Club Kit from the College League\'s list. A few early champions aren\'t known.</p>') + "</div>" : "") + "</div>";
+  }
+  function clpRender() {
+    const el = document.getElementById("sbx-hpage"); if (!el || el.dataset.kind !== "scl") return; caCss();
+    if (!document.getElementById("sbx-clp-css")) { const st = document.createElement("style"); st.id = "sbx-clp-css"; const P = '#sbx-hpage[data-kind="scl"]';
+      st.textContent = P + ' .ca-tabs [aria-selected="true"]{background:#1d4ed8;border-color:#1d4ed8}' + P + " .ca-tabs button:first-child{grid-column:auto}" + P + " .sbx-clp-g{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start}" +
+        P + " thead th{padding:7px 6px;background:#2b3990;color:#fff;font-weight:700}" + P + " .sbx-clp-s{display:inline-block;padding-left:8px;border-left:5px solid var(--sb,#64748b);min-width:0;overflow-wrap:anywhere}" + P + " td:not(.ca-l){white-space:nowrap}" + P + " .sbx-clp-p{max-width:820px}" + P + " .sbx-clp-t{display:flex;align-items:center;gap:7px;margin:6px 0 0;font-weight:500}" + P + " .sbx-clp-t i{min-width:18px;font-style:normal;text-align:right;opacity:.8}" + P + " .sbx-clp-t .sbx-clp-s b," + P + " .sbx-clp-s b{display:inline;font-size:inherit}" + P + " .sbx-clp-w{font-weight:800}" + P + " .sbx-clp-old{padding:6px 10px;border-radius:8px;border:1px solid #d97706;background:rgba(217,119,6,.14)}";
+      document.head.appendChild(st); }
+    if (!el._clp) { el._clp = 1; el.addEventListener("click", (e) => { const b = e.target.closest("[data-clp]"); if (!b) return; if (b.dataset.clp === "show") { CLP.show = true; clpRender(); } else location.hash = "#/scl/" + b.dataset.clp; }); }
+    const T = CLP_TABS.find((x) => x[0] === CLP.tab), D = clpGet(CLP.tab), S = CLP.tab === "standings" ? D : clpGet("standings"), at = D && (typeof D.updated === "number" ? D.updated : Date.parse(D.updated)), hide = guardNow() === "full" && !CLP.show && CLP.tab !== "champions";
+    const good = D && Number(D.apiVersion) === 1 && D.provider === "scl"; let body;
+    try { body = D === undefined ? clpSay("Loading…") : !good ? clpSay('This didn\'t load. Try again in a minute, or <a href="' + SCL_URL + T[2] + '" target="_blank" rel="noopener">see it on the College League\'s site</a>.') : hide ? '<div class="ca-wait"><p>Hidden while your Spoiler Guard is on Full.</p><button type="button" class="ca-btn" data-clp="show">Show it</button></div>' : (CLP.tab === "standings" ? clpStand : CLP.tab === "rankings" ? clpPoll : CLP.tab === "brackets" ? clpBrackets : clpChamps)(D); }
+    catch (_) { body = clpSay('The College League changed something here. <a href="' + SCL_URL + T[2] + '" target="_blank" rel="noopener">See it on its own site</a>.'); }
+    const f = document.activeElement && el.contains(document.activeElement) && document.activeElement.dataset.clp, h = '<div class="ca-top"><h1>SmallBall College League<small>' + (S && +S.season ? "Season " + +S.season + ". " : "") + "The College League runs it and keeps the official record.</small></h1>" + (sclClubs().length ? '<a class="ca-btn" href="#/sbtc">My games</a>' : "") + '<a class="ca-btn" href="https://smallball.club/scl/" target="_blank" rel="noopener">All matchups</a><a class="ca-btn" href="' + SCL_URL + T[2] + '" target="_blank" rel="noopener">On SCL\'s site ›</a></div>' +
+      '<div class="ca-tabs" role="tablist">' + CLP_TABS.map(([k, l]) => '<button type="button" role="tab" data-clp="' + k + '" aria-selected="' + (k === CLP.tab) + '">' + l + "</button>").join("") + "</div>" +
+      (good && CLP.tab !== "champions" && at && Date.now() - at > 43200000 ? '<p class="sbx-clp-old">⚠️ This is from ' + esc(etWhen(at, { weekday: "short", month: "short", day: "numeric" })) + ". Newer results may be on SCL's site.</p>" : "") + body +
+      '<p class="ca-note">From the SmallBall College League\'s public feeds: <a href="' + SCL_URL + '" target="_blank" rel="noopener" style="color:inherit">scl.smallball.fans</a>. The Club Kit is a separate tool, not run or endorsed by the College League.</p>';
+    if (el._clh === h) return; el._clh = h; el.innerHTML = h; if (f) { const b = el.querySelector('[data-clp="' + f + '"]'); if (b) b.focus({ preventScroll: true }); }
+  }
+  function clpOpen(arg) { CLP.tab = CLP_TABS.some((x) => x[0] === arg) ? arg : "standings"; const el = document.getElementById("sbx-hpage"); if (el) el._clh = ""; clpRender(); }
+  const clpLink = () => '<a href="#/scl" style="color:inherit">Standings, poll and brackets ›</a>';
+  setInterval(() => { try { if (!document.hidden && SBXR.kind === "scl") clpRender(); } catch (_) {} }, 60000);
+  // end of 🎓 the College League page
+
   // 🧭 The Hill and Tournaments pages live INSIDE SmallBall: their own addresses (#/hill, #/hill/farm, #/hill/bucks,
   // #/hill/book, #/tourneys, #/tourneys/<slug>) fill SmallBall's "Nothing here" page, under its own header and nav,
   // in its own colors. HILL and TOURNEYS sit in SmallBall's top nav; any other nav link (or Back) leaves.
@@ -25847,7 +25921,7 @@ P .ca-say{font-size:15px}P .ca-say b{font-size:21px}P .ca-note{margin:8px 0 0;fo
   window.__sbxLAK = { isAsleep: (id) => isAsleep(id), prof: (id, age) => profileOf(id, age), fresh: (id, d) => { PROF[id] = { at: Date.now(), data: d }; },
     lite: (o) => { if (on("builder") && !isTrainer()) popLite(o); }, ok: (k) => popOk(k), mark: (k) => popMark(k) };
   const laOff = () => { try { return on("builder") && window.__sbxLA ? window.__sbxLA.off().length : 0; } catch (_) { return 0; } };
-  const sbxRouteOf = () => { const m = /^#\/(hill|tourneys|sbtc|myclubs|my(?![a-z])|tickets|sbsn|plhq|challenges)(?:\/([^?#]*))?/.exec(location.hash || ""); return m ? { kind: m[1] === "my" ? "my" : m[1] === "hill" ? "hill" : m[1] === "sbtc" ? "sbtc" : m[1] === "myclubs" ? "clubs" : m[1] === "tickets" ? "tix" : m[1] === "sbsn" ? "ch" : m[1] === "plhq" ? "plhq" : m[1] === "challenges" ? "chal" : "tour", arg: decodeURIComponent(m[2] || "") } : null; };
+  const sbxRouteOf = () => { const m = /^#\/(hill|tourneys|sbtc|myclubs|my(?![a-z])|tickets|sbsn|plhq|challenges|scl)(?:\/([^?#]*))?/.exec(location.hash || ""); return m ? { kind: m[1] === "my" ? "my" : m[1] === "hill" ? "hill" : m[1] === "sbtc" ? "sbtc" : m[1] === "myclubs" ? "clubs" : m[1] === "tickets" ? "tix" : m[1] === "sbsn" ? "ch" : m[1] === "plhq" ? "plhq" : m[1] === "challenges" ? "chal" : m[1] === "scl" ? "scl" : "tour", arg: decodeURIComponent(m[2] || "") } : null; };
   const sbxMain = () => document.querySelector("main#view") || document.querySelector("main");
   function sbxHide(main) { [...main.children].forEach((c) => { if (c.id !== "sbx-hpage" && !c.hasAttribute("data-sbx-hid")) { c.setAttribute("data-sbx-hid", c.style.display || "-"); c.style.display = "none"; } }); }
   function sbxUnhide(main) { (main || document).querySelectorAll("[data-sbx-hid]").forEach((c) => { const v = c.getAttribute("data-sbx-hid"); c.style.display = v === "-" ? "" : v; c.removeAttribute("data-sbx-hid"); }); }
@@ -26013,10 +26087,10 @@ P .ca-say{font-size:15px}P .ca-say b{font-size:21px}P .ca-note{margin:8px 0 0;fo
       h = '<div class="tq-sx"><input type="search" data-ndq placeholder="🔎 Find any club, owner or ID" autocomplete="off" spellcheck="false"></div><div class="tq-sxr" hidden></div><div class="tq-hd">' + (F.fav.length ? "★ Favorites" : "Your clubs") + "</div>" + F.list.map((id) => club(id, "team")).join("") + "<hr>" + (on("allclubs") ? '<a class="tq-mtl" href="#/myclubs">📋 Master Team List<span class="tq-tp">' + F.own.length + " club" + (F.own.length === 1 ? "" : "s") + "</span></a>" : "") + '<a class="tq-mtl" href="/explorer">🔭 Team Explorer<span class="tq-tp">every club</span></a>'; }
     else if (k === "my") h = it("my:clubs", "🧢", "My clubs") + it("my:due", "⚡", "Due up", badge(due.length)) + it("pm", "✉️", "Messages", badge(PM.unread, true)) + it("my:kit", "🧰", "My Club Kit");
     else if (k === "games" && on("newgm")) h = GNEW.filter(([g]) => g !== "all" && g !== "live").map(([g, l]) => it("gsec:" + g, l.split(" ")[0], l.slice(l.indexOf(" ") + 1), badge(dn(g)))).join("") + (on("plhq") ? "<hr>" + it("plhq", "⭐", "Pro League HQ") : "");
-    else if (k === "season" && lgOn()) h = it("lgo:season", "🏆", "All leagues") + "<hr>" + it("lgo:y05/big", "🔴", "BigLeague") + it("lgo:y05/prolist", "🔵", "ProLeague") + (on("plhq") ? it("plhq", "⭐", "Pro League HQ") : "") + it("lgo:y05/userleagues", "🟢", "User Leagues") + (on("chal") ? it("chal", "🌍", "Challenges and Achievements") : "") + "<hr>" + it("lgo:y05/live", "📺", "Live games") + it("lgo:y05/top100", "📋", "Top 100") + it("lgo:y05/qual", "🎯", "Who's going up") + it("lgo:y05/seasons", "📜", "Past seasons");
-    else if (k === "season" && on("newlg")) h = it("lgp:bst", "🔴", "BigLeague") + it("lgp:pst", "🔵", "ProLeague") + (on("plhq") ? it("plhq", "⭐", "Pro League HQ") : "") + it("lgp:ul", "🟢", "User Leagues") + (on("chal") ? it("chal", "🌍", "Challenges and Achievements") : "") + "<hr>" + it("lgp:front", "🧢", "Where your clubs stand") + (on("leagues") ? it("lgp:stats", "⭐", "Season stats") : "");
+    else if (k === "season" && lgOn()) h = it("lgo:season", "🏆", "All leagues") + "<hr>" + it("lgo:y05/big", "🔴", "BigLeague") + it("lgo:y05/prolist", "🔵", "ProLeague") + (on("plhq") ? it("plhq", "⭐", "Pro League HQ") : "") + it("lgo:y05/userleagues", "🟢", "User Leagues") + (on("chal") ? it("chal", "🌍", "Challenges and Achievements") : "") + (on("scl") ? it("scl", "🎓", "College League") : "") + "<hr>" + it("lgo:y05/live", "📺", "Live games") + it("lgo:y05/top100", "📋", "Top 100") + it("lgo:y05/qual", "🎯", "Who's going up") + it("lgo:y05/seasons", "📜", "Past seasons");
+    else if (k === "season" && on("newlg")) h = it("lgp:bst", "🔴", "BigLeague") + it("lgp:pst", "🔵", "ProLeague") + (on("plhq") ? it("plhq", "⭐", "Pro League HQ") : "") + it("lgp:ul", "🟢", "User Leagues") + (on("chal") ? it("chal", "🌍", "Challenges and Achievements") : "") + (on("scl") ? it("scl", "🎓", "College League") : "") + "<hr>" + it("lgp:front", "🧢", "Where your clubs stand") + (on("leagues") ? it("lgp:stats", "⭐", "Season stats") : "");
     else if (k === "games") h = GSECS.filter(([g]) => g !== "all").map(([g, l]) => it("gsec:" + g, l.split(" ")[0], l.slice(l.indexOf(" ") + 1), badge(dn(g)))).join("") + (on("plhq") ? "<hr>" + it("plhq", "⭐", "Pro League HQ") : "");
-    else if (k === "season") h = SSECS.filter(([g]) => g !== "all").map(([g, l]) => it("ssec:" + g, l.split(" ")[0], g === "pro" ? "ProLeague rankings" : g === "lists" ? "Star Lists" : l.slice(l.indexOf(" ") + 1))).join("") + (on("plhq") ? "<hr>" + it("plhq", "⭐", "Pro League HQ") : "") + (on("chal") ? it("chal", "🌍", "Challenges and Achievements") : "");
+    else if (k === "season") h = SSECS.filter(([g]) => g !== "all").map(([g, l]) => it("ssec:" + g, l.split(" ")[0], g === "pro" ? "ProLeague rankings" : g === "lists" ? "Star Lists" : l.slice(l.indexOf(" ") + 1))).join("") + (on("plhq") ? "<hr>" + it("plhq", "⭐", "Pro League HQ") : "") + (on("chal") ? it("chal", "🌍", "Challenges and Achievements") : "") + (on("scl") ? it("scl", "🎓", "College League") : "");
     else if (k === "training") { if (!F.own.length) return { h: "", F };
       h = it("plan", "📋", "ClipBoard") + it("log", "📜", "Training Log") + (phone ? "" : '<div class="tq-sub">' + it("trainhere", "🏋️", "Train", '<span class="tq-r">›</span>') + '<div class="tq-fly">') + '<div class="tq-hd">' + (phone ? "🏋️ " : "") + "Train a " + (F.fav.length ? "favorite" : "club") + "</div>" + F.list.map((id) => club(id, "train")).join("") +
         (on("allclubs") ? (phone ? "" : "<hr>") + '<a class="tq-mtl" href="#/myclubs">📋 All my clubs ›</a>' : "") + (phone ? "" : "</div></div>") + (qdOn() ? '<a href="#/tickets/quickdraw" data-qdopen=""><span class="tq-ic">⚡</span><span class="tq-nm">QuickDraw QuickTrain</span>' + (qdNew() ? '<span class="tq-tp">New</span>' : "") + '</a>' : "") + it("lineup", "🧩", "Lineup Builder", badge(laOff())); }
@@ -26063,6 +26137,7 @@ P .ca-say{font-size:15px}P .ca-say b{font-size:21px}P .ca-note{margin:8px 0 0;fo
     else if (act === "ssec") { if (/^#\/season\b/.test(location.hash)) ssecSet(arg); else { SSEC.k = arg; location.hash = "#/season"; } }
     else if (act === "plhq") location.hash = "#/plhq";
     else if (act === "chal") location.hash = "#/challenges";
+    else if (act === "scl") location.hash = "#/scl";
     else if (act === "plan") { if (cur) cbOpen(Number(cur), "plan"); }
     else if (act === "log") { try { const v = localStorage.getItem("sbx-squad-view") || "skills"; if (v !== "recap") { localStorage.setItem("sbx-squad-prev", v); localStorage.setItem("sbx-squad-view", "recap"); } } catch (_) {}
       toTeam(cur, () => { try { tsecSet("squad"); } catch (_) {} const t = document.querySelector("main table.squad"); if (t) { try { squadView(t); } catch (_) {} (document.getElementById("sbx-recap") || t).scrollIntoView({ behavior: "smooth", block: "start" }); } }); }
@@ -26082,6 +26157,7 @@ P .ca-say{font-size:15px}P .ca-say b{font-size:21px}P .ca-note{margin:8px 0 0;fo
     if (on("tixinv")) kit.push(row('href="#/tickets"', "🎟", "Ticket inventory", "Every ticket on every club you own"));
     if (on("plhq")) kit.push(row('href="#/plhq"', "⭐", "Pro League HQ", "ProLeague games to start and who's coming at you"));
     if (on("chal")) kit.push(row('href="#/challenges"', "🌍", "Challenges and Achievements", "Around the World, every medal and what's next"));
+    if (on("scl")) kit.push(row('href="#/scl"', "🎓", "College League", "Standings, the Coaches Poll, brackets and past champions"));
     // 📧 SmallBall.club emails (Slip, Dec 13: "these email options should be right in the ClubKit"): opens the emails page with your clubs filled in
     { let ids = []; try { ids = [...ownIds()].slice(0, 10); } catch (_) {}
       kit.push(row(ext("https://slipnsliders.github.io/smallball-tools/alerts/" + (ids.length ? "#clubs=" + ids.join(",") : "")), "🔔", "Alerts", "Games due, challenges, finals, TP · email or 📲 phone")); }
@@ -26128,7 +26204,7 @@ P .ca-say{font-size:15px}P .ca-say b{font-size:21px}P .ca-note{margin:8px 0 0;fo
   function sbxRoute() {
     sbxNav();
     const r = sbxRouteOf(), main = sbxMain();
-    const okKind = r && (r.kind === "my" ? on("mysb") : r.kind === "ch" ? on("sbsnch") : r.kind === "tix" ? on("tixinv") : r.kind === "plhq" ? on("plhq") : r.kind === "chal" ? on("chal") : r.kind === "clubs" ? on("allclubs") : r.kind === "hill" ? on("hillpage") : r.kind === "sbtc" ? (on("hillpage") || on("tourpage")) : on("tourpage"));
+    const okKind = r && (r.kind === "my" ? on("mysb") : r.kind === "ch" ? on("sbsnch") : r.kind === "tix" ? on("tixinv") : r.kind === "plhq" ? on("plhq") : r.kind === "chal" ? on("chal") : r.kind === "scl" ? on("scl") : r.kind === "clubs" ? on("allclubs") : r.kind === "hill" ? on("hillpage") : r.kind === "sbtc" ? (on("hillpage") || on("tourpage")) : on("tourpage"));
     if (r && r.kind === "tix" && r.arg === "quickdraw" && !on("tixinv")) { try { history.replaceState(null, "", "#/tickets"); } catch (_) {} qdOffer(); return; }
     if (!r || !okKind || !main) {
       if (!r && location.hash) SBXR.from = location.hash;
@@ -26143,7 +26219,7 @@ P .ca-say{font-size:15px}P .ca-say b{font-size:21px}P .ca-note{margin:8px 0 0;fo
     if (!el) { el = document.createElement("div"); el.id = "sbx-hpage"; el.className = "in"; }
     if (el.parentNode !== main) main.appendChild(el);
     sbxHide(main);
-    el.dataset.kind = r.kind; el.setAttribute("aria-label", r.kind === "my" ? "My SmallBall" : r.kind === "ch" ? "Community Channel" : r.kind === "tix" ? "Ticket inventory" : r.kind === "plhq" ? "Pro League HQ" : r.kind === "chal" ? "Challenges and Achievements" : r.kind === "clubs" ? "Master Team List" : r.kind === "hill" ? "Hold the Hill" : r.kind === "sbtc" ? "My SBTC" : "Tournaments");
+    el.dataset.kind = r.kind; el.setAttribute("aria-label", r.kind === "my" ? "My SmallBall" : r.kind === "ch" ? "Community Channel" : r.kind === "tix" ? "Ticket inventory" : r.kind === "plhq" ? "Pro League HQ" : r.kind === "chal" ? "Challenges and Achievements" : r.kind === "scl" ? "SmallBall College League" : r.kind === "clubs" ? "Master Team List" : r.kind === "hill" ? "Hold the Hill" : r.kind === "sbtc" ? "My SBTC" : "Tournaments");
     // SmallBall redraws its page after the address changes: keep its "Nothing here" hidden and the Hill page in place
     if (!SBXR.mo) { SBXR.mo = new MutationObserver(() => { const m2 = sbxMain(), e2 = document.getElementById("sbx-hpage"); if (!sbxRouteOf() || !m2) return; if (e2 && e2.parentNode !== m2) m2.appendChild(e2); sbxHide(m2); });
       SBXR.mo.observe(main, { childList: true }); }
@@ -26162,6 +26238,8 @@ P .ca-say{font-size:15px}P .ca-say b{font-size:21px}P .ca-note{margin:8px 0 0;fo
       clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); clearInterval(AC.t); AC.t = 0; if (r.arg) PLHQ.club = r.arg; { const qo = /[?&]o=(\d+)/.exec(location.hash || ""); if (qo && r.arg) { PLHQ.tab = "opp"; PLHQ.open = r.arg + "|" + qo[1]; if (/[?&]log=1/.test(location.hash)) { PLHQ.logAll = PLHQ.open; PLHQ.toLog = Date.now() + 5000; } } } plhqRender(); plhqLoad(false);
     } else if (r.kind === "chal") {
       clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); clearInterval(AC.t); AC.t = 0; caOpen(r.arg);
+    } else if (r.kind === "scl") {
+      clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); clearInterval(AC.t); AC.t = 0; clpOpen(r.arg);
     } else if (r.kind === "clubs") {
       clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); acRender(); if (kindChanged || !AC.t) { acLoad(false); clearInterval(AC.t); AC.t = setInterval(() => { if (!document.hidden && SBXR.kind === "clubs") acLoad(false); }, 300000); }
     } else if (r.kind === "sbtc") {
@@ -26336,7 +26414,7 @@ P .ca-say{font-size:15px}P .ca-say b{font-size:21px}P .ca-note{margin:8px 0 0;fo
     const cfbH = cfbRows(mine), sclH = sclHtml();
     if (alerts.length) h += '<div class="hh-h">⚡ Needs you now <span>' + alerts.length + "</span></div>" + alerts.join("");
     if (cfbH) h += '<div class="hh-h">🏈 CFB Playoff <span><a href="' + SBX_SITE + 'playoff/" target="_blank" rel="noopener" style="color:inherit">Bracket ›</a></span></div>' + cfbH;
-    if (sclH) h += '<div class="hh-h">🎓 SmallBall College League <span>' + sclLink("My SCL schedule ›") + "</span></div>" + sclH;
+    if (sclH) h += '<div class="hh-h">🎓 SmallBall College League <span>' + sclLink("My SCL schedule ›") + " · " + clpLink() + "</span></div>" + sclH;
     // 🧢 one card per club
     h += '<div class="hh-h">🧢 Your clubs <span>' + clubs.length + (MY.busy ? " · reading stars…" : "") + "</span></div>";
     if (!clubs.length) h += '<div class="tl-empty">Reading your clubs from SmallBall…</div>';
@@ -27166,7 +27244,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       });
       h += '<div class="gl-b"><a class="sbx-k-link" href="' + SBX_SITE + 'playoff/" target="_blank" rel="noopener">Bracket ›</a></div></div>';
     }
-    if (sclH) h += '<div class="gl-c"><div class="gl-t">🎓 SmallBall College League</div>' + sclH + '<div class="gl-b">' + sclLink("My SCL schedule ›") + "</div></div>";
+    if (on("scl")) h += '<div class="gl-c"><div class="gl-t">🎓 SmallBall College League</div>' + (sclH || '<div class="gl-l">Clubs play for a school. See who leads each conference, the Coaches Poll and 68 seasons of champions.</div>') + '<div class="gl-b">' + (sclH ? sclLink("My SCL schedule ›") + " " : "") + '<a class="sbx-k-link" href="#/scl">Standings, poll and brackets ›</a></div></div>';
     h += '<div class="gl-c"><div class="gl-t">🌐 More leagues</div><div class="gl-l">Leagues run by other groups around SmallBall.</div><div class="gl-b"><a class="sbx-k-link" href="' + SBX_SITE + 'featured/?k=league" target="_blank" rel="noopener">See the list ›</a></div></div></div>';
     if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; paintCdn(); }
   }
