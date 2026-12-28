@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.430.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.430.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.430.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.430.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.431.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.431.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.431.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.431.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.67 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 27, 2026 (Club Kit 1.431.0: .0 clubs get their number)
+- ⭐ **2005 star stacks** (Club Kit 1.431.0): a club that has just crossed into a new star rating could show its stack with no number, because one of SmallBall's lists was behind. It now shows its own number, like 8.0.
 
 ## December 27, 2026 (Club Kit 1.430.0: the 2005 pages, freshened up)
 - ✨ **The 2005 team page and lists, freshened up** (Club Kit 1.430.0, computers): the same layout, art and colors, with softer corners, bigger text, cleaner tables and round buttons, day and night.
