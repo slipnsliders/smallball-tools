@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.428.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.428.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.428.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.428.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.429.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.429.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.429.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.429.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.67 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 27, 2026 (Club Kit 1.429.0: roster order on every team page)
+- 🔢 **Roster order on every team page** (Slip’s ask): the button used to show on your own clubs only. Now it’s on every club’s page, and above the players on the 2005 team page. It lists the men in the order SmallBall keeps them on the club, each with his number. Press it again for the usual order; if you sort by a heading, one press brings roster order back. It only changes the list, never your lineup. Computers, phones and iPads.
 
 ## December 27, 2026 (Club Kit 1.428.0: star stacks in color)
 - ⭐ **Star stacks in color** (Club Kit 1.428.0): on the 2005 team page and lists, each star rating has its own color, with a small dark number under the stars for where the club sits inside its rating. At night the stars are bright instead of dark red. Your ⭐ Star style picks work there too.
