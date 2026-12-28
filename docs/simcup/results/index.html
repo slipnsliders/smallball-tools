@@ -44,9 +44,9 @@ th:first-child,td:first-child{text-align:right;color:var(--gold);font-weight:700
 </style><script src="../../assets/sitebar.js?v=20261226b" defer></script><link rel="stylesheet" href="../../assets/one-style.css?v=1">
 </head><body><header class="band"><div><img src="../img/cup.webp" width="223" height="335" alt="The Sim Cup trophy"><div><h1>Sim Cup record book</h1><p>Every club. Every game.</p></div></div></header>
 <main class="wrap">
-<p class="sub">Standings and every game from <a href="../">the Weekend Sim Cup</a>, all three brackets. These are <b>simulated games run by fans, not official SmallBall</b>, and none of them count anywhere else. Each one shows up here after it airs on <a href="https://www.twitch.tv/SmallBallSportsNetwork">SBSN</a>.</p>
+<p class="sub">Standings and every game from <a href="../">the Weekend Sim Cup</a>, every bracket. These are <b>simulated games run by fans, not official SmallBall</b>, and none of them count anywhere else. Each one shows up here after it airs on <a href="https://www.twitch.tv/SmallBallSportsNetwork">SBSN</a>.</p>
 <div class="bar"><select id="cup" aria-label="Which Sim Cup" hidden></select><select id="pick" aria-label="Show one club" hidden></select></div>
-<div class="bks" id="bks" hidden><button type="button" data-k="">All brackets</button><button type="button" data-k="3">8 to 10★</button><button type="button" data-k="2">5 to 7.9★</button><button type="button" data-k="1">Under 5★</button></div>
+<div class="bks" id="bks" hidden><button type="button" data-k="">All brackets</button><button type="button" data-k="4">Elite</button><button type="button" data-k="3">8 to 10★</button><button type="button" data-k="2">5 to 7.9★</button><button type="button" data-k="1">Under 5★</button></div>
 <p id="now" class="muted" role="status">Loading…</p>
 <div id="champ"></div>
 <section id="s-st" hidden><h2>Standings</h2><div id="st"></div><p class="muted" id="st-n">W and L are wins and losses. RF and RA are runs scored and allowed. Tap a club to see its games.</p></section>
@@ -55,7 +55,7 @@ th:first-child,td:first-child{text-align:right;color:var(--gold);font-weight:700
 </main>
 <script>
 (function () {
-  var API = 'https://smallball-bot.bamafan425.workers.dev/simcup', D = null, F = [], CUP = '', CLUB = '', OPEN = {}, BOX = {}, BKT = '', BK = [[3, '8 to 10★'], [2, '5 to 7.9★'], [1, 'Under 5★']], PLACE = ['🏆 Champion', '2nd place', '3rd place', '4th place'];
+  var API = 'https://smallball-bot.bamafan425.workers.dev/simcup', D = null, F = [], CUP = '', CLUB = '', OPEN = {}, BOX = {}, BKT = '', BK = [[4, 'Elite'], [3, '8 to 10★'], [2, '5 to 7.9★'], [1, 'Under 5★']], PLACE = ['🏆 Champion', '2nd place', '3rd place', '4th place'];
   function $(i) { return document.getElementById(i); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function get(q) { return fetch(API + q, { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (o) { if (!o.ok) throw 0; return o; }); }
