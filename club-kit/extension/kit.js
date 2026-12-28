@@ -154,7 +154,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.449.0";   // filled in by the build
+  const KIT_VERSION = "1.450.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -328,6 +328,7 @@
     ["scl", "🎓 College League schedule: when a club of yours plays in the SmallBall College League (SCL), its games, play windows and results show on My SBTC, the Tournaments page and the Leagues tab, and the ones you start show in Due Up. Also the College League page: standings, the Coaches Poll, brackets and past champions"],
     ["gamestabs", "📑 Games page tabs: ⚾ BigLeague · ⭐ ProLeague · 🎪 Exhibition · 🏆 Tournaments · 🏟 Leagues (and 📺 Live on phone and iPad), one at a time instead of one long page; ☰ All shows everything"],
     ["plscout", "🔎 PL Scout in the ProLeague fixtures on the Games page: each opponent's stars, ProLeague record and form right where you press Play, and a 🔎 Scout button for the full report (park, record, last 10, lineup and pitcher)"],
+    ["wwagon", "👋 Welcome Wagon: new owners take turns on Home Plate and My SmallBall. Say hey opens a SmallBall note card, addressed and started for you, and you press Send"],
     ["mysb", "🏠 My SmallBall: one page for everything you came to do (Due Up, your latest finals, what's on now, messages, your clan), with a gold My badge by SmallBall's logo to get there"], ["hmpage", "⚾ Home Plate: SmallBall's home page the way it looked in 2005, with a big My SmallBall button on top. It's where every visit starts. Off = SmallBall's own home page"], ["mystart", "🏠 Start on My SmallBall: each visit to play.smallball.com opens My SmallBall instead of Home Plate (off to start)"],
     ["chal", "🌍 Challenges and Achievements: one page (purple button on the Leagues page, Leagues menu, SmallBall.club ▾ menu) with your club's Around the World map, the leaderboard, every SmallBall achievement and what's closest, each player's achievements, and a few extra goals"],
     ["plhq", "⭐ Pro League HQ: one page (SmallBall.club ▾ menu, the PL Scout card on the Games page, and a ⭐ Pro League part on your club's page) with every ProLeague game you still have to start, the ones your opponents still have to start against you, and each opponent's record and form (ProLeague + BigLeague, ProLeague only or good matches)"],
@@ -344,7 +345,7 @@
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["games05", "team05", "hmpage", "coach", "cardmsg", "supsug", "sbsnask", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ballcam", "vdance", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "sbmlb", "scl", "sclpark", "school", "nofs", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "qdraw", "tcodes", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "chal", "gamestabs", "cstory", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["games05", "team05", "hmpage", "wwagon", "coach", "cardmsg", "supsug", "sbsnask", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ballcam", "vdance", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "sbmlb", "scl", "sclpark", "school", "nofs", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "qdraw", "tcodes", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "chal", "gamestabs", "cstory", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["mystart", "newgm", "fanmode", "sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble", "tpalert", "grumpy", "supsug", "mview"];   // the few features that start off
   // ⚾ Everyone lands on Home Plate (Benton, Dec 27 2026: "This is the home page everyone should land on"). My SmallBall was the start page until
   // then, so a saved "on" is cleared once; whoever turns it back on after that keeps it.
@@ -4006,7 +4007,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // Opened from the ⚙ menu. Feature switches need a page reload to take effect, so they wait for
   // "Save and reload"; the clubs list and the small options save as you change them.
   const SET_GROUPS = [
-    ["every", "🌐 Every page", "The top menu, the club bar, the bottom-left 🧰 Club Kit button and the bottom-right chips.", ["hmpage", "team05", "mysb", "mystart", "tabs", "selector", "allclubs", "tixinv", "qdraw", "alert", "totop", "explorer", "clans", "mdock", "cchat", "alerts", "radio", "skinbtn", "sbsn", "sbsnch", "sbsnask"]],
+    ["every", "🌐 Every page", "The top menu, the club bar, the bottom-left 🧰 Club Kit button and the bottom-right chips.", ["hmpage", "team05", "wwagon", "mysb", "mystart", "tabs", "selector", "allclubs", "tixinv", "qdraw", "alert", "totop", "explorer", "clans", "mdock", "cchat", "alerts", "radio", "skinbtn", "sbsn", "sbsnch", "sbsnask"]],
     ["clubpage", "🏠 Club page", "What shows on your own club's page and other clubs' pages.", ["dash", "season", "tier", "train", "notes", "teamtabs", "games", "stattrends", "sbsnvids", "sbsnout", "pog", "nohit", "daylead", "achtidy", "parks", "opps", "compare", "recap", "plmove", "cstory", "challas", "scout"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["sqcards", "squadtp", "squadview", "mood", "grades", "hotcold", "pitching", "ptags", "builder", "optimizer", "rotate"]],
     ["lists", "📋 Games, Leagues & Explorer", "SmallBall's Games page, the Leagues page and Team Explorer.", ["games05", "newgm", "gamedue", "sbmlb", "scl", "gamestabs", "gmsel", "dlgclub", "plscout", "plhq", "chal", "gstars", "livebar", "newclub", "explook"]],
@@ -4271,6 +4272,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.450.0", d: "Dec 28", k: "big", sw: ["wwagon"], items: ["👋 <b>Say hey to a new owner.</b> The Welcome Wagon is on Home Plate and My SmallBall now, and new owners take turns in it. Press <b>Say hey</b> and SmallBall's own note card opens, addressed to them with a hello already started. Make it sound like you, then press Send.", "It takes one note card. A box of 10 is in SmallBall's shop, and every Ticket Pack has one. Once your note is sent, <a href=\"https://smallball.club/welcome/\" target=\"_blank\">the Welcome Wagon</a> thanks you by name."] },
     { v: "1.449.0", d: "Dec 28", k: "small", items: ["💤 <b>Quiet ProLeague clubs wear a zzz.</b> A light zzz on a ProLeague table means the club hasn't started a ProLeague game this season. A dark zzz means no BigLeague game either.", "📋 <b>The master list.</b> Press any zzz for every quiet club, league by league, with our guess at who is really gone: <a href='https://smallball.club/owners/inactive/' target='_blank' rel='noopener'>smallball.club/owners/inactive</a>."] },
     { v: "1.448.0", d: "Dec 28", k: "big", sw: ["vdance"], items: ["🕺 <b>Win the game, dance in the dugout.</b> When a game you watch ends, the picture cuts to the winners' dugout, where your men or theirs celebrate and dance. Then it cuts to the losers, who take it hard. They are SmallBall's own men in the uniforms they wore.", "It lasts about ten seconds. Press it to skip. Not for you? ⚙️ All settings → 📺 Game player → <b>Victory dance</b>, and 😤 Grumpy Mode turns it off too."] },
     { v: "1.447.1", d: "Dec 28", k: "fix", items: ["🏠 <b>Team page buttons line up</b> on phones and iPads."] },
@@ -26746,12 +26748,12 @@ html.sbx-t #sbx-my table.my-due thead{display:none}html.sbx-t #sbx-my table.my-d
       let due = 0; try { const set = new Set(mysClubs()); due = dueList().filter((d) => set.has(String(d.me))).length; } catch (_) {}
       if (myfFold()) { const L = myfNews()[0]; h = '<div class="myf-sh"><span>☀ ' + esc(L ? L.h : "The SmallBall Morning Round-Up") + '</span><button type="button" class="myf-v" data-myf="unfold">▾ Open the front page</button></div>'; }
       else if (MYF.open) h = '<div class="myf-full"><div class="myf-a"><button type="button" class="myf-go" data-myf="close">✕ Fold the paper up</button><a class="myf-l" href="' + MYF_RU + '" target="_blank" rel="noopener">Past editions ›</a></div>' + (MYF.html ? '<iframe title="Your Morning Round-Up" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>' : '<p class="myf-d">' + esc(MYF.wait ? "Fetching your paper from the front step…" : MYF.err) + "</p>") + "</div>";
-      else h = '<div class="myf-g">' + myfPaper(due) + '<div class="myf-s">' + myfChat() + myfForum() + "</div></div>" + myfTiles() + '<div class="myf-u"><button type="button" class="myf-v" data-myf="fold">▴ Fold the front page</button></div>';
+      else h = '<div class="myf-g">' + myfPaper(due) + '<div class="myf-s">' + myfChat() + myfForum() + "</div></div>" + wwkSlot() + myfTiles() + '<div class="myf-u"><button type="button" class="myf-v" data-myf="fold">▴ Fold the front page</button></div>';
       h = '<div id="sbx-myfp">' + h + "</div>";
     }
     if (el.dataset.h === h && (h === "" || el.firstChild)) return;
     const g = el.querySelector(".myf-g"), z = el.querySelector(".myf-z"), gx = g ? g.scrollLeft : 0, zx = z ? z.scrollLeft : 0;   // phones: stay on the card you swiped to
-    el.dataset.h = h; el.innerHTML = h;
+    el.dataset.h = h; el.innerHTML = h; wwkPut();
     if (gx) { const g2 = el.querySelector(".myf-g"); if (g2) g2.scrollLeft = gx; } if (zx) { const z2 = el.querySelector(".myf-z"); if (z2) z2.scrollLeft = zx; }
     const f = el.querySelector("iframe");
     if (f) {   // the owner's own paper, built by Tournament Central (ruMail_). No scripts run in it; its links open in a new tab.
@@ -26786,6 +26788,7 @@ html.sbx-t #sbx-my table.my-due thead{display:none}html.sbx-t #sbx-my table.my-d
   //   id · d: date · on: its switch in FEATURES ("fold" = the front page's own fold) or go: the settings part with its choices
   //   n: name (left out = the switch's own name) · x: one or two plain sentences · pc: 1 = computers and iPads only
   const KT_LOG = [
+    { id: "wwagon", d: "Dec 28", on: "wwagon", x: "New owners take turns on Home Plate and My SmallBall. Press Say hey and a note card opens, addressed and started for you. You press Send." },
     { id: "look", d: "Dec 28", n: "🎨 One Look", x: "2005 or Modern, for the whole site at once: press Look in the 🧰 Club Kit menu. Your site colors are inside Modern, and the kit's own pages are light by day now." },
     { id: "hmpage", d: "Dec 27", on: "hmpage", x: "Every visit starts on Home Plate, SmallBall's 2005 home page, with a big My SmallBall button on top. Rather start on My SmallBall? The switch is at the bottom of that page." },
     { id: "sbmlb", d: "Dec 27", on: "sbmlb", x: "The MLB Lockout League has its own page: standings, today's series, the schedule and every team. It's in the Leagues menu." },
@@ -28315,6 +28318,134 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   });
   window.addEventListener("hashchange", () => setTimeout(pmTeamBtn, 600));
   setInterval(pmTeamBtn, 2000);
+  // 📝 The note card helper: the trainer opened with #sbxnote=<club>&t=<words> (👋 Say hey below, and smallball.club/welcome/) opens SmallBall's
+  // own "Write a note" window from the Box of Notes in the tray, picks the club and fills the words in. It never presses Send and never sends
+  // anything itself: one note at a time, and Send is always the player's. The starter words match words() in docs/welcome/welcome.js: change both.
+  const NTK = { busy: false }, ntkBox = (id) => (((TX.inv[id] || {}).t) || []).filter((t) => t.kind === "notebox" && Number(t.arg) > 0).sort((a, b) => a.arg - b.arg)[0];
+  // a club of yours with note cards: the one you're on, then any whose tickets were seen with a box, then the rest (each read again to be sure)
+  async function ntkFind(first) {
+    const ids = [...new Set([...(/^[1-9]\d*$/.test(first) ? [first] : []), ...shownIds()])], seen = (id) => (id === first ? 0 : ntkBox(id) ? 1 : 2); let err = 0;
+    ids.sort((a, b) => seen(a) - seen(b));
+    for (const id of ids) { await txLoadOne(id); if (TX.inv[id].err) { err++; continue; } if (ntkBox(id)) return { id }; await sleep(120); }
+    return { err };
+  }
+  // a line above the trainer (never over the field), for when the note can't be opened
+  function ntkSay(t) {
+    let d = document.getElementById("sbx-notesay"); const mn = document.querySelector(".main");
+    if (!d) { d = document.createElement("div"); d.id = "sbx-notesay"; d.setAttribute("role", "status"); d.style.cssText = "margin:8px auto;padding:9px 14px;max-width:760px;border:1px solid #f2b705;border-radius:10px;font:700 14px/1.4 system-ui,sans-serif;text-align:center"; if (mn) mn.before(d); else document.body.prepend(d); }
+    d.textContent = t;
+  }
+  // somebody on the Welcome Wagon list, and first words for them; anybody else starts blank
+  const ntkNew = (club) => fetch("https://smallball.club/welcome/new.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((d) => { const o = d && (d.owners || []).find((x) => String(x.c) === club); return o ? Object.assign({ goal: d.goal || 5 }, o) : null; }).catch(() => null);
+  function ntkHello(o, from) {
+    const me = myOwner();
+    return ("Hi " + o.n + ", " + (o.old ? "welcome back to SmallBall! " : "welcome to SmallBall! ") + (me ? "I'm " + me + ". " : "") + (!o.g ? "I saw you started " + o.cn + ". An easy way in: train your men a little, then play anybody. The other owner doesn't need to be online. " : o.g < o.goal ? "I saw " + o.cn + " got " + (o.g === 1 ? "its first game" : "its first games") + " in. Keep training and keep playing, the men get better fast. " : "I saw " + o.cn + " has " + o.g + " games in already. ") +
+      "My club is https://play.smallball.com/#/team/" + from + " if you want a game. smallball.club has guides and tournaments, and we're on Discord: discord.gg/TyuPzcR5mR - Stuck on anything? Write me back and I'll help.").slice(0, 500);
+  }
+  async function ntkOpen() {
+    const m = isTrainer() && (on("tixinv") || on("wwagon")) && window.top === window && /^#sbxnote=(\d+)(?:&t=([\s\S]*))?$/.exec(location.hash); if (!m || NTK.busy) return;
+    NTK.busy = true; const to = m[1]; let words = ""; try { words = decodeURIComponent(m[2] || "").slice(0, 500); } catch (_) {}
+    const clear = () => { try { history.replaceState(history.state, "", location.pathname + location.search); } catch (_) {} };   // a refresh doesn't open it again
+    const until = async (f, ms) => { for (const t0 = Date.now(); Date.now() - t0 < ms; await sleep(120)) { const v = f(); if (v) return v; } return null; };
+    try {
+      const sel = await until(() => { const s = document.getElementById("pr-team"); return s && /^\d+$/.test(s.value) && +s.value ? s : null; }, 20000);
+      if (!sel) return;   // not signed in: SmallBall says so itself
+      const cur = sel.value; if (ownIds().has(to)) { clear(); ntkSay("📝 That's one of your own clubs, so there's nobody to write to."); return; }
+      const r = await ntkFind(cur);
+      if (!r.id) { clear(); ntkSay(r.err ? "📝 Couldn't read your tickets just now. Refresh and try again." : "📝 None of your clubs has note cards left. A box of 10 is $2 in SmallBall's shop, and every Ticket Pack has one."); return; }
+      if (r.id !== cur || (!/[?&]sbxst=1/.test(location.search) && /[?&]team=/.test(location.search))) { location.replace("/training?team=" + r.id + "&sbxst=1" + location.hash); return; }
+      const box = ntkBox(cur), card = await until(() => document.querySelector('#inv-tray [data-ticket="' + box.ticket_id + '"]'), 12000);
+      const stuck = "📝 Couldn't open the note by itself. Tap your Box of Notes in the ticket tray and type " + to + " in the To box.";
+      clear(); if (!card) { ntkSay(stuck); return; }
+      card.click();
+      const q = await until(() => document.querySelector("#nt-wrap.on #nt-to"), 6000); if (!q) { ntkSay(stuck); return; }
+      const D = q.closest(".nt-dlg"), body = D.querySelector("#nt-body"), tip = document.createElement("div"); tip.id = "sbx-notetip"; tip.style.cssText = "margin:8px 4px 0;font:600 13px/1.4 system-ui,sans-serif;color:inherit";
+      const say = (t) => { tip.textContent = t; }; D.querySelector("#nt-msg")?.before(tip); say("🧰 Finding that club…");
+      const typed = (el, v) => { el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); };
+      const nw = await ntkNew(to); if (!words && nw) words = ntkHello(nw, cur); if (words && body && !body.value) typed(body, words);
+      // the club itself, by its number: SmallBall's own list, matched to the right line (never the first one on a guess)
+      const L = (((await txCall("/notes/suggest?q=" + to).catch(() => null)) || {}).items) || [], at = L.findIndex((x) => String(x.team) === to && !x.owner), i = at < 0 ? L.findIndex((x) => String(x.team) === to) : at;
+      if (q.value === "") typed(q, to);
+      const hit = i < 0 ? null : await until(() => { const b = D.querySelector('#nt-sug button[data-i="' + i + '"]'); return b && b.textContent.startsWith(L[i].label) ? b : null; }, 4000);
+      if (!hit || q.value !== to) { say("🧰 Pick who it goes to in the To box, read it over, then press Send yourself."); return; }
+      hit.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0 })); body?.focus();
+      const sent = await txCall("/owners/me/notes/sent").catch(() => null), them = (x) => (x.to_owner && L[i].owner && String(x.to_owner) === String(L[i].owner)) || String(x.to_team) === to, was = Array.isArray(sent) && sent.find(them), ww = nw && on("wwagon");
+      say((was ? "✋ You already wrote to them" + (was.sent_at ? " on " + new Date(was.sent_at).toLocaleDateString([], { month: "long", day: "numeric" }) : "") + ". " : "🧰 ") + (words ? "Make it sound like you, then press Send yourself." : "Write your note, then press Send yourself.") + (ww ? " Once it's sent, the Welcome Wagon thanks you by name." : "")); if (ww) wwkSent(nw, them);
+    } finally { NTK.busy = false; }
+  }
+  // SmallBall's note window (writing or reading) opens under the kit's trainer boards, which hid its top: it goes above them while it's open
+  if (isTrainer()) { const st = document.createElement("style"); st.id = "sbx-notecss"; st.textContent = "#nt-wrap.on { z-index: 2147483640 !important; }"; document.head.appendChild(st); }
+  setTimeout(ntkOpen, 600);
+  // 👋 Welcome Wagon box (Benton, Dec 28: "Welcome wagon in the kit. Home page. Rotating list of new owners and a say hey with a note card";
+  // "My SmallBall too"): one new owner at a time on Home Plate and My SmallBall, from the same list as smallball.club/welcome/ (new and playing
+  // first; anybody already greeted stays out). 👋 Say hey opens SmallBall's note card through ntkOpen; Send is always the player's own press.
+  const WWK = { d: null, w: {}, L: [], at: 0, busy: false, i: 0, next: 0, finding: false, say: "" }, WWK_API = "https://smallball-bot.bamafan425.workers.dev/welcome", WWK_KEY = "sbx-wwk";
+  const wwkMet = () => { try { return JSON.parse(localStorage.getItem(WWK_KEY) || "{}") || {}; } catch (_) { return {}; } };   // who you wrote to from this browser
+  const wwkSlot = () => (on("wwagon") && ownIds().size ? '<div id="sbx-wwk"></div>' : "");
+  async function wwkLoad() {
+    if (WWK.busy || Date.now() - WWK.at < 600000) return; WWK.busy = true;
+    try {
+      const [d, j] = await Promise.all([liveGet("docs/welcome/new.json"), fetch(WWK_API, { credentials: "omit" }).then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
+      WWK.at = d ? Date.now() : Date.now() - 540000; if (j && j.w) WWK.w = j.w; if (!d) return;
+      const first = !WWK.d, was = WWK.L[WWK.i], mine = ownIds(), met = wwkMet(); WWK.d = d;
+      const O = (d.owners || []).filter((o) => o && o.c && !o.old && !mine.has(String(o.c)) && !met[o.k] && !(WWK.w[o.k] || []).some((x) => x.da || Date.now() - x.at < 2 * 864e5)), F = O.filter((o) => o.f);
+      WWK.L = F.concat(O.filter((o) => !o.f && o.g)).slice(0, 12);
+      const at = was ? WWK.L.findIndex((o) => o.k === was.k) : -1; WWK.i = at >= 0 ? at : first && F.length ? Math.floor(Math.random() * F.length) : 0;   // everybody starts on somebody else, so one owner doesn't get every hello
+    } finally { WWK.busy = false; wwkPut(); }
+  }
+  function wwkHtml() {
+    const o = WWK.L[WWK.i]; if (!o) return "";
+    const a = o.a, joined = new Date(o.d + "T12:00:00").toLocaleDateString([], { month: "long", day: "numeric" }), n = WWK.L.length, step = (d, t, l) => '<button type="button" class="wwk-n" data-wwk="' + d + '" aria-label="' + l + '">' + t + "</button>";
+    return '<div class="wwk-h"><b>👋 Welcome Wagon</b><a href="https://smallball.club/welcome/" target="_blank" rel="noopener">All new owners ›</a></div><div class="wwk-b">' +
+      (a && /^[\w-]+$/.test(a[0]) ? '<img src="/sprite/' + a[0] + ".png?hat=" + (+a[1] || 0) + "&amp;uni=" + (+a[2] || 0) + "&amp;skin=" + (+a[3] || 0) + '&amp;z=2" width="64" height="64" alt="">' : "") +
+      '<div class="wwk-t"><b>' + esc(o.n) + '</b><a href="#/team/' + (+o.c) + '">' + esc(o.cn) + "</a><span>Joined " + esc(joined) + ". " + (o.g ? o.g + (o.g === 1 ? " game" : " games") + " so far." : "No games yet.") + '</span></div><div class="wwk-a"><button type="button" class="wwk-go" data-wwk="hey"' + (WWK.finding ? " disabled" : "") + ">👋 Say hey</button>" +
+      (n > 1 ? "<div>" + step("-1", "‹", "The one before") + "<span>" + (WWK.i + 1) + " of " + n + "</span>" + step("1", "›", "Next new owner") + "</div>" : "") + "</div></div>" + (WWK.say ? '<p role="status">' + WWK.say + "</p>" : "");
+  }
+  function wwkPut() {
+    const el = document.getElementById("sbx-wwk"); if (!el) return;
+    if (!document.getElementById("sbx-wwk-css")) { const st = document.createElement("style"); st.id = "sbx-wwk-css"; st.textContent = WWK_CSS; document.head.appendChild(st); }
+    const h = on("wwagon") ? wwkHtml() : ""; if (el._h === h) return; const f = el.contains(document.activeElement) && document.activeElement.dataset.wwk; el._h = h; el.innerHTML = h; if (f) el.querySelector('[data-wwk="' + f + '"]')?.focus({ preventScroll: true });
+  }
+  function wwkStep(d) { const n = WWK.L.length; if (!n) return; WWK.i = (WWK.i + d + n) % n; WWK.say = ""; wwkPut(); }
+  setInterval(() => {   // a new face every 8 seconds; it waits while you point at it, read a message in it, or ask your device for less motion
+    const el = document.getElementById("sbx-wwk"); if (!el || document.hidden || !on("wwagon")) return; wwkPut(); wwkLoad();
+    if (Date.now() < WWK.next) return; const first = !WWK.next; WWK.next = Date.now() + 8000;
+    if (first || WWK.finding || WWK.say || WWK.L.length < 2 || el.matches(":hover") || el.contains(document.activeElement) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    wwkStep(1);
+  }, 1000);
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest && e.target.closest("#sbx-wwk [data-wwk]"); if (!b) return; const o = WWK.L[WWK.i], k = b.dataset.wwk;
+    if (k !== "hey") { WWK.next = Date.now() + 30000; wwkStep(+k); return; }
+    if (!o || WWK.finding || NTK.busy) return;
+    NTK.busy = WWK.finding = true; WWK.say = "Finding your note cards…"; wwkPut();
+    const r = await ntkFind(String((document.getElementById("who-team") || {}).value || "")).catch(() => ({ err: 1 })); NTK.busy = WWK.finding = false;
+    if (!document.getElementById("sbx-wwk")) { WWK.say = ""; return; }   // you went to another page meanwhile
+    if (r.id) { WWK.say = ""; wwkPut(); location.href = "/training?team=" + r.id + "&sbxst=1#sbxnote=" + o.c; return; }
+    WWK.say = r.err ? "Couldn't read your tickets just now. Try again in a minute." : 'You have no note cards left. <a href="#/shop">Get a box of 10</a>, or <a href="#/team/' + (+o.c) + '">play them a friendly game</a>.'; wwkPut();
+  });
+  // after a note to somebody on the list really went out (SmallBall's own sent list says so): they leave your box, and the Welcome Wagon thanks you by name
+  async function wwkSent(o, mine) {
+    const t0 = Date.now(); while (document.querySelector("#nt-wrap.on")) { if (Date.now() - t0 > 3600000) return; await sleep(700); }
+    const sent = await txCall("/owners/me/notes/sent").catch(() => null); if (!Array.isArray(sent) || !sent.some((x) => mine(x) && Date.parse(x.sent_at) > t0 - 120000)) return;
+    const met = wwkMet(); met[o.k] = Date.now(); try { localStorage.setItem(WWK_KEY, JSON.stringify(met)); } catch (_) {}
+    let tok = ""; try { tok = localStorage.getItem(WWK_KEY + "-tok") || ""; if (!tok) { tok = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, "0")).join(""); localStorage.setItem(WWK_KEY + "-tok", tok); } } catch (_) { return; }
+    const me = await txCall("/account/me").catch(() => null), k = me && me.account && me.account.account_id; if (!k) return;
+    const say = (d) => fetch(WWK_API, { method: "POST", credentials: "omit", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: d, id: String(o.k), k: String(k), tok }) }).then((r) => r.ok).catch(() => false);
+    if (await say("take")) await say("done");
+  }
+  const WWK_CSS = `
+#sbx-wwk{box-sizing:border-box;margin:12px 0 0;text-align:left}#sbx-wwk:empty{display:none}
+#sbx-wwk#sbx-wwk :is(div,b,span,p,a,button){box-sizing:border-box;font-family:var(--f-body,system-ui,sans-serif);letter-spacing:0;text-transform:none;text-shadow:none}
+#sbx-wwk#sbx-wwk .wwk-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;padding:8px 14px;border-radius:14px 14px 0 0;background:#a3101b;color:#fff;font-size:14px}
+#sbx-wwk#sbx-wwk .wwk-h b{font-size:18px;font-weight:800;line-height:1.2;color:#fff}#sbx-wwk#sbx-wwk .wwk-h a{color:#fff;font-weight:700;text-decoration:underline}
+#sbx-wwk#sbx-wwk .wwk-b{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;min-height:88px;padding:10px 14px;border:1px solid #bba98c;border-top:0;border-radius:0 0 14px 14px;background:#f6f1e1;color:#1c1917}
+#sbx-wwk#sbx-wwk .wwk-b img{flex:none;width:64px;height:64px;object-fit:contain;image-rendering:pixelated;border-radius:8px;background:#fff;mix-blend-mode:normal}
+#sbx-wwk#sbx-wwk .wwk-t{flex:1 1 170px;min-width:0;overflow-wrap:anywhere;line-height:1.35}#sbx-wwk#sbx-wwk .wwk-t b{display:block;font-size:20px;font-weight:800;color:#1c1917}#sbx-wwk#sbx-wwk .wwk-t a{display:block;font-size:15px;font-weight:700;color:#1d4ed8;text-decoration:underline}#sbx-wwk#sbx-wwk .wwk-t span{font-size:14px;color:#1c1917}
+#sbx-wwk#sbx-wwk .wwk-a{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}#sbx-wwk#sbx-wwk .wwk-a>div{display:flex;align-items:center;gap:6px;font-size:13px;color:#1c1917;white-space:nowrap}
+#sbx-wwk#sbx-wwk button{all:unset;box-sizing:border-box;cursor:pointer;border-radius:999px;text-align:center;color:#1c1917;font-family:var(--f-body,system-ui,sans-serif)}#sbx-wwk#sbx-wwk .wwk-go{min-height:44px;padding:12px 20px;background:#f2b705;font-size:16px;font-weight:800;line-height:1.2}#sbx-wwk#sbx-wwk .wwk-go[disabled]{opacity:.6;cursor:default}
+#sbx-wwk#sbx-wwk .wwk-n{width:44px;height:44px;border:1px solid #bba98c;background:#fff;font-size:22px;line-height:40px}#sbx-wwk#sbx-wwk :is(a,button):focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
+#sbx-wwk#sbx-wwk button:hover{filter:brightness(.95)}#sbx-wwk#sbx-wwk .wwk-b+p{margin:6px 0 0;padding:8px 14px;border-radius:8px;background:#f6f1e1;color:#1c1917;font-size:14px}#sbx-wwk#sbx-wwk p a{color:#1d4ed8;font-weight:700;text-decoration:underline}
+`;
   // 📖 Our story (Benton, Dec 26: "Team quote and context about the name or who they are as a club"; "Needs to be more discreet. Up near
   // their team name. Small our story button"; "Quote can be under name"): a club's quote under its name and a small button beside it that
   // opens the story. The owner writes it from the same button on their own club; a mod approves it (bot /story). The button's words are
@@ -29416,7 +29547,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   function y5Home(spot) {
     const M = y5Get("/season"), S = y5Get("/site/summary"), s = (M && M.season) || {}, n = (v) => (v == null ? "…" : (+v || 0).toLocaleString()), end = s.closes_at ? new Date(s.closes_at) : null, days = s.opened_at ? Math.max(0, Math.floor((Date.now() - new Date(s.opened_at)) / 864e5)) : "…";
     const own = [...ownIds()][0], bx = (t, x, c) => '<div class="y5-bx' + (c ? " " + c : "") + '">' + (t ? "<h2>" + t + "</h2>" : "") + "<div>" + x + "</div></div>", art = (f, a) => '<img src="' + Y5ART + f + '" alt="' + (a || "") + '">', jump = (l, L) => '<select data-y5jump aria-label="' + l + '"><option value="">- ' + l + " -</option>" + L.map(([h, t]) => '<option value="' + h + '">' + t + "</option>").join("") + "</select>", nth = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "Jr"];
-    return '<div class="y5-top"><h1>Home<br>Plate</h1><div class="y5-sn"><b>SEASON</b><b>#' + esc(String(s.name || "…").replace(/^Season\s*/i, "")) + '</b></div><div class="y5-inf"><p>Today: <b>' + new Date().toLocaleDateString() + "</b><br>Season Days: <b>" + days + "</b><br>Season End: <b>" + (end ? end.toLocaleDateString() : "…") + "</b></p><p><b>" + n(S && S.teams_alive) + "</b> SmallBall Teams<br><b>" + n(s.all_games) + "</b> games in this season</p></div></div>" + (on("mysb") ? '<a class="y5-mysb" href="#/my"><b>My SmallBall</b><span>Your clubs, games due, results and messages, all on one page</span></a>' : "") + spot("top") +
+    return '<div class="y5-top"><h1>Home<br>Plate</h1><div class="y5-sn"><b>SEASON</b><b>#' + esc(String(s.name || "…").replace(/^Season\s*/i, "")) + '</b></div><div class="y5-inf"><p>Today: <b>' + new Date().toLocaleDateString() + "</b><br>Season Days: <b>" + days + "</b><br>Season End: <b>" + (end ? end.toLocaleDateString() : "…") + "</b></p><p><b>" + n(S && S.teams_alive) + "</b> SmallBall Teams<br><b>" + n(s.all_games) + "</b> games in this season</p></div></div>" + (on("mysb") ? '<a class="y5-mysb" href="#/my"><b>My SmallBall</b><span>Your clubs, games due, results and messages, all on one page</span></a>' : "") + wwkSlot() + spot("top") +
       '<div class="y5-cols"><div class="y5-or">' + bx("NEW TO SMALLBALL?", "SmallBall is NOT your typical sports game. Learn the fundamentals here:<br>" + y5A("#/library", "How to play")) + bx("QUICK JUMP MENUS:", jump("Leagues", [["#/season", "All leagues"], ["#/y05/top100", "Top 100"], ["#/y05/live", "Live games"], ["#/y05/honor", "League of Honor"], ["#/world", "Leagues of the World"]]) + jump("Help", [["#/library", "SmallBall Library"], [SBX_SITE + "club-kit/", "Club Kit help"]]) + jump("Community", [["#/chat", "Official Chat"], [FORUMS, "Forums"], ["#/hill", "Hold the Hill"], ["#/tourneys", "Tournaments"]])) +
       bx("TAKE THIS POLL", "What do you think of this home page, as a whole?<br>" + (y5V("home") ? "You voted " + (y5V("home") === 1 ? "👍" : "👎") + ". Thanks!" : '<button type="button" class="y5-bt" data-y5v="up" data-y5p="home">👍 Keep it</button> <button type="button" class="y5-bt" data-y5v="down" data-y5p="home">👎 Not for me</button><br>This goes away once you vote.')) + bx("BUY THE DELUXE TRAINER", '<a href="#/shop">' + art("dt.jpg", "The Deluxe Trainer") + "</a><br>" + y5A("#/shop", "Get the DT")) + bx("HELP CENTER", '<a href="#/library">' + art("help.jpg", "Help") + "</a><p>Just getting started with SmallBall?<br>" + y5A("#/library", "Getting started page") + "</p><p><b>Club Kit help</b><br>Something broken, or an idea?<br>" + '<button type="button" class="y5-a" data-y5say="home">Tell us here</button></p>') + bx("", "<b>Click Here to:</b><br>" + (own ? y5A("/training?team=" + own, "Train your team") : y5A("#/new", "Start a new team"))) + spot("or") + y5Fb("homeor") + "</div>" +
       '<div class="y5-bl">' + bx("SEASON", '<p class="y5-l">The SmallBall season is 14 days. You can see when the next season will start on the upper right of this page. Below are some season oriented links.</p><a href="#/y05/prolist" class="y5-pls"><b><i>Pro</i>League</b> ' + art("standings.png", "Standings") + "</a><hr><b>" + y5A("#/y05/seasons", "Past season champions") + "</b>") + bx("LEAGUES", "See where your team stands in the BigLeagues or ProLeagues. See how your team ranks against others:<br><a href=\"#/season\">" + art("standings.png", "Standings") + "</a><p>" + y5A("#/y05/honor", "Top 100 Teams by Honor rating") + "</p><p>" + y5A("#/y05/qual", "The ProLeague Qualification list") + "<br>Does your team qualify for the ProLeague?</p>") +
@@ -29485,7 +29616,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       h = '<div class="tp5-try"><span>' + (lgs ? "Move any box, or add more." : y5A("#/season", "‹ Leagues")) + "</span>" + B + '<button type="button" data-y5say="leagues">💬 Feedback</button>' + K + "</div>" + (TP5.build ? (lgs ? y5Tray(Y) : y05Tray(pg.key, Y, true)) : "");
     }
     if (pg.id === "home") h += y5Home(spot); else if (pg.id === "leagues") h += y5Leagues(Y); else if (pg.id === "help") h += y5Help(spot); else if (pg.id === "shop") h += y5Mall(spot); else if (pg.id === "news") h += spot("top"); else { const [t, b, note, pic] = y5List(pg); h += (lgFam(pg) ? "" : '<p class="y5-up1">' + y5A("#/season", "‹ Leagues") + "</p>") + spot("top") + '<div class="y5-frame">' + y5Head(t, pic) + b + "</div>" + (note ? '<p class="y5-note">' + note + "</p>" : "") + spot("end"); }
-    if (el._h === h) return; el._h = h; if (Y5.mk && Y5.mk[0] !== location.hash) Y5.mk = null; const f = el.contains(document.activeElement) ? document.activeElement : null, q = f && JSON.stringify(f.dataset), v = [...el.querySelectorAll("[data-y5s]")].map((x) => x.value); el.innerHTML = h; { const n = el.querySelector("[data-y5note]"); if (n) try { n.value = localStorage.getItem(Y5NOTE) || ""; } catch (_) {} }
+    if (el._h === h) return; el._h = h; if (Y5.mk && Y5.mk[0] !== location.hash) Y5.mk = null; const f = el.contains(document.activeElement) ? document.activeElement : null, q = f && JSON.stringify(f.dataset), v = [...el.querySelectorAll("[data-y5s]")].map((x) => x.value); el.innerHTML = h; wwkPut(); { const n = el.querySelector("[data-y5note]"); if (n) try { n.value = localStorage.getItem(Y5NOTE) || ""; } catch (_) {} }
     if (Y5.mk) el.querySelector('tbody a[href="#/team/' + Y5.mk[1] + '"]')?.closest("tr").classList.add("y5-me");
     el.querySelectorAll("[data-y5s]").forEach((x, i) => { x.value = v[i] || ""; }); if (q && q !== "{}") [...el.querySelectorAll("button, input, select, [role=button]")].find((x) => JSON.stringify(x.dataset) === q)?.focus({ preventScroll: true });
     if (pg.id === "stats") mountLeagues();
