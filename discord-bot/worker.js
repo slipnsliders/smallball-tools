@@ -435,6 +435,8 @@ async function entriesRoute(req, env) {
 //   POST { do: 'out', email, k, club }          take it out again
 //   POST { key, do: 'all' | 'set' | 'drop' }    admin key: everything; { at, close, open, cap, nights }; { club }
 //   POST { key, do: 'result', n, bk, places }   a bracket's first four clubs, once its champion has aired (again = a correction). The Hill pays bets from it.
+//   POST { key, do: 'alive', n, night, bk, w, l }   who is still in after a night, once that night has aired: w = no loss yet, in bracket order (1 plays 2, 3 plays 4), l = one loss
+//                                               (again = a correction, until the next night starts). GET gives it back as alive[bk][night]; the Hill opens that bracket's bets for the next night from it.
 //   POST { key, do: 'cancel', off }             the weekend is off: every bet goes back (off: false takes it back)
 //   GET  /simcup/draw?night=1                   the random number that night's games are made from; null until a minute after that night starts
 //   POST { key, do: 'game', n, id, night, … }   one finished game, sent by the show once it has AIRED (same id again = a correction; gone: true takes it out)
@@ -464,6 +466,18 @@ function simField(L, S, cap, final) {
   const own = {}, F = L.slice().sort((a, b) => a.at - b.at).map((x) => { const s = S && S.clubs && S.clubs[x.id], st = s && s.stars != null ? s.stars / 10 : x.st != null ? x.st : null; own[x.eh] = own[x.eh] || Object.keys(own).length + 1; return { id: x.id, n: x.n, at: x.at, st, bk: simBk(st), o: own[x.eh] }; });
   if (final) [[1, 2], [2, 3], [3, 2]].forEach(([a, b]) => { const A = F.filter((x) => x.bk === a); if (A.length && A.length < SIM_FEW) A.forEach((x) => { x.was = x.was || a; x.bk = b; }); });
   const c = {}; F.forEach((x) => { c[x.bk] = (c[x.bk] || 0) + 1; if (c[x.bk] > cap) x.wait = true; }); return F;
+}
+const simAlive = async (kv, n) => { const R = {}; await Promise.all([1, 2, 3].map(async (b) => { const r = JSON.parse((await kv.get('simcup:alive:' + n + ':' + b)) || 'null'); if (r) R[b] = r; })); return R; };
+async function simStillIn(kv, cfg, f, o) {   // do:'alive'. Answers an error text, or '' when saved
+  const bk = Number(o.bk), night = Number(o.night), N = simNights(cfg), ids = (f ? f.in : []).filter((x) => x.bk === bk && !x.wait).map((x) => x.id), w = (Array.isArray(o.w) ? o.w : []).map(String), l = (Array.isArray(o.l) ? o.l : []).map(String), all = w.concat(l);
+  if (!Number.isInteger(night) || night < 1 || night >= N.length) return 'Only after a night that has another night after it.';
+  if (!(await kv.get(simDrawKey(cfg.n, night)))) return 'That night\'s games haven\'t been drawn yet.';
+  if (Date.now() >= N[night]) return 'The next night has started and its bets are closed.';
+  if (all.length < 2 || new Set(all).size !== all.length || all.some((x) => !ids.includes(x))) return 'Send every club still in, each one once and from this bracket.';
+  if (!w.length) return 'Send at least one club without a loss (w).';
+  const lost = {}; (await kv.list({ prefix: 'simcup:g:' + cfg.n + ':' })).keys.forEach((k) => { const m = k.metadata; if (m && m.night <= night) { const x = m.a.s < m.b.s ? m.a.id : m.b.id; lost[x] = (lost[x] || 0) + 1; } });
+  const bad = w.find((x) => lost[x] > 0) || l.find((x) => lost[x] > 1); if (bad) return 'Club ' + bad + ' has more losses than that in the game history.';
+  const key = 'simcup:alive:' + cfg.n + ':' + bk, was = JSON.parse((await kv.get(key)) || '{}'); was[night] = { w, l, t: was[night] ? was[night].t : Date.now() }; await kv.put(key, JSON.stringify(was)); return '';
 }
 const simRes = async (kv, n) => { const R = {}; await Promise.all([1, 2, 3].map(async (b) => { const r = JSON.parse((await kv.get('simcup:res:' + n + ':' + b)) || 'null'); if (r) R[b] = r; })); return Object.keys(R).length ? R : null; };
 // settings and field as they are right now: freezes the field after the lock, and moves on to the next weekend on Monday
@@ -554,8 +568,8 @@ async function simCupRoute(req, env) {
   };
   if (req.method === 'GET') {
     const n = Number(new URL(req.url).searchParams.get('n') || cfg.n);
-    if (n !== cfg.n) { const o = n >= 1 && n < cfg.n && JSON.parse((await kv.get('simcup:f:' + n)) || 'null'); return o ? out(Object.assign({ ok: true, now, open: false, next: null }, o, { res: await simRes(kv, n) }), 200, { 'cache-control': 'public, max-age=60' }) : out({ error: 'No such cup.' }, 404); }
-    return out(Object.assign(await pub(await simList(kv)), { res: await simRes(kv, cfg.n) }), 200, { 'cache-control': 'public, max-age=20' });
+    if (n !== cfg.n) { const o = n >= 1 && n < cfg.n && JSON.parse((await kv.get('simcup:f:' + n)) || 'null'); return o ? out(Object.assign({ ok: true, now, open: false, next: null }, o, { res: await simRes(kv, n), alive: await simAlive(kv, n) }), 200, { 'cache-control': 'public, max-age=60' }) : out({ error: 'No such cup.' }, 404); }
+    return out(Object.assign(await pub(await simList(kv)), { res: await simRes(kv, cfg.n), alive: await simAlive(kv, cfg.n) }), 200, { 'cache-control': 'public, max-age=20' });
   }
   if (req.method !== 'POST') return out({ error: 'GET or POST only.' }, 405);
   const o = (await req.json().catch(() => null)) || {}, club = String(o.club || '').replace(/\D/g, '').slice(0, 9);
@@ -581,6 +595,9 @@ async function simCupRoute(req, env) {
       const bk = Number(o.bk), ids = F.in.filter((x) => x.bk === bk && !x.wait).map((x) => x.id), P = (Array.isArray(o.places) ? o.places : []).map(String), need = Math.min(4, ids.length), key = 'simcup:res:' + n + ':' + bk;
       if (!need || P.length !== need || new Set(P).size !== need || P.some((x) => !ids.includes(x))) return out({ error: 'Send the first ' + (need || 4) + ' clubs in order, each one from this bracket.' }, 400);
       const was = JSON.parse((await kv.get(key)) || 'null'); await kv.put(key, JSON.stringify({ places: P, t: was ? was.t : now }));
+    } else if (o.do === 'alive') {
+      if (Number(o.n) !== cfg.n) return out({ error: 'That isn\'t this cup (it\'s number ' + cfg.n + ').' }, 409);
+      const e = await simStillIn(kv, cfg, f, o); return e ? out({ error: e }, 409) : out({ ok: true, alive: await simAlive(kv, cfg.n) });
     } else if (o.do !== 'all') return out({ error: 'Unknown step.' }, 400);
     const L = (await simList(kv)).filter((x) => o.do !== 'drop' || x.id !== club), P = await pub(L), full = {}; await Promise.all(L.map(async (x) => { try { full[x.id] = JSON.parse(await kv.get(SIMCUP + x.id)); } catch (e) { } }));
     return out(Object.assign(P, { cfg, started: started(), res: await simRes(kv, cfg.n), all: (P.next || P).in.map((x) => Object.assign({}, x, { mail: (full[x.id] || {}).mail, dc: (full[x.id] || {}).dc })) }));
