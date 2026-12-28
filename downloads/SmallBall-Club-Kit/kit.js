@@ -154,7 +154,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.443.0";   // filled in by the build
+  const KIT_VERSION = "1.443.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4266,6 +4266,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.443.1", d: "Dec 28", k: "fix", items: ["🎥 <b>Follow the ball is smoother.</b> The camera glides after a hit instead of chasing it, gives a hard-hit ball a little more room, and no longer hops when a new fielder gets near the ball or a throw goes up."] },
     { v: "1.443.0", d: "Dec 28", k: "big", items: ["🎨 <b>One Look for the whole site: 🕰️ 2005 or ✨ Modern.</b> Press <b>Look</b> in the 🧰 Club Kit menu, or the button at the top of Leagues, and everything changes together. 2005 is the start.", "🌈 <b>Your site colors are inside Modern:</b> SmallBall's own, 12 more sets, or your own mix, in ⚙️ All settings → 🎨 Look. Modern remembers which one you had.", "☀️ <b>Modern is light by day.</b> My SmallBall, the Hill, Tickets, Tournaments and the kit's other pages stayed dark even with SmallBall on Light. Now they follow SmallBall's Auto / Light / Dark switch.", "🧹 <b>Gone:</b> the Today's look and Night buttons on team pages. Day and night is the 🌙 at the top."] },
     { v: "1.442.0", d: "Dec 28", k: "big", items: ["🎥 <b>Follow the ball.</b> A new button under every game, live or replay. Press it and the picture leans in for the pitch, follows the ball through the play and settles back on the infield. The men stay sharp up close.", "📋 The score, count, outs and runners move above the park while it’s on. Press the button again for the whole park. Faster than 2×, you see the whole park too.", "It starts off. ⚙ → 📺 Game player hides the button."] },
     { v: "1.441.0", d: "Dec 27", sw: ["games05"], items: ["🕰️ <b>The Games page has the 2005 look</b>, to match Leagues: Welcome to the Games! up top with quick links, where your club stands, four color doors for Play, Good match, ProLeague and Exhibition, and plain boxes and tables, day and night. Every button is still SmallBall's own and works like before, on the old and the New Games page. It shows while 🕰️ 2005 Classic or 🌙 2005 Night is on. Rather have it the other way? Press ↩ Today's layout on the page."] },

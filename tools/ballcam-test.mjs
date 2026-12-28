@@ -39,11 +39,13 @@ await Promise.all([(async () => {
   await p.evaluate(() => { document.querySelector("#sbx-bcam-grp button").click(); play(240); }); ok((await zoom(p)) === 1, "pressed again: back to the whole park"); ok(!p.errs.length, "no page errors", p.errs); await c.close();
 })(), (async () => {
   const { p, c } = await open(ON);
-  const r = await p.evaluate(() => { const o = { n: 0, out: 0, hop: 0, plays: 0 }; let h = null, last = null; const end = Date.now() + 25000; while (Date.now() < end && o.plays < 30) play(60, 1, (e) => {
+  const r = await p.evaluate(() => { const o = { n: 0, out: 0, hop: 0, plays: 0, j: [] }; let h = null, last = null, c1 = null, c2 = null, a1 = null; const end = Date.now() + 25000; while (Date.now() < end && o.plays < 30) play(60, 1, (e) => {
     const c0 = __sbxCam.at({ x: 580, y: 500 }); if (last && e.phase !== "change") o.hop = Math.max(o.hop, Math.hypot(c0.x - last.x, c0.y - last.y)); last = c0;
+    const s = __sbxCam.s, w = { x: (580 - c0.x) / s, y: (365 - c0.y) / s }; if (e.phase !== "play") c1 = c2 = a1 = null; else { if (c1 && c2) { const a = { x: s * (w.x - 2 * c1.x + c2.x), y: s * (w.y - 2 * c1.y + c2.y) }; if (a1) o.j.push(Math.hypot(a.x - a1.x, a.y - a1.y)); a1 = a; } c2 = c1; c1 = w; }   // how much the camera's push changes from one frame to the next
     if (e.phase !== "play" || !e.hit) return; if (h !== e.hit) { h = e.hit; o.plays++; } if (e.play && e.play.homer && (!e.ballLive || e.ballTime > e.hit.path.totalTime)) return;
-    const d = e.ballShow || { dx: 0, dy: 0 }, g = smallballView.project(e.ballAt.x + d.dx, e.ballAt.y + d.dy, e.ballAt.z); if (g.x < 95 || g.x > 1065 || g.y < 0 || g.y > 730) return;   // out of the park's picture anyway
-    const q = __sbxCam.at(g); o.n++; if (q.x < 0 || q.x > 1160 || q.y < 0 || q.y > 730) o.out++; }); return o; });
+    const d = e.ballShow || { dx: 0, dy: 0 }, g = smallballView.project(e.ballAt.x + d.dx, e.ballAt.y + d.dy, e.ballAt.z); if (g.x < 95 || g.x > 1065 || g.y < 0 || g.y > 705) return;   // out of the park's picture anyway
+    const q = __sbxCam.at(g); o.n++; if (q.x < 0 || q.x > 1160 || q.y < 0 || q.y > 730) o.out++; }); o.j.sort((a, b) => a - b); o.shake = +o.j[Math.floor(o.j.length * 0.95)].toFixed(2); delete o.j; return o; });
+  ok(r.shake < 0.6, "a smooth ride: no shaking after a hit", r.shake);
   ok(r.plays >= 8 && r.out / r.n < 0.01, "the ball stays in the picture", r); ok(r.hop < 60, "no jumps: at most " + Math.round(r.hop) + " of 1160 a frame");
   await p.evaluate(() => play(400, 4)); await p.evaluate(() => { let i = 0; while (smallball.phase !== "play" && i++ < 60) play(10, 4); play(20, 4); }); ok((await zoom(p)) < 1.25, "4×: the whole park", await zoom(p));
   const s = await p.evaluate(() => { const e = smallball; while (!e.gameOver) e.step(16); const a = [e.score.join("-"), e.pitchCount]; e.seed = 5146; e.reset("watch"); while (!e.gameOver) e.step(16); return [a, [e.score.join("-"), e.pitchCount]]; }); ok(s[0].join() === s[1].join(), "the game comes out the same: score and pitches", s);

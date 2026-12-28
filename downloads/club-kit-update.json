@@ -1,5 +1,5 @@
 {
-"version": "1.443.0",
+"version": "1.443.1",
 "files": [
 {
 "p": "PlayerOptimizer-III-README.txt",
@@ -28,8 +28,8 @@
 },
 {
 "p": "ballcam.js",
-"h": "7f57124cd5e3710fbd298932b3b0fac378a02014fc310fb9224034f88fe94716",
-"s": 13632
+"h": "a3835f9e7877acfedf8b164dea5ef43e77ea382936ecbbb71faacbe2b4085dce",
+"s": 15540
 },
 {
 "p": "bigplayers.js",
@@ -103,8 +103,8 @@
 },
 {
 "p": "kit.js",
-"h": "79db6a3c71a17a9a608b87782671fc8503baffa4c144101b848e00ee54989fda",
-"s": 4255814
+"h": "c279f88c24a614819c3a4f30591cb6daec80b87e12c13a042860b93b0083051e",
+"s": 4256084
 },
 {
 "p": "kokoro/README.md",
@@ -178,7 +178,7 @@
 },
 {
 "p": "manifest.json",
-"h": "6b1789c7f73d53fcf75ba3ee30a5f77667ba2b046eab340734e0bd51daa63082",
+"h": "a47bbf099aba22f8d9a35e73e8ec5fad645f597237ecbed4c347d9821f10bfc5",
 "s": 4096
 },
 {
