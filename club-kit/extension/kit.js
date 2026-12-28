@@ -154,7 +154,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.448.0";   // filled in by the build
+  const KIT_VERSION = "1.449.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4271,6 +4271,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.449.0", d: "Dec 28", k: "small", items: ["💤 <b>Quiet ProLeague clubs wear a zzz.</b> A light zzz on a ProLeague table means the club hasn't started a ProLeague game this season. A dark zzz means no BigLeague game either.", "📋 <b>The master list.</b> Press any zzz for every quiet club, league by league, with our guess at who is really gone: <a href='https://smallball.club/owners/inactive/' target='_blank' rel='noopener'>smallball.club/owners/inactive</a>."] },
     { v: "1.448.0", d: "Dec 28", k: "big", sw: ["vdance"], items: ["🕺 <b>Win the game, dance in the dugout.</b> When a game you watch ends, the picture cuts to the winners' dugout, where your men or theirs celebrate and dance. Then it cuts to the losers, who take it hard. They are SmallBall's own men in the uniforms they wore.", "It lasts about ten seconds. Press it to skip. Not for you? ⚙️ All settings → 📺 Game player → <b>Victory dance</b>, and 😤 Grumpy Mode turns it off too."] },
     { v: "1.447.1", d: "Dec 28", k: "fix", items: ["🏠 <b>Team page buttons line up</b> on phones and iPads."] },
     { v: "1.447.0", d: "Dec 28", k: "small", sw: ["team05"], mob: ["🏠 <b>One layout everywhere, on this device too.</b> Your team page, Help, Shop and Home Plate News match Home Plate, Leagues and Games now, in the 🕰️ 2005 look and in ✨ Modern. The Squad tab is one tap away.", "🧰 <b>Every kit button is on your team page.</b> ✓ keeps a part, − takes it off.", "↩ <b>Rather have a page the way it was?</b> Press <b>↩ Today's layout</b> at the top of that page. <b>↩ New layout</b> brings it back."], items: ["📱 <b>The new page layout is on phones and iPads now:</b> team pages, Help, Shop and Home Plate News, in the 2005 look and in Modern."] },
