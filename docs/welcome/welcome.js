@@ -81,7 +81,7 @@
     var hi = 'Hi ' + o.n + ', ' + (o.old ? 'welcome back to SmallBall!' : 'welcome to SmallBall!') + ' I\'m ' + me.n + '. ';
     var mid = !o.g ? 'I saw you started ' + o.cn + '. An easy way in: train your men a little, then play anybody. The other owner doesn\'t need to be online. '
       : o.g < D.goal ? 'I saw ' + o.cn + ' got ' + (o.g === 1 ? 'its first game' : 'its first games') + ' in. Keep training and keep playing, the men get better fast. ' : 'I saw ' + o.cn + ' has ' + o.g + ' games in already. ';
-    return (hi + mid + 'My club is ' + SB + '/#/team/' + me.c + ' if you want a game. Stuck on anything? Write me back and I\'ll help.').slice(0, NOTE_MAX);
+    return (hi + mid + 'My club is ' + SB + '/#/team/' + me.c + ' if you want a game. smallball.club has guides and tournaments, and we\'re on Discord: discord.gg/TyuPzcR5mR - Stuck on anything? Write me back and I\'ll help.').slice(0, NOTE_MAX);
   }
   function note(o) {
     box('<h2 id="dh">Say hello to ' + esc(o.n) + '</h2><ol><li>Make this sound like you.<textarea id="wt" maxlength="' + NOTE_MAX + '" aria-label="Your note">' + esc(words(o)) + '</textarea><span class="ww-cnt" id="wc"></span><button type="button" class="ww-btn one-main" id="wcp">Copy the note</button></li>' +
