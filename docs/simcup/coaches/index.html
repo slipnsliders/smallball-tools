@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en" class="one-own-h1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coaching staff preview · Weekend Sim Cup · SmallBall.Club</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%A2%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#0b1428">
+<meta name="description" content="An idea for the Weekend Sim Cup: five coaches you train with baseball quizzes and mini games. Play the first quiz and tell us what you think.">
+<meta property="og:title" content="What if your club had a coaching staff?">
+<meta property="og:description" content="Five coaches, trained with baseball quizzes and mini games. It's an idea for the Weekend Sim Cup. Play the first quiz.">
+<meta property="og:image" content="https://smallball.club/simcup/coaches/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- 🧢 Coaching staff preview (Benton, Dec 28, 2026: "Publish a preview I can share with the concept of coaches explained").
+     An idea only: nothing here is wired to the Sim Cup, and nothing is saved. Points and levels are placeholders.
+     The men and field are cut from docs/hit/ (men.bin, League Park by TRD). Sprite positions are the AT list in the script. -->
+<style>
+:root{--ink:#f4ebd9;--muted:#aab5cd;--gold:#f2b705;--edge:#2a3c66;--panel:#0e1b33;--board:#285443;--deep:#1d4033;--wood:#8b5a32;--dark:#5d3a1e;--chalk:#f7f3e6;--red:#c8102e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0b1428;color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--gold)}
+:is(a,button):focus-visible{outline:3px solid #fff;outline-offset:2px}
+.wrap{max-width:1160px;margin:0 auto;padding:18px 16px 48px}
+h1{font:400 clamp(30px,5vw,52px)/1.05 "Alfa Slab One",Rockwell,Georgia,serif;color:#fff;margin:0 0 10px;text-wrap:balance}
+.wrap h2{font:400 clamp(24px,3vw,32px)/1.1 "Alfa Slab One",Rockwell,Georgia,serif;color:#fff;margin:44px 0 8px}
+.lead{font-size:19px;max-width:62ch;margin:0 0 12px}
+.idea{display:inline-block;background:var(--gold);color:#1b1400;font-weight:700;font-size:15px;padding:4px 12px;border-radius:999px;margin:0 0 12px}
+.qh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;margin:26px 0 12px}.wrap .qh h2{margin:0}
+.staff{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.staff li{background:var(--panel);border:1px solid var(--edge);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.staff img{display:block;height:190px;width:100%;object-fit:contain;object-position:50% 100%;background:var(--board);padding-top:12px}
+.staff div{padding:12px 14px 14px}.staff b{display:block;font:800 24px/1.1 "Barlow Condensed",sans-serif;color:#fff}.staff strong{color:var(--gold)}.staff p{margin:6px 0 0;font-size:16px;line-height:1.35}
+.mv i{display:block;font-style:normal;font-weight:700;color:#fff}
+.week{list-style:none;counter-reset:w;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.week li{counter-increment:w;background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:16px 18px}.week li::before{content:counter(w);font:400 34px/1 "Alfa Slab One",serif;color:var(--gold)}.week b{display:block;font-size:20px;color:#fff;margin:6px 0 2px}
+.fair{margin:12px 0 0;padding-left:22px;max-width:72ch}.fair li{margin:0 0 8px}
+.ask{margin:44px 0 0;background:var(--panel);border:2px solid var(--gold);border-radius:14px;padding:20px}.wrap .ask h2{margin:0 0 6px}.ask p{margin:0 0 14px}
+.ask a.one-main{display:inline-block;padding:12px 22px;border-radius:999px;text-decoration:none}.ask span{display:inline-block;margin:10px 0 0 14px}
+@media(max-width:1000px){.staff{grid-template-columns:1fr}.staff li{flex-direction:row}.staff img{width:124px;height:auto;flex:none;padding:10px 6px 0}}
+@media(max-width:700px){.week{grid-template-columns:1fr}.ask span{margin-left:0;display:block}}
+/* the quiz */
+#q-dots .on{color:#1b1400}
+#q-dots{display:flex;gap:8px;list-style:none;margin:0;padding:0}
+#q-dots li{min-width:34px;height:34px;padding:0 8px;border-radius:17px;border:2px solid var(--dark);display:grid;place-items:center;font-weight:700}
+#q-dots .on{background:var(--gold)}#q-dots .done{background:var(--board);color:var(--chalk);border-color:var(--deep)}
+#q-play{display:grid;gap:14px}
+@media(min-width:900px){#q-play{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+#q-park{border:6px solid var(--dark);border-radius:10px;overflow:hidden;background:#2f6b2a;align-self:start}
+#q-sb{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#173a2c;color:#fff;padding:8px 14px;font-weight:700}
+#q-sb .sc{display:flex;gap:14px}#q-sb .sc b{color:var(--gold);margin-left:5px}
+#q-outs{display:flex;align-items:center;gap:5px}#q-outs i{width:12px;height:12px;border-radius:50%;border:2px solid #fff}#q-outs i.o{background:var(--red)}
+#q-field{position:relative;touch-action:manipulation}
+canvas{display:block;width:100%}
+.cq-base{position:absolute;width:64px;height:64px;transform:translate(-50%,-50%);background:none;border:0;padding:0;font:700 14px Barlow,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cq-base span{position:absolute;left:50%;top:39px;transform:translateX(-50%);background:var(--gold);color:#2b2118;padding:1px 10px;border-radius:11px;white-space:nowrap;box-shadow:0 2px 0 #0006}
+.cq-base[data-b="4"] span{left:80px;top:26px}
+.cq-base:hover span{background:#fff}
+.cq-base[disabled]{visibility:hidden}
+.cq-base.did span{background:var(--chalk)}
+#q-call{position:absolute;inset:1.6% 0 auto;text-align:center;font:700 clamp(21px,3.2vw,40px)/1.05 Barlow,sans-serif;color:#fff;text-shadow:0 3px 0 #0009,0 0 14px #000a;pointer-events:none}
+#q-board{border:12px solid var(--wood);border-radius:6px;background:var(--board);box-shadow:inset 0 0 0 2px var(--dark);color:var(--chalk);padding:18px 18px 0;display:flex;flex-direction:column}
+#q-board h3{font:800 clamp(27px,3vw,34px)/1.12 "Barlow Condensed","Arial Narrow",sans-serif;margin:0 0 6px}
+#q-say{font-size:17px}#q-say p{margin:0 0 10px}
+.cq-pts{font:800 23px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--gold)}
+.cq-low{margin-top:auto;display:flex;align-items:flex-end;gap:14px;padding-top:6px}
+.cq-low img{height:172px;width:auto;flex:none;image-rendering:auto}
+.cq-acts{flex:1;padding-bottom:16px;display:grid;gap:9px}
+.cq-go{display:block;width:100%;min-height:48px;border:0;border-radius:8px;background:var(--gold);color:#2b2118;font:700 17px Barlow,sans-serif;padding:10px 14px;cursor:pointer;text-align:center;text-decoration:none}
+.cq-go.b{background:none;color:var(--chalk);box-shadow:inset 0 0 0 2px var(--chalk)}
+.cq-go:hover{filter:brightness(1.08)}
+
+.cq-tip{font:700 19px/1.2 "Barlow Condensed","Arial Narrow",sans-serif}
+.cq-bar{height:18px;border:2px solid var(--chalk);border-radius:9px;overflow:hidden;margin:4px 0 4px;display:flex}
+.cq-bar i{background:var(--chalk);opacity:.55}.cq-bar b{background:var(--gold)}
+#q-say ul{list-style:none;margin:0 0 10px;padding:0}#q-say li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dashed #f7f3e666}#q-say li b{color:var(--gold);white-space:nowrap}
+@media(min-width:900px){#q-say{font-size:20px;line-height:1.45}#q-board h3{font-size:38px}.cq-pts{font-size:28px}.cq-low img{height:210px}}
+@media(max-width:600px){#q-board{border-width:8px;padding:12px 14px 0}.cq-low img{height:132px}#q-say{font-size:16px}#q-dots li{min-width:28px;height:28px}#q-park{border-width:4px}#q-sb{padding:6px 10px;font-size:15px}}
+</style><script src="../../assets/sitebar.js?v=20261228n" defer></script><link rel="stylesheet" href="../../assets/one-style.css?v=1"></head><body>
+<main class="wrap">
+<span class="idea">Just an idea. Not in the Sim Cup yet.</span>
+<h1>What if your club had a coaching staff?</h1>
+<p class="lead">Five coaches, each good at one part of the game. You train them with baseball quizzes and mini games, and they make your men a little better in a special Sim Cup event.</p>
+<div class="qh"><h2>Try it: train Hoss</h2><ol id="q-dots" aria-label="Situations"></ol></div>
+<div id="q-play">
+<div id="q-park"><div id="q-sb"><span id="q-inn"></span><span class="sc" id="q-score"></span><span id="q-outs"></span></div>
+<div id="q-field"><canvas id="q-cv" role="img" aria-label="Infield with your men on defense"></canvas><div id="q-call" role="status"></div></div></div>
+<div id="q-board"><h3 id="q-head"></h3><div id="q-say" aria-live="polite"></div><div class="cq-low"><img id="q-hoss" src="img/hoss-point.webp" alt="Hoss"><div class="cq-acts" id="q-acts"></div></div></div>
+</div>
+<h2>Meet the staff</h2>
+<p>Every coach has a special move to learn at the top level.</p>
+<ul class="staff"><li><img src="img/dottie.webp" alt="" loading="lazy"><div><b>Dottie Mae</b><strong>Pitching Coach</strong><p>Helps your pitchers’ Pitching.</p><p class="mv"><i>Mound Visit</i>Once a game, settles a pitcher down after a big inning.</p></div></li><li><img src="img/nico.webp" alt="" loading="lazy"><div><b>Nico</b><strong>Hitting Coach</strong><p>Helps Bat Skill, Contact and Power.</p><p class="mv"><i>Hot Bat</i>You pick one man for a bigger boost.</p></div></li><li><img src="img/hoss-point.webp" alt="" loading="lazy"><div><b>Hoss</b><strong>Fielding Coach</strong><p>Helps Catching and Throwing.</p><p class="mv"><i>Position School</i>You pick one spot, like shortstop, for a bigger boost.</p></div></li><li><img src="img/dez.webp" alt="" loading="lazy"><div><b>Dez</b><strong>Base Coach</strong><p>Helps Running.</p><p class="mv"><i>Green Light</i>Your runners take the extra base more often.</p></div></li><li><img src="img/gary.webp" alt="" loading="lazy"><div><b>Gary</b><strong>Bench Coach</strong><p>Helps bench men, and men playing out of position.</p><p class="mv"><i>Next Man Up</i>A man coming off the bench gets a boost.</p></div></li></ul>
+<h2>How you’d train a coach</h2>
+<p>One short session for each coach, once a week. Only your first try would count.</p>
+<ol class="week"><li><b>Answer three situations</b>Runner on, one out, ball hit to short. What’s the play? A wrong answer still teaches your coach a little.</li><li><b>Play one mini game</b>Hoss gets a round of Throw. Nico gets Hit, Dez gets Run. Gary just gets the quizzes.</li><li><b>Shape a style</b>Some situations have two good answers. Your pick sets how your coach thinks, like protecting the lead or taking the outs.</li></ol>
+<h2>Keeping it fair</h2>
+<ul class="fair"><li><b>Sim Cup only.</b> Coaches would never touch your real SmallBall games, training or TP.</li><li><b>Their own event.</b> The regular Weekend Sim Cup brackets would stay coach-free.</li><li><b>Small boosts.</b> Even a top coach would only add a few skill points.</li><li><b>Help for smaller clubs.</b> Coaches on lower-star clubs would learn faster.</li></ul>
+<div class="ask"><h2>Would you train a coaching staff?</h2><p>Tell us what you’d change, or send a situation we should put in the quiz.</p><a class="one-main" href="../../feedback/?ty=idea&amp;from=https%3A%2F%2Fsmallball.club%2Fsimcup%2Fcoaches%2F">Tell us what you think</a><span><a href="../">See the Weekend Sim Cup</a></span></div>
+</main>
+<script>
+{
+const AT={"swing":{"y":0,"w":74,"h":43,"ax":35,"ay":41,"n":60,"c":21},"stand":{"y":129,"w":32,"h":32,"ax":13,"ay":30,"n":17,"c":17},"pitch":{"y":161,"w":39,"h":39,"ax":13,"ay":31,"n":92,"c":41},"catcher":{"y":278,"w":29,"h":30,"ax":9,"ay":25,"n":41,"c":41},"high":{"y":308,"w":44,"h":45,"ax":14,"ay":44,"n":31,"c":31},"scoop":{"y":353,"w":30,"h":29,"ax":13,"ay":23,"n":16,"c":16},"go1":{"y":382,"w":34,"h":34,"ax":11,"ay":33,"n":15,"c":15},"go3":{"y":416,"w":34,"h":32,"ax":11,"ay":29,"n":15,"c":15},"go5":{"y":448,"w":34,"h":32,"ax":16,"ay":29,"n":15,"c":15},"go7":{"y":480,"w":34,"h":34,"ax":16,"ay":33,"n":15,"c":15},"lead1":{"y":514,"w":27,"h":28,"ax":4,"ay":27,"n":18,"c":18},"lead3":{"y":542,"w":27,"h":24,"ax":4,"ay":21,"n":18,"c":18},"lead5":{"y":566,"w":30,"h":24,"ax":20,"ay":21,"n":18,"c":18},"throw0":{"y":590,"w":45,"h":37,"ax":16,"ay":36,"n":24,"c":24},"throw1":{"y":627,"w":48,"h":35,"ax":12,"ay":33,"n":24,"c":24},"throw2":{"y":662,"w":50,"h":33,"ax":14,"ay":31,"n":24,"c":24},"throw3":{"y":695,"w":42,"h":37,"ax":15,"ay":34,"n":24,"c":24},"throw4":{"y":732,"w":41,"h":39,"ax":17,"ay":35,"n":24,"c":24},"throw5":{"y":771,"w":44,"h":39,"ax":24,"ay":35,"n":24,"c":24},"throw6":{"y":810,"w":90,"h":38,"ax":44,"ay":36,"n":24,"c":17},"throw7":{"y":886,"w":47,"h":40,"ax":21,"ay":38,"n":24,"c":24}};
+const $=i=>document.getElementById('q-'+i),calm=matchMedia('(prefers-reduced-motion: reduce)');
+const HOME=[399,564],BASE=[0,[526,475],[399,388],[273,475],HOME],MOUND=[399,477];
+const NAME=['','First','Second','Third','Home'],SHORT=[318,414],SECOND=[462,432];
+const mix=(a,b,u)=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const way=(a,b)=>(Math.round(Math.atan2(b[0]-a[0],a[1]-b[1])/(Math.PI/4))+8)%8;
+// at = who fields it. on = bases with runners. each answer: th = the throws, out = base each out is made at, pts, call, why
+const Q=[
+{inn:'Bottom 4th',us:2,them:2,outs:1,at:SHORT,on:[1],head:'Runner on first, one out',ask:'Hard grounder right at your shortstop. The runner on first is off and running. Where’s the throw?',
+ a:{2:{th:[2,1],pts:3,call:'Double play!',us:2,them:2,o:3,why:'Two outs on one ball, and the inning is over. Get the runner going to second first, because he’s forced and it’s the shorter throw. Then on to first.'},
+  1:{th:[1],pts:2,call:'One out',us:2,them:2,o:2,why:'A safe out, and sometimes that’s plenty. But this ball was hit hard, so you had time for two. Now they have a man on second.'},
+  3:{th:[3],pts:1,call:'Everybody’s safe',us:2,them:2,o:1,why:'Nobody was going to third. Before the pitch, know where every runner has to go. That’s where your outs are.'},
+  4:{th:[4],pts:1,call:'Everybody’s safe',us:2,them:2,o:1,why:'Nobody was going home. Before the pitch, know where every runner has to go. That’s where your outs are.'}}},
+{inn:'Bottom 9th',us:5,them:5,outs:1,at:SECOND,on:[3],head:'Tie game, winning run on third',ask:'One out in the last of the ninth. A grounder to your second baseman, and the runner on third breaks for the plate. Where’s the throw?',
+ a:{4:{th:[4],pts:3,call:'Out at the plate!',us:5,them:5,o:2,why:'If that run scores, the game is over. No other out matters. He wasn’t forced, so your catcher has to tag him. Throw it low and in time.'},
+  1:{th:[1],pts:1,call:'They win it, 6 to 5',us:5,them:6,o:2,why:'You got the out, and you lost the game. With one out, the run counts even when you get the batter at first.'},
+  2:{th:[2],pts:1,call:'They win it, 6 to 5',us:5,them:6,o:1,why:'Nobody was going to second. The winning run was running home, right in front of you.'},
+  3:{th:[3],pts:1,call:'They win it, 6 to 5',us:5,them:6,o:1,why:'He’d already left third. In a tie game in the last of the ninth, the winning run is the only man who matters.'}}},
+{inn:'Bottom 6th',us:3,them:2,outs:0,at:SHORT,on:[1,3],head:'Up a run, first and third, nobody out',ask:'Grounder to short, and both runners go. Good managers disagree on this one. Your answer teaches Hoss your style.',
+ a:{4:{th:[4],pts:3,call:'Out at the plate!',us:3,them:2,o:1,style:'Protect the lead',why:'You keep the lead, but they still have two men on and only one out. Hoss learns to cut off the run first.'},
+  2:{th:[2,1],pts:3,call:'Double play!',us:3,them:3,o:2,style:'Take the outs',why:'The run scores and it’s tied, but the rally is nearly dead. Two outs and nobody on. Hoss learns to trade a run for outs.'},
+  1:{th:[1],pts:2,call:'One out',us:3,them:3,o:1,why:'You gave up the run and got only one out for it, with a man still on second. If you let the run in, get two for it.'},
+  3:{th:[3],pts:1,call:'Everybody’s safe',us:3,them:3,o:0,why:'He’d already left third, so there was nobody to get. The run scores and they still have nobody out.'}}}];
+const T0=1.35,ARM=200;            // seconds for the ball to reach the fielder, throw speed
+let img={},q=0,got=[],ans=0,show=0,tau=-1.1,ph='load',sim=null,last=0,win=[200,320,400,280],dpr=1,w=0,h=0;
+const c=$('cv').getContext('2d');
+
+function plan(s,b){                // when each throw lands, and when each runner gets there
+  const A=b?s.a[b]:null,th=[];let t=T0+.3,at=s.at;
+  if(A)for(const x of A.th){const d=Math.max(.3,Math.hypot(BASE[x][0]-at[0],BASE[x][1]-at[1])/ARM);th.push({from:at,to:x,go:t,in:t+d});at=BASE[x];t+=d+.38}
+  const runs=[0,...s.on].map(f=>{const to=f+1,k=th.find(z=>z.to===to);return{f,to,u0:f?.26:.14,out:k?k.in:0,T:k?k.in+.22:f?3.1:4.1}});
+  return{th,runs,end:A?Math.max(...runs.map(r=>r.out||r.T),...th.map(z=>z.in))+.35:T0};
+}
+const along=(r,t)=>t<0?0:t<T0?r.u0*t/T0:Math.min(1,r.u0+(1-r.u0)*(t-T0)/(r.T-T0));
+function sp(im,k,n,p){const a=AT[k];n=cl(Math.floor(n),0,a.n-1);const z=w/win[2],X=(p[0]-win[0])*z,Y=(p[1]-win[1])*z;
+  c.drawImage(im,(n%a.c)*a.w,a.y+Math.floor(n/a.c)*a.h,a.w,a.h,Math.round(X-a.ax*z),Math.round(Y-a.ay*z),a.w*z,a.h*z)}
+function ball(p,up){const z=w/win[2],X=(p[0]-win[0])*z,Y=(p[1]-win[1])*z;c.fillStyle='#0006';c.beginPath();c.ellipse(X,Y,2.6*z,1.5*z,0,0,7);c.fill();
+  c.fillStyle='#fff';c.strokeStyle='#222';c.lineWidth=.6*z;c.beginPath();c.arc(X,Y-up*z,2.8*z,0,7);c.fill();c.stroke()}
+function draw(now){
+  if(!sim)return;const s=Q[q],z=w/win[2],t=tau,k=now/1000;c.setTransform(dpr,0,0,dpr,0,0);
+  c.imageSmoothingEnabled=true;c.drawImage(img.field,(win[0]-200)*3,(win[1]-320)*3,win[2]*3,win[3]*3,0,0,w,h);c.imageSmoothingEnabled=false;
+  const ask=ph==='ask';
+  for(let b=1;b<5;b++){const X=(BASE[b][0]-win[0])*z,Y=(BASE[b][1]-win[1])*z,g=ask&&!calm.matches?1.5*Math.sin(k*4):0;if(ask||ph==='told'){c.strokeStyle=ask?'#ffd25a':'#fff9';c.fillStyle=ask?'#ffd25a44':'#fff2';c.lineWidth=1.6*z;c.beginPath();c.ellipse(X,Y,(14+g)*z,(8.5+g*.6)*z,0,0,7);c.fill();c.stroke()}}
+  const men=[],idle=calm.matches?0:k*8,put=(im,n,f,p)=>men.push([p[1],()=>sp(im,n,f,p)]);
+  const has=[...sim.th].reverse().find(x=>t>=x.in),wind=sim.th.find(x=>t>=x.go-.22&&t<x.in+.3);
+  const act=(at,first)=>{const x=sim.th.find(y=>y.from===at&&t>=y.go-.22&&t<y.go+.5);return x?['throw'+way(at,BASE[x.to]),cl(9+(t-x.go)*30,0,23)]:null};
+  { const m=act(s.at);t<T0+.05?put(img.us,'scoop',cl(8-(T0-t)*14,0,8),s.at):m?put(img.us,...m,s.at):put(img.us,'stand',ask?0:idle%17,s.at) }
+  for(let b=1;b<4;b++){const o=[BASE[b][0]+[0,-10,2,10][b],BASE[b][1]-4],m=act(BASE[b]),r=sim.th.find(x=>x.to===b&&t>=x.in-.25&&t<x.in+.12);m?put(img.us,...m,o):r?put(img.us,'high',cl(14+(t-r.in+.25)*26,0,30),o):put(img.us,'stand',(idle+b*5)%17,o)}
+  put(img.us,'catcher',sim.th.some(x=>x.to===4&&t>x.in-.1)?20:idle%8,[HOME[0],HOME[1]+15]);
+  put(img.us,'pitch',t<-.55?cl(50+(t+.55)*70,0,50):Math.min(91,50+(t+.55)*60),MOUND);
+  for(const r of sim.runs){
+    if(!r.f&&t<.28){put(img.them,'swing',t<-.07?Math.max(0,20+(t+.07)*30):t<0?24+t*57:24+t*80,[HOME[0]-13,HOME[1]+5]);continue}
+    const u=along(r,r.out?Math.min(t,r.out):t),a=r.f?BASE[r.f]:HOME,p=mix(a,BASE[r.to],r.f&&t<T0?Math.max(u,.07):u),gone=r.out&&t>r.out?t-r.out:0,stop=ask||gone||u>=1||t<0;
+    if(gone>1)continue;if(!r.out&&r.to===4&&t>r.T+.6)continue;
+    men.push([p[1]+.1,()=>{c.globalAlpha=gone?1-gone:1;t<0&&r.f?sp(img.them,'lead'+[0,1,3,5][r.f],idle%18,p):sp(img.them,'go'+[1,7,5,3][r.to-1],stop?(ask?4:0):k*26%15,p);c.globalAlpha=1}]);
+  }
+  men.sort((a,b)=>a[0]-b[0]).forEach(m=>m[1]());
+  const fly=sim.th.find(x=>t>=x.go&&t<x.in);
+  if(t<0&&t>-.55)ball(mix(MOUND,[HOME[0],HOME[1]-4],(t+.55)/.55),13);
+  else if(t>=0&&t<T0){const u=t/T0;ball(mix([HOME[0],HOME[1]-4],s.at,u),Math.abs(Math.sin(u*9))*6*(1-u)+1)}
+  else if(fly){const u=(t-fly.go)/(fly.in-fly.go);ball(mix(fly.from,BASE[fly.to],u),15+22*u*(1-u))}
+}
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(ph==='in'){tau+=dt;if(tau>=T0){tau=T0;ask()}}
+  else if(ph==='go'){tau+=dt;if(tau>=sim.end)told()}
+  draw(now);requestAnimationFrame(loop)}
+function size(){const r=$('field').clientWidth;win=r<520?[229,326,340,274]:[200,320,400,280];w=r;h=Math.round(r*win[3]/win[2]);dpr=Math.min(2,devicePixelRatio||1);
+  const cv=$('cv');cv.width=w*dpr;cv.height=h*dpr;cv.style.height=h+'px';
+  document.querySelectorAll('.cq-base').forEach(e=>{const b=BASE[e.dataset.b];e.style.left=(b[0]-win[0])/win[2]*100+'%';e.style.top=(b[1]-win[1])/win[3]*100+'%'});draw(last)}
+function sb(us,them,o){$('inn').textContent=Q[q].inn;$('score').innerHTML=`<span>You<b>${us}</b></span><span>Them<b>${them}</b></span>`;$('outs').innerHTML='Outs '+[0,1,2].map(i=>`<i class="${i<o?'o':''}"></i>`).join('');$('outs').setAttribute('aria-label',o+' outs')}
+function dots(){$('dots').innerHTML=Q.map((_,i)=>`<li class="${got[i]?'done':i===q&&ph!=='end'?'on':''}">${got[i]?'+'+Q[i].a[got[i]].pts:i+1}</li>`).join('')}
+const bases=on=>document.querySelectorAll('.cq-base').forEach(e=>{e.disabled=!on;e.classList.toggle('did',on&&got[q]==e.dataset.b)});
+function pitch(){const s=Q[q];ph='in';ans=0;sim=plan(s,0);tau=calm.matches?T0:-1.5;$('call').textContent='';sb(s.us,s.them,s.outs);dots();bases(false);
+  $('head').textContent=s.head;$('say').innerHTML=`<p>${s.ask}</p>`;$('acts').innerHTML='<div class="cq-tip">Watch the play…</div>';$('hoss').src='img/hoss-point.webp'}
+function ask(){ph='ask';bases(true);$('acts').innerHTML='<div class="cq-tip">Take your time. Tap a base on the field to throw there.</div>'}
+function pick(b){if(ph!=='ask'&&ph!=='told')return;show=b;if(!got[q])got[q]=b;ph='go';sim=plan(Q[q],b);tau=calm.matches?sim.end:T0;$('call').textContent='';sb(Q[q].us,Q[q].them,Q[q].outs);bases(false);$('acts').innerHTML=`<div class="cq-tip">Throwing to ${NAME[b].toLowerCase()}…</div>`}
+function told(){const s=Q[q],A=s.a[show],mine=show===got[q];tau=sim.end;ph='told';$('call').textContent=A.call;sb(A.us,A.them,A.o);dots();bases(true);
+  $('head').textContent=mine?(A.style?'Your style: '+A.style.toLowerCase():['','Not this time','Good, not great','That’s the play!'][A.pts]):'What if you threw to '+NAME[show].toLowerCase()+'?';
+  $('say').innerHTML=`<p>${A.why}</p>`+(mine?`<p class="cq-pts">Hoss learned +${A.pts}</p>`:'');$('hoss').src=mine&&A.pts>1?'img/hoss-proud.webp':'img/hoss-point.webp';
+  $('acts').innerHTML=`<div class="cq-tip">Curious? Tap another base to see that throw.</div><button class="cq-go" id="q-next">${q<2?'Next situation':'See how Hoss did'}</button>`;
+  $('next').onclick=()=>{if(q<2){q++;pitch()}else end()}}
+function end(){ph='end';dots();bases(false);$('call').textContent='';const n=got.reduce((a,b,i)=>a+Q[i].a[b].pts,0),st=Q[2].a[got[2]].style;
+  $('head').textContent=n>7?'Hoss had a great session':n>5?'Hoss had a good session':'Hoss is learning';$('hoss').src='img/hoss-proud.webp';
+  $('say').innerHTML=`<ul>${Q.map((s,i)=>`<li><span>${s.head}</span><b>+${s.a[got[i]].pts}</b></li>`).join('')}</ul><p>${st?`Style: <b>${st}</b>. In Sim Cup, your infielders would lean that way on close calls.`:'No style yet. Hoss will ask again next week.'}</p>
+  <div>Level 3 Fielding Coach</div><div class="cq-bar" role="img" aria-label="${15+n} of 30 to level 4"><i style="width:50%"></i><b style="width:${n/30*100}%"></b></div><p>${15+n} of 30 to level 4. A round of Throw would add up to 6 more.</p>`;
+  $('acts').innerHTML='<a class="cq-go" href="../../hit/?game=throw">Finish with a round of Throw</a><button class="cq-go b" id="q-again">Start over</button>';
+  $('again').onclick=()=>{q=0;got=[];pitch()}}
+for(const b of[2,3,1,4]){const e=document.createElement('button');e.className='cq-base';e.dataset.b=b;e.disabled=true;e.setAttribute('aria-label','Throw to '+NAME[b].toLowerCase());e.innerHTML=`<span>${NAME[b]}</span>`;e.onclick=()=>pick(b);$('field').append(e)}
+const ro=new ResizeObserver(size);
+Promise.all(['field.jpg','us.webp','them.webp'].map(f=>new Promise((y,n)=>{const i=new Image;i.onload=()=>{img[f.split('.')[0]]=i;y()};i.onerror=n;i.src='img/'+f}))).then(()=>{pitch();ro.observe($('field'));requestAnimationFrame(t=>{last=t;loop(t)})}).catch(()=>{$('head').textContent='The pictures didn’t load';$('say').textContent='Reload the page to try again.'});
+}
+</script></body></html>
