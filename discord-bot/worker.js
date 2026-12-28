@@ -150,6 +150,7 @@ export default {
     if (url.pathname === '/derbytop') return derbyTopRoute(req, env, url);   // 🏆 SmallBall Derby high scores (smallball.club/derby/): made-up names only
     if (url.pathname === '/league/web') return leagueWeb(req, env);   // ⚾ Lockout League sign-up on the website
     if (url.pathname === '/simcup/draw') return simCupDraw(url, req, env);   // 🎲 the show's random number, made only after bets close
+    if (url.pathname === '/simcup/results') return simCupResults(url, req, env);   // 📖 every Sim Cup game that has aired (smallball.club/simcup/results/)
     if (url.pathname === '/simcup') return simCupRoute(req, env);   // 🎲 Sim Cup sign-ups: the tournament that plays itself (smallball.club/simcup/)
     if (url.pathname === '/entries') return entriesRoute(req, env);   // ➕ the organizer adds a team to an open tournament (smallball.club/tournaments/admin/, admin key)
     if (url.pathname === '/forum-feed') return forumFeedRoute(req);   // 🗣️ the SmallBall forums' latest topics for smallball.club/forums/
@@ -434,6 +435,8 @@ async function entriesRoute(req, env) {
 //   POST { key, do: 'result', n, places }       the first four clubs, once the champion has aired (again = a correction). The Hill pays bets from it.
 //   POST { key, do: 'cancel', off }             the night is off: every bet goes back (off: false takes it back)
 //   GET  /simcup/draw?night=1                   the random number that night's games are made from; null until a minute after that night starts
+//   POST { key, do: 'game', n, id, night, … }   one finished game, sent by the show once it has AIRED (same id again = a correction; gone: true takes it out)
+//   GET  /simcup/results?n=1                    every aired game of that cup, its places and field (&box=<id> = one game's box score)
 // Bets (Club Bucks, HoldTheHill.gs sim* block) close at `at`. From then on the date, the field and the size are frozen: `n` + 1 starts the next cup.
 // KV: one key per club (simcup:e:<club>), so two sign-ups at once can't erase each other; simcup:cfg = the settings.
 const SIMCUP = 'simcup:e:';
@@ -475,6 +478,32 @@ async function simCupDraw(url, req, env) {
   const row = { draw: d.draw, round: d.round, t: base.opens }; await kv.put(key, JSON.stringify(row)).catch(() => {});   // asked twice at once = the same number twice
   return out(Object.assign(base, row));
 }
+// 📖 The Sim Cup's record book (Benton, Dec 27: "standings and game history page to make it feel real so we can have a record of results").
+// One key per game: the score sits in the key's metadata (1,024 bytes at most), so one list call reads a whole cup; the box score is the value.
+const simGameKey = (n, id) => 'simcup:g:' + n + ':' + String(id).padStart(3, '0');
+async function simCupGame(kv, cfg, o) {   // answers an error text, or '' when saved
+  const T = (v, n) => String(v == null ? '' : v).replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, n), I = (v, hi) => (Number.isInteger(v) && v >= 0 && v <= hi ? v : null);
+  const id = I(Number(o.id), 999), night = I(Number(o.night), 9); if (Number(o.n) !== cfg.n) return 'That isn\'t this cup (it\'s number ' + cfg.n + ').'; if (!id) return 'Which game?';
+  if (o.gone === true) { await kv.delete(simGameKey(cfg.n, id)); return ''; }
+  if (!night || night > simNights(cfg).length || !(await kv.get(simDrawKey(cfg.n, night)))) return 'That night\'s games haven\'t been drawn yet.';
+  const side = async (x) => { const c = String((x && x.id) || '').replace(/\D/g, '').slice(0, 9), s = x ? I(x.s, 99) : null, r = c && JSON.parse((await kv.get(SIMCUP + c)) || 'null'); return r && s != null ? Object.assign({ id: c, n: T(r.n, 40), s }, I(x.seed, 64) ? { seed: x.seed } : {}) : null; };
+  const [a, b] = await Promise.all([side(o.a), side(o.b)]); if (!a || !b || a.id === b.id) return 'Both clubs have to be in this field, each with a score.'; if (a.s === b.s) return 'A game can\'t end in a tie.';
+  const m = { night, br: ['W', 'L', 'F'].includes(o.br) ? o.br : 'W', rd: I(o.rd, 20) || 1, lab: T(o.lab, 40), a, b, inn: I(o.inn, 40) || 9, full: o.full === true, t: Date.now() }, star = T(o.star, 160);
+  const nums = (L, n) => (Array.isArray(L) ? L.slice(0, n).map((v) => I(v, 99)) : []), men = (L, w) => [0, 1].map((i) => (((L || [])[i]) || []).slice(0, 30).map((r) => (Array.isArray(r) ? r.slice(0, w).map((v) => (typeof v === 'number' ? v : T(v, 40))) : [])));
+  const B = o.box && typeof o.box === 'object' ? { line: [0, 1].map((i) => nums((o.box.line || [])[i], 40)), h: nums(o.box.h, 2), men: men(o.box.men, 10) } : null; if (B) m.box = 1;   // a man = name, position, AB, H, 2B, 3B, HR, RBI, BB, K; these columns only: skills never get in
+  const was = (await kv.getWithMetadata(simGameKey(cfg.n, id))).metadata; if (was && was.t) m.t = was.t;
+  if (star && new TextEncoder().encode(JSON.stringify(Object.assign({}, m, { star }))).length <= 1000) m.star = star;
+  await kv.put(simGameKey(cfg.n, id), JSON.stringify(B), { metadata: m }); return '';
+}
+async function simCupResults(url, req, env) {
+  const out = (o, status = 200, age = 15) => new Response(JSON.stringify(o), { status, headers: { ...LOGO_CORS, 'content-type': 'application/json', 'cache-control': 'public, max-age=' + age } });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS }); if (req.method !== 'GET') return out({ error: 'GET only.' }, 405);
+  const kv = clanKV(env); if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
+  const cfg = await simCupCfg(kv), n = Number(url.searchParams.get('n') || cfg.n); if (!Number.isInteger(n) || n < 1 || n > cfg.n) return out({ error: 'No such cup.' }, 404);
+  const box = Number(url.searchParams.get('box')); if (box) return out({ ok: true, box: JSON.parse((await kv.get(simGameKey(n, box))) || 'null') }, 200, 60);
+  const pre = 'simcup:g:' + n + ':', [p, res] = await Promise.all([kv.list({ prefix: pre }), kv.get('simcup:res:' + n)]);
+  return out({ ok: true, n, cups: cfg.n, off: n === cfg.n && cfg.off, nights: n === cfg.n ? simNights(cfg) : [], places: (JSON.parse(res || 'null') || {}).places || null, games: p.keys.map((k) => Object.assign({ id: Number(k.name.slice(pre.length)) }, k.metadata)) });
+}
 async function simCupRoute(req, env) {
   const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({ ...LOGO_CORS, 'content-type': 'application/json' }, extra || {}) });
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
@@ -510,6 +539,7 @@ async function simCupRoute(req, env) {
       if (!need || P.length !== need || new Set(P).size !== need || P.some((x) => !F.includes(x))) return out({ error: 'Send the first ' + need + ' clubs in order, each one from this field.' }, 400);
       const was = await res(); await kv.put('simcup:res:' + cfg.n, JSON.stringify({ places: P, t: was ? was.t : Date.now() }));
     }
+    else if (o.do === 'game') { const e = await simCupGame(kv, cfg, o); return e ? out({ error: e }, 409) : out({ ok: true }); }
     else if (o.do !== 'all') return out({ error: 'Unknown step.' }, 400);
     const L = (await list()).filter((x) => o.do !== 'drop' || x.id !== club), full = (await Promise.all(L.map(async (x) => { try { return Object.assign({ id: x.id }, JSON.parse(await kv.get(SIMCUP + x.id))); } catch (e) { return x; } }))).sort((a, b) => a.at - b.at);
     return out({ ok: true, cfg, open: isOpen(), started: started(), res: await res(), all: full });
