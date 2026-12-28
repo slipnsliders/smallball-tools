@@ -9,12 +9,13 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.67 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.81 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.82 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🍲 **Bet Club Bucks on the Sunday Simmer** (Hold the Hill 4.82, smallball.club/hill/bets/): pick who wins it all or who finishes in the top 4. Bets open when the club list locks and close when the show starts. No game has a result until after bets close.
 
 ## December 27, 2026 (Club Kit 1.431.0: .0 clubs get their number)
 - ⭐ **2005 star stacks** (Club Kit 1.431.0): a club that has just crossed into a new star rating could show its stack with no number, because one of SmallBall's lists was behind. It now shows its own number, like 8.0.

@@ -149,6 +149,7 @@ export default {
     if (url.pathname === '/mlbcard' || url.pathname.indexOf('/mlbcard/') === 0) return mlbCardRoute(req, env);   // ⚾🃏 SBMLB team cards: squad look vote, motto, Club Bucks pot (League Central + Clubhouse)
     if (url.pathname === '/derbytop') return derbyTopRoute(req, env, url);   // 🏆 SmallBall Derby high scores (smallball.club/derby/): made-up names only
     if (url.pathname === '/league/web') return leagueWeb(req, env);   // ⚾ Lockout League sign-up on the website
+    if (url.pathname === '/simcup/draw') return simCupDraw(url, req, env);   // 🎲 the show's random number, made only after bets close
     if (url.pathname === '/simcup') return simCupRoute(req, env);   // 🎲 Sim Cup sign-ups: the tournament that plays itself (smallball.club/simcup/)
     if (url.pathname === '/entries') return entriesRoute(req, env);   // ➕ the organizer adds a team to an open tournament (smallball.club/tournaments/admin/, admin key)
     if (url.pathname === '/forum-feed') return forumFeedRoute(req);   // 🗣️ the SmallBall forums' latest topics for smallball.club/forums/
@@ -429,7 +430,11 @@ async function entriesRoute(req, env) {
 //   POST { do: 'me', email, k }                 your clubs, and which ones are in
 //   POST { do: 'join', email, k, club, dc }     one club at a time, as many as you like; the first `cap` play, the rest wait
 //   POST { do: 'out', email, k, club }          take it out again
-//   POST { key, do: 'all' | 'set' | 'drop' }    admin key: everything; { at, close, open, cap }; { club }
+//   POST { key, do: 'all' | 'set' | 'drop' }    admin key: everything; { at, close, open, cap, n }; { club }
+//   POST { key, do: 'result', n, places }       the first four clubs, once the champion has aired (again = a correction). The Hill pays bets from it.
+//   POST { key, do: 'cancel', off }             the night is off: every bet goes back (off: false takes it back)
+//   GET  /simcup/draw                           the random number every game is made from; null until a minute after bets close
+// Bets (Club Bucks, HoldTheHill.gs sim* block) close at `at`. From then on the date, the field and the size are frozen: `n` + 1 starts the next cup.
 // KV: one key per club (simcup:e:<club>), so two sign-ups at once can't erase each other; simcup:cfg = the settings.
 const SIMCUP = 'simcup:e:';
 const SIMCUP_NIGHT = { at: Date.UTC(2027, 0, 4, 1), close: Date.UTC(2027, 0, 3, 1) };   // Benton's pick: Sunday, Jan 3, 8 PM ET; lineups lock Saturday, 8 PM ET (the organizer page can change both)
@@ -440,31 +445,69 @@ async function simCupClub(id) {   // the club's name off its newest public game 
     return String((String(g.away_team_id) === id ? g.away_name : g.home_name) || 'Club ' + id).replace(/[<>\u0000-\u001f]/g, '').slice(0, 60);
   } catch (e) { return ''; }
 }
+const SIMDRAW_WAIT = 60000, SIMDRAW_LATE = 5 * 60000;
+// The random number comes from drand's public beacon (quicknet: a new one every 3 seconds, made by a group of organizations together), the
+// first one published a minute after bets close. Nobody can know it before that, us included, and anyone can look it up afterwards.
+const DRAND = '52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971', DRAND_T0 = 1692803367, DRAND_HOSTS = ['https://api.drand.sh', 'https://drand.cloudflare.com', 'https://api2.drand.sh'];
+async function drandAt(ms) {   // the first round published at or after this moment, or null when no host answers
+  const round = Math.ceil((ms / 1000 - DRAND_T0) / 3) + 1;
+  for (const h of DRAND_HOSTS) try {
+    const r = await fetch(h + '/' + DRAND + '/public/' + round, { signal: AbortSignal.timeout(6000) }); if (!r.ok) continue;
+    const d = await r.json(); if (Number(d.round) === round && /^[0-9a-f]{64}$/.test(d.randomness)) return { draw: d.randomness, round };
+  } catch (e) { }
+  return null;
+}
+const simCupCfg = async (kv) => Object.assign({ ...SIMCUP_NIGHT, open: true, cap: 32, n: 1, off: false }, JSON.parse((await kv.get('simcup:cfg')) || '{}'));
+async function simCupDraw(url, req, env) {
+  const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...LOGO_CORS, 'content-type': 'application/json', 'cache-control': 'no-store' } });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  if (req.method !== 'GET') return out({ error: 'GET only.' }, 405);
+  const kv = clanKV(env); if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
+  if (url.searchParams.get('check')) { const d = await drandAt(Date.now() - 60000); return out(d ? { ok: true, check: d.round } : { ok: false, error: 'The random number service didn\'t answer.' }); }   // is the service up? Never the show's number
+  const c = await simCupCfg(kv), now = Date.now(), base = { ok: true, n: c.n, draw: null, opens: c.at ? c.at + SIMDRAW_WAIT : 0, now };
+  const was = JSON.parse((await kv.get('simcup:draw:' + c.n)) || 'null'); if (was) return out(Object.assign(base, was));
+  if (!c.at || c.off || now < base.opens) return out(base);
+  const d = await drandAt(base.opens); if (!d) return out(Object.assign(base, { wait: 'The random number service didn\'t answer. Try again in a few seconds.' }));
+  const row = { draw: d.draw, round: d.round, t: base.opens }; await kv.put('simcup:draw:' + c.n, JSON.stringify(row)).catch(() => {});   // asked twice at once = the same number twice
+  return out(Object.assign(base, row));
+}
 async function simCupRoute(req, env) {
   const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({ ...LOGO_CORS, 'content-type': 'application/json' }, extra || {}) });
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
   const kv = clanKV(env); if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
-  const cfg = Object.assign({ ...SIMCUP_NIGHT, open: true, cap: 32 }, JSON.parse((await kv.get('simcup:cfg')) || '{}'));
+  const cfg = await simCupCfg(kv), started = () => !!cfg.at && Date.now() >= cfg.at, res = async () => JSON.parse((await kv.get('simcup:res:' + cfg.n)) || 'null');
   const isOpen = () => cfg.open && (!cfg.close || Date.now() < cfg.close);
   const list = async () => {
     const L = []; let cursor; do { const p = await kv.list({ prefix: SIMCUP, cursor }); p.keys.forEach((k) => L.push(Object.assign({ id: k.name.slice(SIMCUP.length) }, k.metadata))); cursor = p.list_complete ? '' : p.cursor; } while (cursor);
     return L;
   };
-  const pub = (L) => ({ ok: true, at: cfg.at, close: cfg.close, open: isOpen(), cap: cfg.cap, in: L.slice().sort((a, b) => a.at - b.at).map((x) => ({ id: x.id, n: x.n, at: x.at })) });
-  if (req.method === 'GET') return out(pub(await list()), 200, { 'cache-control': 'public, max-age=20' });
+  const pub = (L) => ({ ok: true, n: cfg.n, now: Date.now(), off: cfg.off, at: cfg.at, close: cfg.close, open: isOpen(), cap: cfg.cap, in: L.slice().sort((a, b) => a.at - b.at).map((x) => ({ id: x.id, n: x.n, at: x.at })) });
+  if (req.method === 'GET') return out(Object.assign(pub(await list()), { res: await res() }), 200, { 'cache-control': 'public, max-age=20' });
   if (req.method !== 'POST') return out({ error: 'GET or POST only.' }, 405);
   const o = (await req.json().catch(() => null)) || {}, club = String(o.club || '').replace(/\D/g, '').slice(0, 9);
   if (o.key != null) {
     if (!env.SHARED_SECRET || o.key !== env.SHARED_SECRET) return (await clanLimit(env, req, 'simcupadm', 20)) ? out({ error: 'Wrong admin key.' }, 403) : out({ error: 'Too many tries. Wait an hour.' }, 429);
     if (o.do === 'set') {
-      const t = (v) => (Number(v) > 0 && Number(v) < 4e12 ? Math.round(Number(v)) : 0);
+      const t = (v) => (Number(v) > 0 && Number(v) < 4e12 ? Math.round(Number(v)) : 0), next = Number(o.n) === cfg.n + 1;
+      if (next) { cfg.n++; cfg.at = 0; cfg.close = 0; cfg.off = false; }
+      const moved = ['at', 'close'].some((k) => o[k] != null && t(o[k]) !== cfg[k]) || (o.cap != null && Number(o.cap) !== cfg.cap) || (o.open != null && (o.open === true) !== cfg.open);
+      if (moved && started()) return out({ error: 'The show has started and bets are closed, so its date and field can\'t change.' }, 409);
+      if (o.at != null && t(o.at) && t(o.at) !== cfg.at && t(o.at) <= Date.now()) return out({ error: 'That start time has already passed.' }, 400);
       if (o.at != null) cfg.at = t(o.at); if (o.close != null) cfg.close = t(o.close); if (o.open != null) cfg.open = o.open === true;
       if (o.cap != null) cfg.cap = [8, 16, 32].includes(Number(o.cap)) ? Number(o.cap) : cfg.cap;
       await kv.put('simcup:cfg', JSON.stringify(cfg));
-    } else if (o.do === 'drop') { if (!club) return out({ error: 'Which club?' }, 400); await kv.delete(SIMCUP + club); }
+    } else if (o.do === 'drop') { if (!club) return out({ error: 'Which club?' }, 400); if (started()) return out({ error: 'The show has started and bets are closed, so the field can\'t change.' }, 409); await kv.delete(SIMCUP + club); }
+    else if (o.do === 'cancel') { cfg.off = o.off !== false; await kv.put('simcup:cfg', JSON.stringify(cfg)); }
+    else if (o.do === 'result') {
+      if (Number(o.n) !== cfg.n) return out({ error: 'That isn\'t this cup (it\'s number ' + cfg.n + ').' }, 409);
+      if (!started() || Date.now() < cfg.at + SIMDRAW_WAIT || !(await kv.get('simcup:draw:' + cfg.n))) return out({ error: 'The games haven\'t been drawn yet.' }, 409);
+      const F = pub(await list()).in.slice(0, cfg.cap).map((x) => x.id), P = (Array.isArray(o.places) ? o.places : []).map(String), need = Math.min(4, F.length);
+      if (!need || P.length !== need || new Set(P).size !== need || P.some((x) => !F.includes(x))) return out({ error: 'Send the first ' + need + ' clubs in order, each one from this field.' }, 400);
+      const was = await res(); await kv.put('simcup:res:' + cfg.n, JSON.stringify({ places: P, t: was ? was.t : Date.now() }));
+    }
     else if (o.do !== 'all') return out({ error: 'Unknown step.' }, 400);
     const L = (await list()).filter((x) => o.do !== 'drop' || x.id !== club), full = (await Promise.all(L.map(async (x) => { try { return Object.assign({ id: x.id }, JSON.parse(await kv.get(SIMCUP + x.id))); } catch (e) { return x; } }))).sort((a, b) => a.at - b.at);
-    return out({ ok: true, cfg, open: isOpen(), all: full });
+    return out({ ok: true, cfg, open: isOpen(), started: started(), res: await res(), all: full });
   }
   if (!['me', 'join', 'out'].includes(o.do)) return out({ error: 'Unknown step.' }, 400);
   if (!(await clanLimit(env, req, 'simcup', 40))) return out({ error: 'Too many tries from here. Wait an hour.' }, 429);
