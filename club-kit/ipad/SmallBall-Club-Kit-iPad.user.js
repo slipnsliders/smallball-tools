@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.438.0
+// @version      1.438.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @exclude      https://play.smallball.com/soccer*
@@ -643,7 +643,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.438.0";   // filled in by the build
+  const KIT_VERSION = "1.438.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4834,6 +4834,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.438.1", d: "Dec 27", k: "fix", items: ["🎁 <b>Free packs you haven't ripped yet</b>: the rip party is over, but your free Christmas packs stay open through New Year's Day, and the kit still tells you how many are left."] },
     { v: "1.438.0", d: "Dec 27", items: ["🕰️ <b>My SBTC has the clean 2005 look too</b>, matching Hold the Hill and Tournaments, day and night. What needs you now sits on top, then sign-ups, then all your clubs in one table with where each one stands. Labels that were too dark to read are fixed."] },
     { v: "1.437.0", d: "Dec 27", sw: ["sbmlb"], items: ["⚾ <b>The Lockout League's community chat is on the SBMLB page.</b> Open <b>Leagues, SBMLB, Chat</b>. It's the same chat as League Community on smallball.club: everyone's posts and every series' chirps, new ones on their own. Anyone can read. Sign in once with your league email to post, chirp at your series and react. The tab counts what's new, and with Spoiler Guard on Full it waits for a tap."] },
     { v: "1.436.0", d: "Dec 27", items: ["🕰️ <b>Hold the Hill and Tournaments have a new look</b>: the same clean 2005 look as the College League and SBMLB pages, day and night. One title box, tabs on top, and plain tables for the climb, charges, results, bets, who's in and past champions. Every button works like before."] },
@@ -20940,7 +20941,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
     }
     async function look() {
       if (!popOk("cardfree") || quiet() || !shownIds().size || !due() || Date.now() - (get().look || 0) < 10 * 60000) return;
-      put({ look: Date.now() }); const P = await J(BOT + "/cards/party"); if (!P || !P.on) return;
+      put({ look: Date.now() }); const P = await J(BOT + "/cards/party"); if (!P || !(P.on || P.packs)) return;
       const me = await binder(); if (me === undefined) return; let like = false; try { like = !!localStorage.getItem("sbx-cards-like"); } catch (_) {} if (!me && !like) return;
       const s = get(), left = me ? Math.min(5, 1 + Math.floor((P.now - P.at) / 18e5)) - Object.keys(me.B.xmas || {}).length : 0;
       if (left > 0 && Date.now() - (s.pk || 0) > 20 * H) return show({ pk: 1, t: left === 1 ? "1 pack left to rip" : left + " packs left to rip", s: "Some packs hide real SmallBall tickets.", b: "🃏 Rip", u: "https://smallball.club/cards/open/#mine" });
@@ -20958,7 +20959,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
       popLite({ k: "cardfree", ms: 12000, art: '<span style="font-size:26px;line-height:1">' + (o.pk ? "🃏" : "🎁") + "</span>", t: o.t, s: o.s, b: o.b, go: () => window.open(o.u, "_blank", "noopener") });
     }
     cardBox = async () => {
-      const P = await J(BOT + "/cards/party"); if (!P || !P.on) return { left: 0, up: 0 };
+      const P = await J(BOT + "/cards/party"); if (!P || !(P.on || P.packs)) return { left: 0, up: 0 };
       const me = await binder(), out = Math.min(5, 1 + Math.floor((P.now - P.at) / 18e5)), G = await J(LIVE + "/grabs"), C = G && G.ok && G.on && !G.off && G.cur;
       const star = C && !C.got.some((g) => g.i === 0) && C.cards[0];
       return { left: me ? Math.max(0, out - Object.keys(me.B.xmas || {}).length) : me === null ? out : 0, neu: me === null, up: C ? C.cards.length - C.got.length : 0, star: star ? star.n : "" };
