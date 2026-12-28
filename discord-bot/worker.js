@@ -149,6 +149,7 @@ export default {
     if (url.pathname === '/mlbcard' || url.pathname.indexOf('/mlbcard/') === 0) return mlbCardRoute(req, env);   // ⚾🃏 SBMLB team cards: squad look vote, motto, Club Bucks pot (League Central + Clubhouse)
     if (url.pathname === '/derbytop') return derbyTopRoute(req, env, url);   // 🏆 SmallBall Derby high scores (smallball.club/derby/): made-up names only
     if (url.pathname === '/league/web') return leagueWeb(req, env);   // ⚾ Lockout League sign-up on the website
+    if (url.pathname === '/simcup') return simCupRoute(req, env);   // 🎲 Sim Cup sign-ups: the tournament that plays itself (smallball.club/simcup/)
     if (url.pathname === '/entries') return entriesRoute(req, env);   // ➕ the organizer adds a team to an open tournament (smallball.club/tournaments/admin/, admin key)
     if (url.pathname === '/forum-feed') return forumFeedRoute(req);   // 🗣️ the SmallBall forums' latest topics for smallball.club/forums/
     if (url.pathname === '/live') return liveRoute(req, env);   // 🔴 SBSN live alert for the Club Kits
@@ -420,6 +421,71 @@ async function entriesRoute(req, env) {
   const s = (v, n) => String(v == null ? '' : v).slice(0, n);
   const r = await call(env, 'tourney', { via: 'admin', do: String(o.do), t: s(o.t, 80), club: s(o.club, 12).replace(/\D/g, ''), discord: s(o.discord, 40), discordId: s(o.discordId, 24), force: o.force === true });
   return out(r || { error: 'Tournament Central didn\'t answer. Press Refresh before trying again, in case it went through.' });
+}
+
+// 🎲 Sim Cup sign-ups (Benton, Dec 27, 2026), smallball.club/simcup/: owners put a club in a tournament whose games are
+// simulated and aired on SBSN. Signing in = the SB Alerts sign-in (Tournament Central checks it), and the club must be on that list.
+//   GET  /simcup                                public: date, lock time, open or closed, clubs in order (no emails)
+//   POST { do: 'me', email, k }                 your clubs, and which one is in
+//   POST { do: 'join', email, k, club, dc }     one club per person; the first `cap` play, the rest are the waiting list
+//   POST { do: 'out', email, k }                take it out again
+//   POST { key, do: 'all' | 'set' | 'drop' }    admin key: everything; { at, close, open, cap }; { club }
+// KV: one key per club (simcup:e:<club>), so two sign-ups at once can't erase each other; simcup:cfg = the settings.
+const SIMCUP = 'simcup:e:';
+async function simCupClub(id) {   // the club's name off its newest public game (null = no games, '' = SmallBall didn't answer)
+  try {
+    const r = await fetch('https://play.smallball.com/games/all?club=' + id, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(9000), cf: { cacheTtl: 300 } }); if (!r.ok) return '';
+    const g = ((await r.json()).rows || [])[0]; if (!g) return null;
+    return String((String(g.away_team_id) === id ? g.away_name : g.home_name) || 'Club ' + id).replace(/[<>\u0000-\u001f]/g, '').slice(0, 60);
+  } catch (e) { return ''; }
+}
+async function simCupRoute(req, env) {
+  const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({ ...LOGO_CORS, 'content-type': 'application/json' }, extra || {}) });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  const kv = clanKV(env); if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
+  const cfg = Object.assign({ at: 0, close: 0, open: true, cap: 8 }, JSON.parse((await kv.get('simcup:cfg')) || '{}'));
+  const isOpen = () => cfg.open && (!cfg.close || Date.now() < cfg.close);
+  const list = async () => {
+    const L = []; let cursor; do { const p = await kv.list({ prefix: SIMCUP, cursor }); p.keys.forEach((k) => L.push(Object.assign({ id: k.name.slice(SIMCUP.length) }, k.metadata))); cursor = p.list_complete ? '' : p.cursor; } while (cursor);
+    return L;
+  };
+  // plus / minus: a change made just now, which the storage's own list can take a minute to show
+  const pub = (L, plus, minus) => ({ ok: true, at: cfg.at, close: cfg.close, open: isOpen(), cap: cfg.cap, in: L.filter((x) => x.id !== minus && !(plus && x.id === plus.id)).concat(plus || []).sort((a, b) => a.at - b.at).map((x) => ({ id: x.id, n: x.n, at: x.at })) });
+  if (req.method === 'GET') return out(pub(await list()), 200, { 'cache-control': 'public, max-age=20' });
+  if (req.method !== 'POST') return out({ error: 'GET or POST only.' }, 405);
+  const o = (await req.json().catch(() => null)) || {}, club = String(o.club || '').replace(/\D/g, '').slice(0, 9);
+  if (o.key != null) {
+    if (!env.SHARED_SECRET || o.key !== env.SHARED_SECRET) return (await clanLimit(env, req, 'simcupadm', 20)) ? out({ error: 'Wrong admin key.' }, 403) : out({ error: 'Too many tries. Wait an hour.' }, 429);
+    if (o.do === 'set') {
+      const t = (v) => (Number(v) > 0 && Number(v) < 4e12 ? Math.round(Number(v)) : 0);
+      if (o.at != null) cfg.at = t(o.at); if (o.close != null) cfg.close = t(o.close); if (o.open != null) cfg.open = o.open === true;
+      if (o.cap != null) cfg.cap = [4, 8, 16].includes(Number(o.cap)) ? Number(o.cap) : cfg.cap;
+      await kv.put('simcup:cfg', JSON.stringify(cfg));
+    } else if (o.do === 'drop') { if (!club) return out({ error: 'Which club?' }, 400); await kv.delete(SIMCUP + club); }
+    else if (o.do !== 'all') return out({ error: 'Unknown step.' }, 400);
+    const L = (await list()).filter((x) => o.do !== 'drop' || x.id !== club), full = (await Promise.all(L.map(async (x) => { try { return Object.assign({ id: x.id }, JSON.parse(await kv.get(SIMCUP + x.id))); } catch (e) { return x; } }))).sort((a, b) => a.at - b.at);
+    return out({ ok: true, cfg, open: isOpen(), all: full });
+  }
+  if (!['me', 'join', 'out'].includes(o.do)) return out({ error: 'Unknown step.' }, 400);
+  if (!(await clanLimit(env, req, 'simcup', 40))) return out({ error: 'Too many tries from here. Wait an hour.' }, 429);
+  const me = await call(env, 'tourney', { do: 'me', city: 'alerts:', email: String(o.email || '').slice(0, 160), k: String(o.k || '').slice(0, 160), via: 'web' });
+  if (!me) return out({ error: 'Sign-in didn\'t answer. Try again in a minute.' }, 502);
+  if (!me.ok || !me.email) return out({ error: me.error || 'Sign in again.', signin: 1 });
+  const mail = String(me.email).toLowerCase(), eh = (await storyHash('simcup|' + mail)).slice(0, 16), clubs = (me.clubs || []).map(String), L = await list();
+  let mine = null;   // read off the clubs' own keys: storage's list can lag a minute behind
+  for (const id of [...new Set(clubs.concat(L.filter((x) => x.eh === eh).map((x) => x.id)))]) { const r = JSON.parse((await kv.get(SIMCUP + id)) || 'null'); if (r && r.eh === eh) { mine = { id, n: r.n, at: r.at, eh }; break; } }
+  if (o.do === 'me') return out(Object.assign(pub(L, mine), { mine: mine ? mine.id : '', clubs: await Promise.all(clubs.slice(0, 20).map(async (id) => ({ id, n: (await simCupClub(id)) || 'Club ' + id }))) }));
+  if (!isOpen()) return out({ error: o.do === 'out' ? 'Lineups are locked. Tell Slip in Discord if you can\'t be in it.' : 'Sign-ups are closed.' }, 409);
+  if (o.do === 'out') { if (mine) await kv.delete(SIMCUP + mine.id); return out(Object.assign(pub(L, null, mine && mine.id), { mine: '' })); }
+  if (!clubs.includes(club)) return out({ error: 'That club isn\'t on your SB Alerts list. Add it there first, then come back.' }, 400);
+  if (mine) return out(mine.id === club ? Object.assign(pub(L, mine), { mine: club }) : { error: 'One club per person, and ' + mine.n + ' is already in. Take it out first to switch.' }, mine.id === club ? 200 : 409);
+  if (await kv.get(SIMCUP + club)) return out({ error: 'Someone else already signed this club up. If it\'s yours, tell Slip in Discord.' }, 409);
+  const n = await simCupClub(club);
+  if (n === '') return out({ error: 'SmallBall didn\'t answer. Try again in a minute.' }, 502);
+  if (n === null) return out({ error: 'This club hasn\'t played a game yet. We copy your lineup from its latest game, so play one first.' }, 400);
+  const row = { n, at: Date.now(), eh };
+  await kv.put(SIMCUP + club, JSON.stringify(Object.assign({ mail, dc: String(o.dc || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 40) }, row)), { metadata: row });
+  return out(Object.assign(pub(L, Object.assign({ id: club }, row)), { mine: club }));
 }
 
 // ⚾ Lockout League website sign-up: the page posts here, we add the shared secret and pass it to the tournament

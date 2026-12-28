@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🍲 **Sunday Simmer sign-ups** (website and Discord bot, smallball.club/simcup/): the first Sim Cup, a tournament where nobody has to press Play. Eight clubs, simulated on SmallBall's own engine and shown on SBSN. The page explains how it works, shows who's in and the waiting list, and lets you back out until sign-ups close. A Stadium ticket for the champion, a Quick Train ticket for 2nd, 3rd and 4th. Date to come.
 
 ## December 27, 2026 (Club Kit 1.429.0: roster order on every team page)
 - 🔢 **Roster order on every team page** (Slip’s ask): the button used to show on your own clubs only. Now it’s on every club’s page, and above the players on the 2005 team page. It lists the men in the order SmallBall keeps them on the club, each with his number. Press it again for the usual order; if you sort by a heading, one press brings roster order back. It only changes the list, never your lineup. Computers, phones and iPads.
