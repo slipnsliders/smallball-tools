@@ -6,7 +6,7 @@
 // someone claims it"), and a new chase card, the first of the six, comes every 14 minutes. One claim per owner every 14 minutes too, counted
 // from their last one, with a countdown.
 import { esc, cardHtml, smoothIn, SEASON } from "../card-view.mjs?v=18";
-import { grabFeed, grabSend, mmss, cardLine } from "./feed.mjs?v=17";
+import { grabFeed, grabSend, mmss, cardLine } from "./feed.mjs?v=18";
 export const CSS = `.pt-cd{position:relative;flex:none;overflow:hidden}.pt-cd>div{position:absolute;left:0;top:0;width:280px;height:402px;transform-origin:0 0}
 .pt-gr{border-color:#f5b301!important}.pt-gh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.pt-gh b{font:600 26px/1 'Barlow Condensed',Barlow,sans-serif;color:#ffe27a;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pt-now{background:#C8102E;color:#fff;border-radius:10px;padding:10px 12px;margin:0 0 10px;text-align:center;font:400 22px/1.15 'Alfa Slab One',Rockwell,serif;animation:ptnow .5s cubic-bezier(.2,1.6,.4,1) both}@keyframes ptnow{from{transform:scale(.6);opacity:0}}
@@ -24,7 +24,7 @@ const card = (m, w) => `<div class="pt-cd" style="width:${w}px;height:${Math.rou
 let CLUBS = null; const clubs = () => (CLUBS = CLUBS || fetch(new URL("../packs/" + SEASON + "/index.json", import.meta.url)).then((r) => r.json()).then((o) => o.c || []).catch(() => { CLUBS = null; return []; }));
 
 // demo: true = signed in already; "new" = somebody who has never signed in (any email, any code). page = what the page is for (always shown),
-// "side" = one box of several (gone while there's no party)
+// "side" = one box of several (gone while there's no party), "dog" = just the Hot Dog Shower code, for a buyer who never picked it up
 export function grabBox(box, demo, page) {
   box.innerHTML = "<div></div><div></div><div></div><div></div>"; const [a, s, c, h] = box.children, doc = box.ownerDocument, win = doc.defaultView || window, D = demo === "new" ? { in: false, club: "" } : null;
   let g = null, me = null, skew = 0, asked = "", arm = "", armAt = 0, swap = null, dog = null, busy = false, err = "", note = "", IDX = [], q = "";
@@ -41,6 +41,7 @@ export function grabBox(box, demo, page) {
 
   const draw = () => {
     const C = g && g.cur, on = !!(g && g.on && !g.off), open = !!C, m = who(), rd = ready(), got = (C && C.got) || [], mine = open && me ? got.find((x) => x.b === me.me) : null, wait = !!me && me.wait > now(), wi = open && want && !wait ? C.cards.findIndex((x) => String(x.mint) === String(want.m)) : -1, wish = wi >= 0 && !got.some((x) => x.i === wi) ? wi : -1;
+    if (page === "dog") return void put(h, framed || !m ? "" : `<section><h2>🌭 Bought a Hawt dog at the party?</h2>${dog && dog.got ? '<p class="hint">Your Hot Dog Shower card is in your binder. Thanks!</p>' : dog && dog.code ? `<p class="hint">Type this once in the Twitch chat while SBSN is on, from the name that bought it, and the card is yours.</p><div class="pt-code">!dogcard ${esc(dog.code)}</div><div class="pt-in"><button type="button" data-gc>📋 Copy it</button></div>` : '<p class="hint">If you never picked up your Hot Dog Shower card, you still can.</p><div class="pt-in"><button type="button" data-gd>Get my code</button></div>'}</section>`);
     if (!g || (!on && !open && page !== true)) { [a, s, c, h].forEach((e) => put(e, "")); return; }
     const next = g.next > now() ? mmss(g.next - now()) : "", none = open && got.length >= C.cards.length, full = rd && !me.left;
     // the top: what's going on, and the three steps

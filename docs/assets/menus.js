@@ -88,9 +88,8 @@
     'forums/': { label: 'Community', groups: [
       ['Collector Cards', [
         ['🃏', 'Cards home', 'Start here: packs, binder, trades and more', 'cards/'],
-        ['🎁', 'Rip my packs', 'Free Christmas packs and your card binder', 'cards/open/#mine'],
-        ['📊', 'Rip Dashboard', "Everyone's latest rips, big pulls and the chase card", 'rips/'],
-        ['⭐', 'Grab a free card', 'Up for grabs on SBSN: the first tap gets it', 'grab/'],
+        ['🎁', 'Rip my packs', 'Your free packs and your card binder', 'cards/open/#mine'],
+        ['📊', 'Rip Dashboard', "Everyone's latest rips, big pulls and trades", 'rips/'],
         ['🏅', 'Cards you earn', 'Your college, countries you beat, King of the Hill and more', 'cards/passport/'],
         ['🔁', 'Trade cards', 'Swap extras with other owners', 'cards/trade/'],
         ['🎯', 'My collections', "Finish your team and the sets: what you have, what's missing", 'cards/collections/'],

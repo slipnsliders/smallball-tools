@@ -64,8 +64,8 @@ ok(!(await go({ do: "keepman", email: "x", k: "good", club: other, man: reg.id }
 // 🎄 nothing opens until Slip presses ▶ Start (POST /cards/fix do:'party'); stopping closes the packs again
 const fixP = async (b) => (await W.fetch(new Request("https://b.test/cards/fix", { method: "POST", body: JSON.stringify(b) }), env, { waitUntil() {} })).json(), partyIs = async () => (await W.fetch(new Request("https://b.test/cards/party"), env, { waitUntil() {} })).json();
 { const h = await go({ do: "xmas", email: "x", k: "good", club: "33472" }), l = await go({ do: "legends", email: "x", k: "good" }), v = await go({ do: "me", email: "x", k: "good" });
-  ok(!h.ok && !l.ok && /when the rip party starts/.test(h.error) && v.xmasAt > Date.parse("2090-01-01") && (await partyIs()).on === false, "party not started: no pack opens, whatever the clock says");
-  ok(!(await fixP({ key: "wrong", do: "party", on: true })).ok && (await partyIs()).on === false, "the start switch needs the admin key");
+  ok(!h.ok && !l.ok && /when the rip party starts/.test(h.error) && v.xmasAt > Date.parse("2090-01-01") && (await partyIs()).packs === false, "party not started: no pack opens, whatever the clock says");
+  ok(!(await fixP({ key: "wrong", do: "party", on: true })).ok && (await partyIs()).packs === false, "the start switch needs the admin key");
   const a = await fixP({ key: env.SHARED_SECRET, do: "party", on: true }), b = await fixP({ key: env.SHARED_SECRET, do: "party", on: false }); ok(a.ok && a.on && b.ok && !b.on && !(await go({ do: "xmas", email: "x", k: "good", club: "33472" })).ok, "start, then stop: packs are closed again");
   const c = await fixP({ key: env.SHARED_SECRET, do: "party", on: true }), d = await fixP({ key: env.SHARED_SECRET, do: "party", on: true }); ok(c.on && d.at === c.at && (await partyIs()).at === c.at, "started: everybody is told, and a second press changes nothing"); }
 // ⏳ timed packs (Benton, Dec 24): own + Legends at Start, then one other-club pack every 30 minutes, unless "I really wanna rip em now"

@@ -2,7 +2,8 @@
 // (discord-bot/worker.js) with fake storage and a clock we can move. Checks that every card ends in exactly one place, however many tap.
 // Run from the repo root: node tools/grabs-test.mjs
 import fs from "fs"; import os from "os"; import path from "path"; import { pathToFileURL } from "url";
-const RT = Date.now; let skew = 0; Date.now = () => RT() + skew; const go = (min) => { skew += min * 60000; };
+const RT = Date.now; let skew = Date.parse("2026-12-26T18:00:00Z") - RT();   // the grabs ran with the Rip Party (over Dec 28, 04:21 UTC), so the clock is set to it
+ Date.now = () => RT() + skew; const go = (min) => { skew += min * 60000; };
 const { default: BOT } = await import("../discord-bot/worker.js");
 const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "grabs-")), "relay.mjs");
 fs.writeFileSync(f, fs.readFileSync("sbsn-live/worker.js", "utf8").replace("import { DurableObject } from 'cloudflare:workers';", "class DurableObject { constructor(c, e) { this.ctx = c; this.env = e; } }"));
