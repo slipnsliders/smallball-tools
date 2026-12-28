@@ -47,7 +47,7 @@ th:first-child,td:first-child{text-align:right;color:var(--gold);font-weight:700
 <main class="wrap">
 <p class="sub">Standings and every game from <a href="../">the Weekend Sim Cup</a>, every bracket. These are <b>simulated games run by fans, not official SmallBall</b>, and none of them count anywhere else. Each one shows up here after it airs on <a href="https://www.twitch.tv/SmallBallSportsNetwork">SBSN</a>.</p>
 <div class="bar"><select id="cup" aria-label="Which Sim Cup" hidden></select><select id="pick" aria-label="Show one club" hidden></select></div>
-<div class="bks" id="bks" hidden><button type="button" data-k="">All brackets</button><button type="button" data-k="4">Elite</button><button type="button" data-k="3">8 to 10★</button><button type="button" data-k="2">5 to 7.9★</button><button type="button" data-k="1">Under 5★</button></div>
+<div class="bks" id="bks" hidden><button type="button" data-k="">All brackets</button><button type="button" data-k="4">Elite</button><button type="button" data-k="3">8 to 10★</button><button type="button" data-k="2">5 to 7.9★</button><button type="button" data-k="1">Under 5★</button><button type="button" data-k="6" hidden>Mo Mode Elite</button><button type="button" data-k="5" hidden>Mo Mode 7.9★ and under</button></div>
 <div class="smp" id="smp" hidden><b>Sample</b><p>These clubs, players and scores are made up, so you can see how the page will look. The real record book opens <span id="smp-t">when the first Sim Cup starts</span>, and the samples go away by themselves.</p></div>
 <p id="now" class="muted" role="status">Loading…</p>
 <div id="champ"></div>
@@ -57,7 +57,7 @@ th:first-child,td:first-child{text-align:right;color:var(--gold);font-weight:700
 </main>
 <script>
 (function () {
-  var API = 'https://smallball-bot.bamafan425.workers.dev/simcup', D = null, F = [], SMP = false, CUP = '', CLUB = '', OPEN = {}, BOX = {}, BKT = '', BK = [[4, 'Elite'], [3, '8 to 10★'], [2, '5 to 7.9★'], [1, 'Under 5★']], PLACE = ['🏆 Champion', '2nd place', '3rd place', '4th place'];
+  var API = 'https://smallball-bot.bamafan425.workers.dev/simcup', D = null, F = [], SMP = false, CUP = '', CLUB = '', OPEN = {}, BOX = {}, BKT = '', BK = [[4, 'Elite'], [3, '8 to 10★'], [2, '5 to 7.9★'], [1, 'Under 5★'], [6, 'Mo Mode Elite'], [5, 'Mo Mode 7.9★ and under']], PLACE = ['🏆 Champion', '2nd place', '3rd place', '4th place'];
   function $(i) { return document.getElementById(i); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function get(q) { return fetch(API + q, { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (o) { if (!o.ok) throw 0; return o; }); }
@@ -113,7 +113,7 @@ th:first-child,td:first-child{text-align:right;color:var(--gold);font-weight:700
   function draw() {
     var all = CUP === 'all', d = D[0], G = []; D.forEach(function (x) { x.games.forEach(function (g) { g.cup = x.n; G.push(g); }); });
     var on = BK.filter(function (b) { return !BKT || String(b[0]) === BKT; }), nm = {}; G.forEach(function (g) { nm[g.a.id] = g.a.n; nm[g.b.id] = g.b.n; }); F.forEach(function (c) { nm[c.id] = c.n; }); if (CLUB && !nm[CLUB]) CLUB = '';
-    $('bks').hidden = all || !(G.length || F.length); [].forEach.call($('bks').children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-k') === BKT)); }); if (all) on = [[0, '']];
+    $('bks').hidden = all || !(G.length || F.length); [].forEach.call($('bks').children, function (b) { var k = Number(b.getAttribute('data-k')); if (k > 4) b.hidden = !G.concat(F).some(function (x) { return x.bk === k; }); b.setAttribute('aria-pressed', String(b.getAttribute('data-k') === BKT)); }); if (all) on = [[0, '']];
     var next = (d.nights || []).filter(function (t) { return t > Date.now(); })[0], done = d.res && Object.keys(d.res).length;
     $('smp').hidden = !SMP; document.querySelector('main').classList.toggle('smpl', SMP); if (SMP && next) $('smp-t').textContent = when(next);
     $('now').textContent = SMP ? '' : d.off && !all ? 'This Sim Cup was called off.' : (G.length ? plural(G.length, 'game') + ' in the book.' : 'No games yet.') + (!all && next ? ' Next night: ' + when(next) + '.' : '');
