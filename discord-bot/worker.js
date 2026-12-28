@@ -667,7 +667,7 @@ async function leagueWeb(req, env) {
   if (req.method === 'OPTIONS') return new Response(null, { headers: LOGO_CORS });
   if (req.method !== 'POST') return new Response(JSON.stringify({ ok: false, error: 'POST only' }), { status: 405, headers: H });
   let b = {}; try { b = await req.json(); } catch (e) { }
-  if (['start', 'login', 'verify'].indexOf(String(b.do)) >= 0 && !(await clanLimit(env, req, 'league', 20))) return new Response(JSON.stringify({ ok: false, error: 'Too many tries. Wait an hour and try again.' }), { status: 429, headers: H });
+  if (['start', 'login', 'verify', 'simlogin'].indexOf(String(b.do)) >= 0 && !(await clanLimit(env, req, 'league', 20))) return new Response(JSON.stringify({ ok: false, error: 'Too many tries. Wait an hour and try again.' }), { status: 429, headers: H });
   // 🥊 One-tap Hill charge from the alerts app (Slip, Dec 15): Tournament Central checks the alerts sign-in first (do:'me'),
   // then the Hill charges as that address (its own Hill clubs only, every rule checked as usual). Answers with ▶ Start the game.
   if (String(b.do) === 'hcharge') {
