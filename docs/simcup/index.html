@@ -81,6 +81,9 @@ button:disabled{cursor:progress}
 /* ---- lower down */
 .links{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.links a{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:16px;line-height:1.35}.links a:hover{border-color:var(--gold)}.links b{display:block;font:400 20px/1.15 var(--slab);color:#fff;margin:0 0 4px}
 .low{display:grid;grid-template-columns:1fr 1fr;gap:12px 40px;align-items:start}
+#hits{margin:4px 0 0;max-height:340px;overflow:auto;background:#15264a;border:1px solid var(--gold);border-radius:10px}#hits button,#hits p{display:block;width:100%;margin:0;padding:10px 12px;text-align:left;font:inherit;color:var(--ink);background:none;border:0;border-top:1px solid #22365f;border-radius:0}#hits>:first-child{border-top:0}#hits button{cursor:pointer}#hits button:hover,#hits button.on{background:#22365f}#hits small,.also small{display:block;color:var(--muted);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}.chips button{margin:0;padding:8px 12px;font:inherit;font-weight:700;border-radius:10px;border:1px solid var(--gold);background:var(--gold);color:#1b1400;cursor:pointer;text-align:left}.also{margin:12px 0 0}.also .chips{margin-top:6px}.also .chips button{background:none;color:var(--ink);border-color:var(--edge);font-weight:400}
+.draw p{margin:0 0 14px}.ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.idea{background:#15264a;border:1px solid var(--edge);border-radius:14px;padding:14px 16px;line-height:1.35}.idea b{display:block;font-size:18px;color:#fff;margin:0 0 4px}.idea.top{border:2px solid var(--gold);margin:0 0 12px}.idea.top b{font:400 24px/1.15 var(--slab);color:var(--gold)}
 .mine .el{display:block;margin:4px 0 0;padding:4px 0;background:none;border:0;color:#9ec5ff;font:inherit;font-size:15px;text-decoration:underline;cursor:pointer}
 .steps{margin:0;padding:0;list-style:none;counter-reset:s}.steps li{counter-increment:s;position:relative;padding:0 0 16px 48px}
 .quick{margin:22px 0 0}.quick h2{margin:0 0 6px}.quick>p{margin:0 0 16px;font-size:18px}.quick .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0 22px}.quick .steps li{padding-bottom:0}.quick .steps b{display:block;color:var(--gold);font-size:18px;line-height:32px}
@@ -128,10 +131,12 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 <div class="card sign-up" id="sign">
   <div id="v-form">
     <h2 id="f-h">Sign up your clubs</h2>
-    <label for="club">Club ID <small>(the number at the end of your club page's address)</small></label><input id="club" inputmode="numeric" placeholder="like 465942">
-    <label for="em">Email <small>(we send a code; never shown)</small></label><input id="em" type="email" autocomplete="email" placeholder="you@example.com">
+    <div id="find"><label for="club" id="club-l">Your club's name</label><div class="fb"><input id="club" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hits" placeholder="Start typing, like Terrapin"><div id="hits" role="listbox" hidden></div></div><div id="picked"></div></div>
+    <label for="em">Email <small>(we send a code to it, and never show it)</small></label><input id="em" type="email" autocomplete="email" placeholder="you@example.com">
+    <div id="tail"><label for="dc">Discord name <small>(optional, so we can reach you about a prize)</small></label><input id="dc" maxlength="40" autocomplete="off">
+    <p class="muted" style="margin:10px 0 0">By putting a club in you're saying it's yours, and that it's OK for us to copy its lineup and skills and simulate its games on SBSN.</p></div>
     <button class="go" id="b-send">Email me a code</button>
-    <p class="muted" style="margin:10px 0 0">This uses SB Alerts, our free alerts sign-in. If you're new, it also turns on tournament match emails for that club, which you can <a href="../alerts/">turn off any time</a>. Already use it? Leave the club ID empty.</p>
+    <p class="muted" style="margin:10px 0 0">No account needed, and nobody has to be in the SBTC or have the Club Kit. Been here before? Your email is enough.</p>
   </div>
   <div id="v-code" hidden>
     <h2>Check your email</h2>
@@ -143,8 +148,8 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
     <h2 id="p-h">Your clubs</h2>
     <p id="p-t" style="margin:0 0 6px"></p>
     <div id="clubs"></div>
-    <label for="dc">Discord name <small>(optional, so we can reach you about a prize)</small></label><input id="dc" maxlength="40" autocomplete="off">
-    <p class="muted" style="margin:10px 0 0">By putting a club in you're saying it's yours, and that it's OK for us to copy its lineup and skills and simulate its games on SBSN. Club missing? Add it to your list in <a href="../alerts/">SB Alerts</a>.</p>
+    <div id="find2"></div>
+    <div id="tail2"></div>
   </div>
   <div id="v-shut" hidden><h2>Sign-ups are closed</h2><p style="margin:0">Lineups are locked. Come watch on <a href="https://www.twitch.tv/SmallBallSportsNetwork">SBSN</a>.</p></div>
   <p class="err" id="err" role="alert"></p>
@@ -160,6 +165,18 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 <p class="muted" style="margin:6px 0 0">16 real SmallBall tickets every weekend, sent to your club after the show. Free to enter, with as many clubs as you like.</p></div>
 </div>
 
+<section class="card draw"><h2>On the drawing board</h2>
+<p>We're testing some wild ideas for a future Sim Cup. Nothing here is promised, and this weekend's brackets are regular SmallBall.</p>
+<div class="idea top"><b>Team Small vs. Team Ball</b>An all-star game: two teams built from players on different clubs, all on one field.</div>
+<div class="ideas">
+<div class="idea"><b>Pick your reliever</b>Choose a fresh arm to pitch the last three innings.</div>
+<div class="idea"><b>The closer plan</b>One reliever if you're ahead, another if you're behind.</div>
+<div class="idea"><b>Off the bench</b>Save a pinch hitter for a big spot, or a pinch runner for the 9th.</div>
+<div class="idea"><b>Owners' draft</b>Two owners pick teams live on SBSN, then we play the game.</div>
+<div class="idea"><b>Stars vs. the champ</b>The Elite winner takes on the all-stars.</div>
+</div>
+<p style="margin:16px 0 0"><b>What would you add?</b> <a href="../feedback/?ty=idea&amp;from=https%3A%2F%2Fsmallball.club%2Fsimcup%2F">Send us your Sim Cup idea</a>. The wilder, the better.</p></section>
+
 <section id="field"><div class="wallh"><h2 id="w-h">Who's in</h2><b id="w-n"></b></div><div id="list"><p class="muted">Loading…</p></div></section>
 
 <section class="links">
@@ -170,7 +187,7 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 
 <section class="low"><div><h2>The details</h2>
 <ol class="steps">
-<li><b>Sign up.</b> Any and all teams welcome. Each bracket takes <span id="s-cap">32</span>+ clubs. If more sign up, the last ones in start in the <b>Play-In</b>: one game on Friday, win and you're in the bracket, lose and you're out. So sign up early. <b>Your club stays in every weekend</b> until you take it out.</li>
+<li><b>Sign up.</b> Any and all teams welcome. Each bracket takes <span id="s-cap">32</span>+ clubs. If more sign up, the last ones in start in the <b>Play-In</b>: one game on Friday, win and you're in the bracket, lose and you're out. So sign up early. All you need is an email: you don't have to be in the SBTC, use SB Alerts or have the Club Kit. <b>Your club stays in every weekend</b> until you take it out.</li>
 <li><b>Get your lineup ready.</b> When sign-ups close<span id="s-close"></span>, we copy your club's lineup, positions, batting order, skills and mood from its latest Good Match game, and they stay that way all weekend. Energy isn't copied: every club starts fully rested. <b>Trained or changed your lineup since that game?</b> Play another Good Match game and we'll use that one. Finish it a few hours before sign-ups close, so it reaches us in time. Your club needs at least one Good Match game since December 15, or we can't build its team.</li>
 <li><b>Get your bracket.</b> Your star rating when sign-ups close decides it, the same number the Club Kit shows (SmallBall's own 8★ is 8.0 to 8.9): under 5★, 5 to 7.9★, or 8 to 10★. <b>Elite</b> is for clubs at 8★ and up, one per owner. Your first one goes in by itself, and you can switch to another of your clubs any time before sign-ups close. The rest play in 8 to 10★. It's double elimination: lose once and you drop to the losers bracket, lose twice and you're out. If you have more than one club in, we keep them apart as long as we can.</li>
 <li><b>Sit back and watch.</b> Nobody has to press Play, and you don't have to be there to win.</li>
@@ -199,7 +216,7 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 </main>
 <script>
 (function () {
-  var BK = [[4, 'Elite'], [3, '8 to 10★'], [2, '5 to 7.9★'], [1, 'Under 5★']], BOT = 'https://smallball-bot.bamafan425.workers.dev', ME = null, S = null, C = [], pend = '', want = '', LG = {}, seen = 0;
+  var BK = [[4, 'Elite'], [3, '8 to 10★'], [2, '5 to 7.9★'], [1, 'Under 5★']], BOT = 'https://smallball-bot.bamafan425.workers.dev', ME = null, S = null, C = [], pend = '', want = [], PICK = [], ALL = null, HIT = -1, LG = {}, seen = 0;
   function $(i) { return document.getElementById(i); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function when(ms) {
@@ -212,7 +229,49 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
     if (N.length < 2) return when(S.at); var et = h('America/New_York'), my = h(undefined);
     return d(N[0]) + ' to ' + d(N[N.length - 1]) + ', ' + et + ' ET each night' + (my === et ? '' : ' (' + my + ' your time)');
   }
-  function show(v) { ['v-form', 'v-code', 'v-pick', 'v-shut'].forEach(function (x) { $(x).hidden = x !== v; }); }
+  function show(v) {
+    ['v-form', 'v-code', 'v-pick', 'v-shut'].forEach(function (x) { $(x).hidden = x !== v; });
+    var f = $('find'); if (v === 'v-pick') { $('find2').appendChild(f); $('tail2').appendChild($('tail')); f.hidden = $('tail').hidden = !up().open; $('club-l').textContent = C.length ? 'Add another club' : 'Your club\'s name'; } else if (v === 'v-form') { $('v-form').insertBefore(f, document.querySelector('label[for=em]')); $('v-form').insertBefore($('tail'), $('b-send')); f.hidden = $('tail').hidden = false; $('club-l').textContent = 'Your club\'s name'; }
+    picked();
+  }
+  // find a club by name: every club that has played lately (the Active Owners list). A number or a pasted address works for any club
+  function load() { return ALL ? Promise.resolve() : fetch('../owners/owners.json').then(function (r) { return r.json(); }).then(function (d) { ALL = []; d.owners.forEach(function (w) { (w.teams || []).forEach(function (t) { ALL.push({ id: String(t.id), n: t.n || 'Club ' + t.id, k: w.k, o: w.n || '', la: t.la || 0, q: plain(t.n) }); }); }); ALL.sort(function (a, b) { return b.la - a.la; }); }).catch(function () { }); }
+  function plain(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f'’]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
+  function find(v) {
+    var q = plain(v), id = /team\/|^\s*#?\d+\s*$/.test(v) ? cid(v) : '', w = q.split(' '), L;
+    if (id) { L = (ALL || []).filter(function (c) { return c.id === id; }); return L.length ? L : [{ id: id, n: 'Club #' + id, o: '' }]; }
+    if (q.length < 2) return [];
+    L = (ALL || []).filter(function (c) { return w.every(function (x) { return (' ' + c.q).indexOf(' ' + x) >= 0; }); });
+    if (!L.length) L = (ALL || []).filter(function (c) { return c.q.replace(/ /g, '').indexOf(q.replace(/ /g, '')) >= 0; });
+    return L.slice(0, 8);
+  }
+  function hits() {
+    var v = $('club').value, L = find(v), h = $('hits'); HIT = -1;
+    h.innerHTML = L.map(function (c) { return '<button type="button" role="option" data-p="' + esc(c.id) + '">' + esc(c.n) + '<small>' + (c.q == null ? 'Use this club' : '#' + esc(c.id) + (c.o ? ' · ' + esc(c.o) : '')) + '</small></button>'; }).join('') || (plain(v).length > 1 && ALL ? '<p>No club by that name has played lately. Paste your club page\'s address instead, or type its number.</p>' : '');
+    h.hidden = !h.innerHTML; $('club').setAttribute('aria-expanded', String(!h.hidden));
+  }
+  function has(id) { return PICK.some(function (x) { return x.id === id; }) || (S && (S.mine || []).indexOf(id) >= 0); }
+  // the clubs you've picked, and the rest of the same owner's clubs, one tap each
+  function picked() {
+    var on = !$('v-pick').hidden, K = {}, more = []; PICK.concat(on ? (S.mine || []).map(function (id) { return { id: id }; }) : []).forEach(function (p) { var c = (ALL || []).filter(function (x) { return x.id === p.id; })[0]; if (c) K[c.k] = 1; });
+    if (ALL) more = ALL.filter(function (c) { return K[c.k] && !has(c.id) && !(S && up().in.some(function (x) { return x.id === c.id; })) && !(on && C.some(function (x) { return x.id === c.id; })); }).slice(0, 6);   // the next one shows as you add them
+    $('picked').innerHTML = (PICK.length && !on ? '<div class="chips">' + PICK.map(function (c) { return '<button type="button" data-rm="' + esc(c.id) + '" aria-label="Remove ' + esc(c.n) + '">' + esc(c.n) + ' ✕</button>'; }).join('') + '</div>' : '') +
+      (more.length ? '<div class="also"><small>Same owner. Add these too?</small><div class="chips">' + more.map(function (c) { return '<button type="button" data-p="' + esc(c.id) + '">+ ' + esc(c.n) + '</button>'; }).join('') + '</div></div>' : '');
+  }
+  function pick(id) {
+    var c = (ALL || []).filter(function (x) { return x.id === id; })[0] || { id: id, n: 'Club #' + id }; $('club').value = ''; hits(); $('err').textContent = ''; if (has(id)) return;
+    if (!$('v-pick').hidden) return join([c]); PICK.push(c); picked();
+  }
+  function join(L) {
+    try { localStorage.setItem('sbx-sim-dc', $('dc').value.trim()); } catch (x) { }
+    [].forEach.call($('v-pick').querySelectorAll('button'), function (x) { x.disabled = true; }); $('p-t').textContent = 'Putting in ' + (L.length === 1 ? L[0].n : L.length + ' clubs') + '…';
+    return post('/simcup', { do: 'join', clubs: L.map(function (c) { return c.id; }), email: ME.e, k: ME.k, dc: $('dc').value }).then(function (o) {
+      if (o) { S = o; want = L.map(function (c) { return c.id; }); L.forEach(function (c) { if (!C.some(function (x) { return x.id === c.id; }) && (S.mine || []).indexOf(c.id) >= 0) C.push(c); }); draw(); if (o.no) $('err').textContent = o.no.map(function (x) { var c = L.filter(function (y) { return y.id === x.id; })[0]; return (c ? c.n : 'Club #' + x.id) + ': ' + x.error; }).join(' '); }
+      if (ME) { names(); mineView(); }
+    });
+  }
+  // every club of yours that's in belongs on your list, also one that isn't on your SB Alerts list; names as signed up
+  function names() { up().in.forEach(function (x) { if ((S.mine || []).indexOf(x.id) < 0) return; var c = C.filter(function (y) { return y.id === x.id; })[0]; if (c) c.n = x.n; else C.push({ id: x.id, n: x.n }); }); }
   function post(path, body, btn, said) {
     var was = btn && btn.textContent; $('err').textContent = ''; if (btn) { btn.disabled = true; btn.textContent = said || 'One moment…'; }
     return fetch(BOT + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return { error: 'Couldn\'t reach the sign-up desk. Try again in a minute.' }; })
@@ -260,10 +319,10 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
   }
   function mineView() {
     var M = S.mine || [], U = up(), later = S.next ? ' for ' + new Date(U.at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'America/New_York' }) : ''; if (!U.open && !M.length) return show('v-shut'); $('f-h').textContent = 'Sign up your clubs' + later;
-    if (!ME || !C.length) return show('v-form');
+    if (!ME) return show('v-form');
     show('v-pick'); $('p-h').textContent = M.length ? (M.length === 1 ? 'You\'re in!' : 'You\'re in with ' + M.length + ' clubs!') : 'Your clubs';
-    $('p-t').textContent = (S.next ? 'This weekend is locked. These are' + later + '. ' : '') + (!U.open ? 'Sign-ups are closed.' : !M.length ? 'Put in as many as you like.' : 'See you on SBSN, ' + when(U.at) + '. You stay in every weekend until you take a club out.');
-    $('clubs').innerHTML = C.slice().sort(function (a, b) { return (b.id === want) - (a.id === want); }).map(function (c) {
+    $('p-t').textContent = (S.next ? 'This weekend is locked. These are' + later + '. ' : '') + (!U.open ? 'Sign-ups are closed.' : !M.length ? 'You\'re signed in. Put in as many as you like.' : 'See you on SBSN, ' + when(U.at) + '. You stay in every weekend until you take a club out.');
+    $('clubs').innerHTML = C.slice().sort(function (a, b) { return (want.indexOf(b.id) >= 0) - (want.indexOf(a.id) >= 0); }).map(function (c) {
       var n = spot(c.id), on = M.indexOf(c.id) >= 0;
       return '<div class="mine"><span>' + esc(c.n) + '<small>#' + esc(c.id) + (on ? ' · <b class="ok">' + n + '</b>' : '') + '</small>' + elite(c.id) + '</span>' + (!U.open ? '' : on ? '<button type="button" class="one-alt" data-out="' + esc(c.id) + '" aria-label="Take out ' + esc(c.n) + '">Take out</button>' : '<button type="button" class="one-main" data-in="' + esc(c.id) + '" aria-label="Put in ' + esc(c.n) + '">Put in</button>') + '</div>';
     }).join('');
@@ -274,20 +333,29 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
     return '<button type="button" class="el" data-el="' + (x.bk === 4 ? 0 : 1) + '" data-id="' + esc(id) + '">' + (x.bk === 4 ? 'Play in 8 to 10★ instead' : 'Send to Elite') + '</button>';
   }
   function who() { $('who').hidden = !ME; if (ME) { $('who').innerHTML = 'Signed in as ' + esc(ME.e) + '. <a href="#" id="b-off">Not you?</a>'; $('b-off').onclick = function (e) { e.preventDefault(); out(); }; } }
-  function out() { ME = null; C = []; if (S) S.mine = []; try { localStorage.removeItem('sbx-alerts-me'); } catch (x) { } who(); if (S) { draw(); mineView(); } else show('v-form'); }
-  function mine() { return post('/simcup', { do: 'me', email: ME.e, k: ME.k }).then(function (o) { who(); if (!o) return; S = o; C = o.clubs || []; draw(); mineView(); }); }
+  function out() { ME = null; C = []; if (S) S.mine = []; PICK = []; want = []; try { localStorage.removeItem('sbx-alerts-me'); localStorage.removeItem('sbx-sim-me'); } catch (x) { } who(); if (S) { draw(); mineView(); } else show('v-form'); }
+  function mine() { return post('/simcup', { do: 'me', email: ME.e, k: ME.k }).then(function (o) { who(); if (!o) { if (ME) { show('v-pick'); } return; } S = o; C = o.clubs || []; names(); draw(); mineView(); }); }
   $('b-send').onclick = function () {
-    var e = $('em').value.trim().toLowerCase(); want = cid($('club').value);
+    var e = $('em').value.trim().toLowerCase(), v = $('club').value, L = find(v), n; if (v.trim() && L.length === 1) pick(L[0].id); else if (v.trim()) { hits(); $('err').textContent = L.length ? 'Tap your club in the list first.' : 'We couldn\'t find that club. Paste its page address, or type its number.'; return; }
     if (!/^\S+@\S+\.\S+$/.test(e)) { $('err').textContent = 'Type your email address.'; $('em').focus(); return; }
-    post('/league/web', { city: 'alerts:', do: want ? 'start' : 'login', email: e, club: want }, this, 'Sending…').then(function (o) { if (!o) return; pend = e; $('to').textContent = e; $('code').value = ''; show('v-code'); $('code').focus(); });
+    post('/league/web', { city: 'alerts:', do: 'simlogin', email: e }, this, 'Sending…').then(function (o) { if (!o) return; pend = e; $('to').textContent = e; $('code').value = ''; show('v-code'); $('code').focus(); });
   };
   $('b-back').onclick = function () { $('err').textContent = ''; show('v-form'); };
   $('b-code').onclick = function () {
     post('/league/web', { city: 'alerts:', do: 'verify', email: pend, code: $('code').value.trim() }, this, 'Checking…').then(function (o) {
-      if (!o || !o.k) return; ME = { e: o.email, k: o.k }; try { localStorage.setItem('sbx-alerts-me', JSON.stringify(ME)); } catch (x) { } return mine();
+      if (!o || !o.k) return; ME = { e: o.email, k: o.k }; try { localStorage.setItem(o.clubs ? 'sbx-alerts-me' : 'sbx-sim-me', JSON.stringify(ME)); } catch (x) { }   // someone new to us has no SB Alerts, so that sign-in stays this page's own
+      return mine().then(function () { var L = PICK; PICK = []; L = L.filter(function (c) { return (S.mine || []).indexOf(c.id) < 0; }); if (ME && L.length && up().open) return join(L); });
     });
   };
   $('code').onkeydown = function (e) { if (e.key === 'Enter') $('b-code').click(); };
+  $('club').onfocus = function () { load().then(function () { if ($('club').value) hits(); }); }; $('club').oninput = function () { hits(); if (!ALL) load().then(hits); };
+  $('club').onkeydown = function (e) {
+    var B = $('hits').querySelectorAll('button'); if (e.key === 'Escape') { $('hits').hidden = true; return; } if (!B.length || $('hits').hidden) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); HIT = (HIT + (e.key === 'ArrowDown' ? 1 : B.length + (HIT < 0 ? 0 : -1))) % B.length; [].forEach.call(B, function (x, i) { x.classList.toggle('on', i === HIT); }); B[HIT].scrollIntoView({ block: 'nearest' }); }
+    else if (e.key === 'Enter' && (HIT >= 0 || B.length === 1)) { e.preventDefault(); pick(B[Math.max(0, HIT)].getAttribute('data-p')); }
+  };
+  $('find').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; if (b.getAttribute('data-p')) pick(b.getAttribute('data-p')); else { PICK = PICK.filter(function (c) { return c.id !== b.getAttribute('data-rm'); }); picked(); } };
+  document.addEventListener('click', function (e) { if (!e.target.closest('.fb')) $('hits').hidden = true; });
   $('clubs').onclick = function (e) {
     var b = e.target.closest('button'); if (!b) return; var add = b.getAttribute('data-in'), id = add || b.getAttribute('data-out') || b.getAttribute('data-id'), el = b.getAttribute('data-el');
     [].forEach.call($('clubs').querySelectorAll('button'), function (x) { x.disabled = true; });
@@ -297,7 +365,8 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
   var V = $('clip'), PP = $('b-pp'), pp = function () { PP.textContent = V.paused ? '▶' : '❚❚'; PP.setAttribute('aria-label', V.paused ? 'Play the video' : 'Pause the video'); };
   V.onplay = V.onpause = pp; PP.onclick = function () { if (V.paused) V.play(); else V.pause(); }; if (matchMedia('(prefers-reduced-motion:reduce)').matches) { V.autoplay = false; V.pause(); } pp();
   fetch(BOT + '/logos/index.json').then(function (r) { return r.json(); }).then(function (d) { LG = d || {}; if (S) draw(); }).catch(function () { });
-  try { ME = JSON.parse(localStorage.getItem('sbx-alerts-me') || 'null'); if (!ME || !ME.e || !ME.k) ME = null; } catch (x) { }
+  try { $('dc').value = localStorage.getItem('sbx-sim-dc') || ''; } catch (x) { }
+  try { ME = JSON.parse(localStorage.getItem('sbx-alerts-me') || localStorage.getItem('sbx-sim-me') || 'null'); if (!ME || !ME.e || !ME.k) ME = null; } catch (x) { }
   fetch(BOT + '/simcup', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (o) { if (!o.ok) throw 0; if (!S) { S = o; draw(); if (!ME) mineView(); } })
     .catch(function () { if (!S) $('list').innerHTML = '<p class="muted">The list didn\'t load. Refresh in a minute.</p>'; });
   if (ME) mine();
