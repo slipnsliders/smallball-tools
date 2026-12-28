@@ -416,17 +416,17 @@ function frontDoor() {
   if (!FD_IDLE || !live) { if (FD_IDLE && peek) peek.open = true; return; }
   const pv = $("#pv"); if (pv) pv.style.display = "none"; if (peek) peek.open = false;
   const spot = $("#spot"), pkT = (cls, ic, top, sub, tag, i, art) => `<span class="sbx-fd-pk ${cls}" data-art="${art || "holiday"}" style="--d:${(i * 0.35).toFixed(2)}s;--pa:url(${PACK_IMG((art || "holiday") + "-sealed")})"><span><i>${ic}</i><b>${esc(top)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span>${tag ? `<em>${esc(tag)}</em>` : ""}</span>`;
-  if (ME && !MINE && !signMsg) { $("#msg").textContent = "🎁 Getting your packs…"; $("#sub2").textContent = ""; spot.innerHTML = `<div class="sbx-fd"><div class="sbx-fd-row sbx-fd-fan">${[0, 1, 2].map((i) => pkT(weekly ? "sbx-fd-l" : "sbx-fd-x", weekly ? "🗓" : "🎁", weekly ? "Weekly pack" : "Christmas pack", "", "", i)).join("")}</div></div>`; return; }
+  if (ME && !MINE && !signMsg) { $("#msg").textContent = "🎁 Getting your packs…"; $("#sub2").textContent = ""; spot.innerHTML = `<div class="sbx-fd"><div class="sbx-fd-row sbx-fd-fan">${[0, 1, 2].map((i) => pkT(weekly ? "sbx-fd-l" : "sbx-fd-x", weekly ? "🗓" : "🎁", weekly ? "Weekly pack" : "Christmas", "", "", i, weekly && "everyday")).join("")}</div></div>`; return; }
   if ((!ME || !MINE) && weekly) {
     $("#msg").textContent = "🃏 A free pack every day"; $("#sub2").textContent = "";
-    spot.innerHTML = `<div class="sbx-fd"><div class="sbx-fd-row sbx-fd-fan">${pkT("sbx-fd-l", "🃏", "Daily pack", "6 cards", "", 0)}${pkT("sbx-fd-g", "🗓", "Weekly pack", "8 cards", "", 1)}${pkT("sbx-fd-h", "⚾", "Play pack", "4 cards", "", 2)}</div>
+    spot.innerHTML = `<div class="sbx-fd"><div class="sbx-fd-row sbx-fd-fan">${pkT("sbx-fd-l", "🃏", "Daily pack", "6 cards", "", 0, "everyday")}${pkT("sbx-fd-g", "🗓", "Weekly pack", "8 cards", "", 1, "everyday")}${pkT("sbx-fd-h", "⚾", "Play pack", "4 cards", "", 2, "gold")}</div>
       <div class="sbx-fd-line">Every SmallBall owner gets a <b>free pack every day</b>: 4 of your own men from different teams and 2 surprises. There's a bigger one every week, too.</div>
       <div class="sbx-fd-sign" id="sbxFdSign">${signInHtml(pendMail ? "Check your email for the code" : "Sign in and rip today's pack")}</div></div>`;
     wireSignIn($("#sbxFdSign"), drawMine); return;
   }
   if (!ME || !MINE) {
     $("#msg").textContent = "🎁 Your free packs are waiting"; $("#sub2").textContent = "";
-    spot.innerHTML = `<div class="sbx-fd"><div class="sbx-fd-row sbx-fd-fan">${[1, 2, 3, 4, 5].map((n, i) => pkT("sbx-fd-x", "🎁", "Christmas pack", "No. " + n, "", i)).join("")}${pkT("sbx-fd-l", "🏆", "Legends pack", "", "", 5)}</div>
+    spot.innerHTML = `<div class="sbx-fd"><div class="sbx-fd-row sbx-fd-fan">${[1, 2, 3, 4, 5].map((n, i) => pkT("sbx-fd-x", "🎁", "Christmas", "No. " + n, "", i)).join("")}${pkT("sbx-fd-l", "🏆", "Legends", "", "", 5, "legends")}</div>
       <div class="sbx-fd-line">Haven't ripped yet? Every SmallBall owner still has <b>5 free Christmas packs</b> and a <b>Legends pack</b>, through New Year's Day, plus a new <b>daily pack</b> every day. Real tickets, 1 of 1s and Hot Dogs are inside.</div>
       <div class="sbx-fd-sign" id="sbxFdSign">${signInHtml(pendMail ? "Check your email for the code" : "Sign in and rip your 5 free packs")}</div></div>`;
     wireSignIn($("#sbxFdSign"), drawMine); return;
@@ -445,7 +445,7 @@ function frontDoor() {
     spot.querySelectorAll("[data-fd]").forEach((t) => t.onclick = () => tiles[+t.dataset.fd][0].click());
   } else {
     $("#msg").textContent = nx.off ? nx.t : nx.end ? "🎉 You've ripped every Christmas pack!" : "🎁 Nothing to rip right now"; $("#sub2").textContent = weekly && MINE.wk && MINE.wk.got ? "Your next weekly pack opens " + wkDay(MINE.wk.next) + "." : weekly && !(MINE.clubs || []).length ? "Add your clubs in the SB Alerts app to get their packs." : nx.off ? "Your next pack shows up right here." : "";
-    spot.innerHTML = `<div class="sbx-fd"><div class="sbx-fd-row sbx-fd-fan">${[0, 1, 2].map((i) => pkT(weekly ? "sbx-fd-l" : "sbx-fd-x", weekly ? "🗓" : "🎁", nx.off ? "Coming up" : "All opened", "", "", i)).join("")}</div>
+    spot.innerHTML = `<div class="sbx-fd"><div class="sbx-fd-row sbx-fd-fan">${[0, 1, 2].map((i) => pkT(weekly ? "sbx-fd-l" : "sbx-fd-x", weekly ? "🗓" : "🎁", nx.off ? "Coming up" : "All opened", "", "", i, weekly && "everyday")).join("")}</div>
       <div class="sbx-fd-more">${nx.also ? `<button class="btn" type="button" id="sbxFdAlso">${esc(nx.also[0])}</button>` : ""}${nx.href ? `<a class="btn" href="${nx.href}" target="_top">${esc(nx.t)}</a>` : ""}<button class="btn alt" type="button" id="sbxFdBook">📒 My binder</button><a class="btn alt" href="../trade/">🔁 Trade cards</a></div></div>`;
     const al = $("#sbxFdAlso"); if (al) al.onclick = nx.also[1];
   }
