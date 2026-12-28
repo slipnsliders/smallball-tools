@@ -2,19 +2,22 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.444.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.444.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.444.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.444.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.445.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.445.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.445.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.445.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.67 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.68 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.90 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 28, 2026 (Club Kit 1.445.0: the Weekend Sim Cup)
+- 🏆 **Tournaments are back. They just look different** (Club Kit 1.445.0): the kit tells you once, in a big window, about the Weekend Sim Cup: free, any club, no time commitment. Sign up at [smallball.club/simcup](https://smallball.club/simcup/) by Friday, January 1, 6 PM ET. It stays away in Grumpy Mode and stops when sign-ups close.
 
 ## December 28, 2026 (Club Kit 1.444.0: one layout everywhere)
 - 🏠 **One layout everywhere** (Club Kit 1.444.0): team pages, Help, Shop and Home Plate News (computers) and Games (every device) match Home Plate and Leagues, in the 2005 look and in Modern. On for everyone.
