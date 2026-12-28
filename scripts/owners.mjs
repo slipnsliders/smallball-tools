@@ -345,40 +345,34 @@ function build(ex, GW, now, KIT) {
     active: haveGames ? "started" : "played", leagues: Object.fromEntries(leagues.map((l) => [l.league_id, l.name])), health, owners };
 }
 
-// ---------- 💤 ProLeague clubs that look inactive (docs/owners/pl-idle.json, for the Club Kit's ProLeague tables) ----------
-// A guess: a club looks inactive when its owner hasn't STARTED a game, with any of their clubs, in the last 7 days. ProLeague games
-// count for both clubs, but only the visitors' owner has to be there, so a club's own record can't tell us. The Real Stats day files
-// carry the window across a season change. Counts only: which clubs is never written down.
-export const IDLE_DAYS = 7;
-export function plIdle(T, st, games, now) {   // T = awake clubs by ID, st = standings.json, games = [away club, unix seconds]
-  const from = now / 1000 - IDLE_DAYS * 86400, clubs = new Set(), owners = new Set(), lg = {};
-  const own = (id) => { const o = String((T[id] || {}).owner_id || ""); return o === "0" ? "" : o; };
-  for (const [a, at] of games) if (a && at >= from) { clubs.add(+a); const o = own(a); if (o) owners.add(o); }
+// ---------- ▶ ProLeague games started, per club and league (docs/owners/pl-starts.json, for the Club Kit's ProLeague tables) ----------
+// The visiting club starts every ProLeague game. Each club has 10 of its own to start, or one fewer than the clubs in a small league:
+// that adds up to exactly SmallBall's own fixtures count in Seasons 485 (5,500) and 486 (6,572). If it ever stops adding up, nothing is saved.
+export const plPer = (n) => Math.min(10, Math.max(0, n - 1));
+export function plStarts(st, games) {   // st = standings.json, games = Map of game ID -> away club (ProLeague games only)
+  const n = {}, lg = {}, c = {}; for (const a of games.values()) n[a] = (n[a] || 0) + 1;
   for (const [k, L] of Object.entries(st || {})) {
     const rows = (L && L.rows) || []; if (!(+k > 0) || !rows.length) continue;
-    lg[k] = [rows.length, rows.filter((r) => !clubs.has(+r.team_id) && !owners.has(own(r.team_id))).length];
+    for (const r of rows) c[r.team_id] = n[r.team_id] || 0;
+    lg[k] = [rows.length, plPer(rows.length), rows.reduce((s, r) => s + c[r.team_id], 0), rows.filter((r) => !c[r.team_id]).length];   // clubs, games each has to start, started, clubs with none
   }
-  return lg;
+  return { lg, c };
 }
-function dayGames(now) {   // who started what lately, from docs/realstats/<season>/days/. No exhibitions, same as SmallBall's own game list above
-  const out = []; let first = "9";
-  for (const s of (readJ("realstats/index.json") || {}).seasons || []) for (const d of s.days || []) {
-    if (d < first) first = d;
-    if (Date.parse(d) < now - (IDLE_DAYS + 2) * DAY) continue;
-    for (const g of (readJ(`realstats/${s.n}/days/${d}.json`) || {}).games || []) if (g.a && g.a.t && g.k !== "exhibition") out.push([g.a.t, ms(g.at) / 1000]);
-  }
-  return Date.parse(first) < now - IDLE_DAYS * DAY ? out : null;   // null = the files don't reach back a whole week
-}
-function savePlIdle(T, GW, now) {
-  const G = dayGames(now), st = (seasonsOnDisk().pop() || {}).st;
-  if (!G || !G.length || !st || Object.keys(T).length < 300) { console.log("owners: ProLeague inactive count skipped"); return; }
-  const lg = plIdle(T, st, G.concat(Object.values((GW && GW.g) || {}).map((g) => [g[1], g[3]])), now);
-  const old = readJ("owners/pl-idle.json");   // saved only when a count moved, or twice a day so the kit knows it's fresh
-  if (old && JSON.stringify(old.lg) === JSON.stringify(lg) && now - ms(old.at) < DAY / 2) return;
-  fs.writeFileSync(path.join(DOCS, "owners/pl-idle.json"), JSON.stringify({ v: 1, at: new Date(now).toISOString(), days: IDLE_DAYS, lg }));
+function savePlStarts(GW, now) {
+  const cur = seasonsOnDisk().pop(), S = cur && cur.season.season, games = new Map(); if (!S) return;
+  for (const [id, g] of Object.entries((GW && +GW.sid === +S.season_id && GW.g) || {})) if (g[2] === "pro") games.set(+id, g[1]);
+  const R = ((readJ("realstats/index.json") || {}).seasons || []).find((x) => +x.id === +S.season_id);
+  for (const d of (R && R.days) || []) for (const g of (readJ(`realstats/${R.n}/days/${d}.json`) || {}).games || []) if (g.k === "pro" && g.a) games.set(+g.id, g.a.t);
+  const { lg, c } = plStarts(cur.st, games), L = Object.values(lg), sum = (f) => L.reduce((s, x) => s + f(x), 0), due = sum((x) => x[0] * x[1]);
+  const why = !L.length ? "no tables" : S.fixtures && Math.abs(due - S.fixtures) > S.fixtures * 0.02 ? `SmallBall has ${S.fixtures} fixtures, we worked out ${due}` : S.pro_games && sum((x) => x[2]) < S.pro_games * 0.9 ? `only ${sum((x) => x[2])} of ${S.pro_games} games read` : "";
+  if (why) { console.log("owners: ProLeague games started skipped: " + why); return; }
+  const old = readJ("owners/pl-starts.json");   // saved only when a count moved, or twice a day so the kit knows it's fresh
+  if (old && old.closes === S.closes_at && JSON.stringify([old.lg, old.c]) === JSON.stringify([lg, c]) && now - ms(old.at) < DAY / 2) return;
+  fs.writeFileSync(path.join(DOCS, "owners/pl-starts.json"), JSON.stringify({ v: 1, at: new Date(now).toISOString(), closes: S.closes_at, lg, c }));
 }
 
 async function main() {
+  if (process.argv.includes("--pl-only")) return savePlStarts(null, Date.now());   // only the ProLeague games started, from the repo's own files
   const now = Date.now();
   const seasons = seasonsOnDisk(); if (!seasons.length) throw new Error("No season snapshots in " + DOCS + "/seasons");
   const sid = seasons[seasons.length - 1].season.season.season_id;
@@ -397,7 +391,7 @@ async function main() {
   } catch (e) { console.log("owners: Club Kit signals skipped: " + e.message); }
   try { const g = await botJSON("/owners/goals"); if (g && g.cfg && g.cfg.phases) GOALS = g.cfg; } catch (_) {}
   const out = build(ex, GW, now, KIT);
-  try { savePlIdle(ex.teams, GW, now); } catch (e) { console.log("owners: ProLeague inactive count skipped: " + e.message); }
+  try { savePlStarts(GW, now); } catch (e) { console.log("owners: ProLeague games started skipped: " + e.message); }
   if (DIAG) {   // field names and counts only, for checking the robot (no names)
     const rows = Object.values(ex.teams), cnt = (f) => rows.reduce((m, r) => { const v = f(r); m[v] = (m[v] || 0) + 1; return m; }, {});
     console.log("diag explorer keys:", JSON.stringify(ex.first && ex.first.keys), "row keys:", JSON.stringify(ex.first && ex.first.row && Object.keys(ex.first.row)));
