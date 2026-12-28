@@ -31,6 +31,13 @@ function kitPal(pal, hat, uni, skin) {   // SmallBall's own recolor
     return [...rgb(h, s, lift(ss, .4, 1.3)), a];
   });
 }
+// our own men, drawn in the same color groups (soccer): paint a picture. Alpha 250 = leave that dot alone (boots, gloves)
+export function dye(im, hat, uni, skin) {
+  const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const x = c.getContext("2d"); x.drawImage(im, 0, 0); const p = x.getImageData(0, 0, c.width, c.height), d = p.data, seen = new Map();
+  for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 252) { const k = d[i] << 16 | d[i + 1] << 8 | d[i + 2]; let q = seen.get(k); if (!q) seen.set(k, q = kitPal([0, 0, 0, 0, [d[i], d[i + 1], d[i + 2], 255]].map((v) => v || [0, 0, 0, 0]), hat, uni, skin)[4]); d[i] = q[0]; d[i + 1] = q[1]; d[i + 2] = q[2]; } else if (d[i + 3]) d[i + 3] = 255;
+  x.putImageData(p, 0, 0); return c;
+}
+export const otherLook = () => (me.uni === 233 ? [240, 232, 2] : [241, 233, 2]);
 export function paint(hat, uni, skin, bare) {   // bare = without the shadow, for a man who leaves the ground
   const k = [hat, uni, skin, !!bare].join(); if (sprites.has(k)) return sprites.get(k);
   const c = document.createElement("canvas"); c.width = ART.w; c.height = ART.h; const x = c.getContext("2d"), im = x.createImageData(ART.w, ART.h), d = im.data, pal = kitPal(ART.pal, hat, uni, skin);
@@ -39,7 +46,7 @@ export function paint(hat, uni, skin, bare) {   // bare = without the shadow, fo
 }
 export const kit = (bare) => paint(me.hat, me.uni, me.skin, bare);
 // the keeper's colors: never the shirt you're wearing
-export const other = (bare) => (me.uni === 233 ? paint(240, 232, 2, bare) : paint(241, 233, 2, bare));
+export const other = (bare) => paint(...otherLook(), bare);
 // one man: k = which move, n = which picture, feet at (x, y), z = size, turn = tilt around his belt
 export function man(c, im, k, n, x, y, z, turn = 0) {
   const a = ART.at[k]; n = cl(Math.floor(n), 0, a.n - 1); c.save(); c.translate(x, y); if (turn) { c.translate(0, -18 * z); c.rotate(turn); c.translate(0, 18 * z); }
