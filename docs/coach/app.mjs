@@ -77,7 +77,7 @@ const wall = (d) => 2.72 + .6 * Math.sin(d * Math.PI / 90), mix = (a, b, u) => [
 const ORD = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth"], WHO = [3, 4, 6, 5, 9, 8, 7, 1];   // the drawn fielders' scorebook numbers
 const NAMES = { k: "Strikeout", dp: "Double play", go: "Out", lo: "Out", fo: "Out", bb: "Walk", s: "Single", d: "Double", t: "Triple", hr: "Homer" }, HIT = ["s", "d", "t"], REACH = ["bb", "s", "d", "t", "hr"];
 const COLS = { hit: { k: "#59637a", dp: "#7c1524", go: "#80502b", bb: "#2c8a4b", s: "#2c8a4b", d: "#1f78b8", t: "#7450c8", hr: "#a87000" }, pitch: { k: "#1f78b8", dp: "#7450c8", go: "#2a7f47", bb: "#80502b", s: "#a8501c", d: "#a83226", t: "#8b2340", hr: "#5f1030" } };
-let G = null, img = {}, ph = "", call = null, film = null, tau = 0, last = 0, win = [30, 100, 740, 500], w = 0, h = 0, dpr = 1, ms = 1, us, them;
+let G = null, heat = [], over = -1, img = {}, ph = "", call = null, film = null, tau = 0, last = 0, win = [30, 100, 740, 500], w = 0, h = 0, dpr = 1, ms = 1, us, them;
 const c = $("cv").getContext("2d"), YOU = () => G.T[0], FOE = () => G.T[1], bat = () => (G.half === "hit" ? YOU() : FOE()), glove = () => (G.half === "hit" ? FOE() : YOU()), M = () => bat().men[G.at], hitting = () => G.half === "hit";
 const setNow = () => (hitting() ? R.autoSet(M(), G.b, G.o) : call[2]), val = (x) => G.C.worth(G.at, G.b, G.o, G.r, x), now = () => G.C.value(G.at, G.b, G.o, G.r), pc = (v) => (v > .995 && v < 1 ? "99%" : Math.round(v * 100) + "%");
 const name = (x) => (x[0] === "walk" ? "Walk him" : (hitting() ? R.TYPES : R.PITCHES)[x[0]] + " " + R.where(G.half, x)), odds = (x) => G.C.odds(G.at, x, G.b, G.o), reach = (o) => o.slice(5).reduce((a, b) => a + b, 0), lower = (s) => s[0].toLowerCase() + s.slice(1);
@@ -106,7 +106,7 @@ function pick(x) {
   if (ph !== "ask") return; const h = hitting(); call = h || x[0] === "walk" || x[1] < 0 ? x : R.pitchCall(M(), x[0], x[1], x[2]);
   document.querySelectorAll("#ty button,#throws button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.t === call[0])); if (!h) $("set").value = call[2]; spots(); zone(); told();
   const set = call[1] >= 0;
-  $("acts").innerHTML = `<button class="go" id="roll" ${set ? "" : "disabled"}>${set ? "Roll the dice" : h ? "Tap a spot on the field" : "Tap a spot in the zone"}</button><div class="two"><button class="alt" id="ask">Ask ${h ? "Nico" : "Dottie"}</button>${h ? "" : '<button class="alt" id="bb">Walk him</button>'}</div>`;
+  $("acts").innerHTML = `<button class="go" id="roll" ${set ? "" : "disabled"}>${set ? "Roll the dice" : h ? "Tap a zone on the field" : "Tap a spot in the zone"}</button><div class="two"><button class="alt" id="ask">Ask ${h ? "Nico" : "Dottie"}</button>${h ? "" : '<button class="alt" id="bb">Walk him</button>'}</div>`;
   $("roll").onclick = roll; $("ask").onclick = () => { const b = best()[1]; pick(b); $("info").insertAdjacentHTML("beforeend", `<p style="margin-top:6px">${coach()}: “${why(b)}”</p>`); }; if (!h) $("bb").onclick = () => pick(["walk", 4, "std", 0]);
 }
 const best = () => G.C.best(G.at, G.b, G.o, G.r);
@@ -117,9 +117,28 @@ function why(x) {
   return `${R.PITCHES[t]}, ${q}. ${(G.b & 1) && G.o < 2 && low ? "We want the double play ball." : t === "curve" ? "He’ll swing right over it." : t === "change" ? "Get him out in front of it." : low ? "Let him beat it into the ground." : t === "fast" ? "He can’t catch up to that." : "Don’t give him anything to drive."}${s}`;
 }
 function spots() {
-  document.querySelectorAll(".spot").forEach((e) => e.remove()); if (ph !== "ask" || !hitting()) return; const L = call[0] === "bunt" ? R.BUNTS : R.SPOTS;
-  L.forEach((a, i) => { const x = [call[0], i], p = reach(odds(x)), e = document.createElement("button"), q = at(a, call[0] === "bunt" ? .78 : 2.13); e.className = "spot"; e.style.left = (q[0] - win[0]) / win[2] * 100 + "%"; e.style.top = (q[1] - win[1]) / win[3] * 100 + "%"; e.style.setProperty("--c", p >= 45 ? "#4fd07a" : p >= 31 ? "#f2b705" : "#ff8a6b"); e.setAttribute("aria-pressed", i === call[1]); e.setAttribute("aria-label", `${name(x)}, ${p} percent hit`); e.innerHTML = `<span>${p}%</span>`; e.onclick = () => pick(x); $("field").append(e); });
+  document.querySelectorAll(".spot").forEach((e) => e.remove()); heat = []; over = -1; $("field").classList.toggle("aim", ph === "ask" && hitting()); if (ph !== "ask" || !hitting()) return; const L = call[0] === "bunt" ? R.BUNTS : R.SPOTS;
+  L.forEach((a, i) => { const x = [call[0], i], p = reach(odds(x)), e = document.createElement("button"), q = at(a, call[0] === "bunt" ? (i === 1 ? 1.22 : .74) : 2.2); heat.push(p); e.className = "spot"; e.style.left = (q[0] - win[0]) / win[2] * 100 + "%"; e.style.top = (q[1] - win[1]) / win[3] * 100 + "%"; e.setAttribute("aria-pressed", i === call[1]); e.setAttribute("aria-label", `${name(x)}, ${p} percent hit`); e.innerHTML = `<span>${p}<small>%</small></span>`; e.onclick = () => pick(x); $("field").append(e); });
 }
+// The zones painted on the grass: one slice per spot, brightest where that kind of ball comes down
+const heatOf = (p) => (p >= 45 ? "64,224,112" : p >= 31 ? "255,200,30" : "255,84,56"), cuts = (L) => [90, ...L.slice(1).map((a, i) => (a + L[i]) / 2), 0];
+const LAND = { ground: [1.1, 2.3], line: [1.75, 2.4], fly: [2.15, 0], fence: [0, 0], bunt: [.35, 1] };
+function slice(a, b, r0, r1) { const q = w / win[2], n = 10, put = (d, r, first) => { const p = at(d, typeof r === "function" ? r(d) : r); c[first ? "moveTo" : "lineTo"]((p[0] - win[0]) * q, (p[1] - win[1]) * q); }; c.beginPath(); for (let i = 0; i <= n; i++) put(a + (b - a) * i / n, r0, !i); for (let i = n; i >= 0; i--) put(a + (b - a) * i / n, r1); c.closePath(); }
+function zones(t) {
+  const type = call[0], L = type === "bunt" ? R.BUNTS : R.SPOTS, C = cuts(L), far = type === "bunt" ? 1.38 : wall, [r0, r1] = LAND[type], from = type === "fence" ? (d) => wall(d) - .3 : r0, to = type === "fence" ? (d) => wall(d) + .3 : r1 || wall, one = call[1];
+  c.lineJoin = "round"; L.forEach((_, i) => {
+    const me = i === one, hot = me || (one < 0 && i === over), dim = one >= 0 && !me && i !== over, col = heatOf(heat[i]), a = C[i], b = C[i + 1];
+    c.fillStyle = `rgba(${col},${dim ? .08 : hot ? .26 : .15})`; slice(a, b, .12, far); c.fill(); c.fillStyle = `rgba(${col},${dim ? .2 : hot ? .5 : .36})`; slice(a, b, from, to); c.fill();
+    c.strokeStyle = "rgba(255,255,255,.5)"; c.lineWidth = 1; slice(a, b, .12, far); c.stroke();
+  });
+  if (one >= 0) { c.strokeStyle = "#fff"; c.lineWidth = calm ? 3 : 3 + Math.sin(t * 5) * .8; slice(C[one], C[one + 1], .12, type === "fence" ? to : far); c.stroke(); }
+}
+const spotAt = (e) => {   // which slice a tap or the mouse is in
+  const b = $("cv").getBoundingClientRect(), x = win[0] + (e.clientX - b.left) / b.width * win[2] - HOME[0], y = win[1] + (e.clientY - b.top) / b.height * win[3] - HOME[1], D = E1[0] * E3[1] - E3[0] * E1[1], u = (x * E3[1] - y * E3[0]) / D, v = (E1[0] * y - E1[1] * x) / D, d = Math.atan2(v, u) * 180 / Math.PI, r = Math.hypot(u, v);
+  if (r < .1 || d < -6 || d > 96) return -1; const C = cuts(call[0] === "bunt" ? R.BUNTS : R.SPOTS); return cl(C.findIndex((k, i) => i && d >= k) - 1, 0, C.length - 2);
+};
+$("cv").onclick = (e) => { if (ph !== "ask" || !hitting()) return; const i = spotAt(e); if (i >= 0) pick([call[0], i]); };
+$("field").onpointermove = (e) => { over = e.pointerType === "mouse" && ph === "ask" && hitting() ? spotAt(e) : -1; }; $("field").onpointerleave = () => { over = -1; };
 function zone() {
   if (hitting()) return; const z = $("zone"), m = M(), t = R.PITCHES[call[0]] ? call[0] : "fast"; z.replaceChildren();
   for (let i = 0; i < 9; i++) { const l = m.L ? (i / 3 | 0) * 3 + 2 - i % 3 : i, x = R.pitchCall(m, t, l, call[2]), p = reach(odds(x)), b = document.createElement("button"); b.style.setProperty("--c", p <= 37 ? "#1f6b3a" : p <= 46 ? "#7a5410" : "#8f2f22"); b.textContent = p + "%"; b.setAttribute("aria-pressed", l === call[1] && t === call[0]); b.setAttribute("aria-label", `${name(x)}, ${p} percent he gets on base`); b.onclick = () => pick(x); z.append(b); }
@@ -129,7 +148,7 @@ const parts = (o) => { const L = []; for (const i of order()) { const k = ["lo",
 const bar = (o, r) => parts(o).map(([k, p]) => `<span style="width:${p}%;background:${COLS[G.half][k]}">${p > 6 ? p : ""}</span>`).join("") + (r == null ? "" : `<em style="left:${r - .5}%"></em>`);
 const label = (k, x) => (k === "k" && x[0] === "bunt" ? "Popped up" : NAMES[k]), legend = (o, x) => `<div class="lg">${parts(o).map(([k, p]) => `<span><i style="background:${COLS[G.half][k]}"></i>${label(k, x)} <b>${p}%</b></span>`).join("")}</div>`;
 function told() {
-  if (call[1] < 0) { $("strip").hidden = true; $("info").innerHTML = `<p>${hitting() ? "Pick a kind of hit. The numbers on the field are his chance of a hit to each spot." : "Pick a pitch, then where to put it. The numbers are his chance to get on base, so low is good."}</p>`; return; }
+  if (call[1] < 0) { $("strip").hidden = true; $("info").innerHTML = `<p>${hitting() ? "Pick a kind of hit. Then tap a zone on the field. The number is his chance of a hit there, and the bright part is where the ball comes down." : "Pick a pitch, then where to put it. The numbers are his chance to get on base, so low is good."}</p>`; return; }
   const o = odds(call); $("strip").hidden = false; $("strip").innerHTML = bar(o); $("info").innerHTML = legend(o, call) + `<p style="margin-top:6px"><b>${name(call)}.</b> Win chance with this call: <b>${pc(val(call))}</b></p>`;
 }
 function roll() {
@@ -192,7 +211,8 @@ const leg = (l, t) => { const u = cl((t - l.wait) / l.T, 0, 1) * Math.max(0, l.t
 function draw(t0) {
   if (!G || !w) return; const k = t0 / 1000, q = w / win[2], t = tau, f = ph === "film" || ph === "told" || ph === "end" ? film : null, h = f ? G.now.half === "hit" : hitting(), A = h ? us : them, B = h ? them : us, L = (f ? G.now.m : M()).L, type = f ? f.type : call[0];
   c.setTransform(dpr, 0, 0, dpr, 0, 0); c.imageSmoothingEnabled = true; c.drawImage(img, (win[0] - 30) * 2, (win[1] - 100) * 2, win[2] * 2, win[3] * 2, 0, 0, w, w * win[3] / win[2]);
-  if (ph === "ask" && h && call[1] >= 0) { const a = (type === "bunt" ? R.BUNTS : R.SPOTS)[call[1]], D = type === "bunt" ? .7 : type === "ground" ? 2.2 : type === "line" ? 2.35 : type === "fly" ? 2.6 : wall(a) + .3, E = at(a, D), up = { fly: 95, fence: 140, line: 25 }[type] || 0, C = mix(HOME, E, .5); c.strokeStyle = "#f2b705"; c.lineWidth = 3; c.setLineDash([9, 7]); c.lineDashOffset = calm ? 0 : -k * 24; c.beginPath(); c.moveTo((HOME[0] - win[0]) * q, (HOME[1] - win[1]) * q); c.quadraticCurveTo((C[0] - win[0]) * q, (C[1] - win[1] - up) * q, (E[0] - win[0]) * q, (E[1] - win[1]) * q); c.stroke(); c.setLineDash([]); }
+  if (ph === "ask" && h) zones(k);
+  if (ph === "ask" && h && call[1] >= 0) { const a = (type === "bunt" ? R.BUNTS : R.SPOTS)[call[1]], D = type === "bunt" ? .7 : type === "ground" ? 2.2 : type === "line" ? 2.35 : type === "fly" ? 2.6 : wall(a) + .3, E = at(a, D), up = { fly: 95, fence: 140, line: 25 }[type] || 0, C = mix(HOME, E, .5); c.strokeStyle = "#fff"; c.lineWidth = 3; c.setLineDash([9, 7]); c.lineDashOffset = calm ? 0 : -k * 24; c.beginPath(); c.moveTo((HOME[0] - win[0]) * q, (HOME[1] - win[1]) * q); c.quadraticCurveTo((C[0] - win[0]) * q, (C[1] - win[1] - up) * q, (E[0] - win[0]) * q, (E[1] - win[1]) * q); c.stroke(); c.setLineDash([]); c.fillStyle = "#fff"; c.strokeStyle = "#1b1400"; c.lineWidth = 2; c.beginPath(); c.arc((E[0] - win[0]) * q, (E[1] - win[1]) * q, 5, 0, 7); c.fill(); c.stroke(); }
   c.imageSmoothingEnabled = false; const men = [], put = (im, n, fr, p, g) => men.push([p[1], () => { c.globalAlpha = g == null ? 1 : g; sp(im, n, fr, p); c.globalAlpha = 1; }]), idle = calm ? 0 : k * 8, Fd = f ? null : R.fielders(setNow()), P = f ? f.men : [...Fd.inf.map((x) => at(...x)), ...Fd.of.map((x) => at(...x)), MOUND];
   P.forEach((p, i) => {
     let to = null, T = 1, s0 = .2; if (f) { if (i === f.who) { to = f.to; T = f.got; } else if (f.go[i]) { to = f.go[i][0]; T = f.go[i][1]; } if (f.go[i] && i === f.who && t > f.got) { p = f.to; to = f.go[i][0]; s0 = f.got; T = f.go[i][1]; } }

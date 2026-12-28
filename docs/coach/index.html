@@ -37,8 +37,9 @@ button,select,input{font:700 16px Barlow,sans-serif}
 #field{position:relative;touch-action:manipulation}canvas{display:block;width:100%}
 #call{position:absolute;inset:2% 0 auto;text-align:center;font:400 clamp(22px,4vw,46px)/1.05 "Alfa Slab One",serif;color:#fff;text-shadow:0 3px 0 #000a,0 0 14px #000c;pointer-events:none}
 .spot{position:absolute;width:46px;height:44px;margin:-22px 0 0 -23px;padding:0;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.spot span{display:grid;place-items:center;height:30px;margin:7px 1px;border-radius:15px;background:#0b1428e0;border:2px solid var(--c);color:#fff;font:800 18px/1 var(--cond)}
-.spot[aria-pressed=true] span{background:var(--gold);color:#1b1400;border-color:#fff}
+.aim canvas{cursor:pointer}
+.spot span{display:block;color:#fff;font:800 27px/44px var(--cond);text-shadow:0 0 3px #000,0 0 3px #000,0 2px 5px #000}.spot small{font-size:.62em}
+.spot[aria-pressed=true] span{display:inline-block;background:var(--gold);color:#1b1400;text-shadow:none;border-radius:8px;padding:0 7px;line-height:32px;margin:6px -4px}
 #board{display:flex;flex-direction:column;gap:11px;padding-bottom:0}#board p{margin:0}
 .sk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:15px;line-height:1.2;margin-top:9px}.sk b{float:right;color:#fff}.sk div::after{content:"";display:block;height:6px;border-radius:3px;margin-top:4px;background:linear-gradient(90deg,var(--gold) var(--v),#0004 0)}
 #ty{display:flex;flex-wrap:wrap;gap:6px}#ty .pick{flex:1 1 auto}
@@ -59,7 +60,7 @@ main :focus-visible{outline:3px solid #fff;outline-offset:2px}
 .fine{font-size:15px;margin:14px 0 0;max-width:80ch;color:#c9d0df}
 @media(max-width:700px){#clubs,#how{grid-template-columns:1fr}}
 #start{min-width:230px}
-@media(max-width:600px){#start{width:100%}#board h2{font-size:20px}#zone{height:118px}#mound{gap:10px}#throws .pick,select{min-height:40px}.asking img{display:none}.asking #acts{grid-template-columns:1.2fr 1.5fr;padding-bottom:10px}.asking #acts:has(.dice){display:block}.asking .two .alt{padding:4px 6px}main #acts .go{font-size:17px;padding:8px 10px}main{padding:8px 8px 24px}.spot{width:42px;margin-left:-21px}.spot span{font-size:17px}#park{border-width:4px}#sb{font-size:15px;padding:5px 9px}.box{border-width:7px;padding:10px 11px}#board{gap:9px}main h2{font-size:24px}.low img{height:112px}#ty .pick{font-size:15px;padding:4px 8px}.nine{column-gap:12px}}
+@media(max-width:600px){#start{width:100%}#board h2{font-size:20px}#zone{height:118px}#mound{gap:10px}#throws .pick,select{min-height:40px}.asking img{display:none}.asking #acts{grid-template-columns:1.2fr 1.5fr;padding-bottom:10px}.asking #acts:has(.dice){display:block}.asking .two .alt{padding:4px 6px}main #acts .go{font-size:17px;padding:8px 10px}main{padding:8px 8px 24px}.spot{width:42px;margin-left:-21px}.spot span{font-size:23px}#park{border-width:4px}#sb{font-size:15px;padding:5px 9px}.box{border-width:7px;padding:10px 11px}#board{gap:9px}main h2{font-size:24px}.low img{height:112px}#ty .pick{font-size:15px;padding:4px 8px}.nine{column-gap:12px}}
 </style>
 <link rel="stylesheet" href="../assets/one-style.css"></head><body>
 <script src="../assets/sitebar.js?v=20261228n"></script>
@@ -73,5 +74,5 @@ main :focus-visible{outline:3px solid #fff;outline-offset:2px}
 <section id="board" class="box"><div id="top"></div><div id="ty"></div><div id="mound"></div><div id="strip"></div><div id="info"></div><div class="low"><img id="coach" src="img/nico-point.webp" alt=""><div id="acts"></div></div></section></div>
 <p class="fine">Men’s numbers, 1 to 10, come from their public box scores, and each lineup is from that club’s latest game. They aren’t SmallBall’s skills, the odds are our own, and nothing here touches your real club.</p>
 </main>
-<script type="module" src="app.mjs?v=1"></script>
+<script type="module" src="app.mjs?v=2"></script>
 </body></html>
