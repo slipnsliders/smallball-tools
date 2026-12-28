@@ -154,7 +154,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.447.0";   // filled in by the build
+  const KIT_VERSION = "1.447.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4270,6 +4270,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.447.1", d: "Dec 28", k: "fix", items: ["🏠 <b>Team page buttons line up</b> on phones and iPads."] },
     { v: "1.447.0", d: "Dec 28", k: "small", sw: ["team05"], mob: ["🏠 <b>One layout everywhere, on this device too.</b> Your team page, Help, Shop and Home Plate News match Home Plate, Leagues and Games now, in the 🕰️ 2005 look and in ✨ Modern. The Squad tab is one tap away.", "🧰 <b>Every kit button is on your team page.</b> ✓ keeps a part, − takes it off.", "↩ <b>Rather have a page the way it was?</b> Press <b>↩ Today's layout</b> at the top of that page. <b>↩ New layout</b> brings it back."], items: ["📱 <b>The new page layout is on phones and iPads now:</b> team pages, Help, Shop and Home Plate News, in the 2005 look and in Modern."] },
     { v: "1.446.0", d: "Dec 28", k: "small", mob: [], items: ["📺 <b>Multiview is put away.</b> Hardly anyone used it, so it is gone from the 🧰 Club Kit menu, the game page and SmallCast. Want it back? ⚙️ All settings → 📺 Game player → <b>Multiview</b>."] },
     { v: "1.445.0", d: "Dec 28", k: "small", items: ["🏆 <b>Tournaments are back. They just look different.</b> The kit tells you once about the <b>Weekend Sim Cup</b>: free, any club, no time commitment. <a href=\"https://smallball.club/simcup/\" target=\"_blank\">Sign up your clubs</a> by Friday, January 1, 6 PM ET."] },
@@ -31289,7 +31290,7 @@ html[data-sbx-tsec="y05"] main > :is(.teamhead, #sbx-scout) { display: none !imp
   html[class][class][class] :is(#sbx-tp5, #sbx-y05p) .tp5-try span:not(:empty) { flex: 1 1 100%; } html[class][class][class] :is(#sbx-tp5, #sbx-y05p) .tp5-try span:empty { display: none; } html[class][class][class] #sbx-tp5 .tp5-hd h1 { font-size: 20px !important; overflow-wrap: break-word; }
   html[class][class][class] #sbx-tp5 .tp5-gm :is(th, td):is(:first-child, :nth-child(4)):not([colspan]) { display: none; } html[class][class][class] #sbx-tp5 .tp5-gm :is(th, td) { padding-left: 5px; padding-right: 5px; } html[class][class][class] #sbx-tp5 .tp5-rk { gap: 4px 5px; font-size: 13px; } html[class][class][class] #sbx-tp5 .tp5-rk :is(a, b) { min-width: 0; } html[class][class][class] #sbx-tp5 .tp5-rk em { flex-basis: 100%; }
   html[class][class][class] #sbx-y05p .y5-ml { min-height: 0; padding: 12px 14px; text-align: center; } html[class][class][class] #sbx-y05p .y5-ml p { font-size: 18px; } html[class][class][class] #sbx-y05p .y5-ml p:last-child { margin: 6px 0 0; font-size: 14px; } }
-@media (pointer: coarse) { html[class][class][class] :is(#sbx-tp5, #sbx-y05p) :is(.tp5-try button, .tp5-go .tp5-kw > :is(a, button), .tp5-tray button, .tp5-all) { min-height: 36px; } html[class][class][class] #sbx-tp5 .tp5-kp { gap: 5px; } html[class][class][class] #sbx-tp5 .tp5-kp button { width: 32px; height: 32px; font-size: 15px; } }
+@media (pointer: coarse) { html[class][class][class] :is(#sbx-tp5, #sbx-y05p) :is(.tp5-try button, .tp5-go .tp5-kw > :is(a, button), .tp5-tray button, .tp5-all) { min-height: 36px; } html[class][class][class] #sbx-tp5 .tp5-go .tp5-kw > :is(a, button) { display: inline-flex; align-items: center; } html[class][class][class] #sbx-tp5 .tp5-kp { gap: 5px; } html[class][class][class] #sbx-tp5 .tp5-kp button { width: 32px; height: 32px; font-size: 15px; } }
 /* 🧩 Build my page: the tray and the dashed spots. The tabs row is hidden on the plain copy unless the player turns it on */
 html[data-sbx-tsec="y05"]:not(.sbx-y05-tabs) #sbx-tsec { display: none !important; }
 :is(#sbx-tp5, #sbx-y05p) .tp5-tray { position: sticky; top: 4px; z-index: 5; margin: 0 0 10px; padding: 8px 12px 10px; border: 1px solid #6c70a8; border-radius: 6px; background: #f1f5f9; } :is(#sbx-tp5, #sbx-y05p) .tp5-tray p { margin: 2px 0 6px; } :is(#sbx-tp5, #sbx-y05p) .tp5-tray > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 6px; } :is(#sbx-tp5, #sbx-y05p) .tp5-tray label { display: inline-flex; align-items: center; gap: 4px; margin-right: 8px; cursor: pointer; }

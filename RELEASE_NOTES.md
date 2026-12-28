@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.447.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.447.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.447.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.447.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.447.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.447.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.447.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.447.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.68 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 28, 2026 (Club Kit 1.447.1)
+- 🏠 Team page buttons line up on phones and iPads.
 
 ## December 28, 2026 (Club Kit 1.447.0: the new layout on phones and iPads)
 - 📱 **Team pages, Help, Shop and Home Plate News** (Club Kit 1.447.0) have the new layout on phones and iPads, in the 2005 look and in Modern. ↩ Today's layout at the top of a page brings the old one back.
