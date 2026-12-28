@@ -154,7 +154,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.432.0";   // filled in by the build
+  const KIT_VERSION = "1.433.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -321,6 +321,7 @@
     ["gamedue", "⚡ Game due on the Games page: a small bar above the tabs when any club of yours has a tournament, Hill, Lockout League or CFB Playoff game to start, with ▶ Play as that club (switches the club and opens the opponent; you press SmallBall's Play), plus a 🏟 Leagues tab"],
     ["school", "🎓 School chips: a club that plays in the SmallBall College League wears its school next to its name, in the school's colors, on its club page and in SmallBall's own lists. 🔥 marks a rival of a school you play for"],
     ["sclpark", "🎓 College home parks: in a SmallBall College League game, the home school's own ballpark shows if a skin maker has painted one for that park. Your own skins come back for every other game (takes effect on the next game you open)"],
+    ["sbmlb", "⚾ SBMLB page: the MLB Lockout League's standings, today's series, schedule and teams on one page (Leagues menu, Games page, the ⚾ SBMLB card)"],
     ["scl", "🎓 College League schedule: when a club of yours plays in the SmallBall College League (SCL), its games, play windows and results show on My SBTC, the Tournaments page and the Leagues tab, and the ones you start show in Due Up. Also the College League page: standings, the Coaches Poll, brackets and past champions"],
     ["gamestabs", "📑 Games page tabs: ⚾ BigLeague · ⭐ ProLeague · 🎪 Exhibition · 🏆 Tournaments · 🏟 Leagues (and 📺 Live on phone and iPad), one at a time instead of one long page; ☰ All shows everything"], ["seasontabs", "📑 Season page tabs on computers: 📍 Overview · 🏟 BigLeague · 🏆 ProLeague · 📊 Lists · ⭐ Star Leagues · 🪜 Ladder · ☰ All (phones and iPads always have them)"],
     ["plscout", "🔎 PL Scout in the ProLeague fixtures on the Games page: each opponent's stars, ProLeague record and form right where you press Play, and a 🔎 Scout button for the full report (park, record, last 10, lineup and pitcher)"],
@@ -342,7 +343,7 @@
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["lgpage", "coach", "cardmsg", "supsug", "sbsnask", "newlg", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "scl", "sclpark", "school", "nofs", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "qdraw", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "chal", "gamestabs", "cstory", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["lgpage", "coach", "cardmsg", "supsug", "sbsnask", "newlg", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "sbmlb", "scl", "sclpark", "school", "nofs", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "qdraw", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "chal", "gamestabs", "cstory", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["team05", "newlg", "newgm", "fanmode", "sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble", "tpalert", "grumpy", "supsug"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -4084,7 +4085,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     ["every", "🌐 Every page", "The top menu, the club bar, the bottom-left 🧰 Club Kit button and the bottom-right chips.", ["mysb", "mystart", "tabs", "selector", "allclubs", "tixinv", "qdraw", "alert", "totop", "explorer", "clans", "mdock", "cchat", "alerts", "radio", "skinbtn", "sbsn", "sbsnch", "sbsnask"]],
     ["clubpage", "🏠 Club page", "What shows on your own club's page and other clubs' pages.", ["dash", "season", "tier", "train", "notes", "teamtabs", "games", "stattrends", "sbsnvids", "sbsnout", "pog", "nohit", "daylead", "achtidy", "parks", "opps", "compare", "recap", "plmove", "cstory", "challas", "scout"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["sqcards", "squadtp", "squadview", "mood", "grades", "hotcold", "pitching", "ptags", "builder", "optimizer", "rotate"]],
-    ["lists", "📋 Games, Season & Explorer", "SmallBall's Games page, Season page and Team Explorer.", ["lgpage", "newlg", "newgm", "gamedue", "scl", "gamestabs", "seasontabs", "gmsel", "dlgclub", "plscout", "plhq", "chal", "gstars", "leagues", "livebar", "newclub", "explook"]],
+    ["lists", "📋 Games, Season & Explorer", "SmallBall's Games page, Season page and Team Explorer.", ["lgpage", "newlg", "newgm", "gamedue", "sbmlb", "scl", "gamestabs", "seasontabs", "gmsel", "dlgclub", "plscout", "plhq", "chal", "gstars", "leagues", "livebar", "newclub", "explook"]],
     ["games", "📰 Box scores & spoilers", "Box scores, countdowns and spoiler control.", ["box", "boxpop", "gtidy", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze"]],
     ["trainer", "🏋️ Trainer", "The trainer page and the Trainer’s Assistant Kit.", ["tplan", "tboard", "trails", "tnames", "tcodes", "sky", "nochase", "bumprest", "keeprest", "bgtrain", "tpalert", "phdt", "phst", "awake", "dkslim", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "stpp", "stchalk", "coach", "trnlook", "trnzoom", "fitscreen", "nofs"]],
     ["player", "📺 Game player", "The game you're watching: SmallCast, clips, sizes and speeds.", ["cast", "castwings", "mcast", "clip", "wspeed", "easyw", "ezchips", "wlive", "wspot", "spdhide", "rvinn", "bigp", "smooth", "sprfx", "uniclash", "sclpark", "bobble", "kcards", "kboth", "flight", "hrboard", "pitchln"]],
@@ -4344,6 +4345,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.433.0", d: "Dec 27", sw: ["sbmlb"], items: ["⚾ <b>SBMLB has its own page.</b> The MLB Lockout League's standings, today's series day by day, the schedule and every team with its owners, in the 2005 look, day and night. It's under <b>Leagues</b>, and linked from the Games page and your ⚾ SBMLB card. Your team stands out, and when you have games to start, ▶ Play is right there. With Spoiler Guard on Full, results wait for a tap."] },
     { v: "1.432.0", d: "Dec 27", k: "small", items: ["💤 <b>How many clubs look inactive.</b> The ProLeague tables now give our best guess for each league: clubs whose owner hasn’t started a game, with any of their clubs, in the last 7 days. It’s a count only, and no club is marked."] },
     { v: "1.431.0", d: "Dec 27", k: "small", mob: [], items: ["⭐ <b>2005 star stacks:</b> a club that has just moved up a star shows its number too, like 8.0."] },
     { v: "1.430.0", d: "Dec 27", k: "small", mob: [], items: ["✨ <b>The 2005 team page and lists, freshened up.</b> Same layout, art and colors, with softer corners, bigger text, cleaner tables and round buttons, day and night."] },
@@ -25689,7 +25691,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   const caMedal = (w) => (w >= 50 ? "🥇" : w >= 10 ? "🥈" : w >= 1 ? "🥉" : ""), CA_TIER = { bronze: "🥉", silver: "🥈", gold: "🥇" }, caN = (v) => (+v || 0).toLocaleString(), caS = (n, w) => caN(n) + " " + w + (n === 1 ? "" : "s");
   const caStar = (n) => (n ? '<span class="ca-st">' + esc(n) + "★</span>" : "");
   const caDay = (d) => new Date(d + "T12:00:00").toLocaleDateString([], { month: "short", day: "numeric" });
-  function caPaint() { clearTimeout(CA.pt); CA.pt = setTimeout(() => { try { caRender(); clpRender(); if (lgpHere()) seasonSections(); } catch (_) {} }, 80); }
+  function caPaint() { clearTimeout(CA.pt); CA.pt = setTimeout(() => { try { caRender(); clpRender(); mlpRender(); if (lgpHere()) seasonSections(); } catch (_) {} }, 80); }
   function caGet(u, ttl) {   // undefined = on its way, null = can't be read. Three reads at a time
     if (!CA.busy[u] && Date.now() - (CA.at[u] || 0) > (ttl || 600000)) { CA.busy[u] = 1; CA.q.push(u); caPump(); }
     return CA.d[u];
@@ -25824,7 +25826,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   }
   setInterval(() => { try { if (!document.hidden) mountChalLink(); } catch (_) {} }, 2000);
   function caCss() {
-    if (document.getElementById("sbx-ca-css")) return; const st = document.createElement("style"); st.id = "sbx-ca-css"; const P = '#sbx-hpage:is([data-kind="chal"],[data-kind="scl"])';   // 🎓 the College League page wears the same look
+    if (document.getElementById("sbx-ca-css")) return; const st = document.createElement("style"); st.id = "sbx-ca-css"; const P = '#sbx-hpage:is([data-kind="chal"],[data-kind="scl"],[data-kind="sbmlb"])';   // 🎓 the College League page wears the same look
     st.textContent = `
 P{color:var(--ink,#e5e7eb);font:500 14px/1.4 var(--f-body,system-ui,sans-serif);--ca-gold:#f0a500;--ca-won:#5b86f0}
 P :is(p,h3,h4){margin:0 0 8px}P h3{font-size:19px}P h4{margin-top:12px;font-size:14px}P small{display:block;font-size:12.5px;color:var(--ink-2,#b3bcd3)}
@@ -25901,12 +25903,14 @@ P .ca-say{font-size:15px}P .ca-say b{font-size:21px}P .ca-note{margin:8px 0 0;fo
     return '<div class="ca-two">' + caBox("", "Champions by season", clpTable([["Season", 1], ["School", 1], ["Club"]], L.map((c) => { const id = clpI(c.clubId); return { k: clpMe(id), c: [+c.season, c.schoolName ? clpSch(c.schoolName) : "Not known", id ? '<a href="#/team/' + id + '">' + id + "</a>" : ""] }; }))) +
       (top.length ? '<div class="ca-stack">' + caBox("", "Most titles", clpTable([["Titles"], ["School", 1], ["Seasons", 1]], top.map(([n, s]) => ({ c: [s.length, clpSch(n), s.slice().sort((a, b) => a - b).join(", ")] }))) + '<p class="ca-note">Counted by the Club Kit from the College League\'s list. A few early champions aren\'t known.</p>') + "</div>" : "") + "</div>";
   }
-  function clpRender() {
-    const el = document.getElementById("sbx-hpage"); if (!el || el.dataset.kind !== "scl") return; caCss();
-    if (!document.getElementById("sbx-clp-css")) { const st = document.createElement("style"); st.id = "sbx-clp-css"; const P = '#sbx-hpage[data-kind="scl"]';
+  function clpCss() {   // ⚾ the SBMLB page wears it too
+    if (!document.getElementById("sbx-clp-css")) { const st = document.createElement("style"); st.id = "sbx-clp-css"; const P = '#sbx-hpage:is([data-kind="scl"],[data-kind="sbmlb"])';
       st.textContent = P + ' .ca-tabs [aria-selected="true"]{background:#1d4ed8;border-color:#1d4ed8}' + P + " .ca-tabs button:first-child{grid-column:auto}" + P + " .sbx-clp-g{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start}" +
         P + " thead th{padding:7px 6px;background:#2b3990;color:#fff;font-weight:700}" + P + " .sbx-clp-s{display:inline-block;padding-left:8px;border-left:5px solid var(--sb,#64748b);min-width:0;overflow-wrap:anywhere}" + P + " td:not(.ca-l){white-space:nowrap}" + P + " .sbx-clp-p{max-width:820px}" + P + " .sbx-clp-t{display:flex;align-items:center;gap:7px;margin:6px 0 0;font-weight:500}" + P + " .sbx-clp-t i{min-width:18px;font-style:normal;text-align:right;opacity:.8}" + P + " .sbx-clp-t .sbx-clp-s b," + P + " .sbx-clp-s b{display:inline;font-size:inherit}" + P + " .sbx-clp-w{font-weight:800}" + P + " .sbx-clp-old{padding:6px 10px;border-radius:8px;border:1px solid #d97706;background:rgba(217,119,6,.14)}";
       document.head.appendChild(st); }
+  }
+  function clpRender() {
+    const el = document.getElementById("sbx-hpage"); if (!el || el.dataset.kind !== "scl") return; caCss(); clpCss();
     if (!el._clp) { el._clp = 1; el.addEventListener("click", (e) => { const b = e.target.closest("[data-clp]"); if (!b) return; if (b.dataset.clp === "show") { CLP.show = true; clpRender(); } else location.hash = "#/scl/" + b.dataset.clp; }); }
     const T = CLP_TABS.find((x) => x[0] === CLP.tab), D = clpGet(CLP.tab), S = CLP.tab === "standings" ? D : clpGet("standings"), at = D && (typeof D.updated === "number" ? D.updated : Date.parse(D.updated)), hide = guardNow() === "full" && !CLP.show && CLP.tab !== "champions";
     const good = D && Number(D.apiVersion) === 1 && D.provider === "scl"; let body;
@@ -25923,6 +25927,95 @@ P .ca-say{font-size:15px}P .ca-say b{font-size:21px}P .ca-note{margin:8px 0 0;fo
   setInterval(() => { try { if (!document.hidden && SBXR.kind === "scl") clpRender(); } catch (_) {} }, 60000);
   // end of 🎓 the College League page
 
+  // ⚾ SBMLB page (#/sbmlb, #/sbmlb/<tab>; Benton, Dec 27, 2026: "a SB MLB page in club kit that's like the SCL page"). The SmallBall MLB
+  // Lockout League's standings, today's series, schedule and teams, in the College League page's look. Reads league/league.json, the file
+  // League Central reads; nothing is worked out differently here: day winners are the league's own (d.w), games behind as League Central.
+  // Inside SmallBall: team names, and a rep is the owner's name + club ID (never SBSN's city names or the club's name). No real logos.
+  const MLP = { tab: "standings", team: "", go: false, show: false };
+  const MLP_TABS = [["standings", "Standings"], ["series", "This series"], ["schedule", "Schedule"], ["teams", "Teams"]], mlpDay = 864e5;
+  const mlpGet = () => { const D = caGet("docs/league/league.json", 60000); if (D && Array.isArray(D.cities) && !(DUE.lg && DUE.lg.updated > D.updated)) DUE.lg = D; return D; };
+  const mlpHalf = (n) => { n = +n || 0; const f = Math.floor(n); return n - f >= 0.5 ? (f || "") + "½" : String(f); };   // a win over a much smaller club counts as half (gap, gapWin)
+  const mlpCity = (D, c) => clpL(D.cities).find((x) => x.city === c) || { city: c, team: c, reps: [] };
+  const mlpS = (L) => clpL(L).filter((s) => s.home && s.away);
+  const mlpMine = (c) => clpL(c.reps).some((r) => clpMe(r.id)), mlpMy = (D, c) => mlpMine(mlpCity(D, c)), mlpMySer = (D, s) => mlpMy(D, s.home) || mlpMy(D, s.away);
+  const mlpDays = (s) => clpL(s.days).length || Math.max(1, Math.round(((s.end || s.start + 3 * mlpDay) - s.start) / mlpDay));
+  const mlpAt = (s) => Math.max(0, Math.min(mlpDays(s) - 1, Math.floor((Date.now() - s.start) / mlpDay)));
+  const mlpWins = (s) => (s.days ? ["a", "h"].map((k) => clpL(s.days).filter((d) => d.done && d.w === k).length) : [+s.aw || 0, +s.hw || 0]);
+  const mlpBy = (L) => { const o = {}; L.forEach((s) => (o[+s.w || 0] = o[+s.w || 0] || []).push(s)); return o; };
+  function mlpTeam(D, city) {   // our own letter badge in the team's colors, and the name goes to its reps
+    const c = mlpCity(D, city), t = LG_T[city];
+    return '<span class="sbx-mlp-t">' + (t ? '<i style="background:' + t[1] + ";color:" + t[2] + ";border-color:" + t[3] + '" aria-hidden="true">' + t[0] + "</i>" : "") + (c.id ? '<a href="#/sbmlb/teams/' + encodeURIComponent(c.id) + '">' + esc(c.team) + "</a>" : "<b>" + esc(c.team) + "</b>") + "</span>";
+  }
+  function mlpDivs(D) {   // the league's temporary divisions while it fills out, else the real ones; yours first
+    const G = new Map(); clpL(D.cities).forEach((c) => { const k = D.tempDivs ? c.tdiv : ((D.circuits || {})[c.circuit] || "") + " " + (c.div || ""); if (k) G.has(k) ? G.get(k).push(c) : G.set(k, [c]); });
+    return [...G].sort((a, b) => b[1].some(mlpMine) - a[1].some(mlpMine));
+  }
+  const mlpFoot = (D) => (D.tempDivs ? '<p class="ca-note">' + esc(D.tdivNote || "Temporary divisions until the league fills out.") + "</p>" : "");
+  function mlpStand(D) {
+    const S = D.standings || {}, G = mlpDivs(D); if (!G.length) return clpSay("No standings yet. They show here once the first series starts.");
+    return '<div class="sbx-clp-g">' + G.map(([n, L]) => {
+      const R = L.map((c) => ({ c, w: 0, l: 0, sw: 0, sl: 0, rd: 0, ...(S[c.city] || {}) })).sort((a, b) => b.w - b.l - (a.w - a.l) || b.rd - a.rd), top = R[0], gb = (x) => { const g = (top.w - x.w + x.l - top.l) / 2; return g ? g.toFixed(1).replace(".0", "") : "–"; };
+      return caBox("", esc(n), clpTable([["Team", 1], ["W"], ["L"], ["GB"], ["Series"], ["Runs"]], R.map((x) => ({ k: mlpMine(x.c), c: [mlpTeam(D, x.c.city), +x.w, +x.l, gb(x), +x.sw + "-" + +x.sl, (x.rd > 0 ? "+" : "") + +x.rd] }))));
+    }).join("") + "</div>" + '<p class="ca-note">Each day of a series is one game in the standings. The team that wins more of that day\'s SmallBall games takes it. Runs is runs scored minus runs allowed.</p>' + mlpFoot(D);
+  }
+  function mlpLine(D, s) {   // one series as a line score: each day's wins, then days won
+    const n = mlpDays(s), di = s.status === "open" ? mlpAt(s) : -1, W = mlpWins(s), row = (k, city, i) => ({ k: mlpMy(D, city), c: [mlpTeam(D, city)].concat(Array.from({ length: n }, (_, j) => { const d = clpL(s.days)[j] || {}, v = !d.n && !d.done && j !== di ? "" : d.w === "rain" ? "Rain" : d.off ? "–" : mlpHalf(d[k]); return d.done && d.w === k ? '<b class="sbx-mlp-w">' + v + "</b>" : v; }), ['<b class="sbx-mlp-w">' + W[i] + "</b>"]) });
+    return clpTable([["Team", 1]].concat(Array.from({ length: n }, (_, j) => [j === di ? "Today" : "G" + (j + 1)]), [["Won"]]), [row("a", s.away, 0), row("h", s.home, 1)]);
+  }
+  function mlpSeries(D) {
+    const S = mlpS(D.series), cur = S.filter((s) => s.status === "open").sort((a, b) => mlpMySer(D, b) - mlpMySer(D, a)), nx = S.filter((s) => s.status === "drawn").sort((a, b) => mlpMySer(D, b) - mlpMySer(D, a)), cap = +D.perDay || 3, mine = dueLeague(ownIds()), now = Date.now();
+    const who = (id) => { for (const c of clpL(D.cities)) { const r = clpL(c.reps).find((x) => String(x.id) === String(id)); if (r) return esc(tOwn({ o: r.name })) + ' <a href="#/team/' + clpI(id) + '">' + clpI(id) + "</a>"; } return "club " + esc(id); }, next = clpL((D.next || []).map((t) => ({ t: +t }))).map((x) => x.t).filter((t) => t > now)[0];
+    let h = "";
+    if (mine.length) h += caBox("", "Your games today", '<ul class="ca-clubs">' + mine.map((r) => "<li>" + mlpTeam(D, (clpL(D.cities).find((c) => c.team === r.team) || {}).city) + " <small>" + esc(dueNm(r.me)) + "</small>" +
+      (r.note ? "<p>" + esc(r.note.charAt(0).toUpperCase() + r.note.slice(1)) + ".</p>" : "<p>Game " + r.day + " against the " + esc(r.oppTeam) + ". " + (r.opps.length ? r.left + " of " + cap + " left to start today" + cdn(new Date(r.ends).toISOString()) : "✓ You've started all you can today.") + "</p>") +
+      (r.bat ? "<p>" + lgBatHtml(r.bat) + "</p>" : "") + (r.opps.length ? '<p class="sbx-mlp-p">' + r.opps.map((o) => duePlay(r.me, o.id, "▶ " + esc(tOwn({ o: o.n })) + " <span>" + esc(o.id) + (o.st != null ? " · " + esc(o.st) + "★" : "") + "</span>")).join("") + "</p>" : "") + "</li>").join("") + "</ul>");
+    if (cur.length) {
+      const s = cur[0], di = mlpAt(s), live = cur.flatMap((x) => clpL((clpL(x.days)[mlpAt(x)] || {}).live).filter((g) => clpI(g.g) && (!g.e || g.e > now - 27e5)).map((g) => [x, g]));
+      h += '<p class="ca-say"><b>Series ' + (+s.w + 1) + ", game " + (di + 1) + " of " + mlpDays(s) + "</b>. Today's game ends " + esc(etWhen(Math.min(s.start + (di + 1) * mlpDay, s.end || Infinity))) + ". The numbers are SmallBall games won each day" + (+D.gap && +D.gapWin === 0.5 ? "; beating a club " + +D.gap + " or more stars smaller counts as half a win" : "") + ".</p>";
+      if (live.length) h += caBox("", "Playing now", '<ul class="ca-clubs">' + live.map(([x, g]) => { const a = g.s === "h" ? x.home : x.away, b = g.s === "h" ? x.away : x.home; return '<li class="sbx-mlp-l"><span>' + mlpTeam(D, a) + " " + who(g.by) + " at " + mlpTeam(D, b) + " " + who(g.vs) + '</span><a class="ca-btn" href="/training?watch=' + clpI(g.g) + '">📺 Watch</a></li>'; }).join("") + "</ul>");
+      h += '<div class="sbx-clp-g">' + cur.map((x) => { const W = mlpWins(x), nm = (c) => esc(mlpCity(D, c).team), up = W[0] === W[1] ? "Tied " + W[0] + "-" + W[1] : nm(W[0] > W[1] ? x.away : x.home) + " lead " + Math.max(...W) + "-" + Math.min(...W);
+        return caBox("", nm(x.away) + " at " + nm(x.home), mlpLine(D, x) + '<p class="ca-note">' + up + '. <a href="' + SBX_SITE + "league/series/#" + encodeURIComponent(x.id) + '" target="_blank" rel="noopener">Every game ›</a></p>'); }).join("") + "</div>";
+    } else h += '<p class="ca-say">No series is on right now.' + (nx.length ? "" : next ? " The next one opens " + esc(etWhen(next, { weekday: "short", month: "short", day: "numeric" })) + "." : "") + "</p>";
+    if (nx.length) h += caBox("", "Up next: Series " + (+nx[0].w + 1), "<p>Opens " + esc(etWhen(nx[0].start, { weekday: "short", month: "short", day: "numeric" })) + ".</p>" + mlpList(D, nx), "sbx-clp-p");
+    return '<div class="ca-stack">' + h + "</div>";
+  }
+  const mlpList = (D, L) => clpTable([["Away", 1], ["Home", 1]].concat(L[0].status === "drawn" ? [] : [["Won"]]), L.map((s) => { const W = mlpWins(s); return { k: mlpMySer(D, s), c: [mlpTeam(D, s.away), mlpTeam(D, s.home)].concat(L[0].status === "drawn" ? [] : [W[0] + "-" + W[1]]) }; }));
+  function mlpSched(D) {
+    const now = Date.now(), by = mlpBy(mlpS(D.series)), old = mlpBy(mlpS(D.past).filter((s) => !by[+s.w || 0])), day = { weekday: "short", month: "short", day: "numeric" }, ks = (o, d) => Object.keys(o).map(Number).sort((a, b) => (b - a) * d);
+    const when = (s) => (s.start ? '<p class="ca-note">' + esc(etWhen(s.start, day, true)) + " to " + esc(etWhen(s.end, day, true)) + "</p>" : ""), box = (w, L, t) => caBox("", "Series " + (w + 1) + ", " + t, mlpList(D, L) + when(L[0])), st = (L) => (L[0].status === "open" ? "on now" : L[0].status === "drawn" ? "up next" : "final");
+    const known = mlpS(D.series).map((s) => s.start), next = (D.next || []).map(Number).filter((t) => t > now && !known.includes(t));
+    const h = ks(by, -1).filter((w) => by[w][0].status !== "final").map((w) => box(w, by[w], st(by[w]))).join("") + (next.length ? caBox("", "Coming up", clpTable([["Opens", 1], ["Matchups drawn", 1]], next.map((t) => ({ c: [esc(etWhen(t, day, true)), esc(etWhen(t - 432e5, day, true))] })))) : "") +
+      ks(by, 1).filter((w) => by[w][0].status === "final").map((w) => box(w, by[w], "final")).join("") + ks(old, 1).map((w) => box(w, old[w], "final")).join("");
+    return h ? '<div class="sbx-clp-g">' + h + "</div>" : clpSay("The schedule fills in at the first draw.");
+  }
+  function mlpTeams(D) {
+    const C = clpL(D.cities), open = C.filter((c) => !clpL(c.reps).length), G = mlpDivs({ ...D, cities: C.filter((c) => clpL(c.reps).length) });
+    return '<div class="sbx-clp-g">' + G.map(([n, L]) => caBox("", esc(n), clpTable([["Team", 1], ["Owner", 1], ["Club"], ["Stars"]], L.flatMap((c) => c.reps.map((r, i) => ({ k: clpMe(r.id), c: [i ? "" : '<span id="sbx-mlp-' + esc(c.id) + '">' + mlpTeam(D, c.city) + "</span>", (r.cap ? "🧢 " : "") + esc(tOwn({ o: r.name })), clpI(r.id) ? '<a href="#/team/' + clpI(r.id) + '">' + clpI(r.id) + "</a>" : "", r.stars != null ? esc(r.stars) + "★" : "–"] })))))).join("") + "</div>" +
+      '<p class="ca-note">🧢 is the team\'s captain. A team can have up to ' + (+D.cap || 8) + " clubs.</p>" +
+      (open.length ? '<div class="ca-stack" style="margin-top:14px">' + caBox("", "Teams that need a club", '<div class="sbx-mlp-o">' + open.map((c) => mlpTeam({ cities: [{ ...c, id: "" }] }, c.city)).join("") + '</div><p class="ca-note"><a href="' + SBX_SITE + 'league/join/" target="_blank" rel="noopener">Pick one and join ›</a></p>') + "</div>" : "");
+  }
+  function mlpRender() {
+    const el = document.getElementById("sbx-hpage"); if (!el || el.dataset.kind !== "sbmlb") return; caCss(); clpCss();
+    if (!document.getElementById("sbx-mlp-css")) { const st = document.createElement("style"); st.id = "sbx-mlp-css"; const P = '#sbx-hpage[data-kind="sbmlb"] ';
+      st.textContent = P + ".sbx-mlp-t{display:inline-flex;align-items:center;gap:8px;min-width:0}" + P + ".sbx-mlp-t i{flex:none;box-sizing:border-box;width:42px;padding:2px 0;border:2px solid;border-radius:6px;font:900 12px/1.25 system-ui,sans-serif;text-align:center}" + P + ".sbx-mlp-t :is(a,b){display:inline;font-size:inherit}" + P + ".sbx-mlp-w{font-weight:800}" + P + ".sbx-mlp-p{display:flex;flex-wrap:wrap;gap:8px}" + P + ".sbx-mlp-p a{height:auto;min-height:36px;background:var(--sbx-c-on);color:#fff}" + P + ".ca-clubs p{margin:6px 0 0}" +
+        P + ".sbx-mlp-l{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}" + P + ".sbx-mlp-o{display:grid;gap:8px 14px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}" + P + ".ca-btn.sbx-mlp-go{background:#facc15;border-color:#facc15;color:#1b1300}" + P + ".ca-stack>p{margin:0}";
+      document.head.appendChild(st); }
+    if (!el._mlp) { el._mlp = 1; el.addEventListener("click", (e) => { const b = e.target.closest("[data-mlp]"); if (!b) return dueClick(e); if (b.dataset.mlp === "show") { MLP.show = true; mlpRender(); } else location.hash = "#/sbmlb/" + b.dataset.mlp; }); }
+    const D = mlpGet(), good = D && Array.isArray(D.cities) && Array.isArray(D.series), W = SBX_SITE + "league/", ext = ' target="_blank" rel="noopener"', hide = guardNow() === "full" && !MLP.show && MLP.tab !== "teams"; let body;
+    try { body = D === undefined ? clpSay("Loading…") : !good ? clpSay('This didn\'t load. Try again in a minute, or <a href="' + W + '"' + ext + ">see League Central</a>.") : hide ? '<div class="ca-wait"><p>Hidden while your Spoiler Guard is on Full.</p><button type="button" class="ca-btn" data-mlp="show">Show it</button></div>' : (MLP.tab === "standings" ? mlpStand : MLP.tab === "series" ? mlpSeries : MLP.tab === "schedule" ? mlpSched : mlpTeams)(D); }
+    catch (_) { body = clpSay('Something here didn\'t load right. <a href="' + W + '"' + ext + ">See League Central</a>."); }
+    let mine = []; try { mine = good ? dueLeague(ownIds()) : []; } catch (_) {} const left = mine.reduce((n, r) => n + (r.opps.length ? r.left : 0), 0), old = good && D.series.some((s) => s && s.status === "open") && D.updated && Date.now() - D.updated > mlpDay;
+    const f = document.activeElement && el.contains(document.activeElement) && document.activeElement.dataset.mlp, h = '<div class="ca-top"><h1>' + esc((good && D.name) || "SmallBall MLB Lockout League") + "<small>" + (good && D.active ? +D.reps + " clubs on " + +D.active + " teams. " : "") + "Real MLB teams, played for by SmallBall owners.</small></h1>" +
+      (left && MLP.tab !== "series" ? '<a class="ca-btn sbx-mlp-go" href="#/sbmlb/series">▶ ' + left + (left === 1 ? " game" : " games") + " to start</a>" : "") + (good && !mine.length ? '<a class="ca-btn" href="' + W + 'join/"' + ext + ">Join a team</a>" : "") + '<a class="ca-btn" href="' + W + 'club/"' + ext + '>Clubhouses</a><a class="ca-btn" href="' + W + '"' + ext + ">League Central ›</a></div>" +
+      '<div class="ca-tabs" role="tablist">' + MLP_TABS.map(([k, l]) => '<button type="button" role="tab" data-mlp="' + k + '" aria-selected="' + (k === MLP.tab) + '">' + l + "</button>").join("") + "</div>" + (old && MLP.tab !== "teams" ? '<p class="sbx-clp-old">⚠️ This is from ' + esc(etWhen(D.updated, { weekday: "short", month: "short", day: "numeric" })) + ". League Central may have newer results.</p>" : "") + body +
+      '<p class="ca-note">A league made by SmallBall players. It isn\'t run or endorsed by Major League Baseball or its teams.</p>';
+    if (el._mlh !== h) { el._mlh = h; el.innerHTML = h; paintCdn(); if (f) { const b = el.querySelector('[data-mlp="' + f + '"]'); if (b) b.focus({ preventScroll: true }); } }
+    if (MLP.go && good) { MLP.go = false; const t = MLP.team && document.getElementById("sbx-mlp-" + MLP.team); if (t) t.closest("section").scrollIntoView({ block: "center" }); }
+  }
+  function mlpOpen(arg) { const [t, x] = String(arg || "").split("/"); MLP.tab = MLP_TABS.some((y) => y[0] === t) ? t : "standings"; MLP.team = /^[\w-]{1,20}$/.test(x || "") ? x : ""; MLP.go = !!MLP.team; const el = document.getElementById("sbx-hpage"); if (el) el._mlh = ""; mlpRender(); }
+  setInterval(() => { try { if (!document.hidden && SBXR.kind === "sbmlb") mlpRender(); } catch (_) {} }, 60000);
+  // end of ⚾ the SBMLB page
+
   // 🧭 The Hill and Tournaments pages live INSIDE SmallBall: their own addresses (#/hill, #/hill/farm, #/hill/bucks,
   // #/hill/book, #/tourneys, #/tourneys/<slug>) fill SmallBall's "Nothing here" page, under its own header and nav,
   // in its own colors. HILL and TOURNEYS sit in SmallBall's top nav; any other nav link (or Back) leaves.
@@ -25931,7 +26024,7 @@ P .ca-say{font-size:15px}P .ca-say b{font-size:21px}P .ca-note{margin:8px 0 0;fo
   window.__sbxLAK = { isAsleep: (id) => isAsleep(id), prof: (id, age) => profileOf(id, age), fresh: (id, d) => { PROF[id] = { at: Date.now(), data: d }; },
     lite: (o) => { if (on("builder") && !isTrainer()) popLite(o); }, ok: (k) => popOk(k), mark: (k) => popMark(k) };
   const laOff = () => { try { return on("builder") && window.__sbxLA ? window.__sbxLA.off().length : 0; } catch (_) { return 0; } };
-  const sbxRouteOf = () => { const m = /^#\/(hill|tourneys|sbtc|myclubs|my(?![a-z])|tickets|sbsn|plhq|challenges|scl)(?:\/([^?#]*))?/.exec(location.hash || ""); return m ? { kind: m[1] === "my" ? "my" : m[1] === "hill" ? "hill" : m[1] === "sbtc" ? "sbtc" : m[1] === "myclubs" ? "clubs" : m[1] === "tickets" ? "tix" : m[1] === "sbsn" ? "ch" : m[1] === "plhq" ? "plhq" : m[1] === "challenges" ? "chal" : m[1] === "scl" ? "scl" : "tour", arg: decodeURIComponent(m[2] || "") } : null; };
+  const sbxRouteOf = () => { const m = /^#\/(hill|tourneys|sbtc|myclubs|my(?![a-z])|tickets|sbsn|plhq|challenges|scl|sbmlb)(?:\/([^?#]*))?/.exec(location.hash || ""); return m ? { kind: m[1] === "my" ? "my" : m[1] === "hill" ? "hill" : m[1] === "sbtc" ? "sbtc" : m[1] === "myclubs" ? "clubs" : m[1] === "tickets" ? "tix" : m[1] === "sbsn" ? "ch" : m[1] === "plhq" ? "plhq" : m[1] === "challenges" ? "chal" : m[1] === "scl" ? "scl" : m[1] === "sbmlb" ? "sbmlb" : "tour", arg: decodeURIComponent(m[2] || "") } : null; };
   const sbxMain = () => document.querySelector("main#view") || document.querySelector("main");
   function sbxHide(main) { [...main.children].forEach((c) => { if (c.id !== "sbx-hpage" && !c.hasAttribute("data-sbx-hid")) { c.setAttribute("data-sbx-hid", c.style.display || "-"); c.style.display = "none"; } }); }
   function sbxUnhide(main) { (main || document).querySelectorAll("[data-sbx-hid]").forEach((c) => { const v = c.getAttribute("data-sbx-hid"); c.style.display = v === "-" ? "" : v; c.removeAttribute("data-sbx-hid"); }); }
@@ -26097,10 +26190,10 @@ P .ca-say{font-size:15px}P .ca-say b{font-size:21px}P .ca-note{margin:8px 0 0;fo
       h = '<div class="tq-sx"><input type="search" data-ndq placeholder="🔎 Find any club, owner or ID" autocomplete="off" spellcheck="false"></div><div class="tq-sxr" hidden></div><div class="tq-hd">' + (F.fav.length ? "★ Favorites" : "Your clubs") + "</div>" + F.list.map((id) => club(id, "team")).join("") + "<hr>" + (on("allclubs") ? '<a class="tq-mtl" href="#/myclubs">📋 Master Team List<span class="tq-tp">' + F.own.length + " club" + (F.own.length === 1 ? "" : "s") + "</span></a>" : "") + '<a class="tq-mtl" href="/explorer">🔭 Team Explorer<span class="tq-tp">every club</span></a>'; }
     else if (k === "my") h = it("my:clubs", "🧢", "My clubs") + it("my:due", "⚡", "Due up", badge(due.length)) + it("pm", "✉️", "Messages", badge(PM.unread, true)) + it("my:kit", "🧰", "My Club Kit");
     else if (k === "games" && on("newgm")) h = GNEW.filter(([g]) => g !== "all" && g !== "live").map(([g, l]) => it("gsec:" + g, l.split(" ")[0], l.slice(l.indexOf(" ") + 1), badge(dn(g)))).join("") + (on("plhq") ? "<hr>" + it("plhq", "⭐", "Pro League HQ") : "");
-    else if (k === "season" && lgOn()) h = it("lgo:season", "🏆", "All leagues") + "<hr>" + it("lgo:y05/big", "🔴", "BigLeague") + it("lgo:y05/prolist", "🔵", "ProLeague") + (on("plhq") ? it("plhq", "⭐", "Pro League HQ") : "") + it("lgo:y05/userleagues", "🟢", "User Leagues") + (on("chal") ? it("chal", "🌍", "Challenges and Achievements") : "") + (on("scl") ? it("scl", "🎓", "College League") : "") + "<hr>" + it("lgo:y05/live", "📺", "Live games") + it("lgo:y05/top100", "📋", "Top 100") + it("lgo:y05/qual", "🎯", "Who's going up") + it("lgo:y05/seasons", "📜", "Past seasons");
-    else if (k === "season" && on("newlg")) h = it("lgp:bst", "🔴", "BigLeague") + it("lgp:pst", "🔵", "ProLeague") + (on("plhq") ? it("plhq", "⭐", "Pro League HQ") : "") + it("lgp:ul", "🟢", "User Leagues") + (on("chal") ? it("chal", "🌍", "Challenges and Achievements") : "") + (on("scl") ? it("scl", "🎓", "College League") : "") + "<hr>" + it("lgp:front", "🧢", "Where your clubs stand") + (on("leagues") ? it("lgp:stats", "⭐", "Season stats") : "");
+    else if (k === "season" && lgOn()) h = it("lgo:season", "🏆", "All leagues") + "<hr>" + it("lgo:y05/big", "🔴", "BigLeague") + it("lgo:y05/prolist", "🔵", "ProLeague") + (on("plhq") ? it("plhq", "⭐", "Pro League HQ") : "") + it("lgo:y05/userleagues", "🟢", "User Leagues") + (on("chal") ? it("chal", "🌍", "Challenges and Achievements") : "") + (on("sbmlb") ? it("sbmlb", "⚾", "SBMLB") : "") + (on("scl") ? it("scl", "🎓", "College League") : "") + "<hr>" + it("lgo:y05/live", "📺", "Live games") + it("lgo:y05/top100", "📋", "Top 100") + it("lgo:y05/qual", "🎯", "Who's going up") + it("lgo:y05/seasons", "📜", "Past seasons");
+    else if (k === "season" && on("newlg")) h = it("lgp:bst", "🔴", "BigLeague") + it("lgp:pst", "🔵", "ProLeague") + (on("plhq") ? it("plhq", "⭐", "Pro League HQ") : "") + it("lgp:ul", "🟢", "User Leagues") + (on("chal") ? it("chal", "🌍", "Challenges and Achievements") : "") + (on("sbmlb") ? it("sbmlb", "⚾", "SBMLB") : "") + (on("scl") ? it("scl", "🎓", "College League") : "") + "<hr>" + it("lgp:front", "🧢", "Where your clubs stand") + (on("leagues") ? it("lgp:stats", "⭐", "Season stats") : "");
     else if (k === "games") h = GSECS.filter(([g]) => g !== "all").map(([g, l]) => it("gsec:" + g, l.split(" ")[0], l.slice(l.indexOf(" ") + 1), badge(dn(g)))).join("") + (on("plhq") ? "<hr>" + it("plhq", "⭐", "Pro League HQ") : "");
-    else if (k === "season") h = SSECS.filter(([g]) => g !== "all").map(([g, l]) => it("ssec:" + g, l.split(" ")[0], g === "pro" ? "ProLeague rankings" : g === "lists" ? "Star Lists" : l.slice(l.indexOf(" ") + 1))).join("") + (on("plhq") ? "<hr>" + it("plhq", "⭐", "Pro League HQ") : "") + (on("chal") ? it("chal", "🌍", "Challenges and Achievements") : "") + (on("scl") ? it("scl", "🎓", "College League") : "");
+    else if (k === "season") h = SSECS.filter(([g]) => g !== "all").map(([g, l]) => it("ssec:" + g, l.split(" ")[0], g === "pro" ? "ProLeague rankings" : g === "lists" ? "Star Lists" : l.slice(l.indexOf(" ") + 1))).join("") + (on("plhq") ? "<hr>" + it("plhq", "⭐", "Pro League HQ") : "") + (on("chal") ? it("chal", "🌍", "Challenges and Achievements") : "") + (on("sbmlb") ? it("sbmlb", "⚾", "SBMLB") : "") + (on("scl") ? it("scl", "🎓", "College League") : "");
     else if (k === "training") { if (!F.own.length) return { h: "", F };
       h = it("plan", "📋", "ClipBoard") + it("log", "📜", "Training Log") + (phone ? "" : '<div class="tq-sub">' + it("trainhere", "🏋️", "Train", '<span class="tq-r">›</span>') + '<div class="tq-fly">') + '<div class="tq-hd">' + (phone ? "🏋️ " : "") + "Train a " + (F.fav.length ? "favorite" : "club") + "</div>" + F.list.map((id) => club(id, "train")).join("") +
         (on("allclubs") ? (phone ? "" : "<hr>") + '<a class="tq-mtl" href="#/myclubs">📋 All my clubs ›</a>' : "") + (phone ? "" : "</div></div>") + (qdOn() ? '<a href="#/tickets/quickdraw" data-qdopen=""><span class="tq-ic">⚡</span><span class="tq-nm">QuickDraw QuickTrain</span>' + (qdNew() ? '<span class="tq-tp">New</span>' : "") + '</a>' : "") + it("lineup", "🧩", "Lineup Builder", badge(laOff())); }
@@ -26148,6 +26241,7 @@ P .ca-say{font-size:15px}P .ca-say b{font-size:21px}P .ca-note{margin:8px 0 0;fo
     else if (act === "plhq") location.hash = "#/plhq";
     else if (act === "chal") location.hash = "#/challenges";
     else if (act === "scl") location.hash = "#/scl";
+    else if (act === "sbmlb") location.hash = "#/sbmlb";
     else if (act === "plan") { if (cur) cbOpen(Number(cur), "plan"); }
     else if (act === "log") { try { const v = localStorage.getItem("sbx-squad-view") || "skills"; if (v !== "recap") { localStorage.setItem("sbx-squad-prev", v); localStorage.setItem("sbx-squad-view", "recap"); } } catch (_) {}
       toTeam(cur, () => { try { tsecSet("squad"); } catch (_) {} const t = document.querySelector("main table.squad"); if (t) { try { squadView(t); } catch (_) {} (document.getElementById("sbx-recap") || t).scrollIntoView({ behavior: "smooth", block: "start" }); } }); }
@@ -26167,6 +26261,7 @@ P .ca-say{font-size:15px}P .ca-say b{font-size:21px}P .ca-note{margin:8px 0 0;fo
     if (on("tixinv")) kit.push(row('href="#/tickets"', "🎟", "Ticket inventory", "Every ticket on every club you own"));
     if (on("plhq")) kit.push(row('href="#/plhq"', "⭐", "Pro League HQ", "ProLeague games to start and who's coming at you"));
     if (on("chal")) kit.push(row('href="#/challenges"', "🌍", "Challenges and Achievements", "Around the World, every medal and what's next"));
+    if (on("sbmlb")) kit.push(row('href="#/sbmlb"', "⚾", "SBMLB", "MLB Lockout League standings, series and teams"));
     if (on("scl")) kit.push(row('href="#/scl"', "🎓", "College League", "Standings, the Coaches Poll, brackets and past champions"));
     // 📧 SmallBall.club emails (Slip, Dec 13: "these email options should be right in the ClubKit"): opens the emails page with your clubs filled in
     { let ids = []; try { ids = [...ownIds()].slice(0, 10); } catch (_) {}
@@ -26214,7 +26309,7 @@ P .ca-say{font-size:15px}P .ca-say b{font-size:21px}P .ca-note{margin:8px 0 0;fo
   function sbxRoute() {
     sbxNav();
     const r = sbxRouteOf(), main = sbxMain();
-    const okKind = r && (r.kind === "my" ? on("mysb") : r.kind === "ch" ? on("sbsnch") : r.kind === "tix" ? on("tixinv") : r.kind === "plhq" ? on("plhq") : r.kind === "chal" ? on("chal") : r.kind === "scl" ? on("scl") : r.kind === "clubs" ? on("allclubs") : r.kind === "hill" ? on("hillpage") : r.kind === "sbtc" ? (on("hillpage") || on("tourpage")) : on("tourpage"));
+    const okKind = r && (r.kind === "my" ? on("mysb") : r.kind === "ch" ? on("sbsnch") : r.kind === "tix" ? on("tixinv") : r.kind === "plhq" ? on("plhq") : r.kind === "chal" ? on("chal") : r.kind === "scl" ? on("scl") : r.kind === "sbmlb" ? on("sbmlb") : r.kind === "clubs" ? on("allclubs") : r.kind === "hill" ? on("hillpage") : r.kind === "sbtc" ? (on("hillpage") || on("tourpage")) : on("tourpage"));
     if (r && r.kind === "tix" && r.arg === "quickdraw" && !on("tixinv")) { try { history.replaceState(null, "", "#/tickets"); } catch (_) {} qdOffer(); return; }
     if (!r || !okKind || !main) {
       if (!r && location.hash) SBXR.from = location.hash;
@@ -26229,7 +26324,7 @@ P .ca-say{font-size:15px}P .ca-say b{font-size:21px}P .ca-note{margin:8px 0 0;fo
     if (!el) { el = document.createElement("div"); el.id = "sbx-hpage"; el.className = "in"; }
     if (el.parentNode !== main) main.appendChild(el);
     sbxHide(main);
-    el.dataset.kind = r.kind; el.setAttribute("aria-label", r.kind === "my" ? "My SmallBall" : r.kind === "ch" ? "Community Channel" : r.kind === "tix" ? "Ticket inventory" : r.kind === "plhq" ? "Pro League HQ" : r.kind === "chal" ? "Challenges and Achievements" : r.kind === "scl" ? "SmallBall College League" : r.kind === "clubs" ? "Master Team List" : r.kind === "hill" ? "Hold the Hill" : r.kind === "sbtc" ? "My SBTC" : "Tournaments");
+    el.dataset.kind = r.kind; el.setAttribute("aria-label", r.kind === "my" ? "My SmallBall" : r.kind === "ch" ? "Community Channel" : r.kind === "tix" ? "Ticket inventory" : r.kind === "plhq" ? "Pro League HQ" : r.kind === "chal" ? "Challenges and Achievements" : r.kind === "scl" ? "SmallBall College League" : r.kind === "sbmlb" ? "SmallBall MLB Lockout League" : r.kind === "clubs" ? "Master Team List" : r.kind === "hill" ? "Hold the Hill" : r.kind === "sbtc" ? "My SBTC" : "Tournaments");
     // SmallBall redraws its page after the address changes: keep its "Nothing here" hidden and the Hill page in place
     if (!SBXR.mo) { SBXR.mo = new MutationObserver(() => { const m2 = sbxMain(), e2 = document.getElementById("sbx-hpage"); if (!sbxRouteOf() || !m2) return; if (e2 && e2.parentNode !== m2) m2.appendChild(e2); sbxHide(m2); });
       SBXR.mo.observe(main, { childList: true }); }
@@ -26250,6 +26345,8 @@ P .ca-say{font-size:15px}P .ca-say b{font-size:21px}P .ca-note{margin:8px 0 0;fo
       clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); clearInterval(AC.t); AC.t = 0; caOpen(r.arg);
     } else if (r.kind === "scl") {
       clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); clearInterval(AC.t); AC.t = 0; clpOpen(r.arg);
+    } else if (r.kind === "sbmlb") {
+      clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); clearInterval(AC.t); AC.t = 0; mlpOpen(r.arg);
     } else if (r.kind === "clubs") {
       clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); acRender(); if (kindChanged || !AC.t) { acLoad(false); clearInterval(AC.t); AC.t = setInterval(() => { if (!document.hidden && SBXR.kind === "clubs") acLoad(false); }, 300000); }
     } else if (r.kind === "sbtc") {
@@ -26751,6 +26848,7 @@ html.sbx-t #sbx-my table.my-due thead{display:none}html.sbx-t #sbx-my table.my-d
   //   id · d: date · on: its switch in FEATURES ("fold" = the front page's own fold) or go: the settings part with its choices
   //   n: name (left out = the switch's own name) · x: one or two plain sentences · pc: 1 = computers and iPads only
   const KT_LOG = [
+    { id: "sbmlb", d: "Dec 27", on: "sbmlb", x: "The MLB Lockout League has its own page: standings, today's series, the schedule and every team. It's in the Leagues menu." },
     { id: "scl", d: "Dec 27", on: "scl", x: "Clubs in the SmallBall College League see their games and play windows on My SBTC and the Tournaments page, and Due Up says when it's your turn to start." },
     { id: "lgpage", d: "Dec 26", on: "lgpage", x: "Season is now Leagues: one-tap links, a season clock, a door for each league, and where all your clubs stand. Move, add or restyle any box with 🧩 Build my page. Turn it off for the old Season page." },
     { id: "ssty", d: "Dec 26", n: "⭐ The stars are settled", x: "Simple decimal with chips won the vote. Pick Simple decimal or Simple, with or without chips, in ⚙ → ⭐ Star style." },
@@ -27244,7 +27342,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       else if (!r.note) h += '<div class="gl-l">✅ Done for today. New games at midnight ET.</div>';
     });
     if (D && D.trial !== false) h += '<div class="gl-l" style="opacity:.9">🧪 <b>Trial run:</b> forgot to play, or still learning the ropes? That\'s fine. Play when you remember and ask questions anytime. The first few weeks are about getting our feet under us.</div>';
-    h += '<div class="gl-b"><a class="sbx-k-link" href="' + SBX_SITE + 'league/" target="_blank" rel="noopener">Series &amp; standings ›</a></div></div>';
+    h += '<div class="gl-b">' + (on("sbmlb") ? '<a class="sbx-k-link" href="#/sbmlb">Series &amp; standings ›</a>' : '<a class="sbx-k-link" href="' + SBX_SITE + 'league/" target="_blank" rel="noopener">Series &amp; standings ›</a>') + '</div></div>';
     if (C) {
       h += '<div class="gl-c"><div class="gl-t">🏈 College Football Playoff</div>';
       if (!CF.length) h += '<div class="gl-l">No playoff game coming up for your clubs. Claim a school: 4 BigLeague games on real playoff game days, each club starts 2.</div><div class="gl-b"><a class="sbx-k-btn sm" href="' + SBX_SITE + 'playoff/#claim" target="_blank" rel="noopener">🏈 Claim a school</a></div>';
@@ -28501,6 +28599,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     }).join("");
     return '<div style="pointer-events:auto;background:linear-gradient(180deg,#0f2a5c,#0b1430);color:#f4efe2;border-radius:14px;padding:11px 12px 11px 14px;box-shadow:0 10px 28px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.1);border-left:5px solid #c8102e">' +
       '<div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:15px">⚾ ' + esc(D.name || "MLB Lockout League") + "</b>" +
+      (on("sbmlb") ? '<a href="/#/sbmlb"' + (location.pathname === "/" ? "" : ' target="_blank" rel="noopener"') + ' style="color:#facc15;font-size:12px;text-decoration:none;white-space:nowrap">🏆 Standings</a>' : "") +
       '<a href="' + SBX_SITE + 'league/" target="_blank" rel="noopener" style="color:#facc15;font-size:12px;text-decoration:none;white-space:nowrap">🗂️ League Central</a>' +
       '<button type="button" data-mlbchip title="Hide this card" style="flex:none;border:0;border-radius:999px;padding:4px 8px;font:800 12px/1 system-ui,sans-serif;cursor:pointer;background:rgba(0,0,0,.25);color:inherit">▁ Hide</button></div>' +
       ln + (D.trial !== false ? '<div style="margin-top:6px;font-size:12px;opacity:.75">🧪 Trial run: play when you can, even 1 game helps.</div>' : "") + "</div>";
@@ -28933,7 +29032,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     const mine = dueLeague(ownIds()), left = mine.reduce((n, r) => n + (r.opps.length ? r.left : 0), 0);
     let h = '<div class="lh"><b>User Leagues</b><span>Made by players, each with its own standings. The games usually count in the BigLeague too.</span></div><div class="lcs">' + hill(false) + hill(true) +
       '<div class="lcd"><b>⚾ ' + esc((D && D.name) || "MLB Lockout League") + "</b><p>" + (mine.length ? and(mine.map((r) => "<b>" + esc(dueNm(r.me)) + "</b> reps the " + esc(r.team))) + "." : "Rep a real MLB team and play its series. New games every day at midnight ET.") + "</p>" +
-        '<div class="lbs"><a class="lg1" href="' + SBX_SITE + 'league/"' + ext + ">League Central ›</a>" + (left ? '<button type="button" class="lg1" data-lgn="gsec:lg">▶ ' + left + " game" + (left === 1 ? "" : "s") + " left today</button>" : "") + '<a class="lg2" href="' + SBX_SITE + (mine.length ? 'league/club/"' + ext + ">🏠 Clubhouses" : 'league/join/"' + ext + ">📧 Join") + "</a></div></div>";
+        '<div class="lbs">' + (on("sbmlb") ? '<a class="lg1" href="#/sbmlb">Standings ›</a>' : "") + '<a class="lg1" href="' + SBX_SITE + 'league/"' + ext + ">League Central ›</a>" + (left ? '<button type="button" class="lg1" data-lgn="gsec:lg">▶ ' + left + " game" + (left === 1 ? "" : "s") + " left today</button>" : "") + '<a class="lg2" href="' + SBX_SITE + (mine.length ? 'league/club/"' + ext + ">🏠 Clubhouses" : 'league/join/"' + ext + ">📧 Join") + "</a></div></div>";
     if (cfbNow().length) h += '<div class="lcd"><b>🏈 College Football Playoff</b><p>Claim a school and play its real playoff game in SmallBall.</p><div class="lbs"><a class="lg1" href="' + SBX_SITE + 'playoff/"' + ext + ">Bracket ›</a></div></div>";
     (LGP.feat || []).slice(0, 6).forEach((x) => { const u = String(x.link || ""), when = String(x.when || "");
       h += '<div class="lcd"><b>' + esc(x.name) + "</b><p>" + esc(when || "A league run by another group.") + '</p><div class="lbs"><a class="lg1" href="' + esc(u.startsWith(W) ? u : SBX_SITE + "featured/?k=league#l-" + x.id) + '"' + ext + '>Visit ›</a><a class="lg2" href="' + SBX_SITE + "featured/?k=league#l-" + esc(x.id) + '"' + ext + ">About it</a></div></div>"; });
@@ -29418,7 +29517,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     const hill = (farm) => { const V = (H ? hillViews(H) : []).find((v) => !!v.isFarm === farm), my = ids.flatMap((id) => lgpSpots(H, id).filter((x) => !!x.V.isFarm === farm).map((x) => y5A("#/team/" + esc(id), esc(clubName(id))) + " " + esc(x.t.replace(/ on the .*$/, ""))));
       return box(farm ? "The Farm Hill" : "Hold the Hill", farm ? "green" : "red", (farm ? "The same climb as the Hill, for smaller clubs." : "A king-of-the-hill ladder. Charge the club above you and take its spot.") + (V && V.ace && V.ace.club ? " " + (farm ? "The Farm Dog" : "The Ace") + " is <b>" + esc(V.ace.club) + "</b>." : "") + (V && V.ladder ? " " + V.ladder.length + " on the ladder." : ""), my, [[farm ? "#/hill/farm" : "#/hill", farm ? "Farm Hill page" : "Hill page"]]); };
     const reps = ((D && D.cities) || []).flatMap((c) => (c.reps || []).filter((x) => ids.includes(String(x.id))).map((x) => y5A("#/team/" + esc(x.id), esc(clubName(x.id))) + " for the " + esc(c.team)));
-    return '<div class="y5-uls">' + hill(false) + hill(true) + box(esc((D && D.name) || "SmallBall MLB Lockout League"), "navy", "Rep a real MLB team and play its series. New games every day." + (D && D.reps ? " " + +D.reps + " clubs in " + +D.active + " teams." : ""), reps, [[S("league/"), "League Central"], reps.length ? [S("league/club/"), "Clubhouses"] : [S("league/join/"), "Join"]]) +
+    return '<div class="y5-uls">' + hill(false) + hill(true) + box(esc((D && D.name) || "SmallBall MLB Lockout League"), "navy", "Rep a real MLB team and play its series. New games every day." + (D && D.reps ? " " + +D.reps + " clubs in " + +D.active + " teams." : ""), reps, [...(on("sbmlb") ? [["#/sbmlb", "Standings and series"]] : []), [S("league/"), "League Central"], reps.length ? [S("league/club/"), "Clubhouses"] : [S("league/join/"), "Join"]]) +
       box("College Football Playoff", "orange", "Claim a school and play its real playoff game in SmallBall." + (cfb.length ? "" : " No games on right now."), [], [[S("playoff/"), "Bracket"]]) +
       ((F && F.league) || []).map((x) => { const u = String(x.link || ""), pg = S("featured/?k=league#l-" + encodeURIComponent(x.id)); return box(esc(x.name), "purple", [x.when, x.entry].filter(Boolean).map((t) => esc(t)).join("<br>") || "A league run by another group.", [], (/^https:\/\//.test(u) ? [[u, "Visit"]] : []).concat([[pg, "About it"]])); }).join("") + "</div>" +
       (F ? "" : F === null ? '<p class="y5-wait">Leagues run by other groups didn\'t load. ' + y5A(S("featured/?k=league"), "See them on the website") + "</p>" : y5Wait(F)) + '<p class="y5-c">Run a league? ' + y5A(S("featured/submit/?k=league"), "Add it here") + " &nbsp; Looking for a bracket? " + y5A("#/tourneys", "Tournaments") + "</p>";
