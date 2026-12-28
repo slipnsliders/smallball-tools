@@ -34,9 +34,9 @@ const man = (c) => !c.kind && !c.car, own = (c) => man(c) && +c.club.t === MINE;
 
 setNow(OPEN - 60e3);
 { const w = await go({ do: "weekly", k: "me" }), p = await go({ do: "play", k: "me" }), me = await go({ do: "me", k: "me" });
-  ok(!w.ok && !p.ok && /January 2/.test(w.error + p.error) && me.wk.on === 0 && me.wk.at === OPEN && me.careerDay === 10 && me.capNext === 150 && !me.cap, "a minute before January 2: both packs wait, Career is still 10 a day"); }
+  ok(!w.ok && !p.ok && /January 2/.test(w.error + p.error) && me.wk.on === 0 && me.wk.at === OPEN && me.careerDay === 10 && !me.capNext && !me.cap, "a minute before January 2: both packs wait, Career is still 10 a day"); }
 setNow(OPEN + 1000);
-{ const me = await go({ do: "me", k: "me" }); ok(me.wk.on === 1 && me.wk.w === 0 && !me.wk.got && me.wk.next === OPEN + 7 * DAY && me.careerDay === 1 && me.cap === 150, "midnight Eastern on January 2: open by itself, week 0, binder 150, Career 1 a day"); }
+{ const me = await go({ do: "me", k: "me" }); ok(me.wk.on === 1 && me.wk.w === 0 && !me.wk.got && me.wk.next === OPEN + 7 * DAY && me.careerDay === 1 && !me.cap, "midnight Eastern on January 2: open by itself, week 0, no binder limit, Career 1 a day"); }
 setNow(Date.parse("2027-01-03T20:00:00Z"));
 // other collectors: 12 owners with a binder, the first of them already has every man of his club but one
 const others = await Promise.all(Array.from({ length: 12 }, (_, i) => go({ do: "weekly", k: "u" + (i + 40) })));
@@ -92,6 +92,7 @@ if (!process.argv.includes("--bot")) {
     const p = await ctx.newPage(), errs = []; p.on("pageerror", (e) => errs.push(e.message)); p.setDefaultTimeout(15000); return { p, errs, ctx }; };
   const fits = (p) => p.evaluate(() => innerWidth >= document.documentElement.scrollWidth), SUN = Date.parse("2027-01-03T20:00:00Z");
   for (const [name, opt, who] of [["computer", { viewport: { width: 1280, height: 900 } }, "me4"], ["phone", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, "me5"]]) {
+    setNow(SUN); await go({ do: "daily", k: who });   // the daily pack (tools/daily-pack-test.mjs) is out of the way
     const n = name + ": ", { p, errs, ctx } = await open(opt, who, SUN), text = (q) => p.locator(q).first().textContent(), shot = (x) => p.screenshot({ path: `${OUT}/${name}-${x}.png` });
     GAMES = 5; await p.goto("https://smallball.club/cards/"); await p.locator("#you .go").waitFor(); ok(/packs ready to rip/.test(await text("#you")) && /Weekly pack.*and Play pack/.test(await text("#you")) && await fits(p), n + "the front door says the weekly pack and the play pack are ready"); await shot("door");
     await p.goto("https://smallball.club/cards/open/?solo"); await p.locator("[data-fd]").first().waitFor(); ok(await p.locator("[data-fd]").count() >= 3 && /Weekly pack/.test(await text("[data-fd] >> nth=0")) && await fits(p), n + "the Rip page: " + (await p.locator("[data-fd] b").allTextContents()).join(", ")); await shot("packs");

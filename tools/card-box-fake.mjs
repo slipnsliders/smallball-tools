@@ -6,7 +6,9 @@ export function fakeBox(CardStore, env, store) {
   const all = {}, tick = () => new Promise((r) => setTimeout(r, Math.random() * 2));
   const make = (name) => {
     const M = new Map(); let t = null;
-    const storage = { get: async (k) => { await tick(); return copy(M.get(k)); }, put: async (k, v) => { M.set(k, copy(v)); await tick(); }, delete: async (k) => M.delete(k), list: async ({ prefix }) => { await tick(); return new Map([...M].filter(([k]) => k.startsWith(prefix)).map(([k, v]) => [k, copy(v)])); },
+    const storage = { get: async (k) => { await tick(); return Array.isArray(k) ? new Map(k.filter((x) => M.has(x)).map((x) => [x, copy(M.get(x))])) : copy(M.get(k)); },
+      put: async (k, v) => { for (const [a, x] of typeof k === "object" ? Object.entries(k) : [[k, v]]) { if (JSON.stringify(x).length > 1e6) throw new Error("value too big: " + a); M.set(a, copy(x)); } await tick(); },   // the real one takes 2 MB a value, and a letter can count as 2 bytes
+      delete: async (k) => { for (const x of [].concat(k)) M.delete(x); }, list: async ({ prefix }) => { await tick(); return new Map([...M].filter(([k]) => k.startsWith(prefix)).map(([k, v]) => [k, copy(v)])); },
       getAlarm: async () => (t ? 1 : null), setAlarm: async (at) => { if (t) clearTimeout(t); t = setTimeout(() => { t = null; all[name].o.alarm(); }, Math.max(0, at - Date.now())); t.unref(); } };
     return { o: new CardStore({ storage }, env), M };
   };

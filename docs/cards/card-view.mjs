@@ -134,7 +134,7 @@ function tint(root) {
   visReady.then(() => root.querySelectorAll("img.cc-vis[data-v]").forEach((im) => { if (VIS[im.dataset.v]) { im.src = VIS[im.dataset.v]; im.removeAttribute("data-v"); } }));
 }
 const PAR = { ref: "Refractor", gold: "Gold /50", holo: "Holo", one: "1 of 1", star: "🌟 Christmas Star", hawt: "🌭 HAWT DOG", glizzy: "🌭 Super Hot Dog Refractor", dog: "🌭 Hot Dog", sweater: "🧶 Ugly Sweater" };
-const ED = { xmas: " · 🎄 Christmas edition", preview: " · ⭐ Kept from a preview pack", hill: " · ⛰ Hill edition", mini: " · 🎟 Tournament mini pack", fb: " · 📝 Feedback mini pack", legends: " · 🏆 Legends", career: " · 🗂 Career", week: " · 🗓 Weekly pack", play: " · ⚾ Play pack", onair: " · 📺 SBSN On Air" };
+const ED = { xmas: " · 🎄 Christmas edition", preview: " · ⭐ Kept from a preview pack", hill: " · ⛰ Hill edition", mini: " · 🎟 Tournament mini pack", fb: " · 📝 Feedback mini pack", legends: " · 🏆 Legends", career: " · 🗂 Career", week: " · 🗓 Weekly pack", day: " · 🃏 Daily pack", play: " · ⚾ Play pack", onair: " · 📺 SBSN On Air" };
 // 📺 an On Air card's stamp: the day it aired and its running On Air number
 const AIR = (m) => m.air && m.air.n ? " · 📺 Aired " + esc(new Date(m.air.at + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })) + " · On Air #" + esc(m.air.n) : "";
 // Backs are always the same size as the front: squeeze the extras when there are many.

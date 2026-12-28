@@ -281,43 +281,28 @@ if (xmasOpen) {
   TC_DOWN = true; const D = await rush(150, 160); TC_DOWN = false;
   ok(D.every((o) => o.ok), "packs still open if Tournament Central can't be reached");
 }
-// 📚 binder room: free 150 from Jan 2 (CARDS_CAP_AT), extras box, Club Bucks pages, trades counted, turn-in mini pack
+// 📚 the binder has no limit: nothing is ever moved to the bulk box by itself, nothing to buy, trades counted, turn-in mini pack
 {
-  const capOn = Date.now() >= Date.parse("2027-01-02T05:00:00Z");
+  const partyOver = Date.now() >= Date.parse("2027-01-02T05:00:00Z");
   const trade = async (o) => (await W.fetch(new Request("https://smallball-bot/cards/trade", { method: "POST", body: JSON.stringify(o), headers: { "content-type": "application/json" } }), env, { waitUntil() {} })).json();
   const me = await go({ do: "me", email: "x", k: "tour" }), id = me.id, tid = (c) => c.mint + "-" + Date.parse(c.at).toString(36);
-  ok(me.ok && (capOn ? me.cap === 150 && me.capNext === undefined : me.cap === undefined && me.capNext === 150) && me.capAt === Date.parse("2027-01-02T05:00:00Z") && me.turnin === capOn, "binder room: 150 free slots, starts Jan 2 (no `cap` before then, so the trade relay doesn't limit early)" + (capOn ? " (on)" : " (not yet)"));
-  // fill this binder to 149 regular cards + a 1 of 1 and a gift (which take no slot)
+  ok(me.ok && !["cap", "capNext", "capUps"].some((k) => k in me) && me.turnin === partyOver, "no limit in the answer (the trade relay reads that as no limit)" + (partyOver ? " (after the party)" : " (party on)"));
   const B = JSON.parse(store["cards:" + id] || JSON.stringify({ cards: [], kept: {}, xmas: {} })); const men = JSON.parse(fs.readFileSync("docs/cards/packs/486/" + TOUR_CLUB + ".json")).men, at = new Date().toISOString();
-  B.cards = Array.from({ length: 149 }, (_, i) => Object.assign({}, men[i % men.length], { par: "", ed: "xmas", mint: 900000 + i, at, club: { t: +TOUR_CLUB, n: "T", st: 5 } }));
-  B.cards.push(Object.assign({}, men[0], { par: "one", mint: 900200, at }), { kind: "gift", id: "SQ-1", n: "Santa Small", mint: 900201, at });
+  B.cards = Array.from({ length: 400 }, (_, i) => Object.assign({}, men[i % men.length], { par: "", ed: "xmas", mint: 900000 + i, at, club: { t: +TOUR_CLUB, n: "T", st: 5 } }));
+  B.cards.push(Object.assign({}, men[0], { par: "one", mint: 900500, at }), { kind: "gift", id: "SQ-1", n: "Santa Small", mint: 900501, at });
   store["cards:" + id] = JSON.stringify(B);
-  const g0 = await go(null, "?id=" + id);
-  ok(g0.used === 149 && (g0.cap || g0.capNext) === 150, "1 of 1s and gift cards take no slot (149 of 150 used)");
-  if (!capOn) {
+  ok((await go(null, "?id=" + id)).used === 400, "400 cards and counting");
+  const mp = me.minis && me.minis[0]; if (mp && (partyOver || xmasOpen)) { const o = await go({ do: "mini", email: "x", k: "tour", t: mp.slug }); ok(o.ok && !o.pack.some((c) => c.box), "a new pack goes in the binder, all of it"); }
+  const n1 = (await go({ do: "me", email: "x", k: "tour" })), first = n1.cards.find((c) => !c.box && !c.par && !c.kind);
+  const b1 = await go({ do: "box", email: "x", k: "tour", card: tid(first) }), u1 = await go({ do: "unbox", email: "x", k: "tour", card: tid(first) });
+  ok(b1.ok && b1.used === n1.used - 1 && u1.ok && u1.used === n1.used, "📦 a card goes in the bulk box and back out");
+  ok(!(await go({ do: "buycap", email: "x", k: "tour", n: 100 })).ok && HILLW.bank === 12000, "an old page can't spend Club Bucks on pages");
+  if (!partyOver) {
     const t0 = await trade({ do: "turnin", id: "early", who: id, at: Date.now(), cards: B.cards.slice(0, 10) });
     ok(!t0.ok, "no turn-ins before Jan 2 (" + t0.error + ")");
-    const mp = xmasOpen && me.minis && me.minis[0]; if (mp) { const o = await go({ do: "mini", email: "x", k: "tour", t: mp.slug }); ok(o.ok && !o.pack.some((c) => c.box), "before Jan 2 nothing goes to the extras box"); }
   } else {
-    const mp = me.minis && me.minis[0];
-    if (mp) { const o = await go({ do: "mini", email: "x", k: "tour", t: mp.slug }); const bx = o.pack.filter((c) => c.box).length;
-      ok(o.ok && bx === 5 && o.used === 150, "full binder: the mini pack's 6 cards, 1 fits and 5 wait in the extras box, none lost (" + o.cards.length + " cards)"); }
-    const full = await go({ do: "me", email: "x", k: "tour" }), boxed = full.cards.find((c) => c.box), first = full.cards.find((c) => !c.box && !c.par && !c.kind);
-    if (boxed) ok(!(await go({ do: "unbox", email: "x", k: "tour", card: tid(boxed) })).ok, "can't move a card in while the binder is full");
-    const b1 = await go({ do: "box", email: "x", k: "tour", card: tid(first) });
-    ok(b1.ok && b1.used === 149, "📦 a card moved to the extras box frees a slot");
-    if (boxed) { const u1 = await go({ do: "unbox", email: "x", k: "tour", card: tid(boxed) }); ok(u1.ok && u1.used === 150 && !u1.cards.find((c) => tid(c) === tid(boxed)).box, "⬆ and a waiting card moves in"); }
-    // the relay's counts: 5 traded away, 2 traded in
     ok((await trade({ do: "moves", b: id, out: B.cards.slice(1, 6).map(tid), in: [{ mint: 1, at, par: "" }, { mint: 2, at, par: "one" }], at: Date.now() })).ok, "relay sends its trade counts");
     ok((await trade({ do: "moves", b: id, out: [], in: [], at: Date.now() - 60000 })).old, "an older count is ignored");
-    const g1 = await go(null, "?id=" + id); ok(g1.used === 150 - 5 + 1, "room counts trades: −5 away, +1 in (a 1 of 1 traded in takes no slot): " + g1.used);
-    // ➕ Club Bucks pages
-    const w = await go({ do: "capme", email: "x", k: "tour" }); ok(w.ok && w.wallet.bank === 12000, "wallet read from the Hill (₵" + w.wallet.bank + ")");
-    const c1 = await go({ do: "buycap", email: "x", k: "tour", n: 100 }); ok(c1.ok && c1.cap === 250 && HILLW.bank === 7000, "+100 slots for ₵5,000: cap 250");
-    const c2 = await go({ do: "buycap", email: "x", k: "tour", n: 250 }); ok(!c2.ok && c2.cap === undefined && /cost/.test(c2.error), "not enough Club Bucks: nothing added (" + c2.error + ")");
-    ok(!(await go({ do: "buycap", email: "x", k: "tour", n: 99 })).ok, "only +100/+250/+500");
-    // a lost answer: the Hill charged rid …-1 but the bot never saved; the retry is "Already paid" and adds the room, not charged again
-    HILLW.paid.add(id + "-1"); const c3 = await go({ do: "buycap", email: "x", k: "tour", n: 100 }); ok(c3.ok && c3.cap === 350 && HILLW.bank === 7000, "a resend after a lost answer isn't charged twice");
     // 🎟 turn-in: the relay retired 10 and asks for the pack; a resend gives the same pack
     const ten = B.cards.slice(10, 20), n0 = JSON.parse(store["cards:" + id]).cards.length;
     const t1 = await trade({ do: "turnin", id: "tin-1", who: id, at: Date.now(), cards: ten }), t2 = await trade({ do: "turnin", id: "tin-1", who: id, at: Date.now(), cards: ten });

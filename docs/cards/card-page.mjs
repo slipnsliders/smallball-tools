@@ -14,7 +14,7 @@ const call = (b) => fetch(RELAY, { method: "POST", headers: { "content-type": "a
 const story = (id, fresh) => fetch(RELAY + "?card=" + id + (fresh ? "&now=" + Date.now() : ""), { signal: AbortSignal.timeout(12000) }).then((r) => r.json()).then((o) => (o && (o.id === id || o.ok === false) ? o : null)).catch(() => null);
 const OFF = "Couldn't reach SmallBall.club. Try again in a minute.";
 const when = (t) => new Date(t).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " ET";
-const PACK = { xmas: "a Christmas pack", league: "a Christmas pack", legends: "a Legends pack", season: "a Season pack", career: "a Career pack", week: "a weekly pack", play: "a Play pack", fb: "a feedback mini pack", drama: "a Drama Gift", hill: "a Hill pack", mini: "a tournament mini pack", turnin: "the mini pack for turning in 10 cards" };
+const PACK = { xmas: "a Christmas pack", league: "a Christmas pack", legends: "a Legends pack", season: "a Season pack", career: "a Career pack", week: "a weekly pack", day: "a daily pack", play: "a Play pack", fb: "a feedback mini pack", drama: "a Drama Gift", hill: "a Hill pack", mini: "a tournament mini pack", turnin: "the mini pack for turning in 10 cards" };
 const NOBODY = "A private collector", nm = (n) => (n === "" ? NOBODY : n === "Collector" || n == null ? "A collector" : n);
 
 const CSS = `.cvw{width:min(calc(620px + 280px*var(--cvk,1.07)),calc(100vw - 16px));max-width:none;max-height:calc(100dvh - 16px);overflow:auto;box-sizing:border-box;padding:18px;border:2px solid #ffe066;border-radius:16px;background:#1c1240;color:#fff;font:400 16px/1.45 Barlow,system-ui,sans-serif;text-align:left}
