@@ -85,10 +85,11 @@
   }
   function note(o) {
     box('<h2 id="dh">Say hello to ' + esc(o.n) + '</h2><ol><li>Make this sound like you.<textarea id="wt" maxlength="' + NOTE_MAX + '" aria-label="Your note">' + esc(words(o)) + '</textarea><span class="ww-cnt" id="wc"></span><button type="button" class="ww-btn one-main" id="wcp">Copy the note</button></li>' +
-      '<li><a href="' + SB + '/training" target="_blank" rel="noopener">Open your trainer</a> and tap your Box of Notes in the ticket tray.</li><li>In the To box, type <b>' + o.c + '</b> and pick ' + esc(o.cn) + '. Paste the note and send it.</li></ol>' +
+      '<li><a id="wtr" href="' + SB + '/training" target="_blank" rel="noopener">Open your trainer</a> and tap your Box of Notes in the ticket tray.</li><li>In the To box, type <b>' + o.c + '</b> and pick ' + esc(o.cn) + '. Paste the note and send it.</li></ol>' +
       '<p>No note cards left? <a href="' + SB + '/#/team/' + o.c + '" target="_blank" rel="noopener">Play them a friendly game</a> instead. Pick a club of yours close to their stars.</p>' +
       '<div class="ww-row"><button type="button" class="ww-btn one-alt" id="wd">I said hello</button><button type="button" class="ww-btn one-alt" data-x>Later</button></div>');
-    var t = $('wt'), c = function () { $('wc').textContent = t.value.length + ' of ' + NOTE_MAX; }; t.oninput = c; c();
+    var t = $('wt'), c = function () { $('wc').textContent = t.value.length + ' of ' + NOTE_MAX; $('wtr').href = SB + '/training#sbxnote=' + o.c + '&t=' + encodeURIComponent(t.value); };   // the club and the words ride along for a Club Kit that can fill SmallBall's note in; without one it's just the trainer
+    t.oninput = c; c();
     $('wcp').onclick = function () { var b = this, ok = function () { b.textContent = 'Copied'; }, hand = function () { t.focus(); t.select(); try { if (document.execCommand('copy')) return ok(); } catch (e) {} b.textContent = 'Press and hold the note to copy it'; };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.value).then(ok, hand); else hand(); };
     $('wd').onclick = function () { said(o); };
