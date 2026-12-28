@@ -25,7 +25,7 @@ button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:10px 16
 <label for="op">Sign-ups</label><select id="op"><option value="1">Open</option><option value="0">Closed</option></select>
 <button class="go" id="b-save">Save</button></div>
 <div class="card"><h2>Results and refunds</h2><p class="muted" style="margin:0">The show sends the results by itself. Use this only if it didn't, or to fix a mistake. Saving pays the Club Bucks bets.</p>
-<label for="bk">Bracket</label><select id="bk"><option value="3">8 to 10★</option><option value="2">5 to 7.9★</option><option value="1">Under 5★</option></select>
+<label for="bk">Bracket</label><select id="bk"><option value="4">Elite</option><option value="3">8 to 10★</option><option value="2">5 to 7.9★</option><option value="1">Under 5★</option></select>
 <div id="pl"></div><button class="go" id="b-res">Save the results</button> <button class="one-alt" id="b-off"></button><p class="muted" id="off-t" style="margin:8px 0 0"></p></div>
 <div class="card"><h2 id="n"></h2><div id="list"></div><button class="one-alt" id="b-copy">Copy the club list</button></div>
 </div></div>
@@ -38,14 +38,16 @@ button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:10px 16
   function ms(v) { if (!v) return 0; var t = Date.parse(v + 'Z'), g = t; for (var i = 0; i < 3; i++) g += t - Date.parse(et(g) + 'Z'); return g; }   // the Eastern clock time, whatever zone this browser is in
   function call(b) { b.key = key; $('msg').textContent = 'One moment…'; return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).then(function (r) { return r.json(); }).catch(function () { return {}; }).then(function (o) { $('msg').textContent = o.ok ? '' : o.error || 'The bot didn\'t answer. Try again.'; if (o.ok) { D = o; draw(); } return o.ok; }); }
   function draw() {
-    $('login').hidden = true; $('v').hidden = false; $('at').value = et(D.cfg.at); $('cl').value = et(D.cfg.close); $('cap').value = D.cfg.cap; $('ng').value = D.cfg.nights; $('op').value = D.cfg.open ? '1' : '0'; list(); places();
+    $('login').hidden = true; $('v').hidden = false; $('at').value = et(D.cfg.at); $('cl').value = et(D.cfg.close); $('cap').value = D.cfg.cap; $('ng').value = D.cfg.nights; $('op').value = D.cfg.open ? '1' : '0'; list();
+    var in1 = D.in.filter(function (x) { return !x.wait; }).map(function (x) { return x.bk; }); if (in1.length && in1.indexOf(Number($('bk').value)) < 0) $('bk').value = Math.max.apply(null, in1);   // start on a bracket that has clubs
+    places();
   }
   function list() {
     var A = D.all, seen = {}; A.forEach(function (x) { var o = OWN[x.id]; if (o) seen[o.k] = (seen[o.k] || 0) + 1; });
     $('n').textContent = A.length + (A.length === 1 ? ' club' : ' clubs') + ' signed up' + (D.next ? ' for next weekend' : '');
     $('list').innerHTML = A.map(function (x, i) { var o = OWN[x.id]; return '<div class="row"><span>' + (i + 1) + '. <b>' + esc(x.n) + '</b> #' + esc(x.id) + '<small>' + BK[x.bk] + (x.st == null ? ' (stars not known yet)' : ', ' + x.st + '★') + (x.wait ? ' · waiting list' : '') + '<br>' + (o ? esc(o.n) + (seen[o.k] > 1 ? ' · same owner has ' + seen[o.k] + ' in' : '') + '<br>' : '') + esc(x.mail) + (x.dc ? ' · Discord: ' + esc(x.dc) : '') + '</small></span><button class="one-alt" data-x="' + esc(x.id) + '">Take out</button></div>'; }).join('') || '<p class="muted">Nobody yet.</p>';
   }
-  var BK = { 3: '8 to 10★', 2: '5 to 7.9★', 1: 'Under 5★' };
+  var BK = { 4: 'Elite', 3: '8 to 10★', 2: '5 to 7.9★', 1: 'Under 5★' };
   function places() {
     var b = Number($('bk').value), F = D.in.filter(function (x) { return x.bk === b && !x.wait; }), P = (D.res && D.res[b] && D.res[b].places) || [], h = '';
     for (var i = 0; i < Math.min(4, F.length); i++) h += '<label for="p' + i + '">' + ['Champion', '2nd', '3rd', '4th'][i] + '</label><select id="p' + i + '"><option value="">Pick a club</option>' + F.map(function (x) { return '<option value="' + esc(x.id) + '"' + (P[i] === x.id ? ' selected' : '') + '>' + esc(x.n) + ' #' + esc(x.id) + '</option>'; }).join('') + '</select>';
