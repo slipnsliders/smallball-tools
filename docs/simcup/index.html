@@ -109,7 +109,7 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 <details><summary>How close is it to real SmallBall?</summary><p>Very close, because it's the same engine. We replayed 159 real games to check: ours averaged 14.4 runs a game and the real ones 15.1. As in a real game, the better club usually wins and close matchups can go either way.</p></details>
 <details><summary>Is it really live?</summary><p>The show is live. The games are worked out before they air, so results stay secret until they air on SBSN.</p></details>
 <details><summary>What if the losers bracket club wins the grand final?</summary><p>Then both clubs have lost once, so they play one more game for the title.</p></details>
-<details><summary>Can I bet on it?</summary><p>No. The result exists before the game airs, so there are no bets on these games.</p></details>
+<details><summary>Can I bet on it?</summary><p>Yes, with Club Bucks (play money, never real money). Bets stay open until the tournament starts<span id="q-bet"></span>, then they're closed for the night. The betting page is being built now. Its link goes up here when it opens.</p></details>
 <details><summary>Will people see my players' skills?</summary><p>No. We need the exact numbers to run the game, but we never publish them.</p></details>
 <details><summary>Do these games count anywhere?</summary><p>Only in this bracket. They stay out of SmallBall's standings, Real Stats, the record books and Hold the Hill.</p></details>
 <details><summary>Is this the Sunday Sandlot Scramble?</summary><p>No. In the Scramble you team up with another club and play real games. Here each club plays for itself, and the games run without you.</p></details>
@@ -135,7 +135,7 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
   function spot(id) { for (var i = 0; i < S.in.length; i++) if (S.in[i].id === id) return i + 1; return 0; }
   function draw() {
     if (S.at) $('f-when').textContent = when(S.at);
-    $('f-cap').textContent = $('s-cap').textContent = S.cap; $('s-close').textContent = S.close ? ' (' + when(S.close) + ')' : '';
+    $('f-cap').textContent = $('s-cap').textContent = S.cap; $('s-close').textContent = S.close ? ' (' + when(S.close) + ')' : ''; $('q-bet').textContent = S.at ? ' (' + when(S.at) + ')' : '';
     var h = S.in.slice(0, S.cap).map(function (x, i) { return li(x, i + 1); });
     if (h.length < S.cap && S.open) h.push('<li class="free"><i>+</i>' + (S.cap - h.length) + ' spot' + (S.cap - h.length === 1 ? '' : 's') + ' left</li>');
     var w = S.in.slice(S.cap); if (w.length) h.push('<li class="free">Waiting list</li>'); w.forEach(function (x, i) { h.push(li(x, i + 1)); });

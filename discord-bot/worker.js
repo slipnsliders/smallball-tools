@@ -432,6 +432,7 @@ async function entriesRoute(req, env) {
 //   POST { key, do: 'all' | 'set' | 'drop' }    admin key: everything; { at, close, open, cap }; { club }
 // KV: one key per club (simcup:e:<club>), so two sign-ups at once can't erase each other; simcup:cfg = the settings.
 const SIMCUP = 'simcup:e:';
+const SIMCUP_NIGHT = { at: Date.UTC(2027, 0, 4, 1), close: Date.UTC(2027, 0, 3, 1) };   // Benton's pick: Sunday, Jan 3, 8 PM ET; lineups lock Saturday, 8 PM ET (the organizer page can change both)
 async function simCupClub(id) {   // the club's name off its newest public game (null = no games, '' = SmallBall didn't answer)
   try {
     const r = await fetch('https://play.smallball.com/games/all?club=' + id, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(9000), cf: { cacheTtl: 300 } }); if (!r.ok) return '';
@@ -443,7 +444,7 @@ async function simCupRoute(req, env) {
   const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({ ...LOGO_CORS, 'content-type': 'application/json' }, extra || {}) });
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
   const kv = clanKV(env); if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
-  const cfg = Object.assign({ at: 0, close: 0, open: true, cap: 32 }, JSON.parse((await kv.get('simcup:cfg')) || '{}'));
+  const cfg = Object.assign({ ...SIMCUP_NIGHT, open: true, cap: 32 }, JSON.parse((await kv.get('simcup:cfg')) || '{}'));
   const isOpen = () => cfg.open && (!cfg.close || Date.now() < cfg.close);
   const list = async () => {
     const L = []; let cursor; do { const p = await kv.list({ prefix: SIMCUP, cursor }); p.keys.forEach((k) => L.push(Object.assign({ id: k.name.slice(SIMCUP.length) }, k.metadata))); cursor = p.list_complete ? '' : p.cursor; } while (cursor);
