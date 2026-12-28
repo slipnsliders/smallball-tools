@@ -18,7 +18,7 @@ import { shown } from "./history.mjs";
 
 export const DAYS = 30, GOAL = 5, FIRST = 717041;   // FIRST = the first account made in the relaunch's opening week (Nov 23, 2026)
 export const HIDE = new Set([717089, 717099, 717076, 717105, 717114, 717129, 717148, 717149, 717150, 717151, 717152, 717153, 717154, 717158]);
-export const LATER = new Set([717174, 717198]);   // listed, but not in the featured group
+export const LATER = new Set([717174]);   // listed, but not in the featured group
 const DAY = 864e5, RELAUNCH = "2026-11-01";
 
 // One owner page -> one line for the page (null = not listed)
