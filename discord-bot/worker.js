@@ -2083,6 +2083,7 @@ const EARN = {
   film: { on: true, due: filmDue },   // 🎬 a Long Story Small film, for its card word
   movie: { on: true, due: movieDue },   // 🎟 Movie Night: a film watched to the end in the Deluxe Trainer
   king: { on: true, due: kingDue },   // 👑 every time a club took the Hill (docs/cards/kings.json, scripts/king-cards.mjs)
+  scl: { on: true, due: sclDue },   // 🎓 a club's school in the SmallBall College League (docs/scl/)
 };
 const EARN_MAX = 400;   // new or changed cards in one go
 async function earnDue(C) {
@@ -2138,6 +2139,40 @@ async function kingDue(C) {
   for (const k of K.kings) {
     const id = 'king:' + k.c + ':' + k.at.replace(/\D/g, '').slice(0, 12); if (!E[id] && !(C.clubs.includes(k.c) && (await earnClub(C, k.c)))) continue;
     out.push(Object.assign({ id, n: 'King of the Hill', c: k.c, club: k.n, took: k.at }, k.beat ? { beat: k.beat, sc: k.sc, g: k.g } : {}, k.end ? { end: k.end, d: k.d } : {}));   // changes once, when the reign ends
+  }
+  return out;
+}
+// 🎓 College League cards (Benton, Dec 28, 2026: "Yeah go with them"), from our copies of the league's public feeds in docs/scl/. Fan-made: school
+// names and colors only, never a school or SCL logo, and no card says the league is behind it. Face: docs/cards/scl-view.mjs.
+//   scl:<season>:<school>             the school card, which grows up: lv 0 signed → 1 first game played → 2, 3, 4 at SCL_YEARS wins on the field
+//   …:riv:<other school>              the first win over a rival (rivals: docs/featured/scl-schools.json, our own list)
+//   …:poll                            ranked in the Coaches Poll; gets better with the best rank so far, never worse
+//   …:won:<tournament>                a bracket's champion, under the bracket's own name (the feed doesn't say which one is national, so neither do we)
+//   scl:old:<season>                  this club won the league back in seasons 1 to 68
+// The schedule file only has the season being played, so a card has to be picked up before the next one starts. No forfeits: wins on the field only.
+const SCL_YEARS = [5, 12, 20], SCL_AIR = 25 * 6e4;   // a score counts once the game has aired, like everywhere else
+async function sclDue(C) {
+  if (!C.clubs.length) return [];
+  const [S, W, R, K, O] = await Promise.all(['scl/schedule.json', 'featured/scl-schools.json', 'scl/rankings.json', 'scl/brackets.json', 'scl/champions.json'].map(getJson)); if (!S || !S.games || !S.schools || !W) throw new Error('no College League files');
+  const E = C.B.earn || {}, now = C.now || Date.now(), out = [], s = S.season, has = (x) => !!x && x.season === s, key = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 60);
+  const look = (sid, n) => { const x = W[sid] || {}; return { sn: x.n || n, t: x.t || '', col: [x.bg || '#14284f', x.fg || '#ffffff', x.bd || '#ffffff'] }; };
+  const put = async (id, t, x) => { if (E[id] || (await earnClub(C, t))) out.push(Object.assign({ id, c: t, club: await earnName(t, (E[id] || {}).club), nn: 1 }, x)); };
+  for (const t of C.clubs.map(String)) {
+    const mine = {}; for (const x of S.schools) if (x.id === t) mine[x.sid] = x.n;
+    for (const g of S.games) for (const e of [g.a, g.h]) if (e.id === t && g.r && !mine[e.sid]) mine[e.sid] = e.s;   // played for a school earlier this season
+    for (const [sid, n] of Object.entries(mine)) {
+      const base = 'scl:' + s + ':' + key(sid), L = look(sid, n), beat = {}; let played = 0, wins = 0;
+      for (const g of S.games.slice().sort((x, y) => ((x.r || {}).t || x.o) - ((y.r || {}).t || y.o))) {
+        const r = g.r, at = g.a.sid === sid && g.a.id === t, home = g.h.sid === sid && g.h.id === t; if (at === home || !r || g.st !== 'final' || r.o !== 'played' || !Number.isInteger(r.a) || !Number.isInteger(r.h) || (r.t && now < r.t + SCL_AIR)) continue;
+        played++; const us = at ? r.a : r.h, th = at ? r.h : r.a, o = at ? g.h : g.a; if (us <= th) continue; wins++;
+        if (!beat[o.sid]) beat[o.sid] = [r.g || '', r.t || g.o, us, th, o.s];
+      }
+      const lv = !played ? 0 : 1 + SCL_YEARS.filter((k) => wins >= k).length, h = E[base]; if (!h || lv > h.lv) await put(base, t, { n: L.sn + (lv ? '' : ' signing day'), k: 'school', s, sid, lv, w: wins, ...L });
+      for (const [os, gm] of Object.entries(beat)) { const id = base + ':riv:' + key(os); if (E[id] || !((W[sid] || {}).rivals || []).includes(os)) continue; const o = look(os, gm[4]); await put(id, t, { n: L.sn + ' beat ' + o.sn, k: 'riv', s, sid, ...L, gm: gm.slice(0, 4), o: { sn: o.sn, t: o.t, col: o.col } }); }
+      const q = has(R) && R.poll && (R.rankings || []).find((x) => x.schoolId === sid && x.ranked && x.rank > 0), hq = E[base + ':poll']; if (q && (!hq || q.rank < hq.rk)) await put(base + ':poll', t, { n: L.sn + ' ranked No. ' + q.rank, k: 'poll', s, sid, rk: q.rank, wk: R.rankingWeek, ...L });
+      for (const b of (has(K) && K.tournaments) || []) { const id = base + ':won:' + key(b.id); if (!b.champion || b.champion.schoolId !== sid || E[id]) continue; await put(id, t, { n: b.name + ' champions', k: 'won', s, sid, ev: String(b.name || 'Tournament').slice(0, 90), ...L }); }
+    }
+    for (const x of (O && O.champions) || []) { const id = 'scl:old:' + x.season; if (String(x.clubId) !== t || !x.schoolName || E[id]) continue; const w = Object.values(W).find((y) => y.n === (x.schoolName === 'Louisiana State' ? 'LSU' : x.schoolName)) || {}; await put(id, t, { n: x.schoolName + ', Season ' + x.season + ' champions', k: 'old', s: x.season, sn: x.schoolName, t: w.t || '', col: [w.bg || '#5a3a1c', w.fg || '#ffffff', w.bd || '#c8901c'] }); }
   }
   return out;
 }
