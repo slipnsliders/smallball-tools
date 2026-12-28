@@ -36,6 +36,7 @@ th:first-child,td:first-child{text-align:right;color:var(--gold);font-weight:700
 .st{font-size:15px;white-space:nowrap}.st.w{color:var(--ok)}.st.l{color:var(--gold)}.st.o{color:var(--muted)}
 .game{border:1px solid var(--edge);border-radius:14px;background:var(--panel);padding:12px 14px;margin:0 0 10px}
 .ln{display:flex;gap:10px;align-items:baseline}.ln span{flex:1}.ln b{font-size:20px;font-variant-numeric:tabular-nums}.ln.lost{color:var(--muted)}.ln.won span{font-weight:700;color:#fff}.ln.won b{color:var(--gold)}
+.game .watch{display:inline-block;margin:6px 14px 0 0;font-weight:700}
 .game p{margin:6px 0 0}.game .muted{margin:0 0 4px}
 .bx{background:none;border:0;padding:6px 0 0;margin:0;min-height:0;color:var(--gold);text-decoration:underline;font-size:15px}
 .box{margin-top:10px}.box .tw{margin:0 0 10px;background:#0b1428}.box th,.box td{padding:6px 7px;font-size:15px}.box th:first-child,.box td:first-child{text-align:left;color:var(--ink);width:auto;white-space:nowrap}.box th:nth-child(2),.box td:nth-child(2),.box th:last-child,.box td:last-child{text-align:right}
@@ -84,6 +85,7 @@ th:first-child,td:first-child{text-align:right;color:var(--gold);font-weight:700
   function gameHtml(g) {
     var side = function (c, o) { return '<div class="ln ' + (c.s > o.s ? 'won' : 'lost') + '"><span>' + esc(c.n) + '</span><b>' + c.s + '</b></div>'; };
     return '<div class="game' + (OPEN[key(g)] ? ' open' : '') + '"><p class="muted">' + esc(bn(g.bk) + ' · ' + (g.lab || 'Game ' + g.id)) + (g.inn !== 9 ? ' · ' + g.inn + ' innings' : '') + '</p>' + side(g.a, g.b) + side(g.b, g.a) + (g.star ? '<p>' + esc(g.star) + '</p>' : '') +
+      (g.watch ? '<a class="watch" href="' + esc(g.watch) + '">▶ Watch this game</a>' : '') +
       (g.box ? '<button type="button" class="bx" data-b="' + key(g) + '" aria-expanded="' + !!OPEN[key(g)] + '">' + (OPEN[key(g)] ? 'Hide box score' : 'Box score') + '</button>' + (OPEN[key(g)] ? '<div class="box">' + boxHtml(g) + '</div>' : '') : '') + '</div>';
   }
   function boxHtml(g) {
