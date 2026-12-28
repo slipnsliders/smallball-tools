@@ -549,6 +549,11 @@ async function simCupGame(kv, cfg, f, o) {   // answers an error text, or '' whe
   const nums = (L, n) => (Array.isArray(L) ? L.slice(0, n).map((v) => I(v, 99)) : []), men = (L, w) => [0, 1].map((i) => (((L || [])[i]) || []).slice(0, 30).map((r) => (Array.isArray(r) ? r.slice(0, w).map((v) => (typeof v === 'number' ? v : T(v, 40))) : [])));
   const B = o.box && typeof o.box === 'object' ? { line: [0, 1].map((i) => nums((o.box.line || [])[i], 40)), h: nums(o.box.h, 2), men: men(o.box.men, 10) } : null; if (B) m.box = 1;   // a man = name, position, AB, H, 2B, 3B, HR, RBI, BB, K; these columns only: skills never get in
   const was = (await kv.getWithMetadata(simGameKey(cfg.n, id))).metadata; if (was && was.t) m.t = was.t;
+  if (o.watch) {   // where to watch the whole game; it can be added later by sending the game again
+    let u = null; try { u = new URL(String(o.watch)); } catch (e) { }
+    if (!u || u.protocol !== 'https:' || u.username || u.port || !['smallball.club', 'play.smallball.com', 'www.twitch.tv', 'www.youtube.com', 'youtu.be'].includes(u.hostname) || u.href.length > 160) return 'That watch link can\'t be used.';
+    m.watch = u.href;
+  } else if (was && was.watch) m.watch = was.watch;
   if (star && new TextEncoder().encode(JSON.stringify(Object.assign({}, m, { star }))).length <= 1000) m.star = star;
   await kv.put(simGameKey(cfg.n, id), JSON.stringify(B), { metadata: m }); return '';
 }
