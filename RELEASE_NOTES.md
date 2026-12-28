@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.431.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.431.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.431.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.431.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.432.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.432.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.432.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.432.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.67 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 27, 2026 (Club Kit 1.432.0: how many ProLeague clubs look inactive)
+- 💤 **How many clubs look inactive** (Club Kit 1.432.0): the ProLeague tables now give our best guess for each league. A club counts when its owner hasn't started a game, with any of their clubs, in the last 7 days. It's a count only, and no club is marked.
 - 🤖 **Bet Club Bucks on the Sim Cup** (Hold the Hill 4.84, smallball.club/hill/bets/): pick who wins it all or who finishes in the top 4. Bets close when the first night starts. While clubs can still sign up the odds move, and your bet keeps the price you took. No game has a result until after bets close.
 
 ## December 27, 2026 (Club Kit 1.431.0: .0 clubs get their number)
