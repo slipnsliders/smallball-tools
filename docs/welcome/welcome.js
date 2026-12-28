@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var API = 'https://smallball-bot.bamafan425.workers.dev/welcome', SB = 'https://play.smallball.com', NOTE_MAX = 500, HOLD = 2 * 864e5;
-  var D = null, W = {}, tab = 'need', shown = 24, dir = null;
+  var D = null, L8 = { owners: [], back: [] }, allLate = false, W = {}, tab = 'need', shown = 24, dir = null;
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var load = function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
@@ -26,18 +26,26 @@
   var hi = function (o) { return on(o.k).some(function (x) { return x.da; }); };   // somebody has said hello
   var TABS = [['need', 'Need a hello', function (o) { return !o.f && !o.old && on(o.k).length < 1; }], ['back', 'Welcome back', function (o) { return o.old && !hi(o); }], ['zero', 'No games yet', function (o) { return !o.g && !o.old && !hi(o); }], ['all', 'Everyone', function () { return true; }]];
 
+  var find = function (id) { return id[0] === 'm' ? L8.owners.find(function (x) { return x.k === id; }) : D.owners.find(function (x) { return String(x.k) === id; }); };
   function card(o) {
     var l = on(o.k), m = my(o.k), done = l.filter(function (x) { return x.da; }), open = l.filter(function (x) { return !x.da; }), balls = '', i;
     for (i = 0; i < D.goal; i++) balls += '<i' + (i < o.g ? ' class="on"' : '') + '></i>';
     var act = m && !m.da ? '<button type="button" class="ww-btn one-main" data-do="note" data-id="' + o.k + '">Write the note</button><button type="button" class="ww-btn one-alt" data-do="done" data-id="' + o.k + '">I said hello</button><button type="button" class="ww-btn one-alt" data-do="drop" data-id="' + o.k + '">Let somebody else</button>'
-      : m || l.length >= 2 ? '' : '<button type="button" class="ww-btn one-main" data-do="take" data-id="' + o.k + '">I\'ll welcome them</button>';
-    return '<article class="ww-card"><p class="jn"><time datetime="' + esc(o.d) + '"><strong>' + (o.old ? 'Came back ' : 'Joined ') + day(o.d) + '</strong><span>' + ago(o.d) + '</span></time></p><div class="ww-id">' + man(o.a) + '<div><h3>' + esc(o.n) + '</h3><p class="cl"><a href="' + SB + '/#/team/' + o.c + '" target="_blank" rel="noopener">' + esc(o.cn) + '</a></p><p class="no">Club ' + o.c + (o.st ? ' · ' + o.st + '★' : '') + (o.old ? ' · from the old days' : '') + '</p></div></div>' +
-      '<div class="ww-balls">' + balls + '<span>' + (!o.g ? 'No games yet' : o.g === 1 ? '1 game' : o.g + ' games') + '</span></div>' +
-      (l.length ? '<p class="ww-who">' + (done.length ? 'Welcomed by ' + esc(who(done)) + '. ' : '') + (open.length ? esc(who(open)) + (open.length > 1 ? ' are' : ' is') + ' on it.' : '') + '</p>' : '') +
+      : m || l.length >= 2 ? '' : '<button type="button" class="ww-btn one-main" data-do="take" data-id="' + o.k + '">' + (o.la ? 'I\'ll say hey' : 'I\'ll welcome them') + '</button>';
+    return '<article class="ww-card' + (o.la ? ' lt' : '') + '"><p class="jn"><time datetime="' + esc(o.la || o.d) + '"><strong>' + (o.la ? 'Last started ' : o.old ? 'Came back ' : 'Joined ') + day(o.la || o.d) + '</strong><span>' + ago(o.la || o.d) + '</span></time></p><div class="ww-id">' + man(o.a) + '<div><h3>' + esc(o.n) + '</h3><p class="cl"><a href="' + SB + '/#/team/' + o.c + '" target="_blank" rel="noopener">' + esc(o.cn) + '</a></p><p class="no">Club ' + o.c + (o.st ? ' · ' + o.st + '★' : '') + (o.old ? ' · from the old days' : '') + '</p></div></div>' +
+      '<div class="ww-balls">' + (o.la ? '' : balls) + '<span>' + (o.la ? 'Played on ' + o.dp + ' days since the comeback' : !o.g ? 'No games yet' : o.g === 1 ? '1 game' : o.g + ' games') + '</span></div>' +
+      (l.length ? '<p class="ww-who">' + (done.length ? (o.la ? 'Got a hey from ' : 'Welcomed by ') + esc(who(done)) + '. ' : '') + (open.length ? esc(who(open)) + (open.length > 1 ? ' are' : ' is') + ' on it.' : '') + '</p>' : '') +
       (act ? '<div class="ww-act">' + act + '</div>' : '') + '</article>';
+  }
+  function late() {   // owners who played a lot and haven't started a game in a while, nobody writing to them first; whoever already got a hey goes last
+    var L = L8.owners.filter(function (o) { var m = my(o.k); return !(m && !m.da) && (!me || o.k !== 'm' + me.k); }).sort(function (a, b) { return on(a.k).length - on(b.k).length; });
+    $('lately').hidden = !L.length && !L8.back.length; $('latT').textContent = L.length ? 'These owners played a lot, and we haven\'t seen a game from them in ' + L8.from + ' to ' + L8.to + ' days. They might be training, or just busy. A friendly hey goes a long way.' : 'Everybody is playing. Nice!';
+    $('latL').innerHTML = (allLate ? L : L.slice(0, 6)).map(card).join(''); $('latM').hidden = allLate || L.length <= 6; $('latM').textContent = 'Show all ' + L.length;
+    $('back').hidden = !L8.back.length; $('backL').innerHTML = L8.back.slice().sort(function (a, b) { return a.d < b.d ? 1 : -1; }).slice(0, 12).map(function (b) { return '<li><div><strong>' + esc(b.n) + '</strong> of <a href="' + SB + '/#/team/' + (+b.c) + '" target="_blank" rel="noopener">' + esc(b.cn) + '</a></div><span>Played again ' + day(b.d) + ', after a hey from ' + esc(b.by) + '</span></li>'; }).join('');
   }
   function draw() {
     if (!D) return;
+    late();
     var O = D.owners, up = O.filter(function (o) { return o.g >= D.goal; }).length;
     $('lead').textContent = O.length + ' people joined SmallBall in the last ' + D.days + ' days. Reach down and help one of them up.';
     $('goal').hidden = false; $('gbar').style.width = Math.round(100 * up / O.length) + '%';
@@ -51,14 +59,14 @@
     var L = O.filter(TABS.find(function (t) { return t[0] === tab; })[2]);
     $('list').innerHTML = L.slice(0, shown).map(card).join('') || '<p class="ww-empty">' + (tab === 'need' ? 'Everybody new has had a hello. Nice work!' : 'Nobody here right now.') + '</p>';
     $('more').hidden = L.length <= shown;
-    var M = O.filter(function (o) { var m = my(o.k); return m && !m.da; });
+    var M = O.concat(L8.owners).filter(function (o) { var m = my(o.k); return m && !m.da; });
     $('mine').hidden = !M.length; $('mineL').innerHTML = M.map(card).join('');
     var C = {}; O.forEach(function (o) { on(o.k).forEach(function (x) { if (!x.da) return; var c = C[x.k] = C[x.k] || { n: x.n, a: 0, p: 0 }; c.a++; if (o.g >= x.g + 3) c.p++; }); });
     C = Object.values(C).sort(function (a, b) { return b.p - a.p || b.a - a.a; });
     $('board').hidden = !C.length; $('crew').innerHTML = C.slice(0, 20).map(function (c) { return '<tr><td>' + esc(c.n) + '</td><td>' + c.a + '</td><td>' + c.p + '</td></tr>'; }).join('');
   }
   function send(what, id) {
-    return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ do: what, id: String(id), k: me.k, tok: tok }) })
+    return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ do: what, id: String(id).replace('m', ''), k: me.k, tok: tok }, String(id)[0] === 'm' ? { lately: 1 } : {})) })
       .then(function (r) { return r.json(); }, function () { return { error: 'Couldn\'t reach the list. Check your connection and try again.' }; })
       .then(function (j) { if (j.w) { W = j.w; draw(); } return j; });
   }
@@ -86,6 +94,7 @@
     if (!dir) fetch('../history/base.json').then(function (r) { return r.json(); }).then(function (b) { dir = Object.keys(b.clubs).filter(function (id) { return !b.clubs[id].asleep; }).map(function (id) { var c = b.clubs[id]; return { id: id, k: String(c.k), n: c.n || '', c: c.name || '' }; }); look(); }, function () { if ($('ws')) $('ws').textContent = 'The owners list didn\'t load. Close this and try again.'; });
   }
   function words(o) {
+    if (o.la) return ('Hi ' + o.n + ', I\'m ' + me.n + '. I haven\'t seen you on SmallBall lately, so I wanted to say hey. How is ' + o.cn + ' coming along? My club is ' + SB + '/#/team/' + me.c + ' if you want a game, no rush. If anything about SmallBall is bugging you or you\'re stuck, write me back and I\'ll help. There are tournaments and guides at smallball.club, and we\'re on Discord: discord.gg/TyuPzcR5mR - Hope to see you out there!').slice(0, NOTE_MAX);
     var hi = 'Hi ' + o.n + ', ' + (o.old ? 'welcome back to SmallBall!' : 'welcome to SmallBall!') + ' I\'m ' + me.n + '. ';
     var mid = !o.g ? 'I saw you started ' + o.cn + '. An easy way in: train your men a little, then play anybody. The other owner doesn\'t need to be online. '
       : o.g < D.goal ? 'I saw ' + o.cn + ' got ' + (o.g === 1 ? 'its first game' : 'its first games') + ' in. Keep training and keep playing, the men get better fast. ' : 'I saw ' + o.cn + ' has ' + o.g + ' games in already. ';
@@ -110,10 +119,11 @@
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; shown = 24; return draw(); }
-    b = e.target.closest('[data-do]'); if (!b || !D) return; var o = D.owners.find(function (x) { return String(x.k) === b.dataset.id; }); if (!o) return;
+    b = e.target.closest('[data-do]'); if (!b || !D) return; var o = find(b.dataset.id); if (!o) return;
     if (b.dataset.do === 'take') take(o); else if (b.dataset.do === 'note') note(o); else if (b.dataset.do === 'done') said(o);
     else { b.disabled = true; send('drop', o.k).then(function (j) { if (j.error) { b.disabled = false; oops(j.error); } }); }
   });
+  $('latM').onclick = function () { allLate = true; draw(); };
   $('more').onclick = function () { shown += 24; draw(); };
   $('next').onclick = function () {
     if (!D) return; var L = D.owners.filter(function (o) { return !on(o.k).length && (!me || String(o.k) !== me.k); });
@@ -133,6 +143,7 @@
     }).catch(function () {});
   }
   var hot = fetch(API).then(function (r) { return r.json(); }).then(function (j) { W = j.w || {}; draw(); }).catch(function () {});
+  fetch('lately.json?t=' + Math.floor(Date.now() / 3e5)).then(function (r) { return r.json(); }).then(function (d) { d.owners.forEach(function (o) { o.k = 'm' + o.k; }); L8 = d; draw(); if (location.hash === '#lately') setTimeout(function () { $('lately').scrollIntoView(); }, 300); }).catch(function () {});
   fetch('new.json?t=' + Math.floor(Date.now() / 3e5)).then(function (r) { return r.json(); }).then(function (d) { D = d; draw(); newer(d.last + 1, 0, 0); return hot; })
     .catch(function () { $('list').innerHTML = '<p class="ww-empty">The list didn\'t load. Refresh the page to try again.</p>'; });
 })();

@@ -68,3 +68,6 @@ dialog .one-alt{color:var(--navy)}
 .ww-top h1,.ww-top #lead{position:absolute;left:16px;right:16px;margin:0;color:var(--navy);text-align:center}.ww-top h1{top:32px;font-size:clamp(26px,8.8vw,52px)}.ww-top #lead{top:calc(40px + 11vw);font-size:clamp(16px,4.6vw,24px);line-height:1.35;font-weight:600}
 .ww-top .ww-btn{width:100%}}
 :is(button,a,input,textarea):focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#latM{margin-top:20px;color:var(--ink)}
+.ww-h3{margin:28px 0 4px;font:400 21px/1.2 "Alfa Slab One",Rockwell,serif}
+.ww-card.lt .jn{background:#12294d}

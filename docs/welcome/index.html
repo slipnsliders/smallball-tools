@@ -7,8 +7,10 @@
 <!-- 👋 Welcome Wagon (Benton, Dec 28, 2026: "build a HTML list of newest owners ... meaningfully reach them and charge the community to bring them in").
      The list: new.json, kept by scripts/new-owners.mjs (Player leaders robot); the page also looks a few account numbers past its end for
      anyone newer. Who is welcoming whom: the bot's /welcome. Notes are written and sent by people, in SmallBall's own Note Cards: nothing here
-     sends anything. To take somebody off the list, add their account number to HIDE in the script. Test: node tools/welcome-test.mjs -->
-<link rel="stylesheet" href="welcome.css?v=4">
+     sends anything. To take somebody off the list, add their account number to HIDE in the script. Test: node tools/welcome-test.mjs
+     Haven't seen lately (Benton, Dec 28: "be able to reach out to owners going quiet"): lately.json, kept by scripts/quiet-owners.mjs. Say it kindly:
+     never call anybody quiet or inactive here, they may only be training. -->
+<link rel="stylesheet" href="welcome.css?v=5">
 <link rel="stylesheet" href="../assets/one-style.css?v=1">
 <script src="../assets/sitebar.js?v=20261228n" defer></script>
 </head><body>
@@ -24,6 +26,7 @@
   </header>
   <section id="mine" hidden><h2>Yours to welcome</h2><div class="ww-grid" id="mineL"></div></section>
   <section id="feat" hidden><h2>New and playing</h2><p class="ww-sub">Joined in the last three weeks and played this week. Say hello to these owners first.</p><div class="ww-grid" id="featL"></div></section>
+  <section id="lately" hidden><h2>Haven't seen lately</h2><p class="ww-sub" id="latT"></p><div class="ww-grid" id="latL"></div><button type="button" class="one-alt ww-btn" id="latM" hidden></button><div id="back" hidden><h3 class="ww-h3">Back in the game</h3><ul class="ww-done" id="backL"></ul></div></section>
   <section id="done" hidden><h2>Recently welcomed</h2><ul class="ww-done" id="doneL"></ul></section>
   <section>
     <h2>More new owners</h2>
@@ -37,5 +40,5 @@
     <p class="ww-small">On this list and don't want to be? <a href="../feedback/">Tell us</a> and you're off it.</p></section>
 </main>
 <dialog id="dlg" aria-labelledby="dh"><div id="dc"></div></dialog>
-<script src="welcome.js?v=5"></script>
+<script src="welcome.js?v=6"></script>
 </body></html>
