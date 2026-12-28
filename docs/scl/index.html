@@ -1,10 +1,11 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%93%3C/text%3E%3C/svg%3E">
 <title>🎓 SmallBall College League · SmallBall.Club</title>
-<meta property="og:title" content="🎓 SmallBall College League"><meta property="og:description" content="This week's college matchups, every school in the league, and which ones are still open."><meta property="og:image" content="https://smallball.club/scl/art/scl-wide.webp">
+<meta property="og:title" content="🎓 SmallBall College League"><meta property="og:description" content="College matchups, standings, the Coaches Poll, brackets, and every champion."><meta property="og:image" content="https://smallball.club/scl/art/scl-wide.webp">
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
 <!-- 🎓 SmallBall College League (Benton, Dec 27, 2026). SCL runs the league and keeps score on scl.smallball.fans; this page only shows it.
      Data: schedule.json, kept by scripts/scl-schedule.mjs (fields explained there). Scores stay hidden until somebody asks for them.
+     league.js runs the tabs and draws standings, Coaches Poll, brackets and honors from the files beside it.
      SCL's logo, school art and page design are NOT used here; don't add them until Benton says SCL's owner agreed.
      Test: node tools/scl-page-test.mjs -->
 <style>
@@ -38,17 +39,32 @@ select{max-width:220px}.pill[aria-pressed=true]{border-color:var(--gold);color:v
 .confs ul{margin:0;padding:0;list-style:none}.confs li{padding:5px 0;border-top:1px solid var(--edge)}.confs li:first-child{border:0}
 .confs li a{color:var(--ink);text-decoration-color:var(--edge);text-underline-offset:3px}.tag{float:right;font-size:14px;font-weight:700;color:var(--gold)}.tag.off{color:var(--muted)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.two ul{margin:0;padding-left:20px}.two li{margin:0 0 7px}
-@media(max-width:700px){.brock{right:4%;bottom:6px;height:31%}.two{grid-template-columns:minmax(0,1fr)}.hero{min-height:max(560px,140vw);padding:22px 14px 0;background-image:linear-gradient(rgba(14,27,51,.4),rgba(14,27,51,0) 60%),url(art/scl-tall.webp);background-position:center 0}.grid{grid-template-columns:minmax(0,1fr)}}
+/* league.js: tabs and tables */
+.lg-tabs{display:flex;gap:8px;margin:0 0 20px;padding:0 0 10px;overflow-x:auto;scroll-margin-top:80px;border-bottom:1px solid var(--edge)}
+.lg-tabs a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--edge);border-radius:999px;background:var(--panel);color:var(--ink);font-weight:700;text-decoration:none}.lg-tabs a[aria-current]{border-color:var(--gold);color:var(--gold)}
+.lg-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:12px;align-items:start}
+.lg-t{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.lg-t th,.lg-t td{padding:7px 6px;border-top:1px solid var(--edge);text-align:right;white-space:nowrap}.lg-t thead th{border:0;color:var(--muted);font-size:14px}
+.lg-t th:nth-child(2){width:100%;text-align:left;white-space:normal}.lg-t td:first-child{padding-left:0;text-align:left;font-weight:700}.lg-t a,.lg-past a{color:var(--ink);text-decoration-color:var(--edge);text-underline-offset:3px}.lg-poll{max-width:620px}
+.lg-me,.lg-me a{color:var(--gold)!important}.lg-from{margin:14px 0 0}.lg-empty p{margin:0}.lg-gap{margin-top:26px}.lg-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.lg-hon ul,.lg-rounds ul{margin:0;padding:0;list-style:none}.lg-hon li,.lg-rounds li{padding:5px 0;border-top:1px solid var(--edge)}.lg-hon li:first-child,.lg-rounds li:first-child{border:0}
+.lg-cup{margin:0 0 26px}.lg-champ{margin:0 0 10px;font-size:20px;font-weight:700;color:var(--gold)}.lg-rounds{display:flex;gap:12px;overflow-x:auto;padding:0 0 10px}.lg-rounds>div{flex:1 0 230px;display:flex;flex-direction:column;justify-content:space-around;gap:10px}.lg-rounds h4{margin:0;font-size:16px;color:var(--muted)}.lg-rounds i{color:var(--muted);font-style:normal}.lg-won{font-weight:700}.lg-won b{color:var(--gold)}
+.lg-past{margin:0;padding:0;list-style:none;columns:4 220px;column-gap:24px}.lg-past li{padding:6px 0;border-bottom:1px solid var(--edge);break-inside:avoid}.lg-past li>span:first-child{display:inline-block;width:84px}
+@media(max-width:700px){.lg-x{display:none}.brock{right:4%;bottom:6px;height:31%}.two{grid-template-columns:minmax(0,1fr)}.hero{min-height:max(560px,140vw);padding:22px 14px 0;background-image:linear-gradient(rgba(14,27,51,.4),rgba(14,27,51,0) 60%),url(art/scl-tall.webp);background-position:center 0}.grid{grid-template-columns:minmax(0,1fr)}}
 </style><script src="../assets/sitebar.js?v=20261226b" defer></script><link rel="stylesheet" href="../assets/one-style.css?v=1">
 </head><body>
 <header class="hero"><h1>🎓 SmallBall College League</h1><p>Pick a school, win your conference and play for the College World Series.</p><p id="when" aria-live="polite"></p>
 <div class="btns"><a class="one-main" id="claim" href="https://scl.smallball.fans/#directory" target="_blank" rel="noopener">Find a school on SCL's site</a><a class="one-alt" href="#games">See the matchups</a></div><div class="brock" id="brock" aria-hidden="true"></div></header>
 <div class="wrap">
-<section id="games"><h2 id="gh">This week's matchups</h2><p id="win"></p>
+<nav class="lg-tabs" id="lg-tabs" aria-label="College League"><a href="#games">Matchups</a><a href="#standings">Standings</a><a href="#poll">Coaches Poll</a><a href="#brackets">Brackets</a><a href="#honors">Honors</a><a href="#schools">Schools</a></nav>
+<section id="games" data-tab="games"><h2 id="gh">This week's matchups</h2><p id="win"></p>
 <div class="bar"><label>School <select id="pick"><option value="">All schools</option></select></label><span id="weeks" class="bar" style="margin:0"></span><button type="button" class="pill" id="scores" aria-pressed="false" hidden>Show all scores</button></div>
 <p class="note" id="stale" hidden></p><div id="list"><p>Loading the matchups…</p></div></section>
-<section id="schools"><h2>The schools</h2><p id="lead"></p><div class="confs" id="confs"></div></section>
-<section id="parks"><h2>Home parks</h2><p>In the Club Kit, a school's own ballpark shows at its home games once somebody paints it. <a href="parks/">See who has one and who needs one</a>.</p></section>
+<section id="standings" data-tab="standings" hidden><h2>Conference standings</h2><div id="lg-standings"><p>Loading…</p></div></section>
+<section id="poll" data-tab="poll" hidden><h2>Coaches Poll</h2><div id="lg-poll"><p>Loading…</p></div></section>
+<section id="brackets" data-tab="brackets" hidden><h2>Brackets</h2><div id="lg-brackets"><p>Loading…</p></div></section>
+<section id="honors" data-tab="honors" hidden><h2>Honors</h2><div id="lg-honors"><p>Loading…</p></div></section>
+<section id="schools" data-tab="schools" hidden><h2>The schools</h2><p id="lead"></p><div class="confs" id="confs"></div></section>
+<section id="parks" data-tab="schools" hidden><h2>Home parks</h2><p>In the Club Kit, a school's own ballpark shows at its home games once somebody paints it. <a href="parks/">See who has one and who needs one</a>.</p></section>
 <section id="how"><h2>How it works</h2><div class="two"><div class="box"><h3>Playing your games</h3><ul>
 <li>The away school starts the game. If you're home, you wait for them.</li>
 <li>Start it before the window closes. After that, the league decides what happens to the game.</li>
@@ -61,12 +77,12 @@ select{max-width:220px}.pill[aria-pressed=true]{border-color:var(--gold);color:v
 <li><a href="https://scl.smallball.fans/competition/postseason" target="_blank" rel="noopener">Postseason and brackets</a></li>
 <li><a href="https://scl.smallball.fans/rules/" target="_blank" rel="noopener">Rulebook</a></li>
 <li><a href="https://smallball-sports.forumotion.com/f19-smallball-college-league-scl" target="_blank" rel="noopener">SCL on the forums</a></li></ul></div></div>
-<p class="note" style="margin-top:12px">SCL is run by its own league staff, not by SmallBall.Club, and SCL's site has the final word on schedules and results. <span id="upd"></span></p></section>
+<p class="note" style="margin-top:12px">Everything here comes from the <a href="https://scl.smallball.fans/" target="_blank" rel="noopener">SmallBall College League</a>'s public feeds. SCL is run by its own league staff, not by SmallBall.Club, and SCL's site has the final word on schedules and results. <span id="upd"></span></p></section>
 </div>
 <script>
 (function () {
   'use strict';
-  var $ = function (id) { return document.getElementById(id); }, WEEK = 7 * 864e5, STALE = 12 * 36e5, D, W = [], wk = 0, open = {};
+  var $ = function (id) { return document.getElementById(id); }, WEEK = 7 * 864e5, STALE = 12 * 36e5, D, W = [], wk = 0, open = {}, RANK = {};
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
   var store = function (k, v) { try { if (v === undefined) return localStorage.getItem(k) || ''; if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { } return ''; };
   // Shared times show in Eastern with your own beside them; same rule and same saved choice as assets/front.js
@@ -80,6 +96,7 @@ select{max-width:220px}.pill[aria-pressed=true]{border-color:var(--gold);color:v
   var day = function (ms) { var P = store('sbx-tz'), o = { month: 'short', day: 'numeric' }; if (P !== 'auto') o.timeZone = P || 'America/New_York'; return new Date(ms).toLocaleDateString('en-US', o); };
   var short = function (s) { D.schools.forEach(function (x) { var m = /\(([^)]+)\)$/.exec(x.conf); if (m) s = s.split(x.conf).join(m[1]); }); return s; };   // "Big Ten-Southeastern (SEC) Challenge" -> "Big Ten-SEC Challenge"
   var team = function (t) { return t.id ? '<a href="https://play.smallball.com/#/team/' + esc(t.id) + '" target="_blank" rel="noopener">' + esc(t.s) + '</a>' : esc(t.s || 'To be decided'); };
+  var ranked = function (t, g, now) { return (now < g.c && RANK[t.sid] ? '<i>#' + RANK[t.sid] + '</i> ' : '') + team(t); };   // Coaches Poll rank, only on games still to play
   var plural = function (n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); };
 
   // What to say about one game. SCL's word first, then the clock; a status we don't know never reads as "go play".
@@ -105,7 +122,7 @@ select{max-width:220px}.pill[aria-pressed=true]{border-color:var(--gold);color:v
     list.forEach(function (x) { home[x.a.s] = (home[x.a.s] || 0) + 1; });
     var n = Object.keys(home), each = n.length === 2 && home[n[0]] === home[n[1]];
     var sum = plural(list.length, 'game') + (each ? '. Each school starts ' + (home[n[0]] === 1 ? 'one' : home[n[0]]) + '.' : '. ' + n.map(function (k) { return esc(k || 'Away school') + ' starts ' + (list.length === 1 ? 'it' : home[k]); }).join(', ') + '.');
-    return '<div class="box"><small>' + esc(short(g.name)) + '</small><div class="vs">' + team(g.a) + ' <i>vs</i> ' + team(g.h) + '</div>' +
+    return '<div class="box"><small>' + esc(short(g.name)) + '</small><div class="vs">' + ranked(g.a, g, now) + ' <i>vs</i> ' + ranked(g.h, g, now) + '</div>' +
       (same ? '' : '<small>' + etWhen(g.o, DAY) + ' to ' + etWhen(g.c, DAY) + '</small>') +
       (quiet && !$('pick').value ? '<small>' + sum + '</small>' : '<ul class="gms">' + list.map(function (x) { return line(x, now); }).join('') + '</ul>') + '</div>';
   }
@@ -157,7 +174,7 @@ select{max-width:220px}.pill[aria-pressed=true]{border-color:var(--gold);color:v
   }
   function load(d) {
     var had = !!D, was = had && W[wk] && W[wk][0].o; D = d; W = [];
-    if (d.games.length) { var t0 = d.games[0].o, by = {}; d.games.forEach(function (g) { var i = Math.floor((g.o - t0) / WEEK); (by[i] = by[i] || []).push(g); }); W = Object.keys(by).map(Number).sort(function (a, b) { return a - b; }).map(function (i) { return by[i]; }); }
+    if (d.games.length) { var t0 = d.opens && d.opens <= d.games[0].o ? d.opens : d.games[0].o, by = {}; d.games.forEach(function (g) { var i = Math.floor((g.o - t0) / WEEK); (by[i] = by[i] || []).push(g); }); W = Object.keys(by).map(Number).sort(function (a, b) { return a - b; }).map(function (i) { return by[i]; }); }
     var now = Date.now(), i = had ? W.findIndex(function (g) { return g[0].o === was; }) : W.findIndex(function (g) { return g.some(function (x) { return x.c > now; }); });
     wk = i >= 0 ? i : had ? 0 : Math.max(0, W.length - 1);
     if (!had) {
@@ -167,12 +184,17 @@ select{max-width:220px}.pill[aria-pressed=true]{border-color:var(--gold);color:v
     }
     top(); draw();
   }
+  var json = function (f) { return fetch(f, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); };
+  // For league.js
+  window.sclPage = { esc: esc, team: team, plural: plural, json: json, when: function (ms) { return etWhen(ms, DAY); }, mine: function () { return store('sbx-scl-school'); },
+    school: function (sid) { var s = D && D.schools.find(function (x) { return x.sid === sid; }); return s ? s.n : ''; } };
   function get() {
-    return fetch('schedule.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(load).catch(function () {
+    json('rankings.json').then(function (d) { RANK = {}; d.rankings.forEach(function (r) { if (r.ranked) RANK[r.schoolId] = r.rank; }); if (D) draw(); }).catch(function () { });
+    return json('schedule.json').then(load).catch(function () {
       if (!D) $('list').innerHTML = '<p>The matchups didn\'t load. Try again in a minute, or see them on <a href="https://scl.smallball.fans/competition/results" target="_blank" rel="noopener">SCL\'s site</a>.</p>';
     });
   }
-  $('pick').onchange = function () { store('sbx-scl-school', this.value); if (location.search) history.replaceState(null, '', location.pathname + location.hash); draw(); };
+  $('pick').onchange = function () { store('sbx-scl-school', this.value); if (location.search) history.replaceState(null, '', location.pathname + location.hash); draw(); if (window.sclPage.onpick) window.sclPage.onpick(); };
   $('scores').onclick = function () { store('sbx-scl-scores', store('sbx-scl-scores') === '1' ? '' : '1'); open = {}; draw(); };
   $('weeks').onclick = function (e) { var b = e.target.closest('[data-w]'); if (b) { wk = +b.getAttribute('data-w'); draw(); $('weeks').querySelector('[data-w="' + wk + '"]').focus(); } };
   $('list').onclick = function (e) { var b = e.target.closest('[data-g]'); if (b) { open[b.getAttribute('data-g')] = 1; draw(); } };
@@ -182,5 +204,5 @@ select{max-width:220px}.pill[aria-pressed=true]{border-color:var(--gold);color:v
   if (!matchMedia('(prefers-reduced-motion:reduce)').matches) setInterval(function () { if (!document.hidden) brock(); }, 7000);
   get(); setInterval(function () { if (!document.hidden) get(); }, 5 * 60000);
 })();
-</script><script src="../assets/tz.js" defer></script>
+</script><script src="league.js?v=1"></script><script src="../assets/tz.js" defer></script>
 </body></html>
