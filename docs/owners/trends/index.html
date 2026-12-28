@@ -6,19 +6,19 @@
 <!-- 📈 Owner trends (Benton, Dec 28, 2026: "I'd be curious to see how many owners grow over the next couple of months. Need this for active and inactive owners. Trends and graphs").
      Numbers: trends.json, kept by scripts/owner-trends.mjs (Player leaders robot, once a day). The columns of `rows` are listed in work() there. Test: node tools/owner-trends-test.mjs -->
 <style>
-:root{--bg:#0e1b33;--panel:#15264a;--edge:#2a3c66;--ink:#f4ebd9;--muted:#aab5cd;--gold:#f2b705;--act:#338ced;--quiet:#e76624;--old:#00a888;--new:#d28e05}
+:root{--bg:#0e1b33;--panel:#15264a;--edge:#2a3c66;--ink:#f4ebd9;--muted:#aab5cd;--gold:#f2b705;--act:#338ced;--quiet:#e76624;--old:#00a888;--new:#d28e05;--big:#338ced;--pro:#e24d8b;--exh:#9887ef}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45}
 main{max-width:1040px;margin:0 auto;padding:24px 16px 48px}
 a{color:var(--gold)}
-h1{margin:0}h2{font-size:24px;margin:0 0 4px}
+h1{margin:0}h2{font-size:30px;margin:30px 0 12px}h3{font:400 24px/1.2 "Alfa Slab One",Rockwell,serif;margin:0 0 4px}
 .lead{color:var(--muted);margin:10px 0 20px;font-size:18px;max-width:62ch}
 .big{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .big div,.fig{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:16px}
 .big b{display:block;font-size:40px;font-weight:700;line-height:1}
 .big span{display:block;margin-top:8px}
 .big small{display:block;margin-top:4px;color:var(--muted);font-size:14px}
-.tools{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 12px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:10px 0;position:sticky;top:0;z-index:3;background:var(--bg)}
 .tools button{font-size:16px;font-weight:600;border-radius:9px;padding:9px 14px;border:1px solid var(--edge);color:var(--ink);background:#0f1f3d;cursor:pointer}
 .tools button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .fig{margin:0 0 14px}
@@ -34,7 +34,7 @@ h1{margin:0}h2{font-size:24px;margin:0 0 4px}
 .stay{display:grid;grid-template-columns:auto 1fr;gap:12px 14px;align-items:center;margin:12px 0 0}
 .stay .tr{display:flex;align-items:center;gap:10px}.stay .bar{height:22px;border-radius:0 4px 4px 0;min-width:3px}
 .stay b{font-size:18px}.stay small{color:var(--muted);font-size:14px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
 .wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse}
 th{text-align:right;color:var(--muted);font-weight:700;font-size:14px;padding:8px;border-bottom:2px solid var(--edge);vertical-align:bottom}
@@ -46,7 +46,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:700;padding:6px 0}
 @media (max-width:640px){.big{grid-template-columns:1fr 1fr;gap:10px}.big div{padding:12px}.big b{font-size:32px}.fig{padding:14px 12px}th,td{padding:8px 6px;font-size:15px}th{font-size:13px}.stay{grid-template-columns:1fr;gap:4px}.stay .tr{margin-bottom:8px}}
 </style>
 <link rel="stylesheet" href="../../assets/one-style.css?v=1">
-<script src="../../assets/sitebar.js?v=20261228m" defer></script>
+<script src="../../assets/sitebar.js?v=20261228n" defer></script>
 </head><body>
 <main>
   <h1>Owner trends</h1>
@@ -54,26 +54,44 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:700;padding:6px 0}
   <div id="all" hidden>
     <div class="big" id="big"></div>
     <div class="tools" id="range" role="group" aria-label="How far back"></div>
-    <section class="fig"><h2>Active and quiet owners</h2><p>Active means they started a game in the last 7 days. Quiet means they have played since the comeback, but not in the last 7 days.</p>
+    <h2 id="owners" style="margin-top:14px">Owners</h2>
+    <section class="fig"><h3>Active and quiet owners</h3><p>Active means they started a game in the last 7 days. Quiet means they have played since the comeback, but not in the last 7 days.</p>
       <ul class="key"><li><i style="background:var(--act)"></i>Active</li><li><i style="background:var(--quiet)"></i>Quiet</li></ul><div class="plot" id="p1"></div></section>
-    <section class="fig"><h2>Who the active owners are</h2><p>New accounts were made after SmallBall came back. Some belong to old-timers who started over.</p>
+    <section class="fig"><h3>Who the active owners are</h3><p>New accounts were made after SmallBall came back. Some belong to old-timers who started over.</p>
       <ul class="key"><li><i style="background:var(--old)"></i>Accounts from the old days</li><li><i style="background:var(--new)"></i>New accounts</li></ul><div class="plot" id="p2"></div></section>
     <div class="two">
-      <section class="fig"><h2>First games, by week</h2><p>Owners who started their first game since the comeback. Weeks run Saturday to Friday.</p>
+      <section class="fig"><h3>Owners who started a game, each day</h3><p>Counted once a day, however many games they start.</p><div class="plot" id="p5"></div></section>
+      <section class="fig"><h3>Games started per owner, each day</h3><p>The average for the owners who started one that day.</p><div class="plot" id="p6"></div></section>
+      <section class="fig"><h3>First games, by week</h3><p>Owners who started their first game since the comeback. Weeks run Saturday to Friday.</p>
         <ul class="key"><li><i style="background:var(--old)"></i>Old accounts</li><li><i style="background:var(--new)"></i>New accounts</li></ul><div class="plot" id="p3"></div></section>
-      <section class="fig"><h2>Owners with a club</h2><p id="t4">Everyone holding a club that is awake, whether they play or not. Counted since December 12.</p><div class="plot" id="p4"></div></section>
+      <section class="fig"><h3>Owners with a club</h3><p id="t4">Everyone holding a club that is awake, whether they play or not. Counted since December 12.</p><div class="plot" id="p4"></div></section>
+      <section class="fig"><h3>New accounts, by week</h3><p>Accounts made on SmallBall that hold a club.</p><div class="plot" id="p7"></div></section>
+      <section class="fig"><h3>Club Kit owners</h3><p>Owners spotted using the Club Kit in the last 30 days. We can’t spot everyone. Counted since December 19.</p><div class="plot" id="p8"></div></section>
     </div>
-    <section class="fig"><h2>Do they stay?</h2><p id="stayt"></p><div class="stay" id="stay"></div></section>
-    <section class="fig"><h2>Week by week</h2><div class="wrap"><table id="wk"></table></div>
+    <section class="fig"><h3>Do they stay?</h3><p id="stayt"></p><div class="stay" id="stay"></div></section>
+    <h2 id="games">Games</h2>
+    <section class="fig"><h3>Games a day</h3><p>Every game played on SmallBall.</p><div class="plot" id="p9"></div></section>
+    <section class="fig"><h3>Games a day, by kind</h3><p>A new ProLeague season opens with a rush of games.</p><ul class="key"><li><i style="background:var(--big)"></i>BigLeague</li><li><i style="background:var(--pro)"></i>ProLeague</li><li><i style="background:var(--exh)"></i>Exhibition</li></ul><div class="plot" id="p10"></div></section>
+    <div class="two">
+      <section class="fig"><h3>Good Matches</h3><p>The share of each day’s games SmallBall calls a Good Match.</p><div class="plot" id="p11"></div></section>
+      <section class="fig"><h3>Clubs that played, each day</h3><p>Clubs in at least one game, at home or on the road.</p><div class="plot" id="p12"></div></section>
+    </div>
+    <h2 id="clubs">Clubs</h2>
+    <div class="two">
+      <section class="fig"><h3>Clubs awake</h3><p>Clubs that are not asleep. Counted since December 12.</p><ul class="key"><li><i style="background:var(--old)"></i>From the old days</li><li><i style="background:var(--new)"></i>New clubs</li></ul><div class="plot" id="p13"></div></section>
+      <section class="fig"><h3>ProLeague clubs</h3><p>Clubs with a ProLeague spot. It changes when a season does. Counted since December 12.</p><div class="plot" id="p14"></div></section>
+    </div>
+    <h2 id="numbers">The numbers</h2>
+    <section class="fig"><h3>Week by week</h3><div class="wrap"><table id="wk"></table></div>
       <details><summary>Every day</summary><div class="wrap"><table id="dy"></table></div></details></section>
-    <p class="note">The visiting club starts every game, so an owner counts as starting one when one of their clubs is on the road. Training doesn't show, so an owner who only trains looks quiet. Days are Eastern, and each one is added overnight. Club hand-overs weren't recorded before December 15, so earlier games count for whoever held the club on that date. See also <a href="../">Active Owners</a> and <a href="../inactive/">quiet ProLeague clubs</a>.</p>
+    <p class="note">The visiting club starts every game, so an owner counts as starting one when one of their clubs is on the road. Training doesn't show, so an owner who only trains looks quiet. Days are Eastern, and each one is added overnight. Club hand-overs weren't recorded before December 15, so earlier games count for whoever held the club on that date. See also <a href="../">Active Owners</a>, <a href="../../sbsn/viewers/">SBSN viewers</a> and <a href="../inactive/">quiet ProLeague clubs</a>.</p>
   </div>
 </main>
 <script>
 (function(){
   var D,SPAN=0,$=function(i){return document.getElementById(i)},MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var num=function(n){return n==null?'–':(+n).toLocaleString('en-US')},pc=function(a,b){return b?Math.round(a/b*100)+'%':'–'},dt=function(d){return MON[+d.slice(5,7)-1]+' '+ +d.slice(8)},css=function(v){return'var(--'+v+')'};
-  // one column of rows: 3 active, 4 quiet, 5 active on a new account, 9 owners with a club, 10 never started
+  // one column of rows: 1 games, 2 owners who started one that day, 3 active, 4 quiet, 5 active on a new account, 8 new accounts, 9 owners with a club, 10 never started, 11 BigLeague, 12 ProLeague, 13 exhibitions, 14 Good Matches, 15 clubs that played, 16 clubs awake, 17 new, 18 old, 19 ProLeague clubs, 20 kit owners
   function nice(m){var p=Math.pow(10,Math.floor(Math.log(m/4)/Math.LN10)),s=[1,2,2.5,5,10].filter(function(x){return x*p*4>=m})[0]*p;s=Math.max(1,s);return{s:s,top:Math.ceil(m/s)*s}}
   function frame(el,max,labels,mid,right){
     var W=Math.max(260,el.clientWidth),H=W<520?230:280,L=38,R=right,T=10,B=28,n=nice(max),g='',y=function(v){return T+(H-T-B)*(1-v/n.top)},x=function(i){return mid?L+(W-L-R)*(i+.5)/labels.length:L+(W-L-R)*(labels.length<2?.5:i/(labels.length-1))};
@@ -90,13 +108,13 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:700;padding:6px 0}
     el.onpointermove=el.onpointerdown=move;el.onpointerleave=hide;el.onblur=hide;el.tabIndex=0;el.onfocus=function(){if(at<0&&el.matches(':focus-visible'))show(n-1)};
     el.onkeydown=function(e){var k={ArrowLeft:-1,ArrowRight:1}[e.key];if(k){e.preventDefault();show(at<0?n-1:at+k)}else if(e.key==='Escape')hide()};
   }
-  var dots=function(S,i){return S.map(function(s){return'<span><i style="background:'+css(s.c)+'"></i>'+s.n+' <strong>'+num(s.v[i])+'</strong></span>'}).join('')};
+  var dots=function(S,i){return S.map(function(s){return'<span><i style="background:'+css(s.c)+'"></i>'+s.n+' <strong>'+num(s.v[i])+(s.u||'')+'</strong></span>'}).join('')};
   function lines(id,R,S,name){
     var el=$(id),max=Math.max.apply(null,S.reduce(function(a,s){return a.concat(s.v)},[1])),f=frame(el,max*1.05,R.map(function(r){return dt(r[0])}),false,S.length>1?74:46),n=R.length;
-    var ends=S.map(function(s){return{s:s,y:f.y(s.v[n-1])}}).sort(function(a,b){return a.y-b.y}),near=ends.length>1&&ends[1].y-ends[0].y<20,mid=near?(ends[0].y+ends[1].y)/2:0;
+    var ends=S.map(function(s){return{s:s,y:f.y(s.v[n-1])}}).sort(function(a,b){return a.y-b.y}),ty=ends.map(function(e){return e.y});for(var k=1;k<ty.length;k++)if(ty[k]-ty[k-1]<20){var m=(ty[k]+ty[k-1])/2;ty[k-1]=m-10;ty[k]=m+10}ty[ty.length-1]=Math.min(ty[ty.length-1],f.H-f.B-5);for(k=ty.length-1;k>0;k--)if(ty[k]-ty[k-1]<20)ty[k-1]=ty[k]-20;
     el.innerHTML='<svg viewBox="0 0 '+f.W+' '+f.H+'" height="'+f.H+'" role="img" aria-label="'+name+'. '+S.map(function(s){return s.n+': '+num(s.v[0])+' on '+dt(R[0][0])+', '+num(s.v[n-1])+' on '+dt(R[n-1][0])}).join('. ')+'">'+f.g+'<line class="x" y1="'+f.T+'" y2="'+(f.H-f.B)+'" stroke="var(--muted)" visibility="hidden"/>'+
       S.map(function(s){return'<path d="M'+s.v.map(function(v,i){return f.x(i).toFixed(1)+' '+f.y(v).toFixed(1)}).join('L')+'" fill="none" stroke="'+css(s.c)+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'}).join('')+
-      ends.map(function(e,k){var ty=near?mid+(k?13:-9):e.y;return'<circle cx="'+f.x(n-1)+'" cy="'+e.y+'" r="5" fill="'+css(e.s.c)+'" stroke="var(--panel)" stroke-width="2"/><text class="v" x="'+(f.x(n-1)+10)+'" y="'+(ty+5)+'">'+num(e.s.v[n-1])+(S.length>1?'<tspan style="font-weight:400;font-size:14px"> '+(e.s.s||'')+'</tspan>':'')+'</text>'}).join('')+'<g class="m"></g></svg>';
+      ends.map(function(e,k){return'<circle cx="'+f.x(n-1)+'" cy="'+e.y+'" r="5" fill="'+css(e.s.c)+'" stroke="var(--panel)" stroke-width="2"/><text class="v" x="'+(f.x(n-1)+10)+'" y="'+(ty[k]+5)+'">'+num(e.s.v[n-1])+(e.s.u||'')+(S.length>1?'<tspan style="font-weight:400;font-size:14px"> '+(e.s.s||'')+'</tspan>':'')+'</text>'}).join('')+'<g class="m"></g></svg>';
     var X=el.querySelector('.x'),M=el.querySelector('.m');
     hover(el,f,n,function(i){return'<b>'+dt(R[i][0])+'</b>'+dots(S,i)},function(i){X.setAttribute('visibility',i<0?'hidden':'visible');if(i<0){M.innerHTML='';return}X.setAttribute('x1',f.x(i));X.setAttribute('x2',f.x(i));M.innerHTML=S.map(function(s){return'<circle cx="'+f.x(i)+'" cy="'+f.y(s.v[i])+'" r="5" fill="'+css(s.c)+'" stroke="var(--panel)" stroke-width="2"/>'}).join('')});
   }
@@ -116,22 +134,31 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:700;padding:6px 0}
     lines('p2',R,[{n:'Old accounts',s:'old',c:'old',v:R.map(function(r){return r[3]-r[5]})},{n:'New accounts',s:'new',c:'new',v:c(R,5)}],'Active owners by kind of account');
     cols('p3',K,[{n:'Old accounts',c:'old',v:K.map(function(w){return w.old})},{n:'New accounts',c:'new',v:K.map(function(w){return w.neu})}],'Owners starting their first game since the comeback, by week');
     lines('p4',T,[{n:'Owners with a club',c:'muted',v:c(T,9)}],'Owners holding an awake club');
+    var one=function(id,Q,i,n,col,f,u){lines(id,Q,[{n:n,c:col||'muted',u:u,v:f?Q.map(f):c(Q,i)}],n)},has=function(i){return all.filter(function(r){return r[i]!=null})};
+    one('p5',all,2,'Owners who started a game','act');one('p6',all,0,'Games per owner','',function(r){return r[2]?Math.round(r[1]/r[2]*10)/10:0});
+    cols('p7',K,[{n:'New accounts',c:'new',v:K.map(function(w){return w.join})}],'New accounts by week');one('p8',has(20),20,'Club Kit owners');
+    one('p9',all,1,'Games');lines('p10',all,[{n:'BigLeague',s:'BL',c:'big',v:c(all,11)},{n:'ProLeague',s:'PL',c:'pro',v:c(all,12)},{n:'Exhibition',s:'exh.',c:'exh',v:c(all,13)}],'Games by kind');
+    one('p11',all,0,'Good Matches','',function(r){return r[1]?Math.round(r[14]/r[1]*100):0},'%');one('p12',all,15,'Clubs that played');
+    var A=has(16);lines('p13',A,[{n:'From the old days',s:'old',c:'old',v:c(A,18)},{n:'New clubs',s:'new',c:'new',v:c(A,17)}],'Clubs awake');one('p14',has(19),19,'ProLeague clubs');
     [].forEach.call($('range').children,function(b){b.setAttribute('aria-pressed',+b.dataset.n===SPAN)});
   }
   function fixed(){
     var N=D.rows.length,r=D.rows[N-1],w=D.rows[N-8]||D.rows[0],mo=D.rows[N-31],up=function(a,b,t){return a===b?'same as '+t:num(Math.abs(a-b))+(a>b?' more':' fewer')+' than '+t};
     var j=function(k){return D.rows.slice(N-7*k-7,N-7*k||N).reduce(function(a,x){return a+x[8]},0)};
+    var avg=function(i,k){var X=D.rows.slice(N-7*k-7,N-7*k||N);return Math.round(X.reduce(function(a,x){return a+x[i]},0)/X.length)};
     $('lead').textContent=num(r[3])+' owners started a game in the 7 days through '+dt(r[0])+', '+up(r[3],w[3],'a week earlier')+(mo&&N>37?' and '+up(r[3],mo[3],'30 days earlier'):'')+'. '+num(r[4])+' others have played since the comeback but have gone quiet.';
     var tile=function(v,t,s){return'<div><b>'+v+'</b><span>'+t+'</span><small>'+s+'</small></div>'};
-    $('big').innerHTML=tile(num(r[3]),'active owners',up(r[3],w[3],'a week ago'))+tile(num(r[4]),'gone quiet',up(r[4],w[4],'a week ago'))+tile(num(r[10]),'never started a game',w[10]!=null?up(r[10],w[10],'a week ago'):'but hold a club that is awake')+tile(num(j(0)),'new accounts this week',N>=14?up(j(0),j(1),'the week before'):'');
+    $('big').innerHTML=tile(num(r[3]),'active owners',up(r[3],w[3],'a week ago'))+tile(num(r[4]),'gone quiet',up(r[4],w[4],'a week ago'))+tile(num(r[10]),'never started a game',w[10]!=null?up(r[10],w[10],'a week ago'):'but hold a club that is awake')+tile(num(j(0)),'new accounts this week',N>=14?up(j(0),j(1),'the week before'):'')
+      +tile(num(avg(1,0)),'games a day this week',up(avg(1,0),avg(1,1),'the week before'))+tile(num(avg(2,0)),'owners start a game on a usual day',up(avg(2,0),avg(2,1),'the week before'))+tile(num(r[16]),'clubs awake',up(r[16],w[16],'a week ago'))+tile(num(r[20]),'Club Kit owners spotted',w[20]!=null?up(r[20],w[20],'a week ago'):'in the last 30 days');
     var s=[0,0,0,0],last='';D.weeks.forEach(function(x){if(x.stay){x.stay.forEach(function(v,i){s[i]+=v});last=x.to}});
     var row=function(n,c,a,b){return'<div>'+n+'</div><div class="tr"><div class="bar" style="width:'+(b?a/b*70:0)+'%;background:'+css(c)+'"></div><b>'+pc(a,b)+'</b><small>'+num(a)+' of '+num(b)+'</small></div>'};
     $('stayt').textContent='Of the owners who first played by '+dt(last)+', how many are still active now.';
     $('stay').innerHTML=row('Accounts from the old days','old',s[1],s[0])+row('New accounts','new',s[3],s[2]);
     var h=function(a){return'<thead><tr>'+a.map(function(x){return'<th scope="col">'+x+'</th>'}).join('')+'</tr></thead>'},by={};D.rows.forEach(function(x){by[x[0]]=x});
     $('wk').innerHTML=h(['Week','Active','Quiet','First game, old accounts','First game, new accounts','New accounts made','Still active now','Games'])+'<tbody>'+D.weeks.slice().reverse().map(function(x){var e=by[x.to]||r,y=x.stay;return'<tr><td>'+dt(x.w)+(x.full?'':' <small>so far</small>')+'</td>'+[e[3],e[4],x.old,x.neu,x.join].map(function(v){return'<td>'+num(v)+'</td>'}).join('')+'<td>'+(y?num(y[1]+y[3])+' <small>of '+num(y[0]+y[2])+'</small>':'–')+'</td><td>'+num(x.games)+'</td></tr>'}).join('')+'</tbody>';
-    $('dy').innerHTML=h(['Day','Active','Quiet','Active, new accounts','Started a game that day','First game','New accounts made','Owners with a club','Never started','Games'])+'<tbody>'+D.rows.slice().reverse().map(function(x){return'<tr><td>'+dt(x[0])+'</td>'+[x[3],x[4],x[5],x[2],x[6]+x[7],x[8],x[9],x[10],x[1]].map(function(v){return'<td>'+num(v)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody>';
-    $('range').innerHTML=[30,90].filter(function(n){return N>n}).map(function(n){return'<button type="button" data-n="'+n+'">Last '+n+' days</button>'}).join('')+'<button type="button" data-n="0">Since the comeback</button>';
+    $('dy').innerHTML=h(['Day','Active','Quiet','Active, new accounts','Started a game that day','First game','New accounts made','Owners with a club','Never started','Games','BigLeague','ProLeague','Exhibition','Good Matches','Clubs that played','Clubs awake','ProLeague clubs','Kit owners'])+'<tbody>'+D.rows.slice().reverse().map(function(x){return'<tr><td>'+dt(x[0])+'</td>'+[x[3],x[4],x[5],x[2],x[6]+x[7],x[8],x[9],x[10],x[1],x[11],x[12],x[13],x[14],x[15],x[16],x[19],x[20]].map(function(v){return'<td>'+num(v)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody>';
+    // opens on the longest stretch we have, up to 90 days: opening week's rush would flatten everything after it
+    $('range').innerHTML=[30,60,90].filter(function(n){return N>n}).map(function(n){SPAN=n;return'<button type="button" data-n="'+n+'">'+n+' days</button>'}).join('')+'<button type="button" data-n="0">Since the comeback</button>';
     $('range').onclick=function(e){var b=e.target.closest('button');if(b){SPAN=+b.dataset.n;draw()}};
   }
   var tm;addEventListener('resize',function(){clearTimeout(tm);tm=setTimeout(function(){if(D)draw()},120)});

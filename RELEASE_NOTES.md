@@ -15,7 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- 📈 **Owner trends** (website, live now): [smallball.club/owners/trends](https://smallball.club/owners/trends/) shows how many owners are active, how many have gone quiet and who is new, with graphs back to the comeback. A new day is added every night.
+- 📈 **Owner trends** (website, live now): [smallball.club/owners/trends](https://smallball.club/owners/trends/) has graphs back to the comeback: active, quiet and new owners, games a day by kind, Good Matches, clubs awake and more. A new day is added every night.
 - 🎬 **Plays to watch** (website, live now): [smallball.club/plays](https://smallball.club/plays/) has 56 real plays with wild endings. Each link opens the game right before the big play, no login needed. It is first in the Watch menu.
 - 🏆 Website front page: the Weekend Sim Cup joins the pictures that take turns, with a countdown to the end of sign-ups and a sign-up button.
 - 🏆 **Easier Weekend Sim Cup sign-up** (website, live now; Tournament Central 4.69): find your club by name, add several at once, and all you need is an email. No SB Alerts account.
