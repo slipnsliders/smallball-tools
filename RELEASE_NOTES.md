@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.447.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.447.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.447.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.447.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.448.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.448.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.448.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.448.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.69 |
@@ -15,13 +15,15 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- 🕺 **Victory dance** (Club Kit 1.448.0): when a game you watch ends, the winners dance in their dugout, then you see how the losers took it. SmallBall's own men in the uniforms they wore, about ten seconds. Press it to skip. ⚙️ All settings → 📺 Game player → **Victory dance** turns it off, and so does 😤 Grumpy Mode.
 - 🎬 **Plays to watch** (website, live now): [smallball.club/plays](https://smallball.club/plays/) has 56 real plays with wild endings. Each link opens the game right before the big play, no login needed. It is first in the Watch menu.
 - 🏆 Website front page: the Weekend Sim Cup joins the pictures that take turns, with a countdown to the end of sign-ups and a sign-up button.
 - 🏆 **Easier Weekend Sim Cup sign-up** (website, live now; Tournament Central 4.69): find your club by name, add several at once, and all you need is an email. No SB Alerts account.
 - 🎨 **On the drawing board** (website): Team Small vs. Team Ball and other Sim Cup ideas being tested, with a link to send yours.
 - 🎬 Website front page: each visit opens on the next picture (ballpark, film, Soccer), and they keep turning while your mouse rests on them.
 - 👋 **Welcome Wagon** (website): [smallball.club/welcome](https://smallball.club/welcome/) lists SmallBall's newest owners. Pick one, copy a starter note, and say hello with a SmallBall Note Card or a game. Its trainer link now carries the club and your words, ready for a kit that can fill the note in. Every card now says when they joined and shows the owner's own little man in their club's colors. New owners who are playing come first, a Recently welcomed list says who said hello, and returning owners have a Welcome back group.
+
+## December 28, 2026 (Club Kit 1.448.0: the victory dance)
+- 🕺 **Victory dance** (Club Kit 1.448.0): when a game you watch ends, the winners dance in their dugout, then you see how the losers took it. SmallBall's own men in the uniforms they wore, about ten seconds. Press it to skip. ⚙️ All settings → 📺 Game player → **Victory dance** turns it off, and so does 😤 Grumpy Mode.
 
 ## December 28, 2026 (Club Kit 1.447.1)
 - 🏠 Team page buttons line up on phones and iPads.

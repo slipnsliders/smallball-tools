@@ -1,5 +1,5 @@
 {
-"version": "1.447.1",
+"version": "1.448.0",
 "files": [
 {
 "p": "PlayerOptimizer-III-README.txt",
@@ -57,6 +57,11 @@
 "s": 17630
 },
 {
+"p": "dugout.js",
+"h": "e3e42dae47ddcc606afe21e4e362a5da713c68c8abf4e3b49ebce314000e1dd3",
+"s": 14682
+},
+{
 "p": "easywatch.js",
 "h": "4202e2af85412184f09b18ca02facffa284b7524fbda2ea58ce502994c9bb704",
 "s": 14181
@@ -103,8 +108,8 @@
 },
 {
 "p": "kit.js",
-"h": "86f024c7e7856c2f293376cc0fe4e44a9a8b616e8f3afd6298666377fd9eca91",
-"s": 4286743
+"h": "bfdafade68a7156b0be2c807dfdd5f2720d7115795bafbe1d44ab5e7597d4c43",
+"s": 4288015
 },
 {
 "p": "kokoro/README.md",
@@ -178,8 +183,8 @@
 },
 {
 "p": "manifest.json",
-"h": "e42caf122ef5fc2e98c9b043af0011a74786584608b5c10d0e52f76ef3e658c1",
-"s": 4096
+"h": "9cb9b9cc6ab6cdc4d41f81924bba152debd961cbb8a00e6487afcf0c2b0b6887",
+"s": 4109
 },
 {
 "p": "playlog.js",
