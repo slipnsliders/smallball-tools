@@ -1,7 +1,7 @@
 // 🤖 Club Bucks bets on the Sim Cup (Hold the Hill 4.82): the real bot (/simcup, /simcup/draw) and the real Hill script on one pretend
 // clock, then the real Bet Board page. Nothing touches the network. Run: node tools/hill-simcup-bets-test.mjs [folder for the pictures]
 import fs from "node:fs"; import vm from "node:vm"; import path from "node:path"; import http from "node:http"; import assert from "node:assert"; import { createRequire } from "node:module"; import { fileURLToPath } from "node:url";
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), save = process.argv[2], MIN = 60000, HR = 36e5, LOCK = Date.UTC(2027, 0, 3, 1), SHOW = Date.UTC(2027, 0, 4, 1);
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), save = process.argv[2], MIN = 60000, HR = 36e5, LOCK = Date.UTC(2027, 0, 1, 23), SHOW = Date.UTC(2027, 0, 2, 1), DAY = 24 * HR;
 const { default: W } = await import(path.join(root, "discord-bot/worker.js")), RealDate = Date, realFetch = globalThis.fetch;
 let now = LOCK - HR; const D = class extends RealDate { constructor(...a) { a.length ? super(...a) : super(now); } static now() { return now; } };
 globalThis.Date = D;
@@ -28,20 +28,22 @@ function world(size = 16) {
   return w;
 }
 const no = (fn, re) => assert.throws(fn, (e) => re.test(String(e && e.message || e)), String(re));
-const draw = (w) => w.http("/simcup/draw");
+const draw = (w, night) => w.http("/simcup/draw" + (night ? "?night=" + night : ""));
 let labels;
 
 { // when lines are up, and what they say
-  const w = world(); await w.sync(); assert.equal(w.lines().length, 0, "nothing before the club list locks");
+  const e = world(7); await e.sync(); assert.equal(e.lines().length, 0, "sign-ups open: nothing under 8 clubs");
+  const o = world(); await o.sync(); const early = o.lines(); assert.equal(early.length, 32, "up while clubs still join"); const bet = o.bet(o.lab(/Club 105 wins/)); o.stars[105].stars = 95; o.cache = {}; assert.notDeepEqual(o.lines(), early, "the odds follow the stars until the lock"); no(() => o.bet(early.find((l) => /Club 105 wins/.test(l))), /odds moved/); assert.equal(bet.Status, "Open");
+  const w = world();
   now = LOCK + MIN; await w.sync(); w.cache = {}; const L = labels = w.lines(); assert.equal(L.length, 32, "16 clubs, two bets each"); assert.equal(new Set(L).size, 32); L.forEach((l) => assert.ok(l.length <= 90 && !/[|<>]/.test(l), l));
   assert.ok(L.some((l) => /Twins #101 wins/.test(l)) && L.some((l) => /Twins #102 wins/.test(l)), "same names are told apart"); assert.match(L[0], /^🤖 SIM CUP · Club 100 wins it all \(/, "the favorite first");
   assert.deepEqual([...w.G.betOpts_()].filter((l) => /^🤖/.test(l)), L);
   w.stars[100].stars = 20; w.cache = {}; assert.deepEqual(w.lines(), L, "prices stay put once the list is locked");
   await w.adm({ do: "drop", club: "100" }); w.cache = {}; assert.equal(w.lines().length, 30, "a club taken out: new prices for the rest");
-  w.cfg.SIM_BETS = "FALSE"; assert.equal(w.lines().length, 0); w.cfg.SIM_BETS = "TRUE"; w.cfg.SEASON_END = "2027-01-04 23:59"; w.cache = {}; assert.equal(w.lines().length, 0, "nothing that could outlast the Hill season"); 
+  w.cfg.SIM_BETS = "FALSE"; assert.equal(w.lines().length, 0); w.cfg.SIM_BETS = "TRUE"; w.cfg.SEASON_END = "2027-01-05 12:00"; w.cache = {}; assert.equal(w.lines().length, 0, "the last night counts"); w.cfg.SEASON_END = "2027-01-04 23:59"; w.cache = {}; assert.equal(w.lines().length, 0, "nothing that could outlast the Hill season"); 
   const s = world(6); now = LOCK + MIN; await s.sync(); assert.equal(s.lines().length, 6, "under 8 clubs: no top 4 bets"); const t = world(3); now = LOCK + MIN; await t.sync(); assert.equal(t.lines().length, 0);
   const u = world(); now = LOCK + MIN; await u.sync(); u.stars = {}; assert.equal(u.lines().length, 0, "no stars, no prices"); delete u.props.SIM_PRICES; u.cache = {}; u.stars = world(16).stars; now = LOCK + MIN; delete u.stars[104]; assert.equal(u.lines().length, 30, "one club without stars has no line");
-  const big = world(32); now = LOCK + MIN; await big.sync(); assert.equal(big.lines().length, 64);
+  const big = world(32); now = LOCK + MIN; await big.sync(); assert.equal(big.lines().length, 64); const full = world(70); now = LOCK + MIN; await full.sync(); assert.equal(full.lines().length, 128, "64 play, the rest are on the waiting list"); assert.ok(!full.lines().some((l) => /Club 16[4-9]/.test(l)));
 }
 { // placing: open until the show starts and not a second later; the draw can't exist before that
   const w = world(); now = LOCK + MIN; await w.sync(); const l = w.lab(/Club 100 wins/), b = w.bet(l); assert.equal(b.Market, "SIM"); assert.equal(w.bank(), 9000); assert.match(w.said[2], /Club 100 wins the Sim Cup/); assert.match([...w.G.myOpenBets_(w.G.cfg_(), "fan@x")][0].what, /^🤖 Club 100 wins the Sim Cup$/);
@@ -53,12 +55,15 @@ let labels;
   assert.match((await w.adm({ do: "set", at: SHOW + HR })).error, /started/); assert.match((await w.adm({ do: "drop", club: "100" })).error, /started/); assert.match((await w.adm({ do: "result", n: 1, places: ["100", "101", "102", "103"] })).error, /drawn/);
   now = SHOW + MIN; beacon = false; const none = await draw(w); assert.equal(none.draw, null); assert.match(none.wait, /Try again/); beacon = true; now += 30 * MIN; const a = await draw(w); assert.match(a.draw, /^[0-9a-f]{64}$/);
   const when = (r) => (1692803367 + (r - 1) * 3) * 1000; assert.ok(when(a.round) >= SHOW + MIN && when(a.round) < SHOW + MIN + 3000, "the first number published a minute after bets close, whenever it's asked for");
-  beacon = false; now += HR; assert.equal((await draw(w)).draw, a.draw, "the same number forever");
+  const last = now; beacon = false; now += HR; assert.equal((await draw(w)).draw, a.draw, "the same number forever"); assert.equal((await draw(w, 1)).draw, a.draw); beacon = true;
+  // each night has its own number, and nobody gets a later one early
+  for (const k of [2, 3]) { now = SHOW + (k - 1) * DAY + MIN - 1; const x = await draw(w, k); assert.equal(x.draw, null); assert.equal(x.opens, SHOW + (k - 1) * DAY + MIN); now += 1; const y = await draw(w, k); assert.match(y.draw, /^[0-9a-f]{64}$/); assert.notEqual(y.draw, a.draw); assert.ok(when(y.round) >= y.opens); }
+  for (const bad of ["night=4", "night=0", "night=x", "night=1.5", "n=2", "n=0"]) assert.match((await w.http("/simcup/draw?" + bad)).error, /No such night/); assert.equal((await w.http("/simcup/draw?n=1&night=1")).draw, a.draw); now = last;
 }
 { // before the show the organizer can still move it; bets already placed stand
   const w = world(); now = LOCK + MIN; await w.sync(); const b = w.bet(w.lab(/Club 100 wins/)); assert.ok((await w.adm({ do: "set", at: SHOW + 24 * HR })).ok); assert.match((await w.adm({ do: "set", at: now - HR })).error, /passed/); now = SHOW + HR; w.cache = {}; assert.ok(w.lines().length, "still open"); assert.equal((await draw(w)).draw, null); w.tick(); assert.equal(b.Status, "Open");
 }
-const show = async (w) => { now = SHOW + MIN; assert.ok((await draw(w)).draw); now = SHOW + 2 * HR; };
+const show = async (w) => { now = SHOW + MIN; assert.ok((await draw(w)).draw); assert.match((await w.adm({ do: "result", n: 1, places: ["100", "101", "102", "103"] })).error, /drawn/, "no result before the last night"); now = SHOW + 2 * DAY + MIN; assert.ok((await draw(w, 3)).draw); now += 2 * HR; };
 { // paid from the result, ten minutes after the champion; corrected both ways; never on a timer
   const w = world(); now = LOCK + MIN; await w.sync(); const a = w.bet(w.lab(/Club 106 wins/)), b = w.bet(w.lab(/Club 100 wins/)), c = w.bet(w.lab(/Club 100 finishes/)), f = w.bet(w.lab(/Club 108 wins/), 0); await show(w); await w.sync(); w.tick(24 * 60); assert.equal(a.Status, "Open", "no result yet = wait");
   for (const bad of [["100"], ["100", "100", "101", "102"], ["100", "101", "102", "999"], null]) assert.ok((await w.adm({ do: "result", n: 1, places: bad })).error); assert.match((await w.adm({ do: "result", n: 2, places: ["106", "100", "101", "102"] })).error, /isn't this cup/); assert.ok((await w.http("/simcup", { key: "no", do: "result", n: 1, places: ["106", "100", "101", "102"] })).error);
