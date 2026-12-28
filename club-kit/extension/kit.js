@@ -154,7 +154,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.437.0";   // filled in by the build
+  const KIT_VERSION = "1.438.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4345,6 +4345,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.438.0", d: "Dec 27", items: ["🕰️ <b>My SBTC has the clean 2005 look too</b>, matching Hold the Hill and Tournaments, day and night. What needs you now sits on top, then sign-ups, then all your clubs in one table with where each one stands. Labels that were too dark to read are fixed."] },
     { v: "1.437.0", d: "Dec 27", sw: ["sbmlb"], items: ["⚾ <b>The Lockout League's community chat is on the SBMLB page.</b> Open <b>Leagues, SBMLB, Chat</b>. It's the same chat as League Community on smallball.club: everyone's posts and every series' chirps, new ones on their own. Anyone can read. Sign in once with your league email to post, chirp at your series and react. The tab counts what's new, and with Spoiler Guard on Full it waits for a tap."] },
     { v: "1.436.0", d: "Dec 27", items: ["🕰️ <b>Hold the Hill and Tournaments have a new look</b>: the same clean 2005 look as the College League and SBMLB pages, day and night. One title box, tabs on top, and plain tables for the climb, charges, results, bets, who's in and past champions. Every button works like before."] },
     { v: "1.435.0", d: "Dec 27", items: ["🟢 <b>User Leagues page:</b> a full snapshot of every league run by players: Hold the Hill, the Farm Hill, SBMLB, the College League, the CFB Playoff and leagues other groups list. One table shows what's on now, who's on top and how many clubs are in. Below it each league has its leaders, its next games and your clubs, with buttons to its Club Kit page and its website. It's under Leagues."] },
@@ -23727,7 +23728,7 @@ html.sbx-m #sbx-plgo .pg-v > .pg-p{margin-left:0;width:100%}html.sbx-m #sbx-plgo
   // 🕰️ The Hill and Tournaments pages in the College League page's look (Benton, Dec 27, 2026: "needs 2005 page look redo"):
   // caCss + clpCss, plus the few pieces only these two have. One title box, tabs, blue-headed boxes and plain tables.
   function htCss() {
-    caCss(); clpCss(); if (document.getElementById("sbx-ht-css")) return; const st = document.createElement("style"); st.id = "sbx-ht-css"; const P = '#sbx-hpage:is([data-kind="hill"],[data-kind="tour"])';
+    caCss(); clpCss(); if (document.getElementById("sbx-ht-css")) return; const st = document.createElement("style"); st.id = "sbx-ht-css"; const P = '#sbx-hpage:is([data-kind="hill"],[data-kind="tour"],[data-kind="sbtc"])';
     st.textContent = `
 § .ca-top h1{flex-basis:220px}§ .sbx-ht-em{flex:none;line-height:0}§ .sbx-ht-em img{width:56px;height:56px;border-radius:50%}
 § .sbx-ht-b{display:flex;flex-wrap:wrap;gap:8px}§ .ca-btn.sbx-ht-gold,§ .ca-box a.hh-t{background:#facc15;border-color:#facc15;color:#1b1300!important}§ .ca-btn.sbx-ht-play{background:#15803d;border-color:#15803d;color:#fff!important;white-space:nowrap}
@@ -23748,8 +23749,13 @@ html.sbx-m #sbx-plgo .pg-v > .pg-p{margin-left:0;width:100%}html.sbx-m #sbx-plgo
 § .tl-s .sc{font:800 16px var(--f-body,system-ui,sans-serif)}§ .tl-f{background:var(--panel-2,#1b2540);color:var(--ink-2,#b3bcd3)}§ .tl-tag{border-radius:6px}§ .tl-tag.j{background:#15803d;color:#fff}§ .tl-tag.f{color:var(--ink-2,#b3bcd3)}§ .tl-play{border-top-color:var(--line,#2b3654)}
 § .tl-pl{min-height:32px;padding:0 12px;box-shadow:none;background:#15803d;color:#fff!important}§ .tl-pl.wait{min-height:0;padding:3px 10px;border-radius:8px;background:none;color:var(--ink,#e5e7eb)!important}§ .tl-g{color:var(--ink-2,#b3bcd3)}§ .tl-g.on{color:var(--ink,#e5e7eb);font-weight:700}§ .tl-gs{border-top-style:solid}
 § .tp-card18 td{width:17px;padding:0;border:0;text-align:center}§ .tp-card18 td.nm:not(.ca-l){width:auto;padding-right:6px;color:var(--ink-2,#b3bcd3);text-align:left}html:not([data-theme="dark"]) § .tp-b1{color:#1d4ed8}html:not([data-theme="dark"]) § .tp-b2{color:#15803d}html:not([data-theme="dark"]) § .tp-b3{color:#854d0e}html:not([data-theme="dark"]) § .tp-bog{color:#b91c1c}§ .tp-par{color:var(--ink-3,#8791ab)}
-§ code{padding:1px 6px;border-radius:6px;background:var(--panel-2,#1b2540);color:var(--ink,#e5e7eb)}§ .sbx-ht-cup{display:flex;align-items:center;gap:12px;font-size:16px}§ .sbx-ht-kv td:last-child{font-weight:700;white-space:normal}§ .sbx-ht-st{font-weight:700;color:var(--ink,#e5e7eb)}§ .ms-acts{margin:0;padding:8px 0 0}§ .ot-msg{line-height:2}§ .sbx-ht-off{color:var(--ink-3,#8791ab);font-weight:500}
-@media(max-width:600px){§ .sbx-ht-res tr{display:grid;grid-template-columns:52px 1fr}§ .sbx-ht-res :is(td,th){border:0;width:auto!important}§ .sbx-ht-res td:last-child{grid-column:2;padding-top:0;text-align:left}§ .sbx-ht-res tr{border-bottom:1px solid var(--line,#2b3654)}§ .sbx-ht-res tr:has(th){border:0}§ .sbx-ht-res th:last-child{display:none}§ .sbx-ht-past :is(td,th):nth-child(3){display:none}§ .sbx-ht-em img{width:44px;height:44px}§ .ca-top .ca-btn{flex:1 1 auto;justify-content:center}§ .sbx-ht-b{flex:1 1 100%}§ .sbx-ht-now .ca-btn{padding:0 10px;font-size:13px}}`.replace(/§/g, P);
+§ code{padding:1px 6px;border-radius:6px;background:var(--panel-2,#1b2540);color:var(--ink,#e5e7eb)}§ .sbx-ht-cup{display:flex;align-items:center;gap:12px;font-size:16px}§ .sbx-ht-kv td:last-child{font-weight:700;white-space:normal}§ .sbx-ht-st{font-weight:700;color:var(--ink,#e5e7eb)}§ .ms-acts{margin:0;padding:8px 0 0}§ .ot-msg{line-height:2}§ .ca-top+.sbx-ht-b{margin:12px 0}
+§ .ms-a,§ button.ms-uc{min-height:32px;padding:0 12px;border:1px solid var(--line,#2b3654);background:var(--panel-2,#1b2540);color:var(--ink,#e5e7eb)!important;font:700 13px var(--f-body,system-ui,sans-serif)}§ .ms-a.g{background:#15803d;border-color:#15803d;color:#fff!important}§ button.ms-uc{gap:6px}§ .ms-uc .sbx-sb{margin-left:0}
+§ .ms-alert{margin:0;padding:10px 0;border:0;border-bottom:1px solid var(--line,#2b3654);border-radius:0;background:none;color:inherit;text-decoration:none}§ .ms-alert:first-child{padding-top:0}§ .ms-alert:last-of-type{border-bottom:0;padding-bottom:0}§ .ms-alert small{font-size:13px;color:var(--ink-2,#b3bcd3)}
+§ .ms-ups{margin:0}§ .ms-upd,§ .ms-upd[open]{flex-basis:100%;border:0!important;border-radius:0;background:none}§ .ms-upd+.ms-upd{padding-top:8px;border-top:1px solid var(--line,#2b3654)!important}§ .ms-upd summary{padding:0 0 8px;font-size:14px;white-space:normal}§ .ms-upd summary small{font-size:13px;color:var(--ink-2,#b3bcd3)}§ .ms-upd .ms-upc{padding:0 0 4px}§ .ot-msg{border-color:var(--line,#2b3654);background:var(--panel-2,#1b2540)}
+§ .sbx-ht-club{display:flex;align-items:center;gap:10px}§ .sbx-ht-club>:is(.tl-lg,.ms-mono){flex:none;width:36px;height:36px}§ .sbx-ht-club a{font-weight:700}§ .sbx-ht-club small{display:block}§ .sbx-ht-w{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}§ .sbx-ht-w small{display:inline}§ .sbx-ht-w .ms-acts{padding:0}§ .sbx-ht-w b a,§ .sbx-ht-w small a{color:var(--blue,#7aa2ff)!important}§ .sbx-ht-clubs td{padding-top:8px;padding-bottom:8px}
+§ .sbx-ht-off{color:var(--ink-3,#8791ab);font-weight:500}
+@media(max-width:600px){§ .sbx-ht-clubs tr{display:grid;grid-template-columns:1fr auto;align-items:center;border-bottom:1px solid var(--line,#2b3654)}§ .sbx-ht-clubs tr:has(th),§ .sbx-ht-clubs td{border:0}§ .sbx-ht-clubs th:last-child{display:none}§ .sbx-ht-clubs td:last-child{grid-column:1/3;padding-top:0}§ .sbx-ht-res tr{display:grid;grid-template-columns:52px 1fr}§ .sbx-ht-res :is(td,th){border:0;width:auto!important}§ .sbx-ht-res td:last-child{grid-column:2;padding-top:0;text-align:left}§ .sbx-ht-res tr{border-bottom:1px solid var(--line,#2b3654)}§ .sbx-ht-res tr:has(th){border:0}§ .sbx-ht-res th:last-child{display:none}§ .sbx-ht-past :is(td,th):nth-child(3){display:none}§ .sbx-ht-em img{width:44px;height:44px}§ .ca-top .ca-btn{flex:1 1 auto;justify-content:center}§ .sbx-ht-b{flex:1 1 100%}§ .sbx-ht-now .ca-btn{padding:0 10px;font-size:13px}}`.replace(/§/g, P);
     document.head.appendChild(st);
   }
   const htBox = (title, note, body, id, cls) => '<section class="ca-box' + (cls ? " " + cls : "") + '"' + (id ? ' id="' + id + '"' : "") + "><h2>" + title + (note ? "<small>" + note + "</small>" : "") + "</h2><div>" + body + "</div></section>";
@@ -25719,7 +25725,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   }
   setInterval(() => { try { if (!document.hidden) mountChalLink(); } catch (_) {} }, 2000);
   function caCss() {
-    if (document.getElementById("sbx-ca-css")) return; const st = document.createElement("style"); st.id = "sbx-ca-css"; const P = '#sbx-hpage:is([data-kind="chal"],[data-kind="scl"],[data-kind="sbmlb"],[data-kind="hill"],[data-kind="tour"])';   // 🎓 the College League page wears the same look
+    if (document.getElementById("sbx-ca-css")) return; const st = document.createElement("style"); st.id = "sbx-ca-css"; const P = '#sbx-hpage:is([data-kind="chal"],[data-kind="scl"],[data-kind="sbmlb"],[data-kind="hill"],[data-kind="tour"],[data-kind="sbtc"])';   // 🎓 the College League page wears the same look
     st.textContent = `
 P{color:var(--ink,#e5e7eb);font:500 14px/1.4 var(--f-body,system-ui,sans-serif);--ca-gold:#f0a500;--ca-won:#5b86f0}
 P :is(p,h3,h4){margin:0 0 8px}P h3{font-size:19px}P h4{margin-top:12px;font-size:14px}P small{display:block;font-size:12.5px;color:var(--ink-2,#b3bcd3)}
@@ -25797,7 +25803,7 @@ P .ca-say{font-size:15px}P .ca-say b{font-size:21px}P .ca-note{margin:8px 0 0;fo
       (top.length ? '<div class="ca-stack">' + caBox("", "Most titles", clpTable([["Titles"], ["School", 1], ["Seasons", 1]], top.map(([n, s]) => ({ c: [s.length, clpSch(n), s.slice().sort((a, b) => a - b).join(", ")] }))) + '<p class="ca-note">Counted by the Club Kit from the College League\'s list. A few early champions aren\'t known.</p>') + "</div>" : "") + "</div>";
   }
   function clpCss() {   // ⚾ the SBMLB, Hill and Tournaments pages wear it too
-    if (!document.getElementById("sbx-clp-css")) { const st = document.createElement("style"); st.id = "sbx-clp-css"; const P = '#sbx-hpage:is([data-kind="scl"],[data-kind="sbmlb"],[data-kind="hill"],[data-kind="tour"])';
+    if (!document.getElementById("sbx-clp-css")) { const st = document.createElement("style"); st.id = "sbx-clp-css"; const P = '#sbx-hpage:is([data-kind="scl"],[data-kind="sbmlb"],[data-kind="hill"],[data-kind="tour"],[data-kind="sbtc"])';
       st.textContent = P + ' .ca-tabs [aria-selected="true"]{background:#1d4ed8;border-color:#1d4ed8}' + P + " .ca-tabs button:first-child{grid-column:auto}" + P + " .sbx-clp-g{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start}" +
         P + " thead th{padding:7px 6px;background:#2b3990;color:#fff;font-weight:700}" + P + " .sbx-clp-s{display:inline-block;padding-left:8px;border-left:5px solid var(--sb,#64748b);min-width:0;overflow-wrap:anywhere}" + P + " td:not(.ca-l){white-space:nowrap}" + P + " .sbx-clp-p{max-width:820px}" + P + " .sbx-clp-t{display:flex;align-items:center;gap:7px;margin:6px 0 0;font-weight:500}" + P + " .sbx-clp-t i{min-width:18px;font-style:normal;text-align:right;opacity:.8}" + P + " .sbx-clp-t .sbx-clp-s b," + P + " .sbx-clp-s b{display:inline;font-size:inherit}" + P + " .sbx-clp-w{font-weight:800}" + P + " .sbx-clp-old{padding:6px 10px;border-radius:8px;border:1px solid #d97706;background:rgba(217,119,6,.14)}";
       document.head.appendChild(st); }
@@ -26423,40 +26429,14 @@ P .ca-say{font-size:15px}P .ca-say b{font-size:21px}P .ca-note{margin:8px 0 0;fo
   }
   const MS_CSS = `
 #sbx-hpage .ms-st{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;font:800 11px system-ui,sans-serif;background:color-mix(in srgb,var(--tc) 30%,transparent);border:1px solid var(--tc);color:#fff;margin-left:5px;white-space:nowrap}
-#sbx-hpage .tl-yours{flex:1 1 300px;min-width:0;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:8px 10px}
-#sbx-hpage .tl-yours .yh{font:800 11px system-ui;letter-spacing:.8px;text-transform:uppercase;opacity:.8;margin-bottom:6px;display:flex;justify-content:space-between}
-#sbx-hpage .tl-yr{display:flex;align-items:center;gap:7px;padding:4px 0;font-size:12.5px;color:#fff}
-#sbx-hpage .tl-yr .n{flex:1;min-width:0;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#sbx-hpage .tl-yr .s{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.12);white-space:nowrap}
-#sbx-hpage .tl-yr .s.live{background:#7f1d1d;color:#fecaca}#sbx-hpage .tl-yr .s.open{background:#facc15;color:#1b1300}#sbx-hpage .tl-yr .s.champ{background:#facc15;color:#1b1300}#sbx-hpage .tl-yr .s.out{opacity:.6}
-#sbx-hpage .tl-yr a.sg{font:800 12px system-ui;padding:3px 9px;border-radius:999px;background:#22c55e;color:#04210f !important;text-decoration:none;white-space:nowrap}
-#sbx-hpage .ms-hero{background:linear-gradient(160deg,#2a3c66,#0b1220 85%);border:1px solid rgba(255,255,255,.08);border-left:5px solid #b5382f;border-radius:16px;padding:14px 16px;color:#f4efe2;box-shadow:0 10px 28px rgba(0,0,0,.35)}
-#sbx-hpage .ms-hero h1{margin:0;font:800 40px/1 var(--f-display,"Big Shoulders Display",Impact,sans-serif);letter-spacing:.5px;text-transform:uppercase;color:#fff}
-#sbx-hpage .ms-top{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
-#sbx-hpage .ms-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-#sbx-hpage .ms-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
-#sbx-hpage .ms-card{background:linear-gradient(180deg,rgba(255,255,255,.03),transparent 60px),var(--panel,#111a2e);border:1px solid var(--line,#23304d);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
-#sbx-hpage .ms-card.hill{border-left:4px solid #ef4444}#sbx-hpage .ms-card.farm{border-left:4px solid #22c55e}
-#sbx-hpage .ms-ch{display:flex;align-items:center;gap:10px}
 #sbx-hpage .ms-ch .tl-lg,#sbx-hpage .ms-mono{width:42px;height:42px;flex:none}
 #sbx-hpage .ms-mono{display:inline-flex;align-items:center;justify-content:center;border-radius:10px;font:800 15px var(--f-display,system-ui);letter-spacing:.5px;color:#fff;background:linear-gradient(150deg,color-mix(in srgb,var(--tc) 70%,#0b1220),#0b1220);border:1px solid color-mix(in srgb,var(--tc) 60%,transparent)}
-#sbx-hpage .ms-nm{flex:1;min-width:0;display:block;border:0;background:none;padding:0}
-#sbx-hpage .ms-nm>a{display:block;font:800 16px/1.15 var(--f-body,system-ui);color:var(--ink,#fff) !important;overflow-wrap:anywhere}
 #sbx-hpage .ms-sub{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:11px;color:var(--ink-3,#94a3b8)}#sbx-hpage .ms-sub .ms-st{margin-left:0}
-#sbx-hpage .ms-bd{flex:none;align-self:flex-start;font:800 12px system-ui;padding:4px 9px;border-radius:999px;white-space:nowrap}
-#sbx-hpage .ms-bd.hill{background:#7f1d1d;color:#fecaca;border:1px solid #ef4444}#sbx-hpage .ms-bd.farm{background:#14532d;color:#bbf7d0;border:1px solid #22c55e}
-#sbx-hpage .ms-rows{display:flex;flex-direction:column;flex:1}
-#sbx-hpage .ms-row{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:6px 0;border-top:1px solid var(--line,#1e293b)}
-#sbx-hpage .ms-row .k{width:20px;text-align:center;flex:none}#sbx-hpage .ms-row .v{flex:1;min-width:0}#sbx-hpage .ms-row .v a{color:inherit !important;font-weight:700;text-decoration:none}#sbx-hpage .ms-row .v a:hover{text-decoration:underline}
-#sbx-hpage .ms-row>small{flex:none;color:var(--ink-3,#94a3b8);font-size:12px;text-align:right;max-width:55%}
-#sbx-hpage .ms-row.t-done>small,#sbx-hpage .ms-row.t-out>small{opacity:.7}#sbx-hpage .ms-row.q{color:var(--ink-3,#94a3b8);font-size:12px}
 #sbx-hpage .ms-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:4px}
 #sbx-hpage .ms-ups{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px;margin:4px 0 12px}#sbx-hpage .ms-upl{font:800 11px system-ui;letter-spacing:.7px;text-transform:uppercase;color:var(--ink-3,#94a3b8);padding:7px 2px 0}
 #sbx-hpage .ms-upd{border:1px solid rgba(250,204,21,.45);border-radius:14px;background:rgba(250,204,21,.08)}#sbx-hpage .ms-upd[open]{flex-basis:100%;background:var(--panel,#111a2e)}
 #sbx-hpage .ms-upd summary{list-style:none;cursor:pointer;padding:5px 11px;font-size:12.5px;white-space:nowrap}#sbx-hpage .ms-upd summary::-webkit-details-marker{display:none}#sbx-hpage .ms-upd summary small{color:var(--ink-3,#94a3b8)}
 #sbx-hpage .ms-upd .ms-upc{padding:2px 10px 10px}
-#sbx-hpage .ms-up{background:var(--panel,#111a2e);border:1px solid var(--line,#23304d);border-left:4px solid #facc15;border-radius:12px;padding:10px 12px;margin-bottom:8px}
-#sbx-hpage .ms-uph{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:7px;font-size:14px}#sbx-hpage .ms-uph small{color:var(--ink-3,#94a3b8);font-size:12px}
 #sbx-hpage .ms-upc{display:flex;flex-wrap:wrap;gap:6px}
 #sbx-hpage .ms-uc{display:inline-flex;align-items:center;gap:2px;padding:5px 10px;border-radius:999px;font:700 12px system-ui;color:var(--ink,#e5e7eb) !important;text-decoration:none;border:1px solid var(--line,#475569);background:rgba(255,255,255,.03)}#sbx-hpage .ms-uc:hover{border-color:#facc15;background:rgba(250,204,21,.1)}
 #sbx-hpage button.ms-uc{cursor:pointer}#sbx-hpage button.ms-uc:disabled,#sbx-hpage button.ms-a:disabled{opacity:.7;cursor:progress}#sbx-hpage .ot-in{border-color:#22c55e;background:rgba(34,197,94,.14);gap:8px}
@@ -26465,14 +26445,10 @@ P .ca-say{font-size:15px}P .ca-say b{font-size:21px}P .ca-note{margin:8px 0 0;fo
 #sbx-hpage .ms-a{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;font:800 12px system-ui,sans-serif;background:#facc15;color:#1b1300 !important;text-decoration:none;border:0;cursor:pointer;white-space:nowrap}
 #sbx-hpage .ms-a.g{background:#22c55e;color:#04210f !important}#sbx-hpage .ms-a.o{background:transparent;border:1px solid var(--line,#475569);color:var(--ink,#e5e7eb) !important}#sbx-hpage .ms-a.r{background:linear-gradient(180deg,#7a1f2b,#2b0d12);border:1px solid #ef4444;color:#fecaca !important}
 #sbx-hpage .ms-alert{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:linear-gradient(90deg,rgba(250,204,21,.15),transparent);border:1px solid rgba(250,204,21,.5);margin-bottom:8px;font-size:14px}
-#sbx-hpage .ms-alert>span{flex:1;min-width:0}
-#sbx-hpage .ms-tro{display:flex;flex-wrap:wrap;gap:8px}
-#sbx-hpage .ms-tr{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(250,204,21,.2),var(--panel,#111a2e));border:1px solid rgba(250,204,21,.45);font-size:12.5px}
-#sbx-hpage .ms-tr b{display:block}#sbx-hpage .ms-tr .i{font-size:22px}
-@media (max-width:760px){#sbx-hpage .ms-hero h1{font-size:32px}}`;
+#sbx-hpage .ms-alert>span{flex:1;min-width:0}`;
   async function msRender() {
     const el = document.getElementById("sbx-hpage"); if (!el || el.dataset.kind !== "sbtc") return;
-    ["sbx-hh-css", "sbx-tl-css", "sbx-ms-css"].forEach((id, i) => { if (!document.getElementById(id)) { const st = document.createElement("style"); st.id = id; st.textContent = [HH_CSS, TL_CSS, MS_CSS][i]; document.head.appendChild(st); } });
+    ["sbx-tl-css", "sbx-ms-css"].forEach((id, i) => { if (!document.getElementById(id)) { const st = document.createElement("style"); st.id = id; st.textContent = [TL_CSS, MS_CSS][i]; document.head.appendChild(st); } }); htCss();
     const inl = el.classList.contains("in"), H = LIVE.H || HP.H, F = H ? farmView(H) : null, list = ((TP.idx && TP.idx.list) || []).filter((t) => t.status !== "done" || (t.finished && Date.now() - t.finished < 3 * 864e5));
     const clubs = MY.clubs || [], mine = ownIds();
     const hillRows = H ? (H.ace ? [H.ace] : []).concat(H.ladder || []).filter((p) => mine.has(String(p.clubId))) : [];
@@ -26483,19 +26459,16 @@ P .ca-say{font-size:15px}P .ca-say b{font-size:21px}P .ca-note{margin:8px 0 0;fo
     const champs = ((TP.idx && TP.idx.list) || []).filter((t) => t.champ && (mine.has(String(t.champ.id)) || tpArr(t.champ.clubs).some((c) => mine.has(String(c.id)))));
     const wag = H && H.wagers ? (H.wagers.open || []).concat(H.wagers.live || []).filter((w) => JSON.stringify(w).includes(myName)) : [];
     const farmMax = (F && F.max) || 6, onHill = hillRows.length > 0;
-    const chip = (cls, t) => '<span class="hh-chip ' + cls + '">' + t + "</span>";
-    sbCss(); let h = '<div class="ms-hero"><div class="ms-top"><img src="' + SBTC_ICON + '" alt="SBTC" style="width:84px;height:84px;border-radius:50%;flex:none;box-shadow:0 4px 14px rgba(0,0,0,.5)"><div style="flex:1;min-width:0"><div class="sb-tag" style="margin:4px 0 6px"><b>SBTC</b> · SmallBall Tournament Central</div><h1>My SBTC</h1><div class="hh-sub">' + esc(myOwner() || myName || "Your account") + (myName && myName !== myOwner() ? " · on the Hill as <b>" + esc(myName) + "</b>" : "") + " · " + clubs.length + " clubs" + (H ? " · Hill season " + esc(H.season || "") : "") + "</div>" +
-      '<div class="ms-chips">' + (W ? chip("g", "💰 " + Number(W.bank).toLocaleString() + " Club Bucks") + (W.streak ? chip("", "🔥 " + W.streak + "-day streak") : "") + chip("", "🎒 " + (W.items && W.items.length ? esc(W.items.join(" ")) : "no items")) : chip("", "💰 No wallet yet: join the Hill")) +
-      chip(wag.length ? "y" : "", "🤝 " + wag.length + " wager" + (wag.length === 1 ? "" : "s")) + chip(awards.length + champs.length ? "y" : "", "🏅 " + (awards.length + champs.length) + " trophies") + "</div></div>" +
-      '<div class="hh-act" style="padding:0"><a class="hh-big" href="' + esc(hillForm(H, "charge")) + '" target="_blank" rel="noopener">📝 Master Form<small>charge · shop · bet · report</small></a><a class="hh-sm" href="' + SBTC_DISCORD + '" target="_blank" rel="noopener" style="background:rgba(255,255,255,.15)">💬 SBTC Discord</a><button type="button" class="hh-sm" data-hpx style="background:rgba(255,255,255,.15)">' + (inl ? "← Back" : "✕ Close") + "</button></div></div>" +
-      '<div class="ms-chips" style="margin-top:12px">' + '<a class="ms-a r" href="#/hill">⛰️ Hill page</a><a class="ms-a" href="#/tourneys" style="background:linear-gradient(135deg,#b45309,#f59e0b)">🏆 Tournaments</a>' +
-      (H && H.items ? '<a class="ms-a o" href="https://smallball.club/hill/shop/" target="_blank" rel="noopener" title="Buy Hill items with Club Bucks in one tap">🛒 Shop</a>' : "") + (H && H.betLink ? '<a class="ms-a o" href="https://smallball.club/hill/bets/" target="_blank" rel="noopener" title="Bet Club Bucks in one tap (the Master Form still works too)">🎰 Bet</a>' : "") +
-      (H ? '<a class="ms-a o" href="#/hill/charge" title="Every club you can charge right now, on the Hill page">🔎 Who can I charge?</a>' : "") + (H && H.prefill && H.prefill.wager ? '<a class="ms-a o" href="' + esc(hillForm(H, "wager")) + '" target="_blank" rel="noopener">🤝 Wager</a>' : "") +
-      (H && H.prefill && H.prefill.discordIdAct ? '<a class="ms-a o" href="' + esc(hillForm(H, "discordIdAct")) + '" target="_blank" rel="noopener">🔔 Discord ID</a>' : "") + "</div></div>";
+    const ext = ' target="_blank" rel="noopener"', go = (href, label, o) => '<a class="ca-btn' + (o && o.gold ? " sbx-ht-gold" : "") + '" href="' + esc(href) + '"' + (/^#/.test(href) ? "" : ext) + (o && o.t ? ' title="' + esc(o.t) + '"' : "") + ">" + label + "</a>";
+    let h = htTop('<span class="sbx-ht-em"><img src="' + SBTC_ICON + '" alt="SBTC"></span>', "My SBTC", esc(myOwner() || myName || "Your account") + (myName && myName !== myOwner() ? ", on the Hill as <b>" + esc(myName) + "</b>" : "") + " · " + clubs.length + (clubs.length === 1 ? " club" : " clubs") + (H ? " · Hill season " + esc(H.season || "") : ""),
+      go(hillForm(H, "charge"), "📝 Master Form", { gold: 1, t: "Charge, shop, bet and report" }) + go(SBTC_DISCORD, "Discord") + '<button type="button" class="ca-btn" data-hpx>' + (inl ? "← Back" : "✕ Close") + "</button>") +
+      '<div class="sbx-ht-b">' + go("#/hill", "⛰️ Hill page") + go("#/tourneys", "🏆 Tournaments") + (H && H.items ? go("https://smallball.club/hill/shop/", "🛒 Shop", { t: "Buy Hill items with Club Bucks in one tap" }) : "") + (H && H.betLink ? go("https://smallball.club/hill/bets/", "🎰 Bet", { t: "Bet Club Bucks in one tap (the Master Form still works too)" }) : "") +
+      (H ? go("#/hill/charge", "🔎 Who can I charge?", { t: "Every club you can charge right now, on the Hill page" }) : "") + (H && H.prefill && H.prefill.wager ? go(hillForm(H, "wager"), "🤝 Wager") : "") + (H && H.prefill && H.prefill.discordIdAct ? go(hillForm(H, "discordIdAct"), "🔔 Discord ID") : "") + "</div>" +
+      '<div class="ca-tiles">' + (W ? htTile("₵" + Number(W.bank).toLocaleString(), "Club Bucks" + (W.streak ? ", 🔥 " + esc(W.streak) + "-day streak" : "")) + htTile(W.items && W.items.length ? esc(W.items.join(" ")) : "None", "Hill items") : htTile("No wallet yet", "Join the Hill to get one")) + htTile(wag.length, wag.length === 1 ? "Wager" : "Wagers") + htTile(awards.length + champs.length, awards.length + champs.length === 1 ? "Trophy" : "Trophies") + '</div><div class="sbx-ht-pg">';
     // ⚠️ What needs you now
     const alerts = [];
     list.forEach((t) => { const D = TP.D[t.slug]; if (!D || !D.matches) return; let it = []; try { it = liveItems(D, t, mine); } catch (_) {} it.forEach((x) => (x.lines || []).forEach((l) => { if (l.go) alerts.push('<div class="ms-alert"><span>🏆 <b>' + esc(t.name) + "</b>: " + l.t + '</span><a class="ms-a g" href="' + esc(l.go) + '">▶ Play</a></div>'); })); });
-    [H, F].forEach((V) => { if (!V) return; (V.charges || []).filter((c) => c.ch && c.df && (c.ch === myName || c.df === myName)).forEach((c) => alerts.push('<div class="ms-alert"><span>' + (V.isFarm ? "🌱" : "⛰️") + " " + (c.ch === myName ? "You charged <b>" + esc(c.df) + "</b>" : "<b>" + esc(c.ch) + "</b> charged you") + cdn(c.deadline) + '</span><a class="ms-a r" href="#/hill' + (V.isFarm ? "/farm" : "") + '">Open</a></div>')); });
+    [H, F].forEach((V) => { if (!V) return; (V.charges || []).filter((c) => c.ch && c.df && (c.ch === myName || c.df === myName)).forEach((c) => alerts.push('<div class="ms-alert"><span>' + (V.isFarm ? "🌱" : "⛰️") + " " + (c.ch === myName ? "You charged <b>" + esc(c.df) + "</b>" : "<b>" + esc(c.ch) + "</b> charged you") + cdn(c.deadline) + '</span><a class="ms-a o" href="#/hill' + (V.isFarm ? "/farm" : "") + '">Open</a></div>')); });
     // 🔁 Slow Pitch runs once a SmallBall season and nobody is carried over (Slip, Dec 14): a club from last time gets a nudge
     // to sign up again in the open one its stars fit (bracket.json back = last time's club IDs).
     try {
@@ -26512,12 +26485,9 @@ P .ca-say{font-size:15px}P .ca-say b{font-size:21px}P .ca-note{margin:8px 0 0;fo
       '</span><a class="ms-a g" href="' + esc(liveStart(x.me, String(x.opp.id))) + '" title="Opens SmallBall as your club on the other club\'s page: you press Play (not Exhibition)">▶ Play</a></div>'));
     sclLoad(); sclClubs().filter((id) => !isAsleep(id)).forEach((id) => sclReady(id).forEach((x) => alerts.push('<div class="ms-alert"><span>🎓 <b>College League · ' + (schRival(x.g.a.n, x.g.h.n) ? "🔥 Rivalry game · " : "") + esc(x.g.a.n) + " vs " + esc(x.g.h.n) + "</b>: " + esc(dueNm(id)) + " has " + x.n + " to start · play by " + esc(liveWhen(x.g.c)) + '</span><a class="ms-a g" href="' + esc(liveStart(id, x.g.h.id)) + '" title="Opens SmallBall as your club on the other club\'s page: you press Play (not Exhibition)">▶ Play</a></div>')));
     const cfbH = cfbRows(mine), sclH = sclHtml();
-    if (alerts.length) h += '<div class="hh-h">⚡ Needs you now <span>' + alerts.length + "</span></div>" + alerts.join("");
-    if (cfbH) h += '<div class="hh-h">🏈 CFB Playoff <span><a href="' + SBX_SITE + 'playoff/" target="_blank" rel="noopener" style="color:inherit">Bracket ›</a></span></div>' + cfbH;
-    if (sclH) h += '<div class="hh-h">🎓 SmallBall College League <span>' + sclLink("My SCL schedule ›") + " · " + clpLink() + "</span></div>" + sclH;
-    // 🧢 one card per club
-    h += '<div class="hh-h">🧢 Your clubs <span>' + clubs.length + (MY.busy ? " · reading stars…" : "") + "</span></div>";
-    if (!clubs.length) h += '<div class="tl-empty">Reading your clubs from SmallBall…</div>';
+    if (alerts.length) h += htBox("⚡ Needs you now", String(alerts.length), alerts.join(""));
+    if (cfbH) h += htBox("🏈 CFB Playoff", '<a href="' + SBX_SITE + 'playoff/"' + ext + ">Bracket ›</a>", cfbH);
+    if (sclH) h += htBox("🎓 SmallBall College League", sclLink("My SCL schedule ›") + " · " + clpLink(), sclH);
     // ✍️ Open sign-ups: one row per tournament, a chip per club that can still join (instead of the same chips on every card)
     const ups = [];
     list.forEach((t) => { const D = TP.D[t.slug]; if (t.status !== "signups" || (t.signupClose && t.signupClose < Date.now())) return;
@@ -26527,31 +26497,32 @@ P .ca-say{font-size:15px}P .ca-say b{font-size:21px}P .ca-note{margin:8px 0 0;fo
       const nIn = ok.filter((c) => otIn(t, D, c.id)).length, op = t.slug in OT.open ? OT.open[t.slug] : ok.length <= 8;
       ups.push('<details class="ms-upd" data-otup="' + esc(t.slug) + '"' + (op ? " open" : "") + '><summary>✍️ <b>' + esc(String(t.name).replace(/^SBTC\s+/i, "").replace(/\s+Tournament$/i, "")) + "</b> <small>" + (ok.length - nIn) + (ok.length - nIn === 1 ? " club can join" : " clubs can join") + (t.signupClose ? " · closes" + cdn(new Date(t.signupClose).toISOString()) : "") + ' ▾</small></summary><div class="ms-upc">' +
         ok.map((c) => otBtn(t, D, c, "u", "＋ " + esc(c.name) + stChip(c.st), "ms-uc")).join("") + otMsg("u", t.slug) + "</div></details>"); });
-    if (ups.length) h += '<div class="ms-ups"><span class="ms-upl">Sign-ups open: tap a club to put it in</span>' + ups.join("") + "</div>";
+    if (ups.length) h += htBox("✍️ Sign-ups open", "tap a club to put it in", '<div class="ms-ups">' + ups.join("") + "</div>");
+    // 🧢 one row per club, the ones on a ladder or in a tournament first
     const rankOf = (c) => hillRows.some((p) => String(p.clubId) === c.id) ? 0 : farmRows.some((p) => String(p.clubId) === c.id) ? 1 : list.some((t) => tStatus(t, TP.D[t.slug], c.id)) ? 2 : 3;
-    h += '<div class="ms-grid">' + clubs.slice().sort((a, b) => rankOf(a) - rankOf(b)).map((c) => {
+    const rowsH = clubs.slice().sort((a, b) => rankOf(a) - rankOf(b)).map((c) => {
       const hr = hillRows.find((p) => String(p.clubId) === c.id), fr = farmRows.find((p) => String(p.clubId) === c.id);
-      const rows = [], acts = []; let badge = "";
-      if (hr) { const r = Number(hr.rank); badge = '<span class="ms-bd hill">' + (r === 0 ? "♠ Ace" : "⛰️ #" + r) + "</span>"; rows.push('<div class="ms-row"><span class="k">⛰️</span><span class="v"><b>' + (r === 0 ? "The Ace of the Hill" : "#" + r + " on the Hill") + "</b></span><small>" + hr.w + "–" + hr.l + (r === 0 ? " · " + (hr.defenses || 0) + " def" : "") + "</small></div>"); acts.push('<a class="ms-a r" href="#/hill/charge">🥊 Who can I charge?</a>'); }
-      if (fr) { const r = Number(fr.rank); if (!badge) badge = '<span class="ms-bd farm">' + (r === 0 ? "🌱 Ace" : "🌱 #" + r) + "</span>"; rows.push('<div class="ms-row"><span class="k">🌱</span><span class="v"><b>' + (r === 0 ? "Farm Ace" : "#" + r + " on the Farm") + "</b></span><small>" + fr.w + "–" + fr.l + "</small></div>"); acts.push('<a class="ms-a g" href="#/hill/farm/charge">🥊 Farm: who can I charge?</a>'); }
+      const rows = [], acts = [], ln = (icon, b, small) => rows.push("<div><span>" + icon + "</span> <b>" + b + "</b>" + (small ? " <small>" + small + "</small>" : "") + "</div>");
+      if (hr) { const r = Number(hr.rank); ln("⛰️", r === 0 ? "The Ace of the Hill" : "#" + r + " on the Hill", hr.w + "–" + hr.l + (r === 0 ? ", " + (hr.defenses || 0) + " defenses" : "")); acts.push('<a class="ms-a o" href="#/hill/charge">🥊 Who can I charge?</a>'); }
+      if (fr) { const r = Number(fr.rank); ln("🌱", r === 0 ? "Farm Ace" : "#" + r + " on the Farm", fr.w + "–" + fr.l); acts.push('<a class="ms-a o" href="#/hill/farm/charge">🥊 Farm: who can I charge?</a>'); }
       if (!hr && !fr) {
         const farmOk = c.st != null && c.st <= farmMax + 0.0001;
         if (farmOk) acts.push(onHill || farmRows.length ? otFarm(c, H) + otMsg("f" + c.id, "farm") : '<a class="ms-a g" href="' + esc(hillForm(H, "register", c)) + '" target="_blank" rel="noopener" title="Opens the Master Form\'s Register my club, filled in. ' + farmMax + '★ and under can join the Farm.">➕ Add to the Farm</a>');
-        else if (!onHill) acts.push('<a class="ms-a r" href="' + esc(hillForm(H, "register", c)) + '" target="_blank" rel="noopener" title="Opens the Master Form\'s Register my club, filled in. One Hill club per owner.">➕ Join the Hill</a>');
+        else if (!onHill) acts.push('<a class="ms-a g" href="' + esc(hillForm(H, "register", c)) + '" target="_blank" rel="noopener" title="Opens the Master Form\'s Register my club, filled in. One Hill club per owner.">➕ Join the Hill</a>');
       }
       list.forEach((t) => { const D = TP.D[t.slug], s = tStatus(t, D, c.id); if (!s) return;
         const wd = s.k === "in" && t.status === "signups" && !(t.signupClose && t.signupClose < Date.now()) ? ' · <a href="https://smallball.club/signup/#c=' + encodeURIComponent(c.id) + '" target="_blank" rel="noopener" title="Withdraw before sign-ups close. Signed up in Discord? Tap Withdraw on the sign-up card there, or /withdraw">↩ withdraw</a>' : "";   // Slip, Dec 14: withdrawing should be easy
         const au = D && tpArr(D.auto).some((x) => String(x) === c.id), ev = s.k === "in" && D && D.seasonal ? ' · <a href="https://smallball.club/signup/#c=' + encodeURIComponent(c.id) + '" target="_blank" rel="noopener" title="' + (au ? "Signed up for every Slow Pitch automatically. Tap to turn it off (or /autosignup on:Off in Discord)" : "Sign this club up for every Slow Pitch automatically (or /autosignup in Discord)") + '">' + (au ? "🔁 every season ✓" : "🔁 every season?") + "</a>" : "";   // Slip, Dec 14: opt-in auto sign-up
-        rows.push('<div class="ms-row t-' + esc(s.k) + '"><span class="k">🏆</span><span class="v"><a href="#/tourneys/' + encodeURIComponent(t.slug) + '">' + esc(String(t.name).replace(/^SBTC\s+/i, "")) + "</a></span><small>" + esc(s.t) + wd + ev + "</small></div>"); });
-      if (!rows.length) rows.push('<div class="ms-row q"><span class="k">💤</span><span class="v">' + (hr || fr ? "" : onHill && !(c.st != null && c.st <= farmMax + 0.0001) ? "Off the ladders · your Hill club is " + esc(hillRows[0].club) : "Not on a ladder or in a tournament yet") + "</span></div>");
+        ln("🏆", '<a href="#/tourneys/' + encodeURIComponent(t.slug) + '">' + esc(thShort(t.name)) + "</a>", esc(s.t) + wd + ev); });
+      if (!rows.length) rows.push('<div class="sbx-ht-off">' + (onHill && !(c.st != null && c.st <= farmMax + 0.0001) ? "Off the ladders. Your Hill club is " + esc(hillRows[0].club) + "." : "Not on a ladder or in a tournament yet") + "</div>");
       const nm = String(c.name || "Club"), ini = nm.replace(/[^A-Za-z0-9 ]/g, "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
       const lg = tlLogo({ id: Number(c.id), n: nm }) || '<span class="ms-mono" style="--tc:' + tierColor(Math.ceil(Number(c.st)) || 0) + '">' + esc(ini) + "</span>";
-      return '<div class="ms-card' + (hr ? " hill" : fr ? " farm" : "") + '"><div class="ms-ch">' + lg + '<div class="ms-nm">' + clubA(nm, c.id) + '<div class="ms-sub">' + (stChip(c.st) || '<span class="ms-st" style="--tc:#475569">…★</span>') + "<span>#" + esc(c.id) + "</span></div></div>" + badge + "</div>" +
-        '<div class="ms-rows">' + rows.join("") + "</div>" + (acts.length ? '<div class="ms-acts">' + acts.join("") + "</div>" : "") + "</div>"; }).join("") + "</div>";
+      return { c: ['<div class="sbx-ht-club">' + lg + "<span>" + clubA(nm, c.id) + "<small>#" + esc(c.id) + "</small></span></div>", stChip(c.st) || "…", '<div class="sbx-ht-w"><div>' + rows.join("") + "</div>" + (acts.length ? '<div class="ms-acts">' + acts.join("") + "</div>" : "") + "</div>"] }; });
+    h += htBox("🧢 Your clubs", clubs.length + (MY.busy ? ", reading stars…" : ""), clubs.length ? clpTable([["Club", 1], ["Stars"], ["Where it stands", 1]], rowsH) : "<p>Reading your clubs from SmallBall…</p>", "", "sbx-ht-clubs");
     // 🏅 Trophy case
-    const tro = awards.map((a) => '<div class="ms-tr"><span class="i">' + esc(a.icon) + '</span><span><b>' + esc(a.name) + "</b>" + esc(a.value || a.what || "") + "</span></div>").concat(champs.map((t) => '<div class="ms-tr"><span class="i">👑</span><span><b>' + esc(t.name) + "</b>Champion</span></div>"));
-    h += '<div class="hh-h">🏅 Trophy case <span>' + tro.length + "</span></div>" + (tro.length ? '<div class="ms-tro">' + tro.join("") + "</div>" : '<div class="tl-empty">No trophies yet. Season awards and tournament titles land here.</div>');
-    el.innerHTML = h + sbFoot();
+    const tro = awards.map((a) => ({ c: [esc(a.icon) + " <b>" + esc(a.name) + "</b>", esc(a.value || a.what || "")] })).concat(champs.map((t) => ({ c: ["👑 <b>" + esc(thShort(t.name)) + "</b>", "Champion"] })));
+    h += htBox("🏅 Trophy case", String(tro.length), tro.length ? clpTable([["Trophy", 1], ["For", 1]], tro) : "<p>No trophies yet. Season awards and tournament titles land here.</p>");
+    el.innerHTML = h + sbFoot() + "</div>";
     el.querySelector("[data-hpx]").onclick = hpClose;
     paintCdn();
   }
@@ -27121,12 +27092,12 @@ html.sbx-t #sbx-my table.my-due thead{display:none}html.sbx-t #sbx-my table.my-d
       .sort((a, b) => (a.status === "open" ? 0 : a.status === "signups" ? 1 : 2) - (b.status === "open" ? 0 : b.status === "signups" ? 1 : 2) || (a.air || 0) - (b.air || 0));
   }
   function cfbRows(mine) {
-    return cfbNow().map((g) => {
-      const side = (k) => { const S = g[k] || {}, c = (S.clubs || [])[0], me = c && mine.has(String(c.id)), sc = g.status !== "signups" && g.ta != null ? " " + (k === "a" ? g.ta : g.tb) : "";
-        return (me ? "⭐ " : "") + (g.status === "final" && g.w === k ? "🏆 " : "") + "<b>" + esc(S.school || "TBD") + sc + "</b>" + (c ? ' <small style="opacity:.75">' + esc(tOwn(c)) + "</small>" : ""); };
-      const st = g.status === "open" ? "🔴 Live · " + (g.played || 0) + " of 4 quarters · play by " + esc(liveWhen(g.air)) : g.status === "final" ? "🏁 Final" : "🗓️ Window opens " + esc(liveWhen(g.open));
-      return '<a class="ms-alert" style="text-decoration:none;color:inherit;background:linear-gradient(90deg,rgba(200,16,46,.22),transparent);border-color:rgba(200,16,46,.55)" href="' + SBX_SITE + 'playoff/" target="_blank" rel="noopener"><span>🏈 ' + esc(String(g.label || "").replace(/ · .*/, "")) + ": " + side("a") + " vs " + side("b") + '<br><small style="opacity:.8">' + st + "</small></span></a>";
-    }).join("");
+    const L = cfbNow(); if (!L.length) return "";
+    return clpTable([["Game", 1], ["Schools", 1], ["When", 1]], L.map((g) => { let me = false;
+      const side = (k) => { const S = g[k] || {}, c = (S.clubs || [])[0], sc = g.status !== "signups" && g.ta != null ? " " + (k === "a" ? g.ta : g.tb) : ""; if (c && mine.has(String(c.id))) me = true;
+        return "<div>" + (g.status === "final" && g.w === k ? "🏆 " : "") + "<b>" + esc(S.school || "TBD") + sc + "</b>" + (c ? ' <small style="display:inline">' + esc(tOwn(c)) + "</small>" : "") + "</div>"; };
+      const two = side("a") + side("b"), st = g.status === "open" ? "🔴 Live<small>" + (g.played || 0) + " of 4 quarters, play by " + esc(liveWhen(g.air)) + "</small>" : g.status === "final" ? "🏁 Final" : "Window opens<small>" + esc(liveWhen(g.open)) + "</small>";
+      return { k: me, c: [esc(String(g.label || "").replace(/ · .*/, "")), two, st] }; }));
   }
   // 🎓 SmallBall College League (SCL) schedule (Dec 27, 2026: SCL's own public feed, scl.smallball.fans/developers/schedule/).
   // Read-only: SCL decides who plays, what counts and what is still owed; the kit only shows it. Only clubs that already play
@@ -27374,22 +27345,6 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
 
   // 🏷️ SBTC branding: SmallBall Tournament Central's round badge, a title-panel tag and a Discord strip for the full pages
   const SBTC_ICON = SBX_SITE + "assets/sbtc/sbtc-icon-128.png", HTH_ICON = SBX_SITE + "assets/hill/hth-icon-128.png";
-  const SB_CSS = `
-#sbx-hpage .sb-tag{display:inline-flex;align-items:center;gap:7px;margin:0 0 6px;font:800 11px/1 system-ui,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:rgba(255,255,255,.85);text-decoration:none}
-#sbx-hpage .sb-em{flex:none;display:block;margin:-2px 0 0}#sbx-hpage .sb-em img{width:84px;height:84px;border-radius:50%;display:block;box-shadow:0 4px 14px rgba(0,0,0,.5)}@media (max-width:760px){#sbx-hpage .sb-em img{width:56px;height:56px}}
-#sbx-hpage .sb-tag b{color:#f4d58d;font-weight:900}
-#sbx-hpage .sb-foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:22px 0 6px;padding:14px 18px;border-radius:14px;background:#f3e6c8;border:3px double #2a3c66;color:#2a3c66;box-shadow:0 6px 18px rgba(0,0,0,.35)}
-#sbx-hpage .sb-foot img{width:64px;height:64px;border-radius:50%;flex:none}
-#sbx-hpage .sb-foot .t{flex:1;min-width:220px}
-#sbx-hpage .sb-foot .t b{display:block;font:900 18px/1.1 Georgia,"Times New Roman",serif;letter-spacing:1.2px;text-transform:uppercase;color:#b5382f}
-#sbx-hpage .sb-foot .t i{display:block;font:italic 600 13px Georgia,serif;margin-top:4px}
-#sbx-hpage .sb-foot .t span{display:block;font-size:12px;margin-top:4px;opacity:.85}
-#sbx-hpage .sb-foot a.j{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;background:#2a3c66;color:#f4d58d !important;text-decoration:none;font:900 14px system-ui,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.25)}
-#sbx-hpage .sb-foot a.j:hover{background:#b5382f;color:#fff !important}
-@media (max-width:760px){#sbx-hpage .sb-foot{padding:12px}#sbx-hpage .sb-foot img{width:48px;height:48px}#sbx-hpage .sb-foot a.j{width:100%;justify-content:center}}`;
-  const sbCss = () => { if (!document.getElementById("sbx-sb-css")) { const st = document.createElement("style"); st.id = "sbx-sb-css"; st.textContent = SB_CSS; document.head.appendChild(st); } };
-  const sbTag = () => '<a class="sb-tag" href="#/sbtc" title="My SBTC"><b>SBTC</b> · SmallBall Tournament Central</a>';
-  const sbEm = () => '<a class="sb-em" href="#/sbtc" title="SmallBall Tournament Central · My SBTC"><img src="' + SBTC_ICON + '" alt="SBTC"></a>';
   const sbFoot = () => htBox("SmallBall Tournament Central", "", '<p>Sign-ups, the Hill bot, the sportsbook, results and chat all live in the SBTC Discord.</p><a class="ca-btn" href="' + SBTC_DISCORD + '" target="_blank" rel="noopener">💬 Join the SBTC Discord</a>');
 
   // 🏆 One-tap sign-ups (Slip, Dec 24: "Need one touch sign up on My SBtC for teams already in system. it took me to Google form").

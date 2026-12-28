@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.437.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.437.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.437.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.437.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.438.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.438.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.438.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.438.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.67 |
@@ -20,6 +20,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🧹 **The Christmas Rip Party is over, and the card pages are tidied up** (website, live now): the free card grab, the stream box and the ticket tree came off the [Rip Dashboard](https://smallball.club/rips/) and [Cards home](https://smallball.club/cards/). Haven't ripped yet? Your free Christmas and Legends packs stay open through New Year's Day.
 - 🃏 **A free card pack every day** (website, live now): 6 cards on [the Rip page](https://smallball.club/rips/?rip), 4 of your own men from different teams and 2 surprises. A new one opens at midnight Eastern.
 - 📒 **Your card binder has no limit any more**, and it's sorted: your teams first, one stack for each player that flips through his cards, hits up front. Search it, or sort by newest or best.
+
+## December 27, 2026 (Club Kit 1.438.0: My SBTC redone)
+- 🕰️ **My SBTC has the clean 2005 look too**, matching Hold the Hill and Tournaments, day and night. What needs you now sits on top, then sign-ups, then all your clubs in one table with where each one stands. Labels that were too dark to read are fixed.
 
 ## December 27, 2026 (Club Kit 1.437.0: league chat on the SBMLB page)
 - ⚾ **The Lockout League's community chat is on the SBMLB page.** Open **Leagues, SBMLB, Chat**. It's the same chat as League Community on smallball.club: everyone's posts and every series' chirps, new ones on their own. Anyone can read. Sign in once with your league email to post, chirp at your series and react. The tab counts what's new, and with Spoiler Guard on Full it waits for a tap.
