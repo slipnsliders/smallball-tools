@@ -468,11 +468,19 @@ async function simStars(id) {   // SmallBall's 1 to 100 number for a club off ou
   return null;
 }
 const simList = async (kv) => { const L = []; let cursor; do { const p = await kv.list({ prefix: SIMCUP, cursor }); p.keys.forEach((k) => L.push(Object.assign({ id: k.name.slice(SIMCUP.length) }, k.metadata))); cursor = p.list_complete ? '' : p.cursor; } while (cursor); return L; };
-// The Play-In (Benton, Dec 28: "a preliminary round to trim down to 32 for each bracket"): with N clubs over `cap`, the last 2 x (N - cap) to sign up
-// (`pi`) play one game on Friday, loser out, which leaves `cap`. Room for twice the cap (64 at most); only the clubs past that wait.
+// The Play-In (Benton, Dec 28: "a preliminary round to trim down to 32 for each bracket"): with n clubs playing, n over `cap`, 2 x (n - cap) of them (`pi`)
+// play one game on Friday, loser out, which leaves `cap`. Who: "only duplicate owners teams. At least one in main bracket", so an owner's first club in
+// a bracket goes straight in and the newest extra clubs play in. That leaves room for 2 x cap clubs less one per owner; the newest extras past that wait.
+// Only with more owners than `cap` do the newest owners' first clubs have to play in (then no extra club plays).
 const simMax = (cap) => Math.max(cap, Math.min(64, cap * 2));
 function simSpots(F, cap) {   // F in sign-up order
-  for (const b of [1, 2, 3, 4]) { const A = F.filter((x) => x.bk === b), max = simMax(cap), n = Math.min(A.length, max), from = n > cap ? n - 2 * (n - cap) : n; A.forEach((x, i) => { delete x.pi; delete x.wait; if (i >= max) x.wait = true; else if (i >= from) x.pi = true; }); }
+  for (const b of [1, 2, 3, 4]) {
+    const A = F.filter((x) => x.bk === b), max = simMax(cap), had = {}, one = [], more = [];
+    A.forEach((x) => { delete x.pi; delete x.wait; if (had[x.o]) more.push(x); else { had[x.o] = 1; one.push(x); } }); if (A.length <= cap) continue;
+    const room = Math.max(0, Math.min(max - one.length, 2 * (cap - one.length))), first = one.slice(0, max), extra = more.slice(0, room), n = first.length + extra.length;
+    one.slice(max).concat(more.slice(room)).forEach((x) => { x.wait = true; });
+    if (n > cap) first.concat(extra).slice(-2 * (n - cap)).forEach((x) => { x.pi = true; });
+  }
   return F;
 }
 // sign-ups to a field: stars (the robot's fresh ones in docs/simcup/stars.json first), bracket, Play-In and waiting list, and `o`, a number per owner.
