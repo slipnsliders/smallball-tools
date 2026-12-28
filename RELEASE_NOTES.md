@@ -8,13 +8,14 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.426.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.64 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.66 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.79 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎓 **The Coaches Poll and conference standings in your Morning Round-Up** (Tournament Central 4.66): the top 10 the morning after a new SmallBall College League poll comes out, your school's own conference standings, and No. 1 to 25 beside ranked schools. Both show up once coaches have voted and games have been played, with links to SCL's official pages. The Discord scoreboards get them too, once a channel is picked.
 - 🎬 **Hold the Hill 4.79: two more title charge cartoons**: the SmallMice sneak off with a sleeping Ace's crown, and four mascots stampede up the hill at a T-shirt cannon. Seven cartoons take turns now.
 - 🎓 **The College League in your Morning Round-Up** (Tournament Central 4.64): your school's series first, with the games you start and a ▶ Play button, then yesterday's SCL scores and what opens next. Leave it out any time under What's in your paper in SB Alerts.
 - 🎓 **College League scoreboards for Discord**: one per matchup of conferences each week, with every series on it, filling in as games are played. Scores wait until the game has aired. They start once a channel is picked.
