@@ -16,17 +16,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-<<<<<<< Updated upstream
 ## December 28, 2026 (Club Kit 1.442.0: Follow the ball)
 - 🎥 **Follow the ball** (Club Kit 1.442.0): a new button under every game, live or replay, on computers, phones and iPads. Press it and the picture leans in for the pitch, follows the ball through the play and settles back on the infield. The men stay sharp up close.
 - 📋 The score, count, outs and runners move above the park while it's on. Press the button again for the whole park. Faster than 2×, you see the whole park. It starts off.
-=======
-## December 27, 2026 (Club Kit 1.442.0: one Look for the whole site)
-- 🎨 **One Look: 🕰️ 2005 or ✨ Modern** (Club Kit 1.442.0): press Look in the 🧰 Club Kit menu or the button at the top of Leagues, and the whole site changes together. 2005 is the start.
-- 🌈 **Site colors are inside Modern:** SmallBall's own, 12 more sets, or your own mix, in All settings → 🎨 Look.
-- ☀️ **Modern is light by day:** My SmallBall, the Hill, Tickets, Tournaments and the kit's other pages follow SmallBall's Auto / Light / Dark switch.
-- 🧹 The Today's look and Night buttons on team pages are gone; day and night is the 🌙 at the top.
->>>>>>> Stashed changes
 
 ## December 27, 2026 (Club Kit 1.441.0: the Games page in the 2005 look)
 - 🕰️ **The Games page has the 2005 look**, to match Leagues: Welcome to the Games! up top with quick links, where your club stands, four color doors for Play, Good match, ProLeague and Exhibition, and plain boxes and tables, day and night. Every button is still SmallBall's own and works like before, on the old and the New Games page. It shows while 🕰️ 2005 Classic or 🌙 2005 Night is on. Rather have it the other way? Press ↩ Today's layout on the page.
