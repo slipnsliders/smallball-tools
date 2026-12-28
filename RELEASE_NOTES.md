@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.442.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.442.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.442.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.442.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.443.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.443.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.443.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.443.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.67 |
@@ -15,6 +15,12 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 28, 2026 (Club Kit 1.443.0: one Look for the whole site)
+- 🎨 **One Look: 🕰️ 2005 or ✨ Modern** (Club Kit 1.443.0): press Look in the 🧰 Club Kit menu or the button at the top of Leagues, and the whole site changes together. 2005 is the start.
+- 🌈 **Site colors are inside Modern:** SmallBall's own, 12 more sets, or your own mix, in All settings → 🎨 Look.
+- ☀️ **Modern is light by day:** My SmallBall, the Hill, Tickets, Tournaments and the kit's other pages follow SmallBall's Auto / Light / Dark switch.
+- 🧹 The Today's look and Night buttons on team pages are gone; day and night is the 🌙 at the top.
 
 ## December 28, 2026 (Club Kit 1.442.0: Follow the ball)
 - 🎥 **Follow the ball** (Club Kit 1.442.0): a new button under every game, live or replay, on computers, phones and iPads. Press it and the picture leans in for the pitch, follows the ball through the play and settles back on the infield. The men stay sharp up close.
