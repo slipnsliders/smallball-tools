@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.441.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.441.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.441.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.441.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.442.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.442.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.442.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.442.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.67 |
@@ -15,6 +15,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 28, 2026 (Club Kit 1.442.0: Follow the ball)
+- 🎥 **Follow the ball** (Club Kit 1.442.0): a new button under every game, live or replay, on computers, phones and iPads. Press it and the picture leans in for the pitch, follows the ball through the play and settles back on the infield. The men stay sharp up close.
+- 📋 The score, count, outs and runners move above the park while it's on. Press the button again for the whole park. Faster than 2×, you see the whole park. It starts off.
 
 ## December 27, 2026 (Club Kit 1.441.0: the Games page in the 2005 look)
 - 🕰️ **The Games page has the 2005 look**, to match Leagues: Welcome to the Games! up top with quick links, where your club stands, four color doors for Play, Good match, ProLeague and Exhibition, and plain boxes and tables, day and night. Every button is still SmallBall's own and works like before, on the old and the New Games page. It shows while 🕰️ 2005 Classic or 🌙 2005 Night is on. Rather have it the other way? Press ↩ Today's layout on the page.

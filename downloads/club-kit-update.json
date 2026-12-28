@@ -1,5 +1,5 @@
 {
-"version": "1.441.0",
+"version": "1.442.0",
 "files": [
 {
 "p": "PlayerOptimizer-III-README.txt",
@@ -25,6 +25,11 @@
 "p": "audio.js",
 "h": "f251208ef8d1e2e54a8a91776c81ddbe33f13d402b4fdb2c9076988af7b60a83",
 "s": 17517
+},
+{
+"p": "ballcam.js",
+"h": "7f57124cd5e3710fbd298932b3b0fac378a02014fc310fb9224034f88fe94716",
+"s": 13632
 },
 {
 "p": "bigplayers.js",
@@ -53,8 +58,8 @@
 },
 {
 "p": "easywatch.js",
-"h": "b2257742e9d975eb51b214d23ff415617c8884771fa82c4718d0ee5a3932e3a4",
-"s": 14117
+"h": "4202e2af85412184f09b18ca02facffa284b7524fbda2ea58ce502994c9bb704",
+"s": 14181
 },
 {
 "p": "freeze.js",
@@ -98,8 +103,8 @@
 },
 {
 "p": "kit.js",
-"h": "4af56472cd95102b95d5e2d3ea8608da6b08effb196d05d701bc065f05858cd9",
-"s": 4253051
+"h": "2b0f52f4f3cf7ca03e82778121877c3e64ac109e4df5502eee67a03e8373640d",
+"s": 4255482
 },
 {
 "p": "kokoro/README.md",
@@ -173,8 +178,8 @@
 },
 {
 "p": "manifest.json",
-"h": "c206de010d1e1fc961766fff72d0be425c5c5aa11bd6b3920be04341f5043df8",
-"s": 4082
+"h": "1dd13391c6f262fcabbfeba0d56a0d013e6ea20449a758aad06a66676a47637a",
+"s": 4096
 },
 {
 "p": "playlog.js",
