@@ -51,7 +51,7 @@ footer a{margin:0 8px;color:var(--ink)}
 </head><body><div class="wrap">
 <header><h1>SBTC: Tournament Central</h1><p>SmallBall Tournament Central runs a bracket every week, live or at your own pace. What's coming up, what's live, and every champion so far. New here? <a href="../guides/tournaments.html">How to enter</a>.</p></header>
 <a class="vault" href="../vault/"><span class="vi">🏦</span><span class="vt"><b>The Prize Vault</b><small>Donated tickets for our winners. See what's up for grabs, or gift one yourself.</small></span><span class="vb">🎁 Donate a ticket</span></a>
-<a class="vault" id="simmer" href="../simcup/"><span class="vi">🍲</span><span class="vt"><b>Sunday Simmer</b><small id="simmer-t">Sign up your clubs and watch. Every game is simulated and shown live on SBSN, so nobody has to press Play.</small></span><span class="vb" id="simmer-b">See how it works</span></a>
+<a class="vault" id="simcup" href="../simcup/"><span class="vi">🤖</span><span class="vt"><b>Sim Cup</b><small id="simcup-t">Sign up your clubs and watch. Every game is simulated and shown live on SBSN, so nobody has to press Play.</small></span><span class="vb" id="simcup-b">See how it works</span></a>
 <div id="app"><p class="empty">Loading…</p></div>
 <footer><a href="../hill/">Live Hold the Hill Leaderboard</a>·<a href="../vault/">Prize Vault</a>·<a href="../guides/tournaments.html">How to enter</a>·<a href="https://discord.gg/TyuPzcR5mR">Tournament Discord</a>·<a href="../">SmallBall.Club</a></footer>
 </div>
@@ -96,10 +96,10 @@ function render(){
 function load(){fetchFirst(SRC,0,function(d){L=(d&&d.list)||[];render();
   L.forEach(function(t){if(t.status!=='done')fetchFirst(bracketSrc(t),0,function(b){freshen(t,b);render()})})},
   function(){document.getElementById('app').innerHTML='<p class="empty">Couldn\'t load the list. Try again in a minute.</p>'})}
-// 🍲 Sunday Simmer runs outside Tournament Central, so its date and sign-ups come from the bot; gone the day after the show.
+// 🤖 Sim Cup runs outside Tournament Central, so its date and sign-ups come from the bot; gone the day after the show.
 fetch('https://smallball-bot.bamafan425.workers.dev/simcup').then(function(r){return r.json()}).then(function(s){
-  if(!s||!s.ok||!s.at)return;var el=document.getElementById('simmer'),n=(s.in||[]).length;if(Date.now()>s.at+864e5){el.hidden=true;return}
-  document.getElementById('simmer-t').textContent=when(s.at)+' on SBSN. Every game is simulated, so nobody has to press Play. '+(n?n+' club'+(n===1?'':'s')+' in. ':'')+(s.open?(s.close?'Sign-ups close '+when(s.close)+'.':''):'Sign-ups are closed.');
-  document.getElementById('simmer-b').textContent=s.open?'📝 Sign up':'See who\'s in'}).catch(function(){});
+  if(!s||!s.ok||!s.at)return;var el=document.getElementById('simcup'),n=(s.in||[]).length;if(Date.now()>s.at+864e5){el.hidden=true;return}
+  document.getElementById('simcup-t').textContent=when(s.at)+' on SBSN. Every game is simulated, so nobody has to press Play. '+(n?n+' club'+(n===1?'':'s')+' in. ':'')+(s.open?(s.close?'Sign-ups close '+when(s.close)+'.':''):'Sign-ups are closed.');
+  document.getElementById('simcup-b').textContent=s.open?'📝 Sign up':'See who\'s in'}).catch(function(){});
 load();setInterval(function(){if(!document.hidden)load()},120000);
 </script><script src="../assets/tz.js?v=1"></script></body></html>
