@@ -20,7 +20,7 @@ button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:10px 16
 <div class="card"><h2>Date and sign-ups</h2>
 <label for="at">First night starts (Eastern time)</label><input id="at" type="datetime-local">
 <label for="cl">Sign-ups close and lineups lock (Eastern time)</label><input id="cl" type="datetime-local"><p class="muted" style="margin:4px 0 0">Leave at least two hours before the show so the bracket can be built. Empty = no closing time.</p>
-<label for="cap">Most clubs in each bracket</label><select id="cap"><option>8</option><option>16</option><option>32</option><option>64</option></select>
+<label for="cap">Bracket size (up to twice as many can sign up, 64 at most; the extra ones play in on Friday)</label><select id="cap"><option>8</option><option>16</option><option>32</option><option>64</option></select>
 <label for="ng">Nights in a row</label><select id="ng"><option>1</option><option>2</option><option>3</option></select>
 <label for="op">Sign-ups</label><select id="op"><option value="1">Open</option><option value="0">Closed</option></select>
 <button class="go" id="b-save">Save</button></div>
@@ -45,7 +45,7 @@ button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:10px 16
   function list() {
     var A = D.all, seen = {}; A.forEach(function (x) { var o = OWN[x.id]; if (o) seen[o.k] = (seen[o.k] || 0) + 1; });
     $('n').textContent = A.length + (A.length === 1 ? ' club' : ' clubs') + ' signed up' + (D.next ? ' for next weekend' : '');
-    $('list').innerHTML = A.map(function (x, i) { var o = OWN[x.id]; return '<div class="row"><span>' + (i + 1) + '. <b>' + esc(x.n) + '</b> #' + esc(x.id) + '<small>' + BK[x.bk] + (x.st == null ? ' (stars not known yet)' : ', ' + Number(x.st).toFixed(1) + '★') + (x.wait ? ' · waiting list' : '') + '<br>' + (o ? esc(o.n) + (seen[o.k] > 1 ? ' · same owner has ' + seen[o.k] + ' in' : '') + '<br>' : '') + esc(x.mail) + (x.dc ? ' · Discord: ' + esc(x.dc) : '') + '</small></span><button class="one-alt" data-x="' + esc(x.id) + '">Take out</button></div>'; }).join('') || '<p class="muted">Nobody yet.</p>';
+    $('list').innerHTML = A.map(function (x, i) { var o = OWN[x.id]; return '<div class="row"><span>' + (i + 1) + '. <b>' + esc(x.n) + '</b> #' + esc(x.id) + '<small>' + BK[x.bk] + (x.st == null ? ' (stars not known yet)' : ', ' + Number(x.st).toFixed(1) + '★') + (x.wait ? ' · waiting list' : x.pi ? ' · Play-In' : '') + '<br>' + (o ? esc(o.n) + (seen[o.k] > 1 ? ' · same owner has ' + seen[o.k] + ' in' : '') + '<br>' : '') + esc(x.mail) + (x.dc ? ' · Discord: ' + esc(x.dc) : '') + '</small></span><button class="one-alt" data-x="' + esc(x.id) + '">Take out</button></div>'; }).join('') || '<p class="muted">Nobody yet.</p>';
   }
   var BK = { 4: 'Elite', 3: '8 to 10★', 2: '5 to 7.9★', 1: 'Under 5★' };
   function places() {
