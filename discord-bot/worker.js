@@ -458,6 +458,7 @@ function simLater(ms, days) {   // the same Eastern clock time so many days on, 
   const off = (t) => { const p = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(new Date(t)).forEach((x) => { p[x.type] = Number(x.value); }); return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - Math.floor(t / 60000) * 60000; };
   const t = ms + days * 864e5; return t + off(ms) - off(t);
 }
+const simDc = (v) => String(v || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 40), SIM_MINE = 60;   // SIM_MINE = most clubs one email can put in
 const simJson = async (p) => { try { const r = await fetch(RAW + p, { cf: { cacheTtl: 120 }, signal: AbortSignal.timeout(6000) }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
 async function simStars(id) {   // SmallBall's 1 to 100 number for a club off our own files: the Hill's list, the season snapshot, the owners list (only the rating there: its lowest number)
   const h = await simJson('hill/club-stars.json'), a = h && h.clubs && h.clubs[id]; if (a && a.stars != null) return a.stars;
@@ -607,6 +608,14 @@ async function simCupRoute(req, env) {
     } else if (o.do === 'drop') {
       if (!club) return out({ error: 'Which club?' }, 400); if (started() && f && f.in.some((x) => x.id === club)) return out({ error: 'The show has started and bets are closed, so the field can\'t change.' }, 409);
       await kv.delete(SIMCUP + club); if (f) { f.in = simSpots(f.in.filter((x) => x.id !== club), cfg.cap); await kv.put('simcup:f:' + cfg.n, JSON.stringify(f)); }
+    } else if (o.do === 'add') {   // the organizer puts a club in for someone (its owner can take it over later with their own email)
+      if (!club) return out({ error: 'Which club?' }, 400); if (await kv.get(SIMCUP + club)) return out({ error: 'That club is already in.' }, 409);
+      const [n, s, ow] = await Promise.all([simCupClub(club), simStars(club), simJson('owners/owners.json')]);
+      if (n === '') return out({ error: 'SmallBall didn\'t answer. Try again in a minute.' }, 502); if (n === null) return out({ error: 'That club hasn\'t played a game yet.' }, 400);
+      const w = ((ow && ow.owners) || []).find((x) => (x.teams || []).some((t) => String(t.id) === club)), dc = simDc(o.dc);
+      // the same owner's clubs share one `eh` (one club per owner in Elite): the one they already have in, or one made from who owns it
+      const kin = w && (await simList(kv)).find((x) => w.teams.some((t) => String(t.id) === x.id)), eh = kin ? kin.eh : (await storyHash('simorg|' + (w ? w.k : dc.toLowerCase() || club))).slice(0, 16), row = { n, at: now, eh, s, org: 1 };
+      await kv.put(SIMCUP + club, JSON.stringify(Object.assign({ mail: '', dc }, row)), { metadata: row });
     } else if (o.do === 'cancel') { cfg.off = o.off !== false; await kv.put('simcup:cfg', JSON.stringify(cfg)); }
     else if (o.do === 'result' || o.do === 'game') {   // this cup, or last weekend's after Monday's move
       const n = Number(o.n), old = n === cfg.n - 1 ? JSON.parse((await kv.get('simcup:f:' + n)) || 'null') : null, C = n === cfg.n ? cfg : old && { n, at: old.at, nights: old.nights.length }, F = n === cfg.n ? f : old;
@@ -621,17 +630,17 @@ async function simCupRoute(req, env) {
       const e = await simStillIn(kv, cfg, f, o); return e ? out({ error: e }, 409) : out({ ok: true, alive: await simAlive(kv, cfg.n) });
     } else if (o.do !== 'all') return out({ error: 'Unknown step.' }, 400);
     const L = (await simList(kv)).filter((x) => o.do !== 'drop' || x.id !== club), P = await pub(L), full = {}; await Promise.all(L.map(async (x) => { try { full[x.id] = JSON.parse(await kv.get(SIMCUP + x.id)); } catch (e) { } }));
-    return out(Object.assign(P, { cfg, started: started(), res: await simRes(kv, cfg.n), all: (P.next || P).in.map((x) => Object.assign({}, x, { mail: (full[x.id] || {}).mail, dc: (full[x.id] || {}).dc })) }));
+    return out(Object.assign(P, { cfg, started: started(), res: await simRes(kv, cfg.n), all: (P.next || P).in.map((x) => Object.assign({}, x, { mail: (full[x.id] || {}).mail, dc: (full[x.id] || {}).dc, org: (full[x.id] || {}).org })) }));
   }
   if (!['me', 'join', 'out', 'elite'].includes(o.do)) return out({ error: 'Unknown step.' }, 400);
   if (!(await clanLimit(env, req, 'simcup', 40))) return out({ error: 'Too many tries from here. Wait an hour.' }, 429);
-  const me = await call(env, 'tourney', { do: 'me', city: 'alerts:', email: String(o.email || '').slice(0, 160), k: String(o.k || '').slice(0, 160), via: 'web' });
+  const me = await call(env, 'tourney', { do: 'simme', city: 'alerts:', email: String(o.email || '').slice(0, 160), k: String(o.k || '').slice(0, 160), via: 'web' });   // any email: SB Alerts isn't needed
   if (!me) return out({ error: 'Sign-in didn\'t answer. Try again in a minute.' }, 502);
   if (!me.ok || !me.email) return out({ error: me.error || 'Sign in again.', signin: 1 });
   const mail = String(me.email).toLowerCase(), eh = (await storyHash('simcup|' + mail)).slice(0, 16), clubs = (me.clubs || []).map(String), L = await simList(kv);
   // your own clubs are read off their own keys: storage's list can lag a minute behind
   const ids = [...new Set(clubs.concat(L.filter((x) => x.eh === eh).map((x) => x.id)))], mine = [];
-  await Promise.all(ids.map(async (id) => { const r = JSON.parse((await kv.get(SIMCUP + id)) || 'null'); if (r && r.eh === eh) mine.push({ id, n: r.n, at: r.at, st: r.st, s: r.s, eh, el: r.el }); }));
+  await Promise.all(ids.map(async (id) => { const r = JSON.parse((await kv.get(SIMCUP + id)) || 'null'); if (r && r.eh === eh) mine.push({ id, n: r.n, at: r.at, st: r.st, s: r.s, eh, el: r.el, org: r.org }); }));
   const back = async (M, extra) => out(Object.assign(await pub(L.filter((x) => x.eh !== eh && !M.some((m) => m.id === x.id)).concat(M)), { mine: M.map((x) => x.id) }, extra || {}));
   if (o.do === 'me') return back(mine, { clubs: await Promise.all(clubs.slice(0, 40).map(async (id) => ({ id, n: (await simCupClub(id)) || 'Club ' + id }))) });
   if (shut() && !f) return out({ error: 'The field is locking right now. Try again in two minutes.' }, 409);
@@ -644,20 +653,27 @@ async function simCupRoute(req, env) {
     for (const x of mine) {
       const el = x === had ? (on ? 1 : 0) : on && x.el === 1 ? undefined : x.el; if (el === x.el) continue;
       const r = JSON.parse((await kv.get(SIMCUP + x.id)) || 'null'); if (!r) continue; x.el = r.el = el;
-      await kv.put(SIMCUP + x.id, JSON.stringify(r), { metadata: { n: r.n, at: r.at, eh: r.eh, st: r.st, s: r.s, el } });
+      await kv.put(SIMCUP + x.id, JSON.stringify(r), { metadata: { n: r.n, at: r.at, eh: r.eh, st: r.st, s: r.s, el, org: r.org } });
     }
     const a = await (await back(mine)).json(), y = (a.next || a).in.find((z) => z.id === club);
     return on && y && y.bk !== 4 ? out({ error: y.st >= 8 ? 'Elite is full right now. This club is next in line.' : 'Elite is for clubs at 8★ and up.' }, 409) : out(a);
   }
-  if (!clubs.includes(club)) return out({ error: 'That club isn\'t on your SB Alerts list. Add it there first, then come back.' }, 400);
-  if (had) return back(mine);
-  if (await kv.get(SIMCUP + club)) return out({ error: 'Someone else already signed this club up. If it\'s yours, tell Slip in Discord.' }, 409);
-  const [n, s] = await Promise.all([simCupClub(club), simStars(club)]);
-  if (n === '') return out({ error: 'SmallBall didn\'t answer. Try again in a minute.' }, 502);
-  if (n === null) return out({ error: 'This club hasn\'t played a game yet. We copy your lineup from its latest game, so play one first.' }, 400);
-  const row = { n, at: Date.now(), eh, s };
-  await kv.put(SIMCUP + club, JSON.stringify(Object.assign({ mail, dc: String(o.dc || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 40) }, row)), { metadata: row });
-  return back(mine.concat(Object.assign({ id: club }, row)));
+  // join: one club (`club`) or several (`clubs`). What didn't go in comes back in `no`, with the reason
+  const want = [...new Set((Array.isArray(o.clubs) ? o.clubs : [club]).map((x) => String(x || '').replace(/\D/g, '').slice(0, 9)).filter(Boolean))].slice(0, 20), no = [], got = []; let at = Date.now();
+  if (!want.length) return out({ error: 'Which club?' }, 400);
+  for (const [i, r] of (await Promise.all(want.map(async (id) => {
+    if (mine.some((x) => x.id === id && !x.org)) return null;
+    const was = JSON.parse((await kv.get(SIMCUP + id)) || 'null'); if (was && !was.org) return { error: 'Someone else already signed this club up. If it\'s yours, tell Slip in Discord.' };
+    if (was) return { n: was.n, s: was.s, at: was.at, el: was.el };   // the organizer put it in: it keeps its place
+    const [n, s] = await Promise.all([simCupClub(id), simStars(id)]);
+    return n === '' ? { error: 'SmallBall didn\'t answer. Try again in a minute.' } : n === null ? { error: 'This club hasn\'t played a game yet. We copy your lineup from its latest game, so play one first.' } : { n, s };
+  }))).entries()) {
+    if (!r) continue; const id = want[i]; if (r.error || mine.length + got.length >= SIM_MINE) { no.push({ id, error: r.error || 'That\'s the most clubs one email can put in.' }); continue; }
+    const row = { n: r.n, at: r.at || at++, eh, s: r.s, el: r.el };
+    await kv.put(SIMCUP + id, JSON.stringify(Object.assign({ mail, dc: simDc(o.dc) }, row)), { metadata: row }); got.push(Object.assign({ id }, row));
+  }
+  if (no.length && !got.length && want.length === 1) return out({ error: no[0].error }, 409);
+  return back(mine.filter((x) => !got.some((g) => g.id === x.id)).concat(got), no.length ? { no } : null);
 }
 
 // ⚾ Lockout League website sign-up: the page posts here, we add the shared secret and pass it to the tournament
