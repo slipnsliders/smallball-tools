@@ -1,0 +1,31 @@
+// 📈 Owner trends: the counting (scripts/owner-trends.mjs), the saved files and the page.   usage: node tools/owner-trends-test.mjs [folder for pictures]
+import fs from "node:fs"; import http from "node:http"; import path from "node:path"; import { createRequire } from "node:module"; import { fileURLToPath } from "node:url"; import { FIRST, etDay, plus, starters, work } from "../scripts/owner-trends.mjs";
+const DOCS = path.join(path.dirname(fileURLToPath(import.meta.url)), "../docs"), OUT = process.argv[2]; let bad = 0; const ok = (c, m, x) => { console.log((c ? "  ok   " : "  FAIL ") + m + (c || x === undefined ? "" : "  -> " + JSON.stringify(x))); if (!c) bad++; };
+ok(etDay("2026-11-21T02:30:00Z") === FIRST && etDay("2026-12-10T04:59:00Z") === "2026-12-09" && etDay("2026-12-10T05:01:00Z") === "2026-12-10", "days are Eastern, and opening night joins the first day");
+const g = (a, kind, at) => ({ away_team_id: a, home_team_id: 9, kind, finished_at: at }), S = starters([g(1, "big", "2026-12-01T18:00:00Z"), g(2, "exhibition", "2026-12-01T18:00:00Z"), g(3, "exhibition", "2026-12-01T18:00:00Z"), g(4, "pro", "2026-12-01T18:00:00Z"), g(5, "big", null)], { 1: "11", 2: "12", 9: "99" }, { 3: "13", 4: "14" })["2026-12-01"];
+ok(S.n === 4 && [...S.o].sort().join() === "11,12,14", "road clubs start games; a sleeping club in an exhibition doesn't count", [S.n, [...S.o]]);
+// account 5 plays days 1 and 2 then stops; 6 plays every day; 717300 (new) plays day 8; 717089 is on the hidden list
+const days = {}; for (let i = 0; i < 16; i++) days[plus(FIRST, i)] = { n: 1, o: [6, 717089].concat(i < 2 ? [5] : [], i === 7 ? [717300] : []) };
+const T = work({ v: 1, days, join: { 717300: plus(FIRST, 3), 717089: FIRST }, snap: { [plus(FIRST, 15)]: [10, 7] } }), at = (i) => T.rows[i];
+ok(at(1)[3] === 2 && at(7)[3] === 3 && at(8)[3] === 2 && at(8)[4] === 1 && at(14)[3] === 1 && at(14)[4] === 2, "active for 7 days, then quiet", T.rows.map((r) => r.slice(3, 5)));
+ok(at(0)[6] === 2 && at(7)[7] === 1 && at(7)[5] === 1 && T.rows.reduce((a, r) => a + r[8], 0) === 1, "old and new accounts, hidden test accounts left out"); ok(at(15)[9] === 10 && at(15)[10] === 7 && at(3)[9] === null, "clubs held and never started");
+ok(T.weeks.length === 3 && T.weeks[0].stay.join() === "2,1,0,0" && T.weeks[1].stay === null && !T.weeks[2].full, "who stays, only for weeks that are at least 7 days old", T.weeks);
+const W = JSON.parse(fs.readFileSync(DOCS + "/owners/trends/days.json")), P = JSON.parse(fs.readFileSync(DOCS + "/owners/trends/trends.json")), D = Object.keys(W.days).sort();
+ok(JSON.stringify(work(W)) === JSON.stringify(P), "trends.json matches days.json"); ok(D[0] === FIRST && D.every((d, i) => !i || d === plus(D[i - 1], 1)), "no day is missing"); ok(!/[a-z]{3}/i.test(JSON.stringify([W.days, Object.keys(W.join)])), "account numbers only, no names");
+const { chromium } = createRequire(import.meta.url)(fs.existsSync("/opt/node-tools/node_modules/playwright-core") ? "/opt/node-tools/node_modules/playwright-core" : "playwright-core");
+const srv = http.createServer((q, r) => { let f = path.join(DOCS, decodeURIComponent(q.url.split("?")[0])); if (f.endsWith("/")) f += "index.html"; if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type": { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" }[path.extname(f)] || "application/octet-stream" }); r.end(fs.readFileSync(f)); }).listen(0); const base = "http://localhost:" + srv.address().port + "/owners/trends/";
+// two more months of made-up days: does the page still read well when it has grown?
+const far = JSON.parse(JSON.stringify(W)); for (let i = 1, d; i <= 62; i++) { d = plus(D.at(-1), i); far.days[d] = { n: 600, o: W.days[D[(i * 7) % D.length]].o.concat(i % 3 ? [] : [718000 + i]) }; far.snap[d] = [430 + i, 95]; }
+const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox"] });
+for (const [n, width, height, data] of [["computer", 1280, 900], ["phone", 390, 844], ["computer-in-march", 1280, 900, far], ["phone-in-march", 390, 844, far]]) {
+  const p = await b.newPage({ viewport: { width, height } }), err = []; p.on("pageerror", (e) => err.push(e.message)); if (data) await p.route("**/trends.json*", (r) => r.fulfill({ json: work(data) }));
+  await p.goto(base, { waitUntil: "domcontentloaded" }); await p.waitForSelector("#p4 svg"); await p.waitForTimeout(900);
+  ok(!err.length && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), n + ": loads and fits", err);
+  const t = data ? work(data) : P, r = t.rows.at(-1); ok((await p.innerText("#big div:nth-child(1) b")) === String(r[3]) && (await p.innerText("#big div:nth-child(2) b")) === String(r[4]), n + ": the tiles show the last day");
+  if (OUT) await p.screenshot({ path: `${OUT}/trends-${n}.png`, fullPage: true });
+  ok(await p.evaluate(() => [...document.querySelectorAll(".plot svg")].every((s) => { const L = [...s.querySelectorAll(":scope > text:not(.v)[text-anchor=middle]")].map((x) => x.getBoundingClientRect()).sort((a, b) => a.left - b.left), o = s.closest(".fig").getBoundingClientRect(); return L.every((x, i) => (!i || x.left > L[i - 1].right + 2)) && [...s.querySelectorAll("text")].every((x) => { const q = x.getBoundingClientRect(); return q.left >= o.left && q.right <= o.right; }); })), n + ": dates don't run together, nothing spills out");
+  await p.focus("#p1"); await p.keyboard.press("ArrowLeft"); const tx = await p.innerText("#p1 .tip"), y = [t.rows.at(-1), t.rows.at(-2)]; ok(y.some((r) => tx.includes("Active " + r[3]) && tx.includes("Quiet " + r[4])), n + ": arrow keys read the graph", tx); await p.locator("#p3").scrollIntoViewIfNeeded(); const bx = await p.locator("#p3").boundingBox(); await p.mouse.move(bx.x + bx.width / 2, bx.y + 80); ok(await p.isVisible("#p3 .tip"), n + ": pointing at a week shows its numbers");
+  if (OUT && !data) await p.locator("#p3").screenshot({ path: `${OUT}/tip-${n}.png` });
+  await p.click('#range [data-n="30"]'); ok((await p.getAttribute('#range [data-n="30"]', "aria-pressed")) === "true" && (await p.isVisible("#p1 svg")), n + ": last 30 days"); await p.close();
+}
+await b.close(); srv.close(); console.log(bad ? bad + " failed" : "all good"); process.exit(bad ? 1 : 0);

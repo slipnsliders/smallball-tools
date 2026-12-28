@@ -87,6 +87,7 @@
       ['🎖️', 'Honor List', 'Honor and SBPR for every club', 'honor/'],
       ['🌍', 'Around the World', 'Where every club has been, and where nobody has yet', 'challenges/'],
       ['👥', 'Active Owners', 'Every active owner + SmallBall Health', 'owners/'],
+      ['📈', 'Owner trends', 'Active, quiet and new owners, with graphs', 'owners/trends/'],
       ['💤', 'Quiet ProLeague clubs', 'Who has stopped starting games, league by league', 'owners/inactive/'],
       ['🌤', 'Diamond in the Sky', 'Where rookied men play on', 'sky/']]]] },
     'forums/': { label: 'Community', high: [['cards/', 'Collector Cards'], ['clans/', 'Clan HQ'], ['forums/'], ['https://discord.gg/TyuPzcR5mR'], ['https://play.smallball.com/#/sbsn']],
