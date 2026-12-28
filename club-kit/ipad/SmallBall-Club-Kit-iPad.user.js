@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.428.0
+// @version      1.429.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @exclude      https://play.smallball.com/soccer*
@@ -643,7 +643,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.428.0";   // filled in by the build
+  const KIT_VERSION = "1.429.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -1913,6 +1913,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
       h2 .sbx-seg button.on { background: #2563eb; color: #fff; opacity: 1; }
       h2 .sbx-sqro { font: inherit; font-size: 12px; font-weight: 700; margin-left: 8px; padding: 3px 10px; border: 1px solid rgba(127,127,127,.45); border-radius: 999px; background: transparent; color: inherit; cursor: pointer; vertical-align: middle; opacity: .8; }
       h2 .sbx-sqro[aria-pressed="true"] { background: #2563eb; border-color: #2563eb; color: #fff; opacity: 1; }
+      h2 .sbx-sqro[hidden] { display: none; } html.sbx-m main h2 .sbx-sqro { min-height: 36px; padding: 6px 14px; }
       h2 .sbx-sqn { display: inline-flex; margin-left: 8px; vertical-align: middle; border: 1px solid rgba(127,127,127,.45); border-radius: 999px; overflow: hidden; }
       h2 .sbx-sqn button { font: inherit; font-size: 12px; font-weight: 700; padding: 3px 10px; border: 0; background: transparent; color: inherit; cursor: pointer; opacity: .8; }
       h2 .sbx-sqn button + button { border-left: 1px solid rgba(127,127,127,.35); } h2 .sbx-sqn button[aria-pressed="true"] { background: #2563eb; color: #fff; opacity: 1; }
@@ -4832,6 +4833,8 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.429.0", d: "Dec 27", k: "small", items: ["🔢 <b>Roster order on every team page.</b> On your own clubs and everyone else’s, <b>🔢 Roster order</b> lists the men in the order SmallBall keeps them on the club, each with his number. It’s by The squad, and above the players on the 2005 team page. Press it again for the usual order. If you sort by a heading, one press brings roster order back. It only changes the list, never your lineup."],
+      mob: ["🔢 <b>Roster order on every team page.</b> On your own clubs and everyone else’s, <b>🔢 Roster order</b> lists the men in the order SmallBall keeps them on the club, each with his number. It’s by The squad. Press it again for the usual order. If you sort by a heading, one press brings roster order back. It only changes the list, never your lineup."] },
     { v: "1.428.0", d: "Dec 27", k: "small", mob: ["⭐ <b>Star stacks in color.</b> Live and Recent games in the Leagues now show each club’s stars in their rating’s color, with a small number under them for where the club sits inside its rating."], items: ["⭐ <b>Star stacks in color.</b> On the 2005 team page and lists, each star rating now has its own color, with a small number under the stars for where the club sits inside its rating. The night colors are much easier to read too. Your picks in ⚙ → <b>⭐ Star style</b> work here as well: choose Classic gold, or a style without the decimal."] },
     { v: "1.427.0", d: "Dec 27", sw: ["scl"], items: ["🎓 <b>The College League has its own page.</b> See the SmallBall College League's conference standings, Coaches Poll, brackets and every known champion back to season 1. It's under <b>Leagues</b>, and linked from My SBTC, Tournaments and the Games page. Your school stands out, and each part links to the College League's own site, which keeps the official record. The poll and brackets fill in once the season gets going."] },
     { v: "1.426.0", d: "Dec 27", k: "small", mob: [], items: ["🍿 <b>Earn a Movie Night card.</b> Press <b>📺 Watch</b> on GCool’s Jukebox beside the Deluxe Trainer’s field and see <b>Twelve Minutes</b> to the end. Press <b>🎟 Get my card</b> when it shows up, sign in with your SB Alerts email, and the card is in your passport for good."] },
@@ -17660,7 +17663,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
       if (sqManPop(t, tr, v === "stats" ? "stats" : "skills")) { e.preventDefault(); e.stopPropagation(); } } catch (_) {} }, true); }
     try { squadSkills(t, mine ? team : null, byId); } catch (e) { console.warn("[Club Kit] squad skills", e); }
     try { squadTies(t, c && c.data && c.data.roster); } catch (_) {}
-    try { squadRoster(t, c && c.data && c.data.roster); } catch (e) { console.warn("[Club Kit] squad roster", e); }
+    try { squadRoster(t, team, mine); } catch (e) { console.warn("[Club Kit] squad roster", e); }
     try { squadCards(t); } catch (e) { console.warn("[Club Kit] squad cards", e); }
     try { playerCards(t); } catch (e) { console.warn("[Club Kit] player cards", e); }
   }
@@ -17682,28 +17685,31 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
       } catch (_) {} }, 0); };
     t.addEventListener("click", fix); t.addEventListener("keydown", fix);
   }
-  // 🔢 Roster order + roster numbers on the squad page (Slip, Dec 20: "an option to default your squad page to the original
-  // roster order so you always know that order. And add a number. Many old timers added numbers in front of players").
-  // Own clubs only; off to start (switch sbx-sq-ro, the 🔢 button by The squad). The number is an empty <i> drawn by CSS, so the
-  // name's text (read by other parts) never changes. Opening the page sorts once; a header click after that is left alone.
-  const SQRO = "sbx-sq-ro";
+  // 🔢 Roster order on every team page (Slip, Dec 20: "an option to default your squad page to the original roster order … And add a
+  // number"; Dec 27: "make sure roster order is an easy option on all team pages"). Any club, today's layout and the 2005 one; off to
+  // start (one switch for all, sbx-sq-ro). The number is an empty <i> drawn by CSS, so the name's text (read by other parts) never
+  // changes. Opening the page sorts once; a header click after that is left alone, and the button then brings roster order back.
+  const SQRO = "sbx-sq-ro", SQRO_TIP = "Lists the men in roster order (the order SmallBall keeps them on the club), each with his number. Press again for the usual order. It only changes the list, never the lineup.";
   const sqRoOn = () => { try { return localStorage.getItem(SQRO) === "1"; } catch (_) { return false; } };
-  function squadRoster(t, roster) {
-    const ids = (roster || []).map((p) => String(p.player_id)), on1 = !!(sqRoOn() && ids.length);
+  const sqRoSet = (v) => { try { localStorage.setItem(SQRO, v ? "1" : "0"); } catch (_) {} };
+  function squadRoster(t, team, mine) {
+    const c = team && PROF[team], ids = ((c && c.data && c.data.roster) || []).map((p) => String(p.player_id)), on1 = !!(sqRoOn() && ids.length);
+    // another owner's club: its roster is read only once the button is on, and not again for a minute if that fails
+    if (!mine && team && !ids.length && sqRoOn() && !(SQ.ro && SQ.ro[0] === team && Date.now() - SQ.ro[1] < 60000)) { SQ.ro = [team, Date.now()]; profileOf(team, 60000).catch(() => {}).finally(() => setTimeout(tick, 0)); }
+    const body = t.tBodies[0], rows = Array.from(t.querySelectorAll("tbody tr.man[data-pid]")), at = (r) => { const x = ids.indexOf(r.dataset.pid); return x < 0 ? 1e4 : x; };
     const h = Array.from(document.querySelectorAll("main h2")).find((x) => /^\s*the squad/i.test(x.textContent));
     let b = h && h.querySelector("[data-sqro]");
-    if (h && ids.length && !b) { b = document.createElement("button"); b.type = "button"; b.className = "sbx-sqro"; b.dataset.sqro = "1";
-      b.title = "Show each man's roster number and open the squad in roster order (the order SmallBall lists your club). Ties in any skill sort use this order too.";
-      b.textContent = "🔢 Roster #"; h.appendChild(b);
-      b.onclick = (e) => { e.stopPropagation(); try { localStorage.setItem(SQRO, sqRoOn() ? "0" : "1"); } catch (_) {} t.dataset.sbxRoSort = ""; squadRoster(t, roster); if (MOBILE || TABLET) { try { playerCards(t); } catch (_) {} } }; }
-    if (b) b.setAttribute("aria-pressed", on1 ? "true" : "false");
-    const heads = t.tHead ? Array.from(t.tHead.rows[0].cells) : [], ni = heads.findIndex((c) => /^\s*name\s*$/i.test(c.textContent));
-    const rows = Array.from(t.querySelectorAll("tbody tr.man[data-pid]"));
-    for (const r of rows) { const c = ni >= 0 && r.cells[ni]; if (!c) continue; let i = c.querySelector(":scope > .sbx-rn"); const x = ids.indexOf(r.dataset.pid);
-      if (!on1 || x < 0) { if (i) i.remove(); continue; }
-      if (!i) { i = document.createElement("i"); i.className = "sbx-rn"; c.prepend(i); } if (i.dataset.n !== String(x + 1)) i.dataset.n = String(x + 1); }
-    if (on1 && t.dataset.sbxRoSort !== "1") { t.dataset.sbxRoSort = "1"; const body = t.tBodies[0], sorted = rows.slice().sort((a, b2) => ids.indexOf(a.dataset.pid) - ids.indexOf(b2.dataset.pid));
-      if (body && sorted.some((r, k) => r !== rows[k])) body.append(...sorted); }
+    if (h && rows.length && !b) { b = document.createElement("button"); b.type = "button"; b.className = "sbx-sqro"; b.dataset.sqro = "1"; b.title = SQRO_TIP; b.textContent = "🔢 Roster order"; h.appendChild(b);
+      b.onclick = (e) => { e.stopPropagation(); const T = document.querySelector("main table.squad"); if (!T) return; const L = Array.from(T.querySelectorAll("tbody tr.man[data-pid]")), n = L.map((r) => +((r.querySelector(".sbx-rn") || {}).dataset || {}).n || 1e4);
+        if (!sqRoOn()) sqRoSet(1); else if (!n.some((x, i) => i && x < n[i - 1])) { sqRoSet(0); if (T._sbxRoWas) T.tBodies[0].append(...T._sbxRoWas.filter((r) => r.isConnected)); }   // on, but sorted by a heading: back to roster order first
+        T.dataset.sbxRoSort = ""; mountSquad(); }; }
+    if (b) { b.setAttribute("aria-pressed", sqRoOn() ? "true" : "false"); b.hidden = (t.closest(".scroll") || t).style.display === "none"; }
+    const heads = t.tHead ? Array.from(t.tHead.rows[0].cells) : [], ni = heads.findIndex((x) => /^\s*name\s*$/i.test(x.textContent));
+    for (const r of rows) { const d = ni >= 0 && r.cells[ni]; if (!d) continue; let i = d.querySelector(":scope > .sbx-rn"); const x = at(r);
+      if (!on1 || x === 1e4) { if (i) i.remove(); continue; }
+      if (!i) { i = document.createElement("i"); i.className = "sbx-rn"; d.prepend(i); } if (i.dataset.n !== String(x + 1)) i.dataset.n = String(x + 1); }
+    if (on1 && t.dataset.sbxRoSort !== "1") { t.dataset.sbxRoSort = "1"; if (!t._sbxRoWas) t._sbxRoWas = rows; const L = rows.slice().sort((a, z) => at(a) - at(z));
+      if (body && L.some((r, k) => r !== rows[k])) body.append(...L); }
   }
   // 🔢 Skill gains and losses live in the tap window (Slip, Dec 20: "When you click on them show their cumulative gains and losses").
   const SQ_SK = { P: 0, C: 1, T: 2, R: 3, BS: 4, BP: 5, BC: 6 }, SQGL = { k: "", v: null };
@@ -29650,8 +29656,8 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     if (x === "tp") { if (P.team_tp == null) return ""; const mx = +P.team_tp_max || 100 * (P.roster || []).length || 1, R = tpRates(), hrs = Math.max(0, ...(P.roster || []).map((m) => Math.max(0, 100 - (+m.tp || 0)) / (m.position ? R.s.rate : R.b.rate))), pc = Math.max(0, Math.min(100, Math.round(100 * P.team_tp / mx)));
       return cell("Team TP · " + (hrs <= 0.05 ? "full" : hrs < 1 ? "full in <1h" : "full in ≈" + Math.round(hrs) + "h"), n(Math.round(P.team_tp)) + " / " + n(mx) + '<u><s style="width:' + pc + '%"></s></u>', "Training potential left, and when every man is full again", "tp5-tp"); }
     if (x === "links") return '<div class="tp5-cl tp5-ln"><span>Kit shortcuts</span><a href="#/tickets">Tickets</a> <a href="#/hill">The Hill</a> <a href="#/tourneys">Tournaments</a> <a href="#/chat">Chat</a></div>';
-    if (x === "skill") { const S = [["pitch_skill", "Pitch"], ["catch_skill", "Catch"], ["pass_power", "Throw"], ["run_speed", "Run"], ["swing_skill", "Bat Skill"], ["swing_power", "Bat Power"], ["contact_odds", "Contact"]], M = (P.roster || []).slice().sort((a, b) => (a.bats ?? 99) - (b.bats ?? 99) || (a.slot || 0) - (b.slot || 0)); if (!M.some((m) => m.pitch_skill != null)) return "";
-      return { wide: '<table class="tp5-sk"><thead><tr><th>Player</th>' + S.map((k) => "<th>" + k[1] + "</th>").join("") + "<th>TP</th></tr></thead><tbody>" + M.map((m) => '<tr class="man" data-pid="' + esc(m.player_id) + '"><td>' + esc(m.name || "") + "</td>" + S.map((k) => "<td>" + Math.round(+m[k[0]] || 0) + "</td>").join("") + "<td>" + Math.round(+m.tp || 0) + "</td></tr>").join("") + "</tbody></table>" }; }
+    if (x === "skill") { const S = [["pitch_skill", "Pitch"], ["catch_skill", "Catch"], ["pass_power", "Throw"], ["run_speed", "Run"], ["swing_skill", "Bat Skill"], ["swing_power", "Bat Power"], ["contact_odds", "Contact"]], M = tp5Men(P), rn = tp5Rn(P); if (!M.some((m) => m.pitch_skill != null)) return "";
+      return { wide: '<table class="tp5-sk"><thead><tr><th>Player</th>' + S.map((k) => "<th>" + k[1] + "</th>").join("") + "<th>TP</th></tr></thead><tbody>" + M.map((m) => '<tr class="man" data-pid="' + esc(m.player_id) + '"><td>' + rn(m) + esc(m.name || "") + "</td>" + S.map((k) => "<td>" + Math.round(+m[k[0]] || 0) + "</td>").join("") + "<td>" + Math.round(+m.tp || 0) + "</td></tr>").join("") + "</tbody></table>" }; }
     return "";
   }
   const tp5Spot = (k, id, P, Y) => y05Spot("team", k, Y, (x) => tp5Feat(x, id, P));
@@ -29670,11 +29676,14 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     if (!TP5.clan) { TP5.clan = {}; clanOwners().then((m) => { TP5.clan = m || {}; mountTeam05(); }).catch(() => {}); }
     const c = TP5.clan[String(P.owner_id)]; return c ? ' <a class="tp5-clan" href="' + CLAN_HQ + "clan/?c=" + encodeURIComponent(c[0]) + '" target="_blank" rel="noopener" title="This owner\'s clan">' + esc(c[1]) + "</a>" : "";
   }
+  // 🔢 The men in the page's order: roster order when that switch is on (the same one as today's layout), else batting order. tp5Rn = his number in front of his name
+  const tp5Men = (P) => { const L = (P.roster || []).slice(); return sqRoOn() ? L : L.sort((x, y) => (x.bats ?? 99) - (y.bats ?? 99) || (x.slot || 0) - (y.slot || 0)); };
+  const tp5Rn = (P) => { if (!sqRoOn()) return () => ""; const at = new Map((P.roster || []).map((m, i) => [String(m.player_id), i + 1])); return (m) => '<i class="sbx-rn" data-n="' + at.get(String(m.player_id)) + '"></i>'; };
   function tp5Html(id, P) {
     const Y = y05Get("team"), W = Y.w, spot = (k) => tp5Spot(k, id, P, Y), n = (v) => (+v || 0).toLocaleString(), a3 = (x) => x.toFixed(3).replace(/^0/, ""), mine = !!P.mine, st = Math.max(0, Math.min(10, +P.star10 || 0));
     if (!mine || TP5.build) Y.n = []; TP5.kp = 0; const kp = (x) => tp5Kp(x, Y), clan = W.clans ? tp5Clan(id, P) : "";
     const H = ((honrLoad() || {}).clubs || {})[id], hon = H && H.h != null && (H.hw || 0) >= 10 ? (+H.h).toFixed(1) : "";
-    const R = (P.roster || []).slice().sort((x, y) => (x.bats ?? 99) - (y.bats ?? 99) || (x.slot || 0) - (y.slot || 0)), Z = scoutSeason(+id, R);
+    const R = tp5Men(P), rn = tp5Rn(P), Z = scoutSeason(+id, R);
     const hat = tp5Hat(P.hat || 0), uni = tp5Uni(P.uni || 0), logo = logoSrc(id);
     const cap = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 23c0-9 5-14 12-14s11 5 11 12c-7-2-15-1-23 2z" fill="' + hat + '" stroke="#111" stroke-width="1.2"/><path d="M9 23c-3 1-6 3-6 5 5 1 12 0 17-3 4-2 8-3 12-4-7-2-15-1-23 2z" fill="' + hat + '" stroke="#111" stroke-width="1.2"/><path d="M21 9c-3 4-4 8-4 12M21 9c4 3 6 7 6 11" fill="none" stroke="#111" stroke-opacity=".45"/></svg>';
     const shirt = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M14 8l-9 5 3 8 4-2v14h16V19l4 2 3-8-9-5c-2 4-10 4-12 0z" fill="' + uni + '" stroke="#111" stroke-width="1.2" stroke-linejoin="round"/><path d="M20 11v22" stroke="#fff" stroke-opacity=".7"/></svg>';
@@ -29691,9 +29700,9 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       '<span title="The average stars of every club it has beaten">Honor Rating: ' + (hon ? '<a href="https://smallball.club/honor/?club=' + id + '" target="_blank" rel="noopener"><b>' + hon + "</b></a>" : "<b>-</b>") + "</span>" +
       (P.country_a2 ? '<a href="#/world/' + esc(P.country_a2) + '"><img src="/img/flag/svg/' + esc(P.country_a2) + '.svg" alt=""> <b>' + esc(P.country_name || "") + "</b></a>" : "") + "</div>" + (TP5.rate ? '<div class="tp5-fb2">' + tp5Fb("head") + tp5Fb("now") + "</div>" : "") + spot("head");
     // the men: this season's line. SO and ERA are for the men who pitched, as in 2005
-    h += '<table class="tp5-men"><thead><tr><th>Player</th><th>Pos</th><th>Games</th><th>AB</th><th>Hits</th><th>AVG</th><th>1B</th><th>2B</th><th>3B</th><th>HR</th><th>RBI</th><th title="Strikeouts he threw">SO</th><th title="Runs allowed per 9 innings. Every run counts, earned or not">ERA</th></tr></thead><tbody>' + R.map((m) => {
+    h += '<div class="tp5-ro"><button type="button" data-tp5ro aria-pressed="' + sqRoOn() + '" title="' + SQRO_TIP + '">🔢 Roster order</button></div><table class="tp5-men"><thead><tr><th>Player</th><th>Pos</th><th>Games</th><th>AB</th><th>Hits</th><th>AVG</th><th>1B</th><th>2B</th><th>3B</th><th>HR</th><th>RBI</th><th title="Strikeouts he threw">SO</th><th title="Runs allowed per 9 innings. Every run counts, earned or not">ERA</th></tr></thead><tbody>' + R.map((m) => {
       const c = m.season || {}, one = Math.max(0, (+c.hits || 0) - (+c.doubles || 0) - (+c.triples || 0) - (+c.home_runs || 0)), z = Z && Z.men ? Z.men.get(String(m.player_id)) : null, w = Z === undefined ? "…" : "-", pit = z && z.ip > 0;
-      return '<tr class="man" data-pid="' + esc(m.player_id) + '" tabindex="0" title="His player card: every season and his career"><td>' + esc(m.name || "") + "</td><td" + ' data-s="' + (["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"].indexOf(m.position) + 1 || 10) + '">' + esc(m.position || "bench") + "</td>" + [c.games, c.at_bats, c.hits].map((v) => '<td data-s="' + (+v || 0) + '">' + n(v) + "</td>").join("") + "<td>" + (c.at_bats ? a3(c.hits / c.at_bats) : ".000") + "</td>" +
+      return '<tr class="man" data-pid="' + esc(m.player_id) + '" tabindex="0" title="His player card: every season and his career"><td>' + rn(m) + esc(m.name || "") + "</td><td" + ' data-s="' + (["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"].indexOf(m.position) + 1 || 10) + '">' + esc(m.position || "bench") + "</td>" + [c.games, c.at_bats, c.hits].map((v) => '<td data-s="' + (+v || 0) + '">' + n(v) + "</td>").join("") + "<td>" + (c.at_bats ? a3(c.hits / c.at_bats) : ".000") + "</td>" +
         [one, c.doubles, c.triples, c.home_runs, c.rbi].map((v) => '<td data-s="' + (+v || 0) + '">' + n(v) + "</td>").join("") + "<td>" + (pit ? n(z.ka) : w) + "</td><td>" + (pit ? (z.ra * 9 / z.ip).toFixed(2) : w) + "</td></tr>"; }).join("") + "</tbody></table>" + tp5Fb("men") + spot("men");
     // the wall: Deluxe Trainer, highest league, stars today and best ever, titles, then the stadiums (home outlined)
     const best = pkBest(id, P).best, tl = +P.top_league || 0, dt = ((P.inventory || {}).unlocks || []).some((u) => u.kind === "dt"), img = (src, t, href, c) => "<" + (href ? 'a href="' + href + '"' : "span") + ' class="' + (c || "tp5-bdg") + '" title="' + esc(t) + '"><img src="' + src + '" alt="' + esc(t) + '"></' + (href ? "a" : "span") + ">", s1 = (k) => "/img/stars/s1_" + String(k).padStart(2, "0") + ".gif";
@@ -30110,7 +30119,8 @@ html.sbx-y05m main > :not(#sbx-y05p) { display: none !important; }
         const b = e.target.closest("button, [role=button]"); if (!b) return; const D = b.dataset;
         if (D.tp5off != null) { TP5.build = false; tp5Set(false); } else if (D.tp5all != null) { TP5.all = id; mountTeam05(); } else if (D.tp5v) { const k = "team05" + (D.tp5p || ""); rtSet(k, rtTap(null, D.tp5v, "🕰️ 2005 team page" + (D.tp5p ? ": " + TP5P[D.tp5p] : ""))); RT.fresh[k] = Date.now(); mountTeam05(); rtPlace(); setTimeout(mountTeam05, 8100); }
         else if (D.tp5say != null) fbOpen({ topic: "🕰️ 2005 team page" + (D.tp5say ? ", " + TP5P[D.tp5say] : "") + ": what would you change?" });
-        else if (D.tp5btn) tp5Btn(D.tp5btn); else if (D.tp5sort) tp5SortBy(el, id, b); else if (D.tp5go) { tsecSet(D.tp5go); window.scrollTo({ top: 0 }); } });
+        else if (D.tp5btn) tp5Btn(D.tp5btn); else if (D.tp5ro != null) { if (!sqRoOn()) sqRoSet(1); else if (!TP5.sort.men && !TP5.sort.sk) sqRoSet(0); TP5.sort.men = TP5.sort.sk = null; el._h = ""; mountTeam05(); const T = document.querySelector("main table.squad"); if (T) { T.dataset.sbxRoSort = ""; if (!sqRoOn() && T._sbxRoWas) T.tBodies[0].append(...T._sbxRoWas.filter((r) => r.isConnected)); } }   // sorted by a heading: back to roster order first
+        else if (D.tp5sort) tp5SortBy(el, id, b); else if (D.tp5go) { tsecSet(D.tp5go); window.scrollTo({ top: 0 }); } });
     }
     const bar = document.getElementById("sbx-tsec"), first = bar && bar.parentNode === main ? bar.nextElementSibling : [...main.children].find((x) => x.tagName === "H2");
     if (first !== el) { if (first) first.insertAdjacentElement("beforebegin", el); else main.appendChild(el); }
@@ -31822,10 +31832,10 @@ html[data-sbx-tsec="y05"] main > :is(.teamhead, #sbx-scout) { display: none !imp
 #sbx-tp5ask span { flex: 1; }
 #sbx-tp5 { margin: 0 auto; color: #111; font: 13px/1.35 Arial, Helvetica, sans-serif; }
 :is(#sbx-tp5, #sbx-y05p) a { color: #2233cc; text-decoration: none; } :is(#sbx-tp5, #sbx-y05p) a:hover { text-decoration: underline; }
-:is(:is(#sbx-tp5, #sbx-y05p) .tp5-try, #sbx-tp5ask) button, :is(#sbx-tp5, #sbx-y05p) .tp5-go .tp5-kw > :is(a, button), .tp5-und button, :is(#sbx-tp5, #sbx-y05p) .tp5-all { background: linear-gradient(#fff, #c9cce6); color: #1a2266; border: 1px solid #6c70a8; border-radius: 4px; padding: 5px 10px; font: bold 12px Arial, Helvetica, sans-serif; cursor: pointer; }
-:is(:is(#sbx-tp5, #sbx-y05p) .tp5-try, #sbx-tp5ask) button:hover { color: #cc0000; }
+:is(:is(#sbx-tp5, #sbx-y05p) .tp5-try, #sbx-tp5ask, .tp5-ro) button, :is(#sbx-tp5, #sbx-y05p) .tp5-go .tp5-kw > :is(a, button), .tp5-und button, :is(#sbx-tp5, #sbx-y05p) .tp5-all { background: linear-gradient(#fff, #c9cce6); color: #1a2266; border: 1px solid #6c70a8; border-radius: 4px; padding: 5px 10px; font: bold 12px Arial, Helvetica, sans-serif; cursor: pointer; }
+:is(:is(#sbx-tp5, #sbx-y05p) .tp5-try, #sbx-tp5ask, .tp5-ro) button:not([aria-pressed="true"]):hover { color: #cc0000; }
 :is(#sbx-tp5, #sbx-y05p) .tp5-try { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0; color: #333; } :is(#sbx-tp5, #sbx-y05p) .tp5-try span { flex: 1; }
-:is(#sbx-tp5, #sbx-y05p) .tp5-try button[aria-pressed="true"] { background: linear-gradient(#3b49a8, #2b3990); color: #fff; border-color: #1a2266; }
+#sbx-tp5 .tp5-ro { margin: 8px 8px 0; text-align: right; } :is(:is(#sbx-tp5, #sbx-y05p) .tp5-try, .tp5-ro) button[aria-pressed="true"] { background: linear-gradient(#3b49a8, #2b3990); color: #fff; border-color: #1a2266; }
 :is(#sbx-tp5, #sbx-y05p) .tp5-fb { display: flex; justify-content: flex-end; align-items: center; gap: 3px; padding: 3px 8px; background: #fff; } :is(#sbx-tp5, #sbx-y05p) .tp5-fb em { margin-right: 3px; color: #666; font: normal 12px Arial, sans-serif; }
 :is(#sbx-tp5, #sbx-y05p) .tp5-fb button { min-width: 26px; height: 22px; padding: 0 4px; border: 1px solid #b4b8de; border-radius: 4px; background: linear-gradient(#fff, #e3e5f3); font: 12px/1 Arial, sans-serif; cursor: pointer; } :is(#sbx-tp5, #sbx-y05p) .tp5-fb button:hover { border-color: #cc0000; } :is(#sbx-tp5, #sbx-y05p) .tp5-fb button[aria-pressed="true"] { background: #2b3990; border-color: #1a2266; }
 #sbx-tp5 aside .tp5-fb { justify-content: flex-start; padding: 0; } #sbx-tp5 .tp5-men + .tp5-fb { margin-top: -14px; }
