@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.435.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.435.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.435.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.435.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.436.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.436.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.436.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.436.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.67 |
@@ -17,6 +17,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 - 🃏 **A free card pack every day** (website, live now): 6 cards on [the Rip page](https://smallball.club/rips/?rip), 4 of your own men from different teams and 2 surprises. A new one opens at midnight Eastern.
 - 📒 **Your card binder has no limit any more**, and it's sorted: your teams first, one stack for each player that flips through his cards, hits up front. Search it, or sort by newest or best.
+
+## December 27, 2026 (Club Kit 1.436.0: Hold the Hill and Tournaments redone)
+- 🕰️ **Hold the Hill and Tournaments have a new look**: the same clean 2005 look as the College League and SBMLB pages, day and night. One title box, tabs on top, and plain tables for the climb, charges, results, bets, who's in and past champions. Every button works like before.
 
 ## December 27, 2026 (Club Kit 1.435.0: the fuller User Leagues page)
 - 🟢 **User Leagues page:** a full snapshot of every league run by players: Hold the Hill, the Farm Hill, SBMLB, the College League, the CFB Playoff and leagues other groups list. One table shows what's on now, who's on top and how many clubs are in. Below it each league has its leaders, its next games and your clubs, with buttons to its Club Kit page and its website. It's under Leagues.
