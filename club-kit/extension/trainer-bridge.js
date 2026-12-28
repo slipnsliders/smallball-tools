@@ -1071,6 +1071,7 @@
     if (id === "gun") return n * (1.3 + 1.8 * pace / Math.sqrt(n)); if (id === "circle") return n < 2 ? Infinity : n * (1.2 + pace);
     if (id === "dia") return 6; return (id === "pen" ? 2.1 : id === "lane" ? 2.2 : id === "track" ? 2 : 1.6) * pace;
   }
+  /*@@PHONE_LAB@@*/
   const etaFix = (id) => { const l = ETA.L[id]; return l ? (l.x + 12) / (l.r + 12) : 1; };
   const etaDead = (id) => { const l = ETA.L[id]; return !!l && l.x > 8 && l.r < 0.5; };   // men standing there spend no TP
   const etaAt = (m) => (m.slot && m.slot.st ? m.slot.st.id : m.mode === "run" || m.run ? "track" : m.post && m.mode !== "walk" ? "dia" : "");

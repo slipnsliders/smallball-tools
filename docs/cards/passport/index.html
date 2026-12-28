@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@400;500;700&family=Archivo:wdth,wght@100..125,800..900&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../card-view.css?v=11">
-<link rel="stylesheet" href="../earned-view.css?v=2">
+<link rel="stylesheet" href="../earned-view.css?v=3">
 <style>
 /* 🌍 The passport: the album for cards you earn instead of pull (Benton, Dec 26, 2026: "special SmallBall cards for beating each country and to
    go with the race around the world"). The bot's /cards do:'earned' decides what a sign-in has earned; faces: ../earned-view.mjs.
@@ -61,7 +61,7 @@ footer{color:#a99de0;font-size:14px;padding:20px 0 40px;max-width:80ch}
 <dialog class="pp-big" id="big" aria-label="Card"></dialog>
 <script type="module">
 import { esc, smoothIn } from "../card-view.mjs?v=18";
-import { earnHtml, earnBack } from "../earned-view.mjs?v=2";
+import { earnHtml, earnBack } from "../earned-view.mjs?v=3";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], main = $("#main"), big = $("#big");
 const API = "https://smallball-bot.bamafan425.workers.dev", KEY = "sbx-alerts-me", OFF = "Couldn't reach SmallBall.club. Try again in a minute.";
 let ME = null; try { ME = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (_) {} if (ME && (!ME.e || !ME.k)) ME = null;
@@ -75,19 +75,25 @@ const NOW = "2026-12-26T18:00:00Z", WAYS = [
   ["king", "👑 King of the Hill", 'Take the Hill in <a href="../../hill/">Hold the Hill</a>. One card for every time, with the date and the club you beat.', { c: "", club: "Your club", took: NOW, beat: "The old Ace", sc: [6, 4], end: "2026-12-27T20:00:00Z", d: 2 }],
   ["story", "📖 Our story", "Write your club's story from its team page with the Club Kit. Once it's approved it becomes a card, and the card changes when your story does.", { c: "", club: "Your club", q: "Your team quote goes here.", by: "you" }],
   ["take", "🔥 Hot take", 'Send a <a href="../../hottakes/">hot take</a> with your club number. If it gets read on SBSN, the card is yours.', { c: "", t: "Your take goes here, word for word.", heat: 3, aired: NOW, by: "you" }],
-  ["film", "🎬 Long Story Small", "Watch one of SBSN's history films to the end, then type its card word here. Every film has its own card.", { f: "dauntless" }]].map(([ek, t, how, c]) => ({ ek, t, how, c: { kind: "earn", ek, n: t, ...c } }));
+  ["film", "🎬 Long Story Small", "Watch one of SBSN's history films to the end, then type its card word here. Every film has its own card.", { f: "dauntless" }],
+  ["movie", "🍿 Movie Night", "Open the Deluxe Trainer on a computer with the Club Kit, press 📺 Watch and see the film to the end. A button for your card shows up right after.", { f: "dauntless" }]].map(([ek, t, how, c]) => ({ ek, t, how, c: { kind: "earn", ek, n: t, ...c } }));
 let word = "", wsaid = "", wbad = false;
+// 🍿 the trainer's "Get my card" button lands here as #movie=<film>; it waits for the sign-in if there isn't one
+let movie = (/^#movie=([a-z0-9-]{1,30})$/.exec(location.hash) || [])[1] || "", msaid = "";
+async function movieNight() { const o = await J(API + "/cards", { do: "movie", f: movie, email: ME.e, k: ME.k }); if (o && !o.ok && !o.busy && /sign in/i.test(o.error || "")) return;
+  msaid = !o || !o.ok ? (o && o.error) || OFF : o.had ? "This film's Movie Night card is already yours. Enjoy the rerun!" : ""; if (o && !o.busy) { movie = ""; history.replaceState(null, "", location.pathname); } }
 const wordBox = () => `<section class="box" id="word"><h2>🎬 Got a card word?</h2><div>It's on the screen right after a Long Story Small film on SBSN.</div><form class="row" id="wordf"><input name="w" value="${esc(word)}" autocomplete="off" autocapitalize="characters" maxlength="30" placeholder="Card word" aria-label="Card word" required><button class="btn alt">Get my card</button></form>${wsaid ? `<div class="${wbad ? "err" : "sm"}" role="status">${esc(wsaid)}</div>` : ""}</section>`;
 const ways = (L) => (L.length ? `<section><h2>${L.length === WAYS.length ? "Cards you can earn" : "More cards you can earn"}</h2><div class="ways">${L.map((w) => `<div class="way">${cd(w.c)}<div><b>${w.t}</b><p>${w.how}</p></div></div>`).join("")}</div></section>` : "");
 
 async function read(take, yes) {
+  if (ME && movie) await movieNight();
   if (ME) { const o = await J(API + "/cards", { do: "earned", email: ME.e, k: ME.k, take: take ? 1 : 0, yes: yes ? 1 : 0 });
     if (o && o.ok) { O = o; ask = !!o.ask; said = ""; bad = false; if (o.got) NEW = new Set(o.got); }
     else if (o && !o.busy && /sign in/i.test(o.error || "")) { ME = O = null; try { localStorage.setItem(KEY, "null"); } catch (_) {} said = o.error; bad = true; }
     else { said = (o && o.error) || OFF; bad = true; } }
   draw();
 }
-const signBox = () => `<section class="box"><h2>${said && bad ? "Sign in again" : "Sign in to open your passport"}</h2><div>Same sign-in as your binder and SB Alerts. No password.</div>
+const signBox = () => (movie ? '<section class="box"><h2>🍿 Your Movie Night card is ready</h2><div>Sign in below and it goes in your passport.</div></section>' : "") + `<section class="box"><h2>${said && bad ? "Sign in again" : "Sign in to open your passport"}</h2><div>Same sign-in as your binder and SB Alerts. No password.</div>
   <form class="row" id="sign">${mail ? '<input name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" aria-label="6-digit code" required><button class="btn">Sign in</button>' : '<input name="mail" type="email" autocomplete="email" placeholder="you@gmail.com" aria-label="Your email" required><button class="btn">Email me a code</button>'}</form>${said ? `<div class="${bad ? "err" : "sm"}" role="status">${esc(said)}</div>` : ""}</section>`;
 const cd = (c, miss) => { const k = "k" + ++nr; cards.set(k, c); return `<div class="it${miss ? " miss" : NEW.has(c.id) ? " new" : ""}"><${miss ? "div" : `button type="button" data-big="${k}" aria-label="${esc(c.n)}"`} class="cd"><div>${earnHtml(c)}</div></${miss ? "div" : "button"}></div>`; };
 const RS = new ResizeObserver((E) => E.forEach((x) => { x.target.firstElementChild.style.transform = `scale(${x.target.clientWidth / 280})`; })), SEE = new IntersectionObserver((E) => E.forEach((x) => { if (x.isIntersecting) { SEE.unobserve(x.target); smoothIn(x.target); } }), { rootMargin: "300px" });
@@ -104,7 +110,7 @@ function draw() {
   const grid = (A, miss) => `<div class="grid pp-grid">${A.map((c) => cd(c, miss)).join("")}</div>`, sect = (t, A, miss) => (A.length ? `<section><h2>${t}</h2>${grid(A, miss)}</section>` : "");
   const show = { w: beat, g: gold, v: vis, all: L, not }[filter] || [], fresh = L.concat(Jn).filter((c) => NEW.has(c.id)), rest = E.filter((c) => c.ek !== "world");
   const mom = WAYS.map((w) => sect(w.t, rest.filter((c) => c.ek === w.ek).sort((a, b) => String(b.took || b.aired || b.at).localeCompare(String(a.took || a.aired || a.at))))).join("");
-  main.innerHTML = top + mom + ((O.on || []).includes("film") ? wordBox() : "") + ways(WAYS.filter((w) => (O.on || []).includes(w.ek) && !rest.some((c) => c.ek === w.ek))) + (said ? `<p class="err" role="status">${esc(said)}</p>` : "") + (W.length ? `<p class="pp-n"><b>${plural(beat.length, "country")}</b> beaten, <b>${gold.length}</b> gold, ${vis.length} visited</p>
+  main.innerHTML = (msaid ? `<section class="box" role="status"><div>🍿 ${esc(msaid)}</div></section>` : "") + top + mom + ((O.on || []).includes("film") ? wordBox() : "") + ways(WAYS.filter((w) => (O.on || []).includes(w.ek) && !rest.some((c) => c.ek === w.ek))) + (said ? `<p class="err" role="status">${esc(said)}</p>` : "") + (W.length ? `<p class="pp-n"><b>${plural(beat.length, "country")}</b> beaten, <b>${gold.length}</b> gold, ${vis.length} visited</p>
     <div class="chips" role="group" aria-label="Which cards">${F.map(([k, t, n]) => `<button type="button" class="chip" data-f="${k}" aria-pressed="${filter === k}">${t} (${n})</button>`).join("")}</div>` : fanIf()) +
     (W.length ? (filter === "all" && fresh.length && fresh.length < W.length ? sect("✨ Just stamped", fresh) : "") + (filter === "all" || filter === "j" ? sect("🧳 Journey cards", Jn) : "") + CONT.concat("").map((t) => sect(t || "Elsewhere", show.filter((c) => (t ? c.ct === t : !CONT.includes(c.ct))).sort(by), filter === "not")).join("") + (filter !== "all" && filter !== "j" && !show.length ? "<p>None yet.</p>" : "") : "") +
     `<footer>Earned cards never come in packs and can't be traded. They take no room in your binder. Country cards: one per country, all your clubs together. <a href="../../challenges/">See the Around the World map</a>.</footer>`;

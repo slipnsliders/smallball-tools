@@ -28,7 +28,7 @@ EDITIONS = {
         "description": "The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.",
         "file": "SmallBall-Club-Kit.user.js",
         "flag": "const SBX_MOBILE = true;",
-        "lab": ["goals.js"],
+        "lab": {"kit.js": ["cages.js", "goals.js"], "trainer-bridge.js": ["cages-bridge.js"]},
         "note": "",
         # run in this order, like the computer kit's manifest
         "parts": ["freeze.js", "FLAG", "clipboard-core.js", "clipboard-help.js", "kit.js", "builder.js", "lineup-all.js", "trainer-bridge.js", "watchspeed.js", "easywatch.js", "playlog.js"],
@@ -87,11 +87,12 @@ def build(ed, v):
                 sys.exit("kit.js: KIT_VERSION not found")
             if m.group(1) != v:
                 sys.exit(f"kit.js says KIT_VERSION {m.group(1)} but manifest.json says {v}: bump both")
-            # 🧪 Lab pieces: the phone script only, and only on with the Lab (see club-kit/lab/README.md)
+        # 🧪 Lab pieces: the phone script only, and only on with the Lab (see club-kit/lab/README.md)
+        if p in ("kit.js", "trainer-bridge.js"):
             if src.count(LAB_MARK) != 1:
-                sys.exit("kit.js: the PHONE_LAB line is missing")
+                sys.exit(f"{p}: the PHONE_LAB line is missing")
             lab = ""
-            for n in e.get("lab", []):
+            for n in e.get("lab", {}).get(p, []):
                 with open(os.path.join(ROOT, "club-kit", "lab", n), encoding="utf-8") as f:
                     lab += f.read()
             src = src.replace(LAB_MARK, lab)

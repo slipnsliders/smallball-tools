@@ -1,6 +1,6 @@
 # 🎓 College League matchups robot: about every 10 minutes, copies the SmallBall College League's public schedule and
 # results into docs/scl/schedule.json for smallball.club/scl/ (scripts/scl-schedule.mjs). No secret. Commits only that
-# file, as "College League schedule update", and only when something changed (or every 6 hours to show it still checks).
+# file and parks.json (home parks and school skins, scripts/scl-parks.mjs), as "College League schedule update", and only when something changed (or every 6 hours to show it still checks).
 name: College League schedule
 
 on:
@@ -26,9 +26,11 @@ jobs:
           node-version: 20
       - name: Copy the schedule
         run: node scripts/scl-schedule.mjs
+      - name: Home parks and school skins   # 🏟 docs/scl/parks.json: which park each school plays in and which Gallery skins fit
+        run: node scripts/scl-parks.mjs || echo "Home parks kept as they were."
       - name: Commit the schedule
         run: |
-          git add docs/scl/schedule.json 2>/dev/null || true
+          git add docs/scl/schedule.json docs/scl/parks.json 2>/dev/null || true
           if git diff --cached --quiet; then echo "No change."; exit 0; fi
           git config user.name "SmallBall Tools robot"; git config user.email "robot@users.noreply.github.com"
           git commit -q -m "College League schedule update"
