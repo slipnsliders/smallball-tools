@@ -37,7 +37,7 @@ const RS = (n, file) => { const fl = RSF[n === "all" ? 485 : n]; let m;
   return null; };
 let m0; await ctx.route("**/*", async (r) => {
   const u = new URL(r.request().url());
-  if (u.host === "raw.githubusercontent.com") { if (/pl-idle\.json$/.test(u.pathname)) return r.fulfill({ contentType: "application/json", body: JSON.stringify({ v: 1, at: new Date().toISOString(), days: 7, lg: { 7: [4, 3], 8: [90, 11], 9: [160, 29] } }) }); const m = u.pathname.match(/\/docs\/realstats\/(?:(\d+|all)\/)?(.+)$/); const d = m && (m[2] === "index.json" ? RS(0, "index.json") : RS(m[1], m[2])); return d ? r.fulfill({ contentType: "application/json", body: JSON.stringify(d) }) : r.fulfill({ status: 404, body: "" }); }
+  if (u.host === "raw.githubusercontent.com") { if (/pl-starts\.json$/.test(u.pathname)) return r.fulfill({ contentType: "application/json", body: JSON.stringify({ v: 1, at: new Date().toISOString(), closes: "2099-01-01T00:00:00Z", lg: { 1: [10, 9, 73, 0], 3: [50, 10, 187, 21], 7: [7, 6, 13, 2] }, c: { 100: 9, 101: 0, 102: 5, 103: 10, 205: 6, 201: 0 } }) }); const m = u.pathname.match(/\/docs\/realstats\/(?:(\d+|all)\/)?(.+)$/); const d = m && (m[2] === "index.json" ? RS(0, "index.json") : RS(m[1], m[2])); return d ? r.fulfill({ contentType: "application/json", body: JSON.stringify(d) }) : r.fulfill({ status: 404, body: "" }); }
   if (u.host !== "play.smallball.com") return r.abort();
   if ((m0 = u.pathname.match(/^\/parks\/(\d+)\/art\.jpg$/))) return r.fulfill({ path: path.join(root, "docs/realstats/img/p/" + m0[1] + ".jpg"), contentType: "image/jpeg" });
   const j = (d) => r.fulfill({ contentType: "application/json", body: JSON.stringify(d) });
@@ -124,7 +124,7 @@ await p.evaluate(() => document.querySelector('[data-pqs="plbl"]').click()); awa
 await p.evaluate(() => document.querySelector('[data-pqt="table"]').click()); await p.waitForTimeout(3000);
 let tb = await p.evaluate(() => { const e = document.getElementById("sbx-hpage"); return { tab: (e.querySelector("[data-pqt].on") || {}).dataset?.pqt, rows: [...e.querySelectorAll(".pq-lt tbody tr")].map((r) => r.className.trim() + ":" + r.textContent), head: (e.querySelector(".pq-th") || {}).textContent, dots: e.querySelectorAll(".pq-lt .pq-dots").length }; });
 ok(tb.tab === "table" && tb.rows.length === 7 && /^up:1/.test(tb.rows[0]) && /^dn:7/.test(tb.rows[6]), "📊 Table: 7 clubs, ▲ top and ▼ bottom marked", tb.rows);
-ok(tb.rows.some((r) => /^me/.test(r) && /YOU/.test(r)) && /Junior League7 clubs · ▲ 1 going up · ▼ 1 dropping · 💤 About \d+ of \d+ look inactive/.test(tb.head), "📊 Table: your row marked, header counts", [tb.head, tb.rows]);
+ok(tb.rows.some((r) => /^me/.test(r) && /YOU/.test(r)) && /Junior League7 clubs · ▲ 1 going up · ▼ 1 dropping · ▶ 31% of games started · 💤 2 of 7 clubs haven't started one/.test(tb.head), "📊 Table: your row marked, header counts", [tb.head, tb.rows]);
 ok(tb.rows.some((r) => /Club 203.*@ · ▶ you start/.test(r)) && tb.dots >= 5, "📊 Table: your fixtures with each club + form dots", tb);
 if (shot) await p.screenshot({ path: shot.replace(/\.png$/, "-table.png"), fullPage: true });
 await p.evaluate(() => document.querySelector('[data-pqt="mine"]').click()); await p.waitForTimeout(2500);

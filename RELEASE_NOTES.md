@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.433.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.433.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.433.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.433.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.434.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.434.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.434.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.434.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.67 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 27, 2026 (Club Kit 1.434.0: games started in the ProLeague)
+- ▶ **Games started, for every ProLeague team and league** (Club Kit 1.434.0): the visiting club starts every ProLeague game, and most clubs have 10 of their own to start. The ProLeague tables now show each club's share started, each league's total, and how many clubs haven't started one yet. It replaces the earlier guess at inactive clubs.
 
 ## December 27, 2026 (Club Kit 1.433.0: the SBMLB page)
 - ⚾ **SBMLB has its own page.** The MLB Lockout League's standings, today's series day by day, the schedule and every team with its owners, in the 2005 look, day and night. It's under **Leagues**, and linked from the Games page and your ⚾ SBMLB card. Your team stands out, and when you have games to start, ▶ Play is right there. With Spoiler Guard on Full, results wait for a tap.
