@@ -17,7 +17,7 @@
   // Which top item a page belongs to (longest matching start of its address wins).
   var OWN = {
     'play/': ['hill/', 'fantasy/', 'league/', 'scl/', 'tournaments/', 't/', 'tournament-kit/', 'vault/', 'playoff/', 'brawl/', 'hold-the-hill/', 'fun/', 'hit/', 'derby/', 'soccer/', 'signup/', 'simcup/', 'forum/', 'featured/', 'guides/hill.html', 'guides/tournaments.html'],
-    'live/': ['sbsn', 'booth/', 'hottakes/', 'tonight/', 'broadcast-kit/', 'guides/sbsn.html'],
+    'live/': ['plays/', 'sbsn', 'booth/', 'hottakes/', 'tonight/', 'broadcast-kit/', 'guides/sbsn.html'],
     'stats/': ['realstats/', 'records/', 'history/', 'challenges/', 'honor/', 'owners/', 'sky/', 'archive/'],
     'forums/': ['welcome/', 'clans/', 'cards/', 'rips/', 'grab/', 'lore/', 'inbox/', 'guides/clans.html', 'guides/community.html'],
     'club-kit/': ['update/', 'skins/', 'logos/', 'alerts/', 'app/', 'look/', 'guides/', 'privacy/']
@@ -64,13 +64,14 @@
         ['🎓', 'How to enter a tournament', 'Sign up and play your match', 'guides/tournaments.html'],
         ['📋', 'Hill feedback', 'Season length, rules, items and new item ideas', 'hill/feedback/', 'hub'],
         ['📋', 'Lockout League feedback', 'Tell us what the League should change', 'league/feedback/', 'hub']]]] },
-    'live/': { label: 'Watch', high: [['https://play.smallball.com/#/sbsn'], ['sbsnlive/'], ['https://www.twitch.tv/smallballsportsnetwork']],
+    'live/': { label: 'Watch', high: [['plays/'], ['https://play.smallball.com/#/sbsn'], ['sbsnlive/'], ['https://www.twitch.tv/smallballsportsnetwork']],
       subs: { SBSN: 'More SBSN' }, groups: [
       ['SBSN', [
         ['📺', 'Community Channel', 'Watch one game together with every kit user, with chat', 'https://play.smallball.com/#/sbsn'],
         ['🎰', 'Live Companion', 'Watch, chat and bet Dingers in one place', 'sbsnlive/'],
         ['🟣', 'Watch on Twitch', 'twitch.tv/smallballsportsnetwork', 'https://www.twitch.tv/smallballsportsnetwork'],
         ['📣', 'Ask for a live broadcast', 'SBSN not on Twitch right now? Say you\'d watch', 'sbsn/want/'],
+        ['🎬', 'Plays to watch', 'Wild endings, opened right before the big play', 'plays/'],
         ['📈', 'SBSN viewers', 'Channel + Twitch crowd history, goals, share', 'sbsn/viewers/']]],
       ['Be on the show', [
         ['📼', 'Send a clip', 'Your best play could air on SmallBall Tonight', 'tonight/submit/'],
