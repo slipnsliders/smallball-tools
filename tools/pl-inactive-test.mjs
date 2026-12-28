@@ -1,0 +1,22 @@
+// 💤 Quiet ProLeague clubs: the marks (scripts/pl-inactive.mjs), the saved files and the page.   usage: node tools/pl-inactive-test.mjs [folder for pictures]
+import fs from "node:fs"; import http from "node:http"; import path from "node:path"; import { createRequire } from "node:module"; import { fileURLToPath } from "node:url"; import { addGames, count } from "../scripts/pl-inactive.mjs";
+const DOCS = path.join(path.dirname(fileURLToPath(import.meta.url)), "../docs"), OUT = process.argv[2]; let bad = 0; const ok = (c, m, x) => { console.log((c ? "  ok   " : "  FAIL ") + m + (c || x === undefined ? "" : "  -> " + JSON.stringify(x))); if (!c) bad++; };
+const DAY = 86400, open = 1e9, now = open + 9 * DAY, g = (id, kind, d) => ({ away_team_id: id, home_team_id: 99, kind, finished_at: new Date((open + d * DAY) * 1000).toISOString() });
+// 1 plays PL, 2 only BL, 3 nothing but its owner plays with 4, 5 nothing and its owner stopped 8 days ago, 6 never, 7 only an exhibition yesterday
+const st = { 0: { rows: [{ team_id: 50 }] }, 3: { rows: [1, 2, 3, 5, 6, 7].map((team_id) => ({ team_id, name: "C" + team_id })) } }, clubs = { 3: { k: "a" }, 4: { k: "a" }, 5: { k: "b", n: "Bo" }, 8: { k: "b" } };
+const S = addGames({}, [g(1, "pro", 2), g(2, "big", 3), g(2, "pro", -5), g(4, "big", 8), g(8, "big", 1), g(7, "exhibition", 8)]), R = count(st, S, clubs, open, now), m = Object.fromEntries(R.rows.map((r) => [r[0], r[4]]));
+ok(JSON.stringify(m) === '{"2":1,"3":2,"5":3,"6":3,"7":2}', "light zzz, dark zzz, and dark with the owner gone too", m); ok(JSON.stringify(R.tot) === "[6,5,4,2,3]" && !S[99], "the counts; the home club starts nothing", R.tot);
+const E = count(st, S, clubs, open, open + DAY); ok(E.early && E.rows.every((r) => r[4] === 3), "first days of a season: only the guess, no zzz for everybody", E.rows);
+const L = JSON.parse(fs.readFileSync(DOCS + "/owners/inactive/list.json")), M = JSON.parse(fs.readFileSync(DOCS + "/owners/inactive/marks.json"));
+ok(Object.keys(M.c).length === L.rows.length && L.rows.filter((r) => r[4] === 3).length === L.tot[3] && [0, 1, 2, 3, 4].every((i) => Object.values(L.lg).reduce((a, c) => a + c[i], 0) === L.tot[i]), "the saved files add up", L.tot);
+const { chromium } = createRequire(import.meta.url)(fs.existsSync("/opt/node-tools/node_modules/playwright-core") ? "/opt/node-tools/node_modules/playwright-core" : "playwright-core");
+const srv = http.createServer((q, r) => { let f = path.join(DOCS, decodeURIComponent(q.url.split("?")[0])); if (f.endsWith("/")) f += "index.html"; if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type": { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" }[path.extname(f)] || "application/octet-stream" }); r.end(fs.readFileSync(f)); }).listen(0); const base = "http://localhost:" + srv.address().port + "/owners/inactive/";
+const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox"] });
+for (const [n, width, height] of [["computer", 1280, 900], ["phone", 390, 844]]) {
+  const p = await b.newPage({ viewport: { width, height } }), err = []; p.on("pageerror", (e) => err.push(e.message)); await p.goto(base, { waitUntil: "domcontentloaded" }); await p.waitForSelector("#list tbody tr"); await p.waitForTimeout(900);
+  ok(!err.length && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), n + ": loads and fits", err); ok((await p.innerText("#cnt")) === L.rows.length + " clubs" && (await p.$$("#list tbody tr")).length === Math.min(100, L.rows.length), n + ": every quiet club, 100 at a time");
+  if (OUT) await p.screenshot({ path: OUT + "/list-" + n + ".png", fullPage: n === "computer" ? false : false }); await p.selectOption("#fm", "3"); ok((await p.innerText("#cnt")) === L.tot[3] + " clubs", n + ": probably inactive only");
+  await p.click('#sum [data-l="4"]'); await p.waitForTimeout(700); ok((await p.innerText("#cnt")) === L.rows.filter((r) => r[2] === 4).length + " clubs", n + ": press a league, see its clubs"); if (OUT) await p.screenshot({ path: OUT + "/list-" + n + "-4.png" });
+  await p.goto(base + "?l=2"); await p.waitForSelector("#list tbody tr"); ok((await p.inputValue("#fl")) === "2", n + ": a mark in the kit opens its league"); await p.close();
+}
+await b.close(); srv.close(); console.log(bad ? bad + " failed" : "all good"); process.exit(bad ? 1 : 0);

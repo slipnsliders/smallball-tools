@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%A4%3C/text%3E%3C/svg%3E">
+<title>💤 Quiet ProLeague clubs · SmallBall.Club</title>
+<meta name="description" content="Every ProLeague club that hasn't started a ProLeague game this season, league by league.">
+<meta property="og:title" content="💤 Quiet ProLeague clubs"><meta property="og:description" content="Every ProLeague club that hasn't started a ProLeague game this season, league by league.">
+<!-- 💤 Quiet ProLeague clubs (Benton, Dec 28, 2026: "A master list of those teams and stats on how many inactive since comeback in pl").
+     Numbers: list.json, kept by scripts/pl-inactive.mjs (Player leaders robot, every half hour). ?l=4 opens one league. Test: node tools/pl-inactive-test.mjs -->
+<style>
+:root{--bg:#0e1b33;--panel:#15264a;--edge:#2a3c66;--ink:#f4ebd9;--muted:#aab5cd;--gold:#f2b705}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45}
+main{max-width:1040px;margin:0 auto;padding:24px 16px 48px}
+a{color:var(--gold)}
+h1{margin:0}h2{font-size:24px;margin:34px 0 10px}
+.lead{color:var(--muted);margin:10px 0 20px;font-size:18px;max-width:62ch}
+.big{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.big div{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:16px}
+.big b{display:block;font:400 40px/1 "Alfa Slab One",Rockwell,serif}
+.big span{display:block;margin-top:8px;color:var(--muted)}
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:right;color:var(--muted);font-weight:700;font-size:14px;padding:8px;border-bottom:2px solid var(--edge);vertical-align:bottom}
+td{text-align:right;padding:9px 8px;border-bottom:1px solid var(--edge);font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+#sum td small,#seas td small{color:var(--muted);font-size:14px}
+#sum tr.tot td{font-weight:700;border-bottom:0}
+#list th,#list td{text-align:left}#list td b a{color:var(--ink);text-decoration:none}#list td b a:hover{text-decoration:underline}
+#list td small{display:block;color:var(--muted);font-size:14px}
+.zz{display:inline-block;padding:0 6px;border:1px solid #94a3b8;border-radius:6px;background:#bfdbfe;color:#1e3a8a;font-weight:700;font-size:14px;line-height:20px}
+.zz.d{background:#0f172a;color:#fff}
+.key{display:grid;gap:8px;margin:14px 0 0;padding:0;list-style:none}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.tools select,.tools input{font-size:16px;font-weight:600;border-radius:9px;padding:9px 12px;border:1px solid var(--edge);color:var(--ink);background:#0f1f3d;min-width:0}
+.tools input{flex:1 1 200px}
+.note{color:var(--muted);font-size:15px;max-width:70ch}
+button.more{margin-top:14px;padding:10px 20px;font-size:16px;cursor:pointer}
+@media (max-width:640px){.big{grid-template-columns:1fr}.big div{display:flex;align-items:center;gap:14px;padding:12px 14px}.big b{font-size:32px;min-width:84px}.big span{margin:0}#sum th,#sum td,#seas th,#seas td{padding:8px 5px;font-size:15px}#sum th,#seas th{font-size:13px}#sum td small,#seas td small{display:block}.hide-s{display:none}.tools select{flex:1 1 45%}}
+</style>
+<link rel="stylesheet" href="../../assets/one-style.css?v=1">
+<script src="../../assets/sitebar.js?v=20261228l" defer></script>
+</head><body>
+<main>
+  <h1>Quiet ProLeague clubs</h1>
+  <p class="lead" id="lead">Loading the count…</p>
+  <div class="big" id="big"></div>
+  <ul class="key" id="key" hidden>
+    <li><span class="zz">zzz</span> hasn't started a ProLeague game this season</li>
+    <li><span class="zz d">zzz</span> hasn't started a ProLeague or BigLeague game this season</li>
+  </ul>
+  <section id="S1" hidden><h2>League by league</h2><div class="wrap"><table id="sum"></table></div></section>
+  <section id="S2" hidden><h2>Since the comeback</h2><div class="wrap"><table id="seas"></table></div><p class="note" id="never"></p></section>
+  <section id="S3" hidden><h2>The master list</h2>
+    <div class="tools"><select id="fl" aria-label="League"></select><select id="fm" aria-label="Which clubs"></select><input id="q" type="search" placeholder="Find a club or owner" aria-label="Find a club or owner"></div>
+    <p class="note" id="cnt" aria-live="polite"></p>
+    <table id="list"></table><button type="button" class="one-alt more" id="more" hidden>Show more</button></section>
+  <section id="S4" hidden><h2>How we count</h2>
+    <p class="note">The visiting club starts every game, so we look at each club's road games. <b>Probably inactive</b> is our guess, not SmallBall's: the club has a dark zzz, and its owner hasn't started a game with any of their clubs in 7 days. Training doesn't show, so an owner who only trains can land here by mistake. The list is checked about every half hour, and starting a game takes a mark off.</p></section>
+</main>
+<script>
+(function(){
+  var LG=['','First','Second','Third','Fourth','Fifth','Sixth','Seventh','Eighth','Junior'],D,N=100,$=function(i){return document.getElementById(i)};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})},num=function(n){return(+n||0).toLocaleString('en-US')},pc=function(a,b){return b?Math.round(a/b*100)+'%':'–'};
+  var ago=function(t){if(!t)return'Not since the comeback';var d=Math.floor((Date.now()/1000-t)/86400);return d<1?'Today':d===1?'Yesterday':d+' days ago'};
+  var cell=function(a,b){return'<td>'+num(a)+' <small>'+pc(a,b)+'</small></td>'};
+  function top(){
+    var t=D.tot,day=Math.min(14,Math.floor((Date.parse(D.at)-Date.parse(D.opens))/864e5)+1);
+    $('lead').textContent='Season '+D.season+', day '+day+'. '+(D.early?'It\'s early, so the zzz marks start on day 4. Until then this is only our guess at who is gone.':'These clubs hold a ProLeague spot but haven\'t started a ProLeague game.');
+    $('big').innerHTML='<div><b>'+num(t[3])+'</b><span>probably inactive, of '+num(t[0])+' clubs ('+pc(t[3],t[0])+')</span></div>'+(D.early?'':'<div><b>'+num(t[1])+'</b><span>no ProLeague game started</span></div>')+'<div><b>'+num(t[4])+'</b><span>no game of any kind started since the comeback</span></div>';
+    var h=function(a){return'<thead><tr>'+a.map(function(x){return'<th scope="col">'+x+'</th>'}).join('')+'</tr></thead>'},C=['Clubs','No PL game','No PL or BL game','Probably inactive'];
+    $('sum').innerHTML=h(['League'].concat(C))+'<tbody>'+Object.keys(D.lg).map(function(n){var c=D.lg[n];return'<tr><td><a href="?l='+n+'#S3" data-l="'+n+'">'+LG[n]+'</a></td><td>'+c[0]+'</td>'+cell(c[1],c[0])+cell(c[2],c[0])+cell(c[3],c[0])+'</tr>'}).join('')+'<tr class="tot"><td>All</td><td>'+num(t[0])+'</td>'+cell(t[1],t[0])+cell(t[2],t[0])+cell(t[3],t[0])+'</tr></tbody>';
+    $('seas').innerHTML=h(['Season'].concat(C))+'<tbody>'+Object.keys(D.seasons).map(function(n){var c=D.seasons[n],now=n===String(D.season);return'<tr><td>'+n+(now?' <small>so far</small>':'')+'</td><td>'+num(c[0])+'</td>'+cell(c[1],c[0])+cell(c[2],c[0])+cell(c[3],c[0])+'</tr>'}).join('')+'</tbody>';
+    $('never').textContent='SmallBall came back on November 21, 2026 with Season 484. Of the '+num(t[0])+' clubs in the ProLeague now, '+num(t[0]-t[4])+' have started a game of some kind since then and '+num(t[4])+' never have. Past seasons show how things stood when they closed, using who owns each club today.';
+    $('fl').innerHTML='<option value="">Every league</option>'+Object.keys(D.lg).map(function(n){return'<option value="'+n+'">'+LG[n]+' League</option>'}).join('');
+    $('fm').innerHTML='<option value="">Every quiet club</option><option value="3">Probably inactive</option>'+(D.early?'':'<option value="2">Dark zzz: no PL or BL</option><option value="1">Light zzz: no PL only</option>');
+    var m=location.search.match(/[?&]l=(\d)/);if(m&&D.lg[m[1]])$('fl').value=m[1];
+    ['key','S1','S2','S3','S4'].forEach(function(i){$(i).hidden=i==='key'&&!!D.early});
+  }
+  function list(){
+    var l=$('fl').value,m=$('fm').value,q=$('q').value.trim().toLowerCase();
+    var R=D.rows.filter(function(r){return(!l||r[2]===+l)&&(!m||(m==='2'?r[4]>1:r[4]===+m))&&(!q||(r[1]+' '+r[3]+' '+r[0]).toLowerCase().indexOf(q)>=0)}).sort(function(a,b){return a[2]-b[2]||b[4]-a[4]||a[6]-b[6]||a[5]-b[5]||a[1].localeCompare(b[1])});
+    $('cnt').textContent=num(R.length)+(R.length===1?' club':' clubs');
+    $('list').innerHTML='<thead><tr><th scope="col">Club</th><th scope="col" class="hide-s">League</th><th scope="col">Club last started</th><th scope="col" class="hide-s">Owner last started</th></tr></thead><tbody>'+(R.slice(0,N).map(function(r){return'<tr><td><b><a href="https://play.smallball.com/#/team/'+r[0]+'" target="_blank" rel="noopener">'+esc(r[1])+'</a></b> '+(D.early?'':'<span class="zz'+(r[4]>1?' d':'')+'">zzz</span>')+'<small>'+(r[3]?esc(r[3])+' · ':'')+LG[r[2]]+' League'+(r[4]===3?' · probably inactive':'')+'</small></td><td class="hide-s">'+LG[r[2]]+'</td><td>'+ago(r[5])+'</td><td class="hide-s">'+ago(r[6])+'</td></tr>'}).join('')||'<tr><td colspan="4">No quiet clubs here.</td></tr>')+'</tbody>';
+    $('more').hidden=R.length<=N;$('more').textContent='Show '+Math.min(100,R.length-N)+' more';
+  }
+  ['fl','fm','q'].forEach(function(i){$(i).addEventListener('input',function(){N=100;list()})});
+  $('more').addEventListener('click',function(){N+=100;list()});
+  $('sum').addEventListener('click',function(e){var a=e.target.closest('[data-l]');if(!a)return;e.preventDefault();$('fl').value=a.getAttribute('data-l');$('fm').value='';$('q').value='';N=100;list();$('S3').scrollIntoView({behavior:'smooth'})});
+  fetch('list.json?t='+Math.floor(Date.now()/6e4)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){D=d;top();list();if(/[?&]l=\d/.test(location.search))$('S3').scrollIntoView()}).catch(function(){$('lead').textContent='The list didn\'t load. Try again in a minute.'});
+})();
+</script></body></html>

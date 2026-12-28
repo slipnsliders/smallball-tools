@@ -28,6 +28,7 @@ json(D + "/players/honor.json", (d) => Object.values(d.clubs || {}).forEach((c) 
 json(D + "/players/honors.json", (d) => Object.keys(d.own || {}).forEach((t) => cut(d.own, t)));
 json(D + "/players/places.json", (d) => { const i = (d.cols || []).indexOf("owner"); (d.rows || []).forEach((r) => cut(r, i)); Object.values(d.c || {}).forEach((c) => cut(c, "o")); });
 json(D + "/owners/owners.json", (d) => (d.owners || []).forEach((o) => cut(o, "n")));
+json(D + "/owners/inactive/list.json", (d) => (d.rows || []).forEach((r) => cut(r, 3)));
 json(D + "/welcome/new.json", (d) => (d.owners || []).forEach((o) => cut(o, "n")));
 json(D + "/realstats/owners.json", (d) => Object.values(d.c || {}).forEach((c) => cut(c, "o")));
 json(D + "/scl/honors.json", (d) => (d.awards || []).forEach((x) => (x.winners || []).forEach((w) => cut(w, "nickname"))));
