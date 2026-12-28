@@ -123,7 +123,7 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 <li><b>Sign up</b>Enter as many clubs as you like by Friday, 6 PM ET. Each bracket takes 32+ clubs.</li>
 <li><b>Get your bracket</b>We copy your lineup and your players' skills from your club's latest Good Match game, and put you with clubs near your stars. 8★ and up? Each owner sends one club to Elite.</li>
 <li><b>Watch</b>Friday, Saturday and Sunday at 8 PM ET. Lose twice and you're out.</li>
-<li><b>Win real tickets</b>The top 4 in every bracket get a prize. Win Elite and it's a Stadium ticket.</li>
+<li><b>Win real tickets</b>The top 4 in every regular bracket get a prize. Win Elite and it's a Stadium ticket.</li>
 </ol><div class="plan"><h3>Your best move: one last Good Match</h3><p>Your latest Good Match game locks in your lineup and your players' skills for the whole weekend. So train up first, set your best lineup, then play one more Good Match game on Friday, a few hours before the 6 PM ET deadline. Tired players are fine: every club starts the Sim Cup fully rested.</p></div></section>
 <div class="star"><b aria-hidden="true">*</b><div><h2>OK, let's just admit it.</h2><p>This isn't official SmallBall. A computer plays the games, we put them on a show, and nothing that happens here counts in SmallBall. Some folks will find this sacrilegious, and they may have a point.</p><p>The prize tickets are real, though. Winners can use them on their real SmallBall teams.</p></div></div>
 <div class="nights">
@@ -163,10 +163,11 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 <div class="tk top"><i>1st</i><span><b>Stadium ticket</b><small>Win the Elite bracket and get a new ballpark</small></span></div>
 <div class="tk dt" hidden><i>1st</i><span><b>Deluxe Trainer ticket</b><small>Win the under 5★ bracket. This weekend only, Jan 1 to 3</small></span></div>
 <div class="tk"><i>1st</i><span><b>Quick Train ticket</b><small id="qt1">Win any other bracket</small></span></div>
-<div class="tk"><i>2nd</i><span><b>Quick Train ticket</b><small>In every bracket</small></span></div>
-<div class="tk"><i>3rd</i><span><b>Quick Train ticket</b><small>In every bracket</small></span></div>
-<div class="tk"><i>4th</i><span><b>Quick Train ticket</b><small>In every bracket</small></span></div>
-<p class="muted" style="margin:6px 0 0">16 real SmallBall tickets every weekend, sent to your club after the show. Free to enter, with as many clubs as you like.</p></div>
+<div class="tk"><i>2nd</i><span><b>Quick Train ticket</b><small>In every regular bracket</small></span></div>
+<div class="tk"><i>3rd</i><span><b>Quick Train ticket</b><small>In every regular bracket</small></span></div>
+<div class="tk"><i>4th</i><span><b>Quick Train ticket</b><small>In every regular bracket</small></span></div>
+<div class="tk"><i>1st</i><span><b>Pitching Quick Train</b><small>Win a <a href="#mo" style="color:inherit">Mo Mode</a> bracket<span id="mo-p">, from January 8</span></small></span></div>
+<p class="muted" style="margin:6px 0 0"><span id="tix">16</span> real SmallBall tickets every weekend, sent to your club after the show. Free to enter, with as many clubs as you like.</p></div>
 </div>
 
 <section class="card draw" id="mo"><h2>Mo Mode <small id="mo-t">starts January 8</small></h2>
@@ -177,7 +178,7 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 <div class="idea"><b>How to get in</b>Sign up your club, then press "Play this one in Mo Mode" next to it. It plays there instead of its regular bracket.</div>
 <div class="idea"><b>Get all 12 men ready</b>Each man needs one Good Match game for your club since December 15. We show you who still needs one.</div>
 </div>
-<p style="margin:16px 0 0">Your real pitchers go first, best to worst, then the men from the field, and the catcher last. A bench man covers for anyone who leaves the field to pitch. The tickets above are for the four regular brackets. Mo Mode's prizes are still being picked.</p></section>
+<p style="margin:16px 0 0">Your real pitchers go first, best to worst, then the men from the field, and the catcher last. A bench man covers for anyone who leaves the field to pitch. The champion of each Mo Mode bracket wins a <b>Pitching Quick Train ticket</b>, to make a pitching club pitch even better.</p></section>
 
 <section class="card draw"><h2>On the drawing board</h2>
 <p>We're testing some wild ideas for a future Sim Cup. Nothing here is promised, and this weekend's brackets are regular SmallBall.</p>
@@ -316,12 +317,12 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
   function capOf(b) { return b > 4 && S.mo ? S.mo.cap : S.cap; }
   function draw() {
     if (S.at) $('f-when').textContent = nights();
-    var dt = S.n === 1; [].forEach.call(document.querySelectorAll('.dt'), function (x) { x.hidden = !dt; }); $('qt1').textContent = dt ? 'Win the 8 to 10★ or the 5 to 7.9★ bracket' : 'Win any other bracket';   // Benton, Dec 27: a Deluxe Trainer for the under 5★ champion, "for just this week"
+    var dt = S.n === 1; [].forEach.call(document.querySelectorAll('.dt'), function (x) { x.hidden = !dt; }); $('qt1').textContent = dt ? 'Win the 8 to 10★ or the 5 to 7.9★ bracket' : 'Win any other regular bracket';   // Benton, Dec 27: a Deluxe Trainer for the under 5★ champion, "for just this week"
     $('s-cap').textContent = S.cap; [].forEach.call(document.querySelectorAll('.cap'), function (x) { x.textContent = S.cap; }); $('s-close').textContent = S.close ? ' (' + when(S.close) + ')' : ''; $('q-bet').textContent = S.at ? ' (' + when(S.at) + ')' : '';
     (S.nights || []).forEach(function (t, i) { var e = $('n' + (i + 1)); if (e) e.textContent = new Date(t).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'America/New_York' }); });
     var tot = S.in.filter(function (x) { return !x.wait; }).length, k0 = 0; $('w-n').textContent = tot + ' club' + (tot === 1 ? '' : 's') + ' in'; $('w-h').textContent = S.next ? 'This weekend\'s field' : 'Who\'s in';
     // the big total: everyone signed up, a waiting list too
-    var all = S.in.length; $('tally').hidden = !all || S.off; $('ty-n').textContent = all; $('ty-t').textContent = (all === 1 ? 'club' : 'clubs') + (S.next ? ' this weekend' : ' signed up'); $('mo-t').textContent = !S.mo || moOn(S) ? 'every weekend' : 'starts ' + moDay(); $('ty-b').innerHTML = shown().map(function (b) { var k = S.in.filter(function (x) { return x.bk === b[0]; }).length; return k || !S.next ? '<i>' + b[1] + ' <strong>' + k + '</strong></i>' : ''; }).join(' ');
+    var all = S.in.length; $('tally').hidden = !all || S.off; $('ty-n').textContent = all; $('ty-t').textContent = (all === 1 ? 'club' : 'clubs') + (S.next ? ' this weekend' : ' signed up'); $('mo-p').textContent = !S.mo || moOn(S) ? '' : ', from ' + moDay(); $('tix').textContent = S.mo && moOn(S) ? 18 : 16; $('mo-t').textContent = !S.mo || moOn(S) ? 'every weekend' : 'starts ' + moDay(); $('ty-b').innerHTML = shown().map(function (b) { var k = S.in.filter(function (x) { return x.bk === b[0]; }).length; return k || !S.next ? '<i>' + b[1] + ' <strong>' + k + '</strong></i>' : ''; }).join(' ');
     $('list').innerHTML = shown().map(function (b) {
       var cap = capOf(b[0]), mo = b[0] > 4, L = S.in.filter(function (x) { return x.bk === b[0]; }), A = L.filter(function (x) { return !x.wait && !x.pi; }), P = L.filter(function (x) { return x.pi; }), w = L.filter(function (x) { return x.wait; }), n = A.length + P.length, left = cap - n, h = A.map(function (x) { return li(x, ++k0); });
       if (!n && S.next) return '';
