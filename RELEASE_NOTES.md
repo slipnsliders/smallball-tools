@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🕺 **Victory dance** (Club Kit 1.448.0): when a game you watch ends, the winners dance in their dugout, then you see how the losers took it. SmallBall's own men in the uniforms they wore, about ten seconds. Press it to skip. ⚙️ All settings → 📺 Game player → **Victory dance** turns it off, and so does 😤 Grumpy Mode.
 - 🎬 **Plays to watch** (website, live now): [smallball.club/plays](https://smallball.club/plays/) has 56 real plays with wild endings. Each link opens the game right before the big play, no login needed. It is first in the Watch menu.
 - 🏆 Website front page: the Weekend Sim Cup joins the pictures that take turns, with a countdown to the end of sign-ups and a sign-up button.
 - 🏆 **Easier Weekend Sim Cup sign-up** (website, live now; Tournament Central 4.69): find your club by name, add several at once, and all you need is an email. No SB Alerts account.
