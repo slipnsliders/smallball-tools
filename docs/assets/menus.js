@@ -19,7 +19,7 @@
     'play/': ['hill/', 'fantasy/', 'league/', 'scl/', 'tournaments/', 't/', 'tournament-kit/', 'vault/', 'playoff/', 'brawl/', 'hold-the-hill/', 'fun/', 'hit/', 'derby/', 'soccer/', 'signup/', 'simcup/', 'forum/', 'featured/', 'guides/hill.html', 'guides/tournaments.html'],
     'live/': ['sbsn', 'booth/', 'hottakes/', 'tonight/', 'broadcast-kit/', 'guides/sbsn.html'],
     'stats/': ['realstats/', 'records/', 'history/', 'challenges/', 'honor/', 'owners/', 'sky/', 'archive/'],
-    'forums/': ['clans/', 'cards/', 'rips/', 'grab/', 'lore/', 'inbox/', 'guides/clans.html', 'guides/community.html'],
+    'forums/': ['welcome/', 'clans/', 'cards/', 'rips/', 'grab/', 'lore/', 'inbox/', 'guides/clans.html', 'guides/community.html'],
     'club-kit/': ['update/', 'skins/', 'logos/', 'alerts/', 'app/', 'look/', 'guides/', 'privacy/']
   };
   // high: [address of a line in groups, a shorter title for up top (optional)]. subs: a group's name on its sub drop-down,
@@ -105,6 +105,7 @@
         ['🎓', 'Clan guide', 'Join with a code or start one', 'guides/clans.html'],
         ['📋', 'Clan feedback', 'Ideas and problems for Clan HQ', 'clans/feedback/']]],
       ['Talk', [
+        ['👋', 'Welcome Wagon', 'The newest owners: say hello, play them a game', 'welcome/'],
         ['📺', 'Community Watch-a-Long', 'Watch a game together with everyone, with chat', 'https://play.smallball.com/#/sbsn'],
         ['🗣️', 'Forums', 'Longer talk, strategy and write-ups', 'forums/'],
         ['💬', 'SmallBall.Club Discord', 'Sign-ups, the Hill, trash talk and help', 'https://discord.gg/TyuPzcR5mR'],

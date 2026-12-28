@@ -173,6 +173,7 @@ export default {
     if (url.pathname === '/cards/xlink') return cardsXlinkRoute(req, env);   // 🎄 Slip's Christmas Day Santa links
     if (url.pathname === '/cards/fix') return cardsFixRoute(req, env);   // ✏️ Collector Cards: request a change or correction to an owner card (list with the admin key)
     if (url.pathname === '/story') return storyRoute(req, env);   // 📖 Our story: a club's quote and story on its team page (Club Kit), approved by a mod in Discord
+    if (url.pathname === '/welcome') return welcomeRoute(req, env);   // 👋 Welcome Wagon: who is welcoming which new owner (smallball.club/welcome/)
     if (url.pathname === '/history') return historyRoute(req, env);   // 🧬 Team History: owners confirm, fix and add stories (review with the admin key)
     if (url.pathname === '/timeline' || url.pathname.indexOf('/timeline/') === 0) return timelineRoute(req, env, ctx, url);   // 🧵 the Unofficial Timeline: what people send in, sorted by Claude, checked by Slip and super users
     if (url.pathname === '/realstats/miss') return rsMissRoute(req, env);   // 🔎 Real Stats searches that found nothing (results with the admin key)   // 📋 Hold the Hill player feedback form (website; results with the admin key)
@@ -3524,6 +3525,54 @@ async function cardsTradeRoute(req, env) {
     return out({ ok: true });
   }
   return out({ ok: false }, 400);
+}
+
+// 👋 Welcome Wagon (Benton, Dec 28, 2026: "meaningfully reach them and charge the community to bring them in"): who is welcoming which new
+// owner, for smallball.club/welcome/. It only keeps the promise and the tick; notes are written and sent by people, inside SmallBall.
+//   GET  /welcome                                     { ok, w: { <new owner's account>: [{ k, n, at, da?, g }] } }   k, n = the greeter, g = the new owner's games that day, da = done
+//   POST /welcome { do: 'take', id, k, tok }          greeter k (a SmallBall account number) will welcome id. Two greeters each, three open at a time.
+//   POST /welcome { do: 'done' | 'drop', id, k, tok } only the browser that took it. An open one lapses after WEL_HOLD, so nobody is stuck waiting.
+//   POST /welcome { do: 'clear', id, k, key }         takes one off by hand (admin key)
+// The names come from SmallBall's own public owner pages, never from what's typed. KV clanKV key "welcome".
+const WEL_MAX = 2, WEL_OPEN = 3, WEL_HOLD = 2 * 864e5, WEL_DAYS = 45;
+async function welcomeRoute(req, env) {
+  const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({ ...LOGO_CORS, 'content-type': 'application/json' }, extra || {}) });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  const kv = clanKV(env); if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
+  const now = Date.now(), raw = await kv.get('welcome').catch(() => undefined);
+  if (raw === undefined) return out({ error: 'The list didn\'t load. Try again in a minute.' }, 503);
+  let W = {}; if (raw) { try { W = JSON.parse(raw); } catch (e) { return out({ error: 'The list didn\'t load. Try again in a minute.' }, 503); } }
+  for (const id of Object.keys(W)) { W[id] = W[id].filter((x) => x.da || now - x.at < WEL_HOLD); if (!W[id].length) delete W[id]; }
+  const pub = () => { const w = {}; for (const [id, l] of Object.entries(W)) w[id] = l.map(({ th, ...x }) => x); return w; };
+  if (req.method === 'GET') return out({ ok: true, w: pub() }, 200, { 'cache-control': 'public, max-age=20' });
+  if (req.method !== 'POST') return out({ error: 'GET or POST only.' }, 405);
+  const o = await req.json().catch(() => ({})) || {}, num = (v) => String(v || '').replace(/\D/g, '').slice(0, 9), id = num(o.id), k = num(o.k);
+  if (!id || !k) return out({ error: 'Pick who you are and who you\'re welcoming.' }, 400);
+  const list = W[id] || [], mine = list.find((x) => x.k === k), save = async () => { if (list.length) W[id] = list; else delete W[id]; await kv.put('welcome', JSON.stringify(W)); return out({ ok: true, w: pub() }); };
+  if (o.do === 'clear') {
+    if (!env.SHARED_SECRET || o.key !== env.SHARED_SECRET) { await clanLimit(env, req, 'welcomeadm', 20); return out({ error: 'Wrong admin key.' }, 403); }
+    if (mine) list.splice(list.indexOf(mine), 1); return save();
+  }
+  const tok = String(o.tok || '').slice(0, 80); if (tok.length < 16) return out({ error: 'Reload the page and try again.' }, 400);
+  const th = await storyHash(tok);
+  if (o.do === 'done' || o.do === 'drop') {
+    if (!mine) return out({ error: 'That one had lapsed. Tap "I\'ll welcome them" again.', w: pub() }, 409);
+    if (mine.th !== th) return out({ error: 'That was picked in another browser. Use that one to change it.' }, 403);
+    if (o.do === 'drop') list.splice(list.indexOf(mine), 1); else if (!mine.da) mine.da = now;
+    return save();
+  }
+  if (o.do !== 'take') return out({ error: 'Unknown action.' }, 400);
+  if (id === k) return out({ error: 'That\'s you! Pick somebody else to welcome.' }, 400);
+  if (mine) return mine.th === th ? out({ ok: true, w: pub() }) : out({ error: 'You already picked them in another browser.' }, 409);
+  if (list.length >= WEL_MAX) return out({ error: 'Two people already have this one. Pick somebody else.', w: pub() }, 409);
+  if (Object.values(W).flat().filter((x) => x.k === k && !x.da).length >= WEL_OPEN) return out({ error: 'You have three to finish first.' }, 409);
+  if (!(await clanLimit(env, req, 'welcome', 15))) return out({ error: 'That\'s a lot of welcoming for one hour. Come back in a bit!' }, 429);
+  const own = async (a) => { const r = await fetch('https://play.smallball.com/owners/' + a, { headers: { accept: 'application/json', 'user-agent': 'SmallBall-Tools welcome' }, signal: AbortSignal.timeout(12000) }); if (r.status === 404) return null; if (!r.ok) throw 0; return r.json(); };
+  let me, them; try { [me, them] = await Promise.all([own(k), own(id)]); } catch (e) { return out({ error: 'SmallBall didn\'t answer. Try again in a minute.' }, 502); }
+  if (!me || !me.account_id) return out({ error: 'No SmallBall owner has that number.' }, 404);
+  if (!them || !them.account_id || now - Date.parse(them.since) > WEL_DAYS * 864e5) return out({ error: 'They aren\'t on the new owners list any more.' }, 404);
+  list.push({ k, n: histName(me.nick), at: now, g: (them.stats && them.stats.games) || 0, th });
+  return save();
 }
 
 // 🔎 Real Stats searches that found nothing (Slip, Dec 16: "If someone searches for something on real stats and it doesn't

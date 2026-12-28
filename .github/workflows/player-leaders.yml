@@ -89,6 +89,10 @@ jobs:
         with:
           path: .owners-work.json
           key: owners-work-${{ github.run_id }}
+      # 👋 Newest owners for the Welcome Wagon page (docs/welcome/new.json). SmallBall's public owner pages, no log-in.
+      - name: New owners
+        continue-on-error: true
+        run: node scripts/new-owners.mjs
       # 🌤 Diamond in the Sky: checks the men Club Kit owners sent up and adds them to docs/sky/ (scripts/sky.mjs).
       - name: Diamond in the Sky
         continue-on-error: true
@@ -133,7 +137,7 @@ jobs:
         run: node scripts/history.mjs --lookup 20
       - name: Commit the leaderboard
         run: |
-          git add docs/history/base.json docs/history/handoffs.json docs/history/clubs.json docs/players/ docs/owners/owners.json docs/owners/kit-seen.json docs/owners/pl-starts.json docs/sky/sky.json docs/sky/anim/ docs/cards/ docs/realstats/*/classics.json docs/realstats/rewatch.json docs/realstats/upsets.json docs/realstats/watch.json 2>/dev/null || true
+          git add docs/history/base.json docs/history/handoffs.json docs/history/clubs.json docs/players/ docs/owners/owners.json docs/owners/kit-seen.json docs/owners/pl-starts.json docs/welcome/new.json docs/sky/sky.json docs/sky/anim/ docs/cards/ docs/realstats/*/classics.json docs/realstats/rewatch.json docs/realstats/upsets.json docs/realstats/watch.json 2>/dev/null || true
           if git diff --cached --quiet; then echo "No change."; exit 0; fi
           git config user.name "SmallBall Tools robot"; git config user.email "robot@users.noreply.github.com"
           git commit -q -m "Player leaders update"
