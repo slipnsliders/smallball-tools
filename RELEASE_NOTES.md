@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.434.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.434.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.434.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.434.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.435.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.435.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.435.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.435.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.67 |
@@ -17,6 +17,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 - 🃏 **A free card pack every day** (website, live now): 6 cards on [the Rip page](https://smallball.club/rips/?rip), 4 of your own men from different teams and 2 surprises. A new one opens at midnight Eastern.
 - 📒 **Your card binder has no limit any more**, and it's sorted: your teams first, one stack for each player that flips through his cards, hits up front. Search it, or sort by newest or best.
+
+## December 27, 2026 (Club Kit 1.435.0: the fuller User Leagues page)
+- 🟢 **User Leagues page:** a full snapshot of every league run by players: Hold the Hill, the Farm Hill, SBMLB, the College League, the CFB Playoff and leagues other groups list. One table shows what's on now, who's on top and how many clubs are in. Below it each league has its leaders, its next games and your clubs, with buttons to its Club Kit page and its website. It's under Leagues.
 
 ## December 27, 2026 (Club Kit 1.434.0: games started in the ProLeague)
 - ▶ **Games started, for every ProLeague team and league** (Club Kit 1.434.0): the visiting club starts every ProLeague game, and most clubs have 10 of their own to start. The ProLeague tables now show each club's share started, each league's total, and how many clubs haven't started one yet. It replaces the earlier guess at inactive clubs.
