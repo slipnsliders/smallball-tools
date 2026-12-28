@@ -433,7 +433,7 @@ async function entriesRoute(req, env) {
 //   POST { key, do: 'all' | 'set' | 'drop' }    admin key: everything; { at, close, open, cap, nights, n }; { club }
 //   POST { key, do: 'result', n, places }       the first four clubs, once the champion has aired (again = a correction). The Hill pays bets from it.
 //   POST { key, do: 'cancel', off }             the night is off: every bet goes back (off: false takes it back)
-//   GET  /simcup/draw                           the random number every game is made from; null until a minute after bets close
+//   GET  /simcup/draw?night=1                   the random number that night's games are made from; null until a minute after that night starts
 // Bets (Club Bucks, HoldTheHill.gs sim* block) close at `at`. From then on the date, the field and the size are frozen: `n` + 1 starts the next cup.
 // KV: one key per club (simcup:e:<club>), so two sign-ups at once can't erase each other; simcup:cfg = the settings.
 const SIMCUP = 'simcup:e:';
@@ -445,7 +445,7 @@ async function simCupClub(id) {   // the club's name off its newest public game 
     return String((String(g.away_team_id) === id ? g.away_name : g.home_name) || 'Club ' + id).replace(/[<>\u0000-\u001f]/g, '').slice(0, 60);
   } catch (e) { return ''; }
 }
-const SIMDRAW_WAIT = 60000, SIMDRAW_LATE = 5 * 60000;
+const SIMDRAW_WAIT = 60000, simDrawKey = (n, night) => 'simcup:draw:' + n + (night > 1 ? ':' + night : '');
 // The random number comes from drand's public beacon (quicknet: a new one every 3 seconds, made by a group of organizations together), the
 // first one published a minute after bets close. Nobody can know it before that, us included, and anyone can look it up afterwards.
 const DRAND = '52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971', DRAND_T0 = 1692803367, DRAND_HOSTS = ['https://api.drand.sh', 'https://drand.cloudflare.com', 'https://api2.drand.sh'];
@@ -457,6 +457,7 @@ async function drandAt(ms) {   // the first round published at or after this mom
   } catch (e) { }
   return null;
 }
+const simNights = (c) => (c.at ? Array.from({ length: c.nights || 1 }, (_, i) => c.at + i * 864e5) : []);   // when each night starts
 const simCupCfg = async (kv) => Object.assign({ ...SIMCUP_NIGHT, open: true, cap: 64, n: 1, off: false }, JSON.parse((await kv.get('simcup:cfg')) || '{}'));
 async function simCupDraw(url, req, env) {
   const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...LOGO_CORS, 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -464,11 +465,14 @@ async function simCupDraw(url, req, env) {
   if (req.method !== 'GET') return out({ error: 'GET only.' }, 405);
   const kv = clanKV(env); if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
   if (url.searchParams.get('check')) { const d = await drandAt(Date.now() - 60000); return out(d ? { ok: true, check: d.round } : { ok: false, error: 'The random number service didn\'t answer.' }); }   // is the service up? Never the show's number
-  const c = await simCupCfg(kv), now = Date.now(), base = { ok: true, n: c.n, draw: null, opens: c.at ? c.at + SIMDRAW_WAIT : 0, now };
-  const was = JSON.parse((await kv.get('simcup:draw:' + c.n)) || 'null'); if (was) return out(Object.assign(base, was));
-  if (!c.at || c.off || now < base.opens) return out(base);
+  // ?night=1|2|3: each night has its own number, so nobody can work out a later night early. ?n= is the cup (an old one keeps its numbers).
+  const c = await simCupCfg(kv), now = Date.now(), q = (k, d) => (url.searchParams.has(k) ? Number(url.searchParams.get(k)) : d), n = q('n', c.n), night = q('night', 1), N = simNights(c);
+  if (!(n >= 1 && n <= c.n && Number.isInteger(n)) || !(night >= 1 && night <= (n < c.n ? 3 : Math.max(1, N.length)) && Number.isInteger(night))) return out({ error: 'No such night.' }, 404);
+  const at = n === c.n ? N[night - 1] || 0 : 0, key = simDrawKey(n, night), base = { ok: true, n, night, draw: null, opens: at ? at + SIMDRAW_WAIT : 0, now };
+  const was = JSON.parse((await kv.get(key)) || 'null'); if (was) return out(Object.assign(base, was));
+  if (!at || c.off || now < base.opens) return out(base);
   const d = await drandAt(base.opens); if (!d) return out(Object.assign(base, { wait: 'The random number service didn\'t answer. Try again in a few seconds.' }));
-  const row = { draw: d.draw, round: d.round, t: base.opens }; await kv.put('simcup:draw:' + c.n, JSON.stringify(row)).catch(() => {});   // asked twice at once = the same number twice
+  const row = { draw: d.draw, round: d.round, t: base.opens }; await kv.put(key, JSON.stringify(row)).catch(() => {});   // asked twice at once = the same number twice
   return out(Object.assign(base, row));
 }
 async function simCupRoute(req, env) {
@@ -481,7 +485,7 @@ async function simCupRoute(req, env) {
     const L = []; let cursor; do { const p = await kv.list({ prefix: SIMCUP, cursor }); p.keys.forEach((k) => L.push(Object.assign({ id: k.name.slice(SIMCUP.length) }, k.metadata))); cursor = p.list_complete ? '' : p.cursor; } while (cursor);
     return L;
   };
-  const pub = (L) => ({ ok: true, n: cfg.n, now: Date.now(), off: cfg.off, at: cfg.at, nights: cfg.at ? Array.from({ length: cfg.nights }, (_, i) => cfg.at + i * 864e5) : [], close: cfg.close, open: isOpen(), cap: cfg.cap, in: L.slice().sort((a, b) => a.at - b.at).map((x) => ({ id: x.id, n: x.n, at: x.at })) });
+  const pub = (L) => ({ ok: true, n: cfg.n, now: Date.now(), off: cfg.off, at: cfg.at, nights: simNights(cfg), close: cfg.close, open: isOpen(), cap: cfg.cap, in: L.slice().sort((a, b) => a.at - b.at).map((x) => ({ id: x.id, n: x.n, at: x.at })) });
   if (req.method === 'GET') return out(Object.assign(pub(await list()), { res: await res() }), 200, { 'cache-control': 'public, max-age=20' });
   if (req.method !== 'POST') return out({ error: 'GET or POST only.' }, 405);
   const o = (await req.json().catch(() => null)) || {}, club = String(o.club || '').replace(/\D/g, '').slice(0, 9);
@@ -501,7 +505,7 @@ async function simCupRoute(req, env) {
     else if (o.do === 'cancel') { cfg.off = o.off !== false; await kv.put('simcup:cfg', JSON.stringify(cfg)); }
     else if (o.do === 'result') {
       if (Number(o.n) !== cfg.n) return out({ error: 'That isn\'t this cup (it\'s number ' + cfg.n + ').' }, 409);
-      if (!started() || Date.now() < cfg.at + SIMDRAW_WAIT || !(await kv.get('simcup:draw:' + cfg.n))) return out({ error: 'The games haven\'t been drawn yet.' }, 409);
+      if (!started() || !(await kv.get(simDrawKey(cfg.n, Math.max(1, simNights(cfg).length))))) return out({ error: 'The games haven\'t been drawn yet.' }, 409);
       const F = pub(await list()).in.slice(0, cfg.cap).map((x) => x.id), P = (Array.isArray(o.places) ? o.places : []).map(String), need = Math.min(4, F.length);
       if (!need || P.length !== need || new Set(P).size !== need || P.some((x) => !F.includes(x))) return out({ error: 'Send the first ' + need + ' clubs in order, each one from this field.' }, 400);
       const was = await res(); await kv.put('simcup:res:' + cfg.n, JSON.stringify({ places: P, t: was ? was.t : Date.now() }));
