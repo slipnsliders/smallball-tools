@@ -15,7 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- 🧢 **Coaches mode** (website, an idea we're trying): at [smallball.club/coach](https://smallball.club/coach/) you call the ninth inning for your own club against an even one, or any club you pick. Choose the pitch, the spot and your fielders, or the kind of hit and where it goes. You see the odds, then the dice decide.
+- 🧢 **Coaches mode** (website, an idea we're trying): at [smallball.club/coach](https://smallball.club/coach/) you call the ninth inning for your own club against an even one, or any club you pick. Choose the pitch, the spot and your fielders, or the kind of hit and where it goes. You see the odds, then the dice decide. Find a club by name or ID number. It is one of the pictures that take turns on the website's front page.
 - 🔄 **Mo Mode brackets in the Weekend Sim Cup** (website, live now; first games January 8; Hold the Hill 4.91): 12 innings, a new pitcher every inning, all 12 men play. One bracket for 7.9★ and under, one Elite for 8★ and up. Sign up at [smallball.club/simcup](https://smallball.club/simcup/#mo).
 - 🧢 **Coaching staff preview** (website, just an idea): [smallball.club/simcup/coaches](https://smallball.club/simcup/coaches/) explains five coaches you could train for the Sim Cup, with a baseball quiz you can play.
 - 👋 **Haven't seen lately** (website, live now): the [Welcome Wagon](https://smallball.club/welcome/#lately) also lists owners who played a lot and haven't started a game in 4 to 14 days. Pick one and a friendly note is started for you. If they play again, it shows who said hey.
