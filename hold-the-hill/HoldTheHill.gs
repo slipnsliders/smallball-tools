@@ -7592,7 +7592,7 @@ function sclStars_(id, O) {   // a club's stars in tenths: the 20-minute list, t
 function sclLines_(fresh) {
   const C = cfg_(), end = seasonEnd_(C); if (lc_(C.SCL_BETS) === 'false' || !end || C.STATE_SEASON_CLOSED) return [];
   const ch = CacheService.getScriptCache(); if (!fresh) { const c = ch.get('SCL_LINES'); if (c) try { return JSON.parse(c); } catch (e) { } }
-  const G = sclFeed_(); if (!G) return null;
+  const G = sclFeed_(); if (!G) { try { ch.put('SCL_LINES', '[]', 120); } catch (e) { } return null; }   // SCL is down: lines come off for 2 minutes instead of every board rebuild waiting on it
   const now = now_().getTime(), open = G.filter(function (g) { return sclOpen_(g, now, end.getTime()); }), out = [];
   if (open.length) {
     const O = {}, D = tourGet_(C, 'owners/owners.json'); ((D && D.owners) || []).forEach(function (w) { (w.teams || []).forEach(function (t) { O[String(t.id)] = { st: Number(t.st) || 0, n: norm_(w.n) }; }); });

@@ -49,7 +49,7 @@ const no = (fn, re) => assert.throws(fn, (e) => re.test(String(e && e.message ||
   w.play("g/0"); assert.ok(w.lines().includes(l), "the saved list still has it"); no(() => w.bet(l), /closed/); assert.equal(w.bets.length, 1);
   const l2 = w.lab(/Northwestern @ Cincinnati · Cinc/); w.stars = { 947: { stars: 85 } }; no(() => w.bet(l2), /odds moved/);
   no(() => w.bet(w.lab(/Northwestern @ Cincinnati · North/), 100, "slip@x"), /never against yourself/); const me = w.lab(/Northwestern @ Cincinnati · Cinc/), o = Number(/−(\d+)\)$/.exec(me)[1]); assert.ok(w.bet(me, 100, "slip@x").Odds < -o, "extra juice on yourself");
-  w.down = true; no(() => w.bet(w.lab(/Miami \(FL\) @ South Carolina #1 · South/)), /can't be read/); no(() => w.bet("🎓 SCL · Nobody @ Nowhere · Nobody wins (−110)"), /can't be read/);
+  w.down = true; no(() => w.bet(w.lab(/Miami \(FL\) @ South Carolina #1 · South/)), /can't be read/); assert.equal(w.lines().length, 0, "lines off while SCL is down"); w.now += 3 * MIN; no(() => w.bet("🎓 SCL · Nobody @ Nowhere · Nobody wins (−110)"), /can't be read/);
   w.down = false; const f = w.bet(w.lab(/Carolina #1 · South/), 0); assert.match(f.BetID, /^FB-/); no(() => w.bet(w.lab(/Carolina #2 · South/), 0), /free bet/);
 }
 { // a played game pays, only once it has aired; a correction settles it again both ways
