@@ -6,8 +6,9 @@ a{color:var(--gold)}
 section{margin-top:44px}
 h2{margin:0 0 14px;font-size:26px}
 [hidden]{display:none!important}
-.ww-top{padding:36px 0 0;max-width:640px}
-.ww-top h1{margin:0;font-size:clamp(38px,8vw,64px);line-height:1.02}
+.ww-top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px 32px;align-items:center;padding:32px 0 0}
+.ww-top img{display:block;width:100%;height:auto;border-radius:14px}
+.ww-top h1{margin:0;font-size:clamp(38px,5vw,56px);line-height:1.02}
 .ww-top p{margin:12px 0 0;font-size:19px}
 .ww-goal{margin-top:20px}
 .ww-goal p{margin:8px 0 0;font-size:17px;color:var(--muted)}
@@ -61,4 +62,9 @@ dialog .one-alt{color:var(--navy)}
 .ww-sug small{display:block;font-weight:400;font-size:15px;color:var(--soft)}
 .ww-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .ww-err{color:#a80d25;font-weight:600;margin:10px 0 0}
+@media (max-width:900px){.ww-top{grid-template-columns:1fr}}
+/* phones: the tall picture, with the title and the first line in its sky */
+@media (max-width:480px){.ww-top{display:block;position:relative;padding-top:16px}.ww-top img{aspect-ratio:756/1010;object-fit:cover;object-position:top}
+.ww-top h1,.ww-top #lead{position:absolute;left:16px;right:16px;margin:0;color:var(--navy);text-align:center}.ww-top h1{top:32px;font-size:clamp(26px,8.8vw,52px)}.ww-top #lead{top:calc(40px + 11vw);font-size:clamp(16px,4.6vw,24px);line-height:1.35;font-weight:600}
+.ww-top .ww-btn{width:100%}}
 :is(button,a,input,textarea):focus-visible{outline:3px solid var(--gold);outline-offset:2px}
