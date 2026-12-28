@@ -98,7 +98,7 @@ if (shot) await p.screenshot({ path: shot.replace(/\.png$/, "-search.png"), clip
 await p.keyboard.press("Enter"); await p.waitForTimeout(1200); ok(/#\/team\/555$/.test(p.url()), "Enter on one match opens that club", p.url());
 ok(await p.evaluate(() => { const x = document.getElementById("sbx-explorer"); return !x || getComputedStyle(x).display === "none"; }), "the separate Explorer link is gone from the top menu on a computer");
 d = await drop("games"); ok(d && d.nd.includes("gsec:pro") && d.nd.includes("gsec:tour") && d.nd.includes("gsec:big"), "Games menu has BigLeague, ProLeague, Tournaments", d);
-d = await drop("season"); ok(d && d.nd.includes("ssec:lc") && d.nd.includes("ssec:pro") && /Star Lists/.test(d.txt), "Season menu has Season Overview, ProLeague rankings, Star Lists", d);
+d = await drop("season"); ok(d && d.nd.length <= 6 && d.nd[0] === "lgo:season" && d.nd.includes("lgo:y05/big") && d.nd.includes("lgo:y05/prolist") && d.nd.includes("lgo:y05/userleagues"), "Leagues menu: six links at most", d);
 d = await drop("training"); ok(d && d.nd.includes("plan") && d.nd.includes("log") && d.nd.filter((x) => /^train:/.test(x)).length === 3 && d.nd.includes("lineup"), "Training menu has ClipBoard, Training Log, Train › clubs, Lineup Builder", d);
 await p.hover('#sbx-tmenu .tq-sub > a'); await p.waitForTimeout(400);
 ok(await p.evaluate(() => getComputedStyle(document.querySelector("#sbx-tmenu .tq-fly")).display === "block"), "Train › opens the clubs flyout");
@@ -115,8 +115,8 @@ d = await drop("my"); ok(d && d.nd.join() === "my:clubs,my:due,pm,my:kit", "My S
 ok(await p.evaluate(() => !document.querySelector('#nav a[href="#/shop"][data-sbx-drop]')), "Shop stays a plain link");
 ok(await p.evaluate(() => { const x = document.getElementById("sbx-forums"); return !x || getComputedStyle(x).display === "none"; }), "the separate Forums link is gone from the top menu on a computer");
 d = await drop("training"); ok(d && await p.evaluate(() => [...document.querySelectorAll("#sbx-tmenu span")].every((x) => getComputedStyle(x).borderTopWidth === "0px" && getComputedStyle(x).backgroundColor !== "rgb(255, 255, 255)")), "SmallBall's own page styles don't leak into the menu");
-await drop("season"); await p.click('#sbx-tmenu [data-nd="ssec:pro"]'); await p.waitForTimeout(1200);
-ok(/#\/season$/.test(p.url()), "a Season menu line opens the Season page", p.url());
+await drop("season"); await p.click('#sbx-tmenu [data-nd="lgo:y05/prolist"]'); await p.waitForTimeout(1200);
+ok(/#\/y05\/prolist$/.test(p.url()), "a Leagues menu line opens its list", p.url());
 await drop("games"); await p.click('#sbx-tmenu [data-nd="gsec:tour"]'); await p.waitForTimeout(1200);
 ok(/#\/games$/.test(p.url()), "a Games menu line opens the Games page", p.url());
 // 🛡 style guard: SmallBall's own .nm/.note/.chip look must not reach the kit's own boxes

@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.439.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.439.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.439.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.439.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.440.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.440.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.440.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.440.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.67 |
@@ -15,6 +15,12 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 27, 2026 (Club Kit 1.440.0: Leagues takes over from Season)
+- 🏆 **Leagues takes over from Season, everywhere** (Club Kit 1.440.0): the menu, the settings and SmallBall's own links all say Leagues, and the page opens in the 2005 look on computers, phones and iPads. **✨ Modern look** at the top keeps the same layout with a cleaner style, and the kit remembers your pick.
+- 📊 **Stats** on the Leagues page: player leaders, today's leaders, no-hitters and perfect games, SBPR and Honor, and past seasons.
+- 🧭 **A short Leagues menu:** all leagues, BigLeague, ProLeague, Pro League HQ, User Leagues and Challenges.
+- 🧹 The old Season page, its tabs and the December trial version are gone.
 
 ## December 27, 2026 (Club Kit 1.439.1: today's Farm Hill rules)
 - 🌱 **Farm Hill charges** (Club Kit 1.439.1): the Hill page, Hill cards and the ⚔️ Charge bar on club pages now follow today's Farm rules. You see only the clubs you can reach, how many runs you have to win by, ⏳ the 12-hour rematch wait, and when the Farm Dog is open. A Farm charge shows your 🌱 Farm bag at Farm prices.
