@@ -18,11 +18,13 @@
   }
   var day = function (d) { return new Date(d + 'T12:00:00').toLocaleDateString(undefined, { month: 'long', day: 'numeric' }); };
   var ago = function (d) { var n = Math.floor((Date.now() - Date.parse(d + 'T00:00:00Z')) / 864e5); return n < 1 ? 'today' : n === 1 ? 'yesterday' : n + ' days ago'; };
+  var when = function (t) { var a = new Date(t), b = new Date(); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); var n = Math.round((b - a) / 864e5); return n < 1 ? 'today' : n === 1 ? 'yesterday' : n < 7 ? n + ' days ago' : new Date(t).toLocaleDateString(undefined, { month: 'long', day: 'numeric' }); };
   var man = function (a) { return a && /^[\w-]+$/.test(a[0]) ? '<img class="man" src="' + SB + '/sprite/' + a[0] + '.png?hat=' + (+a[1] || 0) + '&amp;uni=' + (+a[2] || 0) + '&amp;skin=' + (+a[3] || 0) + '&amp;z=2" width="72" height="72" alt="" loading="lazy">' : ''; };
   var on = function (id) { return (W[id] || []).filter(function (x) { return x.da || Date.now() - x.at < HOLD; }); };
   var my = function (id) { return me && on(id).find(function (x) { return x.k === me.k; }); };
   var who = function (l) { return l.map(function (x) { return x.n; }).join(' and '); };
-  var TABS = [['need', 'Need a hello', function (o) { return on(o.k).length < 1; }], ['zero', 'No games yet', function (o) { return !o.g; }], ['all', 'Everyone', function () { return true; }]];
+  var hi = function (o) { return on(o.k).some(function (x) { return x.da; }); };   // somebody has said hello
+  var TABS = [['need', 'Need a hello', function (o) { return !o.f && !o.old && on(o.k).length < 1; }], ['back', 'Welcome back', function (o) { return o.old && !hi(o); }], ['zero', 'No games yet', function (o) { return !o.g && !o.old && !hi(o); }], ['all', 'Everyone', function () { return true; }]];
 
   function card(o) {
     var l = on(o.k), m = my(o.k), done = l.filter(function (x) { return x.da; }), open = l.filter(function (x) { return !x.da; }), balls = '', i;
@@ -41,6 +43,11 @@
     $('goal').hidden = false; $('gbar').style.width = Math.round(100 * up / O.length) + '%';
     $('gtxt').textContent = up + ' of them have played ' + D.goal + ' games. Let\'s get everybody there.';
     $('tabs').innerHTML = TABS.map(function (t) { return '<button type="button" data-tab="' + t[0] + '" aria-pressed="' + (tab === t[0]) + '">' + t[1] + ' (' + O.filter(t[2]).length + ')</button>'; }).join('');
+    var F = O.filter(function (o) { return o.f && !hi(o) && !my(o.k); });
+    $('feat').hidden = !F.length; $('featL').innerHTML = F.map(card).join('');
+    var H = []; O.forEach(function (o) { on(o.k).forEach(function (x) { if (x.da) H.push({ o: o, x: x }); }); });
+    H.sort(function (a, b) { return b.x.da - a.x.da; });
+    $('done').hidden = false; $('doneL').innerHTML = H.slice(0, 12).map(function (h) { return '<li><div><strong>' + esc(h.o.n) + '</strong> of ' + '<a href="' + SB + '/#/team/' + h.o.c + '" target="_blank" rel="noopener">' + esc(h.o.cn) + '</a></div><span>Welcomed by ' + esc(h.x.n) + ' ' + when(h.x.da) + '</span></li>'; }).join('') || '<li><span>Nobody yet. Say the first hello and you\'ll both be up here.</span></li>';
     var L = O.filter(TABS.find(function (t) { return t[0] === tab; })[2]);
     $('list').innerHTML = L.slice(0, shown).map(card).join('') || '<p class="ww-empty">' + (tab === 'need' ? 'Everybody new has had a hello. Nice work!' : 'Nobody here right now.') + '</p>';
     $('more').hidden = L.length <= shown;
@@ -111,7 +118,7 @@
   $('next').onclick = function () {
     if (!D) return; var L = D.owners.filter(function (o) { return !on(o.k).length && (!me || String(o.k) !== me.k); });
     if (!L.length) return oops('Everybody new has had a hello. Check back tomorrow!');
-    take(L.find(function (o) { return o.g < D.goal; }) || L[0]);   // the newest one still finding their feet
+    take(L.find(function (o) { return o.f; }) || L.find(function (o) { return o.g && o.g < D.goal && !o.old; }) || L[0]);   // new and playing first, then the newest one still finding their feet
   };
 
   // ---------- anyone newer than the saved list (SmallBall's public owner pages, a few numbers at most)

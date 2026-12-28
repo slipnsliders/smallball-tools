@@ -7,7 +7,7 @@
      The list: new.json, kept by scripts/new-owners.mjs (Player leaders robot); the page also looks a few account numbers past its end for
      anyone newer. Who is welcoming whom: the bot's /welcome. Notes are written and sent by people, in SmallBall's own Note Cards: nothing here
      sends anything. To take somebody off the list, add their account number to HIDE in the script. Test: node tools/welcome-test.mjs -->
-<link rel="stylesheet" href="welcome.css?v=2">
+<link rel="stylesheet" href="welcome.css?v=3">
 <link rel="stylesheet" href="../assets/one-style.css?v=1">
 <script src="../assets/sitebar.js?v=20261228l" defer></script>
 </head><body>
@@ -19,8 +19,10 @@
     <button type="button" class="one-main ww-btn" id="next">Give me somebody to welcome</button>
   </header>
   <section id="mine" hidden><h2>Yours to welcome</h2><div class="ww-grid" id="mineL"></div></section>
+  <section id="feat" hidden><h2>New and playing</h2><p class="ww-sub">Joined in the last three weeks and played this week. Say hello to these owners first.</p><div class="ww-grid" id="featL"></div></section>
+  <section id="done" hidden><h2>Recently welcomed</h2><ul class="ww-done" id="doneL"></ul></section>
   <section>
-    <h2>Newest owners</h2>
+    <h2>More new owners</h2>
     <div class="ww-tabs" id="tabs" role="group" aria-label="Which owners"></div>
     <div class="ww-grid" id="list" aria-live="polite"><p class="ww-empty">Loading the list…</p></div>
     <button type="button" class="one-alt ww-btn" id="more" hidden>Show more</button>
@@ -31,5 +33,5 @@
     <p class="ww-small">On this list and don't want to be? <a href="../feedback/">Tell us</a> and you're off it.</p></section>
 </main>
 <dialog id="dlg" aria-labelledby="dh"><div id="dc"></div></dialog>
-<script src="welcome.js?v=4"></script>
+<script src="welcome.js?v=5"></script>
 </body></html>
