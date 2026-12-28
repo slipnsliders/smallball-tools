@@ -6,6 +6,8 @@
 //  • Owner names follow Slip's rule (shown() in history.mjs): a real first + last name is saved as the first name only.
 //  • Left out: accounts with no club, SmallBall's own test accounts, and the numbers in HIDE (tests and second accounts,
 //    or an owner who asked not to be listed; add a number there and it's gone on the next run).
+//  • "New and playing" (f: 1, Benton, Dec 28: "feature new owners that are very likely to be truly new and playing games"):
+//    featured() below. The file only ever says who is featured, never why somebody isn't.
 //  • The file is saved only when something besides the time changed (a save restarts the website's build).
 //
 //   node scripts/new-owners.mjs [--base https://play.smallball.com] [--out docs/welcome/new.json] [--pause 250]
@@ -16,6 +18,7 @@ import { shown } from "./history.mjs";
 
 export const DAYS = 30, GOAL = 5, FIRST = 717041;   // FIRST = the first account made in the relaunch's opening week (Nov 23, 2026)
 export const HIDE = new Set([717089, 717099, 717076, 717105, 717114, 717129, 717148, 717149, 717150, 717151, 717152, 717153, 717154, 717158]);
+export const LATER = new Set([717174, 717198]);   // listed, but not in the featured group
 const DAY = 864e5, RELAUNCH = "2026-11-01";
 
 // One owner page -> one line for the page (null = not listed)
@@ -30,6 +33,30 @@ export function line(d, old, now) {
   if (clubs.some((c) => String(c.founded_on || RELAUNCH) < RELAUNCH)) o.old = 1;   // holds a club from the old days: more of a welcome back
   const lp = old && old.g < g ? now : old && old.lp; if (lp) o.lp = lp;            // when we first saw the last new game
   return o;
+}
+
+// Is this owner shown under "New and playing"? c = { now, own: owners.json rows by account, names: old owner names -> how many
+// old accounts had it, got: accounts that were handed a club by another owner, meet: share of games against one single owner }
+const norm = (s) => String(s || "").normalize("NFKC").toLowerCase().replace(/[\s_.\-]+/g, "").trim();   // the same as normNick in owners.mjs
+export function featured(o, c) {
+  const w = c.own.get(String(o.k)), same = c.names[norm(o.n)] || 0, m = c.meet.get(String(o.k));
+  return !!w && !o.old && !LATER.has(o.k) && Date.parse(o.d) >= c.now - 21 * DAY &&   // joined in the last three weeks, no club from the old days
+    o.g >= 3 && (w.sg || 0) >= 2 && (w.la || 0) * 1000 >= c.now - 7 * DAY &&           // playing: started two games or more, one of them this week
+    w.bk !== 2 && !(same >= 1 && same <= 5) &&                                       // not a rare name the old game already had (David or Jesse says nothing)
+    !c.got.has(String(o.k)) && !(m && m.n >= 8 && m.top / m.n >= 0.5);
+}
+export function facts(now) {
+  const read = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch (_) { return d; } };
+  const own = new Map(((read("docs/owners/owners.json", {}).owners) || []).map((x) => [String(x.k), x])), of = new Map(), names = {}, meet = new Map();
+  for (const x of own.values()) for (const t of x.teams || []) of.set(+t.id, String(x.k));
+  for (const [n, e] of Object.entries(read(".owners-old.json", {}).nicks || {})) names[n] = e[0];
+  const got = new Set((read("docs/history/handoffs.json", {}).log || []).map((h) => String(h.to))), R = "docs/realstats", met = {}, from = new Date(now - 22 * DAY).toISOString().slice(0, 10);
+  for (const s of fs.existsSync(R) ? fs.readdirSync(R).filter((x) => /^\d+$/.test(x)) : []) for (const f of fs.existsSync(`${R}/${s}/days`) ? fs.readdirSync(`${R}/${s}/days`) : []) {
+    if (f.slice(0, 10) < from) continue;
+    for (const g of read(`${R}/${s}/days/${f}`, {}).games || []) { const a = of.get(+g.a.t), h = of.get(+g.h.t); if (a !== h) for (const [x, y] of [[a, h], [h, a]]) if (x > "717") { const e = met[x] = met[x] || {}; e[y || "?" + (x === a ? g.h.t : g.a.t)] = (e[y || "?" + (x === a ? g.h.t : g.a.t)] || 0) + 1; } }
+  }
+  for (const [k, e] of Object.entries(met)) { const v = Object.values(e); meet.set(k, { n: v.reduce((a, b) => a + b, 0), top: Math.max(...v) }); }
+  return { now, own, names, got, meet };
 }
 
 async function main() {
@@ -49,7 +76,7 @@ async function main() {
   };
   for (let id = (P && P.from) || FIRST; miss < 10; id++) {
     const was = old.get(id);
-    if (!full && was && was.g >= GOAL && was.a && was.d >= cutoff) { out.push(was); from = from || id; last = Math.max(last, id); continue; }
+    if (!full && was && was.g >= GOAL && was.a && was.d >= cutoff) { out.push({ ...was }); from = from || id; last = Math.max(last, id); continue; }
     const d = await get(id); await new Promise((r) => setTimeout(r, PAUSE));
     if (!d || !d.account_id) { if (id > last) miss++; continue; }
     miss = 0; last = Math.max(last, id);
@@ -58,11 +85,12 @@ async function main() {
     const o = line(d, was, sec); if (o) out.push(o);
   }
   if (!out.length) throw new Error("no owners found");
+  const C = facts(now); for (const o of out) if (featured(o, C)) o.f = 1; else delete o.f;
   const N = { v: 1, days: DAYS, goal: GOAL, from, last, full: full ? sec : P.full, hide: [...HIDE].filter((x) => x >= from), owners: out.sort((a, b) => b.k - a.k) };
   const same = (x) => JSON.stringify([x.owners, x.last, x.hide]);
   if (P && same(P) === same(N)) { console.log("New owners: no change (" + out.length + ")"); return; }
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, JSON.stringify(Object.assign({ at: new Date(now).toISOString() }, N)) + "\n");
-  console.log(`New owners: ${out.length} in ${DAYS} days, ${out.filter((o) => o.g >= GOAL).length} with ${GOAL}+ games, newest account ${last}`);
+  console.log(`New owners: ${out.length} in ${DAYS} days, ${out.filter((o) => o.g >= GOAL).length} with ${GOAL}+ games, newest account ${last}, new and playing: ${out.filter((o) => o.f).map((o) => o.n).join(", ")}`);
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === url.fileURLToPath(import.meta.url)) main().catch((e) => { console.error("new-owners: " + e.message); process.exit(1); });
