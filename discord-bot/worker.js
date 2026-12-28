@@ -3566,6 +3566,8 @@ async function cardsTradeRoute(req, env) {
 //   POST /welcome { do: 'take', id, k, tok }          greeter k (a SmallBall account number) will welcome id. Two greeters each, three open at a time.
 //   POST /welcome { do: 'done' | 'drop', id, k, tok } only the browser that took it. An open one lapses after WEL_HOLD, so nobody is stuck waiting.
 //   POST /welcome { do: 'clear', id, k, key }         takes one off by hand (admin key)
+// With lately: 1 it's the "Haven't seen lately" list instead (docs/welcome/lately.json, owners who stopped playing): kept under 'm' + account,
+// apart from the hellos new owners got, and a hey there is forgotten after 30 days, so somebody who drifts off again can get another.
 // The names come from SmallBall's own public owner pages, never from what's typed. KV clanKV key "welcome".
 const WEL_MAX = 2, WEL_OPEN = 3, WEL_HOLD = 2 * 864e5, WEL_DAYS = 45;
 async function welcomeRoute(req, env) {
@@ -3575,11 +3577,11 @@ async function welcomeRoute(req, env) {
   const now = Date.now(), raw = await kv.get('welcome').catch(() => undefined);
   if (raw === undefined) return out({ error: 'The list didn\'t load. Try again in a minute.' }, 503);
   let W = {}; if (raw) { try { W = JSON.parse(raw); } catch (e) { return out({ error: 'The list didn\'t load. Try again in a minute.' }, 503); } }
-  for (const id of Object.keys(W)) { W[id] = W[id].filter((x) => x.da || now - x.at < WEL_HOLD); if (!W[id].length) delete W[id]; }
+  for (const id of Object.keys(W)) { W[id] = W[id].filter((x) => (x.da ? id[0] !== 'm' || now - x.da < 30 * 864e5 : now - x.at < WEL_HOLD)); if (!W[id].length) delete W[id]; }
   const pub = () => { const w = {}; for (const [id, l] of Object.entries(W)) w[id] = l.map(({ th, ...x }) => x); return w; };
   if (req.method === 'GET') return out({ ok: true, w: pub() }, 200, { 'cache-control': 'public, max-age=20' });
   if (req.method !== 'POST') return out({ error: 'GET or POST only.' }, 405);
-  const o = await req.json().catch(() => ({})) || {}, num = (v) => String(v || '').replace(/\D/g, '').slice(0, 9), id = num(o.id), k = num(o.k);
+  const o = await req.json().catch(() => ({})) || {}, num = (v) => String(v || '').replace(/\D/g, '').slice(0, 9), acc = num(o.id), id = (acc && o.lately ? 'm' : '') + acc, k = num(o.k);
   if (!id || !k) return out({ error: 'Pick who you are and who you\'re welcoming.' }, 400);
   const list = W[id] || [], mine = list.find((x) => x.k === k), save = async () => { if (list.length) W[id] = list; else delete W[id]; await kv.put('welcome', JSON.stringify(W)); return out({ ok: true, w: pub() }); };
   if (o.do === 'clear') {
@@ -3595,15 +3597,16 @@ async function welcomeRoute(req, env) {
     return save();
   }
   if (o.do !== 'take') return out({ error: 'Unknown action.' }, 400);
-  if (id === k) return out({ error: 'That\'s you! Pick somebody else to welcome.' }, 400);
+  if (acc === k) return out({ error: 'That\'s you! Pick somebody else to welcome.' }, 400);
   if (mine) return mine.th === th ? out({ ok: true, w: pub() }) : out({ error: 'You already picked them in another browser.' }, 409);
   if (list.length >= WEL_MAX) return out({ error: 'Two people already have this one. Pick somebody else.', w: pub() }, 409);
   if (Object.values(W).flat().filter((x) => x.k === k && !x.da).length >= WEL_OPEN) return out({ error: 'You have three to finish first.' }, 409);
   if (!(await clanLimit(env, req, 'welcome', 15))) return out({ error: 'That\'s a lot of welcoming for one hour. Come back in a bit!' }, 429);
   const own = async (a) => { const r = await fetch('https://play.smallball.com/owners/' + a, { headers: { accept: 'application/json', 'user-agent': 'SmallBall-Tools welcome' }, signal: AbortSignal.timeout(12000) }); if (r.status === 404) return null; if (!r.ok) throw 0; return r.json(); };
-  let me, them; try { [me, them] = await Promise.all([own(k), own(id)]); } catch (e) { return out({ error: 'SmallBall didn\'t answer. Try again in a minute.' }, 502); }
+  if (o.lately) { const l = await fetch('https://smallball.club/welcome/lately.json?t=' + Math.floor(now / 6e4), { signal: AbortSignal.timeout(12000) }).then((r) => r.json()).catch(() => null); if (!l) return out({ error: 'The list didn\'t load. Try again in a minute.' }, 502); if (!(l.owners || []).some((x) => String(x.k) === acc)) return out({ error: 'They aren\'t on the list any more. They may be back already!' }, 404); }
+  let me, them; try { [me, them] = await Promise.all([own(k), own(acc)]); } catch (e) { return out({ error: 'SmallBall didn\'t answer. Try again in a minute.' }, 502); }
   if (!me || !me.account_id) return out({ error: 'No SmallBall owner has that number.' }, 404);
-  if (!them || !them.account_id || now - Date.parse(them.since) > WEL_DAYS * 864e5) return out({ error: 'They aren\'t on the new owners list any more.' }, 404);
+  if (!them || !them.account_id || (!o.lately && now - Date.parse(them.since) > WEL_DAYS * 864e5)) return out({ error: 'They aren\'t on the new owners list any more.' }, 404);
   list.push({ k, n: histName(me.nick), at: now, g: (them.stats && them.stats.games) || 0, th });
   return save();
 }

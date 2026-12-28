@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 👋 **Haven't seen lately** (website, live now): the [Welcome Wagon](https://smallball.club/welcome/#lately) also lists owners who played a lot and haven't started a game in 4 to 14 days. Pick one and a friendly note is started for you. If they play again, it shows who said hey.
 - 📈 **Owner trends** (website, live now): [smallball.club/owners/trends](https://smallball.club/owners/trends/) has graphs back to the comeback: active, quiet and new owners, games a day by kind, Good Matches, clubs awake and more. A new day is added every night.
 - 🎬 **Plays to watch** (website, live now): [smallball.club/plays](https://smallball.club/plays/) has 56 real plays with wild endings. Each link opens the game right before the big play, no login needed. It is first in the Watch menu.
 - 🏆 Website front page: the Weekend Sim Cup joins the pictures that take turns, with a countdown to the end of sign-ups and a sign-up button.

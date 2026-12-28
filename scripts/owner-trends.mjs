@@ -61,6 +61,7 @@ async function main() {
   const done = Object.keys(W.days).sort().at(-1), last = etDay(Date.now() - DAY - 2 * 36e5);   // a day is counted two hours after it ends: long games show up late
   if (done >= last) return console.log("owner trends: saved through " + done);
   const aw = readJ(".owners-awake.json"), fresh = aw && Date.now() - Date.parse(aw.at) < 6 * 36e5, own = {}, asleep = {};   // from owners.mjs, minutes ago
+  if (!fresh && Date.now() - Date.parse(last) < 2 * DAY) return console.log("owner trends: waiting for a fresh list of awake clubs");   // a later run today does it; after most of a day, go on without
   const base = (readJ(path.join(DOCS, "history/base.json")) || {}).clubs; if (!base) throw new Error("no Team History base");
   for (const [id, b] of Object.entries(base)) (b.asleep ? asleep : own)[id] = b.k;
   if (fresh) Object.assign(own, aw.clubs);
