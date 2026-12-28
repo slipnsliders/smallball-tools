@@ -1,5 +1,5 @@
-// 🏠 My SmallBall check: loads the Club Kit on a stand-in SmallBall page (three clubs) and checks the landing (first page
-// of a visit at SmallBall's home opens #/my), the My SmallBall link first in SmallBall's menu, the page's parts (welcome, buttons, Show switch, Due Up,
+// 🏠 My SmallBall check: loads the Club Kit on a stand-in SmallBall page (three clubs) and checks the landing (Home Plate; with "mystart" on,
+// the first page of a visit opens #/my), the My SmallBall link first in SmallBall's menu, the page's parts (welcome, buttons, Show switch, Due Up,
 // latest finals with no score before the report airs, On now / Messages), the Show switch, and the Start page setting.
 // usage: node tools/my-smallball-test.mjs [shot.png]
 import { createRequire } from "module";
@@ -39,7 +39,8 @@ const p = await ctx.newPage(); p.on("pageerror", (e) => errs.push(e.message));
 // a first visit: no last-visit time yet; the next visit has one
 await p.goto("https://play.smallball.com/#/games"); await p.evaluate((t) => { localStorage.setItem("sbx-tour-v1", "1"); localStorage.setItem("sbx-tnpromo-at", String(Date.now())); localStorage.setItem("sbx-my-last", String(t)); sessionStorage.clear(); }, now - 8 * 3600e3);
 await p.goto("https://play.smallball.com/"); await p.waitForTimeout(5000);
-ok(/#\/my$/.test(p.url()), "the first page of a visit at SmallBall's home lands on #/my", p.url());
+ok(!/#\/my$/.test(p.url()), "a new player starts on Home Plate (Benton, Dec 27)", p.url()); await p.evaluate(() => localStorage.setItem("sbx-features", JSON.stringify(Object.assign(JSON.parse(localStorage.getItem("sbx-features") || "{}"), { mystart: true })))); await p.goto("https://play.smallball.com/?2"); await p.waitForTimeout(5000);
+ok(/#\/my$/.test(p.url()), "with Start on My SmallBall on, the first page of a visit at SmallBall's home lands on #/my", p.url());
 const page = () => p.evaluate(() => { const e = document.getElementById("sbx-hpage"); if (!e) return null;
   return { kind: e.dataset.kind, txt: e.textContent, tabs: [...e.querySelectorAll(".my-tb button")].map((b) => b.textContent), tab: (e.querySelector(".my-tb .on") || {}).textContent || "",
     v: [...e.querySelectorAll("[data-myv].on")].map((b) => b.textContent), rows: e.querySelectorAll("tr[data-acid]").length, play: e.querySelectorAll("tr[data-acid] td:nth-child(2) [data-acplay]").length,
