@@ -154,7 +154,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.446.0";   // filled in by the build
+  const KIT_VERSION = "1.447.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -296,7 +296,7 @@
     ["clip", "📼 Clip button under the game player: drag two handles to pick exactly where a great play starts and ends, say what happened, and the top clips air on SmallBall Tonight on SBSN as the Viewers' pick. Only the spot in the game is sent, no video. Beside it, 🐞 Bug clips a sim bug for the Commish (video saved on your computer + a report to post in the Discord)"],
     ["wspeed", "⏩ Watch faster: 3×, 5× and 8× in the game player's speed buttons, live games too"],
     ["easyw", "😌 Easy watching button in the game player: the waiting between pitches and innings flies by, every pitch and play stays at normal speed"],
-    ["ballcam", "🎥 Follow the ball button in the game player: the picture leans in for the pitch and follows the ball through the play, live games and replays"],
+    ["ballcam", "🎥 Follow the ball button in the game player: the picture leans in for the pitch and follows the ball through the play, live games and replays on big plays (on to start; the button under the game turns it off)"],
     ["mview", "📺 Multiview: watch several games at once (needs the separate Multiview add-on from smallball.club/broadcast-kit). Off to start; turn it on and it is back in the 🧰 Club Kit menu and under the game"],
     ["ezchips", "🏷️ Play chips: with 😌 Easy watching on, a see-through label floats up over the man after a play (Strikeout, Double, Picked off…)"],
     ["wlive", "🔴 Auto catch up to live: a live game you're watching behind (from the start, or faster) hops to the live moment by itself once it catches up, so it never runs ahead of the live game"],
@@ -1237,7 +1237,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
       #sbx-wbar #sbx-bonly-grp button i { font-style: normal; font-size: 11px; background: #fff; color: #334155; border-radius: 999px; padding: 3px 7px; }
       #sbx-wbar #sbx-bonly-grp button[aria-pressed="true"] { background: #15803d; }
       #sbx-wbar #sbx-bonly-grp button[aria-pressed="true"] i { color: #15803d; }
-      #sbx-wbar #sbx-bonly-grp button.sbx-bo-lit { outline: 3px solid #facc15; outline-offset: 2px; }
+      #sbx-wbar #sbx-bonly-grp button.sbx-bo-lit, #sbx-wbar #sbx-bcam-grp button.sbx-bo-lit { outline: 3px solid #facc15; outline-offset: 2px; }
       #sbx-bo-line { flex: 1 1 100%; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 6px 4px 2px; color: #fff; font: 600 13px/1.35 system-ui, sans-serif; } #sbx-bo-line span { flex: 1; min-width: 0; } #sbx-bo-line b { color: #fde68a; }
       #sbx-bo-line button { all: unset; box-sizing: border-box; flex: none; cursor: pointer; background: #facc15; color: #1b1300; font: 800 12px/1 system-ui, sans-serif; border-radius: 999px; padding: 9px 12px; }
       html.sbx-wbar-on #sbx-cast .cpl, html.sbx-wbar-on #sbx-wl-btn { display: none !important; }
@@ -3104,10 +3104,15 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   const bonlySaid = () => { try { return localStorage.getItem(BONLY); } catch (_) { return "0"; } };
   const bonlyDef = () => { try { return !SAFE && localStorage.getItem("sbx-bstop") !== "0" && (MOBILE || (FEAT.cast !== false && wlGet().mode === "full")); } catch (_) { return false; } };
   // 🎥 Follow the ball (ballcam.js) brings the score up above the park with it: in a close picture SmallBall's scoreboard would hang over the men
-  const bcamOn = () => { try { const h = document.documentElement; return FEAT.ballcam !== false && localStorage.getItem("sbx-bcam") === "1" && !h.dataset.sbxNocam && !h.classList.contains("sbx-onair") && sessionStorage.getItem("sbx-onair-tab") !== "1" && !/[?&](sbch|embed|stream)\b/.test(location.search); } catch (_) { return false; } };
+  // On to start since Dec 28 (Benton: "Default to have follow ball on"), wherever ⚾ Baseball only is on, since the score has to sit above the
+  // park. A press of the button ("1" / "0" in sbx-bcam) always wins. Not for a player who keeps SmallBall's scoreboard or an own SmallCast
+  // layout, or on a device that couldn't keep up (ballcam.js writes sbx-bcam-slow). ballcam.js reads the answer from <html data-sbx-bcdef>.
+  const bcamSaid = () => { try { return localStorage.getItem("sbx-bcam"); } catch (_) { return "0"; } };
+  const bcamDef = () => { try { const v = bonlySaid(); return !SAFE && localStorage.getItem("sbx-bcam-slow") !== "1" && localStorage.getItem("sbx-bstop") !== "0" && (v === "1" || (v !== "0" && bonlyDef())); } catch (_) { return false; } };
+  const bcamOn = () => { try { const h = document.documentElement, v = bcamSaid(); return FEAT.ballcam !== false && (v === "1" || (v === null && bcamDef())) && !h.dataset.sbxNocam && !h.classList.contains("sbx-onair") && sessionStorage.getItem("sbx-onair-tab") !== "1" && !/[?&](sbch|embed|stream)\b/.test(location.search); } catch (_) { return false; } };
   const bcamOff = () => { try { if (localStorage.getItem("sbx-bcam") === "1") { localStorage.setItem("sbx-bcam", "0"); document.dispatchEvent(new CustomEvent("sbx-bcam-set")); } } catch (_) {} };
   const bonlyOn = () => { if (bcamOn()) return true; if (/[?&]sbch=1\b/.test(location.search)) return true; const v = bonlySaid(); return v === "1" || (v !== "0" && bonlyDef()); };
-  const bonlyApply = () => document.documentElement.classList.toggle("sbx-bonly", bonlyOn() && location.pathname === "/training" && /[?&]watch=\d/.test(location.search));
+  const bonlyApply = () => { const h = document.documentElement, d = bcamSaid() === null && bcamOn() ? "1" : ""; if ((h.dataset.sbxBcdef || "") !== d) h.dataset.sbxBcdef = d; return h.classList.toggle("sbx-bonly", bonlyOn() && location.pathname === "/training" && /[?&]watch=\d/.test(location.search)); };
   bonlyApply();
   document.addEventListener("sbx-bcam", () => { for (const f of [bonlyApply, bonlyBtn, castTick, bxPaint, bxZoom]) try { f(); } catch (_) {} });
   // ⚾ On the game page itself (Slip, Dec 13: "so I can turn it on and off while watching"): a button in SmallBall's own
@@ -3124,13 +3129,40 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     const bar = document.getElementById("sbx-wbar"); if (bar && g.parentNode !== bar) bar.appendChild(g);   // 🎛 the watch bar's right end
     const v = String(bonlyOn()); if (g.firstChild.getAttribute("aria-pressed") !== v) { g.firstChild.setAttribute("aria-pressed", v); const i = g.firstChild.querySelector("i"); if (i) i.textContent = bonlyOn() ? "ON" : "OFF"; }
   }
-  if (location.pathname === "/training" && /[?&]watch=\d/.test(location.search)) { document.documentElement.classList.add("sbx-wpg"); const go = () => { try { bonlyApply(); } catch (_) {} try { wbar(); } catch (_) {} try { bonlyBtn(); } catch (_) {} try { bonlyNudge(); } catch (_) {} try { bxPaint(); } catch (_) {} try { bxZoom(); } catch (_) {} }; setTimeout(go, 0); setInterval(go, 1000); }
+  if (location.pathname === "/training" && /[?&]watch=\d/.test(location.search)) { document.documentElement.classList.add("sbx-wpg"); const go = () => { try { bonlyApply(); } catch (_) {} try { wbar(); } catch (_) {} try { bonlyBtn(); } catch (_) {} try { if (!bcamNudge()) bonlyNudge(); } catch (_) {} try { bxPaint(); } catch (_) {} try { bxZoom(); } catch (_) {} }; setTimeout(go, 0); setInterval(go, 1000); }
   // 📣 One light line, once: Baseball only is on now and where its switch is. Kept your own layout? Then it offers to try it.
   // Quiet for anyone who has pressed the switch before; 😤 Grumpy, 🔕 and 1️⃣ all count (kind "bonly").
   const BONLY_SEEN = "sbx-bonly-nudge", BONLY_T0 = Date.now();
   function bonlyLit() {
     const b = document.querySelector("#sbx-bonly-grp button"); if (!b) return;
     b.style.scrollMarginBottom = (document.documentElement.classList.contains("sbx-appbar") ? 130 : 60) + "px"; b.scrollIntoView({ block: "nearest" }); b.classList.add("sbx-bo-lit"); setTimeout(() => b.classList.remove("sbx-bo-lit"), 6000);
+  }
+  // 🎥 The same, for Follow the ball (Benton, Dec 28: "a nudge to let folks know its a new feature and how to turn it on or off"). Once, kind
+  // "bcam", and never for someone who has pressed the button. It takes the place of the Baseball only line, so nobody gets two. A second line,
+  // also once, if the camera switched itself off on a slow device. Returns true while Baseball only's own line should wait.
+  const BCAM_SEEN = "sbx-bcam-nudge";
+  function bcamLit() { const b = document.querySelector("#sbx-bcam-grp button"); if (!b) return; b.style.scrollMarginBottom = (document.documentElement.classList.contains("sbx-appbar") ? 130 : 60) + "px"; b.scrollIntoView({ block: "nearest" }); b.classList.add("sbx-bo-lit"); setTimeout(() => b.classList.remove("sbx-bo-lit"), 6000); }
+  function bcamNudge() {
+    if (FEAT.ballcam === false || bcamSaid() !== null || SAFE || /[?&]sbch=1\b/.test(location.search)) return false;
+    const btn = document.querySelector("#sbx-wbar #sbx-bcam-grp button"); if (!btn) return false;   // no camera here (no WebGL), or it isn't up yet
+    const seen = localStorage.getItem(BCAM_SEEN) || "", slow = localStorage.getItem("sbx-bcam-slow") === "1", k = slow ? "slow" : "new"; if (seen === "slow" || (seen && !slow)) return false;
+    if (Date.now() - BONLY_T0 < 6000 || document.hidden || document.getElementById("sbx-wtour")) return true;
+    const isOn = bcamOn(); if (isOn && !document.getElementById("sbx-bstop")) return true;   // not before the score is up top
+    const T = slow ? "Follow the ball is off" : isOn ? "New: Follow the ball is on" : "New: Follow the ball", s = slow ? "It was slowing this device down. The 🎥 button under the game turns it back on." : isOn ? "On big plays the camera leans in and stays with the ball. The 🎥 button under the game turns it off or on." : "On big plays the camera leans in and stays with the ball. The 🎥 button under the game turns it on or off.";
+    const mark = () => { localStorage.setItem(BCAM_SEEN, k); localStorage.setItem(BONLY_SEEN, "1"); };
+    if (!spotRoom()) {
+      if (!popOk("bcam") || popBusy() || (POP.k && POP.k !== "bcam")) return popOk("bcam");
+      POP.k = "bcam"; popMark("bcam"); mark(); document.getElementById("sbx-bo-line")?.remove();
+      const d = document.createElement("div"); d.id = "sbx-bo-line"; d.setAttribute("role", "status");
+      d.innerHTML = "<span><b>🎥 " + esc(T) + ".</b> " + esc(s.replace("The 🎥 button under the game", "The lit 🎥 button")) + '</span><button type="button" aria-label="Got it">Got it</button>';
+      const end = () => { d.remove(); document.querySelector("#sbx-bcam-grp button")?.classList.remove("sbx-bo-lit"); };
+      d.onclick = (e) => { e.stopPropagation(); if (e.target.closest("button")) end(); };
+      (document.getElementById("sbx-bonly-grp") || btn.parentNode).after(d); btn.classList.add("sbx-bo-lit"); setTimeout(end, 30000);
+      return true;
+    }
+    if (!popTurn("bcam")) return popOk("bcam");
+    mark(); popLite({ k: "bcam", ms: 15000, art: '<span style="font-size:26px;line-height:1">🎥</span>', t: T, s, b: "Show me", go: bcamLit });
+    return true;
   }
   function bonlyNudge() {
     if (Date.now() - BONLY_T0 < 6000 || document.hidden || bonlySaid() !== null || localStorage.getItem(BONLY_SEEN) || /[?&]sbch=1\b/.test(location.search)) return;
@@ -4270,6 +4302,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.447.0", d: "Dec 28", k: "big", items: ["🎥 <b>Follow the ball is on, for the big moments.</b> You see the whole park, and on a deep ball, a ball in play with a man on second or third, or a tight spot late, the camera leans in and stays with the ball. Easy innings stay wide, fouls get a short look and the outfield shows from further back. Don't want it? Press <b>🎥 Follow the ball</b> under the game and it stays off. If you had already turned it off, it still is."] },
     { v: "1.446.0", d: "Dec 28", k: "small", mob: [], items: ["📺 <b>Multiview is put away.</b> Hardly anyone used it, so it is gone from the 🧰 Club Kit menu, the game page and SmallCast. Want it back? ⚙️ All settings → 📺 Game player → <b>Multiview</b>."] },
     { v: "1.445.0", d: "Dec 28", k: "small", items: ["🏆 <b>Tournaments are back. They just look different.</b> The kit tells you once about the <b>Weekend Sim Cup</b>: free, any club, no time commitment. <a href=\"https://smallball.club/simcup/\" target=\"_blank\">Sign up your clubs</a> by Friday, January 1, 6 PM ET."] },
     { v: "1.444.0", d: "Dec 28", k: "big", sw: ["team05", "games05"], mob: ["🎮 <b>Games has the new layout in the Modern look too</b>, matching Home Plate and Leagues. Rather have it the way it was? Press <b>↩ Today's layout</b> on the page."], items: ["🏠 <b>One layout everywhere.</b> Team pages, Games, Help, Shop and Home Plate News now match Home Plate and Leagues, in the 🕰️ 2005 look and in ✨ Modern. It's on for everyone.", "🧰 <b>Every kit button is on your team page.</b> ✓ keeps a part, − takes it off, and <b>🧩 Build my page</b> moves things around.", "↩ <b>Rather have a page the way it was?</b> Press <b>↩ Today's layout</b> at the top of that page. <b>↩ New layout</b> brings it back."] },
@@ -5398,7 +5431,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // Every kit pop-up also carries a small 🔕 "Don't show me this one again" link (popDeco), and ⚙ → 📣 Pop-ups → Pick which
   // lists every kind with a tick. All in localStorage sbx-pops {mode, mute[], seen{kind: when}}. Things a player asked for
   // (TP alerts, box score chimes, the LIVE chip, anything opened from ⚙) are never touched.
-  const POP_KINDS = [["film", "🎬 A new Long Story Small film (once per film, even in Grumpy Mode)"], ["simcup", "🏆 The Weekend Sim Cup is here (once, until sign-ups close January 1)"], ["bonly", "⚾ Baseball only is on (once, on a game page)"], ["ezask", "🏷️ Like the play chips? (once, under the field after an 😌 Easy game)"], ["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight reminders (the video once, then a small line)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["want", "📣 Would you watch this on Twitch? (when a ProLeague or Hill game starts)"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["pgt", "🗳 New Leagues and Games pages: try and vote"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["dtskin", "🎨 The Deluxe Trainer has a new field (once)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["cardfree", "🎁 A free card is ready, or you have packs left to rip"], ["cardask", "🙋 Another owner pulled your player's card"], ["dtsale", "🎄 Season of Giving and the $10 Deluxe Trainer sale (once, ends Dec 24)"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"], ["ssq", "🦸 Super Suggester questions (only if you turned it on)"], ["mykit", "🧰 My Club Kit invite (once)"], ["lucard", "🧢 Men moved out of your lineups (once a day at most)"], ["room", "💾 This browser is out of room for the kit (once every two weeks at most)"]];
+  const POP_KINDS = [["bcam", "🎥 Follow the ball is new, and where its button is (once, on a game page)"], ["film", "🎬 A new Long Story Small film (once per film, even in Grumpy Mode)"], ["simcup", "🏆 The Weekend Sim Cup is here (once, until sign-ups close January 1)"], ["bonly", "⚾ Baseball only is on (once, on a game page)"], ["ezask", "🏷️ Like the play chips? (once, under the field after an 😌 Easy game)"], ["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight reminders (the video once, then a small line)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["want", "📣 Would you watch this on Twitch? (when a ProLeague or Hill game starts)"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["pgt", "🗳 New Leagues and Games pages: try and vote"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["dtskin", "🎨 The Deluxe Trainer has a new field (once)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["cardfree", "🎁 A free card is ready, or you have packs left to rip"], ["cardask", "🙋 Another owner pulled your player's card"], ["dtsale", "🎄 Season of Giving and the $10 Deluxe Trainer sale (once, ends Dec 24)"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"], ["ssq", "🦸 Super Suggester questions (only if you turned it on)"], ["mykit", "🧰 My Club Kit invite (once)"], ["lucard", "🧢 Men moved out of your lineups (once a day at most)"], ["room", "💾 This browser is out of room for the kit (once every two weeks at most)"]];
   const POP_EL = [["sbx-tnpromo", "tnp"], ["sbx-chnudge", "chn"], ["sbx-wantpop", "want"], ["sbx-sbsn-pop", "sbsn"], ["sbx-cfb-pop", "cfb"], ["sbx-clancard", "clan"], ["sbx-lnudge", "logo"], ["sbx-clip-nudge", "clip"], ["sbx-chban", "chban"], ["sbx-dtwalk", "dtwalk"], ["sbx-boxtoast", "boxpop"]];
   const POPS_KEY = "sbx-pops", PAGE_T0 = Date.now();
   function popsGet() { let o = {}; try { o = JSON.parse(localStorage.getItem(POPS_KEY) || "{}") || {}; } catch (_) {} if (!Array.isArray(o.mute)) o.mute = []; if (!o.seen || typeof o.seen !== "object") o.seen = {}; return o; }
@@ -5409,7 +5442,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // week or more away: one nudge a day for two days. localStorage sbx-ease {from: "new" | "back" | "", n: days opened, day,
   // k: the nudge that had today's turn, last}. New nudges follow it by themselves through popOk / popMark. EASE_FREE = kinds
   // about something the player just opened or finished; they are never held.
-  const EASE_KEY = "sbx-ease", EASE_WEEK = 7, EASE_DAY = { mykit: 2, new: 2, bonly: 2, logo: 3 }, EASE_REST = 4, EASE_FREE = ["boxpop", "dtwalk", "ssq"];
+  const EASE_KEY = "sbx-ease", EASE_WEEK = 7, EASE_DAY = { mykit: 2, new: 2, bonly: 2, bcam: 2, logo: 3 }, EASE_REST = 4, EASE_FREE = ["boxpop", "dtwalk", "ssq"];
   const easeGet = () => { try { const o = JSON.parse(localStorage.getItem(EASE_KEY) || "null"); return o && typeof o === "object" ? o : null; } catch (_) { return null; } };
   const easePut = (o) => { try { localStorage.setItem(EASE_KEY, JSON.stringify(o)); } catch (_) {} };
   function easeDay() {   // today's record; the first call of a new day counts it
@@ -26797,7 +26830,7 @@ html.sbx-t #sbx-my table.my-due thead{display:none}html.sbx-t #sbx-my table.my-d
     { id: "builder", d: "Dec 24", on: "builder", x: "It opens on your own preset now, and one press uses it for all your teams." },
     { id: "gbar", d: "Dec 24", go: "options", n: "⚾ Slimmer game alerts", x: "SmallBall's big banners are one slim line. Pick slim, just the pill, or off." },
     { id: "cardmsg", d: "Dec 24", on: "cardmsg", x: "A small line when a free card is ready or you have packs left. Off = the kit never mentions cards." },
-    { id: "ballcam", d: "Dec 28", on: "ballcam", x: "Press 🎥 Follow the ball under a game: the picture leans in for the pitch and follows the ball." },
+    { id: "ballcam", d: "Dec 28", on: "ballcam", x: "On big plays the camera leans in and stays with the ball. The 🎥 button under a game turns it off or on." },
     { id: "easyw", d: "Dec 23", on: "easyw", x: "The waiting between pitches flies by, and the plays run at normal speed." },
     { id: "ezchips", d: "Dec 23", on: "ezchips", x: "A label floats up over the man after a play: Strikeout, Double, Picked off." },
     { id: "radio", d: "Dec 23", on: "radio", pc: 1, x: "Mack and Dewey can stay in one tab now, and they read hot takes from fans." },
