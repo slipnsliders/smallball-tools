@@ -1904,20 +1904,18 @@ async function tkAll(kv, extra) {
   if (open !== ((await kv.get('cards:tki')) || '[]')) await kv.put('cards:tki', open);
   return L;
 }
-// 📚 Binder room (Benton, Dec 23: "I like it", on the plan: a free binder of 100 (150 since his yes to the weekly plan, Dec 24), more pages for Club Bucks, 1 of 1s and gifts
-// take no room, a full binder never costs a card, 10 regulars turn in for a mini pack). It starts when the Christmas Edition
-// ends (CARDS_CAP_AT); until then binders have no limit. Trades live in the sbsn-live relay, which tells the bot each binder's
-// cards traded away and in (POST /cards/trade do:'moves', kept at KV cards:mv:<binder>), so room = cards here (not in the extras
-// box) − traded away + traded in. When a pack doesn't fit, the cards past the room get box:1: they wait in the 📦 extras box
-// (still yours, still tradeable) until you make room. Turn-ins go through the relay (it retires the 10 cards in the same
-// all-or-nothing step as trades) and the relay asks the bot for the mini pack (do:'turnin').
-const CARDS_CAP_AT = Date.parse('2027-01-02T05:00:00Z'), CARDS_CAP_FREE = 150, CARDS_CAP_UPS = [[100, 5000], [250, 10000], [500, 18000]];   // [slots, ₵ shown on the page]; the Hill's Config BINDER_PRICES is what's charged
-const cardNoSlot = (c) => !!c && (c.kind === 'gift' || c.par === 'one' || c.one === 1 || c.one === true || c.car === 1);   // 🗂 Career cards live in their own album (the relay's tFree says the same)
+// 📚 The binder has no limit (Benton, Dec 27: "Binder should be unlimited"; it was going to hold 150 cards from January 2, with more pages
+// for Club Bucks, and nobody could buy any before this). The 📦 bulk box stays for anyone who wants cards out of the binder: only its
+// owner puts a card in there. Trades live in the sbsn-live relay, which tells the bot each binder's cards traded away and in (POST
+// /cards/trade do:'moves', kept at KV cards:mv:<binder>). The answers carry no `cap`, and the relay reads that as no limit. Turn-ins go
+// through the relay (it retires the 10 cards in the same all-or-nothing step as trades) and the relay asks the bot for the mini pack
+// (do:'turnin'). CARDS_CAP_AT is still the moment the Christmas Edition ends and the weekly packs and turn-ins start.
+const CARDS_CAP_AT = Date.parse('2027-01-02T05:00:00Z');
+const cardNoSlot = (c) => !!c && (c.kind === 'gift' || c.par === 'one' || c.one === 1 || c.one === true || c.car === 1);   // not counted in `used` (the relay's tFree says the same)
 const cardTid = (c) => { const m = Number(c && c.mint), t = Date.parse((c && c.at) || ''); return m > 0 && t > 0 ? m + '-' + t.toString(36) : ''; };   // same as docs/cards/trades.mjs tradeId
 async function cardsMv(kv, id) { try { const o = JSON.parse((await kv.get('cards:mv:' + id)) || 'null'); return o && Array.isArray(o.out) ? o : { out: [], in: [] }; } catch (e) { return { out: [], in: [] }; } }
 const cardsUsed = (B, mv) => { const gone = new Set(mv.out || []); return (B.cards || []).filter((c) => !c.box && !cardNoSlot(c) && !gone.has(cardTid(c))).length + (mv.in || []).filter((c) => !c.box && !cardNoSlot(c)).length; };
 const CARDS_GOALS = 40, CARDS_WANTS = 30;   // 🎯 how many collections / wanted cards one owner can follow
-const cardsCap = (B) => CARDS_CAP_FREE + (Number(B.capx) || 0);
 // 🎭 variants (Benton, Dec 24: "different variants of your own player. Vintage, modern, worst game best game etc", "Make any repeats of a card
 // of same player turn into different variants"): a man you already have comes as a look you don't have of him yet (field va, drawn in
 // docs/cards/card-view.mjs; the same list is VARS there). Shiny cards keep their shine on top. The one-off looks (1 of 1, Christmas
@@ -1943,17 +1941,11 @@ async function cardsVary(kv, id, B, pack) {
     see(c);
   }
 }
-// new cards that don't fit go to the extras box (from CARDS_CAP_AT); returns how many did
-async function cardsPlace(kv, id, B, cards, now) {
+// every new card goes through here on its way into a binder
+async function cardsPlace(kv, id, B, cards) {
   await cardsVary(kv, id, B, cards).catch((e) => console.log('variants: ' + (e && e.message)));   // never costs anyone a pack
-  if (now < CARDS_CAP_AT) return 0;
-  let room = cardsCap(B) - cardsUsed(B, await cardsMv(kv, id)), n = 0;
-  for (const c of cards) { if (cardNoSlot(c)) continue; if (room > 0) room--; else { c.box = 1; n++; } }
-  return n;
 }
-// `cap` only once the limit is on: the trade relay already refuses a trade that would put a binder past `cap`, so before
-// CARDS_CAP_AT the same number goes out as `capNext` (for the Rip page's "starts January 2" line)
-const cardsRoom = async (kv, id, B) => { const on = Date.now() >= CARDS_CAP_AT; return { [on ? 'cap' : 'capNext']: cardsCap(B), used: cardsUsed(B, await cardsMv(kv, id)), capAt: CARDS_CAP_AT, capUps: CARDS_CAP_UPS, turnin: on }; };
+const cardsRoom = async (kv, id, B) => ({ used: cardsUsed(B, await cardsMv(kv, id)), capAt: CARDS_CAP_AT, turnin: Date.now() >= CARDS_CAP_AT });
 // 🎟 tournaments that earn a mini pack: started, and not finished more than CARDS_MINI_DAYS ago. Their entrants (club ids) are
 // kept a minute in this worker so a rip-party rush doesn't read every bracket on every tap.
 const CARDS_MINI_DAYS = 14; let cardsTours = { at: 0, list: [] };
@@ -2023,7 +2015,7 @@ const cardSlim = (c) => { const o = {}; for (const k of ['mint', 'kind', 'id', '
 // No CARDBOX binding = the old way (KV + Tournament Central), so the bot works with or without it.
 //   binder ('b:' + id): open → { tok, t } waits its turn · save { tok, t } · close { tok } · get → { t }
 //   numbers ('nums'): take { L: [{ k, n, max, floor, mirror }] } → { starts } · gold { men } → { nos } · claim { k, b, max, force } · unclaim { k }
-const BOX_HOLD = 60e3, BOX_WAIT = 20e3, GOLD_OF = 50;
+const BOX_HOLD = 60e3, BOX_WAIT = 20e3, BOX_CUT = 400000, GOLD_OF = 50;
 export class CardStore {
   constructor(state, env) { this.S = state.storage; this.env = env; this.line = []; this.cur = null; this.N = new Map(); this.busy = new Map(); }
   async fetch(req) {
@@ -2032,9 +2024,17 @@ export class CardStore {
     catch (e) { console.log('CardStore ' + o.do + ': ' + (e && e.message)); return Response.json({ ok: false, error: String((e && e.message) || e).slice(0, 200) }); }
   }
   // ---- one binder ----
+  // One saved value holds 2 MB at most, and a binder has no limit, so a long one is cut in pieces: b = { sv, id, n } + b:0, b:1 …
+  // (all written in one go, so a half-saved binder can't happen). A short one stays whole in b.t, as before.
+  async load() { const b = await this.S.get('b'); if (!b || b.t != null || !b.n) return b; const P = await this.S.get(Array.from({ length: b.n }, (_, i) => 'b:' + i)); let t = ''; for (let i = 0; i < b.n; i++) { const x = P.get('b:' + i); if (x == null) throw new Error('binder piece ' + i + ' is missing'); t += x; } return { sv: b.sv, id: b.id, t }; }
+  async store(b, had) {
+    const n = b.t.length > BOX_CUT ? Math.ceil(b.t.length / BOX_CUT) : 0, W = { b: n ? { sv: b.sv, id: b.id, n } : b }; if (n > 100) throw new Error('binder too big'); for (let i = 0; i < n; i++) W['b:' + i] = b.t.slice(i * BOX_CUT, (i + 1) * BOX_CUT);
+    const old = []; for (let i = n; i < ((had && had.n) || 0); i++) old.push('b:' + i);
+    const a = this.S.put(W); if (old.length) await this.S.delete(old); await a;
+  }
   // the newest copy: normally this one; KV's only if it was saved later (the bot ran the old way for a while)
   async newest(id) {
-    const mine = await this.S.get('b'), kv = clanKV(this.env); let t = null; try { t = await kv.get('cards:' + id); } catch (e) { if (!mine) throw e; }
+    const mine = await this.load(), kv = clanKV(this.env); let t = null; try { t = await kv.get('cards:' + id); } catch (e) { if (!mine) throw e; }
     let v = -1; if (t) try { v = Number(JSON.parse(t).sv) || 0; } catch (e) { t = null; }
     return mine && mine.sv >= v ? mine.t : t;
   }
@@ -2053,14 +2053,14 @@ export class CardStore {
     if (!this.cur || this.cur.tok !== o.tok) return { ok: false, lost: 1 };   // somebody else's turn by now: saving would undo their change
     this.cur.until = Date.now() + BOX_HOLD;
     const B = JSON.parse(o.t), had = await this.S.get('b'); B.sv = Math.max(Number(B.sv) || 0, had ? had.sv : 0) + 1; const t = JSON.stringify(B);
-    await this.S.put('b', { sv: B.sv, t, id: o.id });
+    await this.store({ sv: B.sv, t, id: o.id }, had);
     await this.copy();
     return { ok: true, sv: B.sv };
   }
   bClose(o) { if (this.cur && this.cur.tok === o.tok) { this.cur = null; this.free(); } return { ok: true }; }
   async bGet(o) { return { ok: true, t: await this.newest(o.id) }; }
   // KV takes one write a second per key, so a refused copy is sent again a moment later (the alarm)
-  async copy() { const b = await this.S.get('b'); if (b) try { await clanKV(this.env).put('cards:' + b.id, b.t); } catch (e) { await this.S.setAlarm(Date.now() + 1500); } }
+  async copy() { const b = await this.load(); if (b) try { await clanKV(this.env).put('cards:' + b.id, b.t); } catch (e) { await this.S.setAlarm(Date.now() + 1500); } }
   async alarm() {
     await this.copy();
     const D = await this.S.get('dirty'); if (!D) return; const kv = clanKV(this.env), left = {};
@@ -2183,7 +2183,11 @@ async function cardsHome(env, B, id, clubs) {
 // Rare cards, everybody together per week: one 1 of 1 (weekly packs only) and CARDS_WK_GOLD Golds (any pack, see cardsGold). A holo ends
 // about 1 weekly pack in 4. Real tickets never come in these. In the binder: B.wk and B.play = { week: opened at }. On a card:
 // wk = { w, d: the days, t: his line } and sw = { t: the club, m: 1 = its owner didn't have him when the pack was opened }.
-const CARDS_WK_D0 = Date.UTC(2027, 0, 2) / 864e5, CARDS_WK_GOLD = 10, CARDS_WK_HOLO = 1 / 4, CARDS_WK_ONE = 1 / 25, CARDS_PLAY_N = 5, CARDS_PLAY_HOLO = 1 / 8;
+//   do:'daily'   6 cards, one every Eastern day, from right away (Benton, Dec 27: "Need a daily mini pack of SB cards of your players on
+//                different teams. 6 with 2 mixed in cards of variety. Some folks love ripping"): 4 own men, each from a different one of
+//                your clubs when you have enough, 1 special and 1 swap-up. A day you miss is gone. No 1 of 1s and no Golds in it, so the
+//                rare ones stay rare; the last card is a holo in 1 pack out of 12. In the binder: B.day = { d: the last day, n: packs so far }
+const CARDS_WK_D0 = Date.UTC(2027, 0, 2) / 864e5, CARDS_WK_GOLD = 10, CARDS_WK_HOLO = 1 / 4, CARDS_WK_ONE = 1 / 25, CARDS_PLAY_N = 5, CARDS_PLAY_HOLO = 1 / 8, CARDS_DAY_HOLO = 1 / 12, CARDS_DAY_RARE = 0.05;
 const CARDS_WK_LEG = { legends: 70, champs: 15, classic: 8, owners: 7 }, CARDS_WK_FUN = { booth: 45, lore: 30, classics: 25 }, CARDS_WK_RARE = 0.15;   // CARDS_WK_RARE = how often a special is one of its set's gold ones
 const cardsEt = (ms) => Date.parse(new Date(ms).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) + 'T00:00:00Z') / 864e5;   // the Eastern day, as a day number
 const cardsWk = (ms) => Math.floor((cardsEt(ms) - CARDS_WK_D0) / 7);
@@ -2222,30 +2226,34 @@ async function wkView(kv, id, B, mine, now) {
   const late = w > 0 && !P[w - 1] && cardsEt(now) - CARDS_WK_D0 - w * 7 < 2, [n, m] = await Promise.all([P[w] ? CARDS_PLAY_N : count(w), late ? count(w - 1) : 0]);
   return { on: 1, w, at: cardsWkAt(w), next: cardsWkAt(w + 1), got: (B.wk || {})[w] ? 1 : 0, play: { need: CARDS_PLAY_N, n, got: P[w] ? 1 : 0, late: m >= CARDS_PLAY_N ? 1 : 0 } };
 }
+// 🃏 the daily pack: is today's ripped, and when the next one comes (midnight Eastern)
+const cardsEtAt = (d) => { const t = d * 864e5 + 5 * 36e5; return cardsEt(t - 36e5) === d ? t - 36e5 : t; };
+const dayView = (B, now) => { const d = cardsEt(now), D = B.day || {}; return { got: D.d === d ? 1 : 0, n: D.n || 0, next: cardsEtAt(d + 1) }; };
 async function wkPack(env, C) {
-  const { kv, id, B, b, now, mine, take, mint, save, reg, out, view } = C, play = b.do === 'play';
-  if (now < CARDS_CAP_AT) return out({ ok: false, error: (play ? 'Play packs' : 'Weekly packs') + ' start January 2.' });
+  const { kv, id, B, b, now, mine, take, mint, save, reg, out, view } = C, play = b.do === 'play', day = b.do === 'daily';
+  if (!day && now < CARDS_CAP_AT) return out({ ok: false, error: (play ? 'Play packs' : 'Weekly packs') + ' start January 2.' });
   if (!mine.length) return out({ ok: false, error: 'Add your clubs in the SB Alerts app first.' });
-  const V = await wkView(kv, id, B, mine, now), key = play ? 'play' : 'wk'; let w = V.w;
-  if (play) {
+  const V = day ? null : await wkView(kv, id, B, mine, now), key = play ? 'play' : 'wk'; let w = day ? 0 : V.w;
+  if (day) { if (dayView(B, now).got) return out({ ok: false, error: 'You already ripped today\'s pack. The next one opens at midnight Eastern.' }); }
+  else if (play) {
     if (V.play.late) w--;
     else if (V.play.got) return out({ ok: false, error: 'You already ripped this week\'s Play pack. The next one starts counting Saturday.' });
     else if (V.play.n == null) return out({ ok: false, busy: true, error: 'Couldn\'t count your games just now. Try again in a few minutes.' });
     else if (V.play.n < CARDS_PLAY_N) return out({ ok: false, error: V.play.n + ' of ' + CARDS_PLAY_N + ' good matches so far this week. New games take up to an hour to count.' });
   } else if (V.got) return out({ ok: false, error: 'You already ripped this week\'s pack. The next one opens Saturday.' });
   { const h = await cardsHome(env, B, id, mine); if (h) return out({ ok: false, home: 1, error: h }); }
-  const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296, shuf = (a) => a.map((x) => [rnd(), x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]), at = new Date(now).toISOString(), ed = play ? 'play' : 'week';
+  const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296, shuf = (a) => a.map((x) => [rnd(), x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]), at = new Date(now).toISOString(), ed = day ? 'day' : play ? 'play' : 'week';
   const gone = new Set((await cardsMv(kv, id)).out || []), n = {}; for (const c of B.cards || []) if (cardMan(c) && !gone.has(cardTid(c))) n[c.id] = (n[c.id] || 0) + 1;
   const roster = async (t) => { const P = await getJson('cards/packs/' + CARDS_SEASON + '/' + t + '.json'); if (!P || !P.club || !(P.men || []).length) return null; const club = { t: P.club.t, n: P.club.n, st: P.club.st }; if (P.club.hat != null) { club.hat = P.club.hat; club.uni = P.club.uni; } return { club, men: P.men }; };
   const man = (m, club, x) => { const c = Object.assign({}, m, { par: '', ed, club, season: CARDS_SEASON, at }, x); delete c.holo; return c; };
   // your own men: taking turns between your clubs, the ones you have least of first
   const nOwn = play ? 2 : 4, held = new Set(B.held && B.held.men ? B.held.men.map(String) : []), own = [];
-  const lists = (await Promise.all(shuf(mine).slice(0, nOwn).map(roster))).filter(Boolean).map((R) => shuf(R.men.filter((m) => !held.has(String(m.id)))).sort((x, y) => (n[x.id] || 0) - (n[y.id] || 0)).map((m) => man(m, R.club)));
+  const lists = (await Promise.all(shuf(mine).slice(0, day ? 8 : nOwn).map(roster))).filter(Boolean).slice(0, nOwn).map((R) => shuf(R.men.filter((m) => !held.has(String(m.id)))).sort((x, y) => (n[x.id] || 0) - (n[y.id] || 0)).map((m) => man(m, R.club)));
   for (let i = 0; own.length < nOwn && lists.some((l) => l.length); i++) { const l = lists[i % lists.length]; if (l.length) own.push(l.shift()); }
   if (!own.length) return out({ ok: false, error: 'Your club has no cards yet. Play a game and check back tomorrow.' });
-  const lines = await cardsWkLines(now, own).catch(() => ({})); own.forEach((c) => { c.wk = lines[c.id] || { w: cardsWk(now) }; });
+  if (!day) { const lines = await cardsWkLines(now, own).catch(() => ({})); own.forEach((c) => { c.wk = lines[c.id] || { w: cardsWk(now) }; }); }
   // 🤝 swap-ups: another collector's men, the ones that collector is missing first. Not enough collectors yet: clubs you play a lot
-  const nSwap = play ? 1 : 2, swaps = [], used = new Set(mine), H = env.CARDBOX ? ((await cardBox(env, 'nums', { do: 'homes', b: id, not: mine }).catch(() => null)) || {}).list || [] : [];
+  const nSwap = play || day ? 1 : 2, swaps = [], used = new Set(mine), H = env.CARDBOX ? ((await cardBox(env, 'nums', { do: 'homes', b: id, not: mine }).catch(() => null)) || {}).list || [] : [];
   for (const [t, who] of H) {
     if (swaps.length >= nSwap) break; const R = await roster(t); if (!R || used.has(String(t))) continue;
     const O = (await cardsRead(env, kv, who).catch(() => null)) || {}, ex = new Set((await cardsMv(kv, who)).out || []), has = new Set((O.cards || []).filter((c) => cardMan(c) && !ex.has(cardTid(c))).map((c) => String(c.id)));
@@ -2262,15 +2270,16 @@ async function wkPack(env, C) {
   const special = (W) => {
     const L = Object.keys(W).map((k) => ((S && S.sets) || []).find((x) => x.id === k)).filter((x) => x && x.cards.length); if (!L.length) return null;
     let r = rnd() * L.reduce((a, x) => a + W[x.id], 0); const x = L.find((y) => (r -= W[y.id]) < 0) || L[0], titles = {}; if (x.id === 'champs') for (const c of x.cards) titles[c.club] = (titles[c.club] || 0) + 1;
-    const can = x.cards.filter((c) => c.no !== 'SB-HS' && (x.id !== 'champs' || titles[c.club] >= 3)), g = rnd() < CARDS_WK_RARE, tier = can.filter((c) => (c.rare === 'gold') === g), pool = tier.length ? tier : can, fresh = pool.filter((c) => !had.has(String(c.no))), c = shuf(fresh.length ? fresh : pool)[0]; if (!c) return null; had.add(String(c.no));
+    const can = x.cards.filter((c) => c.no !== 'SB-HS' && (x.id !== 'champs' || titles[c.club] >= 3)), g = rnd() < (day ? CARDS_DAY_RARE : CARDS_WK_RARE), tier = can.filter((c) => (c.rare === 'gold') === g), pool = tier.length ? tier : can, fresh = pool.filter((c) => !had.has(String(c.no))), c = shuf(fresh.length ? fresh : pool)[0]; if (!c) return null; had.add(String(c.no));
     return Object.assign({ kind: 'leg', set: x.name, no: c.no, id: c.no, n: c.name, line: c.line || '', tag: c.tag || '', img: c.img || '', when: c.when || (c.season ? 'Season ' + c.season : ''), owner: c.owner || '', rare: c.rare || 'base', par: '', ed, club: { t: c.club || 0, n: c.clubName || (x.id === 'champs' ? c.name : 'SmallBall'), st: 0 }, season: CARDS_SEASON, at }, c.game ? { game: c.game } : {}, c.drama ? { drama: c.drama } : {}, legSec(x, c));
   };
-  const spec = (play ? [special(rnd() < 0.5 ? CARDS_WK_LEG : CARDS_WK_FUN)] : [special(CARDS_WK_FUN), special(CARDS_WK_LEG)]).filter(Boolean);
+  const spec = (play || day ? [special(rnd() < 0.5 ? CARDS_WK_LEG : CARDS_WK_FUN)] : [special(CARDS_WK_FUN), special(CARDS_WK_LEG)]).filter(Boolean);
   // the shine, then the week's one 1 of 1 (a man still has at most one ever: counter onem)
-  const last = own[own.length - 1]; for (const c of own.concat(swaps)) { const r = rnd(); c.par = c === last && rnd() < (play ? CARDS_PLAY_HOLO : CARDS_WK_HOLO) ? 'holo' : r < 0.02 ? 'gold' : r < 0.05 ? 'dog' : r < 0.10 ? 'ref' : ''; }
-  if (!play && rnd() < CARDS_WK_ONE && await take('wkone:' + w, 1, 1, 0, false)) for (const c of own.slice().reverse()) if (await take('onem:' + CARDS_SEASON + ':' + c.id, 1, 1, 0, false)) { if (c !== last && last.par === 'holo') last.par = ''; c.par = 'one'; c.oneK = 'week'; own.splice(own.indexOf(c), 1); own.push(c); break; }
-  const pack = play ? [own[0], ...spec, ...swaps, ...own.slice(1)] : [own[0], ...spec.slice(0, 1), own[1], ...swaps.slice(0, 1), ...spec.slice(1), own[2], ...swaps.slice(1), ...own.slice(3)].filter(Boolean);
-  await cardsGold(env, pack); await mint(pack); await cardsPlace(kv, id, B, pack, now); B.cards.push(...pack);
+  const last = own[own.length - 1]; for (const c of own.concat(swaps)) { const r = rnd(); c.par = c === last && rnd() < (day ? CARDS_DAY_HOLO : play ? CARDS_PLAY_HOLO : CARDS_WK_HOLO) ? 'holo' : r < 0.02 ? (day ? '' : 'gold') : r < 0.05 ? 'dog' : r < 0.10 ? 'ref' : ''; }
+  if (!play && !day && rnd() < CARDS_WK_ONE && await take('wkone:' + w, 1, 1, 0, false)) for (const c of own.slice().reverse()) if (await take('onem:' + CARDS_SEASON + ':' + c.id, 1, 1, 0, false)) { if (c !== last && last.par === 'holo') last.par = ''; c.par = 'one'; c.oneK = 'week'; own.splice(own.indexOf(c), 1); own.push(c); break; }
+  const pack = day ? [own[0], ...spec, ...own.slice(1, -1), ...swaps, ...own.slice(1).slice(-1)] : play ? [own[0], ...spec, ...swaps, ...own.slice(1)] : [own[0], ...spec.slice(0, 1), own[1], ...swaps.slice(0, 1), ...spec.slice(1), own[2], ...swaps.slice(1), ...own.slice(3)].filter(Boolean);
+  await cardsGold(env, pack); await mint(pack); await cardsPlace(kv, id, B, pack); B.cards.push(...pack);
+  if (day) { B.day = { d: cardsEt(now), n: ((B.day || {}).n || 0) + 1 }; await save(); await reg(pack, 'day:' + cardsIso(B.day.d)); return view({ pack, team: { t: own[0].club.t, n: 'Daily pack', day: 1 } }); }
   B[key] = Object.assign({}, B[key], { [w]: now }); await save(); await reg(pack, (play ? 'play:' : 'week:') + w);
   return view({ pack, team: { t: own[0].club.t, n: play ? 'Play pack' : 'Weekly pack', [play ? 'play' : 'week']: 1 } });
 }
@@ -2537,7 +2546,7 @@ async function cardsRoute1(req, env, ctx, hold) {
   // 🎟 mini packs you can rip now: one per tournament your club is entered in (Benton, Dec 22: "Mini packs for tournament sign ups")
   const minisFor = async () => { const out = []; for (const T of await cardsTourList()) { if ((B.mini || {})[T.slug]) continue; const c = mine.find((x) => T.clubs.includes(x)); if (c) out.push({ slug: T.slug, name: T.name, club: c }); } return out; };
   const hillRefill = () => !!B.hill && !B.hill.v2 && !B.hillRe;   // ⛰ Benton, Dec 24: "Refill any hill packs that been ripped once these are ready"
-  const hillView = async () => ({ hill: B.hill || null, hillRe: hillRefill() ? 1 : 0, hillClub: B.hill && !hillRefill() ? '' : (await hillMine()) || (B.hill ? B.hill.t : ''), minis: await minisFor().catch(() => []), miniDone: B.mini || {}, wk: await wkView(kv, id, B, mine, now).catch(() => null) });
+  const hillView = async () => ({ day: dayView(B, now), hill: B.hill || null, hillRe: hillRefill() ? 1 : 0, hillClub: B.hill && !hillRefill() ? '' : (await hillMine()) || (B.hill ? B.hill.t : ''), minis: await minisFor().catch(() => []), miniDone: B.mini || {}, wk: await wkView(kv, id, B, mine, now).catch(() => null) });
   const view = async (extra) => out(Object.assign({ ok: true, clubs: mine, ...(await hillView()), ...(await cardsRoom(kv, id, B)), ...(extra || {}), rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), guests: await guestOpts(), xmasMine: CARDS_XMAS_MINE, xmasGuest: CARDS_XMAS_GUEST, xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now, track: B.track || null }, pub(B, id)));
   // 🎁 one-of-a-kind cards given to a person (Benton, Dec 22: "Holographic needs to go to Mo"): lands in the binder of
   // whoever signs in with one of the listed clubs, once ever (KV cards:gift:<key> holds the binder id it went to)
@@ -2605,30 +2614,14 @@ async function cardsRoute1(req, env, ctx, hold) {
     if (!(await tkAnswer(env, kv, T, Object.assign({ name: B.name || '' }, red)))) return out({ ok: false, error: 'Already redeemed. Slip will send it.' });
     S.red = red; await save(); tkTell(env, ctx, T.what, red, B.name || T.clubName || ''); return view();
   }
-  // 📦 move a card into the extras box (to make room) or back into the binder (if there's room). Traded-in cards can't be boxed here.
+  // 📦 move a card into the bulk box or back into the binder. Traded-in cards can't be boxed here.
   if (String(b.do) === 'box' || String(b.do) === 'unbox') {
     const c = (B.cards || []).find((x) => cardTid(x) === String(b.card || '')); if (!c) return out({ ok: false, error: 'That card isn\'t in your binder.' });
     if (String(b.do) === 'box') c.box = 1;
-    else if (c.box) { if (now >= CARDS_CAP_AT && cardsUsed(B, await cardsMv(kv, id)) >= cardsCap(B)) return out({ ok: false, full: true, error: 'Your binder is full. Move a card to your bulk box or add pages first.' }); delete c.box; }
+    else delete c.box;
     await save(); return view();
   }
-  // ➕ more binder pages for Club Bucks from the Hill wallet. The Hill takes the money once per purchase id (rid), so a retry
-  // after a lost answer is never charged twice; the bot only adds the room once the Hill says ✅.
-  if (String(b.do) === 'capme' || String(b.do) === 'buycap') {
-    const buy = String(b.do) === 'buycap', n = Number(b.n);
-    if (buy && !CARDS_CAP_UPS.some((u) => u[0] === n)) return out({ ok: false, error: 'Pick +100, +250 or +500 slots.' });
-    if (buy && !(await clanLimit(env, req, 'cardcap', 20))) return out({ ok: false, error: 'Too many tries from here. Wait an hour.' }, 429);
-    const me = await call(env, 'tourney', { do: 'me', city: 'alerts:', email: em, k: kk, via: 'web' });
-    if (!me) return out({ ok: false, busy: true, error: 'SmallBall.club is busy right now. Try again in a few seconds.' });
-    if (!me.ok || !me.email) return out({ ok: false, error: me.error || 'Sign in again.' });
-    const rid = id + '-' + (Number(B.capn) || 0);
-    const h = await call(env, 'hill', buy ? { via: 'alerts', action: 'binderbuy', email: me.email, n, rid, no_reply: true } : { via: 'alerts', action: 'binderme', email: me.email, no_reply: true });
-    const said = String((h && h.content) || ''), wallet = (h && h.data) || null;
-    if (!buy) return out({ ok: !!wallet, wallet, error: wallet ? '' : 'The Hill didn\'t answer. Try again in a minute.' });
-    if (!/^✅/.test(said)) return out({ ok: false, wallet, error: said.replace(/^❌\s*/, '') || 'The Hill didn\'t answer. Nothing was bought. Try again in a minute.' });
-    B.capx = (Number(B.capx) || 0) + n; B.capn = (Number(B.capn) || 0) + 1; B.caplog = (B.caplog || []).concat([{ n, at: now }]).slice(-20); await save();
-    return view({ wallet, said });
-  }
+  if (/^(capme|buycap)$/.test(String(b.do))) return out({ ok: false, error: 'Good news: binders have no limit now, so there is nothing to buy.' });   // a page left open from before
   if (String(b.do) === 'legends') {   // 🏆 one Legends pack each (Slip, Dec 22: "One legends team pack rip"), a bonus on top of the 5
     // 🏆 a MIX now (Benton, Dec 24: "10 of same club feels flat for legends pack for sure", "Legend owners, legend teams, legend forum
     // moments, legend lore, etc", "Its like a set"): title seasons of 3 different legendary clubs (3+ PL1 titles in hogziller's Record
@@ -2667,7 +2660,7 @@ async function cardsRoute1(req, env, ctx, hold) {
       const wantG = rnd() < CARDS_GLIZZY_P, asks = [{ k: 'mint:' + CARDS_SEASON, n: pack.length }]; if (wantG) asks.push({ k: 'glizzy:' + CARDS_SEASON, n: 1, max: 1 });
       const got = await takeMany(asks); if (wantG && got[1] && cg) { pack.splice(cgAt, 1, Object.assign({}, CARDS_GLIZZY, { ed: 'hill', club: { t: 0, n: 'SmallBall', st: 0 }, at, mint: got[0] + pack.length - 2 })); B.glizzy = now; }
       pack.forEach((c, i) => { c.mint = got[0] + i; }); }
-    await cardsPlace(kv, id, B, pack, now); B.cards.push(...pack); if (refill) B.legSetRe = { at: now, was: B.legends }; B.legends = { t: ct, n: 'Legends pack', at: now, mix: 1, set: 1 }; await save(); await reg(pack, 'legends:' + (refill ? 'refill' : 'set'));
+    await cardsPlace(kv, id, B, pack); B.cards.push(...pack); if (refill) B.legSetRe = { at: now, was: B.legends }; B.legends = { t: ct, n: 'Legends pack', at: now, mix: 1, set: 1 }; await save(); await reg(pack, 'legends:' + (refill ? 'refill' : 'set'));
     return out(Object.assign({ ok: true, pack, team: { t: ct, n: 'Legends mix', mix: 1, refill: refill ? 1 : 0 }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now, track: B.track || null }, pub(B, id)));
   }
   if (String(b.do) === 'season') {
@@ -2692,7 +2685,7 @@ async function cardsRoute1(req, env, ctx, hold) {
     if (mo.length < CARDS_XMAS_SPECIAL) { const SS = await getJson('cards/sets.json'), cg = ((((SS && SS.sets) || []).find((x) => x.id === 'classics') || {}).cards || []).filter((c) => c.season === S && !seen.has(c.game));
       for (const c of shuf(cg).slice(0, CARDS_XMAS_SPECIAL - mo.length)) mo.push({ kind: 'leg', set: 'Classic Games', no: c.no, id: c.no, n: c.name, line: c.line || '', tag: c.tag || '', img: '', when: c.when || '', rare: c.rare || 'base', par: '', game: c.game, drama: c.drama, ed: 'season', club: { t: c.club || 0, n: c.clubName || 'SmallBall', st: 0 }, at }); }
     const holoCard = men[hi], pack = [...men.filter((c) => c !== holoCard), ...mo, holoCard];
-    await cardsGold(env, pack); await mint(pack); await cardsPlace(kv, id, B, pack, now); B.cards.push(...pack); B.spk[S] = now; await save(); await reg(pack, 'season:' + S);
+    await cardsGold(env, pack); await mint(pack); await cardsPlace(kv, id, B, pack); B.cards.push(...pack); B.spk[S] = now; await save(); await reg(pack, 'season:' + S);
     return out(Object.assign({ ok: true, pack, team: { t: holoCard.club.t, n: 'Season ' + S, season: S }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now, track: B.track || null }, pub(B, id)));
   }
   if (String(b.do) === 'career') {
@@ -2714,12 +2707,12 @@ async function cardsRoute1(req, env, ctx, hold) {
       const pool = L.filter((c) => !have.has(String(c.no))), c = (pool.length ? pool : L)[Math.floor(rnd() * (pool.length || L.length))]; L.splice(L.indexOf(c), 1); if (!L.length) left.delete(cid); have.add(String(c.no));
       sp.push(Object.assign({ kind: 'leg', set: x.name, no: c.no, id: c.no, n: c.name, line: c.line || '', tag: c.tag || '', img: c.img || '', when: c.when || (c.season ? 'Season ' + c.season : ''), owner: c.owner || '', rare: c.rare || 'base', par: '', ed: 'career', club: { t: c.club || 0, n: c.clubName || 'SmallBall', st: 0 }, at }, legSec(x, c))); }
     const pack = [...men.slice(0, -1), ...sp, men[men.length - 1]];
-    await mint(pack); await cardsPlace(kv, id, B, pack, now); B.cards.push(...pack); B.career[ct] = now; await save(); await reg(pack, 'career:' + ct);
+    await mint(pack); await cardsPlace(kv, id, B, pack); B.cards.push(...pack); B.career[ct] = now; await save(); await reg(pack, 'career:' + ct);
     return out(Object.assign({ ok: true, pack, team: { t: club.t, n: club.n, career: 1 }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now, track: B.track || null }, pub(B, id)));
   }
   // 🎭 a game card from drama.json (cols id, day, drama, won, title, line, tags, season) for club c; nm = pack index by club
   const dramaCard = (x, ix, c, nm, extra) => Object.assign({ kind: 'leg', set: 'Drama Gift', no: 'DG-' + x[ix('id')], id: 'DG-' + x[ix('id')], n: x[ix('title')], line: x[ix('line')], tag: '🎭 Drama ' + x[ix('drama')], tags: String(x[ix('tags')] || '').split('|').filter(Boolean), img: '', when: x[ix('day')], rare: x[ix('drama')] >= 25 ? 'gold' : 'base', par: '', game: x[ix('id')], drama: x[ix('drama')], won: x[ix('won')], season: x[ix('season')], dg: 1, club: { t: +c, n: (nm[c] && nm[c][1]) || 'Your club', st: (nm[c] && nm[c][2]) || 0 }, at: new Date(now).toISOString() }, extra || {});
-  if (/^(weekly|play)$/.test(String(b.do))) return wkPack(env, { kv, id, B, b, now, mine, take, mint, save, reg, out, view });   // 🗓 the weekly pack and the play pack
+  if (/^(weekly|play|daily)$/.test(String(b.do))) return wkPack(env, { kv, id, B, b, now, mine, take, mint, save, reg, out, view });   // 🗓 the weekly pack, the play pack and the daily pack
   if (String(b.do) === 'earned') return cardsEarned(env, { kv, id, B, b, now, mine, save, out });   // 🏅 cards you earn, never in packs
   if (String(b.do) === 'filmword') return filmWord(env, req, { B, b, now, save, out });
   if (String(b.do) === 'movie') return movieNight(env, req, { B, b, now, save, out });
@@ -2739,7 +2732,7 @@ async function cardsRoute1(req, env, ctx, hold) {
     const I = await getJson('cards/packs/' + CARDS_SEASON + '/index.json'), nm = {}; for (const c of ((I && I.c) || [])) nm[c[0]] = c;
     const at = new Date(now).toISOString();
     const pack = pick.map(([c, x]) => ({ kind: 'leg', set: 'Drama Gift', no: 'DG-' + x[ix('id')], id: 'DG-' + x[ix('id')], n: x[ix('title')], line: x[ix('line')], tag: '🎭 Drama ' + x[ix('drama')], tags: String(x[ix('tags')] || '').split('|').filter(Boolean), img: '', when: x[ix('day')], rare: x[ix('drama')] >= 25 ? 'gold' : 'base', par: '', game: x[ix('id')], drama: x[ix('drama')], won: x[ix('won')], season: x[ix('season')], dg: 1, club: { t: +c, n: (nm[c] && nm[c][1]) || 'Your club', st: (nm[c] && nm[c][2]) || 0 }, at }));
-    await mint(pack); await cardsPlace(kv, id, B, pack, now); B.cards.push(...pack); B.drama = { at: now, n: pack.length }; await save();
+    await mint(pack); await cardsPlace(kv, id, B, pack); B.cards.push(...pack); B.drama = { at: now, n: pack.length }; await save();
     for (const c of new Set(pick.map((p) => p[0]))) await kv.put('cards:drama:' + c, id).catch(() => {});
     await reg(pack, 'drama');
     return out(Object.assign({ ok: true, pack, team: { t: pack[0].club.t, n: 'Drama Gift', drama: 1 }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now, track: B.track || null }, pub(B, id)));
@@ -2790,7 +2783,7 @@ async function cardsRoute1(req, env, ctx, hold) {
     if (itemC) pack.push(itemC);
     pack.push(men[men.length - 1]);
     if (pack[1] === pack[0]) pack.splice(1, 1);
-    await mint(pack); await cardsPlace(kv, id, B, pack, now); B.cards.push(...pack);
+    await mint(pack); await cardsPlace(kv, id, B, pack); B.cards.push(...pack);
     if (refill) B.hillRe = { at: now, was: B.hill };
     B.hill = { t: hc, n: club.n, at: now, v2: 1 }; await save(); await kv.put(kH, id).catch(() => {}); await reg(pack, (refill ? 'hill:refill:' : 'hill:') + hc);
     return out(Object.assign({ ok: true, pack, team: { t: club.t, n: club.n, hill: 1, refill }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now, track: B.track || null }, pub(B, id)));
@@ -2828,7 +2821,7 @@ async function cardsRoute1(req, env, ctx, hold) {
     const dogTake = rnd() < CARDS_TDOGS / Math.max(CARDS_TDOGS, T.clubs.length) ? [{ k: 'tdog:' + T.slug, n: 1, max: CARDS_TDOGS }] : [];
     const [m0, dg] = await takeMany([{ k: 'mint:' + CARDS_SEASON, n: pack.length }, ...dogTake]); pack.forEach((c, i) => { c.mint = m0 + i; });
     if (dg) { const c = pack[Math.floor(rnd() * 4)]; c.par = 'dog'; c.dogNo = dg; }
-    await cardsTourFill(kv, id, { cards: pack, name: B.name }).catch(() => {}); await cardsPlace(kv, id, B, pack, now); B.cards.push(...pack); B.mini = Object.assign({}, B.mini, { [T.slug]: { t: mc, at: now } }); await save(); await kv.put(kM, id).catch(() => {}); await reg(pack, 'mini:' + T.slug + ':' + mc);
+    await cardsTourFill(kv, id, { cards: pack, name: B.name }).catch(() => {}); await cardsPlace(kv, id, B, pack); B.cards.push(...pack); B.mini = Object.assign({}, B.mini, { [T.slug]: { t: mc, at: now } }); await save(); await kv.put(kM, id).catch(() => {}); await reg(pack, 'mini:' + T.slug + ':' + mc);
     return out(Object.assign({ ok: true, pack, team: { t: club.t, n: club.n, mini: T.name }, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now, track: B.track || null }, pub(B, id)));
   }
   // 🎁 redeem a prize card (once): send the real prize to one of your clubs, or pass it on (Benton, Dec 23: "Offer to regift it
@@ -2909,7 +2902,7 @@ async function cardsRoute1(req, env, ctx, hold) {
     if (B.kept[k]) return out({ ok: false, error: 'You already kept ' + club.n + '\'s holo.' });
     if (CARDS_KEEP === 'own' && !mine.includes(t)) return out({ ok: false, error: 'You can keep the holo from your own clubs\' packs. Add ' + club.n + ' to your SB Alerts clubs first.', needClub: true });
     if (CARDS_KEEP === 'one' && Object.keys(B.kept).length) return out({ ok: false, error: 'You already kept your one holo.' });
-    const c = freeze(holo, 'holo', 'preview'); await mint([c]); await cardsPlace(kv, id, B, [c], now); B.cards.push(c); B.kept[k] = holo.id; await save(); await reg([c], 'keep:' + t); return view();
+    const c = freeze(holo, 'holo', 'preview'); await mint([c]); await cardsPlace(kv, id, B, [c]); B.cards.push(c); B.kept[k] = holo.id; await save(); await reg([c], 'keep:' + t); return view();
   }
   if (String(b.do) === 'keepman') {   // ⭐ keep a regular from your own club's preview pack (Slip: "Let them keep any regulars they want too").
     // Always the plain version: the preview's Refractors and Golds are rolled in the page, so re-ripping can't farm shiny cards.
@@ -2918,7 +2911,7 @@ async function cardsRoute1(req, env, ctx, hold) {
     B.keptm = B.keptm || {}; const k = CARDS_SEASON + '|' + m.id;
     if (B.cards.some((c) => c.elf && String(c.id) === String(m.id))) return out({ ok: false, error: 'The elves swapped ' + m.n + ' with another owner. Trade to get him back!' });
     if (B.keptm[k]) return out({ ok: false, error: 'You already kept ' + m.n + '.' });
-    const c = freeze(m, '', 'preview'); await mint([c]); await cardsPlace(kv, id, B, [c], now); B.cards.push(c); B.keptm[k] = 1; await save(); await reg([c], 'keepman:' + t); return view();
+    const c = freeze(m, '', 'preview'); await mint([c]); await cardsPlace(kv, id, B, [c]); B.cards.push(c); B.keptm[k] = 1; await save(); await reg([c], 'keepman:' + t); return view();
   }
   if (String(b.do) === 'xmas') {
     if (now < CARDS_XMAS) return out({ ok: false, error: 'Your Christmas packs open when the rip party starts. Slip will turn it on live.' });
@@ -3077,7 +3070,7 @@ async function cardsRoute1(req, env, ctx, hold) {
     pulled.forEach((c, i) => { c.mint = got[0] + i; });   // a Santa that didn't come leaves one serial unused
     if (extra1) pulled.splice(Math.max(0, pulled.indexOf(holoCard)), 0, extra1);   // the guarantee's own man, with his own serial
     if (bonusC) { bonusC.mint = got[0] + asks[0].n - 1; pulled.splice(Math.max(0, pulled.length - 1), 0, bonusC); }   // 🎭 the bonus game card, the last serial reserved
-    await cardsPlace(kv, id, B, pulled, now); B.cards.push(...pulled); { let k = t, i = 1; while (B.xmas[k]) k = t + '~' + (++i); B.xmas[k] = b.lg ? -now : now; } if (b.lg || b.mixG) { const gone = String(b.mixG || t); B.gopt = (B.gopt || []).filter((o) => String(o.t) !== gone); } if (b.mixG) { B.xmix = B.xmix || {}; B.xmix[opened + 1] = b.mixG; } await save(); await reg(pulled, (b.lg ? 'league:' : 'xmas:') + t + '#' + (opened + 1));
+    await cardsPlace(kv, id, B, pulled); B.cards.push(...pulled); { let k = t, i = 1; while (B.xmas[k]) k = t + '~' + (++i); B.xmas[k] = b.lg ? -now : now; } if (b.lg || b.mixG) { const gone = String(b.mixG || t); B.gopt = (B.gopt || []).filter((o) => String(o.t) !== gone); } if (b.mixG) { B.xmix = B.xmix || {}; B.xmix[opened + 1] = b.mixG; } await save(); await reg(pulled, (b.lg ? 'league:' : 'xmas:') + t + '#' + (opened + 1));
     return out(Object.assign({ ok: true, pack: pulled, ...(elf.length ? { elf: { cards: elf, sig: await cardsElfSig(env, id, elf) } } : {}), opp: b.opp ? 1 : 0, ...(await hillView()), ...(await cardsRoom(kv, id, B)), clubs: mine, rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now, track: B.track || null }, pub(B, id)));
   }
   return out({ ok: false, error: 'Unknown action.' }, 400);
@@ -3377,7 +3370,7 @@ async function cardsTurnin1(env, kv, who, tin, at, retired, box) {
   const [st] = await cardsTake(env, kv, [{ k: 'mint:' + CARDS_SEASON, n: pack.length }]); if (!st) return null;
   pack.forEach((c, i) => { c.mint = st + i; });
   const kT = 'cards:tin:' + tin; if (await kv.get(kT)) return JSON.parse(await kv.get(kT));   // a resend that raced this one
-  await cardsPlace(kv, who, B, pack, at);
+  await cardsPlace(kv, who, B, pack);
   B.cards = (B.cards || []).concat(pack); B.tin = (Number(B.tin) || 0) + 1; B.tins = Object.fromEntries(Object.entries(B.tins || {}).slice(-19).concat([[tin, pack.map((c) => c.mint)]])); await box.save(B); await kv.put(kT, JSON.stringify(pack));
   const name = B.name || '';
   await kv.put(CARDS_REG + CARDS_SEASON + ':r:' + at + ':' + who, JSON.stringify({ at, who, name, src: 'turn-in ' + tin, retired: true, cards: retired.slice(0, 10).map(cardSlim) })).catch(() => {});
@@ -4488,7 +4481,7 @@ async function fbPack(env, C) {
     pack = [...(mineP && oppP ? [...deal(oppP, 1), ...deal(mineP, 2)] : deal(P, 3)), ...(c ? [leg(c, crew)] : plain())];
   }
   const club = P.club;
-  await mint(pack); await cardsPlace(kv, id, B, pack, now); B.cards.push(...pack); B.fbp = wait.filter((x) => x.id !== rid); await save(); await reg(pack, 'fb:' + rid);
+  await mint(pack); await cardsPlace(kv, id, B, pack); B.cards.push(...pack); B.fbp = wait.filter((x) => x.id !== rid); await save(); await reg(pack, 'fb:' + rid);
   if (r && r.pk) { r.pk.st = 'rip'; r.pk.m = pack.map((c) => c.mint); await fbSave(kv, r).catch(() => {}); }
   return view({ pack, team: { t: club.t, n: club.n, fb: 1, crit: critics.length ? 1 : 0 } });
 }
