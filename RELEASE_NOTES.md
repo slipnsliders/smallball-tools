@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.438.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.438.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.438.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.438.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.438.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.438.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.438.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.438.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.67 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 27, 2026 (Club Kit 1.438.1: free packs, a daily pack and tidier card pages)
+- 🎁 **Free packs you haven't ripped yet** (Club Kit 1.438.1): the rip party is over, but the kit still tells you how many free Christmas packs you have left, through New Year's Day.
 - 🌱 **SB Alerts shows Farm Hill charges by today's rules** (website and Hold the Hill 4.88, live now): up to 3 spots up, win by more when you reach further, title shots at the Farm Dog only while the mound is open to you or the Farm Bell rings, 12-hour rematch waits, and Farm items at Farm prices. It still showed the old open ladder. The iPhone widget is fixed too.
 - 🧭 **Shorter drop-down menus on SmallBall.Club** (website, live now): each menu opens with its few main pages, and everything else is folded into small sub-menus that open with a click or a tap. Every page is still there.
 - 🧹 **The Christmas Rip Party is over, and the card pages are tidied up** (website, live now): the free card grab, the stream box and the ticket tree came off the [Rip Dashboard](https://smallball.club/rips/) and [Cards home](https://smallball.club/cards/). Haven't ripped yet? Your free Christmas and Legends packs stay open through New Year's Day.
