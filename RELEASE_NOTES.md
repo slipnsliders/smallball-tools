@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🧢 **The umpire wears navy blue** in the kids' hitting and catching games (smallball.club/hit/), to match the new First League umpire crew.
 - 🎓 **Bet Club Bucks on college games** (Hold the Hill 4.80, smallball.club/hill/bets/): pick a winner in SmallBall College League games on the Bet Board, with /bet or on the Master Form. The first games go up when Hill Season 2 opens on January 1. Only a game that gets played pays: ties, forfeits, canceled games and bets that land after first pitch are refunded, and if SCL corrects a score your bet changes to match. These are our own play-money bets, not run or endorsed by SCL.
 - 🎟️ **Your open bets show again** on the Bet Board, the Hill's Sportsbook tab and /me. The list had been blank since December 22; no bets were lost.
 - 🎓 **Where the College League lives in the Club Kit**: smallball.club/scl/#kit lists every spot, what it does and how to turn it off, with a short version on the Club Kit page.
