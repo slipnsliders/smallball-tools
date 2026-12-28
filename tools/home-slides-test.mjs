@@ -11,14 +11,14 @@ const shown = (p) => p.evaluate(() => [...document.querySelectorAll("#nb .ds")].
 async function page(o) { const c = await b.newContext(o), p = await c.newPage(); p.errs = []; p.on("pageerror", (e) => p.errs.push(e.message)); await p.route((u) => u.hostname !== "127.0.0.1", (r) => r.request().url().endsWith("/simcup") ? r.fulfill({ json: { ok: true, off: o.off, close: Date.UTC(2027, 0, 1, 23), in: Array(18).fill({}) }, headers: { "access-control-allow-origin": "*" } }) : /fonts\.g/.test(r.request().url()) && shots ? r.continue() : r.abort()); await p.clock.install({ time: o.time || Date.UTC(2026, 11, 28, 20) }); return p; }
 for (const [n, o] of [["computer", { viewport: { width: 1371, height: 716 } }], ["phone", { viewport: { width: 390, height: 844 }, hasTouch: true }], ["less motion", { reducedMotion: "reduce" }]]) {
   const p = await page(o), got = [], op = [];
-  for (let i = 0; i < 5; i++) { await p.goto(url, { waitUntil: "load" }); got.push(await up(p)); op.push(await shown(p)); if (shots && i < 4) { await p.waitForTimeout(500); await p.screenshot({ path: path.join(shots, n.replace(" ", "-") + i + ".png") }); } }
-  ok(got.join() === "1,2,3,0,1", n + ": five visits open on Sim Cup, film, soccer, park, Sim Cup", got); ok(op.join(" ") === "1,0,0 0,1,0 0,0,1 0,0,0 1,0,0", n + ": the right picture is up at once, no fade from the park", op);
+  for (let i = 0; i < 6; i++) { await p.goto(url, { waitUntil: "load" }); got.push(await up(p)); op.push(await shown(p)); if (shots && i < 5) { await p.waitForTimeout(500); await p.screenshot({ path: path.join(shots, n.replace(" ", "-") + i + ".png") }); } }
+  ok(got.join() === "1,2,3,4,0,1", n + ": six visits open on Sim Cup, Coaches mode, film, soccer, park, Sim Cup", got); ok(op.join(" ") === "1,0,0,0 0,1,0,0 0,0,1,0 0,0,0,1 0,0,0,0 1,0,0,0", n + ": the right picture is up at once, no fade from the park", op);
   if (n === "computer") {
     ok(/^Sign-ups close in 4 days, 3 hours$/.test(await p.innerText("#cp-q")), "counts down to the lock", await p.innerText("#cp-q")); ok(await p.innerText("#cp-n") === "18 clubs signed up so far", "counts the clubs", await p.innerText("#cp-n"));
     const h = await p.locator("#nb").boundingBox(); await p.mouse.move(h.x + 20, h.y + 60); await p.clock.runFor(10000); ok(await up(p) === 2, "turns with the mouse resting on the picture", await up(p));
-    await p.locator("#ds-go").hover(); await p.clock.runFor(20000); ok(await up(p) === 2, "waits while the mouse is on the button", await up(p));
+    await p.locator("#cm-go").hover(); await p.clock.runFor(20000); ok(await up(p) === 2, "waits while the mouse is on the button", await up(p));
     await p.mouse.move(3, 300); await p.clock.runFor(10000); ok(await up(p) === 3, "then goes on", await up(p));
-    await p.click("#nb-p"); await p.clock.runFor(30000); ok(await up(p) === 3, "❚❚ stops it", await up(p)); await p.click("#nb-p"); await p.clock.runFor(10000); ok(await up(p) === 0, "▶ starts it again", await up(p));
+    await p.click("#nb-p"); await p.clock.runFor(30000); ok(await up(p) === 3, "❚❚ stops it", await up(p)); await p.click("#nb-p"); await p.clock.runFor(10000); ok(await up(p) === 4, "▶ starts it again", await up(p));
     await p.click("#nb-c button:nth-child(3)"); await p.clock.runFor(30000); ok(await up(p) === 2, "a picked dot stays", await up(p));
   }
   if (n === "phone") { await p.evaluate(() => { const nb = document.getElementById("nb"); for (const t of ["pointerdown", "pointercancel"]) nb.dispatchEvent(new PointerEvent(t, { pointerType: "touch", bubbles: true })); }); await p.clock.runFor(10000); ok(await up(p) === 2, "a scroll doesn't stop it", await up(p)); await p.touchscreen.tap(20, 300); await p.clock.runFor(20000); ok(await up(p) === 2, "a tap does", await up(p)); }
@@ -26,5 +26,5 @@ for (const [n, o] of [["computer", { viewport: { width: 1371, height: 716 } }], 
   ok(!p.errs.length, n + ": no errors", p.errs); await p.context().close();
 }
 { const p = await page({ time: Date.UTC(2027, 0, 2, 20) }); await p.goto(url); await p.waitForTimeout(400); ok(await up(p) === 0, "after the lock a new visitor starts at the park", await up(p)); await p.goto(url); await p.waitForTimeout(400); ok(await p.innerText("#cp-q") === "This weekend, 8 PM ET on SBSN" && await p.innerText("#cp-go") === "See the clubs", "and the Sim Cup says it's on", await p.innerText("#cp-q")); }
-{ const p = await page({ off: true }); await p.goto(url); await p.waitForTimeout(400); ok(await up(p) === 2 && await p.locator("#nb-c button:visible").count() === 4, "called off: it steps aside, dot and all", await up(p)); }
+{ const p = await page({ off: true }); await p.goto(url); await p.waitForTimeout(400); ok(await up(p) === 2 && await p.locator("#nb-c button:visible").count() === 5, "called off: it steps aside, dot and all", await up(p)); }
 await b.close(); srv.close(); console.log(bad ? bad + " FAILED" : "all good"); process.exit(bad ? 1 : 0);
