@@ -1,5 +1,5 @@
-// 🍲 Club Bucks bets on the Sunday Simmer (Hold the Hill 4.82): the real bot (/simcup, /simcup/draw) and the real Hill script on one pretend
-// clock, then the real Bet Board page. Nothing touches the network. Run: node tools/hill-simmer-bets-test.mjs [folder for the pictures]
+// 🤖 Club Bucks bets on the Sim Cup (Hold the Hill 4.82): the real bot (/simcup, /simcup/draw) and the real Hill script on one pretend
+// clock, then the real Bet Board page. Nothing touches the network. Run: node tools/hill-simcup-bets-test.mjs [folder for the pictures]
 import fs from "node:fs"; import vm from "node:vm"; import path from "node:path"; import http from "node:http"; import assert from "node:assert"; import { createRequire } from "node:module"; import { fileURLToPath } from "node:url";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), save = process.argv[2], MIN = 60000, HR = 36e5, LOCK = Date.UTC(2027, 0, 3, 1), SHOW = Date.UTC(2027, 0, 4, 1);
 const { default: W } = await import(path.join(root, "discord-bot/worker.js")), RealDate = Date, realFetch = globalThis.fetch;
@@ -34,8 +34,8 @@ let labels;
 { // when lines are up, and what they say
   const w = world(); await w.sync(); assert.equal(w.lines().length, 0, "nothing before the club list locks");
   now = LOCK + MIN; await w.sync(); w.cache = {}; const L = labels = w.lines(); assert.equal(L.length, 32, "16 clubs, two bets each"); assert.equal(new Set(L).size, 32); L.forEach((l) => assert.ok(l.length <= 90 && !/[|<>]/.test(l), l));
-  assert.ok(L.some((l) => /Twins #101 wins/.test(l)) && L.some((l) => /Twins #102 wins/.test(l)), "same names are told apart"); assert.match(L[0], /^🍲 SIMMER · Club 100 wins it all \(/, "the favorite first");
-  assert.deepEqual([...w.G.betOpts_()].filter((l) => /^🍲/.test(l)), L);
+  assert.ok(L.some((l) => /Twins #101 wins/.test(l)) && L.some((l) => /Twins #102 wins/.test(l)), "same names are told apart"); assert.match(L[0], /^🤖 SIM CUP · Club 100 wins it all \(/, "the favorite first");
+  assert.deepEqual([...w.G.betOpts_()].filter((l) => /^🤖/.test(l)), L);
   w.stars[100].stars = 20; w.cache = {}; assert.deepEqual(w.lines(), L, "prices stay put once the list is locked");
   await w.adm({ do: "drop", club: "100" }); w.cache = {}; assert.equal(w.lines().length, 30, "a club taken out: new prices for the rest");
   w.cfg.SIM_BETS = "FALSE"; assert.equal(w.lines().length, 0); w.cfg.SIM_BETS = "TRUE"; w.cfg.SEASON_END = "2027-01-04 23:59"; w.cache = {}; assert.equal(w.lines().length, 0, "nothing that could outlast the Hill season"); 
@@ -44,7 +44,7 @@ let labels;
   const big = world(32); now = LOCK + MIN; await big.sync(); assert.equal(big.lines().length, 64);
 }
 { // placing: open until the show starts and not a second later; the draw can't exist before that
-  const w = world(); now = LOCK + MIN; await w.sync(); const l = w.lab(/Club 100 wins/), b = w.bet(l); assert.equal(b.Market, "SIM"); assert.equal(w.bank(), 9000); assert.match(w.said[2], /Club 100 wins the Simmer/); assert.match([...w.G.myOpenBets_(w.G.cfg_(), "fan@x")][0].what, /^🍲 Club 100 wins the Simmer$/);
+  const w = world(); now = LOCK + MIN; await w.sync(); const l = w.lab(/Club 100 wins/), b = w.bet(l); assert.equal(b.Market, "SIM"); assert.equal(w.bank(), 9000); assert.match(w.said[2], /Club 100 wins the Sim Cup/); assert.match([...w.G.myOpenBets_(w.G.cfg_(), "fan@x")][0].what, /^🤖 Club 100 wins the Sim Cup$/);
   const own = w.lab(/#101 wins/), o = Number(/([−+]\d+)\)$/.exec(own)[1].replace("−", "-")), mine = w.bet(own, 100, "slip@x"); assert.ok(mine.Odds < o, "your own club: extra juice"); w.bet(l, 100, "slip@x"); no(() => w.bet(l, 99999), /only have/);
   w.down = true; w.cache = {}; no(() => w.bet(l), /can't be read/); w.down = false; w.cache = {}; no(() => w.bet(l.replace(/\(.*/, "(+9000)")), /odds moved/);
   now = SHOW - 1000; w.bet(l, 100); assert.equal((await draw(w)).draw, null); const n = w.bets.length;
@@ -63,7 +63,7 @@ const show = async (w) => { now = SHOW + MIN; assert.ok((await draw(w)).draw); n
   const w = world(); now = LOCK + MIN; await w.sync(); const a = w.bet(w.lab(/Club 106 wins/)), b = w.bet(w.lab(/Club 100 wins/)), c = w.bet(w.lab(/Club 100 finishes/)), f = w.bet(w.lab(/Club 108 wins/), 0); await show(w); await w.sync(); w.tick(24 * 60); assert.equal(a.Status, "Open", "no result yet = wait");
   for (const bad of [["100"], ["100", "100", "101", "102"], ["100", "101", "102", "999"], null]) assert.ok((await w.adm({ do: "result", n: 1, places: bad })).error); assert.match((await w.adm({ do: "result", n: 2, places: ["106", "100", "101", "102"] })).error, /isn't this cup/); assert.ok((await w.http("/simcup", { key: "no", do: "result", n: 1, places: ["106", "100", "101", "102"] })).error);
   assert.ok((await w.adm({ do: "result", n: 1, places: ["106", "100", "101", "102"] })).ok); w.tick(5); assert.equal(a.Status, "Open", "not while the show is wrapping up"); w.tick(6); assert.deepEqual([a, b, c, f].map((x) => x.Status), ["Won", "Lost", "Won", "Lost"]);
-  assert.equal(w.bank(), 10000 + a.Profit + c.Profit - 1000); assert.match(w.posts.at(-1), /Sunday Simmer bets[\s\S]*Club 106 wins the Simmer[\s\S]*2 tickets torn up/); const n = w.posts.length; w.tick(); assert.equal(w.posts.length, n, "paid once");
+  assert.equal(w.bank(), 10000 + a.Profit + c.Profit - 1000); assert.match(w.posts.at(-1), /Sim Cup bets[\s\S]*Club 106 wins the Sim Cup[\s\S]*2 tickets torn up/); const n = w.posts.length; w.tick(); assert.equal(w.posts.length, n, "paid once");
   await w.adm({ do: "result", n: 1, places: ["100", "106", "101", "102"] }); w.tick(); assert.deepEqual([a, b, c].map((x) => x.Status), ["Lost", "Won", "Won"]); assert.equal(w.bank(), 10000 + b.Profit + c.Profit - 1000); assert.match(w.posts.at(-1), /corrected/);
 }
 { // money back: called off, late, taken out of the field, the Hill season ends, the next cup
@@ -82,15 +82,15 @@ console.log("bot and script: all good"); globalThis.Date = RealDate; globalThis.
 // ── the Bet Board
 const require = createRequire(import.meta.url); let pw; for (const p of ["playwright-core", "/opt/npm-tools/node_modules/playwright-core", "/opt/node-tools/node_modules/playwright-core", "/opt/node22/lib/node_modules/playwright", "/opt/node22/lib/node_modules/playwright-core"]) { try { pw = require(p); break; } catch (_) {} }
 if (!pw) { console.error("playwright-core not found: page not tested"); process.exit(2); }
-const board = JSON.parse(fs.readFileSync(path.join(root, "docs/hill/board.json"))); board.betOpts = board.betOpts.filter((l) => !/^🍲/.test(l)).slice(0, 12).concat(labels);
+const board = JSON.parse(fs.readFileSync(path.join(root, "docs/hill/board.json"))); board.betOpts = board.betOpts.filter((l) => !/^🤖/.test(l)).slice(0, 12).concat(labels);
 const srv = http.createServer((q, s) => { const f = path.join(root, "docs", decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html")); try { const b = f.endsWith("hill/board.json") ? JSON.stringify(board) : fs.readFileSync(f); s.setHeader("content-type", f.endsWith(".html") ? "text/html" : f.endsWith(".js") ? "text/javascript" : f.endsWith(".css") ? "text/css" : f.endsWith(".json") ? "application/json" : "application/octet-stream"); s.end(b); } catch { s.statusCode = 404; s.end(); } });
-await new Promise((ok) => srv.listen(0, "127.0.0.1", ok)); const at = `http://127.0.0.1:${srv.address().port}/hill/bets/#simmer`, exe = fs.existsSync("/usr/bin/google-chrome") ? { executablePath: "/usr/bin/google-chrome" } : {}, br = await pw.chromium.launch(exe);
+await new Promise((ok) => srv.listen(0, "127.0.0.1", ok)); const at = `http://127.0.0.1:${srv.address().port}/hill/bets/#simcup`, exe = fs.existsSync("/usr/bin/google-chrome") ? { executablePath: "/usr/bin/google-chrome" } : {}, br = await pw.chromium.launch(exe);
 for (const [n, vw] of [["computer", { width: 1280, height: 900 }], ["phone", { width: 390, height: 844 }]]) {
   const p = await br.newPage({ viewport: vw, deviceScaleFactor: save ? 2 : 1 }), errs = [], sent = []; p.on("pageerror", (e) => errs.push(String(e))); await p.addInitScript(() => localStorage.setItem("sbx-alerts-me", '{"e":"fan@x","k":"k"}'));
   await p.route((u) => u.hostname !== "127.0.0.1", (r) => { const u = r.request().url(); if (/\/simcup$/.test(u)) return r.fulfill({ json: { ok: true, at: SHOW, in: [] } }); if (!/league\/web/.test(u)) return r.abort(); const b = r.request().postDataJSON(); if (b.do === "hbet") sent.push(b); return r.fulfill({ json: b.do === "hbetme" ? { ok: true, me: { name: "Fan", club: "Fan FC", bank: 10000, cap: 420, on: true, free: true, open: [] } } : { ok: true } }); });
-  await p.goto(at); await p.waitForSelector(".tabs button.on"); await p.waitForTimeout(400); assert.match(await p.locator(".tabs button.on").innerText(), /Simmer\s*32/, "the link opens this section"); assert.equal(await p.locator("#secs .card").count(), 2); assert.equal(await p.locator("#secs .odd").count(), 32);
+  await p.goto(at); await p.waitForSelector(".tabs button.on"); await p.waitForTimeout(400); assert.match(await p.locator(".tabs button.on").innerText(), /Sim Cup\s*32/, "the link opens this section"); assert.equal(await p.locator("#secs .card").count(), 2); assert.equal(await p.locator("#secs .odd").count(), 32);
   const txt = await p.locator("#secs").innerText(); assert.match(txt, /Who wins it all\?/); assert.match(txt, /Who finishes in the top 4\?/); assert.match(txt, /Bets close/); assert.match(txt, /public random number/); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "no sideways scroll");
-  if (save) { fs.mkdirSync(save, { recursive: true }); await p.locator("#secs").scrollIntoViewIfNeeded(); await p.screenshot({ path: path.join(save, "simmer-bets-" + n + ".png"), fullPage: n === "computer" }); }
+  if (save) { fs.mkdirSync(save, { recursive: true }); await p.locator("#secs").scrollIntoViewIfNeeded(); await p.screenshot({ path: path.join(save, "simcup-bets-" + n + ".png"), fullPage: n === "computer" }); }
   const first = p.locator("#secs .odd").first(), want = await first.getAttribute("data-l"); await first.click(); await p.locator("#t-bt button", { hasText: "Bet now" }).click(); await p.waitForTimeout(300); assert.equal(sent.length, 1); assert.equal(sent[0].pick, want); assert.deepEqual(errs, []); await p.close();
 }
 await br.close(); srv.close(); console.log("page: all good");
