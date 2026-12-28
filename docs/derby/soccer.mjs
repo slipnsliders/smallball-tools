@@ -129,7 +129,7 @@ function swirl(c, x, y, r, side, top, a) {
   if (a < .05) return; const t = G.host.calm ? 0 : G.clock * 9; c.save(); c.translate(x, y); c.globalAlpha = a; c.lineCap = "round"; const flat = Math.abs(side) > top * 30, s = flat ? Math.sign(side) : 1; if (!flat) c.rotate(-Math.PI / 2); for (const [w, col] of [[3.4, "rgba(18,41,77,.75)"], [1.9, "#ffd84a"]]) for (let i = 0; i < 2; i++) { const from = t * s + i * Math.PI; c.beginPath(); c.ellipse(0, 0, r * 1.75, r * .62, 0, from, from - s * 1.7, s > 0); c.strokeStyle = col; c.lineWidth = w; c.stroke(); } c.restore();
 }
 // ── the two men: 16 poses in art/soccer-men.png (scripts/derby-soccer-men.py), painted in the player's colors ──
-const MEN = new Image(), CW = 112, CH = 126; MEN.src = new URL("art/soccer-men.png?v=1", import.meta.url).href; let dyed = {};
+const MEN = new Image(), CW = 112, CH = 126; MEN.src = new URL("art/soccer-men.png?v=2", import.meta.url).href; let dyed = {};
 const lying = () => ready() && G.k.dive && Math.abs(G.k.dx) >= 5 && G.ph !== "fly" && G.t > .4;   // the dive is over
 const ready = () => MEN.complete && MEN.naturalWidth > 0;
 const men = (who, look) => { const k = look.join(); if (!dyed[who] || dyed[who].k !== k) dyed[who] = { k, im: dye(MEN, ...look) }; return dyed[who].im; };
@@ -139,12 +139,12 @@ function keeper(c) {
   const k = G.k, im = men("them", otherLook()), z = .62, s = Math.sign(k.dx), far = Math.abs(k.dx), calm = G.host.calm, x = 200 + k.lean + k.dx, foot = LINE + 3, [hx, hy] = hands(), shade = (w) => dot(c, x, foot - 1, w, 3, "rgba(0,0,0,.3)");
   if (k.dive && far >= 5) {   // he dives left in the picture, so the other way is flipped. In the air his gloves are what's lined up
     if (k.dive < .3) { shade(16); return pose(c, im, 12, 54, 112, x, foot, z, s > 0); }
-    shade(26); return lying() ? pose(c, im, 14, 16, 112, hx, foot, z, s > 0) : pose(c, im, 13, 16, 47, hx, Math.min(hy, foot - 38), z, s > 0);
+    shade(26); return lying() ? pose(c, im, 14, 10, 112, hx, foot, z, s > 0) : pose(c, im, 13, 16, 44, hx, Math.min(hy, foot - 38), z, s > 0);
   }
   const done = G.ph === "done" || G.ph === "over"; shade(15);
   if ((G.how === "out" || G.how === "post") && done && G.t > .3) return pose(c, im, 15, 56, 112, x, foot, z);
-  if (k.dive && k.up > 9) return pose(c, im, 10, 56, 113, x, foot - Math.max(0, k.up - 14), z);
-  if (k.dive && (k.up < -3 || G.how === "save")) return pose(c, im, 11, 57, 112, x, foot, z);
+  if (k.dive && k.up > 9) return pose(c, im, 10, 56, 116, x, foot - Math.max(0, k.up - 14), z);
+  if (k.dive && (k.up < -3 || G.how === "save")) return pose(c, im, 11, 55, 112, x, foot, z);
   const sway = calm ? 0 : Math.sin(G.clock * (G.lvl === 3 ? 7 : 3.4)); pose(c, im, k.lean < -3 ? 9 : k.lean > 3 ? 9 : sway > .3 && !k.lean ? 9 : 8, 56, 112, x + sway * 1.5, foot, z, k.lean < -3);
 }
 const STEPS = [0, 1, 2, 3, 2, 1, 4];   // the run up, ending with his leg back
@@ -153,7 +153,7 @@ function kicker(c, mx, my, u) {
   if (G.ph === "run" || G.ph === "aim") p = u > .05 ? STEPS[Math.min(6, Math.floor(u * 7))] : 0;
   else if (G.ph === "fly") p = G.stop > 0 || G.t < .1 ? 5 : 6;
   else if (done && G.good) { p = 7; if (!calm) y -= Math.abs(Math.sin(G.t * 8)) * 7; }
-  dot(c, mx, my - 1, 15 * z / .7, 4.4 * z / .7, "rgba(0,0,0,.3)"); pose(c, im, p, 55, 114, mx, y, z);
+  dot(c, mx, my - 1, 15 * z / .7, 4.4 * z / .7, "rgba(0,0,0,.3)"); pose(c, im, p, 55, 112, mx, y, z);
 }
 function draw(c, art) {
   const k = G.k, Q = G.Q, done = G.ph === "done" || G.ph === "over", hot = G.host.streak >= 3, [bx, by] = ballAt();

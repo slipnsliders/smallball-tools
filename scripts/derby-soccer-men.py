@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """⚽ The Derby's soccer men: cuts the two Gemini sheets (4 x 2 poses on magenta) into docs/derby/art/soccer-men.png.
-   python3 -I scripts/derby-soccer-men.py <folder with kicker-raw.png and keeper-raw.png>
+   python3 -I scripts/derby-soccer-men.py <folder with kicker-raw-2.png and keeper-raw-2.png>
 Top two rows = the kicker, bottom two = the keeper, 112 x 126 a pose. Every pixel is snapped to one of SmallBall's color groups so
 soccer.mjs can paint any club: pure gray = uniform, blue (hue .60 to .68) = cap and socks, the rest = skin.
 Alpha 250 = never recolored (boots, the keeper's gloves). Prints where the feet and gloves sit, for POSE in docs/derby/soccer.mjs."""
@@ -8,7 +8,7 @@ import colorsys, os, sys
 import numpy as np
 from PIL import Image
 W, H, S = 112, 126, 3
-MORE = {(1, 3): (45, 87, 70, 103), (1, 4): (25, 60, 36, 70), (1, 6): (17, 94, 31, 105)}   # gloves that touch his shirt or shorts: x, y, x, y in that pose
+MORE = {(1, 3): [(40, 91, 55, 105), (57, 91, 73, 105)], (1, 6): [(38, 103, 55, 112)]}   # gloves that touch his shirt or shorts: x, y, x, y in that pose
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 
 def blobs(m):
@@ -26,7 +26,7 @@ def blobs(m):
 
 sheet = np.zeros((H * 4, W * 4, 4), np.uint8)
 for who, name in enumerate(("kicker", "keeper")):
-    raw = np.array(Image.open(os.path.join(sys.argv[1], name + "-raw.png")).convert("RGB")).astype(int)
+    raw = np.array(Image.open(os.path.join(sys.argv[1], name + "-raw-2.png")).convert("RGB")).astype(int)
     r, g, b = raw[..., 0], raw[..., 1], raw[..., 2]
     man = ~((np.minimum(r, b) - g > 45) & (abs(r - b) < 90))   # not magenta, nor the pink fringe
     for i in range(8):
@@ -50,8 +50,8 @@ for who, name in enumerate(("kicker", "keeper")):
             elif who and got is not shirt and near and len(got) > 25 and v > 120:
                 for y, x in got: out[y, x, 3] = 250
                 gloves.append((len(got), a[:, 1].mean(), a[:, 0].mean()))
-        if (who, i) in MORE:
-            x0, y0, x1, y1 = MORE[who, i]; box = out[y0:y1, x0:x1]; box[(kind[y0:y1, x0:x1] == 1) & (box[..., 0] > 120), 3] = 250
+        for x0, y0, x1, y1 in MORE.get((who, i), []):
+            box = out[y0:y1, x0:x1]; box[(kind[y0:y1, x0:x1] == 1) & (box[..., 0] > 120), 3] = 250
         sheet[(who * 2 + i // 4) * H:(who * 2 + i // 4) * H + H, i % 4 * W:i % 4 * W + W] = out
         print(name, i, "mid", round(mid), "feet", feet, "gloves", [(n, round(x), round(y)) for n, x, y in gloves])
 Image.fromarray(sheet).save(os.path.join(root, "docs/derby/art/soccer-men.png"), optimize=True)
