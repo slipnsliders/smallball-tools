@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.436.0
+// @version      1.437.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @exclude      https://play.smallball.com/soccer*
@@ -643,7 +643,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.436.0";   // filled in by the build
+  const KIT_VERSION = "1.437.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4834,6 +4834,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.437.0", d: "Dec 27", sw: ["sbmlb"], items: ["⚾ <b>The Lockout League's community chat is on the SBMLB page.</b> Open <b>Leagues, SBMLB, Chat</b>. It's the same chat as League Community on smallball.club: everyone's posts and every series' chirps, new ones on their own. Anyone can read. Sign in once with your league email to post, chirp at your series and react. The tab counts what's new, and with Spoiler Guard on Full it waits for a tap."] },
     { v: "1.436.0", d: "Dec 27", items: ["🕰️ <b>Hold the Hill and Tournaments have a new look</b>: the same clean 2005 look as the College League and SBMLB pages, day and night. One title box, tabs on top, and plain tables for the climb, charges, results, bets, who's in and past champions. Every button works like before."] },
     { v: "1.435.0", d: "Dec 27", items: ["🟢 <b>User Leagues page:</b> a full snapshot of every league run by players: Hold the Hill, the Farm Hill, SBMLB, the College League, the CFB Playoff and leagues other groups list. One table shows what's on now, who's on top and how many clubs are in. Below it each league has its leaders, its next games and your clubs, with buttons to its Club Kit page and its website. It's under Leagues."] },
     { v: "1.434.0", d: "Dec 27", k: "small", items: ["▶ <b>Games started, for every ProLeague team and league.</b> The visiting club starts every ProLeague game, and most clubs have 10 of their own to start. The ProLeague tables now show how many each club has started, as a percentage, with each league’s total and how many clubs haven’t started one yet. It takes the place of the earlier guess at inactive clubs."] },
@@ -26312,7 +26313,7 @@ P .ca-say{font-size:15px}P .ca-say b{font-size:21px}P .ca-note{margin:8px 0 0;fo
   // League Central reads; nothing is worked out differently here: day winners are the league's own (d.w), games behind as League Central.
   // Inside SmallBall: team names, and a rep is the owner's name + club ID (never SBSN's city names or the club's name). No real logos.
   const MLP = { tab: "standings", team: "", go: false, show: false };
-  const MLP_TABS = [["standings", "Standings"], ["series", "This series"], ["schedule", "Schedule"], ["teams", "Teams"]], mlpDay = 864e5;
+  const MLP_TABS = [["standings", "Standings"], ["series", "This series"], ["schedule", "Schedule"], ["teams", "Teams"], ["chat", "Chat"]], mlpDay = 864e5;
   const mlpGet = () => { const D = caGet("docs/league/league.json", 60000); if (D && Array.isArray(D.cities) && !(DUE.lg && DUE.lg.updated > D.updated)) DUE.lg = D; return D; };
   const mlpHalf = (n) => { n = +n || 0; const f = Math.floor(n); return n - f >= 0.5 ? (f || "") + "½" : String(f); };   // a win over a much smaller club counts as half (gap, gapWin)
   const mlpCity = (D, c) => clpL(D.cities).find((x) => x.city === c) || { city: c, team: c, reps: [] };
@@ -26374,25 +26375,125 @@ P .ca-say{font-size:15px}P .ca-say b{font-size:21px}P .ca-note{margin:8px 0 0;fo
       '<p class="ca-note">🧢 is the team\'s captain. A team can have up to ' + (+D.cap || 8) + " clubs.</p>" +
       (open.length ? '<div class="ca-stack" style="margin-top:14px">' + caBox("", "Teams that need a club", '<div class="sbx-mlp-o">' + open.map((c) => mlpTeam({ cities: [{ ...c, id: "" }] }, c.city)).join("") + '</div><p class="ca-note"><a href="' + SBX_SITE + 'league/join/" target="_blank" rel="noopener">Pick one and join ›</a></p>') + "</div>" : "");
   }
+  // 💬 The league's community chat on the SBMLB page (#/sbmlb/chat; Benton, Dec 27, 2026). The same chat as smallball.club/league/community/:
+  // the sbsn-live relay's /club keeps it (community posts + every series' chirps). Anyone can read. Reps post with the league's own sign-in
+  // (an emailed code; its key isn't the SB Alerts one), kept as "sbx-lg". The chat is one lasting element that mlpRender puts back, so a
+  // message being typed is never wiped. Everything people write goes through esc().
+  const MLC_API = "https://sbsn-live.bamafan425.workers.dev/club", MLC_LINK = "sbx-lg", MLC_SEEN = "sbx-lg-seen", MLC_RX = ["🔥", "😂", "🧂", "👏"];
+  const MLC = { el: null, D: null, msgs: null, series: [], me: null, out: false, view: "all", to: "c", as: "", mail: "", draft: "", del: "", low: true, top: 0, seq: 0, at: 0, busy: false, down: false };
+  const mlcA = (v) => (Array.isArray(v) ? v.map(String) : []);
+  const mlcKey = () => { try { const o = JSON.parse(localStorage.getItem(MLC_LINK) || "null"); return o && o.e && o.k ? o : null; } catch (_) { return null; } };
+  const mlcForget = () => { try { localStorage.removeItem(MLC_LINK); } catch (_) {} MLC.me = null; MLC.out = false; MLC.as = ""; MLC.seq++; };
+  const mlcQ = (s) => (MLC.el ? MLC.el.querySelector(s) : null), mlcErr = (t) => { const e = mlcQ(".sbx-mlc-e"); if (e) e.textContent = t || ""; };
+  const mlcOpen = () => MLP.tab === "chat" && !!MLC.el && MLC.el.isConnected && !document.hidden;
+  async function mlcPost(url, o) { const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(o) }); return r.json(); }
+  const mlcCall = (o) => { const L = mlcKey(); return mlcPost(MLC_API, L ? { e: L.e, k: L.k, ...o } : o); };
+  const mlcNew = () => { let s = 0; try { s = +localStorage.getItem(MLC_SEEN) || 0; } catch (_) {} return s ? clpL(MLC.msgs).filter((m) => m.t > s && !m.mine).length : 0; };
+  function mlcSaw() { const t = clpL(MLC.msgs).reduce((n, m) => Math.max(n, +m.t || 0), 0) || 1; try { if (t > (+localStorage.getItem(MLC_SEEN) || 0)) localStorage.setItem(MLC_SEEN, String(t)); } catch (_) {} }
+  async function mlcLoad(low) {
+    const n = ++MLC.seq, L = mlcKey(); MLC.at = Date.now(); let j = null;
+    try { j = await mlcCall(L ? { do: "lme", club: MLC.as } : { do: "lread" }); } catch (_) {}
+    if (n !== MLC.seq) return;   // a newer answer is on its way, or you just signed out
+    MLC.down = !j || (!Array.isArray(j.msgs) && !j.out);
+    if (j && j.out) { mlcForget(); mlcErr("Your sign-in ran out. Sign in again to post."); if (!Array.isArray(j.msgs)) return mlcLoad(low); }
+    if (j && Array.isArray(j.msgs)) { MLC.msgs = clpL(j.msgs).filter((m) => typeof m.src === "string" && m.k); MLC.series = clpL(j.series); }
+    if (j && j.ok && "me" in j) { MLC.me = j.me || null; MLC.out = !!j.notRep; }
+    if (low) MLC.low = true;
+    if (mlcOpen()) mlcSaw(); else if (!MLC.seenOnce) { MLC.seenOnce = 1; try { if (MLC.msgs && !localStorage.getItem(MLC_SEEN)) mlcSaw(); } catch (_) {} }
+    mlcPaint(); mlpRender();
+  }
+  const mlcTeam = (c) => mlpCity(MLC.D, c).team, mlcAbc = (c) => (LG_T[c] || [c])[0];
+  const mlcSer = (id) => { const s = MLC.series.find((x) => x.id === id); return s ? mlcAbc(s.a) + " at " + mlcAbc(s.h) : "Series"; };
+  const mlcMay = (m) => { const me = MLC.me; return !!me && (m.src === "c" || mlcA(me.can).includes(m.src) || (m.src[0] === "M" && clpL(me.clubs).some((c) => c.team === m.sa || c.team === m.sh))); };
+  const mlcWhen = (t) => etWhen(t, Date.now() - t < 6 * mlpDay ? { weekday: "short" } : { month: "short", day: "numeric" }, true);
+  function mlcMsg(m) {
+    const may = mlcMay(m), W = SBX_SITE + "league/", id = clpI(m.c), at = m.src !== "c" && m.sa && m.sh;
+    const tag = !at ? "" : '<a class="sbx-mlc-g" target="_blank" rel="noopener" href="' + W + (m.src[0] === "M" ? "matchup/#" + encodeURIComponent([m.sa, m.sh].map((c) => mlcAbc(c).toLowerCase()).sort().join("-")) : "series/#" + encodeURIComponent(m.src)) + '">🗣 ' + esc(mlcTeam(m.sa)) + (m.src[0] === "M" ? " and " : " at ") + esc(mlcTeam(m.sh)) + "</a>";
+    const rx = MLC_RX.map((e) => { const n = +(m.rx || {})[e] || 0, on = mlcA(m.my).includes(e); return n || may ? '<button type="button" data-mlc="rx" data-e="' + e + '" data-k="' + esc(m.k) + '" aria-pressed="' + on + '"' + (may ? "" : " disabled") + ">" + e + (n ? " " + n : "") + "</button>" : ""; }).join("");
+    return '<li><div class="sbx-mlc-h">' + mlpTeam(MLC.D, m.tm) + "<span>" + esc(tOwn({ o: m.n })) + (id ? ' <a href="#/team/' + id + '">' + id + "</a>" : "") + "</span><time>" + esc(mlcWhen(+m.t)) + "</time></div>" + tag + '<div class="sbx-mlc-x">' + esc(m.x) + "</div>" +
+      (rx || m.mine ? '<div class="sbx-mlc-r">' + rx + (m.mine ? '<button type="button" class="sbx-mlc-d" data-mlc="del" data-k="' + esc(m.k) + '">' + (MLC.del === m.k ? "Tap again to delete" : "Delete") + "</button>" : "") + "</div>" : "") + "</li>";
+  }
+  function mlcSay() {   // the bottom part: post, or sign in
+    const me = MLC.me, x = ' target="_blank" rel="noopener"', out = '<button type="button" class="ca-a" data-mlc="out">Sign out</button>';
+    if (!mlcKey()) return MLC.mail ? '<p>We sent a 6-digit code to <b>' + esc(MLC.mail) + '</b>.</p><form class="sbx-mlc-f" data-f="code"><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" aria-label="6-digit code" placeholder="6-digit code"><button class="ca-btn sbx-mlp-go">Sign in</button><button type="button" class="ca-btn" data-mlc="back">Use another email</button></form>'
+      : '<p>Do you play for a team? Sign in with your league email to post.</p><form class="sbx-mlc-f" data-f="mail"><input name="mail" type="email" autocomplete="email" aria-label="Your league email" placeholder="you@example.com"><button class="ca-btn sbx-mlp-go">Email me a code</button></form><p class="ca-note">Joined on Discord? Type <b>/league email</b> there first. New here? <a href="' + SBX_SITE + 'league/join/"' + x + ">Join a team</a>.</p>";
+    if (MLC.out) return '<p>You\'re signed in, but you don\'t play for a team yet. <a href="' + SBX_SITE + 'league/join/"' + x + ">Join one</a> to post. " + out + "</p>";
+    if (!me) return "<p>" + (MLC.down ? "Your sign-in couldn't be checked. It tries again by itself." : "Checking your sign-in…") + " " + out + "</p>";
+    const can = mlcA(me.can), C = clpL(me.clubs), opt = (v, t, on) => '<option value="' + esc(v) + '"' + (on ? " selected" : "") + ">" + esc(t) + "</option>";
+    return '<div class="ca-pick"><label>Post to <select data-mlc="to">' + opt("c", "Everyone in the league", MLC.to === "c") + can.map((id) => opt(id, "Series: " + mlcSer(id), MLC.to === id)).join("") + "</select></label>" +
+      (C.length > 1 ? '<label>Post as <select data-mlc="as">' + C.map((c) => opt(c.club, mlcTeam(c.team) + ", " + c.club, String(c.club) === String(me.club))).join("") + "</select></label>" : "") + "</div>" +
+      '<form class="sbx-mlc-f" data-f="post"><textarea name="x" rows="2" maxlength="' + (MLC.to === "c" ? 400 : 280) + '" aria-label="Your message" placeholder="' + (MLC.to === "c" ? "Say something to the league" : "Chirp at " + esc(mlcSer(MLC.to))) + '"></textarea><button class="ca-btn sbx-mlp-go">Post</button></form><p class="ca-note">You\'re ' + esc(tOwn({ o: me.name })) + ", club " + esc(me.club) + ". " + out + "</p>";
+  }
+  function mlcPaint() {
+    const el = MLC.el; if (!el || !MLC.D) return; const can = MLC.me ? mlcA(MLC.me.can) : [];
+    if (!["all", "c", "ch"].includes(MLC.view) && !can.includes(MLC.view)) MLC.view = "all"; if (MLC.to !== "c" && !can.includes(MLC.to)) MLC.to = "c";
+    const put = (sel, h) => { const b = mlcQ(sel); if (b._h === h) return false; b._h = h; b.innerHTML = h; return true; };
+    const f = document.activeElement, fk = f && el.contains(f) && f.dataset.mlc === "rx" ? [f.dataset.k, f.dataset.e] : null;
+    put(".sbx-mlc-v", [["all", "Everything"], ["c", "Community"], ["ch", "Series chirps"]].concat(can.map((id) => [id, mlcSer(id)])).map(([k, t]) => '<button type="button" class="ca-btn" data-mlc="view" data-v="' + esc(k) + '" aria-pressed="' + (k === MLC.view) + '">' + esc(t) + "</button>").join(""));
+    const L = clpL(MLC.msgs).filter((m) => MLC.view === "all" || (MLC.view === "ch" ? m.src !== "c" : m.src === MLC.view)), feed = mlcQ(".sbx-mlc-l");
+    const drew = put(".sbx-mlc-l", !MLC.msgs ? "<p>" + (MLC.down ? "The chat didn't load. It tries again by itself." : "Loading…") + "</p>" : L.length ? '<ul class="ca-clubs">' + L.map(mlcMsg).join("") + "</ul>" : "<p>Nothing here yet. Be the first.</p>");
+    if (drew || MLC.low) mlcScroll(); if (fk) { const b = [...feed.querySelectorAll('[data-mlc="rx"]')].find((x) => x.dataset.k === fk[0] && x.dataset.e === fk[1]); if (b && document.activeElement !== b) b.focus({ preventScroll: true }); }
+    const typing = f && el.contains(f) && f.name === "x"; if (put(".sbx-mlc-s", mlcSay())) { const t = mlcQ("textarea"); if (t) { t.value = MLC.draft; if (typing) t.focus({ preventScroll: true }); } }
+  }
+  function mlcScroll() { const l = mlcQ(".sbx-mlc-l"); if (l && l.isConnected) l.scrollTop = MLC.low ? l.scrollHeight : MLC.top; }
+  async function mlcDo(b, job) {   // one tap, one send; what went wrong shows under the box
+    if (MLC.busy) return; MLC.busy = true; if (b) b.disabled = true; mlcErr(""); let j = null;
+    try { j = await job(); } catch (_) {} MLC.busy = false; if (b) b.disabled = false;
+    if (j && j.out) { mlcForget(); mlcPaint(); }
+    if (!j || !j.ok) { mlcErr((j && j.error) || "That didn't go through. Check your connection and try again."); return null; } return j;
+  }
+  function mlcMake() {
+    const el = MLC.el = document.createElement("div"); el.id = "sbx-mlc";
+    el.innerHTML = '<div class="ca-two ca-wide">' + caBox("", "League chat", '<div class="sbx-mlc-v" role="group" aria-label="Show"></div><div class="sbx-mlc-l" role="log" tabindex="0" aria-label="Messages"></div>') + caBox("", "Post a message", '<div class="sbx-mlc-s"></div><p class="sbx-mlc-e" role="alert"></p>') + "</div>" +   // beside the messages on a computer, so the corner chips never sit on it
+      '<p class="ca-note">Anyone can read this. It\'s the same chat as <a href="' + SBX_SITE + 'league/community/" target="_blank" rel="noopener">League Community</a> on smallball.club. Your team\'s private chat is in its <a href="' + SBX_SITE + 'league/club/" target="_blank" rel="noopener">Clubhouse</a>.</p>';
+    const l = mlcQ(".sbx-mlc-l"); l.addEventListener("scroll", () => { if (!l.isConnected) return; MLC.top = l.scrollTop; MLC.low = l.scrollHeight - l.scrollTop - l.clientHeight < 60; });
+    for (const t of ["keydown", "keyup", "keypress"]) el.addEventListener(t, (e) => { if (!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; e.stopPropagation(); if (t === "keydown" && e.key === "Enter" && !e.shiftKey && !e.isComposing && e.target.name === "x") { e.preventDefault(); e.target.form.requestSubmit(); } });
+    el.addEventListener("input", (e) => { if (e.target.name === "x") MLC.draft = e.target.value; });
+    el.addEventListener("change", (e) => { const k = e.target.dataset.mlc; if (k === "to") { MLC.to = e.target.value; mlcPaint(); } else if (k === "as") { MLC.as = e.target.value; mlcLoad(); } });
+    el.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-mlc]"); if (!b || b.disabled || b.tagName === "SELECT") return; const k = b.dataset.mlc;
+      if (k === "view") { MLC.view = b.dataset.v; if (MLC.view !== "all" && MLC.view !== "ch") MLC.to = MLC.view; MLC.low = true; mlcPaint(); const n = [...el.querySelectorAll('[data-mlc="view"]')].find((x) => x.dataset.v === MLC.view); if (n) n.focus({ preventScroll: true }); return; }
+      if (k === "back") { MLC.mail = ""; mlcErr(""); return mlcPaint(); }
+      if (k === "out") { mlcForget(); mlcErr(""); mlcPaint(); return mlcLoad(); }
+      const m = clpL(MLC.msgs).find((x) => x.k === b.dataset.k); if (!m) return; const n = +m.k.slice(m.k.lastIndexOf(":") + 1), to = m.src === "c" ? {} : m.src[0] === "M" ? { mu: m.src.slice(1) } : { sid: m.src };
+      if (k === "del" && MLC.del !== m.k) { MLC.del = m.k; return mlcPaint(); }
+      mlcDo(b, () => mlcCall(k === "rx" ? { do: m.src === "c" ? "lrx" : "crx", s: n, em: b.dataset.e, ...to } : { do: m.src === "c" ? "ldel" : "cdel", s: n, ...to })).then((j) => { if (j && k === "del") { MLC.del = ""; MLC.msgs = MLC.msgs.filter((x) => x.k !== m.k); mlcPaint(); } mlcLoad(); });
+    });
+    el.addEventListener("submit", async (e) => {
+      e.preventDefault(); const f = e.target, b = f.querySelector("button"), v = f.querySelector("input,textarea").value.trim();
+      if (f.dataset.f === "mail") { if (!/^\S+@\S+\.\S+$/.test(v)) return mlcErr("Type your email first."); const m = v.toLowerCase(); if (await mlcDo(b, () => mlcPost(HC_API, { do: "login", email: m }))) { MLC.mail = m; mlcPaint(); const c = mlcQ('[name="code"]'); if (c) c.focus(); } return; }
+      if (f.dataset.f === "code") { const j = await mlcDo(b, () => mlcPost(HC_API, { do: "verify", email: MLC.mail, code: v.replace(/\D/g, "") })); if (!j) return; if (!j.k) return mlcErr("That didn't work. Ask for a new code."); try { localStorage.setItem(MLC_LINK, JSON.stringify({ e: j.email || MLC.mail, k: j.k })); } catch (_) {} MLC.mail = ""; mlcPaint(); return mlcLoad(); }
+      if (!v) return; const j = await mlcDo(b, () => mlcCall(MLC.to === "c" ? { do: "lpost", x: v, club: MLC.as } : { do: "chirp", sid: MLC.to, x: v })); if (!j) return;
+      if (MLC.draft.trim() === v) MLC.draft = ""; const t = mlcQ("textarea"); if (t) { t.value = MLC.draft; t.focus({ preventScroll: true }); } if (MLC.view !== "all" && (MLC.view === "ch" ? MLC.to === "c" : MLC.view !== MLC.to)) MLC.view = "all"; mlcLoad(true);
+    });
+  }
+  function mlcMount(D) { const slot = document.getElementById("sbx-mlc-at"); if (!slot) return; MLC.D = D; if (!MLC.el) mlcMake(); const back = MLC.el.parentNode !== slot; if (back) slot.appendChild(MLC.el); mlcPaint(); if (back) mlcScroll(); if (MLC.msgs && !document.hidden) mlcSaw(); }
+  setInterval(() => { try { if (!document.hidden && SBXR.kind === "sbmlb" && Date.now() - MLC.at > (mlcOpen() ? 11500 : 59000)) mlcLoad(); } catch (_) {} }, 3000);
   function mlpRender() {
     const el = document.getElementById("sbx-hpage"); if (!el || el.dataset.kind !== "sbmlb") return; caCss(); clpCss();
     if (!document.getElementById("sbx-mlp-css")) { const st = document.createElement("style"); st.id = "sbx-mlp-css"; const P = '#sbx-hpage[data-kind="sbmlb"] ';
       st.textContent = P + ".sbx-mlp-t{display:inline-flex;align-items:center;gap:8px;min-width:0}" + P + ".sbx-mlp-t i{flex:none;box-sizing:border-box;width:42px;padding:2px 0;border:2px solid;border-radius:6px;font:900 12px/1.25 system-ui,sans-serif;text-align:center}" + P + ".sbx-mlp-t :is(a,b){display:inline;font-size:inherit}" + P + ".sbx-mlp-w{font-weight:800}" + P + ".sbx-mlp-p{display:flex;flex-wrap:wrap;gap:8px}" + P + ".sbx-mlp-p a{height:auto;min-height:36px;background:var(--sbx-c-on);color:#fff}" + P + ".ca-clubs p{margin:6px 0 0}" +
-        P + ".sbx-mlp-l{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}" + P + ".sbx-mlp-o{display:grid;gap:8px 14px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}" + P + ".ca-btn.sbx-mlp-go{background:#facc15;border-color:#facc15;color:#1b1300}" + P + ".ca-stack>p{margin:0}";
+        P + ".sbx-mlp-l{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}" + P + ".sbx-mlp-o{display:grid;gap:8px 14px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}" + P + ".ca-btn.sbx-mlp-go{background:#facc15;border-color:#facc15;color:#1b1300}" + P + ".ca-stack>p{margin:0}" +
+        P + ".sbx-mlp-n{margin-left:6px;padding:1px 7px;border-radius:999px;background:#dc2626;color:#fff;font:800 12px/1.4 system-ui,sans-serif}" + P + ".sbx-mlc-v," + P + ".sbx-mlc-r{display:flex;flex-wrap:wrap;gap:6px}" + P + '.sbx-mlc-v [aria-pressed="true"],' + P + '.sbx-mlc-r [aria-pressed="true"]{background:#1d4ed8;border-color:#1d4ed8;color:#fff}' +
+        P + "#sbx-mlc{padding-bottom:64px}" + P + ".sbx-mlc-l{min-height:140px;max-height:clamp(280px,100vh - 440px,640px);margin:10px 0 0;overflow-y:auto;overscroll-behavior:contain}" + P + ".sbx-mlc-h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}" + P + ".sbx-mlc-h time{margin-left:auto;font-size:12.5px;color:var(--ink-2,#b3bcd3)}" + P + ".sbx-mlc-g{display:inline-block;margin-top:6px;font-size:13px}" + P + ".sbx-mlc-x{margin:6px 0;font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere}" +
+        P + ".sbx-mlc-r button{min-height:30px;padding:0 10px;border:1px solid var(--line,#2b3654);border-radius:999px;background:var(--panel,#111a2e);color:var(--ink,#e5e7eb);font-size:13px}" + P + ".sbx-mlc-r button:disabled{cursor:default}" + P + ".sbx-mlc-f{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0}" + P + ".sbx-mlc-f :is(input,textarea){flex:1 1 220px;min-width:0;box-sizing:border-box;min-height:42px;margin:0;padding:8px 10px;border:1px solid var(--line,#2b3654);border-radius:8px;background:var(--panel-2,#1b2540);color:var(--ink,#e5e7eb);font:500 16px/1.4 system-ui,sans-serif;resize:vertical}" +
+        P + ".sbx-mlc-s .ca-pick{margin-bottom:8px}" + P + ".sbx-mlc-s .ca-pick label{flex:1 1 100%}" + P + ".sbx-mlc-s .ca-pick select{width:100%;margin:4px 0 0}" + P + ".sbx-mlc-e{margin:8px 0 0;font-weight:700;color:var(--sbx-c-live)}" + P + ".sbx-mlc-e:empty{display:none}@media(max-width:600px){" + P + ".ca-tabs button:last-child:nth-child(odd){grid-column:1/-1}" + P + ".sbx-mlc-h time{margin-left:0}" + P + ".sbx-mlc-l{max-height:48vh}}";
       document.head.appendChild(st); }
     if (!el._mlp) { el._mlp = 1; el.addEventListener("click", (e) => { const b = e.target.closest("[data-mlp]"); if (!b) return dueClick(e); if (b.dataset.mlp === "show") { MLP.show = true; mlpRender(); } else location.hash = "#/sbmlb/" + b.dataset.mlp; }); }
     const D = mlpGet(), good = D && Array.isArray(D.cities) && Array.isArray(D.series), W = SBX_SITE + "league/", ext = ' target="_blank" rel="noopener"', hide = guardNow() === "full" && !MLP.show && MLP.tab !== "teams"; let body;
-    try { body = D === undefined ? clpSay("Loading…") : !good ? clpSay('This didn\'t load. Try again in a minute, or <a href="' + W + '"' + ext + ">see League Central</a>.") : hide ? '<div class="ca-wait"><p>Hidden while your Spoiler Guard is on Full.</p><button type="button" class="ca-btn" data-mlp="show">Show it</button></div>' : (MLP.tab === "standings" ? mlpStand : MLP.tab === "series" ? mlpSeries : MLP.tab === "schedule" ? mlpSched : mlpTeams)(D); }
+    try { body = D === undefined ? clpSay("Loading…") : !good ? clpSay('This didn\'t load. Try again in a minute, or <a href="' + W + '"' + ext + ">see League Central</a>.") : hide ? '<div class="ca-wait"><p>Hidden while your Spoiler Guard is on Full.</p><button type="button" class="ca-btn" data-mlp="show">Show it</button></div>' : (MLP.tab === "standings" ? mlpStand : MLP.tab === "series" ? mlpSeries : MLP.tab === "schedule" ? mlpSched : MLP.tab === "chat" ? () => '<div id="sbx-mlc-at"></div>' : mlpTeams)(D); }
     catch (_) { body = clpSay('Something here didn\'t load right. <a href="' + W + '"' + ext + ">See League Central</a>."); }
     let mine = []; try { mine = good ? dueLeague(ownIds()) : []; } catch (_) {} const left = mine.reduce((n, r) => n + (r.opps.length ? r.left : 0), 0), old = good && D.series.some((s) => s && s.status === "open") && D.updated && Date.now() - D.updated > mlpDay;
     const f = document.activeElement && el.contains(document.activeElement) && document.activeElement.dataset.mlp, h = '<div class="ca-top"><h1>' + esc((good && D.name) || "SmallBall MLB Lockout League") + "<small>" + (good && D.active ? +D.reps + " clubs on " + +D.active + " teams. " : "") + "Real MLB teams, played for by SmallBall owners.</small></h1>" +
       (left && MLP.tab !== "series" ? '<a class="ca-btn sbx-mlp-go" href="#/sbmlb/series">▶ ' + left + (left === 1 ? " game" : " games") + " to start</a>" : "") + (good && !mine.length ? '<a class="ca-btn" href="' + W + 'join/"' + ext + ">Join a team</a>" : "") + '<a class="ca-btn" href="' + W + 'club/"' + ext + '>Clubhouses</a><a class="ca-btn" href="' + W + '"' + ext + ">League Central ›</a></div>" +
-      '<div class="ca-tabs" role="tablist">' + MLP_TABS.map(([k, l]) => '<button type="button" role="tab" data-mlp="' + k + '" aria-selected="' + (k === MLP.tab) + '">' + l + "</button>").join("") + "</div>" + (old && MLP.tab !== "teams" ? '<p class="sbx-clp-old">⚠️ This is from ' + esc(etWhen(D.updated, { weekday: "short", month: "short", day: "numeric" })) + ". League Central may have newer results.</p>" : "") + body +
+      '<div class="ca-tabs" role="tablist">' + MLP_TABS.map(([k, l]) => '<button type="button" role="tab" data-mlp="' + k + '" aria-selected="' + (k === MLP.tab) + '">' + l + (k === "chat" && k !== MLP.tab && mlcNew() ? '<span class="sbx-mlp-n">' + mlcNew() + " new</span>" : "") + "</button>").join("") + "</div>" + (old && MLP.tab !== "teams" && MLP.tab !== "chat" ? '<p class="sbx-clp-old">⚠️ This is from ' + esc(etWhen(D.updated, { weekday: "short", month: "short", day: "numeric" })) + ". League Central may have newer results.</p>" : "") + body +
       '<p class="ca-note">A league made by SmallBall players. It isn\'t run or endorsed by Major League Baseball or its teams.</p>';
+    if (MLP.tab === "chat" && !hide && MLC.el && el.contains(MLC.el) && MLC.el.contains(document.activeElement)) return;   // someone is typing: the rest of the page can wait
     if (el._mlh !== h) { el._mlh = h; el.innerHTML = h; paintCdn(); if (f) { const b = el.querySelector('[data-mlp="' + f + '"]'); if (b) b.focus({ preventScroll: true }); } }
+    if (MLP.tab === "chat" && good && !hide) mlcMount(D);
     if (MLP.go && good) { MLP.go = false; const t = MLP.team && document.getElementById("sbx-mlp-" + MLP.team); if (t) t.closest("section").scrollIntoView({ block: "center" }); }
   }
-  function mlpOpen(arg) { const [t, x] = String(arg || "").split("/"); MLP.tab = MLP_TABS.some((y) => y[0] === t) ? t : "standings"; MLP.team = /^[\w-]{1,20}$/.test(x || "") ? x : ""; MLP.go = !!MLP.team; const el = document.getElementById("sbx-hpage"); if (el) el._mlh = ""; mlpRender(); }
+  function mlpOpen(arg) { const [t, x] = String(arg || "").split("/"); MLP.tab = MLP_TABS.some((y) => y[0] === t) ? t : "standings"; MLP.team = /^[\w-]{1,20}$/.test(x || "") ? x : ""; MLP.go = !!MLP.team; const el = document.getElementById("sbx-hpage"); if (el) el._mlh = ""; MLC.low = true; mlpRender(); if (Date.now() - MLC.at > 5000) mlcLoad(); }
   setInterval(() => { try { if (!document.hidden && SBXR.kind === "sbmlb") mlpRender(); } catch (_) {} }, 60000);
   // end of ⚾ the SBMLB page
 
