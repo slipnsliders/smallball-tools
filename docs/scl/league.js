@@ -5,7 +5,7 @@
 // The page's own script (index.html) gives us schools through window.sclPage. Test: node tools/scl-page-test.mjs
 (function () {
   'use strict';
-  var $ = function (id) { return document.getElementById(id); }, P = window.sclPage, esc = P.esc, SITE = 'https://scl.smallball.fans', TABS = ['games', 'standings', 'poll', 'brackets', 'honors', 'schools'];
+  var $ = function (id) { return document.getElementById(id); }, P = window.sclPage, esc = P.esc, SITE = 'https://scl.smallball.fans', TABS = ['games', 'standings', 'poll', 'brackets', 'honors', 'schools', 'kit'];
   var NEED = { standings: ['standings'], poll: ['rankings'], brackets: ['brackets', 'standings'], honors: ['honors', 'champions'] }, got = {}, tab = '';
   var link = function (url, words) { return '<a href="' + esc(/^https:\/\/scl\.smallball\.fans\//.test(url || '') ? url : SITE) + '" target="_blank" rel="noopener">' + words + '</a>'; };
   var credit = function (d, url, what) { return '<p class="note lg-from">' + what + ' from the ' + link(url, 'SmallBall College League') + ', which has the final word. Last checked ' + P.when(d.updated) + '.' + (Date.now() - d.updated > 12 * 36e5 ? ' <b>That\'s a while ago, so check SCL\'s site for anything newer.</b>' : '') + '</p>'; };
