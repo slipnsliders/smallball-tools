@@ -32,14 +32,15 @@ function even() {   // an even match: closest in stars, then closest in what the
 let picked = false;   // true once you chose the other club yourself
 function use(i, c) { if (!c) return; side[i] = c; if (i === 0) { mem.set("club", c.t); if (!picked) { seen.clear(); side[1] = even(); } } $("q" + i).value = ""; $("f" + i).replaceChildren(); cards(); }
 function cards() {
-  side.forEach((c, i) => { if (!c) return; $("n" + i).textContent = c.n; $("s" + i).textContent = [stars(c), i ? (picked ? "Your pick" : "An even match for you") : c.t ? "Your club" : "A made-up club, until you pick yours"].filter(Boolean).join(" · "); $("l" + i).innerHTML = c.men.map((m) => `<li><b>${POS[m.pos]}</b>${esc(m.n)}</li>`).join(""); });
+  side.forEach((c, i) => { if (!c) return; $("n" + i).textContent = c.n; $("s" + i).textContent = [stars(c), c.t && "ID " + c.t, i ? (picked ? "Your pick" : "An even match for you") : c.t ? "Your club" : "A made-up club, until you pick yours"].filter(Boolean).join(" · "); $("l" + i).innerHTML = c.men.map((m) => `<li><b>${POS[m.pos]}</b>${esc(m.n)}</li>`).join(""); });
   $("start").disabled = !side[1] || !ready; const u = new URL(location.href); for (const [k, v] of [["club", side[0].t], ["vs", picked && side[1].t], ["play", kind]]) v ? u.searchParams.set(k, v) : u.searchParams.delete(k); history.replaceState(null, "", u);
 }
 function find(i) {
-  const q = $("q" + i).value.trim().toLowerCase(), f = $("f" + i); f.replaceChildren(); if (!F || q.length < 2) return;
-  const L = F.clubs.filter((c) => c.n.toLowerCase().includes(q) && c.t !== side[1 - i]?.t).sort((a, b) => b.n.toLowerCase().startsWith(q) - a.n.toLowerCase().startsWith(q) || (b.s10 || 0) - (a.s10 || 0)).slice(0, 6);
-  if (!L.length) { f.innerHTML = "<li>No club by that name has a box score yet.</li>"; return; }
-  for (const c of L) { const li = document.createElement("li"); li.innerHTML = `<button type="button"><span>${esc(c.n)}</span><span>${stars(c)}</span></button>`; li.firstChild.onclick = () => { if (i) picked = true; use(i, load(c.t)); }; f.append(li); }
+  const q = $("q" + i).value.trim().toLowerCase(), f = $("f" + i); f.replaceChildren(); const id = (q.match(/^(?:id\s*)?#?\s*(\d+)$/) || q.match(/\/teams?\/(\d+)/) || [])[1];   // "1008", "#1008", or a pasted club link
+  if (!F || (q.length < 2 && !id)) return;
+  const L = F.clubs.filter((c) => (c.n.toLowerCase().includes(q) || (id && String(c.t).startsWith(id))) && c.t !== side[1 - i]?.t).sort((a, b) => (id ? (b.t === +id) - (a.t === +id) : 0) || b.n.toLowerCase().startsWith(q) - a.n.toLowerCase().startsWith(q) || (b.s10 || 0) - (a.s10 || 0)).slice(0, 6);
+  if (!L.length) { f.innerHTML = `<li>${id && side[1 - i]?.t === +id ? "That club is already on the other side." : id ? "No club with that ID has a box score yet." : "No club by that name has a box score yet."}</li>`; return; }
+  for (const c of L) { const li = document.createElement("li"); li.innerHTML = `<button type="button"><span>${esc(c.n)}<small>ID ${c.t}</small></span><span>${stars(c)}</span></button>`; li.firstChild.onclick = () => { if (i) picked = true; use(i, load(c.t)); }; f.append(li); }
 }
 for (const i of [0, 1]) { $("q" + i).oninput = () => find(i); $("q" + i).onkeydown = (e) => { if (e.key === "Enter") $("f" + i).querySelector("button")?.click(); }; }
 $("even").onclick = () => { picked = false; const c = even(); if (c) use(1, c); };
