@@ -17,6 +17,8 @@
     return w.length >= 2 && w.length <= 4 && w.every(function (x) { return /^\p{L}[\p{L}'’.-]*$/u.test(x); }) && !/^(the|el|la|los|las|le|da|de|del|der|mr|mrs|ms|dr|big|lil|little|old|young|king|queen|sir|lord|captain|capt|coach|team|club|mister|uncle|aunt|papa|mama|doc)\.?$/i.test(w[0]) ? w[0] : t;
   }
   var day = function (d) { return new Date(d + 'T12:00:00').toLocaleDateString(undefined, { month: 'long', day: 'numeric' }); };
+  var ago = function (d) { var n = Math.floor((Date.now() - Date.parse(d + 'T00:00:00Z')) / 864e5); return n < 1 ? 'today' : n === 1 ? 'yesterday' : n + ' days ago'; };
+  var man = function (a) { return a && /^[\w-]+$/.test(a[0]) ? '<img class="man" src="' + SB + '/sprite/' + a[0] + '.png?hat=' + (+a[1] || 0) + '&amp;uni=' + (+a[2] || 0) + '&amp;skin=' + (+a[3] || 0) + '&amp;z=2" width="72" height="72" alt="" loading="lazy">' : ''; };
   var on = function (id) { return (W[id] || []).filter(function (x) { return x.da || Date.now() - x.at < HOLD; }); };
   var my = function (id) { return me && on(id).find(function (x) { return x.k === me.k; }); };
   var who = function (l) { return l.map(function (x) { return x.n; }).join(' and '); };
@@ -27,8 +29,7 @@
     for (i = 0; i < D.goal; i++) balls += '<i' + (i < o.g ? ' class="on"' : '') + '></i>';
     var act = m && !m.da ? '<button type="button" class="ww-btn one-main" data-do="note" data-id="' + o.k + '">Write the note</button><button type="button" class="ww-btn one-alt" data-do="done" data-id="' + o.k + '">I said hello</button><button type="button" class="ww-btn one-alt" data-do="drop" data-id="' + o.k + '">Let somebody else</button>'
       : m || l.length >= 2 ? '' : '<button type="button" class="ww-btn one-main" data-do="take" data-id="' + o.k + '">I\'ll welcome them</button>';
-    return '<article class="ww-card"><h3>' + esc(o.n) + '</h3><p class="cl"><a href="' + SB + '/#/team/' + o.c + '" target="_blank" rel="noopener">' + esc(o.cn) + '</a> · club ' + o.c + '</p>' +
-      '<p class="jn">' + (o.old ? 'Back with an old club' : 'Joined') + ' ' + day(o.d) + (o.st ? ' · ' + o.st + '★' : '') + '</p>' +
+    return '<article class="ww-card"><p class="jn"><time datetime="' + esc(o.d) + '"><strong>' + (o.old ? 'Came back ' : 'Joined ') + day(o.d) + '</strong><span>' + ago(o.d) + '</span></time></p><div class="ww-id">' + man(o.a) + '<div><h3>' + esc(o.n) + '</h3><p class="cl"><a href="' + SB + '/#/team/' + o.c + '" target="_blank" rel="noopener">' + esc(o.cn) + '</a></p><p class="no">Club ' + o.c + (o.st ? ' · ' + o.st + '★' : '') + (o.old ? ' · from the old days' : '') + '</p></div></div>' +
       '<div class="ww-balls">' + balls + '<span>' + (!o.g ? 'No games yet' : o.g === 1 ? '1 game' : o.g + ' games') + '</span></div>' +
       (l.length ? '<p class="ww-who">' + (done.length ? 'Welcomed by ' + esc(who(done)) + '. ' : '') + (open.length ? esc(who(open)) + (open.length > 1 ? ' are' : ' is') + ' on it.' : '') + '</p>' : '') +
       (act ? '<div class="ww-act">' + act + '</div>' : '') + '</article>';
@@ -36,7 +37,7 @@
   function draw() {
     if (!D) return;
     var O = D.owners, up = O.filter(function (o) { return o.g >= D.goal; }).length;
-    $('lead').textContent = O.length + ' people started a SmallBall account in the last ' + D.days + ' days. A hello from a real owner can be what keeps them here.';
+    $('lead').textContent = O.length + ' people joined SmallBall in the last ' + D.days + ' days. Reach down and help one of them up.';
     $('goal').hidden = false; $('gbar').style.width = Math.round(100 * up / O.length) + '%';
     $('gtxt').textContent = up + ' of them have played ' + D.goal + ' games. Let\'s get everybody there.';
     $('tabs').innerHTML = TABS.map(function (t) { return '<button type="button" data-tab="' + t[0] + '" aria-pressed="' + (tab === t[0]) + '">' + t[1] + ' (' + O.filter(t[2]).length + ')</button>'; }).join('');
@@ -119,7 +120,7 @@
     fetch(SB + '/owners/' + id).then(function (r) { return r.status === 404 ? null : r.json(); }).then(function (d) {
       var c = d && (d.clubs || [])[0]; if (!d || !d.account_id) return newer(id + 1, miss + 1, n + 1);
       if (c && !/^\s*gen\s*test\s*$/i.test(d.nick || '') && D.hide.indexOf(d.account_id) < 0) {
-        D.owners.unshift({ k: d.account_id, n: first(d.nick), d: String(d.since).slice(0, 10), g: (d.stats && d.stats.games) || 0, c: c.team_id, cn: c.name, st: c.star10, cl: d.clubs.length }); draw();
+        D.owners.unshift({ k: d.account_id, n: first(d.nick), d: String(d.since).slice(0, 10), g: (d.stats && d.stats.games) || 0, c: c.team_id, cn: c.name, st: c.star10, cl: d.clubs.length, a: d.avatar && [d.avatar.pose, d.avatar.hat, d.avatar.uni, d.avatar.skin] }); draw();
       }
       newer(id + 1, 0, n + 1);
     }).catch(function () {});

@@ -25,6 +25,7 @@ export function line(d, old, now) {
   const g = clubs.reduce((n, c) => n + (c.career_games || 0), 0), w = clubs.reduce((n, c) => n + (c.career_wins || 0), 0);
   const top = clubs.slice().sort((a, b) => (b.career_games || 0) - (a.career_games || 0) || a.team_id - b.team_id)[0];
   const o = { k: id, n: shown(d.nick), d: String(d.since).slice(0, 10), g, w, c: top.team_id, cn: top.name, st: top.star10 || 1, cl: clubs.length };
+  const v = d.avatar; if (v && /^[a-z0-9_-]{1,24}$/i.test(v.pose || "")) o.a = [v.pose, +v.hat || 0, +v.uni || 0, +v.skin || 0];   // the owner's little man on SmallBall, in their club's colors
   if (d.country_a2 || top.country_a2) o.cc = d.country_a2 || top.country_a2;
   if (clubs.some((c) => String(c.founded_on || RELAUNCH) < RELAUNCH)) o.old = 1;   // holds a club from the old days: more of a welcome back
   const lp = old && old.g < g ? now : old && old.lp; if (lp) o.lp = lp;            // when we first saw the last new game
@@ -48,7 +49,7 @@ async function main() {
   };
   for (let id = (P && P.from) || FIRST; miss < 10; id++) {
     const was = old.get(id);
-    if (!full && was && was.g >= GOAL && was.d >= cutoff) { out.push(was); from = from || id; last = Math.max(last, id); continue; }
+    if (!full && was && was.g >= GOAL && was.a && was.d >= cutoff) { out.push(was); from = from || id; last = Math.max(last, id); continue; }
     const d = await get(id); await new Promise((r) => setTimeout(r, PAUSE));
     if (!d || !d.account_id) { if (id > last) miss++; continue; }
     miss = 0; last = Math.max(last, id);
