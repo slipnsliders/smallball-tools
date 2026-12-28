@@ -1,7 +1,7 @@
 # 🤖 Sim Cup stars robot (scripts/simcup-stars.mjs): the star rating of every club signed up for the Weekend Sim Cup, which picks its
 # bracket. GitHub starts scheduled jobs hours late, so when sign-ups close within 12 hours a run stays up for up to 5½ hours and
 # reads every 10 minutes until they close; the next run waits its turn and takes over. Any other time it reads once.
-# Read-only on SmallBall. Needs the repo secret SB_COOKIE. Commits only docs/simcup/stars.json, as "Sim Cup stars update", when it changed.
+# Read-only on SmallBall. Needs the repo secret SB_COOKIE. Commits only docs/simcup/stars.json and docs/simcup/men.json (who is on each club and has played a Good Match), as "Sim Cup stars update", when it changed.
 name: Sim Cup stars
 
 on:
@@ -35,7 +35,7 @@ jobs:
           F=docs/simcup/stars.json
           git config user.name "SmallBall Tools robot"; git config user.email "robot@users.noreply.github.com"
           save() {
-            git add "$F"; git diff --cached --quiet || git commit -q -m "Sim Cup stars update"
+            git add "$F" docs/simcup/men.json; git diff --cached --quiet || git commit -q -m "Sim Cup stars update"
             for i in 1 2 3; do
               if git pull -q --rebase --autostash origin main && git push -q origin HEAD:main; then return 0; fi
               git rebase --abort 2>/dev/null || true; sleep 5
@@ -45,6 +45,7 @@ jobs:
           end=$(( $(date +%s) + 19800 )); dirty=0; good=0
           while :; do
             lock=99999
+            git pull -q --ff-only origin main || true   # the newest Real Stats games, for men.json
             if out=$(node scripts/simcup-stars.mjs 2>&1); then
               good=1
               case "$out" in *changed*) dirty=1;; esac

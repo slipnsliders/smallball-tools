@@ -340,10 +340,18 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
     if (!ME) return show('v-form');
     show('v-pick'); $('p-h').textContent = M.length ? (M.length === 1 ? 'You\'re in!' : 'You\'re in with ' + M.length + ' clubs!') : 'Your clubs';
     $('p-t').textContent = (S.next ? 'This weekend is locked. These are' + later + '. ' : '') + (!U.open ? 'Sign-ups are closed.' : !M.length ? 'You\'re signed in. Put in as many as you like.' : 'See you on SBSN, ' + when(U.at) + '. You stay in every weekend until you take a club out.');
+    if (MN === undefined) { MN = null; fetch('men.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) { MN = d; if (d && d.show && S && ME) mineView(); }).catch(function () { }); }
     var R = C.filter(function (c) { return M.indexOf(c.id) >= 0; }).map(function (c) {
-      return '<div class="mine"><span>' + esc(c.n) + '<small>#' + esc(c.id) + ' · <b class="ok">' + spot(c.id) + '</b></small>' + elite(c.id) + '</span>' + (U.open ? '<button type="button" class="one-alt" data-out="' + esc(c.id) + '" aria-label="Take out ' + esc(c.n) + '">Take out</button>' : '') + '</div>';
+      return '<div class="mine"><span>' + esc(c.n) + '<small>#' + esc(c.id) + ' · <b class="ok">' + spot(c.id) + '</b></small>' + bench(c.id) + elite(c.id) + '</span>' + (U.open ? '<button type="button" class="one-alt" data-out="' + esc(c.id) + '" aria-label="Take out ' + esc(c.n) + '">Take out</button>' : '') + '</div>';
     });
     $('clubs').innerHTML = R.length > 3 ? fold('mine', false, 'Your ' + R.length + ' clubs', R.join('')) : R.join(''); if (!ALL) load().then(picked);
+  }
+  // a weekend where the bench plays: how many of your men we have, and who still needs a Good Match. Off unless men.json says show
+  var MN;
+  function bench(id) {
+    var L = MN && MN.show && MN.clubs && MN.clubs[id]; if (!L || !L.length) return '';
+    var no = L.filter(function (m) { return !m[2]; }).map(function (m) { return esc(m[1]); }), n = L.length - no.length;
+    return '<small class="men">' + n + ' of ' + L.length + ' men ready' + (no.length && up().open ? '. Play one Good Match with ' + (no.length > 1 ? no.slice(0, -1).join(', ') + ' and ' : '') + no[no.length - 1] + ' before Friday, 6 PM ET' : '') + '</small>';
   }
   // your 8★+ clubs: which one plays Elite
   function elite(id) {
