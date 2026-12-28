@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🗞 **The Weekend Sim Cup leads the December 28 Morning Round-Up** (Tournament Central 4.68, live now): front-page stories can carry a picture and a big button.
 
 ## December 28, 2026 (Club Kit 1.443.1: a smoother Follow the ball)
 - 🎥 **Follow the ball is smoother** (Club Kit 1.443.1): the camera glides after a hit instead of chasing it, gives a hard-hit ball a little more room, and no longer hops when a new fielder gets near the ball or a throw goes up.
