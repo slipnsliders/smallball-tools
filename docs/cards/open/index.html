@@ -776,7 +776,7 @@ function careerBox() {
 }
 function drawMine() {
   const box = $("#mineX"), grid = $("#mineB"), xbox = $("#mineBox"); grid.innerHTML = ""; if (!MINE || !MINE.cards.length) $("#book").innerHTML = ""; xbox.innerHTML = ""; $("#bulk").hidden = true;
-  if (!ME || !MINE) { $("#mineSm").textContent = "Cards you keep are saved here and stay yours when packs go live."; box.innerHTML = `<div class="keep" style="margin:10px 0">${signInHtml("Sign in to see your saved cards.")}</div>`; wireSignIn(box, drawMine); return; }
+  if (!ME || !MINE) { $("#mineSm").textContent = "Cards you keep are saved here and stay yours."; box.innerHTML = `<div class="keep" style="margin:10px 0">${signInHtml("Sign in to see your saved cards.")}</div>`; wireSignIn(box, drawMine); return; }
   const n = MINE.cards.length, kept = Object.keys(MINE.kept || {}).length;
   $("#mineSm").textContent = n ? `${n} card${n > 1 ? "s" : ""} saved. Tap one to see it big, tap again to flip it.` : "No cards saved yet. Rip one of your clubs' packs and keep its holo.";
   const over = MINE.xmasEnd && MINE.now >= MINE.xmasEnd, open = MINE.now >= MINE.xmasAt && !over, clubs = MINE.clubs || [], N = MINE.xmasN || 5, X = MINE.xmas || {};
