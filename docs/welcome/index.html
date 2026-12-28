@@ -3,20 +3,24 @@
 <title>👋 Welcome Wagon · SmallBall.Club</title>
 <meta name="description" content="SmallBall's newest owners. Pick one, send a note, play them a game.">
 <meta property="og:title" content="👋 Welcome Wagon"><meta property="og:description" content="SmallBall's newest owners. Pick one, send a note, play them a game.">
+<meta property="og:image" content="https://smallball.club/welcome/img/wagon-wide.webp"><meta name="twitter:card" content="summary_large_image">
 <!-- 👋 Welcome Wagon (Benton, Dec 28, 2026: "build a HTML list of newest owners ... meaningfully reach them and charge the community to bring them in").
      The list: new.json, kept by scripts/new-owners.mjs (Player leaders robot); the page also looks a few account numbers past its end for
      anyone newer. Who is welcoming whom: the bot's /welcome. Notes are written and sent by people, in SmallBall's own Note Cards: nothing here
      sends anything. To take somebody off the list, add their account number to HIDE in the script. Test: node tools/welcome-test.mjs -->
-<link rel="stylesheet" href="welcome.css?v=3">
+<link rel="stylesheet" href="welcome.css?v=4">
 <link rel="stylesheet" href="../assets/one-style.css?v=1">
 <script src="../assets/sitebar.js?v=20261228l" defer></script>
 </head><body>
 <main>
   <header class="ww-top">
+    <picture><source media="(max-width:480px)" srcset="img/wagon-phone.webp" width="756" height="1344"><img src="img/wagon-wide.webp" width="1344" height="756" alt="Little ballplayers in a decorated wagon reach down to help new owners climb aboard."></picture>
+    <div class="ww-say">
     <h1>Welcome Wagon</h1>
     <p id="lead">SmallBall's newest owners. Pick one and say hello.</p>
     <div class="ww-goal" id="goal" hidden><div class="ww-bar"><i id="gbar"></i></div><p id="gtxt"></p></div>
     <button type="button" class="one-main ww-btn" id="next">Give me somebody to welcome</button>
+    </div>
   </header>
   <section id="mine" hidden><h2>Yours to welcome</h2><div class="ww-grid" id="mineL"></div></section>
   <section id="feat" hidden><h2>New and playing</h2><p class="ww-sub">Joined in the last three weeks and played this week. Say hello to these owners first.</p><div class="ww-grid" id="featL"></div></section>
