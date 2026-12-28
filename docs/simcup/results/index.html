@@ -36,7 +36,7 @@ th:first-child,td:first-child{text-align:right;color:var(--gold);font-weight:700
 .st{font-size:15px;white-space:nowrap}.st.w{color:var(--ok)}.st.l{color:var(--gold)}.st.o{color:var(--muted)}
 .game{border:1px solid var(--edge);border-radius:14px;background:var(--panel);padding:12px 14px;margin:0 0 10px}
 .ln{display:flex;gap:10px;align-items:baseline}.ln span{flex:1}.ln b{font-size:20px;font-variant-numeric:tabular-nums}.ln.lost{color:var(--muted)}.ln.won span{font-weight:700;color:#fff}.ln.won b{color:var(--gold)}
-.game .watch{display:inline-block;margin:6px 14px 0 0;font-weight:700}
+.smp{display:flex;gap:14px;align-items:center;margin:16px 0 0;padding:14px 18px;border:2px dashed var(--gold);border-radius:14px;background:var(--panel)}.smp[hidden]{display:none}.smp p{margin:0}.smp>b,.smpl h2::after{flex:none;background:var(--gold);color:#1b1400;font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:4px 10px}.smpl h2::after{content:'Sample';display:inline-block;vertical-align:middle;margin-left:12px}
 .game p{margin:6px 0 0}.game .muted{margin:0 0 4px}
 .bx{background:none;border:0;padding:6px 0 0;margin:0;min-height:0;color:var(--gold);text-decoration:underline;font-size:15px}
 .box{margin-top:10px}.box .tw{margin:0 0 10px;background:#0b1428}.box th,.box td{padding:6px 7px;font-size:15px}.box th:first-child,.box td:first-child{text-align:left;color:var(--ink);width:auto;white-space:nowrap}.box th:nth-child(2),.box td:nth-child(2),.box th:last-child,.box td:last-child{text-align:right}
@@ -48,6 +48,7 @@ th:first-child,td:first-child{text-align:right;color:var(--gold);font-weight:700
 <p class="sub">Standings and every game from <a href="../">the Weekend Sim Cup</a>, every bracket. These are <b>simulated games run by fans, not official SmallBall</b>, and none of them count anywhere else. Each one shows up here after it airs on <a href="https://www.twitch.tv/SmallBallSportsNetwork">SBSN</a>.</p>
 <div class="bar"><select id="cup" aria-label="Which Sim Cup" hidden></select><select id="pick" aria-label="Show one club" hidden></select></div>
 <div class="bks" id="bks" hidden><button type="button" data-k="">All brackets</button><button type="button" data-k="4">Elite</button><button type="button" data-k="3">8 to 10★</button><button type="button" data-k="2">5 to 7.9★</button><button type="button" data-k="1">Under 5★</button></div>
+<div class="smp" id="smp" hidden><b>Sample</b><p>These clubs, players and scores are made up, so you can see how the page will look. The real record book opens <span id="smp-t">when the first Sim Cup starts</span>, and the samples go away by themselves.</p></div>
 <p id="now" class="muted" role="status">Loading…</p>
 <div id="champ"></div>
 <section id="s-st" hidden><h2>Standings</h2><div id="st"></div><p class="muted" id="st-n">W and L are wins and losses. RF and RA are runs scored and allowed. Tap a club to see its games.</p></section>
@@ -56,7 +57,7 @@ th:first-child,td:first-child{text-align:right;color:var(--gold);font-weight:700
 </main>
 <script>
 (function () {
-  var API = 'https://smallball-bot.bamafan425.workers.dev/simcup', D = null, F = [], CUP = '', CLUB = '', OPEN = {}, BOX = {}, BKT = '', BK = [[4, 'Elite'], [3, '8 to 10★'], [2, '5 to 7.9★'], [1, 'Under 5★']], PLACE = ['🏆 Champion', '2nd place', '3rd place', '4th place'];
+  var API = 'https://smallball-bot.bamafan425.workers.dev/simcup', D = null, F = [], SMP = false, CUP = '', CLUB = '', OPEN = {}, BOX = {}, BKT = '', BK = [[4, 'Elite'], [3, '8 to 10★'], [2, '5 to 7.9★'], [1, 'Under 5★']], PLACE = ['🏆 Champion', '2nd place', '3rd place', '4th place'];
   function $(i) { return document.getElementById(i); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function get(q) { return fetch(API + q, { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (o) { if (!o.ok) throw 0; return o; }); }
@@ -85,7 +86,6 @@ th:first-child,td:first-child{text-align:right;color:var(--gold);font-weight:700
   function gameHtml(g) {
     var side = function (c, o) { return '<div class="ln ' + (c.s > o.s ? 'won' : 'lost') + '"><span>' + esc(c.n) + '</span><b>' + c.s + '</b></div>'; };
     return '<div class="game' + (OPEN[key(g)] ? ' open' : '') + '"><p class="muted">' + esc(bn(g.bk) + ' · ' + (g.lab || 'Game ' + g.id)) + (g.inn !== 9 ? ' · ' + g.inn + ' innings' : '') + '</p>' + side(g.a, g.b) + side(g.b, g.a) + (g.star ? '<p>' + esc(g.star) + '</p>' : '') +
-      (g.watch ? '<a class="watch" href="' + esc(g.watch) + '">▶ Watch this game</a>' : '') +
       (g.box ? '<button type="button" class="bx" data-b="' + key(g) + '" aria-expanded="' + !!OPEN[key(g)] + '">' + (OPEN[key(g)] ? 'Hide box score' : 'Box score') + '</button>' + (OPEN[key(g)] ? '<div class="box">' + boxHtml(g) + '</div>' : '') : '') + '</div>';
   }
   function boxHtml(g) {
@@ -111,23 +111,27 @@ th:first-child,td:first-child{text-align:right;color:var(--gold);font-weight:700
     var on = BK.filter(function (b) { return !BKT || String(b[0]) === BKT; }), nm = {}; G.forEach(function (g) { nm[g.a.id] = g.a.n; nm[g.b.id] = g.b.n; }); F.forEach(function (c) { nm[c.id] = c.n; }); if (CLUB && !nm[CLUB]) CLUB = '';
     $('bks').hidden = all || !(G.length || F.length); [].forEach.call($('bks').children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-k') === BKT)); }); if (all) on = [[0, '']];
     var next = (d.nights || []).filter(function (t) { return t > Date.now(); })[0], done = d.res && Object.keys(d.res).length;
-    $('now').textContent = d.off && !all ? 'This Sim Cup was called off.' : (G.length ? plural(G.length, 'game') + ' in the book.' : 'No games yet.') + (!all && next ? ' Next night: ' + when(next) + '.' : '');
+    $('smp').hidden = !SMP; document.querySelector('main').classList.toggle('smpl', SMP); if (SMP && next) $('smp-t').textContent = when(next);
+    $('now').textContent = SMP ? '' : d.off && !all ? 'This Sim Cup was called off.' : (G.length ? plural(G.length, 'game') + ' in the book.' : 'No games yet.') + (!all && next ? ' Next night: ' + when(next) + '.' : '');
     $('champ').innerHTML = all ? '' : on.map(function (b) { var P = d.res && d.res[b[0]] && d.res[b[0]].places; return P ? '<div class="card champ"><img src="../img/cup.webp" width="223" height="335" alt=""><p>' + b[1] + ' champion</p><b>' + esc(nm[P[0]] || 'Club ' + P[0]) + '</b><p class="muted">' + P.slice(1).map(function (id, i) { return PLACE[i + 1] + ': ' + esc(nm[id] || 'Club ' + id); }).join('<br>') + '</p></div>' : ''; }).join('');
     var T = on.map(function (b) { return [b[1], rows(all, b[0])]; }).filter(function (x) { return x[1].length; });
     $('s-st').hidden = !T.length; $('st').innerHTML = T.map(function (x) { return (x[0] ? '<h3>' + x[0] + '</h3>' : '') + '<div class="tw"><table><tr><th>#</th><th>Club</th><th>W</th><th>L</th><th class="hm">RF</th><th class="hm">RA</th><th>+/-</th><th>' + (all ? 'Titles' : 'Where they are') + '</th></tr>' + x[1].map(function (r, i) { var df = r.f - r.a; return '<tr><td>' + (i + 1) + '</td><td><button type="button" class="club" data-c="' + esc(r.id) + '">' + esc(r.n) + '</button></td><td>' + r.w + '</td><td>' + r.l + '</td><td class="hm">' + r.f + '</td><td class="hm">' + r.a + '</td><td>' + (df > 0 ? '+' : '') + df + '</td><td>' + (all ? (r.titles ? '🏆 ' + r.titles : '0') : state(r)) + '</td></tr>'; }).join('') + '</table></div>'; }).join('');
     if (BKT && !all) G = G.filter(function (g) { return String(g.bk) === BKT; });
     $('s-rec').hidden = !G.length; if (G.length) { $('rec-h').textContent = all ? 'All-time records' : 'Cup records'; $('rec').innerHTML = records(G); }
-    $('pick').hidden = !G.length; $('pick').innerHTML = '<option value="">All clubs</option>' + Object.keys(nm).map(function (id) { return { id: id, n: nm[id] }; }).sort(function (x, y) { return x.n.localeCompare(y.n); }).map(function (r) { return '<option value="' + esc(r.id) + '"' + (r.id === CLUB ? ' selected' : '') + '>' + esc(r.n) + ' #' + esc(r.id) + '</option>'; }).join('');
+    $('pick').hidden = !G.length; $('pick').innerHTML = '<option value="">All clubs</option>' + Object.keys(nm).map(function (id) { return { id: id, n: nm[id] }; }).sort(function (x, y) { return x.n.localeCompare(y.n); }).map(function (r) { return '<option value="' + esc(r.id) + '"' + (r.id === CLUB ? ' selected' : '') + '>' + esc(r.n) + (SMP ? '' : ' #' + esc(r.id)) + '</option>'; }).join('');
     $('s-g').hidden = !G.length; $('g-h').textContent = CLUB ? nm[CLUB] + ': every game' : 'Game history';
     var S = {}, O = []; G.filter(function (g) { return !CLUB || g.a.id === CLUB || g.b.id === CLUB; }).sort(function (x, y) { return y.cup - x.cup || y.night - x.night || y.id - x.id; }).forEach(function (g) { var k = g.cup + ':' + g.night; if (!S[k]) { S[k] = []; O.push(k); } S[k].push(g); });
-    $('games').innerHTML = O.map(function (k) { var L = S[k], g = L[0]; return '<h3>' + (all ? 'Weekend ' + g.cup + ', night ' : 'Night ') + g.night + ' · ' + day(((D.filter(function (x) { return x.n === g.cup; })[0] || {}).nights || [])[g.night - 1] || L[L.length - 1].t) + '</h3><div class="rounds">' + L.map(gameHtml).join('') + '</div>'; }).join('') || '<p class="muted">No games yet for this club.</p>';
+    $('games').innerHTML = O.map(function (k) { var L = S[k], g = L[0]; return '<h3>' + (all ? 'Weekend ' + g.cup + ', night ' : 'Night ') + g.night + (SMP ? '' : ' · ' + day(((D.filter(function (x) { return x.n === g.cup; })[0] || {}).nights || [])[g.night - 1] || L[L.length - 1].t)) + '</h3><div class="rounds">' + L.map(gameHtml).join('') + '</div>'; }).join('') || '<p class="muted">No games yet for this club.</p>';
   }
   function load() {
     var want = CUP;
     return get('/results' + (want && want !== 'all' ? '?n=' + want : '')).then(function (o) {
       var need = []; if (want === 'all') for (var i = 1; i < o.cups; i++) need.push(get('/results?n=' + i));
-      return Promise.all(need).then(function (X) {
-        if (want !== CUP) return; D = want === 'all' ? [o].concat(X) : [o]; F = want === 'all' ? [] : o.in || [];   // before the first game: the locked field at 0 and 0
+      // before the very first cup's field is locked: a few made-up games (sample.json), never mixed with real ones
+      var sample = o.cups === 1 && !o.off && !o.games.length && !(o.in || []).length ? fetch('sample.json').then(function (r) { return r.json(); }).catch(function () { return null; }) : null;
+      return Promise.all([sample].concat(need)).then(function (X) {
+        var s = X.shift(); if (want !== CUP) return; SMP = !!s; if (s) { o = Object.assign({}, o, s, { n: 'sample' }); s.games.forEach(function (g) { BOX['sample:' + g.id] = g.box; }); }
+        D = want === 'all' ? [o].concat(X) : [o]; F = want === 'all' ? [] : o.in || [];   // before the first game: the locked field at 0 and 0
         $('cup').hidden = o.cups < 2; if (o.cups > 1) { var h = '<option value="all">All-time</option>'; for (var c = o.cups; c > 0; c--) h += '<option value="' + c + '">Weekend ' + c + '</option>'; $('cup').innerHTML = h; $('cup').value = want || String(o.n); }
         draw();
       });
