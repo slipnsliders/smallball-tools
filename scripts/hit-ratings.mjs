@@ -17,4 +17,15 @@ export function ratings(dir = DIR) {
   return { v: 1, cols: ["contact", "power", "arm", "glove"], m: Object.fromEntries(men.map(([id], i) => [id, cols.map((c) => c[i]).join("")]).filter(([, r]) => r !== "5555").sort((a, b) => a[0] - b[0])) };
 }
 export function write(dir = DIR) { const r = ratings(dir), f = dir + "ratings.json", s = JSON.stringify(r) + "\n"; if (!fs.existsSync(f) || fs.readFileSync(f, "utf8") !== s) fs.writeFileSync(f, s); return Object.keys(r.m).length; }
-if (process.argv[1] === fileURLToPath(import.meta.url)) { const n = write(); console.log("🎮 ratings for", n, "men"); const i = process.argv.indexOf("--print"); if (i > 0) { const r = ratings().m; for (const id of process.argv[i + 1].split(",")) console.log(id, r[id]); } }
+// 🧢 Each club's latest lineup, for coaches mode (smallball.club/coach/): docs/realstats/all/lineups.json, c = {club: [scorebook positions in batting order, "431…" (1 = pitcher), nine men's ids]}
+export function lineups(dir = DIR) {
+  const T = {}, NO = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"];
+  for (const f of fs.readdirSync(dir + "players").filter((f) => /^\d+\.json$/.test(f))) {
+    const d = JSON.parse(fs.readFileSync(dir + "players/" + f)), [g, t, pos, spot] = ["g", "t", "pos", "spot"].map((c) => d.cols.indexOf(c));
+    for (const [id, m] of Object.entries(d.p)) for (const r of m.gl) { const k = T[r[t]] || (T[r[t]] = { g: 0, L: [] }); if (r[g] > k.g) { k.g = r[g]; k.L = []; } if (r[g] === k.g) k.L.push([r[spot], NO.indexOf(r[pos]) + 1, +id]); }
+  }
+  const c = {}; for (const [t, { L }] of Object.entries(T)) { L.sort((a, b) => a[0] - b[0]); const p = L.map((x) => x[1]).join(""); if ([...p].sort().join("") === "123456789") c[t] = [p, ...L.map((x) => x[2])]; }
+  return { v: 1, c };
+}
+export function writeLineups(dir = DIR) { const r = lineups(dir), f = dir + "lineups.json", s = JSON.stringify(r) + "\n"; if (!fs.existsSync(f) || fs.readFileSync(f, "utf8") !== s) fs.writeFileSync(f, s); return Object.keys(r.c).length; }
+if (process.argv[1] === fileURLToPath(import.meta.url)) { const n = write(); console.log("🎮 ratings for", n, "men, lineups for", writeLineups(), "clubs"); const i = process.argv.indexOf("--print"); if (i > 0) { const r = ratings().m; for (const id of process.argv[i + 1].split(",")) console.log(id, r[id]); } }
