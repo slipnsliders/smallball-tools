@@ -8,7 +8,7 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.427.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.66 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.67 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.80 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
@@ -16,6 +16,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - 🏟 **A nicer College home parks page** (smallball.club/scl/parks/): flip through the painted parks, pick a SmallBall park by its picture, search for a school or ballpark, and see every school in its own colors.
+- ⏱ **The website updates sooner** (Tournament Central 4.67): the CFB Playoff file was saved every 3 minutes even with nothing new, and each save stopped the website's own update partway. Now it's saved only when a score, a squad or a game changes.
 - 🧢 **The umpire wears navy blue** in the kids' hitting and catching games (smallball.club/hit/), to match the new First League umpire crew.
 - 🎓 **Bet Club Bucks on college games** (Hold the Hill 4.80, smallball.club/hill/bets/): pick a winner in SmallBall College League games on the Bet Board, with /bet or on the Master Form. The first games go up when Hill Season 2 opens on January 1. Only a game that gets played pays: ties, forfeits, canceled games and bets that land after first pitch are refunded, and if SCL corrects a score your bet changes to match. These are our own play-money bets, not run or endorsed by SCL.
 - 🎟️ **Your open bets show again** on the Bet Board, the Hill's Sportsbook tab and /me. The list had been blank since December 22; no bets were lost.
