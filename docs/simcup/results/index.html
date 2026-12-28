@@ -68,20 +68,22 @@ th:first-child,td:first-child{text-align:right;color:var(--gold);font-weight:700
   function lose(g) { return g.a.s > g.b.s ? g.b : g.a; }
   function key(g) { return g.cup + ':' + g.id; }
   function bn(b) { var x = BK.filter(function (y) { return y[0] === b; })[0]; return x ? x[1] : ''; }
+  function lost(r) { return r.out ? 2 : Math.min(2, r.l); }   // a Play-In loss is the end
   function rows(all, bk) {
     var R = {}, row = function (c) { return R[c.id] = R[c.id] || { id: c.id, n: c.n, w: 0, l: 0, f: 0, a: 0, titles: 0, last: 0, by: {}, lab: '' }; };
-    if (!all) F.forEach(function (c) { if (c.bk === bk) row(c); });
+    if (!all) F.forEach(function (c) { if (c.bk === bk) row(c).pi = c.pi; });
     D.forEach(function (d) {
-      d.games.forEach(function (g) { if (!all && g.bk !== bk) return; [[g.a, g.b], [g.b, g.a]].forEach(function (p) { var r = row(p[0]); r.n = p[0].n; r.f += p[0].s; r.a += p[1].s; if (p[0].s > p[1].s) r.w++; else { r.l++; r.last = g.id; r.lab = g.lab; } }); });
+      d.games.forEach(function (g) { if (!all && g.bk !== bk) return; [[g.a, g.b], [g.b, g.a]].forEach(function (p) { var r = row(p[0]); r.n = p[0].n; r.f += p[0].s; r.a += p[1].s; if (p[0].s > p[1].s) r.w++; else { r.l++; r.last = g.id; r.lab = g.lab; if (g.br === 'P') { r.out = true; r.last = 0; } } }); });
       BK.forEach(function (b) { if (!all && b[0] !== bk) return; ((d.res && d.res[b[0]] && d.res[b[0]].places) || []).forEach(function (id, i) { var r = R[id]; if (!r) return; if (!i) r.titles++; if (!all) r.place = i + 1; }); });
     });
     return Object.keys(R).map(function (k) { return R[k]; }).sort(all
       ? function (x, y) { return y.titles - x.titles || y.w - x.w || x.l - y.l || (y.f - y.a) - (x.f - x.a) || (x.n < y.n ? -1 : 1); }
-      : function (x, y) { return (x.place || 9) - (y.place || 9) || Math.min(2, x.l) - Math.min(2, y.l) || (x.l > 1 ? y.last - x.last : 0) || y.w - x.w || (y.f - y.a) - (x.f - x.a) || (x.n < y.n ? -1 : 1); });
+      : function (x, y) { return (x.place || 9) - (y.place || 9) || lost(x) - lost(y) || (lost(x) > 1 ? y.last - x.last : 0) || y.w - x.w || (y.f - y.a) - (x.f - x.a) || (x.n < y.n ? -1 : 1); });
   }
   function state(r) {
     if (r.place) return '<span class="st ' + (r.place === 1 ? 'l' : '') + '">' + PLACE[r.place - 1] + '</span>';
-    return r.l > 1 ? '<span class="st o">Out' + (r.lab ? ', ' + esc(r.lab) : '') + '</span>' : r.l ? '<span class="st l">Losers bracket</span>' : '<span class="st w">Winners bracket</span>';
+    if (r.pi && !r.w && !r.l) return '<span class="st">Play-In</span>';
+    return lost(r) > 1 ? '<span class="st o">Out' + (r.lab ? ', ' + esc(r.lab) : '') + '</span>' : r.l ? '<span class="st l">Losers bracket</span>' : '<span class="st w">Winners bracket</span>';
   }
   function gameHtml(g) {
     var side = function (c, o) { return '<div class="ln ' + (c.s > o.s ? 'won' : 'lost') + '"><span>' + esc(c.n) + '</span><b>' + c.s + '</b></div>'; };
@@ -120,7 +122,7 @@ th:first-child,td:first-child{text-align:right;color:var(--gold);font-weight:700
     $('s-rec').hidden = !G.length; if (G.length) { $('rec-h').textContent = all ? 'All-time records' : 'Cup records'; $('rec').innerHTML = records(G); }
     $('pick').hidden = !G.length; $('pick').innerHTML = '<option value="">All clubs</option>' + Object.keys(nm).map(function (id) { return { id: id, n: nm[id] }; }).sort(function (x, y) { return x.n.localeCompare(y.n); }).map(function (r) { return '<option value="' + esc(r.id) + '"' + (r.id === CLUB ? ' selected' : '') + '>' + esc(r.n) + (SMP ? '' : ' #' + esc(r.id)) + '</option>'; }).join('');
     $('s-g').hidden = !G.length; $('g-h').textContent = CLUB ? nm[CLUB] + ': every game' : 'Game history';
-    var S = {}, O = []; G.filter(function (g) { return !CLUB || g.a.id === CLUB || g.b.id === CLUB; }).sort(function (x, y) { return y.cup - x.cup || y.night - x.night || y.id - x.id; }).forEach(function (g) { var k = g.cup + ':' + g.night; if (!S[k]) { S[k] = []; O.push(k); } S[k].push(g); });
+    var S = {}, O = []; G.filter(function (g) { return !CLUB || g.a.id === CLUB || g.b.id === CLUB; }).sort(function (x, y) { return y.cup - x.cup || y.night - x.night || (x.br === 'P') - (y.br === 'P') || y.id - x.id; }).forEach(function (g) { var k = g.cup + ':' + g.night; if (!S[k]) { S[k] = []; O.push(k); } S[k].push(g); });
     $('games').innerHTML = O.map(function (k) { var L = S[k], g = L[0]; return '<h3>' + (all ? 'Weekend ' + g.cup + ', night ' : 'Night ') + g.night + (SMP ? '' : ' · ' + day(((D.filter(function (x) { return x.n === g.cup; })[0] || {}).nights || [])[g.night - 1] || L[L.length - 1].t)) + '</h3><div class="rounds">' + L.map(gameHtml).join('') + '</div>'; }).join('') || '<p class="muted">No games yet for this club.</p>';
   }
   function load() {
