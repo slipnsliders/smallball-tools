@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.435.0
+// @version      1.436.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @exclude      https://play.smallball.com/soccer*
@@ -642,7 +642,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.435.0";   // filled in by the build
+  const KIT_VERSION = "1.436.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4833,6 +4833,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.436.0", d: "Dec 27", items: ["🕰️ <b>Hold the Hill and Tournaments have a new look</b>: the same clean 2005 look as the College League and SBMLB pages, day and night. One title box, tabs on top, and plain tables for the climb, charges, results, bets, who's in and past champions. Every button works like before."] },
     { v: "1.435.0", d: "Dec 27", items: ["🟢 <b>User Leagues page:</b> a full snapshot of every league run by players: Hold the Hill, the Farm Hill, SBMLB, the College League, the CFB Playoff and leagues other groups list. One table shows what's on now, who's on top and how many clubs are in. Below it each league has its leaders, its next games and your clubs, with buttons to its Club Kit page and its website. It's under Leagues."] },
     { v: "1.434.0", d: "Dec 27", k: "small", items: ["▶ <b>Games started, for every ProLeague team and league.</b> The visiting club starts every ProLeague game, and most clubs have 10 of their own to start. The ProLeague tables now show how many each club has started, as a percentage, with each league’s total and how many clubs haven’t started one yet. It takes the place of the earlier guess at inactive clubs."] },
     { v: "1.433.0", d: "Dec 27", sw: ["sbmlb"], items: ["⚾ <b>SBMLB has its own page.</b> The MLB Lockout League's standings, today's series day by day, the schedule and every team with its owners, in the 2005 look, day and night. It's under <b>Leagues</b>, and linked from the Games page and your ⚾ SBMLB card. Your team stands out, and when you have games to start, ▶ Play is right there. With Spoiler Guard on Full, results wait for a tap."] },
@@ -24320,89 +24321,23 @@ html.sbx-m #sbx-plgo .pg-v > .pg-p{margin-left:0;width:100%}html.sbx-m #sbx-plgo
   const hpWhen = (iso) => { const t = Date.parse(iso || ""); if (!t) return ""; const today = new Date().toDateString() === new Date(t).toDateString();
     return etWhen(t, today ? {} : { weekday: "short" }); };
   const hpOdds = (o) => (o == null || o === "" ? "" : (Number(o) > 0 ? "+" : "−") + Math.abs(Number(o)));
-  function hpSpot(V, me, mine) {
-    const r = Number(me.rank), all = (V.ace ? [V.ace] : []).concat(V.ladder), reach = V.isFarm ? 999 : Number(V.reach) || 3;
-    const chs = (V.charges || []).filter((c) => c.ch && c.df), fightOf = (q) => chs.find((c) => hcIn(c, q));
-    const w = (V.wallet || []).find((x) => x.name === me.name), fut = !V.isFarm && HP.H && HP.H.futures && (HP.H.futures.rows || []).find((x) => x.name === me.name);
-    const B = V.bell || null, openTo = V.isFarm ? 999 : Number(V.moundOpenTo) || 0, canAce = r === 1 || (openTo && r <= openTo);
-    let h = '<div class="hp-card hp-me"><div class="r"><div class="big">' + (r === 0 ? (V.isFarm ? "🌱" : "♠") : "#" + r) + '</div><div style="min-width:0"><div class="nm">' + clubA(me.name, me.clubId) + " · " + esc(me.club) + '</div><div class="hp-sub">' + me.w + "–" + me.l +
-      (r === 0 ? " · " + (me.defenses || 0) + " defenses" + (me.next ? " · next defense +" + me.next : "") : "") + "</div></div></div>";
-    const pills = [];
-    if (w) { pills.push("💰 " + "₵" + Number(w.bank).toLocaleString()); if (w.streak) pills.push("🔥 " + w.streak + "-day streak"); if (w.items && w.items.length) pills.push("🎒 " + w.items.join(" ")); }
-    if (fut) pills.push("🔮 " + fut.pct + "% to be Ace (" + hpOdds(fut.odds) + ")");
-    if (pills.length) h += '<div class="hp-pills">' + pills.map((p) => '<span class="hp-pill">' + esc(p) + "</span>").join("") + "</div>";
-    const ch = fightOf(me);
-    if (ch) {
-      const oN = hcOpp(ch, me), opp = hcOppP(ch, me, all);
-      if (/reported|airing/i.test(ch.status || "")) h += '<div class="hp-msg">📡 Your game vs <b>' + esc(oN) + "</b> is in. The result posts once it has aired." + gWatch(ch.game, "📺 Watch it live") + "</div>";
-      else if (hcIs(ch, "ch", me)) h += '<div class="hp-tgt"><div class="w"><b>🥊 You charged ' + esc(oN) + '</b><span class="hp-sub">Start a BigLeague game as the visitor · ⏱' + cdn(ch.deadline) + "</span></div>" + (opp ? '<a class="hp-btn" href="' + esc(liveStart(me.clubId, opp.clubId)) + '">▶ Start</a>' : "") + "</div>";
-      else h += '<div class="hp-msg">🛡️ <b>' + esc(oN) + "</b> charged you. They start the game · ⏱" + cdn(ch.deadline) + "</div>";
-    } else if (r === 0) {
-      h += '<div class="hp-msg">' + (V.isFarm ? "🌱 You hold the Farm mound." : "♠ You hold the mound.") + " Defend it" + (me.next ? ": the next defense is worth <b>+" + me.next + "</b>" : "") + ".</div>";
-      if (B && B.open) h += '<div class="hp-msg">🔔 <b>The Bell is ringing</b>: anyone on the climb can charge you (win by ' + (B.margin || 3) + "+) ·" + cdn(B.until) + "</div>";
-    } else if (me.rest && Date.parse(me.rest) > Date.now()) {
-      h += '<div class="hp-msg">🩹 <b>Recovering</b> from your last charge at the Ace. You can charge again' + cdn(me.rest) + "</div>";
-    } else {
-      const tg = [];
-      if (V.ace && B && B.open && !canAce) tg.push({ p: V.ace, ace: 1, t: "🔔 Bell is ringing: win by " + (B.margin || 3) + "+ for the title" + cdn(B.until), btn: "🔔 Charge" });
-      if (V.ace && canAce && V.ace.name !== me.name) tg.push({ p: V.ace, ace: 1, t: (V.isFarm ? "The Farm Ace" : "The Ace") + " · title shot · " + V.ace.w + "–" + V.ace.l });
-      V.ladder.filter((p) => r - Number(p.rank) >= 1 && r - Number(p.rank) <= reach && p.name !== me.name).sort((a, b) => a.rank - b.rank).forEach((p) => {
-        const n = hillNeed(r - Number(p.rank), V.isFarm); tg.push({ p, t: p.w + "–" + p.l + " · " + (n > 1 ? "win by " + n + "+" : "just win") }); });
-      h += '<div class="hp-lbl" style="margin-top:12px"><span>You can charge</span><span>' + (V.isFarm ? "anyone above you" : "reach " + reach) + "</span></div>";
-      if (!tg.length) h += '<div class="hp-msg">Nobody in reach right now. Win a defense or wait for the ladder to move.</div>';
-      tg.forEach((x) => { const busy = fightOf(x.p);
-        h += '<div class="hp-tgt"><div class="w"><b>' + (x.ace ? (V.isFarm ? "🌱 " : "♠ ") : "#" + x.p.rank + " ") + clubA(x.p.name, x.p.clubId) + " · " + esc(x.p.club) + '</b><span class="hp-sub">' + x.t + (busy ? " · 🔒 in a challenge with " + esc(hcOpp(busy, x.p)) : "") + "</span></div>" +
-          (busy ? '<span class="hp-btn lk" title="Busy in a challenge right now">🔒 Busy</span>' : '<a class="hp-btn" href="' + esc(chargeUrl(V, x.p, !!x.ace, me.clubId)) + '" target="_blank" rel="noopener">' + (x.btn || "🥊 Charge") + "</a>") + "</div>"; });
-      const j = V.ladder.find((p) => r - Number(p.rank) === reach + 1);
-      if (j && !V.isFarm) h += '<div class="hp-note">🪜 #' + j.rank + " " + esc(j.name) + " is one past your reach: a Ladder Jump gets you there.</div>";
-      if (tg.length) h += '<div class="hp-note">🥊 Charge opens the Master Form with the charge filled in. Its 🔎 Who can I charge? has the exact list (cooldowns, items).</div>';
-    }
-    return h + "</div>";
-  }
-  function hpLadder(V, mine) {
-    const chs = (V.charges || []).filter((c) => c.ch && c.df), fightOf = (q) => chs.find((c) => hcIn(c, q));
-    const up = {}; (V.matches || []).filter((m) => Date.now() - Date.parse(m.date) < 6 * 3600e3 && /takes/i.test(m.outcome || "")).forEach((m) => { up[m.w] = 1; });
-    const rows = (V.ace ? [V.ace] : []).concat(V.ladder).map((p) => { const r = Number(p.rank), my = mine.has(String(p.clubId)), f = fightOf(p);
-      return '<div class="hp-row' + (my ? " mine" : "") + '"><div class="hp-rk">' + (r === 0 ? (V.isFarm ? "🌱" : "♠") : r) + '</div><div class="w"><b>' + clubA(p.name, p.clubId) +
-        (r === 0 ? '<span class="hp-tag y">ACE</span>' : "") + (my ? '<span class="hp-tag y">YOU</span>' : "") + (up[p.name] && r !== 0 ? '<span class="hp-tag">▲</span>' : "") + (p.stars ? '<span class="hp-tag">' + esc(p.stars) + "★</span>" : "") +
-        "</b><span>" + esc(p.club) + (f ? " · ⚔️ vs " + esc(hcOpp(f, p)) + (/reported|airing/i.test(f.status || "") ? " · 📡 game in" + gWatch(f.game) : cdn(f.deadline)) : "") + (p.rest && Date.parse(p.rest) > Date.now() ? " · 🩹 recovering" : "") + '</span></div><div class="hp-rec">' + p.w + "–" + p.l + "</div></div>"; }).join("");
-    return '<div class="hp-lbl"><span>' + (V.isFarm ? "The Farm Climb" : "The Climb") + "</span><span>" + (chs.length ? "⚔️ " + chs.length + " challenge" + (chs.length > 1 ? "s" : "") + " on" : "no challenges on") + '</span></div><div class="hp-card">' + rows + '<div class="hp-note">Tap a name to open that club in SmallBall.</div></div>';
-  }
-  function hpResults(V) {
-    const ms = (V.matches || []).slice(0, 10);
-    const chs = (V.charges || []).filter((c) => c.ch && c.df);
-    let h = "";
-    if (chs.length) h += '<div class="hp-lbl"><span>⚔️ Challenges on now</span><span>' + chs.length + '</span></div><div class="hp-card">' + chs.map((c) => '<div class="hp-row"><div class="w"><b>' + (c.chr != null ? "#" + esc(c.chr) + " " : "") + esc(c.ch) + " → " + (Number(c.dfr) === 0 ? "♠ " : c.dfr != null ? "#" + esc(c.dfr) + " " : "") + esc(c.df) + "</b><span>" + (/reported|airing/i.test(c.status || "") ? "📡 game in, result posts when it airs" + gWatch(c.game) : "play by " + esc(hpWhen(c.deadline)) + cdn(c.deadline)) + "</span></div></div>").join("") + "</div>";
-    h += '<div class="hp-lbl"><span>' + (V.isFarm ? "Farm results" : "Recent results") + '</span><span>newest first</span></div><div class="hp-card">' +
-      (ms.length ? ms.map((m) => '<div class="hp-row"><div class="hp-sc">' + esc(m.wr) + "–" + esc(m.lr) + '</div><div class="w"><b>' + '<span class="hp-tag ' + (/title/i.test(m.type) ? "t" : "") + '" style="margin:0 6px 0 0">' + esc(String(m.type || "").toUpperCase()) + "</span>" + esc(m.w) + ' <span style="font-weight:400;color:#cbd5e1">beat</span> ' + esc(m.l) + "</b><span>" + esc(m.outcome || "") + " · " + esc(hpWhen(m.date)) +
-        (m.game ? ' · <a href="/training?watch=' + encodeURIComponent(m.game) + '" style="color:#facc15;text-decoration:none">📺 Watch</a>' : "") + "</span></div></div>").join("") : '<div class="hp-msg">No games yet.</div>') + "</div>";
-    if (V.isFarm && (V.calledUp || []).length) h += '<div class="hp-lbl"><span>📣 Called up</span></div><div class="hp-card">' + V.calledUp.map((c) => '<div class="hp-msg">' + esc(typeof c === "string" ? c : (c.name || "") + (c.club ? " · " + c.club : "") + (c.date ? " · " + hpWhen(c.date) : "")) + "</div>").join("") + "</div>";
-    return h;
-  }
   function hpBucks(H, mine) {
-    const myNames = new Set((H.ladder || []).concat(H.ace ? [H.ace] : []).concat((H.farm && H.farm.ladder) || []).filter((p) => mine.has(String(p.clubId))).map((p) => p.name));
-    const W = (H.wallet || []).slice().sort((a, b) => b.bank - a.bank);
-    let h = '<div class="hp-lbl"><span>💰 Club Bucks</span><span>' + W.length + ' wallets</span></div><div class="hp-card">' + W.map((w, i) => '<div class="hp-row' + (myNames.has(w.name) ? " mine" : "") + '"><div class="hp-rk">' + (i + 1) + '</div><div class="w"><b>' + esc(w.name) + (myNames.has(w.name) ? '<span class="hp-tag y">YOU</span>' : "") + "</b><span>" + esc(w.club || "") + (w.streak ? " · 🔥 " + w.streak : "") + (w.items && w.items.length ? " · 🎒 " + esc(w.items.join(" ")) : "") + '</span></div><div class="hp-rec">' + "₵" + Number(w.bank).toLocaleString() + "</div></div>").join("") + "</div>";
-    const I = (H.items && H.items.items) || [];
-    if (I.length) h += '<div class="hp-lbl"><span>🛒 The shop</span><span><a href="https://smallball.club/hill/shop/" target="_blank" rel="noopener" style="color:inherit;font-weight:700">Open the 🛒 Hill Shop →</a></span></div><div class="hp-card">' + I.map((x) => '<div class="hp-row"><div class="hp-rk">' + esc(x.icon || "") + '</div><div class="w"><b style="white-space:normal">' + esc(x.name) + ' <span class="hp-tag">' + esc(x.kind || "") + '</span></b><span>' + esc(x.what || "") + '</span></div><div class="hp-rec">' + "₵" + esc(x.price) + "</div></div>").join("") + "</div>";
-    const C = H.cup || [];
-    if (C.length) h += '<div class="hp-lbl"><span>🏆 The Bench Clearer Cup</span><span>season ' + esc(H.season || "") + '</span></div><div class="hp-card">' + C.slice(0, 10).map((c, i) => '<div class="hp-row' + (myNames.has(c.name) ? " mine" : "") + '"><div class="hp-rk">' + (i + 1) + '</div><div class="w"><b>' + esc(c.name) + "</b><span>" + esc(c.club || "") + '</span></div><div class="hp-rec">' + esc(c.pts) + " pts</div></div>").join("") + "</div>";
-    return h;
+    const myNames = new Set((H.ladder || []).concat(H.ace ? [H.ace] : []).concat((H.farm && H.farm.ladder) || []).filter((p) => mine.has(String(p.clubId))).map((p) => p.name)), my = (x) => myNames.has(x.name);
+    const W = (H.wallet || []).slice().sort((a, b) => b.bank - a.bank), I = (H.items && H.items.items) || [], C = H.cup || [];
+    return '<div class="ca-two"><div class="ca-stack">' + htBox("💰 Club Bucks", W.length + " wallets", clpTable([["#"], ["Owner", 1], ["Bag", 1], ["Streak"], ["Bucks"]], W.map((w, i) => ({ k: my(w), c: [i + 1, "<b>" + esc(w.name) + "</b>" + (my(w) ? htYou : "") + "<small>" + esc(w.club || "") + "</small>", esc((w.items || []).join(" ")), w.streak ? "🔥 " + esc(w.streak) : "", "<b>₵" + Number(w.bank).toLocaleString() + "</b>"] })))) + '</div><div class="ca-stack">' +
+      (I.length ? htBox("🛒 The shop", '<a href="https://smallball.club/hill/shop/" target="_blank" rel="noopener">Open the Hill Shop ›</a>', clpTable([["Item", 1], ["Price"]], I.map((x) => ({ c: [esc(x.icon || "") + " <b>" + esc(x.name) + "</b> <small>" + (x.kind ? "For: " + esc(x.kind) + ". " : "") + esc(x.what || "") + "</small>", "<b>₵" + esc(Number(x.price) ? Number(x.price).toLocaleString() : x.price) + "</b>"] })))) : "") +
+      (C.length ? htBox("🏆 The Bench Clearer Cup", "Season " + esc(H.season || ""), clpTable([["#"], ["Owner", 1], ["Points"]], C.slice(0, 10).map((c, i) => ({ k: my(c), c: [i + 1, "<b>" + esc(c.name) + "</b>" + (my(c) ? htYou : "") + "<small>" + esc(c.club || "") + "</small>", esc(c.pts)] })))) : "") + "</div></div>";
   }
   function hpBook(H) {
-    const bl = H.betLink, betUrl = bl && bl.url ? bl.url + "?usp=pp_url&" + bl.action + "=" + encodeURIComponent(bl.actionVal || "") : (H.formLink || HILL_BOARD);
-    let h = "";
-    if (H.poth && H.poth.label) h += '<div class="hp-card hp-me" style="padding:10px 13px"><b>' + esc(H.poth.label) + '</b><div class="hp-sub">until ' + esc(hpWhen(H.poth.until)) + cdn(H.poth.until) + "</div></div>";
-    const P = (H.day && H.day.props) || [];
-    if (P.length) h += '<div class="hp-lbl"><span>🎰 Today\'s props</span><span>' + (H.day.ends ? "close" + cdn(H.day.ends) : "") + '</span></div><div class="hp-card">' + P.map((p) => '<div class="hp-kv"><span>' + esc(p.q) + "</span><i>YES " + hpOdds(p.yes) + " · NO " + hpOdds(p.no) + "</i></div>").join("") + "</div>";
-    const F = (H.futures && H.futures.rows) || [];
-    if (F.length) h += '<div class="hp-lbl"><span>🔮 Who ends the season as Ace</span><span>futures</span></div><div class="hp-card">' + F.map((f) => '<div class="hp-kv"><span><b>' + esc(f.name) + '</b> <span class="hp-sub">' + esc(f.club) + " · " + esc(f.pct) + "%" + (f.move ? (f.move > 0 ? " ▲" : " ▼") + Math.abs(f.move) : "") + "</span></span><i>" + hpOdds(f.odds) + "</i></div>").join("") + "</div>";
-    const O = (H.betOpts || []).filter((x) => /🔮/.test(x)).slice(0, 12);
-    if (O.length) h += '<div class="hp-lbl"><span>⚔️ Lines on charges</span><span>' + (H.betOpts || []).length + ' bets open</span></div><div class="hp-card">' + O.map((x) => { const m = /^(.*)\(([+−-]\d+)\)\s*$/.exec(x.replace(/^🔮\s*/, "")); return '<div class="hp-kv"><span>' + esc(m ? m[1] : x) + "</span><i>" + esc(m ? m[2] : "") + "</i></div>"; }).join("") + "</div>";
-    const Wg = H.wagers || {}, live = (Wg.open || []).concat(Wg.live || []);
-    if (live.length) h += '<div class="hp-lbl"><span>🎟️ Bets riding</span><span>' + live.length + '</span></div><div class="hp-card">' + live.slice(0, 15).map((b) => '<div class="hp-msg">' + esc(typeof b === "string" ? b : [b.name, b.pick || b.bet, b.amt != null ? "₵" + b.amt : ""].filter(Boolean).join(" · ")) + "</div>").join("") + "</div>";
+    const bl = H.betLink, betUrl = bl && bl.url ? bl.url + "?usp=pp_url&" + bl.action + "=" + encodeURIComponent(bl.actionVal || "") : (H.formLink || HILL_BOARD), L = [], R = [];
+    const P = (H.day && H.day.props) || [], F = (H.futures && H.futures.rows) || [], O = (H.betOpts || []).filter((x) => /🔮/.test(x)).slice(0, 12), Wg = H.wagers || {}, live = (Wg.open || []).concat(Wg.live || []);
+    if (H.poth && H.poth.label) L.push(htBox("🎯 Prop of the hour", "until " + esc(hpWhen(H.poth.until)) + cdn(H.poth.until), '<p class="sbx-ht-st">' + esc(String(H.poth.label).replace(/^🎯\s*PROP OF THE HOUR\s*·\s*/i, "")) + "</p>"));
+    if (P.length) L.push(htBox("🎰 Today's props", H.day.ends ? "close" + cdn(H.day.ends) : "", clpTable([["Prop", 1], ["Yes"], ["No"]], P.map((p) => ({ c: [esc(p.q), "<b>" + hpOdds(p.yes) + "</b>", "<b>" + hpOdds(p.no) + "</b>"] })))));
+    if (O.length) L.push(htBox("⚔️ Lines on charges", (H.betOpts || []).length + " bets open", clpTable([["Bet", 1], ["Odds"]], O.map((x) => { const m = /^(.*)\(([+−-]\d+)\)\s*$/.exec(x.replace(/^🔮\s*/, "")); return { c: [esc(m ? m[1] : x), "<b>" + esc(m ? m[2] : "") + "</b>"] }; }))));
+    if (F.length) R.push(htBox("🔮 Who ends the season as Ace", "futures", clpTable([["Owner", 1], ["Chance"], ["Odds"]], F.map((f) => ({ c: ["<b>" + esc(f.name) + "</b><small>" + esc(f.club) + "</small>", esc(f.pct) + "%" + (f.move ? (f.move > 0 ? " ▲" : " ▼") + Math.abs(f.move) : ""), "<b>" + hpOdds(f.odds) + "</b>"] })))));
+    if (live.length) R.push(htBox("🎟️ Bets riding", String(live.length), clpTable([["Bet", 1]], live.slice(0, 15).map((b) => ({ c: [esc(typeof b === "string" ? b : [b.name, b.pick || b.bet, b.amt != null ? "₵" + b.amt : ""].filter(Boolean).join(" · "))] })))));
     // 🎰 Slip, Dec 15: the Bet Board bets in one tap; the Master Form stays as the other way (Slip: keep betting on the form).
-    return h + '<div class="hp-foot"><a class="hp-btn" href="https://smallball.club/hill/bets/" target="_blank" rel="noopener" title="Every bet, one tap each, with your wallet right there">🎰 Bet Board</a> <a href="' + esc(betUrl) + '" target="_blank" rel="noopener" style="color:inherit;font-size:12.5px;opacity:.8;margin-left:8px">or bet on the Master Form</a></div><div class="hp-note">Play money only: Club Bucks, max ' + esc(Wg.max || "42% of your Club Bucks") + ".</div>";
+    return '<p class="ca-say"><a class="ca-btn sbx-ht-gold" href="https://smallball.club/hill/bets/" target="_blank" rel="noopener" title="Every bet, one tap each, with your wallet right there">🎰 Bet Board</a> <a class="ca-btn" href="' + esc(betUrl) + '" target="_blank" rel="noopener">Bet on the Master Form</a></p><div class="ca-two"><div class="ca-stack">' + (L.join("") || clpSay("No lines up right now.")) + '</div><div class="ca-stack">' + R.join("") + '</div></div><p class="ca-note">Play money only: Club Bucks, max ' + esc(Wg.max || "42% of your Club Bucks") + ".</p>";
   }
   // 🎨 The Hill page's look: Hill-card red (Farm green), your clubs as chips in the title panel, a strip of status
   // chips, then the Charge board (everyone each of your clubs can charge), the Climb and the results side by side.
@@ -24472,6 +24407,37 @@ html.sbx-m #sbx-plgo .pg-v > .pg-p{margin-left:0;width:100%}html.sbx-m #sbx-plgo
 #sbx-hpage .hh-res a{color:#facc15;text-decoration:none}
 #sbx-hpage.in .hh-hero{margin-top:2px}
 @media (max-width:760px){#sbx-hpage .hh-ttl h1{font-size:32px}#sbx-hpage .hh-hero{padding:12px 12px 0}#sbx-hpage .hh-mine{flex-basis:100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}#sbx-hpage .hh-act{margin-left:0;width:100%;order:-1;padding:0 0 10px}#sbx-hpage .hh-big{flex:1 1 auto;flex-direction:row;align-items:center;gap:8px}#sbx-hpage .hh-big small{display:none}#sbx-hpage .hh-tabs>button{padding:9px 11px}}`;
+  // 🕰️ The Hill and Tournaments pages in the College League page's look (Benton, Dec 27, 2026: "needs 2005 page look redo"):
+  // caCss + clpCss, plus the few pieces only these two have. One title box, tabs, blue-headed boxes and plain tables.
+  function htCss() {
+    caCss(); clpCss(); if (document.getElementById("sbx-ht-css")) return; const st = document.createElement("style"); st.id = "sbx-ht-css"; const P = '#sbx-hpage:is([data-kind="hill"],[data-kind="tour"])';
+    st.textContent = `
+§ .ca-top h1{flex-basis:220px}§ .sbx-ht-em{flex:none;line-height:0}§ .sbx-ht-em img{width:56px;height:56px;border-radius:50%}
+§ .sbx-ht-b{display:flex;flex-wrap:wrap;gap:8px}§ .ca-btn.sbx-ht-gold,§ .ca-box a.hh-t{background:#facc15;border-color:#facc15;color:#1b1300!important}§ .ca-btn.sbx-ht-play{background:#15803d;border-color:#15803d;color:#fff!important;white-space:nowrap}
+§ .ca-tabs small{margin-top:1px;color:inherit;font-weight:500}§ .ca-tabs+.ca-say,§ .ca-tiles{margin-bottom:12px}§ .ca-tiles small b{display:inline;font-size:inherit}
+§ .ca-box>h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}§ .ca-box>h2 small{margin-left:auto;font-weight:500;color:inherit}§ .sbx-sb{margin-left:6px}§ td.ca-l+td>.sbx-sb,§ .ms-acts .sbx-sb{margin-left:0}§ .sbx-ht-t .sbx-cdn{margin:0 0 0 5px;padding:0;background:none}§ td :is(a,b){overflow-wrap:break-word}§ .ca-box>h2 a{color:inherit!important;text-decoration:underline}
+§ .ca-two{margin-bottom:0}§ .sbx-ht-pg{display:grid;gap:14px;min-width:0}§ .sbx-ht-pg>*{min-width:0;margin:0}
+§ td a[href^="#/team/"]{color:var(--blue,#7aa2ff)!important;font-weight:700;text-decoration:underline!important}§ td{vertical-align:middle}§ td small a{font-weight:500}§ td b a{font-weight:800}§ .ca-l{overflow-wrap:anywhere}§ td:first-child:not(.ca-l),§ th:first-child:not(.ca-l){width:34px;text-align:center}§ .sbx-gw{color:var(--blue,#7aa2ff)!important}
+§ .sbx-ht-who{display:flex;align-items:baseline;gap:8px;margin:0 0 6px;font-size:16px;font-weight:800}§ .sbx-ht-who i{font-style:normal;font-weight:500;font-size:13px;margin-left:auto}§ .hh-tg{display:block;margin:0}§ .hh-tg+*,§ .sbx-ht-c>p{margin-top:8px}§ .sbx-ht-c+.sbx-ht-c{margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#2b3654)}
+§ .ca-box a.hh-t{display:inline-flex;flex-direction:row;min-height:32px;align-items:center;padding:0 12px;border:0;border-radius:999px;box-shadow:none;font:800 13px/1.2 var(--f-body,system-ui,sans-serif);white-space:nowrap;text-decoration:none}
+§ .hh-cf{background:#1b2540!important}§ .sbx-hinudge{margin:0 0 12px!important;background:var(--panel-2,#1b2540)!important;border-color:var(--line,#2b3654)!important;color:var(--ink,#e5e7eb)!important}§ .sbx-hinudge b{color:inherit!important}
+§ .sbx-ht-now{position:sticky;top:0;z-index:4;display:flex;flex-wrap:wrap;gap:8px;padding:8px 0;background:var(--bg,#0b1220)}
+§ .tl-vs{margin:0 0 8px}§ .tl-vs .w b{font-size:16px}§ .tl-vs .x{color:var(--ink-3,#8791ab)}§ .tl-ln{flex-wrap:wrap}§ .tl-path .g{color:#15803d}§ .tl-path .r{color:#dc2626}html[data-theme="dark"] § .tl-path .g{color:#4ade80}html[data-theme="dark"] § .tl-path .r{color:#f87171}
+§ .tl-rounds,§ .tl-onnow{padding-bottom:4px}§ .tl-rh{align-items:center;margin:0 0 8px;padding:6px 8px;background:#2b3990;color:#fff;font:700 13px/1.3 var(--f-body,system-ui,sans-serif);letter-spacing:0;text-transform:none}§ .tl-rh button{padding:0;border:0;background:none;color:#fff;text-decoration:underline}
+§ .tl-pills button{min-height:32px;padding:0 12px;background:var(--panel-2,#1b2540);color:var(--ink,#e5e7eb);font:700 13px var(--f-body,system-ui,sans-serif)}§ .tl-pills button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}§ .tl-pills small,§ .tl-s small,§ .tl-tag small{display:inline;color:inherit}
+§ .tl-fold{border-style:solid;border-radius:8px;background:var(--panel-2,#1b2540);color:var(--ink-2,#b3bcd3)}
+§ .tl-m{border-radius:8px}§ .tl-m.mine{border:2px solid var(--ca-gold)}§ .tl-m.live{border-color:#dc2626}§ .tl-s{font-size:14px}§ .tl-s .n>a{color:var(--ink,#e5e7eb)!important;font-weight:600;text-decoration:none!important}§ .tl-s .n>a:hover{text-decoration:underline!important}§ .tl-s .n>small{margin-left:5px;font-size:12px;color:var(--ink-3,#94a3b8)}
+§ .tl-s.win{background:color-mix(in srgb,#5b86f0 14%,var(--panel,#111a2e))}§ .tl-s.win .n>a{font-weight:800}§ .tl-s.lose{opacity:1}§ .tl-s.lose :is(.n>a,.sc){color:var(--ink-2,#b3bcd3)!important;font-weight:500}§ .tl-s.me,§ .tl-play{background:color-mix(in srgb,var(--ca-gold) 20%,var(--panel,#111a2e))}
+§ .tl-s .sc{font:800 16px var(--f-body,system-ui,sans-serif)}§ .tl-f{background:var(--panel-2,#1b2540);color:var(--ink-2,#b3bcd3)}§ .tl-tag{border-radius:6px}§ .tl-tag.j{background:#15803d;color:#fff}§ .tl-tag.f{color:var(--ink-2,#b3bcd3)}§ .tl-play{border-top-color:var(--line,#2b3654)}
+§ .tl-pl{min-height:32px;padding:0 12px;box-shadow:none;background:#15803d;color:#fff!important}§ .tl-pl.wait{min-height:0;padding:3px 10px;border-radius:8px;background:none;color:var(--ink,#e5e7eb)!important}§ .tl-g{color:var(--ink-2,#b3bcd3)}§ .tl-g.on{color:var(--ink,#e5e7eb);font-weight:700}§ .tl-gs{border-top-style:solid}
+§ .tp-card18 td{width:17px;padding:0;border:0;text-align:center}§ .tp-card18 td.nm:not(.ca-l){width:auto;padding-right:6px;color:var(--ink-2,#b3bcd3);text-align:left}html:not([data-theme="dark"]) § .tp-b1{color:#1d4ed8}html:not([data-theme="dark"]) § .tp-b2{color:#15803d}html:not([data-theme="dark"]) § .tp-b3{color:#854d0e}html:not([data-theme="dark"]) § .tp-bog{color:#b91c1c}§ .tp-par{color:var(--ink-3,#8791ab)}
+§ code{padding:1px 6px;border-radius:6px;background:var(--panel-2,#1b2540);color:var(--ink,#e5e7eb)}§ .sbx-ht-cup{display:flex;align-items:center;gap:12px;font-size:16px}§ .sbx-ht-kv td:last-child{font-weight:700;white-space:normal}§ .sbx-ht-st{font-weight:700;color:var(--ink,#e5e7eb)}§ .ms-acts{margin:0;padding:8px 0 0}§ .ot-msg{line-height:2}§ .sbx-ht-off{color:var(--ink-3,#8791ab);font-weight:500}
+@media(max-width:600px){§ .sbx-ht-res tr{display:grid;grid-template-columns:52px 1fr}§ .sbx-ht-res :is(td,th){border:0;width:auto!important}§ .sbx-ht-res td:last-child{grid-column:2;padding-top:0;text-align:left}§ .sbx-ht-res tr{border-bottom:1px solid var(--line,#2b3654)}§ .sbx-ht-res tr:has(th){border:0}§ .sbx-ht-res th:last-child{display:none}§ .sbx-ht-past :is(td,th):nth-child(3){display:none}§ .sbx-ht-em img{width:44px;height:44px}§ .ca-top .ca-btn{flex:1 1 auto;justify-content:center}§ .sbx-ht-b{flex:1 1 100%}§ .sbx-ht-now .ca-btn{padding:0 10px;font-size:13px}}`.replace(/§/g, P);
+    document.head.appendChild(st);
+  }
+  const htBox = (title, note, body, id, cls) => '<section class="ca-box' + (cls ? " " + cls : "") + '"' + (id ? ' id="' + id + '"' : "") + "><h2>" + title + (note ? "<small>" + note + "</small>" : "") + "</h2><div>" + body + "</div></section>";
+  const htTop = (em, title, sub, btns) => '<div class="ca-top">' + em + "<h1>" + title + "<small class=\"sbx-ht-t\">" + sub + '</small></h1><div class="sbx-ht-b">' + btns + "</div></div>";
+  const htTile = (b, small) => "<div><b>" + b + "</b><small>" + small + "</small></div>", htYou = ' <small style="display:inline">(you)</small>';
   // Everyone one of your clubs can charge right now (plus the one a 🪜 Ladder Jump reaches), or what it's doing instead.
   function hhTargets(V, me) {
     const r = Number(me.rank), reach = V.isFarm ? 999 : Number(V.reach) || 3, B = V.bell || null, openTo = V.isFarm ? 999 : Number(V.moundOpenTo) || 0;
@@ -24479,7 +24445,7 @@ html.sbx-m #sbx-plgo .pg-v > .pg-p{margin-left:0;width:100%}html.sbx-m #sbx-plgo
     const ch = fightOf(me);
     if (ch) { const oN = hcOpp(ch, me), opp = hcOppP(ch, me, all);
       if (/reported|airing/i.test(ch.status || "")) return { msg: "📡 Your game vs <b>" + esc(oN) + "</b> is in. The result posts once it airs." + gWatch(ch.game, "📺 Watch it live") };
-      if (hcIs(ch, "ch", me)) return { msg: "🥊 You charged <b>" + esc(oN) + "</b>: start a BigLeague game as the visitor" + cdn(ch.deadline) + (opp ? '<a class="hp-btn" href="' + esc(liveStart(me.clubId, opp.clubId)) + '">▶ Start</a>' : "") };
+      if (hcIs(ch, "ch", me)) return { msg: "🥊 You charged <b>" + esc(oN) + "</b>: start a BigLeague game as the visitor" + cdn(ch.deadline) + (opp ? '<a class="ca-btn sbx-ht-play" href="' + esc(liveStart(me.clubId, opp.clubId)) + '">▶ Start</a>' : "") };
       return { msg: "🛡️ <b>" + esc(oN) + "</b> charged you. They start the game" + cdn(ch.deadline) }; }
     if (r === 0) return { msg: (V.isFarm ? "🌱" : "♠") + " You hold the mound. Defend it" + (me.next ? ": the next defense is worth <b>+" + me.next + "</b>" : "") + "." + (B && B.open ? " 🔔 <b>The Bell is ringing</b>: anyone can charge you (win by " + (B.margin || 3) + "+)" + cdn(B.until) : "") };
     if (me.rest && Date.parse(me.rest) > Date.now()) return { msg: "🩹 Recovering from your last charge at the Ace. Back" + cdn(me.rest) };
@@ -24496,73 +24462,59 @@ html.sbx-m #sbx-plgo .pg-v > .pg-p{margin-left:0;width:100%}html.sbx-m #sbx-plgo
   }
   function hhBoard(V, mine, noNote) {
     const meRows = (V.ace ? [V.ace] : []).concat(V.ladder).filter((p) => mine.has(String(p.clubId)));
-    if (!meRows.length) return '<div class="hh-box ' + (V.isFarm ? "grn" : "red") + '"><div class="hh-msg">None of your clubs are on ' + (V.isFarm ? "the 🌱 Farm Hill" : "Hold the Hill") + " yet. Join in Discord: <code>/join</code> with your club IDs.</div></div>";
-    return '<div class="hh-box ' + (V.isFarm ? "grn" : "red") + '">' + meRows.map((me, i) => { const T = hhTargets(V, me), r = Number(me.rank);
-      return (i ? '<div class="hh-sep"></div>' : "") + '<div class="hh-who' + (V.isFarm ? " fm" : "") + (r === 0 ? " ace" : "") + '" id="hh-c-' + esc(me.clubId) + '"><b class="rk">' + (r === 0 ? (V.isFarm ? "🌱" : "♠") : "#" + r) + '</b><span class="nm">' + clubA(me.club, me.clubId) + '</span><span class="rc">' + me.w + "–" + me.l + "</span></div>" +
-        (T.list && T.list.length ? '<div class="hh-tg">' + T.list.map((x) => x.busy ? '<span class="hh-t busy" title="In a challenge right now">' + (x.ace ? "♠ " : "#" + x.p.rank + " ") + esc(x.p.name) + "<small>" + esc(x.t) + "</small></span>"
-          : '<a class="hh-t ' + (x.cls || "") + '" href="' + esc(chargeUrl(V, x.p, !!x.ace, me.clubId)) + '" target="_blank" rel="noopener"' + (x.cls === "jump" ? "" : ' data-hc="' + esc(x.ace ? (V.isFarm ? "farm dog" : "ace") : x.p.clubId) + '" data-hme="' + esc(me.clubId) + '" data-hopp="' + esc(x.p.clubId) + '" data-hnm="' + esc((x.ace ? (V.isFarm ? "the Farm Dog " : "the Ace ") : "#" + x.p.rank + " ") + x.p.name) + '" data-hneed="' + esc(x.t) + '" data-hmine="' + esc(me.club) + '" data-hmn="' + esc(me.name) + '" data-hon="' + esc(x.p.name) + '" data-hnn="' + (x.n || 1) + '" data-htl="' + (x.ace ? 1 : 0) + '" data-hfm="' + (V.isFarm ? 1 : 0) + '" data-hhg="' + (me.hg ? 1 : 0) + '"') + ' title="Charge ' + esc(x.p.name) + ' (opens the Master Form, filled in)">🥊 ' + (x.ace ? (V.isFarm ? "🌱 " : "♠ ") : "#" + x.p.rank + " ") + esc(x.p.name) + "<small>" + x.t + "</small></a>").join("") + "</div>" : "") +
-        (T.msg ? '<div class="hh-msg">' + T.msg + "</div>" : ""); }).join("") +
-      (noNote ? "" : '<div class="hp-note">🥊 opens the Master Form with the charge filled in. Its 🔎 Who can I charge? has the exact list with cooldowns and items.</div>') + "</div>";
+    if (!meRows.length) return "<p>None of your clubs are on " + (V.isFarm ? "the 🌱 Farm Hill" : "Hold the Hill") + " yet. Join in Discord: <code>/join</code> with your club IDs.</p>";
+    return meRows.map((me) => { const T = hhTargets(V, me), r = Number(me.rank), rk = (x) => (x.ace ? (V.isFarm ? "🌱 " : "♠ ") : "#" + x.p.rank + " ");
+      return '<div class="sbx-ht-c" id="hh-c-' + esc(me.clubId) + '"><p class="sbx-ht-who"><span>' + (r === 0 ? (V.isFarm ? "🌱" : "♠") : "#" + r) + "</span>" + clubA(me.club, me.clubId) + "<i>" + me.w + "–" + me.l + "</i></p>" +
+        (T.list && T.list.length ? '<div class="hh-tg">' + clpTable([["You can charge", 1], ["To take it", 1], [""]], T.list.map((x) => ({ c: ["<b>" + rk(x) + esc(x.p.name) + "</b><small>" + esc(x.p.club || "") + "</small>", x.busy ? esc(x.t) : x.t,
+          x.busy ? '<span class="sbx-ht-off" title="In a challenge right now">Busy</span>' : '<a class="hh-t" href="' + esc(chargeUrl(V, x.p, !!x.ace, me.clubId)) + '" target="_blank" rel="noopener"' + (x.cls === "jump" ? "" : ' data-hc="' + esc(x.ace ? (V.isFarm ? "farm dog" : "ace") : x.p.clubId) + '" data-hme="' + esc(me.clubId) + '" data-hopp="' + esc(x.p.clubId) + '" data-hnm="' + esc((x.ace ? (V.isFarm ? "the Farm Dog " : "the Ace ") : "#" + x.p.rank + " ") + x.p.name) + '" data-hneed="' + esc(x.t) + '" data-hmine="' + esc(me.club) + '" data-hmn="' + esc(me.name) + '" data-hon="' + esc(x.p.name) + '" data-hnn="' + (x.n || 1) + '" data-htl="' + (x.ace ? 1 : 0) + '" data-hfm="' + (V.isFarm ? 1 : 0) + '" data-hhg="' + (me.hg ? 1 : 0) + '"') + ' title="Charge ' + esc(x.p.name) + (x.cls === "jump" ? " with a Ladder Jump (opens the Master Form, filled in)" : "") + '">' + (x.cls === "bell" ? "🔔" : "🥊") + " Charge</a>"] }))) + "</div>" : "") +
+        (T.msg ? "<p>" + T.msg + "</p>" : "") + "</div>"; }).join("") +
+      (noNote ? "" : '<p class="ca-note">The 🔎 Who can I charge? list on the Master Form is exact: it knows cooldowns and items.</p>');
   }
   function hhClimb(V, mine) {
     const chs = (V.charges || []).filter((c) => c.ch && c.df), fightOf = (q) => chs.find((c) => hcIn(c, q));
     const up = {}; (V.matches || []).filter((m) => Date.now() - Date.parse(m.date) < 6 * 3600e3 && /takes/i.test(m.outcome || "")).forEach((m) => { up[m.w] = 1; });
-    return '<div class="hh-box">' + (V.ace ? [V.ace] : []).concat(V.ladder).map((p) => { const r = Number(p.rank), my = mine.has(String(p.clubId)), f = fightOf(p);
-      return '<div class="hh-lr' + (my ? " mine" : "") + (r === 0 ? " acer" : "") + '"><span class="rk">' + (r === 0 ? (V.isFarm ? "🌱" : "♠") : r) + '</span><span class="w"><b>' + clubA(p.name, p.clubId) + "</b>" + (my ? ' <span class="hp-tag y">YOU</span>' : "") + (up[p.name] && r ? ' <span class="hp-tag">▲</span>' : "") + "<small>" + esc(p.club) + "</small>" +
-        (f ? ' <span class="ch">⚔️ ' + esc(hcOpp(f, p)) + "</span>" : "") + (hiKn(HP.H, p.name) ? ' <span class="ch" title="Wearing Brass Knuckles: the next challenger needs 1 more run">🥊 knuckles on</span>' : "") + (p.rest && Date.parse(p.rest) > Date.now() ? ' <span class="ch">🩹</span>' : "") + '</span><span class="rc">' + p.w + "–" + p.l + (r === 0 ? " · " + (p.defenses || 0) + "🛡️" : "") + "</span></div>"; }).join("") + "</div>";
+    return clpTable([["#"], ["Owner", 1], ["Club", 1], ["W–L"]], (V.ace ? [V.ace] : []).concat(V.ladder).map((p) => { const r = Number(p.rank), my = mine.has(String(p.clubId)), f = fightOf(p);
+      const now = [r === 0 ? "The Ace, " + (p.defenses || 0) + " defenses" : "", f ? "⚔️ vs " + esc(hcOpp(f, p)) : "", hiKn(HP.H, p.name) ? '<span title="Wearing Brass Knuckles: the next challenger needs 1 more run">🥊 knuckles on</span>' : "", p.rest && Date.parse(p.rest) > Date.now() ? "🩹 recovering" : ""].filter(Boolean).join(" · ");
+      return { k: my, c: ["<b>" + (r === 0 ? (V.isFarm ? "🌱" : "♠") : r) + "</b>", "<b>" + esc(p.name) + "</b>" + (my ? htYou : "") + (up[p.name] && r ? ' <span title="Moved up in the last 6 hours">▲</span>' : "") + (now ? "<small>" + now + "</small>" : ""), clubA(p.club, p.clubId), p.w + "–" + p.l] }; }));
+  }
+  function hhOn(V) {
+    const chs = (V.charges || []).filter((c) => c.ch && c.df), inGame = (c) => /reported|airing/i.test(c.status || "");
+    return chs.length ? htBox("⚔️ Challenges on now", String(chs.length), clpTable([["Challenge", 1], ["Where it stands", 1]], chs.map((c) => ({ c: ["<b>" + esc(c.ch) + "</b> → " + (Number(c.dfr) === 0 ? "♠ " : "") + "<b>" + esc(c.df) + "</b>", inGame(c) ? "📡 Game in, posts when it airs" + gWatch(c.game) : "Play by " + esc(hpWhen(c.deadline)) + cdn(c.deadline)] })))) : "";
   }
   function hhResults(V) {
-    const chs = (V.charges || []).filter((c) => c.ch && c.df), ms = (V.matches || []).slice(0, 8);
-    let h = "";
-    if (chs.length) h += '<div class="hh-h">⚔️ Challenges on <span>' + chs.length + '</span></div><div class="hh-box red">' + chs.map((c) => '<div class="hh-res"><div class="w"><b>' + esc(c.ch) + " → " + (Number(c.dfr) === 0 ? "♠ " : "") + esc(c.df) + "</b><div>" + (/reported|airing/i.test(c.status || "") ? "📡 game in, posts when it airs" + gWatch(c.game) : "play by " + esc(hpWhen(c.deadline))) + "</div></div>" + (/reported|airing/i.test(c.status || "") ? "" : cdn(c.deadline)) + "</div>").join("") + "</div>";
-    h += '<div class="hh-h">📰 Results <span>newest first</span></div><div class="hh-box">' + (ms.length ? ms.map((m) => '<div class="hh-res"><span class="sc">' + esc(m.wr) + "–" + esc(m.lr) + '</span><div class="w"><b><span class="ty' + (/title/i.test(m.type) ? " t" : "") + '">' + esc(String(m.type || "").toUpperCase()) + "</span>" + esc(m.w) + ' <span style="font-weight:400;opacity:.75">beat</span> ' + esc(m.l) + "</b><div>" + esc(m.outcome || "") + " · " + esc(hpWhen(m.date)) +
-      (m.game ? ' · <a href="/training?watch=' + encodeURIComponent(m.game) + '">📺 Watch</a>' : "") + "</div></div></div>").join("") : '<div class="hh-msg">No games yet.</div>') + "</div>";
-    return h;
+    const ms = (V.matches || []).slice(0, 8);
+    return htBox("Results", "newest first", ms.length ? clpTable([["Score"], ["Game", 1], [""]], ms.map((m) => ({ c: ["<b>" + esc(m.wr) + "–" + esc(m.lr) + "</b>", (/title/i.test(m.type) ? "♠ Title: " : "") + "<b>" + esc(m.w) + "</b> beat " + esc(m.l) + "<small>" + esc(m.outcome || "") + " · " + esc(hpWhen(m.date)) + "</small>", m.game ? '<a href="/training?watch=' + encodeURIComponent(m.game) + '">Watch</a>' : ""] }))) : "<p>No games yet.</p>", "", "sbx-ht-res") +
+      (V.isFarm && (V.calledUp || []).length ? htBox("📣 Called up", "", clpTable([["Club", 1]], V.calledUp.map((c) => ({ c: [esc(typeof c === "string" ? c : (c.name || "") + (c.club ? " · " + c.club : "") + (c.date ? " · " + hpWhen(c.date) : ""))] })))) : "");
   }
   function hpRender() {
     const el = document.getElementById("sbx-hpage"), H = HP.H; if (!el || el.dataset.kind !== "hill") return;
-    if (!document.getElementById("sbx-hh-css")) { const st = document.createElement("style"); st.id = "sbx-hh-css"; st.textContent = HH_CSS; document.head.appendChild(st); }
-    ["sbx-tl-css", "sbx-ms-css"].forEach((id, i) => { if (!document.getElementById(id)) { const st = document.createElement("style"); st.id = id; st.textContent = [TL_CSS, MS_CSS][i]; document.head.appendChild(st); } });
-    const y = el.scrollTop, mine = ownIds(), tab = HP.tab, F = H ? farmView(H) : null, V = tab === "farm" ? F : H, inl = el.classList.contains("in");
-    const end = H && H.seasonEnd ? Date.parse(H.seasonEnd) : 0;
-    const sub = H ? "Season " + esc(H.season || "") + (H.seasonClosed ? " · final" : end ? " · ends " + esc(new Date(end).toLocaleDateString([], { month: "short", day: "numeric" })) + (end - Date.now() > 2 * 864e5 ? " · " + Math.floor((end - Date.now()) / 864e5) + " days left" : cdn(H.seasonEnd)) : "") + " · updated " + esc(hpWhen(H.updated)) : "Loading the Hill…";
-    // 🧢 your clubs, Hill and Farm, as chips in the title panel
-    const clubs = [];
-    if (H) { (H.ace ? [H.ace] : []).concat(H.ladder || []).filter((p) => mine.has(String(p.clubId))).forEach((p) => clubs.push({ p, v: "hill" }));
-      if (F) (F.ace ? [F.ace] : []).concat(F.ladder || []).filter((p) => mine.has(String(p.clubId))).forEach((p) => clubs.push({ p, v: "farm" })); }
-    const clubChips = clubs.map(({ p, v }) => { const r = Number(p.rank);
-      return '<a class="hh-club' + (v === "farm" ? " fm" : "") + (r === 0 ? " ace" : "") + ((tab === v) ? " on" : "") + '" data-hhgo="' + v + '" data-hhid="' + esc(p.clubId) + '" title="' + esc(p.club) + (v === "farm" ? " (Farm)" : "") + '"><b>' + (r === 0 ? (v === "farm" ? "🌱" : "♠") : "#" + r) + "</b>" + esc(p.club.replace(/\s*-?XsT-?\s*$/i, "")) + "<i>" + p.w + "–" + p.l + "</i></a>"; }).join("");
-    const myNames = new Set(clubs.map((c) => c.p.name)), W = H ? (H.wallet || []).find((w) => myNames.has(w.name)) : null;
-    const tabs = [["hill", "⛰️ Hill"], ["farm", "🌱 Farm"], ["bucks", "💰 Bucks"], ["book", "🎰 Book"]];
-    const form = (H && H.formLink) || HILL_BOARD;
-    sbCss(); const hero = '<div class="hh-hero' + (tab === "farm" ? " farm" : "") + '"><div class="hh-ht">' + (tab === "farm" ? sbEm() : '<a class="sb-em" href="#/hill" title="Hold the Hill"><img src="' + HTH_ICON + '" alt="Hold the Hill"></a>') + '<div class="hh-ttl">' + sbTag() + '<h1>' + (tab === "farm" ? "🌱 The Farm Hill" : "Hold the Hill") + '</h1><div class="hh-sub">' + sub + "</div></div>" +
-      (clubChips ? '<div class="hh-mine">' + clubChips + "</div>" : "") +
-      "</div>" + '<div class="hh-tabs">' + tabs.map(([k, l]) => '<button type="button" data-hpt="' + k + '"' + (k === tab ? ' class="on"' : "") + ">" + l + "</button>").join("") + '<div class="hh-act"><a class="hh-big" href="' + HILL_BOARD + (tab === "farm" ? "#farm" : "") + '" target="_blank" rel="noopener" data-hpweb>📊 Full Leaderboard ↗<small>sportsbook · shop · awards · stats</small></a><a class="hh-sm" href="' + esc(form) + '" target="_blank" rel="noopener">📝 Master Form</a><button type="button" class="hh-sm" data-hpx title="Back">' + (inl ? "← Back" : "✕ Close") + "</button></div></div></div>";
-    // status chips: the Ace, the Bell, challenges, your Bucks and odds
-    let strip = "";
-    if (H && V && (tab === "hill" || tab === "farm")) { const A = V.ace, B = V.bell || {}, chs = (V.charges || []).filter((c) => c.ch && c.df).length, fut = !V.isFarm && H.futures && (H.futures.rows || []).find((x) => myNames.has(x.name));
-      strip = '<div class="hh-strip">' + (A ? '<span class="hh-chip y">' + (V.isFarm ? "🌱" : "♠") + " Ace <b>" + esc(A.name) + "</b> " + A.w + "–" + A.l + (A.defenses ? " · " + A.defenses + " def" : "") + (A.next ? " · next +" + A.next : "") + "</span>" : '<span class="hh-chip y">♠ The mound is empty</span>') +
-        (B.open ? '<span class="hh-chip r">🔔 Bell ringing' + cdn(B.until) + "</span>" : B.soon && B.next ? '<span class="hh-chip r">🔔 Bell at ' + esc(hpWhen(B.next)) + "</span>" : B.shield ? '<span class="hh-chip">🔔 Shield till ' + esc(hpWhen(B.shield)) + "</span>" : "") +
-        '<span class="hh-chip' + (chs ? " r" : "") + '">⚔️ ' + (chs ? chs + " challenge" + (chs > 1 ? "s" : "") + " on" : "No challenges on") + "</span>" +
-        (W ? '<span class="hh-chip g">💰 ' + "₵" + Number(W.bank).toLocaleString() + (W.streak ? " · 🔥" + W.streak : "") + "</span>" : "") + (fut ? '<span class="hh-chip">🔮 ' + fut.pct + "% to be Ace (" + hpOdds(fut.odds) + ")</span>" : "") +
-        (H.poth && H.poth.label && !V.isFarm ? '<span class="hh-chip">🎯 ' + esc(String(H.poth.label).replace(/^🎯\s*PROP OF THE HOUR\s*·\s*/i, "")) + "</span>" : "") + "</div>" + hiNudge(H, W); }
+    ["sbx-tl-css", "sbx-ms-css"].forEach((id, i) => { if (!document.getElementById(id)) { const st = document.createElement("style"); st.id = id; st.textContent = [TL_CSS, MS_CSS][i]; document.head.appendChild(st); } }); htCss();
+    const y = el.scrollTop, mine = ownIds(), tab = HP.tab, F = H ? farmView(H) : null, V = tab === "farm" ? F : H, inl = el.classList.contains("in"), ext = ' target="_blank" rel="noopener"';
+    const end = H && H.seasonEnd ? Date.parse(H.seasonEnd) : 0, all = (X) => (X ? (X.ace ? [X.ace] : []).concat(X.ladder || []) : []), mineOn = (X) => all(X).filter((p) => mine.has(String(p.clubId)));
+    const sub = H ? "Season " + esc(H.season || "") + (H.seasonClosed ? ", final" : end ? ", ends " + esc(new Date(end).toLocaleDateString([], { month: "short", day: "numeric" })) + (end - Date.now() > 2 * 864e5 ? " (" + Math.floor((end - Date.now()) / 864e5) + " days left)" : cdn(H.seasonEnd)) : "") + ". Updated " + esc(hpWhen(H.updated)) + "." : "Loading the Hill…";
+    const myNames = new Set(mineOn(H).concat(mineOn(F)).map((p) => p.name)), W = H ? (H.wallet || []).find((w) => myNames.has(w.name)) : null, form = (H && H.formLink) || HILL_BOARD;
+    const top = htTop('<a class="sbx-ht-em" href="#/sbtc" title="My SBTC"><img src="' + (tab === "farm" ? SBTC_ICON : HTH_ICON) + '" alt="My SBTC"></a>', tab === "farm" ? "The Farm Hill" : "Hold the Hill", sub,
+      '<a class="ca-btn" href="' + esc(form) + '"' + ext + '>Master Form</a><a class="ca-btn" href="' + HILL_BOARD + (tab === "farm" ? "#farm" : "") + '"' + ext + ' data-hpweb title="The website: sportsbook, shop, awards and stats">Full leaderboard ›</a><button type="button" class="ca-btn" data-hpx>' + (inl ? "← Back" : "✕ Close") + "</button>") +
+      '<div class="ca-tabs" role="tablist">' + [["hill", "⛰️ Hill"], ["farm", "🌱 Farm"], ["bucks", "💰 Club Bucks"], ["book", "🎰 Bets"]].map(([k, l]) => '<button type="button" role="tab" data-hpt="' + k + '" aria-selected="' + (k === tab) + '">' + l + "</button>").join("") + "</div>";
     let body = "";
-    if (!H) body = '<div class="hp-card hp-msg">Loading the Hill…</div>';
-    else if (tab === "bucks") body = '<div class="hp-cols"><div>' + hpBucks(H, mine).split('<div class="hp-lbl"><span>🛒').join('</div><div><div class="hp-lbl"><span>🛒') + "</div></div>";
-    else if (tab === "book") body = '<div class="hp-cols"><div>' + hpBook(H) + "</div><div></div></div>";
-    else if (!V) body = '<div class="hp-card hp-msg">The Farm Hill isn\'t running right now.</div>';
-    else body = '<div class="hh-grid"><div class="c1"><div class="hh-h" id="hh-charge">🥊 Who you can charge <span>' + (V.isFarm ? "anyone above you" : "reach " + (V.reach || 3)) + "</span></div>" + hhBoard(V, mine, !V.isFarm && F && (F.ace ? [F.ace] : []).concat(F.ladder || []).some((p) => mine.has(String(p.clubId)))) +
-      (!V.isFarm && F && (F.ace ? [F.ace] : []).concat(F.ladder || []).some((p) => mine.has(String(p.clubId))) ? '<div class="hh-h">🌱 On the Farm <span>any win counts</span></div>' + hhBoard(F, mine) : "") + '</div><div class="c2"><div class="hh-h">🪜 ' + (V.isFarm ? "The Farm Climb" : "The Climb") + " <span>" + (V.ladder || []).length + ' clubs</span></div>' + hhClimb(V, mine) + '</div><div class="c3">' + hhResults(V) + "</div></div>";
-    el.innerHTML = hero + '<div class="hp-body" style="padding-top:0">' + strip + body + (H ? sbPanel(null, null) : "") + sbFoot() + "</div>";
+    if (!H) body = clpSay("Loading the Hill…");
+    else if (tab === "bucks") body = hpBucks(H, mine);
+    else if (tab === "book") body = hpBook(H);
+    else if (!V) body = clpSay("The Farm Hill isn't running right now.");
+    else {
+      const A = V.ace, B = V.bell || {}, chs = (V.charges || []).filter((c) => c.ch && c.df).length, fut = !V.isFarm && H.futures && (H.futures.rows || []).find((x) => myNames.has(x.name)), farm = !V.isFarm && mineOn(F).length;
+      body = '<div class="ca-tiles">' + (A ? htTile((V.isFarm ? "🌱 " : "♠ ") + esc(A.name), "The Ace, " + A.w + "–" + A.l + (A.next ? ". Next defense +" + A.next : "")) : htTile("♠ Nobody", "The mound is empty")) +
+        (B.open ? htTile("🔔 Ringing now", "The Bell" + cdn(B.until)) : B.soon && B.next ? htTile("🔔 " + esc(hpWhen(B.next)), "The Bell rings") : B.shield ? htTile("🔔 " + esc(hpWhen(B.shield)), "No Bell until then") : "") + htTile("⚔️ " + (chs || "None"), chs === 1 ? "Challenge on" : "Challenges on") +
+        (W ? htTile("₵" + Number(W.bank).toLocaleString(), "Your Club Bucks" + (W.streak ? ", 🔥 " + esc(W.streak) + "-day streak" : "")) : "") + (fut ? htTile("🔮 " + esc(fut.pct) + "%", "You end up Ace (" + hpOdds(fut.odds) + ")") : "") +
+        (H.poth && H.poth.label && !V.isFarm ? htTile(esc(String(H.poth.label).replace(/^🎯\s*PROP OF THE HOUR\s*·\s*/i, "")), "Prop of the hour") : "") + "</div>" + hiNudge(H, W) +
+        '<div class="ca-two"><div class="ca-stack">' + htBox("🥊 Who you can charge", V.isFarm ? "anyone above you" : "reach " + (V.reach || 3), hhBoard(V, mine, farm), "hh-charge") + (farm ? htBox("🌱 On the Farm", "any win counts", hhBoard(F, mine)) : "") + hhOn(V) + '</div><div class="ca-stack">' + htBox(V.isFarm ? "🪜 The Farm climb" : "🪜 The climb", all(V).length + " clubs", hhClimb(V, mine)) + hhResults(V) + "</div></div>";
+    }
+    el.innerHTML = top + '<div class="sbx-ht-pg"><div>' + body + "</div>" + (H ? sbPanel(null, null) : "") + sbFoot() + "</div>";
     el.querySelector("[data-hpx]").onclick = hpClose;
     el.querySelectorAll("[data-hpt]").forEach((b) => { b.onclick = () => { if (inl) { location.hash = "#/hill" + (b.dataset.hpt === "hill" ? "" : "/" + b.dataset.hpt); return; } HP.tab = b.dataset.hpt; try { sessionStorage.setItem("sbx-hpage-tab", HP.tab); } catch (_) {} hpRender(); el.scrollTop = 0; }; });
-    el.querySelectorAll("[data-hhgo]").forEach((b) => { b.onclick = () => { const v = b.dataset.hhgo, id = b.dataset.hhid;
-      const jump = () => { const t = document.getElementById("hh-c-" + id); if (t) t.scrollIntoView({ behavior: "smooth", block: "center" }); };
-      if (v === HP.tab) { jump(); return; }
-      if (inl) { location.hash = "#/hill" + (v === "hill" ? "" : "/" + v); setTimeout(jump, 150); } else { HP.tab = v; hpRender(); setTimeout(jump, 50); } }; });
     if (!inl) el.querySelectorAll('a[href^="#/team/"]').forEach((a) => a.addEventListener("click", () => hpClose()));
     el.scrollTop = y; paintCdn();
-    if (HP.jump) { const j = el.querySelector("#hh-charge"); if (j) { HP.jump = 0; setTimeout(() => { j.scrollIntoView({ behavior: "smooth", block: "start" }); const b = j.parentNode; b.style.transition = "box-shadow .4s"; b.style.boxShadow = "0 0 0 3px #facc15"; setTimeout(() => (b.style.boxShadow = ""), 1600); }, 60); } }
+    if (HP.jump) { const j = el.querySelector("#hh-charge"); if (j) { HP.jump = 0; setTimeout(() => { j.scrollIntoView({ behavior: "smooth", block: "start" }); j.style.transition = "box-shadow .4s"; j.style.boxShadow = "0 0 0 3px #facc15"; setTimeout(() => (j.style.boxShadow = ""), 1600); }, 60); } }
   }
   async function hpLoad() {
     try { if (!LIVE.H || Date.now() - (LIVE.Hat || 0) > 60000) { const H = await liveGet("docs/hill/board.json"); if (H) { LIVE.H = H; LIVE.Hat = Date.now(); } } } catch (_) {}
@@ -24671,55 +24623,16 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   const tpArr = (v) => (Array.isArray(v) ? v : []);
   const tpHas = (mine, x) => !!x && (mine.has(String(x.id)) || tpArr(x.clubs).some((c) => mine.has(String(c && c.id != null ? c.id : c))));
   const tpName = (x) => !x ? '<small>TBD</small>' : x.open ? "<small>Open spot</small>" : tpArr(x.clubs).length ? x.clubs.map((c) => clubA(c.n, c.id)).join(" &amp; ") : x.id > 0 && x.id < 1e9 ? clubA(tOwn(x), x.id) + " <small>ID " + esc(x.id) + "</small>" : esc(x.n || "");
-  function tpMatch(m, mine, scr) {
-    const my = tpHas(mine, m.a) || tpHas(mine, m.z), w = m.w;
-    const side = (x, bye, k) => { const won = w && x && w === x.id, lost = w && x && w !== x.id, sc = !scr && m.sc && m.sc.length > 1 && w ? (won ? m.sc[0] : m.sc[1]) : "";   // scores are stored winner first
-      return '<div class="tp-s' + (won ? " win" : lost ? " lose" : "") + (tpHas(mine, x) ? " me" : "") + '"><span class="sd">' + (x && x.s > 0 && x.s < 99 ? x.s : "") + '</span><span class="n">' + (bye ? "<small>bye</small>" : tpName(x)) + (won ? " ✓" : "") + '</span><span class="r">' + esc(sc == null ? "" : sc) + "</span></div>"; };
-    const st = m.v ? "void" : m.bye ? "bye" : w ? (m.mp && m.mp.res ? "<b>" + esc(m.mp.res) + "</b>" : m.how ? esc(m.how) : "✅ final") + (m.prov ? " · provisional" : "")
-      : m.live || m.g ? "📡 game found, airing" + gWatch(m.g) : m.open ? "⏱ play by " + esc(liveWhen(m.dl)) + cdn(tpIso(m.dl)) : m.a && m.z ? "waiting" : "waiting for a winner";
-    let h = '<div class="tp-m' + (my ? " mine" : "") + (!w && (m.live || m.g) ? " live" : "") + '">' + side(m.a, m.byeA, "a") + side(m.z, m.byeZ, "z") +
-      '<div class="tp-f"><span>' + esc(String(m.l || "").replace(/^(Winners|Losers) round of \d+ · |^.*?· /, "")) + "</span><span>" + st + "</span></div>";
-    if (scr && m.mp && m.mp.a) {
-      // ⛳ Scramble scorecards by score to par (sd: each hole's score in sa/sb): ◯ birdie, ◎ eagle, ● albatross, – par, □ bogey
-      const sd = !!(m.mp.sd && m.mp.sa && m.mp.sb);
-      const cellD = (s) => { const k = s == null ? "" : s <= -3 ? "tp-b3" : s === -2 ? "tp-b2" : s === -1 ? "tp-b1" : s === 0 ? "tp-par" : "tp-bog"; return '<td class="' + k + '">' + (s == null ? "·" : s <= -3 ? "●" : s === -2 ? "◎" : s === -1 ? "◯" : s === 0 ? "–" : s === 1 ? "□" : "⧈") + "</td>"; };
-      const cell = (v, bg) => { const k = v == null ? "" : v >= 3 ? "tp-b3" : v === 2 ? "tp-b2" : v === 1 ? "tp-b1" : bg ? "tp-bog" : "tp-par"; return '<td class="' + k + '">' + (v == null ? "·" : v === 0 ? (bg ? "□" : "–") : v >= 3 ? "●" : v === 2 ? "◎" : "◯") + "</td>"; };
-      const row = (x, arr, bg, sarr) => "<tr><td class=\"nm\">" + esc(String((x && x.n) || "").replace(/^Team /, "").slice(0, 14)) + "</td>" + (sd ? sarr.map(cellD) : arr.map((v) => cell(v, bg))).join("") + "</tr>";
-      h += '<div class="tp-card18" style="padding:4px 9px 8px"><table>' + row(m.a, m.mp.a, m.mp.bogey === "a", m.mp.sa) + row(m.z, m.mp.b, m.mp.bogey === "b", m.mp.sb) + "</table></div>";
-    }
-    return h + "</div>";
-  }
-  function tpBracket(ms, mine, scr) {
-    const groups = [["W", scr ? "Matches" : "Winners bracket"], ["L", "Losers bracket"], ["F", "Finals"], ["C", "Consolation"]];
-    const known = new Set(groups.map((g) => g[0])), other = ms.filter((m) => !known.has(m.b));
-    return groups.concat(other.length ? [["?", "More"]] : []).map(([b, name]) => {
-      const list = (b === "?" ? other : ms.filter((m) => m.b === b)).filter((m) => !m.bye && !m.v); if (!list.length) return "";
-      const rounds = [...new Set(list.map((m) => m.r))].sort((x, y) => x - y);
-      return '<div class="hp-lbl"><span>' + name + "</span><span>" + list.filter((m) => m.w).length + "/" + list.length + ' done</span></div><div class="tp-rounds">' + rounds.map((r) => {
-        const rm = list.filter((m) => m.r === r), lbl = String((rm[0] && rm[0].l) || "").split(" · ")[0];
-        return '<div class="tp-round"' + (scr ? ' style="flex-basis:330px"' : "") + '><div class="tp-rh">' + esc(lbl || "Round " + r) + "</div>" + rm.map((m) => tpMatch(m, mine, scr)).join("") + "</div>"; }).join("") + "</div>";
-    }).join("");
-  }
-  function tpYours(D, t, mine) {
-    let it = []; try { it = liveItems(D, t, mine); } catch (_) {}
-    if (!it.length) return "";
-    return '<div class="hp-lbl"><span>Your matches</span><span>' + it.length + '</span></div><div class="hp-card hp-me">' + it.map((x) => '<div class="tp-item"><b>' + esc(String(x.title || "").replace(/^\S+\s+/, "").replace(D.name + " · ", "")) + "</b>" + (x.sub ? '<div class="tp-st">' + x.sub + "</div>" : "") +
-      (x.lines || []).map((l) => '<div class="tp-ln"><span>' + l.t + "</span>" + (l.go ? '<a class="hp-btn" href="' + esc(l.go) + '">' + (l.btn || "▶ Start") + "</a>" : "") + "</div>").join("") + "</div>").join("") + "</div>";
-  }
   function tpSignups(D, t, mine) {
-    const E = D.entrants || [], P = D.preview || {}, mineE = E.filter((e) => mine.has(String(e.id)));
-    let h = '<div class="hp-lbl"><span>Who\'s in</span><span>' + E.length + (P.size ? " of " + P.size + " spots" : "") + '</span></div><div class="hp-card">' +
-      (E.length ? E.map((e, i) => '<div class="hp-row' + (mine.has(String(e.id)) ? " mine" : "") + '"><div class="hp-rk">' + (i + 1) + '</div><div class="w"><b>' + clubA(e.n, e.id) + (mine.has(String(e.id)) ? '<span class="hp-tag y">YOU</span>' : "") + "</b><span>" + esc(e.o || "") + (e.p ? " · with " + esc(e.p) : "") + '</span></div><div class="hp-rec">' + stChip(e.st || ((MY.clubs || []).find((c) => c.id === String(e.id)) || {}).st) + "</div></div>").join("") : '<div class="hp-msg">Nobody yet. Be the first!</div>') + "</div>";
-    if (otFits(t, D)) h += '<div class="hp-foot"><button type="button" class="hp-btn" data-tlj="sbx-ot-p">✍️ ' + (mineE.length ? "Sign up another club" : "Sign up") + "</button></div>";
-    else if (D.form || t.form) h += '<div class="hp-foot"><a class="hp-btn" href="' + esc(D.form || t.form) + '" target="_blank" rel="noopener">✍️ ' + (mineE.length ? "Sign up another club" : "Sign up") + "</a></div>";
-    if ((D.leagues || []).length > 1) h += '<div class="hp-note">' + D.leagues.map((l) => "<b>" + esc(l.n) + "</b>: " + esc(l.stars) + " (" + l.clubs + " in)").join(" · ") + "</div>";
-    if (P.matches && P.matches.length) h += tpBracket(P.matches.filter((m) => m.b === "W" && m.r === 1), mine, false).replace("Winners bracket", "If it started now: round 1");
+    const E = D.entrants || [], P = D.preview || {}, mineE = E.filter((e) => mine.has(String(e.id))), my = (e) => mine.has(String(e.id)), again = "✍️ " + (mineE.length ? "Sign up another club" : "Sign up");
+    let h = htBox("Who's in", E.length + (P.size ? " of " + P.size + " spots" : ""), E.length ? clpTable([["#"], ["Club", 1], ["Owner", 1], ["Stars"]], E.map((e, i) => ({ k: my(e), c: [i + 1, clubA(e.n, e.id), esc(e.o || "") + (my(e) ? htYou : "") + (e.p ? "<small>with " + esc(e.p) + "</small>" : ""), stChip(e.st || ((MY.clubs || []).find((c) => c.id === String(e.id)) || {}).st)] }))) : "<p>Nobody yet. Be the first!</p>");
+    h += otFits(t, D) ? '<p><button type="button" class="ca-btn sbx-ht-gold" data-tlj="sbx-ot-p">' + again + "</button></p>" : D.form || t.form ? '<p><a class="ca-btn sbx-ht-gold" href="' + esc(D.form || t.form) + '" target="_blank" rel="noopener">' + again + "</a></p>" : "";
+    if ((D.leagues || []).length > 1) h += '<p class="ca-note">' + D.leagues.map((l) => "<b>" + esc(l.n) + "</b>: " + esc(l.stars) + " (" + l.clubs + " in)").join(" · ") + "</p>";
     return h;
   }
   function tpStroke(S, mine) {
     const T = ((S && (S.teams || S.rows)) || []).slice().sort((x, y) => (Number(x.net) || 0) - (Number(y.net) || 0)); if (!T.length) return "";
-    return '<div class="hp-lbl"><span>⛳ Stroke play</span><span>net, best first</span></div><div class="hp-card">' + T.map((r, i) => { const my = tpHas(mine, r);
-      return '<div class="hp-row' + (my ? " mine" : "") + '"><div class="hp-rk">' + (r.pos || i + 1) + '</div><div class="w"><b>' + esc(String(r.n || r.name || "").replace(/^Team /, "")) + "</b><span>gross " + esc(r.gross != null ? r.gross : "") + (r.hcp ? " · " + r.hcp + " strokes" : "") + '</span></div><div class="hp-rec">' + esc(r.net != null ? r.net : "") + "</div></div>"; }).join("") + "</div>";
+    return htBox("⛳ Stroke play", "net, best first", clpTable([["#"], ["Team", 1], ["Gross"], ["Strokes"], ["Net"]], T.map((r, i) => ({ k: tpHas(mine, r), c: [r.pos || i + 1, "<b>" + esc(String(r.n || r.name || "").replace(/^Team /, "")) + "</b>", esc(r.gross != null ? r.gross : ""), esc(r.hcp || ""), "<b>" + esc(r.net != null ? r.net : "") + "</b>"] }))));
   }
   // 🎨 Tournament page look (same family as the Hill page): the tournament's own color, your clubs and the buttons in
   // the title panel, a Now bar, then ⭐ Mine / 🔴 Live / 🗂️ Full bracket.
@@ -24834,7 +24747,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       out[mid] = (x.lines || []).map((l) => { const txt = String(l.t || "").replace(/<[^>]+>/g, ""), nine = (/^(Front|Back)\b/.exec(txt) || [])[1] || "";
         const vs = (/ vs ([^·]+?)\s+\d+\s*·/.exec(txt) || / vs ([^·]+)/.exec(txt) || [])[1] || (nine ? "" : opN);
         if (!l.go && l.w) return { go: l.w, wait: false, label: (nine ? nine + ": " : "") + "📺 Watch", title: txt };   // 📺 a found game: watch it live
-        return { go: l.go || "", wait: !l.go, label: l.go ? "▶ " + (nine ? nine + ": " : "") + "Start" + (vs ? " vs " + vs.trim() : "") : /found|airing|played/i.test(txt) ? (nine ? nine + ": " : "") + (/played/i.test(txt) ? "✓ played" : "📡 game found") : (nine ? nine + ": " : "") + (/they tee off|starts the game/i.test(txt) ? "🛡️ they start" : txt.slice(0, 40)), title: txt }; }); });
+        return { go: l.go || "", wait: !l.go, label: l.go ? "▶ " + (nine ? nine + ": " : "") + "Start" + (vs ? " vs " + vs.trim() : "") : /found|airing|played/i.test(txt) ? (nine ? nine + ": " : "") + (/played/i.test(txt) ? "✓ played" : "📡 game found") : (nine ? nine + ": " : "") + (/they tee off|starts the game|starts it vs you/i.test(txt) ? "🛡️ they start" : txt.slice(0, 40)), title: txt }; }); });
     return out;
   }
   function tlPills(m) {
@@ -24880,19 +24793,16 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   function tlMine(D, t, mine) {
     let it = []; try { it = liveItems(D, t, mine); } catch (_) {}
     const byId = {}; (D.matches || []).forEach((m) => { byId[m.id] = m; });
-    const cards = it.map((x) => {
-      const mid = (/:([A-Z0-9]+)$/.exec(x.k || "") || [])[1], m = mid && byId[mid];
-      let h = '<div class="tl-me"><div class="hd"><span>' + esc(String(x.title || "").replace(/^\S+\s+/, "").replace(D.name + " · ", "")) + "</span>" + (m && m.open && !m.live && !m.g ? cdn(tpIso(m.dl)) : m && (m.live || m.g) ? '<span class="tl-tag l"><i class="tl-dot"></i>AIRING</span>' : "") + "</div>";
+    const cards = it.map((x, i) => {
+      const mid = (/:([A-Z0-9]+)$/.exec(x.k || "") || [])[1], m = mid && byId[mid]; let h = "";
       if (m && m.a && m.z) { const meA = tpHas(mine, m.a), me = meA ? m.a : m.z, op = meA ? m.z : m.a;
-        h += '<div class="tl-vs">' + tlLogo(me) + '<div class="w"><b>' + esc(String(me.n || "").replace(/^Team /, "")) + "</b><span>you" + (me.s ? " · seed " + me.s : "") + '</span></div><span class="x">VS</span><div class="w" style="text-align:right"><b>' + esc(tOwn(op)) + "</b><span>" + (op.id > 0 && op.id < 1e9 ? "ID " + esc(op.id) : "") + (op.s ? " · seed " + op.s : "") + "</span></div>" + tlLogo(op) + "</div>"; }
-      else if (x.sub) h += '<div class="tp-st" style="margin:4px 0">' + x.sub + "</div>";
-      h += (x.lines || []).map((l) => '<div class="tl-ln"><span>' + l.t + "</span>" + (l.go ? '<a class="hp-btn" href="' + esc(l.go) + '" title="Opens the game in SmallBall">' + (l.btn || "▶ Start game") + "</a>" : "") + "</div>").join("");
+        h += '<div class="tl-vs">' + tlLogo(me) + '<div class="w"><b>' + esc(String(me.n || "").replace(/^Team /, "")) + "</b><span>you" + (me.s ? ", seed " + me.s : "") + '</span></div><span class="x">vs</span><div class="w" style="text-align:right"><b>' + esc(tOwn(op)) + "</b><span>" + [op.id > 0 && op.id < 1e9 ? "ID " + esc(op.id) : "", op.s ? "seed " + op.s : ""].filter(Boolean).join(", ") + "</span></div>" + tlLogo(op) + "</div>"; }
+      else if (x.sub) h += "<p>" + x.sub + "</p>";
+      h += (x.lines || []).map((l) => '<div class="tl-ln"><span>' + l.t + "</span>" + (l.go ? '<a class="ca-btn sbx-ht-play" href="' + esc(l.go) + '" title="Opens the game in SmallBall">' + (l.btn || "▶ Start game") + "</a>" : "") + "</div>").join("");
       if (m && D.fmt !== "scramble") { const wn = tlNext(D, m, "W"), ls = tlNext(D, m, "L");
-        if (wn || ls) h += '<div class="tl-path">' + (wn ? '<div><i class="g">Win →</i><span>' + wn + "</span></div>" : "") + (ls ? '<div><i class="r">Lose →</i><span>' + ls + "</span></div>" : '<div><i class="r">Lose →</i><span>you\'re out</span></div>') + "</div>"; }
-      return h + "</div>"; }).join("");
-    // your run so far: your finished matches
-    const done = (D.matches || []).filter((m) => m.w && !m.bye && !m.v && (tpHas(mine, m.a) || tpHas(mine, m.z)));
-    return { cards, done, n: it.length };
+        if (wn || ls) h += '<div class="tl-path">' + (wn ? '<div><i class="g">Win</i><span>' + wn + "</span></div>" : "") + '<div><i class="r">Lose</i><span>' + (ls || "you're out") + "</span></div></div>"; }
+      return htBox("⭐ Your match: " + esc(String(x.title || "").replace(/^\S+\s+/, "").replace(D.name + " · ", "")), m && m.open && !m.live && !m.g ? cdn(tpIso(m.dl)) : m && (m.live || m.g) ? "Airing now" : "", h, i ? "" : "tl-sec-me"); }).join("");
+    return { cards, n: it.length };
   }
   function tlBracket(slug, D, ms, mine, scr) {
     const groups = [["W", scr ? "Matches" : "Winners bracket"], ["L", "Losers bracket"], ["F", "Finals"], ["C", "Consolation"]];
@@ -24901,106 +24811,87 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       const list = (b === "?" ? other : ms.filter((m) => m.b === b)).filter((m) => !m.bye && !m.v); if (!list.length) return "";
       const rounds = [...new Set(list.map((m) => m.r))].sort((x, y) => x - y), cur = rounds.find((r) => list.some((m) => m.r === r && !m.w));
       const pills = rounds.length > 1 ? '<div class="tl-pills">' + rounds.map((r) => { const rm = list.filter((m) => m.r === r); return '<button type="button" data-tlr="' + b + r + '"' + (r === cur ? ' class="on"' : "") + ">" + esc(tlShort(String(rm[0].l || "").split(" · ")[0]) || "R" + r) + " <small>" + rm.filter((m) => m.w).length + "/" + rm.length + "</small></button>"; }).join("") + "</div>" : "";
-      return '<div class="hh-h">' + name + "<span>" + list.filter((m) => m.w).length + "/" + list.length + " done</span></div>" + pills + '<div class="tl-rounds">' + rounds.map((r) => {
+      return htBox(name, list.filter((m) => m.w).length + " of " + list.length + " played", pills + '<div class="tl-rounds">' + rounds.map((r) => {
         const rm = list.filter((m) => m.r === r), lbl = String((rm[0] && rm[0].l) || "").split(" · ")[0] || "Round " + r, k = slug + ":" + b + r, finished = rm.every((m) => m.w);
         const folded = finished && r !== cur && r !== rounds[rounds.length - 1] && !TL.open[k] && rounds.length > 1;   // the last round never folds
-        if (folded) return '<div class="tl-round' + (scr ? " scr" : "") + '" id="tl-r-' + b + r + '"><button type="button" class="tl-fold" data-tlo="' + esc(k) + '"><span>▸</span><b>' + esc(lbl) + "</b>" + rm.length + "/" + rm.length + " done</button></div>";
-        return '<div class="tl-round' + (scr ? " scr" : "") + '" id="tl-r-' + b + r + '"><div class="tl-rh"><span>' + esc(lbl) + "</span>" + (finished && rounds.length > 1 ? '<span style="cursor:pointer" data-tlo="' + esc(k) + '">▾ fold</span>' : "") + "</div>" + rm.map((m) => tlMatch(slug, m, mine, scr)).join("") + "</div>"; }).join("") + "</div>";
+        if (folded) return '<div class="tl-round' + (scr ? " scr" : "") + '" id="tl-r-' + b + r + '"><button type="button" class="tl-fold" data-tlo="' + esc(k) + '" aria-expanded="false"><span>▸</span><b>' + esc(lbl) + "</b>" + rm.length + " played</button></div>";
+        return '<div class="tl-round' + (scr ? " scr" : "") + '" id="tl-r-' + b + r + '"><div class="tl-rh"><span>' + esc(lbl) + "</span>" + (finished && r !== rounds[rounds.length - 1] ? '<button type="button" data-tlo="' + esc(k) + '" aria-expanded="true">Fold</button>' : "") + "</div>" + rm.map((m) => tlMatch(slug, m, mine, scr)).join("") + "</div>"; }).join("") + "</div>");
     }).join("");
   }
-  // 🏆 Tournament Central home: what's open now (sign-ups and live brackets) and the ones already played
+  // 🏆 Tournaments home: what's open now (sign-ups and live brackets) and the ones already played
+  const thShort = (n) => String(n || "").replace(/^SBTC\s+/i, "").replace(/\s+Tournament$/i, "");
+  const thFmt = (t) => (t.fmt === "double" ? "Double elimination" : t.fmt === "scramble" ? "2-club scramble" : t.fmt === "single" ? "Single elimination" : t.fmt || "");
+  const thTabs = (list, cur) => '<div class="ca-tabs" role="tablist"><button type="button" role="tab" data-tphome aria-selected="' + !cur + '">All<small>every tournament</small></button>' + list.map((x) => '<button type="button" role="tab" data-tps="' + esc(x.slug) + '" aria-selected="' + (x.slug === cur) + '">' + esc(thShort(x.name)) + "<small>" + (x.status === "signups" ? "Sign-ups open" : x.status === "done" ? "Final" : "🔴 Live") + "</small></button>").join("") + "</div>";
+  const thList = () => ((TP.idx && TP.idx.list) || []).filter((t) => t.status !== "done" || (t.finished && Date.now() - t.finished < 3 * 864e5));
+  function thWire(el, inl) {
+    el.querySelectorAll("[data-hpx]").forEach((b) => { b.onclick = hpClose; });
+    el.querySelectorAll("[data-tphome]").forEach((b) => { b.onclick = () => { TP.home = true; TP.slug = ""; if (inl) { location.hash = "#/tourneys"; return; } tpRender(); el.scrollTop = 0; }; });
+    el.querySelectorAll("[data-tps]").forEach((b) => { b.onclick = (e) => { if (b.href && (e.ctrlKey || e.metaKey || e.shiftKey)) return; e.preventDefault(); TP.home = false; if (inl) { location.hash = "#/tourneys/" + encodeURIComponent(b.dataset.tps); return; } TP.slug = b.dataset.tps; try { sessionStorage.setItem("sbx-tpage-slug", TP.slug); } catch (_) {} tpRender(); tpLoad(); el.scrollTop = 0; }; });
+  }
+  const thEm = () => '<a class="sbx-ht-em" href="#/sbtc" title="My SBTC"><img src="' + SBTC_ICON + '" alt="My SBTC"></a>', thBack = (inl) => '<button type="button" class="ca-btn" data-hpx>' + (inl ? "← Back" : "✕ Close") + "</button>";
   function tpHome(el, inl) {
     cfbEnsure(() => { const e2 = document.getElementById("sbx-hpage"); if (e2 && e2.dataset.kind === "tour" && TP.home) tpHome(e2, inl); });
-    sclLoad(); const sclH = sclHtml();
-    const all = (TP.idx && TP.idx.list) || [], short = (n) => String(n || "").replace(/^SBTC\s+/i, "").replace(/\s+Tournament$/i, "");
+    sclLoad(); const sclH = sclHtml(), all = (TP.idx && TP.idx.list) || [], day = (ms) => esc(new Date(ms).toLocaleDateString([], { month: "short", day: "numeric" }));
     const open = all.filter((t) => t.status !== "done").sort((a, b) => (a.start || 0) - (b.start || 0)), past = all.filter((t) => t.status === "done").sort((a, b) => (b.finished || 0) - (a.finished || 0));
-    const fmtOf = (t) => (t.fmt === "double" ? "Double elimination" : t.fmt === "scramble" ? "2-club scramble" : t.fmt === "single" ? "Single elimination" : t.fmt || "");
-    const card = (t) => { const col = tourColor(t.slug, t.fmt === "scramble"), st = t.status === "signups" ? "signups" : "live";
-      const when = t.status === "signups" ? (t.signupClose ? "✍️ Sign-ups close " + esc(liveWhen(t.signupClose)) + cdn(tpIso(t.signupClose)) : "✍️ Sign-ups open") : "🔴 Started " + esc(liveWhen(t.start));
-      return '<a class="th-card ' + st + '" href="#/tourneys/' + encodeURIComponent(t.slug) + '" data-tps="' + esc(t.slug) + '" style="--c1:' + col[0] + '"><div class="th-top"><b>' + esc(short(t.name)) + '</b><span class="th-st">' + (st === "signups" ? "✍️ Sign-ups" : "🔴 Live") + "</span></div>" +
-        '<div class="th-meta">' + esc([fmtOf(t), t.stars, t.clubs ? t.clubs + " clubs in" : ""].filter(Boolean).join(" · ")) + '</div><div class="th-when">' + when + '</div><span class="th-go">' + (st === "signups" ? "See who's in ▸" : "Open the bracket ▸") + "</span></a>"; };
-    const row = (t) => '<a class="th-row" href="#/tourneys/' + encodeURIComponent(t.slug) + '" data-tps="' + esc(t.slug) + '"><b>🏁 ' + esc(short(t.name)) + "</b><span>" + (t.champ && t.champ.n ? "👑 " + esc(String(t.champ.n).replace(/^Team /, "")) : "Final") + (t.finished ? "<br>" + esc(new Date(t.finished).toLocaleDateString([], { month: "short", day: "numeric" })) : "") + "</span></a>";
+    const card = (t) => { const s = t.status === "signups", to = 'href="#/tourneys/' + encodeURIComponent(t.slug) + '" data-tps="' + esc(t.slug) + '"';
+      return htBox(esc(thShort(t.name)), s ? "Sign-ups open" : "🔴 Live", '<p class="sbx-ht-st">' + (s ? (t.signupClose ? "Sign-ups close " + esc(liveWhen(t.signupClose)) + cdn(tpIso(t.signupClose)) : "Sign-ups are open") : "Started " + esc(liveWhen(t.start))) + "</p><p>" + esc([thFmt(t), t.stars, t.clubs ? t.clubs + " clubs in" : ""].filter(Boolean).join(", ")) + (t.prizes ? "<small>Prizes: " + esc(t.prizes) + "</small>" : "") + '</p><a class="ca-btn' + (s ? " sbx-ht-gold" : "") + '" ' + to + ">" + (s ? "See who's in ›" : "Open the bracket ›") + "</a>"); };
     const cg = cfbNow(), cl = cg.filter((g) => g.status === "open"), cn = cg.filter((g) => g.status === "signups")[0], cDue = cl.map((g) => g.air).sort((a, b) => a - b)[0];
-    const cfbCard = cg.length ? '<a class="th-card ' + (cl.length ? "live" : "signups") + '" href="' + SBX_SITE + 'playoff/" target="_blank" rel="noopener" style="--c1:#c8102e"><div class="th-top"><b>🏈 CFB Playoff</b><span class="th-st">' + (cl.length ? "🔴 Live" : "🗓️ Soon") + "</span></div>" +
-      '<div class="th-meta">SmallBall College Football Playoff · 1 club per school · 4 games = 4 quarters</div><div class="th-when">' + (cl.length ? "🔴 " + cl.length + " game" + (cl.length === 1 ? "" : "s") + " live · next deadline " + esc(liveWhen(cDue)) : cn ? "🗓️ Next window opens " + esc(liveWhen(cn.open)) : "🏁 Recent finals") +
-      '</div><span class="th-go">Open the bracket ▸</span></a>' : "";
-    sbCss();
-    el.innerHTML = '<div class="tl-hero" style="--c1:#1e3a8a;--c2:#60a5fa"><div class="tl-ht">' + sbEm() + '<div class="tl-ttl">' + sbTag() + '<h1>Tournament Central</h1><div class="tl-sub">' + (TP.idx ? (open.length + (cfbCard ? 1 : 0)) + " open now · " + past.length + " played" : "Loading…") + "</div></div></div></div>" +
-      '<div class="hp-body th-wrap">' + (open.length || cfbCard ? '<div class="th-sec">🔴 Open now</div><div class="th-grid">' + cfbCard + open.map(card).join("") + "</div>" : TP.idx ? '<div class="tl-empty">Nothing open right now. Watch the SBTC Discord for the next one.</div>' : "") +
-      (sclH ? '<div class="th-sec">🎓 SmallBall College League · ' + sclLink("My SCL schedule ›") + " · " + clpLink() + "</div>" + sclH : "") +
-      (past.length ? '<div class="th-sec">🏁 Played</div><div class="th-past">' + past.map(row).join("") + "</div>" : "") + sbFoot() + "</div>";
-    el.querySelectorAll("[data-tps]").forEach((b) => { b.onclick = (e) => { e.preventDefault(); TP.home = false; if (inl) { location.hash = "#/tourneys/" + encodeURIComponent(b.dataset.tps); return; } TP.slug = b.dataset.tps; tpRender(); tpLoad(); el.scrollTop = 0; }; });
-    paintCdn();
+    const cfbCard = cg.length ? htBox("🏈 CFB Playoff", cl.length ? "🔴 Live" : "Soon", '<p class="sbx-ht-st">' + (cl.length ? cl.length + " game" + (cl.length === 1 ? "" : "s") + " live, next deadline " + esc(liveWhen(cDue)) : cn ? "Next window opens " + esc(liveWhen(cn.open)) : "Recent finals") + '</p><p>SmallBall College Football Playoff: one club per school, 4 games = 4 quarters.</p><a class="ca-btn" href="' + SBX_SITE + 'playoff/" target="_blank" rel="noopener">Open the bracket ›</a>') : "", n = open.length + (cfbCard ? 1 : 0);
+    el.innerHTML = htTop(thEm(), "Tournaments", TP.idx ? n + " open now, " + past.length + " played. Run by SmallBall Tournament Central." : "Loading…", '<a class="ca-btn" href="#/sbtc">My SBTC</a><a class="ca-btn" href="' + esc(TOURNEY_HOME) + '" target="_blank" rel="noopener" data-hpweb>Tournament website ›</a>' + thBack(inl)) + thTabs(thList(), "") +
+      '<div class="sbx-ht-pg">' + (n ? '<div class="sbx-clp-g">' + cfbCard + open.map(card).join("") + "</div>" : TP.idx ? clpSay("Nothing open right now. Watch the SBTC Discord for the next one.") : clpSay("Loading…")) +
+      (sclH ? htBox("🎓 SmallBall College League", sclLink("My SCL schedule ›") + " · " + clpLink(), sclH) : "") +
+      (past.length ? htBox("Played", "newest first", clpTable([["Tournament", 1], ["Champion", 1], ["Runner-up", 1], ["Finished"]], past.map((t) => { const nm = (x) => (x && x.n ? esc(String(x.n).replace(/^Team /, "")) : "–"); return { c: ['<a href="#/tourneys/' + encodeURIComponent(t.slug) + '" data-tps="' + esc(t.slug) + '">' + esc(thShort(t.name)) + "</a>", "👑 <b>" + nm(t.champ) + "</b>", nm(t.runner), t.finished ? day(t.finished) : "–"] }; })), "", "sbx-ht-past") : "") + sbFoot() + "</div>";
+    thWire(el, inl); paintCdn();
   }
   function tpRender() {
     const el = document.getElementById("sbx-hpage"); if (!el || el.dataset.kind !== "tour") return;
-    if (!document.getElementById("sbx-hh-css")) { const st = document.createElement("style"); st.id = "sbx-hh-css"; st.textContent = HH_CSS; document.head.appendChild(st); }
-    if (!document.getElementById("sbx-tl-css")) { const st = document.createElement("style"); st.id = "sbx-tl-css"; st.textContent = TL_CSS; document.head.appendChild(st); }
-    if (!document.getElementById("sbx-ms-css")) { const st = document.createElement("style"); st.id = "sbx-ms-css"; st.textContent = MS_CSS; document.head.appendChild(st); }
-    const y = el.scrollTop, mine = ownIds(), inl = el.classList.contains("in"), list = ((TP.idx && TP.idx.list) || []).filter((t) => t.status !== "done" || (t.finished && Date.now() - t.finished < 3 * 864e5));
-    if (TP.home || (!TP.slug && TP.idx)) { TP.home = true; tpHome(el, inl); return; }
+    ["sbx-tl-css", "sbx-ms-css"].forEach((id, i) => { if (!document.getElementById(id)) { const st = document.createElement("style"); st.id = id; st.textContent = [TL_CSS, MS_CSS][i]; document.head.appendChild(st); } }); htCss();
+    const y = el.scrollTop, mine = ownIds(), inl = el.classList.contains("in"), list = thList();
+    if (TP.home || (!TP.slug && TP.idx)) { TP.home = true; tpHome(el, inl); el.scrollTop = y; return; }
+    // a finished one opened from the Played list has no tab of its own once it is over 3 days old: it joins the tabs while it is open
+    const was = ((TP.idx && TP.idx.list) || []).find((t) => t.slug === TP.slug); if (was && !list.includes(was)) list.push(was);
     if (!list.find((t) => t.slug === TP.slug) && list.length) TP.slug = list[0].slug;
     const t = list.find((x) => x.slug === TP.slug), D = t && TP.D[t.slug], scr = !!(D && D.fmt === "scramble");
-    const short = (n) => String(n || "").replace(/^SBTC\s+/i, "").replace(/\s+Tournament$/i, "");
-    const col = t ? tourColor(t.slug, scr || t.fmt === "scramble") : ["#2563eb", "#60a5fa"];
-    let sub = "Loading…", body = "", clubs = "", now = "";
-    if (TP.idx && !list.length) { sub = "No tournaments running"; body = '<div class="tl-empty">No tournaments are running right now. Watch the SBTC Discord for the next one.</div>'; }
-    else if (t && !D) body = '<div class="tl-empty">Loading the bracket…</div>';
+    let sub = "Loading…", body = "", now = "";
+    if (TP.idx && !list.length) { sub = "No tournaments running"; body = clpSay("No tournaments are running right now. Watch the SBTC Discord for the next one."); }
+    else if (t && !D) body = clpSay("Loading the bracket…");
     else if (t && D) {
       if (!(t.slug in TL.first)) TL.first[t.slug] = 0;
-      sub = (t.status === "signups" ? "✍️ Sign-ups open" + (t.signupClose ? " · close " + esc(liveWhen(t.signupClose)) + cdn(tpIso(t.signupClose)) : "") : t.status === "done" || D.done ? "🏁 Final" : "🔴 Live" + (D.wave ? " · " + D.wave + "-minute waves" : "")) +
-        " · " + esc(t.fmt === "double" ? "double elimination" : t.fmt === "scramble" ? "2-club scramble" : t.fmt || "") + (t.stars ? " · " + esc(t.stars) : "") + " · updated " + esc(hpWhen(new Date(D.updated || 0).toISOString()));
+      sub = (t.status === "signups" ? "Sign-ups open" + (t.signupClose ? ", close " + esc(liveWhen(t.signupClose)) + cdn(tpIso(t.signupClose)) : "") : t.status === "done" || D.done ? "🏁 Final" : "🔴 Live" + (D.wave ? ", " + D.wave + "-minute waves" : "")) +
+        " · " + esc(thFmt(t)) + (t.stars ? ", " + esc(t.stars) : "") + " · Updated " + esc(hpWhen(new Date(D.updated || 0).toISOString()));
       TL.sp[t.slug] = D.pace === "slowpitch";
-
       // your clubs in this one
-      const mineE = (D.entrants || []).filter((e) => mine.has(String(e.id)));
-      const ms = D.matches || [], alive = (id) => !ms.some((m) => m.w && !m.bye && ((m.b !== "W" || D.fmt !== "double") ? (m.a && m.z && (tpHas(new Set([String(id)]), m.a) || tpHas(new Set([String(id)]), m.z)) && !tpHas(new Set([String(id)]), (m.a.id === m.w ? m.a : m.z))) : false));
+      const mineE = (D.entrants || []).filter((e) => mine.has(String(e.id))), ms = D.matches || [];
       if (!MY.clubs && !MY.busy) myClubs().then(() => tpRender());
-      const [lo, hi] = tStarRange(t), open = t.status === "signups" && !(t.signupClose && t.signupClose < Date.now());
-      const inIds = new Set(mineE.map((e) => String(e.id))), byId = {}; (MY.clubs || []).forEach((c) => { byId[c.id] = c; });
-      const yrows = mineE.map((e) => { const s = tStatus(t, D, String(e.id)) || { k: "in", t: "✍️ signed up" };
-        return '<div class="tl-yr">' + tlLogo({ id: e.id, n: e.n }, 1) + '<span class="n">' + esc(String(e.n).replace(/\s*-?XsT-?\s*$/i, "")) + stChip(e.st || (byId[String(e.id)] || {}).st) + '</span><span class="s ' + s.k + '">' + esc(s.t) + "</span></div>"; });
-      if (false) (MY.clubs || []).filter((c) => !inIds.has(c.id) && (c.st == null || (c.st >= lo - 0.0001 && c.st <= hi + 0.0001))).forEach((c) => yrows.push('<div class="tl-yr">' + tlLogo({ id: Number(c.id), n: c.name }, 1) + '<span class="n" style="opacity:.75">' + esc(c.name.replace(/\s*-?XsT-?\s*$/i, "")) + stChip(c.st) + '</span><a class="sg" href="' + esc(signUrl(t, D, c)) + '" target="_blank" rel="noopener">✍️ Sign up</a></div>'));
-      clubs = yrows.length ? '<div class="tl-yours"><div class="yh"><span>' + "✍️ Your teams in this one" + "</span><span>" + mineE.length + " in" + (t.stars ? " · " + esc(t.stars) : "") + "</span></div>" + yrows.join("") + "</div>" : "";
+      const byId = {}; (MY.clubs || []).forEach((c) => { byId[c.id] = c; });
+      const yours = mineE.length ? htBox("Your teams in this one", String(mineE.length), clpTable([["Club", 1], ["Stars"], ["Where it stands", 1]], mineE.map((e) => { const s = tStatus(t, D, String(e.id)) || { t: "signed up" };
+        return { c: [clubA(e.n, e.id), stChip(e.st || (byId[String(e.id)] || {}).st), esc(s.t)] }; }))) : "";
       if (!D.matches) {
-        body = '<div class="hp-cols"><div>' + tpSignups(D, t, mine) + '</div><div><div class="hh-h">When</div><div class="hh-box"><div class="hp-kv"><span>Sign-ups close</span><i>' + esc(liveWhen(t.signupClose)) + '</i></div><div class="hp-kv"><span>First matches</span><i>' + esc(liveWhen(t.start)) + '</i></div><div class="hp-kv"><span>Format</span><i>' + esc(t.fmt === "double" ? "double elimination" : t.fmt === "scramble" ? "2-club scramble" : t.fmt || "") + "</i></div>" + (t.prizes ? '<div class="hp-kv"><span>Prizes</span><i>' + esc(t.prizes) + "</i></div>" : "") + "</div></div></div>";
+        const P = D.preview || {}, one = (P.matches || []).filter((m) => m.b === "W" && m.r === 1);
+        body = '<div class="ca-two"><div class="ca-stack">' + tpSignups(D, t, mine) + '</div><div class="ca-stack">' + yours + htBox("When", "", clpTable([["What", 1], ["When"]], [["Sign-ups close", esc(liveWhen(t.signupClose))], ["First matches", esc(liveWhen(t.start))], ["Format", esc(thFmt(t))]].concat(t.prizes ? [["Prizes", esc(t.prizes)]] : []).map((c) => ({ c }))), "", "sbx-ht-kv") +
+          (one.length ? htBox("If it started now", "round 1", clpTable([["#"], ["Top seed", 1], ["Against", 1]], one.map((m, i) => ({ k: tpHas(mine, m.a) || tpHas(mine, m.z), c: [i + 1, tlNm(m.a), m.byeZ ? "bye" : tlNm(m.z)] })))) : "") + "</div></div>";
       } else {
         TL.plays = tlPlays(D, t, mine);
         const firstGo = Object.values(TL.plays).flat().find((x) => x.go);
         const Y = tlMine(D, t, mine), dec = ms.filter((m) => !m.bye && !m.v), live = dec.filter((m) => !m.w && (m.live || m.g)), open = dec.filter((m) => !m.w && m.open && !m.live && !m.g);
-        const myOpen = ms.find((m) => !m.w && m.open && (tpHas(mine, m.a) || tpHas(mine, m.z)));
         // One page, no modes: ① your match (if you have one), ② what's on now, ③ the bracket. The Now bar jumps.
-        const myAny = ms.some((m) => !m.bye && !m.v && (tpHas(mine, m.a) || tpHas(mine, m.z)));
-        now = '<div class="tl-now">' + (firstGo ? '<a class="go" href="' + esc(firstGo.go) + '" title="' + esc(firstGo.title) + '">' + esc(firstGo.label.replace(/^▶ /, "▶ Play now: ")) + "</a>" : "") +
-          (Y.n ? '<button type="button" class="me" data-tlj="tl-sec-me">⭐ Your match' + (myOpen ? (myOpen.live || myOpen.g ? " · airing" : cdn(tpIso(myOpen.dl))) : "") + "</button>" : "") +
-          '<button type="button" class="live" data-tlj="tl-sec-now"><i class="tl-dot"' + (live.length ? "" : ' style="animation:none;background:#64748b"') + "></i>" + live.length + " airing · " + open.length + " open</button>" +
-          '<button type="button" data-tlj="tl-sec-br">🗂️ Bracket · ' + dec.filter((m) => m.w).length + "/" + dec.length + " done</button>" +
-          (myAny ? '<button type="button" data-tlfind="1" title="Jump to your team in the bracket">📍 Find my team</button>' : "") +
-          (D.done && D.champ ? '<button type="button" data-tlj="tl-sec-top">👑 ' + esc(String(D.champ.n || "").replace(/^Team /, "")) + "</button>" : "") + "</div>";
-        let main = '<div id="tl-sec-top"></div>';
-        if (D.done && D.champ) main += '<div class="hp-card tp-champ"><div class="s">👑</div>' + tlLogo(D.champ) + '<div><b style="font-size:16px">' + tlNm(D.champ) + '</b><div class="tp-st">Champion' + (D.runner ? " · runner-up " + tlNm(D.runner) : "") + (t.prizes ? " · " + esc(t.prizes) : "") + "</div></div></div>";
-        // ① your match: only when you have one coming or open
-        if (Y.cards) main += '<div class="hh-h" id="tl-sec-me">⭐ Your match <span>' + Y.n + "</span></div>" + Y.cards;
+        const myAny = ms.some((m) => !m.bye && !m.v && (tpHas(mine, m.a) || tpHas(mine, m.z))), jump = (id, l) => '<button type="button" class="ca-btn" data-tlj="' + id + '">' + l + "</button>";
+        now = '<div class="sbx-ht-now">' + (firstGo ? '<a class="ca-btn sbx-ht-play" href="' + esc(firstGo.go) + '" title="' + esc(firstGo.title) + '">' + esc(firstGo.label.replace(/^▶ /, "▶ Play now: ")) + "</a>" : "") + (Y.n ? jump("tl-sec-me", "⭐ Your match") : "") +
+          (D.done ? "" : jump("tl-sec-now", live.length + " airing, " + open.length + " open")) + jump("tl-sec-br", "Bracket: " + dec.filter((m) => m.w).length + " of " + dec.length + " played") + (myAny ? '<button type="button" class="ca-btn" data-tlfind="1" title="Jump to your team in the bracket">Find my team</button>' : "") + "</div>";
         // ② on now: airing first, then open, in one sideways row (yours first)
         const lv = live.concat(open).sort((a, b) => ((tpHas(mine, b.a) || tpHas(mine, b.z)) ? 1 : 0) - ((tpHas(mine, a.a) || tpHas(mine, a.z)) ? 1 : 0));
-        if (!D.done) main += '<div class="hh-h" id="tl-sec-now">🔴 On now <span>' + live.length + " airing · " + open.length + ' open</span></div>' +
-          (lv.length ? '<div class="tl-onnow">' + lv.map((m) => '<div class="tl-round' + (scr ? " scr" : "") + '">' + tlMatch(t.slug, m, mine, scr) + "</div>").join("") + "</div>" : '<div class="tl-empty">Nothing airing or open right now. The next wave opens soon.</div>');
-        // ③ the bracket, with your matches in gold and finished rounds folded
-        main += '<div id="tl-sec-br"></div>' + tlBracket(t.slug, D, ms, mine, scr) + (scr ? tpStroke(D.stroke, mine) : "");
-        body = main;
+        body = (D.done && D.champ ? htBox("👑 Champion", "", '<div class="sbx-ht-cup">' + tlLogo(D.champ) + "<div><b>" + tlNm(D.champ) + "</b>" + (D.runner ? "<p>Runner-up: " + tlNm(D.runner) + "</p>" : "") + (t.prizes ? "<small>Prizes: " + esc(t.prizes) + "</small>" : "") + "</div></div>") : "") + yours + Y.cards +
+          (D.done ? "" : htBox("On now", live.length + " airing, " + open.length + " open", lv.length ? '<div class="tl-onnow">' + lv.map((m) => '<div class="tl-round' + (scr ? " scr" : "") + '">' + tlMatch(t.slug, m, mine, scr) + "</div>").join("") + "</div>" : "<p>Nothing airing or open right now. The next wave opens soon.</p>", "tl-sec-now")) +
+          // ③ the bracket, with your matches in gold and finished rounds folded
+          '<div id="tl-sec-br" class="ca-stack">' + tlBracket(t.slug, D, ms, mine, scr) + "</div>" + (scr ? tpStroke(D.stroke, mine) : "");
         TL.first[t.slug] = 1;
       }
     }
-    const tabs = '<span class="tl-tabl">Switch ▸</span><button type="button" class="home" data-tphome title="All tournaments">🏠 All</button>' + list.map((x) => '<button type="button" data-tps="' + esc(x.slug) + '"' + (x.slug === TP.slug ? ' class="on"' : "") + ">" + (x.status === "signups" ? "✍️ " : x.status === "done" ? "🏁 " : "🔴 ") + esc(short(x.name)) + "</button>").join("");
-    const act = '<div class="tl-act"><a class="hh-big" href="' + esc(t ? t.url : TOURNEY_HOME) + '" target="_blank" rel="noopener" data-hpweb>🗂️ Bracket website ↗<small>every match · chat · Hall of Champions</small></a>' +
-      (t && D && t.status === "signups" && otFits(t, D) ? '<button type="button" class="hh-sm" data-tlj="sbx-ot-p">✍️ Sign up</button>' : t && t.form && t.status === "signups" ? '<a class="hh-sm" href="' + esc(t.form) + '" target="_blank" rel="noopener">✍️ Sign up</a>' : "") + (D && D.chat ? '<a class="hh-sm" href="' + esc(D.chat) + '" target="_blank" rel="noopener">💬 Discord</a>' : "") +
-      '<button type="button" class="hh-sm" data-hpx title="Back">' + (inl ? "← Back" : "✕ Close") + "</button></div>";
-    sbCss(); el.innerHTML = '<div class="tl-hero" style="--c1:' + col[0] + ";--c2:" + col[1] + '"><div class="tl-ht">' + sbEm() + '<div class="tl-ttl">' + sbTag() + '<h1>' + esc(t ? short(t.name) : "Tournaments") + '</h1><div class="tl-sub">' + sub + "</div></div>" + (clubs || "") + "</div>" +
-      '<div class="tl-tabs">' + tabs + "</div>" + (act ? '<div class="tl-acts">' + act + "</div>" : "") + "</div>" + '<div class="hp-body" style="padding-top:0;--c1:' + col[0] + ";--c2:" + col[1] + '">' + (t && D && TL.sp[t.slug] && !D.done ? '<div class="tl-sprule">🐢 Slow Pitch: <b>both clubs start a game every match</b> (BigLeague, not Exhibition). Total runs over the two games wins. 24 hours a match.</div>' : "") + now + body + (t && D ? sbPanel(t, D) : "") + sbFoot() + "</div>";
-    el.querySelector("[data-hpx]").onclick = hpClose;
-    el.querySelectorAll("[data-tphome]").forEach((b) => { b.onclick = () => { TP.home = true; TP.slug = ""; if (inl) { location.hash = "#/tourneys"; return; } tpRender(); el.scrollTop = 0; }; });
-    el.querySelectorAll("[data-tps]").forEach((b) => { b.onclick = () => { TP.home = false; if (inl) { location.hash = "#/tourneys/" + encodeURIComponent(b.dataset.tps); return; } TP.slug = b.dataset.tps; try { sessionStorage.setItem("sbx-tpage-slug", TP.slug); } catch (_) {} tpRender(); tpLoad(); el.scrollTop = 0; }; });
-    el.querySelectorAll("[data-tlv]").forEach((b) => { b.onclick = () => { if (!t) return; TL.view[t.slug] = b.dataset.tlv; tpRender(); }; });
+    const btns = (t && D && t.status === "signups" && otFits(t, D) ? '<button type="button" class="ca-btn sbx-ht-gold" data-tlj="sbx-ot-p">✍️ Sign up</button>' : t && t.form && t.status === "signups" ? '<a class="ca-btn sbx-ht-gold" href="' + esc(t.form) + '" target="_blank" rel="noopener">✍️ Sign up</a>' : "") + (D && D.chat ? '<a class="ca-btn" href="' + esc(D.chat) + '" target="_blank" rel="noopener">Discord</a>' : "") +
+      '<a class="ca-btn" href="' + esc(t ? t.url : TOURNEY_HOME) + '" target="_blank" rel="noopener" data-hpweb title="Every match, chat and the Hall of Champions">Bracket website ›</a>' + thBack(inl);
+    el.innerHTML = htTop(thEm(), esc(t ? thShort(t.name) : "Tournaments"), sub, btns) + thTabs(list, t ? t.slug : "") +
+      (t && D && TL.sp[t.slug] && !D.done ? '<p class="ca-say">🐢 Slow Pitch: both clubs start a game every match (BigLeague, not Exhibition). Most total runs over the two games wins. 24 hours a match.</p>' : "") + now + '<div class="sbx-ht-pg">' + body + (t && D ? sbPanel(t, D) : "") + sbFoot() + "</div>";
+    thWire(el, inl);
     el.querySelectorAll("[data-tlo]").forEach((b) => { b.onclick = () => { const k = b.dataset.tlo; TL.open[k] = !TL.open[k]; tpRender(); }; });
     el.querySelectorAll("[data-tlr]").forEach((b) => { b.onclick = () => { const r = document.getElementById("tl-r-" + b.dataset.tlr); if (!r) return; const f = r.querySelector("[data-tlo]"); if (f && f.classList.contains("tl-fold")) { TL.open[f.dataset.tlo] = true; tpRender(); } const r2 = document.getElementById("tl-r-" + b.dataset.tlr); if (r2) r2.scrollIntoView({ behavior: "smooth", block: "start", inline: "start" }); }; });
     el.querySelectorAll("[data-tlj]").forEach((b) => { b.onclick = () => { const s2 = document.getElementById(b.dataset.tlj); if (s2) s2.scrollIntoView({ behavior: "smooth", block: "start" }); }; });
@@ -25008,8 +24899,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       // open any folded round holding one of your matches, then jump to your newest match and flash it
       const myMs = (D && D.matches || []).filter((m) => !m.bye && !m.v && (tpHas(mine, m.a) || tpHas(mine, m.z)));
       let reopen = false; myMs.forEach((m) => { const k = t.slug + ":" + m.b + m.r; if (!TL.open[k]) { TL.open[k] = true; reopen = true; } }); if (reopen) tpRender();
-      const last = myMs.slice().sort((a, b) => (a.w ? 1 : 0) - (b.w ? 1 : 0) || b.r - a.r)[0], card = last && document.querySelector('#tl-sec-br ~ * #tl-m-' + last.id + ', .tl-rounds #tl-m-' + last.id);
-      const all = document.querySelectorAll("#sbx-hpage .tl-rounds #tl-m-" + (last ? last.id : "x")), tgt = all.length ? all[all.length - 1] : card;
+      const last = myMs.slice().sort((a, b) => (a.w ? 1 : 0) - (b.w ? 1 : 0) || b.r - a.r)[0], tgt = last && document.querySelector("#sbx-hpage .tl-rounds #tl-m-" + last.id);
       if (tgt) { tgt.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" }); tgt.animate([{ boxShadow: "0 0 0 0 rgba(250,204,21,.9)" }, { boxShadow: "0 0 0 10px rgba(250,204,21,0)" }], { duration: 900, iterations: 3 }); } }; });
     if (!inl) el.querySelectorAll('a[href^="#/team/"],a[href*="sbx_as="]').forEach((a) => a.addEventListener("click", () => hpClose()));
     el.scrollTop = y; paintCdn();
@@ -26512,7 +26402,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   }
   setInterval(() => { try { if (!document.hidden) mountChalLink(); } catch (_) {} }, 2000);
   function caCss() {
-    if (document.getElementById("sbx-ca-css")) return; const st = document.createElement("style"); st.id = "sbx-ca-css"; const P = '#sbx-hpage:is([data-kind="chal"],[data-kind="scl"],[data-kind="sbmlb"])';   // 🎓 the College League page wears the same look
+    if (document.getElementById("sbx-ca-css")) return; const st = document.createElement("style"); st.id = "sbx-ca-css"; const P = '#sbx-hpage:is([data-kind="chal"],[data-kind="scl"],[data-kind="sbmlb"],[data-kind="hill"],[data-kind="tour"])';   // 🎓 the College League page wears the same look
     st.textContent = `
 P{color:var(--ink,#e5e7eb);font:500 14px/1.4 var(--f-body,system-ui,sans-serif);--ca-gold:#f0a500;--ca-won:#5b86f0}
 P :is(p,h3,h4){margin:0 0 8px}P h3{font-size:19px}P h4{margin-top:12px;font-size:14px}P small{display:block;font-size:12.5px;color:var(--ink-2,#b3bcd3)}
@@ -26589,8 +26479,8 @@ P .ca-say{font-size:15px}P .ca-say b{font-size:21px}P .ca-note{margin:8px 0 0;fo
     return '<div class="ca-two">' + caBox("", "Champions by season", clpTable([["Season", 1], ["School", 1], ["Club"]], L.map((c) => { const id = clpI(c.clubId); return { k: clpMe(id), c: [+c.season, c.schoolName ? clpSch(c.schoolName) : "Not known", id ? '<a href="#/team/' + id + '">' + id + "</a>" : ""] }; }))) +
       (top.length ? '<div class="ca-stack">' + caBox("", "Most titles", clpTable([["Titles"], ["School", 1], ["Seasons", 1]], top.map(([n, s]) => ({ c: [s.length, clpSch(n), s.slice().sort((a, b) => a - b).join(", ")] }))) + '<p class="ca-note">Counted by the Club Kit from the College League\'s list. A few early champions aren\'t known.</p>') + "</div>" : "") + "</div>";
   }
-  function clpCss() {   // ⚾ the SBMLB page wears it too
-    if (!document.getElementById("sbx-clp-css")) { const st = document.createElement("style"); st.id = "sbx-clp-css"; const P = '#sbx-hpage:is([data-kind="scl"],[data-kind="sbmlb"])';
+  function clpCss() {   // ⚾ the SBMLB, Hill and Tournaments pages wear it too
+    if (!document.getElementById("sbx-clp-css")) { const st = document.createElement("style"); st.id = "sbx-clp-css"; const P = '#sbx-hpage:is([data-kind="scl"],[data-kind="sbmlb"],[data-kind="hill"],[data-kind="tour"])';
       st.textContent = P + ' .ca-tabs [aria-selected="true"]{background:#1d4ed8;border-color:#1d4ed8}' + P + " .ca-tabs button:first-child{grid-column:auto}" + P + " .sbx-clp-g{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start}" +
         P + " thead th{padding:7px 6px;background:#2b3990;color:#fff;font-weight:700}" + P + " .sbx-clp-s{display:inline-block;padding-left:8px;border-left:5px solid var(--sb,#64748b);min-width:0;overflow-wrap:anywhere}" + P + " td:not(.ca-l){white-space:nowrap}" + P + " .sbx-clp-p{max-width:820px}" + P + " .sbx-clp-t{display:flex;align-items:center;gap:7px;margin:6px 0 0;font-weight:500}" + P + " .sbx-clp-t i{min-width:18px;font-style:normal;text-align:right;opacity:.8}" + P + " .sbx-clp-t .sbx-clp-s b," + P + " .sbx-clp-s b{display:inline;font-size:inherit}" + P + " .sbx-clp-w{font-weight:800}" + P + " .sbx-clp-old{padding:6px 10px;border-radius:8px;border:1px solid #d97706;background:rgba(217,119,6,.14)}";
       document.head.appendChild(st); }
@@ -28083,7 +27973,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   const sbCss = () => { if (!document.getElementById("sbx-sb-css")) { const st = document.createElement("style"); st.id = "sbx-sb-css"; st.textContent = SB_CSS; document.head.appendChild(st); } };
   const sbTag = () => '<a class="sb-tag" href="#/sbtc" title="My SBTC"><b>SBTC</b> · SmallBall Tournament Central</a>';
   const sbEm = () => '<a class="sb-em" href="#/sbtc" title="SmallBall Tournament Central · My SBTC"><img src="' + SBTC_ICON + '" alt="SBTC"></a>';
-  const sbFoot = () => '<div class="sb-foot"><img src="' + SBTC_ICON + '" alt="SBTC"><div class="t"><b>SmallBall Tournament Central</b><i>Tournaments · Hold the Hill · The Farm · Est. 2026</i><span>Sign-ups, the Hill bot, the sportsbook, results and chat all live in the SBTC Discord.</span></div><a class="j" href="' + SBTC_DISCORD + '" target="_blank" rel="noopener">💬 Join the SBTC Discord</a></div>';
+  const sbFoot = () => htBox("SmallBall Tournament Central", "", '<p>Sign-ups, the Hill bot, the sportsbook, results and chat all live in the SBTC Discord.</p><a class="ca-btn" href="' + SBTC_DISCORD + '" target="_blank" rel="noopener">💬 Join the SBTC Discord</a>');
 
   // 🏆 One-tap sign-ups (Slip, Dec 24: "Need one touch sign up on My SBtC for teams already in system. it took me to Google form").
   // A tap signs the club up through the same route as smallball.club/signup (Tournament Central do 'spin', 'spout' = Undo), with the
@@ -28199,10 +28089,9 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     let sign = "";
     if (t && D && t.status === "signups" && !(t.signupClose && t.signupClose < Date.now())) { const [lo, hi] = tStarRange(t), inIds = new Set((D.entrants || []).map((e) => String(e.id)));
       sign = (MY.clubs || []).filter((c) => (otSt(t.slug, c.id) || !inIds.has(c.id)) && (c.st == null || (c.st >= lo - 0.0001 && c.st <= hi + 0.0001))).map((c) => otBtn(t, D, c, "p", "✍️ Sign up " + esc(otNm(c.name)) + stChip(c.st), "ms-a g")).join(""); if (sign) sign += otMsg("p", t.slug); }
-    const rows = [...reg.values()].map((r) => '<div class="tl-yr" style="color:inherit">' + tlLogo({ id: Number(r.id), n: r.name }, 1) + '<span class="n">' + clubA(r.name, r.id) + stChip(r.st) + "</span>" + r.what.map((w) => '<span class="s">' + esc(w) + "</span>").join("") + "</div>").join("");
-    return '<div class="hh-h">🧢 My SBTC <span>' + reg.size + ' teams in the system · <a href="#/sbtc" style="color:#facc15;text-decoration:none">open My SBTC ›</a></span></div><div class="hh-box" style="border-left:4px solid #b5382f">' +
-      (rows || '<div class="hh-msg">None of your clubs are in SBTC yet. <a href="#/sbtc" style="color:#facc15">Add one on My SBTC ›</a></div>') +
-      (sign ? '<div class="hh-sep"></div><div class="hh-msg" id="sbx-ot-p" style="padding:0 0 6px;scroll-margin-top:90px">One tap puts a club in ' + esc(String(t.name).replace(/^SBTC\s+/i, "")) + ":</div>" + '<div class="ms-acts">' + sign + "</div>" : "") + "</div>";
+    const rows = [...reg.values()].map((r) => ({ c: [clubA(r.name, r.id), stChip(r.st), r.what.map((w) => "<div>" + esc(w) + "</div>").join("")] }));
+    return htBox("My SBTC", '<a href="#/sbtc">Open My SBTC ›</a>', (rows.length ? clpTable([["Club", 1], ["Stars"], ["Where it stands", 1]], rows) : '<p>None of your clubs are in SBTC yet. <a href="#/sbtc">Add one on My SBTC ›</a></p>') +
+      (sign ? '<div id="sbx-ot-p" style="padding-top:12px;scroll-margin-top:90px"><b>One tap puts a club in ' + esc(String(t.name).replace(/^SBTC\s+/i, "")) + ':</b><div class="ms-acts">' + sign + "</div></div>" : ""));
   }
   async function liveRefresh(force) {
     if (LIVE.busy || (document.hidden && !force && !on("alerts")) || !on("live")) return;

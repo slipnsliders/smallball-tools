@@ -3,13 +3,15 @@
    - pages with their own <nav class="menu"> (home, guides, forums, Clan HQ) get it from front.js / clans.js,
      and it fixes those menus up by itself.
    Each top item turns into a button; a click opens its list. The item's own page is always the first line.
-   To add a page to a menu, add a line below: [icon, title, one-line note, path from the site root (or a full https link)]. */
+   To add a page to a menu, add a line below: [icon, title, one-line note, path from the site root (or a full https link)].
+   Highlights first (Slip, Dec 27: "gotten a little out of control. High notes with sub drop downs where needed"): each
+   menu shows its few `high` lines, then every group folded into a sub drop-down (one open at a time). A new line in
+   `groups` lands in its sub drop-down by itself. Only add to `high` by taking one out: five at most. */
 (function () {
   if (window.SBMenus) return;
   // Site-flow plan (Dec 18, Slip): the top menu is sorted by what you came to do, not by which of our brands runs it.
-  // Play (Leagues | Tournaments | Hill extras, Slip's column order) · Watch · Stats · Community · Club Kit (red).
-  // My SmallBall lives on play.smallball.com (the Club Kit), never in this header. `cols: true` = one column per group
-  // on computers (one list on phones).
+  // Play · Watch · Stats · Community · Club Kit (red).
+  // My SmallBall lives on play.smallball.com (the Club Kit), never in this header.
   // [address, label, class, icon] ('dot' = the red live dot on Watch), as in Slip's mockup (Dec 18)
   var TOP = [['play/', 'Play', '', '⚾'], ['live/', 'Watch', '', 'dot'], ['stats/', 'Stats', '', '📊'], ['forums/', 'Community', '', '💬'], ['club-kit/', 'Club Kit', 'kit', '🧰'], ['support/', '🐭 Support', 'sup', '']];   // Support: its own button, no menu (Slip, Dec 18)
   // Which top item a page belongs to (longest matching start of its address wins).
@@ -20,11 +22,12 @@
     'forums/': ['clans/', 'cards/', 'rips/', 'grab/', 'lore/', 'inbox/', 'guides/clans.html', 'guides/community.html'],
     'club-kit/': ['update/', 'skins/', 'logos/', 'alerts/', 'app/', 'look/', 'guides/', 'privacy/']
   };
+  // high: [address of a line in groups, a shorter title for up top (optional)]. subs: a group's name on its sub drop-down,
+  // where the group's own name would be unclear. all: the page that lists everything in the menu.
+  // Lines marked 'hub' stay off the drop-down (the Play page and the Club Kit menu still list them).
   var MENUS = {
-    // Slip's mockup (Dec 18): three short columns (Leagues | Tournaments | Hill extras + Just for fun) and a How to play
-    // line at the bottom. Lines marked 'hub' stay off the drop-down (the Play page and the Club Kit menu still list them).
-    // A group's third field 1 = same column as the group before it.
-    'play/': { label: 'Play', cols: true, groups: [
+    'play/': { label: 'Play', high: [['hill/'], ['tournaments/'], ['league/'], ['scl/', 'College League'], ['soccer/']],
+      subs: { Leagues: 'More leagues', Tournaments: 'More tournaments' }, all: 'Everything in Play', groups: [
       ['Leagues', [
         ['⛰️', 'Hold the Hill', 'Leaderboard, the Bell, charges', 'hill/'],
         ['⚾', 'Lockout League', 'Series, standings, clubhouses, chat', 'league/'],
@@ -36,7 +39,7 @@
         ['🎓', 'SmallBall College League', 'Matchups, schools, claim yours', 'scl/'],
         ['⚽', 'SmallBall Soccer', 'New game, starts January 1: news and old footy', 'soccer/'],
         ['🌐', 'More leagues around SmallBall', 'Run by other groups', 'featured/?k=league'],
-        ['➕', 'Submit your league', 'Get it listed here', 'featured/submit/?k=league', 'hub']]],
+        ['➕', 'Submit your league', 'Get it listed here', 'featured/submit/?k=league']]],
       ['Tournaments', [
         ['🏆', 'SBTC tournaments', 'Sign-ups, brackets, champions', 'tournaments/'],
         ['🤖', 'Weekend Sim Cup', 'Simulated, every weekend on SBSN', 'simcup/'],
@@ -46,7 +49,7 @@
         ['🗣️', 'Forum Desk', 'Tournament talk and write-ups', 'forum/', 'hub'],
         ['🧰', 'Tournament Kit', 'Run your own bracket', 'tournament-kit/', 'hub'],
         ['🌐', 'Other tournaments', 'Run by other groups', 'featured/?k=tournament'],
-        ['➕', 'Submit a tournament', 'Get it listed here', 'featured/submit/?k=tournament', 'hub']]],
+        ['➕', 'Submit a tournament', 'Get it listed here', 'featured/submit/?k=tournament']]],
       ['Hill extras', [
         ['🌱', 'The Farm Hill', 'Clubs 6★ and under', 'hill/#farm'],
         ['🎰', 'Bet Board', 'Club Bucks in one tap', 'hill/bets/'],
@@ -54,15 +57,15 @@
       ['Just for fun', [
         ['⚾', 'Hit!', 'One button, ten swings, your own men', 'hit/'],
         ['🏆', 'SmallBall Derby', 'One move from each sport, ten tries', 'derby/'],
-        ['🎯', 'Hitting Derby', 'Fun modes and leaderboard', 'fun/']], 1],
+        ['🎯', 'Hitting Derby', 'Fun modes and leaderboard', 'fun/']]],
       ['How to play', [
-        ['🎓', 'How to hold the Hill', 'Join, charge and earn Club Bucks', 'guides/hill.html', 'hub'],
-        ['🎓', 'How to enter a tournament', 'Sign up and play your match', 'guides/tournaments.html', 'hub'],
+        ['🎓', 'How to hold the Hill', 'Join, charge and earn Club Bucks', 'guides/hill.html'],
+        ['🎓', 'Lockout League rules', 'How a series works', 'league/#rules'],
+        ['🎓', 'How to enter a tournament', 'Sign up and play your match', 'guides/tournaments.html'],
         ['📋', 'Hill feedback', 'Season length, rules, items and new item ideas', 'hill/feedback/', 'hub'],
-        ['📋', 'Lockout League feedback', 'Tell us what the League should change', 'league/feedback/', 'hub']]]],
-      foot: [['🎓 How to play:', [['Hill', 'guides/hill.html'], ['Lockout League', 'league/#rules'], ['Tournaments', 'guides/tournaments.html']]],
-        ['➕', [['Submit a league or tournament', 'featured/submit/']]]] },
-    'live/': { label: 'Watch', groups: [
+        ['📋', 'Lockout League feedback', 'Tell us what the League should change', 'league/feedback/', 'hub']]]] },
+    'live/': { label: 'Watch', high: [['https://play.smallball.com/#/sbsn'], ['sbsnlive/'], ['https://www.twitch.tv/smallballsportsnetwork']],
+      subs: { SBSN: 'More SBSN' }, groups: [
       ['SBSN', [
         ['📺', 'Community Channel', 'Watch one game together with every kit user, with chat', 'https://play.smallball.com/#/sbsn'],
         ['🎰', 'Live Companion', 'Watch, chat and bet Dingers in one place', 'sbsnlive/'],
@@ -77,7 +80,7 @@
       ['How to watch', [
         ['🎓', 'How to bet Dingers', 'Three taps, play money only', 'sbsnlive/guide/'],
         ['📖', 'Watching guide', 'Chat commands, requests and more', 'guides/sbsn.html']]]] },
-    'stats/': { label: 'Stats', groups: [[null, [
+    'stats/': { label: 'Stats', high: [['realstats/'], ['records/'], ['honor/'], ['owners/']], all: 'Everything in Stats', groups: [['More stats', [
       ['📊', 'SmallBall Real Stats', 'Good-match box scores, players, parks · Season 485 on', 'realstats/'],
       ['📖', 'Record Book', 'Pro League history by hogziller', 'records/'],
       ['🧬', 'Team History', 'Who owned your club before you', 'history/'],
@@ -85,12 +88,12 @@
       ['🌍', 'Around the World', 'Where every club has been, and where nobody has yet', 'challenges/'],
       ['👥', 'Active Owners', 'Every active owner + SmallBall Health', 'owners/'],
       ['🌤', 'Diamond in the Sky', 'Where rookied men play on', 'sky/']]]] },
-    'forums/': { label: 'Community', groups: [
+    'forums/': { label: 'Community', high: [['cards/', 'Collector Cards'], ['clans/', 'Clan HQ'], ['forums/'], ['https://discord.gg/TyuPzcR5mR'], ['https://play.smallball.com/#/sbsn']],
+      subs: { 'Collector Cards': 'Packs, trades and sets', 'Clan HQ': 'Your clan', Talk: 'More ways to connect' }, groups: [
       ['Collector Cards', [
         ['🃏', 'Cards home', 'Start here: packs, binder, trades and more', 'cards/'],
-        ['🎁', 'Rip my packs', 'Free Christmas packs and your card binder', 'cards/open/#mine'],
-        ['📊', 'Rip Dashboard', "Everyone's latest rips, big pulls and the chase card", 'rips/'],
-        ['⭐', 'Grab a free card', 'Up for grabs on SBSN: the first tap gets it', 'grab/'],
+        ['🎁', 'Rip my packs', 'Your free packs and your card binder', 'cards/open/#mine'],
+        ['📊', 'Rip Dashboard', "Everyone's latest rips, big pulls and trades", 'rips/'],
         ['🏅', 'Cards you earn', 'Your college, countries you beat, King of the Hill and more', 'cards/passport/'],
         ['🔁', 'Trade cards', 'Swap extras with other owners', 'cards/trade/'],
         ['🎯', 'My collections', "Finish your team and the sets: what you have, what's missing", 'cards/collections/'],
@@ -111,7 +114,8 @@
         ['📜', 'The Timeline', 'SmallBall from 1999 to today, built by you', 'lore/'],
         ['📝', 'Feedback', 'Tell us what to fix or make better', 'feedback/'],
         ['🧭', 'Find the community', 'Where everything is', 'guides/community.html']]]] },
-    'club-kit/': { label: 'Club Kit', groups: [
+    'club-kit/': { label: 'Club Kit', high: [['club-kit/'], ['alerts/'], ['look/'], ['skins/']],
+      subs: { 'The Club Kit': 'Install and update', 'Make it yours': 'More to make it yours' }, groups: [
       ['The Club Kit', [
         ['🧰', 'Get the Club Kit', 'Free add-on for play.smallball.com', 'club-kit/'],
         ['📲', 'Install guide', 'Other browsers, phones and iPads', 'guides/club-kit.html'],
@@ -139,28 +143,29 @@
       p + '.ddb.on,' + p + '.ddb[aria-current]{color:#0e1b33;background:#f4ebd9}' +
       p + '.ddb:focus-visible{outline:3px solid #f2b705;outline-offset:3px}' +
       p + '.car{font-size:.75em;opacity:.8}' +
-      p + '.ddm{position:absolute;top:calc(100% + 6px);left:0;z-index:60;min-width:260px;max-width:min(320px,92vw);max-height:calc(100vh - 120px);overflow:auto;background:#0e1b33;border:1px solid #2a3c66;border-radius:12px;padding:6px;box-shadow:0 12px 30px rgba(0,0,0,.45);text-align:left}' +
+      p + '.ddm{position:absolute;top:calc(100% + 6px);left:0;z-index:60;box-sizing:border-box;width:min(320px,92vw);max-height:calc(100vh - 120px);overflow:auto;overscroll-behavior:contain;background:#0e1b33;border:1px solid #2a3c66;border-radius:12px;padding:6px;box-shadow:0 12px 30px rgba(0,0,0,.45);text-align:left}' +
       p + '.ddm a{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:8px;color:#f4ebd9;background:none;text-decoration:none;white-space:normal;line-height:1.2;font:600 15px/1.2 Barlow,system-ui,sans-serif}' +
       p + '.tic{font-size:.95em;line-height:1}' + p + '.ldot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e11d48;box-shadow:0 0 0 2px rgba(225,29,72,.25)}' +
-      p + '.ddf{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin-top:6px;padding:10px 10px 4px;border-top:1px solid #2a3c66;font:600 13px/1.3 Barlow,system-ui,sans-serif;color:#aab5cd}' +
-      p + '.ddm .ddf a{display:inline;padding:0;font:700 13px/1.3 Barlow,system-ui,sans-serif;color:#f4ebd9}' + p + '.ddm .ddf a:hover{background:none;text-decoration:underline}' + p + '.ddf .sep{opacity:.5}' +
       p + '.ddm a:hover,' + p + '.ddm a:focus-visible,' + p + '.ddm a[aria-current]{background:#15264a;color:#f4ebd9}' +
       p + '.ddm a[aria-current]{box-shadow:inset 3px 0 0 #f2b705}' +
       p + '.ddm .ic{font-size:18px;line-height:1.1;flex:none}' +
       p + '.ddm .ic img{width:22px;height:22px;border-radius:5px;object-fit:contain;background:#fff;display:block}' +
       p + '.ddm .ic .mono{display:grid;place-items:center;width:22px;height:22px;border-radius:5px;background:#2a3c66;color:#f4ebd9;font:700 9px/1 Barlow,system-ui,sans-serif}' +
       p + '.ddm small{display:block;font:400 12.5px/1.3 Barlow,system-ui,sans-serif;color:#aab5cd;margin-top:2px}' +
-      p + '.ddm.cols{display:grid;grid-template-columns:repeat(3,minmax(220px,1fr));gap:0 6px;min-width:min(760px,94vw);max-width:94vw;padding:8px}' +
-      p + '.ddm.cols .ddh{border-top:0;margin-top:0;padding-top:10px}' +
-      '@media (max-width:900px){' + p + '.ddf{display:block}' + p + '.ddm.cols{display:block;min-width:260px;max-width:min(320px,92vw)}' + p + '.ddm.cols .ddc+.ddc{border-top:1px solid #2a3c66;margin-top:4px}}' +
-      p + '.ddm[hidden]{display:none!important}' +   // the Play menu's columns (display:grid/block) must not beat hidden
-      p + '.ddh{font:700 11px/1 Barlow,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#f2b705;padding:10px 10px 4px}' +
-      p + '.ddh:not(:first-child){border-top:1px solid #2a3c66;margin-top:4px;padding-top:12px}';
+      p + '.ddm[hidden]{display:none!important}' +
+      // sub drop-downs: a full-width row that unfolds its links right under it (same tap or click everywhere)
+      p + '.dds{border-top:1px solid #2a3c66}' + p + '.high+.dds{margin-top:6px}' +
+      p + '.ddh{box-sizing:border-box;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin:0;padding:8px 10px;border:0;border-radius:8px;background:none;color:#f2b705;font:700 15px/1.2 Barlow,system-ui,sans-serif;text-align:left;cursor:pointer}' +
+      p + '.ddh:hover,' + p + '.ddh[aria-expanded=true]{background:#15264a}' + p + '.ddh:focus-visible{outline:3px solid #f2b705;outline-offset:-3px}' +
+      p + '.ddh .car{transition:transform .15s}' + p + '.ddh[aria-expanded=true] .car{transform:rotate(180deg)}' +
+      p + '.ddl{padding:2px 0 8px 8px}' + p + '.ddl[hidden]{display:none!important}' +
+      p + '.ddl a{align-items:center;min-height:40px;box-sizing:border-box;font-size:15px}' + p + '.ddl .ic{font-size:16px}' +
+      p + '.ddm .dda{justify-content:center;border-top:1px solid #2a3c66;border-radius:0 0 8px 8px;padding:12px 10px;color:#aab5cd}';
   }
 
   var all = [], spots = [];
-  // 🌐 Featured listings Slip put in the menu (📌 on the featured admin page): they go at the top of the
-  // "Outside SBTC" / "Other leagues" part, with their logo. Read from the bot once per 5 minutes per tab.
+  // 🌐 Featured listings Slip put in the menu (📌 on the featured admin page): they go in the
+  // "More tournaments" / "More leagues" sub drop-down, with their logo. Read from the bot once per 5 minutes per tab.
   var BOT = 'https://smallball-bot.bamafan425.workers.dev', FEAT_SPOT = { tournament: ['play/', 'Tournaments'], league: ['play/', 'Leagues'] }, feat = null;
   function getFeat(cb) {
     if (feat) return cb(feat);
@@ -173,10 +178,10 @@
   function addFeat(d) {
     spots.forEach(function (sp) {
       if (sp.done) return; sp.done = true;
-      var ls = (d[sp.kind] || []).filter(function (l) { return l.nav && !/^https?:\/\/scl\.smallball\.fans(\/|$)/.test(l.link || ''); }).slice(0, 5), doc = sp.doc, before = sp.head.nextSibling;
+      var ls = (d[sp.kind] || []).filter(function (l) { return l.nav && !/^https?:\/\/scl\.smallball\.fans(\/|$)/.test(l.link || ''); }).slice(0, 5), doc = sp.doc, before = sp.box.firstChild;
       // SCL has its own line above (scl/), so its featured listing doesn't show twice in the menu.
       // Slip (Dec 18): featured leagues sit beside ours, just above "More leagues around SmallBall"
-      for (var n = sp.head.nextSibling; n && n.className !== 'ddh'; n = n.nextSibling) if (n.href && n.href.indexOf('featured/?k=' + sp.kind) >= 0) { before = n; break; }
+      for (var n = sp.box.firstChild; n; n = n.nextSibling) if (n.href && n.href.indexOf('featured/?k=' + sp.kind) >= 0) { before = n; break; }
       ls.forEach(function (l) {
         var x = doc.createElement('a'); x.href = sp.root + 'featured/?k=' + l.kind + '#l-' + l.id;
         var i = doc.createElement('span'); i.className = 'ic'; i.setAttribute('aria-hidden', 'true');
@@ -184,7 +189,7 @@
         if (l.pic && /^https:/.test(l.pic)) { var im = doc.createElement('img'); im.src = l.pic; im.alt = ''; im.referrerPolicy = 'no-referrer'; im.loading = 'lazy'; im.onerror = mono; i.appendChild(im); } else mono();
         var t = doc.createElement('span'); t.className = 'tx'; t.appendChild(doc.createTextNode(l.name));
         var s = doc.createElement('small'); s.textContent = [l.when, l.stars].filter(Boolean).join(' · ') || (l.org ? 'Run by ' + l.org : ''); t.appendChild(s);
-        x.appendChild(i); x.appendChild(t); sp.head.parentNode.insertBefore(x, before);
+        x.appendChild(i); x.appendChild(t); sp.box.insertBefore(x, before);
       });
     });
   }
@@ -231,49 +236,55 @@
       if (ic) { var ie = doc.createElement('span'); ie.setAttribute('aria-hidden', 'true'); if (ic === 'dot') ie.className = 'ldot'; else { ie.className = 'tic'; ie.textContent = ic; } b.insertBefore(ie, b.firstChild); }
       var car = doc.createElement('span'); car.className = 'car'; car.setAttribute('aria-hidden', 'true'); car.textContent = '▾'; b.appendChild(car);
       var m = doc.createElement('div'); m.className = 'ddm'; m.hidden = true; m.setAttribute('role', 'group'); m.setAttribute('aria-label', M.label);
-      var hit = false;
-      if (M.cols) m.className += ' cols';
-      var ncol = 0, col = null;
-      M.groups.forEach(function (g) {
-        var vis = g[1].filter(function (it) { return it[4] !== 'hub'; }); if (!vis.length) return;
-        var box = m; if (M.cols) { if (!g[2] || !col) { col = doc.createElement('div'); col.className = 'ddc'; m.appendChild(col); ncol++; } box = col; }
-        if (g[0]) {
-          var h = doc.createElement('div'); h.className = 'ddh'; h.textContent = g[0]; box.appendChild(h);
-          Object.keys(FEAT_SPOT).forEach(function (k) { if (FEAT_SPOT[k][0] === key && FEAT_SPOT[k][1] === g[0]) spots.push({ kind: k, m: m, head: h, doc: doc, root: root }); });
-        }
-        vis.forEach(function (it) {
-          var x = doc.createElement('a'), ext = /^https?:/.test(it[3]);
-          x.href = ext ? it[3] : root + it[3]; if (ext) { x.target = '_blank'; x.rel = 'noopener'; }
-          if (!ext && x.href.replace(/#.*$/, '') === here && (it[3].indexOf('#') < 0 || location.hash === it[3].slice(it[3].indexOf('#')))) { x.setAttribute('aria-current', 'page'); hit = true; }
-          var i = doc.createElement('span'); i.className = 'ic'; i.setAttribute('aria-hidden', 'true'); i.textContent = it[0];
-          var t = doc.createElement('span'); t.className = 'tx'; t.appendChild(doc.createTextNode(it[1]));
-          var s = doc.createElement('small'); s.textContent = it[2]; t.appendChild(s);
-          x.appendChild(i); x.appendChild(t); box.appendChild(x);
-        });
+      var hit = false, high = M.high || [], up = high.map(function (h) { return h[0]; }), secs = [];
+      // one link; note = show its small line too (highlights), else the note is only a hover title
+      var line = function (it, title, note) {
+        var x = doc.createElement('a'), ext = /^https?:/.test(it[3]);
+        x.href = ext ? it[3] : root + it[3]; if (ext) { x.target = '_blank'; x.rel = 'noopener'; }
+        if (!ext && x.href.replace(/#.*$/, '') === here && (it[3].indexOf('#') < 0 || location.hash === it[3].slice(it[3].indexOf('#')))) { x.setAttribute('aria-current', 'page'); hit = true; }
+        var i = doc.createElement('span'); i.className = 'ic'; i.setAttribute('aria-hidden', 'true'); i.textContent = it[0];
+        var t = doc.createElement('span'); t.className = 'tx'; t.appendChild(doc.createTextNode(title || it[1]));
+        if (note) { var s = doc.createElement('small'); s.textContent = it[2]; t.appendChild(s); } else x.title = it[2];
+        x.appendChild(i); x.appendChild(t); return x;
+      };
+      var top = doc.createElement('div'); top.className = 'high'; m.appendChild(top);
+      high.forEach(function (h) {
+        var it = null; M.groups.forEach(function (g) { g[1].forEach(function (x) { if (!it && x[3] === h[0]) it = x; }); });
+        if (it) top.appendChild(line(it, h[1], true));
       });
-      if (M.cols) m.style.gridTemplateColumns = 'repeat(' + ncol + ',minmax(220px,1fr))';
-      if (M.foot) {
-        var ft = doc.createElement('div'); ft.className = 'ddf';
-        M.foot.forEach(function (f, fi) {
-          if (fi) { var sp = doc.createElement('span'); sp.className = 'sep'; sp.textContent = '·'; ft.appendChild(sp); }
-          var w = doc.createElement('span'); w.appendChild(doc.createTextNode(f[0] + ' '));
-          f[1].forEach(function (l, li) { if (li) w.appendChild(doc.createTextNode(' · ')); var la = doc.createElement('a'); la.href = root + l[1]; la.textContent = l[0]; w.appendChild(la); });
-          ft.appendChild(w);
+      M.groups.forEach(function (g) {
+        var vis = g[1].filter(function (it) { return it[4] !== 'hub' && up.indexOf(it[3]) < 0; }); if (!vis.length) return;
+        var sec = doc.createElement('div'), h = doc.createElement('button'), box = doc.createElement('div'), c = doc.createElement('span');
+        sec.className = 'dds'; box.className = 'ddl'; box.hidden = true;
+        h.type = 'button'; h.className = 'ddh'; h.textContent = (M.subs && M.subs[g[0]]) || g[0]; h.setAttribute('aria-expanded', 'false');
+        c.className = 'car'; c.setAttribute('aria-hidden', 'true'); c.textContent = '▾'; h.appendChild(c);
+        vis.forEach(function (it) { box.appendChild(line(it)); });
+        Object.keys(FEAT_SPOT).forEach(function (k) { if (FEAT_SPOT[k][0] === key && FEAT_SPOT[k][1] === g[0]) spots.push({ kind: k, box: box, doc: doc, root: root }); });
+        var fold = function (on) { box.hidden = !on; h.setAttribute('aria-expanded', on ? 'true' : 'false'); };
+        fold.home = !!box.querySelector('[aria-current]');   // the page you are on is in here: starts open
+        secs.push(fold);
+        h.addEventListener('click', function () {
+          var on = box.hidden; secs.forEach(function (f) { f(f === fold && on); });
+          // keep the opened part in sight when the menu itself scrolls (never the page)
+          if (on) { var mr = m.getBoundingClientRect(), sr = sec.getBoundingClientRect(); if (sr.bottom > mr.bottom) m.scrollTop += Math.min(sr.bottom - mr.bottom + 6, sr.top - mr.top - 6); }
         });
-        m.appendChild(ft);
-      }
+        sec.appendChild(h); sec.appendChild(box); m.appendChild(sec);
+      });
+      if (M.all) { var ev = doc.createElement('a'); ev.className = 'dda'; ev.href = root + key; ev.textContent = M.all + ' ›'; m.appendChild(ev); }
       if (hit && !b.getAttribute('aria-current')) { b.setAttribute('aria-current', 'page'); b.classList.add('on'); }
       dd.appendChild(b); dd.appendChild(m); a.parentNode.replaceChild(dd, a);
       function show(on) {
         if (on) { closeAll(show); openedAt = Date.now(); }
         m.hidden = !on; b.setAttribute('aria-expanded', on ? 'true' : 'false'); dd.classList.toggle('open', on);
         if (on) {
+          secs.forEach(function (f) { f(f.home); }); m.scrollTop = 0;
           m.style.left = '0'; m.style.right = 'auto';
           var r = m.getBoundingClientRect(), w = window.innerWidth;
           if (r.right > w - 8) { m.style.left = 'auto'; m.style.right = '0'; r = m.getBoundingClientRect(); }
           if (r.left < 8) { var d = dd.getBoundingClientRect(); m.style.right = 'auto'; m.style.left = (8 - d.left) + 'px'; }
+          m.style.maxHeight = Math.max(240, window.innerHeight - m.getBoundingClientRect().top - 12) + 'px';   // never past the bottom of the screen
           phonePlace(m, nav);
-        } else if (m.style.position === 'fixed') { m.style.position = m.style.top = m.style.maxHeight = ''; }
+        } else if (m.style.position === 'fixed') { m.style.position = m.style.top = m.style.maxHeight = m.style.width = m.style.maxWidth = ''; }
       }
       show.dd = dd; show.btn = b; show.isOpen = function () { return !m.hidden; };
       all.push(show);
@@ -293,7 +304,7 @@
   function phonePlace(m, nav) {
     if (!isPhone()) return;
     var r = nav.getBoundingClientRect(), top = Math.round(r.bottom + 6);
-    m.style.position = 'fixed'; m.style.left = '10px'; m.style.right = '10px'; m.style.top = top + 'px';
+    m.style.position = 'fixed'; m.style.left = '10px'; m.style.right = '10px'; m.style.top = top + 'px'; m.style.width = 'auto'; m.style.maxWidth = 'none';
     m.style.maxHeight = Math.max(200, window.innerHeight - top - 10) + 'px';
   }
   function swipeCss() {

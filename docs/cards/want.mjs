@@ -59,7 +59,6 @@ export function ways(m, now, sets) {
       wk(["GO", "CL"].includes(k) ? "Its Legends card can be this one, with some luck." : "It has one SBSN Booth, Lore or Classic Game card inside, one you don't have yet first."); dy("One of its 6 cards is a special card, and it can be this one.");
       if (xmas) add("🏆 Legends pack", `It has one ${{ LR: "Lore", SB: "SBSN Booth", GO: "Great Owner", CL: "Classic Legend", CG: "Classic Game" }[k]} card inside. Everybody gets one pack.`, rip, "Go to my packs");
       if (k === "CG" && /Hill|Farm/.test(tags)) add("⛰ Hill pack", "It carries one Hill or Farm classic. You get a pack when your club is on the Hill or the Farm.", rip, "Go to my packs");
-      if (xmas && (k === "SB" || (c.rare || m.rare) === "gold")) add("🎁 Free cards", "It can turn up in the free cards on the Rip Dashboard. First to claim it gets it.", "https://smallball.club/rips/#free", "See the free cards");
       if ((k === "LR" || k === "SB") && (c.rare || m.rare || "base") === "base") fbk("Some have one plain Legends, SBSN Booth or Lore card inside. " + day);
       return { L };
     }

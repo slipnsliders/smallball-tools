@@ -5,37 +5,39 @@
 <meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped */</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%83%8F%3C/text%3E%3C/svg%3E">
 <title>🃏 Rip Dashboard · SmallBall.club</title>
-<meta name="description" content="Every SmallBall owner's latest card packs, live, plus free cards to claim, the biggest pulls, trades and the cards feed.">
-<meta property="og:title" content="🃏 Rip Dashboard"><meta property="og:description" content="Everyone's latest SmallBall card rips, live: big pulls, free cards to claim and trades.">
+<meta name="description" content="Every SmallBall owner's latest card packs, live, plus the biggest pulls, trades and the cards feed.">
+<meta property="og:title" content="🃏 Rip Dashboard"><meta property="og:description" content="Everyone's latest SmallBall card rips, live: big pulls, trades and the cards feed.">
 <meta property="og:image" content="https://smallball.club/cards/teaser-poster.jpg">
 <!-- 🃏 Benton, Dec 24: 'Need a "Rip Dashboard" that shows everyone's latest rips, chase cards, etc. Kinda like SBSN view but on a website'.
      It has no data of its own: packs, big pulls and totals = the relay's /rips, trades = /trade, both read through
      ../cards/party/feed.mjs like the SBSN board. A pack is only there once its owner has flipped every card, and owners who turned
      "show my pulls" off never are. The cards feed ("a quick chat that people post and show off their favorite pull so far", then "the
      main cards feed/trade forum") is ../cards/talk.mjs, the same posts as Trade talk on the trade page.
-     The free cards are claimed right here (Benton: "Dashboard is basically taking over the free grabs site"): ../cards/party/grab.mjs.
+     After the Christmas Rip Party (Benton, Dec 27: "Clean up the rip dashboard") the free grabs, the stream box, the ticket tree and the
+     Santa counts came off; they're in this folder's history.
      Packs are ripped here too (Benton: 'The "rip" my cards should be done in the rip dashboard now'): rip.mjs opens the Rip page
      (../cards/open/, the only copy of the pack opening) in a panel. ?rip opens it straight away and hands it the rest of the address.
-     ?free = opened from smallball.club/grab, the address on the stream: the free cards come first. ?demo, ?demo=new = made-up. Test: node tools/rip-dashboard-test.mjs -->
+     ?free = opened from smallball.club/grab, the party's old address: one box says the free grabs are over. ?demo = made-up. Test: node tools/rip-dashboard-test.mjs -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Archivo:wdth,wght@75..125,400..900&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;700;800&display=swap">
 <link rel="stylesheet" href="../cards/card-view.css?v=11">
 <link rel="stylesheet" href="../cards/talk.css?v=1">
-<link rel="stylesheet" href="rips.css?v=10">
+<link rel="stylesheet" href="rips.css?v=11">
 <link rel="stylesheet" href="../assets/one-style.css?v=1">
 <script>window.__sbcLive = window.__sbcDt = 1; window.SmallMice = {}; if (parent !== window && /[?&]kit\b/.test(location.search)) document.documentElement.classList.add("rd-kit");/* ?kit = inside the Club Kit's Community Channel: kit.mjs. no pop-ups here: they would sit on the sign-in box */</script>
-<script src="../assets/sitebar.js?v=20261226b" defer></script>
+<script src="../assets/sitebar.js?v=20261228h" defer></script>
 </head>
 <body>
 <main class="rd">
   <header class="rd-top">
     <div><h1>Rip Dashboard</h1><p class="rd-sub"><span id="live" class="rd-live" hidden>LIVE</span> <span id="state">Loading the latest packs…</span></p><p class="rd-jump"><a href="#talk">💬 Post your favorite pull</a></p>
-      <p class="rd-go"><a class="rd-btn one-main" href="../cards/open/#mine">🎁 Rip my packs</a><a class="rd-btn one-alt" href="../cards/open/#book">📒 My binder</a><a class="rd-btn one-alt rd-todo" id="todo" href="../cards/open/#waiting" hidden>⏳ Waiting on you</a></p></div>
+      <p class="rd-go"><a class="rd-btn one-main" href="../cards/open/#mine">🎁 Rip my packs</a><a class="rd-btn one-alt" href="../cards/open/#daily">🃏 Today's free pack</a><a class="rd-btn one-alt" href="../cards/open/#book">📒 My binder</a><a class="rd-btn one-alt rd-todo" id="todo" href="../cards/open/#waiting" hidden>⏳ Waiting on you</a></p></div>
     <dl id="tot" class="rd-tot"></dl>
   </header>
   <div class="rd-cols">
     <div class="rd-main">
       <section id="rip" class="rd-rip" aria-label="Rip your packs" hidden></section>
+      <section id="after" class="rd-after" hidden></section>
       <section id="hero" class="rd-hero" aria-live="polite"></section>
       <section id="talk"><h2>💬 Cards feed</h2><p class="rd-hint">Show off your favorite pull so far, say who you're looking for, or put a card up for trade.</p><div id="posts"></div></section>
       <div id="sbk-ask"></div>
@@ -45,9 +47,6 @@
       </section>
     </div>
     <aside class="rd-side">
-      <div id="free"></div>
-      <div id="sbx-tree"></div>
-      <section id="tv"></section>
       <section id="big"></section>
       <section id="out"></section>
       <section id="show"></section>
@@ -60,9 +59,8 @@
 <dialog id="dlg" class="rd-dlg"></dialog>
 <script type="module" src="kit.mjs?v=1"></script>
 <script type="module" src="rip.mjs?v=3"></script>
-<script type="module" src="rips.mjs?v=19"></script>
-<script src="../cards/bar.js?v=3" data-at="rips" defer></script>
-<script src="../cards/tree.js?v=1" defer></script>
+<script type="module" src="rips.mjs?v=20"></script>
+<script src="../cards/bar.js?v=5" data-at="rips" defer></script>
 <script src="../cards/seen.js?v=1" data-p="rips" defer></script>
 <script src="../cards/ask.js?v=4" defer></script>
 </body>
