@@ -25,6 +25,7 @@ button,select,input{font:700 16px Barlow,sans-serif}
 .club label{display:block;font-weight:700}.club p{margin:2px 0 10px}
 .club input{width:100%;min-height:46px;margin-top:4px;border:2px solid #f4ebd980;border-radius:8px;background:var(--deep);color:#fff;padding:4px 12px;font-weight:600}.club input::placeholder{color:#d5d9c9;opacity:1}
 .found{list-style:none;margin:4px 0 0;padding:0}.found button{display:flex;justify-content:space-between;gap:10px;width:100%;min-height:44px;align-items:center;text-align:left;background:var(--deep);color:#fff;border:0;border-bottom:1px solid #f4ebd940;padding:4px 12px;cursor:pointer}
+.found small{display:block;font-size:14px;font-weight:600;color:#d5d9c9}
 .nine{list-style:none;margin:12px 0 0;padding:0;columns:2;column-gap:18px;font-size:16px}.nine li{break-inside:avoid;padding:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nine b{display:inline-block;width:30px;color:var(--gold)}
 #how{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
 .pick{min-height:44px;border:2px solid #f4ebd980;border-radius:8px;background:var(--deep);color:#fff;padding:4px 10px;cursor:pointer}.pick[aria-pressed=true]{background:var(--gold);border-color:#fff;color:#1b1400}
@@ -67,12 +68,12 @@ main :focus-visible{outline:3px solid #fff;outline-offset:2px}
 <main>
 <div id="intro"><h1>Coaches mode</h1><p class="lead">It’s the ninth inning and you make the calls. Pick your club, pick who you face, see the odds, and roll the dice. This is an idea we’re trying out.</p></div>
 <div id="setup"><div id="clubs">
-<section class="box club"><h2 id="n0">Loading the clubs…</h2><p id="s0"></p><label for="q0">Find your club</label><input id="q0" type="search" autocomplete="off" placeholder="Type a club name"><ul class="found" id="f0"></ul><ol class="nine" id="l0"></ol></section>
-<section class="box club"><h2 id="n1">&nbsp;</h2><p id="s1"></p><label for="q1">Face somebody else</label><input id="q1" type="search" autocomplete="off" placeholder="Type a club name"><ul class="found" id="f1"></ul><ol class="nine" id="l1"></ol><button class="alt" id="even" style="margin-top:12px">Find another even club</button></section>
+<section class="box club"><h2 id="n0">Loading the clubs…</h2><p id="s0"></p><label for="q0">Find your club</label><input id="q0" type="search" autocomplete="off" placeholder="Club name or ID number"><ul class="found" id="f0"></ul><ol class="nine" id="l0"></ol></section>
+<section class="box club"><h2 id="n1">&nbsp;</h2><p id="s1"></p><label for="q1">Face somebody else</label><input id="q1" type="search" autocomplete="off" placeholder="Club name or ID number"><ul class="found" id="f1"></ul><ol class="nine" id="l1"></ol><button class="alt" id="even" style="margin-top:12px">Find another even club</button></section>
 </div><div id="how"></div><button class="go" id="start" disabled>Play ball</button></div>
 <div id="play" hidden><section id="park" aria-label="The field"><div id="sb"></div><div id="field"><canvas id="cv" role="img" aria-label="The ballpark"></canvas><div id="call" role="status"></div></div></section>
 <section id="board" class="box"><div id="top"></div><div id="ty"></div><div id="mound"></div><div id="strip"></div><div id="info"></div><div class="low"><img id="coach" src="img/nico-point.webp" alt=""><div id="acts"></div></div></section></div>
 <p class="fine">Men’s numbers, 1 to 10, come from their public box scores, and each lineup is from that club’s latest game. They aren’t SmallBall’s skills, the odds are our own, and nothing here touches your real club.</p>
 </main>
-<script type="module" src="app.mjs?v=2"></script>
+<script type="module" src="app.mjs?v=3"></script>
 </body></html>
