@@ -56,15 +56,22 @@ await Promise.all([
 ]);
 
 // --- the page, with the real list
-const TYPE = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
+const art = (u) => { const f = process.env.ART && path.join(process.env.ART, path.basename(u)); return f && fs.existsSync(f) ? fs.readFileSync(f) : GREEN; }; // ART=folder: real skin pictures for the screenshots
+const TYPE = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".webp": "image/webp" };
 for (const [n, w] of [["computer", 1280], ["phone", 390]]) {
   const p = await (await br.newContext({ viewport: { width: w, height: 900 } })).newPage(), errs = []; p.on("pageerror", (e) => errs.push(e.message));
-  await p.route("**/*", (r) => { const u = new URL(r.request().url()); if (/\/skins\/c.*\.jpg/.test(u.pathname)) return r.fulfill({ body: GREEN, contentType: "image/jpeg" }); if (u.host !== "site.test") return r.abort(); let f = path.join("docs", decodeURIComponent(u.pathname)); if (f.endsWith("/")) f += "index.html"; return fs.existsSync(f) ? r.fulfill({ body: fs.readFileSync(f), contentType: TYPE[path.extname(f)] || "text/plain" }) : r.fulfill({ status: 404 }); });
+  await p.route("**/*", (r) => { const u = new URL(r.request().url()); if (/\/skins\/c.*\.jpg/.test(u.pathname)) return r.fulfill({ body: art(u.pathname), contentType: "image/jpeg" }); if (u.host !== "site.test") return r.abort(); let f = path.join("docs", decodeURIComponent(u.pathname)); if (f.endsWith("/")) f += "index.html"; return fs.existsSync(f) ? r.fulfill({ body: fs.readFileSync(f), contentType: TYPE[path.extname(f)] || "text/plain" }) : r.fulfill({ status: 404 }); });
   await p.goto("http://site.test/scl/parks/"); await p.waitForSelector(".box");
-  const J = JSON.parse(fs.readFileSync("docs/scl/parks.json", "utf8")), need = J.schools.filter((s) => s.club && !J.skins.some((k) => k.sid === s.sid)).length;
+  const J = JSON.parse(fs.readFileSync("docs/scl/parks.json", "utf8")), fits = (s) => J.skins.some((k) => k.sid === s.sid && k.park === s.park), need = J.schools.filter((s) => s.club && !fits(s)).length, move = J.schools.filter((s) => s.club && !fits(s) && J.skins.some((k) => k.sid === s.sid)).length;
   ok(await p.$$eval("#list .box", (b) => b.length) === need, n + ": one card for every school that needs a park"); ok((await p.$eval("#list a[href*=prompt]", (a) => a.getAttribute("href"))).includes("?park="), n + ": Prompt Maker opens on the right park");
   if (pics) await p.screenshot({ path: path.join(pics, "parks-" + n + ".png"), fullPage: n === "computer" });
-  await p.click('[data-v="move"]'); if (pics) await p.screenshot({ path: path.join(pics, "parks-" + n + "-move.png") });
+ok(await p.$$eval('#list [data-s="move"]', (b) => b.length) === move, n + ": painted for the wrong park shows as still to paint");
+  await p.click('#parks [data-p="12"]'); ok(await p.$$eval("#list .park", (b) => b.length) === 1 && /park=12/.test(p.url()), n + ": picking a park shows that park, and the address keeps it"); if (pics) await p.screenshot({ path: path.join(pics, "parks-" + n + "-ocean.png") });
+  await p.reload(); await p.waitForSelector(".box"); ok(await p.$$eval("#list .park", (b) => b.length) === 1, n + ": the shared address opens the same park");
+  await p.fill("#q", "neyland"); ok(await p.$$eval("#list .box", (b) => b.length) === 0, n + ": no match says so"); await p.fill("#q", "lindsey"); ok(await p.$$eval("#list h3", (b) => b.map((x) => x.textContent).join()) === "Tennessee", n + ": search finds a ballpark in any list");
+  await p.fill("#q", ""); await p.click('[data-v="open"]'); ok(await p.$$eval("#list .box", (b) => b.length) === J.schools.filter((s) => !s.club).length, n + ": unclaimed schools"); if (pics) await p.screenshot({ path: path.join(pics, "parks-" + n + "-open.png") });
+  await p.click('[data-v="all"]'); ok(await p.$$eval("#list .box", (b) => b.length) === J.schools.length, n + ": all of them"); await p.click('#thumbs [data-i="1"]'); ok(await p.$eval('#thumbs [data-i="1"]', (b) => b.getAttribute("aria-pressed")) === "true", n + ": flipping through painted parks");
+  await p.click('[data-v="todo"]');
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth) && !errs.length, n + ": fits the screen, no errors", errs);
 }
 await br.close(); console.log(bad ? bad + " FAILED" : "all good"); process.exit(bad ? 1 : 0);
