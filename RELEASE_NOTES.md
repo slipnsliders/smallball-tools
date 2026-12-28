@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.429.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.429.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.429.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.429.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.430.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.430.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.430.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.430.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.67 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 27, 2026 (Club Kit 1.430.0: the 2005 pages, freshened up)
+- ✨ **The 2005 team page and lists, freshened up** (Club Kit 1.430.0, computers): the same layout, art and colors, with softer corners, bigger text, cleaner tables and round buttons, day and night.
 - 🍲 **Sunday Simmer sign-ups** (website and Discord bot, smallball.club/simcup/): the first Sim Cup, a tournament where nobody has to press Play. Eight clubs, simulated on SmallBall's own engine and shown on SBSN. The page explains how it works, shows who's in and the waiting list, and lets you back out until sign-ups close. A Stadium ticket for the champion, a Quick Train ticket for 2nd, 3rd and 4th. Date to come.
 
 ## December 27, 2026 (Club Kit 1.429.0: roster order on every team page)
