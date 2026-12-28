@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.445.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.445.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.445.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.445.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.446.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.446.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.446.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.446.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.68 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 28, 2026 (Club Kit 1.446.0: Multiview is put away)
+- 📺 **Multiview is put away** (Club Kit 1.446.0, computers): it is gone from the 🧰 Club Kit menu, the game page, SmallCast and the smallball.club menus. ⚙️ All settings → 📺 Game player → **Multiview** brings it back.
 
 ## December 28, 2026 (Club Kit 1.445.0: the Weekend Sim Cup)
 - 🏆 **Tournaments are back. They just look different** (Club Kit 1.445.0): the kit tells you once, in a big window, about the Weekend Sim Cup: free, any club, no time commitment. Sign up at [smallball.club/simcup](https://smallball.club/simcup/) by Friday, January 1, 6 PM ET. It stays away in Grumpy Mode and stops when sign-ups close.
