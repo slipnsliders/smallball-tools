@@ -430,14 +430,14 @@ async function entriesRoute(req, env) {
 //   POST { do: 'me', email, k }                 your clubs, and which ones are in
 //   POST { do: 'join', email, k, club, dc }     one club at a time, as many as you like; the first `cap` play, the rest wait
 //   POST { do: 'out', email, k, club }          take it out again
-//   POST { key, do: 'all' | 'set' | 'drop' }    admin key: everything; { at, close, open, cap, n }; { club }
+//   POST { key, do: 'all' | 'set' | 'drop' }    admin key: everything; { at, close, open, cap, nights, n }; { club }
 //   POST { key, do: 'result', n, places }       the first four clubs, once the champion has aired (again = a correction). The Hill pays bets from it.
 //   POST { key, do: 'cancel', off }             the night is off: every bet goes back (off: false takes it back)
 //   GET  /simcup/draw                           the random number every game is made from; null until a minute after bets close
 // Bets (Club Bucks, HoldTheHill.gs sim* block) close at `at`. From then on the date, the field and the size are frozen: `n` + 1 starts the next cup.
 // KV: one key per club (simcup:e:<club>), so two sign-ups at once can't erase each other; simcup:cfg = the settings.
 const SIMCUP = 'simcup:e:';
-const SIMCUP_NIGHT = { at: Date.UTC(2027, 0, 4, 1), close: Date.UTC(2027, 0, 3, 1) };   // Benton's pick: Sunday, Jan 3, 8 PM ET; lineups lock Saturday, 8 PM ET (the organizer page can change both)
+const SIMCUP_NIGHT = { at: Date.UTC(2027, 0, 2, 1), close: Date.UTC(2027, 0, 1, 23), nights: 3 };   // Benton's pick: Friday, Jan 1 to Sunday, Jan 3, 8 PM ET; lineups lock Friday, 6 PM ET (the organizer page can change it). `at` = the first night
 async function simCupClub(id) {   // the club's name off its newest public game (null = no games, '' = SmallBall didn't answer)
   try {
     const r = await fetch('https://play.smallball.com/games/all?club=' + id, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(9000), cf: { cacheTtl: 300 } }); if (!r.ok) return '';
@@ -457,7 +457,7 @@ async function drandAt(ms) {   // the first round published at or after this mom
   } catch (e) { }
   return null;
 }
-const simCupCfg = async (kv) => Object.assign({ ...SIMCUP_NIGHT, open: true, cap: 32, n: 1, off: false }, JSON.parse((await kv.get('simcup:cfg')) || '{}'));
+const simCupCfg = async (kv) => Object.assign({ ...SIMCUP_NIGHT, open: true, cap: 64, n: 1, off: false }, JSON.parse((await kv.get('simcup:cfg')) || '{}'));
 async function simCupDraw(url, req, env) {
   const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...LOGO_CORS, 'content-type': 'application/json', 'cache-control': 'no-store' } });
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
@@ -481,7 +481,7 @@ async function simCupRoute(req, env) {
     const L = []; let cursor; do { const p = await kv.list({ prefix: SIMCUP, cursor }); p.keys.forEach((k) => L.push(Object.assign({ id: k.name.slice(SIMCUP.length) }, k.metadata))); cursor = p.list_complete ? '' : p.cursor; } while (cursor);
     return L;
   };
-  const pub = (L) => ({ ok: true, n: cfg.n, now: Date.now(), off: cfg.off, at: cfg.at, close: cfg.close, open: isOpen(), cap: cfg.cap, in: L.slice().sort((a, b) => a.at - b.at).map((x) => ({ id: x.id, n: x.n, at: x.at })) });
+  const pub = (L) => ({ ok: true, n: cfg.n, now: Date.now(), off: cfg.off, at: cfg.at, nights: cfg.at ? Array.from({ length: cfg.nights }, (_, i) => cfg.at + i * 864e5) : [], close: cfg.close, open: isOpen(), cap: cfg.cap, in: L.slice().sort((a, b) => a.at - b.at).map((x) => ({ id: x.id, n: x.n, at: x.at })) });
   if (req.method === 'GET') return out(Object.assign(pub(await list()), { res: await res() }), 200, { 'cache-control': 'public, max-age=20' });
   if (req.method !== 'POST') return out({ error: 'GET or POST only.' }, 405);
   const o = (await req.json().catch(() => null)) || {}, club = String(o.club || '').replace(/\D/g, '').slice(0, 9);
@@ -494,7 +494,8 @@ async function simCupRoute(req, env) {
       if (moved && started()) return out({ error: 'The show has started and bets are closed, so its date and field can\'t change.' }, 409);
       if (o.at != null && t(o.at) && t(o.at) !== cfg.at && t(o.at) <= Date.now()) return out({ error: 'That start time has already passed.' }, 400);
       if (o.at != null) cfg.at = t(o.at); if (o.close != null) cfg.close = t(o.close); if (o.open != null) cfg.open = o.open === true;
-      if (o.cap != null) cfg.cap = [8, 16, 32].includes(Number(o.cap)) ? Number(o.cap) : cfg.cap;
+      if ([1, 2, 3].includes(Number(o.nights)) && !started()) cfg.nights = Number(o.nights);
+      if (o.cap != null) cfg.cap = [8, 16, 32, 64].includes(Number(o.cap)) ? Number(o.cap) : cfg.cap;
       await kv.put('simcup:cfg', JSON.stringify(cfg));
     } else if (o.do === 'drop') { if (!club) return out({ error: 'Which club?' }, 400); if (started()) return out({ error: 'The show has started and bets are closed, so the field can\'t change.' }, 409); await kv.delete(SIMCUP + club); }
     else if (o.do === 'cancel') { cfg.off = o.off !== false; await kv.put('simcup:cfg', JSON.stringify(cfg)); }

@@ -98,8 +98,8 @@ function load(){fetchFirst(SRC,0,function(d){L=(d&&d.list)||[];render();
   function(){document.getElementById('app').innerHTML='<p class="empty">Couldn\'t load the list. Try again in a minute.</p>'})}
 // 🤖 Sim Cup runs outside Tournament Central, so its date and sign-ups come from the bot; gone the day after the show.
 fetch('https://smallball-bot.bamafan425.workers.dev/simcup').then(function(r){return r.json()}).then(function(s){
-  if(!s||!s.ok||!s.at)return;var el=document.getElementById('simcup'),n=(s.in||[]).length;if(Date.now()>s.at+864e5){el.hidden=true;return}
-  document.getElementById('simcup-t').textContent=when(s.at)+' on SBSN. Every game is simulated, so nobody has to press Play. '+(n?n+' club'+(n===1?'':'s')+' in. ':'')+(s.open?(s.close?'Sign-ups close '+when(s.close)+'.':''):'Sign-ups are closed.');
+  if(!s||!s.ok||!s.at)return;var el=document.getElementById('simcup'),n=(s.in||[]).length;if(Date.now()>s.at+(s.nights||[0]).length*864e5){el.hidden=true;return}
+  document.getElementById('simcup-t').textContent=(s.nights&&s.nights.length>1?s.nights.length+' nights on SBSN from '+when(s.at)+'.':when(s.at)+' on SBSN.')+' Every game is simulated, so nobody has to press Play. '+(n?n+' club'+(n===1?'':'s')+' in. ':'')+(s.open?(s.close?'Sign-ups close '+when(s.close)+'.':''):'Sign-ups are closed.');
   document.getElementById('simcup-b').textContent=s.open?'📝 Sign up':'See who\'s in'}).catch(function(){});
 load();setInterval(function(){if(!document.hidden)load()},120000);
 </script><script src="../assets/tz.js?v=1"></script></body></html>
