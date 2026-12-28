@@ -39,7 +39,7 @@
         ['➕', 'Submit your league', 'Get it listed here', 'featured/submit/?k=league', 'hub']]],
       ['Tournaments', [
         ['🏆', 'SBTC tournaments', 'Sign-ups, brackets, champions', 'tournaments/'],
-        ['🤖', 'Sim Cup', 'LIVE Sim Tournament, Jan 3', 'simcup/'],
+        ['🤖', 'Sim Cup', 'LIVE Sim Tournament, Jan 1 to 3', 'simcup/'],
         ['📝', 'Sign up', 'Enter the next SBTC tournament', 'signup/', 'hub'],
         ['🏈', 'College Football Playoff', 'Dec 18 to Jan 25', 'playoff/'],
         ['🏦', 'Prize Vault', 'Donate a ticket for the winners', 'vault/'],
