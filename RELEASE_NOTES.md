@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.440.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.440.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.440.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.440.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.441.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.441.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.441.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.441.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.67 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 27, 2026 (Club Kit 1.441.0: the Games page in the 2005 look)
+- 🕰️ **The Games page has the 2005 look**, to match Leagues: Welcome to the Games! up top with quick links, where your club stands, four color doors for Play, Good match, ProLeague and Exhibition, and plain boxes and tables, day and night. Every button is still SmallBall's own and works like before, on the old and the New Games page. It shows while 🕰️ 2005 Classic or 🌙 2005 Night is on. Rather have it the other way? Press ↩ Today's layout on the page.
 
 ## December 27, 2026 (Club Kit 1.440.0: Leagues takes over from Season)
 - 🏆 **Leagues takes over from Season, everywhere** (Club Kit 1.440.0): the menu, the settings and SmallBall's own links all say Leagues, and the page opens in the 2005 look on computers, phones and iPads. **✨ Modern look** at the top keeps the same layout with a cleaner style, and the kit remembers your pick.
