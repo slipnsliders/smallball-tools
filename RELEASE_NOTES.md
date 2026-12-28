@@ -9,7 +9,7 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.67 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.85 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.86 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
@@ -24,7 +24,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## December 27, 2026 (Club Kit 1.432.0: how many ProLeague clubs look inactive)
 - 💤 **How many clubs look inactive** (Club Kit 1.432.0): the ProLeague tables now give our best guess for each league. A club counts when its owner hasn't started a game, with any of their clubs, in the last 7 days. It's a count only, and no club is marked.
-- 🤖 **Bet Club Bucks on the Sim Cup** (Hold the Hill 4.85, smallball.club/hill/bets/): every weekend, pick who wins each star bracket or who makes its top 4. Bets close when the first night starts. While clubs can still sign up the odds move, and your bet keeps the price you took. No game has a result until after bets close.
+- 🤖 **Bet Club Bucks on the Sim Cup** (Hold the Hill 4.86, smallball.club/hill/bets/): every weekend, pick who wins each star bracket or who makes its top 4. Bets close when the first night starts, and new odds on the clubs still in go up after Friday's and Saturday's shows, until the next night starts. While clubs can still sign up the odds move, and your bet keeps the price you took. No game has a result until after bets close.
 
 ## December 27, 2026 (Club Kit 1.431.0: .0 clubs get their number)
 - ⭐ **2005 star stacks** (Club Kit 1.431.0): a club that has just crossed into a new star rating could show its stack with no number, because one of SmallBall's lists was behind. It now shows its own number, like 8.0.
