@@ -2,6 +2,7 @@
 // goes back to today's layout and never shows without the 2005 look.
 // --part=modern: the Leagues page everyone has at Season, in its modern look (tools/leagues-modern-part.mjs). With --phone=file.user.js or --ipad=file.user.js: that edition
 // --part=home: Home Plate, everyone's home page (tools/home-plate-part.mjs), also with --phone= or --ipad=
+// --part=look: the one 🎨 Look setting, 2005 or Modern (tools/look-part.mjs)
 // --part=build, looks or users: only the boxes of 🧩 Build my page on the Leagues, or the User Leagues page (tools/build-leagues-part.mjs)
 // usage: node tools/y05-pages-test.mjs --page=a saved copy of SmallBall's main page [--ext=folder] [--shots=folder] [--live=a folder: use SmallBall's own public lists, saved there]
 import { createRequire } from "module";
@@ -51,6 +52,7 @@ const shot = async (n) => { if (!shots) return; const st = await p.addStyleTag({
 const fits = () => p.evaluate(() => { const e = document.querySelector("#sbx-y05p"); return e.scrollWidth <= e.clientWidth + 1; });
 await p.goto("https://play.smallball.com/"); await p.evaluate((look) => { for (const [k, v] of Object.entries({ "sb.theme": "light", "sbx-tour-v1": "1", "sbx-storemove": "1", "sbx-dt-sale": "1", "sbx-tnpromo-at": String(Date.now()), "sbx-popmode": "grumpy", "sbx-start": "sb", "sbx-tp5-seen": "1", "sbx-y05-look": look })) localStorage.setItem(k, v); }, arg("part") === "modern" ? "m" : "05"); await p.reload(); await p.waitForSelector("#sbx-tbar, #who-team", { state: "attached", timeout: 25000 }); await wait(2000);
 if (arg("part") === "home") { await (await import("./home-plate-part.mjs")).default({ p, P, ok, wait, go, fits, shots, path, ed }); ok(!errs.length, "no page errors", errs.slice(0, 5)); await ctx.close(); console.log(fail ? fail + " FAILED" : "all good"); process.exit(fail ? 1 : 0); }
+if (arg("part") === "look") { await (await import("./look-part.mjs")).default({ p, P, ok, wait, go, fits, shots, path, ed }); ok(!errs.length, "no page errors", errs.slice(0, 5)); await ctx.close(); console.log(fail ? fail + " FAILED" : "all good"); process.exit(fail ? 1 : 0); }
 ok(!!(await p.$(P + " .y5-mysb")), "everyone's home page is Home Plate"); await go("#/team/" + (live ? 1016 : 101));
 if (arg("part") === "modern") { await (await import("./leagues-modern-part.mjs")).default({ p, P, ok, wait, go, fits, vis, shot, shots, path, ed }); { const m = await import("./user-leagues-part.mjs"); globalThis.UL = m.data; await go("#/y05/userleagues"); await m.default({ p, P, ok, wait, go, fits, pic: async (n) => { if (shots) await p.screenshot({ path: path.join(shots, (ed ? ed.replace(/ /g, "") : "modern") + "-" + n + ".png"), fullPage: true }); } }); } ok(!errs.length, "no page errors", errs.slice(0, 5)); await ctx.close(); console.log(fail ? fail + " FAILED" : "all good"); process.exit(fail ? 1 : 0); }
 
