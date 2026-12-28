@@ -68,9 +68,9 @@
 #sc .k b{color:#f2b705}#sc .t{font-size:clamp(60px,9.6vw,122px)}#sc .ds-go{background:#f2b705;color:#0e1b33}#sc .ds-go:hover{background:#ffc93a}
 /* 🏆 Weekend Sim Cup slide: the trophy room from simcup/, title on its big screen, cup on its desk. Dates come from the bot. */
 .cp-set{position:absolute;left:50%;top:-52px;width:max(100%,1250px);aspect-ratio:1363/766;transform:translateX(-50%)}#cp.on .cp-set{background:url(simcup/img/room.webp) 0 0/100% 100%}.cp-set img{position:absolute;left:50%;bottom:27%;width:7.4%;height:auto;transform:translateX(-50%);filter:drop-shadow(0 10px 8px rgba(0,0,0,.55))}
-#cp .ds-pic{background:#0b1428}#cp .ds-pic::after{background:linear-gradient(180deg,rgba(3,6,14,0) 70%,#0e1b33)}#cp .k b{color:#f2b705}#cp .t{font-size:clamp(60px,7.6vw,112px)}#cp .ds-go{background:#f2b705;color:#0e1b33}#cp .ds-go:hover{background:#ffc93a}#cp .s a{color:#f2b705}
+#cp .ds-pic{background:#0b1428}#cp .ds-pic::after{background:linear-gradient(180deg,rgba(3,6,14,0) 70%,#0e1b33)}#cp .k b{color:#f2b705}#cp .t{font-size:clamp(60px,7.6vw,112px)}#cp .ds-go{background:#f2b705;color:#0e1b33}#cp .ds-go:hover{background:#ffc93a}#cp .s a{color:#f2b705}.cp-n{display:inline-block;margin:8px 0 0;padding:4px 14px;border-radius:999px;background:rgba(7,16,33,.82);font:800 22px/1.2 'Barlow Condensed',sans-serif;color:#fff}.cp-n[hidden]{display:none}.cp-n b{color:#f2b705}
 @media(min-width:1600px){.cp-set{width:1400px;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}}
-@media(max-width:640px){.cp-set{top:auto;bottom:-90px;width:1150px;-webkit-mask:linear-gradient(180deg,transparent,#000 30%);mask:linear-gradient(180deg,transparent,#000 30%)}.cp-set img{width:8.3%}#cp .t{font-size:min(23vw,96px)}}
+@media(max-width:640px){.cp-n{margin:0;padding:0 14px}#cp{padding-top:20px}.cp-set{top:auto;bottom:-118px;width:1150px;-webkit-mask:linear-gradient(180deg,transparent,#000 30%);mask:linear-gradient(180deg,transparent,#000 30%)}.cp-set img{width:8.3%}#cp .t{font-size:min(23vw,96px)}}
 .ds-pic::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,6,14,.7),rgba(3,6,14,.08) 46%,rgba(3,6,14,.25) 68%,#0e1b33)}
 .ds-ship{position:absolute;left:50%;top:48%;height:38%;width:min(600px,96%);transform:translateX(-50%);overflow:hidden;-webkit-mask:linear-gradient(180deg,#000 88%,transparent);mask:linear-gradient(180deg,#000 88%,transparent)}
 .ds-ship img{position:absolute;left:8%;top:9%;width:84%;transform:rotate(-13deg);transform-origin:50% 75%;filter:brightness(.72) saturate(.85);animation:ds-roll 7s ease-in-out infinite alternate}
@@ -127,7 +127,7 @@
 </div>
 <div class="ds" id="cp" role="group" aria-label="New tournament: Weekend Sim Cup" inert>
 <div class="ds-pic" aria-hidden="true"><div class="cp-set"><img alt="" data-src="simcup/img/cup.webp"></div></div>
-<div><p class="k">SmallBall's* <b>Biggest Tournament</b></p><p class="t" role="heading" aria-level="2">Weekend Sim Cup</p><p class="q" id="cp-q">Sign-ups close Friday, 6 PM ET</p>
+<div><p class="k">SmallBall's* <b>Biggest Tournament</b></p><p class="t" role="heading" aria-level="2">Weekend Sim Cup</p><p class="q" id="cp-q">Sign-ups close Friday, 6 PM ET</p><p class="cp-n" id="cp-n" hidden></p>
 <a class="ds-go" id="cp-go" href="simcup/">Sign up your clubs</a><p class="s">Free for any club. Friday to Sunday, 8 PM ET on SBSN. <a href="simcup/img/promo.mp4" target="_blank" rel="noopener">Watch the promo</a><br>*Not official SmallBall. We just run it.</p></div>
 </div>
 <div class="ds" id="ds" role="group" aria-label="New film: Twelve Minutes" inert>
@@ -308,7 +308,7 @@ SmallBall.Club is fan-made by Slip (slipnsliders) with Lithodora and the SmallBa
       $('cp-go').textContent = open ? 'Sign up your clubs' : 'See the clubs';
     }
     fetch('https://smallball-bot.bamafan425.workers.dev/simcup', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (o) {
-      if (!o || !o.ok) return; cup = o; cupLine(); setInterval(cupLine, 60000);
+      if (!o || !o.ok) return; cup = o; var k = (o.in || []).length; if (k) { $('cp-n').innerHTML = '<b>' + k + '</b> ' + (k === 1 ? 'club' : 'clubs') + (o.next ? ' in this weekend' : ' signed up so far'); $('cp-n').hidden = false; } cupLine(); setInterval(cupLine, 60000);
       if (o.off) { S[1].off = true; b[1].hidden = true; b[1].style.display = 'none'; if (at === 1) show(next()); }
     }).catch(function () { });
     // ⚽ SmallBall Soccer opens at the first moment of 2027, Pacific (same START as soccer/index.html)

@@ -40,6 +40,7 @@ a{color:var(--gold)}
 .wrap{max-width:1120px;margin:0 auto;padding:0 16px 48px}
 .kick sup{font-size:1.1em;line-height:0;color:#fff;vertical-align:-.05em;margin:0 .06em}
 .star{display:flex;gap:12px;align-items:flex-start;margin:18px 0 0;padding:14px 18px;border:2px dashed var(--gold);border-radius:14px;background:#15264a}.star h2{margin:0 0 4px;font-size:22px}.star p{margin:0}.star p+p{margin-top:6px}.star>b{flex:none;width:34px;font:400 44px/1 var(--slab);color:var(--gold);height:30px}
+.tally{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin:22px 0 0;padding:12px 20px;text-decoration:none;color:var(--ink);background:#071021;border:2px solid var(--gold);border-radius:14px}.tally[hidden]{display:none}.tally b{font:400 56px/1 var(--slab);color:var(--gold);font-variant-numeric:tabular-nums}.tally span{font:800 28px/1 var(--cond);text-transform:uppercase;color:#fff}.tally small{display:flex;flex-wrap:wrap;gap:2px 16px;margin-left:auto;font-size:16px;color:var(--ink)}.tally small i{font-style:normal;white-space:nowrap}@media(max-width:800px){.tally small{margin-left:0;flex-basis:100%}}
 /* ---- three nights */
 .nights{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0 0}
 .nt{position:relative;overflow:hidden;border:1px solid var(--edge);border-radius:14px;min-height:190px;display:flex;flex-direction:column;justify-content:flex-end;padding:14px 16px;background:#0e1b33 center/cover}
@@ -115,6 +116,7 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 <div class="cta"><a class="big one-main" id="go" href="#sign">Sign up your clubs</a><p id="f-when">Date coming soon</p></div>
 </div></div></header>
 <main class="wrap">
+<a class="tally" id="tally" href="#field" hidden><b id="ty-n"></b><span id="ty-t"></span><small id="ty-b"></small></a>
 <section class="quick"><h2>How it works</h2><p>A free weekend tournament that plays itself. You enter your clubs, a computer plays the games, and we show it all on SBSN.</p>
 <ol class="steps">
 <li><b>Sign up</b>Enter as many clubs as you like by Friday, 6 PM ET. Each bracket takes 32+ clubs.</li>
@@ -217,7 +219,7 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 </main>
 <script>
 (function () {
-  var BK = [[4, 'Elite'], [3, '8 to 10★'], [2, '5 to 7.9★'], [1, 'Under 5★']], BOT = 'https://smallball-bot.bamafan425.workers.dev', ME = null, S = null, C = [], pend = '', FOLD = {}, PICK = [], ALL = null, HIT = -1, LG = {}, seen = 0;
+  var BK = [[4, 'Elite'], [3, '8 to 10★'], [2, '5 to 7.9★'], [1, 'Under 5★']], BOT = 'https://smallball-bot.bamafan425.workers.dev', ME = null, S = null, C = [], pend = '', BUSY = 0, FOLD = {}, PICK = [], ALL = null, HIT = -1, LG = {}, seen = 0;
   function $(i) { return document.getElementById(i); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function when(ms) {
@@ -287,6 +289,7 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
   // every club of yours that's in belongs on your list, also one that isn't on your SB Alerts list; names as signed up
   function names() { up().in.forEach(function (x) { if ((S.mine || []).indexOf(x.id) < 0) return; var c = C.filter(function (y) { return y.id === x.id; })[0]; if (c) c.n = x.n; else C.push({ id: x.id, n: x.n }); }); }
   function post(path, body, btn, said) {
+    BUSY = Date.now();
     var was = btn && btn.textContent; $('err').textContent = ''; if (btn) { btn.disabled = true; btn.textContent = said || 'One moment…'; }
     return fetch(BOT + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return { error: 'Couldn\'t reach the sign-up desk. Try again in a minute.' }; })
       .then(function (o) { if (btn) { btn.disabled = false; btn.textContent = was; } if (!o || !o.ok) { $('err').textContent = (o && o.error) || 'That didn\'t work. Try again.'; if (o && o.signin) out(); return null; } return o; });
@@ -300,6 +303,8 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
     $('s-cap').textContent = S.cap; [].forEach.call(document.querySelectorAll('.cap'), function (x) { x.textContent = S.cap; }); $('s-close').textContent = S.close ? ' (' + when(S.close) + ')' : ''; $('q-bet').textContent = S.at ? ' (' + when(S.at) + ')' : '';
     (S.nights || []).forEach(function (t, i) { var e = $('n' + (i + 1)); if (e) e.textContent = new Date(t).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'America/New_York' }); });
     var tot = S.in.filter(function (x) { return !x.wait; }).length, k0 = 0; $('w-n').textContent = tot + ' club' + (tot === 1 ? '' : 's') + ' in'; $('w-h').textContent = S.next ? 'This weekend\'s field' : 'Who\'s in';
+    // the big total: everyone signed up, a waiting list too
+    var all = S.in.length; $('tally').hidden = !all || S.off; $('ty-n').textContent = all; $('ty-t').textContent = (all === 1 ? 'club' : 'clubs') + (S.next ? ' this weekend' : ' signed up'); $('ty-b').innerHTML = BK.map(function (b) { var k = S.in.filter(function (x) { return x.bk === b[0]; }).length; return k || !S.next ? '<i>' + b[1] + ' <strong>' + k + '</strong></i>' : ''; }).join(' ');
     $('list').innerHTML = BK.map(function (b) {
       var L = S.in.filter(function (x) { return x.bk === b[0]; }), A = L.filter(function (x) { return !x.wait && !x.pi; }), P = L.filter(function (x) { return x.pi; }), w = L.filter(function (x) { return x.wait; }), n = A.length + P.length, left = S.cap - n, h = A.map(function (x) { return li(x, ++k0); });
       if (!n && S.next) return '';
@@ -377,6 +382,11 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
     post('/simcup', { do: el ? 'elite' : add ? 'join' : 'out', on: el !== '0', email: ME.e, k: ME.k, club: id, dc: $('dc').value }, b, el ? 'Moving…' : add ? 'Putting in…' : 'Taking out…').then(function (o) { if (o) { S = o; draw(); } if (ME) mineView(); });
   };
   setInterval(clock, 1000);
+  // the total and the lists keep up by themselves, once a minute while you look (not right after a change of yours: storage's list lags a little)
+  setInterval(function () {
+    if (!S || document.hidden || Date.now() - BUSY < 90000) return; var t = Date.now();
+    fetch(BOT + '/simcup', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (o) { if (!o.ok || BUSY > t) return; o.mine = S.mine; S = o; draw(); }).catch(function () { });
+  }, 60000);
   var V = $('clip'), PP = $('b-pp'), pp = function () { PP.textContent = V.paused ? '▶' : '❚❚'; PP.setAttribute('aria-label', V.paused ? 'Play the video' : 'Pause the video'); };
   V.onplay = V.onpause = pp; PP.onclick = function () { if (V.paused) V.play(); else V.pause(); }; if (matchMedia('(prefers-reduced-motion:reduce)').matches) { V.autoplay = false; V.pause(); } pp();
   fetch(BOT + '/logos/index.json').then(function (r) { return r.json(); }).then(function (d) { LG = d || {}; if (S) draw(); }).catch(function () { });
