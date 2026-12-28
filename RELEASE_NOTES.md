@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎬 **Plays to watch** (website, live now): [smallball.club/plays](https://smallball.club/plays/) has 56 real plays with wild endings. Each link opens the game right before the big play, no login needed. It is first in the Watch menu.
 - 🏆 Website front page: the Weekend Sim Cup joins the pictures that take turns, with a countdown to the end of sign-ups and a sign-up button.
 - 🏆 **Easier Weekend Sim Cup sign-up** (website, live now; Tournament Central 4.69): find your club by name, add several at once, and all you need is an email. No SB Alerts account.
 - 🎨 **On the drawing board** (website): Team Small vs. Team Ball and other Sim Cup ideas being tested, with a link to send yours.
