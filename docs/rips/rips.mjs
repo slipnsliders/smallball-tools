@@ -2,19 +2,19 @@
 import { esc, cardHtml, smoothIn } from "../cards/card-view.mjs?v=18";
 import { mount } from "../cards/talk.mjs?v=5";
 import { booth, wireSwitch, cheerOn } from "../cards/cheer.mjs?v=2";
-import { openCard as bigCard } from "../cards/card-page.mjs?v=9";
-import { badge } from "../cards/todo.mjs?v=2";
-import { grabBox, CSS as GRAB } from "../cards/party/grab.mjs?v=8";
-import { RELAY, ripFeed, tradeFeed, partyGo, send, best, isBig, ago, packName, cardLine, whyBig, also } from "../cards/party/feed.mjs?v=17";
+import { openCard as bigCard } from "../cards/card-page.mjs?v=10";
+import { badge } from "../cards/todo.mjs?v=3";
+import { RELAY, ripFeed, tradeFeed, send, best, isBig, ago, packName, cardLine, whyBig, also } from "../cards/party/feed.mjs?v=18";
 const DEMO = new URLSearchParams(location.search).has("demo"), $ = (id) => document.getElementById(id);
 const LS = { get: (k) => { try { return localStorage.getItem(k) || ""; } catch (_) { return ""; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} } };
-let R = null, T = null, on = false, skew = 0, okAt = 0, who = "", shown = 10, packs = [], tv = false;
+let R = null, T = null, skew = 0, okAt = 0, who = "", shown = 10, packs = [];
 const now = () => Date.now() + skew, mineRx = new Set(), reg = new Map();
 const num = (n) => (Number(n) || 0).toLocaleString("en-US");
 const since = (t) => { const a = ago(t, now()); return a === "just now" ? a : a + " ago"; };
 const at = (t) => `<span data-at="${t}">${since(t)}</span>`;
-// a career or season pack arrives marked like a Christmas one; its cards say what it really was
-const kind = (p) => { const c = p.cards; return c.some((m) => m.car) ? "Career pack" : c.some((m) => m.ed === "season") ? "Season pack" : packName(p); };
+// most kinds of pack arrive marked like a Christmas one; the edition on its cards says what it really was
+const ED = { season: "Season pack", day: "Daily pack", week: "Weekly pack", play: "Play pack", fb: "Feedback mini pack", hill: "Hill pack", mini: "Tournament mini pack", legends: "Legends pack" };
+const kind = (p) => { const c = p.cards, e = p.src !== "xmas" || c.some((m) => m.ed === "xmas") ? "" : (c.find((m) => ED[m.ed]) || {}).ed; return c.some((m) => m.car) ? "Career pack" : e ? ED[e] : packName(p); };
 
 // ---------- cards ----------
 const keyOf = (m) => [m.mint, m.id, m.at].join("|");
@@ -30,14 +30,14 @@ const rxSig = (p) => JSON.stringify([p.id, p.rx, mineRx.has(p.id + "🔥"), mine
 
 function drawTop() {
   const t = (R && R.tot) || {}, stale = okAt && Date.now() - okAt > 45000;
-  $("live").hidden = !on || stale;
-  $("state").textContent = !R ? "Loading the latest packs…" : stale ? "Lost the connection. Trying again…" : R.off ? "The feed is paused for a moment." : on ? "The Christmas Rip Party is on. New packs show up here by themselves." : "Packs show up here by themselves as owners rip them.";
+  $("live").hidden = !R || !!R.off || stale;
+  $("state").textContent = !R ? "Loading the latest packs…" : stale ? "Lost the connection. Trying again…" : R.off ? "The feed is paused for a moment." : "New packs show up here by themselves as owners rip them.";
   put("tot", !t.packs ? "" : [[t.packs, "packs ripped"], [t.cards, "cards"], [t.people, t.people === 1 ? "collector" : "collectors"], [t.gold, "golds"], [t.holo, "holos"], [t.one, "1 of 1s"]].map(([n, l]) => `<div><dt>${l}</dt><dd>${num(n)}</dd></div>`).join(""));
 }
 let heroId = "";
 function drawHero() {
   const el = $("hero"), p = packs[0];
-  if (!p) { el.className = "rd-hero one"; put("hero", `<h2>${R ? "Waiting for the next pack" : "Loading…"}</h2><p class="rd-hint">It could be yours. Every SmallBall owner gets five free Christmas packs.</p>`); return; }
+  if (!p) { el.className = "rd-hero one"; put("hero", `<h2>${R ? "Waiting for the next pack" : "Loading…"}</h2><p class="rd-hint">It could be yours.</p>`); return; }
   const h = p.cards[0], rest = p.cards.slice(1), big = isBig(h), more = also(rest);
   if (!put("hero", card(h, 0, "rd-lead") + `<div><div class="rd-kick">${big ? "🔥 Big pull" : "Newest rip"} · ${at(p.at)}</div><h2>${esc(p.who)}</h2><div class="rd-pull">${esc(cardLine(h))}</div>
     <p class="rd-hint">${esc(big ? whyBig(h) : [p.src !== "leg" && p.club.n, kind(p)].filter(Boolean).join(" · "))}</p>${more ? `<p class="rd-hint">Also in the pack: ${esc(more)}</p>` : ""}${big ? booth(h, p.id) : ""}${rx(p)}</div>${rest.length ? `<div class="rd-row">${rest.map((m) => card(m, 84)).join("")}</div>` : ""}`, rxSig(p) + cheerOn())) return;
@@ -55,23 +55,17 @@ function drawFeed() {
       <div class="rd-cards">${p.cards.slice(0, k).map((m, i) => card(m, Math.round(z * (i ? (W < 700 ? 68 : 84) : (W < 700 ? 92 : 116))))).join("")}<button type="button" class="rd-more" data-pack="${esc(p.id)}">${p.cards.length > k ? "+" + (p.cards.length - k) + " more" : "See the pack"}</button></div></div>`).join("") + (L.length > shown ? `<button type="button" class="rd-all" data-more>Show ${L.length - shown === 1 ? "1 more pack" : Math.min(10, L.length - shown) + " more packs"}</button>` : ""),
     JSON.stringify([who, shown, k, z, V.map((p) => p.id), L.length]));
 }
-function drawTv() {
-  const src = "https://player.twitch.tv/?channel=smallballsportsnetwork&muted=false&autoplay=true" + [...new Set([location.hostname, "smallball.club", "www.smallball.club"])].map((h) => "&parent=" + encodeURIComponent(h)).join("");
-  put("tv", !on && !DEMO && !tv ? "" : `<h2>📺 Rip Party on SBSN</h2>${tv ? `<div class="rd-tv"><iframe src="${esc(src)}" title="SBSN live on Twitch" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div><button type="button" class="rd-btn one-alt" data-tv="0">Close the stream</button>` : `<button type="button" class="rd-btn one-watch" data-tv="1" style="border-radius:999px">Watch it right here</button>`}`);
-}
 const li = (m, a, b, r) => `<div class="rd-li">${m ? card(m, Math.round(60 * zf())) : ""}<div><b>${a}</b><small>${b}</small></div>${r || ""}</div>`;
 function drawSide() {
-  const t = (R && R.tot) || {}, big = (R && R.big) || [], show = (R && R.show) || [], gift = t.gifts || {};
+  const t = (R && R.tot) || {}, big = (R && R.big) || [], show = (R && R.show) || [];
   put("big", !big.length ? "" : `<h2>🔥 Biggest pulls</h2>` + big.slice(0, 8).map((x) => li(x.card, `${esc(x.who)}: ${esc(cardLine(x.card))}`, `${esc(whyBig(x.card))} · ${at(x.at)}`)).join(""), JSON.stringify(big.map((x) => [x.id, x.who])) + "b");
-  // the same rare cards the SBSN board tells people to chase, with the same counts. Surprise gifts stay a surprise: never list them here
-  const left = (e, n, of, a, b) => `<div class="rd-li"><div><b>${e} ${a}</b><small>${b}</small></div><span class="rd-n">${Math.min(n, of)} of ${of}</span></div>`;
-  put("out", !t.packs ? "" : `<h2>🎯 Found so far</h2><p class="rd-hint">🎟 The Santas and stadium cards are good for real SmallBall tickets. Rip any pack and you're in the Christmas ticket drawing, too.</p>` + left("🌭", t.hawt || 0, 12, "Hawt Dog", "Only 12 will ever exist this season") + left("🎅", t.santa || 0, 10, "Santa Small", "Good for a real Quick Train ticket") + left("🏟", gift.park || 0, 5, "Stadium card", "Good for a real stadium item") + left("🎅", gift.lefty || 0, 3, "Lefty Santa", "A rarer Santa, also good for a ticket"));
+  put("out", !t.packs ? "" : `<h2>🎯 The rarest card</h2><div class="rd-li"><div><b>🌭 Hawt Dog</b><small>Only 12 will ever exist this season, and any pack can hide one.</small></div><span class="rd-n">${Math.min(t.hawt || 0, 12)} of 12</span></div>`);
   put("show", !show.length ? "" : `<h2>🙌 Showing off</h2>` + show.slice(0, 4).map((s) => li(s.card, `${esc(s.who)}: "${esc((R.lines || [])[s.line] || "Look what I pulled!")}"`, `${esc(cardLine(s.card))} · ${at(s.at)}`)).join(""), JSON.stringify(show.map((x) => [x.id, x.at])) + "s");
   const names = (L) => esc(L.map(cardLine).join(", ")) || "nothing";
   const D = T && !T.off ? T.done.slice(0, 4) : [], U = T && !T.off ? T.up.slice().sort((a, b) => b.at - a.at).slice(0, 4) : [];
   put("trades", !D.length && !U.length ? "" : `<h2>🔁 Trades</h2>` + D.map((d) => li(d.get.concat(d.give).sort((a, b) => best(b) - best(a))[0], `${esc(d.a)} and ${esc(d.b)} traded`, `${names(d.give)} for ${names(d.get)} · ${at(d.at)}`)).join("") + U.map((u) => li(u.card, `${esc(u.who)} put ${esc(u.card.n || cardLine(u.card))} up for trade`, `${u.x ? "Wants: " + esc(u.x) + " · " : ""}${at(u.at)}`)).join("") + `<a class="rd-btn one-alt" style="margin-top:8px" href="https://smallball.club/cards/trade/">Trade cards</a>`, JSON.stringify([D.map((d) => d.at), U.map((u) => [u.at, u.who])]) + "t");
 }
-function draw() { drawTop(); drawHero(); drawFeed(); drawTv(); drawSide(); tick(); }
+function draw() { drawTop(); drawHero(); drawFeed(); drawSide(); tick(); }
 function tick() {
   document.querySelectorAll("[data-at]").forEach((e) => { const s = since(+e.dataset.at); if (e.textContent !== s) e.textContent = s; });
 }
@@ -95,10 +89,12 @@ if ($("todo") && !document.documentElement.classList.contains("rd-kit")) badge($
 wireSwitch($("cheerSw"), () => { if (packs.length) drawHero(); });   // 🎙 Brock and Sam on a big pull
 mount($("posts"), { big: (m) => { const k = keyOf(m); reg.set(k, m); openCard(k); } });   // 💬 the cards feed
 
-// 🎁 the free cards: tap one to claim it. Somebody sent here from the stream (smallball.club/grab) gets them first, everything else below
-{ const q = new URLSearchParams(location.search), first = q.has("free") || location.hash === "#free", box = $("free"), s = document.createElement("style"); s.textContent = GRAB; document.head.append(s);
-  if (first) { document.querySelector("main.rd").classList.add("rd-first"); document.querySelector(".rd-main").prepend(box); }
-  grabBox(box, q.get("demo") === "new" ? "new" : DEMO, first || "side"); }
+// smallball.club/grab, the Rip Party's free cards: over since Dec 27. Its links, QR codes and posts still land here, so say so once
+if (new URLSearchParams(location.search).has("free") || location.hash === "#free") {
+  const el = $("after"); el.hidden = false;
+  el.innerHTML = '<h2>The free card grab is over</h2><p class="rd-hint">It ended with the Christmas Rip Party. Cards you claimed are safe in your binder, and any free packs you haven\'t ripped are still yours to open.</p><p class="rd-go"><a class="rd-btn one-main" href="../cards/open/#mine">🎁 Rip my packs</a></p><div id="dog"></div>';
+  import("../cards/party/grab.mjs?v=9").then((g) => { const s = document.createElement("style"); s.textContent = g.CSS; document.head.append(s); g.grabBox($("dog"), false, "dog"); }).catch(() => {});
+}
 
 // ---------- taps ----------
 const vid = () => { let v = LS.get("sbsn-party-v"); if (!/^[a-z0-9]{6,20}$/.test(v)) { v = Array.from({ length: 14 }, () => "abcdefghijklmnopqrstuvwxyz0123456789"[Math.floor(Math.random() * 36)]).join(""); LS.set("sbsn-party-v", v); } return v; };   // same visitor id as the Party tab
@@ -108,7 +104,6 @@ document.querySelector("main.rd").addEventListener("click", (e) => {
   if (d.pack != null) return openPack(d.pack);
   if (d.who != null) { who = d.who; shown = 10; drawFeed(); const n = [...document.querySelectorAll("[data-who]")].find((x) => x.dataset.who === who); if (n) n.focus(); return; }
   if (d.more != null) { shown += 10; return drawFeed(); }
-  if (d.tv != null) { tv = d.tv === "1"; return drawTv(); }
   if (d.rx) {
     const p = packs.find((x) => x.id === d.id), k = d.id + d.rx; if (!p || mineRx.has(k)) return; mineRx.add(k);
     p.rx = Object.assign({}, p.rx, { [d.rx]: ((p.rx || {})[d.rx] || 0) + 1 }); drawHero(); const n = [...document.querySelectorAll("[data-rx]")].find((x) => x.dataset.rx === d.rx); if (n) n.focus();
@@ -129,8 +124,8 @@ function take(o, all) {
   if (reg.size > 4000) reg.clear(), sigs.clear();
 }
 async function look(n) {
-  const [r, t, o] = await Promise.all([n % 10 ? ripFeed(DEMO) : many(), n % 5 ? null : tradeFeed(DEMO), DEMO ? true : n % 10 ? null : partyGo().catch(() => on)]);
-  take(r, !(n % 10)); if (t) T = t; if (o != null) on = o; draw();
+  const [r, t] = await Promise.all([n % 10 ? ripFeed(DEMO) : many(), n % 5 ? null : tradeFeed(DEMO)]);
+  take(r, !(n % 10)); if (t) T = t; draw();
 }
 (async () => { for (let n = 0; ; n++) { if (!document.hidden || !n) await look(n).catch((e) => console.error(e)); else n--; await new Promise((r) => setTimeout(r, 6000)); } })();
 document.addEventListener("visibilitychange", () => { if (!document.hidden) look(0).catch(() => {}); });

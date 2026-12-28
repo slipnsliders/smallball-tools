@@ -13,7 +13,7 @@ body{margin:0;background:#0e1b33;color:#f4ebd9;font:16px/1.45 Barlow,system-ui,s
 .rd-sub{margin-top:8px!important;color:#c8d0e0}
 .rd .rd-jump{margin-top:6px}.rd-jump a{display:inline-block;padding:8px 0;font-weight:700}#talk{scroll-margin-top:90px}
 .rd-live{background:#c8102e;color:#fff;font-weight:800;font-size:14px;padding:3px 9px;border-radius:6px;margin-right:6px}
-.rd-tot{display:flex;flex-wrap:wrap;gap:8px 26px}
+.rd-tot{display:flex;flex-wrap:wrap;gap:8px 26px;padding-right:30px}
 .rd-tot div{display:flex;flex-direction:column-reverse}
 .rd-tot dt{font-size:14px;color:#c8d0e0}
 .rd-tot dd{font:700 32px/1 'Barlow Condensed',Barlow,sans-serif;color:#ffe27a;font-variant-numeric:tabular-nums}
@@ -59,24 +59,14 @@ body{margin:0;background:#0e1b33;color:#f4ebd9;font:16px/1.45 Barlow,system-ui,s
 .rd .rd-more{align-self:center;flex:none;color:#8ec5ff;min-height:44px;padding:6px 8px}
 .rd .rd-all{display:block;width:100%;min-height:48px;margin-top:8px;text-align:center;border:1px solid #4a6296;border-radius:999px}
 /* the side */
-/* the free cards (../cards/party/grab.mjs brings its own pt- styles) */
-#free{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}#free:not(:has(section)),#free>div:empty{display:none}
-#free .hint{margin:6px 0;color:#c8d0e0;font-size:15px}
-.rd section.pt-gr{border:2px solid #f5b301}
-.rd .pt-gg{grid-template-columns:repeat(auto-fit,96px);justify-content:space-evenly;gap:16px 6px}
-.rd .pt-gg button:not(.pt-tap,.pt-rd){background:#f2b705;color:#1b1400;text-align:center;font-weight:700}.rd .pt-gg button.pt-rd{text-align:center}
-.rd .pt-gg button.pt-tap:hover{translate:0 -3px}
-.rd .pt-in button:not(.big){border:1px solid #4a6296}.rd .pt-hit button{border:1px solid #4a6296;padding:6px 12px}.rd a.pt-big{color:#1a1300}
-@media(min-width:701px){.rd-first #free .pt-sp{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.rd-first #free .pt-gg{grid-template-columns:repeat(auto-fit,110px)}
+/* smallball.club/grab lands here since the party ended; #dog brings its own pt- styles */
+.rd section.rd-after{border-color:#f5b301}#dog section{margin-top:14px;padding:14px 0 0;border:0;border-top:1px solid #2b3f66;border-radius:0}#dog .hint{margin:6px 0;color:#c8d0e0;font-size:15px}.rd #dog .pt-in button{border:1px solid #4a6296}
 .rd :is(a,button).rd-btn{display:block;text-align:center;text-decoration:none;padding:13px 16px;font-size:18px}
 .rd-li{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #2b3f66}
 .rd h2+.rd-li,.rd h2+p+.rd-li{border-top:0}
 .rd-li>div{flex:1}.rd-li b{display:block;overflow-wrap:anywhere}
 .rd-li small,.rd-p small{display:block;color:#c8d0e0;font-size:14px;line-height:1.35}
 .rd-n{font:700 24px/1 'Barlow Condensed',Barlow,sans-serif;color:#ffe27a;white-space:nowrap}
-.rd-tv{position:relative;aspect-ratio:16/9;margin-top:10px;border-radius:8px;overflow:hidden;background:#000}.rd-tv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.rd #tv .rd-btn{display:block;width:100%;margin-top:10px}
 .rd-note{color:#c8d0e0;font-size:15px;margin-top:20px!important;text-align:center}
 /* a whole pack, or one card big */
 .rd-dlg{background:#16284a;color:#f4ebd9;border:2px solid #f5b301;border-radius:14px;padding:18px;width:min(900px,96vw);max-height:92dvh;overflow:auto;font:16px/1.45 Barlow,system-ui,sans-serif}
@@ -100,18 +90,18 @@ body{margin:0;background:#0e1b33;color:#f4ebd9;font:16px/1.45 Barlow,system-ui,s
 .rd{padding:14px 10px 30px}.rd section{padding:14px 12px}
 .rd-cols,.rd-main,.rd-side{display:contents}.rd main{display:flex}
 main.rd{display:flex;flex-direction:column;gap:14px}.rd-top{margin:0}
-.rd-top{order:-2}#sbx-tree{order:-1}.rd-first #sbx-tree{order:0}#hero{order:1}#free{order:2}.rd-first #free{order:-2}.rd-first #tv{order:-1!important}.rd-first .rd-top{order:-3}.rd-first :is(.rd-tot,.rd-jump,.rd-sub){display:none}#talk{order:3}.rd-main>section:last-child{order:4}#tv{order:5}#big{order:6}#out{order:7}#show{order:8}#trades{order:9}.rd-note{order:10;margin:0!important}
+.rd-top{order:-2}#after{order:-1}#hero{order:1}#talk{order:3}.rd-main>section:last-child{order:4}#big{order:6}#out{order:7}#show{order:8}#trades{order:9}.rd-note{order:10;margin:0!important}
 .rd section.rd-rip{padding:0}.rd section.rd-rip:not(.off){position:fixed;inset:0 0 calc(var(--sbc-lift,0px) + env(safe-area-inset-bottom,0px));z-index:2147483000;height:auto;min-height:0;border:0;border-radius:0}.rd-ripping{overflow:hidden}.rd section.rd-rip.off{height:92dvh}
 .rd .rd-todo b{display:inline-block;min-width:24px;margin-left:4px;padding:2px 7px;border-radius:999px;background:#c8102e;color:#fff}.rd .rd-todo.tix{border-color:#ffe066;box-shadow:0 0 0 2px #ffe066}.rd .rd-todo[hidden]{display:none}
-.rd-first .rd-go{display:none}.rd-go .rd-btn{flex:1 1 140px}
-.rd-tot{gap:8px 20px}.rd-tot dd{font-size:27px}
+.rd-go .rd-btn{flex:1 1 140px}
+.rd-tot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 20px;padding-right:0}.rd-tot dd{font-size:27px}
 .rd-hero{grid-template-columns:auto minmax(0,1fr);gap:14px}.rd-hero .rd-c.rd-lead{--w:140}.rd-hero .rd-lead{grid-row:auto}.rd-hero .rd-row{grid-column:1/-1;flex-wrap:nowrap;overflow-x:auto;padding:4px}
 .rd-hero h2{font-size:26px}.rd-pull{font-size:21px}
 .rd-p{grid-template-columns:minmax(0,1fr)}
 .rd-who{flex-wrap:nowrap;overflow-x:auto;width:100%;padding:3px}.rd .rd-pill{flex:none}
 }
 /* inside the Club Kit's Community Channel (kit.mjs): the channel has its own bar and its own screen */
-.rd-kit :is(#sbk-bar,#sbk-unofficial-top,#sbc-fb-tab,#sbc-fb-rt,#tv,#cheerSw){display:none!important}
+.rd-kit :is(#sbk-bar,#sbk-unofficial-top,#sbc-fb-tab,#sbc-fb-rt,#cheerSw){display:none!important}
 .rd-kit{color-scheme:dark;scrollbar-color:#f5b301 #0e1b33}
 .rd-kit .rd{padding:14px 12px 24px}.rd-kit .rd h1{font-size:30px}.rd-kit .rd-top{margin-bottom:14px}
 @media(prefers-reduced-motion:reduce){.rd *{animation:none!important;transition:none!important}}

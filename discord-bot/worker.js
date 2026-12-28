@@ -1758,9 +1758,13 @@ const CARDS_KEEP = 'own';                         // 'own' = one holo per club o
 // smallball.club/cards/fixes/. KV cards:party = { at } once started, missing = not started. GET /cards/party = { on, at }, public.
 const CARDS_GO = 'cards:party', CARDS_HELD = Date.parse('2099-01-01T00:00:00Z');
 const cardsGoAt = async (kv) => { try { const p = JSON.parse((await kv.get(CARDS_GO)) || 'null'); return p && p.at > 0 ? Number(p.at) : CARDS_HELD; } catch (e) { return CARDS_HELD; } };
+// 🎄 The party itself ended Dec 27, 2026 (Benton: 'the Christmas rip party is "done". You can leave everyone their free packs if they haven't
+// ripped yet'). So on = the party (the SBSN board, Party tabs, free grabs and kit pop-ups follow it, all off now) and packs = the free
+// Christmas packs, which still open through New Year's Day.
+const CARDS_PARTY_OVER = Date.parse('2026-12-28T04:21:00Z');
 async function cardsPartyRoute(req, env) {
-  const kv = clanKV(env), at = kv ? await cardsGoAt(kv) : CARDS_HELD, now = Date.now(), on = now >= at && now < CARDS_XMAS_END;
-  return new Response(JSON.stringify({ ok: !!kv, on, at: on ? at : 0, end: CARDS_XMAS_END, now }), { headers: { ...LOGO_CORS, 'content-type': 'application/json', 'cache-control': 'public, max-age=15' } });
+  const kv = clanKV(env), at = kv ? await cardsGoAt(kv) : CARDS_HELD, now = Date.now(), packs = now >= at && now < CARDS_XMAS_END, on = packs && now < CARDS_PARTY_OVER;
+  return new Response(JSON.stringify({ ok: !!kv, on, packs, at: packs ? at : 0, end: CARDS_XMAS_END, now }), { headers: { ...LOGO_CORS, 'content-type': 'application/json', 'cache-control': 'public, max-age=15' } });
 }
 // 👀 card page reach (Benton, Dec 24: "Total folks who have seen cards"): each browser makes a random id (localStorage) and
 // sends it once a day from the card pages. KV cards:seen:<day>:<id> = page, kept 90 days; cards:seen0 = when counting began.

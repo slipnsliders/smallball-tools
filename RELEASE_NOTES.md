@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🧹 **The Christmas Rip Party is over, and the card pages are tidied up** (website, live now): the free card grab, the stream box and the ticket tree came off the [Rip Dashboard](https://smallball.club/rips/) and [Cards home](https://smallball.club/cards/). Haven't ripped yet? Your free Christmas and Legends packs stay open through New Year's Day.
 - 🃏 **A free card pack every day** (website, live now): 6 cards on [the Rip page](https://smallball.club/rips/?rip), 4 of your own men from different teams and 2 surprises. A new one opens at midnight Eastern.
 - 📒 **Your card binder has no limit any more**, and it's sorted: your teams first, one stack for each player that flips through his cards, hits up front. Search it, or sort by newest or best.
 
