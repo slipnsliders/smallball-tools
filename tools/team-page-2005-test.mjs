@@ -1,13 +1,13 @@
 // 🏠 New team page check (switch "team05"): on to start, its own first tab, right numbers, every
 // way back to today's page, 🌙 Night, other clubs, and the same page in the Modern look.
-// usage: node tools/team-page-2005-test.mjs [--ext=folder] [--shots=folder] [--page=a saved copy of SmallBall's main page] [--pics=folder of its pictures, fetched when missing]
+// usage: node tools/team-page-2005-test.mjs [--ext=folder] [--phone=file.user.js | --ipad=file.user.js] [--shots=folder] [--page=a saved copy of SmallBall's main page] [--pics=folder of its pictures, fetched when missing]
 import { createRequire } from "module";
 const require = createRequire(import.meta.url);
 let pw; for (const p of ["playwright-core", "/opt/npm-tools/node_modules/playwright-core", "/opt/node-tools/node_modules/playwright-core"]) { try { pw = require(p); break; } catch (_) {} }
 if (!pw) { console.error("playwright-core not found"); process.exit(2); }
 import fs from "fs"; import os from "os"; import path from "path"; import url from "url"; import { execFileSync } from "child_process";
 const root = path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), ".."), arg = (k) => (process.argv.find((a) => a.startsWith("--" + k + "=")) || "").split("=").slice(1).join("=");
-const ext = path.resolve(arg("ext") || path.join(root, "club-kit/extension")), shots = arg("shots"), real = arg("page") ? fs.readFileSync(arg("page"), "utf8") : "", pics = arg("pics");
+const ext = path.resolve(arg("ext") || path.join(root, "club-kit/extension")), ed = arg("phone") ? "iPhone 13" : arg("ipad") ? "iPad Pro 11" : "", shots = arg("shots"), real = arg("page") ? fs.readFileSync(arg("page"), "utf8") : "", pics = arg("pics");
 let fail = 0; const ok = (c, m, x) => { console.log((c ? "  ok   " : "  FAIL ") + m + (c || x === undefined ? "" : "  -> " + JSON.stringify(x))); if (!c) fail++; };
 const ME = 101, OPP = 201, NM = ["*Matt Slover", "Casey Vitale", "Joey", "*Kevin Aldredge", shots ? "Bill" : "Bill <b>x</b>", "Tim Breza", "Larry Belotta", "Dave Pellicano", "Jon Grasso", "Greg Krissak", "John Beninato P"], POS = ["LF", "1B", "SS", "C", "RF", "CF", "2B", "3B", null, null, "P"];
 const men = (tid, mine) => NM.map((name, i) => { const s = { games: 57 - (i > 8 ? 24 : 0), at_bats: 229 - i * 9, hits: 78 + ((i * 5) % 17), doubles: 6, triples: 1, home_runs: 29 - i, rbi: 57, walks: 4, strikeouts: 60 }, o = { slot: i, player_id: tid * 100 + i, name, position: POS[i], bats: POS[i] ? i : null, overall: 6 + (i % 4), pose: "stance", skin: i % 3, mood: 80, tp: 5, season: s, career: s };
@@ -23,7 +23,8 @@ const stand = () => `<!doctype html><html><head><meta charset="utf-8"><title>Sma
 v.innerHTML='<div class="teamhead"><div><h1>'+E(t.name)+'</h1><div class="facts"></div></div><div class="th-side"><div class="th-btns"></div></div></div><h2>The squad</h2><div class="scroll"><table class="t squad"><thead><tr><th></th><th>Pos</th><th>Bats</th><th>Name</th><th>Overall</th></tr></thead><tbody>'+t.roster.map(x=>'<tr class="man" data-pid="'+x.player_id+'"><td></td><td>'+(x.position||"bench")+"</td><td></td><td><b>"+E(x.name)+"</b></td><td></td></tr>").join("")+'</tbody></table></div><h2>This season\\'s games</h2><div id="t-games"></div><h2>Stadiums</h2><div class="parks"></div>';
 v.onclick=(e)=>{const r=e.target.closest("tr.man");if(r&&!e.target.closest("a,button"))window.__man=r.dataset.pid}}addEventListener("hashchange",go);go()</scr` + `ipt></body></html>`;
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ck05-"));
-const ctx = await pw.chromium.launchPersistentContext(dir, { executablePath: "/usr/bin/google-chrome", headless: true, deviceScaleFactor: 1, viewport: { width: 1360, height: 1000 }, args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, "--no-sandbox"] });
+const ctx = await pw.chromium.launchPersistentContext(dir, ed ? { executablePath: "/usr/bin/google-chrome", headless: true, ...pw.devices[ed], defaultBrowserType: undefined, args: ["--no-sandbox"] } : { executablePath: "/usr/bin/google-chrome", headless: true, deviceScaleFactor: 1, viewport: { width: 1360, height: 1000 }, args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, "--no-sandbox"] });
+if (ed) await ctx.addInitScript({ content: "if (location.pathname === '/') addEventListener('DOMContentLoaded', () => {\n" + fs.readFileSync(arg("phone") || arg("ipad"), "utf8") + "\n});" });
 await ctx.route("**/*", (r) => { const u = new URL(r.request().url()), j = (d) => r.fulfill({ contentType: "application/json", body: JSON.stringify(d) }); let m;
   if (u.protocol === "chrome-extension:") return r.continue();
   if (u.host === "raw.githubusercontent.com") { m = (u.pathname.match(/\/main\/(.+)$/) || [])[1] || "";
@@ -47,6 +48,7 @@ const vis = (s) => p.evaluate((q) => { const e = document.querySelector(q); retu
 await p.goto("https://play.smallball.com/"); await p.evaluate(() => { localStorage.setItem("sb.theme", "light"); localStorage.setItem("sbx-tour-v1", "1"); localStorage.setItem("sbx-storemove", "1"); localStorage.setItem("sbx-dt-sale", "1"); localStorage.setItem("sbx-start", "sb"); localStorage.setItem("sbx-tnpromo-at", String(Date.now())); localStorage.setItem("sbx-popmode", "grumpy"); });
 await p.goto("https://play.smallball.com/#/team/" + ME); await p.reload(); await p.waitForSelector("#sbx-tsec", { timeout: 25000 }); await wait(1500);
 await p.waitForSelector(T + " .tp5-men"); await wait(2500);
+if (ed) { await (await import("./team-mobile-part.mjs")).default({ p, T, ok, wait, vis, shot, ed, ME, OPP }); ok(!errs.length, "no page errors", errs); await ctx.close(); console.log(fail ? fail + " FAILED" : "all good"); process.exit(fail ? 1 : 0); }
 const row = (i) => p.evaluate((n) => [...document.querySelectorAll("#sbx-tp5 .tp5-men tbody tr")][n].innerText.split("\t").map((x) => x.trim()), i);
 ok(await vis(T) && !(await vis("main > .teamhead")) && !(await vis("main table.squad")) && !/Trial/.test(await p.innerText(T)), "on to start, and it no longer says Trial");
 ok((await p.textContent('#sbx-tsec .on')).includes("Club page"), "it is the first tab, and today's tabs are still there"); const tabs = await p.$$eval("#sbx-tsec button", (L) => L.length); ok(tabs >= 4, "tabs", tabs);
