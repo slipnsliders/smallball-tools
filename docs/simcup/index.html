@@ -67,7 +67,8 @@ button:disabled{cursor:progress}
 .tk i{font:400 24px/1 var(--slab);font-style:normal;min-width:58px;text-align:center;border-right:2px dashed rgba(27,20,0,.4);padding-right:14px}.tk.top i{font-size:32px}
 .tk b{display:block;font:800 24px/1.05 var(--cond);text-transform:uppercase}.tk.top b{font-size:32px}.tk small{display:block;font-size:15px;line-height:1.3}
 /* ---- the wall: one tile per spot */
-.bkt{margin:0 0 26px}.bkt h3 small{font:400 15px Barlow,sans-serif;color:var(--ink);margin-left:6px}.bkt h3{margin:0;font:400 22px/1.15 var(--slab);color:var(--gold)}.wallh{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between}.wallh b{font:800 24px/1 var(--cond);color:var(--gold)}
+.bkt{margin:0 0 26px}.bkt h3 small{font:400 15px Barlow,sans-serif;color:var(--ink);margin-left:6px}.bkt h3{margin:0;font:400 22px/1.15 var(--slab);color:var(--gold)}.bkt,.fold,.bkt:last-of-type,.fold:last-of-type{border:0;padding:0}.bkt summary{list-style:none;position:relative;font-weight:400;padding-right:34px}.bkt summary::-webkit-details-marker{display:none}.bkt summary::after{content:'▾';position:absolute;right:4px;top:0;font-size:24px;line-height:1;color:var(--gold)}.bkt:not([open]) summary::after{content:'▸'}.fold{margin:10px 0 0}.fold summary{padding:6px 0;color:var(--gold)}.also .one-alt{margin-top:10px}
+.wallh{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between}.wallh b{font:800 24px/1 var(--cond);color:var(--gold)}
 .fill{height:12px;border-radius:999px;background:#071021;border:1px solid var(--edge);overflow:hidden;margin:4px 0 14px}.fill i{display:block;height:100%;background:var(--gold);border-radius:999px;transition:width .6s}
 .wall{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
 .wall li{border-radius:10px;min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 5px;text-align:center;background:linear-gradient(#1a2f5e,#12234a);border:1px solid #3a5390;animation:pop .45s backwards}
@@ -189,7 +190,7 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 <ol class="steps">
 <li><b>Sign up.</b> Any and all teams welcome. Each bracket takes <span id="s-cap">32</span>+ clubs. If more sign up, owners with several clubs in a bracket send their extra ones to the <b>Play-In</b>: one game on Friday, win and you're in the bracket, lose and you're out. Your first club in each bracket goes straight in. All you need is an email: you don't have to be in the SBTC, use SB Alerts or have the Club Kit. <b>Your club stays in every weekend</b> until you take it out.</li>
 <li><b>Get your lineup ready.</b> When sign-ups close<span id="s-close"></span>, we copy your club's lineup, positions, batting order, skills and mood from its latest Good Match game, and they stay that way all weekend. Energy isn't copied: every club starts fully rested. <b>Trained or changed your lineup since that game?</b> Play another Good Match game and we'll use that one. Finish it a few hours before sign-ups close, so it reaches us in time. Your club needs at least one Good Match game since December 15, or we can't build its team.</li>
-<li><b>Get your bracket.</b> Your star rating when sign-ups close decides it, the same number the Club Kit shows (SmallBall's own 8★ is 8.0 to 8.9): under 5★, 5 to 7.9★, or 8 to 10★. <b>Elite</b> is for clubs at 8★ and up, one per owner. Your first one goes in by itself, and you can switch to another of your clubs any time before sign-ups close. The rest play in 8 to 10★. It's double elimination: lose once and you drop to the losers bracket, lose twice and you're out. If you have more than one club in, we keep them apart as long as we can.</li>
+<li><b>Get your bracket.</b> Your star rating when sign-ups close decides it, the same number the Club Kit shows (SmallBall's own 8★ is 8.0 to 8.9): under 5★, 5 to 7.9★, or 8 to 10★. <b>Elite</b> is for clubs at 8★ and up, one per owner. Your highest-rated one goes in by itself, and you can switch to another of your 8★+ clubs any time before sign-ups close. The rest play in 8 to 10★. It's double elimination: lose once and you drop to the losers bracket, lose twice and you're out. If you have more than one club in, we keep them apart as long as we can.</li>
 <li><b>Sit back and watch.</b> Nobody has to press Play, and you don't have to be there to win.</li>
 </ol></div>
 <div><h2>What's a sim tournament?</h2>
@@ -209,14 +210,14 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 <details><summary>Is this the Sunday Sandlot Scramble?</summary><p>No. In the Scramble you team up with another club and play real games. Here each club plays for itself, and the games run without you.</p></details>
 <details><summary>What if my bracket is nearly empty?</summary><p>A bracket needs four clubs. If it has fewer, those clubs move into the next bracket up. If the 8 to 10★ bracket is short, it joins the 5 to 7.9★ one. If Elite is short, its clubs play in 8 to 10★ and that champion wins the Stadium ticket.<span class="dt" hidden> If the under 5★ bracket is short this weekend, its clubs move up and the Deluxe Trainer ticket isn't given out.</span></p></details>
 <details><summary>What's the Play-In?</summary><p>It trims a big bracket down to <span class="cap">32</span>. Only extra clubs play in: your first club to sign up in a bracket goes straight in, and the newest extra clubs play one game each at the start of Friday's show, just enough of them to get there. With 40 clubs, 16 extra clubs play eight games and the other 24 go straight in. Win and you start the bracket with a clean record. Lose and you're out for the weekend. If there are too many extra clubs, the newest ones go on a waiting list. The one exception: if more than <span class="cap">32</span> different owners are in one bracket, the newest owners play in.</p></details>
-<details><summary>How does Elite work?</summary><p>It's for clubs at 8★ and up, and each owner gets one club in it. Your first 8★+ club goes in by itself. To send a different one, sign in above and press "Send to Elite" next to it. A club plays in one bracket only, so your other clubs stay in 8 to 10★.</p></details>
+<details><summary>How does Elite work?</summary><p>It's for clubs at 8★ and up, and each owner gets one club in it. Your highest-rated 8★+ club goes in by itself. To send a different one, sign in above and press "Send this one to Elite" next to it. A club plays in one bracket only, so your other clubs stay in 8 to 10★.</p></details>
 <details><summary>Do I have to sign up every week?</summary><p>No. Your club stays in until you take it out here. Sign-ups after Friday's deadline count for the next weekend.</p></details>
 <details><summary>Can I back out?</summary><p>Yes, right here, any time before sign-ups close on Friday. After that you're in for that weekend; if something is wrong, tell Slip in <a href="https://discord.gg/TyuPzcR5mR">Discord</a>.</p></details>
 </section>
 </main>
 <script>
 (function () {
-  var BK = [[4, 'Elite'], [3, '8 to 10★'], [2, '5 to 7.9★'], [1, 'Under 5★']], BOT = 'https://smallball-bot.bamafan425.workers.dev', ME = null, S = null, C = [], pend = '', want = [], PICK = [], ALL = null, HIT = -1, LG = {}, seen = 0;
+  var BK = [[4, 'Elite'], [3, '8 to 10★'], [2, '5 to 7.9★'], [1, 'Under 5★']], BOT = 'https://smallball-bot.bamafan425.workers.dev', ME = null, S = null, C = [], pend = '', FOLD = {}, PICK = [], ALL = null, HIT = -1, LG = {}, seen = 0;
   function $(i) { return document.getElementById(i); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function when(ms) {
@@ -250,26 +251,39 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
     h.innerHTML = L.map(function (c) { return '<button type="button" role="option" data-p="' + esc(c.id) + '">' + esc(c.n) + '<small>' + (c.q == null ? 'Use this club' : '#' + esc(c.id) + (c.o ? ' · ' + esc(c.o) : '')) + '</small></button>'; }).join('') || (plain(v).length > 1 && ALL ? '<p>No club by that name has played lately. Paste your club page\'s address instead, or type its number.</p>' : '');
     h.hidden = !h.innerHTML; $('club').setAttribute('aria-expanded', String(!h.hidden));
   }
-  function has(id) { return PICK.some(function (x) { return x.id === id; }) || (S && (S.mine || []).indexOf(id) >= 0); }
-  // the clubs you've picked, and the rest of the same owner's clubs, one tap each
+  function has(id) { return PICK.some(function (x) { return x.id === id; }) || !!S && has2(id); }
+  // the clubs you've picked, then the rest of yours: one tap each, or all at once
+  function others() {
+    var on = !$('v-pick').hidden, K = {}, L = on ? C.slice() : []; PICK.concat(on ? (S.mine || []).map(function (id) { return { id: id }; }) : []).forEach(function (p) { var c = (ALL || []).filter(function (x) { return x.id === p.id; })[0]; if (c) K[c.k] = 1; });
+    (ALL || []).forEach(function (c) { if (K[c.k] && !L.some(function (x) { return x.id === c.id; })) L.push(c); });
+    return L.filter(function (c) { return !has(c.id) && !(S && up().in.some(function (x) { return x.id === c.id; })); });
+  }
+  function fold(key, open, title, html) { return '<details class="fold" data-f="' + key + '"' + ((FOLD[key] == null ? open : FOLD[key]) ? ' open' : '') + '><summary>' + title + '</summary>' + html + '</details>'; }
   function picked() {
-    var on = !$('v-pick').hidden, K = {}, more = []; PICK.concat(on ? (S.mine || []).map(function (id) { return { id: id }; }) : []).forEach(function (p) { var c = (ALL || []).filter(function (x) { return x.id === p.id; })[0]; if (c) K[c.k] = 1; });
-    if (ALL) more = ALL.filter(function (c) { return K[c.k] && !has(c.id) && !(S && up().in.some(function (x) { return x.id === c.id; })) && !(on && C.some(function (x) { return x.id === c.id; })); }).slice(0, 6);   // the next one shows as you add them
-    $('picked').innerHTML = (PICK.length && !on ? '<div class="chips">' + PICK.map(function (c) { return '<button type="button" data-rm="' + esc(c.id) + '" aria-label="Remove ' + esc(c.n) + '">' + esc(c.n) + ' ✕</button>'; }).join('') + '</div>' : '') +
-      (more.length ? '<div class="also"><small>Same owner. Add these too?</small><div class="chips">' + more.map(function (c) { return '<button type="button" data-p="' + esc(c.id) + '">+ ' + esc(c.n) + '</button>'; }).join('') + '</div></div>' : '');
+    var on = !$('v-pick').hidden, more = others(), n = PICK.length, chips = function (L, a, t) { return '<div class="chips">' + L.map(function (c) { return '<button type="button" ' + a + '="' + esc(c.id) + '"' + (a === 'data-rm' ? ' aria-label="Remove ' + esc(c.n) + '"' : '') + '>' + t(esc(c.n)) + '</button>'; }).join('') + '</div>'; };
+    var P = n ? chips(PICK, 'data-rm', function (x) { return x + ' ✕'; }) : '';
+    $('picked').innerHTML = (n > 6 ? fold('pick', false, n + ' clubs picked', P) : P) +
+      (more.length ? '<div class="also">' + fold('more', more.length < 7, (on ? 'Your other clubs' : 'More by the same owner') + ' (' + more.length + ')', chips(more, 'data-p', function (x) { return '+ ' + x; })) + (more.length > 1 ? '<button type="button" class="one-alt" data-all="1">Pick all ' + more.length + '</button>' : '') + '</div>' : '') +
+      (on && n ? '<button type="button" class="one-main" id="b-put">Put in ' + (n === 1 ? esc(PICK[0].n) : n + ' clubs') + '</button>' : '');
   }
   function pick(id) {
-    var c = (ALL || []).filter(function (x) { return x.id === id; })[0] || { id: id, n: 'Club #' + id }; $('club').value = ''; hits(); $('err').textContent = ''; if (has(id)) return;
-    if (!$('v-pick').hidden) return join([c]); PICK.push(c); picked();
+    var c = C.concat(ALL || []).filter(function (x) { return x.id === id; })[0] || { id: id, n: 'Club #' + id }; $('club').value = ''; hits(); $('err').textContent = ''; if (has(id)) return; PICK.push(c); picked();
   }
-  function join(L) {
+  function join(L) {   // ten at a time, so each answer comes back quickly
     try { localStorage.setItem('sbx-sim-dc', $('dc').value.trim()); } catch (x) { }
-    [].forEach.call($('v-pick').querySelectorAll('button'), function (x) { x.disabled = true; }); $('p-t').textContent = 'Putting in ' + (L.length === 1 ? L[0].n : L.length + ' clubs') + '…';
-    return post('/simcup', { do: 'join', clubs: L.map(function (c) { return c.id; }), email: ME.e, k: ME.k, dc: $('dc').value }).then(function (o) {
-      if (o) { S = o; want = L.map(function (c) { return c.id; }); L.forEach(function (c) { if (!C.some(function (x) { return x.id === c.id; }) && (S.mine || []).indexOf(c.id) >= 0) C.push(c); }); draw(); if (o.no) $('err').textContent = o.no.map(function (x) { var c = L.filter(function (y) { return y.id === x.id; })[0]; return (c ? c.n : 'Club #' + x.id) + ': ' + x.error; }).join(' '); }
-      if (ME) { names(); mineView(); }
+    [].forEach.call($('v-pick').querySelectorAll('button'), function (x) { x.disabled = true; }); var no = [], i = 0, bad = '';
+    function step() {
+      var part = L.slice(i, i + 10); if (!part.length) return Promise.resolve(); $('p-t').textContent = 'Putting in ' + (L.length === 1 ? L[0].n : L.length + ' clubs') + (i ? ', ' + i + ' done' : '') + '…';
+      return post('/simcup', { do: 'join', clubs: part.map(function (c) { return c.id; }), email: ME.e, k: ME.k, dc: $('dc').value }).then(function (o) {
+        if (!o) { if (!ME) return; bad = bad || (L.length > 1 ? part.map(function (c) { return c.n; }).join(', ') + ': ' : '') + $('err').textContent; } else { S = o; no = no.concat(o.no || []); } i += 10; return step();
+      });
+    }
+    return step().then(function () {
+      if (!ME) return; PICK = PICK.filter(function (c) { return !has2(c.id) && !L.some(function (x) { return x.id === c.id; }); }); names(); draw(); mineView();
+      $('err').textContent = [bad].concat(no.map(function (x) { var c = L.filter(function (y) { return y.id === x.id; })[0]; return (c ? c.n : 'Club #' + x.id) + ': ' + x.error; })).filter(Boolean).join(' ');
     });
   }
+  function has2(id) { return (S.mine || []).indexOf(id) >= 0; }
   // every club of yours that's in belongs on your list, also one that isn't on your SB Alerts list; names as signed up
   function names() { up().in.forEach(function (x) { if ((S.mine || []).indexOf(x.id) < 0) return; var c = C.filter(function (y) { return y.id === x.id; })[0]; if (c) c.n = x.n; else C.push({ id: x.id, n: x.n }); }); }
   function post(path, body, btn, said) {
@@ -296,7 +310,7 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
         h.push('<li class="bar few">' + left + ' spot' + (left === 1 ? '' : 's') + ' left before the Play-In</li>');
       } else if (S.open) { var own = {}; L.forEach(function (x) { own[x.o] = 1; }); h.push('<li class="next"><a href="#sign">Your club here</a></li><li class="bar few">' + (Object.keys(own).length < S.cap ? 'Your first club in this bracket still goes straight in' : 'New clubs start in the Play-In') + '</li>'); }
       if (w.length) h.push('<li class="bar">Waiting list</li>'); w.forEach(function (x) { h.push(li(x, ++k0)); });
-      return '<div class="bkt"><div class="wallh"><h3>' + b[1] + (b[0] === 4 ? ' <small>8★ and up, one club per owner</small>' : '') + '</h3><b>' + n + (n > S.cap ? ' clubs' : ' of ' + S.cap + '+') + '</b></div><div class="fill" aria-hidden="true"><i style="width:' + Math.min(100, 100 * n / S.cap) + '%"></i></div><ol class="wall">' + h.join('') + '</ol></div>';
+      return '<details class="bkt" data-f="b' + b[0] + '"' + ((FOLD['b' + b[0]] == null ? L.length <= 16 : FOLD['b' + b[0]]) ? ' open' : '') + '><summary><div class="wallh"><h3>' + b[1] + (b[0] === 4 ? ' <small>8★ and up, one club per owner</small>' : '') + '</h3><b>' + n + (n > S.cap ? ' clubs' : ' of ' + S.cap + '+') + '</b></div><div class="fill" aria-hidden="true"><i style="width:' + Math.min(100, 100 * n / S.cap) + '%"></i></div></summary><ol class="wall">' + h.join('') + '</ol></details>';
     }).join('') || '<p class="muted">Nobody signed up.</p>'; seen = S.in.length; clock();
     function li(x, k) {
       var me = (S.mine || []).indexOf(x.id) >= 0, id = Number(x.id) || 0, ini = x.n.replace(/[^A-Za-z0-9 ]/g, ' ').trim().split(/\s+/).slice(0, 2).map(function (q) { return q[0] || ''; }).join('').toUpperCase() || '?';
@@ -321,18 +335,18 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
     if (!ME) return show('v-form');
     show('v-pick'); $('p-h').textContent = M.length ? (M.length === 1 ? 'You\'re in!' : 'You\'re in with ' + M.length + ' clubs!') : 'Your clubs';
     $('p-t').textContent = (S.next ? 'This weekend is locked. These are' + later + '. ' : '') + (!U.open ? 'Sign-ups are closed.' : !M.length ? 'You\'re signed in. Put in as many as you like.' : 'See you on SBSN, ' + when(U.at) + '. You stay in every weekend until you take a club out.');
-    $('clubs').innerHTML = C.slice().sort(function (a, b) { return (want.indexOf(b.id) >= 0) - (want.indexOf(a.id) >= 0); }).map(function (c) {
-      var n = spot(c.id), on = M.indexOf(c.id) >= 0;
-      return '<div class="mine"><span>' + esc(c.n) + '<small>#' + esc(c.id) + (on ? ' · <b class="ok">' + n + '</b>' : '') + '</small>' + elite(c.id) + '</span>' + (!U.open ? '' : on ? '<button type="button" class="one-alt" data-out="' + esc(c.id) + '" aria-label="Take out ' + esc(c.n) + '">Take out</button>' : '<button type="button" class="one-main" data-in="' + esc(c.id) + '" aria-label="Put in ' + esc(c.n) + '">Put in</button>') + '</div>';
-    }).join('');
+    var R = C.filter(function (c) { return M.indexOf(c.id) >= 0; }).map(function (c) {
+      return '<div class="mine"><span>' + esc(c.n) + '<small>#' + esc(c.id) + ' · <b class="ok">' + spot(c.id) + '</b></small>' + elite(c.id) + '</span>' + (U.open ? '<button type="button" class="one-alt" data-out="' + esc(c.id) + '" aria-label="Take out ' + esc(c.n) + '">Take out</button>' : '') + '</div>';
+    });
+    $('clubs').innerHTML = R.length > 3 ? fold('mine', false, 'Your ' + R.length + ' clubs', R.join('')) : R.join(''); if (!ALL) load().then(picked);
   }
   // your 8★+ clubs: which one plays Elite
   function elite(id) {
-    var x = up().open && (S.mine || []).indexOf(id) >= 0 && up().in.filter(function (y) { return y.id === id; })[0]; if (!x || !(x.st >= 8)) return '';
-    return '<button type="button" class="el" data-el="' + (x.bk === 4 ? 0 : 1) + '" data-id="' + esc(id) + '">' + (x.bk === 4 ? 'Play in 8 to 10★ instead' : 'Send to Elite') + '</button>';
+    var x = up().open && (S.mine || []).indexOf(id) >= 0 && up().in.filter(function (y) { return y.id === id; })[0]; if (!x || !(x.st >= 8) || x.bk === 4) return '';
+    return '<button type="button" class="el" data-el="1" data-id="' + esc(id) + '">' + 'Send this one to Elite' + '</button>';
   }
   function who() { $('who').hidden = !ME; if (ME) { $('who').innerHTML = 'Signed in as ' + esc(ME.e) + '. <a href="#" id="b-off">Not you?</a>'; $('b-off').onclick = function (e) { e.preventDefault(); out(); }; } }
-  function out() { ME = null; C = []; if (S) S.mine = []; PICK = []; want = []; try { localStorage.removeItem('sbx-alerts-me'); localStorage.removeItem('sbx-sim-me'); } catch (x) { } who(); if (S) { draw(); mineView(); } else show('v-form'); }
+  function out() { ME = null; C = []; if (S) S.mine = []; PICK = []; try { localStorage.removeItem('sbx-alerts-me'); localStorage.removeItem('sbx-sim-me'); } catch (x) { } who(); if (S) { draw(); mineView(); } else show('v-form'); }
   function mine() { return post('/simcup', { do: 'me', email: ME.e, k: ME.k }).then(function (o) { who(); if (!o) { if (ME) { show('v-pick'); } return; } S = o; C = o.clubs || []; names(); draw(); mineView(); }); }
   $('b-send').onclick = function () {
     var e = $('em').value.trim().toLowerCase(), v = $('club').value, L = find(v), n; if (v.trim() && L.length === 1) pick(L[0].id); else if (v.trim()) { hits(); $('err').textContent = L.length ? 'Tap your club in the list first.' : 'We couldn\'t find that club. Paste its page address, or type its number.'; return; }
@@ -353,7 +367,9 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); HIT = (HIT + (e.key === 'ArrowDown' ? 1 : B.length + (HIT < 0 ? 0 : -1))) % B.length; [].forEach.call(B, function (x, i) { x.classList.toggle('on', i === HIT); }); B[HIT].scrollIntoView({ block: 'nearest' }); }
     else if (e.key === 'Enter' && (HIT >= 0 || B.length === 1)) { e.preventDefault(); pick(B[Math.max(0, HIT)].getAttribute('data-p')); }
   };
-  $('find').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; if (b.getAttribute('data-p')) pick(b.getAttribute('data-p')); else { PICK = PICK.filter(function (c) { return c.id !== b.getAttribute('data-rm'); }); picked(); } };
+  $('find').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; if (b.id === 'b-put') return join(PICK.slice()); if (b.getAttribute('data-all')) { PICK = PICK.concat(others()); picked(); return; }
+    if (b.getAttribute('data-p')) pick(b.getAttribute('data-p')); else { PICK = PICK.filter(function (c) { return c.id !== b.getAttribute('data-rm'); }); picked(); } };
+  document.addEventListener('click', function (e) { var d = e.target.closest('summary'); d = d && d.parentNode; if (d && d.getAttribute('data-f')) FOLD[d.getAttribute('data-f')] = !d.open; });   // what you folded or opened stays that way when the list is drawn again
   document.addEventListener('click', function (e) { if (!e.target.closest('.fb')) $('hits').hidden = true; });
   $('clubs').onclick = function (e) {
     var b = e.target.closest('button'); if (!b) return; var add = b.getAttribute('data-in'), id = add || b.getAttribute('data-out') || b.getAttribute('data-id'), el = b.getAttribute('data-el');
