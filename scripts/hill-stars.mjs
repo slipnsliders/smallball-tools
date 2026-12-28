@@ -33,6 +33,18 @@ for (const id of ids) {
     read++;
   } catch (e) { failed++; if (old.clubs[id]) out.clubs[id] = old.clubs[id]; console.log("club " + id + ": " + e.message); }
 }
+// 🤖 the same for every club signed up for the Weekend Sim Cup (docs/simcup/stars.json, read by the bot to pick its star bracket)
+try {
+  const SIM = "docs/simcup/stars.json", was = readJSON(SIM) || { v: 1, clubs: {} }, now = { v: 1, clubs: {} }, q = await (await fetch("https://smallball-bot.bamafan425.workers.dev/simcup")).json();
+  for (const id of new Set([...(q.in || []), ...((q.next || {}).in || [])].map((x) => String(x.id)))) {
+    if (out.clubs[id]) { now.clubs[id] = { stars: out.clubs[id].stars }; continue; }
+    await sleep(500);
+    try { const r = await fetch("https://play.smallball.com/teams/" + id + "/profile", { headers: Object.assign({ Accept: "application/json", "User-Agent": "SmallBall-Tools Sim Cup stars (github.com/slipnsliders/smallball-tools)" }, COOKIE ? { Cookie: COOKIE } : {}) }), d = await r.json(), t = d && d.stars != null ? d : (d.team || d); if (!r.ok || !isFinite(Number(t.stars)) || t.stars == null) throw new Error("no stars"); now.clubs[id] = { stars: Number(t.stars) }; }
+    catch (e) { if (was.clubs[id]) now.clubs[id] = was.clubs[id]; }
+  }
+  if (JSON.stringify(now) !== JSON.stringify(was)) fs.writeFileSync(SIM, JSON.stringify(now));
+  console.log("Sim Cup stars: " + Object.keys(now.clubs).length + " clubs.");
+} catch (e) { console.log("Sim Cup stars skipped: " + e.message); }
 const text = JSON.stringify(out);
 if (text !== JSON.stringify(old)) fs.writeFileSync(OUT, text);
 console.log(`Hill club stars: ${read} read, ${failed} failed, ${ids.size} clubs.`);

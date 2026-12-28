@@ -1,10 +1,10 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<!DOCTYPE html><html lang="en" class="one-own-h1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sim Cup standings and game history · SmallBall.Club</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A4%96%3C/text%3E%3C/svg%3E">
 <meta name="description" content="Every club's record and every game from the Sim Cup, SmallBall's simulated tournament on SBSN.">
 <meta property="og:title" content="🤖 Sim Cup: standings and game history">
 <meta property="og:description" content="Every club's record and every simulated game, added as each one airs on SBSN.">
-<meta property="og:image" content="https://smallball.club/simcup/practice-game.webp">
+<meta property="og:image" content="https://smallball.club/simcup/img/share.jpg">
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- 📖 Sim Cup record book (Benton, Dec 27, 2026: "standings and game history page to make it feel "real" so we can have a record of
      results"). Everything comes from the bot (/simcup/results), which the show fills one game at a time AFTER each final airs, so
@@ -15,14 +15,19 @@
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 a{color:var(--gold)}
-.wrap{max-width:960px;margin:0 auto;padding:28px 16px 48px}
+.wrap{max-width:960px;margin:0 auto;padding:10px 16px 48px}
 h1{margin:0;font-size:clamp(32px,7vw,56px);line-height:1.05;color:#fff}h2{margin:34px 0 10px;font-size:24px;color:#fff}h3{margin:22px 0 8px;font-size:20px;color:var(--gold)}
-.sub{margin:10px 0 0}.muted{color:var(--muted);font-size:15px}
+.band{background:linear-gradient(rgba(11,20,40,.2),rgba(11,20,40,.35) 50%,var(--bg)),url(../img/room.webp) 50% 24%/max(100%,900px) auto #0b1428}
+.band>div{max-width:960px;margin:0 auto;padding:26px 16px 20px;display:flex;align-items:center;gap:26px}.band img{width:124px;height:auto;flex:none;filter:drop-shadow(0 8px 8px rgba(0,0,0,.55))}
+.band h1{font-size:clamp(38px,8vw,72px);line-height:1;text-shadow:0 3px 0 #0b1428,0 8px 20px rgba(0,0,0,.7)}.band p{margin:10px 0 0;font:800 24px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--gold);text-transform:uppercase;letter-spacing:.03em}
+.sub{margin:0}.muted{color:var(--muted);font-size:15px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0}
 select{font:inherit;max-width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--edge);background:#15264a;color:var(--ink);color-scheme:dark}
 button{font:inherit;cursor:pointer}:is(button,a,select):focus-visible{outline:3px solid #fff;outline-offset:2px}
+.bks{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}.bks button{background:var(--panel);color:var(--ink);border:1px solid var(--edge);border-radius:999px;padding:9px 16px;font-weight:700}.bks button[aria-pressed=true]{background:var(--gold);color:#1b1400;border-color:var(--gold)}
+#champ{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 14px}
 .card{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:16px;margin:16px 0 0}
-.champ{border:2px solid var(--gold);text-align:center}.champ b{display:block;font-size:28px;line-height:1.15;color:#fff}.champ p{margin:6px 0 0}
+.champ{border:2px solid var(--gold);text-align:center;background:linear-gradient(rgba(14,27,51,.55),rgba(11,20,40,.92)),url(../img/room.webp) 50% 30%/cover}.champ img{display:block;width:96px;height:auto;margin:0 auto 6px}.champ b{display:block;font:400 32px/1.15 "Alfa Slab One",Rockwell,Georgia,serif;color:#fff}.champ p{margin:6px 0 0}
 .recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.recs .card{margin:0}.recs small{display:block;color:var(--muted);font-size:14px}.recs b{display:block;font-size:20px;color:#fff}
 .tw{border:1px solid var(--edge);border-radius:14px;background:var(--panel);overflow-x:auto}
 table{width:100%;border-collapse:collapse}th{font-size:14px;color:var(--muted);text-align:right;padding:10px 8px;white-space:nowrap}td{padding:9px 8px;border-top:1px solid #1d2d52;text-align:right;font-variant-numeric:tabular-nums}
@@ -35,21 +40,22 @@ th:first-child,td:first-child{text-align:right;color:var(--gold);font-weight:700
 .bx{background:none;border:0;padding:6px 0 0;margin:0;min-height:0;color:var(--gold);text-decoration:underline;font-size:15px}
 .box{margin-top:10px}.box .tw{margin:0 0 10px;background:#0b1428}.box th,.box td{padding:6px 7px;font-size:15px}.box th:first-child,.box td:first-child{text-align:left;color:var(--ink);width:auto;white-space:nowrap}.box th:nth-child(2),.box td:nth-child(2),.box th:last-child,.box td:last-child{text-align:right}
 .game.open{grid-column:1/-1}.rounds{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:0 12px;align-items:start}
-@media(max-width:600px){.hm{display:none}.st{white-space:normal}.rounds{grid-template-columns:1fr}}
+@media(max-width:600px){.band>div{gap:16px}.band img{width:92px}.hm{display:none}.st{white-space:normal}.rounds{grid-template-columns:1fr}}
 </style><script src="../../assets/sitebar.js?v=20261226b" defer></script><link rel="stylesheet" href="../../assets/one-style.css?v=1">
-</head><body><main class="wrap">
-<h1>Sim Cup record book</h1>
-<p class="sub">Standings and every game from <a href="../">the Sim Cup</a>. These are <b>simulated games, not real SmallBall games</b>. Each one shows up here after it airs on <a href="https://www.twitch.tv/SmallBallSportsNetwork">SBSN</a>.</p>
+</head><body><header class="band"><div><img src="../img/cup.webp" width="223" height="335" alt="The Sim Cup trophy"><div><h1>Sim Cup record book</h1><p>Every club. Every game.</p></div></div></header>
+<main class="wrap">
+<p class="sub">Standings and every game from <a href="../">the Weekend Sim Cup</a>, all three brackets. These are <b>simulated games run by fans, not official SmallBall</b>, and none of them count anywhere else. Each one shows up here after it airs on <a href="https://www.twitch.tv/SmallBallSportsNetwork">SBSN</a>.</p>
 <div class="bar"><select id="cup" aria-label="Which Sim Cup" hidden></select><select id="pick" aria-label="Show one club" hidden></select></div>
+<div class="bks" id="bks" hidden><button type="button" data-k="">All brackets</button><button type="button" data-k="3">8 to 10★</button><button type="button" data-k="2">5 to 7.9★</button><button type="button" data-k="1">Under 5★</button></div>
 <p id="now" class="muted" role="status">Loading…</p>
 <div id="champ"></div>
-<section id="s-st" hidden><h2>Standings</h2><div class="tw" id="st"></div><p class="muted" id="st-n">W and L are wins and losses. RF and RA are runs scored and allowed. Tap a club to see its games.</p></section>
+<section id="s-st" hidden><h2>Standings</h2><div id="st"></div><p class="muted" id="st-n">W and L are wins and losses. RF and RA are runs scored and allowed. Tap a club to see its games.</p></section>
 <section id="s-rec" hidden><h2 id="rec-h">Cup records</h2><div class="recs" id="rec"></div></section>
 <section id="s-g" hidden><h2 id="g-h">Game history</h2><div id="games"></div></section>
 </main>
 <script>
 (function () {
-  var API = 'https://smallball-bot.bamafan425.workers.dev/simcup', D = null, F = [], CUP = '', CLUB = '', OPEN = {}, BOX = {}, PLACE = ['🏆 Champion', '2nd place', '3rd place', '4th place'];
+  var API = 'https://smallball-bot.bamafan425.workers.dev/simcup', D = null, F = [], CUP = '', CLUB = '', OPEN = {}, BOX = {}, BKT = '', BK = [[3, '8 to 10★'], [2, '5 to 7.9★'], [1, 'Under 5★']], PLACE = ['🏆 Champion', '2nd place', '3rd place', '4th place'];
   function $(i) { return document.getElementById(i); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function get(q) { return fetch(API + q, { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (o) { if (!o.ok) throw 0; return o; }); }
@@ -59,12 +65,13 @@ th:first-child,td:first-child{text-align:right;color:var(--gold);font-weight:700
   function win(g) { return g.a.s > g.b.s ? g.a : g.b; }
   function lose(g) { return g.a.s > g.b.s ? g.b : g.a; }
   function key(g) { return g.cup + ':' + g.id; }
-  function rows(all) {
+  function bn(b) { var x = BK.filter(function (y) { return y[0] === b; })[0]; return x ? x[1] : ''; }
+  function rows(all, bk) {
     var R = {}, row = function (c) { return R[c.id] = R[c.id] || { id: c.id, n: c.n, w: 0, l: 0, f: 0, a: 0, titles: 0, last: 0, by: {}, lab: '' }; };
-    F.forEach(row);
+    if (!all) F.forEach(function (c) { if (c.bk === bk) row(c); });
     D.forEach(function (d) {
-      d.games.forEach(function (g) { [[g.a, g.b], [g.b, g.a]].forEach(function (p) { var r = row(p[0]); r.n = p[0].n; r.f += p[0].s; r.a += p[1].s; if (p[0].s > p[1].s) r.w++; else { r.l++; r.last = g.id; r.lab = g.lab; } }); });
-      (d.places || []).forEach(function (id, i) { var r = R[id]; if (!r) return; if (!i) r.titles++; if (!all) r.place = i + 1; });
+      d.games.forEach(function (g) { if (!all && g.bk !== bk) return; [[g.a, g.b], [g.b, g.a]].forEach(function (p) { var r = row(p[0]); r.n = p[0].n; r.f += p[0].s; r.a += p[1].s; if (p[0].s > p[1].s) r.w++; else { r.l++; r.last = g.id; r.lab = g.lab; } }); });
+      BK.forEach(function (b) { if (!all && b[0] !== bk) return; ((d.res && d.res[b[0]] && d.res[b[0]].places) || []).forEach(function (id, i) { var r = R[id]; if (!r) return; if (!i) r.titles++; if (!all) r.place = i + 1; }); });
     });
     return Object.keys(R).map(function (k) { return R[k]; }).sort(all
       ? function (x, y) { return y.titles - x.titles || y.w - x.w || x.l - y.l || (y.f - y.a) - (x.f - x.a) || (x.n < y.n ? -1 : 1); }
@@ -76,7 +83,7 @@ th:first-child,td:first-child{text-align:right;color:var(--gold);font-weight:700
   }
   function gameHtml(g) {
     var side = function (c, o) { return '<div class="ln ' + (c.s > o.s ? 'won' : 'lost') + '"><span>' + esc(c.n) + '</span><b>' + c.s + '</b></div>'; };
-    return '<div class="game' + (OPEN[key(g)] ? ' open' : '') + '"><p class="muted">' + esc(g.lab || 'Game ' + g.id) + (g.inn !== 9 ? ' · ' + g.inn + ' innings' : '') + '</p>' + side(g.a, g.b) + side(g.b, g.a) + (g.star ? '<p>' + esc(g.star) + '</p>' : '') +
+    return '<div class="game' + (OPEN[key(g)] ? ' open' : '') + '"><p class="muted">' + esc(bn(g.bk) + ' · ' + (g.lab || 'Game ' + g.id)) + (g.inn !== 9 ? ' · ' + g.inn + ' innings' : '') + '</p>' + side(g.a, g.b) + side(g.b, g.a) + (g.star ? '<p>' + esc(g.star) + '</p>' : '') +
       (g.box ? '<button type="button" class="bx" data-b="' + key(g) + '" aria-expanded="' + !!OPEN[key(g)] + '">' + (OPEN[key(g)] ? 'Hide box score' : 'Box score') + '</button>' + (OPEN[key(g)] ? '<div class="box">' + boxHtml(g) + '</div>' : '') : '') + '</div>';
   }
   function boxHtml(g) {
@@ -99,30 +106,33 @@ th:first-child,td:first-child{text-align:right;color:var(--gold);font-weight:700
   }
   function draw() {
     var all = CUP === 'all', d = D[0], G = []; D.forEach(function (x) { x.games.forEach(function (g) { g.cup = x.n; G.push(g); }); });
-    var R = rows(all), nm = {}; R.forEach(function (r) { nm[r.id] = r.n; }); if (CLUB && !nm[CLUB]) CLUB = '';
-    var next = (d.nights || []).filter(function (t) { return t > Date.now(); })[0];
-    $('now').textContent = d.off && !all ? 'This Sim Cup was called off.' : (G.length ? plural(G.length, 'game') + ' in the book.' : 'No games yet.') + (!all && next && !d.places ? ' Next night: ' + when(next) + '.' : '');
-    var P = !all && d.places; $('champ').innerHTML = P ? '<div class="card champ"><p class="muted">🏆 Sim Cup champion</p><b>' + esc(nm[P[0]] || 'Club ' + P[0]) + '</b>' + (P.length > 1 ? '<p>' + P.slice(1).map(function (id, i) { return PLACE[i + 1] + ': ' + esc(nm[id] || 'Club ' + id); }).join(' · ') + '</p>' : '') + '</div>' : '';
-    $('s-st').hidden = !R.length; $('st').innerHTML = '<table><tr><th>#</th><th>Club</th><th>W</th><th>L</th><th class="hm">RF</th><th class="hm">RA</th><th>+/-</th><th>' + (all ? 'Titles' : 'Where they are') + '</th></tr>' + R.map(function (r, i) { var df = r.f - r.a; return '<tr><td>' + (i + 1) + '</td><td><button type="button" class="club" data-c="' + esc(r.id) + '">' + esc(r.n) + '</button></td><td>' + r.w + '</td><td>' + r.l + '</td><td class="hm">' + r.f + '</td><td class="hm">' + r.a + '</td><td>' + (df > 0 ? '+' : '') + df + '</td><td>' + (all ? (r.titles ? '🏆 ' + r.titles : '0') : state(r)) + '</td></tr>'; }).join('') + '</table>';
+    var on = BK.filter(function (b) { return !BKT || String(b[0]) === BKT; }), nm = {}; G.forEach(function (g) { nm[g.a.id] = g.a.n; nm[g.b.id] = g.b.n; }); F.forEach(function (c) { nm[c.id] = c.n; }); if (CLUB && !nm[CLUB]) CLUB = '';
+    $('bks').hidden = all || !(G.length || F.length); [].forEach.call($('bks').children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-k') === BKT)); }); if (all) on = [[0, '']];
+    var next = (d.nights || []).filter(function (t) { return t > Date.now(); })[0], done = d.res && Object.keys(d.res).length;
+    $('now').textContent = d.off && !all ? 'This Sim Cup was called off.' : (G.length ? plural(G.length, 'game') + ' in the book.' : 'No games yet.') + (!all && next ? ' Next night: ' + when(next) + '.' : '');
+    $('champ').innerHTML = all ? '' : on.map(function (b) { var P = d.res && d.res[b[0]] && d.res[b[0]].places; return P ? '<div class="card champ"><img src="../img/cup.webp" width="223" height="335" alt=""><p>' + b[1] + ' champion</p><b>' + esc(nm[P[0]] || 'Club ' + P[0]) + '</b><p class="muted">' + P.slice(1).map(function (id, i) { return PLACE[i + 1] + ': ' + esc(nm[id] || 'Club ' + id); }).join('<br>') + '</p></div>' : ''; }).join('');
+    var T = on.map(function (b) { return [b[1], rows(all, b[0])]; }).filter(function (x) { return x[1].length; });
+    $('s-st').hidden = !T.length; $('st').innerHTML = T.map(function (x) { return (x[0] ? '<h3>' + x[0] + '</h3>' : '') + '<div class="tw"><table><tr><th>#</th><th>Club</th><th>W</th><th>L</th><th class="hm">RF</th><th class="hm">RA</th><th>+/-</th><th>' + (all ? 'Titles' : 'Where they are') + '</th></tr>' + x[1].map(function (r, i) { var df = r.f - r.a; return '<tr><td>' + (i + 1) + '</td><td><button type="button" class="club" data-c="' + esc(r.id) + '">' + esc(r.n) + '</button></td><td>' + r.w + '</td><td>' + r.l + '</td><td class="hm">' + r.f + '</td><td class="hm">' + r.a + '</td><td>' + (df > 0 ? '+' : '') + df + '</td><td>' + (all ? (r.titles ? '🏆 ' + r.titles : '0') : state(r)) + '</td></tr>'; }).join('') + '</table></div>'; }).join('');
+    if (BKT && !all) G = G.filter(function (g) { return String(g.bk) === BKT; });
     $('s-rec').hidden = !G.length; if (G.length) { $('rec-h').textContent = all ? 'All-time records' : 'Cup records'; $('rec').innerHTML = records(G); }
-    $('pick').hidden = !G.length; $('pick').innerHTML = '<option value="">All clubs</option>' + R.slice().sort(function (x, y) { return x.n.localeCompare(y.n); }).map(function (r) { return '<option value="' + esc(r.id) + '"' + (r.id === CLUB ? ' selected' : '') + '>' + esc(r.n) + ' #' + esc(r.id) + '</option>'; }).join('');
+    $('pick').hidden = !G.length; $('pick').innerHTML = '<option value="">All clubs</option>' + Object.keys(nm).map(function (id) { return { id: id, n: nm[id] }; }).sort(function (x, y) { return x.n.localeCompare(y.n); }).map(function (r) { return '<option value="' + esc(r.id) + '"' + (r.id === CLUB ? ' selected' : '') + '>' + esc(r.n) + ' #' + esc(r.id) + '</option>'; }).join('');
     $('s-g').hidden = !G.length; $('g-h').textContent = CLUB ? nm[CLUB] + ': every game' : 'Game history';
     var S = {}, O = []; G.filter(function (g) { return !CLUB || g.a.id === CLUB || g.b.id === CLUB; }).sort(function (x, y) { return y.cup - x.cup || y.night - x.night || y.id - x.id; }).forEach(function (g) { var k = g.cup + ':' + g.night; if (!S[k]) { S[k] = []; O.push(k); } S[k].push(g); });
-    $('games').innerHTML = O.map(function (k) { var L = S[k], g = L[0]; return '<h3>' + (all ? 'Sim Cup ' + g.cup + ', night ' : 'Night ') + g.night + ' · ' + day(((D.filter(function (x) { return x.n === g.cup; })[0] || {}).nights || [])[g.night - 1] || L[L.length - 1].t) + '</h3><div class="rounds">' + L.map(gameHtml).join('') + '</div>'; }).join('') || '<p class="muted">No games yet for this club.</p>';
+    $('games').innerHTML = O.map(function (k) { var L = S[k], g = L[0]; return '<h3>' + (all ? 'Weekend ' + g.cup + ', night ' : 'Night ') + g.night + ' · ' + day(((D.filter(function (x) { return x.n === g.cup; })[0] || {}).nights || [])[g.night - 1] || L[L.length - 1].t) + '</h3><div class="rounds">' + L.map(gameHtml).join('') + '</div>'; }).join('') || '<p class="muted">No games yet for this club.</p>';
   }
   function load() {
     var want = CUP;
     return get('/results' + (want && want !== 'all' ? '?n=' + want : '')).then(function (o) {
       var need = []; if (want === 'all') for (var i = 1; i < o.cups; i++) need.push(get('/results?n=' + i));
-      return Promise.all(need.concat(want === 'all' || o.n !== o.cups ? [] : get('').catch(function () { return null; }))).then(function (X) {
-        if (want !== CUP) return; F = [];
-        if (want === 'all') D = [o].concat(X); else { D = [o]; var s = X[0]; if (s && s.in && !s.open) F = s.in.slice(0, s.cap); }   // before the first game: the locked field at 0 and 0
-        $('cup').hidden = o.cups < 2; if (o.cups > 1) { var h = '<option value="all">All-time</option>'; for (var c = o.cups; c > 0; c--) h += '<option value="' + c + '">Sim Cup ' + c + '</option>'; $('cup').innerHTML = h; $('cup').value = want || String(o.n); }
+      return Promise.all(need).then(function (X) {
+        if (want !== CUP) return; D = want === 'all' ? [o].concat(X) : [o]; F = want === 'all' ? [] : o.in || [];   // before the first game: the locked field at 0 and 0
+        $('cup').hidden = o.cups < 2; if (o.cups > 1) { var h = '<option value="all">All-time</option>'; for (var c = o.cups; c > 0; c--) h += '<option value="' + c + '">Weekend ' + c + '</option>'; $('cup').innerHTML = h; $('cup').value = want || String(o.n); }
         draw();
       });
     }).catch(function () { if (!D) $('now').textContent = 'The record book didn\'t load. Refresh in a minute.'; });
   }
   function club(id) { CLUB = id; try { history.replaceState(null, '', id ? '#club=' + id : location.pathname); } catch (e) { } draw(); }
+  $('bks').onclick = function (e) { var b = e.target.closest('button'); if (b) { BKT = b.getAttribute('data-k'); draw(); } };
   $('cup').onchange = function () { CUP = this.value; load(); };
   $('pick').onchange = function () { club(this.value); };
   $('st').onclick = function (e) { var b = e.target.closest('[data-c]'); if (b) { club(b.getAttribute('data-c')); ($('s-g').hidden ? $('st') : $('s-g')).scrollIntoView({ behavior: 'smooth' }); } };
@@ -131,7 +141,7 @@ th:first-child,td:first-child{text-align:right;color:var(--gold);font-weight:700
     if (OPEN[k] && !BOX[k]) { delete BOX[k]; get('/results?n=' + p[0] + '&box=' + p[1]).then(function (o) { BOX[k] = o.box; }, function () { BOX[k] = null; }).then(draw); } draw();
   };
   CLUB = (/club=(\d+)/.exec(location.hash) || [])[1] || ''; load();
-  setInterval(function () { if (!document.hidden && D && CUP !== 'all' && !D[0].places && (D[0].nights || []).some(function (t) { return Date.now() > t && Date.now() < t + 4 * 36e5; })) load(); }, 60000);   // while a night is on
+  setInterval(function () { if (!document.hidden && D && CUP !== 'all' && (D[0].nights || []).some(function (t) { return Date.now() > t && Date.now() < t + 4 * 36e5; })) load(); }, 60000);   // while a night is on
 })();
 </script>
 </body></html>

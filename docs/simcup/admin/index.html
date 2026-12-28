@@ -14,17 +14,18 @@ button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:10px 16
 .row{border-top:1px solid #1d2d52;padding:10px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row span{flex:1 1 240px;overflow-wrap:anywhere}.row small{display:block;color:var(--muted)}.row button{margin:0;padding:7px 12px}
 #msg{font-weight:700;min-height:1.5em;margin:0 0 10px}
 </style><link rel="stylesheet" href="../../assets/one-style.css?v=1"></head><body><div class="wrap">
-<h1>Sim Cup</h1><p><a href="../">Open the sign-up page</a></p><p id="msg" role="status"></p>
+<h1>Weekend Sim Cup</h1><p><a href="../">Open the sign-up page</a></p><p id="msg" role="status"></p>
 <div class="card" id="login"><label for="k">Admin key</label><input id="k" type="password" autocomplete="off"><button class="go" id="b-in">Open</button></div>
 <div id="v" hidden>
 <div class="card"><h2>Date and sign-ups</h2>
 <label for="at">First night starts (Eastern time)</label><input id="at" type="datetime-local">
 <label for="cl">Sign-ups close and lineups lock (Eastern time)</label><input id="cl" type="datetime-local"><p class="muted" style="margin:4px 0 0">Leave at least two hours before the show so the bracket can be built. Empty = no closing time.</p>
-<label for="cap">Most clubs in the bracket</label><select id="cap"><option>8</option><option>16</option><option>32</option><option>64</option></select>
+<label for="cap">Most clubs in each bracket</label><select id="cap"><option>8</option><option>16</option><option>32</option><option>64</option></select>
 <label for="ng">Nights in a row</label><select id="ng"><option>1</option><option>2</option><option>3</option></select>
 <label for="op">Sign-ups</label><select id="op"><option value="1">Open</option><option value="0">Closed</option></select>
 <button class="go" id="b-save">Save</button></div>
 <div class="card"><h2>Results and refunds</h2><p class="muted" style="margin:0">The show sends the results by itself. Use this only if it didn't, or to fix a mistake. Saving pays the Club Bucks bets.</p>
+<label for="bk">Bracket</label><select id="bk"><option value="3">8 to 10★</option><option value="2">5 to 7.9★</option><option value="1">Under 5★</option></select>
 <div id="pl"></div><button class="go" id="b-res">Save the results</button> <button class="one-alt" id="b-off"></button><p class="muted" id="off-t" style="margin:8px 0 0"></p></div>
 <div class="card"><h2 id="n"></h2><div id="list"></div><button class="one-alt" id="b-copy">Copy the club list</button></div>
 </div></div>
@@ -41,19 +42,21 @@ button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:10px 16
   }
   function list() {
     var A = D.all, seen = {}; A.forEach(function (x) { var o = OWN[x.id]; if (o) seen[o.k] = (seen[o.k] || 0) + 1; });
-    $('n').textContent = A.length + (A.length === 1 ? ' club' : ' clubs') + ' signed up';
-    $('list').innerHTML = A.map(function (x, i) { var o = OWN[x.id]; return '<div class="row"><span>' + (i < D.cfg.cap ? i + 1 : 'Waiting ' + (i + 1 - D.cfg.cap)) + '. <b>' + esc(x.n) + '</b> #' + esc(x.id) + '<small>' + (o ? esc(o.n) + ' · ' + esc(o.st) + '★' + (seen[o.k] > 1 ? ' · same owner has ' + seen[o.k] + ' in' : '') + '<br>' : '') + esc(x.mail) + (x.dc ? ' · Discord: ' + esc(x.dc) : '') + '</small></span><button class="one-alt" data-x="' + esc(x.id) + '">Take out</button></div>'; }).join('') || '<p class="muted">Nobody yet.</p>';
+    $('n').textContent = A.length + (A.length === 1 ? ' club' : ' clubs') + ' signed up' + (D.next ? ' for next weekend' : '');
+    $('list').innerHTML = A.map(function (x, i) { var o = OWN[x.id]; return '<div class="row"><span>' + (i + 1) + '. <b>' + esc(x.n) + '</b> #' + esc(x.id) + '<small>' + BK[x.bk] + (x.st == null ? ' (stars not known yet)' : ', ' + x.st + '★') + (x.wait ? ' · waiting list' : '') + '<br>' + (o ? esc(o.n) + (seen[o.k] > 1 ? ' · same owner has ' + seen[o.k] + ' in' : '') + '<br>' : '') + esc(x.mail) + (x.dc ? ' · Discord: ' + esc(x.dc) : '') + '</small></span><button class="one-alt" data-x="' + esc(x.id) + '">Take out</button></div>'; }).join('') || '<p class="muted">Nobody yet.</p>';
   }
+  var BK = { 3: '8 to 10★', 2: '5 to 7.9★', 1: 'Under 5★' };
   function places() {
-    var F = D.all.slice(0, D.cfg.cap), P = (D.res && D.res.places) || [], h = '';
+    var b = Number($('bk').value), F = D.in.filter(function (x) { return x.bk === b && !x.wait; }), P = (D.res && D.res[b] && D.res[b].places) || [], h = '';
     for (var i = 0; i < Math.min(4, F.length); i++) h += '<label for="p' + i + '">' + ['Champion', '2nd', '3rd', '4th'][i] + '</label><select id="p' + i + '"><option value="">Pick a club</option>' + F.map(function (x) { return '<option value="' + esc(x.id) + '"' + (P[i] === x.id ? ' selected' : '') + '>' + esc(x.n) + ' #' + esc(x.id) + '</option>'; }).join('') + '</select>';
     $('pl').innerHTML = h; $('b-res').hidden = !D.started || !F.length; $('pl').hidden = $('b-res').hidden; $('b-off').textContent = D.cfg.off ? 'The night is back on' : 'Call the night off';
     $('off-t').textContent = D.cfg.off ? 'The night is called off. Every bet goes back.' : D.started ? 'Calling it off sends every bet back.' : 'The results boxes show up here once the show starts. Calling it off sends every bet back.';
   }
+  $('bk').onchange = places;
   function twice(b) { if (b.textContent === 'Tap again') return true; var was = b.textContent; b.textContent = 'Tap again'; setTimeout(function () { if (b.textContent === 'Tap again') b.textContent = was; }, 4000); return false; }
   $('b-res').onclick = function () {
     var p = [].map.call($('pl').querySelectorAll('select'), function (s) { return s.value; }); if (p.some(function (x, i) { return !x || p.indexOf(x) !== i; })) { $('msg').textContent = 'Pick a different club for each place.'; return; }
-    if (twice(this)) { this.textContent = 'Save the results'; call({ do: 'result', n: D.cfg.n, places: p }).then(function (ok) { if (ok) $('msg').textContent = 'Results saved.'; }); }
+    if (twice(this)) { this.textContent = 'Save the results'; call({ do: 'result', n: D.cfg.n, bk: Number($('bk').value), places: p }).then(function (ok) { if (ok) $('msg').textContent = 'Results saved.'; }); }
   };
   $('b-off').onclick = function () { if (twice(this)) { this.textContent = D.cfg.off ? 'The night is back on' : 'Call the night off'; call({ do: 'cancel', off: !D.cfg.off }); } };
   function open() { key = $('k').value.trim() || key; if (key) call({ do: 'all' }).then(function (ok) { if (ok) try { sessionStorage.setItem('sbclan-admin', key); } catch (e) { } }); }
