@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.443.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.443.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.443.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.443.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.443.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.443.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.443.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.443.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.67 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 28, 2026 (Club Kit 1.443.1: a smoother Follow the ball)
+- 🎥 **Follow the ball is smoother** (Club Kit 1.443.1): the camera glides after a hit instead of chasing it, gives a hard-hit ball a little more room, and no longer hops when a new fielder gets near the ball or a throw goes up.
 
 ## December 28, 2026 (Club Kit 1.443.0: one Look for the whole site)
 - 🎨 **One Look: 🕰️ 2005 or ✨ Modern** (Club Kit 1.443.0): press Look in the 🧰 Club Kit menu or the button at the top of Leagues, and the whole site changes together. 2005 is the start.

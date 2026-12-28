@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.443.0
+// @version      1.443.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @exclude      https://play.smallball.com/soccer*
@@ -642,7 +642,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.443.0";   // filled in by the build
+  const KIT_VERSION = "1.443.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4754,6 +4754,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.443.1", d: "Dec 28", k: "fix", items: ["🎥 <b>Follow the ball is smoother.</b> The camera glides after a hit instead of chasing it, gives a hard-hit ball a little more room, and no longer hops when a new fielder gets near the ball or a throw goes up."] },
     { v: "1.443.0", d: "Dec 28", k: "big", items: ["🎨 <b>One Look for the whole site: 🕰️ 2005 or ✨ Modern.</b> Press <b>Look</b> in the 🧰 Club Kit menu, or the button at the top of Leagues, and everything changes together. 2005 is the start.", "🌈 <b>Your site colors are inside Modern:</b> SmallBall's own, 12 more sets, or your own mix, in ⚙️ All settings → 🎨 Look. Modern remembers which one you had.", "☀️ <b>Modern is light by day.</b> My SmallBall, the Hill, Tickets, Tournaments and the kit's other pages stayed dark even with SmallBall on Light. Now they follow SmallBall's Auto / Light / Dark switch.", "🧹 <b>Gone:</b> the Today's look and Night buttons on team pages. Day and night is the 🌙 at the top."] },
     { v: "1.442.0", d: "Dec 28", k: "big", items: ["🎥 <b>Follow the ball.</b> A new button under every game, live or replay. Press it and the picture leans in for the pitch, follows the ball through the play and settles back on the infield. The men stay sharp up close.", "📋 The score, count, outs and runners move above the park while it’s on. Press the button again for the whole park. Faster than 2×, you see the whole park too.", "It starts off. ⚙ → 📺 Game player hides the button."] },
     { v: "1.441.0", d: "Dec 27", sw: ["games05"], items: ["🕰️ <b>The Games page has the 2005 look</b>, to match Leagues: Welcome to the Games! up top with quick links, where your club stands, four color doors for Play, Good match, ProLeague and Exhibition, and plain boxes and tables, day and night. Every button is still SmallBall's own and works like before, on the old and the New Games page. It shows while 🕰️ 2005 Classic or 🌙 2005 Night is on. Rather have it the other way? Press ↩ Today's layout on the page."] },
@@ -36825,40 +36826,51 @@ html.sbx-vin.sbx-g5.sbx-g5 main.wrap .gp-acts { gap: 8px; } html.sbx-vin.sbx-g5.
 
   // ---------- where to look. SmallBall's field is 1160 × 730 units; vw = how many of them fit across the picture (smaller = closer) ----------
   const FW = 1160, FH = 730, X0 = 95, X1 = 1065;   // X0 to X1: the park itself, without the strips beside it
-  const PLATE = { x: 580, y: 590 }, IDLE = 560, PITCH = 450, PLAY = 520, WIDE = 900, MAXRATE = 2.4;
+  const PLATE = { x: 580, y: 590 }, IDLE = 560, PITCH = 470, PLAY = 540, WIDE = 900, MAXRATE = 2.4;
   const cam = { x: 580, y: 365, l: Math.log(FW), vx: 0, vy: 0, vl: 0 };   // l = ln(vw), so leaning in and out feels even
+  const aim = { x: 580, y: 365, l: Math.log(FW), tau: 0.8 };   // where the camera is asked to go, itself softened, so a new ball, man or phase never starts a move with a snap
   let t0 = 0, clk0 = -1, rate = 1, fast = false, H = null, Z = { s: 1, x: 0, y: 0 };
+  const LAG = 0.38, SPD = 0.09, SOFT = 0.07, ROOM = 0.3, MORE = 170, FIRM = 0.55;   // how softly it follows a ball in play (seconds), and the extra room for a fast one
   const FULL = { x: 580, y: 365, vw: 0, tau: 0.55 };
   // a spring without bounce (critically damped): speeds up and slows down gently, whatever the frame rate
   const ease = (v, vel, to, tau, dt) => { const w = 2 / tau, q = w * dt, k = 1 / (1 + q + 0.48 * q * q + 0.235 * q * q * q), d = v - to, tmp = (vel + w * d) * dt; return [to + (d + tmp) * k, (vel - w * tmp) * k]; };
   const clamp = (v, a, b) => (a > b ? (a + b) / 2 : Math.max(a, Math.min(b, v)));
 
+  // the same, but it slows down into the edge instead of stopping dead there
+  const bend = (d, k) => (d > 30 * k ? d : k * Math.log(1 + Math.exp(d / k))), soft = (v, a, b) => { const k = Math.min(22, (b - a) / 8); return k < 0.5 ? clamp(v, a, b) : b - bend(b - (a + bend(v - a, k)), k); };
+
   function look(e, V, now, f) {
     if (e.mode !== "watch" || e.gameOver || e.phase === "change" || !(Number(e.pitchCount) > 0 || e.phase === "windup" || e.phase === "flight")) { H = null; return FULL; }
     if (fast) return FULL;
     const at = (x, y, z) => V.project(x, y, z || 0), man = (m) => { const v = e.personView(m), p = at(v.x, v.y, 0); return { x: p.x, y: p.y - 15 }; };
-    if (e.phase === "windup" || (e.phase === "flight" && !e.hit)) { H = null; return { x: PLATE.x, y: PLATE.y + 20, vw: PITCH, tau: 0.6 }; }
+    if (e.phase === "windup" || (e.phase === "flight" && !e.hit)) { H = null; return { x: PLATE.x, y: PLATE.y + 20, vw: PITCH, tau: 0.75 }; }
     if (e.phase === "play" && e.hit) {
       if (!H || H.hit !== e.hit) H = { hit: e.hit, at: now, held: 0, over: 0 };
       if (e.ballHolder != null && now - H.at > 250) H.held = H.held || now;
       const d = e.ballShow || { dx: 0, dy: 0 }, b = at(e.ballAt.x + d.dx, e.ballAt.y + d.dy, e.ballAt.z);
       if (!H.held && !H.over && (!e.ballLive || e.ballTime > e.hit.path.totalTime) && e.play && e.play.homer) H.over = now;
-      if (H.over) { if (now - H.over < 1300) return H.wall || (H.wall = { x: b.x, y: b.y, vw: PLAY, tau: 0.35 }); return { x: 580, y: PLATE.y - 40, vw: 640, tau: 0.7 }; }   // the wall, then the trot
-      // the ball, the man closest to it, and (once a fielder has it) everyone still running
-      const pts = [b]; let near = null, nd = 1e9;
+      if (H.over) { if (now - H.over < 1300) return H.wall || (H.wall = { x: b.x, y: b.y, vw: PLAY + 40, tau: 0.5 }); return { x: 580, y: PLATE.y - 40, vw: 640, tau: 1 }; }   // the wall, then the trot
+      // the ball, the man closest to it, and (once a fielder has it) everyone still running. Each one is let in and out of the
+      // picture bit by bit (w: 0 to 1), so a new closest man never makes the camera hop
+      const dt = clamp((now - (H.t || now)) / 1000, 0, 0.1), W = H.w || (H.w = new Map()), want = new Map(); let near = null, nd = 1e9; H.t = now;
       for (const m of e.defence()) { const v = e.personView(m), q = Math.hypot(v.x - e.ballAt.x, v.y - e.ballAt.y); if (q < nd) { nd = q; near = m; } }
-      if (near) { const p = man(near); if (Math.abs(p.x - b.x) < 260 && Math.abs(p.y - b.y) < 170) pts.push(p); }
-      if (H.held) for (const [m, r] of e.running) if (!r || !r.out) pts.push(man(m));
-      // aim a little ahead of a moving ball: the spring trails by its own softness, and a hard-hit ball would outrun the picture
-      const dt = (now - (H.t || now)) / 1000, tau = H.held ? 0.32 : 0.22; if (dt > 0 && H.b) { const a = 1 - Math.exp(-dt / 0.03); H.vx += ((b.x - H.b.x) / dt - H.vx) * a; H.vy += ((b.y - H.b.y) / dt - H.vy) * a; } else if (!H.b) { H.vx = H.vy = 0; } H.t = now; H.b = b;
-      const lx = clamp(H.vx * tau, -260, 260), ly = clamp(H.vy * tau, -200, 200);
+      if (near) { const p = man(near); if (Math.abs(p.x - b.x) < 260 && Math.abs(p.y - b.y) < 170) want.set(near, 1); }
+      if (H.held) for (const [m, r] of e.running) if (!r || !r.out) want.set(m, 1);
+      for (const m of want.keys()) if (!W.has(m)) W.set(m, 0);
+      const pts = [b]; for (const [m, w0] of W) { const w = w0 + ((want.has(m) ? 1 : 0) - w0) * (1 - Math.exp(-dt / 0.3)); if (w < 0.01 && !want.has(m)) { W.delete(m); continue; } W.set(m, w); const p = man(m); pts.push({ x: b.x + (p.x - b.x) * w, y: b.y + (p.y - b.y) * w }); }
+      // aim ahead of a moving ball by what the camera trails. SmallBall moves the ball in uneven steps (one or two a frame), so its speed is averaged first
+      if (dt > 0 && H.b) { const a = 1 - Math.exp(-dt / SPD); H.vx += ((b.x - H.b.x) / dt - H.vx) * a; H.vy += ((b.y - H.b.y) / dt - H.vy) * a; } else if (!H.b) { H.vx = H.vy = 0; } H.b = b;
+      // the nearer the ball gets to the edge of the picture, the firmer the camera follows
+      const cw = Math.exp(cam.l) / 2, off = clamp((Math.max(Math.abs(b.x - cam.x) / cw, Math.abs(b.y - cam.y) / (cw * FH / FW / f)) - 0.45) / 0.45, 0, 1), tau = LAG * (1 - FIRM * off * off * (3 - 2 * off));
+      const lead = tau + SOFT, lx = clamp(H.vx * lead, -300, 300), ly = clamp(H.vy * lead, -230, 230);
       const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y), l = Math.min(...xs), r = Math.max(...xs), u = Math.min(...ys), n = Math.max(...ys), as = (FH / FW) / f;
-      const vw = clamp(Math.max(PLAY, (r - l) * 1.4 + 90, ((n - u) * 1.4 + 90) / as), PLAY, WIDE), hw = vw / 2 * 0.6, hh = hw * as;
-      return H.last = { x: clamp((l + r) / 2, b.x - hw, b.x + hw) + lx, y: clamp((u + n) / 2, b.y - hh, b.y + hh) + ly, vw, tau };
+      // a hard-hit ball gets a little more room, so the camera can glide instead of chase
+      const vw = clamp(Math.max(PLAY + Math.min(MORE, Math.hypot(H.vx, H.vy) * ROOM), (r - l) * 1.4 + 90, ((n - u) * 1.4 + 90) / as), PLAY, WIDE), hw = vw / 2 * 0.6, hh = hw * as;
+      return H.last = { x: clamp((l + r) / 2, b.x - hw, b.x + hw) + lx, y: clamp((u + n) / 2, b.y - hh, b.y + hh) + ly, vw, tau, over: 130 };
     }
-    if (e.phase === "result" && H && H.last && !H.over && e.phaseTime < 1500) return { x: cam.x, y: cam.y, vw: Math.max(PLAY, Math.exp(cam.l)), tau: 0.5 };   // let the end of the play land
+    if (e.phase === "result" && H && H.last && !H.over && e.phaseTime < 1500) return { x: cam.x, y: cam.y, vw: Math.max(PLAY, Math.exp(cam.l)), tau: 0.7 };   // let the end of the play land
     if (e.phase !== "result") H = null;
-    return { x: PLATE.x, y: PLATE.y, vw: IDLE, tau: 0.8 };
+    return { x: PLATE.x, y: PLATE.y, vw: IDLE, tau: 1 };
   }
 
   function move(e, V) {
@@ -36868,13 +36880,16 @@ html.sbx-vin.sbx-g5.sbx-g5 main.wrap .gp-acts { gap: 8px; } html.sbx-vin.sbx-g5.
     if (!jump && dt && (e.phase === "windup" || e.phase === "flight" || e.phase === "play")) { rate += (d / (dt * 1000) / 1.6 - rate) * (1 - Math.exp(-dt / 0.35)); fast = rate > (fast ? MAXRATE - 0.3 : MAXRATE); }
     const bz = parseFloat(document.documentElement.style.getPropertyValue("--sbx-bz")), f = document.documentElement.classList.contains("sbx-bzoom") && bz > 1 ? 1 / bz : 1;   // phones: the park is cut to the picture's middle
     let to = FULL; if (go) try { to = look(e, V, now, f); } catch (_) {}
-    const full = FW * f, vw = Math.min(to.vw || full, full), sp = Math.max(1, Math.min(2, rate)), tau = to.tau / sp;
-    const hw0 = vw / 2, hh0 = FH * (vw / full) / 2, tx = to.vw ? clamp(to.x, X0 + hw0, X1 - hw0) : 580, ty = to.vw ? clamp(to.y, hh0, FH - hh0) : 365;
-    if (jump) { cam.x = tx; cam.y = ty; cam.l = Math.log(vw); cam.vx = cam.vy = cam.vl = 0; }
-    else if (dt) { [cam.x, cam.vx] = ease(cam.x, cam.vx, tx, tau, dt); [cam.y, cam.vy] = ease(cam.y, cam.vy, ty, tau, dt); [cam.l, cam.vl] = ease(cam.l, cam.vl, Math.log(vw), Math.max(tau, 0.45 / sp), dt); }
+    const full = FW * f, vw = Math.min(to.vw || full, full), sp = Math.max(1, Math.min(2, rate)); aim.tau += (to.tau - aim.tau) * (1 - Math.exp(-dt / 0.12)); const tau = aim.tau / sp;
+    const hw0 = vw / 2, hh0 = FH * (vw / full) / 2, tx = to.vw ? clamp(to.x, X0 + hw0 - (to.over || 0), X1 - hw0 + (to.over || 0)) : 580, ty = to.vw ? clamp(to.y, hh0, FH - hh0) : 365;
+    if (jump) { cam.x = tx; cam.y = ty; cam.l = Math.log(vw); cam.vx = cam.vy = cam.vl = 0; aim.x = tx; aim.y = ty; aim.l = cam.l; }
+    else if (dt) {
+      const k = 1 - Math.exp(-dt * sp / SOFT); aim.x += (tx - aim.x) * k; aim.y += (ty - aim.y) * k; aim.l += (Math.log(vw) - aim.l) * k;
+      [cam.x, cam.vx] = ease(cam.x, cam.vx, aim.x, tau, dt); [cam.y, cam.vy] = ease(cam.y, cam.vy, aim.y, tau, dt); [cam.l, cam.vl] = ease(cam.l, cam.vl, aim.l, Math.max(tau, 0.6 / sp), dt);
+    }
     const w = Math.min(full, Math.exp(cam.l)), s = full / w, hw = FW / s / 2, hh = FH / s / 2, vis = w / 2;
     // what the canvas shows: a window hw × hh around (cx, cy); never past the park's own top and bottom, never into the strips when there's room
-    const cx = X1 - X0 >= 2 * vis ? clamp(cam.x, X0 + vis, X1 - vis) : 580, cy = clamp(cam.y, hh, FH - hh);
+    const cx = X1 - X0 >= 2 * vis ? soft(cam.x, X0 + vis, X1 - vis) : 580, cy = clamp(cam.y, hh, FH - hh);
     Z = s < 1.002 ? { s: 1, x: 0, y: 0 } : { s, x: hw - cx, y: hh - cy };   // field point p lands at (p + Z) × s
   }
 
