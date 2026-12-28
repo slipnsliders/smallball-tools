@@ -345,6 +345,39 @@ function build(ex, GW, now, KIT) {
     active: haveGames ? "started" : "played", leagues: Object.fromEntries(leagues.map((l) => [l.league_id, l.name])), health, owners };
 }
 
+// ---------- 💤 ProLeague clubs that look inactive (docs/owners/pl-idle.json, for the Club Kit's ProLeague tables) ----------
+// A guess: a club looks inactive when its owner hasn't STARTED a game, with any of their clubs, in the last 7 days. ProLeague games
+// count for both clubs, but only the visitors' owner has to be there, so a club's own record can't tell us. The Real Stats day files
+// carry the window across a season change. Counts only: which clubs is never written down.
+export const IDLE_DAYS = 7;
+export function plIdle(T, st, games, now) {   // T = awake clubs by ID, st = standings.json, games = [away club, unix seconds]
+  const from = now / 1000 - IDLE_DAYS * 86400, clubs = new Set(), owners = new Set(), lg = {};
+  const own = (id) => { const o = String((T[id] || {}).owner_id || ""); return o === "0" ? "" : o; };
+  for (const [a, at] of games) if (a && at >= from) { clubs.add(+a); const o = own(a); if (o) owners.add(o); }
+  for (const [k, L] of Object.entries(st || {})) {
+    const rows = (L && L.rows) || []; if (!(+k > 0) || !rows.length) continue;
+    lg[k] = [rows.length, rows.filter((r) => !clubs.has(+r.team_id) && !owners.has(own(r.team_id))).length];
+  }
+  return lg;
+}
+function dayGames(now) {   // who started what lately, from docs/realstats/<season>/days/. No exhibitions, same as SmallBall's own game list above
+  const out = []; let first = "9";
+  for (const s of (readJ("realstats/index.json") || {}).seasons || []) for (const d of s.days || []) {
+    if (d < first) first = d;
+    if (Date.parse(d) < now - (IDLE_DAYS + 2) * DAY) continue;
+    for (const g of (readJ(`realstats/${s.n}/days/${d}.json`) || {}).games || []) if (g.a && g.a.t && g.k !== "exhibition") out.push([g.a.t, ms(g.at) / 1000]);
+  }
+  return Date.parse(first) < now - IDLE_DAYS * DAY ? out : null;   // null = the files don't reach back a whole week
+}
+function savePlIdle(T, GW, now) {
+  const G = dayGames(now), st = (seasonsOnDisk().pop() || {}).st;
+  if (!G || !G.length || !st || Object.keys(T).length < 300) { console.log("owners: ProLeague inactive count skipped"); return; }
+  const lg = plIdle(T, st, G.concat(Object.values((GW && GW.g) || {}).map((g) => [g[1], g[3]])), now);
+  const old = readJ("owners/pl-idle.json");   // saved only when a count moved, or twice a day so the kit knows it's fresh
+  if (old && JSON.stringify(old.lg) === JSON.stringify(lg) && now - ms(old.at) < DAY / 2) return;
+  fs.writeFileSync(path.join(DOCS, "owners/pl-idle.json"), JSON.stringify({ v: 1, at: new Date(now).toISOString(), days: IDLE_DAYS, lg }));
+}
+
 async function main() {
   const now = Date.now();
   const seasons = seasonsOnDisk(); if (!seasons.length) throw new Error("No season snapshots in " + DOCS + "/seasons");
@@ -364,6 +397,7 @@ async function main() {
   } catch (e) { console.log("owners: Club Kit signals skipped: " + e.message); }
   try { const g = await botJSON("/owners/goals"); if (g && g.cfg && g.cfg.phases) GOALS = g.cfg; } catch (_) {}
   const out = build(ex, GW, now, KIT);
+  try { savePlIdle(ex.teams, GW, now); } catch (e) { console.log("owners: ProLeague inactive count skipped: " + e.message); }
   if (DIAG) {   // field names and counts only, for checking the robot (no names)
     const rows = Object.values(ex.teams), cnt = (f) => rows.reduce((m, r) => { const v = f(r); m[v] = (m[v] || 0) + 1; return m; }, {});
     console.log("diag explorer keys:", JSON.stringify(ex.first && ex.first.keys), "row keys:", JSON.stringify(ex.first && ex.first.row && Object.keys(ex.first.row)));
