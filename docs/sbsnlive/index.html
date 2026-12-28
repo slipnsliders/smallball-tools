@@ -924,7 +924,7 @@
         <h3>On deck</h3>${ch.length ? `<ul class="lb">${ch.map(charge).join("")}</ul>` : '<div class="empty">No charges waiting. Be the first!</div>'}
         <h3>The ladder</h3><ul class="lb">${(b.ladder || []).slice(0, 10).map((x) => rowHtml("#" + x.rank, x)).join("") || '<li class="empty">Nobody on the ladder yet.</li>'}</ul>
         ${b.seasonEnd ? `<p class="note">Season ends in ${esc(left(Date.parse(b.seasonEnd)))}.</p>` : ""}</section>
-      ${f.ace || (f.ladder || []).length ? `<section class="hillc"><h2>🌱 The Farm <small>6★ and under</small></h2>${f.ace ? `<div class="ace"><span class="crown">🐕</span><span><small>The Farm Dog</small><b>${esc(one(f.ace.name))}</b><small>${f.ace.clubId ? "ID " + esc(f.ace.clubId) : esc(one(f.ace.club))} · ${esc(wl(f.ace))}</small></span></div>` : ""}
+      ${f.ace || (f.ladder || []).length ? `<section class="hillc"><h2>🌱 The Farm <small>7.77★ and under</small></h2>${f.ace ? `<div class="ace"><span class="crown">🐕</span><span><small>The Farm Dog</small><b>${esc(one(f.ace.name))}</b><small>${f.ace.clubId ? "ID " + esc(f.ace.clubId) : esc(one(f.ace.club))} · ${esc(wl(f.ace))}</small></span></div>` : ""}
         <ul class="lb">${(f.ladder || []).slice(0, 5).map((x) => rowHtml("#" + x.rank, x)).join("")}</ul></section>` : ""}
       <section><h2>Latest results</h2>${spoilBtn()}${DATA.spoil ? `<ul class="lb">${(b.matches || []).slice(0, 6).map(res).join("") || '<li class="empty">No games yet.</li>'}</ul>` : ""}</section>
       <div class="links"><a href="${esc(SITE)}hill/" target="_blank" rel="noopener">The full Hill page ↗</a><a href="${esc(SITE)}guides/hill.html" target="_blank" rel="noopener">How the Hill works ↗</a></div>`;

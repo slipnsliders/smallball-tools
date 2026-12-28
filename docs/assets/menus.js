@@ -51,7 +51,7 @@
         ['🌐', 'Other tournaments', 'Run by other groups', 'featured/?k=tournament'],
         ['➕', 'Submit a tournament', 'Get it listed here', 'featured/submit/?k=tournament']]],
       ['Hill extras', [
-        ['🌱', 'The Farm Hill', 'Clubs 6★ and under', 'hill/#farm'],
+        ['🌱', 'The Farm Hill', 'Clubs 7.77★ and under', 'hill/#farm'],
         ['🎰', 'Bet Board', 'Club Bucks in one tap', 'hill/bets/'],
         ['🛒', 'Hill Shop', 'Items in one tap', 'hill/shop/']]],
       ['Just for fun', [

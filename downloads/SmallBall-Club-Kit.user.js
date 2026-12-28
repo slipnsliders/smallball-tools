@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.439.0
+// @version      1.439.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @exclude      https://play.smallball.com/soccer*
@@ -642,7 +642,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.439.0";   // filled in by the build
+  const KIT_VERSION = "1.439.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4836,6 +4836,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.439.1", d: "Dec 27", k: "fix", items: ["🌱 <b>Farm Hill charges show today's rules:</b> only the clubs you can reach (3 spots up), what you have to win by, ⏳ the 12-hour rematch wait, and when the Farm Dog is open. Before, the kit listed everyone above you.", "🎒 <b>Farm items:</b> a Farm charge shows your 🌱 Farm bag at Farm prices, not your main Hill items."] },
     { v: "1.439.0", d: "Dec 27", k: "big", sw: ["hmpage"], items: ["⚾ <b>Everyone lands on Home Plate.</b> SmallBall's home page is laid out the way it was in 2005, on computers, phones and iPads, in every look, day and night. Right under the season numbers there's a big <b>My SmallBall</b> button to your clubs, games due, results and messages.", "↩ <b>Rather have it another way?</b> <b>Today's layout</b> at the top brings SmallBall's own home page back. To start on My SmallBall like before, use the Start page switch at the bottom of My SmallBall."] },
     { v: "1.438.2", d: "Dec 27", k: "fix", items: ["🟢 <b>User Leagues page:</b> two leagues side by side on a computer, and the College Football Playoff table is no longer cut off on the right."] },
     { v: "1.438.1", d: "Dec 27", k: "fix", items: ["🎁 <b>Free packs you haven't ripped yet</b>: the rip party is over, but your free Christmas packs stay open through New Year's Day, and the kit still tells you how many are left."] },
@@ -6284,7 +6285,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     { t: "📰 Box scores, countdowns, no spoilers", f: ["box", "cd"], b: "A <b>box score</b> after each game (with an alert when one is ready), a <b>⏱ countdown</b> for when each club can play again, and spoiler switches in ⚙ settings to hide scores of games still on the air." },
     { t: "📡 SmallCast", f: ["cast"], b: "When you <b>watch a game</b>, SmallCast turns the stadium scoreboard into a <b>jumbotron</b>: who's up and his day so far, the latest plays, a video board that goes wild on big plays, and K cards for home strikeouts. Its buttons move it under the board, below or above the player, or floating beside it, where the full view adds a line score that fills in inning by inning, who's at bat and how his day is going, the count and pitch count, play by play, scoring plays and each lineup's day, plus how both clubs came in. It reads the game as it plays, so it never spoils what's coming. 📻 Radio and 📺 Multiview are one click away in its header." },
     { t: "🔎 Scouting other clubs", f: ["scout", "hotcold"], go: "other", sel: ["#sbx-scout"], b: "On another club's page, the <b>🔎 Scouting report</b>: their record, a lineup card with career numbers, who's <b>🔥 hot or 🧊 cold</b>, their pitching, and your <b>⚔️ head-to-head</b> record. Just numbers; the decisions are yours." },
-    { t: "⛰️ Hold the Hill & 🌱 Farm Hill", f: ["hillcard", "charge"], sel: ["#sbx-live"], b: "Bottom right: your <b>Hill cards</b> (tucked away under <b>▴ Cards</b>, with a red count). Your rank, who you can charge and <b>🥊 Charge</b> buttons that fill in the Master Form for you. Clubs at 6★ and under play on the <b>🌱 Farm Hill</b>: bring your young clubs. On another Hill club's page, a <b>⚔️ Charge</b> bar shows if you can take a shot." },
+    { t: "⛰️ Hold the Hill & 🌱 Farm Hill", f: ["hillcard", "charge"], sel: ["#sbx-live"], b: "Bottom right: your <b>Hill cards</b> (tucked away under <b>▴ Cards</b>, with a red count). Your rank, who you can charge and <b>🥊 Charge</b> buttons that fill in the Master Form for you. Clubs at 7.77★ and under play on the <b>🌱 Farm Hill</b>: bring your young clubs. On another Hill club's page, a <b>⚔️ Charge</b> bar shows if you can take a shot." },
     { t: "🏆 Tournaments & 🏦 Prize Vault", f: ["live"], sel: ["#sbx-live [data-home]"], b: "The <b>🏆 Tournaments</b> button lists what's coming up; once you're signed up, a card shows your match, its deadline and a <b>Start</b> button. Winners get tickets from the <b>🏦 Prize Vault</b>, filled by the community: gift a ticket to club 1552 (SmallBall.club Prize Vault) to add to it." },
     { t: "🔔 Alerts", f: ["alerts"], sel: ["#sbx-inbox"], b: "The <b>🔔</b> top right lights up when something is waiting on you: you've been charged, the Bell is ringing, a wager came in, your tournament match is open. Turn on <b>desktop pop-ups</b> in it to hear about them with SmallBall closed (Chrome)." },
     { t: "👀 Easy to miss", f: [], go: "mine", b: "<b>⬆</b> (bottom right) takes you back up to your clubs. <b>Explorer</b> in the top menu searches every club. On your club page: <b>Squad views</b> (Skills / Stats), <b>Pitching</b>, <b>Compare</b> two date ranges, <b>Training</b> effectiveness and <b>📝 Team notes</b>. In the game player: <b>📻 Radio</b> calls the game out loud. <b>🏟 Skins</b> (bottom left) put your own picture on each park." },
@@ -14019,7 +14020,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const when = (ms) => ms ? etWhen(ms, { weekday: "short" }) : "";
     const ads = [{ c: "ad-hill", url: SBX_SITE + "hill/", t: "⛰️ HOLD THE HILL", l: B && B.open ? "🔔 <b>The Bell is ringing:</b> anyone can charge the Ace right now!" : ace ? `♠ <b>${esc(ace.name)}</b> holds the mound. Think you can take it?` : "The mound is open. Climb the ladder and take it.",
       s: `King of the hill for SmallBall clubs · win Club Bucks, bet the book, buy items${days ? ` · season ends in ${days} day${days === 1 ? "" : "s"}` : ""}`, b: "📊 HtH Leaderboard", b2: ["💬 /join in Discord", SBTC_DISCORD] }];
-    if (H && H.farm && H.farm.ladder) ads.push({ c: "ad-farm", url: SBX_SITE + "hill/#farm", t: "🌱 THE FARM HILL", l: "Young clubs (6★ and under) get their own ladder. No cooldowns, no waiting: charge anyone above you.", s: "Bring your rookies · same Club Bucks wallet as the Hill", b: "🌱 Farm ladder", b2: ["💬 /join in Discord", SBTC_DISCORD] });
+    if (H && H.farm && H.farm.ladder) ads.push({ c: "ad-farm", url: SBX_SITE + "hill/#farm", t: "🌱 THE FARM HILL", l: "Clubs at " + (H.farm.max || 7.77) + "★ and under get their own ladder: a mini Hill with softer rules, cheaper items and better pay.", s: "Bring your rookies · same Club Bucks wallet as the Hill", b: "🌱 Farm ladder", b2: ["💬 /join in Discord", SBTC_DISCORD] });
     for (const T of (LG.tour || []).filter((t) => t.status !== "done").sort((a, b) => (a.start || 0) - (b.start || 0)))
       ads.push({ c: "ad-tour", url: T.url || SBX_SITE + "tournaments/", t: "🏆 " + esc(T.name), l: T.status === "live" ? "🔴 <b>Live now</b>: follow every match on the bracket" : `Starts <b>${esc(when(T.start))}</b>${T.signupClose ? ` · sign-ups close ${esc(when(T.signupClose))}` : ""}${T.clubs ? ` · ${T.clubs} clubs in` : ""}`,
         s: [T.stars, T.kinds, T.fmt === "double" ? "double elimination" : T.fmt === "single" ? "single elimination" : T.fmt].filter(Boolean).map(esc).join(" · ") + (T.prizes ? "<br>🎁 " + esc(String(T.prizes).slice(0, 110)) + (String(T.prizes).length > 110 ? "…" : "") : " · pays Club Bucks"),
@@ -15195,9 +15196,9 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
       }
       const B = H.bell, climbers = me.filter((p) => Number(p.rank) > 0), ace = me.find((p) => Number(p.rank) === 0);
       if (B && B.open && !B.answered) {
-        if (climbers.length) ev.push({ id: PF + "bell:" + B.until, ico: "🔔", title: H.isFarm ? "THE FARM BELL IS RINGING" : "THE BELL IS RINGING", text: "Anyone on the climb can charge the Ace" + (H.ace ? " (" + H.ace.name + ")" : "") + ". Win by " + (B.margin || 3) + "+ for the title. First one in.", until: B.until, url: chargeUrl(H, H.ace, true, (climbers[0] || {}).clubId), hot: true });
+        if (climbers.length) ev.push({ id: PF + "bell:" + B.until, ico: "🔔", title: H.isFarm ? "THE FARM BELL IS RINGING" : "THE BELL IS RINGING", text: "Anyone on the climb can charge " + hillAceW(H) + (H.ace ? " (" + H.ace.name + ")" : "") + ". Win by " + (B.margin || 3) + "+ for the title. First one in.", until: B.until, url: chargeUrl(H, H.ace, true, (climbers[0] || {}).clubId), hot: true });
         else if (ace) ev.push({ id: PF + "bella:" + B.until, ico: "🔔", title: "The Bell is ringing: anyone can charge you", text: "They need to win by " + (B.margin || 3) + "+ to take the hill.", until: B.until, url: HILL_BOARD });
-      } else if (B && B.soon && B.next && me.length) ev.push({ id: PF + "bells:" + B.next, ico: "🔔", title: (H.isFarm ? "The Farm Bell" : "The Bell") + " rings at " + liveWhen(Date.parse(B.next)), text: "For an hour, anyone on the climb can charge the Ace.", until: B.next, url: HILL_BOARD });
+      } else if (B && B.soon && B.next && me.length) ev.push({ id: PF + "bells:" + B.next, ico: "🔔", title: (H.isFarm ? "The Farm Bell" : "The Bell") + " rings at " + liveWhen(Date.parse(B.next)), text: "For " + hillBellFor(H) + ", anyone on the climb can charge " + hillAceW(H) + ".", until: B.next, url: HILL_BOARD });
       for (const w of (H.isFarm ? [] : ((H.wagers || {}).open || []))) {
         if (!names.has(w.t)) continue;
         ev.push({ id: "wg:" + w.id, ico: "🤝", title: w.m + " offered you a wager", text: stripTags(w.terms || "") + (w.ms ? " · " + "₵" + w.ms : "") + ". Answer it on the Master Form.", until: w.exp, url: H.formLink || HILL_BOARD });
@@ -23851,7 +23852,7 @@ html.sbx-m #sbx-plgo .pg-v > .pg-p{margin-left:0;width:100%}html.sbx-m #sbx-plgo
     const id = m[1], mine = ownIds(), all = (H.ace ? [H.ace] : []).concat(H.ladder);
     const tgt = all.find((p) => String(p.clubId) === id);
     if (!tgt || mine.has(id)) { if (el) el.remove(); return; }
-    const reach = H.isFarm ? 999 : Number(H.reach) || 3, openTo = H.isFarm ? 999 : Number(H.moundOpenTo) || 0, B = H.bell || null, t = Number(tgt.rank), isAce = H.ace && String(H.ace.clubId) === id;
+    const reach = Number(H.reach) || 3, openTo = Number(H.moundOpenTo) || 0, B = H.bell || null, t = Number(tgt.rank), isAce = H.ace && String(H.ace.clubId) === id;
     const busy = (q) => (H.charges || []).find((c) => hcIn(c, q));
     const opts = [], notes = [];
     all.filter((p) => mine.has(String(p.clubId))).forEach((me) => {
@@ -23859,10 +23860,11 @@ html.sbx-m #sbx-plgo .pg-v > .pg-p{margin-left:0;width:100%}html.sbx-m #sbx-plgo
       if (r === 0) { notes.push("You hold the " + (H.isFarm ? "Farm " : "") + "mound with " + esc(me.club) + "."); return; }
       let ok = false, need = "";
       if (isAce) { if (r === 1 || (openTo && r <= openTo)) { ok = true; need = "title shot, any win"; } else if (B && B.open) { ok = true; need = "🔔 Bell: win by " + (B.margin || 3) + "+ for the title"; } }
-      else if (r - t >= 1 && r - t <= reach) { ok = true; const n = hillNeed(r - t, H.isFarm); need = n > 1 ? "win by " + n + "+" : "just win"; }
+      else if (r - t >= 1 && r - t <= reach) { ok = true; const n = hillNeed(r - t, H, me, tgt); need = n > 1 ? "win by " + n + "+" : "just win"; }
       if (ok && busy(me)) notes.push(esc(me.club) + " already has a Hill fight going.");
+      else if (ok && hillWait(H, me, tgt)) notes.push(esc(me.club) + " played them not long ago: rematch" + cdn(hillWait(H, me, tgt)) + ".");
       else if (ok) opts.push({ me, need });
-      else notes.push(esc(me.club) + " is #" + r + ": " + (isAce ? "the Ace is open to " + (openTo > 1 ? "#1–#" + openTo : "#1 only") + " right now" : t > r ? "they're below you" : "#" + t + " is out of reach (up to " + reach + " spots up)") + ".");
+      else notes.push(esc(me.club) + " is #" + r + ": " + (isAce ? hillAceW(H) + " is open to " + (openTo > 1 ? "#1–#" + openTo : "#1 only") + " right now" : t > r ? "they're below you" : "#" + t + " is out of reach (up to " + reach + " spots up)") + ".");
     });
     const tb = busy(tgt);
     const fightTxt = tb ? ' <span style="display:inline-block">⚔️ In a challenge with <b>' + esc(hcOpp(tb, tgt)) + "</b>" + (/reported|airing/i.test(tb.status || "") ? " · 📡 game in" + gWatch(tb.game) : cdn(tb.deadline)) + "</span>" : "";
@@ -23871,7 +23873,7 @@ html.sbx-m #sbx-plgo .pg-v > .pg-p{margin-left:0;width:100%}html.sbx-m #sbx-plgo
     if (!el) { el = document.createElement("div"); el.id = "sbx-hillbar"; }
     el.dataset.k = key;
     el.style.cssText = "display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:10px 0;padding:10px 14px;border-radius:12px;background:linear-gradient(180deg,#7a1f2b,#2b0d12);color:#fff;font:14px/1.4 system-ui,sans-serif;box-shadow:inset 4px 0 0 #ef4444";
-    const ttl = (H.isFarm ? "🌱" : "⛰️") + " <b>" + esc(tgt.name) + "</b> is " + (isAce ? (H.isFarm ? "🌱 <b>the Farm Ace</b>" : "♠ <b>the Ace</b>") : "<b>#" + t + "</b>") + " on " + (H.isFarm ? "the Farm Hill" : "Hold the Hill") + ".";
+    const ttl = (H.isFarm ? "🌱" : "⛰️") + " <b>" + esc(tgt.name) + "</b> is " + (isAce ? (H.isFarm ? "🐕 <b>the Farm Dog</b>" : "♠ <b>the Ace</b>") : "<b>#" + t + "</b>") + " on " + (H.isFarm ? "the Farm Hill" : "Hold the Hill") + ".";
     el.innerHTML = '<span style="flex:1 1 260px">' + ttl + fightTxt + (notes.length && !opts.length ? ' <span style="opacity:.8">' + notes.join(" ") + "</span>" : "") + "</span>" +
       opts.map((o) => '<a href="' + esc(chargeUrl(H, tgt, isAce, o.me.clubId)) + '" target="_blank" rel="noopener" title="Opens the Master Form with this charge filled in. Submit it signed in as ' + esc(o.me.name) + '. If the Opponent box comes up empty (an old draft of the form can do that), pick ' + esc(isAce ? "♠ THE ACE" : "#" + t + " · " + tgt.name) + '." style="background:#facc15;color:#1b1300;font-weight:800;padding:8px 14px;border-radius:999px;text-decoration:none;white-space:nowrap">⚔️ Charge them' + (opts.length > 1 ? " with " + esc(o.me.club) : "") + ' <span style="font-weight:600;opacity:.8">· ' + esc(o.need) + "</span></a>").join("");
     if (el.previousElementSibling !== head) head.insertAdjacentElement("afterend", el);
@@ -24023,14 +24025,22 @@ html.sbx-m #sbx-plgo .pg-v > .pg-p{margin-left:0;width:100%}html.sbx-m #sbx-plgo
   const HILL_BOARD = "https://slipnsliders.github.io/smallball-tools/hill/";
   // A club name that opens its SmallBall club page (same tab, like SmallBall's own links)
   const clubA = (name, id) => '<a href="#/team/' + encodeURIComponent(id) + '" title="Open ' + esc(name) + '\'s club page" style="color:inherit;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px">' + esc(name) + "</a>";
-  const hillNeed = (gap, farm) => (farm || gap <= 1 ? 1 : gap + 1);   // 🌱 the Farm Hill: any win counts
+  // Runs to win by: 1 spot up = just win, further = spots + 1, less the 🗡️ Giant Killer star discount (gk, on the Farm's part of the board).
+  const hillNeed = (gap, V, me, p) => (V.anyWin || gap <= 1 ? 1 : Math.max(1, gap + 1 - (me && p && me.gk != null && p.gk != null ? Math.max(0, p.gk - me.gk) : 0)));
+  // When these two clubs can play again ("" = now). Only the Farm's part of the board lists the waits.
+  const hillWait = (V, me, p) => { const a = String(me.clubId), b = String(p.clubId), q = (V.rematch || []).find((x) => (String(x.a) === a && String(x.b) === b) || (String(x.a) === b && String(x.b) === a)); return q && Date.parse(q.until) > Date.now() ? q.until : ""; };
+  const hillBellFor = (V) => (V.isFarm ? "45 minutes" : "an hour"), hillAceW = (V) => (V.isFarm ? "the Farm Dog" : "the Ace");
   // A Master Form link with the charge already filled in (action + opponent), when the Hill publishes the form's
   // pre-fill names; otherwise the plain form link.
   // The Hill data holds two ladders: Hold the Hill, and the 🌱 Farm Hill (H.farm). Each "view" looks like the
   // Hill data, so the cards, the charge bar and the alerts work the same on both.
   function farmView(H) {
     const F = H && H.farm; if (!F || !F.ladder) return null;
-    return Object.assign({}, F, { isFarm: true, reach: H.reach, formLink: H.formLink, wallet: H.wallet, updated: H.updated, wagers: null,
+    // The Farm plays the Hill's rules, a bit softer (since Dec 21, 2026): its own reach, mound, Bell, rematch waits, items and prices.
+    // 🎒 Farm items are a separate bag (Hill items don't work there), so the wallets here carry the Farm bag; boards before Hill 4.88 have none.
+    const FI = F.items || null, ic = {}; ((H.items && H.items.items) || []).forEach((t) => { ic[t.k] = t.icon; });
+    const bag = (n) => (((FI && (FI.holders || []).find((y) => y.name === n)) || {}).items || []).map((t) => (ic[t.k] || "🎒") + (t.n > 1 ? "×" + t.n : ""));
+    return Object.assign({}, F, { isFarm: true, reach: Number(F.reach) || 3, items: FI, formLink: H.formLink, wallet: (H.wallet || []).map((w) => Object.assign({}, w, { items: bag(w.name) })), updated: H.updated, wagers: null,
       prefill: H.prefill ? Object.assign({}, H.prefill, { ace: H.prefill.farmAce || F.aceChoice }) : null });
   }
   const hillViews = (H) => [H, farmView(H)].filter((v) => v && v.ladder);
@@ -24097,7 +24107,7 @@ html.sbx-m #sbx-plgo .pg-v > .pg-p{margin-left:0;width:100%}html.sbx-m #sbx-plgo
     const has = (k) => list.find((x) => x.k === k && !x.poor);
     const ownFirst = list.find((x) => x.own && (x.k !== "golden" || kn));
     const sug = kn ? (has("eraser") || has("golden")) : (ownFirst || (o.title ? has("mulligan") : o.need > 1 ? has("eraser") : null));
-    return { list, kn, bank, cool: !!(mine && mine.cool), sug: sug ? sug.k : "", pick: sug && sug.own ? sug.k : "" };
+    return { list, farm: !!o.farm, kn, bank, cool: !!(mine && mine.cool), sug: sug ? sug.k : "", pick: sug && sug.own ? sug.k : "" };
   }
   function hiPicker(O, pick, opp) {
     if (!O || !O.list.length) return "";
@@ -24105,7 +24115,7 @@ html.sbx-m #sbx-plgo .pg-v > .pg-p{margin-left:0;width:100%}html.sbx-m #sbx-plgo
     const tag = (t, bg, fg) => ' <span style="font:800 10px system-ui;padding:1px 6px;border-radius:6px;background:' + bg + ";color:" + fg + '">' + t + "</span>";
     const bag = (O.list.filter((x) => x.own).map((x) => x.icon + " " + esc(x.name)).join(" · ")) || "nothing that fits this one";
     return (O.kn ? '<div style="margin:8px 0;padding:7px 10px;border-radius:10px;background:#3b1d1d;border:1px solid #7f1d1d;color:#fecaca">🥊 <b>' + esc(opp) + " has Brass Knuckles on.</b> That's 1 more run to win" + (O.list.some((x) => x.k === "eraser") ? ". A 🧽 Margin Eraser knocks them off." : ".") + "</div>" : "") +
-      '<div style="display:flex;gap:8px;align-items:center;margin:8px 0 6px;font-size:13px;opacity:.95">🎒 Your bag: ' + bag + '<span style="margin-left:auto;background:#3a2e07;color:#fde68a;border-radius:999px;padding:2px 9px;font-weight:800;white-space:nowrap">💰 ₵' + O.bank.toLocaleString() + "</span></div>" +
+      '<div style="display:flex;gap:8px;align-items:center;margin:8px 0 6px;font-size:13px;opacity:.95">🎒 Your ' + (O.farm ? "🌱 Farm " : "") + 'bag: ' + bag + '<span style="margin-left:auto;background:#3a2e07;color:#fde68a;border-radius:999px;padding:2px 9px;font-weight:800;white-space:nowrap">💰 ₵' + O.bank.toLocaleString() + "</span></div>" +
       '<div style="display:flex;flex-direction:column;gap:5px">' + O.list.concat([{ k: "", icon: "➖", name: "No item", line: "" }]).map((x) => {
         const on = x.k === pick;
         return '<button type="button" data-hip="' + x.k + '"' + (x.poor ? " disabled" : "") + ' style="margin:0;display:flex;gap:9px;align-items:flex-start;text-align:left;width:100%;cursor:' + (x.poor ? "default" : "pointer") + ";opacity:" + (x.poor ? ".5" : "1") + ";padding:7px 10px;border-radius:10px;font:600 13px/1.35 system-ui,sans-serif;color:#f8fafc;border:1px solid " + (on ? "#22c55e" : "#334155") + ";background:" + (on ? "#0f2a1c" : "rgba(15,23,42,.6)") + '"><span style="font-size:18px">' + x.icon + "</span><span><b>" + esc(x.name) + "</b>" +
@@ -24142,7 +24152,7 @@ html.sbx-m #sbx-plgo .pg-v > .pg-p{margin-left:0;width:100%}html.sbx-m #sbx-plgo
     const a = e.target.closest && e.target.closest("a.hh-t[data-hc]"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
     e.preventDefault(); e.stopPropagation();
     const d = a.dataset, L = hcLinked(), box = hcBox(a), form = a.href;
-    const O = L && d.hon ? hiOpts(HP.H, { me: d.hmn, opp: d.hon, title: d.htl === "1", farm: d.hfm === "1", need: Number(d.hnn) || 1, hg: d.hhg === "1" }) : null;
+    const O = L && d.hon ? hiOpts(d.hfm === "1" ? farmView(HP.H) : HP.H, { me: d.hmn, opp: d.hon, title: d.htl === "1", farm: d.hfm === "1", need: Number(d.hnn) || 1, hg: d.hhg === "1" }) : null;
     let pick = O ? O.pick : "";
     if (!L) {
       box.innerHTML = "🔗 <b>One-tap charges</b>: link your SmallBall.club alerts sign-in once (the alerts app sends you straight back here). Or charge with the Master Form." +
@@ -24197,8 +24207,8 @@ html.sbx-m #sbx-plgo .pg-v > .pg-p{margin-left:0;width:100%}html.sbx-m #sbx-plgo
   }, true);
   function hillItems(H, mine) {
     if (!H || !H.ladder) return [];
-    const LBL = hillLbl(H), BURL = HILL_BOARD + (H.isFarm ? "#farm" : ""), ACEW = H.isFarm ? "the 🌱 Farm Ace" : "the Ace";
-    const all = (H.ace ? [H.ace] : []).concat(H.ladder), reach = H.isFarm ? 999 : Number(H.reach) || 3, form = H.formLink || HILL_BOARD;
+    const LBL = hillLbl(H), BURL = HILL_BOARD + (H.isFarm ? "#farm" : ""), ACEW = H.isFarm ? "the 🌱 Farm Dog" : "the Ace";
+    const all = (H.ace ? [H.ace] : []).concat(H.ladder), reach = Number(H.reach) || 3, form = H.formLink || HILL_BOARD;
     const wal = {}; (H.wallet || []).forEach((w) => { wal[w.name] = w; });
     // ⚔️ Who's in a challenge right now, with the time left to play it (or 📡 once the game is in).
     const chs = (H.charges || []).filter((c) => c.ch && c.df), fightOf = (q) => chs.find((c) => hcIn(c, q));
@@ -24215,6 +24225,8 @@ html.sbx-m #sbx-plgo .pg-v > .pg-p{margin-left:0;width:100%}html.sbx-m #sbx-plgo
         (w ? " · 💰 <b>₵" + w.bank + "</b>" + (w.streak ? " · 🔥 " + w.streak : "") + (w.items && w.items.length ? " · " + w.items.join(" ") : "") : "");
       const lines = [], B = H.bell || null, bellUntil = B && B.until ? esc(liveWhen(Date.parse(B.until))) : "", bellAt = B && B.next ? esc(liveWhen(Date.parse(B.next))) : "";
       const ch = (H.charges || []).find((c) => hcIn(c, me));
+      const off = (p) => !!fightOf(p) || !!hillWait(H, me, p), lockT = (p) => lockOf(p) || (hillWait(H, me, p) ? "Rematch wait: you played not long ago" : "");
+      const offTag = (p) => (fightOf(p) ? fightTag(p) : hillWait(H, me, p) ? " · ⏳ rematch" + cdn(hillWait(H, me, p)) : "");
       const mini = { s: "", go: "", btn: "" };   // 🃏 the mini card: one status line and at most one button
       if (ch) {
         const opp = hcOppP(ch, me, all);
@@ -24230,27 +24242,27 @@ html.sbx-m #sbx-plgo .pg-v > .pg-p{margin-left:0;width:100%}html.sbx-m #sbx-plgo
         mini.s = (B && B.open ? "🔔 Bell ringing · " : "") + (H.isFarm ? "🌱 Defend the Farm mound" : "♠ Defend the mound") + (me.next ? " · next defense <b>+" + me.next + "</b>" : "");
         lines.push({ t: (H.isFarm ? "🌱 You hold the Farm mound. Defend it" : "♠ You hold the mound. Defend it") + (me.next ? ": the next defense is worth <b>+" + me.next + "</b>" : "") + "." });
         if (B && B.open) lines.push({ t: "🔔 <b>The Bell is ringing</b> until <b>" + bellUntil + "</b>" + cdn(B.until) + ": anyone on the climb can charge you (they need to win by " + (B.margin || 3) + "+)." });
-        else if (B && B.soon) lines.push({ t: "🔔 The Bell rings at <b>" + bellAt + "</b>. For an hour, anyone on the climb can charge you." });
+        else if (B && B.soon) lines.push({ t: "🔔 The Bell rings at <b>" + bellAt + "</b>. For " + hillBellFor(H) + ", anyone on the climb can charge you." });
       } else if (me.rest && Date.parse(me.rest) > Date.now()) {
         // 🩹 Lost a charge at the Ace: no charging anyone until the recovery is over
         mini.s = "🩹 Recovering · charge again" + cdn(me.rest);
-        lines.push({ t: "🩹 <b>Recovering</b> from your last charge at the Ace: you can charge again at <b>" + esc(etWhen(me.rest)) + "</b>" + cdn(me.rest) + "." });
+        lines.push({ t: "🩹 <b>Recovering</b> from your last charge at " + hillAceW(H) + ": you can charge again at <b>" + esc(etWhen(me.rest)) + "</b>" + cdn(me.rest) + "." });
       } else {
         const tg = [];
-        const openTo = H.isFarm ? 999 : Number(H.moundOpenTo) || 0;
-        if (H.ace && B && B.open && !(r === 1 || (openTo && r <= openTo))) lines.push({ t: "🔔 <b>THE BELL IS RINGING</b> until <b>" + bellUntil + "</b>" + cdn(B.until) + "! Charge ♠ <b>" + clubA(H.ace.name, H.ace.clubId) + "</b> <code>" + esc(H.ace.clubId) + "</code>: win by " + (B.margin || 3) + "+ for the title, a smaller win makes you #1 contender. First one in.", go: chargeUrl(H, H.ace, true, me.clubId), btn: "🔔 Charge", ext: 1 });
-        else if (H.ace && B && B.soon && !(r === 1 || (openTo && r <= openTo))) lines.push({ t: "🔔 The Bell rings at <b>" + bellAt + "</b>: for an hour, anyone can charge the Ace." });
-        if (H.ace && (r === 1 || (openTo && r <= openTo))) tg.push({ t: (H.isFarm ? "🌱" : "♠") + " <b>" + clubA(H.ace.name, H.ace.clubId) + "</b> (" + ACEW + ") <code>" + esc(H.ace.clubId) + "</code> · title shot" + fightTag(H.ace), go: fightOf(H.ace.name) ? "" : chargeUrl(H, H.ace, true, me.clubId), lock: lockOf(H.ace), btn: "🥊 Charge", ext: 1 });
+        const openTo = Number(H.moundOpenTo) || 0;
+        if (H.ace && B && B.open && !(r === 1 || (openTo && r <= openTo))) lines.push({ t: "🔔 <b>THE BELL IS RINGING</b> until <b>" + bellUntil + "</b>" + cdn(B.until) + "! Charge " + (H.isFarm ? "🌱" : "♠") + " <b>" + clubA(H.ace.name, H.ace.clubId) + "</b> <code>" + esc(H.ace.clubId) + "</code>: win by " + (B.margin || 3) + "+ for the title, a smaller win makes you #1 contender. First one in.", go: chargeUrl(H, H.ace, true, me.clubId), btn: "🔔 Charge", ext: 1 });
+        else if (H.ace && B && B.soon && !(r === 1 || (openTo && r <= openTo))) lines.push({ t: "🔔 The Bell rings at <b>" + bellAt + "</b>: for " + hillBellFor(H) + ", anyone can charge " + hillAceW(H) + "." });
+        if (H.ace && (r === 1 || (openTo && r <= openTo))) tg.push({ t: (H.isFarm ? "🌱" : "♠") + " <b>" + clubA(H.ace.name, H.ace.clubId) + "</b> (" + ACEW + ") <code>" + esc(H.ace.clubId) + "</code> · title shot" + offTag(H.ace), go: off(H.ace) ? "" : chargeUrl(H, H.ace, true, me.clubId), lock: lockT(H.ace), btn: "🥊 Charge", ext: 1 });
         H.ladder.filter((p) => r - Number(p.rank) >= 1 && r - Number(p.rank) <= reach).sort((a, b) => a.rank - b.rank).forEach((p) => {
-          const n = hillNeed(r - Number(p.rank), H.isFarm); tg.push({ t: "#" + p.rank + " <b>" + clubA(p.name, p.clubId) + "</b> <code>" + esc(p.clubId) + "</code> · " + (n > 1 ? "win by " + n + "+" : "just win") + fightTag(p), go: fightOf(p) ? "" : chargeUrl(H, p, false, me.clubId), lock: lockOf(p), btn: "🥊 Charge", ext: 1 });
+          const n = hillNeed(r - Number(p.rank), H, me, p); tg.push({ t: "#" + p.rank + " <b>" + clubA(p.name, p.clubId) + "</b> <code>" + esc(p.clubId) + "</code> · " + (n > 1 ? "win by " + n + "+" : "just win") + offTag(p), go: off(p) ? "" : chargeUrl(H, p, false, me.clubId), lock: lockT(p), btn: "🥊 Charge", ext: 1 });
         });
         const j = H.ladder.find((p) => r - Number(p.rank) === reach + 1);
         if (j) tg.push({ t: "🪜 #" + j.rank + " <b>" + clubA(j.name, j.clubId) + "</b> with a Ladder Jump" });
         // mini: who's in reach, 🔒 on the busy ones, one Charge button for the first free one
         const reachable = (H.ace && (r === 1 || (openTo && r <= openTo)) ? [H.ace] : []).concat(H.ladder.filter((p) => r - Number(p.rank) >= 1 && r - Number(p.rank) <= reach).sort((a, b) => a.rank - b.rank));
-        const free = reachable.find((p) => !fightOf(p));
-        if (H.ace && B && B.open && !(r === 1 || (openTo && r <= openTo))) { mini.s = "🔔 <b>Bell ringing</b>: charge the Ace" + cdn(B.until); mini.go = chargeUrl(H, H.ace, true, me.clubId); mini.btn = "🔔 Charge"; }
-        else if (reachable.length) { mini.s = "🎯 " + reachable.map((p) => (fightOf(p) ? "🔒 " : "") + (Number(p.rank) === 0 ? "♠ " : "#" + p.rank + " ") + esc(p.name)).join(" · ");
+        const free = reachable.find((p) => !off(p));
+        if (H.ace && B && B.open && !(r === 1 || (openTo && r <= openTo))) { mini.s = "🔔 <b>Bell ringing</b>: charge " + hillAceW(H) + cdn(B.until); mini.go = chargeUrl(H, H.ace, true, me.clubId); mini.btn = "🔔 Charge"; }
+        else if (reachable.length) { mini.s = "🎯 " + reachable.map((p) => (fightOf(p) ? "🔒 " : off(p) ? "⏳ " : "") + (Number(p.rank) === 0 ? (H.isFarm ? "🌱 " : "♠ ") : "#" + p.rank + " ") + esc(p.name)).join(" · ");
           if (free) { mini.go = chargeUrl(H, free, Number(free.rank) === 0, me.clubId); mini.btn = "🥊 " + esc(free.name); } }
         else mini.s = "Nobody in reach right now";
         if (tg.length) { lines.push({ t: "You can charge:" }); tg.forEach((x) => lines.push(x)); lines.push({ t: '<span style="opacity:.75;font-size:12px">🥊 Charge opens the Master Form with that charge filled in. Its 🔎 Who can I charge? has the exact list (cooldowns, items).</span>' }); }
@@ -24261,7 +24273,7 @@ html.sbx-m #sbx-plgo .pg-v > .pg-p{margin-left:0;width:100%}html.sbx-m #sbx-plgo
         others.forEach((c) => lines.push({ t: '<span style="font-size:13px">#' + esc(c.chr != null ? c.chr : "?") + " <b>" + esc(c.ch) + "</b> → " + (Number(c.dfr) === 0 ? "♠ " : "#" + esc(c.dfr != null ? c.dfr : "?") + " ") + "<b>" + esc(c.df) + "</b>" + (inGame(c) ? " · 📡 game in" + gWatch(c.game) : cdn(c.deadline)) + "</span>" })); }
       lines.push({ t: '<span style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px"><a href="' + esc(form) + '" target="_blank" rel="noopener" style="color:#facc15;font-weight:700;text-decoration:none">📝 Master Form</a><a href="' + HILL_BOARD + '" target="_blank" rel="noopener" style="color:#facc15;font-weight:700;text-decoration:none">📊 Live Hold the Hill Leaderboard</a></span>' });
       const mtop = "<b>" + esc(me.club) + "</b>" + (w ? " · 💰 " + w.bank + (w.streak ? " · 🔥" + w.streak : "") : "");
-      out.push({ k: "hill:" + me.clubId, hill: true, farm: !!H.isFarm, bell: !!(B && B.open), mini: { top: mtop, s: mini.s, go: mini.go, btn: mini.btn, ext: mini.btn !== "▶ Start" }, title: r === 0 ? LBL + (H.isFarm ? " · 🌱 The Farm Ace" : " · ♠ The Ace") : LBL + " · #" + r + " of " + H.ladder.length, sub, lines, url: BURL });
+      out.push({ k: "hill:" + me.clubId, hill: true, farm: !!H.isFarm, bell: !!(B && B.open), mini: { top: mtop, s: mini.s, go: mini.go, btn: mini.btn, ext: mini.btn !== "▶ Start" }, title: r === 0 ? LBL + (H.isFarm ? " · 🐕 The Farm Dog" : " · ♠ The Ace") : LBL + " · #" + r + " of " + H.ladder.length, sub, lines, url: BURL });
     });
     return out;
   }
@@ -24453,7 +24465,7 @@ html.sbx-m #sbx-plgo .pg-v > .pg-p{margin-left:0;width:100%}html.sbx-m #sbx-plgo
   const htTile = (b, small) => "<div><b>" + b + "</b><small>" + small + "</small></div>", htYou = ' <small style="display:inline">(you)</small>';
   // Everyone one of your clubs can charge right now (plus the one a 🪜 Ladder Jump reaches), or what it's doing instead.
   function hhTargets(V, me) {
-    const r = Number(me.rank), reach = V.isFarm ? 999 : Number(V.reach) || 3, B = V.bell || null, openTo = V.isFarm ? 999 : Number(V.moundOpenTo) || 0;
+    const r = Number(me.rank), reach = Number(V.reach) || 3, B = V.bell || null, openTo = Number(V.moundOpenTo) || 0;
     const chs = (V.charges || []).filter((c) => c.ch && c.df), fightOf = (q) => chs.find((c) => hcIn(c, q)), all = (V.ace ? [V.ace] : []).concat(V.ladder);
     const ch = fightOf(me);
     if (ch) { const oN = hcOpp(ch, me), opp = hcOppP(ch, me, all);
@@ -24461,16 +24473,16 @@ html.sbx-m #sbx-plgo .pg-v > .pg-p{margin-left:0;width:100%}html.sbx-m #sbx-plgo
       if (hcIs(ch, "ch", me)) return { msg: "🥊 You charged <b>" + esc(oN) + "</b>: start a BigLeague game as the visitor" + cdn(ch.deadline) + (opp ? '<a class="ca-btn sbx-ht-play" href="' + esc(liveStart(me.clubId, opp.clubId)) + '">▶ Start</a>' : "") };
       return { msg: "🛡️ <b>" + esc(oN) + "</b> charged you. They start the game" + cdn(ch.deadline) }; }
     if (r === 0) return { msg: (V.isFarm ? "🌱" : "♠") + " You hold the mound. Defend it" + (me.next ? ": the next defense is worth <b>+" + me.next + "</b>" : "") + "." + (B && B.open ? " 🔔 <b>The Bell is ringing</b>: anyone can charge you (win by " + (B.margin || 3) + "+)" + cdn(B.until) : "") };
-    if (me.rest && Date.parse(me.rest) > Date.now()) return { msg: "🩹 Recovering from your last charge at the Ace. Back" + cdn(me.rest) };
+    if (me.rest && Date.parse(me.rest) > Date.now()) return { msg: "🩹 Recovering from your last charge at " + hillAceW(V) + ". Back" + cdn(me.rest) };
     const list = [], canAce = r === 1 || (openTo && r <= openTo);
     if (V.ace && V.ace.name !== me.name) {
       if (canAce) list.push({ p: V.ace, ace: 1, n: 1, cls: "ace", t: "title shot · " + V.ace.w + "–" + V.ace.l });
       else if (B && B.open) list.push({ p: V.ace, ace: 1, n: Number(B.margin) || 3, cls: "bell", t: "🔔 Bell · win by " + (B.margin || 3) + "+" });
     }
     V.ladder.filter((p) => p.name !== me.name && r - Number(p.rank) >= 1 && r - Number(p.rank) <= reach).sort((a, b) => a.rank - b.rank)
-      .forEach((p) => { const n = hillNeed(r - Number(p.rank), V.isFarm); list.push({ p, n, t: (n > 1 ? "win by " + n + "+" : "just win") + " · " + p.w + "–" + p.l }); });
-    if (!V.isFarm) { const j = V.ladder.find((p) => p.name !== me.name && r - Number(p.rank) === reach + 1); if (j) list.push({ p: j, cls: "jump", t: "🪜 with a Ladder Jump" }); }
-    list.forEach((x) => { const f = fightOf(x.p); if (f) { x.busy = 1; x.t = "🔒 busy vs " + hcOpp(f, x.p); } else if (x.cls !== "jump" && hiKn(HP.H, x.p.name)) x.t = "🥊 knuckles on: +1 run · " + x.t; });
+      .forEach((p) => { const n = hillNeed(r - Number(p.rank), V, me, p); list.push({ p, n, t: (n > 1 ? "win by " + n + "+" : "just win") + " · " + p.w + "–" + p.l }); });
+    const j = V.ladder.find((p) => p.name !== me.name && r - Number(p.rank) === reach + 1); if (j) list.push({ p: j, cls: "jump", t: "🪜 with a Ladder Jump" });
+    list.forEach((x) => { const f = fightOf(x.p); if (f) { x.busy = 1; x.t = "🔒 busy vs " + hcOpp(f, x.p); } else if (hillWait(V, me, x.p)) { x.busy = x.wait = 1; x.t = "⏳ rematch " + hpWhen(hillWait(V, me, x.p)); } else if (x.cls !== "jump" && hiKn(V, x.p.name)) x.t = "🥊 knuckles on: +1 run · " + x.t; });
     return { list, msg: list.length ? "" : "Nobody in reach right now. Win a defense or wait for the ladder to move." };
   }
   function hhBoard(V, mine, noNote) {
@@ -24479,7 +24491,7 @@ html.sbx-m #sbx-plgo .pg-v > .pg-p{margin-left:0;width:100%}html.sbx-m #sbx-plgo
     return meRows.map((me) => { const T = hhTargets(V, me), r = Number(me.rank), rk = (x) => (x.ace ? (V.isFarm ? "🌱 " : "♠ ") : "#" + x.p.rank + " ");
       return '<div class="sbx-ht-c" id="hh-c-' + esc(me.clubId) + '"><p class="sbx-ht-who"><span>' + (r === 0 ? (V.isFarm ? "🌱" : "♠") : "#" + r) + "</span>" + clubA(me.club, me.clubId) + "<i>" + me.w + "–" + me.l + "</i></p>" +
         (T.list && T.list.length ? '<div class="hh-tg">' + clpTable([["You can charge", 1], ["To take it", 1], [""]], T.list.map((x) => ({ c: ["<b>" + rk(x) + esc(x.p.name) + "</b><small>" + esc(x.p.club || "") + "</small>", x.busy ? esc(x.t) : x.t,
-          x.busy ? '<span class="sbx-ht-off" title="In a challenge right now">Busy</span>' : '<a class="hh-t" href="' + esc(chargeUrl(V, x.p, !!x.ace, me.clubId)) + '" target="_blank" rel="noopener"' + (x.cls === "jump" ? "" : ' data-hc="' + esc(x.ace ? (V.isFarm ? "farm dog" : "ace") : x.p.clubId) + '" data-hme="' + esc(me.clubId) + '" data-hopp="' + esc(x.p.clubId) + '" data-hnm="' + esc((x.ace ? (V.isFarm ? "the Farm Dog " : "the Ace ") : "#" + x.p.rank + " ") + x.p.name) + '" data-hneed="' + esc(x.t) + '" data-hmine="' + esc(me.club) + '" data-hmn="' + esc(me.name) + '" data-hon="' + esc(x.p.name) + '" data-hnn="' + (x.n || 1) + '" data-htl="' + (x.ace ? 1 : 0) + '" data-hfm="' + (V.isFarm ? 1 : 0) + '" data-hhg="' + (me.hg ? 1 : 0) + '"') + ' title="Charge ' + esc(x.p.name) + (x.cls === "jump" ? " with a Ladder Jump (opens the Master Form, filled in)" : "") + '">' + (x.cls === "bell" ? "🔔" : "🥊") + " Charge</a>"] }))) + "</div>" : "") +
+          x.busy ? '<span class="sbx-ht-off" title="' + (x.wait ? "You played not long ago: the rematch wait is still on" : "In a challenge right now") + '">' + (x.wait ? "Wait" : "Busy") + "</span>" : '<a class="hh-t" href="' + esc(chargeUrl(V, x.p, !!x.ace, me.clubId)) + '" target="_blank" rel="noopener"' + (x.cls === "jump" ? "" : ' data-hc="' + esc(x.ace ? (V.isFarm ? "farm dog" : "ace") : x.p.clubId) + '" data-hme="' + esc(me.clubId) + '" data-hopp="' + esc(x.p.clubId) + '" data-hnm="' + esc((x.ace ? (V.isFarm ? "the Farm Dog " : "the Ace ") : "#" + x.p.rank + " ") + x.p.name) + '" data-hneed="' + esc(x.t) + '" data-hmine="' + esc(me.club) + '" data-hmn="' + esc(me.name) + '" data-hon="' + esc(x.p.name) + '" data-hnn="' + (x.n || 1) + '" data-htl="' + (x.ace ? 1 : 0) + '" data-hfm="' + (V.isFarm ? 1 : 0) + '" data-hhg="' + (me.hg ? 1 : 0) + '"') + ' title="Charge ' + esc(x.p.name) + (x.cls === "jump" ? " with a Ladder Jump (opens the Master Form, filled in)" : "") + '">' + (x.cls === "bell" ? "🔔" : "🥊") + " Charge</a>"] }))) + "</div>" : "") +
         (T.msg ? "<p>" + T.msg + "</p>" : "") + "</div>"; }).join("") +
       (noNote ? "" : '<p class="ca-note">The 🔎 Who can I charge? list on the Master Form is exact: it knows cooldowns and items.</p>');
   }
@@ -24487,7 +24499,7 @@ html.sbx-m #sbx-plgo .pg-v > .pg-p{margin-left:0;width:100%}html.sbx-m #sbx-plgo
     const chs = (V.charges || []).filter((c) => c.ch && c.df), fightOf = (q) => chs.find((c) => hcIn(c, q));
     const up = {}; (V.matches || []).filter((m) => Date.now() - Date.parse(m.date) < 6 * 3600e3 && /takes/i.test(m.outcome || "")).forEach((m) => { up[m.w] = 1; });
     return clpTable([["#"], ["Owner", 1], ["Club", 1], ["W–L"]], (V.ace ? [V.ace] : []).concat(V.ladder).map((p) => { const r = Number(p.rank), my = mine.has(String(p.clubId)), f = fightOf(p);
-      const now = [r === 0 ? "The Ace, " + (p.defenses || 0) + " defenses" : "", f ? "⚔️ vs " + esc(hcOpp(f, p)) : "", hiKn(HP.H, p.name) ? '<span title="Wearing Brass Knuckles: the next challenger needs 1 more run">🥊 knuckles on</span>' : "", p.rest && Date.parse(p.rest) > Date.now() ? "🩹 recovering" : ""].filter(Boolean).join(" · ");
+      const now = [r === 0 ? (V.isFarm ? "The Farm Dog, " : "The Ace, ") + (p.defenses || 0) + " defenses" : "", f ? "⚔️ vs " + esc(hcOpp(f, p)) : "", hiKn(V, p.name) ? '<span title="Wearing Brass Knuckles: the next challenger needs 1 more run">🥊 knuckles on</span>' : "", p.rest && Date.parse(p.rest) > Date.now() ? "🩹 recovering" : ""].filter(Boolean).join(" · ");
       return { k: my, c: ["<b>" + (r === 0 ? (V.isFarm ? "🌱" : "♠") : r) + "</b>", "<b>" + esc(p.name) + "</b>" + (my ? htYou : "") + (up[p.name] && r ? ' <span title="Moved up in the last 6 hours">▲</span>' : "") + (now ? "<small>" + now + "</small>" : ""), clubA(p.club, p.clubId), p.w + "–" + p.l] }; }));
   }
   function hhOn(V) {
@@ -24516,11 +24528,11 @@ html.sbx-m #sbx-plgo .pg-v > .pg-p{margin-left:0;width:100%}html.sbx-m #sbx-plgo
     else if (!V) body = clpSay("The Farm Hill isn't running right now.");
     else {
       const A = V.ace, B = V.bell || {}, chs = (V.charges || []).filter((c) => c.ch && c.df).length, fut = !V.isFarm && H.futures && (H.futures.rows || []).find((x) => myNames.has(x.name)), farm = !V.isFarm && mineOn(F).length;
-      body = '<div class="ca-tiles">' + (A ? htTile((V.isFarm ? "🌱 " : "♠ ") + esc(A.name), "The Ace, " + A.w + "–" + A.l + (A.next ? ". Next defense +" + A.next : "")) : htTile("♠ Nobody", "The mound is empty")) +
+      body = '<div class="ca-tiles">' + (A ? htTile((V.isFarm ? "🌱 " : "♠ ") + esc(A.name), (V.isFarm ? "The Farm Dog, " : "The Ace, ") + A.w + "–" + A.l + (A.next ? ". Next defense +" + A.next : "")) : htTile("♠ Nobody", "The mound is empty")) +
         (B.open ? htTile("🔔 Ringing now", "The Bell" + cdn(B.until)) : B.soon && B.next ? htTile("🔔 " + esc(hpWhen(B.next)), "The Bell rings") : B.shield ? htTile("🔔 " + esc(hpWhen(B.shield)), "No Bell until then") : "") + htTile("⚔️ " + (chs || "None"), chs === 1 ? "Challenge on" : "Challenges on") +
         (W ? htTile("₵" + Number(W.bank).toLocaleString(), "Your Club Bucks" + (W.streak ? ", 🔥 " + esc(W.streak) + "-day streak" : "")) : "") + (fut ? htTile("🔮 " + esc(fut.pct) + "%", "You end up Ace (" + hpOdds(fut.odds) + ")") : "") +
         (H.poth && H.poth.label && !V.isFarm ? htTile(esc(String(H.poth.label).replace(/^🎯\s*PROP OF THE HOUR\s*·\s*/i, "")), "Prop of the hour") : "") + "</div>" + hiNudge(H, W) +
-        '<div class="ca-two"><div class="ca-stack">' + htBox("🥊 Who you can charge", V.isFarm ? "anyone above you" : "reach " + (V.reach || 3), hhBoard(V, mine, farm), "hh-charge") + (farm ? htBox("🌱 On the Farm", "any win counts", hhBoard(F, mine)) : "") + hhOn(V) + '</div><div class="ca-stack">' + htBox(V.isFarm ? "🪜 The Farm climb" : "🪜 The climb", all(V).length + " clubs", hhClimb(V, mine)) + hhResults(V) + "</div></div>";
+        '<div class="ca-two"><div class="ca-stack">' + htBox("🥊 Who you can charge", "reach " + (V.reach || 3), hhBoard(V, mine, farm), "hh-charge") + (farm ? htBox("🌱 On the Farm", "reach " + (F.reach || 3), hhBoard(F, mine)) : "") + hhOn(V) + '</div><div class="ca-stack">' + htBox(V.isFarm ? "🪜 The Farm climb" : "🪜 The climb", all(V).length + " clubs", hhClimb(V, mine)) + hhResults(V) + "</div></div>";
     }
     el.innerHTML = top + '<div class="sbx-ht-pg"><div>' + body + "</div>" + (H ? sbPanel(null, null) : "") + sbFoot() + "</div>";
     el.querySelector("[data-hpx]").onclick = hpClose;
@@ -26755,7 +26767,7 @@ P .ca-say{font-size:15px}P .ca-say b{font-size:21px}P .ca-note{margin:8px 0 0;fo
   // The site part is the same list as the website's top menu (docs/assets/menus.json, built from menus.js at release),
   // read once a day, with a built-in copy if the site can't be reached.
   const CM_KEY = "sbx-menus2", CM = { d: null, busy: false, i: 0 };
-  const CM_BUILTIN = [{"home":"play/","label":"Play","sbsn":false,"groups":[["Leagues",[["⛰️","Hold the Hill","Leaderboard, the Bell, charges","hill/"],["⚾","Lockout League","Series, standings, clubhouses, chat","league/"],["📧","Lockout League sign-up","Sign-ups never close: join any time","league/join/"],["🏠","Team Clubhouses","Your squad's home and private team chat","league/club/"],["🗣","Series HQ","Every series up close, with the chirp board","league/series/"],["💬","League Community","The whole league's chat plus every chirp board","league/community/"],["🌐","More leagues around SmallBall","Run by other groups","featured/?k=league"],["➕","Submit your league","Get it listed here","featured/submit/?k=league"]]],["Tournaments",[["🏆","SBTC tournaments","Sign-ups, brackets, champions","tournaments/"],["📝","Sign up","Enter the next SBTC tournament","signup/"],["🏈","College Football Playoff","Dec 18 to Jan 25","playoff/"],["🏦","Prize Vault","Donate a ticket for the winners","vault/"],["🗣️","Forum Desk","Tournament talk and write-ups","forum/"],["🧰","Tournament Kit","Run your own bracket","tournament-kit/"],["🌐","Other tournaments","Run by other groups","featured/?k=tournament"],["➕","Submit a tournament","Get it listed here","featured/submit/?k=tournament"]]],["Hill extras",[["🌱","The Farm Hill","Clubs 6★ and under","hill/#farm"],["🎰","Bet Board","Club Bucks in one tap","hill/bets/"],["🛒","Hill Shop","Items in one tap","hill/shop/"]]],["Just for fun",[["🎯","Hitting Derby","Fun modes and leaderboard","fun/"]]],["How to play",[["🎓","How to hold the Hill","Join, charge and earn Club Bucks","guides/hill.html"],["🎓","How to enter a tournament","Sign up and play your match","guides/tournaments.html"],["📋","Hill feedback","Season length, rules, items and new item ideas","hill/feedback/"],["📋","Lockout League feedback","Tell us what the League should change","league/feedback/"]]]]},{"home":"live/","label":"Watch","sbsn":false,"groups":[["SBSN",[["🎰","Live Companion","Watch, chat and bet Dingers in one place","sbsnlive/"],["🟣","Watch on Twitch","twitch.tv/smallballsportsnetwork","https://www.twitch.tv/smallballsportsnetwork"],["📺","Multiview","Watch several games at once","broadcast-kit/"]]],["Be on the show",[["📼","Send a clip","Your best play could air on SmallBall Tonight","tonight/submit/"],["🔥","Hot Takes","Send a take for SBSN and the Discord hot corner","hottakes/"],["🎙️","Write for the booth","Send lines for Mack and Dewey","booth/"]]],["How to watch",[["🎓","How to bet Dingers","Three taps, play money only","sbsnlive/guide/"],["📖","Watching guide","Chat commands, requests and more","guides/sbsn.html"]]]]},{"home":"stats/","label":"Stats","sbsn":false,"groups":[["",[["📊","SmallBall Real Stats","Good-match box scores, players, parks · Season 485 on","realstats/"],["📖","Record Book","Pro League history by hogziller","records/"],["🎖️","Honor List","Honor and SBPR for every club","honor/"],["👥","Active Owners","Every active owner + SmallBall Health","owners/"],["🌤","Diamond in the Sky","Where rookied men play on","sky/"]]]]},{"home":"forums/","label":"Community","sbsn":false,"groups":[["Collector Cards",[["🃏","Cards home","Everything about cards in one place","cards/"]]],["Clan HQ",[["🛡️","All clans","Every clan and the heritage spots","clans/"],["🪪","My Clan","Your clan at a glance","clans/me/"],["✨","Start or claim a clan","New clans and old forum clans","clans/apply/"],["🔑","Clan leaders","Sign in to edit your clan","clans/edit/"],["🎓","Clan guide","Join with a code or start one","guides/clans.html"],["📋","Clan feedback","Ideas and problems for Clan HQ","clans/feedback/"]]],["Talk",[["🗣️","Forums","Longer talk, strategy and write-ups","forums/"],["💬","Discord","Sign-ups, the Hill, trash talk and help","https://discord.gg/TyuPzcR5mR"],["✉️","Messages","Read and answer other owners on any phone or computer","inbox/"],["📜","Lore","The stories, the characters, the Commish","lore/"],["🧭","Find the community","Where everything is","guides/community.html"]]]]},{"home":"club-kit/","label":"Club Kit","sbsn":false,"groups":[["The Club Kit",[["🧰","Get the Club Kit","Free add-on for play.smallball.com","club-kit/"],["📲","Install guide","Other browsers, phones and iPads","guides/club-kit.html"],["🏪","Move to the store version","From the old download kit, keeping your clubs","guides/store.html"],["⬆️","Update on phone or iPad","Get the newest version","update/"]]],["Make it yours",[["🏟️","Skin gallery","Ballparks made by players","skins/"],["🎨","Logo maker","Make a logo for your club","logos/maker/"],["📧","Email and phone alerts","Morning Round-Up, On Deck, Challenged · no Club Kit needed","alerts/"],["📱","iPhone widgets","Games due and scores on your Home Screen","guides/widgets.html"]]],["Help",[["📚","All guides","Start here","guides/"],["🐭","Support SmallBall.Club","Keep the SmallMice running","support/"]]]]}];
+  const CM_BUILTIN = [{"home":"play/","label":"Play","sbsn":false,"groups":[["Leagues",[["⛰️","Hold the Hill","Leaderboard, the Bell, charges","hill/"],["⚾","Lockout League","Series, standings, clubhouses, chat","league/"],["📧","Lockout League sign-up","Sign-ups never close: join any time","league/join/"],["🏠","Team Clubhouses","Your squad's home and private team chat","league/club/"],["🗣","Series HQ","Every series up close, with the chirp board","league/series/"],["💬","League Community","The whole league's chat plus every chirp board","league/community/"],["🌐","More leagues around SmallBall","Run by other groups","featured/?k=league"],["➕","Submit your league","Get it listed here","featured/submit/?k=league"]]],["Tournaments",[["🏆","SBTC tournaments","Sign-ups, brackets, champions","tournaments/"],["📝","Sign up","Enter the next SBTC tournament","signup/"],["🏈","College Football Playoff","Dec 18 to Jan 25","playoff/"],["🏦","Prize Vault","Donate a ticket for the winners","vault/"],["🗣️","Forum Desk","Tournament talk and write-ups","forum/"],["🧰","Tournament Kit","Run your own bracket","tournament-kit/"],["🌐","Other tournaments","Run by other groups","featured/?k=tournament"],["➕","Submit a tournament","Get it listed here","featured/submit/?k=tournament"]]],["Hill extras",[["🌱","The Farm Hill","Clubs 7.77★ and under","hill/#farm"],["🎰","Bet Board","Club Bucks in one tap","hill/bets/"],["🛒","Hill Shop","Items in one tap","hill/shop/"]]],["Just for fun",[["🎯","Hitting Derby","Fun modes and leaderboard","fun/"]]],["How to play",[["🎓","How to hold the Hill","Join, charge and earn Club Bucks","guides/hill.html"],["🎓","How to enter a tournament","Sign up and play your match","guides/tournaments.html"],["📋","Hill feedback","Season length, rules, items and new item ideas","hill/feedback/"],["📋","Lockout League feedback","Tell us what the League should change","league/feedback/"]]]]},{"home":"live/","label":"Watch","sbsn":false,"groups":[["SBSN",[["🎰","Live Companion","Watch, chat and bet Dingers in one place","sbsnlive/"],["🟣","Watch on Twitch","twitch.tv/smallballsportsnetwork","https://www.twitch.tv/smallballsportsnetwork"],["📺","Multiview","Watch several games at once","broadcast-kit/"]]],["Be on the show",[["📼","Send a clip","Your best play could air on SmallBall Tonight","tonight/submit/"],["🔥","Hot Takes","Send a take for SBSN and the Discord hot corner","hottakes/"],["🎙️","Write for the booth","Send lines for Mack and Dewey","booth/"]]],["How to watch",[["🎓","How to bet Dingers","Three taps, play money only","sbsnlive/guide/"],["📖","Watching guide","Chat commands, requests and more","guides/sbsn.html"]]]]},{"home":"stats/","label":"Stats","sbsn":false,"groups":[["",[["📊","SmallBall Real Stats","Good-match box scores, players, parks · Season 485 on","realstats/"],["📖","Record Book","Pro League history by hogziller","records/"],["🎖️","Honor List","Honor and SBPR for every club","honor/"],["👥","Active Owners","Every active owner + SmallBall Health","owners/"],["🌤","Diamond in the Sky","Where rookied men play on","sky/"]]]]},{"home":"forums/","label":"Community","sbsn":false,"groups":[["Collector Cards",[["🃏","Cards home","Everything about cards in one place","cards/"]]],["Clan HQ",[["🛡️","All clans","Every clan and the heritage spots","clans/"],["🪪","My Clan","Your clan at a glance","clans/me/"],["✨","Start or claim a clan","New clans and old forum clans","clans/apply/"],["🔑","Clan leaders","Sign in to edit your clan","clans/edit/"],["🎓","Clan guide","Join with a code or start one","guides/clans.html"],["📋","Clan feedback","Ideas and problems for Clan HQ","clans/feedback/"]]],["Talk",[["🗣️","Forums","Longer talk, strategy and write-ups","forums/"],["💬","Discord","Sign-ups, the Hill, trash talk and help","https://discord.gg/TyuPzcR5mR"],["✉️","Messages","Read and answer other owners on any phone or computer","inbox/"],["📜","Lore","The stories, the characters, the Commish","lore/"],["🧭","Find the community","Where everything is","guides/community.html"]]]]},{"home":"club-kit/","label":"Club Kit","sbsn":false,"groups":[["The Club Kit",[["🧰","Get the Club Kit","Free add-on for play.smallball.com","club-kit/"],["📲","Install guide","Other browsers, phones and iPads","guides/club-kit.html"],["🏪","Move to the store version","From the old download kit, keeping your clubs","guides/store.html"],["⬆️","Update on phone or iPad","Get the newest version","update/"]]],["Make it yours",[["🏟️","Skin gallery","Ballparks made by players","skins/"],["🎨","Logo maker","Make a logo for your club","logos/maker/"],["📧","Email and phone alerts","Morning Round-Up, On Deck, Challenged · no Club Kit needed","alerts/"],["📱","iPhone widgets","Games due and scores on your Home Screen","guides/widgets.html"]]],["Help",[["📚","All guides","Start here","guides/"],["🐭","Support SmallBall.Club","Keep the SmallMice running","support/"]]]]}];
   function cmMenus() {
     if (!CM.d) { try { const c = JSON.parse(localStorage.getItem(CM_KEY) || "null"); if (c && Array.isArray(c.menus) && c.menus.length) CM.d = c; } catch (_) {} }
     if (!(CM.d && Date.now() - (CM.d.at || 0) < 86400000) && !CM.busy) {
@@ -27194,7 +27206,7 @@ P .ca-say{font-size:15px}P .ca-say b{font-size:21px}P .ca-note{margin:8px 0 0;fo
       const hr = hillRows.find((p) => String(p.clubId) === c.id), fr = farmRows.find((p) => String(p.clubId) === c.id);
       const rows = [], acts = [], ln = (icon, b, small) => rows.push("<div><span>" + icon + "</span> <b>" + b + "</b>" + (small ? " <small>" + small + "</small>" : "") + "</div>");
       if (hr) { const r = Number(hr.rank); ln("⛰️", r === 0 ? "The Ace of the Hill" : "#" + r + " on the Hill", hr.w + "–" + hr.l + (r === 0 ? ", " + (hr.defenses || 0) + " defenses" : "")); acts.push('<a class="ms-a o" href="#/hill/charge">🥊 Who can I charge?</a>'); }
-      if (fr) { const r = Number(fr.rank); ln("🌱", r === 0 ? "Farm Ace" : "#" + r + " on the Farm", fr.w + "–" + fr.l); acts.push('<a class="ms-a o" href="#/hill/farm/charge">🥊 Farm: who can I charge?</a>'); }
+      if (fr) { const r = Number(fr.rank); ln("🌱", r === 0 ? "Farm Dog" : "#" + r + " on the Farm", fr.w + "–" + fr.l); acts.push('<a class="ms-a o" href="#/hill/farm/charge">🥊 Farm: who can I charge?</a>'); }
       if (!hr && !fr) {
         const farmOk = c.st != null && c.st <= farmMax + 0.0001;
         if (farmOk) acts.push(onHill || farmRows.length ? otFarm(c, H) + otMsg("f" + c.id, "farm") : '<a class="ms-a g" href="' + esc(hillForm(H, "register", c)) + '" target="_blank" rel="noopener" title="Opens the Master Form\'s Register my club, filled in. ' + farmMax + '★ and under can join the Farm.">➕ Add to the Farm</a>');
@@ -28136,7 +28148,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     (MY.clubs || []).forEach((c) => { byId[c.id] = c; });
     const reg = new Map(), add = (id, name, st, what) => { id = String(id); const r = reg.get(id) || { id, name: name || (byId[id] || {}).name || "Club " + id, st: (byId[id] || {}).st != null ? byId[id].st : st != null && st !== "" ? Number(st) : null, what: [] }; r.what.push(what); reg.set(id, r); };
     if (H) (H.ace ? [H.ace] : []).concat(H.ladder || []).filter((p) => mine.has(String(p.clubId))).forEach((p) => add(p.clubId, p.club, null, Number(p.rank) === 0 ? "♠ Hill Ace" : "⛰️ #" + p.rank));
-    if (F) (F.ace ? [F.ace] : []).concat(F.ladder || []).filter((p) => mine.has(String(p.clubId))).forEach((p) => add(p.clubId, p.club, p.stars, Number(p.rank) === 0 ? "🌱 Farm Ace" : "🌱 #" + p.rank));
+    if (F) (F.ace ? [F.ace] : []).concat(F.ladder || []).filter((p) => mine.has(String(p.clubId))).forEach((p) => add(p.clubId, p.club, p.stars, Number(p.rank) === 0 ? "🌱 Farm Dog" : "🌱 #" + p.rank));
     ((TP.idx && TP.idx.list) || []).forEach((x) => { const DD = TP.D[x.slug]; if (!DD) return; (DD.entrants || []).filter((e) => mine.has(String(e.id))).forEach((e) => { const s = tStatus(x, DD, String(e.id)); add(e.id, e.n, e.st, "🏆 " + String(x.name).replace(/^SBTC\s+/i, "").replace(/\s+Tournament$/i, "") + (s && s.k !== "in" ? " · " + s.t : "")); }); });
     const redraw = () => { const el = document.getElementById("sbx-hpage"); if (el && el.dataset.kind === "tour") tpRender(); else if (el && el.dataset.kind === "hill") hpRender(); };
     if (!MY.clubs && !MY.busy) myClubs().then(redraw);

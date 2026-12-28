@@ -2,19 +2,23 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.439.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.439.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.439.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.439.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.439.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.439.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.439.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.439.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.67 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.88 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.89 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 27, 2026 (Club Kit 1.439.1: today's Farm Hill rules)
+- 🌱 **Farm Hill charges** (Club Kit 1.439.1): the Hill page, Hill cards and the ⚔️ Charge bar on club pages now follow today's Farm rules. You see only the clubs you can reach, how many runs you have to win by, ⏳ the 12-hour rematch wait, and when the Farm Dog is open. A Farm charge shows your 🌱 Farm bag at Farm prices.
+- 🌱 **Farm wording everywhere** (website, Discord bot, Hold the Hill 4.89): the Farm Hill page, menus, forum helper and the Farm Dog posts say 7.77★ and under and today's rules.
 
 ## December 27, 2026 (Club Kit 1.439.0: everyone lands on Home Plate)
 - ⚾ **Everyone lands on Home Plate** (Club Kit 1.439.0): SmallBall's home page is laid out the way it was in 2005, on computers, phones and iPads, in every look, day and night. Right under the season numbers there's a big **My SmallBall** button to your clubs, games due, results and messages. **↩ Today's layout** at the top brings SmallBall's own home page back. To start on My SmallBall like before, use the Start page switch at the bottom of My SmallBall.
