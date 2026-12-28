@@ -10,7 +10,7 @@ for (let i = 1; i <= 12; i++) people[`p${i}@x.com`] = [String(100 + i)]; people[
 globalThis.fetch = async (u, o) => {
   u = String(u); const m = /games\/all\?club=(\d+)/.exec(u);
   if (m) return !sbUp ? new Response("", { status: 500 }) : Response.json({ rows: m[1] === "999" ? [] : [{ away_team_id: 5, away_name: "Other", home_team_id: +m[1], home_name: "Club <b>" + m[1] }] });
-  if (/hill\/club-stars\.json$/.test(u)) return Response.json({ clubs: { 101: { stars: 49 }, 104: { stars: 79 }, 103: { stars: 80 }, 105: { stars: 83 }, 201: { stars: 83 } } });
+  if (/hill\/club-stars\.json$/.test(u)) return Response.json({ clubs: { 101: { stars: 40 }, 104: { stars: 70 }, 103: { stars: 71 }, 105: { stars: 83 }, 201: { stars: 83 } } });
   if (u === "https://tc.test/") { const b = JSON.parse(o.body); return Response.json(b.secret === "adm" && people[b.email] && b.k === "k-" + b.email ? { ok: true, email: b.email, clubs: people[b.email] } : { ok: false, error: "Sign in again: your link ran out." }); }
   return new Response("{}", { status: 404 });
 };
@@ -33,7 +33,7 @@ ok((await adm({ do: "all" })).all[0].mail === "p1@x.com" && (await adm({ do: "al
 r = await adm({ do: "drop", club: "110" }); ok(r.all.length === 8 && !r.all.some((x) => x.id === "110"), "the organizer can take a club out");
 // ---------- a whole weekend: lock, freeze, sign up for the next one, Monday's move
 { await adm({ do: "set", at: Date.parse("2027-03-12T20:00-05:00"), close: Date.parse("2027-03-12T18:00-05:00"), nights: 3 });   // the clocks change that Sunday
-  const st = (await bot("GET")).in, by = (id) => st.find((x) => x.id === id); ok(by("101").bk === 1 && by("104").bk === 2 && by("103").bk === 4 && by("106").bk === 3 && by("101").st === 4.9, "4.9 stars = bottom bracket, 7.9 = middle, 8.0 = Elite, unknown = top", st); ok(new Set(st.map((x) => x.o)).size === st.length, "a number per owner");
+  const st = (await bot("GET")).in, by = (id) => st.find((x) => x.id === id); ok(by("101").bk === 1 && by("104").bk === 2 && by("103").bk === 4 && by("106").bk === 3 && by("101").st === 4.9 && by("104").st === 7.9 && by("103").st === 8 && by("105").st === 9.2, "stars the Club Kit's way: 40 = 4.9 = bottom bracket, 70 = 7.9 = middle, 71 = 8.0 = Elite, unknown = top", st); ok(new Set(st.map((x) => x.o)).size === st.length, "a number per owner");
   const real = Date.now; let at = 0; const go = (t) => { at = Date.parse(t); }; Date.now = () => at++;
   go("2027-03-12T18:00:30-05:00"); r = await bot("GET"); ok(!r.open && r.next.open, "closed at 6 PM Friday"); ok(/locking/.test((await as("p11", { do: "join", club: "111" })).error), "nobody slips in while the field locks");
   go("2027-03-12T18:02-05:00"); r = await bot("GET"); ok(r.in.find((x) => x.id === "101").bk === 3 && r.in.find((x) => x.id === "101").was === 1 && r.in.every((x) => x.bk === 3), "brackets with fewer than four clubs move up", r.in);
