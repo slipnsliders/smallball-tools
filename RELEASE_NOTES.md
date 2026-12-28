@@ -9,12 +9,13 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.67 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.87 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.88 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🌱 **SB Alerts shows Farm Hill charges by today's rules** (website and Hold the Hill 4.88, live now): up to 3 spots up, win by more when you reach further, title shots at the Farm Dog only while the mound is open to you or the Farm Bell rings, 12-hour rematch waits, and Farm items at Farm prices. It still showed the old open ladder. The iPhone widget is fixed too.
 - 🧭 **Shorter drop-down menus on SmallBall.Club** (website, live now): each menu opens with its few main pages, and everything else is folded into small sub-menus that open with a click or a tap. Every page is still there.
 - 🧹 **The Christmas Rip Party is over, and the card pages are tidied up** (website, live now): the free card grab, the stream box and the ticket tree came off the [Rip Dashboard](https://smallball.club/rips/) and [Cards home](https://smallball.club/cards/). Haven't ripped yet? Your free Christmas and Legends packs stay open through New Year's Day.
 - 🃏 **A free card pack every day** (website, live now): 6 cards on [the Rip page](https://smallball.club/rips/?rip), 4 of your own men from different teams and 2 surprises. A new one opens at midnight Eastern.
