@@ -9,12 +9,13 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.67 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.80 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.81 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📐 **Fairer odds on tournament bets** (Hold the Hill 4.81): big favorites used to pay far too much. Odds now follow how thousands of real SmallBall games turned out, using each club's exact stars today. Stars count for less between small clubs, where upsets are common. College League bets use the same odds.
 - 🏟 **A nicer College home parks page** (smallball.club/scl/parks/): flip through the painted parks, pick a SmallBall park by its picture, search for a school or ballpark, and see every school in its own colors.
 - ⏱ **The website updates sooner** (Tournament Central 4.67): the CFB Playoff file was saved every 3 minutes even with nothing new, and each save stopped the website's own update partway. Now it's saved only when a score, a squad or a game changes.
 - 🧢 **The umpire wears navy blue** in the kids' hitting and catching games (smallball.club/hit/), to match the new First League umpire crew.
