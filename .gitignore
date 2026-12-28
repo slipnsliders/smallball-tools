@@ -4,3 +4,4 @@ dist-store/
 .owners-snap.tsv
 .owners-prev.tsv
 .owners-old.json
+.owners-awake.json
