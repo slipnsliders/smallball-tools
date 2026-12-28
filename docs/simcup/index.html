@@ -1,33 +1,58 @@
 <!DOCTYPE html>
 <html lang="en" class="one-own-h1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
-<title>Sim Cup · sign up · SmallBall.Club</title>
+<title>Weekend Sim Cup · sign up · SmallBall.Club</title>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#0b1428">
-<meta name="description" content="Up to 64 SmallBall clubs, three nights on SBSN, and every game plays itself. Sign your clubs up. The champion gets a Stadium ticket.">
-<meta property="og:title" content="🤖 Sim Cup: LIVE Sim Tournament">
-<meta property="og:description" content="Up to 64 clubs, January 1 to 3 on SBSN. Sign up, then sit back and watch your club play. The champion gets a Stadium ticket.">
-<meta property="og:image" content="https://smallball.club/simcup/practice-game.webp">
+<meta name="description" content="Every weekend on SBSN: three star brackets, any club welcome, and every game plays itself. Sign your clubs up and play for a Stadium ticket.">
+<meta property="og:title" content="🤖 Weekend Sim Cup: SmallBall's Biggest Tournament">
+<meta property="og:description" content="Every weekend, any and all teams welcome. Three star brackets, simulated and shown live on SBSN. 12 tickets up for grabs.">
+<meta property="og:image" content="https://smallball.club/simcup/img/share.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%B2%3C/text%3E%3C/svg%3E">
 <!-- 🎲 Sim Cup sign-up (Benton, Dec 27, 2026). Called Sunday Simmer for a few hours, then he picked Sim Cup: the address and the
      code say "simcup", so a new name only means changing the words on this page and admin/. Sign-ups live in the bot (/simcup);
      the date, lock time and field size are set on admin/, never here. Sign-in = the SB Alerts one (localStorage sbx-alerts-me).
      Test: node tools/simcup-signup-test.mjs -->
 <style>
-:root{--bg:#0b1428;--panel:#0e1b33;--edge:#2a3c66;--ink:#f4ebd9;--muted:#aab5cd;--gold:#f2b705;--red:#c8102e;--ok:#22c55e}
-*{box-sizing:border-box;min-width:0}
+:root{--bg:#0b1428;--panel:#0e1b33;--edge:#2a3c66;--ink:#f4ebd9;--muted:#aab5cd;--gold:#f2b705;--red:#c8102e;--ok:#22c55e;--cond:"Barlow Condensed","Arial Narrow",sans-serif;--slab:"Alfa Slab One",Rockwell,Georgia,serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 a{color:var(--gold)}
-.hero{background:linear-gradient(rgba(11,20,40,.45),rgba(11,20,40,.55) 55%,var(--bg)),url(../assets/home/ballpark-lights-on-wide.webp) center 30%/cover;padding:52px 16px 34px;text-align:center}
-.hero h1{margin:0;font-size:clamp(42px,9vw,76px);line-height:1.02;color:#fff;text-shadow:0 3px 0 #0b1428,0 6px 22px rgba(0,0,0,.6)}
-.kick{font-weight:700;font-size:20px;color:var(--gold);margin:10px 0 0;text-shadow:0 1px 4px #000}
-.hero .lead{max-width:600px;margin:14px auto 0;font-size:20px;line-height:1.4;color:#fff;text-shadow:0 1px 6px #000}
-.wrap{max-width:760px;margin:0 auto;padding:0 16px 48px}
-.facts{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--edge);border-radius:14px;background:var(--panel);margin:0 0 18px}
-.facts div{padding:12px 14px;border-left:1px solid var(--edge)}.facts div:first-child{border-left:0}
-.facts small{display:block;color:var(--muted);font-size:14px}.facts b{font-size:17px;line-height:1.3;display:block}
-.card{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:18px;margin:0 0 18px}
-.sign{border:2px solid var(--gold)}
-h2{margin:0 0 8px;font-size:24px;color:#fff}
-section{margin:34px 0 0}section p{margin:0 0 12px}
+/* ---- the stage: the show's trophy room, with a real clip on its big screen. Sizes are in cqw, so the whole set scales as one picture */
+.set{position:relative;overflow:hidden;background:radial-gradient(60% 80% at 50% 40%,#18305e,#0b1428 75%)}
+.stage{position:relative;container-type:inline-size;width:100%;max-width:1363px;margin:0 auto;aspect-ratio:1363/736;overflow:hidden}
+.stage::before{content:"";position:absolute;inset:auto 0 0;aspect-ratio:1363/766;background:url(img/room.webp) center/100% 100%}
+@media(min-width:1364px){.stage::before{-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}}
+.tv{position:absolute;left:20.55%;top:7.1%;width:58.95%;height:47.9%;background:#050b18;overflow:hidden}
+.tv video{width:100%;height:100%;object-fit:cover;display:block}
+.tv::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 5cqw rgba(5,11,24,.55);pointer-events:none}
+.tag{position:absolute;right:0;top:0;z-index:1;background:var(--gold);color:#1b1400;font:700 14px/1 var(--cond);letter-spacing:.06em;text-transform:uppercase;padding:6px 9px}
+.pp{position:absolute;right:8px;bottom:8px;z-index:2;width:34px;height:34px;min-height:0;padding:0;margin:0;border-radius:50%;background:rgba(11,20,40,.75);color:#fff;font-size:14px}
+.cup{position:absolute;left:50%;top:41.5%;width:11%;height:auto;transform:translateX(-50%);filter:drop-shadow(0 .8cqw .7cqw rgba(0,0,0,.55))}
+.desk{position:absolute;left:7%;right:7%;top:69.5%;bottom:9%;display:grid;grid-template-columns:1fr auto 1fr;gap:2cqw;align-items:center}
+.sign h1{margin:0;font:400 6.3cqw/.95 var(--slab);color:#fff;text-shadow:0 .35cqw 0 #0b1428,0 .8cqw 1.6cqw rgba(0,0,0,.6);text-align:center;white-space:nowrap}.sign h1 small{display:block;font:800 clamp(24px,2.7cqw,36px)/1 var(--cond);color:var(--ink);text-transform:uppercase;letter-spacing:.16em}
+.kick{margin:.5cqw 0 0;text-align:center;font:800 clamp(17px,2.1cqw,28px)/1.1 var(--cond);color:var(--gold);text-transform:uppercase;letter-spacing:.03em}
+.cd small{display:block;font:700 clamp(15px,1.5cqw,20px)/1.1 var(--cond);color:var(--ink);letter-spacing:.04em;text-transform:uppercase;margin:0 0 6px}
+.cd div{display:flex;gap:6px}.cd span{flex:0 1 72px;background:#071021;border:1px solid var(--edge);border-radius:10px;text-align:center;padding:6px 2px 5px}
+.cd b{display:block;font:800 clamp(28px,3.4cqw,46px)/1 var(--cond);color:#fff;font-variant-numeric:tabular-nums}.cd i{display:block;font:700 14px/1.1 var(--cond);font-style:normal;color:var(--muted);text-transform:uppercase}
+.cta{text-align:right}.big{display:inline-block;text-decoration:none;font-size:clamp(18px,1.75cqw,24px);line-height:1.15;padding:16px 26px;border-radius:999px;font-weight:700}
+.cta p{margin:8px 6px 0;font-weight:700;font-size:16px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px 48px}
+.kick sup{font-size:1.1em;line-height:0;color:#fff;vertical-align:-.05em;margin:0 .06em}
+.star{display:flex;gap:12px;align-items:flex-start;margin:18px 0 0;padding:14px 18px;border:2px dashed var(--gold);border-radius:14px;background:#15264a}.star h2{margin:0 0 4px;font-size:22px}.star p{margin:0}.star p+p{margin-top:6px}.star>b{flex:none;width:34px;font:400 44px/1 var(--slab);color:var(--gold);height:30px}
+/* ---- three nights */
+.nights{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0 0}
+.nt{position:relative;overflow:hidden;border:1px solid var(--edge);border-radius:14px;min-height:190px;display:flex;flex-direction:column;justify-content:flex-end;padding:14px 16px;background:#0e1b33 center/cover}
+.nt::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(11,20,40,.05) 10%,rgba(11,20,40,.94) 74%)}
+.nt>*{position:relative}.nt small{font:800 20px/1 var(--cond);color:var(--gold);text-transform:uppercase;letter-spacing:.03em}.nt b{font:400 24px/1.1 var(--slab);color:#fff;margin:4px 0}.nt p{margin:0;line-height:1.35}
+.n1{background-image:url(img/fri.webp)}.n2{background-image:url(img/sat.webp)}.n3{background-image:url(img/room.webp);background-size:150%;background-position:50% 18%;border:2px solid var(--gold)}
+.n3 img{position:absolute;top:14px;right:18px;width:78px;height:auto}
+/* ---- sign-up + prizes */
+.duo{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;margin:26px 0 0;align-items:start}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:20px}
+.sign-up{border:2px solid var(--gold);scroll-margin-top:16px}
+h2{margin:0 0 10px;font-size:clamp(24px,3vw,32px);color:#fff}
+section{margin:44px 0 0}section p{margin:0 0 12px}
 label{display:block;font-weight:700;margin:12px 0 4px}label small,.muted{font-weight:400;color:var(--muted);font-size:15px}
 input{width:100%;font:inherit;padding:11px 12px;border-radius:10px;border:1px solid var(--edge);background:#15264a;color:var(--ink)}
 input.code{font-size:28px;letter-spacing:8px;text-align:center;font-weight:700}
@@ -36,28 +61,61 @@ button:disabled{cursor:progress}
 :is(button,a,input,summary):focus-visible{outline:3px solid #fff;outline-offset:2px}
 .mine{display:flex;gap:10px;align-items:center;border-top:1px solid #1d2d52;padding:10px 0}.mine:first-child{border-top:0}.mine span{flex:1}.mine small{display:block;color:var(--muted)}.mine .ok{color:var(--ok);font-weight:700}.mine button{margin:0;white-space:nowrap;padding:9px 16px}
 .err{color:#ff8a8a;font-weight:700;margin:10px 0 0}.err:empty{display:none}
-ol.who{list-style:none;margin:0;padding:0}.who li{display:flex;gap:12px;align-items:baseline;border-top:1px solid #1d2d52;padding:9px 0}.who li:first-child{border-top:0}
-.who i{font-style:normal;color:var(--gold);font-weight:700;width:22px;text-align:right;flex:none}.who small{color:var(--muted);margin-left:auto;white-space:nowrap}.who .free{color:var(--muted)}.who .me{color:var(--ok);font-weight:700}
+/* prize tickets, with punched ends */
+.tk{display:flex;align-items:center;gap:14px;padding:14px 26px;margin:0 0 10px;color:#1b1400;background:radial-gradient(circle at 0 50%,transparent 11px,#f4ebd9 12px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 11px,#f4ebd9 12px) right/51% 100% no-repeat}
+.tk.top{background:radial-gradient(circle at 0 50%,transparent 13px,var(--gold) 14px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 13px,var(--gold) 14px) right/51% 100% no-repeat;padding:20px 28px}
+.tk i{font:400 24px/1 var(--slab);font-style:normal;min-width:58px;text-align:center;border-right:2px dashed rgba(27,20,0,.4);padding-right:14px}.tk.top i{font-size:32px}
+.tk b{display:block;font:800 24px/1.05 var(--cond);text-transform:uppercase}.tk.top b{font-size:32px}.tk small{display:block;font-size:15px;line-height:1.3}
+/* ---- the wall: one tile per spot */
+.bkt{margin:0 0 26px}.bkt h3{margin:0;font:400 22px/1.15 var(--slab);color:var(--gold)}.wallh{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between}.wallh b{font:800 24px/1 var(--cond);color:var(--gold)}
+.fill{height:12px;border-radius:999px;background:#071021;border:1px solid var(--edge);overflow:hidden;margin:4px 0 14px}.fill i{display:block;height:100%;background:var(--gold);border-radius:999px;transition:width .6s}
+.wall{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+.wall li{border-radius:10px;min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 5px;text-align:center;background:linear-gradient(#1a2f5e,#12234a);border:1px solid #3a5390;animation:pop .45s backwards}
+.wall li>span{font-weight:700;font-size:14px;line-height:1.15;color:#fff;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.wall li small{color:var(--muted);font-size:14px;line-height:1}
+.wall .em{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:800 20px/1 var(--cond);color:#fff;background:center/contain no-repeat;flex:none}
+.wall .me{border:2px solid var(--ok)}.wall .me small{color:var(--ok);font-weight:700}
+.wall .open{background:none;border:1px dashed #33477a;color:#8f9dbd;font:800 20px/1 var(--cond);animation:none;min-height:56px}
+.wall .next{border:2px dashed var(--gold);padding:0;animation:none;background:none}.wall .next a{display:grid;place-items:center;width:100%;height:100%;min-height:100px;color:var(--gold);font-weight:700;font-size:16px;line-height:1.2;text-decoration:none;padding:6px}
+.wall .bar{grid-column:1/-1;min-height:0;background:none;border:0;color:var(--muted);animation:none}
+@keyframes pop{from{opacity:0;transform:scale(.85)}}
+/* ---- lower down */
+.links{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.links a{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:16px;line-height:1.35}.links a:hover{border-color:var(--gold)}.links b{display:block;font:400 20px/1.15 var(--slab);color:#fff;margin:0 0 4px}
+.low{display:grid;grid-template-columns:1fr 1fr;gap:12px 40px;align-items:start}
 .steps{margin:0;padding:0;list-style:none;counter-reset:s}.steps li{counter-increment:s;position:relative;padding:0 0 16px 48px}
 .steps li::before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:#fff;color:var(--red);font-weight:700;text-align:center;line-height:32px}
-figure{margin:16px 0 0}figure img{width:100%;height:auto;border-radius:12px;border:1px solid var(--edge);display:block}figcaption{color:var(--muted);font-size:15px;margin-top:6px}
-.prizes{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}.prizes div{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:16px}.prizes .top{border:2px solid var(--gold)}
-.prizes h3{margin:0 0 4px;font-size:20px;color:var(--gold)}.prizes p{margin:0}
 details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{border-bottom:1px solid var(--edge)}summary{cursor:pointer;font-weight:700;color:#fff}details p{margin:8px 0 0}
-@media(max-width:560px){.facts,.prizes{grid-template-columns:1fr}.facts div{border-left:0;border-top:1px solid var(--edge)}.facts div:first-child{border-top:0}.hero{padding-top:36px}}
+@media(max-width:900px){.wall{grid-template-columns:repeat(6,1fr)}}
+@media(max-width:800px){
+.stage{aspect-ratio:auto;padding:0 0 18px;background:linear-gradient(rgba(11,20,40,.15),rgba(11,20,40,.35) 45%,var(--bg) 92%),url(img/room.webp) 50% 0/auto 560px no-repeat}.stage::before{display:none}
+.tv{position:relative;left:0;top:0;width:calc(100% - 24px);margin:14px 12px 0;height:auto;aspect-ratio:16/9;border:5px solid #22314f;border-radius:10px}
+.cup{position:relative;left:auto;top:auto;transform:none;display:block;width:112px;margin:-62px auto 0}
+.desk{position:relative;left:auto;right:auto;top:auto;bottom:auto;display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:0 16px;margin-top:4px}.sign{order:-1}
+.sign h1{font-size:clamp(56px,17cqw,96px)}.kick{font-size:20px;margin-top:6px}.cd{text-align:center}.cd div{justify-content:center}.cd small{font-size:17px}.cd span{flex-basis:80px}.cd b{font-size:38px}
+.cta{text-align:center}.big{display:block;font-size:22px;padding:16px}
+.nights,.duo,.links,.low{grid-template-columns:1fr}.nt{min-height:168px}.n3{background-size:cover}}
+@media(max-width:560px){.wall{grid-template-columns:repeat(3,1fr)}.wall .far{display:none}.tk{gap:10px;padding:14px 22px}.tk.top{padding:16px 24px}.tk.top b{font-size:28px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.wall li{animation:none}}
 </style><script src="../assets/sitebar.js?v=20261226b" defer></script><link rel="stylesheet" href="../assets/one-style.css?v=1">
 </head><body>
-<header class="hero">
-  <h1>Sim Cup</h1>
-  <p class="kick">🤖 LIVE Sim Tournament on SBSN</p>
-  <p class="lead">The tournament that plays itself. Put your clubs in, then sit back and watch them play for a Stadium ticket.</p>
-</header>
+<header class="set"><div class="stage">
+<div class="tv"><video id="clip" src="img/clip.mp4" poster="img/poster.webp" muted loop playsinline autoplay aria-label="Plays from a practice game: a home run into the sea and a dugout celebrating"></video><span class="tag">Simulated</span><button type="button" class="pp" id="b-pp" aria-label="Pause the video">❚❚</button></div>
+<img class="cup" src="img/cup.webp" width="223" height="335" alt="The Sim Cup trophy">
+<div class="desk">
+<div class="cd" id="cd" hidden><small id="cd-t"></small><div role="timer" id="cd-n"></div></div>
+<div class="sign"><h1><small>Weekend</small> Sim Cup</h1><p class="kick">SmallBall's<sup>*</sup> Biggest Tournament</p></div>
+<div class="cta"><a class="big one-main" id="go" href="#sign">Sign up your clubs</a><p id="f-when">Date coming soon</p></div>
+</div></div></header>
 <main class="wrap">
-<div class="facts"><div><small>When</small><b id="f-when">Date coming soon</b></div><div><small>Where</small><b><a href="https://www.twitch.tv/SmallBallSportsNetwork">SBSN on Twitch</a></b></div><div><small>Who</small><b>Up to <span id="f-cap">64</span> clubs, any star level, free</b></div></div>
-
-<div class="card sign" id="sign">
+<div class="star"><b aria-hidden="true">*</b><div><h2>This is not official SmallBall.</h2><p>Let's just admit it. Nobody presses Play. No real game gets played. A computer runs the games, fans put them on a show, and not one result counts in SmallBall. Some folks will find this sacrilegious, and they may have a point.</p><p>Only the prize tickets are real. For the genuine article, go <a href="https://play.smallball.com/">play some SmallBall</a>.</p></div></div>
+<div class="nights">
+<div class="nt n1"><small id="n1">Friday</small><b>Opening rounds</b><p>Everybody plays. Every game airs as its biggest play and the result.</p></div>
+<div class="nt n2"><small id="n2">Saturday</small><b>Down to eight</b><p>Lose twice and you're out. Only eight clubs a bracket get to Sunday.</p></div>
+<div class="nt n3"><img src="img/cup.webp" width="223" height="335" alt=""><small id="n3">Sunday</small><b>Finals night</b><p>Three brackets, three grand finals, all shown in full.</p></div>
+</div>
+<div class="duo">
+<div class="card sign-up" id="sign">
   <div id="v-form">
-    <h2>Sign up your clubs</h2>
+    <h2 id="f-h">Sign up your clubs</h2>
     <label for="club">Club ID <small>(the number at the end of your club page's address)</small></label><input id="club" inputmode="numeric" placeholder="like 465942">
     <label for="em">Email <small>(we send a code; never shown)</small></label><input id="em" type="email" autocomplete="email" placeholder="you@example.com">
     <button class="go" id="b-send">Email me a code</button>
@@ -80,29 +138,33 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
   <p class="err" id="err" role="alert"></p>
   <p class="muted" id="who" style="margin:12px 0 0" hidden></p>
 </div>
+<div><h2>What you play for</h2>
+<div class="tk top"><i>1st</i><span><b>Stadium ticket</b><small>Win the 8 to 10★ bracket and get a new ballpark</small></span></div>
+<div class="tk"><i>1st</i><span><b>Quick Train ticket</b><small>Win the 5 to 7.9★ or the under 5★ bracket</small></span></div>
+<div class="tk"><i>2nd</i><span><b>Quick Train ticket</b><small>In every bracket</small></span></div>
+<div class="tk"><i>3rd</i><span><b>Quick Train ticket</b><small>In every bracket</small></span></div>
+<div class="tk"><i>4th</i><span><b>Quick Train ticket</b><small>In every bracket</small></span></div>
+<p class="muted" style="margin:6px 0 0">12 real SmallBall tickets every weekend, sent to your club after the show. Free to enter, with as many clubs as you like.</p></div>
+</div>
 
-<div class="card"><h2>Who's in</h2><ol class="who" id="list"><li class="free">Loading the list…</li></ol></div>
+<section id="field"><div class="wallh"><h2 id="w-h">Who's in</h2><b id="w-n"></b></div><div id="list"><p class="muted">Loading…</p></div></section>
 
-<p><a href="results/">📖 Standings and game history</a></p>
-<section><h2>What is it?</h2>
-<p>Most SmallBall tournaments need two owners to start their games on time. This one doesn't. <b>Nobody has to press Play.</b></p>
-<p>We copy your club's lineup, batting order and players' skills, then run each matchup through SmallBall's own game engine. That gives us a full nine-inning game, pitch by pitch, which SBSN can show on the SmallBall field like any other game.</p>
-<p>These are <b>simulated games, not real SmallBall games</b>. Your real club isn't touched: no training points spent, no tired players, and no change to its record or standings.</p>
-<figure><img src="practice-game.webp" width="1000" height="756" loading="lazy" alt="A simulated game at Ocean Park with the SBSN booth crew in the corners"><figcaption>A practice game from our test show.</figcaption></figure>
+<section class="links">
+<a href="https://www.twitch.tv/SmallBallSportsNetwork"><b>📺 Watch on SBSN</b>The whole thing airs live on Twitch.</a>
+<a href="../hill/bets/#simcup"><b>🎰 Bet Club Bucks</b>Pick a champion or a club to make the top four.</a>
+<a href="results/"><b>📖 Record book</b>Standings, box scores and every game.</a>
 </section>
 
-<section><h2>How it works</h2>
+<section class="low"><div><h2>How it works</h2>
 <ol class="steps">
-<li><b>Sign up.</b> Put in as many of your clubs as you like. The first <span id="s-cap">64</span> clubs are in, and the rest wait for someone to drop out.</li>
-<li><b>Get your lineup ready.</b> When sign-ups close<span id="s-close"></span>, we copy the lineup from your club's latest Good Match game, and it stays the same for the whole tournament. To change it, play a Good Match with the lineup you want before then. <b>Your club needs at least one Good Match game since December 15</b>, or we can't build its team.</li>
-<li><b>See the bracket.</b> It's double elimination: lose once and you drop to the losers bracket, lose twice and you're out. If you have more than one club in, we keep them apart as long as we can.</li>
-<li><b>Watch, three nights in a row.</b> Friday is the opening rounds and Saturday cuts the field to the last eight clubs. We move fast: each of those games airs as its biggest play and the result. Sunday is finals night, and the last four games air in full, right up to the grand final. You don't have to be there to win.</li>
-</ol></section>
-
-<section><h2>Prizes</h2>
-<div class="prizes"><div class="top"><h3>🏆 Champion</h3><p><b>A Stadium ticket</b>, for a new ballpark for your club.</p></div>
-<div><h3>2nd, 3rd and 4th</h3><p><b>A Quick Train ticket each</b>, a quick boost in one skill. Make the last four and you've won something.</p></div></div>
-<p class="muted" style="margin-top:12px">These are real SmallBall tickets, sent to your club after the show. The losers bracket settles 3rd and 4th.</p>
+<li><b>Sign up.</b> Any and all teams welcome. There are <span id="s-cap">32</span> spots in each bracket, and the rest wait for someone to drop out. <b>Your club stays in every weekend</b> until you take it out.</li>
+<li><b>Get your lineup ready.</b> When sign-ups close<span id="s-close"></span>, we copy the lineup from your club's latest Good Match game, and it stays the same all weekend. <b>Your club needs at least one Good Match game since December 15</b>, or we can't build its team.</li>
+<li><b>Get your bracket.</b> Your star rating when sign-ups close decides it: under 5★, 5 to 7.9★, or 8 to 10★. It's double elimination: lose once and you drop to the losers bracket, lose twice and you're out. If you have more than one club in, we keep them apart as long as we can.</li>
+<li><b>Sit back and watch.</b> Nobody has to press Play, and you don't have to be there to win.</li>
+</ol></div>
+<div><h2>What's a sim tournament?</h2>
+<p>We copy your club's lineup, batting order and players' skills, then run each matchup through SmallBall's own game engine. That gives us a full nine-inning game, pitch by pitch, which SBSN shows on the field like any other game.</p>
+<p>These are <b>simulated games, not real SmallBall games</b>. Your real club isn't touched: no training points spent, no tired players, and no change to its record or standings.</p></div>
 </section>
 
 <section><h2>Good questions</h2>
@@ -110,16 +172,18 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 <details><summary>How close is it to real SmallBall?</summary><p>Very close, because it's the same engine. We replayed 159 real games to check: ours averaged 14.4 runs a game and the real ones 15.1. As in a real game, the better club usually wins and close matchups can go either way.</p></details>
 <details><summary>Is it really live?</summary><p>The show is live. Each night's games are made from a public random number that doesn't exist until a minute after that night starts, so nobody can know a result early, us included.</p></details>
 <details><summary>What if the losers bracket club wins the grand final?</summary><p>Then both clubs have lost once, so they play one more game for the title.</p></details>
-<details><summary>Can I bet on it?</summary><p>Yes, with Club Bucks (play money, never real money). Bets stay open until the tournament starts<span id="q-bet"></span>, then they close. Pick who wins it all or who makes the top four on the <a href="../hill/bets/#simcup">Bet Board</a>.</p></details>
+<details><summary>Can I bet on it?</summary><p>Yes, with Club Bucks (play money, never real money). Bets stay open until the tournament starts<span id="q-bet"></span>, then they close. Each bracket opens for bets once it has four clubs, and if a club changes bracket or ends up on the waiting list, bets on it are paid back. Pick who wins it all or who makes the top four on the <a href="../hill/bets/#simcup">Bet Board</a>.</p></details>
 <details><summary>Will people see my players' skills?</summary><p>No. We need the exact numbers to run the game, but we never publish them.</p></details>
 <details><summary>Do these games count anywhere?</summary><p>Only in the Sim Cup's own <a href="results/">standings and game history</a>. They stay out of SmallBall's standings, Real Stats, the record books and Hold the Hill.</p></details>
 <details><summary>Is this the Sunday Sandlot Scramble?</summary><p>No. In the Scramble you team up with another club and play real games. Here each club plays for itself, and the games run without you.</p></details>
-<details><summary>Can I back out?</summary><p>Yes, right here, any time before sign-ups close. After that, tell Slip in <a href="https://discord.gg/TyuPzcR5mR">Discord</a>.</p></details>
+<details><summary>What if my bracket is nearly empty?</summary><p>A bracket needs four clubs. If it has fewer, those clubs move into the next bracket up. If the 8 to 10★ bracket is short, it joins the 5 to 7.9★ one.</p></details>
+<details><summary>Do I have to sign up every week?</summary><p>No. Your club stays in until you take it out here. Sign-ups after Friday's deadline count for the next weekend.</p></details>
+<details><summary>Can I back out?</summary><p>Yes, right here, any time before sign-ups close on Friday. After that you're in for that weekend; if something is wrong, tell Slip in <a href="https://discord.gg/TyuPzcR5mR">Discord</a>.</p></details>
 </section>
 </main>
 <script>
 (function () {
-  var BOT = 'https://smallball-bot.bamafan425.workers.dev', ME = null, S = null, C = [], pend = '', want = '';
+  var BK = [[3, '8 to 10★'], [2, '5 to 7.9★'], [1, 'Under 5★']], BOT = 'https://smallball-bot.bamafan425.workers.dev', ME = null, S = null, C = [], pend = '', want = '', LG = {}, seen = 0;
   function $(i) { return document.getElementById(i); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function when(ms) {
@@ -139,24 +203,50 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
       .then(function (o) { if (btn) { btn.disabled = false; btn.textContent = was; } if (!o || !o.ok) { $('err').textContent = (o && o.error) || 'That didn\'t work. Try again.'; if (o && o.signin) out(); return null; } return o; });
   }
   function cid(v) { var m = /team\/(\d+)/.exec(v || ''); return m ? m[1] : String(v || '').replace(/\D/g, ''); }
-  function spot(id) { for (var i = 0; i < S.in.length; i++) if (S.in[i].id === id) return i + 1; return 0; }
+  function up() { return S.next || S; }   // the weekend you can sign up for right now
+  function spot(id) { var L = up().in, x = L.filter(function (y) { return y.id === id; })[0]; if (!x) return ''; var B = L.filter(function (y) { return y.bk === x.bk; }), k = B.indexOf(x) + 1, nm = BK.filter(function (b) { return b[0] === x.bk; })[0][1]; return x.wait ? 'Waiting list for ' + nm + ', spot ' + (k - S.cap) : 'In' + (x.st == null ? '' : ', ' + nm + ' bracket'); }
   function draw() {
     if (S.at) $('f-when').textContent = nights();
-    $('f-cap').textContent = $('s-cap').textContent = S.cap; $('s-close').textContent = S.close ? ' (' + when(S.close) + ')' : ''; $('q-bet').textContent = S.at ? ' (' + when(S.at) + ')' : '';
-    var h = S.in.slice(0, S.cap).map(function (x, i) { return li(x, i + 1); });
-    if (h.length < S.cap && S.open) h.push('<li class="free"><i>+</i>' + (S.cap - h.length) + ' spot' + (S.cap - h.length === 1 ? '' : 's') + ' left</li>');
-    var w = S.in.slice(S.cap); if (w.length) h.push('<li class="free">Waiting list</li>'); w.forEach(function (x, i) { h.push(li(x, i + 1)); });
-    $('list').innerHTML = h.join('') || '<li class="free">Nobody signed up.</li>';
-    function li(x, n) { return '<li' + ((S.mine || []).indexOf(x.id) >= 0 ? ' class="me"' : '') + '><i>' + n + '</i><span>' + esc(x.n) + '</span><small>#' + esc(x.id) + '</small></li>'; }
+    $('s-cap').textContent = S.cap; $('s-close').textContent = S.close ? ' (' + when(S.close) + ')' : ''; $('q-bet').textContent = S.at ? ' (' + when(S.at) + ')' : '';
+    (S.nights || []).forEach(function (t, i) { var e = $('n' + (i + 1)); if (e) e.textContent = new Date(t).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'America/New_York' }); });
+    var tot = S.in.filter(function (x) { return !x.wait; }).length, k0 = 0; $('w-n').textContent = tot + ' club' + (tot === 1 ? '' : 's') + ' in'; $('w-h').textContent = S.next ? 'This weekend\'s field' : 'Who\'s in';
+    $('list').innerHTML = BK.map(function (b) {
+      var L = S.in.filter(function (x) { return x.bk === b[0]; }), A = L.filter(function (x) { return !x.wait; }), w = L.filter(function (x) { return x.wait; }), n = A.length, left = S.cap - n, h = A.map(function (x) { return li(x, ++k0); });
+      if (!n && S.next) return '';
+      if (left && S.open) {
+        h.push('<li class="next"><a href="#sign">Your club here</a></li>');
+        for (var i = n + 2, to = Math.min(S.cap, Math.ceil((n + 1) / 8) * 8 + 8); i <= to; i++) h.push('<li class="open' + (i > n + 6 ? ' far' : '') + '" aria-hidden="true">' + i + '</li>');
+        h.push('<li class="bar few">' + left + ' spot' + (left === 1 ? '' : 's') + ' left</li>');
+      }
+      if (w.length) h.push('<li class="bar">Waiting list</li>'); w.forEach(function (x) { h.push(li(x, ++k0)); });
+      return '<div class="bkt"><div class="wallh"><h3>' + b[1] + '</h3><b>' + n + ' of ' + S.cap + '</b></div><div class="fill" aria-hidden="true"><i style="width:' + 100 * n / S.cap + '%"></i></div><ol class="wall">' + h.join('') + '</ol></div>';
+    }).join('') || '<p class="muted">Nobody signed up.</p>'; seen = S.in.length; clock();
+    function li(x, k) {
+      var me = (S.mine || []).indexOf(x.id) >= 0, id = Number(x.id) || 0, ini = x.n.replace(/[^A-Za-z0-9 ]/g, ' ').trim().split(/\s+/).slice(0, 2).map(function (q) { return q[0] || ''; }).join('').toUpperCase() || '?';
+      return '<li' + (me ? ' class="me"' : '') + ' style="animation-delay:' + (k > seen ? Math.min(k, 30) * 40 : 0) + 'ms' + (k > seen ? '' : ';animation-duration:0s') + '"><i class="em" aria-hidden="true" style="font-style:normal;' + (LG[x.id] ? 'background-image:url(' + BOT + '/logos/' + id + '.png?v=' + Number(LG[x.id]) + ')"></i>' : 'background-color:hsl(' + (id * 47) % 360 + ' 45% 38%)">' + esc(ini) + '</i>') + '<span title="#' + esc(x.id) + '">' + esc(x.n) + '</span>' + '<small>' + (x.st == null ? '' : esc(x.st) + '★') + (me ? ' Yours' : '') + '</small>' + '</li>';
+    }
+  }
+  // what the desk says: sign-ups close in, first pitch in, live now, next night in, over
+  function clock() {
+    if (!S || !S.at) return; var now = Date.now(), N = S.nights && S.nights.length ? S.nights : [S.at], last = N[N.length - 1], live = N.filter(function (t) { return now >= t && now < t + 3 * 36e5; })[0], next = N.filter(function (t) { return t > now; })[0], g = $('go'), t = 0, label = '';
+    var btn = function (txt, href, watch) { g.textContent = txt; g.href = href; g.className = 'big ' + (watch ? 'one-watch' : 'one-main'); };
+    if (S.off) { btn('See the record book', 'results/'); $('cd').hidden = true; $('f-when').textContent = 'This one was called off.'; return; }
+    if (!live && !next) { btn('See the results', 'results/'); $('cd').hidden = true; return; }
+    if (live) { btn('● Watch live on SBSN', 'https://www.twitch.tv/SmallBallSportsNetwork', 1); label = live === last ? 'Finals night' : 'Night ' + (N.indexOf(live) + 1); }
+    else if (S.open && S.close > now) { btn('Sign up your clubs', '#sign'); label = 'Sign-ups close in'; t = S.close; }
+    else if (S.open) { btn('Sign up your clubs', '#sign'); label = 'First pitch in'; t = next; }
+    else { if (next === N[0]) btn('See who\'s in', '#field'); else btn('See the standings', 'results/'); label = next === N[0] ? 'First pitch in' : next === last ? 'Finals night in' : 'Night ' + (N.indexOf(next) + 1) + ' in'; t = next; }
+    $('cd').hidden = false; $('cd-t').textContent = label;
+    var s = Math.max(0, Math.floor((t - now) / 1000)); $('cd-n').innerHTML = t ? [[Math.floor(s / 86400), 'days'], [Math.floor(s / 3600) % 24, 'hrs'], [Math.floor(s / 60) % 60, 'min'], [s % 60, 'sec']].map(function (x) { return '<span><b>' + x[0] + '</b><i>' + x[1] + '</i></span>'; }).join('') : '<span style="flex:1"><b>LIVE NOW</b></span>';
   }
   function mineView() {
-    var M = S.mine || []; if (!S.open && !M.length) return show('v-shut');
+    var M = S.mine || [], U = up(), later = S.next ? ' for ' + new Date(U.at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'America/New_York' }) : ''; if (!U.open && !M.length) return show('v-shut'); $('f-h').textContent = 'Sign up your clubs' + later;
     if (!ME || !C.length) return show('v-form');
     show('v-pick'); $('p-h').textContent = M.length ? (M.length === 1 ? 'You\'re in!' : 'You\'re in with ' + M.length + ' clubs!') : 'Your clubs';
-    $('p-t').textContent = !S.open ? 'Sign-ups are closed and lineups are locked.' : !M.length ? 'Put in as many as you like.' : S.at ? 'See you on SBSN, ' + when(S.at) + '.' : 'The date will go up here and in our Discord.';
+    $('p-t').textContent = (S.next ? 'This weekend is locked. These are' + later + '. ' : '') + (!U.open ? 'Sign-ups are closed.' : !M.length ? 'Put in as many as you like.' : 'See you on SBSN, ' + when(U.at) + '. You stay in every weekend until you take a club out.');
     $('clubs').innerHTML = C.slice().sort(function (a, b) { return (b.id === want) - (a.id === want); }).map(function (c) {
       var n = spot(c.id), on = M.indexOf(c.id) >= 0;
-      return '<div class="mine"><span>' + esc(c.n) + '<small>#' + esc(c.id) + (on ? ' · <b class="ok">' + (n > S.cap ? 'Waiting list, spot ' + (n - S.cap) : 'In, spot ' + n + ' of ' + S.cap) + '</b>' : '') + '</small></span>' + (!S.open ? '' : on ? '<button type="button" class="one-alt" data-out="' + esc(c.id) + '" aria-label="Take out ' + esc(c.n) + '">Take out</button>' : '<button type="button" class="one-main" data-in="' + esc(c.id) + '" aria-label="Put in ' + esc(c.n) + '">Put in</button>') + '</div>';
+      return '<div class="mine"><span>' + esc(c.n) + '<small>#' + esc(c.id) + (on ? ' · <b class="ok">' + n + '</b>' : '') + '</small></span>' + (!U.open ? '' : on ? '<button type="button" class="one-alt" data-out="' + esc(c.id) + '" aria-label="Take out ' + esc(c.n) + '">Take out</button>' : '<button type="button" class="one-main" data-in="' + esc(c.id) + '" aria-label="Put in ' + esc(c.n) + '">Put in</button>') + '</div>';
     }).join('');
   }
   function who() { $('who').hidden = !ME; if (ME) { $('who').innerHTML = 'Signed in as ' + esc(ME.e) + '. <a href="#" id="b-off">Not you?</a>'; $('b-off').onclick = function (e) { e.preventDefault(); out(); }; } }
@@ -179,9 +269,13 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
     [].forEach.call($('clubs').querySelectorAll('button'), function (x) { x.disabled = true; });
     post('/simcup', { do: add ? 'join' : 'out', email: ME.e, k: ME.k, club: id, dc: $('dc').value }, b, add ? 'Putting in…' : 'Taking out…').then(function (o) { if (o) { S = o; draw(); } if (ME) mineView(); });
   };
+  setInterval(clock, 1000);
+  var V = $('clip'), PP = $('b-pp'), pp = function () { PP.textContent = V.paused ? '▶' : '❚❚'; PP.setAttribute('aria-label', V.paused ? 'Play the video' : 'Pause the video'); };
+  V.onplay = V.onpause = pp; PP.onclick = function () { if (V.paused) V.play(); else V.pause(); }; if (matchMedia('(prefers-reduced-motion:reduce)').matches) { V.autoplay = false; V.pause(); } pp();
+  fetch(BOT + '/logos/index.json').then(function (r) { return r.json(); }).then(function (d) { LG = d || {}; if (S) draw(); }).catch(function () { });
   try { ME = JSON.parse(localStorage.getItem('sbx-alerts-me') || 'null'); if (!ME || !ME.e || !ME.k) ME = null; } catch (x) { }
-  fetch(BOT + '/simcup', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (o) { if (!o.ok) throw 0; if (!S) { S = o; draw(); if (!ME && !S.open) show('v-shut'); } })
-    .catch(function () { if (!S) $('list').innerHTML = '<li class="free">The list didn\'t load. Refresh in a minute.</li>'; });
+  fetch(BOT + '/simcup', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (o) { if (!o.ok) throw 0; if (!S) { S = o; draw(); if (!ME) mineView(); } })
+    .catch(function () { if (!S) $('list').innerHTML = '<p class="muted">The list didn\'t load. Refresh in a minute.</p>'; });
   if (ME) mine();
 })();
 </script>

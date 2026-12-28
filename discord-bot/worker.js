@@ -114,7 +114,7 @@ const COMMANDS = [
 const ROUTE = { help: 'local', clan: 'clan', card: 'card', signup: 'tourney', withdraw: 'tourney', autosignup: 'tourney', entry: 'tourney', join: 'tourney', myclubs: 'tourney', name: 'tourney', fan: 'tourney', squad: 'tourney', league: 'tourney', bracket: 'bracket', challenges: 'bracket', charge: 'hill', item: 'hill', bet: 'hill', reach: 'hill', stars: 'hill', hillname: 'hill', use: 'hill', me: 'hill', gang: 'hill' };
 
 export default {
-  async scheduled(ev, env, ctx) { ctx.waitUntil(refreshPanels(env, {})); ctx.waitUntil(syncCommands(env)); if (skinKV(env)) ctx.waitUntil(skinHeal(env)); },
+  async scheduled(ev, env, ctx) { ctx.waitUntil(refreshPanels(env, {})); ctx.waitUntil(syncCommands(env)); if (clanKV(env)) ctx.waitUntil(simCupNow(clanKV(env)).catch(() => {})); if (skinKV(env)) ctx.waitUntil(skinHeal(env)); },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (req.method === 'GET' && url.pathname === '/register') return register(env, url.searchParams.get('key'));
@@ -425,22 +425,59 @@ async function entriesRoute(req, env) {
   return out(r || { error: 'Tournament Central didn\'t answer. Press Refresh before trying again, in case it went through.' });
 }
 
-// 🎲 Sim Cup sign-ups (Benton, Dec 27, 2026), smallball.club/simcup/: owners put a club in a tournament whose games are
-// simulated and aired on SBSN. Signing in = the SB Alerts sign-in (Tournament Central checks it), and the club must be on that list.
-//   GET  /simcup                                public: date, lock time, open or closed, clubs in order (no emails)
+// 🤖 Weekend Sim Cup (Benton, Dec 27, 2026), smallball.club/simcup/: owners put clubs in a tournament whose games are simulated and aired
+// on SBSN. "Weekend Sim Cup. Every weekend. Any and all teams welcome. Brackets for 1-4*, 5-7.9*, 8.0-10*". Signing in = the SB Alerts
+// sign-in (Tournament Central checks it), and the club must be on that list. A club stays in every weekend until it is taken out.
+//   GET  /simcup                                public: this weekend's dates, clubs in order with bracket (bk 1-3), stars, wait, and `next`
+//   GET  /simcup?n=1                            an older cup in the same shape, for good
 //   POST { do: 'me', email, k }                 your clubs, and which ones are in
-//   POST { do: 'join', email, k, club, dc }     one club at a time, as many as you like; the first `cap` play, the rest wait
+//   POST { do: 'join', email, k, club, dc }     one club at a time; the first `cap` of a bracket play, the rest wait. After the lock = next weekend
 //   POST { do: 'out', email, k, club }          take it out again
-//   POST { key, do: 'all' | 'set' | 'drop' }    admin key: everything; { at, close, open, cap, nights, n }; { club }
-//   POST { key, do: 'result', n, places }       the first four clubs, once the champion has aired (again = a correction). The Hill pays bets from it.
-//   POST { key, do: 'cancel', off }             the night is off: every bet goes back (off: false takes it back)
+//   POST { key, do: 'all' | 'set' | 'drop' }    admin key: everything; { at, close, open, cap, nights }; { club }
+//   POST { key, do: 'result', n, bk, places }   a bracket's first four clubs, once its champion has aired (again = a correction). The Hill pays bets from it.
+//   POST { key, do: 'cancel', off }             the weekend is off: every bet goes back (off: false takes it back)
 //   GET  /simcup/draw?night=1                   the random number that night's games are made from; null until a minute after that night starts
 //   POST { key, do: 'game', n, id, night, … }   one finished game, sent by the show once it has AIRED (same id again = a correction; gone: true takes it out)
 //   GET  /simcup/results?n=1                    every aired game of that cup, its places and field (&box=<id> = one game's box score)
-// Bets (Club Bucks, HoldTheHill.gs sim* block) close at `at`. From then on the date, the field and the size are frozen: `n` + 1 starts the next cup.
-// KV: one key per club (simcup:e:<club>), so two sign-ups at once can't erase each other; simcup:cfg = the settings.
-const SIMCUP = 'simcup:e:';
-const SIMCUP_NIGHT = { at: Date.UTC(2027, 0, 2, 1), close: Date.UTC(2027, 0, 1, 23), nights: 3 };   // Benton's pick: Friday, Jan 1 to Sunday, Jan 3, 8 PM ET; lineups lock Friday, 6 PM ET (the organizer page can change it). `at` = the first night
+// The field freezes a minute and a half after sign-ups close (simcup:f:<n>) and never changes after the show starts. The Monday after, noon ET,
+// `n` goes up by itself and the dates move a week (simCupNow). Bets (HoldTheHill.gs sim* block) close at `at`.
+// KV: one key per club (simcup:e:<club>), so two sign-ups at once can't erase each other; simcup:cfg = the settings; simcup:res:<n>:<bk> = places.
+const SIMCUP = 'simcup:e:', SIM_FEW = 4, SIM_LOCK = 90000;   // a bracket with fewer clubs than SIM_FEW joins the next one up
+const SIMCUP_NIGHT = { at: Date.UTC(2027, 0, 2, 1), close: Date.UTC(2027, 0, 1, 23), nights: 3 };   // Benton's pick: Friday to Sunday, 8 PM ET; lineups lock Friday, 6 PM ET (the organizer page can change it). `at` = the first night
+const simBk = (st) => (st == null ? 3 : st < 5 ? 1 : st < 8 ? 2 : 3);
+function simLater(ms, days) {   // the same Eastern clock time so many days on, also when the clocks change
+  const off = (t) => { const p = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(new Date(t)).forEach((x) => { p[x.type] = Number(x.value); }); return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - Math.floor(t / 60000) * 60000; };
+  const t = ms + days * 864e5; return t + off(ms) - off(t);
+}
+const simJson = async (p) => { try { const r = await fetch(RAW + p, { cf: { cacheTtl: 120 }, signal: AbortSignal.timeout(6000) }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
+async function simStars(id) {   // a club's stars in tenths off our own files: the Hill's list, the season snapshot, the owners list (whole stars, rounded up)
+  const h = await simJson('hill/club-stars.json'), a = h && h.clubs && h.clubs[id]; if (a && a.stars != null) return a.stars / 10;
+  const ix = await simJson('seasons/index.json'), n = ix && ix.seasons && ix.seasons[0] && ix.seasons[0].n, d = n && await simJson('seasons/' + n + '/stars.json');
+  for (const k in d || {}) { const r = (d[k].rows || []).find((x) => String(x.team_id) === id); if (r && r.stars != null) return r.stars / 10; }
+  const o = await simJson('owners/owners.json'); for (const w of (o && o.owners) || []) { const t = (w.teams || []).find((x) => String(x.id) === id); if (t) return t.st || 0; }
+  return null;
+}
+const simList = async (kv) => { const L = []; let cursor; do { const p = await kv.list({ prefix: SIMCUP, cursor }); p.keys.forEach((k) => L.push(Object.assign({ id: k.name.slice(SIMCUP.length) }, k.metadata))); cursor = p.list_complete ? '' : p.cursor; } while (cursor); return L; };
+// sign-ups to a field: stars (the robot's fresh ones in docs/simcup/stars.json first), bracket, waiting list per bracket, and `o`, a number per owner.
+// final = at the lock: a bracket with too few clubs joins its neighbor, from the bottom up (the top one goes down).
+function simField(L, S, cap, final) {
+  const own = {}, F = L.slice().sort((a, b) => a.at - b.at).map((x) => { const s = S && S.clubs && S.clubs[x.id], st = s && s.stars != null ? s.stars / 10 : x.st != null ? x.st : null; own[x.eh] = own[x.eh] || Object.keys(own).length + 1; return { id: x.id, n: x.n, at: x.at, st, bk: simBk(st), o: own[x.eh] }; });
+  if (final) [[1, 2], [2, 3], [3, 2]].forEach(([a, b]) => { const A = F.filter((x) => x.bk === a); if (A.length && A.length < SIM_FEW) A.forEach((x) => { x.was = x.was || a; x.bk = b; }); });
+  const c = {}; F.forEach((x) => { c[x.bk] = (c[x.bk] || 0) + 1; if (c[x.bk] > cap) x.wait = true; }); return F;
+}
+const simRes = async (kv, n) => { const R = {}; await Promise.all([1, 2, 3].map(async (b) => { const r = JSON.parse((await kv.get('simcup:res:' + n + ':' + b)) || 'null'); if (r) R[b] = r; })); return Object.keys(R).length ? R : null; };
+// settings and field as they are right now: freezes the field after the lock, and moves on to the next weekend on Monday
+async function simCupNow(kv) {
+  let c = await simCupCfg(kv), N = simNights(c); const now = Date.now(), save = (n, r) => kv.put('simcup:f:' + n, JSON.stringify(r)), rec = async () => JSON.parse((await kv.get('simcup:f:' + c.n)) || 'null');
+  let f = c.close && now >= c.close + SIM_LOCK ? await rec() : null;
+  if (!f && c.close && now >= c.close + SIM_LOCK) { f = { n: c.n, in: simField((await simList(kv)).filter((x) => x.at < c.close), await simJson('simcup/stars.json'), c.cap, true) }; await save(c.n, f); }
+  if (f && N.length && now >= N[N.length - 1] + 16 * 36e5) {   // Monday, noon ET
+    await save(c.n, Object.assign(f, { at: c.at, close: c.close, nights: N, off: c.off, cap: c.cap }));
+    let at = c.at, close = c.close; do { at = simLater(at, 7); close = simLater(close, 7); } while (close <= now);
+    c = Object.assign({}, c, { n: c.n + 1, at, close, off: false }); await kv.put('simcup:cfg', JSON.stringify(c)); f = null;
+  }
+  return { cfg: c, f };
+}
 async function simCupClub(id) {   // the club's name off its newest public game (null = no games, '' = SmallBall didn't answer)
   try {
     const r = await fetch('https://play.smallball.com/games/all?club=' + id, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(9000), cf: { cacheTtl: 300 } }); if (!r.ok) return '';
@@ -460,8 +497,8 @@ async function drandAt(ms) {   // the first round published at or after this mom
   } catch (e) { }
   return null;
 }
-const simNights = (c) => (c.at ? Array.from({ length: c.nights || 1 }, (_, i) => c.at + i * 864e5) : []);   // when each night starts
-const simCupCfg = async (kv) => Object.assign({ ...SIMCUP_NIGHT, open: true, cap: 64, n: 1, off: false }, JSON.parse((await kv.get('simcup:cfg')) || '{}'));
+const simNights = (c) => (c.at ? Array.from({ length: c.nights || 1 }, (_, i) => simLater(c.at, i)) : []);   // when each night starts
+const simCupCfg = async (kv) => { const c = Object.assign({ ...SIMCUP_NIGHT, open: true, n: 1, off: false }, JSON.parse((await kv.get('simcup:cfg')) || '{}')); c.cap = c.bcap || 32; return c; };   // cap = clubs per bracket
 async function simCupDraw(url, req, env) {
   const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...LOGO_CORS, 'content-type': 'application/json', 'cache-control': 'no-store' } });
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
@@ -469,7 +506,7 @@ async function simCupDraw(url, req, env) {
   const kv = clanKV(env); if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
   if (url.searchParams.get('check')) { const d = await drandAt(Date.now() - 60000); return out(d ? { ok: true, check: d.round } : { ok: false, error: 'The random number service didn\'t answer.' }); }   // is the service up? Never the show's number
   // ?night=1|2|3: each night has its own number, so nobody can work out a later night early. ?n= is the cup (an old one keeps its numbers).
-  const c = await simCupCfg(kv), now = Date.now(), q = (k, d) => (url.searchParams.has(k) ? Number(url.searchParams.get(k)) : d), n = q('n', c.n), night = q('night', 1), N = simNights(c);
+  const { cfg: c } = await simCupNow(kv), now = Date.now(), q = (k, d) => (url.searchParams.has(k) ? Number(url.searchParams.get(k)) : d), n = q('n', c.n), night = q('night', 1), N = simNights(c);
   if (!(n >= 1 && n <= c.n && Number.isInteger(n)) || !(night >= 1 && night <= (n < c.n ? 3 : Math.max(1, N.length)) && Number.isInteger(night))) return out({ error: 'No such night.' }, 404);
   const at = n === c.n ? N[night - 1] || 0 : 0, key = simDrawKey(n, night), base = { ok: true, n, night, draw: null, opens: at ? at + SIMDRAW_WAIT : 0, now };
   const was = JSON.parse((await kv.get(key)) || 'null'); if (was) return out(Object.assign(base, was));
@@ -481,14 +518,14 @@ async function simCupDraw(url, req, env) {
 // 📖 The Sim Cup's record book (Benton, Dec 27: "standings and game history page to make it feel real so we can have a record of results").
 // One key per game: the score sits in the key's metadata (1,024 bytes at most), so one list call reads a whole cup; the box score is the value.
 const simGameKey = (n, id) => 'simcup:g:' + n + ':' + String(id).padStart(3, '0');
-async function simCupGame(kv, cfg, o) {   // answers an error text, or '' when saved
+async function simCupGame(kv, cfg, f, o) {   // answers an error text, or '' when saved; f = the frozen field
   const T = (v, n) => String(v == null ? '' : v).replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, n), I = (v, hi) => (Number.isInteger(v) && v >= 0 && v <= hi ? v : null);
-  const id = I(Number(o.id), 999), night = I(Number(o.night), 9); if (Number(o.n) !== cfg.n) return 'That isn\'t this cup (it\'s number ' + cfg.n + ').'; if (!id) return 'Which game?';
+  const id = I(Number(o.id), 999), night = I(Number(o.night), 9); if (!id) return 'Which game?';
   if (o.gone === true) { await kv.delete(simGameKey(cfg.n, id)); return ''; }
   if (!night || night > simNights(cfg).length || !(await kv.get(simDrawKey(cfg.n, night)))) return 'That night\'s games haven\'t been drawn yet.';
-  const side = async (x) => { const c = String((x && x.id) || '').replace(/\D/g, '').slice(0, 9), s = x ? I(x.s, 99) : null, r = c && JSON.parse((await kv.get(SIMCUP + c)) || 'null'); return r && s != null ? Object.assign({ id: c, n: T(r.n, 40), s }, I(x.seed, 64) ? { seed: x.seed } : {}) : null; };
-  const [a, b] = await Promise.all([side(o.a), side(o.b)]); if (!a || !b || a.id === b.id) return 'Both clubs have to be in this field, each with a score.'; if (a.s === b.s) return 'A game can\'t end in a tie.';
-  const m = { night, br: ['W', 'L', 'F'].includes(o.br) ? o.br : 'W', rd: I(o.rd, 20) || 1, lab: T(o.lab, 40), a, b, inn: I(o.inn, 40) || 9, full: o.full === true, t: Date.now() }, star = T(o.star, 160);
+  const bks = [], side = (x) => { const c = String((x && x.id) || '').replace(/\D/g, '').slice(0, 9), s = x ? I(x.s, 99) : null, r = f && f.in.find((y) => y.id === c && !y.wait); if (r) bks.push(r.bk); return r && s != null ? Object.assign({ id: c, n: T(r.n, 40), s }, I(x.seed, 64) ? { seed: x.seed } : {}) : null; };
+  const a = side(o.a), b = side(o.b); if (!a || !b || a.id === b.id || bks[0] !== bks[1]) return 'Both clubs have to be in the same bracket of this field, each with a score.'; if (a.s === b.s) return 'A game can\'t end in a tie.';
+  const m = { night, bk: bks[0], br: ['W', 'L', 'F'].includes(o.br) ? o.br : 'W', rd: I(o.rd, 20) || 1, lab: T(o.lab, 40), a, b, inn: I(o.inn, 40) || 9, full: o.full === true, t: Date.now() }, star = T(o.star, 160);
   const nums = (L, n) => (Array.isArray(L) ? L.slice(0, n).map((v) => I(v, 99)) : []), men = (L, w) => [0, 1].map((i) => (((L || [])[i]) || []).slice(0, 30).map((r) => (Array.isArray(r) ? r.slice(0, w).map((v) => (typeof v === 'number' ? v : T(v, 40))) : [])));
   const B = o.box && typeof o.box === 'object' ? { line: [0, 1].map((i) => nums((o.box.line || [])[i], 40)), h: nums(o.box.h, 2), men: men(o.box.men, 10) } : null; if (B) m.box = 1;   // a man = name, position, AB, H, 2B, 3B, HR, RBI, BB, K; these columns only: skills never get in
   const was = (await kv.getWithMetadata(simGameKey(cfg.n, id))).metadata; if (was && was.t) m.t = was.t;
@@ -499,72 +536,77 @@ async function simCupResults(url, req, env) {
   const out = (o, status = 200, age = 15) => new Response(JSON.stringify(o), { status, headers: { ...LOGO_CORS, 'content-type': 'application/json', 'cache-control': 'public, max-age=' + age } });
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS }); if (req.method !== 'GET') return out({ error: 'GET only.' }, 405);
   const kv = clanKV(env); if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
-  const cfg = await simCupCfg(kv), n = Number(url.searchParams.get('n') || cfg.n); if (!Number.isInteger(n) || n < 1 || n > cfg.n) return out({ error: 'No such cup.' }, 404);
+  const { cfg, f } = await simCupNow(kv), n = Number(url.searchParams.get('n') || cfg.n); if (!Number.isInteger(n) || n < 1 || n > cfg.n) return out({ error: 'No such cup.' }, 404);
   const box = Number(url.searchParams.get('box')); if (box) return out({ ok: true, box: JSON.parse((await kv.get(simGameKey(n, box))) || 'null') }, 200, 60);
-  const pre = 'simcup:g:' + n + ':', [p, res] = await Promise.all([kv.list({ prefix: pre }), kv.get('simcup:res:' + n)]);
-  return out({ ok: true, n, cups: cfg.n, off: n === cfg.n && cfg.off, nights: n === cfg.n ? simNights(cfg) : [], places: (JSON.parse(res || 'null') || {}).places || null, games: p.keys.map((k) => Object.assign({ id: Number(k.name.slice(pre.length)) }, k.metadata)) });
+  const pre = 'simcup:g:' + n + ':', [p, res, old] = await Promise.all([kv.list({ prefix: pre }), simRes(kv, n), n < cfg.n ? kv.get('simcup:f:' + n) : null]), F = n < cfg.n ? JSON.parse(old || 'null') || {} : Object.assign({ nights: simNights(cfg), off: cfg.off }, f || {});
+  return out({ ok: true, n, cups: cfg.n, off: !!F.off, nights: F.nights || [], res, in: (F.in || []).filter((x) => !x.wait).map((x) => ({ id: x.id, n: x.n, st: x.st, bk: x.bk })), games: p.keys.map((k) => Object.assign({ id: Number(k.name.slice(pre.length)) }, k.metadata)) });
 }
 async function simCupRoute(req, env) {
   const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({ ...LOGO_CORS, 'content-type': 'application/json' }, extra || {}) });
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
   const kv = clanKV(env); if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
-  const cfg = await simCupCfg(kv), started = () => !!cfg.at && Date.now() >= cfg.at, res = async () => JSON.parse((await kv.get('simcup:res:' + cfg.n)) || 'null');
-  const isOpen = () => cfg.open && (!cfg.close || Date.now() < cfg.close);
-  const list = async () => {
-    const L = []; let cursor; do { const p = await kv.list({ prefix: SIMCUP, cursor }); p.keys.forEach((k) => L.push(Object.assign({ id: k.name.slice(SIMCUP.length) }, k.metadata))); cursor = p.list_complete ? '' : p.cursor; } while (cursor);
-    return L;
+  let { cfg, f } = await simCupNow(kv); const now = Date.now(), started = () => !!cfg.at && now >= cfg.at, shut = () => !!cfg.close && now >= cfg.close;
+  // this weekend while sign-ups are open; the frozen field and `next` weekend after the lock
+  const pub = async (L) => {
+    const S = await simJson('simcup/stars.json'), late = shut(), cut = L.filter((x) => !late || x.at < cfg.close);
+    return { ok: true, n: cfg.n, now, off: cfg.off, at: cfg.at, nights: simNights(cfg), close: cfg.close, open: cfg.open && !late, cap: cfg.cap, in: f ? f.in : simField(cut, S, cfg.cap, late),
+      next: late ? { n: cfg.n + 1, at: simLater(cfg.at, 7), nights: simNights(cfg).map((t) => simLater(t, 7)), close: simLater(cfg.close, 7), open: cfg.open, in: simField(L, S, cfg.cap) } : null };
   };
-  const pub = (L) => ({ ok: true, n: cfg.n, now: Date.now(), off: cfg.off, at: cfg.at, nights: simNights(cfg), close: cfg.close, open: isOpen(), cap: cfg.cap, in: L.slice().sort((a, b) => a.at - b.at).map((x) => ({ id: x.id, n: x.n, at: x.at })) });
-  if (req.method === 'GET') return out(Object.assign(pub(await list()), { res: await res() }), 200, { 'cache-control': 'public, max-age=20' });
+  if (req.method === 'GET') {
+    const n = Number(new URL(req.url).searchParams.get('n') || cfg.n);
+    if (n !== cfg.n) { const o = n >= 1 && n < cfg.n && JSON.parse((await kv.get('simcup:f:' + n)) || 'null'); return o ? out(Object.assign({ ok: true, now, open: false, next: null }, o, { res: await simRes(kv, n) }), 200, { 'cache-control': 'public, max-age=60' }) : out({ error: 'No such cup.' }, 404); }
+    return out(Object.assign(await pub(await simList(kv)), { res: await simRes(kv, cfg.n) }), 200, { 'cache-control': 'public, max-age=20' });
+  }
   if (req.method !== 'POST') return out({ error: 'GET or POST only.' }, 405);
   const o = (await req.json().catch(() => null)) || {}, club = String(o.club || '').replace(/\D/g, '').slice(0, 9);
   if (o.key != null) {
     if (!env.SHARED_SECRET || o.key !== env.SHARED_SECRET) return (await clanLimit(env, req, 'simcupadm', 20)) ? out({ error: 'Wrong admin key.' }, 403) : out({ error: 'Too many tries. Wait an hour.' }, 429);
     if (o.do === 'set') {
-      const t = (v) => (Number(v) > 0 && Number(v) < 4e12 ? Math.round(Number(v)) : 0), next = Number(o.n) === cfg.n + 1;
-      if (next) { cfg.n++; cfg.at = 0; cfg.close = 0; cfg.off = false; }
-      const moved = ['at', 'close'].some((k) => o[k] != null && t(o[k]) !== cfg[k]) || (o.cap != null && Number(o.cap) !== cfg.cap) || (o.open != null && (o.open === true) !== cfg.open);
-      if (moved && started()) return out({ error: 'The show has started and bets are closed, so its date and field can\'t change.' }, 409);
-      if (o.at != null && t(o.at) && t(o.at) !== cfg.at && t(o.at) <= Date.now()) return out({ error: 'That start time has already passed.' }, 400);
+      const t = (v) => (Number(v) > 0 && Number(v) < 4e12 ? Math.round(Number(v)) : 0), moved = ['at', 'close'].some((k) => o[k] != null && t(o[k]) !== cfg[k]) || (o.cap != null && Number(o.cap) !== cfg.cap) || (o.nights != null && Number(o.nights) !== cfg.nights);
+      if (moved && started()) return out({ error: 'The show has started and bets are closed, so its dates and field can\'t change. Next weekend opens on Monday.' }, 409);
+      if (o.at != null && t(o.at) && t(o.at) !== cfg.at && t(o.at) <= now) return out({ error: 'That start time has already passed.' }, 400);
       if (o.at != null) cfg.at = t(o.at); if (o.close != null) cfg.close = t(o.close); if (o.open != null) cfg.open = o.open === true;
-      if ([1, 2, 3].includes(Number(o.nights)) && !started()) cfg.nights = Number(o.nights);
-      if (o.cap != null) cfg.cap = [8, 16, 32, 64].includes(Number(o.cap)) ? Number(o.cap) : cfg.cap;
-      await kv.put('simcup:cfg', JSON.stringify(cfg));
-    } else if (o.do === 'drop') { if (!club) return out({ error: 'Which club?' }, 400); if (started()) return out({ error: 'The show has started and bets are closed, so the field can\'t change.' }, 409); await kv.delete(SIMCUP + club); }
-    else if (o.do === 'cancel') { cfg.off = o.off !== false; await kv.put('simcup:cfg', JSON.stringify(cfg)); }
-    else if (o.do === 'result') {
-      if (Number(o.n) !== cfg.n) return out({ error: 'That isn\'t this cup (it\'s number ' + cfg.n + ').' }, 409);
-      if (!started() || !(await kv.get(simDrawKey(cfg.n, Math.max(1, simNights(cfg).length))))) return out({ error: 'The games haven\'t been drawn yet.' }, 409);
-      const F = pub(await list()).in.slice(0, cfg.cap).map((x) => x.id), P = (Array.isArray(o.places) ? o.places : []).map(String), need = Math.min(4, F.length);
-      if (!need || P.length !== need || new Set(P).size !== need || P.some((x) => !F.includes(x))) return out({ error: 'Send the first ' + need + ' clubs in order, each one from this field.' }, 400);
-      const was = await res(); await kv.put('simcup:res:' + cfg.n, JSON.stringify({ places: P, t: was ? was.t : Date.now() }));
-    }
-    else if (o.do === 'game') { const e = await simCupGame(kv, cfg, o); return e ? out({ error: e }, 409) : out({ ok: true }); }
-    else if (o.do !== 'all') return out({ error: 'Unknown step.' }, 400);
-    const L = (await list()).filter((x) => o.do !== 'drop' || x.id !== club), full = (await Promise.all(L.map(async (x) => { try { return Object.assign({ id: x.id }, JSON.parse(await kv.get(SIMCUP + x.id))); } catch (e) { return x; } }))).sort((a, b) => a.at - b.at);
-    return out({ ok: true, cfg, open: isOpen(), started: started(), res: await res(), all: full });
+      if ([1, 2, 3].includes(Number(o.nights))) cfg.nights = Number(o.nights);
+      if ([8, 16, 32, 64].includes(Number(o.cap))) cfg.cap = cfg.bcap = Number(o.cap);
+      await kv.put('simcup:cfg', JSON.stringify(cfg)); if (moved && f) { await kv.delete('simcup:f:' + cfg.n); f = null; }   // a new lock time = a new freeze
+    } else if (o.do === 'drop') {
+      if (!club) return out({ error: 'Which club?' }, 400); if (started() && f && f.in.some((x) => x.id === club)) return out({ error: 'The show has started and bets are closed, so the field can\'t change.' }, 409);
+      await kv.delete(SIMCUP + club); if (f) { f.in = f.in.filter((x) => x.id !== club); await kv.put('simcup:f:' + cfg.n, JSON.stringify(f)); }
+    } else if (o.do === 'cancel') { cfg.off = o.off !== false; await kv.put('simcup:cfg', JSON.stringify(cfg)); }
+    else if (o.do === 'result' || o.do === 'game') {   // this cup, or last weekend's after Monday's move
+      const n = Number(o.n), old = n === cfg.n - 1 ? JSON.parse((await kv.get('simcup:f:' + n)) || 'null') : null, C = n === cfg.n ? cfg : old && { n, at: old.at, nights: old.nights.length }, F = n === cfg.n ? f : old;
+      if (!C) return out({ error: 'That isn\'t this cup (it\'s number ' + cfg.n + ').' }, 409);
+      if (o.do === 'game') { const e = await simCupGame(kv, C, F, o); return e ? out({ error: e }, 409) : out({ ok: true }); }
+      if (!F || !(await kv.get(simDrawKey(n, simNights(C).length)))) return out({ error: 'The games haven\'t been drawn yet.' }, 409);
+      const bk = Number(o.bk), ids = F.in.filter((x) => x.bk === bk && !x.wait).map((x) => x.id), P = (Array.isArray(o.places) ? o.places : []).map(String), need = Math.min(4, ids.length), key = 'simcup:res:' + n + ':' + bk;
+      if (!need || P.length !== need || new Set(P).size !== need || P.some((x) => !ids.includes(x))) return out({ error: 'Send the first ' + (need || 4) + ' clubs in order, each one from this bracket.' }, 400);
+      const was = JSON.parse((await kv.get(key)) || 'null'); await kv.put(key, JSON.stringify({ places: P, t: was ? was.t : now }));
+    } else if (o.do !== 'all') return out({ error: 'Unknown step.' }, 400);
+    const L = (await simList(kv)).filter((x) => o.do !== 'drop' || x.id !== club), P = await pub(L), full = {}; await Promise.all(L.map(async (x) => { try { full[x.id] = JSON.parse(await kv.get(SIMCUP + x.id)); } catch (e) { } }));
+    return out(Object.assign(P, { cfg, started: started(), res: await simRes(kv, cfg.n), all: (P.next || P).in.map((x) => Object.assign({}, x, { mail: (full[x.id] || {}).mail, dc: (full[x.id] || {}).dc })) }));
   }
   if (!['me', 'join', 'out'].includes(o.do)) return out({ error: 'Unknown step.' }, 400);
   if (!(await clanLimit(env, req, 'simcup', 40))) return out({ error: 'Too many tries from here. Wait an hour.' }, 429);
   const me = await call(env, 'tourney', { do: 'me', city: 'alerts:', email: String(o.email || '').slice(0, 160), k: String(o.k || '').slice(0, 160), via: 'web' });
   if (!me) return out({ error: 'Sign-in didn\'t answer. Try again in a minute.' }, 502);
   if (!me.ok || !me.email) return out({ error: me.error || 'Sign in again.', signin: 1 });
-  const mail = String(me.email).toLowerCase(), eh = (await storyHash('simcup|' + mail)).slice(0, 16), clubs = (me.clubs || []).map(String); let L = await list();
+  const mail = String(me.email).toLowerCase(), eh = (await storyHash('simcup|' + mail)).slice(0, 16), clubs = (me.clubs || []).map(String), L = await simList(kv);
   // your own clubs are read off their own keys: storage's list can lag a minute behind
   const ids = [...new Set(clubs.concat(L.filter((x) => x.eh === eh).map((x) => x.id)))], mine = [];
-  await Promise.all(ids.map(async (id) => { const r = JSON.parse((await kv.get(SIMCUP + id)) || 'null'); if (r && r.eh === eh) mine.push({ id, n: r.n, at: r.at, eh }); }));
-  const back = (M, extra) => out(Object.assign(pub(L.filter((x) => x.eh !== eh && !M.some((m) => m.id === x.id)).concat(M)), { mine: M.map((x) => x.id) }, extra || {}));
+  await Promise.all(ids.map(async (id) => { const r = JSON.parse((await kv.get(SIMCUP + id)) || 'null'); if (r && r.eh === eh) mine.push({ id, n: r.n, at: r.at, st: r.st, eh }); }));
+  const back = async (M, extra) => out(Object.assign(await pub(L.filter((x) => x.eh !== eh && !M.some((m) => m.id === x.id)).concat(M)), { mine: M.map((x) => x.id) }, extra || {}));
   if (o.do === 'me') return back(mine, { clubs: await Promise.all(clubs.slice(0, 40).map(async (id) => ({ id, n: (await simCupClub(id)) || 'Club ' + id }))) });
-  if (!isOpen()) return out({ error: o.do === 'out' ? 'Lineups are locked. Tell Slip in Discord if you can\'t be in it.' : 'Sign-ups are closed.' }, 409);
+  if (shut() && !f) return out({ error: 'The field is locking right now. Try again in two minutes.' }, 409);
   const had = mine.find((x) => x.id === club);
   if (o.do === 'out') { if (had) await kv.delete(SIMCUP + club); return back(mine.filter((x) => x !== had)); }
+  if (!cfg.open) return out({ error: 'Sign-ups are closed.' }, 409);
   if (!clubs.includes(club)) return out({ error: 'That club isn\'t on your SB Alerts list. Add it there first, then come back.' }, 400);
   if (had) return back(mine);
   if (await kv.get(SIMCUP + club)) return out({ error: 'Someone else already signed this club up. If it\'s yours, tell Slip in Discord.' }, 409);
-  const n = await simCupClub(club);
+  const [n, st] = await Promise.all([simCupClub(club), simStars(club)]);
   if (n === '') return out({ error: 'SmallBall didn\'t answer. Try again in a minute.' }, 502);
   if (n === null) return out({ error: 'This club hasn\'t played a game yet. We copy your lineup from its latest game, so play one first.' }, 400);
-  const row = { n, at: Date.now(), eh };
+  const row = { n, at: Date.now(), eh, st };
   await kv.put(SIMCUP + club, JSON.stringify(Object.assign({ mail, dc: String(o.dc || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 40) }, row)), { metadata: row });
   return back(mine.concat(Object.assign({ id: club }, row)));
 }
