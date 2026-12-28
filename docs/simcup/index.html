@@ -171,7 +171,7 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 <ol class="steps">
 <li><b>Sign up.</b> Any and all teams welcome. There are <span id="s-cap">32</span> spots in each bracket, and the rest wait for someone to drop out. <b>Your club stays in every weekend</b> until you take it out.</li>
 <li><b>Get your lineup ready.</b> When sign-ups close<span id="s-close"></span>, we copy the lineup from your club's latest Good Match game, and it stays the same all weekend. <b>Your club needs at least one Good Match game since December 15</b>, or we can't build its team.</li>
-<li><b>Get your bracket.</b> Your star rating when sign-ups close decides it: under 5★, 5 to 7.9★, or 8 to 10★. <b>Elite</b> is for clubs at 8★ and up, one per owner. Your first one goes in by itself, and you can switch to another of your clubs any time before sign-ups close. The rest play in 8 to 10★. It's double elimination: lose once and you drop to the losers bracket, lose twice and you're out. If you have more than one club in, we keep them apart as long as we can.</li>
+<li><b>Get your bracket.</b> Your star rating when sign-ups close decides it, the same number the Club Kit shows (SmallBall's own 8★ is 8.0 to 8.9): under 5★, 5 to 7.9★, or 8 to 10★. <b>Elite</b> is for clubs at 8★ and up, one per owner. Your first one goes in by itself, and you can switch to another of your clubs any time before sign-ups close. The rest play in 8 to 10★. It's double elimination: lose once and you drop to the losers bracket, lose twice and you're out. If you have more than one club in, we keep them apart as long as we can.</li>
 <li><b>Sit back and watch.</b> Nobody has to press Play, and you don't have to be there to win.</li>
 </ol></div>
 <div><h2>What's a sim tournament?</h2>
@@ -237,7 +237,7 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
     }).join('') || '<p class="muted">Nobody signed up.</p>'; seen = S.in.length; clock();
     function li(x, k) {
       var me = (S.mine || []).indexOf(x.id) >= 0, id = Number(x.id) || 0, ini = x.n.replace(/[^A-Za-z0-9 ]/g, ' ').trim().split(/\s+/).slice(0, 2).map(function (q) { return q[0] || ''; }).join('').toUpperCase() || '?';
-      return '<li' + (me ? ' class="me"' : '') + ' style="animation-delay:' + (k > seen ? Math.min(k, 30) * 40 : 0) + 'ms' + (k > seen ? '' : ';animation-duration:0s') + '"><i class="em" aria-hidden="true" style="font-style:normal;' + (LG[x.id] ? 'background-image:url(' + BOT + '/logos/' + id + '.png?v=' + Number(LG[x.id]) + ')"></i>' : 'background-color:hsl(' + (id * 47) % 360 + ' 45% 38%)">' + esc(ini) + '</i>') + '<span title="#' + esc(x.id) + '">' + esc(x.n) + '</span>' + '<small>' + (x.st == null ? '' : esc(x.st) + '★') + (me ? ' Yours' : '') + '</small>' + '</li>';
+      return '<li' + (me ? ' class="me"' : '') + ' style="animation-delay:' + (k > seen ? Math.min(k, 30) * 40 : 0) + 'ms' + (k > seen ? '' : ';animation-duration:0s') + '"><i class="em" aria-hidden="true" style="font-style:normal;' + (LG[x.id] ? 'background-image:url(' + BOT + '/logos/' + id + '.png?v=' + Number(LG[x.id]) + ')"></i>' : 'background-color:hsl(' + (id * 47) % 360 + ' 45% 38%)">' + esc(ini) + '</i>') + '<span title="#' + esc(x.id) + '">' + esc(x.n) + '</span>' + '<small>' + (x.st == null ? '' : Number(x.st).toFixed(1) + '★') + (me ? ' Yours' : '') + '</small>' + '</li>';
     }
   }
   // what the desk says: sign-ups close in, first pitch in, live now, next night in, over

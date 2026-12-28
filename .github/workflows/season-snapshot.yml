@@ -51,7 +51,7 @@ jobs:
         run: node scripts/star-peaks.mjs
       - name: Commit the snapshot
         run: |
-          git add docs/seasons/ docs/hill/club-stars.json docs/simcup/stars.json 2>/dev/null || true
+          git add docs/seasons/ docs/hill/club-stars.json 2>/dev/null || true
           if git diff --cached --quiet; then echo "No change."; exit 0; fi
           git config user.name "SmallBall Tools robot"; git config user.email "robot@users.noreply.github.com"
           git commit -q -m "Season snapshot update"

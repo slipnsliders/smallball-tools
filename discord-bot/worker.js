@@ -448,23 +448,28 @@ async function entriesRoute(req, env) {
 const SIMCUP = 'simcup:e:', SIM_FEW = 4, SIM_LOCK = 90000;   // a bracket with fewer clubs than SIM_FEW joins the next one up
 const SIMCUP_NIGHT = { at: Date.UTC(2027, 0, 2, 1), close: Date.UTC(2027, 0, 1, 23), nights: 3 };   // Benton's pick: Friday to Sunday, 8 PM ET; lineups lock Friday, 6 PM ET (the organizer page can change it). `at` = the first night
 const simBk = (st) => (st == null ? 3 : st < 5 ? 1 : st < 8 ? 2 : 3);
+// Stars as players see them (the Club Kit's star style, Benton Dec 26): SmallBall's 1 to 100 number n rounds UP to a rating, and the decimal is the
+// place inside it: 61 = 7.0, 70 = 7.9, 86 = 9.5, 91 = 10.0. Never n / 10. So under 5★ = n up to 40, 8★ and up = n from 71.
+const simShown = (n) => (n == null ? null : Math.round(n + 9) / 10);
+// a club's number at sign-up: `s`. Sign-ups from Dec 27 have `st` = n / 10, or a whole rating off the owners list (then the lowest number in it)
+const simNum = (x) => (x.s != null ? x.s : x.st == null ? null : Number.isInteger(x.st) ? Math.max(1, x.st * 10 - 9) : Math.round(x.st * 10));
 function simLater(ms, days) {   // the same Eastern clock time so many days on, also when the clocks change
   const off = (t) => { const p = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(new Date(t)).forEach((x) => { p[x.type] = Number(x.value); }); return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - Math.floor(t / 60000) * 60000; };
   const t = ms + days * 864e5; return t + off(ms) - off(t);
 }
 const simJson = async (p) => { try { const r = await fetch(RAW + p, { cf: { cacheTtl: 120 }, signal: AbortSignal.timeout(6000) }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
-async function simStars(id) {   // a club's stars in tenths off our own files: the Hill's list, the season snapshot, the owners list (whole stars, rounded up)
-  const h = await simJson('hill/club-stars.json'), a = h && h.clubs && h.clubs[id]; if (a && a.stars != null) return a.stars / 10;
+async function simStars(id) {   // SmallBall's 1 to 100 number for a club off our own files: the Hill's list, the season snapshot, the owners list (only the rating there: its lowest number)
+  const h = await simJson('hill/club-stars.json'), a = h && h.clubs && h.clubs[id]; if (a && a.stars != null) return a.stars;
   const ix = await simJson('seasons/index.json'), n = ix && ix.seasons && ix.seasons[0] && ix.seasons[0].n, d = n && await simJson('seasons/' + n + '/stars.json');
-  for (const k in d || {}) { const r = (d[k].rows || []).find((x) => String(x.team_id) === id); if (r && r.stars != null) return r.stars / 10; }
-  const o = await simJson('owners/owners.json'); for (const w of (o && o.owners) || []) { const t = (w.teams || []).find((x) => String(x.id) === id); if (t) return t.st || 0; }
+  for (const k in d || {}) { const r = (d[k].rows || []).find((x) => String(x.team_id) === id); if (r && r.stars != null) return r.stars; }
+  const o = await simJson('owners/owners.json'); for (const w of (o && o.owners) || []) { const t = (w.teams || []).find((x) => String(x.id) === id); if (t) return t.st ? t.st * 10 - 9 : null; }
   return null;
 }
 const simList = async (kv) => { const L = []; let cursor; do { const p = await kv.list({ prefix: SIMCUP, cursor }); p.keys.forEach((k) => L.push(Object.assign({ id: k.name.slice(SIMCUP.length) }, k.metadata))); cursor = p.list_complete ? '' : p.cursor; } while (cursor); return L; };
 // sign-ups to a field: stars (the robot's fresh ones in docs/simcup/stars.json first), bracket, waiting list per bracket, and `o`, a number per owner.
 // final = at the lock: a bracket with too few clubs joins its neighbor: Elite goes into 8 to 10★, then from the bottom up (8 to 10★ goes down).
 function simField(L, S, cap, final) {
-  const own = {}, F = L.slice().sort((a, b) => a.at - b.at).map((x) => { const s = S && S.clubs && S.clubs[x.id], st = s && s.stars != null ? s.stars / 10 : x.st != null ? x.st : null; own[x.eh] = own[x.eh] || Object.keys(own).length + 1; return { id: x.id, n: x.n, at: x.at, st, bk: simBk(st), o: own[x.eh] }; });
+  const own = {}, F = L.slice().sort((a, b) => a.at - b.at).map((x) => { const s = S && S.clubs && S.clubs[x.id], st = simShown(s && s.stars != null ? s.stars : simNum(x)); own[x.eh] = own[x.eh] || Object.keys(own).length + 1; return { id: x.id, n: x.n, at: x.at, st, bk: simBk(st), o: own[x.eh] }; });
   // Elite (Benton, Dec 27: "Sim Cup Elite Bracket, 1 team per owner 8* and above"): the club its owner picked (el 1), else the owner's first 8★+ club
   // that wasn't moved out (el 0). The rest, and any past Elite's cap, stay in 8 to 10★.
   const el = {}, pick = {}; L.forEach((x) => { el[x.id] = x.el; });
@@ -616,7 +621,7 @@ async function simCupRoute(req, env) {
   const mail = String(me.email).toLowerCase(), eh = (await storyHash('simcup|' + mail)).slice(0, 16), clubs = (me.clubs || []).map(String), L = await simList(kv);
   // your own clubs are read off their own keys: storage's list can lag a minute behind
   const ids = [...new Set(clubs.concat(L.filter((x) => x.eh === eh).map((x) => x.id)))], mine = [];
-  await Promise.all(ids.map(async (id) => { const r = JSON.parse((await kv.get(SIMCUP + id)) || 'null'); if (r && r.eh === eh) mine.push({ id, n: r.n, at: r.at, st: r.st, eh, el: r.el }); }));
+  await Promise.all(ids.map(async (id) => { const r = JSON.parse((await kv.get(SIMCUP + id)) || 'null'); if (r && r.eh === eh) mine.push({ id, n: r.n, at: r.at, st: r.st, s: r.s, eh, el: r.el }); }));
   const back = async (M, extra) => out(Object.assign(await pub(L.filter((x) => x.eh !== eh && !M.some((m) => m.id === x.id)).concat(M)), { mine: M.map((x) => x.id) }, extra || {}));
   if (o.do === 'me') return back(mine, { clubs: await Promise.all(clubs.slice(0, 40).map(async (id) => ({ id, n: (await simCupClub(id)) || 'Club ' + id }))) });
   if (shut() && !f) return out({ error: 'The field is locking right now. Try again in two minutes.' }, 409);
@@ -629,7 +634,7 @@ async function simCupRoute(req, env) {
     for (const x of mine) {
       const el = x === had ? (on ? 1 : 0) : on && x.el === 1 ? undefined : x.el; if (el === x.el) continue;
       const r = JSON.parse((await kv.get(SIMCUP + x.id)) || 'null'); if (!r) continue; x.el = r.el = el;
-      await kv.put(SIMCUP + x.id, JSON.stringify(r), { metadata: { n: r.n, at: r.at, eh: r.eh, st: r.st, el } });
+      await kv.put(SIMCUP + x.id, JSON.stringify(r), { metadata: { n: r.n, at: r.at, eh: r.eh, st: r.st, s: r.s, el } });
     }
     const a = await (await back(mine)).json(), y = (a.next || a).in.find((z) => z.id === club);
     return on && y && y.bk !== 4 ? out({ error: y.st >= 8 ? 'Elite is full right now. This club is next in line.' : 'Elite is for clubs at 8★ and up.' }, 409) : out(a);
@@ -637,10 +642,10 @@ async function simCupRoute(req, env) {
   if (!clubs.includes(club)) return out({ error: 'That club isn\'t on your SB Alerts list. Add it there first, then come back.' }, 400);
   if (had) return back(mine);
   if (await kv.get(SIMCUP + club)) return out({ error: 'Someone else already signed this club up. If it\'s yours, tell Slip in Discord.' }, 409);
-  const [n, st] = await Promise.all([simCupClub(club), simStars(club)]);
+  const [n, s] = await Promise.all([simCupClub(club), simStars(club)]);
   if (n === '') return out({ error: 'SmallBall didn\'t answer. Try again in a minute.' }, 502);
   if (n === null) return out({ error: 'This club hasn\'t played a game yet. We copy your lineup from its latest game, so play one first.' }, 400);
-  const row = { n, at: Date.now(), eh, st };
+  const row = { n, at: Date.now(), eh, s };
   await kv.put(SIMCUP + club, JSON.stringify(Object.assign({ mail, dc: String(o.dc || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 40) }, row)), { metadata: row });
   return back(mine.concat(Object.assign({ id: club }, row)));
 }
