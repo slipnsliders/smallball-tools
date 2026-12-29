@@ -17,7 +17,6 @@ const ids = new Set();
 const add = (p) => { const id = String((p && p.clubId) || "").replace(/\D/g, ""); if (id) ids.add(id); };
 add(b.ace); (b.ladder || []).forEach(add);
 if (b.farm) { add(b.farm.ace); (b.farm.ladder || []).forEach(add); }
-["111656", "17020", "122631", "586"].forEach((id) => ids.add(id));   // the Sim Cup's legends (SIM_LEGENDS in discord-bot/worker.js), so they get betting lines
 const old = readJSON(OUT) || { v: 1, clubs: {} }, out = { v: 1, clubs: {} };
 let read = 0, failed = 0;
 for (const id of ids) {
