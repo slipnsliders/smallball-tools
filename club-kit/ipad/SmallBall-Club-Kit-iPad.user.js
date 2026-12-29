@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.456.2
+// @version      1.456.3
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -747,7 +747,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.456.2";   // filled in by the build
+  const KIT_VERSION = "1.456.3";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4976,6 +4976,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.456.3", d: "Dec 29", k: "fix", items: ["🏆 <b>The Weekend Sim Cup starts Friday at 9:10 PM ET now,</b> and 8 PM ET on Saturday and Sunday. Sign-ups still close Friday, 6 PM ET."] },
     { v: "1.456.2", d: "Dec 29", k: "fix", items: ["📱 <b>Tidier buttons under the game on phones.</b> The rows line up edge to edge, nothing sticks out past the side anymore, and every button is easier to tap. The speeds have the top row to themselves."] },
     { v: "1.456.1", d: "Dec 29", k: "fix", items: ["🩹 <b>The Deluxe Trainer field comes back by itself.</b> When the browser's graphics restarted in the middle of a session, the men, the field and the names vanished and only shadows and numbers were left. The kit now notices and draws them again in a second or two. Your training was never affected.", "🏷 <b>The club name bar stays put.</b> It could jump between the top of the Deluxe Trainer and under the field, and move the whole screen each time. Now it picks one spot and stays there."], mob: ["🩹 <b>The Deluxe Trainer field comes back by itself.</b> When the browser's graphics restarted in the middle of a session, the men, the field and the names vanished and only shadows and numbers were left. The kit now notices and draws them again in a second or two. Your training was never affected."] },
     { v: "1.456.0", d: "Dec 28", k: "big", sw: ["ptrack"], items: ["🎯 <b>Pitch tracker.</b> Watch a game and open the new <b>Pitches</b> tab in Game Center, beside This game. Every pitch lands on the strike zone, seen from behind the plate, with the real batter standing in. Whole game shows everything one pitcher threw. On a smaller screen the box is right under the game.", "🧑‍⚖️ <b>The umpire is on the job.</b> He calls every ball, strike and out as it happens. Close calls shows the pitches on the edge, where he can go either way."], mob: ["🎯 <b>Pitch tracker on iPads.</b> Open <b>Pitches</b> in the box under the game: every pitch on the strike zone, and an umpire who calls each one. Not on phones."] },
@@ -20894,7 +20895,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
     el.innerHTML = '<div class="scp-box"><div class="scp-set"><img class="scp-room" alt="" src="' + SCP_IMG + 'room.webp"><div class="scp-tv"><video muted loop playsinline' + (still ? "" : " autoplay") + ' poster="' + SCP_IMG + 'poster.webp" src="' + SCP_IMG + 'clip.mp4" aria-label="A home run in a practice game"></video><span class="scp-tag">Simulated</span><button type="button" class="scp-pr" style="display:none">▶ Watch the promo</button></div><img class="scp-cup" alt="" src="' + SCP_IMG + 'cup.webp">' +
       '<div class="scp-ttl"><p class="scp-k">The Weekend Sim Cup</p><svg class="scp-t" viewBox="0 -12 12295 806" role="img" aria-label="Tournaments are back."><path transform="translate(0 778)" d="' + SCP_T1 + '"/><path transform="translate(7498 778)" d="' + SCP_T2 + '"/></svg>' +
       '<svg class="scp-t scp-t2" viewBox="0 -12 7238 1720" role="img" aria-label="Tournaments are back."><path transform="translate(0 778)" d="' + SCP_T1 + '"/><path transform="translate(1220 1690)" d="' + SCP_T2 + '"/></svg><p class="scp-dif">They just look different.</p></div></div>' +
-      '<div class="scp-in"><p class="scp-p">The new age live tournament. <b>No time commitment.</b> Watch your club make its run on SBSN, Friday to Sunday at 8 PM ET.</p><p class="scp-tip"><b>Every club starts fully rested.</b> Play one last Good Match game early Friday to lock in your newest skills and lineup.</p>' +
+      '<div class="scp-in"><p class="scp-p">The new age live tournament. <b>No time commitment.</b> Watch your club make its run on SBSN, Friday at 9:10 PM ET, then Saturday and Sunday at 8 PM ET.</p><p class="scp-tip"><b>Every club starts fully rested.</b> Play one last Good Match game early Friday to lock in your newest skills and lineup.</p>' +
       '<div class="scp-tks"><div class="scp-tk scp-top"><b>Stadium ticket</b>Elite champion (8★ and up)</div><div class="scp-tk"><b>Deluxe Trainer ticket</b>Under 5★ champ, this weekend</div><div class="scp-tk"><b>Quick Train ticket</b>The rest of every top 4</div></div>' +
       '<div class="scp-act"><a class="scp-go" href="' + SCP.url + '" target="_blank" rel="noopener">Just say yes!</a><p class="scp-cd"><b>Free. Any club, as many as you like.</b>Sign-ups close Friday, 6 PM ET <span>(' + left + ' left)</span></p><button type="button" class="scp-no" data-no>Not now</button></div>' +
       '<p class="scp-note">OK, let\'s just admit it: this isn\'t official SmallBall. A computer plays the games. The prize tickets are real, though.</p></div><button type="button" class="scp-x" title="Close" aria-label="Close">✕</button></div>';
