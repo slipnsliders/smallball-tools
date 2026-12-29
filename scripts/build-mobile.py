@@ -111,7 +111,7 @@ def build_skins(v):
         "// @name         SmallBall Skins (phone and iPad)\n"
         "// @namespace    slipnsliders.smallball.skins\n"
         f"// @version      {v}\n"
-        "// @description  Shows the stadium skins you picked in the Club Kit (🏟 Skins) in SmallBall's game player. Goes with the phone or iPad Club Kit. Nothing is sent anywhere.\n"
+        "// @description  Shows the stadium skins you picked in the Club Kit (🏟 Skins) in SmallBall's game player, and brings the living ones to life. Goes with the phone or iPad Club Kit. Nothing is sent anywhere.\n"
         "// @match        https://play.smallball.com/training*\n"
         "// @run-at       document-start\n"
         "// @inject-into  page\n"
@@ -119,7 +119,7 @@ def build_skins(v):
         f"// @updateURL    {RAW}SmallBall-Skins.user.js\n"
         f"// @downloadURL  {RAW}SmallBall-Skins.user.js\n"
         "// ==/UserScript==\n"
-        + read("skins.js")
+        + read("skins.js") + "\n" + read("livepark.js")   # 🐬 living parks need the same early start
     )
 
 
