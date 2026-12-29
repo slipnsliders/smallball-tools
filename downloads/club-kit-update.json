@@ -1,5 +1,5 @@
 {
-"version": "1.459.0",
+"version": "1.460.0",
 "files": [
 {
 "p": "PlayerOptimizer-III-README.txt",
@@ -30,6 +30,11 @@
 "p": "ballcam.js",
 "h": "91cbfec89c5fa695f7aed216c17e90a7d9a81a4929221756857387a921ecc43b",
 "s": 20943
+},
+{
+"p": "balltrail.js",
+"h": "6c89e191d72d42afc6a3caa9247afc3cbfd7fd7d499d2c07fa435aa929a09083",
+"s": 7194
 },
 {
 "p": "bigplayers.js",
@@ -113,8 +118,8 @@
 },
 {
 "p": "kit.js",
-"h": "1740e634c7f7c0a5178b93172c81b452cd8e150b10d1a67768e66108388e0da0",
-"s": 4357671
+"h": "f6233bcb17861f2d9da04e188c3a04a02f9c02cc058cbaf6fcec1f29ba3509f3",
+"s": 4360919
 },
 {
 "p": "kokoro/README.md",
@@ -193,8 +198,8 @@
 },
 {
 "p": "manifest.json",
-"h": "85d9f10d9dc5d0caa493a5f018b0714d4045ce5bfd6cf1a5798553dc9f665698",
-"s": 4240
+"h": "ac58de8099e1c4945adec572ef3528de2d5b2ca0e3a12ba073599b597d4e7fa3",
+"s": 4256
 },
 {
 "p": "playlog.js",
