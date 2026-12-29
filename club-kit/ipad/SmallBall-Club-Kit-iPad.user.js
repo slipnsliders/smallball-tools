@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.450.0
+// @version      1.451.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @exclude      https://play.smallball.com/soccer*
@@ -643,7 +643,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.450.0";   // filled in by the build
+  const KIT_VERSION = "1.451.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -785,7 +785,7 @@ const SBX_TABLET = true;
     ["clip", "📼 Clip button under the game player: drag two handles to pick exactly where a great play starts and ends, say what happened, and the top clips air on SmallBall Tonight on SBSN as the Viewers' pick. Only the spot in the game is sent, no video. Beside it, 🐞 Bug clips a sim bug for the Commish (video saved on your computer + a report to post in the Discord)"],
     ["wspeed", "⏩ Watch faster: 3×, 5× and 8× in the game player's speed buttons, live games too"],
     ["easyw", "😌 Easy watching button in the game player: the waiting between pitches and innings flies by, every pitch and play stays at normal speed"],
-    ["ballcam", "🎥 Follow the ball button in the game player: the picture leans in for the pitch and follows the ball through the play, live games and replays"],
+    ["ballcam", "🎥 Follow the ball button in the game player: the picture leans in for the pitch and follows the ball through the play, live games and replays on big plays (on to start; the button under the game turns it off)"],
     ["vdance", "🕺 Victory dance: when a game you watch ends, the winners dance in their dugout, then the losers take it hard in theirs. Press it to skip"],
     ["mview", "📺 Multiview: watch several games at once (needs the separate Multiview add-on from smallball.club/broadcast-kit). Off to start; turn it on and it is back in the 🧰 Club Kit menu and under the game"],
     ["ezchips", "🏷️ Play chips: with 😌 Easy watching on, a see-through label floats up over the man after a play (Strikeout, Double, Picked off…)"],
@@ -1728,7 +1728,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
       #sbx-wbar #sbx-bonly-grp button i { font-style: normal; font-size: 11px; background: #fff; color: #334155; border-radius: 999px; padding: 3px 7px; }
       #sbx-wbar #sbx-bonly-grp button[aria-pressed="true"] { background: #15803d; }
       #sbx-wbar #sbx-bonly-grp button[aria-pressed="true"] i { color: #15803d; }
-      #sbx-wbar #sbx-bonly-grp button.sbx-bo-lit { outline: 3px solid #facc15; outline-offset: 2px; }
+      #sbx-wbar #sbx-bonly-grp button.sbx-bo-lit, #sbx-wbar #sbx-bcam-grp button.sbx-bo-lit { outline: 3px solid #facc15; outline-offset: 2px; }
       #sbx-bo-line { flex: 1 1 100%; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 6px 4px 2px; color: #fff; font: 600 13px/1.35 system-ui, sans-serif; } #sbx-bo-line span { flex: 1; min-width: 0; } #sbx-bo-line b { color: #fde68a; }
       #sbx-bo-line button { all: unset; box-sizing: border-box; flex: none; cursor: pointer; background: #facc15; color: #1b1300; font: 800 12px/1 system-ui, sans-serif; border-radius: 999px; padding: 9px 12px; }
       html.sbx-wbar-on #sbx-cast .cpl, html.sbx-wbar-on #sbx-wl-btn { display: none !important; }
@@ -3595,10 +3595,15 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   const bonlySaid = () => { try { return localStorage.getItem(BONLY); } catch (_) { return "0"; } };
   const bonlyDef = () => { try { return !SAFE && localStorage.getItem("sbx-bstop") !== "0" && (MOBILE || (FEAT.cast !== false && wlGet().mode === "full")); } catch (_) { return false; } };
   // 🎥 Follow the ball (ballcam.js) brings the score up above the park with it: in a close picture SmallBall's scoreboard would hang over the men
-  const bcamOn = () => { try { const h = document.documentElement; return FEAT.ballcam !== false && localStorage.getItem("sbx-bcam") === "1" && !h.dataset.sbxNocam && !h.classList.contains("sbx-onair") && sessionStorage.getItem("sbx-onair-tab") !== "1" && !/[?&](sbch|embed|stream)\b/.test(location.search); } catch (_) { return false; } };
+  // On to start since Dec 28 (Benton: "Default to have follow ball on"), wherever ⚾ Baseball only is on, since the score has to sit above the
+  // park. A press of the button ("1" / "0" in sbx-bcam) always wins. Not for a player who keeps SmallBall's scoreboard or an own SmallCast
+  // layout, or on a device that couldn't keep up (ballcam.js writes sbx-bcam-slow). ballcam.js reads the answer from <html data-sbx-bcdef>.
+  const bcamSaid = () => { try { return localStorage.getItem("sbx-bcam"); } catch (_) { return "0"; } };
+  const bcamDef = () => { try { const v = bonlySaid(); return !SAFE && localStorage.getItem("sbx-bcam-slow") !== "1" && localStorage.getItem("sbx-bstop") !== "0" && (v === "1" || (v !== "0" && bonlyDef())); } catch (_) { return false; } };
+  const bcamOn = () => { try { const h = document.documentElement, v = bcamSaid(); return FEAT.ballcam !== false && (v === "1" || (v === null && bcamDef())) && !h.dataset.sbxNocam && !h.classList.contains("sbx-onair") && sessionStorage.getItem("sbx-onair-tab") !== "1" && !/[?&](sbch|embed|stream)\b/.test(location.search); } catch (_) { return false; } };
   const bcamOff = () => { try { if (localStorage.getItem("sbx-bcam") === "1") { localStorage.setItem("sbx-bcam", "0"); document.dispatchEvent(new CustomEvent("sbx-bcam-set")); } } catch (_) {} };
   const bonlyOn = () => { if (bcamOn()) return true; if (/[?&]sbch=1\b/.test(location.search)) return true; const v = bonlySaid(); return v === "1" || (v !== "0" && bonlyDef()); };
-  const bonlyApply = () => document.documentElement.classList.toggle("sbx-bonly", bonlyOn() && location.pathname === "/training" && /[?&]watch=\d/.test(location.search));
+  const bonlyApply = () => { const h = document.documentElement, d = bcamSaid() === null && bcamOn() ? "1" : ""; if ((h.dataset.sbxBcdef || "") !== d) h.dataset.sbxBcdef = d; return h.classList.toggle("sbx-bonly", bonlyOn() && location.pathname === "/training" && /[?&]watch=\d/.test(location.search)); };
   bonlyApply();
   document.addEventListener("sbx-bcam", () => { for (const f of [bonlyApply, bonlyBtn, castTick, bxPaint, bxZoom]) try { f(); } catch (_) {} });
   // ⚾ On the game page itself (Slip, Dec 13: "so I can turn it on and off while watching"): a button in SmallBall's own
@@ -3615,13 +3620,40 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     const bar = document.getElementById("sbx-wbar"); if (bar && g.parentNode !== bar) bar.appendChild(g);   // 🎛 the watch bar's right end
     const v = String(bonlyOn()); if (g.firstChild.getAttribute("aria-pressed") !== v) { g.firstChild.setAttribute("aria-pressed", v); const i = g.firstChild.querySelector("i"); if (i) i.textContent = bonlyOn() ? "ON" : "OFF"; }
   }
-  if (location.pathname === "/training" && /[?&]watch=\d/.test(location.search)) { document.documentElement.classList.add("sbx-wpg"); const go = () => { try { bonlyApply(); } catch (_) {} try { wbar(); } catch (_) {} try { bonlyBtn(); } catch (_) {} try { bonlyNudge(); } catch (_) {} try { bxPaint(); } catch (_) {} try { bxZoom(); } catch (_) {} }; setTimeout(go, 0); setInterval(go, 1000); }
+  if (location.pathname === "/training" && /[?&]watch=\d/.test(location.search)) { document.documentElement.classList.add("sbx-wpg"); const go = () => { try { bonlyApply(); } catch (_) {} try { wbar(); } catch (_) {} try { bonlyBtn(); } catch (_) {} try { if (!bcamNudge()) bonlyNudge(); } catch (_) {} try { bxPaint(); } catch (_) {} try { bxZoom(); } catch (_) {} }; setTimeout(go, 0); setInterval(go, 1000); }
   // 📣 One light line, once: Baseball only is on now and where its switch is. Kept your own layout? Then it offers to try it.
   // Quiet for anyone who has pressed the switch before; 😤 Grumpy, 🔕 and 1️⃣ all count (kind "bonly").
   const BONLY_SEEN = "sbx-bonly-nudge", BONLY_T0 = Date.now();
   function bonlyLit() {
     const b = document.querySelector("#sbx-bonly-grp button"); if (!b) return;
     b.style.scrollMarginBottom = (document.documentElement.classList.contains("sbx-appbar") ? 130 : 60) + "px"; b.scrollIntoView({ block: "nearest" }); b.classList.add("sbx-bo-lit"); setTimeout(() => b.classList.remove("sbx-bo-lit"), 6000);
+  }
+  // 🎥 The same, for Follow the ball (Benton, Dec 28: "a nudge to let folks know its a new feature and how to turn it on or off"). Once, kind
+  // "bcam", and never for someone who has pressed the button. It takes the place of the Baseball only line, so nobody gets two. A second line,
+  // also once, if the camera switched itself off on a slow device. Returns true while Baseball only's own line should wait.
+  const BCAM_SEEN = "sbx-bcam-nudge";
+  function bcamLit() { const b = document.querySelector("#sbx-bcam-grp button"); if (!b) return; b.style.scrollMarginBottom = (document.documentElement.classList.contains("sbx-appbar") ? 130 : 60) + "px"; b.scrollIntoView({ block: "nearest" }); b.classList.add("sbx-bo-lit"); setTimeout(() => b.classList.remove("sbx-bo-lit"), 6000); }
+  function bcamNudge() {
+    if (FEAT.ballcam === false || bcamSaid() !== null || SAFE || /[?&]sbch=1\b/.test(location.search)) return false;
+    const btn = document.querySelector("#sbx-wbar #sbx-bcam-grp button"); if (!btn) return false;   // no camera here (no WebGL), or it isn't up yet
+    const seen = localStorage.getItem(BCAM_SEEN) || "", slow = localStorage.getItem("sbx-bcam-slow") === "1", k = slow ? "slow" : "new"; if (seen === "slow" || (seen && !slow)) return false;
+    if (Date.now() - BONLY_T0 < 6000 || document.hidden || document.getElementById("sbx-wtour")) return true;
+    const isOn = bcamOn(); if (isOn && !document.getElementById("sbx-bstop")) return true;   // not before the score is up top
+    const T = slow ? "Follow the ball is off" : isOn ? "New: Follow the ball is on" : "New: Follow the ball", s = slow ? "It was slowing this device down. The 🎥 button under the game turns it back on." : isOn ? "On big plays the camera leans in and stays with the ball. The 🎥 button under the game turns it off or on." : "On big plays the camera leans in and stays with the ball. The 🎥 button under the game turns it on or off.";
+    const mark = () => { localStorage.setItem(BCAM_SEEN, k); localStorage.setItem(BONLY_SEEN, "1"); };
+    if (!spotRoom()) {
+      if (!popOk("bcam") || popBusy() || (POP.k && POP.k !== "bcam")) return popOk("bcam");
+      POP.k = "bcam"; popMark("bcam"); mark(); document.getElementById("sbx-bo-line")?.remove();
+      const d = document.createElement("div"); d.id = "sbx-bo-line"; d.setAttribute("role", "status");
+      d.innerHTML = "<span><b>🎥 " + esc(T) + ".</b> " + esc(s.replace("The 🎥 button under the game", "The lit 🎥 button")) + '</span><button type="button" aria-label="Got it">Got it</button>';
+      const end = () => { d.remove(); document.querySelector("#sbx-bcam-grp button")?.classList.remove("sbx-bo-lit"); };
+      d.onclick = (e) => { e.stopPropagation(); if (e.target.closest("button")) end(); };
+      (document.getElementById("sbx-bonly-grp") || btn.parentNode).after(d); btn.classList.add("sbx-bo-lit"); setTimeout(end, 30000);
+      return true;
+    }
+    if (!popTurn("bcam")) return popOk("bcam");
+    mark(); popLite({ k: "bcam", ms: 15000, art: '<span style="font-size:26px;line-height:1">🎥</span>', t: T, s, b: "Show me", go: bcamLit });
+    return true;
   }
   function bonlyNudge() {
     if (Date.now() - BONLY_T0 < 6000 || document.hidden || bonlySaid() !== null || localStorage.getItem(BONLY_SEEN) || /[?&]sbch=1\b/.test(location.search)) return;
@@ -4761,6 +4793,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.451.0", d: "Dec 28", k: "big", items: ["🎥 <b>Follow the ball is on, for the big moments.</b> You see the whole park, and on a deep ball, a ball in play with a man on second or third, or a tight spot late, the camera leans in and stays with the ball. Easy innings stay wide, fouls get a short look and the outfield shows from further back. Don't want it? Press <b>🎥 Follow the ball</b> under the game and it stays off. If you had already turned it off, it still is."] },
     { v: "1.450.0", d: "Dec 28", k: "big", sw: ["wwagon"], items: ["👋 <b>Say hey to a new owner.</b> The Welcome Wagon is on Home Plate and My SmallBall now, and new owners take turns in it. Press <b>Say hey</b> and SmallBall's own note card opens, addressed to them with a hello already started. Make it sound like you, then press Send.", "It takes one note card. A box of 10 is in SmallBall's shop, and every Ticket Pack has one. Once your note is sent, <a href=\"https://smallball.club/welcome/\" target=\"_blank\">the Welcome Wagon</a> thanks you by name."] },
     { v: "1.449.0", d: "Dec 28", k: "small", items: ["💤 <b>Quiet ProLeague clubs wear a zzz.</b> A light zzz on a ProLeague table means the club hasn't started a ProLeague game this season. A dark zzz means no BigLeague game either.", "📋 <b>The master list.</b> Press any zzz for every quiet club, league by league, with our guess at who is really gone: <a href='https://smallball.club/owners/inactive/' target='_blank' rel='noopener'>smallball.club/owners/inactive</a>."] },
     { v: "1.448.0", d: "Dec 28", k: "big", sw: ["vdance"], items: ["🕺 <b>Win the game, dance in the dugout.</b> When a game you watch ends, the picture cuts to the winners' dugout, where your men or theirs celebrate and dance. Then it cuts to the losers, who take it hard. They are SmallBall's own men in the uniforms they wore.", "It lasts about ten seconds. Press it to skip. Not for you? ⚙️ All settings → 📺 Game player → <b>Victory dance</b>, and 😤 Grumpy Mode turns it off too."] },
@@ -5894,7 +5927,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // Every kit pop-up also carries a small 🔕 "Don't show me this one again" link (popDeco), and ⚙ → 📣 Pop-ups → Pick which
   // lists every kind with a tick. All in localStorage sbx-pops {mode, mute[], seen{kind: when}}. Things a player asked for
   // (TP alerts, box score chimes, the LIVE chip, anything opened from ⚙) are never touched.
-  const POP_KINDS = [["vdance", "🕺 Victory dance after a game you watch"], ["film", "🎬 A new Long Story Small film (once per film, even in Grumpy Mode)"], ["simcup", "🏆 The Weekend Sim Cup is here (once, until sign-ups close January 1)"], ["bonly", "⚾ Baseball only is on (once, on a game page)"], ["ezask", "🏷️ Like the play chips? (once, under the field after an 😌 Easy game)"], ["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight reminders (the video once, then a small line)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["want", "📣 Would you watch this on Twitch? (when a ProLeague or Hill game starts)"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["pgt", "🗳 New Leagues and Games pages: try and vote"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["dtskin", "🎨 The Deluxe Trainer has a new field (once)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["cardfree", "🎁 A free card is ready, or you have packs left to rip"], ["cardask", "🙋 Another owner pulled your player's card"], ["dtsale", "🎄 Season of Giving and the $10 Deluxe Trainer sale (once, ends Dec 24)"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"], ["ssq", "🦸 Super Suggester questions (only if you turned it on)"], ["mykit", "🧰 My Club Kit invite (once)"], ["lucard", "🧢 Men moved out of your lineups (once a day at most)"], ["room", "💾 This browser is out of room for the kit (once every two weeks at most)"]];
+  const POP_KINDS = [["bcam", "🎥 Follow the ball is new, and where its button is (once, on a game page)"], ["vdance", "🕺 Victory dance after a game you watch"], ["film", "🎬 A new Long Story Small film (once per film, even in Grumpy Mode)"], ["simcup", "🏆 The Weekend Sim Cup is here (once, until sign-ups close January 1)"], ["bonly", "⚾ Baseball only is on (once, on a game page)"], ["ezask", "🏷️ Like the play chips? (once, under the field after an 😌 Easy game)"], ["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight reminders (the video once, then a small line)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["want", "📣 Would you watch this on Twitch? (when a ProLeague or Hill game starts)"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["pgt", "🗳 New Leagues and Games pages: try and vote"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["dtskin", "🎨 The Deluxe Trainer has a new field (once)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["cardfree", "🎁 A free card is ready, or you have packs left to rip"], ["cardask", "🙋 Another owner pulled your player's card"], ["dtsale", "🎄 Season of Giving and the $10 Deluxe Trainer sale (once, ends Dec 24)"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"], ["ssq", "🦸 Super Suggester questions (only if you turned it on)"], ["mykit", "🧰 My Club Kit invite (once)"], ["lucard", "🧢 Men moved out of your lineups (once a day at most)"], ["room", "💾 This browser is out of room for the kit (once every two weeks at most)"]];
   const POP_EL = [["sbx-vdance", "vdance"], ["sbx-tnpromo", "tnp"], ["sbx-chnudge", "chn"], ["sbx-wantpop", "want"], ["sbx-sbsn-pop", "sbsn"], ["sbx-cfb-pop", "cfb"], ["sbx-clancard", "clan"], ["sbx-lnudge", "logo"], ["sbx-clip-nudge", "clip"], ["sbx-chban", "chban"], ["sbx-dtwalk", "dtwalk"], ["sbx-boxtoast", "boxpop"]];
   const POPS_KEY = "sbx-pops", PAGE_T0 = Date.now();
   function popsGet() { let o = {}; try { o = JSON.parse(localStorage.getItem(POPS_KEY) || "{}") || {}; } catch (_) {} if (!Array.isArray(o.mute)) o.mute = []; if (!o.seen || typeof o.seen !== "object") o.seen = {}; return o; }
@@ -5905,7 +5938,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // week or more away: one nudge a day for two days. localStorage sbx-ease {from: "new" | "back" | "", n: days opened, day,
   // k: the nudge that had today's turn, last}. New nudges follow it by themselves through popOk / popMark. EASE_FREE = kinds
   // about something the player just opened or finished; they are never held.
-  const EASE_KEY = "sbx-ease", EASE_WEEK = 7, EASE_DAY = { mykit: 2, new: 2, bonly: 2, logo: 3 }, EASE_REST = 4, EASE_FREE = ["vdance", "boxpop", "dtwalk", "ssq"];
+  const EASE_KEY = "sbx-ease", EASE_WEEK = 7, EASE_DAY = { mykit: 2, new: 2, bonly: 2, bcam: 2, logo: 3 }, EASE_REST = 4, EASE_FREE = ["vdance", "boxpop", "dtwalk", "ssq"];
   const easeGet = () => { try { const o = JSON.parse(localStorage.getItem(EASE_KEY) || "null"); return o && typeof o === "object" ? o : null; } catch (_) { return null; } };
   const easePut = (o) => { try { localStorage.setItem(EASE_KEY, JSON.stringify(o)); } catch (_) {} };
   function easeDay() {   // today's record; the first call of a new day counts it
@@ -27295,7 +27328,7 @@ html.sbx-t #sbx-my table.my-due thead{display:none}html.sbx-t #sbx-my table.my-d
     { id: "gbar", d: "Dec 24", go: "options", n: "⚾ Slimmer game alerts", x: "SmallBall's big banners are one slim line. Pick slim, just the pill, or off." },
     { id: "cardmsg", d: "Dec 24", on: "cardmsg", x: "A small line when a free card is ready or you have packs left. Off = the kit never mentions cards." },
     { id: "vdance", d: "Dec 28", on: "vdance", x: "When a game you watch ends, the winners dance in the dugout. Then you see how the losers took it." },
-    { id: "ballcam", d: "Dec 28", on: "ballcam", x: "Press 🎥 Follow the ball under a game: the picture leans in for the pitch and follows the ball." },
+    { id: "ballcam", d: "Dec 28", on: "ballcam", x: "On big plays the camera leans in and stays with the ball. The 🎥 button under a game turns it off or on." },
     { id: "easyw", d: "Dec 23", on: "easyw", x: "The waiting between pitches flies by, and the plays run at normal speed." },
     { id: "ezchips", d: "Dec 23", on: "ezchips", x: "A label floats up over the man after a play: Strikeout, Double, Picked off." },
     { id: "radio", d: "Dec 23", on: "radio", pc: 1, x: "Mack and Dewey can stay in one tab now, and they read hot takes from fans." },
@@ -37121,11 +37154,14 @@ html.sbx-y05h.sbx-g5 main { --ink-3: var(--ink-2, #475569); --muted: var(--ink-2
   setInterval(tick, 1000);
 })();
 // SmallBall Club Kit: 🎥 Follow the ball (Benton, Dec 27: "Can we have ball follow mode on for Club Kit and SBSN on small balls
-// actual player too?"). A button under the game. On: the picture leans in for the pitch, follows the ball through the play and
-// settles back on the infield, in one smooth move with no cuts. The same idea as the Sim Cup's camera (SMOOTH in the private
+// actual player too?"). A button under the game. On: the whole park, and on the big moments the picture leans in and stays with the
+// ball, in one smooth move with no cuts. The same idea as the Sim Cup's camera (SMOOTH in the private
 // kit's closeup-cam.js), made for a game that can't be slowed or stopped: live games and replays, at the speed you picked.
-// Runs in the page (MAIN world) on /training?watch=<id> only. Off until it's pressed; the press is remembered in this browser
-// (localStorage sbx-bcam "1"). ⚙ switch "ballcam" shows or hides the button (localStorage sbx-bcam-on; "0" = hidden).
+// Runs in the page (MAIN world) on /training?watch=<id> only. On to start since Dec 28 where kit.js says so (<html data-sbx-bcdef="1">, see bcamDef there);
+// a press is remembered in this browser (localStorage sbx-bcam "1" / "0") and always wins.
+// BIG MOMENTS ONLY (Benton, Dec 28: "Go with the big moment idea to build tension … No always follow mode"): a ball hit deep, a ball in
+// play with a man on second or third, a full count with two outs, and a close game late. See big() and look().
+// Also his: "Not follow fouls too far? Stay zoomed out for the out field a little?" ⚙ switch "ballcam" shows or hides the button (localStorage sbx-bcam-on; "0" = hidden).
 //
 // How: SmallBall paints the whole park every frame with WebGL, into a "viewport" as big as the picture. This hands the graphics
 // card a bigger viewport, moved so the ball is in the middle. So SmallBall's own men and park are drawn bigger and stay sharp,
@@ -37146,12 +37182,13 @@ html.sbx-y05h.sbx-g5 main { --ink-3: var(--ink-2, #475569); --muted: var(--ink-2
   const ls = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
   const onAir = () => { try { if (sessionStorage.getItem("sbx-onair-tab") === "1") return true; } catch (_) {} return !!(document.documentElement && document.documentElement.classList.contains("sbx-onair")); };
   const shown = () => ls("sbx-bcam-on") !== "0" && !onAir();
-  let ON = ls("sbx-bcam") === "1", go = false;
+  const want = () => { const v = ls("sbx-bcam"); return v === "1" || (v === null && ls("sbx-bcam-slow") !== "1" && document.documentElement?.dataset.sbxBcdef === "1"); };
+  let ON = want(), go = false;
   const run = () => (onAir() ? document.documentElement.dataset.sbxOacam === "1" : ON && shown());
 
   // ---------- where to look. SmallBall's field is 1160 × 730 units; vw = how many of them fit across the picture (smaller = closer) ----------
   const FW = 1160, FH = 730, X0 = 95, X1 = 1065;   // X0 to X1: the park itself, without the strips beside it
-  const PLATE = { x: 580, y: 590 }, IDLE = 560, PITCH = 470, PLAY = 540, WIDE = 900, MAXRATE = 2.4;
+  const PLATE = { x: 580, y: 590 }, IDLE = 560, PITCH = 460, PLAY = 540, OUT = 720, WIDE = 900, DEEP = 312, MAXRATE = 2.4;
   const cam = { x: 580, y: 365, l: Math.log(FW), vx: 0, vy: 0, vl: 0 };   // l = ln(vw), so leaning in and out feels even
   const aim = { x: 580, y: 365, l: Math.log(FW), tau: 0.8 };   // where the camera is asked to go, itself softened, so a new ball, man or phase never starts a move with a snap
   let t0 = 0, clk0 = -1, rate = 1, fast = false, H = null, Z = { s: 1, x: 0, y: 0 };
@@ -37164,17 +37201,37 @@ html.sbx-y05h.sbx-g5 main { --ink-3: var(--ink-2, #475569); --muted: var(--ink-2
   // the same, but it slows down into the edge instead of stopping dead there
   const bend = (d, k) => (d > 30 * k ? d : k * Math.log(1 + Math.exp(d / k))), soft = (v, a, b) => { const k = Math.min(22, (b - a) / 8); return k < 0.5 ? clamp(v, a, b) : b - bend(b - (a + bend(v - a, k)), k); };
 
+  // ---------- Big moments: which pitches are worth a close look. Only from what the scoreboard says now ----------
+  const T = { n: 0, rest: 0, w: false, on: false, men: false };
+  function big(e) {
+    const c = e.bso || {}, b = (e.bases || []).filter(Boolean).length, me = e.top ? 0 : 1, down = e.score[1 - me] - e.score[me];   // down: runs behind, 0 = tied
+    if (e.inning >= 9 && c.out === 2 && down >= 0 && down <= 3) return 2;                                                          // it can end here
+    return (c.ball === 3 && c.strike === 2 && c.out === 2) || (e.inning >= 8 && b > 0 && down >= 0 && down <= b) ? 1 : 0;           // full count with two outs; the tying or winning run on base late
+  }
+  function pitch(e) {   // decided once a pitch, as the wind-up starts. After five close ones in a row the next three are wide, so they stay special
+    const w = e.phase === "windup"; if (!w || T.w) { T.w = w; return; } T.w = true; const k = big(e); T.men = !!(e.bases && (e.bases[1] || e.bases[2]));
+    if (T.rest > 0 && k < 2) { T.rest--; T.on = false; return; }
+    T.on = k > 0; T.n = k === 1 ? T.n + 1 : 0; if (T.n >= 5) { T.n = 0; T.rest = 3; }
+  }
+
   function look(e, V, now, f) {
     if (e.mode !== "watch" || e.gameOver || e.phase === "change" || !(Number(e.pitchCount) > 0 || e.phase === "windup" || e.phase === "flight")) { H = null; return FULL; }
     if (fast) return FULL;
+    pitch(e); const far = !T.on;   // far: a pitch the camera stays out for
     const at = (x, y, z) => V.project(x, y, z || 0), man = (m) => { const v = e.personView(m), p = at(v.x, v.y, 0); return { x: p.x, y: p.y - 15 }; };
-    if (e.phase === "windup" || (e.phase === "flight" && !e.hit)) { H = null; return { x: PLATE.x, y: PLATE.y + 20, vw: PITCH, tau: 0.75 }; }
+    if (e.phase === "windup" || (e.phase === "flight" && !e.hit)) { H = null; return far ? FULL : { x: PLATE.x, y: PLATE.y + 20, vw: PITCH, tau: 1.3 }; }
     if (e.phase === "play" && e.hit) {
       if (!H || H.hit !== e.hit) H = { hit: e.hit, at: now, held: 0, over: 0 };
       if (e.ballHolder != null && now - H.at > 250) H.held = H.held || now;
+      const gx = e.ballAt.x, gy = e.ballAt.y, gd = Math.hypot(gx, gy), foul = !H.held && gd > 50 && Math.abs(gx) - gy > 20;   // where the ball is over the ground now, and whether that's foul ground
+      if (H.go == null) H.go = !far || T.men;
+      const c = Number(e.clock) || 0; if (!H.p) H.p = { c, d: gd, z: e.ballAt.z }; else if (c - H.p.c >= 96) {   // hit deep: where it comes down if it keeps going the way it is going now (SmallBall's gravity is about 222 a second, every second)
+        const s = (c - H.p.c) / 1000, vd = (gd - H.p.d) / s, vz = (e.ballAt.z - H.p.z) / s; H.p = { c, d: gd, z: e.ballAt.z }; H.land = gd + vd * (vz + Math.sqrt(vz * vz + 444 * Math.max(0, e.ballAt.z))) / 222; }
+      if (!H.go && !foul && !H.held && ((gd > 120 && e.ballAt.z > 25 && H.land > DEEP) || gd > 310)) H.go = true;
+      if (!H.go) return FULL;
       const d = e.ballShow || { dx: 0, dy: 0 }, b = at(e.ballAt.x + d.dx, e.ballAt.y + d.dy, e.ballAt.z);
       if (!H.held && !H.over && (!e.ballLive || e.ballTime > e.hit.path.totalTime) && e.play && e.play.homer) H.over = now;
-      if (H.over) { if (now - H.over < 1300) return H.wall || (H.wall = { x: b.x, y: b.y, vw: PLAY + 40, tau: 0.5 }); return { x: 580, y: PLATE.y - 40, vw: 640, tau: 1 }; }   // the wall, then the trot
+      if (H.over) { if (now - H.over < 1300) return H.wall || (H.wall = { x: b.x, y: b.y, vw: OUT, tau: 0.5 }); return { x: 580, y: PLATE.y - 40, vw: 640, tau: 1 }; }   // the wall, then the trot
       // the ball, the man closest to it, and (once a fielder has it) everyone still running. Each one is let in and out of the
       // picture bit by bit (w: 0 to 1), so a new closest man never makes the camera hop
       const dt = clamp((now - (H.t || now)) / 1000, 0, 0.1), W = H.w || (H.w = new Map()), want = new Map(); let near = null, nd = 1e9; H.t = now;
@@ -37190,11 +37247,15 @@ html.sbx-y05h.sbx-g5 main { --ink-3: var(--ink-2, #475569); --muted: var(--ink-2
       const lead = tau + SOFT, lx = clamp(H.vx * lead, -300, 300), ly = clamp(H.vy * lead, -230, 230);
       const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y), l = Math.min(...xs), r = Math.max(...xs), u = Math.min(...ys), n = Math.max(...ys), as = (FH / FW) / f;
       // a hard-hit ball gets a little more room, so the camera can glide instead of chase
-      const vw = clamp(Math.max(PLAY + Math.min(MORE, Math.hypot(H.vx, H.vy) * ROOM), (r - l) * 1.4 + 90, ((n - u) * 1.4 + 90) / as), PLAY, WIDE), hw = vw / 2 * 0.6, hh = hw * as;
+      const o = clamp((gd - 110) / 110, 0, 1), near0 = PLAY + (OUT - PLAY) * o * o * (3 - 2 * o);   // and the outfield is seen from further back
+      const vw = clamp(Math.max(near0 + Math.min(MORE, Math.hypot(H.vx, H.vy) * ROOM), (r - l) * 1.4 + 90, ((n - u) * 1.4 + 90) / as), near0, WIDE), hw = vw / 2 * 0.6, hh = hw * as;
+      // a foul gets a short look only: the camera goes a little way after it and stops there
+      if (foul || H.fx) { if (!H.fx) H.fx = { x: cam.x, y: cam.y, vw: Math.max(PLAY, Math.exp(cam.l)) }; if (foul || H.held) return H.last = { x: clamp(b.x, H.fx.x - 70, H.fx.x + 70), y: clamp(b.y, H.fx.y - 50, H.fx.y + 50), vw: Math.min(WIDE, Math.max(640, H.fx.vw)), tau: 0.7 }; H.fx = null; }
       return H.last = { x: clamp((l + r) / 2, b.x - hw, b.x + hw) + lx, y: clamp((u + n) / 2, b.y - hh, b.y + hh) + ly, vw, tau, over: 130 };
     }
     if (e.phase === "result" && H && H.last && !H.over && e.phaseTime < 1500) return { x: cam.x, y: cam.y, vw: Math.max(PLAY, Math.exp(cam.l)), tau: 0.7 };   // let the end of the play land
     if (e.phase !== "result") H = null;
+    if (!T.on || !big(e)) return FULL;   // between pitches it stays half way in while the spot is still tight
     return { x: PLATE.x, y: PLATE.y, vw: IDLE, tau: 1 };
   }
 
@@ -37219,14 +37280,14 @@ html.sbx-y05h.sbx-g5 main { --ink-3: var(--ink-2, #475569); --muted: var(--ink-2
   }
 
   // ---------- the one place it touches the picture: SmallBall's gl.viewport(0, 0, width, height) at the start of every frame ----------
-  let cv = null, sbox = null, sT = "", dims = 0;
+  let cv = null, sbox = null, sT = "", sOut = false, dims = 0;
   function hook() {
     const c = document.getElementById("stage"), V = window.smallballView, e = window.smallball; if (!c || !V || !e || c === cv) return;
     let gl = null; try { gl = c.getContext("webgl2"); } catch (_) {} cv = c; if (!gl) { cv.sbxNoCam = 1; document.documentElement.dataset.sbxNocam = "1"; return; }   // SmallBall fell back to its plain drawing: no camera, and no button
     const vp = gl.viewport.bind(gl), rect = c.getBoundingClientRect.bind(c); dims = Math.min(...gl.getParameter(gl.MAX_VIEWPORT_DIMS));
     gl.viewport = function (x, y, w, h) {
       if (x || y || w !== c.width || h !== c.height) return vp(x, y, w, h);
-      try { if (go || Z.s > 1) move(window.smallball, window.smallballView); else t0 = 0; } catch (_) { Z = { s: 1, x: 0, y: 0 }; }
+      try { if (go) pace(); if (go || Z.s > 1) move(window.smallball, window.smallballView); else t0 = 0; } catch (_) { Z = { s: 1, x: 0, y: 0 }; }
       const s = Math.min(Z.s, dims / Math.max(w, h)); strips(c);
       if (s <= 1) return vp(x, y, w, h);
       const W = w * s, HH = h * s, px = Z.x * s * w / FW, py = Z.y * s * h / FH;
@@ -37234,24 +37295,39 @@ html.sbx-y05h.sbx-g5 main { --ink-3: var(--ink-2, #475569); --muted: var(--ink-2
     };
     // SmallBall finds the man under your mouse from where the picture is, so it is told where the zoomed picture would be
     c.getBoundingClientRect = () => { const r = rect(); if (Z.s <= 1) return r; const k = r.width / FW, j = r.height / FH; return new DOMRect(r.left + Z.x * Z.s * k, r.top + Z.y * Z.s * j, r.width * Z.s, r.height * Z.s); };
+    // the graphics chip dropped the picture while the camera was in: where it came on by itself, it stays off from now on
+    c.addEventListener("webglcontextlost", () => { if (go && ls("sbx-bcam") === null && !onAir()) slow(); });
     c.addEventListener("pointermove", () => { const n = document.getElementById("hovername"); if (!n || n.hidden || Z.s <= 1) return; const r = rect(); hov = { x: Z.x, y: Z.y }; n.style.left = parseFloat(n.style.left) + Z.x * Z.s * r.width / FW + "px"; n.style.top = parseFloat(n.style.top) + Z.y * Z.s * r.height / FH + "px"; });
   }
   let hov = null;
   // the soft side strips skins.js lays beside a stadium skin move with the park
   function strips(c) {
     if (hov && Math.hypot(hov.x - Z.x, hov.y - Z.y) > 6) { hov = null; const n = document.getElementById("hovername"); if (n) n.hidden = true; }   // the man has moved out from under his name
-    if (!sbox || !sbox.isConnected) { sbox = document.getElementById("sbx-skin-sides"); sT = ""; if (!sbox) return; }
+    if (!sbox || !sbox.isConnected) { sbox = document.getElementById("sbx-skin-sides"); sT = ""; sOut = false; if (!sbox) return; }
     const k = c.offsetWidth / FW, j = c.offsetHeight / FH, t = Z.s <= 1 ? "" : `translate(${(Z.x * Z.s * k).toFixed(1)}px,${(Z.y * Z.s * j).toFixed(1)}px) scale(${Z.s.toFixed(4)})`;
     if (t !== sT) { sT = t; sbox.style.transformOrigin = "0 0"; sbox.style.transform = t; }
+    const out = Z.s > 1 && -Z.x >= X0 && -Z.x + FW / Z.s <= X1; if (out !== sOut) { sOut = out; sbox.style.visibility = out ? "hidden" : ""; }   // both strips are out of the picture: not drawn at all, so they cost the graphics chip nothing
   }
   // for easywatch.js's play chips: where a field point is on the picture now
   window.__sbxCam = { at: (p) => (Z.s <= 1 ? p : { x: (p.x + Z.x) * Z.s, y: (p.y + Z.y) * Z.s }), get s() { return Z.s; } };
 
   // ---------- the button, at the end of SmallBall's speed and size row (the speed buttons keep their place) ----------
   const set = (v) => { ON = v; try { localStorage.setItem("sbx-bcam", v ? "1" : "0"); } catch (_) {} paint(); document.dispatchEvent(new CustomEvent("sbx-bcam")); };
-  document.addEventListener("sbx-bcam-set", () => { ON = ls("sbx-bcam") === "1"; paint(); });   // kit.js turned it off
+  document.addEventListener("sbx-bcam-set", () => { ON = want(); paint(); });   // kit.js turned it off
+  // A device that can't keep up: where the camera came on by itself (nobody pressed the button), under 22 frames a second for two stretches
+  // of 8 seconds in a row switches it off here for good. The kit says so once; a press of the button turns it back on.
+  let f0 = 0, fn = 0, fp = 0, low = 0;
+  function pace() {
+    const now = performance.now(), gap = now - fp; fp = now;
+    if (ls("sbx-bcam") !== null || document.hidden || gap > 1500 || onAir() || now < 15000) { f0 = 0; low = 0; return; }   // another tab was in front, or the page was still loading
+    if (!f0) { f0 = now; fn = 0; return; } fn++; if (now - f0 < 8000) return;
+    const fps = fn * 1000 / (now - f0); f0 = now; fn = 0; low = fps < 22 ? low + 1 : 0; if (low >= 2) slow();
+  }
+  const slow = () => { try { localStorage.setItem("sbx-bcam-slow", "1"); } catch (_) {} ON = want(); paint(); document.dispatchEvent(new CustomEvent("sbx-bcam")); };
+  // A kit card that sits in the stands is only clear of the men while the whole park shows, so the camera waits until it's gone
+  const card = () => { if (!cv) return false; const r = Element.prototype.getBoundingClientRect.call(cv); return [...document.querySelectorAll("[data-sbx-pk]")].some((x) => { const q = x.getBoundingClientRect(); return q.width && q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top; }); };
   function paint() {
-    hook(); go = run() && !(cv && cv.sbxNoCam);
+    ON = want(); hook(); go = run() && !(cv && cv.sbxNoCam) && !card();
     const ctl = document.getElementById("stage-ctl"); let g = document.getElementById("sbx-bcam-grp");
     if (!ctl || !shown() || !cv || cv.sbxNoCam) { if (g) g.remove(); return; }
     if (!g) {
@@ -37262,7 +37338,7 @@ html.sbx-y05h.sbx-g5 main { --ink-3: var(--ink-2, #475569); --muted: var(--ink-2
     }
     if (g.parentNode !== ctl) ctl.append(g);
     const b = g.firstChild, v = String(ON);
-    if (b.getAttribute("aria-pressed") !== v) { b.setAttribute("aria-pressed", v); b.title = ON ? "🎥 Following the ball. Press for the whole park." : "🎥 Follow the ball: the picture leans in for the pitch and follows the ball through the play. The score moves above the park. Faster than 2× shows the whole park."; }
+    if (b.getAttribute("aria-pressed") !== v) { b.setAttribute("aria-pressed", v); b.title = ON ? "🎥 Following the ball on big plays. Press for the whole park all the time." : "🎥 Follow the ball: on big plays (deep balls, runs about to score, tight spots) the picture leans in and stays with the ball. The score moves above the park. Faster than 2× shows the whole park."; }
   }
   const tick = () => { try { paint(); } catch (_) {} };
   if (document.readyState !== "loading") tick(); else document.addEventListener("DOMContentLoaded", tick);

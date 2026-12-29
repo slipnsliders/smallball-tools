@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.450.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.450.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.450.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.450.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.451.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.451.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.451.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.451.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.69 |
@@ -26,6 +26,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎨 **On the drawing board** (website): Team Small vs. Team Ball and other Sim Cup ideas being tested, with a link to send yours.
 - 🎬 Website front page: each visit opens on the next picture (ballpark, film, Soccer), and they keep turning while your mouse rests on them.
 - 👋 **Welcome Wagon** (website): [smallball.club/welcome](https://smallball.club/welcome/) lists SmallBall's newest owners. Pick one, copy a starter note, and say hello with a SmallBall Note Card or a game. Its trainer link now carries the club and your words, ready for a kit that can fill the note in. Every card now says when they joined and shows the owner's own little man in their club's colors. New owners who are playing come first, a Recently welcomed list says who said hello, and returning owners have a Welcome back group. The wagon itself rolls across the top of the page.
+
+## December 28, 2026 (Club Kit 1.451.0: Follow the ball, big moments)
+- 🎥 **Follow the ball is on, for the big moments** (Club Kit 1.451.0): you see the whole park, and the camera leans in and stays with the ball when it counts: a ball hit deep, a ball in play with a man on second or third, a full count with two outs, and a close game late. Easy innings stay wide, fouls get a short look, and the outfield shows from further back. Press **🎥 Follow the ball** under a game to turn it off or on. If you had already turned it off, it still is. It turns itself off on a device that can't keep up.
 
 ## December 28, 2026 (Club Kit 1.450.0: say hey to a new owner)
 - 👋 **The Welcome Wagon is in the kit** (Club Kit 1.450.0): new owners take turns in a box on Home Plate and My SmallBall. Press **Say hey** and SmallBall's own note card opens, addressed to them with a hello already started. Make it sound like you, then press Send yourself. It takes one note card. A box of 10 is in SmallBall's shop, and every Ticket Pack has one.
