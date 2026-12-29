@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.456.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.456.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.456.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.456.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.456.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.456.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.456.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.456.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.69 |
@@ -27,6 +27,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎨 **On the drawing board** (website): Team Small vs. Team Ball and other Sim Cup ideas being tested, with a link to send yours.
 - 🎬 Website front page: each visit opens on the next picture (ballpark, film, Soccer), and they keep turning while your mouse rests on them.
 - 👋 **Welcome Wagon** (website): [smallball.club/welcome](https://smallball.club/welcome/) lists SmallBall's newest owners. Pick one, copy a starter note, and say hello with a SmallBall Note Card or a game. Its trainer link now carries the club and your words, ready for a kit that can fill the note in. Every card now says when they joined and shows the owner's own little man in their club's colors. New owners who are playing come first, a Recently welcomed list says who said hello, and returning owners have a Welcome back group. The wagon itself rolls across the top of the page.
+
+## December 29, 2026 (Club Kit 1.456.1: Deluxe Trainer display fixes)
+- 🩹 **The Deluxe Trainer field comes back by itself** (Club Kit 1.456.1): when the browser's graphics restarted in the middle of a session, the men, the field and the names vanished and only shadows and numbers were left. The kit now notices and draws them again in a second or two. Your training was never affected.
+- 🏷 **The club name bar stays put:** it could jump between the top of the Deluxe Trainer and under the field, and move the whole screen each time. Now it picks one spot and stays there. Computers.
 
 ## December 28, 2026 (Club Kit 1.456.0: the pitch tracker)
 - 🎯 **Pitch tracker** (Club Kit 1.456.0): watch a game and open the new **Pitches** tab in Game Center, beside This game. Every pitch lands on the strike zone, seen from behind the plate, with the real batter standing in. **Whole game** shows everything one pitcher threw. On smaller screens and iPads the box is right under the game. Computers and iPads.
