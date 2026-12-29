@@ -87,6 +87,10 @@
 .ds .q{margin:14px 0 0;font:700 clamp(21px,2.2vw,29px)/1.2 "Barlow Condensed",Barlow,sans-serif;text-shadow:0 2px 8px #000}
 .ds-go{margin-top:20px;display:inline-flex;align-items:center;gap:12px;padding:17px 30px;border-radius:10px;background:#c8102e;color:#fff;font:700 20px/1 Barlow,sans-serif;text-decoration:none;box-shadow:0 6px 24px rgba(0,0,0,.6)}.ds-go:hover{background:#e01636}
 .ds .s{margin:12px 0 0;font:600 15px/1.3 Barlow,sans-serif;text-shadow:0 1px 6px #000}
+/* 👆 Swiping between the pictures (Benton, Dec 29). .sw = one is being moved by a finger, the mouse or an arrow */
+.nb{touch-action:pan-y pinch-zoom}.nb.sw{user-select:none;-webkit-user-select:none}.nb.sw .ds{transition:none!important;will-change:transform}.nb.sw .ds.gl{transition:transform .3s cubic-bezier(.2,.7,.2,1)!important}
+.nb-a{display:none;position:absolute;z-index:3;top:50%;width:52px;height:52px;margin-top:-26px;padding:0;place-items:center;border:2px solid #f4ebd9;border-radius:50%;background:rgba(9,18,36,.8);color:#f4ebd9;cursor:pointer}.nb-a:hover{background:#f2b705;border-color:#f2b705;color:#0e1b33}.nb-a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.nb-a.l{left:18px}.nb-a.r{right:56px}@media(min-width:1000px) and (hover:hover){.nb-a{display:grid}}
 .nb-c{position:absolute;z-index:3;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:4px}
 .nb-c button{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;background:none;color:#f4ebd9;font:800 13px/1 Barlow,sans-serif;cursor:pointer}
 .nb-c i{width:13px;height:13px;border:2px solid #f4ebd9;border-radius:50%;background:rgba(9,18,36,.6);box-shadow:0 1px 4px rgba(0,0,0,.6)}.nb-c [aria-current=true] i{background:#f2b705;border-color:#f2b705}
@@ -149,6 +153,7 @@
 <div><p class="k">A brand new <b>SmallBall game</b></p><p class="t" role="heading" aria-level="2">SmallBall Soccer</p><p class="q" id="sc-q">The first season starts January 1</p>
 <a class="ds-go" id="sc-go" href="soccer/">See the soccer tracker</a><p class="s">What we know, plus the old game's champions.</p></div>
 </div>
+<button type="button" class="nb-a l" id="nb-l" aria-label="Previous picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button><button type="button" class="nb-a r" id="nb-r" aria-label="Next picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>
 <div class="nb-c" id="nb-c" role="group" aria-label="Front page pictures"><button type="button" aria-label="Show the ballpark" aria-current="true"><i></i></button><button type="button" aria-label="Show the Weekend Sim Cup" aria-current="false"><i></i></button><button type="button" aria-label="Show Coaches mode" aria-current="false"><i></i></button><button type="button" aria-label="Show the film Twelve Minutes" aria-current="false"><i></i></button><button type="button" aria-label="Show SmallBall Soccer" aria-current="false"><i></i></button><button type="button" id="nb-p" aria-label="Stop taking turns"><span>❚❚</span></button></div>
 <script>/* 🔄 Each visit opens on the picture after the last one you saw. Done here, before the page is drawn, so the ballpark doesn't flash first. Until the first Sim Cup's sign-ups close (Jan 1, 6 PM ET) the Sim Cup jumps the line once per browser (sb-front-cup). */ (function () { var nb = document.getElementById('nb'), s = [document.getElementById('nb-1')].concat([].slice.call(nb.querySelectorAll('.ds'))), n = 0; try { var was = localStorage.getItem('sb-front'); if (was !== null) n = (Number(was) + 1) % s.length || 0; if (Date.now() < Date.UTC(2027, 0, 1, 23) && !localStorage.getItem('sb-front-cup')) { n = s.indexOf(document.getElementById('cp')); localStorage.setItem('sb-front-cup', '1'); } } catch (e) { } nb.setAttribute('data-first', n); if (n) s[n].classList.add('on', 'up'); })();</script>
 </section>
@@ -289,26 +294,56 @@ SmallBall.Club is fan-made by Slip (slipnsliders) with Lithodora and the SmallBa
   doors();
   /* 🎬 The front page pictures take turns, and each visit opens on the next one (sb-front = the last one shown). Waits while the mouse or keyboard
      is on a link or button in it (not just anywhere: it fills the screen, so the mouse is nearly always there) and while it's off the screen.
-     Stops until the next visit on ❚❚, a picked dot or a tap (a scroll doesn't count). No turning, only a new one each visit, if this browser asks for less motion. */
+     Stops until the next visit on ❚❚, a picked dot or a tap, or a swipe (a scroll doesn't count). No turning, only a new one each visit, if this browser asks for less motion. */
   (function () {
     var $ = function (id) { return document.getElementById(id); }, nb = $('nb'), b = document.querySelectorAll('#nb-c button'), stop = $('nb-p');
     // the slides, in the order of the dots: element, seconds, its button
     var S = [{ el: $('nb-1'), sec: 12 }, { el: $('cp'), sec: 9, go: $('cp-go') }, { el: $('cm'), sec: 9, go: $('cm-go') }, { el: $('ds'), sec: 9, go: $('ds-go') }, { el: $('sc'), sec: 9, go: $('sc-go') }];
     var at = 0, run = true, seen = true, left = 0;
-    function next() { for (var i = 1; i < S.length; i++) if (!S[(at + i) % S.length].off) return (at + i) % S.length; return at; }
+    function step(d) { for (var i = 1, n; i < S.length; i++) { n = (at + d * i + S.length * i) % S.length; if (!S[n].off) return n; } return at; }
+    function next() { return step(1); }
     if (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) run = false;
     function load(x) { if (!x.go) return; x.el.classList.add('on'); x.el.querySelectorAll('img[data-src]').forEach(function (im) { im.src = im.getAttribute('data-src'); im.removeAttribute('data-src'); }); }
     function show(n) { load(S[n]); at = n; left = S[n].sec; try { localStorage.setItem('sb-front', String(n)); } catch (e) { } S.forEach(function (x, i) { x.el.inert = i !== n; if (x.go) x.el.classList.toggle('up', i === n); b[i].setAttribute('aria-current', String(i === n)); }); }
     function turn(on) { run = on; stop.firstChild.textContent = on ? '❚❚' : '▶'; stop.setAttribute('aria-label', on ? 'Stop taking turns' : 'Take turns'); }
     S.forEach(function (x, i) {
-      b[i].onclick = function () { turn(false); show(i); };
+      b[i].onclick = function () { done(); turn(false); show(i); };
       if (x.go) x.go.addEventListener('click', function () { turn(false); });
     });
     stop.onclick = function () { turn(!run); };
     nb.addEventListener('pointerup', function (e) { if (e.pointerType === 'touch' && !e.target.closest('#nb-c')) turn(false); });
+    /* 👆 Swipe (finger, mouse drag, two fingers on a trackpad), the side arrows and the ← → keys. The picture follows the finger; the ballpark
+       lies still and the others slide over it. Like a picked dot, it stops the turning until the next visit. */
+    var mv = null, dr = null, swiped = 0, still = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+    function lay(x) { var w = nb.offsetWidth; [at, mv.to].forEach(function (i) { var e = S[i].el; if (!S[i].go) return; e.style.transform = 'translateX(' + (i === at ? x : x + mv.d * w) + 'px)'; e.style.opacity = 1; e.style.visibility = 'visible'; }); }
+    function wipe() { S.forEach(function (x) { if (x.go) { x.el.style.transform = x.el.style.opacity = x.el.style.visibility = ''; x.el.classList.remove('gl'); } }); }
+    function grab(d) { if (mv && mv.d === d) return; wipe(); nb.classList.add('sw'); mv = { d: d, to: step(d) }; load(S[mv.to]); }
+    function done() { if (!mv) return; var m = mv; mv = null; clearTimeout(m.t); if (m.ok) show(m.to); wipe(); void nb.offsetWidth; nb.classList.remove('sw'); }
+    function glide(ok) { if (still) { mv.ok = ok; return done(); } mv.ok = ok; void nb.offsetWidth; [at, mv.to].forEach(function (i) { if (S[i].go) S[i].el.classList.add('gl'); }); lay(ok ? -mv.d * nb.offsetWidth : 0); mv.t = setTimeout(done, 320); }
+    function go(d) { done(); turn(false); if (step(d) === at) return; grab(d); if (!still) lay(0); glide(true); }
+    $('nb-l').onclick = function () { go(-1); }; $('nb-r').onclick = function () { go(1); };
+    nb.addEventListener('pointerdown', function (e) { dr = null; if (!e.isPrimary || e.button || e.target.closest('#nb-c,.nb-a')) return; done(); dr = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp }; });
+    nb.addEventListener('pointermove', function (e) {
+      if (!dr || e.pointerId !== dr.id) return; var x = e.clientX - dr.x, y = e.clientY - dr.y;
+      if (!dr.on) { if (Math.abs(x) < 10 && Math.abs(y) < 10) return; if (Math.abs(x) < Math.abs(y) * 1.2 || step(1) === at) { dr = null; return; } dr.on = true; try { nb.setPointerCapture(dr.id); } catch (_) { } var sel = window.getSelection && getSelection(); if (sel) sel.removeAllRanges(); }
+      dr.dx = x; if (x) { grab(x < 0 ? 1 : -1); if (!still) lay(x); }
+    });
+    function drop(e) {
+      if (!dr || e.pointerId !== dr.id) return; var q = dr; dr = null; if (!q.on || !mv) return; swiped = Date.now();
+      var x = Math.abs(q.dx), ok = e.type === 'pointerup' && (x > Math.min(nb.offsetWidth * .18, 90) || (x > 24 && x / Math.max(1, e.timeStamp - q.t) > .4)); if (ok) turn(false); glide(ok);
+    }
+    nb.addEventListener('pointerup', drop); nb.addEventListener('pointercancel', drop);
+    nb.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    nb.addEventListener('click', function (e) { if (Date.now() - swiped < 350 && !e.target.closest('#nb-c,.nb-a')) { e.preventDefault(); e.stopPropagation(); } }, true);   // letting go on a link after a swipe doesn't open it
+    var wx = 0, wt = 0, lock = false;   // one trackpad swipe = one picture, however long it coasts
+    nb.addEventListener('wheel', function (e) {
+      if (e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault(); clearTimeout(wt); wt = setTimeout(function () { wx = 0; lock = false; }, 160);
+      if (lock) return; wx += e.deltaX; if (Math.abs(wx) > 50) { lock = true; go(wx > 0 ? 1 : -1); }
+    }, { passive: false });
+    document.addEventListener('keydown', function (e) { var d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0; if (!d || !seen || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || (e.target !== document.body && !nb.contains(e.target))) return; e.preventDefault(); go(d); });
     if (window.IntersectionObserver) new IntersectionObserver(function (x) { seen = x[x.length - 1].isIntersecting; }, { threshold: .35 }).observe(nb);
     show(Number(nb.getAttribute('data-first')) || 0); turn(run);
-    window.addEventListener('pageshow', function (e) { if (e.persisted) show(next()); });   // came back with the Back button
+    window.addEventListener('pageshow', function (e) { if (e.persisted) { done(); show(next()); } });   // came back with the Back button
     // 🏆 The Sim Cup's dates, from the bot (it moves to the next weekend by itself on Monday). A weekend that's called off sits out.
     var cup = null, few = function (v, w) { return v + ' ' + w + (v === 1 ? '' : 's'); };
     function cupLine() {
@@ -318,13 +353,13 @@ SmallBall.Club is fan-made by Slip (slipnsliders) with Lithodora and the SmallBa
     }
     fetch('https://smallball-bot.bamafan425.workers.dev/simcup', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (o) {
       if (!o || !o.ok) return; cup = o; var k = (o.in || []).length; if (k) { $('cp-n').innerHTML = '<b>' + k + '</b> ' + (k === 1 ? 'club' : 'clubs') + (o.next ? ' in this weekend' : ' signed up so far'); $('cp-n').hidden = false; } cupLine(); setInterval(cupLine, 60000);
-      if (o.off) { S[1].off = true; b[1].hidden = true; b[1].style.display = 'none'; if (at === 1) show(next()); }
+      if (o.off) { S[1].off = true; b[1].hidden = true; b[1].style.display = 'none'; if (at === 1) { done(); show(next()); } }
     }).catch(function () { });
     // ⚽ SmallBall Soccer opens at the first moment of 2027, Pacific (same START as soccer/index.html)
     function count() { var h = Math.ceil((Date.UTC(2027, 0, 1, 8) - Date.now()) / 36e5), d = Math.floor(h / 24), n = function (v, w) { return v + ' ' + w + (v === 1 ? '' : 's'); }; $('sc-q').textContent = h <= 0 ? 'The first season is here' : 'The first season starts in ' + (d ? n(d, 'day') + (h % 24 ? ', ' + n(h % 24, 'hour') : '') : n(h, 'hour')); }
     count(); setInterval(count, 60000);
     setInterval(function () {
-      if (!run || !seen || document.hidden || nb.querySelector('a:hover,button:not(#nb-p):hover') || (nb.contains(document.activeElement) && document.activeElement.matches(':focus-visible'))) return;
+      if (!run || !seen || mv || document.hidden || nb.querySelector('a:hover,button:not(#nb-p):hover') || (nb.contains(document.activeElement) && document.activeElement.matches(':focus-visible'))) return;
       left--; if (left === 6) load(S[next()]); if (left <= 0) show(next());
     }, 1000);
   })();
