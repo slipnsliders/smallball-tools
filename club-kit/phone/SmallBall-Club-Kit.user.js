@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.455.1
+// @version      1.455.2
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -746,7 +746,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.455.1";   // filled in by the build
+  const KIT_VERSION = "1.455.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4961,6 +4961,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.455.2", d: "Dec 28", k: "fix", items: ["📱 <b>iPhones no longer crash on SmallBall pages.</b> Safari could stop with \"A problem repeatedly occurred\" on the Games page or Home Plate. SmallBall's little live game player used up the phone's memory whenever a kit layout hid it. Now it stays off until it shows."] },
     { v: "1.455.1", d: "Dec 28", k: "fix", items: ["⚾⚽ <b>Phones show both balls now.</b> The baseball and soccer button by the logo is the same two-ball toggle on both games, and ☰ MENU is back on the top line beside it."] },
     { v: "1.455.0", d: "Dec 28", k: "small", items: ["🧢 <b>Lineup Builder: better starting points.</b> ⚡ Optimize used to put one of your best gloves at first base and leave shortstop short. The built-in mix now counts fielding most at shortstop and center field and least at first. If you never moved the 🎚 Position weights, press ⚡ Optimize to see it. Nothing changes until you save.", "⭐ <b>You're the manager.</b> The ready-made presets are plain starters that don't know your men. Try one, press <b>Make it my own</b>, then move the sliders to how you want to play."] },
     { v: "1.454.1", d: "Dec 28", k: "fix", items: ["🧩 <b>The lineup buttons after training take you to your lineup again.</b> Finish training, then Next: my lineup, opened your club page on the 2005 page and left the lineup hidden. Now Put back, Optimize and Edit it myself all land on the 🧩 Lineup Builder."] },
@@ -29681,6 +29682,17 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   }
   // 📱 App layout v2 (phones): a team bar at the bottom (your club, then ▶ Play · 🏋️ Train · 📋 Plan · 🧢 Lineup · 📜 Log),
   // the SmallBall menu behind one ☰ button, and the team page shown one section at a time.
+  // 📱 SmallBall's little "On the air" player (Home and Games page: #tv, a frame of /training?embed=live) must never run while it is hidden. It sizes
+  // its picture as (width shown || picture width) × 2 on every sharp screen, so with no width shown the picture doubles again and again until the
+  // phone runs out of memory ("A problem repeatedly occurred": Dec 5, and Dec 28 on the New Games page; the 2005 Home Plate hid it too). So when one
+  // of our layouts hides it, the frame comes off the page, and it goes back when its spot shows again (📺 Live, ☰ All, Today's layout).
+  function tvRest() {
+    const box = document.getElementById("tv"); if (!box) return;
+    const f = box.querySelector('iframe[src^="/training?embed=live"]'), seen = box.offsetWidth > 0 && box.offsetHeight > 0;
+    if (f && !seen) { box._sbxTv = f; f.remove(); }
+    else if (!f && seen && box._sbxTv) { box.prepend(box._sbxTv); box._sbxTv = null; }
+  }
+  setInterval(() => { try { tvRest(); } catch (_) {} }, 500);
   // 📑 Games page tabs on phone and iPad: SmallBall's Play / Good match / ProLeague / Exhibition buttons stay on top,
   // and the long page under them becomes one tab at a time. BigLeague shows the opponent list with only its Play
   // buttons, Exhibition the same list with only its Exhibition buttons. Starts on BigLeague; a tab you pick holds
@@ -29701,8 +29713,8 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       if (c === acts || c.id === "sbx-gsec" || c.id === "sbx-gdue" || c.id === "g-msg" || /^(SCRIPT|STYLE)$/.test(c.tagName)) return;
       tag(c, c.matches(".gp-rule") ? "big" : c.matches(".gp-find") ? "big ex" : c.matches(".gp-fix, #sbx-plscout, #sbx-plgo, #sbx-g5p") ? "pro" : c.id === "sbx-gcards" ? "tour" : c.id === "sbx-glg" ? "lg" : "big");
     });
-    // SmallBall's right column (On the air) holds a live game player in a frame. It is never hidden: hiding that
-    // player on an iPhone crashed Safari (Dec 5). On a phone it simply stays below the tabbed part, as before.
+    // SmallBall's right column (On the air) holds a live game player in a frame. It is never hidden here
+    // (see tvRest for why a hidden one crashed iPhones). On a phone it simply stays below the tabbed part, as before.
     const side = main.querySelector(".gp-side"); if (side && side.dataset.sbxgs) delete side.dataset.sbxgs;
     const have = new Set([...main.querySelectorAll("[data-sbxgs]")].flatMap((e) => e.dataset.sbxgs.split(" ")));
     let bar = document.getElementById("sbx-gsec");
@@ -32083,6 +32095,7 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
       if (on("clans")) { safe(mountClanLink); safe(() => { mountClanTag().catch(() => {}); }); safe(() => { clanNudge().catch(() => {}); }); }
       if (on("tplan")) safe(mountAsst);
       if (on("scout")) safe(mountScout);
+      safe(tvRest);   // last, once every layout above has settled
     } finally { busy = false; try { OBS.takeRecords(); } catch (_) {} }   // drop the changes the kit just made itself
   };
   // ⚡ Snappy (Dec 16): the kit used to redo its whole page upkeep (60+ checks) after every batch of page changes. Now
