@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" class="one-own-h1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
-<title>Weekend Sim Cup · sign up · SmallBall.Club</title>
+<title>Weekend Sim Cup · SmallBall.Club</title>
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#0b1428">
 <meta name="description" content="Every weekend on SBSN: four brackets, any club welcome, and every game plays itself. Sign your clubs up and play for a Stadium ticket.">
@@ -11,6 +11,8 @@
 <!-- 🎲 Sim Cup sign-up (Benton, Dec 27, 2026). Called Sunday Simmer for a few hours, then he picked Sim Cup: the address and the
      code say "simcup", so a new name only means changing the words on this page and admin/. Sign-ups live in the bot (/simcup);
      the date, lock time and field size are set on admin/, never here. Sign-in = the SB Alerts one (localStorage sbx-alerts-me).
+     Dec 29: "Sim Cup gets its own mini-site dashboard like small ball": this file is five views, picked by the #address (home, #sign,
+     #ball, #field, #rules; #mo is inside #ball), with the shared menu in nav.js. The calls on #ball come from calls.js, like the Manager's.
      Test: node tools/simcup-signup-test.mjs -->
 <style>
 :root{--bg:#0b1428;--panel:#0e1b33;--edge:#2a3c66;--ink:#f4ebd9;--muted:#aab5cd;--gold:#f2b705;--red:#c8102e;--ok:#22c55e;--cond:"Barlow Condensed","Arial Narrow",sans-serif;--slab:"Alfa Slab One",Rockwell,Georgia,serif}
@@ -105,19 +107,46 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 .nights,.duo,.links,.low{grid-template-columns:1fr}.nt{min-height:168px}.n3{background-size:cover}}
 @media(max-width:560px){.wall{grid-template-columns:repeat(3,1fr)}.wall .far{display:none}.tk{gap:10px;padding:14px 22px}.tk.top{padding:16px 24px}.tk.top b{font-size:28px}}
 .dt[hidden]{display:none}.tk.dt{background:radial-gradient(circle at 0 50%,transparent 11px,#cfe3ff 12px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 11px,#cfe3ff 12px) right/51% 100% no-repeat}
+/* ---- the mini-site: one view at a time, and the dashboard */
+.wrap{max-width:1360px}.view:not(#home){max-width:1120px;margin:0 auto}.lead{margin:30px 0 0}.lead h1{margin:0;font-size:clamp(32px,5vw,52px);line-height:1.05;color:#fff}.lead p{margin:10px 0 0;font-size:19px;max-width:44em}#field section{margin-top:30px}
+.dash{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;margin:18px 0 0}.dash .set{border-radius:14px;border:1px solid var(--edge)}.dash .stage::before{-webkit-mask:none!important;mask:none!important}
+.me{margin:0;display:flex;flex-direction:column}.me p{margin:0 0 10px}.me .dt8{margin:0 0 14px;padding:0 0 12px;border-bottom:1px solid var(--edge);font-weight:700;color:var(--gold);line-height:1.35}#home .ideas{grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}#rules .low section{margin-top:26px}.me-go{margin-top:auto;padding-top:14px;display:grid;gap:10px}.me-go .big{text-align:center;font-size:18px;padding:12px 18px}.ticks{margin:0;padding:0;list-style:none}.ticks li{padding:8px 0 8px 28px;border-top:1px solid #1d2d52;position:relative}.ticks li::before{content:"✓";position:absolute;left:2px;color:var(--ok);font-weight:700}
+.me .c{display:block;border-top:1px solid #1d2d52;padding:9px 0;color:var(--ink);text-decoration:none;line-height:1.3}.me .c b{display:block;color:#fff}.me .c:hover b{text-decoration:underline}.me .c small{color:var(--ok);font-size:15px}
+.ballad{margin:18px 0 0;border:2px solid var(--gold);border-radius:14px;overflow:hidden;background:linear-gradient(90deg,rgba(11,20,40,.96) 38%,rgba(11,20,40,.35) 68%,rgba(11,20,40,0)),url(manager/img/ballpark.webp) 100% 62%/auto 210% no-repeat #0b1428}.ballad>div{padding:26px 28px;max-width:620px}.ballad small{font:800 20px/1 var(--cond);color:var(--gold);text-transform:uppercase;letter-spacing:.03em}.ballad h2{margin:6px 0 8px;font-size:clamp(28px,3.6vw,42px)}.ballad p{margin:0;font-size:18px}.tweak .big{text-align:center}.two{display:flex;flex-wrap:wrap;gap:10px}.ballad .two{margin-top:16px}.two .big{font-size:18px;padding:12px 22px}
+#home .links{grid-template-columns:repeat(4,1fr);margin-top:26px}#home .star{margin-top:26px}
+.when{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:14px}.when li{border-top:4px solid var(--edge);padding:10px 0 0}.when li+li{border-color:var(--gold)}.when b{display:block;font:800 24px/1.1 var(--cond);color:var(--gold);text-transform:uppercase}
+.news{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 28px;margin:0 0 14px}.news b{display:block;font-size:19px;color:var(--gold)}
+.calls{display:grid;grid-template-columns:1fr 1fr;gap:14px}.call{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:16px 18px}.call h3{margin:0 0 8px;font-size:20px;color:#fff}.call div{display:flex;flex-wrap:wrap;gap:6px}.call button{margin:0;min-height:44px;padding:8px 14px;border-radius:10px;background:#15264a;color:var(--ink);border:2px solid var(--edge);font-weight:600}.call .std{background:var(--gold);color:#1b1400;border-color:var(--gold);font-weight:700}.call button[aria-pressed=true]{border-color:#fff}.call p{margin:10px 0 0;min-height:3em}
+.tweak{display:grid;grid-template-columns:1fr 1.1fr;gap:30px;align-items:center}.shot img{display:block;width:100%;height:auto;border:3px solid #8a8fb5;border-radius:10px}
+.next1{display:block;padding:18px 20px;border:2px solid var(--gold);border-radius:14px;color:var(--ink);text-decoration:none;background:#15264a}.next1 b{display:block;font:400 24px/1.15 var(--slab);color:var(--gold);margin:0 0 4px}.next1:hover b{text-decoration:underline}
+.mine .gp{display:inline-block;margin:4px 14px 0 0;padding:4px 0;font-size:15px;color:#9ec5ff}
+@media(max-width:1180px){.dash{grid-template-columns:minmax(0,1fr)}#home .links{grid-template-columns:1fr 1fr}}
+@media(max-width:800px){.dash .set{margin:0 -16px;border:0;border-radius:0}.dash{margin-top:0}.when,.news,.calls,.tweak{grid-template-columns:minmax(0,1fr)}.ballad{background:linear-gradient(rgba(11,20,40,.1),rgba(11,20,40,.55) 90px,#0b1428 200px),url(manager/img/ballpark.webp) 50% 0/auto 220px no-repeat #0b1428}.ballad>div{padding:130px 18px 20px}.call p{min-height:0}}
+@media(max-width:560px){#home .links{grid-template-columns:1fr}.two .big{flex:1 1 100%;text-align:center}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.wall li{animation:none}}
 </style><script src="../assets/sitebar.js?v=20261228o" defer></script><link rel="stylesheet" href="../assets/one-style.css?v=1">
 </head><body>
+<script src="nav.js?v=1"></script>
+<main class="wrap">
+<div class="view" id="home">
+<div class="dash">
 <header class="set"><div class="stage">
 <div class="tv"><video id="clip" src="img/clip.mp4" poster="img/poster.webp" muted loop playsinline autoplay aria-label="Plays from a practice game: a home run into the sea and a dugout celebrating"></video><span class="tag">Simulated</span><button type="button" class="pp" id="b-pp" aria-label="Pause the video">❚❚</button></div>
 <img class="cup" src="img/cup.webp" width="223" height="335" alt="The Sim Cup trophy">
 <div class="desk">
 <div class="cd" id="cd" hidden><small id="cd-t"></small><div role="timer" id="cd-n"></div></div>
 <div class="sign"><h1><small>Weekend</small> Sim Cup</h1><p class="kick">SmallBall's<sup>*</sup> Biggest Tournament</p></div>
-<div class="cta"><a class="big one-main" id="go" href="#sign">Sign up your clubs</a><p id="f-when">Date coming soon</p></div>
+<div class="cta"><a class="big one-main" id="go" href="#sign">Sign up your clubs</a></div>
 </div></div></header>
-<main class="wrap">
+<section class="card me" id="me"><p class="dt8" id="f-when">Date coming soon</p><h2 id="me-h">Your clubs</h2><div id="me-b"><p>Any club can play, and it's free. Sign up by Friday, 6 PM ET, then sit back and watch.</p><ul class="ticks"><li>As many clubs as you like</li><li>No account needed, just an email</li><li>Real SmallBall tickets to win</li></ul></div><div class="me-go" id="me-go"><a class="big one-alt" href="#sign">Already in? Sign in</a></div></section>
+</div>
 <a class="tally" id="tally" href="#field" hidden><b id="ty-n"></b><span id="ty-t"></span><small id="ty-b"></small></a>
+<section class="ballad"><div><small id="bl-t">Starts January 8</small><h2>Standard Sim Cup Ball</h2><p>Steals, bunts, pinch hitters and bullpens are coming to the Sim Cup. Every club gets a good standard plan, and you can run yours your way in the new Sim Cup Manager.</p><p class="two"><a class="big one-main" href="manager/">Open the Manager</a><a class="big one-alt" href="#ball">See how it works</a></p></div></section>
+<div class="nights">
+<div class="nt n1"><small id="n1">Friday</small><b>Opening rounds</b><p>Everybody plays. Every game airs as its biggest play and the result.</p></div>
+<div class="nt n2"><small id="n2">Saturday</small><b>Down to eight</b><p>Lose twice and you're out. Only eight clubs a bracket get to Sunday.</p></div>
+<div class="nt n3"><img src="img/cup.webp" width="223" height="335" alt=""><small id="n3">Sunday</small><b>Finals night</b><p>Every bracket's grand final, all shown in full.</p></div>
+</div>
 <section class="quick"><h2>How it works</h2><p>A free weekend tournament that plays itself. You enter your clubs, a computer plays the games, and we show it all on SBSN.</p>
 <ol class="steps">
 <li><b>Sign up</b>Enter as many clubs as you like by Friday, 6 PM ET. Each bracket takes 32+ clubs.</li>
@@ -125,14 +154,28 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 <li><b>Watch</b>Friday, Saturday and Sunday at 8 PM ET. Lose twice and you're out.</li>
 <li><b>Win real tickets</b>The top 4 in every regular bracket get a prize. Win Elite and it's a Stadium ticket.</li>
 </ol><div class="plan"><h3>Your best move: one last Good Match</h3><p>Your latest Good Match game locks in your lineup and your players' skills for the whole weekend. So train up first, set your best lineup, then play one more Good Match game on Friday, a few hours before the 6 PM ET deadline. Tired players are fine: every club starts the Sim Cup fully rested.</p></div></section>
+<section class="links">
+<a href="#rules"><b>🎟 Prizes and rules</b><span id="tix2">16</span> real tickets every weekend, and how the brackets work.</a>
+<a href="#mo"><b>⚾ Mo Mode</b>12 innings, a new pitcher every inning. <span id="mo-t2">From January 8.</span></a>
+<a href="results/"><b>📖 Record book</b>Standings, box scores and every game.</a>
+<a href="../hill/bets/#simcup"><b>🎰 Bet Club Bucks</b>Pick a champion or a club to make the top four.</a>
+</section>
 <div class="star"><b aria-hidden="true">*</b><div><h2>OK, let's just admit it.</h2><p>This isn't official SmallBall. A computer plays the games, we put them on a show, and nothing that happens here counts in SmallBall. Some folks will find this sacrilegious, and they may have a point.</p><p>The prize tickets are real, though. Winners can use them on their real SmallBall teams.</p></div></div>
-<div class="nights">
-<div class="nt n1"><small id="n1">Friday</small><b>Opening rounds</b><p>Everybody plays. Every game airs as its biggest play and the result.</p></div>
-<div class="nt n2"><small id="n2">Saturday</small><b>Down to eight</b><p>Lose twice and you're out. Only eight clubs a bracket get to Sunday.</p></div>
-<div class="nt n3"><img src="img/cup.webp" width="223" height="335" alt=""><small id="n3">Sunday</small><b>Finals night</b><p>Every bracket's grand final, all shown in full.</p></div>
+<section class="card draw"><h2>On the drawing board</h2>
+<p>Ideas for a future Sim Cup. None of these are promised.</p>
+<div class="ideas">
+<div class="idea"><b>Team Small vs. Team Ball</b>An all-star game: two teams built from players on different clubs, all on one field.</div>
+<div class="idea"><b>A coaching staff</b>Five coaches you train with baseball quizzes. <a href="coaches/">Try the first quiz</a>.</div>
+<div class="idea"><b>Owners' draft</b>Two owners pick teams live on SBSN, then we play the game.</div>
+<div class="idea"><b>Stars vs. the champ</b>The Elite winner takes on the all-stars.</div>
+<div class="idea"><b>Umpires</b>Each one calls his own strike zone, and you know who's behind the plate that night.</div>
 </div>
+<p style="margin:16px 0 0"><b>What would you add?</b> <a href="../feedback/?ty=idea&amp;from=https%3A%2F%2Fsmallball.club%2Fsimcup%2F">Send us your Sim Cup idea</a>. The wilder, the better.</p></section>
+</div>
+<div class="view" id="sign" hidden>
+<div class="lead"><h1>My clubs</h1><p>Put your clubs in, take them out, and pick who plays Elite or Mo Mode.</p></div>
 <div class="duo">
-<div class="card sign-up" id="sign">
+<div class="card sign-up" id="signbox">
   <div id="v-form">
     <h2 id="f-h">Sign up your clubs</h2>
     <div id="find"><label for="club" id="club-l">Your club's name</label><div class="fb"><input id="club" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hits" placeholder="Start typing, like Terrapin"><div id="hits" role="listbox" hidden></div></div><div id="picked"></div></div>
@@ -159,7 +202,51 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
   <p class="err" id="err" role="alert"></p>
   <p class="muted" id="who" style="margin:12px 0 0" hidden></p>
 </div>
-<div><h2>What you play for</h2>
+<div><a class="next1" id="next1" href="manager/"><b>Set your game plan</b>Choose how your clubs steal, bunt, pinch hit and use the bullpen. Plans count from January 8.</a>
+<div class="plan"><h3>Your best move: one last Good Match</h3><p>Your latest Good Match game locks in your lineup and your players' skills for the whole weekend. Train up first, set your best lineup, then play one more Good Match game on Friday, a few hours before 6 PM ET.</p></div>
+<p style="margin:18px 0 0"><a href="#field">See who's in</a> · <a href="#rules">Prizes and rules</a></p></div>
+</div></div>
+<div class="view" id="ball" hidden>
+<div class="lead"><h1>Standard Sim Cup Ball</h1><p>SmallBall's game engine doesn't steal, bunt or pinch hit. The Sim Cup is adding all of that, so your club can play the whole game of baseball, and you decide how.</p></div>
+<ol class="when"><li><b>January 1 to 3</b>The first Sim Cup plays regular SmallBall, just like your own games.</li><li><b id="b-from">From January 8</b>Under 5★, 5 to 7.9★, 8 to 10★ and Elite all play Standard Sim Cup Ball. Mo Mode keeps its own rules.</li></ol>
+<section><h2>What's new on the field</h2>
+<div class="news">
+<div><b>Steals</b>About 9 tries a game, both clubs together, and about two out of three make it. It's a race: the runner against the pitcher's throw home and the catcher's arm.</div>
+<div><b>Bunts</b>Two or three a game. Weaker bats move a runner over, and fast men sometimes beat one out.</div>
+<div><b>Bench men</b>Up to four pinch hitters and four pinch runners a game, for each club.</div>
+<div><b>Pitch types</b>Fastballs, changeups and curves. Better hitters read them sooner.</div>
+<div><b>Smarter fielders</b>The infield comes in to cut off a run, and the outfield drops back to protect a lead.</div>
+<div><b>Matchups and walks</b>Lefty against righty counts for more, and a big bat can get walked on purpose.</div>
+</div><p class="muted">The numbers come from 136 practice games, played with the standard plan.</p></section>
+<section><h2>What your club does if you change nothing</h2>
+<p>Every club starts on the standard plan, so you never have to touch this. The gold button is the standard. Tap any other to see what it does. Nothing is saved here: you set your own clubs in the Manager.</p>
+<div class="calls" id="calls"></div></section>
+<section class="tweak"><div><h2>How to make it yours</h2>
+<ol class="steps">
+<li><b>Open the Sim Cup Manager</b> and sign in with the email you signed your clubs up with.</li>
+<li><b>Pick a plan to start from,</b> then change any of the eight calls. Your men act it out on the field.</li>
+<li><b>Give your men jobs.</b> Tap a man to make him your closer, your first pinch hitter or your pinch runner. You can also give one man his own orders, like "always run" or "never hit for him".</li>
+<li><b>Get your bench ready.</b> A man needs one Good Match game since December 15 to play. The Manager shows who still needs one.</li>
+<li><b>Save it for one club, or use it for all your teams</b> in one press. Plans lock Friday at 6 PM ET, and other owners can't see yours before then.</li>
+</ol><p><a class="big one-main" href="manager/">Open the Sim Cup Manager</a></p></div>
+<a class="shot" href="manager/"><img src="manager/img/preview.webp" width="1200" height="753" alt="The Sim Cup Manager: your men on the field, acting out your plan" loading="lazy"></a></section>
+<section><h2>Four plans to start from</h2><div class="ideas" id="plans"></div></section>
+<section class="card draw" id="mo"><h2>Mo Mode <small id="mo-t">starts January 8</small></h2>
+<p><b>12 innings and a new pitcher every inning.</b> All 12 of your men take the mound once, even the worst one, and every man plays. It's for clubs built around lots of pitching.</p>
+<div class="ideas">
+<div class="idea"><b>7.9★ and under</b>Eight clubs, double elimination, every weekend.</div>
+<div class="idea"><b>Mo Mode Elite</b>Eight clubs at 8★ and up, one club per owner.</div>
+<div class="idea"><b>How to get in</b>Sign up your club on <a href="#sign">My clubs</a>, then press "Play this one in Mo Mode" next to it. It plays there instead of its regular bracket.</div>
+<div class="idea"><b>Get all 12 men ready</b>Each man needs one Good Match game for your club since December 15. We show you who still needs one.</div>
+</div>
+<p style="margin:16px 0 0">Your real pitchers go first, best to worst, then the men from the field, and the catcher last. A bench man covers for anyone who leaves the field to pitch. The champion of each Mo Mode bracket wins a <b>Pitching Quick Train ticket</b>, to make a pitching club pitch even better.</p></section>
+</div>
+<div class="view" id="field" hidden>
+<section><div class="wallh"><h2 id="w-h">Who's in</h2><b id="w-n"></b></div><div id="list"><p class="muted">Loading…</p></div></section>
+</div>
+<div class="view" id="rules" hidden>
+<div class="lead"><h1>Prizes and rules</h1></div>
+<section class="low top"><div><h2>What you play for</h2>
 <div class="tk top"><i>1st</i><span><b>Stadium ticket</b><small>Win the Elite bracket and get a new ballpark</small></span></div>
 <div class="tk dt" hidden><i>1st</i><span><b>Deluxe Trainer ticket</b><small>Win the under 5★ bracket. This weekend only, Jan 1 to 3</small></span></div>
 <div class="tk"><i>1st</i><span><b>Quick Train ticket</b><small id="qt1">Win any other bracket</small></span></div>
@@ -168,53 +255,19 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 <div class="tk"><i>4th</i><span><b>Quick Train ticket</b><small>In every regular bracket</small></span></div>
 <div class="tk"><i>1st</i><span><b>Pitching Quick Train</b><small>Win a <a href="#mo" style="color:inherit">Mo Mode</a> bracket<span id="mo-p">, from January 8</span></small></span></div>
 <p class="muted" style="margin:6px 0 0"><span id="tix">16</span> real SmallBall tickets every weekend, sent to your club after the show. Free to enter, with as many clubs as you like.</p></div>
-</div>
-
-<section class="card draw" id="mo"><h2>Mo Mode <small id="mo-t">starts January 8</small></h2>
-<p><b>12 innings and a new pitcher every inning.</b> All 12 of your men take the mound once, even the worst one, and every man plays. It's for clubs built around lots of pitching.</p>
-<div class="ideas">
-<div class="idea"><b>7.9★ and under</b>Eight clubs, double elimination, every weekend.</div>
-<div class="idea"><b>Mo Mode Elite</b>Eight clubs at 8★ and up, one club per owner.</div>
-<div class="idea"><b>How to get in</b>Sign up your club, then press "Play this one in Mo Mode" next to it. It plays there instead of its regular bracket.</div>
-<div class="idea"><b>Get all 12 men ready</b>Each man needs one Good Match game for your club since December 15. We show you who still needs one.</div>
-</div>
-<p style="margin:16px 0 0">Your real pitchers go first, best to worst, then the men from the field, and the catcher last. A bench man covers for anyone who leaves the field to pitch. The champion of each Mo Mode bracket wins a <b>Pitching Quick Train ticket</b>, to make a pitching club pitch even better.</p></section>
-
-<section class="card draw"><h2>On the drawing board</h2>
-<p>We're testing some wild ideas for a future Sim Cup. Nothing here is promised, and this weekend's brackets are regular SmallBall.</p>
-<div class="idea top"><b>Team Small vs. Team Ball</b>An all-star game: two teams built from players on different clubs, all on one field.</div>
-<div class="ideas">
-<div class="idea"><b>Pick your reliever</b>Choose a fresh arm to pitch the last three innings.</div>
-<div class="idea"><b>The closer plan</b>One reliever if you're ahead, another if you're behind.</div>
-<div class="idea"><b>Off the bench</b>Save a pinch hitter for a big spot, or a pinch runner for the 9th.</div>
-<div class="idea"><b>Owners' draft</b>Two owners pick teams live on SBSN, then we play the game.</div>
-<div class="idea"><b>Stars vs. the champ</b>The Elite winner takes on the all-stars.</div>
-</div>
-<p style="margin:16px 0 0"><b>What would you add?</b> <a href="../feedback/?ty=idea&amp;from=https%3A%2F%2Fsmallball.club%2Fsimcup%2F">Send us your Sim Cup idea</a>. The wilder, the better.</p></section>
-
-<section id="field"><div class="wallh"><h2 id="w-h">Who's in</h2><b id="w-n"></b></div><div id="list"><p class="muted">Loading…</p></div></section>
-
-<section class="links">
-<a href="https://www.twitch.tv/SmallBallSportsNetwork"><b>📺 Watch on SBSN</b>The whole thing airs live on Twitch.</a>
-<a href="../hill/bets/#simcup"><b>🎰 Bet Club Bucks</b>Pick a champion or a club to make the top four.</a>
-<a href="results/"><b>📖 Record book</b>Standings, box scores and every game.</a>
-</section>
-
-<section class="low"><div><h2>The details</h2>
+<div><h2>What's a sim tournament?</h2>
+<p>We copy your club from its latest Good Match game, then run each matchup through SmallBall's own game engine, with <a href="#ball">Standard Sim Cup Ball</a> added from January 8. That gives us a full nine-inning game, pitch by pitch, which SBSN shows on the field like any other game.</p>
+<p>These are <b>simulated games, not real SmallBall games</b>. Your real club isn't touched: no training points spent, no tired players, and no change to its record or standings.</p><section><h2>The details</h2>
 <ol class="steps">
 <li><b>Sign up.</b> Any and all teams welcome. Each bracket takes <span id="s-cap">32</span>+ clubs. If more sign up, owners with several clubs in a bracket send their extra ones to the <b>Play-In</b>: one game on Friday, win and you're in the bracket, lose and you're out. Your first club in each bracket goes straight in. All you need is an email: you don't have to be in the SBTC, use SB Alerts or have the Club Kit. <b>Your club stays in every weekend</b> until you take it out.</li>
 <li><b>Get your lineup ready.</b> When sign-ups close<span id="s-close"></span>, we copy your club's lineup, positions, batting order, skills and mood from its latest Good Match game, and they stay that way all weekend. Energy isn't copied: every club starts fully rested. <b>Trained or changed your lineup since that game?</b> Play another Good Match game and we'll use that one. Finish it a few hours before sign-ups close, so it reaches us in time. Your club needs at least one Good Match game since December 15, or we can't build its team.</li>
 <li><b>Get your bracket.</b> Your star rating when sign-ups close decides it, the same number the Club Kit shows (SmallBall's own 8★ is 8.0 to 8.9): under 5★, 5 to 7.9★, or 8 to 10★. <b>Elite</b> is for clubs at 8★ and up, one per owner. Your highest-rated one goes in by itself, and you can switch to another of your 8★+ clubs any time before sign-ups close. The rest play in 8 to 10★. From January 8 you can also put a club in <a href="#mo">Mo Mode</a> instead. It's double elimination: lose once and you drop to the losers bracket, lose twice and you're out. If you have more than one club in, we keep them apart as long as we can.</li>
 <li><b>Sit back and watch.</b> Nobody has to press Play, and you don't have to be there to win.</li>
-</ol></div>
-<div><h2>What's a sim tournament?</h2>
-<p>We copy your club from its latest Good Match game, then run each matchup through SmallBall's own game engine. That gives us a full nine-inning game, pitch by pitch, which SBSN shows on the field like any other game.</p>
-<p>These are <b>simulated games, not real SmallBall games</b>. Your real club isn't touched: no training points spent, no tired players, and no change to its record or standings.</p></div>
-</section>
-
+</ol></section></div></section>
 <section><h2>Good questions</h2>
 <details><summary>Is it fair?</summary><p>Every matchup is played once, and that result stands. We don't rerun a game because we didn't like how it came out.</p></details>
-<details><summary>How close is it to real SmallBall?</summary><p>Very close, because it's the same engine. We replayed 159 real games to check: ours averaged 14.4 runs a game and the real ones 15.1. As in a real game, the better club usually wins and close matchups can go either way.</p></details>
+<details><summary>How close is it to real SmallBall?</summary><p>Very close, because it's the same engine. We replayed 159 real games to check: ours averaged 14.4 runs a game and the real ones 15.1. As in a real game, the better club usually wins and close matchups can go either way. From January 8 we add steals, bunts and bench men on top: see <a href="#ball">Standard Sim Cup Ball</a>.</p></details>
+<details><summary>Do I have to use the Sim Cup Manager?</summary><p>No. Without a plan of your own, your club plays the standard one, and it's a good one. The <a href="manager/">Manager</a> is there if you want to call more steals, save your pinch hitters or pick your own closer.</p></details>
 <details><summary>Is it really live?</summary><p>The show is live. Each night's games are made from a public random number that doesn't exist until a minute after that night starts, so nobody can know a result early, us included.</p></details>
 <details><summary>What if the losers bracket club wins the grand final?</summary><p>Then both clubs have lost once, so they play one more game for the title.</p></details>
 <details><summary>Can I bet on it?</summary><p>Yes, with Club Bucks (play money, never real money). Bets stay open until the tournament starts<span id="q-bet"></span>, then they close. After Friday's and Saturday's shows you can bet again, at new odds, on the clubs still in, until the next night starts at 8:00 PM ET. Each bracket opens for bets once it has four clubs, and if a club changes bracket or ends up on the waiting list, bets on it are paid back. If a club loses its Play-In game, bets on it lose. Pick who wins it all or who makes the top four on the <a href="../hill/bets/#simcup">Bet Board</a>.</p></details>
@@ -224,12 +277,14 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 <details><summary>Is this the Sunday Sandlot Scramble?</summary><p>No. In the Scramble you team up with another club and play real games. Here each club plays for itself, and the games run without you.</p></details>
 <details><summary>What if my bracket is nearly empty?</summary><p>A bracket needs four clubs. If it has fewer, those clubs move into the next bracket up. If the 8 to 10★ bracket is short, it joins the 5 to 7.9★ one. If Elite is short, its clubs play in 8 to 10★ and that champion wins the Stadium ticket.<span class="dt" hidden> If the under 5★ bracket is short this weekend, its clubs move up and the Deluxe Trainer ticket isn't given out.</span></p></details>
 <details><summary>What's the Play-In?</summary><p>It trims a big bracket down to <span class="cap">32</span>. Only extra clubs play in: your first club to sign up in a bracket goes straight in, and the newest extra clubs play one game each at the start of Friday's show, just enough of them to get there. With 40 clubs, 16 extra clubs play eight games and the other 24 go straight in. Win and you start the bracket with a clean record. Lose and you're out for the weekend. If there are too many extra clubs, the newest ones go on a waiting list. The one exception: if more than <span class="cap">32</span> different owners are in one bracket, the newest owners play in.</p></details>
-<details><summary>How does Elite work?</summary><p>It's for clubs at 8★ and up, and each owner gets one club in it. Your highest-rated 8★+ club goes in by itself. To send a different one, sign in above and press "Send this one to Elite" next to it. A club plays in one bracket only, so your other clubs stay in 8 to 10★.</p></details>
+<details><summary>How does Elite work?</summary><p>It's for clubs at 8★ and up, and each owner gets one club in it. Your highest-rated 8★+ club goes in by itself. To send a different one, sign in on <a href="#sign">My clubs</a> and press "Send this one to Elite" next to it. A club plays in one bracket only, so your other clubs stay in 8 to 10★.</p></details>
 <details><summary>What if Mo Mode is full, or my club isn't ready for it?</summary><p>Then your club plays in its regular bracket that weekend, and it's still down for Mo Mode the next time. Each Mo Mode bracket takes the first eight clubs, and every owner's first club goes ahead of anyone's second. It needs at least four clubs, and all 12 of your men need a Good Match game by Friday's deadline.</p></details>
-<details><summary>Do I have to sign up every week?</summary><p>No. Your club stays in until you take it out here. Sign-ups after Friday's deadline count for the next weekend.</p></details>
-<details><summary>Can I back out?</summary><p>Yes, right here, any time before sign-ups close on Friday. After that you're in for that weekend; if something is wrong, tell Slip in <a href="https://discord.gg/TyuPzcR5mR">Discord</a>.</p></details>
+<details><summary>Do I have to sign up every week?</summary><p>No. Your club stays in until you take it out on <a href="#sign">My clubs</a>. Sign-ups after Friday's deadline count for the next weekend.</p></details>
+<details><summary>Can I back out?</summary><p>Yes, on <a href="#sign">My clubs</a>, any time before sign-ups close on Friday. After that you're in for that weekend; if something is wrong, tell Slip in <a href="https://discord.gg/TyuPzcR5mR">Discord</a>.</p></details>
 </section>
+</div>
 </main>
+<script src="calls.js?v=1"></script>
 <script>
 (function () {
   var BK = [[4, 'Elite'], [3, '8 to 10★'], [2, '5 to 7.9★'], [1, 'Under 5★'], [6, 'Mo Mode Elite'], [5, 'Mo Mode 7.9★ and under']], BOT = 'https://smallball-bot.bamafan425.workers.dev', ME = null, S = null, C = [], pend = '', BUSY = 0, FOLD = {}, PICK = [], ALL = null, HIT = -1, LG = {}, seen = 0;
@@ -334,7 +389,7 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
       } else if (S.open) { var own = {}; L.forEach(function (x) { own[x.o] = 1; }); h.push('<li class="next"><a href="#sign">Your club here</a></li><li class="bar few">' + (mo ? 'Full for now. More clubs play in their regular bracket' : Object.keys(own).length < S.cap ? 'Your first club in this bracket still goes straight in' : 'New clubs start in the Play-In') + '</li>'); }
       if (w.length) h.push('<li class="bar">Waiting list</li>'); w.forEach(function (x) { h.push(li(x, ++k0)); });
       return '<details class="bkt" data-f="b' + b[0] + '"' + ((FOLD['b' + b[0]] == null ? L.length <= 16 : FOLD['b' + b[0]]) ? ' open' : '') + '><summary><div class="wallh"><h3>' + b[1] + (b[0] === 4 || b[0] === 6 ? ' <small>8★ and up, one club per owner</small>' : '') + '</h3><b>' + n + (n > cap ? ' clubs' : ' of ' + cap + (mo ? '' : '+')) + '</b></div><div class="fill" aria-hidden="true"><i style="width:' + Math.min(100, 100 * n / cap) + '%"></i></div></summary><ol class="wall">' + h.join('') + '</ol></details>';
-    }).join('') || '<p class="muted">Nobody signed up.</p>'; seen = S.in.length; clock();
+    }).join('') || '<p class="muted">Nobody signed up.</p>'; seen = S.in.length; clock(); dash(); var bon = S.n >= 2; $('bl-t').textContent = bon ? 'Every weekend' : 'Starts January 8'; $('b-from').textContent = bon ? 'Every weekend now' : 'From January 8'; $('tix2').textContent = $('tix').textContent; $('mo-t2').textContent = !S.mo || moOn(S) ? 'Every weekend.' : 'From ' + moDay() + '.';
     function li(x, k) {
       var me = (S.mine || []).indexOf(x.id) >= 0, id = Number(x.id) || 0, ini = x.n.replace(/[^A-Za-z0-9 ]/g, ' ').trim().split(/\s+/).slice(0, 2).map(function (q) { return q[0] || ''; }).join('').toUpperCase() || '?';
       return '<li' + (me ? ' class="me"' : '') + ' style="animation-delay:' + (k > seen ? Math.min(k, 30) * 40 : 0) + 'ms' + (k > seen ? '' : ';animation-duration:0s') + '"><i class="em" aria-hidden="true" style="font-style:normal;' + (LG[x.id] ? 'background-image:url(' + BOT + '/logos/' + id + '.png?v=' + Number(LG[x.id]) + ')"></i>' : 'background-color:hsl(' + (id * 47) % 360 + ' 45% 38%)">' + esc(ini) + '</i>') + '<span title="#' + esc(x.id) + '">' + esc(x.n) + '</span>' + '<small>' + (x.st == null ? '' : Number(x.st).toFixed(1) + '★') + (me ? ' Yours' : '') + '</small>' + '</li>';
@@ -360,7 +415,7 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
     $('p-t').textContent = (S.next ? 'This weekend is locked. These are' + later + '. ' : '') + (!U.open ? 'Sign-ups are closed.' : !M.length ? 'You\'re signed in. Put in as many as you like.' : 'See you on SBSN, ' + when(U.at) + '. You stay in every weekend until you take a club out.');
     if (MN === undefined) { MN = null; fetch('men.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) { MN = d; if (d && S && ME) mineView(); }).catch(function () { }); }
     var R = C.filter(function (c) { return M.indexOf(c.id) >= 0; }).map(function (c) {
-      return '<div class="mine"><span>' + esc(c.n) + '<small>#' + esc(c.id) + ' · <b class="ok">' + spot(c.id) + '</b></small>' + bench(c.id) + elite(c.id) + moBtn(c.id) + '</span>' + (U.open ? '<button type="button" class="one-alt" data-out="' + esc(c.id) + '" aria-label="Take out ' + esc(c.n) + '">Take out</button>' : '') + '</div>';
+      return '<div class="mine"><span>' + esc(c.n) + '<small>#' + esc(c.id) + ' · <b class="ok">' + spot(c.id) + '</b></small>' + bench(c.id) + '<a class="gp" href="manager/" data-gp="' + esc(c.id) + '">Set its game plan</a>' + elite(c.id) + moBtn(c.id) + '</span>' + (U.open ? '<button type="button" class="one-alt" data-out="' + esc(c.id) + '" aria-label="Take out ' + esc(c.n) + '">Take out</button>' : '') + '</div>';
     });
     $('clubs').innerHTML = R.length > 3 ? fold('mine', false, 'Your ' + R.length + ' clubs', R.join('')) : R.join(''); if (!ALL) load().then(picked);
   }
@@ -411,14 +466,39 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
     [].forEach.call($('clubs').querySelectorAll('button'), function (x) { x.disabled = true; });
     post('/simcup', { do: mo ? 'mo' : el ? 'elite' : add ? 'join' : 'out', on: mo ? mo === '1' : el !== '0', email: ME.e, k: ME.k, club: id, dc: $('dc').value }, b, el || mo ? 'Moving…' : add ? 'Putting in…' : 'Taking out…').then(function (o) { if (o) { S = o; draw(); } if (ME) mineView(); });
   };
+  // the mini-site: which view the address asks for. #mo sits inside #ball
+  function view() {
+    var h = location.hash.slice(1), v = h === 'mo' ? 'ball' : ['sign', 'ball', 'field', 'rules'].indexOf(h) >= 0 ? h : 'home';
+    [].forEach.call(document.querySelectorAll('.view'), function (x) { x.hidden = x.id !== v; }); if (window.SimCupNav) window.SimCupNav(v === 'home' ? '' : '#' + v);
+    if (v !== 'home') V.pause(); else if (!CALM) { var q = V.play(); if (q && q.catch) q.catch(function () { }); }
+    if (h === 'mo') $('mo').scrollIntoView(); else if (view.on) scrollTo({ top: 0, behavior: 'instant' }); view.on = 1;
+  }
+  // the dashboard's own box: your clubs, where each one plays, and the way to its game plan
+  function dash() {
+    var M = S && ME ? S.mine || [] : [], U = S && up(), L = M.map(function (id) { return U.in.filter(function (x) { return x.id === id; })[0]; }).filter(Boolean);
+    if (!L.length) { if (dash.was) { $('me-h').textContent = 'Your clubs'; $('me-b').innerHTML = dash.was[0]; $('me-go').innerHTML = dash.was[1]; } return; }
+    if (!dash.was) dash.was = [$('me-b').innerHTML, $('me-go').innerHTML];
+    $('me-h').textContent = L.length === 1 ? 'You\'re in!' : 'You\'re in with ' + L.length;
+    $('me-b').innerHTML = L.slice(0, 4).map(function (x) { return '<a class="c" href="manager/" data-gp="' + esc(x.id) + '"><b>' + esc(x.n) + '</b><small>' + spot(x.id) + '</small></a>'; }).join('') + (L.length > 4 ? '<a class="c" href="#sign">and ' + (L.length - 4) + ' more</a>' : '');
+    $('me-go').innerHTML = '<a class="big one-main" href="manager/">Set your game plans</a><a class="big one-alt" href="#sign">Add or take out clubs</a>';
+  }
+  // Standard Sim Cup Ball: the calls, their standard, and the ready-made plans (calls.js, the same list the Manager uses)
+  (function () {
+    var C1 = window.SIM_CALLS, D1 = window.SIM_STD, P1 = window.SIM_PLANS, o = function (c, v) { return c[2].filter(function (x) { return x[0] === v; })[0]; };
+    function row(c, v) { return '<h3>' + c[1] + '</h3><div>' + c[2].map(function (x) { var d = x[0] === D1[c[0]]; return '<button type="button" data-c="' + c[0] + '" data-v="' + x[0] + '" aria-pressed="' + (x[0] === v) + '"' + (d ? ' class="std"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div><p>' + (v === D1[c[0]] ? '<b>The standard.</b> ' : '') + o(c, v)[2] + '</p>'; }
+    $('calls').innerHTML = C1.map(function (c) { return '<div class="call" id="k-' + c[0] + '">' + row(c, D1[c[0]]) + '</div>'; }).join('');
+    $('calls').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; var k = b.getAttribute('data-c'), v = b.getAttribute('data-v'), c = C1.filter(function (x) { return x[0] === k; })[0]; $('k-' + k).innerHTML = row(c, v); $('k-' + k).querySelector('[data-v="' + v + '"]').focus(); };
+    $('plans').innerHTML = Object.keys(P1).map(function (k) { var d = C1.filter(function (c) { return P1[k][1][c[0]] !== D1[c[0]]; }).map(function (c) { return c[1] + ': ' + o(c, P1[k][1][c[0]])[1].toLowerCase(); }); return '<div class="idea"><b>' + P1[k][0] + '</b>' + (d.length ? d.join('. ') + '. The rest stays standard.' : 'The gold buttons above. A bit of everything.') + '</div>'; }).join('');
+  })();
+  document.addEventListener('click', function (e) { var a = e.target.closest('[data-gp]'); if (a) try { sessionStorage.setItem('sbx-sim-mgr', JSON.stringify({ c: a.getAttribute('data-gp'), t: 'plan' })); } catch (x) { } });   // the Manager opens on that club
   setInterval(clock, 1000);
   // the total and the lists keep up by themselves, once a minute while you look (not right after a change of yours: storage's list lags a little)
   setInterval(function () {
     if (!S || document.hidden || Date.now() - BUSY < 90000) return; var t = Date.now();
     fetch(BOT + '/simcup', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (o) { if (!o.ok || BUSY > t) return; o.mine = S.mine; S = o; draw(); }).catch(function () { });
   }, 60000);
-  var V = $('clip'), PP = $('b-pp'), pp = function () { PP.textContent = V.paused ? '▶' : '❚❚'; PP.setAttribute('aria-label', V.paused ? 'Play the video' : 'Pause the video'); };
-  V.onplay = V.onpause = pp; PP.onclick = function () { if (V.paused) V.play(); else V.pause(); }; if (matchMedia('(prefers-reduced-motion:reduce)').matches) { V.autoplay = false; V.pause(); } pp();
+  var V = $('clip'), CALM = matchMedia('(prefers-reduced-motion:reduce)').matches, PP = $('b-pp'), pp = function () { PP.textContent = V.paused ? '▶' : '❚❚'; PP.setAttribute('aria-label', V.paused ? 'Play the video' : 'Pause the video'); };
+  V.onplay = V.onpause = pp; PP.onclick = function () { if (V.paused) V.play(); else V.pause(); }; if (CALM) { V.autoplay = false; V.pause(); } pp(); window.addEventListener('hashchange', view); view();
   fetch(BOT + '/logos/index.json').then(function (r) { return r.json(); }).then(function (d) { LG = d || {}; if (S) draw(); }).catch(function () { });
   try { $('dc').value = localStorage.getItem('sbx-sim-dc') || ''; } catch (x) { }
   try { ME = JSON.parse(localStorage.getItem('sbx-alerts-me') || localStorage.getItem('sbx-sim-me') || 'null'); if (!ME || !ME.e || !ME.k) ME = null; } catch (x) { }

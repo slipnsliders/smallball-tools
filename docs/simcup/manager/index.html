@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="en" class="one-own-h1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sim Cup Manager · SmallBall.Club</title>
-<meta name="theme-color" content="#0b1428"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b1428"><meta name="description" content="Set how your clubs play in the Weekend Sim Cup: steals, bunts, pinch hitters, bullpen and more. Copy one plan to all your teams.">
+<meta property="og:title" content="🧢 Sim Cup Manager"><meta property="og:description" content="Set how your clubs play in the Weekend Sim Cup."><meta property="og:image" content="https://smallball.club/simcup/img/share.jpg">
 <!-- 🧢 Sim Cup Manager (Benton, Dec 28 2026): each owner sets how their clubs play in the Sim Cup: steals, bunts, pinch men, bullpen, fielders.
      Plans are saved in the bot (/simcup do:'plans' and do:'plan') and freeze with the field; the Friday lock carries them into the show
-     (private kit, simcup-ball.js, whose words for each call must match CALLS below). Men and who is ready: ../men.json; the lineup:
+     (private kit, simcup-ball.js, whose words for each call must match ../calls.js). Men and who is ready: ../men.json; the lineup:
      realstats/all/lineups.json. Skills never come here, so a job filled "by rule" has no name until the lock. Sign-in = the sign-up page's.
-     Nothing links here until Benton says so. Test: node tools/simcup-manager-test.mjs -->
+     The calls and their words: ../calls.js. Part of the Sim Cup mini-site (menu: ../nav.js). Test: node tools/simcup-manager-test.mjs -->
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:wght@700;800&family=Patrick+Hand&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0b1428;--panel:#0e1b33;--in:#15264a;--edge:#2a3c66;--ink:#f4ebd9;--muted:#b3bed6;--gold:#f2b705;--red:#c8102e;--paper:#f4ebd9;--pen:#1d2a4d;--ok:#4ade80;--cond:"Barlow Condensed","Arial Narrow",sans-serif;--slab:"Alfa Slab One",Rockwell,Georgia,serif}
@@ -104,9 +105,10 @@ dialog h2{font:400 25px/1.15 var(--slab);color:#fff}dialog>p{margin:8px 0 12px}
 .in{max-width:560px;margin:26px auto}.in h2{font-size:28px}.in label{display:block;font-weight:700;margin:14px 0 4px}.in input{width:100%;font:inherit;padding:11px 12px;border-radius:10px;border:1px solid var(--edge);background:var(--in);color:var(--ink)}.in input.code{font-size:28px;letter-spacing:8px;text-align:center}.in button{margin-top:14px}.err{color:#ffb4a8;font-weight:700;margin-top:10px}.err:empty{display:none}
 .tell{background:#15264a;border:2px dashed var(--gold);border-radius:12px;padding:12px 16px;margin-top:16px}.tell:empty{display:none}
 </style><script src="../../assets/sitebar.js?v=20261228o" defer></script><link rel="stylesheet" href="../../assets/one-style.css?v=1"></head><body>
+<script src="../nav.js?v=1"></script>
 <header><div class="wrap"><img src="../coaches/img/gary.webp" alt="Gary, the bench coach"><div><h1>Sim Cup Manager</h1><p>Run your clubs your way. Plans lock <b id="lock">Friday, 6 PM ET</b>.</p></div></div></header>
 <div class="wrap">
-<section class="card in" id="v-in"><div id="in-mail"><h2>Sign in to run your clubs</h2><p>Use the same email you signed your clubs up with. We’ll send you a code.</p><label for="em">Your email</label><input id="em" type="email" autocomplete="email" inputmode="email"><button class="main" id="b-send">Email me a code</button></div>
+<section class="card in" id="v-in"><div id="in-mail"><h2>Sign in to run your clubs</h2><p>Use the same email you signed your clubs up with. We’ll send you a code. Plans count from the January 8 Sim Cup on.</p><label for="em">Your email</label><input id="em" type="email" autocomplete="email" inputmode="email"><button class="main" id="b-send">Email me a code</button></div>
 <div id="in-code" hidden><h2>Check your email</h2><p>We sent a 6-digit code to <b id="to"></b>.</p><label for="code">The code</label><input id="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><button class="main" id="b-code">Sign in</button> <button class="lnk" id="b-back">Use another email</button></div>
 <div id="in-none" hidden><h2>No clubs in yet</h2><p>None of your clubs is signed up for the Sim Cup. Put one in, then come back and set its plan.</p><p style="margin-top:14px"><a href="../#sign">Sign up your clubs</a></p></div>
 <div id="in-wait"><h2>Getting your clubs…</h2></div><p class="err" id="err" role="alert"></p></section>
@@ -132,22 +134,14 @@ dialog h2{font:400 25px/1.15 var(--slab);color:#fff}dialog>p{margin:8px 0 12px}
 </div></div>
 <div class="bar" hidden><div class="wrap"><span id="msg" role="status"></span><button class="lnk" id="undo" hidden>Undo</button><button class="alt" id="save"></button><button class="main" id="all">Use this for all my teams</button></div></div>
 <dialog id="dlg"><h2>Use this plan for all your teams?</h2><p>Your team calls are copied. The men aren't: each club fills the jobs from its own men, using the same rules. Anything you told one man stays with his club.</p><div id="picks"></div><div class="acts"><button class="main" id="d-go"></button><button class="alt" id="d-no">Cancel</button></div></dialog>
+<script src="../calls.js?v=1"></script>
 <script>
 {
 const BOT='https://smallball-bot.bamafan425.workers.dev';
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),cp=o=>JSON.parse(JSON.stringify(o));
 // every call: [key, title, [value, button, what happens, lane bars [from inning, to inning, words, colour]]]
-const CALLS=[
-['steal','Steals',[['go','Green light','Men run whenever the race looks close.',[[1,9,'Running','r']]],['pick','Pick spots','Only when he should make it.',[[1,9,'Safe bets only','s']]],['late','Late and close','They hold until the 7th, then run in close games.',[[7,9,'Running','r']]],['no','Stay put','Nobody steals.',[]]]],
-['bunt','Bunts',[['std','Standard','Weaker bats move the runner over, and fast men sometimes bunt for a hit.',[[1,6,'Weaker bats','s'],[7,9,'Close games','']]],['small','Small ball','Bunt the runner over any time nobody is out and it’s close.',[[1,9,'Move him over','']]],['hit','Fast men only','No sacrifices. Fast men may bunt for a hit.',[[1,9,'For a hit','s']]],['no','Swing away','Nobody bunts.',[]]]],
-['ph','Pinch hitters',[['late','Late and close','From the 6th on, for a weaker bat when you’re tied or behind.',[[6,9,'Up to 4','r']]],['pit','For the pitcher','From the 5th on, only when your pitcher is due up.',[[5,9,'Pitcher’s spot','r']]],['save','Save for the 9th','All four wait for the last inning.',[[9,9,'All 4','r']]],['no','Don’t use them','Your nine hit all game.',[]]]],
-['pr','Pinch runners',[['late','For slow men','From the 7th on, in close games.',[[7,9,'Slow men','r']]],['tie','Tying run only','Only for the tying or winning run in the 9th.',[[9,9,'Tying run','r']]],['no','Don’t use them','Whoever gets on stays on.',[]]]],
-['pen','Bullpen',[['off','Starter finishes','One pitcher, all game.',[]],['book','7th, 8th, closer','Your reliever takes the 7th and 8th. Your closer gets the 9th when you’re ahead.',[]],['close','Closer only','Your closer pitches the 9th when you’re ahead by 3 or less.',[]],['quick','Quick hook','A new arm from the 6th on, or the 4th if your starter is getting hit. If nobody on your bench can really pitch, he stays in.',[]]]],
-['field','Fielders',[['auto','Read the situation','Infield in with a man on third in a close game, deep outfield to protect a lead.',[[1,6,'Double-play depth','s'],[7,9,'In or deep','']]],['in','Cut off every run','Infield in any time there’s a man on third and fewer than two out.',[[1,9,'Infield in','']]],['norm','Normal depth','They stay in their usual spots.',[]]]],
-['ibb','Intentional walks',[['late','Big bats, late','From the 6th on, with first base open and a weaker bat behind him.',[[6,9,'Walk big bats','s']]],['more','Any time from the 4th','Same idea, but sooner and more often.',[[4,9,'Walk big bats','s']]],['no','Pitch to everyone','Nobody gets a free base.',[]]]],
-['hand','Lefty vs. righty',[['on','Play the matchup','Pinch hitters and relievers are picked for the better side first.',[]],['no','Ignore it','Best man first, whichever side he’s on.',[]]]]];
-const STD={steal:'go',bunt:'std',ph:'late',pr:'late',pen:'off',field:'auto',ibb:'late',hand:'on'};
-const PLANS={mine:['My plan',{steal:'go',bunt:'std',ph:'late',pr:'late',pen:'book',field:'auto',ibb:'late',hand:'on'}],std:['Standard Sim Cup Ball',STD],small:['Small ball',{...STD,bunt:'small',field:'in',pen:'close'}],bats:['Big bats',{...STD,steal:'pick',bunt:'no',ibb:'no',pr:'tie'}],arms:['Bullpen game',{...STD,steal:'pick',pen:'quick',ibb:'more'}]};
+const CALLS=window.SIM_CALLS,STD=window.SIM_STD;
+const PLANS={mine:['My plan',{...STD,pen:'book'}],...window.SIM_PLANS};
 const J={sp:'r1',rp:'r1',cl:'r1',h1:'r1',h2:'r2',ru:'r1'};
 let sel=-1,inn=1,run=0,S=null,D=null,un=null,tick=[],ME=null,INFO=null,BUSY=0;
 const BKN={1:'Under 5★',2:'5 to 7.9★',3:'8 to 10★',4:'Elite',5:'Mo Mode 7.9★ and under',6:'Mo Mode Elite'};
