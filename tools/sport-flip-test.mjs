@@ -11,7 +11,7 @@ let bad = 0; const ok = (c, m, x) => { console.log((c ? "  ok   " : "  FAIL ") +
 const std = (t, w) => `<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>${t}</title><style>body{margin:0}.wrap{max-width:1088px;margin:0 auto;padding:0 16px}header.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.logo{display:inline-flex;align-items:flex-end;gap:12px;flex:none}.logo img{height:88px;width:358px}@media(max-width:700px){.logo img{height:58px;width:236px}}nav{display:flex}.who{flex-basis:100%}</style></head><body><header class="top"><div class="wrap"><a class="logo" href="#/"><img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><span>${w}</span></a><span class="ver">v1</span><nav class="main" id="nav"><a href="#/club">Club</a><a href="#/matches">Matches</a></nav><div class="who" id="who"></div></div></header><main class="wrap" id="view"><h1>${t}</h1></main></body></html>`;
 const BASE = arg("base") ? fs.readFileSync(arg("base"), "utf8") : std("Baseball", "Since 1999"), SOC = arg("soccer") ? fs.readFileSync(arg("soccer"), "utf8") : std("Soccer", "Soccer ALPHA");
 async function world(name, dev, code, S, fn) {
-  const o = dev ? { ...pw.devices[dev], defaultBrowserType: undefined } : { viewport: { width: 1360, height: 860 } };
+  const o = dev ? { ...pw.devices[dev], defaultBrowserType: undefined, ...(S.w ? { viewport: { width: S.w, height: 700 } } : {}) } : { viewport: { width: 1360, height: 860 } };
   // (the clock can only be set for the phone script: a computer add-on keeps the real one)
   const ctx = await pw.chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), "spf-")), { executablePath: "/usr/bin/google-chrome", headless: true, ...o, args: ["--no-sandbox", ...(code ? [] : [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`])] });
   if (code) await ctx.addInitScript({ content: "if(window.top===window)addEventListener('DOMContentLoaded',()=>{" + code + "\n});" });
@@ -23,6 +23,8 @@ async function world(name, dev, code, S, fn) {
     if (/docs\/soccer\/status\.json$/.test(u.pathname)) return j({ state: S.state || "alpha" });
     if (u.hostname !== "play.smallball.com") return r.abort();
     if (r.request().resourceType() === "document") return r.fulfill({ contentType: "text/html", body: u.pathname === "/soccer" ? SOC : BASE });
+    if (S.season && /sb_animlogo/.test(u.pathname)) return r.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="334" height="82"><rect width="334" height="82" fill="#c00"/></svg>' });
+    if (S.season && u.pathname === "/season") return j({ season: { name: "Season 486", closes_at: new Date(Date.now() + S.season * 864e5).toISOString() } });
     return u.pathname === "/account/me" ? j({ account: { id: 5, account_id: 5, nick: "Tester", email: "" }, teams: [{ team_id: 1016, name: "Tubes", star10: 6 }] }) : u.pathname === "/soccer/api/me" ? j({ login: true, allowed: true, nick: "T", clubs: [] }) : r.fulfill({ status: 404, contentType: "application/json", body: "{}" }); });
   const p = await ctx.newPage(), errs = []; p.on("pageerror", (e) => errs.push(e.message)); const wait = (ms) => p.waitForTimeout(ms);
   const at = async (u, ms = 3000) => { await p.goto("about:blank"); await p.goto("https://play.smallball.com" + u); await wait(ms); };
@@ -54,5 +56,11 @@ await Promise.all([
   world("no answer", "", "", {}, async ({ at, there, say }) => { await at("/", 4000); ok(!(await there()), say("off when the list can't be read")); }),
   world("computer, open", "", "", { flip: true }, async (w) => { await w.at("/training", 2500); ok(!(await w.there()), w.say("never in the trainer")); await flip(w, true); }),
 ]);
+// 📱 the whole toggle and ☰ MENU on one line on baseball, on every phone size, with the season timer at its longest
+const oneLine = (w) => world("phone " + w, "iPhone 13", phone, { flip: true, season: 13.96, w }, async ({ at, p, say }) => { await at("/", 6000);
+  const x = await p.evaluate(() => { const R = (s) => { const e = document.querySelector(s), r = e && e.getBoundingClientRect(); return r && r.width ? r : null; }; const L = [".logo img", "#sbx-sport", "#sbx-daynite", "#sbx-spill", "#sbx-menubtn"].map(R).filter(Boolean), mid = L.map((r) => r.top + r.height / 2);
+    return { n: document.querySelectorAll("#sbx-sport .sbx-sport-x").length === 2 && [...document.querySelectorAll("#sbx-sport .sbx-sport-x")].every((e) => e.getBoundingClientRect().width > 30), line: Math.max(...mid) - Math.min(...mid) < 12, apart: L.every((r, i) => !i || r.left >= L[i - 1].right - 1), inside: L[L.length - 1].right <= innerWidth - 4, menu: !!R("#sbx-menubtn") }; });
+  ok(Object.values(x).every(Boolean), say("both balls and ☰ MENU on one line"), x); });
+if (!priv && arg("base")) await Promise.all([430, 393, 375, 360, 320].map(oneLine));
 if (!priv) await Promise.all([world("phone", "iPhone 13", phone, { flip: true }, (w) => flip(w, false)), world("iPad", "iPad Pro 11", ipad, { flip: true }, (w) => flip(w, true))]);
 console.log(bad ? bad + " FAILED" : "all good"); process.exit(bad ? 1 : 0);

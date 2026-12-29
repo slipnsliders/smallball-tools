@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.455.0
+// @version      1.455.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -62,21 +62,29 @@
 @media (pointer:coarse){#sbx-sport .sbx-sport-x{height:32px;min-width:42px}}
 #sbx-sport.sbx-sport-sm .sbx-sport-t{display:none}
 #sbx-sport.sbx-sport-sm .sbx-sport-x{padding:0;width:40px;min-width:40px}
-html[data-sbx-sport="one"] #sbx-sport .sbx-sport-x[aria-current]{display:none}
-html[data-sbx-sport="one"] #sbx-sport{padding:0}
-html[data-sbx-sport="one"] #sbx-sport .sbx-sport-x{width:38px;min-width:38px;height:38px}
-html[data-sbx-sport="one"] #sbx-menubtn{padding-left:10px!important;padding-right:10px!important}
-@media (max-width:374px){html.sbx-m[data-sbx-sport="one"] header.top .logo img{height:24px!important}}
+html.sbx-m[data-sbx-sport="base"] #sbx-sport{padding:2px}
+html.sbx-m[data-sbx-sport="base"] #sbx-sport .sbx-sport-x{width:35px;min-width:35px;height:34px}
+html.sbx-m[data-sbx-sport="base"] header.top .wrap{padding:0 10px!important;gap:4px!important}
+html.sbx-m[data-sbx-sport="base"].sbx-menu-on header.top .wrap{flex-wrap:nowrap!important}
+html.sbx-m[data-sbx-sport="base"] header.top .logo{flex:0 1 auto!important;min-width:0}
+html.sbx-m[data-sbx-sport="base"] header.top .logo img{height:25px!important;min-width:0;max-width:100%;object-fit:contain;object-position:left center}
+html.sbx-m[data-sbx-sport="base"] header.top #sbx-daynite{width:28px}
+html.sbx-m[data-sbx-sport="base"] header.top #sbx-daynite+#sbx-spill,html.sbx-m[data-sbx-sport="base"] header.top #sbx-spill{margin-left:0!important;margin-right:0!important;padding:5px 7px}
+html.sbx-m[data-sbx-sport="base"] header.top #sbx-menubtn{margin-left:0!important;padding-left:8px!important;padding-right:8px!important;font-size:14px!important;letter-spacing:0!important}
+@media (max-width:399px){html.sbx-m[data-sbx-sport="base"] header.top .wrap{gap:3px!important}html.sbx-m[data-sbx-sport="base"] header.top #sbx-spill{font-size:0;gap:0}}
+@media (max-width:384px){html.sbx-m[data-sbx-sport="base"] header.top .logo img{height:21px!important}}
+@media (max-width:369px){html.sbx-m[data-sbx-sport="base"] #sbx-sport .sbx-sport-x{width:32px;min-width:32px}html.sbx-m[data-sbx-sport="base"] header.top #sbx-daynite+#sbx-spill{padding:5px}}
+@media (max-width:349px){html.sbx-m[data-sbx-sport="base"] header.top #sbx-spill{display:none!important}}
 html[data-sbx-sport="row"] header.top .wrap>#who{flex:1 1 0!important;min-width:0;flex-wrap:nowrap}
 html[data-sbx-sport="row"] header.top #who select{min-width:0;flex:0 1 auto}`;
 
   // Computers and iPads: above the words beside the logo (Since 1999, Soccer), the one spot that is free in both games, so the button
-  // doesn't move when you flip and nothing else on the page moves for it. Phones: just the balls, right after the logo (in baseball only the
-  // ⚽, so the logo, the day/night button and ☰ MENU still fit on one line).
+  // doesn't move when you flip and nothing else on the page moves for it. Phones: the same two balls without the word, right after
+  // the logo (Benton, Dec 28: "Make it always the baseball soccer toggle"); in baseball the row tightens so ☰ MENU stays on the first line.
   function place(el, logo) {
     const img = logo.querySelector("img"), h = img ? img.getBoundingClientRect() : null, small = !h || h.height < 70 || innerWidth < 700;
     el.classList.toggle("sbx-sport-top", !small); el.classList.toggle("sbx-sport-sm", small);
-    document.documentElement.setAttribute("data-sbx-sport", !small ? "" : SOC ? "row" : "one");
+    document.documentElement.setAttribute("data-sbx-sport", !small ? "" : SOC ? "row" : "base");
     if (small) { el.style.left = el.style.top = ""; return; }
     const o = (el.offsetParent || document.body), b = o.getBoundingClientRect(), fixed = o === document.body && getComputedStyle(o).position === "static";
     const x = Math.round(h.right + 14 - (fixed ? -scrollX : b.left + o.clientLeft)) + "px", y = Math.round(h.top + 8 - (fixed ? -scrollY : b.top + o.clientTop)) + "px";
@@ -738,7 +746,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.455.0";   // filled in by the build
+  const KIT_VERSION = "1.455.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4953,6 +4961,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.455.1", d: "Dec 28", k: "fix", items: ["⚾⚽ <b>Phones show both balls now.</b> The baseball and soccer button by the logo is the same two-ball toggle on both games, and ☰ MENU is back on the top line beside it."] },
     { v: "1.455.0", d: "Dec 28", k: "small", items: ["🧢 <b>Lineup Builder: better starting points.</b> ⚡ Optimize used to put one of your best gloves at first base and leave shortstop short. The built-in mix now counts fielding most at shortstop and center field and least at first. If you never moved the 🎚 Position weights, press ⚡ Optimize to see it. Nothing changes until you save.", "⭐ <b>You're the manager.</b> The ready-made presets are plain starters that don't know your men. Try one, press <b>Make it my own</b>, then move the sliders to how you want to play."] },
     { v: "1.454.1", d: "Dec 28", k: "fix", items: ["🧩 <b>The lineup buttons after training take you to your lineup again.</b> Finish training, then Next: my lineup, opened your club page on the 2005 page and left the lineup hidden. Now Put back, Optimize and Edit it myself all land on the 🧩 Lineup Builder."] },
     { v: "1.454.0", d: "Dec 28", k: "big", sw: ["sport"], items: ["⚾⚽ <b>Flip between baseball and soccer.</b> SmallBall Soccer's first season starts January 1. The new button by SmallBall's logo takes you to its page in one click, and back again.", "The game is still invite only, so for now it's a look at the front door. <a href=\"https://smallball.club/soccer/\" target=\"_blank\">Countdown and everything we know: smallball.club/soccer</a>."] },
