@@ -154,7 +154,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.454.0";   // filled in by the build
+  const KIT_VERSION = "1.454.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4369,6 +4369,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.454.1", d: "Dec 28", k: "fix", items: ["🧩 <b>The lineup buttons after training take you to your lineup again.</b> Finish training, then Next: my lineup, opened your club page on the 2005 page and left the lineup hidden. Now Put back, Optimize and Edit it myself all land on the 🧩 Lineup Builder."] },
     { v: "1.454.0", d: "Dec 28", k: "big", sw: ["sport"], items: ["⚾⚽ <b>Flip between baseball and soccer.</b> SmallBall Soccer's first season starts January 1. The new button by SmallBall's logo takes you to its page in one click, and back again.", "The game is still invite only, so for now it's a look at the front door. <a href=\"https://smallball.club/soccer/\" target=\"_blank\">Countdown and everything we know: smallball.club/soccer</a>."] },
     { v: "1.452.1", d: "Dec 28", k: "fix", items: ["⚔️ <b>Challenge as</b>, the <b>Playing as</b> club switcher and the club buttons in the Play box look right again. They had turned into plain grey buttons. The Play button is also locked again while the star gap warning is up, until you say yes.", "🧢 The Playing as switcher sits under the page tabs instead of on top of them."] },
     { v: "1.452.0", d: "Dec 28", k: "small", items: ["📝 <b>Write a note:</b> a new button on other owners' team pages. It opens SmallBall's own note card, already addressed to that club. You write it and press Send.", "✉️ <b>Message owner</b> shows on team pages in the 2005 and Modern layouts too."] },
@@ -6985,25 +6986,28 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   }
   const atMode = () => { try { return localStorage.getItem(AT_MODE) === "gains" ? "gains" : "plan"; } catch (_) { return "plan"; } };
   const atOpen = (team) => { AT.open = true; AT.team = Number(team) || tplanTeam() || AT.team; atRedraw(); };
-  // 🧢 Lineup on the club cards: open that club's page and scroll to the lineup editor (the 🧩 Lineup Builder sits on top of it).
-  document.addEventListener("click", (e) => {
-    const b = e.target.closest && e.target.closest("[data-lineup]"); if (!b) return;
-    e.preventDefault(); e.stopPropagation();
-    const team = b.dataset.lineup, want = "#/team/" + team;
+  // 🧩 Every "to my lineup" button lands here (club cards, ✅ Finish training, Men have moved): open that club's page, open the tab the
+  // lineup is on (the 2005 team page starts on 🏠 Club page, which hides it) and scroll to the 🧩 Lineup Builder on top of SmallBall's editor.
+  const luShow = window.__sbxLuShow = (team) => {
+    const want = "#/team/" + team, spot = () => document.getElementById("sbx-build") || document.getElementById("t-lineup");
     if (location.hash !== want) location.hash = want;
-    let n = 0;
+    let n = 0, own = false; const stop = () => { own = true; };   // you took over the page: stop aiming
     const go = () => {
-      const lu = document.getElementById("t-lineup"), onIt = location.hash === want;
-      const tgt = onIt && (document.getElementById("sbx-build") || lu);
-      if (tgt) {
-        tsecShow("squad");
-        // The page keeps filling in for a moment after it opens, so aim again until the editor stays near the top.
-        const aim = (k) => { const t = document.getElementById("sbx-build") || document.getElementById("t-lineup"); if (!t) return; const y = t.getBoundingClientRect().top; if (Math.abs(y - 70) > 40) window.scrollBy(0, y - 70); if (k < 6) setTimeout(() => aim(k + 1), 400); else { t.style.transition = "box-shadow .4s"; t.style.boxShadow = "0 0 0 3px #facc15"; setTimeout(() => { t.style.boxShadow = ""; }, 1600); } };
+      if (location.hash === want && spot()) {
+        tsecShow("squad"); ["wheel", "touchstart", "keydown", "mousedown"].forEach((x) => window.addEventListener(x, stop, { once: true, passive: true, capture: true }));
+        // The page keeps filling in for a moment after it opens, so aim again until the editor stays near the top, below any bar that stays put.
+        const aim = (k) => { const t = spot(); if (!t || own || location.hash !== want) return;
+          const off = 10 + ["body > header.top", "#sbx-tbar", "#sbx-tsec"].reduce((a, q) => { const x = document.querySelector(q); return a + (x && /sticky|fixed/.test(getComputedStyle(x).position) ? x.offsetHeight : 0); }, 0), y = t.getBoundingClientRect().top;
+          if (t.offsetHeight && Math.abs(y - off) > 40) window.scrollBy(0, y - off); if (k < 6) setTimeout(() => aim(k + 1), 400); else { t.style.transition = "box-shadow .4s"; t.style.boxShadow = "0 0 0 3px #facc15"; setTimeout(() => { t.style.boxShadow = ""; }, 1600); } };
         aim(0); return;
       }
-      if (++n < 40) setTimeout(go, 200);
+      if (++n < 60) setTimeout(go, 200);
     };
     setTimeout(go, 150);
+  };
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("[data-lineup]"); if (!b) return;
+    e.preventDefault(); e.stopPropagation(); luShow(b.dataset.lineup);
   }, true);
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-atplan]"); if (b) { e.preventDefault(); e.stopPropagation(); cbOpen(Number(b.dataset.atplan) || 0, "plan"); } }, true);
   document.addEventListener("click", (e) => {
@@ -29090,7 +29094,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   // 🧩 Lineup Builder sits right under the squad (nothing is moved: the other tabs' sections are hidden). "pl" is the ⭐ Pro League
   // tab: it shows only when a block tagged data-sbxsec="pl" is on the page (Pro League HQ adds it). "all" = the whole page, the old way.
   const TSECS = [["y05", "🏠 Club page", "🏠 Club"], ["squad", "🧢 Squad & Lineup", "🧢 Squad"], ["games", "📈 Games & Trends", "📈 Games"], ["pl", "⭐ Pro League", "⭐ PL"], ["parks", "🏟 Stadiums", "🏟 Parks"], ["inv", "🎒 Inventory & Tickets", "🎒 Items"], ["ach", "🏅 Achievements", "🏅 Medals"], ["set", "🔋 Passive", "🔋 Passive"], ["all", "☰ All", "☰ All"]];
-  const tsecShow = (k) => { const c = document.documentElement.getAttribute("data-sbx-tsec"); if (c && c !== k && c !== "all") tsecSet(k); };   // open the tab a jump link needs
+  const tsecShow = (k) => { const c = tsecGet(); if (c !== k && c !== "all") tsecSet(k); };   // open the tab a jump link needs, also before the tabs are drawn
   function tsecCss() {
     if (document.getElementById("sbx-tsec-css")) return;
     const st = document.createElement("style"); st.id = "sbx-tsec-css";

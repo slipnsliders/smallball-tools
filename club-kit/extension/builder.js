@@ -688,7 +688,7 @@
     let fx = null; try { fx = JSON.parse(sessionStorage.getItem("sbx-lu-fix") || "null"); } catch (_) {}
     if (fx && String(fx.team) === String(team) && ST.el && Date.now() - (fx.at || 0) < 120000) {
       try { sessionStorage.removeItem("sbx-lu-fix"); } catch (_) {}
-      setTimeout(() => ST.el.scrollIntoView({ behavior: "smooth", block: "start" }), 300);
+      if (window.__sbxLuShow) window.__sbxLuShow(team); else setTimeout(() => ST.el.scrollIntoView({ behavior: "smooth", block: "start" }), 300);   // kit.js opens the tab it is on
       const p = preGet(team), now = readForm(ST.byName);
       if (fx.mode === "opt") { const conf = cfg(team), t = optimize({ ...now, byId: ST.byId }, conf); ST.why = explain(t, conf); await change(t, "Built with " + esc(cfgName(conf)) + "."); preClose(team); }
       else if (fx.mode === "edit") { msg("🧩 Drag men around, or use ↩️ / ⚡ above. Press <b>Save</b> below when it looks right."); }
