@@ -76,7 +76,7 @@
       if (!H.go) return FULL;
       const d = e.ballShow || { dx: 0, dy: 0 }, b = at(e.ballAt.x + d.dx, e.ballAt.y + d.dy, e.ballAt.z);
       if (!H.held && !H.over && (!e.ballLive || e.ballTime > e.hit.path.totalTime) && e.play && e.play.homer) H.over = now;
-      if (H.over) { if (now - H.over < 1300) return H.wall || (H.wall = { x: b.x, y: b.y, vw: OUT, tau: 0.5 }); return { x: 580, y: PLATE.y - 40, vw: 640, tau: 1 }; }   // the wall, then the trot
+      if (H.over) { if (now - H.over < 1300) return H.wall || (H.wall = { x: b.x, y: b.y, vw: OUT, tau: 0.5 }); if (window.__sbxFw && window.__sbxFw.busy()) return FULL; return { x: 580, y: PLATE.y - 40, vw: 640, tau: 1 }; }   // the wall, then the whole park while 🎆 fireworks.js has a show up, or the trot
       // the ball, the man closest to it, and (once a fielder has it) everyone still running. Each one is let in and out of the
       // picture bit by bit (w: 0 to 1), so a new closest man never makes the camera hop
       const dt = clamp((now - (H.t || now)) / 1000, 0, 0.1), W = H.w || (H.w = new Map()), want = new Map(); let near = null, nd = 1e9; H.t = now;
