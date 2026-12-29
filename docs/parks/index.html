@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" class="one-own-h1"><head><meta charset="utf-8">
+<title>Living parks · SmallBall.Club</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%9F%3C/text%3E%3C/svg%3E">
+<meta name="description" content="SmallBall parks that move while you watch: crowds that do the wave, dolphins, crashing waves, cars and a train. Take the tour.">
+<meta property="og:title" content="SmallBall's living parks">
+<meta property="og:description" content="Crowds that do the wave, dolphins, crashing waves, cars and a train. Watch a game at a park and earn its card.">
+<meta property="og:image" content="https://smallball.club/skins/live/ocean/park.webp">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="../cards/card-view.css?v=11"><link rel="stylesheet" href="../cards/earned-view.css?v=5">
+<style>
+/* 🏟 The living parks tour (Benton, Dec 29, 2026: "nudge opens a full screen example and rotation of the parks"). The moving picture is the Club Kit's
+   own livepark.js, copied to assets/ by scripts/build-release.sh, running on a small stage this page builds the way SmallBall does.
+   The parks, their pictures and their lines come from skins/live/parks.json. ?in=kit = inside the Club Kit's full-screen window; #<park id> = start there. */
+:root{color-scheme:dark}*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#050c1c;color:#f4ebd9;font:500 17px/1.4 Barlow,system-ui,sans-serif;overflow:hidden}
+.unoff-top{position:relative;z-index:4}
+main{position:fixed;inset:0;display:flex;flex-direction:column}
+/* the park fills the screen and the view drifts across what doesn't fit */
+#st{position:absolute;inset:0;overflow:hidden}#sp{flex:1}
+#fr{position:absolute;left:0;top:0;animation:pan 22s ease-in-out infinite alternate}@keyframes pan{0%,12%{transform:translate(0,0)}88%,100%{transform:translate(var(--x,0),var(--y,0))}}#fr canvas,#fr img{position:absolute;inset:0;width:100%;height:100%;display:block}#fr img{opacity:0;transition:opacity .7s}#fr img.on{opacity:1}
+header{position:relative;z-index:2;display:flex;align-items:center;gap:14px;padding:calc(10px + env(safe-area-inset-top,0px)) 18px 34px;background:linear-gradient(180deg,rgba(5,12,28,.85),transparent)}
+h1{margin:0;flex:1;font:400 clamp(20px,2.6vw,32px)/1.1 "Alfa Slab One",serif}h1 small{display:block;font:600 15px/1.3 Barlow,sans-serif;color:#c9d3ea}
+button,a.b{min-height:44px;padding:0 18px;border:2px solid #f4ebd9;border-radius:10px;background:rgba(9,18,36,.82);color:#f4ebd9;font:700 17px/1 Barlow,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:hover,a.b:hover{background:#f4ebd9;color:#0e1b33}a.go{background:#f2b705;border-color:#f2b705;color:#0e1b33}a.go:hover{background:#ffcf3a;border-color:#ffcf3a}
+:focus-visible{outline:3px solid #f2b705;outline-offset:3px}
+.sq{width:46px;padding:0}[hidden]{display:none!important}
+.ar{position:absolute;z-index:3;top:42%;margin-top:-26px;width:52px;height:52px;padding:0;border-radius:50%;font-size:24px}#pv{left:16px}#nx{right:16px}
+footer{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 26px;align-items:center;padding:54px 22px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,transparent,rgba(5,12,28,.86) 46px,rgba(5,12,28,.94));pointer-events:none}footer>*{pointer-events:auto}
+.nm{font:400 clamp(25px,3.4vw,44px)/1.05 "Alfa Slab One",serif}.say{font-size:19px;color:#dfe6f7}
+.bt{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.cd{display:flex;align-items:center;gap:14px;max-width:360px}.cd p{margin:0;font-weight:600}.cd p b{display:block;color:#f2b705;font-size:19px}.cd a{color:#f2b705}
+.cw{flex:none;position:relative;width:112px;height:161px;border-radius:7px;overflow:hidden}.cw>div{position:absolute;left:0;top:0;width:280px;height:402px;transform:scale(.4);transform-origin:0 0}
+#rl{grid-column:1/-1;display:flex;gap:7px;overflow-x:auto;scrollbar-width:thin;padding:3px}#rl button{flex:none;width:74px;height:54px;min-height:0;padding:0;border:2px solid transparent;border-radius:7px;background:#12224a center/cover;opacity:.62}#rl button:hover{opacity:1}#rl [aria-current=true]{border-color:#f2b705;opacity:1}
+@media(max-width:760px),(max-height:620px){.cw{width:78px;height:112px}.cw>div{transform:scale(.2786)}.say{font-size:17px}.cd p b{font-size:17px}#rl button{width:60px;height:44px}}
+@media(max-width:760px){footer{grid-template-columns:minmax(0,1fr);padding:44px 14px calc(10px + env(safe-area-inset-bottom,0px))}button,a.b{padding:0 13px;font-size:16px}.sq,.ar{padding:0}.ar{width:46px;height:46px}#pv{left:8px}#nx{right:8px}h1 small{display:none}}
+@media(max-height:620px) and (min-width:761px){.say{display:none}#rl{display:none}}
+@media(prefers-reduced-motion:reduce){#fr{animation:none!important}#fr img{transition:none}}
+</style>
+<link rel="stylesheet" href="../assets/one-style.css?v=1">
+</head><body>
+<main>
+<div id="st"><div id="fr"><canvas id="cv" aria-hidden="true"></canvas><img id="im" class="on" alt=""></div><button type="button" class="ar" id="pv" aria-label="Last park">‹</button><button type="button" class="ar" id="nx" aria-label="Next park">›</button></div>
+<header><h1>Living parks<small>They move while you watch, in the Club Kit</small></h1><button type="button" id="pl" class="sq" aria-label="Stop taking turns">❚❚</button><button type="button" id="x" class="sq" aria-label="Close" hidden>✕</button><a class="b" id="hm" href="../">SmallBall.Club</a></header>
+<div id="sp"></div>
+<footer><div><div class="nm" id="nm" aria-live="polite">Opening the gates…</div><div class="say" id="say"></div><div class="bt"><a class="b go one-main" id="get" target="_blank" rel="noopener" hidden>Get this park</a><button type="button" id="wv" hidden>🌊 Do the wave</button><button type="button" id="hr" hidden>⚾ Home run!</button></div></div>
+<div class="cd"><div class="cw"><div id="card"></div></div><p><b>Earn the card</b>Watch a game at this park with the Club Kit. Three minutes does it. <a href="../cards/passport/" target="_blank" rel="noopener">My cards</a></p></div>
+<div id="rl" role="group" aria-label="All the parks"></div></footer></main>
+<script>window.__sbxTour = true;</script><script src="../assets/livepark.js?v=1"></script>
+<script type="module">
+import { earnHtml } from "../cards/earned-view.mjs?v=5";
+const $ = (i) => document.getElementById(i), LV = window.__sbxLive, L = "../skins/live/", KIT = /[?&]in=kit\b/.test(location.search) && window.parent !== window, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const cv = $("cv"), im = $("im"), gl = cv.getContext("webgl2", { alpha: false, preserveDrawingBuffer: false }), pic = {};
+let P = [], at = -1, run = !calm, left = 0, tex = null, turn = 0, draw = null, SEC = 13;
+if (gl) {   // one square with the park's picture on it; livepark.js finds that picture and paints the moving one into it
+  const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; }, g = gl.createProgram();
+  gl.attachShader(g, sh(gl.VERTEX_SHADER, "#version 300 es\nin vec2 p;out vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0,1);}")); gl.attachShader(g, sh(gl.FRAGMENT_SHADER, "#version 300 es\nprecision mediump float;in vec2 u;out vec4 o;uniform sampler2D t;void main(){o=vec4(texture(t,u).rgb,1);}"));
+  gl.linkProgram(g); gl.useProgram(g); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const a = gl.getAttribLocation(g, "p"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+  draw = () => { if (tex && !document.hidden) { gl.viewport(0, 0, cv.width, cv.height); gl.bindTexture(gl.TEXTURE_2D, tex); gl.drawArrays(gl.TRIANGLES, 0, 3); } requestAnimationFrame(draw); }; requestAnimationFrame(draw);
+}
+const load = (p) => pic[p.id] || (pic[p.id] = new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { delete pic[p.id]; no(new Error("picture")); }; i.src = L + p.id + "/park.webp?v=" + p.v; }));
+function fit() { if (at < 0) return; const p = P[at], W = innerWidth, H = innerHeight, foot = document.querySelector("footer").offsetHeight - 50, k = Math.max(W / p.w, H / p.h), e = $("fr"), w = p.w * k, h = p.h * k; e.style.width = w + "px"; e.style.height = h + "px"; e.style.setProperty("--x", W - w + "px"); e.style.setProperty("--y", W >= H ? Math.min(0, Math.max(H - h - foot, H - h * 1.12)) + "px" : "0px"); }
+async function show(n) {
+  n = (n + P.length) % P.length; const me = ++turn, p = P[n]; let i; try { i = await load(p); } catch (_) { if (me === turn) left = 3; return; } if (me !== turn) return;
+  im.src = i.src; im.classList.add("on"); at = n; left = SEC;
+  $("nm").textContent = p.name; $("say").textContent = p.say || ""; $("card").innerHTML = earnHtml({ kind: "earn", ek: "park", id: "park:" + p.id, p: p.id, n: p.name, s: p.say });
+  $("get").hidden = !p.skin; if (p.skin) $("get").href = "../skins/?skin=" + p.skin; $("wv").hidden = $("hr").hidden = !p.crowd || !gl || calm; fit(); $("fr").style.animation = "none"; void $("fr").offsetWidth; $("fr").style.animation = "";
+  [...$("rl").children].forEach((b, j) => { b.setAttribute("aria-current", String(j === n)); if (j === n) { const r = $("rl"); r.scrollTo({ left: b.offsetLeft - r.clientWidth / 2 + 40, behavior: calm ? "auto" : "smooth" }); } }); try { history.replaceState(null, "", location.pathname + location.search + "#" + p.id); } catch (_) {}
+  load(P[(n + 1) % P.length]).catch(() => {}); if (!gl || calm) return;
+  await new Promise((r) => setTimeout(r, 720)); if (me !== turn) return;   // the still one covers the change
+  const W = 1200, H = Math.round(1200 * p.h / p.w), c = document.createElement("canvas"); c.width = cv.width = W; c.height = cv.height = H; const q = c.getContext("2d", { willReadFrequently: true }); q.drawImage(i, 0, 0, W, H); const d = q.getImageData(0, 0, W, H);
+  const t = gl.createTexture(), old = tex; gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  LV.n = 0; gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(d.data.buffer)); tex = t; if (old) gl.deleteTexture(old);
+  for (let k = 0; k < 60; k++) { if (me !== turn) return; if (LV.state === "on" && LV.n > 2 && LV.park === p.id) { im.classList.remove("on"); if (p.crowd) setTimeout(() => { if (me === turn) LV.doWave(); }, 3500); return; } await new Promise((r) => setTimeout(r, 250)); }
+}
+function play(v) { run = v; $("pl").textContent = v ? "❚❚" : "▶"; $("pl").setAttribute("aria-label", v ? "Stop taking turns" : "Take turns"); }
+play(run); const pick = (n) => { play(false); show(n); }, bye = () => window.parent.postMessage({ sbxParks: "close" }, "*");
+$("pv").onclick = () => pick(at - 1); $("nx").onclick = () => pick(at + 1); $("pl").onclick = () => play(!run); $("wv").onclick = () => { left = Math.max(left, 9); LV.doWave(); }; $("hr").onclick = () => { left = Math.max(left, 9); LV.doCheer(); };
+if (KIT) { $("x").hidden = false; $("hm").hidden = true; $("x").onclick = bye; $("x").focus({ preventScroll: true }); }
+addEventListener("keydown", (e) => { if (e.key === "ArrowRight") pick(at + 1); else if (e.key === "ArrowLeft") pick(at - 1); else if (e.key === "Escape" && KIT) bye(); });
+let tx = null; $("st").addEventListener("pointerdown", (e) => { tx = e.target.closest("button") ? null : e.clientX; }); $("st").addEventListener("pointerup", (e) => { if (tx !== null && Math.abs(e.clientX - tx) > 45) pick(at + (e.clientX < tx ? 1 : -1)); tx = null; }); $("st").style.touchAction = "pan-y";
+addEventListener("resize", fit); setInterval(() => { if (run && !document.hidden && at >= 0 && --left <= 0) show(at + 1); }, 1000);
+fetch(L + "parks.json", { cache: "no-cache" }).then((r) => r.json()).then((o) => {
+  P = o.parks.filter((p) => !p.quiet); $("rl").innerHTML = P.map((p, j) => `<button type="button" data-j="${j}" aria-label="${p.name.replace(/"/g, "&quot;")}" title="${p.name.replace(/"/g, "&quot;")}" style="background-image:url(../cards/img/parks/${p.id}.webp)"></button>`).join(""); $("rl").onclick = (e) => { const b = e.target.closest("[data-j]"); if (b) pick(+b.dataset.j); };
+  show(Math.max(0, P.findIndex((p) => p.id === location.hash.slice(1))));
+}).catch(() => { $("nm").textContent = "The parks didn't load"; $("say").textContent = "Try again in a minute."; });
+</script>
+</body></html>

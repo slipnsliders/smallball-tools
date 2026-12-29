@@ -1,5 +1,5 @@
 {
-"version": "1.460.0",
+"version": "1.461.0",
 "files": [
 {
 "p": "PlayerOptimizer-III-README.txt",
@@ -118,8 +118,8 @@
 },
 {
 "p": "kit.js",
-"h": "f6233bcb17861f2d9da04e188c3a04a02f9c02cc058cbaf6fcec1f29ba3509f3",
-"s": 4360919
+"h": "7e72c31a60b51ba4dc8d21b2e9636cb5d33ca20f2729b9e90cde66c99e68003a",
+"s": 4365957
 },
 {
 "p": "kokoro/README.md",
@@ -193,12 +193,12 @@
 },
 {
 "p": "livepark.js",
-"h": "b0ed0a44dc88a058ff1df9fd8e1db899a29a41c3008ab0edf6fd21f00ee6a619",
-"s": 33248
+"h": "5ef8ee0dbcfc88910df88a116215721952184399289d8c7c2760d6166ad4604f",
+"s": 34385
 },
 {
 "p": "manifest.json",
-"h": "ac58de8099e1c4945adec572ef3528de2d5b2ca0e3a12ba073599b597d4e7fa3",
+"h": "fed4b588c1d2b47bb95cd791e85820685bffd7de7b5b95083bbebc98a2e6e618",
 "s": 4256
 },
 {

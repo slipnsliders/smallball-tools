@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Skins (phone and iPad)
 // @namespace    slipnsliders.smallball.skins
-// @version      1.460.0
+// @version      1.461.0
 // @description  Shows the stadium skins you picked in the Club Kit (🏟 Skins) in SmallBall's game player, and brings the living ones to life. Goes with the phone or iPad Club Kit. Nothing is sent anywhere.
 // @match        https://play.smallball.com/training*
 // @run-at       document-start
@@ -224,11 +224,12 @@
 //                  device ("sbx-livepark-slow") until ⚙ → 📺 Game player → Living parks is switched off and on again
 //   off            the switch ("sbx-livepark" = "0", kit.js), a device set to less motion, tiny frames, the trainer
 (() => {
-  if (window.__sbxLive || !/^\/training/.test(location.pathname) || !/[?&](watch|game|demo|sbch)\b/.test(location.search) || typeof WebGL2RenderingContext === "undefined") return;
+  if (window.__sbxLive || (window.__sbxTour !== true && (!/^\/training/.test(location.pathname) || !/[?&](watch|game|demo|sbch)\b/.test(location.search))) || typeof WebGL2RenderingContext === "undefined") return;
   const LV = window.__sbxLive = { state: "waiting", fps: 0, t: 0 };
   const raf = window.requestAnimationFrame.bind(window), CD = CanvasRenderingContext2D.prototype, GP = WebGL2RenderingContext.prototype, di = CD.drawImage, gi = CD.getImageData, ti = GP.texImage2D, ts = GP.texSubImage2D;
   const ls = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } }, SLOW = "sbx-livepark-slow";
-  const calm = matchMedia("(prefers-reduced-motion: reduce)"), LITE = matchMedia("(hover:none) and (pointer:coarse)").matches || Math.min(screen.width, screen.height) < 500 || window !== window.top;
+  const TOUR = window.__sbxTour === true;   // smallball.club/parks/ runs this same file on its own little stage
+  const calm = matchMedia("(prefers-reduced-motion: reduce)"), LITE = matchMedia("(hover:none) and (pointer:coarse)").matches || Math.min(screen.width, screen.height) < 500 || (window !== window.top && !TOUR);
   const wanted = () => ls("sbx-livepark") !== "0" && !calm.matches && !ls(SLOW);
   const WEB = ["https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/docs/skins/live/", "https://smallball.club/skins/live/"];
 
@@ -255,6 +256,12 @@
     if (last && a.length === 9) { const c = last; last = null; try { if (a[3] === c.width && a[4] === c.height) { on = { ...sheets.get(c), gl: this, tex: this.getParameter(this.TEXTURE_BINDING_2D), still: c }; LV.on = on; begin(); } } catch (_) {} }
     return r;
   };
+
+  // 🎟 Living Parks cards: three minutes of a real game at a park (the tab in front, moving or not) and it's on the list the kit reads
+  // ("sbx-parks-seen": { park: [day, name] }). Only park names, only on this device, until somebody presses Get my card.
+  if (!TOUR && /[?&]watch=\d{2,}/.test(location.search)) { let sec = 0, sheet = null, p = null; setInterval(async () => {
+    if (!on || document.hidden || !window.smallball || !window.smallball.phase) return; if (sheet !== on.still) { sheet = on.still; sec = 0; p = null; try { p = which(await parks(), on.a); if (p && p.quiet) p = null; } catch (_) { sheet = null; } }
+    if (!p || (sec += 5) < 180) return; sec = -1e9; try { const S = JSON.parse(localStorage.getItem("sbx-parks-seen") || "{}") || {}; if (!S[p.id]) { S[p.id] = [new Date().toISOString().slice(0, 10), p.name]; localStorage.setItem("sbx-parks-seen", JSON.stringify(S)); } } catch (_) {} }, 5000); }
 
   // ── the painter: our own small canvas on the graphics card ──
   const VS = "#version 300 es\nin vec2 p; out vec2 uv; void main(){ uv=vec2(p.x*.5+.5,.5-p.y*.5); gl_Position=vec4(p.x,p.y,0,1); }";
@@ -339,7 +346,7 @@ void main(){ vec2 q=uv*sz; vec3 m=texture(M,uv).rgb, still=texture(B,uv).rgb; fl
   const stop = (why) => { if (LV.state === "on") { try { give(on.still, 0, 0); } catch (_) {} } run++; LV.state = why; };   // SmallBall's own still picture goes back
   async function begin() {
     if (busy || !on) return; if (!wanted()) { LV.state = ls(SLOW) ? "slow" : "off"; return; }
-    if (window !== window.top && innerWidth < 420) { LV.state = "small"; return; }
+    if (!TOUR && window !== window.top && innerWidth < 420) { LV.state = "small"; return; }
     busy = true;
     try { const L = await parks(), p = on.p = which(L, on.a); if (!p) { LV.state = "not a living park"; return; } LV.park = p.id; if (art !== p) { im = await fetchArt(p); art = p; ready = false; } if (!wanted()) { LV.state = "off"; return; } if (!ready || own.width !== on.w || own.height !== on.h || made !== on.still) { setup(p); made = on.still; } LV.state = "on"; loop(++run); }
     catch (e) { LV.state = "no art"; LV.err = String(e && e.message).slice(0, 200); } finally { busy = false; }
@@ -378,14 +385,14 @@ void main(){ vec2 q=uv*sz; vec3 m=texture(M,uv).rgb, still=texture(B,uv).rgb; fl
     reset();
     // his soft dark shape for swimming under water: shrunk and stretched back, which blurs it in every browser
     const dark = mk(84, 66);
-    { const a = mk(28, 22), g = a.getContext("2d"), d = dark.getContext("2d"); di.call(g, im.dolphin, 1.33, 1.33, 25.33, 19.33); g.globalCompositeOperation = "source-in"; g.fillStyle = "#0b4f70"; g.fillRect(0, 0, 28, 22); d.imageSmoothingQuality = "high"; di.call(d, a, 0, 0, 84, 66); }
+    { const a = mk(28, 22), g = a.getContext("2d"), d = dark.getContext("2d"); di.call(g, im.dolphin, 1.33, 1.33, 25.33, 19.33); g.globalCompositeOperation = "source-in"; g.fillStyle = "#0b4f70"; g.fillRect(0, 0, 28, 22); d.imageSmoothingQuality = "high"; di.call(d, a, 0, 0, 84, 66); }   // 🖌 art
     // the painted dolphin's back is one round curve, so sliding him along that curve is a jump. CX, CY = the middle of the curve in his picture
     const CX = 25.6, CY = 56.7, body = (s, sh, x, y, z, face, phi) => { s.save(); s.translate(x, y); s.scale(z * face, z); s.rotate(phi); if (sh) di.call(s, dark, -CX - 4, -CY - 4, 84, 66); else di.call(s, im.dolphin, -CX, -CY, 76, 58); s.restore(); };
     // one trip through the air: f 0..1, x0 to x1 along the water line y; deep = how far under it the curve's middle sits, hop = extra height
     function leap(s, f, x0, x1, y, z, face, deep, hop, a0, a1) {
       const x = x0 + (x1 - x0) * f, up = Math.sin(Math.PI * f), cy = y + (deep - hop * up) * z, phi = (a0 + (a1 - a0) * (f + .06 * Math.sin(2 * Math.PI * f))) * Math.PI / 180;
       s.save(); s.beginPath(); s.rect(x - 90, y, 180, 60); s.clip(); s.globalAlpha = .3; body(s, true, x, cy, z, face, phi); s.restore();   // the part still under water
-      s.save(); s.globalAlpha = .16 * up; s.fillStyle = "#053a55"; s.beginPath(); s.ellipse(x - 6 * face, y + 7 * z, 26 * z, 5 * z, 0, 0, 7); s.fill(); s.restore();   // his shadow
+      s.save(); s.globalAlpha = .16 * up; s.fillStyle = "#053a55"; s.beginPath(); s.ellipse(x - 6 * face, y + 7 * z, 26 * z, 5 * z, 0, 0, 7); s.fill(); s.restore();   // his shadow   // 🖌 art
       s.save(); s.beginPath(); s.moveTo(x - 90, y - 120); s.lineTo(x + 90, y - 120); s.lineTo(x + 90, y); for (let i = 20; i >= -20; i--) s.lineTo(x + i * 4.5, y + Math.sin(i * .9 + f * 20) * .8); s.closePath(); s.clip(); body(s, false, x, cy, z, face, phi); s.restore();
     }
     const under = (s, x, y, z, ang, t, a) => { s.save(); s.translate(x, y); s.rotate(ang); s.scale(-z, z * .5 * (1 + .1 * Math.sin(t * 9))); s.globalAlpha = a; s.rotate(.35 + .07 * Math.sin(t * 9)); di.call(s, dark, -42, -33, 84, 66); s.restore(); };
@@ -436,7 +443,7 @@ void main(){ vec2 q=uv*sz; vec3 m=texture(M,uv).rgb, still=texture(B,uv).rgb; fl
     // half-size sheet cells: [x,y,w,h, anchor x, anchor y]   1 arms up, 2 crouch, 3 fly, 4 elbow, 5 man on table, 6 crash, 7 wreck, 8 chair
     const F = [0, [30, 10, 110, 170, 87, 168], [205, 45, 95, 135, 252, 166], [340, 40, 160, 95, 425, 93], [515, 45, 138, 95, 585, 95], [8, 238, 152, 122, 84, 330], [178, 222, 148, 140, 250, 332], [340, 252, 160, 102, 420, 332], [550, 196, 85, 172, 588, 362]];
     const D = [];
-    const boom = (x, y, k) => { for (let i = 0; i < 26; i++) { const a = -Math.PI / 2 + rr(-1.25, 1.25), v = rr(18, 62) * k; P.push({ x: x + rr(-9, 9) * k, y: y - 7 * k, vx: Math.cos(a) * v, vy: Math.sin(a) * v, y0: y + rr(-4, 7) * k, a: rr(0, 6), w: rr(-14, 14), l: rr(1.4, 4.4) * k, t: 0, c: Math.random() < .5 ? "#7a5230" : "#b98a58" }); } puff(x, y, k, 11, .5); };
+    const boom = (x, y, k) => { for (let i = 0; i < 26; i++) { const a = -Math.PI / 2 + rr(-1.25, 1.25), v = rr(18, 62) * k; P.push({ x: x + rr(-9, 9) * k, y: y - 7 * k, vx: Math.cos(a) * v, vy: Math.sin(a) * v, y0: y + rr(-4, 7) * k, a: rr(0, 6), w: rr(-14, 14), l: rr(1.4, 4.4) * k, t: 0, c: Math.random() < .5 ? "#7a5230" : "#b98a58" }); } puff(x, y, k, 11, .5); };   // 🖌 art
     const puff = (x, y, k, n, a) => { for (let i = 0; i < n; i++) { const g = rr(0, 6.28); D.push({ x: x + Math.cos(g) * 8 * k, y: y - 4 * k + Math.sin(g) * 4 * k, vx: Math.cos(g) * rr(6, 18) * k, vy: Math.sin(g) * 5 * k - 5 * k, r: rr(4, 8) * k, t: 0, life: rr(.6, 1.1), a }); } };
     const spr = (s, pic, i, x, y, k, o = {}) => { const f = F[i]; s.save(); s.translate(x, y); if (o.flip) s.scale(-1, 1); if (o.rot) s.rotate(o.rot); s.scale(o.sx || 1, o.sy || 1); if (o.a !== undefined) s.globalAlpha = o.a; di.call(s, pic, f[0], f[1], f[2], f[3], (f[0] - f[4]) * k, (f[1] - f[5]) * k, f[2] * k, f[3] * k); s.restore(); };
     const shade = (s, x, y, w, a) => { s.fillStyle = `rgba(20,30,10,${a})`; s.beginPath(); s.ellipse(x, y, w, w * .34, 0, 0, 7); s.fill(); };

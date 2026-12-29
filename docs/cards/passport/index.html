@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@400;500;700&family=Archivo:wdth,wght@100..125,800..900&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../card-view.css?v=11">
-<link rel="stylesheet" href="../earned-view.css?v=4">
+<link rel="stylesheet" href="../earned-view.css?v=5">
 <style>
 /* 🌍 The passport: the album for cards you earn instead of pull (Benton, Dec 26, 2026: "special SmallBall cards for beating each country and to
    go with the race around the world"). The bot's /cards do:'earned' decides what a sign-in has earned; faces: ../earned-view.mjs.
@@ -61,8 +61,9 @@ footer{color:#a99de0;font-size:14px;padding:20px 0 40px;max-width:80ch}
 <dialog class="pp-big" id="big" aria-label="Card"></dialog>
 <script type="module">
 import { esc, smoothIn } from "../card-view.mjs?v=18";
-import { earnHtml, earnBack } from "../earned-view.mjs?v=4";
+import { earnHtml, earnBack } from "../earned-view.mjs?v=5";
 import { SCL_SAMPLE } from "../scl-view.mjs?v=1";
+import { PARK_SAMPLE } from "../park-view.mjs?v=1";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], main = $("#main"), big = $("#big");
 const API = "https://smallball-bot.bamafan425.workers.dev", KEY = "sbx-alerts-me", OFF = "Couldn't reach SmallBall.club. Try again in a minute.";
 let ME = null; try { ME = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (_) {} if (ME && (!ME.e || !ME.k)) ME = null;
@@ -83,26 +84,31 @@ let word = "", wsaid = "", wbad = false;
 let movie = (/^#movie=([a-z0-9-]{1,30})$/.exec(location.hash) || [])[1] || "", msaid = "";
 async function movieNight() { const o = await J(API + "/cards", { do: "movie", f: movie, email: ME.e, k: ME.k }); if (o && !o.ok && !o.busy && /sign in/i.test(o.error || "")) return;
   msaid = !o || !o.ok ? (o && o.error) || OFF : o.had ? "This film's Movie Night card is already yours. Enjoy the rerun!" : ""; if (o && !o.busy) { movie = ""; history.replaceState(null, "", location.pathname); } }
+// 🏟 the kit's "Get my card" button lands here as #park=<id>,<id>; same waiting for the sign-in
+let park = (/^#park=([a-z0-9,-]{1,900})$/.exec(location.hash) || [])[1] || "";
+async function parkDay() { const o = await J(API + "/cards", { do: "park", p: park, email: ME.e, k: ME.k }); if (o && !o.ok && !o.busy && /sign in/i.test(o.error || "")) return;
+  msaid = !o || !o.ok ? (o && o.error) || OFF : ""; if (o && !o.busy) { park = ""; history.replaceState(null, "", location.pathname); } }
+const parkBox = (L) => `<section id="parks"><h2>🏟 Living Parks${L.length ? ` (${L.filter((c) => c.lv !== "s").length})` : ""}</h2><p class="hint">Watch a game at a park that moves, with the Club Kit, and that park's card is yours. Three minutes does it. Season tickets come at 5, 12 and 20 parks. <a href="../../parks/">Take the tour</a>.</p>${L.length ? `<div class="grid pp-grid">${L.map((c) => cd(c)).join("")}</div>` : `<div class="pp-fan">${PARK_SAMPLE.map((c) => cd(c)).join("")}</div>`}</section>`;
 // 🎓 the College League cards: yours, or what they look like
 const sclBox = (L) => `<section id="college"><h2>🎓 College League cards</h2><p class="hint">${L.length ? "Your school card grows up as you win. Pick up new cards before the next season starts." : `Does your club play for a school in the <a href="https://scl.smallball.fans/" target="_blank" rel="noopener">SmallBall College League</a>? Its card is waiting now, and it grows from freshman to senior as you win. Beat a rival, get ranked or win a tournament for more. <a href="../../scl/">See the schools and games</a>.`}</p>${L.length ? `<div class="grid pp-grid">${L.map((c) => cd(c)).join("")}</div>` : `<div class="pp-fan">${SCL_SAMPLE.map((c) => cd(c)).join("")}</div>`}<p class="sm">Fan-made cards. Results come from the league's public pages. Not from or endorsed by the league or any school.</p></section>`;
 const wordBox = () => `<section class="box" id="word"><h2>🎬 Got a card word?</h2><div>It's on the screen right after a Long Story Small film on SBSN.</div><form class="row" id="wordf"><input name="w" value="${esc(word)}" autocomplete="off" autocapitalize="characters" maxlength="30" placeholder="Card word" aria-label="Card word" required><button class="btn alt">Get my card</button></form>${wsaid ? `<div class="${wbad ? "err" : "sm"}" role="status">${esc(wsaid)}</div>` : ""}</section>`;
 const ways = (L) => (L.length ? `<section><h2>${L.length === WAYS.length ? "Cards you can earn" : "More cards you can earn"}</h2><div class="ways">${L.map((w) => `<div class="way">${cd(w.c)}<div><b>${w.t}</b><p>${w.how}</p></div></div>`).join("")}</div></section>` : "");
 
 async function read(take, yes) {
-  if (ME && movie) await movieNight();
+  if (ME && movie) await movieNight(); if (ME && park) await parkDay();
   if (ME) { const o = await J(API + "/cards", { do: "earned", email: ME.e, k: ME.k, take: take ? 1 : 0, yes: yes ? 1 : 0 });
     if (o && o.ok) { O = o; ask = !!o.ask; said = ""; bad = false; if (o.got) NEW = new Set(o.got); }
     else if (o && !o.busy && /sign in/i.test(o.error || "")) { ME = O = null; try { localStorage.setItem(KEY, "null"); } catch (_) {} said = o.error; bad = true; }
     else { said = (o && o.error) || OFF; bad = true; } }
   draw();
 }
-const signBox = () => (movie ? '<section class="box"><h2>🍿 Your Movie Night card is ready</h2><div>Sign in below and it goes in your passport.</div></section>' : "") + `<section class="box"><h2>${said && bad ? "Sign in again" : "Sign in to open your passport"}</h2><div>Same sign-in as your binder and SB Alerts. No password.</div>
+const signBox = () => (movie ? '<section class="box"><h2>🍿 Your Movie Night card is ready</h2><div>Sign in below and it goes in your passport.</div></section>' : "") + (park ? '<section class="box"><h2>🏟 Your Living Parks cards are ready</h2><div>Sign in below and they go in your passport.</div></section>' : "") + `<section class="box"><h2>${said && bad ? "Sign in again" : "Sign in to open your passport"}</h2><div>Same sign-in as your binder and SB Alerts. No password.</div>
   <form class="row" id="sign">${mail ? '<input name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" aria-label="6-digit code" required><button class="btn">Sign in</button>' : '<input name="mail" type="email" autocomplete="email" placeholder="you@gmail.com" aria-label="Your email" required><button class="btn">Email me a code</button>'}</form>${said ? `<div class="${bad ? "err" : "sm"}" role="status">${esc(said)}</div>` : ""}</section>`;
 const cd = (c, miss) => { const k = "k" + ++nr; cards.set(k, c); return `<div class="it${miss ? " miss" : NEW.has(c.id) ? " new" : ""}"><${miss ? "div" : `button type="button" data-big="${k}" aria-label="${esc(c.n)}"`} class="cd"><div>${earnHtml(c)}</div></${miss ? "div" : "button"}></div>`; };
 const RS = new ResizeObserver((E) => E.forEach((x) => { x.target.firstElementChild.style.transform = `scale(${x.target.clientWidth / 280})`; })), SEE = new IntersectionObserver((E) => E.forEach((x) => { if (x.isIntersecting) { SEE.unobserve(x.target); smoothIn(x.target); } }), { rootMargin: "300px" });
 function draw() {
   cards.clear(); const fan = `<div class="pp-fan">${SAMPLE.map((c) => cd(c)).join("")}</div>`;
-  if (!ME) { main.innerHTML = signBox() + ways(WAYS) + sclBox([]) + "<h2>🌍 Country cards</h2>" + fan; return dress(); }
+  if (!ME) { main.innerHTML = signBox() + ways(WAYS) + parkBox([]) + sclBox([]) + "<h2>🌍 Country cards</h2>" + fan; return dress(); }
   if (!O) { main.innerHTML = `<section class="box"><h2>We couldn't open your passport</h2><div>${esc(said || OFF)}</div><div class="row"><button type="button" class="btn" data-again>Try again</button></div></section>`; return; }
   const E = Object.values(O.earn || {}), W = E.filter((c) => c.ek === "world"), L = W.filter((c) => c.lv !== "j"), Jn = W.filter((c) => c.lv === "j"), beat = L.filter((c) => c.lv !== "v"), gold = L.filter((c) => c.lv === "g"), vis = L.filter((c) => c.lv === "v"), due = (O.due || []).length || O.left || 0;
   const have = new Set(L.map((c) => c.a2)), not = Object.keys(CN).filter((a) => !have.has(a)).map((a) => ({ kind: "earn", ek: "world", lv: "w", n: CN[a], a2: a, ct: (NAMES[a] || [])[1], club: { n: "Nobody" }, id: "" }));
@@ -111,9 +117,9 @@ function draw() {
     : due ? `<section class="box"><h2>🏅 ${plural(due, "new card")} for you</h2><div>You earned them, so they're yours to keep.</div><div class="row"><button type="button" class="btn" data-take>Get my cards</button></div></section>`
     : !W.length && ((O.on || []).includes("world") || !(O.clubs || []).length) ? ((O.clubs || []).length ? '<section class="box"><h2>No stamps yet</h2><div>Win a BigLeague or ProLeague game and the other club\'s country is your first card. It takes about an hour to show up here.</div></section>' : '<section class="box"><h2>Add your clubs first</h2><div>Your passport reads the clubs in SB Alerts.</div><div class="row"><a class="btn" href="../../alerts/">Open SB Alerts</a></div></section>') : "";
   const grid = (A, miss) => `<div class="grid pp-grid">${A.map((c) => cd(c, miss)).join("")}</div>`, sect = (t, A, miss) => (A.length ? `<section><h2>${t}</h2>${grid(A, miss)}</section>` : "");
-  const show = { w: beat, g: gold, v: vis, all: L, not }[filter] || [], fresh = L.concat(Jn).filter((c) => NEW.has(c.id)), rest = E.filter((c) => c.ek !== "world"), coll = rest.filter((c) => c.ek === "scl").sort((a, b) => b.s - a.s || a.id.localeCompare(b.id));
+  const show = { w: beat, g: gold, v: vis, all: L, not }[filter] || [], fresh = L.concat(Jn).filter((c) => NEW.has(c.id)), rest = E.filter((c) => c.ek !== "world"), lpk = rest.filter((c) => c.ek === "park").sort((a, b) => (b.lv === "s") - (a.lv === "s") || String(b.at).localeCompare(String(a.at))), coll = rest.filter((c) => c.ek === "scl").sort((a, b) => b.s - a.s || a.id.localeCompare(b.id));
   const mom = WAYS.map((w) => sect(w.t, rest.filter((c) => c.ek === w.ek).sort((a, b) => String(b.took || b.aired || b.at).localeCompare(String(a.took || a.aired || a.at))))).join("");
-  main.innerHTML = (msaid ? `<section class="box" role="status"><div>🍿 ${esc(msaid)}</div></section>` : "") + top + mom + (coll.length ? sclBox(coll) : "") + ((O.on || []).includes("film") ? wordBox() : "") + ways(WAYS.filter((w) => (O.on || []).includes(w.ek) && !rest.some((c) => c.ek === w.ek))) + (!coll.length && (O.on || []).includes("scl") ? sclBox([]) : "") + (said ? `<p class="err" role="status">${esc(said)}</p>` : "") + (W.length ? `<p class="pp-n"><b>${plural(beat.length, "country")}</b> beaten, <b>${gold.length}</b> gold, ${vis.length} visited</p>
+  main.innerHTML = (msaid ? `<section class="box" role="status"><div>${esc(msaid)}</div></section>` : "") + top + mom + (lpk.length ? parkBox(lpk) : "") + (coll.length ? sclBox(coll) : "") + ((O.on || []).includes("film") ? wordBox() : "") + ways(WAYS.filter((w) => (O.on || []).includes(w.ek) && !rest.some((c) => c.ek === w.ek))) + (!lpk.length && (O.on || []).includes("park") ? parkBox([]) : "") + (!coll.length && (O.on || []).includes("scl") ? sclBox([]) : "") + (said ? `<p class="err" role="status">${esc(said)}</p>` : "") + (W.length ? `<p class="pp-n"><b>${plural(beat.length, "country")}</b> beaten, <b>${gold.length}</b> gold, ${vis.length} visited</p>
     <div class="chips" role="group" aria-label="Which cards">${F.map(([k, t, n]) => `<button type="button" class="chip" data-f="${k}" aria-pressed="${filter === k}">${t} (${n})</button>`).join("")}</div>` : fanIf()) +
     (W.length ? (filter === "all" && fresh.length && fresh.length < W.length ? sect("✨ Just stamped", fresh) : "") + (filter === "all" || filter === "j" ? sect("🧳 Journey cards", Jn) : "") + CONT.concat("").map((t) => sect(t || "Elsewhere", show.filter((c) => (t ? c.ct === t : !CONT.includes(c.ct))).sort(by), filter === "not")).join("") + (filter !== "all" && filter !== "j" && !show.length ? "<p>None yet.</p>" : "") : "") +
     `<footer>Earned cards never come in packs and can't be traded. They take no room in your binder. Country cards: one per country, all your clubs together. <a href="../../challenges/">See the Around the World map</a>.</footer>`;
@@ -121,7 +127,7 @@ function draw() {
   dress();
 }
 let jumped = false;   // smallball.club/word lands on the card word box
-const dress = () => { if (ME && O && !jumped && location.hash === "#word" && $("#word")) { jumped = true; $("#word").scrollIntoView({ block: "center" }); $("#word input").focus({ preventScroll: true }); } if (!jumped && location.hash === "#college" && $("#college")) { jumped = true; $("#college").scrollIntoView(); } dress1(); }, dress1 = () => $$(".cd", main).forEach((e) => { RS.observe(e); SEE.observe(e); });
+const dress = () => { if (ME && O && !jumped && location.hash === "#word" && $("#word")) { jumped = true; $("#word").scrollIntoView({ block: "center" }); $("#word input").focus({ preventScroll: true }); } if (!jumped && location.hash === "#parks" && $("#parks")) { jumped = true; $("#parks").scrollIntoView(); } if (!jumped && location.hash === "#college" && $("#college")) { jumped = true; $("#college").scrollIntoView(); } dress1(); }, dress1 = () => $$(".cd", main).forEach((e) => { RS.observe(e); SEE.observe(e); });
 document.addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
   if (d.big) { const c = cards.get(d.big); let back = false; const show = () => { big.innerHTML = `<div class="bx">${back ? earnBack(c) : earnHtml(c)}</div><div class="row"><button type="button" class="btn" data-flip>${back ? "See the front" : "Turn it over"}</button><button type="button" class="btn alt" data-x>Close</button></div>`; smoothIn(big); $("[data-flip]", big).onclick = () => { back = !back; show(); $("[data-flip]", big).focus(); }; $("[data-x]", big).onclick = () => big.close(); }; show(); return big.showModal(); }

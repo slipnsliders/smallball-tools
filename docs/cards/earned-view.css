@@ -91,3 +91,15 @@
 .uc-cup{position:absolute;z-index:3;right:20px;bottom:18px;font-size:54px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.4))}.uc-won .uc-man{left:40%}
 .cc.uc-old{background:linear-gradient(135deg,#a5753d,#5a3a1c 45%,#c0904f 55%,#5a3a1c)}.uc-old .uc-pic{filter:sepia(.75) contrast(.95)}.uc-old .uc-top{background:#f7edd2;color:#5a3a1c}
 .cb-ft a{color:#1d4e89}
+
+/* 🏟 Living Parks cards (park-view.mjs): the park fills the card, the foot is the outfield wall */
+.cc.lp{padding:8px;background:linear-gradient(135deg,#d9f7e2,#2f9e58 30%,#eafff0 50%,#1f7a45 70%,#d9f7e2)}
+.lp-in{position:relative;z-index:1;width:100%;height:100%;border-radius:10px;overflow:hidden;text-align:center;font-family:Inter,sans-serif;color:#fff;background:#0f3f2a}
+.lp-pic{position:absolute;left:0;top:0;width:100%;height:276px;object-fit:cover}
+.lp-top{position:absolute;z-index:2;top:12px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:4px 13px;border-radius:999px;background:#fff;color:#14284f;font:900 11px Archivo,sans-serif;letter-spacing:.8px;text-transform:uppercase}
+.lp-low{position:absolute;z-index:2;left:0;right:0;top:268px;bottom:0;padding:10px 12px 8px;display:flex;flex-direction:column;align-items:center;background:linear-gradient(180deg,#1c6b40,#0f3f2a);border-top:4px solid #ffcf3f}
+.lp-nm{font-family:Archivo,sans-serif;font-weight:900;line-height:1.04;text-transform:uppercase;overflow-wrap:anywhere;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.lp-ln{margin-top:5px;font-size:13px;line-height:1.3;font-weight:600}.lp-ft{margin-top:auto;font-size:10px;color:#d5efdf}
+.cc.lp-s{background:linear-gradient(135deg,#fff3b0,#c8901c 40%,#fff3b0 60%,#b07a10);box-shadow:0 0 22px rgba(255,205,60,.55),0 14px 34px rgba(0,0,0,.55)}
+.lp-mos{position:absolute;left:0;right:0;top:0;height:270px;display:grid;grid-template-columns:1fr 1fr;gap:3px;background:#ffcf3f}.lp-mos i{background:center/cover}.lp-s .lp-top{background:#ffe066;color:#3d2500}
+.lp-mos i:first-child:nth-last-child(odd){grid-column:1/-1}

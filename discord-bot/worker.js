@@ -2421,6 +2421,7 @@ const EARN = {
   take: { on: true, due: takeDue },   // 🔥 a Hot Take read on the air (hotTakesRoute)
   film: { on: true, due: filmDue },   // 🎬 a Long Story Small film, for its card word
   movie: { on: true, due: movieDue },   // 🎟 Movie Night: a film watched to the end in the Deluxe Trainer
+  park: { on: true, due: parkDue },   // 🏟 Living Parks: a game watched at a park that moves (docs/skins/live/parks.json)
   king: { on: true, due: kingDue },   // 👑 every time a club took the Hill (docs/cards/kings.json, scripts/king-cards.mjs)
   scl: { on: true, due: sclDue },   // 🎓 a club's school in the SmallBall College League (docs/scl/)
 };
@@ -2537,6 +2538,22 @@ async function movieNight(env, req, { B, b, now, save, out }) {
   if ((B.movies || {})[f]) return out({ ok: true, film: f, had: 1 });
   if (!(await clanLimit(env, req, 'movie', 20))) return out({ ok: false, error: 'That\'s a lot of tries. Try again in an hour.' });
   B.movies = Object.assign({}, B.movies, { [f]: now }); await save(); return out({ ok: true, film: f });
+}
+// 🏟 Living Parks (Benton, Dec 29, 2026: "Anytime someone watches a game at that park"). The Club Kit counts three minutes of a game at a park, and its
+// Get my card button links to cards/passport/#park=<id>,<id>, which sends POST /cards { do: 'park', p }. On trust, like Movie Night. B.parks = { park: when }.
+const PARK_SETS = [[5, 'Day Tripper'], [12, 'Road Trip'], [20, 'Every Seat in the House']];
+const livingParks = async () => { const o = await getJson('skins/live/parks.json'); if (!o || !Array.isArray(o.parks)) throw new Error('no parks list'); return o.parks.filter((p) => !p.quiet); };   // quiet = moves in games, no card
+async function parkDue({ B }) {
+  const have = B.parks || {}; if (!Object.keys(have).length) return []; const L = (await livingParks()).filter((p) => Object.hasOwn(have, p.id));
+  return L.map((p) => ({ id: 'park:' + p.id, n: p.name, p: p.id, s: p.say || '' })).concat(PARK_SETS.filter(([k]) => L.length >= k).map(([k, n]) => {
+    const had = (B.earn || {})['park:set-' + k]; return { id: 'park:set-' + k, lv: 's', n, s: 'Games watched at ' + k + ' living parks', st: (had && had.st) || Object.keys(have).filter((id) => L.some((p) => p.id === id)).slice(0, 6) }; }));
+}
+async function parkDay(env, req, { B, b, now, save, out }) {
+  if (!EARN.park.on) return out({ ok: false, error: 'There are no Living Parks cards yet.' }); let L; try { L = await livingParks(); } catch (_) { return out({ ok: false, busy: true, error: 'The card shop is busy right now. Nothing was lost. Try again in a few seconds.' }); }
+  const ids = [...new Set(String(b.p || '').split(',').slice(0, 60))].filter((id) => L.some((p) => p.id === id)); if (!ids.length) return out({ ok: false, error: 'There\'s no Living Parks card for that park yet.' });
+  const fresh = ids.filter((id) => !Object.hasOwn(B.parks || {}, id)); if (!fresh.length) return out({ ok: true, had: 1 });
+  if (!(await clanLimit(env, req, 'park', 40))) return out({ ok: false, error: 'That\'s a lot of tries. Try again in an hour.' });
+  B.parks = Object.assign({}, B.parks, Object.fromEntries(fresh.map((id) => [id, now]))); await save(); return out({ ok: true, parks: fresh });
 }
 // 🌍 Around the World cards (Benton, Dec 26, 2026: "special SmallBall cards for beating each country and to go with the race around the
 // world", "Need to win for stamp. You can get a non shiny bland visitor card for visiting"). One card per country per collector, all their
@@ -2840,6 +2857,7 @@ async function cardsRoute1(req, env, ctx, hold) {
   if (String(b.do) === 'earned') return cardsEarned(env, { kv, id, B, b, now, mine, save, out });   // 🏅 cards you earn, never in packs
   if (String(b.do) === 'filmword') return filmWord(env, req, { B, b, now, save, out });
   if (String(b.do) === 'movie') return movieNight(env, req, { B, b, now, save, out });
+  if (String(b.do) === 'park') return parkDay(env, req, { B, b, now, save, out });
   if (/^fb(claim|rip)$/.test(String(b.do))) return fbPack(env, { kv, id, B, b, now, mine, take, mint, save, reg, out, view });   // 📝 feedback mini packs
   if (String(b.do) === 'drama') {   // 🎭 Drama Gift (Benton, Dec 24: "Find a dramatic game from each owner and gift them a few drama cards?" → "Yes")
     // Your 3 wildest games across your clubs (docs/cards/drama.json, the Hill/Real Stats Drama score), wins first, a wrapped gift on

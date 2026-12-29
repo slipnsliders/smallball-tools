@@ -57,6 +57,9 @@ if [[ "${1:-}" != "--check" ]]; then
   sed -i -E 's/(<span data-kit-ver>)[^<]*/\1'"$CK"'/g' docs/club-kit/index.html
 fi
 
+# 🏟 the living parks tour (docs/parks/) runs the kit's own livepark.js
+cp club-kit/extension/livepark.js docs/assets/livepark.js
+
 # 🧢 Club Kit (kokoro/build is the developer's bundling setup, not needed to run the kit)
 zip_folder club-kit/extension SmallBall-Club-Kit "$OUT/SmallBall-Club-Kit-v$CK.zip" kokoro/build
 cp "$OUT/SmallBall-Club-Kit-v$CK.zip" "$OUT/SmallBall-Club-Kit.zip"
