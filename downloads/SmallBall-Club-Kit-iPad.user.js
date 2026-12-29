@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.452.0
+// @version      1.452.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @exclude      https://play.smallball.com/soccer*
@@ -643,7 +643,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.452.0";   // filled in by the build
+  const KIT_VERSION = "1.452.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -2180,6 +2180,68 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
       html.sbx-m table.sbx-gtab td:nth-child(5) .sbx-gid { display: none !important; }
       html.sbx-m table.sbx-gtab td:nth-child(5) .btn { padding: 3px 7px !important; font-size: 10px !important; border-width: 1px !important; min-height: 0 !important; letter-spacing: .3px; }
       html.sbx-m table.sbx-gtab td:nth-child(n+6) { order: 6; flex: 1 1 100%; }
+      /* 🛟 safe mode banner */
+      #sbx-safe { position: fixed; left: 8px; right: 8px; bottom: 76px; z-index: 2147483000; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 10px 12px; border-radius: 14px; background: #1e293b; border: 2px solid #f59e0b; color: #fff; font: 500 14px/1.35 system-ui, -apple-system, sans-serif; box-shadow: 0 8px 28px rgba(0,0,0,.45); }
+      #sbx-safe small { flex-basis: 100%; font-size: 12px; opacity: .8; } #sbx-safe span { display: flex; gap: 8px; margin-left: auto; }
+      #sbx-safe button { padding: 6px 12px; border-radius: 999px; border: 1px solid #f59e0b; background: transparent; color: #fde68a; font: 700 12.5px system-ui, sans-serif; } #sbx-safe button[data-safe="n"] { background: #f59e0b; color: #1e293b; }
+      /* 🧢 Play dialog helper */
+      #sbx-dlgc { margin: 6px 0 10px; font-family: "IBM Plex Sans", system-ui, sans-serif; }
+      #sbx-dlgc .lb { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #64748b; margin: 4px 0 6px; }
+      #sbx-dlgc .chx-ch { display: flex; gap: 6px; flex-wrap: wrap; max-height: 112px; overflow-y: auto; }
+      #sbx-dlgc button[data-chas] { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; color: #1e293b; font: 600 12.5px/1.1 "IBM Plex Sans", system-ui, sans-serif; cursor: pointer; white-space: nowrap; touch-action: manipulation; }
+      #sbx-dlgc button[data-chas]:hover { border-color: #1d4ed8; } #sbx-dlgc button[data-chas].on { background: #1d4ed8; border-color: #1d4ed8; color: #fff; cursor: default; }
+      #sbx-dlgc button.same:not(.on) { border-color: #16a34a; } #sbx-dlgc .chx-st { font-size: 11px; font-weight: 700; color: #b45309; } #sbx-dlgc .on .chx-st, #sbx-dlgc .on .chx-ok { color: #fff; }
+      #sbx-dlgc .chx-ok { font-weight: 800; color: #16a34a; } #sbx-dlgc .chx-cd { font-size: 11px; font-weight: 700; color: #b91c1c; } #sbx-dlgc .sbx-logo { width: 16px; height: 16px; object-fit: contain; }
+      #sbx-dlgc .gap { padding: 10px 12px; margin-bottom: 8px; border-radius: 12px; background: #fff7ed; border: 2px solid #f59e0b; color: #7c2d12; font-size: 14px; line-height: 1.35; }
+      #sbx-dlgc .ga { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; } #sbx-dlgc .ga span { font-size: 12.5px; color: #9a3412; }
+      #sbx-dlgc .ga button { padding: 7px 14px; border-radius: 999px; border: 0; background: #c2410c; color: #fff; font: 700 13px/1 "IBM Plex Sans", system-ui, sans-serif; cursor: pointer; }
+      #dlg.sbx-gap #dlg-go { pointer-events: none !important; opacity: .3 !important; filter: grayscale(1); }
+      #sbx-dlgtoast { position: fixed; left: 50%; bottom: 84px; transform: translate(-50%, 20px); z-index: 2147483000; padding: 11px 18px; border-radius: 14px; background: #1e293b; color: #fff; font: 600 14px/1.3 "IBM Plex Sans", system-ui, sans-serif; box-shadow: 0 8px 28px rgba(0,0,0,.45); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; max-width: calc(100vw - 24px); }
+      #sbx-dlgtoast.on { opacity: 1; transform: translate(-50%, 0); }
+      /* ⚔️ Challenge as */
+      #sbx-chas { display: flex; align-items: center; gap: 10px; margin: -4px 0 16px; padding: 8px 12px; border-radius: 16px; background: var(--panel, #2e3644); border: 1px solid var(--line, rgba(255,255,255,.15)); box-shadow: 0 1px 2px rgba(0,0,0,.4), 0 2px 10px rgba(0,0,0,.35); }
+      #sbx-chas .chx-lbl { flex: none; font: 700 11px/1 "IBM Plex Sans", system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted, #94a3b8); }
+      #sbx-chas .chx-ch, #sbx-chpill .chx-ch { display: flex; gap: 6px; flex-wrap: wrap; min-width: 0; }
+      #sbx-chas button, #sbx-chpill .chx-ch button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line, rgba(255,255,255,.2)); background: transparent; color: var(--ink, #e5e7eb); font: 600 13px/1.1 "IBM Plex Sans", system-ui, sans-serif; cursor: pointer; white-space: nowrap; touch-action: manipulation; }
+      #sbx-chas button:hover, #sbx-chpill .chx-ch button:hover { border-color: var(--blue, #7cb2e6); }
+      #sbx-chas button.on, #sbx-chpill .chx-ch button.on { background: var(--blue, #7cb2e6); border-color: var(--blue, #7cb2e6); color: #fff; }
+      #sbx-chas button .sbx-logo, #sbx-chpill .sbx-logo { width: 18px; height: 18px; object-fit: contain; }
+      #sbx-chas .chx-st, #sbx-chpill .chx-st { font-size: 12px; font-weight: 700; color: var(--gold, #f0a500); }
+      #sbx-chas button.on .chx-st, #sbx-chpill .chx-ch button.on .chx-st { color: #fff; }
+      #sbx-chas .chx-ok, #sbx-chpill .chx-ok { font-weight: 800; color: #4ade80; } #sbx-chas button.on .chx-ok, #sbx-chpill button.on .chx-ok { color: #fff; }
+      #sbx-chas .chx-cd, #sbx-chpill .chx-cd { font-size: 12px; font-weight: 700; color: #fca5a5; font-variant-numeric: tabular-nums; }
+      #sbx-chas button.same:not(.on), #sbx-chpill .chx-ch button.same:not(.on) { border-color: rgba(74,222,128,.55); }
+      #sbx-chpill { position: fixed; left: 50%; transform: translateX(-50%); width: max-content; top: calc(var(--sbx-hdr-h, 0px) + var(--sbx-tbar-h, 0px) + 10px); z-index: 2147482000; max-width: min(760px, calc(100vw - 20px)); padding: 4px; border-radius: 20px; background: var(--panel, #2e3644); border: 1px solid var(--line, rgba(255,255,255,.2)); box-shadow: 0 6px 24px rgba(0,0,0,.45); }
+      #sbx-chpill .chx-pt { display: flex; align-items: center; gap: 7px; width: 100%; padding: 7px 14px; border: 0; border-radius: 999px; background: transparent; color: var(--ink, #e5e7eb); font: 600 14px/1.1 "IBM Plex Sans", system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+      #sbx-chpill .chx-pt b { overflow: hidden; text-overflow: ellipsis; } #sbx-chpill .chx-lb { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted, #94a3b8); }
+      #sbx-chpill .chx-vs { color: var(--muted, #94a3b8); overflow: hidden; text-overflow: ellipsis; } #sbx-chpill .chx-sw { margin-left: auto; padding-left: 10px; font-size: 12px; font-weight: 700; color: var(--blue, #7cb2e6); }
+      #sbx-chpill .chx-ch { padding: 6px 8px 8px; max-height: 50vh; overflow-y: auto; }
+      /* 🧢 Games page: SmallBall's PLAYING AS card opens your clubs */
+      main .gp-me.sbx-gms { cursor: pointer; position: relative; transition: box-shadow .15s, border-color .15s, transform .15s; border-color: color-mix(in srgb, var(--blue, #7cb2e6) 60%, transparent) !important; }
+      main .gp-me.sbx-gms:hover { transform: translateY(-1px); }
+      main .gp-me .sbx-gms-b { flex: none; align-self: center; display: inline-flex; align-items: center; gap: 7px; margin-left: 14px; padding: 9px 14px; border-radius: 12px; background: var(--blue, #7cb2e6); color: #fff; font: 800 13px/1.1 "IBM Plex Sans", system-ui, sans-serif; letter-spacing: .02em; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.25); }
+      main .gp-me .sbx-gms-b i { font-style: normal; font-size: 11px; transition: transform .15s; }
+      main .gp-me.sbx-gms:hover .sbx-gms-b { filter: brightness(1.1); }
+      main .gp-me.sbx-gms[aria-expanded="true"] .sbx-gms-b i { transform: rotate(180deg); }
+      html.sbx-m main .gp-me .sbx-gms-b { padding: 7px 10px; font-size: 12px; margin-left: 8px; }
+      main .gp-me.sbx-gms:hover, main .gp-me.sbx-gms:focus-visible, main .gp-me.sbx-gms[aria-expanded="true"] { border-color: var(--blue, #7cb2e6) !important; box-shadow: 0 0 0 2px var(--blue, #7cb2e6), 0 2px 10px rgba(0,0,0,.35) !important; outline: none; }
+      main .gp-me .sbx-gms-h { display: inline-flex; align-items: center; gap: 3px; margin-left: 8px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line, rgba(255,255,255,.25)); color: var(--blue, #7cb2e6); font: 700 10px/1.5 "IBM Plex Sans", system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; vertical-align: middle; white-space: nowrap; }
+      main .gp-me.sbx-gms:hover .sbx-gms-h, main .gp-me.sbx-gms[aria-expanded="true"] .sbx-gms-h { background: var(--blue, #7cb2e6); border-color: var(--blue, #7cb2e6); color: #fff; }
+      main .gp-me.sbx-gms .sbx-gms-n::after { content: "▼"; display: inline-block; margin-left: 8px; font-size: .7em; color: var(--blue, #7cb2e6); vertical-align: middle; transition: transform .15s; }
+      main .gp-me.sbx-gms[aria-expanded="true"] .sbx-gms-n::after { transform: rotate(180deg); }
+      #sbx-gmsel { position: fixed; z-index: 2147482000; width: max-content; min-width: 260px; max-width: min(420px, calc(100vw - 16px)); max-height: 60vh; overflow-y: auto; padding: 6px; border-radius: 16px; background: var(--panel, #2e3644); border: 1px solid var(--line, rgba(255,255,255,.2)); box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+      #sbx-gmsel .gms-l { font: 700 11px/1 "IBM Plex Sans", system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted, #94a3b8); padding: 6px 8px 8px; }
+      #sbx-gmsel .chx-ch { display: flex; flex-direction: column; gap: 3px; }
+      #sbx-gmsel button[data-chas] { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; border-radius: 12px; border: 1px solid transparent; background: transparent; color: var(--ink, #e5e7eb); font: 600 14px/1.15 "IBM Plex Sans", system-ui, sans-serif; cursor: pointer; text-align: left; touch-action: manipulation; }
+      #sbx-gmsel button[data-chas]:hover { background: rgba(124,178,230,.15); border-color: var(--blue, #7cb2e6); }
+      #sbx-gmsel button[data-chas].on { background: var(--blue, #7cb2e6); border-color: var(--blue, #7cb2e6); color: #fff; cursor: default; }
+      #sbx-gmsel button b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #sbx-gmsel .sbx-logo { width: 20px; height: 20px; object-fit: contain; flex: none; }
+      #sbx-gmsel .chx-st { font-size: 12px; font-weight: 700; color: var(--gold, #f0a500); } #sbx-gmsel .on .chx-st { color: #fff; }
+      #sbx-gmsel .chx-cd { font-size: 12px; font-weight: 700; color: #fca5a5; font-variant-numeric: tabular-nums; }
+      html.sbx-m #sbx-chas { flex-direction: column; align-items: stretch; } html.sbx-m #sbx-chas .chx-ch { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+      html.sbx-m #sbx-chpill .chx-vs { display: none; } html.sbx-t #sbx-chas button, html.sbx-t #sbx-chpill button { min-height: 40px; }
+      /* 📑 Games page tabs (phone and iPad) */
       html.sbx-gsec-on #sbx-gsec { position: sticky; top: calc(var(--sbx-hdr-h, 0px) + var(--sbx-tbar-h, 0px)); z-index: 2147481980; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 6px 4px; margin: 4px -2px 10px; background: var(--bg, #0b1220); box-shadow: 0 4px 10px rgba(0,0,0,.25); }
       #sbx-gsec::-webkit-scrollbar { display: none; }
       #sbx-gsec button { flex: none; border: 1px solid var(--line, #334155); background: var(--panel, #111a2e); color: var(--ink, #e5e7eb); border-radius: 999px; padding: 8px 13px; font: 800 13px/1 system-ui, -apple-system, sans-serif; cursor: pointer; white-space: nowrap; touch-action: manipulation; }
@@ -4793,6 +4855,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.452.1", d: "Dec 28", k: "fix", items: ["⚔️ <b>Challenge as</b>, the <b>Playing as</b> club switcher and the club buttons in the Play box look right again. They had turned into plain grey buttons. The Play button is also locked again while the star gap warning is up, until you say yes.", "🧢 The Playing as switcher sits under the page tabs instead of on top of them."] },
     { v: "1.452.0", d: "Dec 28", k: "small", items: ["📝 <b>Write a note:</b> a new button on other owners' team pages. It opens SmallBall's own note card, already addressed to that club. You write it and press Send.", "✉️ <b>Message owner</b> shows on team pages in the 2005 and Modern layouts too."] },
     { v: "1.451.0", d: "Dec 28", k: "big", items: ["🎥 <b>Follow the ball is on, for the big moments.</b> You see the whole park, and on a deep ball, a ball in play with a man on second or third, or a tight spot late, the camera leans in and stays with the ball. Easy innings stay wide, fouls get a short look and the outfield shows from further back. Don't want it? Press <b>🎥 Follow the ball</b> under the game and it stays off. If you had already turned it off, it still is."] },
     { v: "1.450.0", d: "Dec 28", k: "big", sw: ["wwagon"], items: ["👋 <b>Say hey to a new owner.</b> The Welcome Wagon is on Home Plate and My SmallBall now, and new owners take turns in it. Press <b>Say hey</b> and SmallBall's own note card opens, addressed to them with a hello already started. Make it sound like you, then press Send.", "It takes one note card. A box of 10 is in SmallBall's shop, and every Ticket Pack has one. Once your note is sent, <a href=\"https://smallball.club/welcome/\" target=\"_blank\">the Welcome Wagon</a> thanks you by name."] },
@@ -15958,6 +16021,8 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
     const ph = '<button type="button" class="chx-pt" aria-expanded="' + CHAS.open + '">🧢 <span class="chx-lb">Playing as</span> ' + logoImg(cid, "sbx-logo-tab") + "<b>" + esc(cnm) + "</b>" + (cst != null ? sbOf(cid, cst) : "") +
       (oppNm ? '<span class="chx-vs">vs ' + esc(oppNm) + "</span>" : "") + '<span class="chx-sw">' + (CHAS.open ? "Close ▴" : "Switch ▾") + "</span></button>" + (CHAS.open ? '<div class="chx-ch">' + chips + "</div>" : "");
     if (pill.dataset.h !== ph) { pill.dataset.h = ph; pill.innerHTML = ph; }
+    const tb = document.getElementById("sbx-tsec"), tr = tb && tb.getBoundingClientRect();   // under the page tabs, never on them
+    pill.style.top = tr && tr.height && tr.top < 140 && tr.bottom > 0 ? Math.round(tr.bottom) + 6 + "px" : "";
   }
   // 🧢 Games page: SmallBall's PLAYING AS card (club, stars, last 10) becomes a club switcher. A "⇄ Switch club" tag
   // and a ▾ after the name show it can be clicked; a click opens your clubs (⏳ when each can play its next official
