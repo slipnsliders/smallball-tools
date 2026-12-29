@@ -124,11 +124,11 @@ const show = async (w) => { now = SHOW + MIN; assert.ok((await draw(w)).draw); a
   const L = w.lines(); assert.equal(L.length, 32); assert.ok(L.every((l) => l.length <= 90 && /SIM CUP Mo Mode( Elite)? · /.test(l)), "short enough"); const e = w.bet(w.lab(/Mo Mode Elite · .*wins/)), m = w.bet(w.lab(/Mo Mode · .*wins/)); assert.deepEqual([e, m].map((b) => b.Pick.split("|")[3]), ["6", "5"]);
   w.feed.open = false; now = SHOW + 2 * DAY + 2 * HR; const id = (b) => b.Pick.split("|")[1], pl = (b, k) => [id(b), ...w.feed.in.filter((x) => x.bk === k && x.id !== id(b)).map((x) => x.id)].slice(0, 4); w.feed.res = { 6: { places: pl(e, 6), t: now }, 5: { places: pl(m, 5).reverse(), t: now } }; w.tick(11); assert.deepEqual([e.Status, m.Status], ["Won", "Lost"]);
 }
-{ // the retired legends in Elite, and the stars the bracket was made with
+{ // Elite through the real bot, priced from the stars the bracket was made with
   const w = world(6); for (let i = 0; i < 6; i++) await w.put("simcup:e:" + (100 + i), "{}", { metadata: { n: "Club " + (100 + i), at: 1000 + i, eh: "o" + i, s: 80 - i } }); w.stars = {};
-  now = LOCK + 2 * MIN; await w.sync(); const E = w.feed.in.filter((x) => x.bk === 4), lg = E.filter((x) => x.lg); assert.equal(E.length, 10); assert.equal(lg.length, 4); const L = w.lines(); assert.equal(L.filter((l) => /Elite .* wins it all/.test(l)).length, 10, "every club has a price, with no Hill star list at all: legends too");
-  assert.match(L[0], /The Iliad wins it all/, "the best stars, the favorite"); const leg = w.bet(w.lab(/The Iliad wins/)), club = w.bet(w.lab(/Club 100 wins/)), four = w.bet(w.lab(/Club 100 makes/)); w.stars = world(1).stars; now = SHOW + 70 * MIN; await w.sync(); await draw(w); now = SHOW + 2 * DAY + 5 * HR; await draw(w, 3); assert.ok((await w.adm({ do: "result", n: 1, bk: 4, places: ["111656", "100", "17020", "101"] })).ok); w.tick(11);
-  assert.deepEqual([leg, club, four].map((x) => x.Status), ["Won", "Lost", "Won"], "bets go by the real finish, not by who gets the ticket");
+  now = LOCK + 2 * MIN; await w.sync(); const E = w.feed.in.filter((x) => x.bk === 4); assert.equal(E.filter((x) => !x.lg).length, 6); const L = w.lines().filter((l) => /Elite .* wins it all/.test(l)); assert.equal(L.length, E.length, "every club has a price, with no Hill star list at all");
+  assert.ok(L.findIndex((l) => /Club 100/.test(l)) < L.findIndex((l) => /Club 105/.test(l)), "better stars, shorter odds"); const a = w.bet(w.lab(/Club 100 wins/)), b = w.bet(w.lab(/Club 101 wins/));
+  now = SHOW + 70 * MIN; await w.sync(); w.feed.in = w.feed.in.filter((x) => x.id !== "101"); w.tick(); assert.deepEqual([a, b].map((x) => x.Status), ["Open", "Push"], "a club taken out of the bracket: money back"); await draw(w); now = SHOW + 2 * DAY + 5 * HR; await draw(w, 3); assert.ok((await w.adm({ do: "result", n: 1, bk: 4, places: ["100", "102", "103", "104"] })).ok); w.tick(11); assert.equal(a.Status, "Won");
 }
 { // the prices: every club's chances add up, better stars never cost less, the house keeps an edge
   const G = world().G, imp = (o) => (o < 0 ? -o / (100 - o) : 100 / (100 + o));
