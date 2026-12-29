@@ -151,7 +151,7 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 <ol class="steps">
 <li><b>Sign up</b>Enter as many clubs as you like by Friday, 6 PM ET. Each bracket takes 32+ clubs.</li>
 <li><b>Get your bracket</b>We copy your lineup and your players' skills from your club's latest Good Match game, and put you with clubs near your stars. 8★ and up? Each owner sends one club to Elite.</li>
-<li><b>Watch</b>Friday, Saturday and Sunday at 8 PM ET. Lose twice and you're out.</li>
+<li><b>Watch</b>Friday at 9:10 PM ET, Saturday and Sunday at 8 PM ET. Lose twice and you're out.</li>
 <li><b>Win real tickets</b>The top 4 in every regular bracket get a prize. Win Elite and it's a Stadium ticket.</li>
 </ol><div class="plan"><h3>Your best move: one last Good Match</h3><p>Your latest Good Match game locks in your lineup and your players' skills for the whole weekend. So train up first, set your best lineup, then play one more Good Match game on Friday, a few hours before the 6 PM ET deadline. Tired players are fine: every club starts the Sim Cup fully rested.</p></div></section>
 <section class="links">
@@ -270,7 +270,7 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 <details><summary>Do I have to use the Sim Cup Manager?</summary><p>No. Without a plan of your own, your club plays the standard one, and it's a good one. The <a href="manager/">Manager</a> is there if you want to call more steals, save your pinch hitters or pick your own closer.</p></details>
 <details><summary>Is it really live?</summary><p>The show is live. Each night's games are made from a public random number that doesn't exist until a minute after that night starts, so nobody can know a result early, us included.</p></details>
 <details><summary>What if the losers bracket club wins the grand final?</summary><p>Then both clubs have lost once, so they play one more game for the title.</p></details>
-<details><summary>Can I bet on it?</summary><p>Yes, with Club Bucks (play money, never real money). Bets stay open until the tournament starts<span id="q-bet"></span>, then they close. After Friday's and Saturday's shows you can bet again, at new odds, on the clubs still in, until the next night starts at 8:00 PM ET. Each bracket opens for bets once it has four clubs, and if a club changes bracket or ends up on the waiting list, bets on it are paid back. If a club loses its Play-In game, bets on it lose. Pick who wins it all or who makes the top four on the <a href="../hill/bets/#simcup">Bet Board</a>.</p></details>
+<details><summary>Can I bet on it?</summary><p>Yes, with Club Bucks (play money, never real money). Bets stay open until the tournament starts<span id="q-bet"></span>, then they close. After Friday's and Saturday's shows you can bet again, at new odds, on the clubs still in, until the next night starts at 8 PM ET. Each bracket opens for bets once it has four clubs, and if a club changes bracket or ends up on the waiting list, bets on it are paid back. If a club loses its Play-In game, bets on it lose. Pick who wins it all or who makes the top four on the <a href="../hill/bets/#simcup">Bet Board</a>.</p></details>
 <details><summary>Which games count as my latest Good Match?</summary><p>Any game SmallBall marks as a Good Match since December 15, whether you started it or the other club did, home or away. Pro League games and exhibitions don't count.</p></details>
 <details><summary>Will people see my players' skills?</summary><p>No. We need the exact numbers to run the game, but we never publish them.</p></details>
 <details><summary>Do these games count anywhere?</summary><p>Only in the Sim Cup's own <a href="results/">standings and game history</a>. They stay out of SmallBall's standings, Real Stats, the record books and Hold the Hill.</p></details>
@@ -294,10 +294,11 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
     var o = { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }, d = new Date(ms), et = d.toLocaleString('en-US', Object.assign({ timeZone: 'America/New_York' }, o)), my = d.toLocaleString('en-US', o);
     return et + ' ET' + (my === et ? '' : ' (' + d.toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' }) + ' your time)');
   }
-  // "Fri, Jan 1 to Sun, Jan 3, 8:00 PM ET each night"
+  // "Fri, Jan 1, 9:10 PM ET, then Sat and Sun, 8:00 PM ET (7:10 PM and 6:00 PM your time)"; one time when every night starts alike
   function nights() {
-    var N = S.nights || [], d = function (t) { return new Date(t).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/New_York' }); }, h = function (z) { return new Date(S.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: z }); };
-    if (N.length < 2) return when(S.at); var et = h('America/New_York'), my = h(undefined);
+    var N = S.nights || [], d = function (t) { return new Date(t).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/New_York' }); }, h = function (z, t) { return new Date(t || S.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: z }); };
+    if (N.length < 2) return when(S.at); var et = h('America/New_York'), my = h(undefined), et2 = h('America/New_York', N[1]), wd = function (t) { return new Date(t).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/New_York' }); };
+    if (et2 !== et) return d(N[0]) + ', ' + et + ' ET, then ' + N.slice(1).map(wd).join(' and ') + ', ' + et2 + ' ET' + (my === et ? '' : ' (' + my + ' and ' + h(undefined, N[1]) + ' your time)');
     return d(N[0]) + ' to ' + d(N[N.length - 1]) + ', ' + et + ' ET each night' + (my === et ? '' : ' (' + my + ' your time)');
   }
   function show(v) {

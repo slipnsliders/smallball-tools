@@ -452,7 +452,7 @@ async function entriesRoute(req, env) {
 // `n` goes up by itself and the dates move a week (simCupNow). Bets (HoldTheHill.gs sim* block) close at `at`.
 // KV: one key per club (simcup:e:<club>), so two sign-ups at once can't erase each other; simcup:cfg = the settings; simcup:res:<n>:<bk> = places.
 const SIMCUP = 'simcup:e:', SIM_FEW = 4, SIM_LOCK = 90000;   // a bracket with fewer clubs than SIM_FEW joins the next one up
-const SIMCUP_NIGHT = { at: Date.UTC(2027, 0, 2, 1), close: Date.UTC(2027, 0, 1, 23), nights: 3 };   // Benton's pick: Friday to Sunday, 8 PM ET; lineups lock Friday, 6 PM ET (the organizer page can change it). `at` = the first night
+const SIMCUP_NIGHT = { at: Date.UTC(2027, 0, 2, 2, 10), close: Date.UTC(2027, 0, 1, 23), nights: 3 }, SIM_AT_WAS = Date.UTC(2027, 0, 2, 1), SIM_LATER = 20;   // Benton, Dec 29: "Sim Cup should drop at 7:10 MT" every Friday (9:10 PM ET), Saturday and Sunday at 8 PM ET (SIM_LATER, Eastern hour); lineups lock Friday, 6 PM ET (the organizer page can change it). `at` = the first night. SIM_AT_WAS = the 8 PM Friday it was saved with before
 // Mo Mode (Benton, Dec 28: "Small Mo Mode bracket every weekend? People could train specific multi pitcher teams", then "7.9* and under and an elite mo mode
 // bracket"): 12 innings, a new pitcher every inning, all 12 men play. Two brackets of SIM_MO clubs from cup SIM_MO_FROM on, for clubs whose owner picked it (`mo`).
 const SIM_BKS = [1, 2, 3, 4, 5, 6], SIM_MO = 8, SIM_MO_FROM = 2, SIM_MO_MEN = 12;
@@ -463,9 +463,9 @@ const simBk = (st) => (st == null ? 3 : st < 5 ? 1 : st < 8 ? 2 : 3);
 const simShown = (n) => (n == null ? null : Math.round(n + 9) / 10);
 // a club's number at sign-up: `s`. Sign-ups from Dec 27 have `st` = n / 10, or a whole rating off the owners list (then the lowest number in it)
 const simNum = (x) => (x.s != null ? x.s : x.st == null ? null : Number.isInteger(x.st) ? Math.max(1, x.st * 10 - 9) : Math.round(x.st * 10));
-function simLater(ms, days) {   // the same Eastern clock time so many days on, also when the clocks change
+function simLater(ms, days, hour) {   // the same Eastern clock time so many days on (or that Eastern `hour`), also when the clocks change
   const off = (t) => { const p = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(new Date(t)).forEach((x) => { p[x.type] = Number(x.value); }); return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - Math.floor(t / 60000) * 60000; };
-  const t = ms + days * 864e5; return t + off(ms) - off(t);
+  const et = ms + off(ms), want = (hour == null ? et : Math.floor(et / 864e5) * 864e5 + hour * 36e5) + days * 864e5, t = want - off(want - off(ms)); return t;
 }
 const simDc = (v) => String(v || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 40), SIM_MINE = 60;   // SIM_MINE = most clubs one email can put in
 const simJson = async (p) => { try { const r = await fetch(RAW + p, { cf: { cacheTtl: 120 }, signal: AbortSignal.timeout(6000) }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
@@ -577,8 +577,8 @@ async function drandAt(ms) {   // the first round published at or after this mom
   } catch (e) { }
   return null;
 }
-const simNights = (c) => (c.at ? Array.from({ length: c.nights || 1 }, (_, i) => simLater(c.at, i)) : []);   // when each night starts
-const simCupCfg = async (kv) => { const c = Object.assign({ ...SIMCUP_NIGHT, open: true, n: 1, off: false }, JSON.parse((await kv.get('simcup:cfg')) || '{}')); c.cap = c.bcap || 32; return c; };   // cap = clubs per bracket
+const simNights = (c) => (c.at ? Array.from({ length: c.nights || 1 }, (_, i) => simLater(c.at, i, i ? SIM_LATER : null)) : []);   // when each night starts: the first at `at`, the others at 8 PM Eastern
+const simCupCfg = async (kv) => { const c = Object.assign({ ...SIMCUP_NIGHT, open: true, n: 1, off: false }, JSON.parse((await kv.get('simcup:cfg')) || '{}')); if (c.at === SIM_AT_WAS) c.at = SIMCUP_NIGHT.at; c.cap = c.bcap || 32; return c; };   // cap = clubs per bracket
 async function simCupDraw(url, req, env) {
   const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...LOGO_CORS, 'content-type': 'application/json', 'cache-control': 'no-store' } });
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
