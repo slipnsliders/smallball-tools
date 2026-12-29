@@ -456,11 +456,12 @@ const SIMCUP_NIGHT = { at: Date.UTC(2027, 0, 2, 2, 10), close: Date.UTC(2027, 0,
 // Mo Mode (Benton, Dec 28: "Small Mo Mode bracket every weekend? People could train specific multi pitcher teams", then "7.9* and under and an elite mo mode
 // bracket"): 12 innings, a new pitcher every inning, all 12 men play. Two brackets of SIM_MO clubs from cup SIM_MO_FROM on, for clubs whose owner picked it (`mo`).
 const SIM_BKS = [1, 2, 3, 4, 5, 6], SIM_MO = 8, SIM_MO_FROM = 2, SIM_MO_MEN = 12;
-// 👑 Legends (Benton, Dec 29: "4 Legendary Small ball teams picked. All retired", "entered just like any other team but given a special gold frame", "pick one from each
-// era"): retired clubs that play in Elite from cup SIM_LG_FROM on, as ghosts nobody signs up. They only fill free spots (never push an owner into the Play-In), aren't in
-// when Elite is too short to run, and stay out if their own owner signs them up. s = SmallBall's 1 to 100 stars, lg = the years on the tile. Their skills are one saved
-// snapshot in the private repo (scripts/simcup-legends.json): change a club there and here together, and in scripts/hill-stars.mjs (betting lines).
+// 👑 Legends (Benton, Dec 29: "4 Legendary Small ball teams picked. All retired", then "how about the winner of elite goes up against one each week after final win?"):
+// retired clubs that are never in a bracket. After Sunday's Elite final its champion plays one, in turn from cup SIM_LG_FROM on, for pride: that game (br 'X') never touches
+// places, prizes or bets. `legend` beside the field names it. s = SmallBall's 1 to 100 stars, lg = its years. Their skills are one saved snapshot in the private repo
+// (scripts/simcup-legends.json): change a club there and here together.
 const SIM_LG_FROM = 1, SIM_LEGENDS = [{ id: '111656', n: 'The Iliad', s: 94, lg: 'Class of 2002' }, { id: '17020', n: 'The Regulators', s: 92, lg: '2004 to 2005' }, { id: '122631', n: 'The Chicago Mob', s: 88, lg: '2004 to 2009' }, { id: '586', n: 'Fiji Islanders', s: 93, lg: '2016 to 2019' }];
+const simLegend = (n, F) => { const L = SIM_LEGENDS.filter((x) => !(F || []).some((y) => y.id === x.id)), x = n >= SIM_LG_FROM && L.length ? SIM_LEGENDS[(n - SIM_LG_FROM) % SIM_LEGENDS.length] : null, y = x && (L.includes(x) ? x : L[0]); return y ? { id: y.id, n: y.n, st: simShown(y.s), lg: y.lg } : null; };   // one that came back and signed up is a club like any other, so the next one steps in
 const SIM_BALL_FROM = 2;   // the first cup played with Standard Sim Cup Ball (steals, bunts, pinch men, bullpens and each owner's plan). Only words on the manager page: the lock turns it on (BALL=1 scripts/simcup-lock.sh, private repo)
 const simBk = (st) => (st == null ? 3 : st < 5 ? 1 : st < 8 ? 2 : 3);
 // Stars as players see them (the Club Kit's star style, Benton Dec 26): SmallBall's 1 to 100 number n rounds UP to a rating, and the decimal is the
@@ -517,7 +518,6 @@ function simField(L, S, cap, final, n, MEN) {
   F.forEach((x) => { if (x.st == null || x.st < 8 || x.bk > 4) return; const p = pick[x.o], a = el[x.id] === 1, b = p && el[p.id] === 1; if (!p || (a && !b) || (a === b && x.st > p.st)) pick[x.o] = x; });
   F.filter((x) => pick[x.o] === x).slice(0, simMax(cap)).forEach((x) => { x.bk = 4; });
   if (final) [[4, 3], [1, 2], [2, 3], [3, 2]].forEach(([a, b]) => { const A = F.filter((x) => x.bk === a); if (A.length && A.length < SIM_FEW) A.forEach((x) => { x.was = x.was || a; x.bk = b; }); });
-  const E = F.filter((x) => x.bk === 4).length; if (n >= SIM_LG_FROM && (E >= SIM_FEW || !final)) SIM_LEGENDS.filter((x) => !F.some((y) => y.id === x.id)).slice(0, Math.max(0, cap - E)).forEach((x, i) => { F.push({ id: x.id, n: x.n, at: 0, st: simShown(x.s), bk: 4, o: 9001 + i, lg: x.lg }); });
   return simSpots(F, cap);
 }
 // 🧢 A manager's plan (Benton, Dec 28: "Sim Cup Manager page where folks can control who's bull pen starter, etc", "Let it batch apply to all their teams"):
@@ -556,7 +556,7 @@ async function simFreeze(kv, n, f) {
 async function simCupNow(kv) {
   let c = await simCupCfg(kv), N = simNights(c); const now = Date.now(), save = (n, r) => kv.put('simcup:f:' + n, JSON.stringify(r)), rec = async () => JSON.parse((await kv.get('simcup:f:' + c.n)) || 'null');
   let f = c.close && now >= c.close + SIM_LOCK ? await rec() : null;
-  if (!f && c.close && now >= c.close + SIM_LOCK) { f = { n: c.n, in: simField((await simList(kv)).filter((x) => x.at < c.close), await simJson('simcup/stars.json'), c.cap, true, c.n, c.n >= SIM_MO_FROM ? await simJson('simcup/men.json') : null) }; await save(c.n, f); await simFreeze(kv, c.n, f).catch(() => {}); }
+  if (!f && c.close && now >= c.close + SIM_LOCK) { f = { n: c.n, in: simField((await simList(kv)).filter((x) => x.at < c.close), await simJson('simcup/stars.json'), c.cap, true, c.n, c.n >= SIM_MO_FROM ? await simJson('simcup/men.json') : null) }; f.legend = simLegend(c.n, f.in); await save(c.n, f); await simFreeze(kv, c.n, f).catch(() => {}); }
   if (f && N.length && now >= N[N.length - 1] + 16 * 36e5) {   // Monday, noon ET
     await save(c.n, Object.assign(f, { at: c.at, close: c.close, nights: N, off: c.off, cap: c.cap }));
     let at = c.at, close = c.close; do { at = simLater(at, 7); close = simLater(close, 7); } while (close <= now);
@@ -609,10 +609,11 @@ async function simCupGame(kv, cfg, f, o) {   // answers an error text, or '' whe
   const id = I(Number(o.id), 999), night = I(Number(o.night), 9); if (!id) return 'Which game?';
   if (o.gone === true) { await kv.delete(simGameKey(cfg.n, id)); return ''; }
   if (!night || night > simNights(cfg).length || !(await kv.get(simDrawKey(cfg.n, night)))) return 'That night\'s games haven\'t been drawn yet.';
-  let pis = 0; const bks = [], side = (x) => { const c = String((x && x.id) || '').replace(/\D/g, '').slice(0, 9), s = x ? I(x.s, 99) : null, r = f && f.in.find((y) => y.id === c && !y.wait); if (r) { bks.push(r.bk); if (r.pi) pis++; } return r && s != null ? Object.assign({ id: c, n: T(r.n, 40), s }, I(x.seed, 64) ? { seed: x.seed } : {}) : null; };
-  const a = side(o.a), b = side(o.b); if (!a || !b || a.id === b.id || bks[0] !== bks[1]) return 'Both clubs have to be in the same bracket of this field, each with a score.'; if (a.s === b.s) return 'A game can\'t end in a tie.';
+  const lgd = o.br === 'X' && f && f.legend; let pis = 0; const bks = [], side = (x) => { const c = String((x && x.id) || '').replace(/\D/g, '').slice(0, 9), s = x ? I(x.s, 99) : null; if (lgd && c === lgd.id) return s == null ? null : { id: c, n: T(lgd.n, 40), s }; const r = f && f.in.find((y) => y.id === c && !y.wait); if (r) { bks.push(r.bk); if (r.pi) pis++; } return r && s != null ? Object.assign({ id: c, n: T(r.n, 40), s }, I(x.seed, 64) ? { seed: x.seed } : {}) : null; };
+  const a = side(o.a), b = side(o.b); if (!a || !b || a.id === b.id || (lgd ? bks.length !== 1 : bks[0] !== bks[1])) return 'Both clubs have to be in the same bracket of this field, each with a score.'; if (a.s === b.s) return 'A game can\'t end in a tie.';
+  if (o.br === 'X' && (!lgd || night !== simNights(cfg).length || ((((await simRes(kv, cfg.n)) || {})[bks[0]] || {}).places || [])[0] !== (a.id === lgd.id ? b : a).id)) return 'The legend game is on the last night, after that bracket\'s champion is in, and only the champion plays it.';
   if (o.br === 'P' && (night !== 1 || pis !== 2)) return 'A Play-In game is on the first night, between two clubs marked for it.';
-  const m = { night, bk: bks[0], br: ['W', 'L', 'F', 'P'].includes(o.br) ? o.br : 'W', rd: I(o.rd, 20) || 1, lab: T(o.lab, 40), a, b, inn: I(o.inn, 40) || 9, full: o.full === true, t: Date.now() }, star = T(o.star, 160);
+  const m = { night, bk: bks[0], br: ['W', 'L', 'F', 'P', 'X'].includes(o.br) ? o.br : 'W', rd: I(o.rd, 20) || 1, lab: T(o.lab, 40), a, b, inn: I(o.inn, 40) || 9, full: o.full === true, t: Date.now() }, star = T(o.star, 160);
   const nums = (L, n) => (Array.isArray(L) ? L.slice(0, n).map((v) => I(v, 99)) : []), men = (L, w) => [0, 1].map((i) => (((L || [])[i]) || []).slice(0, 30).map((r) => (Array.isArray(r) ? r.slice(0, w).map((v) => (typeof v === 'number' ? v : T(v, 40))) : [])));
   const B = o.box && typeof o.box === 'object' ? { line: [0, 1].map((i) => nums((o.box.line || [])[i], 40)), h: nums(o.box.h, 2), men: men(o.box.men, 10), ...(Array.isArray(o.box.pit) ? { pit: men(o.box.pit, 6) } : {}) } : null; if (B) m.box = 1;   // a man = name, position, AB, H, 2B, 3B, HR, RBI, BB, K; these columns only: skills never get in. pit (Mo Mode, a new pitcher every inning) = name, outs, H, R, BB, K
   const was = (await kv.getWithMetadata(simGameKey(cfg.n, id))).metadata; if (was && was.t) m.t = was.t;
@@ -626,7 +627,7 @@ async function simCupResults(url, req, env) {
   const { cfg, f } = await simCupNow(kv), n = Number(url.searchParams.get('n') || cfg.n); if (!Number.isInteger(n) || n < 1 || n > cfg.n) return out({ error: 'No such cup.' }, 404);
   const box = Number(url.searchParams.get('box')); if (box) return out({ ok: true, box: JSON.parse((await kv.get(simGameKey(n, box))) || 'null') }, 200, 60);
   const pre = 'simcup:g:' + n + ':', [p, res, old] = await Promise.all([kv.list({ prefix: pre }), simRes(kv, n), n < cfg.n ? kv.get('simcup:f:' + n) : null]), F = n < cfg.n ? JSON.parse(old || 'null') || {} : Object.assign({ nights: simNights(cfg), off: cfg.off }, f || {});
-  return out({ ok: true, n, cups: cfg.n, off: !!F.off, nights: F.nights || [], res, in: (F.in || []).filter((x) => !x.wait).map((x) => ({ id: x.id, n: x.n, st: x.st, bk: x.bk, pi: x.pi })), games: p.keys.map((k) => Object.assign({ id: Number(k.name.slice(pre.length)) }, k.metadata)) });
+  return out({ ok: true, n, cups: cfg.n, off: !!F.off, nights: F.nights || [], res, legend: F.legend || null, in: (F.in || []).filter((x) => !x.wait).map((x) => ({ id: x.id, n: x.n, st: x.st, bk: x.bk, pi: x.pi })), games: p.keys.map((k) => Object.assign({ id: Number(k.name.slice(pre.length)) }, k.metadata)) });
 }
 async function simCupRoute(req, env) {
   const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({ ...LOGO_CORS, 'content-type': 'application/json' }, extra || {}) });
@@ -636,8 +637,9 @@ async function simCupRoute(req, env) {
   // this weekend while sign-ups are open; the frozen field and `next` weekend after the lock
   const pub = async (L) => {
     const S = await simJson('simcup/stars.json'), late = shut(), cut = L.filter((x) => !late || x.at < cfg.close);
-    return { ok: true, n: cfg.n, now, off: cfg.off, at: cfg.at, nights: simNights(cfg), close: cfg.close, open: cfg.open && !late, cap: cfg.cap, max: simMax(cfg.cap), mo: { from: SIM_MO_FROM, cap: SIM_MO }, in: f ? f.in : simField(cut, S, cfg.cap, late, cfg.n, late && cfg.n >= SIM_MO_FROM ? await simJson('simcup/men.json') : null),
-      next: late ? { n: cfg.n + 1, at: simLater(cfg.at, 7), nights: simNights(cfg).map((t) => simLater(t, 7)), close: simLater(cfg.close, 7), open: cfg.open, in: simField(L, S, cfg.cap, false, cfg.n + 1) } : null };
+    const F = f ? f.in : simField(cut, S, cfg.cap, late, cfg.n, late && cfg.n >= SIM_MO_FROM ? await simJson('simcup/men.json') : null);
+    return { ok: true, n: cfg.n, now, off: cfg.off, at: cfg.at, nights: simNights(cfg), close: cfg.close, open: cfg.open && !late, cap: cfg.cap, max: simMax(cfg.cap), mo: { from: SIM_MO_FROM, cap: SIM_MO }, legend: f ? f.legend || null : simLegend(cfg.n, F), in: F,
+      next: late ? { n: cfg.n + 1, at: simLater(cfg.at, 7), nights: simNights(cfg).map((t) => simLater(t, 7)), close: simLater(cfg.close, 7), open: cfg.open, legend: simLegend(cfg.n + 1), in: simField(L, S, cfg.cap, false, cfg.n + 1) } : null };
   };
   if (req.method === 'GET') {
     const pn = new URL(req.url).searchParams.get('plans');

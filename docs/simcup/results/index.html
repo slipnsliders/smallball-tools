@@ -76,7 +76,8 @@ th:first-child,td:first-child{text-align:right;color:var(--gold);font-weight:700
     var R = {}, row = function (c) { return R[c.id] = R[c.id] || { id: c.id, n: c.n, w: 0, l: 0, f: 0, a: 0, titles: 0, last: 0, by: {}, lab: '' }; };
     if (!all) F.forEach(function (c) { if (c.bk === bk) row(c).pi = c.pi; });
     D.forEach(function (d) {
-      d.games.forEach(function (g) { if (!all && g.bk !== bk) return; [[g.a, g.b], [g.b, g.a]].forEach(function (p) { var r = row(p[0]); r.n = p[0].n; r.f += p[0].s; r.a += p[1].s; if (p[0].s > p[1].s) r.w++; else { r.l++; r.last = g.id; r.lab = g.lab; if (g.br === 'P') { r.out = true; r.last = 0; } } }); });
+      d.games.forEach(function (g) { if (g.br === 'X' || (!all && g.bk !== bk)) return;   // the legend game is for pride: not in the standings
+        [[g.a, g.b], [g.b, g.a]].forEach(function (p) { var r = row(p[0]); r.n = p[0].n; r.f += p[0].s; r.a += p[1].s; if (p[0].s > p[1].s) r.w++; else { r.l++; r.last = g.id; r.lab = g.lab; if (g.br === 'P') { r.out = true; r.last = 0; } } }); });
       BK.forEach(function (b) { if (!all && b[0] !== bk) return; ((d.res && d.res[b[0]] && d.res[b[0]].places) || []).forEach(function (id, i) { var r = R[id]; if (!r) return; if (!i) r.titles++; if (!all) r.place = i + 1; }); });
     });
     return Object.keys(R).map(function (k) { return R[k]; }).sort(all
