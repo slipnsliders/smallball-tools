@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.456.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.456.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.456.2 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.456.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.456.3 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.456.3 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.456.3 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.456.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.70 |
@@ -32,6 +32,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎨 **On the drawing board** (website): Team Small vs. Team Ball and other Sim Cup ideas being tested, with a link to send yours.
 - 🎬 Website front page: each visit opens on the next picture (ballpark, film, Soccer), and they keep turning while your mouse rests on them.
 - 👋 **Welcome Wagon** (website): [smallball.club/welcome](https://smallball.club/welcome/) lists SmallBall's newest owners. Pick one, copy a starter note, and say hello with a SmallBall Note Card or a game. Its trainer link now carries the club and your words, ready for a kit that can fill the note in. Every card now says when they joined and shows the owner's own little man in their club's colors. New owners who are playing come first, a Recently welcomed list says who said hello, and returning owners have a Welcome back group. The wagon itself rolls across the top of the page.
+
+## December 29, 2026 (Club Kit 1.456.3: Sim Cup start time)
+- 🏆 **The Weekend Sim Cup starts at 9:10 PM ET on Fridays** (Club Kit 1.456.3, website, bot and promo video): Saturday and Sunday stay at 8 PM ET, and sign-ups still close Friday, 6 PM ET. Bets stay open until the show starts.
 
 ## December 29, 2026 (Club Kit 1.456.2: tidier phone buttons)
 - 📱 **Tidier buttons under the game on phones** (Club Kit 1.456.2): the rows line up edge to edge, nothing sticks out past the side anymore, and every button is easier to tap. The speeds have the top row to themselves.
@@ -171,7 +174,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## December 27, 2026 (Club Kit 1.430.0: the 2005 pages, freshened up)
 - ✨ **The 2005 team page and lists, freshened up** (Club Kit 1.430.0, computers): the same layout, art and colors, with softer corners, bigger text, cleaner tables and round buttons, day and night.
-- 🤖 **The Weekend Sim Cup** (website and Discord bot, smallball.club/simcup/): a tournament every weekend where nobody has to press Play. Any club is welcome, in brackets by stars (under 5★, 5 to 7.9★, 8 to 10★) plus Elite (8★ and up, one club per owner; the owner picks which), double elimination, simulated on SmallBall's own engine and shown on SBSN Friday to Sunday, 8 PM ET. Sign-ups close and lineups lock Friday, 6 PM ET; after that you're signing up for the next weekend, and a club stays in until you take it out. The Elite champion wins a Stadium ticket, and the other 15 top-four spots win a Quick Train ticket each. The first weekend only (January 1 to 3), the under 5★ champion wins a Deluxe Trainer ticket instead. The page has a countdown and a wall of who's in. [Standings and game history](https://smallball.club/simcup/results/) fill in as each game airs, with box scores and records. It isn't official SmallBall, and the page says so.
+- 🤖 **The Weekend Sim Cup** (website and Discord bot, smallball.club/simcup/): a tournament every weekend where nobody has to press Play. Any club is welcome, in brackets by stars (under 5★, 5 to 7.9★, 8 to 10★) plus Elite (8★ and up, one club per owner; the owner picks which), double elimination, simulated on SmallBall's own engine and shown on SBSN Friday at 9:10 PM ET, Saturday and Sunday at 8 PM ET. Sign-ups close and lineups lock Friday, 6 PM ET; after that you're signing up for the next weekend, and a club stays in until you take it out. The Elite champion wins a Stadium ticket, and the other 15 top-four spots win a Quick Train ticket each. The first weekend only (January 1 to 3), the under 5★ champion wins a Deluxe Trainer ticket instead. The page has a countdown and a wall of who's in. [Standings and game history](https://smallball.club/simcup/results/) fill in as each game airs, with box scores and records. It isn't official SmallBall, and the page says so.
 
 ## December 27, 2026 (Club Kit 1.429.0: roster order on every team page)
 - 🔢 **Roster order on every team page** (Slip’s ask): the button used to show on your own clubs only. Now it’s on every club’s page, and above the players on the 2005 team page. It lists the men in the order SmallBall keeps them on the club, each with his number. Press it again for the usual order; if you sort by a heading, one press brings roster order back. It only changes the list, never your lineup. Computers, phones and iPads.
