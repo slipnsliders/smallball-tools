@@ -65,7 +65,6 @@ def build(ed, v):
         f"// @version      {v}\n"
         f"// @description  {e['description']}\n"
         "// @match        https://play.smallball.com/*\n"
-        "// @exclude      https://play.smallball.com/soccer*\n"
         "// @run-at       document-idle\n"
         "// @inject-into  page\n"
         "// @grant        none\n"
@@ -75,7 +74,8 @@ def build(ed, v):
         "// ==/UserScript==\n"
         + e["note"]
     )
-    body = []
+    # ⚽ On SmallBall Soccer's page only sport.js (the ⚾/⚽ flip button) runs. Everything else is for baseball and stays in the block below.
+    body = [read("sport.js"), "if (!/^\\/soccer(?:\\/|$)/.test(location.pathname)) {\n"]
     for p in e["parts"]:
         if p == "FLAG":
             body.append(e["flag"] + "\n")
@@ -97,7 +97,7 @@ def build(ed, v):
                     lab += f.read()
             src = src.replace(LAB_MARK, lab)
         body.append(src if src.endswith("\n") else src + "\n")
-    return head + "".join(body)
+    return head + "".join(body) + "}\n"
 
 
 # 🏟 SmallBall Skins: the computer kit's skins.js as its own small userscript for phones and iPads. It has to run at

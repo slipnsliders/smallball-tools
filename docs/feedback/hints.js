@@ -8,6 +8,7 @@
 (function (root) {
   'use strict';
   var R = {
+    sport: /\bsoccer\b.{0,25}(button|switch|flip|toggle)|(flip|switch|toggle).{0,25}\bsoccer\b/,
     tnpromo: /smallball tonight|tonight (video|promo|reminder)/, wnpop: /what'?s new/, sbsnask: /ask for (a )?(live|sbsn)|would you watch/, cardmsg: /card (message|pop|nudge|party)|rip party|packs? left|free cards?/, chnudge: /watch together|channel (nudge|invite|pop)/, sbsnch: /community channel|sbsn channel/,
     sbsn: /sbsn.{0,20}(live|chip|alert)|live chip/, cfbpop: /cfb|college football/, tcodes: /ticket codes?|many codes/, srank: /star (list )?rank/, rvinn: /inning (button|jump|skip)|(jump|skip) to (an |the )?inning/, clipnudge: /clip that/, clip: /\bclip (button|it|a play|a clip)|bug button|clipping/,
     wspeed: /watch (it )?faster|\b[358] ?[x×]\b|speed buttons?|faster speed/, easyw: /easy (watch|button|mode)|(skip|speed).{0,20}(waiting|dead (time|moments?)|between (pitches|innings))/, vdance: /victory danc|(danc|celebrat)\w* in (the|their) dugout|dugout (danc|scene|cut)|sad losers/, ballcam: /(follow|track|chase)(s|ing)? the ball|ball ?cam|camera|zoom(s|ed|ing)? in on/, mview: /multi.?view|(several|two|four|2|4) games at once/, ezchips: /play chips?|labels? (over|above) (the|his|their)/, wlive: /catch(es|ing)? up|(jump|hop|skip)(s|ped)? to (the )?live/, wspot: /(keep|lost|lose|save)s? my (spot|place)/, bigp: /\bxl\b|bigger players|extra large/, smooth: /smooth players|blocky|pixel/, sprfx: /modern finish|shading/,

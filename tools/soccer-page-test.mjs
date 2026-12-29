@@ -1,4 +1,5 @@
 // ⚽ The baseball kit stays off SmallBall Soccer (play.smallball.com/soccer) and still runs on baseball pages.
+// Only the ⚾/⚽ flip button (sport.js) may run there, and nothing shows until soccer opens (docs/soccer/flip.json); its own check: tools/sport-flip-test.mjs
 // usage: node tools/soccer-page-test.mjs [extension folder] [phone script] [iPad script]
 import { createRequire } from "module"; import fs from "fs"; import os from "os"; import path from "path";
 const require = createRequire(import.meta.url);
@@ -21,6 +22,6 @@ const ctx = await pw.chromium.launchPersistentContext(fs.mkdtempSync(path.join(o
 await route(ctx); await check(ctx, "computer"); await ctx.close();
 if (scripts.length) { const br = await pw.chromium.launch({ executablePath: "/usr/bin/google-chrome", headless: true, args: ["--no-sandbox"] });
   for (const f of scripts) { const code = fs.readFileSync(f, "utf8"), c = await br.newContext({ ...pw.devices[/iPad/.test(f) ? "iPad Pro 11" : "iPhone 13"] }); await route(c);
-    ok(/^\/\/ @exclude\s+https:\/\/play\.smallball\.com\/soccer\*$/m.test(code), path.basename(f) + ": skips /soccer in its header"); await check(c, path.basename(f), code); await c.close(); }
+    await check(c, path.basename(f), code); await c.close(); }
   await br.close(); }
 console.log(bad ? bad + " FAILED" : "all good"); process.exit(bad ? 1 : 0);
