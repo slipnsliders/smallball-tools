@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.451.0
+// @version      1.452.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @exclude      https://play.smallball.com/soccer*
@@ -642,7 +642,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.451.0";   // filled in by the build
+  const KIT_VERSION = "1.452.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4792,6 +4792,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.452.0", d: "Dec 28", k: "small", items: ["📝 <b>Write a note:</b> a new button on other owners' team pages. It opens SmallBall's own note card, already addressed to that club. You write it and press Send.", "✉️ <b>Message owner</b> shows on team pages in the 2005 and Modern layouts too."] },
     { v: "1.451.0", d: "Dec 28", k: "big", items: ["🎥 <b>Follow the ball is on, for the big moments.</b> You see the whole park, and on a deep ball, a ball in play with a man on second or third, or a tight spot late, the camera leans in and stays with the ball. Easy innings stay wide, fouls get a short look and the outfield shows from further back. Don't want it? Press <b>🎥 Follow the ball</b> under the game and it stays off. If you had already turned it off, it still is."] },
     { v: "1.450.0", d: "Dec 28", k: "big", sw: ["wwagon"], items: ["👋 <b>Say hey to a new owner.</b> The Welcome Wagon is on Home Plate and My SmallBall now, and new owners take turns in it. Press <b>Say hey</b> and SmallBall's own note card opens, addressed to them with a hello already started. Make it sound like you, then press Send.", "It takes one note card. A box of 10 is in SmallBall's shop, and every Ticket Pack has one. Once your note is sent, <a href=\"https://smallball.club/welcome/\" target=\"_blank\">the Welcome Wagon</a> thanks you by name."] },
     { v: "1.449.0", d: "Dec 28", k: "small", items: ["💤 <b>Quiet ProLeague clubs wear a zzz.</b> A light zzz on a ProLeague table means the club hasn't started a ProLeague game this season. A dark zzz means no BigLeague game either.", "📋 <b>The master list.</b> Press any zzz for every quiet club, league by league, with our guess at who is really gone: <a href='https://smallball.club/owners/inactive/' target='_blank' rel='noopener'>smallball.club/owners/inactive</a>."] },
@@ -27505,6 +27506,7 @@ html.sbx-t #sbx-my table.my-due thead{display:none}html.sbx-t #sbx-my table.my-d
   //   id · d: date · on: its switch in FEATURES ("fold" = the front page's own fold) or go: the settings part with its choices
   //   n: name (left out = the switch's own name) · x: one or two plain sentences · pc: 1 = computers and iPads only
   const KT_LOG = [
+    { id: "teamnote", d: "Dec 28", n: "📝 Write a note and ✉️ Message owner", x: "Both buttons are on other owners' team pages, in every layout. A note is one of SmallBall's own note cards, addressed for you." },
     { id: "wwagon", d: "Dec 28", on: "wwagon", x: "New owners take turns on Home Plate and My SmallBall. Press Say hey and a note card opens, addressed and started for you. You press Send." },
     { id: "look", d: "Dec 28", n: "🎨 One Look", x: "2005 or Modern, for the whole site at once: press Look in the 🧰 Club Kit menu. Your site colors are inside Modern, and the kit's own pages are light by day now." },
     { id: "hmpage", d: "Dec 27", on: "hmpage", x: "Every visit starts on Home Plate, SmallBall's 2005 home page, with a big My SmallBall button on top. Rather start on My SmallBall? The switch is at the bottom of that page." },
@@ -29015,6 +29017,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   setInterval(() => { if (fcHash() && !document.getElementById("sbx-fchat")) fcRoute(); }, 2000);
   // 👤 team pages (Slip, Dec 15: "a Message button on team/owner pages"): a ✉️ Message owner button in the club's header
   // (other owners' clubs only; it sits in the header, nowhere near the field)
+  const PM_TIP = "Send this club's owner a private message (💬 Chat → ✉️ Messages)";   // tp5Html draws this button too (class sbx-pmbtn), since the 2005 and Modern layout hides the header
   function pmTeamBtn() {
     const m = /^#\/team\/(\d+)/.exec(location.hash), head = document.querySelector("main .teamhead");
     let b = document.getElementById("sbx-pmteam");
@@ -29022,11 +29025,11 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     if (b && b.dataset.id === m[1] && head.contains(b)) return;
     b?.remove(); b = document.createElement("button"); b.type = "button"; b.id = "sbx-pmteam"; b.dataset.id = m[1];
     b.style.cssText = "margin:6px 0 0 8px;padding:5px 12px;border-radius:999px;border:1px solid rgba(242,183,5,.6);background:rgba(242,183,5,.14);color:inherit;font:800 13px/1.2 system-ui,sans-serif;cursor:pointer;vertical-align:middle";
-    b.textContent = "✉️ Message owner"; b.title = "Send this club's owner a private message (💬 Chat → ✉️ Messages)";
+    b.textContent = "✉️ Message owner"; b.title = PM_TIP;
     head.appendChild(b);
   }
   document.addEventListener("click", async (e) => {
-    const b = e.target.closest && e.target.closest("#sbx-pmteam"); if (!b) return;
+    const b = e.target.closest && e.target.closest("#sbx-pmteam, .sbx-pmbtn"); if (!b) return;
     const id = b.dataset.id, h1 = document.querySelector("main .teamhead h1"), info = { n: h1 ? h1.textContent.replace(/\s+/g, " ").trim().slice(0, 40) : "", o: "" }, cur = String((document.getElementById("who-team") || {}).value || "");
     if (ownIds().has(cur)) info.from = cur;   // from the club you're playing as
     if (!hcLinked()) { try { sessionStorage.setItem("sbx-pm-back", "1"); } catch (_) {} location.href = "https://smallball.club/alerts/#kit=1"; return; }
@@ -29038,7 +29041,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   // 📝 The note card helper: the trainer opened with #sbxnote=<club>&t=<words> (👋 Say hey below, and smallball.club/welcome/) opens SmallBall's
   // own "Write a note" window from the Box of Notes in the tray, picks the club and fills the words in. It never presses Send and never sends
   // anything itself: one note at a time, and Send is always the player's. The starter words match words() in docs/welcome/welcome.js: change both.
-  const NTK = { busy: false }, ntkBox = (id) => (((TX.inv[id] || {}).t) || []).filter((t) => t.kind === "notebox" && Number(t.arg) > 0).sort((a, b) => a.arg - b.arg)[0];
+  const NTK = { busy: false }, NTK_TIP = "Opens SmallBall's own note card, already addressed to this club. You press Send.", ntkBox = (id) => (((TX.inv[id] || {}).t) || []).filter((t) => t.kind === "notebox" && Number(t.arg) > 0).sort((a, b) => a.arg - b.arg)[0];
   // a club of yours with note cards: the one you're on, then any whose tickets were seen with a box, then the rest (each read again to be sure)
   async function ntkFind(first) {
     const ids = [...new Set([...(/^[1-9]\d*$/.test(first) ? [first] : []), ...shownIds()])], seen = (id) => (id === first ? 0 : ntkBox(id) ? 1 : 2); let err = 0;
@@ -29046,6 +29049,31 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     for (const id of ids) { await txLoadOne(id); if (TX.inv[id].err) { err++; continue; } if (ntkBox(id)) return { id }; await sleep(120); }
     return { err };
   }
+  // 📝 Write a note on other owners' team pages: the button for today's layout (tp5Html draws the 2005 and Modern one), and the press for both
+  function ntkBtn() {   // the 2005 and Modern team pages draw their own (tp5Html); this one is for today's layout
+    const m = /^#\/team\/(\d+)/.exec(location.hash), head = document.querySelector("main .teamhead");
+    let b = document.getElementById("sbx-notebtn");
+    if (!on("tixinv") || !m || !head || ownIds().has(m[1]) || !ownIds().size) { b?.remove(); return; }
+    if (b && b.dataset.id === m[1] && head.contains(b)) return;
+    b?.remove(); b = document.createElement("button"); b.type = "button"; b.id = b.className = "sbx-notebtn"; b.dataset.id = m[1];
+    b.style.cssText = "margin:6px 0 0 8px;padding:5px 12px;border-radius:999px;border:1px solid rgba(242,183,5,.6);background:rgba(242,183,5,.14);color:inherit;font:800 13px/1.2 system-ui,sans-serif;cursor:pointer;vertical-align:middle";
+    b.textContent = "📝 Write a note"; b.title = NTK_TIP;
+    head.appendChild(b);
+  }
+  document.addEventListener("click", async (e) => {
+    let b = e.target.closest && e.target.closest(".sbx-notebtn"); if (!b || NTK.busy) return;
+    if (b.dataset.shop) { location.hash = "#/shop"; return; }
+    NTK.busy = true; b.textContent = "📝 Finding your note cards…";
+    const r = await ntkFind(String((document.getElementById("who-team") || {}).value || "")).catch(() => ({ err: 1 })); NTK.busy = false;
+    // the page may have been drawn again meanwhile: carry on, unless you went to another page
+    if (!location.hash.startsWith("#/team/" + b.dataset.id)) return;
+    if (!b.isConnected) b = [...document.querySelectorAll(".sbx-notebtn")].find((x) => x.dataset.id === b.dataset.id) || b;
+    if (r.id) { b.textContent = "📝 Write a note"; location.href = "/training?team=" + r.id + "&sbxst=1#sbxnote=" + b.dataset.id; return; }
+    if (r.err) { b.textContent = "📝 Couldn't read your tickets. Try again"; return; }
+    b.dataset.shop = "1"; b.textContent = "📝 No note cards left. Get some ›"; b.title = "A box of 10 is $2 in SmallBall's shop, and every Ticket Pack has one.";
+  });
+  window.addEventListener("hashchange", () => setTimeout(ntkBtn, 600));
+  setInterval(ntkBtn, 2000);
   // a line above the trainer (never over the field), for when the note can't be opened
   function ntkSay(t) {
     let d = document.getElementById("sbx-notesay"); const mn = document.querySelector(".main");
@@ -29881,7 +29909,8 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     const bar = () => '<div class="tp5-try"><span>' + (TP5.kp ? "All your kit parts are on. <b>✓</b> keeps a part, <b>−</b> takes it off." : "") + "</span>" + (TP5.kp ? '<button type="button" data-tp5keep="">✓ Keep all</button>' : "") + '<button type="button" data-tp5build aria-pressed="' + TP5.build + '">🧩 Build my page</button>' + tp5RateB(["", ...Object.keys(TP5P)].map((k) => "team05" + k)) + '<button type="button" data-tp5off>↩ Today\'s layout</button></div>' +
       (TP5.undo ? '<div class="tp5-kl tp5-und" role="status"><span>' + (TP5.undo[0] ? "<b>" + esc(TP5.undo[0]) + "</b> is off. It waits in 🧩 Build my page." : "Your page changed.") + '</span><button type="button" data-tp5undo>↶ Undo</button></div>' : "") + tp5Fb("") + (TP5.build ? y05Tray("team", Y, !!P.mine) : "");
     const btn = (x) => { const b = mine && W[x] && tp5Src(x); return b ? '<span class="tp5-kw"><button type="button" data-tp5btn="' + x + '" title="' + esc(b.title) + '">' + esc(x === "log" ? "📜 Training log" + (b.dataset.pas === "1" ? " 🔋" : "") : b.textContent) + "</button>" + kp(x) + "</span>" : ""; };
-    const go = btn("plan") + btn("log") + (mine && W.play ? '<span class="tp5-kw"><a href="/training?team=' + id + '">🏋️ Training</a><a class="tp5-play" href="#/games">Play a game</a>' + kp("play") + "</span>" : "");
+    const go = btn("plan") + btn("log") + (mine && W.play ? '<span class="tp5-kw"><a href="/training?team=' + id + '">🏋️ Training</a><a class="tp5-play" href="#/games">Play a game</a>' + kp("play") + "</span>" : "") +
+      (!mine && ownIds().size && !ownIds().has(String(id)) ? (on("tixinv") ? '<span class="tp5-kw"><button type="button" class="sbx-notebtn" data-id="' + esc(id) + '" title="' + NTK_TIP + '">📝 Write a note</button></span>' : "") + (on("cchat") ? '<span class="tp5-kw"><button type="button" class="sbx-pmbtn" data-id="' + esc(id) + '" title="' + PM_TIP + '">✉️ Message owner</button></span>' : "") : "");
     let h = W.teamtabs && kp("teamtabs") ? '<div class="tp5-kl"><span>⬆ Club page tabs on top' + kp("teamtabs") + "</span></div>" : "";
     h += '<section class="tp5-box"><div class="tp5-hd"><h1>' + esc(P.name || "") + (clan && clan + kp("clans")) + "</h1>" + nine +
       '<span class="tp5-kit">' + (logo && W.logo ? '<i title="Club logo"><img src="' + esc(logo) + '" alt=""></i>' + kp("logo") : "") + '<i title="Cap">' + cap + '</i><i title="Uniform">' + shirt + "</i></span></div>" + (go ? '<div class="tp5-go">' + go + "</div>" : "");
