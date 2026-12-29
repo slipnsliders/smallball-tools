@@ -1,6 +1,6 @@
 // 📚 SmallBall Real Stats page (smallball.club/realstats/). Reads the files the Real Stats robot (scripts/archive.mjs)
 // writes next to this page. Routes: #/ · #/leaders · #/parks · #/park/<id> · #/clubs · #/c/<club> · #/p/<player> ·
-// #/g/<game> · #/hot · #/vs/<player>/<player> · #/classics · #/upsets · #/top · #/top/<club> · #/records · #/glossary · #/q/<question>. Stat formulas live in stats.mjs (shared with the robot).
+// #/g/<game> · #/hot · #/vs/<player>/<player> · #/classics · #/upsets · #/top · #/top/<club> · #/race9 · #/records · #/glossary · #/q/<question>. Stat formulas live in stats.mjs (shared with the robot).
 import { cardName } from "../cards/card-names.mjs";
 import { RANK_PA, RANK_IP, RANK_BAT, RANK_PIT, HOT_G, HOT_ST, rankOf, streak, hitGame, hrGame, winChance, turningPoint } from "./deep.mjs";
 import { TIERS, inTier, C, context, line, pythag, fmt3, fmt2, pct, GLOSS, GLOSS_GROUPS, MATCH, LEAGUE, modeOK, drama, CLASSIC, upsetOf } from "./stats.mjs";
@@ -90,11 +90,11 @@ function route() {
   const h = decodeURIComponent(location.hash.replace(/^#\/?/, "")), [k, a] = h.split("/");
   document.querySelectorAll("nav a").forEach((x) => x.removeAttribute("aria-current"));
   const cur = document.querySelector(`nav a[href="#/${k || ""}"]`); if (cur) cur.setAttribute("aria-current", "page");
-  const go = { "": home, leaders, parks, park: parkPage, clubs, c: clubPage, p: playerPage, g: gamePage, hot, vs: () => comparePage(h.split("/")[1], h.split("/")[2]), classics, upsets, top: () => atTheTop(a), records, glossary, adv: advanced, q: (s) => answer(s) }[k || ""] || home;
+  const go = { "": home, leaders, parks, park: parkPage, clubs, c: clubPage, p: playerPage, g: gamePage, hot, vs: () => comparePage(h.split("/")[1], h.split("/")[2]), classics, upsets, top: () => atTheTop(a), race9: raceTo9, records, glossary, adv: advanced, q: (s) => answer(s) }[k || ""] || home;
   if (k !== "q") $("#q").value = "";
   $("#qx").style.display = $("#q").value ? "block" : "none";
   $("#ex").style.display = !k ? "" : "none";
-  [".filters", "#readbar"].forEach((x) => { $(x).style.display = k === "top" ? "none" : ""; });   // 🔝 At the Top counts stars, not games: the switches don't apply
+  [".filters", "#readbar"].forEach((x) => { $(x).style.display = k === "top" || k === "race9" ? "none" : ""; });   // 🔝 At the Top and 🏁 Race to 9★ count stars, not games: the switches don't apply
   view.innerHTML = '<p class="loading">Loading…</p>';
   const mine = ++routeN;
   Promise.resolve(go(a ?? h.slice(2))).then(addShareIcons).catch((e) => { view.innerHTML = `<div class="card">Something went wrong: ${esc(e.message)}</div>`; }).then(() => switchHint(k || "", h.split("/"), mine)).catch(() => {});
@@ -959,6 +959,34 @@ async function topTracker(id, D) {
   if (SOLO) return;
   $("#ttgo").addEventListener("change", (e) => { location.hash = "#/top/" + e.target.value; });
   $("#ttme").addEventListener("click", (e) => { topToggle(id); const on = topMine().includes(id), b = e.currentTarget; b.textContent = on ? "✓ My team (click to undo)" : "This is my team"; b.setAttribute("aria-pressed", on); b.classList.toggle("one-main", !on); });
+}
+
+// 🏁 Race to 9★ (Benton, Dec 29: "Keep track of the highest rated new set teams as they get close to 9*"): clubs started with new men since
+// SmallBall came back, on the way to 81 club stars (9.0★ on the Club Kit). scripts/race9.mjs writes ../seasons/race9.json every 5 minutes or so.
+let raceN = 20;
+const raceAt = (c, t) => { let s = null; for (const [w, v] of c.log) { if (Date.parse(w) > t) break; s = v; } return s; };   // its stars at a time, or null before we saw it
+async function raceTo9() {
+  const T = await J("../seasons/race9.json"); if (!T || !T.clubs) { view.innerHTML = '<div class="card"><h2>🏁 Race to 9★</h2><p class="sub">Couldn\'t load the race just now. Try again in a minute.</p></div>'; return; }
+  const LN = T.line, now = Date.now(), wk = now - 7 * 864e5, fin = T.finish.map((x) => x[1]);
+  const L = Object.entries(T.clubs).map(([id, c]) => { const was = raceAt(c, wk); return { id, ...c, up: was == null ? null : c.now - was }; }).sort((a, b) => b.now - a.now || b.best[0] - a.best[0] || (b.up || 0) - (a.up || 0) || a.n.localeCompare(b.n));
+  const run = L.filter((c) => !fin.includes(c.id)), lead = run[0], name = (id, n) => `<a href="#/c/${id}">${esc(n)}</a>`, pc = (s) => Math.max(2, Math.min(100, (s - 60) / (LN - 60) * 100));
+  const mv = (c) => (c.up == null ? "New to the race" : c.up > 0 ? "▲ " + c.up + " in 7 days" : c.up < 0 ? "▼ " + -c.up + " in 7 days" : "Level over 7 days");
+  const row = (c, i) => `<li class="${c.now >= LN ? "in" : ""}"><div class="tn">${i + 1}. ${name(c.id, c.n)}<span class="who">${topWho(c.id)}${c.f ? " · started " + esc(topDay(c.f + "T17:00:00Z")) : ""}</span></div><div class="tb" aria-hidden="true"><i style="width:${pc(c.now)}%"></i></div><div class="tv"><b>${topKit(c.now)}</b><span>${c.now} club stars</span></div><div class="tg">${c.now >= LN ? "At 9★" : LN - c.now + " to go"}<br><span class="who">${mv(c)}</span></div></li>`;
+  view.innerHTML = `<div class="attop"><section class="hero"><div><h1>🏁 Race to 9★</h1><p class="sub">Clubs that started from scratch, with new men, since SmallBall came back in November. Who gets to 9★ first? The finish line is ${LN} club stars, which the Club Kit shows as 9.0★. Last change seen ${esc(topWhen(T.updated_at, 1))}.</p></div></section>
+  <section class="tiles">${[["sprint", lead ? topKit(lead.now) : "—", lead ? "leader: " + esc(lead.n) : "nobody still running"], ["swing", lead ? Math.max(0, LN - lead.now) : "—", "club stars for the leader to go"], ["clap", n0(fin.length), fin.length === 1 ? "club has made it" : "clubs have made it"]].map(([sp, v, l], i) => `<div class="tile${i === 0 ? " hot" : ""}">${sprite(sp, "")}<div class="kpi"><b>${v}</b><span>${l}</span></div></div>`).join("")}</section>
+  ${fin.length ? `<section class="card"><h2>Across the line</h2><p class="sub">In the order we saw them reach ${LN}.</p><ol class="topx">${T.finish.map(([t, id, s], i) => `<li class="up"><span class="dir">#${i + 1}</span><span class="tn">${name(id, T.clubs[id].n)}<span class="who">${topWho(id)} · ${esc(topWhen(t, 1))}</span></span><span class="tv"><b>${s}</b></span></li>`).join("")}</ol></section>` : ""}
+  <section class="card"><h2>The standings</h2><p class="sub">A full bar is 9★. Ties go to the club with the higher best.</p><ol class="toplist" id="r9list">${L.slice(0, raceN).map(row).join("")}</ol>${L.length > raceN ? `<p><button type="button" class="sharebtn" id="r9more">Show all ${L.length}</button></p>` : ""}</section>
+  <section class="card"><h2>The climb</h2><div class="vsp topick"><label>Club<select id="r9pick">${L.map((c) => `<option value="${c.id}">${esc(c.n)} · #${c.id}</option>`).join("")}</select></label></div><p class="sub">Club stars since ${esc(topDay(T.since))}. Dashed line = 9★. Tap or point at the line for the numbers.</p><div id="r9chart"></div></section>
+  <p class="sub">We follow every new club from ${T.from} club stars (${topKit(T.from)}) up. Readings are about every 5 minutes while our robot is running; until Dec 29 they were 5 to 8 hours apart, so older times are approximate.</p></div>`;
+  const draw = (id) => {
+    const c = T.clubs[id], a = Date.parse(c.log[0][0]), n = 300, pts = []; for (let i = 0; i <= n; i++) { const t = a + (now - a) * i / n, s = raceAt(c, t) ?? c.log[0][1]; pts.push({ y: s, tip: `<b>${topKit(s)}</b> ${s} club stars<br><small>${esc(topWhen(t, 1))}</small>` }); }
+    const lo = Math.floor((Math.min(...pts.map((p) => p.y)) - 1) / 10) * 10, hi = Math.max(LN, c.best[0]) + 3, ticks = []; for (let y = lo; y <= hi; y += 10) ticks.push(y);
+    const box = document.createElement("div"); $("#r9chart").replaceChildren(box);
+    lineChart(box, { pts, min: lo, max: hi, ref: LN, ticks, fmt: String, xt: [0, 1, 2, 3].map((i) => [n * i / 3, topDay(a + (now - a) * i / 3)]), label: `${c.n}: from ${c.log[0][1]} to ${c.now} club stars since ${topDay(a)}` });
+  };
+  if (L.length) draw(L[0].id);
+  $("#r9pick").addEventListener("change", (e) => draw(e.target.value));
+  if ($("#r9more")) $("#r9more").addEventListener("click", (e) => { $("#r9list").innerHTML = L.map(row).join(""); e.target.remove(); });
 }
 
 // 😱 Big upsets (Slip, Dec 21: "Real Stats needs to start tracking games with over 1.5* difference where underdog wins" … "broken
