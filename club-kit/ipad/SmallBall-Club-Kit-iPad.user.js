@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.458.0
+// @version      1.459.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -747,7 +747,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.458.0";   // filled in by the build
+  const KIT_VERSION = "1.459.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -893,7 +893,7 @@ const SBX_TABLET = true;
     ["ballcam", "🎥 Follow the ball button in the game player: the picture leans in for the pitch and follows the ball through the play, live games and replays on big plays (on to start; the button under the game turns it off)"],
     ["vdance", "🕺 Victory dance: when a game you watch ends, the winners dance in their dugout, then the losers take it hard in theirs. Press it to skip"],
     ["hrfw", "🎆 Home run fireworks: when a homer clears the fence, fireworks go up from the top of the wall. Big show for the home club, one sad puff for a visitor"],
-    ["livepark", "🐬 Living parks: in Modern Ocean Park the water moves and the dolphins swim and jump, under the players and the ball. On a device that can't keep up it goes back to the still picture by itself; switch this off and on to try again"],
+    ["livepark", "🐬 Living parks: crowds that bustle, do the wave and jump up when somebody scores, dolphins, crashing waves, cars and the train, all under the players and the ball. On a device that can't keep up it goes back to the still picture by itself; switch this off and on to try again"],
     ["mview", "📺 Multiview: watch several games at once (needs the separate Multiview add-on from smallball.club/broadcast-kit). Off to start; turn it on and it is back in the 🧰 Club Kit menu and under the game"],
     ["ezchips", "🏷️ Play chips: with 😌 Easy watching on, a see-through label floats up over the man after a play (Strikeout, Double, Picked off…)"],
     ["wlive", "🔴 Auto catch up to live: a live game you're watching behind (from the start, or faster) hops to the live moment by itself once it catches up, so it never runs ahead of the live game"],
@@ -4978,6 +4978,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.459.0", d: "Dec 29", k: "big", sw: ["livepark"], items: ["🏟 <b>24 living parks.</b> The crowds bustle, do the wave and jump up when somebody scores: Modern League, Modern Centennial, Modern Brickyard, Modern Letterbox, LA Dodgers, Monsters of the Park and more, plus SmallBall's own League, World, Monster and Centennial Parks. Cars and the train run in Modern Homerun, waves crash in Rough Seas, and the corn sways in If You Build It.", "🤼 <b>New park: Backyard Wrestling</b>, for the Field of Dreams. Behind the fence they dive off the ring post, the garage roof and the pool ladder, through tables. Get it in 🏟 Skins → 🖼 Gallery."] },
     { v: "1.458.0", d: "Dec 29", k: "big", sw: ["livepark"], items: ["🐬 <b>Your park is alive.</b> Modern Ocean Park is the first: the water moves, the palms lean with the wind, and the dolphins swim and jump by the right field wall while you watch. It all happens in the park's own picture, under the players and the ball. Get the park in 🏟 Skins → 🖼 Gallery. On a phone or iPad it comes with the SmallBall Skins script, the one that shows your parks. If your device can't keep up, it goes back to the still picture by itself. The switch is in ⚙ Settings → 📺 Game player → Living parks. More parks are next."] },
     { v: "1.457.0", d: "Dec 29", k: "big", sw: ["hrfw"], items: ["🎆 <b>Home run fireworks.</b> When a homer clears the fence, fireworks go up from the top of the wall, right where the ball left. The home club gets the show in its own colors. A grand slam or a walk-off sets off the whole fence. A visitor gets one sad little puff.", "They stay behind the wall, so they never cover a man, and nothing gives the homer away early. Turn them off in ⚙ → 📺 Game player → 🎆 Home run fireworks."], mob: ["🎆 <b>Home run fireworks.</b> When a homer clears the fence, fireworks go up from the top of the wall, right where the ball left. The home club gets the show in its own colors. A grand slam or a walk-off sets off the whole fence. A visitor gets one sad little puff.", "A lighter show on phones and iPads, with no sound. Turn it off in ⚙ → 📺 Game player."] },
     { v: "1.456.3", d: "Dec 29", k: "fix", items: ["🏆 <b>The Weekend Sim Cup starts Friday at 9:10 PM ET now,</b> and 8 PM ET on Saturday and Sunday. Sign-ups still close Friday, 6 PM ET."] },
@@ -27641,6 +27642,7 @@ html.sbx-t #sbx-my table.my-due thead{display:none}html.sbx-t #sbx-my table.my-d
     { id: "gbar", d: "Dec 24", go: "options", n: "⚾ Slimmer game alerts", x: "SmallBall's big banners are one slim line. Pick slim, just the pill, or off." },
     { id: "cardmsg", d: "Dec 24", on: "cardmsg", x: "A small line when a free card is ready or you have packs left. Off = the kit never mentions cards." },
     { id: "ptrack", d: "Dec 28", on: "ptrack", x: "On computers and iPads, the Pitches tab in Game Center puts every pitch on the strike zone, and the umpire calls each one as you watch." },
+    { id: "livepark2", d: "Dec 29", on: "livepark", x: "24 parks are alive now: crowds do the wave and jump up when somebody scores. New in the Gallery: Backyard Wrestling." },
     { id: "livepark", d: "Dec 29", on: "livepark", x: "Modern Ocean Park is alive: the water moves and the dolphins jump by the right field wall. Get the park in 🏟 Skins." },
     { id: "hrfw", d: "Dec 29", on: "hrfw", x: "A homer clears the fence and fireworks go up from the top of the wall. Your park, your colors. Visitors get one sad puff." },
     { id: "vdance", d: "Dec 28", on: "vdance", x: "When a game you watch ends, the winners dance in the dugout. Then you see how the losers took it." },

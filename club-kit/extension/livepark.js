@@ -1,9 +1,11 @@
 // SmallBall Club Kit: 🐬 living parks. Runs in SmallBall's game player before it starts (page world, every frame).
-// When a park picture we've brought to life is showing, its water moves and its dolphins swim and jump (Benton, Dec 29: "start to have
-// stadium skins come alive"). First park: Modern Ocean Park. The kit repaints SmallBall's own park picture, the one under every man and
-// the ball, so nothing here can cover a player. Read-only: it looks at the picture being drawn and sends nothing.
+// When a park picture we've brought to life is showing, it moves: water, dolphins, waves, cars and trains, and crowds that bustle, do the
+// wave and jump up when somebody scores (Benton, Dec 29: "start to have stadium skins come alive", "Crowds bustle should be in nearly every
+// stadium where it makes sense"). The kit repaints SmallBall's own park picture, the one under every man and the ball, so nothing here can
+// cover a player. Read-only: it looks at the picture being drawn and sends nothing.
+//   the parks      docs/skins/live/parks.json, one line per park (made by /living-parks/make in the project files). A new crowd-only park needs no new kit.
 //   which park     the picture itself is compared with a tiny fingerprint, so it works however the skin got there (Gallery, Rotate, a set)
-//   art            docs/skins/live/<park>/ (about 170 KB), fetched only when that park is showing; the browser keeps it. Nothing goes in the kit's storage
+//   art            docs/skins/live/<park>/ (5 to 260 KB), fetched only when that park is showing. Nothing goes in the kit's storage
 //   slow devices   it times the page with and without itself: fewer frames first, then back to the still picture, and it stays off on that
 //                  device ("sbx-livepark-slow") until ⚙ → 📺 Game player → Living parks is switched off and on again
 //   off            the switch ("sbx-livepark" = "0", kit.js), a device set to less motion, tiny frames, the trainer
@@ -16,20 +18,21 @@
   const wanted = () => ls("sbx-livepark") !== "0" && !calm.matches && !ls(SLOW);
   const WEB = ["https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/docs/skins/live/", "https://smallball.club/skins/live/"];
 
-  // ── the parks ── print = the picture as 8 × 6 blocks of average color
-  const PARKS = [{ id: "ocean", v: 1, w: 800, h: 600, horizon: 55, flow: [-5, 3], act: ocean, print: [155,197,208,167,197,207,140,195,218,115,186,218,111,183,215,130,191,216,135,177,182,118,158,156,117,151,135,118,152,145,124,151,139,118,149,111,119,150,111,125,165,148,120,171,168,165,191,162,118,147,129,112,132,92,104,134,64,106,140,65,105,140,65,110,140,67,124,151,123,86,160,157,141,141,96,101,135,62,99,134,60,105,135,62,106,136,64,99,133,60,100,133,60,127,144,115,123,146,123,110,133,79,113,136,67,117,136,67,118,136,67,115,137,68,106,133,74,111,128,112,160,166,131,150,135,105,128,124,75,123,136,71,123,136,72,132,127,76,115,115,95,119,152,122] }];
-  const probe = document.createElement("canvas"); probe.width = 96; probe.height = 72; const pc = CD && probe.getContext("2d", { willReadFrequently: true });
-  function which(img) {
-    di.call(pc, img, 0, 0, 96, 72); const d = gi.call(pc, 0, 0, 96, 72).data, a = new Float64Array(144);
-    for (let y = 0; y < 72; y++) for (let x = 0; x < 96; x++) { const o = ((y / 12 | 0) * 8 + (x / 12 | 0)) * 3, i = (y * 96 + x) * 4; a[o] += d[i]; a[o + 1] += d[i + 1]; a[o + 2] += d[i + 2]; }
-    return PARKS.find((p) => { let e = 0; for (let i = 0; i < 144; i++) e += Math.abs(a[i] / 144 - p.print[i]); return e / 144 < 4; });
+  // ── the parks ── print = the picture as 8 × 6 blocks of average color; act = what moves besides water, wind and crowd (ACTS, below)
+  let list = null; const parks = () => list || (list = (async () => { for (const base of WEB) try { const r = await fetch(base + "parks.json", { credentials: "omit", signal: AbortSignal.timeout(15000) }); if (r.ok) return (await r.json()).parks.filter((p) => !p.act || ACTS[p.act]); } catch (_) {} list = null; throw new Error("list"); })());
+  const probe = document.createElement("canvas"); probe.width = 96; probe.height = 72; const pc = probe.getContext("2d", { willReadFrequently: true });
+  function look(img) {
+    di.call(pc, img, 0, 0, 96, 72); const d = gi.call(pc, 0, 0, 96, 72).data, a = new Array(144).fill(0);
+    for (let y = 0; y < 72; y++) for (let x = 0; x < 96; x++) { const o = ((y / 12 | 0) * 8 + (x / 12 | 0)) * 3, i = (y * 96 + x) * 4; a[o] += d[i] / 144; a[o + 1] += d[i + 1] / 144; a[o + 2] += d[i + 2] / 144; }
+    return a;
   }
+  const which = (L, a) => { let best = null, m = 4; for (const p of L) { let e = 0; for (let i = 0; i < 144; i++) e += Math.abs(a[i] - p.print[i]); if (e / 144 < m) { m = e / 144; best = p; } } return best; };
 
   // ── finding SmallBall's park picture: it draws the park on a sheet, reads the sheet, and hands it to the graphics card once ──
   const sheets = new WeakMap(); let last = null, on = null, own = null;
   CD.drawImage = function (s, ...a) {
     const r = di.call(this, s, ...a);
-    if (a.length === 4 && s instanceof HTMLImageElement && this.canvas.width >= 1000 && a[2] > 600) try { const p = which(s); if (p) sheets.set(this.canvas, { p, x: Math.round(a[0]), y: Math.round(a[1]), w: Math.round(a[2]), h: Math.round(a[3]) }); else sheets.delete(this.canvas); } catch (_) {}
+    if (a.length === 4 && s instanceof HTMLImageElement && this.canvas.width >= 1000 && a[2] > 600) try { sheets.set(this.canvas, { a: look(s), x: Math.round(a[0]), y: Math.round(a[1]), w: Math.round(a[2]), h: Math.round(a[3]) }); } catch (_) { sheets.delete(this.canvas); }
     return r;
   };
   CD.getImageData = function (...a) { if (sheets.has(this.canvas)) last = this.canvas; return gi.apply(this, a); };
@@ -42,34 +45,47 @@
   // ── the painter: our own small canvas on the graphics card ──
   const VS = "#version 300 es\nin vec2 p; out vec2 uv; void main(){ uv=vec2(p.x*.5+.5,.5-p.y*.5); gl_Position=vec4(p.x,p.y,0,1); }";
   const FS = `#version 300 es
-precision highp float; in vec2 uv; out vec4 o; uniform sampler2D B,M,F,C; uniform float t,hz; uniform vec2 sz,flow;
+precision highp float; in vec2 uv; out vec4 o; uniform sampler2D B,M,F,C; uniform float t,hz,rough,crowd,night,cheer,wave; uniform vec2 sz,flow;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+vec2 h2(vec2 p){return vec2(h(p),h(p+17.7));}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 void main(){ vec2 q=uv*sz; vec3 m=texture(M,uv).rgb, still=texture(B,uv).rgb; float fr=texture(C,uv).r; vec4 sp=texture(F,uv);
   float g=sin(t*1.1+q.x*.012)+.5*sin(t*2.3+q.x*.03+q.y*.02)+.3*sin(t*4.1+q.y*.05); vec2 u=uv-m.b*g*vec2(2.2,.5)/sz;                  // palms lean with the wind
-  if(m.g>.02) u-=vec2(sin(t*.7+q.x*.02)*.7,sin(t*1.25+q.x*.025)*1.5)*m.g/sz;                                                       // boats bob
+  if(m.g>.02&&crowd<.5) u-=vec2(sin(t*.7+q.x*.02)*.7,sin(t*1.25+q.x*.025)*1.5)*m.g/sz;                                                       // boats bob
   vec3 col=texture(B,u).rgb;
   if(m.r>.02){                                                                                                                      // water
     float z=clamp((q.y-hz)/250.,.03,1.), big=mix(.35,1.,z); vec2 w;                                                                 // far water moves less
-    w.x=sin(q.y*.34/big+t*1.5+2.*n(q*.02+t*.1))*1.1+sin(q.y*.13/big-t*1.05+q.x*.03)*1.3;
-    w.y=sin(q.x*.11/big+t*1.25+3.*n(q*.03/big))*.75+sin(q.x*.05+q.y*.09-t*.8)*.6; w*=big;
-    float a=fract(t*.16),b=fract(a+.5),k=abs(a*2.-1.); vec2 fl=flow*big+(vec2(n(q*.012+3.),n(q*.012+9.))-.5)*6.*big;                // a slow drift: two copies slide along and trade places
+    float T1=t*(1.+rough*.6); w.x=sin(q.y*.34/big+T1*1.5+2.*n(q*.02+t*.1))*1.1+sin(q.y*.13/big-T1*1.05+q.x*.03)*1.3;
+    w.y=sin(q.x*.11/big+T1*1.25+3.*n(q*.03/big))*.75+sin(q.x*.05+q.y*.09-T1*.8)*.6; w*=big*(1.+rough*1.6);
+    float a=fract(t*.16),b=fract(a+.5),k=abs(a*2.-1.); vec2 fl=flow*big*(1.+rough*1.4)+(vec2(n(q*.012+3.),n(q*.012+9.))-.5)*6.*big;                // a slow drift: two copies slide along and trade places
     vec2 ua=u+(w-fl*(a-.5)*2.)/sz, ub=u+(w-fl*(b-.5)*2.)/sz;
     vec3 ca=texture(M,ua).r>.75?texture(B,ua).rgb:col, cb=texture(M,ub).r>.75?texture(B,ub).rgb:col, wc=mix(ca,cb,k);
     float r1=n(vec2(q.x*.10,q.y*.42)/big+vec2(t*.55,-t*.7)), r2=n(vec2(q.x*.13,q.y*.5)/big+vec2(-t*.6,t*.45));                      // light on the ripples
-    wc+=smoothstep(.66,.95,r1*.5+r2*.5+.12*sin(q.x*.03+t*.6))*vec3(.13,.16,.16)*mix(.6,1.,z);
-    wc*=1.+(sin(q.y*.075/big-q.x*.015+t*1.1+4.*n(q*.008))*.5)*.06; col=mix(col,wc,m.r);
+    wc+=smoothstep(.66,.95,r1*.5+r2*.5+.12*sin(q.x*.03+t*.6))*mix(vec3(.13,.16,.16),vec3(.13),rough)*mix(.6,1.,z);
+    wc*=1.+(sin(q.y*.075/big-q.x*.015+T1*1.1+4.*n(q*.008))*.5)*(.06+rough*.22); col=mix(col,wc,m.r);
+  }
+  if(m.g>.02&&crowd>.5){                                                                                                           // a crowd: every fan (a small uneven cell) moves on his own
+    vec2 cs=vec2(6.5,8.5)*mix(.8,1.25,smoothstep(150.,600.,q.y)), c=q/cs, ci=floor(c), id=vec2(0); float bd=9.;
+    for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ vec2 e=ci+vec2(x,y), f=e+.2+.6*h2(e)-c; f.y*=.9; float l=dot(f,f); if(l<bd){bd=l;id=e;} }
+    vec2 r=h2(id+.5), ctr=id*cs; float ph=r.x*6.283, sp1=1.6+r.y*2.4;
+    vec2 mv=vec2(sin(t*sp1+ph)*.8, sin(t*sp1*1.3+ph*2.)*.55);                                                                      // shuffling in the seat
+    mv.y+=step(.80,h(id+floor(t*.45+r.x*3.)))*abs(sin(t*6.+ph))*2.2;                                                               // a few hop up
+    mv.y+=cheer*abs(sin(t*(8.+3.*r.y)+ph))*(2.+3.*r.x);                                                                            // somebody scored
+    float dw=atan(ctr.x-sz.x*.5,sz.y*.55-ctr.y)-wave, W=exp(-dw*dw*26.); mv.y+=W*8.;                                               // the wave goes round
+    vec2 cu=u+mv/sz; vec3 cc=texture(B,texture(M,cu).g>.4?cu:u).rgb*(1.+W*mix(.25,1.1,night)+cheer*.12*sin(t*9.+ph));
+    col=mix(col,cc,smoothstep(.2,.7,m.g)); col+=night*step(.9975-cheer*.006,h(id*1.7+floor(t*9.+r.y*9.)))*exp(-bd*34.)*1.8*m.g;     // cameras flash at night
   }
   col=sp.rgb+col*(1.-sp.a); o=vec4(mix(col,still,fr),1.); }`;
-  let gl = null, U = {}, T = [], S = null, s = null, im = null, art = null, ready = false;
+  let act = null, gl = null, U = {}, T = [], S = null, s = null, im = null, art = null, ready = false;
   const tex = (n, src, pre) => { const x = T[n] || (T[n] = gl.createTexture()); gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, x); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !!pre); ti.call(gl, gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); };
   async function fetchArt(p) {
     for (const base of WEB) try {
-      const L = await Promise.all(["base", "mask", "front", "dolphin", "splash"].map(async (n) => { const r = await fetch(`${base}${p.id}/${n}.webp?v=${p.v}`, { credentials: "omit", signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error(n + " " + r.status); return [n, await createImageBitmap(await r.blob())]; }));
+      const L = await Promise.all(["mask", ...(p.files || [])].map(async (n) => { const r = await fetch(`${base}${p.id}/${n}.webp?v=${p.v}`, { credentials: "omit", signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error(n + " " + r.status); return [n, await createImageBitmap(await r.blob())]; }));
       return Object.fromEntries(L);
     } catch (_) {}
     throw new Error("art");
   }
+  const mk = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
   function setup(p) {
     own = document.createElement("canvas"); own.width = on.w; own.height = on.h;
     gl = own.getContext("webgl2", { alpha: false, antialias: false, depth: false }); if (!gl) throw new Error("webgl");
@@ -77,10 +93,11 @@ void main(){ vec2 q=uv*sz; vec3 m=texture(M,uv).rgb, still=texture(B,uv).rgb; fl
     const sh = (t, c) => { const x = gl.createShader(t); gl.shaderSource(x, c); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; }, g = gl.createProgram();
     gl.attachShader(g, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(g, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(g); gl.useProgram(g);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const a = gl.getAttribLocation(g, "p"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    U = {}; T = []; for (const n of ["B", "M", "F", "C", "t", "hz", "sz", "flow"]) U[n] = gl.getUniformLocation(g, n);
+    U = {}; T = []; for (const n of ["B", "M", "F", "C", "t", "hz", "rough", "crowd", "night", "cheer", "wave", "sz", "flow"]) U[n] = gl.getUniformLocation(g, n);
     S = document.createElement("canvas"); S.width = own.width; S.height = own.height; s = S.getContext("2d");
-    tex(0, im.base); tex(1, im.mask); tex(2, S, true); tex(3, im.front); ["B", "M", "F", "C"].forEach((n, i) => gl.uniform1i(U[n], i));
-    gl.uniform2f(U.sz, p.w, p.h); gl.uniform2f(U.flow, ...p.flow); gl.uniform1f(U.hz, p.horizon); gl.viewport(0, 0, own.width, own.height); ready = true;
+    let base = im.base; if (!base) { base = mk(on.w, on.h); di.call(base.getContext("2d"), on.still, -on.x, -on.y); }   // no painted-over picture: the park's own
+    tex(0, base); tex(1, im.mask); tex(2, S, true); tex(3, im.front || mk(2, 2)); ["B", "M", "F", "C"].forEach((n, i) => gl.uniform1i(U[n], i));
+    gl.uniform2f(U.sz, p.w, p.h); gl.uniform2f(U.flow, ...(p.flow || [0, 0])); for (const [u, k] of [["hz", "horizon"], ["rough", "rough"], ["crowd", "crowd"], ["night", "night"]]) gl.uniform1f(U[u], p[k] || 0); act = p.act ? ACTS[p.act]() : null; gl.viewport(0, 0, own.width, own.height); ready = true;
   }
   // hand a picture to SmallBall's own park texture, leaving its graphics settings as they were
   function give(src, x, y, w, h) {
@@ -89,20 +106,28 @@ void main(){ vec2 q=uv*sz; vec3 m=texture(M,uv).rgb, still=texture(B,uv).rgb; fl
     if (w) ts.call(g, g.TEXTURE_2D, 0, x, y, w, h, g.RGBA, g.UNSIGNED_BYTE, src); else ts.call(g, g.TEXTURE_2D, 0, x, y, g.RGBA, g.UNSIGNED_BYTE, src);
     g.bindTexture(g.TEXTURE_2D, unit); g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, f); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, a); return true;
   }
+  // the crowd watches the game: up on their feet when the home club scores, a few of them when the visitors do, and the wave now and then
+  let runs = null, up = 0, loud = 0, next = 25 + Math.random() * 40, roll = -1; LV.cheer = 0; LV.wave = -9;
+  function fans(dt) {
+    const sc = window.smallball && window.smallball.score; if (sc) { if (runs && (sc[1] > runs[1] || sc[0] > runs[0])) { const home = sc[1] > runs[1]; loud = home ? 1 : .3; up = home ? 6 : 3; } runs = [sc[0], sc[1]]; }
+    up = Math.max(0, up - dt); LV.cheer += ((up > 0 ? loud : 0) - LV.cheer) * Math.min(1, dt * 3);
+    if (roll >= 0) { roll += dt; LV.wave = -3.2 + roll * 1.36; if (LV.wave > 3.4) { roll = -1; LV.wave = -9; next = 60 + Math.random() * 90; } } else if ((next -= dt) < 0) roll = 0;
+  }
+  LV.doWave = () => { roll = 0; }; LV.doCheer = () => { loud = 1; up = 6; };
   function step(dt) {
-    LV.t += dt; const p = on.p, k = own.width / p.w; s.setTransform(1, 0, 0, 1, 0, 0); s.clearRect(0, 0, S.width, S.height); s.setTransform(k, 0, 0, k, 0, 0); p.act(s, LV.t, dt);
-    tex(2, S, true); gl.uniform1f(U.t, LV.t); gl.drawArrays(gl.TRIANGLES, 0, 3); LV.n = (LV.n || 0) + 1; return give(own, on.x, on.y);
+    LV.t += dt; const p = on.p, k = own.width / p.w; s.setTransform(1, 0, 0, 1, 0, 0); s.clearRect(0, 0, S.width, S.height); s.setTransform(k, 0, 0, k, 0, 0); if (act) act(s, LV.t, dt); if (p.crowd) fans(dt);
+    tex(2, S, true); gl.uniform1f(U.t, LV.t); gl.uniform1f(U.cheer, LV.cheer); gl.uniform1f(U.wave, LV.wave); gl.drawArrays(gl.TRIANGLES, 0, 3); LV.n = (LV.n || 0) + 1; return give(own, on.x, on.y);
   }
   LV.step = (dt) => ready && on && step(dt);
 
   // ── on, off, and keeping up ──
-  let run = 0, busy = false;
+  let run = 0, busy = false, made = null;
   const stop = (why) => { if (LV.state === "on") { try { give(on.still, 0, 0); } catch (_) {} } run++; LV.state = why; };   // SmallBall's own still picture goes back
   async function begin() {
     if (busy || !on) return; if (!wanted()) { LV.state = ls(SLOW) ? "slow" : "off"; return; }
     if (window !== window.top && innerWidth < 420) { LV.state = "small"; return; }
     busy = true;
-    try { const p = on.p; if (art !== p) { im = await fetchArt(p); art = p; ready = false; } if (!wanted()) { LV.state = "off"; return; } if (!ready || own.width !== on.w || own.height !== on.h) setup(p); LV.state = "on"; loop(++run); }
+    try { const L = await parks(), p = on.p = which(L, on.a); if (!p) { LV.state = "not a living park"; return; } LV.park = p.id; if (art !== p) { im = await fetchArt(p); art = p; ready = false; } if (!wanted()) { LV.state = "off"; return; } if (!ready || own.width !== on.w || own.height !== on.h || made !== on.still) { setup(p); made = on.still; } LV.state = "on"; loop(++run); }
     catch (e) { LV.state = "no art"; LV.err = String(e && e.message).slice(0, 200); } finally { busy = false; }
   }
   const RATES = LITE ? [15, 10] : [30, 20, 12];
@@ -124,20 +149,21 @@ void main(){ vec2 q=uv*sz; vec3 m=texture(M,uv).rgb, still=texture(B,uv).rgb; fl
   // the switch works while a game is open; switching it off also clears "too slow", so off and on gives it another go
   setInterval(() => { if (ls("sbx-livepark") === "0" && ls(SLOW)) try { localStorage.removeItem(SLOW); } catch (_) {} if (!on) return; const w = wanted(); if (LV.state === "on" && !w) stop("off"); else if (w && (LV.state === "off" || LV.state === "slow")) begin(); }, 1000);
 
-  // ── 🐬 Modern Ocean Park ── positions are in the picture's own 800 × 600
-  function ocean(c, t, dt) { (ocean.go || (ocean.go = oceanAct()))(c, t, dt); }
-  function oceanAct() {
-    const rr = (a, b) => a + (b - a) * Math.random(), ss = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, P = [], RG = [], SP = [];
-    // drops thrown up and falling back, rings on the surface, and the painting's own splash
-    const splash = (x, y, z, dir, big) => { for (let i = big ? (LITE ? 34 : 70) : (LITE ? 14 : 26); i--;) { const a = -Math.PI / 2 + rr(-.75, .75) + dir * .25, v = rr(14, big ? 62 : 34) * z; P.push({ x: x + rr(-7, 7) * z, y: y + rr(-1, 1.5), vx: Math.cos(a) * v, vy: Math.sin(a) * v, y0: y + rr(-1, 3), r: rr(.35, big ? 1.25 : .9) * z }); }
-      for (let i = 0; i < 3; i++) RG.push({ x, y: y + 1, r: 3 * z, v: (13 + i * 7) * z, t: -i * .16, life: 1.9 }); if (big) SP.push({ x, y: y + 5 * z, z, t: 0 }); };
-    const water = (s, dt) => {
-      for (let i = RG.length - 1; i >= 0; i--) { const r = RG[i]; r.t += dt; if (r.t < 0) continue; const f = r.t / r.life; if (f >= 1) { RG.splice(i, 1); continue; } const R = r.r + r.v * r.t * (1 - f * .35); s.strokeStyle = `rgba(236,253,255,${.75 * (1 - f) ** 1.4})`; s.lineWidth = 1.5 * (1 - f) + .3; for (let k = 0; k < 7; k++) { const a = k * .9 + r.v; s.beginPath(); s.ellipse(r.x, r.y, R, R * .32, 0, a, a + .62); s.stroke(); } }
-      for (let i = SP.length - 1; i >= 0; i--) { const q = SP[i]; q.t += dt; const f = q.t / .85; if (f >= 1) { SP.splice(i, 1); continue; } const h = f < .35 ? ss(0, .35, f) : 1 - .55 * ss(.35, 1, f), w = .75 + .5 * f; s.globalAlpha = f < .5 ? 1 : 1 - (f - .5) * 2; di.call(s, im.splash, q.x - 24 * w * q.z, q.y - 29 * h * q.z, 48 * w * q.z, 35 * h * q.z); s.globalAlpha = 1; }
-      for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; p.vy += 95 * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.vy > 0 && p.y > p.y0) { P.splice(i, 1); continue; } s.fillStyle = p.r > .8 ? "#ffffff" : "rgba(225,250,252,.92)"; s.beginPath(); s.ellipse(p.x, p.y, p.r * (1 + Math.hypot(p.vx, p.vy) * .022), p.r * .8, Math.atan2(p.vy, p.vx), 0, 7); s.fill(); }
-    };
+  // ── what else moves ── positions are in the picture's own pixels (p.w × p.h)
+  const rr = (a, b) => a + (b - a) * Math.random(), ss = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, P = [], RG = [], SP = [];
+  // drops thrown up and falling back, rings on the surface, and the painting's own splash
+  const splash = (x, y, z, dir, big) => { for (let i = big ? (LITE ? 34 : 70) : (LITE ? 14 : 26); i--;) { const a = -Math.PI / 2 + rr(-.75, .75) + dir * .25, v = rr(14, big ? 62 : 34) * z; P.push({ x: x + rr(-7, 7) * z, y: y + rr(-1, 1.5), vx: Math.cos(a) * v, vy: Math.sin(a) * v, y0: y + rr(-1, 3), r: rr(.35, big ? 1.25 : .9) * z }); }
+    for (let i = 0; i < 3; i++) RG.push({ x, y: y + 1, r: 3 * z, v: (13 + i * 7) * z, t: -i * .16, life: 1.9 }); if (big) SP.push({ x, y: y + 5 * z, z, t: 0 }); };
+  const water = (s, dt) => {
+    for (let i = RG.length - 1; i >= 0; i--) { const r = RG[i]; r.t += dt; if (r.t < 0) continue; const f = r.t / r.life; if (f >= 1) { RG.splice(i, 1); continue; } const R = r.r + r.v * r.t * (1 - f * .35); s.strokeStyle = `rgba(236,253,255,${.75 * (1 - f) ** 1.4})`; s.lineWidth = 1.5 * (1 - f) + .3; for (let k = 0; k < 7; k++) { const a = k * .9 + r.v; s.beginPath(); s.ellipse(r.x, r.y, R, R * .32, 0, a, a + .62); s.stroke(); } }
+    for (let i = SP.length - 1; i >= 0; i--) { const q = SP[i]; q.t += dt; const f = q.t / .85; if (f >= 1) { SP.splice(i, 1); continue; } const h = f < .35 ? ss(0, .35, f) : 1 - .55 * ss(.35, 1, f), w = .75 + .5 * f; s.globalAlpha = f < .5 ? 1 : 1 - (f - .5) * 2; di.call(s, im.splash, q.x - 24 * w * q.z, q.y - 29 * h * q.z, 48 * w * q.z, 35 * h * q.z); s.globalAlpha = 1; }
+    for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; p.vy += 95 * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.vy > 0 && p.y > p.y0) { P.splice(i, 1); continue; } s.fillStyle = p.r > .8 ? "#ffffff" : "rgba(225,250,252,.92)"; s.beginPath(); s.ellipse(p.x, p.y, p.r * (1 + Math.hypot(p.vx, p.vy) * .022), p.r * .8, Math.atan2(p.vy, p.vx), 0, 7); s.fill(); }
+  };
+  const reset = () => { P.length = RG.length = SP.length = 0; };
+  function oceanAct() {   // 🐬 Modern Ocean Park
+    reset();
     // his soft dark shape for swimming under water: shrunk and stretched back, which blurs it in every browser
-    const mk = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; }, dark = mk(84, 66);
+    const dark = mk(84, 66);
     { const a = mk(28, 22), g = a.getContext("2d"), d = dark.getContext("2d"); di.call(g, im.dolphin, 1.33, 1.33, 25.33, 19.33); g.globalCompositeOperation = "source-in"; g.fillStyle = "#0b4f70"; g.fillRect(0, 0, 28, 22); d.imageSmoothingQuality = "high"; di.call(d, a, 0, 0, 84, 66); }
     // the painted dolphin's back is one round curve, so sliding him along that curve is a jump. CX, CY = the middle of the curve in his picture
     const CX = 25.6, CY = 56.7, body = (s, sh, x, y, z, face, phi) => { s.save(); s.translate(x, y); s.scale(z * face, z); s.rotate(phi); if (sh) di.call(s, dark, -CX - 4, -CY - 4, 84, 66); else di.call(s, im.dolphin, -CX, -CY, 76, 58); s.restore(); };
@@ -167,4 +193,58 @@ void main(){ vec2 q=uv*sz; vec3 m=texture(M,uv).rgb, still=texture(B,uv).rgb; fl
       water(s, dt);
     };
   }
+  function roughAct() {   // 🌊 Rough Seas: a painted wave, 8 pictures, blended from one to the next. [x, y at the foot of the wall or rock, size, seconds between, start]
+    reset();
+    const HIT = [[20, 268, .62, 5.2, 0.2], [44, 432, .8, 6.1, 3.0], [104, 512, 1.0, 5.6, 1.2], [176, 590, 1.1, 6.6, 4.4], [628, 178, .5, 4.9, 2.2], [672, 208, .62, 5.4, .6], [712, 246, .55, 6.2, 3.6], [724, 152, .5, 5.1, 1.7], [778, 176, .55, 6.4, 4.6], [776, 346, .7, 5.7, 2.6], [760, 468, .95, 5.3, 4.0], [688, 552, 1.05, 6.0, .9], [640, 606, 1.1, 6.8, 5.2]];
+    return (s, t, dt) => { const pic = im.crash, FW = pic.width / 4, FH = pic.height / 2; for (let [x, y, z, ev, st] of HIT) { z *= 1.35; ev *= .62; const T = (t - st + ev * 9) % ev, D = 1.75; if (T > D) continue; const u = Math.pow(T / D, .85) * 7, a = Math.min(7, Math.floor(u)), f = u - a, w = 74 * z, h = w * FH / FW;
+        const put = (k, al) => { if (k > 7) return; s.globalAlpha = al; di.call(s, pic, k % 4 * FW, (k >> 2) * FH, FW, FH, x - w / 2, y - h * .965, w, h); }; const end = T > D - .3 ? (D - T) / .3 : 1, beg = Math.min(1, T / .12);
+        put(a, beg * end * (a >= 5 ? 1 - f * .5 : 1)); put(a + 1, beg * end * ss(.25, 1, f)); s.globalAlpha = 1; if (T > .45 && T < .95) for (let i = 0; i < 3; i++) P.push({ x: x + rr(-14, 14) * z, y: y - rr(24, 60) * z, vx: rr(-32, 32) * z, vy: -rr(5, 45) * z, y0: y + rr(-2, 4), r: rr(.35, .9) * z, t: 0 }); } water(s, dt);
+      // the two buoys blink
+      const bl = (x, y, c, on) => { if (on <= 0) return; const g = s.createRadialGradient(x, y, 0, x, y, 17); g.addColorStop(0, c.replace("A", .85 * on)); g.addColorStop(.3, c.replace("A", .3 * on)); g.addColorStop(1, c.replace("A", 0)); s.fillStyle = g; s.fillRect(x - 17, y - 17, 34, 34); }; const p = (q) => Math.max(0, Math.sin(q)) ** 6; bl(107, 67 + Math.sin(t * 1.25 + 2.7) * 1.2, "rgba(255,225,120,A)", p(t * 2.1)); bl(689, 69 + Math.sin(t * 1.25 + 17) * 1.2, "rgba(255,70,60,A)", p(t * 2.1 + 1.6)); };
+  }
+  function homerunAct() {   // 🚕 Modern Homerun: the painted cars, cut out and driven, and the train
+    const Q = [[262, 134], [222, 137], [187, 145], [130, 163], [91, 174], [36, 212], [-34, 268]], L = []; let len = 0; for (let i = 0; i < Q.length; i++) { if (i) len += Math.hypot(Q[i][0] - Q[i - 1][0], Q[i][1] - Q[i - 1][1]); L.push(len); }
+    const on = (d) => { d = Math.max(0, Math.min(len - .01, d)); let i = 1; while (L[i] < d) i++; const f = (d - L[i - 1]) / (L[i] - L[i - 1]); return [Q[i - 1][0] + (Q[i][0] - Q[i - 1][0]) * f, Q[i - 1][1] + (Q[i][1] - Q[i - 1][1]) * f]; };
+    const CARS = [["taxi", 0, 0], ["blue", 62, 0], ["taxi", 140, 150], ["blue", 205, 300], ["blue", 268, 95]];
+    return (s, t) => {
+      for (const [k, x0, v] of [["over1", 20, 26], ["over2", 150, -31], ["over1", 215, 26], ["over2", 40, -31], ["over3", 120, 26]]) { const span = 270, x = ((x0 + v * t) % span + span) % span - 30, lane = v > 0 ? 119 : 115, i = im[k], w = 21, h = w * i.height / i.width; s.save(); s.translate(x, lane + x * .005); s.scale(v > 0 ? -1 : 1, 1); di.call(s, i, -w / 2, -h / 2, w, h); s.restore(); }
+      for (const [k, d0, hue] of CARS.sort((a, b) => ((a[1] + 34 * t) % 330) - ((b[1] + 34 * t) % 330))) { const d = (d0 + 34 * t) % 330; if (d > len) continue; const [x, y] = on(d), z = .34 + .66 * ss(135, 212, y) + Math.max(0, y - 212) * .004, i = im[k], w = (k === "blue" ? 43 : 29 * 1.42) * z, h = w * i.height / i.width; s.save(); s.globalAlpha = Math.min(1, d / 20);
+        const g = s.createRadialGradient(x - w * .62, y + h * .55, 0, x - w * .62, y + h * .55, w * .55); g.addColorStop(0, "rgba(255,240,190,.38)"); g.addColorStop(1, "rgba(255,240,190,0)"); s.fillStyle = g; s.beginPath(); s.ellipse(x - w * .62, y + h * .55, w * .55, w * .3, -.6, 0, 7); s.fill(); if (hue) s.filter = `hue-rotate(${hue}deg) saturate(.6)`; di.call(s, i, x - w / 2, y - h / 2, w, h); s.restore(); }
+      // 🚇 the train rolls through, car after car
+      const LP = 11, T = (t + 10.6) % LP; if (T < 6.2) { const o = T * 62 - 60, ux = .755 * .84, uy = 1 * .84, vx = 14, vy = 17.2; s.save(); for (let j = 16; j >= 1; j--) di.call(s, im.body, o * ux - vx * j, 350 + o * uy - vy * j, 50, 110); di.call(s, im.train, o * ux, 350 + o * uy, 50, 110); s.restore(); }
+      // smoke from the stack, and neon that buzzes
+      for (let i = 0; i < 9; i++) { const f = (t * .11 + i / 9) % 1; s.fillStyle = `rgba(150,160,185,${.2 * Math.sin(Math.PI * f)})`; s.beginPath(); s.ellipse(663 + f * 44 + Math.sin(i * 7 + t * .4) * 4, 27 - f * 22, 3 + f * 12, 2.4 + f * 6, 0, 0, 7); s.fill(); }
+      const buzz = Math.sin(t * 3) > .93 || (t % 6.5 > 5.9 && Math.sin(t * 60) > 0); if (buzz) { s.fillStyle = "rgba(10,8,20,.55)"; s.beginPath(); [[136, 232], [211, 194], [223, 222], [149, 261]].forEach(([a, b], i) => i ? s.lineTo(a, b) : s.moveTo(a, b)); s.fill(); }
+    };
+  }
+  function yardAct() {   // 🤼 Backyard Wrestling: three dives through three tables, then a breather
+    reset();
+    // half-size sheet cells: [x,y,w,h, anchor x, anchor y]   1 arms up, 2 crouch, 3 fly, 4 elbow, 5 man on table, 6 crash, 7 wreck, 8 chair
+    const F = [0, [30, 10, 110, 170, 87, 168], [205, 45, 95, 135, 252, 166], [340, 40, 160, 95, 425, 93], [515, 45, 138, 95, 585, 95], [8, 238, 152, 122, 84, 330], [178, 222, 148, 140, 250, 332], [340, 252, 160, 102, 420, 332], [550, 196, 85, 172, 588, 362]];
+    const D = [];
+    const boom = (x, y, k) => { for (let i = 0; i < 26; i++) { const a = -Math.PI / 2 + rr(-1.25, 1.25), v = rr(18, 62) * k; P.push({ x: x + rr(-9, 9) * k, y: y - 7 * k, vx: Math.cos(a) * v, vy: Math.sin(a) * v, y0: y + rr(-4, 7) * k, a: rr(0, 6), w: rr(-14, 14), l: rr(1.4, 4.4) * k, t: 0, c: Math.random() < .5 ? "#7a5230" : "#b98a58" }); } puff(x, y, k, 11, .5); };
+    const puff = (x, y, k, n, a) => { for (let i = 0; i < n; i++) { const g = rr(0, 6.28); D.push({ x: x + Math.cos(g) * 8 * k, y: y - 4 * k + Math.sin(g) * 4 * k, vx: Math.cos(g) * rr(6, 18) * k, vy: Math.sin(g) * 5 * k - 5 * k, r: rr(4, 8) * k, t: 0, life: rr(.6, 1.1), a }); } };
+    const spr = (s, pic, i, x, y, k, o = {}) => { const f = F[i]; s.save(); s.translate(x, y); if (o.flip) s.scale(-1, 1); if (o.rot) s.rotate(o.rot); s.scale(o.sx || 1, o.sy || 1); if (o.a !== undefined) s.globalAlpha = o.a; di.call(s, pic, f[0], f[1], f[2], f[3], (f[0] - f[4]) * k, (f[1] - f[5]) * k, f[2] * k, f[3] * k); s.restore(); };
+    const shade = (s, x, y, w, a) => { s.fillStyle = `rgba(20,30,10,${a})`; s.beginPath(); s.ellipse(x, y, w, w * .34, 0, 0, 7); s.fill(); };
+    // one dive. at = where his feet start, to = middle of the table on the ground, fly = when he takes off
+    function dive(s, im, T, was, at, to, k, fly, move, pre) {
+      const on = (t) => was < t && T >= t, L = fly + .85, W = L + .45, P2 = W + 4.2, E = P2 + 3.2, flip = to[0] < at[0]; if (T < 0 || T > E + .2) return;
+      if (on(0)) puff(to[0], to[1], k / .28, 9, .75); if (on(L)) boom(to[0], to[1], k / .28); if (on(P2)) puff(to[0], to[1], k / .28, 14, .85); if (on(E)) puff(to[0], to[1], k / .28, 10, .8);
+      if (T > .15 && T < L) { shade(s, to[0], to[1] - 3, 70 * k, .28); spr(s, im, 5, to[0], to[1] + (T > fly - .8 ? Math.sin(T * 34) * .25 : 0), k); }
+      else if (T >= L && T < W) { const f = (T - L) / .45; shade(s, to[0], to[1] - 3, 74 * k, .3); spr(s, im, 6, to[0] + Math.sin(T * 70) * 1.1 * (1 - f), to[1] + 3 * k * 10 * ss(0, 1, f) * .3, k, { sx: 1 + .06 * (1 - f), sy: 1 - .14 * Math.sin(f * 3.1) }); }
+      else if (T >= W && T < P2 + .12) { shade(s, to[0], to[1] - 2, 78 * k, .26); spr(s, im, 7, to[0], to[1], k, { sy: 1 + .012 * Math.sin(T * 3.4) }); }
+      else if (T > P2 + .2 && T < E + .1) { const h = Math.abs(Math.sin((T - P2) * 5.2)) * 7 * k * 1.6; shade(s, to[0], to[1], 34 * k, .3); spr(s, im, 8, to[0], to[1] + 2 - h, k, { rot: Math.sin((T - P2) * 5.2) * .06 }); }
+      if (T < fly) pre(T); else if (T < L) { const f = (T - fly) / .85, x = at[0] + (to[0] - at[0]) * f, y0 = at[1] - 22 * k * 4, y1 = to[1] - 15 * k * 4 * .8, y = y0 + (y1 - y0) * f - 4 * f * (1 - f) * 17 * (k / .28); shade(s, x, at[1] + (to[1] - at[1]) * f, 30 * k * (.6 + f * .6), .2 * f); spr(s, im, move, x, y, k * 1.04, { flip, rot: -.5 + 1.0 * f }); }
+    }
+    const stand = (s, im, at, k, fly, flip) => (T) => { if (T < .15) return; shade(s, at[0], at[1], 24 * k, .25); if (T < fly - .75) spr(s, im, 1, at[0], at[1] - Math.abs(Math.sin(T * 6)) * 2.2, k, { rot: Math.sin(T * 6) * .04 }); else { const f = (T - fly + .75) / .75; spr(s, im, 2, at[0], at[1], k, { flip, sy: 1 - .1 * Math.sin(Math.min(1, f * 1.3) * 3.1), sx: 1.02 }); } };
+    let was = -1;
+    return (s, t, dt) => { const a = im.pair1, b = im.pair2, LP = 40, T = t % LP; if (T < was) was = -1; const k = .34;
+      dive(s, a, T - .6, was - .6, [34, 66], [121, 90], k, 2.7, 4, stand(s, a, [34, 66], k, 2.7));
+      dive(s, a, T - 9.6, was - 9.6, [360, 60], [263, 90], k, 2.7, 3, stand(s, a, [360, 60], k, 2.7, true));
+      dive(s, b, T - 18.2, was - 18.2, [687, 58], [634, 108], k, 2.7, 3, stand(s, b, [687, 58], k, 2.7, true));
+      for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; p.t += dt; if (p.y >= p.y0 && p.vy > 0) { p.vx = p.vy = p.w = 0; } else { p.vy += 130 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.w * dt; } if (p.t > 4.5) { P.splice(i, 1); continue; } s.save(); s.globalAlpha = Math.min(1, (4.5 - p.t) * 2); s.translate(p.x, p.y); s.rotate(p.a); s.fillStyle = p.c; s.fillRect(-p.l / 2, -.45, p.l, 1); s.restore(); }
+      for (let i = D.length - 1; i >= 0; i--) { const d = D[i]; d.t += dt; const f = d.t / d.life; if (f >= 1) { D.splice(i, 1); continue; } d.x += d.vx * dt; d.y += d.vy * dt; const r = d.r * (.7 + f * .9), g = s.createRadialGradient(d.x, d.y, 0, d.x, d.y, r); g.addColorStop(0, `rgba(226,211,180,${d.a * (1 - f)})`); g.addColorStop(1, "rgba(226,211,180,0)"); s.fillStyle = g; s.beginPath(); s.arc(d.x, d.y, r, 0, 7); s.fill(); }
+      was = T; };
+  }
+  const ACTS = { ocean: oceanAct, rough: roughAct, homerun: homerunAct, yard: yardAct };
 })();

@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16",
+ "updated": "2026-12-29",
  "skins": [
   {
    "id": "park02-alkire-field",
@@ -402,6 +402,18 @@
    "w": 800,
    "h": 600,
    "tags": ["crazy", "cartoon"]
+  },
+  {
+   "id": "park09-backyard-wrestling",
+   "park": 9,
+   "name": "Backyard Wrestling",
+   "by": "slipnsliders",
+   "file": "park09-backyard-wrestling.jpg",
+   "w": 800,
+   "h": 600,
+   "tags": [
+    "fun"
+   ]
   },
   {
    "id": "park09-field-of-devils",

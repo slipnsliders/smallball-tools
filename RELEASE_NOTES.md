@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.458.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.458.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.458.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.458.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.459.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.459.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.459.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.459.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.70 |
@@ -33,6 +33,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎨 **On the drawing board** (website): Team Small vs. Team Ball and other Sim Cup ideas being tested, with a link to send yours.
 - 🎬 Website front page: each visit opens on the next picture (ballpark, film, Soccer), and they keep turning while your mouse rests on them.
 - 👋 **Welcome Wagon** (website): [smallball.club/welcome](https://smallball.club/welcome/) lists SmallBall's newest owners. Pick one, copy a starter note, and say hello with a SmallBall Note Card or a game. Its trainer link now carries the club and your words, ready for a kit that can fill the note in. Every card now says when they joined and shows the owner's own little man in their club's colors. New owners who are playing come first, a Recently welcomed list says who said hello, and returning owners have a Welcome back group. The wagon itself rolls across the top of the page.
+
+## December 29, 2026 (Club Kit 1.459.0: 24 living parks)
+- 🏟 **24 living parks** (Club Kit 1.459.0): the crowds bustle, do the wave now and then, and jump up when somebody scores. That's Modern League, Modern Centennial, Cent At Night, Modern Brickyard, Brickyard Revisited, Modern Letterbox, Modern Alice's Park, Crowded Bluechip, LA Dodgers, Monsters of The Park, Xmas League, Urban HR Park, both Old Time parks, and SmallBall's own League, World, Monster and Centennial Parks. Cars and the train run in Modern Homerun, waves crash in Rough Seas, the water moves in SmallBall's own Ocean Park, and the corn sways in If You Build It. All of it is under the players and the ball.
+- 🤼 **New park: Backyard Wrestling**, for the Field of Dreams. Behind the fence they dive off the ring post, the garage roof and the pool ladder, through tables. Get it in 🏟 Skins → 🖼 Gallery.
 
 ## December 29, 2026 (Club Kit 1.458.0: your park is alive)
 - 🐬 **Your park is alive** (Club Kit 1.458.0): stadium skins start to move, and Modern Ocean Park is first. The water moves, the palms lean with the wind, and the dolphins swim and jump by the right field wall while you watch a game. It all happens in the park's own picture, under the players and the ball, so nothing gets in the way. Get the park in 🏟 Skins → 🖼 Gallery. On a phone or iPad it comes with the SmallBall Skins script (it updates itself). If a device can't keep up, the park goes back to the still picture by itself. The switch is in ⚙ → 📺 Game player → Living parks. More parks are next.
