@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 👆 Website front page: swipe between the big pictures on a phone or iPad. On a computer, use the side arrows, the ← → keys, a mouse drag or a trackpad swipe.
 - ⛺ **No camping at #1 on the Hill, starting with Season 2** (Hold the Hill 4.92, Benton, Dec 29): get to #1 however you like, but charge the Ace within 3 days or you drop to #2 and your club is heavy (one spot at a time) until it plays a charge. The clock stops whenever you can't charge the Ace, and a heads-up posts after 2 days. The leaderboard shows the time left.
 - 🗞 **Morning Round-Up: one set of names** (live now; Tournament Central 4.70): the King of the Hill, Hill spots and league leaders are the same in every section. The Hill Report and League Updates are written from the current boards when your paper is made.
 - 🤖 **The Sim Cup has its own mini-site** (website): smallball.club/simcup/ is now a home page with your clubs on it and one menu for everything: My clubs, Manager, Sim Cup Ball, Who's in, Record book and Rules. The new Sim Cup Ball page explains Standard Sim Cup Ball (steals, bunts, bench men and more, from January 8), what your club does if you change nothing, and how to make it yours.
