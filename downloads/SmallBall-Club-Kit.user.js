@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.459.0
+// @version      1.460.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -746,7 +746,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.459.0";   // filled in by the build
+  const KIT_VERSION = "1.460.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -891,6 +891,7 @@ const SBX_MOBILE = true;
     ["easyw", "😌 Easy watching button in the game player: the waiting between pitches and innings flies by, every pitch and play stays at normal speed"],
     ["ballcam", "🎥 Follow the ball button in the game player: the picture leans in for the pitch and follows the ball through the play, live games and replays on big plays (on to start; the button under the game turns it off)"],
     ["vdance", "🕺 Victory dance: when a game you watch ends, the winners dance in their dugout, then the losers take it hard in theirs. Press it to skip"],
+    ["btrail", "☄️ Ball trail in the game player: a faint line follows every batted ball and fades away"],
     ["hrfw", "🎆 Home run fireworks: when a homer clears the fence, fireworks go up from the top of the wall. Big show for the home club, one sad puff for a visitor"],
     ["livepark", "🐬 Living parks: crowds that bustle, do the wave and jump up when somebody scores, dolphins, crashing waves, cars and the train, all under the players and the ball. On a device that can't keep up it goes back to the still picture by itself; switch this off and on to try again"],
     ["mview", "📺 Multiview: watch several games at once (needs the separate Multiview add-on from smallball.club/broadcast-kit). Off to start; turn it on and it is back in the 🧰 Club Kit menu and under the game"],
@@ -942,7 +943,7 @@ const SBX_MOBILE = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["sport", "games05", "team05", "hmpage", "wwagon", "coach", "cardmsg", "supsug", "sbsnask", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ballcam", "vdance", "hrfw", "livepark", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "sbmlb", "scl", "sclpark", "school", "nofs", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "qdraw", "tcodes", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "chal", "gamestabs", "cstory", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["sport", "games05", "team05", "hmpage", "wwagon", "coach", "cardmsg", "supsug", "sbsnask", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ballcam", "vdance", "hrfw", "btrail", "livepark", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "sbmlb", "scl", "sclpark", "school", "nofs", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "qdraw", "tcodes", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "chal", "gamestabs", "cstory", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["mystart", "newgm", "fanmode", "sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble", "tpalert", "grumpy", "supsug", "mview"];   // the few features that start off
   // ⚾ Everyone lands on Home Plate (Benton, Dec 27 2026: "This is the home page everyone should land on"). My SmallBall was the start page until
   // then, so a saved "on" is cleared once; whoever turns it back on after that keeps it.
@@ -3804,7 +3805,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     const bar = document.getElementById("sbx-wbar"); if (bar && g.parentNode !== bar) bar.appendChild(g);   // 🎛 the watch bar's right end
     const v = String(bonlyOn()); if (g.firstChild.getAttribute("aria-pressed") !== v) { g.firstChild.setAttribute("aria-pressed", v); const i = g.firstChild.querySelector("i"); if (i) i.textContent = bonlyOn() ? "ON" : "OFF"; }
   }
-  if (location.pathname === "/training" && /[?&]watch=\d/.test(location.search)) { document.documentElement.classList.add("sbx-wpg"); const go = () => { try { bonlyApply(); } catch (_) {} try { wbar(); } catch (_) {} try { bonlyBtn(); } catch (_) {} try { if (!bcamNudge()) bonlyNudge(); } catch (_) {} try { bxPaint(); } catch (_) {} try { bxZoom(); } catch (_) {} }; setTimeout(go, 0); setInterval(go, 1000); }
+  if (location.pathname === "/training" && /[?&]watch=\d/.test(location.search)) { document.documentElement.classList.add("sbx-wpg"); const go = () => { try { bonlyApply(); } catch (_) {} try { wbar(); } catch (_) {} try { bonlyBtn(); } catch (_) {} try { if (!bcamNudge() && !btrailNudge()) bonlyNudge(); } catch (_) {} try { bxPaint(); } catch (_) {} try { bxZoom(); } catch (_) {} }; setTimeout(go, 0); setInterval(go, 1000); }
   // 📣 One light line, once: Baseball only is on now and where its switch is. Kept your own layout? Then it offers to try it.
   // Quiet for anyone who has pressed the switch before; 😤 Grumpy, 🔕 and 1️⃣ all count (kind "bonly").
   const BONLY_SEEN = "sbx-bonly-nudge", BONLY_T0 = Date.now();
@@ -3837,6 +3838,27 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     }
     if (!popTurn("bcam")) return popOk("bcam");
     mark(); popLite({ k: "bcam", ms: 15000, art: '<span style="font-size:26px;line-height:1">🎥</span>', t: T, s, b: "Show me", go: bcamLit });
+    return true;
+  }
+  // ☄️ The ball trail (Benton, Dec 29: "On to start with nudge to turn off"). Once, kind "btrail", right after the first trail this page drew
+  // (balltrail.js says so with the event sbx-btrail). Its button turns the trail off. Returns true while Baseball only's own line should wait.
+  const BTR_SEEN = "sbx-btrail-nudge"; let btrSaw = false; document.addEventListener("sbx-btrail", () => { btrSaw = true; });
+  function btrailOff() { FEAT.btrail = false; try { const all = JSON.parse(localStorage.getItem("sbx-features") || "{}") || {}; all.btrail = false; localStorage.setItem("sbx-features", JSON.stringify(all)); } catch (_) {} document.documentElement.dataset.sbxBtrail = "0"; toast({ ico: "☄️", title: "Ball trail is off", text: "To bring it back: ⚙ → 📺 Game player → ☄️ Ball trail.", ms: 6000 }); }
+  function btrailNudge() {
+    if (!btrSaw || Date.now() - BONLY_T0 < 40000 || !on("btrail") || SAFE || document.hidden ||   // 40 s: a slow device hears about its camera first
+      localStorage.getItem(BTR_SEEN) || document.getElementById("sbx-wtour")) return false;
+    const T = "New: Ball trail is on", s = "A faint line follows every hit.", mark = () => localStorage.setItem(BTR_SEEN, "1");
+    if (!spotRoom()) {   // a phone: a line in the bar under the game
+      const bar = document.getElementById("sbx-wbar"); if (!bar || !popOk("btrail") || popBusy() || document.getElementById("sbx-bo-line") || (POP.k && POP.k !== "btrail")) return false;
+      POP.k = "btrail"; popMark("btrail"); mark();
+      const d = document.createElement("div"); d.id = "sbx-bo-line"; d.setAttribute("role", "status");
+      d.innerHTML = "<span><b>☄️ " + T + ".</b> " + s + '</span><button type="button" data-btoff>Turn it off</button><button type="button">Keep it</button>';
+      d.onclick = (e) => { e.stopPropagation(); const b = e.target.closest("button"); if (!b) return; d.remove(); if (b.hasAttribute("data-btoff")) btrailOff(); };
+      const g = document.getElementById("sbx-bonly-grp"); if (g) g.after(d); else bar.append(d); setTimeout(() => d.remove(), 30000);
+      return true;
+    }
+    if (!popTurn("btrail")) return false;
+    mark(); popLite({ k: "btrail", ms: 15000, art: '<span style="font-size:26px;line-height:1">☄️</span>', t: T, s, b: "Turn it off", go: btrailOff });
     return true;
   }
   function bonlyNudge() {
@@ -4718,7 +4740,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     ["lists", "📋 Games, Leagues & Explorer", "SmallBall's Games page, the Leagues page and Team Explorer.", ["sport", "games05", "newgm", "gamedue", "sbmlb", "scl", "gamestabs", "gmsel", "dlgclub", "plscout", "plhq", "chal", "gstars", "livebar", "newclub", "explook"]],
     ["games", "📰 Box scores & spoilers", "Box scores, countdowns and spoiler control.", ["box", "boxpop", "gtidy", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze"]],
     ["trainer", "🏋️ Trainer", "The trainer page and the Trainer’s Assistant Kit.", ["tplan", "tboard", "trails", "tnames", "tcodes", "sky", "nochase", "bumprest", "keeprest", "bgtrain", "tpalert", "phdt", "phst", "awake", "dkslim", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "stpp", "stchalk", "coach", "trnlook", "trnzoom", "fitscreen", "nofs"]],
-    ["player", "📺 Game player", "The game you're watching: SmallCast, clips, sizes and speeds.", ["cast", "castwings", "mcast", "clip", "wspeed", "easyw", "ballcam", "vdance", "hrfw", "livepark", "ezchips", "wlive", "wspot", "spdhide", "rvinn", "bigp", "smooth", "sprfx", "uniclash", "sclpark", "bobble", "kcards", "kboth", "flight", "hrboard", "pitchln", "ptrack", "mview"]],
+    ["player", "📺 Game player", "The game you're watching: SmallCast, clips, sizes and speeds.", ["cast", "castwings", "mcast", "clip", "wspeed", "easyw", "ballcam", "vdance", "hrfw", "btrail", "livepark", "ezchips", "wlive", "wspot", "spdhide", "rvinn", "bigp", "smooth", "sprfx", "uniclash", "sclpark", "bobble", "kcards", "kboth", "flight", "hrboard", "pitchln", "ptrack", "mview"]],
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill and tournaments: the kit's own pages and cards.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live"]],
     ["look", "🕰️ 2005 extras", "Small extras for the 2005 look. The look itself, 2005 or Modern, is under 🎨 Look.", ["daynite", "vinwings"]],
     ["badges", "🖼️ Logos & badges", "Logos, flags and badges next to club names.", ["logos", "logoshare", "logotrim", "kitlogos", "noflags", "nokits", "srank", "honor", "peaks", "school"]],
@@ -4977,6 +4999,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.460.0", d: "Dec 29", sw: ["btrail"], items: ["☄️ <b>Ball trail in games.</b> A faint line follows every batted ball, from the bat until a fielder has it or it clears the wall, then fades away. It passes behind the men and moves with 🎥 Follow the ball. Turn it off in ⚙ → 📺 Game player → ☄️ Ball trail."] },
     { v: "1.459.0", d: "Dec 29", k: "big", sw: ["livepark"], items: ["🏟 <b>24 living parks.</b> The crowds bustle, do the wave and jump up when somebody scores: Modern League, Modern Centennial, Modern Brickyard, Modern Letterbox, LA Dodgers, Monsters of the Park and more, plus SmallBall's own League, World, Monster and Centennial Parks. Cars and the train run in Modern Homerun, waves crash in Rough Seas, and the corn sways in If You Build It.", "🤼 <b>New park: Backyard Wrestling</b>, for the Field of Dreams. Behind the fence they dive off the ring post, the garage roof and the pool ladder, through tables. Get it in 🏟 Skins → 🖼 Gallery."] },
     { v: "1.458.0", d: "Dec 29", k: "big", sw: ["livepark"], items: ["🐬 <b>Your park is alive.</b> Modern Ocean Park is the first: the water moves, the palms lean with the wind, and the dolphins swim and jump by the right field wall while you watch. It all happens in the park's own picture, under the players and the ball. Get the park in 🏟 Skins → 🖼 Gallery. On a phone or iPad it comes with the SmallBall Skins script, the one that shows your parks. If your device can't keep up, it goes back to the still picture by itself. The switch is in ⚙ Settings → 📺 Game player → Living parks. More parks are next."] },
     { v: "1.457.0", d: "Dec 29", k: "big", sw: ["hrfw"], items: ["🎆 <b>Home run fireworks.</b> When a homer clears the fence, fireworks go up from the top of the wall, right where the ball left. The home club gets the show in its own colors. A grand slam or a walk-off sets off the whole fence. A visitor gets one sad little puff.", "They stay behind the wall, so they never cover a man, and nothing gives the homer away early. Turn them off in ⚙ → 📺 Game player → 🎆 Home run fireworks."], mob: ["🎆 <b>Home run fireworks.</b> When a homer clears the fence, fireworks go up from the top of the wall, right where the ball left. The home club gets the show in its own colors. A grand slam or a walk-off sets off the whole fence. A visitor gets one sad little puff.", "A lighter show on phones and iPads, with no sound. Turn it off in ⚙ → 📺 Game player."] },
@@ -6125,7 +6148,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // Every kit pop-up also carries a small 🔕 "Don't show me this one again" link (popDeco), and ⚙ → 📣 Pop-ups → Pick which
   // lists every kind with a tick. All in localStorage sbx-pops {mode, mute[], seen{kind: when}}. Things a player asked for
   // (TP alerts, box score chimes, the LIVE chip, anything opened from ⚙) are never touched.
-  const POP_KINDS = [["bcam", "🎥 Follow the ball is new, and where its button is (once, on a game page)"], ["vdance", "🕺 Victory dance after a game you watch"], ["hrfw", "🎆 Home run fireworks in a game you watch"], ["film", "🎬 A new Long Story Small film (once per film, even in Grumpy Mode)"], ["simcup", "🏆 The Weekend Sim Cup is here (once, until sign-ups close January 1)"], ["bonly", "⚾ Baseball only is on (once, on a game page)"], ["ezask", "🏷️ Like the play chips? (once, under the field after an 😌 Easy game)"], ["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight reminders (the video once, then a small line)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["want", "📣 Would you watch this on Twitch? (when a ProLeague or Hill game starts)"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["pgt", "🗳 New Leagues and Games pages: try and vote"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["dtskin", "🎨 The Deluxe Trainer has a new field (once)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["cardfree", "🎁 A free card is ready, or you have packs left to rip"], ["cardask", "🙋 Another owner pulled your player's card"], ["dtsale", "🎄 Season of Giving and the $10 Deluxe Trainer sale (once, ends Dec 24)"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"], ["ssq", "🦸 Super Suggester questions (only if you turned it on)"], ["mykit", "🧰 My Club Kit invite (once)"], ["lucard", "🧢 Men moved out of your lineups (once a day at most)"], ["room", "💾 This browser is out of room for the kit (once every two weeks at most)"]];
+  const POP_KINDS = [["bcam", "🎥 Follow the ball is new, and where its button is (once, on a game page)"], ["vdance", "🕺 Victory dance after a game you watch"], ["hrfw", "🎆 Home run fireworks in a game you watch"], ["btrail", "☄️ The ball trail is new, with a button to turn it off (once, on a game page)"], ["film", "🎬 A new Long Story Small film (once per film, even in Grumpy Mode)"], ["simcup", "🏆 The Weekend Sim Cup is here (once, until sign-ups close January 1)"], ["bonly", "⚾ Baseball only is on (once, on a game page)"], ["ezask", "🏷️ Like the play chips? (once, under the field after an 😌 Easy game)"], ["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight reminders (the video once, then a small line)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["want", "📣 Would you watch this on Twitch? (when a ProLeague or Hill game starts)"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["pgt", "🗳 New Leagues and Games pages: try and vote"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["dtskin", "🎨 The Deluxe Trainer has a new field (once)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["cardfree", "🎁 A free card is ready, or you have packs left to rip"], ["cardask", "🙋 Another owner pulled your player's card"], ["dtsale", "🎄 Season of Giving and the $10 Deluxe Trainer sale (once, ends Dec 24)"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"], ["ssq", "🦸 Super Suggester questions (only if you turned it on)"], ["mykit", "🧰 My Club Kit invite (once)"], ["lucard", "🧢 Men moved out of your lineups (once a day at most)"], ["room", "💾 This browser is out of room for the kit (once every two weeks at most)"]];
   const POP_EL = [["sbx-vdance", "vdance"], ["sbx-tnpromo", "tnp"], ["sbx-chnudge", "chn"], ["sbx-wantpop", "want"], ["sbx-sbsn-pop", "sbsn"], ["sbx-cfb-pop", "cfb"], ["sbx-clancard", "clan"], ["sbx-lnudge", "logo"], ["sbx-clip-nudge", "clip"], ["sbx-chban", "chban"], ["sbx-dtwalk", "dtwalk"], ["sbx-boxtoast", "boxpop"]];
   const POPS_KEY = "sbx-pops", PAGE_T0 = Date.now();
   function popsGet() { let o = {}; try { o = JSON.parse(localStorage.getItem(POPS_KEY) || "{}") || {}; } catch (_) {} if (!Array.isArray(o.mute)) o.mute = []; if (!o.seen || typeof o.seen !== "object") o.seen = {}; return o; }
@@ -6136,7 +6159,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // week or more away: one nudge a day for two days. localStorage sbx-ease {from: "new" | "back" | "", n: days opened, day,
   // k: the nudge that had today's turn, last}. New nudges follow it by themselves through popOk / popMark. EASE_FREE = kinds
   // about something the player just opened or finished; they are never held.
-  const EASE_KEY = "sbx-ease", EASE_WEEK = 7, EASE_DAY = { mykit: 2, new: 2, bonly: 2, bcam: 2, logo: 3 }, EASE_REST = 4, EASE_FREE = ["vdance", "hrfw", "boxpop", "dtwalk", "ssq"];
+  const EASE_KEY = "sbx-ease", EASE_WEEK = 7, EASE_DAY = { mykit: 2, new: 2, bonly: 2, bcam: 2, btrail: 2, logo: 3 }, EASE_REST = 4, EASE_FREE = ["vdance", "hrfw", "boxpop", "dtwalk", "ssq"];
   const easeGet = () => { try { const o = JSON.parse(localStorage.getItem(EASE_KEY) || "null"); return o && typeof o === "object" ? o : null; } catch (_) { return null; } };
   const easePut = (o) => { try { localStorage.setItem(EASE_KEY, JSON.stringify(o)); } catch (_) {} };
   function easeDay() {   // today's record; the first call of a new day counts it
@@ -27840,6 +27863,7 @@ html.sbx-t #sbx-my table.my-due thead{display:none}html.sbx-t #sbx-my table.my-d
     { id: "ptrack", d: "Dec 28", on: "ptrack", x: "On computers and iPads, the Pitches tab in Game Center puts every pitch on the strike zone, and the umpire calls each one as you watch." },
     { id: "livepark2", d: "Dec 29", on: "livepark", x: "24 parks are alive now: crowds do the wave and jump up when somebody scores. New in the Gallery: Backyard Wrestling." },
     { id: "livepark", d: "Dec 29", on: "livepark", x: "Modern Ocean Park is alive: the water moves and the dolphins jump by the right field wall. Get the park in 🏟 Skins." },
+    { id: "btrail", d: "Dec 29", on: "btrail", x: "A faint line follows every batted ball, so it is easy to see where it went." },
     { id: "hrfw", d: "Dec 29", on: "hrfw", x: "A homer clears the fence and fireworks go up from the top of the wall. Your park, your colors. Visitors get one sad puff." },
     { id: "vdance", d: "Dec 28", on: "vdance", x: "When a game you watch ends, the winners dance in the dugout. Then you see how the losers took it." },
     { id: "ballcam", d: "Dec 28", on: "ballcam", x: "On big plays the camera leans in and stays with the ball. The 🎥 button under a game turns it off or on." },
@@ -32188,6 +32212,7 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
       safe(() => { const v = on("speed") ? "1" : "0"; if (localStorage.getItem("sbx-speed-btn") !== v) localStorage.setItem("sbx-speed-btn", v); });
       safe(() => { const v = on("fun") ? "1" : "0"; if (localStorage.getItem("sbx-fun-btn") !== v) localStorage.setItem("sbx-fun-btn", v); });
       safe(() => { const v = on("vdance") && popOk("vdance") ? "1" : "0", h = document.documentElement; if (h.dataset.sbxVdance !== v) h.dataset.sbxVdance = v; });   // 🕺 dugout.js reads it
+      safe(() => { const v = on("btrail") ? "1" : "0", h = document.documentElement; if (h.dataset.sbxBtrail !== v) h.dataset.sbxBtrail = v; });   // ☄️ balltrail.js reads it
       safe(() => { const v = on("hrfw") && popOk("hrfw") ? "1" : "0", h = document.documentElement; if (h.dataset.sbxHrfw !== v) h.dataset.sbxHrfw = v; });   // 🎆 fireworks.js reads it
       safe(() => { for (const [k, ls] of [["wspeed", "sbx-wspd"], ["easyw", "sbx-easyw"], ["ballcam", "sbx-bcam-on"], ["ezchips", "sbx-ezchips"], ["wlive", "sbx-wlive"], ["wspot", "sbx-wspot-on"], ["bigp", "sbx-bigp"], ["smooth", "sbx-smooth"], ["sprfx", "sbx-sprfx"], ["uniclash", "sbx-uniclash"], ["sclpark", "sbx-sclpark"], ["livepark", "sbx-livepark"]]) { const v = on(k) ? "1" : "0"; if (localStorage.getItem(ls) !== v) localStorage.setItem(ls, v); } });
       safe(fitStage); safe(trnLook); safe(trnZoom); safe(mountStpp);
@@ -37928,6 +37953,87 @@ html.sbx-y05h.sbx-g5 main { --ink-3: var(--ink-2, #475569); --muted: var(--ink-2
     } catch (_) {}
   }, 80);
   addEventListener("resize", () => { if (live) place(); });
+})();
+// SmallBall Club Kit: ☄️ Ball trail (Benton, Dec 29: "Maybe we Offer a faint ball trail on actual games", "One or two notch down from
+// medium", "On to start with nudge to turn off"). A thin, see-through white line behind a batted ball. It ends when a fielder has the ball
+// or it clears the wall, and each bit of it fades in a second and a half. Pitches and throws have none.
+//
+// The line never lies over a man (Benton's rule: nothing the kit adds covers players): it is wiped out around every man on the field, so it
+// looks like it passes behind them. It moves with 🎥 Follow the ball (window.__sbxCam) and takes no presses.
+// No spoilers: only where the ball has already been on YOUR screen. Skipping ahead or catching up to live starts clean.
+//
+// Runs in the page (MAIN world) on /training?watch=<id> only, never in a frame and never On Air. It only paints while there's a trail.
+// Switch: kit.js puts data-sbx-btrail="1" on <html> while ⚙ "btrail" is on. The first trail tells kit.js with the event sbx-btrail,
+// so its one-time line can come up right after.
+(() => {
+  if (window.top !== window || window.__sbxBt) return; window.__sbxBt = { n: () => 0 };
+  const Q = new URLSearchParams(location.search);
+  if (!/^\d+$/.test(Q.get("watch") || "") || ["embed", "stream", "sbch", "sbxrecap", "sbxrecapf", "sbxrecapq", "sbxrecapv", "sbxcu"].some((k) => Q.has(k))) return;
+  const de = () => document.documentElement, num = (v) => Number(v) || 0;
+  const onAir = () => { try { if (sessionStorage.getItem("sbx-onair-tab") === "1") return true; } catch (_) {} return de().classList.contains("sbx-onair"); };
+  const allowed = () => de().dataset.sbxBtrail === "1" && !onAir();
+  const W = 1160, H = 730, JUMP = 6000;   // the field in SmallBall's units; JUMP = more game time than this between two frames is a skip
+  const FAINT = 0.3, THICK = 2.5, LIFE = 1.5;   // Benton's pick, halfway between one and two notches under "medium"
+
+  // has the ball crossed the top of the fence? (the same sum as fireworks.js, but well past it: a ball that bounces off the wall touches the line and comes back)
+  function past(e, b) {
+    if (b.y <= 0) return false;
+    for (const s of e.park.top.segs) { const dx = s.x1 - s.x0, dy = s.y1 - s.y0, D = b.x * dy - b.y * dx; if (!D) continue; const t = (s.x0 * dy - s.y0 * dx) / D, u = Math.abs(dx) > Math.abs(dy) ? (b.x * t - s.x0) / dx : (b.y * t - s.y0) / dy; if (t > 0 && t <= 0.97 && u >= 0 && u <= 1) return true; }
+    return false;
+  }
+
+  let box = null, cv = null, g = null, P = [], tip = null, hit = null, done = true, eng = null, clk = null, pl = 0, S = 1, told = false;
+  function mount() {
+    const st = document.getElementById("stage"), wrap = st && st.closest(".stage-wrap"); if (!wrap) return false;
+    if (!box) { box = document.createElement("div"); box.id = "sbx-btrail"; box.setAttribute("aria-hidden", "true"); box.style.cssText = "position:absolute;inset:0;overflow:hidden;pointer-events:none"; cv = document.createElement("canvas"); cv.style.cssText = "position:absolute;max-width:none;pointer-events:none;background:none;border:0"; box.appendChild(cv); g = cv.getContext("2d"); }
+    if (box.parentNode !== wrap) { st.after(box); pl = 0; } return true;
+  }
+  function place() {   // exactly over SmallBall's picture, also where the kit makes it bigger (phones, full screen)
+    const st = document.getElementById("stage"), wrap = st && st.closest(".stage-wrap"); if (!wrap) return;
+    const w = wrap.getBoundingClientRect(), q = Element.prototype.getBoundingClientRect.call(st), k = w.width / (wrap.offsetWidth || w.width) || 1;
+    Object.assign(cv.style, { left: (q.left - w.left) / k - wrap.clientLeft + "px", top: (q.top - w.top) / k - wrap.clientTop + "px", width: q.width / k + "px", height: q.height / k + "px" });
+    S = Math.max(0.5, Math.min(2, q.width * (window.devicePixelRatio || 1) / W)); const cw = Math.round(W * S), ch = Math.round(H * S); if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+  }
+  const clear = () => { P = []; tip = null; if (box) { box.remove(); } };
+  function men(e) { const L = new Set(e.defence()); for (const m of e.running.keys()) L.add(m); if (e.hitter) L.add(e.hitter); return L; }
+  function draw(e, v, now) {
+    const cam = window.__sbxCam, z = cam ? cam.s : 1, o = cam ? cam.at({ x: 0, y: 0 }) : { x: 0, y: 0 };
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, cv.width, cv.height);
+    g.setTransform(z * S, 0, 0, z * S, o.x * S, o.y * S); g.lineCap = "butt";
+    const L = tip ? [...P, tip] : P;
+    for (let i = 1; i < L.length; i++) {
+      const k = 1 - (now - L[i].t) / 1000 / LIFE; if (k <= 0) continue; const a = FAINT * Math.min(1, k * 1.25), w = THICK * (0.5 + 0.5 * k);
+      for (const [c, t, m] of [["#0b1220", w + 1.6, 0.35], ["#ffffff", w, 1]]) { g.globalAlpha = a * m; g.strokeStyle = c; g.lineWidth = t; g.beginPath(); g.moveTo(L[i - 1].x, L[i - 1].y); g.lineTo(L[i].x, L[i].y); g.stroke(); }
+    }
+    g.globalAlpha = 1; g.globalCompositeOperation = "destination-out";
+    for (const m of men(e)) { const q = e.personView(m), p = v.project(q.x, q.y, 0); g.beginPath(); g.ellipse(p.x, p.y - 13, 15, 19, 0, 0, 7); g.fill(); }
+    g.globalCompositeOperation = "source-over";
+  }
+  function frame() {
+    requestAnimationFrame(frame);
+    try {
+      const e = window.smallball, v = window.smallballView; if (!e || !v || e.mode !== "watch" || !allowed()) { if (P.length) clear(); hit = e ? e.hit : null; done = true; return; }
+      const now = performance.now(), c = num(e.clock), jump = eng !== e || clk === null || c < clk || c - clk > JUMP; eng = e; clk = c;
+      if (jump) { clear(); hit = e.hit || null; done = true; return; }
+      if (!e.hit) hit = null; else if (e.hit !== hit) { hit = e.hit; done = false; P = []; tip = null; }
+      const b = e.ballAt;
+      if (!done && hit && b) {
+        if (e.phase !== "play") done = true;
+        else {
+          if (e.ballHeld || e.ballHolder != null || past(e, b)) done = true;
+          const d = e.ballShow || { dx: 0, dy: 0 }, q = v.project(b.x + num(d.dx), b.y + num(d.dy), b.z), l = P[P.length - 1];
+          tip = { x: q.x, y: q.y, t: now }; if (!l || Math.hypot(q.x - l.x, q.y - l.y) > 4) { P.push(tip); tip = null; }   // short steps would pile up where the ball rolls slowly, and the line wouldn't be faint there
+        }
+      }
+      while (P.length && now - P[0].t > LIFE * 1000) P.shift(); if (tip && now - tip.t > LIFE * 1000) tip = null;
+      if (P.length + (tip ? 1 : 0) < 2) { if (box && box.isConnected) box.remove(); return; }
+      if (!mount()) return; if (now - pl > 250) { pl = now; place(); } draw(e, v, now);
+      if (!told && done) { told = true; document.dispatchEvent(new CustomEvent("sbx-btrail")); }
+    } catch (_) { P = []; done = true; }
+  }
+  window.__sbxBt = { n: () => P.length };
+  // begun after SmallBall's own loop is going, so in every frame this runs after the ball and the men have moved
+  (function begin() { if (window.smallball && window.smallballView) requestAnimationFrame(() => requestAnimationFrame(frame)); else setTimeout(begin, 200); })();
 })();
 // 📡 Keeps SmallBall's play-by-play moving (Dec 26, a player: "does the smallcast in top right always get stuck around
 // 2nd or 3rd inning?"). SmallBall's player keeps its last 40 plays (window.smallball.log, newest first) and redraws its
