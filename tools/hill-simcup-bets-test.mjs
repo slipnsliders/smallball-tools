@@ -43,7 +43,7 @@ let labels;
   w.cfg.SIM_BETS = "FALSE"; assert.equal(w.lines().length, 0); w.cfg.SIM_BETS = "TRUE"; w.cfg.SEASON_END = "2027-01-05 12:00"; w.cache = {}; assert.equal(w.lines().length, 0, "the last night counts"); w.cfg.SEASON_END = "2027-01-04 23:59"; w.cache = {}; assert.equal(w.lines().length, 0, "nothing that could outlast the Hill season"); 
   const s = world(6); now = LOCK + MIN; await s.sync(); assert.equal(s.lines().length, 6, "under 8 clubs: no top 4 bets"); const t = world(3); now = LOCK + MIN; await t.sync(); assert.equal(t.lines().length, 0);
   const u = world(); now = LOCK + MIN; await u.sync(); u.stars = {}; assert.equal(u.lines().length, 0, "no stars, no prices"); delete u.props.SIM_PRICES; u.cache = {}; u.stars = world(16).stars; now = LOCK + MIN; delete u.stars[104]; assert.equal(u.lines().length, 30, "one club without stars has no line");
-  const big = world(32); now = LOCK + MIN; await big.sync(); assert.equal(big.lines().length, 64); const full = world(70); now = LOCK + MIN; await full.sync(); assert.equal(full.lines().length, 64, "32 a bracket play, the rest are on the waiting list"); assert.ok(!full.lines().some((l) => /Club 1(3[2-9]|[4-6]\d)/.test(l)));
+  const big = world(32); now = LOCK + MIN; await big.sync(); assert.equal(big.lines().length, 64); const full = world(70); now = LOCK + MIN; await full.sync(); assert.equal(full.lines().length, 126, "63 of one owner's clubs play (Play-In counted), the rest are on the waiting list"); assert.ok(!full.lines().some((l) => /Club 16[3-9]/.test(l)));
 }
 { // placing: open until the show starts and not a second later; the draw can't exist before that
   const w = world(); now = LOCK + MIN; await w.sync(); const l = w.lab(/Club 100 wins/), b = w.bet(l); assert.equal(b.Market, "SIM"); assert.equal(w.bank(), 9000); assert.match(w.said[2], /Club 100 wins the Sim Cup/); assert.match([...w.G.myOpenBets_(w.G.cfg_(), "fan@x")][0].what, /^🤖 Club 100 wins the Sim Cup, 8 to 10★$/);
@@ -118,6 +118,11 @@ const show = async (w) => { now = SHOW + MIN; assert.ok((await draw(w)).draw); a
   const L = w.lines(), odds = (id, k) => G.simChoices_().find((x) => x.id === id && x.k === k).odds; assert.equal(L.length, 80); assert.ok(odds("530", "top") > odds("500", "top") * 1.5, "a Play-In club pays more"); const lost = w.bet(w.lab(/Club 539 makes/)), won = w.bet(w.lab(/Club 530 makes/));
   w.feed.open = false; w.feed.alive = { 2: { 1: { w: ["500", "530"], l: ["501", "502"], t: SHOW + HR } } }; now = SHOW + 2 * HR; w.tick(); assert.equal(lost.Status, "Open"); w.cache = {}; assert.equal(w.lines().length, 4, "only the clubs still in");
   now = SHOW + 2 * DAY + 2 * HR; w.feed.res = { 2: { places: ["500", "530", "501", "502"], t: now } }; w.tick(11); assert.deepEqual([lost, won].map((x) => x.Status), ["Lost", "Won"], "out in the Play-In = a lost bet, not a refund");
+}
+{ // the two Mo Mode brackets have bets of their own
+  const w = world(16); now = LOCK - HR; w.feed = { ok: true, n: 2, off: false, open: true, at: SHOW, nights: [SHOW, SHOW + DAY, SHOW + 2 * DAY], cap: 32, res: null, in: Array.from({ length: 16 }, (_, i) => ({ id: String(100 + i), n: "A Very Long Club Name That Goes On And On " + i, bk: i < 8 ? 6 : 5, mo: true })) };
+  const L = w.lines(); assert.equal(L.length, 32); assert.ok(L.every((l) => l.length <= 90 && /SIM CUP Mo Mode( Elite)? · /.test(l)), "short enough"); const e = w.bet(w.lab(/Mo Mode Elite · .*wins/)), m = w.bet(w.lab(/Mo Mode · .*wins/)); assert.deepEqual([e, m].map((b) => b.Pick.split("|")[3]), ["6", "5"]);
+  w.feed.open = false; now = SHOW + 2 * DAY + 2 * HR; const id = (b) => b.Pick.split("|")[1], pl = (b, k) => [id(b), ...w.feed.in.filter((x) => x.bk === k && x.id !== id(b)).map((x) => x.id)].slice(0, 4); w.feed.res = { 6: { places: pl(e, 6), t: now }, 5: { places: pl(m, 5).reverse(), t: now } }; w.tick(11); assert.deepEqual([e.Status, m.Status], ["Won", "Lost"]);
 }
 { // the prices: every club's chances add up, better stars never cost less, the house keeps an edge
   const G = world().G, imp = (o) => (o < 0 ? -o / (100 - o) : 100 / (100 + o));

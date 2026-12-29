@@ -57,7 +57,7 @@
 .nb.day h1{color:#0e1b33;text-shadow:0 2px 0 rgba(244,235,217,.55)}.nb.day .wel{color:#0e1b33;text-shadow:none}
 .nb .row{justify-content:center;margin-top:16px}.nb .btn:not(.main){background:rgba(9,18,36,.86);color:#f4ebd9}.nb .btn:not(.main):hover{background:#15264a}
 .nb .ln{text-align:left;background:#14402e;border:5px solid #f4ebd9;border-radius:8px;box-shadow:0 14px 30px rgba(0,0,0,.45)}
-/* 🎬 The film slide (Benton, Dec 26): the ballpark takes turns with Twelve Minutes, the first Long Story Small film. Then came SmallBall Soccer (#sc). To take one down: delete its .ds block, its dot in #nb-c and its name in the script's list. */
+/* 🎬 The film slide (Benton, Dec 26): the ballpark takes turns with Twelve Minutes, the first Long Story Small film. Then came SmallBall Soccer (#sc). To take one down: delete its .ds block, its dot in #nb-c and its name in the script's list (the Sim Cup's code there counts on being second). */
 .ds{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;padding:34px 18px 74px;overflow:hidden;background:#070d1a;color:#f4ebd9;opacity:0;visibility:hidden;transition:opacity 1.1s ease,visibility 0s 1.1s}
 .ds.up{opacity:1;visibility:visible;transition:opacity 1.1s ease}
 .ds-pic{position:absolute;inset:0;z-index:-1;overflow:hidden}
@@ -66,6 +66,15 @@
 .nb.day #sc.on .ds-pic{background-image:url(assets/home/soccer-day-wide.webp)}.nb.day #sc .ds-pic::after{background:linear-gradient(180deg,rgba(9,24,52,.72),rgba(9,24,52,.5) 45%,rgba(9,24,52,0) 72%,rgba(14,27,51,.1) 84%,#0e1b33)}
 @media(min-width:1600px){#sc.on .ds-pic{background-position-y:90%}}@media(min-width:2000px){#sc.on .ds-pic{background-size:2000px auto;-webkit-mask:linear-gradient(90deg,transparent calc(50% - 1000px),#000 calc(50% - 780px),#000 calc(50% + 780px),transparent calc(50% + 1000px));mask:linear-gradient(90deg,transparent calc(50% - 1000px),#000 calc(50% - 780px),#000 calc(50% + 780px),transparent calc(50% + 1000px))}}
 #sc .k b{color:#f2b705}#sc .t{font-size:clamp(60px,9.6vw,122px)}#sc .ds-go{background:#f2b705;color:#0e1b33}#sc .ds-go:hover{background:#ffc93a}
+/* 🏆 Weekend Sim Cup slide: the trophy room from simcup/, title on its big screen, cup on its desk. Dates come from the bot. */
+.cp-set{position:absolute;left:50%;top:-52px;width:max(100%,1250px);aspect-ratio:1363/766;transform:translateX(-50%)}#cp.on .cp-set{background:url(simcup/img/room.webp) 0 0/100% 100%}.cp-set img{position:absolute;left:50%;bottom:27%;width:7.4%;height:auto;transform:translateX(-50%);filter:drop-shadow(0 10px 8px rgba(0,0,0,.55))}
+#cp .ds-pic{background:#0b1428}#cp .ds-pic::after{background:linear-gradient(180deg,rgba(3,6,14,0) 70%,#0e1b33)}#cp .k b{color:#f2b705}#cp .t{font-size:clamp(60px,7.6vw,112px)}#cp .ds-go{background:#f2b705;color:#0e1b33}#cp .ds-go:hover{background:#ffc93a}#cp .s a{color:#f2b705}.cp-n{display:inline-block;margin:8px 0 0;padding:4px 14px;border-radius:999px;background:rgba(7,16,33,.82);font:800 22px/1.2 'Barlow Condensed',sans-serif;color:#fff}.cp-n[hidden]{display:none}.cp-n b{color:#f2b705}
+@media(min-width:1600px){.cp-set{width:1400px;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}}
+@media(max-width:640px){.cp-n{margin:0;padding:0 14px}#cp{padding-top:20px}.cp-set{top:auto;bottom:-118px;width:1150px;-webkit-mask:linear-gradient(180deg,transparent,#000 30%);mask:linear-gradient(180deg,transparent,#000 30%)}.cp-set img{width:8.3%}#cp .t{font-size:min(23vw,96px)}}
+/* 🧢 Coaches mode slide (Benton, Dec 28): coach/'s own field with a hit being placed, Dottie Mae and Nico in front */
+#cm.on .ds-pic{background:#0b1428 url(assets/home/coach-field.webp) 50% 100%/cover no-repeat}#cm .ds-pic::after{background:linear-gradient(180deg,rgba(3,6,14,.82),rgba(3,6,14,.6) 46%,rgba(3,6,14,0) 76%,rgba(14,27,51,.1) 88%,#0e1b33)}.cm-c{position:absolute;z-index:1;bottom:0;height:52%;width:auto}.cm-c.l{left:max(2%,calc(50% - 640px))}.cm-c.r{right:max(2%,calc(50% - 640px))}
+#cm .k b{color:#f2b705}#cm .t{font-size:clamp(60px,9vw,118px)}#cm .ds-go{background:#f2b705;color:#0e1b33}#cm .ds-go:hover{background:#ffc93a}
+@media(max-width:640px){#cm .t{font-size:min(26vw,106px)}.cm-c{height:24%;bottom:52px}.cm-c.l{left:8px}.cm-c.r{right:8px}}
 .ds-pic::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,6,14,.7),rgba(3,6,14,.08) 46%,rgba(3,6,14,.25) 68%,#0e1b33)}
 .ds-ship{position:absolute;left:50%;top:48%;height:38%;width:min(600px,96%);transform:translateX(-50%);overflow:hidden;-webkit-mask:linear-gradient(180deg,#000 88%,transparent);mask:linear-gradient(180deg,#000 88%,transparent)}
 .ds-ship img{position:absolute;left:8%;top:9%;width:84%;transform:rotate(-13deg);transform-origin:50% 75%;filter:brightness(.72) saturate(.85);animation:ds-roll 7s ease-in-out infinite alternate}
@@ -120,6 +129,16 @@
 </div>
 </div>
 </div>
+<div class="ds" id="cp" role="group" aria-label="New tournament: Weekend Sim Cup" inert>
+<div class="ds-pic" aria-hidden="true"><div class="cp-set"><img alt="" data-src="simcup/img/cup.webp"></div></div>
+<div><p class="k">SmallBall's* <b>Biggest Tournament</b></p><p class="t" role="heading" aria-level="2">Weekend Sim Cup</p><p class="q" id="cp-q">Sign-ups close Friday, 6 PM ET</p><p class="cp-n" id="cp-n" hidden></p>
+<a class="ds-go" id="cp-go" href="simcup/">Sign up your clubs</a><p class="s">Free for any club. Friday to Sunday, 8 PM ET on SBSN. <a href="simcup/img/promo.mp4" target="_blank" rel="noopener">Watch the promo</a><br>*Not official SmallBall. We just run it.</p></div>
+</div>
+<div class="ds" id="cm" role="group" aria-label="New: Coaches mode" inert>
+<div class="ds-pic" aria-hidden="true"><img class="cm-c l" alt="" data-src="coach/img/dottie-point.webp"><img class="cm-c r" alt="" data-src="coach/img/nico-point.webp"></div>
+<div><p class="k">New: coach <b>your own club</b></p><p class="t" role="heading" aria-level="2">Coaches Mode</p><p class="q">Call the pitches. Place the hits. Roll the dice.</p>
+<a class="ds-go" id="cm-go" href="coach/">Play the ninth</a><p class="s">Your real lineup against an even club. An idea we’re trying out.</p></div>
+</div>
 <div class="ds" id="ds" role="group" aria-label="New film: Twelve Minutes" inert>
 <div class="ds-pic" aria-hidden="true"><div class="ds-ship"><img alt="" data-src="assets/home/dauntless-ship.webp"></div><div class="ds-rain"></div></div>
 <div><p class="k">New from SBSN <b>Long Story Small</b></p><p class="t" role="heading" aria-level="2">Twelve Minutes</p><p class="q">Who sank the HMS Dauntless?</p>
@@ -130,7 +149,8 @@
 <div><p class="k">A brand new <b>SmallBall game</b></p><p class="t" role="heading" aria-level="2">SmallBall Soccer</p><p class="q" id="sc-q">The first season starts January 1</p>
 <a class="ds-go" id="sc-go" href="soccer/">See the soccer tracker</a><p class="s">What we know, plus the old game's champions.</p></div>
 </div>
-<div class="nb-c" id="nb-c" role="group" aria-label="Front page pictures"><button type="button" aria-label="Show the ballpark" aria-current="true"><i></i></button><button type="button" aria-label="Show the film Twelve Minutes" aria-current="false"><i></i></button><button type="button" aria-label="Show SmallBall Soccer" aria-current="false"><i></i></button><button type="button" id="nb-p" aria-label="Stop taking turns"><span>❚❚</span></button></div>
+<div class="nb-c" id="nb-c" role="group" aria-label="Front page pictures"><button type="button" aria-label="Show the ballpark" aria-current="true"><i></i></button><button type="button" aria-label="Show the Weekend Sim Cup" aria-current="false"><i></i></button><button type="button" aria-label="Show Coaches mode" aria-current="false"><i></i></button><button type="button" aria-label="Show the film Twelve Minutes" aria-current="false"><i></i></button><button type="button" aria-label="Show SmallBall Soccer" aria-current="false"><i></i></button><button type="button" id="nb-p" aria-label="Stop taking turns"><span>❚❚</span></button></div>
+<script>/* 🔄 Each visit opens on the picture after the last one you saw. Done here, before the page is drawn, so the ballpark doesn't flash first. Until the first Sim Cup's sign-ups close (Jan 1, 6 PM ET) the Sim Cup jumps the line once per browser (sb-front-cup). */ (function () { var nb = document.getElementById('nb'), s = [document.getElementById('nb-1')].concat([].slice.call(nb.querySelectorAll('.ds'))), n = 0; try { var was = localStorage.getItem('sb-front'); if (was !== null) n = (Number(was) + 1) % s.length || 0; if (Date.now() < Date.UTC(2027, 0, 1, 23) && !localStorage.getItem('sb-front-cup')) { n = s.indexOf(document.getElementById('cp')); localStorage.setItem('sb-front-cup', '1'); } } catch (e) { } nb.setAttribute('data-first', n); if (n) s[n].classList.add('on', 'up'); })();</script>
 </section>
 <section class="hero"><div class="wrap hero-t">
 <p class="lede">SmallBall the way you remember it, plus everything the community runs around it: ladders, leagues, tournaments, a TV network and the record books. <b>We are not SmallBall.</b> All of this is <b>fan-made and fan-run, to help support the game</b>.</p>
@@ -267,33 +287,44 @@ SmallBall.Club is fan-made by Slip (slipnsliders) with Lithodora and the SmallBa
   }
   if (lamp && window.MutationObserver) new MutationObserver(lampSync).observe(lamp, { attributes: true, attributeFilter: ['class'] });
   doors();
-  /* 🎬 The ballpark and the film take turns: 12 seconds of ballpark, 9 of film. Waits while the mouse or keyboard is on it, while it's off
-     the screen, and stops for good on ❚❚, a picked dot or a tap. Only dots (no turning) if this browser asks for less motion or already opened the film. */
+  /* 🎬 The front page pictures take turns, and each visit opens on the next one (sb-front = the last one shown). Waits while the mouse or keyboard
+     is on a link or button in it (not just anywhere: it fills the screen, so the mouse is nearly always there) and while it's off the screen.
+     Stops until the next visit on ❚❚, a picked dot or a tap (a scroll doesn't count). No turning, only a new one each visit, if this browser asks for less motion. */
   (function () {
     var $ = function (id) { return document.getElementById(id); }, nb = $('nb'), b = document.querySelectorAll('#nb-c button'), stop = $('nb-p');
-    // the slides, in the order of the dots: element, seconds, its button, what this browser remembers once it was opened (then the slide sits out the turns; its dot still works)
-    var S = [{ el: $('nb-1'), sec: 12 }, { el: $('ds'), sec: 9, go: $('ds-go'), key: 'sb-ds-seen' }, { el: $('sc'), sec: 9, go: $('sc-go'), key: 'sb-sc-seen' }];
-    var at = 0, run = true, seen = true, left = S[0].sec;
-    S.forEach(function (x) { try { x.off = !!x.key && localStorage.getItem(x.key) === '1'; } catch (e) { } });
-    function next() { for (var i = 1; i < S.length; i++) { var n = (at + i) % S.length; if (!S[n].off) return n; } return at; }
+    // the slides, in the order of the dots: element, seconds, its button
+    var S = [{ el: $('nb-1'), sec: 12 }, { el: $('cp'), sec: 9, go: $('cp-go') }, { el: $('cm'), sec: 9, go: $('cm-go') }, { el: $('ds'), sec: 9, go: $('ds-go') }, { el: $('sc'), sec: 9, go: $('sc-go') }];
+    var at = 0, run = true, seen = true, left = 0;
+    function next() { for (var i = 1; i < S.length; i++) if (!S[(at + i) % S.length].off) return (at + i) % S.length; return at; }
     if (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) run = false;
-    if (next() === at) run = false;
-    function load(x) { if (!x.key || x.el.classList.contains('on')) return; x.el.classList.add('on'); var im = x.el.querySelector('img[data-src]'); if (im) im.src = im.getAttribute('data-src'); }
-    function show(n) { load(S[n]); at = n; left = S[n].sec; S.forEach(function (x, i) { x.el.inert = i !== n; if (x.key) x.el.classList.toggle('up', i === n); b[i].setAttribute('aria-current', String(i === n)); }); }
+    function load(x) { if (!x.go) return; x.el.classList.add('on'); x.el.querySelectorAll('img[data-src]').forEach(function (im) { im.src = im.getAttribute('data-src'); im.removeAttribute('data-src'); }); }
+    function show(n) { load(S[n]); at = n; left = S[n].sec; try { localStorage.setItem('sb-front', String(n)); } catch (e) { } S.forEach(function (x, i) { x.el.inert = i !== n; if (x.go) x.el.classList.toggle('up', i === n); b[i].setAttribute('aria-current', String(i === n)); }); }
     function turn(on) { run = on; stop.firstChild.textContent = on ? '❚❚' : '▶'; stop.setAttribute('aria-label', on ? 'Stop taking turns' : 'Take turns'); }
     S.forEach(function (x, i) {
       b[i].onclick = function () { turn(false); show(i); };
-      if (x.go) x.go.addEventListener('click', function () { turn(false); x.off = true; try { localStorage.setItem(x.key, '1'); } catch (e) { } });
+      if (x.go) x.go.addEventListener('click', function () { turn(false); });
     });
-    stop.onclick = function () { if (!run && next() === at) S.forEach(function (x) { x.off = false; }); turn(!run); };
-    nb.addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch' && !e.target.closest('#nb-c')) turn(false); });
+    stop.onclick = function () { turn(!run); };
+    nb.addEventListener('pointerup', function (e) { if (e.pointerType === 'touch' && !e.target.closest('#nb-c')) turn(false); });
     if (window.IntersectionObserver) new IntersectionObserver(function (x) { seen = x[x.length - 1].isIntersecting; }, { threshold: .35 }).observe(nb);
-    turn(run);
+    show(Number(nb.getAttribute('data-first')) || 0); turn(run);
+    window.addEventListener('pageshow', function (e) { if (e.persisted) show(next()); });   // came back with the Back button
+    // 🏆 The Sim Cup's dates, from the bot (it moves to the next weekend by itself on Monday). A weekend that's called off sits out.
+    var cup = null, few = function (v, w) { return v + ' ' + w + (v === 1 ? '' : 's'); };
+    function cupLine() {
+      if (!cup || !cup.close) return; var h = Math.ceil((cup.close - Date.now()) / 36e5), d = Math.floor(h / 24), open = h > 0;
+      $('cp-q').textContent = !open ? 'This weekend, 8 PM ET on SBSN' : h === 1 ? 'Sign-ups close within the hour' : 'Sign-ups close in ' + (d ? few(d, 'day') + (h % 24 ? ', ' + few(h % 24, 'hour') : '') : few(h, 'hour'));
+      $('cp-go').textContent = open ? 'Sign up your clubs' : 'See the clubs';
+    }
+    fetch('https://smallball-bot.bamafan425.workers.dev/simcup', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (o) {
+      if (!o || !o.ok) return; cup = o; var k = (o.in || []).length; if (k) { $('cp-n').innerHTML = '<b>' + k + '</b> ' + (k === 1 ? 'club' : 'clubs') + (o.next ? ' in this weekend' : ' signed up so far'); $('cp-n').hidden = false; } cupLine(); setInterval(cupLine, 60000);
+      if (o.off) { S[1].off = true; b[1].hidden = true; b[1].style.display = 'none'; if (at === 1) show(next()); }
+    }).catch(function () { });
     // ⚽ SmallBall Soccer opens at the first moment of 2027, Pacific (same START as soccer/index.html)
     function count() { var h = Math.ceil((Date.UTC(2027, 0, 1, 8) - Date.now()) / 36e5), d = Math.floor(h / 24), n = function (v, w) { return v + ' ' + w + (v === 1 ? '' : 's'); }; $('sc-q').textContent = h <= 0 ? 'The first season is here' : 'The first season starts in ' + (d ? n(d, 'day') + (h % 24 ? ', ' + n(h % 24, 'hour') : '') : n(h, 'hour')); }
     count(); setInterval(count, 60000);
     setInterval(function () {
-      if (!run || !seen || document.hidden || nb.matches(':hover') || (nb.contains(document.activeElement) && document.activeElement.matches(':focus-visible'))) return;
+      if (!run || !seen || document.hidden || nb.querySelector('a:hover,button:not(#nb-p):hover') || (nb.contains(document.activeElement) && document.activeElement.matches(':focus-visible'))) return;
       left--; if (left === 6) load(S[next()]); if (left <= 0) show(next());
     }, 1000);
   })();
@@ -311,5 +342,5 @@ SmallBall.Club is fan-made by Slip (slipnsliders) with Lithodora and the SmallBa
   }
   look(); setInterval(look, 60000); document.addEventListener('visibilitychange', look);
 })();</script>
-<script src="assets/front.js?v=20261228j"></script><script src="assets/tz.js?v=1"></script><script src="assets/cfb-promo.js?v=4" defer></script><script src="assets/dt-sale.js?v=2" defer></script><script src="hill/recap/card.js?v=1" defer></script><script src="assets/smallmice.js?v=3" defer></script>
+<script src="assets/front.js?v=20261228o"></script><script src="assets/tz.js?v=1"></script><script src="assets/cfb-promo.js?v=4" defer></script><script src="assets/dt-sale.js?v=2" defer></script><script src="hill/recap/card.js?v=1" defer></script><script src="assets/smallmice.js?v=3" defer></script>
 </body></html>

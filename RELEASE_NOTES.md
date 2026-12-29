@@ -2,19 +2,44 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.447.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.447.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.447.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.447.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.451.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.451.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.451.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.451.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.68 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.90 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.69 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.91 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🧢 **Coaches mode** (website, an idea we're trying): at [smallball.club/coach](https://smallball.club/coach/) you call the ninth inning for your own club against an even one, or any club you pick. Choose the pitch, the spot and your fielders, or the kind of hit and where it goes. You see the odds, then the dice decide. Find a club by name or ID number. It is one of the pictures that take turns on the website's front page.
+- 🔄 **Mo Mode brackets in the Weekend Sim Cup** (website, live now; first games January 8; Hold the Hill 4.91): 12 innings, a new pitcher every inning, all 12 men play. One bracket for 7.9★ and under, one Elite for 8★ and up. Sign up at [smallball.club/simcup](https://smallball.club/simcup/#mo).
+- 🧢 **Coaching staff preview** (website, just an idea): [smallball.club/simcup/coaches](https://smallball.club/simcup/coaches/) explains five coaches you could train for the Sim Cup, with a baseball quiz you can play.
+- 👋 **Haven't seen lately** (website, live now): the [Welcome Wagon](https://smallball.club/welcome/#lately) also lists owners who played a lot and haven't started a game in 4 to 14 days. Pick one and a friendly note is started for you. If they play again, it shows who said hey.
+- 📈 **Owner trends** (website, live now): [smallball.club/owners/trends](https://smallball.club/owners/trends/) has graphs back to the comeback: active, quiet and new owners, games a day by kind, Good Matches, clubs awake and more. A new day is added every night.
+- 🎬 **Plays to watch** (website, live now): [smallball.club/plays](https://smallball.club/plays/) has 56 real plays with wild endings. Each link opens the game right before the big play, no login needed. It is first in the Watch menu.
+- 🏆 Website front page: the Weekend Sim Cup joins the pictures that take turns, with a countdown to the end of sign-ups and a sign-up button.
+- 🏆 **Easier Weekend Sim Cup sign-up** (website, live now; Tournament Central 4.69): find your club by name, add several at once, and all you need is an email. No SB Alerts account.
+- 🎨 **On the drawing board** (website): Team Small vs. Team Ball and other Sim Cup ideas being tested, with a link to send yours.
+- 🎬 Website front page: each visit opens on the next picture (ballpark, film, Soccer), and they keep turning while your mouse rests on them.
+- 👋 **Welcome Wagon** (website): [smallball.club/welcome](https://smallball.club/welcome/) lists SmallBall's newest owners. Pick one, copy a starter note, and say hello with a SmallBall Note Card or a game. Its trainer link now carries the club and your words, ready for a kit that can fill the note in. Every card now says when they joined and shows the owner's own little man in their club's colors. New owners who are playing come first, a Recently welcomed list says who said hello, and returning owners have a Welcome back group. The wagon itself rolls across the top of the page.
+
+## December 28, 2026 (Club Kit 1.451.0: Follow the ball, big moments)
+- 🎥 **Follow the ball is on, for the big moments** (Club Kit 1.451.0): you see the whole park, and the camera leans in and stays with the ball when it counts: a ball hit deep, a ball in play with a man on second or third, a full count with two outs, and a close game late. Easy innings stay wide, fouls get a short look, and the outfield shows from further back. Press **🎥 Follow the ball** under a game to turn it off or on. If you had already turned it off, it still is. It turns itself off on a device that can't keep up.
+
+## December 28, 2026 (Club Kit 1.450.0: say hey to a new owner)
+- 👋 **The Welcome Wagon is in the kit** (Club Kit 1.450.0): new owners take turns in a box on Home Plate and My SmallBall. Press **Say hey** and SmallBall's own note card opens, addressed to them with a hello already started. Make it sound like you, then press Send yourself. It takes one note card. A box of 10 is in SmallBall's shop, and every Ticket Pack has one.
+- Once your note is sent, your name shows on [smallball.club/welcome](https://smallball.club/welcome/) as the one who said hello. Not for you? ⚙️ All settings → 🌐 Every page → **Welcome Wagon**.
+
+## December 28, 2026 (Club Kit 1.449.0: quiet ProLeague clubs)
+- 💤 **Quiet clubs wear a zzz** (Club Kit 1.449.0): on the ProLeague tables a light zzz means the club hasn't started a ProLeague game this season, and a dark zzz means no BigLeague game either.
+- 📋 **The master list** (website): [smallball.club/owners/inactive](https://smallball.club/owners/inactive/) has every quiet club, league by league, our guess at who is really gone, and the count for each season since the comeback.
+
+## December 28, 2026 (Club Kit 1.448.0: the victory dance)
+- 🕺 **Victory dance** (Club Kit 1.448.0): when a game you watch ends, the winners dance in their dugout, then you see how the losers took it. SmallBall's own men in the uniforms they wore, about ten seconds. Press it to skip. ⚙️ All settings → 📺 Game player → **Victory dance** turns it off, and so does 😤 Grumpy Mode.
 
 ## December 28, 2026 (Club Kit 1.447.1)
 - 🏠 Team page buttons line up on phones and iPads.

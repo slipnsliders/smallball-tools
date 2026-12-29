@@ -23,6 +23,7 @@ for (const f of fs.readdirSync(kit).filter((f) => f.endsWith(".js") && f !== "ra
     const at = f + ":" + (i + 1);
     for (const m of L.matchAll(/font-size:\s*([\d.]+px)|\bfont:[^;"'`}]*?\s([\d.]+px)/g)) add("sizes", m[1] || m[2], at);
     for (const m of L.matchAll(/border-radius:\s*([^;"'`}!]+)/g)) for (const r of m[1].match(/[\d.]+px/g) || []) add("corners", r, at);
+    if (/🖌 art\s*$/u.test(L)) return;   // a line that paints a picture (dugout.js), not a part of the kit's look
     for (const m of L.matchAll(/(?<![&\w])#(?:[0-9a-f]{6}|[0-9a-f]{3})(?![\w-])/gi)) add("colors", hex(m[0]), at);
   });
 }

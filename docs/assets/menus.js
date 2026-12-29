@@ -16,10 +16,10 @@
   var TOP = [['play/', 'Play', '', '⚾'], ['live/', 'Watch', '', 'dot'], ['stats/', 'Stats', '', '📊'], ['forums/', 'Community', '', '💬'], ['club-kit/', 'Club Kit', 'kit', '🧰'], ['support/', '🐭 Support', 'sup', '']];   // Support: its own button, no menu (Slip, Dec 18)
   // Which top item a page belongs to (longest matching start of its address wins).
   var OWN = {
-    'play/': ['hill/', 'fantasy/', 'league/', 'scl/', 'tournaments/', 't/', 'tournament-kit/', 'vault/', 'playoff/', 'brawl/', 'hold-the-hill/', 'fun/', 'hit/', 'derby/', 'soccer/', 'signup/', 'simcup/', 'forum/', 'featured/', 'guides/hill.html', 'guides/tournaments.html'],
-    'live/': ['sbsn', 'booth/', 'hottakes/', 'tonight/', 'broadcast-kit/', 'guides/sbsn.html'],
+    'play/': ['hill/', 'fantasy/', 'league/', 'scl/', 'tournaments/', 't/', 'tournament-kit/', 'vault/', 'playoff/', 'brawl/', 'hold-the-hill/', 'fun/', 'hit/', 'coach/', 'derby/', 'soccer/', 'signup/', 'simcup/', 'forum/', 'featured/', 'guides/hill.html', 'guides/tournaments.html'],
+    'live/': ['plays/', 'sbsn', 'booth/', 'hottakes/', 'tonight/', 'broadcast-kit/', 'guides/sbsn.html'],
     'stats/': ['realstats/', 'records/', 'history/', 'challenges/', 'honor/', 'owners/', 'sky/', 'archive/'],
-    'forums/': ['clans/', 'cards/', 'rips/', 'grab/', 'lore/', 'inbox/', 'guides/clans.html', 'guides/community.html'],
+    'forums/': ['welcome/', 'clans/', 'cards/', 'rips/', 'grab/', 'lore/', 'inbox/', 'guides/clans.html', 'guides/community.html'],
     'club-kit/': ['update/', 'skins/', 'logos/', 'alerts/', 'app/', 'look/', 'guides/', 'privacy/']
   };
   // high: [address of a line in groups, a shorter title for up top (optional)]. subs: a group's name on its sub drop-down,
@@ -55,6 +55,7 @@
         ['🎰', 'Bet Board', 'Club Bucks in one tap', 'hill/bets/'],
         ['🛒', 'Hill Shop', 'Items in one tap', 'hill/shop/']]],
       ['Just for fun', [
+        ['🧢', 'Coaches mode', 'Call the ninth inning for your own club', 'coach/'],
         ['⚾', 'Hit!', 'One button, ten swings, your own men', 'hit/'],
         ['🏆', 'SmallBall Derby', 'One move from each sport, ten tries', 'derby/'],
         ['🎯', 'Hitting Derby', 'Fun modes and leaderboard', 'fun/']]],
@@ -64,13 +65,14 @@
         ['🎓', 'How to enter a tournament', 'Sign up and play your match', 'guides/tournaments.html'],
         ['📋', 'Hill feedback', 'Season length, rules, items and new item ideas', 'hill/feedback/', 'hub'],
         ['📋', 'Lockout League feedback', 'Tell us what the League should change', 'league/feedback/', 'hub']]]] },
-    'live/': { label: 'Watch', high: [['https://play.smallball.com/#/sbsn'], ['sbsnlive/'], ['https://www.twitch.tv/smallballsportsnetwork']],
+    'live/': { label: 'Watch', high: [['plays/'], ['https://play.smallball.com/#/sbsn'], ['sbsnlive/'], ['https://www.twitch.tv/smallballsportsnetwork']],
       subs: { SBSN: 'More SBSN' }, groups: [
       ['SBSN', [
         ['📺', 'Community Channel', 'Watch one game together with every kit user, with chat', 'https://play.smallball.com/#/sbsn'],
         ['🎰', 'Live Companion', 'Watch, chat and bet Dingers in one place', 'sbsnlive/'],
         ['🟣', 'Watch on Twitch', 'twitch.tv/smallballsportsnetwork', 'https://www.twitch.tv/smallballsportsnetwork'],
         ['📣', 'Ask for a live broadcast', 'SBSN not on Twitch right now? Say you\'d watch', 'sbsn/want/'],
+        ['🎬', 'Plays to watch', 'Wild endings, opened right before the big play', 'plays/'],
         ['📈', 'SBSN viewers', 'Channel + Twitch crowd history, goals, share', 'sbsn/viewers/']]],
       ['Be on the show', [
         ['📼', 'Send a clip', 'Your best play could air on SmallBall Tonight', 'tonight/submit/'],
@@ -86,6 +88,8 @@
       ['🎖️', 'Honor List', 'Honor and SBPR for every club', 'honor/'],
       ['🌍', 'Around the World', 'Where every club has been, and where nobody has yet', 'challenges/'],
       ['👥', 'Active Owners', 'Every active owner + SmallBall Health', 'owners/'],
+      ['📈', 'Owner trends', 'Active and quiet owners, games a day and more, with graphs', 'owners/trends/'],
+      ['💤', 'Quiet ProLeague clubs', 'Who has stopped starting games, league by league', 'owners/inactive/'],
       ['🌤', 'Diamond in the Sky', 'Where rookied men play on', 'sky/']]]] },
     'forums/': { label: 'Community', high: [['cards/', 'Collector Cards'], ['clans/', 'Clan HQ'], ['forums/'], ['https://discord.gg/TyuPzcR5mR'], ['https://play.smallball.com/#/sbsn']],
       subs: { 'Collector Cards': 'Packs, trades and sets', 'Clan HQ': 'Your clan', Talk: 'More ways to connect' }, groups: [
@@ -105,6 +109,7 @@
         ['🎓', 'Clan guide', 'Join with a code or start one', 'guides/clans.html'],
         ['📋', 'Clan feedback', 'Ideas and problems for Clan HQ', 'clans/feedback/']]],
       ['Talk', [
+        ['👋', 'Welcome Wagon', 'The newest owners: say hello, play them a game', 'welcome/'],
         ['📺', 'Community Watch-a-Long', 'Watch a game together with everyone, with chat', 'https://play.smallball.com/#/sbsn'],
         ['🗣️', 'Forums', 'Longer talk, strategy and write-ups', 'forums/'],
         ['💬', 'SmallBall.Club Discord', 'Sign-ups, the Hill, trash talk and help', 'https://discord.gg/TyuPzcR5mR'],

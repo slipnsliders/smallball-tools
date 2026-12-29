@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="en" class="one-own-h1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%91%8B%3C/text%3E%3C/svg%3E">
+<title>👋 Welcome Wagon · SmallBall.Club</title>
+<meta name="description" content="SmallBall's newest owners. Pick one, send a note, play them a game.">
+<meta property="og:title" content="👋 Welcome Wagon"><meta property="og:description" content="SmallBall's newest owners. Pick one, send a note, play them a game.">
+<meta property="og:image" content="https://smallball.club/welcome/img/wagon-wide.webp"><meta name="twitter:card" content="summary_large_image">
+<!-- 👋 Welcome Wagon (Benton, Dec 28, 2026: "build a HTML list of newest owners ... meaningfully reach them and charge the community to bring them in").
+     The list: new.json, kept by scripts/new-owners.mjs (Player leaders robot); the page also looks a few account numbers past its end for
+     anyone newer. Who is welcoming whom: the bot's /welcome. Notes are written and sent by people, in SmallBall's own Note Cards: nothing here
+     sends anything. To take somebody off the list, add their account number to HIDE in the script. Test: node tools/welcome-test.mjs
+     Haven't seen lately (Benton, Dec 28: "be able to reach out to owners going quiet"): lately.json, kept by scripts/quiet-owners.mjs. Say it kindly:
+     never call anybody quiet or inactive here, they may only be training. -->
+<link rel="stylesheet" href="welcome.css?v=5">
+<link rel="stylesheet" href="../assets/one-style.css?v=1">
+<script src="../assets/sitebar.js?v=20261228o" defer></script>
+</head><body>
+<main>
+  <header class="ww-top">
+    <picture><source media="(max-width:480px)" srcset="img/wagon-phone.webp" width="756" height="1344"><img src="img/wagon-wide.webp" width="1344" height="756" alt="Little ballplayers in a decorated wagon reach down to help new owners climb aboard."></picture>
+    <div class="ww-say">
+    <h1>Welcome Wagon</h1>
+    <p id="lead">SmallBall's newest owners. Pick one and say hello.</p>
+    <div class="ww-goal" id="goal" hidden><div class="ww-bar"><i id="gbar"></i></div><p id="gtxt"></p></div>
+    <button type="button" class="one-main ww-btn" id="next">Give me somebody to welcome</button>
+    </div>
+  </header>
+  <section id="mine" hidden><h2>Yours to welcome</h2><div class="ww-grid" id="mineL"></div></section>
+  <section id="feat" hidden><h2>New and playing</h2><p class="ww-sub">Joined in the last three weeks and played this week. Say hello to these owners first.</p><div class="ww-grid" id="featL"></div></section>
+  <section id="lately" hidden><h2>Haven't seen lately</h2><p class="ww-sub" id="latT"></p><div class="ww-grid" id="latL"></div><button type="button" class="one-alt ww-btn" id="latM" hidden></button><div id="back" hidden><h3 class="ww-h3">Back in the game</h3><ul class="ww-done" id="backL"></ul></div></section>
+  <section id="done" hidden><h2>Recently welcomed</h2><ul class="ww-done" id="doneL"></ul></section>
+  <section>
+    <h2>More new owners</h2>
+    <div class="ww-tabs" id="tabs" role="group" aria-label="Which owners"></div>
+    <div class="ww-grid" id="list" aria-live="polite"><p class="ww-empty">Loading the list…</p></div>
+    <button type="button" class="one-alt ww-btn" id="more" hidden>Show more</button>
+  </section>
+  <section id="board" hidden><h2>The welcoming crew</h2><table class="ww-crew"><thead><tr><th>Owner</th><th>Welcomed</th><th>Still playing</th></tr></thead><tbody id="crew"></tbody></table><p class="ww-small">Still playing: they've played at least three more games since the hello.</p></section>
+  <section class="ww-kind"><h2>Be a good neighbor</h2>
+    <ul><li>One note is plenty. If they don't answer, leave it there.</li><li>Talk baseball. Don't ask for their age, real name or contact details.</li><li>Don't ask for their tickets or their club.</li></ul>
+    <p class="ww-small">On this list and don't want to be? <a href="../feedback/">Tell us</a> and you're off it.</p></section>
+</main>
+<dialog id="dlg" aria-labelledby="dh"><div id="dc"></div></dialog>
+<script src="welcome.js?v=6"></script>
+</body></html>

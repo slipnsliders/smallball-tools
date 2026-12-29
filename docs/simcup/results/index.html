@@ -42,12 +42,12 @@ th:first-child,td:first-child{text-align:right;color:var(--gold);font-weight:700
 .box{margin-top:10px}.box .tw{margin:0 0 10px;background:#0b1428}.box th,.box td{padding:6px 7px;font-size:15px}.box th:first-child,.box td:first-child{text-align:left;color:var(--ink);width:auto;white-space:nowrap}.box th:nth-child(2),.box td:nth-child(2),.box th:last-child,.box td:last-child{text-align:right}
 .game.open{grid-column:1/-1}.rounds{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:0 12px;align-items:start}
 @media(max-width:600px){.band>div{gap:16px}.band img{width:92px}.hm{display:none}.st{white-space:normal}.rounds{grid-template-columns:1fr}}
-</style><script src="../../assets/sitebar.js?v=20261228j" defer></script><link rel="stylesheet" href="../../assets/one-style.css?v=1">
+</style><script src="../../assets/sitebar.js?v=20261228o" defer></script><link rel="stylesheet" href="../../assets/one-style.css?v=1">
 </head><body><header class="band"><div><img src="../img/cup.webp" width="223" height="335" alt="The Sim Cup trophy"><div><h1>Sim Cup record book</h1><p>Every club. Every game.</p></div></div></header>
 <main class="wrap">
 <p class="sub">Standings and every game from <a href="../">the Weekend Sim Cup</a>, every bracket. These are <b>simulated games run by fans, not official SmallBall</b>, and none of them count anywhere else. Each one shows up here after it airs on <a href="https://www.twitch.tv/SmallBallSportsNetwork">SBSN</a>.</p>
 <div class="bar"><select id="cup" aria-label="Which Sim Cup" hidden></select><select id="pick" aria-label="Show one club" hidden></select></div>
-<div class="bks" id="bks" hidden><button type="button" data-k="">All brackets</button><button type="button" data-k="4">Elite</button><button type="button" data-k="3">8 to 10★</button><button type="button" data-k="2">5 to 7.9★</button><button type="button" data-k="1">Under 5★</button></div>
+<div class="bks" id="bks" hidden><button type="button" data-k="">All brackets</button><button type="button" data-k="4">Elite</button><button type="button" data-k="3">8 to 10★</button><button type="button" data-k="2">5 to 7.9★</button><button type="button" data-k="1">Under 5★</button><button type="button" data-k="6" hidden>Mo Mode Elite</button><button type="button" data-k="5" hidden>Mo Mode 7.9★ and under</button></div>
 <div class="smp" id="smp" hidden><b>Sample</b><p>These clubs, players and scores are made up, so you can see how the page will look. The real record book opens <span id="smp-t">when the first Sim Cup starts</span>, and the samples go away by themselves.</p></div>
 <p id="now" class="muted" role="status">Loading…</p>
 <div id="champ"></div>
@@ -57,7 +57,7 @@ th:first-child,td:first-child{text-align:right;color:var(--gold);font-weight:700
 </main>
 <script>
 (function () {
-  var API = 'https://smallball-bot.bamafan425.workers.dev/simcup', D = null, F = [], SMP = false, CUP = '', CLUB = '', OPEN = {}, BOX = {}, BKT = '', BK = [[4, 'Elite'], [3, '8 to 10★'], [2, '5 to 7.9★'], [1, 'Under 5★']], PLACE = ['🏆 Champion', '2nd place', '3rd place', '4th place'];
+  var API = 'https://smallball-bot.bamafan425.workers.dev/simcup', D = null, F = [], SMP = false, CUP = '', CLUB = '', OPEN = {}, BOX = {}, BKT = '', BK = [[4, 'Elite'], [3, '8 to 10★'], [2, '5 to 7.9★'], [1, 'Under 5★'], [6, 'Mo Mode Elite'], [5, 'Mo Mode 7.9★ and under']], PLACE = ['🏆 Champion', '2nd place', '3rd place', '4th place'];
   function $(i) { return document.getElementById(i); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function get(q) { return fetch(API + q, { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (o) { if (!o.ok) throw 0; return o; }); }
@@ -68,20 +68,22 @@ th:first-child,td:first-child{text-align:right;color:var(--gold);font-weight:700
   function lose(g) { return g.a.s > g.b.s ? g.b : g.a; }
   function key(g) { return g.cup + ':' + g.id; }
   function bn(b) { var x = BK.filter(function (y) { return y[0] === b; })[0]; return x ? x[1] : ''; }
+  function lost(r) { return r.out ? 2 : Math.min(2, r.l); }   // a Play-In loss is the end
   function rows(all, bk) {
     var R = {}, row = function (c) { return R[c.id] = R[c.id] || { id: c.id, n: c.n, w: 0, l: 0, f: 0, a: 0, titles: 0, last: 0, by: {}, lab: '' }; };
-    if (!all) F.forEach(function (c) { if (c.bk === bk) row(c); });
+    if (!all) F.forEach(function (c) { if (c.bk === bk) row(c).pi = c.pi; });
     D.forEach(function (d) {
-      d.games.forEach(function (g) { if (!all && g.bk !== bk) return; [[g.a, g.b], [g.b, g.a]].forEach(function (p) { var r = row(p[0]); r.n = p[0].n; r.f += p[0].s; r.a += p[1].s; if (p[0].s > p[1].s) r.w++; else { r.l++; r.last = g.id; r.lab = g.lab; } }); });
+      d.games.forEach(function (g) { if (!all && g.bk !== bk) return; [[g.a, g.b], [g.b, g.a]].forEach(function (p) { var r = row(p[0]); r.n = p[0].n; r.f += p[0].s; r.a += p[1].s; if (p[0].s > p[1].s) r.w++; else { r.l++; r.last = g.id; r.lab = g.lab; if (g.br === 'P') { r.out = true; r.last = 0; } } }); });
       BK.forEach(function (b) { if (!all && b[0] !== bk) return; ((d.res && d.res[b[0]] && d.res[b[0]].places) || []).forEach(function (id, i) { var r = R[id]; if (!r) return; if (!i) r.titles++; if (!all) r.place = i + 1; }); });
     });
     return Object.keys(R).map(function (k) { return R[k]; }).sort(all
       ? function (x, y) { return y.titles - x.titles || y.w - x.w || x.l - y.l || (y.f - y.a) - (x.f - x.a) || (x.n < y.n ? -1 : 1); }
-      : function (x, y) { return (x.place || 9) - (y.place || 9) || Math.min(2, x.l) - Math.min(2, y.l) || (x.l > 1 ? y.last - x.last : 0) || y.w - x.w || (y.f - y.a) - (x.f - x.a) || (x.n < y.n ? -1 : 1); });
+      : function (x, y) { return (x.place || 9) - (y.place || 9) || lost(x) - lost(y) || (lost(x) > 1 ? y.last - x.last : 0) || y.w - x.w || (y.f - y.a) - (x.f - x.a) || (x.n < y.n ? -1 : 1); });
   }
   function state(r) {
     if (r.place) return '<span class="st ' + (r.place === 1 ? 'l' : '') + '">' + PLACE[r.place - 1] + '</span>';
-    return r.l > 1 ? '<span class="st o">Out' + (r.lab ? ', ' + esc(r.lab) : '') + '</span>' : r.l ? '<span class="st l">Losers bracket</span>' : '<span class="st w">Winners bracket</span>';
+    if (r.pi && !r.w && !r.l) return '<span class="st">Play-In</span>';
+    return lost(r) > 1 ? '<span class="st o">Out' + (r.lab ? ', ' + esc(r.lab) : '') + '</span>' : r.l ? '<span class="st l">Losers bracket</span>' : '<span class="st w">Winners bracket</span>';
   }
   function gameHtml(g) {
     var side = function (c, o) { return '<div class="ln ' + (c.s > o.s ? 'won' : 'lost') + '"><span>' + esc(c.n) + '</span><b>' + c.s + '</b></div>'; };
@@ -94,7 +96,9 @@ th:first-child,td:first-child{text-align:right;color:var(--gold);font-weight:700
     var C = [g.a, g.b], L = b.line || [[], []], n = Math.max(L[0].length, L[1].length), h = '', inn = []; for (var i = 1; i <= n; i++) inn.push(i);
     if (n) h += T([''].concat(inn, ['R', 'H']), C.map(function (c, i) { return [c.n].concat(inn.map(function (k) { return L[i][k - 1]; }), [c.s, (b.h || [])[i] == null ? '' : b.h[i]]); }));
     C.forEach(function (c, i) { if ((b.men[i] || []).length) h += T([c.n, 'AB', 'H', '2B', '3B', 'HR', 'RBI', 'BB', 'K'], b.men[i].map(function (m) { return [m[0] + (m[1] ? ', ' + m[1] : '')].concat(m.slice(2)); })); });
-    // nobody is substituted, so a pitcher's line is the other club's batting added up
+    // Mo Mode: every pitcher's own line came with the box score
+    if (b.pit) { C.forEach(function (c, i) { if ((b.pit[i] || []).length) h += T([c.n + ', pitching', 'IP', 'H', 'R', 'BB', 'K'], b.pit[i].map(function (m) { return [m[0], Math.floor(m[1] / 3) + (m[1] % 3 ? '.' + m[1] % 3 : '')].concat(m.slice(2)); })); }); return h; }
+    // otherwise nobody is substituted, so a pitcher's line is the other club's batting added up
     var add = function (i, k) { return b.men[i].reduce(function (s, m) { return s + (Number(m[k]) || 0); }, 0); }, P = [];
     C.forEach(function (c, i) { var p = b.men[i].filter(function (m) { return m[1] === 'P'; })[0]; if (p && b.men[1 - i].length) P.push([p[0], add(1 - i, 3), C[1 - i].s, add(1 - i, 8), add(1 - i, 9)]); });
     if (P.length) h += T(['Pitching', 'H', 'R', 'BB', 'K'], P);
@@ -109,7 +113,7 @@ th:first-child,td:first-child{text-align:right;color:var(--gold);font-weight:700
   function draw() {
     var all = CUP === 'all', d = D[0], G = []; D.forEach(function (x) { x.games.forEach(function (g) { g.cup = x.n; G.push(g); }); });
     var on = BK.filter(function (b) { return !BKT || String(b[0]) === BKT; }), nm = {}; G.forEach(function (g) { nm[g.a.id] = g.a.n; nm[g.b.id] = g.b.n; }); F.forEach(function (c) { nm[c.id] = c.n; }); if (CLUB && !nm[CLUB]) CLUB = '';
-    $('bks').hidden = all || !(G.length || F.length); [].forEach.call($('bks').children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-k') === BKT)); }); if (all) on = [[0, '']];
+    $('bks').hidden = all || !(G.length || F.length); [].forEach.call($('bks').children, function (b) { var k = Number(b.getAttribute('data-k')); if (k > 4) b.hidden = !G.concat(F).some(function (x) { return x.bk === k; }); b.setAttribute('aria-pressed', String(b.getAttribute('data-k') === BKT)); }); if (all) on = [[0, '']];
     var next = (d.nights || []).filter(function (t) { return t > Date.now(); })[0], done = d.res && Object.keys(d.res).length;
     $('smp').hidden = !SMP; document.querySelector('main').classList.toggle('smpl', SMP); if (SMP && next) $('smp-t').textContent = when(next);
     $('now').textContent = SMP ? '' : d.off && !all ? 'This Sim Cup was called off.' : (G.length ? plural(G.length, 'game') + ' in the book.' : 'No games yet.') + (!all && next ? ' Next night: ' + when(next) + '.' : '');
@@ -120,7 +124,7 @@ th:first-child,td:first-child{text-align:right;color:var(--gold);font-weight:700
     $('s-rec').hidden = !G.length; if (G.length) { $('rec-h').textContent = all ? 'All-time records' : 'Cup records'; $('rec').innerHTML = records(G); }
     $('pick').hidden = !G.length; $('pick').innerHTML = '<option value="">All clubs</option>' + Object.keys(nm).map(function (id) { return { id: id, n: nm[id] }; }).sort(function (x, y) { return x.n.localeCompare(y.n); }).map(function (r) { return '<option value="' + esc(r.id) + '"' + (r.id === CLUB ? ' selected' : '') + '>' + esc(r.n) + (SMP ? '' : ' #' + esc(r.id)) + '</option>'; }).join('');
     $('s-g').hidden = !G.length; $('g-h').textContent = CLUB ? nm[CLUB] + ': every game' : 'Game history';
-    var S = {}, O = []; G.filter(function (g) { return !CLUB || g.a.id === CLUB || g.b.id === CLUB; }).sort(function (x, y) { return y.cup - x.cup || y.night - x.night || y.id - x.id; }).forEach(function (g) { var k = g.cup + ':' + g.night; if (!S[k]) { S[k] = []; O.push(k); } S[k].push(g); });
+    var S = {}, O = []; G.filter(function (g) { return !CLUB || g.a.id === CLUB || g.b.id === CLUB; }).sort(function (x, y) { return y.cup - x.cup || y.night - x.night || (x.br === 'P') - (y.br === 'P') || y.id - x.id; }).forEach(function (g) { var k = g.cup + ':' + g.night; if (!S[k]) { S[k] = []; O.push(k); } S[k].push(g); });
     $('games').innerHTML = O.map(function (k) { var L = S[k], g = L[0]; return '<h3>' + (all ? 'Weekend ' + g.cup + ', night ' : 'Night ') + g.night + (SMP ? '' : ' · ' + day(((D.filter(function (x) { return x.n === g.cup; })[0] || {}).nights || [])[g.night - 1] || L[L.length - 1].t)) + '</h3><div class="rounds">' + L.map(gameHtml).join('') + '</div>'; }).join('') || '<p class="muted">No games yet for this club.</p>';
   }
   function load() {

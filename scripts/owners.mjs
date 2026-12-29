@@ -244,6 +244,8 @@ function build(ex, GW, now, KIT) {
     o.teams.push(r);
   }
   const awake = (r) => !r.retired_since;
+  // 📈 Owner trends (scripts/owner-trends.mjs, the next step) needs to know who holds every awake club: never committed. SmallBall's own GenTest accounts left out.
+  if (!RAW) try { fs.writeFileSync(".owners-awake.json", JSON.stringify({ at: new Date(now).toISOString(), clubs: Object.fromEntries(Object.values(T).filter((r) => awake(r) && +r.owner_id && !/^\s*gen\s*test\s*$/i.test(r.owner_nick || "")).map((r) => [r.team_id, String(r.owner_id)])) })); } catch (e) { console.log("owners: awake list skipped: " + e.message); }
   const isLegacy = (r) => String(r.origin || "").startsWith("legacy");
   const owners = [];
   for (const [oid, o] of Object.entries(O)) {

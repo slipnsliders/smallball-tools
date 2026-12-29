@@ -40,6 +40,7 @@ a{color:var(--gold)}
 .wrap{max-width:1120px;margin:0 auto;padding:0 16px 48px}
 .kick sup{font-size:1.1em;line-height:0;color:#fff;vertical-align:-.05em;margin:0 .06em}
 .star{display:flex;gap:12px;align-items:flex-start;margin:18px 0 0;padding:14px 18px;border:2px dashed var(--gold);border-radius:14px;background:#15264a}.star h2{margin:0 0 4px;font-size:22px}.star p{margin:0}.star p+p{margin-top:6px}.star>b{flex:none;width:34px;font:400 44px/1 var(--slab);color:var(--gold);height:30px}
+.tally{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin:22px 0 0;padding:12px 20px;text-decoration:none;color:var(--ink);background:#071021;border:2px solid var(--gold);border-radius:14px}.tally[hidden]{display:none}.tally b{font:400 56px/1 var(--slab);color:var(--gold);font-variant-numeric:tabular-nums}.tally span{font:800 28px/1 var(--cond);text-transform:uppercase;color:#fff}.tally small{display:flex;flex-wrap:wrap;gap:2px 16px;margin-left:auto;font-size:16px;color:var(--ink)}.tally small i{font-style:normal;white-space:nowrap}@media(max-width:800px){.tally small{margin-left:0;flex-basis:100%}}
 /* ---- three nights */
 .nights{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0 0}
 .nt{position:relative;overflow:hidden;border:1px solid var(--edge);border-radius:14px;min-height:190px;display:flex;flex-direction:column;justify-content:flex-end;padding:14px 16px;background:#0e1b33 center/cover}
@@ -51,6 +52,7 @@ a{color:var(--gold)}
 .duo{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;margin:26px 0 0;align-items:start}
 .card{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:20px}
 .sign-up{border:2px solid var(--gold);scroll-margin-top:16px}
+#mo{scroll-margin-top:16px}#mo h2 small{font:700 18px var(--cond);color:var(--gold);margin-left:6px}
 h2{margin:0 0 10px;font-size:clamp(24px,3vw,32px);color:#fff}
 section{margin:44px 0 0}section p{margin:0 0 12px}
 label{display:block;font-weight:700;margin:12px 0 4px}label small,.muted{font-weight:400;color:var(--muted);font-size:15px}
@@ -67,7 +69,8 @@ button:disabled{cursor:progress}
 .tk i{font:400 24px/1 var(--slab);font-style:normal;min-width:58px;text-align:center;border-right:2px dashed rgba(27,20,0,.4);padding-right:14px}.tk.top i{font-size:32px}
 .tk b{display:block;font:800 24px/1.05 var(--cond);text-transform:uppercase}.tk.top b{font-size:32px}.tk small{display:block;font-size:15px;line-height:1.3}
 /* ---- the wall: one tile per spot */
-.bkt{margin:0 0 26px}.bkt h3 small{font:400 15px Barlow,sans-serif;color:var(--ink);margin-left:6px}.bkt h3{margin:0;font:400 22px/1.15 var(--slab);color:var(--gold)}.wallh{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between}.wallh b{font:800 24px/1 var(--cond);color:var(--gold)}
+.bkt{margin:0 0 26px}.bkt h3 small{font:400 15px Barlow,sans-serif;color:var(--ink);margin-left:6px}.bkt h3{margin:0;font:400 22px/1.15 var(--slab);color:var(--gold)}.bkt,.fold,.bkt:last-of-type,.fold:last-of-type{border:0;padding:0}.bkt summary{list-style:none;position:relative;font-weight:400;padding-right:34px}.bkt summary::-webkit-details-marker{display:none}.bkt summary::after{content:'▾';position:absolute;right:4px;top:0;font-size:24px;line-height:1;color:var(--gold)}.bkt:not([open]) summary::after{content:'▸'}.fold{margin:10px 0 0}.fold summary{padding:6px 0;color:var(--gold)}.also .one-alt{margin-top:10px}
+.wallh{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between}.wallh b{font:800 24px/1 var(--cond);color:var(--gold)}
 .fill{height:12px;border-radius:999px;background:#071021;border:1px solid var(--edge);overflow:hidden;margin:4px 0 14px}.fill i{display:block;height:100%;background:var(--gold);border-radius:999px;transition:width .6s}
 .wall{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
 .wall li{border-radius:10px;min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 5px;text-align:center;background:linear-gradient(#1a2f5e,#12234a);border:1px solid #3a5390;animation:pop .45s backwards}
@@ -81,7 +84,10 @@ button:disabled{cursor:progress}
 /* ---- lower down */
 .links{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.links a{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:16px;line-height:1.35}.links a:hover{border-color:var(--gold)}.links b{display:block;font:400 20px/1.15 var(--slab);color:#fff;margin:0 0 4px}
 .low{display:grid;grid-template-columns:1fr 1fr;gap:12px 40px;align-items:start}
-.mine .el{display:block;margin:4px 0 0;padding:4px 0;background:none;border:0;color:#9ec5ff;font:inherit;font-size:15px;text-decoration:underline;cursor:pointer}
+#hits{margin:4px 0 0;max-height:340px;overflow:auto;background:#15264a;border:1px solid var(--gold);border-radius:10px}#hits button,#hits p{display:block;width:100%;margin:0;padding:10px 12px;text-align:left;font:inherit;color:var(--ink);background:none;border:0;border-top:1px solid #22365f;border-radius:0}#hits>:first-child{border-top:0}#hits button{cursor:pointer}#hits button:hover,#hits button.on{background:#22365f}#hits small,.also small{display:block;color:var(--muted);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}.chips button{margin:0;padding:8px 12px;font:inherit;font-weight:700;border-radius:10px;border:1px solid var(--gold);background:var(--gold);color:#1b1400;cursor:pointer;text-align:left}.also{margin:12px 0 0}.also .chips{margin-top:6px}.also .chips button{background:none;color:var(--ink);border-color:var(--edge);font-weight:400}
+.draw p{margin:0 0 14px}.ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.idea{background:#15264a;border:1px solid var(--edge);border-radius:14px;padding:14px 16px;line-height:1.35}.idea b{display:block;font-size:18px;color:#fff;margin:0 0 4px}.idea.top{border:2px solid var(--gold);margin:0 0 12px}.idea.top b{font:400 24px/1.15 var(--slab);color:var(--gold)}
+.mine .el{display:block;text-align:left;margin:4px 0 0;padding:4px 0;background:none;border:0;color:#9ec5ff;font:inherit;font-size:15px;text-decoration:underline;cursor:pointer}
 .steps{margin:0;padding:0;list-style:none;counter-reset:s}.steps li{counter-increment:s;position:relative;padding:0 0 16px 48px}
 .quick{margin:22px 0 0}.quick h2{margin:0 0 6px}.quick>p{margin:0 0 16px;font-size:18px}.quick .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0 22px}.quick .steps li{padding-bottom:0}.quick .steps b{display:block;color:var(--gold);font-size:18px;line-height:32px}
 .plan{margin:18px 0 0;padding:14px 18px;background:var(--panel);border:1px solid var(--edge);border-left:6px solid var(--gold);border-radius:14px}.plan h3{margin:0 0 4px;font-size:20px;color:var(--gold)}.plan p{margin:0}
@@ -100,7 +106,7 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 @media(max-width:560px){.wall{grid-template-columns:repeat(3,1fr)}.wall .far{display:none}.tk{gap:10px;padding:14px 22px}.tk.top{padding:16px 24px}.tk.top b{font-size:28px}}
 .dt[hidden]{display:none}.tk.dt{background:radial-gradient(circle at 0 50%,transparent 11px,#cfe3ff 12px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 11px,#cfe3ff 12px) right/51% 100% no-repeat}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.wall li{animation:none}}
-</style><script src="../assets/sitebar.js?v=20261228j" defer></script><link rel="stylesheet" href="../assets/one-style.css?v=1">
+</style><script src="../assets/sitebar.js?v=20261228o" defer></script><link rel="stylesheet" href="../assets/one-style.css?v=1">
 </head><body>
 <header class="set"><div class="stage">
 <div class="tv"><video id="clip" src="img/clip.mp4" poster="img/poster.webp" muted loop playsinline autoplay aria-label="Plays from a practice game: a home run into the sea and a dugout celebrating"></video><span class="tag">Simulated</span><button type="button" class="pp" id="b-pp" aria-label="Pause the video">❚❚</button></div>
@@ -111,12 +117,13 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 <div class="cta"><a class="big one-main" id="go" href="#sign">Sign up your clubs</a><p id="f-when">Date coming soon</p></div>
 </div></div></header>
 <main class="wrap">
+<a class="tally" id="tally" href="#field" hidden><b id="ty-n"></b><span id="ty-t"></span><small id="ty-b"></small></a>
 <section class="quick"><h2>How it works</h2><p>A free weekend tournament that plays itself. You enter your clubs, a computer plays the games, and we show it all on SBSN.</p>
 <ol class="steps">
-<li><b>Sign up</b>Enter as many clubs as you like by Friday, 6 PM ET.</li>
+<li><b>Sign up</b>Enter as many clubs as you like by Friday, 6 PM ET. Each bracket takes 32+ clubs.</li>
 <li><b>Get your bracket</b>We copy your lineup and your players' skills from your club's latest Good Match game, and put you with clubs near your stars. 8★ and up? Each owner sends one club to Elite.</li>
 <li><b>Watch</b>Friday, Saturday and Sunday at 8 PM ET. Lose twice and you're out.</li>
-<li><b>Win real tickets</b>The top 4 in every bracket get a prize. Win Elite and it's a Stadium ticket.</li>
+<li><b>Win real tickets</b>The top 4 in every regular bracket get a prize. Win Elite and it's a Stadium ticket.</li>
 </ol><div class="plan"><h3>Your best move: one last Good Match</h3><p>Your latest Good Match game locks in your lineup and your players' skills for the whole weekend. So train up first, set your best lineup, then play one more Good Match game on Friday, a few hours before the 6 PM ET deadline. Tired players are fine: every club starts the Sim Cup fully rested.</p></div></section>
 <div class="star"><b aria-hidden="true">*</b><div><h2>OK, let's just admit it.</h2><p>This isn't official SmallBall. A computer plays the games, we put them on a show, and nothing that happens here counts in SmallBall. Some folks will find this sacrilegious, and they may have a point.</p><p>The prize tickets are real, though. Winners can use them on their real SmallBall teams.</p></div></div>
 <div class="nights">
@@ -128,10 +135,12 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 <div class="card sign-up" id="sign">
   <div id="v-form">
     <h2 id="f-h">Sign up your clubs</h2>
-    <label for="club">Club ID <small>(the number at the end of your club page's address)</small></label><input id="club" inputmode="numeric" placeholder="like 465942">
-    <label for="em">Email <small>(we send a code; never shown)</small></label><input id="em" type="email" autocomplete="email" placeholder="you@example.com">
+    <div id="find"><label for="club" id="club-l">Your club's name</label><div class="fb"><input id="club" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hits" placeholder="Start typing, like Terrapin"><div id="hits" role="listbox" hidden></div></div><div id="picked"></div></div>
+    <label for="em">Email <small>(we send a code to it, and never show it)</small></label><input id="em" type="email" autocomplete="email" placeholder="you@example.com">
+    <div id="tail"><label for="dc">Discord name <small>(optional, so we can reach you about a prize)</small></label><input id="dc" maxlength="40" autocomplete="off">
+    <p class="muted" style="margin:10px 0 0">By putting a club in you're saying it's yours, and that it's OK for us to copy its lineup and skills and simulate its games on SBSN.</p></div>
     <button class="go" id="b-send">Email me a code</button>
-    <p class="muted" style="margin:10px 0 0">This uses SB Alerts, our free alerts sign-in. If you're new, it also turns on tournament match emails for that club, which you can <a href="../alerts/">turn off any time</a>. Already use it? Leave the club ID empty.</p>
+    <p class="muted" style="margin:10px 0 0">No account needed, and nobody has to be in the SBTC or have the Club Kit. Been here before? Your email is enough.</p>
   </div>
   <div id="v-code" hidden>
     <h2>Check your email</h2>
@@ -143,8 +152,8 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
     <h2 id="p-h">Your clubs</h2>
     <p id="p-t" style="margin:0 0 6px"></p>
     <div id="clubs"></div>
-    <label for="dc">Discord name <small>(optional, so we can reach you about a prize)</small></label><input id="dc" maxlength="40" autocomplete="off">
-    <p class="muted" style="margin:10px 0 0">By putting a club in you're saying it's yours, and that it's OK for us to copy its lineup and skills and simulate its games on SBSN. Club missing? Add it to your list in <a href="../alerts/">SB Alerts</a>.</p>
+    <div id="find2"></div>
+    <div id="tail2"></div>
   </div>
   <div id="v-shut" hidden><h2>Sign-ups are closed</h2><p style="margin:0">Lineups are locked. Come watch on <a href="https://www.twitch.tv/SmallBallSportsNetwork">SBSN</a>.</p></div>
   <p class="err" id="err" role="alert"></p>
@@ -154,11 +163,34 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 <div class="tk top"><i>1st</i><span><b>Stadium ticket</b><small>Win the Elite bracket and get a new ballpark</small></span></div>
 <div class="tk dt" hidden><i>1st</i><span><b>Deluxe Trainer ticket</b><small>Win the under 5★ bracket. This weekend only, Jan 1 to 3</small></span></div>
 <div class="tk"><i>1st</i><span><b>Quick Train ticket</b><small id="qt1">Win any other bracket</small></span></div>
-<div class="tk"><i>2nd</i><span><b>Quick Train ticket</b><small>In every bracket</small></span></div>
-<div class="tk"><i>3rd</i><span><b>Quick Train ticket</b><small>In every bracket</small></span></div>
-<div class="tk"><i>4th</i><span><b>Quick Train ticket</b><small>In every bracket</small></span></div>
-<p class="muted" style="margin:6px 0 0">16 real SmallBall tickets every weekend, sent to your club after the show. Free to enter, with as many clubs as you like.</p></div>
+<div class="tk"><i>2nd</i><span><b>Quick Train ticket</b><small>In every regular bracket</small></span></div>
+<div class="tk"><i>3rd</i><span><b>Quick Train ticket</b><small>In every regular bracket</small></span></div>
+<div class="tk"><i>4th</i><span><b>Quick Train ticket</b><small>In every regular bracket</small></span></div>
+<div class="tk"><i>1st</i><span><b>Pitching Quick Train</b><small>Win a <a href="#mo" style="color:inherit">Mo Mode</a> bracket<span id="mo-p">, from January 8</span></small></span></div>
+<p class="muted" style="margin:6px 0 0"><span id="tix">16</span> real SmallBall tickets every weekend, sent to your club after the show. Free to enter, with as many clubs as you like.</p></div>
 </div>
+
+<section class="card draw" id="mo"><h2>Mo Mode <small id="mo-t">starts January 8</small></h2>
+<p><b>12 innings and a new pitcher every inning.</b> All 12 of your men take the mound once, even the worst one, and every man plays. It's for clubs built around lots of pitching.</p>
+<div class="ideas">
+<div class="idea"><b>7.9★ and under</b>Eight clubs, double elimination, every weekend.</div>
+<div class="idea"><b>Mo Mode Elite</b>Eight clubs at 8★ and up, one club per owner.</div>
+<div class="idea"><b>How to get in</b>Sign up your club, then press "Play this one in Mo Mode" next to it. It plays there instead of its regular bracket.</div>
+<div class="idea"><b>Get all 12 men ready</b>Each man needs one Good Match game for your club since December 15. We show you who still needs one.</div>
+</div>
+<p style="margin:16px 0 0">Your real pitchers go first, best to worst, then the men from the field, and the catcher last. A bench man covers for anyone who leaves the field to pitch. The champion of each Mo Mode bracket wins a <b>Pitching Quick Train ticket</b>, to make a pitching club pitch even better.</p></section>
+
+<section class="card draw"><h2>On the drawing board</h2>
+<p>We're testing some wild ideas for a future Sim Cup. Nothing here is promised, and this weekend's brackets are regular SmallBall.</p>
+<div class="idea top"><b>Team Small vs. Team Ball</b>An all-star game: two teams built from players on different clubs, all on one field.</div>
+<div class="ideas">
+<div class="idea"><b>Pick your reliever</b>Choose a fresh arm to pitch the last three innings.</div>
+<div class="idea"><b>The closer plan</b>One reliever if you're ahead, another if you're behind.</div>
+<div class="idea"><b>Off the bench</b>Save a pinch hitter for a big spot, or a pinch runner for the 9th.</div>
+<div class="idea"><b>Owners' draft</b>Two owners pick teams live on SBSN, then we play the game.</div>
+<div class="idea"><b>Stars vs. the champ</b>The Elite winner takes on the all-stars.</div>
+</div>
+<p style="margin:16px 0 0"><b>What would you add?</b> <a href="../feedback/?ty=idea&amp;from=https%3A%2F%2Fsmallball.club%2Fsimcup%2F">Send us your Sim Cup idea</a>. The wilder, the better.</p></section>
 
 <section id="field"><div class="wallh"><h2 id="w-h">Who's in</h2><b id="w-n"></b></div><div id="list"><p class="muted">Loading…</p></div></section>
 
@@ -170,9 +202,9 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 
 <section class="low"><div><h2>The details</h2>
 <ol class="steps">
-<li><b>Sign up.</b> Any and all teams welcome. There are <span id="s-cap">32</span> spots in each bracket, and the rest wait for someone to drop out. <b>Your club stays in every weekend</b> until you take it out.</li>
+<li><b>Sign up.</b> Any and all teams welcome. Each bracket takes <span id="s-cap">32</span>+ clubs. If more sign up, owners with several clubs in a bracket send their extra ones to the <b>Play-In</b>: one game on Friday, win and you're in the bracket, lose and you're out. Your first club in each bracket goes straight in. All you need is an email: you don't have to be in the SBTC, use SB Alerts or have the Club Kit. <b>Your club stays in every weekend</b> until you take it out.</li>
 <li><b>Get your lineup ready.</b> When sign-ups close<span id="s-close"></span>, we copy your club's lineup, positions, batting order, skills and mood from its latest Good Match game, and they stay that way all weekend. Energy isn't copied: every club starts fully rested. <b>Trained or changed your lineup since that game?</b> Play another Good Match game and we'll use that one. Finish it a few hours before sign-ups close, so it reaches us in time. Your club needs at least one Good Match game since December 15, or we can't build its team.</li>
-<li><b>Get your bracket.</b> Your star rating when sign-ups close decides it, the same number the Club Kit shows (SmallBall's own 8★ is 8.0 to 8.9): under 5★, 5 to 7.9★, or 8 to 10★. <b>Elite</b> is for clubs at 8★ and up, one per owner. Your first one goes in by itself, and you can switch to another of your clubs any time before sign-ups close. The rest play in 8 to 10★. It's double elimination: lose once and you drop to the losers bracket, lose twice and you're out. If you have more than one club in, we keep them apart as long as we can.</li>
+<li><b>Get your bracket.</b> Your star rating when sign-ups close decides it, the same number the Club Kit shows (SmallBall's own 8★ is 8.0 to 8.9): under 5★, 5 to 7.9★, or 8 to 10★. <b>Elite</b> is for clubs at 8★ and up, one per owner. Your highest-rated one goes in by itself, and you can switch to another of your 8★+ clubs any time before sign-ups close. The rest play in 8 to 10★. From January 8 you can also put a club in <a href="#mo">Mo Mode</a> instead. It's double elimination: lose once and you drop to the losers bracket, lose twice and you're out. If you have more than one club in, we keep them apart as long as we can.</li>
 <li><b>Sit back and watch.</b> Nobody has to press Play, and you don't have to be there to win.</li>
 </ol></div>
 <div><h2>What's a sim tournament?</h2>
@@ -185,20 +217,22 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 <details><summary>How close is it to real SmallBall?</summary><p>Very close, because it's the same engine. We replayed 159 real games to check: ours averaged 14.4 runs a game and the real ones 15.1. As in a real game, the better club usually wins and close matchups can go either way.</p></details>
 <details><summary>Is it really live?</summary><p>The show is live. Each night's games are made from a public random number that doesn't exist until a minute after that night starts, so nobody can know a result early, us included.</p></details>
 <details><summary>What if the losers bracket club wins the grand final?</summary><p>Then both clubs have lost once, so they play one more game for the title.</p></details>
-<details><summary>Can I bet on it?</summary><p>Yes, with Club Bucks (play money, never real money). Bets stay open until the tournament starts<span id="q-bet"></span>, then they close. After Friday's and Saturday's shows you can bet again, at new odds, on the clubs still in, until the next night starts at 8:00 PM ET. Each bracket opens for bets once it has four clubs, and if a club changes bracket or ends up on the waiting list, bets on it are paid back. Pick who wins it all or who makes the top four on the <a href="../hill/bets/#simcup">Bet Board</a>.</p></details>
+<details><summary>Can I bet on it?</summary><p>Yes, with Club Bucks (play money, never real money). Bets stay open until the tournament starts<span id="q-bet"></span>, then they close. After Friday's and Saturday's shows you can bet again, at new odds, on the clubs still in, until the next night starts at 8:00 PM ET. Each bracket opens for bets once it has four clubs, and if a club changes bracket or ends up on the waiting list, bets on it are paid back. If a club loses its Play-In game, bets on it lose. Pick who wins it all or who makes the top four on the <a href="../hill/bets/#simcup">Bet Board</a>.</p></details>
 <details><summary>Which games count as my latest Good Match?</summary><p>Any game SmallBall marks as a Good Match since December 15, whether you started it or the other club did, home or away. Pro League games and exhibitions don't count.</p></details>
 <details><summary>Will people see my players' skills?</summary><p>No. We need the exact numbers to run the game, but we never publish them.</p></details>
 <details><summary>Do these games count anywhere?</summary><p>Only in the Sim Cup's own <a href="results/">standings and game history</a>. They stay out of SmallBall's standings, Real Stats, the record books and Hold the Hill.</p></details>
 <details><summary>Is this the Sunday Sandlot Scramble?</summary><p>No. In the Scramble you team up with another club and play real games. Here each club plays for itself, and the games run without you.</p></details>
 <details><summary>What if my bracket is nearly empty?</summary><p>A bracket needs four clubs. If it has fewer, those clubs move into the next bracket up. If the 8 to 10★ bracket is short, it joins the 5 to 7.9★ one. If Elite is short, its clubs play in 8 to 10★ and that champion wins the Stadium ticket.<span class="dt" hidden> If the under 5★ bracket is short this weekend, its clubs move up and the Deluxe Trainer ticket isn't given out.</span></p></details>
-<details><summary>How does Elite work?</summary><p>It's for clubs at 8★ and up, and each owner gets one club in it. Your first 8★+ club goes in by itself. To send a different one, sign in above and press "Send to Elite" next to it. A club plays in one bracket only, so your other clubs stay in 8 to 10★.</p></details>
+<details><summary>What's the Play-In?</summary><p>It trims a big bracket down to <span class="cap">32</span>. Only extra clubs play in: your first club to sign up in a bracket goes straight in, and the newest extra clubs play one game each at the start of Friday's show, just enough of them to get there. With 40 clubs, 16 extra clubs play eight games and the other 24 go straight in. Win and you start the bracket with a clean record. Lose and you're out for the weekend. If there are too many extra clubs, the newest ones go on a waiting list. The one exception: if more than <span class="cap">32</span> different owners are in one bracket, the newest owners play in.</p></details>
+<details><summary>How does Elite work?</summary><p>It's for clubs at 8★ and up, and each owner gets one club in it. Your highest-rated 8★+ club goes in by itself. To send a different one, sign in above and press "Send this one to Elite" next to it. A club plays in one bracket only, so your other clubs stay in 8 to 10★.</p></details>
+<details><summary>What if Mo Mode is full, or my club isn't ready for it?</summary><p>Then your club plays in its regular bracket that weekend, and it's still down for Mo Mode the next time. Each Mo Mode bracket takes the first eight clubs, and every owner's first club goes ahead of anyone's second. It needs at least four clubs, and all 12 of your men need a Good Match game by Friday's deadline.</p></details>
 <details><summary>Do I have to sign up every week?</summary><p>No. Your club stays in until you take it out here. Sign-ups after Friday's deadline count for the next weekend.</p></details>
 <details><summary>Can I back out?</summary><p>Yes, right here, any time before sign-ups close on Friday. After that you're in for that weekend; if something is wrong, tell Slip in <a href="https://discord.gg/TyuPzcR5mR">Discord</a>.</p></details>
 </section>
 </main>
 <script>
 (function () {
-  var BK = [[4, 'Elite'], [3, '8 to 10★'], [2, '5 to 7.9★'], [1, 'Under 5★']], BOT = 'https://smallball-bot.bamafan425.workers.dev', ME = null, S = null, C = [], pend = '', want = '', LG = {}, seen = 0;
+  var BK = [[4, 'Elite'], [3, '8 to 10★'], [2, '5 to 7.9★'], [1, 'Under 5★'], [6, 'Mo Mode Elite'], [5, 'Mo Mode 7.9★ and under']], BOT = 'https://smallball-bot.bamafan425.workers.dev', ME = null, S = null, C = [], pend = '', BUSY = 0, FOLD = {}, PICK = [], ALL = null, HIT = -1, LG = {}, seen = 0;
   function $(i) { return document.getElementById(i); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function when(ms) {
@@ -211,31 +245,95 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
     if (N.length < 2) return when(S.at); var et = h('America/New_York'), my = h(undefined);
     return d(N[0]) + ' to ' + d(N[N.length - 1]) + ', ' + et + ' ET each night' + (my === et ? '' : ' (' + my + ' your time)');
   }
-  function show(v) { ['v-form', 'v-code', 'v-pick', 'v-shut'].forEach(function (x) { $(x).hidden = x !== v; }); }
+  function show(v) {
+    ['v-form', 'v-code', 'v-pick', 'v-shut'].forEach(function (x) { $(x).hidden = x !== v; });
+    var f = $('find'); if (v === 'v-pick') { $('find2').appendChild(f); $('tail2').appendChild($('tail')); f.hidden = $('tail').hidden = !up().open; $('club-l').textContent = C.length ? 'Add another club' : 'Your club\'s name'; } else if (v === 'v-form') { $('v-form').insertBefore(f, document.querySelector('label[for=em]')); $('v-form').insertBefore($('tail'), $('b-send')); f.hidden = $('tail').hidden = false; $('club-l').textContent = 'Your club\'s name'; }
+    picked();
+  }
+  // find a club by name: every club that has played lately (the Active Owners list). A number or a pasted address works for any club
+  function load() { return ALL ? Promise.resolve() : fetch('../owners/owners.json').then(function (r) { return r.json(); }).then(function (d) { ALL = []; d.owners.forEach(function (w) { (w.teams || []).forEach(function (t) { ALL.push({ id: String(t.id), n: t.n || 'Club ' + t.id, k: w.k, o: w.n || '', la: t.la || 0, q: plain(t.n) }); }); }); ALL.sort(function (a, b) { return b.la - a.la; }); }).catch(function () { }); }
+  function plain(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f'’]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
+  function find(v) {
+    var q = plain(v), id = /team\/|^\s*#?\d+\s*$/.test(v) ? cid(v) : '', w = q.split(' '), L;
+    if (id) { L = (ALL || []).filter(function (c) { return c.id === id; }); return L.length ? L : [{ id: id, n: 'Club #' + id, o: '' }]; }
+    if (q.length < 2) return [];
+    L = (ALL || []).filter(function (c) { return w.every(function (x) { return (' ' + c.q).indexOf(' ' + x) >= 0; }); });
+    if (!L.length) L = (ALL || []).filter(function (c) { return c.q.replace(/ /g, '').indexOf(q.replace(/ /g, '')) >= 0; });
+    return L.slice(0, 8);
+  }
+  function hits() {
+    var v = $('club').value, L = find(v), h = $('hits'); HIT = -1;
+    h.innerHTML = L.map(function (c) { return '<button type="button" role="option" data-p="' + esc(c.id) + '">' + esc(c.n) + '<small>' + (c.q == null ? 'Use this club' : '#' + esc(c.id) + (c.o ? ' · ' + esc(c.o) : '')) + '</small></button>'; }).join('') || (plain(v).length > 1 && ALL ? '<p>No club by that name has played lately. Paste your club page\'s address instead, or type its number.</p>' : '');
+    h.hidden = !h.innerHTML; $('club').setAttribute('aria-expanded', String(!h.hidden));
+  }
+  function has(id) { return PICK.some(function (x) { return x.id === id; }) || !!S && has2(id); }
+  // the clubs you've picked, then the rest of yours: one tap each, or all at once
+  function others() {
+    var on = !$('v-pick').hidden, K = {}, L = on ? C.slice() : []; PICK.concat(on ? (S.mine || []).map(function (id) { return { id: id }; }) : []).forEach(function (p) { var c = (ALL || []).filter(function (x) { return x.id === p.id; })[0]; if (c) K[c.k] = 1; });
+    (ALL || []).forEach(function (c) { if (K[c.k] && !L.some(function (x) { return x.id === c.id; })) L.push(c); });
+    return L.filter(function (c) { return !has(c.id) && !(S && up().in.some(function (x) { return x.id === c.id; })); });
+  }
+  function fold(key, open, title, html) { return '<details class="fold" data-f="' + key + '"' + ((FOLD[key] == null ? open : FOLD[key]) ? ' open' : '') + '><summary>' + title + '</summary>' + html + '</details>'; }
+  function picked() {
+    var on = !$('v-pick').hidden, more = others(), n = PICK.length, chips = function (L, a, t) { return '<div class="chips">' + L.map(function (c) { return '<button type="button" ' + a + '="' + esc(c.id) + '"' + (a === 'data-rm' ? ' aria-label="Remove ' + esc(c.n) + '"' : '') + '>' + t(esc(c.n)) + '</button>'; }).join('') + '</div>'; };
+    var P = n ? chips(PICK, 'data-rm', function (x) { return x + ' ✕'; }) : '';
+    $('picked').innerHTML = (n > 6 ? fold('pick', false, n + ' clubs picked', P) : P) +
+      (more.length ? '<div class="also">' + fold('more', more.length < 7, (on ? 'Your other clubs' : 'More by the same owner') + ' (' + more.length + ')', chips(more, 'data-p', function (x) { return '+ ' + x; })) + (more.length > 1 ? '<button type="button" class="one-alt" data-all="1">Pick all ' + more.length + '</button>' : '') + '</div>' : '') +
+      (on && n ? '<button type="button" class="one-main" id="b-put">Put in ' + (n === 1 ? esc(PICK[0].n) : n + ' clubs') + '</button>' : '');
+  }
+  function pick(id) {
+    var c = C.concat(ALL || []).filter(function (x) { return x.id === id; })[0] || { id: id, n: 'Club #' + id }; $('club').value = ''; hits(); $('err').textContent = ''; if (has(id)) return; PICK.push(c); picked();
+  }
+  function join(L) {   // ten at a time, so each answer comes back quickly
+    try { localStorage.setItem('sbx-sim-dc', $('dc').value.trim()); } catch (x) { }
+    [].forEach.call($('v-pick').querySelectorAll('button'), function (x) { x.disabled = true; }); var no = [], i = 0, bad = '';
+    function step() {
+      var part = L.slice(i, i + 10); if (!part.length) return Promise.resolve(); $('p-t').textContent = 'Putting in ' + (L.length === 1 ? L[0].n : L.length + ' clubs') + (i ? ', ' + i + ' done' : '') + '…';
+      return post('/simcup', { do: 'join', clubs: part.map(function (c) { return c.id; }), email: ME.e, k: ME.k, dc: $('dc').value }).then(function (o) {
+        if (!o) { if (!ME) return; bad = bad || (L.length > 1 ? part.map(function (c) { return c.n; }).join(', ') + ': ' : '') + $('err').textContent; } else { S = o; no = no.concat(o.no || []); } i += 10; return step();
+      });
+    }
+    return step().then(function () {
+      if (!ME) return; PICK = PICK.filter(function (c) { return !has2(c.id) && !L.some(function (x) { return x.id === c.id; }); }); names(); draw(); mineView();
+      $('err').textContent = [bad].concat(no.map(function (x) { var c = L.filter(function (y) { return y.id === x.id; })[0]; return (c ? c.n : 'Club #' + x.id) + ': ' + x.error; })).filter(Boolean).join(' ');
+    });
+  }
+  function has2(id) { return (S.mine || []).indexOf(id) >= 0; }
+  // every club of yours that's in belongs on your list, also one that isn't on your SB Alerts list; names as signed up
+  function names() { up().in.forEach(function (x) { if ((S.mine || []).indexOf(x.id) < 0) return; var c = C.filter(function (y) { return y.id === x.id; })[0]; if (c) c.n = x.n; else C.push({ id: x.id, n: x.n }); }); }
   function post(path, body, btn, said) {
+    BUSY = Date.now();
     var was = btn && btn.textContent; $('err').textContent = ''; if (btn) { btn.disabled = true; btn.textContent = said || 'One moment…'; }
     return fetch(BOT + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return { error: 'Couldn\'t reach the sign-up desk. Try again in a minute.' }; })
       .then(function (o) { if (btn) { btn.disabled = false; btn.textContent = was; } if (!o || !o.ok) { $('err').textContent = (o && o.error) || 'That didn\'t work. Try again.'; if (o && o.signin) out(); return null; } return o; });
   }
   function cid(v) { var m = /team\/(\d+)/.exec(v || ''); return m ? m[1] : String(v || '').replace(/\D/g, ''); }
   function up() { return S.next || S; }   // the weekend you can sign up for right now
-  function spot(id) { var L = up().in, x = L.filter(function (y) { return y.id === id; })[0]; if (!x) return ''; var B = L.filter(function (y) { return y.bk === x.bk; }), k = B.indexOf(x) + 1, nm = BK.filter(function (b) { return b[0] === x.bk; })[0][1]; return x.wait ? 'Waiting list for ' + nm + ', spot ' + (k - S.cap) : 'In' + (x.st == null ? '' : ', ' + nm + ' bracket'); }
+  function spot(id) { var L = up().in, x = L.filter(function (y) { return y.id === id; })[0]; if (!x) return ''; var B = L.filter(function (y) { return y.bk === x.bk; }), k = B.filter(function (y) { return y.wait; }).indexOf(x) + 1, nm = BK.filter(function (b) { return b[0] === x.bk; })[0][1], M = S.mo, mo = !x.mo || x.bk > 4 || !M ? '' : !moOn(up()) ? '. Mo Mode from ' + moDay() : x.st == null ? '. Mo Mode once we know its stars' : '. Mo Mode is full, so it plays here this time'; return x.wait ? 'Waiting list for ' + nm + ', spot ' + k : 'In' + (x.st == null ? '' : ', ' + nm + ' bracket') + (x.pi ? ', starts in the Play-In' : '') + mo; }
+  // Mo Mode (12 innings, a new pitcher every inning) runs from one weekend on; before that, picking it is for then
+  function moOn(U) { return !!S.mo && (U === S.next ? S.n + 1 : S.n) >= S.mo.from; }
+  function moDay() { return new Date(S.at + (S.mo.from - S.n) * 6048e5).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'America/New_York' }); }
+  function shown() { return BK.filter(function (b) { return b[0] < 5 || moOn(S) || S.in.some(function (x) { return x.bk === b[0]; }); }); }
+  function capOf(b) { return b > 4 && S.mo ? S.mo.cap : S.cap; }
   function draw() {
     if (S.at) $('f-when').textContent = nights();
-    var dt = S.n === 1; [].forEach.call(document.querySelectorAll('.dt'), function (x) { x.hidden = !dt; }); $('qt1').textContent = dt ? 'Win the 8 to 10★ or the 5 to 7.9★ bracket' : 'Win any other bracket';   // Benton, Dec 27: a Deluxe Trainer for the under 5★ champion, "for just this week"
-    $('s-cap').textContent = S.cap; $('s-close').textContent = S.close ? ' (' + when(S.close) + ')' : ''; $('q-bet').textContent = S.at ? ' (' + when(S.at) + ')' : '';
+    var dt = S.n === 1; [].forEach.call(document.querySelectorAll('.dt'), function (x) { x.hidden = !dt; }); $('qt1').textContent = dt ? 'Win the 8 to 10★ or the 5 to 7.9★ bracket' : 'Win any other regular bracket';   // Benton, Dec 27: a Deluxe Trainer for the under 5★ champion, "for just this week"
+    $('s-cap').textContent = S.cap; [].forEach.call(document.querySelectorAll('.cap'), function (x) { x.textContent = S.cap; }); $('s-close').textContent = S.close ? ' (' + when(S.close) + ')' : ''; $('q-bet').textContent = S.at ? ' (' + when(S.at) + ')' : '';
     (S.nights || []).forEach(function (t, i) { var e = $('n' + (i + 1)); if (e) e.textContent = new Date(t).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'America/New_York' }); });
     var tot = S.in.filter(function (x) { return !x.wait; }).length, k0 = 0; $('w-n').textContent = tot + ' club' + (tot === 1 ? '' : 's') + ' in'; $('w-h').textContent = S.next ? 'This weekend\'s field' : 'Who\'s in';
-    $('list').innerHTML = BK.map(function (b) {
-      var L = S.in.filter(function (x) { return x.bk === b[0]; }), A = L.filter(function (x) { return !x.wait; }), w = L.filter(function (x) { return x.wait; }), n = A.length, left = S.cap - n, h = A.map(function (x) { return li(x, ++k0); });
+    // the big total: everyone signed up, a waiting list too
+    var all = S.in.length; $('tally').hidden = !all || S.off; $('ty-n').textContent = all; $('ty-t').textContent = (all === 1 ? 'club' : 'clubs') + (S.next ? ' this weekend' : ' signed up'); $('mo-p').textContent = !S.mo || moOn(S) ? '' : ', from ' + moDay(); $('tix').textContent = S.mo && moOn(S) ? 18 : 16; $('mo-t').textContent = !S.mo || moOn(S) ? 'every weekend' : 'starts ' + moDay(); $('ty-b').innerHTML = shown().map(function (b) { var k = S.in.filter(function (x) { return x.bk === b[0]; }).length; return k || !S.next ? '<i>' + b[1] + ' <strong>' + k + '</strong></i>' : ''; }).join(' ');
+    $('list').innerHTML = shown().map(function (b) {
+      var cap = capOf(b[0]), mo = b[0] > 4, L = S.in.filter(function (x) { return x.bk === b[0]; }), A = L.filter(function (x) { return !x.wait && !x.pi; }), P = L.filter(function (x) { return x.pi; }), w = L.filter(function (x) { return x.wait; }), n = A.length + P.length, left = cap - n, h = A.map(function (x) { return li(x, ++k0); });
       if (!n && S.next) return '';
-      if (left && S.open) {
+      if (P.length) h.push('<li class="bar">Play-In, Friday: win and you\'re in</li>'); P.forEach(function (x) { h.push(li(x, ++k0)); });
+      if (left > 0 && S.open) {
         h.push('<li class="next"><a href="#sign">Your club here</a></li>');
-        for (var i = n + 2, to = Math.min(S.cap, Math.ceil((n + 1) / 8) * 8 + 8); i <= to; i++) h.push('<li class="open' + (i > n + 6 ? ' far' : '') + '" aria-hidden="true">' + i + '</li>');
-        h.push('<li class="bar few">' + left + ' spot' + (left === 1 ? '' : 's') + ' left</li>');
-      }
+        for (var i = n + 2, to = Math.min(cap, Math.ceil((n + 1) / 8) * 8 + 8); i <= to; i++) h.push('<li class="open' + (i > n + 6 ? ' far' : '') + '" aria-hidden="true">' + i + '</li>');
+        h.push('<li class="bar few">' + left + ' spot' + (left === 1 ? '' : 's') + ' left' + (mo ? '' : ' before the Play-In') + '</li>');
+      } else if (S.open) { var own = {}; L.forEach(function (x) { own[x.o] = 1; }); h.push('<li class="next"><a href="#sign">Your club here</a></li><li class="bar few">' + (mo ? 'Full for now. More clubs play in their regular bracket' : Object.keys(own).length < S.cap ? 'Your first club in this bracket still goes straight in' : 'New clubs start in the Play-In') + '</li>'); }
       if (w.length) h.push('<li class="bar">Waiting list</li>'); w.forEach(function (x) { h.push(li(x, ++k0)); });
-      return '<div class="bkt"><div class="wallh"><h3>' + b[1] + (b[0] === 4 ? ' <small>8★ and up, one club per owner</small>' : '') + '</h3><b>' + n + ' of ' + S.cap + '</b></div><div class="fill" aria-hidden="true"><i style="width:' + 100 * n / S.cap + '%"></i></div><ol class="wall">' + h.join('') + '</ol></div>';
+      return '<details class="bkt" data-f="b' + b[0] + '"' + ((FOLD['b' + b[0]] == null ? L.length <= 16 : FOLD['b' + b[0]]) ? ' open' : '') + '><summary><div class="wallh"><h3>' + b[1] + (b[0] === 4 || b[0] === 6 ? ' <small>8★ and up, one club per owner</small>' : '') + '</h3><b>' + n + (n > cap ? ' clubs' : ' of ' + cap + (mo ? '' : '+')) + '</b></div><div class="fill" aria-hidden="true"><i style="width:' + Math.min(100, 100 * n / cap) + '%"></i></div></summary><ol class="wall">' + h.join('') + '</ol></details>';
     }).join('') || '<p class="muted">Nobody signed up.</p>'; seen = S.in.length; clock();
     function li(x, k) {
       var me = (S.mine || []).indexOf(x.id) >= 0, id = Number(x.id) || 0, ini = x.n.replace(/[^A-Za-z0-9 ]/g, ' ').trim().split(/\s+/).slice(0, 2).map(function (q) { return q[0] || ''; }).join('').toUpperCase() || '?';
@@ -257,44 +355,73 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
   }
   function mineView() {
     var M = S.mine || [], U = up(), later = S.next ? ' for ' + new Date(U.at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'America/New_York' }) : ''; if (!U.open && !M.length) return show('v-shut'); $('f-h').textContent = 'Sign up your clubs' + later;
-    if (!ME || !C.length) return show('v-form');
+    if (!ME) return show('v-form');
     show('v-pick'); $('p-h').textContent = M.length ? (M.length === 1 ? 'You\'re in!' : 'You\'re in with ' + M.length + ' clubs!') : 'Your clubs';
-    $('p-t').textContent = (S.next ? 'This weekend is locked. These are' + later + '. ' : '') + (!U.open ? 'Sign-ups are closed.' : !M.length ? 'Put in as many as you like.' : 'See you on SBSN, ' + when(U.at) + '. You stay in every weekend until you take a club out.');
-    $('clubs').innerHTML = C.slice().sort(function (a, b) { return (b.id === want) - (a.id === want); }).map(function (c) {
-      var n = spot(c.id), on = M.indexOf(c.id) >= 0;
-      return '<div class="mine"><span>' + esc(c.n) + '<small>#' + esc(c.id) + (on ? ' · <b class="ok">' + n + '</b>' : '') + '</small>' + elite(c.id) + '</span>' + (!U.open ? '' : on ? '<button type="button" class="one-alt" data-out="' + esc(c.id) + '" aria-label="Take out ' + esc(c.n) + '">Take out</button>' : '<button type="button" class="one-main" data-in="' + esc(c.id) + '" aria-label="Put in ' + esc(c.n) + '">Put in</button>') + '</div>';
-    }).join('');
+    $('p-t').textContent = (S.next ? 'This weekend is locked. These are' + later + '. ' : '') + (!U.open ? 'Sign-ups are closed.' : !M.length ? 'You\'re signed in. Put in as many as you like.' : 'See you on SBSN, ' + when(U.at) + '. You stay in every weekend until you take a club out.');
+    if (MN === undefined) { MN = null; fetch('men.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) { MN = d; if (d && S && ME) mineView(); }).catch(function () { }); }
+    var R = C.filter(function (c) { return M.indexOf(c.id) >= 0; }).map(function (c) {
+      return '<div class="mine"><span>' + esc(c.n) + '<small>#' + esc(c.id) + ' · <b class="ok">' + spot(c.id) + '</b></small>' + bench(c.id) + elite(c.id) + moBtn(c.id) + '</span>' + (U.open ? '<button type="button" class="one-alt" data-out="' + esc(c.id) + '" aria-label="Take out ' + esc(c.n) + '">Take out</button>' : '') + '</div>';
+    });
+    $('clubs').innerHTML = R.length > 3 ? fold('mine', false, 'Your ' + R.length + ' clubs', R.join('')) : R.join(''); if (!ALL) load().then(picked);
+  }
+  // a weekend where the bench plays: how many of your men we have, and who still needs a Good Match. Off unless men.json says show
+  var MN;
+  function bench(id) {
+    var x = up().in.filter(function (y) { return y.id === id; })[0], mo = x && x.mo, L = MN && (MN.show || mo) && MN.clubs && MN.clubs[id]; if (mo && MN && !(L && L.length)) return '<small class="men">We\'ll show which men are ready for Mo Mode in a few hours</small>'; if (!L || !L.length) return '';
+    var no = L.filter(function (m) { return !m[2]; }).map(function (m) { return esc(m[1]); }), n = L.length - no.length;
+    return '<small class="men">' + n + ' of ' + L.length + ' men ready' + (no.length && up().open ? '. Play one Good Match with ' + (no.length > 1 ? no.slice(0, -1).join(', ') + ' and ' : '') + no[no.length - 1] + ' before ' + (mo && !MN.show && !moOn(up()) ? moDay() : 'Friday') + ', 6 PM ET' : '') + '</small>';
   }
   // your 8★+ clubs: which one plays Elite
   function elite(id) {
-    var x = up().open && (S.mine || []).indexOf(id) >= 0 && up().in.filter(function (y) { return y.id === id; })[0]; if (!x || !(x.st >= 8)) return '';
-    return '<button type="button" class="el" data-el="' + (x.bk === 4 ? 0 : 1) + '" data-id="' + esc(id) + '">' + (x.bk === 4 ? 'Play in 8 to 10★ instead' : 'Send to Elite') + '</button>';
+    var x = up().open && (S.mine || []).indexOf(id) >= 0 && up().in.filter(function (y) { return y.id === id; })[0]; if (!x || !(x.st >= 8) || x.bk === 4 || x.bk === 6) return '';
+    return '<button type="button" class="el" data-el="1" data-id="' + esc(id) + '">' + 'Send this one to Elite' + '</button>';
+  }
+  function moBtn(id) {
+    var x = S.mo && up().open && up().in.filter(function (y) { return y.id === id; })[0]; if (!x) return '';
+    return '<button type="button" class="el" data-mo="' + (x.mo ? 0 : 1) + '" data-id="' + esc(id) + '">' + (x.mo ? 'Back to a regular bracket' : 'Play this one in Mo Mode' + (moOn(up()) ? '' : ' from ' + moDay())) + '</button>';
   }
   function who() { $('who').hidden = !ME; if (ME) { $('who').innerHTML = 'Signed in as ' + esc(ME.e) + '. <a href="#" id="b-off">Not you?</a>'; $('b-off').onclick = function (e) { e.preventDefault(); out(); }; } }
-  function out() { ME = null; C = []; if (S) S.mine = []; try { localStorage.removeItem('sbx-alerts-me'); } catch (x) { } who(); if (S) { draw(); mineView(); } else show('v-form'); }
-  function mine() { return post('/simcup', { do: 'me', email: ME.e, k: ME.k }).then(function (o) { who(); if (!o) return; S = o; C = o.clubs || []; draw(); mineView(); }); }
+  function out() { ME = null; C = []; if (S) S.mine = []; PICK = []; try { localStorage.removeItem('sbx-alerts-me'); localStorage.removeItem('sbx-sim-me'); } catch (x) { } who(); if (S) { draw(); mineView(); } else show('v-form'); }
+  function mine() { return post('/simcup', { do: 'me', email: ME.e, k: ME.k }).then(function (o) { who(); if (!o) { if (ME) { show('v-pick'); } return; } S = o; C = o.clubs || []; names(); draw(); mineView(); }); }
   $('b-send').onclick = function () {
-    var e = $('em').value.trim().toLowerCase(); want = cid($('club').value);
+    var e = $('em').value.trim().toLowerCase(), v = $('club').value, L = find(v), n; if (v.trim() && L.length === 1) pick(L[0].id); else if (v.trim()) { hits(); $('err').textContent = L.length ? 'Tap your club in the list first.' : 'We couldn\'t find that club. Paste its page address, or type its number.'; return; }
     if (!/^\S+@\S+\.\S+$/.test(e)) { $('err').textContent = 'Type your email address.'; $('em').focus(); return; }
-    post('/league/web', { city: 'alerts:', do: want ? 'start' : 'login', email: e, club: want }, this, 'Sending…').then(function (o) { if (!o) return; pend = e; $('to').textContent = e; $('code').value = ''; show('v-code'); $('code').focus(); });
+    post('/league/web', { city: 'alerts:', do: 'simlogin', email: e }, this, 'Sending…').then(function (o) { if (!o) return; pend = e; $('to').textContent = e; $('code').value = ''; show('v-code'); $('code').focus(); });
   };
   $('b-back').onclick = function () { $('err').textContent = ''; show('v-form'); };
   $('b-code').onclick = function () {
     post('/league/web', { city: 'alerts:', do: 'verify', email: pend, code: $('code').value.trim() }, this, 'Checking…').then(function (o) {
-      if (!o || !o.k) return; ME = { e: o.email, k: o.k }; try { localStorage.setItem('sbx-alerts-me', JSON.stringify(ME)); } catch (x) { } return mine();
+      if (!o || !o.k) return; ME = { e: o.email, k: o.k }; try { localStorage.setItem(o.clubs ? 'sbx-alerts-me' : 'sbx-sim-me', JSON.stringify(ME)); } catch (x) { }   // someone new to us has no SB Alerts, so that sign-in stays this page's own
+      return mine().then(function () { var L = PICK; PICK = []; L = L.filter(function (c) { return (S.mine || []).indexOf(c.id) < 0; }); if (ME && L.length && up().open) return join(L); });
     });
   };
   $('code').onkeydown = function (e) { if (e.key === 'Enter') $('b-code').click(); };
+  $('club').onfocus = function () { load().then(function () { if ($('club').value) hits(); }); }; $('club').oninput = function () { hits(); if (!ALL) load().then(hits); };
+  $('club').onkeydown = function (e) {
+    var B = $('hits').querySelectorAll('button'); if (e.key === 'Escape') { $('hits').hidden = true; return; } if (!B.length || $('hits').hidden) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); HIT = (HIT + (e.key === 'ArrowDown' ? 1 : B.length + (HIT < 0 ? 0 : -1))) % B.length; [].forEach.call(B, function (x, i) { x.classList.toggle('on', i === HIT); }); B[HIT].scrollIntoView({ block: 'nearest' }); }
+    else if (e.key === 'Enter' && (HIT >= 0 || B.length === 1)) { e.preventDefault(); pick(B[Math.max(0, HIT)].getAttribute('data-p')); }
+  };
+  $('find').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; if (b.id === 'b-put') return join(PICK.slice()); if (b.getAttribute('data-all')) { PICK = PICK.concat(others()); picked(); return; }
+    if (b.getAttribute('data-p')) pick(b.getAttribute('data-p')); else { PICK = PICK.filter(function (c) { return c.id !== b.getAttribute('data-rm'); }); picked(); } };
+  document.addEventListener('click', function (e) { var d = e.target.closest('summary'); d = d && d.parentNode; if (d && d.getAttribute('data-f')) FOLD[d.getAttribute('data-f')] = !d.open; });   // what you folded or opened stays that way when the list is drawn again
+  document.addEventListener('click', function (e) { if (!e.target.closest('.fb')) $('hits').hidden = true; });
   $('clubs').onclick = function (e) {
-    var b = e.target.closest('button'); if (!b) return; var add = b.getAttribute('data-in'), id = add || b.getAttribute('data-out') || b.getAttribute('data-id'), el = b.getAttribute('data-el');
+    var b = e.target.closest('button'); if (!b) return; var add = b.getAttribute('data-in'), id = add || b.getAttribute('data-out') || b.getAttribute('data-id'), el = b.getAttribute('data-el'), mo = b.getAttribute('data-mo');
     [].forEach.call($('clubs').querySelectorAll('button'), function (x) { x.disabled = true; });
-    post('/simcup', { do: el ? 'elite' : add ? 'join' : 'out', on: el !== '0', email: ME.e, k: ME.k, club: id, dc: $('dc').value }, b, el ? 'Moving…' : add ? 'Putting in…' : 'Taking out…').then(function (o) { if (o) { S = o; draw(); } if (ME) mineView(); });
+    post('/simcup', { do: mo ? 'mo' : el ? 'elite' : add ? 'join' : 'out', on: mo ? mo === '1' : el !== '0', email: ME.e, k: ME.k, club: id, dc: $('dc').value }, b, el || mo ? 'Moving…' : add ? 'Putting in…' : 'Taking out…').then(function (o) { if (o) { S = o; draw(); } if (ME) mineView(); });
   };
   setInterval(clock, 1000);
+  // the total and the lists keep up by themselves, once a minute while you look (not right after a change of yours: storage's list lags a little)
+  setInterval(function () {
+    if (!S || document.hidden || Date.now() - BUSY < 90000) return; var t = Date.now();
+    fetch(BOT + '/simcup', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (o) { if (!o.ok || BUSY > t) return; o.mine = S.mine; S = o; draw(); }).catch(function () { });
+  }, 60000);
   var V = $('clip'), PP = $('b-pp'), pp = function () { PP.textContent = V.paused ? '▶' : '❚❚'; PP.setAttribute('aria-label', V.paused ? 'Play the video' : 'Pause the video'); };
   V.onplay = V.onpause = pp; PP.onclick = function () { if (V.paused) V.play(); else V.pause(); }; if (matchMedia('(prefers-reduced-motion:reduce)').matches) { V.autoplay = false; V.pause(); } pp();
   fetch(BOT + '/logos/index.json').then(function (r) { return r.json(); }).then(function (d) { LG = d || {}; if (S) draw(); }).catch(function () { });
-  try { ME = JSON.parse(localStorage.getItem('sbx-alerts-me') || 'null'); if (!ME || !ME.e || !ME.k) ME = null; } catch (x) { }
+  try { $('dc').value = localStorage.getItem('sbx-sim-dc') || ''; } catch (x) { }
+  try { ME = JSON.parse(localStorage.getItem('sbx-alerts-me') || localStorage.getItem('sbx-sim-me') || 'null'); if (!ME || !ME.e || !ME.k) ME = null; } catch (x) { }
   fetch(BOT + '/simcup', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (o) { if (!o.ok) throw 0; if (!S) { S = o; draw(); if (!ME) mineView(); } })
     .catch(function () { if (!S) $('list').innerHTML = '<p class="muted">The list didn\'t load. Refresh in a minute.</p>'; });
   if (ME) mine();

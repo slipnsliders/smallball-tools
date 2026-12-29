@@ -154,7 +154,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.447.1";   // filled in by the build
+  const KIT_VERSION = "1.451.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -296,7 +296,8 @@
     ["clip", "📼 Clip button under the game player: drag two handles to pick exactly where a great play starts and ends, say what happened, and the top clips air on SmallBall Tonight on SBSN as the Viewers' pick. Only the spot in the game is sent, no video. Beside it, 🐞 Bug clips a sim bug for the Commish (video saved on your computer + a report to post in the Discord)"],
     ["wspeed", "⏩ Watch faster: 3×, 5× and 8× in the game player's speed buttons, live games too"],
     ["easyw", "😌 Easy watching button in the game player: the waiting between pitches and innings flies by, every pitch and play stays at normal speed"],
-    ["ballcam", "🎥 Follow the ball button in the game player: the picture leans in for the pitch and follows the ball through the play, live games and replays"],
+    ["ballcam", "🎥 Follow the ball button in the game player: the picture leans in for the pitch and follows the ball through the play, live games and replays on big plays (on to start; the button under the game turns it off)"],
+    ["vdance", "🕺 Victory dance: when a game you watch ends, the winners dance in their dugout, then the losers take it hard in theirs. Press it to skip"],
     ["mview", "📺 Multiview: watch several games at once (needs the separate Multiview add-on from smallball.club/broadcast-kit). Off to start; turn it on and it is back in the 🧰 Club Kit menu and under the game"],
     ["ezchips", "🏷️ Play chips: with 😌 Easy watching on, a see-through label floats up over the man after a play (Strikeout, Double, Picked off…)"],
     ["wlive", "🔴 Auto catch up to live: a live game you're watching behind (from the start, or faster) hops to the live moment by itself once it catches up, so it never runs ahead of the live game"],
@@ -327,6 +328,7 @@
     ["scl", "🎓 College League schedule: when a club of yours plays in the SmallBall College League (SCL), its games, play windows and results show on My SBTC, the Tournaments page and the Leagues tab, and the ones you start show in Due Up. Also the College League page: standings, the Coaches Poll, brackets and past champions"],
     ["gamestabs", "📑 Games page tabs: ⚾ BigLeague · ⭐ ProLeague · 🎪 Exhibition · 🏆 Tournaments · 🏟 Leagues (and 📺 Live on phone and iPad), one at a time instead of one long page; ☰ All shows everything"],
     ["plscout", "🔎 PL Scout in the ProLeague fixtures on the Games page: each opponent's stars, ProLeague record and form right where you press Play, and a 🔎 Scout button for the full report (park, record, last 10, lineup and pitcher)"],
+    ["wwagon", "👋 Welcome Wagon: new owners take turns on Home Plate and My SmallBall. Say hey opens a SmallBall note card, addressed and started for you, and you press Send"],
     ["mysb", "🏠 My SmallBall: one page for everything you came to do (Due Up, your latest finals, what's on now, messages, your clan), with a gold My badge by SmallBall's logo to get there"], ["hmpage", "⚾ Home Plate: SmallBall's home page the way it looked in 2005, with a big My SmallBall button on top. It's where every visit starts. Off = SmallBall's own home page"], ["mystart", "🏠 Start on My SmallBall: each visit to play.smallball.com opens My SmallBall instead of Home Plate (off to start)"],
     ["chal", "🌍 Challenges and Achievements: one page (purple button on the Leagues page, Leagues menu, SmallBall.club ▾ menu) with your club's Around the World map, the leaderboard, every SmallBall achievement and what's closest, each player's achievements, and a few extra goals"],
     ["plhq", "⭐ Pro League HQ: one page (SmallBall.club ▾ menu, the PL Scout card on the Games page, and a ⭐ Pro League part on your club's page) with every ProLeague game you still have to start, the ones your opponents still have to start against you, and each opponent's record and form (ProLeague + BigLeague, ProLeague only or good matches)"],
@@ -343,7 +345,7 @@
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["games05", "team05", "hmpage", "coach", "cardmsg", "supsug", "sbsnask", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ballcam", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "sbmlb", "scl", "sclpark", "school", "nofs", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "qdraw", "tcodes", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "chal", "gamestabs", "cstory", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["games05", "team05", "hmpage", "wwagon", "coach", "cardmsg", "supsug", "sbsnask", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ballcam", "vdance", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "sbmlb", "scl", "sclpark", "school", "nofs", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "qdraw", "tcodes", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "chal", "gamestabs", "cstory", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["mystart", "newgm", "fanmode", "sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble", "tpalert", "grumpy", "supsug", "mview"];   // the few features that start off
   // ⚾ Everyone lands on Home Plate (Benton, Dec 27 2026: "This is the home page everyone should land on"). My SmallBall was the start page until
   // then, so a saved "on" is cleared once; whoever turns it back on after that keeps it.
@@ -1237,7 +1239,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
       #sbx-wbar #sbx-bonly-grp button i { font-style: normal; font-size: 11px; background: #fff; color: #334155; border-radius: 999px; padding: 3px 7px; }
       #sbx-wbar #sbx-bonly-grp button[aria-pressed="true"] { background: #15803d; }
       #sbx-wbar #sbx-bonly-grp button[aria-pressed="true"] i { color: #15803d; }
-      #sbx-wbar #sbx-bonly-grp button.sbx-bo-lit { outline: 3px solid #facc15; outline-offset: 2px; }
+      #sbx-wbar #sbx-bonly-grp button.sbx-bo-lit, #sbx-wbar #sbx-bcam-grp button.sbx-bo-lit { outline: 3px solid #facc15; outline-offset: 2px; }
       #sbx-bo-line { flex: 1 1 100%; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 6px 4px 2px; color: #fff; font: 600 13px/1.35 system-ui, sans-serif; } #sbx-bo-line span { flex: 1; min-width: 0; } #sbx-bo-line b { color: #fde68a; }
       #sbx-bo-line button { all: unset; box-sizing: border-box; flex: none; cursor: pointer; background: #facc15; color: #1b1300; font: 800 12px/1 system-ui, sans-serif; border-radius: 999px; padding: 9px 12px; }
       html.sbx-wbar-on #sbx-cast .cpl, html.sbx-wbar-on #sbx-wl-btn { display: none !important; }
@@ -3104,10 +3106,15 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   const bonlySaid = () => { try { return localStorage.getItem(BONLY); } catch (_) { return "0"; } };
   const bonlyDef = () => { try { return !SAFE && localStorage.getItem("sbx-bstop") !== "0" && (MOBILE || (FEAT.cast !== false && wlGet().mode === "full")); } catch (_) { return false; } };
   // 🎥 Follow the ball (ballcam.js) brings the score up above the park with it: in a close picture SmallBall's scoreboard would hang over the men
-  const bcamOn = () => { try { const h = document.documentElement; return FEAT.ballcam !== false && localStorage.getItem("sbx-bcam") === "1" && !h.dataset.sbxNocam && !h.classList.contains("sbx-onair") && sessionStorage.getItem("sbx-onair-tab") !== "1" && !/[?&](sbch|embed|stream)\b/.test(location.search); } catch (_) { return false; } };
+  // On to start since Dec 28 (Benton: "Default to have follow ball on"), wherever ⚾ Baseball only is on, since the score has to sit above the
+  // park. A press of the button ("1" / "0" in sbx-bcam) always wins. Not for a player who keeps SmallBall's scoreboard or an own SmallCast
+  // layout, or on a device that couldn't keep up (ballcam.js writes sbx-bcam-slow). ballcam.js reads the answer from <html data-sbx-bcdef>.
+  const bcamSaid = () => { try { return localStorage.getItem("sbx-bcam"); } catch (_) { return "0"; } };
+  const bcamDef = () => { try { const v = bonlySaid(); return !SAFE && localStorage.getItem("sbx-bcam-slow") !== "1" && localStorage.getItem("sbx-bstop") !== "0" && (v === "1" || (v !== "0" && bonlyDef())); } catch (_) { return false; } };
+  const bcamOn = () => { try { const h = document.documentElement, v = bcamSaid(); return FEAT.ballcam !== false && (v === "1" || (v === null && bcamDef())) && !h.dataset.sbxNocam && !h.classList.contains("sbx-onair") && sessionStorage.getItem("sbx-onair-tab") !== "1" && !/[?&](sbch|embed|stream)\b/.test(location.search); } catch (_) { return false; } };
   const bcamOff = () => { try { if (localStorage.getItem("sbx-bcam") === "1") { localStorage.setItem("sbx-bcam", "0"); document.dispatchEvent(new CustomEvent("sbx-bcam-set")); } } catch (_) {} };
   const bonlyOn = () => { if (bcamOn()) return true; if (/[?&]sbch=1\b/.test(location.search)) return true; const v = bonlySaid(); return v === "1" || (v !== "0" && bonlyDef()); };
-  const bonlyApply = () => document.documentElement.classList.toggle("sbx-bonly", bonlyOn() && location.pathname === "/training" && /[?&]watch=\d/.test(location.search));
+  const bonlyApply = () => { const h = document.documentElement, d = bcamSaid() === null && bcamOn() ? "1" : ""; if ((h.dataset.sbxBcdef || "") !== d) h.dataset.sbxBcdef = d; return h.classList.toggle("sbx-bonly", bonlyOn() && location.pathname === "/training" && /[?&]watch=\d/.test(location.search)); };
   bonlyApply();
   document.addEventListener("sbx-bcam", () => { for (const f of [bonlyApply, bonlyBtn, castTick, bxPaint, bxZoom]) try { f(); } catch (_) {} });
   // ⚾ On the game page itself (Slip, Dec 13: "so I can turn it on and off while watching"): a button in SmallBall's own
@@ -3124,13 +3131,40 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     const bar = document.getElementById("sbx-wbar"); if (bar && g.parentNode !== bar) bar.appendChild(g);   // 🎛 the watch bar's right end
     const v = String(bonlyOn()); if (g.firstChild.getAttribute("aria-pressed") !== v) { g.firstChild.setAttribute("aria-pressed", v); const i = g.firstChild.querySelector("i"); if (i) i.textContent = bonlyOn() ? "ON" : "OFF"; }
   }
-  if (location.pathname === "/training" && /[?&]watch=\d/.test(location.search)) { document.documentElement.classList.add("sbx-wpg"); const go = () => { try { bonlyApply(); } catch (_) {} try { wbar(); } catch (_) {} try { bonlyBtn(); } catch (_) {} try { bonlyNudge(); } catch (_) {} try { bxPaint(); } catch (_) {} try { bxZoom(); } catch (_) {} }; setTimeout(go, 0); setInterval(go, 1000); }
+  if (location.pathname === "/training" && /[?&]watch=\d/.test(location.search)) { document.documentElement.classList.add("sbx-wpg"); const go = () => { try { bonlyApply(); } catch (_) {} try { wbar(); } catch (_) {} try { bonlyBtn(); } catch (_) {} try { if (!bcamNudge()) bonlyNudge(); } catch (_) {} try { bxPaint(); } catch (_) {} try { bxZoom(); } catch (_) {} }; setTimeout(go, 0); setInterval(go, 1000); }
   // 📣 One light line, once: Baseball only is on now and where its switch is. Kept your own layout? Then it offers to try it.
   // Quiet for anyone who has pressed the switch before; 😤 Grumpy, 🔕 and 1️⃣ all count (kind "bonly").
   const BONLY_SEEN = "sbx-bonly-nudge", BONLY_T0 = Date.now();
   function bonlyLit() {
     const b = document.querySelector("#sbx-bonly-grp button"); if (!b) return;
     b.style.scrollMarginBottom = (document.documentElement.classList.contains("sbx-appbar") ? 130 : 60) + "px"; b.scrollIntoView({ block: "nearest" }); b.classList.add("sbx-bo-lit"); setTimeout(() => b.classList.remove("sbx-bo-lit"), 6000);
+  }
+  // 🎥 The same, for Follow the ball (Benton, Dec 28: "a nudge to let folks know its a new feature and how to turn it on or off"). Once, kind
+  // "bcam", and never for someone who has pressed the button. It takes the place of the Baseball only line, so nobody gets two. A second line,
+  // also once, if the camera switched itself off on a slow device. Returns true while Baseball only's own line should wait.
+  const BCAM_SEEN = "sbx-bcam-nudge";
+  function bcamLit() { const b = document.querySelector("#sbx-bcam-grp button"); if (!b) return; b.style.scrollMarginBottom = (document.documentElement.classList.contains("sbx-appbar") ? 130 : 60) + "px"; b.scrollIntoView({ block: "nearest" }); b.classList.add("sbx-bo-lit"); setTimeout(() => b.classList.remove("sbx-bo-lit"), 6000); }
+  function bcamNudge() {
+    if (FEAT.ballcam === false || bcamSaid() !== null || SAFE || /[?&]sbch=1\b/.test(location.search)) return false;
+    const btn = document.querySelector("#sbx-wbar #sbx-bcam-grp button"); if (!btn) return false;   // no camera here (no WebGL), or it isn't up yet
+    const seen = localStorage.getItem(BCAM_SEEN) || "", slow = localStorage.getItem("sbx-bcam-slow") === "1", k = slow ? "slow" : "new"; if (seen === "slow" || (seen && !slow)) return false;
+    if (Date.now() - BONLY_T0 < 6000 || document.hidden || document.getElementById("sbx-wtour")) return true;
+    const isOn = bcamOn(); if (isOn && !document.getElementById("sbx-bstop")) return true;   // not before the score is up top
+    const T = slow ? "Follow the ball is off" : isOn ? "New: Follow the ball is on" : "New: Follow the ball", s = slow ? "It was slowing this device down. The 🎥 button under the game turns it back on." : isOn ? "On big plays the camera leans in and stays with the ball. The 🎥 button under the game turns it off or on." : "On big plays the camera leans in and stays with the ball. The 🎥 button under the game turns it on or off.";
+    const mark = () => { localStorage.setItem(BCAM_SEEN, k); localStorage.setItem(BONLY_SEEN, "1"); };
+    if (!spotRoom()) {
+      if (!popOk("bcam") || popBusy() || (POP.k && POP.k !== "bcam")) return popOk("bcam");
+      POP.k = "bcam"; popMark("bcam"); mark(); document.getElementById("sbx-bo-line")?.remove();
+      const d = document.createElement("div"); d.id = "sbx-bo-line"; d.setAttribute("role", "status");
+      d.innerHTML = "<span><b>🎥 " + esc(T) + ".</b> " + esc(s.replace("The 🎥 button under the game", "The lit 🎥 button")) + '</span><button type="button" aria-label="Got it">Got it</button>';
+      const end = () => { d.remove(); document.querySelector("#sbx-bcam-grp button")?.classList.remove("sbx-bo-lit"); };
+      d.onclick = (e) => { e.stopPropagation(); if (e.target.closest("button")) end(); };
+      (document.getElementById("sbx-bonly-grp") || btn.parentNode).after(d); btn.classList.add("sbx-bo-lit"); setTimeout(end, 30000);
+      return true;
+    }
+    if (!popTurn("bcam")) return popOk("bcam");
+    mark(); popLite({ k: "bcam", ms: 15000, art: '<span style="font-size:26px;line-height:1">🎥</span>', t: T, s, b: "Show me", go: bcamLit });
+    return true;
   }
   function bonlyNudge() {
     if (Date.now() - BONLY_T0 < 6000 || document.hidden || bonlySaid() !== null || localStorage.getItem(BONLY_SEEN) || /[?&]sbch=1\b/.test(location.search)) return;
@@ -4005,13 +4039,13 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // Opened from the ⚙ menu. Feature switches need a page reload to take effect, so they wait for
   // "Save and reload"; the clubs list and the small options save as you change them.
   const SET_GROUPS = [
-    ["every", "🌐 Every page", "The top menu, the club bar, the bottom-left 🧰 Club Kit button and the bottom-right chips.", ["hmpage", "team05", "mysb", "mystart", "tabs", "selector", "allclubs", "tixinv", "qdraw", "alert", "totop", "explorer", "clans", "mdock", "cchat", "alerts", "radio", "skinbtn", "sbsn", "sbsnch", "sbsnask"]],
+    ["every", "🌐 Every page", "The top menu, the club bar, the bottom-left 🧰 Club Kit button and the bottom-right chips.", ["hmpage", "team05", "wwagon", "mysb", "mystart", "tabs", "selector", "allclubs", "tixinv", "qdraw", "alert", "totop", "explorer", "clans", "mdock", "cchat", "alerts", "radio", "skinbtn", "sbsn", "sbsnch", "sbsnask"]],
     ["clubpage", "🏠 Club page", "What shows on your own club's page and other clubs' pages.", ["dash", "season", "tier", "train", "notes", "teamtabs", "games", "stattrends", "sbsnvids", "sbsnout", "pog", "nohit", "daylead", "achtidy", "parks", "opps", "compare", "recap", "plmove", "cstory", "challas", "scout"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["sqcards", "squadtp", "squadview", "mood", "grades", "hotcold", "pitching", "ptags", "builder", "optimizer", "rotate"]],
     ["lists", "📋 Games, Leagues & Explorer", "SmallBall's Games page, the Leagues page and Team Explorer.", ["games05", "newgm", "gamedue", "sbmlb", "scl", "gamestabs", "gmsel", "dlgclub", "plscout", "plhq", "chal", "gstars", "livebar", "newclub", "explook"]],
     ["games", "📰 Box scores & spoilers", "Box scores, countdowns and spoiler control.", ["box", "boxpop", "gtidy", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze"]],
     ["trainer", "🏋️ Trainer", "The trainer page and the Trainer’s Assistant Kit.", ["tplan", "tboard", "trails", "tnames", "tcodes", "sky", "nochase", "bumprest", "keeprest", "bgtrain", "tpalert", "phdt", "phst", "awake", "dkslim", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "stpp", "stchalk", "coach", "trnlook", "trnzoom", "fitscreen", "nofs"]],
-    ["player", "📺 Game player", "The game you're watching: SmallCast, clips, sizes and speeds.", ["cast", "castwings", "mcast", "clip", "wspeed", "easyw", "ballcam", "ezchips", "wlive", "wspot", "spdhide", "rvinn", "bigp", "smooth", "sprfx", "uniclash", "sclpark", "bobble", "kcards", "kboth", "flight", "hrboard", "pitchln", "mview"]],
+    ["player", "📺 Game player", "The game you're watching: SmallCast, clips, sizes and speeds.", ["cast", "castwings", "mcast", "clip", "wspeed", "easyw", "ballcam", "vdance", "ezchips", "wlive", "wspot", "spdhide", "rvinn", "bigp", "smooth", "sprfx", "uniclash", "sclpark", "bobble", "kcards", "kboth", "flight", "hrboard", "pitchln", "mview"]],
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill and tournaments: the kit's own pages and cards.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live"]],
     ["look", "🕰️ 2005 extras", "Small extras for the 2005 look. The look itself, 2005 or Modern, is under 🎨 Look.", ["daynite", "vinwings"]],
     ["badges", "🖼️ Logos & badges", "Logos, flags and badges next to club names.", ["logos", "logoshare", "logotrim", "kitlogos", "noflags", "nokits", "srank", "honor", "peaks", "school"]],
@@ -4270,6 +4304,10 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.451.0", d: "Dec 28", k: "big", items: ["🎥 <b>Follow the ball is on, for the big moments.</b> You see the whole park, and on a deep ball, a ball in play with a man on second or third, or a tight spot late, the camera leans in and stays with the ball. Easy innings stay wide, fouls get a short look and the outfield shows from further back. Don't want it? Press <b>🎥 Follow the ball</b> under the game and it stays off. If you had already turned it off, it still is."] },
+    { v: "1.450.0", d: "Dec 28", k: "big", sw: ["wwagon"], items: ["👋 <b>Say hey to a new owner.</b> The Welcome Wagon is on Home Plate and My SmallBall now, and new owners take turns in it. Press <b>Say hey</b> and SmallBall's own note card opens, addressed to them with a hello already started. Make it sound like you, then press Send.", "It takes one note card. A box of 10 is in SmallBall's shop, and every Ticket Pack has one. Once your note is sent, <a href=\"https://smallball.club/welcome/\" target=\"_blank\">the Welcome Wagon</a> thanks you by name."] },
+    { v: "1.449.0", d: "Dec 28", k: "small", items: ["💤 <b>Quiet ProLeague clubs wear a zzz.</b> A light zzz on a ProLeague table means the club hasn't started a ProLeague game this season. A dark zzz means no BigLeague game either.", "📋 <b>The master list.</b> Press any zzz for every quiet club, league by league, with our guess at who is really gone: <a href='https://smallball.club/owners/inactive/' target='_blank' rel='noopener'>smallball.club/owners/inactive</a>."] },
+    { v: "1.448.0", d: "Dec 28", k: "big", sw: ["vdance"], items: ["🕺 <b>Win the game, dance in the dugout.</b> When a game you watch ends, the picture cuts to the winners' dugout, where your men or theirs celebrate and dance. Then it cuts to the losers, who take it hard. They are SmallBall's own men in the uniforms they wore.", "It lasts about ten seconds. Press it to skip. Not for you? ⚙️ All settings → 📺 Game player → <b>Victory dance</b>, and 😤 Grumpy Mode turns it off too."] },
     { v: "1.447.1", d: "Dec 28", k: "fix", items: ["🏠 <b>Team page buttons line up</b> on phones and iPads."] },
     { v: "1.447.0", d: "Dec 28", k: "small", sw: ["team05"], mob: ["🏠 <b>One layout everywhere, on this device too.</b> Your team page, Help, Shop and Home Plate News match Home Plate, Leagues and Games now, in the 🕰️ 2005 look and in ✨ Modern. The Squad tab is one tap away.", "🧰 <b>Every kit button is on your team page.</b> ✓ keeps a part, − takes it off.", "↩ <b>Rather have a page the way it was?</b> Press <b>↩ Today's layout</b> at the top of that page. <b>↩ New layout</b> brings it back."], items: ["📱 <b>The new page layout is on phones and iPads now:</b> team pages, Help, Shop and Home Plate News, in the 2005 look and in Modern."] },
     { v: "1.446.0", d: "Dec 28", k: "small", mob: [], items: ["📺 <b>Multiview is put away.</b> Hardly anyone used it, so it is gone from the 🧰 Club Kit menu, the game page and SmallCast. Want it back? ⚙️ All settings → 📺 Game player → <b>Multiview</b>."] },
@@ -5400,8 +5438,8 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // Every kit pop-up also carries a small 🔕 "Don't show me this one again" link (popDeco), and ⚙ → 📣 Pop-ups → Pick which
   // lists every kind with a tick. All in localStorage sbx-pops {mode, mute[], seen{kind: when}}. Things a player asked for
   // (TP alerts, box score chimes, the LIVE chip, anything opened from ⚙) are never touched.
-  const POP_KINDS = [["film", "🎬 A new Long Story Small film (once per film, even in Grumpy Mode)"], ["simcup", "🏆 The Weekend Sim Cup is here (once, until sign-ups close January 1)"], ["bonly", "⚾ Baseball only is on (once, on a game page)"], ["ezask", "🏷️ Like the play chips? (once, under the field after an 😌 Easy game)"], ["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight reminders (the video once, then a small line)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["want", "📣 Would you watch this on Twitch? (when a ProLeague or Hill game starts)"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["pgt", "🗳 New Leagues and Games pages: try and vote"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["dtskin", "🎨 The Deluxe Trainer has a new field (once)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["cardfree", "🎁 A free card is ready, or you have packs left to rip"], ["cardask", "🙋 Another owner pulled your player's card"], ["dtsale", "🎄 Season of Giving and the $10 Deluxe Trainer sale (once, ends Dec 24)"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"], ["ssq", "🦸 Super Suggester questions (only if you turned it on)"], ["mykit", "🧰 My Club Kit invite (once)"], ["lucard", "🧢 Men moved out of your lineups (once a day at most)"], ["room", "💾 This browser is out of room for the kit (once every two weeks at most)"]];
-  const POP_EL = [["sbx-tnpromo", "tnp"], ["sbx-chnudge", "chn"], ["sbx-wantpop", "want"], ["sbx-sbsn-pop", "sbsn"], ["sbx-cfb-pop", "cfb"], ["sbx-clancard", "clan"], ["sbx-lnudge", "logo"], ["sbx-clip-nudge", "clip"], ["sbx-chban", "chban"], ["sbx-dtwalk", "dtwalk"], ["sbx-boxtoast", "boxpop"]];
+  const POP_KINDS = [["bcam", "🎥 Follow the ball is new, and where its button is (once, on a game page)"], ["vdance", "🕺 Victory dance after a game you watch"], ["film", "🎬 A new Long Story Small film (once per film, even in Grumpy Mode)"], ["simcup", "🏆 The Weekend Sim Cup is here (once, until sign-ups close January 1)"], ["bonly", "⚾ Baseball only is on (once, on a game page)"], ["ezask", "🏷️ Like the play chips? (once, under the field after an 😌 Easy game)"], ["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight reminders (the video once, then a small line)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["want", "📣 Would you watch this on Twitch? (when a ProLeague or Hill game starts)"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["pgt", "🗳 New Leagues and Games pages: try and vote"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["dtskin", "🎨 The Deluxe Trainer has a new field (once)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["cardfree", "🎁 A free card is ready, or you have packs left to rip"], ["cardask", "🙋 Another owner pulled your player's card"], ["dtsale", "🎄 Season of Giving and the $10 Deluxe Trainer sale (once, ends Dec 24)"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"], ["ssq", "🦸 Super Suggester questions (only if you turned it on)"], ["mykit", "🧰 My Club Kit invite (once)"], ["lucard", "🧢 Men moved out of your lineups (once a day at most)"], ["room", "💾 This browser is out of room for the kit (once every two weeks at most)"]];
+  const POP_EL = [["sbx-vdance", "vdance"], ["sbx-tnpromo", "tnp"], ["sbx-chnudge", "chn"], ["sbx-wantpop", "want"], ["sbx-sbsn-pop", "sbsn"], ["sbx-cfb-pop", "cfb"], ["sbx-clancard", "clan"], ["sbx-lnudge", "logo"], ["sbx-clip-nudge", "clip"], ["sbx-chban", "chban"], ["sbx-dtwalk", "dtwalk"], ["sbx-boxtoast", "boxpop"]];
   const POPS_KEY = "sbx-pops", PAGE_T0 = Date.now();
   function popsGet() { let o = {}; try { o = JSON.parse(localStorage.getItem(POPS_KEY) || "{}") || {}; } catch (_) {} if (!Array.isArray(o.mute)) o.mute = []; if (!o.seen || typeof o.seen !== "object") o.seen = {}; return o; }
   function popsPut(o) { try { localStorage.setItem(POPS_KEY, JSON.stringify(o)); } catch (_) {} }
@@ -5411,7 +5449,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // week or more away: one nudge a day for two days. localStorage sbx-ease {from: "new" | "back" | "", n: days opened, day,
   // k: the nudge that had today's turn, last}. New nudges follow it by themselves through popOk / popMark. EASE_FREE = kinds
   // about something the player just opened or finished; they are never held.
-  const EASE_KEY = "sbx-ease", EASE_WEEK = 7, EASE_DAY = { mykit: 2, new: 2, bonly: 2, logo: 3 }, EASE_REST = 4, EASE_FREE = ["boxpop", "dtwalk", "ssq"];
+  const EASE_KEY = "sbx-ease", EASE_WEEK = 7, EASE_DAY = { mykit: 2, new: 2, bonly: 2, bcam: 2, logo: 3 }, EASE_REST = 4, EASE_FREE = ["vdance", "boxpop", "dtwalk", "ssq"];
   const easeGet = () => { try { const o = JSON.parse(localStorage.getItem(EASE_KEY) || "null"); return o && typeof o === "object" ? o : null; } catch (_) { return null; } };
   const easePut = (o) => { try { localStorage.setItem(EASE_KEY, JSON.stringify(o)); } catch (_) {} };
   function easeDay() {   // today's record; the first call of a new day counts it
@@ -5443,6 +5481,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     return !(P.mode === "once" && P.seen[k] && P.seen[k] < PAGE_T0);
   }
   function popMark(k) { const P = popsGet(); if (!P.seen[k]) { P.seen[k] = Date.now(); popsPut(P); } POP.last = k; POP.at = Date.now(); const E = easeDay(); if (E.from && !E.k && !EASE_FREE.includes(k)) { E.k = k; easePut(E); } }
+  document.addEventListener("sbx-vdance", () => { try { popMark("vdance"); popDeco(); } catch (_) {} });   // 🕺 dugout.js: the scene just went up
   function popMute(k, v) { const P = popsGet(); P.mute = P.mute.filter((x) => x !== k); if (v) P.mute.push(k); popsPut(P); }
   // 🤫 Quiet for people who already use it (Slip, Dec 22: "try to hide nudges for folks who already use the stuff and then keep
   // like sb tonight quick and light reminders"). localStorage "sbx-used" {kind: when last used}: usedMark(kind) where a player
@@ -21660,7 +21699,7 @@ a.sbx-school::before,a.sbx-school[data-rival]::after{margin:0;padding:3px 10px;f
         const id = String(r.team_id), me = mineIds.has(id), f = plhqForm(id, set), d = r.runs_for != null && r.runs_against != null ? r.runs_for - r.runs_against : null, g = (r.wins || 0) + (r.losses || 0);
         const fx = me ? "" : fxWith(id).map(plhqFxChip).join(""), sc = !me && myHere.length ? '<button type="button" class="pq-sc" data-pqsc="' + esc(myHere[0] + "|" + id) + '">🔎</button>' : "";
         return '<tr class="' + [me ? "me" : "", r.outlook === "up" ? "up" : r.outlook === "down" ? "dn" : ""].join(" ") + '"><td class="rk">' + esc(String(r.rank ?? "")) + (r.outlook === "up" ? ' <i title="Going up">▲</i>' : r.outlook === "down" ? ' <i title="Dropping">▼</i>' : "") + "</td>" +
-          '<td class="cl"><span class="pq-tc">' + logoOf(id, r.name) + '<span><a href="#/team/' + esc(id) + '"><b>' + esc(honClub(r.name || "Club " + id)) + "</b></a>" + (r.star10 != null ? " " + sbOf(id, r.star10) : "") + (me ? ' <em class="pq-you">YOU</em>' : "") + "<small>" + esc(r.owner_nick || "") + "</small></span></span></td>" +
+          '<td class="cl"><span class="pq-tc">' + logoOf(id, r.name) + '<span><a href="#/team/' + esc(id) + '"><b>' + esc(honClub(r.name || "Club " + id)) + "</b></a>" + (r.star10 != null ? " " + sbOf(id, r.star10) : "") + (me ? ' <em class="pq-you">YOU</em>' : "") + pgzMark(lg.id, id) + "<small>" + esc(r.owner_nick || "") + "</small></span></span></td>" +
           "<td><b>" + (r.wins ?? 0) + "–" + (r.losses ?? 0) + "</b></td><td>" + (g ? (r.wins / g).toFixed(3).replace(/^0/, "") : "–") + "</td><td>" + gb(r) + "</td><td>" + (r.runs_for ?? "–") + "–" + (r.runs_against ?? "–") + '</td><td class="' + (d > 0 ? "pos" : d < 0 ? "neg" : "") + '">' + (d == null ? "–" : (d > 0 ? "+" : "") + d) + "</td>" +
           (pgsLg(lg.id) ? "<td>" + pgsCell(lg.id, id, 1) + "</td>" : "") + '<td class="fm">' + (f && !f.fail && f.n ? plhqDots(f) : f ? "–" : "…") + "</td>" + '<td class="vs">' + (me ? "" : fx || "–") + sc + "</td></tr>";
       }).join("");
@@ -26742,12 +26781,12 @@ html.sbx-t #sbx-my table.my-due thead{display:none}html.sbx-t #sbx-my table.my-d
       let due = 0; try { const set = new Set(mysClubs()); due = dueList().filter((d) => set.has(String(d.me))).length; } catch (_) {}
       if (myfFold()) { const L = myfNews()[0]; h = '<div class="myf-sh"><span>☀ ' + esc(L ? L.h : "The SmallBall Morning Round-Up") + '</span><button type="button" class="myf-v" data-myf="unfold">▾ Open the front page</button></div>'; }
       else if (MYF.open) h = '<div class="myf-full"><div class="myf-a"><button type="button" class="myf-go" data-myf="close">✕ Fold the paper up</button><a class="myf-l" href="' + MYF_RU + '" target="_blank" rel="noopener">Past editions ›</a></div>' + (MYF.html ? '<iframe title="Your Morning Round-Up" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>' : '<p class="myf-d">' + esc(MYF.wait ? "Fetching your paper from the front step…" : MYF.err) + "</p>") + "</div>";
-      else h = '<div class="myf-g">' + myfPaper(due) + '<div class="myf-s">' + myfChat() + myfForum() + "</div></div>" + myfTiles() + '<div class="myf-u"><button type="button" class="myf-v" data-myf="fold">▴ Fold the front page</button></div>';
+      else h = '<div class="myf-g">' + myfPaper(due) + '<div class="myf-s">' + myfChat() + myfForum() + "</div></div>" + wwkSlot() + myfTiles() + '<div class="myf-u"><button type="button" class="myf-v" data-myf="fold">▴ Fold the front page</button></div>';
       h = '<div id="sbx-myfp">' + h + "</div>";
     }
     if (el.dataset.h === h && (h === "" || el.firstChild)) return;
     const g = el.querySelector(".myf-g"), z = el.querySelector(".myf-z"), gx = g ? g.scrollLeft : 0, zx = z ? z.scrollLeft : 0;   // phones: stay on the card you swiped to
-    el.dataset.h = h; el.innerHTML = h;
+    el.dataset.h = h; el.innerHTML = h; wwkPut();
     if (gx) { const g2 = el.querySelector(".myf-g"); if (g2) g2.scrollLeft = gx; } if (zx) { const z2 = el.querySelector(".myf-z"); if (z2) z2.scrollLeft = zx; }
     const f = el.querySelector("iframe");
     if (f) {   // the owner's own paper, built by Tournament Central (ruMail_). No scripts run in it; its links open in a new tab.
@@ -26782,6 +26821,7 @@ html.sbx-t #sbx-my table.my-due thead{display:none}html.sbx-t #sbx-my table.my-d
   //   id · d: date · on: its switch in FEATURES ("fold" = the front page's own fold) or go: the settings part with its choices
   //   n: name (left out = the switch's own name) · x: one or two plain sentences · pc: 1 = computers and iPads only
   const KT_LOG = [
+    { id: "wwagon", d: "Dec 28", on: "wwagon", x: "New owners take turns on Home Plate and My SmallBall. Press Say hey and a note card opens, addressed and started for you. You press Send." },
     { id: "look", d: "Dec 28", n: "🎨 One Look", x: "2005 or Modern, for the whole site at once: press Look in the 🧰 Club Kit menu. Your site colors are inside Modern, and the kit's own pages are light by day now." },
     { id: "hmpage", d: "Dec 27", on: "hmpage", x: "Every visit starts on Home Plate, SmallBall's 2005 home page, with a big My SmallBall button on top. Rather start on My SmallBall? The switch is at the bottom of that page." },
     { id: "sbmlb", d: "Dec 27", on: "sbmlb", x: "The MLB Lockout League has its own page: standings, today's series, the schedule and every team. It's in the Leagues menu." },
@@ -26799,7 +26839,8 @@ html.sbx-t #sbx-my table.my-due thead{display:none}html.sbx-t #sbx-my table.my-d
     { id: "builder", d: "Dec 24", on: "builder", x: "It opens on your own preset now, and one press uses it for all your teams." },
     { id: "gbar", d: "Dec 24", go: "options", n: "⚾ Slimmer game alerts", x: "SmallBall's big banners are one slim line. Pick slim, just the pill, or off." },
     { id: "cardmsg", d: "Dec 24", on: "cardmsg", x: "A small line when a free card is ready or you have packs left. Off = the kit never mentions cards." },
-    { id: "ballcam", d: "Dec 28", on: "ballcam", x: "Press 🎥 Follow the ball under a game: the picture leans in for the pitch and follows the ball." },
+    { id: "vdance", d: "Dec 28", on: "vdance", x: "When a game you watch ends, the winners dance in the dugout. Then you see how the losers took it." },
+    { id: "ballcam", d: "Dec 28", on: "ballcam", x: "On big plays the camera leans in and stays with the ball. The 🎥 button under a game turns it off or on." },
     { id: "easyw", d: "Dec 23", on: "easyw", x: "The waiting between pitches flies by, and the plays run at normal speed." },
     { id: "ezchips", d: "Dec 23", on: "ezchips", x: "A label floats up over the man after a play: Strikeout, Double, Picked off." },
     { id: "radio", d: "Dec 23", on: "radio", pc: 1, x: "Mack and Dewey can stay in one tab now, and they read hot takes from fans." },
@@ -28310,6 +28351,134 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   });
   window.addEventListener("hashchange", () => setTimeout(pmTeamBtn, 600));
   setInterval(pmTeamBtn, 2000);
+  // 📝 The note card helper: the trainer opened with #sbxnote=<club>&t=<words> (👋 Say hey below, and smallball.club/welcome/) opens SmallBall's
+  // own "Write a note" window from the Box of Notes in the tray, picks the club and fills the words in. It never presses Send and never sends
+  // anything itself: one note at a time, and Send is always the player's. The starter words match words() in docs/welcome/welcome.js: change both.
+  const NTK = { busy: false }, ntkBox = (id) => (((TX.inv[id] || {}).t) || []).filter((t) => t.kind === "notebox" && Number(t.arg) > 0).sort((a, b) => a.arg - b.arg)[0];
+  // a club of yours with note cards: the one you're on, then any whose tickets were seen with a box, then the rest (each read again to be sure)
+  async function ntkFind(first) {
+    const ids = [...new Set([...(/^[1-9]\d*$/.test(first) ? [first] : []), ...shownIds()])], seen = (id) => (id === first ? 0 : ntkBox(id) ? 1 : 2); let err = 0;
+    ids.sort((a, b) => seen(a) - seen(b));
+    for (const id of ids) { await txLoadOne(id); if (TX.inv[id].err) { err++; continue; } if (ntkBox(id)) return { id }; await sleep(120); }
+    return { err };
+  }
+  // a line above the trainer (never over the field), for when the note can't be opened
+  function ntkSay(t) {
+    let d = document.getElementById("sbx-notesay"); const mn = document.querySelector(".main");
+    if (!d) { d = document.createElement("div"); d.id = "sbx-notesay"; d.setAttribute("role", "status"); d.style.cssText = "margin:8px auto;padding:9px 14px;max-width:760px;border:1px solid #f2b705;border-radius:10px;font:700 14px/1.4 system-ui,sans-serif;text-align:center"; if (mn) mn.before(d); else document.body.prepend(d); }
+    d.textContent = t;
+  }
+  // somebody on the Welcome Wagon list, and first words for them; anybody else starts blank
+  const ntkNew = (club) => fetch("https://smallball.club/welcome/new.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((d) => { const o = d && (d.owners || []).find((x) => String(x.c) === club); return o ? Object.assign({ goal: d.goal || 5 }, o) : null; }).catch(() => null);
+  function ntkHello(o, from) {
+    const me = myOwner();
+    return ("Hi " + o.n + ", " + (o.old ? "welcome back to SmallBall! " : "welcome to SmallBall! ") + (me ? "I'm " + me + ". " : "") + (!o.g ? "I saw you started " + o.cn + ". An easy way in: train your men a little, then play anybody. The other owner doesn't need to be online. " : o.g < o.goal ? "I saw " + o.cn + " got " + (o.g === 1 ? "its first game" : "its first games") + " in. Keep training and keep playing, the men get better fast. " : "I saw " + o.cn + " has " + o.g + " games in already. ") +
+      "My club is https://play.smallball.com/#/team/" + from + " if you want a game. smallball.club has guides and tournaments, and we're on Discord: discord.gg/TyuPzcR5mR - Stuck on anything? Write me back and I'll help.").slice(0, 500);
+  }
+  async function ntkOpen() {
+    const m = isTrainer() && (on("tixinv") || on("wwagon")) && window.top === window && /^#sbxnote=(\d+)(?:&t=([\s\S]*))?$/.exec(location.hash); if (!m || NTK.busy) return;
+    NTK.busy = true; const to = m[1]; let words = ""; try { words = decodeURIComponent(m[2] || "").slice(0, 500); } catch (_) {}
+    const clear = () => { try { history.replaceState(history.state, "", location.pathname + location.search); } catch (_) {} };   // a refresh doesn't open it again
+    const until = async (f, ms) => { for (const t0 = Date.now(); Date.now() - t0 < ms; await sleep(120)) { const v = f(); if (v) return v; } return null; };
+    try {
+      const sel = await until(() => { const s = document.getElementById("pr-team"); return s && /^\d+$/.test(s.value) && +s.value ? s : null; }, 20000);
+      if (!sel) return;   // not signed in: SmallBall says so itself
+      const cur = sel.value; if (ownIds().has(to)) { clear(); ntkSay("📝 That's one of your own clubs, so there's nobody to write to."); return; }
+      const r = await ntkFind(cur);
+      if (!r.id) { clear(); ntkSay(r.err ? "📝 Couldn't read your tickets just now. Refresh and try again." : "📝 None of your clubs has note cards left. A box of 10 is $2 in SmallBall's shop, and every Ticket Pack has one."); return; }
+      if (r.id !== cur || (!/[?&]sbxst=1/.test(location.search) && /[?&]team=/.test(location.search))) { location.replace("/training?team=" + r.id + "&sbxst=1" + location.hash); return; }
+      const box = ntkBox(cur), card = await until(() => document.querySelector('#inv-tray [data-ticket="' + box.ticket_id + '"]'), 12000);
+      const stuck = "📝 Couldn't open the note by itself. Tap your Box of Notes in the ticket tray and type " + to + " in the To box.";
+      clear(); if (!card) { ntkSay(stuck); return; }
+      card.click();
+      const q = await until(() => document.querySelector("#nt-wrap.on #nt-to"), 6000); if (!q) { ntkSay(stuck); return; }
+      const D = q.closest(".nt-dlg"), body = D.querySelector("#nt-body"), tip = document.createElement("div"); tip.id = "sbx-notetip"; tip.style.cssText = "margin:8px 4px 0;font:600 13px/1.4 system-ui,sans-serif;color:inherit";
+      const say = (t) => { tip.textContent = t; }; D.querySelector("#nt-msg")?.before(tip); say("🧰 Finding that club…");
+      const typed = (el, v) => { el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); };
+      const nw = await ntkNew(to); if (!words && nw) words = ntkHello(nw, cur); if (words && body && !body.value) typed(body, words);
+      // the club itself, by its number: SmallBall's own list, matched to the right line (never the first one on a guess)
+      const L = (((await txCall("/notes/suggest?q=" + to).catch(() => null)) || {}).items) || [], at = L.findIndex((x) => String(x.team) === to && !x.owner), i = at < 0 ? L.findIndex((x) => String(x.team) === to) : at;
+      if (q.value === "") typed(q, to);
+      const hit = i < 0 ? null : await until(() => { const b = D.querySelector('#nt-sug button[data-i="' + i + '"]'); return b && b.textContent.startsWith(L[i].label) ? b : null; }, 4000);
+      if (!hit || q.value !== to) { say("🧰 Pick who it goes to in the To box, read it over, then press Send yourself."); return; }
+      hit.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0 })); body?.focus();
+      const sent = await txCall("/owners/me/notes/sent").catch(() => null), them = (x) => (x.to_owner && L[i].owner && String(x.to_owner) === String(L[i].owner)) || String(x.to_team) === to, was = Array.isArray(sent) && sent.find(them), ww = nw && on("wwagon");
+      say((was ? "✋ You already wrote to them" + (was.sent_at ? " on " + new Date(was.sent_at).toLocaleDateString([], { month: "long", day: "numeric" }) : "") + ". " : "🧰 ") + (words ? "Make it sound like you, then press Send yourself." : "Write your note, then press Send yourself.") + (ww ? " Once it's sent, the Welcome Wagon thanks you by name." : "")); if (ww) wwkSent(nw, them);
+    } finally { NTK.busy = false; }
+  }
+  // SmallBall's note window (writing or reading) opens under the kit's trainer boards, which hid its top: it goes above them while it's open
+  if (isTrainer()) { const st = document.createElement("style"); st.id = "sbx-notecss"; st.textContent = "#nt-wrap.on { z-index: 2147483640 !important; }"; document.head.appendChild(st); }
+  setTimeout(ntkOpen, 600);
+  // 👋 Welcome Wagon box (Benton, Dec 28: "Welcome wagon in the kit. Home page. Rotating list of new owners and a say hey with a note card";
+  // "My SmallBall too"): one new owner at a time on Home Plate and My SmallBall, from the same list as smallball.club/welcome/ (new and playing
+  // first; anybody already greeted stays out). 👋 Say hey opens SmallBall's note card through ntkOpen; Send is always the player's own press.
+  const WWK = { d: null, w: {}, L: [], at: 0, busy: false, i: 0, next: 0, finding: false, say: "" }, WWK_API = "https://smallball-bot.bamafan425.workers.dev/welcome", WWK_KEY = "sbx-wwk";
+  const wwkMet = () => { try { return JSON.parse(localStorage.getItem(WWK_KEY) || "{}") || {}; } catch (_) { return {}; } };   // who you wrote to from this browser
+  const wwkSlot = () => (on("wwagon") && ownIds().size ? '<div id="sbx-wwk"></div>' : "");
+  async function wwkLoad() {
+    if (WWK.busy || Date.now() - WWK.at < 600000) return; WWK.busy = true;
+    try {
+      const [d, j] = await Promise.all([liveGet("docs/welcome/new.json"), fetch(WWK_API, { credentials: "omit" }).then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
+      WWK.at = d ? Date.now() : Date.now() - 540000; if (j && j.w) WWK.w = j.w; if (!d) return;
+      const first = !WWK.d, was = WWK.L[WWK.i], mine = ownIds(), met = wwkMet(); WWK.d = d;
+      const O = (d.owners || []).filter((o) => o && o.c && !o.old && !mine.has(String(o.c)) && !met[o.k] && !(WWK.w[o.k] || []).some((x) => x.da || Date.now() - x.at < 2 * 864e5)), F = O.filter((o) => o.f);
+      WWK.L = F.concat(O.filter((o) => !o.f && o.g)).slice(0, 12);
+      const at = was ? WWK.L.findIndex((o) => o.k === was.k) : -1; WWK.i = at >= 0 ? at : first && F.length ? Math.floor(Math.random() * F.length) : 0;   // everybody starts on somebody else, so one owner doesn't get every hello
+    } finally { WWK.busy = false; wwkPut(); }
+  }
+  function wwkHtml() {
+    const o = WWK.L[WWK.i]; if (!o) return "";
+    const a = o.a, joined = new Date(o.d + "T12:00:00").toLocaleDateString([], { month: "long", day: "numeric" }), n = WWK.L.length, step = (d, t, l) => '<button type="button" class="wwk-n" data-wwk="' + d + '" aria-label="' + l + '">' + t + "</button>";
+    return '<div class="wwk-h"><b>👋 Welcome Wagon</b><a href="https://smallball.club/welcome/" target="_blank" rel="noopener">All new owners ›</a></div><div class="wwk-b">' +
+      (a && /^[\w-]+$/.test(a[0]) ? '<img src="/sprite/' + a[0] + ".png?hat=" + (+a[1] || 0) + "&amp;uni=" + (+a[2] || 0) + "&amp;skin=" + (+a[3] || 0) + '&amp;z=2" width="64" height="64" alt="">' : "") +
+      '<div class="wwk-t"><b>' + esc(o.n) + '</b><a href="#/team/' + (+o.c) + '">' + esc(o.cn) + "</a><span>Joined " + esc(joined) + ". " + (o.g ? o.g + (o.g === 1 ? " game" : " games") + " so far." : "No games yet.") + '</span></div><div class="wwk-a"><button type="button" class="wwk-go" data-wwk="hey"' + (WWK.finding ? " disabled" : "") + ">👋 Say hey</button>" +
+      (n > 1 ? "<div>" + step("-1", "‹", "The one before") + "<span>" + (WWK.i + 1) + " of " + n + "</span>" + step("1", "›", "Next new owner") + "</div>" : "") + "</div></div>" + (WWK.say ? '<p role="status">' + WWK.say + "</p>" : "");
+  }
+  function wwkPut() {
+    const el = document.getElementById("sbx-wwk"); if (!el) return;
+    if (!document.getElementById("sbx-wwk-css")) { const st = document.createElement("style"); st.id = "sbx-wwk-css"; st.textContent = WWK_CSS; document.head.appendChild(st); }
+    const h = on("wwagon") ? wwkHtml() : ""; if (el._h === h) return; const f = el.contains(document.activeElement) && document.activeElement.dataset.wwk; el._h = h; el.innerHTML = h; if (f) el.querySelector('[data-wwk="' + f + '"]')?.focus({ preventScroll: true });
+  }
+  function wwkStep(d) { const n = WWK.L.length; if (!n) return; WWK.i = (WWK.i + d + n) % n; WWK.say = ""; wwkPut(); }
+  setInterval(() => {   // a new face every 8 seconds; it waits while you point at it, read a message in it, or ask your device for less motion
+    const el = document.getElementById("sbx-wwk"); if (!el || document.hidden || !on("wwagon")) return; wwkPut(); wwkLoad();
+    if (Date.now() < WWK.next) return; const first = !WWK.next; WWK.next = Date.now() + 8000;
+    if (first || WWK.finding || WWK.say || WWK.L.length < 2 || el.matches(":hover") || el.contains(document.activeElement) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    wwkStep(1);
+  }, 1000);
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest && e.target.closest("#sbx-wwk [data-wwk]"); if (!b) return; const o = WWK.L[WWK.i], k = b.dataset.wwk;
+    if (k !== "hey") { WWK.next = Date.now() + 30000; wwkStep(+k); return; }
+    if (!o || WWK.finding || NTK.busy) return;
+    NTK.busy = WWK.finding = true; WWK.say = "Finding your note cards…"; wwkPut();
+    const r = await ntkFind(String((document.getElementById("who-team") || {}).value || "")).catch(() => ({ err: 1 })); NTK.busy = WWK.finding = false;
+    if (!document.getElementById("sbx-wwk")) { WWK.say = ""; return; }   // you went to another page meanwhile
+    if (r.id) { WWK.say = ""; wwkPut(); location.href = "/training?team=" + r.id + "&sbxst=1#sbxnote=" + o.c; return; }
+    WWK.say = r.err ? "Couldn't read your tickets just now. Try again in a minute." : 'You have no note cards left. <a href="#/shop">Get a box of 10</a>, or <a href="#/team/' + (+o.c) + '">play them a friendly game</a>.'; wwkPut();
+  });
+  // after a note to somebody on the list really went out (SmallBall's own sent list says so): they leave your box, and the Welcome Wagon thanks you by name
+  async function wwkSent(o, mine) {
+    const t0 = Date.now(); while (document.querySelector("#nt-wrap.on")) { if (Date.now() - t0 > 3600000) return; await sleep(700); }
+    const sent = await txCall("/owners/me/notes/sent").catch(() => null); if (!Array.isArray(sent) || !sent.some((x) => mine(x) && Date.parse(x.sent_at) > t0 - 120000)) return;
+    const met = wwkMet(); met[o.k] = Date.now(); try { localStorage.setItem(WWK_KEY, JSON.stringify(met)); } catch (_) {}
+    let tok = ""; try { tok = localStorage.getItem(WWK_KEY + "-tok") || ""; if (!tok) { tok = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, "0")).join(""); localStorage.setItem(WWK_KEY + "-tok", tok); } } catch (_) { return; }
+    const me = await txCall("/account/me").catch(() => null), k = me && me.account && me.account.account_id; if (!k) return;
+    const say = (d) => fetch(WWK_API, { method: "POST", credentials: "omit", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: d, id: String(o.k), k: String(k), tok }) }).then((r) => r.ok).catch(() => false);
+    if (await say("take")) await say("done");
+  }
+  const WWK_CSS = `
+#sbx-wwk{box-sizing:border-box;margin:12px 0 0;text-align:left}#sbx-wwk:empty{display:none}
+#sbx-wwk#sbx-wwk :is(div,b,span,p,a,button){box-sizing:border-box;font-family:var(--f-body,system-ui,sans-serif);letter-spacing:0;text-transform:none;text-shadow:none}
+#sbx-wwk#sbx-wwk .wwk-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;padding:8px 14px;border-radius:14px 14px 0 0;background:#a3101b;color:#fff;font-size:14px}
+#sbx-wwk#sbx-wwk .wwk-h b{font-size:18px;font-weight:800;line-height:1.2;color:#fff}#sbx-wwk#sbx-wwk .wwk-h a{color:#fff;font-weight:700;text-decoration:underline}
+#sbx-wwk#sbx-wwk .wwk-b{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;min-height:88px;padding:10px 14px;border:1px solid #bba98c;border-top:0;border-radius:0 0 14px 14px;background:#f6f1e1;color:#1c1917}
+#sbx-wwk#sbx-wwk .wwk-b img{flex:none;width:64px;height:64px;object-fit:contain;image-rendering:pixelated;border-radius:8px;background:#fff;mix-blend-mode:normal}
+#sbx-wwk#sbx-wwk .wwk-t{flex:1 1 170px;min-width:0;overflow-wrap:anywhere;line-height:1.35}#sbx-wwk#sbx-wwk .wwk-t b{display:block;font-size:20px;font-weight:800;color:#1c1917}#sbx-wwk#sbx-wwk .wwk-t a{display:block;font-size:15px;font-weight:700;color:#1d4ed8;text-decoration:underline}#sbx-wwk#sbx-wwk .wwk-t span{font-size:14px;color:#1c1917}
+#sbx-wwk#sbx-wwk .wwk-a{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}#sbx-wwk#sbx-wwk .wwk-a>div{display:flex;align-items:center;gap:6px;font-size:13px;color:#1c1917;white-space:nowrap}
+#sbx-wwk#sbx-wwk button{all:unset;box-sizing:border-box;cursor:pointer;border-radius:999px;text-align:center;color:#1c1917;font-family:var(--f-body,system-ui,sans-serif)}#sbx-wwk#sbx-wwk .wwk-go{min-height:44px;padding:12px 20px;background:#f2b705;font-size:16px;font-weight:800;line-height:1.2}#sbx-wwk#sbx-wwk .wwk-go[disabled]{opacity:.6;cursor:default}
+#sbx-wwk#sbx-wwk .wwk-n{width:44px;height:44px;border:1px solid #bba98c;background:#fff;font-size:22px;line-height:40px}#sbx-wwk#sbx-wwk :is(a,button):focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
+#sbx-wwk#sbx-wwk button:hover{filter:brightness(.95)}#sbx-wwk#sbx-wwk .wwk-b+p{margin:6px 0 0;padding:8px 14px;border-radius:8px;background:#f6f1e1;color:#1c1917;font-size:14px}#sbx-wwk#sbx-wwk p a{color:#1d4ed8;font-weight:700;text-decoration:underline}
+`;
   // 📖 Our story (Benton, Dec 26: "Team quote and context about the name or who they are as a club"; "Needs to be more discreet. Up near
   // their team name. Small our story button"; "Quote can be under name"): a club's quote under its name and a small button beside it that
   // opens the story. The owner writes it from the same button on their own club; a mod approves it (bot /story). The button's words are
@@ -28785,7 +28954,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       shown.map(({ r, i, s: S }) => {
         const k = zone(r, S), id = String(r.team_id), g = (+r.wins || 0) + (+r.losses || 0), row = k || (S.cls === "in" ? "up" : "none");
         const hd = k !== z ? '<tr class="zh z-' + k + '"><td colspan="' + (cols.length + 2) + '"><b>' + T[k][0] + "</b> " + (kind === "pro" ? plBadge(lg.league_id + (k === "up" ? -1 : k === "down" && !rows.some((x) => x.outlook === "out") ? 1 : k === "stay" ? 0 : 99)) : "") + "<span>" + esc(T[k][1]) + "</span></td></tr>" : ""; if (hd) { z = k; alt = 0; }
-        return hd + '<tr data-pzid="' + esc(id) + '" class="z-' + row + (mine.has(id) ? " me" : "") + (alt++ % 2 ? " alt" : "") + '"><td class="n rk">' + (kind === "q" ? r.rank || "–" : kind === "find" ? i + 1 : r.rank || i + 1) + '</td><td class="c"><div class="pz-c">' + logoOf(id, r.name || "") + '<div><a href="#/team/' + esc(id) + '">' + esc(r.name || "#" + id) + "</a><em>" + esc(r.owner_nick || "") + (kind === "star" && r.country_name ? " · " + esc(r.country_name) : "") + "</em>" + (tags ? lgpTagRow(tags.get(id)) : "") + (tag ? '<span class="po">' + LGP_COLS.tag[3](r, S) + "</span>" : "") + "</div></div></td>" +
+        return hd + '<tr data-pzid="' + esc(id) + '" class="z-' + row + (mine.has(id) ? " me" : "") + (alt++ % 2 ? " alt" : "") + '"><td class="n rk">' + (kind === "q" ? r.rank || "–" : kind === "find" ? i + 1 : r.rank || i + 1) + '</td><td class="c"><div class="pz-c">' + logoOf(id, r.name || "") + '<div><a href="#/team/' + esc(id) + '">' + esc(r.name || "#" + id) + "</a>" + (kind === "pro" && !past ? pgzMark(lg.league_id, id) : "") + "<em>" + esc(r.owner_nick || "") + (kind === "star" && r.country_name ? " · " + esc(r.country_name) : "") + "</em>" + (tags ? lgpTagRow(tags.get(id)) : "") + (tag ? '<span class="po">' + LGP_COLS.tag[3](r, S) + "</span>" : "") + "</div></div></td>" +
           cols.map((c) => '<td class="' + (c === "tag" ? "" : "n ") + LGP_COLS[c][1] + '">' + LGP_COLS[c][3](r, S, g, lg && lg.league_id) + "</td>").join("") + "</tr>";
       }).join("") + "</tbody></table>";
   }
@@ -29163,7 +29332,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     if (id === "prolist") { const r = y5Pro(), a = Array.isArray(r); return ["Pro Leagues", y5Box(a ? r[0] : "ProLeagues", "y5-pl", a ? r[1] : r)]; }
     if (id === "pro" && n >= 1 && n <= 9) { const d = y5Get("/season/standings?league=" + n), M = y5Get("/season"), F = M && (M.leagues || []).find((x) => +x.league_id === n), C = y5Codes(), W = y05Get("table").w, own = ownIds();
       if (!d || !d.rows) return [Y5LG[n] + " Pro League", y5Wait(d)];
-      return [Y5LG[n] + " Pro League", '<table class="y5-tb y5-pro"><thead><tr><th></th><th></th><th class="y5-letters">Letters</th><th class="y5-id">ID#</th><th class="y5-skill">★</th><th class="y5-team">Team</th><th>Wins</th><th>' + (Y5.m ? "Losses" : "Loses") + '</th><th>Played</th><th>%</th>' + (pgsLg(n) ? '<th title="' + PGS_TIP + '">Started</th>' : "") + "</tr></thead><tbody>" + d.rows.map((r) => { const up = r.outlook === "up", dn = r.outlook === "down" || r.outlook === "out", w = +r.wins || 0, l = +r.losses || 0; return '<tr class="' + (up ? "y5-up" : dn ? "y5-dn" : "") + (W.mine && own.has(String(r.team_id)) ? " y5-me" : "") + '"><td>' + r.rank + '</td><td title="' + (up ? "Going up" : dn ? "Dropping" : "Staying") + ', if the season ended now">' + (Y5.m ? (up ? "▲" : dn ? "▼" : "") : up ? "v" : dn ? "^" : r.rank) + '</td><td class="y5-letters">' + esc(r.code || (C && C.get(String(r.team_id))) || "-") + '</td><td class="y5-id">' + esc(r.team_id) + '</td><td class="y5-skill">' + (W.badge ? starBadge(r.stars || 0, r.star10) : y5Stars(r.star10, r.team_id, r.stars)) + '</td><td class="y5-team">' + y5A("#/team/" + esc(r.team_id), esc(r.name)) + (W.owners && r.owner_nick ? " <em>" + esc(r.owner_nick) + "</em>" : "") + "</td><td>" + w + "</td><td>" + l + "</td><td>" + (r.played != null ? r.played : w + l) + "</td><td>" + y5Pct(w, l) + "</td>" + (pgsLg(n) ? "<td>" + pgsCell(n, r.team_id, 1) + "</td>" : "") + "</tr>"; }).join("") + "</tbody></table>" + '<p class="y5-nt">' + (Y5.m ? 'If the season ended now: <span class="y5-kdn">red</span> clubs drop one league' + (n > 1 ? ', <span class="y5-kup">green</span> clubs go up.' : ".") : 'Note: Teams "in the red" at season end will drop down one ProLeague Level.' + (n > 1 ? ' Teams "in the blue" go up.' : "")) + "</p>", (F ? F.teams + " of " + F.team_limit + " places are taken. " : "") + pgsTx(n)]; }
+      return [Y5LG[n] + " Pro League", '<table class="y5-tb y5-pro"><thead><tr><th></th><th></th><th class="y5-letters">Letters</th><th class="y5-id">ID#</th><th class="y5-skill">★</th><th class="y5-team">Team</th><th>Wins</th><th>' + (Y5.m ? "Losses" : "Loses") + '</th><th>Played</th><th>%</th>' + (pgsLg(n) ? '<th title="' + PGS_TIP + '">Started</th>' : "") + "</tr></thead><tbody>" + d.rows.map((r) => { const up = r.outlook === "up", dn = r.outlook === "down" || r.outlook === "out", w = +r.wins || 0, l = +r.losses || 0; return '<tr class="' + (up ? "y5-up" : dn ? "y5-dn" : "") + (W.mine && own.has(String(r.team_id)) ? " y5-me" : "") + '"><td>' + r.rank + '</td><td title="' + (up ? "Going up" : dn ? "Dropping" : "Staying") + ', if the season ended now">' + (Y5.m ? (up ? "▲" : dn ? "▼" : "") : up ? "v" : dn ? "^" : r.rank) + '</td><td class="y5-letters">' + esc(r.code || (C && C.get(String(r.team_id))) || "-") + '</td><td class="y5-id">' + esc(r.team_id) + '</td><td class="y5-skill">' + (W.badge ? starBadge(r.stars || 0, r.star10) : y5Stars(r.star10, r.team_id, r.stars)) + '</td><td class="y5-team">' + y5A("#/team/" + esc(r.team_id), esc(r.name)) + pgzMark(n, r.team_id) + (W.owners && r.owner_nick ? " <em>" + esc(r.owner_nick) + "</em>" : "") + "</td><td>" + w + "</td><td>" + l + "</td><td>" + (r.played != null ? r.played : w + l) + "</td><td>" + y5Pct(w, l) + "</td>" + (pgsLg(n) ? "<td>" + pgsCell(n, r.team_id, 1) + "</td>" : "") + "</tr>"; }).join("") + "</tbody></table>" + pgzKey() + '<p class="y5-nt">' + (Y5.m ? 'If the season ended now: <span class="y5-kdn">red</span> clubs drop one league' + (n > 1 ? ', <span class="y5-kup">green</span> clubs go up.' : ".") : 'Note: Teams "in the red" at season end will drop down one ProLeague Level.' + (n > 1 ? ' Teams "in the blue" go up.' : "")) + "</p>", (F ? F.teams + " of " + F.team_limit + " places are taken. " : "") + pgsTx(n)]; }
     if (id === "star" && n >= 1 && n <= 10) { const d = y5Get("/season/stars?star=" + n); return ["League of " + n + " star teams", d && d.rows ? y5Table(d.rows.map((r) => Object.assign({ star10: n }, r)), {}) : y5Wait(d), "", '<span class="y5-big">' + y5Stars(n) + "</span>"]; }
     if (id === "park" && n) { const d = y5Get("/parks/" + n + "/card"), S = (y5Codes(), Object.assign({}, Y5.snap)); if (d && d.owners) for (const k of [10, 9, 8, 7, 6, 5]) for (const r of ((y5Get("/season/stars?star=" + k) || {}).rows || [])) S[r.team_id] = Object.assign({ star10: k }, r);
       return ["League of the " + esc((d && d.name) || "Stadium"), d && d.owners ? y5Table(d.owners.map((o) => Object.assign({ team_id: o.team_id, name: o.name || "Club " + o.team_id, home: o.home }, S[o.team_id] || {})).sort((a, b) => (+b.stars || 0) - (+a.stars || 0) || a.team_id - b.team_id), { note: (r) => (r.home ? ' <em title="Its home stadium">home</em>' : "") }) : y5Wait(d), "Clubs that own this stadium, best stars first. " + y5A("#/stadium/" + n, "The stadium's own page"), '<img src="/parks/' + n + '/art.jpg" alt="" class="y5-pk">']; }
@@ -29195,17 +29364,33 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   function pgsClub(n, id) { const D = pgsD(), L = D && D.lg[n], c = D && D.c[id]; return L && c != null ? { s: c, of: L[1], p: Math.min(100, Math.round((c / L[1]) * 100)) } : null; }
   const PGS_TIP = "Share of its own ProLeague games this club has started. The visiting club starts every ProLeague game";
   const pgsCell = (n, id, small) => { const x = pgsClub(n, id); return x ? '<span title="' + x.s + " of " + x.of + ' started">' + x.p + "%" + (small ? " <small>" + x.s + "/" + x.of + "</small>" : "") + "</span>" : "–"; };
-  const pgsTx = (n) => { const x = pgsLg(n); return x ? "▶ " + x.p + "% of games started" + (x.zero ? " · 💤 " + x.zero + " of " + x.n + " clubs haven't started one" : "") : ""; };
+  const pgsTx = (n) => { const x = pgsLg(n); return x ? "▶ " + x.p + "% of games started" + (x.zero ? " · 💤 " + x.zero + " of " + x.n + " clubs haven't started one" : "") + ((z) => (z ? " · " + z : ""))(pgzTx(n)) : ""; };
+  // 💤 Quiet clubs (Benton, Dec 28 2026): zzz = no ProLeague game started this season, a dark zzz = no BigLeague game either. The marks and the
+  // guess at who is really gone come from our robot (scripts/pl-inactive.mjs); each mark opens the master list.
+  const PGZ = { d: null, at: 0, busy: 0 }, PGZ_URL = "https://smallball.club/owners/inactive/";
+  function pgzD() {
+    if (!PGZ.busy && Date.now() - PGZ.at > 1200000) { PGZ.busy = 1; liveGet("docs/owners/inactive/marks.json").then((d) => { if (d && d.lg && d.c) PGZ.d = d; }).catch(() => {}).finally(() => { PGZ.busy = 0; PGZ.at = Date.now(); setTimeout(() => { mountY05(); if (LGP.on) mountLeagues(); plhqPaint(); }, 0); }); }
+    const D = PGZ.d; if (!D || Date.now() - Date.parse(D.at) > 172800000 || Date.now() > Date.parse(D.closes)) return null;
+    if (!document.getElementById("sbx-zz-css")) { const c = document.createElement("style"); c.id = "sbx-zz-css"; c.textContent = 'a.sbx-zz:nth-child(n) { display: inline-block; margin-left: 5px; padding: 0 5px; border: 1px solid #94a3b8; border-radius: 6px; background: #bfdbfe; color: #1e3a8a !important; font: 700 12px/16px Barlow, system-ui, sans-serif; text-decoration: none !important; vertical-align: middle; white-space: nowrap; } a.sbx-zz.sbx-zd:nth-child(n) { background: #0f172a; color: #fff !important; }'; document.head.appendChild(c); }
+    return D;
+  }
+  function pgzMark(n, id) {
+    const D = pgzD(), k = D && D.lg[n] && D.c[id], x = pgsClub(n, id); if (!k || (x && x.s)) return "";
+    const t = k === 1 ? "No ProLeague game started this season" : "No ProLeague or BigLeague game started this season" + (k === 3 ? ". Probably inactive: its owner hasn't started a game with any club in a week" : "");
+    return ' <a class="sbx-zz' + (k > 1 ? " sbx-zd" : "") + '" href="' + PGZ_URL + "?l=" + n + '" target="_blank" rel="noopener" title="' + t + '" aria-label="' + t + '">zzz</a>';
+  }
+  const pgzTx = (n) => { const D = pgzD(), c = D && D.lg[n]; return c && c[3] ? '💤 <a href="' + PGZ_URL + "?l=" + n + '" target="_blank" rel="noopener">' + c[3] + " probably inactive</a>" : ""; };
+  const pgzKey = () => (pgzD() ? '<p class="y5-nt"><a class="sbx-zz" href="' + PGZ_URL + '" target="_blank" rel="noopener">zzz</a> no ProLeague game started this season. <a class="sbx-zz sbx-zd" href="' + PGZ_URL + '" target="_blank" rel="noopener">zzz</a> no BigLeague game either.</p>' : "");
   function y5Stand(n, cap) {   // one league's table
     const d = y5Tbl(n), own = ownIds(); if (!d || !d.rows) return y5Wait(d);
-    return y5Grid("lg" + n, [["#", "", 1], ["★"], ["Club", "y5-tl", 1], ["W"], ["L"], ["Pct"], ["R"], ["RA"]].concat(n && pgsLg(n) ? [["Started"]] : []), d.rows.map((r) => { const w = +r.wins || 0, l = +r.losses || 0, u = r.outlook; return { k: (u === "up" || (u === "in" && !n) ? "y5-up" : n && (u === "down" || u === "out") ? "y5-dn" : "") + (own.has(String(r.team_id)) ? " y5-me" : ""), c: [+r.rank || 0, [+r.star10 || 0, y5Sb(r.star10)], [r.name || "", y5A("#/team/" + esc(r.team_id), esc(r.name || "Club " + r.team_id))], w, l, [w + l ? w / (w + l) : 0, y5Pct(w, l)], +r.runs_for || 0, +r.runs_against || 0].concat(n && pgsLg(n) ? [[(pgsClub(n, r.team_id) || { p: -1 }).p, pgsCell(n, r.team_id)]] : []) }; }), cap);
+    return y5Grid("lg" + n, [["#", "", 1], ["★"], ["Club", "y5-tl", 1], ["W"], ["L"], ["Pct"], ["R"], ["RA"]].concat(n && pgsLg(n) ? [["Started"]] : []), d.rows.map((r) => { const w = +r.wins || 0, l = +r.losses || 0, u = r.outlook; return { k: (u === "up" || (u === "in" && !n) ? "y5-up" : n && (u === "down" || u === "out") ? "y5-dn" : "") + (own.has(String(r.team_id)) ? " y5-me" : ""), c: [+r.rank || 0, [+r.star10 || 0, y5Sb(r.star10)], [r.name || "", y5A("#/team/" + esc(r.team_id), esc(r.name || "Club " + r.team_id)) + (n ? pgzMark(n, r.team_id) : "")], w, l, [w + l ? w / (w + l) : 0, y5Pct(w, l)], +r.runs_for || 0, +r.runs_against || 0].concat(n && pgsLg(n) ? [[(pgsClub(n, r.team_id) || { p: -1 }).p, pgsCell(n, r.team_id)]] : []) }; }), cap);
   }
   function y5Pro() {   // the ProLeagues: who leads each one, and any one's table when it's pressed
     const M = y5Get("/season"); if (!M || !M.leagues) return y5Wait(M); const L = M.leagues.filter((l) => +l.league_id > 0), O = L.find((l) => +l.league_id === Y5.lg);
-    if (O) return [esc(O.name) + " Pro League", '<p class="y5-sub"><button type="button" class="y5-bt" data-y5lg="0">‹ All ProLeagues</button>' + plBadge(O.league_id) + "<span>" + (O.teams || 0) + ' clubs. <em class="y5-kup">Going up</em> <em class="y5-kdn">Dropping</em> if the season ended now. ' + pgsTx(O.league_id) + "</span></p>" + y5Stand(O.league_id, 25) + '<p class="y5-c">' + y5A("#/y05/pro" + O.league_id, "The full " + esc(O.name) + " League page") + "</p>"];
+    if (O) return [esc(O.name) + " Pro League", '<p class="y5-sub"><button type="button" class="y5-bt" data-y5lg="0">‹ All ProLeagues</button>' + plBadge(O.league_id) + "<span>" + (O.teams || 0) + ' clubs. <em class="y5-kup">Going up</em> <em class="y5-kdn">Dropping</em> if the season ended now. ' + pgsTx(O.league_id) + "</span></p>" + y5Stand(O.league_id, 25) + pgzKey() + '<p class="y5-c">' + y5A("#/y05/pro" + O.league_id, "The full " + esc(O.name) + " League page") + "</p>"];
     const I = pgsLg(0);
     return y5Grid("pl", [["#", "", 1], ["League", "y5-tl", 1], ["In first", "y5-tl", 1], ["Clubs"]].concat(I ? [["Started"]] : [], [["Go up"], ["Drop"]]), L.map((l) => { const n = +l.league_id, d = +l.teams ? y5Tbl(n) : { rows: [] }, t = d && d.rows && d.rows[0], pc = l.team_limit ? Math.min(100, Math.round((l.teams / l.team_limit) * 100)) : 0; return { c: [[n, plBadge(n) || n], [l.name, '<button type="button" class="y5-a" data-y5lg="' + n + '">' + esc(l.name) + "</button>"], t ? [t.name || "", y5Sb(t.star10) + " " + y5A("#/team/" + esc(t.team_id), esc(t.name)) + " <em>" + y5Rec(t) + "</em>"] : ["", d === undefined ? "…" : "-"], [+l.teams || 0, '<span class="y5-fill" title="' + (l.teams || 0) + " of " + (l.team_limit || "?") + ' places taken"><s style="width:' + pc + '%"></s><b>' + (l.teams || 0) + "</b></span>"]].concat(I ? [((x) => (x ? [x.p, x.p + "%"] : [-1, "-"]))(pgsLg(n))] : [], [[+l.rise || 0, l.rise || "-"], [+l.fall || 0, l.fall || "-"]]) }; })) +
-      (I ? '<p class="y5-nt">Started: how many of their own games the clubs have started so far, ' + I.p + "% in all. 💤 " + I.zero + " of " + I.n + " clubs haven't started one yet.</p>" : "");
+      (I ? '<p class="y5-nt">Started: how many of their own games the clubs have started so far, ' + I.p + "% in all. 💤 " + I.zero + " of " + I.n + " clubs haven't started one yet." + ((D) => (D ? ' <a href="' + PGZ_URL + '" target="_blank" rel="noopener">' + Object.values(D.lg).reduce((a, x) => a + x[3], 0) + " are probably inactive</a>: see the list." : ""))(pgzD()) + "</p>" : "");
   }
   const y5Fb = (k) => Y5.m ? "" : tp5Vote("y05" + k, Y5P[k], Y5WHOLE.includes(k), (w) => 'data-y5v="' + w + '" data-y5p="' + k + '"', 'data-y5say="' + k + '"');
   const Y5WHOLE = ["home", "leagues", "table", "help", "shop", "news"], Y5PARTS = { home: ["homeor", "homebl", "homegr"], leagues: ["pro", "stars", "parks"] };   // whole pages, and the parts on them
@@ -29395,7 +29580,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   function y5Home(spot) {
     const M = y5Get("/season"), S = y5Get("/site/summary"), s = (M && M.season) || {}, n = (v) => (v == null ? "…" : (+v || 0).toLocaleString()), end = s.closes_at ? new Date(s.closes_at) : null, days = s.opened_at ? Math.max(0, Math.floor((Date.now() - new Date(s.opened_at)) / 864e5)) : "…";
     const own = [...ownIds()][0], bx = (t, x, c) => '<div class="y5-bx' + (c ? " " + c : "") + '">' + (t ? "<h2>" + t + "</h2>" : "") + "<div>" + x + "</div></div>", art = (f, a) => '<img src="' + Y5ART + f + '" alt="' + (a || "") + '">', jump = (l, L) => '<select data-y5jump aria-label="' + l + '"><option value="">- ' + l + " -</option>" + L.map(([h, t]) => '<option value="' + h + '">' + t + "</option>").join("") + "</select>", nth = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "Jr"];
-    return '<div class="y5-top"><h1>Home<br>Plate</h1><div class="y5-sn"><b>SEASON</b><b>#' + esc(String(s.name || "…").replace(/^Season\s*/i, "")) + '</b></div><div class="y5-inf"><p>Today: <b>' + new Date().toLocaleDateString() + "</b><br>Season Days: <b>" + days + "</b><br>Season End: <b>" + (end ? end.toLocaleDateString() : "…") + "</b></p><p><b>" + n(S && S.teams_alive) + "</b> SmallBall Teams<br><b>" + n(s.all_games) + "</b> games in this season</p></div></div>" + (on("mysb") ? '<a class="y5-mysb" href="#/my"><b>My SmallBall</b><span>Your clubs, games due, results and messages, all on one page</span></a>' : "") + spot("top") +
+    return '<div class="y5-top"><h1>Home<br>Plate</h1><div class="y5-sn"><b>SEASON</b><b>#' + esc(String(s.name || "…").replace(/^Season\s*/i, "")) + '</b></div><div class="y5-inf"><p>Today: <b>' + new Date().toLocaleDateString() + "</b><br>Season Days: <b>" + days + "</b><br>Season End: <b>" + (end ? end.toLocaleDateString() : "…") + "</b></p><p><b>" + n(S && S.teams_alive) + "</b> SmallBall Teams<br><b>" + n(s.all_games) + "</b> games in this season</p></div></div>" + (on("mysb") ? '<a class="y5-mysb" href="#/my"><b>My SmallBall</b><span>Your clubs, games due, results and messages, all on one page</span></a>' : "") + wwkSlot() + spot("top") +
       '<div class="y5-cols"><div class="y5-or">' + bx("NEW TO SMALLBALL?", "SmallBall is NOT your typical sports game. Learn the fundamentals here:<br>" + y5A("#/library", "How to play")) + bx("QUICK JUMP MENUS:", jump("Leagues", [["#/season", "All leagues"], ["#/y05/top100", "Top 100"], ["#/y05/live", "Live games"], ["#/y05/honor", "League of Honor"], ["#/world", "Leagues of the World"]]) + jump("Help", [["#/library", "SmallBall Library"], [SBX_SITE + "club-kit/", "Club Kit help"]]) + jump("Community", [["#/chat", "Official Chat"], [FORUMS, "Forums"], ["#/hill", "Hold the Hill"], ["#/tourneys", "Tournaments"]])) +
       bx("TAKE THIS POLL", "What do you think of this home page, as a whole?<br>" + (y5V("home") ? "You voted " + (y5V("home") === 1 ? "👍" : "👎") + ". Thanks!" : '<button type="button" class="y5-bt" data-y5v="up" data-y5p="home">👍 Keep it</button> <button type="button" class="y5-bt" data-y5v="down" data-y5p="home">👎 Not for me</button><br>This goes away once you vote.')) + bx("BUY THE DELUXE TRAINER", '<a href="#/shop">' + art("dt.jpg", "The Deluxe Trainer") + "</a><br>" + y5A("#/shop", "Get the DT")) + bx("HELP CENTER", '<a href="#/library">' + art("help.jpg", "Help") + "</a><p>Just getting started with SmallBall?<br>" + y5A("#/library", "Getting started page") + "</p><p><b>Club Kit help</b><br>Something broken, or an idea?<br>" + '<button type="button" class="y5-a" data-y5say="home">Tell us here</button></p>') + bx("", "<b>Click Here to:</b><br>" + (own ? y5A("/training?team=" + own, "Train your team") : y5A("#/new", "Start a new team"))) + spot("or") + y5Fb("homeor") + "</div>" +
       '<div class="y5-bl">' + bx("SEASON", '<p class="y5-l">The SmallBall season is 14 days. You can see when the next season will start on the upper right of this page. Below are some season oriented links.</p><a href="#/y05/prolist" class="y5-pls"><b><i>Pro</i>League</b> ' + art("standings.png", "Standings") + "</a><hr><b>" + y5A("#/y05/seasons", "Past season champions") + "</b>") + bx("LEAGUES", "See where your team stands in the BigLeagues or ProLeagues. See how your team ranks against others:<br><a href=\"#/season\">" + art("standings.png", "Standings") + "</a><p>" + y5A("#/y05/honor", "Top 100 Teams by Honor rating") + "</p><p>" + y5A("#/y05/qual", "The ProLeague Qualification list") + "<br>Does your team qualify for the ProLeague?</p>") +
@@ -29464,7 +29649,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       h = '<div class="tp5-try"><span>' + (lgs ? "Move any box, or add more." : y5A("#/season", "‹ Leagues")) + "</span>" + B + '<button type="button" data-y5say="leagues">💬 Feedback</button>' + K + "</div>" + (TP5.build ? (lgs ? y5Tray(Y) : y05Tray(pg.key, Y, true)) : "");
     }
     if (pg.id === "home") h += y5Home(spot); else if (pg.id === "leagues") h += y5Leagues(Y); else if (pg.id === "help") h += y5Help(spot); else if (pg.id === "shop") h += y5Mall(spot); else if (pg.id === "news") h += spot("top"); else { const [t, b, note, pic] = y5List(pg); h += (lgFam(pg) ? "" : '<p class="y5-up1">' + y5A("#/season", "‹ Leagues") + "</p>") + spot("top") + '<div class="y5-frame">' + y5Head(t, pic) + b + "</div>" + (note ? '<p class="y5-note">' + note + "</p>" : "") + spot("end"); }
-    if (el._h === h) return; el._h = h; if (Y5.mk && Y5.mk[0] !== location.hash) Y5.mk = null; const f = el.contains(document.activeElement) ? document.activeElement : null, q = f && JSON.stringify(f.dataset), v = [...el.querySelectorAll("[data-y5s]")].map((x) => x.value); el.innerHTML = h; { const n = el.querySelector("[data-y5note]"); if (n) try { n.value = localStorage.getItem(Y5NOTE) || ""; } catch (_) {} }
+    if (el._h === h) return; el._h = h; if (Y5.mk && Y5.mk[0] !== location.hash) Y5.mk = null; const f = el.contains(document.activeElement) ? document.activeElement : null, q = f && JSON.stringify(f.dataset), v = [...el.querySelectorAll("[data-y5s]")].map((x) => x.value); el.innerHTML = h; wwkPut(); { const n = el.querySelector("[data-y5note]"); if (n) try { n.value = localStorage.getItem(Y5NOTE) || ""; } catch (_) {} }
     if (Y5.mk) el.querySelector('tbody a[href="#/team/' + Y5.mk[1] + '"]')?.closest("tr").classList.add("y5-me");
     el.querySelectorAll("[data-y5s]").forEach((x, i) => { x.value = v[i] || ""; }); if (q && q !== "{}") [...el.querySelectorAll("button, input, select, [role=button]")].find((x) => JSON.stringify(x.dataset) === q)?.focus({ preventScroll: true });
     if (pg.id === "stats") mountLeagues();
@@ -30962,6 +31147,7 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
       safe(() => { const v = on("batstats") ? "1" : "0"; if (localStorage.getItem("sbx-batstats") !== v) localStorage.setItem("sbx-batstats", v); });
       safe(() => { const v = on("speed") ? "1" : "0"; if (localStorage.getItem("sbx-speed-btn") !== v) localStorage.setItem("sbx-speed-btn", v); });
       safe(() => { const v = on("fun") ? "1" : "0"; if (localStorage.getItem("sbx-fun-btn") !== v) localStorage.setItem("sbx-fun-btn", v); });
+      safe(() => { const v = on("vdance") && popOk("vdance") ? "1" : "0", h = document.documentElement; if (h.dataset.sbxVdance !== v) h.dataset.sbxVdance = v; });   // 🕺 dugout.js reads it
       safe(() => { for (const [k, ls] of [["wspeed", "sbx-wspd"], ["easyw", "sbx-easyw"], ["ballcam", "sbx-bcam-on"], ["ezchips", "sbx-ezchips"], ["wlive", "sbx-wlive"], ["wspot", "sbx-wspot-on"], ["bigp", "sbx-bigp"], ["smooth", "sbx-smooth"], ["sprfx", "sbx-sprfx"], ["uniclash", "sbx-uniclash"], ["sclpark", "sbx-sclpark"]]) { const v = on(k) ? "1" : "0"; if (localStorage.getItem(ls) !== v) localStorage.setItem(ls, v); } });
       safe(fitStage); safe(trnLook); safe(trnZoom); safe(mountStpp);
       if (on("dash")) safe(mountDash);

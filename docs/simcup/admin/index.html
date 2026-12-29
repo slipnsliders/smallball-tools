@@ -20,13 +20,17 @@ button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:10px 16
 <div class="card"><h2>Date and sign-ups</h2>
 <label for="at">First night starts (Eastern time)</label><input id="at" type="datetime-local">
 <label for="cl">Sign-ups close and lineups lock (Eastern time)</label><input id="cl" type="datetime-local"><p class="muted" style="margin:4px 0 0">Leave at least two hours before the show so the bracket can be built. Empty = no closing time.</p>
-<label for="cap">Most clubs in each bracket</label><select id="cap"><option>8</option><option>16</option><option>32</option><option>64</option></select>
+<label for="cap">Bracket size (up to twice as many can sign up, 64 at most; the extra ones play in on Friday)</label><select id="cap"><option>8</option><option>16</option><option>32</option><option>64</option></select>
 <label for="ng">Nights in a row</label><select id="ng"><option>1</option><option>2</option><option>3</option></select>
 <label for="op">Sign-ups</label><select id="op"><option value="1">Open</option><option value="0">Closed</option></select>
 <button class="go" id="b-save">Save</button></div>
 <div class="card"><h2>Results and refunds</h2><p class="muted" style="margin:0">The show sends the results by itself. Use this only if it didn't, or to fix a mistake. Saving pays the Club Bucks bets.</p>
-<label for="bk">Bracket</label><select id="bk"><option value="4">Elite</option><option value="3">8 to 10★</option><option value="2">5 to 7.9★</option><option value="1">Under 5★</option></select>
+<label for="bk">Bracket</label><select id="bk"><option value="4">Elite</option><option value="3">8 to 10★</option><option value="2">5 to 7.9★</option><option value="1">Under 5★</option><option value="6">Mo Mode Elite</option><option value="5">Mo Mode 7.9★ and under</option></select>
 <div id="pl"></div><button class="go" id="b-res">Save the results</button> <button class="one-alt" id="b-off"></button><p class="muted" id="off-t" style="margin:8px 0 0"></p></div>
+<div class="card"><h2>Add a club</h2><p class="muted" style="margin:0">Put a club in for someone. If its owner signs up later with their own email, it becomes theirs and keeps its place.</p>
+<label for="ac">Club (type its name, paste its page address, or type its number)</label><input id="ac" list="acl" autocomplete="off"><datalist id="acl"></datalist>
+<label for="ad">Discord name (optional, so you can reach them about a prize)</label><input id="ad" maxlength="40" autocomplete="off">
+<button class="go" id="b-add">Add the club</button></div>
 <div class="card"><h2 id="n"></h2><div id="list"></div><button class="one-alt" id="b-copy">Copy the club list</button></div>
 </div></div>
 <script>
@@ -45,9 +49,9 @@ button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:10px 16
   function list() {
     var A = D.all, seen = {}; A.forEach(function (x) { var o = OWN[x.id]; if (o) seen[o.k] = (seen[o.k] || 0) + 1; });
     $('n').textContent = A.length + (A.length === 1 ? ' club' : ' clubs') + ' signed up' + (D.next ? ' for next weekend' : '');
-    $('list').innerHTML = A.map(function (x, i) { var o = OWN[x.id]; return '<div class="row"><span>' + (i + 1) + '. <b>' + esc(x.n) + '</b> #' + esc(x.id) + '<small>' + BK[x.bk] + (x.st == null ? ' (stars not known yet)' : ', ' + Number(x.st).toFixed(1) + '★') + (x.wait ? ' · waiting list' : '') + '<br>' + (o ? esc(o.n) + (seen[o.k] > 1 ? ' · same owner has ' + seen[o.k] + ' in' : '') + '<br>' : '') + esc(x.mail) + (x.dc ? ' · Discord: ' + esc(x.dc) : '') + '</small></span><button class="one-alt" data-x="' + esc(x.id) + '">Take out</button></div>'; }).join('') || '<p class="muted">Nobody yet.</p>';
+    $('list').innerHTML = A.map(function (x, i) { var o = OWN[x.id]; return '<div class="row"><span>' + (i + 1) + '. <b>' + esc(x.n) + '</b> #' + esc(x.id) + '<small>' + BK[x.bk] + (x.st == null ? ' (stars not known yet)' : ', ' + Number(x.st).toFixed(1) + '★') + (x.wait ? ' · waiting list' : x.pi ? ' · Play-In' : '') + (x.mo && x.bk < 5 ? ' · picked Mo Mode' : '') + '<br>' + (o ? esc(o.n) + (seen[o.k] > 1 ? ' · same owner has ' + seen[o.k] + ' in' : '') + '<br>' : '') + (x.org ? 'Added by you' : esc(x.mail)) + (x.dc ? ' · Discord: ' + esc(x.dc) : '') + '</small></span><button class="one-alt" data-x="' + esc(x.id) + '">Take out</button></div>'; }).join('') || '<p class="muted">Nobody yet.</p>';
   }
-  var BK = { 4: 'Elite', 3: '8 to 10★', 2: '5 to 7.9★', 1: 'Under 5★' };
+  var BK = { 4: 'Elite', 3: '8 to 10★', 2: '5 to 7.9★', 1: 'Under 5★', 6: 'Mo Mode Elite', 5: 'Mo Mode 7.9★ and under' };
   function places() {
     var b = Number($('bk').value), F = D.in.filter(function (x) { return x.bk === b && !x.wait; }), P = (D.res && D.res[b] && D.res[b].places) || [], h = '';
     for (var i = 0; i < Math.min(4, F.length); i++) h += '<label for="p' + i + '">' + ['Champion', '2nd', '3rd', '4th'][i] + '</label><select id="p' + i + '"><option value="">Pick a club</option>' + F.map(function (x) { return '<option value="' + esc(x.id) + '"' + (P[i] === x.id ? ' selected' : '') + '>' + esc(x.n) + ' #' + esc(x.id) + '</option>'; }).join('') + '</select>';
@@ -67,12 +71,16 @@ button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:10px 16
     var at = ms($('at').value), cl = ms($('cl').value); if (at && cl && cl > at) { $('msg').textContent = 'Sign-ups have to close before the show starts.'; return; }
     call({ do: 'set', at: at, close: cl, cap: Number($('cap').value), nights: Number($('ng').value), open: $('op').value === '1' }).then(function (ok) { if (ok) $('msg').textContent = 'Saved. The sign-up page shows it within a minute.'; });
   };
+  $('b-add').onclick = function () {
+    var v = $('ac').value.trim(), m = /team\/(\d+)/.exec(v) || /#(\d+)$/.exec(v) || /^(\d+)$/.exec(v); if (!m) { $('msg').textContent = 'Pick the club from the list, or type its number.'; $('msg').scrollIntoView({ block: 'center' }); return; }
+    call({ do: 'add', club: m[1], dc: $('ad').value }).then(function (ok) { if (ok) { $('ac').value = $('ad').value = ''; $('msg').textContent = 'Added.'; } $('msg').scrollIntoView({ block: 'center' }); });
+  };
   $('list').onclick = function (e) {
     var b = e.target.closest('[data-x]'); if (!b) return; if (b.textContent !== 'Tap again') { b.textContent = 'Tap again'; setTimeout(function () { b.textContent = 'Take out'; }, 4000); return; }
     call({ do: 'drop', club: b.getAttribute('data-x') });
   };
   $('b-copy').onclick = function () { navigator.clipboard.writeText(D.all.map(function (x, i) { return (i + 1) + '. ' + x.n + ' #' + x.id; }).join('\n')).then(function () { $('msg').textContent = 'Copied.'; }, function () { $('msg').textContent = 'Couldn\'t copy.'; }); };
-  fetch('../../owners/owners.json').then(function (r) { return r.json(); }).then(function (o) { o.owners.forEach(function (w) { (w.teams || []).forEach(function (t) { OWN[t.id] = { k: w.k, n: w.n, st: t.st }; }); }); if (D) list(); }).catch(function () { });
+  fetch('../../owners/owners.json').then(function (r) { return r.json(); }).then(function (o) { o.owners.forEach(function (w) { (w.teams || []).forEach(function (t) { OWN[t.id] = { k: w.k, n: w.n, st: t.st }; $('acl').appendChild(new Option('', t.n + ' #' + t.id)); }); }); if (D) list(); }).catch(function () { });
   try { key = sessionStorage.getItem('sbclan-admin') || ''; } catch (e) { } if (key) open();
 })();
 </script></body></html>
