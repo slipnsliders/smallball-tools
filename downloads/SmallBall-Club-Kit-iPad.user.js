@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.456.1
+// @version      1.456.2
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -747,7 +747,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.456.1";   // filled in by the build
+  const KIT_VERSION = "1.456.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -1836,6 +1836,20 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
       #sbx-wbar #sbx-bonly-grp button[aria-pressed="true"] { background: #15803d; }
       #sbx-wbar #sbx-bonly-grp button[aria-pressed="true"] i { color: #15803d; }
       #sbx-wbar #sbx-bonly-grp button.sbx-bo-lit, #sbx-wbar #sbx-bcam-grp button.sbx-bo-lit { outline: 3px solid #facc15; outline-offset: 2px; }
+      /* 📱 Phones (Benton, Dec 29: "Little mobile cleanup on game player buttons"): the rows fill the bar edge to edge and nothing sticks out past it. Speeds come first, on their own row, so 8× never moves. */
+      #sbx-wbar #stage-ctl { min-width: 0; } #sbx-wbar #stage-ctl .sc-grp { max-width: 100%; box-sizing: border-box; }
+      @media (max-width: 600px) {
+        #sbx-wbar { padding: 8px; gap: 6px; }
+        #sbx-wbar #stage-ctl { display: contents; }   /* one set of rows with the kit's own buttons */
+        #sbx-wbar #stage-ctl .sc-grp { flex: 1 1 auto; order: 4; }
+        #sbx-wbar #stage-ctl .sc-grp button, #sbx-wbar #stage-ctl button.sbws-spd[data-speed="8"] { flex: 1 1 auto; min-width: 0; min-height: 34px; padding: 6px 7px; white-space: nowrap; }
+        #sbx-wbar #stage-ctl #sc-speed { order: 1; flex-basis: 100%; } #sbx-wbar #stage-ctl #sc-speed button { flex-basis: 0; }
+        #sbx-wbar #stage-ctl .sbws-gu { order: 2; flex-basis: 100%; } #sbx-wbar #stage-ctl .sbws-gu button { padding: 6px 3px; } #sbx-wbar #stage-ctl .sbws-gu .sbws-gl { padding: 5px 2px 5px 9px; }
+        #sbx-wbar #stage-ctl .sbws-grp, #sbx-wbar #stage-ctl .sbws-lvg { order: 3; }
+        #sbx-wbar #stage-ctl #sbx-clip-grp { order: 5; flex-wrap: nowrap; gap: 0; } #sbx-wbar #stage-ctl #sbx-bcam-grp { order: 6; }
+        #sbx-wbar #sbx-bonly-grp { flex: 1 1 auto; order: 7; } #sbx-wbar #sbx-bonly-grp button { width: 100%; min-height: 36px; justify-content: center; } #sbx-wbar #sbx-bo-line { order: 8; } #sbx-wbar .wb-view, #sbx-wbar #sbx-fit { flex: 1 1 auto; order: 9; min-height: 38px; }
+      }
+      @media (max-width: 350px) { #sbx-wbar #stage-ctl button { font-size: 11px; } #sbx-wbar #stage-ctl .sbws-gu button { letter-spacing: -.3px; padding: 6px 1px; } }
       #sbx-bo-line { flex: 1 1 100%; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 6px 4px 2px; color: #fff; font: 600 13px/1.35 system-ui, sans-serif; } #sbx-bo-line span { flex: 1; min-width: 0; } #sbx-bo-line b { color: #fde68a; }
       #sbx-bo-line button { all: unset; box-sizing: border-box; flex: none; cursor: pointer; background: #facc15; color: #1b1300; font: 800 12px/1 system-ui, sans-serif; border-radius: 999px; padding: 9px 12px; }
       html.sbx-wbar-on #sbx-cast .cpl, html.sbx-wbar-on #sbx-wl-btn { display: none !important; }
@@ -4962,6 +4976,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.456.2", d: "Dec 29", k: "fix", items: ["📱 <b>Tidier buttons under the game on phones.</b> The rows line up edge to edge, nothing sticks out past the side anymore, and every button is easier to tap. The speeds have the top row to themselves."] },
     { v: "1.456.1", d: "Dec 29", k: "fix", items: ["🩹 <b>The Deluxe Trainer field comes back by itself.</b> When the browser's graphics restarted in the middle of a session, the men, the field and the names vanished and only shadows and numbers were left. The kit now notices and draws them again in a second or two. Your training was never affected.", "🏷 <b>The club name bar stays put.</b> It could jump between the top of the Deluxe Trainer and under the field, and move the whole screen each time. Now it picks one spot and stays there."], mob: ["🩹 <b>The Deluxe Trainer field comes back by itself.</b> When the browser's graphics restarted in the middle of a session, the men, the field and the names vanished and only shadows and numbers were left. The kit now notices and draws them again in a second or two. Your training was never affected."] },
     { v: "1.456.0", d: "Dec 28", k: "big", sw: ["ptrack"], items: ["🎯 <b>Pitch tracker.</b> Watch a game and open the new <b>Pitches</b> tab in Game Center, beside This game. Every pitch lands on the strike zone, seen from behind the plate, with the real batter standing in. Whole game shows everything one pitcher threw. On a smaller screen the box is right under the game.", "🧑‍⚖️ <b>The umpire is on the job.</b> He calls every ball, strike and out as it happens. Close calls shows the pitches on the edge, where he can go either way."], mob: ["🎯 <b>Pitch tracker on iPads.</b> Open <b>Pitches</b> in the box under the game: every pitch on the strike zone, and an umpire who calls each one. Not on phones."] },
     { v: "1.455.2", d: "Dec 28", k: "fix", items: ["📱 <b>iPhones no longer crash on SmallBall pages.</b> Safari could stop with \"A problem repeatedly occurred\" on the Games page or Home Plate. SmallBall's little live game player used up the phone's memory whenever a kit layout hid it. Now it stays off until it shows."] },
