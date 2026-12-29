@@ -1,10 +1,9 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.452.1
+// @version      1.453.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
-// @exclude      https://play.smallball.com/soccer*
 // @run-at       document-idle
 // @inject-into  page
 // @grant        none
@@ -13,6 +12,103 @@
 // @downloadURL  https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/downloads/SmallBall-Club-Kit-iPad.user.js
 // ==/UserScript==
 // First built for rgbartley and The Usual Suspects (TUS). Round 'em up.
+// ⚾⚽ One button that flips between SmallBall Baseball and SmallBall Soccer (Benton, Dec 28 2026). The only piece of the Club Kit that
+// runs on the soccer page (play.smallball.com/soccer): the rest is for baseball and stays off it. It only draws two links, in the same
+// spot in both games, and never reads or sends anything of the game's. Each game remembers your last club by itself, so the flip opens
+// the matching page (Team ↔ Club, Games ↔ Matches…) with the club you used last there.
+// Off until the game opens. docs/soccer/flip.json decides, no kit release needed: "auto" = once the first season has started and the
+// soccer page no longer says "invite only" (docs/soccer/status.json, kept by the Soccer watch robot), true = on now, false = off.
+// To look early in one browser: play.smallball.com/?flip=1 (and ?flip=0 to stop).
+(() => {
+  "use strict";
+  const SOC = /^\/soccer(?:\/|$)/.test(location.pathname);
+  if (!SOC && location.pathname !== "/") return;   // not in the trainer or a game: one slip there would end your session
+  try { if (window.top !== window) return; } catch (_) { return; }
+  if (document.documentElement.hasAttribute("data-sbx-sport")) return;
+  document.documentElement.setAttribute("data-sbx-sport", "");
+
+  const KEY = "sbx-sport", PEEK = "sbx-sport-peek", START = Date.parse("2027-01-01T08:00:00Z"), RAW = "https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/docs/soccer/";
+  const get = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (_) { return null; } };
+  const set = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+  const peek = /[?&]flip=([01])\b/.exec(location.search); if (peek) set(PEEK, peek[1] === "1" ? 1 : null);
+
+  // your own switch (⚙ All settings, "sport") counts in both games
+  const wanted = () => { const f = get("sbx-features"); return !(f && f.sport === false); };
+  const open = () => { const c = get(KEY); return get(PEEK) === 1 || !!(c && c.on); };
+  const read = (f) => fetch(RAW + f, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : Promise.reject(r.status)));
+  async function check() {
+    const c = get(KEY); if (c && Date.now() - c.at < (c.on ? 864e5 : 18e5) && c.at <= Date.now()) return;
+    try {
+      const o = (await read("flip.json")).open;
+      const on = o === true || (o === "auto" && Date.now() >= START && (await read("status.json")).state === "changed");
+      set(KEY, { on: on ? 1 : 0, at: Date.now() });
+    } catch (_) {}   // can't reach it: what it knew last still counts
+    draw();
+  }
+
+  // the page to land on: the same kind of page in the other game
+  const TO = { team: "club", teams: "clubs", games: "matches", season: "season", community: "community", shop: "shop", library: "library" };
+  const BACK = { club: "team", lineup: "team", training: "team", clubs: "teams", match: "games", matches: "games", season: "season", community: "community", shop: "shop", library: "library" };
+  const there = () => { const p = (/^#\/([a-z]+)/.exec(location.hash) || [])[1], to = (SOC ? BACK : TO)[p]; return (SOC ? "/" : "/soccer") + "#/" + (to || ""); };
+
+  const CSS = `
+#sbx-sport,#sbx-sport *{all:revert;box-sizing:border-box}
+#sbx-sport{display:inline-flex;flex:none;align-items:center;align-self:center;padding:3px;gap:2px;margin:0;border-radius:999px;background:#13254a;border:1px solid #2a3c66;font:700 13px/1 Barlow,system-ui,sans-serif}
+#sbx-sport .sbx-sport-x{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:34px;height:30px;padding:0 8px;border-radius:999px;color:#f4ebd9;text-decoration:none;white-space:nowrap;cursor:pointer}
+#sbx-sport .sbx-sport-x[aria-current]{background:#f5b301;color:#111;cursor:default}
+#sbx-sport a.sbx-sport-x:hover{background:#2a3c66}
+#sbx-sport a.sbx-sport-x:focus-visible{outline:2px solid #f5b301;outline-offset:2px}
+#sbx-sport .sbx-sport-b{font-size:17px;line-height:1}
+#sbx-sport.sbx-sport-top{position:absolute;z-index:3}
+@media (pointer:coarse){#sbx-sport .sbx-sport-x{height:32px;min-width:42px}}
+#sbx-sport.sbx-sport-sm .sbx-sport-t{display:none}
+#sbx-sport.sbx-sport-sm .sbx-sport-x{padding:0;width:40px;min-width:40px}
+html[data-sbx-sport="one"] #sbx-sport .sbx-sport-x[aria-current]{display:none}
+html[data-sbx-sport="one"] #sbx-sport{padding:0}
+html[data-sbx-sport="one"] #sbx-sport .sbx-sport-x{width:38px;min-width:38px;height:38px}
+html[data-sbx-sport="one"] #sbx-menubtn{padding-left:10px!important;padding-right:10px!important}
+@media (max-width:374px){html.sbx-m[data-sbx-sport="one"] header.top .logo img{height:24px!important}}
+html[data-sbx-sport="row"] header.top .wrap>#who{flex:1 1 0!important;min-width:0;flex-wrap:nowrap}
+html[data-sbx-sport="row"] header.top #who select{min-width:0;flex:0 1 auto}`;
+
+  // Computers and iPads: above the words beside the logo (Since 1999, Soccer), the one spot that is free in both games, so the button
+  // doesn't move when you flip and nothing else on the page moves for it. Phones: just the balls, right after the logo (in baseball only the
+  // ⚽, so the logo, the day/night button and ☰ MENU still fit on one line).
+  function place(el, logo) {
+    const img = logo.querySelector("img"), h = img ? img.getBoundingClientRect() : null, small = !h || h.height < 70 || innerWidth < 700;
+    el.classList.toggle("sbx-sport-top", !small); el.classList.toggle("sbx-sport-sm", small);
+    document.documentElement.setAttribute("data-sbx-sport", !small ? "" : SOC ? "row" : "one");
+    if (small) { el.style.left = el.style.top = ""; return; }
+    const o = (el.offsetParent || document.body), b = o.getBoundingClientRect(), fixed = o === document.body && getComputedStyle(o).position === "static";
+    const x = Math.round(h.right + 14 - (fixed ? -scrollX : b.left + o.clientLeft)) + "px", y = Math.round(h.top + 8 - (fixed ? -scrollY : b.top + o.clientTop)) + "px";
+    if (el.style.left !== x) el.style.left = x; if (el.style.top !== y) el.style.top = y;
+  }
+
+  function draw() {
+    const old = document.getElementById("sbx-sport"), wrap = document.querySelector("header.top .wrap"), logo = wrap && wrap.querySelector(".logo");
+    if (!wrap || !logo || !open() || !wanted()) { old?.remove(); document.documentElement.setAttribute("data-sbx-sport", ""); return; }
+    if (!document.getElementById("sbx-sport-css")) { const s = document.createElement("style"); s.id = "sbx-sport-css"; s.textContent = CSS; (document.head || document.documentElement).appendChild(s); }
+    let el = old;
+    if (!el) {
+      el = document.createElement("div"); el.id = "sbx-sport"; el.setAttribute("role", "group"); el.setAttribute("aria-label", "Baseball or soccer");
+      for (const [soc, ball, name] of [[false, "⚾", "Baseball"], [true, "⚽", "Soccer"]]) {
+        const x = document.createElement(soc === SOC ? "span" : "a"), b = document.createElement("span");
+        x.className = "sbx-sport-x"; b.className = "sbx-sport-b"; b.textContent = ball; b.setAttribute("aria-hidden", "true"); x.append(b);
+        if (soc === SOC) { x.setAttribute("aria-current", "true"); x.title = "You are in SmallBall " + name; const t = document.createElement("span"); t.className = "sbx-sport-t"; t.textContent = name; x.append(t); }
+        else { x.title = "Flip to SmallBall " + name; x.setAttribute("aria-label", "Flip to SmallBall " + name); }
+        el.append(x);
+      }
+    }
+    const a = el.querySelector("a"), h = there(); if (a.getAttribute("href") !== h) a.setAttribute("href", h);
+    const ver = wrap.querySelector(":scope > .ver"), at = ver || logo; if (at.nextElementSibling !== el) at.after(el);
+    place(el, logo);
+  }
+  draw(); check();
+  addEventListener("hashchange", draw); addEventListener("resize", draw); addEventListener("load", draw);
+  setInterval(() => { if (!document.hidden) draw(); }, 1500);   // the switch, and a header SmallBall or the kit redrew
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+})();
+if (!/^\/soccer(?:\/|$)/.test(location.pathname)) {
 // SmallBall Club Kit: freeze records and stats until a game's report airs (⚙ → "Freeze records and stats…").
 // Timed games: a game is simulated in a moment but airs for about 20 minutes, and SmallBall adds its result
 // to the club's record and its players' career stats right away. With this on, while a game is still on the
@@ -493,7 +589,7 @@ const SBX_TABLET = true;
 (() => {
   "use strict";
 
-  // ⚽ SmallBall Soccer is its own game on the same site (/soccer). This kit is for baseball and stays off that page, where its
+  // ⚽ SmallBall Soccer is its own game on the same site (/soccer). This kit is for baseball and stays off that page (only sport.js, the ⚾/⚽ button, runs there), where its
   // link helper used to send every menu link to the baseball site. The manifest and the phone/iPad scripts skip it too.
   if (/^\/soccer(?:\/|$)/.test(location.pathname)) return;
 
@@ -643,7 +739,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.452.1";   // filled in by the build
+  const KIT_VERSION = "1.453.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -766,6 +862,7 @@ const SBX_TABLET = true;
   const PGT_START = Date.parse("2026-12-23T03:00:00Z"), PGT_END = Date.parse("2027-01-01T19:00:00Z");
   const pgtOpen = () => { try { return Date.now() >= PGT_START || localStorage.getItem("sbx-pgt-preview") === "1"; } catch (_) { return Date.now() >= PGT_START; } };   // sbx-pgt-preview = look early, for testing
   const pgtLive = () => pgtOpen() && Date.now() < PGT_END;
+  const sportOpen = () => { try { const c = JSON.parse(localStorage.getItem("sbx-sport") || "null"); return !!(c && c.on) || localStorage.getItem("sbx-sport-peek") === "1"; } catch (_) { return false; } };
   const FEATURES = [
     ["grumpy", "😤 Grumpy Mode: one switch and the Club Kit stops popping things up at you. No promos, no What's new cards, no votes, no \"hey, watch this!\" nudges. Everything still works; it just keeps quiet. Things you switched on yourself (TP alerts, box score chimes, the red LIVE chip) still work. For See each once, or to pick which pop-ups you get, use ⚙ → 📣 Pop-ups (off to start)"],
     ["tnpromo", "🌙 SmallBall Tonight reminders: the show's open (Rex, Dez, Nico and Hoss dancing to the show's theme) plays once in a small video player with how to send in your clips, then a small reminder line at most once a day that slides away by itself"],
@@ -809,6 +906,8 @@ const SBX_TABLET = true;
     ["cstory", "📖 Our story: a club's quote under its name and a small button that opens its story. On your own club, the same button is where you write yours"],
     ["challas", "⚔️ Challenge as: on another club's page, a row of your clubs under SmallBall's matchup to switch who you play as without leaving the page (✓ same stars, ⏳ when each can play), and a 🧢 Playing as pill that follows you down the page"],
     ...(pgtOpen() ? [["newgm", "⚔️ New Games page (trial): Quick challenge first, tabs for ProLeague, User Leagues and Tournaments, and 📜 History with every game your club has played. Off = the old Games page"]] : []),
+    // ⚾⚽ The flip button itself is sport.js, which also runs on the soccer page. The switch shows up when soccer opens.
+    ...(sportOpen() ? [["sport", "⚾⚽ Baseball and soccer button by SmallBall's logo: one click flips to the same page in the other game"]] : []),
     ["games05", "🏠 New Games page layout: doors, boxes and tables like the Leagues page, in the 2005 look or Modern. ↩ Today's layout on the page turns it back too"],
     ["gamedue", "⚡ Game due on the Games page: a small bar above the tabs when any club of yours has a tournament, Hill, Lockout League or CFB Playoff game to start, with ▶ Play as that club (switches the club and opens the opponent; you press SmallBall's Play), plus a 🏟 Leagues tab"],
     ["school", "🎓 School chips: a club that plays in the SmallBall College League wears its school next to its name, in the school's colors, on its club page and in SmallBall's own lists. 🔥 marks a rival of a school you play for"],
@@ -834,7 +933,7 @@ const SBX_TABLET = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["games05", "team05", "hmpage", "wwagon", "coach", "cardmsg", "supsug", "sbsnask", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ballcam", "vdance", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "sbmlb", "scl", "sclpark", "school", "nofs", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "qdraw", "tcodes", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "chal", "gamestabs", "cstory", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["sport", "games05", "team05", "hmpage", "wwagon", "coach", "cardmsg", "supsug", "sbsnask", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ballcam", "vdance", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "sbmlb", "scl", "sclpark", "school", "nofs", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "qdraw", "tcodes", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "chal", "gamestabs", "cstory", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["mystart", "newgm", "fanmode", "sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble", "tpalert", "grumpy", "supsug", "mview"];   // the few features that start off
   // ⚾ Everyone lands on Home Plate (Benton, Dec 27 2026: "This is the home page everyone should land on"). My SmallBall was the start page until
   // then, so a saved "on" is cleared once; whoever turns it back on after that keeps it.
@@ -4593,7 +4692,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     ["every", "🌐 Every page", "The top menu, the club bar, the bottom-left 🧰 Club Kit button and the bottom-right chips.", ["hmpage", "team05", "wwagon", "mysb", "mystart", "tabs", "selector", "allclubs", "tixinv", "qdraw", "alert", "totop", "explorer", "clans", "mdock", "cchat", "alerts", "radio", "skinbtn", "sbsn", "sbsnch", "sbsnask"]],
     ["clubpage", "🏠 Club page", "What shows on your own club's page and other clubs' pages.", ["dash", "season", "tier", "train", "notes", "teamtabs", "games", "stattrends", "sbsnvids", "sbsnout", "pog", "nohit", "daylead", "achtidy", "parks", "opps", "compare", "recap", "plmove", "cstory", "challas", "scout"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["sqcards", "squadtp", "squadview", "mood", "grades", "hotcold", "pitching", "ptags", "builder", "optimizer", "rotate"]],
-    ["lists", "📋 Games, Leagues & Explorer", "SmallBall's Games page, the Leagues page and Team Explorer.", ["games05", "newgm", "gamedue", "sbmlb", "scl", "gamestabs", "gmsel", "dlgclub", "plscout", "plhq", "chal", "gstars", "livebar", "newclub", "explook"]],
+    ["lists", "📋 Games, Leagues & Explorer", "SmallBall's Games page, the Leagues page and Team Explorer.", ["sport", "games05", "newgm", "gamedue", "sbmlb", "scl", "gamestabs", "gmsel", "dlgclub", "plscout", "plhq", "chal", "gstars", "livebar", "newclub", "explook"]],
     ["games", "📰 Box scores & spoilers", "Box scores, countdowns and spoiler control.", ["box", "boxpop", "gtidy", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze"]],
     ["trainer", "🏋️ Trainer", "The trainer page and the Trainer’s Assistant Kit.", ["tplan", "tboard", "trails", "tnames", "tcodes", "sky", "nochase", "bumprest", "keeprest", "bgtrain", "tpalert", "phdt", "phst", "awake", "dkslim", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "stpp", "stchalk", "coach", "trnlook", "trnzoom", "fitscreen", "nofs"]],
     ["player", "📺 Game player", "The game you're watching: SmallCast, clips, sizes and speeds.", ["cast", "castwings", "mcast", "clip", "wspeed", "easyw", "ballcam", "vdance", "ezchips", "wlive", "wspot", "spdhide", "rvinn", "bigp", "smooth", "sprfx", "uniclash", "sclpark", "bobble", "kcards", "kboth", "flight", "hrboard", "pitchln", "mview"]],
@@ -4855,6 +4954,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.453.0", d: "Dec 28", k: "fix", items: ["🔧 Groundwork behind the scenes for something new. Nothing looks different yet."] },
     { v: "1.452.1", d: "Dec 28", k: "fix", items: ["⚔️ <b>Challenge as</b>, the <b>Playing as</b> club switcher and the club buttons in the Play box look right again. They had turned into plain grey buttons. The Play button is also locked again while the star gap warning is up, until you say yes.", "🧢 The Playing as switcher sits under the page tabs instead of on top of them."] },
     { v: "1.452.0", d: "Dec 28", k: "small", items: ["📝 <b>Write a note:</b> a new button on other owners' team pages. It opens SmallBall's own note card, already addressed to that club. You write it and press Send.", "✉️ <b>Message owner</b> shows on team pages in the 2005 and Modern layouts too."] },
     { v: "1.451.0", d: "Dec 28", k: "big", items: ["🎥 <b>Follow the ball is on, for the big moments.</b> You see the whole park, and on a deep ball, a ball in play with a man on second or third, or a tight spot late, the camera leans in and stays with the ball. Easy innings stay wide, fouls get a short look and the outfield shows from further back. Don't want it? Press <b>🎥 Follow the ball</b> under the game and it stays off. If you had already turned it off, it still is."] },
@@ -37575,3 +37675,4 @@ html.sbx-y05h.sbx-g5 main { --ink-3: var(--ink-2, #475569); --muted: var(--ink-2
     } catch (_) {}
   }, 400);
 })();
+}
