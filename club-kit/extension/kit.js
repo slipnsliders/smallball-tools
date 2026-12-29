@@ -154,7 +154,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.455.0";   // filled in by the build
+  const KIT_VERSION = "1.455.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4369,6 +4369,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.455.1", d: "Dec 28", k: "fix", items: ["⚾⚽ <b>Phones show both balls now.</b> The baseball and soccer button by the logo is the same two-ball toggle on both games, and ☰ MENU is back on the top line beside it."] },
     { v: "1.455.0", d: "Dec 28", k: "small", items: ["🧢 <b>Lineup Builder: better starting points.</b> ⚡ Optimize used to put one of your best gloves at first base and leave shortstop short. The built-in mix now counts fielding most at shortstop and center field and least at first. If you never moved the 🎚 Position weights, press ⚡ Optimize to see it. Nothing changes until you save.", "⭐ <b>You're the manager.</b> The ready-made presets are plain starters that don't know your men. Try one, press <b>Make it my own</b>, then move the sliders to how you want to play."] },
     { v: "1.454.1", d: "Dec 28", k: "fix", items: ["🧩 <b>The lineup buttons after training take you to your lineup again.</b> Finish training, then Next: my lineup, opened your club page on the 2005 page and left the lineup hidden. Now Put back, Optimize and Edit it myself all land on the 🧩 Lineup Builder."] },
     { v: "1.454.0", d: "Dec 28", k: "big", sw: ["sport"], items: ["⚾⚽ <b>Flip between baseball and soccer.</b> SmallBall Soccer's first season starts January 1. The new button by SmallBall's logo takes you to its page in one click, and back again.", "The game is still invite only, so for now it's a look at the front door. <a href=\"https://smallball.club/soccer/\" target=\"_blank\">Countdown and everything we know: smallball.club/soccer</a>."] },
