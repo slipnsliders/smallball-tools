@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.456.0
+// @version      1.456.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -746,7 +746,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.456.0";   // filled in by the build
+  const KIT_VERSION = "1.456.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4961,6 +4961,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.456.1", d: "Dec 29", k: "fix", items: ["🩹 <b>The Deluxe Trainer field comes back by itself.</b> When the browser's graphics restarted in the middle of a session, the men, the field and the names vanished and only shadows and numbers were left. The kit now notices and draws them again in a second or two. Your training was never affected.", "🏷 <b>The club name bar stays put.</b> It could jump between the top of the Deluxe Trainer and under the field, and move the whole screen each time. Now it picks one spot and stays there."], mob: ["🩹 <b>The Deluxe Trainer field comes back by itself.</b> When the browser's graphics restarted in the middle of a session, the men, the field and the names vanished and only shadows and numbers were left. The kit now notices and draws them again in a second or two. Your training was never affected."] },
     { v: "1.456.0", d: "Dec 28", k: "big", sw: ["ptrack"], items: ["🎯 <b>Pitch tracker.</b> Watch a game and open the new <b>Pitches</b> tab in Game Center, beside This game. Every pitch lands on the strike zone, seen from behind the plate, with the real batter standing in. Whole game shows everything one pitcher threw. On a smaller screen the box is right under the game.", "🧑‍⚖️ <b>The umpire is on the job.</b> He calls every ball, strike and out as it happens. Close calls shows the pitches on the edge, where he can go either way."], mob: ["🎯 <b>Pitch tracker on iPads.</b> Open <b>Pitches</b> in the box under the game: every pitch on the strike zone, and an umpire who calls each one. Not on phones."] },
     { v: "1.455.2", d: "Dec 28", k: "fix", items: ["📱 <b>iPhones no longer crash on SmallBall pages.</b> Safari could stop with \"A problem repeatedly occurred\" on the Games page or Home Plate. SmallBall's little live game player used up the phone's memory whenever a kit layout hid it. Now it stays off until it shows."] },
     { v: "1.455.1", d: "Dec 28", k: "fix", items: ["⚾⚽ <b>Phones show both balls now.</b> The baseball and soccer button by the logo is the same two-ball toggle on both games, and ☰ MENU is back on the top line beside it."] },
@@ -7756,6 +7757,10 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // mostly off screen. The kit shows a copy of it, made smaller, at the right end of the kit's top bar, using SmallBall's own
   // banner styles; the club's 🖼 kit logo replaces the baseball when it has one. Its buttons press SmallBall's own. The original
   // row under the field is tucked away while the copy shows. Read-only.
+  // The clock, TP and "about 4 min" words in the bar change width every second. The room check used to follow them, so the banner
+  // hopped between the top bar and SmallBall's spot under the field and pushed the whole trainer up and down (N*S, Dec 28). DTBN
+  // keeps the widest sizes seen for this window and club, with room set aside for long words, so the spot is picked once and stays.
+  const DTBN = { k: "", tm: "", rw: 0, tx: 0, bw: 0, mw: 0, w1: 0 };
   function dtBanner(bar) {
     const o = document.querySelector("#dt .dt-desk .dk-top"), r = document.documentElement; let m = document.getElementById("sbx-dkmini");
     if (!o || !bar || !bar.parentElement) { m?.remove(); document.getElementById("sbx-dktp")?.remove(); r.classList.remove("sbx-dkmini-on"); return; }
@@ -7773,16 +7778,20 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     // Room check (small laptops): centred bar + banner if it fits beside it, else banner pushed right, else no copy (SmallBall's
     // own banner stays under the field).
     const row = bar.parentElement, inRow = row.id === "sbx-dtrow"; m.style.display = ""; row.classList.toggle("sbx-dkm-row", inRow);
-    const rw = row.clientWidth - 24, bw = bar.getBoundingClientRect().width, mw = m.getBoundingClientRect().width;
+    if (team) DTBN.tm = String(team); const key = innerWidth + "|" + DTBN.tm + "|" + inRow, wd = (e) => (e ? e.getBoundingClientRect().width : 0);
+    if (DTBN.k !== key) Object.assign(DTBN, { k: key, rw: 1e9, tx: 425, bw: 0, mw: 0, w1: 0 });
+    const tx = wd(bar.querySelector(".k")) + wd(bar.querySelector(".sbx-eta"));
+    DTBN.tx = Math.max(DTBN.tx, tx); DTBN.bw = Math.max(DTBN.bw, wd(bar) - tx); DTBN.mw = Math.max(DTBN.mw, wd(m)); DTBN.rw = Math.min(DTBN.rw, row.clientWidth - 24);
+    const rw = DTBN.rw, bw = DTBN.bw + DTBN.tx, mw = DTBN.mw;
     let T = document.getElementById("sbx-dktp"); const side = (rw - bw) / 2 - 10; m.style.zoom = ""; m.classList.remove("sbx-dkm-split"); m.style.marginLeft = "";
     let split = false;
     if (inRow && mw > side) {   // a long club name: Team TP moves to the left end and the banner shrinks a little, so the buttons stay in the middle
-      m.classList.add("sbx-dkm-split"); const w1 = m.getBoundingClientRect().width; split = w1 * 0.8 <= side;
+      m.classList.add("sbx-dkm-split"); const w1 = DTBN.w1 = Math.max(DTBN.w1, wd(m)); split = w1 * 0.78 <= side;
       if (split && w1 > side) m.style.zoom = String(Math.floor((620 * side) / w1) / 1000); }
     if (split) { const tp = m.querySelector(".dk-tp"); if (!T) { T = document.createElement("div"); T.id = "sbx-dktp"; }
       if (T.parentElement !== row) row.insertBefore(T, bar); const h = tp ? tp.outerHTML : ""; if (T.dataset.sig !== h) { T.dataset.sig = h; T.innerHTML = h; } }
     else { T?.remove(); m.classList.remove("sbx-dkm-split");
-      if (inRow && mw > side) { row.classList.remove("sbx-dkm-row"); m.style.marginLeft = "12px"; if (bw + mw + 12 > rw) { m.style.display = "none"; r.classList.remove("sbx-dkmini-on"); return; } } }
+      if (inRow && mw > side) { row.classList.remove("sbx-dkm-row"); m.style.marginLeft = "12px"; if (bw + mw + 44 > rw) { m.style.display = "none"; r.classList.remove("sbx-dkmini-on"); return; } } }
     r.classList.add("sbx-dkmini-on");
   }
   // ⏩ Kit speed right above SmallBall's own round FF button (Slip, Dec 21: "Add our speed above the SB FF button. Some folks
@@ -33927,6 +33936,23 @@ html.sbx-y05h.sbx-g5 main { --ink-3: var(--ink-2, #475569); --muted: var(--ink-2
     const a = DTW.team !== t.teamId ? 1 : Math.min(1, 1 - ((performance.now() - DTW.t0) / 1000 - 7) / 0.9); if (!(a > 0)) return;
     g.save(); g.globalCompositeOperation = "source-over"; g.globalAlpha = a; g.drawImage(p, 325, 298, 260, 150); g.restore();
   }
+  // 🩹 Pictures come back by themselves (N*S, Dec 28: men, field and names gone, only shadows and numbers left). When the browser's
+  // graphics restart (a driver hiccup, sleep, a heavy tab), every picture a page has drawn ahead of time goes blank, and DT and the
+  // kit draw the men, the field and the boards ahead of time. A small gold square drawn the same way tells on it: when it is blank,
+  // the kept pictures are thrown out and drawn again. Nothing about the training is touched.
+  const DTG = { c: null, p: null, at: 0 };
+  function dtHealNow(t) {
+    DTG.at = 0; if (t.spr && t.spr.cache instanceof Map) t.spr.cache.clear();
+    t.__sbxLookK = ""; DTPN.c = DTPN.src = null; DTCP.c = null; DTB.C = {}; DTN_C.clear(); DTJ.c = null; DTPL.img = DTPL.c = null;
+  }
+  function dtHeal(t) {
+    const now = performance.now(); if (now - DTG.at < 1000) return; DTG.at = now;
+    const mk = () => { const c = document.createElement("canvas"); c.width = c.height = 300; const x = c.getContext("2d"); x.fillStyle = "#ffd23a"; x.fillRect(0, 0, 300, 300); c.addEventListener("contextrestored", () => { if (DTG.c === c) { DTG.c = null; const d = dtNow(); if (d) dtHealNow(d); } }); return c; };
+    if (!DTG.c) { DTG.c = mk(); return; }
+    if (!DTG.p) { DTG.p = document.createElement("canvas"); DTG.p.width = DTG.p.height = 2; }
+    const x = DTG.p.getContext("2d", { willReadFrequently: true }); x.clearRect(0, 0, 2, 2); x.fillStyle = "#fff"; x.fillRect(0, 0, 1, 2); x.drawImage(DTG.c, 0, 0, 300, 300, 1, 0, 1, 2);
+    const d = x.getImageData(0, 0, 2, 1).data; if (d[3] && !d[7]) { DTG.c = null; dtHealNow(t); }   // the white half proves the test itself drew
+  }
   // 🧱 One outfield wall on the Modern field (Slip, Dec 21: "Fence is peeling off in modern DT"): the Modern picture has its own
   // padded wall painted in, a little wider than DT's grey wall pieces, so the two showed side by side at the ends. On Modern the
   // kit blanks DT's wall pieces (same size, see-through) and the painted wall is the only one; back to classic puts them back.
@@ -34522,7 +34548,7 @@ html.sbx-y05h.sbx-g5 main { --ink-3: var(--ink-2, #475569); --muted: var(--ink-2
   // flickered.) The 5 ms guess is only left for a man drawn outside draw().
   function dtxHook(t) {
     if (t.__sbxDtx) return; t.__sbxDtx = true;
-    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { const nw = performance.now(), nf = this.__sbxNewF; if (nf == null ? nw - (this.__sbxNumAt || 0) > 5 : nf) { if (nf) this.__sbxNewF = false; try { dtSkin(this); dtLook(this); } catch (_) {} try { if (dtWelcomeOn()) dtLookHide(this); } catch (_) {} try { dtPlate(this); } catch (_) {} try { dtJuke(this); } catch (_) {} try { dtPen(this); } catch (_) {} if (dtRoomy()) dtRestNums(this); if (dtCageTagOn()) dtCageTags(this); try { if (dtCagesOn()) dtCagesUnder(this); dtcCageTails(this); } catch (_) {} try { dtnField(this); } catch (_) {} if (dtWelcomeOn()) dtWelcome(this); if (dtHeatOn()) dtHeat(this); } this.__sbxNumAt = nw; } catch (_) {} try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
+    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { const nw = performance.now(), nf = this.__sbxNewF; if (nf == null ? nw - (this.__sbxNumAt || 0) > 5 : nf) { if (nf) this.__sbxNewF = false; try { dtHeal(this); } catch (_) {} try { dtSkin(this); dtLook(this); } catch (_) {} try { if (dtWelcomeOn()) dtLookHide(this); } catch (_) {} try { dtPlate(this); } catch (_) {} try { dtJuke(this); } catch (_) {} try { dtPen(this); } catch (_) {} if (dtRoomy()) dtRestNums(this); if (dtCageTagOn()) dtCageTags(this); try { if (dtCagesOn()) dtCagesUnder(this); dtcCageTails(this); } catch (_) {} try { dtnField(this); } catch (_) {} if (dtWelcomeOn()) dtWelcome(this); if (dtHeatOn()) dtHeat(this); } this.__sbxNumAt = nw; } catch (_) {} try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
       const k = dtSizeK(), g = this.g; if (k === 1 || !g || !m || !isFinite(m.x) || !isFinite(m.y)) return dm.call(this, m, ...a);
       g.save(); try { g.translate(m.x, m.y); g.scale(k, k); g.translate(-m.x, -m.y); return dm.call(this, m, ...a); } finally { g.restore(); } }; }
     try { dtHeatHook(t); } catch (_) {} try { dtCagesHook(t); } catch (_) {} try { dtbHook(t); } catch (_) {}

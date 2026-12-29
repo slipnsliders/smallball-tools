@@ -286,6 +286,23 @@
     const a = DTW.team !== t.teamId ? 1 : Math.min(1, 1 - ((performance.now() - DTW.t0) / 1000 - 7) / 0.9); if (!(a > 0)) return;
     g.save(); g.globalCompositeOperation = "source-over"; g.globalAlpha = a; g.drawImage(p, 325, 298, 260, 150); g.restore();
   }
+  // 🩹 Pictures come back by themselves (N*S, Dec 28: men, field and names gone, only shadows and numbers left). When the browser's
+  // graphics restart (a driver hiccup, sleep, a heavy tab), every picture a page has drawn ahead of time goes blank, and DT and the
+  // kit draw the men, the field and the boards ahead of time. A small gold square drawn the same way tells on it: when it is blank,
+  // the kept pictures are thrown out and drawn again. Nothing about the training is touched.
+  const DTG = { c: null, p: null, at: 0 };
+  function dtHealNow(t) {
+    DTG.at = 0; if (t.spr && t.spr.cache instanceof Map) t.spr.cache.clear();
+    t.__sbxLookK = ""; DTPN.c = DTPN.src = null; DTCP.c = null; DTB.C = {}; DTN_C.clear(); DTJ.c = null; DTPL.img = DTPL.c = null;
+  }
+  function dtHeal(t) {
+    const now = performance.now(); if (now - DTG.at < 1000) return; DTG.at = now;
+    const mk = () => { const c = document.createElement("canvas"); c.width = c.height = 300; const x = c.getContext("2d"); x.fillStyle = "#ffd23a"; x.fillRect(0, 0, 300, 300); c.addEventListener("contextrestored", () => { if (DTG.c === c) { DTG.c = null; const d = dtNow(); if (d) dtHealNow(d); } }); return c; };
+    if (!DTG.c) { DTG.c = mk(); return; }
+    if (!DTG.p) { DTG.p = document.createElement("canvas"); DTG.p.width = DTG.p.height = 2; }
+    const x = DTG.p.getContext("2d", { willReadFrequently: true }); x.clearRect(0, 0, 2, 2); x.fillStyle = "#fff"; x.fillRect(0, 0, 1, 2); x.drawImage(DTG.c, 0, 0, 300, 300, 1, 0, 1, 2);
+    const d = x.getImageData(0, 0, 2, 1).data; if (d[3] && !d[7]) { DTG.c = null; dtHealNow(t); }   // the white half proves the test itself drew
+  }
   // 🧱 One outfield wall on the Modern field (Slip, Dec 21: "Fence is peeling off in modern DT"): the Modern picture has its own
   // padded wall painted in, a little wider than DT's grey wall pieces, so the two showed side by side at the ends. On Modern the
   // kit blanks DT's wall pieces (same size, see-through) and the painted wall is the only one; back to classic puts them back.
@@ -881,7 +898,7 @@
   // flickered.) The 5 ms guess is only left for a man drawn outside draw().
   function dtxHook(t) {
     if (t.__sbxDtx) return; t.__sbxDtx = true;
-    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { const nw = performance.now(), nf = this.__sbxNewF; if (nf == null ? nw - (this.__sbxNumAt || 0) > 5 : nf) { if (nf) this.__sbxNewF = false; try { dtSkin(this); dtLook(this); } catch (_) {} try { if (dtWelcomeOn()) dtLookHide(this); } catch (_) {} try { dtPlate(this); } catch (_) {} try { dtJuke(this); } catch (_) {} try { dtPen(this); } catch (_) {} if (dtRoomy()) dtRestNums(this); if (dtCageTagOn()) dtCageTags(this); try { if (dtCagesOn()) dtCagesUnder(this); dtcCageTails(this); } catch (_) {} try { dtnField(this); } catch (_) {} if (dtWelcomeOn()) dtWelcome(this); if (dtHeatOn()) dtHeat(this); } this.__sbxNumAt = nw; } catch (_) {} try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
+    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { const nw = performance.now(), nf = this.__sbxNewF; if (nf == null ? nw - (this.__sbxNumAt || 0) > 5 : nf) { if (nf) this.__sbxNewF = false; try { dtHeal(this); } catch (_) {} try { dtSkin(this); dtLook(this); } catch (_) {} try { if (dtWelcomeOn()) dtLookHide(this); } catch (_) {} try { dtPlate(this); } catch (_) {} try { dtJuke(this); } catch (_) {} try { dtPen(this); } catch (_) {} if (dtRoomy()) dtRestNums(this); if (dtCageTagOn()) dtCageTags(this); try { if (dtCagesOn()) dtCagesUnder(this); dtcCageTails(this); } catch (_) {} try { dtnField(this); } catch (_) {} if (dtWelcomeOn()) dtWelcome(this); if (dtHeatOn()) dtHeat(this); } this.__sbxNumAt = nw; } catch (_) {} try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
       const k = dtSizeK(), g = this.g; if (k === 1 || !g || !m || !isFinite(m.x) || !isFinite(m.y)) return dm.call(this, m, ...a);
       g.save(); try { g.translate(m.x, m.y); g.scale(k, k); g.translate(-m.x, -m.y); return dm.call(this, m, ...a); } finally { g.restore(); } }; }
     try { dtHeatHook(t); } catch (_) {} try { dtCagesHook(t); } catch (_) {} try { dtbHook(t); } catch (_) {}
