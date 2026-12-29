@@ -9,12 +9,13 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.70 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.91 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.92 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- ⛺ **No camping at #1 on the Hill, starting with Season 2** (Hold the Hill 4.92, Benton, Dec 29): get to #1 however you like, but charge the Ace within 3 days or you drop to #2 and your club is heavy (one spot at a time) until it plays a charge. The clock stops whenever you can't charge the Ace, and a heads-up posts after 2 days. The leaderboard shows the time left.
 - 🗞 **Morning Round-Up: one set of names** (live now; Tournament Central 4.70): the King of the Hill, Hill spots and league leaders are the same in every section. The Hill Report and League Updates are written from the current boards when your paper is made.
 - 🧢 **Sim Cup Manager** (website, not linked anywhere yet; plans count from the January 8 Weekend Sim Cup): at smallball.club/simcup/manager/ you set how your clubs play in the Sim Cup: steals, bunts, pinch hitters and runners, your bullpen, fielders, intentional walks, and orders for one man. Copy it to all your clubs in one press.
 - 🧢 **Today's Jam** (website, live now): a new tight spot every day in [Coaches mode](https://smallball.club/coach/), the same for everybody. Play it with your own club. Your first try counts, the grade is for your calls and not the dice, and afterwards you see how everyone else called it.
