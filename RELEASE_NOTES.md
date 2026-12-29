@@ -8,13 +8,14 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.456.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.69 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.70 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.91 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🗞 **Morning Round-Up: one set of names** (live now; Tournament Central 4.70): the King of the Hill, Hill spots and league leaders are the same in every section. The Hill Report and League Updates are written from the current boards when your paper is made.
 - 🧢 **Sim Cup Manager** (website, not linked anywhere yet; plans count from the January 8 Weekend Sim Cup): at smallball.club/simcup/manager/ you set how your clubs play in the Sim Cup: steals, bunts, pinch hitters and runners, your bullpen, fielders, intentional walks, and orders for one man. Copy it to all your clubs in one press.
 - 🧢 **Today's Jam** (website, live now): a new tight spot every day in [Coaches mode](https://smallball.club/coach/), the same for everybody. Play it with your own club. Your first try counts, the grade is for your calls and not the dice, and afterwards you see how everyone else called it.
 - 🧢 **Coaches mode** (website, an idea we're trying): at [smallball.club/coach](https://smallball.club/coach/) you call the ninth inning for your own club against an even one, or any club you pick. Choose the pitch, the spot and your fielders, or the kind of hit and where it goes. You see the odds, then the dice decide. Find a club by name or ID number. It is one of the pictures that take turns on the website's front page.
