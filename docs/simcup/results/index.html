@@ -34,6 +34,7 @@ table{width:100%;border-collapse:collapse}th{font-size:14px;color:var(--muted);t
 th:first-child,td:first-child{text-align:right;color:var(--gold);font-weight:700;width:38px}th:nth-child(2),td:nth-child(2),th:last-child,td:last-child{text-align:left}
 .club{background:none;border:0;padding:0;margin:0;min-height:0;color:var(--ink);font-weight:700;text-align:left;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--edge)}
 .st{font-size:15px;white-space:nowrap}.st.w{color:var(--ok)}.st.l{color:var(--gold)}.st.o{color:var(--muted)}
+.lgt{display:inline-block;font:800 13px/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#1b1400;background:linear-gradient(#ffe9a3,#e0a92a);border-radius:4px;padding:3px 6px;margin-left:6px}
 .game{border:1px solid var(--edge);border-radius:14px;background:var(--panel);padding:12px 14px;margin:0 0 10px}
 .ln{display:flex;gap:10px;align-items:baseline}.ln span{flex:1}.ln b{font-size:20px;font-variant-numeric:tabular-nums}.ln.lost{color:var(--muted)}.ln.won span{font-weight:700;color:#fff}.ln.won b{color:var(--gold)}
 .smp{display:flex;gap:14px;align-items:center;margin:16px 0 0;padding:14px 18px;border:2px dashed var(--gold);border-radius:14px;background:var(--panel)}.smp[hidden]{display:none}.smp p{margin:0}.smp>b,.smpl h2::after{flex:none;background:var(--gold);color:#1b1400;font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:4px 10px}.smpl h2::after{content:'Sample';display:inline-block;vertical-align:middle;margin-left:12px}
@@ -64,6 +65,8 @@ th:first-child,td:first-child{text-align:right;color:var(--gold);font-weight:700
   function day(t) { return new Date(t).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'America/New_York' }); }
   function when(t) { return day(t) + ', ' + new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' ET'; }
   function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+  var LGD = { 111656: 1, 17020: 1, 122631: 1, 586: 1 };   // 👑 the legends (SIM_LEGENDS in discord-bot/worker.js)
+  function lg(id) { return !SMP && LGD[id] ? ' <span class="lgt">Legend</span>' : ''; }
   function win(g) { return g.a.s > g.b.s ? g.a : g.b; }
   function lose(g) { return g.a.s > g.b.s ? g.b : g.a; }
   function key(g) { return g.cup + ':' + g.id; }
@@ -86,7 +89,7 @@ th:first-child,td:first-child{text-align:right;color:var(--gold);font-weight:700
     return lost(r) > 1 ? '<span class="st o">Out' + (r.lab ? ', ' + esc(r.lab) : '') + '</span>' : r.l ? '<span class="st l">Losers bracket</span>' : '<span class="st w">Winners bracket</span>';
   }
   function gameHtml(g) {
-    var side = function (c, o) { return '<div class="ln ' + (c.s > o.s ? 'won' : 'lost') + '"><span>' + esc(c.n) + '</span><b>' + c.s + '</b></div>'; };
+    var side = function (c, o) { return '<div class="ln ' + (c.s > o.s ? 'won' : 'lost') + '"><span>' + esc(c.n) + lg(c.id) + '</span><b>' + c.s + '</b></div>'; };
     return '<div class="game' + (OPEN[key(g)] ? ' open' : '') + '"><p class="muted">' + esc(bn(g.bk) + ' · ' + (g.lab || 'Game ' + g.id)) + (g.inn !== 9 ? ' · ' + g.inn + ' innings' : '') + '</p>' + side(g.a, g.b) + side(g.b, g.a) + (g.star ? '<p>' + esc(g.star) + '</p>' : '') +
       (g.box ? '<button type="button" class="bx" data-b="' + key(g) + '" aria-expanded="' + !!OPEN[key(g)] + '">' + (OPEN[key(g)] ? 'Hide box score' : 'Box score') + '</button>' + (OPEN[key(g)] ? '<div class="box">' + boxHtml(g) + '</div>' : '') : '') + '</div>';
   }
@@ -119,7 +122,7 @@ th:first-child,td:first-child{text-align:right;color:var(--gold);font-weight:700
     $('now').textContent = SMP ? '' : d.off && !all ? 'This Sim Cup was called off.' : (G.length ? plural(G.length, 'game') + ' in the book.' : 'No games yet.') + (!all && next ? ' Next night: ' + when(next) + '.' : '');
     $('champ').innerHTML = all ? '' : on.map(function (b) { var P = d.res && d.res[b[0]] && d.res[b[0]].places; return P ? '<div class="card champ"><img src="../img/cup.webp" width="223" height="335" alt=""><p>' + b[1] + ' champion</p><b>' + esc(nm[P[0]] || 'Club ' + P[0]) + '</b><p class="muted">' + P.slice(1).map(function (id, i) { return PLACE[i + 1] + ': ' + esc(nm[id] || 'Club ' + id); }).join('<br>') + '</p></div>' : ''; }).join('');
     var T = on.map(function (b) { return [b[1], rows(all, b[0])]; }).filter(function (x) { return x[1].length; });
-    $('s-st').hidden = !T.length; $('st').innerHTML = T.map(function (x) { return (x[0] ? '<h3>' + x[0] + '</h3>' : '') + '<div class="tw"><table><tr><th>#</th><th>Club</th><th>W</th><th>L</th><th class="hm">RF</th><th class="hm">RA</th><th>+/-</th><th>' + (all ? 'Titles' : 'Where they are') + '</th></tr>' + x[1].map(function (r, i) { var df = r.f - r.a; return '<tr><td>' + (i + 1) + '</td><td><button type="button" class="club" data-c="' + esc(r.id) + '">' + esc(r.n) + '</button></td><td>' + r.w + '</td><td>' + r.l + '</td><td class="hm">' + r.f + '</td><td class="hm">' + r.a + '</td><td>' + (df > 0 ? '+' : '') + df + '</td><td>' + (all ? (r.titles ? '🏆 ' + r.titles : '0') : state(r)) + '</td></tr>'; }).join('') + '</table></div>'; }).join('');
+    $('s-st').hidden = !T.length; $('st').innerHTML = T.map(function (x) { return (x[0] ? '<h3>' + x[0] + '</h3>' : '') + '<div class="tw"><table><tr><th>#</th><th>Club</th><th>W</th><th>L</th><th class="hm">RF</th><th class="hm">RA</th><th>+/-</th><th>' + (all ? 'Titles' : 'Where they are') + '</th></tr>' + x[1].map(function (r, i) { var df = r.f - r.a; return '<tr><td>' + (i + 1) + '</td><td><button type="button" class="club" data-c="' + esc(r.id) + '">' + esc(r.n) + '</button>' + lg(r.id) + '</td><td>' + r.w + '</td><td>' + r.l + '</td><td class="hm">' + r.f + '</td><td class="hm">' + r.a + '</td><td>' + (df > 0 ? '+' : '') + df + '</td><td>' + (all ? (r.titles ? '🏆 ' + r.titles : '0') : state(r)) + '</td></tr>'; }).join('') + '</table></div>'; }).join('');
     if (BKT && !all) G = G.filter(function (g) { return String(g.bk) === BKT; });
     $('s-rec').hidden = !G.length; if (G.length) { $('rec-h').textContent = all ? 'All-time records' : 'Cup records'; $('rec').innerHTML = records(G); }
     $('pick').hidden = !G.length; $('pick').innerHTML = '<option value="">All clubs</option>' + Object.keys(nm).map(function (id) { return { id: id, n: nm[id] }; }).sort(function (x, y) { return x.n.localeCompare(y.n); }).map(function (r) { return '<option value="' + esc(r.id) + '"' + (r.id === CLUB ? ' selected' : '') + '>' + esc(r.n) + (SMP ? '' : ' #' + esc(r.id)) + '</option>'; }).join('');

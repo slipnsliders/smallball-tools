@@ -456,6 +456,11 @@ const SIMCUP_NIGHT = { at: Date.UTC(2027, 0, 2, 2, 10), close: Date.UTC(2027, 0,
 // Mo Mode (Benton, Dec 28: "Small Mo Mode bracket every weekend? People could train specific multi pitcher teams", then "7.9* and under and an elite mo mode
 // bracket"): 12 innings, a new pitcher every inning, all 12 men play. Two brackets of SIM_MO clubs from cup SIM_MO_FROM on, for clubs whose owner picked it (`mo`).
 const SIM_BKS = [1, 2, 3, 4, 5, 6], SIM_MO = 8, SIM_MO_FROM = 2, SIM_MO_MEN = 12;
+// 👑 Legends (Benton, Dec 29: "4 Legendary Small ball teams picked. All retired", "entered just like any other team but given a special gold frame", "pick one from each
+// era"): retired clubs that play in Elite from cup SIM_LG_FROM on, as ghosts nobody signs up. They only fill free spots (never push an owner into the Play-In), aren't in
+// when Elite is too short to run, and stay out if their own owner signs them up. s = SmallBall's 1 to 100 stars, lg = the years on the tile. Their skills are one saved
+// snapshot in the private repo (scripts/simcup-legends.json): change a club there and here together, and in scripts/hill-stars.mjs (betting lines).
+const SIM_LG_FROM = 1, SIM_LEGENDS = [{ id: '111656', n: 'The Iliad', s: 94, lg: 'Class of 2002' }, { id: '17020', n: 'The Regulators', s: 92, lg: '2004 to 2005' }, { id: '122631', n: 'The Chicago Mob', s: 88, lg: '2004 to 2009' }, { id: '586', n: 'Fiji Islanders', s: 93, lg: '2016 to 2019' }];
 const SIM_BALL_FROM = 2;   // the first cup played with Standard Sim Cup Ball (steals, bunts, pinch men, bullpens and each owner's plan). Only words on the manager page: the lock turns it on (BALL=1 scripts/simcup-lock.sh, private repo)
 const simBk = (st) => (st == null ? 3 : st < 5 ? 1 : st < 8 ? 2 : 3);
 // Stars as players see them (the Club Kit's star style, Benton Dec 26): SmallBall's 1 to 100 number n rounds UP to a rating, and the decimal is the
@@ -512,6 +517,7 @@ function simField(L, S, cap, final, n, MEN) {
   F.forEach((x) => { if (x.st == null || x.st < 8 || x.bk > 4) return; const p = pick[x.o], a = el[x.id] === 1, b = p && el[p.id] === 1; if (!p || (a && !b) || (a === b && x.st > p.st)) pick[x.o] = x; });
   F.filter((x) => pick[x.o] === x).slice(0, simMax(cap)).forEach((x) => { x.bk = 4; });
   if (final) [[4, 3], [1, 2], [2, 3], [3, 2]].forEach(([a, b]) => { const A = F.filter((x) => x.bk === a); if (A.length && A.length < SIM_FEW) A.forEach((x) => { x.was = x.was || a; x.bk = b; }); });
+  const E = F.filter((x) => x.bk === 4).length; if (n >= SIM_LG_FROM && (E >= SIM_FEW || !final)) SIM_LEGENDS.filter((x) => !F.some((y) => y.id === x.id)).slice(0, Math.max(0, cap - E)).forEach((x, i) => { F.push({ id: x.id, n: x.n, at: 0, st: simShown(x.s), bk: 4, o: 9001 + i, lg: x.lg }); });
   return simSpots(F, cap);
 }
 // 🧢 A manager's plan (Benton, Dec 28: "Sim Cup Manager page where folks can control who's bull pen starter, etc", "Let it batch apply to all their teams"):
