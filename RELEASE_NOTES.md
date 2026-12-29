@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.460.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.460.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.460.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.460.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.461.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.461.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.461.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.461.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.70 |
@@ -33,6 +33,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎨 **On the drawing board** (website): Team Small vs. Team Ball and other Sim Cup ideas being tested, with a link to send yours.
 - 🎬 Website front page: each visit opens on the next picture (ballpark, film, Soccer), and they keep turning while your mouse rests on them.
 - 👋 **Welcome Wagon** (website): [smallball.club/welcome](https://smallball.club/welcome/) lists SmallBall's newest owners. Pick one, copy a starter note, and say hello with a SmallBall Note Card or a game. Its trainer link now carries the club and your words, ready for a kit that can fill the note in. Every card now says when they joined and shows the owner's own little man in their club's colors. New owners who are playing come first, a Recently welcomed list says who said hello, and returning owners have a Welcome back group. The wagon itself rolls across the top of the page.
+
+## December 29, 2026 (Club Kit 1.461.0: Living Parks cards and the tour)
+- 🎟 **Living Parks cards** (Club Kit 1.461.0): watch a game at a park that moves for three minutes and that park's card is yours. There are 23, plus season tickets at 5, 12 and 20 parks. The kit tells you when you've earned one, and they go in your [passport](https://smallball.club/cards/passport/#parks).
+- 🏟 **Tour the living parks**, full screen, at [smallball.club/parks](https://smallball.club/parks/) or from the 🧰 Club Kit button. The parks take turns. Start the wave, call a home run, and get any park for your own games. It's one of the pictures on the website's front page too.
 
 ## December 29, 2026 (Club Kit 1.460.0: ball trail in games)
 - ☄️ **Ball trail in games** (Club Kit 1.460.0): a faint line follows every batted ball, from the bat until a fielder has it or it clears the wall, then fades away. It never covers a man and it moves with 🎥 Follow the ball. It's on to start on computers, phones and iPads. The first time you see it, a small line offers a Turn it off button, and the switch is always in ⚙ → 📺 Game player → ☄️ Ball trail.

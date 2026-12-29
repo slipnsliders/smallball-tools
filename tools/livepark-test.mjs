@@ -14,7 +14,7 @@ let bad = 0; const ok = (c, m, x) => { console.log((c ? "  ok   " : "  FAIL ") +
 const b = FF ? await pw.firefox.launch({ firefoxUserPrefs: { "webgl.force-enabled": true } }) : await pw.chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const wait = (p, ms) => p.waitForTimeout(ms), st = (p) => p.evaluate(() => window.__sbxLive && [__sbxLive.state, __sbxLive.fps, __sbxLive.n || 0, __sbxLive.err || ""]);
 const is = (p, s, ms = 30000) => p.waitForFunction((s) => window.__sbxLive && __sbxLive.state === s, s, { timeout: ms }).then(() => true, () => false);
-async function open({ on = true, park = 12, init = "", art = true, vp = { width: 900, height: 760 }, ctx = {}, code = src } = {}) {
+async function open({ on = true, park = 12, init = "", art = true, watch = "0", vp = { width: 900, height: 760 }, ctx = {}, code = src } = {}) {
   const c = await b.newContext({ viewport: vp, ...ctx }), p = await c.newPage(); p.errs = []; p.got = []; p.on("pageerror", (e) => p.errs.push(e.message.slice(0, 200)));
   await p.route("**/*", (x) => {
     const u = new URL(x.request().url()); if (/^(data|blob):/.test(u.protocol)) return x.continue();
@@ -24,7 +24,7 @@ async function open({ on = true, park = 12, init = "", art = true, vp = { width:
     return x.fulfill({ status: 404, contentType: "application/json", body: "{}" });
   });
   await p.addInitScript(({ s, on }) => { if (on && !localStorage.getItem("sbx-skins")) localStorage.setItem("sbx-skins", JSON.stringify({ 12: { src: s, name: "Modern Ocean Park" } })); }, { s: skin, on }); await p.addInitScript(init + ";" + code);
-  await p.goto(`https://play.smallball.com/training?demo&watch=0&park=${park}`, { waitUntil: "load" }); await p.waitForFunction(() => window.smallball && window.smallballView, null, { timeout: 60000 }); return { p, c };
+  await p.goto(`https://play.smallball.com/training?demo&watch=${watch}&park=${park}`, { waitUntil: "load" }); await p.waitForFunction(() => window.smallball && window.smallballView, null, { timeout: 60000 }); return { p, c };
 }
 // the park texture itself, read back from the graphics card
 const read = (p) => p.evaluate(() => { const k = __sbxLive.on, g = k.gl, was = g.getParameter(g.FRAMEBUFFER_BINDING), f = g.createFramebuffer(), W = k.still.width, H = k.still.height, d = new Uint8Array(W * H * 4); g.bindFramebuffer(g.FRAMEBUFFER, f); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, k.tex, 0); g.readPixels(0, 0, W, H, g.RGBA, g.UNSIGNED_BYTE, d); g.bindFramebuffer(g.FRAMEBUFFER, was); g.deleteFramebuffer(f);
@@ -40,6 +40,9 @@ await Promise.all([(async () => {
   for (const [o, m] of [[{ on: false, park: 9 }, "a park that isn't on the list: left alone"], [{ park: 9 }, "another park with the skin saved: left alone"]]) { const { p, c } = await open(o); await wait(p, 2500); const s = await st(p); ok(s[0] === "not a living park" && !p.got.length, m, s); ok(!p.errs.length, "no page errors", p.errs); await c.close(); }
   { const { p, c } = await open({ on: false, park: 2 }); ok(await is(p, "on"), "SmallBall's own League Park: the crowd moves", await st(p)); ok(p.got.length === 1, "only its mask is fetched", p.got); const d = () => p.evaluate(() => __sbxLive.cheer); await p.waitForFunction(() => __sbxLive.n > 3, null, { timeout: 20000 }); const a = await d();
     await p.evaluate(() => { const s = smallball.score.slice(); s[1] += 1; Object.defineProperty(smallball, "score", { configurable: true, get: () => s.slice() }); }); await p.waitForFunction(() => __sbxLive.cheer > 0.6, null, { timeout: 15000 }).catch(() => 0); const z = await d(); ok(a < 0.05 && z > 0.6, "home run scored: they jump up", [a, z]); const r = await read(p); ok(r.field < 0.5, "the field doesn't move", r.field); await shot(p, "3-league"); ok(!p.errs.length, "no page errors", p.errs); await c.close(); }
+  { const fast = "const SI=window.setInterval;window.setInterval=(f,ms,...a)=>SI(f,ms===5000?60:ms,...a)", seen = (p) => p.evaluate(() => JSON.parse(localStorage.getItem("sbx-parks-seen") || "{}"));   // 5 seconds of watching = 60 ms here
+    const { p, c } = await open({ on: false, park: 2, watch: "00", init: fast }); ok(await p.waitForFunction(() => /sb-league/.test(localStorage.getItem("sbx-parks-seen") || ""), null, { timeout: 30000 }).then(() => true, () => false), "three minutes of a game: this park's card is earned", await seen(p)); ok((await seen(p))["sb-league"][1] === "SmallBall's League Park", "with its name", await seen(p)); await c.close();
+    const q = await open({ on: false, park: 2, init: fast }); await wait(q.p, 6000); ok(!Object.keys(await seen(q.p)).length, "a practice game doesn't count", await seen(q.p)); await q.c.close(); }
   { const { p, c } = await open({ ctx: { reducedMotion: "reduce" } }); await wait(p, 2500); const s = await st(p); ok(s[0] === "off" && !p.got.length, "less motion: still, nothing fetched", s); await c.close(); }
   { const { p, c } = await open({ art: false }); ok(await is(p, "no art", 45000), "art won't load: still picture, no harm", await st(p)); ok(!p.errs.length, "no page errors", p.errs); await c.close(); }
   { const { p, c } = await open({ art: "smallball.club" }); ok(await is(p, "on"), "first address down: the second one is used", p.got.length); await c.close(); }

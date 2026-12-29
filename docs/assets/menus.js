@@ -17,7 +17,7 @@
   // Which top item a page belongs to (longest matching start of its address wins).
   var OWN = {
     'play/': ['hill/', 'fantasy/', 'league/', 'scl/', 'tournaments/', 't/', 'tournament-kit/', 'vault/', 'playoff/', 'brawl/', 'hold-the-hill/', 'fun/', 'hit/', 'coach/', 'derby/', 'soccer/', 'signup/', 'simcup/', 'forum/', 'featured/', 'guides/hill.html', 'guides/tournaments.html'],
-    'live/': ['plays/', 'sbsn', 'booth/', 'hottakes/', 'tonight/', 'broadcast-kit/', 'guides/sbsn.html'],
+    'live/': ['plays/', 'parks/', 'sbsn', 'booth/', 'hottakes/', 'tonight/', 'broadcast-kit/', 'guides/sbsn.html'],
     'stats/': ['realstats/', 'records/', 'history/', 'challenges/', 'honor/', 'owners/', 'sky/', 'archive/'],
     'forums/': ['welcome/', 'clans/', 'cards/', 'rips/', 'grab/', 'lore/', 'inbox/', 'guides/clans.html', 'guides/community.html'],
     'club-kit/': ['update/', 'skins/', 'logos/', 'alerts/', 'app/', 'look/', 'guides/', 'privacy/']
@@ -73,6 +73,7 @@
         ['🟣', 'Watch on Twitch', 'twitch.tv/smallballsportsnetwork', 'https://www.twitch.tv/smallballsportsnetwork'],
         ['📣', 'Ask for a live broadcast', 'SBSN not on Twitch right now? Say you\'d watch', 'sbsn/want/'],
         ['🎬', 'Plays to watch', 'Wild endings, opened right before the big play', 'plays/'],
+        ['🏟', 'Living parks', 'A full-screen tour of the parks that move', 'parks/'],
         ['📈', 'SBSN viewers', 'Channel + Twitch crowd history, goals, share', 'sbsn/viewers/']]],
       ['Be on the show', [
         ['📼', 'Send a clip', 'Your best play could air on SmallBall Tonight', 'tonight/submit/'],
