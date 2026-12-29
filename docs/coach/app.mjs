@@ -1,5 +1,6 @@
 // 🧢 Coaches mode, the page. The odds and rules are in rules.mjs.
-import * as R from "./rules.mjs?v=1";
+import * as R from "./rules.mjs?v=2";
+import * as Q from "./jams.mjs?v=1";
 const $ = (i) => document.getElementById(i), calm = matchMedia("(prefers-reduced-motion: reduce)").matches, cl = (v, a, b) => Math.max(a, Math.min(b, v));
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const mem = { get: (k) => { try { return JSON.parse(localStorage.getItem("coach-" + k)); } catch (_) { return null; } }, set: (k, v) => { try { localStorage.setItem("coach-" + k, JSON.stringify(v)); } catch (_) { /* private window */ } } };
@@ -33,7 +34,7 @@ let picked = false;   // true once you chose the other club yourself
 function use(i, c) { if (!c) return; side[i] = c; if (i === 0) { mem.set("club", c.t); if (!picked) { seen.clear(); side[1] = even(); } } $("q" + i).value = ""; $("f" + i).replaceChildren(); cards(); }
 function cards() {
   side.forEach((c, i) => { if (!c) return; $("n" + i).textContent = c.n; $("s" + i).textContent = [stars(c), c.t && "ID " + c.t, i ? (picked ? "Your pick" : "An even match for you") : c.t ? "Your club" : "A made-up club, until you pick yours"].filter(Boolean).join(" · "); $("l" + i).innerHTML = c.men.map((m) => `<li><b>${POS[m.pos]}</b>${esc(m.n)}</li>`).join(""); });
-  $("start").disabled = !side[1] || !ready; const u = new URL(location.href); for (const [k, v] of [["club", side[0].t], ["vs", picked && side[1].t], ["play", kind]]) v ? u.searchParams.set(k, v) : u.searchParams.delete(k); history.replaceState(null, "", u);
+  jamBox(); $("start").disabled = !side[1] || !ready; const u = new URL(location.href); for (const [k, v] of [["club", side[0].t], ["vs", picked && side[1].t], ["play", kind]]) v ? u.searchParams.set(k, v) : u.searchParams.delete(k); history.replaceState(null, "", u);
 }
 function find(i) {
   const q = $("q" + i).value.trim().toLowerCase(), f = $("f" + i); f.replaceChildren(); const id = (q.match(/^(?:id\s*)?#?\s*(\d+)$/) || q.match(/\/teams?\/(\d+)/) || [])[1];   // "1008", "#1008", or a pasted club link
@@ -79,24 +80,25 @@ const ORD = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", 
 const NAMES = { k: "Strikeout", dp: "Double play", go: "Out", lo: "Out", fo: "Out", bb: "Walk", s: "Single", d: "Double", t: "Triple", hr: "Homer" }, HIT = ["s", "d", "t"], REACH = ["bb", "s", "d", "t", "hr"];
 const COLS = { hit: { k: "#59637a", dp: "#7c1524", go: "#80502b", bb: "#2c8a4b", s: "#2c8a4b", d: "#1f78b8", t: "#7450c8", hr: "#a87000" }, pitch: { k: "#1f78b8", dp: "#7450c8", go: "#2a7f47", bb: "#80502b", s: "#a8501c", d: "#a83226", t: "#8b2340", hr: "#5f1030" } };
 let G = null, heat = [], over = -1, img = {}, ph = "", call = null, film = null, tau = 0, last = 0, win = [30, 100, 740, 500], w = 0, h = 0, dpr = 1, ms = 1, us, them;
-const c = $("cv").getContext("2d"), YOU = () => G.T[0], FOE = () => G.T[1], bat = () => (G.half === "hit" ? YOU() : FOE()), glove = () => (G.half === "hit" ? FOE() : YOU()), M = () => bat().men[G.at], hitting = () => G.half === "hit";
+const c = $("cv").getContext("2d"), YOU = () => G.T[0], FOE = () => G.T[1], bat = () => (G.half === "hit" ? YOU() : FOE()), glove = () => G.field || (G.half === "hit" ? FOE() : YOU()), M = () => bat().men[G.at], hitting = () => G.half === "hit";
 const setNow = () => (hitting() ? R.autoSet(M(), G.b, G.o) : call[2]), val = (x) => G.C.worth(G.at, G.b, G.o, G.r, x), now = () => G.C.value(G.at, G.b, G.o, G.r), pc = (v) => (v > .995 && v < 1 ? "99%" : Math.round(v * 100) + "%");
 const name = (x) => (x[0] === "walk" ? "Walk him" : (hitting() ? R.TYPES : R.PITCHES)[x[0]] + " " + R.where(G.half, x)), odds = (x) => G.C.odds(G.at, x, G.b, G.o), reach = (o) => o.slice(5).reduce((a, b) => a + b, 0), lower = (s) => s[0].toLowerCase() + s.slice(1);
 const coach = () => (hitting() ? "Nico" : "Dottie Mae"), face = (p) => { $("coach").src = `img/${hitting() ? "nico" : "dottie"}-${p}.webp`; $("coach").alt = coach(); };
 let played = 0;
-function start() {
-  const T = side.map((s) => R.teamOf(s.men)), g = R.game(kind, ...T); G = { T, kind, C: g.C, bottom: g.bottom, half: g.half, at: kind === "both" || !played ? 0 : Math.random() * 9 | 0, b: 0, o: 0, r: 0, you: g.runs[0], foe: g.runs[1], log: [], good: 0, need: kind === "hit" ? 2 : 0 }; played++;
-  const y = side[0], f = side[1], same = y.hat === f.hat && y.uni === f.uni; us = paint(y.hat, y.uni, 1); them = same ? paint(0xf5, 8, 2) : paint(f.hat, f.uni, 2);
+function start() { begin(side[1], (T) => { const g = R.game(kind, ...T); return { kind, C: g.C, bottom: g.bottom, half: g.half, at: kind === "both" || !played ? 0 : Math.random() * 9 | 0, you: g.runs[0], foe: g.runs[1], need: kind === "hit" ? 2 : 0, stop: kind === "pitch" ? 2 : 5 }; }); }
+function begin(f, make) {
+  const T = [side[0], f].map((s) => R.teamOf(s.men)); G = { T, vs: f, b: 0, o: 0, r: 0, log: [], good: 0, ...make(T) }; played++;
+  const y = side[0], same = y.hat === f.hat && y.uni === f.uni; us = paint(y.hat, y.uni, 1); them = same ? paint(0xf5, 8, 2) : paint(f.hat, f.uni, 2);
   $("intro").hidden = $("setup").hidden = true; $("play").hidden = false; call = null; size(); $("play").scrollIntoView({ block: "start" }); ask();
 }
-function leave() { ph = ""; G = null; $("intro").hidden = $("setup").hidden = false; $("play").hidden = true; scrollTo(0, 0); }
-function sb() { $("sb").innerHTML = `<span>${G.kind === "both" && !hitting() ? "Top" : "Bottom"} 9th</span><span>Them<b>${G.foe}</b> &nbsp;You<b>${G.you}</b></span><span>Outs${[0, 1, 2].map((i) => `<i class="${i < G.o ? "o" : ""}"></i>`).join("")}</span><span>Win<b>${pc(G.end ?? G.now?.after ?? now())}</b></span>`; }
+function leave() { ph = ""; G = null; $("intro").hidden = $("setup").hidden = false; $("play").hidden = true; scrollTo(0, 0); jamBox(); }
+function sb() { $("sb").innerHTML = `<span>${G.kind === "both" && !hitting() ? "Top" : "Bottom"} ${G.inn || "9th"}</span><span>Them<b>${G.foe}</b> &nbsp;You<b>${G.you}</b></span><span>Outs${[0, 1, 2].map((i) => `<i class="${i < G.o ? "o" : ""}"></i>`).join("")}</span><span>Win<b>${pc(G.end ?? G.now?.after ?? now())}</b></span>`; }
 const LOOK = { std: "They’re in their normal spots.", left: "They’re shading toward left field.", right: "They’re shading toward right field.", in: "Their infield is in, to cut off the run.", deep: "Their outfield is deep." };
 const scout = (m) => (m.p >= 7 && m.c <= 4 ? "Big power, but he swings through a lot." : m.p >= 7 ? "He can hit it out. Careful." : m.c >= 7 ? "He puts everything in play." : m.c <= 3 ? "He misses a lot." : m.p <= 2 ? "Not much power." : "A little of everything.") + (m.L ? " Bats left." : "");
 const sk = (L) => `<div class="sk">${L.map(([n, v]) => `<div style="--v:${v * 10 + 10}%">${n}<b>${v + 1}</b></div>`).join("")}</div>`;
 function ask() {
   ph = "ask"; $("board").classList.add("asking"); film = null; G.now = null; $("call").textContent = ""; const m = M(), h = hitting(); if (h) call = [call && R.TYPES[call[0]] ? call[0] : "line", -1]; else call = call && R.PITCHES[call[0]] ? [call[0], -1, "std", 0] : ["fast", -1, "std", 0];
-  sb(); face("point"); $("top").innerHTML = `<h2>${esc(m.n)} is up, batting ${ORD[G.at]}</h2><p>${h ? LOOK[setNow()] + (m.L ? " He bats left." : "") : scout(m)}</p>` + sk([["Contact", m.c], ["Power", m.p], [h ? "Their pitcher" : "Your pitcher", glove().arm]]);
+  sb(); face("point"); $("top").innerHTML = `<h2>${esc(m.n)} is up, batting ${ORD[G.at]}</h2><p>${h ? LOOK[setNow()] + (m.L ? " He bats left." : "") : scout(m)}${G.twist || ""}</p>` + sk([["Contact", m.c], ["Power", m.p], [h ? "Their pitcher" : "Your pitcher", glove().arm]]);
   $("ty").hidden = !h; $("mound").hidden = h; $("strip").hidden = false;
   if (h) $("ty").innerHTML = Object.entries(R.TYPES).map(([k, n]) => `<button class="pick" data-t="${k}">${n}</button>`).join("");
   else $("mound").innerHTML = `<div><div id="zone"></div><div class="ax">${(m.L ? ["Outside", "Inside"] : ["Inside", "Outside"]).map((x) => `<span>${x}</span>`).join("")}</div></div><div id="throws">${Object.entries(R.PITCHES).map(([k, n]) => `<button class="pick" data-t="${k}">${n}</button>`).join("")}<label>Your fielders<select id="set">${Object.entries(R.SETS).map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select></label></div>`;
@@ -107,8 +109,8 @@ function pick(x) {
   if (ph !== "ask") return; const h = hitting(); call = h || x[0] === "walk" || x[1] < 0 ? x : R.pitchCall(M(), x[0], x[1], x[2]);
   document.querySelectorAll("#ty button,#throws button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.t === call[0])); if (!h) $("set").value = call[2]; spots(); zone(); told();
   const set = call[1] >= 0;
-  $("acts").innerHTML = `<button class="go" id="roll" ${set ? "" : "disabled"}>${set ? "Roll the dice" : h ? "Tap a zone on the field" : "Tap a spot in the zone"}</button><div class="two"><button class="alt" id="ask">Ask ${h ? "Nico" : "Dottie"}</button>${h ? "" : '<button class="alt" id="bb">Walk him</button>'}</div>`;
-  $("roll").onclick = roll; $("ask").onclick = () => { const b = best()[1]; pick(b); $("info").insertAdjacentHTML("beforeend", `<p style="margin-top:6px">${coach()}: “${why(b)}”</p>`); }; if (!h) $("bb").onclick = () => pick(["walk", 4, "std", 0]);
+  $("acts").innerHTML = `<button class="go" id="roll" ${set ? "" : "disabled"}>${set ? "Roll the dice" : h ? "Tap a zone on the field" : "Tap a spot in the zone"}</button><div class="two"><button class="alt" id="ask">Ask ${h ? "Nico" : "Dottie"}</button>${h || G.noWalk ? "" : '<button class="alt" id="bb">Walk him</button>'}</div>`;
+  $("roll").onclick = roll; $("ask").onclick = () => { const b = best()[1]; pick(b); $("info").insertAdjacentHTML("beforeend", `<p style="margin-top:6px">${coach()}: “${why(b)}”</p>`); }; if ($("bb")) $("bb").onclick = () => pick(["walk", 4, "std", 0]);
 }
 const best = () => G.C.best(G.at, G.b, G.o, G.r);
 function why(x) {
@@ -188,23 +190,67 @@ function shoot(res, type, a, set, r) {
 }
 function done() {
   const g = G.now, r = g.r, h = g.half === "hit", m = g.m, team = glove(); ph = "told"; $("board").classList.remove("asking"); G.b = r.bases; G.o = r.outs; G.r += r.runs; if (h) G.you += r.runs; else G.foe += r.runs; G.at = (G.at + 1) % 9;
-  const cost = g.b[0] - g.v, ok = cost < .025, bunt = g.type === "bunt", safe = REACH.includes(g.res), nice = safe === h; if (ok) G.good++; G.log.push([m.n, lower(name(g.call)), label(g.res, g.call), h]);
-  const half = G.o > 2 || (h ? G.r >= G.need : G.kind === "pitch" ? G.r > 1 : G.r >= 5), swap = half && !h && G.kind === "both" && G.r < 5, over = half && !swap;
+  const cost = g.b[0] - g.v, ok = cost < .025, bunt = g.type === "bunt", safe = REACH.includes(g.res), nice = safe === h; if (ok) G.good++; if (G.jam) { G.pts.push(Q.points(cost)); G.first ||= g.call[0] === "walk" ? "walk" : g.call[0] + "/" + g.call[1]; } G.log.push([m.n, lower(name(g.call)), label(g.res, g.call), h]);
+  const half = G.o > 2 || (h ? G.r >= G.need : G.r >= G.stop), swap = half && !h && G.kind === "both" && G.r < G.stop, over = half && !swap;
   if (over) G.end = G.you > G.foe ? 1 : G.you === G.foe ? .5 : 0;
   if (swap) { G.need = G.r + 1; G.C = G.bottom(G.need); G.next = 1; }
   g.after = over ? G.end : swap ? G.C.value(0, 0, 0, 0) : now();
+  if (G.jam && !G.practice) jamKeep(over);
   const runs = r.runs && !(g.res === "hr" && r.runs === 1) ? (r.runs > 1 ? `, ${r.runs} score` : g.res === "go" || g.res === "fo" || g.res === "dp" ? ", but a run scores" : ", a run scores") : "";
   $("call").textContent = over && h && G.end === 1 ? "You win it!" : over && !h && G.end === 1 ? "Ballgame!" : label(g.res, g.call) + runs + (safe || g.res === "k" && !bunt ? "!" : "");
   const w = film.who >= 0 ? WHO[film.who] : 0, f = w && team.men.find((q) => q.pos === w), to = f ? ` to ${esc(f.n)} ${w > 6 ? "in " : w > 1 ? "at " : "on "}${w === 1 ? "the mound" : LONG[w]}` : "";
   const did = { k: bunt ? "pops up the bunt" : "strikes out", dp: g.type === "line" ? `lines into two${to}` : `hits into two${to}`, go: `${bunt ? "bunts out" : "grounds out"}${to}`, lo: `lines out${to}`, fo: `flies out${to}`, bb: "walks", s: "singles", d: "doubles", t: "triples", hr: "homers" }[g.res], liked = g.b[1][0] === "walk" ? "walked him" : `gone ${lower(name(g.b[1]))}`;
   const v = ok ? (nice || g.call[0] === "walk" ? "Good call, and it paid off." : "Good call, tough roll. You’d make that one again.").replace("and it paid off", g.call[0] === "walk" ? "take the open base" : "and it paid off") : cost < .07 ? `Fair call. I’d have ${liked}.` : `${nice ? "You got away with one" : h ? "That was a long shot" : "I didn’t love that one"}. I’d have ${liked}.`;
   sb(); face(nice || ok ? "proud" : "point"); $("top").innerHTML = `<h2>${g.n ? `Rolled ${g.n}: ` : ""}${esc(m.n)} ${did}</h2><p>${coach()}: “${v}”</p>`; $("info").innerHTML = g.n ? legend(g.o, g.call) : "";
-  $("acts").innerHTML = `<button class="go" id="next">${over ? "See how you did" : swap ? "Go hit" : esc(M().n) + " is up next"}</button>`; $("next").onclick = over ? end : () => { if (G.next) { Object.assign(G, { next: 0, half: "hit", at: 0, b: 0, o: 0, r: 0 }); call = null; } ask(); }; $("next").focus({ preventScroll: true });
+  $("acts").innerHTML = `<button class="go" id="next">${over ? "See how you did" : swap ? "Go hit" : esc(M().n) + " is up next"}</button>`; $("next").onclick = over ? (G.jam ? jamEnd : end) : () => { if (G.next) { Object.assign(G, { next: 0, half: "hit", at: 0, b: 0, o: 0, r: 0 }); call = null; } ask(); }; $("next").focus({ preventScroll: true });
 }
 function end() {
-  ph = "end"; const e = G.end, s = `${Math.max(G.you, G.foe)} to ${Math.min(G.you, G.foe)}`; $("strip").hidden = true; face(e ? "proud" : "point"); $("top").innerHTML = `<h2>${e === 1 ? `You beat ${esc(side[1].n)}, ${s}!` : e ? `Tied with ${esc(side[1].n)}. On to extras!` : `${esc(side[1].n)} win, ${s}`}</h2><p>Good calls: <b>${G.good} of ${G.log.length}</b>. The dice do the rest.</p>`;
+  ph = "end"; const e = G.end, s = `${Math.max(G.you, G.foe)} to ${Math.min(G.you, G.foe)}`; $("strip").hidden = true; face(e ? "proud" : "point"); $("top").innerHTML = `<h2>${e === 1 ? `You beat ${esc(G.vs.n)}, ${s}!` : e ? `Tied with ${esc(G.vs.n)}. On to extras!` : `${esc(G.vs.n)} win, ${s}`}</h2><p>Good calls: <b>${G.good} of ${G.log.length}</b>. The dice do the rest.</p>`;
   $("info").innerHTML = `<ul class="log">${G.log.slice(-9).map((l) => `<li><span><b>${esc(l[0])}</b> ${l[1]}</span><b>${l[2]}</b></li>`).join("")}</ul>`; $("acts").innerHTML = '<button class="go" id="again">Play it again</button><button class="alt" id="swap">Change clubs</button>'; $("again").onclick = start; $("swap").onclick = leave;
 }
+// ── 🧢 Today's Jam ── one spot a day, the same for everybody. Your first try counts; it's kept after every batter, so a closed tab doesn't lose it
+const JAMS = "https://smallball-bot.bamafan425.workers.dev/coachjam", FOES = { ...Q.RIVALS, men: Q.RIVALS.men.map(([n, pos, r], i) => man(-20 - i, n, pos, r, n === "Ringo" || n === "Zip" ? 1 : 0)) };
+const LET = (p) => p.reduce((a, b) => a + b, 0) / p.length, TWIST = (j) => (j.wind > 1 ? " The wind is blowing out." : j.wind ? " Nothing carries tonight." : "") + (j.noWalk ? " No walking him on purpose." : ""), WON = { hit: ["They held on", "You tied it", "You won it"], pitch: ["They won it", "They tied it", "You got out of it"] };
+let jd = Q.today(), crowdOf = {};
+const jamRow = () => { const x = mem.get("jam"); return x && x.d === jd ? x : null; }, straight = () => { const s = mem.get("days"); return s && (s.d === jd || s.d === Q.before(jd)) ? s.n : 0; };
+const diamond = (b) => `<svg viewBox="0 0 64 50" width="92" height="72" role="img" aria-label="${["", "first", "second", "first and second", "third", "first and third", "second and third", "the bases loaded"][b] ? "Men on " + ["", "first", "second", "first and second", "third", "first and third", "second and third", "all three bases"][b] : "Nobody on"}">${[[46, 30, 1], [32, 16, 2], [18, 30, 4]].map(([x, y, k]) => `<rect x="${x - 8}" y="${y - 8}" width="16" height="16" transform="rotate(45 ${x} ${y})" fill="${b & k ? "#f2b705" : "#1d4033"}" stroke="#f4ebd9" stroke-width="2"/>`).join("")}</svg>`;
+function jamBox() {
+  if (!$("jam")) return; jd = Q.today(); const j = Q.jamOf(jd), x = jamRow(), n = Q.number(jd), [hh, mm] = new Intl.DateTimeFormat("en-GB", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit" }).format(Date.now()).split(":").map(Number), left = 1440 - hh * 60 - mm, H = Math.floor(left / 60), days = straight();
+  $("jam").innerHTML = `<div class="jm">${diamond(j.b)}<div><p class="jk">Today’s Jam #${n}</p><h2>${j.n}</h2><p>${j.t}</p><p class="js"><b>${j.h ? "You hit" : "You pitch"}</b><b>You ${j.s[0]}, them ${j.s[1]}</b><b>${["Nobody", "One", "Two"][j.o]} out</b></p></div></div>` +
+    (x && x.done ? `<p class="jr">Your calls: <b>${Q.grade(x.g)}</b> · ${WON[j.h ? "hit" : "pitch"][x.w]}${days > 1 ? ` · ${days} days straight` : ""}</p><div id="jc"></div>` : "") +
+    `<div class="jb"><button class="${x && x.done ? "alt" : "go"}" id="jgo">${x && x.done ? "Play it again for practice" : x ? "Finish today’s jam" : "Play today’s jam"}</button><span>${x && x.done ? "" : side[0].t ? `With ${esc(side[0].n)}. Your first try counts.` : "Find your club below first, or play with the Sandlot Nine. Your first try counts."} New jam in ${H ? H + (H === 1 ? " hour" : " hours") : left + " minutes"}.</span></div>`;
+  $("jgo").disabled = !ready; $("jgo").onclick = () => jamStart(!!(x && x.done)); if (x && x.done) { crowd($("jc"), x); jamSend(); }
+}
+function jamStart(practice) {
+  jd = Q.today(); const j = Q.jamOf(jd), x = practice ? null : jamRow(), was = side[0]; if (x && x.club !== was.t) side[0] = load(x.club) || HOUSE;   // finish with the club you started with
+  begin(FOES, (T) => { const g = R.jam(j, ...T); return { kind: "jam", jam: j, day: jd, practice, club: side[0].t, C: g.C, half: g.half, field: g.field, stop: g.stop, need: g.stop, at: j.at, b: j.b, o: j.o, you: j.s[0], foe: j.s[1], inn: j.inn, noWalk: j.noWalk, twist: TWIST(j), pts: [], first: "", ...(x && x.st) }; }); side[0] = was;
+}
+function jamKeep(over) {
+  const row = { d: G.day, club: G.club, st: { at: G.at, b: G.b, o: G.o, r: G.r, you: G.you, foe: G.foe, log: G.log, good: G.good, pts: G.pts, first: G.first } };
+  if (over) { Object.assign(row, { done: 1, g: Math.round(LET(G.pts)), w: G.end === 1 ? 2 : G.end ? 1 : 0, c: G.first, side: G.half, st: 0 }); const s = mem.get("days"); if (!s || s.d !== G.day) mem.set("days", { d: G.day, n: s && s.d === Q.before(G.day) ? s.n + 1 : 1 }); }
+  mem.set("jam", row); if (over) jamSend();
+}
+let sending = null;
+function jamSend() {   // your first call and grade, no name and no club. If it doesn't get through, it goes with the next visit
+  const x = mem.get("jam"); if (!x || !x.done || x.sent || sending) return sending; let id = mem.get("me"); if (!id) mem.set("me", id = [...crypto.getRandomValues(new Uint8Array(16))].map((v) => v.toString(16).padStart(2, "0")).join(""));
+  return sending = fetch(JAMS, { method: "POST", body: JSON.stringify({ id, d: x.d, side: x.side, c: x.c, w: x.w, g: x.g }) }).then((r) => r.json().then((o) => { if (o.ok) crowdOf[x.d] = o; if (o.ok || r.status === 400) mem.set("jam", { ...x, sent: 1 }); })).catch(() => {}).finally(() => { sending = null; });
+}
+async function crowd(el, x) {   // how everyone called it
+  el.innerHTML = "<p>Counting everyone’s calls…</p>"; await jamSend(); let o = crowdOf[x.d]; if (!o) try { o = await J(JAMS + "?d=" + x.d); if (o.ok) crowdOf[x.d] = o; } catch (_) { /* the bot is out: say so below */ }
+  if (!el.isConnected) return; if (!o || !o.ok) { el.innerHTML = "<p>Everyone’s calls didn’t load. Try again in a bit.</p>"; return; } if (o.n < 2) { el.innerHTML = "<p>You’re the first one today. Come back later to see how everyone called it.</p>"; return; }
+  const by = {}, name = { ...R.TYPES, ...R.PITCHES, walk: "Walk him" }, mine = x.c.split("/")[0], pct = (v) => Math.round(v / o.n * 100); for (const [k, v] of Object.entries(o.calls)) { const t = k.split("/")[0]; by[t] = (by[t] || 0) + v; }
+  const top = Object.entries(o.calls).sort((a, b) => b[1] - a[1])[0][0].split("/"), spot = top[0] === "walk" ? "" : R.where(x.side, [top[0], +top[1]]);
+  el.innerHTML = `<p><b>How everyone started</b> (${o.n} coaches)</p><ul class="cr">${Object.entries(by).sort((a, b) => b[1] - a[1]).map(([t, v]) => `<li class="${t === mine ? "me" : ""}"><span>${name[t]}${t === mine ? " (you)" : ""}</span><i style="--w:${pct(v)}%"></i><b>${pct(v)}%</b></li>`).join("")}</ul><p>${spot ? `Most common first call: ${lower(name[top[0]])} ${spot}. ` : ""}${pct(o.won)}% ${x.side === "hit" ? "won it" : "got out of it"}. Average grade: ${Q.grade(o.g)}.</p>`;
+}
+function jamEnd() {
+  ph = "end"; const g = Math.round(LET(G.pts)), w = G.end === 1 ? 2 : G.end ? 1 : 0, x = jamRow() || {}, days = straight(), real = !G.practice && x.done; $("strip").hidden = true; face(w || g >= 85 ? "proud" : "point");
+  $("top").innerHTML = `<h2>${WON[G.half][w]}, ${G.you} to ${G.foe}${w === 2 ? "!" : ""}</h2><p>${G.practice ? "Practice calls" : "Your calls"}: <b class="gr">${Q.grade(g)}</b> The grade is for your calls. The dice don’t count.${real && days > 1 ? ` <b>${days} days straight.</b>` : ""}</p>`;
+  $("info").innerHTML = `<ul class="log">${G.log.slice(-4).map((l) => `<li><span><b>${esc(l[0])}</b> ${l[1]}</span><b>${l[2]}</b></li>`).join("")}</ul><div id="jcr"></div>`; if (x.done) crowd($("jcr"), x);
+  $("acts").innerHTML = `${real ? '<button class="go" id="share">Copy my result</button>' : '<button class="go" id="again">Try it again</button>'}<div class="two">${real ? '<button class="alt" id="again">Practice it</button>' : ""}<button class="alt" id="swap">Back to the start</button></div>`;
+  $("again").onclick = () => jamStart(true); $("swap").onclick = leave;
+  if (real) $("share").onclick = async () => { const t = `🧢 Today's Jam #${Q.number(G.day)}: ${G.jam.n}\nMy calls: ${Q.grade(g)}. ${WON[G.half][w]}.${days > 1 ? ` ${days} days straight.` : ""}\nhttps://smallball.club/coach/`; try { await navigator.clipboard.writeText(t); $("share").textContent = "Copied! Paste it anywhere"; } catch (_) { $("info").insertAdjacentHTML("beforeend", `<textarea readonly rows="3" aria-label="Your result">${esc(t)}</textarea>`); $("info").querySelector("textarea").select(); } };
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !G && jd !== Q.today()) jamBox(); });
 // ── drawing ──
 function sp(im, k, n, p) { const a = ART.at[k]; n = cl(Math.floor(n), 0, a.n - 1); const q = w / win[2], z = q * ms, X = (p[0] - win[0]) * q, Y = (p[1] - win[1]) * q; c.drawImage(im, (n % a.c) * a.w, a.y + Math.floor(n / a.c) * a.h, a.w, a.h, Math.round(X - a.ax * z), Math.round(Y - a.ay * z), a.w * z, a.h * z); }
 function ball(p, up) { const q = w / win[2], z = q * ms, X = (p[0] - win[0]) * q, Y = (p[1] - win[1]) * q, s = 1 + up / 260; c.fillStyle = "#0007"; c.beginPath(); c.ellipse(X, Y, 2.8 * z, 1.6 * z, 0, 0, 7); c.fill(); c.fillStyle = "#fff"; c.strokeStyle = "#222"; c.lineWidth = .6 * z; c.beginPath(); c.arc(X, Y - up * q, 2.9 * z * s, 0, 7); c.fill(); c.stroke(); }

@@ -21,6 +21,8 @@ h1{font:400 clamp(26px,3.6vw,42px)/1.05 "Alfa Slab One",Rockwell,Georgia,serif;c
 main h2{font:800 27px/1.1 var(--cond);margin:0;color:#fff;overflow-wrap:anywhere}
 button,select,input{font:700 16px Barlow,sans-serif}
 .box{border:10px solid var(--wood);border-radius:6px;background:var(--board);box-shadow:inset 0 0 0 2px var(--dark);padding:14px 16px}
+#jam{margin-bottom:14px;min-height:190px}#jam p{margin:4px 0 0}.jm{display:flex;gap:16px;align-items:center}.jm svg{flex:none}#jam .jk{margin:0 0 2px;font:800 18px/1.2 var(--cond);color:var(--gold)}.js{display:flex;flex-wrap:wrap;gap:4px 18px;color:#fff}.jr{font-size:18px}.jr b,.gr{color:var(--gold)}.jb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:12px}
+.cr{list-style:none;margin:6px 0 0;padding:0;max-width:560px}.cr li{display:grid;grid-template-columns:minmax(120px,170px) 1fr 44px;gap:10px;align-items:center;padding:2px 0}.cr i{height:12px;border-radius:3px;background:linear-gradient(90deg,#f4ebd9 var(--w),#0004 0)}.cr .me i{background:linear-gradient(90deg,var(--gold) var(--w),#0004 0)}.cr b{text-align:right;color:#fff}#info textarea{width:100%;margin-top:6px}
 #clubs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .club label{display:block;font-weight:700}.club p{margin:2px 0 10px}
 .club input{width:100%;min-height:46px;margin-top:4px;border:2px solid #f4ebd980;border-radius:8px;background:var(--deep);color:#fff;padding:4px 12px;font-weight:600}.club input::placeholder{color:#d5d9c9;opacity:1}
@@ -61,13 +63,13 @@ main :focus-visible{outline:3px solid #fff;outline-offset:2px}
 .fine{font-size:15px;margin:14px 0 0;max-width:80ch;color:#c9d0df}
 @media(max-width:700px){#clubs,#how{grid-template-columns:1fr}}
 #start{min-width:230px}
-@media(max-width:600px){#start{width:100%}#board h2{font-size:20px}#zone{height:118px}#mound{gap:10px}#throws .pick,select{min-height:40px}.asking img{display:none}.asking #acts{grid-template-columns:1.2fr 1.5fr;padding-bottom:10px}.asking #acts:has(.dice){display:block}.asking .two .alt{padding:4px 6px}main #acts .go{font-size:17px;padding:8px 10px}main{padding:8px 8px 24px}.spot{width:42px;margin-left:-21px}.spot span{font-size:23px}#park{border-width:4px}#sb{font-size:15px;padding:5px 9px}.box{border-width:7px;padding:10px 11px}#board{gap:9px}main h2{font-size:24px}.low img{height:112px}#ty .pick{font-size:15px;padding:4px 8px}.nine{column-gap:12px}}
+@media(max-width:600px){#start,#jgo{width:100%}.jm{align-items:flex-start;gap:10px}.jm svg{width:70px;height:56px}#board h2{font-size:20px}#zone{height:118px}#mound{gap:10px}#throws .pick,select{min-height:40px}.asking img{display:none}.asking #acts{grid-template-columns:1.2fr 1.5fr;padding-bottom:10px}.asking #acts:has(.dice){display:block}.asking .two .alt{padding:4px 6px}main #acts .go{font-size:17px;padding:8px 10px}main{padding:8px 8px 24px}.spot{width:42px;margin-left:-21px}.spot span{font-size:23px}#park{border-width:4px}#sb{font-size:15px;padding:5px 9px}.box{border-width:7px;padding:10px 11px}#board{gap:9px}main h2{font-size:24px}.low img{height:112px}#ty .pick{font-size:15px;padding:4px 8px}.nine{column-gap:12px}}
 </style>
 <link rel="stylesheet" href="../assets/one-style.css"></head><body>
 <script src="../assets/sitebar.js?v=20261228o"></script>
 <main>
 <div id="intro"><h1>Coaches mode</h1><p class="lead">It’s the ninth inning and you make the calls. Pick your club, pick who you face, see the odds, and roll the dice. This is an idea we’re trying out.</p></div>
-<div id="setup"><div id="clubs">
+<div id="setup"><section class="box" id="jam" aria-label="Today’s Jam"></section><div id="clubs">
 <section class="box club"><h2 id="n0">Loading the clubs…</h2><p id="s0"></p><label for="q0">Find your club</label><input id="q0" type="search" autocomplete="off" placeholder="Club name or ID number"><ul class="found" id="f0"></ul><ol class="nine" id="l0"></ol></section>
 <section class="box club"><h2 id="n1">&nbsp;</h2><p id="s1"></p><label for="q1">Face somebody else</label><input id="q1" type="search" autocomplete="off" placeholder="Club name or ID number"><ul class="found" id="f1"></ul><ol class="nine" id="l1"></ol><button class="alt" id="even" style="margin-top:12px">Find another even club</button></section>
 </div><div id="how"></div><button class="go" id="start" disabled>Play ball</button></div>
@@ -75,5 +77,5 @@ main :focus-visible{outline:3px solid #fff;outline-offset:2px}
 <section id="board" class="box"><div id="top"></div><div id="ty"></div><div id="mound"></div><div id="strip"></div><div id="info"></div><div class="low"><img id="coach" src="img/nico-point.webp" alt=""><div id="acts"></div></div></section></div>
 <p class="fine">Men’s numbers, 1 to 10, come from their public box scores, and each lineup is from that club’s latest game. They aren’t SmallBall’s skills, the odds are our own, and nothing here touches your real club.</p>
 </main>
-<script type="module" src="app.mjs?v=3"></script>
+<script type="module" src="app.mjs?v=4"></script>
 </body></html>

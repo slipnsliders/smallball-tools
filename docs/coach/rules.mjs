@@ -28,7 +28,7 @@ function raw(m, D, type, a, set) {
   if (type === "fly") { const h = cl(.09 + .029 * g, .09, .42) * (edge ? .8 : 1); d = h * (set === "deep" ? .3 : .6); t = g > 7 ? h * .05 : 0; s = h - d - t; hr = cl((P - 38) * .0045, .005, .26) * (edge ? 1.15 : mid ? .75 : 1); }
   if (type === "fence") { hr = (.03 + .56 * Math.pow(cl((P - 25) / 75, 0, 1), 1.5)) * (edge ? 1.12 : mid ? .78 : 1); d = .08; s = .03; }
   if (type === "bunt") s = .13 * (mid ? .45 : 1) * (set === "in" ? .35 : 1);
-  return [s * glove, d * glove, t * glove, hr];
+  return [s * glove, d * glove, t * glove, hr * (D.wind || 1)];
 }
 const armK = (a) => .8 + .4 * a / 9, armH = (a) => 1.08 - .16 * a / 9, kBase = (m) => 1.7 - 1.15 * pct(m.c) / 100;
 const dpPart = (bases, outs) => ((bases & 1) && outs < 2 ? .45 : 0);
@@ -88,18 +88,24 @@ export const throws = (m) => [...Object.keys(PITCHES).flatMap((p) => [0, 1, 2, 3
 // ── your chance to win, from any spot in the half-inning, if you make the best call every time.
 // bat, field = teams. stop = runs that end it on the spot (Infinity in the top half). end(runs) = your chance once the half is over
 export const TOP = 6;
-export function chances({ side, bat, field, stop, end }) {
+export function chances({ side, bat, field, stop, end, noWalk }) {
   const memo = new Map(), bases0 = new Map(), up = side === "hit" ? 1 : -1;
   const setOf = (m, call, b, o) => (side === "hit" ? autoSet(m, b, o) : call[2]);
   const odds = (i, call, b, o) => { const m = bat.men[i]; if (side === "hit") return hitOdds(m, field, call, autoSet(m, b, o), b, o); const k = i + call.join(); let B = bases0.get(k); if (!B) bases0.set(k, B = pitchBase(m, field, call)); return pitchOdds(m, field, call, b, o, B); };
   const after = (i, b, o, r) => (r >= stop || r >= TOP ? end(Math.min(r, stop, TOP)) : o > 2 ? end(r) : value(i, b, o, r));
   const moves = new Map(), step = (res, b, o, f) => { const k = res + b + "," + o + (f.bunt ? 1 : 0) + (f.line ? 1 : 0) + (f.right ? 1 : 0) + (f.edge ? 1 : 0) + (f.in ? 1 : 0); let p = moves.get(k); if (!p) moves.set(k, p = play(res, b, o, f)); return p; };
   const worth = (i, b, o, r, call) => { const f = flags(side, call, setOf(bat.men[i], call, b, o)); let v = 0; odds(i, call, b, o).forEach((p, j) => { if (!p) return; const q = step(OUT[j], b, o, f); v += p / 100 * after((i + 1) % 9, q.bases, q.outs, r + q.runs); }); return v; };
-  const list = (i) => (side === "hit" ? HITS : throws(bat.men[i]));
+  const list = (i) => (side === "hit" ? HITS : throws(bat.men[i]).slice(0, noWalk ? -1 : undefined));
   // every batter adds an out, a run or a man on base, so this always comes to an end
   function value(i, b, o, r) { const k = (((i * 8 + b) * 3 + o) * (TOP + 1)) + r; let v = memo.get(k); if (v == null) { v = Math.max(...list(i).map((c) => worth(i, b, o, r, c))); memo.set(k, v); } return v; }
   const best = (i, b, o, r) => list(i).reduce((m, c) => { const v = worth(i, b, o, r, c); return v > m[0] + 1e-9 ? [v, c] : m; }, [-1, null]);
   return { odds, worth, value, best, after, up, setOf };
+}
+// 🧢 Today's Jam (jams.mjs): the last half-inning, from any spot. You always face the same men
+export function jam(j, you, them) {
+  const D = { ...(j.h ? them : you) }; D.arm = Math.max(0, Math.min(9, D.arm + (j.arm || 0))); if (j.wind) D.wind = j.wind; const lead = j.s[0] - j.s[1];
+  const C = j.h ? chances({ side: "hit", bat: you, field: D, stop: 1 - lead, end: (r) => (r > -lead ? 1 : r === -lead ? .5 : 0) }) : chances({ side: "pitch", bat: them, field: D, stop: lead + 1, end: (r) => (r < lead ? 1 : r === lead ? .5 : 0), noWalk: j.noWalk });
+  return { runs: j.s, half: j.h ? "hit" : "pitch", C, stop: j.h ? 1 - lead : lead + 1, field: D };
 }
 // The three ways to play. runs = [yours, theirs] when you start
 export function game(kind, you, them) {

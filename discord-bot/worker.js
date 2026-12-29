@@ -147,6 +147,7 @@ export default {
     if (url.pathname === '/skins' || url.pathname.indexOf('/skins/') === 0) return skinRoute(req, env, ctx, url);   // 🏟 community skins
     if (url.pathname.indexOf('/featured/') === 0) return featRoute(req, env, ctx, url);   // 🌐 featured tournaments and leagues
     if (url.pathname === '/mlbcard' || url.pathname.indexOf('/mlbcard/') === 0) return mlbCardRoute(req, env);   // ⚾🃏 SBMLB team cards: squad look vote, motto, Club Bucks pot (League Central + Clubhouse)
+    if (url.pathname === '/coachjam') return coachJamRoute(req, env, url);   // 🧢 Today's Jam: how everyone called it (smallball.club/coach/)
     if (url.pathname === '/derbytop') return derbyTopRoute(req, env, url);   // 🏆 SmallBall Derby high scores (smallball.club/derby/): made-up names only
     if (url.pathname === '/league/web') return leagueWeb(req, env);   // ⚾ Lockout League sign-up on the website
     if (url.pathname === '/simcup/draw') return simCupDraw(url, req, env);   // 🎲 the show's random number, made only after bets close
@@ -3351,6 +3352,32 @@ async function derbyTopRoute(req, env, url) {
   if (changed) { me.s[B.b] = x; await kv.put('derbytop:p:' + u, JSON.stringify(me)); }
   const places = {}, best = {}; await Promise.all(Object.entries(P).map(async ([k, per]) => { const L = (await top(B, per)).filter((r) => r.u !== u), r = x[per], i = L.filter((q) => q.p > r.p || (q.p === r.p && q.at < r.at)).length; places[k] = i < 100 ? i + 1 : 0; best[k] = r.p; }));   // counted without your own row, because a list can be a minute behind
   return out({ ok: true, u, me: places, best });
+}
+// 🧢 Today's Jam (Coaches mode, smallball.club/coach/; Benton, Dec 28): each browser's first call of the day, so people can see how everyone called it.
+// Kept per browser: the call, whether it worked out and the grade. No names, no clubs. The browser's secret id is stored only as a fingerprint. Gone after 40 days.
+//   GET  /coachjam?d=2026-12-29                 { ok, d, n, won, tied, g, calls: { 'fast/4': 3, 'walk': 2, 'bunt/1': 1 } }   (g = average grade points)
+//   POST /coachjam { id, d, side, c, w, g }     c = the first call ('fast/4', 'walk', 'line/6'), w = 0 lost, 1 tied, 2 won, g = 0 to 100 → the same answer, yours counted. Only the first one a day counts.
+// KV: coachjam:<day>:<fingerprint>, everything in the metadata, so one list reads the day. The days must match docs/coach/jams.mjs (midnight Eastern).
+const COACH_CALL = { pitch: /^(?:walk|(?:fast|curve|change|sink)\/[0-8])$/, hit: /^(?:(?:ground|line|fly|fence)\/[0-6]|bunt\/[0-2])$/ };
+const coachDay = (t) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(t);
+async function coachJamRoute(req, env, url) {
+  const H = { ...LOGO_CORS, 'content-type': 'application/json' }, out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  const kv = clanKV(env); if (!kv) return out({ error: 'The Jam board isn\'t connected yet.' }, 503);
+  const sum = async (d, mine) => {   // mine = the row just saved, because a list can be a minute behind
+    const rows = new Map(); let cursor; for (let i = 0; i < 5; i++) { const L = await kv.list({ prefix: `coachjam:${d}:`, cursor }); for (const k of L.keys) if (k.metadata) rows.set(k.name, k.metadata); if (L.list_complete !== false || !L.cursor) break; cursor = L.cursor; }
+    if (mine) rows.set(mine[0], mine[1]); const calls = {}; let won = 0, tied = 0, g = 0; for (const m of rows.values()) { calls[m.c] = (calls[m.c] || 0) + 1; won += m.w === 2; tied += m.w === 1; g += m.g; }
+    return { ok: true, d, n: rows.size, won, tied, g: rows.size ? Math.round(g / rows.size) : 0, calls };
+  };
+  const now = Date.now(), days = [coachDay(now), coachDay(now - 864e5)];   // yesterday too: somebody can start at 11:59
+  if (req.method === 'GET') { const d = url.searchParams.get('d') || days[0]; if (!days.includes(d)) return out({ error: 'Only today and yesterday.' }, 404); return out(await sum(d), 200, { 'cache-control': 'public, max-age=30' }); }
+  if (req.method !== 'POST') return out({ error: 'GET or POST only.' }, 405);
+  const o = await req.json().catch(() => null) || {}, re = Object.hasOwn(COACH_CALL, String(o.side)) ? COACH_CALL[o.side] : null;
+  if (!/^[0-9a-f]{32}$/.test(String(o.id || '')) || !days.includes(o.d) || !re || !re.test(String(o.c)) || ![0, 1, 2].includes(o.w) || !Number.isInteger(o.g) || o.g < 0 || o.g > 100) return out({ error: 'That jam doesn\'t add up.' }, 400);
+  const u = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('coachjam|' + o.id)))].slice(0, 8).map((x) => x.toString(16).padStart(2, '0')).join(''), key = `coachjam:${o.d}:${u}`;
+  if ((await kv.get(key)) !== null) return out(await sum(o.d));
+  if (!(await clanLimit(env, req, 'coachjam', 40))) return out({ error: 'That\'s a lot of jams for one hour!' }, 429);
+  const m = { c: o.c, w: o.w, g: o.g }; await kv.put(key, '1', { metadata: m, expirationTtl: 40 * 86400 }); return out(await sum(o.d, [key, m]));
 }
 async function pageVoteRoute(req, env) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
