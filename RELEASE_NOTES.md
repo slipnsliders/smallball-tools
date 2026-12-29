@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.455.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.455.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.455.2 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.455.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.456.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.456.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.456.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.456.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.69 |
@@ -27,6 +27,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎨 **On the drawing board** (website): Team Small vs. Team Ball and other Sim Cup ideas being tested, with a link to send yours.
 - 🎬 Website front page: each visit opens on the next picture (ballpark, film, Soccer), and they keep turning while your mouse rests on them.
 - 👋 **Welcome Wagon** (website): [smallball.club/welcome](https://smallball.club/welcome/) lists SmallBall's newest owners. Pick one, copy a starter note, and say hello with a SmallBall Note Card or a game. Its trainer link now carries the club and your words, ready for a kit that can fill the note in. Every card now says when they joined and shows the owner's own little man in their club's colors. New owners who are playing come first, a Recently welcomed list says who said hello, and returning owners have a Welcome back group. The wagon itself rolls across the top of the page.
+
+## December 28, 2026 (Club Kit 1.456.0: the pitch tracker)
+- 🎯 **Pitch tracker** (Club Kit 1.456.0): watch a game and open the new **Pitches** tab in Game Center, beside This game. Every pitch lands on the strike zone, seen from behind the plate, with the real batter standing in. **Whole game** shows everything one pitcher threw. On smaller screens and iPads the box is right under the game. Computers and iPads.
+- 🧑‍⚖️ **The umpire is on the job:** he calls every ball, strike and out as it happens. **Close calls** shows the pitches on the edge, where he can go either way.
 
 ## December 28, 2026 (Club Kit 1.455.2: no more iPhone crashes)
 - 📱 **iPhones no longer crash on SmallBall pages** (Club Kit 1.455.2): Safari could stop with "A problem repeatedly occurred" on the Games page or Home Plate. SmallBall's little live game player used up the phone's memory whenever a kit layout hid it. Now it stays off until it shows, and the 📺 Live tab brings it back.
