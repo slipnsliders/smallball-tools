@@ -31,11 +31,23 @@ export function pick(d) {
       out.push({ ...base, kind: hr ? "hr" : "hit", w, r, s1, walk, pts });
     }
   }
-  // leaping and diving catches late in a close game, only when SmallBall's own next line says the batter was out
-  for (const g of d.gems) if (/leaping-catch|diving-catch/.test(g.k)) {
-    const e = L.find((x) => x.ct && x.ct <= g.ck && g.ck - x.ct < 9000 && /— (fly|line) out/.test(x.x)), m = e && /([TB])(\d+)/.exec(e.h || ""); if (!m || seen.has(e.pc)) continue;
-    const n = +m[2], gap = Math.abs(e.s0[0] - e.s0[1]); if (n < 8 || gap > 2 || !e.bs) continue; seen.add(e.pc);
-    out.push({ pc: e.pc, at: e.wu, t: e.t, n, bot: m[1] === "B", o0: e.o0, bs: e.bs, bx: e.bx, bat: e.who, pit: e.pit, s0: e.s0, s1: e.s0, fin, inn0: e.s0, worst: 0, low: "", both: [0, 0], kind: "glove", dive: /diving/.test(g.k), who: g.who, r: 0, walk: false, pts: 40 + n * 2 + (e.o0 === 2 ? 10 : 0) + (2 - gap) * 6 });
+  return out.sort((a, b) => b.pts - a.pts);
+}
+
+// 🧤 Great catches: leaping and diving catches, diving stops, and running catches that kept a late lead. Only when SmallBall's own
+// next line says the batter (or a runner) was out, and a dive only when a man was really seen diving.
+export function gems(d) {
+  const L = d.plays.filter((e) => e.wu && e.s0), out = [], seen = new Set();
+  for (const g of d.gems) {
+    const how = /leaping/.test(g.k) ? "leap" : /diving-catch/.test(g.k) ? "dive" : /diving-stop/.test(g.k) ? "stop" : /running-catch/.test(g.k) ? "run" : ""; if (!how) continue;
+    const after = L.filter((x) => x.ct && x.ct <= g.ck && g.ck - x.ct < 9000 && !/foul ball/.test(x.x)), e = after[after.length - 1]; if (!e || seen.has(e.pc)) continue;
+    if (!(how === "stop" ? /: (forced|tagged out) at/ : /— (fly|line) out/).test(e.x)) continue;
+    if (how === "stop" && !(e.gv && e.gv.dive)) continue;
+    const m = /([TB])(\d+)/.exec(e.h || ""); if (!m) continue;
+    const n = +m[2], gap = Math.abs(e.s0[0] - e.s0[1]), on = [1, 2, 4].filter((b) => e.bs & b).length;
+    if (how === "run" ? !(n >= 8 && gap <= 1 && on >= 2) : !(n >= 5 && gap <= 4)) continue; seen.add(e.pc);
+    out.push({ pc: e.pc, at: e.wu, t: e.t, n, bot: m[1] === "B", o0: e.o0, bs: e.bs, bx: e.bx, bat: e.who, pit: e.pit, s0: e.s0, s1: e.s0, fin: d.sc, inn0: e.s0, worst: 0, low: "", both: [0, 0], kind: "glove", how, who: how === "stop" ? e.gv.n : g.who, r: 0, walk: false,
+      pts: ({ leap: 30, dive: 32, stop: 26, run: 14 })[how] + Math.min(n, 12) * 2 + on * 4 + (e.o0 === 2 ? 6 : 0) - gap * 4 });
   }
   return out.sort((a, b) => b.pts - a.pts);
 }
@@ -90,7 +102,7 @@ export function words(p, clubs, used = new Set()) {
   // How it ends
   const win = p.fin[0] > p.fin[1] ? 0 : 1, wn = clubName(clubs[win]), final = `${Math.max(...p.fin)} to ${Math.min(...p.fin)}`, d1 = p.s1[p.t] - p.s1[1 - p.t], now = `${Math.max(...p.s1)} to ${Math.min(...p.s1)}`;
   const hit = p.kind === "hr" ? (p.r === 4 ? "a grand slam" : p.r === 1 ? "a solo homer" : `a ${word(p.r)}-run homer`) : { "base hit": "a base hit", double: "a double", triple: "a triple" }[(p.w || "").toLowerCase()] + ` that scores ${word(p.r)}`;
-  let after = p.kind === "glove" ? `${manName(p.who)} makes a ${p.dive ? "diving" : "leaping"} catch and robs ${man}.` : `${man} ${p.kind === "hr" || !/base/i.test(p.w) ? "hits" : "gets"} ${hit}${p.walk ? ", and that’s the game" : d1 === 0 ? `, and it’s tied ${p.s1[0]} to ${p.s1[1]}` : `, and ${me} lead ${now}`}.`;
+  let after = p.kind === "glove" ? `${manName(p.who)} ${({ leap: `makes a leaping catch and robs ${man}`, dive: `makes a diving catch and robs ${man}`, stop: "dives, stops it, and they get the out", run: `runs it down and takes a hit away from ${man}` })[p.how]}.` : `${man} ${p.kind === "hr" || !/base/i.test(p.w) ? "hits" : "gets"} ${hit}${p.walk ? ", and that’s the game" : d1 === 0 ? `, and it’s tied ${p.s1[0]} to ${p.s1[1]}` : `, and ${me} lead ${now}`}.`;
   after += p.walk ? ` A walk-off. ${wn} win ${final}.` : ` ${win === p.t || p.kind === "glove" ? `${wn} win it ${final}.` : `But ${wn} win it in the end, ${final}.`}`;
   const cap = big ? `They were down ${p.worst}. Now it’s ${d0 === 0 ? "tied" : `a ${down}-run game`} in the ${nth(p.n)}.` : last && p.o0 === 2 && down > 0 ? `Down ${down}, one out left. What happens next?` : tot >= 40 ? `${lead}. And no, it’s not football.` : `${d0 === 0 ? "Tied" : `Down ${down}`} in the ${nth(p.n)}${on === 3 ? ", bases loaded" : ""}. Would you pitch to ${man}?`;
   const tags = []; if (p.walk) tags.push("walk"); if (p.kind === "hr" && p.r === 4) tags.push("slam"); if (p.kind === "glove") tags.push("glove"); if (p.n > 9) tags.push("extra"); if (p.kind !== "glove" && down > 0) tags.push("down");

@@ -1,5 +1,5 @@
 // 🎬 Test for the Plays to watch robot's rules and words (no internet), and the page's data. usage: node tools/plays-test.mjs
-import fs from "node:fs"; import { pick, words, cleanName, clubName, manName } from "../scripts/plays-words.mjs"; import { choose, loadFresh, back } from "../scripts/plays.mjs";
+import fs from "node:fs"; import { pick, gems, words, cleanName, clubName, manName } from "../scripts/plays-words.mjs"; import { buildShow, compact, batLine } from "../scripts/plays-show.mjs"; import { choose, loadFresh, back } from "../scripts/plays.mjs";
 let bad = 0; const ok = (n, c, x = "") => { if (!c) bad++; console.log((c ? "ok   " : "FAIL ") + n + (c ? "" : " " + JSON.stringify(x))); };
 const e = (o) => ({ ck: 0, h: "B9", x: "", wu: 1000, pc: 1, who: "9. Sailor Jerry", t: 1, o0: 2, pit: "Julius Caesar*", bx: [5, 2, 1, 0], bs: 7, ct: 1100, ...o });
 const game = (last, fin) => ({ sc: fin, gems: [], plays: [e({ h: "T1", t: 0, wu: 10, pc: 1, s0: [0, 0], sc: [0, 0], x: "A: base hit", bs: 0 }), e({ h: "B2", wu: 500, pc: 50, s0: [12, 2], sc: [12, 2], x: "foul ball", ct: 0 }), last] });
@@ -11,7 +11,7 @@ ok("ending told only at the end", /grand slam/.test(w.after) && /18 to 17/.test(
 ok("same title never twice", words(p, ["A B", "C D"], new Set([w.t])).t !== w.t);
 ok("runs that don't add up are left out", !pick(game(e({ pc: 9, wu: 9000, s0: [17, 14], x: "9. Sailor Jerry homers (2 runs)" }), [17, 18])).length);
 const c = game(e({ pc: 9, wu: 9000, s0: [3, 2], x: "RF — fly out" }), [3, 2]); c.gems = [{ k: "leaping-catch", who: "Glove Man", ck: 1200 }]; c.gems[0].ck = 9500; c.plays[2].ct = 9100;
-ok("leaping catch that is an out", pick(c)[0]?.kind === "glove"); c.plays[2].x = "9. Sailor Jerry: base hit"; ok("a glove play that is a hit is not a catch", !pick(c).some((x) => x.kind === "glove"));
+ok("leaping catch that is an out", gems(c)[0]?.kind === "glove"); c.plays[2].x = "9. Sailor Jerry: base hit"; ok("a glove play that is a hit is not a catch", !gems(c).some((x) => x.kind === "glove"));
 ok("names", clubName("No Good Massbags(AcA/THC)") === "No Good Massbags" && clubName("iMMORTAL HOSTiLiANS_BC_ -TkO-") === "iMMORTAL HOSTiLiANS" && manName("9. Sailor Jerry") === "Sailor Jerry" && manName("Kirk.") === "Kirk" && manName("30") === "30", [clubName("iMMORTAL HOSTiLiANS_BC_ -TkO-"), manName("30")]);
 ok("rough names skipped", !cleanName("Pee Pee Poo Poo") && !cleanName("Nude Guys") && !cleanName("-") && cleanName("Alabama Taters", "Bob"));
 const g = (id, n) => ({ id, a: { n, r: 11, s: 5, ln: [6, 0, 0, 0, 0, 0, 0, 0, 5] }, h: { n: "Zebras", r: 12, s: 5, ln: [0, 0, 0, 0, 0, 0, 0, 10, 2] } });
@@ -20,4 +20,11 @@ ok("days back", back("2027-01-02", 3) === "2026-12-30");
 const F = loadFresh(fs.readFileSync(new URL("../docs/plays/fresh.js", import.meta.url), "utf8")); let hole = 0, pics = 0;
 for (const x of F.games) for (const y of x.p) { if (/undefined|null|NaN/.test(JSON.stringify(y)) || !(y.at > 0)) hole++; if (!fs.existsSync(new URL(`../docs/plays/pics/${y.id}.jpg`, import.meta.url))) pics++; }
 ok(`fresh.js: ${F.games.length} games, all filled in, each with its picture`, !hole && !pics, [hole, pics]);
+const man = (n, o = {}) => [1, n, o.pos || "LF", 0, o.ab || 4, o.h || 1, 0, 0, o.hr || 0, o.bb || 0, o.k || 0, o.rbi || 0, 0, 0, 0, 0, o.ip || 0];
+const full = (id, at, x = {}) => ({ id, at, k: "pro", gm: true, a: { t: 1, n: "Taters", r: 11, s: 5, ln: [6, 0, 0, 0, 0, 0, 0, 0, 5], b: [man("Al", { h: 4, hr: 2, rbi: 6 }), man("Nude Guy", { h: 4, hr: 4, rbi: 9 }), man("Cy", { pos: "P", ip: 9 })] }, h: { t: 2, n: "Zebras", r: 12, s: 5, ln: [0, 0, 0, 0, 0, 0, 0, 10, 2], b: [man("Bo", { h: 2 }), man("Di", { pos: "P", ip: 9, k: 3 })] }, ...x });
+const S = buildShow([full(1, "2027-01-02T10:00:00Z"), full(2, "2026-12-30T10:00:00Z"), full(3, "2027-01-02T09:00:00Z", { gm: false })], F.games);
+ok("show: game of the day, last 24 hours only, no rough names", S.top.g === 1 && S.top.drama >= 15 && S.num[0].v === 2 && S.bats[0].n === "Al" && !JSON.stringify(S).includes("Nude"), S);
+ok("stat lines only from good matches", S.bats.every((x) => x.g === 1)); ok("batting line", batLine(man("Al", { h: 4, hr: 2, rbi: 6 })) === "4 for 4, 2 homers, 6 RBI", batLine(man("Al", { h: 4, hr: 2, rbi: 6 })));
+ok("box score hides a rough name and holds no skills", compact(full(1, "x")).a.b[1][0] === "LF" && compact(full(1, "x")).a.b[0].length === 11); ok("no games, no crash", buildShow([]).ids.length === 0);
+const sh = JSON.parse(fs.readFileSync(new URL("../docs/plays/show.json", import.meta.url), "utf8")), bx = JSON.parse(fs.readFileSync(new URL("../docs/plays/boxes.json", import.meta.url), "utf8")); ok("every game in the show has its box score", sh.ids.length > 5 && sh.ids.every((i) => bx[i]), sh.ids.filter((i) => !bx[i]));
 console.log(bad ? bad + " failed" : "All good"); process.exit(bad ? 1 : 0);

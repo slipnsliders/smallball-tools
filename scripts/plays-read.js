@@ -3,7 +3,10 @@
 // play is written down: its clock, its pitch number, who was up, who was on, the outs, and SmallBall's own words for it.
 // Read-only: nothing is sent to SmallBall. The game's plays end up in window.__plays.
 (() => {
-  let L = [], E = null, W = null;
+  let L = [], E = null, W = null, tick = 0;
+  // the fielder making the play, seen from his own pose: SmallBall's "diving stop" note can name the man who took the throw
+  const GLOVE = /catch\.(?:ground\.(left|right)|(high))$/;
+  const gloveMan = (e) => { for (const m of e.defence()) { const g = GLOVE.exec(e.personView(m).reel || ""); if (g) return { n: String(e.card(m.team, m.role).name || ""), dive: !!g[1] }; } return null; };
   const n = (v) => Number(v) || 0;
   const hook = (e) => {
     if (!e || typeof e !== "object" || E === e) return; E = e;
@@ -18,6 +21,7 @@
             pit: m ? String(this.card(m.team, m.role).name) : "", bx: b ? [b.ab, b.h, b.hr, b.bb].map(n) : [0, 0, 0, 0], bs: on.slice(0, 3).reduce((v, x, i) => v | (x ? 1 << i : 0), 0) };
         }
         if (this.hit && !h0 && W) W.ct = Math.round(this.clock);
+        if (W && W.ct && !W.gv && this.phase === "play" && (tick = (tick + 1) % 3) === 0) { const g = gloveMan(this); if (g) W.gv = g; }
       } catch (_) {}
       return r;
     };
@@ -33,7 +37,7 @@
   try { Object.defineProperty(window, "smallball", { configurable: true, get: () => cur, set: (v) => { cur = v; hook(v); } }); } catch (_) {}
   const t = setInterval(() => {
     if (!E || !E.gameOver || !L.length) return; clearInterval(t);
-    let gems = []; try { gems = E.events.all().filter((x) => /catch/.test(String(x.kind))).map((x) => ({ k: String(x.kind), who: String(x.who || ""), ck: Math.round(x.at || 0) })); } catch (_) {}
+    let gems = []; try { gems = E.events.all().filter((x) => /catch|diving-stop/.test(String(x.kind))).map((x) => ({ k: String(x.kind), who: String(x.who || ""), ck: Math.round(x.at || 0) })); } catch (_) {}
     window.__plays = { plays: L, gems, sc: E.score.slice(0, 2).map(n) };
   }, 100);
 })();
