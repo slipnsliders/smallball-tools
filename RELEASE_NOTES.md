@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🤖 **Your night in the Sim Cup** (Morning Round-Up): the morning after a Sim Cup night, your clubs' scores, each game's best man, whether you're still in, and links to the box scores and the bracket.
 - 📍 **Follow my team in the Sim Cup** (website, live now): pick your clubs at smallball.club/simcup/follow and see if each one is still in, who it plays next, what happens if it wins or loses, and every game so far. The whole bracket is there too, with all your clubs marked. Games show up after they air.
 - 📊 **The full rundown on Sim Cup Ball** (website): smallball.club/simcup/#rundown shows how steals, pitch types, bunts, bench men, bullpens and fielders work, with the numbers from our practice games.
 - 📺 **Plays to watch is now a daily highlights show** (website, live now): the game of the day with its Drama score and what earned it, top plays, great catches, stat lines of the day, wild games, and a box score for every game. On a computer, press Record on any play to save a video of it for TikTok, YouTube or Instagram. Phones get simple steps.
