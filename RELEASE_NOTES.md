@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🏟 **Pitch a stadium for the Sim Cup** (website, live now): send your own ballpark idea at [smallball.club/simcup/parks](https://smallball.club/simcup/parks/), with how far and how high the walls are and how the ball plays. A sketch follows your numbers.
 - 🏔 **Wildlife for a new Sim Ball park** (no change in your own games): the shared living parks file can now walk elk and a moose behind the fence, for Winter Wonderland Park.
 - 🏟 **Living parks, broadcast side** (no change in your own games): the shared file now keeps the parks moving on SBSN and in the Sim Cup show.
 - 🤖 **Your night in the Sim Cup** (Morning Round-Up): the morning after a Sim Cup night, your clubs' scores, each game's best man, whether you're still in, and links to the box scores and the bracket.
