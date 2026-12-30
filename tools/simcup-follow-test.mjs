@@ -33,6 +33,14 @@ async function run(tag, width, height) {
   await p.evaluate(() => { localStorage.clear(); localStorage.setItem("sbx-alerts-me", '{"e":"a","k":"b"}'); }); await open(""); await p.waitForSelector(".team");
   ok((await p.$$(".team")).length === 2, tag + ": signed in, your own clubs come up"); await p.evaluate(() => localStorage.clear());
 
+  // the preview: 34 sign-ups with stars, four of them in two Play-In games, one on the waiting list
+  { const S = Array.from({ length: 34 }, (_, i) => ({ id: String(300 + i), n: "Sign-up " + (i + 1) + "!", bk: 3, st: (109 - i) / 10, o: i + 1, pi: i >= 30 || undefined })); U = { ...U, in: [...S, { id: "999", n: "Waiting", bk: 3, st: 9, o: 99, wait: true }] };
+    await open("300,330"); const t = await T("#teams"), pi = await p.$$eval("#rnd .pi .m", (L) => L.map((x) => x.innerText.replace(/\s+/g, " "))), all = await T("#bk");
+    ok(/Preview/.test(await T("#brk-n")) && pi.length === 2 && /Sign-up 31! Sign-up 34!/.test(pi.join()) && /Sign-up 32! Sign-up 33!/.test(pi.join()), tag + ": preview, the Play-In in its own box", pi);
+    ok(/If sign-ups closed now: Round 1/i.test(t) && /winner of Sign-up 3[23]! vs\. Sign-up 3[23]!/.test(t) && /If sign-ups closed now: Play-In/i.test(t) && S.every((c) => all.includes(c.n)) && !/Waiting/.test(all) && (await side()), tag + ": preview, every club is in it and first games are named", t); await pic("preview");
+    F = { ...F, in: S.map(({ st, o, ...c }) => c) }; await open("300,330"); ok(/Expected/.test(await T("#brk-n")) && /Expected first game: Round 1/i.test(await T("#teams")), tag + ": locked, nothing aired: expected first games");
+    const g = (a, b) => [{ id: 401, night: 1, bk: 3, br: "W", rd: 1, lab: "Round 1", inn: 9, a: { ...S[a], s: 5 }, b: { ...S[b], s: 1 } }]; F = { ...F, games: g(3, 4) }; await open("300"); ok(!/Expected/i.test(await T("main, body")) && /Shown on the air/.test(await T("#bk")), tag + ": an aired game that doesn't match the seeds: no more guessing"); F = { ...F, in: [], games: [] }; }
+
   // whole tournaments: 6 clubs (byes), 13, and 36 (Play-In)
   for (const N of tag === "pc" ? [6, 13, 36] : [36]) {
     const G = Math.max(0, N - 32), s = shape(2, N, G), W = {}, L = {}; let rnd = 7; const r = () => (rnd = (rnd * 48271) % 2147483647) / 2147483647;
