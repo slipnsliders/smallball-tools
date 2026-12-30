@@ -154,7 +154,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.461.0";   // filled in by the build
+  const KIT_VERSION = "1.462.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -660,6 +660,31 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     roster.forEach((m, i) => { R[m.player_id] = max / ((start.has(m.slot ?? i) ? 48 : 24) * 36e5); });
     return { R, max };
   }
+  // 🗓 A month of gains and losses (RiP's ask, Dec 29): the snapshots (skh) stay as they are (15 days, 150 at most), and each
+  // one that falls off the end is first added up into its day (skd: d = the day, f to t = what it covers, m = man → { skill:
+  // points gained, skill + 7: points lost }), kept 32 days. About 0.7 KB a day per club, where the snapshots would be many times that.
+  // The first time, the days before the oldest snapshot come from the training sessions' own before and after skills.
+  const SKD_KEEP = 32 * 864e5;
+  function skStep(D, a, b) {
+    const d = new Date(b.at).setHours(0, 0, 0, 0); let e = D[D.length - 1];
+    if (!e || e.d !== d) D.push(e = { d, f: a.at, t: b.at, m: {} }); e.t = b.at;
+    for (const id of Object.keys(b.sk)) { const x = a.sk[id], y = b.sk[id]; if (!x || !y) continue;
+      for (let j = 0; j < 7; j++) { const n = (+y[j] || 0) - (+x[j] || 0); if (n) { const m = e.m[id] || (e.m[id] = {}), k = n > 0 ? j : j + 7; m[k] = (m[k] || 0) + Math.abs(n); } } }
+  }
+  function skDays(L, now) {   // the day sums, made from the sessions when there are none yet (only reads L)
+    if (Array.isArray(L.skd)) return L.skd;
+    const K = (L.skh || []).filter((k) => k && k.sk), D = [], end = K.length ? K[0] : null; if (!end) return D;
+    const P = []; for (const s of L.sessions || []) { if (s && s.before && s.from) P.push({ at: +s.from, sk: s.before }); if (s && s.after && s.to) P.push({ at: +s.to, sk: s.after }); }
+    const Q = P.filter((p) => p.at < end.at && p.at > now - SKD_KEEP).sort((a, b) => a.at - b.at).concat(end);
+    for (let i = 1; i < Q.length; i++) skStep(D, Q[i - 1], Q[i]);
+    return D;
+  }
+  function skTrim(L, now) {
+    const D = L.skd = skDays(L, now), K = L.skh, end = D.length ? D[D.length - 1].t : 0;
+    while (K.length > 1 && K[0].at < end) K.shift();   // already in the day sums
+    while (K.length > 2 && (K[1].at < now - 15 * 864e5 || K.length > 150)) { skStep(D, K[0], K[1]); K.shift(); }
+    while (D.length && D[0].t < now - SKD_KEEP) D.shift();
+  }
   function tpLog(team, d) {
     const now = Date.parse(d.server_time || "") || Date.now(), all = tpLogAll(), L = all[team] || { sessions: [] };
     const { R, max } = tpManRates(d), tp = {}, sk = {};
@@ -702,8 +727,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     // Each man's skills over the last week, for the Skill board's 24-hour change.
     const K = L.skh || (L.skh = []), lk = K[K.length - 1];
     if (!lk || now - lk.at > 3 * 36e5 || Object.keys(sk).some((id) => !lk.sk[id] || sk[id].some((v, i) => v !== lk.sk[id][i]))) K.push({ at: now, sk });
-    while (K.length > 2 && K[1].at < now - 15 * 864e5) K.shift();
-    if (K.length > 150) K.splice(0, K.length - 150);
+    skTrim(L, now);
     const H = L.hist || (L.hist = []), last = H[H.length - 1];
     if (!last || now - last.at > 3 * 36e5 || last.v.some((v, i) => Math.abs(v - avg[i]) >= 0.5)) { H.push({ at: now, v: avg }); if (H.length > 400) H.splice(0, H.length - 400); }
     all[team] = L;
@@ -4407,6 +4431,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.462.0", d: "Dec 29", items: ["🗓 <b>Gains and losses for 14 days or a month.</b> The Gains &amp; Loss Factory in the 📜 Training log has two new buttons next to 7 days. If the kit doesn't have a whole month of records for a club yet, it tells you the day it will."] },
     { v: "1.461.0", d: "Dec 29", k: "big", sw: ["livepark"], items: ["🎟 <b>Living Parks cards.</b> Watch a game at a park that moves for three minutes and its card is yours. There are 23, plus season tickets at 5, 12 and 20 parks. They go in your <a href=\"https://smallball.club/cards/passport/#parks\" target=\"_blank\" rel=\"noopener\">passport</a>.", "🏟 <b>Tour the living parks</b>, full screen: 🧰 Club Kit button → Living parks. Start the wave, call a home run, and get any park for your own games."] },
     { v: "1.460.0", d: "Dec 29", sw: ["btrail"], items: ["☄️ <b>Ball trail in games.</b> A faint line follows every batted ball, from the bat until a fielder has it or it clears the wall, then fades away. It passes behind the men and moves with 🎥 Follow the ball. Turn it off in ⚙ → 📺 Game player → ☄️ Ball trail."] },
     { v: "1.459.0", d: "Dec 29", k: "big", sw: ["livepark"], items: ["🏟 <b>24 living parks.</b> The crowds bustle, do the wave and jump up when somebody scores: Modern League, Modern Centennial, Modern Brickyard, Modern Letterbox, LA Dodgers, Monsters of the Park and more, plus SmallBall's own League, World, Monster and Centennial Parks. Cars and the train run in Modern Homerun, waves crash in Rough Seas, and the corn sways in If You Build It.", "🤼 <b>New park: Backyard Wrestling</b>, for the Field of Dreams. Behind the fence they dive off the ring post, the garage roof and the pool ladder, through tables. Get it in 🏟 Skins → 🖼 Gallery."] },
@@ -9663,7 +9688,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
   function fxSkh(D) {   // keep the skill history going while you train in DT (one snapshot every 3 hours at most)
     try { const all = tpLogAll(), L = all[D.team] || { sessions: [] }, K = L.skh || (L.skh = []), lk = K[K.length - 1], now = Date.now();
       if (lk && now - lk.at < 3 * 36e5) return; const sk = {}; D.men.forEach((m) => { sk[m.pid] = m.s.map((v) => Math.round(v)); });
-      K.push({ at: now, sk }); while (K.length > 2 && K[1].at < now - 15 * 864e5) K.shift(); if (K.length > 150) K.splice(0, K.length - 150);
+      K.push({ at: now, sk }); skTrim(L, now);
       all[D.team] = L; localStorage.setItem(TPLOG_KEY, JSON.stringify(all)); } catch (_) {}
   }
   function fxData(D, rng) {
@@ -17057,28 +17082,31 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
   const POS_ORDER = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"];
   // 🏭 Loss Factory (Slip, Dec 3): where skill is leaking. SmallBall's forgetting takes skill off men who aren't trained
   // (decay); this adds up every drop (and every rise) between the kit's snapshots of each man (tplog skh: one every few
-  // hours you visit, kept 7 days). Modes: 📉 Losses, 📈 Gains, ↕ Both. Ranges: 24 hours, 3 days, 7 days.
+  // hours you visit, kept 15 days, then as day sums, see skDays). Modes: 📉 Losses, 📈 Gains, ↕ Both. Ranges: 24 hours, 3, 7 and 14 days, a month.
   const LF_MODE = "sbx-lf-mode", LF_DAYS = "sbx-lf-days";
   const lfGet = (k, d) => { try { return localStorage.getItem(k) || d; } catch (_) { return d; } };
   function lossCard(team) {
     const mode = lfGet(LF_MODE, "loss"), days = +lfGet(LF_DAYS, "3") || 3, now = Date.now(), start = now - days * 864e5;
-    const K = ((tpLogAll()[team] || {}).skh || []).filter((k) => k && k.sk).sort((a, b) => a.at - b.at);
+    const LG = tpLogAll()[team] || {}, DS = skDays(LG, now), dEnd = DS.length ? DS[DS.length - 1].t : 0;
+    const K = (LG.skh || []).filter((k) => k && k.sk && k.at >= dEnd).sort((a, b) => a.at - b.at);
     const d = PROF[team] && PROF[team].data, roster = (d && d.roster) || [], name = {};
     roster.forEach((m) => { name[m.player_id] = String(m.name).replace(/\*+$/, ""); });
     const btn = (attr, v, t, on) => '<button type="button" ' + attr + '="' + v + '"' + (on ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">" + t + "</button>";
     const title = mode === "gain" ? "🏭 Gains Factory" : mode === "both" ? "🏭 Gains &amp; Loss Factory" : "🏭 Loss Factory";
     const head = '<div class="th"><div class="lfti"><b>' + title + '</b><span class="k">' + (mode === "gain" ? "Where your men gained skill" : mode === "both" ? "Skill gained and lost, man by man" : "Where your men are losing skill (SmallBall's forgetting, when they aren't trained)") + "</span></div>" +
       '<span class="rg" role="group" aria-label="Mode">' + btn("data-lfm", "loss", "📉 Losses", mode === "loss") + btn("data-lfm", "gain", "📈 Gains", mode === "gain") + btn("data-lfm", "both", "↕ Both", mode === "both") + "</span>" +
-      '<span class="rg" role="group" aria-label="Range">' + btn("data-lfd", "1", "24 h", days === 1) + btn("data-lfd", "3", "3 days", days === 3) + btn("data-lfd", "7", "7 days", days === 7) + "</span></div>";
+      '<span class="rg" role="group" aria-label="Range">' + btn("data-lfd", "1", "24 h", days === 1) + btn("data-lfd", "3", "3 days", days === 3) + btn("data-lfd", "7", "7 days", days === 7) + btn("data-lfd", "14", "14 days", days === 14) + btn("data-lfd", "30", "Month", days === 30) + "</span></div>";
     let bi = 0; for (let i = 0; i < K.length; i++) { if (K[i].at <= start) bi = i; else break; }
-    const pts = K.slice(bi);
-    if (pts.length < 2) return '<div class="trd lf ' + mode + '">' + head + '<div class="empty">Not enough history yet. The kit notes each man\'s skills every few hours when you visit this club; check back in a day.</div></div>';
+    const pts = K.slice(bi), older = K.length && K[0].at > start ? DS.filter((e) => (e.f + e.t) / 2 > start) : [];   // before the snapshots start: whole days
+    if (pts.length < 2 && !older.length) return '<div class="trd lf ' + mode + '">' + head + '<div class="empty">Not enough history yet. The kit notes each man\'s skills every few hours when you visit this club; check back in a day.</div></div>';
     const G = {}, L = {};
     for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1].sk, b = pts[i].sk;
       for (const id of Object.keys(b)) { const x = a[id], y = b[id]; if (!x || !y) continue;
         for (let j = 0; j < 7; j++) { const dl = (+y[j] || 0) - (+x[j] || 0); if (dl > 0) (G[id] || (G[id] = [0, 0, 0, 0, 0, 0, 0]))[j] += dl; else if (dl < 0) (L[id] || (L[id] = [0, 0, 0, 0, 0, 0, 0]))[j] -= dl; } }
     }
+    for (const e of older) for (const [id, m] of Object.entries(e.m)) for (const [k, n] of Object.entries(m)) { const M = +k < 7 ? G : L; (M[id] || (M[id] = [0, 0, 0, 0, 0, 0, 0]))[k % 7] += n; }
+    const from = older.length ? older[0].f : pts[0].at;
     const ids = [...new Set([...Object.keys(G), ...Object.keys(L)])].filter((id) => name[id] != null || roster.length === 0);
     const z = [0, 0, 0, 0, 0, 0, 0], sum = (A) => A.reduce((x, y) => x + y, 0);
     const tot = (M) => z.map((_, j) => ids.reduce((a, id) => a + ((M[id] || z)[j]), 0));
@@ -17097,8 +17125,10 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
     const manTot = (id) => mode === "gain" ? sum(G[id] || z) : mode === "loss" ? -sum(L[id] || z) : key(id);
     const clubV = z.map((_, j) => mode === "gain" ? TG[j] : mode === "loss" ? -TL[j] : TG[j] - TL[j]), clubMx = Math.max(1, ...clubV.map(Math.abs)), clubT = mode === "gain" ? sG : mode === "loss" ? -sL : net;
     const worst = z.map((_, j) => j).sort((a, b) => TL[b] - TL[a])[0], best = z.map((_, j) => j).sort((a, b) => TG[b] - TG[a])[0];
-    const spanD = Math.max(1 / 24, (pts[pts.length - 1].at - pts[0].at) / 864e5), perDay = spanD >= 0.5 ? sL / spanD : null;
-    const since = new Date(pts[0].at).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric" });
+    const spanD = Math.max(1 / 24, (pts[pts.length - 1].at - from) / 864e5), perDay = spanD >= 0.5 ? sL / spanD : null;
+    const since = new Date(from).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric" });
+    const mdy = (t) => new Date(t).toLocaleDateString([], { month: "short", day: "numeric" });
+    const part = days >= 14 && from > start + 864e5 ? '<div class="ft">🗓 The kit\'s records for this club start ' + esc(mdy(from)) + ", so this isn't " + (days === 30 ? "a whole month" : "a whole 14 days") + " yet. It will be on " + esc(mdy(from + days * 864e5)) + ".</div>" : "";
     const tile = (v, l, c) => '<div class="lfk ' + c + '"><b>' + v + "</b><span>" + l + "</span></div>";
     const tiles = '<div class="lfks">' + (mode === "gain" ? tile("+" + sG, "skill gained", "u") + tile(sG ? esc(SKL[best][2]) : "–", sG ? "most gained (+" + TG[best] + ")" : "most gained", "b") + tile(men.length + " / " + ids.length, "men who gained", "b")
       : mode === "both" ? tile("+" + sG, "skill gained", "u") + tile(sL ? "−" + sL : "0", "skill lost", "d") + tile(sg(net), "net", net >= 0 ? "u" : "d") + tile(sL ? esc(SKL[worst][2]) : "–", sL ? "biggest leak (−" + TL[worst] + ")" : "biggest leak", "o")
@@ -17107,7 +17137,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
       men.map((id) => '<tr><th class="lfnm" title="' + esc(name[id] || "#" + id) + '">' + esc(name[id] || "#" + id) + "</th>" + z.map((_, j) => mode === "both" ? bothCell(id, j) : heat(val(id, j), cmx, SKL[j][2])).join("") + totCell(manTot(id), tmx) + "</tr>").join("") +
       '</tbody><tfoot><tr class="lfclub"><th class="lfnm">Club</th>' + clubV.map((n, j) => heat(n, clubMx, SKL[j][2])).join("") + '<td class="lftot"><div class="lfw"><span class="lfbar" style="visibility:hidden"></span><b class="' + (clubT > 0 ? "up" : clubT < 0 ? "dn" : "") + '">' + sg(clubT) + "</b></div></td></tr></tfoot></table></div>"
       : '<div class="empty">' + (mode === "loss" ? "Nobody lost skill in this range. 🎉" : mode === "gain" ? "No gains logged in this range." : "No change logged in this range.") + "</div>";
-    return '<div class="trd lf ' + mode + '">' + head + tiles + table + '<div class="ft">Since ' + esc(since) + " · from the kit's snapshots of each man, taken every few hours when you visit this club or train in the Deluxe Trainer · darker = bigger change · hover a cell for details</div></div>";
+    return '<div class="trd lf ' + mode + '">' + head + part + tiles + table + '<div class="ft">Since ' + esc(since) + " · from the kit's snapshots of each man, taken every few hours when you visit this club or train in the Deluxe Trainer · darker = bigger change · hover a cell for details</div></div>";
   }
   // 📊 The Skill board under your own club's squad (every view, computers and phones). Slip, Dec 19: "Don't see it on mobile
   // squad page": it only lived in an old recap view nothing opened any more.
