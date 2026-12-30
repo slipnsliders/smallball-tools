@@ -1911,7 +1911,7 @@ const CARDS_XMAS_SPECIAL = 3;
 // moments"): once per person per closed season, from CARDS_SPK.at for 30 days. 9 men mixed across your clubs with that season's
 // own numbers (docs/cards/season/<s>/, scripts/cards-packs.mjs --final; one of them the holo) + 3 moments: your clubs' wildest
 // games of that season (docs/cards/drama.json), then the season's Classic Games. Regular shiny odds; no 1 of 1s, gifts or Christmas cards.
-const CARDS_SPK = { s: 486, at: Date.parse('2027-01-02T05:00:00Z') };   // Season 486 closes 2027-01-02T02:23Z; opens as the Christmas Edition ends
+const CARDS_SPK = { s: 486, at: Date.parse('2027-01-04T05:00:00Z') };   // SmallBall moved the season change to Sundays (Dec 30): Season 486 closes Sunday 2027-01-04T02:00Z (9 PM ET), its pack files are built from an hour later, packs open at midnight ET (docs/cards/want.mjs SPK: change them together)
 const CARDS_CAREER_HIT = 25, CARDS_CAREER_MEN = 9, cardsCareerDay = (now) => (now >= CARDS_CAP_AT ? 1 : 10);   // 10 a day through the Christmas party, one a day from January 2
 const CARDS_XMAS_MEN = 9, CARDS_XMAS_SETS = ['legends', 'booth', 'lore', 'owners', 'classic', 'classics'];
 // 🎯 Benton, Dec 24 18:52Z: "People like their own. Some more swap ups to force trades but lean heavier on peoples own teams, legends
@@ -2806,7 +2806,7 @@ async function cardsRoute1(req, env, ctx, hold) {
   }
   if (String(b.do) === 'season') {
     const S = CARDS_SPK.s; B.spk = B.spk || {};
-    if (now < CARDS_SPK.at) return out({ ok: false, error: 'Your Season ' + S + ' pack opens when the season is over (New Year\'s Day evening).' });
+    if (now < CARDS_SPK.at) return out({ ok: false, error: 'Your Season ' + S + ' pack opens when the season is over (Sunday night, January 3).' });
     if (now >= CARDS_SPK.at + 30 * 864e5) return out({ ok: false, error: 'The Season ' + S + ' packs are over. See you next season!' });
     if (B.spk[S]) return out({ ok: false, error: 'You already ripped your Season ' + S + ' pack.' });
     if (!mine.length) return out({ ok: false, error: 'Add your clubs in the SB Alerts app first.' });
