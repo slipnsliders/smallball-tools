@@ -21,7 +21,7 @@ async function run(tag, width, height) {
   });
   const url = "https://smallball.club/simcup/follow/", T = (s) => p.innerText(s), side = () => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
   const pic = (n) => (shots ? p.screenshot({ path: path.join(shots, "fol-" + tag + "-" + n + ".png"), fullPage: true }) : 0);
-  const open = async (ids) => { await p.goto("about:blank"); await p.goto(url + (ids ? "#club=" + ids : "")); await p.waitForFunction(() => !/Loading/.test(document.querySelector("#sub").textContent)); };
+  const open = async (ids) => { await p.goto("about:blank"); await p.goto(url + (ids ? "#club=" + ids : "")); await p.waitForFunction(() => !/Loading/.test(document.querySelector("#sub").textContent)); await p.$$eval("details", (L) => L.forEach((x) => { x.open = true; })); await p.waitForTimeout(30); };
 
   // before the lock
   F = { ...F, in: [], games: [], res: null, nights: [now + 30 * H, now + 54 * H, now + 78 * H] };
@@ -50,13 +50,17 @@ async function run(tag, width, height) {
         const x = S[a.id]; if (!x || !played(a)) continue; seen++;
         if (!x.toLowerCase().includes("next game: " + m.lab.toLowerCase()) || (played(b) && !x.includes("vs. " + b.n))) bad.push([m.n, m.lab, a.n, b.n, x.slice(0, 260)]);
       }
-      if (tag === "phone" && i === 40) { await say(); await open(all.slice(0, 3).join()); await pic("mid"); ok(await side(), "phone: nothing off the side"); }
+      if (tag === "phone" && i === 40) { await p.goto("about:blank"); await p.goto(url + "#club=" + all.slice(0, 8).join()); await p.waitForSelector(".team"); ok((await p.$$(".team[open]")).length === 0 && /of 8 clubs still in/.test(await T("#teams")) && (await p.evaluate(() => document.querySelector("#teams").offsetHeight)) < 900, "phone: eight clubs fit in a short list"); await pic("eight");
+        const r0 = await T("#rnd h3"); await p.evaluate(() => { const e = document.querySelector("#rnd"), t = (x) => new Touch({ identifier: 1, target: e, clientX: x, clientY: 9 }); e.dispatchEvent(new TouchEvent("touchstart", { touches: [t(300)] })); e.dispatchEvent(new TouchEvent("touchend", { changedTouches: [t(80)] })); }); ok((await T("#rnd h3")) !== r0, "phone: a swipe turns to the next round"); await p.click(".team summary"); ok((await p.$$(".team[open]")).length === 1, "phone: a tap opens a club"); await pic("mid"); ok(await side(), "phone: nothing off the side"); }
       if (tag === "pc" && N === 13 && i === 13) { await open(all.slice(0, 3).join()); await pic("mid"); }
       if (i === Math.floor(order.length / 2)) {   // the bracket: every aired game once, my clubs marked, nothing else named
         await open(all.slice(0, 2).join()); const X = await p.$$eval("#bk .m", (L) => L.map((x) => [x.dataset.g, x.innerText, x.querySelectorAll(".me").length, x.classList.contains("dn")]));
         const board = order.filter((x) => x.side !== "P" || G), done = X.filter((x) => x[3]).length, mine = F.games.filter((g) => all.slice(0, 2).some((id) => g.a.id === id || g.b.id === id)).length;
         ok(X.length === board.length && done === F.games.length && X.filter((x) => x[3] && x[2]).length === mine, `${tag}: ${N} clubs, the bracket has every game and marks my clubs`, [X.length, board.length, done, F.games.length, mine]);
-        if (N === 36) { await pic("bracket"); ok(await side(), tag + ": the bracket scrolls inside its own box"); }
+        const go = async (q, a) => { for (const v of await p.$$eval(q + " button", (L, k) => L.map((x) => x.getAttribute(k)), a)) { await p.click(`${q} [${a}="${v}"]`); if (q === "#side") await go("#rnds", "data-r"); else (await p.$$eval("#rnd [data-g]", (L) => L.map((x) => x.dataset.g))).forEach((x) => got.push(x)); } if (q === "#rnds" && !(await p.$("#rnds button"))) (await p.$$eval("#rnd [data-g]", (L) => L.map((x) => x.dataset.g))).forEach((x) => got.push(x)); }, got = [];
+        const first = await p.$("#rnd .me"); await go("#side", "data-k"); ok(got.length === board.length && new Set(got).size === got.length && await side(), `${tag}: ${N} clubs, round by round shows every game once`, [got.length, board.length]);
+        const inYet = /Next: /.test(await p.innerText("#teams")); ok(!inYet || !!first, `${tag}: ${N} clubs, opens on a round with one of my clubs`);
+        if (N === 36) { await p.evaluate(() => { document.querySelectorAll("details").forEach((x) => { x.open = false; }); }); await p.click('#side [data-k="L"]'); await pic("rounds"); await p.evaluate(() => { document.querySelector("#all").open = true; }); await pic("bracket"); ok(await side(), tag + ": the bracket scrolls inside its own box"); }
       }
       play(m, A, B);
     }
