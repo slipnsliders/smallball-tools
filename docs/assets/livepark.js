@@ -263,9 +263,9 @@ void main(){ vec2 q=uv*sz; vec3 m=texture(M,uv).rgb, still=texture(B,uv).rgb; fl
   function wildAct() {   // 🦌 Winter Wonderland Park: elk and a moose cross the snow behind the fence. wild.webp = two rows (elk, moose) of four steps of one walk
     const CW = 150, CH = 140;
     // everything they walk behind: the log fence, the red elevator and the two foul poles
-    const HIDE = [[[24, 291], [56, 248], [134, 185], [290, 134], [468, 134], [598, 187], [666, 240], [666, 191], [685, 194], [685, 163], [753, 163], [760, 185], [768, 232], [786, 302], [782, 352], [800, 352], [800, 600], [24, 600]], [[21, 113], [27, 113], [27, 300], [21, 300]], [[719, 149], [725, 149], [725, 360], [719, 360]]];
+    const HIDE = [[[27, 290], [56, 244], [133, 187], [236, 154], [289, 138], [468, 137], [555, 171], [598, 187], [631, 211], [663, 236], [663, 196], [675, 167], [684, 158], [752, 152], [761, 175], [759, 198], [769, 223], [768, 250], [800, 285], [800, 600], [27, 600]], [[21, 115], [32, 115], [32, 267], [27, 280], [21, 290]], [[713, 148], [725, 148], [725, 152], [713, 155]]];
     // the way across, left to right: down by the frozen creek, up along the fence, and out past the elevator
-    const Q = [[-60, 186], [60, 178], [150, 162], [250, 143], [400, 138], [540, 143], [650, 158], [760, 166], [880, 172]], L = [0]; for (let i = 1; i < Q.length; i++) L.push(L[i - 1] + Math.hypot(Q[i][0] - Q[i - 1][0], Q[i][1] - Q[i - 1][1]));
+    const Q = [[-60, 192], [60, 184], [150, 166], [250, 149], [400, 141], [540, 148], [650, 160], [760, 168], [880, 176]], L = [0]; for (let i = 1; i < Q.length; i++) L.push(L[i - 1] + Math.hypot(Q[i][0] - Q[i - 1][0], Q[i][1] - Q[i - 1][1]));
     const at = (d) => { let i = 1; while (i < Q.length - 1 && L[i] < d) i++; const f = (d - L[i - 1]) / (L[i] - L[i - 1]); return [Q[i - 1][0] + (Q[i][0] - Q[i - 1][0]) * f, Q[i - 1][1] + (Q[i][1] - Q[i - 1][1]) * f]; };
     // one trip each time: three elk going right, or the moose going left. [row, how far behind the first, size, up or down, step he starts on]
     const TRIPS = [{ go: 1, v: 13, who: [[0, 0, 1, 0, 0], [0, 52, .9, -3, 1.4], [0, 88, .96, 3, 2.7]] }, { go: -1, v: 11, who: [[1, 0, 1.12, 2, 0]] }]; let k = 0, d = 70, rest = 0;
