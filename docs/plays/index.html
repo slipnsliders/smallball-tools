@@ -13,32 +13,43 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:#fff;font:500 17px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Alfa Slab One",Impact,sans-serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}p{margin:0}
-header{background:var(--red);padding:18px max(16px,3vw)}header>div,main{max-width:1080px;margin:auto}
-h1{font-size:clamp(32px,5vw,46px)}header p{margin-top:6px;max-width:62ch;font-weight:600}
-main{padding:18px max(16px,3vw) 60px;box-sizing:content-box;max-width:1080px}
+h1,h2,h3{font-family:"Alfa Slab One",Impact,sans-serif;font-weight:400;line-height:1.12;margin:0;text-wrap:balance}p{margin:0}
+header{background:var(--red);padding:20px max(16px,3vw) 22px}header>div,main{max-width:1180px;margin:auto}
+h1{font-size:clamp(34px,5vw,50px)}header p{margin-top:6px;font-size:20px;font-weight:600}
+main{padding:18px max(16px,3vw) 60px;box-sizing:content-box}
 button,a.btn{font:700 16px/1.2 Barlow,system-ui,sans-serif;border:0;border-radius:10px;min-height:44px;padding:8px 16px;cursor:pointer;background:var(--deep);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
-button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+:is(button,a,summary):focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#film{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;background:var(--deep);border-radius:14px;padding:12px 18px;margin-bottom:18px}#film p{flex:1 1 300px}
 #cats{display:flex;gap:8px;flex-wrap:wrap}#cats button[aria-pressed=true]{background:#fff;color:#101b3d}
-.game{margin-top:30px}.game>div{display:flex;gap:6px 18px;align-items:baseline;flex-wrap:wrap;margin-bottom:10px}.game h2{font-size:22px}.game>div p{font-weight:600}.game>div a{color:#fff;font-weight:700;padding:8px 0}
-.play{background:var(--card);color:var(--ink);border-radius:14px;overflow:hidden;display:grid;grid-template-columns:300px minmax(0,1fr);margin-bottom:12px}
-.pic{position:relative;display:block;background:#234;min-height:150px}.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.txt{padding:16px 20px 18px;display:grid;gap:10px}.play h3{font-size:23px}.facts{font-weight:700}
-.txt ul{margin:0;padding-left:20px}.txt li{margin-bottom:3px}.txt h4{margin:0 0 3px;font-size:15px;font-weight:700;color:light-dark(#b01224,#ffcf3f)}
-.say{padding:10px 14px;border-radius:10px;background:light-dark(#e9effd,#0f2a66);font-size:18px}.say span{color:var(--dim)}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row .go{background:var(--red);font-size:18px;min-height:50px;padding:8px 22px}
-.play .plain{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px var(--line)}.plain[aria-pressed=true]{background:light-dark(#d9f2dd,#1c5425)}
-.new{background:var(--gold);color:#101b3d;border-radius:6px;padding:1px 7px}
-#rec{background:var(--card);color:var(--ink);border-radius:14px;padding:6px 20px;margin-bottom:18px}#rec>summary{font-size:18px}#rec>div{display:grid;gap:10px;padding:4px 0 14px;max-width:70ch}#rec h3{font-size:19px;margin-top:6px}#rec ol{margin:0;padding-left:24px}#rec li{margin-bottom:4px}#rec details{border:2px solid var(--line);border-radius:10px;padding:2px 14px}#rec details[open]{padding-bottom:10px}
-summary{cursor:pointer;font-weight:700;padding:8px 0}
-@media(max-width:760px){.play{grid-template-columns:minmax(0,1fr)}.pic{height:170px}.row .go{flex:1 1 100%}.txt{padding:14px 16px 16px}}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:18px;margin-top:18px}
+.play{background:var(--card);color:var(--ink);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.pic{position:relative;display:block;background:#234;aspect-ratio:25/12}.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.pic i{position:absolute;inset:0;margin:auto;width:62px;height:62px;border-radius:50%;background:rgba(200,16,46,.94);transition:transform .15s}.pic i::after{content:"";position:absolute;left:24px;top:18px;border:13px solid transparent;border-left:20px solid #fff;border-right:0}.pic:hover i{transform:scale(1.1)}
+.pic b{position:absolute;left:10px;top:10px;background:var(--gold);color:#101b3d;border-radius:6px;padding:1px 9px}.pic b.ok{left:auto;right:10px;background:#15803d;color:#fff}
+.txt{padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px;flex:1}.play h2{font-size:21px}.txt .row{margin-top:auto}
+.sb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;background:light-dark(#e9effd,#0f2a66);border-radius:10px;padding:9px 13px}
+.sb div{display:flex;justify-content:space-between;gap:10px;font-weight:600}.sb div span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sb .up{font-weight:800}.sb .up span::before{content:"▸ "}
+.sb svg{grid-column:2;grid-row:1/3;width:54px;height:44px}.sb p{grid-column:1/3;font-size:15px;color:var(--dim);font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row .go{flex:1 1 130px;font-size:18px;min-height:48px}
+.plain{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px var(--line)}.plain[aria-pressed=true]{background:light-dark(#d9f2dd,#1c5425)}
+#more{margin:22px auto 0;display:flex;font-size:18px;padding:12px 28px}#none{margin-top:24px;font-size:20px}
+dialog{border:0;border-radius:16px;padding:0;background:var(--card);color:var(--ink);width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overscroll-behavior:contain}dialog::backdrop{background:rgba(8,16,42,.72)}
+.in{padding:18px 20px 22px;display:grid;gap:14px}.top{display:flex;gap:12px;justify-content:space-between;align-items:start}.top h2{font-size:26px}.top button{flex:none}
+.in h3{font-size:18px;margin-bottom:4px}.in :is(ul,ol){margin:0;padding-left:24px}.in li{margin-bottom:4px}.in a:not(.btn){color:inherit;font-weight:700}
+.say{padding:10px 14px;border-radius:10px;background:light-dark(#e9effd,#0f2a66);font-size:19px}
+summary{cursor:pointer;font-weight:700;padding:8px 0}.in details{border:2px solid var(--line);border-radius:10px;padding:2px 14px}.in details[open]{padding-bottom:10px}
+@media(max-width:600px){header p{font-size:18px}#film button{flex:1 1 100%}.in{padding:16px}.top h2{font-size:23px}}
+@media(prefers-reduced-motion:reduce){.pic i{transition:none}}
 </style>
 <link rel="stylesheet" href="../assets/one-style.css">
 <!-- 🎬 Plays to watch (Benton, Dec 28, 2026): real plays for a TikTok creator to watch and film. plays.js is the hand-picked list; fresh.js and pics/g*.jpg come from the Plays to watch robot (scripts/plays.mjs); links are SmallBall's own replay page, 25 seconds before the play. -->
 <script src="../assets/sitebar.js?v=20261228o" defer></script></head><body>
-<header><div><h1>Plays to watch</h1><p>Real SmallBall games with wild endings, new ones added every day. Press Watch it and you have about 25 seconds before the play. The small L button in the corner of the game makes the picture bigger.</p></div></header>
-<main><details id="rec"><summary>How to record it, free</summary><div>
-<p>Two parts: record the game on your screen, then film yourself watching it. Everything here is already on your device or in the TikTok app.</p>
+<header><div><h1>Plays to watch</h1><p>Pick one. The real game opens about 25 seconds before the big moment.</p></div></header>
+<main><div id="film"><p><b>Want to film your reaction?</b> Pick a play, record your screen, post it. It’s free.</p><button id="how" class="one-main">Show me how</button></div>
+<div id="cats" role="group" aria-label="Show"></div><div id="list"></div><p id="none" hidden>You’ve filmed all of these. Nice work!</p><button id="more">Show more plays</button></main>
+<dialog id="play" aria-labelledby="pt"><div class="in"></div></dialog>
+<dialog id="rec" aria-labelledby="rt"><div class="in"><div class="top"><h2 id="rt">How to film your reaction, free</h2><button class="plain" data-x>Close</button></div>
+<p>Record the game on your screen, then film yourself watching it. Everything you need is already on your device or in the TikTok app.</p>
 <h3>1. Record the game</h3>
 <details data-os="chromebook"><summary>Chromebook (easiest: your face and the game in one go)</summary><ol><li>Press Shift + Ctrl + Show windows (the key with a box and two lines).</li><li>Pick Screen record at the bottom, then full screen, part of the screen, or a window.</li><li>Open Settings there. Turn on Front Camera to put your face in the corner, and set the audio to Device audio and microphone.</li><li>Start recording, then press Watch it.</li><li>Press Stop at the bottom right. The video is in Downloads, with your reaction already in it.</li></ol></details>
 <details data-os="iphone"><summary>iPhone or iPad</summary><ol><li>Swipe down from the top-right corner. No round Record button there? Add Screen Recording to Control Center first.</li><li>Tap Record. To get your voice too, press and hold it and turn the microphone on.</li><li>Close Control Center, press Watch it, and hold the phone upright.</li><li>To stop, tap the red mark at the top, then Stop. The video is in Photos.</li></ol></details>
@@ -46,25 +57,37 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
 <details data-os="windows"><summary>Windows 11</summary><ol><li>Open Snipping Tool (type its name in Start) and pick Record.</li><li>Press New and drag a box around the game.</li><li>Check that system audio and the microphone are on in the bar at the top, then start.</li><li>Press Watch it. When the play is over, stop and save.</li></ol></details>
 <details data-os="mac"><summary>Mac</summary><ol><li>Press Shift + Command + 5.</li><li>Pick Record Selected Portion and drag the box around the game.</li><li>Under Options, pick your microphone if you want your voice. Newer Macs also have Include System Audio there for the game’s sound.</li><li>Press Record, then Watch it.</li><li>Press Stop in the menu bar. The video lands on your desktop.</li></ol></details>
 <h3>2. Add your reaction</h3>
-<ol><li>Get the recording onto your phone, if it isn’t there already.</li><li>In TikTok press +, then Effects, and find Green Screen. Pick the one that takes a video.</li><li>Choose your recording. The game plays behind you while you film.</li><li>Tap Copy a caption under the play and paste it in.</li></ol>
-<p>Before you start: close other tabs, turn on Do Not Disturb, and do one short test to check the sound. Don’t show your name, email or messages.</p></div></details>
-<div id="cats" role="group" aria-label="Kinds of plays"></div><div id="list"></div></main>
+<ol><li>Get the recording onto your phone, if it isn’t there already.</li><li>In TikTok press +, then Effects, and find Green Screen. Pick the one that takes a video.</li><li>Choose your recording. The game plays behind you while you film.</li><li>Back here, open Story and tips on the play, tap Copy a caption, and paste it in.</li></ol>
+<p>The small L button in the corner of the game makes the picture bigger. Before you start, close other tabs, turn on Do Not Disturb, and do one short test to check the sound. Don’t show your name, email or messages.</p></div></dialog>
 <script src="plays.js"></script><script>document.write('<script src="fresh.js?t='+Math.floor(Date.now()/6e5)+'"><\/script>')/* a new address every 10 minutes: the site lets browsers keep files for 4 hours */</script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';'),url=(g,at)=>'https://play.smallball.com/training?watch='+g+(at?'&at='+at:'');
-const NEW=window.FRESH||{games:[]},DAYS=[...new Set(NEW.games.map(g=>g.add))].sort().slice(-2);NEW.games.forEach(g=>{if(DAYS.includes(g.add))g.p.forEach(p=>p.tags.push('new'))});GAMES.unshift(...NEW.games);
-const CATS=[['all','All'],...(DAYS.length?[['new','New']]:[]),['todo','Not filmed yet'],['walk','Walk-offs'],['down','Comebacks'],['slam','Grand slams'],['extra','Extra innings'],['glove','Great gloves']];
-let P={};try{P=JSON.parse(localStorage.getItem('sbfilm')||'{}')}catch(e){}P={cat:'all',done:{},...P};if(P.cat==='new'&&!DAYS.length)P.cat='all';const keep=()=>{try{localStorage.setItem('sbfilm',JSON.stringify(P))}catch(e){}};
-const fits=(p,c)=>c==='all'||(c==='todo'?!P.done[p.id]:p.tags.includes(c)),all=GAMES.flatMap(g=>g.p),date=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
-const card=(g,p)=>`<article class="play"><a class="pic" href="${url(g.g,p.at)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img alt="" loading="lazy" src="pics/${p.id}.jpg"></a><div class="txt"><h3>${esc(p.t)}</h3><p class="facts">${[p.when,p.score,...p.facts].map(esc).join(' · ')}</p><p>${esc(p.info)}</p><div><h4>Ways to set the scene</h4><ul>${p.how.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><p class="say"><span>One way to say it:</span> “${esc(p.say)}”</p><div class="row"><a class="btn go one-watch" href="${url(g.g,p.at)}" target="_blank" rel="noopener">Watch it</a><button class="plain" data-c="${p.id}">Copy a caption</button><button class="plain" data-d="${p.id}" aria-pressed="${!!P.done[p.id]}">${P.done[p.id]?'Filmed ✓':'Mark as filmed'}</button></div><details><summary>How it ends</summary><p>${esc(p.after)}</p></details></div></article>`;
-function draw(){$('cats').innerHTML=CATS.map(([k,n])=>`<button data-g="${k}" aria-pressed="${P.cat===k}">${n} ${all.filter(p=>fits(p,k)).length}</button>`).join('');
- $('list').innerHTML=GAMES.map(g=>{const a=g.p.filter(p=>fits(p,P.cat));return a.length?`<section class="game"><div><h2>${esc(g.tm[0])} at ${esc(g.tm[1])}</h2><p>${g.p.some(p=>p.tags.includes('new'))?'<b class="new">New</b> ':''}${date(g.day)} · Drama score ${g.drama}</p><a href="${url(g.g)}" target="_blank" rel="noopener">Watch the whole game</a></div>${a.map(p=>card(g,p)).join('')}</section>`:''}).join('')||'<p style="margin-top:24px">All filmed. Nice work!</p>'}
-$('cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.cat=b.dataset.g;keep();draw();$('cats').querySelector(`[data-g="${P.cat}"]`).focus()};
-$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{c,d}=b.dataset;
- if(d){P.done[d]?delete P.done[d]:P.done[d]=1;keep();const on=!!P.done[d];b.setAttribute('aria-pressed',on);b.textContent=on?'Filmed ✓':'Mark as filmed';$('cats').querySelector('[data-g=todo]').textContent='Not filmed yet '+all.filter(p=>!P.done[p.id]).length}
- if(c){const t=all.find(p=>p.id===c).cap+'\n\nPlay at SMALLBALL.com\n#SmallBall #baseball #gaming #reaction',say=s=>{b.textContent=s;setTimeout(()=>b.textContent='Copy a caption',1800)};navigator.clipboard.writeText(t).then(()=>say('Copied'),()=>{const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();const ok=document.execCommand('copy');x.remove();say(ok?'Copied':'Couldn’t copy')})}};
-draw();
+const NEW=window.FRESH||{games:[]},DAYS=[...new Set(NEW.games.map(g=>g.add))].sort().slice(-2),PAGE=12;
+const all=[...NEW.games,...GAMES].flatMap(g=>g.p.map(p=>({...p,g,tags:[...p.tags,...(DAYS.includes(g.add)?['new']:[])]}))),by=id=>all.find(p=>p.id===id);
+const CATS=[['all','All plays'],['new','New'],['walk','Game-winning hits'],['down','Comebacks'],['slam','Grand slams'],['extra','Extra innings'],['glove','Great catches'],['todo','Not filmed yet']];
+let P={};try{P=JSON.parse(localStorage.getItem('sbfilm')||'{}')}catch(e){}P={cat:'all',done:{},...P};let shown=PAGE;const keep=()=>{try{localStorage.setItem('sbfilm',JSON.stringify(P))}catch(e){}};
+const fits=(p,c)=>c==='all'||(c==='todo'?!P.done[p.id]:p.tags.includes(c)),date=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+// the scoreboard, from the play's own words: the team at bat is the home team in the bottom of an inning
+const board=p=>{const home=/^Bottom/.test(p.when),n=p.score.match(/(\d+)–(\d+)/).slice(1).map(Number),hi=Math.max(...n),lo=Math.min(...n),me=/^Up/.test(p.score)?hi:lo,op=me===hi?lo:hi,r=home?[op,me]:[me,op],on=p.facts.join(' '),full=/Bases loaded/.test(on),outs=/Two outs/.test(on)?2:/One out/.test(on)?1:0;
+ const base=(x,y,k)=>`<path d="M${x} ${y-8}l8 8-8 8-8-8z" fill="${full||on.includes(k)&&/Runner/.test(on)?'#f2b705':'none'}" stroke="currentColor" stroke-width="2"/>`;
+ return `<div class="sb">${p.g.tm.map((t,i)=>`<div class="${(i===1)===home?'up':''}"><span>${esc(t)}</span><b>${r[i]}</b></div>`).join('')}<svg viewBox="0 0 54 44" aria-hidden="true">${base(27,11,'2nd')}${base(41,25,'1st')}${base(13,25,'3rd')}${[0,1].map(i=>`<circle cx="${22+i*10}" cy="39" r="3.5" fill="${i<outs?'#d7192d':'none'}" stroke="currentColor" stroke-width="1.5"/>`).join('')}</svg><p>${esc([p.when,...p.facts.slice(0,2)].join(', ').replace(/, ([A-Z])/g,(m,c)=>', '+c.toLowerCase()))}</p></div>`};
+const watch=p=>`<a class="btn go one-watch" href="${url(p.g.g,p.at)}" target="_blank" rel="noopener">Watch it</a>`;
+const card=p=>`<article class="play"><a class="pic" href="${url(p.g.g,p.at)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img alt="" loading="lazy" src="pics/${p.id}.jpg"><i></i>${p.tags.includes('new')?'<b>New</b>':''}${P.done[p.id]?'<b class="ok">Filmed</b>':''}</a><div class="txt"><h2>${esc(p.t)}</h2>${board(p)}<div class="row">${watch(p)}<button class="plain" data-o="${p.id}">Story and tips</button></div></div></article>`;
+function draw(){if(!CATS.some(([k])=>k===P.cat)||P.cat!=='todo'&&!all.some(p=>fits(p,P.cat)))P.cat='all';const a=all.filter(p=>fits(p,P.cat));
+ $('cats').innerHTML=CATS.filter(([k])=>k==='todo'?Object.keys(P.done).length||P.cat==='todo':all.some(p=>fits(p,k))).map(([k,n])=>`<button data-g="${k}" aria-pressed="${P.cat===k}">${n}</button>`).join('');
+ $('list').innerHTML=a.slice(0,shown).map(card).join('');$('none').hidden=a.length>0;$('more').hidden=a.length<=shown}
+const open=p=>{$('play').firstElementChild.innerHTML=`<div class="top"><h2 id="pt">${esc(p.t)}</h2><button class="plain" data-x>Close</button></div>${board(p)}<div><h3>What’s going on</h3><p>${esc(p.info)}</p></div><div class="row">${watch(p)}</div><div><h3>Filming it? Try this</h3><ul>${p.how.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><p class="say">Say: “${esc(p.say)}”</p><div class="row"><button class="plain" data-c="${p.id}">Copy a caption</button><button class="plain" data-d="${p.id}" aria-pressed="${!!P.done[p.id]}">${P.done[p.id]?'Filmed ✓':'Mark as filmed'}</button></div><details><summary>How it ends (spoiler)</summary><p>${esc(p.after)}</p></details><p>${date(p.g.day)}. <a href="${url(p.g.g)}" target="_blank" rel="noopener">Watch the whole game</a></p>`;if(!$('play').open)$('play').showModal();$('play').scrollTop=0;history.replaceState(null,'','#'+p.id)};
+$('cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.cat=b.dataset.g;shown=PAGE;keep();draw();$('cats').querySelector(`[data-g="${P.cat}"]`).focus()};
+$('more').onclick=()=>{const n=shown;shown+=PAGE;draw();$('list').children[n]?.querySelector('.go').focus({preventScroll:true})};
+$('list').onclick=e=>{const b=e.target.closest('[data-o]');if(b)open(by(b.dataset.o))};
+$('how').onclick=()=>$('rec').showModal();
+for(const d of [$('play'),$('rec')])d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-x]'))d.close()});
+$('play').addEventListener('close',()=>{history.replaceState(null,'',location.pathname+location.search);draw()});
+$('play').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const{c,d}=b.dataset;
+ if(d){P.done[d]?delete P.done[d]:P.done[d]=1;keep();const on=!!P.done[d];b.setAttribute('aria-pressed',on);b.textContent=on?'Filmed ✓':'Mark as filmed'}
+ if(c){const t=by(c).cap+'\n\nPlay at SMALLBALL.com\n#SmallBall #baseball #gaming #reaction',say=s=>{b.textContent=s;setTimeout(()=>b.textContent='Copy a caption',1800)};navigator.clipboard.writeText(t).then(()=>say('Copied'),()=>{const x=document.createElement('textarea');x.value=t;b.after(x);x.select();const ok=document.execCommand('copy');x.remove();say(ok?'Copied':'Couldn’t copy')})}});
+draw();const at=by(location.hash.slice(1));if(at)open(at);
 // open the steps for this device
 {const u=navigator.userAgent,os=/CrOS/.test(u)?'chromebook':/iPhone|iPad/.test(u)||(/Mac/.test(u)&&navigator.maxTouchPoints>1)?'iphone':/Android/.test(u)?'android':/Windows/.test(u)?'windows':/Mac/.test(u)?'mac':'';const d=document.querySelector(`#rec [data-os="${os}"]`);if(d)d.open=true}
 }

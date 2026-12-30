@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎬 **Plays to watch is easier to use** (website, live now): picture cards with a small scoreboard and one Watch it button. The story, filming tips and caption open when you ask for them.
 - 🎬 **Plays to watch keeps itself fresh** (website, live now): [smallball.club/plays](https://smallball.club/plays/) adds up to 8 new plays a day from the newest games, and has free, step by step recording instructions for Chromebook, iPhone, Android, Windows and Mac.
 - 📊 **Player leaders and Real Stats update on time** (website and robots): about every half hour again. GitHub had been starting them 5 to 8 hours apart.
 - 👆 Website front page: swipe between the big pictures on a phone or iPad. On a computer, use the side arrows, the ← → keys, a mouse drag or a trackpad swipe.
