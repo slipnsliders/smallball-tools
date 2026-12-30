@@ -44,7 +44,7 @@ th:first-child,td:first-child{text-align:right;color:var(--gold);font-weight:700
 .game.open{grid-column:1/-1}.rounds{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:0 12px;align-items:start}
 @media(max-width:600px){.band>div{gap:16px}.band img{width:92px}.hm{display:none}.st{white-space:normal}.rounds{grid-template-columns:1fr}}
 </style><script src="../../assets/sitebar.js?v=20261228o" defer></script><link rel="stylesheet" href="../../assets/one-style.css?v=1">
-</head><body><script src="../nav.js?v=1"></script><header class="band"><div><img src="../img/cup.webp" width="223" height="335" alt="The Sim Cup trophy"><div><h1>Sim Cup record book</h1><p>Every club. Every game.</p></div></div></header>
+</head><body><script src="../nav.js?v=2"></script><header class="band"><div><img src="../img/cup.webp" width="223" height="335" alt="The Sim Cup trophy"><div><h1>Sim Cup record book</h1><p>Every club. Every game.</p></div></div></header>
 <main class="wrap">
 <p class="sub">Standings and every game from <a href="../">the Weekend Sim Cup</a>, every bracket. These are <b>simulated games run by fans, not official SmallBall</b>, and none of them count anywhere else. Each one shows up here after it airs on <a href="https://www.twitch.tv/SmallBallSportsNetwork">SBSN</a>.</p>
 <div class="bar"><select id="cup" aria-label="Which Sim Cup" hidden></select><select id="pick" aria-label="Show one club" hidden></select></div>
@@ -54,7 +54,7 @@ th:first-child,td:first-child{text-align:right;color:var(--gold);font-weight:700
 <div id="champ"></div>
 <section id="s-st" hidden><h2>Standings</h2><div id="st"></div><p class="muted" id="st-n">W and L are wins and losses. RF and RA are runs scored and allowed. Tap a club to see its games.</p></section>
 <section id="s-rec" hidden><h2 id="rec-h">Cup records</h2><div class="recs" id="rec"></div></section>
-<section id="s-g" hidden><h2 id="g-h">Game history</h2><div id="games"></div></section>
+<section id="s-g" hidden><h2 id="g-h">Game history</h2><p id="fol" hidden><a href="../follow/">Follow this club through the bracket</a></p><div id="games"></div></section>
 </main>
 <script>
 (function () {
@@ -127,7 +127,7 @@ th:first-child,td:first-child{text-align:right;color:var(--gold);font-weight:700
     if (BKT && !all) G = G.filter(function (g) { return String(g.bk) === BKT; });
     $('s-rec').hidden = !G.length; if (G.length) { $('rec-h').textContent = all ? 'All-time records' : 'Cup records'; $('rec').innerHTML = records(G); }
     $('pick').hidden = !G.length; $('pick').innerHTML = '<option value="">All clubs</option>' + Object.keys(nm).map(function (id) { return { id: id, n: nm[id] }; }).sort(function (x, y) { return x.n.localeCompare(y.n); }).map(function (r) { return '<option value="' + esc(r.id) + '"' + (r.id === CLUB ? ' selected' : '') + '>' + esc(r.n) + (SMP ? '' : ' #' + esc(r.id)) + '</option>'; }).join('');
-    $('s-g').hidden = !G.length; $('g-h').textContent = CLUB ? nm[CLUB] + ': every game' : 'Game history';
+    $('s-g').hidden = !G.length; $('g-h').textContent = CLUB ? nm[CLUB] + ': every game' : 'Game history'; $('fol').hidden = !CLUB || SMP || all; $('fol').firstChild.href = '../follow/#club=' + CLUB;
     var S = {}, O = []; G.filter(function (g) { return !CLUB || g.a.id === CLUB || g.b.id === CLUB; }).sort(function (x, y) { return y.cup - x.cup || y.night - x.night || (x.br === 'P') - (y.br === 'P') || y.id - x.id; }).forEach(function (g) { var k = g.cup + ':' + g.night; if (!S[k]) { S[k] = []; O.push(k); } S[k].push(g); });
     $('games').innerHTML = O.map(function (k) { var L = S[k], g = L[0]; return '<h3>' + (all ? 'Weekend ' + g.cup + ', night ' : 'Night ') + g.night + (SMP ? '' : ' · ' + day(((D.filter(function (x) { return x.n === g.cup; })[0] || {}).nights || [])[g.night - 1] || L[L.length - 1].t)) + '</h3><div class="rounds">' + L.map(gameHtml).join('') + '</div>'; }).join('') || '<p class="muted">No games yet for this club.</p>';
   }
