@@ -1,0 +1,154 @@
+<!DOCTYPE html><html lang="en" class="one-own-h1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Follow my team in the Sim Cup · SmallBall.Club</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A4%96%3C/text%3E%3C/svg%3E">
+<meta name="description" content="Pick your club and see its whole Sim Cup: still in or out, who it plays next, and every game so far.">
+<meta property="og:title" content="🤖 Follow my team in the Sim Cup">
+<meta property="og:description" content="Still in or out, who's next, and every game so far.">
+<meta property="og:image" content="https://smallball.club/simcup/img/share.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- 📍 Follow my team (Benton, Dec 29, 2026: "Need to have a tracker to follow your team in the Sim cup since it might be confusing").
+     Same rule as the record book: everything comes from /simcup/results, which only holds games that have AIRED, so nothing here can
+     spoil the show. The next game is worked out from those games and the shape of the bracket: shape() is the same sum as planBracket()
+     in the private kit's simcup.js, so change them together. If an aired game doesn't fit the shape, the page stops guessing what's next.
+     First opponents are never shown early: they come out on the show. The whole bracket is board() (Benton: "just all your teams highlighted on the bracket"). #club=1,2 in the address picks clubs. Test: node tools/simcup-follow-test.mjs -->
+<style>
+:root{--bg:#0b1428;--panel:#0e1b33;--edge:#2a3c66;--ink:#f4ebd9;--muted:#aab5cd;--gold:#f2b705;--ok:#22c55e}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}a{color:var(--gold)}
+.wrap{max-width:960px;margin:0 auto;padding:22px 16px 48px}
+h1{margin:0;font-size:clamp(34px,7vw,56px);line-height:1.05;color:#fff}.muted{color:var(--muted)}.sub{margin:8px 0 0}
+select{font:inherit;width:100%;max-width:460px;padding:12px;border-radius:10px;border:1px solid var(--edge);background:#15264a;color:var(--ink);color-scheme:dark}
+.bar{margin:16px 0 0}.bar label{display:block;font-weight:700;margin:0 0 6px}button{font:inherit;cursor:pointer}:is(button,a,select):focus-visible{outline:3px solid #fff;outline-offset:2px}
+.team{background:var(--panel);border:1px solid var(--edge);border-radius:14px;margin:18px 0 0;overflow:hidden}
+.top{display:flex;gap:12px;align-items:flex-start;padding:16px 18px 0}.top div{flex:1}.top h2{margin:0;font-size:26px;line-height:1.15;color:#fff;overflow-wrap:anywhere}.top p{margin:2px 0 0;color:var(--muted)}
+.x{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:15px;min-height:44px;padding:0 4px}
+.now{margin:12px 18px 0;font:800 30px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--ok)}.now.w{color:var(--gold)}.now.o{color:var(--muted)}.why{margin:4px 18px 0}
+.next{margin:14px 18px 0;padding:14px 16px;border-radius:12px;background:#15264a}.next small{display:block;color:var(--gold);font-weight:700;font-size:16px}.next b{display:block;font-size:22px;line-height:1.25;color:#fff}.next p{margin:4px 0 0}
+.if{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 18px 0}.if div{border:1px solid var(--edge);border-radius:12px;padding:10px 14px}.if b{display:block}
+.team h3{margin:18px 18px 4px;font-size:18px;color:#fff}.path{list-style:none;margin:0;padding:0 18px 6px}.path li{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #1d2d52}.path li:first-child{border-top:0}
+.path i{font:800 18px/30px "Barlow Condensed","Arial Narrow",sans-serif;text-align:center;border-radius:8px;background:var(--ok);color:#06240f}.path .l i{background:#33415f;color:var(--ink)}.path small{display:block;color:var(--muted);font-size:15px}.path span b{overflow-wrap:anywhere}.path>li>b{font-size:20px;font-variant-numeric:tabular-nums}
+.ft{margin:4px 18px 16px;font-size:16px}
+.bks{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}.bks button{background:var(--panel);color:var(--ink);border:1px solid var(--edge);border-radius:999px;padding:9px 16px;font-weight:700}.bks button[aria-pressed=true]{background:var(--gold);color:#1b1400;border-color:var(--gold)}
+#brk{margin:30px 0 0}#brk h2{margin:0;font-size:26px;color:#fff}#brk h3{margin:18px 0 8px;font-size:20px;color:#fff}.wide{max-width:1360px}.wide>:not(#brk){max-width:928px;margin-left:auto;margin-right:auto}
+.bd{display:flex;gap:14px;overflow-x:auto;padding:0 0 12px}.rd{flex:1 0 206px;display:flex;flex-direction:column}.rd h4{margin:0 0 8px;font:800 18px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--muted)}.rd>div{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:8px}
+.m{background:var(--panel);border:1px solid var(--edge);border-radius:8px;overflow:hidden}.m p{display:flex;gap:8px;margin:0;padding:4px 9px;font-size:15px;line-height:1.35}.m p+p{border-top:1px solid #1d2d52}.m span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.m b{font-variant-numeric:tabular-nums}.m .q{color:var(--muted)}.m .lo{color:var(--muted)}.m .wi{font-weight:700;color:#fff}
+.m .me{background:#2b63c9;color:#fff;font-weight:700}.m .me.lo{background:#27406f;color:var(--ink)}.key{display:inline-block;background:#2b63c9;color:#fff;font-weight:700;border-radius:6px;padding:1px 8px}
+.how{margin:26px 0 0}.how h2{margin:0 0 6px;font-size:22px;color:#fff}.how p{margin:0 0 8px}
+@media(max-width:480px){.if{grid-template-columns:1fr}.team h3,.next,.if,.now,.why,.ft{margin-left:14px;margin-right:14px}.top{padding:14px 14px 0}.path{padding:0 14px 6px}}
+</style><script src="../../assets/sitebar.js?v=20261228o" defer></script><link rel="stylesheet" href="../../assets/one-style.css?v=1">
+</head><body><script src="../nav.js?v=2"></script>
+<main class="wrap wide">
+<h1>Follow my team</h1><p class="sub" id="sub" role="status">Loading…</p>
+<div class="bar" id="bar" hidden><label for="add">Pick the clubs to follow</label><select id="add"></select></div>
+<div id="teams"></div>
+<section id="brk"><h2>The whole bracket</h2><p class="sub muted" id="brk-n"></p><div class="bks" id="bks"></div><div id="bk"></div></section>
+<section class="how"><h2>How the bracket works</h2><p>Lose once and your club drops to the losers bracket. Lose twice and it's out. The last club standing in the losers bracket plays the winners bracket's best in the grand final.</p><p class="muted">Games show up here after they air on <a href="https://www.twitch.tv/SmallBallSportsNetwork">SBSN</a>, so this page never gives away a score. These are simulated games run by fans, not official SmallBall.</p></section>
+</main>
+<script>
+(function () {
+  var API = 'https://smallball-bot.bamafan425.workers.dev/simcup', D = null, UP = null, IDS = [], KEY = 'sbx-sim-follow', BK = { 4: 'Elite', 3: '8 to 10★', 2: '5 to 7.9★', 1: 'Under 5★', 6: 'Mo Mode Elite', 5: 'Mo Mode 7.9★ and under' }, PLACE = ['🏆 Champion!', 'Finished 2nd', 'Finished 3rd', 'Finished 4th'];
+  function $(i) { return document.getElementById(i); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function get(q, o) { return fetch(API + q, o || { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (x) { if (!x.ok) throw 0; return x; }); }
+  function when(t) { return new Date(t).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'America/New_York' }) + ', ' + new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' ET'; }
+  function night(k) { var t = (D.nights || [])[k - 1]; return !t ? '' : Date.now() > t && Date.now() < t + 5 * 36e5 ? 'Tonight, on the air now' : when(t); }
+  // the bracket's shape for so many clubs: every game's number, round, night and the two games its clubs come from (planBracket() in the kit)
+  function shape(bk, count, pis) {
+    var OFF = bk === 5 ? 800 : bk === 6 ? 900 : (bk - 1) * 200, N = count - pis, straight = N - pis, S = 4, BY = {}, RT = [], i, k, r; while (S < N) S *= 2; var R = Math.log2(S), o = [1];
+    while (o.length < S) o = o.reduce(function (a, x) { return a.concat([x, o.length * 2 + 1 - x]); }, []);
+    var PI = []; for (i = 0; i < pis; i++) { PI.push({ side: 'P', rd: 0, src: [{}, {}], n: OFF + 151 + i, night: 1, lab: 'Play-In' }); BY[PI[i].n] = PI[i]; }
+    var club = function (s) { return s <= straight ? { seed: s } : s <= N ? { w: PI[s - straight - 1] } : null; }, mk = function (side, rd, a, b) { return { side: side, rd: rd, src: [a, b] }; };
+    var win = function (m) { return m.src[0] && m.src[1] ? { w: m } : m.src[0] || m.src[1]; }, lose = function (m) { return m.src[0] && m.src[1] ? { l: m } : null; }, W = [[]], L = [], n = OFF, hi = 1;
+    for (i = 0; i < S / 2; i++) W[0].push(mk('W', 0, club(o[i * 2]), club(o[i * 2 + 1])));
+    for (r = 1; r < R; r++) { W[r] = []; for (i = 0; i < S >> (r + 1); i++) W[r].push(mk('W', r, win(W[r - 1][i * 2]), win(W[r - 1][i * 2 + 1]))); }
+    for (k = 0; k < R - 1; k++) { var c = S >> (k + 2), from = k ? L[2 * k - 1].map(win) : W[0].map(lose); L[2 * k] = []; L[2 * k + 1] = [];
+      for (i = 0; i < c; i++) L[2 * k].push(mk('L', 2 * k, from[i * 2], from[i * 2 + 1])); for (i = 0; i < c; i++) L[2 * k + 1].push(mk('L', 2 * k + 1, win(L[2 * k][i]), lose(W[k + 1][k % 2 ? (i + (c >> 1)) % c : c - 1 - i]))); }
+    var f1 = mk('F', 0, win(W[R - 1][0]), win(L[2 * R - 3][0])), all = [W[0], L[0]]; for (k = 0; k < R - 1; k++) { all.push(W[k + 1], L[2 * k + 1]); if (L[2 * k + 2]) all.push(L[2 * k + 2]); } all.push([f1]);
+    var small = { 2: { W0: 1, L0: 2 }, 3: { W0: 1, L0: 1, W1: 2, L1: 2 }, 4: { W0: 1, L0: 1, W1: 1, L1: 2, L2: 2, W2: 2 } }[R], nl = 2 * R - 2;
+    all.forEach(function (rd) { var g = rd.filter(function (m) { return m.src[0] && m.src[1]; }), a = g[0]; if (!a) return;
+      hi = Math.max(hi, a.side === 'F' ? 3 : small ? small[a.side + a.rd] || 3 : a.side === 'W' ? (a.rd <= 1 ? 1 : a.rd >= R - 2 ? 3 : 2) : a.rd === 0 ? 1 : a.rd >= 2 * R - 6 ? 3 : 2);
+      g.forEach(function (m) { m.n = ++n; m.night = hi; BY[n] = m; m.lab = m.side === 'F' ? 'Grand final' : m.side === 'W' ? (m.rd === R - 1 ? 'Winners final' : m.rd === 0 ? 'Round 1' : m.rd === R - 2 ? 'Winners semifinal' : 'Winners round ' + (m.rd + 1)) : m.rd === nl - 1 ? 'Losers final' : m.rd === nl - 2 ? 'Losers semifinal' : 'Losers round ' + (m.rd + 1); }); });
+    return { BY: BY, GF: f1.n, bye: W[0].some(function (m) { return !(m.src[0] && m.src[1]); }) };
+  }
+  var SH = {};
+  function plan(bk) {   // null when the aired games don't fit: then the page says less instead of guessing
+    if (SH[bk] !== undefined) return SH[bk]; var L = D.in.filter(function (c) { return c.bk === bk; }); if (L.length < 3) return SH[bk] = null; var s = shape(bk, L.length, L.filter(function (c) { return c.pi; }).length / 2); s.G = {};
+    var ok = D.games.every(function (g) { if (g.bk !== bk || g.br === 'X') return true; s.G[g.id] = g; var m = s.BY[g.id]; if (g.id === s.GF + 1) return g.br === 'F'; return m && m.side === g.br && (g.br === 'P' || g.br === 'F' || m.rd + 1 === g.rd); });
+    return SH[bk] = ok ? s : null;
+  }
+  function goes(s, n, k) { for (var id in s.BY) if (s.BY[id].src.some(function (x) { return x && x[k] && x[k].n === n; })) return s.BY[id]; return null; }   // the game this one's winner (w) or loser (l) goes to
+  function out(s, x) {   // who fills a slot, when it has aired
+    var m = x.w || x.l, g = m && s.G[m.n]; if (g) { var a = g.a.s > g.b.s; return (x.w ? a : !a) ? g.a : g.b; }
+    if (!m) return { t: 'an opponent we meet on the show' }; var A = m.src.map(function (y) { return out(s, y).n; });
+    return { t: (x.w ? 'the winner of ' : 'the loser of ') + (A[0] && A[1] ? A[0] + ' vs. ' + A[1] : 'a ' + m.lab.toLowerCase() + ' game') };
+  }
+  function lg(g, id) { return g.a.id === id ? [g.a, g.b] : [g.b, g.a]; }
+  function card(id) {
+    var c = D.in.filter(function (x) { return x.id === id; })[0], early = !D.in.length, u = (UP.in || []).filter(function (x) { return x.id === id; })[0], later = ((UP.next || {}).in || []).filter(function (x) { return x.id === id; })[0];
+    var nm = (c || u || later || {}).n || 'Club #' + id, bk = (c || u || later || {}).bk, h = '<section class="team" data-id="' + esc(id) + '"><div class="top"><div><h2>' + esc(nm) + '</h2><p>' + esc(bk ? BK[bk] + ' bracket' : '#' + id) + '</p></div><button type="button" class="x" data-x="' + esc(id) + '" aria-label="Stop following ' + esc(nm) + '">Remove</button></div>';
+    var now = function (k, t, w) { return '<p class="now ' + k + '">' + t + '</p>' + (w ? '<p class="why">' + w + '</p>' : ''); }, next = function (a, b, p) { return '<div class="next"><small>' + a + '</small><b>' + b + '</b>' + (p ? '<p>' + p + '</p>' : '') + '</div>'; }, end = '<p class="ft"></p></section>';
+    if (D.off) return h + now('o', 'This Sim Cup was called off') + end;
+    if (early) return h + (u && !u.wait ? now('', 'Signed up', 'Brackets are set at the deadline' + (UP.close ? ', ' + when(UP.close) : '') + '.') + next('First night', D.nights[0] ? when(D.nights[0]) : 'Soon', 'Your first opponent comes out on the show.') : u ? now('w', 'On the waiting list', 'It gets in if a spot opens before the deadline.') : now('o', 'Not signed up this weekend', '<a href="../#sign">Sign it up</a>.')) + end;
+    if (!c) return h + now('o', 'Not in this weekend', later ? 'It\'s signed up for the next Sim Cup.' : '<a href="../#sign">Sign up for the next one</a>.') + end;
+    var G = D.games.filter(function (g) { return g.a.id === id || g.b.id === id; }).sort(function (x, y) { return (y.br === 'P') - (x.br === 'P') || x.id - y.id; }), R = G.filter(function (g) { return g.br !== 'X'; }), w = 0, l = 0, pl = false;
+    R.forEach(function (g) { var q = lg(g, id); if (q[0].s > q[1].s) w++; else { l++; if (g.br === 'P') pl = true; } });
+    var res = ((D.res && D.res[bk]) || {}).places, at = res ? res.indexOf(id) : -1, rec = w + ' and ' + l, s = plan(bk), last = R[R.length - 1], won = last && lg(last, id)[0].s > lg(last, id)[1].s, top = s && won && (last.id === s.GF + 1 || (last.id === s.GF && !l)), alive = !pl && l < 2 && !res && !top;
+    if (at >= 0 || top) h += now(at > 0 ? 'w' : '', PLACE[Math.max(0, at)], 'Record: ' + rec + '.');
+    else if (!alive) h += now('o', 'Out' + (last ? ' in the ' + esc(last.lab || 'bracket').replace(/^Losers|^Winners/, function (x) { return x.toLowerCase(); }) : ''), 'Final record: ' + rec + '.');
+    else if (!R.length) h += now('', c.pi ? 'Starts in the Play-In' : 'In the bracket', c.pi ? 'One game to get into the main bracket. Lose it and the weekend is over.' : 'It can lose once and still win it all.');
+    else h += l ? now('w', 'Still in, one loss', 'Record: ' + rec + '. It\'s in the losers bracket, and one more loss ends the weekend.') : now('', 'Still in, no losses', 'Record: ' + rec + '. It can lose once and stay in.');
+    if (alive) {
+      var m = null; if (s && last) m = last.id === s.GF ? (won && l ? 'again' : !won && l === 1 ? 'again' : null) : goes(s, last.id, won ? 'w' : 'l');
+      if (m === 'again') h += next('Next game', 'One more for the title', 'Both clubs have one loss, so they play again. ' + night(3));
+      else if (m) {
+        var other = m.src.filter(function (x) { return !(x[won ? 'w' : 'l'] && x[won ? 'w' : 'l'].n === last.id); })[0], op = out(s, other), wn = goes(s, m.n, 'w'), ln = goes(s, m.n, 'l');
+        h += next('Next game: ' + m.lab, 'vs. ' + esc(op.n || op.t), night(m.night)) + '<div class="if"><div><b>If it wins</b>' + (m.side === 'F' ? (l ? 'One more game for the title.' : 'Champion!') : wn ? wn.lab + '.' : '') + '</div><div><b>If it loses</b>' + (l ? 'It\'s out.' : m.side === 'F' ? 'One more game for the title.' : ln ? 'Drops to ' + ln.lab.toLowerCase() + '.' : '') + '</div></div>';
+      } else if (!R.length) h += next('First game', !c.pi && s && s.bye && s.BY && D.in.filter(function (x) { return x.bk === bk; }).length < 8 ? 'Friday or Saturday' : night(1) || 'Night 1', 'The opponent comes out on the show.');
+      else h += next('Next game', 'Watch the show', 'The next opponent comes out on the air.');
+    }
+    if (G.length) h += '<h3>Games so far</h3><ol class="path">' + G.map(function (g) { var q = lg(g, id), W = q[0].s > q[1].s; return '<li class="' + (W ? 'w' : 'l') + '"><i>' + (W ? 'W' : 'L') + '</i><span><b>' + esc(q[1].n) + '</b><small>' + esc(g.lab || '') + (g.inn !== 9 && bk < 5 ? ', ' + g.inn + ' innings' : '') + '</small></span><b>' + q[0].s + '-' + q[1].s + '</b></li>'; }).join('') + '</ol>';
+    return h + '<p class="ft">' + (G.length ? '<a href="../results/#club=' + esc(id) + '">Box scores in the record book</a>' : '') + '</p></section>';
+  }
+  // the whole bracket, with every club you follow marked
+  var BKT = 0, SCR = '';
+  function board() {
+    var on = [4, 3, 2, 1, 6, 5].filter(function (b) { return D.in.some(function (c) { return c.bk === b; }); }), mine = {}; D.in.forEach(function (c) { if (IDS.indexOf(c.id) >= 0) mine[c.bk] = (mine[c.bk] || 0) + 1; });
+    if (on.indexOf(BKT) < 0) BKT = on.filter(function (b) { return mine[b]; })[0] || on[0] || 0; var s = BKT && !D.off && plan(BKT), old = {};
+    [].forEach.call(document.querySelectorAll('.bd'), function (x) { old[x.getAttribute('data-s')] = x.scrollLeft; });
+    $('bks').innerHTML = on.map(function (b) { return '<button type="button" data-k="' + b + '" aria-pressed="' + (b === BKT) + '">' + BK[b] + (mine[b] ? ' (' + mine[b] + ' followed)' : '') + '</button>'; }).join('');
+    $('brk-n').innerHTML = D.off ? 'This Sim Cup was called off.' : !on.length ? 'The brackets go up here once sign-ups close' + (UP.close ? ', ' + when(UP.close) : '') + '. Every club you follow will be marked.' : !s ? 'This bracket isn\'t ready to show. The <a href="../results/">record book</a> has every game.' : (mine[BKT] ? '<span class="key">Your clubs</span> look like this. ' : 'Pick a club above to mark it. ') + 'Matchups and scores fill in as games air.';
+    if (!s) { $('bk').innerHTML = ''; return; }
+    var row = function (n, id, sc, o) { return '<p class="' + (id && IDS.indexOf(id) >= 0 ? 'me ' : '') + (o == null ? '' : sc > o ? 'wi' : 'lo') + '"><span>' + esc(n) + '</span>' + (o == null ? '' : '<b>' + sc + '</b>') + '</p>'; };
+    var gm = function (m) { var g = s.G[m.n]; return '<div class="m' + (g ? ' dn' : '') + '" data-g="' + m.n + '">' + (g ? row(g.a.n, g.a.id, g.a.s, g.b.s) + row(g.b.n, g.b.id, g.b.s, g.a.s) : m.src.map(function (x) { var c = out(s, x); return c.n ? row(c.n, c.id) : '<p class="q"><span>' + (x.w ? 'Winner, ' + x.w.lab.toLowerCase() : x.l ? 'Loser, ' + x.l.lab.toLowerCase() : 'Shown on the air') + '</span></p>'; }).join('')) + '</div>'; };
+    var part = function (t, k, ok) { var C = {}, O = []; Object.keys(s.BY).map(Number).sort(function (a, b) { return a - b; }).forEach(function (n) { var m = s.BY[n]; if (!ok(m)) return; if (!C[m.lab]) { C[m.lab] = []; if (m.side === 'P') O.unshift(m.lab); else O.push(m.lab); } C[m.lab].push(m); });
+      if (k === 'W' && s.G[s.GF + 1]) { O.push('One more'); C['One more'] = [{ n: s.GF + 1 }]; }
+      return '<h3>' + t + '</h3><div class="bd" data-s="' + k + '" tabindex="0" role="region" aria-label="' + t + '">' + O.map(function (l) { return '<div class="rd"><h4>' + l + '</h4><div>' + C[l].map(gm).join('') + '</div></div>'; }).join('') + '</div>'; };
+    $('bk').innerHTML = part('Winners bracket and grand final', 'W', function (m) { return m.side !== 'L'; }) + part('Losers bracket', 'L', function (m) { return m.side === 'L'; });
+    var key = BKT + ':' + IDS.join(), same = key === SCR; SCR = key;   // start at the latest round with a club of yours; a refresh stays put
+    [].forEach.call(document.querySelectorAll('.bd'), function (x) { var me = x.querySelectorAll('.me'), c = me.length && me[me.length - 1].closest('.rd'); x.scrollLeft = same ? old[x.getAttribute('data-s')] || 0 : c ? Math.max(0, c.offsetLeft - x.offsetLeft - 20) : 0; });
+  }
+  function list() { return D.in.length ? D.in : (UP.in || []); }
+  function draw() {
+    SH = {}; var next = (D.nights || []).filter(function (t) { return t > Date.now(); })[0], L = list(), on = (D.nights || []).some(function (t) { return Date.now() > t && Date.now() < t + 5 * 36e5; });
+    $('sub').textContent = 'Still in or out, who\'s next, and every game so far. ' + (on ? 'Tonight\'s show is on.' : next ? 'Next show: ' + when(next) + '.' : '');
+    $('bar').hidden = !L.length; $('add').innerHTML = '<option value="">' + (IDS.length ? 'Add another club' : 'Choose a club') + '</option>' + [4, 3, 2, 1, 6, 5].map(function (b) { var X = L.filter(function (c) { return c.bk === b && IDS.indexOf(c.id) < 0; }).sort(function (x, y) { return x.n.localeCompare(y.n); }); return X.length ? '<optgroup label="' + BK[b] + '">' + X.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.n) + ' #' + esc(c.id) + '</option>'; }).join('') + '</optgroup>' : ''; }).join('');
+    $('teams').innerHTML = IDS.map(card).join(''); board();
+  }
+  function keep() { try { localStorage.setItem(KEY, JSON.stringify(IDS)); } catch (e) { } try { history.replaceState(null, '', IDS.length ? '#club=' + IDS.join(',') : location.pathname); } catch (e) { } draw(); }
+  function load() { return Promise.all([get('/results'), get('')]).then(function (X) { D = X[0]; UP = X[1]; D.in = D.in || []; draw(); }).catch(function () { if (!D) $('sub').textContent = 'The games didn\'t load. Refresh in a minute.'; }); }
+  function saved(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function ids(L) { return (Array.isArray(L) ? L : []).map(String).filter(function (x, i, a) { return /^\d{1,9}$/.test(x) && a.indexOf(x) === i; }).slice(0, 24); }
+  function hash() { return ids(((/club=([\d,]+)/.exec(location.hash) || [])[1] || '').split(',')); }
+  var mine = saved(KEY); IDS = hash(); if (!IDS.length) IDS = ids(mine);
+  $('add').onchange = function () { if (this.value) { IDS.push(this.value); BKT = 0; keep(); } };
+  $('teams').onclick = function (e) { var b = e.target.closest('[data-x]'); if (b) { IDS = IDS.filter(function (x) { return x !== b.getAttribute('data-x'); }); keep(); $('add').focus(); } };
+  $('bks').onclick = function (e) { var b = e.target.closest('button'); if (b) { BKT = Number(b.getAttribute('data-k')); board(); } };
+  window.addEventListener('hashchange', function () { var h = hash(); if (h.length && h.join() !== IDS.join()) { IDS = h; if (D) draw(); } });
+  load().then(function () {   // first visit, already signed in on the Sim Cup pages: start with your own clubs
+    var me = saved('sbx-alerts-me') || saved('sbx-sim-me'); if (!D || IDS.length || mine || !me || !me.k) return;
+    get('', { method: 'POST', body: JSON.stringify({ do: 'me', email: me.e, k: me.k }) }).then(function (o) { var L = ids(o.mine).filter(function (x) { return list().some(function (c) { return c.id === x; }); }); if (L.length && !IDS.length) { IDS = L; keep(); } }, function () { });
+  });
+  setInterval(function () { if (!document.hidden && D && (D.nights || []).some(function (t) { return Date.now() > t && Date.now() < t + 5 * 36e5; })) load(); }, 60000);
+})();
+</script>
+</body></html>
