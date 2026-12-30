@@ -260,5 +260,25 @@ void main(){ vec2 q=uv*sz; vec3 m=texture(M,uv).rgb, still=texture(B,uv).rgb; fl
       for (let i = D.length - 1; i >= 0; i--) { const d = D[i]; d.t += dt; const f = d.t / d.life; if (f >= 1) { D.splice(i, 1); continue; } d.x += d.vx * dt; d.y += d.vy * dt; const r = d.r * (.7 + f * .9), g = s.createRadialGradient(d.x, d.y, 0, d.x, d.y, r); g.addColorStop(0, `rgba(226,211,180,${d.a * (1 - f)})`); g.addColorStop(1, "rgba(226,211,180,0)"); s.fillStyle = g; s.beginPath(); s.arc(d.x, d.y, r, 0, 7); s.fill(); }
       was = T; };
   }
-  const ACTS = { ocean: oceanAct, rough: roughAct, homerun: homerunAct, yard: yardAct };
+  function wildAct() {   // 🦌 Winter Wonderland Park: elk and a moose cross the snow behind the fence. wild.webp = two rows (elk, moose) of four steps of one walk
+    const CW = 150, CH = 140;
+    // everything they walk behind: the log fence, the red elevator and the two foul poles
+    const HIDE = [[[24, 291], [56, 248], [134, 185], [290, 134], [468, 134], [598, 187], [666, 240], [666, 191], [685, 194], [685, 163], [753, 163], [760, 185], [768, 232], [786, 302], [782, 352], [800, 352], [800, 600], [24, 600]], [[21, 113], [27, 113], [27, 300], [21, 300]], [[719, 149], [725, 149], [725, 360], [719, 360]]];
+    // the way across, left to right: down by the frozen creek, up along the fence, and out past the elevator
+    const Q = [[-60, 186], [60, 178], [150, 162], [250, 143], [400, 138], [540, 143], [650, 158], [760, 166], [880, 172]], L = [0]; for (let i = 1; i < Q.length; i++) L.push(L[i - 1] + Math.hypot(Q[i][0] - Q[i - 1][0], Q[i][1] - Q[i - 1][1]));
+    const at = (d) => { let i = 1; while (i < Q.length - 1 && L[i] < d) i++; const f = (d - L[i - 1]) / (L[i] - L[i - 1]); return [Q[i - 1][0] + (Q[i][0] - Q[i - 1][0]) * f, Q[i - 1][1] + (Q[i][1] - Q[i - 1][1]) * f]; };
+    // one trip each time: three elk going right, or the moose going left. [row, how far behind the first, size, up or down, step he starts on]
+    const TRIPS = [{ go: 1, v: 13, who: [[0, 0, 1, 0, 0], [0, 52, .9, -3, 1.4], [0, 88, .96, 3, 2.7]] }, { go: -1, v: 11, who: [[1, 0, 1.12, 2, 0]] }]; let k = 0, d = 70, rest = 0;
+    return (s, t, dt) => {
+      if (rest > 0) { rest -= dt; return; } const T = TRIPS[k], end = L[L.length - 1]; d += T.v * dt; if (d > end + 100) { k = (k + 1) % TRIPS.length; d = 0; rest = rr(8, 25); return; }
+      s.save(); s.beginPath(); s.rect(-80, 0, 1000, 360); for (const h of HIDE) { h.forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y)); s.closePath(); } s.clip("evenodd"); s.imageSmoothingQuality = "high";
+      for (const [row, back, z0, dy, st] of T.who.slice().sort((a, b) => a[3] - b[3])) { const g = d - back; if (g < 0 || g > end) continue; const [x, y0] = at(T.go > 0 ? g : end - g), y = y0 + dy, z = z0 * (.17 + .1 * ss(138, 186, y)), f = Math.floor(g / (z * 34) + st) % 4;
+        s.fillStyle = "rgba(60,80,120,.22)"; s.beginPath(); s.ellipse(x, y, 58 * z, 6 * z, 0, 0, 7); s.fill();   // 🖌 art
+        s.save(); s.translate(x, y); s.scale(T.go * z, z); di.call(s, im.wild, f * CW, row * CH, CW, CH, -CW / 2, 1.5 - CH, CW, CH); s.restore();
+        // his breath in the cold
+        const b = (t * .42 + st * .3) % 1; if (b < .5) { const u = b * 2; s.fillStyle = `rgba(245,250,255,${.5 * (1 - u)})`; s.beginPath(); s.ellipse(x + T.go * (74 + u * 16) * z, y - (row ? 72 : 76) * z - u * 5 * z, (5 + u * 11) * z, (3 + u * 7) * z, 0, 0, 7); s.fill(); }   // 🖌 art
+      }
+      s.restore(); };
+  }
+  const ACTS = { ocean: oceanAct, rough: roughAct, homerun: homerunAct, yard: yardAct, wild: wildAct };
 })();
