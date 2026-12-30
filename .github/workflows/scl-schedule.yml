@@ -5,6 +5,7 @@
 # GitHub starts scheduled jobs hours late, so each run keeps reading for 5 and a half hours and then starts the next one itself.
 # 📊 While it's up it also keeps the Player leaders and Real Stats robots to their half hour: GitHub was starting those 5 to 8 hours
 # apart too, so scripts/kick-robots.sh starts either one when its newest run began 30 or more minutes ago and none is going.
+# It starts the Season snapshot robot every 20 minutes the same way, so a season's last tables are saved close to its end.
 # The timer below only brings it back if that chain ever breaks. To stop it: Actions > College League schedule > Disable workflow.
 name: College League schedule
 

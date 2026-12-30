@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🗓 **Season changes are on Sundays now** (website and bots, live now): SmallBall moved the end of Season 486 to Sunday, January 3 at 9 PM Eastern. Slow Pitch sign-ups move with it and close Monday at 9 AM Eastern (Tournament Central 4.72), and your free Season 486 card pack opens Sunday night, after the season ends.
 - 🏟 **Pitch a stadium for the Sim Cup** (website, live now): send your own ballpark idea at [smallball.club/simcup/parks](https://smallball.club/simcup/parks/), with how far and how high the walls are and how the ball plays. A sketch follows your numbers.
 - 🏔 **Wildlife for a new Sim Ball park** (no change in your own games): the shared living parks file can now walk elk and a moose behind the fence, for Winter Wonderland Park.
 - 🏟 **Living parks, broadcast side** (no change in your own games): the shared file now keeps the parks moving on SBSN and in the Sim Cup show.
