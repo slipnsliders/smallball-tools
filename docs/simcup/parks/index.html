@@ -1,0 +1,93 @@
+<!DOCTYPE html><html lang="en" class="one-own-h1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pitch a stadium for the Sim Cup · SmallBall.Club</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%9F%3C/text%3E%3C/svg%3E">
+<meta name="description" content="Dream up a new ballpark for the Weekend Sim Cup: how far the walls are, how high they go and how the ball plays.">
+<meta property="og:title" content="🏟 Pitch a stadium for the Sim Cup">
+<meta property="og:description" content="How far are the walls? How high? How does the ball play? Send us your ballpark.">
+<meta property="og:image" content="https://smallball.club/simcup/img/winter-wonderland-park.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- 🏟 Stadium ideas for the Sim Cup (Benton, Dec 30, 2026: "an ask for stadium ideas for the sim cup. Dimensions, how they play, etc. did we
+     start a submission form?"). There is no storage of its own: an idea goes through the feedback form's route as an idea with the area
+     "simpark", so it lands in Slip's feedback log (search simpark) and his answer shows under My feedback. Test: node tools/simcup-parks-page-test.mjs -->
+<style>
+:root{--panel:#0e1b33;--edge:#2a3c66;--ink:#f4ebd9;--muted:#aab5cd;--gold:#f2b705}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#0b1428;color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}a{color:var(--gold)}
+.wrap{max-width:960px;margin:0 auto;padding:22px 16px 48px}h1{margin:0;font-size:clamp(34px,7vw,56px);line-height:1.05;color:#fff}h2{margin:0 0 6px;font-size:26px;line-height:1.15;color:#fff}.muted{color:var(--muted)}.sub{margin:8px 0 0}
+.ex{margin:20px 0 0;background:var(--panel);border:1px solid var(--edge);border-radius:14px;overflow:hidden}.ex img{display:block;width:100%;height:auto}.ex>div{padding:16px 18px}.ex p{margin:0 0 8px}.ex p:last-child{margin:0}
+form,#done{margin:24px 0 0;background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:18px}
+label,legend{display:block;font-weight:700;margin:16px 0 6px;padding:0;color:#fff}label small,legend small{font-size:15px;font-weight:500;color:var(--muted)}fieldset{border:0;margin:18px 0 0;padding:0}legend{margin-top:0}
+input,textarea{font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid var(--edge);background:#15264a;color:var(--ink)}textarea{resize:vertical}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.three label{margin:0 0 4px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{font:inherit;font-weight:700;cursor:pointer;background:#15264a;color:var(--ink);border:1px solid var(--edge);border-radius:10px;padding:8px 14px;min-height:44px}.chips button[aria-pressed=true]{background:#2b63c9;color:#fff}
+:is(button,a,input,textarea):focus-visible{outline:3px solid #fff;outline-offset:2px}
+#draw{display:block;width:100%;max-width:560px;height:auto;margin:16px auto 0;border-radius:10px}
+.one-main{margin-top:18px;min-height:48px}#err{color:#ffb4a8;font-weight:700;margin:12px 0 0}.hp{position:absolute;left:-9999px}
+@media(max-width:480px){.three{gap:8px}input{padding:12px 8px}}
+</style><script src="../../assets/sitebar.js?v=20261228o" defer></script><link rel="stylesheet" href="../../assets/one-style.css?v=1">
+</head><body><script src="../nav.js?v=2"></script>
+<main class="wrap">
+<h1>Pitch a stadium</h1><p class="sub">Got a ballpark in your head? Tell us how far the walls are, how high they go and how the ball plays. We may build it for the Sim Cup.</p>
+<section class="ex"><img src="../img/winter-wonderland-park.jpg" alt="Winter Wonderland Park: a snowy ballpark with the Tetons behind it, a log fence and a red grain elevator in right field"><div><h2>One we built: Winter Wonderland Park</h2><p>Tetonia, Idaho. 280 feet to left, 322 to center, 240 to right. A 14-foot log fence, with a 44-foot grain elevator wall in right.</p><p>Thin air carries fly balls a little. Frozen grounders skid. Snowbanks stop the ball dead at the fence.</p></div></section>
+<form id="f" novalidate>
+<h2>Your ballpark</h2><p class="muted sub">It should feel like a real SmallBall park. Clubs keep the parks they have now. These are extra ones for the Sim Cup.</p>
+<label for="park">Name of the park</label><input id="park" maxlength="60" autocomplete="off">
+<label for="place">Where is it? What does it look like?</label><textarea id="place" rows="3" maxlength="700" placeholder="A town, a time of year, what's past the fence…"></textarea>
+<fieldset><legend>How far to the wall? <small>In feet</small></legend><div class="three"><div><label for="dl">Left</label><input id="dl" type="number" inputmode="numeric" min="150" max="450" value="280"></div><div><label for="dc">Center</label><input id="dc" type="number" inputmode="numeric" min="150" max="450" value="320"></div><div><label for="dr">Right</label><input id="dr" type="number" inputmode="numeric" min="150" max="450" value="270"></div></div></fieldset>
+<fieldset><legend>How high is the wall? <small>In feet</small></legend><div class="three"><div><label for="hl">Left</label><input id="hl" type="number" inputmode="numeric" min="0" max="80" value="12"></div><div><label for="hc">Center</label><input id="hc" type="number" inputmode="numeric" min="0" max="80" value="12"></div><div><label for="hr">Right</label><input id="hr" type="number" inputmode="numeric" min="0" max="80" value="12"></div></div></fieldset>
+<svg id="draw" viewBox="0 0 560 330" role="img" aria-label="A sketch of your park"></svg>
+<fieldset><legend>Fly balls</legend><div class="chips" data-q="Fly balls"></div></fieldset>
+<fieldset><legend>Ground balls</legend><div class="chips" data-q="Ground balls"></div></fieldset>
+<fieldset><legend>Off the wall</legend><div class="chips" data-q="Off the wall"></div></fieldset>
+<label for="why">Why does it play that way? <small>Wind, altitude, wet grass, an odd corner…</small></label><textarea id="why" rows="3" maxlength="700"></textarea>
+<label for="moves">What moves in the background? <small>If you like</small></label><input id="moves" maxlength="200" placeholder="A train, a flock of geese, a ferry…">
+<label for="name">Your owner name</label><input id="name" maxlength="40" autocomplete="nickname">
+<label for="disc">Discord name <small>If you like</small></label><input id="disc" maxlength="40" autocomplete="off">
+<div class="hp" aria-hidden="true"><input id="hp" tabindex="-1" autocomplete="off"></div>
+<p class="muted">Please skip real team names and logos. Sending an idea means we can build it and change it to fit the game. Not every idea gets built.</p>
+<p id="err" role="alert"></p><button class="one-main" id="send">Send my stadium</button>
+</form>
+<section id="done" tabindex="-1" hidden></section>
+</main>
+<script>
+(function () {
+  var API = 'https://smallball-bot.bamafan425.workers.dev/feedback', A = {}, Q = { 'Fly balls': ['Carry farther', 'Normal', 'Die early'], 'Ground balls': ['Fast', 'Normal', 'Slow'], 'Off the wall': ['Big bounce', 'Normal', 'Stops dead'] };
+  function $(i) { return document.getElementById(i); }
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { } return null; }
+  function val(i) { return $(i).value.trim(); }
+  function num(i, d) { var e = $(i), n = e.value === '' ? d : +e.value; return Math.min(+e.max, Math.max(+e.min, n)); }
+  document.querySelectorAll('.chips').forEach(function (b) { var q = b.dataset.q; A[q] = 'Normal';
+    b.innerHTML = Q[q].map(function (x) { return '<button type="button" aria-pressed="' + (x === 'Normal') + '">' + x + '</button>'; }).join('');
+    b.onclick = function (e) { var t = e.target.closest('button'); if (!t) return; A[q] = t.textContent; b.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === t); }); }; });
+  // the sketch: seen from behind home plate and a little above, so a taller wall looks taller
+  function draw() {
+    var L = num('dl', 280), C = num('dc', 320), R = num('dr', 270), h = [num('hl', 12), num('hc', 12), num('hr', 12)], z = 238 / Math.max(L * .71, C, R * .71, 300), s = Math.SQRT1_2, base = [], top = [];
+    function xy(x, y) { return [280 + x * z, 318 - y * z]; }
+    for (var i = 0; i <= 40; i++) { var t = i / 40, a = (t - .5) * Math.PI / 2, d = (t < .5 ? L + (C - L) * Math.sin(t * Math.PI) : R + (C - R) * Math.sin(t * Math.PI)), w = t < .5 ? h[0] + (h[1] - h[0]) * t * 2 : h[1] + (h[2] - h[1]) * (t - .5) * 2, p = xy(Math.sin(a) * d, Math.cos(a) * d); base.push(p); top.push([p[0], p[1] - w * z]); }
+    function P(l) { return l.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '); }
+    function T(p, x, dx) { return '<text x="' + (p[0] + (dx || 0)).toFixed(1) + '" y="' + (p[1] + 24).toFixed(1) + '" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="20" fill="#fff">' + x + '</text>'; }
+    var H = xy(0, 0), b = 60;
+    $('draw').innerHTML = '<rect width="560" height="330" fill="#15264a"/><polygon points="' + P([H].concat(base)) + '" fill="#2f7d3a"/><polygon points="' + P([H, xy(-b * s, b * s), xy(0, b * s * 2), xy(b * s, b * s)]) + '" fill="#b9814f"/><polygon points="' + P(base.concat(top.slice().reverse())) + '" fill="#f2b705"/><polyline points="' + P([base[0], H, base[40]]) + '" fill="none" stroke="#fff" stroke-width="2"/>' + T(base[0], L, 34) + T(base[20], C) + T(base[40], R, -34);
+  }
+  ['dl', 'dc', 'dr', 'hl', 'hc', 'hr'].forEach(function (i) { $(i).addEventListener('input', draw); $(i).addEventListener('change', function () { $(i).value = num(i, +$(i).defaultValue); draw(); }); }); draw();
+  $('name').value = ls('sbc-fb-name') || ''; $('disc').value = ls('sbc-fb-disc') || '';
+  function fail(t, i) { $('err').textContent = t; if (i) $(i).focus(); }
+  $('f').onsubmit = function (e) {
+    e.preventDefault(); var b = $('send'); if (b.disabled) return;
+    if (val('park').length < 2) return fail('Give your park a name first.', 'park');
+    if (val('place').length < 8) return fail('Tell us where it is and what it looks like.', 'place');
+    if (val('name').length < 2) return fail('Put your owner name on it, so we know who to thank.', 'name');
+    fail(''); b.disabled = true; b.textContent = 'On its way…';
+    var t = ['🏟 Stadium idea: ' + val('park'), 'Looks like: ' + val('place'), 'Walls: ' + num('dl', 280) + ' left, ' + num('dc', 320) + ' center, ' + num('dr', 270) + ' right (feet)', 'Wall height: ' + num('hl', 12) + ' left, ' + num('hc', 12) + ' center, ' + num('hr', 12) + ' right (feet)'].concat(Object.keys(Q).map(function (q) { return q + ': ' + A[q]; }), val('why') ? 'Why: ' + val('why') : [], val('moves') ? 'Moves: ' + val('moves') : []).join('\n');
+    fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ do: 'send', hp: $('hp').value, ty: 'idea', area: 'simpark', topic: 'Stadium ideas for the Sim Cup', t: t, name: val('name'), disc: val('disc'), from: { page: location.host + location.pathname }, pics: [], hints: [] }) }).then(function (r) { return r.json(); }).then(function (o) {
+      if (!o.ok) throw new Error(o.error || 'That didn’t go through. Try again.');
+      ls('sbc-fb-name', val('name')); ls('sbc-fb-disc', val('disc'));
+      if (o.tok) { var m = []; try { m = JSON.parse(ls('sbc-fb-mine') || '[]') || []; } catch (x) { } ls('sbc-fb-mine', JSON.stringify([{ id: o.id, tok: o.tok }].concat(m).slice(0, 12))); }
+      var D = $('done'); D.innerHTML = '<h2></h2><p>Slip reads every one. Any answer shows up under My feedback on the <a href="../../feedback/">feedback page</a>, on this device.</p>' + (o.pack && o.tok ? '<p>You also earned a mini pack of Collector Cards, if you want it. <a href="../../feedback/pack/#' + encodeURIComponent(o.id) + '.' + encodeURIComponent(o.tok) + '">Get my pack</a></p>' : '') + '<button type="button" class="one-main" id="again">Pitch another</button>';
+      D.querySelector('h2').textContent = val('park') + ' is in!'; $('f').hidden = true; D.hidden = false; D.focus();
+      $('again').onclick = function () { ['park', 'place', 'why', 'moves'].forEach(function (i) { $(i).value = ''; }); D.hidden = true; $('f').hidden = false; $('park').focus(); };
+    }).catch(function (x) { fail(/fetch|network|load failed|JSON/i.test(x.message) ? 'Couldn’t reach us. Nothing is lost: try again in a moment.' : x.message); }).then(function () { b.disabled = false; b.textContent = 'Send my stadium'; });
+  };
+})();
+</script>
+</body></html>
