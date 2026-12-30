@@ -5,7 +5,7 @@
 # "Player leaders update", and only when it changed.
 name: Player leaders
 
-on:
+on:   # GitHub runs this timer hours late; scripts/kick-robots.sh (College League robot) keeps the half hour
   schedule:
     - cron: "7,37 * * * *"
   workflow_dispatch:

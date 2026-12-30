@@ -3,6 +3,8 @@
 # the Club Kit, SBSN, the Round-Up and Discord. No secret. Commits only those files, as "College League schedule update", and
 # only when something changed (or every 3 hours to show it still checks).
 # GitHub starts scheduled jobs hours late, so each run keeps reading for 5 and a half hours and then starts the next one itself.
+# 📊 While it's up it also keeps the Player leaders and Real Stats robots to their half hour: GitHub was starting those 5 to 8 hours
+# apart too, so scripts/kick-robots.sh starts either one when its newest run began 30 or more minutes ago and none is going.
 # The timer below only brings it back if that chain ever breaks. To stop it: Actions > College League schedule > Disable workflow.
 name: College League schedule
 
@@ -13,7 +15,7 @@ on:
 
 permissions:
   contents: write
-  actions: write   # to start the next run
+  actions: write   # to start the next run and the stats robots
 
 concurrency:
   group: scl-schedule
@@ -31,6 +33,8 @@ jobs:
         with:
           node-version: 20
       - name: Copy the feeds every 10 minutes
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "SmallBall Tools robot"; git config user.email "robot@users.noreply.github.com"
           save() {   # a push that fails is tried again on the next reading
@@ -48,6 +52,7 @@ jobs:
             echo "$(date -u +%H:%M) $out"
             case "$out" in *"Saved "*) dirty=1;; esac
             if [ $dirty = 1 ] && save; then dirty=0; fi
+            bash scripts/kick-robots.sh || true   # never stops the College League copy
             [ $(( t + 600 )) -lt $end ] || break
             sleep $(( t + 600 - $(date +%s) > 0 ? t + 600 - $(date +%s) : 1 ))
           done

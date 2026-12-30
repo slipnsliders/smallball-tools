@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# 📊 Keeps the stats robots on time. GitHub starts scheduled jobs hours late, so the College League robot (always up,
+# .github/workflows/scl-schedule.yml) runs this every 10 minutes: a robot whose newest run began 30 or more minutes ago, with
+# none going or waiting, is started. A robot turned off in Actions stays off. No secret: uses the job's own GH_TOKEN.
+# usage: GH_TOKEN=… GITHUB_REPOSITORY=owner/repo bash scripts/kick-robots.sh      test: node tools/kick-robots-test.mjs
+EVERY=${KICK_EVERY:-1740}   # 29 minutes, so three 10-minute readings make a half hour
+now=$(date +%s)
+for wf in player-leaders.yml archive.yml; do
+  if ! last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$wf/runs?per_page=1" --jq '.workflow_runs[0] | "\(.status) \(.created_at | fromdateiso8601)"' 2>/dev/null); then echo "stats robots: couldn't check $wf"; continue; fi
+  read -r status at <<< "$last"
+  case "$at" in ''|*[!0-9]*) echo "stats robots: couldn't read $wf"; continue;; esac
+  if [ "$status" != completed ]; then echo "stats robots: $wf is going"; continue; fi
+  if [ $(( now - at )) -lt "$EVERY" ]; then echo "stats robots: $wf ran $(( (now - at) / 60 )) min ago"; continue; fi
+  if gh workflow run "$wf" --ref main --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "stats robots: started $wf (last began $(( (now - at) / 60 )) min ago)"
+  else echo "stats robots: couldn't start $wf"; fi
+done
+exit 0
