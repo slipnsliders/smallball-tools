@@ -28,28 +28,44 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
 .say{padding:10px 14px;border-radius:10px;background:light-dark(#e9effd,#0f2a66);font-size:18px}.say span{color:var(--dim)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row .go{background:var(--red);font-size:18px;min-height:50px;padding:8px 22px}
 .play .plain{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px var(--line)}.plain[aria-pressed=true]{background:light-dark(#d9f2dd,#1c5425)}
+.new{background:var(--gold);color:#101b3d;border-radius:6px;padding:1px 7px}
+#rec{background:var(--card);color:var(--ink);border-radius:14px;padding:6px 20px;margin-bottom:18px}#rec>summary{font-size:18px}#rec>div{display:grid;gap:10px;padding:4px 0 14px;max-width:70ch}#rec h3{font-size:19px;margin-top:6px}#rec ol{margin:0;padding-left:24px}#rec li{margin-bottom:4px}#rec details{border:2px solid var(--line);border-radius:10px;padding:2px 14px}#rec details[open]{padding-bottom:10px}
 summary{cursor:pointer;font-weight:700;padding:8px 0}
 @media(max-width:760px){.play{grid-template-columns:minmax(0,1fr)}.pic{height:170px}.row .go{flex:1 1 100%}.txt{padding:14px 16px 16px}}
 </style>
 <link rel="stylesheet" href="../assets/one-style.css">
-<!-- 🎬 Plays to watch (Benton, Dec 28, 2026): real plays for a TikTok creator to watch and film. plays.js is made from project files reaction-studio/ (list.mjs); links are SmallBall's own replay page, 25 seconds before the play. -->
+<!-- 🎬 Plays to watch (Benton, Dec 28, 2026): real plays for a TikTok creator to watch and film. plays.js is the hand-picked list; fresh.js and pics/g*.jpg come from the Plays to watch robot (scripts/plays.mjs); links are SmallBall's own replay page, 25 seconds before the play. -->
 <script src="../assets/sitebar.js?v=20261228o" defer></script></head><body>
-<header><div><h1>Plays to watch</h1><p>Real SmallBall games, wildest first. Want to film your reaction? Press Watch it, start your camera, and you have about 25 seconds before the play. The small L button in the corner of the game makes the picture bigger.</p></div></header>
-<main><div id="cats" role="group" aria-label="Kinds of plays"></div><div id="list"></div></main>
-<script src="plays.js"></script>
+<header><div><h1>Plays to watch</h1><p>Real SmallBall games with wild endings, new ones added every day. Press Watch it and you have about 25 seconds before the play. The small L button in the corner of the game makes the picture bigger.</p></div></header>
+<main><details id="rec"><summary>How to record it, free</summary><div>
+<p>Two parts: record the game on your screen, then film yourself watching it. Everything here is already on your device or in the TikTok app.</p>
+<h3>1. Record the game</h3>
+<details data-os="chromebook"><summary>Chromebook (easiest: your face and the game in one go)</summary><ol><li>Press Shift + Ctrl + Show windows (the key with a box and two lines).</li><li>Pick Screen record at the bottom, then full screen, part of the screen, or a window.</li><li>Open Settings there. Turn on Front Camera to put your face in the corner, and set the audio to Device audio and microphone.</li><li>Start recording, then press Watch it.</li><li>Press Stop at the bottom right. The video is in Downloads, with your reaction already in it.</li></ol></details>
+<details data-os="iphone"><summary>iPhone or iPad</summary><ol><li>Swipe down from the top-right corner. No round Record button there? Add Screen Recording to Control Center first.</li><li>Tap Record. To get your voice too, press and hold it and turn the microphone on.</li><li>Close Control Center, press Watch it, and hold the phone upright.</li><li>To stop, tap the red mark at the top, then Stop. The video is in Photos.</li></ol></details>
+<details data-os="android"><summary>Android phone</summary><ol><li>Swipe down twice from the top and tap Screen recorder. Can’t find it? Swipe right, or tap Edit to add it.</li><li>Choose if you want sound, then tap Start.</li><li>Press Watch it and hold the phone upright.</li><li>To stop, swipe down and tap the recorder’s notice. The video is in your Photos app.</li></ol><p>The names can be a little different on some phones.</p></details>
+<details data-os="windows"><summary>Windows 11</summary><ol><li>Open Snipping Tool (type its name in Start) and pick Record.</li><li>Press New and drag a box around the game.</li><li>Check that system audio and the microphone are on in the bar at the top, then start.</li><li>Press Watch it. When the play is over, stop and save.</li></ol></details>
+<details data-os="mac"><summary>Mac</summary><ol><li>Press Shift + Command + 5.</li><li>Pick Record Selected Portion and drag the box around the game.</li><li>Under Options, pick your microphone if you want your voice. Newer Macs also have Include System Audio there for the game’s sound.</li><li>Press Record, then Watch it.</li><li>Press Stop in the menu bar. The video lands on your desktop.</li></ol></details>
+<h3>2. Add your reaction</h3>
+<ol><li>Get the recording onto your phone, if it isn’t there already.</li><li>In TikTok press +, then Effects, and find Green Screen. Pick the one that takes a video.</li><li>Choose your recording. The game plays behind you while you film.</li><li>Tap Copy a caption under the play and paste it in.</li></ol>
+<p>Before you start: close other tabs, turn on Do Not Disturb, and do one short test to check the sound. Don’t show your name, email or messages.</p></div></details>
+<div id="cats" role="group" aria-label="Kinds of plays"></div><div id="list"></div></main>
+<script src="plays.js"></script><script src="fresh.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';'),url=(g,at)=>'https://play.smallball.com/training?watch='+g+(at?'&at='+at:'');
-const CATS=[['all','All'],['todo','Not filmed yet'],['walk','Walk-offs'],['down','Comebacks'],['slam','Grand slams'],['extra','Extra innings'],['glove','Great gloves']];
-let P={};try{P=JSON.parse(localStorage.getItem('sbfilm')||'{}')}catch(e){}P={cat:'all',done:{},...P};const keep=()=>{try{localStorage.setItem('sbfilm',JSON.stringify(P))}catch(e){}};
+const NEW=window.FRESH||{games:[]},DAYS=[...new Set(NEW.games.map(g=>g.add))].sort().slice(-2);NEW.games.forEach(g=>{if(DAYS.includes(g.add))g.p.forEach(p=>p.tags.push('new'))});GAMES.unshift(...NEW.games);
+const CATS=[['all','All'],...(DAYS.length?[['new','New']]:[]),['todo','Not filmed yet'],['walk','Walk-offs'],['down','Comebacks'],['slam','Grand slams'],['extra','Extra innings'],['glove','Great gloves']];
+let P={};try{P=JSON.parse(localStorage.getItem('sbfilm')||'{}')}catch(e){}P={cat:'all',done:{},...P};if(P.cat==='new'&&!DAYS.length)P.cat='all';const keep=()=>{try{localStorage.setItem('sbfilm',JSON.stringify(P))}catch(e){}};
 const fits=(p,c)=>c==='all'||(c==='todo'?!P.done[p.id]:p.tags.includes(c)),all=GAMES.flatMap(g=>g.p),date=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
 const card=(g,p)=>`<article class="play"><a class="pic" href="${url(g.g,p.at)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img alt="" loading="lazy" src="pics/${p.id}.jpg"></a><div class="txt"><h3>${esc(p.t)}</h3><p class="facts">${[p.when,p.score,...p.facts].map(esc).join(' · ')}</p><p>${esc(p.info)}</p><div><h4>Ways to set the scene</h4><ul>${p.how.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><p class="say"><span>One way to say it:</span> “${esc(p.say)}”</p><div class="row"><a class="btn go one-watch" href="${url(g.g,p.at)}" target="_blank" rel="noopener">Watch it</a><button class="plain" data-c="${p.id}">Copy a caption</button><button class="plain" data-d="${p.id}" aria-pressed="${!!P.done[p.id]}">${P.done[p.id]?'Filmed ✓':'Mark as filmed'}</button></div><details><summary>How it ends</summary><p>${esc(p.after)}</p></details></div></article>`;
 function draw(){$('cats').innerHTML=CATS.map(([k,n])=>`<button data-g="${k}" aria-pressed="${P.cat===k}">${n} ${all.filter(p=>fits(p,k)).length}</button>`).join('');
- $('list').innerHTML=GAMES.map(g=>{const a=g.p.filter(p=>fits(p,P.cat));return a.length?`<section class="game"><div><h2>${esc(g.tm[0])} at ${esc(g.tm[1])}</h2><p>${date(g.day)} · Drama score ${g.drama}</p><a href="${url(g.g)}" target="_blank" rel="noopener">Watch the whole game</a></div>${a.map(p=>card(g,p)).join('')}</section>`:''}).join('')||'<p style="margin-top:24px">All filmed. Nice work!</p>'}
+ $('list').innerHTML=GAMES.map(g=>{const a=g.p.filter(p=>fits(p,P.cat));return a.length?`<section class="game"><div><h2>${esc(g.tm[0])} at ${esc(g.tm[1])}</h2><p>${g.p.some(p=>p.tags.includes('new'))?'<b class="new">New</b> ':''}${date(g.day)} · Drama score ${g.drama}</p><a href="${url(g.g)}" target="_blank" rel="noopener">Watch the whole game</a></div>${a.map(p=>card(g,p)).join('')}</section>`:''}).join('')||'<p style="margin-top:24px">All filmed. Nice work!</p>'}
 $('cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.cat=b.dataset.g;keep();draw();$('cats').querySelector(`[data-g="${P.cat}"]`).focus()};
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{c,d}=b.dataset;
  if(d){P.done[d]?delete P.done[d]:P.done[d]=1;keep();const on=!!P.done[d];b.setAttribute('aria-pressed',on);b.textContent=on?'Filmed ✓':'Mark as filmed';$('cats').querySelector('[data-g=todo]').textContent='Not filmed yet '+all.filter(p=>!P.done[p.id]).length}
  if(c){const t=all.find(p=>p.id===c).cap+'\n\nPlay at SMALLBALL.com\n#SmallBall #baseball #gaming #reaction',say=s=>{b.textContent=s;setTimeout(()=>b.textContent='Copy a caption',1800)};navigator.clipboard.writeText(t).then(()=>say('Copied'),()=>{const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();const ok=document.execCommand('copy');x.remove();say(ok?'Copied':'Couldn’t copy')})}};
 draw();
+// open the steps for this device
+{const u=navigator.userAgent,os=/CrOS/.test(u)?'chromebook':/iPhone|iPad/.test(u)||(/Mac/.test(u)&&navigator.maxTouchPoints>1)?'iphone':/Android/.test(u)?'android':/Windows/.test(u)?'windows':/Mac/.test(u)?'mac':'';const d=document.querySelector(`#rec [data-os="${os}"]`);if(d)d.open=true}
 }
 </script></body></html>
