@@ -49,7 +49,7 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
 <ol><li>Get the recording onto your phone, if it isn’t there already.</li><li>In TikTok press +, then Effects, and find Green Screen. Pick the one that takes a video.</li><li>Choose your recording. The game plays behind you while you film.</li><li>Tap Copy a caption under the play and paste it in.</li></ol>
 <p>Before you start: close other tabs, turn on Do Not Disturb, and do one short test to check the sound. Don’t show your name, email or messages.</p></div></details>
 <div id="cats" role="group" aria-label="Kinds of plays"></div><div id="list"></div></main>
-<script src="plays.js"></script><script src="fresh.js"></script>
+<script src="plays.js"></script><script>document.write('<script src="fresh.js?t='+Math.floor(Date.now()/6e5)+'"><\/script>')/* a new address every 10 minutes: the site lets browsers keep files for 4 hours */</script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';'),url=(g,at)=>'https://play.smallball.com/training?watch='+g+(at?'&at='+at:'');
