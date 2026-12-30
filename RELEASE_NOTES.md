@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 📊 **The full rundown on Sim Cup Ball** (website): smallball.club/simcup/#rundown shows how steals, pitch types, bunts, bench men, bullpens and fielders work, with the numbers from our practice games.
 - 📺 **Plays to watch is now a daily highlights show** (website, live now): the game of the day with its Drama score and what earned it, top plays, great catches, stat lines of the day, wild games, and a box score for every game. On a computer, press Record on any play to save a video of it for TikTok, YouTube or Instagram. Phones get simple steps.
 - 🎬 **Plays to watch is easier to use** (website, live now): picture cards with a small scoreboard and one Watch it button. The story, filming tips and caption open when you ask for them.
 - 🎬 **Plays to watch keeps itself fresh** (website, live now): [smallball.club/plays](https://smallball.club/plays/) adds up to 8 new plays a day from the newest games, and has free, step by step recording instructions for Chromebook, iPhone, Android, Windows and Mac.

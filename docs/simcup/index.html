@@ -12,7 +12,7 @@
      code say "simcup", so a new name only means changing the words on this page and admin/. Sign-ups live in the bot (/simcup);
      the date, lock time and field size are set on admin/, never here. Sign-in = the SB Alerts one (localStorage sbx-alerts-me).
      Dec 29: "Sim Cup gets its own mini-site dashboard like small ball": this file is five views, picked by the #address (home, #sign,
-     #ball, #field, #rules; #mo is inside #ball), with the shared menu in nav.js. The calls on #ball come from calls.js, like the Manager's.
+     #ball, #field, #rules; #mo and #rundown are inside #ball), with the shared menu in nav.js. The calls on #ball come from calls.js, like the Manager's.
      Test: node tools/simcup-signup-test.mjs -->
 <style>
 :root{--bg:#0b1428;--panel:#0e1b33;--edge:#2a3c66;--ink:#f4ebd9;--muted:#aab5cd;--gold:#f2b705;--red:#c8102e;--ok:#22c55e;--cond:"Barlow Condensed","Arial Narrow",sans-serif;--slab:"Alfa Slab One",Rockwell,Georgia,serif}
@@ -120,11 +120,13 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 .when{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:14px}.when li{border-top:4px solid var(--edge);padding:10px 0 0}.when li+li{border-color:var(--gold)}.when b{display:block;font:800 24px/1.1 var(--cond);color:var(--gold);text-transform:uppercase}
 .news{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 28px;margin:0 0 14px}.news b{display:block;font-size:19px;color:var(--gold)}
 .calls{display:grid;grid-template-columns:1fr 1fr;gap:14px}.call{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:16px 18px}.call h3{margin:0 0 8px;font-size:20px;color:#fff}.call div{display:flex;flex-wrap:wrap;gap:6px}.call button{margin:0;min-height:44px;padding:8px 14px;border-radius:10px;background:#15264a;color:var(--ink);border:2px solid var(--edge);font-weight:600}.call .std{background:var(--gold);color:#1b1400;border-color:var(--gold);font-weight:700}.call button[aria-pressed=true]{border-color:#fff}.call p{margin:10px 0 0;min-height:3em}
+.rd{columns:2;column-gap:34px;margin:18px 0 0}.rd>div{break-inside:avoid;border-top:3px solid var(--edge);padding:12px 0 22px}.rd h3{margin:0 0 6px;font:400 23px/1.15 var(--slab);color:var(--gold)}.rd h4{margin:14px 0 6px;font-size:16px;color:#fff}.rd p{margin:0}.rd ul+p{margin-top:12px}#rundown{scroll-margin-top:16px}
+.bars{list-style:none;margin:0;padding:0}.bars li{display:grid;grid-template-columns:92px minmax(0,1fr) 48px;gap:10px;align-items:center;margin:5px 0}.bars i{display:block;height:18px;border-radius:5px;background:#15264a;overflow:hidden}.bars i b{display:block;height:100%;background:var(--gold)}.bars strong{color:#fff;font-variant-numeric:tabular-nums}
 .tweak{display:grid;grid-template-columns:1fr 1.1fr;gap:30px;align-items:center}.shot img{display:block;width:100%;height:auto;border:3px solid #8a8fb5;border-radius:10px}
 .next1{display:block;padding:18px 20px;border:2px solid var(--gold);border-radius:14px;color:var(--ink);text-decoration:none;background:#15264a}.next1 b{display:block;font:400 24px/1.15 var(--slab);color:var(--gold);margin:0 0 4px}.next1:hover b{text-decoration:underline}
 .mine .gp{display:inline-block;margin:4px 14px 0 0;padding:4px 0;font-size:15px;color:#9ec5ff}
 @media(max-width:1180px){.dash{grid-template-columns:minmax(0,1fr)}#home .links{grid-template-columns:1fr 1fr}}
-@media(max-width:800px){.dash .set{margin:0 -16px;border:0;border-radius:0}.dash{margin-top:0}.when,.news,.calls,.tweak{grid-template-columns:minmax(0,1fr)}.ballad{background:linear-gradient(rgba(11,20,40,.1),rgba(11,20,40,.55) 90px,#0b1428 200px),url(manager/img/ballpark.webp) 50% 0/auto 220px no-repeat #0b1428}.ballad>div{padding:130px 18px 20px}.call p{min-height:0}}
+@media(max-width:800px){.dash .set{margin:0 -16px;border:0;border-radius:0}.dash{margin-top:0}.when,.news,.calls,.tweak{grid-template-columns:minmax(0,1fr)}.rd{columns:1}.ballad{background:linear-gradient(rgba(11,20,40,.1),rgba(11,20,40,.55) 90px,#0b1428 200px),url(manager/img/ballpark.webp) 50% 0/auto 220px no-repeat #0b1428}.ballad>div{padding:130px 18px 20px}.call p{min-height:0}}
 @media(max-width:560px){#home .links{grid-template-columns:1fr}.two .big{flex:1 1 100%;text-align:center}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.wall li{animation:none}}
 </style><script src="../assets/sitebar.js?v=20261228o" defer></script><link rel="stylesheet" href="../assets/one-style.css?v=1">
@@ -210,17 +212,17 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 <p style="margin:18px 0 0"><a href="#field">See who's in</a> · <a href="#rules">Prizes and rules</a></p></div>
 </div></div>
 <div class="view" id="ball" hidden>
-<div class="lead"><h1>Standard Sim Cup Ball</h1><p>SmallBall's game engine doesn't steal, bunt or pinch hit. The Sim Cup is adding all of that, so your club can play the whole game of baseball, and you decide how.</p></div>
+<div class="lead"><h1>Standard Sim Cup Ball</h1><p>SSB for short. SmallBall's game engine doesn't steal, bunt or pinch hit. The Sim Cup is adding all of that, so your club can play the whole game of baseball, and you decide how.</p></div>
 <ol class="when"><li><b>January 1 to 3</b>The first Sim Cup plays regular SmallBall, just like your own games.</li><li><b id="b-from">From January 8</b>Under 5★, 5 to 7.9★, 8 to 10★ and Elite all play Standard Sim Cup Ball. Mo Mode keeps its own rules.</li></ol>
 <section><h2>What's new on the field</h2>
 <div class="news">
-<div><b>Steals</b>About 9 tries a game, both clubs together, and about two out of three make it. It's a race: the runner against the pitcher's throw home and the catcher's arm.</div>
-<div><b>Bunts</b>Two or three a game. Weaker bats move a runner over, and fast men sometimes beat one out.</div>
+<div><b>Steals</b>About 8 tries a game, both clubs together, and about two out of three make it. It's a race: the runner against the pitcher's throw home and the catcher's arm.</div>
+<div><b>Bunts</b>About two a game. Weaker bats move a runner over, and fast men sometimes beat one out.</div>
 <div><b>Bench men</b>Up to four pinch hitters and four pinch runners a game, for each club.</div>
 <div><b>Pitch types</b>Fastballs, changeups and curves. Better hitters read them sooner.</div>
 <div><b>Smarter fielders</b>The infield comes in to cut off a run, and the outfield drops back to protect a lead.</div>
 <div><b>Matchups and walks</b>Lefty against righty counts for more, and a big bat can get walked on purpose.</div>
-</div><p class="muted">The numbers come from 136 practice games, played with the standard plan.</p></section>
+</div><p class="muted">Want the numbers? <a href="#rundown">Read the full rundown</a>.</p></section>
 <section><h2>What your club does if you change nothing</h2>
 <p>Every club starts on the standard plan, so you never have to touch this. The gold button is the standard. Tap any other to see what it does. Nothing is saved here: you set your own clubs in the Manager.</p>
 <div class="calls" id="calls"></div></section>
@@ -234,6 +236,27 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 </ol><p><a class="big one-main" href="manager/">Open the Sim Cup Manager</a></p></div>
 <a class="shot" href="manager/"><img src="manager/img/preview.webp" width="1200" height="753" alt="The Sim Cup Manager: your men on the field, acting out your plan" loading="lazy"></a></section>
 <section><h2>Four plans to start from</h2><div class="ideas" id="plans"></div></section>
+<section id="rundown"><h2>The full rundown</h2>
+<p>How each part works, and what it did in practice. Unless it says otherwise, the numbers come from 248 practice games with both clubs on the standard plan, and count both clubs together.</p>
+<div class="rd">
+<div><h3>Steals</h3><p>It's a real race. Your runner's speed and his jump go up against the pitch and the catcher's throw. A pitcher with good Throwing slows the jump. Men steal second and third, never home. They stay put when your club is up by seven or more, down by five or more, or the count has three balls.</p>
+<h4>Steal tries a game</h4><ul class="bars"><li><span>Under 5★</span><i><b style="width:49%"></b></i><strong>5.4</strong></li><li><span>5 to 7.9★</span><i><b style="width:61%"></b></i><strong>6.7</strong></li><li><span>8 to 10★</span><i><b style="width:87%"></b></i><strong>9.6</strong></li><li><span>Elite</span><i><b style="width:97%"></b></i><strong>10.7</strong></li></ul>
+<h4>How often he's safe, by the catcher's Throwing</h4><ul class="bars"><li><span>Under 35</span><i><b style="width:86%"></b></i><strong>86%</strong></li><li><span>35 to 69</span><i><b style="width:70%"></b></i><strong>70%</strong></li><li><span>70 and up</span><i><b style="width:57%"></b></i><strong>57%</strong></li></ul>
+<p>All together, 65% are safe. SmallBall's own pickoffs still happen too, a little under one a game.</p></div>
+<div><h3>Pitch types</h3><p>A bit more than half the pitches are fastballs, and the rest split evenly between changeups and curves. Better pitchers throw more off-speed stuff. A hitter who reads the pitch times it better. One who gets fooled is early on the slow ones and late on the fastball.</p>
+<h4>How often a hitter reads the pitch he swings at, by Bat Skill</h4><ul class="bars"><li><span>Under 50</span><i><b style="width:16%"></b></i><strong>16%</strong></li><li><span>50 to 79</span><i><b style="width:33%"></b></i><strong>33%</strong></li><li><span>80 and up</span><i><b style="width:55%"></b></i><strong>55%</strong></li></ul>
+<p>The man on the mound matters just as much: the better his Pitching, the harder he is to read.</p></div>
+<div><h3>Bunts</h3><p>About two a game. With nobody out, a man on first and a close game, a weaker bat may move him over. A fast man will sometimes bunt for a hit instead. Bat Skill helps place it, and the corner infielders charge in.</p></div>
+<div><h3>Pinch hitters and runners</h3><p>Each club gets up to four of each. In practice, the two clubs together used about two pinch hitters and one pinch runner a game. A bench man can come in more than once, and the man he hits or runs for goes back to his spot in the field.</p></div>
+<div><h3>Bullpen</h3><p>Your starter finishes unless you say so. We tried fresh relievers for the last three innings in 252 all-star test games, and total runs barely moved. So a new arm isn't worth much just because he's fresh. Bring one in when he's a better pitcher than the man he replaces.</p></div>
+<div><h3>Fielders</h3><p>Late in a close game with a man on third, the infield comes in about a quarter of the way to cut off the run. Protecting a one or two run lead from the 8th on, the outfield drops back and the corners guard the lines.</p></div>
+<div><h3>Intentional walks</h3><p>Rare: about one every four games. It takes a big bat, first base open and a weaker bat behind him.</p></div>
+<div><h3>Lefty against righty</h3><p>A hitter times a pitcher who throws from the other side about 10% better, and one from his own side about 10% worse. That's why your pinch hitters and relievers are picked with it in mind.</p></div>
+<div><h3>Does it change the score?</h3><p>Not much. We played 152 games without the new rules to compare, and the gap is small enough to be luck.</p>
+<h4>Runs a game</h4><ul class="bars"><li><span>With SSB</span><i><b style="width:87%"></b></i><strong>13.1</strong></li><li><span>Without it</span><i><b style="width:93%"></b></i><strong>13.9</strong></li></ul></div>
+<div><h3>What we cut</h3><p>We tried bringing the outfield in on weak hitters. The ball kept going over their heads, and clubs under 5★ scored about five more runs a game, so it's gone.</p></div>
+<div><h3>What should we try next?</h3><p>Wild pitches, hit batters, umpires with their own strike zones, double steals, or something nobody has thought of. <a href="../feedback/?ty=idea&amp;from=https%3A%2F%2Fsmallball.club%2Fsimcup%2F%23rundown">Tell us what you'd add</a>, and what you'd leave alone.</p></div>
+</div></section>
 <section class="card draw" id="mo"><h2>Mo Mode <small id="mo-t">starts January 8</small></h2>
 <p><b>12 innings and a new pitcher every inning.</b> All 12 of your men take the mound once, even the worst one, and every man plays. It's for clubs built around lots of pitching.</p>
 <div class="ideas">
@@ -242,7 +265,8 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 <div class="idea"><b>How to get in</b>Sign up your club on <a href="#sign">My clubs</a>, then press "Play this one in Mo Mode" next to it. It plays there instead of its regular bracket.</div>
 <div class="idea"><b>Get all 12 men ready</b>Each man needs one Good Match game for your club since December 15. We show you who still needs one.</div>
 </div>
-<p style="margin:16px 0 0">Your real pitchers go first, best to worst, then the men from the field, and the catcher last. A bench man covers for anyone who leaves the field to pitch. The champion of each Mo Mode bracket wins a <b>Pitching Quick Train ticket</b>, to make a pitching club pitch even better.</p></section>
+<p style="margin:16px 0 0">Your real pitchers go first, best to worst, then the men from the field, and the catcher last. A bench man covers for anyone who leaves the field to pitch. The champion of each Mo Mode bracket wins a <b>Pitching Quick Train ticket</b>, to make a pitching club pitch even better.</p>
+<p style="margin:12px 0 0">Expect a lot of runs. In practice, Mo Mode took a game from 10.8 runs to 23.4 for 5 to 7.9★ clubs, and from 17.3 to 34.0 at 8★ and up.</p></section>
 </div>
 <div class="view" id="field" hidden>
 <section><div class="wallh"><h2 id="w-h">Who's in</h2><b id="w-n"></b></div><div class="lgs" id="lgs" hidden><h3>The champion faces a legend</h3>
@@ -479,10 +503,10 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
   };
   // the mini-site: which view the address asks for. #mo sits inside #ball
   function view() {
-    var h = location.hash.slice(1), v = h === 'mo' ? 'ball' : ['sign', 'ball', 'field', 'rules'].indexOf(h) >= 0 ? h : 'home';
+    var h = location.hash.slice(1), v = h === 'mo' || h === 'rundown' ? 'ball' : ['sign', 'ball', 'field', 'rules'].indexOf(h) >= 0 ? h : 'home';
     [].forEach.call(document.querySelectorAll('.view'), function (x) { x.hidden = x.id !== v; }); if (window.SimCupNav) window.SimCupNav(v === 'home' ? '' : '#' + v);
     if (v !== 'home') V.pause(); else if (!CALM) { var q = V.play(); if (q && q.catch) q.catch(function () { }); }
-    if (h === 'mo') $('mo').scrollIntoView(); else if (view.on) scrollTo({ top: 0, behavior: 'instant' }); view.on = 1;
+    if (h === 'mo' || h === 'rundown') $(h).scrollIntoView(); else if (view.on) scrollTo({ top: 0, behavior: 'instant' }); view.on = 1;
   }
   // the dashboard's own box: your clubs, where each one plays, and the way to its game plan
   function dash() {
