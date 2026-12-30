@@ -1,0 +1,23 @@
+// 🤖 Test: "Your night in the Sim Cup" in the Morning Round-Up (Tournament Central 4.71, simRuHtml_). The real script with pretend games. node tools/simcup-roundup-test.mjs [file to save the paper in]
+import fs from "node:fs"; import vm from "node:vm"; import path from "node:path"; import assert from "node:assert"; import { fileURLToPath } from "node:url";
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), TC = fs.readFileSync(path.join(root, "tournament-script/SmallBallTournament.gs"), "utf8"), H = 36e5, now = Date.now();
+const et = (d, f) => new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", ...(f === "EEEE" ? { weekday: "long" } : f === "h:mm a" ? { hour: "numeric", minute: "2-digit" } : { year: "numeric", month: "2-digit", day: "2-digit" }) }).format(d);
+const calls = []; let D, boxes, down = false; const resp = (o) => ({ getResponseCode: () => (down ? 500 : 200), getContentText: () => (down ? "<html>" : JSON.stringify(o)) });
+const G = vm.createContext({ console, Utilities: { formatDate: (d, z, f) => et(d, f) }, PropertiesService: { getScriptProperties: () => ({ getProperty: () => null, setProperty() {} }) }, UrlFetchApp: { fetch: (u) => { calls.push(u); return resp(D); }, fetchAll: (L) => L.map((q) => { calls.push(q.url); return resp({ ok: true, box: boxes[/box=(\d+)/.exec(q.url)[1]] }); }) } });
+vm.runInContext(TC, G); const logs = []; Object.assign(G, { botProps_: () => ({ getProperty: () => null }), log_: (a, b, c) => logs.push(b + " " + c), clubGames_: () => [], odGet_: () => null });
+const sec = (i, t) => "<h3>" + i + " " + t + "</h3>", text = (h) => h.replace(/<[^>]*>/g, " ").replace(/\s+/g, " "), run = (ids) => { vm.runInContext("SIM_RU_ = null", G); return G.simRuHtml_(ids, sec, "serif"); };
+const c = (id, n, s) => ({ id, n, s }), g = (id, br, lab, a, b, ago, x) => ({ id, br, lab, bk: 2, night: 1, inn: 9, box: 1, a, b, t: now - ago * H, ...x }), man = (n, ab, h, d, t, hr, rbi) => [n, "SS", ab, h, d, t, hr, rbi, 0, 1];
+D = { ok: true, n: 1, off: false, nights: [now - 12 * H, now + 12 * H, now + 36 * H], res: null, in: [], games: [
+  g(201, "W", "Round 1", c("11", "Bama <Tides", 5), c("12", "Pigs", 2), 11), g(202, "W", "Winners round 2", c("13", "Frogs", 9), c("11", "Bama <Tides", 1), 10), g(203, "L", "Losers round 1", c("12", "Pigs", 0), c("14", "Owls", 3), 9),
+  g(204, "P", "Play-In", c("15", "Colts", 1), c("16", "Bears", 4), 12), g(205, "W", "Round 1", c("17", "Old", 1), c("18", "Older", 4), 40)] };
+boxes = { 201: { men: [[man("Ray Small", 5, 3, 1, 0, 2, 4), man("Joe", 4, 1, 0, 0, 0, 0)], [man("Pig Man", 3, 1, 0, 0, 0, 0)]] }, 202: { men: [[man("Frog", 4, 2, 0, 0, 0, 0)], [man("Nobody", 4, 0, 0, 0, 0, 0)]] } };
+
+let h = run(["11", "12", "11", "99"]), t = text(h);
+assert.match(t, /Your night in the Sim Cup Bama &lt;Tides Still in with one loss, at 1 and 1\. One more loss and it's out\. Back on \w+day, \d+:\d\d [AP]M ET\./); assert.match(t, /W 5-2 vs Pigs Round 1 Best man: Ray Small, 3 for 5 with a double, 2 homers and 4 RBI/); assert.match(t, /L 1-9 vs Frogs Winners round 2 (?!Best)/);
+assert.match(t, /Pigs Out\. Final record 0 and 2\. L 2-5 vs Bama &lt;Tides Round 1 Best man: Pig Man, 1 for 3 L 0-3 vs Owls/); assert.match(h, /follow\/#club=11,12"/); assert.match(h, /results\/#club=11"/); assert.equal(calls.filter((u) => /box=/.test(u)).length, 3, "one read per box score"); assert.ok(!/undefined|NaN|null/.test(h));
+assert.match(text(run(["15"])), /Out\. Final record 0 and 1/); assert.match(text(run(["16"])), /Still in at 1 and 0/); assert.equal(run(["17", "99"]), "", "an older night, or no club in it: nothing"); assert.equal(run([]), "");
+D.games.push(g(206, "F", "Grand final", c("13", "Frogs", 4), c("11", "Bama <Tides", 3), 1)); D.res = { 2: { places: ["13", "11", "14", "12"] } }; assert.match(text(run(["13"])), /🏆 Champion!/); assert.match(text(run(["11"])), /Finished 2nd\./);
+D.games.push(g(207, "F", "Later", c("13", "Frogs", 1), c("11", "Bama <Tides", 8), -1)); assert.ok(!/1-8|8-1/.test(run(["13"])), "nothing from the future"); D.off = true; assert.equal(run(["11"]), ""); D.off = false; down = true; assert.equal(run(["11"]), "", "the bot is down: no section"); down = false;
+vm.runInContext("SIM_RU_ = null", G); const paper = G.ruMail_("", { T: [], O: { owners: [] } }, ["11"], { due: [], deck: [] }, null, false, null); assert.match(paper, /Your night in the Sim Cup/); assert.ok(!logs.some((l) => /Sim Cup/.test(l)), logs.join()); assert.ok(paper.indexOf("Your night in the Sim Cup") > 0);
+if (process.argv[2]) fs.writeFileSync(process.argv[2], '<!DOCTYPE html><meta charset=utf-8><body style="max-width:560px;margin:auto;background:#f7f1e1">' + h);
+console.log("Sim Cup Round-Up test: all good");
