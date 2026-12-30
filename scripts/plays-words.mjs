@@ -50,7 +50,7 @@ export function words(p, clubs, used = new Set()) {
   // Title: strongest true thing first
   const T = [];
   if (last && p.o0 === 2 && down > 0) T.push(...(on === 3 ? [`Down ${down}. Last out. Bases loaded.`] : []), `Down ${down}, one out left`, `Last chance for ${me}`);
-  if (big) T.push(`They were down ${p.worst}`, `${me} trailed ${p.low}`);
+  if (big) T.push(`Down ${p.worst} earlier. Now ${d0 === 0 ? "it’s tied" : `down ${down}`}.`, `${me} trailed ${p.low}`);
   if (tot >= 40) T.push(`${tot} runs and still not over`);
   if (h >= 4 && h === ab) T.push(`${man} hasn’t missed all day`);
   if (hrs >= 2) T.push(`${man} already has ${word(hrs)} homers`);
