@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🏟 **Living parks, broadcast side** (no change in your own games): the shared file now keeps the parks moving on SBSN and in the Sim Cup show.
 - 🤖 **Your night in the Sim Cup** (Morning Round-Up): the morning after a Sim Cup night, your clubs' scores, each game's best man, whether you're still in, and links to the box scores and the bracket.
 - 📍 **Follow my team in the Sim Cup** (website, live now): pick your clubs at smallball.club/simcup/follow and see if each one is still in, who it plays next, what happens if it wins or loses, and every game so far. Follow as many clubs as you like: they fit in one short list. The bracket shows one round at a time, with No losses and One loss kept apart, your clubs' games first, and finished games on one line. Until sign-ups close it shows a preview of the bracket from today's sign-ups, with the Play-In games in their own box. Games show up after they air.
 - 📊 **The full rundown on Sim Cup Ball** (website): smallball.club/simcup/#rundown shows how steals, pitch types, bunts, bench men, bullpens and fielders work, with the numbers from our practice games.
