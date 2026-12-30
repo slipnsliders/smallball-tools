@@ -10,7 +10,7 @@
      Same rule as the record book: everything comes from /simcup/results, which only holds games that have AIRED, so nothing here can
      spoil the show. The next game is worked out from those games and the shape of the bracket: shape() is the same sum as planBracket()
      in the private kit's simcup.js, so change them together. If an aired game doesn't fit the shape, the page stops guessing what's next.
-     First opponents are never shown early: they come out on the show. rounds() shows one round at a time, board() the whole bracket (Benton: "just all your teams highlighted on the bracket"). #club=1,2 in the address picks clubs. Test: node tools/simcup-follow-test.mjs -->
+     Before the lock it's a preview: today's sign-ups, seeded by seeds() (Benton, Dec 29). After the lock the same sum names first opponents, until an aired game says otherwise. rounds() shows one round at a time, board() the whole bracket (Benton: "just all your teams highlighted on the bracket"). #club=1,2 in the address picks clubs. Test: node tools/simcup-follow-test.mjs -->
 <style>
 :root{--bg:#0b1428;--panel:#0e1b33;--edge:#2a3c66;--ink:#f4ebd9;--muted:#aab5cd;--gold:#f2b705;--ok:#22c55e}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -33,11 +33,12 @@ select{font:inherit;width:100%;max-width:460px;padding:12px;border-radius:10px;b
 .bks{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}.bks button{background:var(--panel);color:var(--ink);border:1px solid var(--edge);border-radius:999px;padding:9px 16px;font-weight:700}.bks button[aria-pressed=true]{background:var(--gold);color:#1b1400;border-color:var(--gold)}
 #brk{margin:30px 0 0}#brk h2{margin:0;font-size:26px;color:#fff}#brk h3{margin:18px 0 8px;font-size:20px;color:#fff}.wide{max-width:1360px}.wide>:not(#brk){max-width:928px;margin-left:auto;margin-right:auto}
 .bd{display:flex;gap:14px;overflow-x:auto;padding:0 0 12px}.rd{flex:1 0 206px;display:flex;flex-direction:column}.rd h4{margin:0 0 8px;font:800 18px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--muted)}.rd>div{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:8px}
-.m{background:var(--panel);border:1px solid var(--edge);border-radius:8px;overflow:hidden}.m p{display:flex;gap:8px;margin:0;padding:4px 9px;font-size:15px;line-height:1.35}.m p+p{border-top:1px solid #1d2d52}.m span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.m b{font-variant-numeric:tabular-nums}.m .q{color:var(--muted)}.m .lo{color:var(--muted)}.m .wi{font-weight:700;color:#fff}
+.m{background:var(--panel);border:1px solid var(--edge);border-radius:8px;overflow:hidden}.m p{display:flex;gap:8px;margin:0;padding:4px 9px;font-size:15px;line-height:1.35}.m p+p{border-top:1px solid #1d2d52}.m span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rnd .q span{white-space:normal}#rnd .sh,#bk .q span:not(:last-child){display:none}.m b{font-variant-numeric:tabular-nums}.m .q{color:var(--muted)}.m .lo{color:var(--muted)}.m .wi{font-weight:700;color:#fff}
 .m .me{background:#2b63c9;color:#fff;font-weight:700}.m .me.lo{background:#27406f;color:var(--ink)}.key{display:inline-block;background:#2b63c9;color:#fff;font-weight:700;border-radius:6px;padding:1px 8px}
 .side{display:flex;gap:6px;margin:16px 0 0;background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:5px;max-width:520px}.side button{flex:1;border:0;background:none;color:var(--ink);font-weight:700;font-size:18px;border-radius:9px;min-height:46px}.side button[aria-pressed=true]{background:#2b63c9;color:#fff}
 .rnds{display:flex;gap:8px;overflow-x:auto;margin:12px 0 0;padding:3px 3px 8px}.rnds button{flex:none;background:var(--panel);color:var(--ink);border:1px solid var(--edge);border-radius:10px;padding:8px 14px;min-height:44px;font-weight:700}.rnds button[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 -4px 0 var(--gold)}.rnds .dn{color:var(--muted)}
 #rnd{touch-action:pan-y}#rnd h3{margin:14px 0 10px;font-size:22px}#rnd h4{margin:20px 0 8px;font:800 20px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--muted)}.gs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}.gs .m{border-radius:12px}.gs .m p{font-size:19px;padding:9px 14px}
+.pi{border:2px dashed var(--gold);border-radius:14px;padding:14px;margin:0 0 16px}.pi h4{margin:0!important;color:var(--gold)!important;font-size:24px!important}.pi p{margin:0 0 10px}.pi .m p{margin:0}.prv{display:inline-block;background:var(--gold);color:#1b1400;font-weight:700;border-radius:6px;padding:1px 9px}
 .fin{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 24px;font-size:16px}.fin li{padding:7px 0;border-bottom:1px solid #1d2d52;color:var(--muted);overflow-wrap:anywhere}.fin b{color:var(--ink)}
 #all{margin:22px 0 0}#all summary{cursor:pointer;color:var(--gold);font-weight:700;padding:10px 0}
 @media(max-width:480px){.gs,.fin{grid-template-columns:1fr}}
@@ -64,7 +65,7 @@ select{font:inherit;width:100%;max-width:460px;padding:12px;border-radius:10px;b
   function shape(bk, count, pis) {
     var OFF = bk === 5 ? 800 : bk === 6 ? 900 : (bk - 1) * 200, N = count - pis, straight = N - pis, S = 4, BY = {}, RT = [], i, k, r; while (S < N) S *= 2; var R = Math.log2(S), o = [1];
     while (o.length < S) o = o.reduce(function (a, x) { return a.concat([x, o.length * 2 + 1 - x]); }, []);
-    var PI = []; for (i = 0; i < pis; i++) { PI.push({ side: 'P', rd: 0, src: [{}, {}], n: OFF + 151 + i, night: 1, lab: 'Play-In' }); BY[PI[i].n] = PI[i]; }
+    var PI = []; for (i = 0; i < pis; i++) { PI.push({ side: 'P', rd: 0, src: [{ pi: [i, 0] }, { pi: [i, 1] }], n: OFF + 151 + i, night: 1, lab: 'Play-In' }); BY[PI[i].n] = PI[i]; }
     var club = function (s) { return s <= straight ? { seed: s } : s <= N ? { w: PI[s - straight - 1] } : null; }, mk = function (side, rd, a, b) { return { side: side, rd: rd, src: [a, b] }; };
     var win = function (m) { return m.src[0] && m.src[1] ? { w: m } : m.src[0] || m.src[1]; }, lose = function (m) { return m.src[0] && m.src[1] ? { l: m } : null; }, W = [[]], L = [], n = OFF, hi = 1;
     for (i = 0; i < S / 2; i++) W[0].push(mk('W', 0, club(o[i * 2]), club(o[i * 2 + 1])));
@@ -79,16 +80,43 @@ select{font:inherit;width:100%;max-width:460px;padding:12px;border-radius:10px;b
     return { BY: BY, GF: f1.n, bye: W[0].some(function (m) { return !(m.src[0] && m.src[1]); }) };
   }
   var SH = {};
+  // who gets which seed: the same sum as seeded() and playin() in the private repo's scripts/simcup-field.py (by stars, one owner's clubs kept apart), so change them together. o = a number per owner, off the sign-up list
+  function seeds(list) {
+    var C = list.map(function (c) { return { id: c.id, n: c.n, s: Math.round(c.st * 10), o: c.o, pi: c.pi }; }), by = function (a, b) { return b.s - a.s || a.id - b.id; }, fold = function (n) { var o = [1]; while (o.length < n) o = o.reduce(function (a, x) { return a.concat([x, o.length * 2 + 1 - x]); }, []); var p = {}; o.forEach(function (x, i) { p[x] = i; }); return p; }, meet = function (p, q) { var r = 0; while (p !== q) { p >>= 1; q >>= 1; r++; } return r; };
+    var swap = function (L, i, j) { var x = L[i]; L[i] = L[j]; L[j] = x; };
+    function main(L) {
+      L.sort(by); var N = L.length, S = 2, lo = 0, hi = 1, T, i, j; while (S < N) S *= 2; var pos = fold(S);
+      var clash = function () { var v = 0; for (var i = 0; i < N; i++) for (var j = 0; j < i; j++) if (L[i].o && L[i].o === L[j].o) { var r = meet(pos[i + 1], pos[j + 1]); v += r < 4 ? Math.pow(100, 4 - r) : r === 4 ? 1 : 0; } return v; };
+      var best = clash(), moved = true; while (best && moved) { moved = false; T = []; for (lo = 0, hi = 1; lo < N; j = hi * 2, lo = hi, hi = j) for (i = lo; i < Math.min(hi, N); i++) for (j = i + 1; j < Math.min(hi, N); j++) T.push([i, j, Math.abs(L[i].s - L[j].s)]); T.sort(function (a, b) { return a[2] - b[2]; });
+        for (i = 0; i < T.length; i++) { swap(L, T[i][0], T[i][1]); var v = clash(); if (v < best) { best = v; moved = true; break; } swap(L, T[i][0], T[i][1]); } }
+      return L;
+    }
+    if (C.length <= 32) return { C: main(C), P: [] };
+    var G = C.length - 32, late = C.filter(function (c) { return c.pi; }).sort(by), D0 = main(C.filter(function (c) { return !c.pi; })), P = [], pos = fold(32), i, j, k; if (late.length !== 2 * G) return null; for (i = 0; i < G; i++) P.push([late[i], late[2 * G - 1 - i]]);
+    var cost = function () { var W = D0.map(function (c) { return [c.o]; }).concat(P.map(function (p) { return [p[0].o, p[1].o]; })), v = 0; P.forEach(function (p) { if (p[0].o && p[0].o === p[1].o) v += 1e6; });
+      for (var i = 0; i < 32; i++) for (var j = Math.max(i + 1, D0.length); j < 32; j++) if (W[i].some(function (x) { return x && W[j].indexOf(x) >= 0; })) v += { 1: 10000, 2: 100, 3: 1 }[meet(pos[i + 1], pos[j + 1])] || 0; return v; };
+    var best = cost(), moved = true, T = []; for (k = 1; k < G; k++) for (i = 0; i + k < G; i++) T.push([i, i + k]);
+    while (best && moved) { moved = false; for (k = 0; k < T.length && !moved; k++) for (j = 0; j < 2; j++) { var a = P[T[k][0]], b = P[T[k][1]], go = function () { if (j) swap(P, T[k][0], T[k][1]); else { var x = a[1]; a[1] = b[1]; b[1] = x; } }; go(); var v = cost(); if (v < best) { best = v; moved = true; break; } go(); } }
+    return { C: D0, P: P };
+  }
+  function field() { return D.in.length ? D.in : (UP.in || []).filter(function (c) { return !c.wait; }); }   // before the lock: today's sign-ups, so the page is a preview
   function plan(bk) {   // null when the aired games don't fit: then the page says less instead of guessing
-    if (SH[bk] !== undefined) return SH[bk]; var L = D.in.filter(function (c) { return c.bk === bk; }); if (L.length < 3) return SH[bk] = null; var s = shape(bk, L.length, L.filter(function (c) { return c.pi; }).length / 2); s.G = {};
+    if (SH[bk] !== undefined) return SH[bk]; var L = field().filter(function (c) { return c.bk === bk; }); if (L.length < 3) return SH[bk] = null; var s = shape(bk, L.length, L.filter(function (c) { return c.pi; }).length / 2); s.G = {};
     var ok = D.games.every(function (g) { if (g.bk !== bk || g.br === 'X') return true; s.G[g.id] = g; var m = s.BY[g.id]; if (g.id === s.GF + 1) return g.br === 'F'; return m && m.side === g.br && (g.br === 'P' || g.br === 'F' || m.rd + 1 === g.rd); });
+    // the seeds, worked out from the sign-up list; dropped for good if one aired game has other clubs in it
+    var U = {}; (UP.in || []).forEach(function (c) { U[c.id] = c; }); var F = L.map(function (c) { return U[c.id]; }); s.Q = ok && UP.n === D.n && F.every(function (c) { return c && c.st != null && c.o; }) ? seeds(F) : null;
+    if (s.Q) for (var id in s.G) { var m = s.BY[id], g = s.G[id]; if (m && m.src.some(function (x) { var c = x.seed ? s.Q.C[x.seed - 1] : x.pi ? s.Q.P[x.pi[0]][x.pi[1]] : null; return c && c.id !== g.a.id && c.id !== g.b.id; })) { s.Q = null; break; } }
     return SH[bk] = ok ? s : null;
   }
   function goes(s, n, k) { for (var id in s.BY) if (s.BY[id].src.some(function (x) { return x && x[k] && x[k].n === n; })) return s.BY[id]; return null; }   // the game this one's winner (w) or loser (l) goes to
   function out(s, x) {   // who fills a slot, when it has aired
+    var c = !s.Q ? null : x.seed ? s.Q.C[x.seed - 1] : x.pi ? s.Q.P[x.pi[0]][x.pi[1]] : null; if (c) return c;
     var m = x.w || x.l, g = m && s.G[m.n]; if (g) { var a = g.a.s > g.b.s; return (x.w ? a : !a) ? g.a : g.b; }
     if (!m) return { t: 'an opponent we meet on the show' }; var A = m.src.map(function (y) { return out(s, y).n; });
     return { t: (x.w ? 'the winner of ' : 'the loser of ') + (A[0] && A[1] ? A[0] + ' vs. ' + A[1] : 'a ' + m.lab.toLowerCase() + ' game') };
+  }
+  function first(s, id) {   // { m, op }: where a club starts, when the seeds are known
+    for (var k in s ? s.BY : {}) { var m = s.BY[k], i = m.src.findIndex(function (x) { return (x.seed || x.pi) && out(s, x).id === id; }); if (i >= 0) return { m: m, op: out(s, m.src[1 - i]) }; } return null;
   }
   function lg(g, id) { return g.a.id === id ? [g.a, g.b] : [g.b, g.a]; }
   function card(id) {
@@ -96,7 +124,8 @@ select{font:inherit;width:100%;max-width:460px;padding:12px;border-radius:10px;b
     var nm = (c || u || later || {}).n || 'Club #' + id, bk = (c || u || later || {}).bk, h = '', O = { id: id, nm: nm, k: '', chip: '', line: bk ? BK[bk] : '#' + id, at: 900 }, done = function (x) { O.h = x; return O; };   // chip, line and place in the list; h = what opens
     var now = function (k, t, w, c) { O.k = k; O.chip = c || t; return '<p class="now ' + k + '">' + t + '</p>' + (w ? '<p class="why">' + w + '</p>' : ''); }, next = function (a, b, p) { return '<div class="next"><small>' + a + '</small><b>' + b + '</b>' + (p ? '<p>' + p + '</p>' : '') + '</div>'; }, end = '<p class="ft"></p>';
     if (D.off) return done(now('o', 'This Sim Cup was called off', '', 'Called off') + end);
-    if (early) return done((u && !u.wait ? now('', 'Signed up', 'Brackets are set at the deadline' + (UP.close ? ', ' + when(UP.close) : '') + '.') + next('First night', D.nights[0] ? when(D.nights[0]) : 'Soon', 'Your first opponent comes out on the show.') : u ? now('w', 'On the waiting list', 'It gets in if a spot opens before the deadline.', 'Waiting') : now('o', 'Not signed up this weekend', '<a href="../#sign">Sign it up</a>.', 'Not in')) + end);
+    var f1 = u && !u.wait && first(plan(bk), id), bye = f1 && f1.m.side === 'W' && f1.m.rd > 0 ? 'No game in Round 1: it goes straight to the next round. ' : ''; if (early && f1) O.line = BK[bk] + '. Now: ' + f1.m.lab + ', vs. ' + (f1.op.n || f1.op.t);
+    if (early) return done((u && !u.wait ? now('', 'Signed up', 'Brackets are set at the deadline' + (UP.close ? ', ' + when(UP.close) : '') + '.') + (f1 ? next('If sign-ups closed now: ' + f1.m.lab, 'vs. ' + esc(f1.op.n || f1.op.t), bye + 'This can change until the deadline.') : next('First night', D.nights[0] ? when(D.nights[0]) : 'Soon', 'Your first opponent comes out on the show.')) : u ? now('w', 'On the waiting list', 'It gets in if a spot opens before the deadline.', 'Waiting') : now('o', 'Not signed up this weekend', '<a href="../#sign">Sign it up</a>.', 'Not in')) + end);
     if (!c) return done(now('o', 'Not in this weekend', later ? 'It\'s signed up for the next Sim Cup.' : '<a href="../#sign">Sign up for the next one</a>.', 'Not in') + end);
     var G = D.games.filter(function (g) { return g.a.id === id || g.b.id === id; }).sort(function (x, y) { return (y.br === 'P') - (x.br === 'P') || x.id - y.id; }), R = G.filter(function (g) { return g.br !== 'X'; }), w = 0, l = 0, pl = false;
     R.forEach(function (g) { var q = lg(g, id); if (q[0].s > q[1].s) w++; else { l++; if (g.br === 'P') pl = true; } });
@@ -112,7 +141,8 @@ select{font:inherit;width:100%;max-width:460px;padding:12px;border-radius:10px;b
         var other = m.src.filter(function (x) { return !(x[won ? 'w' : 'l'] && x[won ? 'w' : 'l'].n === last.id); })[0], op = out(s, other), wn = goes(s, m.n, 'w'), ln = goes(s, m.n, 'l');
         O.at = m.n % 200 + (m.side === 'P' ? -200 : 0); O.line = BK[bk] + '. Next: ' + m.lab + ', vs. ' + (op.n || op.t); O.night = m.night;
         h += next('Next game: ' + m.lab, 'vs. ' + esc(op.n || op.t), night(m.night)) + '<div class="if"><div><b>If it wins</b>' + (m.side === 'F' ? (l ? 'One more game for the title.' : 'Champion!') : wn ? wn.lab + '.' : '') + '</div><div><b>If it loses</b>' + (l ? 'It\'s out.' : m.side === 'F' ? 'One more game for the title.' : ln ? 'Drops to ' + ln.lab.toLowerCase() + '.' : '') + '</div></div>' + (wn ? '<p class="meet">Win, and it could meet ' + could(s, wn.src.filter(function (x) { return !(x.w && x.w.n === m.n); })[0]) + ' in the ' + wn.lab.toLowerCase() + '.</p>' : '');
-      } else if (!R.length) h += next('First game', !c.pi && s && s.bye && s.BY && D.in.filter(function (x) { return x.bk === bk; }).length < 8 ? 'Friday or Saturday' : night(1) || 'Night 1', 'The opponent comes out on the show.');
+      } else if (!R.length && f1) { O.at = f1.m.n % 200 + (f1.m.side === 'P' ? -200 : 0); O.night = f1.m.night; O.line = BK[bk] + '. Next: ' + f1.m.lab + ', vs. ' + (f1.op.n || f1.op.t); h += next((Object.keys(plan(bk).G).length ? 'First game: ' : 'Expected first game: ') + f1.m.lab, 'vs. ' + esc(f1.op.n || f1.op.t), bye + night(f1.m.night)); }
+      else if (!R.length) h += next('First game', !c.pi && s && s.bye && s.BY && D.in.filter(function (x) { return x.bk === bk; }).length < 8 ? 'Friday or Saturday' : night(1) || 'Night 1', 'The opponent comes out on the show.');
       else h += next('Next game', 'Watch the show', 'The next opponent comes out on the air.');
     }
     if (G.length) h += '<h3>Games so far</h3><ol class="path">' + G.map(function (g) { var q = lg(g, id), W = q[0].s > q[1].s; return '<li class="' + (W ? 'w' : 'l') + '"><i>' + (W ? 'W' : 'L') + '</i><span><b>' + esc(q[1].n) + '</b><small>' + esc(g.lab || '') + (g.inn !== 9 && bk < 5 ? ', ' + g.inn + ' innings' : '') + '</small></span><b>' + q[0].s + '-' + q[1].s + '</b></li>'; }).join('') + '</ol>';
@@ -133,16 +163,17 @@ select{font:inherit;width:100%;max-width:460px;padding:12px;border-radius:10px;b
   var SIDE = '', RND = '', LAST = '';
   function rows(s, m) {   // one game as two lines
     var g = s.G[m.n], row = function (n, id, sc, o) { return '<p class="' + (id && IDS.indexOf(id) >= 0 ? 'me ' : '') + (o == null ? '' : sc > o ? 'wi' : 'lo') + '"><span>' + esc(n) + '</span>' + (o == null ? '' : '<b>' + sc + '</b>') + '</p>'; };
-    return '<div class="m' + (g ? ' dn' : '') + '" data-g="' + m.n + '">' + (g ? row(g.a.n, g.a.id, g.a.s, g.b.s) + row(g.b.n, g.b.id, g.b.s, g.a.s) : m.src.map(function (x) { var c = out(s, x); return c.n ? row(c.n, c.id) : '<p class="q"><span>' + (x.w ? 'Winner, ' + x.w.lab.toLowerCase() : x.l ? 'Loser, ' + x.l.lab.toLowerCase() : 'Shown on the air') + '</span></p>'; }).join('')) + '</div>';
+    return '<div class="m' + (g ? ' dn' : '') + '" data-g="' + m.n + '">' + (g ? row(g.a.n, g.a.id, g.a.s, g.b.s) + row(g.b.n, g.b.id, g.b.s, g.a.s) : m.src.map(function (x) { var c = out(s, x); return c.n ? row(c.n, c.id) : '<p class="q"><span>' + (x.w && out(s, x.w.src[0]).n && out(s, x.w.src[1]).n ? esc(out(s, x.w.src[0]).n + ' or ' + out(s, x.w.src[1]).n) + '</span><span class="sh">Winner, ' + x.w.lab.toLowerCase() : x.w ? 'Winner, ' + x.w.lab.toLowerCase() : x.l ? 'Loser, ' + x.l.lab.toLowerCase() : 'Shown on the air') + '</span></p>'; }).join('')) + '</div>';
   }
   function mineIn(s, m) { var g = s.G[m.n]; return (g ? [g.a, g.b] : m.src.map(function (x) { return out(s, x); })).some(function (c) { return c.id && IDS.indexOf(c.id) >= 0; }); }
   function parts(s) {   // { W: [[round, games]], L: …, F: … }
-    var P = { W: [], L: [], F: [] }, at = {}; Object.keys(s.BY).map(Number).sort(function (a, b) { return a - b; }).forEach(function (n) { var m = s.BY[n], k = m.side === 'P' ? 'W' : m.side; if (!at[m.lab]) { at[m.lab] = [m.lab, []]; if (m.side === 'P') P.W.unshift(at[m.lab]); else P[k].push(at[m.lab]); } at[m.lab][1].push(m); });
+    var P = { W: [], L: [], F: [] }, at = {}; Object.keys(s.BY).map(Number).sort(function (a, b) { return a - b; }).forEach(function (n) { var m = s.BY[n], k = m.side === 'P' ? 'W' : m.side; if (!at[m.lab]) { at[m.lab] = [m.lab, []]; if (m.side !== 'P') P[k].push(at[m.lab]); } at[m.lab][1].push(m); });
+    if (at['Play-In']) P.W[0][1] = at['Play-In'][1].concat(P.W[0][1]);   // its own box on top of Round 1
     if (s.G[s.GF + 1]) P.F.push(['One more for the title', [{ n: s.GF + 1, night: 3, src: [] }]]); return P;
   }
   // one round at a time (Benton, Dec 29: "make brackets that big digestible and easy to view"): your games first, then what's still to play, then finished games on one line each
   function rounds(s) {
-    $('side').hidden = !s; if (!s) { $('rnds').innerHTML = $('rnd').innerHTML = ''; return; } var P = parts(s), open = function (m) { return !s.G[m.n]; }, find = function (k, f) { var x = P[k].filter(function (r) { return r[1].some(f); })[0]; return x && x[0]; };
+    $('side').hidden = !s || !D.in.length; if (!s) { $('rnds').innerHTML = $('rnd').innerHTML = ''; return; } var P = parts(s), open = function (m) { return !s.G[m.n]; }, find = function (k, f) { var x = P[k].filter(function (r) { return r[1].some(f); })[0]; return x && x[0]; };
     if (LAST !== BKT + ':' + IDS.join()) { LAST = BKT + ':' + IDS.join(); SIDE = RND = ''; }   // start where your clubs play next, or where the bracket is now
     var my = function (m) { return open(m) && mineIn(s, m); }; if (!SIDE) { SIDE = ['W', 'L', 'F'].filter(function (k) { return find(k, my); })[0] || ['W', 'L', 'F'].filter(function (k) { return find(k, open); })[0] || 'F'; RND = ''; }
     var R = P[SIDE]; if (!R.some(function (r) { return r[0] === RND; })) RND = find(SIDE, my) || find(SIDE, open) || R[R.length - 1][0]; var cur = R.filter(function (r) { return r[0] === RND; })[0];
@@ -150,17 +181,18 @@ select{font:inherit;width:100%;max-width:460px;padding:12px;border-radius:10px;b
     $('side').innerHTML = [['W', 'No losses'], ['L', 'One loss'], ['F', 'Final']].map(function (x) { return '<button type="button" data-k="' + x[0] + '" aria-pressed="' + (x[0] === SIDE) + '">' + x[1] + (n[x[0]] ? ' (' + n[x[0]] + ')' : '') + '</button>'; }).join('');
     var sl = $('rnds').scrollLeft; $('rnds').innerHTML = R.length < 2 ? '' : R.map(function (r) { var dn = !r[1].some(open), t = r[0].replace(/^(Winners|Losers) /, ''); return '<button type="button" data-r="' + esc(r[0]) + '" class="' + (dn ? 'dn' : '') + '" aria-pressed="' + (r[0] === RND) + '">' + t.charAt(0).toUpperCase() + t.slice(1) + (dn ? ' ✓' : '') + '</button>'; }).join(''); $('rnds').scrollLeft = sl;
     var b = $('rnds').querySelector('[aria-pressed=true]'); if (b) { var x = b.offsetLeft - $('rnds').offsetLeft; if (x < sl || x + b.offsetWidth > sl + $('rnds').clientWidth) $('rnds').scrollLeft = x - 40; }
-    var M = cur[1], me = M.filter(function (m) { return mineIn(s, m); }), rest = M.filter(function (m) { return me.indexOf(m) < 0; }), todo = rest.filter(open), fin = rest.filter(function (m) { return !open(m); }), blk = function (t, L) { return L.length ? (t ? '<h4>' + t + '</h4>' : '') + '<div class="gs">' + L.map(function (m) { return rows(s, m); }).join('') + '</div>' : ''; }, left = M.filter(open).length;
-    $('rnd').innerHTML = '<h3>' + esc(cur[0]) + '</h3><p class="muted" style="margin:0 0 10px">' + (left ? (left === M.length ? M.length + (M.length === 1 ? ' game. ' : ' games. ') : left + ' of ' + M.length + ' games left. ') + night(M[0].night) + '.' : 'All done.') + (SIDE === 'L' ? ' Lose here and you\'re out.' : SIDE === 'W' ? (cur[1][0].side === 'P' ? ' One game to get into the bracket.' : ' Lose here and you move to One loss.') : '') + '</p>' + blk(me.length ? 'Your clubs' : '', me) + blk(me.length ? 'Still to play' : '', todo) +
-      (fin.length ? '<h4>Finished</h4><ul class="fin">' + fin.map(function (m) { var g = s.G[m.n], w = g.a.s > g.b.s ? [g.a, g.b] : [g.b, g.a]; return '<li data-g="' + m.n + '"><b>' + esc(w[0].n) + '</b> beat ' + esc(w[1].n) + ', ' + w[0].s + '-' + w[1].s + '</li>'; }).join('') + '</ul>' : '');
+    var PI = cur[1].filter(function (m) { return m.side === 'P'; }), pin = PI.filter(open), M = cur[1].filter(function (m) { return m.side !== 'P'; }), me = M.filter(function (m) { return mineIn(s, m); }), rest = M.filter(function (m) { return me.indexOf(m) < 0; }), todo = rest.filter(open), fin = rest.filter(function (m) { return !open(m); }), ends = function (L) { return !L.length ? '' : '<ul class="fin">' + L.map(function (m) { var g = s.G[m.n], w = g.a.s > g.b.s ? [g.a, g.b] : [g.b, g.a], me = function (c) { return IDS.indexOf(c.id) >= 0 ? '<span class="key">' + esc(c.n) + '</span>' : esc(c.n); }; return '<li data-g="' + m.n + '"><b>' + me(w[0]) + '</b> beat ' + me(w[1]) + ', ' + w[0].s + '-' + w[1].s + '</li>'; }).join('') + '</ul>'; }, blk = function (t, L) { return L.length ? (t ? '<h4>' + t + '</h4>' : '') + '<div class="gs">' + L.map(function (m) { return rows(s, m); }).join('') + '</div>' : ''; }, left = M.filter(open).length;
+    $('rnd').innerHTML = '<h3>' + esc(cur[0]) + '</h3><p class="muted" style="margin:0 0 10px">' + (left ? (left === M.length ? M.length + (M.length === 1 ? ' game. ' : ' games. ') : left + ' of ' + M.length + ' games left. ') + night(M[0].night) + '.' : 'All done.') + (SIDE === 'L' ? ' Lose here and you\'re out.' : SIDE === 'W' ? ' Lose here and you move to One loss.' : '') + '</p>' +
+      (PI.length ? '<div class="pi"><h4>Play-In</h4><p>' + (pin.length ? PI.length + (PI.length === 1 ? ' game' : ' games') + ' before Round 1. The winner gets the open spot. The loser is out.' : 'All done.') + '</p>' + blk('', pin) + ends(PI.filter(function (m) { return !open(m); })) + '</div>' : '') + blk(me.length ? 'Your clubs' : '', me) + blk(me.length ? 'Still to play' : '', todo) +
+      (fin.length ? '<h4>Finished</h4>' + ends(fin) : '');
   }
   function turn(d) { var B = [].slice.call($('rnds').children), i = B.findIndex(function (b) { return b.getAttribute('aria-pressed') === 'true'; }) + d; if (B[i]) { RND = B[i].getAttribute('data-r'); board(); } }
   function board() {
-    var on = [4, 3, 2, 1, 6, 5].filter(function (b) { return D.in.some(function (c) { return c.bk === b; }); }), mine = {}; D.in.forEach(function (c) { if (IDS.indexOf(c.id) >= 0) mine[c.bk] = (mine[c.bk] || 0) + 1; });
+    var on = [4, 3, 2, 1, 6, 5].filter(function (b) { return field().some(function (c) { return c.bk === b; }); }), pre = !D.in.length, mine = {}; field().forEach(function (c) { if (IDS.indexOf(c.id) >= 0) mine[c.bk] = (mine[c.bk] || 0) + 1; });
     if (on.indexOf(BKT) < 0) BKT = on.filter(function (b) { return mine[b]; })[0] || on[0] || 0; var s = BKT && !D.off && plan(BKT), old = {};
     [].forEach.call(document.querySelectorAll('.bd'), function (x) { old[x.getAttribute('data-s')] = x.scrollLeft; });
     $('bks').innerHTML = on.map(function (b) { return '<button type="button" data-k="' + b + '" aria-pressed="' + (b === BKT) + '">' + BK[b] + (mine[b] ? ' (' + mine[b] + ' followed)' : '') + '</button>'; }).join('');
-    $('brk-n').innerHTML = D.off ? 'This Sim Cup was called off.' : !on.length ? 'The brackets go up here once sign-ups close' + (UP.close ? ', ' + when(UP.close) : '') + '. Every club you follow will be marked.' : !s ? 'This bracket isn\'t ready to show. The <a href="../results/">record book</a> has every game.' : (mine[BKT] ? '<span class="key">Your clubs</span> look like this, and their games come first. ' : 'Pick a club above to mark it. ') + 'Matchups and scores fill in as games air.';
+    $('brk-n').innerHTML = D.off ? 'This Sim Cup was called off.' : !on.length ? 'The brackets go up here once sign-ups close' + (UP.close ? ', ' + when(UP.close) : '') + '. Every club you follow will be marked.' : !s ? (pre ? 'Not enough clubs in this bracket yet.' : 'This bracket isn\'t ready to show. The <a href="../results/">record book</a> has every game.') : (mine[BKT] ? '<span class="key">Your clubs</span> look like this, and their games come first. ' : 'Pick a club above to mark it. ') + (pre ? '<br><span class="prv">Preview</span> This is the bracket if sign-ups closed right now. It changes as clubs sign up, drop out or gain stars, until ' + (UP.close ? when(UP.close) : 'the deadline') + '.' : s.Q && !Object.keys(s.G).length ? '<br><span class="prv">Expected</span> Sign-ups are closed and this is how the clubs line up. A club with no Good Match game on file can still be left out, which would move others.' : 'Matchups and scores fill in as games air.');
     rounds(s); $('all').hidden = !s; if (!s) { $('bk').innerHTML = ''; return; }
     var gm = function (m) { return rows(s, m); };
     var part = function (t, k, ok) { var C = {}, O = []; Object.keys(s.BY).map(Number).sort(function (a, b) { return a - b; }).forEach(function (n) { var m = s.BY[n]; if (!ok(m)) return; if (!C[m.lab]) { C[m.lab] = []; if (m.side === 'P') O.unshift(m.lab); else O.push(m.lab); } C[m.lab].push(m); });
