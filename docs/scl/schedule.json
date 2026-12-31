@@ -1,7 +1,7 @@
-{"updated":1798741723388,"season":69,"opens":1799028000000,"open":true,"locked":true,"schools":[
+{"updated":1798745444139,"season":69,"opens":1799028000000,"open":true,"locked":true,"schools":[
 {"n":"Alabama","sid":"alabama","conf":"Southeastern (SEC)","st":"claimed","id":"3249","col":"#9E1B32"},
 {"n":"Arizona","sid":"arizona","conf":"Big 12","st":"claimed","id":"14957","col":"#CC0033"},
-{"n":"Arizona State","sid":"arizona-state","conf":"Big 12","st":"available","id":"","col":"#8B6B12"},
+{"n":"Arizona State","sid":"arizona-state","conf":"Big 12","st":"reserved","id":"","col":"#8B6B12"},
 {"n":"Arkansas","sid":"arkansas","conf":"Southeastern (SEC)","st":"available","id":"","col":"#A32136"},
 {"n":"Auburn","sid":"auburn","conf":"Southeastern (SEC)","st":"claimed","id":"100378","col":"#002B5C"},
 {"n":"BYU","sid":"byu","conf":"Big 12","st":"claimed","id":"1478","col":"#0047BA"},
@@ -64,7 +64,7 @@
 {"n":"Virginia","sid":"virginia","conf":"Atlantic Coast (ACC)","st":"claimed","id":"77879","col":"#232D4B"},
 {"n":"Virginia Tech","sid":"virginia-tech","conf":"Atlantic Coast (ACC)","st":"claimed","id":"1395","col":"#6A2C3E"},
 {"n":"Wake Forest","sid":"wake-forest","conf":"Atlantic Coast (ACC)","st":"claimed","id":"68551","col":"#796C4F"},
-{"n":"Washington","sid":"washington","conf":"Big Ten","st":"available","id":"","col":"#33006F"},
+{"n":"Washington","sid":"washington","conf":"Big Ten","st":"reserved","id":"","col":"#33006F"},
 {"n":"West Virginia","sid":"west-virginia","conf":"Big 12","st":"claimed","id":"8897","col":"#916900"},
 {"n":"Wisconsin","sid":"wisconsin","conf":"Big Ten","st":"claimed","id":"10392","col":"#A00000"}],"games":[
 {"id":"01f9825a-0972-4152-a84b-8930ccdd8a94/0","ev":"01f9825a-0972-4152-a84b-8930ccdd8a94","kind":"challenge","name":"Big 12-Big Ten Challenge","n":1,"o":1799028000000,"c":1799373600000,"a":{"s":"Cincinnati","sid":"cincinnati","id":"947"},"h":{"s":"Northwestern","sid":"northwestern","id":"1443"},"st":"upcoming"},
@@ -654,6 +654,10 @@
 {"id":"4e28b412-196d-46ee-89ce-f41d8c317352/137","ev":"4e28b412-196d-46ee-89ce-f41d8c317352","kind":"conference","name":"Atlantic Coast (ACC) regular season","n":1,"o":1801447200000,"c":1801620000000,"a":{"s":"Duke","sid":"duke","id":"3247"},"h":{"s":"Virginia","sid":"virginia","id":"77879"},"st":"upcoming"},
 {"id":"4e28b412-196d-46ee-89ce-f41d8c317352/138","ev":"4e28b412-196d-46ee-89ce-f41d8c317352","kind":"conference","name":"Atlantic Coast (ACC) regular season","n":1,"o":1801447200000,"c":1801620000000,"a":{"s":"Clemson","sid":"clemson","id":"85523"},"h":{"s":"Virginia Tech","sid":"virginia-tech","id":"1395"},"st":"upcoming"},
 {"id":"4e28b412-196d-46ee-89ce-f41d8c317352/139","ev":"4e28b412-196d-46ee-89ce-f41d8c317352","kind":"conference","name":"Atlantic Coast (ACC) regular season","n":1,"o":1801447200000,"c":1801620000000,"a":{"s":"California","sid":"california","id":"189501"},"h":{"s":"Wake Forest","sid":"wake-forest","id":"68551"},"st":"upcoming"},
+{"id":"d50fd3dd-e9a5-4038-9118-f673552d45a3/0","ev":"d50fd3dd-e9a5-4038-9118-f673552d45a3","kind":"marketplace","name":"Matched non-conference series","n":1,"o":1801447200000,"c":1801879200000,"a":{"s":"USC","sid":"usc","id":"189514"},"h":{"s":"Clemson","sid":"clemson","id":"85523"},"st":"upcoming"},
+{"id":"d50fd3dd-e9a5-4038-9118-f673552d45a3/1","ev":"d50fd3dd-e9a5-4038-9118-f673552d45a3","kind":"marketplace","name":"Matched non-conference series","n":1,"o":1801447200000,"c":1801879200000,"a":{"s":"Clemson","sid":"clemson","id":"85523"},"h":{"s":"USC","sid":"usc","id":"189514"},"st":"upcoming"},
+{"id":"d50fd3dd-e9a5-4038-9118-f673552d45a3/2","ev":"d50fd3dd-e9a5-4038-9118-f673552d45a3","kind":"marketplace","name":"Matched non-conference series","n":2,"o":1801447200000,"c":1801879200000,"a":{"s":"USC","sid":"usc","id":"189514"},"h":{"s":"Clemson","sid":"clemson","id":"85523"},"st":"upcoming"},
+{"id":"d50fd3dd-e9a5-4038-9118-f673552d45a3/3","ev":"d50fd3dd-e9a5-4038-9118-f673552d45a3","kind":"marketplace","name":"Matched non-conference series","n":2,"o":1801447200000,"c":1801879200000,"a":{"s":"Clemson","sid":"clemson","id":"85523"},"h":{"s":"USC","sid":"usc","id":"189514"},"st":"upcoming"},
 {"id":"4e28b412-196d-46ee-89ce-f41d8c317352/140","ev":"4e28b412-196d-46ee-89ce-f41d8c317352","kind":"conference","name":"Atlantic Coast (ACC) regular season","n":1,"o":1801533600000,"c":1801706400000,"a":{"s":"Miami (FL)","sid":"miami-fl","id":"11588"},"h":{"s":"Boston College","sid":"boston-college","id":"114176"},"st":"upcoming"},
 {"id":"4e28b412-196d-46ee-89ce-f41d8c317352/141","ev":"4e28b412-196d-46ee-89ce-f41d8c317352","kind":"conference","name":"Atlantic Coast (ACC) regular season","n":1,"o":1801533600000,"c":1801706400000,"a":{"s":"North Carolina","sid":"north-carolina","id":"685"},"h":{"s":"Georgia Tech","sid":"georgia-tech","id":"716490"},"st":"upcoming"},
 {"id":"4e28b412-196d-46ee-89ce-f41d8c317352/142","ev":"4e28b412-196d-46ee-89ce-f41d8c317352","kind":"conference","name":"Atlantic Coast (ACC) regular season","n":1,"o":1801533600000,"c":1801706400000,"a":{"s":"Notre Dame","sid":"notre-dame","id":"117296"},"h":{"s":"Florida State","sid":"florida-state","id":"1449"},"st":"upcoming"},
