@@ -1,4 +1,4 @@
-{"updated":1798672917269,"apiVersion":1,"provider":"scl","sport":"baseball","currentSeason":69,"season":69,"conferences":[
+{"updated":1798683717379,"apiVersion":1,"provider":"scl","sport":"baseball","currentSeason":69,"season":69,"conferences":[
 {"name":"Atlantic Coast (ACC)","teams":[
 {"entryId":"69:boston-college","schoolId":"boston-college","schoolName":"Boston College","clubId":"114176","position":1,"reviewRequired":true,"conferenceRecord":{"w":0,"l":0,"t":0},"overallRecord":{"w":0,"l":0,"t":0},"playedRecord":{"w":0,"l":0,"t":0},"runsFor":0,"runsAgainst":0,"playedStreak":null},
 {"entryId":"69:california","schoolId":"california","schoolName":"California","clubId":"189501","position":1,"reviewRequired":true,"conferenceRecord":{"w":0,"l":0,"t":0},"overallRecord":{"w":0,"l":0,"t":0},"playedRecord":{"w":0,"l":0,"t":0},"runsFor":0,"runsAgainst":0,"playedStreak":null},
