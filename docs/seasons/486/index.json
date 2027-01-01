@@ -4,7 +4,7 @@
  "season_id": 488,
  "opened_at": "2026-12-19T02:23:52.770Z",
  "closes_at": "2027-01-04T02:00:00.000Z",
- "saved_at": "2027-01-01T23:35:45.452Z",
+ "saved_at": "2027-01-01T23:55:31.304Z",
  "closed": false,
  "leagues": [
   0,
@@ -15,6 +15,7 @@
   5,
   6,
   7,
+  8,
   9
  ],
  "stars": [
@@ -37,7 +38,5 @@
   "stars.json",
   "leaders.json"
  ],
- "errors": [
-  "standings 8: SmallBall kept failing on /season/standings?league=8"
- ]
+ "errors": []
 }
