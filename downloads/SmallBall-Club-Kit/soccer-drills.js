@@ -345,6 +345,7 @@
     }
   }
   // the stations on the grass: a copy of the page's own field picture with them drawn on it, so your men run over the lines. There all the time, also when nobody is out
+  const SAYS = { runPower: "Running", kickPower: "Kicking", aim: "Aiming", dribble: "Dribbling", drive: "Driving", intercept: "Intercepting", reaction: "Reaction", jumpSkill: "Jumping", catchSkill: "Catching" }, trains = (z) => z.duel ? ["dribble", "drive", "intercept"] : z.reps;
   let art = null;
   function grass(g) {
     const on = !!g && isST() && wanted() && has(); if (art && (!on || g !== art.g)) { if (art.g.painting === art.paint) art.g.painting = art.was; art = null; }
@@ -353,15 +354,18 @@
     const pt = (x, y) => { const c = g.client(x, y); return [(((c[0] - r.left) * i - g.ox) / g.k - A.x) * w / A.w, (((c[1] - r.top) * i - g.oy) / g.k - A.y) * h / A.h]; };
     const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"), s = w / A.w; x.drawImage(src, 0, 0, w, h);
     x.lineJoin = "round";
+    // what each station trains, always under its name (Benton, Jan 2: "We need to list what each one trains plainly somewhere so folks always know"). Never under 11px on the screen when it is painted, phones too
+    const px = Math.max(11.5, 11 * i / g.k) * s, skills = (l, [qx, qy], tall) => { const t = l.map((k) => SAYS[k]), rows = tall ? t : t.length > 2 ? [t.slice(0, 2).join(" · "), t.slice(2).join(" · ")] : [t.join(" · ")]; x.font = `700 ${px}px Barlow,system-ui,sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.lineWidth = px * .3; x.strokeStyle = "rgba(0,0,0,.7)"; x.fillStyle = "#ffe9a8"; rows.forEach((w, n) => { x.strokeText(w, qx, qy + n * px * 1.2); x.fillText(w, qx, qy + n * px * 1.2); }); };
     for (const [n, z] of def().at.entries()) {
       const line = z.box ? [[-49.5, -20], [-33.5, -20], [-33.5, 20], [-49.5, 20]] : z.sq ? [[z.x - z.r, z.y - z.r], [z.x + z.r, z.y - z.r], [z.x + z.r, z.y + z.r], [z.x - z.r, z.y + z.r]] : Array.from({ length: 48 }, (_, n) => [z.x + Math.cos(n * Math.PI / 24) * z.r, z.y + Math.sin(n * Math.PI / 24) * z.r]);
       x.beginPath(); line.forEach((p, n) => { const q = pt(...p); n ? x.lineTo(...q) : x.moveTo(...q); }); x.closePath();
       x.fillStyle = "rgba(255,255,255,.07)"; x.fill(); x.strokeStyle = COL[n]; x.lineWidth = 2.5 * s; x.setLineDash([9 * s, 6 * s]); x.stroke(); x.setLineDash([]);
-      const q = z.box ? pt(-41, 18) : pt(z.x, z.y + z.r - 2);
-      x.font = `700 ${14 * s}px Barlow,system-ui,sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.lineWidth = 4 * s; x.strokeStyle = "rgba(0,0,0,.65)"; x.strokeText(z.name, ...q); x.fillStyle = "#fff"; x.fillText(z.name, ...q);
+      const q = z.box ? pt(-41, -12.5) : pt(z.x, z.y + z.r - 2);   // the Shooting line says it at the empty end: the two men on deck stand at the other one
+      x.font = `700 ${Math.max(14 * s, px * 1.1)}px Barlow,system-ui,sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.lineWidth = 4 * s; x.strokeStyle = "rgba(0,0,0,.65)"; x.strokeText(z.name, ...q); x.fillStyle = "#fff"; x.fillText(z.name, ...q);
+      skills(trains(z), [q[0], q[1] + 9 * s + px * .6]);
     }
     { const q = [[-51.5, -9.6], [GOALX, -9.6], [GOALX, 9.6], [-51.5, 9.6]].map((p) => pt(...p)); x.beginPath(); q.forEach((p, n) => n ? x.lineTo(...p) : x.moveTo(...p)); x.closePath(); x.fillStyle = "rgba(255,164,92,.2)"; x.fill(); x.strokeStyle = GOAL; x.lineWidth = 3 * s; x.stroke();
-      const m = pt((GOALX - 51.5) / 2, 7.4); x.font = `700 ${12 * s}px Barlow,system-ui,sans-serif`; x.lineWidth = 4 * s; x.strokeStyle = "rgba(0,0,0,.65)"; x.strokeText("Keeper", ...m); x.fillStyle = "#fff"; x.fillText("Keeper", ...m); }
+      const m = pt((GOALX - 51.5) / 2, 7.4); x.font = `700 ${Math.max(12 * s, px)}px Barlow,system-ui,sans-serif`; x.lineWidth = 4 * s; x.strokeStyle = "rgba(0,0,0,.65)"; x.strokeText("Keeper", ...m); x.fillStyle = "#fff"; x.fillText("Keeper", ...m); skills(KEEP, pt((GOALX - 51.5) / 2, -3.6), 1); }
     art = { g, was: src, paint: c }; g.painting = c;
   }
 
@@ -407,7 +411,7 @@
   const under = (x, y) => { if (!has()) return ""; if (x < GOALX && Math.abs(y) < 9.6) return "goal"; const n = def().at.findIndex((z) => z.box ? x < -33.5 && Math.abs(y) < 20.2 : z.sq ? Math.max(Math.abs(x - z.x), Math.abs(y - z.y)) < z.r : Math.hypot(x - z.x, y - z.y) < z.r); return n < 0 ? "" : "g" + n; };
   // the stations you can fill, for the trainer's layout (soccer-st.js)
   const slots = () => { const t = T(), c = t?.club.men || [], on = (v) => c.map((m, i) => i).filter((i) => spot(i) === v), goal = { v: "goal", name: "Goal", icon: "🧤", reps: KEEP, max: 1, col: GOAL, men: on("goal") };
-    if (has()) { const l = def().at.map((z, n) => ({ v: "g" + n, name: z.name, icon: z.box ? "🎯" : z.duel ? "⚔️" : z.sq ? "🔶" : "⚽", reps: z.duel ? ["dribble", "drive", "intercept"] : z.reps, max: z.max, col: COL[n], men: picks.g[n] })); l.splice(1, 0, { ...goal, name: "Keeper" }); return l; } return [goal, { v: "play", name: "On the field", icon: "⚽", reps: SK.filter((k) => !KEEP.includes(k) && !(boots && NORUN.includes(k))), max: 15, col: COL[0], men: on("play") }]; };
+    if (has()) { const l = def().at.map((z, n) => ({ v: "g" + n, name: z.name, icon: z.box ? "🎯" : z.duel ? "⚔️" : z.sq ? "🔶" : "⚽", reps: trains(z), max: z.max, col: COL[n], men: picks.g[n] })); l.splice(1, 0, { ...goal, name: "Keeper" }); return l; } return [goal, { v: "play", name: "On the field", icon: "⚽", reps: SK.filter((k) => !KEEP.includes(k) && !(boots && NORUN.includes(k))), max: 15, col: COL[0], men: on("play") }]; };
   window.__sbxSocDrills = { choose, rotate, place, fill, under, clear, again, spot, slots, get on() { return D; }, get id() { return drill; }, turns, get note() { return note; }, get picking() { return has(); }, get last() { return has() && empty() && !!recall(); },
     get boots() { return boots; }, set boots(v) { setBoots(v); }, get dtBoots() { return dtBoots; }, set dtBoots(v) { setDtBoots(v); },
     guide: () => { const d = def(); return { name: d.name, tip: tip(), use: has() || !boots ? d.use : [...d.use.slice(0, 2), "👟 Boots Off is on: Running and Reaction earn nothing and cost no TP, except in the Dribble box. Press it again to train them."] }; } };
