@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 😤 **The benches really clear now** (website, Try a game of Sim Cup Ball): when a hit batter starts a brawl you see it. The helmet gets slammed, the two men grab each other, there are shoves and wild misses, and teammates hold the angry ones back.
 - ⚾🌱 **Slow Pitch: the line between the leagues is 7.9★** (website and Discord, live now; Tournament Central 4.74): 7.9★ and under plays in the Minor League, 8★ and up in the Major League. Once a club has been above 7.9★ it stays a Major League club for good, so nobody bounces back and forth.
 - 🎲 **Try a game of Sim Cup Ball** (website, live now): bring your club to [smallball.club/simcup/play](https://smallball.club/simcup/play/), pick an opponent that steals, hits batters, bunts, empties its bench or swings for the fence, and watch the whole game. Change your calls any time, even mid-game, and share a link to the exact game. The odds are our own, not SmallBall's engine.
 - 🏟 **Try a game now looks like SmallBall** (website, live now): the replay is played in SmallBall's own stadiums, with the crowd and water moving. Your club plays in its own home park, or pick any of the twelve. The park shows baseball only, with the score above it. Crowd sounds are there if you turn them on.
