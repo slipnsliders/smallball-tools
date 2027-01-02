@@ -4,6 +4,7 @@
 // Record R = { v, n, c: { <soccer club number>: claim }, no: { <blocked club>: 1 } }. A claim:
 //   t = town id ('0' to '31' from docs/republic/towns.json, or 'x<n>' = invented), town = the owner's own name for it ('' = its first name)
 //   how = 'town' (fix holds the style, {t} = the town's name), 'own' (cname typed) or 'keep' (the club's SmallBall name); masc, owner
+//   story = the club's history in the owner's own words; '' = it takes on the town's old club (if there was one)
 //   e = fingerprint of the email, f = fingerprint of the SmallBall owner who started the club (docs/soccer/founders.json), sb = SmallBall name
 //   made = an invented town: { n, r, x, y, a, b, badge, ad, riv, tag }, where tag is its derby with the town riv
 // Test: node tools/republic-test.mjs
@@ -22,7 +23,7 @@ const onLand = (T, x, y) => { const c = x >> 4, r = y >> 4; return c >= 0 && r >
 // what everybody may see: no fingerprints
 export function pub(R, T) {
   const L = Object.entries(R.c).sort((a, b) => a[1].at - b[1].at), out = [];
-  for (const [no, c] of L) out.push({ no, t: c.t, town: townOf(c, T), club: clubOf(c, T), sb: c.sb, owner: c.owner, masc: c.masc || '', at: c.at, second: L.some(([n, o]) => n !== no && o.at < c.at && kin(o, c)) || undefined, made: c.made || undefined, how: c.how, fix: c.fix || undefined });
+  for (const [no, c] of L) out.push({ no, t: c.t, town: townOf(c, T), club: clubOf(c, T), sb: c.sb, owner: c.owner, masc: c.masc || '', story: c.story || undefined, at: c.at, second: L.some(([n, o]) => n !== no && o.at < c.at && kin(o, c)) || undefined, made: c.made || undefined, how: c.how, fix: c.fix || undefined });
   return out;
 }
 export const mine = (R, e) => Object.keys(R.c).filter((no) => R.c[no].e === e);
@@ -40,7 +41,7 @@ export function change(R, o, T, now) {
     if (c.made) { if (nm.length < 3) return bad('An invented town needs a name. To take the town off the map, remove the claim.'); Object.assign(c.made, { n: nm, badge: clean(o.badge, 30) || 'Still to come', ad: clean(o.ad, 140), tag: '#' + (clean(o.tag, 24).replace(/[^\p{L}\p{N}]/gu, '').slice(0, 20) || 'Derby') }); }
     else c.town = nm === first(c, T) ? '' : nm;
     if (cn !== clubOf(Object.assign({}, c, { town: was.town }), T)) { if (cn) { c.how = 'own'; c.cname = cn; } else { c.how = 'keep'; c.cname = ''; } }
-    c.masc = clean(o.masc, 28); c.owner = clean(o.owner, 30) || 'Owner'; c.up = now; return { R, save: true };
+    c.masc = clean(o.masc, 28); if (o.story != null) c.story = clean(o.story, 200); c.owner = clean(o.owner, 30) || 'Owner'; c.up = now; return { R, save: true };
   }
   if (o.do !== 'claim') return bad('Unknown step.');
   if (R.no[no]) return bad('That club can\'t claim a town. Ask Slip on Discord.');
@@ -67,10 +68,10 @@ export function change(R, o, T, now) {
     c.town = n && n !== t.n ? n : ''; if (c.town && names.has(same(n)) && names.get(same(n)) !== t.id) return bad('There\'s already a ' + n + '. Try another name.');
   }
   c.how = ['own', 'keep'].includes(o.how) ? o.how : 'town'; if (c.how === 'own') c.cname = clean(o.cname, 32); if (c.how === 'town') c.fix = clean(o.fix, 40) || '{t} FC';
-  c.masc = clean(o.masc, 28); const club = clubOf(c, T);
+  c.masc = clean(o.masc, 28); c.story = clean(o.story, 200); const club = clubOf(c, T);
   if (same(club).length < 3) return bad('Type a name for your club, or pick another style.');
   if (others.some((q) => same(clubOf(q, T)) === same(club))) return bad('There\'s already a club called ' + club + '. Try another name.');
-  if ([townOf(c, T), club, c.masc, c.owner, c.made ? c.made.ad + ' ' + c.made.badge : ''].some(link)) return bad('Leave web addresses out, please.');
+  if ([townOf(c, T), club, c.masc, c.story, c.owner, c.made ? c.made.ad + ' ' + c.made.badge : ''].some(link)) return bad('Leave web addresses out, please.');
   const fam = others.filter((q) => kin(q, c));
   if (fam.length >= MAX) return bad('Each owner can bring ' + MAX + ' clubs, and you have ' + fam.length + ' here already. Give one up first.');
   const clash = fam.find((q) => regionOf(q, T) === regionOf(c, T)); if (clash) return bad('You already have a club in ' + T.regions[regionOf(c, T)] + '. Your second club needs a different region.');
