@@ -14,13 +14,13 @@
   // places are the page's own field spots: goal line x -50 to midfield x 10, y -30 to 34
   const ring = (name, x, y, r, reps, job) => ({ name, x, y, r, reps, job }), box = (reps) => ({ name: "Shooting line", box: 1, x: -39, y: 0, reps });
   const DRILLS = {
-    open: { name: "Open play", tip: "SmallBall's own free practice. Every skill trains.", at: [] },
-    boots: { name: "👟 Boots Off", tip: "Open play with Running and Reaction off, so your TP goes into the ball skills.", off: ["runPower", "reaction"], at: [] },
-    shoot: { name: "Shooting line", tip: "Trains Kicking and Aiming, plus Jumping and Catching for your keeper. Up to eight men shoot and the rest pass it around.", at: [box(["kickPower", "aim"]), ring("Passing ring", -8, 4, 12, ["kickPower", "aim"])], first: 8 },
-    ring: { name: "Around the Box", tip: "Trains Kicking and Aiming on the outside of each ring, and Intercepting for the man in the middle.", at: [ring("Ring 1", -28, 3, 11, ["kickPower", "aim"]), ring("Ring 2", -3, 3, 11, ["kickPower", "aim"])], mid: 1 },
-    keeper: { name: "Keeper day", tip: "Trains only your keeper's Jumping and Catching. Everyone else shoots at him and spends no TP.", at: [box([])], first: 15 },
-    duel: { name: "1-on-1", tip: "Trains Dribbling and Driving for the man on the ball, and Intercepting for the man after it. They take turns on their own.", at: [["Zone 1", -30, 14], ["Zone 2", -5, 14], ["Zone 3", -18, -14]].map(([n, x, y]) => ({ ...ring(n, x, y, 10, []), duel: 1 })) },
-    three: { name: "3 stations", tip: "Shooting line: Kicking, Aiming. Passing ring: those plus Intercepting. Dribble box: Dribbling, Driving, Intercepting.", at: [box(["kickPower", "aim"]), ring("Passing ring", -8, 19, 10, ["kickPower", "aim", "intercept"]), ring("Dribble box", -8, -15, 11, ["dribble", "drive", "intercept"], "drive")], first: 5 }
+    open: { name: "Open play", use: ["Press Send all and they spread out over the whole field on their own.", "Want a man somewhere else? Carry him there, or pick him and choose a spot on his card.", "Good for a bit of everything. Most of the TP goes into Running and Reaction."], tip: "SmallBall's own free practice. Every skill trains.", at: [] },
+    boots: { name: "👟 Boots Off", use: ["Works like Open play, but Running and Reaction earn nothing and cost no TP.", "Use it when you want TP to go into Kicking, Aiming, Dribbling, Driving and Intercepting.", "It stays on until you pick something else."], tip: "Open play with Running and Reaction off, so your TP goes into the ball skills.", off: ["runPower", "reaction"], at: [] },
+    shoot: { name: "Shooting line", use: ["Up to eight men shoot from the box. The rest pass in the ring and wait their turn.", "Put the men who need Kicking and Aiming most in the box: carry them there, or use Send him to.", "Press Rotate and the men who were passing step into the box.", "Keep a man in goal. Every shot trains him too."], tip: "Trains Kicking and Aiming, plus Jumping and Catching for your keeper. Up to eight men shoot and the rest pass it around.", at: [box(["kickPower", "aim"]), ring("Passing ring", -8, 4, 12, ["kickPower", "aim"])], first: 8 },
+    ring: { name: "Around the Box", use: ["Each ring passes the ball around one man in the middle, who tries to cut it out.", "Press Rotate and the next man goes in the middle.", "Pick your best passer for the outside and a defender for the middle."], tip: "Trains Kicking and Aiming on the outside of each ring, and Intercepting for the man in the middle.", at: [ring("Ring 1", -28, 3, 11, ["kickPower", "aim"]), ring("Ring 2", -3, 3, 11, ["kickPower", "aim"])], mid: 1 },
+    keeper: { name: "Keeper day", use: ["Put the man you want to train in goal first: pick him, then choose Goal.", "Everyone else shoots at him and spends no TP, so it's safe for tired men.", "Change keepers any time by sending another man to Goal."], tip: "Trains only your keeper's Jumping and Catching. Everyone else shoots at him and spends no TP.", at: [box([])], first: 15 },
+    duel: { name: "1-on-1", use: ["Three zones. In each one, a man keeps the ball and another tries to take it.", "They swap turns on their own every 12 seconds, so there's nothing to press.", "Three or more in a zone is fine: the others wait at the edge.", "Carry a man to another zone to change who he faces."], tip: "Trains Dribbling and Driving for the man on the ball, and Intercepting for the man after it. They take turns on their own.", at: [["Zone 1", -30, 14], ["Zone 2", -5, 14], ["Zone 3", -18, -14]].map(([n, x, y]) => ({ ...ring(n, x, y, 10, []), duel: 1 })) },
+    three: { name: "3 stations", use: ["Your men split into three groups, one at each station.", "Press Rotate and every group moves on to the next station.", "Turn on Auto and they rotate every 2 minutes by themselves.", "Carry a man to another station to move only him."], tip: "Shooting line: Kicking, Aiming. Passing ring: those plus Intercepting. Dribble box: Dribbling, Driving, Intercepting.", at: [box(["kickPower", "aim"]), ring("Passing ring", -8, 19, 10, ["kickPower", "aim", "intercept"]), ring("Dribble box", -8, -15, 11, ["dribble", "drive", "intercept"], "drive")], first: 5 }
   };
   let drill = "open", auto = false, turned = 0, D = null, note = "";
   try { if (localStorage.getItem(KEY) === "boots") drill = "boots"; } catch (_) {}
@@ -58,12 +58,22 @@
     try { if (d.ground.painting === d.paint) d.ground.painting = d.was; } catch (_) {}
     try { d.f.positions({}, () => true); } catch (_) {}
   }
-  function start(id, groups) {
-    const had = !!D; stop(); drill = id; note = ""; turned = Date.now();
-    const t = T(), def = DRILLS[id]; if (!t || !def.at.length || !isST()) { if (def.at.length) drill = "open"; else if (t && had) $("fill")?.click(); save(); return draw(); }
+  // everyone back to his place. SmallBall's Positions leaves a resting keeper resting, so the last man who kept goal goes back there too
+  let calls = 0, keeper = 0;
+  function out() {
+    const t = T(); if (!t) return; $("fill")?.click();
+    setTimeout(() => { const f = T()?.field; if (f !== t.field || t.club.men.some((m, i) => f.station(i) === "goal")) return; if (t.club.men[keeper]?.tp >= 5) f.go(keeper, "goal"); }, 150);
+  }
+  function start(id, groups, tries = 0) {
+    const had = !!D, me = ++calls; stop(); drill = id; note = ""; turned = Date.now();
+    const t = T(), def = DRILLS[id];
+    // everyone is resting when the trainer opens, so picking a drill also sends them out to it
+    if (t?.field && isST() && tries < 8 && t.club.men.filter((m, i) => t.field.station(i) === "play").length < (def.at.length ? 4 : 1) && t.club.men.filter((m) => m.tp >= 5).length > 4) {
+      if (!tries) out(); note = "Everyone is on the way."; save(); setTimeout(() => { if (me === calls) start(id, groups, tries + 1); }, 400); return draw(); }
+    if (!t || !def.at.length || !isST()) { if (def.at.length) drill = "open"; else if (t && had && !tries) $("fill")?.click(); save(); return draw(); }
     const f = t.field, act = f.openAct; if (!act) { drill = "open"; note = "The field is still getting ready. Try again in a moment."; return draw(); }
     const men = []; for (let i = 0; i < 15; i++) if (f.station(i) === "play" && t.club.men[i].tp >= 5) men.push(i);
-    if (men.length < 4) { drill = "open"; note = "You need at least four men on the field with TP."; return draw(); }
+    if (men.length < 4) { drill = "open"; note = "You need at least four men with TP for a drill."; return draw(); }
     const grp = new Map(), at = def.at, homes = {};   // man -> group number
     const rings = at.map((z, n) => n).filter((n) => !at[n].box);
     if (groups) { groups.forEach((l, g) => l.forEach((i) => { if (men.includes(i)) grp.set(i, g); })); for (const i of men) if (!grp.has(i)) grp.set(i, at.length - 1); }
@@ -221,12 +231,13 @@
     const put = (b, v) => { v = String(v); if (b.getAttribute("aria-pressed") !== v) b.setAttribute("aria-pressed", v); };
     for (const b of el.querySelectorAll("[data-id]")) put(b, b.dataset.id === drill);
     put(el.querySelector('[data-go="auto"]'), auto); const rr = el.querySelector(".r"); if (rr.hidden === turns()) rr.hidden = !turns();
-    const txt = note || DRILLS[drill].tip + (D && D.at.length > 1 ? " Carry a man to another group to move him." : "");
+    el.classList.toggle("says", !!note); const txt = note || DRILLS[drill].tip + (D && D.at.length > 1 ? " Carry a man to another group to move him." : "");
     if (el.lastElementChild.textContent !== txt) el.lastElementChild.textContent = txt;
   }
-  const tick = () => { const t = T(); isStNow = isST(); if (t) hook(t.field); follow(); if (auto && turns() && Date.now() - turned > 120000) rotate(); draw(); };
+  const tick = () => { const t = T(); isStNow = isST(); if (t) { hook(t.field); const k = t.field?.team && t.club?.men ? t.club.men.findIndex((m, i) => t.field.station(i) === "goal") : -1; if (k >= 0) keeper = k; } follow(); if (auto && turns() && Date.now() - turned > 120000) { if (t.club.men.filter((m, i) => t.field.station(i) === "play").length >= 4) rotate(); else turned = Date.now(); } /* resting men are never called back by Auto */ draw(); };
   // the send buttons: this man goes to that group
   const join = (i, n) => { if (!D?.at[n]) return; const g = D.at.map((z, k) => [...D.grp].filter((e) => e[1] === k && e[0] !== i).map((e) => e[0])); g[n].push(i); start(D.id, g); };
-  window.__sbxSocDrills = { start, rotate, join, get on() { return D; } };
+  window.__sbxSocDrills = { start, rotate, join, get on() { return D; }, get id() { return drill; }, get note() { return note; }, get auto() { return auto; },
+    guide: () => { const d = DRILLS[drill]; return { name: d.name, tip: d.tip, use: d.use, off: d.off || [], at: d.at.map((z, g) => ({ name: z.name, reps: z.duel ? ["dribble", "drive", "intercept"] : z.reps, men: D ? [...D.grp].filter((e) => e[1] === g && D.f.station(e[0]) === "play").map((e) => e[0]) : [] })) }; } };
   tick(); setInterval(() => { if (!document.hidden) tick(); }, 500);
 })();
