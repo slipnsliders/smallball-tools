@@ -60,6 +60,7 @@ footer{color:#a99de0;font-size:14px;padding:20px 0 40px;max-width:80ch}
 <main class="wrap" id="main"><p>Opening your passport…</p></main>
 <dialog class="pp-big" id="big" aria-label="Card"></dialog>
 <script type="module">
+import { sent } from "../pend.mjs?v=1";
 import { esc, smoothIn } from "../card-view.mjs?v=23";
 import { earnHtml, earnBack } from "../earned-view.mjs?v=6";
 import { SCL_SAMPLE } from "../scl-view.mjs?v=1";
@@ -69,6 +70,7 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const API = "https://smallball-bot.bamafan425.workers.dev", KEY = "sbx-alerts-me", OFF = "Couldn't reach SmallBall.club. Try again in a minute.";
 let ME = null; try { ME = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (_) {} if (ME && (!ME.e || !ME.k)) ME = null;
 let O = null, NEW = new Set(), mail = "", said = "", bad = false, ask = false, filter = "all", NAMES = {}, CN = {}, cards = new Map(), nr = 0;
+if (!ME && (mail = sent.get())) { said = "Code sent to " + mail + "."; setTimeout(() => { const f = $("#sign"); if (f) f.scrollIntoView({ block: "center" }); }, 300); }   // back from looking the code up
 const J = (u, b) => fetch(u, b ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) } : { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const plural = (n, w) => n.toLocaleString("en-US") + " " + (n === 1 ? w : w === "country" ? "countries" : w + "s"), CONT = ["North America", "South America", "Europe", "Africa", "Asia", "Oceania", "Antarctica"];
 const SAMPLE = [{ lv: "v", n: "Japan", a2: "jp", club: { n: "Your club" } }, { lv: "w", n: "Cuba", a2: "cu", ct: "North America", club: { n: "Your club" } }, { lv: "g", n: "Brazil", a2: "br", ct: "South America", club: { n: "Your club" } }, { lv: "j", n: "Frequent Flyer", line: "10 countries beaten. The bus driver wants a raise.", st: ["cu", "br", "gb", "ke", "jp", "us", "ca", "au", "it"] }].map((c) => ({ kind: "earn", ek: "world", ...c }));
@@ -106,7 +108,7 @@ async function read(take, yes) {
   draw();
 }
 const signBox = () => (movie ? '<section class="box"><h2>🍿 Your Movie Night card is ready</h2><div>Sign in below and it goes in your passport.</div></section>' : "") + (park ? '<section class="box"><h2>🏟 Your Living Parks cards are ready</h2><div>Sign in below and they go in your passport.</div></section>' : "") + `<section class="box"><h2>${said && bad ? "Sign in again" : "Sign in to open your passport"}</h2><div>Same sign-in as your binder and SB Alerts. No password.</div>
-  <form class="row" id="sign">${mail ? '<input name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" aria-label="6-digit code" required><button class="btn">Sign in</button>' : '<input name="mail" type="email" autocomplete="email" placeholder="you@gmail.com" aria-label="Your email" required><button class="btn">Email me a code</button>'}</form>${said ? `<div class="${bad ? "err" : "sm"}" role="status">${esc(said)}</div>` : ""}</section>`;
+  <form class="row" id="sign">${mail ? '<input name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" aria-label="6-digit code" required><button class="btn">Sign in</button><button type="button" class="btn alt" data-newmail>Use another email</button>' : '<input name="mail" type="email" autocomplete="email" placeholder="you@gmail.com" aria-label="Your email" required><button class="btn">Email me a code</button>'}</form>${said ? `<div class="${bad ? "err" : "sm"}" role="status">${esc(said)}</div>` : ""}</section>`;
 const cd = (c, miss) => { const k = "k" + ++nr; cards.set(k, c); return `<div class="it${miss ? " miss" : NEW.has(c.id) ? " new" : ""}"><${miss ? "div" : `button type="button" data-big="${k}" aria-label="${esc(c.n)}"`} class="cd"><div>${earnHtml(c)}</div></${miss ? "div" : "button"}></div>`; };
 const RS = new ResizeObserver((E) => E.forEach((x) => { x.target.firstElementChild.style.transform = `scale(${x.target.clientWidth / 280})`; })), SEE = new IntersectionObserver((E) => E.forEach((x) => { if (x.isIntersecting) { SEE.unobserve(x.target); smoothIn(x.target); } }), { rootMargin: "300px" });
 function draw() {
@@ -139,14 +141,15 @@ document.addEventListener("click", (e) => {
   if ("again" in d) { b.disabled = true; return read(); }
 });
 big.addEventListener("click", (e) => { if (e.target === big) big.close(); });
+document.addEventListener("click", (e) => { if (e.target.closest("[data-newmail]")) { mail = said = ""; bad = false; sent.clear(); draw(); $("#sign input").focus(); } });
 document.addEventListener("submit", async (e) => {
   if (e.target.id === "wordf") { e.preventDefault(); word = $("input", e.target).value.trim(); $("button", e.target).disabled = true; const o = await J(API + "/cards", { do: "filmword", word, email: ME.e, k: ME.k });
     wbad = !o || !o.ok; wsaid = wbad ? (o && o.error) || OFF : o.had ? "You already used that card word." : "That's it! Your film card is waiting at the top of the page."; if (!wbad) word = ""; return read(); }
   if (e.target.id !== "sign") return; e.preventDefault(); const v = $("input", e.target).value.trim(); $("button", e.target).disabled = true;
   const o = await J(API + "/league/web", mail ? { city: "alerts:", do: "verify", email: mail, code: v } : { city: "alerts:", do: "login", email: v });
-  if (!o || !o.ok || (mail && !o.k)) { said = (o && o.error) || (o ? "That didn't work." : OFF); bad = true; return draw(); }
-  if (!mail) { mail = v; said = "Code sent to " + v + "."; bad = false; draw(); return $("#sign input").focus(); }
-  ME = { e: o.email, k: o.k }; mail = said = ""; try { localStorage.setItem(KEY, JSON.stringify(ME)); } catch (_) {} main.innerHTML = "<p>Opening your passport…</p>"; read();
+  if (!o || !o.ok || (mail && !o.k)) { if (mail && sent.over(o && o.error)) mail = ""; said = (o && o.error) || (o ? "That didn't work." : OFF); bad = true; return draw(); }
+  if (!mail) { mail = v; sent.set(v); said = "Code sent to " + v + "."; bad = false; draw(); return $("#sign input").focus(); }
+  ME = { e: o.email, k: o.k }; mail = said = ""; sent.clear(); try { localStorage.setItem(KEY, JSON.stringify(ME)); } catch (_) {} main.innerHTML = "<p>Opening your passport…</p>"; read();
 });
 Promise.all([J("../../challenges/map.json"), J("../../challenges/next.json")]).then(([m, n]) => { NAMES = (m && m.names) || {}; CN = (n && n.cn) || {}; if (O && !document.querySelector("dialog[open]")) draw(); });
 read();

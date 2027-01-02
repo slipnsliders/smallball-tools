@@ -5,32 +5,35 @@ import { RELAY as TRADE, moves, withTrades } from "./trades.mjs?v=4";
 import { ripFeed, best, cardLine, ago } from "./party/feed.mjs?v=21";
 import { build, top, goalClubs } from "./collect.mjs?v=5";
 import { auto } from "./shine.mjs?v=2";
+import { sent } from "./pend.mjs?v=1";
 import { cardHtml, smoothIn, esc } from "./card-view.mjs?v=23";
 const API = "https://smallball-bot.bamafan425.workers.dev", $ = (s, r = document) => r.querySelector(s), KEY = "sbx-alerts-me", you = $("#you");
 const send = (u, body) => fetch(u, { method: "POST", signal: AbortSignal.timeout(20000), headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json()).catch(() => null);
 const clock = (ms) => new Date(Date.now() + ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 const names = (L) => (L.length < 2 ? L.join("") : L.slice(0, -1).join(", ") + " and " + L[L.length - 1]);
 let ME = null, mail = "", timer = 0, last = 0; try { ME = JSON.parse(localStorage.getItem(KEY) || "null"); } catch { /* private window */ }
+if (!ME) mail = sent.get();   // back from looking the code up
+let back2 = !!mail;
 
 // ---------- sign in (the same one as the Rip page, the trade forum and SB Alerts) ----------
 function signIn(msg, bad) {
   you.innerHTML = `<h2>New here? Start here</h2><ol><li>Sign in with your email. No password.</li><li>Rip your free packs.</li><li>Trade for the men you want.</li></ol>
     <form>${mail ? '<input name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" aria-label="6-digit code" required><button class="go">Sign in</button>' : '<input name="mail" type="email" autocomplete="email" placeholder="you@gmail.com" aria-label="Your email" required><button class="go">Email me a code</button>'}</form>
     ${msg ? `<p class="sm${bad ? " bad" : ""}" role="status">${esc(msg)}</p>` : ""}<p class="sm">${mail ? '<a href="#" data-back>Use another email</a>' : 'Same sign-in as SB Alerts. Just looking? <a href="open/?practice">Rip practice packs</a>, nothing is saved.'}</p>`;
-  const back = $("[data-back]", you); if (back) back.onclick = (e) => { e.preventDefault(); mail = ""; signIn(); };
+  const back = $("[data-back]", you); if (back) back.onclick = (e) => { e.preventDefault(); mail = ""; sent.clear(); signIn(); };
   $("form", you).onsubmit = async (e) => {
     e.preventDefault(); const v = $("input", you).value.trim(); $("button", you).disabled = true;
     const o = await send(API + "/league/web", mail ? { city: "alerts:", do: "verify", email: mail, code: v } : { city: "alerts:", do: "login", email: v });
     if (!o) return signIn("Couldn't reach SmallBall.club. Try again in a minute.", 1);
-    if (!mail) { if (!o.ok) return signIn(o.error || "That didn't work.", 1); mail = v; signIn("Code sent to " + v + "."); return $("input", you).focus(); }
-    if (!o.ok || !o.k) return signIn(o.error || "That code didn't work.", 1);
-    ME = { e: o.email, k: o.k }; mail = ""; try { localStorage.setItem(KEY, JSON.stringify(ME)); } catch { /* signed in for this visit only */ } mine();
+    if (!mail) { if (!o.ok) return signIn(o.error || "That didn't work.", 1); mail = v; sent.set(v); signIn("Code sent to " + v + "."); return $("input", you).focus(); }
+    if (!o.ok || !o.k) { if (sent.over(o.error)) mail = ""; return signIn(o.error || "That code didn't work.", 1); }
+    ME = { e: o.email, k: o.k }; mail = ""; sent.clear(); try { localStorage.setItem(KEY, JSON.stringify(ME)); } catch { /* signed in for this visit only */ } mine();
   };
 }
 
 // ---------- what's waiting for you ----------
 async function mine() {
-  if (!ME) return signIn();
+  if (!ME) { signIn(mail && "Code sent to " + mail + "."); if (back2) { back2 = false; you.scrollIntoView({ block: "center" }); } return; }
   last = Date.now(); clearTimeout(timer);
   const [M, T] = await Promise.all([send(API + "/cards", { do: "me", email: ME.e, k: ME.k }), send(TRADE, { do: "me", e: ME.e, k: ME.k })]);
   if (M && !M.ok && /sign in/i.test(M.error || "")) { ME = null; try { localStorage.setItem(KEY, "null"); } catch { /* fine */ } return signIn(M.error, 1); }

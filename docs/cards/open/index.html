@@ -229,6 +229,7 @@ if (window.IN_RIPS) { document.documentElement.classList.add("in-rips");
 import { esc, J, FRAME, SEASON, SET_NAME, smooth, smoothIn, PAR, fitBack, backHtml, cardHtml, PRETTY, RANK, clubCol, initials } from "../card-view.mjs?v=23";
 import { build as collections, gained, goalClubs } from "../collect.mjs?v=5";
 import { moves, withTrades, tradeId, RELAY, whoHas, wanted } from "../trades.mjs?v=4";
+import { sent } from "../pend.mjs?v=1";
 import { cheer, hush, ready, wireSwitch } from "../cheer.mjs?v=2";
 import { openCard } from "../card-page.mjs?v=16";
 import { auto, shine, show, busy, party, clear } from "../shine.mjs?v=2";   // ✨ rare cards tilt and shine, and a big pull throws confetti
@@ -536,7 +537,7 @@ $("#share").addEventListener("click", async () => {
 // ---------- ⭐ keep the holo + 📒 my binder + 🎄 Christmas packs (bot /cards, SB Alerts sign-in) ----------
 const API = "https://smallball-bot.bamafan425.workers.dev";
 let ME = null; try { ME = JSON.parse(localStorage.getItem("sbx-alerts-me") || "null"); } catch (_) {}
-let MINE = null, pendMail = "", signMsg = "";
+let MINE = null, pendMail = ME ? "" : sent.get(), signMsg = pendMail && "Code sent to " + pendMail + ".";   // sent: back from looking the code up
 let MV = null;   // 🔁 cards traded away and in (cards/trades.mjs), read once per visit
 const traded = async (o) => { if (o && o.ok && o.id && o.cards) { o.raw = o.cards; MV = MV || moves(o.id); o.cards = withTrades(o.cards, await MV); } return o; };
 // 🎭 practice page: smallball.club/cards/open/?practice (Benton, Dec 24: "a sample page … what it would be like to rip the packs
@@ -612,15 +613,16 @@ async function elves(o, deal) {
 }
 const web = (body) => fetch(API + "/league/web", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ city: "alerts:" }, body)) }).then((r) => r.json()).catch(() => ({}));
 function signInHtml(why) {
-  return `<div>${why}</div>${pendMail ? `<input id="cd" inputmode="numeric" placeholder="6-digit code" autocomplete="one-time-code"><button class="btn" id="b2" type="button">Sign in</button>`
+  return `<div>${why}</div>${pendMail ? `<input id="cd" inputmode="numeric" placeholder="6-digit code" autocomplete="one-time-code"><button class="btn" id="b2" type="button">Sign in</button> <button class="btn alt" id="b3" type="button">Use another email</button>`
     : `<input id="em" type="email" placeholder="you@gmail.com" autocomplete="email"><button class="btn" id="b1" type="button">Email me a code</button>`}
     <div class="sm" style="margin-top:6px">Same sign-in as the <a href="../../alerts/" style="color:#ffe066">SB Alerts app</a>, Fantasy and the Bet Board.</div>${signMsg ? `<div class="err">${esc(signMsg)}</div>` : ""}`;
 }
 function wireSignIn(root, then) {
-  const b1 = root.querySelector("#b1"), b2 = root.querySelector("#b2");
-  if (b1) b1.onclick = async () => { const em = root.querySelector("#em").value.trim(); if (!em) return; const o = await web({ do: "login", email: em }); if (!o.ok) { signMsg = o.error || "That didn't work."; } else { pendMail = em; signMsg = "Code sent to " + em + "."; } then(); };
-  if (b2) b2.onclick = async () => { const o = await web({ do: "verify", email: pendMail, code: root.querySelector("#cd").value.trim() }); if (!o.ok || !o.k) { signMsg = o.error || "That code didn't work."; then(); return; }
-    ME = { e: o.email, k: o.k }; try { localStorage.setItem("sbx-alerts-me", JSON.stringify(ME)); } catch (_) {} pendMail = ""; signMsg = ""; await loadMine(); then(); };
+  const b1 = root.querySelector("#b1"), b2 = root.querySelector("#b2"), b3 = root.querySelector("#b3");
+  if (b3) b3.onclick = () => { pendMail = signMsg = ""; sent.clear(); then(); };
+  if (b1) b1.onclick = async () => { const em = root.querySelector("#em").value.trim(); if (!em) return; const o = await web({ do: "login", email: em }); if (!o.ok) { signMsg = o.error || "That didn't work."; } else { pendMail = em; sent.set(em); signMsg = "Code sent to " + em + "."; } then(); };
+  if (b2) b2.onclick = async () => { const o = await web({ do: "verify", email: pendMail, code: root.querySelector("#cd").value.trim() }); if (!o.ok || !o.k) { if (sent.over(o.error)) pendMail = ""; signMsg = o.error || "That code didn't work."; then(); return; }
+    ME = { e: o.email, k: o.k }; try { localStorage.setItem("sbx-alerts-me", JSON.stringify(ME)); } catch (_) {} pendMail = ""; signMsg = ""; sent.clear(); await loadMine(); then(); };
 }
 async function loadMine() {
   if (!ME) { MINE = null; drawMine(); return; }
@@ -1086,7 +1088,7 @@ if (PRACTICE) { await practicePost({ do: "me" }); const P = PRACTICE, n = P.all.
   bar(); setInterval(bar, 30e3); addEventListener("popstate", () => location.reload());
   if (location.search !== q(n).split("#")[0]) history.replaceState(null, "", q(n));
 }
-await loadMine(); if (PRACTICE) $("#mine").scrollIntoView(); else if (goDaily()); else if (location.hash === "#waiting") $("#mine").scrollIntoView(); else if (location.hash === "#book") $(MINE && MINE.cards.length ? "#book" : "#mine").scrollIntoView(); else toCareer();   // 📒 My binder from the cards front door
+await loadMine(); if (PRACTICE) $("#mine").scrollIntoView(); else if (!ME && pendMail && $("#sbxFdSign")) $("#sbxFdSign").scrollIntoView({ block: "center" }); else if (goDaily()); else if (location.hash === "#waiting") $("#mine").scrollIntoView(); else if (location.hash === "#book") $(MINE && MINE.cards.length ? "#book" : "#mine").scrollIntoView(); else toCareer();   // 📒 My binder from the cards front door
 </script>
 <script src="../../assets/disclaimer.js?v=8" defer></script>
 <script src="../bar.js?v=5" data-at="rip" defer></script>

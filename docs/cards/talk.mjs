@@ -13,6 +13,7 @@
 //   F.refresh()   look again now        F.stop()   when the element goes away for good
 import { esc, cardHtml, smoothIn, RANK, PRETTY } from "./card-view.mjs?v=23";
 import { RELAY, tradeId } from "./trades.mjs?v=4";
+import { sent } from "./pend.mjs?v=1";
 const API = "https://smallball-bot.bamafan425.workers.dev", TRADE = "https://smallball.club/cards/trade/", OFF = "Couldn't reach SmallBall.club. Try again in a minute.";
 const KIND = { show: "🔥 Look what I pulled", want: "🔎 Looking for", trade: "🔁 Up for trade", say: "💭 On this card" };
 const call = (u, b) => fetch(u, b ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b), signal: AbortSignal.timeout(20000) } : { signal: AbortSignal.timeout(8000) }).then((r) => r.json()).catch(() => null);
@@ -97,7 +98,7 @@ export function mount(el, opt = {}) {
   el.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-tk]"); if (!b || b.tagName !== "BUTTON") return; const k = b.dataset.tk, id = b.dataset.tkid;
     if (k === "new") return start(id);
-    if (k === "shut") { kind = note = mail = ""; reply = ""; drawNew(); sig = ""; return drawList(); }
+    if (k === "shut") { kind = note = mail = ""; sent.clear(); reply = ""; drawNew(); sig = ""; return drawList(); }
     if (k === "pick") { pick = id; el.querySelectorAll("[data-tk=pick]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.tkid === pick)); return; }
     if (k === "only") { only = id; shown = opt.more || 6; drawFilt(); drawList(); const n = $(".ctk-f[aria-pressed=true]"); if (n) n.focus(); return; }
     if (k === "more") { shown += 10; return drawList(); }
@@ -114,8 +115,8 @@ export function mount(el, opt = {}) {
   el.addEventListener("submit", async (e) => {
     e.preventDefault(); e.stopPropagation(); const f = e.target, k = f.dataset.tk, i = f.querySelector("input:not([type=search]),textarea"), x = i ? i.value.trim() : "", b = f.querySelector("button.ctk-go"), er = f.querySelector(".ctk-err,[role=status]"); if (b.disabled || (!x && k !== "post")) return;
     const fail = (t) => { b.disabled = false; er.className = "ctk-err"; er.textContent = t || OFF; }; b.disabled = true; er.textContent = "";
-    if (k === "mail") { const o = await call(API + "/league/web", { city: "alerts:", do: "login", email: x }); if (!o || !o.ok) return fail(o && o.error); mail = x; note = ""; return drawNew(true); }
-    if (k === "code") { const o = await call(API + "/league/web", { city: "alerts:", do: "verify", email: mail, code: x }); if (!o || !o.ok || !o.k) return fail((o && o.error) || "That code didn't work."); ME = { e: o.email, k: o.k }; LS.set("sbx-alerts-me", ME); mail = ""; if (opt.signed) opt.signed(ME); const was = kind; return start(was); }
+    if (k === "mail") { const o = await call(API + "/league/web", { city: "alerts:", do: "login", email: x }); if (!o || !o.ok) return fail(o && o.error); mail = x; sent.set(x, kind); note = ""; return drawNew(true); }
+    if (k === "code") { const o = await call(API + "/league/web", { city: "alerts:", do: "verify", email: mail, code: x }); if (!o || !o.ok || !o.k) { if (sent.over(o && o.error)) { mail = ""; note = o.error; return drawNew(true); } return fail((o && o.error) || "That code didn't work."); } ME = { e: o.email, k: o.k }; LS.set("sbx-alerts-me", ME); mail = ""; sent.clear(); if (opt.signed) opt.signed(ME); const was = kind; return start(was); }
     if (k === "name") { const o = await act({ do: "name", x }); if (!o.ok) return fail(o.error); note = ""; drawNew(true); sig = ""; drawList(); return ready(); }
     if (k === "reply") { const o = await act({ do: "reply", id: f.dataset.tkid, x }); if (!o.ok) return fail(o.error); reply = ""; open.add(f.dataset.tkid); i.value = ""; return refresh(true); }
     if (k === "post") {
@@ -123,7 +124,8 @@ export function mount(el, opt = {}) {
       kind = words = only = ""; note = "Posted!"; good = true; drawNew(); await refresh(true); if (opt.posted) opt.posted(); setTimeout(() => { if (note === "Posted!") { note = ""; good = false; if (!kind) drawNew(); } }, 6000);
     }
   });
-  drawNew(); drawList(); refresh();
+  if (!ME && (mail = sent.get())) kind = sent.at();   // back from looking the code up: the code box is still open
+  drawNew(); drawList(); refresh(); if (kind) setTimeout(() => $(".ctk-new").scrollIntoView({ block: "center" }), 300);
   if (!opt.act && ME) act({ do: "me" }).then(() => { sig = ""; drawList(); });   // which posts are yours
   const T = setInterval(() => { if (!document.hidden && el.isConnected) refresh(); }, 15000);
   return { refresh, stop() { dead = true; clearInterval(T); } };
