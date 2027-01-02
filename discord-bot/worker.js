@@ -507,7 +507,7 @@ async function cupChannel(env) {
 // ⚔️ The ladder's buttons stay at the bottom of its channel (Benton, Jan 2 2027: "Need to be able to charge from discord on keep the
 // cup"): the ladder's own posts come by webhook and can't carry buttons, so they buried the ones from the sheet's menu. When a
 // newer ladder post is under them, or 10 messages of chat, they are posted again (silently) and the old ones go. A pinned one stays.
-// Runs after every ladder post with a picture, after "it's on", and on the cron.
+// Runs after every ladder post with a picture, after "it's on", on the cron, and when the soccer robot asks GET /cup/live (every 5 minutes).
 const cupKeys = (m) => !!(m && !m.webhook_id && m.author && m.author.bot && /"kcup_charge"/.test(JSON.stringify(m.components || [])));
 const cupOurs = (m) => !cupKeys(m) && (cupPost(m) || !!(m && m.author && m.author.bot && (m.embeds || []).some((e) => /\/art\//.test((e.image || {}).url || ''))));
 const cupKeysBody = () => { const b = (custom_id, label, emoji, style) => ({ type: 2, style, label, emoji: { name: emoji }, custom_id });
@@ -516,14 +516,17 @@ const cupKeysBody = () => { const b = (custom_id, label, emoji, style) => ({ typ
 const cupNeedsKeys = (ms) => { const at = ms.findIndex((m) => cupKeys(m) && !m.pinned); return at < 0 || at >= 10 || ms.slice(0, at).some(cupOurs); };   // newest first
 async function cupPanel(env, wait) {
   try {
-    if (!env.CLUBS || !env.BOT_TOKEN || !(await cupUrl(env))) return;
+    if (!env.CLUBS || !env.BOT_TOKEN || !(await cupUrl(env))) return 'not set up';
     if (wait) await new Promise((d) => setTimeout(d, wait));
-    const ch = await cupChannel(env); if (!ch) return;
+    const ch = await cupChannel(env); if (!ch) return 'no channel';
     const at = '/channels/' + ch + '/messages', ms = await dsc(env, 'GET', at + '?limit=50');
-    if (!Array.isArray(ms) || !cupNeedsKeys(ms)) return;
+    if (!Array.isArray(ms) || !cupNeedsKeys(ms)) return 'in place';
+    if (await env.CLUBS.get('cup:keys')) return 'just posted';   // two checks at once: one posts
+    await env.CLUBS.put('cup:keys', '1', { expirationTtl: 60 });
     await dsc(env, 'POST', at, cupKeysBody());
     for (const m of ms.filter((x) => cupKeys(x) && !x.pinned)) await dsc(env, 'DELETE', at + '/' + m.id).catch(() => {});
-  } catch (e) { console.log('cup buttons failed', String((e && e.stack) || e)); }
+    return 'posted';
+  } catch (e) { console.log('cup buttons failed', String((e && e.stack) || e)); return 'Discord: ' + String(e.message).slice(0, 80); }
 }
 async function cupLive(req, env, ctx) {
   const out = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'content-type': 'application/json' } });
@@ -531,8 +534,8 @@ async function cupLive(req, env, ctx) {
   if (req.method === 'GET') {
     if (!(await clanLimit(env, req, 'cuplive', 30))) return out({ ok: false, error: 'Too many tries. Wait an hour.' }, 429);
     try {
-      const ch = await cupChannel(env), ms = ch ? await dsc(env, 'GET', '/channels/' + ch + '/messages?limit=30') : [];
-      return out({ ok: true, channel: !!ch, posts: ms.filter((m) => cupPost(m) || (m.embeds || []).some((e) => /\/art\//.test((e.image || {}).url || ''))).slice(0, 10).map((m) => ({ at: m.timestamp, pictures: m.content || (m.embeds || []).length ? (m.embeds || []).filter((e) => e.image).length : null, buttons: !!(m.components || []).length })), charge: !cupNeedsKeys(ms) });
+      const keys = await cupPanel(env), ch = await cupChannel(env), ms = ch ? await dsc(env, 'GET', '/channels/' + ch + '/messages?limit=30') : [];
+      return out({ ok: true, channel: !!ch, posts: ms.filter((m) => cupPost(m) || (m.embeds || []).some((e) => /\/art\//.test((e.image || {}).url || ''))).slice(0, 10).map((m) => ({ at: m.timestamp, pictures: m.content || (m.embeds || []).length ? (m.embeds || []).filter((e) => e.image).length : null, buttons: !!(m.components || []).length })), charge: !cupNeedsKeys(ms), keys });
     } catch (e) { return out({ ok: false, error: String(e.message).slice(0, 100) }, 502); }
   }
   if (req.method !== 'POST' || !(await ghPass(req))) return out({ ok: false, error: 'not allowed' }, 403);

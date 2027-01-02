@@ -60,6 +60,7 @@ jobs:
             echo "packs:" $(node scripts/soccer-packs.mjs 2>&1) || true
             save
             [ $(( t + 300 )) -lt $end ] || break
+            echo "cup buttons:" $(curl -s -m 30 https://smallball-bot.bamafan425.workers.dev/cup/live | grep -o '"charge.*')   # puts the ladder's Discord buttons back under its newest post
             node scripts/cup-live.mjs --until $(( t + 300 )) 2>&1 || true   # while it waits: is a Keep the Cup match on?
             s=$(( t + 300 - $(date +%s) )); sleep $(( s > 0 ? s : 1 ))
           done
