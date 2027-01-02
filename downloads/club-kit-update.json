@@ -197,11 +197,6 @@
 "s": 39090
 },
 {
-"p": "manifest.json",
-"h": "c069a63bee23ced28f1824d8c0922ddbeed055b759bc87f27f59c32c953d0a8f",
-"s": 4932
-},
-{
 "p": "playlog.js",
 "h": "c3e1de22026cb47200faa00afbcd13963527638e97a036c621e6855ba1d06bd6",
 "s": 1631
@@ -513,13 +508,18 @@
 },
 {
 "p": "updater.js",
-"h": "cee945fb3f5fe5117f9103c77a6b38c4d0c616f82dbf2f489f40e9b6f8d07a09",
-"s": 7991
+"h": "e6dbde1a98cd3dfc2f3c71c8b98a0142b76540d0a9440bfd27ad631c7dcb90d2",
+"s": 9117
 },
 {
 "p": "watchspeed.js",
 "h": "98f87393b9697ca704af91e9e0bea7af0a1f04ea3f698b7146574424e8cd61ad",
 "s": 36724
+},
+{
+"p": "manifest.json",
+"h": "c069a63bee23ced28f1824d8c0922ddbeed055b759bc87f27f59c32c953d0a8f",
+"s": 4932
 }
 ]
 }
