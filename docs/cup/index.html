@@ -47,7 +47,7 @@ table{width:100%;border-collapse:collapse}td{padding:6px 0;border-top:1px solid 
 <section><h2>Who has held the Cup</h2><ul id="reigns"></ul></section>
 <section><h2>Season points</h2><p class="note">Points come from defending the Cup and from where you sit each day.</p><table id="points"></table></section>
 </div></div></main>
-<script src="tap.js?v=2"></script>
+<script src="../assets/ladder-slide.js?v=1"></script><script src="tap.js?v=2"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); }, sample = /[?&]sample\b/.test(location.search);
@@ -68,12 +68,14 @@ table{width:100%;border-collapse:collapse}td{padding:6px 0;border-top:1px solid 
       : '<div class="cup"><div class="t">The Cup</div><div class="n">Nobody holds it yet</div><div class="c">' + 'The first two clubs to sign up play for it.' + '</div></div>') +
       (d.phase === 'closed' ? '' : tap ? '<a class="go one-main" href="#me">' + (d.phase === 'signup' ? 'Sign up your club' : 'Sign up or charge') + '</a>' : d.form ? '<a class="go one-main" href="' + esc(d.form) + '" target="_blank" rel="noopener">' + (d.phase === 'signup' ? 'Sign up your club' : 'Charge, report or sign up') + '</a>' : '');
     $('me').hidden = !tap || d.phase === 'closed'; $('ff').innerHTML = tap && d.form ? 'Rather use the form? <a href="' + esc(d.form) + '" target="_blank" rel="noopener">It still works.</a>' : '';
+    if (window.ladderSlide) ladderSlide.stop($('ladder'));
     if (d.phase === 'signup') {
       $('lh').textContent = 'The ladder'; $('ln').textContent = d.signups.length === 1 ? 'One club is in. The next one to sign up plays them for the Cup.' : d.signups.length ? pl(d.signups.length, 'club') + ' signed up.' : 'No clubs yet.';
       $('ladder').innerHTML = d.signups.map(function (p) { return '<li class="row"><span class="r">⚽</span><span>' + club(p) + '</span></li>'; }).join('');
     } else {
       $('lh').textContent = 'The ladder'; $('ln').textContent = open && H ? 'Title shots are open to ' + (openTo > 1 ? '#1 to #' + openTo : '#1 only') + ' right now.' + (d.nextOpen && new Date(d.nextOpen) > seen ? ' #' + (openTo + 1) + ' joins ' + when(d.nextOpen) + ' if nobody plays for it first.' : '') : 'Wins, draws and losses are on the right.';
-      $('ladder').innerHTML = d.ladder.map(function (p) { var s = open && H && p.rank <= openTo; return '<li class="row' + (s ? ' shot' : '') + '"><span class="r">#' + p.rank + '</span><span>' + club(p) + (s ? '<span class="tag">Can charge for the Cup</span>' : '') + '</span><span class="wl">' + p.w + '-' + p.d + '-' + p.l + '</span></li>'; }).join('');
+      $('ladder').innerHTML = d.ladder.map(function (p) { var s = open && H && p.rank <= openTo; return '<li data-k="' + esc(p.no) + '" class="row' + (s ? ' shot' : '') + '"><span class="r">#' + p.rank + '</span><span>' + club(p) + (s ? '<span class="tag">Can charge for the Cup</span>' : '') + '</span><span class="wl">' + p.w + '-' + p.d + '-' + p.l + '</span></li>'; }).join('');
+      if (window.ladderSlide) ladderSlide($('ladder'), sample ? 'kcup-seen-sample' : 'kcup-seen', { solid: '#203051' });
     }
     $('charges').innerHTML = d.charges.map(function (c) {
       return '<li class="item"><span class="tag">' + ({ Title: 'For the Cup', Final: 'Opening match for the Cup', Revenge: 'Revenge match' }[c.type] || 'Ladder charge') + '</span><br><b>' + esc(c.ch.name) + '</b> against <b>' + esc(c.df.name) + '</b><small>' +
