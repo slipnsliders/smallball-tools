@@ -1,5 +1,5 @@
 {
-"version": "1.479.1",
+"version": "1.480.0",
 "files": [
 {
 "p": "PlayerOptimizer-III-README.txt",
@@ -118,8 +118,8 @@
 },
 {
 "p": "kit.js",
-"h": "d98223dea8f8d62a8f16775433430cdedc1f767a2114966ddc6f380d356e40fe",
-"s": 4424593
+"h": "3dec9dce16f9c31ac46f5fb763f7e096e69983b9be632aa4160889e7f31fae0b",
+"s": 4425472
 },
 {
 "p": "kokoro/README.md",
@@ -443,8 +443,8 @@
 },
 {
 "p": "soccer-drills.js",
-"h": "2ccdcb1c021495eb81c03c9bd4a229dac2742f15578942030bcd28851f4b594d",
-"s": 47896
+"h": "b22b3100f4a041c3a35534aa595e6bcfc9fc8340170afaf6edf57c0aab6afdec",
+"s": 48009
 },
 {
 "p": "soccer-fans.js",
@@ -460,6 +460,11 @@
 "p": "soccer-goals.js",
 "h": "1c8893f4b9292d4bf0550a26fcef0ce213de641103e8c7cc49bccc1b9248505b",
 "s": 32799
+},
+{
+"p": "soccer-ground.js",
+"h": "28c8580bb2f7e4919a841c515922895b7070b3330f3dbfa15c984ff06f5ca8a8",
+"s": 12131
 },
 {
 "p": "soccer-guide.js",
@@ -508,8 +513,8 @@
 },
 {
 "p": "soccer-skins-art.js",
-"h": "fd7cb6a9e0e8d9c02c4160c1eef308b4c1caa6fb3ddc0ae790ca64c0f535bca5",
-"s": 1449
+"h": "3b02484bf622cf334c8c13d1a3e404fbb053df75794a489ed21f032bd65b06b2",
+"s": 1837
 },
 {
 "p": "soccer-skins.js",
@@ -528,8 +533,8 @@
 },
 {
 "p": "soccer-st.js",
-"h": "814a7bedb14623a2707cc9b23380606d36bf30e210a315f7c3f006879566d9aa",
-"s": 80445
+"h": "33d62000b3539f064ad8416f008512753d6d61510425eafcda9b46f7520e0dcb",
+"s": 80776
 },
 {
 "p": "soccer-stars.js",
@@ -568,8 +573,8 @@
 },
 {
 "p": "manifest.json",
-"h": "6b0c45aaa175b54e0716b5f702ecc9980ae4f68b882a383e30b98c72229be478",
-"s": 5147
+"h": "1e00e4039adc586f80da53c54469595f93ef93c151e556eaa35b3eea4a8dee3b",
+"s": 5167
 }
 ]
 }
