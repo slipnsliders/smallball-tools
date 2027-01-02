@@ -39,7 +39,16 @@
   }
   const later = () => setTimeout(draw, 250);
 
+  // how big the men are drawn. SmallBall keeps them the same size on every screen, so on a phone's small field they look huge. Large = SmallBall's own
+  const SZ = [["S", "Small", 1.05], ["M", "Medium", 1.5], ["L", "Large", 2]];
+  const size = () => { let v = ""; try { v = localStorage.getItem("sbx-socsz") || ""; } catch (_) {} return SZ.find((z) => z[0] === v) || SZ[innerWidth < 600 || innerHeight < 500 ? 0 : 2]; };
+  function men(g, k) {
+    try { if (k === 2) { if (g._sz) { g._sz = 0; g.native = true; g.men = 1; } return; }
+      const w = g.canvas.getBoundingClientRect().width; if (!w) return; g._sz = k; g.native = false; g.men = k * Math.max(1, Math.round(g.canvas.width / w)) / g.base(); } catch (_) {}
+  }
+
   const act = {
+    size: () => { const n = SZ[(SZ.indexOf(size()) + 2) % 3][0]; try { localStorage.setItem("sbx-socsz", n); } catch (_) {} },
     tab: (v) => { tab = v; }, man: (v) => { const t = T(), i = +v; t.pick(t.ground.selected === i ? -1 : i); }, send, more: () => { open = !open; }, head: () => { head = !head; if (head) scrollTo(0, 0); },
     full: () => { full = !full; }, rot: () => window.__sbxSocDrills?.rotate?.(), rest: () => press("restall"), all: () => press("fill"), press,
     speed: () => { const b = [...document.querySelectorAll("#sbx-socspd [data-x]")], n = b.findIndex((x) => x.getAttribute("aria-pressed") === "true"); b[(n + 1) % b.length]?.click(); },
@@ -71,10 +80,10 @@
   const resting = (c) => c.men.every((m, i) => T().field.station(i) === "rest");
   const canTurn = () => { const d = D(); return !!d && ["shoot", "ring", "three"].includes(d.id); };
   const ctl = (c, ph) => { const r = resting(c), b = (d, e, n, x = "") => `<button data-do="${d}"${x}><i>${e}</i><span>${n}</span></button>`;
-    return (canTurn() && ph ? b("rot", "🔄", "Rotate") : "") + b("speed", "⏩", speed() + " speed") + (r ? b("all", "🏃", "Send all", ' class="go"') : b("rest", "😴", "Rest all")) + (ph ? "" : b("full", full ? "↩" : "↔", full ? "Exit wide" : "Full width")) + b("match", "🏟", ph ? "Match" : "Play a match") + (ph ? b("more", "⋯", "More", ` aria-expanded="${open}"`) : ""); };
+    return (canTurn() && ph ? b("rot", "🔄", "Rotate") : "") + b("speed", "⏩", speed() + " speed") + (r ? b("all", "🏃", "Send all", ' class="go"') : b("rest", "😴", "Rest all")) + (ph ? "" : b("full", full ? "↩" : "↔", full ? "Exit wide" : "Full width")) + b("match", "🏟", ph ? "Match" : "Play a match") + (ph ? b("size", "🧍", "Size " + size()[0], ` aria-label="Player size: ${size()[1]}"`) + b("more", "⋯", "More", ` aria-expanded="${open}"`) : ""); };
   const sets = () => { const row = (id, e, n, tip, tog) => { const b = $(id); return !b || b.hidden ? "" : `<button data-do="press" data-v="${id}"${tog ? ` aria-pressed="${pressed(id)}"` : ""}><i>${e}</i><span><b>${n}</b><small>${tip}</small></span></button>`; };
     const au = document.querySelector('#sbx-socdr [data-go="auto"]');
-    return row("fill", "📋", "Positions", "Everyone to his place") + (canTurn() && au ? `<button data-do="auto" aria-pressed="${au.getAttribute("aria-pressed")}"><i>🔄</i><span><b>Rotate by itself</b><small>Every 2 minutes</small></span></button>` : "") + row("names", "🏷", "Names", "Names on the field", 1) + row("magnet", "🧲", "Magnet", "Hold it on the field and they run to it", 1) + row("moreballs", "⚽", esc($("moreballs")?.textContent.replace("⚽", "").trim() || "Balls"), "Tap to change how many") + row("sound", "🔊", "Sound", "Kicks and whistles", 1) + row("zoom", "🔍", "Zoom in", "A closer look at the field", 1) + row("mode", "⭐", "Deluxe Trainer", "Open the other trainer"); };
+    return row("fill", "📋", "Positions", "Everyone to his place") + (canTurn() && au ? `<button data-do="auto" aria-pressed="${au.getAttribute("aria-pressed")}"><i>🔄</i><span><b>Rotate by itself</b><small>Every 2 minutes</small></span></button>` : "") + (phone() ? "" : `<button data-do="size"><i>🧍</i><span><b>Player size: ${size()[1]}</b><small>Tap to change how big they are</small></span></button>`) + row("names", "🏷", "Names", "Names on the field", 1) + row("magnet", "🧲", "Magnet", "Hold it on the field and they run to it", 1) + row("moreballs", "⚽", esc($("moreballs")?.textContent.replace("⚽", "").trim() || "Balls"), "Tap to change how many") + row("sound", "🔊", "Sound", "Kicks and whistles", 1) + row("zoom", "🔍", "Zoom in", "A closer look at the field", 1) + row("mode", "⭐", "Deluxe Trainer", "Open the other trainer"); };
   // what SmallBall's own board says ("Nobody has the TP to train"...), since that board is hidden here. Its tips stay out
   const says = () => { const e = document.querySelector("#board .stt > div"); return !e || /tip/i.test(e.querySelector("i")?.textContent || "") ? "" : (e.querySelector("span")?.textContent.trim() || "").replace(/^welcome .*/i, ""); };
   const ta = (c) => { const low = c.men.map((m, i) => [m, i]).sort((a, b) => a[0].tp - b[0].tp).slice(0, 5), top = c.men.map((m, i) => [m, gain(m, i), i]).filter((x) => x[1] > .004).sort((a, b) => b[1] - a[1]).slice(0, 5), li = (n, v, i) => `<button class="li" data-do="man" data-v="${i}"><b>${esc(n)}</b><span>${v}</span></button>`;
@@ -87,9 +96,9 @@
   const IDS = ["sst-bar", "sst-top", "sst-pitch", "sst-ctl", "sst-send", "sst-men", "sst-left", "sst-right", "sst-set"];
   function draw() {
     const t = T(), on = wanted() && isST() && !!t?.club?.men?.length && !!t.field; R.classList.toggle("sbx-sst", on);
-    if (!on) { IDS.forEach((i) => $(i)?.remove()); R.classList.remove("sst-ph", "sst-full", "sst-head"); open = false; return; }
+    if (!on) { if (isST() && t?.ground) men(t.ground, 2); IDS.forEach((i) => $(i)?.remove()); R.classList.remove("sst-ph", "sst-full", "sst-head"); open = false; return; }
     if (!$("sst-css")) { const s = document.createElement("style"); s.id = "sst-css"; s.textContent = CSS; document.head.append(s); }
-    const tr = $("training"), c = t.club, ph = phone(), sel = t.ground.selected; session(c);
+    const tr = $("training"), c = t.club, ph = phone(), sel = t.ground.selected; session(c); men(t.ground, size()[2]);
     R.classList.toggle("sst-ph", ph); R.classList.toggle("sst-full", full && !ph); R.classList.toggle("sst-head", head);
     if (sel !== lastPick) { if (sel >= 0) tab = "man"; else if (tab === "man") tab = "skill"; lastPick = sel; }
     put(box("sst-top", tr), board(c, sel)); put(box("sst-ctl", tr), ctl(c, ph));
