@@ -1,5 +1,5 @@
 {
-"version": "1.484.0",
+"version": "1.485.0",
 "files": [
 {
 "p": "PlayerOptimizer-III-README.txt",
@@ -118,8 +118,8 @@
 },
 {
 "p": "kit.js",
-"h": "d363ef4c643949fa9ca4df1eb7f8c7272f6dabb52a424133d35a0c84f799bc93",
-"s": 4449012
+"h": "c9c149090a8c372ca0003c6ff74704b92c21226171fbfb221d620088cf2c2341",
+"s": 4449589
 },
 {
 "p": "kokoro/README.md",
@@ -517,6 +517,11 @@
 "s": 52829
 },
 {
+"p": "soccer-nums.js",
+"h": "8384e066c6fbea0f326d41546cb12ac2dcd16adc4e8e27d5c7fabb36a6c1f3e4",
+"s": 9844
+},
+{
 "p": "soccer-skins-art.js",
 "h": "3b02484bf622cf334c8c13d1a3e404fbb053df75794a489ed21f032bd65b06b2",
 "s": 1837
@@ -538,8 +543,8 @@
 },
 {
 "p": "soccer-st.js",
-"h": "96ed0d8446a242b2ad7520d2c5619711495e949d2627dc24c1561521d0e4084f",
-"s": 82984
+"h": "c8201799125e9ff39a4dc8d7f94bae2e7b1ad18ef6c4bcb1ac327b532989c093",
+"s": 83376
 },
 {
 "p": "soccer-stars.js",
@@ -578,8 +583,8 @@
 },
 {
 "p": "manifest.json",
-"h": "b6a20e36fa6aed8b0d92088f3fcf1da436325e7d0544aa9d8fe4e769bb83bd9d",
-"s": 5183
+"h": "04f63658087f4f658d8b18913b35d5c0564fdc0d6d08666af7c13dadf6e972a3",
+"s": 5201
 }
 ]
 }
