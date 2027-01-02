@@ -1,5 +1,5 @@
 {
-"version": "1.472.0",
+"version": "1.473.0",
 "files": [
 {
 "p": "PlayerOptimizer-III-README.txt",
@@ -118,8 +118,8 @@
 },
 {
 "p": "kit.js",
-"h": "e1d3a048942f3ada55ff1cf93898049b725c94b73421ea11c6ec4e60952d1887",
-"s": 4402322
+"h": "7ffe71baaf98ba94a23e416d9ece14f047d20239b1653320c886fb9e5a5af334",
+"s": 4402841
 },
 {
 "p": "kokoro/README.md",
@@ -198,7 +198,7 @@
 },
 {
 "p": "manifest.json",
-"h": "282e0172f0fec507ade8f34e688d8f839d7d836e25f1341628a0c744d3fc069f",
+"h": "4e6d1b75bf99d0f94b94acba0ad5007a021ada449302c33bdacd3f0504553cf5",
 "s": 4897
 },
 {
@@ -438,8 +438,8 @@
 },
 {
 "p": "soccer-leagues.js",
-"h": "c6e8e5a69c929b26dac24bd553ce0724a94c420eb30f515fa7760370fdcdb232",
-"s": 30204
+"h": "f2e7a4c6208331ad04e219db05e209a8b995c9c716b0e61e458aa865c0cdd73d",
+"s": 47654
 },
 {
 "p": "soccer-lineup.js",
