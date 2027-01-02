@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.466.2
+// @version      1.467.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -457,6 +457,93 @@ html[data-sbx-sport="row"] header.top #who select{min-width:0;flex:0 1 auto}`;
   const view = document.getElementById("view") || document.body; new MutationObserver(soon).observe(view, { childList: true, subtree: true });
   const who = document.getElementById("who"); if (who) new MutationObserver(soon).observe(who, { childList: true, subtree: true });
   setInterval(look, 3000); document.addEventListener("visibilitychange", look);
+})();
+// 🏆 Keep the Cup on soccer club pages (Benton, Jan 1 2027: "completely match the hill with ... onetap signups/charges"). On your own club:
+// sign it up, or see its spot. On a club you can charge: ⚔️ Charge, right above SmallBall's own play buttons.
+// It reads the public board (docs/cup/board.json) and, only if you linked your alerts sign-in (sbx-al, the same one Hill charges use), asks the
+// bot who you may charge. Nothing is sent to SmallBall and it never starts a match. Switch: hillcard (the Hill card).
+(() => {
+  "use strict";
+  if (!/^\/soccer(?:\/|$)/.test(location.pathname)) return;
+  try { if (window.top !== window) return; } catch (_) { return; }
+  const root = document.documentElement; if (root.hasAttribute("data-sbx-soccup")) return; root.setAttribute("data-sbx-soccup", "");
+  const BOARD = "https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/docs/cup/board.json", API = "https://smallball-bot.bamafan425.workers.dev/cup/web", SITE = "https://smallball.club/cup/";
+  const jget = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (_) { return null; } };
+  const on = () => (jget("sbx-features") || {}).hillcard !== false;
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+  const link = () => { const o = jget("sbx-al"); return o && o.e && o.k ? o : null; };
+  const num = (h) => (/^#\/club\/(\d+)$/.exec(h || "") || [])[1] || "";
+  const playing = () => document.getElementById("pickclub")?.value || num(document.querySelector('#who a[href^="#/club/"]')?.getAttribute("href"));
+  const mine = (id) => !!document.querySelector('nav.subnav a.on[href="#/club/' + id + '"]');   // only on a club of yours
+  const need = (n) => (n > 1 ? "win by " + n + " or more" : "any win"), when = (t) => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  let B = null, bAt = 0, ME = null, meAt = 0, sure = "", busy = false, say = null;
+
+  async function board() {
+    if (Date.now() - bAt < 12e4) return; bAt = Date.now();
+    try { const r = await fetch(BOARD, { cache: "no-cache" }); if (r.ok) { B = await r.json(); draw(); } } catch (_) {}
+  }
+  async function ask(body) {
+    const L = link(); if (!L) return null;
+    try { const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...body, email: L.e, k: L.k }) }); return await r.json(); } catch (_) { return null; }
+  }
+  async function who() {   // who may I charge? At most once a minute, and only on a club that is on the ladder
+    if (!link() || Date.now() - meAt < 6e4) return; meAt = Date.now();
+    const r = await ask({ do: "me" }); ME = r && r.ok ? r.state : null; draw();
+  }
+  const spot = (no) => B && (B.holder && B.holder.no === no ? 0 : (B.ladder.find((p) => p.no === no) || {}).rank);
+  const btn = (act, t, cls) => '<button type="button" class="sbx-sc-b ' + (cls || "") + '" data-sc="' + act + '"' + (busy ? " disabled" : "") + ">" + t + "</button>";
+  const go = (href, t, cls) => '<a class="sbx-sc-b ' + (cls || "") + '" href="' + esc(href) + '" target="_blank" rel="noopener">' + t + "</a>";
+
+  function inside(id) {
+    if (!B || !B.form || B.phase === "closed") return "";
+    const r = spot(id), at = r === 0 ? "holds the Cup" : "is #" + r, me = playing();
+    if (mine(id)) {
+      if (r !== undefined) return "<span>This club " + at + ".</span>" + go(SITE, "See the ladder");
+      if (B.signups.some((p) => p.no === id)) return "<span>This club is in the hat for the blind draw.</span>" + go(SITE, "See who's in");
+      const top = document.querySelector(".clubtop h1"), name = top ? [...top.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join(" ").trim() : "";
+      const mineOn = ME && ME.me; return mineOn ? "" : "<span>The soccer ladder is open.</span>" + go(SITE + "?club=" + id + "&clubname=" + encodeURIComponent(name.slice(0, 60)) + "#me", "📝 Sign up this club", "sbx-sc-main");
+    }
+    if (r === undefined) return "";
+    const line = "<span>This club " + at + ".</span>", my = spot(me), c = B.charges.find((x) => x.status === "Open" && x.ch.no === me && x.df.no === id);
+    if (say && say.id === id) return "<span>" + esc(say.text) + "</span>" + (say.ok ? "" : btn("ok", "OK"));
+    if (c || (ME && ME.open && ME.open.no === id && ME.open.status === "Open")) { const x = ME && ME.open && ME.open.no === id ? ME.open : { by: c.by, mine: true, need: c.need, type: c.type }; return "<span>" + (x.mine || x.type === "Final" ? "You need " + need(x.need) + " here. Press <b>Play an exhibition</b> by " + esc(when(x.by)) + "." : "They charged you. They start the match by " + esc(when(x.by)) + ".") + "</span>"; }
+    if (B.phase !== "open" || my === undefined || my === 0) return line + go(SITE, "See the ladder");
+    if (!link()) return (r === 0 ? my <= B.openTo : my > r && my - r <= B.rules.reach) ? line + go(SITE + "#me", "⚔️ Charge") : line;
+    const t = ME && ME.targets.find((x) => x.no === id); if (!t) return line;
+    if (sure === id) return "<span>Charge them? You need " + need(t.need) + ", and you have " + (B.rules.hours === 1 ? "an hour" : B.rules.hours + " hours") + " to start the match.</span>" + btn("charge", busy ? "Charging…" : "⚔️ Yes, charge", "sbx-sc-main") + btn("no", "Cancel");
+    return line + btn("ask", "⚔️ Charge · " + need(t.need), "sbx-sc-main");
+  }
+  async function charge(id) {
+    busy = true; draw(); const r = await ask({ do: "charge", no: id }); busy = false; sure = "";
+    if (r && r.state) ME = r.state;
+    say = { id, ok: !!(r && r.ok), text: r && r.ok ? "Charged! Now press Play an exhibition on this page" + (r.state && r.state.open ? " by " + when(r.state.open.by) : "") + ". It starts right away." : r ? r.error || "That didn't work. Try again." : "No answer yet. Look at the ladder before you charge again: it may already be in." };
+    draw();
+  }
+  function draw() {
+    const id = num(location.hash), top = document.querySelector(".clubtop"), old = document.getElementById("sbx-soccup"), h = on() && id && top ? inside(id) : "";
+    if (!h) { old?.remove(); return; }
+    if (old && old.dataset.key === h && old.isConnected) return;
+    const el = document.createElement("div"); el.id = "sbx-soccup"; el.dataset.key = h; el.setAttribute("role", "status");
+    el.innerHTML = '<b class="sbx-sc-t">🏆 Keep the Cup</b>' + h;
+    el.onclick = (e) => { const a = e.target.closest("[data-sc]")?.dataset.sc; if (!a || busy) return; if (a === "ask") { sure = id; draw(); } if (a === "no") { sure = ""; draw(); } if (a === "ok") { say = null; meAt = 0; look(); draw(); } if (a === "charge") charge(id); };
+    const f = old && old.contains(document.activeElement); if (old) old.replaceWith(el); else top.after(el); if (f) el.querySelector("button")?.focus();
+  }
+  const touch = matchMedia("(pointer: coarse)").matches, CSS = `
+#sbx-soccup{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:10px 0 4px;padding:8px 14px;border:1px solid var(--line,#cbd5e1);border-left:5px solid #f5b301;border-radius:10px;background:var(--panel,#fff);color:var(--ink,#111);font:500 15px/1.4 Barlow,system-ui,sans-serif}
+#sbx-soccup *{box-sizing:border-box}
+#sbx-soccup .sbx-sc-b{all:unset;box-sizing:border-box;cursor:pointer;min-height:${touch ? 44 : 34}px;display:inline-flex;align-items:center;padding:6px 14px;border:1px solid var(--line,#cbd5e1);border-radius:999px;color:var(--ink,#111);font:700 14px/1.2 Barlow,system-ui,sans-serif}
+#sbx-soccup .sbx-sc-main{background:#f5b301;border-color:#f5b301;color:#111}
+#sbx-soccup .sbx-sc-b:focus-visible{outline:3px solid #f5b301;outline-offset:2px}
+#sbx-soccup .sbx-sc-b:disabled{opacity:.6}`;
+  function look() {
+    if (document.hidden || !on() || !num(location.hash)) return;
+    if (!document.getElementById("sbx-soccup-css")) { const s = document.createElement("style"); s.id = "sbx-soccup-css"; s.textContent = CSS; (document.head || root).append(s); }
+    board(); const id = num(location.hash); if (B && B.form && (spot(id) !== undefined || mine(id))) who(); draw();
+  }
+  let due = 0; const soon = () => { if (!due) due = setTimeout(() => { due = 0; look(); }, 120); };
+  look(); addEventListener("hashchange", () => { sure = ""; if (say && say.ok) say = null; soon(); });
+  new MutationObserver(soon).observe(document.getElementById("view") || document.body, { childList: true, subtree: true });
+  setInterval(look, 5000); document.addEventListener("visibilitychange", look);
 })();
 if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q) localStorage.setItem("sbx-lab", q[1]); return /^\/soccer(?:\/|$)/.test(location.pathname) && localStorage.getItem("sbx-lab") === "1"; } catch (_) { return false; } })()) {
 // 📍 Soccer Standard Trainer stations (Benton, Jan 1 2027: "Too much going on with the drills. Can they just be permanent on the field like actual stations? Shooting line
@@ -1961,7 +2048,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.466.2";   // filled in by the build
+  const KIT_VERSION = "1.467.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -2144,7 +2231,7 @@ const SBX_MOBILE = true;
     ["daylead", "📅 Today's leaders on the Leagues page (📊 Stats): today's and yesterday's top hitters and pitchers (hits, homers, RBI, strikeouts, fastest pitch, shutout innings)"], ["nohit", "🎯 No-hitters and 🏆 perfect games: a SmallCast slide with the latest, the whole history under 🏅 Honors in 📊 Stats on the Leagues page, and trophies by the pitchers and clubs who threw them"],
     ["tabs", "🗂️ Quick tabs: your picked clubs as tabs beside SmallBall's club picker"], ["selector", "🔽 Club picker: easy to read, most recent clubs first"], ["logos", "🖼️ Club logos next to club names"], ["newclub", "🆕 New clubs today: a strip in the Team Explorer listing every club founded today"], ["explook", "🔭 Team Explorer in your SmallBall look: Dark mode carries over, a sticky filter bar, tidier table and the New clubs today strip"], ["team05", "🏠 New page layouts: your team page, Help, Shop and News in the same layout as Home Plate and Leagues, in the 2005 look or Modern. Add or move kit features with 🧩 Build my page"], ["peaks", "🏅 Peak badges on team pages, like 2005: a spinning 9★ or 10★ for a club's best-ever stars and the highest ProLeague it has reached, each with a label"], ["honor", "🎖️ Honor badge on every club's page: SBPR (SmallBall Power Rating, this season) with its 🥇🥈🥉 tier, and Honor (the stars of the clubs it has beaten, whole career), linked to the Honor List"], ["logotrim", "✂️ Trim white boxes off logos: a round patch or badge on a white square gets see-through corners (only the white touching the outside edge)"], ["noflags", "🚩 Hide country flags next to club names (off to start)"], ["nokits", "⚪ Hide the round team-color badges (off to start; a club's logo still shows)"], ["logoshare", "🤝 Shared club logos: share yours, and see the ones other Club Kit users shared"], ["kitlogos", "🖼 Club logos in more places: the Team Explorer (list and club drawer) and the Season page standings show each club's logo in place of its team-color badge"],
     ["dash", "🧢 Club dashboard: a card for each of your clubs at the top of the club page"], ["season", "⏳ Season clock: how long the season has left"], ["tier", "📶 Tier watch: how close each club is to its next star tier"], ["train", "⏰ Train times: when each club can train again"], ["totop", "⬆ Back-to-top button (bottom right) that takes you back up to your club cards"], ["clans", "🛡️ Clans: My Clan in the menus, the owner's clan tag next to the club name on team pages, and a one-time note when one of your clubs carries an old clan's tag"], ["explorer", "🔭 Explorer link in the top menu (the site's Team explorer, normally only in the footer)"], ["scout", "🔎 Scouting report (record, lineup card, hot and cold, pitching) and ⚔️ rivalry on other clubs' pages"], ["alerts", "🔔 Alerts and inbox: charges, the Bell, wagers and tournament matches (top right)"], ["tplan", "🧰 Trainer’s Assistant Kit: the 📋 Trainer’s Assistant ClipBoard (training plans, roles, presets, weekly schedule) on your club page and both trainers, its guide on the Standard Trainer, and a live board under the trainer"], ["hotcold", "🔥🧊 Hot and cold tags in the squad (last 10 games vs the 15 before)"],
-    ["alert", "🔖 Ready to train: the browser tab's title tells you when a club can train"], ["parks", "🏟️ Stadium records on the club page"], ["hillcard", "⛰️ Hold the Hill card (bottom right): your ladder spot, who you can charge, your Club Bucks"], ["hillmini", "🃏 Mini Hill & Farm cards: one line and one button each, ▸ Full for the whole card"], ["hillpage", "⛰️ Hold the Hill full page: the whole Hill inside SmallBall (your spot and who you can charge, the ladder, results, Club Bucks, the book). Opens from the Hill cards' 📊 links and the Hill menu link"], ["tourpage", "🏆 Tournaments full page: live brackets inside SmallBall (your matches with ▶ Start, who's in, the whole bracket, scramble scorecards). Opens from the tournament cards' 🗂️ links, the 🏆 chip and the Tournaments menu link"], ["achtidy", "🎖 Tidy the Achievements section: medals on your stadium cards, Country tour shows where you've played, Earned badges first"], ["games", "📅 Season games views on the club page"],
+    ["alert", "🔖 Ready to train: the browser tab's title tells you when a club can train"], ["parks", "🏟️ Stadium records on the club page"], ["hillcard", "⛰️ Hold the Hill card (bottom right): your ladder spot, who you can charge, your Club Bucks. Also 🏆 Keep the Cup on soccer club pages"], ["hillmini", "🃏 Mini Hill & Farm cards: one line and one button each, ▸ Full for the whole card"], ["hillpage", "⛰️ Hold the Hill full page: the whole Hill inside SmallBall (your spot and who you can charge, the ladder, results, Club Bucks, the book). Opens from the Hill cards' 📊 links and the Hill menu link"], ["tourpage", "🏆 Tournaments full page: live brackets inside SmallBall (your matches with ▶ Start, who's in, the whole bracket, scramble scorecards). Opens from the tournament cards' 🗂️ links, the 🏆 chip and the Tournaments menu link"], ["achtidy", "🎖 Tidy the Achievements section: medals on your stadium cards, Country tour shows where you've played, Earned badges first"], ["games", "📅 Season games views on the club page"],
     ["opps", "🆚 Most played opponents"], ["squadtp", "🔋 TP column in the squad"], ["lnf", "🧬 Learn and forget rates: how fast each of your own men learns and forgets each skill. In the Training log, the player window and the Rookie ticket box, and when you hover a skill in the squad list and the trainers"], ["squadview", "🔀 Squad: Skills / Stats views"], ["mood", "🙂 Mood faces in the squad"], ["pitching", "🥎 Pitching stats in the squad"], ["compare", "🗓️ Compare two date ranges"], ["recap", "📊 Training Effectiveness for your clubs"], ["notes", "📝 Team notes"], ["teamtabs", "🗂️ Team page tabs on computers: 🧢 Squad & Lineup (the Lineup Builder right under the squad), 📈 Games & Trends, 🏟 Stadiums, 🎒 Inventory & Tickets, 🏅 Achievements, 🔋 Passive and ☰ All (off = the whole page in one scroll; phones and iPads always have tabs)"], ["livebar", "🚥 Live games bar: stack, row or hide"], ["grades", "🌈 Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
     ["cd", "⏲️ Game countdown: when each club can play again"], ["cdding", "🛎️ Chime when a club can play again (off to start)"], ["cdhide", "🙈 Hide scores of games still on the air behind their countdown (click to reveal)"],
     ["freeze", "🧊 Freeze records and stats until a game's report airs (off to start)"], ["skinbtn", "🏟 Stadium skins: your own picture for each park (in the 🧰 Club Kit menu)"], ["radio", "📻 SmallBall Radio (Mack and Dewey on the air all over SmallBall: games, training, scores and league news)"], ["optimizer", "🧪 PlayerOptimizer III by Jon2s (AUTO-OPTIMIZE next to Save)"], ["rotate", "🔁 Rotate Bench for Passive Training (next to Save)"], ["builder", "🧩 Lineup Builder: drag-and-drop lineup, your own preset, and 📌 Use this for all my teams (above the lineup editor)"],
@@ -6235,6 +6322,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.467.0", d: "Jan 1", k: "big", items: ["🏆⚽ <b>Keep the Cup, the soccer ladder, is open.</b> It’s Hold the Hill, but soccer: one club holds the Cup, and everybody below can charge up and take it. Open your own soccer club’s page and press <b>Sign up this club</b>. Later, a club you can charge has a <b>⚔️ Charge</b> button on its page. The ladder is at smallball.club/cup."] },
     { v: "1.466.2", d: "Jan 1", k: "fix", items: ["👆 Soccer trainers on phones and iPads, in the Lab: tap a man, then the station you want him at. Every man has his own rest spot, the Deluxe Trainer opens first for clubs that own it, and you can zoom and swipe between its stations. The Skill Board sorts."] },
     { v: "1.466.1", d: "Jan 1", k: "fix", items: ["📍 Soccer trainer on phones and iPads, in the Lab: four permanent stations (Shooting line with a keeper, Dribble box, Passing circle, 1-on-1) instead of the drill row."] },
     { v: "1.466.0", d: "Jan 1", items: ["🖼️ <b>Soccer clubs get their own logos.</b> Open your soccer club’s page and press Add a logo: upload one, open the Logo Maker (it has soccer shapes now), or take a quick one. It shows on every badge in soccer, and Share puts it in front of everyone with the Club Kit. Baseball logos stay as they are, even where the club numbers match."] },
