@@ -119,7 +119,7 @@
 #sbx-sbdots{position:absolute;left:8px;right:8px;top:3px;height:9px;pointer-events:none}html.sbx-pfull #match>.bar #sbx-sbdots{top:-1px}
 #match #sbx-sbdots#sbx-sbdots button{all:unset;box-sizing:border-box;position:absolute;width:11px;height:11px;min-height:0!important;padding:0!important;top:-1px;margin-left:-5px;border-radius:50%;background:var(--k)!important;border:2px solid #fff!important;box-shadow:0 0 0 1px #111!important;pointer-events:auto;cursor:pointer}
 #match #sbx-sbdots#sbx-sbdots button::after{content:"";position:absolute;inset:-6px -5px -3px;border-radius:50%}
-#match #sbx-sbdots#sbx-sbdots button.off{background:#fff!important;border:3px solid var(--k)!important}#match #sbx-sbdots#sbx-sbdots button.goal{width:15px;height:15px;top:-3px;margin-left:-7px;border:3px solid #ffd34d!important}
+#match #sbx-sbdots#sbx-sbdots button.off{background:#0b1730!important;border:3px solid var(--k)!important;box-shadow:0 0 0 1px #fff!important}#match #sbx-sbdots#sbx-sbdots button.goal{width:15px;height:15px;top:-3px;margin-left:-7px;border:3px solid #ffd34d!important}
 #match #sbx-sbdots button:hover,#match #sbx-sbdots button:focus-visible{outline:2px solid #f5b301;outline-offset:1px}
 #match #sbx-sbdots.live button{pointer-events:none}
 #sbx-cast{box-sizing:border-box;color-scheme:dark;scrollbar-color:#f5b301 #1a2850;position:relative;z-index:3;background:#0f1a3a;color:#eef2ff;border:1px solid #2c3c6c;border-top:0;border-radius:0 0 12px 12px;padding:10px 14px;font:400 14px/1.3 Arial,sans-serif;display:grid;grid-template-columns:230px minmax(0,1fr) 230px;gap:0 16px;align-items:start}
@@ -129,10 +129,12 @@ html.sbx-pfull #match>#sbx-cast{order:4}
 #sbx-cast svg{border-radius:6px;border:1px solid #2c3c6c}
 #sbx-cast .sbx-ch{display:flex;align-items:center;gap:6px;font-weight:700;margin:0 0 5px;min-width:0}#sbx-cast .sbx-ch u{text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #sbx-cast .sbx-ch i,#sbx-cast .sbx-cmom i{width:12px;height:12px;border-radius:50%;border:1px solid #fff;flex:none}
-#sbx-cast .sbx-cdot{cursor:pointer;outline:none}#sbx-cast .sbx-cdot:focus-visible .sbx-chit{stroke:#f5b301;stroke-width:.8}
+#sbx-cast .sbx-ch em{margin-left:auto;flex:none;font:400 14px/1.2 Arial,sans-serif;color:#c6d0ee}
+#sbx-cast .sbx-ckey{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;color:#c6d0ee;font-size:13px}#sbx-cast .sbx-ckey span{display:inline-flex;align-items:center;gap:5px}#sbx-cast .sbx-ckey svg{width:17px;height:17px;border:0;border-radius:0}
+#sbx-cast .sbx-cdot{cursor:pointer;outline:none}#sbx-cast .sbx-cdot:hover .sbx-chit{fill:#fff;fill-opacity:.18}#sbx-cast .sbx-cdot:focus-visible .sbx-chit{stroke:#f5b301;stroke-width:.8}
 #sbx-cast .sbx-ctop{display:flex;align-items:center;gap:10px;margin:0 0 3px}#sbx-cast .sbx-csay{flex:1;min-width:0;color:#c6d0ee}#sbx-cast .sbx-csay b{color:#ffd34d}
 #sbx-cast button{all:unset;box-sizing:border-box;cursor:pointer;color:#fff;background:#22336a;border:1px solid #40528c;border-radius:6px;padding:5px 9px;font:600 13px/1.2 Arial,sans-serif;flex:none}#sbx-cast button:hover{background:#30447f}
-#sbx-cast .sbx-cmom{list-style:none;margin:0;padding:0;overflow:auto;max-height:112px}
+#sbx-cast .sbx-cmom{list-style:none;margin:0;padding:0;overflow:auto;max-height:104px}
 #sbx-cast .sbx-cmom li{display:flex;align-items:center;gap:8px;padding:3px 4px 3px 0;border-top:1px solid #2a3c66;margin:0;min-height:34px}#sbx-cast .sbx-cmom li:first-child{border-top:0}
 #sbx-cast .sbx-cmom .t{width:42px;flex:none;color:#a9b5d6;font-variant-numeric:tabular-nums}#sbx-cast .sbx-cmom .w{flex:1;min-width:0;overflow-wrap:anywhere}#sbx-cast .sbx-cmom .g{font-weight:700;color:#ffd34d}
 #sbx-cast .sbx-cnone{color:#a9b5d6;margin:0}
@@ -154,14 +156,18 @@ html.sbx-pfull #match>#sbx-cast{order:4}
   const far = (s) => Math.round(Math.hypot(50 - s.x, s.y));
   const how = (s, t) => (t < s.end ? "On its way" : SAY[s.how]);
   const kind = (s, t) => (t < s.end ? "on" : s.how === "goal" ? "goal" : s.on ? "on" : "off");
-  // one half pitch for each club, its goal at the top, both halves of the match; a shot from its own half sits on the bottom edge
-  const spot = (s) => [-s.y, Math.min(39, 50 - s.x)].map((v) => +v.toFixed(1)), gate = (s) => -s.gy.toFixed(1);
-  const HALF = `<rect x="-37" y="-4" width="74" height="46" fill="#2f7d3c"/><g fill="none" stroke="#fff" stroke-opacity=".7" stroke-width=".5"><path d="M-35 42V0H35V42M-20.2 0V16.5H20.2V0M-9.2 0V5.5H9.2V0M-7.3 16.5a9.15 9.15 0 0 0 14.6 0"/></g><path d="M-3.66 0v-2.4h7.32V0" fill="none" stroke="#fff" stroke-width="1"/>`;
-  function mark(x, y, kind, c, k) {
-    if (kind === "goal") return `<circle cx="${x}" cy="${y}" r="${3.2 * k}" fill="#ffd34d" stroke="#111" stroke-width=".4"/><circle cx="${x}" cy="${y}" r="${1.8 * k}" fill="${c}" stroke="#111" stroke-width=".3"/>`;
-    if (kind === "on") return `<circle cx="${x}" cy="${y}" r="${2.4 * k}" fill="${c}" stroke="#fff" stroke-width="${0.9 * k}"/>`;
-    const d = 1.9 * k, p = `M${x - d} ${y - d}l${2 * d} ${2 * d}M${x + d} ${y - d}l${-2 * d} ${2 * d}`; return `<path d="${p}" stroke="#fff" stroke-width="${2.2 * k}" stroke-linecap="round"/><path d="${p}" stroke="${c}" stroke-width="${1.2 * k}" stroke-linecap="round"/>`;
+  // one map for each club, its goal at the top, both halves of the match (Benton, Jan 1 2027: "a little clearer and more polished"). It shows the last
+  // 30 m and 27 m to each side of the middle; a shot from further out sits on the edge. Quiet, dark grass so the shots stand out.
+  const spot = (s) => [Math.max(-25, Math.min(25, -s.y)), Math.max(1.5, Math.min(27.5, 50 - s.x))], gate = (s) => -s.gy.toFixed(1), d1 = (v) => +v.toFixed(1);
+  const HALF = `<rect x="-27" y="-4.5" width="54" height="34.5" fill="#1f5a36"/>${[0, 11, 22].map((y) => `<rect x="-27" y="${y}" width="54" height="5.5" fill="#fff" fill-opacity=".05"/>`).join("")}<rect x="-3.66" y="-2.6" width="7.32" height="2.6" fill="#fff" fill-opacity=".16"/><path d="M-1.8-2.6V0M0-2.6V0M1.8-2.6V0M-3.66-1.3H3.66" stroke="#fff" stroke-opacity=".3" stroke-width=".2"/><path d="M-27 0H27M-20.2 0V16.5H20.2V0M-9.2 0V5.5H9.2V0M-7.3 16.5a9.15 9.15 0 0 0 14.6 0" fill="none" stroke="#fff" stroke-opacity=".68" stroke-width=".4"/><circle cy="11" r=".5" fill="#fff" fill-opacity=".6"/><path d="M-3.66 0v-2.6h7.32V0" fill="none" stroke="#fff" stroke-width=".8" stroke-linejoin="round"/>`;
+  // gold with a dark middle = goal, the club's color = on goal, hollow = off target
+  function mark(x, y, kind, c, r) {
+    if (kind === "goal") return `<circle cx="${x}" cy="${y}" r="${d1(r * 1.55)}" fill="#ffd34d" fill-opacity=".28"/><circle cx="${x}" cy="${y}" r="${d1(r * 1.15)}" fill="#ffd34d" stroke="#1a1300" stroke-width="${r * 0.14}"/><circle cx="${x}" cy="${y}" r="${d1(r * 0.42)}" fill="#1a1300"/>`;
+    if (kind === "on") return `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#fff" stroke-width="${r * 0.3}"/>`;
+    return `<circle cx="${x}" cy="${y}" r="${d1(r * 0.9)}" fill="#0f2a1c" fill-opacity=".75" stroke="#fff" stroke-width="${d1(r * 0.36)}"/>`;
   }
+  // shots from nearly the same spot are nudged apart until each one can be seen
+  const apart = (list, gap) => { const p = list.map(spot); for (let n = 0; n < 24; n++) { let hit = false; for (let a = 0; a < p.length; a++) for (let b = a + 1; b < p.length; b++) { let x = p[b][0] - p[a][0], y = p[b][1] - p[a][1], d = Math.hypot(x, y); if (d >= gap - 0.01) continue; hit = true; if (d < 0.05) { x = Math.cos(b * 2.4); y = Math.sin(b * 2.4); d = 1; } const k = (gap - Math.min(d, gap)) / 2 / d || gap / 2; p[a][0] -= x * k; p[a][1] -= y * k; p[b][0] += x * k; p[b][1] += y * k; } for (const q of p) { q[0] = Math.max(-25, Math.min(25, q[0])); q[1] = Math.max(1.5, Math.min(27.5, q[1])); } if (!hit) break; } return p.map((q) => q.map(d1)); };
   // where a moment sits on SmallBall's time slider: it leaves out the half time break, and each half starts 2.5 seconds before its kick-off
   const along = (t) => { let all = 0, upto = 0; R.starts.forEach((s, i) => { const a = s - 2500, b = of.halves?.[i] ?? of.length; all += b - a; upto += Math.max(0, Math.min(t, b) - a); }); return (upto / all) * 100; };
   const el = (tag, cls, p = {}) => Object.assign(document.createElement(tag), { className: cls }, p);
@@ -177,7 +183,13 @@ html.sbx-pfull #match>#sbx-cast{order:4}
     // SmallBall's own totals once the match is over (the page hides them until then)
     const off = (id) => { const b = [...($(id)?.querySelectorAll("b") || [])].map((e) => parseInt(e.textContent, 10)); return done && b.length === 2 && b.every((v) => v >= 0) ? b : null; };
     const all = off("s-shots") || n(() => true), rows = [["Shots", all], ["On goal", off("s-on") || n((s) => s.on && t >= s.end)], ["Corners", off("s-corner") || ev("corner")], ["Offside", off("s-off") || ev("offside")]], short = all[0] + all[1] - shots.length;
-    const map = (side, big) => { const m = big ? 1 : 1.25; return `<svg viewBox="-37 -4 74 46" ${big ? `role="group" aria-label="Where ${esc(club(side))} shot from"` : 'aria-hidden="true"'}>${HALF}${shots.filter((s) => s.side === side).sort((a, b) => (a === pick) - (b === pick)).map((s) => { const [x, y] = spot(s); return (s === pick ? `<path d="M${x} ${y}L${gate(s)} 0" stroke="#ffd34d" stroke-width="${m}"${t >= s.end && s.how === "blocked" ? ' stroke-dasharray="1.6 1.4"' : ""}/>` : "") + (big ? `<g class="sbx-cdot" data-t="${s.t}" tabindex="0" role="button" aria-label="${esc(when(s, t) + ", " + man(s) + ", " + how(s, t))}">${mark(x, y, kind(s, t), C[side], s === pick ? 1.2 : 1)}<circle class="sbx-chit" cx="${x}" cy="${y}" r="4" fill="transparent"/></g>` : mark(x, y, kind(s, t), C[side], m)); }).join("")}</svg>`; };
+    const map = (side, big) => {
+      const mine = shots.filter((s) => s.side === side), r = big ? 1.65 : 2.1, P = apart(mine, r * 2.35), line = (s, i) => `M${P[i][0]} ${P[i][1]}L${gate(s)} ${kind(s, t) === "off" ? -3.4 : -0.6}`, at = mine.indexOf(pick);
+      const dot = (s, i) => { const [x, y] = P[i], m = mark(x, y, kind(s, t), C[side], r), ring = s === pick ? `<circle cx="${x}" cy="${y}" r="${d1(r * 1.75)}" fill="none" stroke="#ffd34d" stroke-width="${r * 0.28}"/>` : ""; return big ? `<g class="sbx-cdot" data-t="${s.t}" tabindex="0" role="button" aria-label="${esc(when(s, t) + ", " + man(s) + ", " + how(s, t))}"><title>${esc(`${man(s)}, ${when(s, t)}: ${how(s, t)}, ${far(s)} m`)}</title>${ring}${m}<circle class="sbx-chit" cx="${x}" cy="${y}" r="${r * 2}" fill="transparent"/></g>` : ring + m; };
+      const order = mine.map((s, i) => [s, i]).sort((a, b) => (a[0] === pick) - (b[0] === pick) || (kind(a[0], t) === "goal") - (kind(b[0], t) === "goal"));
+      return `<svg viewBox="-27 -4.5 54 34.5" ${big ? `role="group" aria-label="Where ${esc(club(side))} shot from"` : 'aria-hidden="true"'}>${HALF}${big ? `<path d="${mine.map((s, i) => (i === at ? "" : line(s, i))).join("")}" stroke="#fff" stroke-opacity=".22" stroke-width=".3"/>` : ""}${at >= 0 ? `<path d="${line(pick, at)}" stroke="#ffd34d" stroke-width="${big ? 0.55 : 0.8}" stroke-linecap="round"${t >= pick.end && pick.how === "blocked" ? ' stroke-dasharray="1.2 1.4"' : ""}/>` : ""}${order.map(([s, i]) => dot(s, i)).join("")}</svg>`;
+    };
+    const key = [["goal", "Goal"], ["on", "On goal"], ["off", "Off target"]].map(([k, w]) => `<span><svg viewBox="-3 -3 6 6" aria-hidden="true">${mark(0, 0, k, "#8fa2c7", 1.7)}</svg>${w}</span>`).join("");
     [0, 1].forEach((i) => {
       put(B.st[i], rows.map(([w, v]) => `<span><b>${v[i]}</b>${w}</span>`).join("")); put(B.map[i], map(i)); B.map[i].setAttribute("aria-label", `${club(i)} shot map. Open the big one`);
     });
@@ -189,10 +201,10 @@ html.sbx-pfull #match>#sbx-cast{order:4}
     B.dots.classList.toggle("live", live);
     put(B.dots, shots.map((s) => { const g = kind(s, t), c = C[s.side]; return `<button type="button" class="${g}" style="left:${along(g === "goal" ? s.end : s.t).toFixed(2)}%;--k:${c}" ${live ? 'tabindex="-1" aria-hidden="true"' : `data-go="${s.t}" title="${esc(how(s, t) + ": " + man(s))}" aria-label="Watch: ${esc(how(s, t) + ", " + man(s))}"`}></button>`; }).join(""));
     if (!open) { box.replaceChildren(); return; }
-    const go = (m) => (live || m.up ? "" : `<button type="button" data-go="${m.t}" aria-label="Watch ${esc(m.at || clock(m.t))} again">Watch</button>`), side = (i) => `<section><div class="sbx-ch"><i style="background:${C[i]}"></i><u>${esc(club(i))}</u></div>${map(i, 1)}</section>`;
+    const go = (m) => (live || m.up ? "" : `<button type="button" data-go="${m.t}" aria-label="Watch ${esc(m.at || clock(m.t))} again">Watch</button>`), side = (i) => `<section><div class="sbx-ch"><i style="background:${C[i]}"></i><u>${esc(club(i))}</u><em>${all[i]} ${all[i] === 1 ? "shot" : "shots"}</em></div>${map(i, 1)}</section>`;
     const keepY = box.querySelector(".sbx-cmom")?.scrollTop || 0, focus = document.activeElement?.closest?.("#sbx-cast [data-t],#sbx-cast button"), fk = focus && (focus.dataset.go ? `[data-go="${focus.dataset.go}"]` : focus.dataset.t ? `.sbx-cdot[data-t="${focus.dataset.t}"]` : ".sbx-cx");
     box.innerHTML = `${side(0)}<section class="sbx-cmid"><div class="sbx-ctop"><div class="sbx-csay">${pick ? `<b>${esc(how(pick, t))}: ${esc(man(pick))}</b><br>${esc(when(pick, t))}, ${esc(club(pick.side))}, from ${far(pick)} m` : "No shots yet. Each one lands here as it is taken."}</div><button type="button" class="sbx-cx" aria-label="Close the big shot map">Close</button></div>
-${mom.length ? `<ul class="sbx-cmom" tabindex="0" aria-label="Moments, newest first">${mom.map((m) => `<li><span class="t">${m.at || clock(m.t)}</span><i style="background:${C[m.side]}"></i><span class="w${m.goal ? " g" : ""}">${esc(m.w + m.d)}</span>${go(m)}</li>`).join("")}</ul>` : ""}${done && short > 0 ? `<p class="sbx-cnone">${short} more that SmallBall counted ${short > 1 ? "are" : "is"} not on the map.</p>` : ""}</section>${side(1)}`;
+${mom.length ? `<ul class="sbx-cmom" tabindex="0" aria-label="Moments, newest first">${mom.map((m) => `<li><span class="t">${m.at || clock(m.t)}</span><i style="background:${C[m.side]}"></i><span class="w${m.goal ? " g" : ""}">${esc(m.w + m.d)}</span>${go(m)}</li>`).join("")}</ul>` : ""}${done && short > 0 ? `<p class="sbx-cnone">${short} more that SmallBall counted ${short > 1 ? "are" : "is"} not on the map.</p>` : ""}<div class="sbx-ckey">${key}</div></section>${side(1)}`;
     const u = box.querySelector(".sbx-cmom"); if (u) u.scrollTop = keepY; if (fk) box.querySelector(fk)?.focus({ preventScroll: true });
   }
 

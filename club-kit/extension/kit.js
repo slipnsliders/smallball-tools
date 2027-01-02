@@ -154,7 +154,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.470.0";   // filled in by the build
+  const KIT_VERSION = "1.470.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4440,6 +4440,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.470.1", d: "Jan 1", sw: ["soccast"], items: ["⚽🎯 <b>Clearer soccer shot maps.</b> Closer in on the goal, on darker grass. Goals are gold, shots on goal wear the club's color, misses are hollow, and shots from the same spot no longer pile up. The big map has a key and a faint line to where each shot went."] },
     { v: "1.470.0", d: "Jan 1", sw: ["socdrills"], items: ["📍 <b>Stations in the soccer Standard Trainer.</b> Four painted spots on the grass: a shooting line, a dribble box, a passing circle and a 1-on-1 zone. Pick a man, then the station you want him at. Balls and men stay inside the lines.", "👟 <b>Boots Off,</b> in both soccer trainers: no Running or Reaction, so the TP goes into ball skills. It starts on in the Standard Trainer and off in the Deluxe Trainer, where a gold frame shows when it is on."] },
     { v: "1.469.0", d: "Jan 1", sw: ["socleagues"], items: ["⚽🏟 <b>Soccer has a new Leagues page,</b> laid out like baseball's: the season clock, where each of your clubs stands, the full BigLeague table, and a table for each star league with first place in gold. Press a heading to sort, or find a club or owner. Soccer has no ProLeague yet, and the page says so. The button at the bottom brings back SmallBall's own table."] },
     { v: "1.468.1", d: "Jan 1", k: "fix", items: ["👟 Soccer trainer: the names at a station sit side by side with room between them again."] },
