@@ -1,6 +1,6 @@
 // 🎨 Style check (Slip, Dec 21: "Quick fixes, then one style"). Keeps the look from drifting again: the Dec 13 cleanup
 // cut the kit to 17 text sizes, and eight days later it was back at 33. This fails when a change adds a NEW one-off:
-//   Club Kit (club-kit/extension/*.js, not Lithodora's radio.js, and not the What's new list): text sizes, corner sizes, colors
+//   Club Kit (club-kit/extension/*.js, not Lithodora's radio.js, not the Driver.js copy tour-lib.js, and not the What's new list): text sizes, corner sizes, colors
 //   Website (docs/**/*.html, *.css, *.js, *.mjs, not the pages with their own art): fonts; and every page loads assets/one-style.css
 //   node tools/style-check.mjs              check (exit 1 on something new)
 //   node tools/style-check.mjs --list       show everything in use, with how often
@@ -15,7 +15,7 @@ const add = (kind, v, at) => { found[kind][v] = (found[kind][v] || 0) + 1; (wher
 const hex = (h) => { h = h.toLowerCase(); return h.length === 4 ? "#" + [...h.slice(1)].map((c) => c + c).join("") : h; };
 
 const kit = path.join(root, "club-kit/extension");
-for (const f of fs.readdirSync(kit).filter((f) => f.endsWith(".js") && f !== "radio.js")) {
+for (const f of fs.readdirSync(kit).filter((f) => f.endsWith(".js") && f !== "radio.js" && f !== "tour-lib.js")) {
   let inLog = false;
   fs.readFileSync(path.join(kit, f), "utf8").split("\n").forEach((L, i) => {
     if (/\bCHANGELOG\s*=\s*\[/.test(L)) inLog = true;
