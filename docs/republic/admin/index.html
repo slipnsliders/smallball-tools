@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🗺 Soccer Republic · admin</title><meta name="robots" content="noindex">
+<!-- 🗺 Benton's page (Jan 2, 2027): names on smallball.club/republic/ go live with no approval, and this is where he changes or takes them down.
+     Talks to the bot's POST /republic with the admin key (same key as the other admin pages, kept only in this tab's sessionStorage).
+     Not linked from any public page. Test: node tools/republic-test.mjs -->
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{color-scheme:light dark;--bg:light-dark(#F3F5F9,#0C1220);--card:light-dark(#FFFFFF,#141C2E);--ink:light-dark(#121A2B,#E6EBF5);--mute:light-dark(#566176,#9AA6BD);--line:light-dark(#DDE3EC,#26314A);--blue:light-dark(#1B4F9C,#7FA8EA);--gold:#F2B84B;--good:light-dark(#17753F,#4ADE80);--bad:light-dark(#B42318,#f87171)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif}
+a{color:var(--blue)}button{font:inherit;cursor:pointer}button:disabled{opacity:.5;cursor:default}[hidden]{display:none!important}
+header{background:#0E2A5C;color:#F6F3EA;padding:14px 18px}header a{color:#F6F3EA;font-size:14px}h1{margin:4px 0 0;font-size:26px}
+main{max-width:760px;margin:0 auto;padding:18px;display:flex;flex-direction:column;gap:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+label{display:block;font-weight:700;margin-top:10px}
+input{display:block;font:inherit;padding:8px 12px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:min(420px,100%);margin-top:4px}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--gold);color:#1b1300;font-weight:700;margin:8px 6px 0 0}
+.btn.s{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:500}.btn.r{color:var(--bad)}
+.muted{color:var(--mute);font-size:14px}.err{color:var(--bad)}.good{color:var(--good);font-weight:700}p{margin:4px 0;overflow-wrap:anywhere}
+.ra-row{border-top:1px solid var(--line);padding:12px 0}.ra-row:first-child{border-top:0}.ra-n{font-size:18px;font-weight:700}
+</style><link rel="stylesheet" href="../../assets/one-style.css?v=1"></head><body>
+<header><a href="../">The Soccer Republic page</a><h1>🗺 Soccer Republic claims</h1></header>
+<main><form class="box" id="gate"><label for="k" style="margin-top:0">Admin key</label><input id="k" type="password" autocomplete="current-password"><button class="btn">Open</button></form>
+<p id="msg" role="status" hidden></p><div class="box" id="list" hidden></div><div class="box" id="no" hidden></div></main>
+<script>(function () {
+  'use strict';
+  var $ = function (i) { return document.getElementById(i); }, esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var key = '', L = [], NO = [], ed = '', busy = false;
+  function say(t, good) { $('msg').hidden = !t; $('msg').textContent = t || ''; $('msg').className = good ? 'good' : 'err'; }
+  function call(b, done) {
+    if (busy) return; busy = true; say('');
+    fetch('https://smallball-bot.bamafan425.workers.dev/republic', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ key: key }, b)) }).then(function (r) { return r.json(); }).catch(function () { return { error: 'That didn\'t go through. Check your connection and try again.' }; }).then(function (r) {
+      busy = false; if (!r.ok) return say(r.error || 'That didn\'t work.'); L = r.clubs; NO = r.blocked; try { sessionStorage.setItem('sbclan-admin', key); } catch (e) { } $('gate').hidden = true; ed = ''; draw(); if (done) say(done, true);
+    });
+  }
+  var inp = function (id, l, v, n) { return '<label for="e-' + id + '">' + l + '</label><input id="e-' + id + '" maxlength="' + n + '" value="' + esc(v) + '">'; };
+  function draw() {   // newest change first
+    L.sort(function (a, b) { return b.up - a.up; }); $('list').hidden = false;
+    $('list').innerHTML = L.map(function (c) {
+      var m = c.made, h = '<div class="ra-row"><div class="ra-n">' + esc(c.club) + '</div><p>' + (m ? 'Invented town: ' : 'Town: ') + '<b>' + esc(c.town) + '</b>' + (c.masc ? ' · Mascot: <b>' + esc(c.masc) + '</b>' : '') + '</p>' + (m ? '<p>“' + esc(m.ad) + '” Badge: ' + esc(m.badge) + '. ' + esc(m.tag) + '</p>' : '') +
+        '<p class="muted">' + esc(c.owner) + ' · SmallBall club <a href="https://play.smallball.com/soccer#/club/' + esc(c.no) + '" target="_blank" rel="noopener">' + esc(c.sb) + ' ' + esc(c.no) + '</a> · ' + new Date(c.up).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + '</p>';
+      if (ed === c.no) h += '<form data-save="' + esc(c.no) + '">' + inp('town', m ? 'Town name' : 'Town name (empty = its first name)', c.town, 18) + inp('cname', 'Club name (empty = its SmallBall name)', c.club, 32) + inp('masc', 'Mascot (empty = none)', c.masc, 28) + inp('owner', 'Owner', c.owner, 30) + (m ? inp('ad', 'About the town', m.ad, 140) + inp('badge', 'Badge', m.badge, 30) + inp('tag', 'Derby tag', m.tag, 21) : '') + '<button class="btn">Save</button><button type="button" class="btn s" data-do="close">Cancel</button></form>';
+      else h += '<button class="btn s" data-do="edit" data-n="' + esc(c.no) + '">Change the words</button><button class="btn s r" data-do="drop" data-n="' + esc(c.no) + '">Take it down</button><button class="btn s r" data-do="block" data-n="' + esc(c.no) + '">Take it down and block</button>';
+      return h + '</div>';
+    }).join('') || '<p>No claims yet.</p>';
+    $('no').hidden = !NO.length; $('no').innerHTML = '<b>Blocked soccer clubs</b><br>' + NO.map(function (n) { return '<button class="btn s" data-do="unblock" data-n="' + esc(n) + '">Let ' + esc(n) + ' back in</button>'; }).join('');
+  }
+  document.addEventListener('submit', function (e) {
+    e.preventDefault(); var n = e.target.getAttribute('data-save'), b = { do: 'edit', club: n };
+    if (!n) { key = $('k').value.trim(); if (key) call({ do: 'all' }); return; }
+    ['town', 'cname', 'masc', 'owner', 'ad', 'badge', 'tag'].forEach(function (k) { var x = $('e-' + k); if (x) b[k] = x.value; }); call(b, 'Saved. It\'s on the map now.');
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-do]'); if (!b || busy) return; var d = b.getAttribute('data-do'), n = b.getAttribute('data-n');
+    if (d === 'edit') { ed = n; draw(); $('e-town').focus(); } else if (d === 'close') { ed = ''; draw(); }
+    else if (d === 'unblock') call({ do: 'unblock', club: n }, 'That club can claim again.');
+    else if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Yes, take it down'; }
+    else call({ do: 'drop', club: n, block: d === 'block' }, 'Taken down. The town is open again.');
+  });
+  try { key = sessionStorage.getItem('sbclan-admin') || ''; } catch (e) { } if (key) call({ do: 'all' });
+})();</script></body></html>

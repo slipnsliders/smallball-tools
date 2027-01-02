@@ -183,6 +183,7 @@ export default {
     if (url.pathname === '/cards/xlink') return cardsXlinkRoute(req, env);   // 🎄 Slip's Christmas Day Santa links
     if (url.pathname === '/cards/fix') return cardsFixRoute(req, env);   // ✏️ Collector Cards: request a change or correction to an owner card (list with the admin key)
     if (url.pathname === '/story') return storyRoute(req, env);   // 📖 Our story: a club's quote and story on its team page (Club Kit), approved by a mod in Discord
+    if (url.pathname === '/republic') return republicRoute(req, env);   // ⚽🗺 The Soccer Republic: owners claim a town (smallball.club/republic/)
     if (url.pathname === '/welcome') return welcomeRoute(req, env);   // 👋 Welcome Wagon: who is welcoming which new owner (smallball.club/welcome/)
     if (url.pathname === '/history') return historyRoute(req, env);   // 🧬 Team History: owners confirm, fix and add stories (review with the admin key)
     if (url.pathname === '/timeline' || url.pathname.indexOf('/timeline/') === 0) return timelineRoute(req, env, ctx, url);   // 🧵 the Unofficial Timeline: what people send in, sorted by Claude, checked by Slip and super users
@@ -2361,7 +2362,7 @@ export class CardStore {
   constructor(state, env) { this.S = state.storage; this.env = env; this.line = []; this.cur = null; this.N = new Map(); this.busy = new Map(); }
   async fetch(req) {
     const o = await req.json().catch(() => ({}));
-    try { const f = { open: 'bOpen', save: 'bSave', close: 'bClose', get: 'bGet', take: 'nTake', gold: 'nGold', claim: 'nClaim', unclaim: 'nUnclaim', homes: 'nHomes', earn: 'nEarn' }[o.do]; return Response.json(f ? await this[f](o) : { ok: false }); }
+    try { const f = { open: 'bOpen', save: 'bSave', close: 'bClose', get: 'bGet', take: 'nTake', gold: 'nGold', claim: 'nClaim', unclaim: 'nUnclaim', homes: 'nHomes', earn: 'nEarn', rep: 'rep' }[o.do]; return Response.json(f ? await this[f](o) : { ok: false }); }
     catch (e) { console.log('CardStore ' + o.do + ': ' + (e && e.message)); return Response.json({ ok: false, error: String((e && e.message) || e).slice(0, 200) }); }
   }
   // ---- one binder ----
@@ -2461,6 +2462,12 @@ export class CardStore {
     const L = (Array.isArray(o.ids) ? o.ids : []).slice(0, 400).map((x) => 'e:' + String(x).slice(0, 80)), E = this.E = this.E || new Map();
     await Promise.all(L.map(async (k) => { if (!E.has(k)) { const v = Number(await this.S.get(k)) || 0; if (!E.has(k)) E.set(k, v); } }));
     const nos = L.map((k) => { E.set(k, E.get(k) + 1); return E.get(k); }); await Promise.all(L.map((k) => this.S.put(k, E.get(k)))); return { ok: true, nos };
+  }
+  // ⚽🗺 The Soccer Republic's claims, in their own CardStore ('republic'): read, change and save with nothing in between, so a town has one owner
+  async rep(o) {
+    const M = await import('./art/republic.mjs'), R = (await this.S.get('rep')) || M.blank(); let r = {};
+    if (o.o) { r = M.change(R, o.o, o.T, Date.now()); if (r.error) return { ok: false, error: r.error }; await this.S.put('rep', R); }
+    return { ok: true, moved: r.moved || '', R };
   }
   // 🤝 some clubs whose owner collects (not o.b's own, not in o.not), in random order: { list: [[club, binder]] }
   async nHomes(o) {
@@ -4023,6 +4030,55 @@ async function cardsTradeRoute(req, env) {
     return out({ ok: true });
   }
   return out({ ok: false }, 400);
+}
+
+// ⚽🗺 The Soccer Republic of SmallBall (Benton, Jan 2, 2027: "anything typed by hand is good to go without approval. I can take it away tho. And
+// then build a live page"), smallball.club/republic/. Every rule is in art/republic.mjs; the sign-in is the SB Alerts one, like Keep the Cup.
+//   GET  /republic                                  every claim, oldest first, no emails
+//   POST { do: 'me', email, k }                     which claims are yours
+//   POST { do: 'claim', email, k, club, owner, t | made, town, how, fix, cname, masc }   take a town, or change or move your club's claim
+//   POST { do: 'out', email, k, club }              give it up
+//   POST { key, do: 'all' | 'edit' | 'drop' | 'unblock', club, block?, … }   admin key = SHARED_SECRET (smallball.club/republic/admin/)
+// The soccer club has to exist (docs/soccer/founders.json, about 5 minutes behind SmallBall); whose it is goes on trust, like Keep the Cup.
+// The claims live in the CARDBOX storage ('republic'); KV `republic` is a copy for when that doesn't answer.
+async function republicRoute(req, env) {
+  const out = (o, status = 200, extra) => new Response(JSON.stringify(Object.assign({ ok: false }, o)), { status, headers: Object.assign({ ...LOGO_CORS, 'content-type': 'application/json', 'cache-control': 'no-store' }, extra || {}) });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  const kv = clanKV(env); if (!kv || !env.CARDBOX) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
+  if (req.method !== 'GET' && req.method !== 'POST') return out({ error: 'GET or POST only.' }, 405);
+  const [M, T] = await Promise.all([import('./art/republic.mjs'), getJson('republic/towns.json')]); if (!T || !T.towns) return out({ error: 'The map didn\'t load. Try again in a minute.' }, 503);
+  const box = (o) => cardBox(env, 'republic', { do: 'rep', o, T: o ? T : null });
+  if (req.method === 'GET') {
+    let r = await box().catch(() => null); if (!r || !r.ok) { const t = await kv.get('republic').catch(() => null); if (!t) return out({ error: 'The map didn\'t load. Try again in a minute.' }, 503); r = { R: JSON.parse(t) }; }
+    return out({ ok: true, clubs: M.pub(r.R, T) }, 200, { 'cache-control': 'public, max-age=10' });
+  }
+  const b = (await req.json().catch(() => null)) || {}, act = String(b.do || ''), s = (v, n) => String(v == null ? '' : v).slice(0, n || 60), club = s(b.club, 20).replace(/\D/g, '').slice(0, 9);
+  const save = async (r) => { await kv.put('republic', JSON.stringify(r.R)).catch(() => {}); return r; };
+  if (b.key != null) {
+    if (!env.SHARED_SECRET || b.key !== env.SHARED_SECRET) return (await clanLimit(env, req, 'republicadm', 20)) ? out({ error: 'Wrong admin key.' }, 403) : out({ error: 'Too many tries. Wait an hour.' }, 429);
+    if (!['all', 'edit', 'drop', 'unblock'].includes(act)) return out({ error: 'Unknown step.' }, 400);
+    const r = act === 'all' ? await box() : await box({ do: act, club, block: b.block === true, town: s(b.town), cname: s(b.cname), masc: s(b.masc), owner: histName(s(b.owner)), ad: s(b.ad, 200), badge: s(b.badge), tag: s(b.tag) });
+    if (!r.ok) return out({ error: r.error || 'The storage didn\'t answer. Try again in a minute.' }); if (act !== 'all') await save(r);
+    return out({ ok: true, clubs: M.pub(r.R, T).map((c) => Object.assign(c, { up: r.R.c[c.no].up })), blocked: Object.keys(r.R.no) });
+  }
+  if (!['me', 'claim', 'out'].includes(act)) return out({ error: 'Unknown step.' }, 400);
+  if (!(await clanLimit(env, req, act === 'me' ? 'repme' : 'rep', act === 'me' ? 240 : 40))) return out({ error: 'Too many tries from here. Wait an hour.' }, 429);
+  const me = await call(env, 'tourney', { do: 'simme', city: 'alerts:', email: s(b.email, 160), k: s(b.k, 160), via: 'web' });
+  if (!me) return out({ error: 'The sign-in check didn\'t answer. Try again in a minute.' });
+  if (!me.ok || !me.email) return out({ error: me.error || 'Sign in again.', signin: true });
+  const e = (await storyHash('republic|' + String(me.email).toLowerCase())).slice(0, 16); let r;
+  if (act === 'me') r = await box(); else {
+    const o = { do: act, club, e };
+    if (act === 'claim') {
+      const F = await getJson('soccer/founders.json'), X = F && F.clubs && F.clubs[club]; if (!F || !F.clubs) return out({ error: 'The club list didn\'t load. Try again in a minute.' });
+      if (!X) return out({ error: 'We don\'t know a soccer club with that number yet. It\'s on your club\'s page in SmallBall Soccer, and a brand-new club takes about 5 minutes to show up here.' });
+      const m = b.made && typeof b.made === 'object' ? b.made : null;
+      Object.assign(o, { f: X.f, sb: X.n, owner: histName(s(b.owner)), t: s(b.t, 8), town: s(b.town), how: s(b.how, 8), fix: s(b.fix), cname: s(b.cname), masc: s(b.masc), made: m ? { n: s(m.n), r: m.r == null || m.r === '' ? null : Number(m.r), x: m.x, y: m.y, a: s(m.a, 9), b: s(m.b, 9), badge: s(m.badge), ad: s(m.ad, 200), riv: s(m.riv, 8), tag: s(m.tag) } : null });
+    }
+    r = await box(o); if (r.ok) await save(r);
+  }
+  if (!r.ok) return out({ error: r.error || 'The storage didn\'t answer. Try again in a minute.' });
+  return out({ ok: true, moved: r.moved || '', mine: M.mine(r.R, e), clubs: M.pub(r.R, T) });
 }
 
 // 👋 Welcome Wagon (Benton, Dec 28, 2026: "meaningfully reach them and charge the community to bring them in"): who is welcoming which new

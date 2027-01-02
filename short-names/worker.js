@@ -12,6 +12,7 @@ export const NAMES = {
   cards: '/cards/',
   kit: '/club-kit/',
   soccer: '/soccer/',
+  republic: '/republic/',   // the Soccer Republic: claim a town
   sbsn: '/sbsn/',
   bets: '/hill/bets/',
 };

@@ -12,6 +12,7 @@ const two = ["#em", "#b-login", "#code", "#b-code", "#b-again", "sbx-alerts-me"]
 const PAGES = [["bet board", "hill/bets/", "", ...two], ["hill shop", "hill/shop/", "", ...two], ["my look", "look/", "", ...two],
   ["sign-up", "signup/", "-sp", "#em", "#b-send", "#code", "#b-code", "", "sbx-signup-me"], ["pocket", "pocket/", "", "#email", "#b-login", "#code", "#b-code", "#b-back", "sbx-pt-me"],
   ["sb alerts", "alerts/", "", "#email2", "#b-login", "#code", "#b-code", "#b-back", "sbx-alerts-me"], ["keep the cup", "cup/", "-sim", "#ct-email", "[data-ct=login]", "#ct-code", "[data-ct=verify]", "[data-ct=back]", "sbx-alerts-me"],
+  ["soccer republic", "republic/", "-sim", "#email", "#sign .go", "#code", "#sign .go", "[data-do=email]", "sbx-alerts-me", { first: "[data-do=sign]" }],
   ["sim cup", "simcup/#sign", "-sim", "#em", "#b-send", "#code", "#b-code", "#b-back", "sbx-sim-me"], ["sim cup manager", "simcup/manager/", "-sim", "#em", "#b-send", "#code", "#b-code", "#b-back", "sbx-sim-me"],
   ["league community", "league/community/", "-league", "#email", "#send", "#code", "#verify", "#back", "sblg_me"], ["league clubhouse", "league/club/#bos", "-league", "#c-email", "#c-send", "#c-code", "#c-verify", "#c-back", "sblg_me"],
   ["league series", "league/series/#" + ser.id, "-league", "#cb-email", "#cb-send", "#cb-code", "#cb-verify", "#cb-back", "sblg_me"], ["league matchup", "league/matchup/#" + (process.env.MU || "bos-nyy"), "-league", "#cb-email", "#cb-send", "#cb-code", "#cb-verify", "#cb-back", "sblg_me"],
@@ -27,7 +28,7 @@ async function run([name, path, kind, mail, send, code, enter, back, me, x = {}]
     if (q.method() === "OPTIONS") return r.fulfill({ status: 204, headers: cors });
     if (u.pathname === "/league/web" && /login|start/.test(d.do)) return J({ ok: true, sent: true });
     if (u.pathname === "/league/web" && d.do === "verify") return J(out ? { ok: false, error: "That code ran out. Ask for a new one." } : d.code === "123456" && d.email === "a@b.co" ? { ok: true, email: "a@b.co", k: "kk" } : { ok: false, error: "That code isn't right." });
-    if (u.pathname === "/cup/web" && q.method() === "GET") return J({ open: true }); if (u.pathname === "/simcup" && q.method() === "GET") return J({ ok: true, open: true, in: [], mine: [], at: Date.now() + 864e5, close: Date.now() + 36e5, n: 2, from: 2 });
+    if (u.pathname === "/cup/web" && q.method() === "GET") return J({ open: true }); if (u.pathname === "/republic") return J({ ok: true, clubs: [], mine: [] }); if (u.pathname === "/simcup" && q.method() === "GET") return J({ ok: true, open: true, in: [], mine: [], at: Date.now() + 864e5, close: Date.now() + 36e5, n: 2, from: 2 });
     if (u.host.startsWith("sbsn-live") && q.method() === "POST") return J(d.e ? { ok: false, error: "Not now." } : { ok: true, msgs: [], series: [], seq: 0, rt: 0 });
     return r.abort(); });
   const vis = (s) => p.locator(s + ":visible").first(), kept = () => p.evaluate((k) => localStorage.getItem(k), K), same = back === "";
