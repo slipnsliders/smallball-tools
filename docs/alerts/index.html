@@ -116,7 +116,17 @@ html.tab-set #now,html.tab-set .dash,html:not(.tab-set) #set{display:none}
 .icons{display:grid;grid-template-columns:repeat(5,1fr);gap:10px 4px;margin:0 0 12px}.icons .tile{gap:4px}.icons .tile i{width:44px;height:44px;font-size:22px}
 .icons .tile{position:relative}.icons .tile.none{opacity:.5}.icons .tile.on i{border-color:#f2b705;box-shadow:0 0 0 2px #f2b705}
 .icons .bd{position:absolute;top:-6px;left:calc(50% + 12px);min-width:20px;text-align:center;background:#c8102e;color:#fff;border:2px solid var(--bg);border-radius:999px;font:800 12px/1 Barlow,system-ui,sans-serif;padding:3px 5px}
-.sect:not(.open){display:none!important}.sect > .fold-h::after{content:"✕"}
+/* 🗂 Benton, Jan 2, 2027: every section "should always be there but minimized with a summary of status", a tap opens it, and you can hide it.
+   So [hidden] on a .sect means "nothing in it right now" (its status line says so); .off = you hid it; .gone = not for you at all. */
+.card.sect{display:block!important;padding:13px 14px;margin-bottom:8px}.card.sect.off:not(.open),.card.sect.gone,#c-gm.card.sect[hidden]{display:none!important}
+.sect:not(.open) > :not(.sechead):not(.sst),.sect[hidden] > :not(.sechead):not(.sst):not(.sfoot),.sect:not(.open) > .sechead > button,.sect:not(.open) > .sechead > select,.sect[hidden] > .sechead > :not(h2){display:none!important}
+.sect > .sechead{margin-bottom:4px}.sect > .sechead h2{font-size:18px}.sect:not(.open) > .fold-h::after{transform:translateY(-50%) rotate(-90deg);color:var(--gold)}
+.sect:not([hidden]) > .sfoot a,.sect:not(.open) > .sechead > .cnt:not(#ru-new){display:none}.card.sect > .sst{margin:0}.card.sect.open > .sst{margin-bottom:10px}
+.sst{cursor:pointer;color:var(--muted);font-size:14px;line-height:1.35;overflow-wrap:anywhere}.sst b{color:var(--gold)}
+.sfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}.sfoot a{font-weight:700}.sfoot button,#due-edit,.dback{margin:0;padding:6px 12px;font-size:13px}.sfoot button{margin-left:auto}
+.undo{margin:0 0 8px;padding:9px 14px;border:1px dashed var(--edge);border-radius:14px;color:var(--muted);font-size:14px}
+.icons .tile.off{display:none}.due .dx{flex:none;margin:0;padding:6px 11px;font-size:13px;background:#15264a;color:var(--ink);border:1px solid var(--edge)}.due.sum.ed{cursor:default}
+.dhid{margin:8px 0 2px;padding:0 4px;font-size:13px;color:var(--muted)}.dhid summary{cursor:pointer;padding:4px 0}.dhid .dback{margin:4px 6px 2px 0}
 .due.sum{cursor:pointer}.due.sum .go2{padding:8px 2px}
 /* the day at a glance: each group's next games are right there, the heading opens the rest */
 .due.grp{display:block;padding:7px 10px 4px;margin-bottom:7px}.grp .gh{display:flex;align-items:center;gap:7px}.grp .gh .ic{margin:0;align-self:center;flex:none;width:20px;height:20px;background:none}.grp .gh .ev{margin:0}.due.sum.grp .gh .go2{padding:0 2px;line-height:1}
@@ -188,7 +198,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   <div class="tabs"><button id="tab-now" class="on">⚡ Today</button><button id="tab-set">🔔 Alerts</button></div>
   <div id="now">
   <div class="icons" id="icons"><a class="tile none" data-sec="c-live" href="https://play.smallball.com/"><i>🔴</i>Live<span class="bd" hidden></span></a><a class="tile none" data-sec="c-res" href="https://play.smallball.com/"><i>📦</i>Results<span class="bd" hidden></span></a><a class="tile none" data-sec="c-mound" href="../hill/"><i>⛰️</i>The Hill<span class="bd" hidden></span></a><a class="tile none" data-sec="c-lg" href="../league/"><i>⚾</i>Lockout<span class="bd" hidden></span></a><a class="tile none" data-sec="c-pl" href="https://play.smallball.com/season"><i>⭐</i>Pro League<span class="bd" hidden></span></a><a class="tile none" data-sec="c-t" href="../tournaments/"><i>🏆</i>Tourneys<span class="bd" hidden></span></a><a class="tile none" data-sec="c-qd" href="https://play.smallball.com/#/tickets/quickdraw"><i>⚡</i>Quick Draw<span class="bd" hidden></span></a><a class="tile none" data-sec="c-fan" href="../fantasy/daily/"><i>🧢</i>Dugout<span class="bd" hidden></span></a><a class="tile none" data-sec="c-ru" href="../alerts/"><i>☀️</i>Round-Up<span class="bd" hidden></span></a><a class="tile none" data-sec="c-pm" href="../inbox/"><i>✉️</i>Messages<span class="bd" hidden></span></a></div>
-  <div class="card" id="c-due"><div class="sechead"><h2>⚡ Due Up</h2><span class="cnt" id="due-n" hidden></span></div><p class="muted" id="due-sub" style="margin:-4px 0 10px" hidden></p>
+  <div class="card" id="c-due"><div class="sechead"><h2>⚡ Due Up</h2><span class="cnt" id="due-n" hidden></span><button class="sec" id="due-edit" style="margin-left:auto" hidden>Hide…</button></div><p class="muted" id="due-sub" style="margin:-4px 0 10px" hidden></p>
     <div id="due-list"><p class="muted" style="margin:0">Checking your games…</p></div>
   </div>
   <div class="card sect" id="c-live" hidden><div class="sechead"><h2>🔴 LIVE now</h2><span class="cnt" id="live-n">0</span></div><div id="live-list"></div></div>
@@ -196,7 +206,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     <div id="hill-due"></div><div id="hill-deck"></div>
     <div id="hill-wrap" hidden><div class="deckhead" style="display:flex;justify-content:space-between;align-items:center;gap:8px">🥊 Who you can charge<a href="../hill/shop/" style="font-size:13px;background:#ffd166;color:#1b1300;border-radius:999px;padding:6px 12px;text-decoration:none;font-weight:700;white-space:nowrap">🛒 Hill Shop</a></div><div id="hill-list"></div><div id="hill-bets" style="margin:2px 0 8px;font-size:13.5px"></div><p class="muted" style="margin:2px 0 10px;font-size:13px">🥊 charges in one tap after you confirm (when your alerts email is your Hill Google email; otherwise it opens the Master Form, filled in). Then ▶ Start the game opens SmallBall as your club with your opponent ready. 🪜 Ladder Jumps still go through the form.</p></div>
     <div class="lglinks"><a class="pri" href="../hill/">Hill leaderboard</a><a href="../hill/bets/">🎰 Bet Board</a></div></div>
-  <div class="card" id="c-cup" hidden><div class="sechead"><h2>🏆 Keep the Cup</h2></div><div id="cup-tap"></div><div class="lglinks"><a class="pri" href="../cup/">The soccer ladder</a></div></div>
+  <div class="card sect" id="c-cup" hidden><div class="sechead"><h2>🏆 Keep the Cup</h2></div><div id="cup-tap"></div><div class="lglinks"><a class="pri" href="../cup/">The soccer ladder</a></div></div>
   <div class="card sect" id="c-lg" hidden><div class="sechead"><h2 style="flex:1">⚾ League Center</h2><span class="cnt dim" id="lg-n" hidden></span></div><div id="lg-due"></div><div id="lg-deck"></div><div id="lg-body"></div>
     <div class="lglinks"><a class="pri" href="../league/">League Central</a><a href="../league/#schedule">📅 Schedule</a><a href="../league/#standings">📊 Standings</a></div></div>
   <div class="card sect" id="c-pl" hidden><div class="sechead"><h2 style="flex:1">⭐ Pro League</h2><span class="cnt" id="pl-n" hidden></span></div><div id="pl-body"></div>
@@ -217,6 +227,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   <div class="card sect" id="c-res" hidden><div class="sechead" style="display:flex;align-items:center;gap:8px"><h2 style="flex:1">📦 New results</h2><span class="cnt" id="res-n">0</span><button class="sec" id="res-all" style="padding:4px 10px;font-size:13px">✓ All seen</button></div><div id="res-list"></div></div>
   <div class="card sect" id="c-ru" hidden><div class="sechead" style="display:flex;align-items:center;gap:8px"><h2 style="flex:1">☀ Morning Round-Up</h2><span class="cnt" id="ru-new" hidden>NEW</span><select id="ru-day" style="width:auto;flex:none;padding:5px 8px;font-size:13px" title="📚 Past editions"></select></div><div id="ru-top"></div><div class="rupaper" id="ru-paper" hidden></div></div>
   <div class="card sect" id="c-pm" hidden><div class="sechead"><h2 style="flex:1">✉️ Messages</h2><span class="cnt" id="pm-n" hidden></span><button class="sec" id="pm-open" style="padding:4px 10px;font-size:13px">Open inbox</button></div><div id="pm-list"></div></div>
+  <div class="card" id="c-pick" data-fold><h2>🗂 Choose your sections<span class="stc" id="st-pick"></span></h2><p class="muted" style="margin:0 0 6px;font-size:14px">Untick what you don't want on Today on this device. A game you have to start still shows in Due Up.</p><div id="pick-list"></div></div>
   </div>
   <div id="set">
   <div class="card" id="c-mail"><h2>🔔 Email and phone alerts</h2>
@@ -484,7 +495,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   // ⚡ Today: one section open at a time, from an icon or a Due Up row. An icon with nothing in it yet goes to that thing's own page.
   function setTab(set) { document.documentElement.classList.toggle('tab-set', !!set); $('tab-set').classList.toggle('on', !!set); $('tab-now').classList.toggle('on', !set); if (set) socLoad(); }
   function goSet(id) { setTab(1); var c = $(id); c.classList.remove('folded'); setTimeout(function () { c.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); }
-  function shut() { [].forEach.call(document.querySelectorAll('.sect.open'), function (c) { c.classList.remove('open'); }); icons(); }
+  function shut(id) { [].forEach.call(document.querySelectorAll('.sect.open'), function (c) { if (!id || c.id === id) c.classList.remove('open'); }); icons(); }
   function go(id, stay) {
     var c = $(id); if (!c || c.hidden) return false; setTab(0);
     [].forEach.call(document.querySelectorAll('.sect.open'), function (x) { x.classList.remove('open'); }); c.classList.add('open'); icons();
@@ -492,13 +503,85 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     if (!stay) setTimeout(function () { c.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 30); return true;
   }
   $('tab-now').onclick = function () { setTab(0); }; $('tab-set').onclick = function () { setTab(1); };
-  [].forEach.call(document.querySelectorAll('.sect'), function (c) { var h = c.querySelector(':scope > .sechead'); h.classList.add('fold-h'); h.addEventListener('click', function (e) { if (!e.target.closest('button,a,input,select,label')) shut(); }); });
-  $('icons').addEventListener('click', function (e) { var a = e.target.closest('[data-sec]'); if (!a) return; var c = $(a.getAttribute('data-sec')); if (c.hidden) return; e.preventDefault(); if (c.classList.contains('open')) shut(); else go(c.id); });
-  $('due-list').addEventListener('click', function (e) { var d = e.target.closest('[data-go]'); if (!d || e.target.closest('a.play')) return; e.preventDefault(); go(d.getAttribute('data-go')); });
+  // 🗂 Each section is always on Today, folded to its name and a status line. Tap to open or close; 🙈 Hide takes it off this device.
+  function lsObj(k) { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (x) { return {}; } }
+  function lsPut(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (x) { } }
+  var SOFF = lsObj('sbx-sec-off'), SECS = [].slice.call(document.querySelectorAll('.sect')), secNm = function (c) { return c.querySelector('.sechead h2').textContent; };
+  SECS.forEach(function (c) {
+    var h = c.querySelector(':scope > .sechead'), h2 = h.querySelector('h2'), st = document.createElement('p'), ic = $('icons').querySelector('[data-sec="' + c.id + '"]');
+    st.className = 'sst'; h.after(st); h.classList.add('fold-h'); h2.tabIndex = 0; h2.setAttribute('role', 'button');
+    var flip = function (e) { if (e.target.closest('button,a,input,select,label')) return; if (c.classList.contains('open')) shut(c.id); else { c.classList.add('open'); if (c.id === 'c-qd') qdDraw(); icons(); } };
+    h.addEventListener('click', flip); st.addEventListener('click', flip); h2.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(e); } });
+    if (c.id === 'c-gm') return;   // 😎 good matches keep their own ✕ Hide
+    var f = document.createElement('div'); f.className = 'sfoot'; c.appendChild(f);
+    f.innerHTML = (c.id === 'c-qd' ? '' : c.id === 'c-ru' ? '<a href="#" data-rus="1">🔔 Turn on the Round-Up ›</a>' : '<a href="' + (ic ? ic.getAttribute('href') : '../cup/') + '">Open its page ›</a>') + '<button class="sec" data-secoff="' + c.id + '">🙈 Hide this section</button>';
+  });
+  function secOff(id, off) { if (off) SOFF[id] = 1; else delete SOFF[id]; lsPut('sbx-sec-off', SOFF); var u = document.querySelector('.undo'); if (u) u.remove();
+    if (off) { shut(id); u = document.createElement('p'); u.className = 'undo'; u.innerHTML = esc(secNm($(id))) + ' is hidden. <a href="#" data-secon="' + id + '">Undo</a>'; $(id).after(u); } secPaint(); }
+  function secPaint() {
+    var L = SECS.filter(function (c) { return c.id !== 'c-gm'; }), n = L.filter(function (c) { return SOFF[c.id]; }).length;
+    SECS.forEach(function (c) { c.classList.toggle('off', c.id === 'c-gm' ? localStorage.getItem('sbx-gm-off') === '1' : !!SOFF[c.id]); });
+    [].forEach.call($('icons').querySelectorAll('[data-sec]'), function (a) { a.classList.toggle('off', !!SOFF[a.getAttribute('data-sec')]); });
+    $('st-pick').textContent = n ? n + ' hidden' : 'all showing';
+    $('pick-list').innerHTML = L.filter(function (c) { return !c.classList.contains('gone'); }).map(function (c) { return '<label class="tog"><input type="checkbox" data-pick="' + c.id + '"' + (SOFF[c.id] ? '' : ' checked') + '> ' + esc(secNm(c)) + '</label>'; }).join('');
+  }
+  $('pick-list').addEventListener('change', function (e) { var id = e.target.getAttribute('data-pick'); if (!id) return; if (e.target.checked) delete SOFF[id]; else { SOFF[id] = 1; shut(id); } lsPut('sbx-sec-off', SOFF); var u = document.querySelector('.undo'); if (u) u.remove(); secPaint(); var b = $('pick-list').querySelector('[data-pick="' + id + '"]'); if (b) b.focus(); });
+  $('now').addEventListener('click', function (e) { var a = e.target.closest('[data-secoff],[data-secon],[data-rus]'); if (!a) return; e.preventDefault(); if (a.hasAttribute('data-rus')) goSet('c-rus'); else if (a.hasAttribute('data-secoff')) secOff(a.getAttribute('data-secoff'), 1); else secOff(a.getAttribute('data-secon'), 0); });
+  $('icons').addEventListener('click', function (e) { var a = e.target.closest('[data-sec]'); if (!a) return; var c = $(a.getAttribute('data-sec')); if (c.hidden) return; e.preventDefault(); if (c.classList.contains('open')) shut(c.id); else go(c.id); });
+  // 🙈 Due Up: Hide… puts a button on every group and game ("hide/ignore stuff in due up as well"). A group stays out until you bring it
+  // back; a game stays out until its deadline (a month when it has none). DOFF = { 'g:<section>' or 'x:<game>': { u: until, t: name } }.
+  var DOFF = lsObj('sbx-due-off'), DED = 0, DOPEN = 0;
+  Object.keys(DOFF).forEach(function (k) { if (DOFF[k].u && DOFF[k].u < Date.now()) delete DOFF[k]; });
+  function dKey(x) { return 'x:' + (x.play || String(x.ev || '') + '|' + String(x.line || '').split(' · ')[0]); }
+  function dOff(k) { var d = DOFF[k]; return !!d && (!d.u || d.u > Date.now()); }
+  $('due-edit').onclick = function () { DED = DED ? 0 : 1; sumDraw(); };
+  $('due-list').addEventListener('toggle', function (e) { if (e.target.matches('.dhid')) DOPEN = e.target.open ? 1 : 0; }, true);
+  $('due-list').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-dx],[data-dback]');
+    if (b) { e.preventDefault(); var k = b.getAttribute('data-dx'); if (k) DOFF[k] = { u: Number(b.getAttribute('data-u')) || 0, t: b.getAttribute('data-t') }; else delete DOFF[b.getAttribute('data-dback')]; lsPut('sbx-due-off', DOFF); sumDraw(); return; }
+    var d = e.target.closest('[data-go]'); if (!d || DED || e.target.closest('a.play')) return; e.preventDefault(); go(d.getAttribute('data-go')); });
+  secPaint();
   function icons() {
     if (!ME) return; var n = ME.n || {};
     [].forEach.call($('icons').querySelectorAll('[data-sec]'), function (a) { var id = a.getAttribute('data-sec'), c = $(id), b = a.querySelector('.bd'), v = c.hidden ? 0 : n[id] || 0;
       a.classList.toggle('none', c.hidden); a.classList.toggle('on', c.classList.contains('open')); b.hidden = !v; b.textContent = v; });
+    SECS.forEach(function (c) { c.querySelector('h2').setAttribute('aria-expanded', c.classList.contains('open')); }); stDraw();
+  }
+  // 🗂 The status line under each section's name: [what wants you (gold), the rest], or nothing yet = still checking.
+  var ST0 = Date.now(), LGS = '', FANS = null, CUPB = null;
+  setTimeout(function () { try { stDraw(); } catch (x) { } }, 15500);
+  function mainLn(x) { var NM = (cget('hi') || {}).names || {}; return String(x.line || '').split(' · ')[0].replace(/^Your (\d+)(?= )/, function (m, id) { return NM[id] || m; }); }
+  function cupState() { return CUP && !$('c-cup').hidden ? CUP.state() : null; }
+  function cupDue() {   // a Cup match you have to start
+    var S = cupState(), x = S && S.open, by = x && new Date(x.by).getTime(); if (!x || !S.me || x.status !== 'Open' || !(x.mine || x.type === 'Final') || !(by > Date.now())) return [];
+    return [{ g: 'cup', ev: '⚽ Keep the Cup', line: S.me.club + ' vs ' + x.name, by: by, play: x.play }];
+  }
+  function stDraw() {
+    if (!ME) return; var G = ME.grp, pl = function (n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }, num = function (id) { return $(id).hidden ? 0 : parseInt($(id).textContent, 10) || 0; };
+    var games = function (g) { var D = G ? G.due.filter(function (x) { return x.g === g; }) : [], K = G ? G.deck.filter(function (x) { return x.g === g; }) : [], x = D[0];
+      return { hot: x ? D.length + ' to start' : '', next: x ? mainLn(x) + (x.by ? ', ' + (left(x.by) === 'now' ? 'due now' : left(x.by) + ' left') : '') : K[0] ? (K.length > 1 ? K.length + ' coming up, next: ' : 'Coming up: ') + mainLn(K[0]) + (K[0].by ? ' in ' + left(K[0].by) : '') : '' }; };
+    var mine = {}; (ME.clubs || []).forEach(function (id) { mine[String(id)] = 1; });
+    var F = {
+      'c-live': function () { var L = ME.liveL; return !L ? null : !L.length ? ['', 'No games on right now'] : [L.length + ' on', L[0].t + (L[0].s ? ' · ' + L[0].s : '') + (L.length > 1 ? ' · and ' + (L.length - 1) + ' more' : '')]; },
+      'c-mound': function () { if (!HB) return null; var R = [], d = games('hill');
+        hillViews(HB).forEach(function (V) { ((V.ace ? [V.ace] : []).concat(V.ladder)).forEach(function (p) { if (mine[String(p.clubId)]) R.push(p.club + (Number(p.rank) === 0 ? ' holds ' + (V.isFarm ? 'the Farm' : 'the Hill') : ' #' + p.rank + (V.isFarm ? ' on the Farm' : ''))); }); });
+        return [d.hot, [d.next, R.slice(0, 2).join(', ') + (R.length > 2 ? ' and ' + (R.length - 2) + ' more' : '') || 'None of your clubs are on the Hill', ME.hillCan ? pl(ME.hillCan, 'charge') + ' you can make' : ''].filter(Boolean).join(' · ')]; },
+      'c-cup': function () { var S = cupState(), B = CUPB, h = B && B.holder && B.holder.name ? B.holder.name + ' holds the Cup' : ''; if (!B) return null;
+        if (B.phase === 'closed') return ['', 'The season is over' + (h ? ' · ' + h : '')]; if (!S) return ['', h || 'The soccer ladder']; if (!S.me) return ['', 'You aren\'t on the ladder yet' + (h ? ' · ' + h : '')];
+        var m = S.me, x = S.open, d = cupDue()[0], T = (S.targets || []).length;
+        return [d ? '1 to start' : S.revenge ? 'Revenge match open' : '', [x ? (x.type === 'Final' || !x.mine ? 'vs ' : 'You charged ') + x.name + (d ? ', ' + left(d.by) + ' left' : x.status === 'Open' ? '. They start it' : '. Result coming') : '', m.club + (m.rank === 0 ? ' holds the Cup' : m.rank == null ? ' is signed up' : ' #' + m.rank), m.rank === 0 ? '' : h, !x && T ? pl(T, 'club') + ' you can charge' : ''].filter(Boolean).join(' · ')]; },
+      'c-lg': function () { var d = games('lg'); return LGS ? [d.hot, LGS] : LGD ? ['', 'Nothing on right now'] : null; },
+      'c-pl': function () { if (!PLO) return null; var C = PLO.clubs || [], w = 0, l = 0, t = 0; C.forEach(function (c) { w += c.w; l += c.l; t += c.mine.length; }); if (!C.length) return ['', 'None of your clubs are in a ProLeague'];
+        return [games('pl').hot, (C.length > 1 ? C.length + ' clubs' : C[0].n || 'Club ' + C[0].id) + ' ' + w + '–' + l + ' · ' + (t ? t + ' left to start this season' : 'all your games are started')]; },
+      'c-t': function () { if (!G) return null; var d = games('tn'), again = num('sp-n'); return [d.hot, [d.next, again ? again + ' to sign up again' : '', ME.spN ? ME.spN + ' taking sign-ups' : ''].filter(Boolean).join(' · ') || 'Nothing on for your clubs']; },
+      'c-gm': function () { var n = (ME.dueO && ME.dueO.gm || []).length; return ['', pl(n, 'good match').replace('matchs', 'matches') + ' you could start right now']; },
+      'c-qd': function () { return ['', 'Use a Quick Train ticket without the trainer']; },
+      'c-fan': function () { return FANS; },
+      'c-res': function () { var L = ME.resL; return !L ? null : !L.length ? ['', 'Nothing new since you last looked'] : [L.length + ' new', L[0].t + (L.length > 1 ? ' · and ' + (L.length - 1) + ' more' : '')]; },
+      'c-ru': function () { var o = ME.ruO; return !o ? null : o.off ? ['', 'Off. Turn it on under 🔔 Alerts'] : !o.html ? ['', 'No paper yet'] : $('ru-new').hidden ? ['', 'You\'ve read today\'s paper'] : ['', 'Today\'s paper is on the front step']; },
+      'c-pm': function () { var n = num('pm-n'); return $('c-pm').hidden ? null : n ? [n + ' new', n === 1 ? 'An owner wrote to you' : 'Owners wrote to you'] : ['', 'No new messages']; }
+    };
+    SECS.forEach(function (c) { var a = F[c.id](), h = !a ? (Date.now() - ST0 > 15000 ? 'Couldn\'t check this right now' : 'Checking…') : (a[0] ? '<b>' + esc(a[0]) + '</b>' + (a[1] ? ' · ' : '') : '') + esc(a[1]), st = c.querySelector('.sst'); if (st._h !== h) { st._h = h; st.innerHTML = h; } });
   }
   // ⚡ QuickDraw (Benton, Dec 25): only a door. The ticket is picked and used in the Club Kit, with its own three steps. The list is
   // each club's TP right now, the same reading as SB Pocket Trainer, since a Quick Train is worth more with more TP to spend.
@@ -510,33 +593,29 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     });
   }
   // ⚡ Due Up = one line per thing that wants you, most urgent first; a tap opens its section, ▶ Play starts the soonest game.
-  var GRP = { hill: ['c-mound', '⛰️', 'The Hill'], lg: ['c-lg', '⚾', 'Lockout League'], pl: ['c-pl', '⭐', 'Pro League'], tn: ['c-t', '🏆', 'Tournaments'] };
+  var GRP = { hill: ['c-mound', '⛰️', 'The Hill'], lg: ['c-lg', '⚾', 'Lockout League'], pl: ['c-pl', '⭐', 'Pro League'], tn: ['c-t', '🏆', 'Tournaments'], cup: ['c-cup', '⚽', 'Keep the Cup'] };
   function grpOf(x) { var e = String(x.ev || '').replace(/^📡\s*/, ''); return /^⛰|^🌱|Hold the Hill|Farm Hill/.test(e) ? 'hill' : /^⚾|Lockout League/.test(e) ? 'lg' : /^🏆 ProLeague|^⭐/.test(e) ? 'pl' : 'tn'; }
   function sumDraw() {
-    var G = ME && ME.grp; if (!G) return; var todo = [], quiet = [], n = ME.n = {}, num = function (id) { return $(id).hidden ? 0 : Number($(id).textContent) || 0; };
-    var NM = (cget('hi') || {}).names || {}, main = function (x) { return String(x.line || '').split(' · ')[0].replace(/^Your (\d+)(?= )/, function (m, id) { return NM[id] || m; }); };
+    var G = ME && ME.grp; if (!G) { icons(); return; } var todo = [], quiet = [], n = ME.n = {}, ALL = G.due.concat(cupDue()), SEEN = [], num = function (id) { return $(id).hidden ? 0 : Number($(id).textContent) || 0; };
+    var main = mainLn, gone = function (sec) { return dOff('g:' + sec); }, dx = function (k, t, u) { return '<button class="dx" data-dx="' + esc(k) + '" data-t="' + esc(t) + '"' + (u ? ' data-u="' + u + '"' : '') + ' aria-label="Hide ' + esc(t) + '">✕ Hide</button>'; };
     var row = function (sec, ic, name, cnt, text, o) { o = o || {}; var hrs = o.by ? (o.by - Date.now()) / 36e5 : 99;
-      return '<div class="due sum' + (o.cls || '') + '" data-go="' + sec + '"><div class="ic">' + ic + '</div><div class="t"><div class="ev">' + esc(name) + (cnt ? ' · ' + esc(cnt) : '') + '</div><div class="ln">' + esc(text) + '</div>' +
+      if (gone(sec)) return ''; return '<div class="due sum' + (o.cls || '') + (DED ? ' ed' : '') + '" data-go="' + sec + '"><div class="ic">' + ic + '</div><div class="t"><div class="ev">' + esc(name) + (cnt ? ' · ' + esc(cnt) : '') + '</div><div class="ln">' + esc(text) + '</div>' +
         (o.by ? '<div class="ft"><span class="dl' + (o.cls ? '' : hrs < 3 ? ' hot' : hrs < 12 ? ' warm' : '') + '">' + (o.cls ? '⏳ <b>in ' + esc(left(o.by)) + '</b>' : '⏰ <b>' + esc(left(o.by)) + ' left</b>') + '</span></div>' : '') + '</div>' +
-        (o.play && safeUrl(o.play) ? '<a class="play" href="' + esc(o.play) + '" target="_blank" rel="noopener">▶ Play</a>' : '') + '<a class="go2" href="#' + sec + '" aria-label="Open ' + esc(name) + '">›</a></div>'; };
+        (DED ? sec === 'c-gm' ? '' : dx('g:' + sec, ic + ' ' + name) : '<a class="go2" href="#' + sec + '" aria-label="Open ' + esc(name) + '">›</a>') + '</div>'; };
     // a group with its games listed: L = [{ t: text, s: small line, by, play, watch }], at most 3 (Benton, Dec 25: "Still need to see the day at a glance")
     var grp = function (sec, ic, name, cnt, L, more, cls) { var cold = /deck/.test(cls || '');
-      return '<div class="due sum grp' + (cls || '') + '" data-go="' + sec + '"><div class="gh"><div class="ic">' + ic + '</div><div class="t"><div class="ev">' + esc(name) + (cnt ? ' · ' + esc(cnt) : '') + (L.length > 3 ? ' · next 3' : '') + (more ? ' <span style="color:var(--muted)">· ' + esc(more) + '</span>' : '') + '</div></div><a class="go2" href="#' + sec + '" aria-label="Open ' + esc(name) + '">›</a></div>' +
+      if (gone(sec)) return ''; return '<div class="due sum grp' + (cls || '') + (DED ? ' ed' : '') + '" data-go="' + sec + '"><div class="gh"><div class="ic">' + ic + '</div><div class="t"><div class="ev">' + esc(name) + (cnt ? ' · ' + esc(cnt) : '') + (L.length > 3 ? ' · next 3' : '') + (more ? ' <span style="color:var(--muted)">· ' + esc(more) + '</span>' : '') + '</div></div>' + (DED ? dx('g:' + sec, ic + ' ' + name) : '<a class="go2" href="#' + sec + '" aria-label="Open ' + esc(name) + '">›</a>') + '</div>' +
         L.slice(0, 3).map(function (x) { var hrs = x.by ? (x.by - Date.now()) / 36e5 : 99, u = safeUrl(x.play || x.watch);
           return '<div class="gl"><div class="ln">' + esc(x.t) + (x.s ? '<small>' + esc(x.s) + '</small>' : '') + '</div>' + (x.by ? '<span class="dl' + (cold ? '' : hrs < 3 ? ' hot' : hrs < 12 ? ' warm' : '') + '">' + (cold ? 'in ' : '⏰ ') + '<b>' + esc(left(x.by)) + '</b></span>' : '') +
-            (u ? '<a class="play' + (x.play ? '' : ' watch') + '" href="' + esc(u) + '" target="_blank" rel="noopener">' + (x.play ? '▶ Play' : '📺 Watch') + '</a>' : '') + '</div>'; }).join('') +
+            (DED ? x.k ? dx(x.k, x.t, x.by || Date.now() + 2592e6) : '' : u ? '<a class="play' + (x.play ? '' : ' watch') + '" href="' + esc(u) + '" target="_blank" rel="noopener">' + (x.play ? '▶ Play' : '📺 Watch') + '</a>' : '') + '</div>'; }).join('') +
         '</div>'; };
     var lv = $('c-live').hidden ? 0 : num('live-n'); n['c-live'] = lv;
     Object.keys(GRP).forEach(function (k) {
-      var g = GRP[k], due = G.due.filter(function (x) { return x.g === k; }), deck = G.deck.filter(function (x) { return x.g === k; }), sec = g[0], sea = 0, q = '';
+      var g = GRP[k], due = ALL.filter(function (x) { return x.g === k && !dOff(dKey(x)); }), deck = G.deck.filter(function (x) { return x.g === k; }), sec = g[0], sea = 0, q = '';
       if (k === 'pl' && PLO) (PLO.clubs || []).forEach(function (c) { sea += c.mine.length; });
-      var line = function (x) { var y = String(x.q || ''), m = /^([▲▼=]) Today: ([^·]+)/.exec(y); return { t: main(x), s: m ? ({ '▲': 'Ahead today: ', '▼': 'Behind today: ', '=': 'Tied today: ' })[m[1]] + m[2].trim() : '', by: x.by, play: x.play }; };
-      n[sec] = due.length;   // the red number = games to start now, so the icons add up to Due Up
+      var line = function (x) { var y = String(x.q || ''), m = /^([▲▼=]) Today: ([^·]+)/.exec(y); return { t: main(x), s: m ? ({ '▲': 'Ahead today: ', '▼': 'Behind today: ', '=': 'Tied today: ' })[m[1]] + m[2].trim() : '', by: x.by, play: x.play, k: dKey(x) }; };
+      if (gone(sec)) due = []; SEEN = SEEN.concat(due); n[sec] = due.length;   // the red number = games to start now, so the icons add up to Due Up
       if (due.length) todo.push({ by: due[0].by || 9e15, h: grp(sec, g[1], g[2], due.length + ' to start', due.map(line), sea > due.length ? sea + ' left this season' : deck.length ? deck.length + ' coming up' : '') });
-      else if (deck.length) quiet.push(grp(sec, g[1], g[2], deck.length + ' coming up', deck.slice(0, 2).map(function (x) { return { t: main(x), by: x.by }; }), '', ' deck'));
-      else if (sea) quiet.push(row(sec, g[1], g[2], '', sea + ' of your games left to start this season', { cls: ' deck' }));
-      else if (k === 'hill' && ME.hillCan) quiet.push(row(sec, g[1], g[2], '', '🥊 ' + ME.hillCan + (ME.hillCan === 1 ? ' charge' : ' charges') + ' you can make', { cls: ' deck' }));
-      else if (k === 'lg' && (ME.clubs || []).some(function (id) { return (q = lgDayQ(id)); })) quiet.push(row(sec, g[1], g[2], 'nothing left to start', q.split(' · ')[0], { cls: ' deck' }));
     });
     todo.sort(function (a, b) { return a.by - b.by; });
     var H = (lv ? grp('c-live', '🔴', 'Live now', lv + (lv === 1 ? ' game' : ' games'), ME.liveL || [], '', ' live') : '') + todo.map(function (x) { return x.h; }).join(''), extra = '';
@@ -546,13 +625,17 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     var res = $('c-res').hidden ? 0 : num('res-n'); n['c-res'] = res; if (res) extra += grp('c-res', '📦', 'Results', res + ' new', ME.resL || [], '', ' deck');
     var ru = !$('c-ru').hidden && !$('ru-new').hidden; n['c-ru'] = ru ? 1 : 0; if (ru) extra += row('c-ru', '☀️', 'Morning Round-Up', '', 'Today\'s paper is on the front step', { cls: ' deck' });
     var gm = !$('c-gm').hidden, off = localStorage.getItem('sbx-gm-off') === '1'; if (gm && !off) quiet.push(row('c-gm', '😎', 'Feeling frisky?', '', 'Good matches you could start right now', { cls: ' deck' }));
-    var fst = G.due.map(function (x) { return x.by || 0; }).filter(Boolean).sort(function (a, b) { return a - b; })[0], N = G.due.length, at = fst && new Date(fst).toLocaleString([], new Date(fst).toDateString() === new Date().toDateString() ? { hour: 'numeric', minute: '2-digit' } : { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+    var fst = SEEN.map(function (x) { return x.by || 0; }).filter(Boolean).sort(function (a, b) { return a - b; })[0], N = SEEN.length, at = fst && new Date(fst).toLocaleString([], new Date(fst).toDateString() === new Date().toDateString() ? { hour: 'numeric', minute: '2-digit' } : { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+    $('due-n').hidden = !N; $('due-n').textContent = N; try { if (navigator.setAppBadge && STANDALONE) { if (N) navigator.setAppBadge(N); else navigator.clearAppBadge(); } } catch (x) { }
     $('due-sub').hidden = !N; $('due-sub').textContent = !N ? '' : N + (N === 1 ? ' game' : ' games') + ' to start' + (fst ? ' · first deadline ' + at + ' (' + left(fst) + (left(fst) === 'now' ? ')' : ' left)') : '');
-    var html = (H || '<p class="muted" style="margin:0 0 10px">✅ Nothing due right now for the clubs ticked under ⚡ Games due.</p>') + quiet.join('') + extra + (gm && off ? '<p class="muted" style="margin:6px 0 0;font-size:13px">😎 Feeling frisky? is hidden. <a href="#" data-gm="1">Show good matches</a></p>' : '');
+    var hid = Object.keys(DOFF).filter(function (k) { return dOff(k) && (k.charAt(0) === 'g' || ALL.some(function (x) { return dKey(x) === k; })); });
+    var hidH = !hid.length ? '' : '<details class="dhid"' + (DOPEN ? ' open' : '') + '><summary>🙈 ' + hid.length + ' hidden from Due Up</summary>' + hid.map(function (k) { return '<button class="sec dback" data-dback="' + esc(k) + '">' + esc(DOFF[k].t) + ' · Show</button>'; }).join('') + '</details>';
+    var html = (H || '<p class="muted" style="margin:0 0 10px">✅ ' + (ALL.length ? 'Nothing else due right now.' : 'Nothing due right now for the clubs ticked under ⚡ Games due.') + '</p>') + quiet.join('') + extra + (gm && off ? '<p class="muted" style="margin:6px 0 0;font-size:13px">😎 Feeling frisky? is hidden. <a href="#" data-gm="1">Show good matches</a></p>' : '') + hidH;
+    var can = /class="dx"/.test(html) || (!DED && !!(H || extra)); if (DED && !can) { DED = 0; } $('due-edit').hidden = !can; $('due-edit').textContent = DED ? 'Done' : 'Hide…';
     if (ME.sumHtml !== html) { ME.sumHtml = html; $('due-list').innerHTML = html; }
     icons();
   }
-  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-gm]'); if (!b) return; e.preventDefault(); try { localStorage.setItem('sbx-gm-off', b.getAttribute('data-gm') === '0' ? '1' : '0'); } catch (x) { } if (b.getAttribute('data-gm') === '0') shut(); dueDraw(ME.dueO); });
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-gm]'); if (!b) return; e.preventDefault(); try { localStorage.setItem('sbx-gm-off', b.getAttribute('data-gm') === '0' ? '1' : '0'); } catch (x) { } if (b.getAttribute('data-gm') === '0') shut('c-gm'); secPaint(); dueDraw(ME.dueO); });
   $('b-reload').onclick = function () { this.classList.add('spin'); this.disabled = true; setTimeout(function () { location.reload(); }, 150); };
   (function () { var h = new Date().getHours(), d = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
     $('hello').textContent = (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ' · ' + d; })();
@@ -763,7 +846,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   function ruRead() { try { return localStorage.getItem('sbx-ru-read') || ''; } catch (x) { return ''; } }
   function ruDraw(o, day) {
     if (!o) return; if (!day) ME.ruO = o; if (ME_RU_OPEN) { ME.ruOpen = 1; ME_RU_OPEN = 0; setTimeout(function () { go('c-ru'); }, 50); } var today = !o.old, read = today && ruRead() === o.day, open = ME.ruOpen || !today;
-    if (o.off) { $('c-ru').hidden = true; return; }
+    if (o.off) { $('c-ru').hidden = true; icons(); return; }
     $('c-ru').hidden = false; $('ru-new').hidden = !today || read; sumDraw();
     var days = o.days || (ME.ruO && ME.ruO.days) || [], fmt = function (d) { var t = new Date(d + 'T12:00:00'); return isNaN(t) ? d : t.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }); };
     $('ru-day').innerHTML = '<option value="">📰 Today</option>' + days.map(function (d) { return '<option value="' + esc(d) + '"' + (d === day ? ' selected' : '') + '>📚 ' + esc(fmt(d)) + '</option>'; }).join('');
@@ -795,7 +878,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   // open Slow Pitch, with 🔁 Sign me up again (clubs from last time) and Withdraw (entries made with this email).
   function spDraw(o) {
     var T = ((o && o.open) || []).filter(function (t) { return (t.clubs || []).length; }), again = 0, AU = (o && o.auto) || [];
-    $('c-sp').hidden = !T.length && !AU.length;
+    $('c-sp').hidden = !T.length && !AU.length; ME.spN = T.length;
     $('sp-list').innerHTML = T.map(function (t) {
       var cl = t.close ? new Date(t.close).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : '';
       return '<div class="deckhead">' + esc(t.name) + (cl ? ' <span class="cnt dim">closes ' + esc(cl) + '</span>' : '') + '</div>' + t.clubs.map(function (c) {
@@ -1038,7 +1121,8 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     var mine = {}; ((ME && ME.clubs) || []).forEach(function (id) { mine[String(id)] = 1; });
     var teams = []; L.cities.forEach(function (c) { (c.reps || []).forEach(function (r) { if (mine[String(r.id)]) teams.push({ c: c, r: r }); }); });
     var card = $('c-lg'), body = $('lg-body'); card.hidden = false;
-    if (!teams.length) { $('lg-n').hidden = true; body.innerHTML = '<p class="muted" style="margin:0">🧪 The SmallBall MLB Lockout League is on: squads of owners rep MLB teams, every day is a game, and sign-ups never close. <a href="../league/join/" style="color:#f2b705">Join a squad</a></p>'; return; }
+    LGS = teams.length ? '' : 'You aren\'t on a squad yet. Sign-ups never close'; var say = [];
+    if (!teams.length) { stDraw(); $('lg-n').hidden = true; body.innerHTML = '<p class="muted" style="margin:0">🧪 The SmallBall MLB Lockout League is on: squads of owners rep MLB teams, every day is a game, and sign-ups never close. <a href="../league/join/" style="color:#f2b705">Join a squad</a></p>'; return; }
     var DAY = 864e5, now = Date.now(), nm = function (city) { var c = L.cities.filter(function (x) { return x.city === city; })[0]; return c ? c.team : city; };
     var who = function (id) { var hit = String(id); L.cities.forEach(function (c) { (c.reps || []).forEach(function (r) { if (String(r.id) === String(id)) hit = r.name + ' · ' + id; }); }); return hit; };
     var pc = function (p, g) { return !g ? '–' : p >= 1000 ? '1.000' : '.' + ('00' + Math.round(p)).slice(-3); };
@@ -1048,10 +1132,11 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
       var c = T.c, me = String(T.r.id), st = (L.standings || {})[c.city] || {}, sr = (st.w || st.l) ? ' · ' + st.w + '-' + st.l + ' on the season' : '';
       var s = (L.series || []).filter(function (x) { return (x.status === 'open' || x.status === 'drawn') && (x.home === c.city || x.away === c.city); })[0];
       var head = '<div class="tm"><span>' + esc(c.team) + ' <span class="muted" style="font-weight:600">· your ' + esc(me) + '</span></span>';
-      if (!s) return '<div class="lgc">' + head + '</div><div class="ln">Off this series' + sr + '. If another team joins, you\'re paired up right away. The next series is drawn at noon ET the day before it opens.</div></div>';
+      var nick = function (t) { return String(t || '').split(' ').slice(-1)[0]; };
+      if (!s) { say.push(nick(c.team) + ' are off this series'); return '<div class="lgc">' + head + '</div><div class="ln">Off this series' + sr + '. If another team joins, you\'re paired up right away. The next series is drawn at noon ET the day before it opens.</div></div>'; }
       var home = s.home === c.city, opp = nm(home ? s.away : s.home), my = home ? 'h' : 'a', th = home ? 'a' : 'h';
       var nd = (s.days && s.days.length) || Math.max(1, Math.round(((s.end || s.start + 3 * DAY) - s.start) / DAY)), di = Math.min(nd - 1, Math.floor((now - s.start) / DAY));
-      if (s.status === 'drawn' || di < 0) return '<div class="lgc">' + head + '</div><div class="ln">Series ' + (s.w + 1) + ' vs the <b>' + esc(opp) + '</b> starts <b>' + esc(lgEt(s.start)) + '</b>.' + sr + '</div></div>';
+      if (s.status === 'drawn' || di < 0) { say.push(nick(c.team) + ' vs ' + nick(opp) + ' starts ' + lgEt(s.start)); return '<div class="lgc">' + head + '</div><div class="ln">Series ' + (s.w + 1) + ' vs the <b>' + esc(opp) + '</b> starts <b>' + esc(lgEt(s.start)) + '</b>.' + sr + '</div></div>'; }
       var mw = 0, tw = 0; (s.days || []).forEach(function (d) { if (d.done && d.w === my) mw++; if (d.done && d.w === th) tw++; });
       var dots = '<div class="lgd">' + Array.apply(null, { length: nd }).map(function (_, i) { var d = (s.days || [])[i] || {}, k = d.done ? (d.w === my ? 'w' : d.w === th ? 'l' : '') : i === di ? 't' : '';
         return '<span class="' + k + '">G' + (i + 1) + (d.done ? (d.off ? ' –' : d.w === my ? ' W' : d.w === th ? ' L' : d.w === 'rain' ? ' ☔' : '') : i === di ? ' today' : '') + '</span>'; }).join('') + '</div>';
@@ -1059,6 +1144,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
       var lv = (d.live || []).filter(function (g) { return (String(g.by) === me || String(g.vs) === me) && !(g.e && g.e < now - 45 * 60000); }); playing += lv.length;
       var lock = s.rost ? (home ? s.rost.a : s.rost.h) : null, inRost = !s.rost || (s.rost.h || []).concat(s.rost.a || []).map(String).indexOf(me) >= 0;
       var today = (d.n ? '<b>' + esc(c.team.split(' ').slice(-1)[0]) + ' ' + rec(d[my], d[my + 'g']) + '</b> (' + pc(d[my + 'p'], d[my + 'g']) + ') vs ' + esc(opp.split(' ').slice(-1)[0]) + ' ' + rec(d[th], d[th + 'g']) + ' (' + pc(d[th + 'p'], d[th + 'g']) + ')' : 'no games yet') + ' · ends ' + esc(lgEt(ends));
+      say.push(nick(c.team) + (mw === tw ? ' tied ' : mw > tw ? ' lead ' : ' trail ') + mw + '–' + tw + ' vs ' + nick(opp) + ', game ' + (di + 1) + ' today');
       return '<div class="lgc"><div class="tm"><span>' + esc(c.team) + ' <span class="muted" style="font-weight:600">vs ' + esc(opp) + '</span></span><span class="sc">' + mw + '–' + tw + '</span></div>' +
         '<div class="ln muted">Series ' + (s.w + 1) + ' · ' + (home ? 'home' : 'away') + ' · ends ' + esc(lgEt(s.end)) + sr + '</div>' + dots +
         '<div class="ln">⚾ <b>Game ' + (di + 1) + ' today:</b> ' + today + '</div>' +
@@ -1066,6 +1152,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
         (lv.some(function (g) { return liveIs(String(g.g)); }) ? '<div class="ln">' + LIVE_UP.replace('🔴 Live now', '🔴 ' + lv.filter(function (g) { return liveIs(String(g.g)); }).length + ' playing now') + '</div>' : '') +
         lv.filter(function (g) { return !liveIs(String(g.g)); }).map(function (g) { var mine1 = String(g.by) === me; return '<div class="ln">🔴 ' + (mine1 ? 'Your ' + esc(me) + ' vs ' + esc(who(g.vs)) : esc(who(g.by)) + ' started vs your ' + esc(me)) + ' · <a href="https://play.smallball.com/training?watch=' + encodeURIComponent(g.g) + '" target="_blank" rel="noopener" style="color:#f2b705">📺 Watch</a></div>'; }).join('') + '</div>';
     }).join('') + (L.trial !== false ? '<p class="muted" style="margin:4px 0 0;font-size:13px">🧪 Trial run: play when you can. Every game counts for both teams.</p>' : '');
+    LGS = say.slice(0, 2).join(' · ') + (say.length > 2 ? ' · and ' + (say.length - 2) + ' more' : ''); stDraw();
     $('lg-n').hidden = !playing; $('lg-n').textContent = playing ? '🔴 ' + playing + ' on' : '';
   }
   function loadLg() { lgGet().then(function (L) { lgDraw(L); if (ME.dueO) dueDraw(ME.dueO); }); }
@@ -1095,7 +1182,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   function plKit(id) { return 'https://play.smallball.com/#/plhq/' + encodeURIComponent(id); }
   function plDraw(o) {
     if (o) PLO = o; o = PLO; var C = (o && o.clubs) || [], card = $('c-pl');
-    card.hidden = !C.length; if (!C.length) return;
+    card.hidden = !C.length; if (!C.length) { icons(); return; }
     var who = function (r) { return '<b>' + esc(r.opp) + '</b>' + (r.own ? ' <small>(' + esc(pmFirst(r.own)) + ')</small>' : '') + ' <small>· ' + esc(r.oid) + (r.round ? ' · round ' + esc(r.round) : '') + '</small>'; };
     var todo = 0;
     $('pl-body').innerHTML = C.map(function (c) {
@@ -1144,7 +1231,8 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
       // 📈 Season Futures: the First League favourite, one tap to the lines
       var FU = x[2], fw = FU && FU.open && (FU.markets || []).filter(function (m) { return m.kind === 'W'; })[0], fl = fw && fw.lines[0];
       if (fl) rows.push('<div class="row">📈 <b>Season Futures:</b> ' + esc(fl.club) + ' lead the ' + esc(fw.t.replace(/^🏆 Who wins the |\?$/g, '')) + ' at ' + (fl.odds > 0 ? '+' + fl.odds : '−' + Math.abs(fl.odds)) + '</div>');
-      if (!rows.length) { card.hidden = true; return; }
+      FANS = [todo ? todo + ' to do' : '', [mine ? 'Today: ' + mine.total + ' pts, #' + rk + ' of ' + D.entries[D.today].length : '', next ? todo ? 'picks for ' + fanDay(next) : 'picks are in for ' + fanDay(next) : ''].filter(Boolean).join(' · ') || 'Nothing to pick right now'];
+      if (!rows.length) { card.hidden = true; icons(); return; }
       card.hidden = false;
       $('fan-n').hidden = !todo; $('fan-n').textContent = todo ? todo + ' to do' : ''; setTimeout(sumDraw, 0);
       $('fan-body').innerHTML = rows.join('') + '<div style="margin-top:8px"><a class="golive" href="' + url + '">⚾ Open Daily Dugout</a>' + (fl ? ' &nbsp; <a class="golive" href="https://smallball.club/fantasy/futures/">📈 Season Futures</a>' : '') + '</div>' +
@@ -1154,11 +1242,12 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   // 🏆 Keep the Cup, the soccer ladder, in one tap (docs/cup/tap.js, the same box as smallball.club/cup/). Shows once the ladder is
   // open to the bot and the season isn't over; asked once per visit, because your own taps refresh it.
   var cupOn = 0, cupOk = false, CUP = null;
-  function cupShow() { $('c-cup').hidden = !cupOk || !!(ME.soc && !ME.soc.on); }   // ⚽ the Soccer switch (Alerts tab) puts the box away
+  function cupShow() { var off = !!(ME.soc && !ME.soc.on); $('c-cup').hidden = !cupOk || off; if ($('c-cup').classList.contains('gone') !== off) { $('c-cup').classList.toggle('gone', off); secPaint(); } sumDraw(); }   // ⚽ the Soccer switch (Alerts tab) puts the box away
   function loadCup() {
     if (cupOn || !window.CupTap) return; cupOn = 1;
     Promise.all([fetch('../cup/board.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }), CupTap.open()]).then(function (a) {
-      if (!a[1] || !a[0].form || a[0].phase === 'closed') return;
+      CUPB = a[0]; stDraw(); if (!a[1] || !a[0].form || a[0].phase === 'closed') return;
+      new MutationObserver(function () { sumDraw(); }).observe($('cup-tap'), { childList: true });   // a tap in the box changes its status line
       CUP = CupTap($('cup-tap'), { board: a[0], app: true, me: ME }); CUP.start().then(function (r) { cupOk = !!(r && r.ok); cupShow(); socPaint(); });
     }).catch(function () { });
   }
@@ -1181,7 +1270,6 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
       $('gm-wrap').innerHTML = !gmOn ? '' : '<div class="frisky" style="display:flex;gap:8px;align-items:flex-start;margin-top:0"><div style="flex:1"><span>Here are a few good matches you could start with your teams.</span></div><button class="sec" data-gm="0" style="flex:none;padding:4px 10px;font-size:13px">✕ Hide</button></div>' + o.gm.map(function (x) { return dueRow(x, true); }).join('');
       // 🔴 a live game shows once, in LIVE now (Slip, Dec 17), so found rows leave out games that are live
       var fd = (HB ? hillFound(HB) : []).concat((o.found || []).map(function (x) { return { ev: x.ev, line: x.line, watch: x.watch, url: x.url }; })).filter(function (x) { return !liveIs(x.watch); }); 
-      var dn = (o.due || []).length + (o.plN || 0); $('due-n').hidden = !dn; $('due-n').textContent = dn;
 // each section gets its own games: ▶ yours to start, then games found, then what's coming up
       var tag = function (x) { var g = grpOf(x); return Object.assign({}, x, { g: g === 'pl' && !(PLO && PLO.clubs && PLO.clubs.length) ? 'tn' : g }); }, by = function (L, g) { return L.filter(function (x) { return x.g === g; }); };
       ME.grp = { due: (o.due || []).concat(o.plN ? ME.plRows : []).map(tag), deck: (o.deck || []).map(tag), found: fd.map(tag) };
@@ -1190,7 +1278,6 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
         $(g + '-due').innerHTML = D.map(function (x) { return dueRow(x, true); }).join('') + F.map(function (x) { return dueRow(x, false); }).join('');
         $(g + '-deck').innerHTML = K.length ? '<div class="deckhead">⚾ On Deck <span class="cnt dim">' + K.length + '</span></div>' + K.map(function (x) { return dueRow(x, false); }).join('') : ''; });
       secs(); sumDraw();
-      try { if (navigator.setAppBadge && STANDALONE) { var n = (o.due || []).length + (o.plN || 0); if (n) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch (x) { }
     })();
   }
   var WAYS = [['m', '🔔 SBTC match opens'], ['d', '⚾ On Deck (games due, once a day)'], ['c', '⚔ Challenged (a game starts)'], ['f', '📦 Final scores'], ['t', '🔋 TP filled up'], ['r', '☀ Morning Round-Up (once a day)'], ['h', '⛰️ Hill Round-Up (morning and midday)'], ['p', '✉️ New messages (email at most every 6 hours)']];

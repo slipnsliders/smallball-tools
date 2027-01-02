@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🗂 **SB Alerts, every section in its place** (website, live now): on the [Today page](https://smallball.club/alerts/) the Hill, Keep the Cup, League Center, Pro League, Tournaments and the rest are always there, folded to one line that says how things stand. Tap one to open it and see your games and who you can charge. Hide the ones you don't want, and use Hide… in Due Up to put away a game or a whole group. Both come back with a tap, and a Keep the Cup match you have to start now shows in Due Up.
 - 🎭 **The Drama page** (website, live now): [Real Stats](https://smallball.club/realstats/#/drama) explains the Drama score, with a real game for each level, the newest dramas, and a vote for the best SmallBall game of all time.
 - ⚔️ **Rivalries** (website, live now): [who meets the most](https://smallball.club/realstats/#/rivals), all-time records and every game between any two clubs. Hold the Hill, the Farm Hill, the MLB Lockout League, the College League and the CFB Playoff each have their own rivalries and best games.
 - ⚽ **Soccer in SB Alerts** (website, live now): a Soccer switch on the [Alerts tab](https://smallball.club/alerts/). Add your soccer club and get an email or a phone alert when it's charged in Keep the Cup, and the final score of every match it plays. Turn it off and the Keep the Cup box leaves your Today page too.
