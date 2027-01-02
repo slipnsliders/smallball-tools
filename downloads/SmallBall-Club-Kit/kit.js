@@ -154,7 +154,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.465.6";   // filled in by the build
+  const KIT_VERSION = "1.466.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4428,6 +4428,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.466.0", d: "Jan 1", items: ["🖼️ <b>Soccer clubs get their own logos.</b> Open your soccer club’s page and press Add a logo: upload one, open the Logo Maker (it has soccer shapes now), or take a quick one. It shows on every badge in soccer, and Share puts it in front of everyone with the Club Kit. Baseball logos stay as they are, even where the club numbers match."] },
     { v: "1.465.6", d: "Jan 1", k: "fix", items: ["👟 Soccer trainers on phones and iPads, in the Lab: Boots Off is a switch now, not a drill."] },
     { v: "1.465.5", d: "Jan 1", k: "fix", items: ["🏆 Slow Pitch sign-up buttons follow the new line between the leagues: 7.9★ and under is the Minor League, 8★ and up is the Major League. Once a club has been above 7.9★, it stays in the Majors for good."] },
     { v: "1.465.4", d: "Jan 1", k: "fix", items: ["🥧 Soccer trainers on phones and iPads, in the Lab: a turning TP pie under every man, and a gold ring and arrow on the man you pick."] },
@@ -6059,7 +6060,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   }
 
   // 💾 Back up / restore: your clubs, notes, switches, saved lineups and the rest, as one code.
-  const BACKUP_SKIP = /^sbx-(box-v\d|dash-cache|park-cache|passive|hc|live-hidden|live-min|shared-logos|crashguard|migrate|store-ed|store-move|fresh|mykit-back|spare$|cloud$)/;   // caches and marks that belong to this browser, not settings
+  const BACKUP_SKIP = /^sbx-(box-v\d|dash-cache|park-cache|passive|hc|live-hidden|live-min|shared-logos|soc-shared|crashguard|migrate|store-ed|store-move|fresh|mykit-back|spare$|cloud$)/;   // caches and marks that belong to this browser, not settings
   // 📜 The training log (sbx-tplog-v1: sessions, skill snapshots, trainer marks) is in the backup since the ClipBoard's
   // Phase 2 (Training Results and Player Record read it). Restoring never swaps a club's newer log for an older one:
   // club by club, whichever log has the later session or snapshot is kept (tpMerge).
@@ -6071,7 +6072,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     return JSON.stringify(a);
   }
   const BIG_KEYS = /^sbx-skins$/;   // stadium pictures: optional, they can be large
-  const EXT_KEYS = ["sbxClubs", "sbxClubSets", "sbxNotes", "sbxLogos"];   // what a computer keeps in the add-on's own storage
+  const EXT_KEYS = ["sbxClubs", "sbxClubSets", "sbxNotes", "sbxLogos", "sbxSocLogos"];   // what a computer keeps in the add-on's own storage
   const b64e = (str) => { const b = new TextEncoder().encode(str); let s = ""; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return btoa(s); };
   const b64d = (str) => new TextDecoder().decode(Uint8Array.from(atob(str.replace(/\s+/g, "")), (c) => c.charCodeAt(0)));
   const csGet = (keys) => new Promise((res) => { try { chrome.storage.local.get(keys, (r) => res(r || {})); } catch (_) { res({}); } });
@@ -6085,9 +6086,9 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     let ext = null;
     if (hasChromeStorage) {
       ext = await csGet(EXT_KEYS); delete ls[LS_STORE];
-      if (!withPics) delete ext.sbxLogos;
+      if (!withPics) { delete ext.sbxLogos; delete ext.sbxSocLogos; }
     } else if (!withPics && ls[LS_STORE]) {
-      try { const o = JSON.parse(ls[LS_STORE]); delete o.sbxLogos; ls[LS_STORE] = JSON.stringify(o); } catch (_) {}
+      try { const o = JSON.parse(ls[LS_STORE]); delete o.sbxLogos; delete o.sbxSocLogos; ls[LS_STORE] = JSON.stringify(o); } catch (_) {}
     }
     return { v: 1, kit: KIT_VERSION, from: kitEdition(), at: new Date().toISOString(), th: lsRaw("sb.theme"), ls: ls, ext: ext };
   }
@@ -20993,7 +20994,7 @@ td .sbx-lf-f{display:block;font-style:normal;font-weight:600;font-size:11px;line
   const FFX = /Firefox\//.test(navigator.userAgent);
   const STORE_URL = FFX ? "https://addons.mozilla.org/firefox/addon/smallball-club-kit/" : "https://chromewebstore.google.com/detail/smallball-club-kit/fkhbfckgfhmlakmdmciohkggjiibijee";
   const STORE_ADD = FFX ? "Add to Firefox ›" : "Add to Chrome ›";
-  const STORE_MARK = "sbx-store-ed", MIG_KEY = "sbx-migrate", MOVE_KEY = "sbx-store-move", MIG_KEYS = ["sbxLogos", "sbxClubs", "sbxClubSets", "sbxNotes", "sbxAlertCfg"];
+  const STORE_MARK = "sbx-store-ed", MIG_KEY = "sbx-migrate", MOVE_KEY = "sbx-store-move", MIG_KEYS = ["sbxLogos", "sbxSocLogos", "sbxClubs", "sbxClubSets", "sbxNotes", "sbxAlertCfg"];
   const kitEd = (() => { if (TABLET || MOBILE) return "mobile"; try { return (chrome.runtime.getManifest().permissions || []).includes("downloads") ? "download" : "store"; } catch (_) { return "mobile"; } })();
   const lsJ = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (_) { return null; } };
   const handOver = (cb) => { try { chrome.storage.local.get(MIG_KEYS, (r) => { try { localStorage.setItem(MIG_KEY, JSON.stringify({ at: Date.now(), data: r || {} })); } catch (_) {} chrome.storage.local.set({ sbxHandedAt: Date.now() }); if (cb) cb(); }); } catch (_) { if (cb) cb(); } };
