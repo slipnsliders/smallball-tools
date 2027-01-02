@@ -76,7 +76,7 @@ for d, _, fs in os.walk(root):
     for f in fs:
         p = os.path.join(d, f); rel = os.path.relpath(p, root).replace(os.sep, "/")
         files.append({"p": rel, "h": hashlib.sha256(open(p, "rb").read()).hexdigest(), "s": os.path.getsize(p)})
-files.sort(key=lambda x: x["p"])
+files.sort(key=lambda x: (x["p"] == "manifest.json", x["p"]))   # manifest.json last: kits save in this order, so an update that is cut short never leaves a manifest naming files that did not arrive
 print(json.dumps({"version": ver, "files": files}, indent=0))
 PY
 cp club-kit/phone/SmallBall-Club-Kit.user.js "$OUT/SmallBall-Club-Kit.user.js"
