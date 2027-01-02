@@ -10,5 +10,7 @@ const b = next(s, look(pg("<b>v0.9.9</b> invite only")), "later");
 ok(b.ver === "0.9.9" && b.since === at && b.log.length === 2, "a new version is logged, same state");
 const c = next(b, look(pg("<b>v1.0.0</b> Welcome")), "open");
 ok(c.state === "changed" && c.since === "open" && c.log.length === 3, "no more invite only = changed");
+const od = pg("<b>v0.9.62</b> Everyone can start a club then. invite only");
+ok(look(od, Date.UTC(2026, 11, 31)).state === "alpha" && look(od, Date.UTC(2027, 0, 2)).state === "changed", "open from the first season on, even with the old words still in the page");
 ok(next(c, null, "x") === null, "a failed read changes nothing");
 process.exit(bad ? 1 : 0);

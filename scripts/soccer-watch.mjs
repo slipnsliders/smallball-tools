@@ -10,10 +10,13 @@ import { pathToFileURL } from "url";
 const arg = (k, d) => { const i = process.argv.indexOf("--" + k); return i > 0 ? process.argv[i + 1] : d; };
 
 // The page as text → what it says about itself, or null if this isn't the soccer page (an error page must never count as news)
-export function look(html) {
+// Since opening day (v0.9.62) the page keeps its old "invite only" words in its code but tells everyone to start a club, so those words win once the season has begun.
+const START = Date.UTC(2027, 0, 1, 8);
+export function look(html, now = Date.now()) {
   if (!/<title>[^<]*Soccer[^<]*<\/title>/i.test(html) || html.length < 20000) return null;
   const v = /(?:>|["'`\s])v(\d+\.\d+\.\d+)\s*</.exec(html);
-  return { state: /invite only/i.test(html) ? "alpha" : "changed", ver: v ? v[1] : "" };
+  const open = now >= START && /Everyone can start a club/i.test(html);
+  return { state: !open && /invite only/i.test(html) ? "alpha" : "changed", ver: v ? v[1] : "" };
 }
 export function next(old, now, at) {
   if (!now || (old && old.state === now.state && (old.ver === now.ver || !now.ver))) return null;
