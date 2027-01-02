@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.466.0
+// @version      1.466.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -459,35 +459,33 @@ html[data-sbx-sport="row"] header.top #who select{min-width:0;flex:0 1 auto}`;
   setInterval(look, 3000); document.addEventListener("visibilitychange", look);
 })();
 if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q) localStorage.setItem("sbx-lab", q[1]); return /^\/soccer(?:\/|$)/.test(location.pathname) && localStorage.getItem("sbx-lab") === "1"; } catch (_) { return false; } })()) {
-// 👟 Soccer Standard Trainer drills (Benton, Jan 1 2027: "What similar modes to around the horn, cleats off, etc could we do for soccer ST? ... a few
-// more specialized stations than one giant field?" then "all those modes are great, and we can add lines to the trainer"). Private kit only for now.
-//  - One row of options, and each one turns off the skills it doesn't train (Benton, Jan 1: "Id rather the options turn the skills off. Having individual
-//    buttons feels too much"). A rep in a skill that's off earns nothing and spends no TP (the page's own count for it is emptied before the page reads it).
-//    Boots Off is a switch, not a drill (Benton, Jan 1: "Boots off is a setting really not a drill"): no Running or Reaction reps, like baseball's Cleats Off. Those two
-//    are about 80% of all reps in open play. The drills leave them out anyway.
-//  - Rotate (Benton, Jan 1: "Make rotating men easy"): one tap moves every group to the next station. (Auto, every 2 minutes, came out again: "Let’s take off auto rotate for now".)
-//  - Drills: your men are placed in groups on the page's own field, each group keeps its own ball, and the lines are painted on the grass under them.
-//    Carry a man anywhere and he joins the nearest group. Nothing is sent or read here, and your lineup is never touched. Deluxe Trainer: always off.
+// 📍 Soccer Standard Trainer stations (Benton, Jan 1 2027: "Too much going on with the drills. Can they just be permanent on the field like actual stations? Shooting line
+// is great. Combine it with keeper training. 1 man at a time shooting. Can put 2 men on deck for shooting. 1 man keeper training. Man can shoot without keeper ideally.
+// Then a dribble box, passing circle, and 1on1 zone.")
+//  - Four stations painted on the grass for good, all running at once. You pick who goes to each; everyone else rests. Each keeps its own ball.
+//  - A station trains its own skills only. A rep in another skill earns nothing and spends no TP (the page's own count for it is emptied before the page reads it).
+//    Boots Off is a switch (Benton: "Boots off is a setting really not a drill"): on = no Running or Reaction anywhere; off = they count at the stations too.
+//  - Shooting line and passing rate stay under the Deluxe Trainer's ("Don't wanna step on DT toes").
+//  - SmallBall's own open field is a switch in the trainer settings (sbx-soc-open = "1"). Nothing is sent or read here, and your lineup is never touched. Deluxe Trainer: always off.
 (() => {
   "use strict";
   if (!/^\/soccer(?:\/|$)/.test(location.pathname) || window.top !== window || window.__sbxSocDrills) return;
   const FX = 16777216, $ = (id) => document.getElementById(id), KEY = "sbx-soc-drill";
   const SK = ["runPower", "kickPower", "aim", "dribble", "drive", "intercept", "reaction", "jumpSkill", "catchSkill"], KEEP = ["jumpSkill", "catchSkill"], AIMS = ["kickPower", "aim"];
-  // max: how many men a station takes (Benton, Jan 1: "limit each station to 3-5 players", "Should some stations limit even more than 5? Like shooting?", "Don't wanna step on DT toes")
-  // places are the page's own field spots: goal line x -50 to midfield x 10, y -30 to 34
-  const ring = (name, x, y, r, reps, job, max = 5) => ({ name, x, y, r, reps, job, max }), box = (reps) => ({ name: "Shooting line", box: 1, x: -39, y: 0, reps, max: 2 });
+  // max: how many men a station takes. Places are the page's own field spots: goal line x -50 to midfield x 10, y -30 to 34
   const DRILLS = {
-    open: { name: "Open play", use: ["Press Send all and everyone spreads out over the whole field.", "Or tap men one at a time to send only the ones you want. Tap a man again to rest him.", "Good for a bit of everything. Most of the TP goes into Running and Reaction."], tip: "SmallBall's own free practice. Every skill trains.", at: [] },
-    shoot: { name: "Shooting line", use: ["Shooting line: pick two men who need Kicking and Aiming most. They take turns: one shoots while the other waits.", "Passing ring: up to 5 more men pass while they wait.", "Press Rotate and the next men in line step into the box.", "Goal: pick a keeper. Every shot trains him too."], tip: "Trains Kicking and Aiming, plus Jumping and Catching for your keeper. One group shoots and the other passes.", at: [box(["kickPower", "aim"]), ring("Passing ring", -8, 4, 12, ["kickPower", "aim"])] },
-    ring: { name: "Around the Box", use: ["Pick up to 5 men for each ring. They pass the ball around it.", "With four or five in a ring, the first one you pick goes in the middle and tries to cut the ball out.", "Press Rotate and the next man goes in the middle."], tip: "Trains Kicking and Aiming on the outside of each ring, and Intercepting for the man in the middle.", at: [ring("Ring 1", -28, 3, 11, ["kickPower", "aim"]), ring("Ring 2", -3, 3, 11, ["kickPower", "aim"])], mid: 1 },
-    keeper: { name: "Keeper day", use: ["Goal: pick the keeper you want to train.", "Shooting line: pick two men to shoot at him. They take turns. They spend no TP, so tired men are fine.", "To change keepers, tap Goal and pick another man."], tip: "Trains only your keeper's Jumping and Catching. Everyone else shoots at him and spends no TP.", at: [box([])] },
-    duel: { name: "1-on-1", use: ["Pick 2 or 3 men for a zone. One keeps the ball and another tries to take it.", "They swap turns on their own every 12 seconds. The third man waits at the edge.", "One zone is enough to start. Add the others if you want more men training."], tip: "Trains Dribbling and Driving for the man on the ball, and Intercepting for the man after it. They take turns on their own.", at: [["Zone 1", -30, 14], ["Zone 2", -5, 14], ["Zone 3", -18, -14]].map(([n, x, y]) => ({ ...ring(n, x, y, 10, [], "", 3), duel: 1 })) },
-    three: { name: "3 stations", use: ["Pick your men: 2 for the shooting line, 5 for the passing ring, 4 for the dribble box.", "Press Rotate and two men from each station move on to the next one.", "Carry a man to another station to move only him."], tip: "Shooting line: Kicking, Aiming. Passing ring: those plus Intercepting. Dribble box: Dribbling, Driving, Intercepting.", at: [box(["kickPower", "aim"]), ring("Passing ring", -8, 19, 10, ["kickPower", "aim", "intercept"]), ring("Dribble box", -8, -15, 11, ["dribble", "drive", "intercept"], "drive", 4)] }
+    open: { name: "Open field", use: ["Press Send all and everyone spreads out over the whole field.", "Or tap men one at a time to send only the ones you want. Tap a man again to rest him.", "Your stations come back when you turn this off in Trainer settings."], tip: "SmallBall's own free practice. Every skill trains.", at: [] },
+    stations: { name: "Stations", use: ["Pick a station, then the men you want there. Press a man again to rest him.", "Shooting line: one man shoots while two wait on deck. They take turns, with or without a keeper.", "Rotate moves men on to the next station. Or carry a man there yourself."], tip: "Four stations, all running at once. Each one trains its own skills.", at: [
+      { name: "Shooting line", box: 1, x: -39, y: 0, reps: ["kickPower", "aim"], max: 3 },
+      { name: "Dribble box", sq: 1, x: -6, y: -18, r: 10, reps: ["dribble", "drive", "intercept"], job: "drive", max: 4 },
+      { name: "Passing circle", x: -14, y: 2, r: 9, reps: ["kickPower", "aim", "intercept"], job: "", max: 5 },
+      { name: "1-on-1", duel: 1, x: -6, y: 23, r: 10, reps: [], job: "", max: 3 }] }
   };
-  let drill = "open", D = null, note = "", boots = false;
+  const OPEN = "sbx-soc-open", home = () => { try { return localStorage.getItem(OPEN) === "1" ? "open" : "stations"; } catch (_) { return "stations"; } };
+  let drill = home(), D = null, note = "", boots = true;
   const NORUN = ["runPower", "reaction"];
-  try { boots = localStorage.getItem(KEY) === "boots"; } catch (_) {}
-  const setBoots = (v) => { boots = !!v; try { boots ? localStorage.setItem(KEY, "boots") : localStorage.removeItem(KEY); } catch (_) {} draw(); };   // stays as you left it, whatever drill you pick
+  try { boots = localStorage.getItem(KEY) !== "off"; } catch (_) {}   // on until you turn it off: otherwise most of the TP goes into Running and Reaction
+  const setBoots = (v) => { boots = !!v; try { localStorage.setItem(KEY, boots ? "boots" : "off"); } catch (_) {} draw(); };   // stays as you left it, whatever drill you pick
   const wanted = () => { try { return JSON.parse(localStorage.getItem("sbx-features") || "{}")?.socdrills !== false; } catch (_) { return true; } };
   const T = () => { try { return window.trainer || null; } catch (_) { return null; } };
   const isST = () => { const t = $("training"); return !!t && !t.hidden && !t.classList.contains("dtx"); };
@@ -505,7 +503,7 @@ if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q)
         const can = D && D.f === this ? D.reps(i) : null;
         // a kick from the box counts for a lot, and here nobody has to run for the ball. One part in four counts here, so DT keeps its edge. TP is spent only on what counts
         if (before[i] && D?.f === this && D.at[D.grp.get(i)]?.box) AIMS.forEach((k, n) => { const b = before[i][n]; if (live[k].train_ > b) live[k].train_ = b + Math.trunc((live[k].train_ - b) / 4); });
-        for (const k of SK) if (live[k] && ((boots && NORUN.includes(k)) || (can && !can.includes(k)))) live[k].train_ = 0;
+        for (const k of SK) if (live[k] && ((NORUN.includes(k) ? boots : can && !can.includes(k)))) live[k].train_ = 0;
       }
       return r;
     };
@@ -521,7 +519,6 @@ if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q)
     if (!D) return; const d = D; D = null;
     for (const k of ["inPlay", "others", "chase", "press", "roam", "stir", "haveBall_2", "sweep", "shootOut"]) delete d.act[k];
     for (const i of d.grp.keys()) d.f.job(i, "");
-    try { if (d.ground.painting === d.paint) d.ground.painting = d.was; } catch (_) {}
     try { d.f.positions({}, (i) => d.f.station(i) === "play"); } catch (_) {}
   }
   // everyone back to his place. SmallBall's Positions leaves a resting keeper resting, so the last man who kept goal goes back there too
@@ -533,22 +530,23 @@ if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q)
 
   // ---- who goes where (Benton, Jan 1: "I need to be able to pick WHO is going out to do each drill! We should limit each station to 3-5 players").
   // You pick a station, then tap men into it. Everyone you didn't pick rests. picks is the one list everything else follows.
-  const LINE = [[-39.5, 0], [-36.4, 2.2], [-34.4, 4.4]], COL = ["#ffd34d", "#5cc8ff", "#ff9ad5"], GOAL = "#ffa45c", LAST = "sbx-soc-last";
-  let picks = { g: [], goal: -1 }, aim = "play", calls = 0, busy = false, at0 = 0, whose = "";
-  const def = () => DRILLS[drill], has = () => def().at.length > 0, full = (g) => picks.g[g].length >= def().at[g].max, fullNote = (g) => `${def().at[g].name} is full (${def().at[g].max} men). Take someone out first.`, keeps = () => !has() || def().at.some((z) => z.box);
+  // a man on his own shoots from two spots in turn: standing still on one, he never gave the keeper time for a single save
+  const SOLO = [[-37.5, -5], [-37.5, 5]], LINE = [[-39.5, 0], [-36.4, 2.2], [-34.4, 4.4]], COL = ["#ffd34d", "#ff9ad5", "#5cc8ff", "#86efac"], GOAL = "#ffa45c", LAST = "sbx-soc-last";
+  let picks = { g: DRILLS[drill].at.map(() => []), goal: -1 }, aim = drill === "open" ? "play" : "g0", calls = 0, busy = false, at0 = 0, whose = "";
+  const def = () => DRILLS[drill], has = () => def().at.length > 0, full = (g) => picks.g[g].length >= def().at[g].max, fullNote = (g) => `${def().at[g].name} is full (${def().at[g].max} men). Take someone out first.`, none = () => ({ g: def().at.map(() => []), goal: -1 });
   const spot = (i) => { if (!has()) { const s = T()?.field?.station(i); return s === "goal" || s === "play" ? s : ""; } const g = picks.g.findIndex((l) => l.includes(i)); return g >= 0 ? "g" + g : picks.goal === i ? "goal" : ""; };
   const short = (i) => T().club.men[i].name.trim().split(/\s+/).pop();
   const clubOf = (c) => c.name + "|" + c.men.map((m) => m.name).join();
   const memory = (v) => { try { const all = JSON.parse(localStorage.getItem(LAST) || "{}") || {}, k = T().club.club_id || T().club.name; if (!v) return all[k]?.[drill] || null; (all[k] ||= {})[drill] = v; localStorage.setItem(LAST, JSON.stringify(all)); } catch (_) {} return null; };
   const empty = () => picks.goal < 0 && !picks.g.some((l) => l.length);
   function choose(id) {
-    if (!DRILLS[id]) return; if (id === drill && has()) return draw();
-    stop(); calls++; busy = false; drill = id; note = ""; dropped.clear(); picks = { g: def().at.map(() => []), goal: -1 }; aim = id === "keeper" ? "goal" : has() ? "g0" : "play"; if (has()) sync(); draw();
+    if (!DRILLS[id] || id === drill) return draw(); try { id === "open" ? localStorage.setItem(OPEN, "1") : localStorage.removeItem(OPEN); } catch (_) {}
+    stop(); calls++; busy = false; drill = id; note = ""; dropped.clear(); picks = none(); aim = has() ? "g0" : "play"; if (has()) sync(); else T()?.field?.setBalls?.(Math.min(3, T().club.balls ?? 3)); draw();
   }
   // take him out of wherever he is, then put him in v. False = no room or no TP
   function place(i, v) {
     const t = T(), m = t?.club.men[i]; if (!m) return false; note = "";
-    if (v !== "rest" && m.tp < 5 && !(drill === "keeper" && v !== "goal" && m.tp >= 1)) { note = short(i) + " has no TP left. Let him rest."; draw(); return false; }
+    if (v !== "rest" && m.tp < 5) { note = short(i) + " has no TP left. Let him rest."; draw(); return false; }
     if (!has()) { t.field.go(i, v); draw(); return true; }
     const g = v[0] === "g" && v !== "goal" ? +v.slice(1) : -1; if (v !== "goal" && v !== "rest" && !picks.g[g]) return false;
     if (g >= 0 && !picks.g[g].includes(i) && full(g)) { note = fullNote(g); draw(); return false; }
@@ -566,11 +564,11 @@ if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q)
     const t = T(); if (!t) return; note = ""; if (!has()) { out(); return draw(); }
     const free = t.club.men.map((m, i) => i).filter((i) => !spot(i) && t.club.men[i].tp >= 5).sort((a, b) => t.club.men[b].tp - t.club.men[a].tp);
     if (!free.length && empty()) { note = "Nobody has the TP to train right now."; return draw(); }
-    if (keeps() && picks.goal < 0 && free.length) { const k = (i) => t.club.men[i].skill.catchSkill + t.club.men[i].skill.jumpSkill, b = free.reduce((a, i) => (k(i) > k(a) ? i : a)); picks.goal = b; free.splice(free.indexOf(b), 1); }
+    if (picks.goal < 0 && free.length) { const k = (i) => t.club.men[i].skill.catchSkill + t.club.men[i].skill.jumpSkill, b = free.reduce((a, i) => (k(i) > k(a) ? i : a)); picks.goal = b; free.splice(free.indexOf(b), 1); }
     for (const i of free) { const room = picks.g.filter((l, g) => !full(g)); if (!room.length) break; room.reduce((a, x) => (x.length < a.length ? x : a)).push(i); }
     sync(); draw();
   }
-  function clear() { note = ""; picks = { g: def().at.map(() => []), goal: -1 }; if (has()) { aim = drill === "keeper" ? "goal" : "g0"; sync(); } draw(); }
+  function clear() { note = ""; picks = none(); if (has()) { aim = "g0"; sync(); } draw(); }
   const recall = () => { const v = memory(), c = T()?.club; if (!v || !c) return null; const f = (n) => c.men.findIndex((m) => m.name === n && m.tp >= 5), g = v.g.map((l, n) => l.map(f).filter((i) => i >= 0).slice(0, def().at[n]?.max)); return g.length === def().at.length && g.some((l) => l.length) ? { g, goal: v.goal ? f(v.goal) : -1 } : null; };
   function again() { const v = recall(); if (!v) return; note = ""; picks = v; sync(); draw(); }
   // send everyone where the list says, then start the drill with the men who are out. Quick taps in a row start it once
@@ -590,13 +588,13 @@ if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q)
   // you carried a man, or one ran out of TP: the list follows the field
   const off = new Map();
   function settle(t) {
-    const k = clubOf(t.club); if (k !== whose) { const first = !whose; whose = k; if (!first && has()) { stop(); calls++; busy = false; drill = "open"; picks = { g: [], goal: -1 }; aim = "play"; note = ""; } }
-    if (!has() || busy || t.ground.hand || !isStNow || Date.now() - at0 < 1000) { off.clear(); return; }
+    const k = clubOf(t.club); if (k !== whose) { const first = !whose; whose = k; if (!first && has()) { stop(); calls++; busy = false; picks = none(); aim = "g0"; note = ""; } }
+    if (!has() || busy || window.__sbxSocSt?.arming || t.ground.hand || !isStNow || Date.now() - at0 < 1000) { off.clear(); return; }
     const f = t.field; let redo = false;
     for (let i = 0; i < 15; i++) {
       const v = spot(i), w = v === "goal" ? v : v ? "play" : "rest", s = f.station(i); if (s === w) { off.delete(i); continue; }
       const n = (off.get(i) || 0) + 1; off.set(i, n); if (n < 2 || !s) continue; off.delete(i);
-      if (v) { picks.g = picks.g.map((l) => l.filter((x) => x !== i)); if (picks.goal === i) picks.goal = -1; if (D) { D.grp.delete(i); D.mids.delete(i); } }
+      if (v) { picks.g = picks.g.map((l) => l.filter((x) => x !== i)); if (picks.goal === i) picks.goal = -1; if (D) { D.grp.delete(i); } }
       if (s === "goal") { picks.goal = i; redo = true; }
       else if (s === "play") { const p = f.body(f.bodyOf(i)).getD2(), [x, y] = dropped.get(i) || [p.getX() / FX, p.getY() / FX], g = near(def().at, x, y); if (!full(g)) picks.g[g].push(i); else note = `${def().at[g].name} is full (${def().at[g].max} men). ${short(i)} goes back to rest.`; redo = true; }
     }
@@ -609,15 +607,13 @@ if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q)
     stop(); const t = T(), def = DRILLS[id]; if (!t || !def.at.length || !isST()) return draw();
     const f = t.field, act = f.openAct; if (!act) { note = "The field is still getting ready. Try again in a moment."; return draw(); }
     const grp = new Map(), at = def.at, homes = {};   // man -> group number
-    groups.forEach((l, g) => l.forEach((i) => { if (f.station(i) === "play") grp.set(i, g); })); if (!grp.size) return draw();
+    groups.forEach((l, g) => l.forEach((i) => { if (f.station(i) === "play") grp.set(i, g); })); if (!grp.size && f.station(picks.goal) !== "goal") return draw(); const pass = (n) => !at[n].box && !at[n].duel;
     const rings = at.map((z, n) => n).filter((n) => !at[n].box && [...grp.values()].includes(n));
-    const mids = new Set(), f2 = (i) => f.body(f.bodyOf(i));
     at.forEach((z, n) => { if (z.box) return; const us = [...grp].filter((e) => e[1] === n).map((e) => e[0]); us.forEach((i, k) => {
-      if (def.mid && us.length > 3 && k === 0) { mids.add(i); homes[i] = [z.x, z.y]; return; }
-      const m = def.mid && us.length > 3 ? us.length - 1 : us.length, j = def.mid && us.length > 3 ? k - 1 : k, a = 2 * Math.PI * j / m; homes[i] = [z.x + Math.cos(a) * z.r * .8, z.y + Math.sin(a) * z.r * .8]; }); });
+      const a = 2 * Math.PI * k / us.length; homes[i] = [z.x + Math.cos(a) * z.r * .8, z.y + Math.sin(a) * z.r * .8]; }); });
     act.calmStrikers?.();
-    D = { id, f, act, ground: t.ground, grp, mids, at, set: new Map(), want: new Map(), ball: new WeakMap(),
-      reps(i) { const g = grp.get(i); if (f.bodyOf(i) >= 0 && f.station(i) === "goal") return KEEP; if (g === undefined) return all; if (at[g].duel) { const p = d0.pair?.get(g); return !p ? [] : p[0] === i ? ["dribble", "drive"] : p[1] === i ? ["intercept"] : []; } return def.mid && mids.has(i) ? ["intercept"] : at[g].reps; } };
+    D = { id, f, act, ground: t.ground, grp, at, set: new Map(), want: new Map(), ball: new WeakMap(),
+      reps(i) { const g = grp.get(i); if (f.bodyOf(i) >= 0 && f.station(i) === "goal") return KEEP; if (g === undefined) return all; if (at[g].duel) { const p = d0.pair?.get(g); return !p ? [] : p[0] === i ? ["dribble", "drive"] : p[1] === i ? ["intercept"] : []; } return at[g].reps; } };
     const d0 = D, all = [...new Set(at.flatMap((z) => z.duel ? ["dribble", "drive", "intercept"] : z.reps))];
     const d = D, who = (b) => grp.get(f.who(act.indexOf(b)));
     // each ball belongs to one group: only its men chase it, press it and get the pass
@@ -631,7 +627,7 @@ if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q)
     act.roam = function (m) { const g = who(m); if (g === undefined || !rings.includes(g)) return P.roam.call(this, m);
       const h = this.homes.get(this.indexOf(m)); if (!h) return among(g, this, () => P.roam.call(this, m));
       const C = Object.getPrototypeOf(m.getD2()).constructor; m.runTo_1(new C().$D2_2(Math.round((h[0] + (Math.random() - .5) * 5) * FX), Math.round((h[1] + (Math.random() - .5) * 5) * FX))); };
-    act.stir = function () { for (const g of rings) among(g, this, () => P.stir.call(this)); };
+    act.stir = function () { for (const g of rings.filter(pass)) among(g, this, () => P.stir.call(this)); };
     // passing groups: a loose ball that left the ring goes back to the middle of it, and a man without it stays near his spot on the ring
     act.sweep = function () {
       P.sweep.call(this);
@@ -641,7 +637,7 @@ if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q)
     };
     if (at.some((z) => z.duel)) duels(d, P, among, own);
     for (const [i, g] of grp) if (at[g].job) f.job(i, at[g].job);
-    if (rings.length && f.playBalls < Math.min(3, rings.length)) f.setBalls(Math.min(t.club.balls ?? 3, rings.length));
+    f.setBalls(Math.min(t.club.balls ?? 3, rings.length));   // one ball for each station that needs one
     f.places(homes);
     for (const [i, xy] of Object.entries(homes)) d.set.set(+i, xy);
     // the box: each man gets a shooting spot, the same note the page makes when you carry a man into the box, and he runs there himself. Orders go through its own queue
@@ -650,41 +646,38 @@ if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q)
     line.forEach((i, k) => { const [x, y] = LINE[Math.min(k, LINE.length - 1)]; d.set.set(i, "box");
       f.send(new Order(() => { const n = f.bodyOf(i), b = f.body(n); act.homes.set(n, [x, y]); act.noise.set(n, [0, 0]); act.strikers.set(b, { at: [x, y], ball: null, shot: -1e9 + k, sent: act.ms, since: act.ms }); act.zoneTraining_1(b); })); });
     if (line.length) inLine(d);
-    paint(d); draw();
+    draw();
   }
   // one man shoots at a time, like the Deluxe Trainer's Shots (Benton, Jan 1: "Shooting line in DT is 1 at a time? Ours too", "Two men taking turns"): the man at the front shoots, then
   // goes to the back of the line and the next one steps up. SmallBall's own shot, just never two at once
   function inLine(d) {
-    const act = d.act, P = act.shootOut; let said = "", shot = 0;
+    const act = d.act, P = Object.getPrototypeOf(act); let said = "", shot = 0, side = 0;
     act.shootOut = function (ms) {
-      const l = this.striking().sort((a, b) => this.strikers.get(a).shot - this.strikers.get(b).shot); if (!l.length || this.magnet) return P.call(this, ms);
+      const l = this.striking().sort((a, b) => this.strikers.get(a).shot - this.strikers.get(b).shot); if (!l.length || this.magnet) return P.shootOut.call(this, ms);
       // a moment after each shot everyone moves up
-      const key = l.map((b) => this.indexOf(b)).join(); if (key !== said && this.ms - shot > 700) { said = key; l.forEach((b, k) => { const z = this.strikers.get(b), to = LINE[Math.min(k, LINE.length - 1)], n = this.indexOf(b); if (Math.hypot(z.at[0] - to[0], z.at[1] - to[1]) < .1) return; z.at = [...to]; z.since = z.sent = this.ms; this.homes.set(n, [...to]); if (!b.moving() || !z.ball) this.zoneTraining_1(b); }); }
+      const solo = l.length === 1, key = l.map((b) => this.indexOf(b)).join() + (solo ? side : ""); if (key !== said && this.ms - shot > 700) { said = key; l.forEach((b, k) => { const z = this.strikers.get(b), to = solo ? SOLO[side] : LINE[Math.min(k, LINE.length - 1)], n = this.indexOf(b); if (Math.hypot(z.at[0] - to[0], z.at[1] - to[1]) < .1) return; z.at = [...to]; z.since = z.sent = this.ms; this.homes.set(n, [...to]); if (!b.moving() || !z.ball) this.zoneTraining_1(b); }); }
       const z = this.strikers.get(l[0]), p = l[0].getD2(), up = said === key && Math.hypot(z.at[0] - p.getX() / FX, z.at[1] - p.getY() / FX) <= 1.6, next = this.nextShot; if (!up) this.nextShot = Infinity;
-      const was = this.nextShot, r = P.call(this, ms); if (this.nextShot !== was) { shot = this.ms; this.nextShot = this.ms + 1900; } else if (!up) this.nextShot = next;
+      const was = this.nextShot, r = P.shootOut.call(this, ms); if (this.nextShot !== was) { shot = this.ms; side = 1 - side; this.nextShot = this.ms + 1900; } else if (!up) this.nextShot = next;
       return r;
     };
   }
-  // Rotate: 3 stations = every group moves on one station. Shooting line = the men who were passing step into the box. Around the Box = the next man goes in the middle
-  const turns = () => !!D && ["shoot", "ring", "three"].includes(D.id);
+  // Rotate: the men who have been at a station longest (two at most) move on to the next one that has men. Nobody's station grows or shrinks; the keeper stays
+  const turns = () => !!D && picks.g.filter((l) => l.length).length > 1;
   function rotate() {
-    if (!turns()) return; const id = D.id; let g = D.at.map((z, n) => [...D.grp].filter((e) => e[1] === n).map((e) => e[0]));
-    // the men who have been there longest move on, no more than the smallest station can take; anyone left over goes next time
-    if (id === "three") { const k = Math.min(...D.at.map((z) => z.max)), was = g; g = was.map((l, n) => [...l.slice(k), ...was[(n + 2) % 3].slice(0, k)]); }
-    else if (id === "ring") g = g.map((l) => { const m = l.find((i) => D.mids.has(i)), q = l.filter((i) => i !== m); return m === undefined ? l : [...q, m]; });
-    else { const n = g[0].length, l = [...g[1], ...g[0]]; g = [l.slice(0, n), l.slice(n)]; }
-    picks.g = g; note = ""; start(id, g);
+    if (!turns()) return; const on = picks.g.map((l, n) => n).filter((n) => picks.g[n].length), k = Math.min(2, ...on.map((n) => picks.g[n].length)), was = picks.g, g = was.map((l) => [...l]);
+    on.forEach((n, q) => { const from = on[(q + on.length - 1) % on.length]; g[n] = [...was[n].slice(k), ...was[from].slice(0, k)]; });
+    picks.g = g; note = ""; start(drill, g);
   }
   // 1-on-1: in each zone one man has the ball and keeps driving it away from the other; the rest of the group waits at the edge. Turns change every 12 seconds of practice
   function duels(d, P, among, own) {
-    const { act, f, at } = d; d.pair = new Map(); let turn = 0, since = act.clock; const tries = new Map();
+    const { act, f, at } = d, B = Object.fromEntries(["haveBall_2", "sweep", "stir", "roam", "chase", "press"].map((k) => [k, act[k]])), mine = (b) => b !== act.keeperBall && !!at[own(b)]?.duel; d.pair = new Map(); let turn = 0, since = act.clock; const tries = new Map();
     const body = (i) => f.body(f.bodyOf(i)), men = (g) => [...d.grp].filter((e) => e[1] === g && f.station(e[0]) === "play").map((e) => e[0]);
     const xy = (b) => { const p = b.getD2(); return [p.getX() / FX, p.getY() / FX]; }, spot = (m, x, y) => { const p = m.getD2(), C = act.randomSource && Object.getPrototypeOf(p).constructor; return new C().$D2_2(Math.round(x * FX), Math.round(y * FX)); };
-    const deal = () => at.forEach((z, g) => { const l = men(g); d.pair.set(g, l.length ? [l[turn % l.length], l[(turn + 1) % l.length]] : []); });
+    const deal = () => at.forEach((z, g) => { if (!z.duel) return; const l = men(g); d.pair.set(g, l.length ? [l[turn % l.length], l[(turn + 1) % l.length]] : []); });
     deal();
     act.haveBall_2 = function (m, b) {
       const i = f.who(this.indexOf(m)), g = d.grp.get(i), z = at[g], p = d.pair.get(g);
-      if (b === this.keeperBall || !z || !z.duel || !p || own(b) !== g) return P.haveBall_2.call(this, m, b);
+      if (b === this.keeperBall || !z || !z.duel || !p || own(b) !== g) return B.haveBall_2.call(this, m, b);
       this.chasers.delete(b);
       // he won it, or the two of them are stuck on it (more than 3 touches in half a second): the ball goes to a fresh spot in the zone and they go again
       const t = (tries.get(b) || 0) + 1; tries.set(b, t);
@@ -695,10 +688,9 @@ if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q)
     };
     act.sweep = function () {
       if (this.clock - since > 12) { since = this.clock; turn++; deal(); }
-      tries.clear(); P.sweep.call(this);
+      tries.clear(); B.sweep.call(this);
     };
-    act.stir = function () {};
-    act.roam = function (m) { const i = f.who(this.indexOf(m)), h = this.homes.get(this.indexOf(m)); if (!h || d.pair.get(d.grp.get(i))?.includes(i)) return P.roam.call(this, m); m.runTo_1(spot(m, h[0] + (Math.random() - .5) * 3, h[1] + (Math.random() - .5) * 3)); };
+    act.roam = function (m) { const i = f.who(this.indexOf(m)), h = this.homes.get(this.indexOf(m)); const g = d.grp.get(i); if (!at[g]?.duel) return B.roam.call(this, m); if (!h || d.pair.get(g)?.includes(i)) return among(g, this, () => P.roam.call(this, m)); m.runTo_1(spot(m, h[0] + (Math.random() - .5) * 3, h[1] + (Math.random() - .5) * 3)); };
     const go = function (b, holder) {
       const g = own(b), p = d.pair.get(g); if (!p?.length) return;
       const a = body(p[0]), e = p[1] === undefined || p[1] === p[0] ? null : body(p[1]);
@@ -706,13 +698,13 @@ if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q)
       if (holder !== a) return;
       if (e && !e.tackling()) { const [x, y] = xy(e), [hx, hy] = xy(a); e.gotoBall(b); this.chasers.set(b, [e]); if (Math.hypot(x - hx, y - hy) > 12) return; }
     };
-    act.chase = function (b) { return b === this.keeperBall ? P.chase.call(this, b, 0) : go.call(this, b, null); };
-    act.press = function (b, m) { return go.call(this, b, m); };
+    act.chase = function (b, ...a) { return mine(b) ? go.call(this, b, null) : B.chase.call(this, b, ...a); };
+    act.press = function (b, m, ...a) { return mine(b) ? go.call(this, b, m) : B.press.call(this, b, m, ...a); };
   }
   // a man carried somewhere else joins the group he was dropped in
   function follow() {
     const d = D; if (!d) return;
-    if (T()?.field !== d.f || !isST() || d.f.openAct !== d.act) { stop(); calls++; busy = false; drill = "open"; picks = { g: [], goal: -1 }; aim = "play"; return; }
+    if (T()?.field !== d.f || !isST() || d.f.openAct !== d.act) { stop(); calls++; busy = false; picks = none(); aim = has() ? "g0" : "play"; return; }
     for (const [i, [x, y, at]] of d.want) {
       if (Date.now() - at < 600 || d.ground.hand) continue; d.want.delete(i); if (d.f.station(i) !== "play") continue;
       let to = -1, near = 1e9; d.at.forEach((z, n) => { const q = z.box ? (x < -33.5 && Math.abs(y) < 20.2 ? -99 : 1e8) : Math.hypot(x - z.x, y - z.y) - z.r; if (q < near) { near = q; to = n; } });
@@ -724,24 +716,26 @@ if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q)
       if (was === "box" && !d.seen?.has(i)) { (d.seen ||= new Set()).add(i); continue; }
       let to = g, near = 1e9; d.at.forEach((z, n) => { const q = z.box ? (d.act.strikers.has(d.f.body(b)) ? -99 : 1e8) : Math.hypot(h[0] - z.x, h[1] - z.y) - z.r; if (q < near) { near = q; to = n; } });
       const z = d.at[to]; if (!z.box && near > 0) { const k = z.r * .8 / (near + z.r); h[0] = z.x + (h[0] - z.x) * k; h[1] = z.y + (h[1] - z.y) * k; }   // dropped outside the line: he takes a spot just inside it
-      if (to !== g) { if (full(to)) { note = fullNote(to); sync(); return draw(); } picks.g = picks.g.map((l, n) => n === to ? [...l.filter((x) => x !== i), i] : l.filter((x) => x !== i)); d.f.job(i, d.at[to].job || ""); } d.grp.set(i, to); d.mids.delete(i); d.set.set(i, d.at[to].box ? "box" : [...h]);
+      if (to !== g) { if (full(to)) { note = fullNote(to); sync(); return draw(); } picks.g = picks.g.map((l, n) => n === to ? [...l.filter((x) => x !== i), i] : l.filter((x) => x !== i)); d.f.job(i, d.at[to].job || ""); } d.grp.set(i, to); d.set.set(i, d.at[to].box ? "box" : [...h]);
     }
   }
-  // lines on the grass: a copy of the page's own field picture with the groups drawn on it, so your men run over the lines
-  function paint(d) {
-    const g = d.ground, src = g.painting; if (!src) return; const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height; if (!w || !h) return;
-    const r = g.canvas.getBoundingClientRect(), i = g.canvas.width / r.width, A = g.paintAt;
+  // the stations on the grass: a copy of the page's own field picture with them drawn on it, so your men run over the lines. There all the time, also when nobody is out
+  let art = null;
+  function grass(g) {
+    const on = !!g && isST() && wanted() && has(); if (art && (!on || g !== art.g)) { if (art.g.painting === art.paint) art.g.painting = art.was; art = null; }
+    if (!on || (art && g.painting === art.paint)) return; const src = g.painting; if (!src || !g.k || !g.paintAt) return; const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height; if (!w || !h) return;
+    const r = g.canvas.getBoundingClientRect(), i = g.canvas.width / r.width; if (!r.width) return; const A = g.paintAt;
     const pt = (x, y) => { const c = g.client(x, y); return [(((c[0] - r.left) * i - g.ox) / g.k - A.x) * w / A.w, (((c[1] - r.top) * i - g.oy) / g.k - A.y) * h / A.h]; };
     const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"), s = w / A.w; x.drawImage(src, 0, 0, w, h);
     x.lineJoin = "round";
-    for (const [n, z] of d.at.entries()) {
-      const line = z.box ? [[-49.5, -20], [-33.5, -20], [-33.5, 20], [-49.5, 20]] : Array.from({ length: 48 }, (_, n) => [z.x + Math.cos(n * Math.PI / 24) * z.r, z.y + Math.sin(n * Math.PI / 24) * z.r]);
+    for (const [n, z] of def().at.entries()) {
+      const line = z.box ? [[-49.5, -20], [-33.5, -20], [-33.5, 20], [-49.5, 20]] : z.sq ? [[z.x - z.r, z.y - z.r], [z.x + z.r, z.y - z.r], [z.x + z.r, z.y + z.r], [z.x - z.r, z.y + z.r]] : Array.from({ length: 48 }, (_, n) => [z.x + Math.cos(n * Math.PI / 24) * z.r, z.y + Math.sin(n * Math.PI / 24) * z.r]);
       x.beginPath(); line.forEach((p, n) => { const q = pt(...p); n ? x.lineTo(...q) : x.moveTo(...q); }); x.closePath();
       x.fillStyle = "rgba(255,255,255,.07)"; x.fill(); x.strokeStyle = COL[n]; x.lineWidth = 2.5 * s; x.setLineDash([9 * s, 6 * s]); x.stroke(); x.setLineDash([]);
-      const q = z.box ? pt(-41, 21.5) : pt(z.x, z.y + z.r + 1.6);
+      const q = z.box ? pt(-41, 18) : pt(z.x, z.y + z.r - 2);
       x.font = `700 ${14 * s}px Barlow,system-ui,sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.lineWidth = 4 * s; x.strokeStyle = "rgba(0,0,0,.65)"; x.strokeText(z.name, ...q); x.fillStyle = "#fff"; x.fillText(z.name, ...q);
     }
-    d.was = src; d.paint = c; g.painting = c;
+    art = { g, was: src, paint: c }; g.painting = c;
   }
 
   // ---- the row above the trainer
@@ -766,9 +760,10 @@ if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q)
     if (!el) {
       if (!$("sbx-socdr-css")) { const s = document.createElement("style"); s.id = "sbx-socdr-css"; s.textContent = CSS; document.head.append(s); }
       el = document.createElement("div"); el.id = "sbx-socdr";
-      const r = document.createElement("div"), l = document.createElement("span"); r.className = "w"; r.setAttribute("role", "group"); r.setAttribute("aria-label", "Drill"); l.className = "l"; l.textContent = "Drill"; r.append(l); el.append(r);
+      const r = document.createElement("div"), l = document.createElement("span"); r.className = "w"; r.setAttribute("role", "group"); r.setAttribute("aria-label", "Stations"); l.className = "l"; l.textContent = "Practice"; r.append(l); el.append(r);
       const btn = (to, text, tip, go) => { const b = document.createElement("button"); b.type = "button"; b.textContent = text; b.title = tip; b.onclick = go; to.append(b); return b; };
       for (const [id, d] of Object.entries(DRILLS)) btn(r, d.name, d.tip, () => choose(id)).dataset.id = id;
+      btn(r, "⚡ Pick for me", "Fills every station", fill).dataset.go = "fill";
       const t = document.createElement("span"); t.className = "r"; r.append(t); btn(t, "🔄 Rotate", "Everyone moves on to the next spot", rotate).dataset.go = "rotate";
       const o = btn(r, "👟 Boots Off", "A setting: Running and Reaction earn nothing and cost no TP", () => setBoots(!boots)); o.dataset.go = "boots"; o.className = "o";
       const n = document.createElement("div"); n.className = "n"; n.setAttribute("role", "status"); el.append(n);
@@ -777,14 +772,14 @@ if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q)
     const put = (b, v) => { v = String(v); if (b.getAttribute("aria-pressed") !== v) b.setAttribute("aria-pressed", v); };
     for (const b of el.querySelectorAll("[data-id]")) put(b, b.dataset.id === drill); put(el.querySelector(".o"), boots);
     const rr = el.querySelector(".r"); if (rr.hidden === turns()) rr.hidden = !turns();
-    el.classList.toggle("says", !!note); const txt = note || tip() + (D && D.at.length > 1 ? " Carry a man to another group to move him." : "");
+    el.classList.toggle("says", !!note); const txt = note || tip();
     if (el.lastElementChild.textContent !== txt) el.lastElementChild.textContent = txt;
   }
-  const tick = () => { const t = T(); isStNow = isST(); if (t) { hook(t.field); const k = t.field?.team && t.club?.men ? t.club.men.findIndex((m, i) => t.field.station(i) === "goal") : -1; if (k >= 0) keeper = k; if (t.field?.team && t.club?.men) settle(t); } if (!busy) follow(); draw(); };
+  const tick = () => { const t = T(); isStNow = isST(); if (t) { hook(t.field); const k = t.field?.team && t.club?.men ? t.club.men.findIndex((m, i) => t.field.station(i) === "goal") : -1; if (k >= 0) keeper = k; if (t.field?.team && t.club?.men) settle(t); } if (!busy) follow(); try { grass(t?.ground); } catch (_) {} draw(); };
   // the stations you can fill, for the trainer's layout (soccer-st.js)
   const slots = () => { const t = T(), c = t?.club.men || [], on = (v) => c.map((m, i) => i).filter((i) => spot(i) === v), goal = { v: "goal", name: "Goal", icon: "🧤", reps: KEEP, max: 1, col: GOAL, men: on("goal") };
-    return has() ? [...(keeps() ? [goal] : []), ...def().at.map((z, n) => ({ v: "g" + n, name: z.name, icon: z.box ? "🎯" : z.duel ? "⚔️" : "⚽", reps: z.duel ? ["dribble", "drive", "intercept"] : z.reps, max: z.max, col: COL[n], men: picks.g[n] }))] : [goal, { v: "play", name: "On the field", icon: "⚽", reps: SK.filter((k) => !KEEP.includes(k) && !(boots && NORUN.includes(k))), max: 15, col: COL[0], men: on("play") }]; };
-  window.__sbxSocDrills = { choose, rotate, place, pick, fill, clear, again, spot, slots, get on() { return D; }, get id() { return drill; }, get note() { return note; }, get aim() { return aim; }, set aim(v) { if (slots().some((z) => z.v === v)) { aim = v; note = ""; } }, get picking() { return has(); }, get last() { return has() && empty() && !!recall(); },
+    if (has()) { const l = def().at.map((z, n) => ({ v: "g" + n, name: z.name, icon: z.box ? "🎯" : z.duel ? "⚔️" : z.sq ? "🔶" : "⚽", reps: z.duel ? ["dribble", "drive", "intercept"] : z.reps, max: z.max, col: COL[n], men: picks.g[n] })); l.splice(1, 0, { ...goal, name: "Keeper" }); return l; } return [goal, { v: "play", name: "On the field", icon: "⚽", reps: SK.filter((k) => !KEEP.includes(k) && !(boots && NORUN.includes(k))), max: 15, col: COL[0], men: on("play") }]; };
+  window.__sbxSocDrills = { choose, rotate, place, pick, fill, clear, again, spot, slots, get on() { return D; }, get id() { return drill; }, turns, get note() { return note; }, get aim() { return aim; }, set aim(v) { if (slots().some((z) => z.v === v)) { aim = v; note = ""; } }, get picking() { return has(); }, get last() { return has() && empty() && !!recall(); },
     get boots() { return boots; }, set boots(v) { setBoots(v); },
     guide: () => { const d = def(); return { name: d.name, tip: tip(), use: has() || !boots ? d.use : [...d.use.slice(0, 2), "👟 Boots Off is on: Running and Reaction earn nothing and cost no TP. Press it again to train them."] }; } };
   tick(); setInterval(() => { if (!document.hidden) tick(); }, 500);
@@ -812,7 +807,7 @@ if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q)
   const isDT = () => { const t = $("training"); try { if (JSON.parse(localStorage.getItem("sbx-features") || "{}")?.socdt === false) return false; } catch (_) {} return !!t && !t.hidden && t.classList.contains("dtx"); };
   const press = (id) => { const b = $(id); if (b && !b.disabled) b.click(); };
   const phone = () => Math.min(innerWidth, screen.width || innerWidth) < 1000, A = () => isDT() ? DX : window.__sbxSocDrills || null;
-  let tab = "drill", lastPick = -1, lastDrill = "", was = false, arm = 0, open = false, head = false, full = false, busy = false, ses = null, chip = "";
+  let tab = "drill", lastPick = -1, lastDrill = "", was = false, arm = 0, open = false, head = false, full = false, busy = false, ses = null;
 
   // ---- the Deluxe Trainer's own stations: id, icon, name, skills, how many fit (SmallBall's own numbers), color
   const DS = [["goal", "🧤", "Goal", ["jumpSkill", "catchSkill"], 1, "#ffa45c"], ["shot", "🎯", "Shots", ["aim", "kickPower"], 15, "#ffd34d"], ["play", "⚽", "Passing circle", ["kickPower", "aim", "intercept"], 15, "#5cc8ff"], ["drive", "🛡", "Keep the ball", ["drive", "dribble", "intercept"], 15, "#ff9ad5"], ["dribble1", "🔶", "Cones, left", ["dribble", "drive"], 1, "#fb923c"], ["dribble2", "🔶", "Cones, right", ["dribble", "drive"], 1, "#fdba74"], ["wall", "🧱", "Wall", ["kickPower", "aim"], 15, "#c4b5fd"], ["kick", "🚀", "Long kick", ["kickPower", "aim"], 1, "#fca5a5"], ["catch", "💥", "Ball cannon", ["intercept"], 3, "#86efac"], ["react", "⚡", "Quick feet", ["reaction"], 3, "#fde047"], ["run", "🏃", "Track", ["runPower"], 15, "#f0abfc"]];
@@ -903,6 +898,7 @@ if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q)
     tab: (v) => { tab = v; if (v === "drill") T().pick(-1); if (!phone()) open = false; }, aim: (v) => { A().aim = v; }, out: (v) => { A().place(+v, "rest"); }, again: () => A().again(),
     man: (v) => { const t = T(), i = +v; if (picking()) return A().pick(i); t.pick(t.ground.selected === i ? -1 : i); }, send, more: () => { open = !open; }, head: () => { head = !head; if (head) scrollTo(0, 0); },
     boots: () => { const a = window.__sbxSocDrills; if (a) a.boots = !a.boots; },
+    openf: () => { const a = window.__sbxSocDrills; if (a) { a.choose(a.id === "open" ? "stations" : "open"); open = false; } },
     pies: () => { pieOn = !piesOn(); try { localStorage.setItem("sbx-socpies", pieOn ? "1" : "0"); } catch (_) {} },
     full: () => { full = !full; }, restopen: () => { const v = restOpen(); try { localStorage.setItem("sbx-socrest", v ? "0" : "1"); } catch (_) {} }, go: (v) => { location.hash = v; }, rot: () => window.__sbxSocDrills?.rotate?.(), pos: () => DX.fill(), auto: () => press("dtauto"), clip: () => press("dtclip"), fs: () => press("dtfs"), dtx: () => { open = false; press("dtclose"); }, next: () => press("dtnextclub"), mine: () => document.querySelector(`#dtsquad [data-auto="${T().ground.selected}"]`)?.click(), rest: () => A()?.picking ? A().clear() : press("restall"), all: () => A() ? A().fill() : press("fill"), press,
     speed: () => { const b = [...document.querySelectorAll("#sbx-socspd [data-x]")], n = b.findIndex((x) => x.getAttribute("aria-pressed") === "true"); b[(n + 1) % b.length]?.click(); },
@@ -915,13 +911,14 @@ if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q)
   // who is going, what each station trains, and how to use the drill
   const guide = (c, ph) => { const a = A(), g = a?.guide(); if (!g) return `<p class="hint">Pick a man, then send him where you want him.</p>`;
     const tap = ph ? "Tap" : "Click", n = a.note, z0 = target(), none = a.slots().every((z) => !z.men.length);
-    const tip = !a.picking ? (none ? `Everyone is resting. Press Send all, or ${tap.toLowerCase()} the men you want out there.` : "") : z0.men.length >= z0.max ? "" : `${ph ? "Tap" : "Click"} men ${ph ? "below" : "on the left"} for ${z0.name}${z0.max > 1 && z0.max < 15 ? ` (up to ${z0.max})` : ""}.`;
-    const quick = a.picking && !isDT() ? `<div class="qk"><button data-do="all">⚡ ${none ? "Pick for me" : "Fill the rest"}</button>${a.last ? `<button data-do="again">↩ Same men as last time</button>` : ""}</div>` : "";
+    const tip = !a.picking ? (none ? `Everyone is resting. Press Send all, or ${tap.toLowerCase()} the men you want out there.` : "") : none ? `Everyone is resting. Pick a station, then ${tap.toLowerCase()} your men${isDT() ? "" : ", or press Pick for me"}.` : z0.men.length >= z0.max ? "" : `${ph ? "Tap" : "Click"} men ${ph ? "below" : "on the left"} for ${z0.name}${z0.max > 1 && z0.max < 15 ? ` (up to ${z0.max})` : ""}.`;
+    const zs = a.slots(), room = !isDT() && zs.some((z) => z.men.length < z.max) && c.men.some((m, i) => m.tp >= 5 && !a.spot(i)), lone = a.picking && !isDT() && zs[1].men.length && !zs[0].men.length;
+    const quick = a.picking && room ? `<div class="qk"><button data-do="all">⚡ ${none ? "Pick for me" : "Fill the rest"}</button>${a.last ? `<button data-do="again">↩ Same men as last time</button>` : ""}</div>` : "";
     const how = `<h6>How to use it</h6><ol>${g.use.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`;
     const cards = a.slots().map((z) => `<div class="pl${z.v === a.aim ? " on" : ""}" style="--c:${z.col}"><button class="ph" data-do="aim" data-v="${z.v}" aria-pressed="${z.v === a.aim}"><b>${z.icon} ${esc(z.name)}</b><strong>${left(z)}</strong></button><div class="rp">${z.reps.length ? z.reps.map((k) => `<em>${nm(k)}</em>`).join("") : "<small>No training, no TP spent</small>"}</div>${z.men.length ? `<div class="who">${z.men.map((i) => `<button data-do="out" data-v="${i}" aria-label="Take ${esc(c.men[i].name)} out">${esc(last(c.men[i].name))} ✕</button>`).join("")}</div>` : ""}</div>`).join("");
-    return `<div class="gd">${n ? `<p class="say">📣 ${esc(n)}</p>` : tip ? `<p class="say">👉 ${esc(tip)}</p>` : ""}${ph ? quick + `<h5>${esc(g.name)}</h5>` + how : `<h5>${esc(g.name)}</h5><p>${esc(g.tip)}</p><h6>Who’s going</h6>${quick}${cards}${how}`}</div>`; };
+    return `<div class="gd">${n ? `<p class="say">📣 ${esc(n)}</p>` : lone ? `<p class="say">🧤 Your keeper needs a shooter. Add a man to the Shooting line.</p>` : tip ? `<p class="say">👉 ${esc(tip)}</p>` : ""}${ph ? quick + `<h5>${esc(g.name)}</h5>` + how : `<h5>${esc(g.name)}</h5><p>${esc(g.tip)}</p><h6>Who’s going</h6>${quick}${cards}${how}`}</div>`; };
   const board = (c, sel, ph) => {
-    const tabs = [["drill", isDT() ? "📍 Stations" : "📖 Drill"], ["man", "🪪 Man card"], ["skill", ph ? "📊 Skills" : "📊 Skill board"], ["gain", "📈 Gains"]].map(([v, n]) => `<button data-do="tab" data-v="${v}" aria-pressed="${(ph || !open) && tab === v}">${n}</button>`).join("");
+    const tabs = [["drill", A()?.picking ? "📍 Stations" : "📖 Open field"], ["man", "🪪 Man card"], ["skill", ph ? "📊 Skills" : "📊 Skill board"], ["gain", "📈 Gains"]].map(([v, n]) => `<button data-do="tab" data-v="${v}" aria-pressed="${(ph || !open) && tab === v}">${n}</button>`).join("");
     let b;
     if (!ph && open) b = `<div class="sets">${sets()}</div>`;
     else if (tab === "drill") b = guide(c, ph);
@@ -945,15 +942,16 @@ if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q)
   const pressed = (id) => $(id)?.getAttribute("aria-pressed") === "true";
   const speed = () => document.querySelector('#sbx-socspd [aria-pressed="true"]')?.textContent || "1×";
   const resting = (c) => c.men.every((m, i) => T().field.station(i) === "rest");
-  const canTurn = () => { const d = A()?.on; return !!d && ["shoot", "ring", "three"].includes(d.id); };
+  const canTurn = () => !isDT() && !!A()?.turns?.();
   const ctl = (c, ph) => { const r = resting(c), b = (d, e, n, x = "") => `<button data-do="${d}"${x}><i>${e}</i><span>${n}</span></button>`;
     if (isDT()) { const au = pressed("dtauto"), pos = b("pos", "📋", "Positions", r ? ' class="go"' : ""), rs = b("rest", "😴", "Rest all", r ? " disabled" : ""), at = b("auto", "🤖", au ? "Auto on" : "AutoTrain", ` aria-pressed="${au}"`), cb = b("clip", "🗒", "ClipBoard"), s = b("speed", "⏩", speed() + " speed"); return ph ? pos + rs + at + cb + s + b("more", "⋯", "More", ` aria-expanded="${open}"`) : pos + rs + at + cb + s + b("fs", "⛶", "Full screen"); }
-    const a0 = window.__sbxSocDrills, bt = a0 && a0.id === "open" ? b("boots", "👟", "Boots Off", ` aria-pressed="${a0.boots}" title="Running and Reaction earn nothing and cost no TP"`) : "";   // in the drills those two are off anyway
+    const a0 = window.__sbxSocDrills, bt = a0 ? b("boots", "👟", "Boots Off", ` aria-pressed="${a0.boots}" title="Running and Reaction earn nothing and cost no TP"`) : "";
     const turn = canTurn() ? b("rot", "🔄", "Rotate") : "", go = r ? (A()?.picking ? b("all", "⚡", "Pick for me", ' class="go"') : b("all", "🏃", "Send all", ' class="go"')) : b("rest", "😴", "Rest all"), sp = b("speed", "⏩", speed() + " speed");
-    return ph ? turn + sp + go + bt + b("match", "🏟", "Match") + b("size", "🧍", "Size " + size()[0], ` aria-label="Player size: ${size()[1]}"`) + b("more", "⋯", "More", ` aria-expanded="${open}"`) : go + turn + sp + bt + b("full", full ? "↩" : "↔", full ? "Exit wide" : "Full width") + b("match", "🏟", "Match"); };
+    return ph ? turn + sp + go + bt + b("match", "🏟", "Match") + b("more", "⋯", "More", ` aria-expanded="${open}"`) : go + turn + sp + bt + b("full", full ? "↩" : "↔", full ? "Exit wide" : "Full width") + b("match", "🏟", "Match"); };
   const sets = () => { const row = (id, e, n, tip, tog) => { const b = $(id); return !b || b.hidden ? "" : `<button data-do="press" data-v="${id}"${tog ? ` aria-pressed="${pressed(id)}"` : ""}><i>${e}</i><span><b>${n}</b><small>${tip}</small></span></button>`; };
     if (isDT()) return row("names", "🏷", "Names", "Names on the field", 1) + row("signs", "🪧", "Signs", "Station names on the grass", 1) + row("sound", "🔊", "Sound", "Kicks and whistles", 1) + row("zoom", "🔍", "Zoom in", "A closer look at the field", 1) + `<button data-do="size"><i>🧍</i><span><b>Player size: ${size()[1]}</b><small>Tap to change how big they are</small></span></button>` + row("dtff", "▶▶", "SmallBall’s Fast Forward", "Twice the speed, reps count half", 1) + row("dtlineup", "👕", "Lineup", "Open your lineup page") + (phone() ? row("dtfs", "⛶", "Full screen", "Use the whole screen") : "") + row("mode", "🧰", "Standard Trainer", "Open the other trainer");
-    return row("fill", "📋", "Positions", "Everyone to his place") + (phone() ? "" : `<button data-do="size"><i>🧍</i><span><b>Player size: ${size()[1]}</b><small>Tap to change how big they are</small></span></button>`) + (window.__sbxSocDrills ? `<button data-do="boots" aria-pressed="${window.__sbxSocDrills.boots}"><i>👟</i><span><b>Boots Off</b><small>No Running or Reaction, and no TP spent on them. Drills already leave them out</small></span></button>` : "") + `<button data-do="pies" aria-pressed="${piesOn()}"><i>🥧</i><span><b>TP pies</b><small>A turning pie under every man, gold ring on the one you pick</small></span></button>` + `<button data-do="restopen" aria-pressed="${restOpen()}"><i>😴</i><span><b>Start everyone resting</b><small>When the trainer opens</small></span></button>` + row("names", "🏷", "Names", "Names on the field", 1) + row("magnet", "🧲", "Magnet", "Hold it on the field and they run to it", 1) + row("moreballs", "⚽", esc($("moreballs")?.textContent.replace("⚽", "").trim() || "Balls"), "Tap to change how many") + row("sound", "🔊", "Sound", "Kicks and whistles", 1) + row("zoom", "🔍", "Zoom in", "A closer look at the field", 1) + row("mode", "⭐", "Deluxe Trainer", "Open the other trainer") + (phone() ? "" : `<button data-do="go" data-v="#/library"><i>❔</i><span><b>How training works</b><small>SmallBall’s own page</small></span></button>`); };
+    const op = window.__sbxSocDrills?.id === "open";
+    return (op || !window.__sbxSocDrills ? row("fill", "📋", "Positions", "Everyone to his place") : "") + `<button data-do="size"><i>🧍</i><span><b>Player size: ${size()[1]}</b><small>Tap to change how big they are</small></span></button>` + (window.__sbxSocDrills ? `<button data-do="boots" aria-pressed="${window.__sbxSocDrills.boots}"><i>👟</i><span><b>Boots Off</b><small>No Running or Reaction, and no TP spent on them</small></span></button><button data-do="openf" aria-pressed="${op}"><i>🌱</i><span><b>Open field</b><small>SmallBall’s plain field, without the stations</small></span></button>` : "") + `<button data-do="pies" aria-pressed="${piesOn()}"><i>🥧</i><span><b>TP pies</b><small>A turning pie under every man, gold ring on the one you pick</small></span></button>` + `<button data-do="restopen" aria-pressed="${restOpen()}"><i>😴</i><span><b>Start everyone resting</b><small>When the trainer opens</small></span></button>` + row("names", "🏷", "Names", "Names on the field", 1) + row("magnet", "🧲", "Magnet", "Hold it on the field and they run to it", 1) + (op || !window.__sbxSocDrills ? row("moreballs", "⚽", esc($("moreballs")?.textContent.replace("⚽", "").trim() || "Balls"), "Tap to change how many") : "") + row("sound", "🔊", "Sound", "Kicks and whistles", 1) + row("zoom", "🔍", "Zoom in", "A closer look at the field", 1) + row("mode", "⭐", "Deluxe Trainer", "Open the other trainer") + (phone() ? "" : `<button data-do="go" data-v="#/library"><i>❔</i><span><b>How training works</b><small>SmallBall’s own page</small></span></button>`); };
   // what SmallBall's own board says ("Nobody has the TP to train"...), since that board is hidden here. Its tips stay out
   const says = () => { const e = document.querySelector("#board .stt > div"); return !e || /tip/i.test(e.querySelector("i")?.textContent || "") ? "" : (e.querySelector("span")?.textContent.trim() || "").replace(/^welcome .*/i, ""); };
 
@@ -986,7 +984,6 @@ const av = c.men.reduce((a, m) => a + m.tp, 0) / c.men.length;
       put(box("sst-left", tr), `${picking() && A().picking ? `<h4 class="aim" style="--c:${target().col}">👉 ${esc(target().name)}<span>${left(target())}</span></h4>` : `<h4>👕 ${esc(c.name.toUpperCase())}<span>${Math.round(av)}% TP</span></h4>`}${menRow(c, sel, true)}`);
     }
     if (dtm && !ph) put(box("sst-dtb", tr), `<b class="br"><i>Deluxe</i> <em>Trainer</em></b><span class="cl"><b>${esc(c.name)}</b><u>${Math.min(10, Math.ceil(c.men.reduce((a, m) => a + SK.slice(0, 7).reduce((n, [k]) => n + Number(m.skill[k]), 0) / 7, 0) / c.men.length / 10))}★</u><small>${esc($("dtnext")?.textContent || "")}</small></span><p>${esc($("dtsay")?.textContent || "")}</p>${$("dtnextclub")?.hidden === false ? `<button data-do="next">Next club: <b>${esc($("dtnextname")?.textContent || "")}</b> ▶</button>` : ""}<button class="x" data-do="dtx" aria-label="Close the Deluxe Trainer">✕ Close</button>`); else drop("sst-dtb");
-    const pick = ph && document.querySelector('#sbx-socdr [data-id][aria-pressed="true"]'); if (pick && pick.dataset.id !== chip) { chip = pick.dataset.id; const w = pick.parentElement; w.scrollLeft = pick.offsetLeft - w.offsetLeft - (w.clientWidth - pick.offsetWidth) / 2; }
     if (ph && open) put(box("sst-set", tr), `<h4>⚙️ TRAINER SETTINGS<button data-do="more" aria-label="Close">✕</button></h4><div class="sets">${sets()}</div>`); else drop("sst-set");
   }
   document.addEventListener("click", (e) => { const b = e.target.closest?.(".sst [data-do]"); if (!b || b.disabled) { if (open && e.isTrusted && phone() && !e.target.closest?.("#sst-set")) { open = false; draw(); } return; }
@@ -996,13 +993,10 @@ const av = c.men.reduce((a, m) => a + m.tp, 0) / c.men.length;
   addEventListener("resize", () => draw()); addEventListener("keydown", (e) => { if (e.key === "Escape" && full && R.classList.contains("sbx-sst")) { full = false; draw(); } });
 
   const CSS = `
-html.sbx-sst:not(.sst-ph){--fw:calc((100vh - var(--top,66px) - 126px)*1.3)}
+html.sbx-sst:not(.sst-ph){--fw:calc((100vh - var(--top,66px) - 74px)*1.3)}
 html.sbx-sst .wrap.game{max-width:1840px;padding-left:10px;padding-right:10px}
-html.sbx-sst #training{display:grid;gap:8px;align-items:start;grid-template-columns:220px minmax(0,max(420px,var(--fw))) minmax(340px,1fr);grid-template-rows:auto auto 1fr;grid-template-areas:"l dr r" "l c r" "l f r"}
+html.sbx-sst #training{display:grid;gap:8px;align-items:start;grid-template-columns:220px minmax(0,max(420px,var(--fw))) minmax(340px,1fr);grid-template-rows:auto 1fr;grid-template-areas:"l c r" "l f r"}html.sbx-sst #sbx-socdr{display:none}
 html.sbx-sst #training>.bar,html.sbx-sst #training>.camp,html.sbx-sst #board,html.sbx-sst #sbx-socspd{display:none!important}
-html.sbx-sst #sbx-socdr{grid-area:dr;margin:0!important;padding:8px;border-radius:12px;background:#0b1220;color:#ede6d3;min-width:0}
-html.sbx-sst #sbx-socdr button{background:#233150;border-color:#2d3b5e;color:#ede6d3;font-size:13px}html.sbx-sst #sbx-socdr .l{display:none}
-html.sbx-sst:not(.sst-ph) #sbx-socdr .r,html.sbx-sst:not(.sst-ph) #sbx-socdr .n{display:none}html.sbx-sst:not(.sst-ph) #sbx-socdr .w{flex-wrap:nowrap;gap:5px;container-type:inline-size}html.sbx-sst:not(.sst-ph) #sbx-socdr .w button{flex:1 1 auto;min-width:0;padding:0 5px;font-size:clamp(11px,2.15cqw,14px);white-space:nowrap}
 /* SmallBall's own header in one slim row, so the field fits under it */
 html.sbx-sst:not(.sst-ph) #view{display:none!important}html.sbx-sst:not(.sst-ph) .wrap.game{margin-top:6px}
 html.sbx-sst:not(.sst-ph) header.top .wrap{padding-top:4px!important;padding-bottom:4px!important;min-height:0!important;flex-wrap:nowrap!important;align-items:center!important;gap:14px!important;max-width:1840px!important}
@@ -1056,30 +1050,29 @@ html.sst-ph footer{display:none}
 html.sst-ph #training{display:flex;flex-direction:column;align-items:stretch;gap:0;margin:0!important;padding:0 0 env(safe-area-inset-bottom);background:#060a14}
 html.sst-ph .sst{border-radius:0}
 #sst-bar{order:1;display:flex;align-items:center;gap:10px;padding:4px 8px 4px 12px;min-height:44px}#sst-bar b{font:400 19px/1 Anton,Impact,sans-serif;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sst-bar span{color:#a7f3c0;font-size:12px;white-space:nowrap}#sst-bar button{margin-left:auto;min-height:40px;padding:0 12px;border-radius:10px;background:#233150;font-weight:800;display:flex;align-items:center;white-space:nowrap}
-html.sst-ph #sst-top{order:2;min-height:0;background:#05070d;height:clamp(148px,calc(100dvh - 604px),300px);border:0;border-top:1px solid #22304d;padding:6px 8px}
+html.sst-ph #sst-top{order:2;min-height:0;background:#05070d;height:clamp(148px,calc(100dvh - 556px),340px);border:0;border-top:1px solid #22304d;padding:6px 8px}
 html.sst-ph #sst-top .tabs button{padding:7px 11px}html.sst-ph #sst-top td{padding:4px 1px}html.sst-ph #sst-top th{background:#05070d}html.sst-ph .sst .gd h5{font-size:15px}html.sst-ph .sst .gd ol,html.sst-ph .sst .gd p{font-size:13px;margin-bottom:4px}html.sst-ph .sst .gd h6{margin:7px 0 3px}html.sst-ph .sst .gd .say{padding:6px 9px}
 html.sst-ph .yardrow{order:3}html.sst-ph .yard.st{border-radius:0!important}html.sst-ph .yard.st #ground{aspect-ratio:680/501!important}html.sst-ph .tray{margin:0;border-radius:0;order:9}
 html.sst-ph #sst-ctl{order:4;gap:6px;padding:6px 8px}html.sst-ph #sst-ctl button{min-height:48px;font-size:11px}html.sst-ph #sst-ctl i{font-size:18px}
-html.sst-ph #sbx-socdr{order:5;padding:2px 0 6px;border-radius:0;gap:0}html.sst-ph #sbx-socdr .w{flex-wrap:nowrap;overflow-x:auto;padding:0 8px;scrollbar-width:none}html.sst-ph #sbx-socdr .l,html.sst-ph #sbx-socdr .r,html.sst-ph #sbx-socdr .n{display:none!important}html.sst-ph #sbx-socdr button{flex:none;height:40px;font-size:13px;white-space:nowrap}
 #sst-send{order:6;padding:4px 8px 6px;border-top:1px solid #1f2a44}#sst-send p{margin:0 0 5px;font-size:12px}#sst-send p b{color:#fff}#sst-send div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}#sst-send button{min-height:46px;border-radius:11px;background:#1a2337;border:1px solid #2a3654;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:800;text-align:center;line-height:1.1}#sst-send button:not([disabled]){border-color:#22a04a;background:#14331f}#sst-send i{font-size:16px;line-height:1}#sst-send .am i{font-size:14px;white-space:nowrap}#training #sst-send button.am{background:#1a2337;border:1.5px solid #2a3654;border-top:4px solid var(--c)}#training #sst-send button.am[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#111}
 #sst-men{order:7;display:flex;gap:4px;overflow-x:auto;padding:6px 8px 10px;scrollbar-width:none;border-top:1px solid #1f2a44}#sst-men .mn{flex:none;width:62px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:10px;font-size:11px}#sst-men b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sst-men .r{opacity:.6}#sst-men [aria-pressed="true"]{background:#3a3010;outline:2px solid #ffd34d}
 #sst-men .pie{width:36px;height:36px;border-radius:50%;background:conic-gradient(#3fbf5a calc(var(--p)*1%),#2a3654 0);display:grid;place-items:center}#sst-men .low .pie{background:conic-gradient(#e04646 calc(var(--p)*1%),#2a3654 0)}#sst-men .pie i{width:26px;height:26px;border-radius:50%;background:#0b1220;display:grid;place-items:center;font-size:12px;font-weight:800}
 #sst-set{position:fixed;left:0;right:0;bottom:0;z-index:1200;max-height:72vh;overflow:auto;border-radius:16px 16px 0 0!important;padding:14px 12px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px #000c;border-top:2px solid #ffdd75}#sst-set h4 button{margin-left:auto;width:44px;height:36px;display:grid;place-items:center;border-radius:10px;background:#233150}#sst-set .sets{margin:0}#sst-set .sets button{min-height:48px}
 html.sst-ph #training .sst .mc{gap:8px}html.sst-ph #training .sst .mh{margin-bottom:5px}html.sst-ph #training .sst .mh b{font-size:16px}html.sst-ph #training .sst .mg{grid-template-columns:repeat(9,minmax(0,1fr));gap:3px}html.sst-ph #training .sst .mg u{font-size:9px}html.sst-ph #training .sst .mg u i{display:none}html.sst-ph #training .sst .mg u i+i{display:inline}html.sst-ph #training .sst .mg b{font-size:16px}html.sst-ph #training .sst .mg s{display:block;font-size:10px;margin:0;line-height:1}html.sst-ph #training .sst .ring{width:66px;height:66px}html.sst-ph #training .sst .ring b{font-size:21px}html.sst-ph #training .sst .ring small{font-size:7px}html.sst-ph #training .sst .hint{padding:14px 8px}
 @media (min-width:600px) and (min-height:501px){html.sst-ph #sst-top{height:210px}html.sst-ph #sst-men .mn{flex:1 0 62px}}
-@media (orientation:portrait) and (max-width:600px) and (max-height:760px){#sst-bar{min-height:40px;padding-top:2px;padding-bottom:2px}#sst-bar button{min-height:36px}html.sst-ph #sst-top{height:118px;padding:4px 8px}html.sst-ph #training .sst .mh{margin-bottom:3px}html.sst-ph #training .sst .hint{padding:8px}html.sst-ph #sst-ctl{padding:4px 8px}html.sst-ph #sst-ctl button{min-height:44px}html.sst-ph #sbx-socdr{padding:0 0 4px}#sst-send{padding:4px 8px}#sst-send p{display:none}#sst-send button{min-height:44px}#sst-men{padding:3px 8px 5px}#sst-men .mn{padding:3px 2px}}
+@media (orientation:portrait) and (max-width:600px) and (max-height:760px){#sst-bar{min-height:40px;padding-top:2px;padding-bottom:2px}#sst-bar button{min-height:36px}html.sst-ph #sst-top{height:clamp(118px,calc(100dvh - 501px),240px);padding:4px 8px}html.sst-ph #training .sst .mh{margin-bottom:3px}html.sst-ph #training .sst .hint{padding:8px}html.sst-ph #sst-ctl{padding:4px 8px}html.sst-ph #sst-ctl button{min-height:44px}#sst-send{padding:4px 8px}#sst-send p{display:none}#sst-send button{min-height:44px}#sst-men{padding:3px 8px 5px}#sst-men .mn{padding:3px 2px}}
 @media (orientation:landscape) and (max-height:500px){html.sst-ph #training{--fw:min(56vw,calc(100vh*1.357));padding-left:var(--fw)}html.sst-ph .yardrow{position:fixed;left:0;top:0;bottom:0;width:var(--fw);background:#060a14;display:grid!important;align-items:center}html.sst-ph .tray{display:none}html.sst-ph.sst-head .yardrow{display:none!important}html.sst-ph #sst-top{height:128px}html.sst-ph #sst-set{max-height:92vh;left:var(--fw)}html.sst-ph #sst-ctl button{min-height:42px}}
 html.sst-dt #training>.dthead,html.sst-dt #training>.dtcorner,html.sst-dt #training>.dtbelow{display:none!important}html.sst-dt{overflow:hidden;scrollbar-gutter:auto}
 html.sst-dt #training.dtx{padding:8px 10px;background:linear-gradient(#0e1c45,#070d1f 220px);align-content:start;overflow:auto}html.sst-dt #training.dtx>*{max-width:none!important;margin:0!important}
 html.sst-dt:not(.sst-ph){--fw:calc((100vh - 66px - 62px)*1.62)}html.sst-dt:not(.sst-ph) #training{grid-template-columns:232px minmax(0,max(420px,var(--fw))) minmax(330px,1fr)!important;grid-template-rows:auto auto 1fr!important;grid-template-areas:"b b b" "l c r" "l f r"!important}
 html.sst-dt .yard{aspect-ratio:1.62!important;display:block!important;border-radius:10px!important;background:#2c7a22!important}html.sst-dt #ground{aspect-ratio:auto!important;height:100%!important}
 #sst-dtb{grid-area:b;display:flex;align-items:center;gap:16px;height:50px;padding:0 10px 0 14px;background:linear-gradient(#20449a,#123277);border:1px solid #6f8fe0}#training #sst-dtb .br{font:italic 400 27px/1 Impact,Anton,sans-serif;padding:5px 12px;background:#000;border:2px solid #9aa9c9;border-radius:6px;white-space:nowrap}#sst-dtb .br i{color:#ff4a50}#sst-dtb .br em{color:#6b9bff}#sst-dtb .cl{display:flex;align-items:baseline;gap:8px;white-space:nowrap}#sst-dtb .cl b{font:400 21px/1 Anton,Impact,sans-serif;color:#fff}#sst-dtb u{color:#ffd23a;font-weight:800}#sst-dtb small{color:#cfe0ff}#training #sst-dtb p{flex:1;min-width:0;margin:0;color:#ffe08a;font-weight:700;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sst-dtb button{min-height:36px;display:flex;align-items:center;gap:5px;padding:0 13px;border-radius:9px;background:#0d2256;border:1px solid #6f8fe0;color:#fff;font-weight:800;white-space:nowrap}#sst-dtb .x{background:#c3202a;border-color:#ff8a8f}
-#sst-ctl button[aria-pressed="true"],#sst-ctl button[aria-pressed="true"]:hover{background:#ffd34d;border-color:#ffd34d;color:#111}html.sst-dt:not(.sst-ph) .sst .gd{display:grid;grid-template-columns:1fr 1fr;gap:6px}html.sst-dt:not(.sst-ph) .sst .gd>*{grid-column:1/-1;margin:0}html.sst-dt:not(.sst-ph) .sst .gd>.pl{grid-column:auto;padding:5px 7px}html.sst-dt .sst .gd>h5,html.sst-dt .sst .gd>h5+p{display:none}html.sst-dt .sst .pl em{font-size:11px;padding:1px 6px}html.sst-dt .sst .ph b{font-size:13.5px}
+#sst-ctl button[aria-pressed="true"],#sst-ctl button[aria-pressed="true"]:hover{background:#ffd34d;border-color:#ffd34d;color:#111}html:not(.sst-ph) .sst .gd{display:grid;grid-template-columns:1fr 1fr;gap:6px}html:not(.sst-ph) .sst .gd>*{grid-column:1/-1;margin:0}html:not(.sst-ph) .sst .gd>.pl{grid-column:auto;padding:5px 7px}.sst .gd>h5,.sst .gd>h5+p{display:none}.sst .pl em{font-size:11px;padding:1px 6px}.sst .ph b{font-size:13.5px}
 .sst .dots{display:flex;gap:5px;margin:0 0 6px}.sst .dots i{width:15px;height:15px;border-radius:50%;background:#2a3654}.sst .dots i.y{background:#ffd23a}.sst .dots i.g{background:#3cc86a}.sst .dots i.now{background:#fff;box-shadow:0 0 0 2px #ffd23a}
 html.sst-dt.sst-ph #training.dtx{padding:0;background:#060a14}html.sst-dt.sst-ph .yard{border-radius:0!important}html.sst-dt.sst-ph #sst-send div{grid-auto-columns:minmax(78px,1fr);overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
-html.sst-dt #sst-top .tabs{gap:4px}html.sst-dt:not(.sst-ph) #sst-top .tabs button{padding:5px 7px;font-size:11.5px}html.sst-dt.sst-ph #sst-top{height:clamp(118px,calc(100dvh - 472px),420px)!important}html.sst-dt.sst-ph #sst-ctl button{font-size:10.5px;letter-spacing:-.02em}html.sst-dt .game .cbdlg,.game #training.dtx>.cbdlg{max-width:none!important}
+html:not(.sst-ph) #sst-top .tabs{gap:3px}html:not(.sst-ph) #sst-top .tabs button{padding:5px 6px;font-size:11px;letter-spacing:-.01em}html:not(.sst-ph) #training .sst .mh{flex-wrap:wrap;gap:0 8px}html.sst-dt.sst-ph #sst-top{height:clamp(118px,calc(100dvh - 472px),420px)!important}html.sst-dt.sst-ph #sst-ctl button{font-size:10.5px;letter-spacing:-.02em}html.sst-dt .game .cbdlg,.game #training.dtx>.cbdlg{max-width:none!important}
 @media (orientation:landscape) and (max-height:500px){html.sst-dt.sst-ph #sst-top{height:128px!important}html.sst-dt.sst-ph #sst-ctl button{font-size:9.5px;letter-spacing:-.04em}html.sst-dt.sst-ph #sst-top .tabs button{padding:6px 8px;font-size:11.5px}html.sst-dt.sst-ph #training.dtx{--fw:min(56vw,calc(100vh*1.62));padding-left:var(--fw)}}`;
-  window.__sbxSocSt = { draw, dt: DX };
+  window.__sbxSocSt = { draw, dt: DX, get arming() { return !!arm; } };
   const look = () => { try { pieOn = piesOn(); if (wanted() && (isST() || isDT())) pieHook(T()?.ground); } catch (_) {} };
   draw(); look(); setInterval(() => { if (!document.hidden) { look(); draw(); } }, 500);
 })();
@@ -1858,7 +1851,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.466.0";   // filled in by the build
+  const KIT_VERSION = "1.466.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -6132,6 +6125,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.466.1", d: "Jan 1", k: "fix", items: ["📍 Soccer trainer on phones and iPads, in the Lab: four permanent stations (Shooting line with a keeper, Dribble box, Passing circle, 1-on-1) instead of the drill row."] },
     { v: "1.466.0", d: "Jan 1", items: ["🖼️ <b>Soccer clubs get their own logos.</b> Open your soccer club’s page and press Add a logo: upload one, open the Logo Maker (it has soccer shapes now), or take a quick one. It shows on every badge in soccer, and Share puts it in front of everyone with the Club Kit. Baseball logos stay as they are, even where the club numbers match."] },
     { v: "1.465.6", d: "Jan 1", k: "fix", items: ["👟 Soccer trainers on phones and iPads, in the Lab: Boots Off is a switch now, not a drill."] },
     { v: "1.465.5", d: "Jan 1", k: "fix", items: ["🏆 Slow Pitch sign-up buttons follow the new line between the leagues: 7.9★ and under is the Minor League, 8★ and up is the Major League. Once a club has been above 7.9★, it stays in the Majors for good."] },
