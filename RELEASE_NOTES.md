@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.491.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.491.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.491.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.491.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.492.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.492.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.492.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.492.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.77 |
@@ -85,6 +85,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎨 **On the drawing board** (website): Team Small vs. Team Ball and other Sim Cup ideas being tested, with a link to send yours.
 - 🎬 Website front page: each visit opens on the next picture (ballpark, film, Soccer), and they keep turning while your mouse rests on them.
 - 👋 **Welcome Wagon** (website): [smallball.club/welcome](https://smallball.club/welcome/) lists SmallBall's newest owners. Pick one, copy a starter note, and say hello with a SmallBall Note Card or a game. Its trainer link now carries the club and your words, ready for a kit that can fill the note in. Every card now says when they joined and shows the owner's own little man in their club's colors. New owners who are playing come first, a Recently welcomed list says who said hello, and returning owners have a Welcome back group. The wagon itself rolls across the top of the page.
+
+## January 2, 2027 (Club Kit 1.492.0)
+- **Soccer, Ticket inventory:** every ticket on every soccer club you own, on one page. Find it in the Training menu, or press Tickets on your club's page. Search, gift one, send a whole kind at once, or drop one in the soccer chat. Nothing goes until you confirm.
+- **Soccer, QuickDraw QuickTrain:** use a Quick Train without opening the trainer. Pick the ticket and the club, press Train, look over the check with its guesstimate, then press Yes, use it. A report shows what every man gained. The refill page shows the Ticket Shop's prices; you pick and pay on SmallBall.
 
 ## January 2, 2027 (Club Kit 1.491.0)
 - **Soccer, Train in Background:** in both soccer trainers, press Background above the field (or open Trainer settings) and your men keep training when you switch tabs or minimize the window, until their TP runs out. Nobody is sent anywhere. On a phone or iPad the page sleeps, so the time away is made up when you come back.
