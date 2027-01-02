@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.464.4 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.464.4 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.464.4 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.464.4 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.465.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.465.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.465.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.465.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.70 |
@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎲 **Try a game of Sim Cup Ball** (website, live now): bring your club to [smallball.club/simcup/play](https://smallball.club/simcup/play/), pick an opponent that steals, hits batters, bunts, empties its bench or swings for the fence, and watch the whole game. Change your calls any time, even mid-game, and share a link to the exact game. The odds are our own, not SmallBall's engine.
+- 🎚 **Sliders on the Sim Cup Manager** (website, live now): drag a ball to set steals, bunts, the bullpen and the rest, or move them all at once with "How you manage". Your saved plans stay as they are.
 - ⚾⚽ **New SmallBall.Club logo** (website, live now): one ball for both games, baseball stitches on the left and soccer panels on the right.
 - ⚽📊 **Soccer Real Stats** (website): every SmallBall Soccer match with a win chance picture, box scores, men, clubs and the best single matches, at smallball.club/soccer/realstats/. Shot maps show where every shot came from and where it crossed the goal. A ⚾/⚽ switch sits at the top of both Real Stats pages.
 - 🏁 **Race to 9★ in the Morning Round-Up** (Tournament Central 4.73): the top five clubs started since SmallBall came back, how far each is from 9★, who moved since yesterday, and where your own clubs stand. Full standings: [Real Stats](https://smallball.club/realstats/#/race9).
@@ -25,6 +27,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🏟 **Living parks, broadcast side** (no change in your own games): the shared file now keeps the parks moving on SBSN and in the Sim Cup show.
 - 🤖 **Your night in the Sim Cup** (Morning Round-Up): the morning after a Sim Cup night, your clubs' scores, each game's best man, whether you're still in, and links to the box scores and the bracket.
 - 🏆 **Sim Cup brackets, front and center** (website, live now): while a cup is on, the Sim Cup home page opens with every bracket. Pick Elite, 8 to 10★, 5 to 7.9★ or under 5★ and see who's unbeaten, who has one loss, every score as it airs, and who plays whom next. Clubs you follow are marked in blue. There's a Brackets page too, at smallball.club/simcup/bracket.
+- 📣 **Share cards for the Sim Cup** (website, live now): make a picture of your night in the Sim Cup, for one club or all of your clubs, with scores, best bat, still in or out, and who's next. Share it from your phone, or save or copy it. It's on Follow my team, the brackets and every club's window.
 - 👤 **Owners' names with every Sim Cup club** (website, live now): on the brackets, box scores, Follow my team, Who's in and the record book.
 - 📋 **Sim Cup box scores, one tap away** (website, live now): tap any finished game on a bracket, on Follow my team or in the record book and its box score opens right there. Tap a club for all its games, who it plays next, and its players' batting totals for the weekend. You can go from game to game without leaving the page, follow a club, or copy a link to one box score.
 - 📍 **Follow my team in the Sim Cup** (website, live now): pick your clubs at smallball.club/simcup/follow and see if each one is still in, who it plays next, what happens if it wins or loses, and every game so far. Follow as many clubs as you like: they fit in one short list. The bracket shows one round at a time, with No losses and One loss kept apart, your clubs' games first, and finished games on one line. Until sign-ups close it shows a preview of the bracket from today's sign-ups, with the Play-In games in their own box. Games show up after they air.
@@ -52,6 +55,16 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎨 **On the drawing board** (website): Team Small vs. Team Ball and other Sim Cup ideas being tested, with a link to send yours.
 - 🎬 Website front page: each visit opens on the next picture (ballpark, film, Soccer), and they keep turning while your mouse rests on them.
 - 👋 **Welcome Wagon** (website): [smallball.club/welcome](https://smallball.club/welcome/) lists SmallBall's newest owners. Pick one, copy a starter note, and say hello with a SmallBall Note Card or a game. Its trainer link now carries the club and your words, ready for a kit that can fill the note in. Every card now says when they joined and shows the owner's own little man in their club's colors. New owners who are playing come first, a Recently welcomed list says who said hello, and returning owners have a Welcome back group. The wagon itself rolls across the top of the page.
+
+## January 1, 2027 (Club Kit 1.465.1: pick who goes to each soccer drill, Lab only)
+- 🧪 Phone and iPad Lab: you pick who goes to each soccer drill. Pick a station, then tap your men. Each station has a limit (3 shooters, 5 in a passing ring). Nothing changes unless you turned the Lab on.
+
+## January 1, 2027 (Club Kit 1.465.0: learn and forget rates)
+- 🧬 **See how fast each of your men learns and forgets.** Every man has his own learn rate and forget rate for each skill, from 20 to 79, and they stay with him. These are SmallBall's own numbers, not an estimate. Your own clubs only.
+- 📜 **In the Training log:** the Skill board has Skills, Learn and Forget buttons, and a heading sorts. Hover a skill (tap on phones and iPads) for both rates and about where that skill ends up if you leave it alone for a week.
+- 🧢 **The same hover** on your squad list, the 2005 skill table, and the boards and man cards in both trainers.
+- 👤 **Learn and Forget columns** in the player window, his forget rate under what he lost in the 🏭 Gains & Loss Factory, and both rates in the Rookie ticket box before you replace a man. After the ticket, the new man's learn rates.
+- A forget rate shows once a man has played a game. To turn it all off: ⚙️ All settings → Squad & lineup → 🧬 Learn and forget rates.
 
 ## January 1, 2027 (Club Kit 1.464.4: no auto rotate in the soccer trainer, Lab only)
 - 🧪 Phone and iPad Lab: the soccer trainer no longer rotates men by itself. The Rotate button stays. Nothing changes unless you turned the Lab on.

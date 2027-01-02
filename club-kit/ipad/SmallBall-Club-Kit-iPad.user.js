@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.464.4
+// @version      1.465.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -207,17 +207,18 @@ if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q)
   "use strict";
   if (!/^\/soccer(?:\/|$)/.test(location.pathname) || window.top !== window || window.__sbxSocDrills) return;
   const FX = 16777216, $ = (id) => document.getElementById(id), KEY = "sbx-soc-drill";
-  const SK = ["runPower", "kickPower", "aim", "dribble", "drive", "intercept", "reaction", "jumpSkill", "catchSkill"], KEEP = ["jumpSkill", "catchSkill"];
+  const SK = ["runPower", "kickPower", "aim", "dribble", "drive", "intercept", "reaction", "jumpSkill", "catchSkill"], KEEP = ["jumpSkill", "catchSkill"], AIMS = ["kickPower", "aim"];
+  // max: how many men a station takes (Benton, Jan 1: "limit each station to 3-5 players", "Should some stations limit even more than 5? Like shooting?", "Don't wanna step on DT toes")
   // places are the page's own field spots: goal line x -50 to midfield x 10, y -30 to 34
-  const ring = (name, x, y, r, reps, job) => ({ name, x, y, r, reps, job }), box = (reps) => ({ name: "Shooting line", box: 1, x: -39, y: 0, reps });
+  const ring = (name, x, y, r, reps, job, max = 5) => ({ name, x, y, r, reps, job, max }), box = (reps) => ({ name: "Shooting line", box: 1, x: -39, y: 0, reps, max: 3 });
   const DRILLS = {
-    open: { name: "Open play", use: ["Press Send all and they spread out over the whole field on their own.", "Want a man somewhere else? Carry him there, or pick him and choose a spot on his card.", "Good for a bit of everything. Most of the TP goes into Running and Reaction."], tip: "SmallBall's own free practice. Every skill trains.", at: [] },
+    open: { name: "Open play", use: ["Press Send all and everyone spreads out over the whole field.", "Or tap men one at a time to send only the ones you want. Tap a man again to rest him.", "Good for a bit of everything. Most of the TP goes into Running and Reaction."], tip: "SmallBall's own free practice. Every skill trains.", at: [] },
     boots: { name: "👟 Boots Off", use: ["Works like Open play, but Running and Reaction earn nothing and cost no TP.", "Use it when you want TP to go into Kicking, Aiming, Dribbling, Driving and Intercepting.", "It stays on until you pick something else."], tip: "Open play with Running and Reaction off, so your TP goes into the ball skills.", off: ["runPower", "reaction"], at: [] },
-    shoot: { name: "Shooting line", use: ["Up to eight men shoot from the box. The rest pass in the ring and wait their turn.", "Put the men who need Kicking and Aiming most in the box: carry them there, or use Send him to.", "Press Rotate and the men who were passing step into the box.", "Keep a man in goal. Every shot trains him too."], tip: "Trains Kicking and Aiming, plus Jumping and Catching for your keeper. Up to eight men shoot and the rest pass it around.", at: [box(["kickPower", "aim"]), ring("Passing ring", -8, 4, 12, ["kickPower", "aim"])], first: 8 },
-    ring: { name: "Around the Box", use: ["Each ring passes the ball around one man in the middle, who tries to cut it out.", "Press Rotate and the next man goes in the middle.", "Pick your best passer for the outside and a defender for the middle."], tip: "Trains Kicking and Aiming on the outside of each ring, and Intercepting for the man in the middle.", at: [ring("Ring 1", -28, 3, 11, ["kickPower", "aim"]), ring("Ring 2", -3, 3, 11, ["kickPower", "aim"])], mid: 1 },
-    keeper: { name: "Keeper day", use: ["Put the man you want to train in goal first: pick him, then choose Goal.", "Everyone else shoots at him and spends no TP, so it's safe for tired men.", "Change keepers any time by sending another man to Goal."], tip: "Trains only your keeper's Jumping and Catching. Everyone else shoots at him and spends no TP.", at: [box([])], first: 15 },
-    duel: { name: "1-on-1", use: ["Three zones. In each one, a man keeps the ball and another tries to take it.", "They swap turns on their own every 12 seconds, so there's nothing to press.", "Three or more in a zone is fine: the others wait at the edge.", "Carry a man to another zone to change who he faces."], tip: "Trains Dribbling and Driving for the man on the ball, and Intercepting for the man after it. They take turns on their own.", at: [["Zone 1", -30, 14], ["Zone 2", -5, 14], ["Zone 3", -18, -14]].map(([n, x, y]) => ({ ...ring(n, x, y, 10, []), duel: 1 })) },
-    three: { name: "3 stations", use: ["Your men split into three groups, one at each station.", "Press Rotate and every group moves on to the next station.", "Carry a man to another station to move only him."], tip: "Shooting line: Kicking, Aiming. Passing ring: those plus Intercepting. Dribble box: Dribbling, Driving, Intercepting.", at: [box(["kickPower", "aim"]), ring("Passing ring", -8, 19, 10, ["kickPower", "aim", "intercept"]), ring("Dribble box", -8, -15, 11, ["dribble", "drive", "intercept"], "drive")], first: 5 }
+    shoot: { name: "Shooting line", use: ["Shooting line: pick up to 3 men who need Kicking and Aiming most. They shoot at your keeper.", "Passing ring: up to 5 more men pass while they wait.", "Press Rotate and the next men in line step into the box.", "Goal: pick a keeper. Every shot trains him too."], tip: "Trains Kicking and Aiming, plus Jumping and Catching for your keeper. One group shoots and the other passes.", at: [box(["kickPower", "aim"]), ring("Passing ring", -8, 4, 12, ["kickPower", "aim"])] },
+    ring: { name: "Around the Box", use: ["Pick up to 5 men for each ring. They pass the ball around it.", "With four or five in a ring, the first one you pick goes in the middle and tries to cut the ball out.", "Press Rotate and the next man goes in the middle."], tip: "Trains Kicking and Aiming on the outside of each ring, and Intercepting for the man in the middle.", at: [ring("Ring 1", -28, 3, 11, ["kickPower", "aim"]), ring("Ring 2", -3, 3, 11, ["kickPower", "aim"])], mid: 1 },
+    keeper: { name: "Keeper day", use: ["Goal: pick the keeper you want to train.", "Shooting line: pick up to 3 men to shoot at him. They spend no TP, so tired men are fine.", "To change keepers, tap Goal and pick another man."], tip: "Trains only your keeper's Jumping and Catching. Everyone else shoots at him and spends no TP.", at: [box([])] },
+    duel: { name: "1-on-1", use: ["Pick 2 or 3 men for a zone. One keeps the ball and another tries to take it.", "They swap turns on their own every 12 seconds. The third man waits at the edge.", "One zone is enough to start. Add the others if you want more men training."], tip: "Trains Dribbling and Driving for the man on the ball, and Intercepting for the man after it. They take turns on their own.", at: [["Zone 1", -30, 14], ["Zone 2", -5, 14], ["Zone 3", -18, -14]].map(([n, x, y]) => ({ ...ring(n, x, y, 10, [], "", 3), duel: 1 })) },
+    three: { name: "3 stations", use: ["Pick your men: 3 for the shooting line, 5 for the passing ring, 4 for the dribble box.", "Press Rotate and three men from each station move on to the next one.", "Carry a man to another station to move only him."], tip: "Shooting line: Kicking, Aiming. Passing ring: those plus Intercepting. Dribble box: Dribbling, Driving, Intercepting.", at: [box(["kickPower", "aim"]), ring("Passing ring", -8, 19, 10, ["kickPower", "aim", "intercept"]), ring("Dribble box", -8, -15, 11, ["dribble", "drive", "intercept"], "drive", 4)] }
   };
   let drill = "open", D = null, note = "";
   try { if (localStorage.getItem(KEY) === "boots") drill = "boots"; } catch (_) {}
@@ -227,22 +228,25 @@ if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q)
   const isST = () => { const h = document.querySelector("#training .dthead"); return !!$("training") && !$("training").hidden && !(h && h.getClientRects().length); };
 
   // ---- reps that count
-  const hooked = new WeakSet();
+  const hooked = new WeakSet(), dropped = new Map();   // dropped: where you last let go of each man
   function hook(f) {
     if (!f || hooked.has(f) || typeof f.step !== "function" || !f.team) return;
     const step = f.step;
     f.step = function (ms) {
+      const before = D?.f === this && isStNow ? Array.from({ length: 15 }, (_, i) => { const l = this.team.getPlayer(i)?.live?.(); return l && AIMS.map((k) => l[k].train_); }) : [];
       const r = step.call(this, ms);
       if (wanted() && (DRILLS[drill].off || D) && isStNow) for (let i = 0; i < 15; i++) {
         const live = this.team.getPlayer(i)?.live?.(); if (!live) continue;
         const can = D && D.f === this ? D.reps(i) : null;
+        // the shooting line kicks about once a second, several times the pace of the Deluxe Trainer's Shots. One part in eight counts here, so DT keeps its edge. TP is spent only on what counts
+        if (before[i] && D?.f === this && D.at[D.grp.get(i)]?.box) AIMS.forEach((k, n) => { const b = before[i][n]; if (live[k].train_ > b) live[k].train_ = b + Math.trunc((live[k].train_ - b) / 8); });
         for (const k of SK) if (live[k] && (DRILLS[drill].off?.includes(k) || (can && !can.includes(k)))) live[k].train_ = 0;
       }
       return r;
     };
     // where you let go of a man. He trails behind your hand, so after a quick flick he can land short: the spot you meant still counts
     const put = f.put;
-    if (typeof put === "function") f.put = function (b, x, y, ...a) { const r = put.call(this, b, x, y, ...a); if (D && D.f === this) { const i = this.who(b); if (D.grp.has(i)) D.want.set(i, [x, y, Date.now()]); } return r; };
+    if (typeof put === "function") f.put = function (b, x, y, ...a) { const r = put.call(this, b, x, y, ...a); const i = this.who(b); dropped.set(i, [x, y]); if (D && D.f === this && D.grp.has(i)) D.want.set(i, [x, y, Date.now()]); return r; };
     hooked.add(f);
   }
   let isStNow = false;
@@ -253,32 +257,95 @@ if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q)
     for (const k of ["inPlay", "others", "chase", "press", "roam", "stir", "haveBall_2", "sweep"]) delete d.act[k];
     for (const i of d.grp.keys()) d.f.job(i, "");
     try { if (d.ground.painting === d.paint) d.ground.painting = d.was; } catch (_) {}
-    try { d.f.positions({}, () => true); } catch (_) {}
+    try { d.f.positions({}, (i) => d.f.station(i) === "play"); } catch (_) {}
   }
   // everyone back to his place. SmallBall's Positions leaves a resting keeper resting, so the last man who kept goal goes back there too
-  let calls = 0, keeper = 0;
+  let keeper = 0;
   function out() {
     const t = T(); if (!t) return; $("fill")?.click();
     setTimeout(() => { const f = T()?.field; if (f !== t.field || t.club.men.some((m, i) => f.station(i) === "goal")) return; if (t.club.men[keeper]?.tp >= 5) f.go(keeper, "goal"); }, 150);
   }
-  function start(id, groups, tries = 0) {
-    const had = !!D, me = ++calls; stop(); drill = id; note = "";
-    const t = T(), def = DRILLS[id];
-    // everyone is resting when the trainer opens, so picking a drill also sends them out to it
-    if (t?.field && isST() && tries < 8 && t.club.men.filter((m, i) => t.field.station(i) === "play").length < (def.at.length ? 4 : 1) && t.club.men.filter((m) => m.tp >= 5).length > 4) {
-      if (!tries) out(); note = "Everyone is on the way."; save(); setTimeout(() => { if (me === calls) start(id, groups, tries + 1); }, 400); return draw(); }
-    if (!t || !def.at.length || !isST()) { if (def.at.length) drill = "open"; else if (t && had && !tries) $("fill")?.click(); save(); return draw(); }
-    const f = t.field, act = f.openAct; if (!act) { drill = "open"; note = "The field is still getting ready. Try again in a moment."; return draw(); }
-    const men = []; for (let i = 0; i < 15; i++) if (f.station(i) === "play" && t.club.men[i].tp >= 5) men.push(i);
-    if (men.length < 4) { drill = "open"; note = "You need at least four men with TP for a drill."; return draw(); }
-    const grp = new Map(), at = def.at, homes = {};   // man -> group number
-    const rings = at.map((z, n) => n).filter((n) => !at[n].box);
-    if (groups) { groups.forEach((l, g) => l.forEach((i) => { if (men.includes(i)) grp.set(i, g); })); for (const i of men) if (!grp.has(i)) grp.set(i, at.length - 1); }
-    else {
-      const rest = men.slice();
-      if (at[0].box) { const n = id === "three" ? Math.min(5, Math.ceil(rest.length / 3)) : Math.min(def.first, at.length > 1 ? Math.max(1, rest.length - 3) : rest.length); rest.splice(0, n).forEach((i) => grp.set(i, 0)); }
-      rest.forEach((i, k) => grp.set(i, rings[Math.floor(k * rings.length / rest.length)]));
+
+  // ---- who goes where (Benton, Jan 1: "I need to be able to pick WHO is going out to do each drill! We should limit each station to 3-5 players").
+  // You pick a station, then tap men into it. Everyone you didn't pick rests. picks is the one list everything else follows.
+  const COL = ["#ffd34d", "#5cc8ff", "#ff9ad5"], GOAL = "#ffa45c", LAST = "sbx-soc-last";
+  let picks = { g: [], goal: -1 }, aim = "play", calls = 0, busy = false, at0 = 0, whose = "";
+  const def = () => DRILLS[drill], has = () => def().at.length > 0, full = (g) => picks.g[g].length >= def().at[g].max, fullNote = (g) => `${def().at[g].name} is full (${def().at[g].max} men). Take someone out first.`, keeps = () => !has() || def().at.some((z) => z.box);
+  const spot = (i) => { if (!has()) { const s = T()?.field?.station(i); return s === "goal" || s === "play" ? s : ""; } const g = picks.g.findIndex((l) => l.includes(i)); return g >= 0 ? "g" + g : picks.goal === i ? "goal" : ""; };
+  const short = (i) => T().club.men[i].name.trim().split(/\s+/).pop();
+  const clubOf = (c) => c.name + "|" + c.men.map((m) => m.name).join();
+  const memory = (v) => { try { const all = JSON.parse(localStorage.getItem(LAST) || "{}") || {}, k = T().club.club_id || T().club.name; if (!v) return all[k]?.[drill] || null; (all[k] ||= {})[drill] = v; localStorage.setItem(LAST, JSON.stringify(all)); } catch (_) {} return null; };
+  const empty = () => picks.goal < 0 && !picks.g.some((l) => l.length);
+  function choose(id) {
+    if (!DRILLS[id]) return; if (id === drill && has()) return draw();
+    stop(); calls++; busy = false; drill = id; note = ""; dropped.clear(); picks = { g: def().at.map(() => []), goal: -1 }; aim = id === "keeper" ? "goal" : has() ? "g0" : "play"; save(); if (has()) sync(); draw();
+  }
+  // take him out of wherever he is, then put him in v. False = no room or no TP
+  function place(i, v) {
+    const t = T(), m = t?.club.men[i]; if (!m) return false; note = "";
+    if (v !== "rest" && m.tp < 5 && !(drill === "keeper" && v !== "goal" && m.tp >= 1)) { note = short(i) + " has no TP left. Let him rest."; draw(); return false; }
+    if (!has()) { t.field.go(i, v); draw(); return true; }
+    const g = v[0] === "g" && v !== "goal" ? +v.slice(1) : -1; if (v !== "goal" && v !== "rest" && !picks.g[g]) return false;
+    if (g >= 0 && !picks.g[g].includes(i) && full(g)) { note = fullNote(g); draw(); return false; }
+    if (spot(i) === v) return true;
+    picks.g = picks.g.map((l) => l.filter((x) => x !== i)); if (picks.goal === i) picks.goal = -1;
+    if (v === "goal") picks.goal = i; else if (g >= 0) picks.g[g].push(i);
+    sync(); draw(); return true;
+  }
+  // a tap on a man: into the station you're filling, or back to the rest area if he's already there. A full station hands over to the next one
+  function pick(i) {
+    if (spot(i) === aim) return place(i, "rest"); if (!place(i, aim) || !has()) return;
+    if (aim === "goal" ? picks.goal >= 0 : full(+aim.slice(1))) { const n = picks.g.findIndex((l, g) => !full(g)); if (n >= 0) aim = "g" + n; } draw();
+  }
+  function fill() {
+    const t = T(); if (!t) return; note = ""; if (!has()) { out(); return draw(); }
+    const free = t.club.men.map((m, i) => i).filter((i) => !spot(i) && t.club.men[i].tp >= 5).sort((a, b) => t.club.men[b].tp - t.club.men[a].tp);
+    if (!free.length && empty()) { note = "Nobody has the TP to train right now."; return draw(); }
+    if (keeps() && picks.goal < 0 && free.length) { const k = (i) => t.club.men[i].skill.catchSkill + t.club.men[i].skill.jumpSkill, b = free.reduce((a, i) => (k(i) > k(a) ? i : a)); picks.goal = b; free.splice(free.indexOf(b), 1); }
+    for (const i of free) { const room = picks.g.filter((l, g) => !full(g)); if (!room.length) break; room.reduce((a, x) => (x.length < a.length ? x : a)).push(i); }
+    sync(); draw();
+  }
+  function clear() { note = ""; picks = { g: def().at.map(() => []), goal: -1 }; if (has()) { aim = drill === "keeper" ? "goal" : "g0"; sync(); } draw(); }
+  const recall = () => { const v = memory(), c = T()?.club; if (!v || !c) return null; const f = (n) => c.men.findIndex((m) => m.name === n && m.tp >= 5), g = v.g.map((l, n) => l.map(f).filter((i) => i >= 0).slice(0, def().at[n]?.max)); return g.length === def().at.length && g.some((l) => l.length) ? { g, goal: v.goal ? f(v.goal) : -1 } : null; };
+  function again() { const v = recall(); if (!v) return; note = ""; picks = v; sync(); draw(); }
+  // send everyone where the list says, then start the drill with the men who are out. Quick taps in a row start it once
+  function sync() {
+    const me = ++calls, t = T(); if (!t) return; const f = t.field, from = Date.now(), told = new Map(); let begun = false; busy = true;
+    if (!empty()) memory({ g: picks.g.map((l) => l.map((i) => t.club.men[i].name)), goal: t.club.men[picks.goal]?.name || "" });
+    const go = () => {
+      if (me !== calls) return; if (T()?.field !== f || !isST()) { busy = false; return; }
+      const now = Date.now(); let ready = !!f.openAct, all = ready;
+      if (!t.ground.hand) for (let i = 0; i < 15; i++) { const v = spot(i), w = v === "goal" ? v : v ? "play" : "rest"; if (f.station(i) === w) continue; all = false; if (w === "play") ready = false; if (now - (told.get(i) || 0) > 1500) { told.set(i, now); f.go(i, w); } }
+      if (!begun && now - from > 600 && (ready || now - from > 4000)) { begun = true; start(drill, picks.g); }
+      if (begun && (all || now - from > 9000)) { busy = false; at0 = now; return; }
+      setTimeout(go, 200);
+    };
+    go();
+  }
+  // you carried a man, or one ran out of TP: the list follows the field
+  const off = new Map();
+  function settle(t) {
+    const k = clubOf(t.club); if (k !== whose) { const first = !whose; whose = k; if (!first && has()) { stop(); calls++; busy = false; drill = "open"; picks = { g: [], goal: -1 }; aim = "play"; note = ""; } }
+    if (!has() || busy || t.ground.hand || !isStNow || Date.now() - at0 < 1000) { off.clear(); return; }
+    const f = t.field; let redo = false;
+    for (let i = 0; i < 15; i++) {
+      const v = spot(i), w = v === "goal" ? v : v ? "play" : "rest", s = f.station(i); if (s === w) { off.delete(i); continue; }
+      const n = (off.get(i) || 0) + 1; off.set(i, n); if (n < 2 || !s) continue; off.delete(i);
+      if (v) { picks.g = picks.g.map((l) => l.filter((x) => x !== i)); if (picks.goal === i) picks.goal = -1; if (D) { D.grp.delete(i); D.mids.delete(i); } }
+      if (s === "goal") { picks.goal = i; redo = true; }
+      else if (s === "play") { const p = f.body(f.bodyOf(i)).getD2(), [x, y] = dropped.get(i) || [p.getX() / FX, p.getY() / FX], g = near(def().at, x, y); if (!full(g)) picks.g[g].push(i); else note = `${def().at[g].name} is full (${def().at[g].max} men). ${short(i)} goes back to rest.`; redo = true; }
     }
+    if (redo) sync();
+  }
+  const near = (at, x, y) => { let to = 0, best = 1e9; at.forEach((z, n) => { const q = z.box ? (x < -33.5 && Math.abs(y) < 20.2 ? -99 : Math.hypot(x + 41, y)) : Math.hypot(x - z.x, y - z.y) - z.r; if (q < best) { best = q; to = n; } }); return to; };
+
+  // the drill itself, with the men in groups (man numbers, one list per station)
+  function start(id, groups) {
+    stop(); const t = T(), def = DRILLS[id]; if (!t || !def.at.length || !isST()) return draw();
+    const f = t.field, act = f.openAct; if (!act) { note = "The field is still getting ready. Try again in a moment."; return draw(); }
+    const grp = new Map(), at = def.at, homes = {};   // man -> group number
+    groups.forEach((l, g) => l.forEach((i) => { if (f.station(i) === "play") grp.set(i, g); })); if (!grp.size) return draw();
+    const rings = at.map((z, n) => n).filter((n) => !at[n].box && [...grp.values()].includes(n));
     const mids = new Set(), f2 = (i) => f.body(f.bodyOf(i));
     at.forEach((z, n) => { if (z.box) return; const us = [...grp].filter((e) => e[1] === n).map((e) => e[0]); us.forEach((i, k) => {
       if (def.mid && us.length > 3 && k === 0) { mids.add(i); homes[i] = [z.x, z.y]; return; }
@@ -323,10 +390,11 @@ if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q)
   const turns = () => !!D && ["shoot", "ring", "three"].includes(D.id);
   function rotate() {
     if (!turns()) return; const id = D.id; let g = D.at.map((z, n) => [...D.grp].filter((e) => e[1] === n).map((e) => e[0]));
-    if (id === "three") g.unshift(g.pop());
+    // the men who have been there longest move on, no more than the smallest station can take; anyone left over goes next time
+    if (id === "three") { const k = Math.min(...D.at.map((z) => z.max)), was = g; g = was.map((l, n) => [...l.slice(k), ...was[(n + 2) % 3].slice(0, k)]); }
     else if (id === "ring") g = g.map((l) => { const m = l.find((i) => D.mids.has(i)), q = l.filter((i) => i !== m); return m === undefined ? l : [...q, m]; });
     else { const n = g[0].length, l = [...g[1], ...g[0]]; g = [l.slice(0, n), l.slice(n)]; }
-    start(id, g);
+    picks.g = g; note = ""; start(id, g);
   }
   // 1-on-1: in each zone one man has the ball and keeps driving it away from the other; the rest of the group waits at the edge. Turns change every 12 seconds of practice
   function duels(d, P, among, own) {
@@ -365,11 +433,11 @@ if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q)
   // a man carried somewhere else joins the group he was dropped in
   function follow() {
     const d = D; if (!d) return;
-    if (T()?.field !== d.f || !isST() || d.f.openAct !== d.act) { stop(); drill = "open"; return; }
+    if (T()?.field !== d.f || !isST() || d.f.openAct !== d.act) { stop(); calls++; busy = false; drill = "open"; picks = { g: [], goal: -1 }; aim = "play"; return; }
     for (const [i, [x, y, at]] of d.want) {
       if (Date.now() - at < 600 || d.ground.hand) continue; d.want.delete(i); if (d.f.station(i) !== "play") continue;
       let to = -1, near = 1e9; d.at.forEach((z, n) => { const q = z.box ? (x < -33.5 && Math.abs(y) < 20.2 ? -99 : 1e8) : Math.hypot(x - z.x, y - z.y) - z.r; if (q < near) { near = q; to = n; } });
-      if (to >= 0 && to !== d.grp.get(i)) return join(i, to);
+      if (to >= 0 && to !== d.grp.get(i)) { if (!place(i, "g" + to)) { const n = note; sync(); note = n; draw(); } return; }
     }
     for (const [i, g] of d.grp) {
       const b = d.f.bodyOf(i), h = d.act.homes.get(b), was = d.set.get(i); if (!h || d.f.station(i) !== "play") continue;
@@ -377,7 +445,7 @@ if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q)
       if (was === "box" && !d.seen?.has(i)) { (d.seen ||= new Set()).add(i); continue; }
       let to = g, near = 1e9; d.at.forEach((z, n) => { const q = z.box ? (d.act.strikers.has(d.f.body(b)) ? -99 : 1e8) : Math.hypot(h[0] - z.x, h[1] - z.y) - z.r; if (q < near) { near = q; to = n; } });
       const z = d.at[to]; if (!z.box && near > 0) { const k = z.r * .8 / (near + z.r); h[0] = z.x + (h[0] - z.x) * k; h[1] = z.y + (h[1] - z.y) * k; }   // dropped outside the line: he takes a spot just inside it
-      if (to !== g) d.f.job(i, d.at[to].job || ""); d.grp.set(i, to); d.mids.delete(i); d.set.set(i, d.at[to].box ? "box" : [...h]);
+      if (to !== g) { if (full(to)) { note = fullNote(to); sync(); return draw(); } picks.g = picks.g.map((l, n) => n === to ? [...l.filter((x) => x !== i), i] : l.filter((x) => x !== i)); d.f.job(i, d.at[to].job || ""); } d.grp.set(i, to); d.mids.delete(i); d.set.set(i, d.at[to].box ? "box" : [...h]);
     }
   }
   // lines on the grass: a copy of the page's own field picture with the groups drawn on it, so your men run over the lines
@@ -387,10 +455,10 @@ if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q)
     const pt = (x, y) => { const c = g.client(x, y); return [(((c[0] - r.left) * i - g.ox) / g.k - A.x) * w / A.w, (((c[1] - r.top) * i - g.oy) / g.k - A.y) * h / A.h]; };
     const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"), s = w / A.w; x.drawImage(src, 0, 0, w, h);
     x.lineJoin = "round";
-    for (const z of d.at) {
+    for (const [n, z] of d.at.entries()) {
       const line = z.box ? [[-49.5, -20], [-33.5, -20], [-33.5, 20], [-49.5, 20]] : Array.from({ length: 48 }, (_, n) => [z.x + Math.cos(n * Math.PI / 24) * z.r, z.y + Math.sin(n * Math.PI / 24) * z.r]);
       x.beginPath(); line.forEach((p, n) => { const q = pt(...p); n ? x.lineTo(...q) : x.moveTo(...q); }); x.closePath();
-      x.fillStyle = "rgba(255,255,255,.07)"; x.fill(); x.strokeStyle = "#ffd34d"; x.lineWidth = 2.5 * s; x.setLineDash([9 * s, 6 * s]); x.stroke(); x.setLineDash([]);
+      x.fillStyle = "rgba(255,255,255,.07)"; x.fill(); x.strokeStyle = COL[n]; x.lineWidth = 2.5 * s; x.setLineDash([9 * s, 6 * s]); x.stroke(); x.setLineDash([]);
       const q = z.box ? pt(-41, 21.5) : pt(z.x, z.y + z.r + 1.6);
       x.font = `700 ${14 * s}px Barlow,system-ui,sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.lineWidth = 4 * s; x.strokeStyle = "rgba(0,0,0,.65)"; x.strokeText(z.name, ...q); x.fillStyle = "#fff"; x.fillText(z.name, ...q);
     }
@@ -419,7 +487,7 @@ if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q)
       el = document.createElement("div"); el.id = "sbx-socdr";
       const r = document.createElement("div"), l = document.createElement("span"); r.className = "w"; r.setAttribute("role", "group"); r.setAttribute("aria-label", "Drill"); l.className = "l"; l.textContent = "Drill"; r.append(l); el.append(r);
       const btn = (to, text, tip, go) => { const b = document.createElement("button"); b.type = "button"; b.textContent = text; b.title = tip; b.onclick = go; to.append(b); return b; };
-      for (const [id, d] of Object.entries(DRILLS)) btn(r, d.name, d.tip, () => start(id)).dataset.id = id;
+      for (const [id, d] of Object.entries(DRILLS)) btn(r, d.name, d.tip, () => choose(id)).dataset.id = id;
       const t = document.createElement("span"); t.className = "r"; r.append(t); btn(t, "🔄 Rotate", "Everyone moves on to the next spot", rotate).dataset.go = "rotate";
       const n = document.createElement("div"); n.className = "n"; n.setAttribute("role", "status"); el.append(n);
     }
@@ -430,11 +498,12 @@ if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q)
     el.classList.toggle("says", !!note); const txt = note || DRILLS[drill].tip + (D && D.at.length > 1 ? " Carry a man to another group to move him." : "");
     if (el.lastElementChild.textContent !== txt) el.lastElementChild.textContent = txt;
   }
-  const tick = () => { const t = T(); isStNow = isST(); if (t) { hook(t.field); const k = t.field?.team && t.club?.men ? t.club.men.findIndex((m, i) => t.field.station(i) === "goal") : -1; if (k >= 0) keeper = k; } follow(); draw(); };
-  // the send buttons: this man goes to that group
-  const join = (i, n) => { if (!D?.at[n]) return; const g = D.at.map((z, k) => [...D.grp].filter((e) => e[1] === k && e[0] !== i).map((e) => e[0])); g[n].push(i); start(D.id, g); };
-  window.__sbxSocDrills = { start, rotate, join, get on() { return D; }, get id() { return drill; }, get note() { return note; },
-    guide: () => { const d = DRILLS[drill]; return { name: d.name, tip: d.tip, use: d.use, off: d.off || [], at: d.at.map((z, g) => ({ name: z.name, reps: z.duel ? ["dribble", "drive", "intercept"] : z.reps, men: D ? [...D.grp].filter((e) => e[1] === g && D.f.station(e[0]) === "play").map((e) => e[0]) : [] })) }; } };
+  const tick = () => { const t = T(); isStNow = isST(); if (t) { hook(t.field); const k = t.field?.team && t.club?.men ? t.club.men.findIndex((m, i) => t.field.station(i) === "goal") : -1; if (k >= 0) keeper = k; if (t.field?.team && t.club?.men) settle(t); } if (!busy) follow(); draw(); };
+  // the stations you can fill, for the trainer's layout (soccer-st.js)
+  const slots = () => { const t = T(), c = t?.club.men || [], on = (v) => c.map((m, i) => i).filter((i) => spot(i) === v), goal = { v: "goal", name: "Goal", icon: "🧤", reps: KEEP, max: 1, col: GOAL, men: on("goal") };
+    return has() ? [...(keeps() ? [goal] : []), ...def().at.map((z, n) => ({ v: "g" + n, name: z.name, icon: z.box ? "🎯" : z.duel ? "⚔️" : "⚽", reps: z.duel ? ["dribble", "drive", "intercept"] : z.reps, max: z.max, col: COL[n], men: picks.g[n] }))] : [goal, { v: "play", name: "On the field", icon: "⚽", reps: SK.filter((k) => !KEEP.includes(k) && !def().off?.includes(k)), max: 15, col: COL[0], men: on("play") }]; };
+  window.__sbxSocDrills = { choose, rotate, place, pick, fill, clear, again, spot, slots, get on() { return D; }, get id() { return drill; }, get note() { return note; }, get aim() { return aim; }, set aim(v) { if (slots().some((z) => z.v === v)) { aim = v; note = ""; } }, get picking() { return has(); }, get last() { return has() && empty() && !!recall(); },
+    guide: () => { const d = def(); return { name: d.name, tip: d.tip, use: d.use }; } };
   tick(); setInterval(() => { if (!document.hidden) tick(); }, 500);
 })();
 
@@ -455,7 +524,7 @@ if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q)
   const T = () => { try { return window.trainer || null; } catch (_) { return null; } };
   const isST = () => { const t = $("training"), h = t?.querySelector(".dthead"); return !!t && !t.hidden && !!t.querySelector(".yard.st") && !(h && h.getClientRects().length); };
   const press = (id) => { const b = $(id); if (b && !b.disabled) b.click(); };
-  const phone = () => Math.min(innerWidth, screen.width || innerWidth) < 1000, D = () => window.__sbxSocDrills?.on || null;
+  const phone = () => Math.min(innerWidth, screen.width || innerWidth) < 1000, A = () => window.__sbxSocDrills || null;
   let tab = "drill", lastPick = -1, lastDrill = "", was = false, arm = 0, open = false, head = false, full = false, busy = false, ses = null, chip = "";
 
   // ---- this practice: what each man had when the trainer opened, TP spent and skills gained since
@@ -468,15 +537,12 @@ if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q)
   }
   const up = (m, i, x) => m.skill[x] - ses.men[i].s[x], gain = (m, i) => SK.reduce((a, [x]) => a + up(m, i, x), 0);
   // where a man is, in words: his group when a drill is on
-  const where = (i) => { const f = T().field, s = f.station(i), d = D(); return s === "goal" ? "Goal" : s === "rest" ? "Resting" : d && d.grp.has(i) ? d.at[d.grp.get(i)].name : "Open play"; };
+  const where = (i) => { const s = T().field.station(i), v = A()?.picking && A().spot(i), z = v && A().slots().find((x) => x.v === v); return z ? z.name : s === "goal" ? "Goal" : s === "rest" ? "Resting" : "Open play"; };
   // the places you can send him
-  const spots = () => [["goal", "🧤", "Goal", [8, 50]], ...(D() ? D().at.map((z, n) => ["g" + n, z.box ? "🎯" : z.duel ? "⚔️" : "⚽", z.name, z.box ? [27, 24] : [(z.x + 50) / 62 * 88 + 4, Math.max(36, 52 - z.y * 1.28)]]) : [["play", "⚽", "Open play", [55, 50]]]), ["rest", "😴", "Rest", [84, 12]]];
+  const spots = () => [...(A() ? A().slots().map((z) => [z.v, z.icon, z.name]) : [["goal", "🧤", "Goal"], ["play", "⚽", "Open play"]]), ["rest", "😴", "Rest"]];
   function send(to) {
     const t = T(), i = t.ground.selected; if (!(i >= 0)) return;
-    const st = (s) => document.querySelector(`#stations [data-s="${s}"]`)?.click();
-    if (to[0] !== "g" || to === "goal") { st(to); return later(); }
-    const n = +to.slice(1), go = () => { window.__sbxSocDrills?.join?.(i, n); later(); };
-    if (t.field.station(i) === "play") go(); else { st("play"); setTimeout(go, 700); }
+    if (A()) A().place(i, to); else document.querySelector(`#stations [data-s="${to}"]`)?.click(); later();
   }
   const later = () => setTimeout(draw, 250);
 
@@ -498,10 +564,13 @@ if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q)
     arm = 0; t.club.men.forEach((m, i) => { if (f.station(i) !== "rest") f.go(i, "rest"); }); later();
   }
 
+  // on the Drill tab a tap on a man puts him in the station you're filling. On the other tabs it opens his card
+  const picking = () => !!A() && tab === "drill" && (phone() || !open), target = () => A().slots().find((z) => z.v === A().aim) || A().slots()[0], left = (z) => z.max > 5 ? `${z.men.length}` : `${z.men.length}/${z.max}`;
   const act = {
     size: () => { const n = SZ[(SZ.indexOf(size()) + 2) % 3][0]; try { localStorage.setItem("sbx-socsz", n); } catch (_) {} },
-    tab: (v) => { tab = v; if (!phone()) open = false; }, man: (v) => { const t = T(), i = +v; t.pick(t.ground.selected === i ? -1 : i); }, send, more: () => { open = !open; }, head: () => { head = !head; if (head) scrollTo(0, 0); },
-    full: () => { full = !full; }, restopen: () => { const v = restOpen(); try { localStorage.setItem("sbx-socrest", v ? "0" : "1"); } catch (_) {} }, go: (v) => { location.hash = v; }, rot: () => window.__sbxSocDrills?.rotate?.(), rest: () => press("restall"), all: () => window.__sbxSocDrills ? __sbxSocDrills.start(__sbxSocDrills.id) : press("fill"), press,
+    tab: (v) => { tab = v; if (v === "drill") T().pick(-1); if (!phone()) open = false; }, aim: (v) => { A().aim = v; }, out: (v) => { A().place(+v, "rest"); }, again: () => A().again(),
+    man: (v) => { const t = T(), i = +v; if (picking()) return A().pick(i); t.pick(t.ground.selected === i ? -1 : i); }, send, more: () => { open = !open; }, head: () => { head = !head; if (head) scrollTo(0, 0); },
+    full: () => { full = !full; }, restopen: () => { const v = restOpen(); try { localStorage.setItem("sbx-socrest", v ? "0" : "1"); } catch (_) {} }, go: (v) => { location.hash = v; }, rot: () => window.__sbxSocDrills?.rotate?.(), rest: () => A()?.picking ? A().clear() : press("restall"), all: () => A() ? A().fill() : press("fill"), press,
     speed: () => { const b = [...document.querySelectorAll("#sbx-socspd [data-x]")], n = b.findIndex((x) => x.getAttribute("aria-pressed") === "true"); b[(n + 1) % b.length]?.click(); },
     match: () => press("tomatch")
   };
@@ -509,11 +578,14 @@ if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q)
   // ---- pieces
   const nm = (k) => SK.find((x) => x[0] === k)[2];
   const sendBtns = (sel) => spots().map(([v, e, n]) => `<button data-do="send" data-v="${v}"${sel < 0 ? " disabled" : ""}><i>${e}</i><span>${esc(n)}</span></button>`).join("");
-  // what the drill trains, how to use it, and who is where
-  const guide = (c, ph) => { const g = window.__sbxSocDrills?.guide?.(); if (!g) return `<p class="hint">Pick a man, then send him where you want him.</p>`;
-    const chips = (l) => l.map((k) => `<em>${nm(k)}</em>`).join(""), n = window.__sbxSocDrills.note, names = (l) => l.map((i) => esc(last(c.men[i].name))).join(", ");
-    const keeper = c.men.findIndex((m, i) => T().field.station(i) === "goal"), all = SK.map((x) => x[0]).filter((k) => !g.off.includes(k) && !/jump|catch/.test(k));
-    return `<div class="gd">${n ? `<p class="say">📣 ${esc(n)}</p>` : resting(c) ? `<p class="say">😴 Everyone is resting. ${ph ? "Tap" : "Click"} a drill and they run out to it, or press Send all.</p>` : ""}<h5>${esc(g.name)}</h5>${ph ? "" : `<p>${esc(g.tip)}</p>`}<h6>How to use it</h6><ol>${g.use.map((x) => `<li>${esc(x)}</li>`).join("")}</ol><h6>What trains where</h6>${(g.at.length ? g.at : [{ name: "On the field", reps: all, men: [] }]).map((z) => `<div class="pl"><b>${esc(z.name)}</b>${z.reps.length ? chips(z.reps) : "<small>No training, no TP spent</small>"}${z.men.length ? `<span>${names(z.men)}</span>` : ""}</div>`).join("")}<div class="pl"><b>Goal</b>${chips(["jumpSkill", "catchSkill"])}${keeper >= 0 ? `<span>${esc(last(c.men[keeper].name))}</span>` : ""}</div></div>`; };
+  // who is going, what each station trains, and how to use the drill
+  const guide = (c, ph) => { const a = A(), g = a?.guide(); if (!g) return `<p class="hint">Pick a man, then send him where you want him.</p>`;
+    const tap = ph ? "Tap" : "Click", n = a.note, z0 = target(), none = a.slots().every((z) => !z.men.length);
+    const tip = !a.picking ? (none ? `Everyone is resting. Press Send all, or ${tap.toLowerCase()} the men you want out there.` : "") : z0.men.length >= z0.max ? "" : `${ph ? "Tap" : "Click"} men ${ph ? "below" : "on the left"} for ${z0.name}${z0.max > 1 ? ` (up to ${z0.max})` : ""}.`;
+    const quick = a.picking ? `<div class="qk"><button data-do="all">⚡ ${none ? "Pick for me" : "Fill the rest"}</button>${a.last ? `<button data-do="again">↩ Same men as last time</button>` : ""}</div>` : "";
+    const how = `<h6>How to use it</h6><ol>${g.use.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`;
+    const cards = a.slots().map((z) => `<div class="pl${z.v === a.aim ? " on" : ""}" style="--c:${z.col}"><button class="ph" data-do="aim" data-v="${z.v}" aria-pressed="${z.v === a.aim}"><b>${z.icon} ${esc(z.name)}</b><strong>${left(z)}</strong></button><div class="rp">${z.reps.length ? z.reps.map((k) => `<em>${nm(k)}</em>`).join("") : "<small>No training, no TP spent</small>"}</div>${z.men.length ? `<div class="who">${z.men.map((i) => `<button data-do="out" data-v="${i}" aria-label="Take ${esc(c.men[i].name)} out">${esc(last(c.men[i].name))} ✕</button>`).join("")}</div>` : ""}</div>`).join("");
+    return `<div class="gd">${n ? `<p class="say">📣 ${esc(n)}</p>` : tip ? `<p class="say">👉 ${esc(tip)}</p>` : ""}${ph ? quick + `<h5>${esc(g.name)}</h5>` + how : `<h5>${esc(g.name)}</h5><p>${esc(g.tip)}</p><h6>Who’s going</h6>${quick}${cards}${how}`}</div>`; };
   const board = (c, sel, ph) => {
     const tabs = [["drill", "📖 Drill"], ["man", "🪪 Man card"], ["skill", ph ? "📊 Skills" : "📊 Skill board"], ["gain", "📈 Gains"]].map(([v, n]) => `<button data-do="tab" data-v="${v}" aria-pressed="${(ph || !open) && tab === v}">${n}</button>`).join("");
     let b;
@@ -529,17 +601,17 @@ if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q)
     }
     return `${ph ? "" : `<h4 class="tah">🧰 TRAINER’S ASSISTANT<button class="set" data-do="more" aria-expanded="${open}">⚙️ Trainer settings ${open ? "▴" : "▾"}</button></h4>`}<div class="tabs">${tabs}</div><div class="bd">${b}</div>`;
   };
-  const menRow = (c, sel, wide) => c.men.map((m, i) => { const tp = Math.round(m.tp), r = T().field.station(i) === "rest"; return wide
-    ? `<button class="rw${tp < 15 ? " low" : ""}" data-do="man" data-v="${i}" aria-pressed="${i === sel}" style="--p:${tp}%"><b>${r ? "😴 " : ""}${esc(m.name)}</b><span>${tp}</span></button>`
-    : `<button class="mn${tp < 15 ? " low" : ""}${r ? " r" : ""}" data-do="man" data-v="${i}" aria-pressed="${i === sel}"><span class="pie" style="--p:${tp}"><i>${tp}</i></span><b>${esc(last(m.name))}</b></button>`; }).join("");
+  const menRow = (c, sel, wide) => { const a = A(), pk = picking(), zs = a ? a.slots() : []; return c.men.map((m, i) => { const tp = Math.round(m.tp), r = T().field.station(i) === "rest", z = (a?.picking || pk) && zs.find((x) => x.men.includes(i)), at = `data-do="man" data-v="${i}" aria-pressed="${pk ? !!z && z.v === a.aim : i === sel}"`, st = z ? `;--c:${z.col}` : ""; return wide
+    ? `<button class="rw${tp < 15 ? " low" : ""}${z ? " in" : ""}" ${at} style="--p:${tp}%${st}"><b>${r && !z ? "😴 " : ""}${esc(z && a.picking ? m.name.trim()[0] + ". " + last(m.name) : m.name)}</b>${z && a.picking ? `<em>${esc(z.name)}</em>` : ""}<span>${tp}</span></button>`
+    : `<button class="mn${tp < 15 ? " low" : ""}${r && !z && !pk ? " r" : ""}${z ? " in" : ""}" ${at} style="${st.slice(1)}"><span class="pie" style="--p:${tp}"><i>${tp}</i></span><b>${esc(last(m.name))}</b></button>`; }).join(""); };
   const gains = () => ses.log.length;
   const log = () => `<h4>📜 SKILL LOG<span>${gains()} gain${gains() === 1 ? "" : "s"}</span></h4>${ses.log.length ? ses.log.map(([n, s, v]) => `<p class="lg"><b>${esc(last(n))}</b> ${s} <em>${v}</em></p>`).join("") : "<p>Every gain lands here as it happens.</p>"}`;
   const pressed = (id) => $(id)?.getAttribute("aria-pressed") === "true";
   const speed = () => document.querySelector('#sbx-socspd [aria-pressed="true"]')?.textContent || "1×";
   const resting = (c) => c.men.every((m, i) => T().field.station(i) === "rest");
-  const canTurn = () => { const d = D(); return !!d && ["shoot", "ring", "three"].includes(d.id); };
+  const canTurn = () => { const d = A()?.on; return !!d && ["shoot", "ring", "three"].includes(d.id); };
   const ctl = (c, ph) => { const r = resting(c), b = (d, e, n, x = "") => `<button data-do="${d}"${x}><i>${e}</i><span>${n}</span></button>`;
-const turn = canTurn() ? b("rot", "🔄", "Rotate") : "", go = r ? b("all", "🏃", "Send all", ' class="go"') : b("rest", "😴", "Rest all"), sp = b("speed", "⏩", speed() + " speed");
+    const turn = canTurn() ? b("rot", "🔄", "Rotate") : "", go = r ? (A()?.picking ? b("all", "⚡", "Pick for me", ' class="go"') : b("all", "🏃", "Send all", ' class="go"')) : b("rest", "😴", "Rest all"), sp = b("speed", "⏩", speed() + " speed");
     return ph ? turn + sp + go + b("match", "🏟", "Match") + b("size", "🧍", "Size " + size()[0], ` aria-label="Player size: ${size()[1]}"`) + b("more", "⋯", "More", ` aria-expanded="${open}"`) : go + turn + sp + b("full", full ? "↩" : "↔", full ? "Exit wide" : "Full width") + b("match", "🏟", "Match"); };
   const sets = () => { const row = (id, e, n, tip, tog) => { const b = $(id); return !b || b.hidden ? "" : `<button data-do="press" data-v="${id}"${tog ? ` aria-pressed="${pressed(id)}"` : ""}><i>${e}</i><span><b>${n}</b><small>${tip}</small></span></button>`; };
     return row("fill", "📋", "Positions", "Everyone to his place") + (phone() ? "" : `<button data-do="size"><i>🧍</i><span><b>Player size: ${size()[1]}</b><small>Tap to change how big they are</small></span></button>`) + `<button data-do="restopen" aria-pressed="${restOpen()}"><i>😴</i><span><b>Start everyone resting</b><small>When the trainer opens</small></span></button>` + row("names", "🏷", "Names", "Names on the field", 1) + row("magnet", "🧲", "Magnet", "Hold it on the field and they run to it", 1) + row("moreballs", "⚽", esc($("moreballs")?.textContent.replace("⚽", "").trim() || "Balls"), "Tap to change how many") + row("sound", "🔊", "Sound", "Kicks and whistles", 1) + row("zoom", "🔍", "Zoom in", "A closer look at the field", 1) + row("mode", "⭐", "Deluxe Trainer", "Open the other trainer") + (phone() ? "" : `<button data-do="go" data-v="#/library"><i>❔</i><span><b>How training works</b><small>SmallBall’s own page</small></span></button>`); };
@@ -554,23 +626,24 @@ const turn = canTurn() ? b("rot", "🔄", "Rotate") : "", go = r ? b("all", "�
     const t = T(), on = wanted() && isST() && !!t?.club?.men?.length && !!t.field; opening(t, on); R.classList.toggle("sbx-sst", on);
     if (!on) { if (isST() && t?.ground) men(t.ground, 2); IDS.forEach((i) => $(i)?.remove()); R.classList.remove("sst-ph", "sst-full", "sst-head"); open = false; return; }
     if (!$("sst-css")) { const s = document.createElement("style"); s.id = "sst-css"; s.textContent = CSS; document.head.append(s); }
-    const tr = $("training"), c = t.club, ph = phone(), sel = t.ground.selected; session(c); men(t.ground, size()[2]);
+    const tr = $("training"), c = t.club, ph = phone(); let sel = t.ground.selected; session(c); men(t.ground, size()[2]);
     R.classList.toggle("sst-ph", ph); R.classList.toggle("sst-full", full && !ph); R.classList.toggle("sst-head", head);
     if (!ph) { const y = Math.round(tr.getBoundingClientRect().top + (full ? 8 : scrollY)) + "px"; if (R.style.getPropertyValue("--top") !== y) R.style.setProperty("--top", y); }
     if (sel !== lastPick) { if (sel >= 0) tab = "man"; else if (tab === "man") tab = "drill"; lastPick = sel; }
     const dk = (window.__sbxSocDrills?.id || "") + "|" + (window.__sbxSocDrills?.note || ""); if (dk !== lastDrill) { if (lastDrill) { tab = "drill"; if (!ph) open = false; } lastDrill = dk; }
+    if (tab === "drill" && sel >= 0) { t.pick(-1); sel = lastPick = -1; }
     put(box("sst-top", tr), board(c, sel, ph)); put(box("sst-ctl", tr), ctl(c, ph));
     const drop = (...a) => a.forEach((i) => $(i)?.remove());
     if (ph) {
       drop("sst-left");
       const av = c.men.reduce((a, m) => a + m.tp, 0) / c.men.length;
       put(box("sst-bar", tr), `<b>${esc(c.name)}</b><span>${Math.round(av)}% TP</span><span>+${c.men.reduce((a, m, i) => a + gain(m, i), 0).toFixed(1)} skill</span><button data-do="head" aria-expanded="${head}">${head ? "✕ Close" : "☰ Menu"}</button>`);
-      put(box("sst-send", tr), `<p>${sel >= 0 ? `Send <b>${esc(c.men[sel].name)}</b> to` : esc(says()) || "Tap a man, then where to send him"}</p><div>${sendBtns(sel)}</div>`);
+      put(box("sst-send", tr), picking() ? `<p>Tap a station, then tap your men</p><div>${A().slots().map((z) => `<button class="am" data-do="aim" data-v="${z.v}" aria-pressed="${z.v === A().aim}" style="--c:${z.col}"><i>${z.icon} ${left(z)}</i><span>${esc(z.name)}</span></button>`).join("")}</div>` : `<p>${sel >= 0 ? `Send <b>${esc(c.men[sel].name)}</b> to` : esc(says()) || "Tap a man, then where to send him"}</p><div>${sendBtns(sel)}</div>`);
       put(box("sst-men", tr), menRow(c, sel, false));
     } else {
       drop("sst-bar", "sst-send", "sst-men"); head = false;
 const av = c.men.reduce((a, m) => a + m.tp, 0) / c.men.length;
-      put(box("sst-left", tr), `<h4>👕 ${esc(c.name.toUpperCase())}<span>${Math.round(av)}% TP</span></h4>${menRow(c, sel, true)}`);
+      put(box("sst-left", tr), `${picking() && A().picking ? `<h4 class="aim" style="--c:${target().col}">👉 ${esc(target().name)}<span>${left(target())}</span></h4>` : `<h4>👕 ${esc(c.name.toUpperCase())}<span>${Math.round(av)}% TP</span></h4>`}${menRow(c, sel, true)}`);
     }
     const pick = ph && document.querySelector('#sbx-socdr [data-id][aria-pressed="true"]'); if (pick && pick.dataset.id !== chip) { chip = pick.dataset.id; const w = pick.parentElement; w.scrollLeft = pick.offsetLeft - w.offsetLeft - (w.clientWidth - pick.offsetWidth) / 2; }
     if (ph && open) put(box("sst-set", tr), `<h4>⚙️ TRAINER SETTINGS<button data-do="more" aria-label="Close">✕</button></h4><div class="sets">${sets()}</div>`); else drop("sst-set");
@@ -622,7 +695,12 @@ html.sbx-sst .tray{margin-top:8px}html.sbx-sst .tray:has(.trempty){display:none}
 #sst-left{grid-area:l;height:calc(100vh - var(--top,66px) - 10px);min-height:430px;overflow:auto;scrollbar-width:thin;scrollbar-color:#2a3654 transparent}#sst-left h4{font-size:12px}
 html:not(.sst-ph) #training .sst .mc{height:auto;margin-bottom:12px}html:not(.sst-ph) #training .sst .mg{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}.sst .tah{white-space:nowrap;flex-wrap:wrap;gap:6px;letter-spacing:0}.sst .gd h5{margin:2px 0 4px;font-size:19px;color:#fff;letter-spacing:0}.sst .gd p{font-size:14px;line-height:1.4}.sst .gd .say{padding:9px 11px;border-radius:9px;background:#14331f;border:1px solid #22a04a;color:#eafff0}
 .sst .gd h6{margin:12px 0 5px;font:800 12px/1.2 Inter,system-ui,sans-serif;color:#ffe08a;background:none;padding:0;text-transform:none;letter-spacing:.03em}.sst .gd ol{margin:0;padding:0 0 0 22px;list-style:decimal;color:#e6ebf5;font-size:14px;line-height:1.4}.sst .gd li{margin:0 0 5px}
-.sst .pl{display:flex;flex-wrap:wrap;gap:4px 5px;align-items:center;padding:7px 9px;margin-bottom:5px;border-radius:9px;background:#141d31}.sst .pl b{color:#fff;margin-right:4px}.sst .pl em{padding:2px 7px;border-radius:99px;background:#1d3a6b;color:#d6e6ff;font-size:12px}.sst .pl span{flex-basis:100%;color:#9fb0c8;font-size:12px}.sst .pl small{color:#9fb0c8}
+.sst .pl{padding:8px 9px;margin-bottom:6px;border-radius:10px;background:#141d31;border:2px solid #22304d;border-left:6px solid var(--c)}.sst .pl.on{border-color:var(--c);background:#1c2740}
+#training .sst .ph,#training .sst .ph:hover{background:none;color:#fff}#training .sst .ph{display:flex;align-items:center;width:100%;margin-bottom:5px}.sst .ph b{color:#fff;font-size:15px}.sst .ph strong{margin-left:auto;font-size:15px;color:var(--c)}.sst .rp{display:flex;flex-wrap:wrap;gap:4px}.sst .pl em{padding:2px 7px;border-radius:99px;background:#1d3a6b;color:#d6e6ff;font-size:12px}.sst .pl small{color:#9fb0c8}
+.sst .who{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}#training .sst .who button{padding:5px 9px;border-radius:8px;background:color-mix(in srgb,var(--c) 22%,#0b1220);color:#fff;font-weight:700}#training .sst .who button:hover{background:#8a1f1f}
+.sst .qk{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}#training .sst .qk button{padding:8px 12px;border-radius:9px;background:#0f9488;color:#fff;font-weight:800;font-size:13px}#training .sst .qk button:hover{background:#12aa9c}
+#training .sst .aim{margin:-4px -4px 6px;padding:6px 8px;border-radius:8px;background:var(--c);color:#111}#training .sst .aim span{color:#111;font-weight:800}
+#training .sst .rw em{margin-left:auto;padding:1px 6px;border-radius:5px;background:var(--c);color:#111;font-size:11px;font-weight:800;white-space:nowrap}#training .sst .rw em+span{margin-left:0}#training .sst .rw.in{box-shadow:inset 4px 0 0 var(--c)}#training #sst-men .mn:not([aria-pressed="true"]):hover{background:none;color:inherit}#sst-men .in .pie{box-shadow:0 0 0 3px var(--c)}
 #training .sst .to{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;margin-bottom:8px}#training .sst .to button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:4px 8px;border-radius:10px;background:#14331f;border:1px solid #22a04a;color:#fff;font-weight:800;text-align:center}#training .sst .to button:hover{background:#16a34a}
 #training .sst .rw{display:flex;align-items:center;width:100%;height:clamp(23px,calc((100vh - var(--top,66px) - 56px)/15 - 4px),38px);padding:0 9px;margin-bottom:4px;border-radius:6px;background:linear-gradient(#3fbf5a,#3fbf5a) 0 100%/var(--p) 3px no-repeat #1a2337;font-size:13.5px}#training .sst .rw:hover{background-color:#24304c}#training .sst .rw b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff}#training .sst .rw span{margin-left:auto;padding-left:6px;font-weight:800}#training .sst .rw.low{background:linear-gradient(#e04646,#e04646) 0 100%/var(--p) 3px no-repeat #1a2337}#training .sst .rw[aria-pressed="true"]{outline:2px solid #ffd34d}
 #training .sst .lg{margin:0 0 3px}#training .sst .lg em{color:#7dff6a;font-weight:800}
@@ -642,7 +720,7 @@ html.sst-ph #sst-top .tabs button{padding:7px 11px}html.sst-ph #sst-top td{paddi
 html.sst-ph .yardrow{order:3}html.sst-ph .yard.st{border-radius:0!important}html.sst-ph .yard.st #ground{aspect-ratio:680/501!important}html.sst-ph .tray{margin:0;border-radius:0;order:9}
 html.sst-ph #sst-ctl{order:4;gap:6px;padding:6px 8px}html.sst-ph #sst-ctl button{min-height:48px;font-size:11px}html.sst-ph #sst-ctl i{font-size:18px}
 html.sst-ph #sbx-socdr{order:5;padding:2px 0 6px;border-radius:0;gap:0}html.sst-ph #sbx-socdr .w{flex-wrap:nowrap;overflow-x:auto;padding:0 8px;scrollbar-width:none}html.sst-ph #sbx-socdr .l,html.sst-ph #sbx-socdr .r,html.sst-ph #sbx-socdr .n{display:none!important}html.sst-ph #sbx-socdr button{flex:none;height:40px;font-size:13px;white-space:nowrap}
-#sst-send{order:6;padding:4px 8px 6px;border-top:1px solid #1f2a44}#sst-send p{margin:0 0 5px;font-size:12px}#sst-send p b{color:#fff}#sst-send div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}#sst-send button{min-height:46px;border-radius:11px;background:#1a2337;border:1px solid #2a3654;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:800;text-align:center;line-height:1.1}#sst-send button:not([disabled]){border-color:#22a04a;background:#14331f}#sst-send i{font-size:16px;line-height:1}
+#sst-send{order:6;padding:4px 8px 6px;border-top:1px solid #1f2a44}#sst-send p{margin:0 0 5px;font-size:12px}#sst-send p b{color:#fff}#sst-send div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}#sst-send button{min-height:46px;border-radius:11px;background:#1a2337;border:1px solid #2a3654;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:800;text-align:center;line-height:1.1}#sst-send button:not([disabled]){border-color:#22a04a;background:#14331f}#sst-send i{font-size:16px;line-height:1}#sst-send .am i{font-size:14px;white-space:nowrap}#training #sst-send button.am{background:#1a2337;border:1.5px solid #2a3654;border-top:4px solid var(--c)}#training #sst-send button.am[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#111}
 #sst-men{order:7;display:flex;gap:4px;overflow-x:auto;padding:6px 8px 10px;scrollbar-width:none;border-top:1px solid #1f2a44}#sst-men .mn{flex:none;width:62px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:10px;font-size:11px}#sst-men b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sst-men .r{opacity:.6}#sst-men [aria-pressed="true"]{background:#3a3010;outline:2px solid #ffd34d}
 #sst-men .pie{width:36px;height:36px;border-radius:50%;background:conic-gradient(#3fbf5a calc(var(--p)*1%),#2a3654 0);display:grid;place-items:center}#sst-men .low .pie{background:conic-gradient(#e04646 calc(var(--p)*1%),#2a3654 0)}#sst-men .pie i{width:26px;height:26px;border-radius:50%;background:#0b1220;display:grid;place-items:center;font-size:12px;font-weight:800}
 #sst-set{position:fixed;left:0;right:0;bottom:0;z-index:1200;max-height:72vh;overflow:auto;border-radius:16px 16px 0 0!important;padding:14px 12px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px #000c;border-top:2px solid #ffdd75}#sst-set h4 button{margin-left:auto;width:44px;height:36px;display:grid;place-items:center;border-radius:10px;background:#233150}#sst-set .sets{margin:0}#sst-set .sets button{min-height:48px}
@@ -1286,7 +1364,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.464.4";   // filled in by the build
+  const KIT_VERSION = "1.465.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -1470,7 +1548,7 @@ const SBX_TABLET = true;
     ["tabs", "🗂️ Quick tabs: your picked clubs as tabs beside SmallBall's club picker"], ["selector", "🔽 Club picker: easy to read, most recent clubs first"], ["logos", "🖼️ Club logos next to club names"], ["newclub", "🆕 New clubs today: a strip in the Team Explorer listing every club founded today"], ["explook", "🔭 Team Explorer in your SmallBall look: Dark mode carries over, a sticky filter bar, tidier table and the New clubs today strip"], ["team05", "🏠 New page layouts: your team page, Help, Shop and News in the same layout as Home Plate and Leagues, in the 2005 look or Modern. Add or move kit features with 🧩 Build my page"], ["peaks", "🏅 Peak badges on team pages, like 2005: a spinning 9★ or 10★ for a club's best-ever stars and the highest ProLeague it has reached, each with a label"], ["honor", "🎖️ Honor badge on every club's page: SBPR (SmallBall Power Rating, this season) with its 🥇🥈🥉 tier, and Honor (the stars of the clubs it has beaten, whole career), linked to the Honor List"], ["logotrim", "✂️ Trim white boxes off logos: a round patch or badge on a white square gets see-through corners (only the white touching the outside edge)"], ["noflags", "🚩 Hide country flags next to club names (off to start)"], ["nokits", "⚪ Hide the round team-color badges (off to start; a club's logo still shows)"], ["logoshare", "🤝 Shared club logos: share yours, and see the ones other Club Kit users shared"], ["kitlogos", "🖼 Club logos in more places: the Team Explorer (list and club drawer) and the Season page standings show each club's logo in place of its team-color badge"],
     ["dash", "🧢 Club dashboard: a card for each of your clubs at the top of the club page"], ["season", "⏳ Season clock: how long the season has left"], ["tier", "📶 Tier watch: how close each club is to its next star tier"], ["train", "⏰ Train times: when each club can train again"], ["totop", "⬆ Back-to-top button (bottom right) that takes you back up to your club cards"], ["clans", "🛡️ Clans: My Clan in the menus, the owner's clan tag next to the club name on team pages, and a one-time note when one of your clubs carries an old clan's tag"], ["explorer", "🔭 Explorer link in the top menu (the site's Team explorer, normally only in the footer)"], ["scout", "🔎 Scouting report (record, lineup card, hot and cold, pitching) and ⚔️ rivalry on other clubs' pages"], ["alerts", "🔔 Alerts and inbox: charges, the Bell, wagers and tournament matches (top right)"], ["tplan", "🧰 Trainer’s Assistant Kit: the 📋 Trainer’s Assistant ClipBoard (training plans, roles, presets, weekly schedule) on your club page and both trainers, its guide on the Standard Trainer, and a live board under the trainer"], ["hotcold", "🔥🧊 Hot and cold tags in the squad (last 10 games vs the 15 before)"],
     ["alert", "🔖 Ready to train: the browser tab's title tells you when a club can train"], ["parks", "🏟️ Stadium records on the club page"], ["hillcard", "⛰️ Hold the Hill card (bottom right): your ladder spot, who you can charge, your Club Bucks"], ["hillmini", "🃏 Mini Hill & Farm cards: one line and one button each, ▸ Full for the whole card"], ["hillpage", "⛰️ Hold the Hill full page: the whole Hill inside SmallBall (your spot and who you can charge, the ladder, results, Club Bucks, the book). Opens from the Hill cards' 📊 links and the Hill menu link"], ["tourpage", "🏆 Tournaments full page: live brackets inside SmallBall (your matches with ▶ Start, who's in, the whole bracket, scramble scorecards). Opens from the tournament cards' 🗂️ links, the 🏆 chip and the Tournaments menu link"], ["achtidy", "🎖 Tidy the Achievements section: medals on your stadium cards, Country tour shows where you've played, Earned badges first"], ["games", "📅 Season games views on the club page"],
-    ["opps", "🆚 Most played opponents"], ["squadtp", "🔋 TP column in the squad"], ["squadview", "🔀 Squad: Skills / Stats views"], ["mood", "🙂 Mood faces in the squad"], ["pitching", "🥎 Pitching stats in the squad"], ["compare", "🗓️ Compare two date ranges"], ["recap", "📊 Training Effectiveness for your clubs"], ["notes", "📝 Team notes"], ["teamtabs", "🗂️ Team page tabs on computers: 🧢 Squad & Lineup (the Lineup Builder right under the squad), 📈 Games & Trends, 🏟 Stadiums, 🎒 Inventory & Tickets, 🏅 Achievements, 🔋 Passive and ☰ All (off = the whole page in one scroll; phones and iPads always have tabs)"], ["livebar", "🚥 Live games bar: stack, row or hide"], ["grades", "🌈 Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
+    ["opps", "🆚 Most played opponents"], ["squadtp", "🔋 TP column in the squad"], ["lnf", "🧬 Learn and forget rates: how fast each of your own men learns and forgets each skill. In the Training log, the player window and the Rookie ticket box, and when you hover a skill in the squad list and the trainers"], ["squadview", "🔀 Squad: Skills / Stats views"], ["mood", "🙂 Mood faces in the squad"], ["pitching", "🥎 Pitching stats in the squad"], ["compare", "🗓️ Compare two date ranges"], ["recap", "📊 Training Effectiveness for your clubs"], ["notes", "📝 Team notes"], ["teamtabs", "🗂️ Team page tabs on computers: 🧢 Squad & Lineup (the Lineup Builder right under the squad), 📈 Games & Trends, 🏟 Stadiums, 🎒 Inventory & Tickets, 🏅 Achievements, 🔋 Passive and ☰ All (off = the whole page in one scroll; phones and iPads always have tabs)"], ["livebar", "🚥 Live games bar: stack, row or hide"], ["grades", "🌈 Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
     ["cd", "⏲️ Game countdown: when each club can play again"], ["cdding", "🛎️ Chime when a club can play again (off to start)"], ["cdhide", "🙈 Hide scores of games still on the air behind their countdown (click to reveal)"],
     ["freeze", "🧊 Freeze records and stats until a game's report airs (off to start)"], ["skinbtn", "🏟 Stadium skins: your own picture for each park (in the 🧰 Club Kit menu)"], ["radio", "📻 SmallBall Radio (Mack and Dewey on the air all over SmallBall: games, training, scores and league news)"], ["optimizer", "🧪 PlayerOptimizer III by Jon2s (AUTO-OPTIMIZE next to Save)"], ["rotate", "🔁 Rotate Bench for Passive Training (next to Save)"], ["builder", "🧩 Lineup Builder: drag-and-drop lineup, your own preset, and 📌 Use this for all my teams (above the lineup editor)"],
     ["box", "📰 Box scores after each game, with an alert when one's ready"], ["boxpop", "📰 Box score ready pop-up in the corner when one of your games has aired (😤 Grumpy Mode and its 🔕 link turn it off too; the Box score buttons stay)"], ["gtidy", "🧹 Tidy game lists: click a score for its box score, click a game (or ⋯) for its game card (watch, box score, SmallBall's report, game ID); 📺 Watch and 📰 Box shrink to icons"], ["mcast", "📡 Phones: mini SmallCast above the game (score, at bat, last play) in place of the live ticker, and the game and community chat below the game"], ["cast", "📡 SmallCast under the game player: line score, at bat, play by play, batters (no spoilers)"], ["daynite", "🌓 Day / night button in SmallBall's header while the 2005 look is on (it flips SmallBall's own Auto / Light / Dark switch, which the 2005 look follows)"], ["vinwings", "🕰️ SmallCast wings in the 2005 look while 🕰️ 2005 Classic or 🌙 2005 Night is on (off = today's dark wings)"], ["castwings", "🌐 Around the league with the game: final scores, standings, the Hill ladder, your clubs and SBTC spots, beside the player when there's room or in a strip under it"], ["gstars", "★ Star rows: SmallBall's long ★★★★ rows (Games lists, Pro League and star lists, club pages, match-ups) shrink to one star badge in your ⭐ Star style"], ["ptags", "🥎 Pitcher chips on your men: the club page, the Lineup Builder, the trainer and the Trainer’s Assistant"], ["tboard", "🧰 Trainer Board: the Trainer’s Assistant as one band across the top of the trainer (lineup, the man you picked, a field to send him to, Finish training)"], ["trails", "🛤️ Trainer side rails: your lineup on the left black bar, send-to spots on the right"], ["tnames", "🏷️ Name tags in the trainer: every man's name stays over his head (gold on the man you picked)"], ["stpp", "🎯 ST++ on the computer: the Standard Trainer's buttons fold into ⋯ More, one row of big icons right under the field (👟 Cleats · 📯 Horn · ⏩ speed · 😴 Rest all / 🏃 Send all to field · ↔ Full width · ✅ Finish), ⛔ Not training as chips, chalk lines for hits, and resting men spread out in the rest area"], ["stchalk", "🖍 Chalk lines for hits in the Standard Trainer (ST++): each hit leaves a chalk line and its distance on the grass for a minute or so. Off = no chalk lines, the rest of ST++ stays"], ["coach", "🧢 Coach in the trainers: an SBSN character beside the field who cheers your men on, with a ready-made pack of lines and any you feed in (⚙️ in the trainer → 🧢 Coach)"], ["trnlook", "🎨 Trainer and game pages in your SmallBall look: Dark mode carries over and the header stays tidy; on computers and iPad, Radio · Skins · Settings also sit in the trainer's toolbar"], ["nofs", "🖥️ Stay out of full screen: SmallBall's Deluxe Trainer won't throw your window into full screen when it opens or when you tap the field (its own ⛶ Full screen button still works when you press it)"], ["fitscreen", "⤢ Fit to my screen button on the trainer and the game page (computer and iPad): shows when the field or game is taller than your window; one click fits it, one more goes back to full size"], ["nochase", "🚫 Don't Chase Balls button in the trainer (beside A-Bat and Field Balls): when you turn it on, nobody runs after a batted ball and it goes straight back to the pitcher"], ["bumprest", "🪑 Replaced Man Rests button in the trainer: when you turn it on, the man you replace goes to the rest area instead of running to the spot your man left"], ["keeprest", "😴 Keep tired men resting: when SmallBall ends its OUT OF TP rest, men still under 5 TP stay in the rest area (📌 pinned men always stay)"], ["pinall", "📌 Pin everyone to start: when a club's trainer opens, every man starts pinned (a magnet won't move him, resting men stay resting); unpin anyone with 📌 (off to start)"], ["fun", "🎮 Fun mode button in the trainer (Batting Cage): when you turn it on, batting practice swings score points per 10 swings, with rings on the field, high scores for every man and a brag card for Discord. It only watches"], ["dkslim", "🧹 Phones: SmallBall's panel under the Deluxe Trainer (club banner, Team TP, AutoTrain, Positions, Rest All, ClipBoard, Lineup, Sound, Names, Close) folds into one slim row of small buttons (slide it sideways if it does not all fit)"], ["awake", "☀️ Phones and iPads: keep the screen on while a trainer is open (a phone that goes to sleep stops training)"], ["phdt", "📱 Phones: the Deluxe Trainer phone layout: a top board (Skill board, Gains, Losses, Man card, each sortable), tap a station to zoom in and swipe between zones, one toolbar with a big ✅ Finish training. Off = the older phone layout"], ["phst", "📱 Phones: the Standard Trainer phone layout (ST++): a top board (Skill board until you pick a man), one row of big buttons under the field (👟 Cleats · 📯 Horn · ⏩ speed · ✅ Finish), 😴 Rest all / 🏃 Send all to field + ⋯ More at the bottom, tap the grass to zoom, chalk lines for hits, resting men spread out. Off = SmallBall\u2019s own layout"], ["trnzoom", "🔍 Trainer size on phones: a 🔍 Size button in the trainer's toolbar shrinks or grows the whole trainer to fit your screen (a slider, Fit and 100%), remembered on the phone. Computers and iPads use ⤢ Fit instead"], ["batstats", "🏏 Batting stats in the trainer: each man's live average (fair balls per swing), hard hits, home runs and how far he hits (average, longest, last) this practice, on his card and in a 🏏 Batting list, plus a quick distance flash after each hit"], ["keepp", "⚾ Keep Player at Pitcher button in the trainer: when you turn it on, whoever is on the mound stays there throwing, even with no TP, when the team goes to rest"], ["speed", "🎛️ Trainer Speed button: Rational · Silent film comedy · Businessman · Star Trek · Insane; faster only uses your TP sooner, held under SmallBall's training limit (shared by all your trainer tabs)"], ["onetab", "⏸ One trainer per club: if the same club's trainer is open in two tabs, only one trains (the newer tab pauses, with a Train here instead button)"], ["tpalert", "🔔 TP alerts in the trainer: a heads-up when a man drops to 25% TP, 10% and empty, and when the whole club is out (levels, chime, buzz and pop-ups in ⚙ → 🔔 TP alerts) (off to start)"], ["bgtrain", "⏱️ Train in Background button in the trainer: when you turn it on, your drill keeps going while the tab is hidden or the window is minimized, until TP runs out. On a phone or iPad the time you were away is played back when you come back"], ["ptrack", "🎯 Pitch tracker: a Pitches tab in Game Center, beside This game. Every pitch on the strike zone from behind the plate, each pitcher's whole game, the calls too close to call, and an umpire who calls every one"], ["pitchln", "⚾ Pitch line: what kind of pitch it was and where it crossed the plate, beside SmallBall's MPH in the box score above the park, plus each pitcher's pitches, top speed and strikes-in-the-zone in Game Center"], ["flight", "📏 Ball flight: how far, how hard and how high each ball in play goes (homers say where they would have landed), in a pop-up over the game player, in Game Center (with the longest homer) and in the Community Channel's big-play lines"], ["hrboard", "🏆 Longest homers board: send each homer you watch (game, batter, distance; nothing about you) to the all-time board on the Community Channel, checked against SmallBall's box score"], ["kcards", "🅺 K Korner: hang a K on the stadium for every home strikeout (backwards K for called third strikes)"], ["kboth", "🅺 K Korner for both teams: the visiting club gets its own row (navy cards, gold K) (off to start)"], ["bobble", "🎈 Bobble heads: a 🎈 button beside S · M · L in the game player and the trainer gives every man a small body and a big head, only on your screen (computer only) (off to start)"], ["charge", "🥊 Challenge links: shows which club you're playing as, with a one-click switch"], ["live", "🏆 Tournaments button, with a card for each tournament you're in (your match, deadline, Start button)"], ["cchat", "💬 Community chat on every page: a 💬 Chat chip beside Hill · Farm · Tournaments opens SmallBall's chat roll, with an unread count"], ["boxding", "🎵 Chime when a box score is ready (off to start)"], ["boxnote", "💻 Desktop notification when a box score is ready (off to start)"]
@@ -1479,7 +1557,7 @@ const SBX_TABLET = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["sport", "games05", "team05", "hmpage", "wwagon", "coach", "cardmsg", "supsug", "sbsnask", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ballcam", "vdance", "hrfw", "btrail", "livepark", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "sbmlb", "scl", "sclpark", "school", "nofs", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "qdraw", "tcodes", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "chal", "gamestabs", "cstory", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["sport", "lnf", "games05", "team05", "hmpage", "wwagon", "coach", "cardmsg", "supsug", "sbsnask", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ballcam", "vdance", "hrfw", "btrail", "livepark", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "sbmlb", "scl", "sclpark", "school", "nofs", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "qdraw", "tcodes", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "chal", "gamestabs", "cstory", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["mystart", "newgm", "fanmode", "sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble", "tpalert", "grumpy", "supsug", "mview"];   // the few features that start off
   // ⚾ Everyone lands on Home Plate (Benton, Dec 27 2026: "This is the home page everyone should land on"). My SmallBall was the start page until
   // then, so a saved "on" is cleared once; whoever turns it back on after that keeps it.
@@ -5297,7 +5375,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   const SET_GROUPS = [
     ["every", "🌐 Every page", "The top menu, the club bar, the bottom-left 🧰 Club Kit button and the bottom-right chips.", ["hmpage", "team05", "wwagon", "mysb", "mystart", "tabs", "selector", "allclubs", "tixinv", "qdraw", "alert", "totop", "explorer", "clans", "mdock", "cchat", "alerts", "radio", "skinbtn", "sbsn", "sbsnch", "sbsnask"]],
     ["clubpage", "🏠 Club page", "What shows on your own club's page and other clubs' pages.", ["dash", "season", "tier", "train", "notes", "teamtabs", "games", "stattrends", "sbsnvids", "sbsnout", "pog", "nohit", "daylead", "achtidy", "parks", "opps", "compare", "recap", "plmove", "cstory", "challas", "scout"]],
-    ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["sqcards", "squadtp", "squadview", "mood", "grades", "hotcold", "pitching", "ptags", "builder", "optimizer", "rotate"]],
+    ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["sqcards", "squadtp", "lnf", "squadview", "mood", "grades", "hotcold", "pitching", "ptags", "builder", "optimizer", "rotate"]],
     ["lists", "📋 Games, Leagues & Explorer", "SmallBall's Games page, the Leagues page and Team Explorer.", ["sport", "games05", "newgm", "gamedue", "sbmlb", "scl", "gamestabs", "gmsel", "dlgclub", "plscout", "plhq", "chal", "gstars", "livebar", "newclub", "explook"]],
     ["games", "📰 Box scores & spoilers", "Box scores, countdowns and spoiler control.", ["box", "boxpop", "gtidy", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze"]],
     ["trainer", "🏋️ Trainer", "The trainer page and the Trainer’s Assistant Kit.", ["tplan", "tboard", "trails", "tnames", "tcodes", "sky", "nochase", "bumprest", "keeprest", "bgtrain", "tpalert", "phdt", "phst", "awake", "dkslim", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "stpp", "stchalk", "coach", "trnlook", "trnzoom", "fitscreen", "nofs"]],
@@ -5560,6 +5638,8 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.465.1", d: "Jan 1", k: "fix", items: ["🧪 Phone and iPad Lab: you pick who goes to each soccer drill. Pick a station, then tap your men. Each station has a limit (3 shooters, 5 in a passing ring). Nothing changes unless you turned the Lab on."] },
+    { v: "1.465.0", d: "Jan 1", k: "big", t: "🧬 LEARN AND FORGET RATES", sw: ["lnf"], mob: ["🧬 <b>See how fast each of your men learns and forgets.</b> Every man has his own learn rate and forget rate for each skill, 20 to 79, and they stay with him. In the 📜 Training log, the Skill board now has Skills, Learn and Forget buttons, and a tap on a heading sorts. Tap any skill there or on the trainers' boards to see both rates, and where that skill ends up if you leave it alone for a week.", "🧬 <b>The same numbers in three more places:</b> Learn and Forget columns in the player window, his forget rate under what he lost in the Gains & Loss Factory, and both rates in the Rookie ticket box before you replace a man. Your own clubs only. A forget rate shows once a man has played a game. Turn it off in ⚙️ All settings → Squad & lineup."], items: ["🧬 <b>See how fast each of your men learns and forgets.</b> Every man has his own learn rate and forget rate for each skill, 20 to 79, and they stay with him. In the 📜 Training log, the Skill board now has Skills, Learn and Forget buttons, and a click on a heading sorts. Hover any skill there, in your squad list or on the trainers' boards to see both rates, and where that skill ends up if you leave it alone for a week.", "🧬 <b>The same numbers in three more places:</b> Learn and Forget columns in the player window, his forget rate under what he lost in the Gains & Loss Factory, and both rates in the Rookie ticket box before you replace a man. Your own clubs only. A forget rate shows once a man has played a game. Turn it off in ⚙️ All settings → Squad & lineup."] },
     { v: "1.464.4", d: "Jan 1", k: "fix", items: ["🧪 Phone and iPad Lab: the soccer trainer no longer rotates men by itself. The Rotate button stays. Nothing changes unless you turned the Lab on."] },
     { v: "1.464.3", d: "Jan 1", k: "fix", items: ["🧪 Phone and iPad Lab: the soccer drill buttons work when everyone is resting, each drill is explained, and everyone starts out resting. Nothing changes unless you turned the Lab on."] },
     { v: "1.464.2", d: "Jan 1", k: "fix", items: ["🧪 Phone and iPad Lab: a player size button in the soccer trainer: small, medium or large. Nothing changes unless you turned the Lab on."] },
@@ -6718,7 +6798,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // Every kit pop-up also carries a small 🔕 "Don't show me this one again" link (popDeco), and ⚙ → 📣 Pop-ups → Pick which
   // lists every kind with a tick. All in localStorage sbx-pops {mode, mute[], seen{kind: when}}. Things a player asked for
   // (TP alerts, box score chimes, the LIVE chip, anything opened from ⚙) are never touched.
-  const POP_KINDS = [["bcam", "🎥 Follow the ball is new, and where its button is (once, on a game page)"], ["vdance", "🕺 Victory dance after a game you watch"], ["hrfw", "🎆 Home run fireworks in a game you watch"], ["parks", "🏟 Living parks: the tour (once), and a card you earned at one"], ["btrail", "☄️ The ball trail is new, with a button to turn it off (once, on a game page)"], ["film", "🎬 A new Long Story Small film (once per film, even in Grumpy Mode)"], ["simcup", "🏆 The Weekend Sim Cup is here (once, until sign-ups close January 1)"], ["bonly", "⚾ Baseball only is on (once, on a game page)"], ["ezask", "🏷️ Like the play chips? (once, under the field after an 😌 Easy game)"], ["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight reminders (the video once, then a small line)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["want", "📣 Would you watch this on Twitch? (when a ProLeague or Hill game starts)"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["dtskin", "🎨 The Deluxe Trainer has a new field (once)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["cardfree", "🎁 A free card is ready, or you have packs left to rip"], ["cardask", "🙋 Another owner pulled your player's card"], ["dtsale", "🎄 Season of Giving and the $10 Deluxe Trainer sale (once, ends Dec 24)"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"], ["ssq", "🦸 Super Suggester questions (only if you turned it on)"], ["mykit", "🧰 My Club Kit invite (once)"], ["lucard", "🧢 Men moved out of your lineups (once a day at most)"], ["room", "💾 This browser is out of room for the kit (once every two weeks at most)"]];
+  const POP_KINDS = [["bcam", "🎥 Follow the ball is new, and where its button is (once, on a game page)"], ["vdance", "🕺 Victory dance after a game you watch"], ["hrfw", "🎆 Home run fireworks in a game you watch"], ["parks", "🏟 Living parks: the tour (once), and a card you earned at one"], ["btrail", "☄️ The ball trail is new, with a button to turn it off (once, on a game page)"], ["film", "🎬 A new Long Story Small film (once per film, even in Grumpy Mode)"], ["simcup", "🏆 The Weekend Sim Cup is here (once, until sign-ups close January 1)"], ["bonly", "⚾ Baseball only is on (once, on a game page)"], ["ezask", "🏷️ Like the play chips? (once, under the field after an 😌 Easy game)"], ["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight reminders (the video once, then a small line)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["want", "📣 Would you watch this on Twitch? (when a ProLeague or Hill game starts)"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["dtskin", "🎨 The Deluxe Trainer has a new field (once)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["cardfree", "🎁 A free card is ready, or you have packs left to rip"], ["cardask", "🙋 Another owner pulled your player's card"], ["dtsale", "🎄 Season of Giving and the $10 Deluxe Trainer sale (once, ends Dec 24)"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"], ["lnfnew", "🧬 Your new man's learn rates, after a Rookie ticket"], ["ssq", "🦸 Super Suggester questions (only if you turned it on)"], ["mykit", "🧰 My Club Kit invite (once)"], ["lucard", "🧢 Men moved out of your lineups (once a day at most)"], ["room", "💾 This browser is out of room for the kit (once every two weeks at most)"]];
   const POP_EL = [["sbx-vdance", "vdance"], ["sbx-tnpromo", "tnp"], ["sbx-chnudge", "chn"], ["sbx-wantpop", "want"], ["sbx-sbsn-pop", "sbsn"], ["sbx-cfb-pop", "cfb"], ["sbx-clancard", "clan"], ["sbx-lnudge", "logo"], ["sbx-clip-nudge", "clip"], ["sbx-chban", "chban"], ["sbx-dtwalk", "dtwalk"], ["sbx-boxtoast", "boxpop"]];
   const POPS_KEY = "sbx-pops", PAGE_T0 = Date.now();
   function popsGet() { let o = {}; try { o = JSON.parse(localStorage.getItem(POPS_KEY) || "{}") || {}; } catch (_) {} if (!Array.isArray(o.mute)) o.mute = []; if (!o.seen || typeof o.seen !== "object") o.seen = {}; return o; }
@@ -6729,7 +6809,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // week or more away: one nudge a day for two days. localStorage sbx-ease {from: "new" | "back" | "", n: days opened, day,
   // k: the nudge that had today's turn, last}. New nudges follow it by themselves through popOk / popMark. EASE_FREE = kinds
   // about something the player just opened or finished; they are never held.
-  const EASE_KEY = "sbx-ease", EASE_WEEK = 7, EASE_DAY = { mykit: 2, new: 2, bonly: 2, bcam: 2, btrail: 2, logo: 3 }, EASE_REST = 4, EASE_FREE = ["vdance", "hrfw", "boxpop", "dtwalk", "ssq"];
+  const EASE_KEY = "sbx-ease", EASE_WEEK = 7, EASE_DAY = { mykit: 2, new: 2, bonly: 2, bcam: 2, btrail: 2, logo: 3 }, EASE_REST = 4, EASE_FREE = ["lnfnew", "vdance", "hrfw", "boxpop", "dtwalk", "ssq"];
   const easeGet = () => { try { const o = JSON.parse(localStorage.getItem(EASE_KEY) || "null"); return o && typeof o === "object" ? o : null; } catch (_) { return null; } };
   const easePut = (o) => { try { localStorage.setItem(EASE_KEY, JSON.stringify(o)); } catch (_) {} };
   function easeDay() {   // today's record; the first call of a new day counts it
@@ -8954,7 +9034,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
         (slim ? b(n >= 10 ? "clr" : "all", "⚾" + n, n >= 10 ? "Clear " + nm : "All 10 balls on " + nm, false, "sbx-kall" + (n >= 10 ? " sbx-on" : "")) : '<b class="' + (n ? "" : "z") + '">' + n + "</b>") + b(1, "+", "One ball more", n >= 10) +
         (slim ? "" : b("all", "ALL", "All 10 balls on " + nm, false, "sbx-kall" + (n >= 10 ? " sbx-on" : "")) + b("clr", "✕", "Clear: take all his balls off " + nm, !n, "sbx-kclr")) + "</span>"; };
     const body = '<div class="kr kr2' + (w < 260 ? " sbx-krn" : "") + '">' + DT_BPS.map(([id, si, nm]) => { const v = dtSv(act.e && dtDecOn() ? act.e[si] : act.s[si]), g = act.g && act.g[si], c = dtKcol(v);
-      return '<button type="button" class="kq2' + (si === onSi ? " on" : "") + '" data-dtsend="' + id + '" title="' + esc(SKL[si][2]) + ': send him to train it" style="background:linear-gradient(90deg,' + c + "40 " + Math.max(3, Math.min(100, v)) + "%,#ffffff0a " + Math.max(3, Math.min(100, v)) + '%)!important"><span>' + nm.replace("Bat ", "") + (g ? '<i class="up">+' + g + "</i>" : "") + '</span><b style="color:' + c + '">' + v + "</b></button>" + step(id, +S[id] || 0, esc(SKL[si][2])) + sklkBtn(act, id, si, esc(SKL[si][2])); }).join("") + "</div>";
+      return '<button type="button" class="kq2' + (si === onSi ? " on" : "") + '" data-dtsend="' + id + '"' + lnfA(act.pid, si, v, SKL[si][2] + ": send him to train it", "Click to send him to train it") + ' style="background:linear-gradient(90deg,' + c + "40 " + Math.max(3, Math.min(100, v)) + "%,#ffffff0a " + Math.max(3, Math.min(100, v)) + '%)!important"><span>' + nm.replace("Bat ", "") + (g ? '<i class="up">+' + g + "</i>" : "") + '</span><b style="color:' + c + '">' + v + "</b></button>" + step(id, +S[id] || 0, esc(SKL[si][2])) + sklkBtn(act, id, si, esc(SKL[si][2])); }).join("") + "</div>";
     return head + tpKeepPad(act, fm) + body + sklkPad(act) +
       '<div class="kf' + (w < 300 ? " sbx-kfn" : "") + '"><button type="button" data-dtx="beven" title="2 on each bat skill, 1 on the rest">⚖️' + (w < 300 ? "" : " Even") + '</button><button type="button" data-dtx="bclr" title="Clear his baseballs">↺' + (w < 300 ? "" : " Clear") + '</button>' +
       '<button type="button" data-dtx="auto1" class="' + (act.au ? "on" : "") + '" title="AutoTrain just him while you set up the others">' + (act.au ? "🤖 Stop him" : "🤖 Auto him") + '</button><button type="button" data-dtx="auto" class="' + (D.auto ? "on" : "") + '" title="DT\'s own AutoTrain for everyone with baseballs">' + (D.auto ? "⏹ All" : "▶ All") + "</button></div>";
@@ -9363,7 +9443,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     if (p === "board") {
       const avg = LABH_SK.map((_, j) => men.reduce((a, m) => a + (+m.s[j] || 0), 0) / Math.max(1, men.length)), best = LABH_SK.map((_, j) => Math.max(...men.map((m) => +m.s[j] || 0)));
       return '<div class="sbx-lh-tb">' + head() + '<div class="sbx-lh-r sbx-lh-avg"><b>📊 Team</b>' + avg.map((x) => "<span>" + labF(x) + "</span>").join("") + "</div>" +
-        bySk(men, (m) => m.s).map((m) => pickRow(m, m.s.map((x, j) => { const below = (+x || 0) < avg[j] - 5; return '<span style="color:' + dtKcol(+x || 0) + '" class="' + ((+x || 0) >= best[j] - 1e-6 ? "sbx-lh-best" : "") + (below ? " sbx-lh-low" : "") + '">' + labF(x) + "</span>"; }).join(""))).join("") +
+        bySk(men, (m) => m.s).map((m) => pickRow(m, m.s.map((x, j) => { const below = (+x || 0) < avg[j] - 5; return "<span" + lnfA(m.pid, j, x) + ' style="color:' + dtKcol(+x || 0) + '" class="' + ((+x || 0) >= best[j] - 1e-6 ? "sbx-lh-best" : "") + (below ? " sbx-lh-low" : "") + '">' + labF(x) + "</span>"; }).join(""))).join("") +
         '<div class="sbx-lh-mu">Underlined = club best. Dim = 5+ under the team average.</div></div>';
     }
     if (p === "gain" || p === "loss") {
@@ -10734,7 +10814,7 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
         K.querySelector(".body").innerHTML = dtFd ? ((act || lastM ? (act ? dtCardDock(act, D, fm, vbar ? fresh : "", w) : '<div data-dtlast="' + esc(String(lastM.pid)) + '" style="opacity:.82;display:flex;flex-direction:column;gap:5px;flex:none">' + dtCardDock(lastM, D, fm, "", w) + "</div>") + (act ? '' : '<button type="button" data-dtpick="' + esc(String(lastM.pid)) + '" style="display:block;width:100%;min-height:0!important;height:auto!important;line-height:16px!important;margin:0 0 2px;padding:1px 6px!important;border:0;border-radius:6px;background:#ffffff12;color:#cfd8c8;font:600 11px Inter,system-ui,sans-serif;cursor:pointer;text-align:left">' + (DTU.lastPid ? '🕘 Last picked · click to pick him again' : '👆 Click to pick him') + '</button>') : "")) : dock && act ? dtCardDock(act, D, fm, vbar ? fresh : "", w) : !act ? '<div class="hint" style="margin:auto;font-size:13px">👇 Tap a man to see his skills</div>' :
           '<div class="kh"><canvas class="kspr" width="84" height="84" data-pid="' + esc(String(act.pid)) + '" aria-hidden="true"></canvas><b>' + esc(act.name) + '</b><span class="wl">' + (DT_ICON[act.w] || "") + " " + esc(act.wl) + '</span><q><i style="width:' + Math.max(0, Math.min(100, Math.round(act.tp / fm * 100))) + '%"></i></q><span>' + act.tp + " TP</span><span class=\"bt\">" + ((labX.head && labX.head(act)) || "⚾" + dtBalls(act.sched) + "/10") + "</span><button type=\"button\" data-dtx=\"bclr\" title=\"Clear his baseballs\">↺</button><button type=\"button\" data-dtx=\"auto1\" class=\"" + (act.au ? "on" : "") + "\" title=\"AutoTrain just him (DT's AutoTrain, one man)\">" + (act.au ? "🤖 On" : "🤖 Auto") + "</button></div>" +
           '<div class="kg">' + SKL.map((x, i) => { const v = dtSv(act.e && dtDecOn() ? act.e[i] : act.s[i]), stn = DT_STN.find((y) => y[3] === i), g = act.g && act.g[i];
-            return '<button type="button" class="kt' + (i === onSi ? " on" : "") + '" data-dtsend="' + stn[0] + '" title="' + esc(x[2] + ": tap to send him to the " + stn[2]) + '"><i class="gb" style="height:' + Math.max(4, Math.min(100, v)) + '%;background:' + kcol(v) + '38;border-color:' + kcol(v) + '"></i><small>' + KN[i] + '</small><b style="color:' + kcol(v) + '">' + v + "</b>" + (g ? '<span class="up">+' + g + "</span>" : "") + "</button>"; }).join("") + "</div>" +
+            return '<button type="button" class="kt' + (i === onSi ? " on" : "") + '" data-dtsend="' + stn[0] + '"' + lnfA(act.pid, i, v, x[2] + ": tap to send him to the " + stn[2], "Click to send him to the " + stn[2]) + '><i class="gb" style="height:' + Math.max(4, Math.min(100, v)) + '%;background:' + kcol(v) + '38;border-color:' + kcol(v) + '"></i><small>' + KN[i] + '</small><b style="color:' + kcol(v) + '">' + v + "</b>" + (g ? '<span class="up">+' + g + "</span>" : "") + "</button>"; }).join("") + "</div>" +
           ((labX.row && labX.row(act)) || '<div class="kb">' + SKL.map((x, i) => { const id = DT_STN.find((y) => y[3] === i)[0], n = +((act.sched || {})[id]) || 0; return '<button type="button" class="' + (n ? "" : "z") + '" data-dtball="' + id + '" title="Add a baseball: AutoTrain spends more of his TP on ' + esc(x[2]) + '">⚾' + n + "</button>"; }).join("") + "</div>") + (dock && vbar && fresh ? '<div class="hint" style="color:#ffd23a;opacity:1">' + esc(fresh) + "</div>" : ""); dtLeakLine(K, act); 
         if (dock && !MOBILE) { const h0 = K.style.height; K.style.height = "auto"; const h = Math.ceil(K.getBoundingClientRect().height); K.style.height = h0; if (h > 100 && Math.abs(h - (DTU.cardH || 0)) > 2) { DTU.cardH = h; if (!kitPressed()) setTimeout(dtRails, 0); } } } }
     if (!dtSprOn && document.querySelector("#sbx-dtk canvas.kspr")) { dtSprOn = true; requestAnimationFrame(dtSprLoop); }
@@ -10961,10 +11041,10 @@ html.sbx-ltb #sbx-dtl .body > button.mrow[data-dtx]{display:none!important}#sbx-
       const men = D.men.slice(); if (DTU.bs) men.sort((a, b) => { const x = val(a, DTU.bs), y = val(b, DTU.bs); return (x > y ? 1 : x < y ? -1 : 0) * DTU.bd; });
       const th = (k, l, ttl) => '<th data-dtbs="' + k + '"' + (DTU.bs === k ? ' class="on"' : "") + (ttl ? ' title="' + esc(ttl) + '"' : "") + ">" + l + (DTU.bs === k ? (DTU.bd > 0 ? " ▲" : " ▼") : "") + "</th>";
       // 🧝 DarkElf Mode (Dec 19, DarkElf: "skills are fractional now… the fractional gains cannot be measured"): one decimal
-      const dec = dtDecOn(), cell = (v, g) => { const a = 0.08 + 0.82 * Math.max(0, Math.min(top, v)) / top; return '<td style="background:rgba(37,99,235,' + a.toFixed(2) + ')">' + (dec ? kitD1(v) : Math.round(v)) + (g ? "<sup>+" + g + "</sup>" : "") + "</td>"; };
+      const dec = dtDecOn(), cell = (v, g, m, i) => { const a = 0.08 + 0.82 * Math.max(0, Math.min(top, v)) / top; return "<td" + lnfA(m.pid, i, v) + ' style="background:rgba(37,99,235,' + a.toFixed(2) + ')">' + (dec ? kitD1(v) : Math.round(v)) + (g ? "<sup>+" + g + "</sup>" : "") + "</td>"; };
       body = '<table class="dtsb"><thead><tr>' + th("name", "Man") + th("where", "Where") + SKL.map(([k, , nm], i) => th(String(i), k, nm)).join("") + th("tp", "TP") + th("gain", "Gained", "Skill gained since DT opened") + "</tr></thead><tbody>" +
         (function () { const A = kitTeamAvg(D.men.map((m) => m.s)); if (!A) return ""; return '<tr class="sbx-avg" title="' + KIT_AVG_TIP + '"><th>📊 Team avg</th><td class="wh">' + D.men.length + " men</td>" + A.a.map((v, i) => '<td' + (i === A.w ? ' class="sbx-weak"' : "") + ">" + (i === A.w ? "⚠ " : "") + v.toFixed(1) + "</td>").join("") + "<td>" + Math.round(D.men.reduce((s, m) => s + m.tp, 0) / D.men.length) + "</td><td></td></tr>"; })() +
-        men.map((m) => '<tr class="' + (m.act ? "act" : "") + '"><th data-dtpick="' + esc(String(m.pid)) + '" style="cursor:pointer">' + esc(m.name) + "</th><td class=\"wh\">" + (DT_ICON[m.w] || "") + " " + esc(m.wl) + "</td>" + SKL.map((_, i) => cell(dec && m.e ? m.e[i] : m.s[i], m.g && m.g[i])).join("") + "<td>" + m.tp + "</td><td>" + (sum(m.g) ? '<b style="color:#5dff5d">+' + sum(m.g) + "</b>" : "") + "</td></tr>").join("") +
+        men.map((m) => '<tr class="' + (m.act ? "act" : "") + '"><th data-dtpick="' + esc(String(m.pid)) + '" style="cursor:pointer">' + esc(m.name) + "</th><td class=\"wh\">" + (DT_ICON[m.w] || "") + " " + esc(m.wl) + "</td>" + SKL.map((_, i) => cell(dec && m.e ? m.e[i] : m.s[i], m.g && m.g[i], m, i)).join("") + "<td>" + m.tp + "</td><td>" + (sum(m.g) ? '<b style="color:#5dff5d">+' + sum(m.g) + "</b>" : "") + "</td></tr>").join("") +
         '</tbody></table><div class="note">Live from the Deluxe Trainer · click a column to sort · click a name to pick him · <b style="color:#5dff5d">+</b> = gained since DT opened' + (dec && KIT_EST_ON ? ' · <span title="' + KIT_EST_NOTE + '" style="cursor:help;text-decoration:underline dotted">🔢 decimals are the kit\'s best estimate between whole points (not exact)</span>' : "") + "</div>";
     } else body = fxHtml(D, DTU.tab === "gain" ? "gain" : "loss");
     if (!document.getElementById("sbx-fx-css")) { const st = document.createElement("style"); st.id = "sbx-fx-css"; st.textContent = FX_CSS; document.head.appendChild(st); }
@@ -15609,7 +15689,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
     const tp = Math.round(+selP.tp || 0), sp = Math.max(0, Math.round(b.tp - (+selP.tp || 0)));
     let gsum = 0;
     const tiles = SKL.map(([k, key, nm], i) => { const v = Math.round(+selP[key] || 0), g = Math.max(0, v - Math.round(+b.s[i] || 0)); gsum += g;
-      return '<div class="sbx-stm-s' + (f.includes(k) ? " sbx-stm-pl" : "") + '" style="--c:' + dtKcol(v) + '" title="' + esc(nm) + " " + v + (g ? " (+" + g + " this session)" : "") + (f.includes(k) ? " · in his plan" : "") + '"><div class="sbx-stm-n">' + esc(nm).replace(/^Bat /, "Bat<br>") + '</div><div class="sbx-stm-v" style="--d:' + String(v).length + ";--g:" + (g ? String(g).length + 1 : 0) + '"><b>' + v + "</b>" + (g ? "<em>+" + g + "</em>" : "") + "</div></div>"; }).join("");
+      return '<div class="sbx-stm-s' + (f.includes(k) ? " sbx-stm-pl" : "") + '" style="--c:' + dtKcol(v) + '"' + lnfA(selP.player_id, i, v, nm + " " + v + (g ? " (+" + g + " this session)" : "") + (f.includes(k) ? " · in his plan" : ""), [g ? "+" + g + " this session" : "", f.includes(k) ? "In his plan" : ""].filter(Boolean).join(" · ")) + '><div class="sbx-stm-n">' + esc(nm).replace(/^Bat /, "Bat<br>") + '</div><div class="sbx-stm-v" style="--d:' + String(v).length + ";--g:" + (g ? String(g).length + 1 : 0) + '"><b>' + v + "</b>" + (g ? "<em>+" + g + "</em>" : "") + "</div></div>"; }).join("");
     const pct = Math.max(0, Math.min(100, tp));
     return '<div class="sbx-stm"><div class="sbx-stm-l"><div class="sbx-stm-h">' + esc(tidyNm(selP.name)) + "<small>" + esc(selP.position || "bench") + "</small>" + ptb + '</div><div class="sbx-stm-g">' + tiles + '</div></div><div class="sbx-stm-tp" style="--p:' + pct + '" title="' + tp + ' TP left"><div><b>' + tp + '</b><small>TP left</small></div></div><div class="sbx-stm-b"><div class="sbx-stm-f">This session: ' + (gsum ? "<b>+" + gsum + " skill</b>" : "no gains yet") + " · " + (sp ? sp + " TP spent" : "no TP spent") + "</div>" + G + tail + "</div></div>";
   }
@@ -15639,7 +15719,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
       const head = '<div class="sbx-stb-r sbx-stb-h"><span data-tb="stbs" data-v="">#&nbsp;Man</span>' + STB_H.map((h, j) => '<span data-tb="stbs" data-v="' + j + '" class="' + (sk === j ? "sbx-on" : "") + '" title="Sort by ' + esc(SKL[j][2]) + '">' + h + "</span>").join("") + "<span>" + (tab === "skill" ? "TP" : "TP used") + "</span></div>";
       body = head + (tab === "skill" && R.length ? stbAvg(R, team, col) : "") + R.map((r) => '<div class="sbx-stb-r' + (selP && selP.player_id === r.p.player_id ? " sbx-act" : "") + '" data-atman="' + esc(r.p.name) + '" data-atpid="' + esc(String(r.p.player_id)) + '" title="Pick ' + esc(r.p.name) + '"><span><s>' + r.n + "</s>" + esc(tidyNm(r.p.name)) + "</span>" +
         r.s.map((v, j) => { const d = r.d[j];
-          if (tab === "skill") return '<span style="color:' + col(v) + '">' + v + (d > 0 ? '<i class="sbx-stb-up sbx-stb-sup">+' + d + "</i>" : "") + "</span>";
+          if (tab === "skill") return "<span" + lnfA(r.p.player_id, j, v) + ' style="color:' + col(v) + '">' + v + (d > 0 ? '<i class="sbx-stb-up sbx-stb-sup">+' + d + "</i>" : "") + "</span>";
           if (tab === "gain") return d > 0 ? '<span class="sbx-stb-up">+' + d + "</span>" : '<span class="sbx-stb-z">·</span>';
           return d < 0 ? '<span class="sbx-stb-dn">' + d + "</span>" : '<span class="sbx-stb-z">·</span>'; }).join("") +
         '<span class="sbx-stb-tp">' + (tab === "skill" ? r.tp : r.used) + "</span></div>").join("");
@@ -15771,7 +15851,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
         const b = S.base[p.player_id] || { tp: +p.tp || 0, s: SKL.map(() => 0) }, tp = Math.round(+p.tp || 0), sp = Math.max(0, Math.round(b.tp - (+p.tp || 0)));
         const g = SKL.reduce((x, [, k], i) => x + Math.max(0, Math.round(+p[k] || 0) - b.s[i]), 0), fl = AT.flash[p.player_id] && Date.now() - AT.flash[p.player_id] < 4000;
         const cells = SKL.map(([k, f, nm], i) => { const v = Math.round(+p[f] || 0), up = Math.max(0, v - b.s[i]), c = tierColor(Math.max(1, Math.min(10, Math.floor(v / 10))));
-          return '<span class="sk' + (k === sk ? " on" : "") + '" title="' + esc(nm) + '"><small>' + k + '</small><b style="color:' + c + '">' + v + "</b>" + (up ? "<em>+" + up + "</em>" : "") + "</span>"; }).join("");
+          return '<span class="sk' + (k === sk ? " on" : "") + '"' + lnfA(p.player_id, i, v, nm) + '><small>' + k + '</small><b style="color:' + c + '">' + v + "</b>" + (up ? "<em>+" + up + "</em>" : "") + "</span>"; }).join("");
         return '<div class="mt' + (selP && selP.player_id === p.player_id ? " sel" : "") + (fl ? " fl" : "") + '" data-atman="' + esc(p.name) + '" data-atpid="' + esc(String(p.player_id)) + '"><div class="mn"><i>' + esc(p.position || "–") + "</i><b>" + esc(p.name) + "</b>" +
           (g || sp ? '<span class="mg">' + (g ? "<em>+" + g + "</em>" : "") + (sp ? "<s>−" + sp + "</s>" : "") + "</span>" : "") + '<span class="mb">' + tpBar(tp) + '<b class="sbx-stpie' + (tp <= 0 ? " sbx-empty" : tp <= 30 ? " sbx-low" : "") + '" style="--p:' + Math.min(100, Math.max(0, Math.round(tp))) + '" hidden></b>' + "<span>" + tp + " TP</span></span></div>" +
           '<div class="mk">' + cells + "</div></div>";
@@ -15817,7 +15897,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
         const AV = kitTeamAvg(order.map((p) => SKL.map(([, f]) => +p[f] || 0))), avgRow = AV ? '<tr class="sbx-avg" title="' + KIT_AVG_TIP + '" style="font-weight:800;background:rgba(250,204,21,.1)"><td class="nm">📊 Team avg</td><td>' + order.length + " men</td>" + AV.a.map((v, i) => "<td" + (i === AV.w ? ' style="color:#f59e0b;box-shadow:inset 0 0 0 2px #f59e0b"' : "") + ">" + (i === AV.w ? "⚠ " : "") + v.toFixed(1) + "</td>").join("") + "<td></td></tr>" : "";
         const rows = avgRow + order.map((p) => {
           const b = S.base[p.player_id] || { s: SKL.map(() => 0) }, mine = atSkillsFor(p), low = mine.length ? Math.min.apply(null, mine.map((x) => x.v)) : -1;
-          return "<tr data-atman=\"" + esc(p.name) + "\" data-atpid=\"" + esc(String(p.player_id)) + "\" title=\"Click to select him in the trainer\"" + (selP && selP.player_id === p.player_id ? ' class="sel"' : "") + "><td class=\"nm\">" + esc(p.name) + badges(team, p, roster) + "</td><td>" + esc(p.position || "bench") + "</td>" + SKL.map(([k, f], i) => { const v = Math.round(+p[f] || 0), g = Math.max(0, v - b.s[i]), counts = k !== "P" || p.position === "P"; return '<td class="' + (counts && v === low ? "lo" : !counts ? "na" : "") + '">' + v + (g ? ' <i>+' + g + "</i>" : "") + "</td>"; }).join("") + "<td>" + Math.round(+p.tp || 0) + "</td></tr>";
+          return "<tr data-atman=\"" + esc(p.name) + "\" data-atpid=\"" + esc(String(p.player_id)) + "\" title=\"Click to select him in the trainer\"" + (selP && selP.player_id === p.player_id ? ' class="sel"' : "") + "><td class=\"nm\">" + esc(p.name) + badges(team, p, roster) + "</td><td>" + esc(p.position || "bench") + "</td>" + SKL.map(([k, f], i) => { const v = Math.round(+p[f] || 0), g = Math.max(0, v - b.s[i]), counts = k !== "P" || p.position === "P"; return '<td class="' + (counts && v === low ? "lo" : !counts ? "na" : "") + '"' + lnfA(p.player_id, i, v) + ">" + v + (g ? ' <i>+' + g + "</i>" : "") + "</td>"; }).join("") + "<td>" + Math.round(+p.tp || 0) + "</td></tr>";
         }).join("");
         return '<div class="dk-sk"><table>' + head + rows + '</table><div class="dk-skn">Amber: his weakest skill that counts for his spot (Pitching counts only for the man on the mound). Green: gained this session.</div></div>';
       })() : '<div class="dk-grid">' + tiles + '</div>') + '<div class="feed"><div style="font-weight:800;border:0;padding-bottom:5px">Latest gains</div>' + feed + "</div></div>";
@@ -18156,6 +18236,152 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
   // 🏭 Loss Factory (Slip, Dec 3): where skill is leaking. SmallBall's forgetting takes skill off men who aren't trained
   // (decay); this adds up every drop (and every rise) between the kit's snapshots of each man (tplog skh: one every few
   // hours you visit, kept 15 days, then as day sums, see skDays). Modes: 📉 Losses, 📈 Gains, ↕ Both. Ranges: 24 hours, 3, 7 and 14 days, a month.
+  // 🧬 Learn and forget rates (Benton, Jan 1, 2027: "Learn and forget rate for each player (actual code not measured)", "a nice way of showing
+  // data and making decisions without making the decision for them"; then "Maybe one hover for skills"). SmallBall gives every man 7 learn and 7
+  // forget rates, whole numbers from 20 to 79, that never change. Learn comes with your own club (/teams/<id>); forget only with a box score of a
+  // game he was in. Your own clubs only: a box score carries the other club's too, and the kit never reads, keeps or shows those.
+  // Shows the numbers and stops there: no grade, no "best at", no "replace him". One hover for every spot: a cell with data-sbxlf="pid:skill:value".
+  const LNF_KEY = "sbx-lnf-v1", LNF_BX = ["pitchSkill", "catchSkill", "passPower", "runPower", "swingSkill", "swingPower", "contactOdds"], LNF = { T: {}, busy: {}, sort: null, touch: false, tip: null, rk: null };
+  const LNF_V = { s: ["Skills", "His skills today."], l: ["Learn", "How fast he picks each skill up, 20 to 79. Higher means the same training gets him further."], f: ["Forget", "How fast each skill slips when it isn't trained, 20 to 79. Higher means he loses it sooner."] };
+  const lnfOn = () => on("lnf"), lnfAll = () => { try { return JSON.parse(localStorage.getItem(LNF_KEY) || "{}") || {}; } catch (_) { return {}; } };
+  const lnfOk = (a) => Array.isArray(a) && a.length === 7 && a.every((v) => v >= 1 && v <= 99), lnfSame = (a, b) => lnfOk(a) && lnfOk(b) && a.every((v, i) => v === b[i]);
+  const lnfView = () => { if (!lnfOn()) return "s"; try { const v = localStorage.getItem("sbx-lnf-view"); return LNF_V[v] ? v : "s"; } catch (_) { return "s"; } };
+  try { document.documentElement.dataset.sbxLnf = lnfOn() ? "1" : ""; } catch (_) {}   // for the Deluxe Trainer's top board (trainer-bridge.js)
+  // What a skill loses in a day without training, by forget rate (20s … 70s) across and skill (0–19 … 80+) down: averages the kit measured on idle clubs, Dec 2026.
+  const LNF_D = [[.23, .27, .31, .4, .43, .49], [.35, .42, .5, .59, .67, .73], [.59, .73, .84, .95, 1.08, 1.18], [.82, .99, 1.17, 1.34, 1.53, 1.68], [1.02, 1.25, 1.43, 1.63, 1.88, 2.11]];
+  function lnfWeek(v, f) {
+    const at = (a, x) => { x = Math.max(0, Math.min(a.length - 1, x)); const i = Math.min(a.length - 2, Math.floor(x)); return a[i] + (a[i + 1] - a[i]) * (x - i); };
+    for (let i = 0; i < 7; i++) v = Math.max(0, v - at(LNF_D.map((d) => at(d, (f - 25) / 10)), (v - 10) / 20));
+    return Math.round(v);
+  }
+  // one man's rates: l and f = 7 numbers in the kit's skill order, or null when the kit doesn't have them (yet)
+  function lnfRate(team, pid) {
+    const c = lnfAll()[team] || {}, T = LNF.T[team], m = (c.m || {})[pid], l = (T && T.L[pid]) || (c.c || {})[pid] || (m && m.l) || null;
+    return { l, f: m && lnfSame(m.l, l) ? m.f : null };   // a Rookie ticket keeps the player ID: new learn rates mean a new man, so the old forget rates are dropped
+  }
+  function lnfSave(team, fn) { try { const A = lnfAll(), c = A[team] || (A[team] = {}); fn(c); localStorage.setItem(LNF_KEY, JSON.stringify(A)); } catch (_) {} }
+  function lnfLoad(team, force) {
+    team = Number(team); const T = LNF.T[team];
+    if (!lnfOn() || !team || !ownIds().has(String(team))) return Promise.resolve(false);
+    if (LNF.busy[team]) return LNF.busy[team];
+    if (T && !force && Date.now() - T.at < (T.ok ? 10 * 6e4 : 6e4)) return Promise.resolve(T.ok);
+    return (LNF.busy[team] = lnfRead(team).catch(() => { LNF.T[team] = Object.assign({ L: {}, ids: [] }, LNF.T[team], { at: Date.now(), ok: false }); return false; }).finally(() => { delete LNF.busy[team]; lnfPaint(team); }));
+  }
+  async function lnfRead(team) {
+    const d = await getJSON(`/teams/${team}`, true), R = (d && d.roster) || [], L = {}; if (!Array.isArray(R) || !R.length) throw new Error("no roster");
+    for (const m of R) { const a = SITE_SK.map((k) => Math.round(+((m && m.learn) || {})[k] || 0)); if (m && m.player_id != null && lnfOk(a)) L[m.player_id] = a; }
+    const ids = R.map((m) => String(m.player_id)); LNF.T[team] = { at: Date.now(), ok: true, L, ids };
+    lnfSave(team, (c) => { c.c = Object.assign({}, c.c, L); for (const k of ["c", "m"]) for (const id of Object.keys(c[k] || {})) if (!ids.includes(id)) delete c[k][id]; });
+    const need = () => ids.filter((id) => !lnfRate(team, id).f); if (!need().length) return true;
+    lnfPaint(team);   // the learn rates show while the box scores are read
+    const gl = await getJSON(`/games/all?club=${team}`, true).catch(() => null), seen = new Set((lnfAll()[team] || {}).g || []);
+    const G = ((gl && gl.rows) || []).filter((r) => r && r.finished_at && !seen.has(r.game_id) && (String(r.home_team_id) === String(team) || String(r.away_team_id) === String(team))).sort((a, b) => b.game_id - a.game_id);
+    for (const r of G.slice(0, 6)) {   // newest first, one at a time, and only while somebody's are missing
+      if (!need().length) break;
+      let g; try { g = await getJSON(`/games/${r.game_id}`, true); } catch (_) { break; }
+      const S = ((g && g.rosters) || {})[String(r.home_team_id) === String(team) ? "home" : "away"]; if (!S || !Array.isArray(S.cards)) continue;
+      const got = {};
+      (S.player_ids || []).forEach((id, i) => { id = String(id); const q = (S.cards[i] || {}).rates; if (!q || !ids.includes(id)) return;
+        const l = LNF_BX.map((k) => Math.round(+(q[k] || {}).learn || 0)), f = LNF_BX.map((k) => Math.round(+(q[k] || {}).forget || 0)), now = L[id];
+        if (lnfOk(l) && lnfOk(f) && (!now || lnfSame(l, now))) got[id] = { l, f }; });
+      lnfSave(team, (c) => { c.m = c.m || {}; for (const id of Object.keys(got)) if (!c.m[id] || !lnfSame(c.m[id].l, L[id])) c.m[id] = got[id]; c.g = (c.g || []).concat(r.game_id).slice(-80); });
+      await sleep(400);
+    }
+    return true;
+  }
+  // what a skill cell carries: the hover's own tag, and its old tooltip as the hover's last line (an empty title keeps the browser's own tooltip away)
+  const lnfA = (pid, si, v, title, more) => lnfOn() ? ' data-sbxlf="' + esc(String(pid)) + ":" + si + ":" + Math.round(+v || 0) + '"' + (more ? ' data-sbxlfx="' + esc(more) + '"' : "") + ' title=""' + (title ? ' aria-label="' + esc(title) + '"' : "") : title ? ' title="' + esc(title) + '"' : "";
+  const lnfTd = (team, pid, si, k) => { const a = lnfRate(team, pid)[k]; return a ? String(a[si]) : LNF.busy[team] || !LNF.T[team] ? "…" : "–"; };
+  function lnfCss() {
+    if (document.getElementById("sbx-lf-css")) return; const st = document.createElement("style"); st.id = "sbx-lf-css";
+    st.textContent = `#sbx-lf-tip{all:initial;position:fixed;z-index:2147483600;box-sizing:border-box;width:236px;pointer-events:none;background:#101a2e;color:#f4ebd9;border:1px solid #facc15;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.45);padding:9px 11px;font:14px/1.3 Barlow,system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+#sbx-lf-tip *{all:unset;box-sizing:border-box}#sbx-lf-tip .sbx-lf-h{display:block;font-weight:700;font-size:15px;margin:0 0 5px}#sbx-lf-tip .sbx-lf-r{display:grid;grid-template-columns:48px 1fr 22px;gap:8px;align-items:center;margin:3px 0}#sbx-lf-tip .sbx-lf-r>b{text-align:right;font-weight:700}
+#sbx-lf-tip .sbx-lf-b{display:block;position:relative;height:10px;border-radius:5px;background:rgba(255,255,255,.14)}#sbx-lf-tip .sbx-lf-b>i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--c)}#sbx-lf-tip .sbx-lf-b::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:#f4ebd9}
+#sbx-lf-tip .sbx-lf-n{grid-column:2/-1;font-size:12px;color:#cbd5e1}#sbx-lf-tip .sbx-lf-p{display:block;margin-top:5px;font-size:13px}#sbx-lf-tip .sbx-lf-q{display:block;margin-top:2px;font-size:12px;color:#cbd5e1}
+.sbx-lf-vw{display:inline-flex;gap:4px;margin:0 0 4px}.sbx-lf-vw button{all:unset;box-sizing:border-box;cursor:pointer;padding:5px 12px;border-radius:999px;border:1px solid rgba(127,127,127,.45);font:700 13px/1.2 Barlow,system-ui,sans-serif}.sbx-lf-vw button[aria-pressed=true]{background:#facc15;color:#1b1300;border-color:#facc15}.sbx-lf-vw button:focus-visible,.sbx-lf-so:focus-visible{outline:2px solid #facc15;outline-offset:2px}
+.sbx-lf-say{margin:0 0 8px;font-size:13px;opacity:.85}#sbx-recap .sb-grid thead th .sbx-lf-so{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;padding:4px 0;text-align:center}
+td .sbx-lf-f{display:block;font-style:normal;font-weight:600;font-size:11px;line-height:1.1}#sbx-recap .sb-key i.sbx-lf-kf{background:linear-gradient(90deg,rgba(180,83,9,.08),rgba(180,83,9,.9))}
+.sbx-lf-t{width:100%;border-collapse:collapse;font:13px/1.3 Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums}.sbx-lf-t th,.sbx-lf-t td{padding:4px 3px;text-align:center;border-bottom:1px solid rgba(127,127,127,.3)}.sbx-lf-t tbody th{text-align:left;font-weight:700;white-space:nowrap}.sbx-lf-c{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+#sbx-lf-tix{margin:8px 0}#sbx-lf-tix p{margin:0 0 4px;font-size:13px}`;
+    (document.head || document.documentElement).appendChild(st);
+  }
+  const LNF_C = { l: "#60a5fa", f: "#fb923c" };
+  function lnfName(team, pid) { const c = PROF[team] && PROF[team].data, m = ((c && c.roster) || []).find((x) => String(x.player_id) === String(pid)); if (m) return String(m.name).replace(/\*+$/, ""); const D = isTrainer() ? dtMen() : null, n = D && (D.men || []).find((x) => String(x.pid) === String(pid)); return n ? n.name : "This man"; }
+  function lnfTipHtml(h) {
+    const r = lnfRate(h.team, h.pid), T = LNF.T[h.team], wait = LNF.busy[h.team] || !T, v = h.v;
+    const bar = (k, l, none) => { const a = r[k]; return '<span class="sbx-lf-r"><span>' + l + "</span>" + (a ? '<span class="sbx-lf-b"><i style="--c:' + LNF_C[k] + ";width:" + (a[h.si] - 20) / 60 * 100 + '%"></i></span><b>' + a[h.si] + "</b>" : '<span class="sbx-lf-n">' + (wait ? "Reading…" : none) + "</span>") + "</span>"; };
+    return '<span class="sbx-lf-h">' + esc(lnfName(h.team, h.pid)) + ": " + esc(SKL[h.si][2]) + " " + v + "</span>" + bar("l", "Learn", T && !T.ok ? "Couldn't read it. Try again in a minute." : "SmallBall didn't send it.") + bar("f", "Forget", "Shows once he's played a game.") +
+      (r.f ? '<span class="sbx-lf-p">Left alone a week: ' + v + " to about " + lnfWeek(v, r.f[h.si]) + "</span>" : "") + (h.x ? '<span class="sbx-lf-q">' + esc(h.x) + "</span>" : "");
+  }
+  // which man and skill is under the mouse: a tagged cell, or a skill cell in SmallBall's own squad table on your club
+  function lnfHit(t) {
+    const e = t && t.closest && t.closest("[data-sbxlf],main table.squad tr.man[data-pid]>td"); if (!e) return null;
+    if (e.dataset.sbxlf != null) { const [pid, si, v] = e.dataset.sbxlf.split(":"), D = isTrainer() ? dtMen() : null, team = Number((document.getElementById("dt") && D && D.team) || tplanTeam()); return SKL[si] && team ? { e, team, pid, si: +si, v: +v, x: e.dataset.sbxlfx || "", go: !!e.closest("button,tr.man") } : null; }
+    const m = location.hash.match(/^#\/team\/(\d+)/), tr = e.parentElement, th = m && e.closest("table").querySelector("thead tr"), q = th && SQ_SK[((th.children[e.cellIndex] || {}).textContent || "").replace(/\?/g, "").trim()], d = m && PROF[m[1]] && PROF[m[1]].data;
+    const p = q != null && ownIds().has(m[1]) && d && (d.roster || []).find((x) => String(x.player_id) === tr.dataset.pid); return p ? { e, team: Number(m[1]), pid: tr.dataset.pid, si: q, v: Math.round(+p[SITE_SK[q]] || 0), x: "", go: true } : null;
+  }
+  const LNF_HOST = "#sbx-dsb,#sbx-tb,#sbx-dock,#sbx-dtk,#sbx-dtboard,#sbx-labhdr,#sbx-sthdr,[id^=sbx-lp-]";
+  function lnfPut() {   // beside the cell. In the trainers it stays over the board the cell is on, never over the men on the field
+    const h = LNF.tip, el = document.getElementById("sbx-lf-tip"); if (!h || !el) return; const a = h.e.getBoundingClientRect(); h.at = [a.left, a.top]; const w = el.offsetWidth, H = el.offsetHeight, host = isTrainer() && h.e.closest(LNF_HOST), cl = (v, lo, hi) => Math.max(lo, Math.min(v, Math.max(lo, hi)));
+    let x = cl(a.left + a.width / 2 - w / 2, 6, innerWidth - w - 6), y = a.bottom + 8;
+    if (host) { const b = host.getBoundingClientRect(), R = Math.min(b.right, innerWidth - 4), L = Math.max(b.left, 4);
+      if (R - a.right - 8 >= w || a.left - 8 - L >= w) { x = R - a.right - 8 >= w ? a.right + 8 : a.left - 8 - w; y = cl(a.top + a.height / 2 - H / 2, Math.min(b.top, b.bottom - H), b.bottom - H); }
+      else { x = cl(L + (R - L - w) / 2, 4, innerWidth - w - 4); if (y + H > b.bottom) y = a.top - H - 8; }
+      y = cl(y, 4, innerHeight - H - 4);
+    } else if (y + H > innerHeight - 6) y = Math.max(6, a.top - H - 8);
+    el.style.left = Math.round(x) + "px"; el.style.top = Math.round(y) + "px";
+  }
+  function lnfHide() { LNF.tip = null; clearTimeout(LNF.tm); document.getElementById("sbx-lf-tip")?.remove(); }
+  function lnfShow(h) {
+    lnfCss(); let el = document.getElementById("sbx-lf-tip"); if (!el) { el = document.createElement("div"); el.id = "sbx-lf-tip"; el.setAttribute("role", "status"); }
+    const dt = document.getElementById("dt"), par = dt && dt.contains(h.e) ? dt : document.fullscreenElement || document.body;   // the Deluxe Trainer lies over everything else, so the hover goes inside it
+    if (el.parentElement !== par) par.appendChild(el);
+    LNF.tip = h; lnfLoad(h.team); el.innerHTML = lnfTipHtml(h); lnfPut();
+    clearTimeout(LNF.tm); if (LNF.touch) LNF.tm = setTimeout(lnfHide, 7000);
+  }
+  addEventListener("pointerdown", (e) => { LNF.touch = e.pointerType === "touch"; }, true); addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") LNF.touch = false; }, { capture: true, passive: true });
+  for (const ev of ["mouseover", "focusin"]) document.addEventListener(ev, (e) => { if (LNF.touch || !lnfOn()) return; const h = lnfHit(e.target); if (h) lnfShow(h); else if (LNF.tip) lnfHide(); }, true);
+  document.documentElement.addEventListener("mouseleave", () => { if (!LNF.touch) lnfHide(); });
+  addEventListener("scroll", () => { const h = LNF.tip; if (h && h.e.isConnected) { const b = h.e.getBoundingClientRect(); if (Math.abs(b.top - h.at[1]) + Math.abs(b.left - h.at[0]) > 4) lnfHide(); } }, { capture: true, passive: true });   // the cell really moved (a board that redraws scrolls back to its place) addEventListener("hashchange", lnfHide);
+  setInterval(() => { const h = LNF.tip; if (!h || document.hidden || h.e.isConnected) return; const n = [...document.querySelectorAll('[data-sbxlf^="' + h.pid + ":" + h.si + ':"]')].find((x) => { const b = x.getBoundingClientRect(), a = document.getElementById("sbx-lf-tip"); return a && b.width; }); if (n) { const q = lnfHit(n); if (q) return lnfShow(q); } lnfHide(); }, 400);   // the trainers redraw their boards while you look
+  document.addEventListener("click", (e) => {
+    if (!lnfOn() || !e.target || !e.target.closest) return; const t = e.target;
+    const vb = t.closest("[data-lnfv]"); if (vb) { try { localStorage.setItem("sbx-lnf-view", vb.dataset.lnfv); } catch (_) {} const v = vb.dataset.lnfv; paintRecap(); document.querySelector('[data-lnfv="' + v + '"]')?.focus(); return; }
+    const so = t.closest("[data-lnfs]"); if (so) { const k = +so.dataset.lnfs, S = LNF.sort; LNF.sort = !S || S[0] !== k ? [k, -1] : S[1] < 0 ? [k, 1] : null; paintRecap(); document.querySelector('[data-lnfs="' + k + '"]')?.focus(); return; }
+    if (isTrainer()) lnfTicket(t);
+    if (!LNF.touch) return; const h = lnfHit(t); if (h && !(h.go && !h.e.closest("[data-lhpick]"))) lnfShow(h); else if (LNF.tip) lnfHide();   // phones and iPads: a tap, except where a tap already does something else (sends him, opens his window)
+  }, true);
+  setTimeout(() => { if (lnfOn() && isTrainer()) lnfLoad(tplanTeam()); }, 6000);   // in the trainers they're ready before you point at anything
+  function lnfPaint(team) {
+    if (LNF.tip && LNF.tip.team === Number(team)) { const el = document.getElementById("sbx-lf-tip"); if (el) { el.innerHTML = lnfTipHtml(LNF.tip); lnfPut(); } }
+    document.querySelectorAll("[data-sbxlfc]").forEach((td) => { const [tm, pid, si, k] = td.dataset.sbxlfc.split(":"); if (tm === String(team)) { const v = lnfTd(team, pid, +si, k); if (td.textContent !== v) td.textContent = v; } });
+    try { if (document.querySelector("#sbx-recap .sb-card") && CMP.team === Number(team)) paintRecap(); } catch (_) {}
+  }
+  // his numbers side by side, for the ticket box
+  function lnfTable(team, pid, sk) {
+    const AB = ["PIT", "GLV", "THR", "SPD", "SKL", "POW", "CON"], row = (l, c, f) => '<tr><th scope="row">' + (c ? '<span class="sbx-lf-c" style="background:' + c + '"></span>' : "") + l + "</th>" + AB.map((_, i) => f(i)).join("") + "</tr>";
+    return '<table class="sbx-lf-t"><thead><tr><th></th>' + AB.map((a, i) => '<th title="' + esc(SKL[i][2]) + '">' + a + "</th>").join("") + "</tr></thead><tbody>" + (sk ? row("Now", "", (i) => "<td>" + sk[i] + "</td>") : "") +
+      ["l", "f"].map((k) => row(LNF_V[k][0], LNF_C[k], (i) => '<td data-sbxlfc="' + [team, pid, i, k].join(":") + '">' + lnfTd(team, pid, i, k) + "</td>")).join("") + "</tbody></table>";
+  }
+  const lnfSkNow = (team, pid) => { const d = PROF[team] && PROF[team].data, m = ((d && d.roster) || []).find((x) => String(x.player_id) === String(pid)); return m ? SITE_SK.map((k) => Math.round(+m[k] || 0)) : null; };
+  // 🎟 Rookie and Super Rookie tickets (SmallBall's own tray in the trainer): the man you picked to leave, in numbers, before you press the button;
+  // then the new man's once he's there. The kit only shows them: it never picks a man and never presses anything.
+  function lnfTicket(t) {
+    if (t.closest("#inv-yes")) { const b = document.querySelector("#inv-man-list button.on[data-pid]"); if (b && /replace/i.test((document.getElementById("inv-man-q") || {}).textContent || "")) { const team = tplanTeam(), pid = b.dataset.pid, r = lnfRate(team, pid); LNF.rk = { team, pid, l: r.l, n: lnfName(team, pid) }; for (const s of [3, 8, 20]) setTimeout(lnfNewMan, s * 1000); } return; }
+    setTimeout(() => {
+      const ask = document.getElementById("inv-ask"), b = document.querySelector("#inv-man-list button.on[data-pid]"), note = document.getElementById("inv-man-note"), old = document.getElementById("sbx-lf-tix");
+      if (!ask || !ask.classList.contains("on") || !b || !note || !/replace/i.test((document.getElementById("inv-man-q") || {}).textContent || "")) { old?.remove(); return; }
+      const team = tplanTeam(), pid = b.dataset.pid, key = team + ":" + pid; if (!team || !ownIds().has(String(team)) || (old && old.dataset.k === key)) return;
+      lnfCss(); lnfLoad(team); if (!PROF[team]) profileOf(team, 6e4).then(() => { const x = document.getElementById("sbx-lf-tix"); if (x && x.dataset.k === key) x.innerHTML = body(); }).catch(() => {});
+      const body = () => "<p><b>" + esc(lnfName(team, pid)) + "</b>: how fast he learns and forgets each skill (20 to 79)</p>" + lnfTable(team, pid, lnfSkNow(team, pid));
+      const el = old || document.createElement("div"); el.id = "sbx-lf-tix"; el.dataset.k = key; el.innerHTML = body(); if (!old) note.insertAdjacentElement("afterend", el);
+    }, 60);
+  }
+  async function lnfNewMan() {
+    const k = LNF.rk; if (!k) return; await lnfLoad(k.team, true); const r = lnfRate(k.team, k.pid); if (!LNF.rk || !k.l || !r.l || lnfSame(r.l, k.l)) return;   // same rates = the ticket wasn't used
+    LNF.rk = null; try { await profileOf(k.team, 0); } catch (_) {} if (!popOk("lnfnew")) return; popMark("lnfnew"); const n = lnfName(k.team, k.pid);
+    popLite({ k: "lnfnew", ms: 20000, art: '<span style="font-size:26px;line-height:1">🧬</span>', t: n + "'s rates are in", s: "How fast your new man learns each skill", b: "See them", go: () => { lnfCss(); sbxModal("🧬 " + esc(n), lnfTable(k.team, k.pid, lnfSkNow(k.team, k.pid)) + '<p class="muted">Rates run from 20 to 79 and stay with him for good. His forget rates show once he has played a game.</p>'); } });
+  }
   const LF_MODE = "sbx-lf-mode", LF_DAYS = "sbx-lf-days";
   const lfGet = (k, d) => { try { return localStorage.getItem(k) || d; } catch (_) { return d; } };
   function lossCard(team) {
@@ -18190,10 +18416,12 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
     const sg = (n) => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n);
     // heat: each cell is shaded by its size against the biggest cell in the table (red = lost, green = gained)
     const cmx = Math.max(1, ...men.flatMap((id) => z.map((_, j) => Math.abs(val(id, j))))), tmx = Math.max(1, ...men.map((id) => Math.abs(mode === "both" ? key(id) : key(id))));
-    const heat = (n, mx, title) => { if (!n) return '<td class="h0"' + (title ? ' title="' + esc(title) + ': no change"' : "") + ">·</td>"; const a = (0.12 + 0.55 * Math.min(1, Math.abs(n) / mx)).toFixed(2);
-      return '<td class="' + (n > 0 ? "hu" : "hd") + '" style="--a:' + a + '"' + (title ? ' title="' + esc(title) + " " + sg(n) + '"' : "") + ">" + sg(n) + "</td>"; };
-    const bothCell = (id, j) => { const g = (G[id] || z)[j], l = (L[id] || z)[j]; if (!g && !l) return '<td class="h0">·</td>'; const n = g - l, a = (0.12 + 0.55 * Math.min(1, Math.abs(n) / cmx)).toFixed(2);
-      return '<td class="' + (n > 0 ? "hu" : n < 0 ? "hd" : "hn") + '" style="--a:' + a + '" title="' + SKL[j][2] + ": +" + g + " gained · −" + l + ' lost">' + sg(n) + "</td>"; };
+    const fr = {}, fRate = (id, j) => { const a = fr[id] === undefined ? (fr[id] = lnfOn() ? lnfRate(team, id).f : null) : fr[id]; return a ? '<i class="sbx-lf-f">f' + a[j] + "</i>" : ""; }, nowSk = {}; roster.forEach((m) => { nowSk[m.player_id] = m; }); if (lnfOn()) { lnfCss(); lnfLoad(team); }   // 🧬 f71 = his forget rate, under what he lost
+    const tagA = (id, j, more) => lnfA(id, j, (nowSk[id] || {})[SITE_SK[j]], "", more);
+    const heat = (n, mx, title, id, j) => { const tt = id != null && lnfOn() ? tagA(id, j, n ? sg(n) + " in this range" : "") : ""; if (!n) return '<td class="h0"' + (tt ? tt : title ? ' title="' + esc(title) + ': no change"' : "") + ">·</td>"; const a = (0.12 + 0.55 * Math.min(1, Math.abs(n) / mx)).toFixed(2);
+      return '<td class="' + (n > 0 ? "hu" : "hd") + '" style="--a:' + a + '"' + (tt ? tt : title ? ' title="' + esc(title) + " " + sg(n) + '"' : "") + ">" + sg(n) + (tt && n < 0 ? fRate(id, j) : "") + "</td>"; };
+    const bothCell = (id, j) => { const g = (G[id] || z)[j], l = (L[id] || z)[j]; if (!g && !l) return '<td class="h0"' + tagA(id, j) + ">·</td>"; const n = g - l, a = (0.12 + 0.55 * Math.min(1, Math.abs(n) / cmx)).toFixed(2);
+      return '<td class="' + (n > 0 ? "hu" : n < 0 ? "hd" : "hn") + '" style="--a:' + a + '"' + (lnfOn() ? tagA(id, j, "+" + g + " gained · −" + l + " lost in this range") : ' title="' + SKL[j][2] + ": +" + g + " gained · −" + l + ' lost"') + ">" + sg(n) + (l ? fRate(id, j) : "") + "</td>"; };
     const totCell = (n, mx) => '<td class="lftot"><div class="lfw"><span class="lfbar"><i class="' + (n >= 0 ? "u" : "d") + '" style="width:' + Math.max(2, Math.min(100, Math.abs(n) / mx * 100)).toFixed(1) + '%"></i></span><b class="' + (n > 0 ? "up" : n < 0 ? "dn" : "") + '">' + sg(n) + "</b></div></td>";
     const manTot = (id) => mode === "gain" ? sum(G[id] || z) : mode === "loss" ? -sum(L[id] || z) : key(id);
     const clubV = z.map((_, j) => mode === "gain" ? TG[j] : mode === "loss" ? -TL[j] : TG[j] - TL[j]), clubMx = Math.max(1, ...clubV.map(Math.abs)), clubT = mode === "gain" ? sG : mode === "loss" ? -sL : net;
@@ -18207,10 +18435,10 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
       : mode === "both" ? tile("+" + sG, "skill gained", "u") + tile(sL ? "−" + sL : "0", "skill lost", "d") + tile(sg(net), "net", net >= 0 ? "u" : "d") + tile(sL ? esc(SKL[worst][2]) : "–", sL ? "biggest leak (−" + TL[worst] + ")" : "biggest leak", "o")
       : tile(sL ? "−" + sL : "0", "skill lost", "d") + tile(perDay == null ? "–" : perDay ? "−" + perDay.toFixed(1) : "0", "lost per day", "o") + tile(sL ? esc(SKL[worst][2]) : "–", sL ? "biggest leak (−" + TL[worst] + ")" : "biggest leak", "o") + tile(men.length + " / " + ids.length, "men leaking", "b")) + "</div>";
     const table = men.length ? '<div class="sbx-pitch-scroll"><table class="lft"><thead><tr><th class="lfnm">Man</th>' + SKL.map(([k, , nm]) => '<th title="' + esc(nm) + '">' + k + "</th>").join("") + '<th class="lftot">' + (mode === "both" ? "Net" : "Total") + "</th></tr></thead><tbody>" +
-      men.map((id) => '<tr><th class="lfnm" title="' + esc(name[id] || "#" + id) + '">' + esc(name[id] || "#" + id) + "</th>" + z.map((_, j) => mode === "both" ? bothCell(id, j) : heat(val(id, j), cmx, SKL[j][2])).join("") + totCell(manTot(id), tmx) + "</tr>").join("") +
+      men.map((id) => '<tr><th class="lfnm" title="' + esc(name[id] || "#" + id) + '">' + esc(name[id] || "#" + id) + "</th>" + z.map((_, j) => mode === "both" ? bothCell(id, j) : heat(val(id, j), cmx, SKL[j][2], id, j)).join("") + totCell(manTot(id), tmx) + "</tr>").join("") +
       '</tbody><tfoot><tr class="lfclub"><th class="lfnm">Club</th>' + clubV.map((n, j) => heat(n, clubMx, SKL[j][2])).join("") + '<td class="lftot"><div class="lfw"><span class="lfbar" style="visibility:hidden"></span><b class="' + (clubT > 0 ? "up" : clubT < 0 ? "dn" : "") + '">' + sg(clubT) + "</b></div></td></tr></tfoot></table></div>"
       : '<div class="empty">' + (mode === "loss" ? "Nobody lost skill in this range. 🎉" : mode === "gain" ? "No gains logged in this range." : "No change logged in this range.") + "</div>";
-    return '<div class="trd lf ' + mode + '">' + head + part + tiles + table + '<div class="ft">Since ' + esc(since) + " · from the kit's snapshots of each man, taken every few hours when you visit this club or train in the Deluxe Trainer · darker = bigger change · hover a cell for details</div></div>";
+    return '<div class="trd lf ' + mode + '">' + head + part + tiles + table + '<div class="ft">Since ' + esc(since) + " · from the kit's snapshots of each man, taken every few hours when you visit this club or train in the Deluxe Trainer · darker = bigger change" + (lnfOn() && mode !== "gain" ? " · the small f number = his forget rate for that skill, 20 to 79 (higher slips faster)" : "") + " · " + (MOBILE || TABLET ? "tap" : "hover") + " a cell for details</div></div>";
   }
   // 📊 The Skill board under your own club's squad (every view, computers and phones). Slip, Dec 19: "Don't see it on mobile
   // squad page": it only lived in an old recap view nothing opened any more.
@@ -18241,25 +18469,29 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
     if (!base && CMP.team === team && CMP.list) base = cardAt(team, CMP.list.slice().reverse(), (g) => g.f <= cut);
     if (!base && K.length && now - K[0].at > 36e5) { base = K[0].sk; since = new Date(K[0].at).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit", timeZoneName: "short" }); }
     const chg = (id, i, v) => { const b = base && base[id]; if (!b || b[i] == null) return ""; const dl = Math.round(v - b[i]); return dl ? `<sup class="${dl > 0 ? "up" : "dn"}">${dl > 0 ? "+" : "−"}${Math.abs(dl)}</sup>` : ""; };
+    const LV = lnfView(), LR = {}; if (lnfOn()) { lnfCss(); lnfLoad(team); for (const m of d.roster) LR[m.player_id] = lnfRate(team, m.player_id); }
     const men = d.roster.slice().sort((a, b) => (a.position ? POS_ORDER.indexOf(a.position) : 99) - (b.position ? POS_ORDER.indexOf(b.position) : 99) || a.slot - b.slot);
+    if (lnfOn() && LNF.sort) { const [q, dir] = LNF.sort, val = (m) => LV === "s" ? Math.round(+m[SITE_SK[q]] || 0) : (LR[m.player_id][LV] || [])[q]; men.sort((a, b) => { const x = val(a), y = val(b); return x == null || y == null ? (x == null) - (y == null) : (x - y) * dir; }); }
     // Colors run from 0 to the club's best number (at least 50), so a young club's spread still shows.
     const top = Math.max(50, ...d.roster.flatMap((m) => SITE_SK.map((k) => +m[k] || 0)));
     const RL = typeof kitRoll === "function" ? kitRoll(team) : null;   // private kit only
     const rollTd = (id) => { if (!RL) return ""; const r = RL[id]; if (!r) return `<td class="sb-roll" title="Not enough training logged for this man yet">–</td>`; const v = r.roll, c = v < 0.75 ? "#dc2626" : v < 0.9 ? "#f59e0b" : v >= 1.15 ? "#16a34a" : "inherit"; const per = r.sk ? "&#10;By skill (learn × / forget ×, vs clubmates):&#10;" + SK.map((k, i) => { const x = r.sk[i]; return `${k}: ${x.l != null ? x.l.toFixed(2) + "×" : "–"} / ${x.f != null ? x.f.toFixed(2) + "×" : "–"}`; }).join("&#10;") : "&#10;Per-skill detail builds as the kit logs training (a few weeks)."; return `<td class="sb-roll" style="color:${c};font-weight:700" title="Learns ${r.learn.toFixed(2)}× and forgets ${r.forget.toFixed(2)}× the club's typical man (${RL._days.toFixed(1)} days logged${RL._acc ? ", running totals" : ""}). 1.00 = a typical roll, what a fresh rookie averages.${per}">${v.toFixed(2)}</td>`; };
-    const cell = (v, hit, extra) => { const a = 0.08 + 0.82 * Math.max(0, Math.min(top, v)) / top; return `<td class="sb-c${hit ? " hit" : ""}" style="background:rgba(37,99,235,${a.toFixed(2)});${a > 0.5 ? "color:#fff" : ""}">${Math.round(v)}${extra || ""}</td>`; };
+    const rCell = (m, i) => { const v = (LR[m.player_id][LV] || [])[i], a = v == null ? 0 : 0.08 + 0.82 * Math.max(0, Math.min(59, v - 20)) / 59; return `<td class="sb-c"${lnfA(m.player_id, i, m[SITE_SK[i]])} style="background:rgba(${LV === "f" ? "180,83,9" : "37,99,235"},${a.toFixed(2)});${a > (LV === "f" ? 0.68 : 0.5) ? "color:#fff" : ""}">${v == null ? (LNF.busy[team] ? "…" : "–") : v}</td>`; };
+    const cell = (v, hit, extra, tag) => { const a = 0.08 + 0.82 * Math.max(0, Math.min(top, v)) / top; return `<td class="sb-c${hit ? " hit" : ""}"${tag || ""} style="background:rgba(37,99,235,${a.toFixed(2)});${a > 0.5 ? "color:#fff" : ""}">${Math.round(v)}${extra || ""}</td>`; };
     const rows = men.map((m) => {
       const t = tr[m.player_id] || [], tp = +m.tp || 0;
-      return `<tr><th>${esc(String(m.name).replace(/\*+$/, ""))}</th><td class="sb-pos">${m.position ? esc(m.position) : "bench"}</td>${SITE_SK.map((k, i) => cell(+m[k] || 0, t.includes(k), chg(m.player_id, i, +m[k] || 0))).join("")}
+      return `<tr><th>${esc(String(m.name).replace(/\*+$/, ""))}</th><td class="sb-pos">${m.position ? esc(m.position) : "bench"}</td>${SITE_SK.map((k, i) => lnfOn() && LV !== "s" ? rCell(m, i) : cell(+m[k] || 0, t.includes(k), chg(m.player_id, i, +m[k] || 0), lnfA(m.player_id, i, m[k]))).join("")}
         <td class="sb-tp"><span class="sb-tpbar"><i style="width:${Math.round(tp / max * 100)}%"></i></span>${Math.round(tp)}</td>${rollTd(m.player_id)}</tr>`;
     }).join("");
     const starters = men.filter((m) => m.position), avg = (k, list) => list.length ? list.reduce((a, m) => a + (+m[k] || 0), 0) / list.length : 0;
     const avgChg = (k, i) => { if (!base) return ""; const L2 = starters.filter((m) => base[m.player_id]); if (!L2.length) return ""; const dl = L2.reduce((a, m) => a + (+m[k] || 0) - base[m.player_id][i], 0) / L2.length; return Math.abs(dl) >= 0.5 ? `<sup class="${dl > 0 ? "up" : "dn"}">${dl > 0 ? "+" : "−"}${Math.abs(dl).toFixed(1)}</sup>` : ""; };
-    const foot = `<tr class="sb-avg"><th>Starters avg</th><td></td>${SITE_SK.map((k, i) => `<td>${Math.round(avg(k, starters))}${avgChg(k, i)}</td>`).join("")}<td></td>${RL ? "<td></td>" : ""}</tr>`;
+    const foot = `<tr class="sb-avg"><th>Starters avg</th><td></td>${SITE_SK.map((k, i) => { if (LV === "s") return `<td>${Math.round(avg(k, starters))}${avgChg(k, i)}</td>`; const A = starters.map((m) => (LR[m.player_id][LV] || [])[i]).filter((v) => v != null); return `<td>${A.length ? Math.round(A.reduce((a, v) => a + v, 0) / A.length) : "–"}</td>`; }).join("")}<td></td>${RL ? "<td></td>" : ""}</tr>`;
     const chgNote = base ? ` · <span class="up">+</span>/<span class="dn">−</span> = change ${since ? `since ${since}` : "in the last 24 hours"}` : ` · 24-hour change shows once the kit has a day of records`;
     const lastKs = [...new Set(Object.values(tr).flat().filter((x) => x !== "rest"))];
-    return `<section class="sb-card"><h4>Skill board <span class="sbx-muted">· right now${lastKs.length ? ` · outlined = worked on in the last session` : ""}${chgNote}</span></h4>
-      <div class="sbx-pitch-scroll"><table class="sb-grid"><thead><tr><th></th><th></th>${SK.map((k) => `<th title="${SK_NAME[k]}">${k}</th>`).join("")}<th>TP</th>${RL ? `<th title="🎲 Roll: his hidden learn/forget roll vs his clubmates. 1.00 = typical (what a rookie averages). Red under 0.75, green 1.15+.">🎲 Roll</th>` : ""}</tr></thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div>
-      <div class="sb-key"><span>0</span><i></i><span>${Math.round(top)}</span><span>· colors scale to this club's best skill</span>${RL ? `<span>· 🎲 Roll = learn ÷ forget vs clubmates (${RL._days.toFixed(1)} days logged); 1.00 is a typical roll</span>` : ""}</div></section>`;
+    const lnfHd = lnfOn() ? `<div class="sbx-lf-vw" role="group" aria-label="What the board shows">${Object.keys(LNF_V).map((v) => `<button type="button" data-lnfv="${v}" aria-pressed="${v === LV}">${LNF_V[v][0]}</button>`).join("")}</div><p class="sbx-lf-say">${LV === "s" ? "" : LNF_V[LV][1] + " "}${MOBILE || TABLET ? "Tap" : "Hover"} a number for both of his rates. ${MOBILE || TABLET ? "Tap" : "Click"} a heading to sort.</p>` : "";
+    return `<section class="sb-card"><h4>Skill board <span class="sbx-muted">${LV === "s" ? `· right now${lastKs.length ? ` · outlined = worked on in the last session` : ""}${chgNote}` : `· ${LNF_V[LV][0].toLowerCase()} rates`}</span></h4>${lnfHd}
+      <div class="sbx-pitch-scroll"><table class="sb-grid"><thead><tr><th></th><th></th>${SK.map((k, i) => { if (!lnfOn()) return `<th title="${SK_NAME[k]}">${k}</th>`; const s = LNF.sort && LNF.sort[0] === i ? LNF.sort[1] : 0; return `<th title="${SK_NAME[k]}"${s ? ` aria-sort="${s < 0 ? "descending" : "ascending"}"` : ""}><button type="button" class="sbx-lf-so" data-lnfs="${i}">${k}${s ? (s < 0 ? " ▾" : " ▴") : ""}</button></th>`; }).join("")}<th>TP</th>${RL ? `<th title="🎲 Roll: his hidden learn/forget roll vs his clubmates. 1.00 = typical (what a rookie averages). Red under 0.75, green 1.15+.">🎲 Roll</th>` : ""}</tr></thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div>
+      <div class="sb-key">${LV === "s" ? `<span>0</span><i></i><span>${Math.round(top)}</span><span>· colors scale to this club's best skill</span>` : `<span>20</span><i${LV === "f" ? ` class="sbx-lf-kf"` : ""}></i><span>79</span><span>· his own for good, the middle is about 50 · a forget rate shows once he has played a game</span>`}${RL ? `<span>· 🎲 Roll = learn ÷ forget vs clubmates (${RL._days.toFixed(1)} days logged); 1.00 is a typical roll</span>` : ""}</div></section>`;
   }
   // The site's own note of the last session ("trained"), placed in time by when everyone's TP ran out.
   // Shown when the kit didn't see that session itself (e.g. a club that's brand new to the kit).
@@ -18583,15 +18815,15 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
     const tab = (k, l) => '<button type="button" class="b' + (k === mode ? " go" : "") + '" data-sqpt="' + k + '">' + l + "</button>";
     let body = "";
     if (mode === "skills") {
-      const { GG, LL } = skillGL(team, d, RNG), men = d.roster;
+      const { GG, LL } = skillGL(team, d, RNG), men = d.roster; lnfLoad(team);
       const K = ((tpLogAll()[team] || {}).skh || []).filter((k) => k && k.sk && k.sk[pid]).sort((a, b) => a.at - b.at), st0 = Date.now() - RNG * 864e5;
       let base = null; for (const k of K) { if (k.at <= st0) base = k; else break; } if (!base) base = K[0] || null;
       const NM = ["Pitch", "Catch (glove)", "Throw", "Speed", "Bat skill", "Power", "Contact"], AB = ["PIT", "GLV", "THR", "SPD", "SKL", "POW", "CON"];
-      body = '<table class="sqp-t"><thead><tr><th>Skill</th><th>Now</th><th>Star</th><th class="up">+</th><th class="dn">−</th><th>Net</th><th title="His place on the club">Rank</th><th>Club avg</th></tr></thead><tbody>' +
+      body = '<table class="sqp-t"><thead><tr><th>Skill</th><th>Now</th><th>Star</th>' + (lnfOn() ? '<th title="How fast he picks it up, 20 to 79">Learn</th><th title="How fast it slips when it isn\'t trained, 20 to 79">Forget</th>' : "") + '<th class="up">+</th><th class="dn">−</th><th>Net</th><th title="His place on the club">Rank</th><th>Club avg</th></tr></thead><tbody>' +
         SITE_SK.map((k, q) => { const v = Math.round(+P[k] || 0), g = GG[P.player_id] ? GG[P.player_id][q] : 0, l = LL[P.player_id] ? LL[P.player_id][q] : 0, n = g - l, all = men.map((x) => Math.round(+x[k] || 0)), avg = all.reduce((a, b) => a + b, 0) / (all.length || 1);
           const hd = Object.keys(SQ_SK).find((h) => SQ_SK[h] === q), tier = (txt(tr, hd).match(/\d+/) || [""])[0];
-          return "<tr><th>" + AB[q] + ' <span class="muted">' + NM[q] + "</span></th><td><b>" + v + "</b></td><td>" + (tier ? tier + "★" : "") + '</td><td class="up">' + (g ? "+" + g : "") + '</td><td class="dn">' + (l ? "−" + l : "") + '</td><td class="' + (n > 0 ? "up" : n < 0 ? "dn" : "") + '"><b>' + (n > 0 ? "+" + n : n < 0 ? "−" + -n : "0") + "</b></td><td>#" + rank(all, v) + "/" + all.length + "</td><td>" + avg.toFixed(1) + "</td></tr>"; }).join("") + "</tbody></table>" +
-        '<p class="muted">+ gained, − lost and net over the last ' + RNGW + (base ? " (kit records from " + new Date(base.at).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + ")" : "") + ". Star = SmallBall's tier.</p>";
+          return "<tr><th>" + AB[q] + ' <span class="muted">' + NM[q] + "</span></th><td><b>" + v + "</b></td><td>" + (tier ? tier + "★" : "") + "</td>" + (lnfOn() ? ["l", "f"].map((x) => '<td data-sbxlfc="' + [team, P.player_id, q, x].join(":") + '">' + lnfTd(team, P.player_id, q, x) + "</td>").join("") : "") + '<td class="up">' + (g ? "+" + g : "") + '</td><td class="dn">' + (l ? "−" + l : "") + '</td><td class="' + (n > 0 ? "up" : n < 0 ? "dn" : "") + '"><b>' + (n > 0 ? "+" + n : n < 0 ? "−" + -n : "0") + "</b></td><td>#" + rank(all, v) + "/" + all.length + "</td><td>" + avg.toFixed(1) + "</td></tr>"; }).join("") + "</tbody></table>" +
+        '<p class="muted">+ gained, − lost and net over the last ' + RNGW + (base ? " (kit records from " + new Date(base.at).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + ")" : "") + ". Star = SmallBall's tier." + (lnfOn() ? " Learn and forget rates run from 20 to 79: higher learns faster, and higher forgets faster." : "") + "</p>";
     } else {
       const bc = ix("BC"), ST = heads.map((h, i) => [h, i]).filter(([h, i]) => h && i > Math.max(bc, ix("Name")) && !/^(Mood|TP|Overall)$/i.test(h));
       const num = (r, i) => { const v = parseFloat((r.children[i] ? r.children[i].textContent : "").replace(/[^\d.\-]/g, "")); return isFinite(v) ? v : null; };
@@ -30578,7 +30810,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       return cell("Team TP · " + (hrs <= 0.05 ? "full" : hrs < 1 ? "full in <1h" : "full in ≈" + Math.round(hrs) + "h"), n(Math.round(P.team_tp)) + " / " + n(mx) + '<u><s style="width:' + pc + '%"></s></u>', "Training potential left, and when every man is full again", "tp5-tp"); }
     if (x === "links") return '<div class="tp5-cl tp5-ln"><span>Kit shortcuts</span><a href="#/tickets">Tickets</a> <a href="#/hill">The Hill</a> <a href="#/tourneys">Tournaments</a> <a href="#/chat">Chat</a></div>';
     if (x === "skill") { const S = [["pitch_skill", "Pitch"], ["catch_skill", "Catch"], ["pass_power", "Throw"], ["run_speed", "Run"], ["swing_skill", "Bat Skill"], ["swing_power", "Bat Power"], ["contact_odds", "Contact"]], M = tp5Men(P), rn = tp5Rn(P); if (!M.some((m) => m.pitch_skill != null)) return "";
-      return { wide: '<table class="tp5-sk"><thead><tr><th>Player</th>' + S.map((k) => "<th>" + k[1] + "</th>").join("") + "<th>TP</th></tr></thead><tbody>" + M.map((m) => '<tr class="man" data-pid="' + esc(m.player_id) + '"><td>' + rn(m) + esc(m.name || "") + "</td>" + S.map((k) => "<td>" + Math.round(+m[k[0]] || 0) + "</td>").join("") + "<td>" + Math.round(+m.tp || 0) + "</td></tr>").join("") + "</tbody></table>" }; }
+      return { wide: '<table class="tp5-sk"><thead><tr><th>Player</th>' + S.map((k) => "<th>" + k[1] + "</th>").join("") + "<th>TP</th></tr></thead><tbody>" + M.map((m) => '<tr class="man" data-pid="' + esc(m.player_id) + '"><td>' + rn(m) + esc(m.name || "") + "</td>" + S.map((k, i) => "<td" + lnfA(m.player_id, i, m[k[0]]) + ">" + Math.round(+m[k[0]] || 0) + "</td>").join("") + "<td>" + Math.round(+m.tp || 0) + "</td></tr>").join("") + "</tbody></table>" }; }
     return "";
   }
   const tp5Spot = (k, id, P, Y) => y05Spot("team", k, Y, (x) => tp5Feat(x, id, P));
@@ -31892,7 +32124,7 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
     const b = S.b[String(m.pid)] || m.s;
     return '<div class="sbx-sth-man"><div class="sbx-sth-mh"><b>' + esc(m.name || "") + '</b><span><u style="--p:' + Math.max(0, Math.min(100, Math.round(m.tp))) + '"></u>' + Math.round(m.tp) + " TP</span></div>" +
       '<div class="sbx-sth-tl">' + m.s.map((v, j) => { const g = Math.round(((+v || 0) - (+b[j] || 0)) * 10) / 10;
-        return '<div title="' + LABH_NM[j] + '"><small>' + LABH_NM[j] + '</small><strong style="color:' + dtKcol(+v || 0) + '">' + labF(v) + "</strong><em" + (g < 0 ? ' class="dn"' : "") + ">" + (g ? (g > 0 ? "+" : "−") + labF(Math.abs(g)) : "") + "</em></div>"; }).join("") + "</div></div>";
+        return "<div" + lnfA(m.pid, j, v, LABH_NM[j]) + '><small>' + LABH_NM[j] + '</small><strong style="color:' + dtKcol(+v || 0) + '">' + labF(v) + "</strong><em" + (g < 0 ? ' class="dn"' : "") + ">" + (g ? (g > 0 ? "+" : "−") + labF(Math.abs(g)) : "") + "</em></div>"; }).join("") + "</div></div>";
   }
   function mountStHdr() {
     let h = document.getElementById("sbx-sthdr");
@@ -34931,6 +35163,8 @@ html.sbx-y05h.sbx-g5 main { --ink-3: var(--ink-2, #475569); --muted: var(--ink-2
       for (let j = 0; j < 7; j++) { const d = (+y[j] || 0) - (+x[j] || 0); if (d > 0) G[id][j] += d; else L[id][j] += d; } }
     return { G, L, from: pts[0].at, thin: pts[0].at > start + .25 * days * 864e5 };
   }
+  // 🧬 the tag kit.js reads for its learn and forget hover (the kit switch sets html data-sbx-lnf); more = the tile's own hover text, kept as its last line
+  const lnfT = (pid, j, v, more) => document.documentElement.dataset.sbxLnf === "1" ? ` data-sbxlf="${pid}:${j}:${v}"${more ? ` data-sbxlfx="${dsbEsc(more)}"` : ""} title=""` : "";
   function dsbTable(t, R, kind) {
     const act = t.men[t.active], rg = kind === "skill" ? null : dsbRange(kind), X = rg && rg[2] ? dsbHist(t, R, rg[2]) : null;
     const chg = new Map(R.map((r) => { const v = X ? X[kind === "gain" ? "G" : "L"][r.m.pid] : r.d.map((d) => kind === "gain" ? Math.max(0, d) : Math.min(0, d)); return [r, v.concat(v.reduce((a, d) => a + d, 0))]; }));   // [7] = his total
@@ -34943,7 +35177,7 @@ html.sbx-y05h.sbx-g5 main { --ink-3: var(--ink-2, #475569); --muted: var(--ink-2
     const head = `<div class="sbx-dsb-r sbx-dsb-h"><span class="sbx-dsb-nm" data-sbxs="">#&nbsp;Man</span>${DSB_SK.map((h, j) => `<span class="${sk === j ? "sbx-on" : ""}" data-sbxs="${j}" title="Sort by ${DSB_SKN[j]}">${h}</span>`).join("")}${X ? `<span class="${sk === 7 ? "sbx-on" : ""}" data-sbxs="7" title="Sort by total">Total</span>` : `<span>${kind === "skill" ? "TP" : "TP used"}</span>`}</div>`;
     const row = (r) => `<div data-sbxi="${r.i}" class="sbx-dsb-r${r.m === act ? " sbx-act" : ""}" title="Pick ${dsbEsc(r.name)}"><span class="sbx-dsb-nm"><s>${r.n}</s>${dsbEsc(r.name)}</span>` +
       r.s.map((v, j) => { const d = kind === "skill" ? r.d[j] : chg.get(r)[j];
-        if (kind === "skill") return `<span style="color:${dsbCol(v)}!important">${v}${d > 0 ? `<i class="sbx-dsb-up sbx-dsb-sup">+${d}</i>` : ""}</span>`;
+        if (kind === "skill") return `<span${lnfT(r.m.pid, j, v)} style="color:${dsbCol(v)}!important">${v}${d > 0 ? `<i class="sbx-dsb-up sbx-dsb-sup">+${d}</i>` : ""}</span>`;
         if (kind === "gain") return d > 0 ? `<span class="sbx-dsb-up">+${d}</span>` : `<span class="sbx-dsb-z">·</span>`;
         return d < 0 ? `<span class="sbx-dsb-dn">${d}</span>` : `<span class="sbx-dsb-z">·</span>`; }).join("") +
       (X ? `<span class="sbx-dsb-${chg.get(r)[7] ? (kind === "gain" ? "up" : "dn") : "z"}">${chg.get(r)[7] ? (kind === "gain" ? "+" : "") + chg.get(r)[7] : "·"}</span>` : `<span class="sbx-dsb-tp">${kind === "skill" ? r.tp + "%" : r.tpUsed}</span>`) + "</div>";
@@ -34983,7 +35217,7 @@ html.sbx-y05h.sbx-g5 main { --ink-3: var(--ink-2, #475569); --muted: var(--ink-2
       tn("on target", pc(skl)), tn("last 10", pw && pw.length ? `${av(pw.map((p) => p.ft))} ft · HR ${hr}/${pw.length}` : "–"), tn("contact", pc(ct))];
     const tpL = Math.round(+t.srv.fitLeft(pid) || 0), up = r.d.reduce((a, v) => a + Math.max(0, v), 0), dn = r.d.reduce((a, v) => a + Math.min(0, v), 0);
     return `<div class="sbx-dsb-mc"><div class="sbx-dsb-ml"><div class="sbx-dsb-hd" title="${dsbEsc(r.name)} · mood ${r.mood}"><b>${dsbEsc(r.name)}</b><span>#${r.n} · ${dsbEsc(r.pos)}${r.m.lefty ? " · L" : ""}</span><span style="margin-left:auto" title="${r.tpUsed} TP used since DT opened">Today <i class="sbx-dsb-up" style="font-style:normal;font-weight:800">+${up}</i>${dn ? ` <i class="sbx-dsb-dn" style="font-style:normal;font-weight:800">${dn}</i>` : ""}</span></div>` +
-      `<div class="sbx-dsb-sk">${r.s.map((v, j) => `<div style="--c:${dsbTier(v)}" title="${DSB_SKN[j]} ${v}${tip[j] ? " · " + tip[j] : ""}"><span>${DSB_SKM[j]}</span><b${v > 99 ? ' class="sbx-dsb-100"' : ""}>${v}</b>${r.d[j] > 0 ? `<i class="sbx-dsb-up">+${r.d[j]}</i>` : r.d[j] < 0 ? `<i class="sbx-dsb-dn">${r.d[j]}</i>` : ""}</div>`).join("")}</div>` +
+      `<div class="sbx-dsb-sk">${r.s.map((v, j) => `<div style="--c:${dsbTier(v)}" ${lnfT(pid, j, v, tip[j]) || `title="${DSB_SKN[j]} ${v}${tip[j] ? " · " + tip[j] : ""}"`}><span>${DSB_SKM[j]}</span><b${v > 99 ? ' class="sbx-dsb-100"' : ""}>${v}</b>${r.d[j] > 0 ? `<i class="sbx-dsb-up">+${r.d[j]}</i>` : r.d[j] < 0 ? `<i class="sbx-dsb-dn">${r.d[j]}</i>` : ""}</div>`).join("")}</div>` +
       "</div>" +
       `<div class="sbx-dsb-ring" style="--p:${Math.max(0, Math.min(100, r.tp))}" title="${tpL} TP left (${r.tp}%)"><div><b>${tpL}</b><span>TP left</span></div></div></div>`;
   }
