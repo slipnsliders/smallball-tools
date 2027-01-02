@@ -9,7 +9,7 @@ const tz = (d, zone, o) => Object.fromEntries(new Intl.DateTimeFormat("en-US", {
 
 export const code_ = code;
 export function world() {
-  const W = { t: Date.parse("2027-01-05T18:00:00Z"), sheets: {}, props: {}, sent: [], gh: [], mail: [], answer: 204, choices: [], alerts: [] };
+  const W = { arts: [], art: null, t: Date.parse("2027-01-05T18:00:00Z"), sheets: {}, props: {}, sent: [], gh: [], mail: [], answer: 204, choices: [], alerts: [] };
   class D extends Date { constructor(...a) { a.length ? super(...a) : super(W.t); } static now() { return W.t; } }
   const sheet = (n) => { const rows = []; return W.sheets[n] = { rows, getName: () => n, setFrozenRows() {}, appendRow: (r) => rows.push(r.map(sheetVal)), getDataRange: () => ({ getValues: () => rows.map((r) => [...r]) }),
     getLastRow: () => rows.length, getRange: (r, c, h) => ({ clearContent: () => rows.splice(r - 1, h),  setValues: (v) => v.forEach((x, i) => { rows[r - 1 + i] = x.map(sheetVal); }), setValue: (v) => { rows[r - 1][c - 1] = sheetVal(v); }, getValue: () => rows[r - 1][c - 1] }) }; };
@@ -23,9 +23,9 @@ export function world() {
     MailApp: { sendEmail: (...a) => W.mail.push(a) }, ScriptApp: { getProjectTriggers: () => [], newTrigger: () => any },
     FormApp: { create: () => form, openById: () => form, createTextValidation: () => any, PageNavigationType: {}, EmailCollectionType: {}, DestinationType: {}, ItemType: {} },
     ContentService: { MimeType: {}, createTextOutput: (t) => ({ setMimeType: () => t }) },
-    UrlFetchApp: { fetch: (u, o) => { if (u === "https://matches.test/") return { getResponseCode: () => W.file ? 200 : 404, getContentText: () => typeof W.file === "string" ? W.file : JSON.stringify(W.file) }; const b = o.payload && JSON.parse(o.payload); if (/api\.github/.test(u)) { if (o.method === "put") W.gh.push({ u, b: JSON.parse(Buffer.from(b.content, "base64")) }); return { getResponseCode: () => (o.method === "put" ? 200 : 404), getContentText: () => "{}" }; } if (W.answer < 300) W.sent.push({ u, ...b }); return { getResponseCode: () => W.answer }; } },
+    UrlFetchApp: { fetch: (u, o) => { if (u === "https://matches.test/") return { getResponseCode: () => W.file ? 200 : 404, getContentText: () => typeof W.file === "string" ? W.file : JSON.stringify(W.file) }; const b = o.payload && JSON.parse(o.payload); if (/\/cup\/art$/.test(u)) { W.arts.push(b.art); return { getResponseCode: () => (W.art ? 200 : 500), getContentText: () => JSON.stringify(W.art || { ok: false }) }; } if (/api\.github/.test(u)) { if (o.method === "put") W.gh.push({ u, b: JSON.parse(Buffer.from(b.content, "base64")) }); return { getResponseCode: () => (o.method === "put" ? 200 : 404), getContentText: () => "{}" }; } if (W.answer < 300) W.sent.push({ u, ...b }); return { getResponseCode: () => W.answer }; } },
     Utilities: { DigestAlgorithm: {}, Charset: {}, computeDigest: (_, t) => crypto.createHash("md5").update(t).digest(), base64Encode: (x) => Buffer.from(x).toString("base64"),
-      formatDate: (d, z, f) => { const p = tz(d, z); return f === "yyyy-MM-dd" ? `${p.year}-${p.month}-${p.day}` : `${p.weekday} ${p.month}/${p.day} ${p.hour}:${p.minute}`; },
+      formatDate: (d, z, f) => { const p = tz(d, z); return f === "H" ? String(Number(p.hour)) : f === "yyyy-MM-dd" ? `${p.year}-${p.month}-${p.day}` : `${p.weekday} ${p.month}/${p.day} ${p.hour}:${p.minute}`; },
       parseDate: (s, z) => { const m = s.match(/\d+/g).map(Number), g = Date.UTC(m[0], m[1] - 1, m[2], m[3] || 0, m[4] || 0), p = tz(new Date(g), z); return new D(2 * g - Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute)); } } });
   vm.runInContext(code + "\nthis.K={ACT,Q,TOP_CHOICE};", G);
   W.G = G; G.setup(); W.sheets.Config.rows.find((r) => r[0] === "MATCH_FILE")[1] = "OFF"; W.sheets.Config.rows.find((r) => r[0] === "MATCH_HOURS")[1] = 3;   // form only, unless a test turns the file on
