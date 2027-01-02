@@ -1,7 +1,6 @@
 // ⚽ Soccer match results robot (Benton, Jan 1 2027: "we need auto reporting", for Keep the Cup). Every 5 minutes it reads SmallBall
 // Soccer's match lists with the sign-in and keeps docs/soccer/matches.json: finished matches of the last 7 days, all kinds.
-// READ-ONLY on SmallBall. Only matches whose showing is over, so no spoilers. Numbers only: no owner names, no skills; it never opens a
-// match's own record (that holds both clubs' skills). Run by .github/workflows/soccer-matches.yml.
+// READ-ONLY on SmallBall. Only matches whose showing is over, so no spoilers. Numbers only: no owner names. Reads the club and match lists only. Run by .github/workflows/soccer-matches.yml.
 //   matches.json  { v, checked: when the last reading without errors began, matches: [[match, home club, away club, home goals, away goals, "big" | "exhibition", show from, show until, when Play was pressed (null if not known)], ...newest first] }
 //   SB_COOKIE=... node scripts/soccer-matches.mjs [--out docs/soccer/matches.json] [--cache <file>] [--pause 300] [--base http://...]
 // --cache: what the last reading knew, so the next one only asks about clubs that played since. No cache = every club's list is read.

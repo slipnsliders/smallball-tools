@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Skins (phone and iPad)
 // @namespace    slipnsliders.smallball.skins
-// @version      1.463.1
+// @version      1.464.1
 // @description  Shows the stadium skins you picked in the Club Kit (🏟 Skins) in SmallBall's game player, and brings the living ones to life. Goes with the phone or iPad Club Kit. Nothing is sent anywhere.
 // @match        https://play.smallball.com/training*
 // @run-at       document-start

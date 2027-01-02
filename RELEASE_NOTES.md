@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.463.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.463.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.463.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.463.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.464.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.464.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.464.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.464.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.70 |
@@ -16,6 +16,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - ⚾⚽ **New SmallBall.Club logo** (website, live now): one ball for both games, baseball stitches on the left and soccer panels on the right.
+- ⚽📊 **Soccer Real Stats** (website): every SmallBall Soccer match with a win chance picture, box scores, men, clubs and the best single matches, at smallball.club/soccer/realstats/. A ⚾/⚽ switch sits at the top of both Real Stats pages.
 - 🏁 **Race to 9★ in the Morning Round-Up** (Tournament Central 4.73): the top five clubs started since SmallBall came back, how far each is from 9★, who moved since yesterday, and where your own clubs stand. Full standings: [Real Stats](https://smallball.club/realstats/#/race9).
 - ⚽ **SmallBall Soccer is open, and the tracker is caught up** (website, live now): [smallball.club/soccer](https://smallball.club/soccer/) now has how the game plays, how to start a club, and the clubs the forum knows about so far.
 - 🗓 **Season changes are on Sundays now** (website and bots, live now): SmallBall moved the end of Season 486 to Sunday, January 3 at 9 PM Eastern. Slow Pitch sign-ups move with it and close Monday at 9 AM Eastern (Tournament Central 4.72), and your free Season 486 card pack opens Sunday night, after the season ends.
@@ -48,6 +49,13 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎨 **On the drawing board** (website): Team Small vs. Team Ball and other Sim Cup ideas being tested, with a link to send yours.
 - 🎬 Website front page: each visit opens on the next picture (ballpark, film, Soccer), and they keep turning while your mouse rests on them.
 - 👋 **Welcome Wagon** (website): [smallball.club/welcome](https://smallball.club/welcome/) lists SmallBall's newest owners. Pick one, copy a starter note, and say hello with a SmallBall Note Card or a game. Its trainer link now carries the club and your words, ready for a kit that can fill the note in. Every card now says when they joined and shows the owner's own little man in their club's colors. New owners who are playing come first, a Recently welcomed list says who said hello, and returning owners have a Welcome back group. The wagon itself rolls across the top of the page.
+
+## January 1, 2027 (Club Kit 1.464.1: soccer trainer on phones, Lab only)
+- 🧪 **Phone and iPad Lab:** a new one-screen layout for the soccer trainer, being tried out. Nothing changes unless you turned the Lab on.
+
+## January 1, 2027 (Club Kit 1.464.0: your star league from the Games page)
+- 🌟 **Your star league, one press from Games.** A button in the row of tabs, like “8★ League”, opens every club at your star rating with your own club lit up. It follows the club you're playing as. On computers, phones and iPads.
+- 🗂️ The Games page tabs all stay in sight on computers and iPads: when they don't fit on one line, they use two.
 
 ## January 1, 2027 (Club Kit 1.463.1: the New Games page stays as a choice)
 - ⚔️ **New Games page**: the vote is over and it stays as a switch you can turn on, in ⚙ → Settings → 📋 Games, Leagues & Explorer. Everyone keeps the Games page they have now. The voting pop-up and buttons are gone.

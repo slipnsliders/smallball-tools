@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.463.1
+// @version      1.464.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -193,6 +193,424 @@ html[data-sbx-sport="row"] header.top #who select{min-width:0;flex:0 1 auto}`;
   hook(); draw();
   setInterval(() => { if (!document.hidden) { hook(); draw(); } }, 500);
 })();
+if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q) localStorage.setItem("sbx-lab", q[1]); return /^\/soccer(?:\/|$)/.test(location.pathname) && localStorage.getItem("sbx-lab") === "1"; } catch (_) { return false; } })()) {
+// 👟 Soccer Standard Trainer drills (Benton, Jan 1 2027: "What similar modes to around the horn, cleats off, etc could we do for soccer ST? ... a few
+// more specialized stations than one giant field?" then "all those modes are great, and we can add lines to the trainer"). Private kit only for now.
+//  - One row of options, and each one turns off the skills it doesn't train (Benton, Jan 1: "Id rather the options turn the skills off. Having individual
+//    buttons feels too much"). A rep in a skill that's off earns nothing and spends no TP (the page's own count for it is emptied before the page reads it).
+//    Boots Off = open play without Running and Reaction, like baseball's Cleats Off. Those two are about 80% of all reps in open play.
+//  - Rotate (Benton, Jan 1: "Make rotating men easy"): one tap moves every group to the next station; Auto does it every 2 minutes.
+//  - Drills: your men are placed in groups on the page's own field, each group keeps its own ball, and the lines are painted on the grass under them.
+//    Carry a man anywhere and he joins the nearest group. Nothing is sent or read here, and your lineup is never touched. Deluxe Trainer: always off.
+(() => {
+  "use strict";
+  if (!/^\/soccer(?:\/|$)/.test(location.pathname) || window.top !== window || window.__sbxSocDrills) return;
+  const FX = 16777216, $ = (id) => document.getElementById(id), KEY = "sbx-soc-drill";
+  const SK = ["runPower", "kickPower", "aim", "dribble", "drive", "intercept", "reaction", "jumpSkill", "catchSkill"], KEEP = ["jumpSkill", "catchSkill"];
+  // places are the page's own field spots: goal line x -50 to midfield x 10, y -30 to 34
+  const ring = (name, x, y, r, reps, job) => ({ name, x, y, r, reps, job }), box = (reps) => ({ name: "Shooting line", box: 1, x: -39, y: 0, reps });
+  const DRILLS = {
+    open: { name: "Open play", tip: "SmallBall's own free practice. Every skill trains.", at: [] },
+    boots: { name: "👟 Boots Off", tip: "Open play with Running and Reaction off, so your TP goes into the ball skills.", off: ["runPower", "reaction"], at: [] },
+    shoot: { name: "Shooting line", tip: "Trains Kicking and Aiming, plus Jumping and Catching for your keeper. Up to eight men shoot and the rest pass it around.", at: [box(["kickPower", "aim"]), ring("Passing ring", -8, 4, 12, ["kickPower", "aim"])], first: 8 },
+    ring: { name: "Around the Box", tip: "Trains Kicking and Aiming on the outside of each ring, and Intercepting for the man in the middle.", at: [ring("Ring 1", -28, 3, 11, ["kickPower", "aim"]), ring("Ring 2", -3, 3, 11, ["kickPower", "aim"])], mid: 1 },
+    keeper: { name: "Keeper day", tip: "Trains only your keeper's Jumping and Catching. Everyone else shoots at him and spends no TP.", at: [box([])], first: 15 },
+    duel: { name: "1-on-1", tip: "Trains Dribbling and Driving for the man on the ball, and Intercepting for the man after it. They take turns on their own.", at: [["Zone 1", -30, 14], ["Zone 2", -5, 14], ["Zone 3", -18, -14]].map(([n, x, y]) => ({ ...ring(n, x, y, 10, []), duel: 1 })) },
+    three: { name: "3 stations", tip: "Shooting line: Kicking, Aiming. Passing ring: those plus Intercepting. Dribble box: Dribbling, Driving, Intercepting.", at: [box(["kickPower", "aim"]), ring("Passing ring", -8, 19, 10, ["kickPower", "aim", "intercept"]), ring("Dribble box", -8, -15, 11, ["dribble", "drive", "intercept"], "drive")], first: 5 }
+  };
+  let drill = "open", auto = false, turned = 0, D = null, note = "";
+  try { if (localStorage.getItem(KEY) === "boots") drill = "boots"; } catch (_) {}
+  const save = () => { try { drill === "boots" ? localStorage.setItem(KEY, drill) : localStorage.removeItem(KEY); } catch (_) {} };   // Boots Off stays on after a refresh; a drill doesn't
+  const wanted = () => { try { return JSON.parse(localStorage.getItem("sbx-features") || "{}")?.socdrills !== false; } catch (_) { return true; } };
+  const T = () => { try { return window.trainer || null; } catch (_) { return null; } };
+  const isST = () => { const h = document.querySelector("#training .dthead"); return !!$("training") && !$("training").hidden && !(h && h.getClientRects().length); };
+
+  // ---- reps that count
+  const hooked = new WeakSet();
+  function hook(f) {
+    if (!f || hooked.has(f) || typeof f.step !== "function" || !f.team) return;
+    const step = f.step;
+    f.step = function (ms) {
+      const r = step.call(this, ms);
+      if (wanted() && (DRILLS[drill].off || D) && isStNow) for (let i = 0; i < 15; i++) {
+        const live = this.team.getPlayer(i)?.live?.(); if (!live) continue;
+        const can = D && D.f === this ? D.reps(i) : null;
+        for (const k of SK) if (live[k] && (DRILLS[drill].off?.includes(k) || (can && !can.includes(k)))) live[k].train_ = 0;
+      }
+      return r;
+    };
+    // where you let go of a man. He trails behind your hand, so after a quick flick he can land short: the spot you meant still counts
+    const put = f.put;
+    if (typeof put === "function") f.put = function (b, x, y, ...a) { const r = put.call(this, b, x, y, ...a); if (D && D.f === this) { const i = this.who(b); if (D.grp.has(i)) D.want.set(i, [x, y, Date.now()]); } return r; };
+    hooked.add(f);
+  }
+  let isStNow = false;
+
+  // ---- drills
+  function stop() {
+    if (!D) return; const d = D; D = null;
+    for (const k of ["inPlay", "others", "chase", "press", "roam", "stir", "haveBall_2", "sweep"]) delete d.act[k];
+    for (const i of d.grp.keys()) d.f.job(i, "");
+    try { if (d.ground.painting === d.paint) d.ground.painting = d.was; } catch (_) {}
+    try { d.f.positions({}, () => true); } catch (_) {}
+  }
+  function start(id, groups) {
+    const had = !!D; stop(); drill = id; note = ""; turned = Date.now();
+    const t = T(), def = DRILLS[id]; if (!t || !def.at.length || !isST()) { if (def.at.length) drill = "open"; else if (t && had) $("fill")?.click(); save(); return draw(); }
+    const f = t.field, act = f.openAct; if (!act) { drill = "open"; note = "The field is still getting ready. Try again in a moment."; return draw(); }
+    const men = []; for (let i = 0; i < 15; i++) if (f.station(i) === "play" && t.club.men[i].tp >= 5) men.push(i);
+    if (men.length < 4) { drill = "open"; note = "You need at least four men on the field with TP."; return draw(); }
+    const grp = new Map(), at = def.at, homes = {};   // man -> group number
+    const rings = at.map((z, n) => n).filter((n) => !at[n].box);
+    if (groups) { groups.forEach((l, g) => l.forEach((i) => { if (men.includes(i)) grp.set(i, g); })); for (const i of men) if (!grp.has(i)) grp.set(i, at.length - 1); }
+    else {
+      const rest = men.slice();
+      if (at[0].box) { const n = id === "three" ? Math.min(5, Math.ceil(rest.length / 3)) : Math.min(def.first, at.length > 1 ? Math.max(1, rest.length - 3) : rest.length); rest.splice(0, n).forEach((i) => grp.set(i, 0)); }
+      rest.forEach((i, k) => grp.set(i, rings[Math.floor(k * rings.length / rest.length)]));
+    }
+    const mids = new Set(), f2 = (i) => f.body(f.bodyOf(i));
+    at.forEach((z, n) => { if (z.box) return; const us = [...grp].filter((e) => e[1] === n).map((e) => e[0]); us.forEach((i, k) => {
+      if (def.mid && us.length > 3 && k === 0) { mids.add(i); homes[i] = [z.x, z.y]; return; }
+      const m = def.mid && us.length > 3 ? us.length - 1 : us.length, j = def.mid && us.length > 3 ? k - 1 : k, a = 2 * Math.PI * j / m; homes[i] = [z.x + Math.cos(a) * z.r * .8, z.y + Math.sin(a) * z.r * .8]; }); });
+    act.calmStrikers?.();
+    D = { id, f, act, ground: t.ground, grp, mids, at, set: new Map(), want: new Map(), ball: new WeakMap(),
+      reps(i) { const g = grp.get(i); if (f.bodyOf(i) >= 0 && f.station(i) === "goal") return KEEP; if (g === undefined) return all; if (at[g].duel) { const p = d0.pair?.get(g); return !p ? [] : p[0] === i ? ["dribble", "drive"] : p[1] === i ? ["intercept"] : []; } return def.mid && mids.has(i) ? ["intercept"] : at[g].reps; } };
+    const d0 = D, all = [...new Set(at.flatMap((z) => z.duel ? ["dribble", "drive", "intercept"] : z.reps))];
+    const d = D, who = (b) => grp.get(f.who(act.indexOf(b)));
+    // each ball belongs to one group: only its men chase it, press it and get the pass
+    const own = (b) => { if (!rings.length) return -1; let g = d.ball.get(b); if (g === undefined) { const all = [act.playBall, ...act.extras].filter(Boolean), n = all.indexOf(b); g = rings[(n < 0 ? 0 : n) % rings.length]; d.ball.set(b, g); } return g; };
+    const P = Object.getPrototypeOf(act); let only = null;
+    act.inPlay = function () { const l = P.inPlay.call(this); return only === null ? l : l.filter((m) => { const g = who(m); return g === undefined || g === only; }); };
+    act.others = function (m) { const g = who(m), l = P.others.call(this, m), same = g === undefined ? l : l.filter((o) => who(o) === g); return same.length ? same : l; };
+    for (const k of ["chase", "press"]) act[k] = function (b, ...a) { const keep = only; only = b === this.keeperBall ? null : own(b); try { return P[k].call(this, b, ...a); } finally { only = keep; } };
+    // a man looks for the ball of his own group, never the nearest one of somebody else's
+    const among = (g, a, fn) => { const pb = a.playBall, ex = a.extras, mine = [pb, ...ex].filter((b) => b && own(b) === g), keep = only; a.playBall = mine[0] || null; a.extras = mine.slice(1); only = g; try { return fn(); } finally { a.playBall = pb; a.extras = ex; only = keep; } };
+    act.roam = function (m) { const g = who(m); if (g === undefined || !rings.includes(g)) return P.roam.call(this, m);
+      const h = this.homes.get(this.indexOf(m)); if (!h) return among(g, this, () => P.roam.call(this, m));
+      const C = Object.getPrototypeOf(m.getD2()).constructor; m.runTo_1(new C().$D2_2(Math.round((h[0] + (Math.random() - .5) * 5) * FX), Math.round((h[1] + (Math.random() - .5) * 5) * FX))); };
+    act.stir = function () { for (const g of rings) among(g, this, () => P.stir.call(this)); };
+    // passing groups: a loose ball that left the ring goes back to the middle of it, and a man without it stays near his spot on the ring
+    act.sweep = function () {
+      P.sweep.call(this);
+      for (const b of [this.playBall, ...this.extras]) { const z = b && at[own(b)]; if (!z || z.box || z.duel || b.takenBy() || this.lure?.ball === b) continue;
+        const p = b.at(), x = p.getX() / FX, y = p.getY() / FX; if (Math.hypot(x - z.x, y - z.y) < z.r + 5) continue;
+        const m = f.body(0), C = Object.getPrototypeOf(m.getD2()).constructor; b.stop(); b.standAt_1(new C().$D2_2(Math.round(z.x * FX), Math.round(z.y * FX))); }
+    };
+    if (at.some((z) => z.duel)) duels(d, P, among, own);
+    for (const [i, g] of grp) if (at[g].job) f.job(i, at[g].job);
+    if (rings.length && f.playBalls < Math.min(3, rings.length)) f.setBalls(Math.min(t.club.balls ?? 3, rings.length));
+    f.places(homes);
+    for (const [i, xy] of Object.entries(homes)) d.set.set(+i, xy);
+    // the box: each man gets a shooting spot, the same note the page makes when you carry a man into the box, and he runs there himself. Orders go through its own queue
+    let Order = null; const send = f.send; try { f.send = (a) => { Order = a.constructor; }; f.focus(-1); } finally { if (Object.hasOwn(f, "send")) delete f.send; if (f.send !== send) f.send = send; }
+    const line = [...grp].filter((e) => at[e[1]].box).map((e) => e[0]);
+    line.forEach((i, k) => { const y = line.length > 1 ? -15 + 30 * k / (line.length - 1) : 0, x = k % 2 ? -35 : -40; d.set.set(i, "box");
+      f.send(new Order(() => { const n = f.bodyOf(i), b = f.body(n); act.homes.set(n, [x, y]); act.noise.set(n, [0, 0]); act.strikers.set(b, { at: act.standing(x, y), ball: null, shot: -1e9, sent: act.ms, since: act.ms }); act.zoneTraining_1(b); })); });
+    save(); paint(d); draw();
+  }
+  // Rotate: 3 stations = every group moves on one station. Shooting line = the men who were passing step into the box. Around the Box = the next man goes in the middle
+  const turns = () => !!D && ["shoot", "ring", "three"].includes(D.id);
+  function rotate() {
+    if (!turns()) return; const id = D.id; let g = D.at.map((z, n) => [...D.grp].filter((e) => e[1] === n).map((e) => e[0]));
+    if (id === "three") g.unshift(g.pop());
+    else if (id === "ring") g = g.map((l) => { const m = l.find((i) => D.mids.has(i)), q = l.filter((i) => i !== m); return m === undefined ? l : [...q, m]; });
+    else { const n = g[0].length, l = [...g[1], ...g[0]]; g = [l.slice(0, n), l.slice(n)]; }
+    start(id, g);
+  }
+  // 1-on-1: in each zone one man has the ball and keeps driving it away from the other; the rest of the group waits at the edge. Turns change every 12 seconds of practice
+  function duels(d, P, among, own) {
+    const { act, f, at } = d; d.pair = new Map(); let turn = 0, since = act.clock; const tries = new Map();
+    const body = (i) => f.body(f.bodyOf(i)), men = (g) => [...d.grp].filter((e) => e[1] === g && f.station(e[0]) === "play").map((e) => e[0]);
+    const xy = (b) => { const p = b.getD2(); return [p.getX() / FX, p.getY() / FX]; }, spot = (m, x, y) => { const p = m.getD2(), C = act.randomSource && Object.getPrototypeOf(p).constructor; return new C().$D2_2(Math.round(x * FX), Math.round(y * FX)); };
+    const deal = () => at.forEach((z, g) => { const l = men(g); d.pair.set(g, l.length ? [l[turn % l.length], l[(turn + 1) % l.length]] : []); });
+    deal();
+    act.haveBall_2 = function (m, b) {
+      const i = f.who(this.indexOf(m)), g = d.grp.get(i), z = at[g], p = d.pair.get(g);
+      if (b === this.keeperBall || !z || !z.duel || !p || own(b) !== g) return P.haveBall_2.call(this, m, b);
+      this.chasers.delete(b);
+      // he won it, or the two of them are stuck on it (more than 3 touches in half a second): the ball goes to a fresh spot in the zone and they go again
+      const t = (tries.get(b) || 0) + 1; tries.set(b, t);
+      if (i !== p[0] || t > 3) { const a = Math.random() * 2 * Math.PI; b.stop(); b.standAt_1(spot(m, z.x + Math.cos(a) * z.r * .6, z.y + Math.sin(a) * z.r * .6)); this.zoneTraining_1(m); return; }
+      const [x, y] = xy(m), [ex, ey] = p[1] === undefined || p[1] === i ? [z.x, z.y] : xy(body(p[1])); let best = null, far = -1;
+      for (let n = 0; n < 8; n++) { const a = Math.random() * 2 * Math.PI, q = [z.x + Math.cos(a) * z.r * .75, z.y + Math.sin(a) * z.r * .75], s = Math.hypot(q[0] - ex, q[1] - ey) - .3 * Math.abs(Math.hypot(q[0] - x, q[1] - y) - 7); if (s > far) { far = s; best = q; } }
+      m.driveTo(b, spot(m, ...best));
+    };
+    act.sweep = function () {
+      if (this.clock - since > 12) { since = this.clock; turn++; deal(); }
+      tries.clear(); P.sweep.call(this);
+    };
+    act.stir = function () {};
+    act.roam = function (m) { const i = f.who(this.indexOf(m)), h = this.homes.get(this.indexOf(m)); if (!h || d.pair.get(d.grp.get(i))?.includes(i)) return P.roam.call(this, m); m.runTo_1(spot(m, h[0] + (Math.random() - .5) * 3, h[1] + (Math.random() - .5) * 3)); };
+    const go = function (b, holder) {
+      const g = own(b), p = d.pair.get(g); if (!p?.length) return;
+      const a = body(p[0]), e = p[1] === undefined || p[1] === p[0] ? null : body(p[1]);
+      if (!holder) { if (!a.tackling()) a.gotoBall(b); if (e && !e.tackling()) e.gotoBall(b); this.chasers.set(b, e ? [a, e] : [a]); return; }
+      if (holder !== a) return;
+      if (e && !e.tackling()) { const [x, y] = xy(e), [hx, hy] = xy(a); e.gotoBall(b); this.chasers.set(b, [e]); if (Math.hypot(x - hx, y - hy) > 12) return; }
+    };
+    act.chase = function (b) { return b === this.keeperBall ? P.chase.call(this, b, 0) : go.call(this, b, null); };
+    act.press = function (b, m) { return go.call(this, b, m); };
+  }
+  // a man carried somewhere else joins the group he was dropped in
+  function follow() {
+    const d = D; if (!d) return;
+    if (T()?.field !== d.f || !isST() || d.f.openAct !== d.act) { stop(); drill = "open"; return; }
+    for (const [i, [x, y, at]] of d.want) {
+      if (Date.now() - at < 600 || d.ground.hand) continue; d.want.delete(i); if (d.f.station(i) !== "play") continue;
+      let to = -1, near = 1e9; d.at.forEach((z, n) => { const q = z.box ? (x < -33.5 && Math.abs(y) < 20.2 ? -99 : 1e8) : Math.hypot(x - z.x, y - z.y) - z.r; if (q < near) { near = q; to = n; } });
+      if (to >= 0 && to !== d.grp.get(i)) return join(i, to);
+    }
+    for (const [i, g] of d.grp) {
+      const b = d.f.bodyOf(i), h = d.act.homes.get(b), was = d.set.get(i); if (!h || d.f.station(i) !== "play") continue;
+      if (was === "box" ? d.act.strikers.has(d.f.body(b)) : was && Math.hypot(h[0] - was[0], h[1] - was[1]) < .5) continue;
+      if (was === "box" && !d.seen?.has(i)) { (d.seen ||= new Set()).add(i); continue; }
+      let to = g, near = 1e9; d.at.forEach((z, n) => { const q = z.box ? (d.act.strikers.has(d.f.body(b)) ? -99 : 1e8) : Math.hypot(h[0] - z.x, h[1] - z.y) - z.r; if (q < near) { near = q; to = n; } });
+      const z = d.at[to]; if (!z.box && near > 0) { const k = z.r * .8 / (near + z.r); h[0] = z.x + (h[0] - z.x) * k; h[1] = z.y + (h[1] - z.y) * k; }   // dropped outside the line: he takes a spot just inside it
+      if (to !== g) d.f.job(i, d.at[to].job || ""); d.grp.set(i, to); d.mids.delete(i); d.set.set(i, d.at[to].box ? "box" : [...h]);
+    }
+  }
+  // lines on the grass: a copy of the page's own field picture with the groups drawn on it, so your men run over the lines
+  function paint(d) {
+    const g = d.ground, src = g.painting; if (!src) return; const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height; if (!w || !h) return;
+    const r = g.canvas.getBoundingClientRect(), i = g.canvas.width / r.width, A = g.paintAt;
+    const pt = (x, y) => { const c = g.client(x, y); return [(((c[0] - r.left) * i - g.ox) / g.k - A.x) * w / A.w, (((c[1] - r.top) * i - g.oy) / g.k - A.y) * h / A.h]; };
+    const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"), s = w / A.w; x.drawImage(src, 0, 0, w, h);
+    x.lineJoin = "round";
+    for (const z of d.at) {
+      const line = z.box ? [[-49.5, -20], [-33.5, -20], [-33.5, 20], [-49.5, 20]] : Array.from({ length: 48 }, (_, n) => [z.x + Math.cos(n * Math.PI / 24) * z.r, z.y + Math.sin(n * Math.PI / 24) * z.r]);
+      x.beginPath(); line.forEach((p, n) => { const q = pt(...p); n ? x.lineTo(...q) : x.moveTo(...q); }); x.closePath();
+      x.fillStyle = "rgba(255,255,255,.07)"; x.fill(); x.strokeStyle = "#ffd34d"; x.lineWidth = 2.5 * s; x.setLineDash([9 * s, 6 * s]); x.stroke(); x.setLineDash([]);
+      const q = z.box ? pt(-41, 21.5) : pt(z.x, z.y + z.r + 1.6);
+      x.font = `700 ${14 * s}px Barlow,system-ui,sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.lineWidth = 4 * s; x.strokeStyle = "rgba(0,0,0,.65)"; x.strokeText(z.name, ...q); x.fillStyle = "#fff"; x.fillText(z.name, ...q);
+    }
+    d.was = src; d.paint = c; g.painting = c;
+  }
+
+  // ---- the row above the trainer
+  const CSS = `#sbx-socdr{display:flex;flex-direction:column;gap:6px;margin:0 0 8px;font:700 14px/1.2 Barlow,system-ui,sans-serif}
+#sbx-socdr .w{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#sbx-socdr .l{min-width:44px}
+#sbx-socdr button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 11px;border-radius:8px;border:1px solid #2a3c66;background:#13254a;color:#f4ebd9;font:700 14px/1 Barlow,system-ui,sans-serif;cursor:pointer}
+#sbx-socdr button:hover{background:#2a3c66}
+#sbx-socdr button:focus-visible{outline:3px solid #f5b301;outline-offset:2px}
+#sbx-socdr .w button[aria-pressed="true"]{background:#f5b301;color:#111;border-color:#f5b301}
+#sbx-socdr .r{display:inline-flex;gap:6px;margin-left:10px}
+#sbx-socdr .r[hidden]{display:none}
+#sbx-socdr .r button{background:#15803d;border-color:#15803d;color:#fff}
+#sbx-socdr .n{font-weight:600;font-size:13px}
+@media (pointer:coarse){#sbx-socdr button{height:40px}}`;
+  function draw() {
+    const yard0 = document.querySelector("#training .yard"), yard = yard0?.closest(".yardrow") || yard0, old = $("sbx-socdr");
+    if (!yard || !wanted() || !isST()) { old?.remove(); return; }
+    let el = old;
+    if (!el) {
+      if (!$("sbx-socdr-css")) { const s = document.createElement("style"); s.id = "sbx-socdr-css"; s.textContent = CSS; document.head.append(s); }
+      el = document.createElement("div"); el.id = "sbx-socdr";
+      const r = document.createElement("div"), l = document.createElement("span"); r.className = "w"; r.setAttribute("role", "group"); r.setAttribute("aria-label", "Drill"); l.className = "l"; l.textContent = "Drill"; r.append(l); el.append(r);
+      const btn = (to, text, tip, go) => { const b = document.createElement("button"); b.type = "button"; b.textContent = text; b.title = tip; b.onclick = go; to.append(b); return b; };
+      for (const [id, d] of Object.entries(DRILLS)) btn(r, d.name, d.tip, () => start(id)).dataset.id = id;
+      const t = document.createElement("span"); t.className = "r"; r.append(t); btn(t, "🔄 Rotate", "Everyone moves on to the next spot", rotate).dataset.go = "rotate";
+      btn(t, "Auto", "Rotate by itself every 2 minutes", () => { auto = !auto; turned = Date.now(); draw(); }).dataset.go = "auto";
+      const n = document.createElement("div"); n.className = "n"; n.setAttribute("role", "status"); el.append(n);
+    }
+    const nx = el.nextElementSibling; if (nx !== yard && !(nx?.id === "sbx-socspd" && nx.nextElementSibling === yard)) (yard.previousElementSibling?.id === "sbx-socspd" ? yard.previousElementSibling : yard).before(el);   // never moved without need: that would undo a swipe along the row
+    const put = (b, v) => { v = String(v); if (b.getAttribute("aria-pressed") !== v) b.setAttribute("aria-pressed", v); };
+    for (const b of el.querySelectorAll("[data-id]")) put(b, b.dataset.id === drill);
+    put(el.querySelector('[data-go="auto"]'), auto); const rr = el.querySelector(".r"); if (rr.hidden === turns()) rr.hidden = !turns();
+    const txt = note || DRILLS[drill].tip + (D && D.at.length > 1 ? " Carry a man to another group to move him." : "");
+    if (el.lastElementChild.textContent !== txt) el.lastElementChild.textContent = txt;
+  }
+  const tick = () => { const t = T(); isStNow = isST(); if (t) hook(t.field); follow(); if (auto && turns() && Date.now() - turned > 120000) rotate(); draw(); };
+  // the send buttons: this man goes to that group
+  const join = (i, n) => { if (!D?.at[n]) return; const g = D.at.map((z, k) => [...D.grp].filter((e) => e[1] === k && e[0] !== i).map((e) => e[0])); g[n].push(i); start(D.id, g); };
+  window.__sbxSocDrills = { start, rotate, join, get on() { return D; } };
+  tick(); setInterval(() => { if (!document.hidden) tick(); }, 500);
+})();
+
+// ⚽ ST++ for soccer (Benton, Jan 1 2027: "Let's work on the next steps to bringing the full looks match from baseball St++. And this things Basically unusable
+// on mobile"). Soccer's Standard Trainer laid out like baseball's ST++: the board on top, the field, one row of buttons, your club on the left, Trainer's
+// Assistant on the right. On a phone it all fits one screen: board, field, buttons, send row, your men with their TP.
+//  - It only lays out and presses SmallBall's own things: the field, its buttons and its station buttons stay the page's own, hidden where this shows the same.
+//  - Standard Trainer only. Deluxe Trainer, matches and every other page are left alone. Off switch: sbx-features.socst = false.
+(() => {
+  "use strict";
+  if (!/^\/soccer(?:\/|$)/.test(location.pathname) || window.top !== window || window.__sbxSocSt) return;
+  const $ = (id) => document.getElementById(id), R = document.documentElement;
+  const SK = [["runPower", "RUN", "Running"], ["kickPower", "KIK", "Kicking"], ["aim", "AIM", "Aiming"], ["dribble", "DRB", "Dribbling"], ["drive", "DRV", "Driving"], ["intercept", "INT", "Intercepting"], ["reaction", "REA", "Reaction"], ["jumpSkill", "JMP", "Jumping"], ["catchSkill", "CAT", "Catching"]];
+  const TIER = ["#6b7280", "#a16207", "#cbd5e1", "#a3e635", "#16a34a", "#06b6d4", "#2563eb", "#8b5cf6", "#ec4899", "#dc2626", "#facc15"], col = (v) => TIER[Math.max(0, Math.min(10, Math.floor(v / 10)))];
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]), last = (n) => n.trim().split(/\s+/).pop();
+  const wanted = () => { try { return JSON.parse(localStorage.getItem("sbx-features") || "{}")?.socst !== false; } catch (_) { return true; } };
+  const T = () => { try { return window.trainer || null; } catch (_) { return null; } };
+  const isST = () => { const t = $("training"), h = t?.querySelector(".dthead"); return !!t && !t.hidden && !!t.querySelector(".yard.st") && !(h && h.getClientRects().length); };
+  const press = (id) => { const b = $(id); if (b && !b.disabled) b.click(); };
+  const phone = () => innerWidth < 1000, D = () => window.__sbxSocDrills?.on || null;
+  let tab = "skill", lastPick = -1, open = false, head = false, full = false, busy = false, ses = null, chip = "";
+
+  // ---- this practice: what each man had when the trainer opened, TP spent and skills gained since
+  const key = (c) => c.name + "|" + c.men.map((m) => m.name).join();
+  function session(c) {
+    const k = key(c); if (ses?.k !== k) ses = { k, at: Date.now(), spent: 0, log: [], men: c.men.map((m) => ({ s: { ...m.skill }, tp: m.tp, f: Object.fromEntries(SK.map(([x]) => [x, Math.floor(m.skill[x])])) })) };
+    c.men.forEach((m, i) => { const o = ses.men[i]; if (m.tp < o.tp) ses.spent += o.tp - m.tp; o.tp = m.tp;
+      for (const [x, , nm] of SK) { const f = Math.floor(m.skill[x]); if (f > o.f[x]) ses.log.unshift([m.name, nm, f]); o.f[x] = f; } });
+    ses.log.length = Math.min(ses.log.length, 12);
+  }
+  const up = (m, i, x) => m.skill[x] - ses.men[i].s[x], gain = (m, i) => SK.reduce((a, [x]) => a + up(m, i, x), 0);
+  // where a man is, in words: his group when a drill is on
+  const where = (i) => { const f = T().field, s = f.station(i), d = D(); return s === "goal" ? "Goal" : s === "rest" ? "Resting" : d && d.grp.has(i) ? d.at[d.grp.get(i)].name : "Open play"; };
+  // the places you can send him
+  const spots = () => [["goal", "🧤", "Goal", [8, 50]], ...(D() ? D().at.map((z, n) => ["g" + n, z.box ? "🎯" : z.duel ? "⚔️" : "⚽", z.name, z.box ? [27, 24] : [(z.x + 50) / 62 * 88 + 4, Math.max(36, 52 - z.y * 1.28)]]) : [["play", "⚽", "Open play", [55, 50]]]), ["rest", "😴", "Rest", [84, 12]]];
+  function send(to) {
+    const t = T(), i = t.ground.selected; if (!(i >= 0)) return;
+    const st = (s) => document.querySelector(`#stations [data-s="${s}"]`)?.click();
+    if (to[0] !== "g" || to === "goal") { st(to); return later(); }
+    const n = +to.slice(1), go = () => { window.__sbxSocDrills?.join?.(i, n); later(); };
+    if (t.field.station(i) === "play") go(); else { st("play"); setTimeout(go, 700); }
+  }
+  const later = () => setTimeout(draw, 250);
+
+  const act = {
+    tab: (v) => { tab = v; }, man: (v) => { const t = T(), i = +v; t.pick(t.ground.selected === i ? -1 : i); }, send, more: () => { open = !open; }, head: () => { head = !head; if (head) scrollTo(0, 0); },
+    full: () => { full = !full; }, rot: () => window.__sbxSocDrills?.rotate?.(), rest: () => press("restall"), all: () => press("fill"), press,
+    speed: () => { const b = [...document.querySelectorAll("#sbx-socspd [data-x]")], n = b.findIndex((x) => x.getAttribute("aria-pressed") === "true"); b[(n + 1) % b.length]?.click(); },
+    auto: () => document.querySelector('#sbx-socdr [data-go="auto"]')?.click(), match: () => press("tomatch")
+  };
+
+  // ---- pieces
+  const board = (c, sel) => {
+    const tabs = [["skill", "📊 Skill board"], ["gain", "📈 Gains"], ["man", "🪪 Man card"]].map(([v, n]) => `<button data-do="tab" data-v="${v}" aria-pressed="${tab === v}">${n}</button>`).join("");
+    let b;
+    if (tab === "man" && sel >= 0) {
+      const m = c.men[sel], tp = Math.round(m.tp);
+      b = `<div class="mc"><div class="ml"><div class="mh"><b>${esc(m.name)}</b><span>${esc(where(sel))}</span></div><div class="mg">${SK.map(([x, s, n]) => { const g = Math.floor(m.skill[x]) - Math.floor(ses.men[sel].s[x]); return `<div style="--c:${col(m.skill[x])}" title="${n}"><u><i>${n}</i><i>${s}</i></u><b>${Math.floor(m.skill[x])}${g > 0 ? `<s>+${g}</s>` : ""}</b></div>`; }).join("")}</div></div><div class="ring" style="--p:${tp}"><div><b>${tp}</b><small>TP LEFT</small></div></div></div>`;
+    } else if (tab === "man") b = `<p class="hint">Tap a man on the field or in the list to see his card.</p>`;
+    else {
+      const g = tab === "gain";
+      b = `<table><thead><tr><th>Man</th>${SK.map(([, s, n]) => `<th title="${n}">${s}</th>`).join("")}<th>${g ? "ALL" : "TP"}</th></tr></thead><tbody>${c.men.map((m, i) => `<tr data-do="man" data-v="${i}"${i === sel ? ' class="on"' : ""}><td><i>${i + 1}</i>${esc(m.name)}</td>${SK.map(([x]) => { const d = up(m, i, x); return g ? `<td class="${d > .004 ? "up" : "no"}">${d > .004 ? "+" + d.toFixed(1) : "·"}</td>` : `<td style="color:color-mix(in srgb,${col(m.skill[x])} 78%,#fff)">${Math.floor(m.skill[x])}</td>`; }).join("")}<td class="tl">${g ? "+" + gain(m, i).toFixed(1) : Math.round(m.tp)}</td></tr>`).join("")}</tbody></table>`;
+    }
+    return `<div class="tabs">${tabs}</div><div class="bd">${b}</div>`;
+  };
+  const pitch = (c, sel) => `<h4>📍 SEND ${sel >= 0 ? esc(c.men[sel].name.toUpperCase()) : "HIM"} TO…</h4><div class="pt"><svg viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true"><path d="M8 3H97V61H3Z" fill="#2c6e22"/><path d="M8 3H97V61H3ZM7 14H26L23 50H4M66 3V61" fill="none" stroke="#dfeadb" stroke-width=".6"/></svg>${spots().map(([v, e, n, [x, y]]) => `<button data-do="send" data-v="${v}" style="left:${Math.max(10, Math.min(86, x))}%;top:${Math.max(12, Math.min(88, y))}%"${sel < 0 ? " disabled" : ""}>${e} ${esc(n)}</button>`).join("")}</div><p>${sel < 0 ? "Pick a man first, or carry him there" : "Now: " + esc(where(sel))}</p>`;
+  const menRow = (c, sel, wide) => c.men.map((m, i) => { const tp = Math.round(m.tp), r = T().field.station(i) === "rest"; return wide
+    ? `<button class="rw${tp < 15 ? " low" : ""}" data-do="man" data-v="${i}" aria-pressed="${i === sel}" style="--p:${tp}%"><b>${r ? "😴 " : ""}${esc(m.name)}</b><span>${tp}</span></button>`
+    : `<button class="mn${tp < 15 ? " low" : ""}${r ? " r" : ""}" data-do="man" data-v="${i}" aria-pressed="${i === sel}"><span class="pie" style="--p:${tp}"><i>${tp}</i></span><b>${esc(last(m.name))}</b></button>`; }).join("");
+  const gains = () => ses.log.length;
+  const log = () => `<h4>📜 SKILL LOG<span>${gains()} gain${gains() === 1 ? "" : "s"}</span></h4>${ses.log.length ? ses.log.map(([n, s, v]) => `<p class="lg"><b>${esc(last(n))}</b> ${s} <em>${v}</em></p>`).join("") : "<p>Every gain lands here as it happens.</p>"}`;
+  const pressed = (id) => $(id)?.getAttribute("aria-pressed") === "true";
+  const speed = () => document.querySelector('#sbx-socspd [aria-pressed="true"]')?.textContent || "1×";
+  const resting = (c) => c.men.every((m, i) => T().field.station(i) === "rest");
+  const canTurn = () => { const d = D(); return !!d && ["shoot", "ring", "three"].includes(d.id); };
+  const ctl = (c, ph) => { const r = resting(c), b = (d, e, n, x = "") => `<button data-do="${d}"${x}><i>${e}</i><span>${n}</span></button>`;
+    return (canTurn() && ph ? b("rot", "🔄", "Rotate") : "") + b("speed", "⏩", speed() + " speed") + (r ? b("all", "🏃", "Send all", ' class="go"') : b("rest", "😴", "Rest all")) + (ph ? "" : b("full", full ? "↩" : "↔", full ? "Exit wide" : "Full width")) + b("match", "🏟", ph ? "Match" : "Play a match") + (ph ? b("more", "⋯", "More", ` aria-expanded="${open}"`) : ""); };
+  const sets = () => { const row = (id, e, n, tip, tog) => { const b = $(id); return !b || b.hidden ? "" : `<button data-do="press" data-v="${id}"${tog ? ` aria-pressed="${pressed(id)}"` : ""}><i>${e}</i><span><b>${n}</b><small>${tip}</small></span></button>`; };
+    const au = document.querySelector('#sbx-socdr [data-go="auto"]');
+    return row("fill", "📋", "Positions", "Everyone to his place") + (canTurn() && au ? `<button data-do="auto" aria-pressed="${au.getAttribute("aria-pressed")}"><i>🔄</i><span><b>Rotate by itself</b><small>Every 2 minutes</small></span></button>` : "") + row("names", "🏷", "Names", "Names on the field", 1) + row("magnet", "🧲", "Magnet", "Hold it on the field and they run to it", 1) + row("moreballs", "⚽", esc($("moreballs")?.textContent.replace("⚽", "").trim() || "Balls"), "Tap to change how many") + row("sound", "🔊", "Sound", "Kicks and whistles", 1) + row("zoom", "🔍", "Zoom in", "A closer look at the field", 1) + row("mode", "⭐", "Deluxe Trainer", "Open the other trainer"); };
+  // what SmallBall's own board says ("Nobody has the TP to train"...), since that board is hidden here. Its tips stay out
+  const says = () => { const e = document.querySelector("#board .stt > div"); return !e || /tip/i.test(e.querySelector("i")?.textContent || "") ? "" : (e.querySelector("span")?.textContent.trim() || "").replace(/^welcome .*/i, ""); };
+  const ta = (c) => { const low = c.men.map((m, i) => [m, i]).sort((a, b) => a[0].tp - b[0].tp).slice(0, 5), top = c.men.map((m, i) => [m, gain(m, i), i]).filter((x) => x[1] > .004).sort((a, b) => b[1] - a[1]).slice(0, 5), li = (n, v, i) => `<button class="li" data-do="man" data-v="${i}"><b>${esc(n)}</b><span>${v}</span></button>`;
+    const at = {}; c.men.forEach((m, i) => { (at[where(i)] ||= []).push(last(m.name)); });
+    return `<h4>🧰 TRAINER’S ASSISTANT</h4><p>Since <b>${new Date(ses.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</b> · <b>${Math.round(ses.spent)}</b> TP · <b>+${c.men.reduce((a, m, i) => a + gain(m, i), 0).toFixed(1)}</b> skill</p>${says() ? `<p>📣 ${esc(says())}</p>` : ""}<button class="big" data-do="rest">😴 Send all to rest area</button><button class="big" data-do="all">🏃 Send all to the field</button><h5>📍 WHERE THEY ARE</h5>${Object.entries(at).map(([k, v]) => `<p class="wh"><b>${esc(k)}</b> ${esc(v.join(", "))}</p>`).join("")}<h5>🪫 LEAST TP LEFT</h5>${low.map(([m, i]) => li(m.name, Math.round(m.tp), i)).join("")}${top.length ? `<h5>📈 MOST GAINED</h5>${top.map(([m, g, i]) => li(m.name, "+" + g.toFixed(1), i)).join("")}` : ""}`; };
+
+  // ---- put it on the page. Something you are pressing is never swapped out under your finger
+  const put = (el, h) => { if (busy || el._h === h) return; el._h = h; const sc = [...el.querySelectorAll(".bd")].map((x) => x.scrollTop); el.innerHTML = h; el.querySelectorAll(".bd").forEach((x, n) => { x.scrollTop = sc[n] || 0; }); };
+  const box = (id, tr) => { let e = $(id); if (!e) { e = document.createElement("div"); e.id = id; e.className = "sst"; tr.append(e); } return e; };
+  const IDS = ["sst-bar", "sst-top", "sst-pitch", "sst-ctl", "sst-send", "sst-men", "sst-left", "sst-right", "sst-set"];
+  function draw() {
+    const t = T(), on = wanted() && isST() && !!t?.club?.men?.length && !!t.field; R.classList.toggle("sbx-sst", on);
+    if (!on) { IDS.forEach((i) => $(i)?.remove()); R.classList.remove("sst-ph", "sst-full", "sst-head"); open = false; return; }
+    if (!$("sst-css")) { const s = document.createElement("style"); s.id = "sst-css"; s.textContent = CSS; document.head.append(s); }
+    const tr = $("training"), c = t.club, ph = phone(), sel = t.ground.selected; session(c);
+    R.classList.toggle("sst-ph", ph); R.classList.toggle("sst-full", full && !ph); R.classList.toggle("sst-head", head);
+    if (sel !== lastPick) { if (sel >= 0) tab = "man"; else if (tab === "man") tab = "skill"; lastPick = sel; }
+    put(box("sst-top", tr), board(c, sel)); put(box("sst-ctl", tr), ctl(c, ph));
+    const drop = (...a) => a.forEach((i) => $(i)?.remove());
+    if (ph) {
+      drop("sst-left", "sst-right", "sst-pitch");
+      const av = c.men.reduce((a, m) => a + m.tp, 0) / c.men.length;
+      put(box("sst-bar", tr), `<b>${esc(c.name)}</b><span>${Math.round(av)}% TP</span><span>+${c.men.reduce((a, m, i) => a + gain(m, i), 0).toFixed(1)} skill</span><button data-do="head" aria-expanded="${head}">${head ? "✕ Close" : "☰ Menu"}</button>`);
+      put(box("sst-send", tr), `<p>${sel >= 0 ? `Send <b>${esc(c.men[sel].name)}</b> to` : esc(says()) || "Tap a man, then where to send him"}</p><div>${spots().map(([v, e, n]) => `<button data-do="send" data-v="${v}"${sel < 0 ? " disabled" : ""}><i>${e}</i><span>${esc(n)}</span></button>`).join("")}</div>`);
+      put(box("sst-men", tr), menRow(c, sel, false));
+    } else {
+      drop("sst-bar", "sst-send", "sst-men"); head = false;
+      put(box("sst-pitch", tr), pitch(c, sel)); put(box("sst-left", tr), `<h4>👕 ${esc(c.name.toUpperCase())}<span>TP left</span></h4>${menRow(c, sel, true)}${log()}`); put(box("sst-right", tr), `<button class="set" data-do="more" aria-expanded="${open}">⚙️ Trainer settings ${open ? "▴" : "▾"}</button>${open ? `<div class="sets">${sets()}</div>` : ""}${ta(c)}`);
+    }
+    const pick = ph && document.querySelector('#sbx-socdr [data-id][aria-pressed="true"]'); if (pick && pick.dataset.id !== chip) { chip = pick.dataset.id; const w = pick.parentElement; w.scrollLeft = pick.offsetLeft - w.offsetLeft - (w.clientWidth - pick.offsetWidth) / 2; }
+    if (ph && open) put(box("sst-set", tr), `<h4>⚙️ TRAINER SETTINGS<button data-do="more" aria-label="Close">✕</button></h4><div class="sets">${sets()}</div>`); else drop("sst-set");
+  }
+  document.addEventListener("click", (e) => { const b = e.target.closest?.(".sst [data-do]"); if (!b || b.disabled) { if (open && e.isTrusted && phone() && !e.target.closest?.("#sst-set")) { open = false; draw(); } return; }
+    e.stopPropagation(); busy = false; const d = b.dataset.do; act[d]?.(b.dataset.v); if (d === "press" && /^(mode|fill)$/.test(b.dataset.v)) open = false; draw(); later(); }, true);
+  addEventListener("pointerdown", (e) => { busy = !!e.target.closest?.(".sst"); }, true);
+  for (const k of ["pointerup", "pointercancel"]) addEventListener(k, () => setTimeout(() => { busy = false; }, 350), true);
+  addEventListener("resize", () => draw()); addEventListener("keydown", (e) => { if (e.key === "Escape" && full && R.classList.contains("sbx-sst")) { full = false; draw(); } });
+
+  const CSS = `
+html.sbx-sst .wrap.game{max-width:1680px}
+html.sbx-sst #training{display:grid;gap:8px;align-items:start;grid-template-columns:minmax(200px,250px) minmax(0,1.35fr) minmax(0,1fr) minmax(200px,260px);grid-template-areas:"l dr dr r" "l tp pt r" "l c c r" "l f f r"}
+html.sbx-sst #training>.bar,html.sbx-sst #training>.camp,html.sbx-sst #board,html.sbx-sst #sbx-socspd{display:none!important}
+html.sbx-sst #sbx-socdr{grid-area:dr;margin:0!important;padding:8px 10px;border-radius:12px;background:#0b1220;color:#ede6d3}
+html.sbx-sst #sbx-socdr button{background:#233150;border-color:#2d3b5e;color:#ede6d3;padding:0 9px;font-size:13px}html.sbx-sst #sbx-socdr .l{display:none}html.sbx-sst #sbx-socdr .r{margin-left:auto}html.sbx-sst #sbx-socdr .n{font-size:12px;color:#9fb0c8}
+html.sbx-sst:not(.sst-ph) #view .clubtop{float:right;margin:10px 0 0}html.sbx-sst:not(.sst-ph) #view .clubtop>:not(.acts){display:none}html.sbx-sst:not(.sst-ph) #view .subnav{margin:12px 0 0}html.sbx-sst:not(.sst-ph) .wrap.game{margin-top:10px;clear:both}
+@media (max-width:1560px){html.sbx-sst:not(.sst-ph) #sbx-socdr{padding:7px 8px}html.sbx-sst:not(.sst-ph) #sbx-socdr .w{gap:4px}html.sbx-sst:not(.sst-ph) #sbx-socdr button{padding:0 7px;font-size:12px}html.sbx-sst:not(.sst-ph) #sbx-socdr .r{gap:4px}}
+html.sbx-sst .yardrow{grid-area:f;display:block!important;margin:0!important;max-width:none!important;min-width:0}
+html.sbx-sst .yard.st{border-radius:10px!important;padding:0!important}html.sbx-sst .yard.st #ground{margin:0!important}
+html.sbx-sst .tray{margin-top:8px}html.sbx-sst .tray:has(.trempty){display:none}
+.sst,.sst *{box-sizing:border-box}
+.sst{background:#0b1220;color:#ede6d3;border-radius:12px;padding:10px;font:600 13px/1.3 Inter,system-ui,sans-serif;min-width:0}
+.sst button{all:unset;box-sizing:border-box;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.sst button:focus-visible{outline:3px solid #f5b301;outline-offset:2px}.sst button[disabled]{opacity:.45;cursor:default}
+.sst i,.sst u,.sst s,.sst em{font-style:normal;text-decoration:none}
+.sst h4,.sst h5{margin:0 0 7px;font:800 13px/1.2 Inter,system-ui,sans-serif;letter-spacing:.05em;color:#ffe08a;display:flex;align-items:center;background:none;clip-path:none;padding:0;text-transform:none}
+.sst h4:before,.sst h4:after,.sst h5:before,.sst h5:after{content:none}
+.sst h4 span{margin-left:auto;letter-spacing:0;font-weight:600;color:#a89f88}.sst h5{margin:12px 0 5px;font-size:12px;color:#9fb0c8}
+.sst p{margin:0 0 8px;color:#b9c3d6}.sst p b{color:#ffe08a}
+#sst-top{grid-area:tp;padding:8px;background:#05070d;border:1px solid #22304d;height:206px;display:flex;flex-direction:column}
+#sst-top .tabs{display:flex;gap:5px;margin:0 0 5px;padding:0;border:0;flex:none}#sst-top .tabs button{padding:4px 10px;border-radius:99px;background:#1a2337;color:#cbd5e1;font-weight:700;font-size:12px;white-space:nowrap}#sst-top .tabs button[aria-pressed="true"]{background:#2563eb;color:#fff}
+#sst-top .bd{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#c9962b transparent;overscroll-behavior:contain}
+#sst-top table{width:100%;border-collapse:collapse;font:700 12px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#sst-top th{position:sticky;top:0;background:#05070d;color:#9fb0c8;font-size:10px;padding:1px 2px 3px;text-align:right;border:0}#sst-top td{padding:1.5px 2px;text-align:right;border:0}#sst-top th:first-child,#sst-top td:first-child{text-align:left;white-space:nowrap;color:#fff}
+#sst-top td i{display:inline-block;width:16px;color:#7f8fb0;font-size:10px}#sst-top tr{cursor:pointer}#sst-top tbody tr:hover{background:#17213a}#sst-top tr.on{background:#3a3010!important}#sst-top .tl{color:#9bd0ff}#sst-top .up{color:#7dff6a}#sst-top .no{color:#3d4a66}
+#training .sst .hint{padding:24px 8px;text-align:center}
+#training .sst .mc{display:flex;gap:12px;align-items:center;height:100%}#training .sst .ml{flex:1;min-width:0}#training .sst .mh{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}#training .sst .mh b{font-size:21px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#training .sst .mh span{color:#9fb0c8;white-space:nowrap}
+#training .sst .mg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#training .sst .mg div{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 16%,#0b1222),#0b1222);border:1.5px solid color-mix(in srgb,var(--c) 70%,#0b1222);border-top:4px solid var(--c);border-radius:8px;padding:4px 1px 5px;text-align:center;min-width:0}
+#training .sst .mg u{display:block;font-size:10.5px;letter-spacing:-.03em;font-weight:700;color:#fff;overflow:hidden;white-space:nowrap}#training .sst .mg u i+i{display:none}#training .sst .mg b{font:800 20px/1.1 Inter,system-ui,sans-serif;color:color-mix(in srgb,var(--c) 80%,#fff)}#training .sst .mg s{font-size:12px;color:#7dff6a;margin-left:2px}
+#training .sst .ring{flex:none;width:104px;height:104px;border-radius:50%;background:conic-gradient(#3fbf5a calc(var(--p)*1%),#22304d 0);display:grid;place-items:center}#training .sst .ring div{width:84%;height:84%;border-radius:50%;background:#0b1222;display:flex;flex-direction:column;align-items:center;justify-content:center}#training .sst .ring b{font-size:34px;line-height:1;color:#fff}#training .sst .ring small{font-size:10px;color:#a7f3c0;letter-spacing:.05em}
+#sst-pitch{grid-area:pt;height:206px;display:flex;flex-direction:column;background:#111a30}#sst-pitch p{margin:6px 0 0;text-align:center}
+#sst-pitch .pt{position:relative;flex:1;min-height:0}#sst-pitch svg{position:absolute;inset:0;width:100%;height:100%}#sst-pitch .pt button{position:absolute;transform:translate(-50%,-50%);padding:6px 9px;border-radius:8px;background:#0b1220e6;border:1px solid #6c7da3;color:#ffe08a;font-weight:800;font-size:12px;white-space:nowrap}#sst-pitch .pt button[disabled]{opacity:.75}#sst-pitch .pt button:not([disabled]):hover{background:#16a34a;color:#fff}
+#sst-ctl{grid-area:c;display:flex;gap:6px;padding:6px 8px}html:not(.sst-ph):not(.sst-full) #sst-ctl button{min-height:36px;flex-direction:row;gap:7px}html:not(.sst-ph):not(.sst-full) #sst-ctl i{font-size:17px}#sst-ctl button{flex:1 1 0;min-width:0;min-height:54px;border-radius:12px;background:#233150;border:1px solid #2d3b5e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:800;font-size:13px;text-align:center}#sst-ctl button:hover{background:#2d3f68}#sst-ctl i{font-size:20px;line-height:1}#sst-ctl .go{background:#16a34a;border-color:#16a34a;color:#fff}
+#sst-left{grid-area:l}#sst-right{grid-area:r}#sst-left h4:not(:first-child){margin-top:12px}
+#training .sst .rw{display:flex;align-items:center;width:100%;height:32px;padding:0 9px;margin-bottom:4px;border-radius:6px;background:linear-gradient(90deg,#6b4a10 var(--p),#1a2337 var(--p));font-size:14px}#training .sst .rw b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff}#training .sst .rw span{margin-left:auto;padding-left:6px;font-weight:800}#training .sst .rw.low{background:linear-gradient(90deg,#8a1f1f var(--p),#1a2337 var(--p))}#training .sst .rw[aria-pressed="true"]{outline:2px solid #ffd34d}
+#training .sst .lg{margin:0 0 3px}#training .sst .lg em{color:#7dff6a;font-weight:800}
+#training .sst .set{display:block;width:100%;padding:11px;margin-bottom:12px;border-radius:10px;background:#ffdd75;color:#1b2340;font-weight:800;font-size:15px;text-align:center}
+#training .sst .big{display:block;width:100%;padding:10px;margin-bottom:6px;border-radius:9px;background:#0f9488;color:#fff;font-weight:800;font-size:14px;text-align:center}#training .sst .big:hover{background:#12aa9c}
+#training .sst .li{display:flex;width:100%;padding:2px 3px;border-radius:5px}#training .sst .li:hover{background:#1a2337}#training .sst .li span{margin-left:auto;color:#ffe08a;font-weight:800}#training .sst .wh{margin:0 0 4px}
+#training .sst .sets{display:grid;gap:5px;margin-bottom:12px}#training .sst .sets button{display:flex;gap:10px;align-items:center;padding:7px 10px;border-radius:10px;background:#1a2337;border:1px solid #2a3654}#training .sst .sets i{font-size:18px;width:22px;text-align:center}#training .sst .sets b{display:block;font-size:14px;color:#fff}#training .sst .sets small{color:#9fb0c8;font-size:12px}#training .sst .sets [aria-pressed="true"]{background:#14532d;border-color:#22a04a}
+html.sst-full{overflow:hidden}html.sst-full #training{position:fixed;inset:0;z-index:1000;overflow:auto;margin:0!important;padding:8px;background:#060a14;max-width:none!important}
+html.sst-full #training{grid-template-areas:"l dr dr r" "l tp pt r" "l f f r" "l c c r"}html.sst-full #training .yardrow{width:min(100%,calc((100vh - 398px)*1.357));min-width:min(100%,560px);margin:0 auto!important}
+@media (min-width:1000px) and (max-width:1240px){html.sbx-sst #training{grid-template-columns:190px minmax(0,1.5fr) minmax(0,1fr) 200px}}
+
+html.sst-ph .wrap.game{padding:0;margin:0}html.sst-ph,html.sst-ph body{background:#060a14}html.sst-ph.sst-head header.top,html.sst-ph.sst-head #view{background:#fff;color:#131f3a}
+html.sst-ph:not(.sst-head) header.top,html.sst-ph:not(.sst-head) #view{display:none!important}
+html.sst-ph footer{display:none}
+html.sst-ph #training{display:flex;flex-direction:column;align-items:stretch;gap:0;margin:0!important;padding:0 0 env(safe-area-inset-bottom);background:#060a14}
+html.sst-ph .sst{border-radius:0}
+#sst-bar{order:1;display:flex;align-items:center;gap:10px;padding:4px 8px 4px 12px;min-height:44px}#sst-bar b{font:400 19px/1 Anton,Impact,sans-serif;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sst-bar span{color:#a7f3c0;font-size:12px;white-space:nowrap}#sst-bar button{margin-left:auto;min-height:40px;padding:0 12px;border-radius:10px;background:#233150;font-weight:800;display:flex;align-items:center;white-space:nowrap}
+html.sst-ph #sst-top{order:2;height:clamp(148px,calc(100dvh - 604px),300px);border:0;border-top:1px solid #22304d;padding:6px 8px}
+html.sst-ph #sst-top .tabs button{padding:7px 11px}html.sst-ph #sst-top td{padding:4px 1px}
+html.sst-ph .yardrow{order:3}html.sst-ph .yard.st{border-radius:0!important}html.sst-ph .yard.st #ground{aspect-ratio:680/501!important}html.sst-ph .tray{margin:0;border-radius:0;order:9}
+html.sst-ph #sst-ctl{order:4;gap:6px;padding:6px 8px}html.sst-ph #sst-ctl button{min-height:48px;font-size:11px}html.sst-ph #sst-ctl i{font-size:18px}
+html.sst-ph #sbx-socdr{order:5;padding:2px 0 6px;border-radius:0;gap:0}html.sst-ph #sbx-socdr .w{flex-wrap:nowrap;overflow-x:auto;padding:0 8px;scrollbar-width:none}html.sst-ph #sbx-socdr .l,html.sst-ph #sbx-socdr .r,html.sst-ph #sbx-socdr .n{display:none!important}html.sst-ph #sbx-socdr button{flex:none;height:40px;font-size:13px;white-space:nowrap}
+#sst-send{order:6;padding:4px 8px 6px;border-top:1px solid #1f2a44}#sst-send p{margin:0 0 5px;font-size:12px}#sst-send p b{color:#fff}#sst-send div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}#sst-send button{min-height:46px;border-radius:11px;background:#1a2337;border:1px solid #2a3654;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:800;text-align:center;line-height:1.1}#sst-send button:not([disabled]){border-color:#22a04a;background:#14331f}#sst-send i{font-size:16px;line-height:1}
+#sst-men{order:7;display:flex;gap:4px;overflow-x:auto;padding:6px 8px 10px;scrollbar-width:none;border-top:1px solid #1f2a44}#sst-men .mn{flex:none;width:62px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:10px;font-size:11px}#sst-men b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sst-men .r{opacity:.6}#sst-men [aria-pressed="true"]{background:#3a3010;outline:2px solid #ffd34d}
+#sst-men .pie{width:36px;height:36px;border-radius:50%;background:conic-gradient(#3fbf5a calc(var(--p)*1%),#2a3654 0);display:grid;place-items:center}#sst-men .low .pie{background:conic-gradient(#e04646 calc(var(--p)*1%),#2a3654 0)}#sst-men .pie i{width:26px;height:26px;border-radius:50%;background:#0b1220;display:grid;place-items:center;font-size:12px;font-weight:800}
+#sst-set{position:fixed;left:0;right:0;bottom:0;z-index:1200;max-height:72vh;overflow:auto;border-radius:16px 16px 0 0!important;padding:14px 12px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px #000c;border-top:2px solid #ffdd75}#sst-set h4 button{margin-left:auto;width:44px;height:36px;display:grid;place-items:center;border-radius:10px;background:#233150}#sst-set .sets{margin:0}#sst-set .sets button{min-height:48px}
+html.sst-ph #training .sst .mc{gap:8px}html.sst-ph #training .sst .mh{margin-bottom:5px}html.sst-ph #training .sst .mh b{font-size:16px}html.sst-ph #training .sst .mg{grid-template-columns:repeat(9,minmax(0,1fr));gap:3px}html.sst-ph #training .sst .mg u{font-size:9px}html.sst-ph #training .sst .mg u i{display:none}html.sst-ph #training .sst .mg u i+i{display:inline}html.sst-ph #training .sst .mg b{font-size:16px}html.sst-ph #training .sst .mg s{display:block;font-size:10px;margin:0;line-height:1}html.sst-ph #training .sst .ring{width:66px;height:66px}html.sst-ph #training .sst .ring b{font-size:21px}html.sst-ph #training .sst .ring small{font-size:7px}html.sst-ph #training .sst .hint{padding:14px 8px}
+@media (min-width:600px) and (min-height:501px){html.sst-ph #sst-top{height:210px}html.sst-ph #sst-men .mn{flex:1 0 62px}}
+@media (orientation:portrait) and (max-width:600px) and (max-height:760px){#sst-bar{min-height:40px;padding-top:2px;padding-bottom:2px}#sst-bar button{min-height:36px}html.sst-ph #sst-top{height:118px;padding:4px 8px}html.sst-ph #training .sst .mh{margin-bottom:3px}html.sst-ph #training .sst .hint{padding:8px}html.sst-ph #sst-ctl{padding:4px 8px}html.sst-ph #sst-ctl button{min-height:44px}html.sst-ph #sbx-socdr{padding:0 0 4px}#sst-send{padding:4px 8px}#sst-send p{display:none}#sst-send button{min-height:44px}#sst-men{padding:3px 8px 5px}#sst-men .mn{padding:3px 2px}}
+@media (orientation:landscape) and (max-height:500px){html.sst-ph #training{--fw:min(56vw,calc(100vh*1.357));padding-left:var(--fw)}html.sst-ph .yardrow{position:fixed;left:0;top:0;bottom:0;width:var(--fw);background:#060a14;display:grid!important;align-items:center}html.sst-ph .tray{display:none}html.sst-ph.sst-head .yardrow{display:none!important}html.sst-ph #sst-top{height:128px}html.sst-ph #sst-set{max-height:92vh;left:var(--fw)}html.sst-ph #sst-ctl button{min-height:42px}}`;
+  window.__sbxSocSt = { draw };
+  draw(); setInterval(() => { if (!document.hidden) draw(); }, 500);
+})();
+
+}
 if (!/^\/soccer(?:\/|$)/.test(location.pathname)) {
 // SmallBall Club Kit: freeze records and stats until a game's report airs (⚙ → "Freeze records and stats…").
 // Timed games: a game is simulated in a moment but airs for about 20 minutes, and SmallBall adds its result
@@ -824,7 +1242,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.463.1";   // filled in by the build
+  const KIT_VERSION = "1.464.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -2471,6 +2889,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
       html.sbx-t #sbx-gsec button { min-height: 44px; padding: 11px 16px; font-size: 15px; }
       /* 🗂️ computers: the same pill tabs as the team and Season pages (Dec 18) */
       html.sbx-gsec-on.sbx-gsec-wide #sbx-gsec { top: 0; z-index: 30; padding: 8px 4px; margin: 6px 0 10px; box-shadow: 0 4px 10px rgba(0,0,0,.18); }
+      @media (min-width: 700px) { html.sbx-gsec-on #sbx-gsec { flex-wrap: wrap; } }   /* every tab in sight: nothing says the row can scroll */
       html.sbx-gsec-wide #sbx-gsec button { font-size: 14px; padding: 9px 15px; }
       html[data-sbx-gsec="big"] main [data-sbxgs]:not([data-sbxgs~="big"]), html[data-sbx-gsec="pro"] main [data-sbxgs]:not([data-sbxgs~="pro"]), html[data-sbx-gsec="ex"] main [data-sbxgs]:not([data-sbxgs~="ex"]),
       html[data-sbx-gsec="tour"] main [data-sbxgs]:not([data-sbxgs~="tour"]), html[data-sbx-gsec="live"] main [data-sbxgs]:not([data-sbxgs~="live"]), html[data-sbx-gsec="lg"] main [data-sbxgs]:not([data-sbxgs~="lg"]) { display: none !important; }
@@ -5097,6 +5516,8 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.464.1", d: "Jan 1", k: "fix", items: ["🧪 Phone and iPad Lab: a new one-screen layout for the soccer trainer, being tried out. Nothing changes unless you turned the Lab on."] },
+    { v: "1.464.0", d: "Jan 1", items: ["🌟 <b>Your star league, one press from Games.</b> A new button in the row of tabs, like <b>8★ League</b>, opens every club at your star rating with your own club lit up. It follows the club you're playing as, so it's handy for picking good matches.", "🗂️ <b>Games page tabs all stay in sight</b> on computers and iPads. When they don't fit on one line, they use two."], mob: ["🌟 <b>Your star league, one press from Games.</b> A new button in the row of tabs, like <b>8★ League</b>, opens every club at your star rating with your own club lit up. It follows the club you're playing as, so it's handy for picking good matches."] },
     { v: "1.463.1", d: "Jan 1", sw: ["newgm"], items: ["⚔️ <b>The New Games page stays as a choice.</b> The vote is over, and everyone keeps the Games page they have now. To turn the new one on or off: ⚙ → Settings → 📋 Games, Leagues &amp; Explorer → New Games page."] },
     { v: "1.463.0", d: "Jan 1", items: ["⏩ <b>Soccer trainer speed.</b> SmallBall Soccer's Standard and Deluxe Trainers have 1×, 2× and 3× buttons. Same TP and same gains for each rep, just sooner."] },
     { v: "1.462.0", d: "Dec 29", items: ["🗓 <b>Gains and losses for 14 days or a month.</b> The Gains &amp; Loss Factory in the 📜 Training log has two new buttons next to 7 days. If the kit doesn't have a whole month of records for a club yet, it tells you the day it will."] },
@@ -22339,7 +22760,7 @@ a.sbx-school::before,a.sbx-school[data-rival]::after{margin:0;padding:3px 10px;f
     let bar = document.getElementById("sbx-gsec");
     if (!bar || bar.nextElementSibling !== gp) { bar?.remove(); bar = document.createElement("div"); bar.id = "sbx-gsec"; gp.insertAdjacentElement("beforebegin", bar); bar.addEventListener("click", (e) => { const b = e.target.closest("[data-gsec]"); if (b) gnewGo(b.dataset.gsec); }); }
     const dn = {}; (DUE.list || []).forEach((x) => { dn[x.tab] = (dn[x.tab] || 0) + (x.n || 1); });
-    const h = GNEW.filter(([id]) => id !== "live" || !wide).map(([id, l]) => '<button type="button" data-gsec="' + id + '" class="' + (id === k ? "on" : "") + (dn[id] ? (id === "pro" ? " due sbx-gd-can" : " due") : "") + '"' + (id === k ? ' aria-current="page"' : "") + (dn[id] ? ' title="' + dn[id] + (dn[id] > 1 ? " games" : " game") + (id === "pro" ? ' you can start"' : ' due"') : "") + ">" + l + (dn[id] ? '<i class="sbx-gdn">' + dn[id] + "</i>" : "") + "</button>").join("");
+    const h = gstarIn(GNEW.filter(([id]) => id !== "live" || !wide).map(([id, l]) => '<button type="button" data-gsec="' + id + '" class="' + (id === k ? "on" : "") + (dn[id] ? (id === "pro" ? " due sbx-gd-can" : " due") : "") + '"' + (id === k ? ' aria-current="page"' : "") + (dn[id] ? ' title="' + dn[id] + (dn[id] > 1 ? " games" : " game") + (id === "pro" ? ' you can start"' : ' due"') : "") + ">" + l + (dn[id] ? '<i class="sbx-gdn">' + dn[id] + "</i>" : "") + "</button>"));
     if (bar.dataset.h !== h) { bar.dataset.h = h; bar.innerHTML = h; const o = bar.querySelector(".on"); if (o) bar.scrollLeft = Math.max(0, o.offsetLeft - 40); }
     if (H.getAttribute("data-sbx-gsec") !== k) H.setAttribute("data-sbx-gsec", k);
     if (k === "hist") {
@@ -22362,7 +22783,7 @@ a.sbx-school::before,a.sbx-school[data-rival]::after{margin:0;padding:3px 10px;f
   const g5On = () => on("games05") && /^#\/games\b/.test(location.hash);
   function g5Quick() {
     const me = navCur(), P = (PROF[me] || {}).data || {}, G = y5Get("/games/all", 60000), n = ((G || {}).rows || []).filter((g) => g.live).length, q = (h, t, i, c) => '<a class="g5-q' + (c ? " " + c : "") + '" href="' + h + '" title="' + i + '">' + t + "</a>";
-    return q("#/y05/live", "Live" + (n ? " <b>" + n + "</b>" : ""), "Live games", "g5-ql") + (P.league_id ? q("#/y05/pro" + (+P.league_id), esc(P.league_name || "ProLeague"), "This club's ProLeague", "g5-qm") : "") + q("#/y05/recent", "Recent", "Recent games") +
+    return q("#/y05/live", "Live" + (n ? " <b>" + n + "</b>" : ""), "Live games", "g5-ql") + (P.league_id ? q("#/y05/pro" + (+P.league_id), esc(P.league_name || "ProLeague"), "This club's ProLeague", "g5-qm") : "") + (on("newgm") || on("gamestabs") || !gstarTier() ? "" : q("#/y05/star" + gstarTier(), gstarTier() + "★ League", "Every club at your star rating")) + q("#/y05/recent", "Recent", "Recent games") +
       q("#/season", "Leagues", "Standings and every league") + q("#/y05/userleagues", "User Leagues", "Leagues run by players") + (on("hillpage") ? q("#/hill", "The Hill", "Hold the Hill") : "") + (on("tourpage") ? q("#/tourneys", "Tournaments", "Every SBTC tournament") : "") +
       (on("hillpage") || on("tourpage") ? q("#/sbtc", "My SBTC", "Your clubs, the Hill and tournaments") : "") + (on("plhq") && P.league_id ? q("#/plhq", "PL HQ", "Pro League HQ") : "") + q("#/y05/top100", "Top 100", "Top 100 clubs") + q("#/y05/search", "Search", "Find a club") + q("#/library", "Rules", "How to play");
   }
@@ -29931,6 +30352,17 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   // while the page is open. Only hides SmallBall's own parts, never changes them.
   const GSECS = [["big", "⚾ BigLeague"], ["pro", "⭐ ProLeague"], ["ex", "🎪 Exhibition"], ["tour", "🏆 Tournaments"], ["lg", "🏟 Leagues"], ["all", "☰ All"]];   // ☰ All = the whole page, the old way
   const GSEC = { k: "big" };
+  // 🌟 The star league of the club you're playing as, one press from the Games page (a player's idea, Benton's yes Jan 1 2027): a good match is a game
+  // against a club at your own star rating, so that list is the one to pick from. It sits in the row of tabs, right after ProLeague.
+  const GST = {};
+  function gstarTier() {
+    const me = navCur(), c = PROF[me], P = c && c.data; if (!me) return 0;
+    if ((!c || Date.now() - c.at > 600000) && !(Date.now() - (GST[me] || 0) < 60000)) { GST[me] = Date.now(); profileOf(me, 600000).then(() => gamesSections()).catch(() => {}); }
+    const t = Math.round(+(P || {}).star10 || 0); return t >= 1 && t <= 10 ? t : 0;
+  }
+  const gstarBtn = () => { const t = gstarTier(); return t ? '<button type="button" data-gstar="' + t + '" title="Every club at your star rating, best first. A game against one of them is a good match.">🌟 ' + t + "★ League ›</button>" : ""; };
+  const gstarIn = (L) => { const b = gstarBtn(), i = L.findIndex((x) => x.includes('data-gsec="pro"')); if (b) L.splice(i < 0 ? 1 : i + 1, 0, b); return L.join(""); };
+  document.addEventListener("click", (e) => { const b = e.target && e.target.closest && e.target.closest("[data-gstar]"); if (!b) return; const me = navCur(); location.hash = "#/y05/star" + b.dataset.gstar; window.scrollTo({ top: 0 }); if (me) y5Mark(me); });
   function gamesSections() {
     const H = document.documentElement, main = document.querySelector("main"), acts = main && main.querySelector(".gp-acts");
     const gh = acts && /^#\/games\b/.test(location.hash) && acts.closest(".gp") && main.querySelector(".gp-find");
@@ -29958,7 +30390,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     const fx = main.querySelector(".gp-fix summary"), fxn = fx && (fx.textContent.match(/(\d+)\s+of\s+(\d+)/) || []);
     const extra = { pro: fxn && fxn[2] ? fxn[1] + "/" + fxn[2] : "" };
     const dn = {}; (DUE.list || []).forEach((x) => { dn[x.tab] = (dn[x.tab] || 0) + (x.n || 1); });   // ⚡ games due (⭐ ProLeague: games you can start): a count on that tab
-    const html = GSECS.filter(([id]) => have.has(id) || (id === "all" && have.size > 1)).map(([id, l]) => '<button type="button" data-gsec="' + id + '" class="' + (id === k ? "on" : "") + (dn[id] ? (id === "pro" ? " due sbx-gd-can" : " due") : "") + '"' + (dn[id] ? ' title="' + dn[id] + (dn[id] > 1 ? " games" : " game") + (id === "pro" ? ' you can start"' : ' due"') : "") + ">" + l + (extra[id] ? "<small>" + esc(extra[id]) + "</small>" : "") + (dn[id] ? '<i class="sbx-gdn">' + dn[id] + "</i>" : "") + "</button>").join("");
+    const html = gstarIn(GSECS.filter(([id]) => have.has(id) || (id === "all" && have.size > 1)).map(([id, l]) => '<button type="button" data-gsec="' + id + '" class="' + (id === k ? "on" : "") + (dn[id] ? (id === "pro" ? " due sbx-gd-can" : " due") : "") + '"' + (dn[id] ? ' title="' + dn[id] + (dn[id] > 1 ? " games" : " game") + (id === "pro" ? ' you can start"' : ' due"') : "") + ">" + l + (extra[id] ? "<small>" + esc(extra[id]) + "</small>" : "") + (dn[id] ? '<i class="sbx-gdn">' + dn[id] + "</i>" : "") + "</button>"));
     if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = html; const o = bar.querySelector(".on"); if (o) bar.scrollLeft = Math.max(0, o.offsetLeft - 40); }
     if (H.getAttribute("data-sbx-gsec") !== k) H.setAttribute("data-sbx-gsec", k);
   }

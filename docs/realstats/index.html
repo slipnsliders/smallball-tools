@@ -24,6 +24,7 @@ header{background:var(--navy);color:var(--chalk)}
 .brand{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;color:var(--chalk)}
 .brand b{font-family:"Alfa Slab One",Rockwell,Georgia,serif;font-weight:400;font-size:clamp(24px,4vw,36px)}
 .brand span{color:#C5D3EC;font-size:15px}
+.rs-sport{display:flex;border:2px solid var(--gold);border-radius:999px;overflow:hidden}.rs-sport a{padding:8px 16px;min-height:44px;display:flex;align-items:center;gap:6px;color:#fff;font-weight:700;font-size:16px;text-decoration:none}.rs-sport a[aria-current]{background:var(--gold);color:#1A1300}/* ⚾/⚽ switch (Benton, Jan 1 2027); the same one is on soccer/realstats/ */
 .ask{max-width:1240px;margin:0 auto;padding:6px 20px 16px;position:relative}
 .ask form{display:flex;gap:8px}
 .ask input{flex:1;min-height:52px;border-radius:12px;border:0;padding:0 16px;font:inherit;font-size:17px;background:#fff;color:#121A2B}
@@ -272,6 +273,7 @@ a.sharebtn.one-main{display:inline-block}.topbig{font:800 34px/1.1 Archivo,sans-
 <header>
   <div class="top">
     <a class="brand" href="#/"><b>SmallBall Real Stats</b><span id="tagline">Good on good: only evenly matched clubs count. No stat padding.</span></a>
+    <nav class="rs-sport" aria-label="Sport"><a href="#/" aria-current="true">⚾ Baseball</a><a href="../soccer/realstats/">⚽ Soccer</a></nav>
   </div>
   <div class="ask">
     <form id="askf" role="search">

@@ -84,6 +84,7 @@
         ['📖', 'Watching guide', 'Chat commands, requests and more', 'guides/sbsn.html']]]] },
     'stats/': { label: 'Stats', high: [['realstats/'], ['records/'], ['honor/'], ['owners/']], all: 'Everything in Stats', groups: [['More stats', [
       ['📊', 'SmallBall Real Stats', 'Good-match box scores, players, parks · Season 485 on', 'realstats/'],
+      ['⚽', 'Soccer Real Stats', 'Every soccer match: win chance, men, clubs', 'soccer/realstats/'],
       ['📖', 'Record Book', 'Pro League history by hogziller', 'records/'],
       ['🧬', 'Team History', 'Who owned your club before you', 'history/'],
       ['🎖️', 'Honor List', 'Honor and SBPR for every club', 'honor/'],
