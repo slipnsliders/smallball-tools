@@ -15,7 +15,7 @@
   const R = M.regions, CLUBS = (FND && FND.clubs) || {};
   let ME = store.get('sbx-alerts-me'), T = [], DB = [], MINE = [], busy = false, Z = { phase: 'none', min: 8, cap: 20, next: 1 }; if (ME && !(ME.e && ME.k)) ME = null;
   // S: sel = the open town, mode = claim | invent, f = what's typed, ed = the club whose claim is being changed, step = '' | email | code (signing in)
-  const S = { sel: '0', mode: 'claim', f: {}, ed: '', step: '', then: null, flt: 'all', q: '', err: '', msg: '' };
+  const S = { fit: true, sel: '0', mode: 'claim', f: {}, ed: '', step: '', then: null, flt: 'all', q: '', err: '', msg: '' };
   function take(clubs, mine, z) {
     if (z) Z = z;
     if (mine) MINE = mine; const by = {}; clubs.forEach((c) => { by[c.t] = c; });
@@ -41,8 +41,12 @@
   const pick = (k, v, l, on) => `<button type="button" data-${k}="${v}" aria-pressed="${!!on}">${l}</button>`;
   const moves = () => { const x = !S.ed && no() && ours().find((t) => t.c.no === no()); return x ? `This club lives in ${esc(x.n)} now. Claiming here moves it.` : ''; };
   const whoBox = () => `${S.ed ? '' : `<label for="club" style="margin-top:0">Your soccer club<input id="club" list="clubs" autocomplete="off" maxlength="60" placeholder="Type its name or number" value="${esc(S.f.club)}"><small id="mv">${moves() || 'Pick it from the list, or type the number from its page in SmallBall Soccer.'}</small></label>`}<label for="owner"${S.ed ? ' style="margin-top:0"' : ''}>Your name<input id="owner" autocomplete="nickname" maxlength="30" placeholder="The way other owners know you" value="${esc(S.f.owner)}"></label>`;
-  const clubBox = () => { const f = S.f, m = f.cm || 'town'; return `<fieldset><legend>Name the club</legend><div class="pick">${pick('cm', 'town', 'After the town', m === 'town')}${pick('cm', 'own', 'Its own name', m === 'own')}${pick('cm', 'keep', 'Keep <span id="kn">' + esc(sb()) + '</span>', m === 'keep')}</div>${m === 'town' ? `<label for="fix">Pick a style<select id="fix">${fixes()}</select></label>` : m === 'own' ? `<label for="cname">Your club’s name<input id="cname" maxlength="32" autocomplete="off" placeholder="Type any name" value="${esc(f.cname)}"><small>It doesn’t need to have the town in it.</small></label>` : ''}</fieldset><fieldset><legend>Name the mascot</legend><label for="masc" style="margin:0"><input id="masc" aria-label="Mascot" maxlength="28" autocomplete="off" placeholder="The Herons, or Gus the Goat" value="${esc(f.masc)}"><small>Leave it empty if you’d like to decide later.</small></label></fieldset><div class="prev" id="prev" aria-live="polite">${prev()}</div>`; };
-  const townBox = (x) => `<fieldset><legend>Name the town</legend><div class="pick">${pick('own', 0, 'Keep ' + esc(x.was), !S.f.own)}${pick('own', 1, 'Choose my own name', S.f.own)}</div>${S.f.own ? `<label for="name">Your town’s new name<input id="name" maxlength="18" autocomplete="off" placeholder="Type any name" value="${esc(S.f.name)}"><small>The town keeps its spot, history and derbies.</small></label>` : ''}</fieldset>`;
+  // Benton, Jan 2, 2027: names should fit "football clubs with town names"; a mascot "can be creative but nothing too goofy" and fits the story. Advice only: he takes down what doesn't fit.
+  const IDEAS = [['The Gulls', 'The Riveters', 'The Lamplighters', 'The Anchormen', 'The Stokers'], ['The Lions', 'The Stonemasons', 'The Magistrates', 'The Bellringers', 'The Falcons'], ['The Rams', 'The Snow Foxes', 'The Wolves', 'The Climbers', 'The Eagles'], ['The Stags', 'The Sawyers', 'The Badgers', 'The Pit Ponies', 'The Lanterns'], ['The Scorpions', 'The Pelicans', 'The Sailfish', 'The Sunhawks', 'The Mariners']];
+  const ideas = () => { const r = S.mode === 'invent' ? (S.f.x != null ? S.f.r : null) : tn(S.sel).r, used = T.filter((t) => t.c && t.c.no !== S.ed).map((t) => (t.c.masc || '').toLowerCase()); return r == null ? '' : `<p class="note">Ideas from ${esc(R[r])}:</p><div class="pick">${IDEAS[r].filter((m) => !used.includes(m.toLowerCase())).map((m) => `<button type="button" data-masc="${m}">${m}</button>`).join('')}</div>`; };
+  const guide = () => `<details class="fit"${S.fit ? ' open' : ''}><summary>What names fit here?</summary><ul><li><b>Town:</b> a place the train could stop at, like Stonebridge or Port Merrow.</li><li><b>Club:</b> a football club from that town, like Stonebridge United, Port Merrow Rovers or Real Mirage.</li><li><b>Mascot:</b> an animal, a trade or something the town is known for. Be creative, but keep it at home in the story. No jokes or memes.</li></ul><p class="note">Need a feel for the place? <a href="tour/" target="_blank">Ride the train around the Republic</a>. Names that don’t fit may be changed.</p></details>`;
+  const clubBox = () => { const f = S.f, m = f.cm || 'town'; return `<fieldset><legend>Name the club</legend><div class="pick">${pick('cm', 'town', 'After the town', m === 'town')}${pick('cm', 'own', 'Its own name', m === 'own')}${pick('cm', 'keep', 'Keep <span id="kn">' + esc(sb()) + '</span>', m === 'keep')}</div>${m === 'town' ? `<label for="fix">Pick a style<select id="fix">${fixes()}</select></label>` : m === 'own' ? `<label for="cname">Your club’s name<input id="cname" maxlength="32" autocomplete="off" placeholder="Stonebridge Rovers" value="${esc(f.cname)}"><small>Make it sound like a football club. The town’s name fits best, but it isn’t a must.</small></label>` : ''}</fieldset><fieldset><legend>Name the mascot</legend><label for="masc" style="margin:0"><input id="masc" aria-label="Mascot" maxlength="28" autocomplete="off" placeholder="The Herons" value="${esc(f.masc)}"><small>An animal, a trade or something the town is known for. Leave it empty if you’d like to decide later.</small></label><div id="ideas">${ideas()}</div></fieldset><div class="prev" id="prev" aria-live="polite">${prev()}</div>`; };
+  const townBox = (x) => `<fieldset><legend>Name the town</legend><div class="pick">${pick('own', 0, 'Keep ' + esc(x.was), !S.f.own)}${pick('own', 1, 'Choose my own name', S.f.own)}</div>${S.f.own ? `<label for="name">Your town’s new name<input id="name" maxlength="18" autocomplete="off" placeholder="Stonebridge" value="${esc(S.f.name)}"><small>Pick something that sounds like a real place. The town keeps its spot, history and derbies.</small></label>` : ''}</fieldset>`;
   const sendRow = () => `<button class="go" id="send"${busy ? ' disabled' : ''}>${goTxt()}</button>${S.ed ? '<button type="button" class="lnk" data-do="stop" style="margin-top:10px">Cancel</button>' : ''}`;
   // signing in, right where the claim was being typed
   const signBox = () => S.step === 'code'
@@ -54,15 +58,15 @@
     if (S.step) h = signBox();
     else if (!inv) {
       h += `${scene(x.r)}<div class="top"><span id="cr">${crest(x.a, x.b, nm)}</span><div><h2 id="big">${esc(nm)}</h2><small>${esc(R[x.r])}${SZ[x.z] ? ' · ' + SZ[x.z] : ''}${!form && x.was !== x.n ? ' · once called ' + esc(x.was) : ''}</small></div></div><p class="ad">${esc(x.ad)}</p>`;
-      if (form) h += `<form id="form" class="namer">${whoBox()}${townBox(x)}${clubBox()}${sendRow()}</form>`;
+      if (form) h += `<form id="form" class="namer">${whoBox()}${guide()}${townBox(x)}${clubBox()}${sendRow()}</form>`;
       else h += `<p class="ok" style="margin-bottom:12px">Home of <a href="https://play.smallball.com/soccer#/club/${esc(x.c.no)}" target="_blank" rel="noopener">${esc(x.c.club)}</a> (${x.mine ? 'yours' : esc(x.c.owner)}).</p>${x.mine ? `<div class="act" style="margin-bottom:14px"><button data-edit="${esc(x.c.no)}">Change the names</button><button data-drop="${esc(x.c.no)}">Give it up</button></div>` : ''}`;
       h += `${x.img ? `<div class="keep"><img src="img/keepsakes-${x.img}.webp" alt=""><div><b>${esc(x.old)}, ${x.titles} old title${x.titles > 1 ? 's' : ''}</b><p>${esc(x.say)} Whoever moves in inherits it.</p></div></div>` : ''}<dl>${x.c && !S.ed && x.c.masc ? `<dt>Mascot</dt><dd>${esc(x.c.masc)}</dd>` : ''}<dt>Badge</dt><dd>${esc(x.badge[0].toUpperCase() + x.badge.slice(1))}</dd>${ders(x) ? `<dt>Derby</dt><dd>${ders(x)}</dd>` : ''}</dl>`;
     } else {
       h += `<div class="top">${crest(f.a || '#a3142e', f.b || '#f2b705', f.name)}<div><h2>${esc(f.name || 'Your new town')}</h2><small>${f.x != null ? esc(R[f.r] || 'Choose a region') : 'Tap the map where you want it'}</small></div></div>
-  <form id="form" class="namer">${whoBox()}<label for="name">Town name<input id="name" maxlength="18" autocomplete="off" value="${esc(f.name)}"></label>
+  <form id="form" class="namer">${whoBox()}${guide()}<label for="name">Town name<input id="name" maxlength="18" autocomplete="off" placeholder="Stonebridge" value="${esc(f.name)}"></label>
   <label for="r">Region<small>Filled in from your spot. Change it if you’re on a border.</small><select id="r"><option value="">Tap the map first</option>${R.map((n, i) => opt(i, n, f.x != null ? f.r : null)).join('')}</select></label>
   <div class="two"><label for="a">First color<input id="a" type="color" value="${esc(f.a || '#a3142e')}"></label><label for="b">Second color<input id="b" type="color" value="${esc(f.b || '#f2b705')}"></label></div>
-  <label for="badge">Badge<input id="badge" maxlength="30" placeholder="A lighthouse, a goat, a teapot" value="${esc(f.badge)}"></label>
+  <label for="badge">Badge<input id="badge" maxlength="30" placeholder="A lighthouse, a stag, a bridge" value="${esc(f.badge)}"></label>
   <label for="ad">What’s this town like?<textarea id="ad" maxlength="140">${esc(f.ad)}</textarea></label>
   <div class="two"><label for="riv">Derby rival<select id="riv">${T.filter((t) => !(S.ed && t.c && t.c.no === S.ed)).sort((a, b) => a.n.localeCompare(b.n)).map((t) => opt(t.id, t.n, f.riv)).join('')}</select></label><label for="tag">Derby tag<input id="tag" maxlength="20" placeholder="#CoastClash" value="${esc(f.tag)}"></label></div>
   ${clubBox()}${sendRow()}</form>`;
@@ -166,6 +170,7 @@
     else if (d.m) { if (S.mode !== d.m || S.ed) { fresh(d.m); draw(); if (d.m === 'invent' && innerWidth <= 860) $('map').scrollIntoView({ block: 'start' }); } }
     else if (d.own != null) { S.f.own = +d.own; S.err = S.msg = ''; panel(); pins(); if (S.f.own) $('name').focus(); }
     else if (d.cm) { S.f.cm = d.cm; S.err = S.msg = ''; panel(); if (d.cm === 'own') $('cname').focus(); }
+    else if (d.masc) { S.f.masc = $('masc').value = d.masc; live(); }
     else if (d.f) { S.flt = d.f; rest(); }
     else if (d.edit) edit(d.edit);
     else if (d.drop) { const x = T.find((t) => t.c && t.c.no === d.drop); if (!x) return; if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Yes, give it up'; return; } const n = x.n; if (await ask({ do: 'out', club: d.drop })) { fresh('claim'); S.msg = `${n} is looking for a club again.`; draw(); } }
@@ -185,8 +190,10 @@
     const i = e.target.id, v = e.target.value; if (!$('form') || !i) return; S.f[i] = i === 'r' ? (v === '' ? null : +v) : v; if (S.err) { S.err = ''; const x = $('panel').querySelector('.err'); if (x) x.remove(); }
     if (S.mode === 'claim' && i === 'name') { const x = tn(S.sel), n = tidy(v) || x.was; $('big').textContent = n; $('cr').innerHTML = crest(x.a, x.b, n); pins(); }
     if (['name', 'club', 'cname', 'fix', 'masc'].includes(i)) live();
+    if (i === 'r') $('ideas').innerHTML = ideas();
     if (S.mode === 'invent' && ['a', 'b', 'name', 'r'].includes(i)) { const f = S.f; $('panel').querySelector('.top').innerHTML = `${crest(f.a || '#a3142e', f.b || '#f2b705', f.name)}<div><h2>${esc(f.name || 'Your new town')}</h2><small>${f.x != null && f.r != null ? esc(R[f.r]) : 'Tap the map where you want it'}</small></div>`; pins(); }
   });
+  $('panel').addEventListener('toggle', (e) => { if (e.target.className === 'fit') S.fit = e.target.open; }, true);
   $('q').addEventListener('input', (e) => { S.q = e.target.value; rest(); });
   $('panel').addEventListener('submit', (e) => { e.preventDefault(); if (busy) return; if (e.target.id === 'sign') sign(); else submit(); });
   const again = async () => { if (document.hidden || busy) return; const l = await api('/republic'); if (l.ok && !busy) { take(l.clubs, 0, l.season); pins(); rest(); } };
