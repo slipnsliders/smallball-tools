@@ -4,7 +4,7 @@
 //   simScene.stop()                      takes it away now; play() resolves. A tap on the scene does the same
 // event: { k, to, out, who, x, skin, os, rs, left, kit, okit, home, res, slam, from }
 //   k     bunt (res: sac, hit, out, foul) · steal (to: second, third, home; out) · slide (to, out) · pick (to: first, second) · dp · hbp · wild · passed (to) ·
-//         walk (on purpose; ball4: 1 = a plain walk) · k · hr (slam) · stop · dive · wall (res: rob = over the top) · pen · ph · pr (to or from: the base he is on)
+//         walk (on purpose; ball4: 1 = a plain walk) · k · hr (slam) · stop · dive · wall (res: rob = over the top) · pen · ph · pr (to or from: the base he is on) · brawl (the benches clear; who: the man who was hit)
 //   who   the man it is about (dp: the batter. wild, passed: the man who moved up) · x the man he came in for · skin his skin (0 to 3) · os the other man's · rs the runner's, on a wild pitch · left: he bats left-handed
 //   kit   { hat, uni } of the club at bat · okit of the club in the field · home: "bat" or "field"
 // It shows only what it is told happened. Anything it doesn't know shows nothing.
@@ -26,6 +26,7 @@ globalThis.simScene = (() => {
       case "hbp": return ["hbp", {}, "takes first base"];
       case "wild": case "passed": return [e.k, { to }, bag ? up : ""];
       case "walk": return ["walk", { ibb: !e.ball4 }, "takes first base"];
+      case "brawl": return ["brawl", {}, "got hit, and both clubs ran in"];
       case "k": return ["k", {}, "goes down swinging"];
       case "hr": return ["hr", { slam: !!e.slam }, e.slam ? "clears the bases" : "hits it out"];
       case "stop": return ["stop", {}, "keeps it in the infield"];
