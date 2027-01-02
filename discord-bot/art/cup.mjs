@@ -21,7 +21,8 @@ export function tidy(a) {
   const club = (c) => ({ name: s(c && c.name), club: s(c && c.club, 60), no: s(c && c.no, 12).replace(/\D/g, ''), rank: i(c && c.rank), w: i(c && c.w), d: i(c && c.d), l: i(c && c.l) });
   if (!a || typeof a !== 'object') return null;
   const o = { k: s(a.k, 8), title: s(a.title, 24) || 'Cup Holder' };
-  if (o.k === 'charge' || o.k === 'result') Object.assign(o, { type: s(a.type, 8), id: s(a.id, 12), need: i(a.need) || 1, ch: club(a.ch), df: club(a.df) });
+  if (/^(charge|result|live)$/.test(o.k)) Object.assign(o, { type: s(a.type, 8), id: s(a.id, 12), need: i(a.need) || 1, ch: club(a.ch), df: club(a.df) });
+  if (o.k === 'live') return o;
   if (o.k === 'charge') o.replay = a.replay ? 1 : 0;
   else if (o.k === 'result') Object.assign(o, { how: s(a.how, 8), s: [i(a.s && a.s[0]), i(a.s && a.s[1])], from: [i(a.from && a.from[0]), i(a.from && a.from[1])], defs: i(a.defs), pts: i(a.pts) });
   else if (o.k === 'ladder') Object.assign(o, { top: club(a.top), defs: i(a.defs), pts: i(a.pts), to: i(a.to) || 1, n: i(a.n), rows: (Array.isArray(a.rows) ? a.rows : []).slice(0, 15).map(club) });
@@ -37,6 +38,8 @@ export function cupSvg(o, look) {
   if (o.k === 'ladder') return ladderSvg(o, look);
   if (o.k === 'awards') return awardsSvg(o);
   const cup = o.type !== 'Ladder', n = (c) => c.name, spot = (r) => (r === 0 ? 'CUP' : '#' + r), base = { gold: cup, accent: cup ? '' : GREEN, right: 'Keep the Cup' };
+  if (o.k === 'live') return resultSvg(Object.assign(base, { title: { Title: 'The Cup is on the line', Revenge: 'Revenge!', Final: 'For the first Cup' }[o.type] || "It's on", chip: 'LIVE', win: -1,   // never a score
+    head: o.type === 'Final' ? 'Whoever wins lifts the Cup' : n(o.ch) + ' ' + win(o.need), note: '', rows: [o.ch, o.df].map((c) => Object.assign(look(c), { rank: spot(c.rank) })) }));
   if (o.k === 'charge') return resultSvg(Object.assign(base, {
     title: { Title: 'A charge for the Cup', Revenge: 'Revenge!', Final: 'For the first Cup' }[o.type] || 'New charge', win: -1,
     head: o.type === 'Final' ? 'Whoever wins lifts the Cup' : n(o.ch) + ' ' + win(o.need),

@@ -56,6 +56,12 @@ Only matches for the Cup get a GIF: one gag (`GAGS`) covers a whole charge, so h
 `<name>-charge.gif`, `-takes.gif` and `-holds.gif` in `docs/assets/cup/` (640×360, under 4 MB), live on the website **before** its name goes in `GAGS`.
 The penalty kick is made by `penalty.py` in the project files (`soccer/cup-gifs/`).
 
+## When a match starts
+While a charge is open, `scripts/cup-live.mjs` (inside the Soccer match results robot, which has the sign-in) reads SmallBall's on-the-air list
+once a minute and tells the bot (`POST /cup/live`, `cupLive`), which posts "it's on" once, with a watch link and never a score. The bot knows the
+robot by GitHub's signed pass (OIDC), so there is no shared key. The script in the sheet has no part in it. `GET /cup/live` says if the bot knows the
+channel and if the last posts had pictures. Test: `node tools/cup-live-test.mjs`. After changing the robot, cancel its run and start it again.
+
 ## Updating it
 Paste the newest `KeepTheCup.gs` over the old code and save. Then Deploy → Manage deployments → pencil → Version: **New version** → Deploy, or the
 Discord buttons keep running the old code.
