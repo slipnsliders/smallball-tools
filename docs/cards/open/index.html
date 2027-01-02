@@ -226,17 +226,17 @@ if (window.IN_RIPS) { document.documentElement.classList.add("in-rips");
   <details class="how sbx-howall"><summary><b>How packs work</b></summary>🎄 Through New Year's Day, everyone signed in has 5 free Christmas packs to open, saved to their binder, and they choose each one: their own team, a rival's team or a mix (a rival pack is mostly your own men: the rival's holo and 4 of their men, then your men, missing ones first; a mix is two-thirds your club). Everyone gets at least one <b>1 of 1</b>: if your first four packs don't have one, your 5th brings it. Christmas Edition cards are only made until New Year's Day, then never printed again; ordinary cards keep turning up in packs all year. Every team pack is 12 cards: 9 men (the holo among them) and 3 SmallBall.club special cards, mostly from the SmallBall Legends set, the SBSN Booth and Lore, now and then Great Owners, Classic Legends or Classic Games. The elves swapped a few men in each own-club pack with other owners: trade to swap back. After that, every club gets a pack each season with its own men, built from SmallBall Real Stats. Each pack has one <b>holo</b>, a random man from the club (your own club's holo is drawn once and stays the same). Some cards come out as a <b>Refractor</b> (rainbow) or a numbered <b>Gold /50</b>. Christmas packs can also hold 🧶 <b>Ugly Sweater</b> cards (your man in a knit sweater in club colours), a 🍪 <b>Cookies &amp; Milk</b> card with your club's pitcher and catcher, and, for 10 lucky people, 🎅 <b>Santa Small</b>, redeemable for a real Quick Train ticket. About 1 card in 16 is a 🌭 <b>Hot Dog</b> (mustard-and-ketchup frame). The rarest of all is the 🌭 <b>HAWT DOG</b>, a sizzling super holo Refractor: only 12 exist each season, and one can turn up as the holo in any pack you rip for keeps. <b>RC</b> marks a rookie: a man in his first SmallBall season (brand-new men get one before their first game). <b>NEW</b> marks a man who just joined the club and hasn't played for it yet. Big numbers on the front are per 10 games; the line under them is his season. Tap a card in your binder, then tap it again to flip it: the back has his full season, per-10-game numbers and his best game.</details>
 </div>
 <script type="module">
-import { esc, J, FRAME, SEASON, SET_NAME, smooth, smoothIn, PAR, fitBack, backHtml, cardHtml, PRETTY, RANK, clubCol, initials } from "../card-view.mjs?v=19";
-import { build as collections, gained, goalClubs } from "../collect.mjs?v=2";
+import { esc, J, FRAME, SEASON, SET_NAME, smooth, smoothIn, PAR, fitBack, backHtml, cardHtml, PRETTY, RANK, clubCol, initials } from "../card-view.mjs?v=20";
+import { build as collections, gained, goalClubs } from "../collect.mjs?v=3";
 import { moves, withTrades, tradeId, RELAY, whoHas, wanted } from "../trades.mjs?v=4";
 import { cheer, hush, ready, wireSwitch } from "../cheer.mjs?v=2";
-import { openCard } from "../card-page.mjs?v=11";
+import { openCard } from "../card-page.mjs?v=12";
 import { askName, NONAME } from "../name.mjs?v=1";
-import { tickets, ticketPanel } from "../tickets.mjs?v=3";
+import { tickets, ticketPanel } from "../tickets.mjs?v=4";
 import { waiting } from "../waiting.mjs?v=8";
 import { sections, stacks, byPos, hitsFirst, isMan, teamOf, finds } from "../binder-sort.mjs?v=1";
 import { tell, offersNow } from "../todo.mjs?v=4";
-import { PARTY, partyGo, send as sbsn } from "../party/feed.mjs?v=18";
+import { PARTY, partyGo, send as sbsn } from "../party/feed.mjs?v=19";
 const $ = (s) => document.querySelector(s);
 const PACK = 12;
 let IDX = [], CUR = null, PULLS = [], GIVEN = null;
@@ -730,7 +730,7 @@ function dayBox() {
 const socDay = (d) => new Date(d + "T17:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" });
 function socBox() {
   const S = MINE.soc; if (!S) return ""; const end = new Date(S.end).toLocaleDateString([], { weekday: "long", month: "long", day: "numeric", timeZone: "America/New_York" });
-  const one = (c) => `<div class="xm">${!c.p ? '<span class="btn alt">⚽ ${esc(c.n)}: a Kickoff Pack after your first match</span>' : c.kick ? '<span class="btn alt" style="opacity:.75">✓ Kickoff Pack · ${esc(c.n)}</span>' : `<button class="btn one-main" type="button" data-soc="${c.c}">⚽ Kickoff Pack · ${esc(c.n)}</button>`}${c.d.map((d) => `<button class="btn" type="button" data-soc="${c.c}" data-day="${d}">⚽ Matchday ${socDay(d)} · ${esc(c.n)}</button>`).join("")}${c.p && c.kick && !c.d.length ? '<span class="btn alt" style="opacity:.75">Play a match for your next pack</span>' : ""}</div>`;
+  const one = (c) => `<div class="xm">${!c.p ? `<span class="btn alt">⚽ ${esc(c.n)}: a Kickoff Pack after your first match</span>` : c.kick ? `<span class="btn alt" style="opacity:.75">✓ Kickoff Pack · ${esc(c.n)}</span>` : `<button class="btn one-main" type="button" data-soc="${c.c}">⚽ Kickoff Pack · ${esc(c.n)}</button>`}${c.d.map((d) => `<button class="btn" type="button" data-soc="${c.c}" data-day="${d}">⚽ Matchday ${socDay(d)} · ${esc(c.n)}</button>`).join("")}${c.p && c.kick && !c.d.length ? '<span class="btn alt" style="opacity:.75">Play a match for your next pack</span>' : ""}</div>`;
   if (S.ask) return `<details class="sbx-day"><summary><b>⚽ Did you start a soccer club?</b></summary><p>Owners who started a SmallBall Soccer club get free soccer packs through the end of Season 1. If you have a baseball club, add it in the <a href="../../alerts/" style="color:#ffe066">SB Alerts app</a> and your packs show up here. Soccer only? Type your soccer club's number.</p><div class="xm"><input id="socNo" inputmode="numeric" maxlength="8" placeholder="Soccer club number" aria-label="Soccer club number" autocomplete="off"><button class="btn" type="button" id="socGo">That's my club</button></div><div class="sm" id="socSay" role="status"></div></details>`;
   return `<div class="sbx-day"><b>⚽ Your soccer packs</b><p>For owners who started a soccer club, through ${end}. One 8-card Kickoff Pack for each club, and a 4-card Matchday Pack for each day it plays. New matches take a few minutes to count.</p>${S.clubs.map(one).join("")}</div>`;
 }

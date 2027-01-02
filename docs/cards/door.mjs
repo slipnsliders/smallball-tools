@@ -2,9 +2,9 @@
 // pulls. Every door is a plain link in the page, so all of them still work if any of this can't be reached.
 import { waiting } from "./waiting.mjs?v=8";
 import { RELAY as TRADE, moves, withTrades } from "./trades.mjs?v=4";
-import { ripFeed, best, cardLine, ago } from "./party/feed.mjs?v=18";
-import { build, top, goalClubs } from "./collect.mjs?v=2";
-import { cardHtml, smoothIn, esc } from "./card-view.mjs?v=19";
+import { ripFeed, best, cardLine, ago } from "./party/feed.mjs?v=19";
+import { build, top, goalClubs } from "./collect.mjs?v=3";
+import { cardHtml, smoothIn, esc } from "./card-view.mjs?v=20";
 const API = "https://smallball-bot.bamafan425.workers.dev", $ = (s, r = document) => r.querySelector(s), KEY = "sbx-alerts-me", you = $("#you");
 const send = (u, body) => fetch(u, { method: "POST", signal: AbortSignal.timeout(20000), headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json()).catch(() => null);
 const clock = (ms) => new Date(Date.now() + ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
