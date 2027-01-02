@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.463.0
+// @version      1.463.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -825,7 +825,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.463.0";   // filled in by the build
+  const KIT_VERSION = "1.463.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -944,10 +944,6 @@ const SBX_TABLET = true;
   document.addEventListener("visibilitychange", () => { if (!document.hidden) for (const f of VISF) { try { f(); } catch (_) {} } });
   let PRIVATE_PASSIVE = null; // set only in the private build
   // Features you can switch on and off from the ⚙ menu. Everything starts on.
-  // 🗳 The new Leagues and Games pages are a trial until Slip picks (pgtPicker below): the switches show up when it opens.
-  const PGT_START = Date.parse("2026-12-23T03:00:00Z"), PGT_END = Date.parse("2027-01-01T19:00:00Z");
-  const pgtOpen = () => { try { return Date.now() >= PGT_START || localStorage.getItem("sbx-pgt-preview") === "1"; } catch (_) { return Date.now() >= PGT_START; } };   // sbx-pgt-preview = look early, for testing
-  const pgtLive = () => pgtOpen() && Date.now() < PGT_END;
   const sportOpen = () => { try { const c = JSON.parse(localStorage.getItem("sbx-sport") || "null"); return !!(c && c.on) || localStorage.getItem("sbx-sport-peek") === "1"; } catch (_) { return false; } };
   const FEATURES = [
     ["grumpy", "😤 Grumpy Mode: one switch and the Club Kit stops popping things up at you. No promos, no What's new cards, no votes, no \"hey, watch this!\" nudges. Everything still works; it just keeps quiet. Things you switched on yourself (TP alerts, box score chimes, the red LIVE chip) still work. For See each once, or to pick which pop-ups you get, use ⚙ → 📣 Pop-ups (off to start)"],
@@ -994,7 +990,7 @@ const SBX_TABLET = true;
     ["gmsel", "🔁 Playing as switch on the Games page: click SmallBall's PLAYING AS card to switch to another of your clubs"],
     ["cstory", "📖 Our story: a club's quote under its name and a small button that opens its story. On your own club, the same button is where you write yours"],
     ["challas", "⚔️ Challenge as: on another club's page, a row of your clubs under SmallBall's matchup to switch who you play as without leaving the page (✓ same stars, ⏳ when each can play), and a 🧢 Playing as pill that follows you down the page"],
-    ...(pgtOpen() ? [["newgm", "⚔️ New Games page (trial): Quick challenge first, tabs for ProLeague, User Leagues and Tournaments, and 📜 History with every game your club has played. Off = the old Games page"]] : []),
+    ["newgm", "⚔️ New Games page (Quick challenge and History): Quick challenge first, tabs for ProLeague, User Leagues and Tournaments, and 📜 History with every game your club has played. Off = the old Games page (off to start)"],
     // ⚾⚽ The flip button itself is sport.js, which also runs on the soccer page. The switch shows up when soccer opens.
     ...(sportOpen() ? [["sport", "⚾⚽ Baseball and soccer button by SmallBall's logo: one click flips to the same page in the other game"]] : []),
     ["games05", "🏠 New Games page layout: doors, boxes and tables like the Leagues page, in the 2005 look or Modern. ↩ Today's layout on the page turns it back too"],
@@ -4746,12 +4742,12 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     if (document.getElementById("tt-launch")) rows.push(it("tt", "🏆", "Tournament Kit", "The old tournament tools"));
     if (on("clans")) { const st = clanGet(), mem = !!(st && st.slug && st.mt); rows.push(it("clan", "🛡️", mem ? "My Clan [" + (st.tag || "") + "]" : "Clan HQ", mem ? "Your clan's spot on Clan HQ" : "SmallBall's clans, old and new", mem ? clanMeUrl(st) : CLAN_HQ)); }
     m.innerHTML = '<div class="hd">🧰 Club Kit ' + esc(KIT_VERSION) + "</div>" + it("mykit", "🧰", "My Club Kit", "Set it up your way") + rows.join("") + (rows.length ? "<hr>" : "") +
-      (pgtLive() ? it("pgt", "🗳", "New Games page", pgtDone() ? "Your vote is in" : "Try it and vote") : "") + it("look", "🎨", "Look: " + (lookGet() === "classic" ? "2005" : "Modern"), lookGet() === "classic" ? "Press for the Modern look" : "Press for the 2005 look") + it("ssty", "⭐", "Star style", sstyName(sstyGet())) + it("sflip", "⇄", sstyChips() ? "Star chips: on" : "Star chips: off", "Flip to compare with and without") + it("fb", "📝", "Feedback", "Broken, an idea, or liked it better before") + it("set", "⚙️", "All settings", "Every switch, with a search box") + it("new", "✨", "What's new", "Everything that changed lately") + it("parks", "🏟", "Living parks", "A full-screen tour of the parks that move") + it("tour", "🎓", "Take the tour", "A quick walk around the kit");
+      it("look", "🎨", "Look: " + (lookGet() === "classic" ? "2005" : "Modern"), lookGet() === "classic" ? "Press for the Modern look" : "Press for the 2005 look") + it("ssty", "⭐", "Star style", sstyName(sstyGet())) + it("sflip", "⇄", sstyChips() ? "Star chips: on" : "Star chips: off", "Flip to compare with and without") + it("fb", "📝", "Feedback", "Broken, an idea, or liked it better before") + it("set", "⚙️", "All settings", "Every switch, with a search box") + it("new", "✨", "What's new", "Everything that changed lately") + it("parks", "🏟", "Living parks", "A full-screen tour of the parks that move") + it("tour", "🎓", "Take the tour", "A quick walk around the kit");
     m.addEventListener("click", (e) => {
       const b = e.target.closest("[data-k]"); if (!b) return;
       const k = b.dataset.k; m.remove(); if (k === "clan") return;
       if (k === "radio") document.getElementById("sbx-radio-launch")?.click(); else if (k === "mv") document.getElementById("tk-launch")?.click(); else if (k === "tt") document.getElementById("tt-launch")?.click();
-      else if (k === "skins") openSkins(); else if (k === "set") openSettings(setSecHere()); else if (k === "new") whatsNew(true); else if (k === "tour") openTour(0); else if (k === "parks") parkTour(); else if (k === "look") lookSet(lookGet() === "classic" ? "smallball" : "classic"); else if (k === "ssty") sstyPicker(); else if (k === "pgt") pgtPicker(); else if (k === "sflip") sstyFlip(); else if (k === "fb") fbOpen(); else if (k === "mykit") kitHome();
+      else if (k === "skins") openSkins(); else if (k === "set") openSettings(setSecHere()); else if (k === "new") whatsNew(true); else if (k === "tour") openTour(0); else if (k === "parks") parkTour(); else if (k === "look") lookSet(lookGet() === "classic" ? "smallball" : "classic"); else if (k === "ssty") sstyPicker(); else if (k === "sflip") sstyFlip(); else if (k === "fb") fbOpen(); else if (k === "mykit") kitHome();
     });
     document.body.appendChild(m);
     const r = kb.getBoundingClientRect();
@@ -4782,12 +4778,12 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
         rest.map((o) => `<div class="prow${isRetired(o.id) ? " zz" : ""}"><label><input type="checkbox" value="${o.id}"> ${esc(o.name)} <span class="muted">${o.id}</span></label><span class="mv">${pmd(o.id)}</span></div>`).join("") +
         (hid.length ? `<details class="phid"${hidOpen ? " open" : ""}><summary>🙈 ${hid.length} hidden club${hid.length === 1 ? "" : "s"}</summary>` + hid.map((o) => `<div class="prow"><label>${esc(o.name)} <span class="muted">${o.id}</span></label><span class="mv"><button type="button" data-pm="show" data-id="${o.id}" title="Bring this club back to your lists">👁 Unhide</button></span></div>`).join("") + "</details>" : "");
     };
-    pop.innerHTML = `<button type="button" data-t="all" style="width:100%;margin-bottom:10px;border:0;border-radius:10px;padding:10px;background:#facc15;color:#1b1300;font-weight:800;cursor:pointer">⚙️ Settings${(() => { const g = SET_GROUPS.find((x) => x[0] === setSecHere()); return g ? " for this page: " + g[1] : " (full page)"; })()}</button>${pgtLive() ? '<button type="button" data-t="pgt" style="width:100%;margin-bottom:10px;border:1.5px solid #a16207;border-radius:10px;padding:9px;background:#fff7d6;color:#1b1300;font-weight:800;cursor:pointer">🗳 New Leagues and Games pages' + (pgtDone() ? "" : ": try & vote") + "</button>" : ""}<button type="button" data-t="ssty" style="width:100%;margin-bottom:10px;border:1.5px solid #a16207;border-radius:10px;padding:9px;background:#fff7d6;color:#1b1300;font-weight:800;cursor:pointer">⭐ Star style: ${esc(sstyName(sstyGet()))}</button><button type="button" data-t="sflip" style="width:100%;margin-bottom:10px;border:1.5px solid #a16207;border-radius:10px;padding:9px;background:#fff;color:#1b1300;font-weight:800;cursor:pointer">⇄ Star chips ${sstyChips() ? "on · tap to try without" : "off · tap to try with"}</button><div class="sbx-popm-row" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><b style="margin-right:2px">📣 Pop-ups:</b>${[["all", "All"], ["once", "1️⃣ Once each"], ["none", "😤 Grumpy"], ["pick", "🔕 Pick which…"]].map(([v, l]) => `<button type="button" data-popm="${v}" style="border:1.5px solid #475569;border-radius:999px;padding:5px 10px;font-weight:800;cursor:pointer;background:${popMode() === v ? "#facc15" : "#f1f5f9"};color:#1e293b">${l}</button>`).join("")}</div><b>Your tabs and dashboard</b><div class="muted">Tick the clubs you want; the numbers are their order. Use the arrows to move one. 💤 retires a club (Play and Train get a "type WAKE" check); 🙈 hides it from every kit list.</div><div class="plist">${clubsHtml()}</div>` +
+    pop.innerHTML = `<button type="button" data-t="all" style="width:100%;margin-bottom:10px;border:0;border-radius:10px;padding:10px;background:#facc15;color:#1b1300;font-weight:800;cursor:pointer">⚙️ Settings${(() => { const g = SET_GROUPS.find((x) => x[0] === setSecHere()); return g ? " for this page: " + g[1] : " (full page)"; })()}</button><button type="button" data-t="ssty" style="width:100%;margin-bottom:10px;border:1.5px solid #a16207;border-radius:10px;padding:9px;background:#fff7d6;color:#1b1300;font-weight:800;cursor:pointer">⭐ Star style: ${esc(sstyName(sstyGet()))}</button><button type="button" data-t="sflip" style="width:100%;margin-bottom:10px;border:1.5px solid #a16207;border-radius:10px;padding:9px;background:#fff;color:#1b1300;font-weight:800;cursor:pointer">⇄ Star chips ${sstyChips() ? "on · tap to try without" : "off · tap to try with"}</button><div class="sbx-popm-row" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><b style="margin-right:2px">📣 Pop-ups:</b>${[["all", "All"], ["once", "1️⃣ Once each"], ["none", "😤 Grumpy"], ["pick", "🔕 Pick which…"]].map(([v, l]) => `<button type="button" data-popm="${v}" style="border:1.5px solid #475569;border-radius:999px;padding:5px 10px;font-weight:800;cursor:pointer;background:${popMode() === v ? "#facc15" : "#f1f5f9"};color:#1e293b">${l}</button>`).join("")}</div><b>Your tabs and dashboard</b><div class="muted">Tick the clubs you want; the numbers are their order. Use the arrows to move one. 💤 retires a club (Play and Train get a "type WAKE" check); 🙈 hides it from every kit list.</div><div class="plist">${clubsHtml()}</div>` +
       `<div class="sec"><b>Club Kit ${esc(KIT_VERSION)}</b> <span class="muted">· ${esc(kitEdition())}</span><div class="sbx-tbtns"><button type="button" data-t="tour">🎓 Tour</button><button type="button" data-t="new">✨ What's new</button><button type="button" data-t="health">🩺 Health check</button><button type="button" data-t="backup">💾 Back up / restore</button></div></div>` +
       `<div class="btns"><button type="button" data-a="save">Save</button><button type="button" data-a="reset">Use default</button></div>`;
     document.body.appendChild(pop);
     pop.querySelectorAll("[data-popm]").forEach((b) => b.addEventListener("click", () => { pop.remove(); popModeSet(b.dataset.popm); }));
-    pop.querySelectorAll("[data-t]").forEach((b) => b.addEventListener("click", () => { pop.remove(); ({ new: () => whatsNew(true), health: openHealth, backup: openBackup, all: () => openSettings(setSecHere()), tour: () => openTour(0), ssty: () => sstyPicker(), pgt: () => pgtPicker(), sflip: () => sstyFlip() })[b.dataset.t](); }));
+    pop.querySelectorAll("[data-t]").forEach((b) => b.addEventListener("click", () => { pop.remove(); ({ new: () => whatsNew(true), health: openHealth, backup: openBackup, all: () => openSettings(setSecHere()), tour: () => openTour(0), ssty: () => sstyPicker(), sflip: () => sstyFlip() })[b.dataset.t](); }));
     const gear = bar.querySelector(".gear").getBoundingClientRect();
     pop.style.top = Math.round(gear.bottom + 6) + "px";
     pop.style.left = Math.round(Math.max(8, Math.min(window.innerWidth - 480, gear.right - 460))) + "px";
@@ -5102,6 +5098,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.463.1", d: "Jan 1", sw: ["newgm"], items: ["⚔️ <b>The New Games page stays as a choice.</b> The vote is over, and everyone keeps the Games page they have now. To turn the new one on or off: ⚙ → Settings → 📋 Games, Leagues &amp; Explorer → New Games page."] },
     { v: "1.463.0", d: "Jan 1", items: ["⏩ <b>Soccer trainer speed.</b> SmallBall Soccer's Standard and Deluxe Trainers have 1×, 2× and 3× buttons. Same TP and same gains for each rep, just sooner."] },
     { v: "1.462.0", d: "Dec 29", items: ["🗓 <b>Gains and losses for 14 days or a month.</b> The Gains &amp; Loss Factory in the 📜 Training log has two new buttons next to 7 days. If the kit doesn't have a whole month of records for a club yet, it tells you the day it will."] },
     { v: "1.461.0", d: "Dec 29", k: "big", sw: ["livepark"], items: ["🎟 <b>Living Parks cards.</b> Watch a game at a park that moves for three minutes and its card is yours. There are 23, plus season tickets at 5, 12 and 20 parks. They go in your <a href=\"https://smallball.club/cards/passport/#parks\" target=\"_blank\" rel=\"noopener\">passport</a>.", "🏟 <b>Tour the living parks</b>, full screen: 🧰 Club Kit button → Living parks. Start the wave, call a home run, and get any park for your own games."] },
@@ -6254,7 +6251,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // Every kit pop-up also carries a small 🔕 "Don't show me this one again" link (popDeco), and ⚙ → 📣 Pop-ups → Pick which
   // lists every kind with a tick. All in localStorage sbx-pops {mode, mute[], seen{kind: when}}. Things a player asked for
   // (TP alerts, box score chimes, the LIVE chip, anything opened from ⚙) are never touched.
-  const POP_KINDS = [["bcam", "🎥 Follow the ball is new, and where its button is (once, on a game page)"], ["vdance", "🕺 Victory dance after a game you watch"], ["hrfw", "🎆 Home run fireworks in a game you watch"], ["parks", "🏟 Living parks: the tour (once), and a card you earned at one"], ["btrail", "☄️ The ball trail is new, with a button to turn it off (once, on a game page)"], ["film", "🎬 A new Long Story Small film (once per film, even in Grumpy Mode)"], ["simcup", "🏆 The Weekend Sim Cup is here (once, until sign-ups close January 1)"], ["bonly", "⚾ Baseball only is on (once, on a game page)"], ["ezask", "🏷️ Like the play chips? (once, under the field after an 😌 Easy game)"], ["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight reminders (the video once, then a small line)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["want", "📣 Would you watch this on Twitch? (when a ProLeague or Hill game starts)"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["pgt", "🗳 New Leagues and Games pages: try and vote"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["dtskin", "🎨 The Deluxe Trainer has a new field (once)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["cardfree", "🎁 A free card is ready, or you have packs left to rip"], ["cardask", "🙋 Another owner pulled your player's card"], ["dtsale", "🎄 Season of Giving and the $10 Deluxe Trainer sale (once, ends Dec 24)"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"], ["ssq", "🦸 Super Suggester questions (only if you turned it on)"], ["mykit", "🧰 My Club Kit invite (once)"], ["lucard", "🧢 Men moved out of your lineups (once a day at most)"], ["room", "💾 This browser is out of room for the kit (once every two weeks at most)"]];
+  const POP_KINDS = [["bcam", "🎥 Follow the ball is new, and where its button is (once, on a game page)"], ["vdance", "🕺 Victory dance after a game you watch"], ["hrfw", "🎆 Home run fireworks in a game you watch"], ["parks", "🏟 Living parks: the tour (once), and a card you earned at one"], ["btrail", "☄️ The ball trail is new, with a button to turn it off (once, on a game page)"], ["film", "🎬 A new Long Story Small film (once per film, even in Grumpy Mode)"], ["simcup", "🏆 The Weekend Sim Cup is here (once, until sign-ups close January 1)"], ["bonly", "⚾ Baseball only is on (once, on a game page)"], ["ezask", "🏷️ Like the play chips? (once, under the field after an 😌 Easy game)"], ["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight reminders (the video once, then a small line)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["want", "📣 Would you watch this on Twitch? (when a ProLeague or Hill game starts)"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["dtskin", "🎨 The Deluxe Trainer has a new field (once)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["cardfree", "🎁 A free card is ready, or you have packs left to rip"], ["cardask", "🙋 Another owner pulled your player's card"], ["dtsale", "🎄 Season of Giving and the $10 Deluxe Trainer sale (once, ends Dec 24)"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"], ["ssq", "🦸 Super Suggester questions (only if you turned it on)"], ["mykit", "🧰 My Club Kit invite (once)"], ["lucard", "🧢 Men moved out of your lineups (once a day at most)"], ["room", "💾 This browser is out of room for the kit (once every two weeks at most)"]];
   const POP_EL = [["sbx-vdance", "vdance"], ["sbx-tnpromo", "tnp"], ["sbx-chnudge", "chn"], ["sbx-wantpop", "want"], ["sbx-sbsn-pop", "sbsn"], ["sbx-cfb-pop", "cfb"], ["sbx-clancard", "clan"], ["sbx-lnudge", "logo"], ["sbx-clip-nudge", "clip"], ["sbx-chban", "chban"], ["sbx-dtwalk", "dtwalk"], ["sbx-boxtoast", "boxpop"]];
   const POPS_KEY = "sbx-pops", PAGE_T0 = Date.now();
   function popsGet() { let o = {}; try { o = JSON.parse(localStorage.getItem(POPS_KEY) || "{}") || {}; } catch (_) {} if (!Array.isArray(o.mute)) o.mute = []; if (!o.seen || typeof o.seen !== "object") o.seen = {}; return o; }
@@ -6372,7 +6369,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     POP_EL.forEach(([id, k]) => add(document.getElementById(id), k)); add(document.querySelector("#sbx-dtgive .sdg-in"), "dtsale");
     const ln = document.getElementById("sbx-line"); if (ln && ln.dataset.sbxPk) add(ln, ln.dataset.sbxPk);
     const m = document.getElementById("sbx-modal");
-    if (m && !m.dataset.sbxPk && ["new", "pgt", "sky", "xmas", "cards"].includes(POP.last) && Date.now() - (POP.at || 0) < 4000) m.dataset.sbxPk = POP.last;
+    if (m && !m.dataset.sbxPk && ["new", "sky", "xmas", "cards"].includes(POP.last) && Date.now() - (POP.at || 0) < 4000) m.dataset.sbxPk = POP.last;
     if (m && m.dataset.sbxPk) add(m.querySelector(".box"), m.dataset.sbxPk);
     if (!popDeco.on) {
       popDeco.on = true;
@@ -16700,68 +16697,6 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
     wire();
     return ov;
   }
-  // 🗳 Leagues and Games trial (Slip, Dec 21 2026: "a new trial or voting period"): both pages start off. From Dec 22 (Slip: "Push this now", moved up from Dec 26) to noon
-  // Mountain on Jan 1 players can turn each one on, go back any time, and vote New or Old on each (bot /pagevote, one row per
-  // kit). It pops up once a day until both votes are in; 😤 Grumpy Mode and 🔕 stop it. A page can be voted on once it was opened.
-  const PGT_API = "https://smallball-bot.bamafan425.workers.dev/pagevote", PGT_KEY = "sbx-pgt";
-  // Dec 26 2026, Slip: "push the new leagues format as default taking the place of season", so only the Games page is still up for a vote
-  const PGT = [["newgm", "games", "#/games", "⚔️ Games", "the Games page", "Quick challenge comes first, and 📜 History lists every game your club has played, with your record and box scores."]];
-  function pgtGet() { try { return JSON.parse(localStorage.getItem(PGT_KEY) || "{}") || {}; } catch (_) { return {}; } }
-  function pgtPut(o) { const v = Object.assign(pgtGet(), o); if (!v.id) v.id = "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); try { localStorage.setItem(PGT_KEY, JSON.stringify(v)); } catch (_) {} return v; }
-  function pgtTried(f) { if (pgtLive() && !pgtGet()["t_" + f]) pgtPut({ ["t_" + f]: 1 }); }
-  const pgtDone = () => !!pgtGet().newgm;
-  function pgtUse(f, v) {
-    const x = PGT.find((p) => p[0] === f); mysSet(f, v); document.getElementById("sbx-modal")?.remove();
-    if (location.pathname !== "/") { location.href = "/" + x[2]; return; }
-    if (location.hash !== x[2]) location.hash = x[2]; else window.scrollTo({ top: 0 });
-    gamesSections(); mountGamesDue();
-  }
-  function pgtTally(el) {
-    fetch(PGT_API).then((r) => r.json()).then((d) => {
-      if (!d || !d.t) return;
-      el.innerHTML = "<b>🗳 Votes so far</b>" + PGT.map(([, k, , nm]) => { const t = d.t[k] || {}, a = +t.new || 0, b = +t.old || 0; return '<div class="pv-t"><span>' + nm + "</span><i><u style=\"width:" + (a + b ? Math.round(a / (a + b) * 100) : 0) + '%"></u></i><em>New ' + a + " · Old " + b + "</em></div>"; }).join("");
-    }).catch(() => {});
-  }
-  function pgtPicker() {
-    pgtPut({ seen: Date.now() });
-    const left = Math.max(1, Math.ceil((PGT_END - Date.now()) / 864e5)), v0 = pgtGet(), pick = { newgm: v0.newgm || "" };
-    const css = "<style>#sbx-modal .pv{border:2px solid rgba(255,255,255,.15);border-radius:12px;padding:12px 14px;margin:10px 0;background:rgba(255,255,255,.05)}#sbx-modal .pv>b{display:block;font-size:17px}#sbx-modal .pv p{margin:4px 0 10px;font-size:14px}#sbx-modal .pv-r{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}#sbx-modal .pv-r span{font-size:14px;font-weight:700}@media (max-width:480px){#sbx-modal .pv-r>span:first-child{flex-basis:100%}}#sbx-modal .pv button.b.on{background:#166534;color:#fff;outline:2px solid #4ade80}#sbx-modal textarea.pv-c{min-height:64px;font:14px/1.4 system-ui,sans-serif;margin-top:4px}#sbx-modal .pv-t{display:grid;grid-template-columns:90px 1fr auto;gap:8px;align-items:center;font-size:14px;margin-top:6px}#sbx-modal .pv-t i{display:block;height:8px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden}#sbx-modal .pv-t u{display:block;height:100%;background:#facc15}#sbx-modal .pv-t em{font-style:normal}</style>";
-    const ov = sbxModal("🗳 Try the new Games page", css + "<div>Try the new page with your own clubs, then vote New or Old. <b>" + left + " day" + (left === 1 ? "" : "s") + " left:</b> voting ends Jan 1 at 2 PM Eastern. You can switch back any time.</div><div data-pvb></div>" +
-      '<label style="display:block;margin-top:6px;font-size:14px">Anything you\'d change? (optional, only Slip reads it)<textarea class="pv-c" maxlength="500" data-pvc></textarea></label><div class="msg" data-pvm role="status"></div><div data-pvt></div><div class="acts"><button type="button" class="b" data-pvx>Close</button><button type="button" class="b" data-pvs>🗳 Send my votes</button></div>', true);
-    const box = ov.querySelector(".box"), Q = (q) => box.querySelector(q);
-    const paint = () => {
-      const v = pgtGet();
-      Q("[data-pvb]").innerHTML = PGT.map(([f, , , nm, was, d]) => {
-        const use = on(f), tried = !!v["t_" + f];
-        return '<div class="pv"><b>' + nm + '</b><p>The new version of ' + was + ". " + d + '</p><div class="pv-r">' + (use ? '<button type="button" class="b" data-pvu="' + f + ':1">Open it</button><button type="button" class="b" data-pvu="' + f + ':0">⇄ Back to the old page</button>' : '<button type="button" class="b' + (tried ? "" : " go") + '" data-pvu="' + f + ':1">' + (tried ? "Try it again" : "Try it") + "</button>") + "</div>" +
-          '<div class="pv-r">' + (tried ? "<span>Your vote:</span>" + [["new", "New page"], ["old", "Old page"]].map(([k, l]) => '<button type="button" class="b' + (pick[f] === k ? " on" : "") + '" data-pvv="' + f + ":" + k + '" aria-pressed="' + (pick[f] === k) + '">' + (pick[f] === k ? "✓ " : "") + l + "</button>").join("") : '<span class="muted">Open the new page once and you can vote on it here.</span>') + "</div></div>";
-      }).join("");
-      const s = Q("[data-pvs]"), any = !!pick.newgm; s.hidden = !any; s.style.display = any ? "" : "none"; s.classList.toggle("go", any);
-      s.textContent = v.newgm ? "🗳 Update my vote" : "🗳 Send my vote";
-    };
-    paint(); if (v0.newgm) pgtTally(Q("[data-pvt]")); Q("[data-pvc]").value = v0.note || "";
-    box.addEventListener("click", (e) => {
-      const u = e.target.closest("[data-pvu]"); if (u) { const [f, k] = u.dataset.pvu.split(":"); pgtUse(f, k === "1"); return; }
-      const v = e.target.closest("[data-pvv]"); if (v) { const [f, k] = v.dataset.pvv.split(":"); pick[f] = k; paint(); return; }
-      if (e.target.closest("[data-pvx]")) { ov.remove(); return; }
-      const s = e.target.closest("[data-pvs]"); if (!s || s.disabled) return;
-      const note = Q("[data-pvc]").value.trim(), m = Q("[data-pvm]"); s.disabled = true; m.textContent = "Sending…";
-      fetch(PGT_API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: pgtPut({}).id, leagues: v0.newlg || "", games: pick.newgm, note }) }).then((r) => r.json()).then((d) => {
-        if (!d || !d.ok) throw new Error((d && d.error) || "");
-        pgtPut({ newgm: pick.newgm, note }); paint(); pgtTally(Q("[data-pvt]"));
-        m.textContent = "✅ Thanks! Your vote is in. You can change it until voting ends.";
-      }).catch((er) => { m.textContent = er.message && !/fetch|JSON|network/i.test(er.message) ? er.message : "Couldn't reach the vote box. Try again in a minute."; }).finally(() => { s.disabled = false; });
-    });
-    return ov;
-  }
-  function pgtPop() {   // the invite: SmallBall's main pages only, once a day until both votes are in
-    if (!pgtLive() || pgtDone() || location.pathname !== "/" || /^#\/(login|new)\b/.test(location.hash)) return;
-    const seen = +pgtGet().seen || 0; if (seen && Date.now() - seen < 20 * 3600e3) return;
-    if (!pgtPop.t0) { pgtPop.t0 = Date.now(); return; }
-    if (Date.now() - pgtPop.t0 < 6000 || !popTurn("pgt")) return;
-    pgtPut({ seen: Date.now() });
-    popLite({ k: "pgt", ms: 20000, art: '<span style="font-size:26px;line-height:1">🗳</span>', t: "New Games page", s: "Try it, then vote", b: "Try & vote", go: () => pgtPicker() });
-  }
   function sstyRow() {
     return '<div class="s-row s-guard"><b style="min-width:140px">⭐ Star style</b><span style="display:inline-flex;gap:6px;align-items:center">' + starBadge(68, 7) + starBadge(62, 7) + "</span><span>" + esc(sstyName(sstyGet())) + " · 🎨 " + esc(sclrName(sclrGet())) + '</span><button type="button" class="s-btn" data-sstyopen>' + "Change" + "</button></div>";
   }
@@ -22185,7 +22120,7 @@ a.sbx-school::before,a.sbx-school[data-rival]::after{margin:0;padding:3px 10px;f
   function gnewSections(main, acts) {
     const H = document.documentElement, gp = acts.closest(".gp"), col = acts.parentElement, wide = !(MOBILE || TABLET);
     gnewCss(); lgpCss();
-    if (!H.classList.contains("sbx-gnew")) { document.getElementById("sbx-gsec")?.remove(); document.getElementById("sbx-gswap")?.remove(); H.classList.add("sbx-gnew"); }
+    if (!H.classList.contains("sbx-gnew")) { document.getElementById("sbx-gsec")?.remove(); H.classList.add("sbx-gnew"); }
     H.classList.add("sbx-gsec-on"); H.classList.toggle("sbx-gsec-wide", wide);
     const tag = (el, k) => { if (el && el.dataset.sbxgs !== k) el.dataset.sbxgs = k; };
     const mk = (id, cls, fn) => { let el = document.getElementById(id); if (!el || el.parentNode !== col) { el?.remove(); el = document.createElement("div"); el.id = id; el.className = cls; el.addEventListener("click", fn); col.appendChild(el); } return el; };
@@ -29804,7 +29739,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     const H = document.documentElement, main = document.querySelector("main"), acts = main && main.querySelector(".gp-acts");
     const gh = acts && /^#\/games\b/.test(location.hash) && acts.closest(".gp") && main.querySelector(".gp-find");
     if (gh && on("newgm")) { gnewSections(main, acts); return; }
-    gnewOff(); if (gh) { lgpCss(); lgpSwap(main, "sbx-gswap", "newgm", false, "New Games page", "⚔️ <b>Try the new Games page:</b> Quick challenge first, and your game history on its own tab."); }
+    gnewOff(); if (gh) lgpCss();   // the old page has no invite: the new one is a switch in Settings (Slip, Jan 1 2027: "Keep it as an option")
     if (!on("gamestabs") || !acts || !/^#\/games\b/.test(location.hash)) { if (H.hasAttribute("data-sbx-gsec")) H.removeAttribute("data-sbx-gsec"); H.classList.remove("sbx-gsec-on", "sbx-gsec-wide"); document.getElementById("sbx-gsec")?.remove(); return; }
     // on a computer the right column (On the air, your games) stays put, so no 📺 Live tab there
     const wide = !(MOBILE || TABLET);
@@ -29978,10 +29913,9 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   // the strip that swaps between the new and the old page (Leagues and Games share it)
   function lgpSwap(main, id, f, now, name, txt) {
     let el = document.getElementById(id);
-    if (now) pgtTried(f); else if (!pgtLive()) { el?.remove(); return null; }   // the old page only offers the new one during the trial
     if (!el || el.parentNode !== main) { el?.remove(); el = document.createElement("div"); el.id = id; el.className = "sbx-lgo"; main.appendChild(el);
-      el.addEventListener("click", (e) => { if (e.target.closest("[data-pgtopen]")) { pgtPicker(); return; } const b = e.target.closest("[data-lgsw]"); if (!b) return; const [ff, v] = b.dataset.lgsw.split(":"); mysSet(ff, v === "1"); window.scrollTo({ top: 0 }); gamesSections(); mountGamesDue(); }); }
-    const h = "<span>" + txt + '</span><button type="button" data-lgsw="' + f + ":" + (now ? "0" : "1") + '">⇄ ' + name + "</button>" + (pgtLive() ? '<button type="button" data-pgtopen="1">🗳 ' + (pgtGet()[f] ? "Change my vote" : "Vote on this page") + "</button>" : "");
+      el.addEventListener("click", (e) => { const b = e.target.closest("[data-lgsw]"); if (!b) return; const [ff, v] = b.dataset.lgsw.split(":"); mysSet(ff, v === "1"); window.scrollTo({ top: 0 }); gamesSections(); mountGamesDue(); }); }
+    const h = "<span>" + txt + '</span><button type="button" data-lgsw="' + f + ":" + (now ? "0" : "1") + '">⇄ ' + name + "</button>";
     if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
     return el;
   }
@@ -32158,7 +32092,7 @@ html.sbx-stz-cut .st-crop .sb.taps,html.sbx-stz-in .st-crop .sb.taps{display:non
       safe(() => { for (const [k, ls] of [["wspeed", "sbx-wspd"], ["easyw", "sbx-easyw"], ["ballcam", "sbx-bcam-on"], ["ezchips", "sbx-ezchips"], ["wlive", "sbx-wlive"], ["wspot", "sbx-wspot-on"], ["bigp", "sbx-bigp"], ["smooth", "sbx-smooth"], ["sprfx", "sbx-sprfx"], ["uniclash", "sbx-uniclash"], ["sclpark", "sbx-sclpark"], ["livepark", "sbx-livepark"]]) { const v = on(k) ? "1" : "0"; if (localStorage.getItem(ls) !== v) localStorage.setItem(ls, v); } });
       safe(fitStage); safe(trnLook); safe(trnZoom); safe(mountStpp);
       if (on("dash")) safe(mountDash);
-      safe(mountUniw); safe(mountStarLvl); safe(pgtPop); safe(grumpyAd); safe(popDeco);   // 😤 the one pop-up about pop-ups + 🔕 on every pop-up
+      safe(mountUniw); safe(mountStarLvl); safe(grumpyAd); safe(popDeco);   // 😤 the one pop-up about pop-ups + 🔕 on every pop-up
       if (on("srank")) { safe(mountStarFact); safe(fillStarRanks); }
       if (on("logos")) safe(decorate);
       if (on("logoshare")) safe(decorateLinks);

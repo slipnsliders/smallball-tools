@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.463.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.463.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.463.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.463.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.463.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.463.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.463.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.463.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.70 |
@@ -47,6 +47,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎨 **On the drawing board** (website): Team Small vs. Team Ball and other Sim Cup ideas being tested, with a link to send yours.
 - 🎬 Website front page: each visit opens on the next picture (ballpark, film, Soccer), and they keep turning while your mouse rests on them.
 - 👋 **Welcome Wagon** (website): [smallball.club/welcome](https://smallball.club/welcome/) lists SmallBall's newest owners. Pick one, copy a starter note, and say hello with a SmallBall Note Card or a game. Its trainer link now carries the club and your words, ready for a kit that can fill the note in. Every card now says when they joined and shows the owner's own little man in their club's colors. New owners who are playing come first, a Recently welcomed list says who said hello, and returning owners have a Welcome back group. The wagon itself rolls across the top of the page.
+
+## January 1, 2027 (Club Kit 1.463.1: the New Games page stays as a choice)
+- ⚔️ **New Games page**: the vote is over and it stays as a switch you can turn on, in ⚙ → Settings → 📋 Games, Leagues & Explorer. Everyone keeps the Games page they have now. The voting pop-up and buttons are gone.
 
 ## January 1, 2027 (Club Kit 1.463.0: soccer trainer speed)
 - ⏩ **Speed buttons for SmallBall Soccer's trainers**: 1×, 2× and 3×, above the field in the Standard Trainer and in the Deluxe Trainer's top bar, on computers, phones and iPads. Same TP and same gains for each rep, just sooner. It never runs together with SmallBall's own Fast Forward, and if SmallBall turns down a training save it goes back to 1× and tells you.
