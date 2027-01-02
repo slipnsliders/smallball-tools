@@ -28,4 +28,9 @@ const was = all(); x = await run(); ok(hits.filter((h) => /report/.test(h)).join
 fs.rmSync(path.join(DATA, "1/season.json")); await run("--redo"); ok(all().length === was.length && !hits.length, "--redo works it out again without SmallBall");
 R[3] = rep(3, 1000, 1001, 1, 0, "2027-01-02T06:00:00Z"); status = 401; x = await run(); ok(x.code === 1 && /expired/.test(x.o) && all().length === was.length, "signed out: says so, files untouched"); status = 200;
 x = await run(); ok(J("1/season.json").matches[0][0] === 3, "saved once it is ready"); x = await run(); ok(/No new matches/.test(x.o) && !hits.length, "nothing new, nothing asked");
+{ const D = "docs/soccer/realstats/", read = (f) => JSON.parse(fs.readFileSync(D + f, "utf8")); let n = 0, off = [], odd = 0;
+  for (const s of fs.existsSync(D + "shots") ? fs.readdirSync(D + "shots") : []) { const M = new Map(read(`data/${s}/season.json`).matches.map((m) => [String(m[0]), m]));
+    for (const f of fs.readdirSync(D + `shots/${s}/days`)) for (const [id, l] of Object.entries(read(`shots/${s}/days/${f}`))) { const m = M.get(id); if (!m) continue; n++;
+      if ([0, 1].some((k) => l.filter((q) => q[2] === k && q[5]).length > m[4 + k])) off.push(id); if (l.some((q) => q.length !== 10 || q.some((v) => v !== null && typeof v !== "number"))) odd++; } }
+  ok(!off.length && !odd, `${n} saved shot maps fit the scores and hold numbers only${off.length ? ": " + off : ""}`); }
 srv.close(); fs.rmSync(T, { recursive: true }); console.log(bad ? bad + " FAILED" : "All good."); process.exit(bad ? 1 : 0);
