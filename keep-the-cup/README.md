@@ -37,7 +37,7 @@ the two clubs after the charge counts.
 
 ## Opening it
 1. Make a **new** Google Sheet (never the Hill's), Extensions → Apps Script, paste in `KeepTheCup.gs`, save, reload the sheet.
-2. 🏆 Keep the Cup → **Set up the tabs and form**. Send a few test forms; the Posts tab shows what Discord would have got.
+2. 🏆 Keep the Cup → **Set up the tabs and form**. **Try it with a real match** makes a pretend charge between two real clubs; play it and the Results tab fills in. The Posts tab shows what Discord would have got.
 3. Put the soccer channel's webhook in Config and connect the website board.
 4. 🏆 menu → **Clear the rehearsal**, then set `LIVE` to TRUE. From here posts are real.
 5. Sign-ups, then **Do the blind draw**.

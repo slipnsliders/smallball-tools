@@ -147,6 +147,11 @@ test("rehearsal: nothing leaves the sheet until LIVE is TRUE", () => {
   W.cfg("LIVE", true); W.play("F", "E", 1, 0); assert.equal(W.sent.length, 3, "only new posts go out, not the rehearsal"); assert.ok(W.sent.every((s) => s.allowed_mentions.parse.join() === "users")); assert.ok(W.gh.length > 0);
   const g = W.gh.length; W.tick(); assert.equal(W.gh.length, g, "no change, no save"); W.answer = 500; W.charge("H", "G"); assert.equal(W.rows("Posts").at(-1).Status, "Waiting"); W.answer = 204; W.tick(); assert.equal(W.rows("Posts").at(-1).Status, "Sent"); W.charge("A", "B"); assert.equal(W.mail.length, 1);
 });
+test("trying it with a real match: one person, two club numbers, and only in rehearsal", () => {
+  const W = world(); W.cfg("MATCH_FILE", "https://matches.test/"); W.cfg("MATCH_HOURS", 1); assert.throws(() => W.G.try_("1234"), /two different/); assert.match(W.G.try_("1234, 5678"), /club\/5678/); W.go(0.4); const iso = (h) => new Date(W.t + h * 3600e3).toISOString();
+  W.file = { checked: iso(0), matches: [[75, 1234, 5678, 2, 1, "exhibition", iso(-0.3), iso(-0.1), iso(-0.31)]] }; W.tick(); assert.equal(W.rows("Results")[0].Outcome, "TestChallenger takes #1"); assert.equal(W.sent.length + W.gh.length, 0); assert.ok(!W.rows("Log").some((l) => l.What === "ERROR"));
+  W.G.clear_(); W.cfg("LIVE", "TRUE"); assert.throws(() => W.G.try_("1234 5678"), /real ladder/); assert.equal(W.rows("Players").length, 0);
+});
 test("clearing the rehearsal empties the ladder, and refuses once it is real", () => {
   const W = ladder(); W.cfg("LIVE", "TRUE"); assert.throws(() => W.G.clear_(), /real ladder/); assert.equal(W.rows("Players").length, 8); W.cfg("LIVE", "FALSE"); W.G.clear_(); assert.equal(W.rows("Players").length + W.rows("Posts").length, 0); assert.equal(W.props.STATE, undefined); assert.equal(W.board().phase, "signup"); assert.equal(W.choices.length, 1); assert.equal(W.join("A", 1000), "");
 });

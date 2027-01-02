@@ -707,6 +707,7 @@ function onOpen() {
     .addItem('Take the selected club off the ladder', 'adminRemove')
     .addItem('Give the Cup to the selected club', 'adminGive')
     .addItem('Check everything now', 'adminCheck')
+    .addItem('Try it with a real match', 'adminTry')
     .addItem('Clear the rehearsal', 'adminClear')
     .addToUi();
 }
@@ -747,6 +748,27 @@ function adminVoid() {
 }
 function adminRemove() { ui_(function (ui) { const e = selected_('Players', 'Email'); if (sure_(ui, 'Take this club off the ladder? Their open match is called off and everyone below moves up.')) run_(function (w) { remove_(w, e); }); }); }
 function adminGive() { ui_(function (ui) { const e = selected_('Players', 'Email'); if (sure_(ui, 'Give the Cup to this club?')) run_(function (w) { give_(w, e); }); }); }
+// A rehearsal one person can do: a pretend ladder with two real club numbers and an open charge, settled by the next real match between them
+function adminTry() {
+  ui_(function (ui) {
+    const r = ui.prompt('Try it with a real match', 'Two soccer club numbers, yours first, like 1234 5678. Any other club will do. This erases what is in the rehearsal now.', ui.ButtonSet.OK_CANCEL);
+    if (r.getSelectedButton() !== ui.Button.OK) return;
+    return try_(r.getResponseText());
+  });
+}
+function try_(text) {
+  const nos = norm_(text).split(/\D+/).filter(Boolean);
+  if (nos.length !== 2 || nos[0] === nos[1]) fail_('Type two different club numbers, like 1234 5678.');
+  clear_();   // refuses once LIVE is TRUE
+  return run_(function (w) {
+    [['Holder', '1'], ['Defender', nos[1]], ['Challenger', nos[0]]].forEach(function (x, i) {
+      w.Players.rows.push({ Email: 'test' + i + '@rehearsal.invalid', Discord: 'Test' + x[0], Owner: 'Test ' + x[0], Club: 'Test club ' + x[1], ClubNo: x[1], Returning: 'No', Status: 'Active', Rank: i, Joined: now_(), Wins: 0, Draws: 0, Losses: 0, Low: '', Climb: 0 });
+    });
+    const df = w.Players.rows[1], ch = w.Players.rows[2], c = newCharge_(w, 'Ladder', ch, df, 1, hoursOn_(now_(), w.C.MATCH_HOURS));
+    post_(w, '🧪 Rehearsal: ' + line_(ch) + ' charges ' + line_(df) + '.\n' + how_(w.C, c, ch, df));
+    return 'Ready. Within the hour, open this page in SmallBall Soccer and press Play an exhibition:\n' + w.C.PLAY_LINK + nos[1] + '\n\nAbout 25 minutes later the result should be on the Results tab.';
+  });
+}
 function adminClear() { ui_(function (ui) { if (sure_(ui, 'Erase every sign-up, charge, result and post from the rehearsal?')) return clear_(); }); }
 function clear_() {   // before opening: the test clubs go, and so does everything the ladder remembers about them
   const lock = LockService.getScriptLock();
