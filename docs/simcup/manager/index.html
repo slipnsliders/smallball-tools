@@ -133,7 +133,7 @@ dialog h2{font:400 25px/1.15 var(--slab);color:#fff}dialog>p{margin:8px 0 12px}
 </div></div>
 <div class="bar" hidden><div class="wrap"><span id="msg" role="status"></span><button class="lnk" id="undo" hidden>Undo</button><button class="alt" id="save"></button><button class="main" id="all">Use this for all my teams</button></div></div>
 <dialog id="dlg"><h2>Use this plan for all your teams?</h2><p>Your team calls are copied. The men aren't: each club fills the jobs from its own men, using the same rules. Anything you told one man stays with his club.</p><div id="picks"></div><div class="acts"><button class="main" id="d-go"></button><button class="alt" id="d-no">Cancel</button></div></dialog>
-<script src="../../assets/code-sent.js?v=1"></script><script src="../calls.js?v=1"></script><script src="../dash.js?v=1"></script>
+<script src="../../assets/code-sent.js?v=1"></script><script src="../calls.js?v=2"></script><script src="../dash.js?v=2"></script>
 <script>
 {
 const BOT='https://smallball-bot.bamafan425.workers.dev';
@@ -156,7 +156,7 @@ const say=t=>$('msg').textContent=t,dirty=()=>!same(D.c,C().c)||JOBS.some(([k])=
 const load=()=>{D={c:cp(C().c),j:{...C().j},o:cp(C().o)}};
 function lanes(){const p=D.c.pen,sp=job('sp'),rp=job('rp'),cl=job('cl');
  const pen=p==='off'?[[1,9,sp,'']]:p==='book'?[[1,6,sp,''],[7,8,rp,'s'],[9,9,cl,'r']]:p==='close'?[[1,8,sp,''],[9,9,cl,'r']]:[[1,5,sp,''],[6,7,rp,'s'],[8,9,cl,'r']];
- const L=[['Pitching',pen],...['ph','pr','steal','bunt','field','ibb'].map(k=>[CALLS.find(c=>c[0]===k)[1],opt(k)[3]])];
+ const L=[['Pitching',pen],...['ph','pr','steal','hr','bunt','field','ibb'].map(k=>[CALLS.find(c=>c[0]===k)[1],opt(k)[3]])];
  $('lanes').innerHTML=L.map(([t,b])=>`<div class="lane"><b>${t}</b><div class="trk">${b.length?b.map(([a,z,w,c])=>`<i class="${c}" style="left:${(a-1)/9*100}%;width:${(z-a+1)/9*100}%">${esc(a===z?w.split(' ').pop():w)}</i>`).join(''):'<em>Not used</em>'}</div></div>`).join('')}
 let board=null; // the sliders (../dash.js): made once, so a ball you're dragging stays in your hand
 function draw(){const c=C(),need=x=>x.men.filter(m=>!m.ok&&!m.gone).length;
@@ -214,6 +214,7 @@ function beats(n){const L=[],c=D.c,A=arm(n),pick=(l,k,bad)=>l.find(i=>told(i,k)=
  if(on('ibb',n))L.push(['ibb','Intentional walk','Walk the big bat','First base is open and a weaker bat is up next.',async w=>{home(n);put(E.b,BOX,'stance');put(E.r,BASE[2],'stretch');await w(600);put(E['m8'],[56,95],'high',300);ball(SPOT[7],[56,94]);await w(900);$('ball').hidden=true;put(E.b,BASE[1],'stretch',1100);await w(1500)}]);
  const go=Object.keys(D.o).map(Number).find(i=>D.o[i].run==='go');
  if(on('steal',n)||go!=null){const m=on('steal',n)?pick([5,4,1,2,6,3,0,8,7],'run','stay'):go;L.push(['steal','Steal',nm(m)+' takes off for second',told(m,'run')==='go'?'You gave him the green light.':opt('steal')[2],async w=>{const u=m===3?0:3;atbat(n,u,[[m,1]]);await w(700);put(E['m'+m],BASE[2],'slide',1050);put(E.f1,[51.5,55],'ready',700);await w(500);ball([50,95],[51,53]);await w(1300)}])}
+ if(on('hr',n)){const m=pick([0,8,1,2],'run','stay'),B=m===1?2:1;L.push(['hr','Hit and run',nm(m)+' goes, '+nm(B)+' swings',opt('hr')[2],async w=>{atbat(n,B,[[m,1]]);await w(700);put(E['m'+m],BASE[2],'sprint',1100);put(E.f2,[58,50],'ready',600);await w(350);put(E['m'+B],BOX,'swing',0);ball(BOX,[70,45]);await w(450);put(E['m'+B],BASE[1],'sprint',1100);await w(700);put(E['m'+m],BASE[3],'slide',900);await w(1300)}])}
  if(on('bunt',n)||Object.keys(D.o).some(i=>D.o[i].bunt==='go')){const hit=c.bunt==='hit',m=on('bunt',n)?pick(hit?[5,4,1,2]:[7,1,2,8],'bunt','stay'):+Object.keys(D.o).find(i=>D.o[i].bunt==='go'),B=m===7&&n>1?arm(n):m;L.push(['bunt','Bunt',nm(B)+(hit?' bunts for a hit':' bunts the runner over'),told(m,'bunt')==='go'?'You told him he can bunt.':opt('bunt')[2],async w=>{const rn=B===4?5:4;atbat(n,B,hit?[]:[[rn,1]]);await w(700);ball(BOX,[42,80]);if(!hit)put(E['m'+rn],BASE[2],'stretch',1200);put(E['m'+B],BASE[1],'sprint',1300);put(E.f3,[41,80],'slide',700);await w(1900)}])}
  if(on('ph',n)&&!noBench()){const h=idx('h1'),o=c.ph==='pit'?arm(n):pick([8,2,1,0,3],'ph','leave');if(h!==o)L.push(['ph','Pinch hitter',job('h1')+' hits for '+last(C().men[o]),opt('ph')[2],async w=>{atbat(n,o,[]);if(h===arm(n))put(E['m'+h],BENCH[2],'clap');await w(700);put(E['m'+o],[40,86],'breather',900);put(E['m'+h],BOX,'stance',900);await w(1400);pose(E['m'+h],'swing');ball(BOX,[62,8]);await w(1000)}])}
  if(on('pr',n)&&!noBench()){const h=idx('ru'),o=[0,8,3].find(i=>i!==h);L.push(['pr','Pinch runner',job('ru')+' runs for '+last(C().men[o]),opt('pr')[2],async w=>{atbat(n,3,[[o,1]]);await w(700);put(E['m'+h],BASE[1],'stretch',1300);put(E['m'+o],[59,86],'breather',1000);await w(1500);hide(E['m'+o]);await w(300)}])}
