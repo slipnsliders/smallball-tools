@@ -14,15 +14,18 @@
  * The first match between the two after the charge is the one that counts. Scores come by themselves from a
  * public file of finished matches (Config MATCH_FILE, found_; Benton, Jan 1: "we need auto reporting"). The form is the backup.
  *
+ * Like the Hill, everything also works from Discord (buttons and /cup) and with one tap on the website, the alerts app and the
+ * Club Kit: doPost takes those from the SmallBall bot (discord-bot/worker.js) and runs the same functions the form does.
+ *
  * How it runs: every form, menu click and 5-minute check loads all tabs into one object (load_), changes it, then saves it
  * (save_). A rejected form throws before the save, so it changes nothing.
  */
-const VERSION = '0.3';
+const VERSION = '0.4';
 const ZONE = 'America/Denver';
 
 const TABS = {
   Config: ['Key', 'Value', 'Notes'],
-  Players: ['Email', 'Discord', 'DiscordID', 'Owner', 'Club', 'ClubNo', 'Returning', 'Status', 'Rank', 'Joined', 'Wins', 'Draws', 'Losses', 'Low', 'Climb'],
+  Players: ['Email', 'Discord', 'DiscordID', 'Owner', 'Club', 'ClubNo', 'Returning', 'Status', 'Rank', 'Joined', 'Wins', 'Draws', 'Losses', 'Low', 'Climb', 'WebEmail'],
   Charges: ['ID', 'Season', 'Type', 'Status', 'Challenger', 'Defender', 'Need', 'Created', 'Deadline', 'MatchNo', 'FirstReport', 'ChallengerSays', 'DefenderSays', 'Notes'],
   Results: ['ID', 'Season', 'Date', 'Type', 'MatchNo', 'Challenger', 'Defender', 'ChallengerGoals', 'DefenderGoals', 'Outcome', 'Source'],
   Reigns: ['Season', 'Email', 'Start', 'End', 'Defenses', 'Points', 'EndedBy'],
@@ -69,6 +72,7 @@ const DEFAULTS = {
   GITHUB_REPO: ['slipnsliders/smallball-tools', 'Where the board is saved'],
   GITHUB_PATH: ['docs/cup/board.json', 'The board file. Must be inside docs/cup/'],
   FORM_ID: ['', 'Filled in by setup'],
+  BOT_LINK: ['https://smallball-bot.bamafan425.workers.dev', 'The SmallBall bot, for the Discord buttons and the one-tap website'],
 };
 
 const ACT = {
@@ -209,10 +213,15 @@ function moveTo_(lad, p, spot) {
   lad.splice(Math.max(0, Math.min(lad.length, spot - 1)), 0, p);
 }
 function drawn_(w) { return active_(w).some(ranked_); }
-function byEmail_(w, email) { return w.Players.rows.find(function (p) { return lc_(p.Email) === lc_(email); }); }
+// A player's Email is who they are everywhere else in the sheet. Someone who joined in Discord has "discord:<their ID>" there;
+// WebEmail is the address they linked later, so the form and the website find the same club.
+function byEmail_(w, email) {
+  const e = lc_(email), is = function (k) { return function (p) { return lc_(p[k]) === e; }; };
+  return e ? w.Players.rows.find(is('Email')) || w.Players.rows.find(is('WebEmail')) : undefined;
+}
 function me_(w, email) {
   const p = byEmail_(w, email);
-  if (!p) fail_('This Google account has no club on the ladder yet. Pick "' + ACT.JOIN + '" first.');
+  if (!p) fail_('You have no club on the ladder yet. Sign up first.');
   if (p.Status !== 'Active') fail_('Your club is ' + lc_(p.Status) + '. Ask the commish.');
   return p;
 }
@@ -312,21 +321,23 @@ function join_(w, email, f) {
   if (!discord || !owner || !club) fail_('Discord username, owner name and club name are all required.');
   if (!/^\d+$/.test(no) || Number(no) < w.C.MIN_CLUB_NO) fail_('"' + norm_(f[Q.CLUB_NO]) + '" isn\'t a soccer club number. They are numbers from ' + w.C.MIN_CLUB_NO + ' up. Your baseball club number is a different club.');
   if (w.S.closed || (w.C.end && now_() >= w.C.end)) fail_('Season ' + w.C.SEASON + ' is over. Sign up again when the next one is announced.');
-  const old = byEmail_(w, email);
+  const old = byEmail_(w, email), did = norm_(f[Q.DISCORD_ID]).replace(/\D/g, '');
   if (old && old.Status === 'Removed') fail_('The commish took this club off the ladder. Ask them about coming back.');
   const on = old && old.Status === 'Active' && ranked_(old);   // like the Hill: one club per owner, and signing up again swaps it on the same spot
   if (on && openFor_(w, old)) fail_('You have a match to finish first. You can change your club after that.');
   w.Players.rows.forEach(function (p) {
     if (p === old || p.Status !== 'Active') return;
     if (norm_(p.ClubNo) === no) fail_('Soccer club #' + no + ' is already signed up.');
-    if (lc_(p.Discord) === lc_(discord)) fail_('That Discord name is already signed up. It\'s one club per owner.');
-    if (lc_(p.Owner) === lc_(owner)) fail_('That SmallBall owner is already signed up. It\'s one club per owner.');
+    const both = ' It\'s one club per owner. Is that you? Link your Discord and your email on ' + w.C.BOARD_LINK + ' and use either one.';
+    if (did && norm_(p.DiscordID) === did) fail_('That Discord account is already signed up.' + both);
+    if (lc_(p.Discord) === lc_(discord)) fail_('That Discord name is already signed up.' + both);
+    if (lc_(p.Owner) === lc_(owner)) fail_('That SmallBall owner is already signed up.' + both);
   });
   const again = old && old.Status === 'Active';   // before the draw, sending the form again fixes a typo
   const was = on ? line_(old) : '';
   const p = old || { Email: email, Joined: now_(), Wins: 0, Draws: 0, Losses: 0, Low: '', Climb: 0 };
   p.Discord = discord; p.Owner = owner; p.Club = club; p.ClubNo = no; p.Status = 'Active';
-  p.DiscordID = norm_(f[Q.DISCORD_ID]).replace(/\D/g, '') || p.DiscordID || '';
+  p.DiscordID = did || p.DiscordID || '';
   p.Returning = /^yes/i.test(norm_(f[Q.RETURNING])) ? 'Yes' : 'No';
   if (!on) p.Rank = drawn_(w) ? ladder_(w).length + 1 : '';
   if (!old) w.Players.rows.push(p);
@@ -351,16 +362,19 @@ function announce_(w) {
     (C.start && C.start > now_() ? '\n⚔️ **Charges open:** ' + at(C.start) + '. ' + Array.from({ length: C.CHARGE_REACH }, function (_, i) { return m(i + 1); }).join(', ') + '.' : ''));
 }
 
-function charge_(w, email, f) {
+// Can this club charge anybody at all right now? Says why not by failing.
+function mayCharge_(w, me) {
   mustBeOpen_(w);
-  const C = w.C, me = me_(w, email), pick = norm_(f[Q.OPPONENT]), top = holder_(w), rev = w.S.revenge;
+  const rev = w.S.revenge, rest = w.S.rests[lc_(me.Email)];
   if (!ranked_(me)) fail_('The blind draw hasn\'t happened yet.');
-  if (me === top) fail_('You hold the Cup. You don\'t charge anybody: they come to you.');
+  if (me === holder_(w)) fail_('You hold the Cup. You don\'t charge anybody: they come to you.');
   if (openFor_(w, me)) fail_('You already have a match to finish. One charge at a time.');
-  const rest = w.S.rests[lc_(email)];
   if (rest && new Date(rest) > now_()) fail_('You are still recovering from your last title match. You can charge again ' + et_(rest) + '.');
-  if (rev && lc_(rev.email) === lc_(email)) fail_('You have a Revenge match waiting. Declare it, or wait for it to run out, before you charge anyone.');
-
+  if (rev && lc_(rev.email) === lc_(me.Email)) fail_('You have a Revenge match waiting. Declare it, or wait for it to run out, before you charge anyone.');
+}
+// Who that pick means and what the charge needs, or why it isn't allowed
+function plan_(w, me, pick) {
+  const C = w.C, top = holder_(w), rev = w.S.revenge;
   let opp, type = 'Ladder', need = 1, gap = 0;
   if (pick === TOP_CHOICE || (top && pick.split('⚽ #')[1] === norm_(top.ClubNo))) {
     if (!top) fail_('Nobody holds the Cup yet. The opening match decides it.');
@@ -383,6 +397,18 @@ function charge_(w, email, f) {
   const wait = recent_(w, me, opp);
   if (wait) fail_('You two played recently. You can meet again ' + et_(wait) + '.');
 
+  return { opp: opp, type: type, need: need };
+}
+// Everybody this club can charge this minute, the Cup first
+function targets_(w, me) {
+  return [holder_(w)].concat(ladder_(w)).filter(Boolean).map(function (p) {
+    try { return p === me ? null : plan_(w, me, no_(p)); } catch (e) { if (e instanceof CupError) return null; throw e; }
+  }).filter(Boolean);
+}
+function charge_(w, email, f) {
+  const C = w.C, me = me_(w, email);
+  mayCharge_(w, me);
+  const plan = plan_(w, me, norm_(f[Q.OPPONENT])), opp = plan.opp, type = plan.type, need = plan.need;
   const c = newCharge_(w, type, me, opp, need, hoursOn_(now_(), C.MATCH_HOURS));
   log_(w, email, 'Charge', c.ID + ' ' + type + ' #' + me.Rank + ' → #' + opp.Rank);
   post_(w, (type === 'Title' ? '🏆 **A CHARGE FOR THE CUP!**' : '⚔️ **New charge:** #' + me.Rank + ' goes for #' + opp.Rank) +
@@ -463,7 +489,7 @@ function settleAt_(w, c) {
 function revenge_(w, email) {
   mustBeOpen_(w);
   const me = me_(w, email), r = w.S.revenge, top = holder_(w);
-  if (!r || lc_(r.email) !== lc_(email)) fail_('You don\'t have a Revenge match to declare. It takes ' + w.C.REVENGE_POINTS + ' points in one reign.');
+  if (!r || lc_(r.email) !== lc_(me.Email)) fail_('You don\'t have a Revenge match to declare. It takes ' + w.C.REVENGE_POINTS + ' points in one reign.');
   if (r.declared) fail_('You already declared it. Play the match and report it.');
   if (new Date(r.until) < now_()) fail_('The time to declare your Revenge match has run out.');
   if (!top) fail_('Nobody holds the Cup right now. Ask the commish.');
@@ -715,7 +741,9 @@ function onOpen() {
   SpreadsheetApp.getUi().createMenu('🏆 Keep the Cup')
     .addItem('1. Set up the tabs and form', 'setup')
     .addItem('2. Connect the website board', 'adminConnect')
-    .addItem('3. Do the blind draw', 'adminDraw')
+    .addItem('3. Connect the Discord bot', 'adminBot')
+    .addItem('4. Post the Discord buttons', 'adminPanel')
+    .addItem('5. Do the blind draw', 'adminDraw')
     .addSeparator()
     .addItem('Set the score of the selected charge', 'adminScore')
     .addItem('Call off the selected charge', 'adminVoid')
@@ -837,6 +865,7 @@ function setup() {
     sh.appendRow(TABS[n]);
     sh.setFrozenRows(1);
   });
+  columns_();
   const have = readTab_('Config').rows.map(function (r) { return r.Key; });
   Object.keys(DEFAULTS).forEach(function (k) { if (have.indexOf(k) < 0) ss.getSheetByName('Config').appendRow(cells_(TABS.Config, { Key: k, Value: DEFAULTS[k][0], Notes: DEFAULTS[k][1] })); });
   let form = form_(config_());
@@ -852,6 +881,15 @@ function setup() {
   props_().deleteProperty('CHOICES');
   after_();
   ui_(function () { return 'Keep the Cup is set up, in rehearsal mode. The form:\n' + form.getPublishedUrl() + '\n\nNothing goes to Discord or the website until LIVE says TRUE on the Config tab.'; });
+}
+// A newer version of this script can need a column the sheet doesn't have yet: it goes on the end
+function columns_() {
+  Object.keys(TABS).forEach(function (n) {
+    const sh = SpreadsheetApp.getActive().getSheetByName(n);
+    if (!sh) return;
+    const have = sh.getDataRange().getValues()[0];
+    TABS[n].filter(function (h) { return have.indexOf(h) < 0; }).forEach(function (h, i) { sh.getRange(1, have.length + 1 + i).setValue(h); });
+  });
 }
 function form_(C) { try { return C.FORM_ID ? FormApp.openById(C.FORM_ID) : null; } catch (e) { return null; } }
 function buildForm_() {
@@ -919,12 +957,153 @@ function sendOne_(url, p) {
   while (rest) {
     let cut = rest.length > 1900 ? rest.lastIndexOf('\n', 1900) : rest.length;
     if (cut < 1) cut = 1900;
-    const r = UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-      payload: JSON.stringify({ username: 'Keep the Cup', content: rest.slice(0, cut), allowed_mentions: { parse: ['users'] } }) });
-    if (r.getResponseCode() >= 300) return false;
+    const body = { username: 'Keep the Cup', content: rest.slice(0, cut), allowed_mentions: { parse: ['users'] } };
+    const r = UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', muteHttpExceptions: true, payload: JSON.stringify(body) });
+    // Discord sometimes turns Google's servers away: the bot carries the same post instead
+    if (r.getResponseCode() >= 300 && !(props_().getProperty('BOT_SECRET') && bot_('/hook', { url: url, body: body }).code < 300)) return false;
     rest = rest.slice(cut).replace(/^\n/, '');
   }
   return true;
+}
+
+// ───────────────────────────── The Discord bot and the one-tap website ─────────────────────────────
+// The bot (discord-bot/worker.js) has already checked who it is: Discord says which account pressed the button, and the website
+// and the alerts app sign in with a code sent to their email. It proves it is the bot with the shared key.
+
+function bot_(path, o) {
+  try {
+    const r = UrlFetchApp.fetch(config_().BOT_LINK.replace(/\/$/, '') + path, { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      payload: JSON.stringify(Object.assign({ secret: props_().getProperty('BOT_SECRET') }, o)) });
+    return { code: r.getResponseCode(), text: r.getContentText() };
+  } catch (e) { return { code: 599, text: String(e) }; }
+}
+function doPost(e) {
+  let out;
+  try {
+    const p = JSON.parse(e.postData.contents), key = props_().getProperty('BOT_SECRET');
+    out = !key || p.secret !== key ? { ok: false, content: '❌ The bot isn\'t connected to the ladder.' } : fromBot_(p);
+  } catch (err) {
+    try { SpreadsheetApp.getActive().getSheetByName('Log').appendRow(cells_(TABS.Log, { Time: now_(), Who: 'bot', What: 'ERROR', Details: String(err && err.stack || err).slice(0, 500) })); } catch (e2) { }
+    out = { ok: false, content: '❌ Something went wrong on our end. Try again in a minute.' };
+  }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+function fromBot_(p) {
+  const u = p.user || {}, did = p.via === 'web' ? '' : norm_(u.id).replace(/\D/g, ''), act = norm_(p.action);
+  if (act === 'ping') return { ok: true, content: 'pong' };
+  const known = function (w) { const own = did ? w.Players.rows.filter(function (x) { return norm_(x.DiscordID) === did; }) : [], q = own.find(function (x) { return x.Status === 'Active'; }) || own[0]; return q ? q.Email : did ? 'discord:' + did : lc_(p.email); };
+  if (!did && !/^\S+@\S+\.\S+$/.test(lc_(p.email))) return { ok: false, content: '❌ Sign in again.' };
+  const f = {};
+  if (act === 'join') {
+    f[Q.DISCORD] = norm_(did ? u.global_name || u.username : p.name); f[Q.DISCORD_ID] = did; f[Q.OWNER] = p.owner; f[Q.CLUB] = p.club; f[Q.CLUB_NO] = p.no; f[Q.RETURNING] = p.old;
+    [Q.DISCORD, Q.OWNER, Q.CLUB].forEach(function (q) { f[q] = norm_(f[q]).slice(0, 60); });
+  }
+  if (act === 'charge') f[Q.OPPONENT] = '⚽ #' + norm_(p.no).replace(/\D/g, '');
+  if (act === 'report') { f[Q.MATCH_NO] = p.match; f[Q.MY_GOALS] = p.my; f[Q.THEIR_GOALS] = p.their; }
+  const fn = { join: join_, charge: charge_, report: report_, revenge: revenge_, link: link_, code: code_ }[act];
+  try {
+    if (!fn) { const w = load_(); return Object.assign({ ok: true }, act === 'charge_menu' ? menu_(w, known(w)) : card_(w, known(w), did), { data: state_(w, known(w)) }); }
+    return run_(function (w) {
+      const email = known(w), said = fn(w, email, act === 'link' || act === 'code' ? p : f, did);
+      const text = said || (w.posts[0] ? w.posts[0].text.replace(/\n🎯 [^\n]*$/, '') : 'Done.');   // the 🎯 line is for the club that was charged
+      const c = act === 'charge' || act === 'revenge' ? w.Charges.rows[w.Charges.rows.length - 1] : null, page = c ? w.C.PLAY_LINK + norm_(byEmail_(w, c.Defender).ClubNo) : '';
+      return { ok: true, content: '✅ ' + text + (w.C.live ? '' : '\n-# 🧪 Rehearsal: this is only a practice run and gets cleared before the real start.'), play: page,
+        components: page ? row_([{ type: 2, style: 5, label: '▶ Start the match', url: page }]) : [], data: state_(w, email) };
+    });
+  } catch (err) {
+    if (!(err instanceof CupError)) throw err;
+    return { ok: false, content: '❌ ' + err.message };
+  }
+}
+// Discord and email are two ways to be the same person. Discord hands out a short code, and the website takes it from somebody signed in.
+function code_(w, email, p, did) {
+  if (!did) fail_('Get your code in Discord.');
+  const L = w.S.links = w.S.links || {}, abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  Object.keys(L).forEach(function (k) { if (L[k].id === did || new Date(L[k].until) < now_()) delete L[k]; });
+  let c = ''; while (c.length < 8) c += abc[Math.floor(Math.random() * abc.length)];
+  L[c] = { id: did, name: norm_(p.user.global_name || p.user.username).slice(0, 60), until: hoursOn_(now_(), 0.25).toISOString() };
+  return 'Your link code is **' + c + '**. Sign in with your email on ' + w.C.BOARD_LINK + ', open **Link Discord**, and type it there in the next 15 minutes. Don\'t share it.';
+}
+function link_(w, email, p) {
+  const L = w.S.links || {}, k = norm_(p.code).toUpperCase(), hit = L[k];
+  if (!hit || new Date(hit.until) < now_()) fail_('That code isn\'t right, or it ran out. Press Link my email in Discord for a new one.');
+  const mine = byEmail_(w, email), theirs = w.Players.rows.find(function (x) { return x.Status === 'Active' && norm_(x.DiscordID) === hit.id; });
+  if (mine && theirs && mine !== theirs) fail_('Your email and your Discord each have their own club on the ladder. Ask the commish to take one off first.');
+  if (!mine && !theirs) fail_('Sign up first, here or in Discord. Then link them.');
+  delete L[k];
+  if (theirs) { if (lc_(theirs.Email) !== lc_(email)) theirs.WebEmail = email; }
+  else mine.DiscordID = hit.id;
+  log_(w, (mine || theirs).Email, 'Linked', 'Discord and email');
+  return 'Linked. Discord and your email are now the same club, ' + line_(mine || theirs) + '.';
+}
+// What the website and the alerts app show. Only this person sees it, and it never says what an unsettled match ended.
+function state_(w, email) {
+  const p = byEmail_(w, email), on = p && p.Status === 'Active', c = on ? openFor_(w, p) : null, r = w.S.revenge;
+  const out = { live: w.C.live, me: on ? { name: shown_(p), club: norm_(p.Club), no: norm_(p.ClubNo), owner: norm_(p.Owner), old: p.Returning === 'Yes', rank: ranked_(p) ? Number(p.Rank) : null, linked: !!(p.DiscordID && (p.WebEmail || !/^discord:/.test(p.Email))) } : null,
+    targets: [], why: '', open: null, revenge: null, auto: auto_(w.C) };
+  if (!on) return out;
+  try { mayCharge_(w, p); out.targets = targets_(w, p).map(function (t) { return { no: norm_(t.opp.ClubNo), name: shown_(t.opp), club: norm_(t.opp.Club), rank: Number(t.opp.Rank), need: t.need }; }); if (!out.targets.length) out.why = 'Nobody in your reach is free right now. Look again in a little while.'; }
+  catch (e) { if (!(e instanceof CupError)) throw e; out.why = e.message; }
+  if (c) {
+    const mine = lc_(c.Challenger) === lc_(p.Email), o = byEmail_(w, mine ? c.Defender : c.Challenger);
+    out.open = { type: c.Type, mine: mine, need: num_(c.Need), by: new Date(c.Deadline).toISOString(), status: c.Status, name: shown_(o), club: norm_(o.Club), no: norm_(o.ClubNo), play: w.C.PLAY_LINK + norm_(o.ClubNo) };
+  }
+  if (r && lc_(r.email) === lc_(p.Email) && !r.declared) out.revenge = { need: r.need, until: new Date(r.until).toISOString() };
+  return out;
+}
+function row_(btns) { const out = []; for (let i = 0; i < btns.length && i < 25; i += 5) out.push({ type: 1, components: btns.slice(i, i + 5) }); return out; }
+function btn_(id, label, emoji, style) { return { type: 2, style: style || 2, label: label, emoji: { name: emoji }, custom_id: id }; }
+function menu_(w, email) {
+  const s = state_(w, email);
+  if (!s.me) return { content: 'You aren\'t on the ladder yet.', components: row_([btn_('kcup_join', 'Sign up', '📝', 3)]) };
+  if (!s.targets.length) return { content: s.why, components: [] };
+  return { content: '⚔️ **Who are you charging?** You are #' + s.me.rank + '. Tap one and the charge is on: you get ' + (w.C.MATCH_HOURS === 1 ? 'an hour' : plural_(w.C.MATCH_HOURS, 'hour')) + ' to start the match.',
+    components: row_(s.targets.map(function (t) { return btn_('kcup_c:' + t.no, ((t.rank ? '#' + t.rank : 'The Cup') + ' · ' + t.name + ' · ' + t.club).slice(0, 55) + ' · ' + needTxt_(t.need), t.rank ? '⚔️' : '🏆', t.rank ? 1 : 3); })) };
+}
+function card_(w, email, did) {
+  const s = state_(w, email), m = s.me, board = { type: 2, style: 5, label: 'The ladder', url: w.C.BOARD_LINK };
+  if (!m) return { content: '🏆 **Keep the Cup**\nYou aren\'t on the ladder yet. Sign up with your soccer club, or if you signed up on the website or the form, link your email.', components: row_([btn_('kcup_join', 'Sign up', '📝', 3), btn_('kcup_link', 'Link my email', '🔗'), board]) };
+  const p = byEmail_(w, email), L = ['🏆 **Keep the Cup**', line_(p) + ' · ' + num_(p.Wins) + ' W, ' + num_(p.Draws) + ' D, ' + num_(p.Losses) + ' L', m.rank === null ? '🎩 In the hat for the blind draw.' : m.rank === 0 ? '👑 You hold the Cup.' : '📍 You are **#' + m.rank + '**.'];
+  if (s.open) L.push((s.open.mine ? '⚔️ You charged ' : '🛡️ You are up against ') + esc_(s.open.name) + ' · ' + esc_(s.open.club) + '. ' + (s.open.status === 'Open' ? 'Start it by ' + ts_(s.open.by) + '.' : s.open.status === 'Review' ? 'It is with the commish.' : 'The result is on its way.'));
+  else if (s.targets.length) L.push('⚔️ You can charge ' + plural_(s.targets.length, 'club') + ' right now.');
+  else if (m.rank) L.push('⏳ ' + esc_(s.why));
+  const b = [];
+  if (s.revenge) { L.push('🔥 You have a Revenge match: win by ' + s.revenge.need + ' or more. Declare it by ' + ts_(s.revenge.until) + '.'); b.push(btn_('kcup_rev', 'Declare Revenge', '🔥', 4)); }
+  if (s.targets.length) b.push(btn_('kcup_charge', 'Charge', '⚔️', 1));
+  if (s.open && (s.open.type === 'Final' || s.open.mine) && s.open.status === 'Open') b.push({ type: 2, style: 5, label: 'Their club page', url: s.open.play });
+  if (s.open && s.open.status !== 'Review') b.push(btn_('kcup_report', 'Report a score', '📋'));
+  if (!s.open) b.push(btn_('kcup_join', 'Change my club', '🔁'));
+  if (!m.linked && did) b.push(btn_('kcup_link', 'Link my email', '🔗'));
+  return { content: L.join('\n'), components: row_(b.concat([board])) };
+}
+function adminBot() {
+  ui_(function (ui) {
+    const ask = function (t, m) { const r = ui.prompt(t, m, ui.ButtonSet.OK_CANCEL); return r.getSelectedButton() === ui.Button.OK ? norm_(r.getResponseText()) : ''; };
+    const url = ask('Connect the Discord bot (1 of 2)', 'First: Deploy → New deployment → Web app, "Execute as: Me", "Who has access: Anyone". Then paste the web app address here. It ends in /exec.');
+    if (!url) return;
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)) fail_('That isn\'t the web app address. It starts with https://script.google.com/macros/s/ and ends in /exec.');
+    const key = ask('Connect the Discord bot (2 of 2)', 'Paste the shared key. Find it in the tournament sheet: 🏆 Tournament → 🤖 Discord bot keys. It is kept in the script\'s private settings.') || props_().getProperty('BOT_SECRET');
+    if (!key) return;
+    columns_();
+    props_().setProperty('BOT_SECRET', key);
+    const r = bot_('/cup/setup', { do: 'link', url: url });
+    if (r.code === 200) return 'Connected. The bot reached this sheet.\n\nNext: "Post the Discord buttons" on this menu.';
+    return r.code === 403 ? 'The shared key isn\'t right. Copy it again from the tournament sheet.' : 'Not connected: ' + r.text.slice(0, 300);
+  });
+}
+function adminPanel() {
+  ui_(function (ui) {
+    const C = config_();
+    if (!props_().getProperty('BOT_SECRET')) fail_('Connect the Discord bot first.');
+    if (!C.DISCORD_WEBHOOK_URL) fail_('Put the soccer channel\'s webhook in DISCORD_WEBHOOK_URL on the Config tab first.');
+    if (!sure_(ui, 'Post the Keep the Cup buttons in the soccer ladder channel now?' + (C.live ? '' : '\n\nLIVE is still off, so anything people press is only practice and gets cleared.'))) return;
+    const r = bot_('/cup/setup', { do: 'panel', hook: C.DISCORD_WEBHOOK_URL, body: panel_(C) });
+    return r.code === 200 ? 'Posted. Pin it so people can find it.' : 'Not posted: ' + r.text.slice(0, 300);
+  });
+}
+function panel_(C) {
+  return { embeds: [{ title: '🏆 Keep the Cup', color: 0xf2b705, description: 'The SmallBall Soccer ladder. One club holds the Cup, and everybody below can come and take it.\n\n📝 **Sign up** with your soccer club\n⚔️ **Charge** a club above you, then start the match\n🏆 **My club** shows your spot, your match and Revenge\n\nResults post by themselves. Only you see the bot\'s replies.' }],
+    components: row_([btn_('kcup_join', 'Sign up', '📝', 3), btn_('kcup_charge', 'Charge', '⚔️', 1), btn_('kcup', 'My club', '🏆'), btn_('kcup_how', 'How it works', '❓'), { type: 2, style: 5, label: 'The ladder', url: C.BOARD_LINK }]) };
 }
 
 // ───────────────────────────── The website board ─────────────────────────────

@@ -10,6 +10,7 @@
 //   SHARED_SECRET       from 🏆 Tournament → 🤖 Discord bot keys          SECRET
 //   TOURNEY_URL         tournament script Web app URL (…/exec)            SECRET
 //   HILL_URL            Hold the Hill script Web app URL (…/exec)         SECRET
+//   (⚽ Keep the Cup's address isn't set here: its sheet sends it once from its own menu, /cup/setup, and CLUBS keeps it.)
 // Binding (Settings → Bindings → KV namespace): CLUBS. Remembers each player's clubs for the pick lists.
 // 🏟 Community skins use the same LOGOS namespace (or a SKINS binding) and post to SKIN_CHANNEL, else LOGO_CHANNEL.
 // 🖼 Shared club logos (optional): KV namespace binding LOGOS, and LOGO_CHANNEL = the channel where new logos are posted (plain text).
@@ -101,6 +102,8 @@ const COMMANDS = [
       { name: '🗡️ Join the gang', value: 'join' }, { name: '🔫 Go: pull the trigger (#1 only)', value: 'go' }, { name: '👀 Show the gang', value: 'show' }, { name: '👋 Leave the gang', value: 'leave' }, { name: '📨 Invite someone (pick who)', value: 'invite' }] },
     { type: INT, name: 'bb', description: 'Club Bucks into the gang pot (more = more firepower)', required: false, min_value: 1, max_value: 50000 },
     { type: 6, name: 'who', description: 'Who to invite (with do: Invite)', required: false }] },
+  // ⚽ Keep the Cup, the soccer ladder → its own sheet. Only added to the server once that sheet is connected (commandList)
+  { name: 'cup', description: '🏆 Keep the Cup, the SmallBall Soccer ladder: sign up, charge, and see your spot' },
   { name: 'me', description: '💰 My Club Bucks, items, charge and recovery' },
   { name: 'clan', description: '🛡️ Join your clan\'s private channel with its invite code (or leave it)', options: [
     { type: STR, name: 'code', description: 'Your clan\'s invite code (from your clan leader), like XsT-7KQ2A', required: false, max_length: 20 },
@@ -111,7 +114,7 @@ const COMMANDS = [
       { name: '🎟️ Getting started', value: 'start' }, { name: '⛰️ Hold the Hill', value: 'hill' }, { name: '🎰 Betting', value: 'bet' },
       { name: '🏆 Tournaments', value: 'tourney' }, { name: '🪪 My account', value: 'account' }, { name: '⌨️ Every command', value: 'commands' }] }] },
 ];
-const ROUTE = { help: 'local', clan: 'clan', card: 'card', signup: 'tourney', withdraw: 'tourney', autosignup: 'tourney', entry: 'tourney', join: 'tourney', myclubs: 'tourney', name: 'tourney', fan: 'tourney', squad: 'tourney', league: 'tourney', bracket: 'bracket', challenges: 'bracket', charge: 'hill', item: 'hill', bet: 'hill', reach: 'hill', stars: 'hill', hillname: 'hill', use: 'hill', me: 'hill', gang: 'hill' };
+const ROUTE = { help: 'local', clan: 'clan', card: 'card', signup: 'tourney', withdraw: 'tourney', autosignup: 'tourney', entry: 'tourney', join: 'tourney', myclubs: 'tourney', name: 'tourney', fan: 'tourney', squad: 'tourney', league: 'tourney', bracket: 'bracket', challenges: 'bracket', charge: 'hill', item: 'hill', bet: 'hill', reach: 'hill', stars: 'hill', hillname: 'hill', use: 'hill', me: 'hill', gang: 'hill', cup: 'cup' };
 
 export default {
   async scheduled(ev, env, ctx) { ctx.waitUntil(refreshPanels(env, {})); ctx.waitUntil(syncCommands(env)); if (clanKV(env)) ctx.waitUntil(simCupNow(clanKV(env)).catch(() => {})); if (skinKV(env)) ctx.waitUntil(skinHeal(env)); },
@@ -140,6 +143,8 @@ export default {
       const r = await fetch(`${API}/channels/${o.channel_id}/messages${mid}`, { method: mid ? 'PATCH' : 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN }, body: JSON.stringify(o.body || {}) });
       return new Response(await r.text(), { status: r.status, headers: { 'content-type': 'application/json' } });
     }
+    if (url.pathname === '/cup/setup') return cupSetup(req, env);   // ⚽ Keep the Cup's sheet connects itself and posts its buttons
+    if (url.pathname === '/cup/web') return cupWeb(req, env);   // ⚽ Keep the Cup in one tap (smallball.club/cup/ and the alerts app)
     if (url.pathname === '/looks') return looksRoute(req, env, ctx);   // 🎨 My Look: one card look per owner, used everywhere (smallball.club/look/)
     if (url.pathname === '/art' || url.pathname.indexOf('/art/') === 0) return artRoute(req, env, ctx, url);   // 🎨 the Hill's club cards and matchup graphics
     if (url.pathname === '/logos' || url.pathname.indexOf('/logos/') === 0) return logoRoute(req, env, ctx, url);   // 🖼 shared club logos
@@ -267,6 +272,7 @@ export default {
         ctx.waitUntil(forward(env, 'hill', Object.assign(base, { action: 'item', item: String((i.data.values || [])[0] || '') })));
         return json({ type: 6 });
       }
+      if (id.indexOf('kcup') === 0) return cupButton(id, env, ctx, base);   // ⚽ Keep the Cup
       if (id === 'tjoin') return json(joinModal());
       if (id.indexOf('tsu:') === 0) {   // picked a club: the picker turns into the answer
         ctx.waitUntil(forward(env, 'tourney', Object.assign(base, { action: 'signup', club_id: id.slice(4) })));
@@ -291,6 +297,11 @@ export default {
       }
       if (String(i.data.custom_id).indexOf('hbm:') === 0) {
         ctx.waitUntil(forward(env, 'hill', Object.assign(base, { action: 'bet', pick: i.data.custom_id.slice(4), stake: String(v.stake || '').replace(/\D/g, '') })));
+        return json({ type: 5, data: { flags: EPHEMERAL } });
+      }
+      if (i.data.custom_id === 'kcup_join_modal' || i.data.custom_id === 'kcup_report_modal') {
+        const join = i.data.custom_id === 'kcup_join_modal';
+        ctx.waitUntil(forward(env, 'cup', Object.assign(base, join ? { action: 'join', no: v.no || '', club: v.club || '', owner: v.owner || '', old: v.old || '' } : { action: 'report', match: v.match || '', my: v.my || '', their: v.their || '' })));
         return json({ type: 5, data: { flags: EPHEMERAL } });
       }
       if (i.data.custom_id === 'acct_add_modal') {
@@ -337,7 +348,8 @@ async function verify(env, req, body) {
 
 // One Apps Script call. Returns its JSON (or null), and remembers the player's clubs it reports.
 async function call(env, where, payload) {
-  const target = where === 'hill' ? env.HILL_URL : env.TOURNEY_URL;
+  const target = where === 'hill' ? env.HILL_URL : where === 'cup' ? await cupUrl(env) : env.TOURNEY_URL;
+  if (!target) return null;
   try {
     const r = await fetch(target, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ secret: env.SHARED_SECRET }, payload)), redirect: 'follow' });
     const o = await r.json().catch(() => null);
@@ -406,8 +418,78 @@ const joinModal = (hillOnly) => ({ type: 9, data: { custom_id: 'tjoin_modal', ti
 // The Worker always edits the private reply itself: Discord throttles replies sent from Google's servers (1015).
 async function forward(env, where, payload) {
   const o = await call(env, where, Object.assign({}, payload, { no_reply: true }));
-  const content = (o && o.content) || '❌ The ' + (where === 'hill' ? 'Hill' : 'tournament') + ' didn\'t answer. Try again in a minute.';
+  const content = (o && o.content) || (where === 'cup' && !(await cupUrl(env)) ? CUP_SOON : '❌ ' + (where === 'hill' ? 'The Hill' : where === 'cup' ? 'Keep the Cup' : 'The tournament') + ' didn\'t answer. Try again in a minute.');
   await patch(payload, content, (o && o.components) || []);
+}
+
+// ⚽ Keep the Cup, the SmallBall Soccer ladder (keep-the-cup/KeepTheCup.gs; Benton, Jan 1: "completely match the hill with discord
+// joining and onetap signups/charges"). The sheet decides everything; here we only check who it is and carry the answer.
+// Its web app address comes from the sheet itself: POST /cup/setup { secret, do: 'link', url }, kept in CLUBS under cup:url.
+const CUP_SOON = '⚽ **Keep the Cup** isn\'t open yet. The start gets announced here in Discord.';
+const cupUrl = async (env) => (env.CLUBS ? (await env.CLUBS.get('cup:url').catch(() => '')) || '' : '');
+const CUP_HOW = '## 🏆 How Keep the Cup works\nOne club holds the Cup. Everybody else sits on a ladder below it.\n\n📝 **Sign up** with one soccer club. Soccer club numbers are not the same as baseball ones.\n⚔️ **Charge** a club up to 3 spots above you, then open its club page and press **Play an exhibition**. It starts right away. You have an hour to start it, and the first match between you after the charge is the one that counts.\n📈 1 spot up: any win. 2 up: win by 2. 3 up: win by 3. Do that and you take the spot. Lose, and you drop as many spots as you reached. A draw keeps the club above you in place.\n🏆 #1 can charge for the Cup any time, and more spots open up when nobody does. Any win takes it.\n🔥 Earn 500 points in one reign and then lose the Cup, and you get a **Revenge** match.\n\nResults post by themselves a few minutes after the match has been shown.';
+const cupJoinModal = () => ({ type: 9, data: { custom_id: 'kcup_join_modal', title: '⚽ Keep the Cup: your club', components: [
+  box('no', 'Soccer club number (not your baseball one)', { required: true, max_length: 8, placeholder: 'e.g. 1008, from your soccer club page' }),
+  box('club', 'Soccer club name', { required: true, max_length: 60 }),
+  box('owner', 'Your SmallBall owner name', { required: true, max_length: 60 }),
+  box('old', 'A club from the old SmallBall Football?', { required: true, max_length: 3, placeholder: 'yes or no' })] } });
+const cupReportModal = () => ({ type: 9, data: { custom_id: 'kcup_report_modal', title: '📋 Report a score', components: [
+  box('match', 'Match number (end of its web address)', { required: true, max_length: 12 }),
+  box('my', 'Your goals', { required: true, max_length: 2 }), box('their', 'Their goals', { required: true, max_length: 2 })] } });
+async function cupButton(id, env, ctx, base) {
+  const say = (content) => json({ type: 4, data: { flags: EPHEMERAL, content, allowed_mentions: { parse: [] } } });
+  if (id === 'kcup_how') return say(CUP_HOW);
+  if (!(await cupUrl(env))) return say(CUP_SOON);
+  if (id === 'kcup_join') return json(cupJoinModal());
+  if (id === 'kcup_report') return json(cupReportModal());
+  const pick = id.indexOf('kcup_c:') === 0, act = pick ? 'charge' : { kcup: 'me', kcup_charge: 'charge_menu', kcup_rev: 'revenge', kcup_link: 'code' }[id];
+  if (!act) return say('That button is out of date.');
+  ctx.waitUntil(forward(env, 'cup', Object.assign(base, { action: act }, pick ? { no: id.slice(7).replace(/\D/g, '') } : {})));
+  return json(pick ? { type: 6 } : { type: 5, data: { flags: EPHEMERAL } });   // a picked club: the list turns into the answer
+}
+async function cupSetup(req, env) {
+  const say = (t, s) => new Response(t, { status: s || 200, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+  if (req.method !== 'POST') return say('POST only', 405);
+  const o = (await req.json().catch(() => null)) || {};
+  if (!env.SHARED_SECRET || o.secret !== env.SHARED_SECRET) return say('not allowed', 403);
+  if (o.do === 'link') {
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(String(o.url || ''))) return say('That isn\'t a web app address.', 400);
+    const r = await fetch(o.url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ secret: env.SHARED_SECRET, action: 'ping' }), redirect: 'follow' }).then((x) => x.json()).catch(() => null);
+    if (!r || r.content !== 'pong') return say('The bot couldn\'t reach the sheet at that address. In Deploy → Manage deployments, check that "Who has access" is Anyone and that it uses the newest version.', 424);
+    await env.CLUBS.put('cup:url', o.url);
+    await syncCommands(env);   // adds /cup to the server
+    return say('ok');
+  }
+  if (o.do === 'panel') {
+    if (!/^https:\/\/(discord\.com|discordapp\.com)\/api\/webhooks\/\d+\/[\w-]+$/.test(String(o.hook || ''))) return say('DISCORD_WEBHOOK_URL isn\'t a Discord webhook.', 400);
+    const ch = ((await fetch(o.hook).then((x) => x.json()).catch(() => null)) || {}).channel_id;
+    if (!ch) return say('Discord doesn\'t know that webhook. Make a new one in the soccer channel.', 424);
+    const r = await fetch(`${API}/channels/${ch}/messages`, { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN }, body: JSON.stringify(o.body || {}) });
+    return r.ok ? say('ok') : say(r.status === 403 ? 'The SmallBall bot can\'t write in that channel. In the channel\'s settings, under Permissions, add the bot and let it View Channel, Send Messages and Embed Links.' : 'Discord said ' + r.status + '.', 424);
+  }
+  return say('Unknown step.', 400);
+}
+// POST /cup/web { do: 'me' | 'join' | 'charge' | 'report' | 'revenge' | 'link', email, k, … }: the sign-in is the SB Alerts one
+// (/league/web simlogin + verify, any email), checked by Tournament Central before the ladder hears about it.
+async function cupWeb(req, env) {
+  const out = (o, s) => new Response(JSON.stringify(Object.assign({ ok: false }, o)), { status: s || 200, headers: Object.assign({ 'content-type': 'application/json' }, LOGO_CORS) });
+  if (req.method === 'OPTIONS') return new Response(null, { headers: LOGO_CORS });
+  if (req.method === 'GET') return out({ ok: true, open: !!(await cupUrl(env)) });   // is one tap on yet?
+  if (req.method !== 'POST') return out({ error: 'POST only.' }, 405);
+  const b = (await req.json().catch(() => null)) || {}, act = String(b.do), t = (k, n) => String(b[k] == null ? '' : b[k]).slice(0, n || 60);
+  if (['me', 'join', 'charge', 'report', 'revenge', 'link'].indexOf(act) < 0) return out({ error: 'Unknown step.' }, 400);
+  if (!(await cupUrl(env))) return out({ error: 'Keep the Cup isn\'t open yet.', soon: true });
+  if (!(await clanLimit(env, req, act === 'me' ? 'cupme' : act === 'link' ? 'cuplink' : 'cup', act === 'me' ? 240 : act === 'link' ? 10 : 40))) return out({ error: 'Too many tries from here. Wait an hour.' }, 429);
+  const me = await call(env, 'tourney', { do: 'simme', city: 'alerts:', email: t('email', 160), k: t('k', 160), via: 'web' });
+  if (!me) return out({ error: 'The sign-in check didn\'t answer. Try again in a minute.' });
+  if (!me.ok || !me.email) return out({ error: me.error || 'Sign in again.', signin: true });
+  const p = { via: 'web', action: act, email: me.email };
+  if (act === 'join') Object.assign(p, { no: t('no', 8), club: t('club'), owner: t('owner'), name: t('name'), old: t('old', 3) });
+  if (act === 'charge') p.no = t('no', 8);
+  if (act === 'report') Object.assign(p, { match: t('match', 12), my: t('my', 2), their: t('their', 2) });
+  if (act === 'link') p.code = t('code', 12);
+  const h = await call(env, 'cup', p), content = String((h && h.content) || '❌ The ladder didn\'t answer. Try again in a minute.');
+  return out({ ok: !!(h && h.ok), content, error: h && h.ok ? '' : content.replace(/^❌\s*/, ''), play: (h && h.play) || '', state: (h && h.data) || null });
 }
 
 // ➕ Add a team (Benton, Dec 25): smallball.club/tournaments/admin/ puts a club in an open tournament for its owner.
@@ -800,7 +882,7 @@ async function leagueWeb(req, env) {
     const content = String((h && h.content) || '❌ The Hill didn\'t answer. Try again in a minute.');
     return new Response(JSON.stringify({ ok: /^✅/.test(content), content: content, error: /^✅/.test(content) ? '' : content.replace(/^❌\s*/, ''), me: (h && h.data) || null, form: content.indexOf('📧') >= 0 }), { headers: H });
   }
-  const pick = {}; ['do', 'email', 'city', 'club', 'code', 'k', 'emailOn', 'discordOn', 'auto', 't', 'gid'].forEach((k) => { if (b[k] != null) pick[k] = String(b[k]).slice(0, 160); });
+  const pick = {}; ['do', 'email', 'city', 'club', 'code', 'k', 'emailOn', 'discordOn', 'auto', 't', 'gid', 'for'].forEach((k) => { if (b[k] != null) pick[k] = String(b[k]).slice(0, 160); });
   ['deck', 'deckHour'].forEach((k) => { if (b[k] != null) pick[k] = String(b[k]).slice(0, 10); });   // ⚾ On Deck settings (alerts page)
   if (b.prefs != null) pick.prefs = String(typeof b.prefs === 'string' ? b.prefs : JSON.stringify(b.prefs)).slice(0, 1200);   // per-club picks, as JSON text
   const o = await call(env, 'tourney', Object.assign(pick, { via: 'web' }));
@@ -861,8 +943,11 @@ async function suggest(i, env) {
 
 // Keeps the server's slash commands in step with COMMANDS: on each cron tick it compares names and descriptions,
 // and re-adds the whole set only when something changed (so a new command shows up without a /register visit).
+// The command list for this server: /cup waits until the soccer ladder's sheet is connected
+const commandList = async (env) => ((await cupUrl(env)) ? COMMANDS : COMMANDS.filter((c) => c.name !== 'cup'));
 async function syncCommands(env, report) {
   try {
+    const COMMANDS = await commandList(env);
     const url = `${API}/applications/${env.APP_ID}/guilds/${env.GUILD_ID}/commands`, H = { Authorization: 'Bot ' + env.BOT_TOKEN };
     const r = await fetch(url, { headers: H }); if (!r.ok) return report ? '❌ Discord said ' + r.status + ' reading the commands' : '';
     // Compare everything that matters (options, choices, limits), so changing just a choice (like /gang do:Go) syncs too.
@@ -877,7 +962,7 @@ async function syncCommands(env, report) {
 
 async function register(env, key) {
   if (!key || key !== env.SHARED_SECRET) return new Response('not allowed', { status: 403 });
-  const r = await fetch(`${API}/applications/${env.APP_ID}/guilds/${env.GUILD_ID}/commands`, { method: 'PUT', headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN }, body: JSON.stringify(COMMANDS) });
+  const r = await fetch(`${API}/applications/${env.APP_ID}/guilds/${env.GUILD_ID}/commands`, { method: 'PUT', headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN }, body: JSON.stringify(await commandList(env)) });
   const t = await r.text();
   return new Response(r.ok ? '✅ ' + COMMANDS.length + ' slash commands added: /' + COMMANDS.map((c) => c.name).join(' /') : '❌ Discord said ' + r.status + ': ' + t.slice(0, 500), { status: r.ok ? 200 : 500, headers: { 'content-type': 'text/plain; charset=utf-8' } });
 }

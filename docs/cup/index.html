@@ -1,11 +1,10 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
-<meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%86%3C/text%3E%3C/svg%3E">
 <title>🏆 Keep the Cup</title>
 <meta property="og:image" content="https://smallball.club/soccer/art/wide.webp"><meta property="og:title" content="🏆 Keep the Cup"><meta property="og:description" content="The SmallBall Soccer ladder: one club holds the Cup, and everyone below can charge for it.">
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
-<!-- 🏆 Keep the Cup board (Benton, Dec 26, 2026: "I think just copying the hill is the easiest"). NOT OPEN YET: nothing links here and search
-     engines are told to skip it. When it opens, take out the robots line above and add it to the menus (assets/menus.json).
+<!-- 🏆 Keep the Cup board (Benton, Dec 26, 2026: "I think just copying the hill is the easiest"). OPEN since Jan 1, 2027.
+     Signing up and charging in one tap is tap.js (also in the alerts app): raise its ?v= in both places when you change it.
      board.json is saved by keep-the-cup/KeepTheCup.gs (board_), never by hand once the ladder is live. ?sample shows sample.json, made-up clubs. -->
 <style>
 :root{--bg:#0e1b33;--panel:#15264a;--edge:#2a3c66;--ink:#f4ebd9;--muted:#aab5cd;--gold:#f2b705}
@@ -37,6 +36,7 @@ table{width:100%;border-collapse:collapse}td{padding:6px 0;border-top:1px solid 
 </head><body>
 <header class="hero"><h1>🏆 Keep the Cup</h1><p id="sub">The SmallBall Soccer ladder. One club holds the Cup, and everyone below can come and take it.</p><div id="top"></div></header>
 <main class="wrap"><div id="warn"></div>
+<section id="me" hidden><h2>Your club</h2><div id="tap"></div><p class="note" id="ff" style="margin:12px 0 0"></p></section>
 <div class="two"><div>
 <section><h2 id="lh">The ladder</h2><p class="note" id="ln"></p><ol id="ladder"></ol></section>
 <section id="rules"><h2>How it works</h2><ol id="steps"></ol><table id="how"></table></section>
@@ -47,13 +47,14 @@ table{width:100%;border-collapse:collapse}td{padding:6px 0;border-top:1px solid 
 <section><h2>Who has held the Cup</h2><ul id="reigns"></ul></section>
 <section><h2>Season points</h2><p class="note">Points come from defending the Cup and from where you sit each day.</p><table id="points"></table></section>
 </div></div></main>
+<script src="tap.js?v=1"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); }, sample = /[?&]sample\b/.test(location.search);
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
   var pl = function (n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); };
   var when = function (t) { return new Date(t).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
-  var play = '', no = function (p) { var t = '⚽ #' + esc(p.no); return play && /^\d+$/.test(p.no) ? '<a href="' + esc(play + p.no) + '" target="_blank" rel="noopener">' + t + '</a>' : t; };
+  var tap = null, last = null, play = '', no = function (p) { var t = '⚽ #' + esc(p.no); return play && /^\d+$/.test(p.no) ? '<a href="' + esc(play + p.no) + '" target="_blank" rel="noopener">' + t + '</a>' : t; };
   var club = function (p) { return '<b>' + esc(p.name) + '</b><small>' + esc(p.club) + ' · ' + no(p) + '</small>'; };
   var ago = function (a, b) { var h = Math.max(0, (new Date(b || Date.now()) - new Date(a)) / 36e5); return h >= 48 ? pl(Math.floor(h / 24), 'day') : h >= 1 ? pl(Math.floor(h), 'hour') : 'under an hour'; };
   var none = function (s) { return '<li class="note">' + s + '</li>'; };
@@ -65,7 +66,8 @@ table{width:100%;border-collapse:collapse}td{padding:6px 0;border-top:1px solid 
     $('sub').textContent = { signup: 'Season ' + d.season + ' of the SmallBall Soccer ladder opens ' + when(d.opens) + '. A blind draw decides where everyone starts.', drawn: 'The draw is done. Season ' + d.season + ' opens ' + when(d.opens) + '.', open: 'Season ' + d.season + '. One club holds the Cup, and everyone below can come and take it.', closed: 'Season ' + d.season + ' is over.' }[d.phase];
     $('top').innerHTML = (H ? '<div class="cup"><div class="t">' + (d.phase === 'closed' ? 'Kept the Cup' : 'The ' + esc(d.title)) + '</div><div class="n">' + esc(H.name) + '</div><div class="c">' + esc(H.club) + ' · ⚽ #' + esc(H.no) + '</div><div class="chips"><span>' + (H.since ? ago(H.since, d.phase === 'closed' ? d.closes : null) + ' on top' : 'On top') + '</span><span>' + pl(H.defenses, 'defense') + '</span><span>' + pl(H.points, 'point') + '</span></div></div>'
       : '<div class="cup"><div class="t">The Cup</div><div class="n">Nobody holds it yet</div><div class="c">' + (d.phase === 'signup' ? 'Sign up, and the blind draw picks two clubs to play for it.' : 'The top two clubs play for it.') + '</div></div>') +
-      (d.form && d.phase !== 'closed' ? '<a class="go one-main" href="' + esc(d.form) + '" target="_blank" rel="noopener">' + (d.phase === 'signup' ? 'Sign up your club' : 'Charge, report or sign up') + '</a>' : '');
+      (d.phase === 'closed' ? '' : tap ? '<a class="go one-main" href="#me">' + (d.phase === 'signup' ? 'Sign up your club' : 'Sign up or charge') + '</a>' : d.form ? '<a class="go one-main" href="' + esc(d.form) + '" target="_blank" rel="noopener">' + (d.phase === 'signup' ? 'Sign up your club' : 'Charge, report or sign up') + '</a>' : '');
+    $('me').hidden = !tap || d.phase === 'closed'; $('ff').innerHTML = tap && d.form ? 'Rather use the form? <a href="' + esc(d.form) + '" target="_blank" rel="noopener">It still works.</a>' : '';
     if (d.phase === 'signup') {
       $('lh').textContent = 'In the hat'; $('ln').textContent = d.signups.length ? pl(d.signups.length, 'club') + ' signed up. This is not the order: that comes from the draw.' : 'No clubs yet.';
       $('ladder').innerHTML = d.signups.map(function (p) { return '<li class="row"><span class="r">⚽</span><span>' + club(p) + '</span></li>'; }).join('');
@@ -81,7 +83,7 @@ table{width:100%;border-collapse:collapse}td{padding:6px 0;border-top:1px solid 
     $('reigns').innerHTML = d.reigns.map(function (r) { return '<li class="item"><b>' + esc(r.name) + '</b><small>' + ago(r.start, r.end) + ' · ' + pl(r.defenses, 'defense') + ' · ' + pl(r.points, 'point') + (r.end ? '' : ' · holding it now') + '</small></li>'; }).join('') || none('Nobody yet. The first name goes here.');
     $('points').innerHTML = d.points.map(function (p) { return '<tr><td>' + esc(p.name) + '</td><td>' + p.n + '</td></tr>'; }).join('') || '<tr><td class="note" style="text-align:left">No points yet.</td></tr>';
     $('aw').hidden = !d.awards.length; $('awards').innerHTML = d.awards.map(function (a) { return '<tr><td>' + esc(a.icon + ' ' + a.award) + '<br><b>' + esc(a.name) + '</b></td><td>' + esc(a.value) + '</td></tr>'; }).join('');
-    $('steps').innerHTML = ['Charge a club on the form.', 'Open their club page (tap their ⚽ number on the ladder) and press <b>Play an exhibition</b>. It starts right away, and they don\'t have to be there.', 'The first match between you after the charge is the one that counts.', R.auto ? 'Watch it. The result posts by itself once the match has been shown.' : 'Watch it, then report the score on the form.'].map(function (t) { return '<li>' + t + '</li>'; }).join('');
+    $('steps').innerHTML = [tap ? 'Charge a club: up here under Your club, or in Discord with the Charge button.' : 'Charge a club on the form.', 'Open their club page (tap their ⚽ number on the ladder) and press <b>Play an exhibition</b>. It starts right away, and they don\'t have to be there.', 'The first match between you after the charge is the one that counts.', R.auto ? 'Watch it. The result posts by itself once the match has been shown.' : 'Watch it, then report the score on the form.'].map(function (t) { return '<li>' + t + '</li>'; }).join('');
     $('how').innerHTML = R.margins.map(function (m, i) { return ['Charge ' + pl(i + 1, 'spot') + ' up', m > 1 ? 'Win by ' + m : 'Any win']; }).concat([
       ['Draw', R.draw === 'replay' ? 'Play it again' : 'The club above keeps its spot'], ['Lose a charge', 'Drop as many spots as you reached'],
       ['Charge for the Cup', '#1 first, then down to #' + R.titleMax + ' if nobody plays for it'], ['Time to play a charge', pl(R.hours, 'hour')], ['Same two clubs again', 'After ' + pl(R.wait, 'hour')], ['New clubs', 'Start at the bottom'], ['Clubs per owner', 'One']
@@ -89,9 +91,13 @@ table{width:100%;border-collapse:collapse}td{padding:6px 0;border-top:1px solid 
   }
   function load() {
     fetch((sample ? 'sample.json' : 'board.json') + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
-      $('warn').innerHTML = sample ? '<p class="warn">Sample: these clubs and scores are made up.</p>' : ''; draw(d);
+      last = d; $('warn').innerHTML = sample ? '<p class="warn">Sample: these clubs and scores are made up.</p>' : ''; draw(d);
     }).catch(function () { if (!$('how').innerHTML) $('warn').innerHTML = '<p class="warn">The ladder didn\'t load. Try again in a minute.</p>'; });
   }
+  if (!sample) CupTap.open().then(function (on) {
+    if (!on) return;   // until the sheet is connected to the bot, the form does it all
+    tap = CupTap($('tap'), { board: last, changed: function () { setTimeout(load, 20000); } }); if (last) { tap.board(last); draw(last); } tap.start().then(function () { if (/[?&]club=/.test(location.search)) $('me').scrollIntoView(); });
+  });
   load(); if (!sample) setInterval(function () { if (!document.hidden) load(); }, 60000);
 })();
 </script></body></html>
