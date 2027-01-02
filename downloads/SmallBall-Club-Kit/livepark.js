@@ -15,8 +15,12 @@
   const raf = window.requestAnimationFrame.bind(window), CD = CanvasRenderingContext2D.prototype, GP = WebGL2RenderingContext.prototype, di = CD.drawImage, gi = CD.getImageData, ti = GP.texImage2D, ts = GP.texSubImage2D;
   const ls = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } }, SLOW = "sbx-livepark-slow";
   const TOUR = window.__sbxTour === true;   // smallball.club/parks/ runs this same file on its own little stage
-  const calm = matchMedia("(prefers-reduced-motion: reduce)"), LITE = matchMedia("(hover:none) and (pointer:coarse)").matches || Math.min(screen.width, screen.height) < 500 || (window !== window.top && !TOUR);
-  const wanted = () => ls("sbx-livepark") !== "0" && !calm.matches && !ls(SLOW);
+  const calm = matchMedia("(prefers-reduced-motion: reduce)"), LITE = matchMedia("(hover:none) and (pointer:coarse)").matches || Math.min(screen.width, screen.height) < 500 || (window !== window.top && !TOUR && !/[?&]watch=990000/.test(location.search));
+  // 📺 SBSN On Air and the 🎲 Sim Cup show: the picture is for the viewers, so the parks move there unless the switch itself is off. The streaming
+  // computer's own "less motion" setting doesn't count, and "too slow" only lasts for that one game and is never written down.
+  const CUP = !TOUR && /[?&]watch=990000/.test(location.search), READER = CUP && /[?&]sbxcu=read/.test(location.search); let tired = false, awake = !CUP;   // READER: a frame that only reads a game, never seen. awake: the show has this game on screen (it holds dozens, asleep)
+  const show = () => { if (CUP) return true; try { return !TOUR && sessionStorage.getItem("sbx-onair-tab") === "1"; } catch (_) { return false; } };
+  const wanted = () => ls("sbx-livepark") !== "0" && !READER && awake && (show() ? !tired : !calm.matches && !ls(SLOW));
   const WEB = ["https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/docs/skins/live/", "https://smallball.club/skins/live/"];
 
   // ── the parks ── print = the picture as 8 × 6 blocks of average color; act = what moves besides water, wind and crowd (ACTS, below)
@@ -45,7 +49,7 @@
 
   // 🎟 Living Parks cards: three minutes of a real game at a park (the tab in front, moving or not) and it's on the list the kit reads
   // ("sbx-parks-seen": { park: [day, name] }). Only park names, only on this device, until somebody presses Get my card.
-  if (!TOUR && /[?&]watch=\d{2,}/.test(location.search)) { let sec = 0, sheet = null, p = null; setInterval(async () => {
+  if (!TOUR && !CUP && /[?&]watch=\d{2,}/.test(location.search)) { let sec = 0, sheet = null, p = null; setInterval(async () => {
     if (!on || document.hidden || !window.smallball || !window.smallball.phase) return; if (sheet !== on.still) { sheet = on.still; sec = 0; p = null; try { p = which(await parks(), on.a); if (p && p.quiet) p = null; } catch (_) { sheet = null; } }
     if (!p || (sec += 5) < 180) return; sec = -1e9; try { const S = JSON.parse(localStorage.getItem("sbx-parks-seen") || "{}") || {}; if (!S[p.id]) { S[p.id] = [new Date().toISOString().slice(0, 10), p.name]; localStorage.setItem("sbx-parks-seen", JSON.stringify(S)); } } catch (_) {} }, 5000); }
 
@@ -96,7 +100,7 @@ void main(){ vec2 q=uv*sz; vec3 m=texture(M,uv).rgb, still=texture(B,uv).rgb; fl
   function setup(p) {
     own = document.createElement("canvas"); own.width = on.w; own.height = on.h;
     gl = own.getContext("webgl2", { alpha: false, antialias: false, depth: false }); if (!gl) throw new Error("webgl");
-    own.addEventListener("webglcontextlost", () => { ready = false; stop("lost"); });
+    const me = own; own.addEventListener("webglcontextlost", () => { if (own !== me) return; ready = false; stop("lost"); });
     const sh = (t, c) => { const x = gl.createShader(t); gl.shaderSource(x, c); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; }, g = gl.createProgram();
     gl.attachShader(g, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(g, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(g); gl.useProgram(g);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const a = gl.getAttribLocation(g, "p"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
@@ -130,8 +134,11 @@ void main(){ vec2 q=uv*sz; vec3 m=texture(M,uv).rgb, still=texture(B,uv).rgb; fl
   // ── on, off, and keeping up ──
   let run = 0, busy = false, made = null;
   const stop = (why) => { if (LV.state === "on") { try { give(on.still, 0, 0); } catch (_) {} } run++; LV.state = why; };   // SmallBall's own still picture goes back
+  // the Sim Cup show puts a game on screen or back to sleep: only the one on screen holds a painter, so the graphics card never runs out of them
+  if (CUP && !READER) addEventListener("message", (e) => { const c = e.origin === location.origin && e.source === window.parent && e.data && e.data.sbxCupDo; if (!c || !("sleep" in c) || awake === !c.sleep) return; awake = !c.sleep; if (awake) return void begin(); run++; LV.state = "off"; if (ready) { const x = gl.getExtension("WEBGL_lose_context"); own = made = null; ready = false; if (x) x.loseContext(); } });
   async function begin() {
-    if (busy || !on) return; if (!wanted()) { LV.state = ls(SLOW) ? "slow" : "off"; return; }
+    if (CUP && !awake && !READER && on && ls("sbx-livepark") !== "0") { LV.state = "off"; try { const p = which(await parks(), on.a); if (p && !art && !awake) { const got = await fetchArt(p); if (!art) { im = got; art = p; } } } catch (_) {} if (!awake) return; }   // the pictures are ready before it's on
+    if (busy || !on) return; if (!wanted()) { LV.state = tired || ls(SLOW) ? "slow" : "off"; return; }
     if (!TOUR && window !== window.top && innerWidth < 420) { LV.state = "small"; return; }
     busy = true;
     try { const L = await parks(), p = on.p = which(L, on.a); if (!p) { LV.state = "not a living park"; return; } LV.park = p.id; if (art !== p) { im = await fetchArt(p); art = p; ready = false; } if (!wanted()) { LV.state = "off"; return; } if (!ready || own.width !== on.w || own.height !== on.h || made !== on.still) { setup(p); made = on.still; } LV.state = "on"; loop(++run); }
@@ -146,7 +153,7 @@ void main(){ vec2 q=uv*sz; vec3 m=texture(M,uv).rgb, still=texture(B,uv).rgb; fl
     const tick = (now) => {
       if (me !== run) return; raf(tick); const gap = now - prev; prev = now; if (gap > 1000 || gap <= 0) { sum = n = 0; skip = 10; return; }   // came back to the tab
       if (skip > 0) skip--; else { sum += LV.probe ? LV.probe(resting) : gap; n++; }
-      if (resting) { if (sum < 1000 && n < 60) return; if (n < 8) return; const free = sum / n; if (base && LV.bad > free * 1.25 && LV.bad > 22) { if (++lv >= RATES.length) { try { localStorage.setItem(SLOW, new Date().toISOString().slice(0, 10)); } catch (_) {} stop("slow"); return; } LV.fps = RATES[lv]; } base = free; resting = false; sum = n = 0; skip = 10; acc = 1; }
+      if (resting) { if (sum < 1000 && n < 60) return; if (n < 8) return; const free = sum / n; if (base && LV.bad > free * 1.25 && LV.bad > 22) { if (++lv >= RATES.length) { if (show()) tired = true; else try { localStorage.setItem(SLOW, new Date().toISOString().slice(0, 10)); } catch (_) {} stop("slow"); return; } LV.fps = RATES[lv]; } base = free; resting = false; sum = n = 0; skip = 10; acc = 1; }
       else if (sum > 4000) { const took = sum / n; sum = n = 0; if (took > 22 && took > base * 1.25) { LV.bad = took; resting = true; skip = 4; return; } }
       acc += gap / 1000; if (acc < 1 / RATES[lv] - .004) return; const dt = Math.min(acc, .1); acc = 0;
       try { if (!step(dt)) stop("lost"); } catch (e) { LV.err = String(e && e.message).slice(0, 200); stop("error"); }
@@ -154,7 +161,7 @@ void main(){ vec2 q=uv*sz; vec3 m=texture(M,uv).rgb, still=texture(B,uv).rgb; fl
     raf(tick);
   }
   // the switch works while a game is open; switching it off also clears "too slow", so off and on gives it another go
-  setInterval(() => { if (ls("sbx-livepark") === "0" && ls(SLOW)) try { localStorage.removeItem(SLOW); } catch (_) {} if (!on) return; const w = wanted(); if (LV.state === "on" && !w) stop("off"); else if (w && (LV.state === "off" || LV.state === "slow")) begin(); }, 1000);
+  setInterval(() => { if (ls("sbx-livepark") === "0") tired = false; if (ls("sbx-livepark") === "0" && ls(SLOW)) try { localStorage.removeItem(SLOW); } catch (_) {} if (!on) return; const w = wanted(); if (LV.state === "on" && !w) stop("off"); else if (w && (LV.state === "off" || LV.state === "slow")) begin(); }, 1000);
 
   // ── what else moves ── positions are in the picture's own pixels (p.w × p.h)
   const rr = (a, b) => a + (b - a) * Math.random(), ss = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, P = [], RG = [], SP = [];
@@ -253,5 +260,25 @@ void main(){ vec2 q=uv*sz; vec3 m=texture(M,uv).rgb, still=texture(B,uv).rgb; fl
       for (let i = D.length - 1; i >= 0; i--) { const d = D[i]; d.t += dt; const f = d.t / d.life; if (f >= 1) { D.splice(i, 1); continue; } d.x += d.vx * dt; d.y += d.vy * dt; const r = d.r * (.7 + f * .9), g = s.createRadialGradient(d.x, d.y, 0, d.x, d.y, r); g.addColorStop(0, `rgba(226,211,180,${d.a * (1 - f)})`); g.addColorStop(1, "rgba(226,211,180,0)"); s.fillStyle = g; s.beginPath(); s.arc(d.x, d.y, r, 0, 7); s.fill(); }
       was = T; };
   }
-  const ACTS = { ocean: oceanAct, rough: roughAct, homerun: homerunAct, yard: yardAct };
+  function wildAct() {   // 🦌 Winter Wonderland Park: elk and a moose cross the snow behind the fence. wild.webp = two rows (elk, moose) of four steps of one walk
+    const CW = 150, CH = 140;
+    // everything they walk behind: the log fence, the red elevator and the two foul poles
+    const HIDE = [[[27, 290], [56, 244], [133, 187], [236, 154], [289, 138], [468, 137], [555, 171], [598, 187], [631, 211], [663, 236], [663, 196], [675, 167], [684, 158], [752, 152], [761, 175], [759, 198], [769, 223], [768, 250], [800, 285], [800, 600], [27, 600]], [[21, 115], [32, 115], [32, 267], [27, 280], [21, 290]], [[713, 148], [725, 148], [725, 152], [713, 155]]];
+    // the way across, left to right: down by the frozen creek, up along the fence, and out past the elevator
+    const Q = [[-60, 192], [60, 184], [150, 166], [250, 149], [400, 141], [540, 148], [650, 160], [760, 168], [880, 176]], L = [0]; for (let i = 1; i < Q.length; i++) L.push(L[i - 1] + Math.hypot(Q[i][0] - Q[i - 1][0], Q[i][1] - Q[i - 1][1]));
+    const at = (d) => { let i = 1; while (i < Q.length - 1 && L[i] < d) i++; const f = (d - L[i - 1]) / (L[i] - L[i - 1]); return [Q[i - 1][0] + (Q[i][0] - Q[i - 1][0]) * f, Q[i - 1][1] + (Q[i][1] - Q[i - 1][1]) * f]; };
+    // one trip each time: three elk going right, or the moose going left. [row, how far behind the first, size, up or down, step he starts on]
+    const TRIPS = [{ go: 1, v: 13, who: [[0, 0, 1, 0, 0], [0, 52, .9, -3, 1.4], [0, 88, .96, 3, 2.7]] }, { go: -1, v: 11, who: [[1, 0, 1.12, 2, 0]] }]; let k = 0, d = 70, rest = 0;
+    return (s, t, dt) => {
+      if (rest > 0) { rest -= dt; return; } const T = TRIPS[k], end = L[L.length - 1]; d += T.v * dt; if (d > end + 100) { k = (k + 1) % TRIPS.length; d = 0; rest = rr(8, 25); return; }
+      s.save(); s.beginPath(); s.rect(-80, 0, 1000, 360); for (const h of HIDE) { h.forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y)); s.closePath(); } s.clip("evenodd"); s.imageSmoothingQuality = "high";
+      for (const [row, back, z0, dy, st] of T.who.slice().sort((a, b) => a[3] - b[3])) { const g = d - back; if (g < 0 || g > end) continue; const [x, y0] = at(T.go > 0 ? g : end - g), y = y0 + dy, z = z0 * (.17 + .1 * ss(138, 186, y)), f = Math.floor(g / (z * 34) + st) % 4;
+        s.fillStyle = "rgba(60,80,120,.22)"; s.beginPath(); s.ellipse(x, y, 58 * z, 6 * z, 0, 0, 7); s.fill();   // 🖌 art
+        s.save(); s.translate(x, y); s.scale(T.go * z, z); di.call(s, im.wild, f * CW, row * CH, CW, CH, -CW / 2, 1.5 - CH, CW, CH); s.restore();
+        // his breath in the cold
+        const b = (t * .42 + st * .3) % 1; if (b < .5) { const u = b * 2; s.fillStyle = `rgba(245,250,255,${.5 * (1 - u)})`; s.beginPath(); s.ellipse(x + T.go * (74 + u * 16) * z, y - (row ? 72 : 76) * z - u * 5 * z, (5 + u * 11) * z, (3 + u * 7) * z, 0, 0, 7); s.fill(); }   // 🖌 art
+      }
+      s.restore(); };
+  }
+  const ACTS = { ocean: oceanAct, rough: roughAct, homerun: homerunAct, yard: yardAct, wild: wildAct };
 })();

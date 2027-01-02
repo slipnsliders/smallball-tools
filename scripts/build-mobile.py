@@ -74,8 +74,8 @@ def build(ed, v):
         "// ==/UserScript==\n"
         + e["note"]
     )
-    # ⚽ On SmallBall Soccer's page only sport.js (the ⚾/⚽ flip button) runs. Everything else is for baseball and stays in the block below.
-    body = [read("sport.js"), "if (!/^\\/soccer(?:\\/|$)/.test(location.pathname)) {\n"]
+    # ⚽ On SmallBall Soccer's page only sport.js (the ⚾/⚽ flip button) and soccer-speed.js (trainer speed) run. Everything else is for baseball and stays in the block below.
+    body = [read("sport.js"), read("soccer-speed.js"), "if (!/^\\/soccer(?:\\/|$)/.test(location.pathname)) {\n"]
     for p in e["parts"]:
         if p == "FLAG":
             body.append(e["flag"] + "\n")
