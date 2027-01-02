@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.487.2
+// @version      1.488.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -180,6 +180,70 @@ html[data-sbx-sport="row"] header.top #who select{min-width:0;flex:0 1 auto}`;
   });
   // and soccer-ground.js the two training grounds (docs/skins/soccer/training/)
   document.addEventListener("sbx-ground-want", async (e) => { const k = String(e.detail); if (k !== "st" && k !== "dt") return; try { const art = await b64(`../training/ground-${k}.jpg`); document.dispatchEvent(new CustomEvent("sbx-ground-art", { detail: JSON.stringify({ k, art }) })); } catch (_) { } });
+})();
+
+// ✨⚽ Smoother men on SmallBall Soccer (soccer page only; off: sbx-features.socsmooth = false). Benton, Jan 2, 2027: "Soccer sprites feel more pixelated than baseball".
+// Why: SmallBall draws soccer's men much bigger than baseball's from art the same size (each dot is about four times as large on a phone), and baseball's men already get a smoother finish from the kit (bigplayers.js).
+// How: as SmallBall paints a man, his picture (never more than 29 x 32 dots) is swapped for the same one at four times the size: Scale2x twice for round edges, then baseball's
+// finish (close shades blended, a soft light top left, a thin dark edge bottom right). Same place, size, pose and colors. Shadows are only softened. Goals and the ball are SmallBall's own.
+// Each picture is made once, the first time it is needed, a few a frame at most; until then the man is drawn from SmallBall's own, softened. At most 300 are kept (about 12 MB).
+// Nothing is sent and nothing on SmallBall is changed. This file must run BEFORE soccer-fx.js and soccer-skins.js: its drawImage has to be the innermost one.
+(() => {
+  "use strict";
+  if (!/^\/soccer(?:\/|$)/.test(location.pathname) || window.top !== window || window.__sbxSmooth) return;
+  const wanted = () => { try { return JSON.parse(localStorage.getItem("sbx-features") || "{}")?.socsmooth !== false && !(JSON.parse(localStorage.getItem("sbx-sport") || "{}")?.off || []).includes("socsmooth"); } catch (_) { return true; } };
+  if (!wanted()) return;
+  const CD = CanvasRenderingContext2D.prototype, di = CD.drawImage, MAX = 300, BIG = 36, BUDGET = 6;   // BUDGET: milliseconds a frame for making new ones
+  let sheets = new WeakMap(), ids = 0, spent = 0, frame = 0, pad = null; const kept = new Map();
+  const S = window.__sbxSmooth = { on: true, made: 0, drawn: 0, size: () => kept.size, reset() { kept.clear(); sheets = new WeakMap(); pad = null; } };   // reset: soccer-skins.js calls it after a graphics restart. The rest is for the tests
+
+  // Scale2x: every dot becomes four, and a corner takes its neighbors' color where the two agree
+  function twice(s, W, H) {
+    const o = new Uint32Array(W * H * 4), at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? 0 : s[y * W + x]);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const p = s[y * W + x], a = at(x, y - 1), b = at(x + 1, y), c = at(x - 1, y), d = at(x, y + 1), i = (y * 2 * W + x) * 2;
+      o[i] = c === a && c !== d && a !== b ? a : p; o[i + 1] = a === b && a !== c && b !== d ? b : p;
+      o[i + W * 2] = d === c && d !== b && c !== a ? c : p; o[i + W * 2 + 1] = b === d && b !== a && d !== c ? d : p;
+    }
+    return o;
+  }
+  function finish(s, W, H) {
+    const from = new Uint8ClampedArray(s.slice().buffer), to = new Uint8ClampedArray(s.buffer), solid = (x, y) => x >= 0 && y >= 0 && x < W && y < H && from[(y * W + x) * 4 + 3] > 0;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const o = (y * W + x) * 4; if (!from[o + 3]) continue; let r = 0, g = 0, b = 0, n = 0;
+      for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) {
+        if (!solid(x + i, y + j)) continue; const q = ((y + j) * W + x + i) * 4, R = from[q] - from[o], G = from[q + 1] - from[o + 1], B = from[q + 2] - from[o + 2];
+        if (R * R + G * G + B * B > 3025) continue; const w = 1 / (1 + i * i + j * j); r += from[q] * w; g += from[q + 1] * w; b += from[q + 2] * w; n += w;
+      }
+      const lit = (solid(x, y - 3) ? 0 : 18) + (solid(x - 3, y) ? 0 : 12), edge = solid(x, y + 3) && solid(x + 3, y) ? 1 : 0.65, f = (v) => ((v / n + lit) * edge - 128) * 1.08 + 128;
+      to[o] = f(r); to[o + 1] = f(g); to[o + 2] = f(b);
+    }
+    return to;
+  }
+  function make(sheet, x, y, w, h) {
+    if (!pad) { pad = document.createElement("canvas"); pad.width = pad.height = BIG + 2; pad = pad.getContext("2d", { willReadFrequently: true }); }
+    const W = w + 2, H = h + 2; pad.clearRect(0, 0, BIG + 2, BIG + 2); di.call(pad, sheet, x, y, w, h, 1, 1, w, h);
+    const d = new Uint32Array(pad.getImageData(0, 0, W, H).data.buffer); let any = false;
+    for (let i = 0; i < d.length; i++) { const on = d[i] >>> 24 >= 120; d[i] = on ? (d[i] | 0xff000000) >>> 0 : 0; any = any || on; }   // the art's see-through outline made a pale box around every dot: in or out, and the round edge does the softening
+    if (!any) return null;   // a blank sheet (the graphics just restarted): don't remember that
+    const c = document.createElement("canvas"); c.width = W * 4; c.height = H * 4; c.getContext("2d").putImageData(new ImageData(finish(twice(twice(d, W, H), W * 2, H * 2), W * 4, H * 4), W * 4, H * 4), 0, 0); S.made++; return c;
+  }
+  function man(sheet, x, y, w, h) {
+    let id = sheets.get(sheet); if (!id) sheets.set(sheet, id = ++ids); const k = id + ":" + x + ":" + y; let c = kept.get(k);
+    if (c) { kept.delete(k); kept.set(k, c); return c; }   // newest last, so the ones nobody uses go first
+    const t = performance.now(); if (t - frame > 12) { frame = t; spent = 0; } if (spent > BUDGET) return null;
+    c = make(sheet, x, y, w, h); spent += performance.now() - t; if (!c) return null;
+    kept.set(k, c); if (kept.size > MAX) kept.delete(kept.keys().next().value); return c;
+  }
+  CD.drawImage = function (s, ...a) {
+    // only SmallBall's own men and shadows: a small piece of a hidden sheet, going onto the match or the training field
+    if (!S.on || a.length !== 8 || a[2] > BIG || a[3] > BIG || a[3] < 8 || (this.canvas.id !== "stage" && this.canvas.id !== "ground") || !(s instanceof HTMLCanvasElement) || s.isConnected || s.width < 512) return di.call(this, s, ...a);
+    const was = this.imageSmoothingEnabled, q = this.imageSmoothingQuality, [x, y, w, h, X, Y, WW, HH] = a; this.imageSmoothingEnabled = true; this.imageSmoothingQuality = "high";
+    try {
+      const t = this.getTransform(), kx = WW / w, ky = HH / h, c = !t.c && Math.abs(t.a) * kx > 1.05 ? man(s, x, y, w, h) : null;   // t.c: a shadow, lying down. Smaller than its art: nothing to round
+      if (c) { S.drawn++; di.call(this, c, X - kx, Y - ky, WW + 2 * kx, HH + 2 * ky); } else di.call(this, s, ...a);
+    } finally { this.imageSmoothingEnabled = was; this.imageSmoothingQuality = q; }
+  };
 })();
 
 // ⚽💥 Match effects for SmallBall Soccer (soccer page only; off: sbx-features.socfx = false). Benton, Jan 2, 2027: "The dirt flying when folks were running and bat pow effects were really nice on the Sim cup", "Lets start with soccer".
@@ -535,10 +599,10 @@ void main(){vec2 q=uv*sz; vec3 m=texture(M,uv).rgb;
       await new Promise((f) => setTimeout(f, n ? 700 : 0)); let bad = 0;
       for (let i = copies.length - 1; i >= 0; i--) { const { ref, b, px } = copies[i], c = ref.deref(); if (!c) { kept -= px; copies.splice(i, 1); continue; }
         try { if (look(c)) continue; bad++; if (c.width === b.width && c.height === b.height) c.getContext("2d").putImageData(b, 0, 0); } catch (_) {} }
-      if (bad) try { backdrop(true); } catch (_) {}
+      if (bad) try { backdrop(true); window.__sbxSmooth?.reset(); } catch (_) {}
       fine = bad ? 0 : fine + 1;
     }
-    probe = null; healing = false;
+    window.__sbxSmooth?.reset(); probe = null; healing = false;
   }
   setInterval(() => {
     if (document.hidden || healing) return; if (!copies.length) return;
@@ -5867,7 +5931,7 @@ this.driver=this.driver||{},this.driver.js=(function(e){Object.defineProperty(e,
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.487.2";   // filled in by the build
+  const KIT_VERSION = "1.488.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -6052,6 +6116,7 @@ this.driver=this.driver||{},this.driver.js=(function(e){Object.defineProperty(e,
       ["socskins", "⚽🏖 Soccer pitches: matches play on one of six grounds (Beach, Street, Big Night, The Old Ground, South American, Cape Verde), full page on a computer, with the camera moving in on attacks. Pitch, Full page and Attack zoom are under Options in the match's button row. Off = SmallBall's own pitch and buttons"],
       ["soccast", "⚽🎯 Soccer SmallCast: shot maps, match stats and the latest moments in a match's scoreboard, and a tail behind the ball"],
       ["socfx", "⚽💥 Soccer match effects: turf flying on slides and hard cuts, a thump on big kicks, a smack on saves, the goal shaking when the ball hits the post, and the net bulging on a goal"],
+      ["socsmooth", "✨⚽ Smoother soccer players: rounder edges and softer shading, in matches and both trainers"],
       ["socgoals", "⚽🎉 Soccer goal celebrations: a close-up by the corner flag after each goal, over before the kick-off"],
       ["socfans", "⚽🎆 Soccer fireworks and fan sections: fireworks after a goal, and a loud end for each club with flags, flares and a banner"],
       ["socbooth", "⚽🎙 Soccer booth: a Booth button in a match's button row. Miles, Boots and Gunnar call the match out loud with your browser's own voices. Silent until you turn it on there"],
@@ -6087,7 +6152,7 @@ this.driver=this.driver||{},this.driver.js=(function(e){Object.defineProperty(e,
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["sport", "soclook", "sochome", "socmy", "socnav", "socchips", "sochead", "socsquad", "socstars", "soclog", "socleagues", "socground", "socnums", "socskins", "soccast", "socgoals", "socfx", "socfans", "socbooth", "soclineup", "socst", "socdrills", "socguide", "socfin", "socdt", "socspeed", "lnf", "games05", "team05", "hmpage", "wwagon", "coach", "cardmsg", "supsug", "sbsnask", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ballcam", "vdance", "hrfw", "btrail", "livepark", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "sbmlb", "scl", "sclpark", "school", "nofs", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "traytidy", "qdraw", "tcodes", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "chal", "gamestabs", "cstory", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["sport", "soclook", "sochome", "socmy", "socnav", "socchips", "sochead", "socsquad", "socstars", "soclog", "socleagues", "socground", "socnums", "socskins", "soccast", "socgoals", "socfx", "socsmooth", "socfans", "socbooth", "soclineup", "socst", "socdrills", "socguide", "socfin", "socdt", "socspeed", "lnf", "games05", "team05", "hmpage", "wwagon", "coach", "cardmsg", "supsug", "sbsnask", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ballcam", "vdance", "hrfw", "btrail", "livepark", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "sbmlb", "scl", "sclpark", "school", "nofs", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "traytidy", "qdraw", "tcodes", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "chal", "gamestabs", "cstory", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["mystart", "traytidy", "newgm", "fanmode", "sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble", "tpalert", "grumpy", "supsug", "mview"];   // the few features that start off
   // ⚾ Everyone lands on Home Plate (Benton, Dec 27 2026: "This is the home page everyone should land on"). My SmallBall was the start page until
   // then, so a saved "on" is cleared once; whoever turns it back on after that keeps it.
@@ -9923,7 +9988,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["sqcards", "squadtp", "lnf", "squadview", "mood", "grades", "hotcold", "pitching", "ptags", "builder", "optimizer", "rotate"]],
     ["lists", "📋 Games, Leagues & Explorer", "SmallBall's Games page, the Leagues page and Team Explorer.", ["games05", "newgm", "gamedue", "sbmlb", "scl", "gamestabs", "gmsel", "dlgclub", "plscout", "plhq", "chal", "gstars", "livebar", "newclub", "explook"]],
     ["games", "📰 Box scores & spoilers", "Box scores, countdowns and spoiler control.", ["box", "boxpop", "gtidy", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze"]],
-    ["soccer", "⚽ Soccer", "The flip button, and the kit's pieces on SmallBall Soccer's own pages. Open or reload a soccer page to see a change.", ["sport", "soclook", "sochome", "socmy", "socnav", "socchips", "sochead", "socsquad", "socstars", "soclog", "socleagues", "socground", "socnums", "socskins", "soccast", "socgoals", "socfx", "socfans", "socbooth", "soclineup", "socst", "socdrills", "socguide", "socfin", "socdt", "socspeed"]],
+    ["soccer", "⚽ Soccer", "The flip button, and the kit's pieces on SmallBall Soccer's own pages. Open or reload a soccer page to see a change.", ["sport", "soclook", "sochome", "socmy", "socnav", "socchips", "sochead", "socsquad", "socstars", "soclog", "socleagues", "socground", "socnums", "socskins", "soccast", "socgoals", "socfx", "socsmooth", "socfans", "socbooth", "soclineup", "socst", "socdrills", "socguide", "socfin", "socdt", "socspeed"]],
     ["trainer", "🏋️ Trainer", "The trainer page and the Trainer’s Assistant Kit.", ["tplan", "traytidy", "tboard", "trails", "tnames", "tcodes", "sky", "nochase", "bumprest", "keeprest", "bgtrain", "tpalert", "phdt", "phst", "awake", "dkslim", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "stpp", "stchalk", "coach", "trnlook", "trnzoom", "fitscreen", "nofs"]],
     ["player", "📺 Game player", "The game you're watching: SmallCast, clips, sizes and speeds.", ["cast", "castwings", "mcast", "clip", "wspeed", "easyw", "ballcam", "vdance", "hrfw", "btrail", "livepark", "ezchips", "wlive", "wspot", "spdhide", "rvinn", "bigp", "smooth", "sprfx", "uniclash", "sclpark", "bobble", "kcards", "kboth", "flight", "hrboard", "pitchln", "ptrack", "mview"]],
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill and tournaments: the kit's own pages and cards.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live"]],
@@ -10184,6 +10249,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.488.0", d: "Jan 2", sw: ["socsmooth"], items: ["✨⚽ <b>Smoother soccer players.</b> The men have rounder edges and softer shading now, closer to baseball's, in matches and both trainers. Same players, same colors, same size. Turn it off in ⚙ All settings, under ⚽ Soccer."] },
     { v: "1.487.2", d: "Jan 2", k: "fix", sw: ["socdrills"], items: ["⚔️⚽ <b>Soccer Standard Trainer, 1-on-1:</b> it trains at a proper pace now. Win the ball and you keep it, while the other man tackles to get it back."] },
     { v: "1.487.1", d: "Jan 2", k: "fix", sw: ["socdrills"], items: ["🐌⚽ <b>Soccer trainer, everyone resting:</b> the first man you send out walks at full speed again."] },
     { v: "1.487.0", d: "Jan 2", k: "small", sw: ["plhq"], items: ["🎓 <b>New to the Pro League?</b> Pro League HQ has a <b>Show me how to play</b> button. It points at your own games one by one: which are yours to start, how to scout, and where Play is. It never starts a game.", "🔦 <b>The Club Kit tour lights things up.</b> It now dims the page and puts each note right beside the button it's about (🧰 Club Kit → 🎓 Tour)."] },
