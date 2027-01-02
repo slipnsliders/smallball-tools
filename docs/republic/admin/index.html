@@ -46,9 +46,9 @@ input,select{display:block;font:inherit;padding:8px 12px;min-height:44px;border-
     season();
     L.sort(function (a, b) { return b.up - a.up; }); $('list').hidden = false;
     $('list').innerHTML = L.map(function (c) {
-      var m = c.made, h = '<div class="ra-row"><div class="ra-n">' + esc(c.club) + '</div><p>' + (m ? 'Invented town: ' : 'Town: ') + '<b>' + esc(c.town) + '</b>' + (c.masc ? ' · Mascot: <b>' + esc(c.masc) + '</b>' : '') + '</p>' + (m ? '<p>“' + esc(m.ad) + '” Badge: ' + esc(m.badge) + '. ' + esc(m.tag) + '</p>' : '') +
+      var m = c.made, h = '<div class="ra-row"><div class="ra-n">' + esc(c.club) + '</div><p>' + (m ? 'Invented town: ' : 'Town: ') + '<b>' + esc(c.town) + '</b>' + (c.masc ? ' · Mascot: <b>' + esc(c.masc) + '</b>' : '') + '</p>' + (c.story ? '<p>Story: “' + esc(c.story) + '”</p>' : '') + (m ? '<p>“' + esc(m.ad) + '” Badge: ' + esc(m.badge) + '. ' + esc(m.tag) + '</p>' : '') +
         '<p class="muted">' + esc(c.owner) + ' · SmallBall club <a href="https://play.smallball.com/soccer#/club/' + esc(c.no) + '" target="_blank" rel="noopener">' + esc(c.sb) + ' ' + esc(c.no) + '</a> · ' + new Date(c.up).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + '</p>';
-      if (ed === c.no) h += '<form data-save="' + esc(c.no) + '">' + inp('town', m ? 'Town name' : 'Town name (empty = its first name)', c.town, 18) + inp('cname', 'Club name (empty = its SmallBall name)', c.club, 32) + inp('masc', 'Mascot (empty = none)', c.masc, 28) + inp('owner', 'Owner', c.owner, 30) + (m ? inp('ad', 'About the town', m.ad, 140) + inp('badge', 'Badge', m.badge, 30) + inp('tag', 'Derby tag', m.tag, 21) : '') + '<button class="btn">Save</button><button type="button" class="btn s" data-do="close">Cancel</button></form>';
+      if (ed === c.no) h += '<form data-save="' + esc(c.no) + '">' + inp('town', m ? 'Town name' : 'Town name (empty = its first name)', c.town, 18) + inp('cname', 'Club name (empty = its SmallBall name)', c.club, 32) + inp('masc', 'Mascot (empty = none)', c.masc, 28) + inp('story', 'Club story (empty = the town\'s old club, if it had one)', c.story || '', 200) + inp('owner', 'Owner', c.owner, 30) + (m ? inp('ad', 'About the town', m.ad, 140) + inp('badge', 'Badge', m.badge, 30) + inp('tag', 'Derby tag', m.tag, 21) : '') + '<button class="btn">Save</button><button type="button" class="btn s" data-do="close">Cancel</button></form>';
       else h += '<button class="btn s" data-do="edit" data-n="' + esc(c.no) + '">Change the words</button><button class="btn s r" data-do="drop" data-n="' + esc(c.no) + '">Take it down</button><button class="btn s r" data-do="block" data-n="' + esc(c.no) + '">Take it down and block</button>';
       return h + '</div>';
     }).join('') || '<p>No claims yet.</p>';
@@ -59,7 +59,7 @@ input,select{display:block;font:inherit;padding:8px 12px;min-height:44px;border-
     if (e.target.id === 'when') return call({ do: 'date', date: $('date').value }, 'Done. The date is on the page now.');
     if (e.target.id === 'fixg') return call({ do: 'score', game: $('game').value, g: [$('g1').value, $('g2').value] }, 'Score saved.');
     if (!n) { key = $('k').value.trim(); if (key) call({ do: 'all' }); return; }
-    ['town', 'cname', 'masc', 'owner', 'ad', 'badge', 'tag'].forEach(function (k) { var x = $('e-' + k); if (x) b[k] = x.value; }); call(b, 'Saved. It\'s on the map now.');
+    ['town', 'cname', 'masc', 'story', 'owner', 'ad', 'badge', 'tag'].forEach(function (k) { var x = $('e-' + k); if (x) b[k] = x.value; }); call(b, 'Saved. It\'s on the map now.');
   });
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-do]'); if (!b || busy) return; var d = b.getAttribute('data-do'), n = b.getAttribute('data-n');

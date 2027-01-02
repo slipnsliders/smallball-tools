@@ -4080,7 +4080,7 @@ async function republicRoute(req, env) {
   if (b.key != null) {
     if (!env.SHARED_SECRET || b.key !== env.SHARED_SECRET) return (await clanLimit(env, req, 'republicadm', 20)) ? out({ error: 'Wrong admin key.' }, 403) : out({ error: 'Too many tries. Wait an hour.' }, 429);
     const sea = ['date', 'cancel', 'score', 'auto'].includes(act); if (!sea && !['all', 'edit', 'drop', 'unblock'].includes(act)) return out({ error: 'Unknown step.' }, 400);
-    const r = sea ? await cardBox(env, 'republic', { do: 'rep', T, M: await getJson('soccer/matches.json'), sea: { do: act, date: s(b.date, 10), game: s(b.game, 8), g: Array.isArray(b.g) ? b.g.slice(0, 3).map((x) => (String(x).trim() === '' ? -1 : Number(x))) : [] } }) : act === 'all' ? await box() : await box({ do: act, club, block: b.block === true, town: s(b.town), cname: s(b.cname), masc: s(b.masc), owner: histName(s(b.owner)), ad: s(b.ad, 200), badge: s(b.badge), tag: s(b.tag) });
+    const r = sea ? await cardBox(env, 'republic', { do: 'rep', T, M: await getJson('soccer/matches.json'), sea: { do: act, date: s(b.date, 10), game: s(b.game, 8), g: Array.isArray(b.g) ? b.g.slice(0, 3).map((x) => (String(x).trim() === '' ? -1 : Number(x))) : [] } }) : act === 'all' ? await box() : await box({ do: act, club, block: b.block === true, town: s(b.town), cname: s(b.cname), masc: s(b.masc), story: b.story == null ? undefined : s(b.story, 300), owner: histName(s(b.owner)), ad: s(b.ad, 200), badge: s(b.badge), tag: s(b.tag) });
     if (!r.ok) return out({ error: r.error || 'The storage didn\'t answer. Try again in a minute.' }); if (sea) await kv.put('republic:season', JSON.stringify(r.Z)).catch(() => {}); else if (act !== 'all') await save(r);
     return out({ ok: true, season: N.view(r.Z, r.R, T, Date.now()), clubs: M.pub(r.R, T).map((c) => Object.assign(c, { up: r.R.c[c.no].up })), blocked: Object.keys(r.R.no) });
   }
@@ -4096,7 +4096,7 @@ async function republicRoute(req, env) {
       const F = await getJson('soccer/founders.json'), X = F && F.clubs && F.clubs[club]; if (!F || !F.clubs) return out({ error: 'The club list didn\'t load. Try again in a minute.' });
       if (!X) return out({ error: 'We don\'t know a soccer club with that number yet. It\'s on your club\'s page in SmallBall Soccer, and a brand-new club takes about 5 minutes to show up here.' });
       const m = b.made && typeof b.made === 'object' ? b.made : null;
-      Object.assign(o, { f: X.f, sb: X.n, owner: histName(s(b.owner)), t: s(b.t, 8), town: s(b.town), how: s(b.how, 8), fix: s(b.fix), cname: s(b.cname), masc: s(b.masc), made: m ? { n: s(m.n), r: m.r == null || m.r === '' ? null : Number(m.r), x: m.x, y: m.y, a: s(m.a, 9), b: s(m.b, 9), badge: s(m.badge), ad: s(m.ad, 200), riv: s(m.riv, 8), tag: s(m.tag) } : null });
+      Object.assign(o, { f: X.f, sb: X.n, owner: histName(s(b.owner)), t: s(b.t, 8), town: s(b.town), how: s(b.how, 8), fix: s(b.fix), cname: s(b.cname), masc: s(b.masc), story: s(b.story, 300), made: m ? { n: s(m.n), r: m.r == null || m.r === '' ? null : Number(m.r), x: m.x, y: m.y, a: s(m.a, 9), b: s(m.b, 9), badge: s(m.badge), ad: s(m.ad, 200), riv: s(m.riv, 8), tag: s(m.tag) } : null });
     }
     r = await box(o); if (r.ok) await save(r);
   }
