@@ -9,7 +9,7 @@ const kv = new Map(), pics = new Map(), asked = [], logo = ab(file("swing.png"))
 kv.set("soc:index", JSON.stringify({ 1000: 5, 1002: 6 })); kv.set("soc:img:1000", logo); kv.set("soc:img:1002", ab(file("stance.png"))); kv.set("index", JSON.stringify({ 1001: 7 })); kv.set("img:1001", logo);
 const ask = async (art, secret = "key") => { const r = await W.fetch(new Request("https://b.test/cup/art", { method: "POST", body: JSON.stringify({ secret, art }) }), env, { waitUntil() {} }); return { status: r.status, ...(await r.json()) }; };
 const draw = async (name, art) => { const r = await ask(art); assert.equal(r.status, 200); assert.ok(r.ok); const key = "art/" + r.pics.at(-1).split("/").pop(), png = Buffer.from(pics.get(key)); assert.equal(png.readUInt32BE(0), 0x89504e47); assert.equal(png.readUInt32BE(16), 900); if (save) fs.writeFileSync(path.join(save, name + ".png"), png); return r; };
-const gif = (r) => (/penalty-(\w+)\.gif/.exec(r.pics[0]) || [])[1] || "";
+const gif = (r) => (/cup\/\w+-(\w+)\.gif/.exec(r.pics[0]) || [])[1] || "";
 
 assert.equal((await ask({ k: "charge" }, "no")).status, 403); assert.equal((await ask({ k: "nope" })).status, 400); assert.equal((await ask(null)).status, 400); ok("only the ladder's own sheet can ask, and only for pictures we have");
 
