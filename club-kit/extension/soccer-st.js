@@ -108,6 +108,17 @@
     c.save(); c.textAlign = "center"; c.textBaseline = "middle"; c.font = `800 ${rr * 1.05}px Inter,system-ui,sans-serif`;
     seats(f).forEach((p, i) => { const q = g.client(p[0], p[1]), x = ((q[0] - b.left) * d - g.ox) / g.k, y = ((q[1] - b.top) * d - g.oy) / g.k; c.save(); c.translate(x, y); c.scale(1, .6); c.beginPath(); c.arc(0, 0, rr, 0, 7); c.fillStyle = "rgba(0,0,0,.22)"; c.fill(); c.strokeStyle = "rgba(255,255,255,.55)"; c.lineWidth = rr * .1; c.stroke(); c.fillStyle = "rgba(255,255,255,.85)"; c.fillText(i + 1, 0, rr * .06); c.restore(); }); c.restore();
   }
+  // what each Deluxe Trainer station trains, on the grass under its name, as see-through as in the Standard Trainer (Benton, Jan 2: "Add skills trained to grsss below stations on DT too").
+  // Written on the grass each time it is drawn, so men run over it and it is as sharp zoomed in as zoomed out. [x, y] = where SmallBall writes the name, down = how far under it, row = all on one line, side = beside it.
+  // Never under 11px: where the whole field is too small for that (phones), the station you zoom in on says it. SmallBall's Signs button hides it along with the names
+  const SIGN = { goal: [-47.2, 0], shot: [-39, 0], play: [0, 0, { down: 23 }], drive: [-11, -31, { row: 1 }], dribble1: [-18.5, 0], dribble2: [18.5, 0], wall: [41, 0], kick: [0, 45.5, { row: 1, down: 29 }], catch: [36, -29], react: [38, 33, { down: 28 }], run: [-20, -41.75, { side: 1 }] };
+  function skillSigns(g) {
+    const c = g.g, w = g.canvas.getBoundingClientRect().width, need = w ? 11 * g.canvas.width / w / g.k : 99, px = Math.max(10.5, need), only = need > 17.5 ? g.look?.zoom > 1.05 && cam.at : ""; if (only === false || need > 34 || !(g.signs || g.hand)) return;
+    c.save(); c.globalAlpha = .7; c.font = `700 ${px}px Barlow,system-ui,sans-serif`; c.textBaseline = "alphabetic"; c.lineJoin = "round"; c.lineWidth = px * .28; c.strokeStyle = "rgba(0,0,0,.7)"; c.fillStyle = "#ffe9a8";
+    for (const [id, , , reps] of DS) { const s = SIGN[id]; if (!s || (need > 17.5 && id !== only) || (g.allowed && !g.allowed.has(id))) continue; const n = (385 - s[1]) / 385, x = 474 + s[0] * 8.6508 * n + (id === "goal" || id === "shot" ? Math.min(9, (px - 10.5) * 1.6) : 0), y = 411 - s[1] * 6.0938 * n, o = s[2] || {}, t = reps.map(nm); c.textAlign = o.side ? "left" : "center";
+      (o.row || o.side ? [t.join(" · ")] : t).forEach((l, i) => { const low = (g.canvas.height - g.oy) / g.k - 7, cut = o.side && y > low, X = x + (o.side && !cut ? 18 : 0), Y = o.side ? Math.min(low, y - 2) : y + (o.down || 11) + (px - 10.5) * .8 + i * px * 1.1; if (cut && cam.at !== "run") return; if (cut) l = `Track: ${l}`; c.strokeText(l, X, Y); c.fillText(l, X, Y); }); }
+    c.restore();
+  }
   const pied = new WeakSet(), NONE = new Set();
   function pieHook(g) {
     if (!g || pied.has(g) || typeof g.draw !== "function" || typeof g.at !== "function" || typeof g.client !== "function" || !g.g) return; pied.add(g); const dr = g.draw, un = g.under;
@@ -115,9 +126,9 @@
     if (typeof un === "function") g.under = function (f, x, y, q, ...a) { const w = this.canvas.getBoundingClientRect().width; return un.call(this, f, x, y, cam.on && w ? Math.max(q, Math.min(60, 13 * (this.menNow || 1) * this.k * w / this.canvas.width)) : q, ...a); };
     g.draw = function (f, e, nm, al, tp, ...a) {
       try { camTick(g); } catch (_) {}
-      if (!(pieOn || roomOn) || typeof tp !== "function") return dr.call(this, f, e, nm, al, tp, ...a);
+      const dt = isDT(); if (!(pieOn || roomOn || dt) || typeof tp !== "function") return dr.call(this, f, e, nm, al, tp, ...a);
       const c = this.g, pic = this.painting, subs = this.bench; let done = false;
-      c.drawImage = function (im, ...z) { CanvasRenderingContext2D.prototype.drawImage.call(c, im, ...z); if (!done && im === pic) { done = true; delete c.drawImage; try { if (roomOn) seatNumbers(g, f); if (pieOn) { pies(g, f, e, tp, subs); g.bench = NONE; } } catch (_) {} } };
+      c.drawImage = function (im, ...z) { CanvasRenderingContext2D.prototype.drawImage.call(c, im, ...z); if (!done && im === pic) { done = true; delete c.drawImage; try { if (roomOn) seatNumbers(g, f); if (dt) skillSigns(g); if (pieOn) { pies(g, f, e, tp, subs); g.bench = NONE; } } catch (_) {} } };
       try { return dr.call(this, f, e, nm, al, tp, ...a); } finally { delete c.drawImage; this.bench = subs; }
     };
   }
