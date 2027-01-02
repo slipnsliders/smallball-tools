@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.464.4 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.464.4 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.464.4 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.464.4 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.465.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.465.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.465.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.465.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.70 |
@@ -52,6 +52,13 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎨 **On the drawing board** (website): Team Small vs. Team Ball and other Sim Cup ideas being tested, with a link to send yours.
 - 🎬 Website front page: each visit opens on the next picture (ballpark, film, Soccer), and they keep turning while your mouse rests on them.
 - 👋 **Welcome Wagon** (website): [smallball.club/welcome](https://smallball.club/welcome/) lists SmallBall's newest owners. Pick one, copy a starter note, and say hello with a SmallBall Note Card or a game. Its trainer link now carries the club and your words, ready for a kit that can fill the note in. Every card now says when they joined and shows the owner's own little man in their club's colors. New owners who are playing come first, a Recently welcomed list says who said hello, and returning owners have a Welcome back group. The wagon itself rolls across the top of the page.
+
+## January 1, 2027 (Club Kit 1.465.0: learn and forget rates)
+- 🧬 **See how fast each of your men learns and forgets.** Every man has his own learn rate and forget rate for each skill, from 20 to 79, and they stay with him. These are SmallBall's own numbers, not an estimate. Your own clubs only.
+- 📜 **In the Training log:** the Skill board has Skills, Learn and Forget buttons, and a heading sorts. Hover a skill (tap on phones and iPads) for both rates and about where that skill ends up if you leave it alone for a week.
+- 🧢 **The same hover** on your squad list, the 2005 skill table, and the boards and man cards in both trainers.
+- 👤 **Learn and Forget columns** in the player window, his forget rate under what he lost in the 🏭 Gains & Loss Factory, and both rates in the Rookie ticket box before you replace a man. After the ticket, the new man's learn rates.
+- A forget rate shows once a man has played a game. To turn it all off: ⚙️ All settings → Squad & lineup → 🧬 Learn and forget rates.
 
 ## January 1, 2027 (Club Kit 1.464.4: no auto rotate in the soccer trainer, Lab only)
 - 🧪 Phone and iPad Lab: the soccer trainer no longer rotates men by itself. The Rotate button stays. Nothing changes unless you turned the Lab on.
