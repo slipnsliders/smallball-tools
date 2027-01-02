@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: write
+  actions: write   # to start the website's publisher (pages.yml) after a save
 
 concurrency:
   group: soccer-watch
@@ -35,7 +36,7 @@ jobs:
             git add "$F"; git diff --cached --quiet || git commit -q -m "Soccer watch update"
             [ -n "$(git log origin/main..HEAD --oneline)" ] || return 0
             for i in 1 2 3; do
-              if git pull -q --rebase --autostash origin main && git push -q origin HEAD:main; then return 0; fi
+              if git pull -q --rebase --autostash origin main && git push -q origin HEAD:main; then GH_TOKEN="${{ github.token }}" gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || true; return 0; fi
               git rebase --abort 2>/dev/null || true; sleep 5
             done
             echo "::warning::Couldn't push this time, trying again on the next look"

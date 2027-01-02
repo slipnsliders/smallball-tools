@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: write
+  actions: write   # to start the website's publisher (pages.yml) after a save
 
 jobs:
   classes:
@@ -31,4 +32,4 @@ jobs:
           git add tools/smallball-classes.json
           if git diff --cached --quiet; then echo "No change."; exit 0; fi
           git commit -m "SmallBall styles update"
-          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && exit 0; sleep 5; done; exit 1
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && { GH_TOKEN="${{ github.token }}" gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || true; exit 0; }; sleep 5; done; exit 1

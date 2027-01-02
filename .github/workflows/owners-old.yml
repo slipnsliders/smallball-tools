@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: write   # the Team History steps save the week's list and any changes of owner
+  actions: write   # to start the website's publisher (pages.yml) after a save
 
 jobs:
   old:
@@ -47,7 +48,7 @@ jobs:
             git commit -q -m "Team History update"
             # The half-hourly robot may have pushed meanwhile: start again from its files, so neither one's changes are lost.
             ok=""; for i in 1 2 3; do
-              if git push -q origin HEAD:main; then ok=1; break; fi
+              if git push -q origin HEAD:main; then ok=1; GH_TOKEN="${{ github.token }}" gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || true; break; fi
               sleep 5; git fetch -q origin main; git reset -q --hard FETCH_HEAD
               node scripts/history.mjs --lookup 0 --snap .owners-snap.tsv $PREV
               git add docs/history/base.json docs/history/handoffs.json docs/history/clubs.json docs/history/find
