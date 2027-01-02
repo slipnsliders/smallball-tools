@@ -3,7 +3,7 @@
 //  - One row of options, and each one turns off the skills it doesn't train (Benton, Jan 1: "Id rather the options turn the skills off. Having individual
 //    buttons feels too much"). A rep in a skill that's off earns nothing and spends no TP (the page's own count for it is emptied before the page reads it).
 //    Boots Off = open play without Running and Reaction, like baseball's Cleats Off. Those two are about 80% of all reps in open play.
-//  - Rotate (Benton, Jan 1: "Make rotating men easy"): one tap moves every group to the next station; Auto does it every 2 minutes.
+//  - Rotate (Benton, Jan 1: "Make rotating men easy"): one tap moves every group to the next station. (Auto, every 2 minutes, came out again: "Let’s take off auto rotate for now".)
 //  - Drills: your men are placed in groups on the page's own field, each group keeps its own ball, and the lines are painted on the grass under them.
 //    Carry a man anywhere and he joins the nearest group. Nothing is sent or read here, and your lineup is never touched. Deluxe Trainer: always off.
 (() => {
@@ -20,9 +20,9 @@
     ring: { name: "Around the Box", use: ["Each ring passes the ball around one man in the middle, who tries to cut it out.", "Press Rotate and the next man goes in the middle.", "Pick your best passer for the outside and a defender for the middle."], tip: "Trains Kicking and Aiming on the outside of each ring, and Intercepting for the man in the middle.", at: [ring("Ring 1", -28, 3, 11, ["kickPower", "aim"]), ring("Ring 2", -3, 3, 11, ["kickPower", "aim"])], mid: 1 },
     keeper: { name: "Keeper day", use: ["Put the man you want to train in goal first: pick him, then choose Goal.", "Everyone else shoots at him and spends no TP, so it's safe for tired men.", "Change keepers any time by sending another man to Goal."], tip: "Trains only your keeper's Jumping and Catching. Everyone else shoots at him and spends no TP.", at: [box([])], first: 15 },
     duel: { name: "1-on-1", use: ["Three zones. In each one, a man keeps the ball and another tries to take it.", "They swap turns on their own every 12 seconds, so there's nothing to press.", "Three or more in a zone is fine: the others wait at the edge.", "Carry a man to another zone to change who he faces."], tip: "Trains Dribbling and Driving for the man on the ball, and Intercepting for the man after it. They take turns on their own.", at: [["Zone 1", -30, 14], ["Zone 2", -5, 14], ["Zone 3", -18, -14]].map(([n, x, y]) => ({ ...ring(n, x, y, 10, []), duel: 1 })) },
-    three: { name: "3 stations", use: ["Your men split into three groups, one at each station.", "Press Rotate and every group moves on to the next station.", "Turn on Auto and they rotate every 2 minutes by themselves.", "Carry a man to another station to move only him."], tip: "Shooting line: Kicking, Aiming. Passing ring: those plus Intercepting. Dribble box: Dribbling, Driving, Intercepting.", at: [box(["kickPower", "aim"]), ring("Passing ring", -8, 19, 10, ["kickPower", "aim", "intercept"]), ring("Dribble box", -8, -15, 11, ["dribble", "drive", "intercept"], "drive")], first: 5 }
+    three: { name: "3 stations", use: ["Your men split into three groups, one at each station.", "Press Rotate and every group moves on to the next station.", "Carry a man to another station to move only him."], tip: "Shooting line: Kicking, Aiming. Passing ring: those plus Intercepting. Dribble box: Dribbling, Driving, Intercepting.", at: [box(["kickPower", "aim"]), ring("Passing ring", -8, 19, 10, ["kickPower", "aim", "intercept"]), ring("Dribble box", -8, -15, 11, ["dribble", "drive", "intercept"], "drive")], first: 5 }
   };
-  let drill = "open", auto = false, turned = 0, D = null, note = "";
+  let drill = "open", D = null, note = "";
   try { if (localStorage.getItem(KEY) === "boots") drill = "boots"; } catch (_) {}
   const save = () => { try { drill === "boots" ? localStorage.setItem(KEY, drill) : localStorage.removeItem(KEY); } catch (_) {} };   // Boots Off stays on after a refresh; a drill doesn't
   const wanted = () => { try { return JSON.parse(localStorage.getItem("sbx-features") || "{}")?.socdrills !== false; } catch (_) { return true; } };
@@ -65,7 +65,7 @@
     setTimeout(() => { const f = T()?.field; if (f !== t.field || t.club.men.some((m, i) => f.station(i) === "goal")) return; if (t.club.men[keeper]?.tp >= 5) f.go(keeper, "goal"); }, 150);
   }
   function start(id, groups, tries = 0) {
-    const had = !!D, me = ++calls; stop(); drill = id; note = ""; turned = Date.now();
+    const had = !!D, me = ++calls; stop(); drill = id; note = "";
     const t = T(), def = DRILLS[id];
     // everyone is resting when the trainer opens, so picking a drill also sends them out to it
     if (t?.field && isST() && tries < 8 && t.club.men.filter((m, i) => t.field.station(i) === "play").length < (def.at.length ? 4 : 1) && t.club.men.filter((m) => m.tp >= 5).length > 4) {
@@ -224,20 +224,19 @@
       const btn = (to, text, tip, go) => { const b = document.createElement("button"); b.type = "button"; b.textContent = text; b.title = tip; b.onclick = go; to.append(b); return b; };
       for (const [id, d] of Object.entries(DRILLS)) btn(r, d.name, d.tip, () => start(id)).dataset.id = id;
       const t = document.createElement("span"); t.className = "r"; r.append(t); btn(t, "🔄 Rotate", "Everyone moves on to the next spot", rotate).dataset.go = "rotate";
-      btn(t, "Auto", "Rotate by itself every 2 minutes", () => { auto = !auto; turned = Date.now(); draw(); }).dataset.go = "auto";
       const n = document.createElement("div"); n.className = "n"; n.setAttribute("role", "status"); el.append(n);
     }
     const nx = el.nextElementSibling; if (nx !== yard && !(nx?.id === "sbx-socspd" && nx.nextElementSibling === yard)) (yard.previousElementSibling?.id === "sbx-socspd" ? yard.previousElementSibling : yard).before(el);   // never moved without need: that would undo a swipe along the row
     const put = (b, v) => { v = String(v); if (b.getAttribute("aria-pressed") !== v) b.setAttribute("aria-pressed", v); };
     for (const b of el.querySelectorAll("[data-id]")) put(b, b.dataset.id === drill);
-    put(el.querySelector('[data-go="auto"]'), auto); const rr = el.querySelector(".r"); if (rr.hidden === turns()) rr.hidden = !turns();
+    const rr = el.querySelector(".r"); if (rr.hidden === turns()) rr.hidden = !turns();
     el.classList.toggle("says", !!note); const txt = note || DRILLS[drill].tip + (D && D.at.length > 1 ? " Carry a man to another group to move him." : "");
     if (el.lastElementChild.textContent !== txt) el.lastElementChild.textContent = txt;
   }
-  const tick = () => { const t = T(); isStNow = isST(); if (t) { hook(t.field); const k = t.field?.team && t.club?.men ? t.club.men.findIndex((m, i) => t.field.station(i) === "goal") : -1; if (k >= 0) keeper = k; } follow(); if (auto && turns() && Date.now() - turned > 120000) { if (t.club.men.filter((m, i) => t.field.station(i) === "play").length >= 4) rotate(); else turned = Date.now(); } /* resting men are never called back by Auto */ draw(); };
+  const tick = () => { const t = T(); isStNow = isST(); if (t) { hook(t.field); const k = t.field?.team && t.club?.men ? t.club.men.findIndex((m, i) => t.field.station(i) === "goal") : -1; if (k >= 0) keeper = k; } follow(); draw(); };
   // the send buttons: this man goes to that group
   const join = (i, n) => { if (!D?.at[n]) return; const g = D.at.map((z, k) => [...D.grp].filter((e) => e[1] === k && e[0] !== i).map((e) => e[0])); g[n].push(i); start(D.id, g); };
-  window.__sbxSocDrills = { start, rotate, join, get on() { return D; }, get id() { return drill; }, get note() { return note; }, get auto() { return auto; },
+  window.__sbxSocDrills = { start, rotate, join, get on() { return D; }, get id() { return drill; }, get note() { return note; },
     guide: () => { const d = DRILLS[drill]; return { name: d.name, tip: d.tip, use: d.use, off: d.off || [], at: d.at.map((z, g) => ({ name: z.name, reps: z.duel ? ["dribble", "drive", "intercept"] : z.reps, men: D ? [...D.grp].filter((e) => e[1] === g && D.f.station(e[0]) === "play").map((e) => e[0]) : [] })) }; } };
   tick(); setInterval(() => { if (!document.hidden) tick(); }, 500);
 })();

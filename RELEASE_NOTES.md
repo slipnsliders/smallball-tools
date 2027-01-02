@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.464.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.464.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.464.3 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.464.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.464.4 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.464.4 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.464.4 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.464.4 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.70 |
@@ -50,6 +50,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎨 **On the drawing board** (website): Team Small vs. Team Ball and other Sim Cup ideas being tested, with a link to send yours.
 - 🎬 Website front page: each visit opens on the next picture (ballpark, film, Soccer), and they keep turning while your mouse rests on them.
 - 👋 **Welcome Wagon** (website): [smallball.club/welcome](https://smallball.club/welcome/) lists SmallBall's newest owners. Pick one, copy a starter note, and say hello with a SmallBall Note Card or a game. Its trainer link now carries the club and your words, ready for a kit that can fill the note in. Every card now says when they joined and shows the owner's own little man in their club's colors. New owners who are playing come first, a Recently welcomed list says who said hello, and returning owners have a Welcome back group. The wagon itself rolls across the top of the page.
+
+## January 1, 2027 (Club Kit 1.464.4: no auto rotate in the soccer trainer, Lab only)
+- 🧪 Phone and iPad Lab: the soccer trainer no longer rotates men by itself. The Rotate button stays. Nothing changes unless you turned the Lab on.
 
 ## January 1, 2027 (Club Kit 1.464.3: soccer drill buttons fixed, Lab only)
 - 🧪 **Phone and iPad Lab:** the soccer drill buttons work when everyone is resting, each drill is explained, and everyone starts out resting. Nothing changes unless you turned the Lab on.
