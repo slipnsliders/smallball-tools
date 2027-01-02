@@ -348,6 +348,7 @@
   const SAYS = { runPower: "Running", kickPower: "Kicking", aim: "Aiming", dribble: "Dribbling", drive: "Driving", intercept: "Intercepting", reaction: "Reaction", jumpSkill: "Jumping", catchSkill: "Catching" }, trains = (z) => z.duel ? ["dribble", "drive", "intercept"] : z.reps;
   let art = null;
   function grass(g) {
+    window.__sbxSocGround?.fit(g);   // the modern ground first, the stations go on top of it
     const on = !!g && isST() && wanted() && has(); if (art && (!on || g !== art.g)) { if (art.g.painting === art.paint) art.g.painting = art.was; art = null; }
     if (!on || (art && g.painting === art.paint)) return; const src = g.painting; if (!src || !g.k || !g.paintAt) return; const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height; if (!w || !h) return;
     const r = g.canvas.getBoundingClientRect(), i = g.canvas.width / r.width; if (!r.width) return; const A = g.paintAt;
@@ -369,7 +370,7 @@
     { const q = [[-51.5, -9.6], [GOALX, -9.6], [GOALX, 9.6], [-51.5, 9.6]].map((p) => pt(...p)); x.beginPath(); q.forEach((p, n) => n ? x.lineTo(...p) : x.moveTo(...p)); x.closePath(); x.fillStyle = "rgba(255,164,92,.2)"; x.fill(); x.strokeStyle = GOAL; x.lineWidth = 3 * s; x.stroke();
       const m = pt((GOALX - 51.5) / 2, 7.4); x.font = `700 ${Math.max(12 * s, px)}px Barlow,system-ui,sans-serif`; x.lineWidth = 4 * s; x.strokeStyle = "rgba(0,0,0,.65)"; x.strokeText("Keeper", ...m); x.fillStyle = "#fff"; x.fillText("Keeper", ...m); skills(KEEP, pt((GOALX - 51.5) / 2, -3.6), 1); }
     x.globalAlpha = .7; x.drawImage(sheet, 0, 0); x.globalAlpha = 1; sheet.width = sheet.height = 0;
-    art = { g, was: src, paint: c }; g.painting = c;
+    c.__sbxOver = src; art = { g, was: src, paint: c }; g.painting = c;
   }
 
   // ---- the row above the trainer

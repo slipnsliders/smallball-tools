@@ -13,4 +13,6 @@
       document.dispatchEvent(new CustomEvent("sbx-pitch-art", { detail: JSON.stringify({ skin: k, art, mask, page }) }));
     } catch (_) { }   // no connection: SmallBall's own pitch stays
   });
+  // and soccer-ground.js the two training grounds (docs/skins/soccer/training/)
+  document.addEventListener("sbx-ground-want", async (e) => { const k = String(e.detail); if (k !== "st" && k !== "dt") return; try { const art = await b64(`../training/ground-${k}.jpg`); document.dispatchEvent(new CustomEvent("sbx-ground-art", { detail: JSON.stringify({ k, art }) })); } catch (_) { } });
 })();

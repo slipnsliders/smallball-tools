@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.479.1
+// @version      1.480.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -178,6 +178,8 @@ html[data-sbx-sport="row"] header.top #who select{min-width:0;flex:0 1 auto}`;
       document.dispatchEvent(new CustomEvent("sbx-pitch-art", { detail: JSON.stringify({ skin: k, art, mask, page }) }));
     } catch (_) { }   // no connection: SmallBall's own pitch stays
   });
+  // and soccer-ground.js the two training grounds (docs/skins/soccer/training/)
+  document.addEventListener("sbx-ground-want", async (e) => { const k = String(e.detail); if (k !== "st" && k !== "dt") return; try { const art = await b64(`../training/ground-${k}.jpg`); document.dispatchEvent(new CustomEvent("sbx-ground-art", { detail: JSON.stringify({ k, art }) })); } catch (_) { } });
 })();
 
 // ⚽🏖 Soccer pitch skins (Benton, Jan 1 2027: "Let's make the standard a full art living park style skin", "Standard width skins and then full page
@@ -3676,6 +3678,98 @@ html.sbx-vin .clubtop h1 a.sbx-socclan { padding: 1px 7px; border: 1px solid #44
   addEventListener("hashchange", () => setTimeout(tick, 60)); setInterval(() => { if (!document.hidden) tick(); }, 300); tick();
 })();
 
+// ⚽🏟 Modern training grounds for both soccer trainers, in the club's own colors and with its logo (Benton, Jan 2, 2027: "bring a modern training skin for DT and ST to soccer", "Add team logos and color like baseball").
+// SmallBall draws one flat picture under the men (trainer.ground.painting). This swaps that one picture and puts it back when it is off: no man, ball or station moves.
+// SmallBall's own lines, cones, wall and ball cannon are lifted off its picture and laid back in the same place. Runs in the page, before soccer-drills.js (that one paints its stations on top).
+// Off: sbx-features.socground = false, or Trainer settings, Ground (sbx-soc-ground = "0"). Pictures: soccer-skins-art.js.
+(() => {
+  "use strict";
+  if (!/^\/soccer(?:\/|$)/.test(location.pathname) || window.__sbxSocGround) return;
+  const get = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+  const wanted = () => { try { return JSON.parse(get("sbx-features") || "{}")?.socground !== false && !(JSON.parse(get("sbx-sport") || "{}")?.off || []).includes("socground"); } catch (_) { return true; } };
+  const on = () => wanted() && get("sbx-soc-ground") !== "0";
+  // where each picture sits, in the page's own pitch units, and how sharp it is painted
+  const AREA = { st: { x: -52, y: 108, w: 716, h: 537 }, dt: { x: -190, y: -7, w: 1330, h: 748 } }, SMALL = Math.min(screen.width, screen.height) < 760, SHARP = SMALL ? { st: 1.4, dt: 1.1 } : { st: 2, dt: 1.6 };
+  const VIEW = { x0: -48, x1: 642, y0: 112, y1: 640.7 };   // the Standard Trainer's view, a little wider than SmallBall's, so the clubhouse is in it
+  const P = (x, y, z = 0) => { const n = (385 - y) / 385; return [474 + x * 8.6508 * n, 411 - (y * .6157 + z * 1.5) * 9.8974 * n]; };
+
+  const art = {}, asked = {};
+  document.addEventListener("sbx-ground-art", (e) => { try { const d = JSON.parse(e.detail), i = new Image(); i.onload = () => { art[d.k] = i; tick(); }; i.src = "data:image/jpeg;base64," + d.art; } catch (_) {} });
+  const need = (k) => { if (art[k] || (asked[k] && Date.now() - asked[k] < 2e4)) return art[k]; asked[k] = Date.now(); document.dispatchEvent(new CustomEvent("sbx-ground-want", { detail: k })); };
+
+  // ---- the club: its colors and letters from SmallBall's own badge, its logo from soccer-logos.js
+  const rgb = (h) => { const c = document.createElement("canvas").getContext("2d"); if (!h) return [31, 143, 69]; c.fillStyle = h; const v = c.fillStyle; return v[0] === "#" ? [1, 3, 5].map((i) => parseInt(v.slice(i, i + 2), 16)) : [31, 143, 69]; };
+  const lum = (c) => .3 * c[0] + .59 * c[1] + .11 * c[2], css = (c) => `rgb(${c.map(Math.round)})`, far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  function club(t) {
+    const k = document.querySelector("#training .clubtop .crest, .clubtop .crest") || document.querySelector("#training .crest"), s = k?.style, a = rgb(s?.getPropertyValue("--a").trim()), b = rgb(s?.getPropertyValue("--b").trim());
+    const pale = (c) => lum(c) > 205, M = pale(a) ? pale(b) ? [44, 62, 92] : b : a, m = Math.max(1, lum(M) / 105), main = M.map((v) => v / m), acc = [a, b, [255, 211, 77], [255, 255, 255]].find((c) => c !== M && lum(c) > 120 && far(c, main) > 110) || [255, 255, 255];
+    return { name: String(t.club?.name || ""), ini: (k?.querySelector(":scope > span")?.textContent || "").trim().slice(0, 4), logo: k?.querySelector(".sbx-sl-img")?.src || "", main, acc };
+  }
+  const pics = new Map();   // logos, read once. One that can't be read falls back to the letters
+  const logoOf = (u) => { if (!u) return null; if (!pics.has(u)) { pics.set(u, null); const i = new Image(); if (!/^data:/.test(u)) i.crossOrigin = "anonymous"; i.onload = () => { if (i.width) { pics.set(u, i); tick(); } }; i.src = u; } return pics.get(u); };
+
+  // ---- painting
+  const arc = (o) => { const p = [], q = (cx, cy, a) => { for (let i = 0; i <= 16; i++) { const u = a + Math.PI / 2 * i / 16; p.push(P(cx + Math.cos(u) * o.r, cy + Math.sin(u) * o.r)); } }; q(o.x - o.r, o.a + o.r, -Math.PI / 2); q(o.x - o.r, o.b - o.r, 0); q(o.r - o.x, o.b - o.r, Math.PI / 2); q(o.r - o.x, o.a + o.r, Math.PI); return p; };
+  const IN = arc({ x: 56, a: -40, b: 51, r: 9.5 }), OUT = arc({ x: 59.5, a: -43.5, b: 54.5, r: 13 }), MID = arc({ x: 57.75, a: -41.75, b: 52.75, r: 11.25 });   // the running track
+  const path = (x, ...ps) => { x.beginPath(); for (const p of ps) { p.forEach((q, i) => i ? x.lineTo(...q) : x.moveTo(...q)); x.closePath(); } };
+  function paint(mode, src, at, L, lg) {
+    const D = mode === "dt", B = AREA[mode], k = SHARP[mode], c = document.createElement("canvas"), M = css(L.main), A = css(L.acc); c.width = Math.round(B.w * k); c.height = Math.round(B.h * k);
+    const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(art[mode], 0, 0, c.width, c.height); x.scale(k, k); x.translate(-B.x, -B.y);
+    const tint = (p) => { x.save(); x.globalCompositeOperation = "multiply"; path(x, p); x.fillStyle = M; x.fill(); x.restore(); };
+    const font = (px) => `800 ${px}px "Big Shoulders Display","Barlow Condensed","Arial Narrow",Arial,sans-serif`;
+    const say = (t, X, Y, px, f, wide) => { x.letterSpacing = "1.2px"; do x.font = font(px); while (x.measureText(t).width > wide && --px > 7); x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = f; x.fillText(t, X, Y); x.letterSpacing = "0px"; };
+    const mark = (cx, cy, h, wide, grass) => { x.save(); x.translate(cx, cy); if (grass) x.scale(1, .78);
+      if (lg) { const s = Math.min(h / lg.height, wide / lg.width), w = lg.width * s, t = lg.height * s; if (grass) x.globalAlpha = .5; x.drawImage(lg, -w / 2, -t / 2, w, t); if (grass) { x.globalCompositeOperation = "soft-light"; x.globalAlpha = .66; x.drawImage(lg, -w / 2, -t / 2, w, t); } }
+      else if (L.ini) { let px = h * .8; do x.font = font(px); while (x.measureText(L.ini).width > wide * .92 && (px -= 2) > 8); x.textAlign = "center"; x.textBaseline = "middle"; x.lineJoin = "round"; if (grass) x.globalAlpha = .62; x.lineWidth = px * .14; x.strokeStyle = grass ? M : "rgba(0,0,0,.35)"; x.strokeText(L.ini, 0, 0); x.fillStyle = grass ? "#fff" : A; x.fillText(L.ini, 0, 0); } x.restore(); };
+    // the low boards down both sides
+    for (const e of D ? [-72.2, 72.2] : [-58.3, 17.8]) { const ys = Array.from({ length: 55 }, (_, i) => (D ? 63 : 45) - i * 2); tint([...ys.map((y) => P(e, y)), ...ys.reverse().map((y) => P(e, y, D ? 1.5 : 1.6))]); }
+    const sign = (X, Y, w, h, r) => { x.fillStyle = M; x.beginPath(); x.roundRect(X, Y, w, h, r); x.fill(); x.strokeStyle = "#fff"; x.lineWidth = 1.7; x.stroke(); }, name = L.name.toUpperCase();
+    if (!D) {
+      tint([[95, 139.8], [565, 139.8], [565, 158.6], [95, 158.6]]); x.fillStyle = A; x.fillRect(95, 138.6, 470, 1.6); sign(299, 111, 62, 49, 4); mark(330, 135.5, 43, 54); say(name, 197, 149.8, 15, "#fff", 176); say("TRAINING GROUND", 463, 149.8, 15, "#fff", 176); mark(252, 533, 100, 118, 1);
+    } else {
+      sign(344, 6, 260, 68, 5); mark(385, 40, 58, 66); say(name, 510, 31, 29, "#fff", 166); say("PERFORMANCE CENTER", 510, 55, 14, A, 166); x.fillStyle = A; x.fillRect(48, 36.5, 296, 2.6); x.fillRect(604, 36.5, 296, 2.6);
+      path(x, OUT, IN); x.fillStyle = M; x.fill("evenodd"); x.save(); path(x, OUT, IN); x.clip("evenodd"); let s = 7; const R = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 9000; i++) { x.fillStyle = i % 2 ? "rgba(255,255,255,.1)" : "rgba(0,0,0,.12)"; x.fillRect(-70 + R() * 1090, 90 + R() * 650, 1.1, 1.1); } x.restore();
+      x.strokeStyle = "rgba(255,255,255,.92)"; x.lineWidth = 1.5; path(x, OUT); x.stroke(); path(x, IN); x.stroke(); x.lineWidth = .9; path(x, MID); x.stroke(); x.fillStyle = "#fff"; path(x, [P(-.2, -40), P(.2, -40), P(.2, -43.5), P(-.2, -43.5)]); x.fill(); mark(474, 263, 104, 150, 1);
+    }
+    gear(x, D, src, at, L); return c;
+  }
+  // SmallBall's lines and gear: everything on its picture that isn't grass (or, in the Deluxe Trainer, the red track)
+  function gear(x, D, src, at, L) {
+    const W = src.naturalWidth || src.width, H = src.naturalHeight || src.height, o = document.createElement("canvas"); o.width = W; o.height = H; const y = o.getContext("2d", { willReadFrequently: true }); y.drawImage(src, 0, 0);
+    const sx = at.w / W, sy = at.h / H;
+    if (D) { y.save(); y.scale(1 / sx, 1 / sy); y.translate(-at.x, -at.y); y.globalCompositeOperation = "destination-out"; path(y, OUT, IN); y.fill("evenodd"); y.lineWidth = 9; path(y, OUT); y.stroke(); y.lineWidth = 3; path(y, IN); y.stroke(); y.restore(); }
+    const im = y.getImageData(0, 0, W, H), d = im.data, G = [68, 148, 62];
+    for (let j = 0, n = 0; j < H; j++) { const V = at.y + j * sy; for (let i = 0; i < W; i++, n += 4) {
+      if (!d[n + 3]) continue; const r = d[n], g = d[n + 1], b = d[n + 2], hi = r > b ? r : b; let a = (hi - g + 52) / 44; if (a <= 0) { d[n + 3] = 0; continue; } if (a > 1) a = 1;
+      if (!D && V < 152) a = 0;   // the black above the Standard Trainer's grass
+      else if (hi < 175 && r >= g - 14 && g >= b && r - b < 110 && r - b > 8) a = 0;   // worn earth
+      else if (D && hi < 70 && Math.abs(r - g) < 12 && V < 300 && V > 150 && at.x + i * sx < 870) a = 0;   // stray marks by the long kick
+      if (D && a > .12 && r - b > 75 && r >= g - 6) a = 1;   // cones, discs, cannon: kept whole
+      if (!a) { d[n + 3] = 0; continue; }
+      let R = r, E = g, U = b; if (a < 1) { R = (r - (1 - a) * G[0]) / a; E = (g - (1 - a) * G[1]) / a; U = (b - (1 - a) * G[2]) / a; }
+      if (!D && V < 178) { const c = R > 150 && E < 90 ? [L.main, R / 215] : U > 130 && R < 90 ? [L.acc, U / 185] : null; if (c) { R = c[0][0] * c[1]; E = c[0][1] * c[1]; U = c[0][2] * c[1]; } }   // the benches, in the club's colors
+      d[n] = R; d[n + 1] = E; d[n + 2] = U; d[n + 3] = a * 255;
+    } }
+    y.putImageData(im, 0, 0); x.drawImage(o, at.x, at.y, at.w, at.h); o.width = o.height = 0;
+  }
+
+  // ---- in and out
+  const centre = (g) => { const f = g.frame; if (g.look && g.look.zoom === 1) { g.look.x = (f.x0 + f.x1) / 2; g.look.y = (f.y0 + f.y1) / 2; } };
+  let now = null;   // { g, mode, own, at, frame, paint, key }
+  function off() { const n = now; now = null; if (!n) return; const g = n.g; if (g.painting === n.paint || g.painting?.__sbxOver === n.paint) { g.painting = n.own; g.paintAt = n.at; if (g.frame === VIEW) { g.frame = n.frame; centre(g); } } n.paint.width = n.paint.height = 0; }
+  function fit(g) {   // true when our ground is under the men
+    const t = window.trainer; if (!g || t?.ground !== g || !t.club || !g.painting || !g.paintAt) return false; if (!on()) { off(); return false; }
+    const mode = document.getElementById("training")?.classList.contains("dtx") ? "dt" : "st", top = g.painting, p = top.__sbxOver || top, ours = now && now.g === g && p === now.paint; if (!need(mode)) { return false; }
+    const own = ours ? now.own : p, at = ours ? now.at : g.paintAt, frame = ours ? now.frame : g.frame; if (!(own.naturalWidth || own.width) || !g.k) return false;
+    const L = club(t), lg = logoOf(L.logo), key = [mode, L.name, L.ini, L.main, L.acc, lg ? L.logo.slice(-60) : ""].join("|"); if (ours && now.key === key) return true;
+    let c; if (now && now.key === key && now.own === own && now.paint.width) c = now.paint; else { try { c = paint(mode, own, at, L, lg); } catch (e) { console.warn("[Club Kit] training ground:", e); return false; } if (now?.paint) now.paint.width = now.paint.height = 0; }
+    now = { g, mode, own, at, frame, paint: c, key }; g.painting = c; g.paintAt = AREA[mode]; if (mode === "st") { g.frame = VIEW; centre(g); } return true;
+  }
+  const tick = () => { try { const g = window.trainer?.ground; if (g?.canvas?.isConnected) fit(g); else if (now) { now.paint.width = now.paint.height = 0; now = null; } } catch (_) {} };
+  setInterval(() => { if (!document.hidden) tick(); }, 300);
+  window.__sbxSocGround = { fit, get wanted() { return wanted(); }, get on() { return on(); }, get shown() { return now && now.mode; }, flip: () => { try { localStorage.setItem("sbx-soc-ground", on() ? "0" : "1"); } catch (_) {} tick(); } };
+})();
+
 // 📍 Soccer Standard Trainer stations (Benton, Jan 1 2027: "Too much going on with the drills. Can they just be permanent on the field like actual stations? Shooting line
 // is great. Combine it with keeper training. 1 man at a time shooting. Can put 2 men on deck for shooting. 1 man keeper training. Man can shoot without keeper ideally.
 // Then a dribble box, passing circle, and 1on1 zone.")
@@ -4026,6 +4120,7 @@ html.sbx-vin .clubtop h1 a.sbx-socclan { padding: 1px 7px; border: 1px solid #44
   const SAYS = { runPower: "Running", kickPower: "Kicking", aim: "Aiming", dribble: "Dribbling", drive: "Driving", intercept: "Intercepting", reaction: "Reaction", jumpSkill: "Jumping", catchSkill: "Catching" }, trains = (z) => z.duel ? ["dribble", "drive", "intercept"] : z.reps;
   let art = null;
   function grass(g) {
+    window.__sbxSocGround?.fit(g);   // the modern ground first, the stations go on top of it
     const on = !!g && isST() && wanted() && has(); if (art && (!on || g !== art.g)) { if (art.g.painting === art.paint) art.g.painting = art.was; art = null; }
     if (!on || (art && g.painting === art.paint)) return; const src = g.painting; if (!src || !g.k || !g.paintAt) return; const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height; if (!w || !h) return;
     const r = g.canvas.getBoundingClientRect(), i = g.canvas.width / r.width; if (!r.width) return; const A = g.paintAt;
@@ -4047,7 +4142,7 @@ html.sbx-vin .clubtop h1 a.sbx-socclan { padding: 1px 7px; border: 1px solid #44
     { const q = [[-51.5, -9.6], [GOALX, -9.6], [GOALX, 9.6], [-51.5, 9.6]].map((p) => pt(...p)); x.beginPath(); q.forEach((p, n) => n ? x.lineTo(...p) : x.moveTo(...p)); x.closePath(); x.fillStyle = "rgba(255,164,92,.2)"; x.fill(); x.strokeStyle = GOAL; x.lineWidth = 3 * s; x.stroke();
       const m = pt((GOALX - 51.5) / 2, 7.4); x.font = `700 ${Math.max(12 * s, px)}px Barlow,system-ui,sans-serif`; x.lineWidth = 4 * s; x.strokeStyle = "rgba(0,0,0,.65)"; x.strokeText("Keeper", ...m); x.fillStyle = "#fff"; x.fillText("Keeper", ...m); skills(KEEP, pt((GOALX - 51.5) / 2, -3.6), 1); }
     x.globalAlpha = .7; x.drawImage(sheet, 0, 0); x.globalAlpha = 1; sheet.width = sheet.height = 0;
-    art = { g, was: src, paint: c }; g.painting = c;
+    c.__sbxOver = src; art = { g, was: src, paint: c }; g.painting = c;
   }
 
   // ---- the row above the trainer
@@ -4317,6 +4412,7 @@ html.sbx-vin .clubtop h1 a.sbx-socclan { padding: 1px 7px; border: 1px solid #44
   const repick = () => { const i = aimed(); if (i >= 0 && T().ground.selected !== i) T().pick(i); return i; };
   const left = (z) => z.max > 5 ? `${z.men.length}` : `${z.men.length}/${z.max}`;
   const act = {
+    ground: () => window.__sbxSocGround?.flip(),
     size: () => { const n = SZ[(SZ.indexOf(size()) + 2) % 3][0]; try { localStorage.setItem("sbx-socsz", n); } catch (_) {} },
     tab: (v) => { tab = v; hint = ""; lastPick = T().ground.selected; /* the tab you press wins over a pick the page had not caught up with */ if (!phone()) open = false; }, look: (v) => camGo(v === cam.at ? "" : v), sendto: (v) => { if (repick() < 0) { if (isDT()) { if (v !== "rest") camGo(v === cam.at ? "" : v); } else { hint = ""; saidWhat = "Click a man first."; saidAt = Date.now(); } return; } if (sendTo(v) && cam.at) camGo(v); },
     aim: (v) => { const some = T().ground.selected >= 0; if (isDT() && !some) return v === "rest" ? null : camGo(v === cam.at ? "" : v); if (sendTo(v) && cam.at) camGo(v); }, cam: (v) => { if (v === "0") camGo(cam.at ? "" : DX.aim === "run" ? "shot" : DX.aim); else camStep(+v); }, out: (v) => { A().place(+v, "rest"); }, again: () => A().again(),
@@ -4396,9 +4492,10 @@ html.sbx-vin .clubtop h1 a.sbx-socclan { padding: 1px 7px; border: 1px solid #44
   // the zoom strip: off the field, so it never covers a man
   const camBar = () => { const z = DS.find((x) => x[0] === (cam.at || (DX.aim === "run" ? "shot" : DX.aim))); return `<button data-do="cam" data-v="-1" aria-label="The station before">‹</button><button class="cm" data-do="cam" data-v="0" aria-pressed="${!!cam.at}" style="--c:${z[5]}">${cam.at ? `${z[1]} ${z[2]} <small>⤢ Whole field</small>` : `🔍 Zoom in <small>${z[1]} ${z[2]}</small>`}</button><button data-do="cam" data-v="1" aria-label="The next station">›</button>${phone() ? "" : shoeTag(false)}`; };
   const sets = () => { const row = (id, e, n, tip, tog) => { const b = $(id); return !b || b.hidden ? "" : `<button data-do="press" data-v="${id}"${tog ? ` aria-pressed="${pressed(id)}"` : ""}><i>${e}</i><span><b>${n}</b><small>${tip}</small></span></button>`; };
-    if (isDT()) return (window.__sbxSocDrills ? `<button data-do="boots" aria-pressed="${shoeless()}"><i>👟</i><span><b>Boots Off${shoeless() ? " is ON" : ""}</b><small>No Running or Reaction, and no TP spent on them. The Track and Quick feet still count</small></span></button>` : "") + row("names", "🏷", "Names", "Names on the field", 1) + row("signs", "🪧", "Signs", "Station names on the grass", 1) + row("sound", "🔊", "Sound", "Kicks and whistles", 1) + `<button data-do="dtopen" aria-pressed="${dtFirst()}"><i>⭐</i><span><b>Open on the Deluxe Trainer</b><small>For clubs that own it</small></span></button><button data-do="restopen" aria-pressed="${restOpen()}"><i>😴</i><span><b>Start everyone resting</b><small>When the trainer opens</small></span></button><button data-do="roomy" aria-pressed="${roomy()}"><i>🔢</i><span><b>Numbered rest spots</b><small>Every man rests at his own number</small></span></button>` + `<button data-do="size"><i>🧍</i><span><b>Player size: ${size()[1]}</b><small>Tap to change how big they are</small></span></button>` + row("dtff", "▶▶", "SmallBall’s Fast Forward", "Twice the speed, reps count half", 1) + row("dtlineup", "👕", "Lineup", "Open your lineup page") + (phone() ? row("dtfs", "⛶", "Full screen", "Use the whole screen") : "") + row("mode", "🧰", "Standard Trainer", "Open the other trainer");
+    const gnd = () => window.__sbxSocGround?.wanted ? `<button data-do="ground" aria-pressed="${window.__sbxSocGround.on}"><i>🏟</i><span><b>Modern ground</b><small>Your club’s own training ground. Off is SmallBall’s plain field</small></span></button>` : "";
+    if (isDT()) return gnd() + (window.__sbxSocDrills ? `<button data-do="boots" aria-pressed="${shoeless()}"><i>👟</i><span><b>Boots Off${shoeless() ? " is ON" : ""}</b><small>No Running or Reaction, and no TP spent on them. The Track and Quick feet still count</small></span></button>` : "") + row("names", "🏷", "Names", "Names on the field", 1) + row("signs", "🪧", "Signs", "Station names on the grass", 1) + row("sound", "🔊", "Sound", "Kicks and whistles", 1) + `<button data-do="dtopen" aria-pressed="${dtFirst()}"><i>⭐</i><span><b>Open on the Deluxe Trainer</b><small>For clubs that own it</small></span></button><button data-do="restopen" aria-pressed="${restOpen()}"><i>😴</i><span><b>Start everyone resting</b><small>When the trainer opens</small></span></button><button data-do="roomy" aria-pressed="${roomy()}"><i>🔢</i><span><b>Numbered rest spots</b><small>Every man rests at his own number</small></span></button>` + `<button data-do="size"><i>🧍</i><span><b>Player size: ${size()[1]}</b><small>Tap to change how big they are</small></span></button>` + row("dtff", "▶▶", "SmallBall’s Fast Forward", "Twice the speed, reps count half", 1) + row("dtlineup", "👕", "Lineup", "Open your lineup page") + (phone() ? row("dtfs", "⛶", "Full screen", "Use the whole screen") : "") + row("mode", "🧰", "Standard Trainer", "Open the other trainer");
     const op = window.__sbxSocDrills?.id === "open";
-    return (op || !window.__sbxSocDrills ? row("fill", "📋", "Positions", "Everyone to his place") : "") + `<button data-do="size"><i>🧍</i><span><b>Player size: ${size()[1]}</b><small>Tap to change how big they are</small></span></button>` + (window.__sbxSocDrills ? `<button data-do="boots" aria-pressed="${window.__sbxSocDrills.boots}"><i>👟</i><span><b>Boots Off</b><small>No Running or Reaction, and no TP spent on them, except in the Dribble box</small></span></button><button data-do="openf" aria-pressed="${op}"><i>🌱</i><span><b>Open field</b><small>SmallBall’s plain field, without the stations</small></span></button>` : "") + `<button data-do="pies" aria-pressed="${piesOn()}"><i>🥧</i><span><b>TP pies</b><small>A turning pie under every man, gold ring on the one you pick</small></span></button>` + `${noDT.has(clubKey(T())) ? "" : `<button data-do="dtopen" aria-pressed="${dtFirst()}"><i>⭐</i><span><b>Open on the Deluxe Trainer</b><small>For clubs that own it</small></span></button>`}<button data-do="restopen" aria-pressed="${restOpen()}"><i>😴</i><span><b>Start everyone resting</b><small>When the trainer opens</small></span></button><button data-do="roomy" aria-pressed="${roomy()}"><i>🔢</i><span><b>Numbered rest spots</b><small>Every man rests at his own number</small></span></button>` + row("names", "🏷", "Names", "Names on the field", 1) + row("magnet", "🧲", "Magnet", "Hold it on the field and they run to it", 1) + (op || !window.__sbxSocDrills ? row("moreballs", "⚽", esc($("moreballs")?.textContent.replace("⚽", "").trim() || "Balls"), "Tap to change how many") : "") + row("sound", "🔊", "Sound", "Kicks and whistles", 1) + row("zoom", "🔍", "Zoom in", "A closer look at the field", 1) + row("mode", "⭐", "Deluxe Trainer", "Open the other trainer") + (phone() ? "" : `<button data-do="go" data-v="#/library"><i>❔</i><span><b>How training works</b><small>SmallBall’s own page</small></span></button>`); };
+    return gnd() + (op || !window.__sbxSocDrills ? row("fill", "📋", "Positions", "Everyone to his place") : "") + `<button data-do="size"><i>🧍</i><span><b>Player size: ${size()[1]}</b><small>Tap to change how big they are</small></span></button>` + (window.__sbxSocDrills ? `<button data-do="boots" aria-pressed="${window.__sbxSocDrills.boots}"><i>👟</i><span><b>Boots Off</b><small>No Running or Reaction, and no TP spent on them, except in the Dribble box</small></span></button><button data-do="openf" aria-pressed="${op}"><i>🌱</i><span><b>Open field</b><small>SmallBall’s plain field, without the stations</small></span></button>` : "") + `<button data-do="pies" aria-pressed="${piesOn()}"><i>🥧</i><span><b>TP pies</b><small>A turning pie under every man, gold ring on the one you pick</small></span></button>` + `${noDT.has(clubKey(T())) ? "" : `<button data-do="dtopen" aria-pressed="${dtFirst()}"><i>⭐</i><span><b>Open on the Deluxe Trainer</b><small>For clubs that own it</small></span></button>`}<button data-do="restopen" aria-pressed="${restOpen()}"><i>😴</i><span><b>Start everyone resting</b><small>When the trainer opens</small></span></button><button data-do="roomy" aria-pressed="${roomy()}"><i>🔢</i><span><b>Numbered rest spots</b><small>Every man rests at his own number</small></span></button>` + row("names", "🏷", "Names", "Names on the field", 1) + row("magnet", "🧲", "Magnet", "Hold it on the field and they run to it", 1) + (op || !window.__sbxSocDrills ? row("moreballs", "⚽", esc($("moreballs")?.textContent.replace("⚽", "").trim() || "Balls"), "Tap to change how many") : "") + row("sound", "🔊", "Sound", "Kicks and whistles", 1) + row("zoom", "🔍", "Zoom in", "A closer look at the field", 1) + row("mode", "⭐", "Deluxe Trainer", "Open the other trainer") + (phone() ? "" : `<button data-do="go" data-v="#/library"><i>❔</i><span><b>How training works</b><small>SmallBall’s own page</small></span></button>`); };
   // what SmallBall's own board says ("Nobody has the TP to train"...), since that board is hidden here. Its tips stay out
   const says = () => { const e = document.querySelector("#board .stt > div"); return !e || /tip/i.test(e.querySelector("i")?.textContent || "") ? "" : (e.querySelector("span")?.textContent.trim() || "").replace(/^welcome .*/i, ""); };
 
@@ -5457,7 +5554,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.479.1";   // filled in by the build
+  const KIT_VERSION = "1.480.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -5636,6 +5733,7 @@ const SBX_TABLET = true;
       ["socstars", "⚽⭐ Soccer star chips: star decimals, tier colors and the 2005 star stack on the soccer pages, like baseball's. Off = SmallBall's own rows of stars"],
       ["soclog", "⚽📜 Soccer Training Log: Skill Board, Gains & Loss Factory, Learn & Forget. It notes your own men's skills in this browser when you visit"],
       ["socleagues", "⚽🏟 Soccer Leagues page: season clock, your clubs, the full BigLeague table and a table for each star league, in baseball's layout. Goes with the 2005 look. Off = SmallBall's own Season page"],
+      ["socground", "⚽🏟 Modern training grounds: both soccer trainers get a proper training ground in your club's colors, with your logo on the building and the grass. Trainer settings has the same switch. Off = SmallBall's plain field"],
       ["socskins", "⚽🏖 Soccer pitches: matches play on one of six grounds (Beach, Street, Big Night, The Old Ground, South American, Cape Verde), full page on a computer, with the camera moving in on attacks. Pitch, Full page and Attack zoom are under Options in the match's button row. Off = SmallBall's own pitch and buttons"],
       ["soccast", "⚽🎯 Soccer SmallCast: shot maps, match stats and the latest moments in a match's scoreboard, and a tail behind the ball"],
       ["socgoals", "⚽🎉 Soccer goal celebrations: a close-up by the corner flag after each goal, over before the kick-off"],
@@ -5673,7 +5771,7 @@ const SBX_TABLET = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["sport", "soclook", "sochome", "socmy", "socnav", "socchips", "sochead", "socsquad", "socstars", "soclog", "socleagues", "socskins", "soccast", "socgoals", "socfans", "socbooth", "soclineup", "socst", "socdrills", "socguide", "socfin", "socdt", "socspeed", "lnf", "games05", "team05", "hmpage", "wwagon", "coach", "cardmsg", "supsug", "sbsnask", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ballcam", "vdance", "hrfw", "btrail", "livepark", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "sbmlb", "scl", "sclpark", "school", "nofs", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "qdraw", "tcodes", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "chal", "gamestabs", "cstory", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["sport", "soclook", "sochome", "socmy", "socnav", "socchips", "sochead", "socsquad", "socstars", "soclog", "socleagues", "socground", "socskins", "soccast", "socgoals", "socfans", "socbooth", "soclineup", "socst", "socdrills", "socguide", "socfin", "socdt", "socspeed", "lnf", "games05", "team05", "hmpage", "wwagon", "coach", "cardmsg", "supsug", "sbsnask", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ballcam", "vdance", "hrfw", "btrail", "livepark", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "sbmlb", "scl", "sclpark", "school", "nofs", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "qdraw", "tcodes", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "chal", "gamestabs", "cstory", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["mystart", "newgm", "fanmode", "sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble", "tpalert", "grumpy", "supsug", "mview"];   // the few features that start off
   // ⚾ Everyone lands on Home Plate (Benton, Dec 27 2026: "This is the home page everyone should land on"). My SmallBall was the start page until
   // then, so a saved "on" is cleared once; whoever turns it back on after that keeps it.
@@ -9509,7 +9607,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["sqcards", "squadtp", "lnf", "squadview", "mood", "grades", "hotcold", "pitching", "ptags", "builder", "optimizer", "rotate"]],
     ["lists", "📋 Games, Leagues & Explorer", "SmallBall's Games page, the Leagues page and Team Explorer.", ["games05", "newgm", "gamedue", "sbmlb", "scl", "gamestabs", "gmsel", "dlgclub", "plscout", "plhq", "chal", "gstars", "livebar", "newclub", "explook"]],
     ["games", "📰 Box scores & spoilers", "Box scores, countdowns and spoiler control.", ["box", "boxpop", "gtidy", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze"]],
-    ["soccer", "⚽ Soccer", "The flip button, and the kit's pieces on SmallBall Soccer's own pages. Open or reload a soccer page to see a change.", ["sport", "soclook", "sochome", "socmy", "socnav", "socchips", "sochead", "socsquad", "socstars", "soclog", "socleagues", "socskins", "soccast", "socgoals", "socfans", "socbooth", "soclineup", "socst", "socdrills", "socguide", "socfin", "socdt", "socspeed"]],
+    ["soccer", "⚽ Soccer", "The flip button, and the kit's pieces on SmallBall Soccer's own pages. Open or reload a soccer page to see a change.", ["sport", "soclook", "sochome", "socmy", "socnav", "socchips", "sochead", "socsquad", "socstars", "soclog", "socleagues", "socground", "socskins", "soccast", "socgoals", "socfans", "socbooth", "soclineup", "socst", "socdrills", "socguide", "socfin", "socdt", "socspeed"]],
     ["trainer", "🏋️ Trainer", "The trainer page and the Trainer’s Assistant Kit.", ["tplan", "tboard", "trails", "tnames", "tcodes", "sky", "nochase", "bumprest", "keeprest", "bgtrain", "tpalert", "phdt", "phst", "awake", "dkslim", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "stpp", "stchalk", "coach", "trnlook", "trnzoom", "fitscreen", "nofs"]],
     ["player", "📺 Game player", "The game you're watching: SmallCast, clips, sizes and speeds.", ["cast", "castwings", "mcast", "clip", "wspeed", "easyw", "ballcam", "vdance", "hrfw", "btrail", "livepark", "ezchips", "wlive", "wspot", "spdhide", "rvinn", "bigp", "smooth", "sprfx", "uniclash", "sclpark", "bobble", "kcards", "kboth", "flight", "hrboard", "pitchln", "ptrack", "mview"]],
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill and tournaments: the kit's own pages and cards.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live"]],
@@ -9770,6 +9868,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.480.0", d: "Jan 2", k: "big", t: "⚽🏟 TRAINING GROUNDS FOR SOCCER", sw: ["socground"], items: ["⚽🏟 <b>Your club's own training ground.</b> In SmallBall Soccer the Standard Trainer gets an academy ground with a clubhouse, and the Deluxe Trainer gets a glass performance center and a running track in your color.", "Your logo is on the building and once on the grass, and the boards and benches wear your colors. No logo yet? Your letters go there.", "Stations, cones and lines are where they always were. Want the plain field back? <b>Trainer settings</b>, then <b>Modern ground</b>."] },
     { v: "1.479.1", d: "Jan 2", k: "fix", sw: ["socdrills"], items: ["📍 <b>Skill names on the ST++ field are slightly see-through</b> (soccer), so the grass shows through."] },
     { v: "1.479.0", d: "Jan 2", items: ["📈 <b>Skill per 100 TP, in baseball and soccer.</b> Your training report shows it for the session and for each man. The 📜 Training log has a new trend with every day, this week against last week, and each man.", "⭐ <b>Really good sessions get a star, unusually low ones a 🚩.</b> Each is measured against your club's own usual: its last 12 sessions of 50 TP or more, once there are five.", "📋 <b>Every training report is kept in one table</b> in the Training log. Press a session to open its report, or download them all as a spreadsheet file (CSV), by session or man by man.", "⚽ Soccer starts its table and trend with your next training, because SmallBall keeps no history of it."], mob: ["📈 <b>Skill per 100 TP.</b> Your training report shows it for the session and for each man. The 📜 Training log has a new trend with every day, this week against last week, and each man.", "⭐ <b>Really good sessions get a star, unusually low ones a 🚩.</b> Each is measured against your club's own usual: its last 12 sessions of 50 TP or more, once there are five.", "📋 <b>Every training report is kept in one table</b> in the Training log. Press a session to open its report, or download them all as a spreadsheet file (CSV), by session or man by man."] },
     { v: "1.478.0", d: "Jan 2", sw: ["socdrills"], items: ["📍 <b>Every ST++ station says what it trains</b> (soccer). The skills are painted under its name on the field, and on phones the Stations tab lists them too."] },
