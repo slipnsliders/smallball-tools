@@ -1,6 +1,6 @@
 // 🃏 Draws a Collector Card (front: cardHtml, back: backHtml). Shared by cards/open/ (Rip page) and cards/trade/ (trade forum).
 // Pages must sit two folders under docs/ (sprites and parks are read from ../../realstats/).
-import { soccerFront, soccerBack, paintMen } from "./soccer-view.mjs?v=1";   // ⚽ the soccer launch packs
+import { soccerFront, soccerBack, paintMen } from "./soccer-view.mjs?v=2";   // ⚽ the soccer launch packs
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const J = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const FRAME = (st) => st >= 8 ? ["#ffd34d", "#7a4a00"] : st >= 5 ? ["#9fd8ff", "#1d4e89"] : ["#f0a46b", "#7a3410"];
