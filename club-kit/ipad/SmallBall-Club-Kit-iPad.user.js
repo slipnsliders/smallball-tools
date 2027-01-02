@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.471.0
+// @version      1.472.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -1675,9 +1675,9 @@ ${mom.length ? `<ul class="sbx-cmom" tabindex="0" aria-label="Moments, newest fi
   // max: how many men a station takes. Places are the page's own field spots: goal line x -50 to midfield x 10, y -30 to 34
   const DRILLS = {
     open: { name: "Open field", use: ["Press Send all and everyone spreads out over the whole field.", "Or pick a man, then where you want him.", "Your stations come back when you turn this off in Trainer settings."], tip: "SmallBall's own free practice. Every skill trains.", at: [] },
-    stations: { name: "Stations", use: ["Pick a man, then the station you want him at. He goes nowhere until you pick one.", "Shooting line: one man shoots while two wait on deck. They take turns, with or without a keeper.", "Rotate moves men on to the next station. Or carry a man there yourself."], tip: "Four stations, all running at once. Each one trains its own skills.", at: [
+    stations: { name: "Stations", use: ["Pick a man, then the station you want him at. He goes nowhere until you pick one.", "Shooting line: the first man shoots until he’s done, out of TP or maxed. Two wait on deck, and the next one steps up by himself.", "Rotate moves men on to the next station. Or carry a man there yourself."], tip: "Four stations, all running at once. Each one trains its own skills.", at: [
       { name: "Shooting line", box: 1, x: -39, y: 0, reps: ["kickPower", "aim"], max: 3 },
-      { name: "Dribble box", sq: 1, x: -6, y: -18, r: 10, reps: ["dribble", "drive", "intercept"], job: "drive", max: 4 },
+      { name: "Dribble box", sq: 1, x: -6, y: -18, r: 10, reps: ["dribble", "drive", "runPower", "reaction"], run: 1, job: "drive", max: 4 },
       { name: "Passing circle", x: -14, y: 2, r: 9, reps: ["kickPower", "aim", "intercept"], job: "", max: 5 },
       { name: "1-on-1", duel: 1, x: -6, y: 23, r: 10, reps: [], job: "", max: 3 }] }
   };
@@ -1695,19 +1695,24 @@ ${mom.length ? `<ul class="sbx-cmom" tabindex="0" aria-label="Moments, newest fi
   const isST = () => { const t = $("training"); return !!t && !t.hidden && !t.classList.contains("dtx"); };
 
   // ---- reps that count
+  const GOALX = -43;   // the painted keeper's box, a little deeper than the six-yard box, so it is easy to hit
   const hooked = new WeakSet(), dropped = new Map();   // dropped: where you last let go of each man
   function hook(f) {
     if (!f || hooked.has(f) || typeof f.step !== "function" || !f.team) return;
     const step = f.step;
     f.step = function (ms) {
-      const before = D?.f === this && isStNow ? Array.from({ length: 15 }, (_, i) => { const l = this.team.getPlayer(i)?.live?.(); return l && AIMS.map((k) => l[k].train_); }) : [];
+      const before = D?.f === this && isStNow ? Array.from({ length: 15 }, (_, i) => { const l = this.team.getPlayer(i)?.live?.(); return l && SK.map((k) => l[k]?.train_ || 0); }) : [], held = (live, was, k, by) => { const b = was[SK.indexOf(k)]; if (live[k]?.train_ > b) live[k].train_ = by ? b + Math.trunc((live[k].train_ - b) / by) : b; };
       const r = step.call(this, ms);
       if (wanted() && (boots || D) && isStNow) for (let i = 0; i < 15; i++) {
         const live = this.team.getPlayer(i)?.live?.(); if (!live) continue;
         const can = D && D.f === this ? D.reps(i) : null;
         // a kick from the box counts for a lot, and here nobody has to run for the ball. One part in four counts here, so DT keeps its edge. TP is spent only on what counts
-        if (before[i] && D?.f === this && D.at[D.grp.get(i)]?.box) AIMS.forEach((k, n) => { const b = before[i][n]; if (live[k].train_ > b) live[k].train_ = b + Math.trunc((live[k].train_ - b) / 4); });
-        for (const k of SK) if (live[k] && ((NORUN.includes(k) ? boots : can && !can.includes(k)))) live[k].train_ = 0;
+        const was = before[i], z = can && D.at[D.grp.get(i)]; if (was && z?.box) AIMS.forEach((k) => held(live, was, k, 4));
+        // the Dribble box trains Running and Reaction too, also with Boots Off on (Benton, Jan 1: "Include run and reaction in dribble box"). One part in three, so DT's Track, Quick feet and Cones stay ahead
+        if (was && z?.run) NORUN.forEach((k) => held(live, was, k, 3));
+        // a keeper's save counts once every six seconds of practice
+        if (was && can === KEEP && KEEP.some((k) => live[k]?.train_ > was[SK.indexOf(k)])) { const c = D.act.clock; if (c - (D.saved ?? -9) < 6) KEEP.forEach((k) => held(live, was, k, 0)); else D.saved = c; }
+        for (const k of SK) if (live[k] && ((NORUN.includes(k) ? boots && !z?.run : can && !can.includes(k)))) live[k].train_ = 0;
       }
       if (dtBoots && !isStNow && wanted() && isDT()) for (let i = 0; i < 15; i++) { const live = this.team.getPlayer(i)?.live?.(); if (live && !ONLY.includes(this.station(i))) for (const k of NORUN) if (live[k]) live[k].train_ = 0; }
       return r;
@@ -1720,8 +1725,18 @@ ${mom.length ? `<ul class="sbx-cmom" tabindex="0" aria-label="Moments, newest fi
       return b;
     };
     // where you let go of a man. He trails behind your hand, so after a quick flick he can land short: the spot you meant still counts
+    // SmallBall puts a new keeper straight between the posts, but the man who was keeper last has to walk there from his rest spot, and every shot on the way stops him:
+    // up to a minute beside the goal with nothing earned. He is put there like the others
+    const order = f.order;
+    if (typeof order === "function" && typeof f.point === "function") f.order = function (i, v, ...a) {
+      try { const g = this.drills?.goalie_, b = this.body(this.bodyOf(i)); if (v === "goal" && g && b === g && wanted()) { const p = b.getD2(); if (Math.hypot(p.getX() / FX + 47.5, p.getY() / FX) > 7) { b.beReady(); b.moveTo_1(this.point(-47.5, 0)); } } } catch (_) {}
+      return order.call(this, i, v, ...a);
+    };
     const put = f.put;
-    if (typeof put === "function") f.put = function (b, x, y, ...a) { const r = put.call(this, b, x, y, ...a); const i = this.who(b); dropped.set(i, [x, y]); if (D && D.f === this && D.grp.has(i)) D.want.set(i, [x, y, Date.now()]); return r; };
+    if (typeof put === "function") f.put = function (b, x, y, ...a) {
+      // let go of a man anywhere by the goal and he is the keeper. SmallBall only takes the three steps between the posts, so a near miss made him a shooter (Benton, Jan 1: "It was hard to get a player to go into goal on ST++")
+      const k = isST() && wanted() && under(x, y) === "goal" ? this.who(b) : -1; if (k >= 0 && T().club.men[k]?.tp >= 5) { x = Math.min(x, -49.5); y = Math.max(-3, Math.min(3, y)); setTimeout(() => { if (T()?.field === this && isST()) place(k, "goal"); }, 0); }
+      const r = put.call(this, b, x, y, ...a); const i = this.who(b); dropped.set(i, [x, y]); if (D && D.f === this && D.grp.has(i)) D.want.set(i, [x, y, Date.now()]); return r; };
     hooked.add(f);
   }
   let isStNow = false;
@@ -1743,7 +1758,7 @@ ${mom.length ? `<ul class="sbx-cmom" tabindex="0" aria-label="Moments, newest fi
   // ---- who goes where (Benton, Jan 1: "I need to be able to pick WHO is going out to do each drill! We should limit each station to 3-5 players").
   // You pick a station, then tap men into it. Everyone you didn't pick rests. picks is the one list everything else follows.
   // a man on his own shoots from two spots in turn: standing still on one, he never gave the keeper time for a single save
-  const SOLO = [[-37.5, -5], [-37.5, 5]], LINE = [[-39.5, 0], [-36.4, 2.2], [-34.4, 4.4]], COL = ["#ffd34d", "#ff9ad5", "#5cc8ff", "#86efac"], GOAL = "#ffa45c", LAST = "sbx-soc-last";
+  const SOLO = [[-37.5, -5], [-37.5, 5]], LINE = [[-37.5, -5], [-35, 12.5], [-35, 16.5]], COL = ["#ffd34d", "#ff9ad5", "#5cc8ff", "#86efac"], GOAL = "#ffa45c", LAST = "sbx-soc-last";
   let picks = { g: DRILLS[drill].at.map(() => []), goal: -1 }, calls = 0, busy = false, at0 = 0, whose = "";
   const def = () => DRILLS[drill], has = () => def().at.length > 0, full = (g) => picks.g[g].length >= def().at[g].max, fullNote = (g) => `${def().at[g].name} is full (${def().at[g].max} men). Take someone out first.`, none = () => ({ g: def().at.map(() => []), goal: -1 });
   const spot = (i) => { if (!has()) { const s = T()?.field?.station(i); return s === "goal" || s === "play" ? s : ""; } const g = picks.g.findIndex((l) => l.includes(i)); return g >= 0 ? "g" + g : picks.goal === i ? "goal" : ""; };
@@ -1779,6 +1794,14 @@ ${mom.length ? `<ul class="sbx-cmom" tabindex="0" aria-label="Moments, newest fi
   const recall = () => { const v = memory(), c = T()?.club; if (!v || !c) return null; const f = (n) => c.men.findIndex((m) => m.name === n && m.tp >= 5), g = v.g.map((l, n) => l.map(f).filter((i) => i >= 0).slice(0, def().at[n]?.max)); return g.length === def().at.length && g.some((l) => l.length) ? { g, goal: v.goal ? f(v.goal) : -1 } : null; };
   function again() { const v = recall(); if (!v) return; note = ""; picks = v; sync(); draw(); }
   // send everyone where the list says, then start the drill with the men who are out. Quick taps in a row start it once
+  // whoever stands in goal wears the keeper's body, and keeps it after he comes out. SmallBall never lets that body shoot, so he wandered off. He trades with a resting man first, the way SmallBall trades keepers
+  function swapBody(t) {
+    const f = t.field, a = f.drills, g = a?.goalie_; if (!g) return false; const n = [...Array(15).keys()].find((b) => f.body(b) === g), i = f.who(n); if (!/^g\d/.test(spot(i))) return false;
+    const j = [...Array(15).keys()].find((x) => x !== i && !spot(x)); if (j === undefined) return false; let Order = null; const send = f.send; try { f.send = (q) => { Order = q.constructor; }; f.focus(-1); } finally { if (Object.hasOwn(f, "send")) delete f.send; if (f.send !== send) f.send = send; }
+    f.send(new Order(() => { const o = f.body(f.bodyOf(j)); if (o === g) return; for (const m of [g, o]) { m.beReady(); const b = a.petCoach_?.ballTakenBy_1?.(m); if (b) b.stop(); }
+      const C = Object.getPrototypeOf(g.getD2()).constructor, at = (m) => new C().$D2_2(m.getD2().getX(), m.getD2().getY()), p = at(g), q = at(o); o.changeMind(g); o.moveTo_1(p); g.moveTo_1(q); a.addToZone(g, a.restZone); a.addToZone(o, a.restZone); }));
+    return true;
+  }
   function sync() {
     const me = ++calls, t = T(); if (!t) return; const f = t.field, from = Date.now(), told = new Map(); let begun = false; busy = true;
     if (!empty()) memory({ g: picks.g.map((l) => l.map((i) => t.club.men[i].name)), goal: t.club.men[picks.goal]?.name || "" });
@@ -1790,7 +1813,7 @@ ${mom.length ? `<ul class="sbx-cmom" tabindex="0" aria-label="Moments, newest fi
       if (begun && (all || now - from > 9000)) { busy = false; at0 = now; return; }
       setTimeout(go, 200);
     };
-    go();
+    if (swapBody(t)) setTimeout(go, 250); else go();
   }
   // you carried a man, or one ran out of TP: the list follows the field
   const off = new Map();
@@ -1893,17 +1916,21 @@ ${mom.length ? `<ul class="sbx-cmom" tabindex="0" aria-label="Moments, newest fi
       return r;
     };
   }
-  // one man shoots at a time, like the Deluxe Trainer's Shots (Benton, Jan 1: "Shooting line in DT is 1 at a time? Ours too", "Two men taking turns"): the man at the front shoots, then
-  // goes to the back of the line and the next one steps up. SmallBall's own shot, just never two at once
+  // one man shoots until he's done, the other two wait on deck beside the box (Benton, Jan 2: "Shooting line for ST++ needs 1 man shooting until he's done then 2 on deck that will
+  // rotate in after him"). Done = out of TP, both skills full, or you take him out. Then he rests and the next man steps up. He shoots from two spots in turn, and no faster than a
+  // man on his own did, so the Deluxe Trainer's Shots stay ahead (Benton: "Don't wanna step on DT toes")
   function inLine(d) {
-    const act = d.act, P = Object.getPrototypeOf(act); let said = "", shot = 0, side = 0;
+    const act = d.act, P = Object.getPrototypeOf(act); let said = "", shot = 0, side = 0, gone = false;
+    const done = (i) => { const m = T()?.club.men[i]; return !!m && (m.tp < 5 ? "is out of TP" : AIMS.every((k) => m.skill[k] >= 99.99) ? "is maxed out" : ""); };
     act.shootOut = function (ms) {
-      const l = this.striking().sort((a, b) => this.strikers.get(a).shot - this.strikers.get(b).shot); if (!l.length || this.magnet) return P.shootOut.call(this, ms);
-      // a moment after each shot everyone moves up
-      const solo = l.length === 1, key = l.map((b) => this.indexOf(b)).join() + (solo ? side : ""); if (key !== said && this.ms - shot > 700) { said = key; l.forEach((b, k) => { const z = this.strikers.get(b), to = solo ? SOLO[side] : LINE[Math.min(k, LINE.length - 1)], n = this.indexOf(b); if (Math.hypot(z.at[0] - to[0], z.at[1] - to[1]) < .1) return; z.at = [...to]; z.since = z.sent = this.ms; this.homes.set(n, [...to]); if (!b.moving() || !z.ball) this.zoneTraining_1(b); }); }
+      const all = this.striking(); if (!all.length || this.magnet) return P.shootOut.call(this, ms);
+      const num = (b) => d.f.who(this.indexOf(b)), l = all.sort((a, b) => (picks.g[0].indexOf(num(a)) + 99) % 99 - (picks.g[0].indexOf(num(b)) + 99) % 99), i = num(l[0]), why = l.length > 1 && !gone && done(i);
+      if (why) { gone = true; setTimeout(() => { if (D !== d || spot(i) !== "g0") return; place(i, "rest"); const n = picks.g[0][0]; note = `${short(i)} ${why}.` + (n >= 0 ? ` ${short(n)} steps up to shoot.` : ""); draw(); }, 0); }
+      const key = l.map((b) => this.indexOf(b)).join() + side; if (key !== said && this.ms - shot > 700) { said = key; l.forEach((b, k) => { const z = this.strikers.get(b), to = k ? LINE[Math.min(k, LINE.length - 1)] : SOLO[side], n = this.indexOf(b); if (Math.hypot(z.at[0] - to[0], z.at[1] - to[1]) < .1) return; z.at = [...to]; z.since = z.sent = this.ms; this.homes.set(n, [...to]); if (!b.moving() || !z.ball) this.zoneTraining_1(b); }); }
+      for (const b of l.slice(1)) { const z = this.strikers.get(b); if (z.ball && this.ms - z.shot > 2600) { this.stow(z.ball); z.ball = null; } }
       const z = this.strikers.get(l[0]), p = l[0].getD2(), up = said === key && Math.hypot(z.at[0] - p.getX() / FX, z.at[1] - p.getY() / FX) <= 1.6, next = this.nextShot; if (!up) this.nextShot = Infinity;
-      const was = this.nextShot, r = P.shootOut.call(this, ms); if (this.nextShot !== was) { shot = this.ms; side = 1 - side; this.nextShot = this.ms + (solo ? 4200 : 1900);   // a man on his own would shoot as fast as the Deluxe Trainer's Shots, and his keeper would save as often. Half that keeps the add-on ahead (Benton: "Don't wanna step on DT toes")
-      } else if (!up) this.nextShot = next;
+      const was = this.nextShot, own = this.striking; let r; this.striking = () => [l[0]]; try { r = P.shootOut.call(this, ms); } finally { if (own === P.striking) delete this.striking; else this.striking = own; }
+      if (this.nextShot !== was) { shot = this.ms; side = 1 - side; this.nextShot = this.ms + 4200; } else if (!up) this.nextShot = next;
       return r;
     };
   }
@@ -1990,6 +2017,8 @@ ${mom.length ? `<ul class="sbx-cmom" tabindex="0" aria-label="Moments, newest fi
       const q = z.box ? pt(-41, 18) : pt(z.x, z.y + z.r - 2);
       x.font = `700 ${14 * s}px Barlow,system-ui,sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.lineWidth = 4 * s; x.strokeStyle = "rgba(0,0,0,.65)"; x.strokeText(z.name, ...q); x.fillStyle = "#fff"; x.fillText(z.name, ...q);
     }
+    { const q = [[-51.5, -9.6], [GOALX, -9.6], [GOALX, 9.6], [-51.5, 9.6]].map((p) => pt(...p)); x.beginPath(); q.forEach((p, n) => n ? x.lineTo(...p) : x.moveTo(...p)); x.closePath(); x.fillStyle = "rgba(255,164,92,.2)"; x.fill(); x.strokeStyle = GOAL; x.lineWidth = 3 * s; x.stroke();
+      const m = pt((GOALX - 51.5) / 2, 7.4); x.font = `700 ${12 * s}px Barlow,system-ui,sans-serif`; x.lineWidth = 4 * s; x.strokeStyle = "rgba(0,0,0,.65)"; x.strokeText("Keeper", ...m); x.fillStyle = "#fff"; x.fillText("Keeper", ...m); }
     art = { g, was: src, paint: c }; g.painting = c;
   }
 
@@ -2020,7 +2049,7 @@ ${mom.length ? `<ul class="sbx-cmom" tabindex="0" aria-label="Moments, newest fi
       for (const [id, d] of Object.entries(DRILLS)) btn(r, d.name, d.tip, () => choose(id)).dataset.id = id;
       btn(r, "⚡ Pick for me", "Fills every station", fill).dataset.go = "fill";
       const t = document.createElement("span"); t.className = "r"; r.append(t); btn(t, "🔄 Rotate", "Everyone moves on to the next spot", rotate).dataset.go = "rotate";
-      const o = btn(r, "👟 Boots Off", "A setting: Running and Reaction earn nothing and cost no TP", () => setBoots(!boots)); o.dataset.go = "boots"; o.className = "o";
+      const o = btn(r, "👟 Boots Off", "A setting: Running and Reaction earn nothing and cost no TP, except in the Dribble box", () => setBoots(!boots)); o.dataset.go = "boots"; o.className = "o";
       const n = document.createElement("div"); n.className = "n"; n.setAttribute("role", "status"); el.append(n);
     }
     const nx = el.nextElementSibling; if (nx !== yard && !(nx?.id === "sbx-socspd" && nx.nextElementSibling === yard)) (yard.previousElementSibling?.id === "sbx-socspd" ? yard.previousElementSibling : yard).before(el);   // never moved without need: that would undo a swipe along the row
@@ -2032,13 +2061,13 @@ ${mom.length ? `<ul class="sbx-cmom" tabindex="0" aria-label="Moments, newest fi
   }
   const tick = () => { const t = T(); isStNow = isST(); if (t) { hook(t.field); const k = t.field?.team && t.club?.men ? t.club.men.findIndex((m, i) => t.field.station(i) === "goal") : -1; if (k >= 0) keeper = k; if (t.field?.team && t.club?.men) settle(t); } if (!busy) follow(); try { grass(t?.ground); } catch (_) {} draw(); };
   // which painted station a place on the field is in
-  const under = (x, y) => { if (!has()) return ""; if (x < -44.5 && Math.abs(y) < 9.2) return "goal"; const n = def().at.findIndex((z) => z.box ? x < -33.5 && Math.abs(y) < 20.2 : z.sq ? Math.max(Math.abs(x - z.x), Math.abs(y - z.y)) < z.r : Math.hypot(x - z.x, y - z.y) < z.r); return n < 0 ? "" : "g" + n; };
+  const under = (x, y) => { if (!has()) return ""; if (x < GOALX && Math.abs(y) < 9.6) return "goal"; const n = def().at.findIndex((z) => z.box ? x < -33.5 && Math.abs(y) < 20.2 : z.sq ? Math.max(Math.abs(x - z.x), Math.abs(y - z.y)) < z.r : Math.hypot(x - z.x, y - z.y) < z.r); return n < 0 ? "" : "g" + n; };
   // the stations you can fill, for the trainer's layout (soccer-st.js)
   const slots = () => { const t = T(), c = t?.club.men || [], on = (v) => c.map((m, i) => i).filter((i) => spot(i) === v), goal = { v: "goal", name: "Goal", icon: "🧤", reps: KEEP, max: 1, col: GOAL, men: on("goal") };
     if (has()) { const l = def().at.map((z, n) => ({ v: "g" + n, name: z.name, icon: z.box ? "🎯" : z.duel ? "⚔️" : z.sq ? "🔶" : "⚽", reps: z.duel ? ["dribble", "drive", "intercept"] : z.reps, max: z.max, col: COL[n], men: picks.g[n] })); l.splice(1, 0, { ...goal, name: "Keeper" }); return l; } return [goal, { v: "play", name: "On the field", icon: "⚽", reps: SK.filter((k) => !KEEP.includes(k) && !(boots && NORUN.includes(k))), max: 15, col: COL[0], men: on("play") }]; };
   window.__sbxSocDrills = { choose, rotate, place, fill, under, clear, again, spot, slots, get on() { return D; }, get id() { return drill; }, turns, get note() { return note; }, get picking() { return has(); }, get last() { return has() && empty() && !!recall(); },
     get boots() { return boots; }, set boots(v) { setBoots(v); }, get dtBoots() { return dtBoots; }, set dtBoots(v) { setDtBoots(v); },
-    guide: () => { const d = def(); return { name: d.name, tip: tip(), use: has() || !boots ? d.use : [...d.use.slice(0, 2), "👟 Boots Off is on: Running and Reaction earn nothing and cost no TP. Press it again to train them."] }; } };
+    guide: () => { const d = def(); return { name: d.name, tip: tip(), use: has() || !boots ? d.use : [...d.use.slice(0, 2), "👟 Boots Off is on: Running and Reaction earn nothing and cost no TP, except in the Dribble box. Press it again to train them."] }; } };
   tick(); setInterval(() => { if (!document.hidden) tick(); }, 500);
 })();
 
@@ -2065,7 +2094,7 @@ ${mom.length ? `<ul class="sbx-cmom" tabindex="0" aria-label="Moments, newest fi
   const press = (id) => { const b = $(id); if (b && !b.disabled) b.click(); };
   const phone = () => Math.min(innerWidth, screen.width || innerWidth) < 1000, A = () => isDT() ? DX : window.__sbxSocDrills || null;
   const sorts = { skill: { k: "", d: -1 }, gain: { k: "", d: -1 } };
-  let tab = "drill", lastPick = -1, lastDrill = "", was = false, arm = 0, seenAt = 0, open = false, head = false, full = false, busy = false, ses = null;
+  let shown = -1, kept = false, tab = "drill", lastPick = -1, lastDrill = "", was = false, arm = 0, seenAt = 0, open = false, head = false, full = false, busy = false, ses = null;
 
   // ---- the Deluxe Trainer's own stations: id, icon, name, skills, how many fit (SmallBall's own numbers), color
   const DS = [["goal", "🧤", "Goal", ["jumpSkill", "catchSkill"], 1, "#ffa45c"], ["shot", "🎯", "Shots", ["aim", "kickPower"], 15, "#ffd34d"], ["play", "⚽", "Passing circle", ["kickPower", "aim", "intercept"], 15, "#5cc8ff"], ["drive", "🛡", "Keep the ball", ["drive", "dribble", "intercept"], 15, "#ff9ad5"], ["dribble1", "🔶", "Cones, left", ["dribble", "drive"], 1, "#fb923c"], ["dribble2", "🔶", "Cones, right", ["dribble", "drive"], 1, "#fdba74"], ["wall", "🧱", "Wall", ["kickPower", "aim"], 15, "#c4b5fd"], ["kick", "🚀", "Long kick", ["kickPower", "aim"], 1, "#fca5a5"], ["catch", "💥", "Ball cannon", ["intercept"], 3, "#86efac"], ["react", "⚡", "Quick feet", ["reaction"], 3, "#fde047"], ["run", "🏃", "Track", ["runPower"], 15, "#f0abfc"]];
@@ -2073,11 +2102,12 @@ ${mom.length ? `<ul class="sbx-cmom" tabindex="0" aria-label="Moments, newest fi
     slots: () => { const t = T(), at = t.club.men.map((_, i) => t.field.station(i)); return DS.map(([v, icon, name, reps, max, c]) => ({ v, icon, name, reps, max, col: c, men: at.flatMap((s, i) => s === v ? [i] : []) })); },
     spot: (i) => { const s = T().field.station(i); return s === "rest" ? "" : s; },
     place(i, v) { const t = T(), m = t.club.men[i], z = DX.slots().find((x) => x.v === v); DX.note = ""; if (!m) return false;
-      if (z && !z.men.includes(i)) { if (m.tp < 1) { DX.note = last(m.name) + " has no TP left. Let him rest."; return false; } if (z.men.length >= z.max) { DX.note = `${z.name} is full (${z.max === 1 ? "one man" : z.max + " men"}). Take someone out first.`; return false; } }
+      if (z && !z.men.includes(i)) { if (m.tp < 1) { DX.note = last(m.name) + " has no TP left. Let him rest."; return false; } if (v === "goal" && z.men.length) { const o = z.men[0], f = t.field; f.go(i, "goal"); setTimeout(() => { if (T()?.field === f && T().club.men[i] === m) { f.go(o, "rest"); later(); } }, 350); return true; }   // a new keeper: the old one rests
+        if (z.men.length >= z.max) { DX.note = `${z.name} is full (${z.max === 1 ? "one man" : z.max + " men"}). Take someone out first.`; return false; } }
       const s = document.querySelector(`#dtsquad [data-send="${i}"]`); if (v !== "rest" && s) { s.value = v; s.dispatchEvent(new Event("change", { bubbles: true })); } else { const b = document.querySelector(`#dtsquad [data-rest="${i}"]`); b && v === "rest" ? b.click() : t.field.go(i, v); }
       later(); return true; },
     fill() { DX.note = ""; press("dtpos"); later(); }, clear() { DX.note = ""; press("dtrest"); later(); }, again() {},
-    guide: () => ({ name: "Stations", tip: "Every station trains its own skills.", use: ["Pick a man, then the station you want him at. He goes nowhere until you pick one.", "With nobody picked, tap a station on the field to zoom in. Swipe the grass for the next one, and tap it again for the whole field.", "Positions sends everyone to a station at once.", "ClipBoard plans each man's day, ten balls to a man. AutoTrain then moves the men for you."] }) };
+    guide: () => ({ name: "Stations", tip: "Every station trains its own skills.", use: ["Pick a man and his card opens. Then pick a station in the Send panel or on the field. He goes nowhere until you do.", "With nobody picked, press any station to zoom in. Swipe the grass for the next one, and tap it again for the whole field.", "Positions sends everyone to a station at once.", "ClipBoard plans each man's day, ten balls to a man. AutoTrain then moves the men for you."] }) };
 
   // ---- this practice: what each man had when the trainer opened, TP spent and skills gained since
   const key = (c) => c.name + "|" + c.men.map((m) => m.name).join();
@@ -2206,7 +2236,9 @@ ${mom.length ? `<ul class="sbx-cmom" tabindex="0" aria-label="Moments, newest fi
     const d = cam.drag; if (d?.id === e.pointerId && d.free && !d.twice && cam.at && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6) d.pan = true; }, true);
   const camUp = (e) => { if (!cam.pts.delete(e.pointerId)) return; const d = cam.drag; if (!d || d.id !== e.pointerId) return; cam.drag = null; const t = T(), g = t.ground, dx = e.clientX - d.x, dy = e.clientY - d.y, l = Math.hypot(dx, dy);
     if (g.hand) { if (cam.at) { const i = g.selected; setTimeout(() => { const s = t.field.station(i); if (cam.at && CAMS.includes(s)) { camGo(s); draw(); } }, 60); } return; }   // carried to another station: the view goes with him
-    if (!d.free || e.type === "pointercancel") return;
+    // a man is picked and you press the goal: he goes in, also when you hit the keeper who is standing there
+    if (!d.free && e.type !== "pointercancel" && l <= 6 && !d.twice && d.sel >= 0 && A()?.picking && A().spot(d.sel) !== "goal" && tapped(e.clientX, e.clientY) === "goal") { setTimeout(() => { if (t.ground.selected !== d.sel) t.pick(d.sel); sendTo("goal"); draw(); later(); }, 0); return; }
+    if (!d.free || e.type === "pointercancel") { if (l <= 6) setTimeout(draw, 40); return; }   // you clicked a man: his card comes up at once
     if (d.pan) { if (l > 32) camSwipe(g, dx, dy); } else if (l <= 6 && !d.twice) { cam.tap = performance.now(); if (d.sel >= 0) { const v = tapped(e.clientX, e.clientY); if (v && A()?.picking) setTimeout(() => { if (t.ground.selected !== d.sel) t.pick(d.sel); if (sendTo(v) && cam.at) camGo(v); draw(); later(); }, 0); return; }
       if (!cam.on) return; const s = stationUnder(e.clientX, e.clientY); camGo(s === cam.at ? "" : s); } else return; draw(); };
   addEventListener("pointerup", camUp, true); addEventListener("pointercancel", camUp, true);
@@ -2249,19 +2281,24 @@ ${mom.length ? `<ul class="sbx-cmom" tabindex="0" aria-label="Moments, newest fi
   function sendTo(v) {
     const t = T(), i = t.ground.selected, z = A().slots().find((x) => x.v === v); hint = ""; if (!(i >= 0)) { hint = `Pick a man first, then ${z?.name || "a station"}.`; return false; }
     if (z?.men.includes(i)) { hint = `${last(t.club.men[i].name)} is already at ${z.name}.`; return false; }
-    const ok = A().place(i, v) !== false; if (ok) { if (tab === "drill") t.pick(-1); } else if (t.ground.selected !== i) t.pick(i); return ok;
+    const ok = A().place(i, v) !== false; if (ok) { if (isDT()) { kept = tab === "man"; t.pick(-1); } else if (tab === "drill") t.pick(-1); } else if (t.ground.selected !== i) t.pick(i); return ok;
   }
+  // the Deluxe Trainer's panel (Benton, Jan 1: "when you click on a player it should bring up his man card. Send to panel should be available always"): your pick opens
+  // his card, and the card stays up after you send him, so you can send him on. aimed() is the man the Send panel talks about
+  const aimed = () => { const s = T().ground.selected; return s >= 0 ? s : tab === "man" && shown >= 0 && shown < T().club.men.length ? shown : -1; };
+  const repick = () => { const i = aimed(); if (i >= 0 && T().ground.selected !== i) T().pick(i); return i; };
   const left = (z) => z.max > 5 ? `${z.men.length}` : `${z.men.length}/${z.max}`;
   const act = {
     size: () => { const n = SZ[(SZ.indexOf(size()) + 2) % 3][0]; try { localStorage.setItem("sbx-socsz", n); } catch (_) {} },
-    tab: (v) => { tab = v; hint = ""; lastPick = T().ground.selected; /* the tab you press wins over a pick the page had not caught up with */ if (!phone()) open = false; }, aim: (v) => { const some = T().ground.selected >= 0; if (cam.at && !some) return camGo(v); if (sendTo(v) && cam.at) camGo(v); }, cam: (v) => { if (v === "0") camGo(cam.at ? "" : DX.aim === "run" ? "shot" : DX.aim); else camStep(+v); }, out: (v) => { A().place(+v, "rest"); }, again: () => A().again(),
+    tab: (v) => { tab = v; hint = ""; lastPick = T().ground.selected; /* the tab you press wins over a pick the page had not caught up with */ if (!phone()) open = false; }, look: (v) => camGo(v === cam.at ? "" : v), sendto: (v) => { if (repick() < 0) return v === "rest" ? null : camGo(v === cam.at ? "" : v); if (sendTo(v) && cam.at) camGo(v); },
+    aim: (v) => { const some = T().ground.selected >= 0; if (isDT() && !some) return v === "rest" ? null : camGo(v === cam.at ? "" : v); if (sendTo(v) && cam.at) camGo(v); }, cam: (v) => { if (v === "0") camGo(cam.at ? "" : DX.aim === "run" ? "shot" : DX.aim); else camStep(+v); }, out: (v) => { A().place(+v, "rest"); }, again: () => A().again(),
     man: (v) => { const t = T(), i = +v; hint = ""; t.pick(t.ground.selected === i ? -1 : i); }, send, more: () => { open = !open; }, head: () => { head = !head; if (head) scrollTo(0, 0); },
     boots: () => { const a = window.__sbxSocDrills; if (a) { if (isDT()) a.dtBoots = !a.dtBoots; else a.boots = !a.boots; } },
     openf: () => { const a = window.__sbxSocDrills; if (a) { a.choose(a.id === "open" ? "stations" : "open"); open = false; } },
     pies: () => { pieOn = !piesOn(); try { localStorage.setItem("sbx-socpies", pieOn ? "1" : "0"); } catch (_) {} },
     sort: (v) => { const o = sorts[tab]; if (!o) return; const d0 = v === "name" ? 1 : -1; if (o.k !== v) { o.k = v; o.d = d0; } else if (o.d === d0) o.d = -d0; else o.k = ""; },
     roomy: () => { const v = roomy(); try { localStorage.setItem("sbx-soc-roomy", v ? "0" : "1"); } catch (_) {} look(); if (!v && resting(T().club)) seatAll(T()); },
-    full: () => { full = !full; }, dtopen: () => { const v = dtFirst(); try { localStorage.setItem("sbx-socdtopen", v ? "0" : "1"); } catch (_) {} }, restopen: () => { const v = restOpen(); try { localStorage.setItem("sbx-socrest", v ? "0" : "1"); } catch (_) {} }, go: (v) => { location.hash = v; }, rot: () => window.__sbxSocDrills?.rotate?.(), pos: () => DX.fill(), auto: () => press("dtauto"), clip: () => press("dtclip"), fs: () => press("dtfs"), dtx: () => { open = false; press("dtclose"); }, next: () => press("dtnextclub"), mine: () => document.querySelector(`#dtsquad [data-auto="${T().ground.selected}"]`)?.click(), rest: () => A()?.picking ? A().clear() : press("restall"), all: () => A() ? A().fill() : press("fill"), press,
+    full: () => { full = !full; }, dtopen: () => { const v = dtFirst(); try { localStorage.setItem("sbx-socdtopen", v ? "0" : "1"); } catch (_) {} }, restopen: () => { const v = restOpen(); try { localStorage.setItem("sbx-socrest", v ? "0" : "1"); } catch (_) {} }, go: (v) => { location.hash = v; }, rot: () => window.__sbxSocDrills?.rotate?.(), pos: () => DX.fill(), auto: () => press("dtauto"), clip: () => { if (tab === "man") repick(); press("dtclip"); }, fs: () => press("dtfs"), dtx: () => { open = false; press("dtclose"); }, next: () => press("dtnextclub"), mine: () => repick() >= 0 && document.querySelector(`#dtsquad [data-auto="${T().ground.selected}"]`)?.click(), rest: () => A()?.picking ? A().clear() : press("restall"), all: () => A() ? A().fill() : press("fill"), press,
     speed: () => { const b = [...document.querySelectorAll("#sbx-socspd [data-x]")], n = b.findIndex((x) => x.getAttribute("aria-pressed") === "true"); b[(n + 1) % b.length]?.click(); },
     match: () => press("tomatch")
   };
@@ -2277,26 +2314,36 @@ ${mom.length ? `<ul class="sbx-cmom" tabindex="0" aria-label="Moments, newest fi
     const zs = a.slots(), room = !isDT() && zs.some((z) => z.men.length < z.max) && c.men.some((m, i) => m.tp >= 5 && !a.spot(i)), lone = a.picking && !isDT() && zs[1].men.length && !zs[0].men.length;
     const quick = a.picking && room ? `<div class="qk"><button data-do="all">⚡ ${none ? "Pick for me" : "Fill the rest"}</button>${a.last ? `<button data-do="again">↩ Same men as last time</button>` : ""}</div>` : "";
     const how = `<h6>How to use it</h6><ol>${g.use.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`;
-    const cards = a.slots().map((z) => `<div class="pl${z.men.includes(sel) || cam.at === z.v ? " on" : ""}${sel >= 0 ? " rdy" : ""}" style="--c:${z.col}"><button class="ph" data-do="aim" data-v="${z.v}" aria-pressed="${z.men.includes(sel)}"><b>${z.icon} ${esc(z.name)}</b><strong>${left(z)}</strong></button><div class="rp">${z.reps.length ? z.reps.map((k) => `<em>${nm(k)}</em>`).join("") : "<small>No training, no TP spent</small>"}</div>${z.men.length ? `<div class="sstwho">${z.men.map((i) => `<button data-do="out" data-v="${i}" aria-label="Take ${esc(c.men[i].name)} out">${esc(last(c.men[i].name))} ✕</button>`).join("")}</div>` : ""}</div>`).join("");
+    if (isDT() && !ph) return dtStations(c, zs, n, how);
+    const cards = a.slots().map((z) => `<div class="pl${z.men.includes(sel) || cam.at === z.v ? " on" : ""}${sel >= 0 ? " rdy" : ""}" style="--c:${z.col}"><button class="ph" data-do="aim" data-v="${z.v}" aria-pressed="${z.men.includes(sel)}"><b>${z.icon} ${esc(z.name)}</b><strong>${left(z)}</strong></button><div class="rp">${z.reps.length ? z.reps.map((k) => `<em>${nm(k)}</em>`).join("") : "<small>No training, no TP spent</small>"}</div>${z.men.length ? `<div class="sstwho">${z.men.map((i, k) => `<button data-do="out" data-v="${i}" aria-label="Take ${esc(c.men[i].name)} out">${z.v === "g0" && z.men.length > 1 ? (k ? "⏳ " : "⚽ ") : ""}${esc(last(c.men[i].name))} ✕</button>`).join("")}</div>` : ""}</div>`).join("");
     return `<div class="gd">${who}${n ? `<p class="say">📣 ${esc(n)}</p>` : lone ? `<p class="say">🧤 Your keeper needs a shooter. Add a man to the Shooting line.</p>` : tip ? `<p class="say">👉 ${esc(tip)}</p>` : ""}${ph ? quick + `<h5>${esc(g.name)}</h5>` + how : `<h5>${esc(g.name)}</h5><p>${esc(g.tip)}</p><h6>Who’s going</h6>${quick}${cards}${how}`}</div>`; };
+  // the Stations tab in the Deluxe Trainer (Benton, Jan 1: "Stations tab when you click on it should zoom in on station. Shows only active stations. Others grayed out and minimized")
+  const dtStations = (c, zs, n, how) => {
+    const out = (z) => z.men.map((i) => `<button data-do="out" data-v="${i}" aria-label="Take ${esc(c.men[i].name)} out">${esc(last(c.men[i].name))} ✕</button>`).join(""), at = (z) => ` data-do="look" data-v="${z.v}" aria-pressed="${cam.at === z.v}"${z.v === "run" ? ' title="The track runs round the whole field"' : ` title="${cam.at === z.v ? "Back to the whole field" : "Zoom in on " + esc(z.name)}"`}`;
+    const live = zs.filter((z) => z.men.length), idle = zs.filter((z) => !z.men.length);
+    return `<div class="gd">${n ? `<p class="say">📣 ${esc(n)}</p>` : ""}${live.length ? `<h6>🏃 Training now<small>click one to zoom in</small></h6>` : ""}${live.map((z) => `<div class="pl${cam.at === z.v ? " on" : ""}" style="--c:${z.col}"><button class="ph"${at(z)}><b>${z.icon} ${esc(z.name)}</b><strong>${cam.at === z.v ? "🔍 " : ""}${left(z)}</strong></button><div class="rp">${z.reps.map((k) => `<em>${nm(k)}</em>`).join("")}</div><div class="sstwho">${out(z)}</div></div>`).join("")}${idle.length ? `<h6 class="idh">Empty</h6><div class="idle">${idle.map((z) => `<button${at(z)}>${z.icon} ${esc(z.name)}</button>`).join("")}</div>` : ""}${how}</div>`; };
+  // always there under the tabs, whatever you are looking at
+  const sendPanel = (c) => { const i = aimed(), m = c.men[i], now = m && T().field.station(i);
+    return `<div class="snd${m ? " rdy" : ""}"><p>${m ? `📍 Send <b>${esc(m.name)}</b> to` : "📍 Click a man, then a station"}</p>${DX.note ? `<p class="nt" role="status">📣 ${esc(DX.note)}</p>` : ""}<div>${DX.slots().map((z) => `<button data-do="sendto" data-v="${z.v}" aria-pressed="${!!m && now === z.v}" style="--c:${z.col}"><i>${z.icon}</i><span>${esc(z.name)}</span><small>${left(z)}</small></button>`).join("")}<button data-do="sendto" data-v="rest" aria-pressed="${!!m && now === "rest"}"${m ? "" : " disabled"} style="--c:#94a3b8"><i>😴</i><span>Rest</span></button></div></div>`; };
   const board = (c, sel, ph) => {
+    const dt = isDT(); if (dt && tab === "man") sel = aimed();
     const tabs = [["drill", A()?.picking ? "📍 Stations" : "📖 Open field"], ["man", "🪪 Man card"], ["skill", ph ? "📊 Skills" : "📊 Skill board"], ["gain", "📈 Gains"]].map(([v, n]) => `<button data-do="tab" data-v="${v}" aria-pressed="${(ph || !open) && tab === v}">${n}</button>`).join("");
     let b;
     if (!ph && open) b = `<div class="sets">${sets()}</div>`;
     else if (tab === "drill") b = guide(c, ph);
     else if (tab === "man" && sel >= 0) {
       const m = c.men[sel], tp = Math.round(m.tp);
-      b = `<div class="mc"><div class="ml"><div class="mh"><b>${esc(m.name)}</b><span>${esc(where(sel))}</span></div><div class="mg">${SK.map(([x, sh, n]) => { const g = Math.floor(m.skill[x]) - Math.floor(ses.men[sel].s[x]); return `<div style="--c:${col(m.skill[x])}" title="${n}"><u><i>${n}</i><i>${sh}</i></u><b>${Math.floor(m.skill[x])}${g > 0 ? `<s>+${g}</s>` : ""}</b></div>`; }).join("")}</div></div><div class="ring" style="--p:${tp}"><div><b>${tp}</b><small>TP LEFT</small></div></div></div>${ph ? "" : `<h5>📍 Send him to</h5><div class="to">${sendBtns(sel)}</div><p>Or carry him there on the field.</p>${isDT() ? day(sel) : ""}`}`;
+      b = `<div class="mc"><div class="ml"><div class="mh"><b>${esc(m.name)}</b><span>${esc(where(sel))}</span></div><div class="mg">${SK.map(([x, sh, n]) => { const g = Math.floor(m.skill[x]) - Math.floor(ses.men[sel].s[x]); return `<div style="--c:${col(m.skill[x])}" title="${n}"><u><i>${n}</i><i>${sh}</i></u><b>${Math.floor(m.skill[x])}${g > 0 ? `<s>+${g}</s>` : ""}</b></div>`; }).join("")}</div></div><div class="ring" style="--p:${tp}"><div><b>${tp}</b><small>TP LEFT</small></div></div></div>${ph ? "" : dt ? day(sel) : `<h5>📍 Send him to</h5><div class="to">${sendBtns(sel)}</div><p>Or carry him there on the field.</p>`}`;
     } else if (tab === "man") b = `<p class="hint">${ph ? "Tap" : "Click"} a man on the field or in the list to see his card.</p>`;
     else {
       // tap a heading to sort by it, again to turn it round, a third time for squad order (Benton, Jan 1: "Skill Board should be sortable")
       const g = tab === "gain", so = sorts[tab], val = (m, i) => so.k === "name" ? m.name.trim().split(/\s+/).pop().toLowerCase() : so.k === "tp" ? (g ? gain(m, i) : m.tp) : g ? up(m, i, so.k) : m.skill[so.k];
       const th = (k, n, tip) => `<th aria-sort="${so.k === k ? (so.d > 0 ? "ascending" : "descending") : "none"}"><button data-do="sort" data-v="${k}" title="Sort by ${tip}">${n}${so.k === k ? `<s>${so.d > 0 ? "▲" : "▼"}</s>` : ""}</button></th>`;
       const list = c.men.map((m, i) => [m, i]); if (so.k) list.sort((a, b) => { const x = val(...a), y = val(...b); return (x < y ? -1 : x > y ? 1 : 0) * so.d || a[1] - b[1]; });
-      const slim = g && (!ph || innerWidth > innerHeight), dot = (x) => "+" + (!slim ? x : x.replace(/^0(?=\.)/, ""));   // "+.6" on a computer, where all eleven columns share a narrow panel
+      const slim = g && (!ph || innerWidth > innerHeight), dot = (x) => "+" + (!slim ? x : x >= 10 ? Math.round(x) : x.replace(/^0(?=\.)/, ""));   // "+.6" on a computer, where all eleven columns share a narrow panel
       b = `<table${slim ? ' class="gt"' : ""}><thead><tr>${th("name", "Man", "name")}${SK.map(([x, sh, n]) => th(x, sh, n)).join("")}${th("tp", g ? "ALL" : "TP", g ? "all gains" : "TP left")}</tr></thead><tbody>${list.map(([m, i]) => `<tr data-do="man" data-v="${i}"${i === sel ? ' class="on"' : ""}><td><i>${i + 1}</i>${esc(ph && !slim ? m.name : m.name.trim()[0] + ". " + last(m.name))}</td>${SK.map(([x]) => { const d = up(m, i, x); return g ? `<td class="${d > .004 ? "up" : "no"}">${d > .004 ? dot(d.toFixed(1)) : "·"}</td>` : `<td style="color:color-mix(in srgb,${col(m.skill[x])} 78%,#fff)">${Math.floor(m.skill[x])}</td>`; }).join("")}<td class="tl">${g ? dot(gain(m, i).toFixed(1)) : Math.round(m.tp)}</td></tr>`).join("")}</tbody></table>${g && !ph ? log() : ""}`;
     }
-    return `${ph ? "" : `<h4 class="tah">🧰 TRAINER’S ASSISTANT<button class="sstgear" data-do="more" aria-expanded="${open}">⚙️ Trainer settings ${open ? "▴" : "▾"}</button></h4>`}<div class="tabs">${tabs}</div><div class="bd">${b}</div>`;
+    return `${ph ? "" : `<h4 class="tah">🧰 TRAINER’S ASSISTANT<button class="sstgear" data-do="more" aria-expanded="${open}">⚙️ Trainer settings ${open ? "▴" : "▾"}</button></h4>`}<div class="tabs">${tabs}</div>${dt && !ph && !open ? sendPanel(c) : ""}<div class="bd">${b}</div>`;
   };
   // his ten balls for the day, from SmallBall's ClipBoard
   const day = (i) => { const d = document.querySelector(`#dtsquad tr[data-m="${i}"] .dots`), n = d ? d.querySelectorAll(".y,.g,.now").length : 0; return `<h5>📋 His day on the ClipBoard</h5><div class="dots">${d ? d.innerHTML : ""}</div><p>${n ? n + " of 10 balls dealt." : "No balls dealt yet, so AutoTrain skips him."}</p><div class="to"><button data-do="clip">📋 Open his ClipBoard</button><button data-do="mine">🤖 Back to his plan</button></div>`; };
@@ -2314,7 +2361,7 @@ ${mom.length ? `<ul class="sbx-cmom" tabindex="0" aria-label="Moments, newest fi
   const shoeTag = (ph) => shoeless() ? `<button class="bo" data-do="boots" title="${NOSHOE}. Press to turn it off">${ph ? "👟 BOOTS OFF ✕" : "👟 BOOTS OFF IS ON <small>No Running or Reaction · Turn off ✕</small>"}</button>` : "";
   const ctl = (c, ph) => { const r = resting(c), b = (d, e, n, x = "") => `<button data-do="${d}"${x}><i>${e}</i><span>${n}</span></button>`;
     if (isDT()) { const au = pressed("dtauto"), pos = b("pos", "📋", "Positions", r ? ' class="go"' : ""), rs = b("rest", "😴", "Rest all", r ? " disabled" : ""), at = b("auto", "🤖", au ? "Auto on" : "AutoTrain", ` aria-pressed="${au}"`), cb = b("clip", "🗒", "ClipBoard"), s = b("speed", "⏩", speed() + " speed"); return ph ? pos + rs + at + cb + s + b("more", "⋯", "More", ` aria-expanded="${open}"`) : pos + rs + at + cb + s + (window.__sbxSocDrills ? b("boots", "👟", shoeless() ? "Boots Off ✓" : "Boots Off", ` aria-pressed="${shoeless()}" title="${NOSHOE}"`) : "") + b("fs", "⛶", "Full screen"); }
-    const a0 = window.__sbxSocDrills, bt = a0 ? b("boots", "👟", "Boots Off", ` aria-pressed="${a0.boots}" title="Running and Reaction earn nothing and cost no TP"`) : "";
+    const a0 = window.__sbxSocDrills, bt = a0 ? b("boots", "👟", "Boots Off", ` aria-pressed="${a0.boots}" title="Running and Reaction earn nothing and cost no TP, except in the Dribble box"`) : "";
     const turn = canTurn() ? b("rot", "🔄", "Rotate") : "", go = r ? (A()?.picking ? b("all", "⚡", "Pick for me", ' class="go"') : b("all", "🏃", "Send all", ' class="go"')) : b("rest", "😴", "Rest all"), sp = b("speed", "⏩", speed() + " speed");
     return ph ? turn + sp + go + bt + b("match", "🏟", "Match") + b("more", "⋯", "More", ` aria-expanded="${open}"`) : go + turn + sp + bt + b("full", full ? "↩" : "↔", full ? "Exit wide" : "Full width") + b("match", "🏟", "Match"); };
   // the zoom strip: off the field, so it never covers a man
@@ -2322,7 +2369,7 @@ ${mom.length ? `<ul class="sbx-cmom" tabindex="0" aria-label="Moments, newest fi
   const sets = () => { const row = (id, e, n, tip, tog) => { const b = $(id); return !b || b.hidden ? "" : `<button data-do="press" data-v="${id}"${tog ? ` aria-pressed="${pressed(id)}"` : ""}><i>${e}</i><span><b>${n}</b><small>${tip}</small></span></button>`; };
     if (isDT()) return (window.__sbxSocDrills ? `<button data-do="boots" aria-pressed="${shoeless()}"><i>👟</i><span><b>Boots Off${shoeless() ? " is ON" : ""}</b><small>No Running or Reaction, and no TP spent on them. The Track and Quick feet still count</small></span></button>` : "") + row("names", "🏷", "Names", "Names on the field", 1) + row("signs", "🪧", "Signs", "Station names on the grass", 1) + row("sound", "🔊", "Sound", "Kicks and whistles", 1) + `<button data-do="dtopen" aria-pressed="${dtFirst()}"><i>⭐</i><span><b>Open on the Deluxe Trainer</b><small>For clubs that own it</small></span></button><button data-do="restopen" aria-pressed="${restOpen()}"><i>😴</i><span><b>Start everyone resting</b><small>When the trainer opens</small></span></button><button data-do="roomy" aria-pressed="${roomy()}"><i>🔢</i><span><b>Numbered rest spots</b><small>Every man rests at his own number</small></span></button>` + `<button data-do="size"><i>🧍</i><span><b>Player size: ${size()[1]}</b><small>Tap to change how big they are</small></span></button>` + row("dtff", "▶▶", "SmallBall’s Fast Forward", "Twice the speed, reps count half", 1) + row("dtlineup", "👕", "Lineup", "Open your lineup page") + (phone() ? row("dtfs", "⛶", "Full screen", "Use the whole screen") : "") + row("mode", "🧰", "Standard Trainer", "Open the other trainer");
     const op = window.__sbxSocDrills?.id === "open";
-    return (op || !window.__sbxSocDrills ? row("fill", "📋", "Positions", "Everyone to his place") : "") + `<button data-do="size"><i>🧍</i><span><b>Player size: ${size()[1]}</b><small>Tap to change how big they are</small></span></button>` + (window.__sbxSocDrills ? `<button data-do="boots" aria-pressed="${window.__sbxSocDrills.boots}"><i>👟</i><span><b>Boots Off</b><small>No Running or Reaction, and no TP spent on them</small></span></button><button data-do="openf" aria-pressed="${op}"><i>🌱</i><span><b>Open field</b><small>SmallBall’s plain field, without the stations</small></span></button>` : "") + `<button data-do="pies" aria-pressed="${piesOn()}"><i>🥧</i><span><b>TP pies</b><small>A turning pie under every man, gold ring on the one you pick</small></span></button>` + `${noDT.has(clubKey(T())) ? "" : `<button data-do="dtopen" aria-pressed="${dtFirst()}"><i>⭐</i><span><b>Open on the Deluxe Trainer</b><small>For clubs that own it</small></span></button>`}<button data-do="restopen" aria-pressed="${restOpen()}"><i>😴</i><span><b>Start everyone resting</b><small>When the trainer opens</small></span></button><button data-do="roomy" aria-pressed="${roomy()}"><i>🔢</i><span><b>Numbered rest spots</b><small>Every man rests at his own number</small></span></button>` + row("names", "🏷", "Names", "Names on the field", 1) + row("magnet", "🧲", "Magnet", "Hold it on the field and they run to it", 1) + (op || !window.__sbxSocDrills ? row("moreballs", "⚽", esc($("moreballs")?.textContent.replace("⚽", "").trim() || "Balls"), "Tap to change how many") : "") + row("sound", "🔊", "Sound", "Kicks and whistles", 1) + row("zoom", "🔍", "Zoom in", "A closer look at the field", 1) + row("mode", "⭐", "Deluxe Trainer", "Open the other trainer") + (phone() ? "" : `<button data-do="go" data-v="#/library"><i>❔</i><span><b>How training works</b><small>SmallBall’s own page</small></span></button>`); };
+    return (op || !window.__sbxSocDrills ? row("fill", "📋", "Positions", "Everyone to his place") : "") + `<button data-do="size"><i>🧍</i><span><b>Player size: ${size()[1]}</b><small>Tap to change how big they are</small></span></button>` + (window.__sbxSocDrills ? `<button data-do="boots" aria-pressed="${window.__sbxSocDrills.boots}"><i>👟</i><span><b>Boots Off</b><small>No Running or Reaction, and no TP spent on them, except in the Dribble box</small></span></button><button data-do="openf" aria-pressed="${op}"><i>🌱</i><span><b>Open field</b><small>SmallBall’s plain field, without the stations</small></span></button>` : "") + `<button data-do="pies" aria-pressed="${piesOn()}"><i>🥧</i><span><b>TP pies</b><small>A turning pie under every man, gold ring on the one you pick</small></span></button>` + `${noDT.has(clubKey(T())) ? "" : `<button data-do="dtopen" aria-pressed="${dtFirst()}"><i>⭐</i><span><b>Open on the Deluxe Trainer</b><small>For clubs that own it</small></span></button>`}<button data-do="restopen" aria-pressed="${restOpen()}"><i>😴</i><span><b>Start everyone resting</b><small>When the trainer opens</small></span></button><button data-do="roomy" aria-pressed="${roomy()}"><i>🔢</i><span><b>Numbered rest spots</b><small>Every man rests at his own number</small></span></button>` + row("names", "🏷", "Names", "Names on the field", 1) + row("magnet", "🧲", "Magnet", "Hold it on the field and they run to it", 1) + (op || !window.__sbxSocDrills ? row("moreballs", "⚽", esc($("moreballs")?.textContent.replace("⚽", "").trim() || "Balls"), "Tap to change how many") : "") + row("sound", "🔊", "Sound", "Kicks and whistles", 1) + row("zoom", "🔍", "Zoom in", "A closer look at the field", 1) + row("mode", "⭐", "Deluxe Trainer", "Open the other trainer") + (phone() ? "" : `<button data-do="go" data-v="#/library"><i>❔</i><span><b>How training works</b><small>SmallBall’s own page</small></span></button>`); };
   // what SmallBall's own board says ("Nobody has the TP to train"...), since that board is hidden here. Its tips stay out
   const says = () => { const e = document.querySelector("#board .stt > div"); return !e || /tip/i.test(e.querySelector("i")?.textContent || "") ? "" : (e.querySelector("span")?.textContent.trim() || "").replace(/^welcome .*/i, ""); };
 
@@ -2338,8 +2385,8 @@ ${mom.length ? `<ul class="sbx-cmom" tabindex="0" aria-label="Moments, newest fi
     R.classList.toggle("sst-ph", ph); R.classList.toggle("sst-full", full && !ph); R.classList.toggle("sst-head", head);
     if (dtm) full = false;
     if (!ph) { const y = dtm ? "66px" : Math.round(tr.getBoundingClientRect().top + (full ? 8 : scrollY)) + "px"; if (R.style.getPropertyValue("--top") !== y) R.style.setProperty("--top", y); }
-    if (sel !== lastPick) { if (sel >= 0) { if (tab !== "drill" || !A()?.picking) tab = "man"; } else if (tab === "man") tab = "drill"; lastPick = sel; hint = ""; }
-    const dk = (A()?.id || "") + "|" + (A()?.note || ""); if (dk !== lastDrill) { if (lastDrill && (A()?.note || dk.split("|")[0] !== lastDrill.split("|")[0])) { tab = "drill"; if (!ph) open = false; } lastDrill = dk; }
+    if (sel !== lastPick) { if (sel >= 0) { if (dtm || tab !== "drill" || !A()?.picking) tab = "man"; shown = sel; if (dtm && !ph) open = false; } else if (tab === "man" && !(dtm && kept)) tab = "drill"; kept = false; lastPick = sel; hint = ""; }
+    const dk = (A()?.id || "") + "|" + (A()?.note || ""); if (dk !== lastDrill) { if (lastDrill && !dtm && (A()?.note || dk.split("|")[0] !== lastDrill.split("|")[0])) { tab = "drill"; if (!ph) open = false; } lastDrill = dk; }
     put(box("sst-top", tr), board(c, sel, ph)); put(box("sst-ctl", tr), ctl(c, ph));
     if (dtm) put(box("sst-cam", tr), camBar()); else $("sst-cam")?.remove();
     const drop = (...a) => a.forEach((i) => $(i)?.remove());
@@ -2347,14 +2394,14 @@ ${mom.length ? `<ul class="sbx-cmom" tabindex="0" aria-label="Moments, newest fi
       drop("sst-left");
       const av = c.men.reduce((a, m) => a + m.tp, 0) / c.men.length;
       put(box("sst-bar", tr), `<b>${esc(c.name)}</b><span>${Math.round(av)}% TP</span>${shoeTag(true) || `<span>+${c.men.reduce((a, m, i) => a + gain(m, i), 0).toFixed(1)} skill</span>`}${dtm ? `<button data-do="dtx" aria-label="Close the Deluxe Trainer">✕ Close</button>` : `<button data-do="head" aria-expanded="${head}">${head ? "✕ Close" : "☰ Menu"}</button>`}`);
-      put(box("sst-send", tr), `<p>${sel >= 0 ? `Tap a station for <b>${esc(c.men[sel].name)}</b>` : esc(says()) || "Tap a man, then the station you want him at"}</p><div>${A()?.picking ? A().slots().map((z) => `<button class="am${sel >= 0 ? " rdy" : ""}" data-do="aim" data-v="${z.v}" aria-pressed="${z.men.includes(sel) || cam.at === z.v}" style="--c:${z.col}"><i>${z.icon} ${left(z)}</i><span>${esc(z.name)}</span></button>`).join("") + `<button class="am${sel >= 0 ? " rdy" : ""}" data-do="aim" data-v="rest"${sel < 0 ? " disabled" : ""} style="--c:#94a3b8"><i>😴</i><span>Rest</span></button>` : sendBtns(sel)}</div>`);
+      put(box("sst-send", tr), `<p>${sel >= 0 ? `Tap a station for <b>${esc(c.men[sel].name)}</b>` : esc(says()) || "Tap a man, then the station you want him at"}</p><div>${A()?.picking ? A().slots().map((z) => `<button class="am${sel >= 0 ? " rdy" : dtm && !z.men.length ? " idl" : ""}" data-do="aim" data-v="${z.v}" aria-pressed="${z.men.includes(sel) || cam.at === z.v}" style="--c:${z.col}"><i>${z.icon} ${left(z)}</i><span>${esc(z.name)}</span></button>`).join("") + `<button class="am${sel >= 0 ? " rdy" : ""}" data-do="aim" data-v="rest"${sel < 0 ? " disabled" : ""} style="--c:#94a3b8"><i>😴</i><span>Rest</span></button>` : sendBtns(sel)}</div>`);
       put(box("sst-men", tr), menRow(c, sel, false));
     } else {
       drop("sst-bar", "sst-send", "sst-men"); head = false;
 const av = c.men.reduce((a, m) => a + m.tp, 0) / c.men.length;
       put(box("sst-left", tr), `${sel >= 0 && A()?.picking ? `<h4 class="aim" style="--c:#ffd34d">👉 ${esc(last(c.men[sel].name))}<span>pick his station</span></h4>` : `<h4>👕 ${esc(c.name.toUpperCase())}<span>${Math.round(av)}% TP</span></h4>`}${menRow(c, sel, true)}`);
     }
-    if (dtm && !ph) put(box("sst-dtb", tr), `<b class="br"><i>Deluxe</i> <em>Trainer</em></b><span class="cl"><b>${esc(c.name)}</b><u>${Math.min(10, Math.ceil(c.men.reduce((a, m) => a + SK.slice(0, 7).reduce((n, [k]) => n + Number(m.skill[k]), 0) / 7, 0) / c.men.length / 10))}★</u><small>${esc($("dtnext")?.textContent || "")}</small></span><p>${esc($("dtsay")?.textContent || "")}</p>${$("dtnextclub")?.hidden === false ? `<button data-do="next">Next club: <b>${esc($("dtnextname")?.textContent || "")}</b> ▶</button>` : ""}<button class="x" data-do="dtx" aria-label="Close the Deluxe Trainer">✕ Close</button>`); else drop("sst-dtb");
+    if (dtm && !ph) put(box("sst-dtb", tr), `<b class="br"><i>Deluxe</i> <em>Trainer</em></b><span class="cl"><b>${esc(c.name)}</b>${((a) => `<span class="stars" data-savg="${a.toFixed(2)}" aria-label="${Math.min(10, Math.ceil(a / 10))} stars">${Math.min(10, Math.ceil(a / 10))}★</span>`)(c.men.slice(0, 11).reduce((a, m) => a + SK.slice(0, 7).reduce((n, [k]) => n + Number(m.skill[k]), 0) / 7, 0) / 11)}<small>${esc($("dtnext")?.textContent || "")}</small></span><p>${esc($("dtsay")?.textContent || "")}</p>${$("dtnextclub")?.hidden === false ? `<button data-do="next">Next club: <b>${esc($("dtnextname")?.textContent || "")}</b> ▶</button>` : ""}<button class="x" data-do="dtx" aria-label="Close the Deluxe Trainer">✕ Close</button>`); else drop("sst-dtb");
     if (ph && open) put(box("sst-set", tr), `<h4>⚙️ TRAINER SETTINGS<button data-do="more" aria-label="Close">✕</button></h4><div class="sets">${sets()}</div>`); else drop("sst-set");
   }
   document.addEventListener("click", (e) => { const b = e.target.closest?.(".sst [data-do]"); if (!b || b.disabled) { if (open && e.isTrusted && phone() && !e.target.closest?.("#sst-set")) { open = false; draw(); } return; }
@@ -2391,7 +2438,7 @@ html.sbx-sst .tray{margin-top:8px}html.sbx-sst .tray:has(.trempty){display:none}
 #sst-top .bd{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#c9962b transparent;overscroll-behavior:contain}
 #sst-top table{width:100%;border-collapse:collapse;font:700 12px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 #sst-top th{position:sticky;top:0;background:#0b1220;color:#9fb0c8;font-size:10px;padding:1px 2px 3px;text-align:right;border:0}#sst-top td{padding:1.5px 2px;text-align:right;border:0}#sst-top th:first-child,#sst-top td:first-child{text-align:left;white-space:nowrap;color:#fff}
-#training #sst-top th s{position:absolute;left:50%;transform:translateX(-50%);top:-3px;font-size:7px;line-height:1}#training #sst-top th:first-child s{left:0;transform:none}#training #sst-top th button{display:block;position:relative;width:100%;padding:5px 0;text-align:inherit;color:inherit;background:none;white-space:nowrap}#training #sst-top th button:hover,#training #sst-top th[aria-sort$="ending"] button{color:#ffe08a}#sst-top .gt{font-size:11px!important;letter-spacing:-.02em}#sst-top .gt td,#sst-top .gt th{padding-left:1px;padding-right:1px}#sst-top .gt td:first-child{max-width:84px;overflow:hidden;text-overflow:ellipsis}#sst-top td i{display:inline-block;width:16px;color:#7f8fb0;font-size:10px}#sst-top tr{cursor:pointer}#sst-top tbody tr:hover{background:#17213a}#sst-top tr.on{background:#3a3010!important}#sst-top .tl{color:#9bd0ff}#sst-top .up{color:#7dff6a}#sst-top .no{color:#3d4a66}
+#training #sst-top th s{position:absolute;left:50%;transform:translateX(-50%);top:-3px;font-size:7px;line-height:1}#training #sst-top th:first-child s{left:0;transform:none}#training #sst-top th button{display:block;position:relative;width:100%;padding:5px 0;text-align:inherit;color:inherit;background:none;white-space:nowrap}#training #sst-top th button:hover,#training #sst-top th[aria-sort$="ending"] button{color:#ffe08a}#sst-top .gt{font-size:10.5px!important;letter-spacing:-.03em}#sst-top .gt td,#sst-top .gt th{padding-left:1px;padding-right:1px}#sst-top .gt td:first-child{max-width:78px;overflow:hidden;text-overflow:ellipsis}#sst-top td i{display:inline-block;width:16px;color:#7f8fb0;font-size:10px}#sst-top tr{cursor:pointer}#sst-top tbody tr:hover{background:#17213a}#sst-top tr.on{background:#3a3010!important}#sst-top .tl{color:#9bd0ff}#sst-top .up{color:#7dff6a}#sst-top .no{color:#3d4a66}
 #training .sst .hint{padding:24px 8px;text-align:center}
 #training .sst .mc{display:flex;gap:12px;align-items:center;height:100%}#training .sst .ml{flex:1;min-width:0}#training .sst .mh{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}#training .sst .mh b{font-size:21px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#training .sst .mh span{color:#9fb0c8;white-space:nowrap}
 #training .sst .mg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#training .sst .mg div{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 16%,#0b1222),#0b1222);border:1.5px solid color-mix(in srgb,var(--c) 70%,#0b1222);border-top:4px solid var(--c);border-radius:8px;padding:4px 1px 5px;text-align:center;min-width:0}
@@ -2433,6 +2480,8 @@ html.sst-ph #training .sst .mc{gap:8px}html.sst-ph #training .sst .mh{margin-bot
 @media (min-width:600px) and (min-height:501px){html.sst-ph #sst-top{height:210px}html.sst-ph #sst-men .mn{flex:1 0 62px}}
 @media (orientation:portrait) and (max-width:600px) and (max-height:760px){#sst-bar{min-height:40px;padding-top:2px;padding-bottom:2px}#sst-bar button{min-height:36px}html.sst-ph #sst-top{height:clamp(118px,calc(100dvh - 501px),240px);padding:4px 8px}html.sst-ph #training .sst .mh{margin-bottom:3px}html.sst-ph #training .sst .hint{padding:8px}html.sst-ph #sst-ctl{padding:4px 8px}html.sst-ph #sst-ctl button{min-height:44px}#sst-send{padding:4px 8px}#sst-send p{display:none}#sst-send button{min-height:44px}#sst-men{padding:3px 8px 5px}#sst-men .mn{padding:3px 2px}}
 @media (orientation:landscape) and (max-height:500px){html.sst-ph #training{--fw:min(56vw,calc(100vh*1.357));padding-left:var(--fw)}html.sst-ph .yardrow{position:fixed;left:0;top:0;bottom:0;width:var(--fw);background:#060a14;display:grid!important;align-items:center}html.sst-ph .tray{display:none}html.sst-ph.sst-head .yardrow{display:none!important}html.sst-ph #sst-top{height:128px}html.sst-ph #sst-set{max-height:92vh;left:var(--fw)}html.sst-ph #sst-ctl button{min-height:42px}}
+#sst-top .snd{flex:none;margin:0 0 7px;padding:7px 8px 8px;border-radius:10px;background:#101a30;border:1px solid #2a3c66}#sst-top .snd.rdy{border-color:#ffd34d;background:#241f10}#sst-top .snd p{margin:0 0 6px;font-size:13px;line-height:1.25;color:#cbd5e1}#sst-top .snd p b{color:#ffe08a}#sst-top .snd .nt{color:#fff;font-weight:700}#sst-top .snd div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}#training #sst-top .snd button{display:flex;align-items:center;gap:4px;min-width:0;min-height:29px;padding:2px 6px;border-radius:8px;background:#1a2337;border:1px solid color-mix(in srgb,var(--c) 45%,#22304d);color:#e6ebf5;font-size:11.5px;font-weight:700;text-align:left;line-height:1.05}#training #sst-top .snd button span{flex:1;min-width:0}#training #sst-top .snd button small{color:#9fb0c8;font-size:10.5px}#training #sst-top .snd button i{font-style:normal}#training #sst-top .snd button:hover{background:#2a3c66}#training #sst-top .snd.rdy button:hover{background:#15803d}#training #sst-top .snd button[aria-pressed="true"]{background:color-mix(in srgb,var(--c) 30%,#1a2337);border-color:var(--c)}#sst-top .snd button:disabled{opacity:.45}
+.sst .gd h6 small{margin-left:7px;color:#9fb0c8;font-weight:600;font-size:11px}.sst .idle{display:flex;flex-wrap:wrap;gap:4px}#training .sst .idle button{padding:4px 8px;border-radius:99px;background:#161c2a;border:1px solid #2a3244;color:#8b95a9;font-size:11px;font-weight:600;filter:grayscale(1)}#training .sst .idle button:hover{color:#fff;background:#2a3244}#training .sst .idle button[aria-pressed="true"]{color:#fff;border-color:#fff;filter:none}#training .sst .gd h6.idh{color:#8b95a9}#training #sst-send button.idl{opacity:.5;filter:grayscale(1)}
 html.sst-dt #training>.dthead,html.sst-dt #training>.dtcorner,html.sst-dt #training>.dtbelow{display:none!important}html.sst-dt{overflow:hidden;scrollbar-gutter:auto}
 html.sst-dt #training.dtx{padding:8px 10px;background:linear-gradient(#0e1c45,#070d1f 220px);align-content:start;overflow:auto}html.sst-dt #training.dtx>*{max-width:none!important;margin:0!important}
 html.sst-dt:not(.sst-ph){--fw:calc((100vh - 66px - 62px)*1.62)}html.sst-dt:not(.sst-ph) #training{grid-template-columns:232px minmax(0,max(420px,var(--fw))) minmax(330px,1fr)!important;grid-template-rows:auto auto 1fr!important;grid-template-areas:"b b b" "l c r" "l f r"!important}
@@ -2445,7 +2494,7 @@ html:not(.sst-ph) #sst-top .tabs{gap:3px}html:not(.sst-ph) #sst-top .tabs button
 #sst-cam{display:flex;gap:6px;padding:6px 8px}#sst-cam button{flex:none;min-width:46px;min-height:36px;border-radius:12px;background:#233150;border:1px solid #2d3b5e;color:#fff;font-weight:800;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center}#sst-cam button:hover{background:#2d3f68}#training #sst-cam .cm{flex:1;min-width:0;gap:8px;font-size:13px;white-space:nowrap;overflow:hidden}#sst-cam .cm small{font-size:11.5px;color:#9fb0c8}html.sst-bo .yardrow{outline:4px solid #ffd34d!important;outline-offset:-1px;border-radius:10px}#training .sst button.bo{flex:none;width:auto;min-width:0;padding:0 12px;border:0;border-radius:12px;background:#ffd34d;color:#111;font-size:13px;font-weight:900;white-space:nowrap;display:flex;align-items:center;gap:8px}#training .sst button.bo small{color:#3a2a00;font-size:11.5px;font-weight:700}html.sst-ph #training .sst button.bo{font-size:11px;padding:0 8px;min-height:34px}
 #training #sst-cam .cm[aria-pressed="true"]{background:#1c2740;border:2px solid var(--c)}
 html.sst-dt:not(.sst-ph){--fw:calc((100vh - 66px - 122px)*1.62)}html.sst-dt:not(.sst-ph) #training{grid-template-rows:auto auto auto 1fr!important;grid-template-areas:"b b b" "l c r" "l f r" "l z r"!important}html:not(.sst-ph) #sst-cam{align-self:start}#sst-cam{grid-area:z}html.sst-dt.sst-ph #sst-cam{order:3;padding:5px 8px 0}html.sst-dt.sst-ph #sst-cam button{min-height:38px}html.sst-dt.sst-ph #sst-top{height:clamp(104px,calc(100dvh - 61.8vw - 276px),420px)!important}
-@media (orientation:landscape) and (max-height:500px){html.sst-dt.sst-ph #sst-top{height:128px!important}html.sst-dt.sst-ph #sst-ctl button{font-size:9.5px;letter-spacing:-.04em}html.sst-dt.sst-ph #sst-top .tabs button{padding:6px 8px;font-size:11.5px}html.sst-dt.sst-ph #training.dtx{--fw:min(56vw,calc(100vh*1.62));padding-left:var(--fw)}}`;
+@media (orientation:landscape) and (max-height:500px){#sst-top .gt{font-size:10px!important}#sst-top .gt td:first-child{max-width:70px}html.sst-dt.sst-ph #sst-top{height:128px!important}html.sst-dt.sst-ph #sst-ctl button{font-size:9.5px;letter-spacing:-.04em}html.sst-dt.sst-ph #sst-top .tabs button{padding:6px 8px;font-size:11.5px}html.sst-dt.sst-ph #training.dtx{--fw:min(56vw,calc(100vh*1.62));padding-left:var(--fw)}}`;
   window.__sbxSocSt = { draw, dt: DX, cam, get arming() { return !!arm; } };
   const look = () => { try { pieOn = piesOn(); const on = wanted() && (isST() || isDT()); roomOn = on && roomy(); if (on) { pieHook(T()?.ground); seatHook(T()?.field); } } catch (_) {} };
   draw(); look(); { const pg = $("training"); if (pg) new MutationObserver(() => setTimeout(() => { look(); draw(); }, 0)).observe(pg, { attributes: true, attributeFilter: ["hidden"] }); }   // no half second of the wrong trainer first
@@ -3083,7 +3132,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.471.0";   // filled in by the build
+  const KIT_VERSION = "1.472.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -7376,6 +7425,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.472.0", d: "Jan 2", sw: ["socdrills"], items: ["🧤 <b>Putting a man in goal is easy now (soccer, Standard Trainer).</b> Click the goal, pick Keeper in the list, or drop him anywhere in the orange Keeper box. He goes straight in, and the old keeper rests.", "🎯 <b>Soccer shooting line:</b> the first man shoots until he’s out of TP or maxed. Two wait on deck, and the next one steps up by himself.", "🔶 <b>Soccer dribble box</b> trains Dribbling, Driving, Running and Reaction, also with Boots Off on. 1-on-1 and the Passing circle train Intercepting.", "⭐ <b>Soccer Deluxe Trainer panel:</b> click a man and his card opens. Send him from any tab. In Stations, click one to zoom in; empty stations are small and gray."] },
     { v: "1.471.0", d: "Jan 2", items: ["⭐ <b>2005 star stacks are the normal stars in the 2005 look.</b> The little stacks of stars, with the decimal beside them, now show on your club buttons, game lists and every other spot that had a star chip. The Modern look keeps its chips, and if you picked a star style yourself, yours stays. Change it any time in ⚙ → <b>⭐ Star style</b>, or tap any star rating to flip to chips and back."] },
     { v: "1.470.1", d: "Jan 1", sw: ["soccast"], items: ["⚽🎯 <b>Clearer soccer shot maps.</b> Closer in on the goal, on darker grass. Goals are gold, shots on goal wear the club's color, misses are hollow, and shots from the same spot no longer pile up. The big map has a key and a faint line to where each shot went."] },
     { v: "1.470.0", d: "Jan 1", sw: ["socdrills"], items: ["📍 <b>Stations in the soccer Standard Trainer.</b> Four painted spots on the grass: a shooting line, a dribble box, a passing circle and a 1-on-1 zone. Pick a man, then the station you want him at. Balls and men stay inside the lines.", "👟 <b>Boots Off,</b> in both soccer trainers: no Running or Reaction, so the TP goes into ball skills. It starts on in the Standard Trainer and off in the Deluxe Trainer, where a gold frame shows when it is on."] },
