@@ -8,10 +8,12 @@
   "use strict";
   if (!/^\/soccer(?:\/|$)/.test(location.pathname) || window.top !== window || window.__sbxSocSkins) return;
   window.__sbxSocSkins = true;
-  const SKINS = { beach: { n: "Beach", ground: "#dcbd86" }, street: { n: "Street", ground: "#77706c", lights: 1 } };
+  const SKINS = { beach: { n: "Beach", ground: "#dcbd86" }, street: { n: "Street", ground: "#77706c", lights: 1 },
+    // real soccer grounds
+    night: { n: "Big Night", ground: "#2f8a3c", lights: 1 }, old: { n: "The Old Ground", ground: "#557a38", lights: 1 }, south: { n: "South American", ground: "#3f8f3a", lights: 1 }, verde: { n: "Cape Verde", ground: "#4aa04a" } };
   const KEY = "sbx-soc-pitch", $ = (id) => document.getElementById(id), root = document.documentElement;
-  const O = { skin: "beach", full: true, near: true };
-  try { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); if (o.skin === "" || SKINS[o.skin]) O.skin = o.skin; if (o.full === false) O.full = false; if (o.near === false) O.near = false; } catch (_) {}
+  const O = { skin: "beach", full: true, near: true, more: false };
+  try { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); if (o.skin === "" || SKINS[o.skin]) O.skin = o.skin; if (o.full === false) O.full = false; if (o.near === false) O.near = false; if (o.more === true) O.more = true; } catch (_) {}
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(O)); } catch (_) {} };
   // Switched off in the kit's settings (sbx-features.socskins = false): SmallBall's own pitch, view and buttons. Only the spot for the other soccer tools stays.
   const use = (() => { try { return JSON.parse(localStorage.getItem("sbx-features") || "{}")?.socskins !== false && !(JSON.parse(localStorage.getItem("sbx-sport") || "{}")?.off || []).includes("socskins"); } catch (_) { return true; } })();
@@ -25,7 +27,8 @@
   // ── the moving picture ──
   const VS = "#version 300 es\nin vec2 p; out vec2 uv; void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0,1);}";
   const FS = `#version 300 es
-precision highp float; in vec2 uv; out vec4 o; uniform sampler2D B,M; uniform float t,lights,cheer,wave; const vec2 sz=vec2(1519.,651.);
+precision highp float; in vec2 uv; out vec4 o; uniform sampler2D B,M; uniform float t,lights,cheer,wave,fon; uniform vec2 eq[4],hj; uniform vec4 ef,fl; uniform vec3 hc[4]; const vec2 sz=vec2(1519.,651.);
+float loud(vec2 q){vec2 p=vec2(q.x>758.?1516.-q.x:q.x,q.y);float d=1e3;for(int i=0;i<4;i++){vec2 a=eq[i],e=eq[(i+1)%4]-a,w=p-a;d=min(d,(e.x*w.y-e.y*w.x)/length(e));}vec2 b=min(p-ef.xz,ef.yw-p);return max(smoothstep(-3.,9.,d),smoothstep(-3.,9.,min(b.x,b.y)));}
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 vec2 h2(vec2 p){return vec2(h(p),h(p+17.7));}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
@@ -39,7 +42,12 @@ void main(){vec2 q=uv*sz; vec3 m=texture(M,uv).rgb;
  if(m.g>.02){vec2 cs=vec2(14.,19.),c=q/cs,ci=floor(c),id=vec2(0); float bd=9.; for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 e=ci+vec2(x,y),f=e+.2+.6*h2(e)-c;float l=dot(f,f);if(l<bd){bd=l;id=e;}}
   vec2 r=h2(id+.5),ctr=id*cs; float ph=r.x*6.283; vec2 mv=vec2(sin(t*(1.3+r.y*1.6)+ph)*.8,sin(t*(1.7+r.y*2.)+ph*2.)*.5);
   mv.y+=step(.78,h(id+floor(t*.4+r.x*3.)))*abs(sin(t*5.5+ph))*2.6; mv.y+=cheer*abs(sin(t*(7.+3.*r.y)+ph))*(3.+3.*r.x);
-  float dw=(ctr.x-wave)/70.,W=exp(-dw*dw); mv.y+=W*6.; vec2 cu=u+mv/sz; vec3 cc=texture(B,texture(M,cu).g>.35?cu:u).rgb*(1.+W*.18); col=mix(col,cc,smoothstep(.2,.7,m.g));}
+  float dw=(ctr.x-wave)/70.,W=exp(-dw*dw); mv.y+=W*6.; float L=fon>.5?loud(ctr):0.,away=step(758.,q.x),J=mix(hj.x,hj.y,away); mv.y+=L*J*abs(sin(t*5.6+ctr.x*.015+r.x*.5))*4.2; mv.x+=L*(1.-J)*sin(t*1.9+ctr.y*.02)*1.3;
+  vec2 cu=u+mv/sz; vec3 cc=texture(B,texture(M,cu).g>.35?cu:u).rgb*(1.+W*.18);
+  // shirts take the club's first color, what was pale already takes its second, faces stay as they are
+  if(L>.01){float l=dot(cc,vec3(.3,.59,.11)),hi=max(cc.r,max(cc.g,cc.b)),sat=hi>0.?(hi-min(cc.r,min(cc.g,cc.b)))/hi:0.,sk=smoothstep(.06,.16,cc.r-cc.g)*smoothstep(.02,.1,cc.g-cc.b)*smoothstep(.3,.5,cc.r),pale=smoothstep(.5,.72,l)*(1.-smoothstep(.2,.4,sat));
+   vec3 k=mix(away>.5?hc[2]:hc[0],away>.5?hc[3]:hc[1],pale);float cl=max(smoothstep(.14,.4,l),.5*smoothstep(.3,.6,sat));cc=mix(cc,clamp(k*(.22+1.25*l),0.,1.),L*(.2+.68*cl)*(1.-.65*sk));}
+  cc+=fl.rgb*fl.a*(.45+.55*r.y); col=mix(col,cc,smoothstep(.2,.7,m.g));}
  o=vec4(col,1.);}`;
   // a graphics card that gave out in the last day gets an easier job: fewer dots, and about 15 pictures a second
   const GPU = "sbx-soc-gpu"; let easy = false; try { easy = Date.now() - +localStorage.getItem(GPU) < 864e5; } catch (_) {}
@@ -54,7 +62,7 @@ void main(){vec2 q=uv*sz; vec3 m=texture(M,uv).rgb;
       gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
       const a = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-      U = {}; for (const n of ["B", "M", "t", "lights", "cheer", "wave"]) U[n] = gl.getUniformLocation(pr, n);
+      U = {}; for (const n of ["B", "M", "t", "lights", "cheer", "wave", "fon", "eq", "hj", "ef", "fl", "hc"]) U[n] = gl.getUniformLocation(pr, n);
       gl.uniform1i(U.B, 0); gl.uniform1i(U.M, 1);
       // a graphics restart: the still picture takes over (the lightest way to carry on), and a fresh engine is made the next time a skin is picked
       gc.addEventListener("webglcontextlost", () => { gl = null; try { localStorage.setItem(GPU, Date.now()); } catch (_) {} });
@@ -94,6 +102,8 @@ void main(){vec2 q=uv*sz; vec3 m=texture(M,uv).rgb;
     gl.viewport(0, 0, gc.width, gc.height);
     if (full()) gl.disable(gl.SCISSOR_TEST); else { gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.floor(OX * K), 0, Math.ceil(PW * K), gc.height); }
     gl.uniform1f(U.t, t); gl.uniform1f(U.cheer, c < 5 ? Math.min(1, c * 3) * Math.min(1, 5 - c) : 0); gl.uniform1f(U.wave, w > 0 ? w * 520 - 250 : -9999);
+    const fans = window.__sbxFans, loud = fans?.on && fans.ends ? 1 : 0; gl.uniform1f(U.fon, loud); gl.uniform4fv(U.fl, fans ? fans.flash : [0, 0, 0, 0]);   // soccer-fans.js says who sits where and how loud they are
+    if (loud) { gl.uniform2fv(U.eq, fans.ends); gl.uniform4fv(U.ef, fans.far); gl.uniform3fv(U.hc, fans.col); gl.uniform2fv(U.hj, fans.jump); }
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   // a slow computer: fewer pictures a second, and in the end a still one, so the match itself stays smooth
@@ -153,6 +163,12 @@ void main(){vec2 q=uv*sz; vec3 m=texture(M,uv).rgb;
     X /= W; Y /= W; far /= W;   // far: how much ground the ball covers. Long balls and quick watching get a wider view, a scramble in the box a closer one
     return [X, Y - 14, 1.92 - 0.42 * ease(far / 42) - 0.12 * Math.min(3, x - 1) + 0.12 * ease((Math.abs(X - 474) - 250) / 120)];
   }
+  // part of the field is under the scoreboard or past the edge of the window: the close view centers on what shows
+  let leanNow = 0;
+  function lean(cv) {
+    const r = cv.getBoundingClientRect(), a = Math.max(0, stuckTo - r.top), b = Math.max(0, r.bottom - innerHeight), to = a + b > r.height * 0.65 ? 0 : (a - b) / 2 * cv.height / (r.height || 1);
+    return (leanNow += (to - leanNow) * 0.07);
+  }
   function shoot(c, n) {   // sets the camera on SmallBall's canvas. Returns false when SmallBall's own view is right as it is
     const cv = c.canvas, wide = root.classList.contains("sbx-pfull"), ok = window.soccer?.tape?.times?.length > 1, ms = ok ? window.soccer.time : 0, sp = parseInt($("speed")?.textContent, 10) || 1;
     let want = false; if (innerWidth >= 900) { if (ok && O.near && sp <= 2) { build(window.soccer.tape); want = attack(ms); } } else want = $("follow")?.getAttribute("aria-pressed") === "true";   // a phone keeps SmallBall's own button: the whole pitch is too small there
@@ -168,7 +184,7 @@ void main(){vec2 q=uv*sz; vec3 m=texture(M,uv).rgb;
     let x = 475.5, y = 325.5, z = 1;
     if (cam.f > 0) {
       let [ax, ay, az] = aim(ms, sp); if (low > 1.01) az += 0.25;   // a phone's square window
-      const hh = cv.height / 2 / (base * az), hw = cv.width / 2 / (base * az), art0 = now && O.skin === now; ay = mid(ay, hh, UH - hh); ax = mid(ax, (art0 && wide ? -OX : 0) + hw, (art0 && wide ? UW - OX : PW) - hw);
+      const hh = cv.height / 2 / (base * az), hw = cv.width / 2 / (base * az), art0 = now && O.skin === now; ay = mid(ay - lean(cv) / (base * az), hh, UH - hh); ax = mid(ax, (art0 && wide ? -OX : 0) + hw, (art0 && wide ? UW - OX : PW) - hw);
       // a jump in the match (Next goal, the slider): glide there from where the camera is
       if (cam.z && Math.abs(ms - cam.t - 0) > 400 + real * sp * 2) { cam.ox = cam.x - ax; cam.oy = cam.y - ay; cam.oz = cam.z - az; cam.oAt = n; }
       const k = 1 - ease((n - cam.oAt) / 1100); cam.x = ax + cam.ox * k; cam.y = ay + cam.oy * k; cam.z = az + cam.oz * k;
@@ -217,6 +233,7 @@ void main(){vec2 q=uv*sz; vec3 m=texture(M,uv).rgb;
   }, 1000);
   setInterval(copy, 250);
   window.__sbxPitchArt = () => (O.skin && now === O.skin && art ? { img: src(), k: sk(), ox: OX } : own && { img: own, k: own.width / PW, ox: 0 });
+  window.__sbxPitchSkin = () => (O.skin && now === O.skin && art ? O.skin : "");
   CD.drawImage = function (s, ...a) {
     note(s, this.canvas);
     if (a.length !== 4 || a[2] !== PW || a[3] !== UH || this.canvas.id !== "stage") return di.call(this, s, ...a);
@@ -255,13 +272,63 @@ void main(){vec2 q=uv*sz; vec3 m=texture(M,uv).rgb;
     at(a, px, py, pw, ph); at(b, px - pw + 1, py, pw, ph, "transform:scaleX(-1)"); at(c, px + pw - 1, py, pw, ph, "transform:scaleX(-1)");
   }
 
+  // ── the scoreboard stays in view ── (Benton, Jan 2: "Scoreboard should scroll with the page but stop when you get to the field. Like its fixed so you can always see it")
+  // It goes up with the page and stops at the top of the window, for as long as it only hides the stands. Once it would reach the men it moves on with the
+  // page, and one thin row with the score takes over until the field is gone. SmallBall's own boxes stay where they are in the page.
+  let stuckTo = 0, thin = null, said = "", vars = "", due = 0;
+  function stick() {
+    due = 0; const m = $("match"), score = m && m.querySelector(":scope>.score"), field = m && m.querySelector(":scope>.field"), go = !!field && !!score && showing();
+    root.classList.toggle("sbx-pstick", go && use); if (!go || !use) { stuckTo = 0; root.classList.remove("sbx-pthinon"); if (thin) thin.hidden = true; return; }
+    const tick = m.querySelector(":scope>.ticker"), bar = root.classList.contains("sbx-pfull") ? m.querySelector(":scope>.bar") : null, a = score.offsetHeight, b = tick ? tick.offsetHeight : 0, all = a + b + (bar ? bar.offsetHeight : 0);
+    const f = field.getBoundingClientRect(), st = Math.min(0, Math.round(f.top + f.height * (wide() ? 0.33 : 0.1) - all)), v = [st, st + a, st + a + b].join();
+    if (v !== vars) { vars = v; root.style.setProperty("--sbx-s0", st + "px"); root.style.setProperty("--sbx-s1", st + a + "px"); root.style.setProperty("--sbx-s2", st + a + b + "px"); }
+    const row = st < -6 && f.bottom > 110;
+    if (row && !thin) {
+      thin = document.createElement("div"); thin.id = "sbx-pthin"; thin.setAttribute("aria-hidden", "true"); thin.title = "Back to the scoreboard";
+      thin.innerHTML = '<i></i><span></span><b></b><em></em><b></b><span></span><i></i>'; thin.addEventListener("click", () => scrollTo({ top: scrollY + m.getBoundingClientRect().top - 8, behavior: calm.matches ? "auto" : "smooth" })); document.body.append(thin);
+    }
+    if (thin) thin.hidden = !row; root.classList.toggle("sbx-pthinon", row); stuckTo = row ? 36 : Math.max(0, Math.min(all + st, f.top)); if (f.top >= all) stuckTo = 0;
+    if (row) {
+      const x = (i) => $(i)?.textContent || "", w = [x("hn"), x("hs"), x("clock") + (/^\d/.test(x("half")) ? " · " + x("half") : x("half") ? " · " + x("half") : ""), x("vs"), x("vn"), $("hnc")?.style.background, $("vnc")?.style.background], k = w.join("|") + Math.round(f.left) + wide();
+      if (k !== said) { said = k; const [c0, hn, hs, ck, vs, vn, c1] = thin.children; hn.textContent = w[0]; hs.textContent = w[1]; ck.textContent = w[2]; vs.textContent = w[3]; vn.textContent = w[4]; c0.style.background = w[5]; c1.style.background = w[6]; const r = m.getBoundingClientRect(); thin.style.left = (wide() ? r.left : 0) + "px"; thin.style.width = wide() ? r.width + "px" : "100%"; }
+    }
+  }
+  const soon = () => { if (!due) due = requestAnimationFrame(stick); };
+
   // ── the buttons ──
   const CSS = `#sbx-pitchpage{position:absolute;left:0;top:0;width:100%;z-index:-1;overflow:hidden;pointer-events:none}
 #sbx-pitchpage canvas{position:absolute;max-width:none}
+html.sbx-pstick #match>.score,html.sbx-pstick #match>.ticker,html.sbx-pfull.sbx-pstick #match>.bar{position:sticky;z-index:6}
+html.sbx-pstick #match>.score{top:var(--sbx-s0,0)}html.sbx-pstick #match>.ticker{top:var(--sbx-s1,0)}html.sbx-pfull.sbx-pstick #match>.bar{top:var(--sbx-s2,0);z-index:7}
+html.sbx-pthinon #match>.score,html.sbx-pthinon #match>.ticker,html.sbx-pfull.sbx-pthinon #match>.bar{opacity:0;pointer-events:none}
+#sbx-pthin{position:fixed;top:0;z-index:60;box-sizing:border-box;height:36px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 12px;background:#13204a;color:#fff;font:700 14px/1 Arial,sans-serif;border-radius:0 0 10px 10px;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap}
+#sbx-pthin[hidden]{display:none}#sbx-pthin i{width:14px;height:14px;border-radius:50%;flex:none}#sbx-pthin span{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis}#sbx-pthin span:first-of-type{text-align:right;order:0}#sbx-pthin i:first-child{order:-1}
+#sbx-pthin b{font-size:20px;color:#ffd34d}#sbx-pthin em{font-style:normal;font-size:13px;color:#dce7ff}
 .sbx-pgrp{display:inline-flex;align-items:center;gap:4px}
-.sbx-pgrp .l{font:600 13px Arial,sans-serif;margin-right:2px;opacity:.85}
-#match .bar .sbx-pgrp button{min-width:0;min-height:34px;padding:6px 10px;border-radius:7px}
-#match .bar .sbx-pgrp button[aria-pressed=true]{background:#f5b301!important;color:#111!important;border-color:#f5b301!important}
+#match .bar .sbx-pgrp button{min-width:0}
+/* one slim row: play, speed, the slider, next goal, Options. The rest waits under Options */
+#match>.bar.sbx-pbar.sbx-pbar{background:#13204a!important;color:#dce7ff;border:0!important;border-top:1px solid rgba(255,255,255,.12)!important;gap:4px 8px;padding:5px 12px!important;align-items:center}
+#match>.bar.sbx-pbar.sbx-pbar button{background:transparent!important;border:0!important;box-shadow:none!important;text-shadow:none!important;color:#c6d0ee!important;font:600 13px/1 Arial,sans-serif!important;letter-spacing:0;text-transform:none;min-width:0!important;min-height:32px;padding:0 8px!important;border-radius:7px;white-space:nowrap}
+#match>.bar.sbx-pbar.sbx-pbar button:hover{background:rgba(255,255,255,.1)!important;color:#fff!important}
+#match>.bar.sbx-pbar.sbx-pbar button:focus-visible,#match>.bar.sbx-pbar.sbx-pbar select:focus-visible{outline:2px solid #f5b301;outline-offset:1px}
+#match>.bar.sbx-pbar.sbx-pbar>#play{width:34px;height:34px;min-height:34px;padding:0!important;border-radius:50%!important;background:#c8141d!important;font-size:0!important;display:inline-flex;align-items:center;justify-content:center;flex:none}
+#match>.bar.sbx-pbar.sbx-pbar>#play:hover{background:#e0262b!important}
+#play::before{display:none}.sbx-pbar>#play::before{content:"";display:block;width:12px;height:13px;margin-left:2px;background:#fff;clip-path:polygon(0 0,100% 50%,0 100%)}
+.sbx-pbar>#play[data-go="1"]::before{margin:0;clip-path:none;background:linear-gradient(90deg,#fff 36%,transparent 36% 64%,#fff 64%)}
+#match>.bar.sbx-pbar #sbx-pspeed{gap:0;background:rgba(255,255,255,.08);border-radius:8px;padding:2px}#sbx-pspeed .l{display:none}
+#match>.bar.sbx-pbar.sbx-pbar #sbx-pspeed button{min-height:26px;padding:0 7px!important;border-radius:6px;font-size:12px!important}
+#match>.bar.sbx-pbar.sbx-pbar #sbx-pspeed button[aria-pressed=true]{background:#f5b301!important;color:#111!important}
+#match>.bar.sbx-pbar>.seek{order:1;flex:1 1 200px;height:32px}#match>.bar.sbx-pbar>.seek input{height:32px}#match>.bar.sbx-pbar #marks,#match>.bar.sbx-pbar #sbx-sbdots{top:1px}
+#match>.bar.sbx-pbar>#next{order:2}#match>.bar.sbx-pbar>#follow{order:3}#match>.bar.sbx-pbar>#sbx-pmoreb{order:4}
+#sbx-pmoreb::after{content:"";display:inline-block;width:6px;height:6px;margin:0 2px 2px 7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}#sbx-pmoreb[aria-expanded=true]::after{transform:rotate(-135deg);margin-bottom:-1px}
+#sbx-pmore{order:9;flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:2px;border-top:1px solid rgba(255,255,255,.12);padding-top:4px}#sbx-pmore[hidden]{display:none}
+#match>.bar.sbx-pbar #sbx-pmore .sbx-pgrp,#match .bar .sbx-pgrp#sbx-sc-slot{display:contents}
+#match>.bar.sbx-pbar.sbx-pbar.sbx-pbar #sbx-pmore button{padding:0 9px!important;font-size:13px!important}
+#sbx-pmore button::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;box-sizing:border-box;border:1.5px solid #7f83b9;vertical-align:0}#sbx-pmore button[aria-pressed=true]::before{background:#f5b301;border-color:#f5b301}
+#match>.bar.sbx-pbar.sbx-pbar #sbx-pmore button[aria-pressed=true]{color:#fff!important}
+#sbx-goalsb{order:1}#sbx-fans-fire{order:2}#sbx-fans-fans{order:3}#sbx-boothb{order:4}
+#match>.bar.sbx-pbar.sbx-pbar select{order:-1;background:#22336a!important;color:#fff!important;border:1px solid #40528c!important;min-height:30px;padding:3px 8px;margin-right:6px;border-radius:7px;font:600 13px Arial,sans-serif;max-width:200px}
+@media (max-width:899px){#match>.bar.sbx-pbar>.seek{order:-1;flex-basis:100%}#match>.bar.sbx-pbar.sbx-pbar button{min-height:40px}#match>.bar.sbx-pbar.sbx-pbar>#play{width:40px;height:40px}#match>.bar.sbx-pbar.sbx-pbar #sbx-pspeed button{min-height:34px;padding:0 9px!important}#match>.bar.sbx-pbar>#backtomatches{display:none}#match>.bar.sbx-pbar.sbx-pbar select{min-height:38px;max-width:none}}
 #match .bar.sbx-pbar #speed{display:none}
 @media (min-width:900px){#match .bar.sbx-pbar #follow{display:none}}
 html.sbx-pfull #match>#sbx-cast.over{transition:opacity .35s,visibility .35s}html.sbx-pclose #match>#sbx-cast.over{opacity:0;visibility:hidden}
@@ -274,13 +341,7 @@ html.sbx-pfull.sbx-pfull #w-title.page>em{color:#ffd34d!important}
 html.sbx-pfull #w-title.page>:not(em){text-shadow:none!important}
 html.sbx-pfull #match:not([hidden]){display:flex;flex-direction:column}
 html.sbx-pfull #match>*{order:5}html.sbx-pfull #match>.score{order:1}html.sbx-pfull #match>.ticker{order:2}html.sbx-pfull #match>.bar{order:3}html.sbx-pfull #match>.field{order:4}
-html.sbx-pfull.sbx-pfull #match>.bar{background:#13204a!important;border:0!important;border-top:1px solid rgba(255,255,255,.14)!important;border-radius:0!important;padding:6px 10px!important;gap:6px 8px;color:#fff}
-html.sbx-pfull.sbx-pfull #match>.bar button{background:#22336a!important;color:#fff!important;border:1px solid #40528c!important;min-height:34px;padding:6px 9px;font-size:13px;text-shadow:none!important;box-shadow:none!important}
-html.sbx-pfull.sbx-pfull #match>.bar button:hover{background:#30447f!important}
-html.sbx-pfull.sbx-pfull #match>.bar #play{background:#c8141d!important;border-color:#c8141d!important}
-html.sbx-pfull.sbx-pfull #match>.bar .sbx-pgrp button[aria-pressed=true]{background:#f5b301!important;color:#111!important;border-color:#f5b301!important}
-html.sbx-pfull #match>.bar .seek{order:9;flex:1 0 100%;height:22px}html.sbx-pfull #match>.bar .seek input{height:22px}html.sbx-pfull #match>.bar #marks{top:-1px}html.sbx-pfull #match>.bar .sbx-pgrp .l{display:none}
-html.sbx-pfull.sbx-pfull #match>.bar{gap:6px}html.sbx-pfull.sbx-pfull #match>.bar .sbx-pgrp button{padding:6px 8px}html.sbx-pfull.sbx-pfull #match>.bar #play{min-width:72px}
+html.sbx-pfull #match>.bar{border-radius:0!important}
 html.sbx-pfull #match>.field{background:transparent;overflow:visible}
 html.sbx-pfull #match>.field #stage{position:absolute;top:0;left:calc(50% - var(--sbx-pw,100%)/2);width:var(--sbx-pw,100%);max-width:none;height:100%}
 html.sbx-pfull #match>.field>:not(#stage){z-index:1}
@@ -301,24 +362,32 @@ html.sbx-pfull.sbx-pfull footer{background:var(--panel,#fff)!important}`;
   // SmallBall's one speed button goes round 1, 2, 4, 8. These press it until it says what you picked.
   const spd = (v) => { const b = $("speed"); for (let i = 0; i < 4 && b && b.textContent !== v; i++) b.click(); };
   const slot = document.createElement("span"); slot.id = "sbx-sc-slot"; slot.className = "sbx-pgrp";   // other soccer tools put their own small buttons here
-  let gS = null, gP = null, gF = null, gN = null;
+  let gS = null, gP = null, gF = null, gN = null, more = null, moreb = null;
   function draw() {
-    const bar = document.querySelector("#match > .bar"); if (!bar || !showing()) { backdrop(); return; }
+    const bar = document.querySelector("#match > .bar"); if (!bar || !showing()) { backdrop(); stick(); return; }
     if (!$("sbx-pitch-css")) { const s = document.createElement("style"); s.id = "sbx-pitch-css"; s.textContent = CSS; document.head.append(s); }
     if (!use) { if (slot.parentNode !== bar) bar.append(slot); return; }
     if (!gP) {
       gS = grp("sbx-pspeed", "Speed", ["1×", "2×", "4×", "8×"].map((v) => [v, v]), (v) => $("speed")?.textContent === v, spd);
-      gP = grp("sbx-pitch", "Pitch", [...Object.entries(SKINS).map(([k, s]) => [k, s.n]), ["", "SmallBall", "SmallBall's own pitch"]], (v) => O.skin === v, (v) => { O.skin = v; still = false; slow = 0; step = 30; keep(); ask(); });
+      gP = grp("sbx-pitch", "Pitch", []);   // a pick list: seven pitches don't fit on one row
+      const sel = document.createElement("select"); sel.setAttribute("aria-label", "Pitch"); sel.title = "Pick the pitch";
+      for (const [k, n] of [...Object.entries(SKINS).map(([k, s]) => [k, s.n]), ["", "SmallBall's own"]]) sel.append(new Option("Pitch: " + n, k));
+      sel.onchange = () => { O.skin = sel.value; still = false; slow = 0; step = 30; keep(); ask(); draw(); }; gP.firstChild.remove(); gP.append(sel); gP.mark = () => { if (sel.value !== O.skin) sel.value = O.skin; };
       gF = grp("sbx-pfullb", "", [["1", "Full page", "The picture behind the whole page, or only in the match window"]], () => O.full, () => { O.full = !O.full; keep(); }); gF.firstChild.remove(); gF.setAttribute("aria-label", "Full page");
       gN = grp("sbx-pnear", "", [["1", "Attack zoom", "The whole pitch, and in close when an attack gets near the goal. Not above 2×."]], () => O.near, () => { O.near = !O.near; keep(); }); gN.firstChild.remove(); gN.setAttribute("aria-label", "Camera");
       gF.querySelector("button").addEventListener("click", () => { born = 0; });
+      // everything that isn't play, speed or the slider waits under one button (Benton, Jan 2: "nice and pretty or minimally invasiv")
+      more = document.createElement("div"); more.id = "sbx-pmore"; more.setAttribute("role", "group"); more.setAttribute("aria-label", "Match options"); more.append(gP, gF, gN, slot);
+      moreb = document.createElement("button"); moreb.type = "button"; moreb.id = "sbx-pmoreb"; moreb.textContent = "Options"; moreb.title = "Pitch, camera, SmallCast, goals and sound"; moreb.setAttribute("aria-controls", "sbx-pmore"); moreb.onclick = () => { O.more = !O.more; keep(); draw(); };
     }
-    if (gS.parentNode !== bar) { $("speed").after(gS); $("follow").after(gN); bar.append(gP, gF, slot); bar.classList.add("sbx-pbar"); }
+    if (gS.parentNode !== bar) { $("speed").after(gS); bar.append(moreb, more); bar.classList.add("sbx-pbar"); }
+    if (more.hidden === O.more) more.hidden = !O.more; moreb.setAttribute("aria-expanded", String(O.more));
+    { const pl = $("play"), go = /pause/i.test(pl.textContent) ? "1" : "0"; if (pl.dataset.go !== go) pl.dataset.go = go; pl.setAttribute("aria-label", pl.textContent); pl.title = pl.textContent; }
     const live = $("speed").hidden; if (gS.hidden !== live) { gS.hidden = live; gS.style.display = live ? "none" : ""; }
     if (gN.hidden === wide()) { gN.hidden = !wide(); gN.style.display = wide() ? "" : "none"; }
     const nf = !O.skin || !wide(); if (gF.hidden !== nf) { gF.hidden = nf; gF.style.display = nf ? "none" : ""; }
-    gS.mark(); gP.mark(); gF.mark(); gN.mark(); ask(); backdrop();
+    gS.mark(); gP.mark(); gF.mark(); gN.mark(); ask(); backdrop(); stick();
   }
-  const go = () => { draw(); addEventListener("hashchange", () => setTimeout(draw, 50)); addEventListener("resize", draw); document.addEventListener("click", () => setTimeout(draw, 0)); setInterval(() => { if (!document.hidden) draw(); }, 400); };
+  const go = () => { draw(); addEventListener("hashchange", () => setTimeout(draw, 50)); addEventListener("resize", draw); addEventListener("scroll", soon, { passive: true }); document.addEventListener("click", () => setTimeout(draw, 0)); setInterval(() => { if (!document.hidden) draw(); }, 400); };
   if (document.readyState === "loading") addEventListener("DOMContentLoaded", go); else go();
 })();

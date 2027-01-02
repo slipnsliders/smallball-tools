@@ -20,7 +20,7 @@
   const feat = (k) => jget("sbx-features")[k] !== false && ![].concat(jget("sbx-sport").off || []).includes(k);   // the switch in kit.js, or "off" for everyone in docs/soccer/flip.json
   const menuOn = () => get("sbx-soc-menu") !== "off" && feat("socnav"), chipsOn = () => get("sbx-soc-chips") !== "off" && feat("socchips");
   const homes = () => !!root.hasAttribute("data-sbx-shmon") && feat("socmy");   // soccer-home.js is here and its My SmallBall is on
-  const logs = () => root.hasAttribute("data-sbx-slogon") && feat("soclog");   // soccer-log.js is here (private kit only so far): without it the Training Log's lines stay out of the menu
+  const logs = () => root.hasAttribute("data-sbx-slogon") && feat("soclog");   // soccer-log.js is here: without it the Training Log's lines stay out of the menu
   const chips = () => { const o = jget("sbx-chips"); return { hide: o.hide && typeof o.hide === "object" ? o.hide : {}, pos: /^(br|bl|tr|tl)$/.test(o.pos) ? o.pos : "br" }; };
   const chipOn = (k) => !chips().hide[k], phone = () => innerWidth <= 700;
   const colour = (c) => (/^#[0-9a-f]{3,8}$/i.test(c || "") ? c : "#416d43");

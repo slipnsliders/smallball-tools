@@ -2,7 +2,7 @@
 (() => {
   "use strict";
   if (!/^\/soccer(?:\/|$)/.test(location.pathname) || window.top !== window) return;
-  const SKINS = ["beach", "street"], WEB = ["https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/docs/skins/soccer/pitch/", "https://smallball.club/skins/soccer/pitch/"];
+  const SKINS = ["beach", "street", "night", "old", "south", "verde"], WEB = ["https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/docs/skins/soccer/pitch/", "https://smallball.club/skins/soccer/pitch/"];
   const from = async (w, f) => { const r = await fetch(w + f); if (!r.ok) throw new Error(f + " " + r.status); return r.blob(); };
   // FileReader, not an ArrayBuffer: Firefox won't let an add-on's script look inside one it fetched on a page
   const b64 = async (f) => { const b = await from(WEB[0], f).catch(() => from(WEB[1], f)); return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(b); }); };

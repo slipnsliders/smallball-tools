@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.475.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.475.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.475.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.475.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.476.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.476.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.476.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.476.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.75 |
@@ -15,7 +15,6 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- 🛟 **Safer kit updates** (computers): the Club Kit checks that a new version is complete before it changes anything, and a cut-short update leaves your old version working.
 - ⚽🃏 **Soccer card packs for owners who started a soccer club** (website, [Rip packs](https://smallball.club/cards/open/)): one 8-card Kickoff Pack for each soccer club you started, with its Founding Club card, its First Eleven and your own men in your club's colors, plus a 4-card Matchday Pack for every day the club plays. Through the end of Soccer Season 1, Sunday, January 10. They show up by themselves when you sign in.
 - ⚽🃏 The soccer card packs now show SmallBall's own soccer men, with no hats, so the cards match the game.
 - 🏆⚽ **Keep the Cup, the SmallBall Soccer ladder** (website, live now): Hold the Hill, but soccer. One club holds the Cup, and everybody below can charge up and take it. Sign-ups are open, new clubs start at the bottom, and the first two clubs in play for the first Cup right away: [smallball.club/cup](https://smallball.club/cup/). You can also sign up, charge and declare Revenge in Discord, and in one tap on the website and in SB Alerts (Tournament Central 4.75), as soon as the bot is switched on for it. Results post by themselves.
@@ -65,6 +64,17 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎨 **On the drawing board** (website): Team Small vs. Team Ball and other Sim Cup ideas being tested, with a link to send yours.
 - 🎬 Website front page: each visit opens on the next picture (ballpark, film, Soccer), and they keep turning while your mouse rests on them.
 - 👋 **Welcome Wagon** (website): [smallball.club/welcome](https://smallball.club/welcome/) lists SmallBall's newest owners. Pick one, copy a starter note, and say hello with a SmallBall Note Card or a game. Its trainer link now carries the club and your words, ready for a kit that can fill the note in. Every card now says when they joined and shows the owner's own little man in their club's colors. New owners who are playing come first, a Recently welcomed list says who said hello, and returning owners have a Welcome back group. The wagon itself rolls across the top of the page.
+
+## January 2, 2027 (Club Kit 1.476.0: the rest of Club Kit Soccer)
+- 🏟 **Four more grounds to watch on:** Big Night, The Old Ground, South American and Cape Verde. Pick one under Options in a match. Goals set off fireworks in the club's colors, and each club gets its own loud end with flags and flares.
+- 📌 **The score stays in view:** scroll down a match and the scoreboard sticks at the top, down to one thin row.
+- 🪪 **The soccer team page matches baseball's:** one box with the stars, kit, buttons and season numbers, and a Skills / Stats / All switch over your men.
+- ⭐ **Star decimals, tier colors and 2005 star stacks** on the soccer pages.
+- 📜 **Soccer Training Log:** a Skill Board, a Gains & Loss Factory, and Learn & Forget for your own men. Gains and losses start counting on your first visit, in that browser.
+- ✅ **Finish training** in both trainers waits for the last reps to save, then shows what every man gained. A short walk-through explains the stations the first time.
+- 🎙 **The soccer booth:** Miles, Boots and Gunnar call the match out loud. It's silent until you press Booth under Options.
+- 🎨 Every man in a match has his own skin tone again. SmallBall's match page was giving them all the same one.
+- 🛟 **Safer kit updates** (computers): the Club Kit checks that a new version is complete before it changes anything, and a cut-short update leaves your old version working.
 
 ## January 2, 2027 (Club Kit 1.475.0: soccer trainers)
 - 📍 **“Send him to” works for every man now (soccer trainers).** It used to turn away a man with under 5 TP while carrying him worked. If he can’t go, it says why.

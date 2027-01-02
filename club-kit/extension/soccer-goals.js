@@ -10,14 +10,27 @@
   const wanted = () => { try { return JSON.parse(localStorage.getItem("sbx-features") || "{}")?.socgoals !== false && !(JSON.parse(localStorage.getItem("sbx-sport") || "{}")?.off || []).includes("socgoals"); } catch (_) { return true; } };
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
-  // ── each man's skin color ── when a match is ready the page makes two lists of eleven names, then two lists of eleven skin numbers (home, away). Only those are read; everything goes by untouched.
-  let TONES = [[], []], names = 0, pair = [];
+  // ── each man's skin color ── when a match is ready the page makes two lists of eleven names, then two lists of eleven skin numbers (home, away).
+  // SmallBall's match player forgets to pass the skin on (fb() in its page, v0.9.62), so every man in a match comes out the same, number 2, though SmallBall sent the right ones with the match.
+  // Here they are put back, by name, from that same answer: the field and the celebrations then show each man as his club page does. Once SmallBall fixes it, this changes nothing.
+  let TONES = [[], []], NM = [], names = 0, pair = [], ROST = null;
+  const get0 = window.fetch;
+  window.fetch = function (u) {
+    const p = get0.apply(this, arguments);
+    try { if (/\/soccer\/api\/matches\/\d+$/.test(String((u && u.url) || u).split("?")[0])) p.then((r) => (r.ok ? r.clone().json() : null)).then((j) => { const r = j?.match?.rosters; if (r) ROST = [r.home, r.away].map((x) => (x?.men || []).map((m) => ({ name: m.name, skin: m.skin })));   /* nothing else is kept: that answer also holds the men's skills */ }).catch(() => {}); } catch (_) {}
+    return p;
+  };
+  function real(o, nm, men) {
+    if (!nm || !men) return; const left = men.slice(), got = nm.map((n) => { const i = left.findIndex((m) => String(m.name) === n); return i < 0 ? -1 : left.splice(i, 1)[0].skin ?? -1; }).map(Number);
+    if (got.filter((v) => v >= 0).length < 8) return;   // another match's men: leave it
+    got.forEach((v, i) => { if (v === 0 || v === 1 || v === 2 || v === 3) o[i] = v; });
+  }
   const from0 = Array.from;
   Array.from = function (a, ...r) {
     const o = from0.call(this, a, ...r);
     try {
       if (a && a.length === 11 && !Array.isArray(a) && Object.keys(a).length === 1 && typeof r[0] === "function") {
-        if (o.every((v) => typeof v === "string")) { names++; pair = []; } else if (names >= 2 && o.every((v) => v === 0 || v === 1 || v === 2 || v === 3)) { pair.push(o); if (pair.length === 2) { TONES = pair; pair = []; names = 0; } }
+        if (o.every((v) => typeof v === "string")) { names++; pair = []; NM = [...NM.slice(-1), o]; } else if (names >= 2 && o.every((v) => v === 0 || v === 1 || v === 2 || v === 3)) { real(o, NM[pair.length], ROST?.[pair.length]); pair.push(o); if (pair.length === 2) { TONES = pair; pair = []; names = 0; } }
       }
     } catch (_) {}
     return o;
@@ -102,6 +115,7 @@
       const kind = window.__sbxGoalPick || (own ? "sad" : L[Math.floor(rnd() * L.length)]); was = kind;
       // it has to be over before the next kick-off
       const next = (tp.moments || []).find((m) => m.t > g.t + 2500 && /^(kick|got|start)$/.test(m.what)), who = own ? 1 - side : side, pool = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter((m) => m !== g.man); for (let q = pool.length - 1; q > 0; q--) { const j = Math.floor(rnd() * (q + 1)); [pool[q], pool[j]] = [pool[j], pool[q]]; }
+      { const seen = [0, 0, 0, 0], T = (m) => TONES[who]?.[m] ?? 2; if (!own) seen[T(g.man)]++; for (let q = 0; q < pool.length; q++) { let b = q; for (let j = q; j < pool.length; j++) if (seen[T(pool[j])] < seen[T(pool[b])]) b = j; seen[T(pool[b])]++; pool.splice(q, 0, pool.splice(b, 1)[0]); } if (own) pool.push(pool.shift()); }   // the mates who run in are a mix of the club's own men
       const S = SCENES[kind](); S.a = g.t + 1100; S.len = Math.min(S.len * 1000, (next ? next.t : end) - S.a - 500); S.side = who; S.man = [own ? pool.pop() : g.man, ...pool]; S.dir = tp.frames[i * W] >= 0 ? 1 : -1; S.seed = Math.round(g.t); S.kind = kind; if (S.len > 2800 && g.man !== 0) PLAN.push(S);
     }
     return PLAN;
@@ -161,7 +175,7 @@
   let b = null;
   function button() {
     const slot = $("sbx-sc-slot") || document.querySelector("#match .bar"); if (!slot || !wanted()) return b?.remove();
-    if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "sbx-goalsb"; b.textContent = "Goals"; b.title = "Goal celebrations: a close-up by the corner flag after each goal, before the kick-off"; b.onclick = () => { O.on = !O.on; try { localStorage.setItem(KEY, JSON.stringify(O)); } catch (_) {} button(); }; }
+    if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "sbx-goalsb"; b.textContent = "Celebrations"; b.title = "Goal celebrations: a close-up by the corner flag after each goal, before the kick-off"; b.onclick = () => { O.on = !O.on; try { localStorage.setItem(KEY, JSON.stringify(O)); } catch (_) {} button(); }; }
     b.setAttribute("aria-pressed", String(!!O.on)); if (b.parentNode !== slot) slot.append(b);
   }
   window.__sbxGoalScenes = () => Object.keys(SCENES);
