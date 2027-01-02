@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" class="one-own-h1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<html lang="en" class="one-own-h1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sim Cup replay · SmallBall.Club</title>
 <meta name="theme-color" content="#0b1428"><meta name="description" content="Watch a Weekend Sim Cup game again, with the big plays marked.">
-<!-- 🎥 TRIAL (Jan 2, 2027): one Night 1 game, for Benton to look at first. Nothing links here until he says yes. app.mjs = this page, film.mjs = reads and draws the
-     recording, games/ = the recordings (positions, names and plays only, never skills), men.bin = SmallBall's own frames, parks from ../play/parks.json.
+<!-- 🎥 Watch an aired Sim Cup game again (Benton, Jan 2, 2027; "Yes. Could you do it for night 1?"). ?g=415 = which game, &play=12 = one play. app.mjs = this page,
+     film.mjs = reads and draws the recording, games/ = the recordings (positions, names and plays only, never skills), games/index.json = which games have one (box.js
+     shows its Watch button from that), men.bin = SmallBall's own frames, parks from ../play/parks.json. SimBall mark: ../img/simball.svg.
      Test: node tools/simcup-replay-test.mjs -->
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -29,24 +30,25 @@ button,input,select{font:inherit;color:inherit}main button{cursor:pointer}:is(bu
 .tl{grid-column:1/-1;position:relative;padding-top:20px}.tl input{width:100%;margin:0;height:34px;accent-color:var(--gold);display:block}.tl i{position:absolute;top:2px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#56648a}.tl i.d{background:var(--gold)}.tl div{display:flex;justify-content:space-between;color:var(--muted);font-size:15px}
 .fin{grid-column:1/-1;background:var(--panel);border:2px solid var(--gold);border-radius:14px;padding:18px 20px}.fin h2{color:var(--gold)}.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .fine{color:var(--muted);font-size:15.5px;margin-top:30px;max-width:85ch}.fine a{color:#9ec5ff}#say{position:absolute;left:-9999px}
-.pre{background:#f2b705;color:#1b1400;font-weight:600;padding:8px 14px;border-radius:10px;margin-bottom:14px}.own{display:block;font:600 15px/1.1 Barlow,sans-serif;color:var(--muted)}.lead .own{display:inline;font-size:inherit;color:inherit}a.alt{text-decoration:none;display:inline-flex;align-items:center}
+.rule{display:inline-block;margin:8px 6px 0 0;padding:3px 11px;border:1px solid var(--edge);border-radius:999px;background:var(--in);font-size:16px;font-weight:600}#list label{display:block;font-weight:700;margin-top:18px}#find{width:100%;max-width:520px;min-height:48px;margin-top:4px;border:2px solid var(--edge);border-radius:10px;background:var(--in);padding:4px 14px}#find::placeholder{color:var(--muted);opacity:1}#games h2{margin:26px 0 8px}#games p{margin-top:16px}.gs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr));gap:8px}.gs a{display:block;height:100%;background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:10px 14px;color:var(--ink);text-decoration:none}.gs a:hover{border-color:var(--gold)}.gs b{color:#fff}.gs small{color:var(--muted);font-size:15px}.gs a>small{display:block;margin-top:2px}.simb{display:block;height:34px;width:auto;margin-bottom:10px}.call{position:relative}.call.idle::before{content:"";width:170px;height:31px;background:url(../img/simball.svg) center/contain no-repeat}.own{display:block;font:600 15px/1.1 Barlow,sans-serif;color:var(--muted)}.lead .own{display:inline;font-size:inherit;color:inherit}a.alt{text-decoration:none;display:inline-flex;align-items:center}
 .gate{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.gate button{text-align:left;background:var(--panel);border:2px solid var(--gold);border-radius:14px;padding:14px 18px}.gate button:hover{background:#1c3262}.gate b{display:block;font:800 28px/1.1 var(--cond);color:var(--gold)}
 .ways{display:flex;gap:0;border:2px solid var(--gold);border-radius:12px;overflow:hidden}.ctl .ways button{border:0;border-radius:0;min-height:44px}.ctl .ways [aria-pressed=true]{background:var(--gold);color:#1b1400}#play:not(.on) :is(.ctl,.tl,.row){display:none}.row{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
 .sb td:first-child{line-height:1.05}
 @media(max-width:1000px){.game{grid-template-columns:minmax(0,1fr)}.pbp{max-height:230px;order:2}.row,.fin{order:1}}
-@media(max-width:700px){main{padding:12px 10px 30px}.sb{padding:6px 10px;gap:4px 10px}.sb table{font-size:17px}.sb td,.sb th{padding:0 2px;min-width:16px}.sb th{font-size:15px}.sb td:first-child{max-width:112px}.cnt{margin:0;width:100%;justify-content:space-between;font-size:20px}.cnt svg{height:36px;width:48px}.ctl button{flex:1 1 auto;padding:8px 10px}.spd{width:100%;margin:0}.spd input{flex:1}.gate{grid-template-columns:minmax(0,1fr)}.gate button{padding:10px 16px}.ways{width:100%}.ctl .ways button{flex:1;white-space:nowrap;padding:8px 4px}#sndb{order:1}.pre{font-size:16px}}
+@media(max-width:700px){main{padding:12px 10px 30px}.sb{padding:6px 10px;gap:4px 10px}.sb table{font-size:17px}.sb td,.sb th{padding:0 2px;min-width:16px}.sb th{font-size:15px}.sb td:first-child{max-width:112px}.cnt{margin:0;width:100%;justify-content:space-between;font-size:20px}.cnt svg{height:36px;width:48px}.ctl button{flex:1 1 auto;padding:8px 10px}.spd{width:100%;margin:0}.spd input{flex:1}.gate{grid-template-columns:minmax(0,1fr)}.gate button{padding:10px 16px}.ways{width:100%}.ctl .ways button{flex:1;white-space:nowrap;padding:8px 4px}#sndb{order:1}}
 </style><script src="../../assets/sitebar.js?v=20270102b" defer></script><link rel="stylesheet" href="../../assets/one-style.css?v=1"></head><body>
 <script src="../nav.js?v=4"></script><script src="../bracket.js?v=4"></script>
 <main>
-<p class="pre">A first try. Only people with this link can find it.</p>
+<img class="simb" src="../img/simball.svg" width="690" height="124" alt="SimBall">
 <h1 id="t">Sim Cup replay</h1><p class="lead" id="w"></p>
 <p id="load" role="status" style="margin-top:16px">Getting the game…</p>
+<div id="list" hidden><label for="find">Find a club or an owner</label><input id="find" type="search" autocomplete="off" placeholder="Club, owner or ID number"><div id="games"></div></div>
 <div id="play" hidden><div class="game" style="margin-top:14px"><div class="gate" id="gate"></div><section class="sb" id="sb" aria-label="Scoreboard"></section>
-<div class="stand"><section class="park"><img id="pk" alt=""><canvas id="lv" hidden aria-hidden="true"></canvas><canvas id="cv" role="img" aria-label="The game on the field"></canvas></section><div class="call" id="call"><b></b><span></span></div></div>
+<div class="stand"><section class="park"><img id="pk" alt=""><canvas id="lv" hidden aria-hidden="true"></canvas><canvas id="cv" role="img" aria-label="The game on the field"></canvas></section><div class="call idle" id="call"><b></b><span></span></div></div>
 <section class="pbp"><h3>Play by play</h3><ol id="pbp"></ol></section>
 <div class="ctl"><button id="pp">Play</button><button id="bk">Previous</button><button class="big" id="nx">Next highlight</button><div class="ways" id="ways" role="group" aria-label="What to watch"></div><button id="sndb" aria-pressed="false">Sound off</button><label class="spd">Speed<input type="range" id="spd" min="0" max="3" step="1"><output id="spo"></output></label></div>
 <div class="tl"><div id="dots"></div><input type="range" id="scrub" min="0" step="1" aria-label="Anywhere in the game"><div><span>First pitch</span><span>Dots are big plays</span><span>Final out</span></div></div>
 <section class="fin" id="over" hidden></section>
-<div class="row"><label class="chk"><input type="checkbox" id="nmz">Names on the field</label><button class="alt" id="link">Copy a link to this play</button></div></div></div>
+<div class="row"><label class="chk"><input type="checkbox" id="nmz">Names on the field</label><button class="alt" id="link">Copy a link to this play</button><a class="alt" href="./">More games</a></div></div></div>
 <p class="fine">This is the game as it aired, played by SmallBall’s own engine. Simulated by fans, not an official SmallBall game. Crowd sounds are from Lithodora’s pack (<a href="https://github.com/slipnsliders/smallball-tools/blob/main/docs/hit/sfx/CREDITS.md">credits</a>).</p><div id="say" role="status"></div>
-</main><script type="module" src="app.mjs?v=1"></script></body></html>
+</main><script type="module" src="app.mjs?v=2"></script></body></html>
