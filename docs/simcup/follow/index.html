@@ -45,7 +45,7 @@ select{font:inherit;width:100%;max-width:460px;padding:12px;border-radius:10px;b
 .how{margin:26px 0 0}.how h2{margin:0 0 6px;font-size:22px;color:#fff}.how p{margin:0 0 8px}
 @media(max-width:480px){.if{grid-template-columns:1fr}.team h3,.next,.if,.now,.why,.ft{margin-left:14px;margin-right:14px}.team summary{padding:12px 14px}.path{padding:0 14px 6px}}
 </style><script src="../../assets/sitebar.js?v=20270101b" defer></script><link rel="stylesheet" href="../../assets/one-style.css?v=1">
-</head><body><script src="../nav.js?v=2"></script>
+</head><body><script src="../nav.js?v=3"></script><script src="../bracket.js?v=1"></script>
 <main class="wrap wide">
 <h1>Follow my team</h1><p class="sub" id="sub" role="status">Loading…</p>
 <div class="bar" id="bar" hidden><label for="add">Pick the clubs to follow</label><select id="add"></select></div>
@@ -61,60 +61,10 @@ select{font:inherit;width:100%;max-width:460px;padding:12px;border-radius:10px;b
   function get(q, o) { return fetch(API + q, o || { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (x) { if (!x.ok) throw 0; return x; }); }
   function when(t) { return new Date(t).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'America/New_York' }) + ', ' + new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' ET'; }
   function night(k) { var t = (D.nights || [])[k - 1]; return !t ? '' : Date.now() > t && Date.now() < t + 5 * 36e5 ? 'Tonight, on the air now' : when(t); }
-  // the bracket's shape for so many clubs: every game's number, round, night and the two games its clubs come from (planBracket() in the kit)
-  function shape(bk, count, pis) {
-    var OFF = bk === 5 ? 800 : bk === 6 ? 900 : (bk - 1) * 200, N = count - pis, straight = N - pis, S = 4, BY = {}, RT = [], i, k, r; while (S < N) S *= 2; var R = Math.log2(S), o = [1];
-    while (o.length < S) o = o.reduce(function (a, x) { return a.concat([x, o.length * 2 + 1 - x]); }, []);
-    var PI = []; for (i = 0; i < pis; i++) { PI.push({ side: 'P', rd: 0, src: [{ pi: [i, 0] }, { pi: [i, 1] }], n: OFF + 151 + i, night: 1, lab: 'Play-In' }); BY[PI[i].n] = PI[i]; }
-    var club = function (s) { return s <= straight ? { seed: s } : s <= N ? { w: PI[s - straight - 1] } : null; }, mk = function (side, rd, a, b) { return { side: side, rd: rd, src: [a, b] }; };
-    var win = function (m) { return m.src[0] && m.src[1] ? { w: m } : m.src[0] || m.src[1]; }, lose = function (m) { return m.src[0] && m.src[1] ? { l: m } : null; }, W = [[]], L = [], n = OFF, hi = 1;
-    for (i = 0; i < S / 2; i++) W[0].push(mk('W', 0, club(o[i * 2]), club(o[i * 2 + 1])));
-    for (r = 1; r < R; r++) { W[r] = []; for (i = 0; i < S >> (r + 1); i++) W[r].push(mk('W', r, win(W[r - 1][i * 2]), win(W[r - 1][i * 2 + 1]))); }
-    for (k = 0; k < R - 1; k++) { var c = S >> (k + 2), from = k ? L[2 * k - 1].map(win) : W[0].map(lose); L[2 * k] = []; L[2 * k + 1] = [];
-      for (i = 0; i < c; i++) L[2 * k].push(mk('L', 2 * k, from[i * 2], from[i * 2 + 1])); for (i = 0; i < c; i++) L[2 * k + 1].push(mk('L', 2 * k + 1, win(L[2 * k][i]), lose(W[k + 1][k % 2 ? (i + (c >> 1)) % c : c - 1 - i]))); }
-    var f1 = mk('F', 0, win(W[R - 1][0]), win(L[2 * R - 3][0])), all = [W[0], L[0]]; for (k = 0; k < R - 1; k++) { all.push(W[k + 1], L[2 * k + 1]); if (L[2 * k + 2]) all.push(L[2 * k + 2]); } all.push([f1]);
-    var small = { 2: { W0: 1, L0: 2 }, 3: { W0: 1, L0: 1, W1: 2, L1: 2 }, 4: { W0: 1, L0: 1, W1: 1, L1: 2, L2: 2, W2: 2 } }[R], nl = 2 * R - 2;
-    all.forEach(function (rd) { var g = rd.filter(function (m) { return m.src[0] && m.src[1]; }), a = g[0]; if (!a) return;
-      hi = Math.max(hi, a.side === 'F' ? 3 : small ? small[a.side + a.rd] || 3 : a.side === 'W' ? (a.rd <= 1 ? 1 : a.rd >= R - 2 ? 3 : 2) : a.rd === 0 ? 1 : a.rd >= 2 * R - 6 ? 3 : 2);
-      g.forEach(function (m) { m.n = ++n; m.night = hi; BY[n] = m; m.lab = m.side === 'F' ? 'Grand final' : m.side === 'W' ? (m.rd === R - 1 ? 'Winners final' : m.rd === 0 ? 'Round 1' : m.rd === R - 2 ? 'Winners semifinal' : 'Winners round ' + (m.rd + 1)) : m.rd === nl - 1 ? 'Losers final' : m.rd === nl - 2 ? 'Losers semifinal' : 'Losers round ' + (m.rd + 1); }); });
-    return { BY: BY, GF: f1.n, bye: W[0].some(function (m) { return !(m.src[0] && m.src[1]); }) };
-  }
-  var SH = {};
-  // who gets which seed: the same sum as seeded() and playin() in the private repo's scripts/simcup-field.py (by stars, one owner's clubs kept apart), so change them together. o = a number per owner, off the sign-up list
-  function seeds(list) {
-    var C = list.map(function (c) { return { id: c.id, n: c.n, s: Math.round(c.st * 10), o: c.o, pi: c.pi }; }), by = function (a, b) { return b.s - a.s || a.id - b.id; }, fold = function (n) { var o = [1]; while (o.length < n) o = o.reduce(function (a, x) { return a.concat([x, o.length * 2 + 1 - x]); }, []); var p = {}; o.forEach(function (x, i) { p[x] = i; }); return p; }, meet = function (p, q) { var r = 0; while (p !== q) { p >>= 1; q >>= 1; r++; } return r; };
-    var swap = function (L, i, j) { var x = L[i]; L[i] = L[j]; L[j] = x; };
-    function main(L) {
-      L.sort(by); var N = L.length, S = 2, lo = 0, hi = 1, T, i, j; while (S < N) S *= 2; var pos = fold(S);
-      var clash = function () { var v = 0; for (var i = 0; i < N; i++) for (var j = 0; j < i; j++) if (L[i].o && L[i].o === L[j].o) { var r = meet(pos[i + 1], pos[j + 1]); v += r < 4 ? Math.pow(100, 4 - r) : r === 4 ? 1 : 0; } return v; };
-      var best = clash(), moved = true; while (best && moved) { moved = false; T = []; for (lo = 0, hi = 1; lo < N; j = hi * 2, lo = hi, hi = j) for (i = lo; i < Math.min(hi, N); i++) for (j = i + 1; j < Math.min(hi, N); j++) T.push([i, j, Math.abs(L[i].s - L[j].s)]); T.sort(function (a, b) { return a[2] - b[2]; });
-        for (i = 0; i < T.length; i++) { swap(L, T[i][0], T[i][1]); var v = clash(); if (v < best) { best = v; moved = true; break; } swap(L, T[i][0], T[i][1]); } }
-      return L;
-    }
-    if (C.length <= 32) return { C: main(C), P: [] };
-    var G = C.length - 32, late = C.filter(function (c) { return c.pi; }).sort(by), D0 = main(C.filter(function (c) { return !c.pi; })), P = [], pos = fold(32), i, j, k; if (late.length !== 2 * G) return null; for (i = 0; i < G; i++) P.push([late[i], late[2 * G - 1 - i]]);
-    var cost = function () { var W = D0.map(function (c) { return [c.o]; }).concat(P.map(function (p) { return [p[0].o, p[1].o]; })), v = 0; P.forEach(function (p) { if (p[0].o && p[0].o === p[1].o) v += 1e6; });
-      for (var i = 0; i < 32; i++) for (var j = Math.max(i + 1, D0.length); j < 32; j++) if (W[i].some(function (x) { return x && W[j].indexOf(x) >= 0; })) v += { 1: 10000, 2: 100, 3: 1 }[meet(pos[i + 1], pos[j + 1])] || 0; return v; };
-    var best = cost(), moved = true, T = []; for (k = 1; k < G; k++) for (i = 0; i + k < G; i++) T.push([i, i + k]);
-    while (best && moved) { moved = false; for (k = 0; k < T.length && !moved; k++) for (j = 0; j < 2; j++) { var a = P[T[k][0]], b = P[T[k][1]], go = function () { if (j) swap(P, T[k][0], T[k][1]); else { var x = a[1]; a[1] = b[1]; b[1] = x; } }; go(); var v = cost(); if (v < best) { best = v; moved = true; break; } go(); } }
-    return { C: D0, P: P };
-  }
+  // the bracket itself (shape, seeds, who fills a slot) is in ../bracket.js, shared with the Brackets page and the Sim Cup home page
+  var SH = {}, goes = SimBracket.goes, out = SimBracket.out;
   function field() { return D.in.length ? D.in : (UP.in || []).filter(function (c) { return !c.wait; }); }   // before the lock: today's sign-ups, so the page is a preview
-  function plan(bk) {   // null when the aired games don't fit: then the page says less instead of guessing
-    if (SH[bk] !== undefined) return SH[bk]; var L = field().filter(function (c) { return c.bk === bk; }); if (L.length < 3) return SH[bk] = null; var s = shape(bk, L.length, L.filter(function (c) { return c.pi; }).length / 2); s.G = {};
-    var ok = D.games.every(function (g) { if (g.bk !== bk || g.br === 'X') return true; s.G[g.id] = g; var m = s.BY[g.id]; if (g.id === s.GF + 1) return g.br === 'F'; return m && m.side === g.br && (g.br === 'P' || g.br === 'F' || m.rd + 1 === g.rd); });
-    // the seeds, worked out from the sign-up list; dropped for good if one aired game has other clubs in it
-    var U = {}; (UP.in || []).forEach(function (c) { U[c.id] = c; }); var F = L.map(function (c) { return U[c.id]; }); s.Q = ok && UP.n === D.n && F.every(function (c) { return c && c.st != null && c.o; }) ? seeds(F) : null;
-    if (s.Q) for (var id in s.G) { var m = s.BY[id], g = s.G[id]; if (m && m.src.some(function (x) { var c = x.seed ? s.Q.C[x.seed - 1] : x.pi ? s.Q.P[x.pi[0]][x.pi[1]] : null; return c && c.id !== g.a.id && c.id !== g.b.id; })) { s.Q = null; break; } }
-    return SH[bk] = ok ? s : null;
-  }
-  function goes(s, n, k) { for (var id in s.BY) if (s.BY[id].src.some(function (x) { return x && x[k] && x[k].n === n; })) return s.BY[id]; return null; }   // the game this one's winner (w) or loser (l) goes to
-  function out(s, x) {   // who fills a slot, when it has aired
-    var c = !s.Q ? null : x.seed ? s.Q.C[x.seed - 1] : x.pi ? s.Q.P[x.pi[0]][x.pi[1]] : null; if (c) return c;
-    var m = x.w || x.l, g = m && s.G[m.n]; if (g) { var a = g.a.s > g.b.s; return (x.w ? a : !a) ? g.a : g.b; }
-    if (!m) return { t: 'an opponent we meet on the show' }; var A = m.src.map(function (y) { return out(s, y).n; });
-    return { t: (x.w ? 'the winner of ' : 'the loser of ') + (A[0] && A[1] ? A[0] + ' vs. ' + A[1] : 'a ' + m.lab.toLowerCase() + ' game') };
-  }
+  function plan(bk) { return SH[bk] !== undefined ? SH[bk] : (SH[bk] = SimBracket.plan(bk, field(), D, UP)); }
   function first(s, id) {   // { m, op }: where a club starts, when the seeds are known
     for (var k in s ? s.BY : {}) { var m = s.BY[k], i = m.src.findIndex(function (x) { return (x.seed || x.pi) && out(s, x).id === id; }); if (i >= 0) return { m: m, op: out(s, m.src[1 - i]) }; } return null;
   }
@@ -127,6 +77,7 @@ select{font:inherit;width:100%;max-width:460px;padding:12px;border-radius:10px;b
     var f1 = u && !u.wait && first(plan(bk), id), bye = f1 && f1.m.side === 'W' && f1.m.rd > 0 ? 'No game in Round 1: it goes straight to the next round. ' : ''; if (early && f1) O.line = BK[bk] + '. Now: ' + f1.m.lab + ', vs. ' + (f1.op.n || f1.op.t);
     if (early) return done((u && !u.wait ? now('', 'Signed up', 'Brackets are set at the deadline' + (UP.close ? ', ' + when(UP.close) : '') + '.') + (f1 ? next('If sign-ups closed now: ' + f1.m.lab, 'vs. ' + esc(f1.op.n || f1.op.t), bye + 'This can change until the deadline.') : next('First night', D.nights[0] ? when(D.nights[0]) : 'Soon', 'Your first opponent comes out on the show.')) : u ? now('w', 'On the waiting list', 'It gets in if a spot opens before the deadline.', 'Waiting') : now('o', 'Not signed up this weekend', '<a href="../#sign">Sign it up</a>.', 'Not in')) + end);
     if (!c) return done(now('o', 'Not in this weekend', later ? 'It\'s signed up for the next Sim Cup.' : '<a href="../#sign">Sign up for the next one</a>.', 'Not in') + end);
+    if (((plan(bk) || {}).gone || []).indexOf(id) >= 0) return done(now('o', 'Left out at the lock', 'A club needs a Good Match game on file to play. Play one before the next deadline and it\'s ready.', 'Left out') + end);
     var G = D.games.filter(function (g) { return g.a.id === id || g.b.id === id; }).sort(function (x, y) { return (y.br === 'P') - (x.br === 'P') || x.id - y.id; }), R = G.filter(function (g) { return g.br !== 'X'; }), w = 0, l = 0, pl = false;
     R.forEach(function (g) { var q = lg(g, id); if (q[0].s > q[1].s) w++; else { l++; if (g.br === 'P') pl = true; } });
     var res = ((D.res && D.res[bk]) || {}).places, at = res ? res.indexOf(id) : -1, rec = w + ' and ' + l, s = plan(bk), last = R[R.length - 1], won = last && lg(last, id)[0].s > lg(last, id)[1].s, top = s && won && (last.id === s.GF + 1 || (last.id === s.GF && !l)), alive = !pl && l < 2 && !res && !top;
