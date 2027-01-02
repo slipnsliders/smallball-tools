@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- ⠿ **Drag your SB Alerts sections into order** (website, live now): in [SB Alerts](https://smallball.club/alerts/), open 🗂 Arrange your sections and drag a section by its ⠿, with a mouse or a finger. The ▲ and ▼ buttons still work.
 - 🤖 **Sim Cup bets on a club that never plays are refunded** (Hold the Hill 4.94, live now): if a club you bet on is left out because it had no Good Match on file, you get your Club Bucks back.
 - 📱 **Hold the Hill fits on phones** (website): the [Hill page](https://smallball.club/hill/) no longer slides sideways, and the Club Bucks table shows every column.
 - ⚔️🃏 **Rivalry cards and Rivalry Packs** (website, live now): every rivalry your clubs have is a card on [your passport](https://smallball.club/cards/passport/#rivals), in SmallBall play and in each league, and it grows at 10, 25 and 50 games. A free 5-card [Rivalry Pack](https://smallball.club/cards/open/#rivalry) comes every week.
