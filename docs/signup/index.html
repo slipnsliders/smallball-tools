@@ -36,7 +36,7 @@ button:disabled{opacity:.6;cursor:progress}
 </head><body><div class="wrap">
 <div class="kick">🏆 SBTC tournaments</div>
 <h1>🏆 Sign up in one tap</h1>
-<p class="lead">Every SBTC tournament taking sign-ups, with your clubs: tap to sign up or withdraw, no Discord needed. <b>Slow Pitch</b> runs <b>once every SmallBall season</b>. Sign-ups open as soon as the last one has a champion and close at <b>9 AM Eastern the morning after the new season starts</b>; your stars then decide main Slow Pitch or Minor League. Tap to put your club back in, or turn on <b>🔁 every season</b> and never think about it again. Changed your mind? Withdraw here too, any time before sign-ups close.</p>
+<p class="lead">Every SBTC tournament taking sign-ups, with your clubs: tap to sign up or withdraw, no Discord needed. <b>Slow Pitch</b> runs <b>once every SmallBall season</b>. Sign-ups open as soon as the last one has a champion and close at <b>9 AM Eastern the morning after the new season starts</b>; your stars then decide your league: <b>7.9★ and under</b> is the Minor League, <b>8★ and up</b> is the Major League. Once a club has been above 7.9★, it stays in the Majors for good. Tap to put your club back in, or turn on <b>🔁 every season</b> and never think about it again. Changed your mind? Withdraw here too, any time before sign-ups close.</p>
 
 <div class="card" id="v-in" hidden>
   <h2>Sign in with your email</h2>
@@ -70,7 +70,7 @@ button:disabled{opacity:.6;cursor:progress}
     $('who').hidden = false; $('who').innerHTML = 'Signed in as ' + esc(ME.e) + ' · <a href="#" id="out">not you?</a>';
     $('out').onclick = function (e) { e.preventDefault(); try { localStorage.removeItem('sbx-signup-me'); } catch (x) { } ME = null; box.hidden = true; $('who').hidden = true; $('v-in').hidden = false; };
     var open = o.open || [], au = o.auto || [];
-    var autoCard = au.length ? '<div class="card"><h2>🔁 Sign me up every season</h2><p class="sub">Off to start. Turned on, the club is signed up for each new Slow Pitch by itself (main or Minor League by its stars). You can still withdraw from any one.</p>' +
+    var autoCard = au.length ? '<div class="card"><h2>🔁 Sign me up every season</h2><p class="sub">Off to start. Turned on, the club is signed up for each new Slow Pitch by itself (Major or Minor League by its stars). You can still withdraw from any one.</p>' +
       au.map(function (c) { return '<label class="tog"><input type="checkbox" data-auto="' + esc(c.id) + '"' + (c.on ? ' checked' : '') + '><span>' + esc(c.n) + '<small>#' + esc(c.id) + (c.on ? ' · on' : '') + '</small></span></label>'; }).join('') + '</div>' : '';
     if (!open.length) { box.innerHTML = '<div class="card"><h2>No sign-ups open right now</h2><p class="sub">Nothing is taking sign-ups right now. Slow Pitch reopens as soon as the one being played has a champion. We\'ll email you then.</p></div>' + autoCard; wire(box); return; }
     box.innerHTML = open.map(function (t) {

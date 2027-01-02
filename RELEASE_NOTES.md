@@ -8,13 +8,14 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.465.4 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.70 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.74 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.93 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- ⚾🌱 **Slow Pitch: the line between the leagues is 7.9★** (website and Discord, live now; Tournament Central 4.74): 7.9★ and under plays in the Minor League, 8★ and up in the Major League. Once a club has been above 7.9★ it stays a Major League club for good, so nobody bounces back and forth.
 - 🎲 **Try a game of Sim Cup Ball** (website, live now): bring your club to [smallball.club/simcup/play](https://smallball.club/simcup/play/), pick an opponent that steals, hits batters, bunts, empties its bench or swings for the fence, and watch the whole game. Change your calls any time, even mid-game, and share a link to the exact game. The odds are our own, not SmallBall's engine.
 - 🏟 **Try a game now looks like SmallBall** (website, live now): the replay is played in SmallBall's own stadiums, with the crowd and water moving. Your club plays in its own home park, or pick any of the twelve. The park shows baseball only, with the score above it. Crowd sounds are there if you turn them on.
 - 🎚 **Sliders on the Sim Cup Manager** (website, live now): drag a ball to set steals, bunts, the bullpen and the rest, or move them all at once with "How you manage". Your saved plans stay as they are.
