@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.490.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.490.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.490.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.490.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.491.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.491.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.491.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.491.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.77 |
@@ -84,6 +84,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎨 **On the drawing board** (website): Team Small vs. Team Ball and other Sim Cup ideas being tested, with a link to send yours.
 - 🎬 Website front page: each visit opens on the next picture (ballpark, film, Soccer), and they keep turning while your mouse rests on them.
 - 👋 **Welcome Wagon** (website): [smallball.club/welcome](https://smallball.club/welcome/) lists SmallBall's newest owners. Pick one, copy a starter note, and say hello with a SmallBall Note Card or a game. Its trainer link now carries the club and your words, ready for a kit that can fill the note in. Every card now says when they joined and shows the owner's own little man in their club's colors. New owners who are playing come first, a Recently welcomed list says who said hello, and returning owners have a Welcome back group. The wagon itself rolls across the top of the page.
+
+## January 2, 2027 (Club Kit 1.491.0)
+- **Soccer, Train in Background:** in both soccer trainers, press Background above the field (or open Trainer settings) and your men keep training when you switch tabs or minimize the window, until their TP runs out. Nobody is sent anywhere. On a phone or iPad the page sleeps, so the time away is made up when you come back.
+- **Soccer, everyone rests:** going from the Deluxe Trainer to the Standard now sends everyone to rest, as opening either one does.
 
 ## January 2, 2027 (Club Kit 1.490.0)
 - ↕️⚽ **Sort your men by TP in the soccer trainers.** Standard and Deluxe: press **TP** above the list of men for most TP first, again for least first. **Squad** puts them back. On a phone or iPad it's the **Sort** button at the start of the row. It remembers your pick, and nobody changes places while your mouse or finger is on the list.

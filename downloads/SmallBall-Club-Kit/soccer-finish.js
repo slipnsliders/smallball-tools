@@ -186,7 +186,7 @@ ${B}.zz{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:1
 @media (max-width:700px){#sbx-sfin{padding:8px}${B}.box{padding:14px 12px 0}${B}.acts{margin:10px -12px 0;padding:8px 12px calc(10px + env(safe-area-inset-bottom));gap:6px}${B}.acts .bt{flex:1 1 30%;padding:12px 6px;white-space:nowrap}${B}.msg{flex:1 0 100%}${B}.msg:empty{display:none}${B}.pl,${B}:is(th,td).lf,${B}.nil{display:none}${B}.ab{display:inline}${B}table{font-size:12.5px}${B}:is(th,td){padding:8px 1px}${B}:is(th,td):first-child{max-width:74px}${B}th,${B}th button{font-size:11.5px}}`;
     document.head.append(st);
   }
-  window.__sbxSocFin = { finish, get still() { return still; }, get session() { return S[clubId()] || null; } };
+  window.__sbxSocFin = { tick, finish, get still() { return still; }, get session() { return S[clubId()] || null; } };
   tick(); setInterval(() => { if (!document.hidden) tick(); }, 500); addEventListener("pagehide", keep);
   new MutationObserver(tick).observe($("training") || document.body, { attributes: true, attributeFilter: ["hidden", "class"] });
 })();

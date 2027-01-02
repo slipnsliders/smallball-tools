@@ -1,5 +1,5 @@
 {
-"version": "1.490.0",
+"version": "1.491.0",
 "files": [
 {
 "p": "PlayerOptimizer-III-README.txt",
@@ -118,8 +118,8 @@
 },
 {
 "p": "kit.js",
-"h": "742d53a1ce259923d5af7c586f99c2114b86098751d32e5cef50b7ed333a8015",
-"s": 4458297
+"h": "664c970fd38c0bcfd393c442365704fd2f2422d1d13b44f594feaf389c73a75f",
+"s": 4459060
 },
 {
 "p": "kokoro/README.md",
@@ -412,6 +412,11 @@
 "s": 17954
 },
 {
+"p": "soccer-bg.js",
+"h": "e7e3a802d980027b1c72da3b548732315d4f88f36c18bb8c77db9a344a35aed3",
+"s": 8944
+},
+{
 "p": "soccer-booth-art.js",
 "h": "4d971c525a610e48fb77ba1c2f7d341ddb58a8e8368d7484c8cc23188ed1e342",
 "s": 101285
@@ -443,8 +448,8 @@
 },
 {
 "p": "soccer-drills.js",
-"h": "9e69ea6e71a8eeb5a255f31042d9595c9bd71e4977541961bd0b26ba92a12be3",
-"s": 49599
+"h": "fb9447cd09bc3e8a831ab936198731eb82e1ce98d99e3bc64740fcad58738a8b",
+"s": 49605
 },
 {
 "p": "soccer-fans.js",
@@ -453,8 +458,8 @@
 },
 {
 "p": "soccer-finish.js",
-"h": "2920babc8751ef484e11b0be85b226ac0b1bead392ab055ce83995cac7f4c3e3",
-"s": 32535
+"h": "381f460f50621bcbe227984f0d0238a4a61386d61f649a6c34519cd3de7fe562",
+"s": 32541
 },
 {
 "p": "soccer-fx.js",
@@ -543,8 +548,8 @@
 },
 {
 "p": "soccer-speed.js",
-"h": "94a23a95c6f3970e744afb1af88f28f1602d937dfa097c2989731205a6d35088",
-"s": 5709
+"h": "720eee64b692c14baed99b17545e05523f80b1516db2eef4db4c7046967bd7ac",
+"s": 5791
 },
 {
 "p": "soccer-squad.js",
@@ -553,8 +558,8 @@
 },
 {
 "p": "soccer-st.js",
-"h": "ebc0da68ec65efc4698537ee35f5a84e34614496ef4acaf07ec1b145a54d38d1",
-"s": 86533
+"h": "46a07f6e445bd41a6506e4b0a84165341cf978333c615a59fd2088f3f015c06f",
+"s": 87982
 },
 {
 "p": "soccer-stars.js",
@@ -598,8 +603,8 @@
 },
 {
 "p": "manifest.json",
-"h": "4dcc9611afa07699343347be0a3ea0b3c2c85cbb4c8d62657bf866b5ec9a71e4",
-"s": 5255
+"h": "c53df6dd5b6e5a27a60e90290f8a692d127579cea52d96796d7b5fa8a4947fcc",
+"s": 5271
 }
 ]
 }
