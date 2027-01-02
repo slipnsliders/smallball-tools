@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" class="one-own-h1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Sim Cup replay · SmallBall.Club</title>
+<meta name="theme-color" content="#0b1428"><meta name="description" content="Watch a Weekend Sim Cup game again, with the big plays marked.">
+<!-- 🎥 TRIAL (Jan 2, 2027): one Night 1 game, for Benton to look at first. Nothing links here until he says yes. app.mjs = this page, film.mjs = reads and draws the
+     recording, games/ = the recordings (positions, names and plays only, never skills), men.bin = SmallBall's own frames, parks from ../play/parks.json.
+     Test: node tools/simcup-replay-test.mjs -->
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1428;--panel:#0e1b33;--in:#15264a;--edge:#2a3c66;--ink:#f4ebd9;--muted:#b3bed6;--gold:#f2b705;--cond:"Barlow Condensed","Arial Narrow",sans-serif;--slab:"Alfa Slab One",Rockwell,Georgia,serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:18px 16px 40px}h1,h2,h3,p{margin:0}
+main h1{font:400 clamp(30px,4.6vw,48px)/1.04 var(--slab);color:#fff;text-wrap:balance}.lead{margin-top:8px;max-width:62ch;font-size:18px}
+main h2{font:400 clamp(22px,2.6vw,28px)/1.1 var(--slab);color:#fff}
+button,input,select{font:inherit;color:inherit}main button{cursor:pointer}:is(button,input,a,summary):focus-visible{outline:3px solid #fff;outline-offset:2px}
+.go{border:0;border-radius:999px;background:var(--gold);color:#1b1400;font-weight:700;font-size:18px;min-height:50px;padding:10px 26px}.alt{border:2px solid var(--gold);border-radius:999px;background:none;color:var(--gold);font-weight:700;min-height:46px;padding:8px 18px}
+/* the game */
+.game{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;margin-top:4px}.sb{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;background:#071021;border:2px solid var(--gold);border-radius:12px;padding:8px 16px}
+.sb table{border-collapse:collapse;font:800 20px/1.25 var(--cond)}.sb td,.sb th{padding:0 7px;text-align:center;color:#cfd8ee;min-width:24px}.sb th{color:#8d9ab8;font-size:17px}.sb td:first-child{text-align:left;color:#fff;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:0}.sb .now{color:var(--gold)}.sb .rhe{color:#fff}.sb td.rhe:first-of-type{color:var(--gold)}
+.cnt{display:flex;gap:16px;align-items:center;margin-left:auto;font:800 21px/1 var(--cond);color:#fff}.cnt svg{width:58px;height:44px}.cnt i{display:inline-block;width:13px;height:13px;border-radius:50%;border:2px solid #fff;margin-left:4px;vertical-align:-1px}.cnt i.o{background:#c8102e}
+.stand{display:flex;flex-direction:column;align-items:center}.park{--ar:1.3333;position:relative;width:min(100%,(100vh - 330px)*var(--ar));min-width:min(100%,560px);aspect-ratio:var(--ar);border-radius:10px 10px 0 0;overflow:hidden;background:#15400f}.park>:is(img,#lv,#cv){position:absolute;inset:0;width:100%;height:100%;display:block}
+.call{width:100%;min-height:62px;display:flex;align-items:center;justify-content:center;gap:4px 16px;flex-wrap:wrap;text-align:center;background:#071021;border-radius:0 0 10px 10px;border-top:3px solid var(--edge);padding:6px 14px;line-height:1.25}.call b{font:400 clamp(21px,2.6vw,32px)/1.05 var(--slab);color:#fff}.call.hot{border-color:var(--gold)}.call.hot b{color:var(--gold)}.call span{font-weight:600;font-size:18px}.call :empty{display:none}
+.up{display:flex;gap:8px;align-items:center;order:-1;min-width:190px;max-width:240px}.up canvas{height:58px;width:auto;border-radius:6px;background:radial-gradient(ellipse at 50% 30%,#2a55b5,#0a1631 80%);image-rendering:pixelated;flex:none}.up p{line-height:1.15;min-width:0}.up small{display:block;color:var(--gold);font-size:15px;font-weight:600}.up b{display:block;color:#fff;overflow:hidden;text-overflow:ellipsis}
+.chk{display:flex;gap:8px;align-items:center;font-weight:700;min-height:46px}.chk input{width:22px;height:22px;accent-color:var(--gold)}
+.pbp{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;max-height:100%;overflow:hidden;position:relative}.pbp h3{font:800 22px/1.1 var(--cond);color:var(--gold)}.pbp ol{list-style:none;margin:6px 0 0;padding:0;overflow:auto;flex:1 1 0;min-height:150px}.pbp li{border-top:1px solid #1d2d52}.pbp li.h{font:800 18px/1 var(--cond);color:var(--gold);padding:10px 0 5px;border:0}.pbp li button{display:block;width:100%;text-align:left;background:none;border:0;padding:6px 4px;line-height:1.35;font-size:16px}.pbp li button:hover{background:var(--in)}.pbp li.k button{font-weight:700;color:#fff}.pbp em{font-style:normal;font:800 16px/1 var(--cond);background:var(--gold);color:#1b1400;border-radius:4px;padding:2px 6px;margin-right:6px}
+.ctl{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ctl button{background:var(--in);border:1px solid var(--edge);border-radius:10px;min-height:46px;padding:8px 15px;font-weight:700}.ctl #pp{background:#c8102e;border-color:#c8102e;min-width:92px}.ctl .big{background:var(--gold);border-color:var(--gold);color:#1b1400}
+.spd{display:flex;gap:10px;align-items:center;font-weight:700;margin-left:auto}.spd input{width:150px;height:40px;accent-color:var(--gold)}.spd output{min-width:66px}
+.tl{grid-column:1/-1;position:relative;padding-top:20px}.tl input{width:100%;margin:0;height:34px;accent-color:var(--gold);display:block}.tl i{position:absolute;top:2px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#56648a}.tl i.d{background:var(--gold)}.tl div{display:flex;justify-content:space-between;color:var(--muted);font-size:15px}
+.fin{grid-column:1/-1;background:var(--panel);border:2px solid var(--gold);border-radius:14px;padding:18px 20px}.fin h2{color:var(--gold)}.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.fine{color:var(--muted);font-size:15.5px;margin-top:30px;max-width:85ch}.fine a{color:#9ec5ff}#say{position:absolute;left:-9999px}
+.pre{background:#f2b705;color:#1b1400;font-weight:600;padding:8px 14px;border-radius:10px;margin-bottom:14px}.own{display:block;font:600 15px/1.1 Barlow,sans-serif;color:var(--muted)}.lead .own{display:inline;font-size:inherit;color:inherit}a.alt{text-decoration:none;display:inline-flex;align-items:center}
+.gate{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.gate button{text-align:left;background:var(--panel);border:2px solid var(--gold);border-radius:14px;padding:14px 18px}.gate button:hover{background:#1c3262}.gate b{display:block;font:800 28px/1.1 var(--cond);color:var(--gold)}
+.ways{display:flex;gap:0;border:2px solid var(--gold);border-radius:12px;overflow:hidden}.ctl .ways button{border:0;border-radius:0;min-height:44px}.ctl .ways [aria-pressed=true]{background:var(--gold);color:#1b1400}#play:not(.on) :is(.ctl,.tl,.row){display:none}.row{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
+.sb td:first-child{line-height:1.05}
+@media(max-width:1000px){.game{grid-template-columns:minmax(0,1fr)}.pbp{max-height:230px;order:2}.row,.fin{order:1}}
+@media(max-width:700px){main{padding:12px 10px 30px}.sb{padding:6px 10px;gap:4px 10px}.sb table{font-size:17px}.sb td,.sb th{padding:0 2px;min-width:16px}.sb th{font-size:15px}.sb td:first-child{max-width:112px}.cnt{margin:0;width:100%;justify-content:space-between;font-size:20px}.cnt svg{height:36px;width:48px}.ctl button{flex:1 1 auto;padding:8px 10px}.spd{width:100%;margin:0}.spd input{flex:1}.gate{grid-template-columns:minmax(0,1fr)}.gate button{padding:10px 16px}.ways{width:100%}.ctl .ways button{flex:1;white-space:nowrap;padding:8px 4px}#sndb{order:1}.pre{font-size:16px}}
+</style><script src="../../assets/sitebar.js?v=20270102b" defer></script><link rel="stylesheet" href="../../assets/one-style.css?v=1"></head><body>
+<script src="../nav.js?v=4"></script><script src="../bracket.js?v=4"></script>
+<main>
+<p class="pre">A first try. Only people with this link can find it.</p>
+<h1 id="t">Sim Cup replay</h1><p class="lead" id="w"></p>
+<p id="load" role="status" style="margin-top:16px">Getting the game…</p>
+<div id="play" hidden><div class="game" style="margin-top:14px"><div class="gate" id="gate"></div><section class="sb" id="sb" aria-label="Scoreboard"></section>
+<div class="stand"><section class="park"><img id="pk" alt=""><canvas id="lv" hidden aria-hidden="true"></canvas><canvas id="cv" role="img" aria-label="The game on the field"></canvas></section><div class="call" id="call"><b></b><span></span></div></div>
+<section class="pbp"><h3>Play by play</h3><ol id="pbp"></ol></section>
+<div class="ctl"><button id="pp">Play</button><button id="bk">Previous</button><button class="big" id="nx">Next highlight</button><div class="ways" id="ways" role="group" aria-label="What to watch"></div><button id="sndb" aria-pressed="false">Sound off</button><label class="spd">Speed<input type="range" id="spd" min="0" max="3" step="1"><output id="spo"></output></label></div>
+<div class="tl"><div id="dots"></div><input type="range" id="scrub" min="0" step="1" aria-label="Anywhere in the game"><div><span>First pitch</span><span>Dots are big plays</span><span>Final out</span></div></div>
+<section class="fin" id="over" hidden></section>
+<div class="row"><label class="chk"><input type="checkbox" id="nmz">Names on the field</label><button class="alt" id="link">Copy a link to this play</button></div></div></div>
+<p class="fine">This is the game as it aired, played by SmallBall’s own engine. Simulated by fans, not an official SmallBall game. Crowd sounds are from Lithodora’s pack (<a href="https://github.com/slipnsliders/smallball-tools/blob/main/docs/hit/sfx/CREDITS.md">credits</a>).</p><div id="say" role="status"></div>
+</main><script type="module" src="app.mjs?v=1"></script></body></html>
