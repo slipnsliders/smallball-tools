@@ -92,7 +92,7 @@ input{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;border-radius:10p
       <h2>Sign in to bet</h2>
       <div class="muted">Use the email from the <a href="../../alerts/">SmallBall alerts app</a>. It has to be the Google email you use on the Hill.</div>
       <div id="s1"><input id="em" type="email" autocomplete="email" placeholder="you@gmail.com" aria-label="Email"><button class="go" id="b-login">Email me a code</button></div>
-      <div id="s2" hidden><div class="muted">Code sent to <b id="to"></b>.</div><input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" aria-label="Code"><button class="go" id="b-code">Sign in</button></div>
+      <div id="s2" hidden><div class="muted">Code sent to <b id="to"></b>.</div><input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" aria-label="Code"><button class="go" id="b-code">Sign in</button><p style="margin:10px 0 0"><a href="#" id="b-again">Use another email</a></p></div>
       <div class="err" id="e-in"></div>
       <div class="muted">No alerts account yet? <a href="../../alerts/">Set one up</a> (a minute), then come back.</div>
     </div>
@@ -114,6 +114,7 @@ input{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;border-radius:10p
   </section>
 </main>
 <div id="toast" hidden role="status"><span id="t-txt"></span><span class="bt" id="t-bt"></span></div>
+<script src="../../assets/code-sent.js?v=1"></script>
 <script>
 (function () {
   var API = 'https://smallball-bot.bamafan425.workers.dev/league/web';
@@ -319,11 +320,15 @@ input{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;border-radius:10p
   setInterval(function () { if (!PEND.length && !LAST && document.visibilityState === 'visible') refreshBoard(); }, 60000);   // odds move hourly, lines open all the time
 
   var pend = '';
-  $('b-login').onclick = function () { var em = $('em').value.trim(); if (!em) return; api({ do: 'login', email: em }, this).then(function (o) { if (!o.ok) { $('e-in').textContent = o.error || 'That didn\'t work.'; return; } pend = em; $('e-in').textContent = ''; $('to').textContent = em; $('s1').hidden = true; $('s2').hidden = false; $('code').focus(); }); };
-  $('b-code').onclick = function () { api({ do: 'verify', email: pend, code: $('code').value.trim() }, this).then(function (o) { if (!o.ok || !o.k) { $('e-in').textContent = o.error || 'That code didn\'t work.'; return; } ME = { e: o.email, k: o.k }; try { localStorage.setItem('sbx-alerts-me', JSON.stringify(ME)); } catch (x) { } loadMe(); }); };
+  var SENT = sbxCodeSent('alerts');   // 📱 a phone that reloads the page while they're in their mail still gets the code box (assets/code-sent.js)
+  function wantCode(m) { pend = m; $('e-in').textContent = ''; $('to').textContent = m; $('s1').hidden = !!m; $('s2').hidden = !m; }
+  $('b-again').onclick = function (e) { e.preventDefault(); SENT.clear(); wantCode(''); $('em').focus(); };
+  $('b-login').onclick = function () { var em = $('em').value.trim(); if (!em) return; api({ do: 'login', email: em }, this).then(function (o) { if (!o.ok) { $('e-in').textContent = o.error || 'That didn\'t work.'; return; } SENT.set(em); wantCode(em); $('code').focus(); }); };
+  $('b-code').onclick = function () { api({ do: 'verify', email: pend, code: $('code').value.trim() }, this).then(function (o) { if (!o.ok || !o.k) { if (SENT.over(o.error)) wantCode(''); $('e-in').textContent = o.error || 'That code didn\'t work.'; return; } SENT.clear(); ME = { e: o.email, k: o.k }; try { localStorage.setItem('sbx-alerts-me', JSON.stringify(ME)); } catch (x) { } loadMe(); }); };
   $('b-out').onclick = function () { ME = null; MY = null; try { localStorage.removeItem('sbx-alerts-me'); localStorage.removeItem('sbx-bets-me'); } catch (x) { } $('s1').hidden = false; $('s2').hidden = true; drawMe(); draw(); };
   try { ME = JSON.parse(localStorage.getItem('sbx-alerts-me') || 'null'); } catch (x) { }
   if (ME && !(ME.e && ME.k)) ME = null;
+  if (!ME && SENT.get()) { wantCode(SENT.get()); SENT.show('s2'); }
   try { var sv = localStorage.getItem('sbx-bets-stake'); if (sv && sv !== 'free') pref = Number(sv) || 0; } catch (x) { }
   // ?t=today (from the Club Kit, alerts app or a Discord link) opens on that section
   var q = /[?&]t=(\w+)/.exec(location.search); if (q && SECS.some(function (s) { return s.k === q[1]; })) tab = q[1];

@@ -90,6 +90,7 @@ input{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--ed
 </div>
 <p class="muted" style="margin-top:18px">📜 Matchup HQ keeps the whole history between two teams. The rivalry board never resets: anyone can read it, and either team's reps (signed in with their League email) can post any time. Each series also has its own 🗣 Series HQ board.</p>
 </div>
+<script src="../../assets/code-sent.js?v=1"></script>
 <script>
 (function () {
   'use strict';
@@ -162,6 +163,8 @@ input{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--ed
   function auth(o) { return call(Object.assign({ e: ME && ME.e, k: ME && ME.k }, o)); }
   function lg(o) { return fetch(LG, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }).then(function (r) { return r.json(); }); }
   var pend = '', drawn = '';
+  var SENT = sbxCodeSent('league');   // 📱 a phone that reloads the page while they're in their mail still gets the code box (assets/code-sent.js)
+  if (!ME && SENT.get()) { pend = SENT.get(); SENT.show('cb-code'); }
   function boardPaint() {
     var box = $('board'), canSay = !!S;
     $('cb-sub').textContent = '· ' + T(S.away)[1] + ' vs ' + T(S.home)[1] + ' · all-time';
@@ -210,10 +213,10 @@ input{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--ed
     if ($('cb-form')) { $('cb-form').onsubmit = function (e) { e.preventDefault(); send(); }; $('cb-x').onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }; }
     if ($('cb-out')) $('cb-out').onclick = function (e) { e.preventDefault(); signOut(); };
     if ($('cb-send')) $('cb-send').onclick = function () { var e = $('cb-email').value.trim().toLowerCase(), b = this; if (!e) return err('Type your email.'); b.disabled = true;
-      lg({ do: 'login', email: e }).then(function (o) { b.disabled = false; if (o && o.ok) { pend = e; boardPaint(); } else err((o && o.error) || 'That didn\'t work.'); }, function () { b.disabled = false; err('Couldn\'t reach the league. Try again.'); }); };
+      lg({ do: 'login', email: e }).then(function (o) { b.disabled = false; if (o && o.ok) { pend = e; SENT.set(e); boardPaint(); } else err((o && o.error) || 'That didn\'t work.'); }, function () { b.disabled = false; err('Couldn\'t reach the league. Try again.'); }); };
     if ($('cb-verify')) $('cb-verify').onclick = function () { var b = this; b.disabled = true;
-      lg({ do: 'verify', email: pend, code: $('cb-code').value.replace(/\D/g, '') }).then(function (o) { b.disabled = false; if (o && o.ok && o.k) { ME = { e: o.email, k: o.k }; try { localStorage.setItem('sblg_me', JSON.stringify(ME)); } catch (x) { } pend = ''; boardPaint(); auth({ do: 'cme' }).then(take); } else err((o && o.error) || 'That code isn\'t right.'); }, function () { b.disabled = false; err('Couldn\'t reach the league. Try again.'); }); };
-    if ($('cb-back')) $('cb-back').onclick = function () { pend = ''; boardPaint(); };
+      lg({ do: 'verify', email: pend, code: $('cb-code').value.replace(/\D/g, '') }).then(function (o) { b.disabled = false; if (o && o.ok && o.k) { SENT.clear(); ME = { e: o.email, k: o.k }; try { localStorage.setItem('sblg_me', JSON.stringify(ME)); } catch (x) { } pend = ''; boardPaint(); auth({ do: 'cme' }).then(take); } else { if (SENT.over(o && o.error)) { pend = ''; boardPaint(); } err((o && o.error) || 'That code isn\'t right.'); } }, function () { b.disabled = false; err('Couldn\'t reach the league. Try again.'); }); };
+    if ($('cb-back')) $('cb-back').onclick = function () { pend = ''; SENT.clear(); boardPaint(); };
   }
   function open() {
     CB = { seq: 0, rt: 0, msgs: [], me: null, notRep: false }; drawn = ''; if ($('board')) $('board').innerHTML = '';

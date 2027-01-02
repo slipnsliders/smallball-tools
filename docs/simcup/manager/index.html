@@ -133,7 +133,7 @@ dialog h2{font:400 25px/1.15 var(--slab);color:#fff}dialog>p{margin:8px 0 12px}
 </div></div>
 <div class="bar" hidden><div class="wrap"><span id="msg" role="status"></span><button class="lnk" id="undo" hidden>Undo</button><button class="alt" id="save"></button><button class="main" id="all">Use this for all my teams</button></div></div>
 <dialog id="dlg"><h2>Use this plan for all your teams?</h2><p>Your team calls are copied. The men aren't: each club fills the jobs from its own men, using the same rules. Anything you told one man stays with his club.</p><div id="picks"></div><div class="acts"><button class="main" id="d-go"></button><button class="alt" id="d-no">Cancel</button></div></dialog>
-<script src="../calls.js?v=1"></script><script src="../dash.js?v=1"></script>
+<script src="../../assets/code-sent.js?v=1"></script><script src="../calls.js?v=1"></script><script src="../dash.js?v=1"></script>
 <script>
 {
 const BOT='https://smallball-bot.bamafan425.workers.dev';
@@ -283,14 +283,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  else if(id==='b-go'){const k=$('b-plan').value;give(tick,plan(k),null,`${PLANS[k][0]} is set for ${tick.length} team${tick.length===1?'':'s'}.`)}
  else if(id==='b-all'){tick=tick.length===S.clubs.length?[]:S.clubs.map((_,i)=>i);draw()}
  else if(id==='undo'&&un){const u=un;mark();const w=cp(un),ids=[];un=null;for(const o of u.clubs){const i=S.clubs.findIndex(x=>x.id===o.id),x=S.clubs[i];if(JSON.stringify([x.c,x.j,x.o])!==JSON.stringify([o.c,o.j,o.o]))ids.push(i);Object.assign(x,cp(o))}S.mine=u.mine;load();send(ids,'Put back the way it was.',w,1)}
- else if(id==='b-send')mail(b);else if(id==='b-code')enter(b);else if(id==='b-back')gate('mail');else if(id==='b-off'){try{localStorage.removeItem('sbx-alerts-me');localStorage.removeItem('sbx-sim-me')}catch(x){}ME=null;S=null;gate('mail')}});
+ else if(id==='b-send')mail(b);else if(id==='b-code')enter(b);else if(id==='b-back'){SENT.clear();gate('mail')}else if(id==='b-off'){try{localStorage.removeItem('sbx-alerts-me');localStorage.removeItem('sbx-sim-me')}catch(x){}ME=null;S=null;gate('mail')}});
 document.addEventListener('change',e=>{if(!S)return;const d=e.target.dataset;if(d.j){D.j[d.j]=e.target.value;draw();say(dirty()?'Not saved yet.':'Same as what’s saved.');$('j-'+d.j).focus()}
  else if(d.t){const i=+d.t;tick=tick.includes(i)?tick.filter(x=>x!==i):[...tick,i];draw();$('k'+i).focus()}else if(d.q){const i=+d.q;picks=picks.includes(i)?picks.filter(x=>x!==i):[...picks,i];pk()}});
 // ---- signing in, and your real clubs ----
 function gate(w,t){$('v-in').hidden=false;$('app').hidden=true;document.querySelector('.bar').hidden=true;for(const k of['mail','code','none','wait'])$('in-'+k).hidden=k!==w;$('err').textContent=t||''}
 async function desk(b,body){const was=b.textContent;b.disabled=true;b.textContent='One moment…';$('err').textContent='';let r;try{r=await(await fetch(BOT+'/league/web',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({city:'alerts:',...body})})).json()}catch(e){r={}}b.disabled=false;b.textContent=was;if(!r.ok)$('err').textContent=r.error||'That didn’t work. Try again in a minute.';return r.ok?r:null}
-let pend='';async function mail(b){const e=$('em').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(e)){$('err').textContent='Type your email address.';$('em').focus();return}if(await desk(b,{do:'simlogin',email:e})){pend=e;$('to').textContent=e;$('code').value='';gate('code');$('code').focus()}}
-async function enter(b){const r=await desk(b,{do:'verify',email:pend,code:$('code').value.trim()});if(!r||!r.k)return;ME={e:r.email,k:r.k};try{localStorage.setItem(r.clubs?'sbx-alerts-me':'sbx-sim-me',JSON.stringify(ME))}catch(x){}open()}
+const SENT=sbxCodeSent('sim');   // a phone that reloads the page while they're in their mail still gets the code box
+let pend='';async function mail(b){const e=$('em').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(e)){$('err').textContent='Type your email address.';$('em').focus();return}if(await desk(b,{do:'simlogin',email:e})){pend=e;SENT.set(e);$('to').textContent=e;$('code').value='';gate('code');$('code').focus()}}
+async function enter(b){const r=await desk(b,{do:'verify',email:pend,code:$('code').value.trim()});if(!r&&SENT.over($('err').textContent))gate('mail','That code ran out. Ask for a new one.');if(!r||!r.k)return;SENT.clear();ME={e:r.email,k:r.k};try{localStorage.setItem(r.clubs?'sbx-alerts-me':'sbx-sim-me',JSON.stringify(ME))}catch(x){}open()}
 $('em').onkeydown=e=>{if(e.key==='Enter')$('b-send').click()};$('code').onkeydown=e=>{if(e.key==='Enter')$('b-code').click()};
 const get=async p=>{try{return await(await fetch(p,{cache:'no-cache'})).json()}catch(e){return null}};
 const NO=['P','C','1B','2B','3B','SS','LF','CF','RF'],POS=['1B','2B','SS','3B','LF','CF','RF','P','C'];
@@ -307,6 +308,6 @@ async function open(){gate('wait');const[r,MEN,LU]=await Promise.all([api({do:'p
  $('lock').textContent=r.close?day(r.close+Math.max(0,r.from-r.n)*6048e5)+', '+new Date(r.close).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'}).replace(':00','')+' ET':'Friday, 6 PM ET';
  $('tell').textContent=r.n<r.from?`Plans start with the cup on ${day(r.at+(r.from-r.n)*6048e5)}. This weekend’s cup plays the usual way. Set yours now and it’ll be ready.`:r.late?`This weekend is locked. What you save now is for ${day(r.at)}.`:'';
  $('who').innerHTML='Signed in as '+esc(ME.e)+'. <button class="lnk" id="b-off">Not you?</button>';$('v-in').hidden=true;$('app').hidden=false;draw();say(C().blank?'Pick your team calls.':'Tap a man to give him a job, or tap an inning.')}
-try{ME=JSON.parse(localStorage.getItem('sbx-alerts-me')||localStorage.getItem('sbx-sim-me')||'null')}catch(e){}if(ME&&ME.e&&ME.k)open();else{ME=null;gate('mail')}
+try{ME=JSON.parse(localStorage.getItem('sbx-alerts-me')||localStorage.getItem('sbx-sim-me')||'null')}catch(e){}if(ME&&ME.e&&ME.k)open();else{ME=null;if(SENT.get()){pend=SENT.get();$('to').textContent=pend;gate('code');SENT.show('in-code')}else gate('mail')}
 }
 </script></body></html>

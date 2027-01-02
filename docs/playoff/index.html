@@ -286,6 +286,7 @@ footer{margin-top:44px;text-align:center;color:#888;font-size:13px}
 var CHANNEL_URL='https://discord.com/channels/1575052455345922048/1576637522719543317';
 if(CHANNEL_URL)document.querySelectorAll('a.dlink').forEach(function(a){a.href=CHANNEL_URL});
 </script>
+<script src="../assets/code-sent.js?v=1"></script>
 <script>
 // 🏈 Live field, bracket and claims. Data: cfb.json (published by Tournament Central). Claims go through the bot's
 // /league/web route (the League's sign-up path) with city 'cfb:<school>[|fan]'. Badges are our own: school colors and letters, no logos.
@@ -337,6 +338,7 @@ if(CHANNEL_URL)document.querySelectorAll('a.dlink').forEach(function(a){a.href=C
  function api(body,btn,err){if(err)err.textContent='';if(btn)btn.disabled=true;
   return fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(o){if(btn)btn.disabled=false;if(!o||!o.ok){if(err)err.textContent=(o&&o.error)||'That didn\'t work. Try again.';return null}return o}).catch(function(){if(btn)btn.disabled=false;if(err)err.textContent='Couldn\'t reach the playoff. Try again in a minute.';return null})}
  var pendEmail='';
+ var SENT = sbxCodeSent('cfb');   // 📱 a phone that reloads the page while they're in their mail still gets the code box (assets/code-sent.js)
  function show(w){$('c-new').hidden=w!=='new';$('c-code').hidden=w!=='code';$('c-me').hidden=w!=='me'}
  function save(o){ME={e:o.email,k:o.k};try{localStorage.setItem('sbx-cfb-me',JSON.stringify(ME))}catch(x){}}
  function paintMe(o){save(o);show('me');try{$('cfb-sba').href='../alerts/#em='+encodeURIComponent(o.email)+'&clubs='+encodeURIComponent((o.clubs||[]).map(function(c){return c.id||c}).join(' '))}catch(x){}$('c-who').textContent=o.owner?' · '+o.owner:'';$('c-alerts').checked=!!o.emailOn;
@@ -345,11 +347,11 @@ if(CHANNEL_URL)document.querySelectorAll('a.dlink').forEach(function(a){a.href=C
  function signOut(){ME=null;try{localStorage.removeItem('sbx-cfb-me')}catch(x){}show('new')}
  $('c-go').onclick=function(){var s=$('c-school').value,cl=$('c-club').value.replace(/\D/g,''),em=$('c-email').value.trim();
   if(!s){$('c-err').textContent='Pick a school (or the waiting list).';return}if(!cl){$('c-err').textContent='Type your club\'s ID.';return}
-  api({do:'start',email:em,club:cl,city:'cfb:'+s},this,$('c-err')).then(function(o){if(o){pendEmail=em;$('c-to').textContent=em;show('code');$('c-num').focus()}})};
+  api({do:'start',email:em,club:cl,city:'cfb:'+s},this,$('c-err')).then(function(o){if(o){pendEmail=em;SENT.set(em);$('c-to').textContent=em;show('code');$('c-num').focus()}})};
  $('c-signin').onclick=function(){var em=$('c-email').value.trim();if(!em){$('c-err').textContent='Type your email first, then tap Sign in.';$('c-email').focus();return}
-  api({do:'login',email:em,city:'cfb:'},this,$('c-err')).then(function(o){if(o){pendEmail=em;$('c-to').textContent=em;show('code')}})};
- $('c-back').onclick=function(){show('new')};
- $('c-verify').onclick=function(){api({do:'verify',email:pendEmail,code:$('c-num').value.trim(),city:'cfb:'},this,$('c-err2')).then(function(o){if(o){paintMe(o);load()}})};
+  api({do:'login',email:em,city:'cfb:'},this,$('c-err')).then(function(o){if(o){pendEmail=em;SENT.set(em);$('c-to').textContent=em;show('code')}})};
+ $('c-back').onclick=function(){SENT.clear();show('new')};
+ $('c-verify').onclick=function(){api({do:'verify',email:pendEmail,code:$('c-num').value.trim(),city:'cfb:'},this,$('c-err2')).then(function(o){if(o){SENT.clear();paintMe(o);load()}else if(SENT.over($('c-err2').textContent)){show('new');$('c-err').textContent='That code ran out. Ask for a new one.'}})};
  $('c-alerts').onchange=function(){var on=this.checked;api({do:'prefs',email:ME.e,k:ME.k,emailOn:on,city:'cfb:'},null,$('c-err3')).then(function(o){if(o){paintMe(o);$('c-ok').textContent=on?'✓ Alerts on':'✓ Alerts off'}})};
  $('c-add').onclick=function(){api({do:'add',email:ME.e,k:ME.k,club:$('c-club2').value.replace(/\D/g,''),city:'cfb:'+$('c-school2').value},this,$('c-err3')).then(function(o){if(o){paintMe(o);$('c-club2').value='';$('c-ok').textContent='✓ Added';load()}})};
  $('c-out').onclick=signOut;
@@ -357,6 +359,7 @@ if(CHANNEL_URL)document.querySelectorAll('a.dlink').forEach(function(a){a.href=C
  var h={};location.hash.replace(/^#/,'').split('&').forEach(function(kv){var i=kv.indexOf('=');if(i>0)h[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1))});
  if(h.e&&h.k)ME={e:h.e,k:h.k};else try{ME=JSON.parse(localStorage.getItem('sbx-cfb-me')||'null')}catch(x){}
  if(ME&&ME.e&&ME.k)api({do:h.unsub?'unsub':'me',email:ME.e,k:ME.k,city:'cfb:'},null,$('c-err3')).then(function(o){if(o){paintMe(o);if(h.unsub)$('c-ok').textContent='✓ Emails turned off';if(h.e)$('claimbox').scrollIntoView()}else signOut()});
+ else if(SENT.get()){pendEmail=SENT.get();$('c-to').textContent=pendEmail;show('code');SENT.show('c-code')}
  load();setInterval(load,90000);
 })();
 </script>

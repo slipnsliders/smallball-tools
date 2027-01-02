@@ -90,6 +90,7 @@ input.code{font-size:24px;letter-spacing:6px;text-align:center;font-weight:800}
 </div>
 <p class="muted" style="margin-top:18px">🏠 The clubhouse chat is private to the team's reps (signed in with their League email). Be good teammates: plan your games, cheer each other on, help the newer owners. Want the whole league? Head to the <a href="../community/">💬 League Community</a>. Questions? <a href="../feedback/">Feedback page</a> or our <a href="https://discord.gg/TyuPzcR5mR">Discord</a>.</p>
 </div>
+<script src="../../assets/code-sent.js?v=1"></script>
 <script>
 (function () {
   'use strict';
@@ -233,6 +234,8 @@ input.code{font-size:24px;letter-spacing:6px;text-align:center;font-weight:800}
   function lg(o) { return fetch(LG, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }).then(function (r) { return r.json(); }); }
   function signOut() { ME = null; try { localStorage.removeItem('sblg_me'); } catch (e) { } MY = []; CH = { seq: 0, msgs: [], pin: null, me: null }; paint(); }
   var pend = '';
+  var SENT = sbxCodeSent('league');   // 📱 a phone that reloads the page while they're in their mail still gets the code box (assets/code-sent.js)
+  if (!ME && SENT.get()) { pend = SENT.get(); SENT.show('c-code'); }
   function signInBox() {
     return '<p>The team chat is just for the <b>' + esc(tname(CITY)) + '</b> reps. Sign in with the email you use for the League (the same sign-in as your team page).</p>' +
       (pend ? '<p class="muted">We sent a 6-digit code to <b>' + esc(pend) + '</b>.</p><input class="code" id="c-code" inputmode="numeric" maxlength="6" placeholder="••••••"><div class="row"><button id="c-verify">Sign in</button><button class="sec" id="c-back">Use another email</button></div>'
@@ -285,10 +288,10 @@ input.code{font-size:24px;letter-spacing:6px;text-align:center;font-weight:800}
   function wireSignIn() {
     var err = function (t) { $('c-err').textContent = t || ''; };
     if ($('c-send')) $('c-send').onclick = function () { var e = $('c-email').value.trim().toLowerCase(), b = this; if (!e) return err('Type your email.'); b.disabled = true;
-      lg({ do: 'login', email: e }).then(function (o) { b.disabled = false; if (o && o.ok) { pend = e; chatPaint(); } else err((o && o.error) || 'That didn\'t work.'); }, function () { b.disabled = false; err('Couldn\'t reach the league. Try again.'); }); };
+      lg({ do: 'login', email: e }).then(function (o) { b.disabled = false; if (o && o.ok) { pend = e; SENT.set(e); chatPaint(); } else err((o && o.error) || 'That didn\'t work.'); }, function () { b.disabled = false; err('Couldn\'t reach the league. Try again.'); }); };
     if ($('c-verify')) $('c-verify').onclick = function () { var b = this; b.disabled = true;
-      lg({ do: 'verify', email: pend, code: $('c-code').value.replace(/\D/g, '') }).then(function (o) { b.disabled = false; if (o && o.ok && o.k) { ME = { e: o.email, k: o.k }; try { localStorage.setItem('sblg_me', JSON.stringify(ME)); } catch (x) { } pend = ''; hi(); } else err((o && o.error) || 'That code isn\'t right.'); }, function () { b.disabled = false; err('Couldn\'t reach the league. Try again.'); }); };
-    if ($('c-back')) $('c-back').onclick = function () { pend = ''; chatPaint(); };
+      lg({ do: 'verify', email: pend, code: $('c-code').value.replace(/\D/g, '') }).then(function (o) { b.disabled = false; if (o && o.ok && o.k) { SENT.clear(); ME = { e: o.email, k: o.k }; try { localStorage.setItem('sblg_me', JSON.stringify(ME)); } catch (x) { } pend = ''; hi(); } else { if (SENT.over(o && o.error)) { pend = ''; chatPaint(); } err((o && o.error) || 'That code isn\'t right.'); } }, function () { b.disabled = false; err('Couldn\'t reach the league. Try again.'); }); };
+    if ($('c-back')) $('c-back').onclick = function () { pend = ''; SENT.clear(); chatPaint(); };
   }
   function hi() {
     CH = { seq: 0, msgs: [], pin: null, me: null, around: [] }; drawn = '';

@@ -14,6 +14,7 @@ await ctx.route("**/*", async (r) => { const u = new URL(r.request().url());
       : q.do === "tp" ? { ok: true, tpAt: Number(q.t), push: "mdcft" } : { ok: false };
     return r.fulfill({ contentType: "application/json", headers: H, body: JSON.stringify(body) }); }
   if (u.host === "smallball.club" && u.pathname.startsWith("/pocket/")) { const f = u.pathname.slice(8) || "index.html"; const ct = f.endsWith(".png") ? "image/png" : f.endsWith(".js") ? "text/javascript" : f.endsWith(".webmanifest") ? "application/manifest+json" : "text/html"; return fs.existsSync(R + f) ? r.fulfill({ contentType: ct, body: fs.readFileSync(R + f) }) : r.fulfill({ status: 404 }); }
+  if (u.host === "smallball.club" && u.pathname === "/assets/code-sent.js") return r.fulfill({ contentType: "text/javascript", body: fs.readFileSync(R + "../assets/code-sent.js") });
   return r.abort(); });
 const p = await ctx.newPage(); const errs = []; p.on("pageerror", (e) => errs.push(e.message));
 await p.goto("https://smallball.club/pocket/"); await p.waitForTimeout(800);

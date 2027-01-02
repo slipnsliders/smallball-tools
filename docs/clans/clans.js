@@ -58,6 +58,9 @@ async function mailCall(body) {
   if (!o.ok) throw new Error(o.error || 'That didn\'t work. Try again in a minute.');
   return o;
 }
+// 📱 Which address a code went to, kept for the 30 minutes it works: phones reload a page while its owner is in their mail, and the box
+// used to come back asking for the email again (same idea as assets/code-sent.js).
+const codeTo = { K: 'sbx-code-to-clan', get() { try { const o = JSON.parse(localStorage.getItem(this.K) || 'null'); return o && Date.now() - o.t < 18e5 ? o.m : ''; } catch (e) { return ''; } }, set(m) { try { m ? localStorage.setItem(this.K, JSON.stringify({ m, t: Date.now() })) : localStorage.removeItem(this.K); } catch (e) { } } };
 // A small "email → code" box. opts: { title, note, button, reuse (offer the saved address), done(m) } where m = { e, k }.
 function mailBox(opts) {
   opts = opts || {};
@@ -70,25 +73,25 @@ function mailBox(opts) {
       const e = em.value.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return msg(out, 'Type your email address.');
       const bad = opts.check && opts.check(); if (bad) return msg(out, bad);
       send.disabled = true; msg(out, '');
-      try { await mailCall({ do: 'start', email: e }); code(e); } catch (x) { msg(out, x.message); send.disabled = false; }
+      try { await mailCall({ do: 'start', email: e }); codeTo.set(e); code(e, true); } catch (x) { msg(out, x.message); send.disabled = false; }
     };
     send.addEventListener('click', go); em.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); go(); } });
     box.replaceChildren(...[opts.title ? el('b', { text: opts.title }) : null, opts.note ? el('p', { class: 'note', style: 'margin:0', text: opts.note }) : null, el('div', { class: 'okline' }, [em, send]), out].filter(Boolean));
   };
-  const code = (e) => {
+  const code = (e, now) => {
     const cd = el('input', { inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 6, placeholder: '6-digit code', 'aria-label': 'Code from the email', style: 'max-width:160px' });
     const ok = el('button', { type: 'button', class: 'btn sm gold', text: opts.button || '✅ Check code' });
     const go = async () => {
       const c = cd.value.replace(/\D/g, ''); if (c.length !== 6) return msg(out, 'Type the 6 numbers from the email.');
       ok.disabled = true; msg(out, '');
       let m = null;
-      try { const o = await mailCall({ do: 'verify', email: e, code: c }); m = { e: o.email, k: o.k }; mailKeep.set(m); await opts.done(m); }
-      catch (x) { if (m) { useSaved(m); msg(out, x.message); } else { msg(out, x.message); ok.disabled = false; } }
+      try { const o = await mailCall({ do: 'verify', email: e, code: c }); m = { e: o.email, k: o.k }; codeTo.set(''); mailKeep.set(m); await opts.done(m); }
+      catch (x) { if (m) { useSaved(m); msg(out, x.message); } else if (/ran out/i.test(x.message)) { codeTo.set(''); ask(e); msg(out, x.message); } else { msg(out, x.message); ok.disabled = false; } }
     };
     ok.addEventListener('click', go); cd.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); go(); } });
     box.replaceChildren(el('p', { class: 'note', style: 'margin:0', text: 'We sent a code to ' + e + ' from alerts@smallball.club. It works for 30 minutes (check spam too).' }),
-      el('div', { class: 'okline' }, [cd, ok, el('button', { type: 'button', class: 'btn sm line', text: 'Use another email', onclick: () => ask(e) })]), out);
-    cd.focus();
+      el('div', { class: 'okline' }, [cd, ok, el('button', { type: 'button', class: 'btn sm line', text: 'Use another email', onclick: () => { codeTo.set(''); ask(e); } })]), out);
+    if (now) cd.focus();
   };
   const useSaved = (m) => {
     const use = el('button', { type: 'button', class: 'btn sm gold', text: opts.button || '✅ Use this email' });
@@ -99,7 +102,7 @@ function mailBox(opts) {
     box.replaceChildren(...[opts.title ? el('b', { text: opts.title }) : null, el('p', { class: 'note', style: 'margin:0', text: 'Email checked on this device: ' + m.e + '.' }),
       el('div', { class: 'okline' }, [use, el('button', { type: 'button', class: 'btn sm line', text: 'Use another email', onclick: () => ask('') })]), out].filter(Boolean));
   };
-  if (saved) useSaved(saved); else ask('');
+  const sentTo = codeTo.get(); if (sentTo) code(sentTo); else if (saved) useSaved(saved); else ask('');
   return box;
 }
 

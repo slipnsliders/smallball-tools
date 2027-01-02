@@ -109,7 +109,7 @@ select,.f{font:inherit;min-height:44px;padding:6px 10px;border-radius:10px;borde
   <section class="card" id="v-in"><h2>Sign in to save</h2>
     <p class="muted">Use the email from your <a href="../alerts/">SmallBall alerts</a>. If you play on the Hill, that should be the Google email you use there.</p>
     <div id="s1"><input class="f" id="em" type="email" autocomplete="email" placeholder="you@gmail.com" aria-label="Email"><button type="button" class="btn wide one-main" id="b-login">Email me a code</button></div>
-    <div id="s2" hidden><p class="muted">Code sent to <b id="to"></b>.</p><input class="f" id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" aria-label="Code"><button type="button" class="btn wide one-main" id="b-code">Sign in</button></div>
+    <div id="s2" hidden><p class="muted">Code sent to <b id="to"></b>.</p><input class="f" id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" aria-label="Code"><button type="button" class="btn wide one-main" id="b-code">Sign in</button><p style="margin:10px 0 0"><a href="#" id="b-again">Use another email</a></p></div>
     <p class="err" id="e-in" role="alert"></p>
     <p class="muted" style="margin:0">No alerts account yet? <a href="../alerts/">Set one up</a> (a minute, no Club Kit needed), add your clubs, then come back.</p>
   </section>
@@ -124,6 +124,7 @@ select,.f{font:inherit;min-height:44px;padding:6px 10px;border-radius:10px;borde
   <div class="sum"><span>Price</span><b id="sh-p"></b><span>Club Bucks now</span><span id="sh-b"></span><span>After</span><b id="sh-a"></b></div>
   <div class="row"><button type="button" class="btn one-alt" id="sh-no">Not now</button><button type="button" class="btn one-main" id="sh-yes"></button></div></div></div>
 <script src="../assets/looks.js?v=2"></script>
+<script src="../assets/code-sent.js?v=1"></script>
 <script>
 (function () {
   'use strict';
@@ -234,13 +235,17 @@ select,.f{font:inherit;min-height:44px;padding:6px 10px;border-radius:10px;borde
     var t = e.target.getAttribute && e.target.getAttribute('data-team'); if (t) { if (e.target.value) P.teams[t] = e.target.value; else delete P.teams[t]; draw(); }
   });
   ['c1', 'c2'].forEach(function (i) { $(i).oninput = function () { var m = /-(\w+)$/.exec(/^own:/.test(P.look) ? P.look : ''); P.look = 'own:' + $('c1').value.slice(1).toLowerCase() + '-' + $('c2').value.slice(1).toLowerCase() + '-' + (m ? m[1] : 'pin'); draw(); }; });
-  $('b-login').onclick = function () { var em = $('em').value.trim(), b = this; if (!em) return; busy(b, 1, 'Sending…'); post(LOGIN, { city: 'alerts:', do: 'login', email: em }).then(function (o) { busy(b, 0); if (!o.ok) { $('e-in').textContent = o.error || 'That didn\'t work.'; return; } pend = em; $('e-in').textContent = ''; $('to').textContent = em; $('s1').hidden = true; $('s2').hidden = false; $('code').focus(); }); };
-  $('b-code').onclick = function () { var b = this; busy(b, 1, 'Checking…'); post(LOGIN, { city: 'alerts:', do: 'verify', email: pend, code: $('code').value.trim() }).then(function (o) { busy(b, 0); if (!o.ok || !o.k) { $('e-in').textContent = o.error || 'That code didn\'t work.'; return; } ME = { e: o.email, k: o.k }; try { localStorage.setItem('sbx-alerts-me', JSON.stringify(ME)); } catch (e) { } load(); }); };
+  var SENT = sbxCodeSent('alerts');   // 📱 a phone that reloads the page while they're in their mail still gets the code box (assets/code-sent.js)
+  function wantCode(m) { pend = m; $('e-in').textContent = ''; $('to').textContent = m; $('s1').hidden = !!m; $('s2').hidden = !m; }
+  $('b-again').onclick = function (e) { e.preventDefault(); SENT.clear(); wantCode(''); $('em').focus(); };
+  $('b-login').onclick = function () { var em = $('em').value.trim(), b = this; if (!em) return; busy(b, 1, 'Sending…'); post(LOGIN, { city: 'alerts:', do: 'login', email: em }).then(function (o) { busy(b, 0); if (!o.ok) { $('e-in').textContent = o.error || 'That didn\'t work.'; return; } SENT.set(em); wantCode(em); $('code').focus(); }); };
+  $('b-code').onclick = function () { var b = this; busy(b, 1, 'Checking…'); post(LOGIN, { city: 'alerts:', do: 'verify', email: pend, code: $('code').value.trim() }).then(function (o) { busy(b, 0); if (!o.ok || !o.k) { if (SENT.over(o.error)) wantCode(''); $('e-in').textContent = o.error || 'That code didn\'t work.'; return; } SENT.clear(); ME = { e: o.email, k: o.k }; try { localStorage.setItem('sbx-alerts-me', JSON.stringify(ME)); } catch (e) { } load(); }); };
   [['em', 'b-login'], ['code', 'b-code']].forEach(function (x) { $(x[0]).onkeydown = function (e) { if (e.key === 'Enter') $(x[1]).click(); }; });
   $('b-out').onclick = function () { out(); P = { look: '', stk: '', rep: 0, teams: {} }; draw(); };
   var LOGOS = {};
   fetch('https://smallball-bot.bamafan425.workers.dev/logos/index.json').then(function (r) { return r.json(); }).then(function (d) { LOGOS = d || {}; preview(); }).catch(function () { });
   fetch('../league/league.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) { LG = d; preview(); }).catch(function () { });
+  if (!ME && SENT.get()) { wantCode(SENT.get()); SENT.show('s2'); }
   draw(); load();
 })();
 </script>
