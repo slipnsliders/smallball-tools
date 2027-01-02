@@ -12,8 +12,8 @@
   // Site-flow plan (Dec 18, Slip): the top menu is sorted by what you came to do, not by which of our brands runs it.
   // Play · Watch · Stats · Community · Club Kit (red).
   // My SmallBall lives on play.smallball.com (the Club Kit), never in this header.
-  // [address, label, class, icon] ('dot' = the red live dot on Watch), as in Slip's mockup (Dec 18)
-  var TOP = [['play/', 'Play', '', '⚾'], ['live/', 'Watch', '', 'dot'], ['stats/', 'Stats', '', '📊'], ['forums/', 'Community', '', '💬'], ['club-kit/', 'Club Kit', 'kit', '🧰'], ['support/', '🐭 Support', 'sup', '']];   // Support: its own button, no menu (Slip, Dec 18)
+  // [address, label, class, icon] ('dot' = the red live dot on Watch, 'ball' = the half baseball, half soccer ball on Play), as in Slip's mockup (Dec 18)
+  var TOP = [['play/', 'Play', '', 'ball'], ['live/', 'Watch', '', 'dot'], ['stats/', 'Stats', '', '📊'], ['forums/', 'Community', '', '💬'], ['club-kit/', 'Club Kit', 'kit', '🧰'], ['support/', '🐭 Support', 'sup', '']];   // Support: its own button, no menu (Slip, Dec 18)
   // Which top item a page belongs to (longest matching start of its address wins).
   var OWN = {
     'play/': ['hill/', 'fantasy/', 'league/', 'scl/', 'tournaments/', 't/', 'tournament-kit/', 'vault/', 'playoff/', 'brawl/', 'hold-the-hill/', 'fun/', 'hit/', 'coach/', 'derby/', 'soccer/', 'signup/', 'simcup/', 'forum/', 'featured/', 'guides/hill.html', 'guides/tournaments.html'],
@@ -153,6 +153,7 @@
       p + '.ddm{position:absolute;top:calc(100% + 6px);left:0;z-index:60;box-sizing:border-box;width:min(320px,92vw);max-height:calc(100vh - 120px);overflow:auto;overscroll-behavior:contain;background:#0e1b33;border:1px solid #2a3c66;border-radius:12px;padding:6px;box-shadow:0 12px 30px rgba(0,0,0,.45);text-align:left}' +
       p + '.ddm a{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:8px;color:#f4ebd9;background:none;text-decoration:none;white-space:normal;line-height:1.2;font:600 15px/1.2 Barlow,system-ui,sans-serif}' +
       p + '.tic{font-size:.95em;line-height:1}' + p + '.ldot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e11d48;box-shadow:0 0 0 2px rgba(225,29,72,.25)}' +
+      p + '.tball{display:inline-flex;flex:none;margin:-2px 0}' + p + '.tball img{display:block;width:19px;height:19px}' +
       p + '.ddm a:hover,' + p + '.ddm a:focus-visible,' + p + '.ddm a[aria-current]{background:#15264a;color:#f4ebd9}' +
       p + '.ddm a[aria-current]{box-shadow:inset 3px 0 0 #f2b705}' +
       p + '.ddm .ic{font-size:18px;line-height:1.1;flex:none}' +
@@ -240,7 +241,7 @@
       b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-haspopup', 'true');
       if (M.sbsn) { while (a.firstChild) b.appendChild(a.firstChild); } else b.textContent = M.label;
       var ic = a.getAttribute('data-ic');
-      if (ic) { var ie = doc.createElement('span'); ie.setAttribute('aria-hidden', 'true'); if (ic === 'dot') ie.className = 'ldot'; else { ie.className = 'tic'; ie.textContent = ic; } b.insertBefore(ie, b.firstChild); }
+      if (ic) { var ie = doc.createElement('span'); ie.setAttribute('aria-hidden', 'true'); if (ic === 'dot') ie.className = 'ldot'; else if (ic === 'ball') { ie.className = 'tball'; var bi = doc.createElement('img'); bi.src = root + 'assets/logo/ball.svg?v=1'; bi.alt = ''; bi.width = bi.height = 19; ie.appendChild(bi); } else { ie.className = 'tic'; ie.textContent = ic; } b.insertBefore(ie, b.firstChild); }
       var car = doc.createElement('span'); car.className = 'car'; car.setAttribute('aria-hidden', 'true'); car.textContent = '▾'; b.appendChild(car);
       var m = doc.createElement('div'); m.className = 'ddm'; m.hidden = true; m.setAttribute('role', 'group'); m.setAttribute('aria-label', M.label);
       var hit = false, high = M.high || [], up = high.map(function (h) { return h[0]; }), secs = [];
