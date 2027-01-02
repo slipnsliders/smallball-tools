@@ -154,7 +154,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.482.2";   // filled in by the build
+  const KIT_VERSION = "1.482.3";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4469,6 +4469,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.482.3", d: "Jan 2", k: "fix", sw: ["socdrills"], items: ["⚽ The skill names on the soccer Deluxe Trainer grass are fainter now, so the field shows through."] },
     { v: "1.482.2", d: "Jan 2", k: "fix", sw: ["socdrills"], items: ["⚽ <b>Deluxe Trainer: what each station trains, on the grass.</b> Goal, Shots, Cones, Wall and the rest now say their skills under their names, a little see-through like the Standard Trainer. On a phone, zoom in on a station to read it. The Signs button hides them."] },
     { v: "1.482.1", d: "Jan 2", k: "fix", items: ["🏆 <b>The Sim Cup results window opens in Firefox too.</b>"] },
     { v: "1.482.0", d: "Jan 2", items: ["🏆 <b>How did your clubs do in the Sim Cup?</b> The morning after, one window shows your clubs' scores by bracket and who is still in. Tap a score to watch that game.", "▶ <b>Missed the show?</b> The same window has the full broadcast and its parts on YouTube. It shows once a night. Don't want it? Press 🔕 at the bottom."] },

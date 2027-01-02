@@ -1,5 +1,5 @@
 {
-"version": "1.482.2",
+"version": "1.482.3",
 "files": [
 {
 "p": "PlayerOptimizer-III-README.txt",
@@ -118,8 +118,8 @@
 },
 {
 "p": "kit.js",
-"h": "0d4033e2b00670664db26cfc2812ce0b336dbbd9798212e7fb5e6a58cc8886aa",
-"s": 4437906
+"h": "96c21760ad8ab4148ef28dcff42688b70fd24567b15d9c1379e9c4fddcaf1494",
+"s": 4438081
 },
 {
 "p": "kokoro/README.md",
@@ -538,7 +538,7 @@
 },
 {
 "p": "soccer-st.js",
-"h": "ac6807675dc11a59e3e2e941cd1c190225112d8d603ed2a2f8807dd4ed851a53",
+"h": "96ed0d8446a242b2ad7520d2c5619711495e949d2627dc24c1561521d0e4084f",
 "s": 82984
 },
 {
@@ -578,7 +578,7 @@
 },
 {
 "p": "manifest.json",
-"h": "6071b9be1c65d9c533ba20be2e2d4c41b336d0b49bedcd52acd2a824cfdf1bad",
+"h": "163f9a1d5b763605e70c3b09ebc273e5655f2769b8a549aa509443debcda3272",
 "s": 5183
 }
 ]
