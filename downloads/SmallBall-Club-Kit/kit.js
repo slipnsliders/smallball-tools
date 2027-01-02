@@ -154,7 +154,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.482.5";   // filled in by the build
+  const KIT_VERSION = "1.483.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -314,6 +314,7 @@
     ["sbsnvids", "📺 SBSN videos on club pages: game recaps the SmallBall Sports Network made of a club's games, right on its page (off to start)"],
     ["sbsnout", "🙈 Keep my clubs out of SBSN videos: the network won't put recaps of your clubs' games on the website (your choice is sent for every club you own)"],
     ["sky", "🌤 Diamond in the Sky: when you rookie a man (a 🌱 Rookie or 🌟 Super Rookie ticket), the kit asks if you'd like to send his card up to smallball.club/sky/, a ballpark in the clouds for retired men. Only on your yes; turn this off to never be asked"],
+    ["traytidy", "📖 Tidy ticket tray: puts your Owner's Manual, notes and boxes of note cards away in the trainer's ticket tray. One press in the tray shows them again, a new note still says so, and the 🎟 Ticket inventory page always lists them (off to start)"],
     ["tixinv", "🎟 Ticket inventory: a full page (🎟 Tickets beside SmallBall's club picker, and in the Master Team List) with every ticket on every club you own. Gift a ticket or donate it to the Prize Vault right there, one confirm each; Use opens that club's trainer"], ["qdraw", "⚡ QuickDraw QuickTrain: use Quick Train, Batting Camp and Balance tickets without opening the trainer. Pick a ticket and a team, press Train, check it, then ✅ Yes, use it. Nothing is used before that. Needs 🎟 Ticket inventory on"],
     ["allclubs", "📋 Master Team List: a full page (in SmallBall's club picker, and a 📋 button beside it) with every club you own in one table: stars, TP, when each can train, good-match record and ProLeague status. Sort by any column"],
     ["gmsel", "🔁 Playing as switch on the Games page: click SmallBall's PLAYING AS card to switch to another of your clubs"],
@@ -372,8 +373,8 @@
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["sport", "soclook", "sochome", "socmy", "socnav", "socchips", "sochead", "socsquad", "socstars", "soclog", "socleagues", "socground", "socskins", "soccast", "socgoals", "socfx", "socfans", "socbooth", "soclineup", "socst", "socdrills", "socguide", "socfin", "socdt", "socspeed", "lnf", "games05", "team05", "hmpage", "wwagon", "coach", "cardmsg", "supsug", "sbsnask", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ballcam", "vdance", "hrfw", "btrail", "livepark", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "sbmlb", "scl", "sclpark", "school", "nofs", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "qdraw", "tcodes", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "chal", "gamestabs", "cstory", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
-  const OFF_TO_START = ["mystart", "newgm", "fanmode", "sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble", "tpalert", "grumpy", "supsug", "mview"];   // the few features that start off
+  const MOBILE_KEEP = ["sport", "soclook", "sochome", "socmy", "socnav", "socchips", "sochead", "socsquad", "socstars", "soclog", "socleagues", "socground", "socskins", "soccast", "socgoals", "socfx", "socfans", "socbooth", "soclineup", "socst", "socdrills", "socguide", "socfin", "socdt", "socspeed", "lnf", "games05", "team05", "hmpage", "wwagon", "coach", "cardmsg", "supsug", "sbsnask", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ballcam", "vdance", "hrfw", "btrail", "livepark", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "sbmlb", "scl", "sclpark", "school", "nofs", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "traytidy", "qdraw", "tcodes", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "chal", "gamestabs", "cstory", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const OFF_TO_START = ["mystart", "traytidy", "newgm", "fanmode", "sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble", "tpalert", "grumpy", "supsug", "mview"];   // the few features that start off
   // ⚾ Everyone lands on Home Plate (Benton, Dec 27 2026: "This is the home page everyone should land on"). My SmallBall was the start page until
   // then, so a saved "on" is cleared once; whoever turns it back on after that keeps it.
   try { if (!localStorage.getItem("sbx-land05")) { if (FEAT.mystart) { FEAT.mystart = false; localStorage.setItem("sbx-features", JSON.stringify(FEAT)); } localStorage.setItem("sbx-land05", "1"); } } catch (_) {}
@@ -4209,7 +4210,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     ["lists", "📋 Games, Leagues & Explorer", "SmallBall's Games page, the Leagues page and Team Explorer.", ["games05", "newgm", "gamedue", "sbmlb", "scl", "gamestabs", "gmsel", "dlgclub", "plscout", "plhq", "chal", "gstars", "livebar", "newclub", "explook"]],
     ["games", "📰 Box scores & spoilers", "Box scores, countdowns and spoiler control.", ["box", "boxpop", "gtidy", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze"]],
     ["soccer", "⚽ Soccer", "The flip button, and the kit's pieces on SmallBall Soccer's own pages. Open or reload a soccer page to see a change.", ["sport", "soclook", "sochome", "socmy", "socnav", "socchips", "sochead", "socsquad", "socstars", "soclog", "socleagues", "socground", "socskins", "soccast", "socgoals", "socfx", "socfans", "socbooth", "soclineup", "socst", "socdrills", "socguide", "socfin", "socdt", "socspeed"]],
-    ["trainer", "🏋️ Trainer", "The trainer page and the Trainer’s Assistant Kit.", ["tplan", "tboard", "trails", "tnames", "tcodes", "sky", "nochase", "bumprest", "keeprest", "bgtrain", "tpalert", "phdt", "phst", "awake", "dkslim", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "stpp", "stchalk", "coach", "trnlook", "trnzoom", "fitscreen", "nofs"]],
+    ["trainer", "🏋️ Trainer", "The trainer page and the Trainer’s Assistant Kit.", ["tplan", "traytidy", "tboard", "trails", "tnames", "tcodes", "sky", "nochase", "bumprest", "keeprest", "bgtrain", "tpalert", "phdt", "phst", "awake", "dkslim", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "stpp", "stchalk", "coach", "trnlook", "trnzoom", "fitscreen", "nofs"]],
     ["player", "📺 Game player", "The game you're watching: SmallCast, clips, sizes and speeds.", ["cast", "castwings", "mcast", "clip", "wspeed", "easyw", "ballcam", "vdance", "hrfw", "btrail", "livepark", "ezchips", "wlive", "wspot", "spdhide", "rvinn", "bigp", "smooth", "sprfx", "uniclash", "sclpark", "bobble", "kcards", "kboth", "flight", "hrboard", "pitchln", "ptrack", "mview"]],
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill and tournaments: the kit's own pages and cards.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live"]],
     ["look", "🕰️ 2005 extras", "Small extras for the 2005 look. The look itself, 2005 or Modern, is under 🎨 Look.", ["daynite", "vinwings"]],
@@ -4469,6 +4470,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.483.0", d: "Jan 2", sw: ["traytidy"], items: ["📖 <b>Hide the manual and notes in your ticket tray.</b> In the Standard trainer, press Put notes and manual away in the tray, and only the tickets you can use are left. ▸ Show brings them back, a new note still says so, and the 🎟 Ticket inventory page always lists them."] },
     { v: "1.482.5", d: "Jan 2", k: "fix", sw: ["socdrills"], items: ["⚽ The skill names on the soccer Standard Trainer stations are as faint as in the Deluxe Trainer now."] },
     { v: "1.482.4", d: "Jan 2", k: "fix", sw: ["socground"], items: ["⚽ <b>The soccer Deluxe Trainer has a new training center.</b> A glass building, gardens and calmer grass, still in your club's colors with its logo. Plain field: Trainer settings, Modern ground."] },
     { v: "1.482.3", d: "Jan 2", k: "fix", sw: ["socdrills"], items: ["⚽ The skill names on the soccer Deluxe Trainer grass are fainter now, so the field shows through."] },
@@ -25579,7 +25581,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     const L = ((TX.inv[id] || {}).t || []).filter((x) => txIcon(x) + txName(x) === txIcon(t) + txName(t)), tray = TX_TRAYONLY.includes(t.kind);
     const ov = sbxModal(esc(txIcon(t) + " " + txName(t)), '<p><b>' + esc(txClub(id)) + "</b> (#" + id + ") has " + L.length + (L.length > 1 ? " of these" : "") + '.</p><p class="muted" style="margin-top:-4px">' + esc(txWhat(t)) + "</p>" +
       (L.some((x) => x.gift_from_name) ? '<p class="muted">🎁 from ' + esc([...new Set(L.map((x) => x.gift_from_name).filter(Boolean))].join(", ")) + "</p>" : "") +
-      '<div class="acts tx-pa">' + (tray ? '<a class="b go" href="/training?team=' + id + '&sbxst=1">Open in SmallBall\'s tray</a>' :
+      '<div class="acts tx-pa">' + (tray ? '<a class="b go" href="/training?team=' + id + '&sbxst=1#sbxtray">Open in SmallBall\'s tray</a>' :
         (L.length > 1 ? '<button class="b" type="button" data-pa="bulk" title="Gift or donate all ' + L.length + ' from this club (two confirms first)">📦 Send all ' + L.length + "</button>" : "") + '<button class="b" type="button" data-pa="gift">🎁 Gift</button><button class="b" type="button" data-pa="vault" title="Give it to the Prize Vault (club #' + TX_VAULT + ')">🏦 Donate</button><button class="b" type="button" data-pa="drop">📣 Drop in chat</button><a class="b go" href="/training?team=' + id + '&sbxst=1" title="Use it in SmallBall\'s tray in this club\'s Standard trainer">🏋️ Use in trainer</a>' + (qdOn() && qdKindOf(t) && String(id) !== String(TX_VAULT) ? '<button class="b go" type="button" data-qdopen="' + id + '" data-qdkind="' + esc(qdKindOf(t)) + '">⚡ QuickDraw</button>' : "")) + "</div>");
     ov.querySelector(".box").addEventListener("click", (e) => { const b = e.target.closest("[data-pa]"); if (!b) return; if (b.dataset.pa === "bulk") txBulk(L.map((x) => [id, x]), txIcon(t) + " " + txName(t)); else txAct(b.dataset.pa, id, t); });
   }
@@ -26166,6 +26168,34 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     const q = document.createElement("a"); q.id = "sbx-qdlink"; q.href = "/#/tickets/quickdraw"; q.textContent = "⚡ QuickDraw QuickTrain ›"; q.title = "Club Kit: leave the trainer and use your Quick Trains on any of your teams"; q.style.cssText = "flex:1 0 100%;order:10;font:700 11px system-ui,sans-serif;color:var(--blue,#2b6cb0);text-decoration:none"; hd.appendChild(q);
   }
   setInterval(() => { try { if (!document.hidden) { mountTixPick(); mountTixLink(); } } catch (_) {} }, 2000); setTimeout(() => { try { mountTixPick(); mountTixLink(); } catch (_) {} }, 900);
+
+  // 📖 Tidy ticket tray (Benton, Jan 2 2027: "Option to hide owners manual and notes in ticket tray. Appear in ticket inventory").
+  // Switch traytidy, off to start; the line under the tray's head flips it. The cards are only squeezed to nothing: SmallBall still
+  // has them, and display:none would break where a dragged ticket lands (its tray measures every card), so they keep their place.
+  // SmallBall names each card in its aria-label. #sbxtray in the address (from the Ticket inventory) shows them for that visit.
+  const TNH = { peek: false, k: "", jump: false }, TNH_SEL = ['="Owner’s Manual"', '="Owner\'s Manual"', '^="Box of Notes ("', '^="A note from "'].map((x) => "#inv-tray > .inv-t[aria-label" + x + "]");
+  function trayPeek() { TNH.peek = true; trayTidy(); }
+  function trayTidy() {
+    if (!isTrainer()) return;
+    const hide = on("traytidy") && !TNH.peek, R = document.documentElement; if (R.classList.contains("sbx-tnh") !== hide) R.classList.toggle("sbx-tnh", hide);
+    if (!document.getElementById("sbx-tnh-css")) { const st = document.createElement("style"); st.id = "sbx-tnh-css";
+      st.textContent = TNH_SEL.map((x) => "html.sbx-tnh #inv " + x).join(",") + "{width:0!important;height:0!important;min-height:0!important;margin:-7px 0 0 -7px!important;visibility:hidden!important;pointer-events:none!important;animation:none!important}" +
+        "#sbx-traytidy{display:block;flex:none;width:100%;margin:0 0 6px;padding:5px 8px;border:1px dashed var(--line,#94a3b8);border-radius:8px;background:none;color:var(--blue,#2b6cb0);font:700 12px/1.3 system-ui,sans-serif;text-align:left;cursor:pointer;touch-action:manipulation}#sbx-traytidy.new{border:1px solid var(--red,#c8352b);color:var(--red,#c8352b)}";
+      (document.head || R).appendChild(st); }
+    const hd = document.querySelector("#inv .inv-head"), C = hd ? [...document.querySelectorAll(TNH_SEL.join(","))].filter((c) => !c.classList.contains("gone")) : [];
+    let b = document.getElementById("sbx-traytidy"); if (!C.length) { b?.remove(); return; }
+    if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "sbx-traytidy"; hd.insertAdjacentElement("afterend", b);
+      b.addEventListener("click", () => { const show = document.documentElement.classList.contains("sbx-tnh"); TNH.peek = false; mysSet("traytidy", !show); trayTidy(); }); }
+    // a note you haven't opened is never put away in silence (read again when the notes change or a note is closed)
+    const team = String((document.getElementById("pr-team") || {}).value || ""), notes = C.filter((c) => /^A note/.test(c.getAttribute("aria-label"))).map((c) => c.dataset.ticket);
+    if (hide && notes.length && /^\d+$/.test(team)) { const k = team + ":" + notes.join() + (document.querySelector("#nt-wrap.on") ? "+" : ""); if (k !== TNH.k) { TNH.k = k; txLoadOne(team).then(trayTidy); } }
+    const nw = hide ? (((TX.inv[team] || {}).t) || []).filter((t) => t.kind === "note" && !t.note_opened && notes.includes(String(t.ticket_id))).length : 0;
+    const t = !hide ? "📖 Put notes and manual away" : nw ? "✉️ " + nw + " new note" + (nw > 1 ? "s" : "") + " ▸ Show" : "📖 " + C.length + " put away ▸ Show";
+    if (b.textContent !== t) { b.textContent = t; b.title = hide ? "Club Kit: your Owner's Manual and notes are put away. Show them in the tray again" : "Club Kit: hide the Owner's Manual, notes and boxes of note cards here. They stay on the Ticket inventory page"; } b.classList.toggle("new", nw > 0);
+    if (TNH.jump) { TNH.jump = false; C[0].scrollIntoView({ block: "center", inline: "center" }); }
+  }
+  if (isTrainer()) { if (location.hash === "#sbxtray") { TNH.peek = TNH.jump = true; try { history.replaceState(history.state, "", location.pathname + location.search); } catch (_) {} }
+    try { trayTidy(); } catch (_) {} setInterval(() => { try { if (!document.hidden) trayTidy(); } catch (_) {} }, 1000); }
 
   // 🌍 Challenges and Achievements (#/challenges, #/challenges/<club>; Benton, Dec 26 2026: "an around the world mode where you try
   // to beat a team from each country", then "Look at small balls owns achievements and see how we fold that in with this").
@@ -28994,9 +29024,9 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       if (r.id !== cur || (!/[?&]sbxst=1/.test(location.search) && /[?&]team=/.test(location.search))) { location.replace("/training?team=" + r.id + "&sbxst=1" + location.hash); return; }
       const box = ntkBox(cur), card = await until(() => document.querySelector('#inv-tray [data-ticket="' + box.ticket_id + '"]'), 12000);
       const stuck = "📝 Couldn't open the note by itself. Tap your Box of Notes in the ticket tray and type " + to + " in the To box.";
-      clear(); if (!card) { ntkSay(stuck); return; }
+      clear(); if (!card) { trayPeek(); ntkSay(stuck); return; }
       card.click();
-      const q = await until(() => document.querySelector("#nt-wrap.on #nt-to"), 6000); if (!q) { ntkSay(stuck); return; }
+      const q = await until(() => document.querySelector("#nt-wrap.on #nt-to"), 6000); if (!q) { trayPeek(); ntkSay(stuck); return; }
       const D = q.closest(".nt-dlg"), body = D.querySelector("#nt-body"), tip = document.createElement("div"); tip.id = "sbx-notetip"; tip.style.cssText = "margin:8px 4px 0;font:600 13px/1.4 system-ui,sans-serif;color:inherit";
       const say = (t) => { tip.textContent = t; }; D.querySelector("#nt-msg")?.before(tip); say("🧰 Finding that club…");
       const typed = (el, v) => { el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); };
