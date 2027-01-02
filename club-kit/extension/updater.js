@@ -50,6 +50,16 @@
     try { return await fn(); } finally { try { chrome.downloads.setUiOptions && await chrome.downloads.setUiOptions({ enabled: true }); } catch (_) {} }
   }
 
+  // The last look before anything is written: the new manifest must be this version's, and every file it names must be in the list.
+  function whole(got, list) {
+    const m = got.find((x) => x[0] === "manifest.json"); if (!m) return;
+    const j = JSON.parse(new TextDecoder().decode(m[1])), need = new Set(), add = (v) => { if (typeof v === "string" && !/[*:]/.test(v)) need.add(v.replace(/^\//, "")); };
+    for (const c of j.content_scripts || []) { (c.js || []).forEach(add); (c.css || []).forEach(add); }
+    if (j.background) { add(j.background.service_worker); (j.background.scripts || []).forEach(add); } if (j.action) add(j.action.default_popup);
+    const have = new Set(list.files.map((f) => f.p));
+    if (j.version !== list.version || [...need].some((p) => !have.has(p))) throw new Error("The new version isn't complete yet; nothing was changed. Trying again later.");
+  }
+
   let busy = false;
   async function check(manual) {
     if (busy) return { ok: false, error: "Already checking." };
@@ -74,6 +84,9 @@
         if ((await sha(b)) !== f.h) throw new Error("GitHub is still publishing the new version; trying again later.");
         got.push([f.p, b]);
       }
+      whole(got, list);
+      // manifest.json goes last: an update that is cut short then leaves the old manifest, which only names files that are there
+      got.sort((a, b) => (a[0] === "manifest.json") - (b[0] === "manifest.json"));
       await quiet(async () => { for (const [p, b] of got) await save(b, p); });
       await set({ sbxUpdFull: true, sbxUpdFrom: now, sbxUpdTo: list.version, sbxUpdAt: Date.now(), sbxUpdStatus: "Updated to " + list.version + " (" + got.length + " file" + (got.length === 1 ? "" : "s") + ") ✓" });
       setTimeout(() => chrome.runtime.reload(), 500);
