@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.466.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.466.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.466.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.466.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.466.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.466.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.466.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.466.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.74 |
@@ -57,6 +57,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎨 **On the drawing board** (website): Team Small vs. Team Ball and other Sim Cup ideas being tested, with a link to send yours.
 - 🎬 Website front page: each visit opens on the next picture (ballpark, film, Soccer), and they keep turning while your mouse rests on them.
 - 👋 **Welcome Wagon** (website): [smallball.club/welcome](https://smallball.club/welcome/) lists SmallBall's newest owners. Pick one, copy a starter note, and say hello with a SmallBall Note Card or a game. Its trainer link now carries the club and your words, ready for a kit that can fill the note in. Every card now says when they joined and shows the owner's own little man in their club's colors. New owners who are playing come first, a Recently welcomed list says who said hello, and returning owners have a Welcome back group. The wagon itself rolls across the top of the page.
+
+## January 1, 2027 (Club Kit 1.466.1: soccer trainer, Lab only)
+- 📍 Soccer trainer on phones and iPads, in the Lab: four permanent stations (Shooting line with a keeper, Dribble box, Passing circle, 1-on-1) instead of the drill row.
 
 ## January 1, 2027 (Club Kit 1.466.0: soccer club logos)
 - 🖼️ **Soccer clubs get their own logos.** Open your soccer club's page and press Add a logo: upload one, open the [Logo Maker](https://smallball.club/logos/maker/?sport=soccer) (it has soccer shapes now), or take a quick one. It shows on every badge in soccer. Press Share and everyone with the Club Kit sees it. Computers, phones and iPads.
