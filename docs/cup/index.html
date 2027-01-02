@@ -23,7 +23,7 @@ a{color:var(--gold)}
 section{min-width:0;margin:0 0 18px;padding:16px 18px;border:1px solid var(--edge);border-radius:14px;background:var(--panel)}
 h2{font-size:22px;margin:0 0 10px}
 .note{color:var(--muted);font-size:14px;margin:0 0 10px}
-ol,ul{list-style:none;margin:0;padding:0}
+ol,ul{list-style:none;margin:0;padding:0}#steps{list-style:decimal;margin:0 0 12px;padding-left:22px}#steps li{margin-bottom:5px}
 .row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-left:4px solid var(--edge);background:rgba(244,235,217,.05);margin-bottom:5px}
 .row.shot{border-left-color:var(--gold)}.row .r{font:400 22px/1 "Alfa Slab One",Rockwell,serif;color:var(--gold)}
 .row b,.item b{overflow-wrap:anywhere}.row small,.item small{display:block;color:var(--muted);font-size:14px}.row .wl{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -39,7 +39,7 @@ table{width:100%;border-collapse:collapse}td{padding:6px 0;border-top:1px solid 
 <main class="wrap"><div id="warn"></div>
 <div class="two"><div>
 <section><h2 id="lh">The ladder</h2><p class="note" id="ln"></p><ol id="ladder"></ol></section>
-<section id="rules"><h2>How it works</h2><table id="how"></table></section>
+<section id="rules"><h2>How it works</h2><ol id="steps"></ol><table id="how"></table></section>
 </div><div>
 <section id="aw" hidden><h2>Season awards</h2><table id="awards"></table></section>
 <section><h2>On now</h2><ul id="charges"></ul></section>
@@ -53,11 +53,13 @@ table{width:100%;border-collapse:collapse}td{padding:6px 0;border-top:1px solid 
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
   var pl = function (n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); };
   var when = function (t) { return new Date(t).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
-  var club = function (p) { return '<b>' + esc(p.name) + '</b><small>' + esc(p.club) + ' · ⚽ #' + esc(p.no) + '</small>'; };
+  var play = '', no = function (p) { var t = '⚽ #' + esc(p.no); return play && /^\d+$/.test(p.no) ? '<a href="' + esc(play + p.no) + '" target="_blank" rel="noopener">' + t + '</a>' : t; };
+  var club = function (p) { return '<b>' + esc(p.name) + '</b><small>' + esc(p.club) + ' · ' + no(p) + '</small>'; };
   var ago = function (a, b) { var h = Math.max(0, (new Date(b || Date.now()) - new Date(a)) / 36e5); return h >= 48 ? pl(Math.floor(h / 24), 'day') : h >= 1 ? pl(Math.floor(h), 'hour') : 'under an hour'; };
   var none = function (s) { return '<li class="note">' + s + '</li>'; };
 
   function draw(d) {
+    play = !sample && /^https:\/\/play\.smallball\.com\//.test(d.play) ? d.play : '';
     var R = d.rules, H = d.holder, seen = Date.now(), open = d.phase === 'open';
     var openTo = d.openTo;
     $('sub').textContent = { signup: 'Season ' + d.season + ' of the SmallBall Soccer ladder opens ' + when(d.opens) + '. A blind draw decides where everyone starts.', drawn: 'The draw is done. Season ' + d.season + ' opens ' + when(d.opens) + '.', open: 'Season ' + d.season + '. One club holds the Cup, and everyone below can come and take it.', closed: 'Season ' + d.season + ' is over.' }[d.phase];
@@ -65,7 +67,7 @@ table{width:100%;border-collapse:collapse}td{padding:6px 0;border-top:1px solid 
       : '<div class="cup"><div class="t">The Cup</div><div class="n">Nobody holds it yet</div><div class="c">' + (d.phase === 'signup' ? 'Sign up, and the blind draw picks two clubs to play for it.' : 'The top two clubs play for it.') + '</div></div>') +
       (d.form && d.phase !== 'closed' ? '<a class="go one-main" href="' + esc(d.form) + '" target="_blank" rel="noopener">' + (d.phase === 'signup' ? 'Sign up your club' : 'Charge, report or sign up') + '</a>' : '');
     if (d.phase === 'signup') {
-      $('lh').textContent = 'In the hat'; $('ln').textContent = d.signups.length ? pl(d.signups.length, 'club') + ' signed up. This is not the order: that comes from the draw.' : 'No clubs yet. The game itself opens January 1, and sign-ups come after that.';
+      $('lh').textContent = 'In the hat'; $('ln').textContent = d.signups.length ? pl(d.signups.length, 'club') + ' signed up. This is not the order: that comes from the draw.' : 'No clubs yet.';
       $('ladder').innerHTML = d.signups.map(function (p) { return '<li class="row"><span class="r">⚽</span><span>' + club(p) + '</span></li>'; }).join('');
     } else {
       $('ln').textContent = open && H ? 'Title shots are open to ' + (openTo > 1 ? '#1 to #' + openTo : '#1 only') + ' right now.' + (d.nextOpen && new Date(d.nextOpen) > seen ? ' #' + (openTo + 1) + ' joins ' + when(d.nextOpen) + ' if nobody plays for it first.' : '') : 'Wins, draws and losses are on the right.';
@@ -79,6 +81,7 @@ table{width:100%;border-collapse:collapse}td{padding:6px 0;border-top:1px solid 
     $('reigns').innerHTML = d.reigns.map(function (r) { return '<li class="item"><b>' + esc(r.name) + '</b><small>' + ago(r.start, r.end) + ' · ' + pl(r.defenses, 'defense') + ' · ' + pl(r.points, 'point') + (r.end ? '' : ' · holding it now') + '</small></li>'; }).join('') || none('Nobody yet. The first name goes here.');
     $('points').innerHTML = d.points.map(function (p) { return '<tr><td>' + esc(p.name) + '</td><td>' + p.n + '</td></tr>'; }).join('') || '<tr><td class="note" style="text-align:left">No points yet.</td></tr>';
     $('aw').hidden = !d.awards.length; $('awards').innerHTML = d.awards.map(function (a) { return '<tr><td>' + esc(a.icon + ' ' + a.award) + '<br><b>' + esc(a.name) + '</b></td><td>' + esc(a.value) + '</td></tr>'; }).join('');
+    $('steps').innerHTML = ['Charge a club on the form.', 'Open their club page (tap their ⚽ number on the ladder) and press <b>Play an exhibition</b>. It starts right away, and they don\'t have to be there.', 'The first match between you after the charge is the one that counts.', R.auto ? 'Watch it. The result posts by itself once the match has been shown.' : 'Watch it, then report the score on the form.'].map(function (t) { return '<li>' + t + '</li>'; }).join('');
     $('how').innerHTML = R.margins.map(function (m, i) { return ['Charge ' + pl(i + 1, 'spot') + ' up', m > 1 ? 'Win by ' + m : 'Any win']; }).concat([
       ['Draw', R.draw === 'replay' ? 'Play it again' : 'The club above keeps its spot'], ['Lose a charge', 'Drop as many spots as you reached'],
       ['Charge for the Cup', '#1 first, then down to #' + R.titleMax + ' if nobody plays for it'], ['Time to play a charge', pl(R.hours, 'hour')], ['Same two clubs again', 'After ' + pl(R.wait, 'hour')], ['New clubs', 'Start at the bottom'], ['Clubs per owner', 'One']

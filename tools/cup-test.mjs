@@ -21,7 +21,7 @@ function world() {
     LockService: { getScriptLock: () => ({ waitLock() { assert.ok(!W.locked, "never locks twice"); W.locked = true; }, releaseLock() { W.locked = false; } }) },
     MailApp: { sendEmail: (...a) => W.mail.push(a) }, ScriptApp: { getProjectTriggers: () => [], newTrigger: () => any },
     FormApp: { create: () => form, openById: () => form, createTextValidation: () => any, PageNavigationType: {}, EmailCollectionType: {}, DestinationType: {}, ItemType: {} },
-    UrlFetchApp: { fetch: (u, o) => { const b = o.payload && JSON.parse(o.payload); if (/api\.github/.test(u)) { if (o.method === "put") W.gh.push({ u, b: JSON.parse(Buffer.from(b.content, "base64")) }); return { getResponseCode: () => (o.method === "put" ? 200 : 404), getContentText: () => "{}" }; } if (W.answer < 300) W.sent.push({ u, ...b }); return { getResponseCode: () => W.answer }; } },
+    UrlFetchApp: { fetch: (u, o) => { if (u === "https://matches.test/") return { getResponseCode: () => W.file ? 200 : 404, getContentText: () => typeof W.file === "string" ? W.file : JSON.stringify(W.file) }; const b = o.payload && JSON.parse(o.payload); if (/api\.github/.test(u)) { if (o.method === "put") W.gh.push({ u, b: JSON.parse(Buffer.from(b.content, "base64")) }); return { getResponseCode: () => (o.method === "put" ? 200 : 404), getContentText: () => "{}" }; } if (W.answer < 300) W.sent.push({ u, ...b }); return { getResponseCode: () => W.answer }; } },
     Utilities: { DigestAlgorithm: {}, Charset: {}, computeDigest: (_, t) => crypto.createHash("md5").update(t).digest(), base64Encode: (x) => Buffer.from(x).toString("base64"),
       formatDate: (d, z, f) => { const p = tz(d, z); return f === "yyyy-MM-dd" ? `${p.year}-${p.month}-${p.day}` : `${p.weekday} ${p.month}/${p.day} ${p.hour}:${p.minute}`; },
       parseDate: (s, z) => { const m = s.match(/\d+/g).map(Number), g = Date.UTC(m[0], m[1] - 1, m[2], m[3] || 0, m[4] || 0), p = tz(new Date(g), z); return new D(2 * g - Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute)); } } });
@@ -105,6 +105,22 @@ test("reports: scores must agree, a match counts once, silence calls it off, one
   W.charge("F", "E"); assert.match(W.report("F", 1, 0, 900), /already been used/); assert.match(W.report("F", "x", 0), /whole numbers/); W.go(4); W.tick(); assert.match(W.last(), /is off/); assert.equal(W.order(), "A B D C E F G H"); assert.match(W.report("F", 1, 0), /no match to report/);
   W = ladder(); W.charge("D", "C"); W.report("C", 0, 1); W.go(1); W.tick(); assert.equal(W.order(), "A B C D E F G H"); W.go(2.1); W.tick(); assert.equal(W.order(), "A B D C E F G H");
   W = ladder(); W.charge("D", "C"); W.report("D", 1, 0, 900); W.report("C", 0, 1, 901); assert.equal(W.rows("Charges")[1].Status, "Review");
+});
+test("how to play: the post links the other club's page, and a club can be renamed or swapped on the same spot", () => {
+  const W = ladder(); W.charge("D", "C"); assert.match(W.last(), /\[C FC\]\(<https:\/\/play\.smallball\.com\/soccer#\/club\/1002>\) and press \*\*Play an exhibition/); assert.match(W.last(), /report the score by/);
+  assert.match(W.join("D", 1700), /match to finish/); assert.equal(W.join("E", 1701, { [W.G.K.Q.CLUB]: "New FC" }), ""); assert.equal(W.order(), "A B C D E F G H"); assert.match(W.last(), /E FC · ⚽ #1004 is now .*New FC · ⚽ #1701/); assert.equal(W.join("E", 1701, { [W.G.K.Q.CLUB]: "New FC" }), ""); assert.match(W.join("F", 1000), /already signed up/);
+});
+test("match file: a charge settles from the real match, first one only, either club at home, never an older or unshown one", () => {
+  const iso = (W, h) => new Date(W.t + h * 3600e3).toISOString(), put = (W, ...m) => { W.file = { v: 1, checked: iso(W, 0), matches: m }; };
+  const off = (W, re) => W.board().charges.length === 0 && W.rows("Posts").some((p) => re.test(p.Text));
+  const on = () => { const W = ladder(); W.cfg("MATCH_FILE", "https://matches.test/"); return W; };
+  let W = on(); const old = [700, 1003, 1002, 5, 0, "big", iso(W, -0.1), iso(W, 0)]; W.charge("D", "C"); assert.match(W.last(), /posts here by itself/);
+  W.go(0.5); put(W, old, [703, 1003, 1002, 4, 0, "exhibition", iso(W, -0.1), iso(W, 0)], [702, 1002, 1003, 1, 0, "exhibition", iso(W, -0.3), iso(W, 0)], [701, 1003, 1004, 3, 0, "big", iso(W, -0.3), iso(W, 0)]); W.tick();
+  assert.equal(W.order(), "A B C E D F G H", "702 came first and D lost it 0-1 away"); assert.equal(W.rows("Results").at(-1).MatchNo, "702"); assert.equal(W.rows("Results").at(-1).Source, "match record"); assert.match(W.report("D", 4, 0), /settled by itself/);
+  W = on(); W.charge("D", "C"); W.report("D", 9, 0, 800); W.go(0.1); put(W, [800, 1003, 1002, 1, 1, "big", iso(W, -0.05), iso(W, 0)]); W.tick(); assert.equal(W.order(), "A B C D E F G H", "the record beats a wrong report");
+  W = on(); W.charge("D", "C"); W.go(3.2); put(W); W.tick(); assert.equal(W.board().charges.length, 1, "may still be showing"); W.go(2); put(W); W.tick(); assert.ok(off(W, /is off: no match was found/));
+  for (const bad of [null, "oops", { matches: [] }, { checked: "x", matches: [] }]) { W = on(); W.charge("D", "C"); W.file = bad; W.go(4); W.tick(); assert.equal(W.board().charges.length, 1); W.report("D", 1, 0); W.go(0.5); W.tick(); assert.equal(W.order(), "A B D C E F G H", "the form still works without the file"); W.charge("F", "E"); W.go(9.1); W.tick(); assert.ok(off(W, /is off/)); }
+  W = world(); ["A", "B", "C"].forEach((x, i) => W.join(x, 1000 + i)); W.cfg("MATCH_FILE", "https://matches.test/"); W.run(W.G.draw_); const [a, b] = W.order().split(" "), N = { A: 1000, B: 1001, C: 1002 }; const early = [1, N[a], N[b], 3, 0, "big", iso(W, 1), iso(W, 2)]; W.at("2027-01-11T09:00:00Z"); put(W, early); W.tick(); assert.equal(W.board().holder, null, "played before the season doesn't count"); put(W, early, [2, N[b], N[a], 2, 0, "big", iso(W, -0.5), iso(W, 0)]); W.tick(); assert.equal(W.board().holder.name, b);
 });
 test("an old form page still finds the right club after the ladder moved", () => {
   const W = ladder(), old = W.choices.find((c) => c.includes(" · C · ")); W.play("D", "C", 1, 0); assert.equal(W.G.submit_("e@x.test", { [W.G.K.Q.ACTION]: W.G.K.ACT.CHARGE, [W.G.K.Q.OPPONENT]: old }), ""); assert.match(W.last(), /#4 goes for #3[^]*C FC/);
