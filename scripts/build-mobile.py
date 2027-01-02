@@ -47,7 +47,7 @@ EDITIONS = {
 
 
 # the same soccer files the computer kit runs, in the order they need each other (skins before cast and goals)
-SOCCER = ("look", "skins-art", "skins", "cast", "goals", "speed", "logos", "leagues", "cup", "lineup", "st")
+SOCCER = ("look", "skins-art", "skins", "cast", "goals", "speed", "logos", "leagues", "cup", "lineup", "drills", "st")
 
 
 def read(name):
@@ -79,10 +79,7 @@ def build(ed, v):
         + e["note"]
     )
     # ⚽ On SmallBall Soccer's page only sport.js (the ⚾/⚽ flip button) and the soccer-*.js files run. Everything else is for baseball and stays in the block below.
-    # 🧪 Phone and iPad Lab only (?sbx_lab=1): the stations in soccer's Standard Trainer.
-    soc = "".join(open(os.path.join(ROOT, "club-kit", "lab", f), encoding="utf-8").read() + "\n" for f in ("soccer-drills.js",))
-    lab = 'if ((() => { try { const q = /[?&#]sbx_lab=([01])\\b/.exec(location.href); if (q) localStorage.setItem("sbx-lab", q[1]); return /^\\/soccer(?:\\/|$)/.test(location.pathname) && localStorage.getItem("sbx-lab") === "1"; } catch (_) { return false; } })()) {\n' + soc + "}\n"
-    body = [read("sport.js")] + [read(f"soccer-{n}.js") + "\n" for n in SOCCER] + [lab, "if (!/^\\/soccer(?:\\/|$)/.test(location.pathname)) {\n"]
+    body = [read("sport.js")] + [read(f"soccer-{n}.js") + "\n" for n in SOCCER] + ["if (!/^\\/soccer(?:\\/|$)/.test(location.pathname)) {\n"]
     for p in e["parts"]:
         if p == "FLAG":
             body.append(e["flag"] + "\n")

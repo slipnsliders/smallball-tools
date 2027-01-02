@@ -1,5 +1,5 @@
 {
-"version": "1.469.0",
+"version": "1.470.0",
 "files": [
 {
 "p": "PlayerOptimizer-III-README.txt",
@@ -118,8 +118,8 @@
 },
 {
 "p": "kit.js",
-"h": "eab17200562e1b85006312d6597a9501b0843fc8715e5b56a0ee103f51259ebc",
-"s": 4397472
+"h": "6f87e67fbbd69bfc3041f71d259a8697b2eca4dd5dcbf486cdf1b6bbf43fafd5",
+"s": 4398173
 },
 {
 "p": "kokoro/README.md",
@@ -198,8 +198,8 @@
 },
 {
 "p": "manifest.json",
-"h": "2b19e3492253cf98185e709d5021bade8c2d389b7ed0152711ada95276d0801c",
-"s": 4877
+"h": "184a232815e8f4543719a3bb6aa8269025f41021972078ccfe63739bab6769c9",
+"s": 4897
 },
 {
 "p": "playlog.js",
@@ -427,6 +427,11 @@
 "s": 8511
 },
 {
+"p": "soccer-drills.js",
+"h": "a28fcabc4dc8c7b3b6fcaaf1ec05c77f3d4854ed4c84772a8ba98978c6cea17d",
+"s": 41178
+},
+{
 "p": "soccer-goals.js",
 "h": "c0c8e582794d571ffe110e0e24b7c1115ad018cd1d91c7ee80643c6b71338b69",
 "s": 31055
@@ -468,8 +473,8 @@
 },
 {
 "p": "soccer-st.js",
-"h": "ec4188e082b759bdbdf80a446078b479d0227c36d456ecd8e5d85eb9bb0b7d8c",
-"s": 71047
+"h": "deda66bb1588dd598c189e2834418fd5e7694d418341f5c0b2f081ca8bd5e762",
+"s": 73266
 },
 {
 "p": "sport.js",
