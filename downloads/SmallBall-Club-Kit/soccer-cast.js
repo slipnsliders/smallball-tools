@@ -49,7 +49,7 @@
     // who has the ball: from a club's first touch to the other club's, play stopped left out
     const held = []; let who = null, from = 0, live = false; const shut = (t) => { if (who !== null && live && t > from) held.push([from, t, who]); from = t; };
     for (const m of M) { const s = m.home ? 0 : 1; if (m.what === "start") { live = true; who = null; from = m.t; } else if (m.what === "stop") { shut(m.t); live = false; who = null; } else if (m.what === "got" || m.what === "kick") { if (s !== who) { shut(m.t); who = s; } } else if (m.home !== undefined) { shut(m.t); who = null; } }
-    return { shots, list, held, starts, ball, hidden: (t) => !!(F[Math.max(0, first(t) - 1) * W + 3] & 1) };
+    return { shots, list, held, starts, ball, fwd, hidden: (t) => !!(F[Math.max(0, first(t) - 1) * W + 3] & 1) };
   }
   /* end read */
 
@@ -266,6 +266,12 @@ ${mom.length ? `<ul class="sbx-cmom" tabindex="0" aria-label="Moments, newest fi
     if (show) { paint(t); place(); }
   }
   window.__sbxSocCast = { get on() { return O; }, get shots() { const t = now(); return t === null ? [] : R.shots.filter((s) => s.t <= t); } };
+  // for the soccer booth (soccer-booth.js): the match so far and nothing later than the clock. A shot counts once it has landed, a half once it has ended.
+  window.__sbxSocCast.seen = () => {
+    const t = now(); if (t === null) return null; const held = [0, 0]; let holder = null, won = 0, last = null;
+    for (const [a, b, s] of R.held) { if (a > t) break; held[s] += Math.min(b, t) - a; holder = b >= t ? s : null; if (s !== last) { won = a; last = s; } }
+    return { id: of, t, kick: R.starts[0], starts: R.starts.filter((s) => s <= t), ends: R.starts.filter((s, i) => t >= (of.halves?.[i] ?? of.length) - 60).length, shots: R.shots.filter((s) => s.end <= t), list: R.list.filter((x) => x.t <= t), held, holder, won, ball: (u) => (u <= t ? R.ball(u) : null), way: (side) => R.fwd(side, t) };
+  };
   const start = () => { tick(); setInterval(() => { if (!document.hidden) tick(); }, 250); addEventListener("resize", tick); };
   if (document.readyState === "loading") addEventListener("DOMContentLoaded", start); else start();
 })();
