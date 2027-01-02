@@ -2,7 +2,7 @@
 // when a match has been started like hold the hill?"). Run by .github/workflows/soccer-matches.yml between its readings: while a
 // charge is open it reads SmallBall's "on the air" list once a minute. READ-ONLY on SmallBall. The list's scores are never read or sent.
 // The bot (cupLive in discord-bot/worker.js) posts it once. It knows it's really us by GitHub's own signed pass for this workflow.
-//   SB_COOKIE=... node scripts/cup-live.mjs --until <unix seconds> [--board <file>] [--base ...] [--bot ...] [--every 60]
+//   SB_COOKIE=... node scripts/cup-live.mjs --until <unix seconds> [--board <file>] [--base ...] [--bot ...] [--every 60]   (--check: posts nothing, see .github/workflows/cup-live-check.yml)
 import fs from "fs"; import { execFileSync } from "child_process";
 const arg = (k, d) => { const i = process.argv.indexOf("--" + k); return i > 0 ? process.argv[i + 1] : d; };
 const BASE = arg("base", "https://play.smallball.com"), BOT = arg("bot", "https://smallball-bot.bamafan425.workers.dev"), EVERY = +arg("every", 60) * 1e3, END = +arg("until", 0) * 1e3, FILE = arg("board", "");
@@ -33,6 +33,11 @@ async function pass() {
 }
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split("/").pop())) {
   if (!COOKIE) { console.error("No SB_COOKIE."); process.exit(1); }
+  if (process.argv.includes("--check")) {   // a health check that posts nothing: can we read the list, and does the bot take our pass?
+    const air = await onAir(), b = board(), r = await fetch(BOT + "/cup/live", { method: "POST", headers: { Authorization: "Bearer " + (await pass()) }, body: "{}" });
+    console.log(`${air.length} on the air, fields: ${Object.keys(air[0] || {}).join(" ")}. Open charges: ${b.charges.length}. Ours on now: ${pick(b, air).length}. Bot: ${r.status} (400 = it knows us, 403 = it doesn't)`);
+    process.exit(r.status === 400 ? 0 : 1);
+  }
   const said = new Set();
   do {
     const t = Date.now();
