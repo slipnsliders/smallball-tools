@@ -6,7 +6,7 @@
 // Who has it comes from the trading relay (GET /trade?club=), so binders that only take asks for cards they put up stay out of it.
 // Wanted cards are kept on this device (localStorage sbx-card-wants) and, once you're signed in, in your binder too (bot do:'track'), so
 // they follow you to any device. They are looked up again when a card page opens.
-import { esc, cardHtml, smoothIn, PAR, PRETTY } from "./card-view.mjs?v=20";
+import { esc, cardHtml, smoothIn, PAR, PRETTY } from "./card-view.mjs?v=21";
 import { RELAY, tradeId, whoHas } from "./trades.mjs?v=4";
 
 const HOME = "https://smallball.club/cards/", KEY = "sbx-card-wants", MAX = 30;
@@ -34,7 +34,7 @@ export function ways(m, now, sets) {
   if (/HOLO$|-G$/.test(no) || m.par === "one" || m.par === "glizzy") return { L, only: true };
   if (m.air) return { L, note: "This one came in an SBSN On Air pack, stamped with the day it aired, so there is only one like it. A trade is the way." };
   if (m.kind === "bat") { if (xmas) add("🎄 Christmas pack", `It sometimes turns up in ${club}'s Christmas packs, through New Year's Day.`, rip, "Go to my packs"); return { L, gone: !xmas }; }
-  if (m.kind === "soc") { if (now < Date.parse("2027-01-12T02:00:00Z")) add("⚽ Soccer packs", "Owners who started a SmallBall Soccer club get a Kickoff Pack for the club, and a Matchday Pack for each day it plays, through the end of Season 1.", rip, "Go to my packs"); return { L, note: m.k === "day1" ? "Only the owner who started this club can pull its founding card, so a trade is the way." : "" }; }
+  if (m.kind === "soc") { if (now < Date.parse("2027-01-12T02:00:00Z")) add("⚽ Soccer packs", "Owners who started a SmallBall Soccer club get a Kickoff Pack and a Celebrations Pack for the club, a Matchday Pack for each day it plays and a Celebrations Pack for each day it scores, through the end of Season 1.", rip, "Go to my packs"); return { L, note: m.k === "day1" ? "Only the owner who started this club can pull its founding card, so a trade is the way." : "" }; }
   if (special(m)) {
     const S = (id) => ((sets || []).find((x) => x.id === id) || { cards: [] }).cards, k = no.slice(0, 2), c = (sets || []).flatMap((x) => x.cards).find((x) => x.no === no) || {}, tags = [c.tag || m.tag || ""].concat(c.tags || []).join(" ");
     const fbk = (x) => add("📝 Feedback packs", x, "https://smallball.club/feedback/?area=" + (c.area || "other"), "Give feedback");

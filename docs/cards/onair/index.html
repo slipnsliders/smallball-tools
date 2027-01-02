@@ -29,10 +29,10 @@
 <body>
 <div class="oa-w" id="w"></div>
 <script type="module">
-import { cardHtml, backHtml, fitBack, smoothIn, clubCol, SEASON, J } from "../card-view.mjs?v=20";
-import { ripFeed, tradeFeed, kindOf, isBig } from "../party/feed.mjs?v=19";
-import { fromSet } from "../want.mjs?v=9";
-import { shelfFeed, airStamp } from "../shelf.mjs?v=1";
+import { cardHtml, backHtml, fitBack, smoothIn, clubCol, SEASON, J } from "../card-view.mjs?v=21";
+import { ripFeed, tradeFeed, kindOf, isBig } from "../party/feed.mjs?v=20";
+import { fromSet } from "../want.mjs?v=10";
+import { shelfFeed, airStamp } from "../shelf.mjs?v=2";
 const HOSTS = ["https://play.smallball.com"], W = document.getElementById("w"), inside = window.parent !== window, MIN = 60000;
 const say = (o) => { if (inside) for (const h of HOSTS) { try { window.parent.postMessage(Object.assign({ sbxOnAir: 1 }, o), h); } catch (_) {} } };
 // what has been on already: the same card stays off for two hours (this browser only; the page reloads with every game)

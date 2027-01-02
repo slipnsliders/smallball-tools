@@ -40,8 +40,8 @@
 <body>
 <div id="bg"></div><div id="st"></div>
 <script type="module">
-import { cardHtml, smoothIn, esc } from "../card-view.mjs?v=20";
-import { airRank, airKind, airTitle, airStamp, airWhat, sampleShelf } from "../shelf.mjs?v=1";
+import { cardHtml, smoothIn, esc } from "../card-view.mjs?v=21";
+import { airRank, airKind, airTitle, airStamp, airWhat, sampleShelf } from "../shelf.mjs?v=2";
 const HOSTS = ["https://play.smallball.com"], inside = window.parent !== window, $ = (i) => document.getElementById(i), st = $("st"), bg = $("bg"), I = "../img/onair/";
 const say = (o) => { if (inside) for (const h of HOSTS) { try { window.parent.postMessage(Object.assign({ sbxRip: 1 }, o), h); } catch (_) {} } };
 const fit = () => { const k = Math.min(innerWidth / 1920, innerHeight / 1080); st.style.transform = `scale(${k}) translate(-50%,-50%)`; }; addEventListener("resize", fit); fit();

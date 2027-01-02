@@ -2581,17 +2581,22 @@ async function wkPack(env, C) {
 //                                   1 man of a club they played and 1 big moment (first win, first goal, hat trick, clean sheet)
 //   { do:'soccer', club, day }      Matchday Pack, 4 cards, one for each Eastern day the club played: 2 own men and 1 of the other side with that
 //                                   day's numbers, and 1 big moment of the day (a third own man when there wasn't one)
+//   { do:'soccer', club, cel:1 }         Celebrations Pack, 8 cards, free once per soccer club after its first match (Benton: "One free 8 card celebrations pack to
+//                                   start and then" a 4-card one "for every day they score"): 8 different celebrations, his club's real goals first
+//   { do:'soccer', club, cel:1, day }    4 cards for each day the club scored: that day's goals, then men who join the party
 //   { do:'soccerme', club }         for a founder with no baseball club on file: says which soccer club is theirs, once
 // Whose club: a founder's baseball clubs (by owner name, SB Alerts sign-in) lead to their soccer clubs. Anyone can list any club there, so a
 // soccer club's packs open from at most CARDS_HOMES sign-ins, like every free pack. In the binder: B.soc = { k: { club: when }, d: { club: [days] },
+// c: { club: when } and cd: { club: [days] } for the Celebrations Packs,
 // me: the typed club }. Match numbers only, never skills. No Golds and no 1 of 1s, so those weekly limits stay as they are.
 const SOC_ON = true, SOC_GRACE = 864e5, SOC_HOLO = 1 / 12, SOC_REF = 0.05;   // SOC_GRACE: the last evening's matches need a while to be counted
+const SOC_CEL = ['knees', 'belly', 'plane', 'flip', 'dance', 'baby', 'sky', 'bow'], SOC_CELBIG = ['shirt', 'pile'];   // pictures and names: CEL in docs/cards/soccer-view.mjs. The big two are for a hat trick goal or a late winner, like in the Club Kit
 let socMem = { at: 0, v: null };
 async function socIdx(now) { if (!SOC_ON) return null; if (now - socMem.at > 60e3 || !socMem.v) { const v = await getJson('cards/soccer/index.json'); if (v && v.clubs) socMem = { at: now, v }; } const I = socMem.v; return I && now < Date.parse(I.closes) + SOC_GRACE ? I : null; }
 const socMine = (I, B, mine) => { const has = new Set(mine.map(Number)), me = I.clubs[(B.soc || {}).me]; return Object.entries(I.clubs).filter(([, x]) => (x.b || []).some((t) => has.has(t)) || (me && me.f === x.f)).map(([c, x]) => [Number(c), x]); };
 async function socView(B, mine, now) {
   const I = await socIdx(now); if (!I) return null; const S = B.soc || {}, L = socMine(I, B, mine);
-  return { s: I.s, end: Date.parse(I.closes), ask: L.length ? 0 : 1, clubs: L.map(([c, x]) => ({ c, n: x.n, kick: (S.k || {})[c] ? 1 : 0, p: (x.p || []).length, d: (x.p || []).filter((d) => !((S.d || {})[c] || []).includes(d)) })) };
+  return { s: I.s, end: Date.parse(I.closes), ask: L.length ? 0 : 1, clubs: L.map(([c, x]) => ({ c, n: x.n, kick: (S.k || {})[c] ? 1 : 0, p: (x.p || []).length, d: (x.p || []).filter((d) => !((S.d || {})[c] || []).includes(d)), cel: I.v < 2 ? undefined : (S.c || {})[c] ? 1 : 0, cd: (x.g || []).filter((d) => !((S.cd || {})[c] || []).includes(d)) })) };
 }
 async function socPack(env, C) {
   const { kv, id, B, b, now, mine, mint, save, reg, out, view } = C, no = (error) => out({ ok: false, error }), I = await socIdx(now), t = Number(String(b.club || '').replace(/\D/g, ''));
@@ -2606,15 +2611,29 @@ async function socPack(env, C) {
   }
   if (!X || !socMine(I, B, mine).some(([c]) => c === t)) return no('These packs are for the owner who started that soccer club.');
   if (!(X.p || []).length) return no(X.n + '\'s first pack opens after its first match.');
-  const d = String(b.day || ''), kick = !d; S.k = S.k || {}; S.d = S.d || {};
-  if (kick ? S.k[t] : (S.d[t] || []).includes(d)) return no(kick ? 'You already ripped this club\'s Kickoff Pack. It\'s one per club.' : 'You already ripped that day\'s Matchday Pack.');
+  const d = String(b.day || ''), kick = !d, cel = !!b.cel; S.k = S.k || {}; S.d = S.d || {}; if (cel) { S.c = S.c || {}; S.cd = S.cd || {}; }
+  if (cel && I.v < 2) return no('The Celebrations Packs open in a few minutes, once every goal is counted.');   // the robot hasn't saved the goals yet
+  if (cel && (kick ? S.c[t] : (S.cd[t] || []).includes(d))) return no(kick ? 'You already ripped this club\'s free Celebrations Pack. Score a goal and there\'s one for that day.' : 'You already ripped that day\'s Celebrations Pack.');
+  if (cel && !kick && !(X.g || []).includes(d)) return no('No goal counted for that day yet. New matches take a few minutes.');
+  if (!cel && (kick ? S.k[t] : (S.d[t] || []).includes(d))) return no(kick ? 'You already ripped this club\'s Kickoff Pack. It\'s one per club.' : 'You already ripped that day\'s Matchday Pack.');
   const P = X.p.includes(d) || kick ? await getJson('cards/soccer/c/' + t + '.json') : null, today = P ? P.m.map((m, i) => [m, i]).filter(([m]) => kick || m.d === d) : [];
   if (!today.length) return no(P || kick ? 'Couldn\'t read that club\'s matches just now. Try again in a few minutes.' : 'No match counted for that day yet. New matches take a few minutes.');
   { const e = await claim(); if (e) return no(e); }
-  const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296, shuf = (a) => a.map((x) => [rnd(), x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]), at = new Date(now).toISOString(), ed = kick ? 'sock' : 'socd';
+  const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296, shuf = (a) => a.map((x) => [rnd(), x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]), at = new Date(now).toISOString(), ed = cel ? (kick ? 'socc' : 'soce') : kick ? 'sock' : 'socd';
   const gone = new Set((await cardsMv(kv, id)).out || []), n = {}; for (const c of B.cards || []) if (c.kind === 'soc' && !gone.has(cardTid(c))) n[c.no] = (n[c.no] || 0) + 1;
   const card = (Q, k, key, x) => { const q = 'S' + I.s + '-' + Q.c + '-' + key; return Object.assign({ kind: 'soc', k, no: q, id: q, n: Q.cn, cn: Q.cn, cl: Q.cl, c: Q.c, col: Q.col, sn: I.s, set: 'Soccer Season ' + I.s, when: 'Season ' + I.s, tag: '', par: '', ed, club: { t: 0, n: Q.cn, st: 0 }, at }, rnd() < 0.5 ? { sky: 'day' } : {}, x); };
   const sum = (Q, mid, L) => L.reduce((a, m) => { const r = m.men.find((x) => x[0] === mid); if (r) { a.p++; ['g', 'a', 'sh', 'ps', 'st', 'sv', 'cs'].forEach((f, i) => { a[f] += r[i + 3]; }); } return a; }, { p: 0, g: 0, a: 0, sh: 0, ps: 0, st: 0, sv: 0, cs: 0 });
+  if (cel) {
+    const had = new Set((B.cards || []).filter((c) => c.k === 'cel' && c.gm).map((c) => c.gm[0] + '-' + c.mid + '-' + c.gn)), G = shuf(today.flatMap(([m]) => (m.go || []).map((g) => ({ m, g, big: g[2] === 3 || g[3] ? 1 : 0, had: had.has(m.gm[0] + '-' + g[0] + '-' + g[2]) ? 1 : 0 }))));
+    const nm = new Map(); for (const [m] of today) for (const r of m.men) nm.set(r[0], r); const size = kick ? 8 : 4, usual = shuf(SOC_CEL), rare = shuf(SOC_CELBIG), pick = [], of = new Set(), men = new Set();
+    // goals not held yet, big ones first, a new man before one who is in already
+    for (const two of [0, 1]) for (const x of G.slice().sort((a, c) => a.had - c.had || c.big - a.big)) { if (pick.length >= size || of.has(x) || (!two && men.has(x.g[0]))) continue; of.add(x); men.add(x.g[0]); pick.push(x); }
+    const cards = pick.map((x) => { const ce = x.big && rare.length ? rare.pop() : usual.pop(), [mid, by, gn, lw] = x.g; return card(P, 'cel', 'cel-' + ce + '-' + x.m.gm[0] + '-' + gn + '-' + mid, { ce, mid, n: (nm.get(mid) || [])[1] || P.cn, by, gn, gm: x.m.gm, tag: 'Celebration', ...(lw ? { lw } : {}) }); });
+    const party = today.map(([m]) => m).filter((m) => m.go), rest = shuf([...nm.values()].filter((r) => r[2] > 0 && !men.has(r[0]))).slice(0, size - cards.length).map((r) => { const ce = usual.pop(), m = kick ? null : party[Math.floor(rnd() * party.length)]; return card(P, 'cel', 'cel-' + ce + '-' + r[0], Object.assign({ ce, mid: r[0], n: r[1], tag: 'Celebration' }, m ? { gm: m.gm } : {})); });
+    const pack = [...rest, ...cards.reverse()], top = pack[pack.length - 1], r = rnd(); top.par = kick || r < SOC_HOLO ? 'holo' : r < SOC_HOLO + SOC_REF ? 'ref' : '';
+    await mint(pack); B.cards.push(...pack); if (kick) S.c[t] = now; else S.cd[t] = (S.cd[t] || []).concat(d);
+    await save(); await reg(pack, ed + ':' + t + (kick ? '' : ':' + d)); return view({ pack, team: { t: 0, n: P.cn, soc: t, kick: kick ? 1 : 0, cel: 1 } });
+  }
   // a man: his season so far, or on a matchday his best match of that day
   const good = (r) => r[3] * 6 + r[4] * 4 + r[9] * 3 + r[8] + r[5] + r[7] / 4, man = (Q, r, x) => card(Q, 'man', r[0], Object.assign({ n: r[1], place: r[2] }, x));
   const men = (Q, L) => { const by = new Map(); for (const m of L) for (const r of m.men) { const o = by.get(r[0]); if (!o || good(r) > good(o[0])) by.set(r[0], [r, m]); } return [...by.values()].map(([r, m]) => man(Q, r, kick ? { t: sum(Q, r[0], Q.m) } : { d: 1, gm: m.gm, t: sum(Q, r[0], [m]) })); };
