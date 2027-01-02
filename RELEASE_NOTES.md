@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🗺️ **The Soccer Republic of SmallBall** (website, live now): find your soccer club a home town. Pick one of 32 towns or invent your own, then name the town, your club and your mascot. Up to 2 clubs each, in different regions. smallball.club/republic/
 - ⚔️ **Charge from Discord on Keep the Cup** (Discord, live now): the soccer ladder's channel always has its buttons under the newest post: Charge, My club, Sign up, How it works and The ladder. `/cup` does the same in any channel. If you signed up on the website, the Charge button now shows you how to link your club to Discord.
 - 📱 **Every sign-in by email holds your place on phones** (website, live now): SB Alerts, the Bet Board, the Hill Shop, Fantasy, tournament sign-up, the Sim Cup, Keep the Cup, the Lockout League, CFB Playoff, Clan HQ, My Look and Pocket Trainer now do the same as the card pages below: if your phone reloads the page while you look up your code, it is still waiting for the code when you come back.
 - 📱 **Card sign-in on phones** (website, live now): if your phone reloads a [card page](https://smallball.club/cards/) while you look up your 6-digit code, the page comes back still waiting for the code. Before, it started over and asked for your email again. There is also a "Use another email" button if you typed the wrong one.

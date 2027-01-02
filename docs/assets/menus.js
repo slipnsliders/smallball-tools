@@ -16,7 +16,7 @@
   var TOP = [['play/', 'Play', '', 'ball'], ['live/', 'Watch', '', 'dot'], ['stats/', 'Stats', '', '📊'], ['forums/', 'Community', '', '💬'], ['club-kit/', 'Club Kit', 'kit', '🧰'], ['support/', '🐭 Support', 'sup', '']];   // Support: its own button, no menu (Slip, Dec 18)
   // Which top item a page belongs to (longest matching start of its address wins).
   var OWN = {
-    'play/': ['hill/', 'fantasy/', 'league/', 'scl/', 'tournaments/', 't/', 'tournament-kit/', 'vault/', 'playoff/', 'brawl/', 'hold-the-hill/', 'fun/', 'hit/', 'coach/', 'derby/', 'soccer/', 'signup/', 'simcup/', 'forum/', 'featured/', 'guides/hill.html', 'guides/tournaments.html'],
+    'play/': ['hill/', 'fantasy/', 'league/', 'scl/', 'tournaments/', 't/', 'tournament-kit/', 'vault/', 'playoff/', 'brawl/', 'hold-the-hill/', 'fun/', 'hit/', 'coach/', 'derby/', 'soccer/', 'republic/', 'signup/', 'simcup/', 'forum/', 'featured/', 'guides/hill.html', 'guides/tournaments.html'],
     'live/': ['plays/', 'parks/', 'sbsn', 'booth/', 'hottakes/', 'tonight/', 'broadcast-kit/', 'guides/sbsn.html'],
     'stats/': ['realstats/', 'records/', 'history/', 'challenges/', 'honor/', 'owners/', 'sky/', 'archive/'],
     'forums/': ['welcome/', 'clans/', 'cards/', 'rips/', 'grab/', 'lore/', 'inbox/', 'guides/clans.html', 'guides/community.html'],
@@ -31,6 +31,7 @@
       ['Leagues', [
         ['⛰️', 'Hold the Hill', 'Leaderboard, the Bell, charges', 'hill/'],
         ['🏆', 'Keep the Cup', 'The soccer ladder: sign up, charge, standings', 'cup/'],
+        ['🗺️', 'The Soccer Republic', 'Find your soccer club a home town', 'republic/'],
         ['⚾', 'Lockout League', 'Series, standings, clubhouses, chat', 'league/'],
         ['📧', 'Lockout League sign-up', 'Sign-ups never close: join any time', 'league/join/', 'hub'],
         ['🏠', 'Team Clubhouses', 'Your squad\'s home and private team chat', 'league/club/', 'hub'],

@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%97%BA%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<title>The Soccer Republic of SmallBall</title>
+<meta property="og:image" content="https://smallball.club/republic/img/share.jpg"><meta property="og:title" content="The Soccer Republic of SmallBall"><meta property="og:description" content="32 towns are looking for a soccer club. Pick one, name it, and make it home.">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<!-- ⚽🗺 The Soccer Republic of SmallBall (Benton, Jan 2, 2027). LIVE: claims go to the bot (/republic), typed names show right away, and
+     Benton takes them down on admin/. Towns, derbies and the land mask are towns.json (the bot reads it too). The page is app.js: change it = raise its ?v=.
+     Test: node tools/republic-test.mjs -->
+<style>
+:root{--bg:#0e1b33;--panel:#15264a;--edge:#34497a;--ink:#f4ebd9;--muted:#b6c0d6;--gold:#f2b705;--red:#ff8f7d}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Alfa Slab One",Rockwell,serif;font-weight:400;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4.4vw,46px)}h2{font-size:25px}h3{font-size:19px}p{margin:0}
+.w{max-width:1240px;margin:0 auto;padding:0 16px}
+.hd{padding:24px 0 18px}.hd strong{color:var(--gold)}.hd p{color:var(--muted);font-size:18px;margin-top:6px;max-width:44em}
+.main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr);gap:22px;align-items:start;grid-template-rows:auto 1fr}
+#map{position:relative;container-type:inline-size;border-radius:14px;overflow:hidden;border:3px solid var(--ink)}
+#map img{display:block;width:100%;height:auto}#map.place{cursor:crosshair}
+.pin{position:absolute;transform:translate(-50%,-50%);padding:0;border:0;background:none;color:#14203a;font:700 13px/1 Barlow,sans-serif;cursor:pointer;display:grid;place-items:center;min-width:26px;min-height:26px}
+.pin i{font-style:normal;background:#fffaeb;border:2px solid #14203a;border-radius:7px;padding:4px 7px;white-space:nowrap;box-shadow:0 2px 4px #0006}
+.pin.taken i{background:#14203a;color:#fff;border-color:#fff}.pin.mine i,.pin.new i{background:#ffd95e;color:#14203a;border-color:#14203a}.pin.new i{border-style:dashed}
+.pin.sel{z-index:3}.pin.sel i{outline:4px solid var(--gold)}.pin:hover{z-index:4}.place .pin{pointer-events:none;opacity:.75}
+@container (max-width:599px){.pin i{font-size:0;padding:0;width:17px;height:17px;border-radius:50%}.pin.sel i{font-size:13px;width:auto;height:auto;padding:4px 7px;border-radius:7px}}
+#regs span{position:absolute;transform:translate(-50%,-50%);font:400 clamp(8.5px,2.05cqw,16px)/1 "Alfa Slab One",Rockwell,serif;color:#fffaeb;white-space:nowrap;pointer-events:none;text-shadow:0 0 3px #14203a,0 0 3px #14203a,0 0 5px #14203a,0 1px 2px #14203a}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;color:var(--muted);font-size:15px}.key span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;border:2px solid #fff;background:#fffaeb;margin-right:7px;vertical-align:-2px}.key .t::before{background:#14203a}.key .n::before{background:#ffd95e;border-color:#14203a;outline:1px solid #ffd95e}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:18px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+button,.b{font:700 16px/1.2 Barlow,sans-serif;min-height:44px;border-radius:10px;border:2px solid var(--edge);background:transparent;color:var(--ink);padding:9px 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:#14203a;border-color:var(--ink)}
+.go{background:var(--gold);border-color:var(--gold);color:#1b1400;width:100%;font-size:18px;margin-top:16px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.namer{border:2px solid var(--gold);border-radius:12px;padding:16px;margin:16px 0}.namer fieldset{border:0;padding:0;margin:18px 0 0}.namer legend{font:400 19px/1.1 "Alfa Slab One",Rockwell,serif;padding:0;margin-bottom:10px}.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}.pick button{padding:8px 10px}.namer label{margin-top:10px}.namer label small{margin-top:6px}#name,#cname,#fix,#masc{font-size:19px;font-weight:700;min-height:50px}#name:focus,#cname:focus,#masc:focus{border-color:var(--gold)}
+.prev{margin-top:18px;padding:12px 14px;border-radius:10px;background:#0b162c}.prev b{display:block;font:400 21px/1.15 "Alfa Slab One",Rockwell,serif;color:var(--gold);overflow-wrap:anywhere}.prev span{color:var(--muted);font-size:15px;overflow-wrap:anywhere}
+.top{display:flex;gap:14px;align-items:center}.top svg{flex:none;width:72px}.top small{display:block;color:var(--muted);font-size:15px;margin-top:4px}
+.scene{display:block;width:100%;height:auto;aspect-ratio:5/2;object-fit:cover;border-radius:10px;border:2px solid var(--ink);margin-bottom:16px}
+.keep{display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;align-items:center;margin:0 0 14px;padding:12px 0;border-block:1px solid var(--edge)}.keep img{justify-self:center;max-width:112px;max-height:112px;width:auto;height:auto}.keep b{display:block}.keep p{color:var(--muted);font-size:15px}
+.cup{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px 40px;align-items:center}.cup img{display:block;width:100%;height:auto}.cup p{font-size:18px;max-width:34em;margin-top:12px}
+.ad{font-size:18px;margin:12px 0}
+dl{margin:0 0 6px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px}dt{color:var(--muted)}dd{margin:0;font-weight:600}
+label{display:block;font-weight:600;margin-top:13px}label small{display:block;font-weight:400;color:var(--muted);font-size:14px}
+input,select,textarea{display:block;width:100%;margin-top:5px;min-height:44px;font:16px Barlow,sans-serif;color:var(--ink);background:#0b162c;border:2px solid var(--edge);border-radius:10px;padding:9px 11px}
+input[type=color]{padding:4px}textarea{min-height:76px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.err{color:var(--red);font-weight:600;margin-top:12px}.ok{margin-top:12px;font-weight:600;color:var(--gold)}.note{color:var(--muted);font-size:15px;margin-top:10px}
+section{padding:34px 0 0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}.bar input{flex:1 1 220px;width:auto;margin:0}
+.regs{columns:3 300px;column-gap:26px}.regs div{break-inside:avoid;padding-top:16px}
+.town{width:100%;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;border:0;border-bottom:1px solid var(--edge);border-radius:0;padding:7px 2px;font-weight:600}.town svg{width:26px}.town span{font-weight:400;color:var(--muted);font-size:15px}.town:hover{background:#ffffff12}
+.item{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--edge)}.item:first-child{border:0}.item svg{width:42px}.item p{color:var(--muted);font-size:15px}.act{display:flex;gap:8px;flex-wrap:wrap}
+.card>h2{margin-bottom:8px}::placeholder{color:#98a5c0}
+.ft{padding:34px 0 40px;color:var(--muted);font-size:15px}
+#panel{grid-row:span 2}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}#panel{grid-row:auto}}
+@media(max-width:600px){.cup{grid-template-columns:minmax(0,1fr)}.cup img{max-width:260px;margin:auto}}
+@media(max-width:480px){.pick button:nth-child(3){grid-column:1/-1}.bar input{flex-basis:100%}.item{grid-template-columns:44px minmax(0,1fr)}.act{grid-column:1/-1}}
+
+#cr{flex:none}.lnk{min-height:0;padding:4px 0;border:0;color:var(--gold);text-decoration:underline;font-weight:600;border-radius:4px}a{color:var(--gold)}.busy{opacity:.6}.ft a{white-space:nowrap}
+</style><script src="../assets/sitebar.js?v=20270102b" defer></script><link rel="stylesheet" href="../assets/one-style.css?v=1">
+</head><body>
+<main class="w">
+<div class="hd"><h1>Find your soccer club a home</h1><p>The Soccer Republic of SmallBall has towns looking for an FC. Pick a spot on the map, then <strong>name the town, your club and your mascot</strong>. <b id="spots"></b></p></div>
+<div class="main">
+<div><div id="map"><img src="img/map.webp" alt="Map of the Soccer Republic of SmallBall and its five regions" width="1024" height="1024"><div id="regs"><span style="left:38.6%;top:22.3%">The Iron Coast</span><span style="left:72.8%;top:25.6%">The Capital Basin</span><span style="left:29.8%;top:42%">The High Ridges</span><span style="left:44.6%;top:37.9%">Coal &amp; Timber Belt</span><span style="left:64.9%;top:67.9%">Sunbelt &amp; Southern Bay</span></div><div id="pins"></div></div>
+<div class="key"><span>Open</span><span class="t">Taken</span><span class="n">Yours</span></div></div>
+<div class="card" id="panel" aria-busy="true"><p class="note" style="margin:0">Opening the map…</p></div><div class="card"><h2>Your clubs</h2><div id="mine"></div></div>
+</div>
+<section><h2>All the towns</h2>
+<div class="bar"><input id="q" type="search" placeholder="Find a town, club or owner" aria-label="Find a town, club or owner"><button data-f="all">All</button><button data-f="open">Open</button><button data-f="taken">Taken</button></div>
+<div class="regs" id="list"></div></section>
+<section><div class="card cup"><img src="img/trophy.webp" loading="lazy" width="543" height="520" alt="The Republic Shield, a round silver and gold trophy with a gold soccer ball in the middle"><div><h2>The Republic Shield</h2><p>The top clubs play for it at the end of Season 1. Each region has its own panel: an anchor, a column, a mountain, crossed axes and a palm in the sun.</p><p>The winner’s name goes on the plinth. Every plate is still blank.</p></div></div></section>
+<div class="ft">Any star level can join. Each owner can bring up to 2 clubs, in different regions. Season 1 has 20 spots, and first clubs get in before second clubs. The start date isn’t set yet. Names show on the map right away; ones that don’t belong here get taken down. Want matches today? <a href="../cup/">Play Keep the Cup</a></div>
+</main>
+<script src="../assets/code-sent.js?v=1"></script><script src="app.js?v=1"></script></body></html>
