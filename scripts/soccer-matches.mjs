@@ -30,8 +30,9 @@ async function api(p) {
 const old = readJ(OUT, { matches: [] }), cache = (CACHE && readJ(CACHE, null)) || { played: {}, wait: {} };
 const full = !(now - (cache.at || 0) < 10 * 60e3); if (full) cache.played = {};
 const inCharge = () => { try { const f = arg("board", ""), b = JSON.parse(f ? fs.readFileSync(f, "utf8") : execFileSync("git", ["show", "origin/main:docs/cup/board.json"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })); return (b.charges || []).map((c) => +c.ch.no).filter((n) => n > 0); } catch { return []; } };
-// the clubs of a Soccer Republic season that is on (smallball.club/republic/): always asked too, so no league match waits for the next full reading
-const inSeason = async () => { if (BASE !== "https://play.smallball.com") return []; try { const z = (await (await fetch("https://smallball-bot.bamafan425.workers.dev/republic", { signal: AbortSignal.timeout(15000) })).json()).season; return ["on", "cup"].includes(z.phase) ? Object.keys(z.sb).map(Number) : []; } catch { return []; } };
+// the clubs of a Soccer Republic season or a Slow Pitch Soccer bracket that is on (smallball.club/republic/, /soccer/slowpitch/): always asked too, so no match there waits for the next full reading
+const fromBot = async (path, pick) => { try { return pick(await (await fetch("https://smallball-bot.bamafan425.workers.dev" + path, { signal: AbortSignal.timeout(15000) })).json()).map(Number); } catch { return []; } };
+const inSeason = async () => (BASE !== "https://play.smallball.com" ? [] : (await Promise.all([fromBot("/republic", ({ season: z }) => (["on", "cup"].includes(z.phase) ? Object.keys(z.sb) : [])), fromBot("/soccer-slow", ({ cup: z }) => (z.on && !z.on.champ ? Object.keys(z.on.clubs) : []))])).flat());
 const rows = new Map((old.matches || []).map((m) => [m[0], m])), wait = {}, played = {}, had = new Set([...rows.values()].map((m) => m[0] + (m[8] ? "+" : "")));   // a match whose Play time turns up later counts as news
 const see = (m) => {
   if (!m || m.match_id == null || m.status === "failed") return;
