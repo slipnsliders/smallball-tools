@@ -166,7 +166,7 @@ html[data-sbx-sport="row"] header.top #who select{min-width:0;flex:0 1 auto}`;
 (() => {
   "use strict";
   if (!/^\/soccer(?:\/|$)/.test(location.pathname) || window.top !== window) return;
-  const SKINS = ["beach", "street", "night", "old", "south", "verde"], WEB = ["https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/docs/skins/soccer/pitch/", "https://smallball.club/skins/soccer/pitch/"];
+  const SKINS = ["beach", "street"], WEB = ["https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/docs/skins/soccer/pitch/", "https://smallball.club/skins/soccer/pitch/"];
   const from = async (w, f) => { const r = await fetch(w + f); if (!r.ok) throw new Error(f + " " + r.status); return r.blob(); };
   // FileReader, not an ArrayBuffer: Firefox won't let an add-on's script look inside one it fetched on a page
   const b64 = async (f) => { const b = await from(WEB[0], f).catch(() => from(WEB[1], f)); return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(b); }); };
@@ -189,12 +189,10 @@ html[data-sbx-sport="row"] header.top #who select{min-width:0;flex:0 1 auto}`;
   "use strict";
   if (!/^\/soccer(?:\/|$)/.test(location.pathname) || window.top !== window || window.__sbxSocSkins) return;
   window.__sbxSocSkins = true;
-  const SKINS = { beach: { n: "Beach", ground: "#dcbd86" }, street: { n: "Street", ground: "#77706c", lights: 1 },
-    // real soccer grounds
-    night: { n: "Big Night", ground: "#2f8a3c", lights: 1 }, old: { n: "The Old Ground", ground: "#557a38", lights: 1 }, south: { n: "South American", ground: "#3f8f3a", lights: 1 }, verde: { n: "Cape Verde", ground: "#4aa04a" } };
+  const SKINS = { beach: { n: "Beach", ground: "#dcbd86" }, street: { n: "Street", ground: "#77706c", lights: 1 } };
   const KEY = "sbx-soc-pitch", $ = (id) => document.getElementById(id), root = document.documentElement;
-  const O = { skin: "beach", full: true, near: true, more: false };
-  try { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); if (o.skin === "" || SKINS[o.skin]) O.skin = o.skin; if (o.full === false) O.full = false; if (o.near === false) O.near = false; if (o.more === true) O.more = true; } catch (_) {}
+  const O = { skin: "beach", full: true, near: true };
+  try { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); if (o.skin === "" || SKINS[o.skin]) O.skin = o.skin; if (o.full === false) O.full = false; if (o.near === false) O.near = false; } catch (_) {}
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(O)); } catch (_) {} };
   // Switched off in the kit's settings (sbx-features.socskins = false): SmallBall's own pitch, view and buttons. Only the spot for the other soccer tools stays.
   const use = (() => { try { return JSON.parse(localStorage.getItem("sbx-features") || "{}")?.socskins !== false && !(JSON.parse(localStorage.getItem("sbx-sport") || "{}")?.off || []).includes("socskins"); } catch (_) { return true; } })();
@@ -208,8 +206,7 @@ html[data-sbx-sport="row"] header.top #who select{min-width:0;flex:0 1 auto}`;
   // ── the moving picture ──
   const VS = "#version 300 es\nin vec2 p; out vec2 uv; void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0,1);}";
   const FS = `#version 300 es
-precision highp float; in vec2 uv; out vec4 o; uniform sampler2D B,M; uniform float t,lights,cheer,wave,fon; uniform vec2 eq[4],hj; uniform vec4 ef,fl; uniform vec3 hc[4]; const vec2 sz=vec2(1519.,651.);
-float loud(vec2 q){vec2 p=vec2(q.x>758.?1516.-q.x:q.x,q.y);float d=1e3;for(int i=0;i<4;i++){vec2 a=eq[i],e=eq[(i+1)%4]-a,w=p-a;d=min(d,(e.x*w.y-e.y*w.x)/length(e));}vec2 b=min(p-ef.xz,ef.yw-p);return max(smoothstep(-3.,9.,d),smoothstep(-3.,9.,min(b.x,b.y)));}
+precision highp float; in vec2 uv; out vec4 o; uniform sampler2D B,M; uniform float t,lights,cheer,wave; const vec2 sz=vec2(1519.,651.);
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 vec2 h2(vec2 p){return vec2(h(p),h(p+17.7));}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
@@ -223,12 +220,7 @@ void main(){vec2 q=uv*sz; vec3 m=texture(M,uv).rgb;
  if(m.g>.02){vec2 cs=vec2(14.,19.),c=q/cs,ci=floor(c),id=vec2(0); float bd=9.; for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 e=ci+vec2(x,y),f=e+.2+.6*h2(e)-c;float l=dot(f,f);if(l<bd){bd=l;id=e;}}
   vec2 r=h2(id+.5),ctr=id*cs; float ph=r.x*6.283; vec2 mv=vec2(sin(t*(1.3+r.y*1.6)+ph)*.8,sin(t*(1.7+r.y*2.)+ph*2.)*.5);
   mv.y+=step(.78,h(id+floor(t*.4+r.x*3.)))*abs(sin(t*5.5+ph))*2.6; mv.y+=cheer*abs(sin(t*(7.+3.*r.y)+ph))*(3.+3.*r.x);
-  float dw=(ctr.x-wave)/70.,W=exp(-dw*dw); mv.y+=W*6.; float L=fon>.5?loud(ctr):0.,away=step(758.,q.x),J=mix(hj.x,hj.y,away); mv.y+=L*J*abs(sin(t*5.6+ctr.x*.015+r.x*.5))*4.2; mv.x+=L*(1.-J)*sin(t*1.9+ctr.y*.02)*1.3;
-  vec2 cu=u+mv/sz; vec3 cc=texture(B,texture(M,cu).g>.35?cu:u).rgb*(1.+W*.18);
-  // shirts take the club's first color, what was pale already takes its second, faces stay as they are
-  if(L>.01){float l=dot(cc,vec3(.3,.59,.11)),hi=max(cc.r,max(cc.g,cc.b)),sat=hi>0.?(hi-min(cc.r,min(cc.g,cc.b)))/hi:0.,sk=smoothstep(.06,.16,cc.r-cc.g)*smoothstep(.02,.1,cc.g-cc.b)*smoothstep(.3,.5,cc.r),pale=smoothstep(.5,.72,l)*(1.-smoothstep(.2,.4,sat));
-   vec3 k=mix(away>.5?hc[2]:hc[0],away>.5?hc[3]:hc[1],pale);float cl=max(smoothstep(.14,.4,l),.5*smoothstep(.3,.6,sat));cc=mix(cc,clamp(k*(.22+1.25*l),0.,1.),L*(.2+.68*cl)*(1.-.65*sk));}
-  cc+=fl.rgb*fl.a*(.45+.55*r.y); col=mix(col,cc,smoothstep(.2,.7,m.g));}
+  float dw=(ctr.x-wave)/70.,W=exp(-dw*dw); mv.y+=W*6.; vec2 cu=u+mv/sz; vec3 cc=texture(B,texture(M,cu).g>.35?cu:u).rgb*(1.+W*.18); col=mix(col,cc,smoothstep(.2,.7,m.g));}
  o=vec4(col,1.);}`;
   // a graphics card that gave out in the last day gets an easier job: fewer dots, and about 15 pictures a second
   const GPU = "sbx-soc-gpu"; let easy = false; try { easy = Date.now() - +localStorage.getItem(GPU) < 864e5; } catch (_) {}
@@ -243,7 +235,7 @@ void main(){vec2 q=uv*sz; vec3 m=texture(M,uv).rgb;
       gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
       const a = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-      U = {}; for (const n of ["B", "M", "t", "lights", "cheer", "wave", "fon", "eq", "hj", "ef", "fl", "hc"]) U[n] = gl.getUniformLocation(pr, n);
+      U = {}; for (const n of ["B", "M", "t", "lights", "cheer", "wave"]) U[n] = gl.getUniformLocation(pr, n);
       gl.uniform1i(U.B, 0); gl.uniform1i(U.M, 1);
       // a graphics restart: the still picture takes over (the lightest way to carry on), and a fresh engine is made the next time a skin is picked
       gc.addEventListener("webglcontextlost", () => { gl = null; try { localStorage.setItem(GPU, Date.now()); } catch (_) {} });
@@ -283,8 +275,6 @@ void main(){vec2 q=uv*sz; vec3 m=texture(M,uv).rgb;
     gl.viewport(0, 0, gc.width, gc.height);
     if (full()) gl.disable(gl.SCISSOR_TEST); else { gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.floor(OX * K), 0, Math.ceil(PW * K), gc.height); }
     gl.uniform1f(U.t, t); gl.uniform1f(U.cheer, c < 5 ? Math.min(1, c * 3) * Math.min(1, 5 - c) : 0); gl.uniform1f(U.wave, w > 0 ? w * 520 - 250 : -9999);
-    const fans = window.__sbxFans, loud = fans?.on && fans.ends ? 1 : 0; gl.uniform1f(U.fon, loud); gl.uniform4fv(U.fl, fans ? fans.flash : [0, 0, 0, 0]);   // soccer-fans.js says who sits where and how loud they are
-    if (loud) { gl.uniform2fv(U.eq, fans.ends); gl.uniform4fv(U.ef, fans.far); gl.uniform3fv(U.hc, fans.col); gl.uniform2fv(U.hj, fans.jump); }
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   // a slow computer: fewer pictures a second, and in the end a still one, so the match itself stays smooth
@@ -344,12 +334,6 @@ void main(){vec2 q=uv*sz; vec3 m=texture(M,uv).rgb;
     X /= W; Y /= W; far /= W;   // far: how much ground the ball covers. Long balls and quick watching get a wider view, a scramble in the box a closer one
     return [X, Y - 14, 1.92 - 0.42 * ease(far / 42) - 0.12 * Math.min(3, x - 1) + 0.12 * ease((Math.abs(X - 474) - 250) / 120)];
   }
-  // part of the field is under the scoreboard or past the edge of the window: the close view centers on what shows
-  let leanNow = 0;
-  function lean(cv) {
-    const r = cv.getBoundingClientRect(), a = Math.max(0, stuckTo - r.top), b = Math.max(0, r.bottom - innerHeight), to = a + b > r.height * 0.65 ? 0 : (a - b) / 2 * cv.height / (r.height || 1);
-    return (leanNow += (to - leanNow) * 0.07);
-  }
   function shoot(c, n) {   // sets the camera on SmallBall's canvas. Returns false when SmallBall's own view is right as it is
     const cv = c.canvas, wide = root.classList.contains("sbx-pfull"), ok = window.soccer?.tape?.times?.length > 1, ms = ok ? window.soccer.time : 0, sp = parseInt($("speed")?.textContent, 10) || 1;
     let want = false; if (innerWidth >= 900) { if (ok && O.near && sp <= 2) { build(window.soccer.tape); want = attack(ms); } } else want = $("follow")?.getAttribute("aria-pressed") === "true";   // a phone keeps SmallBall's own button: the whole pitch is too small there
@@ -365,7 +349,7 @@ void main(){vec2 q=uv*sz; vec3 m=texture(M,uv).rgb;
     let x = 475.5, y = 325.5, z = 1;
     if (cam.f > 0) {
       let [ax, ay, az] = aim(ms, sp); if (low > 1.01) az += 0.25;   // a phone's square window
-      const hh = cv.height / 2 / (base * az), hw = cv.width / 2 / (base * az), art0 = now && O.skin === now; ay = mid(ay - lean(cv) / (base * az), hh, UH - hh); ax = mid(ax, (art0 && wide ? -OX : 0) + hw, (art0 && wide ? UW - OX : PW) - hw);
+      const hh = cv.height / 2 / (base * az), hw = cv.width / 2 / (base * az), art0 = now && O.skin === now; ay = mid(ay, hh, UH - hh); ax = mid(ax, (art0 && wide ? -OX : 0) + hw, (art0 && wide ? UW - OX : PW) - hw);
       // a jump in the match (Next goal, the slider): glide there from where the camera is
       if (cam.z && Math.abs(ms - cam.t - 0) > 400 + real * sp * 2) { cam.ox = cam.x - ax; cam.oy = cam.y - ay; cam.oz = cam.z - az; cam.oAt = n; }
       const k = 1 - ease((n - cam.oAt) / 1100); cam.x = ax + cam.ox * k; cam.y = ay + cam.oy * k; cam.z = az + cam.oz * k;
@@ -414,7 +398,6 @@ void main(){vec2 q=uv*sz; vec3 m=texture(M,uv).rgb;
   }, 1000);
   setInterval(copy, 250);
   window.__sbxPitchArt = () => (O.skin && now === O.skin && art ? { img: src(), k: sk(), ox: OX } : own && { img: own, k: own.width / PW, ox: 0 });
-  window.__sbxPitchSkin = () => (O.skin && now === O.skin && art ? O.skin : "");
   CD.drawImage = function (s, ...a) {
     note(s, this.canvas);
     if (a.length !== 4 || a[2] !== PW || a[3] !== UH || this.canvas.id !== "stage") return di.call(this, s, ...a);
@@ -453,63 +436,13 @@ void main(){vec2 q=uv*sz; vec3 m=texture(M,uv).rgb;
     at(a, px, py, pw, ph); at(b, px - pw + 1, py, pw, ph, "transform:scaleX(-1)"); at(c, px + pw - 1, py, pw, ph, "transform:scaleX(-1)");
   }
 
-  // ── the scoreboard stays in view ── (Benton, Jan 2: "Scoreboard should scroll with the page but stop when you get to the field. Like its fixed so you can always see it")
-  // It goes up with the page and stops at the top of the window, for as long as it only hides the stands. Once it would reach the men it moves on with the
-  // page, and one thin row with the score takes over until the field is gone. SmallBall's own boxes stay where they are in the page.
-  let stuckTo = 0, thin = null, said = "", vars = "", due = 0;
-  function stick() {
-    due = 0; const m = $("match"), score = m && m.querySelector(":scope>.score"), field = m && m.querySelector(":scope>.field"), go = !!field && !!score && showing();
-    root.classList.toggle("sbx-pstick", go && use); if (!go || !use) { stuckTo = 0; root.classList.remove("sbx-pthinon"); if (thin) thin.hidden = true; return; }
-    const tick = m.querySelector(":scope>.ticker"), bar = root.classList.contains("sbx-pfull") ? m.querySelector(":scope>.bar") : null, a = score.offsetHeight, b = tick ? tick.offsetHeight : 0, all = a + b + (bar ? bar.offsetHeight : 0);
-    const f = field.getBoundingClientRect(), st = Math.min(0, Math.round(f.top + f.height * (wide() ? 0.33 : 0.1) - all)), v = [st, st + a, st + a + b].join();
-    if (v !== vars) { vars = v; root.style.setProperty("--sbx-s0", st + "px"); root.style.setProperty("--sbx-s1", st + a + "px"); root.style.setProperty("--sbx-s2", st + a + b + "px"); }
-    const row = st < -6 && f.bottom > 110;
-    if (row && !thin) {
-      thin = document.createElement("div"); thin.id = "sbx-pthin"; thin.setAttribute("aria-hidden", "true"); thin.title = "Back to the scoreboard";
-      thin.innerHTML = '<i></i><span></span><b></b><em></em><b></b><span></span><i></i>'; thin.addEventListener("click", () => scrollTo({ top: scrollY + m.getBoundingClientRect().top - 8, behavior: calm.matches ? "auto" : "smooth" })); document.body.append(thin);
-    }
-    if (thin) thin.hidden = !row; root.classList.toggle("sbx-pthinon", row); stuckTo = row ? 36 : Math.max(0, Math.min(all + st, f.top)); if (f.top >= all) stuckTo = 0;
-    if (row) {
-      const x = (i) => $(i)?.textContent || "", w = [x("hn"), x("hs"), x("clock") + (/^\d/.test(x("half")) ? " · " + x("half") : x("half") ? " · " + x("half") : ""), x("vs"), x("vn"), $("hnc")?.style.background, $("vnc")?.style.background], k = w.join("|") + Math.round(f.left) + wide();
-      if (k !== said) { said = k; const [c0, hn, hs, ck, vs, vn, c1] = thin.children; hn.textContent = w[0]; hs.textContent = w[1]; ck.textContent = w[2]; vs.textContent = w[3]; vn.textContent = w[4]; c0.style.background = w[5]; c1.style.background = w[6]; const r = m.getBoundingClientRect(); thin.style.left = (wide() ? r.left : 0) + "px"; thin.style.width = wide() ? r.width + "px" : "100%"; }
-    }
-  }
-  const soon = () => { if (!due) due = requestAnimationFrame(stick); };
-
   // ── the buttons ──
   const CSS = `#sbx-pitchpage{position:absolute;left:0;top:0;width:100%;z-index:-1;overflow:hidden;pointer-events:none}
 #sbx-pitchpage canvas{position:absolute;max-width:none}
-html.sbx-pstick #match>.score,html.sbx-pstick #match>.ticker,html.sbx-pfull.sbx-pstick #match>.bar{position:sticky;z-index:6}
-html.sbx-pstick #match>.score{top:var(--sbx-s0,0)}html.sbx-pstick #match>.ticker{top:var(--sbx-s1,0)}html.sbx-pfull.sbx-pstick #match>.bar{top:var(--sbx-s2,0);z-index:7}
-html.sbx-pthinon #match>.score,html.sbx-pthinon #match>.ticker,html.sbx-pfull.sbx-pthinon #match>.bar{opacity:0;pointer-events:none}
-#sbx-pthin{position:fixed;top:0;z-index:60;box-sizing:border-box;height:36px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 12px;background:#13204a;color:#fff;font:700 14px/1 Arial,sans-serif;border-radius:0 0 10px 10px;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap}
-#sbx-pthin[hidden]{display:none}#sbx-pthin i{width:14px;height:14px;border-radius:50%;flex:none}#sbx-pthin span{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis}#sbx-pthin span:first-of-type{text-align:right;order:0}#sbx-pthin i:first-child{order:-1}
-#sbx-pthin b{font-size:20px;color:#ffd34d}#sbx-pthin em{font-style:normal;font-size:13px;color:#dce7ff}
 .sbx-pgrp{display:inline-flex;align-items:center;gap:4px}
-#match .bar .sbx-pgrp button{min-width:0}
-/* one slim row: play, speed, the slider, next goal, Options. The rest waits under Options */
-#match>.bar.sbx-pbar.sbx-pbar{background:#13204a!important;color:#dce7ff;border:0!important;border-top:1px solid rgba(255,255,255,.12)!important;gap:4px 8px;padding:5px 12px!important;align-items:center}
-#match>.bar.sbx-pbar.sbx-pbar button{background:transparent!important;border:0!important;box-shadow:none!important;text-shadow:none!important;color:#c6d0ee!important;font:600 13px/1 Arial,sans-serif!important;letter-spacing:0;text-transform:none;min-width:0!important;min-height:32px;padding:0 8px!important;border-radius:7px;white-space:nowrap}
-#match>.bar.sbx-pbar.sbx-pbar button:hover{background:rgba(255,255,255,.1)!important;color:#fff!important}
-#match>.bar.sbx-pbar.sbx-pbar button:focus-visible,#match>.bar.sbx-pbar.sbx-pbar select:focus-visible{outline:2px solid #f5b301;outline-offset:1px}
-#match>.bar.sbx-pbar.sbx-pbar>#play{width:34px;height:34px;min-height:34px;padding:0!important;border-radius:50%!important;background:#c8141d!important;font-size:0!important;display:inline-flex;align-items:center;justify-content:center;flex:none}
-#match>.bar.sbx-pbar.sbx-pbar>#play:hover{background:#e0262b!important}
-#play::before{display:none}.sbx-pbar>#play::before{content:"";display:block;width:12px;height:13px;margin-left:2px;background:#fff;clip-path:polygon(0 0,100% 50%,0 100%)}
-.sbx-pbar>#play[data-go="1"]::before{margin:0;clip-path:none;background:linear-gradient(90deg,#fff 36%,transparent 36% 64%,#fff 64%)}
-#match>.bar.sbx-pbar #sbx-pspeed{gap:0;background:rgba(255,255,255,.08);border-radius:8px;padding:2px}#sbx-pspeed .l{display:none}
-#match>.bar.sbx-pbar.sbx-pbar #sbx-pspeed button{min-height:26px;padding:0 7px!important;border-radius:6px;font-size:12px!important}
-#match>.bar.sbx-pbar.sbx-pbar #sbx-pspeed button[aria-pressed=true]{background:#f5b301!important;color:#111!important}
-#match>.bar.sbx-pbar>.seek{order:1;flex:1 1 200px;height:32px}#match>.bar.sbx-pbar>.seek input{height:32px}#match>.bar.sbx-pbar #marks,#match>.bar.sbx-pbar #sbx-sbdots{top:1px}
-#match>.bar.sbx-pbar>#next{order:2}#match>.bar.sbx-pbar>#follow{order:3}#match>.bar.sbx-pbar>#sbx-pmoreb{order:4}
-#sbx-pmoreb::after{content:"";display:inline-block;width:6px;height:6px;margin:0 2px 2px 7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}#sbx-pmoreb[aria-expanded=true]::after{transform:rotate(-135deg);margin-bottom:-1px}
-#sbx-pmore{order:9;flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:2px;border-top:1px solid rgba(255,255,255,.12);padding-top:4px}#sbx-pmore[hidden]{display:none}
-#match>.bar.sbx-pbar #sbx-pmore .sbx-pgrp,#match .bar .sbx-pgrp#sbx-sc-slot{display:contents}
-#match>.bar.sbx-pbar.sbx-pbar.sbx-pbar #sbx-pmore button{padding:0 9px!important;font-size:13px!important}
-#sbx-pmore button::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;box-sizing:border-box;border:1.5px solid #7f83b9;vertical-align:0}#sbx-pmore button[aria-pressed=true]::before{background:#f5b301;border-color:#f5b301}
-#match>.bar.sbx-pbar.sbx-pbar #sbx-pmore button[aria-pressed=true]{color:#fff!important}
-#sbx-goalsb{order:1}#sbx-fans-fire{order:2}#sbx-fans-fans{order:3}#sbx-boothb{order:4}
-#match>.bar.sbx-pbar.sbx-pbar select{order:-1;background:#22336a!important;color:#fff!important;border:1px solid #40528c!important;min-height:30px;padding:3px 8px;margin-right:6px;border-radius:7px;font:600 13px Arial,sans-serif;max-width:200px}
-@media (max-width:899px){#match>.bar.sbx-pbar>.seek{order:-1;flex-basis:100%}#match>.bar.sbx-pbar.sbx-pbar button{min-height:40px}#match>.bar.sbx-pbar.sbx-pbar>#play{width:40px;height:40px}#match>.bar.sbx-pbar.sbx-pbar #sbx-pspeed button{min-height:34px;padding:0 9px!important}#match>.bar.sbx-pbar>#backtomatches{display:none}#match>.bar.sbx-pbar.sbx-pbar select{min-height:38px;max-width:none}}
+.sbx-pgrp .l{font:600 13px Arial,sans-serif;margin-right:2px;opacity:.85}
+#match .bar .sbx-pgrp button{min-width:0;min-height:34px;padding:6px 10px;border-radius:7px}
+#match .bar .sbx-pgrp button[aria-pressed=true]{background:#f5b301!important;color:#111!important;border-color:#f5b301!important}
 #match .bar.sbx-pbar #speed{display:none}
 @media (min-width:900px){#match .bar.sbx-pbar #follow{display:none}}
 html.sbx-pfull #match>#sbx-cast.over{transition:opacity .35s,visibility .35s}html.sbx-pclose #match>#sbx-cast.over{opacity:0;visibility:hidden}
@@ -522,7 +455,13 @@ html.sbx-pfull.sbx-pfull #w-title.page>em{color:#ffd34d!important}
 html.sbx-pfull #w-title.page>:not(em){text-shadow:none!important}
 html.sbx-pfull #match:not([hidden]){display:flex;flex-direction:column}
 html.sbx-pfull #match>*{order:5}html.sbx-pfull #match>.score{order:1}html.sbx-pfull #match>.ticker{order:2}html.sbx-pfull #match>.bar{order:3}html.sbx-pfull #match>.field{order:4}
-html.sbx-pfull #match>.bar{border-radius:0!important}
+html.sbx-pfull.sbx-pfull #match>.bar{background:#13204a!important;border:0!important;border-top:1px solid rgba(255,255,255,.14)!important;border-radius:0!important;padding:6px 10px!important;gap:6px 8px;color:#fff}
+html.sbx-pfull.sbx-pfull #match>.bar button{background:#22336a!important;color:#fff!important;border:1px solid #40528c!important;min-height:34px;padding:6px 9px;font-size:13px;text-shadow:none!important;box-shadow:none!important}
+html.sbx-pfull.sbx-pfull #match>.bar button:hover{background:#30447f!important}
+html.sbx-pfull.sbx-pfull #match>.bar #play{background:#c8141d!important;border-color:#c8141d!important}
+html.sbx-pfull.sbx-pfull #match>.bar .sbx-pgrp button[aria-pressed=true]{background:#f5b301!important;color:#111!important;border-color:#f5b301!important}
+html.sbx-pfull #match>.bar .seek{order:9;flex:1 0 100%;height:22px}html.sbx-pfull #match>.bar .seek input{height:22px}html.sbx-pfull #match>.bar #marks{top:-1px}html.sbx-pfull #match>.bar .sbx-pgrp .l{display:none}
+html.sbx-pfull.sbx-pfull #match>.bar{gap:6px}html.sbx-pfull.sbx-pfull #match>.bar .sbx-pgrp button{padding:6px 8px}html.sbx-pfull.sbx-pfull #match>.bar #play{min-width:72px}
 html.sbx-pfull #match>.field{background:transparent;overflow:visible}
 html.sbx-pfull #match>.field #stage{position:absolute;top:0;left:calc(50% - var(--sbx-pw,100%)/2);width:var(--sbx-pw,100%);max-width:none;height:100%}
 html.sbx-pfull #match>.field>:not(#stage){z-index:1}
@@ -543,33 +482,25 @@ html.sbx-pfull.sbx-pfull footer{background:var(--panel,#fff)!important}`;
   // SmallBall's one speed button goes round 1, 2, 4, 8. These press it until it says what you picked.
   const spd = (v) => { const b = $("speed"); for (let i = 0; i < 4 && b && b.textContent !== v; i++) b.click(); };
   const slot = document.createElement("span"); slot.id = "sbx-sc-slot"; slot.className = "sbx-pgrp";   // other soccer tools put their own small buttons here
-  let gS = null, gP = null, gF = null, gN = null, more = null, moreb = null;
+  let gS = null, gP = null, gF = null, gN = null;
   function draw() {
-    const bar = document.querySelector("#match > .bar"); if (!bar || !showing()) { backdrop(); stick(); return; }
+    const bar = document.querySelector("#match > .bar"); if (!bar || !showing()) { backdrop(); return; }
     if (!$("sbx-pitch-css")) { const s = document.createElement("style"); s.id = "sbx-pitch-css"; s.textContent = CSS; document.head.append(s); }
     if (!use) { if (slot.parentNode !== bar) bar.append(slot); return; }
     if (!gP) {
       gS = grp("sbx-pspeed", "Speed", ["1×", "2×", "4×", "8×"].map((v) => [v, v]), (v) => $("speed")?.textContent === v, spd);
-      gP = grp("sbx-pitch", "Pitch", []);   // a pick list: seven pitches don't fit on one row
-      const sel = document.createElement("select"); sel.setAttribute("aria-label", "Pitch"); sel.title = "Pick the pitch";
-      for (const [k, n] of [...Object.entries(SKINS).map(([k, s]) => [k, s.n]), ["", "SmallBall's own"]]) sel.append(new Option("Pitch: " + n, k));
-      sel.onchange = () => { O.skin = sel.value; still = false; slow = 0; step = 30; keep(); ask(); draw(); }; gP.firstChild.remove(); gP.append(sel); gP.mark = () => { if (sel.value !== O.skin) sel.value = O.skin; };
+      gP = grp("sbx-pitch", "Pitch", [...Object.entries(SKINS).map(([k, s]) => [k, s.n]), ["", "SmallBall", "SmallBall's own pitch"]], (v) => O.skin === v, (v) => { O.skin = v; still = false; slow = 0; step = 30; keep(); ask(); });
       gF = grp("sbx-pfullb", "", [["1", "Full page", "The picture behind the whole page, or only in the match window"]], () => O.full, () => { O.full = !O.full; keep(); }); gF.firstChild.remove(); gF.setAttribute("aria-label", "Full page");
       gN = grp("sbx-pnear", "", [["1", "Attack zoom", "The whole pitch, and in close when an attack gets near the goal. Not above 2×."]], () => O.near, () => { O.near = !O.near; keep(); }); gN.firstChild.remove(); gN.setAttribute("aria-label", "Camera");
       gF.querySelector("button").addEventListener("click", () => { born = 0; });
-      // everything that isn't play, speed or the slider waits under one button (Benton, Jan 2: "nice and pretty or minimally invasiv")
-      more = document.createElement("div"); more.id = "sbx-pmore"; more.setAttribute("role", "group"); more.setAttribute("aria-label", "Match options"); more.append(gP, gF, gN, slot);
-      moreb = document.createElement("button"); moreb.type = "button"; moreb.id = "sbx-pmoreb"; moreb.textContent = "Options"; moreb.title = "Pitch, camera, SmallCast, goals and sound"; moreb.setAttribute("aria-controls", "sbx-pmore"); moreb.onclick = () => { O.more = !O.more; keep(); draw(); };
     }
-    if (gS.parentNode !== bar) { $("speed").after(gS); bar.append(moreb, more); bar.classList.add("sbx-pbar"); }
-    if (more.hidden === O.more) more.hidden = !O.more; moreb.setAttribute("aria-expanded", String(O.more));
-    { const pl = $("play"), go = /pause/i.test(pl.textContent) ? "1" : "0"; if (pl.dataset.go !== go) pl.dataset.go = go; pl.setAttribute("aria-label", pl.textContent); pl.title = pl.textContent; }
+    if (gS.parentNode !== bar) { $("speed").after(gS); $("follow").after(gN); bar.append(gP, gF, slot); bar.classList.add("sbx-pbar"); }
     const live = $("speed").hidden; if (gS.hidden !== live) { gS.hidden = live; gS.style.display = live ? "none" : ""; }
     if (gN.hidden === wide()) { gN.hidden = !wide(); gN.style.display = wide() ? "" : "none"; }
     const nf = !O.skin || !wide(); if (gF.hidden !== nf) { gF.hidden = nf; gF.style.display = nf ? "none" : ""; }
-    gS.mark(); gP.mark(); gF.mark(); gN.mark(); ask(); backdrop(); stick();
+    gS.mark(); gP.mark(); gF.mark(); gN.mark(); ask(); backdrop();
   }
-  const go = () => { draw(); addEventListener("hashchange", () => setTimeout(draw, 50)); addEventListener("resize", draw); addEventListener("scroll", soon, { passive: true }); document.addEventListener("click", () => setTimeout(draw, 0)); setInterval(() => { if (!document.hidden) draw(); }, 400); };
+  const go = () => { draw(); addEventListener("hashchange", () => setTimeout(draw, 50)); addEventListener("resize", draw); document.addEventListener("click", () => setTimeout(draw, 0)); setInterval(() => { if (!document.hidden) draw(); }, 400); };
   if (document.readyState === "loading") addEventListener("DOMContentLoaded", go); else go();
 })();
 
@@ -624,7 +555,7 @@ html.sbx-pfull.sbx-pfull footer{background:var(--panel,#fff)!important}`;
     // who has the ball: from a club's first touch to the other club's, play stopped left out
     const held = []; let who = null, from = 0, live = false; const shut = (t) => { if (who !== null && live && t > from) held.push([from, t, who]); from = t; };
     for (const m of M) { const s = m.home ? 0 : 1; if (m.what === "start") { live = true; who = null; from = m.t; } else if (m.what === "stop") { shut(m.t); live = false; who = null; } else if (m.what === "got" || m.what === "kick") { if (s !== who) { shut(m.t); who = s; } } else if (m.home !== undefined) { shut(m.t); who = null; } }
-    return { shots, list, held, starts, ball, fwd, hidden: (t) => !!(F[Math.max(0, first(t) - 1) * W + 3] & 1) };
+    return { shots, list, held, starts, ball, hidden: (t) => !!(F[Math.max(0, first(t) - 1) * W + 3] & 1) };
   }
   /* end read */
 
@@ -841,142 +772,8 @@ ${mom.length ? `<ul class="sbx-cmom" tabindex="0" aria-label="Moments, newest fi
     if (show) { paint(t); place(); }
   }
   window.__sbxSocCast = { get on() { return O; }, get shots() { const t = now(); return t === null ? [] : R.shots.filter((s) => s.t <= t); } };
-  // for the soccer booth (soccer-booth.js): the match so far and nothing later than the clock. A shot counts once it has landed, a half once it has ended.
-  window.__sbxSocCast.seen = () => {
-    const t = now(); if (t === null) return null; const held = [0, 0]; let holder = null, won = 0, last = null;
-    for (const [a, b, s] of R.held) { if (a > t) break; held[s] += Math.min(b, t) - a; holder = b >= t ? s : null; if (s !== last) { won = a; last = s; } }
-    return { id: of, t, kick: R.starts[0], starts: R.starts.filter((s) => s <= t), ends: R.starts.filter((s, i) => t >= (of.halves?.[i] ?? of.length) - 60).length, shots: R.shots.filter((s) => s.end <= t), list: R.list.filter((x) => x.t <= t), held, holder, won, ball: (u) => (u <= t ? R.ball(u) : null), way: (side) => R.fwd(side, t) };
-  };
   const start = () => { tick(); setInterval(() => { if (!document.hidden) tick(); }, 250); addEventListener("resize", tick); };
   if (document.readyState === "loading") addEventListener("DOMContentLoaded", start); else start();
-})();
-
-// ⚽🎆 Goal fireworks and the supporters' sections for SmallBall Soccer (soccer page only; off: sbx-features.socfans = false). Benton, Jan 2, 2027: "Fire works for goals and hooligan sections would be great next".
-// Fireworks go off over the far stand and in the sky beside the scoreboard, in the scoring club's colors, and are a pure function of the match clock, so pause, the slider and a live match just work.
-// The home club's loud end is on the left and the visitors' on the right: shirts in club colors (done in soccer-skins.js, it reads window.__sbxFans), flags, flares with colored smoke, and a banner with the club's name.
-// Everything is painted on the picture, under the men and the ball. Needs a pitch skin: SmallBall's own pitch has no crowd to dress.
-(() => {
-  "use strict";
-  if (!/^\/soccer(?:\/|$)/.test(location.pathname) || window.top !== window || window.__sbxFans) return;
-  const KEY = "sbx-soc-fans", O = { fire: true, fans: true }, $ = (id) => document.getElementById(id), OX = 284, PW = 951;
-  const F = window.__sbxFans = { on: 0, col: new Float32Array(12), jump: [0, 0], flash: [1, 1, 1, 0], ends: null, far: null };
-  try { Object.assign(O, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (_) {}
-  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(O)); } catch (_) {} };
-  const wanted = () => { try { return JSON.parse(localStorage.getItem("sbx-features") || "{}")?.socfans !== false && !(JSON.parse(localStorage.getItem("sbx-sport") || "{}")?.off || []).includes("socfans"); } catch (_) { return true; } };
-  const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  // where the left section is in each picture (1519 x 651): the end stand's four corners, clockwise from the back, then a block of the far stand (x0, x1, y0, y1). The right one is the mirror.
-  const WHERE = {
-    beach: [[181, 190, 277, 209, 204, 558, 103, 532], [372, 500, 104, 180]], street: [[201, 199, 273, 220, 209, 535, 118, 509], [372, 500, 122, 185]],
-    night: [[129, 197, 286, 251, 248, 501, 53, 440], [372, 520, 118, 176]], old: [[187, 194, 275, 228, 194, 588, 84, 551], [380, 505, 108, 174]],
-    south: [[137, 190, 289, 243, 251, 516, 46, 456], [372, 520, 72, 172]], verde: [[196, 204, 275, 232, 194, 588, 94, 557], [366, 490, 124, 176]] };
-  const C = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), TAU = Math.PI * 2;
-  const rng = (s) => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
-  const hex = (c) => { const m = /^#(..)(..)(..)$/.exec(c); return m ? m.slice(1).map((v) => parseInt(v, 16)) : (String(c).match(/\d+/g) || [200, 200, 200]).slice(0, 3).map(Number); };
-  const css = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`, lum = (c) => (c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11) / 255, gap = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-  let K = [[[215, 25, 45], [255, 255, 255]], [[29, 79, 184], [255, 255, 255]]], kitOf = "";
-  function kits() {
-    const s = ["hnc", "vnc"].map((id) => $(id)?.style.background || ""), k = s.join("|"); if (k === kitOf) return; kitOf = k;
-    K = s.map((v, i) => { const c = (v.match(/#[0-9a-f]{6}|rgba?\([^)]*\)/gi) || []).map(hex), a = c[0] || K[i][0]; let b = c[c.length - 1] || [255, 255, 255]; if (gap(a, b) < 70) b = lum(a) > 0.6 ? [28, 32, 48] : [255, 255, 255]; return [a, b]; });
-    F.col.set([...K[0][0], ...K[0][1], ...K[1][0], ...K[1][1]].map((v) => v / 255)); puffs.clear();
-  }
-  const puffs = new Map();   // a soft round cloud in any color, made once
-  function puff(c) { const k = c.join(); let p = puffs.get(k); if (p) return p; p = document.createElement("canvas"); p.width = p.height = 64; const g = p.getContext("2d"), r = g.createRadialGradient(32, 32, 2, 32, 32, 32); r.addColorStop(0, css(c, 1)); r.addColorStop(0.45, css(c, 0.55)); r.addColorStop(1, css(c, 0)); g.fillStyle = r; g.fillRect(0, 0, 64, 64); puffs.set(k, p); return p; }
-  const dot = (g, c, x, y, r, a) => { if (a <= 0.004 || r <= 0) return; g.globalAlpha = a; g.drawImage(puff(c), x - r, y - r, r * 2, r * 2); };
-
-  // ── 🎆 the show after a goal ── x and y in the pitch's own units, the sky is above 0. High ones go off beside the scoreboard, low ones over the far stand. A quiet spell while the corner flag close-up plays, then a finale.
-  const shows = new Map();
-  function show(goal) {
-    const id = goal.t + "/" + goal.home; let s = shows.get(id); if (s) return s;
-    const r = rng(Math.round(goal.t) * 13 + 7); r(); r(); s = []; const add = (t, high, big = 1) => { const left = s.length % 4 < 2; s.push({ t, x: high ? (left ? -250 + 215 * r() : 985 + 215 * r()) : 70 + 810 * r(), y: high ? -150 + 62 * r() : 4 + 44 * r(), R: (high ? 64 + 24 * r() : 44 + 16 * r()) * big, c: Math.floor(r() * 3), ring: r() < 0.25, seed: Math.floor(r() * 1e6) + 3, n: high ? 64 : 48 }); };
-    for (const [t, h] of [[0.5, 1], [0.75, 0], [0.95, 1], [1.2, 0], [1.5, 1], [2.1, 1], [2.8, 1], [3.5, 1], [4.2, 1], [4.9, 1], [5.6, 1]]) add(t, h);
-    for (let i = 0; i < 12; i++) add(6.5 + i * 0.19, i % 2, 1.12);
-    shows.set(id, s); return s;
-  }
-  const END = 10.5, GOLD = [255, 205, 84];
-  function burst(g, b, u, kit) {
-    if (u < -0.55 || u > 1.9) return; const col = [kit[0], kit[1], GOLD][b.c], dark = lum(col) < 0.25 ? col.map((v) => C(v * 1.3 + 50, 0, 255)) : col;
-    if (u < 0) { const k = 1 + u / 0.55, y0 = b.y > 0 ? 118 : 60, y = y0 + (b.y - y0) * (1 - (1 - k) * (1 - k)), x = b.x - (1 - k) * 8; g.globalAlpha = 0.85; g.strokeStyle = css(GOLD); g.lineWidth = 1.3; g.beginPath(); g.moveTo(x - 1.2, y + 15); g.lineTo(x, y); g.stroke(); dot(g, [255, 244, 210], x, y, 4, 0.9); return; }
-    const fade = C((1.9 - u) / 1.1), r = rng(b.seed); dot(g, dark, b.x, b.y, b.R * 1.15, 0.42 * Math.exp(-u * 3.2)); dot(g, [255, 250, 230], b.x, b.y, b.R * 0.4, 0.95 * Math.exp(-u * 9));
-    const at = (a, v, q) => { const d = b.R * v * (1 - Math.exp(-3.1 * q)); return [b.x + Math.cos(a) * d, b.y + Math.sin(a) * d + 13 * q * q]; }, L = [[], []];
-    for (let i = 0; i < b.n; i++) { const a = (i + r() * 0.6) / b.n * TAU, v = b.ring ? 0.92 + 0.08 * r() : Math.sqrt(0.08 + 0.92 * r()), tw = r(); if (u > 1.25 && Math.sin(u * 16 + tw * 40) < -0.2) continue; L[i % 5 === 0 ? 1 : 0].push([at(a, v, Math.max(0, u - 0.2 - 0.1 * tw)), at(a, v, u)]); }
-    // a colored tail with a pale middle, so it shows on a night sky and on a blue one
-    L.forEach((set, q) => { for (const [w, c, a] of [[3, q ? GOLD : dark, 0.85], [1.1, [255, 252, 236], 0.9]]) { g.globalAlpha = a * fade; g.strokeStyle = css(c); g.lineWidth = w; g.beginPath(); for (const [p, e] of set) { g.moveTo(p[0], p[1]); g.lineTo(e[0], e[1]); } g.stroke(); } });
-  }
-  let live = null;   // the goal being cheered and how long ago it was, in match seconds
-  function look() { live = null; const s = window.soccer; if (!s?.goals || !(s.time > 0)) return; for (const g of s.goals) if (s.time >= g.t && s.time < g.t + END * 1000) live = { g, s: (s.time - g.t) / 1000, side: g.home ? 0 : 1 }; }
-  function fire(g) { g.save(); g.lineCap = "round"; for (const b of show(live.g)) burst(g, b, live.s - b.t, K[live.side]); g.restore(); }
-
-  // ── the sky beside the scoreboard: a canvas in the full-page picture, behind everything on the page ──
-  let sky = null, drew = false, last = 0;
-  function heavens(n) {
-    const back = $("sbx-pitchpage"), go = back && live && O.fire && !calm.matches;
-    if (!go) { if (drew && sky) { sky.width = sky.width; drew = false; } return; }
-    if (n - last < 28) return; last = n;
-    if (!sky) { sky = document.createElement("canvas"); sky.id = "sbx-fansky"; } if (sky.parentNode !== back) back.append(sky);
-    const f = $("stage").parentNode.getBoundingClientRect(), k = f.width / PW, q = Math.min(devicePixelRatio || 1, 1.5), w = Math.round(1519 * k * q), h = Math.round(300 * k * q); if (!w) return;
-    if (sky.width !== w || sky.height !== h) { sky.width = w; sky.height = h; }
-    sky.style.cssText = `position:absolute;left:${f.left + scrollX - OX * k}px;top:${f.top + scrollY - 300 * k}px;width:${1519 * k}px;height:${300 * k}px`;
-    const g = sky.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.setTransform(k * q, 0, 0, k * q, OX * k * q, 300 * k * q); fire(g); drew = true;
-  }
-
-  // ── 🚩 the sections ──
-  const at = (e, u, v) => { const a = [e[0] + (e[2] - e[0]) * u, e[1] + (e[3] - e[1]) * u], b = [e[6] + (e[4] - e[6]) * u, e[7] + (e[5] - e[7]) * u]; return [a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v]; };
-  const FLAGS = [[0.3, 0.16, 1.2, 0], [0.72, 0.3, 1, 1], [0.25, 0.46, 1.6, 2], [0.7, 0.62, 1.15, 3], [0.3, 0.8, 1.45, 1]], FARF = [[0.2, 0.75, 0.9, 3], [0.62, 0.6, 1.2, 0]];
-  function flag(g, x, y, d, size, kind, t, kit, wild) {   // d: -1 = blows to the left. kind: halves, stripes, diagonal, disc
-    const lean = d * 0.16 + Math.sin(t * (1.7 + wild * 1.6) + x) * (0.16 + wild * 0.2), L = 27 * size, tx = x + Math.sin(lean) * L, ty = y - Math.cos(lean) * L, W = 25 * size, H = 15 * size, N = 8;
-    g.globalAlpha = 1; g.strokeStyle = "#3a3024"; g.lineWidth = 1.1; g.beginPath(); g.moveTo(x, y); g.lineTo(tx, ty); g.stroke();
-    for (let i = 0; i < N; i++) {
-      const u = i / N, v = (i + 1) / N, wv = (q) => Math.sin(q * 5.2 - t * 6.5 + x) * 2.6 * size * q, x0 = tx + d * W * u, x1 = tx + d * W * v + d * 0.35, y0 = ty + wv(u) + u * 2, y1 = ty + wv(v) + v * 2, sh = 1 + 0.16 * Math.cos(u * 5.2 - t * 6.5 + x);
-      const cell = (a, b, c) => { g.fillStyle = css(c.map((q) => C(q * sh, 0, 255))); g.beginPath(); g.moveTo(x0, y0 + H * a); g.lineTo(x1, y1 + H * a); g.lineTo(x1, y1 + H * b); g.lineTo(x0, y0 + H * b); g.fill(); };
-      if (kind === 0) { cell(0, 0.5, kit[0]); cell(0.5, 1, kit[1]); } else if (kind === 1) for (let s = 0; s < 5; s++) cell(s / 5, (s + 1) / 5 + 0.01, kit[s % 2]);
-      else if (kind === 2) { cell(0, 1, kit[0]); cell(C(u * 0.8 - 0.05), C(u * 0.8 + 0.28), kit[1]); } else { cell(0, 1, kit[0]); const q = Math.abs(u + 0.06 - 0.5) * 3.2; if (q < 1) { const e = Math.sqrt(1 - q * q) * 0.32; cell(0.5 - e, 0.5 + e, kit[1]); } }
-    }
-  }
-  function flare(g, x, y, d, t, a, kit) {   // a light held up in the crowd, and smoke in the club's color that drifts up and away from the pitch
-    const c = lum(kit[0]) > 0.85 && lum(kit[1]) < 0.85 ? kit[1] : kit[0], N = 11;
-    for (let i = 0; i < N; i++) { const q = (t * 0.17 + i / N) % 1, s = Math.floor(t * 0.17 + i / N) * 7 + i; dot(g, c, x + d * q * (16 + (s * 37 % 23)) + Math.sin(s + q * 4) * 5, y - 7 - q * 62, 5 + q * 21, a * 0.5 * C(q * 7) * (1 - q)); }
-    const fl = 0.85 + 0.15 * Math.sin(t * 7 + x); dot(g, [255, 96, 48], x, y - 7, 17, a * 0.6 * fl); dot(g, [255, 236, 190], x, y - 7, 5.5, a);
-  }
-  const names = ["", ""]; let clothes = [null, null];
-  function cloth(i) {   // the club's name on a banner along the wall, made once
-    const n = ($(i ? "vn" : "hn")?.textContent || "").trim().toUpperCase(), k = n + K[i].join(); if (names[i] === k) return clothes[i]; names[i] = k; if (!n) return clothes[i] = null;
-    const c = document.createElement("canvas"); c.width = 560; c.height = 44; const g = c.getContext("2d"), [a, b] = K[i]; g.fillStyle = css(a); g.fillRect(0, 0, 560, 44); g.fillStyle = css(b); g.fillRect(0, 0, 560, 4); g.fillRect(0, 40, 560, 4);
-    g.font = "900 34px Arial Black,Arial,sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; const w = g.measureText(n).width; g.save(); g.translate(280, 23); g.scale(Math.min(1, 520 / w), 1); g.fillText(n, 0, 0); g.restore(); return clothes[i] = c;
-  }
-  function crowd(g, t) {
-    const sm = window.soccer?.time || 0;
-    for (const i of [0, 1]) {
-      const X = (x) => (i ? 1516 - x : x) - OX, d = i ? 1 : -1, mine = live && live.side === i, sad = live && !mine, wild = mine ? C(live.s * 3) * C((END - live.s) / 2) : 0, c = cloth(i), b = F.far;
-      if (c) g.drawImage(c, i ? X(b[0] + 142) : X(b[0]), 180, 142, 13);
-      // flares: three for a goal, and one now and then just because
-      const quiet = (sm / 1000 + 19 * i) % 46, one = quiet < 13 ? C(quiet) * C((13 - quiet) / 2) : 0, lit = [[0.45, 0.3, Math.max(one, wild)], [0.55, 0.55, wild], [0.4, 0.74, wild]];
-      const all = [...FLAGS.map((f) => [...at(F.ends, f[0], f[1]), f[2], f[3]]), ...FARF.map((f) => [b[0] + (b[1] - b[0]) * f[0], b[2] + (b[3] - b[2]) * f[1], f[2], f[3]])];
-      for (const [u, v, a] of lit) if (a > 0) { const p = at(F.ends, u, v); flare(g, X(p[0]), p[1], d, t, a, K[i]); }
-      if (wild) flare(g, X(b[0] + 62), b[3] - 6, d, t + 3, wild, K[i]);
-      for (const [x, y, s, k] of all) flag(g, X(x), y + (sad ? 6 : 0), d, s * (sad ? 0.8 : 1), k, calm.matches ? 1 : t, K[i], wild);
-    }
-  }
-  const t0 = performance.now();
-  (window.__sbxPitchUnder ||= []).push((g) => {
-    const skin = window.__sbxPitchSkin?.(), w = WHERE[skin], n = performance.now(); F.on = 0; F.flash[3] = 0; F.jump[0] = F.jump[1] = 0;
-    if (!w || !wanted()) { live = null; heavens(n); return; }
-    kits(); look(); F.ends = w[0]; F.far = w[1];
-    if (O.fans) { F.on = 1; if (!calm.matches) for (const i of [0, 1]) F.jump[i] = live ? (live.side === i ? 1 : 0.06) : 0.34; crowd(g, (n - t0) / 1000); }
-    if (O.fire && live && !calm.matches) {
-      let a = 0, c = K[live.side][0]; for (const b of show(live.g)) { const u = live.s - b.t; if (u > 0 && u < 1.2) a += 0.16 * C(u * 9) * Math.exp(-u * 3.4); } F.flash = [0.35 + c[0] / 390, 0.35 + c[1] / 390, 0.3 + c[2] / 390, Math.min(0.24, a)];
-      g.globalAlpha = 1; g.beginPath(); g.rect(-OX, 0, 1519, 178); g.clip(); fire(g);
-    }
-    heavens(n);
-  });
-
-  // two small switches beside the other soccer buttons
-  let B = null;
-  function button() {
-    const slot = $("sbx-sc-slot"); if (!slot) return; if (!wanted()) { B?.forEach((b) => b.remove()); return; }
-    if (!B) B = [["fire", "Fireworks", "Fireworks after a goal, in the scoring club's colors"], ["fans", "Fan sections", "The loud end for each club: colors, flags, flares and a banner"]].map(([k, n, tip]) => { const b = document.createElement("button"); b.type = "button"; b.id = "sbx-fans-" + k; b.textContent = n; b.title = tip; b.k = k; b.onclick = () => { O[k] = !O[k]; keep(); button(); }; return b; });
-    for (const b of B) { b.setAttribute("aria-pressed", String(!!O[b.k])); const off = !window.__sbxPitchSkin?.(); if (b.hidden !== off) { b.hidden = off; b.style.display = off ? "none" : ""; } if (b.parentNode !== slot) slot.append(b); }
-  }
-  setInterval(button, 700);
 })();
 
 // ⚽🎉 Goal celebrations for SmallBall Soccer (soccer page only; off: sbx-features.socgoals = false). Benton, Jan 1, 2027: "start coming up with celebrations for goals", "Slides, classic soccer stuff".
@@ -991,27 +788,14 @@ ${mom.length ? `<ul class="sbx-cmom" tabindex="0" aria-label="Moments, newest fi
   const wanted = () => { try { return JSON.parse(localStorage.getItem("sbx-features") || "{}")?.socgoals !== false && !(JSON.parse(localStorage.getItem("sbx-sport") || "{}")?.off || []).includes("socgoals"); } catch (_) { return true; } };
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
-  // ── each man's skin color ── when a match is ready the page makes two lists of eleven names, then two lists of eleven skin numbers (home, away).
-  // SmallBall's match player forgets to pass the skin on (fb() in its page, v0.9.62), so every man in a match comes out the same, number 2, though SmallBall sent the right ones with the match.
-  // Here they are put back, by name, from that same answer: the field and the celebrations then show each man as his club page does. Once SmallBall fixes it, this changes nothing.
-  let TONES = [[], []], NM = [], names = 0, pair = [], ROST = null;
-  const get0 = window.fetch;
-  window.fetch = function (u) {
-    const p = get0.apply(this, arguments);
-    try { if (/\/soccer\/api\/matches\/\d+$/.test(String((u && u.url) || u).split("?")[0])) p.then((r) => (r.ok ? r.clone().json() : null)).then((j) => { const r = j?.match?.rosters; if (r) ROST = [r.home, r.away].map((x) => (x?.men || []).map((m) => ({ name: m.name, skin: m.skin })));   /* nothing else is kept: that answer also holds the men's skills */ }).catch(() => {}); } catch (_) {}
-    return p;
-  };
-  function real(o, nm, men) {
-    if (!nm || !men) return; const left = men.slice(), got = nm.map((n) => { const i = left.findIndex((m) => String(m.name) === n); return i < 0 ? -1 : left.splice(i, 1)[0].skin ?? -1; }).map(Number);
-    if (got.filter((v) => v >= 0).length < 8) return;   // another match's men: leave it
-    got.forEach((v, i) => { if (v === 0 || v === 1 || v === 2 || v === 3) o[i] = v; });
-  }
+  // ── each man's skin color ── when a match is ready the page makes two lists of eleven names, then two lists of eleven skin numbers (home, away). Only those are read; everything goes by untouched.
+  let TONES = [[], []], names = 0, pair = [];
   const from0 = Array.from;
   Array.from = function (a, ...r) {
     const o = from0.call(this, a, ...r);
     try {
       if (a && a.length === 11 && !Array.isArray(a) && Object.keys(a).length === 1 && typeof r[0] === "function") {
-        if (o.every((v) => typeof v === "string")) { names++; pair = []; NM = [...NM.slice(-1), o]; } else if (names >= 2 && o.every((v) => v === 0 || v === 1 || v === 2 || v === 3)) { real(o, NM[pair.length], ROST?.[pair.length]); pair.push(o); if (pair.length === 2) { TONES = pair; pair = []; names = 0; } }
+        if (o.every((v) => typeof v === "string")) { names++; pair = []; } else if (names >= 2 && o.every((v) => v === 0 || v === 1 || v === 2 || v === 3)) { pair.push(o); if (pair.length === 2) { TONES = pair; pair = []; names = 0; } }
       }
     } catch (_) {}
     return o;
@@ -1096,7 +880,6 @@ ${mom.length ? `<ul class="sbx-cmom" tabindex="0" aria-label="Moments, newest fi
       const kind = window.__sbxGoalPick || (own ? "sad" : L[Math.floor(rnd() * L.length)]); was = kind;
       // it has to be over before the next kick-off
       const next = (tp.moments || []).find((m) => m.t > g.t + 2500 && /^(kick|got|start)$/.test(m.what)), who = own ? 1 - side : side, pool = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter((m) => m !== g.man); for (let q = pool.length - 1; q > 0; q--) { const j = Math.floor(rnd() * (q + 1)); [pool[q], pool[j]] = [pool[j], pool[q]]; }
-      { const seen = [0, 0, 0, 0], T = (m) => TONES[who]?.[m] ?? 2; if (!own) seen[T(g.man)]++; for (let q = 0; q < pool.length; q++) { let b = q; for (let j = q; j < pool.length; j++) if (seen[T(pool[j])] < seen[T(pool[b])]) b = j; seen[T(pool[b])]++; pool.splice(q, 0, pool.splice(b, 1)[0]); } if (own) pool.push(pool.shift()); }   // the mates who run in are a mix of the club's own men
       const S = SCENES[kind](); S.a = g.t + 1100; S.len = Math.min(S.len * 1000, (next ? next.t : end) - S.a - 500); S.side = who; S.man = [own ? pool.pop() : g.man, ...pool]; S.dir = tp.frames[i * W] >= 0 ? 1 : -1; S.seed = Math.round(g.t); S.kind = kind; if (S.len > 2800 && g.man !== 0) PLAN.push(S);
     }
     return PLAN;
@@ -1156,528 +939,11 @@ ${mom.length ? `<ul class="sbx-cmom" tabindex="0" aria-label="Moments, newest fi
   let b = null;
   function button() {
     const slot = $("sbx-sc-slot") || document.querySelector("#match .bar"); if (!slot || !wanted()) return b?.remove();
-    if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "sbx-goalsb"; b.textContent = "Celebrations"; b.title = "Goal celebrations: a close-up by the corner flag after each goal, before the kick-off"; b.onclick = () => { O.on = !O.on; try { localStorage.setItem(KEY, JSON.stringify(O)); } catch (_) {} button(); }; }
+    if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "sbx-goalsb"; b.textContent = "Goals"; b.title = "Goal celebrations: a close-up by the corner flag after each goal, before the kick-off"; b.onclick = () => { O.on = !O.on; try { localStorage.setItem(KEY, JSON.stringify(O)); } catch (_) {} button(); }; }
     b.setAttribute("aria-pressed", String(!!O.on)); if (b.parentNode !== slot) slot.append(b);
   }
   window.__sbxGoalScenes = () => Object.keys(SCENES);
   open().then(() => { requestAnimationFrame(frame); setInterval(button, 1000); }).catch((e) => console.warn("[Club Kit] goal celebrations:", e.message));
-})();
-
-// 🎙 What the soccer booth says (soccer page only). M = Miles Upfield, B = Boots Tackett, G = Gunnar Nettles.
-// Benton picked Miles and Boots on Jan 1, 2027, then on Jan 2: "Maybe an old man voice was the third chair choice", "Replace Corrine cross and keep boots". Gunnar is the old man of the first line-up.
-// A line is who + text. Rules: no club or player names, no skills, no fouls or cards (soccer has none), nothing that gives away what hasn't been shown.
-(() => {
-  if (!/^\/soccer(?:\/|$)/.test(location.pathname)) return;
-  const T = (s) => s.trim().split("\n").map((l) => l.trim()).filter(Boolean).map((l) => [l[0], l.slice(2).trim()]);
-  const X = (s) => s.trim().split(/\n\s*\n/).map(T);
-  window.__sbxSocBoothLines = {
-    open: T(`
-      M Good evening, and welcome to SmallBall Soccer. Miles Upfield with you, and the outlook is unsettled.
-      M Hello from the soccer booth. Clear skies, soft grass, and a strong chance of goals.
-      M Welcome in. I've put the kettle on, I've put the scarf on, and I've put Boots on the left.
-      M I spent twenty years pointing at clouds. This is much better.
-      M Eleven against eleven, and one ball between them. You'd think somebody would buy another.
-      M Two halves to play. Bring a coat, just in case.`),
-    openB: T(`
-      B Boots Tackett here. Fourteen years at center back, one goal, wrong net. Let's not dwell on it.
-      B I've looked at both back lines. I've said a small prayer for one of them. I won't say which.
-      B New to soccer? Stick with me. If you know baseball, you already know half of this.
-      B I'm just here for the defending. Somebody has to be.`),
-    openC: T(`
-      G Gunnar Nettles. Forty years in goal. These two little posts on the desk are Carl and Diane. Say hello.
-      G I don't trust a quiet start. I don't trust a loud one either.
-      G In my day the ball weighed as much as a dog, and we headed it anyway.
-      G Evening. I've taped my fingers. I don't play anymore. I just like them taped.`),
-    kick: T(`
-      M And we're under way.
-      M There's the whistle. Umbrellas down.
-      M Off we go, and the first breeze of the evening.
-      G There she goes. Somebody watch the far post.
-      G Here we go, Carl. Here we go, Diane.
-      B Here we go. Nobody's made a mistake yet. Enjoy it.
-      B First thing I want to see is a good boring clearance.`),
-    press: T(`
-      M Pressure building. I don't like the look of that sky.
-      M There's a front moving in, and nobody's shut the windows.
-      M Can you feel that? The air's changed.
-      M Round the houses they go, looking for a door.
-      M A little gap there. It's closed now. They do that.
-      B Somebody talk to somebody back there.
-      B He's ball-watching. I can feel him ball-watching.
-      B They've got men over. I don't care for it.
-      B Don't dive in. Don't dive in. Good boy.
-      B Close him down. No, closer than that. You're not at a dance.`),
-    build: T(`
-      M Patient. Patient. Something's gathering.
-      M Just a light drizzle of passing for now.
-      M They're keeping it. Warm, settled spell, this.
-      M It's gone very still.
-      M Slowly does it. Nobody ever rushed a good storm.
-      B Look at the back line. Nice and straight. That's the prettiest thing you'll see all night.
-      B Good shape. I'd frame that shape.
-      B That's a simple pass, done right. Put it in a museum.`),
-    fast: T(`
-      M Hold on to your hats! This is coming in fast!
-      M Oh, the wind's got up! Look at them go!
-      M He's away! There's nothing between him and the coast!
-      G Oh, no. Oh, no. I've seen this one before.
-      G Here they come! Wake up back there! Here they come!
-      G That's three of them and one of you, son!
-      G Stay on your line! No, come out! No, stay!
-      G Everybody's gone home but the keeper! Story of my life!
-      G Look at all that grass! That's keeper-eating grass!
-      G Run, you big fellas! Run back!
-      G Make yourself big! Bigger! Have a sandwich!
-      G Hold on, Carl! Hold on, Diane!
-      G Where's the back line? I used to ask that every Saturday!
-      G He's bearing down! I can feel my knees!
-      G This is the part where I used to shut one eye!`),
-    fastB: T(`
-      B Get back! Get BACK!
-      B This is what I see when I close my eyes.
-      B Somebody pick up the runner. Somebody. Anybody.
-      B I'd have fouled him. I know we don't do that here. I'd have thought about it.`),
-    fizz: T(`
-      G All that fuss. I nearly stood up.
-      G Well, that took a year off me, and I'm short on those.
-      G False alarm, Diane. Go back to sleep.
-      M It's blown over.
-      B Lovely. Nothing happened. That's defending.`),
-    saved: T(`
-      M Saved! The shutters held.
-      M Good hands. Not a drop got in.
-      M That was heading in, and he's shown it the door.
-      M What a stop. Roof's still on.
-      G Look at that boy fly! Forty years ago, that was me! A little lower.
-      G Both hands! That's how you do it! Both hands!
-      G He'll feel that one when he's seventy. I do.
-      B That's a diving stop in the hole, baseball folks. Same thing, more grass.
-      B Great save. Now ask me why he had to make it.
-      B Buy that man dinner. Make the back line pay.
-      B That's a whole back line owing one keeper an apology.`),
-    wide: T(`
-      M Wide. A near miss, and the washing's still dry.
-      M Drifted off. They do that in a crosswind.
-      M Passing overhead, and away.
-      M The forecast said goal. I've been wrong before.
-      G Never in doubt. I'd have let that one go by. I let plenty go by.
-      G Carl had it covered.
-      G Wide! Thank the post, son. Always thank the post.
-      B Foul ball. Straight into the seats.
-      B That one's landing in somebody's nachos.
-      B I've put them there myself. I was aiming for my own keeper.
-      B We gave him a look, and he missed. I'll take it.`),
-    kick6: T(`
-      M Goal kick. We reset the barometer.
-      M A moment's calm.
-      B Goal kick. Breathe. Get your shape.
-      B Good. Nobody hurry. I mean it.
-      G Take your time, son. It's the only rest you'll get.`),
-    block: T(`
-      B YES! Block it with your face if you have to!
-      B That's the best thing that's happened all night.
-      B Beautiful. Somebody hug that man.
-      B That'll leave a mark. Worth it.
-      M Blocked. He ran straight into a wall of weather.
-      M Nothing getting through there.
-      G Oh, bless that man. He gets a ham at Christmas.
-      G Somebody got in the way! They never got in the way for me!`),
-    goal: T(`
-      M THUNDER! Thunder and lightning!
-      M There it is! There it is! Get the washing in, there it is!
-      M Oh, the heavens have opened!
-      M It's in! Batten the hatches, it is IN!
-      M That's a direct hit!
-      M GOAL! And there goes my tea!
-      M I said it was coming! I've been saying it all night! GOAL!
-      M Oh, that's rattled every window in the street!
-      M Storm warning? Storm ARRIVED!`),
-    goalMany: T(`
-      M It's pouring! It is absolutely pouring!
-      M Another one! We're going to need a bigger bucket!`),
-    goalFast: T(`
-      M He's run clean through the storm! It's IN!
-      M End to end, like a squall, and it's a GOAL!
-      G They've done it! They ran the whole farm and they've DONE it!
-      G GOAL! Oh, Carl! Oh, DIANE!
-      G It's in! I saw it coming from a mile off, and it's IN!
-      G GOAL! Left all alone! They always leave him all alone!
-      G Nothing he could do! Nothing! It's in the NET!
-      G Goal! Ohhh, my knees! GOAL!`),
-    goalFar: T(`
-      M From out THERE? That came in off the sea!
-      M He's hit that from another postcode!
-      G From out there? I'd have needed my glasses! I'd have needed the bus!
-      B That's an upper-deck shot, and I'm still blaming somebody.`),
-    goalLevel: T(`
-      M All square! The wind's turned right round!
-      M Level! Tear up the forecast!
-      G Square again! Nobody breathe!
-      G It's level! I need to sit down! I AM sitting down!`),
-    goalLate: T(`
-      M At the DEATH! Oh, the sky has fallen in!
-      M Late, late lightning!
-      G At the end! It's always at the END!
-      G Oh, you stand there all night, and then THAT!`),
-    lateB: T(`
-      B That's a walk-off, near enough. They still have to kick off again, which is cruel.
-      B You defend all night, and then that. I need a minute.`),
-    levelB: T(`
-      B They had it won and they fell asleep. Write that down.`),
-    after: T(`
-      B Lovely goal. Now let's find out whose fault it was.
-      B Nobody picked up the runner.
-      B I count three people who could have stopped that, and I'm counting the mascot.
-      B Everybody's looking at everybody else. I know that look. I invented that look.
-      B Great finish. Terrible everything before it.
-      B That's going to be a quiet ride home for the back line.
-      B He had time to fill out a form.
-      B I'm happy for him. I'm furious, but I'm happy for him.`),
-    after2: T(`
-      G That poor keeper. Somebody bring him a blanket.
-      G He'll be picking that one out of the net in his sleep.
-      G I let in four hundred of those. I remember every one.
-      G Don't look at the net, son. Look at the next one.
-      M Well. That cleared the air.
-      M I'll need a fresh cup.
-      M Scarf's gone. Has anyone seen my scarf?
-      M And now that odd sort of calm you get afterward.`),
-    own: T(`
-      M Oh dear. Oh, that's gone in the wrong one.
-      M He's rained on his own picnic.
-      G That's his own man! That's his OWN man!
-      G Oh, I've had that done to me! By a fella named Dale!`),
-    ownB: T(`
-      B I know exactly how he feels. Nobody say a word to him.
-      B One goal in fourteen years, and it looked just like that.
-      B Somebody go stand next to him. Trust me.`),
-    corner: T(`
-      M Corner. Dark cloud, right over the box.
-      M In it comes, and everyone look up.
-      G Come and get it, keeper! Your ball! Shout for it!
-      G Somebody stand by Carl! Somebody stand by Diane!
-      B Pick a man. Hold on to that man. Marry that man.
-      B Corners are bases loaded. Anything can happen, and my stomach hurts.
-      B This was my favorite part. Nobody could see what I was doing.`),
-    offside: T(`
-      B Offside. For the baseball folks, he left the bag early. Same crime, more arguing.
-      B Offside! Flag's up! Best sight in the sport.
-      B One step. That back line took one step, and he's out of business.
-      M Offside. He's arrived before the weather did.
-      M Too early. Lovely run, wrong day.
-      G Offside. My whole life I waited for that flag, and it was always late.
-      G Off he goes, too soon. I was young once too.`),
-    most: T(`
-      M They've had the ball nearly all to themselves. It's a very one-sided climate.
-      B You can keep the ball all night. They don't give you a run for a long at-bat.
-      B They don't have the ball, and they don't mind one bit. I like these people.
-      G That other keeper could've brought a book.`),
-    mostNil: T(`
-      M All that ball, and nothing on the board to show for it.`),
-    teach: T(`
-      B A clean sheet is a shutout. Hang it on the fridge.
-      B No innings. It just keeps going until somebody tells it to stop.
-      B The keeper's a catcher who has to cover the whole backstop.
-      B One goal here is worth about four runs in your stomach.
-      B A center back is a third baseman who never gets to bat. Nobody asks for our autograph.
-      B You don't get three strikes. You get about one good look, so mind it.
-      B Nil means nothing. It also means somebody's day is going well.
-      B Midfielders are your middle infield. They do everything, and then the striker gets on the poster.
-      B A cross is a fly ball into a crowd where everybody's allowed to fight for it.
-      B There's no bullpen. You're tired? Be tired. Run.`),
-    talk: X(`
-      M I did the weather for twenty years, you know.
-      B Were you any good?
-      M I was right about half the time.
-      B So you were a striker.
-
-      G Tell me about your goal, Boots.
-      B No.
-      G I heard it was a header.
-      B It was a very good header.
-
-      M Gunnar, are you still awake?
-      G I'm resting my good eye.
-
-      B Miles, is that the same tea?
-      M It's the same cup.
-      B That's not what I asked.
-
-      G What did you think about back there, Boots?
-      B What could go wrong.
-      G And when nothing went wrong?
-      B What could go wrong next time.
-
-      M I once stood in a hurricane for eleven minutes on live television.
-      G Did anybody tell you to go inside?
-      M My wife did. She was watching.
-
-      G I saved a shot with my face once.
-      B What happened?
-      G Didn't matter. I was asleep by then.
-
-      B Feet off the desk, Miles says. These are working boots.
-      M They're shedding, Boots. There's a lawn starting.
-
-      M Quiet out there.
-      B Don't say that.
-      M I'm only observing.
-      B You say quiet, and I lose a clean sheet.
-
-      G Who would you want next to you in a storm?
-      M Boots.
-      B Aw.
-      M You'd block most of it.`),
-    half: T(`
-      M That's the half. A break in the clouds.
-      M Halftime. I'll put the kettle on. Nobody touch the scarf.`),
-    halfNil: T(`
-      M Goalless at the half. Calm and mild, and I don't trust it.`),
-    half2: T(`
-      B Halftime. That's your seventh-inning stretch, except they actually need it.
-      B If I'm in that locker room, I'm pointing at people.
-      G Half. Good. My foot's asleep.
-      G I spent every halftime looking for my other glove.`),
-    half2Nil: T(`
-      B No goals yet. Best half I've seen in weeks.`),
-    second: T(`
-      M Second half, and we're off again. Mind the puddles.
-      M They've swapped ends, so if you're confused, so is the wind.
-      G Up we get. Everything clicks.
-      B Second half. This is where legs get heavy and people stop marking.`),
-    late: T(`
-      M Not long now. Everybody's looking at the sky.
-      M One more gust could do it.
-      G This is when they forget you're back there.
-      G Don't come out now, son. Don't you dare come out now.`),
-    lateOne: T(`
-      B Ninth inning, one-run game. Everybody behind the ball.
-      B Just kick it. Kick it anywhere. Kick it to Kentucky.`),
-    endWon: T(`
-      M And that's full time. One lot get sunshine, the other lot get wet.
-      M It's over. What a night to be standing at a window.`),
-    endWon2: T(`
-      B Full time. I've got notes. I've got so many notes.
-      G That's it. Shake hands. Count your fingers.`),
-    endDraw: T(`
-      M All square at the finish. Patchy cloud for everyone.`),
-    endDraw2: T(`
-      B A tie. Yes, we're allowed to do that here. No, there's no extra innings.
-      G A draw. Nobody buys the drinks.`),
-    endNil: T(`
-      M Nil nil. Not a drop all night, and we had the buckets out and everything.`),
-    endNil2: T(`
-      B Nil nil. A double shutout. I may cry.
-      G Nobody scored! Two clean sheets! Diane, I'm crying!`),
-    endBig: T(`
-      M Well, that wasn't weather. That was climate.`),
-    endBig2: T(`
-      B I'd like to speak to that back line. One at a time. In a small room.
-      G Somebody check on that keeper. Take him some soup.`),
-    bye: T(`
-      M For Boots and Gunnar, I'm Miles Upfield. Take a coat.
-      B Mark your man, everybody. Goodnight.
-      G Goodnight, all. Goodnight, Carl. Goodnight, Diane.`),
-  };
-})();
-
-// 🎙 The soccer booth's faces: Miles, Boots, Gunnar (rows) by listen, talk, mouth wide, big moment, mouth half, blink, look, laugh (76 px tiles). Drawn in Gemini, Jan 2, 2027; Benton: "Those are perfect". Made from project files booth-characters/soccer-booth/strips/.
-if (/^\/soccer(?:\/|$)/.test(location.pathname)) window.__sbxSocBoothArt = "data:image/webp;base64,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";
-
-// 🎙 The soccer booth (soccer page only). Benton, Jan 1, 2027: "Start planning new radio booth characters for the soccer booth", "Miles, Boots, Corrine Cross", "Yeah build that now".
-// Miles Upfield has the build-up and the big calls, Gunnar Nettles (old goalkeeper) worries through the fast breaks, Boots Tackett blames somebody. Gunnar took Corinne Cross's chair on Jan 2 (Benton: "Replace Corrine cross and keep boots"). Lines: soccer-booth-lines.js.
-// Its own thing: Lithodora's Radio doesn't run on soccer and isn't touched. The voices are the browser's own, free, nothing is sent anywhere.
-// It only knows what soccer-cast.js says has been shown (__sbxSocCast.seen()), so it can't give a goal away. Switched off to start. Read-only.
-(() => {
-  "use strict";
-  if (!/^\/soccer(?:\/|$)/.test(location.pathname) || window.top !== window || window.__sbxSocBooth) return;
-  const L = window.__sbxSocBoothLines, SS = window.speechSynthesis; if (!L || !SS || typeof SpeechSynthesisUtterance !== "function") return;
-  const KEY = "sbx-soc-booth", USED = "sbx-soc-booth-used", O = { on: false, vol: "medium" }, VOL = { quiet: 0.35, medium: 0.7, loud: 1 }, $ = (id) => document.getElementById(id);
-  const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") || d; } catch (_) { return d; } }, save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
-  Object.assign(O, load(KEY, {})); if (!VOL[O.vol]) O.vol = "medium";
-  const wanted = () => load("sbx-features", {}).socbooth !== false && !(load("sbx-sport", {}).off || []).includes("socbooth");
-
-  // ── picking a line: one of the longest unheard, remembered from match to match ──
-  let used = load(USED, {}), turn = Math.max(0, ...Object.values(used).map(Number).filter(Number.isFinite));
-  const pick = (group, who) => {
-    const a = L[group].map((l, i) => ({ l, k: group + i })).filter((x) => !who || who.includes(x.l[0])).sort((p, q) => (used[p.k] || 0) - (used[q.k] || 0)), x = a[Math.floor(Math.random() * Math.ceil(a.length / 3))];
-    if (!x) return null; used[x.k] = ++turn; save(USED, used); return x.l;
-  };
-
-  // ── the three voices ── an English man, an American woman and an old American man where the browser has them; pitch and pace do the rest
-  const WHO = {
-    M: { n: "Miles", p: 0.92, r: 0.98, like: [/google uk english male/i, /\b(ryan|thomas|george|daniel|arthur|oliver)\b/i], lang: /^en[-_]GB/i },
-    B: { n: "Boots", p: 0.9, r: 1.02, like: [/\b(aria|michelle|zira|samantha|allison)\b/i, /google us english/i], lang: /^en[-_]US/i },
-    G: { n: "Gunnar", p: 0.6, r: 0.92, like: [/\b(roger|davis|fred|ralph|grandpa|david|mark|guy|christopher|eric)\b/i], lang: /^en[-_]US/i },
-  };
-  let cast = null;
-  function voices() {
-    const all = SS.getVoices().filter((v) => /^en/i.test(v.lang)); if (!all.length) return {};
-    if (cast && cast.n === all.length) return cast.v;
-    const v = {}, man = /\b(male|david|mark|guy|davis|tony|fred|ralph|grandpa|alex|ryan|thomas|george|daniel|arthur|oliver|james|william|eric|christopher|roger|steffan|brian|andrew)\b/i;
-    for (const k of ["M", "B", "G"]) {
-      const w = WHO[k], free = all.filter((x) => !Object.values(v).includes(x)), from = free.length ? free : all, sex = (x) => (k !== "B") === man.test(x.name);
-      v[k] = w.like.map((re) => from.find((x) => re.test(x.name) && w.lang.test(x.lang))).find(Boolean) || from.find((x) => w.lang.test(x.lang) && sex(x)) || from.find(sex) || all.find(sex) || from.find((x) => w.lang.test(x.lang)) || from[0];   // no second man: Gunnar borrows Miles's voice, far lower
-    }
-    cast = { n: all.length, v }; return v;
-  }
-
-  // ── talking ── one at a time. Something bigger cuts in; something smaller waits a moment or is left out, so nobody ever calls old news.
-  let line = null, queue = [], quiet = 0, id = 0, said = [];
-  function hush() { queue = []; if (line) { clearTimeout(line.guard); line = null; id++; SS.cancel(); } quiet = performance.now(); paintBtn(); }
-  function next() {
-    const q = queue.shift(); if (!q) { paintBtn(); return; }
-    if (performance.now() > q.by) return next();
-    const me = ++id, [k, text] = q.l, w = WHO[k], u = new SpeechSynthesisUtterance(text.replace(/\b[A-Z]{3,}\b/g, (x) => x.toLowerCase())), big = q.pr >= 90 && /!/.test(text), v = voices()[k];   // some voices spell out capitals
-    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-US";
-    u.pitch = Math.min(2, w.p + (big ? 0.18 : 0)); u.rate = w.r + (big ? 0.1 : 0); u.volume = VOL[O.vol];
-    const done = () => { if (me !== id || !line) return; clearTimeout(line.guard); line = null; quiet = performance.now(); next(); };
-    line = { pr: q.pr, k, guard: setTimeout(() => { if (me === id) SS.cancel(); done(); }, 5000 + text.length * 130) };   // a voice that never says it has finished
-    u.onend = done; u.onerror = done; said.push({ at: q.at, k, text, pr: q.pr, why: q.why }); if (said.length > 400) said.shift();
-    SS.speak(u); paintBtn();
-  }
-  // seq = lines in order; pr = how big; wait = how many seconds it may be late
-  function say(seq, pr, why, at, wait = 2.5) {
-    seq = seq.filter(Boolean); if (!seq.length) return false;
-    const now = performance.now(), Q = seq.map((l, i) => ({ l, pr: i ? pr - 1 : pr, why, at, by: now + (i ? 30 : wait) * 1000 }));
-    if (!line) { queue = Q; next(); return true; }
-    if (pr > line.pr + 4) { const old = line; line = null; id++; clearTimeout(old.guard); queue = Q; SS.cancel(); const me = id; setTimeout(() => { if (me === id && !line) next(); }, 70); return true; }   // Chrome can lose a line spoken in the same breath as a cancel
-    if (pr >= 40 && queue.length < 2) { queue = queue.filter((q) => q.pr >= 40).concat(Q.slice(0, 1)); return true; }
-    return false;
-  }
-
-  // ── watching the match ──
-  let S = null;
-  const fresh = (m) => ({ m: m.id, t: m.t, w: performance.now(), goals: [0, 0], ends: m.ends, starts: m.starts.length, fast: null, broke: -1e9, calm: 7000, most: -1, flip: 0, talk: m.t, lastCorner: -1e9, cheerUntil: 0 });
-  const chance = (p) => Math.random() < p, score = (m) => [0, 1].map((s) => m.shots.filter((x) => x.how === "goal" && x.side === s).length + m.list.filter((x) => x.kind === "own" && x.side === s).length);
-  const inHalf2 = (m) => (m.starts.length > 1 ? m.t - m.starts[1] : -1);
-
-  // a fast break: a club wins the ball in its own half and has it well into the other one within five seconds. About 8 a match, 1 or 2 end in a shot.
-  function breaking(m) {
-    if (m.holder === null || m.t - m.won < 1200 || m.t - m.won > 5000 || m.won - S.broke < 15000) return false;
-    const a = m.ball(m.won), b = m.ball(m.t), d = m.way(m.holder); return !!a && !!b && a[0] * d < 0 && b[0] * d > 12;
-  }
-  function events(m) {
-    const from = S.t, hit = (t) => t > from && t <= m.t, t = m.t;
-    // the ends of the halves
-    if (m.ends > S.ends) {
-      S.ends = m.ends; S.fast = null; const [h, a] = S.goals = score(m), nil = !(h + a);
-      if (m.ends === 1) say([pick(nil && chance(0.6) ? "halfNil" : "half"), pick(nil && chance(0.5) ? "half2Nil" : "half2")], 92, "half", t, 6);
-      else { const k = nil ? "endNil" : h === a ? "endDraw" : Math.abs(h - a) >= 4 ? "endBig" : "endWon"; say([pick(k), pick(k + "2"), pick("bye")], 92, "end", t, 8); }
-      return;
-    }
-    const g = [...m.shots.filter((s) => s.how === "goal" && hit(s.end)), ...m.list.filter((x) => x.kind === "own" && hit(x.t))].pop();
-    if (g) {
-      const was = S.goals, now = S.goals = score(m), late = inHalf2(m) > 2.4e5, lead = now[g.side] - now[1 - g.side], quick = S.fast && t - S.fast.t < 14000, far = g.kind ? 0 : Math.hypot(50 - g.x, g.y);
-      let a, b; if (g.kind === "own") [a, b] = ["own", "ownB"]; else if (late && lead === 1) [a, b] = ["goalLate", "lateB"]; else if (lead === 0) [a, b] = ["goalLevel", was[0] + was[1] && late ? "levelB" : "after"];
-      else if (far > 27) [a, b] = ["goalFar", "after"]; else if (quick) [a, b] = ["goalFast", "after"]; else [a, b] = [now[0] + now[1] >= 5 && chance(0.5) ? "goalMany" : "goal", "after"];
-      const one = pick(a), two = one[0] === "B" ? pick("after2") : pick(b), third = chance(0.45) ? pick("after2", ["M", "G"].filter((k) => k !== one[0] && k !== two[0])) : null;
-      S.fast = null; S.talk = t; say([one, two, third], 100, a, t, 4); return;
-    }
-    const s = m.shots.filter((x) => x.how !== "goal" && hit(x.end)).pop();
-    if (s) {
-      const k = s.how === "saved" ? "saved" : s.how === "wide" ? "wide" : "block"; S.fast = null; S.talk = t;
-      if (k !== "block" || chance(0.7)) say([pick(k), k === "wide" && chance(0.25) ? pick("kick6") : null], k === "block" ? 48 : 56, k, t); return;
-    }
-    const c = m.list.filter((x) => (x.kind === "corner" || x.kind === "offside") && hit(x.t)).pop();
-    if (c && (c.kind === "offside" || t - S.lastCorner > 45000)) { if (c.kind === "corner") S.lastCorner = t; S.fast = null; say([pick(c.kind)], 44, c.kind, t); return; }
-    if (m.starts.length > S.starts) { const first = !S.starts; S.starts = m.starts.length; if (m.starts.length > 1) say([pick("second")], 60, "second", t, 5); else if (first && !line) say([pick("kick")], 30, "kick", t); return; }
-    // fast break, and what became of it
-    if (S.fast) {
-      const dead = m.holder !== null && m.holder !== S.fast.side;
-      if (S.fast.open && dead && m.t - S.fast.t < 9000) { S.fast.open = false; if (chance(0.5)) say([pick("fizz")], 20, "fizz", t); }
-      else if (S.fast.open && !S.fast.more && !line && m.t - S.fast.t > 1500 && m.holder === S.fast.side) { S.fast.more = true; if (chance(0.7)) say([pick(chance(0.45) ? "fastB" : "fast")], 50, "fast", t); }
-      if (m.t - S.fast.t > 15000) S.fast = null;
-    } else if (breaking(m)) { S.broke = t; S.fast = { t, side: m.holder, open: true }; say([pick("fast")], 50, "fast", t, 1); }
-  }
-  function idle(m) {
-    if (line || queue.length || m.ends > 0 && m.starts.length < 2 || m.ends > 1 || !m.starts.length || performance.now() - quiet < S.calm) return;
-    const t = m.t, [h, a] = S.goals, h2 = inHalf2(m), b = m.ball(t), deep = m.holder !== null && b && b[0] * m.way(m.holder) > 20;
-    S.calm = 8000 + Math.random() * 8000;
-    if (h2 > 2.3e5 && Math.abs(h - a) < 2 && chance(0.6)) return void say([pick(Math.abs(h - a) === 1 && chance(0.5) ? "lateOne" : "late")], 12, "late", t);
-    if (deep) return void say([pick("press")], 10, "press", t);
-    const [x, y] = m.held, top = x > y ? 0 : 1, half = m.starts.length;
-    if (x + y > 90000 && Math.max(x, y) / (x + y) > 0.62 && S.most !== half) { S.most = half; return void say([pick(!S.goals[top] && chance(0.5) ? "mostNil" : "most")], 10, "most", t); }
-    if (t - S.talk > 45000 && chance(0.6)) { S.talk = t; const g = L.talk.map((l, i) => i).sort((p, q) => (used["talk" + p] || 0) - (used["talk" + q] || 0)), i = g[Math.floor(Math.random() * 4)]; used["talk" + i] = ++turn; save(USED, used); return void say(L.talk[i], 8, "talk", t); }
-    say([pick(S.flip++ % 2 ? "teach" : "build")], 8, "fill", t);
-  }
-  const speed = () => parseInt($("speed")?.textContent, 10) || 1;
-  function tick() {
-    button(); const m = O.on && wanted() ? window.__sbxSocCast?.seen?.() : null; paintFaces(!!m);
-    if (!m) { if (S) { S = null; hush(); } return; }
-    const w = performance.now();
-    if (!S || S.m !== m.id) {
-      if (S) hush(); S = fresh(m); S.goals = score(m);
-      // at the start: hello from all three. Coming in later: they just carry on.
-      if (m.t < m.kick + 3000 && speed() <= 2) { S.starts = m.starts.length ? 1 : 0; say([pick("open"), pick(chance(0.5) ? "openB" : "openC")], 30, "open", m.t, 5); }
-      return;
-    }
-    const dt = m.t - S.t, real = (w - S.w) * speed();
-    if (dt < -40 || dt > real + 1800) { hush(); S = Object.assign(fresh(m), { goals: score(m), calm: 2500 }); return; }   // the slider moved
-    if (speed() > 2) { if (line) hush(); S = Object.assign(fresh(m), { goals: score(m) }); return; }                    // too quick to talk over
-    S.w = w; if (!dt) { queue = queue.filter((q) => q.pr >= 90); return; }                                              // paused: the line being said may finish
-    events(m); S.t = m.t; idle(m);
-  }
-
-  // ── the Booth button and its little menu, beside the other soccer buttons ──
-  let b = null, menu = null, from = null, lit = null;   // from: what opened the menu, the button or the faces
-  const CSS = `#sbx-boothm{position:absolute;z-index:5;display:flex;gap:4px;padding:6px;background:#0f1a3a;border:1px solid #40528c;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.45)}#sbx-boothm[hidden]{display:none}
-#match #sbx-boothm button{all:unset;box-sizing:border-box;cursor:pointer;color:#fff;background:#22336a;border:1px solid #40528c;border-radius:6px;padding:8px 10px;font:600 13px/1.2 Arial,sans-serif}#match #sbx-boothm button:hover{background:#30447f}
-#match #sbx-boothm button[aria-checked=true]{background:#f5b301;border-color:#f5b301;color:#111}#match #sbx-boothm button:focus-visible{outline:2px solid #fff;outline-offset:1px}`;
-  function paintBtn() { if (!b) return; const s = (O.on ? "on" : "") + (line ? line.k : ""); if (s === lit) return; lit = s; b.setAttribute("aria-pressed", String(!!O.on)); b.title = "The soccer booth: Miles, Boots and Gunnar call the match out loud" + (line && O.on ? `. Talking now: ${WHO[line.k].n}` : ""); }
-  function set(v) {
-    O.on = !!v; if (v) O.vol = v; save(KEY, O); hush(); dress(); paintBtn(); tick(); if (menu && !menu.hidden) place(); if (!v) { S = null; return; }
-    SS.resume(); say([pick("openB", ["B"])], 30, "hello", 0);   // so you hear the volume, and the browser lets the page talk
-  }
-  const dress = () => { if (menu) for (const x of menu.children) x.setAttribute("aria-checked", String(x.v === (O.on ? O.vol : ""))); };
-  const place = () => { const m = $("match"), r = (from?.offsetParent ? from : b).getBoundingClientRect(), o = m.getBoundingClientRect(); menu.style.top = r.bottom - o.top + 5 + "px"; menu.style.left = Math.max(0, Math.min(r.left - o.left, o.width - menu.offsetWidth)) + "px"; };
-  function toggle(shut, by) {
-    if (!shut) from = by || b;
-    const m = $("match");
-    if (!menu) {
-      const s = document.createElement("style"); s.textContent = CSS; document.head.append(s);
-      menu = document.createElement("div"); menu.id = "sbx-boothm"; menu.hidden = true; menu.setAttribute("role", "radiogroup"); menu.setAttribute("aria-label", "Soccer booth");
-      for (const [v, n] of [["", "Off"], ["quiet", "Quiet"], ["medium", "Medium"], ["loud", "Loud"]]) { const x = document.createElement("button"); x.type = "button"; x.textContent = n; x.v = v; x.setAttribute("role", "radio"); x.onclick = () => set(v); menu.append(x); }
-      document.addEventListener("pointerdown", (e) => { if (!menu.hidden && !menu.contains(e.target) && e.target !== b && !faces?.contains(e.target)) toggle(true); });
-      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { toggle(true); (from?.offsetParent ? from : b).focus({ preventScroll: true }); } });
-      addEventListener("resize", () => toggle(true)); addEventListener("hashchange", () => toggle(true));
-    }
-    const up = !shut && menu.hidden; if (m && menu.parentNode !== m) m.append(menu); menu.hidden = !up; b.setAttribute("aria-expanded", String(up)); if (!up) return;
-    if (getComputedStyle(m).position === "static") m.style.position = "relative";
-    dress(); place();
-  }
-  function button() {
-    const slot = $("sbx-sc-slot") || document.querySelector("#match .bar"); if (!slot || !wanted()) { if (menu) menu.hidden = true; return b?.remove(); }
-    if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "sbx-boothb"; b.textContent = "Booth"; b.onclick = () => toggle(); b.setAttribute("aria-haspopup", "true"); b.setAttribute("aria-expanded", "false"); paintBtn(); }
-    if (slot.lastElementChild !== b) slot.append(b);   // always after the others
-  }
-  // ── the faces ── small, in the scoreboard's own line under the score, only while the booth is on. Never on or beside the pitch. The one talking lights up.
-  const ART = window.__sbxSocBoothArt, ROW = ["M", "B", "G"], calm = matchMedia("(prefers-reduced-motion: reduce)"); let faces = null, blink = 0, who = 0;
-  function put(i, f) { const c = faces.children[i]; if (c.f === f) return; c.f = f; c.style.backgroundPosition = `${-f * 38}px ${-i * 38}px`; }   // 0 listen 1 talk 2 mouth wide 3 big moment 4 mouth half 5 blink 6 look 7 laugh
-  function paintFaces(show) {
-    const k = $("ticker"); if (!ART || !k) return;
-    if (!show) { if (faces?.parentNode) { faces.remove(); k.classList.remove("sbx-bf"); } return; }
-    if (!faces) {
-      const s = document.createElement("style"); s.textContent = FACE; document.head.append(s);
-      faces = document.createElement("div"); faces.id = "sbx-boothf"; faces.tabIndex = 0; faces.setAttribute("role", "button"); faces.setAttribute("aria-haspopup", "true"); faces.setAttribute("aria-label", "In the booth: Miles, Boots and Gunnar. Volume and off");
-      faces.onclick = () => toggle(false, faces); faces.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(false, faces); } };
-      for (const x of ROW) { const c = document.createElement("i"); c.title = { M: "Miles Upfield", B: "Boots Tackett", G: "Gunnar Nettles" }[x]; c.style.backgroundImage = `url(${ART})`; faces.append(c); }
-    }
-    if (faces.parentNode !== k) { k.append(faces); k.classList.add("sbx-bf"); }
-    const t = performance.now(), on = line ? ROW.indexOf(line.k) : -1; if (t > blink + 160) { blink = t + 1200 + Math.random() * 2500; who = Math.floor(Math.random() * 3); }
-    ROW.forEach((x, i) => {
-      const c = faces.children[i], me = i === on; if (c.classList.contains("on") !== me) c.classList.toggle("on", me);
-      if (me) put(i, calm.matches ? 1 : line.pr >= 99 ? [3, 2, 3, 1][Math.floor(t / 150) % 4] : [1, 4, 2, 0, 1, 4][Math.floor(t / 150) % 6]);
-      else if (on >= 0 && line.pr === 100) put(i, 3); else if (!calm.matches && who === i && t > blink) put(i, 5); else put(i, 0);
-    });
-  }
-  const FACE = `#ticker.sbx-bf{min-height:42px;box-sizing:border-box}#sbx-boothf{position:absolute;left:12px;top:50%;transform:translateY(-50%);display:flex;gap:4px;cursor:pointer}#sbx-boothf:focus-visible{outline:2px solid #fff;outline-offset:2px}
-#sbx-boothf i{width:38px;height:38px;box-sizing:content-box;margin:0;border:0;background-size:304px 114px;background-color:#22336a;border-radius:8px 8px 0 0;opacity:.62;flex:none}#sbx-boothf i.on{opacity:1;background-color:#3b49a8;box-shadow:0 3px 0 #ffd34d}
-#ticker.sbx-bf>.sbx-sbl{left:148px;max-width:calc(35% - 132px)}
-@media (max-width:760px){#ticker.sbx-bf{flex-wrap:wrap}#sbx-boothf{position:static;transform:none;flex:0 0 100%;justify-content:center;order:-2;margin-bottom:4px}}`;
-  window.__sbxSocBooth = { get on() { return { ...O }; }, get said() { return said; }, get talking() { return line && WHO[line.k].n; } };
-  const start = () => { SS.getVoices(); addEventListener("pagehide", () => SS.cancel()); tick(); setInterval(tick, 150); };
-  if (document.readyState === "loading") addEventListener("DOMContentLoaded", start); else start();
 })();
 
 // ⏩ Soccer trainer speed: 1×, 2×, 3× (Benton, Jan 1 2027: "Speed options desperately needed in trainer").
@@ -2025,94 +1291,6 @@ if (/^\/soccer(?:\/|$)/.test(location.pathname)) window.__sbxSocBoothArt = "data
   setInterval(look, 3000); document.addEventListener("visibilitychange", look);
 })();
 
-// 🏆 Keep the Cup on soccer club pages (Benton, Jan 1 2027: "completely match the hill with ... onetap signups/charges"). On your own club:
-// sign it up, or see its spot. On a club you can charge: ⚔️ Charge, right above SmallBall's own play buttons.
-// It reads the public board (docs/cup/board.json) and, only if you linked your alerts sign-in (sbx-al, the same one Hill charges use), asks the
-// bot who you may charge. Nothing is sent to SmallBall and it never starts a match. Switch: hillcard (the Hill card).
-(() => {
-  "use strict";
-  if (!/^\/soccer(?:\/|$)/.test(location.pathname)) return;
-  try { if (window.top !== window) return; } catch (_) { return; }
-  const root = document.documentElement; if (root.hasAttribute("data-sbx-soccup")) return; root.setAttribute("data-sbx-soccup", "");
-  const BOARD = "https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/docs/cup/board.json", API = "https://smallball-bot.bamafan425.workers.dev/cup/web", SITE = "https://smallball.club/cup/";
-  const jget = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (_) { return null; } };
-  const on = () => (jget("sbx-features") || {}).hillcard !== false;
-  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
-  const link = () => { const o = jget("sbx-al"); return o && o.e && o.k ? o : null; };
-  const num = (h) => (/^#\/club\/(\d+)$/.exec(h || "") || [])[1] || "";
-  const playing = () => document.getElementById("pickclub")?.value || num(document.querySelector('#who a[href^="#/club/"]')?.getAttribute("href"));
-  const mine = (id) => !!document.querySelector('nav.subnav a.on[href="#/club/' + id + '"]');   // only on a club of yours
-  const need = (n) => (n > 1 ? "win by " + n + " or more" : "any win"), when = (t) => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-  let B = null, bAt = 0, ME = null, meAt = 0, sure = "", busy = false, say = null;
-
-  async function board() {
-    if (Date.now() - bAt < 12e4) return; bAt = Date.now();
-    try { const r = await fetch(BOARD, { cache: "no-cache" }); if (r.ok) { B = await r.json(); draw(); } } catch (_) {}
-  }
-  async function ask(body) {
-    const L = link(); if (!L) return null;
-    try { const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...body, email: L.e, k: L.k }) }); return await r.json(); } catch (_) { return null; }
-  }
-  async function who() {   // who may I charge? At most once a minute, and only on a club that is on the ladder
-    if (!link() || Date.now() - meAt < 6e4) return; meAt = Date.now();
-    const r = await ask({ do: "me" }); ME = r && r.ok ? r.state : null; draw();
-  }
-  const spot = (no) => B && (B.holder && B.holder.no === no ? 0 : (B.ladder.find((p) => p.no === no) || {}).rank);
-  const btn = (act, t, cls) => '<button type="button" class="sbx-sc-b ' + (cls || "") + '" data-sc="' + act + '"' + (busy ? " disabled" : "") + ">" + t + "</button>";
-  const go = (href, t, cls) => '<a class="sbx-sc-b ' + (cls || "") + '" href="' + esc(href) + '" target="_blank" rel="noopener">' + t + "</a>";
-
-  function inside(id) {
-    if (!B || !B.form || B.phase === "closed") return "";
-    const r = spot(id), at = r === 0 ? "holds the Cup" : "is #" + r, me = playing();
-    if (mine(id)) {
-      if (r !== undefined) return "<span>This club " + at + ".</span>" + go(SITE, "See the ladder");
-      if (B.signups.some((p) => p.no === id)) return "<span>This club is in the hat for the blind draw.</span>" + go(SITE, "See who's in");
-      const top = document.querySelector(".clubtop h1"), name = top ? [...top.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join(" ").trim() : "";
-      const mineOn = ME && ME.me; return mineOn ? "" : "<span>The soccer ladder is open.</span>" + go(SITE + "?club=" + id + "&clubname=" + encodeURIComponent(name.slice(0, 60)) + "#me", "📝 Sign up this club", "sbx-sc-main");
-    }
-    if (r === undefined) return "";
-    const line = "<span>This club " + at + ".</span>", my = spot(me), c = B.charges.find((x) => x.status === "Open" && x.ch.no === me && x.df.no === id);
-    if (say && say.id === id) return "<span>" + esc(say.text) + "</span>" + (say.ok ? "" : btn("ok", "OK"));
-    if (c || (ME && ME.open && ME.open.no === id && ME.open.status === "Open")) { const x = ME && ME.open && ME.open.no === id ? ME.open : { by: c.by, mine: true, need: c.need, type: c.type }; return "<span>" + (x.mine || x.type === "Final" ? "You need " + need(x.need) + " here. Press <b>Play an exhibition</b> by " + esc(when(x.by)) + "." : "They charged you. They start the match by " + esc(when(x.by)) + ".") + "</span>"; }
-    if (B.phase !== "open" || my === undefined || my === 0) return line + go(SITE, "See the ladder");
-    if (!link()) return (r === 0 ? my <= B.openTo : my > r && my - r <= B.rules.reach) ? line + go(SITE + "#me", "⚔️ Charge") : line;
-    const t = ME && ME.targets.find((x) => x.no === id); if (!t) return line;
-    if (sure === id) return "<span>Charge them? You need " + need(t.need) + ", and you have " + (B.rules.hours === 1 ? "an hour" : B.rules.hours + " hours") + " to start the match.</span>" + btn("charge", busy ? "Charging…" : "⚔️ Yes, charge", "sbx-sc-main") + btn("no", "Cancel");
-    return line + btn("ask", "⚔️ Charge · " + need(t.need), "sbx-sc-main");
-  }
-  async function charge(id) {
-    busy = true; draw(); const r = await ask({ do: "charge", no: id }); busy = false; sure = "";
-    if (r && r.state) ME = r.state;
-    say = { id, ok: !!(r && r.ok), text: r && r.ok ? "Charged! Now press Play an exhibition on this page" + (r.state && r.state.open ? " by " + when(r.state.open.by) : "") + ". It starts right away." : r ? r.error || "That didn't work. Try again." : "No answer yet. Look at the ladder before you charge again: it may already be in." };
-    draw();
-  }
-  function draw() {
-    const id = num(location.hash), top = document.querySelector(".clubtop"), old = document.getElementById("sbx-soccup"), h = on() && id && top ? inside(id) : "";
-    if (!h) { old?.remove(); return; }
-    if (old && old.dataset.key === h && old.isConnected) return;
-    const el = document.createElement("div"); el.id = "sbx-soccup"; el.dataset.key = h; el.setAttribute("role", "status");
-    el.innerHTML = '<b class="sbx-sc-t">🏆 Keep the Cup</b>' + h;
-    el.onclick = (e) => { const a = e.target.closest("[data-sc]")?.dataset.sc; if (!a || busy) return; if (a === "ask") { sure = id; draw(); } if (a === "no") { sure = ""; draw(); } if (a === "ok") { say = null; meAt = 0; look(); draw(); } if (a === "charge") charge(id); };
-    const f = old && old.contains(document.activeElement); if (old) old.replaceWith(el); else top.after(el); if (f) el.querySelector("button")?.focus();
-  }
-  const touch = matchMedia("(pointer: coarse)").matches, CSS = `
-#sbx-soccup{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:10px 0 4px;padding:8px 14px;border:1px solid var(--line,#cbd5e1);border-left:5px solid #f5b301;border-radius:10px;background:var(--panel,#fff);color:var(--ink,#111);font:500 15px/1.4 Barlow,system-ui,sans-serif}
-#sbx-soccup *{box-sizing:border-box}
-#sbx-soccup .sbx-sc-b{all:unset;box-sizing:border-box;cursor:pointer;min-height:${touch ? 44 : 34}px;display:inline-flex;align-items:center;padding:6px 14px;border:1px solid var(--line,#cbd5e1);border-radius:999px;color:var(--ink,#111);font:700 14px/1.2 Barlow,system-ui,sans-serif}
-#sbx-soccup .sbx-sc-main{background:#f5b301;border-color:#f5b301;color:#111}
-#sbx-soccup .sbx-sc-b:focus-visible{outline:3px solid #f5b301;outline-offset:2px}
-#sbx-soccup .sbx-sc-b:disabled{opacity:.6}`;
-  function look() {
-    if (document.hidden || !on() || !num(location.hash)) return;
-    if (!document.getElementById("sbx-soccup-css")) { const s = document.createElement("style"); s.id = "sbx-soccup-css"; s.textContent = CSS; (document.head || root).append(s); }
-    board(); const id = num(location.hash); if (B && B.form && (spot(id) !== undefined || mine(id))) who(); draw();
-  }
-  let due = 0; const soon = () => { if (!due) due = setTimeout(() => { due = 0; look(); }, 120); };
-  look(); addEventListener("hashchange", () => { sure = ""; if (say && say.ok) say = null; soon(); });
-  new MutationObserver(soon).observe(document.getElementById("view") || document.body, { childList: true, subtree: true });
-  setInterval(look, 5000); document.addEventListener("visibilitychange", look);
-})();
-
 // ⚽🏟 The soccer Leagues page (Benton, Jan 1 2027: baseball's new Leagues layout on soccer, in the green 2005 look).
 // It takes the place of SmallBall's #/season page. That page is only hidden, never changed: if anything can't be read, it comes straight back.
 // It shows only what soccer really has: one BigLeague with a league inside it for each star level. There is no ProLeague in soccer yet,
@@ -2350,427 +1528,92 @@ if (/^\/soccer(?:\/|$)/.test(location.pathname)) window.__sbxSocBoothArt = "data
   tick();
 })();
 
-// ⚽📜 The soccer Training Log (Benton, Jan 1 2027: "we need to start building skill board, gain loss factory, and I reckon learn forget").
-// One page, three boards, the way baseball's Training log has them: #/log (Skill Board), #/log/gains (Gains & Loss Factory), #/log/learn (Learn & Forget).
-// A club number at the end picks the club: #/log/gains/1008. SmallBall has no such page (it draws its front page there), so #view is only hidden.
-//  - Gains and losses: SmallBall keeps no history of a man's skills, so the kit writes down your own men's skills when you visit (about every 3 hours,
-//    and round every training) and adds up each rise and drop. Kept in this browser only: sbx-soc-log. Sums of 1/100 skill points, a month at most.
-//  - Learn: SmallBall sends it with your own club (it calls it a man's gift), 20 to 79. Real numbers, not measured.
-//  - Forget: NOT sent for soccer as of page v0.9.62 (baseball has it in box scores; soccer matches carry no rates). So that board shows what each man
-//    really lost per day without training, and says so. If SmallBall ever sends a forget rate with the club, rates() picks it up and it shows instead.
-// Numbers only: no grade, no "best at", no advice (Benton, Jan 1: "making decisions without making the decision for them").
-// READ ONLY: GET /me and GET /clubs/<your own club>. Never another club's men. Soccer and baseball club numbers overlap: never touch a baseball store here.
-// Off: sbx-features soclog = false, or "off": ["soclog"] in docs/soccer/flip.json. Test: scripts/soccer-log-test.mjs.
+// 🏆 Keep the Cup on soccer club pages (Benton, Jan 1 2027: "completely match the hill with ... onetap signups/charges"). On your own club:
+// sign it up, or see its spot. On a club you can charge: ⚔️ Charge, right above SmallBall's own play buttons.
+// It reads the public board (docs/cup/board.json) and, only if you linked your alerts sign-in (sbx-al, the same one Hill charges use), asks the
+// bot who you may charge. Nothing is sent to SmallBall and it never starts a match. Switch: hillcard (the Hill card).
 (() => {
   "use strict";
   if (!/^\/soccer(?:\/|$)/.test(location.pathname)) return;
   try { if (window.top !== window) return; } catch (_) { return; }
-  const root = document.documentElement; if (root.hasAttribute("data-sbx-slogon")) return; root.setAttribute("data-sbx-slogon", "");
-  const SK = [["runPower", "RUN", "Running"], ["kickPower", "KIK", "Kicking"], ["aim", "AIM", "Aiming"], ["dribble", "DRB", "Dribbling"], ["drive", "DRV", "Driving"], ["intercept", "INT", "Intercepting"], ["reaction", "REA", "Reaction"], ["jumpSkill", "JMP", "Jumping"], ["catchSkill", "CAT", "Catching"]], N = SK.length;
-  const KEY = "sbx-soc-log", HOUR = 36e5, DAY = 864e5, GAP = 3 * HOUR, KEEP = 32 * DAY, FINE = 3 * DAY;
-  const get = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } }, put = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (_) { return false; } };
-  const jget = (k) => { try { const v = JSON.parse(get(k) || "null"); return v && typeof v === "object" ? v : {}; } catch (_) { return {}; } };
-  const on = () => jget("sbx-features").soclog !== false && !(jget("sbx-sport").off || []).includes("soclog");
-  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";"), $ = (id) => document.getElementById(id);
-  const zero = () => Array(N).fill(0), sum = (a) => a.reduce((x, y) => x + y, 0);
-  let finger = matchMedia("(pointer: coarse)").matches; const touch = () => finger;   // what you last pointed with, so a laptop with a touch screen works both ways
-  for (const t of ["pointerdown", "pointermove"]) addEventListener(t, (e) => { finger = e.pointerType === "touch"; }, { capture: true, passive: true });
+  const root = document.documentElement; if (root.hasAttribute("data-sbx-soccup")) return; root.setAttribute("data-sbx-soccup", "");
+  const BOARD = "https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/docs/cup/board.json", API = "https://smallball-bot.bamafan425.workers.dev/cup/web", SITE = "https://smallball.club/cup/";
+  const jget = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (_) { return null; } };
+  const on = () => (jget("sbx-features") || {}).hillcard !== false;
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+  const link = () => { const o = jget("sbx-al"); return o && o.e && o.k ? o : null; };
+  const num = (h) => (/^#\/club\/(\d+)$/.exec(h || "") || [])[1] || "";
+  const playing = () => document.getElementById("pickclub")?.value || num(document.querySelector('#who a[href^="#/club/"]')?.getAttribute("href"));
+  const mine = (id) => !!document.querySelector('nav.subnav a.on[href="#/club/' + id + '"]');   // only on a club of yours
+  const need = (n) => (n > 1 ? "win by " + n + " or more" : "any win"), when = (t) => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  let B = null, bAt = 0, ME = null, meAt = 0, sure = "", busy = false, say = null;
 
-  // ── reading ──
-  async function api(p) {
-    const r = await fetch(location.origin + "/soccer/api" + p, { credentials: "same-origin", signal: AbortSignal.timeout(12000) }); if (!r.ok) throw new Error(String(r.status)); return r.json();
+  async function board() {
+    if (Date.now() - bAt < 12e4) return; bAt = Date.now();
+    try { const r = await fetch(BOARD, { cache: "no-cache" }); if (r.ok) { B = await r.json(); draw(); } } catch (_) {}
   }
-  let ME = null, meAt = 0; const CL = {}, busy = {};   // CL: what each of your clubs looked like at the last read
-  async function me() { if (!ME || Date.now() - meAt > 3e5) { ME = await api("/me"); meAt = Date.now(); } return ME; }
-  const clubs = () => (ME && ME.login && ME.allowed !== false && Array.isArray(ME.clubs) ? ME.clubs : []), mine = (id) => clubs().some((c) => String(c.club_id) === String(id));
-  const nine = (o) => { const a = o && typeof o === "object" ? SK.map(([k]) => +o[k]) : []; return a.length && a.every((v) => v >= 1 && v <= 99) ? a.map(Math.round) : null; };
-  const forgetOf = (m) => { const k = Object.keys(m).find((x) => /forget|slip|decay/i.test(x)); return k ? nine(m[k]) : null; };
-  function look(id) {   // one look at one of your clubs, written down
-    if (busy[id]) return busy[id];
-    return (busy[id] = (async () => {
-      await me(); if (!mine(id)) throw new Error("not yours");
-      const d = await api("/clubs/" + Number(id)), c = d && d.club; if (!c || !Array.isArray(d.men) || !d.men.length || c.mine === false) throw new Error("shape");
-      const men = d.men.map((m, i) => ({ id: String(m.man_id), name: String(m.name ?? ""), i, tp: +m.tp || 0, r: m.reps == null ? null : +m.reps, s: SK.map(([k]) => +(m.skill || {})[k] || 0), l: nine(m.gift), f: forgetOf(m) }));
-      CL[id] = { at: Date.now(), c, men, away: !!(c.retired_since || Date.parse(c.holiday_until || "") > Date.now()) }; note(id); return CL[id];
-    })().finally(() => { delete busy[id]; }));
+  async function ask(body) {
+    const L = link(); if (!L) return null;
+    try { const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...body, email: L.e, k: L.k }) }); return await r.json(); } catch (_) { return null; }
   }
+  async function who() {   // who may I charge? At most once a minute, and only on a club that is on the ladder
+    if (!link() || Date.now() - meAt < 6e4) return; meAt = Date.now();
+    const r = await ask({ do: "me" }); ME = r && r.ok ? r.state : null; draw();
+  }
+  const spot = (no) => B && (B.holder && B.holder.no === no ? 0 : (B.ladder.find((p) => p.no === no) || {}).rank);
+  const btn = (act, t, cls) => '<button type="button" class="sbx-sc-b ' + (cls || "") + '" data-sc="' + act + '"' + (busy ? " disabled" : "") + ">" + t + "</button>";
+  const go = (href, t, cls) => '<a class="sbx-sc-b ' + (cls || "") + '" href="' + esc(href) + '" target="_blank" rel="noopener">' + t + "</a>";
 
-  // ── the record ── c[club] = { at, away, m: {man: {s, r, l}} = the last look, d: [{f, t, g, l}] = rises and drops between two looks, i: {man: [thousandths of a day, 9 losses]} = while he did not train }
-  const log = (id) => (jget(KEY).c || {})[id] || null;
-  function note(id) {
-    const A = jget(KEY); A.v = 1; A.c = A.c || {}; const K = CL[id], now = K.at, o = A.c[id] || { d: [], i: {} }, m = {};
-    for (const x of K.men) m[x.id] = { s: x.s.map((v) => Math.round(v * 100)), r: x.r, ...(x.l ? { l: x.l } : {}) };
-    if (o.m && now - o.at < 2e4) return;
-    if (o.m) {
-      const e = { f: o.at, t: now, g: {}, l: {} }; let any = false;
-      for (const [k, b] of Object.entries(m)) {
-        const a = o.m[k]; if (!a) continue;
-        if (a.l && b.l && a.l.join() !== b.l.join()) { delete o.i[k]; continue; }   // a new man under the same number
-        const dl = b.s.map((v, j) => v - a.s[j]);
-        dl.forEach((v, j) => { if (!v) return; any = true; const M = v > 0 ? e.g : e.l; (M[k] = M[k] || {})[j] = Math.abs(v); });
-        if (!o.away && !K.away && a.r != null && a.r === b.r && dl.every((v) => v <= 0)) { const q = o.i[k] || (o.i[k] = [0, ...zero()]); q[0] += Math.round((now - o.at) / DAY * 1000); dl.forEach((v, j) => { q[j + 1] -= v; }); }
-      }
-      if (any) o.d.push(e);
-      for (const k of Object.keys(o.i)) if (!m[k]) delete o.i[k];
-    } else o.since = now;
-    // the last three days look by look, older ones a day at a time
-    const out = []; for (const e of o.d) {
-      if (e.t < now - KEEP) continue; const p = out[out.length - 1];
-      if (p && e.t < now - FINE && new Date(p.t).toDateString() === new Date(e.t).toDateString()) { p.t = e.t; for (const k of ["g", "l"]) for (const [id2, q] of Object.entries(e[k])) { const z = p[k][id2] || (p[k][id2] = {}); for (const [j, v] of Object.entries(q)) z[j] = (z[j] || 0) + v; } } else out.push(e);
+  function inside(id) {
+    if (!B || !B.form || B.phase === "closed") return "";
+    const r = spot(id), at = r === 0 ? "holds the Cup" : "is #" + r, me = playing();
+    if (mine(id)) {
+      if (r !== undefined) return "<span>This club " + at + ".</span>" + go(SITE, "See the ladder");
+      if (B.signups.some((p) => p.no === id)) return "<span>This club is in the hat for the blind draw.</span>" + go(SITE, "See who's in");
+      const top = document.querySelector(".clubtop h1"), name = top ? [...top.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join(" ").trim() : "";
+      const mineOn = ME && ME.me; return mineOn ? "" : "<span>The soccer ladder is open.</span>" + go(SITE + "?club=" + id + "&clubname=" + encodeURIComponent(name.slice(0, 60)) + "#me", "📝 Sign up this club", "sbx-sc-main");
     }
-    A.c[id] = { ...o, at: now, away: K.away, m, d: out }; for (const k of Object.keys(A.c)) if (A.c[k].at < now - 120 * DAY) delete A.c[k];
-    put(KEY, JSON.stringify(A));
+    if (r === undefined) return "";
+    const line = "<span>This club " + at + ".</span>", my = spot(me), c = B.charges.find((x) => x.status === "Open" && x.ch.no === me && x.df.no === id);
+    if (say && say.id === id) return "<span>" + esc(say.text) + "</span>" + (say.ok ? "" : btn("ok", "OK"));
+    if (c || (ME && ME.open && ME.open.no === id && ME.open.status === "Open")) { const x = ME && ME.open && ME.open.no === id ? ME.open : { by: c.by, mine: true, need: c.need, type: c.type }; return "<span>" + (x.mine || x.type === "Final" ? "You need " + need(x.need) + " here. Press <b>Play an exhibition</b> by " + esc(when(x.by)) + "." : "They charged you. They start the match by " + esc(when(x.by)) + ".") + "</span>"; }
+    if (B.phase !== "open" || my === undefined || my === 0) return line + go(SITE, "See the ladder");
+    if (!link()) return (r === 0 ? my <= B.openTo : my > r && my - r <= B.rules.reach) ? line + go(SITE + "#me", "⚔️ Charge") : line;
+    const t = ME && ME.targets.find((x) => x.no === id); if (!t) return line;
+    if (sure === id) return "<span>Charge them? You need " + need(t.need) + ", and you have " + (B.rules.hours === 1 ? "an hour" : B.rules.hours + " hours") + " to start the match.</span>" + btn("charge", busy ? "Charging…" : "⚔️ Yes, charge", "sbx-sc-main") + btn("no", "Cancel");
+    return line + btn("ask", "⚔️ Charge · " + need(t.need), "sbx-sc-main");
   }
-  function range(id, days) {   // every rise and drop since the last look before the range starts
-    const L = log(id) || { d: [] }, start = Date.now() - days * DAY, E = L.d.filter((e) => e.t > start), G = {}, D = {};
-    for (const e of E) for (const [M, q] of [[G, e.g], [D, e.l]]) for (const [k, v] of Object.entries(q)) { const a = M[k] || (M[k] = zero()); for (const [j, n] of Object.entries(v)) a[j] += n / 100; }
-    return { G, D, from: E.length ? E[0].f : 0, since: L.since || 0, any: E.length > 0 };
+  async function charge(id) {
+    busy = true; draw(); const r = await ask({ do: "charge", no: id }); busy = false; sure = "";
+    if (r && r.state) ME = r.state;
+    say = { id, ok: !!(r && r.ok), text: r && r.ok ? "Charged! Now press Play an exhibition on this page" + (r.state && r.state.open ? " by " + when(r.state.open.by) : "") + ". It starts right away." : r ? r.error || "That didn't work. Try again." : "No answer yet. Look at the ladder before you charge again: it may already be in." };
+    draw();
   }
-  const idle = (id, man) => { const q = ((log(id) || {}).i || {})[man]; return q && q[0] >= 500 ? { days: q[0] / 1000, a: q.slice(1).map((v) => v / 100 / (q[0] / 1000)) } : null; };   // half a day at least
-  // what 10 TP buys him now: SmallBall's own sum for its trainer (page v0.9.62): 3 TP a lesson, smaller as the skill rises, times his gift
-  const TBL = [21, 17, 16, 15, 12, 11, 8, 6], ten = (v, l) => { let s = v; for (let left = 10 / 3; left > 0; left--) s = Math.min(100, s + TBL[Math.min(7, Math.max(0, Math.floor(s * 8 / 100)))] / 100 * Math.min(1, left) * (.1 + l / 100 * 5.9)); return s - v; };
-
-  // ── the page ──
-  const CSS = `html[data-sbx-slog] #view { display: none !important; }
-#sbx-slog { --hb: linear-gradient(90deg, #446041, #62975d); color: var(--ink, #111); font: 14px/1.4 Arial, Helvetica, sans-serif; padding-bottom: 40px; font-variant-numeric: tabular-nums; } #sbx-slog * { box-sizing: border-box; } #sbx-slog p { margin: 0 0 8px; }
-#sbx-slog a { color: inherit; font-weight: bold; } #sbx-slog button { font-family: inherit; cursor: pointer; } #sbx-slog :is(a, button, select):focus-visible { outline: 3px solid #f5b301; outline-offset: 1px; }
-#sbx-slog .slo-hd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 14px; margin: 18px 0 12px; padding: 14px 20px; border: 1px solid var(--line, #cedece); border-left: 7px solid #a3101b; border-radius: 8px; background: var(--panel, #fff); } #sbx-slog h1 { margin: 0; color: #a3101b; font: bold 27px/1.15 Arial, Helvetica, sans-serif; letter-spacing: 0; text-transform: none; } html[data-theme="dark"] #sbx-slog h1 { color: #ff8f8f; } #sbx-slog .slo-hd :is(span, select) { font: bold 14px Arial, Helvetica, sans-serif; } #sbx-slog select { min-height: 36px; max-width: 100%; padding: 6px 10px; border: 1px solid #4b7c4c; border-radius: 4px; background: var(--panel, #fff); color: var(--ink, #111); }
-#sbx-slog .slo-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; } #sbx-slog .slo-q { display: inline-block; padding: 8px 13px; border: 1px solid #4b7c4c; border-radius: 4px; background: linear-gradient(#fff, #dbe6dc); color: #1a2266; font: bold 13px/16px Arial, Helvetica, sans-serif; text-decoration: none; } #sbx-slog .slo-q:hover { background: #fef9c3; } #sbx-slog .slo-q:is([aria-current], [aria-pressed="true"]) { background: linear-gradient(#62975d, #446041); color: #fff; }
-#sbx-slog .slo-bx { margin: 0 0 14px; border: 1px solid #5d9a5f; border-radius: 6px 6px 0 0; background: var(--panel, #fff); } #sbx-slog .slo-bx > h2 { margin: 0; padding: 6px 10px; border: 0; background: var(--hb); color: #fff; font: bold 16px/20px Arial, Helvetica, sans-serif; letter-spacing: 0; text-transform: none; clip-path: none; max-width: none; width: auto; box-shadow: none; } #sbx-slog .slo-bx > h2::before, #sbx-slog .slo-bx > h2::after { display: none; }
-#sbx-slog .slo-in { padding: 10px 12px 2px; } #sbx-slog .slo-sp { display: flex; flex-wrap: wrap; gap: 0 22px; } #sbx-slog .slo-mu { color: var(--ink-2, #444); font-size: 13px; } #sbx-slog .slo-ft { margin: 0; padding: 9px 12px; border-top: 1px solid var(--line, #cedece); color: var(--ink-2, #444); font-size: 13px; } #sbx-slog .slo-emp { padding: 24px 16px; text-align: center; }
-#sbx-slog .slo-sc { overflow-x: auto; } #sbx-slog table { width: 100%; border-collapse: separate; border-spacing: 2px; } #sbx-slog th, #sbx-slog td { border: 0; text-align: center; } #sbx-slog thead th { padding: 0; background: linear-gradient(#a30c0c, #c22a2a 50%, #e54b4b); color: #fff; font: bold 12px Arial, Helvetica, sans-serif; }
-#sbx-slog thead button { width: 100%; min-height: 32px; padding: 6px 2px; border: 0; background: none; color: #fff; font: inherit; white-space: nowrap; } #sbx-slog td { padding: 6px 3px; background: none; color: var(--ink, #111); font-size: 14px; } #sbx-slog .slo-nm { padding: 6px 8px; background: none; color: var(--ink, #111); font-size: 14px; font-weight: bold; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #sbx-slog .slo-nm small { color: var(--ink-2, #444); font-weight: normal; font-size: 12px; }
-#sbx-slog tbody tr:hover > :is(.slo-nm, .slo-x) { background: var(--panel-2, #f3f7f3); } #sbx-slog td.slo-c { width: 7.4%; border-radius: 3px; cursor: default; } #sbx-slog td.slo-hv { color: #fff; } #sbx-slog td sup { margin-left: 2px; font-size: 12px; line-height: 1; } #sbx-slog .slo-up { color: #15803d; } #sbx-slog .slo-dn { color: #a8121f; } #sbx-slog td.slo-hv :is(.slo-up, .slo-dn) { color: #fff; }
-html[data-theme="dark"] #sbx-slog .slo-up { color: #7fdc98; } html[data-theme="dark"] #sbx-slog .slo-dn { color: #fca5a5; } html[data-theme="dark"] #sbx-slog td.slo-hv :is(.slo-up, .slo-dn) { color: #fff; }
-#sbx-slog tfoot :is(td, th) { border-top: 2px solid #5d9a5f; font-weight: bold; } #sbx-slog .slo-br { border-top: 2px dashed var(--line, #cedece) !important; }
-#sbx-slog .slo-tl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 12px; } #sbx-slog .slo-tl div { padding: 9px 6px; border: 1px solid var(--line, #cedece); border-radius: 6px; background: var(--panel-2, #f3f7f3); text-align: center; } #sbx-slog .slo-tl b { display: block; font-size: 21px; line-height: 1.2; } #sbx-slog .slo-tl span { color: var(--ink-2, #444); font-size: 13px; }
-#sbx-slog .slo-key { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; } #sbx-slog .slo-key i { width: 90px; height: 11px; border-radius: 3px; }
-#sbx-slotip { all: initial; position: fixed; z-index: 2147483000; box-sizing: border-box; width: 256px; pointer-events: none; padding: 9px 11px; border: 1px solid #facc15; border-radius: 10px; background: #0f2a1a; color: #f4ebd9; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); font: 14px/1.35 Arial, Helvetica, sans-serif; } #sbx-slotip * { all: unset; box-sizing: border-box; } #sbx-slotip b { display: block; margin-bottom: 4px; font-weight: bold; font-size: 15px; } #sbx-slotip p { display: block; margin-top: 4px; font-size: 13px; } #sbx-slotip p u { display: block; position: relative; height: 9px; margin-top: 2px; border-radius: 5px; background: rgba(255, 255, 255, .16); } #sbx-slotip p u i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background: #60a5fa; }
-@media (max-width: 760px) { #sbx-slog { padding-left: 6px; padding-right: 6px; } #sbx-slog .slo-hd { padding: 10px 13px; margin-top: 12px; } #sbx-slog h1 { font-size: 21px; } #sbx-slog .slo-hm { display: none; } #sbx-slog table { table-layout: fixed; border-spacing: 1px; } #sbx-slog td { padding: 6px 0; font-size: 12px; } #sbx-slog td.slo-c { width: auto; } #sbx-slog td sup { display: block; margin: 1px 0 0; } #sbx-slog .slo-nmh { width: 20%; } #sbx-slog thead th { overflow: hidden; } #sbx-slog .slo-nm { padding: 6px 2px; font-size: 12px; } #sbx-slog thead button { min-height: 40px; font-size: 12px; letter-spacing: -.4px; } #sbx-slog .slo-q { padding: 11px 12px; } #sbx-slog .slo-tl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }`;
-  const TABS = { skills: ["📊", "Skill Board"], gains: ["🏭", "Gains & Loss Factory"], learn: ["🧬", "Learn & Forget"] };
-  const route = () => { const m = /^#\/log(?:\/(skills|gains|learn))?(?:\/(\d+))?$/.exec(location.hash); return m ? { tab: m[1] || "skills", id: m[2] || "" } : null; };
-  let box = null, err = "", at = "", tip = null; const sorts = {}, opt = (k, d, ok) => { const v = get("sbx-soc-log-" + k); return ok.includes(v) ? v : d; };
-  const MODES = { both: "↕ Both", gain: "📈 Gains", loss: "📉 Losses" }, DAYS = { 1: "24 h", 3: "3 days", 7: "7 days", 14: "14 days", 30: "Month" };
-  const mode = () => opt("mode", "both", Object.keys(MODES)), days = () => +opt("days", "7", Object.keys(DAYS)), lf = () => opt("lf", "l", ["l", "f"]);
-  const last = (n) => { const w = n.trim().split(/\s+/); return w[w.length - 1]; };
-  const sg = (v, d = 1) => { const r = +Math.abs(v).toFixed(d); return (r ? (v > 0 ? "+" : "−") : "") + r.toFixed(d); }, when = (t) => new Date(t).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-  const bx = (t, x) => '<section class="slo-bx"><h2>' + t + "</h2>" + x + "</section>", pick = (k, v, t, cur) => '<button type="button" class="slo-q" data-slo="' + k + ":" + v + '" aria-pressed="' + (String(v) === String(cur)) + '">' + t + "</button>";
-  const shade = (rgb, x, heavy = .78) => { const a = .08 + .8 * Math.max(0, Math.min(1, x)); return { c: a > heavy ? " slo-hv" : "", s: "background:rgba(" + rgb + "," + a.toFixed(2) + ")" }; };
-  const cell = (m, j, h, x) => '<td class="slo-c' + h.c + '" style="' + h.s + '" data-slom="' + esc(m.id) + ":" + j + '">' + x + "</td>";
-  // one sortable table for all three boards. cols: [key, heading, tip, value(man), class]; squad order until you press a heading
-  function grid(tab, men, cols, row, foot) {
-    const so = sorts[tab] || {}, q = cols.find((c) => c[0] === so.k), L = men.slice();
-    if (q) L.sort((a, b) => { const x = q[3](a), y = q[3](b); return x == null || y == null ? (x == null) - (y == null) : ((x < y ? -1 : x > y ? 1 : 0) * so.d || a.i - b.i); });
-    return '<div class="slo-sc"><table><thead><tr>' + cols.map(([k, n, t, , c]) => '<th scope="col" class="' + (c || "") + (k === "name" ? " slo-nmh" : "") + '" aria-sort="' + (so.k === k ? (so.d > 0 ? "ascending" : "descending") : "none") + '"><button type="button" data-slosort="' + k + '" title="Sort by ' + esc(t) + '">' + n + (so.k === k ? (so.d > 0 ? "▴" : "▾") : "") + "</button></th>").join("") + "</tr></thead><tbody>" +
-      L.map((m) => "<tr>" + row(m, !q && m.i === 11 ? " slo-br" : "") + "</tr>").join("") + "</tbody>" + (foot ? "<tfoot><tr>" + foot + "</tr></tfoot>" : "") + "</table></div>";
-  }
-  const spot = (m) => (m.i === 0 ? "Keeper" : m.i < 11 ? "Starter" : "Bench"), nameCol = ["name", "Man", "name", (m) => last(m.name).toLowerCase()];
-  const nm = (m, c) => '<th scope="row" class="slo-nm' + c + '" title="' + esc(m.name) + '">' + esc(innerWidth <= 760 ? last(m.name) : m.name) + ' <small class="slo-hm">' + spot(m) + "</small></th>";
-  const avg = (m) => m.i === 0 ? (m.s[7] + m.s[8]) / 2 : sum(m.s.slice(0, 7)) / 7;   // SmallBall's own stars: the keeper on Jumping and Catching, everyone else on the other seven
-  const hint = () => (touch() ? "Tap" : "Point at") + " a number for more. " + (touch() ? "Tap" : "Click") + " a heading to sort.";
-
-  function skills(K, id) {
-    const R = range(id, 1), top = Math.max(50, ...K.men.flatMap((m) => m.s)), ch = (m, j) => ((R.G[m.id] || [])[j] || 0) - ((R.D[m.id] || [])[j] || 0), sup = (v) => Math.abs(v) >= .1 ? '<sup class="' + (v > 0 ? "slo-up" : "slo-dn") + '">' + sg(v) + "</sup>" : "";
-    const S = K.men.slice(0, 11), mean = (f) => sum(S.map(f)) / S.length, cols = [nameCol, ["avg", "Stars", "stars", avg, "slo-hm"], ...SK.map(([k, a, n], j) => [k, a, n, (m) => m.s[j]]), ["tp", "TP", "training points left", (m) => m.tp]];
-    return bx("📊 Skill Board", '<div class="slo-in"><p>' + hint() + (R.any ? ' The small number is the change since ' + esc(when(R.from)) + "." : " Changes show beside each skill once the kit has seen one.") + "</p></div>" + grid("skills", K.men, cols, (m, c) => nm(m, c) + '<td class="slo-hm slo-x' + c + '"><span class="stars" data-savg="' + avg(m).toFixed(1) + '" aria-label="' + Math.min(10, Math.ceil(avg(m) / 10)) + ' stars">' + Math.min(10, Math.ceil(avg(m) / 10)) + "★</span></td>" + m.s.map((v, j) => cell(m, j, shade("47,112,58", v / top), Math.floor(v) + sup(ch(m, j)))).join("") + '<td class="slo-x' + c + '">' + Math.floor(m.tp) + "</td>",
-      '<th scope="row" class="slo-nm">Starters</th><td class="slo-hm"></td>' + SK.map((_, j) => "<td>" + Math.floor(mean((m) => m.s[j])) + sup(mean((m) => ch(m, j))) + "</td>").join("") + "<td>" + Math.floor(mean((m) => m.tp)) + "</td>") +
-      '<p class="slo-ft slo-key"><span>0</span><i style="background:linear-gradient(90deg,rgba(47,112,58,.08),rgba(47,112,58,.88))"></i><span>' + Math.round(top) + "</span><span>Darker is higher, against this club's best skill. The bottom row is the average of your eleven starters.</span></p>");
-  }
-  function gains(K, id) {
-    const md = mode(), dy = days(), R = range(id, dy), g = (m, j) => (R.G[m.id] || zero())[j], l = (m, j) => (R.D[m.id] || zero())[j], val = (m, j) => md === "gain" ? g(m, j) : md === "loss" ? -l(m, j) : g(m, j) - l(m, j), tot = (m) => sum(SK.map((_, j) => val(m, j)));
-    const head = '<div class="slo-in slo-sp"><div class="slo-row" role="group" aria-label="What to show">' + Object.entries(MODES).map(([k, t]) => pick("mode", k, t, md)).join("") + '</div><div class="slo-row" role="group" aria-label="How far back">' + Object.entries(DAYS).map(([k, t]) => pick("days", k, t, dy)).join("") + "</div></div>";
-    const club = (f) => SK.map((_, j) => sum(K.men.map((m) => f(m, j)))), TG = club(g), TL = club(l), sG = sum(TG), sL = sum(TL), big = (A) => A.indexOf(Math.max(...A)), T = (v, t, c) => '<div><b class="' + (c || "") + '">' + v + "</b><span>" + t + "</span></div>";
-    if (!R.any) return bx("🏭 Gains &amp; Loss Factory", head + '<p class="slo-emp">' + (R.since && Date.now() - R.since > DAY ? "No skill has moved in this range." : "<b>The record starts now.</b><br>SmallBall doesn't keep a history of soccer skills, so the kit writes your men's skills down from today on: every few hours when you visit, and before and after training. Train, then come back here.") + "</p>");
-    const mx = Math.max(.1, ...K.men.flatMap((m) => SK.map((_, j) => Math.abs(val(m, j))))), paint = (v) => !v ? { c: "", s: "" } : shade(v > 0 ? "15,122,51" : "179,18,29", Math.abs(v) / mx), show = (v) => Math.abs(v) < .05 ? '<span class="slo-mu">·</span>' : sg(v), totN = (v) => '<td class="slo-x"><b class="' + (v >= .05 ? "slo-up" : v <= -.05 ? "slo-dn" : "") + '">' + sg(v) + "</b></td>";
-    const cols = [nameCol, ...SK.map(([k, a, n], j) => [k, a, n, (m) => val(m, j)]), ["tot", md === "both" ? "Net" : "All", "the total", tot]], C = SK.map((_, j) => sum(K.men.map((m) => val(m, j))));
-    return bx("🏭 Gains &amp; Loss Factory", head + '<div class="slo-tl">' + T(sg(sG), "skill gained", "slo-up") + T(sL ? "−" + sL.toFixed(1) : "0.0", "skill lost", "slo-dn") + T(sG ? SK[big(TG)][2] : "–", "gained the most") + T(sL ? SK[big(TL)][2] : "–", "lost the most") + "</div>" +
-      grid("gains", K.men, cols, (m, c) => nm(m, c) + SK.map((_, j) => cell(m, j, paint(val(m, j)), show(val(m, j)))).join("") + totN(tot(m)), '<th scope="row" class="slo-nm">Club</th>' + C.map((v) => "<td>" + show(v) + "</td>").join("") + totN(sum(C))) +
-      '<p class="slo-ft">Since ' + esc(when(R.from)) + ", in skill points. From the kit's own looks at your men in this browser, every few hours when you visit and around training. A skill that rose and slipped between two looks counts as the difference." + (R.since > Date.now() - dy * DAY ? " The record for this club began " + esc(when(R.since)) + "." : "") + "</p>");
-  }
-  function learn(K, id) {
-    const v = lf(), sent = K.men.some((m) => m.f), I = {}; for (const m of K.men) I[m.id] = idle(id, m.id);
-    const val = (m, j) => v === "l" ? (m.l ? m.l[j] : null) : sent ? (m.f ? m.f[j] : null) : I[m.id] ? I[m.id].a[j] : null, rate = v === "l" || sent, all = K.men.flatMap((m) => SK.map((_, j) => val(m, j))).filter((x) => x != null), top = Math.max(.5, ...all), rgb = v === "l" ? "37,99,235" : "180,83,9";
-    const head = '<div class="slo-in"><div class="slo-row" role="group" aria-label="Which rates">' + pick("lf", "l", "Learn", v) + pick("lf", "f", "Forget", v) + "</div><p>" + (v === "l" ? "How fast each man picks a skill up, 20 to 79. Higher means the same training gets him further. SmallBall calls it his gift." : sent ? "How fast each skill slips, 20 to 79. Higher means he loses it sooner." : "<b>SmallBall doesn't send soccer's forget rates.</b> So this is what each man really lost per day without training, in skill points, measured by the kit. Higher skills have more to lose, so compare men at about the same skill.") + "</p><p>" + hint() + "</p></div>";
-    const cols = [nameCol, ...SK.map(([k, a, n], j) => [k, a, n, (m) => val(m, j)]), ...(rate ? [] : [["dy", "Days", "days of rest watched", (m) => I[m.id] ? I[m.id].days : null]])];
-    const fmt = (x) => x == null ? '<span class="slo-mu">–</span>' : rate ? x : x < .005 ? "0" : x.toFixed(2);
-    return bx("🧬 Learn &amp; Forget", head + (all.length ? grid("learn" + v, K.men, cols, (m, c) => nm(m, c) + SK.map((_, j) => { const x = val(m, j); return cell(m, j, x == null ? { c: "", s: "" } : shade(rgb, rate ? (x - 20) / 59 : x / top), fmt(x)); }).join("") + (rate ? "" : '<td class="slo-x">' + (I[m.id] ? I[m.id].days.toFixed(1) : "–") + "</td>")) :
-      '<p class="slo-emp">' + (v === "l" ? "SmallBall didn't send the learn rates for this club." : "Nothing measured yet. A man shows here once the kit has seen him go half a day without training.") + "</p>") +
-      '<p class="slo-ft">' + (v === "l" ? "These are SmallBall's own numbers for your men, not a guess. The middle is about 50." : sent ? "These are SmallBall's own numbers for your men." : "Days = how long the kit has watched him without training. The longer, the steadier the number. Time on holiday isn't counted.") + "</p>");
-  }
-
-  // ── the hover ── one box for every number, on all three boards
-  function tipOff() { tip = null; $("sbx-slotip")?.remove(); }
-  function tipOn(e) {
-    const [mid, j] = e.dataset.slom.split(":"), K = CL[at], m = K && K.men.find((x) => x.id === mid); if (!m) return; tip = e;
-    let t = $("sbx-slotip"); if (!t) { t = document.createElement("div"); t.id = "sbx-slotip"; t.setAttribute("role", "status"); document.body.append(t); }
-    const I = idle(at, mid), v = m.s[j], R = range(at, days()), g = (R.G[mid] || [])[j] || 0, l = (R.D[mid] || [])[j] || 0, bar = (x) => '<u><i style="width:' + Math.max(0, Math.min(100, (x - 20) / 59 * 100)) + '%"></i></u>';
-    t.innerHTML = "<b>" + esc(m.name) + ": " + SK[j][2] + " " + v.toFixed(1) + "</b><p>" + (m.l ? "Learn " + m.l[j] + bar(m.l[j]) + "</p><p>10 TP on it now: about +" + ten(v, m.l[j]).toFixed(1) : "Learn: not sent") + "</p><p>" + (m.f ? "Forget " + m.f[j] + bar(m.f[j]) : I ? "Lost " + I.a[j].toFixed(2) + " a day without training (" + I.days.toFixed(1) + " days watched)" : "Forget: nothing measured yet") + "</p>" + (R.any ? "<p>" + DAYS[days()] + ": " + (g >= .05 || l >= .05 ? "+" + g.toFixed(1) + " gained, −" + l.toFixed(1) + " lost" : "no change") + "</p>" : "");
-    const r = e.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight; t.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + "px"; t.style.top = (r.bottom + 8 + h > innerHeight ? Math.max(6, r.top - h - 8) : r.bottom + 8) + "px";
-  }
-
-  // ── on and off the page ──
-  const cur = (r) => r.id || $("pickclub")?.value || (clubs()[0] ? String(clubs()[0].club_id) : "");
   function draw() {
-    const r = route(); if (!r || !box) return; tipOff(); const id = at, K = CL[id], own = clubs(), C = own.find((c) => String(c.club_id) === id), tail = r.id ? "/" + r.id : "";
-    const key = document.activeElement && box.contains(document.activeElement) ? ["slo", "slosort"].map((k) => document.activeElement.dataset[k] && "[data-" + k + '="' + document.activeElement.dataset[k] + '"]').find(Boolean) : "";
-    box.innerHTML = '<div class="slo-hd"><h1>Training Log</h1>' + (own.length > 1 && C ? '<select data-sloclub aria-label="Club">' + own.map((c) => '<option value="' + Number(c.club_id) + '"' + (String(c.club_id) === id ? " selected" : "") + ">⚽ " + esc(c.name) + "</option>").join("") + "</select>" : "<span>" + (C ? "⚽ " + esc(C.name) : "") + "</span>") + "</div>" +
-      '<nav class="slo-row" aria-label="Boards">' + Object.entries(TABS).map(([k, [i, t]]) => '<a class="slo-q" href="#/log/' + k + tail + '"' + (k === r.tab ? ' aria-current="page"' : "") + ">" + i + " " + esc(t) + "</a>").join("") + '<a class="slo-q" href="#/training">🏋️ Trainer</a>' + (C ? '<a class="slo-q" href="#/club/' + Number(id) + '">📜 Close log</a>' : "") + "</nav>" +
-      (K ? { skills, gains, learn }[r.tab](K, id) : '<p class="slo-emp">' + (err || "Reading your men…") + "</p>");
-    if (key) box.querySelector(key)?.focus({ preventScroll: true });
+    const id = num(location.hash), top = document.querySelector(".clubtop"), old = document.getElementById("sbx-soccup"), h = on() && id && top ? inside(id) : "";
+    if (!h) { old?.remove(); return; }
+    if (old && old.dataset.key === h && old.isConnected) return;
+    const el = document.createElement("div"); el.id = "sbx-soccup"; el.dataset.key = h; el.setAttribute("role", "status");
+    el.innerHTML = '<b class="sbx-sc-t">🏆 Keep the Cup</b>' + h;
+    el.onclick = (e) => { const a = e.target.closest("[data-sc]")?.dataset.sc; if (!a || busy) return; if (a === "ask") { sure = id; draw(); } if (a === "no") { sure = ""; draw(); } if (a === "ok") { say = null; meAt = 0; look(); draw(); } if (a === "charge") charge(id); };
+    const f = old && old.contains(document.activeElement); if (old) old.replaceWith(el); else top.after(el); if (f) el.querySelector("button")?.focus();
   }
-  async function show() {
-    const r = route(), v = $("view");
-    if (!r || !on() || !v) { if (box) { tipOff(); box.remove(); box = null; root.removeAttribute("data-sbx-slog"); } return; }
-    if (!$("sbx-slog-css")) { const s = document.createElement("style"); s.id = "sbx-slog-css"; s.textContent = CSS; (document.head || root).append(s); }
-    if (!box) { box = document.createElement("div"); box.id = "sbx-slog"; box.className = "wrap"; v.before(box); root.setAttribute("data-sbx-slog", ""); listen(box); }
-    err = ""; document.querySelector('#nav [data-nav="training"]')?.classList.add("on");
-    try {
-      await me(); if (!route() || !box) return; const id = cur(route());
-      if (!clubs().length) { err = ME && ME.login ? 'You have no soccer club yet. <a href="#/new">Start one</a>' : "Log in to SmallBall first, then come back here."; at = ""; return draw(); }
-      if (!mine(id)) { err = "The Training Log is for your own clubs only."; at = ""; return draw(); }
-      at = id; draw(); if (!CL[id] || Date.now() - CL[id].at > 6e4) { await look(id); if (at === id) draw(); }
-    } catch (_) { if (!CL[at]) { err = "Your club can't be read right now. Try again in a minute."; draw(); } }
+  const touch = matchMedia("(pointer: coarse)").matches, CSS = `
+#sbx-soccup{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:10px 0 4px;padding:8px 14px;border:1px solid var(--line,#cbd5e1);border-left:5px solid #f5b301;border-radius:10px;background:var(--panel,#fff);color:var(--ink,#111);font:500 15px/1.4 Barlow,system-ui,sans-serif}
+#sbx-soccup *{box-sizing:border-box}
+#sbx-soccup .sbx-sc-b{all:unset;box-sizing:border-box;cursor:pointer;min-height:${touch ? 44 : 34}px;display:inline-flex;align-items:center;padding:6px 14px;border:1px solid var(--line,#cbd5e1);border-radius:999px;color:var(--ink,#111);font:700 14px/1.2 Barlow,system-ui,sans-serif}
+#sbx-soccup .sbx-sc-main{background:#f5b301;border-color:#f5b301;color:#111}
+#sbx-soccup .sbx-sc-b:focus-visible{outline:3px solid #f5b301;outline-offset:2px}
+#sbx-soccup .sbx-sc-b:disabled{opacity:.6}`;
+  function look() {
+    if (document.hidden || !on() || !num(location.hash)) return;
+    if (!document.getElementById("sbx-soccup-css")) { const s = document.createElement("style"); s.id = "sbx-soccup-css"; s.textContent = CSS; (document.head || root).append(s); }
+    board(); const id = num(location.hash); if (B && B.form && (spot(id) !== undefined || mine(id))) who(); draw();
   }
-  function listen(b) {
-    b.addEventListener("click", (e) => {
-      const q = e.target.closest("[data-slo]"), s = e.target.closest("[data-slosort]"), c = e.target.closest("[data-slom]");
-      if (q) { const [k, v] = q.dataset.slo.split(":"); put("sbx-soc-log-" + k, v); draw(); }
-      else if (s) { const k = s.dataset.slosort, r = route(), t = r.tab === "learn" ? "learn" + lf() : r.tab, o = sorts[t], f = k === "name" ? 1 : -1; sorts[t] = !o || o.k !== k ? { k, d: f } : o.d === f ? { k, d: -f } : null; draw(); }   // a third press puts the squad order back
-      else if (c && touch()) { if (tip === c) tipOff(); else tipOn(c); } else tipOff();
-    });
-    b.addEventListener("change", (e) => { if (e.target.dataset.sloclub != null) location.hash = "#/log/" + route().tab + "/" + e.target.value; });
-    b.addEventListener("mouseover", (e) => { if (touch()) return; const c = e.target.closest("[data-slom]"); if (c) { if (c !== tip) tipOn(c); } else tipOff(); }); b.addEventListener("mouseleave", tipOff);
-  }
-  // ── writing it down while you're about ── every club of yours every 3 hours, the one in the trainer every 10 minutes and once just after you leave it
-  let was = false, tries = 0;
-  async function round() {
-    if (document.hidden || !on() || (tries && Date.now() < tries)) return; const tr = location.hash === "#/training";
-    try { await me(); for (const c of clubs()) { const id = String(c.club_id), L = log(id), age = L && L.m ? Date.now() - L.at : 1 / 0; if (age > (tr && String($("pickclub")?.value || clubs()[0].club_id) === id ? 6e5 : GAP)) await look(id); } tries = 0; } catch (_) { tries = Date.now() + 5 * 6e4; }
-  }
-  function trainer() { const t = location.hash === "#/training", id = String($("pickclub")?.value || (clubs()[0] || {}).club_id || ""); if (id && t !== was && on()) setTimeout(() => { look(id).then(() => { if (box && at === id) draw(); }).catch(() => {}); }, t ? 0 : 5000); was = t; }   // leaving: give the trainer time to send the last reps
-  // 📜 the button on your own club's page, beside Training, like baseball's (Benton, Jan 2 2027: "Training Log needs to be a button like baseball"). SmallBall writes #view anew each time
-  function button() {
-    const id = (/^#\/club\/(\d+)/.exec(location.hash) || [])[1], tr = id && on() && document.querySelector('#view .clubtop .acts > a[href="#/training"]'), b = $("sbx-slog-btn");   // Training is there on your own clubs only
-    if (!tr) return b?.remove(); const h = "#/log/skills/" + id; if (b && b.previousElementSibling === tr && b.getAttribute("href") === h) return;
-    b?.remove(); const a = document.createElement("a"); a.id = "sbx-slog-btn"; a.className = "btn"; a.href = h; a.textContent = "📜 Training Log"; a.title = "Skill Board, Gains & Loss Factory, Learn & Forget"; tr.after(a);
-  }
-  if ($("view")) new MutationObserver(button).observe($("view"), { childList: true }); button();
-  addEventListener("hashchange", () => { trainer(); show(); button(); }); addEventListener("scroll", tipOff, { passive: true, capture: true }); addEventListener("keydown", (e) => { if (e.key === "Escape") tipOff(); });
-  let wide = innerWidth <= 760; addEventListener("resize", () => { const w = innerWidth <= 760; if (w !== wide) { wide = w; draw(); } });
-  document.addEventListener("change", (e) => { if (e.target.id === "pickclub" && route()) setTimeout(() => { const r = route(); if (r && r.id) location.hash = "#/log/" + r.tab; else show(); }, 0); });
-  show(); setTimeout(() => { round().then(trainer); }, 4000); setInterval(round, 6e4);
-})();
-
-// ⚽🪪 The soccer team page's header in baseball's 2005 shape (Benton, Jan 2 2027: "match the team page header to the baseball team page header ... overview
-// lineup training seems redundant with the other 4 top right"). One box, top to bottom: name, star stack, logo, shorts and shirt; the buttons; the ID strip;
-// the season's numbers with Team TP. Made from #sbx-tp5 in kit.js, purple turned green. SmallBall's own parts are only moved and dressed, never rebuilt,
-// so its buttons keep working. The Overview / Lineup / Training row is hidden on a club's page only (soccer-logos.js still reads it); the Lineup and Training
-// pages keep theirs, it is their way back. In SmallBall's own look only that row goes. Off: sbx-features sochead = false, or "sochead" in docs/soccer/flip.json "off".
-// Test: scripts/soccer-head-test.mjs.
-(() => {
-  "use strict";
-  if (!/^\/soccer(?:\/|$)/.test(location.pathname) || window.top !== window) return;
-  const J = (k) => { try { return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (_) { return {}; } };
-  const on = () => J("sbx-features").sochead !== false && !(J("sbx-sport").off || []).includes("sochead");
-  const V = "html.sbx-vin main.wrap .clubtop.sbx-sh", R = "html.sbx-vin main.wrap .rec.sbx-shr";   // the 2005 look is off at night, so this box is too
-  const CSS = `.clubtop.sbx-sh ~ nav.subnav { display: none !important; } html:not(.sbx-vin) .sbx-sh-kit, html:not(.sbx-vin) .sbx-sh-land { display: none; }
-${V} { display: grid !important; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 0 !important; margin: 14px 0 0 !important; padding: 0 !important; border: 1px solid #87a083 !important; border-radius: 12px 12px 0 0; overflow: hidden; background: var(--panel, #fff); }
-${V}::before { content: ""; grid-area: 1 / 1 / 2 / -1; align-self: stretch; border-left: 7px solid #a3101b; background: linear-gradient(90deg, #fff, #dbe6dc); }
-${V} > div:not(.acts):not(.crest) { display: contents; }
-${V} h1 { grid-area: 1 / 1; margin: 0 !important; padding: 20px 12px 20px 26px; font: bold 24px/1.15 Arial, Helvetica, sans-serif !important; letter-spacing: 0 !important; color: #000; overflow-wrap: anywhere; }
-${V} h1 img.flag { display: none; }
-${V} > .sbx-sck { grid-area: 1 / 2; margin: 0 16px 0 0; padding: 7px 0; }
-${V} > .crest { grid-area: 1 / 3; width: 56px !important; height: 56px !important; margin: 0 10px 0 0; } ${V} > .crest > span { font-size: 14px !important; }
-${V} > .sbx-sh-kit { grid-area: 1 / 4; display: flex; gap: 10px; margin-right: 18px; }
-.sbx-sh-kit i { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #cddccf 75%); box-shadow: 0 0 0 2px #87a083, 0 2px 4px rgba(0,0,0,.35); } .sbx-sh-kit svg { width: 38px; height: 38px; }
-${V} > .acts { grid-area: 2 / 1 / 3 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 6px 10px; margin: 0 !important; padding: 8px 18px; background: var(--panel, #fff); }
-${V} > .acts .btn { padding: 7px 14px !important; border: 1px solid #87a083 !important; border-radius: 999px !important; background: #fff !important; color: #1a2266 !important; box-shadow: none !important; font: bold 13px/17px Arial, Helvetica, sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; }
-${V} > .acts .btn:not(.red):hover { color: #c00 !important; } ${V} > .acts .btn.red { border-color: #a3101b !important; background: #a3101b !important; color: #fff !important; } ${V} > .acts a[href="#/training"]::before { content: "🏋️ "; } ${V} > .acts a[href="#/lineup"]::before { content: "📋 "; }
-${V} .meta { grid-area: 3 / 1 / 4 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; margin: 0 !important; padding: 7px 24px !important; border: solid #87a083; border-width: 1px 0 0; background: #cddccf !important; color: #1a3726; font: 13px/1.35 Arial, Helvetica, sans-serif; }
-${V} .meta :is(.muted, a) { color: #1a3726; } ${V} .meta a { text-decoration: none; } ${V} .meta a:hover { text-decoration: underline; }
-${V} .meta .cnum { padding: 0; border: 0; background: none; color: #b30000 !important; font: bold 15px Arial, Helvetica, sans-serif !important; letter-spacing: 1px; } ${V} .meta .cnum b { font: inherit !important; color: inherit !important; } ${V} .meta .cnum i { display: none; } ${V} .meta .cnum::before { content: "ID#: "; white-space: pre; }
-.sbx-sh-land img { height: 13px; margin-right: 5px; vertical-align: -2px; border: 1px solid #87a083; }
-${R} { display: flex; flex-wrap: wrap; gap: 0 !important; margin: 0 0 14px !important; border: 1px solid #87a083; border-top: 0; border-radius: 0 0 12px 12px; overflow: hidden; background: var(--panel, #fff); }
-${R} > div:not(.bars2), ${R} > .bars2 > div { flex: 1 1 auto; display: flex; flex-direction: column-reverse; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; margin: 0 !important; padding: 9px 12px !important; border: solid #cedece !important; border-width: 0 1px 0 0 !important; border-radius: 0 !important; background: none !important; text-align: center; }
-${R} > .bars2 { display: contents; } ${R} > .bars2 > div { display: grid; grid-template: "l" "b" "t" / 1fr; justify-content: stretch; justify-items: center; align-content: start; } ${R} > .bars2 > div:last-child { border-right: 0 !important; }
-${R} span { color: #1a3726 !important; font: 12px/1.3 Arial, Helvetica, sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; white-space: nowrap; } ${R} b, ${R} div:first-child b { color: #900 !important; font: bold 15px/1.2 Arial, Helvetica, sans-serif !important; white-space: nowrap; } ${R} b small { font: inherit !important; color: inherit !important; }
-${R} > .bars2 span { grid-area: l; } ${R} > .bars2 b { grid-area: b; } ${R} > .bars2 i.tpbar { grid-area: t; width: 100%; min-width: 96px; height: 7px; margin: 0; }
-@media (max-width: 760px) { ${V} h1 { grid-area: 1 / 1; padding: 14px 8px 14px 16px; font-size: 20px !important; } ${V} > .sbx-sck { position: static !important; margin: 0 10px 0 0 !important; } ${V} > .sbx-sck.k :is(u, s) { width: 12px !important; height: 12px !important; } ${V} > .sbx-sck.k .g, ${V} > .sbx-sck.k .g s { height: 4px !important; } ${V} > .crest { width: 48px !important; height: 48px !important; } ${V} > .sbx-sh-kit { grid-area: 1 / 4; margin-right: 12px; } ${V} > .sbx-sh-kit i { width: 44px; height: 44px; } .sbx-sh-kit svg { width: 32px; height: 32px; }
- ${V} > .acts { padding: 8px 12px; } ${V} > .acts .btn { min-height: 40px !important; padding: 11px 13px !important; } ${V} .meta { justify-content: flex-start; padding: 8px 16px !important; }
- ${R} { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); } ${R} > div:not(.bars2) { grid-column: span 2; border-width: 0 1px 1px 0 !important; } ${R} > div:nth-child(3n):not(.bars2) { border-right: 0 !important; } ${R} > .bars2 > div { grid-column: span 3; } }
-@media (max-width: 560px) { ${V} > .sbx-sh-kit { display: none; } }`;
-  const ball = (t, d, c) => '<i title="' + t + '"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="' + d + '" fill="' + c + '" stroke="#111" stroke-width="1.2" stroke-linejoin="round"/></svg></i>';
-  const hue = (e, k) => { const v = (e && e.style.getPropertyValue(k).trim()) || ""; return /^#[0-9a-f]{3,8}$/i.test(v) ? v : "#fff"; };
-  const land = (t) => { if (/^[A-Z]{2}$/.test(t)) try { return new Intl.DisplayNames(["en"], { type: "region" }).of(t) || t; } catch (_) {} return t; };   // SmallBall shows only the letters until it has read its country list
-  function draw() {
-    const top = /^#\/club\/\d+/.test(location.hash) && document.querySelector("#view .clubtop"), go = top && on(), vin = document.documentElement.classList.contains("sbx-vin");
-    const was = document.querySelector("#view .clubtop.sbx-sh"); if (was && !go) was.classList.remove("sbx-sh");
-    const rec = document.querySelector("#view .rec"), bars = document.querySelector("#view .bars2");
-    if (!go || !vin) { if (rec?.classList.contains("sbx-shr")) { rec.classList.remove("sbx-shr"); if (bars?.parentNode === rec) rec.after(bars); } if (go) { css(); top.classList.add("sbx-sh"); } return; }
-    css(); if (!top.classList.contains("sbx-sh")) top.classList.add("sbx-sh");
-    if (!top.querySelector(":scope > .sbx-sh-kit")) {
-      const k = top.querySelector(".meta .cnum i") || top.querySelector(":scope > .crest"), el = document.createElement("span"); el.className = "sbx-sh-kit";
-      el.innerHTML = ball("Shorts", "M9 9h22l2 21-11 1-2-11-2 11-11-1z", hue(k, "--b")) + ball("Shirt", "M14 8l-9 5 3 8 4-2v14h16V19l4 2 3-8-9-5c-2 4-10 4-12 0z", hue(k, "--a")); top.append(el);
-    }
-    const f = top.querySelector("h1 img.flag"), m = top.querySelector(".meta");
-    if (f && m && !m.querySelector(".sbx-sh-land")) { const s = document.createElement("span"), b = document.createElement("b"), i = f.cloneNode(); i.className = ""; b.textContent = land(f.title); s.className = "sbx-sh-land"; s.append(i, b); m.append(s); }
-    if (rec) { rec.classList.add("sbx-shr"); if (top.nextElementSibling !== rec) top.after(rec); if (bars && bars.parentNode !== rec) rec.append(bars); }
-  }
-  function css() { if (!document.getElementById("sbx-sochead-css")) { const s = document.createElement("style"); s.id = "sbx-sochead-css"; s.textContent = CSS; document.head.append(s); } }
-  // SmallBall writes #view anew each time, so the box is right before you see it
-  const go = () => { const v = document.getElementById("view"); if (v) new MutationObserver(draw).observe(v, { childList: true }); new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] }); addEventListener("hashchange", draw); draw(); };
-  if (document.readyState === "loading") addEventListener("DOMContentLoaded", go); else go();
-})();
-
-// ⚽ Skills / Stats / All on the soccer team page's squad table, like baseball's (Benton, Jan 1 2027: "Soccer Team PAge over view needs a toggle
-// between skills and stats mode"). It only hides columns SmallBall already put there: numbers on your own clubs, stars on anyone else's.
-// Each club opens on Skills; your pick sticks while you stay on that club. Off: the kit's settings, or sbx-features socsquad = false.
-(() => {
-  "use strict";
-  if (!/^\/soccer(?:\/|$)/.test(location.pathname) || window.top !== window) return;
-  const J = (k) => { try { return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (_) { return {}; } };
-  const feat = () => J("sbx-features").socsquad !== false && !(J("sbx-sport").off || []).includes("socsquad");
-  const CSS = `#sbx-ssq{display:inline-flex;margin-left:12px;vertical-align:middle;border:1px solid #446041;border-radius:999px;overflow:hidden;background:#fff}
-#sbx-ssq button{all:unset;box-sizing:border-box;cursor:pointer;min-height:30px;padding:6px 15px;font:700 13px/18px Arial,Helvetica,sans-serif;letter-spacing:0;text-transform:none;color:#33492f}
-#sbx-ssq button+button{border-left:1px solid #446041}#sbx-ssq button:hover{background:#e2ece4}#sbx-ssq button[aria-pressed="true"]{background:#446041;color:#fff}#sbx-ssq button:focus-visible{box-shadow:inset 0 0 0 3px #f5b301}
-.sbx-ssq-skills [data-ssq="stat"],.sbx-ssq-stats [data-ssq="skill"]{display:none!important}
-@media (max-width:640px){#sbx-ssq{display:flex;margin:10px 0 2px}#sbx-ssq button{flex:1;min-height:44px;padding:13px 8px;text-align:center;font-size:14px}.sbx-ssq-stats :is(th,td){padding-left:3px!important;padding-right:3px!important;font-size:12px!important;letter-spacing:0!important}.sbx-ssq-stats td.sprc{padding:0!important;width:30px;max-width:30px}.sbx-ssq-stats td.sprc .spr{margin-left:-13px!important}.sbx-ssq-stats th:first-child{width:30px}.sbx-ssq-stats td:nth-child(2){max-width:96px;overflow:hidden;text-overflow:ellipsis}}`;
-  let view = "skills", club = "";
-  const table = () => { const th = document.querySelector("#view table.t thead th.st"), t = th?.closest("table"); return t && t.querySelector('th[title="Running"]') ? t : null; };
-  const clean = () => { document.getElementById("sbx-ssq")?.remove(); for (const t of document.querySelectorAll(".sbx-ssq-skills,.sbx-ssq-stats")) t.classList.remove("sbx-ssq-skills", "sbx-ssq-stats"); };
-  function draw() {
-    const id = (location.hash.match(/^#\/club\/(\d+)/) || [])[1] || "", t = feat() && id ? table() : null;
-    if (!t) return clean();
-    if (id !== club) { club = id; view = "skills"; }
-    const h = (t.closest(".scroll") || t).previousElementSibling; if (h?.tagName !== "H2") return clean();
-    // his picture, name and place always show. SmallBall marks the stats itself (class st); what is left is skills
-    const hd = [...t.tHead.rows[0].cells], at = hd.findIndex((x) => /^Place/.test(x.textContent.trim())); if (at < 0) return clean();
-    const kind = hd.map((x, i) => i <= at ? "" : x.classList.contains("st") ? "stat" : "skill");
-    for (const r of t.rows) if (r.cells.length === kind.length && r.dataset.ssq !== "1") { [...r.cells].forEach((c, i) => { if (kind[i]) c.dataset.ssq = kind[i]; }); r.dataset.ssq = "1"; }
-    for (const v of ["skills", "stats"]) t.classList.toggle("sbx-ssq-" + v, view === v);
-    if (!document.getElementById("sbx-ssq-css")) { const s = document.createElement("style"); s.id = "sbx-ssq-css"; s.textContent = CSS; document.head.append(s); }
-    let el = document.getElementById("sbx-ssq");
-    if (!el || el.parentNode !== h) {
-      el?.remove(); el = document.createElement("span"); el.id = "sbx-ssq"; el.setAttribute("role", "group"); el.setAttribute("aria-label", "What the squad table shows");
-      for (const [v, n] of [["skills", "Skills"], ["stats", "Stats"], ["all", "All"]]) { const b = document.createElement("button"); b.type = "button"; b.dataset.v = v; b.textContent = n; b.onclick = (e) => { e.stopPropagation(); view = v; draw(); }; el.append(b); }
-      h.append(el);
-    }
-    for (const b of el.children) { const p = String(b.dataset.v === view); if (b.getAttribute("aria-pressed") !== p) b.setAttribute("aria-pressed", p); }
-  }
-  // the page writes itself anew into #view, so the columns are sorted out before you see them
-  const go = () => { const v = document.getElementById("view"); if (v) new MutationObserver(draw).observe(v, { childList: true }); draw(); addEventListener("hashchange", draw); setInterval(() => { if (!document.hidden) draw(); }, 1000); };
-  if (document.readyState === "loading") addEventListener("DOMContentLoaded", go); else go();
-})();
-
-// ⭐ Star decimals and tier colors on the soccer pages, the same as baseball's (Benton, Jan 1 2027: "Start porting over star decimals and color coding to
-// soccer"). Every row of SmallBall's stars becomes one chip: star in front, tier color, and for YOUR OWN clubs and men the small .0 to .9 inside the rating.
-// Soccer shows other owners' skills as whole stars only, so their chips stay whole: this file never works out more than SmallBall shows.
-// In the 2005 look, club pages and the Stars columns wear the 2005 star stack with its number under it, as in baseball (Benton, Jan 1: "2005 star stacks too",
-// "with decimals"). A star beside a name stays a chip. Chips there instead: press the stack (sbx-soc-stack = "0").
-// The look follows the baseball picks (sbx-starstyle, sbx-starcolor). Off: sbx-features socstars = false.
-// For the other soccer files: <span class="stars" aria-label="4 stars" data-savg="36.7"> becomes a chip (data-savg optional); data-sskill="54" colors a skill.
-(() => {
-  "use strict";
-  if (!/^\/soccer(?:\/|$)/.test(location.pathname) || window.top !== window) return;
-  const get = (k) => { try { return localStorage.getItem(k) || ""; } catch (_) { return ""; } }, J = (k) => { try { return JSON.parse(get(k) || "{}") || {}; } catch (_) { return {}; } };
-  const feat = () => J("sbx-features").socstars !== false && !(J("sbx-sport").off || []).includes("socstars");
-  // the same tables as kit.js: TIER_COLORS, SCLR_HEAT, the four looks
-  const TIER = ["#6b7280", "#a16207", "#cbd5e1", "#a3e635", "#16a34a", "#06b6d4", "#2563eb", "#8b5cf6", "#ec4899", "#dc2626", "#facc15"], HEAT = ["#64748b", "#1d4ed8", "#2563eb", "#0891b2", "#0d9488", "#16a34a", "#65a30d", "#ca8a04", "#ea580c", "#dc2626", "#be123c"];
-  const FLIP = { dcc: "dec", dec: "dcc", sic: "simple", simple: "sic" }, look = () => (FLIP[get("sbx-starstyle")] ? get("sbx-starstyle") : "dcc"), paint = () => { const v = get("sbx-starcolor"); return v === "level" ? "gold" : /^(gold|heat|mono)$/.test(v) ? v : "tier"; };
-  const color = (t, c = paint()) => { t = Math.max(1, Math.min(10, t | 0)); return c === "gold" ? "#e0a100" : c === "heat" ? HEAT[t] : c === "mono" ? "#64748b" : TIER[t]; };
-  const CSS = `.sbx-sck-h{display:none!important}
-.sbx-sck{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;font:900 13px/1.25 system-ui,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:0;vertical-align:middle;cursor:pointer;color:color-mix(in srgb,var(--c) 62%,#000)!important}
-.sbx-sck.c{width:4.4em;padding:1px 6px;border-radius:999px;background:color-mix(in srgb,var(--c) 30%,#fff);border:1.5px solid color-mix(in srgb,var(--c) 85%,#000)}.sbx-sck.c.n{width:3.4em}.sbx-sck small{font-size:.72em;font-weight:900;color:inherit!important;opacity:.85}.clubtop .sbx-sck{font-size:16px}
-html[data-theme="dark"] .sbx-sck{color:color-mix(in srgb,var(--c) 70%,#fff)!important}html[data-theme="dark"] .sbx-sck.c{background:color-mix(in srgb,var(--c) 28%,#0b1020);border-color:var(--c)}
-html body .sbx-ssk.sbx-ssk,html body main.wrap table.t tbody tr td.sbx-ssk,html body main.wrap table.t tbody tr td.sbx-ssk b{color:color-mix(in srgb,var(--c) var(--p,62%),#000)!important;font-weight:800!important}html[data-theme="dark"] body .sbx-ssk.sbx-ssk,html[data-theme="dark"] body main.wrap table.t tbody tr td.sbx-ssk,html[data-theme="dark"] body main.wrap table.t tbody tr td.sbx-ssk b{color:color-mix(in srgb,var(--c) 75%,#fff)!important}
-.sbx-sck.k{flex-direction:column;flex:none;width:auto;line-height:1;cursor:pointer}.sbx-sck.k i{display:flex}.sbx-sck.k :is(u,s){width:8px;height:8px}.sbx-sck.k .g,.sbx-sck.k .g s{height:3px}.sbx-sck.k u{background:color-mix(in srgb,var(--c) var(--p,80%),#111);clip-path:polygon(50% 0,63% 36%,100% 36%,70% 58%,81% 96%,50% 73%,19% 96%,30% 58%,0 36%,37% 36%)}.sbx-sck.k small{margin-top:2px;color:#111!important;opacity:1;font:bold 12px/1 Arial,Helvetica,sans-serif}
-.clubtop .sbx-sck.k{margin:0 12px}.clubtop .sbx-sck.k :is(u,s){width:13px;height:13px}.clubtop .sbx-sck.k .g,.clubtop .sbx-sck.k .g s{height:4px}.clubtop .sbx-sck.k small{margin-top:4px;font-size:15px}
-@media (max-width:640px){.clubtop{position:relative}.clubtop .sbx-sck.k{position:absolute;right:8px;top:14px;margin:0}.clubtop .sbx-sck.k :is(u,s){width:16px;height:16px}}
-#sbx-sckip{position:fixed;z-index:2147483600;box-sizing:border-box;max-width:min(340px,calc(100vw - 16px));background:#111827;color:#f3f4f6;border:1px solid #374151;border-radius:12px;padding:10px 12px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);text-align:left}#sbx-sckip p{margin:0 0 6px;color:inherit;font:inherit}#sbx-sckip b{color:#fde68a}#sbx-sckip button{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;margin-top:4px;padding:9px 10px;border-radius:9px;background:#facc15;color:#1b1300;font:800 13px system-ui,sans-serif;text-align:center}#sbx-sckip button:focus-visible{outline:3px solid #fff}`;
-
-  // ── the averages behind your own clubs' stars ── a club's stars = the starting eleven's average outfield skill, one star for every 10, rounded up
-  const OUTF = ["runPower", "kickPower", "aim", "dribble", "drive", "intercept", "reaction"], AVG = {}, asked = {}; let own = null, ownAt = 0, busy = 0;
-  const api = async (p) => { const r = await fetch(location.origin + "/soccer/api" + p, { credentials: "same-origin", signal: AbortSignal.timeout(12000) }); if (!r.ok) throw new Error(String(r.status)); return r.json(); };
-  const mine = (id) => {
-    const o = [...document.querySelectorAll("#pickclub option")].map((x) => x.value).filter((x) => /^\d+$/.test(x)); if (o.length) own = new Set(o);
-    if (!own && Date.now() - ownAt > 6e4) { ownAt = Date.now(); api("/me").then((v) => { own = new Set((v.clubs || []).map((c) => String(c.club_id))); run(); }).catch(() => {}); }
-    return !!own && own.has(String(id));
-  };
-  function club(id, t) {   // null until known, and for everyone else's club
-    if (!id || !mine(id)) return null;
-    if (!document.hidden && busy < 2 && Date.now() - (asked[id] || 0) > 6e5) {   // only your own, one read in 10 minutes each
-      asked[id] = Date.now(); busy++;
-      api("/clubs/" + id).then((v) => { const m = (v.men || []).slice(0, 11); if (m.length === 11) AVG[id] = m.reduce((a, x) => a + OUTF.reduce((b, k) => b + Number(x.skill[k]), 0) / 7, 0) / 11; }).catch(() => {}).finally(() => { busy--; run(); });
-    }
-    return AVG[id] ?? null;
-  }
-  const split = (v, t) => { v = Number(v); if (!(v > 0)) return null; const k = Math.max(1, Math.min(10, Math.ceil(v / 10))); return t && k !== t ? null : Math.max(0, Math.min(9, Math.floor(v - (k - 1) * 10 + 1e-9))); };   // .0 to .9 inside the rating; nothing when it disagrees with SmallBall's own stars
-  const STACK = ["", "1", "11", "111", "101/000/101", "101/010/101", "111/000/111", "111/010/111", "111/101/111", "111/111/111", "111/1111/111"];
-  const vin = () => document.documentElement.classList.contains("sbx-vin"), spot = (e) => vin() && (!!e.closest(".clubtop") || (e.parentElement.matches("#view td") && !e.closest("tr").querySelector("td.sprc") && e.parentElement.firstElementChild === e)), stacks = () => { const v = get("sbx-soc-stack"), y = get("sbx-starstyle"); return v ? v !== "0" : !y || y === "stk"; }   /* the 2005 look starts on stacks; a style you picked yourself stays (Benton, Jan 2: "Star stacks default for 2005 look") */;
-  function fill(el, t, v, what, stack) {
-    const s = look(), d = /^d/.test(s) ? split(v, t) : null, key = [t, d, s, paint(), what, stack].join("|"); if (el.dataset.k === key) return;
-    el.dataset.k = key; el.className = "sbx-sck" + (/^(dcc|sic)$/.test(s) ? " c" : "") + (/^d/.test(s) ? "" : " n"); el.style.setProperty("--c", color(t)); el.dataset.t = t; el.dataset.w = what; if (v != null && split(v, t) != null) el.dataset.v = (+v).toFixed(1); else delete el.dataset.v;
-    const say = t + (d == null ? "" : "." + d) + " stars"; el.setAttribute("aria-label", say); el.title = say + ". Click for how it works"; el.dataset.s = stack || "";
-    if (stack === "k") { el.className = "sbx-sck k"; el.style.setProperty("--p", t === 2 || t === 3 ? "58%" : "80%"); el.innerHTML = STACK[t].split("/").map((x) => (x === "000" ? '<i class="g">' : "<i>") + [...x].map((y) => (y === "1" ? "<u></u>" : "<s></s>")).join("") + "</i>").join("") + "<small>" + t + (d == null ? "" : "." + d) + "</small>"; }
-    else el.innerHTML = "★" + t + (d == null ? "" : "<small>." + d + "</small>");
-  }
-  const nums = (r, at, ks) => ks.map((k) => at[k] == null ? NaN : parseInt(r.cells[at[k]]?.textContent, 10)), mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
-  const SKN = [["RUN", "Running"], ["KIK", "Kicking"], ["AIM", "Aiming"], ["DRB", "Dribbling"], ["DRV", "Driving"], ["INT", "Intercepting"], ["REA", "Reaction"], ["JMP", "Jumping"], ["CAT", "Catching"]];
-  const heads = (t) => { const at = {}; [...(t.tHead?.rows[0]?.cells || [])].forEach((h, i) => { const n = SKN.find((x) => h.title === x[1]); if (n) at[n[0]] = i; }); return Object.keys(at).length === 9 ? at : null; };
-  const skill = (e, n, whole) => { const v = whole ? n : Math.max(1, Math.floor(n / 10)), c = color(v); if (e.style.getPropertyValue("--c") !== c || !e.classList.contains("sbx-ssk")) { e.style.setProperty("--c", c); e.style.setProperty("--p", v === 2 || v === 3 ? "50%" : "62%"); e.classList.add("sbx-ssk"); } };
-
-  function whose(e) {   // the club or man a row of stars belongs to: [average or null, what]
-    if (e.dataset.savg) return [+e.dataset.savg, "rating"];
-    const h = location.hash, top = e.closest(".clubtop");
-    if (top && /^#\/man\//.test(h)) {   // his own numbers are on his page when he is yours
-      const t = document.querySelector("#view table.t"), at = t && heads(t), r = t?.tBodies[0]?.rows[0]; if (!at || !r || /★/.test(r.textContent)) return [null, "man"];
-      const gk = [...top.querySelectorAll(".meta span")].some((x) => x.textContent.trim() === "GK"), m = mean(nums(r, at, gk ? ["JMP", "CAT"] : SKN.slice(0, 7).map((x) => x[0]))); return [m > 0 ? m + .5 : null, "man"];
-    }
-    if (top) return [club((h.match(/^#\/club\/(\d+)/) || [])[1] || top.querySelector(".cnum")?.textContent.replace(/\D/g, "")), "club"];
-    const row = e.closest("tr"); if (row?.querySelector("td.sprc")) return [null, "man"];
-    const a = e.closest('a[href^="#/club/"]') || (row || e.closest(".opp,.onm,.slg-cl,a[data-tr]") || e.parentElement)?.querySelector('a[href^="#/club/"]'), id = a?.getAttribute("href").match(/\d+/)?.[0] || e.closest("[data-tr]")?.dataset.tr || (/^For /.test(e.parentElement?.textContent.trim() || "") ? document.getElementById("pickclub")?.value : "");
-    return [club(id), "club"];
-  }
-  function run() {
-    if (!feat()) return off();
-    if (!document.getElementById("sbx-sck-css")) { const s = document.createElement("style"); s.id = "sbx-sck-css"; s.textContent = CSS; (document.head || document.documentElement).append(s); }
-    for (const e of document.querySelectorAll("span.stars,.slg-st,.tq-st")) {
-      const t = parseInt(e.matches(".stars") ? e.getAttribute("aria-label") : e.textContent, 10); if (!(t > 0 && t <= 10)) continue;
-      // on a 2005 club page the stack stands in the title row, left of the buttons, where the old page had it
-      const at = spot(e), stack = at ? (stacks() ? "k" : "c") : "", top = stack === "k" && e.closest(".clubtop"), side = top && e.closest(".clubtop > div"), host = side || e; let c = host.nextElementSibling;
-      if (!c?.classList.contains("sbx-sck")) { for (const x of e.closest(".clubtop")?.querySelectorAll(".sbx-sck") || []) x.remove(); c = document.createElement("span"); c.setAttribute("role", "button"); host.after(c); }
-      if (!e.classList.contains("sbx-sck-h")) e.classList.add("sbx-sck-h"); const [v, what] = whose(e); fill(c, t, v, what, stack);
-    }
-    for (const t of document.querySelectorAll("#view table.t")) {
-      const at = heads(t); if (!at) continue; const av = [...t.tHead.rows[0].cells].findIndex((h) => h.textContent.trim() === "Avg");
-      for (const r of t.tBodies[0]?.rows || []) {
-        for (const i of Object.values(at)) { const d = r.cells[i], n = parseInt(d?.textContent, 10); if (n >= 0) skill(d, n, /★/.test(d.textContent)); }
-        const d = av >= 0 ? r.cells[av] : null; if (d && !d.querySelector(".sbx-sck")) { const n = parseInt(d.textContent, 10); if (n > 0) { d.dataset.v = n; d.textContent = ""; d.append(document.createElement("span")); } }
-        if (d?.dataset.v > 0) { const v = +d.dataset.v + .5; fill(d.firstElementChild, Math.min(10, Math.ceil(v / 10)), v, "man"); }   // SmallBall rounds his average down, so 41 is somewhere in 41.0 to 41.9
-      }
-    }
-    for (const e of document.querySelectorAll("[data-sskill]")) if (+e.dataset.sskill >= 0) skill(e, +e.dataset.sskill);
-  }
-  function off() {
-    if (!document.getElementById("sbx-sck-css")) return; document.getElementById("sbx-sck-css").remove(); shut();
-    for (const c of document.querySelectorAll(".sbx-sck")) { const d = c.parentElement; if (d.matches("td") && d.dataset.v && !c.previousElementSibling) d.textContent = d.dataset.v; else c.remove(); }
-    for (const e of document.querySelectorAll(".sbx-sck-h")) e.classList.remove("sbx-sck-h"); for (const e of document.querySelectorAll(".sbx-ssk")) { e.classList.remove("sbx-ssk"); e.style.removeProperty("--c"); }
-  }
-
-  // ── press a chip: what the number means, and the same chips on/off switch as baseball ──
-  const shut = () => document.getElementById("sbx-sckip")?.remove();
-  function tell(c) {
-    const t = +c.dataset.t, lo = (t - 1) * 10, v = c.dataset.v, man = c.dataset.w === "man", d = v && split(v, t);
-    const d0 = document.createElement("div"); d0.id = "sbx-sckip"; d0.setAttribute("role", "dialog"); d0.setAttribute("aria-label", "How the stars work");
-    d0.innerHTML = "<p><b>" + t + "★ " + (man ? "man" : "club") + "</b></p><p>" + (man ? "His stars are his average skill" : "A club’s stars are the starting eleven’s average skill, without Jumping and Catching") + ": one star for every 10, rounded up. " + t + "★ is " + (t === 1 ? "up to 10" : "over " + lo + ", up to " + t * 10) + ".</p>" +
-      (v ? "<p>The small number shows the place <b>inside</b> " + t + "★. This one is <b>★" + t + "." + d + "</b>" + (t < 10 ? ": about " + Math.max(1, 10 - d) + " more points of average skill make " + (t + 1) + "★" : "") + ".</p>" : "<p>SmallBall shows whole stars only for other owners. Your own clubs get the small number too.</p>") + '<button type="button">' + (c.dataset.s === "k" ? "⇄ Show a chip here instead" : c.dataset.s === "c" ? "⇄ Show the 2005 star stack here" : /^(dcc|sic)$/.test(look()) ? "⇄ Try it without chips" : "⇄ Try it with chips") + "</button>";
-    document.body.append(d0); const r = c.getBoundingClientRect(), w = d0.offsetWidth, h = d0.offsetHeight; d0.style.left = Math.round(Math.max(8, Math.min(r.left, innerWidth - w - 8))) + "px"; d0.style.top = Math.round(r.bottom + 6 + h > innerHeight - 8 ? Math.max(8, r.top - h - 6) : r.bottom + 6) + "px"; d0._c = c;
-    d0.querySelector("button").onclick = () => { try { if (c.dataset.s) localStorage.setItem("sbx-soc-stack", c.dataset.s === "k" ? "0" : "1"); else localStorage.setItem("sbx-starstyle", FLIP[look()]); } catch (_) {} shut(); run(); };
-  }
-  document.addEventListener("click", (e) => { const c = e.target.closest?.(".sbx-sck"), o = document.getElementById("sbx-sckip"); if (!c) { if (o && !o.contains(e.target)) shut(); return; } if (c.closest(".sst")) return; e.preventDefault(); e.stopPropagation(); shut(); if (o?._c !== c) tell(c); }, true);
-  addEventListener("keydown", (e) => { if (e.key === "Escape") shut(); }); addEventListener("scroll", shut, { passive: true, capture: true }); addEventListener("hashchange", shut);
-  const go = () => { new MutationObserver(run).observe(document.body, { childList: true, subtree: true }); run(); setInterval(() => { if (!document.hidden) run(); }, 2000); };
-  if (document.body) go(); else addEventListener("DOMContentLoaded", go);
+  let due = 0; const soon = () => { if (!due) due = setTimeout(() => { due = 0; look(); }, 120); };
+  look(); addEventListener("hashchange", () => { sure = ""; if (say && say.ok) say = null; soon(); });
+  new MutationObserver(soon).observe(document.getElementById("view") || document.body, { childList: true, subtree: true });
+  setInterval(look, 5000); document.addEventListener("visibilitychange", look);
 })();
 
 // ⚽🧭 Baseball's menu and bottom chips on the soccer page (Benton, Jan 1 2027: "navigation menu needs to be the same … Floating chips should be
@@ -2795,7 +1638,7 @@ html body .sbx-ssk.sbx-ssk,html body main.wrap table.t tbody tr td.sbx-ssk,html 
   const feat = (k) => jget("sbx-features")[k] !== false && ![].concat(jget("sbx-sport").off || []).includes(k);   // the switch in kit.js, or "off" for everyone in docs/soccer/flip.json
   const menuOn = () => get("sbx-soc-menu") !== "off" && feat("socnav"), chipsOn = () => get("sbx-soc-chips") !== "off" && feat("socchips");
   const homes = () => !!root.hasAttribute("data-sbx-shmon") && feat("socmy");   // soccer-home.js is here and its My SmallBall is on
-  const logs = () => root.hasAttribute("data-sbx-slogon") && feat("soclog");   // soccer-log.js is here: without it the Training Log's lines stay out of the menu
+  const logs = () => root.hasAttribute("data-sbx-slogon") && feat("soclog");   // soccer-log.js is here (private kit only so far): without it the Training Log's lines stay out of the menu
   const chips = () => { const o = jget("sbx-chips"); return { hide: o.hide && typeof o.hide === "object" ? o.hide : {}, pos: /^(br|bl|tr|tl)$/.test(o.pos) ? o.pos : "br" }; };
   const chipOn = (k) => !chips().hide[k], phone = () => innerWidth <= 700;
   const colour = (c) => (/^#[0-9a-f]{3,8}$/i.test(c || "") ? c : "#416d43");
@@ -3592,6 +2435,8 @@ html.sbx-vin #sbx-shm .shm-hd h1 { color: #111; font: 900 32px/1.1 "Arial Black"
   const isST = () => { const t = $("training"); return !!t && !t.hidden && !t.classList.contains("dtx"); };
 
   // ---- reps that count
+  // SmallBall lets a man train down to his last point, and carrying him out always did. "Send to" used to turn him away under 5, so on a club that had trained hard nobody went (Benton, Jan 2: "send to doesn't work but drag and drop works well")
+  const SPENT = 1;
   const GOALX = -43;   // the painted keeper's box, a little deeper than the six-yard box, so it is easy to hit
   const hooked = new WeakSet(), dropped = new Map();   // dropped: where you last let go of each man
   function hook(f) {
@@ -3609,7 +2454,9 @@ html.sbx-vin #sbx-shm .shm-hd h1 { color: #111; font: 900 32px/1.1 "Arial Black"
         if (was && z?.run) NORUN.forEach((k) => held(live, was, k, 3));
         // a keeper's save counts once every six seconds of practice
         if (was && can === KEEP && KEEP.some((k) => live[k]?.train_ > was[SK.indexOf(k)])) { const c = D.act.clock; if (c - (D.saved ?? -9) < 6) KEEP.forEach((k) => held(live, was, k, 0)); else D.saved = c; }
-        for (const k of SK) if (live[k] && ((NORUN.includes(k) ? boots && !z?.run : can && !can.includes(k)))) live[k].train_ = 0;
+        // on deck nobody earns or spends anything, also with Boots Off turned off: one man at a time (Benton, Jan 2: "Shooting line with ST+ should just be 1 person at a time")
+        const deck = z?.box && picks.g[0].length > 1 && picks.g[0][0] !== i;
+        for (const k of SK) if (live[k] && (deck || (NORUN.includes(k) ? boots && !z?.run : can && !can.includes(k)))) live[k].train_ = 0;
       }
       if (dtBoots && !isStNow && wanted() && isDT()) for (let i = 0; i < 15; i++) { const live = this.team.getPlayer(i)?.live?.(); if (live && !ONLY.includes(this.station(i))) for (const k of NORUN) if (live[k]) live[k].train_ = 0; }
       return r;
@@ -3632,7 +2479,7 @@ html.sbx-vin #sbx-shm .shm-hd h1 { color: #111; font: 900 32px/1.1 "Arial Black"
     const put = f.put;
     if (typeof put === "function") f.put = function (b, x, y, ...a) {
       // let go of a man anywhere by the goal and he is the keeper. SmallBall only takes the three steps between the posts, so a near miss made him a shooter (Benton, Jan 1: "It was hard to get a player to go into goal on ST++")
-      const k = isST() && wanted() && under(x, y) === "goal" ? this.who(b) : -1; if (k >= 0 && T().club.men[k]?.tp >= 5) { x = Math.min(x, -49.5); y = Math.max(-3, Math.min(3, y)); setTimeout(() => { if (T()?.field === this && isST()) place(k, "goal"); }, 0); }
+      const k = isST() && wanted() && under(x, y) === "goal" ? this.who(b) : -1; if (k >= 0 && T().club.men[k]?.tp >= SPENT) { x = Math.min(x, -49.5); y = Math.max(-3, Math.min(3, y)); setTimeout(() => { if (T()?.field === this && isST()) place(k, "goal"); }, 0); }
       const r = put.call(this, b, x, y, ...a); const i = this.who(b); dropped.set(i, [x, y]); if (D && D.f === this && D.grp.has(i)) D.want.set(i, [x, y, Date.now()]); return r; };
     hooked.add(f);
   }
@@ -3670,7 +2517,7 @@ html.sbx-vin #sbx-shm .shm-hd h1 { color: #111; font: 900 32px/1.1 "Arial Black"
   // take him out of wherever he is, then put him in v. False = no room or no TP
   function place(i, v) {
     const t = T(), m = t?.club.men[i]; if (!m) return false; note = "";
-    if (v !== "rest" && m.tp < 5) { note = short(i) + " has no TP left. Let him rest."; draw(); return false; }
+    if (v !== "rest" && m.tp < SPENT) { note = short(i) + " has no TP left. Let him rest."; draw(); return false; }
     if (!has()) { t.field.go(i, v); draw(); return true; }
     const g = v[0] === "g" && v !== "goal" ? +v.slice(1) : -1; if (v !== "goal" && v !== "rest" && !picks.g[g]) return false;
     if (g >= 0 && !picks.g[g].includes(i) && full(g)) { note = fullNote(g); draw(); return false; }
@@ -3688,7 +2535,7 @@ html.sbx-vin #sbx-shm .shm-hd h1 { color: #111; font: 900 32px/1.1 "Arial Black"
     sync(); draw();
   }
   function clear() { note = ""; picks = none(); if (has()) sync(); draw(); }
-  const recall = () => { const v = memory(), c = T()?.club; if (!v || !c) return null; const f = (n) => c.men.findIndex((m) => m.name === n && m.tp >= 5), g = v.g.map((l, n) => l.map(f).filter((i) => i >= 0).slice(0, def().at[n]?.max)); return g.length === def().at.length && g.some((l) => l.length) ? { g, goal: v.goal ? f(v.goal) : -1 } : null; };
+  const recall = () => { const v = memory(), c = T()?.club; if (!v || !c) return null; const f = (n) => c.men.findIndex((m) => m.name === n && m.tp >= SPENT), g = v.g.map((l, n) => l.map(f).filter((i) => i >= 0).slice(0, def().at[n]?.max)); return g.length === def().at.length && g.some((l) => l.length) ? { g, goal: v.goal ? f(v.goal) : -1 } : null; };
   function again() { const v = recall(); if (!v) return; note = ""; picks = v; sync(); draw(); }
   // send everyone where the list says, then start the drill with the men who are out. Quick taps in a row start it once
   // whoever stands in goal wears the keeper's body, and keeps it after he comes out. SmallBall never lets that body shoot, so he wandered off. He trades with a resting man first, the way SmallBall trades keepers
@@ -3818,7 +2665,7 @@ html.sbx-vin #sbx-shm .shm-hd h1 { color: #111; font: 900 32px/1.1 "Arial Black"
   // man on his own did, so the Deluxe Trainer's Shots stay ahead (Benton: "Don't wanna step on DT toes")
   function inLine(d) {
     const act = d.act, P = Object.getPrototypeOf(act); let said = "", shot = 0, side = 0, gone = false;
-    const done = (i) => { const m = T()?.club.men[i]; return !!m && (m.tp < 5 ? "is out of TP" : AIMS.every((k) => m.skill[k] >= 99.99) ? "is maxed out" : ""); };
+    const done = (i) => { const m = T()?.club.men[i]; return !!m && (m.tp < SPENT ? "is out of TP" : AIMS.every((k) => m.skill[k] >= 99.99) ? "is maxed out" : ""); };
     act.shootOut = function (ms) {
       const all = this.striking(); if (!all.length || this.magnet) return P.shootOut.call(this, ms);
       const num = (b) => d.f.who(this.indexOf(b)), l = all.sort((a, b) => (picks.g[0].indexOf(num(a)) + 99) % 99 - (picks.g[0].indexOf(num(b)) + 99) % 99), i = num(l[0]), why = l.length > 1 && !gone && done(i);
@@ -3991,7 +2838,7 @@ html.sbx-vin #sbx-shm .shm-hd h1 { color: #111; font: 900 32px/1.1 "Arial Black"
   const press = (id) => { const b = $(id); if (b && !b.disabled) b.click(); };
   const phone = () => Math.min(innerWidth, screen.width || innerWidth) < 1000, A = () => isDT() ? DX : window.__sbxSocDrills || null;
   const sorts = { skill: { k: "", d: -1 }, gain: { k: "", d: -1 } };
-  let shown = -1, kept = false, tab = "drill", lastPick = -1, lastDrill = "", was = false, arm = 0, seenAt = 0, open = false, head = false, full = false, busy = false, ses = null;
+  let shown = -1, kept = false, saidAt = 0, saidWhat = "", tab = "drill", lastPick = -1, lastDrill = "", was = false, arm = 0, seenAt = 0, open = false, head = false, full = false, busy = false, ses = null;
 
   // ---- the Deluxe Trainer's own stations: id, icon, name, skills, how many fit (SmallBall's own numbers), color
   const DS = [["goal", "🧤", "Goal", ["jumpSkill", "catchSkill"], 1, "#ffa45c"], ["shot", "🎯", "Shots", ["aim", "kickPower"], 15, "#ffd34d"], ["play", "⚽", "Passing circle", ["kickPower", "aim", "intercept"], 15, "#5cc8ff"], ["drive", "🛡", "Keep the ball", ["drive", "dribble", "intercept"], 15, "#ff9ad5"], ["dribble1", "🔶", "Cones, left", ["dribble", "drive"], 1, "#fb923c"], ["dribble2", "🔶", "Cones, right", ["dribble", "drive"], 1, "#fdba74"], ["wall", "🧱", "Wall", ["kickPower", "aim"], 15, "#c4b5fd"], ["kick", "🚀", "Long kick", ["kickPower", "aim"], 1, "#fca5a5"], ["catch", "💥", "Ball cannon", ["intercept"], 3, "#86efac"], ["react", "⚡", "Quick feet", ["reaction"], 3, "#fde047"], ["run", "🏃", "Track", ["runPower"], 15, "#f0abfc"]];
@@ -4016,7 +2863,7 @@ html.sbx-vin #sbx-shm .shm-hd h1 { color: #111; font: 900 32px/1.1 "Arial Black"
   }
   const up = (m, i, x) => m.skill[x] - ses.men[i].s[x], gain = (m, i) => SK.reduce((a, [x]) => a + up(m, i, x), 0);
   // where a man is, in words: his group when a drill is on
-  const where = (i) => { const s = T().field.station(i), v = A()?.picking && A().spot(i), z = v && A().slots().find((x) => x.v === v); return z ? z.name : s === "goal" ? "Goal" : s === "rest" ? "Resting" : isDT() ? "Waiting for a station" : "Open play"; };
+  const where = (i) => { const s = T().field.station(i), v = A()?.picking && A().spot(i), z = v && A().slots().find((x) => x.v === v); return z ? (z.v === "g0" && z.men.length > 1 ? (z.men[0] === i ? "Shooting" : "On deck") : z.name) : s === "goal" ? "Goal" : s === "rest" ? "Resting" : isDT() ? "Waiting for a station" : "Open play"; };
   // the places you can send him
   const spots = () => [...(A() ? A().slots().map((z) => [z.v, z.icon, z.name]) : [["goal", "🧤", "Goal"], ["play", "⚽", "Open play"]]), ["rest", "😴", "Rest"]];
   function send(to) {
@@ -4178,7 +3025,7 @@ html.sbx-vin #sbx-shm .shm-hd h1 { color: #111; font: 900 32px/1.1 "Arial Black"
   function sendTo(v) {
     const t = T(), i = t.ground.selected, z = A().slots().find((x) => x.v === v); hint = ""; if (!(i >= 0)) { hint = `Pick a man first, then ${z?.name || "a station"}.`; return false; }
     if (z?.men.includes(i)) { hint = `${last(t.club.men[i].name)} is already at ${z.name}.`; return false; }
-    const ok = A().place(i, v) !== false; if (ok) { if (isDT()) { kept = tab === "man"; t.pick(-1); } else if (tab === "drill") t.pick(-1); } else if (t.ground.selected !== i) t.pick(i); return ok;
+    const ok = A().place(i, v) !== false; if (ok) { kept = tab === "man"; t.pick(-1); } else { saidAt = Date.now(); if (t.ground.selected !== i) t.pick(i); } return ok;
   }
   // the Deluxe Trainer's panel (Benton, Jan 1: "when you click on a player it should bring up his man card. Send to panel should be available always"): your pick opens
   // his card, and the card stays up after you send him, so you can send him on. aimed() is the man the Send panel talks about
@@ -4187,7 +3034,7 @@ html.sbx-vin #sbx-shm .shm-hd h1 { color: #111; font: 900 32px/1.1 "Arial Black"
   const left = (z) => z.max > 5 ? `${z.men.length}` : `${z.men.length}/${z.max}`;
   const act = {
     size: () => { const n = SZ[(SZ.indexOf(size()) + 2) % 3][0]; try { localStorage.setItem("sbx-socsz", n); } catch (_) {} },
-    tab: (v) => { tab = v; hint = ""; lastPick = T().ground.selected; /* the tab you press wins over a pick the page had not caught up with */ if (!phone()) open = false; }, look: (v) => camGo(v === cam.at ? "" : v), sendto: (v) => { if (repick() < 0) return v === "rest" ? null : camGo(v === cam.at ? "" : v); if (sendTo(v) && cam.at) camGo(v); },
+    tab: (v) => { tab = v; hint = ""; lastPick = T().ground.selected; /* the tab you press wins over a pick the page had not caught up with */ if (!phone()) open = false; }, look: (v) => camGo(v === cam.at ? "" : v), sendto: (v) => { if (repick() < 0) { if (isDT()) { if (v !== "rest") camGo(v === cam.at ? "" : v); } else { hint = ""; saidWhat = "Click a man first."; saidAt = Date.now(); } return; } if (sendTo(v) && cam.at) camGo(v); },
     aim: (v) => { const some = T().ground.selected >= 0; if (isDT() && !some) return v === "rest" ? null : camGo(v === cam.at ? "" : v); if (sendTo(v) && cam.at) camGo(v); }, cam: (v) => { if (v === "0") camGo(cam.at ? "" : DX.aim === "run" ? "shot" : DX.aim); else camStep(+v); }, out: (v) => { A().place(+v, "rest"); }, again: () => A().again(),
     man: (v) => { const t = T(), i = +v; hint = ""; t.pick(t.ground.selected === i ? -1 : i); }, send, more: () => { open = !open; }, head: () => { head = !head; if (head) scrollTo(0, 0); },
     boots: () => { const a = window.__sbxSocDrills; if (a) { if (isDT()) a.dtBoots = !a.dtBoots; else a.boots = !a.boots; } },
@@ -4220,17 +3067,18 @@ html.sbx-vin #sbx-shm .shm-hd h1 { color: #111; font: 900 32px/1.1 "Arial Black"
     const live = zs.filter((z) => z.men.length), idle = zs.filter((z) => !z.men.length);
     return `<div class="gd">${n ? `<p class="say">📣 ${esc(n)}</p>` : ""}${live.length ? `<h6>🏃 Training now<small>click one to zoom in</small></h6>` : ""}${live.map((z) => `<div class="pl${cam.at === z.v ? " on" : ""}" style="--c:${z.col}"><button class="ph"${at(z)}><b>${z.icon} ${esc(z.name)}</b><strong>${cam.at === z.v ? "🔍 " : ""}${left(z)}</strong></button><div class="rp">${z.reps.map((k) => `<em>${nm(k)}</em>`).join("")}</div><div class="sstwho">${out(z)}</div></div>`).join("")}${idle.length ? `<h6 class="idh">Empty</h6><div class="idle">${idle.map((z) => `<button${at(z)}>${z.icon} ${esc(z.name)}</button>`).join("")}</div>` : ""}${how}</div>`; };
   // always there under the tabs, whatever you are looking at
-  const sendPanel = (c) => { const i = aimed(), m = c.men[i], now = m && T().field.station(i);
-    return `<div class="snd${m ? " rdy" : ""}"><p>${m ? `📍 Send <b>${esc(m.name)}</b> to` : "📍 Click a man, then a station"}</p>${DX.note ? `<p class="nt" role="status">📣 ${esc(DX.note)}</p>` : ""}<div>${DX.slots().map((z) => `<button data-do="sendto" data-v="${z.v}" aria-pressed="${!!m && now === z.v}" style="--c:${z.col}"><i>${z.icon}</i><span>${esc(z.name)}</span><small>${left(z)}</small></button>`).join("")}<button data-do="sendto" data-v="rest" aria-pressed="${!!m && now === "rest"}"${m ? "" : " disabled"} style="--c:#94a3b8"><i>😴</i><span>Rest</span></button></div></div>`; };
+  const notice = () => { const n = A()?.note || ""; if (n && n !== saidWhat) { saidWhat = n; saidAt = Date.now(); } return Date.now() - saidAt < 7000 ? n || saidWhat : ""; };
+  const sendPanel = (c) => { const i = aimed(), m = c.men[i], a = A(), says = notice(), now = m && (a.spot(i) || "rest");
+    return `<div class="snd${m ? " rdy" : ""}${isDT() ? "" : " two"}"><p>${m ? `📍 Send <b>${esc(m.name)}</b> to` : "📍 Click a man, then a station"}</p>${says ? `<p class="nt" role="status">📣 ${esc(says)}</p>` : ""}<div>${a.slots().map((z) => `<button data-do="sendto" data-v="${z.v}" aria-pressed="${!!m && now === z.v}" style="--c:${z.col}"><i>${z.icon}</i><span>${esc(z.name)}</span><small>${left(z)}</small></button>`).join("")}<button data-do="sendto" data-v="rest" aria-pressed="${!!m && now === "rest"}"${m ? "" : " disabled"} style="--c:#94a3b8"><i>😴</i><span>Rest</span></button></div></div>`; };
   const board = (c, sel, ph) => {
-    const dt = isDT(); if (dt && tab === "man") sel = aimed();
+    const dt = isDT() || !!A()?.picking; if (dt && tab === "man") sel = aimed();
     const tabs = [["drill", A()?.picking ? "📍 Stations" : "📖 Open field"], ["man", "🪪 Man card"], ["skill", ph ? "📊 Skills" : "📊 Skill board"], ["gain", "📈 Gains"]].map(([v, n]) => `<button data-do="tab" data-v="${v}" aria-pressed="${(ph || !open) && tab === v}">${n}</button>`).join("");
     let b;
     if (!ph && open) b = `<div class="sets">${sets()}</div>`;
     else if (tab === "drill") b = guide(c, ph);
     else if (tab === "man" && sel >= 0) {
       const m = c.men[sel], tp = Math.round(m.tp);
-      b = `<div class="mc"><div class="ml"><div class="mh"><b>${esc(m.name)}</b><span>${esc(where(sel))}</span></div><div class="mg">${SK.map(([x, sh, n]) => { const g = Math.floor(m.skill[x]) - Math.floor(ses.men[sel].s[x]); return `<div style="--c:${col(m.skill[x])}" title="${n}"><u><i>${n}</i><i>${sh}</i></u><b>${Math.floor(m.skill[x])}${g > 0 ? `<s>+${g}</s>` : ""}</b></div>`; }).join("")}</div></div><div class="ring" style="--p:${tp}"><div><b>${tp}</b><small>TP LEFT</small></div></div></div>${ph ? "" : dt ? day(sel) : `<h5>📍 Send him to</h5><div class="to">${sendBtns(sel)}</div><p>Or carry him there on the field.</p>`}`;
+      b = `<div class="mc"><div class="ml"><div class="mh"><b>${esc(m.name)}</b><span>${esc(where(sel))}</span></div><div class="mg">${SK.map(([x, sh, n]) => { const g = Math.floor(m.skill[x]) - Math.floor(ses.men[sel].s[x]); return `<div style="--c:${col(m.skill[x])}" title="${n}"><u><i>${n}</i><i>${sh}</i></u><b>${Math.floor(m.skill[x])}${g > 0 ? `<s>+${g}</s>` : ""}</b></div>`; }).join("")}</div></div><div class="ring" style="--p:${tp}"><div><b>${tp}</b><small>TP LEFT</small></div></div></div>${ph ? "" : dt ? (isDT() ? day(sel) : "<p>Or carry him there on the field.</p>") : `<h5>📍 Send him to</h5><div class="to">${sendBtns(sel)}</div><p>Or carry him there on the field.</p>`}`;
     } else if (tab === "man") b = `<p class="hint">${ph ? "Tap" : "Click"} a man on the field or in the list to see his card.</p>`;
     else {
       // tap a heading to sort by it, again to turn it round, a third time for squad order (Benton, Jan 1: "Skill Board should be sortable")
@@ -4245,7 +3093,7 @@ html.sbx-vin #sbx-shm .shm-hd h1 { color: #111; font: 900 32px/1.1 "Arial Black"
   // his ten balls for the day, from SmallBall's ClipBoard
   const day = (i) => { const d = document.querySelector(`#dtsquad tr[data-m="${i}"] .dots`), n = d ? d.querySelectorAll(".y,.g,.now").length : 0; return `<h5>📋 His day on the ClipBoard</h5><div class="dots">${d ? d.innerHTML : ""}</div><p>${n ? n + " of 10 balls dealt." : "No balls dealt yet, so AutoTrain skips him."}</p><div class="to"><button data-do="clip">📋 Open his ClipBoard</button><button data-do="mine">🤖 Back to his plan</button></div>`; };
   const menRow = (c, sel, wide) => { const a = A(), zs = a ? a.slots() : []; return c.men.map((m, i) => { const tp = Math.round(m.tp), r = T().field.station(i) === "rest", z = a?.picking && zs.find((x) => x.men.includes(i)), at = `data-do="man" data-v="${i}" aria-pressed="${i === sel}"`, st = z ? `;--c:${z.col}` : ""; return wide
-    ? `<button class="rw${tp < 15 ? " low" : ""}${z ? " in" : ""}" ${at} style="--p:${tp}%${st}"><b>${r && !z ? "😴 " : ""}${esc(z && a.picking ? m.name.trim()[0] + ". " + last(m.name) : m.name)}</b>${z && a.picking ? `<em>${esc(z.name)}</em>` : ""}<span>${tp}</span></button>`
+    ? `<button class="rw${tp < 15 ? " low" : ""}${z ? " in" : ""}" ${at} style="--p:${tp}%${st}"><b>${r && !z ? "😴 " : ""}${esc(z && a.picking ? m.name.trim()[0] + ". " + last(m.name) : m.name)}</b>${z && a.picking ? `<em>${z.v === "g0" && z.men.length > 1 ? (z.men[0] === i ? "Shooting" : "On deck") : esc(z.name)}</em>` : ""}<span>${tp}</span></button>`
     : `<button class="mn${tp < 15 ? " low" : ""}${r && !z ? " r" : ""}${z ? " in" : ""}" ${at} style="${st.slice(1)}"><span class="pie" style="--p:${tp}"><i>${tp}</i></span><b>${esc(last(m.name))}</b></button>`; }).join(""); };
   const gains = () => ses.log.length;
   const log = () => `<h4>📜 SKILL LOG<span>${gains()} gain${gains() === 1 ? "" : "s"}</span></h4>${ses.log.length ? ses.log.map(([n, s, v]) => `<p class="lg"><b>${esc(last(n))}</b> ${s} <em>${v}</em></p>`).join("") : "<p>Every gain lands here as it happens.</p>"}`;
@@ -4282,8 +3130,8 @@ html.sbx-vin #sbx-shm .shm-hd h1 { color: #111; font: 900 32px/1.1 "Arial Black"
     R.classList.toggle("sst-ph", ph); R.classList.toggle("sst-full", full && !ph); R.classList.toggle("sst-head", head);
     if (dtm) full = false;
     if (!ph) { const y = dtm ? "66px" : Math.round(tr.getBoundingClientRect().top + (full ? 8 : scrollY)) + "px"; if (R.style.getPropertyValue("--top") !== y) R.style.setProperty("--top", y); }
-    if (sel !== lastPick) { if (sel >= 0) { if (dtm || tab !== "drill" || !A()?.picking) tab = "man"; shown = sel; if (dtm && !ph) open = false; } else if (tab === "man" && !(dtm && kept)) tab = "drill"; kept = false; lastPick = sel; hint = ""; }
-    const dk = (A()?.id || "") + "|" + (A()?.note || ""); if (dk !== lastDrill) { if (lastDrill && !dtm && (A()?.note || dk.split("|")[0] !== lastDrill.split("|")[0])) { tab = "drill"; if (!ph) open = false; } lastDrill = dk; }
+    if (sel !== lastPick) { if (sel >= 0) { tab = "man"; shown = sel; saidAt = 0; if (!ph) open = false; } else if (tab === "man" && !kept) tab = "drill"; kept = false; lastPick = sel; hint = ""; }
+    const dk = (A()?.id || "") + "|" + (A()?.note || ""); if (dk !== lastDrill) { if (lastDrill && !dtm && (dk.split("|")[0] !== lastDrill.split("|")[0])) { tab = "drill"; if (!ph) open = false; } lastDrill = dk; }
     put(box("sst-top", tr), board(c, sel, ph)); put(box("sst-ctl", tr), ctl(c, ph));
     if (dtm) put(box("sst-cam", tr), camBar()); else $("sst-cam")?.remove();
     const drop = (...a) => a.forEach((i) => $(i)?.remove());
@@ -4291,7 +3139,7 @@ html.sbx-vin #sbx-shm .shm-hd h1 { color: #111; font: 900 32px/1.1 "Arial Black"
       drop("sst-left");
       const av = c.men.reduce((a, m) => a + m.tp, 0) / c.men.length;
       put(box("sst-bar", tr), `<b>${esc(c.name)}</b><span>${Math.round(av)}% TP</span>${shoeTag(true) || `<span>+${c.men.reduce((a, m, i) => a + gain(m, i), 0).toFixed(1)} skill</span>`}${dtm ? `<button data-do="dtx" aria-label="Close the Deluxe Trainer">✕ Close</button>` : `<button data-do="head" aria-expanded="${head}">${head ? "✕ Close" : "☰ Menu"}</button>`}`);
-      put(box("sst-send", tr), `<p>${sel >= 0 ? `Tap a station for <b>${esc(c.men[sel].name)}</b>` : esc(says()) || "Tap a man, then the station you want him at"}</p><div>${A()?.picking ? A().slots().map((z) => `<button class="am${sel >= 0 ? " rdy" : dtm && !z.men.length ? " idl" : ""}" data-do="aim" data-v="${z.v}" aria-pressed="${z.men.includes(sel) || cam.at === z.v}" style="--c:${z.col}"><i>${z.icon} ${left(z)}</i><span>${esc(z.name)}</span></button>`).join("") + `<button class="am${sel >= 0 ? " rdy" : ""}" data-do="aim" data-v="rest"${sel < 0 ? " disabled" : ""} style="--c:#94a3b8"><i>😴</i><span>Rest</span></button>` : sendBtns(sel)}</div>`);
+      put(box("sst-send", tr), `<p>${notice() ? `<b>📣 ${esc(notice())}</b>` : sel >= 0 ? `Tap a station for <b>${esc(c.men[sel].name)}</b>` : esc(says()) || "Tap a man, then the station you want him at"}</p><div>${A()?.picking ? A().slots().map((z) => `<button class="am${sel >= 0 ? " rdy" : dtm && !z.men.length ? " idl" : ""}" data-do="aim" data-v="${z.v}" aria-pressed="${z.men.includes(sel) || cam.at === z.v}" style="--c:${z.col}"><i>${z.icon} ${left(z)}</i><span>${esc(z.name)}</span></button>`).join("") + `<button class="am${sel >= 0 ? " rdy" : ""}" data-do="aim" data-v="rest"${sel < 0 ? " disabled" : ""} style="--c:#94a3b8"><i>😴</i><span>Rest</span></button>` : sendBtns(sel)}</div>`);
       put(box("sst-men", tr), menRow(c, sel, false));
     } else {
       drop("sst-bar", "sst-send", "sst-men"); head = false;
@@ -4377,8 +3225,8 @@ html.sst-ph #training .sst .mc{gap:8px}html.sst-ph #training .sst .mh{margin-bot
 @media (min-width:600px) and (min-height:501px){html.sst-ph #sst-top{height:210px}html.sst-ph #sst-men .mn{flex:1 0 62px}}
 @media (orientation:portrait) and (max-width:600px) and (max-height:760px){#sst-bar{min-height:40px;padding-top:2px;padding-bottom:2px}#sst-bar button{min-height:36px}html.sst-ph #sst-top{height:clamp(118px,calc(100dvh - 501px),240px);padding:4px 8px}html.sst-ph #training .sst .mh{margin-bottom:3px}html.sst-ph #training .sst .hint{padding:8px}html.sst-ph #sst-ctl{padding:4px 8px}html.sst-ph #sst-ctl button{min-height:44px}#sst-send{padding:4px 8px}#sst-send p{display:none}#sst-send button{min-height:44px}#sst-men{padding:3px 8px 5px}#sst-men .mn{padding:3px 2px}}
 @media (orientation:landscape) and (max-height:500px){html.sst-ph #training{--fw:min(56vw,calc(100vh*1.357));padding-left:var(--fw)}html.sst-ph .yardrow{position:fixed;left:0;top:0;bottom:0;width:var(--fw);background:#060a14;display:grid!important;align-items:center}html.sst-ph .tray{display:none}html.sst-ph.sst-head .yardrow{display:none!important}html.sst-ph #sst-top{height:128px}html.sst-ph #sst-set{max-height:92vh;left:var(--fw)}html.sst-ph #sst-ctl button{min-height:42px}}
-#sst-top .snd{flex:none;margin:0 0 7px;padding:7px 8px 8px;border-radius:10px;background:#101a2e;border:1px solid #2a3c66}#sst-top .snd.rdy{border-color:#ffd34d;background:#2a2410}#sst-top .snd p{margin:0 0 6px;font-size:13px;line-height:1.25;color:#cbd5e1}#sst-top .snd p b{color:#ffe08a}#sst-top .snd .nt{color:#fff;font-weight:700}#sst-top .snd div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}#training #sst-top .snd button{display:flex;align-items:center;gap:4px;min-width:0;min-height:29px;padding:2px 6px;border-radius:8px;background:#1a2337;border:1px solid color-mix(in srgb,var(--c) 45%,#22304d);color:#e6ebf5;font-size:11.5px;font-weight:700;text-align:left;line-height:1.05}#training #sst-top .snd button span{flex:1;min-width:0}#training #sst-top .snd button small{color:#9fb0c8;font-size:10.5px}#training #sst-top .snd button i{font-style:normal}#training #sst-top .snd button:hover{background:#2a3c66}#training #sst-top .snd.rdy button:hover{background:#15803d}#training #sst-top .snd button[aria-pressed="true"]{background:color-mix(in srgb,var(--c) 30%,#1a2337);border-color:var(--c)}#sst-top .snd button:disabled{opacity:.45}
-.sst .gd h6 small{margin-left:7px;color:#9fb0c8;font-weight:600;font-size:11px}.sst .idle{display:flex;flex-wrap:wrap;gap:4px}#training .sst .idle button{padding:4px 8px;border-radius:99px;background:#141b2b;border:1px solid #2a3242;color:#8791ab;font-size:11px;font-weight:600;filter:grayscale(1)}#training .sst .idle button:hover{color:#fff;background:#2a3242}#training .sst .idle button[aria-pressed="true"]{color:#fff;border-color:#fff;filter:none}#training .sst .gd h6.idh{color:#8791ab}#training #sst-send button.idl{opacity:.5;filter:grayscale(1)}
+#sst-top .snd{flex:none;margin:0 0 7px;padding:7px 8px 8px;border-radius:10px;background:#101a30;border:1px solid #2a3c66}#sst-top .snd.rdy{border-color:#ffd34d;background:#241f10}#sst-top .snd p{margin:0 0 6px;font-size:13px;line-height:1.25;color:#cbd5e1}#sst-top .snd p b{color:#ffe08a}#sst-top .snd .nt{color:#fff;font-weight:700}#sst-top .snd div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}#training #sst-top .snd button{display:flex;align-items:center;gap:4px;min-width:0;min-height:29px;padding:2px 6px;border-radius:8px;background:#1a2337;border:1px solid color-mix(in srgb,var(--c) 45%,#22304d);color:#e6ebf5;font-size:11.5px;font-weight:700;text-align:left;line-height:1.05}#training #sst-top .snd button span{flex:1;min-width:0}#training #sst-top .snd button small{color:#9fb0c8;font-size:10.5px}#training #sst-top .snd button i{font-style:normal}#training #sst-top .snd button:hover{background:#2a3c66}#training #sst-top .snd.rdy button:hover{background:#15803d}#training #sst-top .snd button[aria-pressed="true"]{background:color-mix(in srgb,var(--c) 30%,#1a2337);border-color:var(--c)}#sst-top .snd button:disabled{opacity:.45}
+#sst-top .snd.two div{grid-template-columns:repeat(2,minmax(0,1fr))}.sst .gd h6 small{margin-left:7px;color:#9fb0c8;font-weight:600;font-size:11px}.sst .idle{display:flex;flex-wrap:wrap;gap:4px}#training .sst .idle button{padding:4px 8px;border-radius:99px;background:#161c2a;border:1px solid #2a3244;color:#8b95a9;font-size:11px;font-weight:600;filter:grayscale(1)}#training .sst .idle button:hover{color:#fff;background:#2a3244}#training .sst .idle button[aria-pressed="true"]{color:#fff;border-color:#fff;filter:none}#training .sst .gd h6.idh{color:#8b95a9}#training #sst-send button.idl{opacity:.5;filter:grayscale(1)}
 html.sst-dt #training>.dthead,html.sst-dt #training>.dtcorner,html.sst-dt #training>.dtbelow{display:none!important}html.sst-dt{overflow:hidden;scrollbar-gutter:auto}
 html.sst-dt #training.dtx{padding:8px 10px;background:linear-gradient(#0e1c45,#070d1f 220px);align-content:start;overflow:auto}html.sst-dt #training.dtx>*{max-width:none!important;margin:0!important}
 html.sst-dt:not(.sst-ph){--fw:calc((100vh - 66px - 62px)*1.62)}html.sst-dt:not(.sst-ph) #training{grid-template-columns:232px minmax(0,max(420px,var(--fw))) minmax(330px,1fr)!important;grid-template-rows:auto auto 1fr!important;grid-template-areas:"b b b" "l c r" "l f r"!important}
@@ -4391,294 +3239,11 @@ html:not(.sst-ph) #sst-top .tabs{gap:3px}html:not(.sst-ph) #sst-top .tabs button
 #sst-cam{display:flex;gap:6px;padding:6px 8px}#sst-cam button{flex:none;min-width:46px;min-height:36px;border-radius:12px;background:#233150;border:1px solid #2d3b5e;color:#fff;font-weight:800;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center}#sst-cam button:hover{background:#2d3f68}#training #sst-cam .cm{flex:1;min-width:0;gap:8px;font-size:13px;white-space:nowrap;overflow:hidden}#sst-cam .cm small{font-size:11.5px;color:#9fb0c8}html.sst-bo .yardrow{outline:4px solid #ffd34d!important;outline-offset:-1px;border-radius:10px}#training .sst button.bo{flex:none;width:auto;min-width:0;padding:0 12px;border:0;border-radius:12px;background:#ffd34d;color:#111;font-size:13px;font-weight:900;white-space:nowrap;display:flex;align-items:center;gap:8px}#training .sst button.bo small{color:#3a2a00;font-size:11.5px;font-weight:700}html.sst-ph #training .sst button.bo{font-size:11px;padding:0 8px;min-height:34px}
 #training #sst-cam .cm[aria-pressed="true"]{background:#1c2740;border:2px solid var(--c)}
 html.sst-dt:not(.sst-ph){--fw:calc((100vh - 66px - 122px)*1.62)}html.sst-dt:not(.sst-ph) #training{grid-template-rows:auto auto auto 1fr!important;grid-template-areas:"b b b" "l c r" "l f r" "l z r"!important}html:not(.sst-ph) #sst-cam{align-self:start}#sst-cam{grid-area:z}html.sst-dt.sst-ph #sst-cam{order:3;padding:5px 8px 0}html.sst-dt.sst-ph #sst-cam button{min-height:38px}html.sst-dt.sst-ph #sst-top{height:clamp(104px,calc(100dvh - 61.8vw - 276px),420px)!important}
-@media (orientation:landscape) and (max-height:500px){#sst-top .gt{font-size:10px!important}#sst-top .gt td:first-child{max-width:70px}html.sst-dt.sst-ph #sst-top{height:128px!important}html.sst-dt.sst-ph #sst-ctl button{font-size:9.5px;letter-spacing:-.04em}html.sst-dt.sst-ph #sst-top .tabs button{padding:6px 8px;font-size:11.5px}html.sst-dt.sst-ph #training.dtx{--fw:min(56vw,calc(100vh*1.62));padding-left:var(--fw)}}`;
+@media (orientation:landscape) and (max-height:500px){#sst-top .gt{font-size:9.5px!important}#sst-top .gt td:first-child{max-width:70px}html.sst-dt.sst-ph #sst-top{height:128px!important}html.sst-dt.sst-ph #sst-ctl button{font-size:9.5px;letter-spacing:-.04em}html.sst-dt.sst-ph #sst-top .tabs button{padding:6px 8px;font-size:11.5px}html.sst-dt.sst-ph #training.dtx{--fw:min(56vw,calc(100vh*1.62));padding-left:var(--fw)}}`;
   window.__sbxSocSt = { draw, dt: DX, cam, get arming() { return !!arm; } };
   const look = () => { try { pieOn = piesOn(); const on = wanted() && (isST() || isDT()); roomOn = on && roomy(); if (on) { pieHook(T()?.ground); seatHook(T()?.field); } } catch (_) {} };
   draw(); look(); { const pg = $("training"); if (pg) new MutationObserver(() => setTimeout(() => { look(); draw(); }, 0)).observe(pg, { attributes: true, attributeFilter: ["hidden"] }); }   // no half second of the wrong trainer first
   setInterval(() => { if (!document.hidden) { look(); draw(); } }, 500);
-})();
-
-// 📖 Soccer station walk-through (Benton, Jan 2 2027: "On first open for ST+ and DT+ would be good"). Shows by itself once for each trainer, then only from its button.
-//  - It sits over the Trainer's Assistant panel (on phones, the strip above the field), never over the field, the men or the Send buttons of a phone. Picking a man closes it. In the Deluxe Trainer the kit's own zoom
-//    shows the station a step is about; in the ST++ an outline is drawn round it. Nothing is trained, sent or moved.
-//  - Names, skills and how many men fit are read live from the trainers (soccer-drills.js, soccer-st.js). Only the one line on what a man does there is written here (SAY).
-//    Facts only: what a station is, never what to train.
-//  - Grumpy Mode and the mute list count (kind "socwalk" in kit.js). Seen: sbx-socwalk {st, dt}. Switch: socguide.
-(() => {
-  "use strict";
-  if (!/^\/soccer(?:\/|$)/.test(location.pathname) || window.top !== window || window.__sbxSocGuide) return;
-  const $ = (id) => document.getElementById(id), R = document.documentElement, SEEN = "sbx-socwalk", ID = "sbx-socwalk";
-  const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (_) { return {}; } };
-  const off = (k) => read("sbx-features")[k] === false || (read("sbx-sport").off || []).includes(k);
-  const quiet = () => read("sbx-features").grumpy === true || (read("sbx-pops").mute || []).includes("socwalk");
-  const NAMES = { runPower: "Running", kickPower: "Kicking", aim: "Aiming", dribble: "Dribbling", drive: "Driving", intercept: "Intercepting", reaction: "Reaction", jumpSkill: "Jumping", catchSkill: "Catching" };
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  // what a man does there. ST++ stations go by name, the Deluxe Trainer's by SmallBall's own id
-  const SAY = {
-    st: { "Shooting line": "One man shoots until he's out of TP or maxed, then rests, and the next man steps up. No keeper needed.", Goal: "He stands in the orange Keeper box and saves what the shooting line sends him, so he needs a shooter.", Keeper: "He stands in the orange Keeper box and saves what the shooting line sends him, so he needs a shooter.",
-      "Dribble box": "The man with the ball keeps it moving inside the box while the others try to win it.", "Passing circle": "The men pass the ball around the ring and cut off passes.", "1-on-1": "One man keeps the ball and another tries to take it. They swap jobs, and a third man waits his turn." },
-    dt: { goal: "He saves what the men at Shots send him, so he needs a shooter.", shot: "The men take turns shooting at the goal.", play: "The men stand around the circle, pass the ball and cut off passes.", drive: "Men carry the ball along the lane. With more men there, the others try to win it.",
-      dribble1: "He weaves the ball through the cones. There are two lines, one on each side of the passing circle.", wall: "He kicks the ball against the wall and plays it again when it comes back.", kick: "He kicks as far as he can, and the distance shows on the field.", catch: "The cannon fires balls and the men run to cut them out.", react: "Fast footwork at the little ladder.", run: "He runs laps around the whole field, and every lap is timed." } };
-  const T = () => { try { return window.trainer || null; } catch (_) { return null; } };
-  // which trainer is open and ready: "st", "dt" or ""
-  function open() {
-    const t = T(), pg = $("training"), a = window.__sbxSocSt; if (!a || !t?.club?.men?.length || !t.field || t.field.ready === false || !pg || pg.hidden || !$("sst-top") || !R.classList.contains("sbx-sst")) return "";
-    if (R.classList.contains("sst-dt")) return "dt"; const d = window.__sbxSocDrills; return !off("socdrills") && d?.picking && !a.arming ? "st" : "";
-  }
-  const clubOf = () => T().club.name + "|" + T().club.men[0]?.name;
-  function steps(m) {
-    const tap = Math.min(innerWidth, screen.width || innerWidth) < 1000 ? "Tap" : "Click", zs = (m === "dt" ? window.__sbxSocSt.dt : window.__sbxSocDrills).slots(), two = m === "dt" && zs.some((z) => z.v === "dribble2");
-    const mid = zs.filter((z) => z.v !== "dribble2").map((z) => ({ v: z.v, h: z.icon + " " + (two && z.v === "dribble1" ? "Cones" : z.name), p: SAY[m][m === "dt" ? z.v : z.name] || "", c: z.col, skills: z.reps.map((k) => NAMES[k] || k), room: z.max === 1 ? (two && z.v === "dribble1" ? "1 man at each line" : "Room for 1 man") : z.max > 5 ? "Room for as many as you like" : `Room for ${z.max} men` }));
-    return [{ h: m === "dt" ? "⭐ The Deluxe Trainer" : "🎯 The ST++", p: `${tap} a man, then ${tap.toLowerCase()} the station you want him at. Training uses his TP, and Rest brings it back.` }, ...mid,
-      { h: "👟 Boots Off", p: m === "dt" ? "Men earn Running and Reaction as they move, and that uses TP. Boots Off stops those two, except at stations made for them. It starts off here." : "Men can earn Running and Reaction as they move, and that uses TP. Boots Off stops those two, except in the Dribble box. It starts on here." }];
-  }
-
-  let G = null, tried = "";   // G = the walk-through that is up: trainer, club, steps, which one
-  const mark = (m) => { const s = read(SEEN); if (s[m]) return; s[m] = Date.now(); try { localStorage.setItem(SEEN, JSON.stringify(s)); } catch (_) {} };
-  function start(m) { stop(); css(); try { T().ground.selected = -1; } catch (_) {} G = { m, club: clubOf(), s: steps(m), n: 0 }; mark(m); show(); }
-  function stop() { if (!G) return; const dt = G.m === "dt"; G = null; $(ID)?.remove(); $(ID + "-o")?.remove(); if (dt) zoom(""); }
-  // the kit's own Deluxe Trainer zoom. The track runs round everything, so that one is the whole field
-  function zoom(v) { const c = window.__sbxSocSt?.cam; if (!c) return; c.at = c.on && v && v !== "run" ? v : ""; c.box = null; window.__sbxSocSt.draw(); }
-  function show() {
-    const s = G.s[G.n], end = G.n === G.s.length - 1; let e = $(ID); if (!e) { e = document.createElement("div"); e.id = ID; e.setAttribute("role", "region"); e.setAttribute("aria-label", "Station walk-through"); $("training").append(e); }
-    const had = e.contains(document.activeElement) && document.activeElement.dataset.g;
-    e.innerHTML = `<div class="sgd-t"><span>${G.n + 1} of ${G.s.length}</span><button data-g="x">Skip ✕</button></div><div class="sgd-b" aria-live="polite"><h3 style="--c:${s.c || "#ffd34d"}">${esc(s.h)}</h3><p>${esc(s.p)}</p>${s.skills?.length ? `<p class="sgd-k"><small>Trains</small>${s.skills.map((k) => `<em>${esc(k)}</em>`).join("")}</p><p class="sgd-r">${esc(s.room)}</p>` : ""}${quietLink()}</div><div class="sgd-n"><button data-g="b"${G.n ? "" : " disabled"}>‹ Back</button><button class="sgd-go" data-g="n">${end ? "Done" : G.n ? "Next ›" : "Show me ›"}</button></div>`;
-    if (G.m === "dt") zoom(s.v || ""); place(); if (had) e.querySelector(`[data-g="${had}"]:not([disabled])`)?.focus();
-  }
-  const quietLink = () => G.n ? "" : `<button class="sgd-q" data-g="q">🔕 Don't show me walk-throughs here</button>`;
-  // over the panel. On a phone: the strip above the field (the top of the right side when the phone lies on its side)
-  function place() {
-    const e = $(ID); if (!e) return; const p = $("sst-top")?.getBoundingClientRect(), c = T().ground.canvas.getBoundingClientRect(); if (!p) return; let x = p.left, y = p.top, w = p.width, h = Math.min(p.height, innerHeight - p.top - 6);
-    // the men, the Send buttons and the controls stay free (Jan 2: it lay over them, so "Send to" looked broken)
-    if (R.classList.contains("sst-ph")) { x = 0; w = innerWidth; y = 0; h = p.bottom; if (c.right < innerWidth * .75) { x = c.right + 2; w = innerWidth - x; const z = $("sst-cam")?.getBoundingClientRect(); if (z?.height && Math.abs(z.top - h) < 4) h = z.bottom; } }   // on its side there is little room: the zoom row too, this does the zooming
-    const k = [x, y, w, h].map(Math.round).join(); if (e._k !== k) { e._k = k; e.classList.toggle("sgd-s", h < 260); e.classList.toggle("sgd-xs", h < 156); e.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`; } ring(c);
-  }
-  // the outline round an ST++ station, found by asking the trainer which station each bit of grass belongs to
-  const boxes = {};
-  function area(v) { if (boxes[v]) return boxes[v]; const u = window.__sbxSocDrills.under, o = []; for (let x = -52; x <= 20; x++) for (let y = -36; y <= 40; y++) if (u(x, y) === v) o.push([x, y]); return o.length ? boxes[v] = o : null; }
-  function ring(c) {
-    const s = G.s[G.n], a = G.m === "st" && s.v ? area(s.v) : null; let o = $(ID + "-o"); if (!a) return void o?.remove();
-    const g = T().ground; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y] of a) { const [u, w] = g.client(x, y); x0 = Math.min(x0, u); x1 = Math.max(x1, u); y0 = Math.min(y0, w); y1 = Math.max(y1, w); }
-    if (!o) { o = document.createElement("div"); o.id = ID + "-o"; o.setAttribute("aria-hidden", "true"); $("training").append(o); } x0 = Math.max(x0 - 6, c.left); y0 = Math.max(y0 - 6, c.top);
-    o.style.cssText = `left:${x0}px;top:${y0}px;width:${Math.min(x1 + 6, c.right) - x0}px;height:${Math.min(y1 + 6, c.bottom) - y0}px;--c:${s.c}`;
-  }
-  document.addEventListener("click", (e) => {
-    const again = e.target.closest?.("[data-sgd-open]"); if (again) { const m = open(); if (m) start(m); return; }
-    const b = e.target.closest?.(`#${ID} [data-g]`); if (!b || !G) return; const a = b.dataset.g;
-    if (a === "q") { const p = read("sbx-pops"); p.mute = [...new Set([...(Array.isArray(p.mute) ? p.mute : []), "socwalk"])]; try { localStorage.setItem("sbx-pops", JSON.stringify(p)); } catch (_) {} return stop(); }
-    if (a === "x" || (a === "n" && G.n === G.s.length - 1)) return stop(); G.n = Math.max(0, G.n + (a === "b" ? -1 : 1)); show();
-  });
-  document.addEventListener("keydown", (e) => { if (!G || !$(ID)?.contains(document.activeElement)) return; if (e.key === "Escape") { e.stopPropagation(); stop(); } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") $(ID).querySelector(`[data-g="${e.key === "ArrowRight" ? "n" : "b"}"]:not([disabled])`)?.click(); }, true);
-
-  // the button that brings it back, on the Stations tab. The panel is redrawn often, so it is put back each time
-  function button() { const g = document.querySelector("#sst-top .gd"); if (!g || g.querySelector("[data-sgd-open]")) return; const b = document.createElement("button"); b.className = "sgd-open"; b.dataset.sgdOpen = ""; b.textContent = "📖 Walk me through the stations"; const h = [...g.children].filter((x) => x.tagName === "H5").pop(); h ? h.before(b) : g.append(b); }
-  function tick() {
-    if (off("socguide")) { stop(); document.querySelectorAll("[data-sgd-open]").forEach((b) => b.remove()); return; }
-    const m = open(); if (!m) { stop(); tried = ""; return; } css(); button();
-    if (G) { if (G.m !== m || G.club !== clubOf() || T().ground.selected >= 0) stop(); else place(); return; }
-    // a moment after the trainer opens, so the men are on their rest spots first
-    if (tried.split("@")[0] !== m) { tried = m + "@" + Date.now(); return; } if (Date.now() - +tried.split("@")[1] < 1500) return;
-    if (read(SEEN)[m] || quiet() || $("clipboard")?.getClientRects().length || $("dtauto")?.getAttribute("aria-pressed") === "true") return; start(m);
-  }
-  function css() {
-    if ($("sgd-css")) return; const s = document.createElement("style"); s.id = "sgd-css"; s.textContent = `
-#${ID}{position:fixed;z-index:60;box-sizing:border-box;display:flex;flex-direction:column;padding:12px 14px;border:2px solid #f5b301;border-radius:12px;background:#0b1220;color:#ede6d3;font:600 16px/1.4 Inter,system-ui,sans-serif;text-align:left}
-#${ID} *{box-sizing:border-box}#${ID} button,.sgd-open{all:unset;box-sizing:border-box;cursor:pointer;touch-action:manipulation;text-align:center}#${ID} button:focus-visible,.sgd-open:focus-visible{outline:3px solid #fff;outline-offset:2px}#${ID} button[disabled]{opacity:.35;cursor:default}
-#${ID} .sgd-t{display:flex;justify-content:space-between;align-items:center;flex:none;color:#b9c3d6;font-size:14px}#${ID} .sgd-t button{min-height:40px;padding:0 10px;color:#ffe08a;font-weight:700}
-#${ID} .sgd-b{flex:0 1 auto;min-height:0;overflow:auto}#${ID} h3{all:unset;display:block;margin:4px 0 8px;padding-left:10px;border-left:5px solid var(--c);font:800 21px/1.2 Inter,system-ui,sans-serif;color:#fff}#${ID} p{margin:0 0 10px;color:#ede6d3}
-#${ID} .sgd-k{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#${ID} small{font-size:14px;color:#b9c3d6}#${ID} em{font-style:normal;padding:3px 10px;border-radius:99px;background:#2c3c6c;color:#fff;font-size:15px;font-weight:700}#${ID} .sgd-r{font-size:14px;color:#b9c3d6}
-#${ID} .sgd-n{display:flex;gap:8px;flex:none;margin-top:4px}#${ID} .sgd-n button{flex:1;min-height:46px;border-radius:99px;background:#1a2337;font-weight:800}#${ID} .sgd-n .sgd-go{flex:2;background:#f5b301;color:#111}
-#${ID} .sgd-q{flex:none;margin-top:6px;min-height:32px;font-size:13px;color:#9fb0c8}
-html.sst-ph #${ID}{border-width:0 0 2px;border-radius:0;padding:6px 12px 10px;font-size:15px;line-height:1.35}html.sst-ph #${ID} h3{font-size:18px;margin:0 0 5px}html.sst-ph #${ID} p{margin-bottom:6px}html.sst-ph #${ID} .sgd-t button{min-height:36px}html.sst-ph #${ID} .sgd-n{margin-top:auto}
-/* little room under the field: every button in one row, skills beside the name */
-html.sst-ph #${ID}.sgd-s{display:grid;grid-template:auto 1fr / minmax(0,1fr) auto;gap:3px 8px;padding:3px 12px 4px;font-size:14px;line-height:1.3}#${ID}.sgd-s .sgd-b{grid-area:2/1/3/3;display:flex;flex-wrap:wrap;align-content:start;align-items:center;gap:3px 10px}#${ID}.sgd-s .sgd-b p{flex:0 1 auto;margin:0}#${ID}.sgd-s .sgd-b p:not(.sgd-k,.sgd-r){order:1;flex-basis:100%}#${ID}.sgd-s .sgd-r{order:2}#${ID}.sgd-xs .sgd-r{display:none}#${ID}.sgd-s h3{margin:0!important;font-size:16px!important}#${ID}.sgd-s .sgd-k{gap:4px}#${ID}.sgd-s .sgd-k small{display:none}#${ID}.sgd-s em{padding:2px 7px;font-size:13px}#${ID}.sgd-s .sgd-t{gap:10px}#${ID}.sgd-s .sgd-n{margin:0;gap:6px}#${ID}.sgd-s .sgd-n button{min-height:40px;padding:0 13px;white-space:nowrap}#${ID}.sgd-s .sgd-q{order:3;margin:0;min-height:30px;text-align:left;text-decoration:underline}
-#${ID}-o{position:fixed;z-index:5;box-sizing:border-box;pointer-events:none;border:4px solid var(--c);border-radius:14px;animation:sgd-p 1.1s ease-in-out infinite alternate}@keyframes sgd-p{to{opacity:.35}}@media(prefers-reduced-motion:reduce){#${ID}-o{animation:none}}
-.sgd-open{display:block;width:100%;margin:0 0 8px;padding:8px 10px;border-radius:9px;background:#1a2337;color:#ffe08a;font:700 14px/1.2 Inter,system-ui,sans-serif}`; document.head.append(s);
-  }
-  window.__sbxSocGuide = { start: () => { const m = open(); if (m) start(m); }, stop, get on() { return G && { trainer: G.m, step: G.n, of: G.s.length }; } };
-  new MutationObserver(() => { if (!off("socguide") && open()) button(); }).observe(document.body, { childList: true, subtree: true });
-  setInterval(() => { if (!document.hidden) try { tick(); } catch (_) {} }, 300);
-  addEventListener("resize", () => { if (G) place(); });
-})();
-
-// ✅ Finish training + the training report, soccer (Benton, Jan 2 2027: "A proper finish training and training report for soccer ST and DT").
-// One Finish button in both trainers. What it does:
-//  1. Holds the practice still, so nobody spends another TP while you read.
-//  2. Waits for the last reps to reach SmallBall. SmallBall's page sends its own reps in batches, before and after you press; this only watches them go.
-//  3. Reads your club from SmallBall once more and shows what each man gained, the TP he used and the time. Baseball's report, with soccer's nine skills:
-//     Simple (numbers only, the one that opens) or Pictures (Benton, Dec 26: numbers first, pictures one press away).
-//  "Keep training" lets the men go on from exactly where they stood. "Done" opens your club page with SmallBall's own link.
-// A session runs from when you open the trainer for a club until Done, and lives in this tab only (sessionStorage sbx-soc-fin). Away from the trainer 30 minutes = a new one.
-// READ ONLY: one GET of your own club when the trainer opens, one or two when you finish. Never sends training, never moves a man, never changes a lineup.
-// Off: sbx-features socfin = false, or "off": ["socfin"] in docs/soccer/flip.json. Test: scripts/soccer-finish-test.mjs
-(() => {
-  "use strict";
-  if (!/^\/soccer(?:\/|$)/.test(location.pathname) || window.top !== window || window.__sbxSocFin) return;
-  const SK = [["runPower", "RUN", "Running", "🏃"], ["kickPower", "KIK", "Kicking", "🦵"], ["aim", "AIM", "Aiming", "🎯"], ["dribble", "DRB", "Dribbling", "⚽"], ["drive", "DRV", "Driving", "💨"], ["intercept", "INT", "Intercepting", "🛡"], ["reaction", "REA", "Reaction", "⚡"], ["jumpSkill", "JMP", "Jumping", "⬆️"], ["catchSkill", "CAT", "Catching", "🧤"]];
-  const TIER = ["#6b7280", "#a16207", "#cbd5e1", "#a3e635", "#16a34a", "#06b6d4", "#2563eb", "#8b5cf6", "#ec4899", "#dc2626", "#facc15"];
-  const KEY = "sbx-soc-fin", GAP = 30 * 6e4, $ = (id) => document.getElementById(id), zz = (n) => new Promise((r) => setTimeout(r, n));
-  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";"), last = (n) => String(n).trim().split(/\s+/).pop();
-  const jget = (st, k) => { try { const v = JSON.parse(st.getItem(k) || "null"); return v && typeof v === "object" ? v : {}; } catch (_) { return {}; } };
-  const wanted = () => jget(localStorage, "sbx-features").socfin !== false && !(jget(localStorage, "sbx-sport").off || []).includes("socfin");
-  const T = () => { try { return window.trainer || null; } catch (_) { return null; } };
-  const open = () => { const t = $("training"); return location.hash === "#/training" && !!t && !t.hidden; };
-  const clubId = () => { let v = $("pickclub")?.value; if (!v) try { v = localStorage.getItem("smallball-soccer-last-club"); } catch (_) {} return /^\d+$/.test(v || "") ? String(v) : ""; };
-  const one = (v) => Math.round(v * 10) / 10, num = (v) => one(Math.abs(v)).toFixed(1), sg = (v) => (v > 0 ? "+" : "−") + num(v);
-
-  // ── watching SmallBall's own saves go out: how many are on their way, and what it took or turned down ──
-  let fly = 0, lastSave = 0; const own = window.fetch;
-  window.fetch = function (u, o) {
-    const p = own.apply(this, arguments);
-    try {
-      const m = /\/soccer\/api\/clubs\/(\d+)\/train$/.exec(String(u && u.url || u).split("?")[0]);
-      if (m && o && o.method === "POST") {
-        const pts = JSON.parse(o.body).points || []; fly++;
-        const end = (ok) => { fly--; lastSave = Date.now(); const s = S[m[1]]; if (!s) return; for (const q of pts) { const n = +q.n || 0; if (ok) s.took[q.man] = (s.took[q.man] || 0) + n; else s.no += n; } };
-        p.then((r) => end(r.ok), () => end(false));
-      }
-    } catch (_) {}
-    return p;
-  };
-
-  // ── sessions: what every man had when the trainer opened ──
-  const S = jget(sessionStorage, KEY); let reading = "", tryAt = 0, savedAt = 0;
-  const keep = () => { savedAt = Date.now(); try { sessionStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} };
-  async function club(id) {
-    const r = await own.call(window, "/soccer/api/clubs/" + Number(id), { credentials: "same-origin", cache: "no-store", signal: AbortSignal.timeout(12000) }); if (!r.ok) throw new Error(String(r.status));
-    const d = await r.json(); if (!d || !d.club || !Array.isArray(d.men) || !d.men.length) throw new Error("shape");
-    return { name: String(d.club.name ?? ""), shirt: /^#[0-9a-f]{3,8}$/i.test(d.club.kit?.shirt || "") ? d.club.kit.shirt : "#1d4fb8", men: d.men.map((m, i) => ({ id: String(m.man_id), no: +m.number || i + 1, name: String(m.name ?? ""), tp: +m.tp || 0, r: m.reps == null ? null : +m.reps, s: SK.map(([k]) => +(m.skill || {})[k] || 0) })) };
-  }
-  async function begin(id) {
-    if (reading === id || Date.now() < tryAt) return; reading = id; const at = Date.now();
-    try { const c = await club(id), men = {}; for (const m of c.men) men[m.id] = { s: m.s, r: m.r, tp: m.tp }; S[id] = { at, seen: Date.now(), men, took: {}, no: 0 }; keep(); } catch (_) { tryAt = Date.now() + 5000; }
-    reading = "";
-  }
-
-  // ── holding the practice still: the page's field simply isn't moved on. Everyone stays where he is, and the page sends what he has earned so far ──
-  let still = false; const held = new WeakSet();
-  function hold(f) { if (!f || held.has(f) || typeof f.step !== "function") return; held.add(f); const step = f.step; f.step = function (...a) { if (!still) return step.apply(this, a); }; }
-
-  // ── the sums ──
-  const star = (s) => Math.max(1, Math.ceil(s.slice(0, 7).reduce((a, b) => a + b, 0) / 70 - 1e-9));   // SmallBall's own: the average of the seven outfield skills, rounded up to the next ten
-  function sums(c, s) {
-    const W = { name: c.name, shirt: c.shirt, men: [], cu: SK.map(() => 0), cd: SK.map(() => 0), up: 0, down: 0, tp: 0, big: [], no: s.no, mins: Math.max(1, Math.round((Date.now() - s.at) / 6e4)) };
-    for (const m of c.men) {
-      const b = s.men[m.id]; if (!b) continue; const g = m.s.map((v, i) => one(v - b.s[i])), up = g.reduce((a, v) => a + Math.max(0, v), 0), down = g.reduce((a, v) => a + Math.max(0, -v), 0);
-      const reps = m.r != null && b.r != null && m.r >= b.r ? m.r - b.r : s.took[m.id] || 0, tp = Math.round(reps);   // one rep = one TP. SmallBall counts his reps itself
-      g.forEach((v, i) => { if (v > 0) W.cu[i] += v; else W.cd[i] -= v; }); W.up += up; W.down += down; W.tp += tp;
-      const a = star(b.s), z = star(m.s); if (z > a) W.big.push([200 + z, z + "★", "<b>" + esc(m.name) + "</b> is now " + z + "★", z]);
-      m.s.forEach((v, i) => { const t = Math.floor(v / 10); if (t > Math.floor(b.s[i] / 10) && t >= 4) W.big.push([v, String(t * 10), "<b>" + esc(m.name) + "</b> " + (t === 10 ? "maxed " : "reached " + t * 10 + " ") + SK[i][2], t]); });
-      W.men.push({ ...m, was: b.s, g, up, down, used: tp, left: Math.max(0, Math.floor(m.tp)) });
-    }
-    W.big.sort((a, b) => b[0] - a[0]); W.did = W.men.filter((m) => m.up || m.used); W.sat = W.men.filter((m) => !(m.up || m.used)); return W;
-  }
-  const order = (W, k) => W.did.slice().sort((a, b) => (k < 0 ? 0 : b.g[k] - a.g[k]) || b.up - a.up);
-  const text = (W) => "📋 Training report · " + W.name + " (soccer)\n" + W.did.length + " men · " + W.tp + " TP used · +" + num(W.up) + " skill" + (W.down >= .05 ? " · −" + num(W.down) + " slipped" : "") + " · " + W.mins + " min\n" +
-    order(W, -1).map((m) => "• " + m.name + ": " + (m.g.map((v, i) => v ? SK[i][2] + " " + Math.floor(m.was[i]) + "→" + Math.floor(m.s[i]) + " (" + sg(v) + ")" : "").filter(Boolean).join(", ") || "no change yet")).join("\n");
-
-  // ── Simple ──
-  function simple(W, k) {
-    const cnt = {}; W.men.forEach((m) => { const l = last(m.name); cnt[l] = (cnt[l] || 0) + 1; }); const short = (m) => (cnt[last(m.name)] > 1 ? m.name.trim()[0] + ". " : "") + last(m.name);
-    const nil = SK.map((_, i) => !W.did.some((m) => m.g[i])), td = (v, i, c = "") => '<td class="' + (v > 0 ? "gn" : "rd") + c + (nil[i] ? " nil" : "") + '">' + (v ? '<i class="pl">' + (v > 0 ? "+" : "") + "</i>" + (v < 0 ? "−" : "") + num(v) : "") + "</td>";
-    return '<p class="sum"><b class="gn">+' + num(W.up) + "</b> skill for <b>" + W.tp + "</b> TP" + (W.down >= .05 ? " · −" + num(W.down) + " slipped" : "") + "</p>" +
-      '<table><thead><tr><th></th>' + SK.map(([, a, n], i) => '<th class="' + (nil[i] ? "nil" : "") + '"><button type="button" data-k="' + i + '" aria-pressed="' + (k === i) + '" aria-label="Sort by ' + n + '" title="' + n + ": put the men who gained most first\">" + a + "</button></th>").join("") + '<th>Total</th><th><i class="pl">TP used</i><i class="ab">TP</i></th><th class="lf">TP left</th></tr></thead><tbody>' +
-      order(W, k).map((m) => '<tr><td title="' + esc(m.name) + '"><i class="pl">' + esc(m.name) + '</i><i class="ab">' + esc(short(m)) + "</i></td>" + m.g.map((v, i) => td(v, i)).join("") + td(m.up, -1, " tl") + "<td>" + m.used + '</td><td class="lf">' + m.left + "</td></tr>").join("") +
-      '<tr class="cl"><td>Club</td>' + W.cu.map((v, i) => td(v, i)).join("") + td(W.up, -1) + "<td>" + W.tp + '</td><td class="lf"></td></tr></tbody></table>' +
-      (W.sat.length ? '<p class="no">Didn\'t train: ' + W.sat.map((m) => esc(m.name) + " (" + m.left + " TP)").join(", ") + "</p>" : "");
-  }
-  // ── Pictures ──
-  function pics(W, k, all) {
-    const top = order(W, -1).filter((m) => m.up).slice(0, 3), hi = Math.max(.1, ...W.cu), few = all ? 99 : innerWidth <= 820 ? 2 : 4;
-    const shirt = (m, x = "") => '<span class="sh' + x + '"><svg viewBox="0 0 48 44" aria-hidden="true"><path d="M16 2 2 9l5 12 6-3v24h22V18l6 3 5-12L32 2c-2 5-14 5-16 0Z" fill="' + W.shirt + '" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/></svg><b>' + m.no + "</b></span>";
-    const step = (m, n) => m ? '<div class="st p' + n + '">' + shirt(m) + "<div><b>" + esc(m.name) + "</b><em>+" + num(m.up) + "</em></div></div>" : "<div></div>", ring = (n) => '<span class="ring" style="--p:' + Math.min(100, n) + '" title="' + n + ' TP left"><span>' + n + "<small>TP</small></span></span>";
-    const bar = (m, i) => { const v = m.s[i], o = m.was[i], x = m.g[i], t = Math.min(9, Math.floor(v / 10)) * 10, pc = (n) => Math.max(0, Math.min(100, (n - t) * 10)), a = pc(Math.min(o, v)), b = pc(Math.max(o, v));   // from one ten to the next
-      return '<div class="b' + (x < 0 ? " lo" : "") + '" title="' + SK[i][2] + ": " + num(o) + " → " + num(v) + '"><i>' + SK[i][3] + '</i><div class="tr" style="--c:' + TIER[t / 10] + '"><u style="width:' + a + '%"></u><u class="' + (x > 0 ? "ad" : "ls") + '" style="left:' + a + "%;width:" + Math.max(1.5, b - a) + '%"></u><span>' + SK[i][2] + " " + Math.floor(v) + "<s>" + (t + 10) + "</s></span></div><b>" + sg(x) + "</b></div>"; };
-    return '<div class="sfin-hero"><div class="bx pb"><div class="tt">Grew the most<span>' + W.did.length + " of " + W.men.length + ' trained</span></div><div class="pod">' + step(top[1], 2) + step(top[0], 1) + step(top[2], 3) + '</div></div><div class="bx"><div class="tt">Your club today<span><b>+' + num(W.up) + "</b> for " + W.tp + ' TP</span></div><div class="cols">' +
-      SK.map(([, a, n, e], i) => '<button type="button" data-k="' + i + '" aria-pressed="' + (k === i) + '" title="Put the men who gained most ' + n + ' first"><span class="up">' + (W.cu[i] ? "+" + num(W.cu[i]) : "") + '<u style="height:' + Math.round(W.cu[i] / hi * 78) + '%"></u></span><span class="ic">' + e + "</span><small>" + a + "</small></button>").join("") + "</div></div></div>" +
-      (W.big.length ? '<div class="big">' + W.big.slice(0, few).map((x) => '<span style="--c:' + TIER[x[3]] + '"><i>' + x[1] + "</i><span>" + x[2] + "</span></span>").join("") + (W.big.length > few ? '<button type="button" class="bt" data-all>+ ' + (W.big.length - few) + " more</button>" : "") + "</div>" : "") +
-      '<p class="key"><span><i style="background:#22c55e"></i>Gained</span>' + (W.down ? '<span><i style="background:#b91c1c"></i>Slipped</span>' : "") + "<span>A full bar = the next ten</span></p>" +
-      '<div class="g">' + order(W, k).map((m) => '<div class="m">' + shirt(m) + '<div class="n"><b>' + esc(m.name) + "</b>" + (m.up ? "<em>+" + num(m.up) + "</em> " : "") + "<small>" + m.used + " TP used</small></div>" + ring(m.left) + '<div class="bars">' + (m.g.map((x, i) => [x, i]).filter((z) => z[0]).sort((a, b) => (a[1] === k ? -1 : b[1] === k ? 1 : b[0] - a[0])).map((z) => bar(m, z[1])).join("") || "<small>No change yet</small>") + "</div></div>").join("") + "</div>" +
-      (W.sat.length ? '<div class="zz"><b>😴 Didn\'t train</b>' + W.sat.map((m) => "<span>" + shirt(m, " s") + esc(m.name) + " <small>" + m.left + " TP</small></span>").join("") + "</div>" : "");
-  }
-
-  // ── the report ──
-  let ov = null, back = null;
-  function close(go) {
-    if (!ov) return; ov.remove(); ov = null; if (go) { location.hash = go; for (let i = 1; i < 40; i++) setTimeout(() => { if (still && !ov && !open()) still = false; }, i * 50); setTimeout(() => { if (!ov) still = false; }, 2100); } else still = false;
-    if (!go && back?.isConnected) back.focus({ preventScroll: true }); back = null;
-  }
-  async function finish() {
-    const id = clubId(), t = T(); if (ov || !open() || !t?.club) return; back = document.activeElement;
-    hold(t.field); still = true; const t0 = Date.now(); css();
-    const me = ov = document.createElement("div"); ov.id = "sbx-sfin"; ov.innerHTML = '<div class="box sim" role="dialog" aria-modal="true" aria-label="Training report" tabindex="-1"><h3>✅ Training report</h3><p class="wait" role="status">Saving the last reps with SmallBall…</p></div>'; document.body.append(ov); const box = ov.firstChild; box.focus({ preventScroll: true });
-    try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (_) {}
-    // the page counts up reps four times a second, and sends the next batch half a second after the last. Quiet for over a second = all of it is in
-    while (me === ov && Date.now() - t0 < 15000 && (fly > 0 || Date.now() - Math.max(t0, lastSave) < 1100)) await zz(100);
-    const late = fly > 0, s = S[id]; let c = null; for (let i = 0; i < 3 && me === ov && !c; i++) { try { c = await club(id); } catch (_) { await zz(900); } }
-    if (me !== ov) return;
-    const acts = (x) => '<div class="acts"><p class="msg" role="status"></p>' + x + '<button type="button" class="bt" data-a="on">▶ Keep training</button><button type="button" class="bt go" data-a="done">✅ Done</button></div>';
-    const wire = () => { box.onclick = (e) => { const b = e.target.closest("[data-a]"); if (!b) return; const a = b.dataset.a; if (a === "on") return close(); if (a === "copy") return copy(); if (S[id]) { delete S[id]; keep(); } const p = $("dtauto"); if (p?.getAttribute("aria-pressed") === "true") p.click(); close(a === "done" ? "#/club/" + id : a === "log" ? "#/log/gains/" + id : "#/lineup"); }; };
-    let W = null; const say = (x) => { const m = box.querySelector(".msg"); if (m) m.textContent = x; }, copy = () => { try { navigator.clipboard.writeText(text(W)).then(() => say("Copied. Paste it anywhere."), () => say("Your browser wouldn't let the kit copy.")); } catch (_) { say("Your browser wouldn't let the kit copy."); } };
-    const top = (x) => '<button type="button" class="x" data-a="on" aria-label="Close and keep training" title="Close and keep training">✕</button><h3>✅ Training report</h3>' + x;
-    wire();
-    if (!c || !s) { box.innerHTML = top('<p class="wait">' + (c ? "The kit didn't get to read your club when the trainer opened, so it can't tell what changed this time." : "SmallBall didn't answer, so the report can't be shown right now.") + " What your men trained is saved by SmallBall as usual.</p>" + acts("")); box.querySelector('[data-a="done"]').focus(); return; }
-    W = sums(c, s); let k = -1, all = false, pic = false; try { pic = localStorage.getItem("sbx-wu-view") === "pics"; } catch (_) {}
-    box.innerHTML = top('<div class="hd"><span>' + esc(W.name) + " · " + W.mins + ' min in the trainer</span><span class="sw" role="group" aria-label="How to show the report"><button type="button" data-v="">Simple</button><button type="button" data-v="pics">Pictures</button></span></div>' +
-      (W.no || late ? '<p class="sfin-warn">' + (late ? "SmallBall is still saving, so the last few reps may be missing here." : "SmallBall turned down " + W.no + " rep" + (W.no === 1 ? "" : "s") + " this time. These numbers are what it did save.") + "</p>" : "") + '<div class="bd"></div>' +
-      acts('<button type="button" class="bt" data-a="copy">📋 Copy</button>' + (document.documentElement.hasAttribute("data-sbx-slogon") ? '<button type="button" class="bt" data-a="log">🏭 Gains & Loss</button>' : "") + '<button type="button" class="bt" data-a="lu">🧩 My lineup</button>'));
-    const bd = box.querySelector(".bd"), draw = () => { box.classList.toggle("sim", !pic); for (const b of box.querySelectorAll("[data-v]")) b.setAttribute("aria-pressed", String((b.dataset.v === "pics") === pic)); bd.innerHTML = !W.did.length ? '<p class="wait">Nobody trained this time.</p>' : pic ? pics(W, k, all) : simple(W, k); };
-    box.addEventListener("click", (e) => { const v = e.target.closest("[data-v]"), b = e.target.closest("[data-k]"); if (v) { pic = v.dataset.v === "pics"; try { localStorage.setItem("sbx-wu-view", pic ? "pics" : "simple"); } catch (_) {} draw(); } else if (b) { const n = b.dataset.k; k = k === +n ? -1 : +n; draw(); bd.querySelector('[data-k="' + n + '"]')?.focus({ preventScroll: true }); } else if (e.target.closest("[data-all]")) { all = true; draw(); } });
-    draw(); box.querySelector('[data-a="done"]').focus({ preventScroll: true });
-  }
-  addEventListener("keydown", (e) => { if (!ov) return; e.stopPropagation(); if (e.key === "Escape") { e.preventDefault(); close(); } else if (e.key === "Tab") { const l = [...ov.querySelectorAll("button")]; if (!l.length) return e.preventDefault(); const i = l.indexOf(document.activeElement); if (i < 0 || (e.shiftKey ? i === 0 : i === l.length - 1)) { e.preventDefault(); l[e.shiftKey ? l.length - 1 : 0].focus(); } } }, true);
-  addEventListener("hashchange", () => { if (ov && location.hash !== "#/training") close(); });
-
-  // ── the button: the bar over the field (top bar in the Deluxe Trainer and on phones). Those bars are redrawn often, so it is put back each time, before anything is painted ──
-  const seen = new WeakSet(), watch = new MutationObserver(() => place());
-  function place() {
-    const on = wanted() && open() && !!T()?.club?.men?.length, sst = document.documentElement.classList.contains("sbx-sst"), dt = $("training")?.classList.contains("dtx");
-    const at = !on ? null : sst ? $("sst-bar") || (dt ? $("sst-dtb") : $("sst-ctl")) : document.querySelector(dt ? "#training .dtrow" : "#training > .bar"); let b = $("sbx-sfinb");
-    if (!at) { b?.remove(); return; } css(); if (!b) { b = document.createElement("button"); b.id = "sbx-sfinb"; b.type = "button"; b.title = "Save, stop and see what everyone gained"; b.setAttribute("aria-label", "Finish training"); b.innerHTML = '<i>✅</i><span>Finish<em> training</em></span>'; b.addEventListener("click", (e) => { e.stopPropagation(); finish(); }); }
-    const nx = at.id === "sst-ctl" ? null : at.querySelector(':scope > :is([data-do="dtx"],[data-do="head"],#tomatch)'); if (b.parentElement !== at || b.nextElementSibling !== nx) at.insertBefore(b, nx);
-    if (!seen.has(at)) { seen.add(at); watch.observe(at, { childList: true }); }
-  }
-  function tick() {
-    if (wanted() && open() && T()?.club) {
-      hold(T().field); const id = clubId(), s = S[id], n = Date.now();
-      if (id) { if (!s || n - s.seen > GAP) begin(id); else { s.seen = n; if (n - savedAt > 5000) keep(); } }
-    }
-    place();
-  }
-
-  function css() {
-    if ($("sbx-sfin-css")) return; const st = document.createElement("style"); st.id = "sbx-sfin-css"; const B = "#sbx-sfin "; st.textContent = `
-#training #sbx-sfinb{all:unset;box-sizing:border-box;cursor:pointer;touch-action:manipulation;display:flex;align-items:center;justify-content:center;gap:5px;min-height:36px;padding:0 13px;border-radius:9px;background:#15803d;border:1px solid #4ade80;color:#fff;font:800 13px/1.2 Inter,system-ui,sans-serif;white-space:nowrap}#training #sbx-sfinb:hover{background:#16a34a}#training #sbx-sfinb:focus-visible{outline:3px solid #f5b301;outline-offset:2px}#training #sbx-sfinb :is(i,em){font-style:normal}
-#training #sst-ctl #sbx-sfinb{flex:1.35 1 0;min-width:0;border-radius:12px;padding:0 6px;font-size:12.5px}#training #sst-bar #sbx-sfinb{margin-left:auto;min-height:40px;padding:0 11px;border-radius:10px}#training #sst-bar #sbx-sfinb em{display:none}#training #sst-bar #sbx-sfinb+button{margin-left:0}
-@media (max-width:1400px){#training #sst-ctl #sbx-sfinb em{display:none}}@media (max-width:380px){#training #sst-bar{gap:6px}#training #sst-bar #sbx-sfinb i{display:none}}
-#sbx-sfin{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:16px;background:rgba(3,7,18,.72);font:15px/1.4 system-ui,sans-serif;color:#f4ebd9;text-align:left}#sbx-sfin *{box-sizing:border-box}${B}:is(i,em,s,u){font-style:normal;text-decoration:none}
-${B}.box{position:relative;width:min(1080px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;background:#111a2e;border:1px solid #2b3654;border-radius:16px;padding:18px 20px 0;outline:0;box-shadow:0 20px 60px #000a}${B}.box.sim{width:min(900px,100%)}
-${B}h3{all:unset;display:block;font:800 21px/1.25 system-ui,sans-serif;color:#f4ebd9;margin:0 44px 8px 0}${B}p{margin:0 0 10px;color:#cbd5e1}${B}button{all:unset;box-sizing:border-box;cursor:pointer;touch-action:manipulation}${B}button:focus-visible{outline:2px solid #fde68a;outline-offset:2px}${B}.x{position:absolute;right:10px;top:10px;width:42px;height:42px;text-align:center;font-size:18px;border-radius:10px;color:#f4ebd9}${B}.x:hover{background:#2b3654}
-${B}.wait{padding:10px 0 16px;font-size:16px}${B}.sfin-warn{padding:8px 12px;border-radius:10px;background:#3a3010;color:#fde68a}${B}.hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px;color:#cbd5e1}
-${B}.sw{display:inline-flex;background:#1b2540;border-radius:999px;padding:3px}${B}.sw button{padding:9px 14px;font:700 14px/1.2 system-ui,sans-serif;color:#f4ebd9;border-radius:999px}${B}.sw button[aria-pressed="true"]{background:#f4ebd9;color:#111a2e}
-${B}.acts{position:sticky;bottom:0;z-index:2;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;margin:12px -20px 0;padding:10px 20px 14px;background:#111a2e;border-top:1px solid #2b3654}${B}.msg{margin:0 auto 0 0}${B}.bt{padding:11px 15px;border-radius:10px;background:#2b3654;color:#f4ebd9;font:700 14px/1.2 system-ui,sans-serif;text-align:center}${B}.bt:hover{background:#34446a}${B}.bt.go{background:#15803d;color:#fff}${B}.bt.go:hover{background:#16a34a}
-${B}.sum{font-size:16px}${B}.sum b{color:#f4ebd9}${B}.sum b.gn{font-size:24px;color:#7ee081}${B}table{width:100%;margin:0;border:0;border-collapse:collapse;background:none;font:15px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums}${B}:is(tr,thead,tbody){background:none;border:0}${B}:is(th,td){position:static;padding:7px 5px;text-align:right;border:0;border-bottom:1px solid #2b3654;white-space:nowrap;background:none;color:#cbd5e1;text-transform:none;letter-spacing:0}${B}:is(th,td):first-child{text-align:left;padding-left:0;font-weight:700;color:#f4ebd9;max-width:190px;overflow:hidden;text-overflow:ellipsis}
-${B}th,${B}th button{font:600 13px/1.4 system-ui,sans-serif;color:#cbd5e1}${B}th button{padding:6px 0}${B}th button[aria-pressed="true"]{color:#fde68a;text-decoration:underline}${B}td.gn{color:#7ee081}${B}td.rd{color:#fca5a5}${B}td.tl{font-weight:800}${B}tr.cl td{border-top:2px solid #cbd5e1;border-bottom:0;font-weight:800}${B}.ab{display:none}${B}.no{margin:12px 0 0;font-size:14px}
-${B}:is(.sfin-hero,.big,.key,.g,.cols){min-height:0;text-shadow:none;border:0;background:none}${B}.sfin-hero{margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px}${B}.bx{background:#1b2540;border-radius:14px;padding:12px;min-width:0}${B}.pb{display:flex;flex-direction:column;overflow:hidden}${B}.tt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:800 14px/1.2 system-ui,sans-serif;color:#cbd5e1}${B}.tt b{font-size:24px;color:#7ee081}
-${B}.sh{position:relative;display:grid;place-items:center;width:64px;height:58px}${B}.sh svg{width:100%;height:100%;display:block}${B}.sh b{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font:900 19px/1 system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}${B}.sh.s{width:32px;height:29px}${B}.sh.s b{font-size:11px}
-${B}.pod{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:6px;margin:auto 0 -12px;padding-top:10px}${B}.st{text-align:center;min-width:0}${B}.st .sh{margin:0 auto 4px}${B}.p1 .sh{width:82px;height:75px}${B}.st>div{border-radius:10px 10px 0 0;padding:8px 4px;background:#2b3654;border-top:4px solid #ca8a04}${B}.p1>div{min-height:86px}${B}.p2>div{min-height:70px;border-top-color:#94a3b8}${B}.p3>div{min-height:58px;border-top-color:#b45309}${B}.st>div b{display:block;font-size:14px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}${B}.st em{display:block;font:800 20px/1.2 system-ui,sans-serif;color:#7ee081}
-${B}.cols{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin-top:10px}${B}.cols button{display:flex;flex-direction:column;align-items:center;border-radius:10px;padding:4px 1px;min-width:0}${B}.cols button[aria-pressed="true"]{background:#2b3654}${B}.up{height:128px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;width:100%;border-bottom:2px solid #cbd5e1;font:900 14px/1.3 system-ui,sans-serif;color:#7ee081}${B}.up u{display:block;width:70%;border-radius:6px 6px 0 0;background:#22c55e;opacity:.8;min-height:2px}${B}.ic{font-size:20px;line-height:1.5}${B}.cols small{font-size:11px;color:#cbd5e1}
-${B}.big{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}${B}.big>span{display:flex;align-items:center;gap:8px;background:#1b2540;border-radius:999px;padding:4px 14px 4px 4px;font-size:13px;line-height:1.2}${B}.big i{font:800 14px/30px system-ui,sans-serif;min-width:30px;height:30px;text-align:center;border-radius:999px;background:color-mix(in srgb,var(--c) 55%,#2b3654);color:#fff}
-${B}.key{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:14px 0 8px;font-size:13px}${B}.key i{display:inline-block;width:20px;height:10px;border-radius:3px;margin-right:5px}${B}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
-${B}.m{background:#1b2540;border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:54px minmax(0,1fr) 50px;gap:4px 10px;align-items:center;align-content:start}${B}.m>.sh{width:54px;height:49px}${B}.n b{display:block;font-size:16px;line-height:1.15}${B}.n em{font:900 20px/1.2 system-ui,sans-serif;color:#7ee081}${B}.box small{color:#cbd5e1}${B}.ring{width:50px;height:50px;border-radius:50%;background:radial-gradient(closest-side,#1b2540 68%,transparent 70%),conic-gradient(#22c55e calc(var(--p)*1%),#2b3654 0);display:grid;place-content:center;text-align:center;font:900 15px/1 system-ui,sans-serif}${B}.ring small{display:block;font:700 12px/1 system-ui,sans-serif}
-${B}.bars{grid-column:1/-1;display:grid;gap:7px;margin-top:4px}${B}.b{display:grid;grid-template-columns:24px minmax(0,1fr) 46px;gap:0 6px;align-items:center}${B}.b>i{font-size:17px;text-align:center}${B}.b>b{font-size:15px;color:#7ee081;text-align:right}${B}.b.lo>b{color:#fca5a5}${B}.tr{position:relative;height:20px;border-radius:7px;background:#0f172a;overflow:hidden}${B}.tr u{position:absolute;top:0;bottom:0;left:0;background:color-mix(in srgb,var(--c) 50%,#2b3654)}${B}.tr u.ad{background:#22c55e;opacity:.85}${B}.tr u.ls{background:#b91c1c}${B}.tr span{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 7px;font:800 13px/1 system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}
-${B}.zz{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:12px;background:#1b2540;border-radius:14px;padding:8px 12px}${B}.zz>span{display:flex;align-items:center;gap:6px;font-size:14px}
-@media (max-width:820px){${B}.sfin-hero{grid-template-columns:minmax(0,1fr)}${B}.up{height:96px;font-size:11.5px}${B}.cols{gap:2px}${B}.cols small{font-size:10px}${B}.g{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:700px){#sbx-sfin{padding:8px}${B}.box{padding:14px 12px 0}${B}.acts{margin:10px -12px 0;padding:8px 12px calc(10px + env(safe-area-inset-bottom));gap:6px}${B}.acts .bt{flex:1 1 30%;padding:12px 6px;white-space:nowrap}${B}.msg{flex:1 0 100%}${B}.msg:empty{display:none}${B}.pl,${B}:is(th,td).lf,${B}.nil{display:none}${B}.ab{display:inline}${B}table{font-size:12.5px}${B}:is(th,td){padding:8px 1px}${B}:is(th,td):first-child{max-width:74px}${B}th,${B}th button{font-size:11.5px}}`;
-    document.head.append(st);
-  }
-  window.__sbxSocFin = { finish, get still() { return still; }, get session() { return S[clubId()] || null; } };
-  tick(); setInterval(() => { if (!document.hidden) tick(); }, 500); addEventListener("pagehide", keep);
-  new MutationObserver(tick).observe($("training") || document.body, { attributes: true, attributeFilter: ["hidden", "class"] });
 })();
 
 if (!/^\/soccer(?:\/|$)/.test(location.pathname)) {
@@ -5486,21 +4051,13 @@ const SBX_MOBILE = true;
       ["socmy", "⚽🧢 My SmallBall for soccer: the front page, your clubs, TP, results and Due up on one page"],
       ["socnav", "⚽🧭 Soccer menu: My SmallBall, Teams, Training and the rest drop down like baseball's"],
       ["socchips", "⚽🧰 Soccer chips: the kit's buttons at the bottom of soccer pages"],
-      ["sochead", "⚽🪪 Soccer team page header like baseball's: one box with the stars, kit, buttons, ID strip and season numbers"],
-      ["socsquad", "⚽📊 Skills, Stats and All buttons on your soccer team page"],
-      ["socstars", "⚽⭐ Soccer star chips: star decimals, tier colors and the 2005 star stack on the soccer pages, like baseball's. Off = SmallBall's own rows of stars"],
-      ["soclog", "⚽📜 Soccer Training Log: Skill Board, Gains & Loss Factory, Learn & Forget. It notes your own men's skills in this browser when you visit"],
       ["socleagues", "⚽🏟 Soccer Leagues page: season clock, your clubs, the full BigLeague table and a table for each star league, in baseball's layout. Goes with the 2005 look. Off = SmallBall's own Season page"],
-      ["socskins", "⚽🏖 Soccer pitches: matches play on one of six grounds (Beach, Street, Big Night, The Old Ground, South American, Cape Verde), full page on a computer, with the camera moving in on attacks. Pitch, Full page and Attack zoom are under Options in the match's button row. Off = SmallBall's own pitch and buttons"],
+      ["socskins", "⚽🏖 Soccer pitches: matches play on the Beach or the Street, full page on a computer, with the camera moving in on attacks. Pitch, Full page and Attack zoom are in the match's own button row. Off = SmallBall's own pitch and buttons"],
       ["soccast", "⚽🎯 Soccer SmallCast: shot maps, match stats and the latest moments in a match's scoreboard, and a tail behind the ball"],
       ["socgoals", "⚽🎉 Soccer goal celebrations: a close-up by the corner flag after each goal, over before the kick-off"],
-      ["socfans", "⚽🎆 Soccer fireworks and fan sections: fireworks after a goal, and a loud end for each club with flags, flares and a banner"],
-      ["socbooth", "⚽🎙 Soccer booth: a Booth button in a match's button row. Miles, Boots and Gunnar call the match out loud with your browser's own voices. Silent until you turn it on there"],
       ["soclineup", "⚽🧩 Soccer lineup builder: drag your men between the pitch and the bench with every skill in view. Saving is still SmallBall's own Save button"],
       ["socst", "⚽👟 Soccer trainer layout: the whole field, your men and the buttons on one screen, TP pies under every man and a Skill board. Off = SmallBall's own layout in both trainers"],
       ["socdrills", "⚽📍 Stations in the soccer Standard Trainer (shooting line, dribble box, passing circle, 1-on-1), and Boots Off in both trainers"],
-      ["socguide", "⚽📖 Soccer station walk-through: what each training station does, once in each trainer. Its button on the Stations tab brings it back"],
-      ["socfin", "⚽✅ Finish training button in both soccer trainers: waits for the last reps to be saved, then shows a training report"],
       ["socdt", "⚽⭐ Soccer trainer layout in the Deluxe Trainer too, with zoom and swipe between its stations"],
       ["socspeed", "⚽⏩ Soccer trainer speed: 1×, 2× and 3× buttons in both soccer trainers. Same TP and same gains for each rep, just sooner"]] : []),
     ["games05", "🏠 New Games page layout: doors, boxes and tables like the Leagues page, in the 2005 look or Modern. ↩ Today's layout on the page turns it back too"],
@@ -5528,7 +4085,7 @@ const SBX_MOBILE = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["sport", "soclook", "sochome", "socmy", "socnav", "socchips", "sochead", "socsquad", "socstars", "soclog", "socleagues", "socskins", "soccast", "socgoals", "socfans", "socbooth", "soclineup", "socst", "socdrills", "socguide", "socfin", "socdt", "socspeed", "lnf", "games05", "team05", "hmpage", "wwagon", "coach", "cardmsg", "supsug", "sbsnask", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ballcam", "vdance", "hrfw", "btrail", "livepark", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "sbmlb", "scl", "sclpark", "school", "nofs", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "qdraw", "tcodes", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "chal", "gamestabs", "cstory", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["sport", "soclook", "sochome", "socmy", "socnav", "socchips", "socleagues", "socskins", "soccast", "socgoals", "soclineup", "socst", "socdrills", "socdt", "socspeed", "lnf", "games05", "team05", "hmpage", "wwagon", "coach", "cardmsg", "supsug", "sbsnask", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ballcam", "vdance", "hrfw", "btrail", "livepark", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "sbmlb", "scl", "sclpark", "school", "nofs", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "qdraw", "tcodes", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "chal", "gamestabs", "cstory", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["mystart", "newgm", "fanmode", "sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble", "tpalert", "grumpy", "supsug", "mview"];   // the few features that start off
   // ⚾ Everyone lands on Home Plate (Benton, Dec 27 2026: "This is the home page everyone should land on"). My SmallBall was the start page until
   // then, so a saved "on" is cleared once; whoever turns it back on after that keeps it.
@@ -9356,7 +7913,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["sqcards", "squadtp", "lnf", "squadview", "mood", "grades", "hotcold", "pitching", "ptags", "builder", "optimizer", "rotate"]],
     ["lists", "📋 Games, Leagues & Explorer", "SmallBall's Games page, the Leagues page and Team Explorer.", ["games05", "newgm", "gamedue", "sbmlb", "scl", "gamestabs", "gmsel", "dlgclub", "plscout", "plhq", "chal", "gstars", "livebar", "newclub", "explook"]],
     ["games", "📰 Box scores & spoilers", "Box scores, countdowns and spoiler control.", ["box", "boxpop", "gtidy", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze"]],
-    ["soccer", "⚽ Soccer", "The flip button, and the kit's pieces on SmallBall Soccer's own pages. Open or reload a soccer page to see a change.", ["sport", "soclook", "sochome", "socmy", "socnav", "socchips", "sochead", "socsquad", "socstars", "soclog", "socleagues", "socskins", "soccast", "socgoals", "socfans", "socbooth", "soclineup", "socst", "socdrills", "socguide", "socfin", "socdt", "socspeed"]],
+    ["soccer", "⚽ Soccer", "The flip button, and the kit's pieces on SmallBall Soccer's own pages. Open or reload a soccer page to see a change.", ["sport", "soclook", "sochome", "socmy", "socnav", "socchips", "socleagues", "socskins", "soccast", "socgoals", "soclineup", "socst", "socdrills", "socdt", "socspeed"]],
     ["trainer", "🏋️ Trainer", "The trainer page and the Trainer’s Assistant Kit.", ["tplan", "tboard", "trails", "tnames", "tcodes", "sky", "nochase", "bumprest", "keeprest", "bgtrain", "tpalert", "phdt", "phst", "awake", "dkslim", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "stpp", "stchalk", "coach", "trnlook", "trnzoom", "fitscreen", "nofs"]],
     ["player", "📺 Game player", "The game you're watching: SmallCast, clips, sizes and speeds.", ["cast", "castwings", "mcast", "clip", "wspeed", "easyw", "ballcam", "vdance", "hrfw", "btrail", "livepark", "ezchips", "wlive", "wspot", "spdhide", "rvinn", "bigp", "smooth", "sprfx", "uniclash", "sclpark", "bobble", "kcards", "kboth", "flight", "hrboard", "pitchln", "ptrack", "mview"]],
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill and tournaments: the kit's own pages and cards.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live"]],
@@ -9617,7 +8174,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
-    { v: "1.475.0", d: "Jan 2", k: "big", t: "⚽ THE REST OF CLUB KIT SOCCER", sw: ["socskins", "socfans", "sochead", "socsquad", "socstars", "soclog", "socfin", "socguide", "socbooth"], items: ["🏟 <b>Four more grounds to watch on:</b> Big Night, The Old Ground, South American and Cape Verde. Pick one under Options in a match. Goals set off fireworks in the club's colors, and each club gets its own loud end with flags and flares.", "📌 <b>The score stays in view:</b> scroll down a match and the scoreboard sticks at the top, down to one thin row.", "🪪 <b>The soccer team page matches baseball's:</b> one box with the stars, kit, buttons and season numbers, and a Skills / Stats / All switch over your men.", "⭐ <b>Star decimals, tier colors and 2005 star stacks</b> on the soccer pages.", "📜 <b>Soccer Training Log:</b> a Skill Board, a Gains & Loss Factory, and Learn & Forget for your own men. Gains and losses start counting on your first visit, in that browser.", "✅ <b>Finish training</b> in both trainers waits for the last reps to save, then shows what every man gained. A short walk-through explains the stations the first time.", "🎙 <b>The soccer booth:</b> Miles, Boots and Gunnar call the match out loud. It's silent until you press Booth under Options.", "🎨 Every man in a match has his own skin tone again. SmallBall's match page was giving them all the same one."] },
+    { v: "1.475.0", d: "Jan 2", sw: ["socdrills"], items: ["📍 <b>“Send him to” works for every man now (soccer trainers).</b> It used to turn away a man with under 5 TP while carrying him worked. If he can’t go, it says why.", "🪪 <b>Click a man and his card opens in the soccer Standard Trainer too,</b> on phones and computers, with Send him to always in view.", "🎯 <b>The shooting line keeps its order.</b> One man shoots until his TP is gone, and the list says who is Shooting and who is On deck."] },
     { v: "1.474.0", d: "Jan 2", k: "big", t: "⚽🏠 SOCCER GETS ITS OWN HOME PAGE AND MY SMALLBALL", sw: ["sochome", "socmy", "socnav", "socchips"], items: ["🏠 <b>A soccer home page,</b> laid out like baseball's: the season strip, the big My SmallBall button, and the orange, blue and green columns with soccer men in the pictures. ↩ at the top brings SmallBall's own page back.", "🧢 <b>My SmallBall for soccer:</b> a Soccer Round-Up paper, the newest chat and forum posts, and every soccer club you own with its stars, TP, BigLeague place, Cup spot and last match. Play and Train pick the right club.", "⚡ <b>Due up:</b> Cup matches you can start, your match on the air, and how many clubs share your stars.", "🧭 <b>Baseball's menu is on the soccer pages,</b> with the same drop-downs. Phones get one ☰ MENU button.", "💬 <b>The bottom buttons too:</b> Watch Together, soccer's own Chat, Keep the Cup, Club Kit and Feedback. They stay off the pitch during matches. 🧰 picks which ones you see."] },
     { v: "1.473.1", d: "Jan 2", k: "fix", sw: ["socskins"], items: ["⚽ If your browser's graphics restart during a soccer match, the men, goals and pitch come back by themselves in a few seconds. Before, they stayed gone until you reloaded."] },
     { v: "1.473.0", d: "Jan 2", sw: ["socleagues"], items: ["⚽🏟 <b>Soccer's Leagues page now matches baseball's,</b> box for box: the same doors, buttons, tables and star leagues.", "🟢 <b>User Leagues has its own soccer page,</b> behind the green door: Keep the Cup, who's on the ladder, and your spot.", "🟣 <b>Challenges and Achievements comes to soccer,</b> behind the purple door: the countries your club has beaten, every SmallBall achievement and what's closest, and who has beaten the most clubs."] },
@@ -10797,7 +9354,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // Every kit pop-up also carries a small 🔕 "Don't show me this one again" link (popDeco), and ⚙ → 📣 Pop-ups → Pick which
   // lists every kind with a tick. All in localStorage sbx-pops {mode, mute[], seen{kind: when}}. Things a player asked for
   // (TP alerts, box score chimes, the LIVE chip, anything opened from ⚙) are never touched.
-  const POP_KINDS = [["socwalk", "⚽📖 Soccer station walk-through (once in each soccer trainer)"], ["bcam", "🎥 Follow the ball is new, and where its button is (once, on a game page)"], ["vdance", "🕺 Victory dance after a game you watch"], ["hrfw", "🎆 Home run fireworks in a game you watch"], ["parks", "🏟 Living parks: the tour (once), and a card you earned at one"], ["btrail", "☄️ The ball trail is new, with a button to turn it off (once, on a game page)"], ["film", "🎬 A new Long Story Small film (once per film, even in Grumpy Mode)"], ["simcup", "🏆 The Weekend Sim Cup is here (once, until sign-ups close January 1)"], ["bonly", "⚾ Baseball only is on (once, on a game page)"], ["ezask", "🏷️ Like the play chips? (once, under the field after an 😌 Easy game)"], ["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight reminders (the video once, then a small line)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["want", "📣 Would you watch this on Twitch? (when a ProLeague or Hill game starts)"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["dtskin", "🎨 The Deluxe Trainer has a new field (once)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["cardfree", "🎁 A free card is ready, or you have packs left to rip"], ["cardask", "🙋 Another owner pulled your player's card"], ["dtsale", "🎄 Season of Giving and the $10 Deluxe Trainer sale (once, ends Dec 24)"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"], ["lnfnew", "🧬 Your new man's learn rates, after a Rookie ticket"], ["ssq", "🦸 Super Suggester questions (only if you turned it on)"], ["mykit", "🧰 My Club Kit invite (once)"], ["lucard", "🧢 Men moved out of your lineups (once a day at most)"], ["room", "💾 This browser is out of room for the kit (once every two weeks at most)"]];
+  const POP_KINDS = [["bcam", "🎥 Follow the ball is new, and where its button is (once, on a game page)"], ["vdance", "🕺 Victory dance after a game you watch"], ["hrfw", "🎆 Home run fireworks in a game you watch"], ["parks", "🏟 Living parks: the tour (once), and a card you earned at one"], ["btrail", "☄️ The ball trail is new, with a button to turn it off (once, on a game page)"], ["film", "🎬 A new Long Story Small film (once per film, even in Grumpy Mode)"], ["simcup", "🏆 The Weekend Sim Cup is here (once, until sign-ups close January 1)"], ["bonly", "⚾ Baseball only is on (once, on a game page)"], ["ezask", "🏷️ Like the play chips? (once, under the field after an 😌 Easy game)"], ["new", "✨ What's new (after an update) and the 🔔 Want alerts? walk-through"], ["tnp", "🌙 SmallBall Tonight reminders (the video once, then a small line)"], ["sbsn", "📺 SBSN is live slide-out (the red LIVE chip stays)"], ["chn", "📣 Community Channel nudges"], ["want", "📣 Would you watch this on Twitch? (when a ProLeague or Hill game starts)"], ["chban", "📺 Watch SmallBall Together banner on the Games page"], ["cfb", "🏈 CFB Playoff sign-up"], ["clan", "🛡️ Clan tag notes"], ["logo", "🖼 Share your club logo"], ["clip", "📼 Clip that? cards during games"], ["bug", "🐞 See a sim bug? tip"], ["bb", "💰 Club Bucks in the bank nudge (Hill page)"], ["sky", "🌤 Diamond in the Sky ask after a rookie"], ["dtwalk", "📱 Deluxe Trainer phone walk-through (first time only)"], ["dtskin", "🎨 The Deluxe Trainer has a new field (once)"], ["xmas", "🎄 Christmas note"], ["cards", "🃏 Collector Cards: Christmas Eve rip party"], ["cardfree", "🎁 A free card is ready, or you have packs left to rip"], ["cardask", "🙋 Another owner pulled your player's card"], ["dtsale", "🎄 Season of Giving and the $10 Deluxe Trainer sale (once, ends Dec 24)"], ["boxpop", "📰 Box score ready (corner pop-up after your games)"], ["lnfnew", "🧬 Your new man's learn rates, after a Rookie ticket"], ["ssq", "🦸 Super Suggester questions (only if you turned it on)"], ["mykit", "🧰 My Club Kit invite (once)"], ["lucard", "🧢 Men moved out of your lineups (once a day at most)"], ["room", "💾 This browser is out of room for the kit (once every two weeks at most)"]];
   const POP_EL = [["sbx-vdance", "vdance"], ["sbx-tnpromo", "tnp"], ["sbx-chnudge", "chn"], ["sbx-wantpop", "want"], ["sbx-sbsn-pop", "sbsn"], ["sbx-cfb-pop", "cfb"], ["sbx-clancard", "clan"], ["sbx-lnudge", "logo"], ["sbx-clip-nudge", "clip"], ["sbx-chban", "chban"], ["sbx-dtwalk", "dtwalk"], ["sbx-boxtoast", "boxpop"]];
   const POPS_KEY = "sbx-pops", PAGE_T0 = Date.now();
   function popsGet() { let o = {}; try { o = JSON.parse(localStorage.getItem(POPS_KEY) || "{}") || {}; } catch (_) {} if (!Array.isArray(o.mute)) o.mute = []; if (!o.seen || typeof o.seen !== "object") o.seen = {}; return o; }
@@ -10808,7 +9365,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // week or more away: one nudge a day for two days. localStorage sbx-ease {from: "new" | "back" | "", n: days opened, day,
   // k: the nudge that had today's turn, last}. New nudges follow it by themselves through popOk / popMark. EASE_FREE = kinds
   // about something the player just opened or finished; they are never held.
-  const EASE_KEY = "sbx-ease", EASE_WEEK = 7, EASE_DAY = { mykit: 2, new: 2, bonly: 2, bcam: 2, btrail: 2, logo: 3 }, EASE_REST = 4, EASE_FREE = ["lnfnew", "vdance", "hrfw", "boxpop", "dtwalk", "socwalk", "ssq"];
+  const EASE_KEY = "sbx-ease", EASE_WEEK = 7, EASE_DAY = { mykit: 2, new: 2, bonly: 2, bcam: 2, btrail: 2, logo: 3 }, EASE_REST = 4, EASE_FREE = ["lnfnew", "vdance", "hrfw", "boxpop", "dtwalk", "ssq"];
   const easeGet = () => { try { const o = JSON.parse(localStorage.getItem(EASE_KEY) || "null"); return o && typeof o === "object" ? o : null; } catch (_) { return null; } };
   const easePut = (o) => { try { localStorage.setItem(EASE_KEY, JSON.stringify(o)); } catch (_) {} };
   function easeDay() {   // today's record; the first call of a new day counts it
@@ -11263,7 +9820,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   }
 
   // 💾 Back up / restore: your clubs, notes, switches, saved lineups and the rest, as one code.
-  const BACKUP_SKIP = /^sbx-(box-v\d|dash-cache|park-cache|passive|hc|live-hidden|live-min|shared-logos|soc-shared|soc-log$|soc-booth-used|soc-gpu|crashguard|migrate|store-ed|store-move|fresh|mykit-back|spare$|cloud$)/;   // caches and marks that belong to this browser, not settings
+  const BACKUP_SKIP = /^sbx-(box-v\d|dash-cache|park-cache|passive|hc|live-hidden|live-min|shared-logos|soc-shared|crashguard|migrate|store-ed|store-move|fresh|mykit-back|spare$|cloud$)/;   // caches and marks that belong to this browser, not settings
   // 📜 The training log (sbx-tplog-v1: sessions, skill snapshots, trainer marks) is in the backup since the ClipBoard's
   // Phase 2 (Training Results and Player Record read it). Restoring never swaps a club's newer log for an older one:
   // club by club, whichever log has the later session or snapshot is kept (tpMerge).
