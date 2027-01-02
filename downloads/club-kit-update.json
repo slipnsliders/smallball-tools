@@ -1,5 +1,5 @@
 {
-"version": "1.467.0",
+"version": "1.468.0",
 "files": [
 {
 "p": "PlayerOptimizer-III-README.txt",
@@ -118,8 +118,8 @@
 },
 {
 "p": "kit.js",
-"h": "4a84cd840a1874e26e8cd9e52662410aa1b52c708f9e7ad2a4fedfcd1b74f44e",
-"s": 4392993
+"h": "2cc69e365a65b42432dd69fe255de456ec7b76eb52a739f44f076982ec278cc6",
+"s": 4396642
 },
 {
 "p": "kokoro/README.md",
@@ -198,8 +198,8 @@
 },
 {
 "p": "manifest.json",
-"h": "c6b25477e6db01dc2969c7daa17820e087fd326ff89df19789a897496bc71e88",
-"s": 4516
+"h": "342e790ab055a796857a29b932db4c817887fd432f29e8b040e627eeceb5f684",
+"s": 4856
 },
 {
 "p": "playlog.js",
@@ -417,9 +417,24 @@
 "s": 17954
 },
 {
+"p": "soccer-cast.js",
+"h": "4c164c24b2f4e13c23136e6074045b0659b13113eabafb70edb69670c6444112",
+"s": 32108
+},
+{
 "p": "soccer-cup.js",
 "h": "1abe737e9df7821b613f5d09a467c9cb691defce15901e2a34cd39472be191e7",
 "s": 8511
+},
+{
+"p": "soccer-goals.js",
+"h": "c0c8e582794d571ffe110e0e24b7c1115ad018cd1d91c7ee80643c6b71338b69",
+"s": 31055
+},
+{
+"p": "soccer-lineup.js",
+"h": "cc28e1a11ecfb6cffa82ca3f0ac79fe0ba7cb4644bc5591595d065e22f222cfc",
+"s": 25320
 },
 {
 "p": "soccer-logos.js",
@@ -427,14 +442,34 @@
 "s": 23520
 },
 {
+"p": "soccer-look.js",
+"h": "5cfeceb850aa36bbc81972755fe10af12b16a0fcc7430a854cdebe17b48ddaa0",
+"s": 16421
+},
+{
+"p": "soccer-skins-art.js",
+"h": "1cdca08e0239668c5ac5239ea15cf80124678de972cdbc6711ff03d27bd1a861",
+"s": 1415
+},
+{
+"p": "soccer-skins.js",
+"h": "a6071d661ea999b4b1c65155ec43858caacbaddeea6d03797c01c6b419d679e1",
+"s": 28632
+},
+{
 "p": "soccer-speed.js",
-"h": "2c2ae42bd3b932c4c66ac1c78fd120ed676030946c5bfe2b8935fd32709bd946",
-"s": 5605
+"h": "94a23a95c6f3970e744afb1af88f28f1602d937dfa097c2989731205a6d35088",
+"s": 5709
+},
+{
+"p": "soccer-st.js",
+"h": "2b83c98aa9b94016c2d6a14fb83013c8e951bbd486325b26b60d1ec49a49fa4d",
+"s": 71044
 },
 {
 "p": "sport.js",
-"h": "d6c0f906de61897555afafb6a90a5ddd1936a7f2b9d6bd2bb882887761996a3a",
-"s": 9273
+"h": "b7cbe19d6fa6bac8e469f03df5ed35617b2dabeca6c122b1dc486a1febaab8a2",
+"s": 9601
 },
 {
 "p": "trainer-bridge.js",

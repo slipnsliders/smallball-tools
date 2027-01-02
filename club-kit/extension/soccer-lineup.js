@@ -13,7 +13,7 @@
   const OUT = SK.slice(0, 7), NAME = Object.fromEntries(SK.map(([k, n]) => [k, n]));
   const TIER = ["#6b7280", "#a16207", "#94a3b8", "#84cc16", "#16a34a", "#06b6d4", "#2563eb", "#8b5cf6", "#ec4899", "#dc2626", "#eab308"], col = (v) => TIER[Math.max(0, Math.min(10, Math.floor(v / 10)))];
   const get = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } }, set = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (_) {} };
-  const wanted = () => { try { return JSON.parse(get("sbx-features") || "{}")?.soclineup !== false; } catch (_) { return true; } };
+  const wanted = () => { try { return JSON.parse(get("sbx-features") || "{}")?.soclineup !== false && !(JSON.parse(get("sbx-sport") || "{}")?.off || []).includes("soclineup"); } catch (_) { return true; } };
   const avg = (m) => OUT.reduce((t, [k]) => t + Number(m.skill[k]), 0) / 7, keep = (m) => (Number(m.skill.jumpSkill) + Number(m.skill.catchSkill)) / 2;
   const last = (m) => m.name.split(" ").pop(), short = (m) => { const p = m.name.trim().split(/\s+/); return p.length > 1 ? p[0][0] + ". " + p[p.length - 1] : m.name; };
 

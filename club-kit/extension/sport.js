@@ -4,6 +4,8 @@
 // the matching page (Team ↔ Club, Games ↔ Matches…) with the club you used last there.
 // Off until the game opens. docs/soccer/flip.json decides, no kit release needed: "auto" = once the first season has started and the
 // soccer page no longer says "invite only" (docs/soccer/status.json, kept by the Soccer watch robot), true = on now, false = off.
+// The same file can switch single soccer pieces off for everyone if SmallBall changes its page, no release needed: "off": ["socgoals", …] (the
+// names are the kit's soccer switches). Each piece reads the list this saves, so it counts from the next page load.
 // To look early in one browser: play.smallball.com/?flip=1 (and ?flip=0 to stop).
 (() => {
   "use strict";
@@ -23,11 +25,11 @@
   const open = () => { const c = get(KEY); return get(PEEK) === 1 || !!(c && c.on); };
   const read = (f) => fetch(RAW + f, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : Promise.reject(r.status)));
   async function check() {
-    const c = get(KEY); if (c && Date.now() - c.at < (c.on ? 864e5 : 18e5) && c.at <= Date.now()) return;
+    const c = get(KEY); if (c && Date.now() - c.at < 18e5 && c.at <= Date.now()) return;
     try {
-      const o = (await read("flip.json")).open;
+      const j = await read("flip.json"), o = j.open;
       const on = o === true || (o === "auto" && Date.now() >= START && (await read("status.json")).state === "changed");
-      set(KEY, { on: on ? 1 : 0, at: Date.now() });
+      set(KEY, { on: on ? 1 : 0, at: Date.now(), ...(Array.isArray(j.off) && j.off.length ? { off: j.off.map(String) } : {}) });
     } catch (_) {}   // can't reach it: what it knew last still counts
     draw();
   }

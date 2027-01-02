@@ -10,7 +10,7 @@
   const KEY = "sbx-soc-speed", MAX = 3, $ = (id) => document.getElementById(id);
   let X = 1, why = "";
   try { const n = +localStorage.getItem(KEY); if (n >= 1 && n <= MAX) X = Math.floor(n); } catch (_) {}
-  const wanted = () => { try { return JSON.parse(localStorage.getItem("sbx-features") || "{}")?.socspeed !== false; } catch (_) { return true; } };
+  const wanted = () => { try { return JSON.parse(localStorage.getItem("sbx-features") || "{}")?.socspeed !== false && !(JSON.parse(localStorage.getItem("sbx-sport") || "{}")?.off || []).includes("socspeed"); } catch (_) { return true; } };
   const ffOn = () => { const f = $("ff"); return !!f && f.getAttribute("aria-pressed") === "true"; };
 
   function set(n, note) {
@@ -42,7 +42,7 @@
 #sbx-socspd.dt.low{margin:0;flex:1 0 100%;justify-content:center;color:#fff}#sbx-socspd.dt.low .l{display:inline}`;
   function draw() {
     // Standard Trainer: a thin row above the scoreboard, in view without scrolling. Deluxe Trainer: in its top bar, by Fast Forward. Never on the field.
-    const head = document.querySelector("#training .dthead"), dl = head?.querySelector(".dl"), yard0 = document.querySelector("#training .yard"), yard = yard0?.closest(".yardrow") || yard0, dt = !!(head && head.getClientRects().length), old = $("sbx-socspd");
+    const head = document.querySelector("#training .dthead"), dl = head?.querySelector(".dl"), yard0 = document.querySelector("#training .yard"), yard = yard0?.closest(".yardrow") || yard0, dt = !!head && !!$("training")?.classList.contains("dtx"), old = $("sbx-socspd");
     if (!dl || !yard || !wanted()) { old?.remove(); return; }
     let el = old;
     if (!el) {
