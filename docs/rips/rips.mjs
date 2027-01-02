@@ -1,6 +1,6 @@
 // 🃏 The Rip Dashboard (smallball.club/rips/). Everything it knows comes from the same feeds as the SBSN Rip Party board; see index.html.
 import { esc, cardHtml, smoothIn } from "../cards/card-view.mjs?v=23";
-import { mount } from "../cards/talk.mjs?v=8";
+import { mount } from "../cards/talk.mjs?v=9";
 import { booth, wireSwitch, cheerOn } from "../cards/cheer.mjs?v=2";
 import { auto } from "../cards/shine.mjs?v=2";
 import { openCard as bigCard } from "../cards/card-page.mjs?v=16";

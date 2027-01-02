@@ -65,6 +65,7 @@ footer{color:#a99de0;font-size:14px;padding:20px 0 40px;max-width:80ch}
 <main class="wrap" id="main"><p>Counting your cards…</p></main>
 <div id="toast" role="status" hidden></div>
 <script type="module">
+import { sent } from "../pend.mjs?v=1";
 import { esc, cardHtml, smoothIn, RANK, PRETTY, VARS } from "../card-view.mjs?v=23";
 import { moves, withTrades } from "../trades.mjs?v=4";
 import { build, top, follow, goalClubs, clubsIndex } from "../collect.mjs?v=5";
@@ -76,6 +77,7 @@ const API = "https://smallball-bot.bamafan425.workers.dev", KEY = "sbx-alerts-me
 let ME = null; try { ME = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (_) {}
 if (ME && (!ME.e || !ME.k)) ME = null;
 let CARDS = [], CLUBS = [], GOALS = [], L = [], down = false, mail = "", said = "", bad = false, filter = "all", shown = 60, more = false, LOGOS = new Set();
+if (!ME && (mail = sent.get())) { said = "Code sent to " + mail + "."; setTimeout(() => { const f = $("#sign"); if (f) f.scrollIntoView({ block: "center" }); }, 300); }   // back from looking the code up
 const J = (u, b) => fetch(u, b ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) } : undefined).then((r) => r.json()).catch(() => null);
 const plural = (n, w) => n.toLocaleString("en-US") + " " + w + (n === 1 ? "" : "s");
 let tt = 0; const toast = (t) => { const e = $("#toast"); e.textContent = t; e.hidden = false; clearTimeout(tt); tt = setTimeout(() => { e.hidden = true; }, 3500); };
@@ -104,7 +106,7 @@ const starB = (c) => `<button type="button" class="star" data-star="${c.id}" ari
 const tile = (c) => `<article class="col${c.full ? " full" : ""}"><span class="ic" aria-hidden="true"${c.t && LOGOS.has(c.t) ? ` style="background-image:url('${API}/logos/${c.t}.png')"></span>` : `>${c.icon}</span>`}<button type="button" class="go" data-go="${c.id}">${esc(c.name)}</button>${meter(c)}<div class="n">${word(c)}${c.deep ? `<br>Every look: ${c.deep.have} of ${c.deep.total}` : ""}</div>${starB(c)}</article>`;
 const sect = (t, hint, list) => (list.length ? `<section><h2>${t}</h2>${hint ? `<p class="hint">${hint}</p>` : ""}<div class="cols">${list.map(tile).join("")}</div></section>` : "");
 const signBox = () => `<section class="box"><h2>${said && bad ? "Sign in again" : "Sign in to see what you have"}</h2><div>Same sign-in as your binder and SB Alerts. No password.</div>
-  <form class="row" id="sign">${mail ? '<input name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" aria-label="6-digit code" required><button class="btn">Sign in</button>' : '<input name="mail" type="email" autocomplete="email" placeholder="you@gmail.com" aria-label="Your email" required><button class="btn">Email me a code</button>'}</form>${said ? `<div class="${bad ? "err" : "sm"}" role="status">${esc(said)}</div>` : ""}</section>`;
+  <form class="row" id="sign">${mail ? '<input name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" aria-label="6-digit code" required><button class="btn">Sign in</button><button type="button" class="btn alt" data-newmail>Use another email</button>' : '<input name="mail" type="email" autocomplete="email" placeholder="you@gmail.com" aria-label="Your email" required><button class="btn">Email me a code</button>'}</form>${said ? `<div class="${bad ? "err" : "sm"}" role="status">${esc(said)}</div>` : ""}</section>`;
 
 // ---------- the list ----------
 function home() {
@@ -163,12 +165,13 @@ document.addEventListener("click", async (e) => {
     draw(); const n = $$("[data-star]", main).find((x) => x.dataset.star === d.star); if (n) n.focus({ preventScroll: true });
   }
 });
+document.addEventListener("click", (e) => { if (e.target.closest("[data-newmail]")) { mail = said = ""; bad = false; sent.clear(); draw(); $("#sign input").focus(); } });
 document.addEventListener("submit", async (e) => {
   if (e.target.id !== "sign") return; e.preventDefault(); const v = $("input", e.target).value.trim(); $("button", e.target).disabled = true;
   const o = await J(API + "/league/web", mail ? { city: "alerts:", do: "verify", email: mail, code: v } : { city: "alerts:", do: "login", email: v });
-  if (!o || !o.ok || (mail && !o.k)) { said = (o && o.error) || (o ? "That didn't work." : OFF); bad = true; draw(); return; }
-  if (!mail) { mail = v; said = "Code sent to " + v + "."; bad = false; draw(); $("#sign input").focus(); return; }
-  ME = { e: o.email, k: o.k }; mail = said = ""; try { localStorage.setItem(KEY, JSON.stringify(ME)); } catch (_) {} main.innerHTML = "<p>Counting your cards…</p>"; read();
+  if (!o || !o.ok || (mail && !o.k)) { if (mail && sent.over(o && o.error)) mail = ""; said = (o && o.error) || (o ? "That didn't work." : OFF); bad = true; draw(); return; }
+  if (!mail) { mail = v; sent.set(v); said = "Code sent to " + v + "."; bad = false; draw(); $("#sign input").focus(); return; }
+  ME = { e: o.email, k: o.k }; mail = said = ""; sent.clear(); try { localStorage.setItem(KEY, JSON.stringify(ME)); } catch (_) {} main.innerHTML = "<p>Counting your cards…</p>"; read();
 });
 document.addEventListener("input", async (e) => {
   if (e.target.id !== "q") return; const q = e.target.value.trim().toLowerCase(), I = q.length > 1 ? await clubsIndex() : []; if (!$("#q") || $("#q").value.trim().toLowerCase() !== q) return;

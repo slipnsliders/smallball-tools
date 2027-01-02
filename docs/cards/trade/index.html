@@ -93,7 +93,8 @@ label{display:block;margin:12px 0 7px}
 <script type="module">
 import { esc, cardHtml, smoothIn, RANK, PRETTY, PAR } from "../card-view.mjs?v=23";
 import { RELAY, tradeId, moves, withTrades, whoHas } from "../trades.mjs?v=4";
-import { mount } from "../talk.mjs?v=8";
+import { mount } from "../talk.mjs?v=9";
+import { sent } from "../pend.mjs?v=1";
 import { openWant } from "../want.mjs?v=12";
 import { openCard } from "../card-page.mjs?v=16";
 import { auto } from "../shine.mjs?v=2"; auto();   // ✨ rare cards wear their foil
@@ -102,6 +103,7 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const API = "https://smallball-bot.bamafan425.workers.dev";
 let ME = null; try { ME = JSON.parse(localStorage.getItem("sbx-alerts-me") || "null"); } catch (_) {}
 let BOARD = null, MINE = null, TAB = "board", Q = "", CH = "all", SHOWN = 40, pendMail = "", signMsg = "";
+if (!ME && (pendMail = sent.get())) { signMsg = "Code sent to " + pendMail + "."; setTimeout(() => { const c = $("#code"); if (c) c.scrollIntoView({ block: "center" }); }, 300); }   // back from looking the code up
 const CARD = new Map();   // card id → card, for every card drawn on the page
 const J = (u, body) => fetch(u, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : undefined).then((r) => r.json()).catch(() => null);
 const OFF = "Couldn't reach SmallBall.club. Try again in a minute.";
@@ -127,14 +129,15 @@ const RS = new ResizeObserver((L) => L.forEach((x) => { x.target.firstElementChi
 const dress = (root) => $$(".cd", root).forEach((el) => { RS.observe(el); SEE.observe(el); });
 
 // ---------- sign in (same as the Rip page) ----------
-const signHtml = (why) => `<div class="box"><h2>Sign in to trade</h2><div>${why}</div><div class="row">${pendMail ? '<input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" aria-label="6-digit code"><button class="btn" data-do="verify" type="button">Sign in</button>'
+const signHtml = (why) => `<div class="box"><h2>Sign in to trade</h2><div>${why}</div><div class="row">${pendMail ? '<input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" aria-label="6-digit code"><button class="btn" data-do="verify" type="button">Sign in</button><button class="btn alt" data-do="newmail" type="button">Use another email</button>'
   : '<input id="mail" type="email" autocomplete="email" placeholder="you@gmail.com" aria-label="Your email"><button class="btn" data-do="login" type="button">Email me a code</button>'}</div>
   ${signMsg ? `<div class="${pendMail ? "ok" : "err"}" role="status">${esc(signMsg)}</div>` : ""}<div class="sm">Same sign-in as the SB Alerts app and your binder. Your email is never shown to anyone.</div></div>`;
 async function sign(what) {
+  if (what === "newmail") { pendMail = signMsg = ""; sent.clear(); return draw(); }
   const web = (b) => J(API + "/league/web", Object.assign({ city: "alerts:" }, b));
-  if (what === "login") { const em = $("#mail").value.trim(); if (!em) return; const o = await web({ do: "login", email: em }); if (o && o.ok) { pendMail = em; signMsg = "Code sent to " + em + "."; } else signMsg = (o && o.error) || OFF; return draw(); }
-  const o = await web({ do: "verify", email: pendMail, code: $("#code").value.trim() }); if (!o || !o.ok || !o.k) { signMsg = (o && o.error) || "That code didn't work."; return draw(); }
-  ME = { e: o.email, k: o.k }; try { localStorage.setItem("sbx-alerts-me", JSON.stringify(ME)); } catch (_) {} pendMail = signMsg = ""; await act({ do: "me" }); draw(); pend();
+  if (what === "login") { const em = $("#mail").value.trim(); if (!em) return; const o = await web({ do: "login", email: em }); if (o && o.ok) { pendMail = em; sent.set(em); signMsg = "Code sent to " + em + "."; } else signMsg = (o && o.error) || OFF; return draw(); }
+  const o = await web({ do: "verify", email: pendMail, code: $("#code").value.trim() }); if (!o || !o.ok || !o.k) { if (sent.over(o && o.error)) pendMail = ""; signMsg = (o && o.error) || "That code didn't work."; return draw(); }
+  ME = { e: o.email, k: o.k }; try { localStorage.setItem("sbx-alerts-me", JSON.stringify(ME)); } catch (_) {} pendMail = signMsg = ""; sent.clear(); await act({ do: "me" }); draw(); pend();
 }
 
 // ---------- 🧩 my team: which of my club's men I have, and who holds the others ----------
@@ -331,7 +334,7 @@ document.addEventListener("click", async (e) => {
   if (W === "look") { loadTeam(CLUB, true); return draw(); }
   if (W === "more") { SHOWN += 40; return draw(); }
   if (W === "retry") { await loadBoard(true); return draw(); }
-  if (W === "login" || W === "verify") { b.disabled = true; return sign(W); }
+  if (W === "login" || W === "verify" || W === "newmail") { b.disabled = true; return sign(W); }
   if (W === "up") { b.disabled = true; const o = await act({ do: "up", c: d.c, x: $("#wn").value }); if (!o.ok) { b.disabled = false; return errAt(b, o.error); } await loadBoard(true); return D.close(); }
 });
 document.addEventListener("submit", async (e) => {
