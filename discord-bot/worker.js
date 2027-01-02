@@ -473,7 +473,8 @@ async function cupSetup(req, env) {
 }
 // 📡 POST /cup/live { match, until, type, need, title, ch, df }: a charged match is on (scripts/cup-live.mjs, once a minute while a
 // charge is open). Posted once per match, with a watch link and never a score. Only our own robot may ask: it shows the pass
-// GitHub signs for a workflow on this repo's main. GET says if the ladder's channel is known and if its last posts had pictures.
+// GitHub signs for a workflow on this repo's main. GET says if the ladder's channel is known and if its last posts had
+// pictures (null = Discord doesn't let the bot read other people's messages, so it can't tell).
 let GH_KEYS = null;
 async function ghPass(req) {
   try {
@@ -502,7 +503,7 @@ async function cupLive(req, env) {
     if (!(await clanLimit(env, req, 'cuplive', 30))) return out({ ok: false, error: 'Too many tries. Wait an hour.' }, 429);
     try {
       const ch = await cupChannel(env), ms = ch ? await dsc(env, 'GET', '/channels/' + ch + '/messages?limit=30') : [];
-      return out({ ok: true, channel: !!ch, posts: ms.filter((m) => cupPost(m) || (m.embeds || []).some((e) => /\/art\//.test((e.image || {}).url || ''))).slice(0, 10).map((m) => ({ at: m.timestamp, pictures: (m.embeds || []).filter((e) => e.image).length, buttons: !!(m.components || []).length })) });
+      return out({ ok: true, channel: !!ch, posts: ms.filter((m) => cupPost(m) || (m.embeds || []).some((e) => /\/art\//.test((e.image || {}).url || ''))).slice(0, 10).map((m) => ({ at: m.timestamp, pictures: m.content || (m.embeds || []).length ? (m.embeds || []).filter((e) => e.image).length : null, buttons: !!(m.components || []).length })) });
     } catch (e) { return out({ ok: false, error: String(e.message).slice(0, 100) }, 502); }
   }
   if (req.method !== 'POST' || !(await ghPass(req))) return out({ ok: false, error: 'not allowed' }, 403);
