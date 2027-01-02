@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.483.0
+// @version      1.484.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -5695,7 +5695,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.483.0";   // filled in by the build
+  const KIT_VERSION = "1.484.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -10011,6 +10011,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.484.0", d: "Jan 2", items: ["🥊 <b>Charge right from the ⛰️ Hill and 🌱 Farm chips.</b> Every club you can charge is a button. Tap one, press Charge to confirm, and the kit opens your opponent with Play ready. It is the same on the Games page cards. First time? Link your SB Alerts sign-in once.", "⛰️ <b>The Hill page has every charge now:</b> 🪜 Ladder Jumps and 🥇 Golden Knuckles are one tap too, and 💤 sleeping Farm clubs can charge. 🛡️ Shields and ⛺ heavy clubs are marked, so you only see charges the Hill will take."] },
     { v: "1.483.0", d: "Jan 2", sw: ["traytidy"], items: ["📖 <b>Hide the manual and notes in your ticket tray.</b> In the Standard trainer, press Put notes and manual away in the tray, and only the tickets you can use are left. ▸ Show brings them back, a new note still says so, and the 🎟 Ticket inventory page always lists them."] },
     { v: "1.482.5", d: "Jan 2", k: "fix", sw: ["socdrills"], items: ["⚽ The skill names on the soccer Standard Trainer stations are as faint as in the Deluxe Trainer now."] },
     { v: "1.482.4", d: "Jan 2", k: "fix", sw: ["socground"], items: ["⚽ <b>The soccer Deluxe Trainer has a new training center.</b> A glass building, gardens and calmer grass, still in your club's colors with its logo. Plain field: Trainer settings, Modern ground."] },
@@ -29652,7 +29653,7 @@ html.sbx-m #sbx-plgo .pg-v > .pg-p{margin-left:0;width:100%}html.sbx-m #sbx-plgo
   // A club name that opens its SmallBall club page (same tab, like SmallBall's own links)
   const clubA = (name, id) => '<a href="#/team/' + encodeURIComponent(id) + '" title="Open ' + esc(name) + '\'s club page" style="color:inherit;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px">' + esc(name) + "</a>";
   // Runs to win by: 1 spot up = just win, further = spots + 1, less the 🗡️ Giant Killer star discount (gk, on the Farm's part of the board).
-  const hillNeed = (gap, V, me, p) => (V.anyWin || gap <= 1 ? 1 : Math.max(1, gap + 1 - (me && p && me.gk != null && p.gk != null ? Math.max(0, p.gk - me.gk) : 0)));
+  const hillNeed = (gap, V, me, p) => (V.anyWin || gap <= 1 ? 1 : Math.max(1, gap + 1 - (me && p && typeof me.gk === "number" && typeof p.gk === "number" ? Math.max(0, p.gk - me.gk) : 0)));
   // When these two clubs can play again ("" = now). Only the Farm's part of the board lists the waits.
   const hillWait = (V, me, p) => { const a = String(me.clubId), b = String(p.clubId), q = (V.rematch || []).find((x) => (String(x.a) === a && String(x.b) === b) || (String(x.a) === b && String(x.b) === a)); return q && Date.parse(q.until) > Date.now() ? q.until : ""; };
   const hillBellFor = (V) => (V.isFarm ? "45 minutes" : "an hour"), hillAceW = (V) => (V.isFarm ? "the Farm Dog" : "the Ace");
@@ -29723,6 +29724,13 @@ html.sbx-m #sbx-plgo .pg-v > .pg-p{margin-left:0;width:100%}html.sbx-m #sbx-plgo
     const I = H && H.items; if (!I || !I.prices) return null;
     const P = I.prices, kn = hiKn(H, o.opp), bank = hiBank(H, o.me), mine = hiHold(H, o.me), list = [];
     const add = (k, icon, name, line) => { const own = hiN(H, o.me, k), price = Number(P[k]) || 0; if (!own && !price) return; list.push({ k, icon, name, line, own, price, poor: !own && price > bank }); };
+    if (o.gold) { add("golden", "🥇", "Golden Knuckles", "From any spot, any win takes the hill" + (kn ? ", and the Ace's knuckles don't count" : "") + "."); return { list, farm: false, kn: false, bank, cool: false, must: 1, sug: "", pick: list.length ? "golden" : "" }; }
+    if (o.jump) {
+      add("jump", "🪜", "Ladder Jump", "One spot past your reach: win by " + (o.need + (kn ? 1 : 0)) + "+.");
+      add("jumpplus", "🪜", "Ladder Jump+", "One spot past your reach, and " + (kn ? "2+ runs take it (they have knuckles on)." : "any win takes it."));
+      const can = list.find((x) => x.own) || list.find((x) => !x.poor);
+      return { list, farm: !!o.farm, kn, bank, cool: !!(mine && mine.cool), must: 1, sug: "", pick: can ? can.k : "" };
+    }
     if (o.title) {
       if (!o.farm && o.hg && hiN(H, o.me, "golden") > 0) add("golden", "🥇", "Golden Knuckles", "Any win takes the hill" + (kn ? " and the Ace's knuckles don't count" : "") + ".");
       if (kn || o.need > 1) add("eraser", "🧽", "Margin Eraser", (kn ? "Knocks off " + o.opp + "'s Brass Knuckles: " : "") + "any win takes the hill.");
@@ -29737,16 +29745,16 @@ html.sbx-m #sbx-plgo .pg-v > .pg-p{margin-left:0;width:100%}html.sbx-m #sbx-plgo
   }
   function hiPicker(O, pick, opp) {
     if (!O || !O.list.length) return "";
-    if (O.cool) return '<div style="margin-top:6px;opacity:.85">🎒 You used an item a little while ago, so this one goes in without one.</div>';
+    if (O.cool) return '<div style="margin-top:6px;opacity:.85">🎒 You used an item a little while ago, so ' + (O.must ? "a Ladder Jump has to wait" : "this one goes in without one") + ".</div>";
     const tag = (t, bg, fg) => ' <span style="font:800 10px system-ui;padding:1px 6px;border-radius:6px;background:' + bg + ";color:" + fg + '">' + t + "</span>";
     const bag = (O.list.filter((x) => x.own).map((x) => x.icon + " " + esc(x.name)).join(" · ")) || "nothing that fits this one";
     return (O.kn ? '<div style="margin:8px 0;padding:7px 10px;border-radius:10px;background:#3b1d1d;border:1px solid #7f1d1d;color:#fecaca">🥊 <b>' + esc(opp) + " has Brass Knuckles on.</b> That's 1 more run to win" + (O.list.some((x) => x.k === "eraser") ? ". A 🧽 Margin Eraser knocks them off." : ".") + "</div>" : "") +
       '<div style="display:flex;gap:8px;align-items:center;margin:8px 0 6px;font-size:13px;opacity:.95">🎒 Your ' + (O.farm ? "🌱 Farm " : "") + 'bag: ' + bag + '<span style="margin-left:auto;background:#3a2e07;color:#fde68a;border-radius:999px;padding:2px 9px;font-weight:800;white-space:nowrap">💰 ₵' + O.bank.toLocaleString() + "</span></div>" +
-      '<div style="display:flex;flex-direction:column;gap:5px">' + O.list.concat([{ k: "", icon: "➖", name: "No item", line: "" }]).map((x) => {
+      '<div style="display:flex;flex-direction:column;gap:5px">' + O.list.concat(O.must ? [] : [{ k: "", icon: "➖", name: "No item", line: "" }]).map((x) => {
         const on = x.k === pick;
         return '<button type="button" data-hip="' + x.k + '"' + (x.poor ? " disabled" : "") + ' style="margin:0;display:flex;gap:9px;align-items:flex-start;text-align:left;width:100%;cursor:' + (x.poor ? "default" : "pointer") + ";opacity:" + (x.poor ? ".5" : "1") + ";padding:7px 10px;border-radius:10px;font:600 13px/1.35 system-ui,sans-serif;color:#f8fafc;border:1px solid " + (on ? "#22c55e" : "#334155") + ";background:" + (on ? "#0f2a1c" : "rgba(15,23,42,.6)") + '"><span style="font-size:18px">' + x.icon + "</span><span><b>" + esc(x.name) + "</b>" +
-          (x.own ? tag("IN YOUR BAG" + (x.own > 1 ? " ×" + x.own : ""), "#14532d", "#bbf7d0") : x.price ? tag("₵" + x.price, "#3a2e07", "#fde68a") : "") + (x.k && x.k === O.sug ? tag("SUGGESTED", "#1e3a8a", "#bfdbfe") : "") +
-          (x.poor ? '<br><span style="opacity:.8;font-weight:400">Need ₵' + (x.price - O.bank) + " more</span>" : x.line ? '<br><span style="opacity:.75;font-weight:400">' + esc(x.line) + "</span>" : "") + "</span></button>";
+          (x.own ? tag("IN YOUR BAG" + (x.own > 1 ? " ×" + x.own : ""), "#14532d", "#bbf7d0") : x.price ? tag("₵" + Number(x.price).toLocaleString(), "#3a2e07", "#fde68a") : "") + (x.k && x.k === O.sug ? tag("SUGGESTED", "#1e3a8a", "#bfdbfe") : "") +
+          (x.poor ? '<br><span style="opacity:.8;font-weight:400">Need ₵' + (x.price - O.bank).toLocaleString() + " more</span>" : x.line ? '<br><span style="opacity:.75;font-weight:400">' + esc(x.line) + "</span>" : "") + "</span></button>";
       }).join("") + "</div>" + (O.list.some((x) => !x.own && !x.poor) ? '<div style="margin-top:5px;font-size:12px;opacity:.7">Items you don\'t have are bought on the spot from your Club Bucks.</div>' : "");
   }
   // 💰 A full wallet with nothing in the bag: a nudge on the Hill page (✕ hides it for a week).
@@ -29768,17 +29776,32 @@ html.sbx-m #sbx-plgo .pg-v > .pg-p{margin-left:0;width:100%}html.sbx-m #sbx-plgo
     try { history.replaceState(null, "", location.pathname + location.search + "#/"); } catch (_) { location.hash = "#/"; }
     try { sessionStorage.setItem("sbx-al-new", "1"); } catch (_) {}
   })();
+  // The data a 🥊 button carries (x = one line of hhTargets). Without it the button is a plain link to the Master Form.
+  function hcAttr(V, me, x) {
+    const P = V.items && V.items.prices, A = { hc: x.ace ? (V.isFarm ? "farm dog" : "ace") : x.p.clubId, hme: me.clubId, hopp: x.p.clubId, hnm: (x.ace ? (V.isFarm ? "the Farm Dog " : "the Ace ") : "#" + x.p.rank + " ") + x.p.name, hneed: x.t, hmine: me.club, hmn: me.name, hon: x.p.name, hnn: x.n || 1, htl: x.ace ? 1 : 0, hfm: V.isFarm ? 1 : 0, hhg: me.hg ? 1 : 0, hkind: /^(jump|gold)$/.test(x.cls) ? x.cls : "" };
+    if (x.cls === "jump" && !(P && (P.jump || P.jumpplus))) return "";
+    return Object.keys(A).map((k) => " data-" + k + '="' + esc(A[k]) + '"').join("");
+  }
+  // The box opens inside the card the button is on ([data-hccard]): the Hill page, the ⛰️ / 🌱 chip cards, the Games page cards.
   function hcBox(a) {
-    const row = a.closest(".hh-tg") || a.parentNode; let b = row.nextElementSibling;
-    if (!b || !b.classList.contains("hh-cf")) { b = document.createElement("div"); b.className = "hh-cf"; b.style.cssText = "margin:8px 0 4px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid rgba(250,204,21,.45);font:600 14px/1.4 system-ui,sans-serif;color:#f8fafc"; row.after(b); }
+    const card = a.closest("[data-hccard]") || a.parentNode; let b = card.querySelector(":scope > .hh-cf");
+    if (!b) { b = document.createElement("div"); b.className = "hh-cf"; b.style.cssText = "margin:8px 0 4px;padding:10px 12px;border-radius:12px;background:#0f172a;border:1px solid rgba(250,204,21,.45);font:600 14px/1.4 system-ui,sans-serif;color:#f8fafc"; card.appendChild(b); }
     return b;
   }
+  // Those cards are redrawn when the Hill board changes: take the open boxes out first, hand back what puts them in again.
+  function hcKeep(el) {
+    const L = [...el.querySelectorAll("[data-hccard] > .hh-cf")].map((b) => [b.parentNode.dataset.hccard, b]);
+    return () => L.forEach(([k, b]) => { const c = [...el.querySelectorAll("[data-hccard]")].find((x) => x.dataset.hccard === k); if (c) c.appendChild(b); });
+  }
+  // Brings the box into view: inside the chip cards only their own list scrolls, never the page behind them.
+  function hcSee(b) { const S = b.closest("#sbx-live > div"); if (S) { const d = b.getBoundingClientRect().bottom - S.getBoundingClientRect().bottom; if (d > 0) S.scrollTop += d + 8; } else b.scrollIntoView({ block: "nearest" }); }
   const hcBtn = (t, k, main) => '<button type="button" data-hcb="' + k + '" style="margin:8px 8px 0 0;padding:8px 14px;border-radius:999px;border:0;cursor:pointer;font:800 14px system-ui,sans-serif;' + (main ? "background:#dc2626;color:#fff" : "background:#334155;color:#e2e8f0") + '">' + t + "</button>";
   document.addEventListener("click", (e) => {
-    const a = e.target.closest && e.target.closest("a.hh-t[data-hc]"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+    const a = e.target.closest && e.target.closest("a[data-hc]"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
     e.preventDefault(); e.stopPropagation();
-    const d = a.dataset, L = hcLinked(), box = hcBox(a), form = a.href;
-    const O = L && d.hon ? hiOpts(d.hfm === "1" ? farmView(HP.H) : HP.H, { me: d.hmn, opp: d.hon, title: d.htl === "1", farm: d.hfm === "1", need: Number(d.hnn) || 1, hg: d.hhg === "1" }) : null;
+    const d = Object.assign({}, a.dataset), L = hcLinked(), box = hcBox(a), form = a.href, B = [HP.H, LIVE.H].filter(Boolean).sort((x, y) => String(y.updated || "").localeCompare(String(x.updated || "")))[0] || null;
+    if (box.dataset.busy) { hcSee(box); return; }   // one charge is on its way already
+    const O = L && d.hon ? hiOpts(d.hfm === "1" && B ? farmView(B) : B, { me: d.hmn, opp: d.hon, title: d.htl === "1", farm: d.hfm === "1", need: Number(d.hnn) || 1, hg: d.hhg === "1", jump: d.hkind === "jump", gold: d.hkind === "gold" }) : null;
     let pick = O ? O.pick : "";
     if (!L) {
       box.innerHTML = "🔗 <b>One-tap charges</b>: link your SmallBall.club alerts sign-in once (the alerts app sends you straight back here). Or charge with the Master Form." +
@@ -29786,31 +29809,37 @@ html.sbx-m #sbx-plgo .pg-v > .pg-p{margin-left:0;width:100%}html.sbx-m #sbx-plgo
     } else {
       hiPaint();
     }
+    hcSee(box);
     function hiPaint() {
-      const it = O && pick ? O.list.find((x) => x.k === pick) : null;
+      const it = O && pick ? O.list.find((x) => x.k === pick) : null, able = !d.hkind || (it && !O.cool);   // a Ladder Jump charge can't go in without the item
       box.innerHTML = "Charge <b>" + esc(d.hnm) + "</b> with <b>" + esc(d.hmine) + "</b>? <span style=\"opacity:.75\">(" + esc(d.hneed) + ")</span>" + hiPicker(O, pick, d.hon || "") +
-        "<div>" + hcBtn("🥊 Charge" + (it ? " + " + it.icon + " " + esc(it.name.replace(/ \(.*\)$/, "")) : ""), "go", 1) + hcBtn("Cancel", "x") + "</div>";
+        "<div>" + (able ? hcBtn("🥊 Charge" + (it ? " + " + it.icon + " " + esc(it.name.replace(/ \(.*\)$/, "")) + (it.own ? "" : " (₵" + Number(it.price).toLocaleString() + ")") : ""), "go", 1) : "") + hcBtn("Cancel", "x") + "</div>";
     }
     box.onclick = (ev) => {
+      ev.stopPropagation();
       const ip = ev.target.closest("[data-hip]"); if (ip) { if (!ip.disabled) { pick = ip.dataset.hip; hiPaint(); } return; }
       const b = ev.target.closest("[data-hcb]"); if (!b) return; const k = b.dataset.hcb;
       if (k === "x") { box.remove(); return; }
       if (k === "form") { window.open(form, "_blank", "noopener"); box.remove(); return; }
-      if (k === "link") { location.href = "https://smallball.club/alerts/#kit=1"; return; }
+      if (k === "link") { const u = "https://smallball.club/alerts/#kit=1"; if (location.pathname === "/") location.href = u; else window.open(u, "_blank", "noopener"); return; }
       if (k !== "go" || b.disabled) return;
       // ⚡ Slip, Dec 15 ("Snappy!"): answer the tap right away. The Hill can take up to a minute while its 1-minute check runs,
       // so the reply is waited for in the background and the board is watched too; whichever shows the charge first wins.
-      const t0 = Date.now(); let done = false;
+      const t0 = Date.now(), at = location.href; let done = false; box.dataset.busy = "1";
+      const end = () => { done = true; delete box.dataset.busy; clearTimeout(slow); clearInterval(poll); };
       box.innerHTML = "🥊 Charge sent: <b>" + esc(d.hmine) + "</b> → <b>" + esc(d.hnm) + "</b>. <span style=\"opacity:.8\">Waiting for the Hill to take it…</span>";
+      // ▶ Still on the page you charged from: line the game up. Moved on, in a trainer or watching a game: just a ▶ Start button.
       const lineUp = (msg) => {
-        if (done) return; done = true; clearTimeout(slow); clearInterval(poll);
-        box.innerHTML = esc(msg || "✅ Charged.") + "<div style=\"margin-top:6px;opacity:.85\">▶ Lining up the game: switching to <b>" + esc(d.hmine) + "</b> and opening your opponent. Start a BigLeague game as the visitor; you press Play.</div>";
-        setTimeout(() => { const hp = document.getElementById("sbx-hpage"); if (hp && !hp.classList.contains("in")) hpClose(); dueGo(d.hme, d.hopp); }, 900);
+        if (done) return; end();
+        const go = box.isConnected && location.pathname === "/" && location.href === at;
+        box.innerHTML = esc(msg || "✅ Charged.") + (go ? "<div style=\"margin-top:6px;opacity:.85\">▶ Lining up the game: switching to <b>" + esc(d.hmine) + "</b> and opening your opponent. Start a BigLeague game as the visitor; you press Play.</div>"
+          : '<div style="margin-top:8px"><a href="' + esc(liveStart(d.hme, d.hopp)) + '"' + (location.pathname === "/" ? "" : ' target="_blank" rel="noopener"') + ' style="display:inline-block;background:#15803d;color:#fff;text-decoration:none;font-weight:800;border-radius:999px;padding:8px 14px">▶ Start the game</a></div>');
+        if (go) setTimeout(() => { const hp = document.getElementById("sbx-hpage"); if (hp && !hp.classList.contains("in")) hpClose(); liveFold(); dueGo(d.hme, d.hopp); }, 900);
       };
       const slow = setTimeout(() => { if (!done) box.innerHTML = "🥊 Charge sent: <b>" + esc(d.hmine) + "</b> → <b>" + esc(d.hnm) + "</b>. <span style=\"opacity:.8\">The Hill is busy with its 1-minute check, so this can take up to a minute. Don't charge again; this box updates by itself.</span>"; }, 6000);
       const poll = setInterval(() => {
         if (done) return;
-        if (Date.now() - t0 > 150000) { clearInterval(poll); if (!done) { done = true; box.innerHTML = "⏳ The Hill is still working on it. Check the Hill feed in Discord in a minute before charging again; it may already be in." + "<div>" + hcBtn("Close", "x") + "</div>"; } return; }
+        if (Date.now() - t0 > 150000) { end(); box.innerHTML = "⏳ The Hill is still working on it. Check the Hill feed in Discord in a minute before charging again; it may already be in." + "<div>" + hcBtn("Close", "x") + "</div>"; return; }
         liveGet("docs/hill/board.json").then((H) => {
           if (done || !H) return; const views = [H].concat(H.farm ? [H.farm] : []);
           const c = views.reduce((f, v) => f || (v.charges || []).find((x) => String(x.chId || "") === String(d.hme) && Date.parse(x.created) > t0 - 120000), null);
@@ -29824,7 +29853,7 @@ html.sbx-m #sbx-plgo .pg-v > .pg-p{margin-left:0;width:100%}html.sbx-m #sbx-plgo
           const msg = String((o && (o.content || o.error)) || "").replace(/\*\*/g, "").split("\n")[0];
           if (o && o.ok) { lineUp(msg); return; }
           if (!o || /didn't answer|busy|try again in a minute/i.test(msg)) return;   // no clear answer: the board watch decides
-          done = true; clearTimeout(slow); clearInterval(poll);
+          end();
           if (o && o.form) { box.innerHTML = esc(msg) + "<div>" + hcBtn("Master Form", "form", 1) + hcBtn("Cancel", "x") + "</div>"; return; }
           if (/sign in/i.test(msg)) { try { localStorage.removeItem(HC_LINK); } catch (_) {} }
           box.innerHTML = "❌ " + esc(msg.replace(/^❌\s*/, "") || "That didn't work. Try again.") + "<div>" + hcBtn("Master Form", "form") + hcBtn("Close", "x") + "</div>";
@@ -29833,8 +29862,8 @@ html.sbx-m #sbx-plgo .pg-v > .pg-p{margin-left:0;width:100%}html.sbx-m #sbx-plgo
   }, true);
   function hillItems(H, mine) {
     if (!H || !H.ladder) return [];
-    const LBL = hillLbl(H), BURL = HILL_BOARD + (H.isFarm ? "#farm" : ""), ACEW = H.isFarm ? "the 🌱 Farm Dog" : "the Ace";
-    const all = (H.ace ? [H.ace] : []).concat(H.ladder), reach = Number(H.reach) || 3, form = H.formLink || HILL_BOARD;
+    const LBL = hillLbl(H), BURL = HILL_BOARD + (H.isFarm ? "#farm" : "");
+    const all = (H.ace ? [H.ace] : []).concat(H.ladder), form = H.formLink || HILL_BOARD;
     const wal = {}; (H.wallet || []).forEach((w) => { wal[w.name] = w; });
     // ⚔️ Who's in a challenge right now, with the time left to play it (or 📡 once the game is in).
     const chs = (H.charges || []).filter((c) => c.ch && c.df), fightOf = (q) => chs.find((c) => hcIn(c, q));
@@ -29843,7 +29872,6 @@ html.sbx-m #sbx-plgo .pg-v > .pg-p{margin-left:0;width:100%}html.sbx-m #sbx-plgo
     const fightTag = (q) => { const c = fightOf(q); if (!c) return ""; const o = hcOpp(c, q);
       return '<div style="margin-top:3px;padding:4px 8px;border-radius:8px;background:rgba(0,0,0,.3);border:1px dashed rgba(255,255,255,.35);font-size:12.5px">🔒 <b>Can\'t charge yet</b>: in a challenge with <b>' + esc(o) + "</b>" +
         (inGame(c) ? " · 📡 game played, frees up when the result posts" + gWatch(c.game) : " · ⏱" + cdn(c.deadline)) + "</div>"; };
-    const lockOf = (q) => { const c = fightOf(q); return c ? "In a challenge with " + hcOpp(c, q) + " right now" : ""; };
     const out = [];
     all.filter((p) => mine.has(String(p.clubId))).forEach((me) => {
       const r = Number(me.rank), w = wal[me.name];
@@ -29851,9 +29879,11 @@ html.sbx-m #sbx-plgo .pg-v > .pg-p{margin-left:0;width:100%}html.sbx-m #sbx-plgo
         (w ? " · 💰 <b>₵" + w.bank + "</b>" + (w.streak ? " · 🔥 " + w.streak : "") + (w.items && w.items.length ? " · " + w.items.join(" ") : "") : "");
       const lines = [], B = H.bell || null, bellUntil = B && B.until ? esc(liveWhen(Date.parse(B.until))) : "", bellAt = B && B.next ? esc(liveWhen(Date.parse(B.next))) : "";
       const ch = (H.charges || []).find((c) => hcIn(c, me));
-      const off = (p) => !!fightOf(p) || !!hillWait(H, me, p), lockT = (p) => lockOf(p) || (hillWait(H, me, p) ? "Rematch wait: you played not long ago" : "");
-      const offTag = (p) => (fightOf(p) ? fightTag(p) : hillWait(H, me, p) ? " · ⏳ rematch" + cdn(hillWait(H, me, p)) : "");
       const mini = { s: "", go: "", btn: "" };   // 🃏 the mini card: one status line and at most one button
+      // one line per club you can charge on the full card, one button per free club on the mini card
+      const tap = (L) => { L.forEach((x) => lines.push({ t: (x.ace ? (H.isFarm ? "🌱" : "♠") : "#" + x.p.rank) + " <b>" + clubA(x.p.name, x.p.clubId) + "</b> <code>" + esc(x.p.clubId) + "</code>" + (fightOf(x.p) ? fightTag(x.p) : " · " + (x.wait ? "⏳ rematch" + cdn(x.wait) : esc(x.t))), go: x.busy ? "" : chargeUrl(H, x.p, !!x.ace, me.clubId), lock: x.busy ? x.why : "", a: x.busy ? "" : hcAttr(H, me, x), btn: hcLbl(x), ext: 1 }));
+        const F = L.filter((x) => !x.busy && x.cls !== "jump");
+        if (F.length) mini.tg = F.map((x) => ({ go: chargeUrl(H, x.p, !!x.ace, me.clubId), a: hcAttr(H, me, x), btn: (x.cls === "gold" ? "🥇 " : x.cls === "bell" ? "🔔 " : "🥊 ") + (x.ace ? (H.isFarm ? "🌱 " : "♠ ") : "#" + x.p.rank + " ") + esc(x.p.name) + (x.n > 1 ? '<span style="font-weight:600;opacity:.8;margin-left:4px">by ' + x.n + "+</span>" : "") })); };
       if (ch) {
         const opp = hcOppP(ch, me, all);
         const by = ch.deadline ? " · play by <b>" + esc(liveWhen(Date.parse(ch.deadline))) + "</b>" + cdn(ch.deadline) : "";
@@ -29870,42 +29900,32 @@ html.sbx-m #sbx-plgo .pg-v > .pg-p{margin-left:0;width:100%}html.sbx-m #sbx-plgo
         if (B && B.open) lines.push({ t: "🔔 <b>The Bell is ringing</b> until <b>" + bellUntil + "</b>" + cdn(B.until) + ": anyone on the climb can charge you (they need to win by " + (B.margin || 3) + "+)." });
         else if (B && B.soon) lines.push({ t: "🔔 The Bell rings at <b>" + bellAt + "</b>. For " + hillBellFor(H) + ", anyone on the climb can charge you." });
       } else if (me.rest && Date.parse(me.rest) > Date.now()) {
-        // 🩹 Lost a charge at the Ace: no charging anyone until the recovery is over
+        // 🩹 Lost a charge at the Ace: no charging anyone until the recovery is over (🥇 Golden Knuckles still can)
         mini.s = "🩹 Recovering · charge again" + cdn(me.rest);
         lines.push({ t: "🩹 <b>Recovering</b> from your last charge at " + hillAceW(H) + ": you can charge again at <b>" + esc(etWhen(me.rest)) + "</b>" + cdn(me.rest) + "." });
+        tap(hhTargets(H, me).list || []);
       } else {
-        const tg = [];
-        const openTo = Number(H.moundOpenTo) || 0;
-        if (H.ace && B && B.open && !(r === 1 || (openTo && r <= openTo))) lines.push({ t: "🔔 <b>THE BELL IS RINGING</b> until <b>" + bellUntil + "</b>" + cdn(B.until) + "! Charge " + (H.isFarm ? "🌱" : "♠") + " <b>" + clubA(H.ace.name, H.ace.clubId) + "</b> <code>" + esc(H.ace.clubId) + "</code>: win by " + (B.margin || 3) + "+ for the title, a smaller win makes you #1 contender. First one in.", go: chargeUrl(H, H.ace, true, me.clubId), btn: "🔔 Charge", ext: 1 });
-        else if (H.ace && B && B.soon && !(r === 1 || (openTo && r <= openTo))) lines.push({ t: "🔔 The Bell rings at <b>" + bellAt + "</b>: for " + hillBellFor(H) + ", anyone can charge " + hillAceW(H) + "." });
-        if (H.ace && (r === 1 || (openTo && r <= openTo))) tg.push({ t: (H.isFarm ? "🌱" : "♠") + " <b>" + clubA(H.ace.name, H.ace.clubId) + "</b> (" + ACEW + ") <code>" + esc(H.ace.clubId) + "</code> · title shot" + offTag(H.ace), go: off(H.ace) ? "" : chargeUrl(H, H.ace, true, me.clubId), lock: lockT(H.ace), btn: "🥊 Charge", ext: 1 });
-        H.ladder.filter((p) => r - Number(p.rank) >= 1 && r - Number(p.rank) <= reach).sort((a, b) => a.rank - b.rank).forEach((p) => {
-          const n = hillNeed(r - Number(p.rank), H, me, p); tg.push({ t: "#" + p.rank + " <b>" + clubA(p.name, p.clubId) + "</b> <code>" + esc(p.clubId) + "</code> · " + (n > 1 ? "win by " + n + "+" : "just win") + offTag(p), go: off(p) ? "" : chargeUrl(H, p, false, me.clubId), lock: lockT(p), btn: "🥊 Charge", ext: 1 });
-        });
-        const j = H.ladder.find((p) => r - Number(p.rank) === reach + 1);
-        if (j) tg.push({ t: "🪜 #" + j.rank + " <b>" + clubA(j.name, j.clubId) + "</b> with a Ladder Jump" });
-        // mini: who's in reach, 🔒 on the busy ones, one Charge button for the first free one
-        const reachable = (H.ace && (r === 1 || (openTo && r <= openTo)) ? [H.ace] : []).concat(H.ladder.filter((p) => r - Number(p.rank) >= 1 && r - Number(p.rank) <= reach).sort((a, b) => a.rank - b.rank));
-        const free = reachable.find((p) => !off(p));
-        if (H.ace && B && B.open && !(r === 1 || (openTo && r <= openTo))) { mini.s = "🔔 <b>Bell ringing</b>: charge " + hillAceW(H) + cdn(B.until); mini.go = chargeUrl(H, H.ace, true, me.clubId); mini.btn = "🔔 Charge"; }
-        else if (reachable.length) { mini.s = "🎯 " + reachable.map((p) => (fightOf(p) ? "🔒 " : off(p) ? "⏳ " : "") + (Number(p.rank) === 0 ? (H.isFarm ? "🌱 " : "♠ ") : "#" + p.rank + " ") + esc(p.name)).join(" · ");
-          if (free) { mini.go = chargeUrl(H, free, Number(free.rank) === 0, me.clubId); mini.btn = "🥊 " + esc(free.name); } }
-        else mini.s = "Nobody in reach right now";
-        if (tg.length) { lines.push({ t: "You can charge:" }); tg.forEach((x) => lines.push(x)); lines.push({ t: '<span style="opacity:.75;font-size:12px">🥊 Charge opens the Master Form with that charge filled in. Its 🔎 Who can I charge? has the exact list (cooldowns, items).</span>' }); }
-        else lines.push({ t: "Nobody in reach right now. Win a defense or wait for the ladder to move." });
+        // 🥊 Benton, Jan 2: "One tap charges on hill chip". The same list as the Hill page (hhTargets), and the same confirm box.
+        const T = hhTargets(H, me), L = T.list || [], bell = L.find((x) => x.cls === "bell");
+        if (bell) lines.push({ t: "🔔 <b>THE BELL IS RINGING</b> until <b>" + bellUntil + "</b>" + cdn(B.until) + "! Win by " + (B.margin || 3) + "+ for the title; a smaller win makes you #1 contender. First one in." });
+        else if (H.ace && B && B.soon && !L.some((x) => x.cls === "ace")) lines.push({ t: "🔔 The Bell rings at <b>" + bellAt + "</b>: for " + hillBellFor(H) + ", anyone can charge " + hillAceW(H) + "." });
+        const near = L.filter((x) => x.cls !== "jump"), shut = near.filter((x) => x.busy).map((x) => (x.busy === "Shield" ? "🛡️ " : x.wait ? "⏳ " : "🔒 ") + (x.ace ? (H.isFarm ? "🌱 " : "♠ ") : "#" + x.p.rank + " ") + esc(x.p.name)).join(" · ");
+        mini.s = [bell ? "🔔 <b>Bell ringing</b>" + cdn(B.until) : "", near.some((x) => !x.busy) ? "🎯 Tap who to charge" : "", shut].filter(Boolean).join(" · ") || (T.list ? "Nobody in reach right now" : T.msg);
+        if (L.length) { lines.push({ t: "You can charge:" }); tap(L); lines.push({ t: '<span style="opacity:.75;font-size:12px">A tap asks you to confirm, then the Hill takes the charge and the kit lines up the game.</span>' }); }
+        if (T.msg) lines.push({ t: T.msg });
       }
       const others = chs.filter((c) => !hcIn(c, me));
       if (others.length) { lines.push({ t: '<span style="opacity:.8;font-size:12px;font-weight:700;letter-spacing:.3px">⚔️ CHALLENGES ON NOW</span>' });
         others.forEach((c) => lines.push({ t: '<span style="font-size:13px">#' + esc(c.chr != null ? c.chr : "?") + " <b>" + esc(c.ch) + "</b> → " + (Number(c.dfr) === 0 ? "♠ " : "#" + esc(c.dfr != null ? c.dfr : "?") + " ") + "<b>" + esc(c.df) + "</b>" + (inGame(c) ? " · 📡 game in" + gWatch(c.game) : cdn(c.deadline)) + "</span>" })); }
       lines.push({ t: '<span style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px"><a href="' + esc(form) + '" target="_blank" rel="noopener" style="color:#facc15;font-weight:700;text-decoration:none">📝 Master Form</a><a href="' + HILL_BOARD + '" target="_blank" rel="noopener" style="color:#facc15;font-weight:700;text-decoration:none">📊 Live Hold the Hill Leaderboard</a></span>' });
       const mtop = "<b>" + esc(me.club) + "</b>" + (w ? " · 💰 " + w.bank + (w.streak ? " · 🔥" + w.streak : "") : "");
-      out.push({ k: "hill:" + me.clubId, hill: true, farm: !!H.isFarm, bell: !!(B && B.open), mini: { top: mtop, s: mini.s, go: mini.go, btn: mini.btn, ext: mini.btn !== "▶ Start" }, title: r === 0 ? LBL + (H.isFarm ? " · 🐕 The Farm Dog" : " · ♠ The Ace") : LBL + " · #" + r + " of " + H.ladder.length, sub, lines, url: BURL });
+      out.push({ k: "hill:" + me.clubId, hill: true, farm: !!H.isFarm, bell: !!(B && B.open), mini: { top: mtop, s: mini.s, go: mini.go, btn: mini.btn, ext: mini.btn !== "▶ Start", tg: mini.tg }, title: r === 0 ? LBL + (H.isFarm ? " · 🐕 The Farm Dog" : " · ♠ The Ace") : LBL + " · #" + r + " of " + H.ladder.length, sub, lines, url: BURL });
     });
     return out;
   }
   // ⛰️ Hold the Hill full page: the whole Hill inside SmallBall (your spot and who you can charge first, the Ace, the
   // ladder, challenges, results, Club Bucks, the book). One column on phones, two on wide screens. Read-only: the
-  // 🥊 Charge buttons open the Master Form with the charge filled in, like the Hill cards.
+  // 🥊 Charge buttons ask to confirm, then the Hill takes the charge (one-tap charges, above), like the Hill cards.
   const HP = { tab: "hill", t: 0, H: null };
   try { HP.tab = sessionStorage.getItem("sbx-hpage-tab") || "hill"; } catch (_) {}
   function hpCss() {
@@ -30089,9 +30109,12 @@ html.sbx-m #sbx-plgo .pg-v > .pg-p{margin-left:0;width:100%}html.sbx-m #sbx-plgo
   const htBox = (title, note, body, id, cls) => '<section class="ca-box' + (cls ? " " + cls : "") + '"' + (id ? ' id="' + id + '"' : "") + "><h2>" + title + (note ? "<small>" + note + "</small>" : "") + "</h2><div>" + body + "</div></section>";
   const htTop = (em, title, sub, btns) => '<div class="ca-top">' + em + "<h1>" + title + "<small class=\"sbx-ht-t\">" + sub + '</small></h1><div class="sbx-ht-b">' + btns + "</div></div>";
   const htTile = (b, small) => "<div><b>" + b + "</b><small>" + small + "</small></div>", htYou = ' <small style="display:inline">(you)</small>';
-  // Everyone one of your clubs can charge right now (plus the one a 🪜 Ladder Jump reaches), or what it's doing instead.
+  // Everyone one of your clubs can charge right now, by the Hill's own rules (doChallenge_ in HoldTheHill.gs), or what it's doing
+  // instead. Besides the normal reach: the spot a 🪜 Ladder Jump reaches, 🥇 Golden Knuckles at the Ace from any spot, and ⛺ heavy
+  // clubs (one spot at a time, the Ace only from #1). 🛡️ Shields and the Ace's Revenge lock a club. cls: ace, bell, gold, jump.
   function hhTargets(V, me) {
-    const r = Number(me.rank), reach = Number(V.reach) || 3, B = V.bell || null, openTo = Number(V.moundOpenTo) || 0;
+    const now = Date.now(), until = (t) => (t && Date.parse(t) > now ? t : ""), lc = (t) => String(t || "").toLowerCase(), own = (p) => lc(p.name) === lc(me.name), hv = !!me.hv;
+    const r = Number(me.rank), reach = hv ? 1 : Number(V.reach) || 3, B = V.bell || null, openTo = hv ? 1 : Number(V.moundOpenTo) || 0, R = V.revenge || null;
     const chs = (V.charges || []).filter((c) => c.ch && c.df), fightOf = (q) => chs.find((c) => hcIn(c, q)), all = (V.ace ? [V.ace] : []).concat(V.ladder);
     const ch = fightOf(me);
     if (ch) { const oN = hcOpp(ch, me), opp = hcOppP(ch, me, all);
@@ -30099,25 +30122,37 @@ html.sbx-m #sbx-plgo .pg-v > .pg-p{margin-left:0;width:100%}html.sbx-m #sbx-plgo
       if (hcIs(ch, "ch", me)) return { msg: "🥊 You charged <b>" + esc(oN) + "</b>: start a BigLeague game as the visitor" + cdn(ch.deadline) + (opp ? '<a class="ca-btn sbx-ht-play" href="' + esc(liveStart(me.clubId, opp.clubId)) + '">▶ Start</a>' : "") };
       return { msg: "🛡️ <b>" + esc(oN) + "</b> charged you. They start the game" + cdn(ch.deadline) }; }
     if (r === 0) return { msg: (V.isFarm ? "🌱" : "♠") + " You hold the mound. Defend it" + (me.next ? ": the next defense is worth <b>+" + me.next + "</b>" : "") + "." + (B && B.open ? " 🔔 <b>The Bell is ringing</b>: anyone can charge you (win by " + (B.margin || 3) + "+)" + cdn(B.until) : "") };
-    if (me.rest && Date.parse(me.rest) > Date.now()) return { msg: "🩹 Recovering from your last charge at " + hillAceW(V) + ". Back" + cdn(me.rest) };
-    const list = [], canAce = r === 1 || (openTo && r <= openTo);
-    if (V.ace && V.ace.name !== me.name) {
-      if (canAce) list.push({ p: V.ace, ace: 1, n: 1, cls: "ace", t: "title shot · " + V.ace.w + "–" + V.ace.l });
-      else if (B && B.open) list.push({ p: V.ace, ace: 1, n: Number(B.margin) || 3, cls: "bell", t: "🔔 Bell · win by " + (B.margin || 3) + "+" });
+    if (R && lc(R.name) === lc(me.name) && !(V.ace && own(V.ace))) return { msg: "🔥 <b>You have the Ace's Revenge</b>: win by more than " + esc(R.margin) + " to take the hill back" + (R.until > now ? cdn(new Date(R.until).toISOString()) : "") + '. Declare it on the <a href="' + esc(V.formLink || HILL_BOARD) + '" target="_blank" rel="noopener">Master Form</a>; other charges wait until then.' };
+    const list = [], canAce = r === 1 || (openTo && r <= openTo), A = V.ace && !own(V.ace) ? V.ace : null, rest = until(me.rest);
+    const gold = A && !V.isFarm && me.hg && me.gk === true && (!hv || r === 1);   // 🥇 from any spot, even while recovering or on a rematch wait
+    if (A) {
+      if (canAce && !rest && !(gold && hillWait(V, me, A))) list.push({ p: A, ace: 1, n: 1, cls: "ace", t: "title shot · " + A.w + "–" + A.l });
+      else if (B && B.open && !until(B.shield) && !hv && !canAce && !rest) list.push({ p: A, ace: 1, n: Number(B.margin) || 3, cls: "bell", t: "🔔 Bell · win by " + (B.margin || 3) + "+" });
+      else if (gold) list.push({ p: A, ace: 1, n: 1, cls: "gold", t: "🥇 with your Golden Knuckles · any win" });
     }
-    V.ladder.filter((p) => p.name !== me.name && r - Number(p.rank) >= 1 && r - Number(p.rank) <= reach).sort((a, b) => a.rank - b.rank)
-      .forEach((p) => { const n = hillNeed(r - Number(p.rank), V, me, p); list.push({ p, n, t: (n > 1 ? "win by " + n + "+" : "just win") + " · " + p.w + "–" + p.l }); });
-    const j = V.ladder.find((p) => p.name !== me.name && r - Number(p.rank) === reach + 1); if (j) list.push({ p: j, cls: "jump", t: "🪜 with a Ladder Jump" });
-    list.forEach((x) => { const f = fightOf(x.p); if (f) { x.busy = 1; x.t = "🔒 busy vs " + hcOpp(f, x.p); } else if (hillWait(V, me, x.p)) { x.busy = x.wait = 1; x.t = "⏳ rematch " + hpWhen(hillWait(V, me, x.p)); } else if (x.cls !== "jump" && hiKn(V, x.p.name)) x.t = "🥊 knuckles on: +1 run · " + x.t; });
-    return { list, msg: list.length ? "" : "Nobody in reach right now. Win a defense or wait for the ladder to move." };
+    if (!rest) {
+      V.ladder.filter((p) => !own(p) && r - Number(p.rank) >= 1 && r - Number(p.rank) <= reach).sort((a, b) => a.rank - b.rank)
+        .forEach((p) => { const n = hillNeed(r - Number(p.rank), V, me, p); list.push({ p, n, t: (n > 1 ? "win by " + n + "+" : "just win") + " · " + p.w + "–" + p.l }); });
+      const j = !hv && V.ladder.find((p) => !own(p) && r - Number(p.rank) === reach + 1); if (j) list.push({ p: j, n: hillNeed(reach + 1, V, me, j), cls: "jump", t: "🪜 with a Ladder Jump" });
+    }
+    list.forEach((x) => { const f = fightOf(x.p), sh = !x.ace && until(x.p.sh), w = x.cls !== "gold" && hillWait(V, me, x.p);
+      if (f) { x.busy = "Busy"; x.t = "🔒 busy vs " + hcOpp(f, x.p); x.why = "In a challenge with " + hcOpp(f, x.p) + " right now"; }
+      else if (R && (x.ace || lc(R.name) === lc(x.p.name))) { x.busy = "Wait"; x.t = "🔥 the Ace's Revenge is pending"; x.why = "Opens up when the Ace's Revenge is settled"; }
+      else if (sh) { x.busy = "Shield"; x.t = "🛡️ Shield up until " + hpWhen(sh); x.why = "Nobody can charge them while their Shield is up"; }
+      else if (w) { x.busy = "Wait"; x.wait = w; x.t = "⏳ rematch " + hpWhen(w); x.why = "You played not long ago: the rematch wait is still on"; }
+      else if (x.cls !== "jump" && x.cls !== "gold" && hiKn(V, x.p.name)) x.t = "🥊 knuckles on: +1 run · " + x.t; });
+    return { list, msg: rest ? "🩹 Recovering from your last charge at " + hillAceW(V) + ". Back" + cdn(rest) : (hv ? "⛺ This club is heavy right now: it charges one spot at a time, and the Ace only from #1. " : "") + (list.length ? "" : "Nobody in reach right now. Win a defense or wait for the ladder to move.") };
   }
+  const hcLbl = (x) => (x.cls === "bell" ? "🔔 Charge" : x.cls === "gold" ? "🥇 Charge" : x.cls === "jump" ? "🪜 Charge" : "🥊 Charge");
   function hhBoard(V, mine, noNote) {
-    const meRows = (V.ace ? [V.ace] : []).concat(V.ladder).filter((p) => mine.has(String(p.clubId)));
+    // 💤 a sleeping Farm club isn't on the ladder, but it can charge: the Hill wakes it at #3 (its `back`) first
+    const meRows = (V.ace ? [V.ace] : []).concat(V.ladder).filter((p) => mine.has(String(p.clubId))).concat((V.zzz || []).filter((p) => mine.has(String(p.clubId))).map((p) => Object.assign({}, p, { zs: 1, gk: p.stars, rank: Math.min(Number(p.back) || 3, V.ladder.length + 1) })));
     if (!meRows.length) return "<p>None of your clubs are on " + (V.isFarm ? "the 🌱 Farm Hill" : "Hold the Hill") + " yet. Join in Discord: <code>/join</code> with your club IDs.</p>";
     return meRows.map((me) => { const T = hhTargets(V, me), r = Number(me.rank), rk = (x) => (x.ace ? (V.isFarm ? "🌱 " : "♠ ") : "#" + x.p.rank + " ");
-      return '<div class="sbx-ht-c" id="hh-c-' + esc(me.clubId) + '"><p class="sbx-ht-who"><span>' + (r === 0 ? (V.isFarm ? "🌱" : "♠") : "#" + r) + "</span>" + clubA(me.club, me.clubId) + "<i>" + me.w + "–" + me.l + "</i></p>" +
+      return '<div class="sbx-ht-c" id="hh-c-' + esc(me.clubId) + '" data-hccard="' + esc(me.clubId) + '"><p class="sbx-ht-who"><span>' + (me.zs ? "💤" : r === 0 ? (V.isFarm ? "🌱" : "♠") : "#" + r) + "</span>" + clubA(me.club, me.clubId) + "<i>" + me.w + "–" + me.l + "</i></p>" +
+        (me.zs ? "<p>Asleep. Charge anyone here and it wakes up at <b>#" + r + "</b>.</p>" : "") +
         (T.list && T.list.length ? '<div class="hh-tg">' + clpTable([["You can charge", 1], ["To take it", 1], [""]], T.list.map((x) => ({ c: ["<b>" + rk(x) + esc(x.p.name) + "</b><small>" + esc(x.p.club || "") + "</small>", x.busy ? esc(x.t) : x.t,
-          x.busy ? '<span class="sbx-ht-off" title="' + (x.wait ? "You played not long ago: the rematch wait is still on" : "In a challenge right now") + '">' + (x.wait ? "Wait" : "Busy") + "</span>" : '<a class="hh-t" href="' + esc(chargeUrl(V, x.p, !!x.ace, me.clubId)) + '" target="_blank" rel="noopener"' + (x.cls === "jump" ? "" : ' data-hc="' + esc(x.ace ? (V.isFarm ? "farm dog" : "ace") : x.p.clubId) + '" data-hme="' + esc(me.clubId) + '" data-hopp="' + esc(x.p.clubId) + '" data-hnm="' + esc((x.ace ? (V.isFarm ? "the Farm Dog " : "the Ace ") : "#" + x.p.rank + " ") + x.p.name) + '" data-hneed="' + esc(x.t) + '" data-hmine="' + esc(me.club) + '" data-hmn="' + esc(me.name) + '" data-hon="' + esc(x.p.name) + '" data-hnn="' + (x.n || 1) + '" data-htl="' + (x.ace ? 1 : 0) + '" data-hfm="' + (V.isFarm ? 1 : 0) + '" data-hhg="' + (me.hg ? 1 : 0) + '"') + ' title="Charge ' + esc(x.p.name) + (x.cls === "jump" ? " with a Ladder Jump (opens the Master Form, filled in)" : "") + '">' + (x.cls === "bell" ? "🔔" : "🥊") + " Charge</a>"] }))) + "</div>" : "") +
+          x.busy ? '<span class="sbx-ht-off" title="' + esc(x.why) + '">' + x.busy + "</span>" : '<a class="hh-t" href="' + esc(chargeUrl(V, x.p, !!x.ace, me.clubId)) + '" target="_blank" rel="noopener"' + hcAttr(V, me, x) + ' title="Charge ' + esc(x.p.name) + '">' + hcLbl(x) + "</a>"] }))) + "</div>" : "") +
         (T.msg ? "<p>" + T.msg + "</p>" : "") + "</div>"; }).join("") +
       (noNote ? "" : '<p class="ca-note">The 🔎 Who can I charge? list on the Master Form is exact: it knows cooldowns and items.</p>');
   }
@@ -30153,18 +30188,19 @@ html.sbx-m #sbx-plgo .pg-v > .pg-p{margin-left:0;width:100%}html.sbx-m #sbx-plgo
     else if (tab === "book") body = hpBook(H);
     else if (!V) body = clpSay("The Farm Hill isn't running right now.");
     else {
-      const A = V.ace, B = V.bell || {}, chs = (V.charges || []).filter((c) => c.ch && c.df).length, fut = !V.isFarm && H.futures && (H.futures.rows || []).find((x) => myNames.has(x.name)), farm = !V.isFarm && mineOn(F).length;
+      const A = V.ace, B = V.bell || {}, chs = (V.charges || []).filter((c) => c.ch && c.df).length, fut = !V.isFarm && H.futures && (H.futures.rows || []).find((x) => myNames.has(x.name)), farm = !V.isFarm && F && (mineOn(F).length || (F.zzz || []).some((p) => mine.has(String(p.clubId))));
       body = '<div class="ca-tiles">' + (A ? htTile((V.isFarm ? "🌱 " : "♠ ") + esc(A.name), (V.isFarm ? "The Farm Dog, " : "The Ace, ") + A.w + "–" + A.l + (A.next ? ". Next defense +" + A.next : "")) : htTile("♠ Nobody", "The mound is empty")) +
         (B.open ? htTile("🔔 Ringing now", "The Bell" + cdn(B.until)) : B.soon && B.next ? htTile("🔔 " + esc(hpWhen(B.next)), "The Bell rings") : B.shield ? htTile("🔔 " + esc(hpWhen(B.shield)), "No Bell until then") : "") + htTile("⚔️ " + (chs || "None"), chs === 1 ? "Challenge on" : "Challenges on") +
         (W ? htTile("₵" + Number(W.bank).toLocaleString(), "Your Club Bucks" + (W.streak ? ", 🔥 " + esc(W.streak) + "-day streak" : "")) : "") + (fut ? htTile("🔮 " + esc(fut.pct) + "%", "You end up Ace (" + hpOdds(fut.odds) + ")") : "") +
         (H.poth && H.poth.label && !V.isFarm ? htTile(esc(String(H.poth.label).replace(/^🎯\s*PROP OF THE HOUR\s*·\s*/i, "")), "Prop of the hour") : "") + "</div>" + hiNudge(H, W) +
         '<div class="ca-two"><div class="ca-stack">' + htBox("🥊 Who you can charge", "reach " + (V.reach || 3), hhBoard(V, mine, farm), "hh-charge") + (farm ? htBox("🌱 On the Farm", "reach " + (F.reach || 3), hhBoard(F, mine)) : "") + hhOn(V) + '</div><div class="ca-stack">' + htBox(V.isFarm ? "🪜 The Farm climb" : "🪜 The climb", all(V).length + " clubs", hhClimb(V, mine)) + hhResults(V) + "</div></div>";
     }
+    const back = hcKeep(el);   // 🥊 an open charge box stays open through a refresh
     el.innerHTML = top + '<div class="sbx-ht-pg"><div>' + body + "</div>" + (H ? sbPanel(null, null) : "") + sbFoot() + "</div>";
     el.querySelector("[data-hpx]").onclick = hpClose;
     el.querySelectorAll("[data-hpt]").forEach((b) => { b.onclick = () => { if (inl) { location.hash = "#/hill" + (b.dataset.hpt === "hill" ? "" : "/" + b.dataset.hpt); return; } HP.tab = b.dataset.hpt; try { sessionStorage.setItem("sbx-hpage-tab", HP.tab); } catch (_) {} hpRender(); el.scrollTop = 0; }; });
     if (!inl) el.querySelectorAll('a[href^="#/team/"]').forEach((a) => a.addEventListener("click", () => hpClose()));
-    el.scrollTop = y; paintCdn();
+    back(); el.scrollTop = y; paintCdn();
     if (HP.jump) { const j = el.querySelector("#hh-charge"); if (j) { HP.jump = 0; setTimeout(() => { j.scrollIntoView({ behavior: "smooth", block: "start" }); j.style.transition = "box-shadow .4s"; j.style.boxShadow = "0 0 0 3px #facc15"; setTimeout(() => (j.style.boxShadow = ""), 1600); }, 60); } }
   }
   async function hpLoad() {
@@ -33360,17 +33396,18 @@ html.sbx-t #sbx-my table.my-due thead{display:none}html.sbx-t #sbx-my table.my-d
     const card = (x) => {
       const bg = x.bell ? "linear-gradient(180deg,#8a6200,#3b2400)" : x.farm ? "linear-gradient(180deg,#1f5a2a,#0c2b14)" : x.hill ? "linear-gradient(180deg,#7a1f2b,#2b0d12)" : x.scr ? "linear-gradient(180deg,#1f5a36,#0c3322)" : "linear-gradient(180deg,#1b2b52,#0e1b33)";
       const edge = x.bell ? "#facc15" : x.farm ? "#22c55e" : x.hill ? "#ef4444" : x.scr ? "#4ade80" : "#facc15";
-      const gos = (x.mini && x.mini.go) ? [{ go: x.mini.go, btn: x.mini.btn, ext: x.mini.ext }] : (x.lines || []).filter((l) => l.go).slice(0, 3);
+      const gos = x.mini && x.mini.tg ? x.mini.tg.map((g) => ({ go: g.go, btn: g.btn, a: g.a, ext: 1 })) : (x.mini && x.mini.go) ? [{ go: x.mini.go, btn: x.mini.btn, ext: x.mini.ext }] : (x.lines || []).filter((l) => l.go).slice(0, 3);
       const line = x.mini ? '<div class="gc-l">' + x.mini.top + "</div>" + (x.mini.s ? '<div class="gc-l">' + x.mini.s + "</div>" : "") : (x.sub ? '<div class="gc-l">' + x.sub + "</div>" : "") + (x.lines || []).slice(0, 2).map((l) => '<div class="gc-l">' + l.t + "</div>").join("");
-      return '<div class="gc"' + (x.hill || x.farm || x.bell ? ' data-gck="hill"' : "") + ' style="background:' + bg + ";border-left-color:" + edge + '"><b class="gc-t">' + esc(x.title) + "</b>" + line +
-        '<div class="gc-b">' + gos.map((go) => '<a href="' + esc(go.go) + '"' + (go.ext ? ' target="_blank" rel="noopener"' : "") + ' class="gc-go" title="' + (go.ext ? "Opens the Master Form, filled in" : "Starts the game on SmallBall") + '">' + (go.btn || (gos.length > 1 && /^(Front|Back|\w+ nine)/i.test(go.t || "") ? "▶ " + String(go.t).split(":")[0] : "▶ Start game")) + "</a>").join("") + '<a href="' + esc(x.hill || x.farm ? "#/hill" + (x.farm ? "/farm" : "") : "#/tourneys" + (((/\/t\/([^/#?]+)/.exec(x.url || "") || [])[1]) ? "/" + (/\/t\/([^/#?]+)/.exec(x.url || "") || [])[1] : "")) + '" class="gc-more">' + (x.hill || x.farm ? "⛰️ Hill page" : "🗂️ Bracket") + "</a></div></div>";
+      return '<div class="gc" data-hccard="' + esc(x.k) + '"' + (x.hill || x.farm || x.bell ? ' data-gck="hill"' : "") + ' style="background:' + bg + ";border-left-color:" + edge + '"><b class="gc-t">' + esc(x.title) + "</b>" + line +
+        '<div class="gc-b">' + gos.map((go) => '<a href="' + esc(go.go) + '"' + (go.ext ? ' target="_blank" rel="noopener"' : "") + (go.a || "") + ' class="gc-go" title="' + (go.a ? "Asks you to confirm, then sends the charge" : go.ext ? "Opens the Master Form, filled in" : "Starts the game on SmallBall") + '">' + (go.btn || (gos.length > 1 && /^(Front|Back|\w+ nine)/i.test(go.t || "") ? "▶ " + String(go.t).split(":")[0] : "▶ Start game")) + "</a>").join("") + '<a href="' + esc(x.hill || x.farm ? "#/hill" + (x.farm ? "/farm" : "") : "#/tourneys" + (((/\/t\/([^/#?]+)/.exec(x.url || "") || [])[1]) ? "/" + (/\/t\/([^/#?]+)/.exec(x.url || "") || [])[1] : "")) + '" class="gc-more">' + (x.hill || x.farm ? "⛰️ Hill page" : "🗂️ Bracket") + "</a></div></div>";
     };
+    const back = hcKeep(el);
     el.innerHTML = '<style>#sbx-gcards{margin:4px 0 14px}#sbx-gcards .gh{display:flex;align-items:center;gap:8px;font:800 12px system-ui,sans-serif;letter-spacing:.7px;text-transform:uppercase;color:var(--ink-3,#94a3b8);margin:0 2px 8px}#sbx-gcards .gh a{margin-left:auto;text-transform:none;letter-spacing:0;color:#facc15;text-decoration:none}' +
       '#sbx-gcards .gw{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}#sbx-gcards .gc{color:#f4efe2;border-radius:14px;padding:10px 12px;border-left:5px solid;box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.08);display:flex;flex-direction:column;gap:4px;min-width:0}' +
       '#sbx-gcards .gc-t{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sbx-gcards .gc-l{font-size:12.5px;opacity:.92;line-height:1.35}#sbx-gcards .gc-l code{font:700 12px ui-monospace,monospace;background:rgba(250,204,21,.2);color:#fde68a;border-radius:6px;padding:0 4px}' +
       '#sbx-gcards .gc-b{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:4px}#sbx-gcards .gc-go{background:#facc15;color:#1b1300;text-decoration:none;font-weight:800;font-size:12.5px;border-radius:999px;padding:5px 12px}#sbx-gcards .gc-more{background:rgba(255,255,255,.15);color:#fff;text-decoration:none;font-weight:800;font-size:12px;border-radius:999px;padding:5px 11px}</style>' +
       '<div class="gh">⚡ Your Hill &amp; tournament cards <a href="#/sbtc">🧢 My SBTC ›</a></div><div class="gw">' + items.map(card).join("") + "</div>";
-    paintCdn();
+    back(); paintCdn();
   }
 
   // ⚡ Game due (Slip, Dec 13): on the Games page, a small bar just above the tabs when any club of yours has a game it
@@ -35097,12 +35134,13 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       }
       // 🃏 Hill & Farm cards start as minis (one line + one button); ▸ Full opens the whole card (⚙ switch "hillmini")
       if (x.mini && on("hillmini") && !opn[x.k]) {
-        return '<div style="pointer-events:auto;background:' + bg + ';color:#f4efe2;border-radius:12px;padding:8px 10px 8px 12px;box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.1);border-left:4px solid ' + edge + '">' +
+        return '<div data-hccard="' + esc(x.k) + '" style="pointer-events:auto;background:' + bg + ';color:#f4efe2;border-radius:12px;padding:8px 10px 8px 12px;box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.1);border-left:4px solid ' + edge + '">' +
           '<div style="display:flex;align-items:center;gap:8px"><b style="flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(x.title) + "</b>" +
           (on("hillpage") && x.hill ? '<a href="' + (x.farm ? "#/hill/farm" : "#/hill") + '" title="Open the Hill page" style="flex:none;border:0;border-radius:999px;padding:4px 9px;font:800 12px/1 system-ui,sans-serif;cursor:pointer;background:rgba(255,255,255,.15);color:inherit;text-decoration:none">' + (x.farm ? "🌱" : "⛰️") + " Hill page ›</a>"
             : '<button data-open="' + i + '" title="Show the full card" style="flex:none;border:0;border-radius:999px;padding:4px 9px;font:800 12px/1 system-ui,sans-serif;cursor:pointer;background:rgba(255,255,255,.15);color:inherit">▸ Full</button>') + hideB + '</div>' +
           '<div style="display:flex;align-items:center;gap:8px;margin-top:4px"><div style="flex:1;min-width:0;font-size:12.5px;line-height:1.35"><div style="opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + x.mini.top + "</div><div>" + (x.mini.s || "") + "</div></div>" +
-          (x.mini.go ? '<a href="' + esc(x.mini.go) + '"' + (x.mini.ext ? ' target="_blank" rel="noopener"' : "") + ' style="flex:none;background:#facc15;color:#1b1300;text-decoration:none;font-weight:800;font-size:12.5px;border-radius:999px;padding:5px 10px;white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis">' + x.mini.btn + "</a>" : "") + "</div></div>";
+          (x.mini.tg ? "" : x.mini.go ? '<a href="' + esc(x.mini.go) + '"' + (x.mini.ext ? ' target="_blank" rel="noopener"' : "") + ' style="flex:none;background:#facc15;color:#1b1300;text-decoration:none;font-weight:800;font-size:12.5px;border-radius:999px;padding:5px 10px;white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis">' + x.mini.btn + "</a>" : "") + "</div>" +
+          (x.mini.tg ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">' + x.mini.tg.map((g) => '<a href="' + esc(g.go) + '" target="_blank" rel="noopener"' + g.a + ' style="background:#facc15;color:#1b1300;text-decoration:none;font-weight:800;font-size:12.5px;border-radius:999px;padding:5px 10px">' + g.btn + "</a>").join("") + "</div>" : "") + "</div>";
       }
       const full = x.mini && on("hillmini");   // a mini that's been opened: its button folds it back
       const shut = mob && !opn[x.k] && !x.mini;
@@ -35115,8 +35153,8 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       }
       const ln = x.lines.map((l) => '<div style="margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap' + (l.lock ? ";opacity:.95" : "") + '"><span style="flex:1;min-width:180px">' + l.t + "</span>" +
         (l.lock ? '<span title="' + esc(l.lock) + '" style="background:#3f3f46;color:#e5e7eb;border:1px dashed #a1a1aa;font-weight:800;border-radius:999px;padding:5px 11px;white-space:nowrap;cursor:not-allowed">🔒 Busy</span>'
-          : l.go ? '<a href="' + esc(l.go) + '"' + (l.ext ? ' target="_blank" rel="noopener"' : "") + ' style="background:#facc15;color:#1b1300;text-decoration:none;font-weight:800;border-radius:999px;padding:5px 12px;white-space:nowrap">' + (l.btn || "▶ Start") + "</a>" : "") + "</div>").join("");
-      return '<div style="pointer-events:auto;background:' + bg + ';color:#f4efe2;border-radius:14px;padding:11px 12px 11px 14px;box-shadow:0 10px 28px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.1);border-left:5px solid ' + edge + '">' +
+          : l.go ? '<a href="' + esc(l.go) + '"' + (l.ext ? ' target="_blank" rel="noopener"' : "") + (l.a || "") + ' style="background:#facc15;color:#1b1300;text-decoration:none;font-weight:800;border-radius:999px;padding:5px 12px;white-space:nowrap">' + (l.btn || "▶ Start") + "</a>" : "") + "</div>").join("");
+      return '<div data-hccard="' + esc(x.k) + '" style="pointer-events:auto;background:' + bg + ';color:#f4efe2;border-radius:14px;padding:11px 12px 11px 14px;box-shadow:0 10px 28px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.1);border-left:5px solid ' + edge + '">' +
         '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="flex:1;font-size:15px;letter-spacing:.2px;min-width:140px">' + esc(x.title) + "</b>" + cue +
         '<a href="' + esc(x.url) + '" target="_blank" style="color:#facc15;font-size:12px;text-decoration:none;white-space:nowrap">' + (x.hill ? "📊 HtH Leaderboard" : x.scr ? "🔎 Card" : "🗂️ Bracket") + "</a>" + hideB + "</div>" +
         (x.sub ? '<div style="font-size:13px;opacity:.92;margin-top:3px">' + x.sub + "</div>" : "") + ln + "</div>";
@@ -35138,6 +35176,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     const tcHome = go.tour && by.tour.length && on("tourpage") ? '<a href="#/tourneys" data-tchome style="pointer-events:auto;align-self:flex-end;display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#b45309,#f59e0b);color:#1c1917;text-decoration:none;font:900 13px/1 system-ui,sans-serif;border-radius:999px;padding:8px 13px;box-shadow:0 6px 16px rgba(0,0,0,.4)">🏆 All tournaments ▸</a>' : "";
     const mlbC = mlbCard(mlbR);
     const cardsBox = cards || tcHome || mlbC ? '<div style="pointer-events:auto;max-height:calc(100vh - ' + (mob ? 110 : 90) + 'px);overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain">' + mlbC + tcHome + cards + "</div>" : "";
+    const back = hcKeep(el), sy = el.firstElementChild ? el.firstElementChild.scrollTop : 0;   // 🥊 an open charge box stays open when the cards refresh
     el.innerHTML = cardsBox + '<div style="display:flex;justify-content:flex-end;gap:' + (mob ? 4 : 6) + 'px;flex-wrap:nowrap;margin-top:' + (su ? 6 : 0) + 'px">' + chChip(pill, mob) + sbsnChip(pill, mob) + (chipOn("chat") ? ccChip(pill, badge, mob || ccm === "m") : "") + mlbChip(pill, badge, mob, mlbR) + chip("hill", "⛰️", "Hill", "#7a1f2b", "#fecaca", "#ef4444") + chip("farm", "🌱", "Farm", "#14532d", "#bbf7d0", "#22c55e") + (chipOn("tour") ? tourChip : "") + "</div>";
     el.querySelectorAll("[data-cchat]").forEach((b) => { b.onclick = (e) => { e.stopPropagation(); if (!CC.open && PM.unread) { PM.tab = "pm"; try { localStorage.setItem("sbx-pm-tab", "pm"); } catch (_) {} } ccToggle(); }; });
     el.querySelectorAll("[data-mlbchip]").forEach((b) => { b.onclick = (e) => { e.stopPropagation(); try { localStorage.setItem("sbx-mlb-open", mlbOpen() ? "0" : "1"); } catch (_) {} mountLive(); }; });
@@ -35147,6 +35186,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     el.querySelectorAll("[data-min]").forEach((b) => { b.onclick = (e) => { if (e.target.closest("a")) return; e.stopPropagation(); const x = items[Number(b.dataset.min)]; setCardMin(x.k, !cardMin()[x.k]); mountLive(); }; });
     el.querySelectorAll("[data-open]").forEach((b) => { b.onclick = (e) => { if (e.target.closest("a")) return; e.stopPropagation(); const x = items[Number(b.dataset.open)]; setCardOpen(x.k, !cardOpen()[x.k]); mountLive(); }; });
     el.querySelectorAll("code").forEach((c) => { c.style.cssText = "font:700 12px ui-monospace,monospace;background:rgba(250,204,21,.2);color:#fde68a;border-radius:6px;padding:1px 5px"; });
+    back(); if (sy) el.firstElementChild.scrollTop = sy;
     // 📱 Phones: thumb-sized buttons and readable text on every card (the desktop sizes are too small to tap)
     if (mob) {
       el.querySelectorAll("[data-open],[data-min],a[href]").forEach((b) => { if (b.closest("#sbx-live > div:last-child") && !b.matches("[data-grp]")) return;

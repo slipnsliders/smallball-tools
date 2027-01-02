@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.483.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.483.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.483.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.483.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.484.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.484.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.484.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.484.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.77 |
@@ -74,6 +74,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎨 **On the drawing board** (website): Team Small vs. Team Ball and other Sim Cup ideas being tested, with a link to send yours.
 - 🎬 Website front page: each visit opens on the next picture (ballpark, film, Soccer), and they keep turning while your mouse rests on them.
 - 👋 **Welcome Wagon** (website): [smallball.club/welcome](https://smallball.club/welcome/) lists SmallBall's newest owners. Pick one, copy a starter note, and say hello with a SmallBall Note Card or a game. Its trainer link now carries the club and your words, ready for a kit that can fill the note in. Every card now says when they joined and shows the owner's own little man in their club's colors. New owners who are playing come first, a Recently welcomed list says who said hello, and returning owners have a Welcome back group. The wagon itself rolls across the top of the page.
+
+## January 2, 2027 (Club Kit 1.484.0)
+- 🥊 **Charge right from the Hill and Farm chips.** Every club you can charge is a button. Tap one, press Charge to confirm, and the kit opens your opponent with Play ready. Same on the Games page cards. First time, link your SB Alerts sign-in once.
+- ⛰️ **The Hill page has every charge now.** Ladder Jumps and Golden Knuckles are one tap too, and sleeping Farm clubs can charge. Shields and heavy clubs are marked.
+- 🛠 The Hill page and SB Alerts could ask for 1 run too few against a main Hill club holding Golden Knuckles. Fixed.
 
 ## January 2, 2027 (Club Kit 1.483.0: tidy ticket tray)
 - 📖 **Hide the manual and notes in your ticket tray.** In the Standard trainer, press Put notes and manual away in the tray, and only the tickets you can use are left. ▸ Show brings them back, a new note still says so, and the 🎟 Ticket inventory page always lists them.
