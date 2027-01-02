@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.485.0
+// @version      1.486.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -2241,6 +2241,7 @@ if (/^\/soccer(?:\/|$)/.test(location.pathname)) window.__sbxSocBoothArt = "data
     if (!document.getElementById("sbx-soccup-css")) { const s = document.createElement("style"); s.id = "sbx-soccup-css"; s.textContent = CSS; (document.head || root).append(s); }
     board(); const id = num(location.hash); if (B && B.form && (spot(id) !== undefined || mine(id))) who(); draw();
   }
+  addEventListener("sbx-cup-charged", () => { meAt = bAt = 0; look(); });   // charged from the ⚽ Cup chip (soccer-nav.js)
   let due = 0; const soon = () => { if (!due) due = setTimeout(() => { due = 0; look(); }, 120); };
   look(); addEventListener("hashchange", () => { sure = ""; if (say && say.ok) say = null; soon(); });
   new MutationObserver(soon).observe(document.getElementById("view") || document.body, { childList: true, subtree: true });
@@ -2989,6 +2990,7 @@ html body .sbx-ssk.sbx-ssk,html body main.wrap table.t tbody tr td.sbx-ssk,html 
 // ↓ on the keyboard too); a click on the word still goes where SmallBall sends it. Phones: one ☰ MENU button. Under the menu: club tabs, season clock, 🌙.
 // Chips, bottom right: 📺 Watch Together (or 🔴 SBSN LIVE), 💬 Chat (soccer's own chat), ⚽ Cup. Bottom left: 🧰 Club Kit, 📝 Feedback. They share
 // baseball's chip choices (sbx-chips), plus hide.cup. A line is only here if its page is real: no soccer Due Up, ClipBoard page or tournaments yet.
+// The Cup chip charges too (Benton, Jan 2): every club you may charge, tap, confirm. That goes to the ladder, never to SmallBall, and never starts a match.
 // READ ONLY on SmallBall, with one exception you press yourself: Send in the chat. Chips never sit on a match or a training field.
 // Soccer and baseball club numbers overlap: nothing here may read or write a baseball club's store.
 // Off: 🧰 Club Kit on the soccer page (sbx-soc-menu / sbx-soc-chips = "off"), or sbx-features socnav / socchips = false.
@@ -3043,7 +3045,49 @@ html body .sbx-ssk.sbx-ssk,html body main.wrap table.t tbody tr td.sbx-ssk,html 
 
   // ── Keep the Cup ── the public board only. Whether you may charge is the ladder's call, on the club's page (soccer-cup.js) or smallball.club/cup.
   const when = (t) => new Date(t).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }), clock = (t) => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-  function cup() {
+  // One-tap charges on the chip: the ladder itself says who you may charge, through the sign-in Hill charges use (sbx-al). One charge at a time, two taps.
+  const CUPAPI = "https://smallball-bot.bamafan425.workers.dev/cup/web", linked = () => { const o = jget("sbx-al"); return o.e && o.k ? o : null; };
+  let YOU = null, youAt = 0, youBad = false, asking = false, sure = "", busy = false, said = null;
+  const plain = (s) => String(s || "").replace(/^[✅❌]\s*/, "").replace(/<t:(\d+):\w>/g, (_, n) => clock(n * 1000)).replace(/<@\d+>/g, "you").replace(/\*\*|^-# /gm, "").trim();
+  async function ladder(body) {
+    const L = linked(); if (!L) return null;
+    try { const r = await fetch(CUPAPI, { method: "POST", credentials: "omit", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...body, email: L.e, k: L.k }), signal: AbortSignal.timeout(60000) }), v = await r.json(); if (v && v.signin) { put("sbx-al", null); YOU = null; } return v; } catch (_) { return null; }
+  }
+  async function who() {   // only while the card is open, at most once a minute
+    if (asking || busy || !linked() || Date.now() - youAt < 6e4) return; youAt = Date.now(); asking = true;
+    const r = await ladder({ do: "me" }); asking = false; if (busy) return; youBad = !(r && r.ok && r.state); YOU = youBad ? null : r.state; draw();
+  }
+  async function charge(no) {
+    if (busy) return; busy = true; draw(); const r = await ladder({ do: "charge", no }); busy = false; sure = "";
+    if (r && r.state) { YOU = r.state; youAt = Date.now(); } else youAt = 0;
+    said = r && r.ok ? { ok: true, no } : { no, text: r ? plain(r.error) || "That didn't work. Try again." : "No answer yet. Look at the ladder before you charge again: it may already be in." };
+    if (r && r.ok) { at.cup = 0; load(); } window.dispatchEvent(new Event("sbx-cup-charged")); draw();
+  }
+  function tapped(v) {   // a button in the Cup card
+    const [act, no, me] = v.split("|");
+    if (act === "ask") { sure = no; said = null; } if (act === "no") { sure = ""; said = null; } if (act === "yes") { charge(no); return; }
+    if (act === "go") { card = ""; said = null; if (me) as(me, "#/club/" + no); else location.hash = "#/club/" + no; }
+    draw(); $("sbx-sn-live")?.querySelector(act === "ask" ? '[data-cc^="yes|"],.tq-box a' : '[data-cc^="ask|"]')?.focus({ preventScroll: true });
+  }
+  function picks(c, me, up, need) {   // what a club of yours can do right now, in the chip's card
+    const no = String(c.club_id), cc = (act, t, cls) => '<button type="button" class="' + (cls || "tq-go") + '" data-cc="' + esc(act) + '"' + (busy ? " disabled" : "") + ">" + t + "</button>", web = '<a class="tq-go" href="' + SITE + 'cup/#me" target="_blank" rel="noopener">⚔️ Charge on the website</a>';
+    const box = (t, b, ok) => '<div class="tq-box' + (ok ? " tq-ok" : "") + '"><div>' + t + "</div>" + (b ? '<div class="tq-bs">' + b + "</div>" : "") + "</div>";
+    const on = !!linked(), you = YOU && YOU.me && String(YOU.me.no) === no ? YOU : null, o = you && you.open;
+    if (o && o.status === "Open") { const i = o.mine || o.type === "Final"; return box((said && said.ok ? "✅ <b>Charge is in!</b><br>" : "") + (i ? "Start it by " + esc(clock(o.by)) + " against " + esc(o.club) + ". You need " + need(o.need) + ". On their page, press <b>Play an exhibition</b>." : esc(o.club) + " charged you. They start it by " + esc(clock(o.by)) + "."), cc("go|" + num(o.no) + "|" + num(no), i ? "▶ Go to the match" : "Their club"), i); }
+    if (said && said.ok) return box("✅ <b>Charge is in!</b><br>On their page, press <b>Play an exhibition</b>.", cc("go|" + num(said.no) + "|" + num(no), "▶ Go to the match"), true);
+    if (on && !YOU && !youBad) return '<div class="tq-sm">Asking the ladder who is free…</div>';
+    const L = you ? you.targets || [] : up; let h = "";
+    if (!L.length) return you && you.why ? '<div class="tq-sm">' + esc(plain(you.why)) + "</div>" : me.rank === 0 ? '<div class="tq-sm">Everyone is coming for you.</div>' : "";
+    for (const t of L) {
+      const id = String(num(t.no)), cup_ = num(t.rank) === 0;
+      if (sure !== id) { h += '<div class="tq-l tq-tg"><span>' + (cup_ ? "🏆" : "⬆️") + " <b>" + esc(t.club) + "</b><small>" + (cup_ ? "holds the Cup" : "is #" + num(t.rank)) + (you ? " · " + need(t.need) : "") + "</small></span>" + cc("ask|" + id, "⚔️ Charge") + "</div>"; continue; }
+      h += !on ? box("<b>One time only: link your SB Alerts sign-in.</b><br>Sign in with your email, then come back to soccer and charge right here.", '<a class="tq-go" href="' + SITE + 'alerts/#kit=1">🔗 Link it</a>' + cc("no", "Not now", "tq-x")) :
+        !you ? box(youBad ? "The ladder didn't answer. Try again in a minute, or charge on the website." : "Your SB Alerts sign-in isn't this club's owner on the ladder. Charge on the website, or link the two there.", web + cc("no", "Cancel", "tq-x")) :
+        box("<b>Charge " + esc(t.club) + "?</b><br>" + (num(t.need) > 1 ? "Win by " + num(t.need) + " or more" : "Any win") + " takes " + (cup_ ? "the Cup" : "#" + num(t.rank)) + ". You have " + (num(CUP.rules.hours) > 1 ? num(CUP.rules.hours) + " hours" : "an hour") + " to start the match.", cc("yes|" + id, busy ? "Charging…" : "⚔️ Charge") + cc("no", "Cancel", "tq-x"));
+    }
+    return h + (said && !said.ok ? box(esc(said.text), cc("no", "OK", "tq-x")) : "");
+  }
+  function cup(tap) {   // tap: the chip's card, with the charge buttons. Without it (My SmallBall) a button only opens their page
     const B = CUP; if (!B || B.phase === "closed") return null;
     const spots = [B.holder ? { ...B.holder, rank: 0 } : null, ...(B.ladder || [])].filter(Boolean), at_ = (r) => (r === 0 ? "holds the Cup" : "is #" + num(r)), need = (n) => (n > 1 ? "win by " + num(n) + " or more" : "any win");
     const rows = [], go = (h, t) => '<a class="tq-go" href="' + esc(h) + '"' + (/^#/.test(h) ? "" : ' target="_blank" rel="noopener"') + ">" + t + "</a>", row = (t, b) => rows.push('<div class="tq-l"><span>' + t + "</span>" + (b || "") + "</div>");
@@ -3057,8 +3101,9 @@ html body .sbx-ssk.sbx-ssk,html body main.wrap table.t tbody tr td.sbx-ssk,html 
     for (const c of clubs()) {
       const no = String(c.club_id), me = spots.find((s) => String(s.no) === no); if (!me) continue;
       const x = (B.charges || []).find((q) => q.status === "Open" && (String(q.ch.no) === no || String(q.df.no) === no));
-      if (x) { const i = String(x.ch.no) === no, them = i ? x.df : x.ch; n++; row("<b>" + esc(c.name) + "</b> " + at_(me.rank) + "<br>" + (x.type === "Final" ? "Your match for the first Cup is against " + esc(them.club) + ". Either of you starts it by " + esc(when(x.by)) : i ? "You charged " + esc(them.club) + ": " + need(x.need) + ". Start it by " + esc(clock(x.by)) : esc(them.club) + " charged you. They start it by " + esc(clock(x.by))), go("#/club/" + num(them.no), i || x.type === "Final" ? "▶ Play" : "Their club")); continue; }
+      if (x && !(tap && YOU && YOU.open && YOU.me && String(YOU.me.no) === no)) { const i = String(x.ch.no) === no, them = i ? x.df : x.ch; n++; row("<b>" + esc(c.name) + "</b> " + at_(me.rank) + "<br>" + (x.type === "Final" ? "Your match for the first Cup is against " + esc(them.club) + ". Either of you starts it by " + esc(when(x.by)) : i ? "You charged " + esc(them.club) + ": " + need(x.need) + ". Start it by " + esc(clock(x.by)) : esc(them.club) + " charged you. They start it by " + esc(clock(x.by))), go("#/club/" + num(them.no), i || x.type === "Final" ? "▶ Play" : "Their club")); continue; }
       const up = me.rank === 0 ? [] : spots.filter((s) => (s.rank === 0 ? me.rank <= num(B.openTo) : me.rank > s.rank && me.rank - s.rank <= num(B.rules.reach)));
+      if (tap) { row("<b>" + esc(c.name) + "</b> " + at_(me.rank)); rows.push(picks(c, me, up, need)); continue; }
       const best = up[0]; row("<b>" + esc(c.name) + "</b> " + at_(me.rank) + (best ? "<br>In reach: " + esc(best.club) + (best.rank === 0 ? ", holding the Cup" : " at #" + num(best.rank)) : me.rank === 0 ? "<br>Everyone is coming for you." : ""), best ? go("#/club/" + num(best.no), "⚔️ Charge") : "");
     }
     if (!rows.length) { row(B.holder ? "<b>" + esc(B.holder.club) + "</b> holds the Cup." : "Nobody holds the Cup yet."); row("None of your clubs is on the ladder.", go(SITE + "cup/" + (cur() ? "?club=" + num(cur()) : "") + "#me", "Sign up")); }
@@ -3248,14 +3293,14 @@ html body .sbx-ssk.sbx-ssk,html body main.wrap table.t tbody tr td.sbx-ssk,html 
   const over = (r) => { const e = page() && $(page()); if (!e || e.hidden) return false; const f = e.getBoundingClientRect(); return f.width > 0 && r.left < f.right && r.right > f.left && r.top < f.bottom + 4 && r.bottom > f.top - 4; };
   function bar() {
     let el = $("sbx-sn-live"); const c = chips(), ph = phone(), want = chipsOn(); if (!want) { el?.remove(); return; }
-    const x = cup(), list = [], n = (v) => '<span class="tq-n">' + v + "</span>", chip = (k, ic, t, more, h) => list.push(h ? '<a class="tq-p tq-' + k + '" href="' + h + '" target="_blank" rel="noopener"><i>' + ic + "</i><span>" + t + "</span>" + (more || "") + "</a>" : '<button type="button" class="tq-p tq-' + k + '" data-chip="' + k + '" aria-expanded="' + (k === "chat" ? chat.on : card === k) + '"><i>' + ic + "</i><span>" + t + "</span>" + (more || "") + "</button>");
+    const x = cup(card === "cup"), list = [], n = (v) => '<span class="tq-n">' + v + "</span>", chip = (k, ic, t, more, h) => list.push(h ? '<a class="tq-p tq-' + k + '" href="' + h + '" target="_blank" rel="noopener"><i>' + ic + "</i><span>" + t + "</span>" + (more || "") + "</a>" : '<button type="button" class="tq-p tq-' + k + '" data-chip="' + k + '" aria-expanded="' + (k === "chat" ? chat.on : card === k) + '"><i>' + ic + "</i><span>" + t + "</span>" + (more || "") + "</button>");
     if (LIVE && !c.hide.live) chip("sbsn", '<u class="tq-dot"></u>', ph ? "LIVE" : "SBSN LIVE", "", "/#/sbsn"); else if (!c.hide.watch) chip("watch", "📺", ph ? "Watch" : "Watch Together", "", "/#/sbsn");
     if (signed() && chipOn("chat")) chip("chat", "💬", "Chat", chat.on ? (ph ? "" : " ▾") : chat.n ? n(chat.n > 99 ? "99+" : chat.n) : "");
     if (x && chipOn("cup")) chip("cup", "⚽", "Cup", card === "cup" ? (ph ? "" : " ▾") : x.n ? n(x.n) : x.sign ? '<span class="tq-su">✍️' + (ph ? "" : " sign-ups") + "</span>" : "");
-    if (!x || !chipOn("cup")) card = "";
+    if (!x || !chipOn("cup")) card = ""; if (card !== "cup") { sure = busy ? sure : ""; said = null; } else if (CUP.phase === "open" && clubs().length) who();
     const h = (card === "cup" ? '<div class="tq-card" role="status"><div class="tq-l tq-t"><b>⚽ Keep the Cup</b><a href="' + SITE + 'cup/" target="_blank" rel="noopener">📊 Ladder</a><button type="button" data-chip="cup">▁ Hide</button></div>' + x.rows.join("") + "</div>" : "") + '<div class="tq-bar">' + list.join("") + "</div>";
-    if (!el) { el = document.createElement("div"); el.id = "sbx-sn-live"; el.onclick = (e) => { const b = e.target.closest("[data-chip]"); if (b) toggle(b.dataset.chip); else if (e.target.closest(".tq-go")) { card = ""; draw(); } }; document.body.append(el); }
-    if (el.dataset.h !== h) { const f = el.contains(document.activeElement) && document.activeElement.dataset.chip; el.dataset.h = h; el.innerHTML = h; if (f) el.querySelector('.tq-bar [data-chip="' + f + '"]')?.focus(); }
+    if (!el) { el = document.createElement("div"); el.id = "sbx-sn-live"; el.onclick = (e) => { const b = e.target.closest("[data-chip]"); const t = e.target.closest("[data-cc]"); if (b) toggle(b.dataset.chip); else if (t) tapped(t.dataset.cc); else if (e.target.closest(".tq-go")) { card = ""; draw(); } }; document.body.append(el); }
+    if (el.dataset.h !== h) { const f = el.contains(document.activeElement) && document.activeElement.dataset.chip; const top = el.querySelector(".tq-card")?.scrollTop || 0; el.dataset.h = h; el.innerHTML = h; if (top) { const k = el.querySelector(".tq-card"); if (k) k.scrollTop = top; } if (f) el.querySelector('.tq-bar [data-chip="' + f + '"]')?.focus(); }
     const side = ph ? "b" : c.pos === "bl" ? "br" : c.pos; if (el.dataset.pos !== side) { el.dataset.pos = side; root.dataset.sbxSnPos = side; }
   }
     function left() {
@@ -3327,7 +3372,9 @@ html body .sbx-ssk.sbx-ssk,html body main.wrap table.t tbody tr td.sbx-ssk,html 
 #sbx-sn-live .tq-su{position:absolute;top:-12px;right:-2px;padding:2px 6px;border-radius:999px;background:#15803d;color:#fff;font:800 12px/1.2 system-ui,sans-serif;box-shadow:0 0 0 2px #0b1220}
 #sbx-sn-live .tq-card{width:min(390px,calc(100vw - 24px));max-height:60vh;overflow:auto;background:linear-gradient(180deg,#166534,#052e16);color:#f4efe2;border-radius:14px;padding:11px 12px 12px 14px;border-left:5px solid #facc15;box-shadow:0 10px 28px rgba(0,0,0,.5)}
 #sbx-sn-live .tq-l{display:flex;align-items:center;gap:10px;margin-top:9px}#sbx-sn-live .tq-l>span{flex:1;min-width:0}#sbx-sn-live .tq-t{margin:0}#sbx-sn-live .tq-t b{flex:1;font-size:15px}#sbx-sn-live .tq-t a{color:#fde047;font:700 13px system-ui;text-decoration:none}#sbx-sn-live .tq-t button{border:0;border-radius:999px;padding:6px 9px;background:rgba(0,0,0,.3);color:inherit;font:800 12px/1 system-ui;cursor:pointer}
-#sbx-sn-live .tq-go{flex:none;background:#facc15;color:#1b1300;font:800 14px/1 system-ui;border-radius:999px;padding:8px 13px;text-decoration:none}
+#sbx-sn-live .tq-go{flex:none;background:#facc15;color:#1b1300;font:800 14px/1 system-ui;border-radius:999px;padding:8px 13px;text-decoration:none}#sbx-sn-live button.tq-go{border:0;cursor:pointer}#sbx-sn-live button:disabled{opacity:.6}
+#sbx-sn-live .tq-tg{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.14)}#sbx-sn-live .tq-tg span{overflow-wrap:anywhere}#sbx-sn-live .tq-tg small{display:block;margin-left:22px;font-size:13px;opacity:.85}#sbx-sn-live .tq-sm{margin-top:6px;font-size:13px;opacity:.9}
+#sbx-sn-live .tq-box{margin-top:9px;padding:10px 12px;border-radius:12px;background:#0f172a;border:1px solid rgba(250,204,21,.45);color:#f8fafc}#sbx-sn-live .tq-ok{border-color:#4ade80}#sbx-sn-live .tq-bs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:9px}#sbx-sn-live .tq-bs .tq-go{padding:10px 15px}#sbx-sn-live .tq-x{border:0;background:none;color:#cbd5e1;font:700 14px/1 system-ui;padding:10px 8px;cursor:pointer}
 #sbx-sn-left{position:fixed;left:16px;bottom:16px;z-index:2147482980;display:flex;gap:8px}
 #sbx-sn-left>*{all:unset;box-sizing:border-box;cursor:pointer;padding:10px 15px;border-radius:999px;border:2px solid #fde68a;font:900 14px/1 system-ui,sans-serif;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.35)}#sbx-sn-kitb{background:linear-gradient(135deg,#ca8a04,#facc15);color:#1b1300}#sbx-sn-fb{background:#111a2e;color:#fde68a;border-color:#facc15}#sbx-sn-left>*:hover{filter:brightness(1.1)}#sbx-sn-left>[hidden]{display:none}
 html.sbx-sn-foot body{padding-bottom:64px}
@@ -5777,7 +5824,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.485.0";   // filled in by the build
+  const KIT_VERSION = "1.486.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -10094,6 +10141,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.486.0", d: "Jan 2", sw: ["socchips"], items: ["⚽ <b>Charge right from the soccer Cup chip.</b> Open ⚽ Cup at the bottom of any soccer page: every club you can charge in Keep the Cup has a button, with what you need to win by. Tap one, press Charge to confirm, and one more tap opens their page for the match. First time? Link your SB Alerts sign-in once."] },
     { v: "1.485.0", d: "Jan 2", k: "small", sw: ["socnums"], items: ["⚽📊 <b>Training numbers in the soccer Deluxe Trainer.</b> A row under the field shows shot speed and goals, saves, passes in a row, long kicks, wall hits and lap times. On a phone, zoom in on a station to see its numbers. Turn them off in Trainer settings."] },
     { v: "1.484.0", d: "Jan 2", items: ["🥊 <b>Charge right from the ⛰️ Hill and 🌱 Farm chips.</b> Every club you can charge is a button. Tap one, press Charge to confirm, and the kit opens your opponent with Play ready. It is the same on the Games page cards. First time? Link your SB Alerts sign-in once.", "⛰️ <b>The Hill page has every charge now:</b> 🪜 Ladder Jumps and 🥇 Golden Knuckles are one tap too, and 💤 sleeping Farm clubs can charge. 🛡️ Shields and ⛺ heavy clubs are marked, so you only see charges the Hill will take."] },
     { v: "1.483.0", d: "Jan 2", sw: ["traytidy"], items: ["📖 <b>Hide the manual and notes in your ticket tray.</b> In the Standard trainer, press Put notes and manual away in the tray, and only the tickets you can use are left. ▸ Show brings them back, a new note still says so, and the 🎟 Ticket inventory page always lists them."] },

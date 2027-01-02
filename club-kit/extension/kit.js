@@ -154,7 +154,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.485.0";   // filled in by the build
+  const KIT_VERSION = "1.486.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4471,6 +4471,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.486.0", d: "Jan 2", sw: ["socchips"], items: ["⚽ <b>Charge right from the soccer Cup chip.</b> Open ⚽ Cup at the bottom of any soccer page: every club you can charge in Keep the Cup has a button, with what you need to win by. Tap one, press Charge to confirm, and one more tap opens their page for the match. First time? Link your SB Alerts sign-in once."] },
     { v: "1.485.0", d: "Jan 2", k: "small", sw: ["socnums"], items: ["⚽📊 <b>Training numbers in the soccer Deluxe Trainer.</b> A row under the field shows shot speed and goals, saves, passes in a row, long kicks, wall hits and lap times. On a phone, zoom in on a station to see its numbers. Turn them off in Trainer settings."] },
     { v: "1.484.0", d: "Jan 2", items: ["🥊 <b>Charge right from the ⛰️ Hill and 🌱 Farm chips.</b> Every club you can charge is a button. Tap one, press Charge to confirm, and the kit opens your opponent with Play ready. It is the same on the Games page cards. First time? Link your SB Alerts sign-in once.", "⛰️ <b>The Hill page has every charge now:</b> 🪜 Ladder Jumps and 🥇 Golden Knuckles are one tap too, and 💤 sleeping Farm clubs can charge. 🛡️ Shields and ⛺ heavy clubs are marked, so you only see charges the Hill will take."] },
     { v: "1.483.0", d: "Jan 2", sw: ["traytidy"], items: ["📖 <b>Hide the manual and notes in your ticket tray.</b> In the Standard trainer, press Put notes and manual away in the tray, and only the tickets you can use are left. ▸ Show brings them back, a new note still says so, and the 🎟 Ticket inventory page always lists them."] },
