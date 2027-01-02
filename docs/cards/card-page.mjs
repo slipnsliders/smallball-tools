@@ -3,9 +3,9 @@
 //   openCard(m, { mine, extra })   m = the card. mine: it's in my own binder. extra(el) may add the page's own buttons to el
 // History, reactions and comments come from the trading relay (GET /trade?card=<id>, POST do:'rx', do:'post' t:'say'). Until the relay
 // answers with them those parts stay away and everything else works. #card=<id> on any of these pages opens that card (the share link).
-import { esc, cardHtml, backHtml, smoothIn, fitBack, FRAME, PRETTY, PAR } from "./card-view.mjs?v=19";
+import { esc, cardHtml, backHtml, smoothIn, fitBack, FRAME, PRETTY, PAR } from "./card-view.mjs?v=20";
 import { RELAY, tradeId } from "./trades.mjs?v=4";
-import { canWant, holders, account, openWant } from "./want.mjs?v=8";
+import { canWant, holders, account, openWant } from "./want.mjs?v=9";
 
 const HOME = "https://smallball.club/cards/", RX = [["🔥", "Fire"], ["💀", "Dead"], ["⚾", "Baseball"], ["😱", "Wow"], ["🐐", "Greatest ever"], ["🌭", "Hot dog"]];
 const LS = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (_) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} } };
@@ -74,7 +74,7 @@ export async function openCard(m, opt = {}) {
     <div><h2 id="cvw-n">${m.kind === "wrap" ? "🧝 Still wrapped" : esc(PRETTY(m))}</h2><p>${m.kind === "wrap" ? "The elves are swapping this one." : esc([sp ? m.set || "" : club.n, m.mint ? "card #" + String(m.mint).padStart(4, "0") : "", sp ? m.when || "" : m.pos || ""].filter(Boolean).join(" · "))}</p><div class="cvw-p"></div><div class="cvw-tk"></div><div class="cvw-r cvw-q"></div><div class="cvw-r cvw-o" style="margin-top:12px"></div><div class="cvw-e" role="status"></div><div class="cvw-m"></div><div class="cvw-c"></div><div class="cvw-hh"></div><div class="cvw-tt"></div></div></div>`;
   sizeUp(); flip(true); options(); body(); if (!D.open) D.showModal(); D.scrollTop = 0; $(".cvw-x").focus({ preventScroll: true });
   if (opt.extra) opt.extra($(".cvw-m"));
-  if (m.kind === "gift") import("./tickets.mjs?v=3").then((T) => { if (X === me) T.cardPanel($(".cvw-tk"), m, Object.assign({ mine: opt.mine }, opt.ticket)); }).catch(() => {});   // 🎟 a real ticket of yours: send it, gift it or keep it for later
+  if (m.kind === "gift") import("./tickets.mjs?v=4").then((T) => { if (X === me) T.cardPanel($(".cvw-tk"), m, Object.assign({ mine: opt.mine }, opt.ticket)); }).catch(() => {});   // 🎟 a real ticket of yours: send it, gift it or keep it for later
   account().then((a) => { if (X === me) { me.acc = a; options(); talk(); } });
   if (canWant(m)) holders(m).then((H) => { if (X === me) { me.H = H; copies(); } });
   if (me.id && !me.st) again(me);
