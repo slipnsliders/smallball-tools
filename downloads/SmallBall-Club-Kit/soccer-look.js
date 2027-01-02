@@ -20,7 +20,7 @@
   function draw() {
     dress();
     if (!wanted()) return;
-    const s = document.querySelector('#nav [data-nav="season"]'), w = on() ? "Leagues" : "Season";
+    const s = document.querySelector('#nav [data-nav="season"]'), w = on() || root.classList.contains("sbx-sn-menu") ? "Leagues" : "Season";   // sbx-sn-menu = soccer-nav.js has the menu up, and it says Leagues in any look
     if (s && s.textContent !== w) s.textContent = w;
     const foot = document.querySelector("footer .wrap") || document.querySelector("footer"); if (!foot) return;
     let el = document.getElementById("sbx-soclook");
@@ -39,6 +39,6 @@
     for (const b of el.querySelectorAll("button")) { const p = (b.dataset.v === "on") === on(); if (b.getAttribute("aria-pressed") !== String(p)) { b.setAttribute("aria-pressed", String(p)); b.style.background = p ? "#446041" : "transparent"; b.style.color = p ? "#fff" : "inherit"; } }
   }
   dress();
-  const go = () => { draw(); addEventListener("hashchange", draw); setInterval(() => { if (!document.hidden) draw(); }, 1500); };
+  const go = () => { draw(); addEventListener("hashchange", draw); document.addEventListener("click", (e) => { if (e.target.closest?.("[data-theme-set]")) setTimeout(draw, 0); }); setInterval(() => { if (!document.hidden) draw(); }, 1500); };
   if (document.readyState === "loading") addEventListener("DOMContentLoaded", go); else go();
 })();

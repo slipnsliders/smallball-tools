@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.473.0
+// @version      1.474.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -139,7 +139,7 @@ html[data-sbx-sport="row"] header.top #who select{min-width:0;flex:0 1 auto}`;
   function draw() {
     dress();
     if (!wanted()) return;
-    const s = document.querySelector('#nav [data-nav="season"]'), w = on() ? "Leagues" : "Season";
+    const s = document.querySelector('#nav [data-nav="season"]'), w = on() || root.classList.contains("sbx-sn-menu") ? "Leagues" : "Season";   // sbx-sn-menu = soccer-nav.js has the menu up, and it says Leagues in any look
     if (s && s.textContent !== w) s.textContent = w;
     const foot = document.querySelector("footer .wrap") || document.querySelector("footer"); if (!foot) return;
     let el = document.getElementById("sbx-soclook");
@@ -158,7 +158,7 @@ html[data-sbx-sport="row"] header.top #who select{min-width:0;flex:0 1 auto}`;
     for (const b of el.querySelectorAll("button")) { const p = (b.dataset.v === "on") === on(); if (b.getAttribute("aria-pressed") !== String(p)) { b.setAttribute("aria-pressed", String(p)); b.style.background = p ? "#446041" : "transparent"; b.style.color = p ? "#fff" : "inherit"; } }
   }
   dress();
-  const go = () => { draw(); addEventListener("hashchange", draw); setInterval(() => { if (!document.hidden) draw(); }, 1500); };
+  const go = () => { draw(); addEventListener("hashchange", draw); document.addEventListener("click", (e) => { if (e.target.closest?.("[data-theme-set]")) setTimeout(draw, 0); }); setInterval(() => { if (!document.hidden) draw(); }, 1500); };
   if (document.readyState === "loading") addEventListener("DOMContentLoaded", go); else go();
 })();
 
@@ -222,7 +222,9 @@ void main(){vec2 q=uv*sz; vec3 m=texture(M,uv).rgb;
   mv.y+=step(.78,h(id+floor(t*.4+r.x*3.)))*abs(sin(t*5.5+ph))*2.6; mv.y+=cheer*abs(sin(t*(7.+3.*r.y)+ph))*(3.+3.*r.x);
   float dw=(ctr.x-wave)/70.,W=exp(-dw*dw); mv.y+=W*6.; vec2 cu=u+mv/sz; vec3 cc=texture(B,texture(M,cu).g>.35?cu:u).rgb*(1.+W*.18); col=mix(col,cc,smoothstep(.2,.7,m.g));}
  o=vec4(col,1.);}`;
-  let K = 1.5;   // picture dots for each pitch unit; 2 (all the art has) while the camera is in close
+  // a graphics card that gave out in the last day gets an easier job: fewer dots, and about 15 pictures a second
+  const GPU = "sbx-soc-gpu"; let easy = false; try { easy = Date.now() - +localStorage.getItem(GPU) < 864e5; } catch (_) {}
+  let K = easy ? 1 : 1.5;   // picture dots for each pitch unit; 2 (all the art has) while the camera is in close
   let gc = null, gl = null, U = null, T = [], now = null, art = null, asked = "", still = false;
   function engine() {
     if (gc) return;
@@ -235,8 +237,8 @@ void main(){vec2 q=uv*sz; vec3 m=texture(M,uv).rgb;
       const a = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
       U = {}; for (const n of ["B", "M", "t", "lights", "cheer", "wave"]) U[n] = gl.getUniformLocation(pr, n);
       gl.uniform1i(U.B, 0); gl.uniform1i(U.M, 1);
-      // a graphics restart: the still picture takes over, and a fresh engine is made the next time a skin is picked
-      gc.addEventListener("webglcontextlost", () => { gl = null; });
+      // a graphics restart: the still picture takes over (the lightest way to carry on), and a fresh engine is made the next time a skin is picked
+      gc.addEventListener("webglcontextlost", () => { gl = null; try { localStorage.setItem(GPU, Date.now()); } catch (_) {} });
     } catch (e) { gl = null; console.warn("[Club Kit] pitch skin is showing without movement:", e.message); }
   }
   function tex(i, im) {
@@ -260,7 +262,7 @@ void main(){vec2 q=uv*sz; vec3 m=texture(M,uv).rgb;
   });
 
   // ── time: water and flags always, a cheer when a goal goes in, a wave round the stands now and then ──
-  let born = 0, lastPaint = 0, t = 0, lastT = 0, cheerAt = -1e9, waveAt = 0, step = 30, slow = 0, lastCall = 0;
+  let born = 0, lastPaint = 0, t = 0, lastT = 0, cheerAt = -1e9, waveAt = 0, step = easy ? 60 : 30, slow = 0, lastCall = 0;
   function paint(n) {
     if (!gl) return;
     if (born && (n - lastPaint < step || still || calm.matches)) return;
@@ -360,11 +362,44 @@ void main(){vec2 q=uv*sz; vec3 m=texture(M,uv).rgb;
     const d = cv.width / (cv.clientWidth || 1); window.__sbxPitchCam = { scale: p / d, x: cv.clientWidth / 2 - x * p / d, y: cv.clientHeight / 2 - y * p / d, follow: cam.f };   // where the pitch is inside #stage, in page pixels
     return true;
   }
-  function size() { const k = cam.f > 0 && wide() && step < 60 ? 2 : 1.5; if (k === K || !gc || !gl) return; K = k; gc.width = Math.round(UW * K); gc.height = Math.round(UH * K); lastPaint = 0; }
+  function size() { const k = easy ? 1 : cam.f > 0 && wide() && step < 60 ? 2 : 1.5; if (k === K || !gc || !gl) return; K = k; gc.width = Math.round(UW * K); gc.height = Math.round(UH * K); lastPaint = 0; }
   // the pitch picture showing now, for the other soccer tools: k = its dots for each pitch unit, ox = how far the pitch starts from its left edge
   let own = null;
+  // ── 🩹 the men come back after a graphics restart ── (Benton, Jan 2: "Graphics cut out and we lose the men on the field")
+  // SmallBall paints its men, goals and its own pitch once, on hidden canvases, and copies from them. When the browser's graphics restart, those go blank
+  // for good, while lines and names are drawn fresh. So: a copy in plain memory (about 16 MB in all) of each one the first time it is used, and a test canvas looked at once a second.
+  const seen = new WeakSet(), copies = [], wait = []; let kept = 0, turn = 0; let probe = null, eye = null, healing = false;
+  const look = (c, n = 16) => { eye || (eye = document.createElement("canvas")).setAttribute("width", 16); eye.height = 16; const g = eye.getContext("2d", { willReadFrequently: true }); g.clearRect(0, 0, 16, 16); g.imageSmoothingQuality = "high"; di.call(g, c, 0, 0, c.width, c.height, 0, 0, n, n); return g.getImageData(0, 0, n, n).data.some((v, i) => i % 4 === 3 && v); };
+  function note(s, on) { if (!s || seen.has(s) || !(s instanceof HTMLCanvasElement) || !on.isConnected) return;   // only what goes straight onto the page: painting the grass takes dozens of scratch canvases
+    seen.add(s); if (s !== gc && !s.isConnected && s.width * s.height > 64) wait.push([new WeakRef(s), performance.now() + 1200]); }
+  function copy() {   // one at a time, a moment after it was first used, so the match never waits for it. Not ready yet: again in a second, for as long as it is used
+    const now1 = performance.now(), i = healing ? -1 : wait.findIndex((w) => w[1] <= now1); if (i < 0) return;
+    const [w] = wait.splice(i, 1), ref = w[0], c = ref.deref(); if (!c || c.isConnected) return; const px = c.width * c.height; if (px > 6e6 || kept + px > 1.5e7) return;
+    try { if (look(c)) { copies.push({ ref, px, b: c.getContext("2d").getImageData(0, 0, c.width, c.height) }); kept += px; return; } } catch (_) {}
+    if ((w[2] = (w[2] || 0) + 1) < 300) { w[1] = now1 + 1000; wait.push(w); }
+  }
+  async function heal() {
+    if (healing) return; healing = true; console.warn("[Club Kit] the graphics restarted: painting the men and the pitch again");
+    // a busy computer can take a while to get its graphics going again: keep at it until two looks in a row find nothing blank
+    for (let n = 0, fine = 0; n < 90 && fine < 2; n++) {
+      await new Promise((f) => setTimeout(f, n ? 700 : 0)); let bad = 0;
+      for (let i = copies.length - 1; i >= 0; i--) { const { ref, b, px } = copies[i], c = ref.deref(); if (!c) { kept -= px; copies.splice(i, 1); continue; }
+        try { if (look(c)) continue; bad++; if (c.width === b.width && c.height === b.height) c.getContext("2d").putImageData(b, 0, 0); } catch (_) {} }
+      if (bad) try { backdrop(true); } catch (_) {}
+      fine = bad ? 0 : fine + 1;
+    }
+    probe = null; healing = false;
+  }
+  setInterval(() => {
+    if (document.hidden || healing) return; if (!copies.length) return;
+    for (let i = copies.length - 1; i >= 0; i--) if (!copies[i].ref.deref()) { kept -= copies[i].px; copies.splice(i, 1); }   // an old match's sheets
+    if (!probe) { probe = document.createElement("canvas"); probe.width = probe.height = 300; const g = probe.getContext("2d"); g.fillStyle = "#ffd23a"; g.fillRect(0, 0, 300, 300); return; }
+    try { const c = copies[turn++ % copies.length].ref.deref(); if (!look(probe, 4) || (c && !look(c))) heal(); } catch (_) {}
+  }, 1000);
+  setInterval(copy, 250);
   window.__sbxPitchArt = () => (O.skin && now === O.skin && art ? { img: src(), k: sk(), ox: OX } : own && { img: own, k: own.width / PW, ox: 0 });
   CD.drawImage = function (s, ...a) {
+    note(s, this.canvas);
     if (a.length !== 4 || a[2] !== PW || a[3] !== UH || this.canvas.id !== "stage") return di.call(this, s, ...a);
     own = s; const n = performance.now(), skin = O.skin && now === O.skin && art; let mine = false; if (use) try { mine = shoot(this, n); } catch (e) { if (!cam.bad) { cam.bad = 1; console.warn("[Club Kit] follow camera:", e.message); } }
     if (skin) {
@@ -388,7 +423,7 @@ void main(){vec2 q=uv*sz; vec3 m=texture(M,uv).rgb;
     if (fresh && back) { back.remove(); back = null; was = ""; }
     if (!back) {
       back = document.createElement("div"); back.id = "sbx-pitchpage"; back.setAttribute("aria-hidden", "true");
-      for (let i = 0; i < 3; i++) { const c = document.createElement("canvas"); c.width = art.p.width; c.height = art.p.height; di.call(c.getContext("2d"), art.p, 0, 0); back.append(c); }
+      for (let i = 0; i < 3; i++) { const c = document.createElement("canvas"); c.width = c.height = 1; back.append(c); }
       back.style.background = SKINS[now].ground; document.body.prepend(back);
     }
     const f = $("stage").parentNode.getBoundingClientRect(), pw0 = root.clientWidth; if (!f.width) return;
@@ -396,6 +431,8 @@ void main(){vec2 q=uv*sz; vec3 m=texture(M,uv).rgb;
     if (key === was) return; was = key;
     back.style.height = h + "px"; root.style.setProperty("--sbx-pw", pw0 + "px");
     const at = (el, l, tp, w, hh, tf) => { el.style.cssText = `left:${l}px;top:${tp}px;width:${w}px;height:${hh}px;${tf || ""}`; }, pw = 1700 * k, px = x - (OX + 90.5) * k, py = y - 300 * k, ph = 1251 * k, [a, b, c] = back.children;
+    // the two mirrored ends are only painted on a window wide enough to show them: each picture is a big bite of the graphics card
+    for (const [el, on] of [[a, 1], [b, px > 0], [c, px + pw < pw0]]) if (on && el.width < 2) { el.width = art.p.width; el.height = art.p.height; di.call(el.getContext("2d"), art.p, 0, 0); }
     at(a, px, py, pw, ph); at(b, px - pw + 1, py, pw, ph, "transform:scaleX(-1)"); at(c, px + pw - 1, py, pw, ph, "transform:scaleX(-1)");
   }
 
@@ -1577,6 +1614,647 @@ ${mom.length ? `<ul class="sbx-cmom" tabindex="0" aria-label="Moments, newest fi
   look(); addEventListener("hashchange", () => { sure = ""; if (say && say.ok) say = null; soon(); });
   new MutationObserver(soon).observe(document.getElementById("view") || document.body, { childList: true, subtree: true });
   setInterval(look, 5000); document.addEventListener("visibilitychange", look);
+})();
+
+// ⚽🧭 Baseball's menu and bottom chips on the soccer page (Benton, Jan 1 2027: "navigation menu needs to be the same … Floating chips should be
+// similar … Same as baseball just soccerized"). In both kits. kit.js never runs on /soccer, so this file stands alone.
+// Menu: My SmallBall · Teams · Training · Matches · Leagues · Community · Shop · SmallBall.club ▾, with baseball's drop-downs (a mouse opens them,
+// ↓ on the keyboard too); a click on the word still goes where SmallBall sends it. Phones: one ☰ MENU button. Under the menu: club tabs, season clock, 🌙.
+// Chips, bottom right: 📺 Watch Together (or 🔴 SBSN LIVE), 💬 Chat (soccer's own chat), ⚽ Cup. Bottom left: 🧰 Club Kit, 📝 Feedback. They share
+// baseball's chip choices (sbx-chips), plus hide.cup. A line is only here if its page is real: no soccer Due Up, ClipBoard page or tournaments yet.
+// READ ONLY on SmallBall, with one exception you press yourself: Send in the chat. Chips never sit on a match or a training field.
+// Soccer and baseball club numbers overlap: nothing here may read or write a baseball club's store.
+// Off: 🧰 Club Kit on the soccer page (sbx-soc-menu / sbx-soc-chips = "off"), or sbx-features socnav / socchips = false.
+(() => {
+  "use strict";
+  if (!/^\/soccer(?:\/|$)/.test(location.pathname)) return;
+  try { if (window.top !== window) return; } catch (_) { return; }
+  const root = document.documentElement; if (root.hasAttribute("data-sbx-socnav")) return; root.setAttribute("data-sbx-socnav", "");
+  const RAW = "https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/docs/", BOT = "https://smallball-bot.bamafan425.workers.dev/live", SITE = "https://smallball.club/";
+  const get = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } }, put = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (_) {} };
+  const jget = (k) => { try { const v = JSON.parse(get(k) || "null"); return v && typeof v === "object" ? v : {}; } catch (_) { return {}; } };
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+  const $ = (id) => document.getElementById(id), num = (v) => Number(v) || 0;
+  const feat = (k) => jget("sbx-features")[k] !== false && ![].concat(jget("sbx-sport").off || []).includes(k);   // the switch in kit.js, or "off" for everyone in docs/soccer/flip.json
+  const menuOn = () => get("sbx-soc-menu") !== "off" && feat("socnav"), chipsOn = () => get("sbx-soc-chips") !== "off" && feat("socchips");
+  const homes = () => !!root.hasAttribute("data-sbx-shmon") && feat("socmy");   // soccer-home.js is here and its My SmallBall is on
+  const logs = () => root.hasAttribute("data-sbx-slogon") && feat("soclog");   // soccer-log.js is here (private kit only so far): without it the Training Log's lines stay out of the menu
+  const chips = () => { const o = jget("sbx-chips"); return { hide: o.hide && typeof o.hide === "object" ? o.hide : {}, pos: /^(br|bl|tr|tl)$/.test(o.pos) ? o.pos : "br" }; };
+  const chipOn = (k) => !chips().hide[k], phone = () => innerWidth <= 700;
+  const colour = (c) => (/^#[0-9a-f]{3,8}$/i.test(c || "") ? c : "#416d43");
+
+  // ── reading ──
+  const C = {};
+  async function read(p, keep) {
+    const c = C[p]; if (c && Date.now() - c.at < keep) return c.v;
+    const r = await fetch(location.origin + "/soccer/api" + p, { credentials: "same-origin", signal: AbortSignal.timeout(12000) }); if (!r.ok) throw new Error(String(r.status));
+    const v = await r.json(); C[p] = { at: Date.now(), v }; return v;
+  }
+  let ME = null, CLUB = {}, SEASON = null, CUP = null, LIVE = false, MENUS = null;
+  const at = {}, due = (k, ms) => { if (Date.now() - (at[k] || 0) < ms) return false; at[k] = Date.now(); return true; };
+  const signed = () => !!(ME && ME.login && ME.allowed !== false), clubs = () => (signed() && Array.isArray(ME.clubs) ? ME.clubs : []);
+  const mine = (id) => clubs().some((c) => String(c.club_id) === String(id)), cur = () => $("pickclub")?.value || (clubs()[0] ? String(clubs()[0].club_id) : "");
+  const out = (u) => fetch(u, { cache: "no-cache", credentials: "omit" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  function load() {
+    if (document.hidden) return;
+    if (due("me", ME ? 3e5 : 3e4)) read("/me", 2e4).then((v) => { ME = v; draw(); }).catch(() => {});
+    if (signed() && due("season", SEASON ? 6e5 : 6e4)) read("/season", 3e5).then((v) => { SEASON = v && v.season; draw(); }).catch(() => {});
+    if (menuOn()) siteMenus();   // ready before the first time it drops down
+    if (due("cup", 12e4)) out(RAW + "cup/board.json").then((v) => { if (v && v.rules) { CUP = v; draw(); } });
+    if (due("live", 12e4)) out(BOT).then((v) => { if (v) { LIVE = v.live === true; draw(); } });
+  }
+  async function teams() {   // stars and TP of your own clubs, for the Teams and Training menus
+    await Promise.all(clubs().slice(0, 15).map(async (c) => {
+      try { const v = await read("/clubs/" + num(c.club_id), 6e4), m = v.men || []; CLUB[c.club_id] = { stars: num(v.club.stars), tp: m.length ? Math.round(m.reduce((t, x) => t + Math.max(0, Math.min(100, num(x.tp))), 0) / m.length) : null }; } catch (_) {}
+    }));
+  }
+  function siteMenus() {   // the same list (and the same 24-hour copy) as SmallBall.club ▾ in baseball
+    if (!MENUS) { const c = jget("sbx-menus2"); if (Array.isArray(c.menus) && c.menus.length) MENUS = c; }
+    if (!(MENUS && Date.now() - (MENUS.at || 0) < 864e5) && due("menus", 6e4)) out(RAW + "assets/menus.json").then((d) => { if (d && Array.isArray(d.menus) && d.menus.length) { MENUS = { at: Date.now(), menus: d.menus }; put("sbx-menus2", JSON.stringify(MENUS)); } });
+    return (MENUS && MENUS.menus) || ["Play:play/", "Watch:live/", "Stats:stats/", "Community:forums/", "Club Kit:club-kit/"].map((x) => ({ label: x.split(":")[0], home: x.split(":")[1], groups: [] }));
+  }
+
+  // ── Keep the Cup ── the public board only. Whether you may charge is the ladder's call, on the club's page (soccer-cup.js) or smallball.club/cup.
+  const when = (t) => new Date(t).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }), clock = (t) => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  function cup() {
+    const B = CUP; if (!B || B.phase === "closed") return null;
+    const spots = [B.holder ? { ...B.holder, rank: 0 } : null, ...(B.ladder || [])].filter(Boolean), at_ = (r) => (r === 0 ? "holds the Cup" : "is #" + num(r)), need = (n) => (n > 1 ? "win by " + num(n) + " or more" : "any win");
+    const rows = [], go = (h, t) => '<a class="tq-go" href="' + esc(h) + '"' + (/^#/.test(h) ? "" : ' target="_blank" rel="noopener"') + ">" + t + "</a>", row = (t, b) => rows.push('<div class="tq-l"><span>' + t + "</span>" + (b || "") + "</div>");
+    let n = 0;
+    if (B.phase !== "open") {
+      const inn = clubs().filter((c) => [...(B.signups || []), ...spots].some((s) => String(s.no) === String(c.club_id)));
+      const k = (B.signups || []).length; row(k === 1 ? "One club is in. The next one to sign up plays them for the Cup." : "Sign-ups are open. The first two clubs in play for the first Cup, right away.");   // no blind draw (Benton, Jan 1)
+      if (inn.length) inn.forEach((c) => row("<b>" + esc(c.name) + "</b> is in.")); else if (B.phase === "signup") row("None of your clubs is signed up yet.", go(SITE + "cup/" + (cur() ? "?club=" + num(cur()) : "") + "#me", "Sign up"));
+      return { n, rows, sign: B.phase === "signup" && !inn.length };
+    }
+    for (const c of clubs()) {
+      const no = String(c.club_id), me = spots.find((s) => String(s.no) === no); if (!me) continue;
+      const x = (B.charges || []).find((q) => q.status === "Open" && (String(q.ch.no) === no || String(q.df.no) === no));
+      if (x) { const i = String(x.ch.no) === no, them = i ? x.df : x.ch; n++; row("<b>" + esc(c.name) + "</b> " + at_(me.rank) + "<br>" + (x.type === "Final" ? "Your match for the first Cup is against " + esc(them.club) + ". Either of you starts it by " + esc(when(x.by)) : i ? "You charged " + esc(them.club) + ": " + need(x.need) + ". Start it by " + esc(clock(x.by)) : esc(them.club) + " charged you. They start it by " + esc(clock(x.by))), go("#/club/" + num(them.no), i || x.type === "Final" ? "▶ Play" : "Their club")); continue; }
+      const up = me.rank === 0 ? [] : spots.filter((s) => (s.rank === 0 ? me.rank <= num(B.openTo) : me.rank > s.rank && me.rank - s.rank <= num(B.rules.reach)));
+      const best = up[0]; row("<b>" + esc(c.name) + "</b> " + at_(me.rank) + (best ? "<br>In reach: " + esc(best.club) + (best.rank === 0 ? ", holding the Cup" : " at #" + num(best.rank)) : me.rank === 0 ? "<br>Everyone is coming for you." : ""), best ? go("#/club/" + num(best.no), "⚔️ Charge") : "");
+    }
+    if (!rows.length) { row(B.holder ? "<b>" + esc(B.holder.club) + "</b> holds the Cup." : "Nobody holds the Cup yet."); row("None of your clubs is on the ladder.", go(SITE + "cup/" + (cur() ? "?club=" + num(cur()) : "") + "#me", "Sign up")); }
+    return { n, rows, sign: false };
+  }
+
+  // ── the menus ──
+  const it = (h, ic, t, more, cls) => '<a role="menuitem" href="' + esc(h) + '"' + (/^(#|\/soccer)/.test(h) ? "" : ' target="_blank" rel="noopener"') + (cls ? ' class="' + cls + '"' : "") + '><span class="tq-ic">' + ic + '</span><span class="tq-nm">' + esc(t) + "</span>" + (more || "") + "</a>";
+  const nd = (act, ic, t, more) => '<a role="menuitem" href="#/' + act.split("|")[0] + '" data-nd="' + esc(act) + '"><span class="tq-ic">' + ic + '</span><span class="tq-nm">' + esc(t) + "</span>" + (more || "") + "</a>";
+  const tp = (t) => '<span class="tq-tp">' + esc(t) + "</span>", bd = (n) => (n ? '<span class="tq-b">' + num(n) + "</span>" : ""), hd = (t) => '<div class="tq-hd">' + t + "</div>";
+  function club(c, train) {
+    const d = CLUB[c.club_id] || {}, k = c.kit || {}, id = num(c.club_id);
+    return '<a role="menuitem" href="' + (train ? "#/training" : "#/club/" + id) + '"' + (train ? ' data-tr="' + id + '"' : "") + (String(id) === cur() ? ' class="tq-on"' : "") + '><span class="tq-lg" style="background:linear-gradient(135deg,' + colour(k.shirt) + " 62%," + colour(k.shorts) + ' 62%)">' + esc(String(c.letters || "").slice(0, 3)) + '</span><span class="tq-nm">' + esc(c.name) + "</span>" +
+      (d.stars ? '<span class="tq-st">' + d.stars + "★</span>" : "") + (d.tp == null ? "" : '<span class="tq-tp' + (d.tp >= 99 ? ' tq-rd" title="Every man has his full TP">⚡ ' + (train ? "ready" : d.tp + "%") : '" title="Team TP">' + d.tp + "%") + "</span>") + "</a>";
+  }
+  function html(k, flat) {
+    const own = clubs(), x = cup(), cupTag = x ? (x.n ? bd(x.n) : x.sign ? tp("Sign-ups open") : "") : "";
+    if (k === "my") return (homes() && signed() ? it("#/my", "⚽", "My SmallBall", tp("Soccer")) + it("#/my/due", "⚡", "Due up", x && x.n ? bd(x.n) : "") : "") + (ME && ME.nick ? it("#/owner/" + encodeURIComponent(ME.nick), "👤", "My owner page", tp("Achievements")) : "") + it("/#/my", "⚾", "My SmallBall", tp("Baseball")) + it("/#/chat/pm", "✉️", "Messages") + it("/#/my/kit", "🧰", "My Club Kit");
+    if (k === "club") return '<div class="tq-sx"><input type="search" data-ndq placeholder="🔎 Find any club by name or ID" aria-label="Find a soccer club" autocomplete="off" spellcheck="false"></div><div class="tq-sxr" hidden></div>' + (own.length ? hd("Your soccer clubs") + own.map((c) => club(c)).join("") + "<hr>" : "") + it("#/clubs", "🔭", "All clubs", tp("every club")) + (signed() && own.length < (num(ME.max_clubs) || 3) ? it("#/new", "➕", "Start a club", tp(own.length + " of " + (num(ME.max_clubs) || 3))) : "");
+    if (k === "training") return (own.length ? (flat ? hd("🏋️ Train a club") + own.map((c) => club(c, 1)).join("") + "<hr>" : '<div class="tq-sub">' + it("#/training", "🏋️", "Train", own.length > 1 ? '<span class="tq-r">›</span>' : "") + (own.length > 1 ? '<div class="tq-fly">' + hd("Train a club") + own.map((c) => club(c, 1)).join("") + "</div>" : "") + "</div>") : "") + (logs() ? it("#/log", "📊", "Skill Board") + it("#/log/gains", "🏭", "Gains & Loss Factory") + it("#/log/learn", "🧬", "Learn & Forget") : "") + it("#/lineup", "🧩", "Lineup Builder") + it("#/library", "📖", "Soccer Library", tp("Rules"));
+    if (k === "matches") return nd("matches|good", "🔴", "BigLeague", tp("Your stars")) + nd("matches|find", "🎪", "Exhibition", tp("Any club")) + nd("matches|air", "📺", "On the air") + nd("matches|mine", "📜", "History", tp("Your matches"));
+    if (k === "season") return it("#/season", "🏆", "All leagues") + nd("season|table", "🔴", "BigLeague", tp("Full table")) + nd("season|userleagues", "🟢", "User Leagues") + nd("season|challenges", "🌍", "Challenges and Achievements") + it(SITE + "cup/", "⚽", "Keep the Cup", cupTag) + it(SITE + "soccer/realstats/", "📊", "Soccer Real Stats");
+    if (k === "community") return nd("community|chat", "💬", "Chat", chat.n ? bd(chat.n) : "") + it("/#/chat/pm", "✉️", "Messages") + it("/#/sbsn", "📺", "Community Watch-a-Long", tp("Channel")) + it(SITE + "cards/", "🃏", "Collector Cards", tp("Packs & trades")) + it("/#/hpn", "📰", "Home Plate News") +
+      it("https://www.twitch.tv/smallballsportsnetwork", LIVE ? "🔴" : "🟣", "SBSN on Twitch", LIVE ? '<span class="tq-b">LIVE</span>' : "", LIVE ? "tq-live" : "") + it("https://smallball-sports.forumotion.com/", "🗣️", "Forums") + it("https://discord.gg/qHekKnNgmc", "💬", "SmallBall Discord", tp("Official")) + it("https://discord.gg/TyuPzcR5mR", "💬", "SmallBall.Club Discord", tp("Kit & Hill"));
+    return "";
+  }
+  const HI = { play: ["hill/", "league/", "tournaments/", "playoff/", "hill/bets/"], watch: ["sbsnlive/", "https://www.twitch.tv/", "broadcast-kit/"], stats: ["realstats/", "records/", "honor/", "owners/"], community: ["cards/", "forums/", "https://discord.gg/", "clans/", "inbox/"], "club kit": ["club-kit/", "skins/", "alerts/", "guides/"] };
+  const url = (p) => (/^https:\/\//.test(p) ? p : SITE + String(p || "").replace(/^\/+/, ""));
+  function site(flat) {
+    const IC = { play: "⚾", watch: "📺", stats: "📊", community: "💬", "club kit": "🧰" }, L = siteMenus();
+    return hd("SmallBall.club") + L.map((m, i) => {
+      const key = String(m.label || "").toLowerCase(), all = [].concat(...(m.groups || []).map((g) => g[1] || [])); let hi = (HI[key] || []).map((k) => all.find((x) => x[3] === k || (k.length > 8 && String(x[3]).startsWith(k)))).filter(Boolean); if (!hi.length) hi = all.slice(0, 5);
+      const top = it(url(m.home), IC[key] || "•", m.label, flat || !hi.length ? "" : '<span class="tq-r">›</span>');
+      return flat || !hi.length ? top : '<div class="tq-sub">' + top + '<div class="tq-fly">' + hd(esc(m.label)) + hi.map((x) => it(url(x[3]), esc(x[0]), x[3] === "cards/" ? "Collector Cards" : x[1])).join("") + "<hr>" + it(url(m.home), "›", "All of " + m.label) + "</div></div>";
+    }).join("");
+  }
+  const body = (k, flat) => (k === "site" ? site(flat) : html(k, flat));
+
+  // ── going places ── only ever a change of address on this page, or a click on the page's own buttons
+  function until(f, n = 40) { const v = f(); if (v) return v; if (n > 0) setTimeout(() => until(f, n - 1), 100); }
+  const show = (e) => { e.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); return true; };
+  function go(act) {
+    const [page, spot] = act.split("|");
+    if (spot === "chat") { if (signed()) toggle("chat", true); else location.hash = "#/community"; return; }
+    location.hash = "#/" + page;
+    const h = (re) => () => { const e = [...document.querySelectorAll("#view h2")].find((x) => re.test(x.textContent)); return e && show(e); };
+    setTimeout(() => until(spot === "find" ? () => { const q = document.querySelector("#view #q"); if (!q) return; show(q.closest(".find") || q); q.focus({ preventScroll: true }); return true; } : spot === "good" ? h(/^Good matches/) : spot === "air" ? h(/On the air/) : spot === "mine" ? h(/^Your matches/) :
+      () => { const b = document.querySelector('#sbx-slg [data-slg="' + spot + '"]'); if (!b) document.querySelector('#sbx-slg [data-slg="front"]')?.click(); else b.click(); return !!b; }), 60);
+  }
+  function as(id, h) {   // the page's own club picker, then one of its own pages
+    const s = $("pickclub"), now = s && s.value; if (s && now !== String(id) && [...s.options].some((o) => o.value === String(id))) { s.value = String(id); s.dispatchEvent(new Event("change", { bubbles: true })); setTimeout(() => { location.hash = h; }, 700); } else location.hash = h;
+  }
+  function picked(e) {
+    const a = e.target.closest("a"); if (!a) return;
+    if (a.dataset.nd || a.dataset.tr) { e.preventDefault(); if (a.dataset.tr) as(a.dataset.tr, "#/training"); else go(a.dataset.nd); }
+    setTimeout(shut, 0);
+  }
+  let fT = 0, fN = 0;
+  function find(box) {   // SmallBall's own club search, a third of a second after you stop typing
+    const q = box.querySelector("[data-ndq]"), r = box.querySelector(".tq-sxr"); if (!q) return;
+    const run = async () => {
+      const v = q.value.trim(), me = ++fN; if (!v) { r.hidden = true; r.innerHTML = ""; return []; }
+      let L = []; try { L = (await read("/clubs?q=" + encodeURIComponent(v) + "&limit=8", 6e4)).clubs || []; } catch (_) {}
+      if (me !== fN) return L; r.hidden = false; r.innerHTML = L.slice(0, 8).map((c) => it("#/club/" + num(c.club_id), "⚽", c.name, tp(c.house ? "house club" : c.owner || "#" + num(c.club_id)))).join("") || hd("No club by that name"); return L;
+    };
+    q.addEventListener("input", () => { clearTimeout(fT); fT = setTimeout(run, 300); });
+    q.addEventListener("keydown", async (e) => { if (e.key !== "Enter") return; e.preventDefault(); clearTimeout(fT); const v = q.value.trim(), L = await run(); const hit = /^\d+$/.test(v) ? L.find((c) => String(c.club_id) === v) || { club_id: v } : L.length === 1 ? L[0] : null; if (hit) { location.hash = "#/club/" + num(hit.club_id); shut(); } });
+  }
+
+  // ── drop-downs (computers) ──
+  let tm = 0;
+  function shut() { clearTimeout(tm); $("sbx-sn-drop")?.remove(); $("sbx-sn-sheet")?.remove(); $("sbx-sn-kit")?.remove(); root.classList.remove("sbx-sn-lock"); document.querySelectorAll('[aria-expanded="true"][data-sbx-sn]').forEach((x) => x.setAttribute("aria-expanded", "false")); }
+  function open(a, keys) {
+    const k = a.dataset.sbxSn, old = $("sbx-sn-drop"); clearTimeout(tm); if (old && old.dataset.k === k) return; shut();
+    const h = body(k); if (!h) return;
+    const m = document.createElement("div"); m.id = "sbx-sn-drop"; m.className = "sbx-sn-m"; m.dataset.k = k; m.setAttribute("role", "menu"); m.innerHTML = h; a.setAttribute("aria-expanded", "true");
+    m.addEventListener("pointerenter", () => clearTimeout(tm)); m.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") later(); }); m.addEventListener("click", picked); find(m);
+    m.addEventListener("keydown", (e) => { const L = [...m.querySelectorAll("a,input")].filter((x) => x.getClientRects().length), i = L.indexOf(document.activeElement); if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); L[(i + (e.key === "ArrowDown" ? 1 : L.length - 1)) % L.length]?.focus(); } });
+    document.body.append(m);
+    const r = a.getBoundingClientRect(); m.style.top = Math.round(r.bottom + 6) + "px"; m.style.left = Math.max(8, Math.min(Math.round(r.left), innerWidth - m.offsetWidth - 8)) + "px"; if (r.left + m.offsetWidth + 250 > innerWidth) m.classList.add("tq-lf");
+    if (keys) m.querySelector("a,input")?.focus();
+    if (/^(club|training)$/.test(k) && due("teams", 3e4)) teams().then(() => { const n = $("sbx-sn-drop"); if (n !== m || m.contains(document.activeElement) || m.querySelector("[data-ndq]")?.value) return; m.innerHTML = body(k); find(m); });
+  }
+  function later() { clearTimeout(tm); tm = setTimeout(() => { const m = $("sbx-sn-drop"), a = m && document.querySelector('#nav [data-sbx-sn="' + m.dataset.k + '"]'); if (m && !m.matches(":hover") && !(a && a.matches(":hover")) && !m.contains(document.activeElement)) shut(); }, 300); }
+  function wire(a, k) {
+    if (a.dataset.sbxSn) return; a.dataset.sbxSn = k; a.setAttribute("aria-haspopup", "menu"); a.setAttribute("aria-expanded", "false");
+    a.addEventListener("pointerenter", (e) => { if (e.pointerType !== "mouse" || !menuOn()) return; clearTimeout(tm); tm = setTimeout(() => open(a), 120); });
+    a.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") later(); });
+    a.addEventListener("keydown", (e) => { if (e.key === "ArrowDown" && menuOn()) { e.preventDefault(); open(a, true); } });
+    a.addEventListener("click", (e) => { if (k !== "site") return shut(); e.preventDefault(); const was = $("sbx-sn-drop")?.dataset.k === "site"; if (was && e.pointerType !== "mouse") shut(); else open(a, e.detail === 0); });
+  }
+  const text = (e, t) => { if (e && e.textContent !== t) e.textContent = t; };
+  function nav() {
+    const n = $("nav"); if (!n) return; const on = menuOn(), q = (k) => n.querySelector('[data-nav="' + k + '"]'), show_ = on && !n.hidden;
+    root.classList.toggle("sbx-sn-menu", show_);
+    text(q("club"), on ? "Teams" : "Team"); if (on) text(q("season"), "Leagues");
+    for (const k of ["club", "training", "matches", "season", "community"]) if (q(k)) wire(q(k), k);
+    let my = $("sbx-sn-my"), st = $("sbx-sn-site");
+    if (!on) { my?.remove(); st?.remove(); $("sbx-sn-btn")?.remove(); return; }
+    if (!my) { my = document.createElement("a"); my.id = "sbx-sn-my"; my.textContent = "My SmallBall"; wire(my, "my"); } if (n.firstElementChild !== my) n.prepend(my);
+    const own = homes() && signed() ? "#/my" : ME && ME.nick ? "#/owner/" + encodeURIComponent(ME.nick) : "#/"; if (my.getAttribute("href") !== own) my.setAttribute("href", own); my.classList.toggle("on", own !== "#/" && (location.hash === own || /^#\/my(\/|$)/.test(location.hash)));
+    if (!st) { st = document.createElement("a"); st.id = "sbx-sn-site"; st.href = "#"; st.setAttribute("role", "button"); st.innerHTML = 'SmallBall.club<span class="tq-car">▾</span>'; wire(st, "site"); } if (n.lastElementChild !== st) n.append(st);
+    let b = $("sbx-sn-btn"); if (!show_) { b?.remove(); return; }
+    if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "sbx-sn-btn"; b.textContent = "☰ MENU"; b.setAttribute("aria-haspopup", "dialog"); b.onclick = sheet; }
+    const who = $("who"); if (who && who.previousElementSibling !== b) who.before(b);
+  }
+
+  // ── ☰ MENU (phones) ──
+  function sheet() {
+    shut(); const s = document.createElement("div"); s.id = "sbx-sn-sheet"; s.setAttribute("role", "dialog"); s.setAttribute("aria-modal", "true"); s.setAttribute("aria-label", "Menu");
+    const L = [["my", "🏠", "My SmallBall"], ["club", "🧢", "Teams"], ["training", "🏋️", "Training"], ["matches", "⚽", "Matches"], ["season", "🏆", "Leagues"], ["community", "👥", "Community"], ["shop", "🛒", "Shop"], ["site", "🌐", "SmallBall.club"]];
+    s.innerHTML = '<div class="tq-top"><b>⚽ SmallBall Soccer</b><button type="button" data-x>✕ Close</button></div>' + L.map(([k, i, t]) => (k === "shop" ? '<a class="tq-row" href="#/shop"><i>' + i + "</i><span>" + t + "</span>›</a>" : '<button type="button" class="tq-row" data-k="' + k + '" aria-expanded="false"><i>' + i + "</i><span>" + t + '</span><em>▾</em></button><div class="sbx-sn-m" hidden></div>')).join("");
+    s.addEventListener("click", (e) => {
+      if (e.target.closest("[data-x]")) { shut(); $("sbx-sn-btn")?.focus(); return; }
+      const b = e.target.closest("[data-k]"); if (b) { const m = b.nextElementSibling, go_ = m.hidden; s.querySelectorAll(".sbx-sn-m").forEach((x) => { x.hidden = true; x.previousElementSibling.setAttribute("aria-expanded", "false"); }); if (go_) { const pages = { club: "club", training: "training", matches: "matches", season: "season", community: "community" }; m.innerHTML = (pages[b.dataset.k] && b.dataset.k !== "season" ? it("#/" + pages[b.dataset.k], "›", b.querySelector("span").textContent + " page") : "") + body(b.dataset.k, true); m.hidden = false; find(m); b.setAttribute("aria-expanded", "true"); } return; }
+      if (e.target.closest(".tq-row")) return setTimeout(shut, 0); picked(e);
+    });
+    document.body.append(s); root.classList.add("sbx-sn-lock"); s.querySelector("[data-x]").focus(); if (due("teams", 3e4)) teams();
+  }
+
+  // ── the row under the menu: your clubs, the season clock, day and night ──
+  const page = () => (/^#\/training/.test(location.hash) ? "training" : /^#\/match\/\d/.test(location.hash) ? "match" : "");
+  const dark = () => root.dataset.theme === "dark" || (!root.dataset.theme && matchMedia("(prefers-color-scheme:dark)").matches);
+  function row() {
+    const head = document.querySelector("header.top"); let el = $("sbx-sn-row");
+    if (!head || !menuOn() || page() || !signed()) { el?.remove(); return; }
+    const here = (/^#\/club\/(\d+)/.exec(location.hash) || [])[1] || cur(), left = SEASON && SEASON.closes_at ? Date.parse(SEASON.closes_at) - Date.now() : NaN, d = Math.floor(left / 864e5), h = Math.floor(left / 36e5) % 24, m = Math.floor(left / 6e4) % 60;
+    const t = '<div class="tq-tabs">' + clubs().map((c) => '<a href="#/club/' + num(c.club_id) + '"' + (String(c.club_id) === here ? ' aria-current="true"' : "") + ">" + esc(c.name) + "</a>").join("") + "</div>" + (left > 0 ? '<a class="tq-clk" href="#/season" title="' + esc(SEASON.name || "Season") + " ends " + esc(when(SEASON.closes_at)) + '">⏳ <span>' + esc(SEASON.name || "Season") + " · </span><b>" + (d ? d + "d " + h + "h" : h + "h " + m + "m") + "</b> left</a>" : "") +
+      '<button type="button" data-dn aria-label="' + (dark() ? "Use light colors" : "Use dark colors") + '" title="' + (dark() ? "Light" : "Dark") + '">' + (dark() ? "☀️" : "🌙") + "</button>";
+    if (!el) { el = document.createElement("div"); el.id = "sbx-sn-row"; el.className = "wrap"; el.onclick = (e) => { if (e.target.closest("[data-dn]")) { document.querySelector('[data-theme-set="' + (dark() ? "light" : "dark") + '"]')?.click(); setTimeout(draw, 30); } }; }
+    if (head.nextElementSibling !== el) head.after(el); if (el.dataset.h !== t) { const f = el.contains(document.activeElement) && document.activeElement.matches("[data-dn]"); el.dataset.h = t; el.innerHTML = t; if (f) el.querySelector("[data-dn]").focus(); }
+  }
+
+  // ── 💬 soccer's own chat ── SmallBall's /soccer chat, the one on the Community page. Send is the only thing this file ever sends, and only when you press it.
+  const SEEN = "sbx-soc-chat-seen", chat = { on: false, n: 0, last: 0, first: true, busy: false, at: 0, msgs: [], refs: { clubs: {}, matches: {}, drops: {} }, err: "" };
+  async function poll(force) {
+    if (!signed() || chat.busy || document.hidden || (!chat.on && (!chipsOn() || !chipOn("chat"))) || (!force && Date.now() - chat.at < (chat.on ? 1e4 : 6e4))) return;
+    chat.busy = true; chat.at = Date.now();
+    try {
+      const r = await fetch(location.origin + "/soccer/api/chat?after=" + chat.last, { credentials: "same-origin", signal: AbortSignal.timeout(12000) }); if (!r.ok) return;
+      const d = await r.json(); for (const k of ["clubs", "matches", "drops"]) Object.assign(chat.refs[k], (d.refs || {})[k]);
+      for (const m of d.messages || []) if (num(m.chat_id) > chat.last) { chat.msgs.push(m); chat.last = num(m.chat_id); } chat.msgs = chat.msgs.slice(-200);
+      if (chat.first) { chat.first = false; if (!get(SEEN)) put(SEEN, String(chat.last)); }   // the first time ever, counting starts from now
+      count(); paint();
+    } catch (_) {} finally { chat.busy = false; draw(); }
+  }
+  function count() { if (!chat.first && (chat.on || /^#\/community/.test(location.hash)) && chat.last > num(get(SEEN))) put(SEEN, String(chat.last)); const s = num(get(SEEN)); chat.n = chat.first ? 0 : chat.msgs.filter((m) => num(m.chat_id) > s).length; }
+  function say(t) {
+    const d = /^\[\[drop:(\d+)\]\]$/.exec(t || ""); if (d) { const x = chat.refs.drops[d[1]]; return '<a href="#/community">🎟 ' + (x ? esc(x.title) + (x.claimed_at ? ", gone" : ": grab it on the Community page") : "A free ticket, on the Community page") + "</a>"; }
+    return String(t || "").split(/(https?:\/\/[^\s<]+|#\/club\/\d+|#\/match\/\d+)/g).map((v, i) => {
+      if (i % 2 === 0) return esc(v); const c = /\/soccer#\/club\/(\d+)$|^#\/club\/(\d+)$/.exec(v), m = /\/soccer#\/match\/(\d+)$|^#\/match\/(\d+)$/.exec(v);
+      if (c) { const id = c[1] || c[2]; return '<a href="#/club/' + id + '">⚽ ' + esc(chat.refs.clubs[id]?.name || "Club " + id) + "</a>"; }
+      if (m) { const id = m[1] || m[2], g = chat.refs.matches[id]; return '<a href="#/match/' + id + '">' + (g && g.home_name ? esc(g.home_name + " v " + g.away_name) : "Match " + id) + "</a>"; }
+      return '<a href="' + esc(v) + '" target="_blank" rel="nofollow noopener ugc">' + esc(v.length > 48 ? v.slice(0, 46) + "…" : v) + "</a>"; }).join("");
+  }
+  function paint() {
+    const w = $("sbx-sn-chat"), l = w && w.querySelector(".tq-msgs"); if (!w) return;
+    const sig = chat.last + "|" + chat.msgs.length + "|" + Object.values(chat.refs.drops).filter((x) => x.claimed_at).length + chat.first; if (l.dataset.s !== sig) {
+      const low = !l.dataset.s || l.scrollHeight - l.scrollTop - l.clientHeight < 60; l.dataset.s = sig;
+      l.innerHTML = chat.msgs.map((m) => '<div class="tq-c"><div><a href="#/owner/' + encodeURIComponent(m.nick || "") + '"><b>' + esc(m.nick || "?") + "</b></a><i>" + esc(Date.parse(m.created_at) ? (Date.now() - Date.parse(m.created_at) < 72e6 ? clock(m.created_at) : new Date(m.created_at).toLocaleDateString([], { month: "short", day: "numeric" }) + ", " + clock(m.created_at)) : "") + "</i></div>" + say(m.body) + "</div>").join("") || '<div class="tq-c">' + (chat.first ? "Loading…" : "Nobody has said anything yet. Be the first.") + "</div>";
+      if (low) l.scrollTop = l.scrollHeight;
+    }
+    text(w.querySelector(".tq-err"), chat.err);
+  }
+  async function send(w) {
+    const i = w.querySelector("input"), b = w.querySelector("form button"), v = i.value.trim(); if (!v || b.disabled) return; b.disabled = true; chat.err = "";
+    try {
+      const r = await fetch(location.origin + "/soccer/api/chat", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: v }) });
+      if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || "SmallBall didn't take that message (" + r.status + ")."); }
+      i.value = ""; text(w.querySelector("small"), "280"); await poll(true);
+    } catch (e) { chat.err = e instanceof TypeError ? "That didn't go through. Try again." : String(e.message || e); }
+    b.disabled = false; paint(); i.focus();
+  }
+  function chatBox() {
+    let w = $("sbx-sn-chat"); if (!chat.on) { w?.remove(); return; } if (w) return;
+    w = document.createElement("div"); w.id = "sbx-sn-chat"; w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "Soccer chat");
+    w.innerHTML = '<div class="tq-h"><b>💬 Soccer chat</b><a href="#/community">Community page</a><button type="button" data-x aria-label="Close the chat">✕</button></div><div class="tq-msgs" tabindex="0"></div><div class="tq-err" role="status"></div><form><input maxlength="280" placeholder="Say something to everyone in soccer" aria-label="Your message" autocomplete="off" enterkeyhint="send"><small>280</small><button type="submit">Send</button></form>';
+    w.querySelector("[data-x]").onclick = () => toggle("chat", false); const i = w.querySelector("input");
+    for (const ev of ["keydown", "keyup", "keypress"]) w.addEventListener(ev, (e) => { if (e.key !== "Escape") e.stopPropagation(); });   // typing never reaches the trainer's or the match's keys
+    i.oninput = () => text(w.querySelector("small"), String(280 - i.value.length)); w.querySelector("form").onsubmit = (e) => { e.preventDefault(); send(w); };
+    document.body.append(w); if (!phone()) i.focus(); paint(); poll(true);
+  }
+
+  // ── the chips ──
+  let card = "";
+  function toggle(k, want) { shut(); if (k === "chat") { chat.on = want ?? !chat.on; if (chat.on) card = ""; chat.err = ""; count(); } else { card = card === k ? "" : k; if (card) chat.on = false; } draw(); }
+  const over = (r) => { const e = page() && $(page()); if (!e || e.hidden) return false; const f = e.getBoundingClientRect(); return f.width > 0 && r.left < f.right && r.right > f.left && r.top < f.bottom + 4 && r.bottom > f.top - 4; };
+  function bar() {
+    let el = $("sbx-sn-live"); const c = chips(), ph = phone(), want = chipsOn(); if (!want) { el?.remove(); return; }
+    const x = cup(), list = [], n = (v) => '<span class="tq-n">' + v + "</span>", chip = (k, ic, t, more, h) => list.push(h ? '<a class="tq-p tq-' + k + '" href="' + h + '" target="_blank" rel="noopener"><i>' + ic + "</i><span>" + t + "</span>" + (more || "") + "</a>" : '<button type="button" class="tq-p tq-' + k + '" data-chip="' + k + '" aria-expanded="' + (k === "chat" ? chat.on : card === k) + '"><i>' + ic + "</i><span>" + t + "</span>" + (more || "") + "</button>");
+    if (LIVE && !c.hide.live) chip("sbsn", '<u class="tq-dot"></u>', ph ? "LIVE" : "SBSN LIVE", "", "/#/sbsn"); else if (!c.hide.watch) chip("watch", "📺", ph ? "Watch" : "Watch Together", "", "/#/sbsn");
+    if (signed() && chipOn("chat")) chip("chat", "💬", "Chat", chat.on ? (ph ? "" : " ▾") : chat.n ? n(chat.n > 99 ? "99+" : chat.n) : "");
+    if (x && chipOn("cup")) chip("cup", "⚽", "Cup", card === "cup" ? (ph ? "" : " ▾") : x.n ? n(x.n) : x.sign ? '<span class="tq-su">✍️' + (ph ? "" : " sign-ups") + "</span>" : "");
+    if (!x || !chipOn("cup")) card = "";
+    const h = (card === "cup" ? '<div class="tq-card" role="status"><div class="tq-l tq-t"><b>⚽ Keep the Cup</b><a href="' + SITE + 'cup/" target="_blank" rel="noopener">📊 Ladder</a><button type="button" data-chip="cup">▁ Hide</button></div>' + x.rows.join("") + "</div>" : "") + '<div class="tq-bar">' + list.join("") + "</div>";
+    if (!el) { el = document.createElement("div"); el.id = "sbx-sn-live"; el.onclick = (e) => { const b = e.target.closest("[data-chip]"); if (b) toggle(b.dataset.chip); else if (e.target.closest(".tq-go")) { card = ""; draw(); } }; document.body.append(el); }
+    if (el.dataset.h !== h) { const f = el.contains(document.activeElement) && document.activeElement.dataset.chip; el.dataset.h = h; el.innerHTML = h; if (f) el.querySelector('.tq-bar [data-chip="' + f + '"]')?.focus(); }
+    const side = ph ? "b" : c.pos === "bl" ? "br" : c.pos; if (el.dataset.pos !== side) { el.dataset.pos = side; root.dataset.sbxSnPos = side; }
+  }
+    function left() {
+    let el = $("sbx-sn-left"); const fb = chipsOn() && chipOn("fb"), key = (fb ? 1 : 0) + location.hash;
+    if (!el) { el = document.createElement("div"); el.id = "sbx-sn-left"; el.innerHTML = '<button type="button" id="sbx-sn-kitb" aria-haspopup="dialog">🧰 Club Kit</button><a id="sbx-sn-fb" target="_blank" rel="noopener" title="Tell us about the soccer kit">📝 Feedback</a>'; el.firstChild.onclick = kitMenu; document.body.append(el); }
+    if (el.dataset.k !== key) { el.dataset.k = key; $("sbx-sn-fb").hidden = !fb; $("sbx-sn-fb").href = SITE + "feedback/?from=" + encodeURIComponent(location.origin + "/soccer" + location.hash); }
+  }
+  function kitMenu() {
+    if ($("sbx-sn-kit")) return shut(); shut();
+    const c = chips(), m = document.createElement("div"); m.id = "sbx-sn-kit"; m.className = "sbx-sn-m"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "Club Kit on soccer");
+    const ck = (k, t, v) => '<label><input type="checkbox" data-c="' + k + '"' + (v ? " checked" : "") + "> " + t + "</label>";
+    m.innerHTML = hd("🧰 Club Kit on soccer") + ck("menu", "Drop-down menus and club tabs", get("sbx-soc-menu") !== "off") + ck("chips", "Chips at the bottom", get("sbx-soc-chips") !== "off") + "<hr>" + hd("Which chips") + ck("watch", "📺 Watch Together", !c.hide.watch) + ck("chat", "💬 Chat", !c.hide.chat) + ck("cup", "⚽ Cup", !c.hide.cup) + ck("fb", "📝 Feedback", !c.hide.fb) +
+      '<label class="tq-sel">Where <select data-c="pos">' + [["br", "Bottom right"], ["tr", "Top right"], ["tl", "Top left"]].map(([v, t]) => '<option value="' + v + '"' + (c.pos === v ? " selected" : "") + ">" + t + "</option>").join("") + "</select></label><p>Chat, Feedback and where they sit are the same choice in baseball.</p><hr>" + it("/#/my/kit", "⚙️", "All Club Kit settings", tp("Baseball page"));
+    m.onchange = (e) => { const k = e.target.dataset.c, v = e.target.checked; if (k === "menu" || k === "chips") put("sbx-soc-" + k, v ? null : "off"); else { const o = jget("sbx-chips"); o.hide = o.hide && typeof o.hide === "object" ? o.hide : {}; if (k === "pos") o.pos = e.target.value; else if (v) delete o.hide[k]; else o.hide[k] = 1; put("sbx-chips", JSON.stringify(o)); } draw(); };
+    document.body.append(m); m.querySelector("input").focus({ preventScroll: true });
+  }
+  function clear() {   // off the field: a chip row that would sit on a match or the trainer waits until you scroll past it
+    const ph = phone();
+    for (const id of ["sbx-sn-live", "sbx-sn-left"]) { const e = $(id); if (!e) continue; const hide = root.classList.contains("sbx-pclose") || (ph && !!page()) || over(e.getBoundingClientRect()); if (e.classList.contains("tq-hide") !== hide) e.classList.toggle("tq-hide", hide); }
+    root.classList.toggle("sbx-sn-foot", (!ph || chipsOn()) && !page());
+  }
+
+  const CSS = `
+.sbx-sn-m :is(span,a,div,input,hr,label,p,select){all:revert;box-sizing:border-box}
+.sbx-sn-m{box-sizing:border-box;background:#111a2e;color:#f4ebd9;border:1px solid #2a3c66;border-radius:14px;padding:6px;font:600 14px/1.3 system-ui,sans-serif;text-align:left;letter-spacing:normal;text-transform:none}
+#sbx-sn-drop,#sbx-sn-kit{position:fixed;z-index:2147483001;min-width:230px;max-width:340px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+#sbx-sn-kit{left:16px;bottom:66px;max-height:calc(100vh - 90px);overflow:auto}
+.sbx-sn-m .tq-hd{font:800 12px/1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#a9b5d6;padding:9px 10px 6px}
+.sbx-sn-m a{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:8px;color:#f4ebd9;text-decoration:none;font:600 14px/1.3 system-ui,sans-serif}
+.sbx-sn-m a:is(:hover,:focus-visible,.tq-on){background:#1d3466}
+.sbx-sn-m :is(a,input,select):focus-visible{outline:2px solid #f5b301;outline-offset:-2px}
+.sbx-sn-m .tq-lg{width:28px;height:24px;flex:none;display:grid;place-items:center;border-radius:6px;font:800 12px/1 system-ui;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;overflow:hidden}
+.sbx-sn-m .tq-ic{width:20px;flex:none;text-align:center}
+.sbx-sn-m .tq-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sbx-sn-m .tq-st{flex:none;font:800 12px system-ui;color:#f5b301}
+.sbx-sn-m .tq-tp{flex:none;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 12px system-ui;color:#aab5cd;text-align:right}.sbx-sn-m .tq-tp.tq-rd{color:#4ade80}
+.sbx-sn-m .tq-r{flex:none;margin-left:auto;color:#a9b5d6}
+.sbx-sn-m .tq-sub{position:relative}.sbx-sn-m .tq-fly{display:none;position:absolute;left:calc(100% - 4px);top:-6px;min-width:240px;background:#0f1730;border:1px solid #2a3c66;border-radius:12px;padding:6px;box-shadow:0 14px 34px rgba(0,0,0,.4)}
+.sbx-sn-m .tq-sub:is(:hover,:focus-within)>.tq-fly{display:block}.sbx-sn-m.tq-lf .tq-fly{left:auto;right:calc(100% - 4px)}
+.sbx-sn-m .tq-b{flex:none;margin-left:auto;background:#dc2626;color:#fff;border-radius:999px;padding:0 7px;font:800 12px/1.6 system-ui}
+.sbx-sn-m a.tq-live{background:#7f1d1d;color:#fff}.sbx-sn-m a.tq-live:hover{background:#991b1b}
+.sbx-sn-m hr{border:0;border-top:1px solid #2a3c66;margin:5px 4px}
+.sbx-sn-m .tq-sx{padding:4px 4px 2px}.sbx-sn-m .tq-sx input{width:100%;background:#0b1224;color:#f4ebd9;border:1px solid #2a3c66;border-radius:9px;padding:8px 10px;font:600 14px system-ui}.sbx-sn-m .tq-sx input::placeholder{color:#a9b5d6}
+.sbx-sn-m .tq-sxr{border-bottom:1px solid #2a3c66;margin:4px 0 2px;padding-bottom:4px}.sbx-sn-m .tq-sxr[hidden]{display:none}
+.sbx-sn-m label{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:8px;cursor:pointer;color:#f4ebd9;font:600 14px/1.3 system-ui,sans-serif}.sbx-sn-m label:hover{background:#1d3466}.sbx-sn-m input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:#f5b301}
+.sbx-sn-m select{margin-left:auto;background:#0b1224;color:#f4ebd9;border:1px solid #2a3c66;border-radius:8px;padding:6px 8px;font:600 14px system-ui}.sbx-sn-m p{margin:2px 10px 6px;max-width:270px;color:#aab5cd;font:500 13px/1.4 system-ui}
+#nav .tq-car{font-size:.7em;margin-left:3px}
+#sbx-sn-btn{display:none}
+#sbx-sn-row :is(a,b,span,div,button){all:revert;box-sizing:border-box}
+#sbx-sn-row{display:flex;align-items:center;gap:8px;padding-top:8px;font:700 14px/1.2 Arial,Helvetica,sans-serif}
+#sbx-sn-row .tq-tabs{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
+#sbx-sn-row a,#sbx-sn-row button{display:inline-flex;align-items:center;min-height:32px;padding:6px 13px;border:1px solid var(--line,#cedece);border-radius:999px;background:var(--panel,#fff);color:var(--ink,#111);font:700 14px/1.2 Arial,Helvetica,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer}
+#sbx-sn-row a[aria-current]{background:#416d43;border-color:#416d43;color:#fff}#sbx-sn-row :is(a,button):hover{border-color:#416d43}#sbx-sn-row :is(a,button):focus-visible{outline:3px solid #f5b301;outline-offset:1px}
+#sbx-sn-row .tq-clk{gap:4px;font-weight:600}#sbx-sn-row .tq-clk b{font-weight:800}#sbx-sn-row button{padding:6px 10px}
+#sbx-sn-live :is(a,b,i,u,span,div,button,small,br){all:revert;box-sizing:border-box}
+#sbx-sn-live{position:fixed;right:12px;bottom:12px;z-index:2147482990;width:max-content;max-width:calc(100vw - 24px);display:flex;flex-direction:column;align-items:flex-end;gap:8px;font:14px/1.35 system-ui,sans-serif;pointer-events:none}
+#sbx-sn-live[data-pos^=t]{top:76px;bottom:auto;flex-direction:column-reverse}#sbx-sn-live[data-pos=tl]{left:12px;right:auto;align-items:flex-start}
+#sbx-sn-live>div{pointer-events:auto}:is(#sbx-sn-live,#sbx-sn-left).tq-hide{visibility:hidden}
+#sbx-sn-live .tq-bar{display:flex;gap:6px;justify-content:flex-end}
+#sbx-sn-live .tq-p{position:relative;display:inline-flex;align-items:center;gap:6px;padding:9px 11px;border:1px solid;border-radius:999px;font:800 14px/1 system-ui,sans-serif;white-space:nowrap;text-decoration:none;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)}#sbx-sn-live .tq-p i{font-style:normal}
+#sbx-sn-live .tq-watch{background:#0f766e;color:#fff;border-color:#5eead4}#sbx-sn-live .tq-sbsn{background:#dc2626;color:#fff;border-color:#fca5a5}#sbx-sn-live .tq-dot{display:block;width:9px;height:9px;border-radius:50%;background:#fff}
+#sbx-sn-live .tq-chat{background:#0b1220;color:#bfdbfe;border-color:#3b82f6}#sbx-sn-live .tq-chat[aria-expanded=true]{background:#1d4ed8}#sbx-sn-live .tq-cup{background:#0b1220;color:#bbf7d0;border-color:#22c55e}#sbx-sn-live .tq-cup[aria-expanded=true]{background:#166534}
+#sbx-sn-live .tq-p:hover{filter:brightness(1.15)}:is(#sbx-sn-live,#sbx-sn-left,#sbx-sn-chat,#sbx-sn-sheet) :is(a,button,input,.tq-msgs):focus-visible{outline:3px solid #f5b301;outline-offset:1px}
+#sbx-sn-live .tq-n{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#dc2626;color:#fff;font:800 12px/20px system-ui,sans-serif;text-align:center}
+#sbx-sn-live .tq-su{position:absolute;top:-12px;right:-2px;padding:2px 6px;border-radius:999px;background:#15803d;color:#fff;font:800 12px/1.2 system-ui,sans-serif;box-shadow:0 0 0 2px #0b1220}
+#sbx-sn-live .tq-card{width:min(390px,calc(100vw - 24px));max-height:60vh;overflow:auto;background:linear-gradient(180deg,#166534,#052e16);color:#f4efe2;border-radius:14px;padding:11px 12px 12px 14px;border-left:5px solid #facc15;box-shadow:0 10px 28px rgba(0,0,0,.5)}
+#sbx-sn-live .tq-l{display:flex;align-items:center;gap:10px;margin-top:9px}#sbx-sn-live .tq-l>span{flex:1;min-width:0}#sbx-sn-live .tq-t{margin:0}#sbx-sn-live .tq-t b{flex:1;font-size:15px}#sbx-sn-live .tq-t a{color:#fde047;font:700 13px system-ui;text-decoration:none}#sbx-sn-live .tq-t button{border:0;border-radius:999px;padding:6px 9px;background:rgba(0,0,0,.3);color:inherit;font:800 12px/1 system-ui;cursor:pointer}
+#sbx-sn-live .tq-go{flex:none;background:#facc15;color:#1b1300;font:800 14px/1 system-ui;border-radius:999px;padding:8px 13px;text-decoration:none}
+#sbx-sn-left{position:fixed;left:16px;bottom:16px;z-index:2147482980;display:flex;gap:8px}
+#sbx-sn-left>*{all:unset;box-sizing:border-box;cursor:pointer;padding:10px 15px;border-radius:999px;border:2px solid #fde68a;font:900 14px/1 system-ui,sans-serif;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.35)}#sbx-sn-kitb{background:linear-gradient(135deg,#ca8a04,#facc15);color:#1b1300}#sbx-sn-fb{background:#111a2e;color:#fde68a;border-color:#facc15}#sbx-sn-left>*:hover{filter:brightness(1.1)}#sbx-sn-left>[hidden]{display:none}
+html.sbx-sn-foot body{padding-bottom:64px}
+@media (max-width:1000px){#sbx-sn-fb{display:none}}
+#sbx-sn-chat :is(a,b,i,div,button,small,input,form){all:revert;box-sizing:border-box}
+#sbx-sn-chat{position:fixed;right:12px;bottom:60px;z-index:2147483000;width:min(420px,calc(100vw - 24px));height:min(520px,calc(100vh - 140px));display:flex;flex-direction:column;overflow:hidden;background:#0f1830;color:#f1f5f9;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 0 1px #1d4ed8;font:14px/1.45 system-ui,sans-serif}
+html[data-sbx-sn-pos^=t] #sbx-sn-chat{top:120px;bottom:auto}html[data-sbx-sn-pos=tl] #sbx-sn-chat{left:12px;right:auto}
+#sbx-sn-chat .tq-h{display:flex;align-items:center;gap:10px;padding:10px 12px;background:linear-gradient(90deg,#1d4ed8,#1e3a8a);color:#fff}#sbx-sn-chat .tq-h b{flex:1;font-size:15px}#sbx-sn-chat .tq-h a{color:#dce7ff;font-weight:700;font-size:13px}#sbx-sn-chat .tq-h button{border:0;background:none;color:#fff;font:700 17px/1 system-ui;padding:6px;cursor:pointer}
+#sbx-sn-chat .tq-msgs{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:8px 10px;scrollbar-color:#f5b301 #0b1220}
+#sbx-sn-chat .tq-c{padding:8px 11px;margin-bottom:7px;border-radius:10px;background:rgba(255,255,255,.06);overflow-wrap:anywhere}#sbx-sn-chat .tq-c i{margin-left:7px;font-style:normal;font-size:12px;color:#9fb0cc}#sbx-sn-chat .tq-c a{color:#fde68a;font-weight:700;text-decoration:none}#sbx-sn-chat .tq-c>div a{color:#93c5fd}#sbx-sn-chat .tq-c a:hover{text-decoration:underline}
+#sbx-sn-chat .tq-err{color:#fca5a5;padding:0 12px;font-size:13px}#sbx-sn-chat form{display:flex;align-items:center;gap:7px;padding:8px 10px 10px;border-top:1px solid #1e293b;margin:0}#sbx-sn-chat input{flex:1;min-width:0;padding:10px 12px;border:1px solid #2b6cb0;border-radius:999px;background:#0b1220;color:#fff;font:16px system-ui,sans-serif}#sbx-sn-chat input::placeholder{color:#9fb0cc;font-size:14px}#sbx-sn-chat small{width:26px;text-align:right;font-size:12px;color:#9fb0cc}#sbx-sn-chat form button{border:0;border-radius:999px;padding:11px 15px;background:#f5b301;color:#111;font:800 14px/1 system-ui;cursor:pointer}#sbx-sn-chat form button:disabled{opacity:.5}
+#sbx-sn-sheet :is(a,b,i,em,span,div,button){box-sizing:border-box}
+#sbx-sn-sheet{position:fixed;inset:0;z-index:2147483100;overflow:auto;overscroll-behavior:contain;padding:12px 12px 90px;background:#0f1730;color:#f4ebd9;font:700 16px/1.2 system-ui,sans-serif}html.sbx-sn-lock body{overflow:hidden}
+#sbx-sn-sheet .tq-top{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 10px;font-size:17px}#sbx-sn-sheet .tq-top button{all:unset;cursor:pointer;padding:12px 14px;border-radius:10px;background:#1a2850}
+#sbx-sn-sheet .tq-row{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:12px 14px;margin-bottom:7px;border:1px solid #2a3c66;border-radius:12px;background:#16223d;color:#f4ebd9;font:700 16px/1.2 system-ui,sans-serif;cursor:pointer}#sbx-sn-sheet .tq-row span{flex:1}#sbx-sn-sheet .tq-row i,#sbx-sn-sheet .tq-row em{font-style:normal}#sbx-sn-sheet .tq-row[aria-expanded=true]{border-color:#f5b301}
+#sbx-sn-sheet .sbx-sn-m{margin:-2px 0 9px}#sbx-sn-sheet .sbx-sn-m[hidden]{display:none}#sbx-sn-sheet .sbx-sn-m a{min-height:46px;font-size:16px}#sbx-sn-sheet .sbx-sn-m input{font-size:16px}
+@media (max-width:700px){
+html.sbx-sn-menu.sbx-sn-menu header.top nav#nav.main{display:none!important}html.sbx-sn-menu #sbx-sn-btn{all:unset;box-sizing:border-box;order:3;cursor:pointer;min-height:42px;padding:12px 14px;border-radius:9px;background:#416d43;color:#fff;font:800 14px/1.2 system-ui,sans-serif;white-space:nowrap}
+html.sbx-sn-menu #sbx-sport~#who>a.btn.ball,html.sbx-sn-menu header.top #who>a.muted{display:none}html.sbx-sn-menu header.top #who select{max-width:100%}
+#sbx-sn-row .tq-tabs{display:none}#sbx-sn-row{justify-content:flex-end}#sbx-sn-row :is(a,button){min-height:40px}
+#sbx-sn-left{display:none}
+#sbx-sn-live{left:0;right:0;top:auto!important;bottom:0;width:auto;max-width:none;align-items:stretch;gap:0;flex-direction:column!important}#sbx-sn-live .tq-card{width:auto;margin:0 8px 8px}
+#sbx-sn-live .tq-bar{justify-content:space-around;gap:0;background:#0b1220;border-top:1px solid #2a3c66;padding:0 4px env(safe-area-inset-bottom)}#sbx-sn-live .tq-p,#sbx-sn-live .tq-p[aria-expanded]{flex:1;flex-direction:column;justify-content:center;gap:3px;min-height:54px;padding:5px 2px;border:0;border-radius:0;background:none;color:#f4ebd9;font-size:12px;box-shadow:none}#sbx-sn-live .tq-p[aria-expanded=true]{color:#fde047}#sbx-sn-live .tq-p i{font-size:21px;line-height:1.1}#sbx-sn-live .tq-sbsn{color:#fca5a5}#sbx-sn-live .tq-dot{width:16px;height:16px;margin:3px;background:#ef4444}#sbx-sn-live :is(.tq-n,.tq-su){position:absolute;top:2px;right:calc(50% - 32px)}#sbx-sn-live .tq-su{box-shadow:none}
+#sbx-sn-chat{left:8px!important;right:8px!important;top:auto!important;bottom:calc(62px + env(safe-area-inset-bottom))!important;width:auto;height:min(520px,calc(100dvh - 130px))}}
+@media print{#sbx-sn-live,#sbx-sn-left,#sbx-sn-chat,#sbx-sn-row{display:none!important}}`;
+
+  function draw() {
+    if (!document.body) return; if (!$("sbx-sn-css")) { const s = document.createElement("style"); s.id = "sbx-sn-css"; s.textContent = CSS; (document.head || root).append(s); }
+    count(); nav(); row(); bar(); left(); chatBox(); clear();
+  }
+  const tick = () => { if (document.hidden) return; load(); poll(); draw(); };
+  addEventListener("hashchange", () => { shut(); if (phone() || page()) { chat.on = false; card = ""; } draw(); setTimeout(draw, 60); });
+  addEventListener("scroll", () => requestAnimationFrame(clear), { passive: true }); addEventListener("resize", () => { if (!phone() && $("sbx-sn-sheet")) shut(); draw(); });
+  document.addEventListener("visibilitychange", tick);
+  document.addEventListener("pointerdown", (e) => { const t = e.target; if (!(t instanceof Element) || t.closest("#sbx-sn-drop,#sbx-sn-kit,#sbx-sn-sheet,#sbx-sn-kitb,[data-sbx-sn]")) return; shut(); }, true);
+  document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; const d = $("sbx-sn-drop"), a = d && d.contains(document.activeElement) && document.querySelector('#nav [data-sbx-sn="' + d.dataset.k + '"]'); if (d || $("sbx-sn-sheet") || $("sbx-sn-kit")) { shut(); if (a) a.focus(); } else if ($("sbx-sn-chat")?.contains(document.activeElement)) { toggle("chat", false); document.querySelector('#sbx-sn-live [data-chip="chat"]')?.focus(); } });
+  window.sbxSocNav = { board: () => CUP, cup, as, chat: () => go("community|chat") };   // for soccer-home.js, which shares this file's world and not the page's
+  tick(); setInterval(tick, 2000); setInterval(() => { if (!document.hidden && page()) clear(); }, 400);   // the trainer and the match open, grow and go full screen on their own
+})();
+
+// ⚽🏠 Soccer's home page and My SmallBall (Benton, Jan 2 2027: "Need to build out matching homepage to baseball and the MySmallBall equivalent fr
+// soccer too"). In both kits.
+//   #/        Kick Off = baseball's Home Plate: season strip, the big My SmallBall link, the orange, blue and green columns, in soccer's words.
+//   #/my      My SmallBall: today's soccer paper, chat and forum peeks, tiles, then your clubs in one table with your latest matches.
+//   #/my/due  ⚡ Due up: Keep the Cup matches you can start, your match on the air, and how many clubs share each club's stars.
+// SmallBall draws its own front page at every one of these addresses; it is only hidden (#view), never changed. Logged out, it stays: the login is there.
+// READ ONLY: the reads SmallBall's own pages make, and never a POST. Nobody's skills are read out, saved or sent; a club's men are only asked for their TP.
+// A match still on the air has no score here (SmallBall sends none until its showing is over). Club numbers overlap with baseball: never touch a baseball store.
+// Help from soccer-nav.js (window.sbxSocNav): the Cup's board and rows, opening the chat, and picking a club before a page opens.
+// Off: the button at the top of the home page, or sbx-features sochome / socmy = false, or "off" in docs/soccer/flip.json. Test: scripts/soccer-home-test.mjs.
+(() => {
+  "use strict";
+  if (!/^\/soccer(?:\/|$)/.test(location.pathname)) return;
+  try { if (window.top !== window) return; } catch (_) { return; }
+  const root = document.documentElement; if (root.hasAttribute("data-sbx-shmon")) return; root.setAttribute("data-sbx-shmon", "");
+  const SITE = "https://smallball.club/", ART = SITE + "assets/y05/", RAW = "https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/docs/", FORUMS = "https://smallball-sports.forumotion.com/", FEED = "https://smallball-bot.bamafan425.workers.dev/forum-feed";
+  const OFF = "sbx-soc-home", START = "sbx-soc-start", FOLD = "sbx-soc-my-fold", SEEN = "sbx-soc-chat-seen";
+  const PIC = {"smack": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABOCAMAAADhC0M2AAAAwFBMVEUAAAAAAABjYVkfJyAxSSxbalGoi28TKhYZdzmJfG0VOoi7ES0mlkyJdF3bsZIYQpsWaTImWMHl39t9ChymDSYeTa8MJ0JSVzsPRiJoWk6UCyHNGDZQBhKuk44TWSvDvbwMOBtMYTYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACUGmtuAAAAQHRSTlMA////////////////////////////////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAsds9CQAAApBJREFUeNrtmItyqjAQht3ckCgXERCkaPv+L3myTWOokGAducwZ/3FAR9zvz2Y3Ejabt97yC5TMu8kYNvxkEOihpmF8pwumhdxeDoieMvg18FdD4HYVHqCPAfszGHZhCO5MwU/w+4CWYSODx6cpYt8VXojtBXDG6F9/nw4w1TGYrpFs3Yp3tF/t7Az2MoAXsnEOsmsEXE5AD1KfRgONlqATYhYmgA28oGMdkM0rIKPrK5hCnmyFfeutt2ZTEFD6f0A+lCbHzAJhbE0QSssyCJ6D1HXbErIWCCF17bqQ0s9PlwHO83yndFbK8zBcA0QIF8RnoGl2Ow05HvG8NKQopAyV8PiIAaIEIMRuh5BcCSGYOE/CJoeE4UGpKJJEyiTpp2W/T1M0gEdbCkGAIA05KjGGaMQsBznchKCy/G1gr7RVStPttm8gz5smzzUCl3zEnU7LQKQ8HDBRRYFnhERRN1VGCKqq/o1u0xyPdkdAKSFLQQolQnDKESVlXcex+UmaYnBMlIF0DXAuRByH4cfH6N5mBgjnmCQ8y28xJWwzzvFbDEzI5aIn/nJBA1mmmxFbsW2F0ElaHhJFYajLD/+0bPkSwpUwSWggTRGhDWQZ54xFEX4yU8xY2w52x6yQJNGp0ftf+9cURV0DVWXLFw30lyZvumaABAFAHOP0wd1e/usrirZbHS7LrkpdA/dx2rYPnheCEgIhjMWxbUNt4HrVBrIf2cJ3PwxdEmKGfzrpkC4DFjKk83kNEBtSyscN3C9Qa4L4pk+INPVvHx7EzAIpy6Jwfdct4eGb8gc3HrNAKO1PvFFV7fcv2fvNBHFvyij1T/wfnisQEkwL0RjXVtk3yhdB/KN8AvT3Ua4T8oyBRSH/ANJvPFKa55oHAAAAAElFTkSuQmCC", "ask": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABMCAMAAAClKEJHAAAAwFBMVEUAAAAAAABlYlkfJyCoi28UKhdbaVLgmwMVOYcYQpsmWMGOd2O3fgB/Ch3SqYwxSyxQWTa7ES0UNG0eTa9LBhGmDSaibwC4loVEPyJ4hYHRGjjkvKENK0MLNQ4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWqGb9AAAAQHRSTlMA//////////////////////////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD1Wu3AAAAjJJREFUeNrtmNlyqzAMhr3XxmY1ayHv/5pFYXJoToydljE0nf4XmQwgfSAJSwahLwlfhaIJ48gEfKOgmHp5wL4khK19Vzxp7b0m6N9PuFXJ9xIQtv7nY0eG9wLQfutwDmL6R+Ea2PmEOJQhdDYgumKX0C8A/OlPry9K6/qVAYRkWV1z/roANouQPP+JgKLouixjLAQgpGnKchhcZzmfJkrPAvQ9Y13HWFGE0lzOahr3OdBZAM4JMaZtCRHCB0jTsnx/T1M3AEJ4FgAhY95mwa8PsQAeQzQMUupZUlp7FkCIG8DzmDOgaVwAQpSSUilrk1nOMo4OaNsFYIwPkOcQpLL8/3hV3ZwvOgMAwTFGCCjVcKHeF4LWAFAqSayFQCWJlMcDlgD1fdtuLljXlonxMNy/aBiPIyFVBa6VqipCrHUU6yEAIfxbaSHquu/vl3WwgSaU54CQEoIHQXp4XaMDjBlHIaYJAFtNsSgohca0loEQ6/9q1hLePIdl42iA1uMIpv5tJCFp+rmMVzecr+EVQqmHYo8OgJbedRi3bddtA7TG+PPwuKZy/V7IWJZh7BjPogMgOTAcbg8vRQFN0T08wuuWZVAeMJ5trpWRAUugtN4eXqBQ3UUAgVnsHgr0YACloeHLDZAyNHgeBeh73waD860QPf25NjqAUl/DAYR7cLR2mn4GwN/y+VXuJPtv7DhAKETbN/aU3eUCgMvly/45AL5h9/wnBkojbtAPAER1fgjgRH0AJWYsVAv6VQkAAAAASUVORK5CYII=", "chat": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEYAAAA8CAMAAADsSTwRAAAAwFBMVEUAAABjYVkAAAAdJydbalGoi28UKhcVOYcYdTgmWMEllUuKdl4QLGgYQZkWaDIxSyzj5OgcSqoeh0KReGjSqYwQSSJmW1B7f2zuwZ0TWSu6u74JMwscgD4hULVQWTbgzb4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABKsaC4AAAAQHRSTlMA/////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA9U1glwAAAZdJREFUeNrtltmSgyAQRW2RRUU0iFuM5v//cuxQjmZRMzWYvHherArXg91QBM87ODg4+BKEtC1j6xnGpCTkExqAsgTw/ptxpqF0W7OZcaLRWql8QKmqep2oKs4xwXnX7ampqmhA68tFKSGWPhogSTg/DYQDLyZzpIl+0VqIonitkTJJrMKyj0aIKMJytI4iIVATx8+SOEZNkoTh6YSlhSHne2j0AEDToEKppinLus6ye4nv13VZSsk5qqQEwFa71wQBloJPpVCSDgBkWRDMM74PgCMo4hzHsLxZxpEmjvM8Te2xVRTTYgOMoSCYNqSU47GVpnk+WwpnGiHsC1l2HpiO0TE0hRnzb1h5krjXMHY+G0Op512v2Y2psfdPXPZRQ6kxvj/7A3CkQShFTZoa87zxHjehMbgg9o0HHGnGNva9LW8JLKXv79u+h2YKKrU8yvnaJO41uOhrLbZb71OaotB6ebTrpPykhhA8wpZbvHFFcq5Zu3YAvKVpW9QUi41DTdu+IWKMkKUZcWTriulWY1V/+31fzVf4AbKnKF+/gHkmAAAAAElFTkSuQmCC", "poster": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEYAAABGCAMAAABG8BK2AAAAwFBMVEUAAAD///96Sx9FYEIzMzOVCyG6ESyUAgYAAABjYVnKEzEfJyCoi28fj0UrV8BbBxVVVVW/moXwpQARLBMrRTfQqYtRTzdQWTaOd2PZtKE/BQ4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABpdXw0AAAAQHRSTlMA//////////////////////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA2lSRBAAAARpJREFUeNrt1ttuwyAMBmA2zyEGNkohp77/gw4aVVHaaSLFyqHqf5GLKPlkYwUixEHymZ9VGMjLm3kV5iMvR2NUDBvz9Zj4trxm/WpebFI/MWxM8aRYqznkpNrWuaYx5pE5x7AxmZOy1hjnjOm6omqYGO+JEK0lAihYYiZGCMQqJl0nKDHfMWxM9jcFUFVKJYaooBomRkqlUlOIc2bhEjMxiKklACnnzCmGjcme1DhuG6N1QTWMDEB9TcESMzGIwwAQQmJCYGYW/6X3/TA0DdG8KRbmhv1/etzdSNtoXSM6twdGiBCI/jpmtmHG1vr+/pjZjtG6bRmaYmIuF+/3w2g9bVvbM9OGvgeGpSnvEzOf1VPVLH0wm3mnNL8P1CC3D/6PWwAAAABJRU5ErkJggg==", "help": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKQAAABwCAMAAACnxCtKAAAAwFBMVEVJm1U+jkr6/Pq51r0xajcCBQM7fEI0djwlVS0jNCW7ES1eaFoSMXNQdU0YQZSnjG99ChymDSaylItDiEtrfmq4xKmNeGLMFzXMqZOSDCIUOIRQBhJ6lm5JUzljZlfi6+KZnH6Ws5gXIzi6JDoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfO9TGAAAAQHRSTlP///////////////////////////////////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA7+oKPQAABAtJREFUeNrtm+uamjAQhlEQlrrsSWy3re3K9v7vsfORjBkQkIS4oub7gw+G8OYww2QgUdShRYemlytIz6QnUpalqXt9AbIo3khPWhtSgLwlyKXUniQht6TlKDVr7Lk5/dMBibM2kID6TvpFetP6IAXIADkIWZ87oGkMDWkKWEGqRsf1v0myS1akdxIce5rutVOPI1lOHKPuZkcHRI1pIGXTLgZp7m3wGpBiWlwK0txbjnRjuNsFLwxpxtsf5GKxrZ8871rrdbm+fcgjF9SCHPtYjIXghnYkhixJOBcPqg/SUC59Go7fnlx0D/dUF4TjAwlO3QPkAdOrM58MeTIEaz6gRs/JAHkeyG0N+UhC4HunkI7Lh7afXJMY0tpPngvyrD2ZkHISKvUHGdf1IvAFJI5pikRBgAyQpyEB+FvLp+HAujlBoALfAOnmJ+EbJSTSL85+8qp68g/JF2RR7Ap25F6ceYC8C8g0zWphgiOp9JfkmIjvhWRnjt9OhnOXkNLjYc3dhnTyk7PvSTwNXkk/tb5p4RwW9VMhk6RMHoU+SQEyQA5BMtQLSUJCP0jNt1j2kFm2zySkkzO/W0jp8eATJaTTunv2PYlWsZEw5KsWQ+KIQBXJ+bUWFlY2QS/KMyQMKUAGyC5IBBQMyDeGXrQkJMMhaYDA2A5SJVHRSFwbRdsoQI6FbHs9XMuQp32k8JNX0ZNYbDGQSlCZpBXOAR6QOKJBU5IDK6EAGSD7IBHQYsGFyZxlxhC4MoACEr9VkOoHMst2WYB0zU9KSKzDR/vJq+jJvgUWV4bEFb+0RICBRiGJ4JrYD5AB0vVlEwcCuDkMBoBIYsnAF87dQOYqbhiARPlnLevI3AtkXnPls4bM9dcl+UA8ibU3Q2LJMtpPeoKsGXNDef6e5K+ZVVDLCdY0RTDCQTGMyQS9Ci83lL2GgwcHrrX+oM4PZG04M4fMc005f8iv60lMcFSkDKO7XKY1frhVgIHGq6SsRdDrB5K7csi6Lw950k9yPAlIxJJW625fkKefOJ57kg3H7uOl4Wd3WValCi3ylYH7csjhKChAzhaSA1NfkBywICghA4oCpOt7HPhF1Dfu3c1IP3kVPYnEvgke/EEiIZYkcgF2G5DdG56wLeofqSItvSheyjlZVbvqo1asN2DFh3LHxy+DXLYgKw05ZpdY1B84wJn73AEqXwQgJNkIOe0AvVPINGVIZTj4iEdKlbk9SAAOvERyGm4kZx+0kpYUKLqmDRogj4cb9TWHvImLEseY1w7JlZlFVntXuz0k6mIgBXfbkJuNdBfqcnUpX2xw7QyniTnJcGYPCUCe4n0VqUoUqP3mIkZpu3ILZ34FkGqgIZ7cUm1QYE7ZprXZOAUYAdJXuflC/gcGiAvIGh7S3wAAAABJRU5ErkJggg=="};   // made from the game's own men: project files soccer/home/make/mk.py
+  const get = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } }, put = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (_) {} };
+  const jget = (k) => { try { const v = JSON.parse(get(k) || "null"); return v && typeof v === "object" ? v : {}; } catch (_) { return {}; } };
+  const feat = (k) => jget("sbx-features")[k] !== false && !(Array.isArray(jget("sbx-sport").off) ? jget("sbx-sport").off : []).includes(k);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";"), num = (v) => Number(v) || 0, n = (v) => (v == null ? "…" : num(v).toLocaleString()), $ = (id) => document.getElementById(id);
+  const SN = () => window.sbxSocNav || {}, color = (c, d) => (/^#[0-9a-f]{3,8}$/i.test(c || "") ? c : d);
+  const route = () => { const h = location.hash; return /^#?\/?$/.test(h) ? "home" : /^#\/my\/?$/.test(h) ? "my" : /^#\/my\/due\/?$/.test(h) ? "due" : ""; };
+
+  // ── reading ── GET only
+  const C = {}, D = { news: null, cup: null, topics: null, men: {}, mt: {}, good: {} };
+  let ME = null, meAt = 0, seq = 0, box = null, at = "", loaded = 0;
+  async function read(p, keep) {
+    const c = C[p]; if (c && Date.now() - c.at < keep) return c.v;
+    const r = await fetch(location.origin + "/soccer/api" + p, { credentials: "same-origin", signal: AbortSignal.timeout(12000) }); if (!r.ok) throw new Error(String(r.status));
+    const v = await r.json(); C[p] = { at: Date.now(), v }; return v;
+  }
+  const val = (p) => (C[p] || {}).v, out = (u) => fetch(u, { cache: "no-cache", credentials: "omit" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const signed = () => !!(ME && ME.login && ME.allowed !== false), clubs = () => (signed() && Array.isArray(ME.clubs) ? ME.clubs : []);
+  async function load(force) {
+    const r = route(), me = ++seq, k = force ? 0 : 6e4, step = (p) => p.then(() => { if (me === seq) draw(); }).catch(() => {});
+    if (!r || !signed()) return; loaded = Date.now();
+    const J = [step(read("/season", k)), step(read("/on-air", k))];
+    if (r === "home") J.push(step(read("/summary", 5 * k)), step(read("/world", 10 * k)));
+    else {
+      J.push(step(read("/chat?after=0", k)));
+      for (const c of clubs().slice(0, 15)) { const id = num(c.club_id);
+        J.push(step(read("/clubs/" + id, k).then((v) => { D.men[id] = tp(v.men || []); D.men[id].club = v.club || {}; D.men[id].live = v.live || null; })), step(read("/clubs/" + id + "/matches", k).then((v) => { D.mt[id] = v.matches || []; })));
+        if (r === "due") J.push(step(read("/clubs?good=" + id + "&limit=12", 2 * k).then((v) => { D.good[id] = v.clubs || []; }))); }
+      if (force || Date.now() - num(D.at) > 6e5) { D.at = Date.now(); J.push(step(out(FEED).then((v) => { if (v && Array.isArray(v.topics)) D.topics = v.topics; })), step(paper())); }
+    }
+    await Promise.all(J); if (me === seq) { D.done = 1; draw(); }
+  }
+  // only what's needed of a squad: its TP now, and when the first eleven and the bench are full again (100 a day, the bench 200)
+  function tp(m) { const t = m.map((x) => Math.max(0, Math.min(100, num(x.tp)))), h = (a, d) => a.reduce((o, x) => Math.max(o, (100 - x) / d * 24), 0); return { n: m.length, tp: Math.round(t.reduce((a, x) => a + x, 0)), full: h(t.slice(0, 11), 100), bench: h(t.slice(11), 200) }; }
+  async function paper() {   // Soccer Real Stats' public file: matches whose showing is over. Nothing from SmallBall's private side
+    const I = await out(RAW + "soccer/realstats/data/index.json"), s = I && (I.seasons || []).slice(-1)[0]; if (!s) return;
+    const S = await out(RAW + "soccer/realstats/data/" + num(s.n) + "/season.json"); if (S && Array.isArray(S.matches)) D.news = S;
+  }
+
+  // ── words ──
+  const ago = (t) => { const m = Math.max(0, Math.round((Date.now() - Date.parse(t)) / 6e4)); return !isFinite(m) ? "" : m < 1 ? "now" : m < 60 ? m + "m" : m < 1440 ? Math.round(m / 60) + "h" : Math.round(m / 1440) + "d"; };
+  const whenAt = (h) => { const d = new Date(Date.now() + h * 36e5), t = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }), day = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5); return day ? (day === 1 ? "tmrw " : d.toLocaleDateString([], { weekday: "short" }) + " ") + t : t; };
+  const a = (h, t, cls) => '<a href="' + esc(h) + '"' + (/^(#|\/)/.test(h) ? "" : ' target="_blank" rel="noopener"') + (cls ? ' class="' + cls + '"' : "") + ">" + t + "</a>";
+  const act = (k, t, cls) => '<button type="button" data-shm="' + esc(k) + '" class="' + (cls || "shm-a") + '">' + t + "</button>";
+  const star = (s) => '<span class="stars" aria-label="' + num(s) + ' stars">' + "★".repeat(Math.min(10, num(s))) + "</span>";   // soccer-stars.js turns it into the kit's chip
+  const badge = (c) => '<a href="#/club/' + num(c.club_id) + '" tabindex="-1" aria-hidden="true"><span class="crest sm" style="--a:' + color(c.kit?.shirt, "#416d43") + ";--b:" + color(c.kit?.shorts, "#fff") + '"><span>' + esc(c.letters || "") + "</span></span></a>";
+  const live = () => ((val("/on-air") || {}).live || []).filter((m) => m.status === "done"), kind = (m) => (m.kind === "big" ? "BigLeague" : "Exhibition");
+  const season = () => (val("/season") || {}).season || ME?.season || {}, table = () => (val("/season") || {}).table || [];
+  function clock() {   // soccer opened at the first moment of 2027, Pacific
+    const s = season(), z = Date.parse(s.closes_at), no = (/\d+/.exec(s.name || "") || [""])[0], o = Date.parse(s.opened_at || s.opens_at || "") || (no === "1" ? Date.parse("2027-01-01T08:00:00Z") : z - 14 * 864e5); if (!z) return { no };
+    const days = Math.max(1, Math.round((z - o) / 864e5)); return { no, z, days, day: Math.min(days, Math.max(1, Math.floor((Date.now() - o) / 864e5) + 1)) };
+  }
+
+  // ── 🏠 the home page ── baseball's y5Home, box for box
+  const bx = (t, x, c) => '<div class="shm-bx' + (c ? " " + c : "") + '">' + (t ? "<h2>" + t + "</h2>" : "") + "<div>" + x + "</div></div>", pic = (k, t) => '<img src="' + (PIC[k] || ART + k) + '" alt="' + (t || "") + '"' + (PIC[k] ? ' class="shm-px"' : "") + ">";
+  const jump = (l, L) => '<select data-shmjump aria-label="' + l + '"><option value="">- ' + l + " -</option>" + L.map(([h, t]) => '<option value="' + esc(h) + '">' + t + "</option>").join("") + "</select>";
+  const field = () => { const e = document.querySelector('#view [data-art="training"]'), u = e && /^url\("?(data:image\/[a-z]+;base64,[\w+/=]+)"?\)$/.exec(e.style.backgroundImage); return u ? u[1] : ""; };   // SmallBall's own picture of the practice field, from its page right behind this one
+  const match = (m) => '<p class="shm-m">' + a("#/club/" + num(m.home_id), esc(m.home_name)) + " " + (m.home_goals == null ? "v" : "<b>" + num(m.home_goals) + "–" + num(m.away_goals) + "</b>") + " " + a("#/club/" + num(m.away_id), esc(m.away_name)) + "<small>" + kind(m) + " · " + a("#/match/" + num(m.match_id), m.home_goals == null ? "🔴 Watch live" : "Watch") + "</small></p>";
+  function home() {
+    const S = val("/summary") || {}, s = season(), k = clock(), own = clubs(), c0 = own[0], L = live(), R = ((val("/on-air") || {}).results || []).filter((m) => m.home_goals != null).slice(0, 3), W = ((val("/world") || {}).countries || []).slice().sort((x, y) => num(y.teams) - num(x.teams)).slice(0, 6);
+    const lv = [...new Set(table().map((c) => num(c.stars)).filter(Boolean))].sort((x, y) => x - y), f = field(), day = (t) => new Date(t).toLocaleDateString(), mt = s.big == null ? S.matches : num(s.big) + num(s.exhibitions);
+    return '<div class="shm-try"><span>' + (root.classList.contains("sbx-vin") ? "🕰️ SmallBall the way it looked in 2005, soccer edition." : "⚽ Soccer's Home Plate.") + "</span>" + act("off", "↩ SmallBall's own page", "shm-bt") + "</div>" +
+      '<div class="shm-top"><h1>Kick<br>Off</h1><div class="shm-sn"><b>SEASON</b><b>#' + esc(k.no || "…") + '</b></div><div class="shm-inf"><p>Today: <b>' + day(Date.now()) + "</b><br>Season Day: <b>" + (k.day ? k.day + " of " + k.days : "…") + "</b><br>Season End: <b>" + (k.z ? day(k.z) : "…") + "</b></p><p><b>" + n(S.clubs) + "</b> Soccer Clubs<br><b>" + n(S.owners) + "</b> owners<br><b>" + n(mt) + "</b> matches in this season</p></div></div>" +
+      (feat("socmy") ? '<a class="shm-mysb" href="#/my"><b>My SmallBall</b><span>Your soccer clubs, matches due, results and messages, all on one page</span></a>' : "") +
+      '<div class="shm-cols"><div class="shm-or">' + bx("NEW TO SOCCER?", "SmallBall Soccer is NOT your typical sports game. Learn the fundamentals here:<br>" + a("#/library", "How to play")) +
+      bx("QUICK JUMP MENUS:", jump("Leagues", [["#/season", "All leagues"], ["season|table", "BigLeague table"], ["season|live", "Live matches"], ["#/records", "Record book"], ["#/world", "Leagues of the World"]]) + jump("Help", [["#/library", "Soccer Library"], [SITE + "club-kit/", "Club Kit help"]]) + jump("Community", [["chat", "Soccer Chat"], [FORUMS, "Forums"], [SITE + "cup/", "Keep the Cup"], [SITE + "soccer/realstats/", "Real Stats"]])) +
+      bx("BUY THE DELUXE TRAINER", '<a href="#/shop">' + (f ? '<img src="' + f + '" alt="The soccer practice field" class="shm-dt">' : "") + "</a><br>" + a("#/shop", "Get the DT")) +
+      bx("HELP CENTER", '<a href="#/library">' + pic("help", "Help") + "</a><p>Just getting started with soccer?<br>" + a("#/library", "Getting started page") + "</p><p><b>Club Kit help</b><br>Something broken, or an idea?<br>" + a(SITE + "feedback/", "Tell us here") + "</p>") +
+      bx("", "<b>Click Here to:</b><br>" + (c0 ? act("as|" + num(c0.club_id) + "|#/training", "Train your club") + "<br>" + a("#/matches", "Play a match") : a("#/new", "Start a soccer club"))) + "</div>" +
+      '<div class="shm-bl">' + bx("SEASON", '<p class="shm-l">Soccer runs on the same two-week season as baseball. The strip at the top of this page says when this one ends. Below are some season oriented links.</p>' + act("season|table", "<b><i>Big</i>League</b> " + pic("standings.png", "Standings"), "shm-pls") + "<hr><b>" + (((val("/season") || {}).seasons || []).length > 1 ? act("season|past", "Past season champions") : "The first champions are crowned when Season 1 ends") + "</b>") +
+      bx("LEAGUES", "See where your club stands in the BigLeague, and how it ranks against the other clubs with its stars:<br>" + '<a href="#/season">' + pic("poster", "The league board") + "</a><p>" + act("season|honours", "The race for the honors") + "</p><p>" + a("#/records", "The record book") + "<br>Biggest wins, most goals</p>") +
+      bx("LEAGUE LINKS", "<b>" + act("season|table", "BigLeague full table") + "<br>" + act("season|live", "Live matches") + "</b>" + (lv.length ? "<hr><b>*Star* Leagues</b><br>" + lv.map((v) => act("season|star" + v, v + "*")).join(" ") : "") + "<hr>" + a(SITE + "cup/", "<b>⚽ Keep the Cup</b>") + "<br>The soccer ladder: hold it as long as you can<hr><b>World League TOP Countries</b><br>" + (W.map((c) => a("#/world/" + esc(c.a2), esc(c.name || String(c.a2).toUpperCase()))).join(", ") || "…") + '<br><a href="#/world">' + pic("globe.png", "Every country") + "</a>") +
+      bx("FORUMS", '<div class="shm-fr"><p>Here SmallBall team owners compare notes, ask, and answer questions. Find an opponent or make a new friend.</p></div><div class="shm-fr">' + pic("smack") + "<p><b>" + a(FORUMS, "SmallBall Forums") + "</b></p>" + pic("ask") + "</div>") +
+      bx("SOCCER CHAT", '<div class="shm-fr"><p>The soccer chat room. Shoot the breeze! ' + act("chat", "Click here") + "</p>" + pic("chat") + "</div>") + "</div>" +
+      '<div class="shm-gr">' + bx(L.length ? "🔴 ON THE AIR" : "ON THE AIR", (L.length ? L.slice(0, 4).map(match).join("") : "<p>Nobody is playing right now.</p>" + a("#/matches", "Play a match", "shm-bt")) + (R.length ? "<hr><b>Latest results</b>" + R.map(match).join("") : "")) +
+      bx("OWNER BOARD", 'Leave a friendly message for other <i>SmallBall</i> team owners:<br><i class="shm-red">No Spittin\' No Swearin\'</i>' + a("#/community", "Open the board", "shm-bt")) + '<a class="shm-sto" href="#/shop"><b>SmallBall Store</b><span>⚽ Trainers, tickets and more</span></a>' +
+      bx("EXTRA LINKS", '<a href="#/shop" class="shm-tk">' + pic("ticket.jpg") + '<b>The Ticket Shop</b></a><p class="shm-l shm-ex">' + [["/#/hpn", "The Home Plate News"], ["#/library", "Soccer rules &amp; tutorial"], [SITE + "soccer/realstats/", "Soccer Real Stats"], [SITE + "soccer/", "Soccer news"], ["#/clubs", "Search for a club"]].map(([h, t]) => a(h, t)).join("") + "</p>") +
+      bx("", a(SITE, pic("club.jpg", "SmallBall Official Club")) + '<p class="shm-l">Keep the Cup, Collector Cards, clans and more, run by SmallBall owners. ' + a(SITE, "SmallBall.Club") + "</p>") + "</div></div>";
+  }
+
+  // ── 🧢 My SmallBall ──
+  const spot = (id) => { const B = SN().board && SN().board(); if (!B) return null; if (B.holder && String(B.holder.no) === String(id)) return 0; const p = (B.ladder || []).find((x) => String(x.no) === String(id)) || (B.signups || []).find((x) => String(x.no) === String(id)); return p ? num(p.rank) || -1 : null; };
+  const cup = () => (SN().cup ? SN().cup() : null), onAir = (id) => { const m = (D.men[id] || {}).live; return m && m.match_id ? m : null; };
+  function news() {   // the day's stories, biggest first
+    const N = [], S = D.news, B = SN().board && SN().board(), T = table();
+    if (S) {
+      const cl = (id) => (S.clubs[id] || ["Club " + id])[0], man = (id) => (S.men[id] || {}).n || "A man", day = S.matches.filter((m) => Date.parse(m[1]) > Date.now() - 26 * 36e5), ids = new Map(day.map((m) => [m[0], m])), vs = (m) => cl(m[4] >= m[5] ? m[2] : m[3]) + " " + Math.max(m[4], m[5]) + ", " + cl(m[4] >= m[5] ? m[3] : m[2]) + " " + Math.min(m[4], m[5]);
+      const h = ((S.best || {}).g || []).find((g) => ids.has(g[2]) && g[0] >= 3), W = day.filter((m) => !h || m[0] !== h[2]).sort((x, y) => y[4] + y[5] - x[4] - x[5])[0], G = day.filter((m) => m !== W && (!h || m[0] !== h[2])).sort((x, y) => Math.abs(y[4] - y[5]) - Math.abs(x[4] - x[5]))[0];   // one story a match
+      if (h) N.push({ r: 80, k: "⚽ " + (h[0] === 3 ? "Hat trick" : h[0] + " goals in one match"), h: man(h[1]) + " hits " + (["", "", "", "three", "four", "five", "six", "seven", "eight"][h[0]] || h[0]) + " for " + cl(h[3]), d: vs(ids.get(h[2])) + ".", u: SITE + "soccer/realstats/#/m/" + num(h[2]), ut: "Match report" });
+      if (W && W[4] + W[5] > 4) N.push({ r: 50, k: "🔥 Wildest match", h: vs(W), d: W[4] + W[5] + " goals in ten minutes.", u: SITE + "soccer/realstats/#/m/" + num(W[0]), ut: "Match report" });
+      if (G && Math.abs(G[4] - G[5]) > 2) N.push({ r: 45, k: "💪 Biggest win", h: vs(G), d: "", u: SITE + "soccer/realstats/#/m/" + num(G[0]), ut: "Match report" });
+      const B1 = Object.entries(S.men || {}).filter(([, m]) => m.b && m.b[1] > 0).sort((x, y) => y[1].b[1] - x[1].b[1] || x[1].b[0] - y[1].b[0])[0]; if (B1) N.push({ r: 35, k: "👟 Top scorer", h: B1[1].n + ", " + num(B1[1].b[1]) + " BigLeague goal" + (B1[1].b[1] === 1 ? "" : "s"), d: "For " + cl(B1[1].c) + ".", u: "#/man/" + num(B1[0]) });
+    }
+    if (T[0] && num(T[0].played)) N.push({ r: 40, k: "🏆 BigLeague", h: T[0].name + " leads the BigLeague", d: num(T[0].pts) + " points from " + num(T[0].played) + " match" + (num(T[0].played) === 1 ? "" : "es") + ".", u: "#/season", ut: "See the table" });
+    if (B && B.phase === "open") N.push(B.holder ? { r: 60, k: "⚽ Keep the Cup", h: B.holder.club + " holds the Cup", d: "Who takes it off them?", u: SITE + "cup/", ut: "See the ladder" } : { r: 60, k: "⚽ Keep the Cup", h: "Nobody holds the Cup yet", d: "The first two clubs in play for it.", u: SITE + "cup/", ut: "See the ladder" });
+    else if (B && B.phase === "signup") N.push({ r: 30, k: "⚽ Keep the Cup", h: "Sign-ups are open for the soccer ladder", d: "The first two clubs in play for the first Cup, right away.", u: SITE + "cup/", ut: "Sign up" });
+    return N.sort((x, y) => y.r - x.r);
+  }
+  function front(due) {
+    const N = news(), L = N[0], k = clock(), it = (x) => { const b = esc(x.k) + "<b>" + esc(x.h) + "</b>" + esc(x.d || ""); return x.u ? a(x.u, b, "shm-i") : '<span class="shm-i">' + b + "</span>"; };
+    return '<section class="shm-p" aria-label="Soccer Round-Up"><div class="shm-mh"><a class="shm-ear" href="#/my/due">' + (due ? "⚽ " + due + " match" + (due === 1 ? "" : "es") + "<br>to start" : "☀ Clear skies<br>nothing due") + '</a><div class="shm-t"><small>The SmallBall</small>Soccer Round-Up</div><span class="shm-ear">' + (k.no ? "Season " + esc(k.no) + (k.day ? "<br>Day " + k.day + " of " + k.days : "") : "SmallBall<br>Soccer") + "</span></div>" +
+      '<div class="shm-f"><span>Vol. ' + esc(k.no || 1) + (k.day ? " · No. " + k.day : "") + "</span><span>" + esc(new Date().toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })) + "</span><span>One Club Buck</span></div>" +
+      '<div class="shm-c"><div>' + (L ? '<div class="shm-k">' + esc(L.k) + '</div><div class="shm-h">' + esc(L.h) + '</div><p class="shm-d">' + esc(L.d || "") + "</p>" + (L.u ? a(L.u, esc(L.ut || "Take a look") + " ›", "shm-l2") : "") : '<div class="shm-h">' + (D.done ? "A quiet day around the pitch" : "Hot off the press in a second…") + "</div>") + (N[1] ? '<div class="shm-j">' + it(N[1]) + "</div>" : "") + '</div><div><div class="shm-q">Around the pitch</div>' + N.slice(2, 5).map(it).join("") + "</div></div>" +
+      '<div class="shm-ac">' + a(SITE + "soccer/realstats/", "📊 All of today's matches", "shm-go") + "<span>Every match report, from Soccer Real Stats.</span></div></section>";
+  }
+  const hue = (s) => { let h = 7; for (const c of String(s || "")) h = (h * 31 + c.charCodeAt(0)) % 360; return "hsl(" + h + " 70% 72%)"; };
+  function chat() {
+    const v = val("/chat?after=0"), L = ((v || {}).messages || []).slice(-12).reverse(), seen = num(get(SEEN)), nw = seen ? ((v || {}).messages || []).filter((m) => num(m.chat_id) > seen).length : 0;
+    const say = (t) => esc(String(t || "").replace(/\[\[drop:\d+\]\]/g, "🎟 dropped a ticket").replace(/#\/(club|match)\/\d+/g, "⚽ a $1").replace(/https?:\/\/(?:www\.)?([^\s<\/]+)[^\s<]*/g, "🔗 $1").replace(/\s+/g, " ").trim());
+    return '<section class="shm-b"><button type="button" class="shm-bh" data-shm="chat">' + pic("smack") + "Soccer chat" + (nw ? '<span class="shm-n">' + (nw > 99 ? "99+" : nw) + " new</span>" : "") + '<span class="shm-o">Open chat ›</span></button><div class="shm-sc" tabindex="0" role="region" aria-label="The newest soccer chat">' +
+      (L.length ? L.map((m) => '<div class="shm-r"><span class="shm-av" style="background:' + hue(m.nick) + '">' + esc(String(m.nick || "?").slice(0, 2).toUpperCase()) + '</span><span class="shm-x"><b>' + esc(m.nick || "") + "</b> " + say(m.body) + '</span><span class="shm-w">' + ago(m.created_at) + "</span></div>").join("") : '<div class="shm-e">' + (v ? "It's quiet in here. Say hello." : D.done ? "The chat can't be read right now." : "Loading the chat…") + "</div>") + "</div></section>";
+  }
+  function forum() {
+    const T = (D.topics || []).filter((t) => t && t.t && String(t.u || "").startsWith(FORUMS)).slice(0, 3);
+    return '<section class="shm-b">' + a(FORUMS, pic("ask") + 'SmallBall forums<span class="shm-o">All topics ›</span>', "shm-bh") + (T.length ? T.map((t) => a(t.u, '<span class="shm-x"><b>' + esc(t.t) + "</b> · " + esc(t.c || "") + '</span><span class="shm-w">' + ago(t.at) + "</span>", "shm-r")).join("") : '<div class="shm-e">' + (D.topics || D.done ? "The newest topics didn't load. The forums are one click away." : "Loading the newest topics…") + "</div>") + "</section>";
+  }
+  function tiles() {
+    const t = (h, i, b, x) => a(h, "<i>" + i + "</i><span><b>" + b + "</b>" + x + "</span>", "shm-y"), B = SN().board && SN().board();
+    return '<div class="shm-z">' + t(SITE + "cards/", "🃏", "Collector Cards", "Rip a pack, trade a card") + (B && B.phase !== "closed" ? t(SITE + "cup/", "⚽", "Keep the Cup", B.holder ? "👑 " + esc(B.holder.club) + " holds it" : B.phase === "signup" ? "Sign-ups are open" : "Up for grabs") : "") + t("/#/hpn", "📰", "Home Plate News", "Every edition") + t("/#/sbsn", "📺", "Community Channel", "Watch with everybody") + t(SITE + "soccer/realstats/", "📊", "Soccer Real Stats", "Box scores and shot maps") +
+      '<div class="shm-y"><i>💬</i><span><b>Discord</b>' + a("https://discord.gg/qHekKnNgmc", "SmallBall ›") + "<br>" + a("https://discord.gg/TyuPzcR5mR", "SmallBall.Club ›") + "</span></div></div>";
+  }
+  function mine() {
+    const T = table(), L = clubs();
+    if (!L.length) return '<div class="shm-none"><p><b>You have no soccer club yet.</b></p>' + a("#/new", "Start your soccer club", "shm-go") + "</div>";
+    const rows = L.map((c) => { const id = num(c.club_id), d = D.men[id], i = T.findIndex((x) => num(x.club_id) === id), t = T[i], st = num((d && d.club.stars) || c.stars), lg = T.filter((x) => num(x.stars) === st), max = d ? d.n * 100 : 0, p = max ? Math.round(d.tp / max * 100) : 0, m = onAir(id), last = (D.mt[id] || []).find((x) => x.home_goals != null), sp = spot(id);
+      const hm = last && num(last.home_id) === id, g = last && [num(hm ? last.home_goals : last.away_goals), num(hm ? last.away_goals : last.home_goals)], who = last && (hm ? last.away_name : last.home_name);
+      return '<tr><td class="shm-cn"><div class="shm-cl">' + badge(c) + "<span>" + a("#/club/" + id, "<b>" + esc(c.name) + "</b>") + "<small>#" + id + '</small></span></div></td><td class="shm-acts">' + (m ? a("#/match/" + num(m.match_id), m.status === "done" ? "🔴 Watch" : "⏳ Playing", "shm-pl shm-lv") : act("as|" + id + "|#/matches", "▶ Play", "shm-pl")) + act("as|" + id + "|#/training", "🏋️ Train", "shm-tr") + "</td><td>" + (st ? star(st) : "…") +
+        '</td><td class="shm-tp" data-l="TP">' + (d ? '<div><q title="Team TP ' + n(d.tp) + " of " + n(max) + '"><i style="width:' + p + "%;background:" + (p >= 90 ? "#16a34a" : p >= 50 ? "#ca8a04" : "#64748b") + '"></i></q><span><b>' + n(d.tp) + "</b> / " + n(max) + "</span></div><small>" + (d.full < .05 && d.bench < .05 ? "<em>⚡ Full team ready</em>" : (d.bench < .05 && d.n > 11 ? "<em>⚡ Bench ready</em> · all " : "Full ") + esc(whenAt(Math.max(d.full, d.bench)))) + "</small>" : "…") + "</td>" +
+        '<td data-l="BigLeague">' + (t ? "<b>" + [t.won, t.drawn, t.lost].map(num).join("–") + "</b> <small>" + n(t.pts) + " pts</small><br>" + act("season|star" + st, "#" + (lg.indexOf(t) + 1) + " of " + lg.length + " in the " + st + "★ league") : T.length || D.done ? '<small>No match yet</small>' : "…") + "</td>" +
+        '<td data-l="Cup">' + (sp == null ? a(SITE + "cup/?club=" + id + "#me", "Sign up") : a(SITE + "cup/", sp === 0 ? "👑 Holds the Cup" : sp < 0 ? "Signed up" : "#" + sp)) + "</td>" +
+        '<td data-l="Last match">' + (last ? '<b class="shm-' + (g[0] > g[1] ? "w1" : g[0] < g[1] ? "l1" : "d1") + '">' + (g[0] > g[1] ? "W" : g[0] < g[1] ? "L" : "D") + " " + g[0] + "–" + g[1] + "</b> v " + esc(who) + "<br><small>" + ago(last.show_until || last.played_at) + " ago · " + a("#/report/" + num(last.match_id), "Report") + "</small>" : D.mt[id] ? "<small>None yet</small>" : "…") + "</td></tr>"; }).join("");
+    return '<div class="shm-tw"><table><thead><tr><th>Club</th><th></th><th>★</th><th>TP</th><th>BigLeague</th><th>Cup</th><th>Last match</th></tr></thead><tbody>' + rows + "</tbody></table></div>" + (L.length < (num(ME.max_clubs) || 3) ? '<p class="shm-add">' + a("#/new", "➕ Start another club") + " You have " + L.length + " of " + (num(ME.max_clubs) || 3) + ".</p>" : "");
+  }
+  function lately() {
+    const own = new Set(clubs().map((c) => num(c.club_id))), L = [...new Map(Object.values(D.mt).flat().map((m) => [m.match_id, m])).values()].filter((m) => m.home_goals != null).sort((x, y) => Date.parse(y.show_until || y.played_at) - Date.parse(x.show_until || x.played_at)).slice(0, 6);
+    if (!L.length) return ""; const s = (id, t) => a("#/club/" + num(id), own.has(num(id)) ? "<b>" + esc(t) + "</b>" : esc(t));
+    return '<section class="shm-b shm-lt"><h2>📜 Your latest matches</h2>' + L.map((m) => '<div class="shm-r"><span class="shm-x">' + s(m.home_id, m.home_name) + " <b>" + num(m.home_goals) + "–" + num(m.away_goals) + "</b> " + s(m.away_id, m.away_name) + "<small>" + kind(m) + " · " + ago(m.show_until || m.played_at) + ' ago</small></span><span class="shm-w">' + a("#/match/" + num(m.match_id), "Watch") + " · " + a("#/report/" + num(m.match_id), "Report") + "</span></div>").join("") + "</section>";
+  }
+  function due() {
+    const x = cup(), L = clubs(), air = L.filter((c) => onAir(num(c.club_id)));
+    const r = (c, t, b) => '<div class="shm-dr"><div class="shm-cl">' + badge(c) + "<span>" + t + "</span></div>" + b + "</div>";
+    return (air.length ? '<section class="shm-b"><h2>🔴 On the air</h2>' + air.map((c) => { const m = onAir(num(c.club_id)); return r(c, "<b>" + esc(m.home_name) + " v " + esc(m.away_name) + "</b><small>" + kind(m) + "</small>", a("#/match/" + num(m.match_id), m.status === "done" ? "🔴 Watch" : "⏳ Being played", "shm-pl shm-lv")); }).join("") + "</section>" : "") +
+      '<section class="shm-b"><h2>⚽ Keep the Cup</h2>' + (x && x.rows.length ? '<div class="shm-cup">' + x.rows.join("") + "</div>" : '<div class="shm-e">Nothing to start on the ladder right now.</div>') + "</section>" +
+      '<section class="shm-b"><h2>▶ Clubs ready to play</h2>' + (L.length ? L.map((c) => { const id = num(c.club_id), g = D.good[id], st = num((D.men[id] && D.men[id].club.stars) || c.stars), m = onAir(id); return r(c, "<b>" + esc(c.name) + "</b><small>" + (m ? "It is playing right now." : !g ? "Looking for clubs with its stars…" : g.length ? (g.length > 11 ? "12 or more" : g.length) + " club" + (g.length === 1 ? " has" : "s have") + " the same " + st + "★: a match counts in the BigLeague." : "No club has its " + st + "★ right now. Exhibitions are always open.") + "</small>", m ? "" : act("as|" + id + "|#/matches", "▶ Find a match", "shm-pl")); }).join("") : '<div class="shm-e">You have no soccer club yet. ' + a("#/new", "Start one") + "</div>") + "</section>";
+  }
+  function my() {
+    const x = cup(), q = x ? num(x.n) : 0, t = route(), tab = (h, k, i, b) => '<a href="' + h + '"' + (t === k ? ' aria-current="page"' : "") + ">" + i + (b ? "<i>" + b + "</i>" : "") + "</a>";
+    return '<div class="shm-hd"><div><h1>My SmallBall</h1><p>' + (t === "due" ? "Matches you can start right now. You always press SmallBall's Play yourself." : "Every soccer club you own on one page. Press a club's name to open it.") + '</p></div><nav aria-label="My SmallBall">' + tab("#/my", "my", "⚽ My clubs") + tab("#/my/due", "due", "⚡ Due up", q) + tab("/#/chat/pm", "", "✉️ Messages") + tab("/#/my/kit", "", "🧰 My Club Kit") + tab("/#/my", "", "⚾ Baseball") + "</nav>" + act("again", "↻ Refresh", "shm-bt") + "</div>" +
+      (t === "due" ? due() : get(FOLD) === "1" ? '<div class="shm-sh"><span>☀ ' + esc((news()[0] || {}).h || "The Soccer Round-Up") + "</span>" + act("unfold", "▾ Open the front page") + "</div>" + mine() + lately() : '<div class="shm-g">' + front(q) + '<div class="shm-s">' + chat() + forum() + "</div></div>" + tiles() + '<div class="shm-u">' + act("fold", "▴ Fold the front page") + "</div>" + mine() + lately()) +
+      '<div class="shm-ft"><span>Read-only: nothing is played or trained for you.</span><span>🏠 Start page: ' + (get(START) === "my" ? "<b>My SmallBall</b> · " + act("start|home", "Start on the home page instead") : "<b>Home page</b> · " + act("start|my", "Start on My SmallBall")) + "</span></div>";
+  }
+
+  // ── going places ── a change of address, or a click on the page's own buttons
+  function until(f, k = 40) { if (f()) return; if (k > 0) setTimeout(() => until(f, k - 1), 100); }
+  function press(k) {
+    const [d, x, h] = k.split("|");
+    if (d === "chat") { if (SN().chat) SN().chat(); else location.hash = "#/community"; }
+    else if (d === "season") { location.hash = "#/season"; until(() => { if (!document.querySelector("#sbx-slg h1")) return false; const b = document.querySelector('#sbx-slg [data-slg="' + x + '"]'); if (b) b.click(); else { history.pushState("sbx-slg:" + x, "", location.href); dispatchEvent(new PopStateEvent("popstate")); } return true; }); }   // the kit's Leagues page; without it SmallBall's own table is already open
+    else if (d === "as") { if (SN().as) SN().as(x, h); else location.hash = h; }
+    else if (d === "off") { put(OFF, "off"); tick(); scrollTo(0, 0); }
+    else if (d === "start") { put(START, x === "my" ? "my" : null); draw(); }
+    else if (d === "fold" || d === "unfold") { put(FOLD, d === "fold" ? "1" : null); draw(); }
+    else if (d === "again") load(true);
+  }
+  const jumpTo = (v) => { if (/^https:/.test(v)) open(v, "_blank", "noopener"); else if (v[0] === "#") location.hash = v; else if (v) press(v); };
+
+  // ── on and off the page ──
+  const FACE = SITE + "assets/paper/", CSS = `@font-face { font-family: "Roundup Masthead"; src: url(${FACE}roundup-masthead.woff2) format("woff2"); font-display: swap; } @font-face { font-family: "Roundup Headline"; src: url(${FACE}roundup-headline.woff2) format("woff2"); font-display: swap; }
+html[data-sbx-shm] #view { display: none !important; }
+#sbx-shm { --y5b: #1d4ed8; padding-top: 12px; padding-bottom: 90px; color: var(--ink); font-size: 14px; line-height: 1.45; text-align: left; }
+#sbx-shm *, #sbx-shm *::before { box-sizing: border-box; } #sbx-shm p { margin: 0 0 8px; } #sbx-shm img { max-width: 100%; vertical-align: middle; } #sbx-shm .shm-px { image-rendering: pixelated; }
+#sbx-shm button { font: inherit; cursor: pointer; } #sbx-shm :is(a, button, select, [tabindex]):focus-visible { outline: 3px solid #f5b301; outline-offset: 2px; }
+#sbx-shm .shm-a { display: inline; padding: 0; border: 0; background: none; color: var(--blue); font-weight: 700; text-align: inherit; text-decoration: underline; } #sbx-shm a { color: var(--blue); font-weight: 700; }
+#sbx-shm .shm-bt { display: inline-block; min-height: 32px; padding: 6px 13px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink); font-size: 13px; font-weight: 700; text-decoration: none; } #sbx-shm .shm-bt:hover { border-color: #f5b301; }
+#sbx-shm h1 { margin: 0; padding: 0; border: 0; background: none; color: var(--ink); text-shadow: none; letter-spacing: 0; } #sbx-shm h2 { display: block; width: auto; max-width: none; margin: 0; border: 0; border-radius: 0; box-shadow: none; clip-path: none; transform: none; letter-spacing: 0; text-transform: none; text-shadow: none; } #sbx-shm h2::before, #sbx-shm h2::after { display: none; }
+#sbx-shm .shm-try { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 10px; font-size: 13px; }
+#sbx-shm .shm-top { display: grid; grid-template-columns: 170px 150px 1fr; align-items: center; min-height: 92px; padding: 8px 20px; border: 1px solid var(--line); border-left: 6px solid #1d7a35; border-radius: 14px; background: linear-gradient(100deg, var(--panel) 45%, var(--panel-2)); }
+#sbx-shm .shm-top h1 { font: 800 30px/1.05 var(--f-body, system-ui, sans-serif); } #sbx-shm .shm-sn { font-size: 22px; line-height: 1.25; text-align: center; } #sbx-shm .shm-sn b { display: block; } #sbx-shm .shm-sn b + b { color: var(--red); } #sbx-shm .shm-inf { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 40px; padding: 6px 10px; } #sbx-shm .shm-inf p { margin: 0; }
+#sbx-shm a.shm-mysb { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 18px; margin: 12px 0 0; padding: 14px 20px; border: 0; border-radius: 14px; background: linear-gradient(135deg, #14532d, #15803d); color: #fff; font-weight: 400; text-align: center; text-decoration: none; } #sbx-shm a.shm-mysb:hover { box-shadow: 0 0 0 3px #f5b301; } #sbx-shm .shm-mysb b { font-size: 28px; line-height: 1.2; } #sbx-shm .shm-mysb b::after { content: " ›"; color: #ffe07a; }
+#sbx-shm .shm-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; margin-top: 14px; } #sbx-shm .shm-cols > div { --y5c: #c2410c; } #sbx-shm .shm-cols > .shm-bl { --y5c: #1d4ed8; } #sbx-shm .shm-cols > .shm-gr { --y5c: #15803d; }
+#sbx-shm .shm-bx { margin-bottom: 14px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--panel); text-align: center; } #sbx-shm .shm-bx h2 { padding: 9px 12px; border-top: 5px solid var(--y5c); border-bottom: 1px solid var(--line); background: none; color: var(--ink); font: 800 15px/1.2 var(--f-body, system-ui, sans-serif); text-align: center; } #sbx-shm .shm-bx > div { padding: 12px 14px 16px; } #sbx-shm .shm-bx hr { width: auto; height: 1px; margin: 12px -14px; border: 0; background: var(--line); }
+#sbx-shm .shm-bx select { display: block; width: 100%; max-width: 220px; margin: 4px auto; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); font: 14px var(--f-body, system-ui, sans-serif); }
+#sbx-shm .shm-dt { width: 190px; border: 1px solid var(--line); } #sbx-shm .shm-l { text-align: left; } #sbx-shm .shm-red { display: block; margin: 8px 0; color: var(--red); font-style: normal; } #sbx-shm .shm-pls { padding: 0; border: 0; background: none; color: var(--ink); font-size: 15px; font-style: italic; white-space: nowrap; } #sbx-shm .shm-pls i { color: var(--red); } #sbx-shm .shm-fr { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; text-align: left; } #sbx-shm .shm-fr p { margin: 0; } #sbx-shm .shm-fr img { flex: none; }
+#sbx-shm .shm-ex a { display: block; margin: 11px 0; } #sbx-shm .shm-tk { display: inline-block; margin-bottom: 4px; border: 1px solid #14532d; border-radius: 10px; overflow: hidden; background: #fff; text-decoration: none; } #sbx-shm .shm-tk img { display: block; margin: 0 auto; } #sbx-shm .shm-tk b { display: block; padding: 3px; background: #14532d; color: #fff; }
+#sbx-shm a.shm-sto { display: block; margin-bottom: 14px; padding: 12px; border: 2px solid #14532d; border-radius: 6px; background: repeating-linear-gradient(90deg, #2f7d3c 0 26px, #3b8d3c 26px 52px); color: #fff; text-align: center; text-decoration: none; } #sbx-shm .shm-sto b { display: block; font: italic 900 22px/1.1 Arial, sans-serif; text-shadow: 2px 2px 0 #0c2b14; } #sbx-shm .shm-sto span { font-size: 13px; }
+#sbx-shm .shm-m { margin: 0 0 9px; overflow-wrap: anywhere; } #sbx-shm .shm-m small { display: block; font-size: 12px; } #sbx-shm .shm-m + .shm-bt { margin-top: 4px; }
+#sbx-shm .shm-hd { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); } #sbx-shm .shm-hd > div { flex: 1 1 260px; } #sbx-shm .shm-hd h1 { font: 900 34px/1.1 var(--f-body, system-ui, sans-serif); text-transform: uppercase; } #sbx-shm .shm-hd p { margin: 4px 0 0; font-size: 13px; color: var(--ink-2); } #sbx-shm .shm-hd nav { display: flex; flex-wrap: wrap; gap: 6px; }
+#sbx-shm .shm-hd nav a { padding: 7px 13px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-2); color: var(--ink); font-size: 13px; font-weight: 800; text-decoration: none; } #sbx-shm .shm-hd nav a:hover { border-color: #f5b301; } #sbx-shm .shm-hd nav a[aria-current] { border-color: #14532d; background: #166534; color: #fff; } #sbx-shm .shm-hd nav i { margin-left: 6px; padding: 0 7px; border-radius: 999px; background: #f5b301; color: #111; font-size: 12px; font-style: normal; }
+#sbx-shm .shm-g { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 12px; margin-top: 12px; } #sbx-shm .shm-s { display: grid; grid-template-rows: 1fr auto; gap: 12px; min-width: 0; }
+#sbx-shm .shm-p { display: flex; flex-direction: column; min-width: 0; padding: 12px 18px; border-radius: 4px; color: #1c1917; background: repeating-linear-gradient(0deg, rgba(28,25,23,.022) 0 1px, transparent 1px 3px), linear-gradient(100deg, #f6f1e1 70%, #efe6c8); box-shadow: 0 1px 0 #bba98c, 3px 4px 0 -1px #efe6c8, 3px 4px 0 0 #bba98c, 0 8px 18px rgba(0,0,0,.22); font-family: Georgia, "Times New Roman", serif; font-variant-numeric: lining-nums; } #sbx-shm .shm-p :is(b, i, span, small, div, a, p) { color: #1c1917; }
+#sbx-shm .shm-mh { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; } #sbx-shm .shm-p .shm-ear { min-width: 92px; padding: 4px 8px; border: 1px solid #1c1917; font: 700 12px/1.25 Georgia, serif; text-align: center; text-decoration: none; } #sbx-shm .shm-t { font: 400 38px/.95 "Roundup Masthead", "Old English Text MT", Georgia, serif; text-align: center; white-space: nowrap; } #sbx-shm .shm-t small { display: block; margin-bottom: 2px; font: inherit; font-size: 17px; line-height: 1; }
+#sbx-shm .shm-f { display: flex; justify-content: space-between; gap: 10px; margin: 7px 0 10px; padding: 2px 0; border-top: 3px double #1c1917; border-bottom: 1px solid #1c1917; font: 700 12px/1.4 Georgia, serif; white-space: nowrap; overflow: hidden; } #sbx-shm .shm-c { flex: 1; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 0 16px; } #sbx-shm .shm-c > div + div { padding-left: 16px; border-left: 1px solid #bba98c; }
+#sbx-shm .shm-p .shm-k { color: #a3101b; font: 800 12px/1.3 var(--f-body, system-ui, sans-serif); letter-spacing: .05em; text-transform: uppercase; } #sbx-shm .shm-h { margin: 3px 0 6px; font: 400 26px/1.08 "Roundup Headline", Georgia, serif; overflow-wrap: anywhere; } #sbx-shm .shm-d { margin: 0 0 4px; font: 14px/1.45 Georgia, serif; } #sbx-shm .shm-p a.shm-l2 { color: #a3101b; font-weight: 700; } #sbx-shm .shm-j { margin-top: 8px; border-top: 1px solid #1c1917; }
+#sbx-shm .shm-q { margin-bottom: 5px; padding: 2px 0; border-top: 3px double #1c1917; border-bottom: 1px solid #1c1917; font: 400 13px/1.5 "Roundup Headline", Georgia, serif; letter-spacing: .08em; text-align: center; text-transform: uppercase; } #sbx-shm .shm-i { display: block; padding: 5px 0; border-bottom: 1px dotted #bba98c; font: 400 13px/1.35 Georgia, serif; text-decoration: none; overflow-wrap: anywhere; } #sbx-shm .shm-i:last-child { border: 0; } #sbx-shm .shm-i b { display: block; font: 400 15px/1.2 "Roundup Headline", Georgia, serif; } #sbx-shm a.shm-i:hover b { text-decoration: underline; }
+#sbx-shm .shm-ac { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 10px; font-size: 13px; } #sbx-shm a.shm-go { display: inline-block; padding: 8px 14px; border-radius: 4px; background: #a3101b; color: #fff; font: 800 13px/1.2 var(--f-body, system-ui, sans-serif); text-decoration: none; }
+#sbx-shm .shm-b { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--panel); } #sbx-shm .shm-b > h2, #sbx-shm .shm-bh { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0; padding: 6px 12px; border: 0; border-bottom: 1px solid var(--line); background: var(--panel-2); color: var(--ink); font: 800 14px/1.25 var(--f-body, system-ui, sans-serif); text-align: left; text-decoration: none; } #sbx-shm .shm-b > h2 { padding: 9px 12px; }
+#sbx-shm .shm-bh img { flex: none; width: auto; height: 34px; border-radius: 4px; background: #fff; } #sbx-shm .shm-o { margin-left: auto; color: var(--blue); font-size: 13px; white-space: nowrap; } #sbx-shm .shm-n { padding: 1px 7px; border-radius: 999px; background: #dc2626; color: #fff; font-size: 12px; white-space: nowrap; } #sbx-shm .shm-sc { flex: 1 1 0; min-height: 190px; overflow-y: auto; overscroll-behavior: contain; }
+#sbx-shm .shm-r { display: flex; align-items: flex-start; gap: 8px; padding: 6px 12px; border-bottom: 1px solid var(--line); color: var(--ink); font-size: 13px; font-weight: 400; line-height: 1.35; text-decoration: none; } #sbx-shm .shm-r:last-child { border: 0; } #sbx-shm a.shm-r:hover { background: rgba(98,151,93,.14); } #sbx-shm .shm-x { flex: 1; min-width: 0; overflow-wrap: anywhere; } #sbx-shm .shm-x small { display: block; } #sbx-shm .shm-w { flex: none; color: var(--ink-3); font-size: 12px; white-space: nowrap; } #sbx-shm .shm-av { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: #111; font-size: 12px; font-weight: 800; line-height: 1; } #sbx-shm .shm-e { padding: 12px; color: var(--ink-2); font-size: 13px; } #sbx-shm small { color: var(--ink-3); font-size: 12px; }
+#sbx-shm .shm-z { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-top: 12px; } #sbx-shm .shm-y { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); font-size: 13px; font-weight: 400; line-height: 1.3; text-decoration: none; } #sbx-shm .shm-y > i { font-size: 26px; font-style: normal; line-height: 1; } #sbx-shm .shm-y b { display: block; font-size: 14px; } #sbx-shm .shm-y span { min-width: 0; overflow-wrap: anywhere; } #sbx-shm a.shm-y:hover { border-color: #f5b301; }
+#sbx-shm .shm-u { margin: 8px 2px 14px; text-align: right; font-size: 13px; } #sbx-shm .shm-sh { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; margin: 12px 0; padding: 9px 14px; border: 1px solid #bba98c; background: #f6f1e1; } #sbx-shm .shm-sh span { color: #1c1917; font-family: Georgia, serif; } #sbx-shm .shm-sh .shm-a { color: #a3101b; }
+#sbx-shm .shm-tw { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--panel); } #sbx-shm table { width: 100%; border-collapse: collapse; font-size: 14px; } #sbx-shm th { padding: 10px 11px; border: 0; border-bottom: 1px solid var(--line); background: var(--panel-2); color: var(--ink-2); font: 800 12px/1.2 var(--f-body, system-ui, sans-serif); letter-spacing: .05em; text-align: left; text-transform: uppercase; } #sbx-shm td { padding: 11px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); text-align: left; vertical-align: middle; } #sbx-shm tr:last-child td { border-bottom: 0; }
+#sbx-shm .shm-cl { display: flex; align-items: center; gap: 10px; min-width: 0; } #sbx-shm .shm-cl > a { flex: none; text-decoration: none; } #sbx-shm .shm-cl > span { min-width: 0; overflow-wrap: anywhere; } #sbx-shm .shm-cl small { display: block; } #sbx-shm .shm-acts { width: 1%; white-space: nowrap; } #sbx-shm :is(.shm-pl, .shm-tr) { display: inline-block; margin: 2px 4px 2px 0; padding: 7px 13px; border: 1px solid #15803d; border-radius: 999px; background: #15803d; color: #fff; font-size: 13px; font-weight: 800; line-height: 1.25; text-decoration: none; white-space: nowrap; } #sbx-shm .shm-tr { border-color: var(--line); background: var(--panel-2); color: var(--ink); } #sbx-shm .shm-lv { border-color: #b91c1c; background: #b91c1c; } #sbx-shm :is(.shm-pl, .shm-tr):hover { filter: brightness(1.08); }
+#sbx-shm .shm-tp { min-width: 190px; } #sbx-shm .shm-tp > div { display: flex; align-items: center; gap: 8px; white-space: nowrap; } #sbx-shm .shm-tp q { flex: 1; min-width: 60px; height: 9px; border-radius: 999px; overflow: hidden; background: var(--line); quotes: none; } #sbx-shm .shm-tp q::before, #sbx-shm .shm-tp q::after { content: none; } #sbx-shm .shm-tp q i { display: block; height: 100%; border-radius: inherit; } #sbx-shm .shm-tp em { color: var(--good, #15803d); font-style: normal; font-weight: 700; } #sbx-shm .shm-w1 { color: var(--good, #15803d); } #sbx-shm .shm-l1 { color: var(--red); } #sbx-shm td .shm-a { font-size: 13px; }
+#sbx-shm .shm-add { margin: 8px 2px 0; font-size: 13px; } #sbx-shm .shm-lt { margin-top: 14px; } #sbx-shm .shm-none { padding: 26px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); text-align: center; } #sbx-shm .shm-ft { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; margin: 12px 2px 0; color: var(--ink-2); font-size: 13px; }
+#sbx-shm .shm-hd + .shm-b, #sbx-shm .shm-hd ~ .shm-b { margin-top: 12px; } #sbx-shm .shm-dr, #sbx-shm .shm-cup .tq-l { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); } #sbx-shm :is(.shm-dr, .shm-cup .tq-l):last-child { border: 0; } #sbx-shm .shm-cup .tq-go { flex: none; padding: 7px 13px; border-radius: 999px; background: #15803d; color: #fff; font-size: 13px; font-weight: 800; text-decoration: none; white-space: nowrap; }
+#sbx-shmback { margin: 14px 0 0; text-align: right; }
+html.sbx-vin #sbx-shm { --y5h: #1a2266; max-width: 1080px; color: #111; font: 13px/1.4 Arial, Helvetica, sans-serif; } html.sbx-vin #sbx-shm a:not(.shm-go, .shm-pl, .tq-go), html.sbx-vin #sbx-shm .shm-a { text-decoration: none; } html.sbx-vin #sbx-shm :is(a, .shm-a):hover { text-decoration: underline; }
+html.sbx-vin #sbx-shm .shm-top { padding: 0 20px; border: 0; border-radius: 14px 0 0 14px; background: linear-gradient(90deg, rgba(255,255,255,0) 35%, #fff 78%), repeating-linear-gradient(#fff 0 2px, #dddddd 2px 4px); } html.sbx-vin #sbx-shm .shm-top h1 { color: #cc0000; font: 31px/31px Arial, Helvetica, sans-serif; text-transform: none; } html.sbx-vin #sbx-shm .shm-inf { border-radius: 8px; background: #dddddd; } html.sbx-vin #sbx-shm .shm-bt { border-color: #b9c3b0; background: #fff; color: #1a2266; text-decoration: none; }
+html.sbx-vin #sbx-shm a.shm-mysb { border: 1px solid #33492f; background: #416d43; text-decoration: none; } html.sbx-vin #sbx-shm .shm-mysb span { font-size: 14px; }
+html.sbx-vin #sbx-shm .shm-cols { gap: 10px; margin-top: 12px; } html.sbx-vin #sbx-shm .shm-cols > div { --y5c: #dd6600; padding: 9px; border: 1px solid var(--y5c); border-top: 13px solid #ff9933; border-radius: 8px 8px 0 0; background: #ffd9b0; } html.sbx-vin #sbx-shm .shm-cols > .shm-bl { --y5c: #5555aa; border-top-color: #8899bb; background: #ebebeb; } html.sbx-vin #sbx-shm .shm-cols > .shm-gr { --y5c: #558822; border-top-color: #7d9e5a; background: #ddeecc; }
+html.sbx-vin #sbx-shm .shm-bx { border-color: var(--y5c); border-radius: 0; background: #ffffee; } html.sbx-vin #sbx-shm .shm-bl .shm-bx { background: #fff; } html.sbx-vin #sbx-shm .shm-gr .shm-bx { background: #eeffee; } html.sbx-vin #sbx-shm .shm-bx h2 { padding: 2px; border: 0; background: var(--y5c); color: #fff; font: bold 12px/17px Arial, Helvetica, sans-serif; letter-spacing: 1px; } html.sbx-vin #sbx-shm .shm-gr .shm-bx h2 { background: #4d7c0f; } html.sbx-vin #sbx-shm .shm-or .shm-bx h2 { background: #b45309; } html.sbx-vin #sbx-shm .shm-bx > div { padding: 9px 8px 14px; } html.sbx-vin #sbx-shm .shm-bx hr { margin: 10px -8px; background: var(--y5c); } html.sbx-vin #sbx-shm .shm-bx select { width: 150px; margin: 3px auto; padding: 2px; border-color: #666; border-radius: 2px; background: #fff; color: #111; font: 13px Arial, sans-serif; } html.sbx-vin #sbx-shm .shm-pls { color: #1a2266; } html.sbx-vin #sbx-shm .shm-bx img:not(.shm-dt) { mix-blend-mode: multiply; } html.sbx-vin #sbx-shm .shm-tk { border-radius: 0; }
+html.sbx-vin #sbx-shm .shm-hd h1 { color: #111; font: 900 32px/1.1 "Arial Black", Arial, sans-serif; } html.sbx-vin #sbx-shm :is(.shm-hd, .shm-b, .shm-tw, .shm-y, .shm-none) { border-color: #87a083; } html.sbx-vin #sbx-shm :is(.shm-bh, .shm-b > h2) { background: #e2ece4; color: #111; } html.sbx-vin #sbx-shm .shm-hd nav a { border-color: #87a083; background: #e6f5ea; text-decoration: none; } html.sbx-vin #sbx-shm .shm-hd nav a[aria-current] { background: #416d43; color: #fff; } html.sbx-vin #sbx-shm th { background: linear-gradient(#a30c0c, #c22a2a 50%, #e54b4b); color: #fff; } html.sbx-vin #sbx-shm tbody tr:nth-child(even) td { background: #f3f7f3; } html.sbx-vin #sbx-shm .shm-e, html.sbx-vin #sbx-shm small { color: #555; } html.sbx-vin #sbx-shm .shm-p small { color: #1c1917; }
+@media (max-width: 1060px) { #sbx-shm .shm-tw, #sbx-shm table, #sbx-shm tbody { display: block; } #sbx-shm thead { display: none; } #sbx-shm tr { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px 14px; padding: 12px 14px; border-bottom: 1px solid var(--line); } #sbx-shm tr:last-child { border: 0; } #sbx-shm td { padding: 0; border: 0; background: none !important; } #sbx-shm td.shm-cn { grid-column: 1 / 3; } #sbx-shm td.shm-acts { width: auto; } #sbx-shm td[data-l]::before { content: attr(data-l); display: block; color: var(--ink-3); font-size: 12px; font-weight: 700; } #sbx-shm .shm-g { grid-template-columns: minmax(0, 1fr); } #sbx-shm .shm-s { grid-template-columns: 1fr 1fr; grid-template-rows: auto; } }
+@media (max-width: 760px) { #sbx-shm :is(.shm-cols, .shm-s, .shm-c) { grid-template-columns: minmax(0, 1fr); } #sbx-shm .shm-c > div + div { margin-top: 10px; padding: 0; border: 0; } #sbx-shm .shm-top, html.sbx-vin #sbx-shm .shm-top { grid-template-columns: 1fr 1fr; padding: 10px 14px; } #sbx-shm .shm-inf { grid-column: 1 / -1; margin-top: 8px; } #sbx-shm .shm-p { padding: 12px; } #sbx-shm .shm-mh { grid-template-columns: 1fr 1fr; } #sbx-shm .shm-t { grid-column: 1 / -1; grid-row: 1; font-size: 34px; } #sbx-shm .shm-p .shm-ear { min-width: 0; } #sbx-shm .shm-f span:last-child { display: none; } #sbx-shm .shm-z { grid-template-columns: 1fr 1fr; } #sbx-shm tr { grid-template-columns: 1fr 1fr; } #sbx-shm td:is(.shm-cn, .shm-acts, .shm-tp) { grid-column: 1 / -1; } #sbx-shm .shm-sc { max-height: 230px; } #sbx-shm .shm-bt, #sbx-shm .shm-hd nav a, #sbx-shm :is(.shm-pl, .shm-tr) { min-height: 40px; padding-top: 10px; } #sbx-shm .shm-ex a { padding: 4px 0; } #sbx-shm .shm-dr { flex-wrap: wrap; } }
+:root[data-theme="dark"] #sbx-shm :is(.shm-fr img, .shm-bl .shm-px) { padding: 3px; border-radius: 6px; background: #ebebeb; }`;
+  function draw() {
+    const r = route(); if (!box || !r) return; const h = r === "home" ? home() : my(); if (box.dataset.r === r && box._h === h) return;
+    const f = box.contains(document.activeElement) ? document.activeElement : null, key = f && (f.dataset.shm ? '[data-shm="' + CSS_(f.dataset.shm) + '"]' : f.getAttribute("href") ? 'a[href="' + CSS_(f.getAttribute("href")) + '"]' : ""), nth = key ? [...box.querySelectorAll(key)].indexOf(f) : -1, sc = box.querySelector(".shm-sc")?.scrollTop || 0;
+    if (f && f.tagName === "SELECT") return;   // a jump menu is open: wait
+    const same = box.dataset.r === r; box.dataset.r = r; box._h = h; box.innerHTML = h; if (!same) return; if (sc) { const s = box.querySelector(".shm-sc"); if (s) s.scrollTop = sc; } if (key) box.querySelectorAll(key)[nth]?.focus({ preventScroll: true });
+  }
+  const CSS_ = (s) => s.replace(/["\\]/g, "\\$&");
+  const want = (r) => (r === "home" ? feat("sochome") && get(OFF) !== "off" : !!r && feat("socmy"));
+  function back(show) {   // SmallBall's own front page is showing by choice: one button brings this one back
+    const v = $("view"); let b = $("sbx-shmback"); if (!show || !v) return void b?.remove(); if (b) return;
+    b = document.createElement("p"); b.id = "sbx-shmback"; b.className = "wrap"; b.innerHTML = '<button type="button" class="btn small">⚽ Club Kit home page</button>'; b.firstChild.onclick = () => { put(OFF, null); tick(); }; v.before(b);
+  }
+  function tick() {
+    const r = route(), v = $("view"), go = want(r) && v && signed(); if (r && !ME && Date.now() - meAt > 15000) who();
+    back(r === "home" && feat("sochome") && get(OFF) === "off" && signed());
+    if (!go) { if (box) { seq++; box.remove(); box = null; at = ""; root.removeAttribute("data-sbx-shm"); } return; }
+    if (!$("sbx-shm-css")) { const s = document.createElement("style"); s.id = "sbx-shm-css"; s.textContent = CSS; (document.head || root).append(s); }
+    if (!box) { box = document.createElement("div"); box.id = "sbx-shm"; box.className = "wrap"; v.before(box); root.setAttribute("data-sbx-shm", "");
+      box.addEventListener("click", (e) => { const b = e.target.closest("[data-shm]"); if (b) { e.preventDefault(); press(b.dataset.shm); } }); box.addEventListener("change", (e) => { if (e.target.dataset.shmjump != null) { const x = e.target.value; e.target.value = ""; e.target.blur(); jumpTo(x); } }); }
+    if (at !== r) { at = r; draw(); load(); } else { if (Date.now() - loaded > 6e4 && !document.hidden) { if (Date.now() - meAt > 3e5) who(); load(); } draw(); }
+  }
+  async function who() { meAt = Date.now(); try { ME = await read("/me", 2e4); } catch (_) { return; } tick(); }
+  // start on My SmallBall: only when the page is opened at its home address, never when you press the logo
+  if (route() === "home" && get(START) === "my" && feat("socmy")) { who().then(() => { if (signed() && route() === "home") location.replace("#/my"); }); } else if (route()) who();
+  addEventListener("hashchange", tick); document.addEventListener("click", (e) => { if (e.target.closest?.("[data-theme-set]")) setTimeout(tick, 50); });
+  setInterval(() => { if (!document.hidden) tick(); }, 1500);
 })();
 
 // 🧩 Soccer lineup builder (Benton, Jan 1 2027: "How does the current formation builder look? Can we improve on that? Displaying all the skills easily
@@ -3194,7 +3872,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.473.0";   // filled in by the build
+  const KIT_VERSION = "1.474.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3364,6 +4042,10 @@ const SBX_MOBILE = true;
     // soccer-*.js files on SmallBall Soccer's page, where this kit doesn't run.
     ...(sportOpen() ? [["sport", "⚾⚽ Baseball and soccer button by SmallBall's logo: one click flips to the same page in the other game"],
       ["soclook", "⚽ 2005 look on SmallBall Soccer's pages, in green. The 2005 / SmallBall buttons at the bottom of every soccer page do the same"],
+      ["sochome", "⚽🏠 Soccer home page: baseball's Home Plate in soccer's words. Off = SmallBall's own front page"],
+      ["socmy", "⚽🧢 My SmallBall for soccer: the front page, your clubs, TP, results and Due up on one page"],
+      ["socnav", "⚽🧭 Soccer menu: My SmallBall, Teams, Training and the rest drop down like baseball's"],
+      ["socchips", "⚽🧰 Soccer chips: the kit's buttons at the bottom of soccer pages"],
       ["socleagues", "⚽🏟 Soccer Leagues page: season clock, your clubs, the full BigLeague table and a table for each star league, in baseball's layout. Goes with the 2005 look. Off = SmallBall's own Season page"],
       ["socskins", "⚽🏖 Soccer pitches: matches play on the Beach or the Street, full page on a computer, with the camera moving in on attacks. Pitch, Full page and Attack zoom are in the match's own button row. Off = SmallBall's own pitch and buttons"],
       ["soccast", "⚽🎯 Soccer SmallCast: shot maps, match stats and the latest moments in a match's scoreboard, and a tail behind the ball"],
@@ -3398,7 +4080,7 @@ const SBX_MOBILE = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["sport", "soclook", "socleagues", "socskins", "soccast", "socgoals", "soclineup", "socst", "socdrills", "socdt", "socspeed", "lnf", "games05", "team05", "hmpage", "wwagon", "coach", "cardmsg", "supsug", "sbsnask", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ballcam", "vdance", "hrfw", "btrail", "livepark", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "sbmlb", "scl", "sclpark", "school", "nofs", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "qdraw", "tcodes", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "chal", "gamestabs", "cstory", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["sport", "soclook", "sochome", "socmy", "socnav", "socchips", "socleagues", "socskins", "soccast", "socgoals", "soclineup", "socst", "socdrills", "socdt", "socspeed", "lnf", "games05", "team05", "hmpage", "wwagon", "coach", "cardmsg", "supsug", "sbsnask", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ballcam", "vdance", "hrfw", "btrail", "livepark", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "sbmlb", "scl", "sclpark", "school", "nofs", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "qdraw", "tcodes", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "chal", "gamestabs", "cstory", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["mystart", "newgm", "fanmode", "sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble", "tpalert", "grumpy", "supsug", "mview"];   // the few features that start off
   // ⚾ Everyone lands on Home Plate (Benton, Dec 27 2026: "This is the home page everyone should land on"). My SmallBall was the start page until
   // then, so a saved "on" is cleared once; whoever turns it back on after that keeps it.
@@ -7226,7 +7908,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["sqcards", "squadtp", "lnf", "squadview", "mood", "grades", "hotcold", "pitching", "ptags", "builder", "optimizer", "rotate"]],
     ["lists", "📋 Games, Leagues & Explorer", "SmallBall's Games page, the Leagues page and Team Explorer.", ["games05", "newgm", "gamedue", "sbmlb", "scl", "gamestabs", "gmsel", "dlgclub", "plscout", "plhq", "chal", "gstars", "livebar", "newclub", "explook"]],
     ["games", "📰 Box scores & spoilers", "Box scores, countdowns and spoiler control.", ["box", "boxpop", "gtidy", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze"]],
-    ["soccer", "⚽ Soccer", "The flip button, and the kit's pieces on SmallBall Soccer's own pages. Open or reload a soccer page to see a change.", ["sport", "soclook", "socleagues", "socskins", "soccast", "socgoals", "soclineup", "socst", "socdrills", "socdt", "socspeed"]],
+    ["soccer", "⚽ Soccer", "The flip button, and the kit's pieces on SmallBall Soccer's own pages. Open or reload a soccer page to see a change.", ["sport", "soclook", "sochome", "socmy", "socnav", "socchips", "socleagues", "socskins", "soccast", "socgoals", "soclineup", "socst", "socdrills", "socdt", "socspeed"]],
     ["trainer", "🏋️ Trainer", "The trainer page and the Trainer’s Assistant Kit.", ["tplan", "tboard", "trails", "tnames", "tcodes", "sky", "nochase", "bumprest", "keeprest", "bgtrain", "tpalert", "phdt", "phst", "awake", "dkslim", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "stpp", "stchalk", "coach", "trnlook", "trnzoom", "fitscreen", "nofs"]],
     ["player", "📺 Game player", "The game you're watching: SmallCast, clips, sizes and speeds.", ["cast", "castwings", "mcast", "clip", "wspeed", "easyw", "ballcam", "vdance", "hrfw", "btrail", "livepark", "ezchips", "wlive", "wspot", "spdhide", "rvinn", "bigp", "smooth", "sprfx", "uniclash", "sclpark", "bobble", "kcards", "kboth", "flight", "hrboard", "pitchln", "ptrack", "mview"]],
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill and tournaments: the kit's own pages and cards.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live"]],
@@ -7487,6 +8169,8 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.474.0", d: "Jan 2", k: "big", t: "⚽🏠 SOCCER GETS ITS OWN HOME PAGE AND MY SMALLBALL", sw: ["sochome", "socmy", "socnav", "socchips"], items: ["🏠 <b>A soccer home page,</b> laid out like baseball's: the season strip, the big My SmallBall button, and the orange, blue and green columns with soccer men in the pictures. ↩ at the top brings SmallBall's own page back.", "🧢 <b>My SmallBall for soccer:</b> a Soccer Round-Up paper, the newest chat and forum posts, and every soccer club you own with its stars, TP, BigLeague place, Cup spot and last match. Play and Train pick the right club.", "⚡ <b>Due up:</b> Cup matches you can start, your match on the air, and how many clubs share your stars.", "🧭 <b>Baseball's menu is on the soccer pages,</b> with the same drop-downs. Phones get one ☰ MENU button.", "💬 <b>The bottom buttons too:</b> Watch Together, soccer's own Chat, Keep the Cup, Club Kit and Feedback. They stay off the pitch during matches. 🧰 picks which ones you see."] },
+    { v: "1.473.1", d: "Jan 2", k: "fix", sw: ["socskins"], items: ["⚽ If your browser's graphics restart during a soccer match, the men, goals and pitch come back by themselves in a few seconds. Before, they stayed gone until you reloaded."] },
     { v: "1.473.0", d: "Jan 2", sw: ["socleagues"], items: ["⚽🏟 <b>Soccer's Leagues page now matches baseball's,</b> box for box: the same doors, buttons, tables and star leagues.", "🟢 <b>User Leagues has its own soccer page,</b> behind the green door: Keep the Cup, who's on the ladder, and your spot.", "🟣 <b>Challenges and Achievements comes to soccer,</b> behind the purple door: the countries your club has beaten, every SmallBall achievement and what's closest, and who has beaten the most clubs."] },
     { v: "1.472.0", d: "Jan 2", sw: ["socdrills"], items: ["🧤 <b>Putting a man in goal is easy now (soccer, Standard Trainer).</b> Click the goal, pick Keeper in the list, or drop him anywhere in the orange Keeper box. He goes straight in, and the old keeper rests.", "🎯 <b>Soccer shooting line:</b> the first man shoots until he’s out of TP or maxed. Two wait on deck, and the next one steps up by himself.", "🔶 <b>Soccer dribble box</b> trains Dribbling, Driving, Running and Reaction, also with Boots Off on. 1-on-1 and the Passing circle train Intercepting.", "⭐ <b>Soccer Deluxe Trainer panel:</b> click a man and his card opens. Send him from any tab. In Stations, click one to zoom in; empty stations are small and gray."] },
     { v: "1.471.0", d: "Jan 2", items: ["⭐ <b>2005 star stacks are the normal stars in the 2005 look.</b> The little stacks of stars, with the decimal beside them, now show on your club buttons, game lists and every other spot that had a star chip. The Modern look keeps its chips, and if you picked a star style yourself, yours stays. Change it any time in ⚙ → <b>⭐ Star style</b>, or tap any star rating to flip to chips and back."] },

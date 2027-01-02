@@ -1,5 +1,5 @@
 {
-"version": "1.473.0",
+"version": "1.474.0",
 "files": [
 {
 "p": "PlayerOptimizer-III-README.txt",
@@ -118,8 +118,8 @@
 },
 {
 "p": "kit.js",
-"h": "7ffe71baaf98ba94a23e416d9ece14f047d20239b1653320c886fb9e5a5af334",
-"s": 4402841
+"h": "d3b7f0ba0402baa86985b748c56e9ba625e1936c8ef18b768e3a07810f34cd26",
+"s": 4404636
 },
 {
 "p": "kokoro/README.md",
@@ -198,8 +198,8 @@
 },
 {
 "p": "manifest.json",
-"h": "4e6d1b75bf99d0f94b94acba0ad5007a021ada449302c33bdacd3f0504553cf5",
-"s": 4897
+"h": "f1b43f0c9e926c2756f5dcbd82548f21a10f0921ceb4bb87f4ccc1523b35afcf",
+"s": 4932
 },
 {
 "p": "playlog.js",
@@ -437,6 +437,11 @@
 "s": 31055
 },
 {
+"p": "soccer-home.js",
+"h": "f169116f210a19ec2a0d6dddf1a4d25dbb17807cf29c1b49b4c3b106fa022161",
+"s": 61708
+},
+{
 "p": "soccer-leagues.js",
 "h": "f2e7a4c6208331ad04e219db05e209a8b995c9c716b0e61e458aa865c0cdd73d",
 "s": 47654
@@ -453,8 +458,13 @@
 },
 {
 "p": "soccer-look.js",
-"h": "5cfeceb850aa36bbc81972755fe10af12b16a0fcc7430a854cdebe17b48ddaa0",
-"s": 16421
+"h": "6378eb1daeb316114149da61a5a3ccdd4aaeabf5308551e77706b34ab15918b9",
+"s": 16658
+},
+{
+"p": "soccer-nav.js",
+"h": "702f3363dc3bd82a51de3829b6a250d21e8f3b8ed99290d53cfd64cca7d48940",
+"s": 52324
 },
 {
 "p": "soccer-skins-art.js",
@@ -463,8 +473,8 @@
 },
 {
 "p": "soccer-skins.js",
-"h": "a6071d661ea999b4b1c65155ec43858caacbaddeea6d03797c01c6b419d679e1",
-"s": 28632
+"h": "03faf3418dcb75eeaaad522567c6c91a712456d61340fa81eec70489706d3fd5",
+"s": 32731
 },
 {
 "p": "soccer-speed.js",

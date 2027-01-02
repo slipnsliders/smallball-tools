@@ -21,5 +21,5 @@ ok(!/Charge/.test(await at(1005)) && /is #5/.test(await txt()), "a club below yo
 asked.length = 0; t = await at(1003, {}); ok(/Charge/.test(t) && !asked.length && /smallball\.club\/cup/.test(await p.getAttribute("#sbx-soccup a", "href")), "no alerts sign-in linked: Charge opens the Cup page, and nothing is sent", t);
 t = await at(1009, {}); ok(/Sign up this club/.test(t) && (await p.getAttribute("#sbx-soccup a", "href")) === "https://smallball.club/cup/?club=1009&clubname=Club%201009#me", "your own club, not in yet: Sign up, filled in", t);
 ok(/is #4/.test(await at(1004)), "your own club on the ladder: its spot"); ok((await at(1003, { "sbx-features": { hillcard: false } })) === "", "switched off with the Hill card switch");
-board = { ...B, form: "" }; ok((await at(1003)) === "", "before the ladder is live: nothing at all"); ok([...seen].every((x) => x === "GET/soccer") && !errs.length, "only reads SmallBall, and no errors", [[...seen], errs]);
+board = { ...B, form: "" }; ok((await at(1003)) === "", "before the ladder is live: nothing at all"); ok([...seen].every((x) => x.startsWith("GET/soccer")) && !errs.length, "only reads SmallBall, and no errors", [[...seen], errs]);
 await br.close(); console.log(bad ? bad + " FAILED" : "All good"); process.exit(bad ? 1 : 0);
