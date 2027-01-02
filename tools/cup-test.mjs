@@ -26,7 +26,7 @@ function world() {
       formatDate: (d, z, f) => { const p = tz(d, z); return f === "yyyy-MM-dd" ? `${p.year}-${p.month}-${p.day}` : `${p.weekday} ${p.month}/${p.day} ${p.hour}:${p.minute}`; },
       parseDate: (s, z) => { const m = s.match(/\d+/g).map(Number), g = Date.UTC(m[0], m[1] - 1, m[2], m[3] || 0, m[4] || 0), p = tz(new Date(g), z); return new D(2 * g - Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute)); } } });
   vm.runInContext(code + "\nthis.K={ACT,Q,TOP_CHOICE};", G);
-  W.G = G; G.setup(); W.sheets.Config.rows.find((r) => r[0] === "MATCH_FILE")[1] = "";   // form only, unless a test turns the file on
+  W.G = G; G.setup(); W.sheets.Config.rows.find((r) => r[0] === "MATCH_FILE")[1] = "OFF";   // form only, unless a test turns the file on
   const { ACT, Q, TOP_CHOICE } = G.K, mailOf = (n) => n.toLowerCase() + "@x.test", rows = (n) => { const [h, ...r] = W.sheets[n].rows; return r.map((x) => Object.fromEntries(h.map((k, i) => [k, x[i]]))); };
   Object.assign(W, { rows, mailOf, TOP: TOP_CHOICE,
     cfg: (k, v) => { W.sheets.Config.rows.find((r) => r[0] === k)[1] = v; },

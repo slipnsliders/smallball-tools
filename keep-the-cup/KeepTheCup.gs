@@ -59,7 +59,7 @@ const DEFAULTS = {
   RETURNING_LAST: ['TRUE', 'TRUE = clubs from the old SmallBall Football go to the bottom of the blind draw'],
   MIN_CLUB_NO: [1000, 'Lowest real soccer club number'],
   PLAY_LINK: ['https://play.smallball.com/soccer#/club/', 'A soccer club\'s page: the club number goes on the end'],
-  MATCH_FILE: ['https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/docs/soccer/matches.json', 'Public file of finished soccer matches: charges settle from it by themselves, and the form is the backup. Blank = scores come from the form only'],
+  MATCH_FILE: ['https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/docs/soccer/matches.json', 'Public file of finished soccer matches: charges settle from it by themselves, and the form is the backup. OFF = scores come from the form only'],
   MATCH_SHOW_HOURS: [2, 'Only with MATCH_FILE: longest time a match takes to show. A charge is called off once the file has been read this long after its deadline'],
   MATCH_FILE_PATIENCE_HOURS: [6, 'Only with MATCH_FILE: call the charge off this long after its deadline even if the file has stopped updating'],
   DISCORD_WEBHOOK_URL: ['', 'Webhook for the soccer ladder channel. Never the Hill\'s'],
@@ -231,7 +231,7 @@ function shown_(p) {
 function name_(p) { return '**' + esc_(shown_(p)) + '**'; }
 function no_(p) { return '⚽ #' + norm_(p.ClubNo); }
 function line_(p) { return name_(p) + ' · ' + esc_(p.Club) + ' · ' + no_(p); }
-function auto_(C) { return !!norm_(C.MATCH_FILE); }
+function auto_(C) { return /^https:/.test(norm_(C.MATCH_FILE)); }
 // How to play it: one owner presses the button and the match starts, so only one of them is needed
 function how_(C, c, ch, df) {
   const page = function (p) { return '[' + esc_(p.Club).replace(/\\\[|\\\]/g, '') + '](<' + C.PLAY_LINK + norm_(p.ClubNo) + '>)'; };
