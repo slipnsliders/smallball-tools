@@ -1,5 +1,6 @@
 // 🃏 Draws a Collector Card (front: cardHtml, back: backHtml). Shared by cards/open/ (Rip page) and cards/trade/ (trade forum).
 // Pages must sit two folders under docs/ (sprites and parks are read from ../../realstats/).
+import { foilOf } from "./foils.mjs?v=1";   // ✨ the foil a rare card wears (shine.mjs puts it on)
 import { soccerFront, soccerBack, paintMen, CEL } from "./soccer-view.mjs?v=4";   // ⚽ the soccer launch packs
 import { rivalFront, rivalBack } from "./rival-view.mjs?v=1";   // ⚔️ Rivalry Packs
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -343,7 +344,8 @@ function vaBits(m) {
   return `<div class="va-bg"></div>${m.va === "comic" ? `<b class="va-pow">${m.pit ? ["WHIFF!", "ZIP!", "K!", "SNAP!"][w] : ["POW!", "CRACK!", "WHAM!", "BOOM!"][w]}</b>` : m.va === "worst" ? '<i class="va-cl"></i>' : m.va === "night" ? '<i class="va-lt a"></i><i class="va-lt b"></i>' : m.va === "mod" ? `<b class="va-no">${esc(m.pos)}</b>` : ""}`
     + (s ? `<div class="va-st"><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>` : "");
 }
-function cardHtml(m, club) {
+const cardHtml = (m, club) => { const h = face(m, club), f = foilOf(m); return f ? h.replace('<div class="cc', `<div data-foil="${f.id}" class="cc`) : h; };
+function face(m, club) {
   if (m.kind === "tour") return tourHtml(m);
   if (m.kind === "tph") return phHtml(m);
   if (m.kind === "leg") return m.rv ? rivalFront(m) : legHtml(m);

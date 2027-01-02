@@ -1,5 +1,6 @@
 @import url("soccer-view.css?v=1");
 @import url("rival-view.css?v=1");
+@import url("shine.css?v=1");
 /* 🃏 How a Collector Card looks (front .cc, back .cb). Used by cards/open/ and cards/trade/. A card is 280×402. */
 @keyframes sweep{from{background-position:150% 0}to{background-position:-50% 0}}
 .cc{width:100%;height:100%;border-radius:14px;padding:8px;background:linear-gradient(135deg,var(--f1),var(--f2) 45%,var(--f2) 55%,var(--f1));box-shadow:0 14px 34px rgba(0,0,0,.55);position:relative}

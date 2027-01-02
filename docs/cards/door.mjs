@@ -2,9 +2,10 @@
 // pulls. Every door is a plain link in the page, so all of them still work if any of this can't be reached.
 import { waiting } from "./waiting.mjs?v=10";
 import { RELAY as TRADE, moves, withTrades } from "./trades.mjs?v=4";
-import { ripFeed, best, cardLine, ago } from "./party/feed.mjs?v=20";
-import { build, top, goalClubs } from "./collect.mjs?v=4";
-import { cardHtml, smoothIn, esc } from "./card-view.mjs?v=22";
+import { ripFeed, best, cardLine, ago } from "./party/feed.mjs?v=21";
+import { build, top, goalClubs } from "./collect.mjs?v=5";
+import { auto } from "./shine.mjs?v=1";
+import { cardHtml, smoothIn, esc } from "./card-view.mjs?v=23";
 const API = "https://smallball-bot.bamafan425.workers.dev", $ = (s, r = document) => r.querySelector(s), KEY = "sbx-alerts-me", you = $("#you");
 const send = (u, body) => fetch(u, { method: "POST", signal: AbortSignal.timeout(20000), headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json()).catch(() => null);
 const clock = (ms) => new Date(Date.now() + ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
@@ -77,12 +78,12 @@ async function pulls() {
   if (o.tot && o.tot.packs) $("#d-rips").textContent = `${o.tot.packs.toLocaleString("en-US")} pack${o.tot.packs > 1 ? "s" : ""} ripped so far`;
   sec.hidden = !L.length; if (!L.length || shown === L[0].p.id) return; shown = L[0].p.id;
   const S = box.shadowRoot || box.attachShadow({ mode: "open" });
-  S.innerHTML = `<link rel="stylesheet" href="${new URL("card-view.css?v=13", import.meta.url).href}"><style>*{box-sizing:border-box}.g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  S.innerHTML = `<link rel="stylesheet" href="${new URL("card-view.css?v=14", import.meta.url).href}"><style>*{box-sizing:border-box}.g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
     a{color:#efeaff;text-decoration:none;font:15px/1.3 "Space Grotesk",system-ui,sans-serif;min-width:0}a:focus-visible{outline:3px solid #fff;outline-offset:4px}.f{position:relative;max-width:200px;aspect-ratio:280/402;margin-bottom:8px;overflow:hidden;border-radius:10px}.f>div{position:absolute;left:0;top:0;width:280px;height:402px;transform-origin:0 0}
     b{display:block;overflow-wrap:anywhere}.w{color:#cfc6ff}@media(max-width:760px){.g{grid-template-columns:1fr 1fr}.f{max-width:none}}</style>
     <div class="g">${L.map(({ p, c }) => `<a href="${new URL("../rips/", import.meta.url).href}"><div class="f" aria-hidden="true"><div>${cardHtml(c, c.club || p.club || { t: 0, n: "SmallBall", st: 0 })}</div></div><b>${esc(cardLine(c))}</b><span class="w">${esc(p.who)} · ${ago(p.at, o.now)}</span></a>`).join("")}</div>`;
   const RS = new ResizeObserver((E) => E.forEach((x) => { x.target.firstElementChild.style.transform = `scale(${x.target.clientWidth / 280})`; }));
-  S.querySelectorAll(".f").forEach((f) => { f.querySelectorAll("a").forEach((a) => a.replaceWith(...a.childNodes)); RS.observe(f); }); smoothIn(S);
+  S.querySelectorAll(".f").forEach((f) => { f.querySelectorAll("a").forEach((a) => a.replaceWith(...a.childNodes)); RS.observe(f); }); smoothIn(S); auto(S);
 }
 mine(); pulls();
 setInterval(() => { if (!document.hidden) pulls(); }, 60000);

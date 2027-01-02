@@ -1,10 +1,12 @@
 // 🃏 The Rip Dashboard (smallball.club/rips/). Everything it knows comes from the same feeds as the SBSN Rip Party board; see index.html.
-import { esc, cardHtml, smoothIn } from "../cards/card-view.mjs?v=22";
-import { mount } from "../cards/talk.mjs?v=7";
+import { esc, cardHtml, smoothIn } from "../cards/card-view.mjs?v=23";
+import { mount } from "../cards/talk.mjs?v=8";
 import { booth, wireSwitch, cheerOn } from "../cards/cheer.mjs?v=2";
-import { openCard as bigCard } from "../cards/card-page.mjs?v=14";
+import { auto } from "../cards/shine.mjs?v=1";
+import { openCard as bigCard } from "../cards/card-page.mjs?v=15";
 import { badge } from "../cards/todo.mjs?v=5";
-import { RELAY, ripFeed, tradeFeed, send, best, isBig, ago, packName, cardLine, whyBig, also } from "../cards/party/feed.mjs?v=20";
+import { RELAY, ripFeed, tradeFeed, send, best, isBig, ago, packName, cardLine, whyBig, also } from "../cards/party/feed.mjs?v=21";
+auto();   // ✨ rare cards wear their foil
 const DEMO = new URLSearchParams(location.search).has("demo"), $ = (id) => document.getElementById(id);
 const LS = { get: (k) => { try { return localStorage.getItem(k) || ""; } catch (_) { return ""; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} } };
 let R = null, T = null, skew = 0, okAt = 0, who = "", shown = 10, packs = [];
@@ -93,7 +95,7 @@ mount($("posts"), { big: (m) => { const k = keyOf(m); reg.set(k, m); openCard(k)
 if (new URLSearchParams(location.search).has("free") || location.hash === "#free") {
   const el = $("after"); el.hidden = false;
   el.innerHTML = '<h2>The free card grab is over</h2><p class="rd-hint">It ended with the Christmas Rip Party. Cards you claimed are safe in your binder, and any free packs you haven\'t ripped are still yours to open.</p><p class="rd-go"><a class="rd-btn one-main" href="../cards/open/#mine">🎁 Rip my packs</a></p><div id="dog"></div>';
-  import("../cards/party/grab.mjs?v=11").then((g) => { const s = document.createElement("style"); s.textContent = g.CSS; document.head.append(s); g.grabBox($("dog"), false, "dog"); }).catch(() => {});
+  import("../cards/party/grab.mjs?v=12").then((g) => { const s = document.createElement("style"); s.textContent = g.CSS; document.head.append(s); g.grabBox($("dog"), false, "dog"); }).catch(() => {});
 }
 
 // ---------- taps ----------

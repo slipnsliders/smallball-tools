@@ -15,7 +15,7 @@ if (parent === window && !/[?&]solo\b/.test(location.search)) location.replace("
 <meta name="claude:search" content="SmallBall.club Collector Cards pack opening: pick a SmallBall club and open its season pack of player cards (preview packs any time; free packs for every signed-in owner).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@400;500;700&family=Archivo:wdth,wght@100..125,800..900&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../card-view.css?v=13">
+<link rel="stylesheet" href="../card-view.css?v=14">
 <style>
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:#120b26;color:#efeaff;font:15px/1.5 "Space Grotesk",system-ui,sans-serif;overflow-x:hidden}
@@ -70,7 +70,7 @@ h1{font:clamp(30px,5.5vw,50px)/1 Bungee;margin:4px 0 8px;text-shadow:0 4px 0 #a2
 .shake{animation:shake .12s linear infinite}
 @keyframes shake{25%{transform:translate(-3px,1px) rotate(-1.5deg)}75%{transform:translate(3px,-1px) rotate(1.5deg)}}
 .rays{position:absolute;left:50%;top:50%;width:900px;height:900px;margin:-450px 0 0 -450px;background:repeating-conic-gradient(from 0deg,rgba(255,224,102,.28) 0 8deg,transparent 8deg 22deg);border-radius:50%;animation:spin 9s linear infinite;pointer-events:none;opacity:0;transition:opacity .6s;mask:radial-gradient(circle,#000 30%,transparent 68%);-webkit-mask:radial-gradient(circle,#000 30%,transparent 68%)}
-.rays.on{opacity:1}
+.rays.on{opacity:1}#sbx-conf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .rays.hd{background:repeating-conic-gradient(from 0deg,rgba(255,80,40,.35) 0 8deg,rgba(255,210,31,.3) 8deg 14deg,transparent 14deg 22deg);animation-duration:4s}
 @keyframes spin{to{transform:rotate(360deg)}}
 .btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0}
@@ -213,7 +213,7 @@ if (window.IN_RIPS) { document.documentElement.classList.add("in-rips");
   <div class="pv" id="pv">🧪 <b>Preview.</b> Pick any club and open its Season pack: every man who played for it, one holo per pack. Keep the holo from your own clubs' packs: it's saved to your binder. <b>Your free packs are under <a href="#mine" style="color:#ffe066">My binder</a>.</b></div>
 </div></div>
 <div class="wrap">
-  <div class="stage" id="stage"><div class="rays" id="rays"></div><div class="msg" id="msg">Pick a club to get its pack</div><div class="sub2" id="sub2"></div><div id="spot"></div><div id="cheer" hidden></div></div>
+  <div class="stage" id="stage"><div class="rays" id="rays"></div><canvas id="sbx-conf" aria-hidden="true"></canvas><div class="msg" id="msg">Pick a club to get its pack</div><div class="sub2" id="sub2"></div><div id="spot"></div><div id="cheer" hidden></div></div>
   <details class="sbx-peek" id="sbxPeek" open><summary>👀 Just looking? Preview any club's pack</summary>
   <div class="pick"><input id="q" type="search" placeholder="Type your club's name or #ID" autocomplete="off" aria-label="Find a club"><div class="sugg" id="sugg" hidden></div></div>
   <div class="hint" id="hint">Loading clubs…</div></details>
@@ -226,17 +226,20 @@ if (window.IN_RIPS) { document.documentElement.classList.add("in-rips");
   <details class="how sbx-howall"><summary><b>How packs work</b></summary>🎄 Through New Year's Day, everyone signed in has 5 free Christmas packs to open, saved to their binder, and they choose each one: their own team, a rival's team or a mix (a rival pack is mostly your own men: the rival's holo and 4 of their men, then your men, missing ones first; a mix is two-thirds your club). Everyone gets at least one <b>1 of 1</b>: if your first four packs don't have one, your 5th brings it. Christmas Edition cards are only made until New Year's Day, then never printed again; ordinary cards keep turning up in packs all year. Every team pack is 12 cards: 9 men (the holo among them) and 3 SmallBall.club special cards, mostly from the SmallBall Legends set, the SBSN Booth and Lore, now and then Great Owners, Classic Legends or Classic Games. The elves swapped a few men in each own-club pack with other owners: trade to swap back. After that, every club gets a pack each season with its own men, built from SmallBall Real Stats. Each pack has one <b>holo</b>, a random man from the club (your own club's holo is drawn once and stays the same). Some cards come out as a <b>Refractor</b> (rainbow) or a numbered <b>Gold /50</b>. Christmas packs can also hold 🧶 <b>Ugly Sweater</b> cards (your man in a knit sweater in club colours), a 🍪 <b>Cookies &amp; Milk</b> card with your club's pitcher and catcher, and, for 10 lucky people, 🎅 <b>Santa Small</b>, redeemable for a real Quick Train ticket. About 1 card in 16 is a 🌭 <b>Hot Dog</b> (mustard-and-ketchup frame). The rarest of all is the 🌭 <b>HAWT DOG</b>, a sizzling super holo Refractor: only 12 exist each season, and one can turn up as the holo in any pack you rip for keeps. <b>RC</b> marks a rookie: a man in his first SmallBall season (brand-new men get one before their first game). <b>NEW</b> marks a man who just joined the club and hasn't played for it yet. Big numbers on the front are per 10 games; the line under them is his season. Tap a card in your binder, then tap it again to flip it: the back has his full season, per-10-game numbers and his best game.</details>
 </div>
 <script type="module">
-import { esc, J, FRAME, SEASON, SET_NAME, smooth, smoothIn, PAR, fitBack, backHtml, cardHtml, PRETTY, RANK, clubCol, initials } from "../card-view.mjs?v=22";
-import { build as collections, gained, goalClubs } from "../collect.mjs?v=4";
+import { esc, J, FRAME, SEASON, SET_NAME, smooth, smoothIn, PAR, fitBack, backHtml, cardHtml, PRETTY, RANK, clubCol, initials } from "../card-view.mjs?v=23";
+import { build as collections, gained, goalClubs } from "../collect.mjs?v=5";
 import { moves, withTrades, tradeId, RELAY, whoHas, wanted } from "../trades.mjs?v=4";
 import { cheer, hush, ready, wireSwitch } from "../cheer.mjs?v=2";
-import { openCard } from "../card-page.mjs?v=14";
+import { openCard } from "../card-page.mjs?v=15";
+import { auto, shine, show, busy, party, clear } from "../shine.mjs?v=1";   // ✨ rare cards tilt and shine, and a big pull throws confetti
+import { foilOf } from "../foils.mjs?v=1";
+auto();
 import { askName, NONAME } from "../name.mjs?v=1";
-import { tickets, ticketPanel } from "../tickets.mjs?v=5";
+import { tickets, ticketPanel } from "../tickets.mjs?v=6";
 import { waiting } from "../waiting.mjs?v=10";
 import { sections, stacks, byPos, hitsFirst, isMan, teamOf, finds } from "../binder-sort.mjs?v=1";
 import { tell, offersNow } from "../todo.mjs?v=5";
-import { PARTY, partyGo, send as sbsn } from "../party/feed.mjs?v=20";
+import { PARTY, partyGo, send as sbsn } from "../party/feed.mjs?v=21";
 const $ = (s) => document.querySelector(s);
 const PACK = 12;
 let IDX = [], CUR = null, PULLS = [], GIVEN = null;
@@ -302,11 +305,11 @@ function deal(given) {
   const next = () => {
     if (deck.dataset.busy) return;
     const m = cards[i]; if (!m) return end();
-    const last = i === cards.length - 1; hush($("#cheer"));
+    const last = i === cards.length - 1; hush($("#cheer")); clear($("#sbx-conf"));
     deck.dataset.busy = 1;
     const prev = deck.querySelector(".fl.up"); if (prev) { prev.classList.add("out"); prev.style.transform = "rotateY(180deg) translate(-340px,40px) rotate(-8deg)"; setTimeout(() => prev.remove(), 450); }
     const fl = document.createElement("div"); fl.className = "fl"; fl.innerHTML = `<div class="bk"><div>SmallBall.club<br>Collector<br>Cards</div></div><div class="fr">${cardHtml(m, m.club || CUR.club)}</div>`;
-    deck.appendChild(fl); smoothIn(fl);
+    deck.appendChild(fl); smoothIn(fl); const cc = shine(fl), foil = cc && foilOf(m);
     $("#msg").textContent = last ? (SMALL.includes(m.ed) && !m.par ? "Last card…" : "Something shiny…") : `Card ${i + 1} of ${cards.length}`;
     $("#sub2").textContent = last ? "" : "Tap to flip";
     const flip = () => { fl.classList.add("up"); fl.classList.remove("shake");
@@ -329,7 +332,8 @@ function deal(given) {
       else if (last && !m.par && SMALL.includes(m.ed)) { $("#msg").textContent = m.n; $("#sub2").textContent = m.kind === "leg" ? m.line || m.set || "" : (m.club || CUR.club).n; }
       else if (last && (m.par === "holo" || !SMALL.includes(m.ed))) { $("#rays").classList.add("on"); $("#msg").textContent = "✨ HOLO PULL! ✨"; $("#sub2").textContent = m.kind === "leg" ? m.n + " · " + m.line : m.n + " · " + (m.club || CUR.club).n; }
       else if (m.par) { $("#msg").textContent = m.par === "gold" ? "🥇 GOLD /50!" : m.par === "one" ? "🖤 1 OF 1!!" : m.par === "holo" ? "✨ HOLO! ✨" : m.par === "dog" ? "🌭 Hot Dog!" : m.par === "sweater" ? "🧶 Ugly Sweater!" : "🌈 Refractor!"; }
-      cheer($("#cheer"), m); if ($("#cheer").firstChild) seeCheer(); PULLS.push(m); unseal(m); addBinder(m); i++; setTimeout(() => { delete deck.dataset.busy; if (last) setTimeout(end, 900); }, 700); };
+      if (foil) { const S2 = $("#sub2"); S2.textContent = /^(Tap to flip)?$/.test(S2.textContent) ? foil.n + " foil" : S2.textContent + " · " + foil.n + " foil"; setTimeout(() => { if (cc.isConnected && fl.classList.contains("up")) { party($("#sbx-conf"), cc, m); show(cc); } }, 420); }
+      cheer($("#cheer"), m); if ($("#cheer").firstChild) seeCheer(); PULLS.push(m); unseal(m); addBinder(m); i++; setTimeout(() => { delete deck.dataset.busy; const wait = () => (cc && cc.isConnected && busy(cc) ? setTimeout(wait, 400) : end()); if (last) setTimeout(wait, 900); }, 700); };
     if (last) { fl.classList.add("shake"); setTimeout(flip, 1500); } else requestAnimationFrame(() => requestAnimationFrame(flip));
   };
   deck.addEventListener("click", next); deck.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); next(); } });
@@ -337,7 +341,7 @@ function deal(given) {
 }
 // 🃏 a tapped card: everything about it (../card-page.mjs). Practice cards aren't real ones, so they go without their serial's history
 function bigCard(m, club, where) {
-  const own = !PRACTICE && !!((where && (["mineB", "mineBox"].includes(where.id) || where.classList.contains("bk-page"))) || (!where && GIVEN) || (MINE && MINE.cards.some((x) => tradeId(x) && tradeId(x) === tradeId(m)))), c = Object.assign({}, m, { club }); if (PRACTICE) delete c.mint;
+  const own = !PRACTICE && !!((where && (["mineB", "mineBox"].includes(where.id) || where.classList.contains("bk-page"))) || (!where && GIVEN) || (MINE && MINE.cards.some((x) => tradeId(x) && tradeId(x) === tradeId(m)))), c = Object.assign({}, m, { club }); if (PRACTICE) { c.foil = (foilOf(m) || {}).id; delete c.mint; }
   openCard(c, { mine: own, clubs: (MINE && MINE.clubs) || [], ticket: PRACTICE ? { me: { ok: true } } : { me: MINE, post, done: (o) => { MINE = o; drawMine(); } }, extra: (el) => {
     if (!own || ["gift", "wrap"].includes(m.kind) || (m.tf && !m.tf.lock) || !tradeId(m)) return;   // 🙌 pick a line, and the card goes on the Rip Dashboard
     el.innerHTML = '<button class="cvw-b" type="button" data-sho style="margin-top:8px">🙌 Show it off on the Rip Dashboard</button>';

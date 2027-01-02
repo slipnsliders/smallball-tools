@@ -15,7 +15,7 @@
                        { sbxOnAir: 1, t: "on", seq, title, a, b, col, cheer }  the card is drawn: the words to put around it
      Read-only: nothing is sent anywhere. Alone in a browser it shows a card every few seconds (a preview). -->
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@500;600&family=Bungee&family=Space+Grotesk:wght@500;700&family=Archivo:wdth,wght@100..125,800..900&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../card-view.css?v=13">
+<link rel="stylesheet" href="../card-view.css?v=14">
 <style>
 *{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:transparent}
 .oa-w{position:absolute;left:0;top:0;width:565px;perspective:1400px}
@@ -29,10 +29,10 @@
 <body>
 <div class="oa-w" id="w"></div>
 <script type="module">
-import { cardHtml, backHtml, fitBack, smoothIn, clubCol, SEASON, J } from "../card-view.mjs?v=22";
-import { ripFeed, tradeFeed, kindOf, isBig } from "../party/feed.mjs?v=20";
-import { fromSet } from "../want.mjs?v=11";
-import { shelfFeed, airStamp } from "../shelf.mjs?v=2";
+import { cardHtml, backHtml, fitBack, smoothIn, clubCol, SEASON, J } from "../card-view.mjs?v=23";
+import { ripFeed, tradeFeed, kindOf, isBig } from "../party/feed.mjs?v=21";
+import { fromSet } from "../want.mjs?v=12";
+import { shelfFeed, airStamp } from "../shelf.mjs?v=3";
 const HOSTS = ["https://play.smallball.com"], W = document.getElementById("w"), inside = window.parent !== window, MIN = 60000;
 const say = (o) => { if (inside) for (const h of HOSTS) { try { window.parent.postMessage(Object.assign({ sbxOnAir: 1 }, o), h); } catch (_) {} } };
 // what has been on already: the same card stays off for two hours (this browser only; the page reloads with every game)
