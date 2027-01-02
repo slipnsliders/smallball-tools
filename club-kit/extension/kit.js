@@ -154,7 +154,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.482.0";   // filled in by the build
+  const KIT_VERSION = "1.482.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4469,6 +4469,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.482.1", d: "Jan 2", k: "fix", items: ["🏆 <b>The Sim Cup results window opens in Firefox too.</b>"] },
     { v: "1.482.0", d: "Jan 2", items: ["🏆 <b>How did your clubs do in the Sim Cup?</b> The morning after, one window shows your clubs' scores by bracket and who is still in. Tap a score to watch that game.", "▶ <b>Missed the show?</b> The same window has the full broadcast and its parts on YouTube. It shows once a night. Don't want it? Press 🔕 at the bottom."] },
     { v: "1.481.0", d: "Jan 2", sw: ["socfx"], items: ["⚽💥 <b>Soccer matches hit harder.</b> Turf flies on slides, hard cuts and sprints, and it matches the pitch: sand on Beach, dust on Street, mud at The Old Ground. Big kicks get a thump at the boot, saves get a smack at the gloves, and the net bulges on a goal. If a shot comes off the post, the goal shakes.", "It is all drawn behind the men, so nobody gets covered. Don't want it? <b>Options</b>, then <b>Effects</b>, in any match. If your device struggles, the effects put themselves away."] },
     { v: "1.480.0", d: "Jan 2", k: "big", t: "⚽🏟 TRAINING GROUNDS FOR SOCCER", sw: ["socground"], items: ["⚽🏟 <b>Your club's own training ground.</b> In SmallBall Soccer the Standard Trainer gets an academy ground with a clubhouse, and the Deluxe Trainer gets a glass performance center and a running track in your color.", "Your logo is on the building and once on the grass, and the boards and benches wear your colors. No logo yet? Your letters go there.", "Stations, cones and lines are where they always were. Want the plain field back? <b>Trainer settings</b>, then <b>Modern ground</b>."] },
@@ -20644,9 +20645,10 @@ td .sbx-lf-f{display:block;font-style:normal;font-weight:600;font-size:11px;line
     if (SRP.d) { if (Date.now() >= SRP.d.till) { SRP.st = 2; return; } if (!filmClear() || !popTurn("simrecap", true)) return again(5000); SRP.st = 2; return srpShow(SRP.d); }
     try { if (Date.now() - Number(localStorage.getItem("sbx-simrecap-at") || 0) < 18e5) { SRP.st = 2; return; } } catch (_) {}   // nothing new a moment ago: ask again in half an hour
     SRP.st = 1; const quit = () => { SRP.st = 2; try { localStorage.setItem("sbx-simrecap-at", String(Date.now())); } catch (_) {} };
-    fetch(SRP_WEB + "recap.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((d) => {
+    fetch(SRP_WEB + "recap.json", { cache: "no-cache" }).then((r) => (r.ok ? r.text() : "null")).then((t) => JSON.parse(t)).then((d) => {
       if (!d || !d.id || !(Date.now() >= d.from && Date.now() < d.till) || localStorage.getItem("sbx-simrecap") === d.id) return quit();
-      return fetch("https://smallball-bot.bamafan425.workers.dev/simcup/results?n=" + Number(d.n)).then((r) => (r.ok ? r.json() : null)).then((R) => {
+      return fetch("https://smallball-bot.bamafan425.workers.dev/simcup/results?n=" + Number(d.n)).then((r) => (r.ok ? r.text() : "null")).then((t) => {
+        const R = JSON.parse(t);   // our own copy: Firefox won't let the kit write to what r.json() hands it
         if (!R || !R.ok || R.n !== d.n || !(R.games || []).length) return quit();
         d.games = R.games.filter((g) => g.night <= d.night); SRP.d = d; SRP.st = 0; mountSimRecap();
       });
