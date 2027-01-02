@@ -8,13 +8,14 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.482.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.76 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.77 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.93 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- ⚽ **Soccer in SB Alerts** (website, live now): a Soccer switch on the [Alerts tab](https://smallball.club/alerts/). Add your soccer club and get an email or a phone alert when it's charged in Keep the Cup, and the final score of every match it plays. Turn it off and the Keep the Cup box leaves your Today page too.
 - 🎥 **Watch any Sim Cup game again** (website, live now): every Night 1 game on the new [SimBall player](https://smallball.club/simcup/replay/), pitch by pitch or just the highlights, plus a Watch button on box scores. Each game says which rules and engine it was played with.
 - 🗞 **More links under the Morning Round-Up's front-page story** (live now): first used for the Sim Cup Night 1 broadcast and games.
 - ⚾⚽ **A two-sport ball on the Play menu** (website, live now): the Play button at the top of every page shows half a baseball and half a soccer ball.
