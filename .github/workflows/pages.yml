@@ -1,0 +1,51 @@
+# 🌐 Publishes the website (docs/) to smallball.club. GitHub's own built-in publisher stops a publish that is running whenever
+# something new is saved to main, so on a busy night none of them ever finished (Jan 2, 2027: nothing went out for over half an hour).
+# Here a running publish always finishes, and then the newest save goes next (saves in between are skipped: the newest holds them all).
+# It copies only docs/, not the huge downloads/ folder, so it is quicker too.
+# Needs Settings > Pages > Build and deployment > Source = "GitHub Actions". Until that is set it changes nothing and says so.
+# People's merges and the Google scripts start it by themselves. GitHub never lets a robot's own save start another job, so the soccer
+# results robot starts it after saving, and scripts/kick-robots.sh looks every 10 minutes for saves that haven't gone out yet.
+name: Publish website
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write   # GitHub's signed pass for publishing
+
+concurrency:
+  group: publish-website
+  cancel-in-progress: false   # the whole point: never stop a publish that is running
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.out.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main   # today's main, not main as it was when this run was queued
+          sparse-checkout: docs
+      - name: Is the website set to publish from here?
+        id: on
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -s docs/index.html ]
+          t=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)
+          echo "Publishing is set to: $t"; echo "type=$t" >> "$GITHUB_OUTPUT"
+          [ "$t" = workflow ] || echo "::notice::Nothing published: Settings > Pages > Source isn't GitHub Actions yet"
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.on.outputs.type == 'workflow'
+        with:
+          path: docs
+      - uses: actions/deploy-pages@v4
+        id: out
+        if: steps.on.outputs.type == 'workflow'
