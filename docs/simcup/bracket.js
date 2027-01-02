@@ -68,8 +68,9 @@ window.SimBracket = (function () {
 
   // whose club it is (Benton, Jan 1, 2027: "Owners name needs to accompany each team as well. On brackets and in live broadcasts"). The same file the show reads:
   // owners/owners.json, where real names are already cut to the first name. Printed as it is; a club that isn't in it, like a legend, gets no owner
-  var OWN = {}; if (typeof document !== 'undefined' && document.currentScript) fetch(document.currentScript.src.replace(/simcup\/bracket\.js.*$/, 'owners/owners.json')).then(function (r) { return r.json(); }).then(function (d) { d.owners.forEach(function (o) { (o.teams || []).forEach(function (t) { if (o.n) OWN[t.id] = o.n; }); }); window.dispatchEvent(new Event('simowners')); }).catch(function () { });
+  var OWN = {}, TEAMS = {}; if (typeof document !== 'undefined' && document.currentScript) fetch(document.currentScript.src.replace(/simcup\/bracket\.js.*$/, 'owners/owners.json')).then(function (r) { return r.json(); }).then(function (d) { d.owners.forEach(function (o) { var L = (o.teams || []).map(function (t) { return String(t.id); }); L.forEach(function (id) { if (o.n) OWN[id] = o.n; TEAMS[id] = L; }); }); window.dispatchEvent(new Event('simowners')); }).catch(function () { });
   function own(id) { return OWN[id] || ''; }
+  function owns(id) { return TEAMS[id] || [String(id)]; }   // every club of the same owner
   function by(id) { return OWN[id] ? ' <small class="own">' + esc(OWN[id]) + '</small>' : ''; }   // after a club's name
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function day(t) { return new Date(t).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'America/New_York' }); }
@@ -125,7 +126,7 @@ window.SimBracket = (function () {
       if (on.length && !D.off) {
         // your clubs, then every club: one tap to its games and box scores
         var mc = IDS.map(function (id) { return D.in.filter(function (c) { return c.id === id; })[0]; }).filter(Boolean).map(function (c) { var G = D.games.filter(function (g) { return g.br !== 'X' && (g.a.id === c.id || g.b.id === c.id); }).sort(function (x, y) { return (y.br === 'P') - (x.br === 'P') || x.id - y.id; }), g = G[G.length - 1], q = g && (g.a.id === c.id ? [g.a, g.b] : [g.b, g.a]); return '<button type="button" data-club="' + esc(c.id) + '">' + esc(c.n) + '<small>' + (g ? 'Last game: ' + (q[0].s > q[1].s ? 'won ' : 'lost ') + q[0].s + '-' + q[1].s : 'No games yet') + '</small></button>'; }).join('');
-        h += '<div class="fnd">' + (mc ? '<div class="mc">' + mc + '</div>' : '') + '<select aria-label="Find a club"><option value="">Find a club\'s games</option>' + on.map(function (b) { return '<optgroup label="' + BK[b] + '">' + D.in.filter(function (c) { return c.bk === b; }).sort(function (x, y) { return x.n.localeCompare(y.n); }).map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.n) + paren(c.id) + '</option>'; }).join('') + '</optgroup>'; }).join('') + '</select></div>';
+        h += '<div class="fnd">' + (mc ? '<div class="mc">' + mc + '</div>' : '') + (mc && any ? '<button type="button" data-share-all="' + esc(IDS.filter(function (id) { return D.in.some(function (c) { return c.id === id; }); })[0]) + '">Make a share card</button>' : '') + '<select aria-label="Find a club"><option value="">Find a club\'s games</option>' + on.map(function (b) { return '<optgroup label="' + BK[b] + '">' + D.in.filter(function (c) { return c.bk === b; }).sort(function (x, y) { return x.n.localeCompare(y.n); }).map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.n) + paren(c.id) + '</option>'; }).join('') + '</optgroup>'; }).join('') + '</select></div>';
         h += '<div class="tabs" role="group" aria-label="Brackets">' + on.map(function (b) { var t = T[b]; return '<button type="button" data-b="' + b + '" aria-pressed="' + (b === B) + '"><b>' + BK[b] + '</b><span>' + (t.champ ? '🏆 ' + esc(t.champ.n) : !t.n ? t.all + ' clubs' : t.w + ' unbeaten, ' + t.l + ' with one loss') + '</span>' + (t.mine ? '<i>' + t.mine + ' you follow</i>' : '') + '</button>'; }).join('') + '</div>';
         var t = T[B], s = SP[B], GS = D.games.filter(function (g) { return g.bk === B && g.br !== 'X'; });
         if (t.champ) h += '<div class="ch"><img src="' + root + 'img/cup.webp" width="223" height="335" alt=""><div><small>' + BK[B] + ' champion</small><b>' + esc(t.champ.n) + '</b>' + by(t.champ.id) + '</div></div>';
@@ -159,5 +160,5 @@ window.SimBracket = (function () {
     if (!o.home) { B = Number((/b=(\d)/.exec(location.hash) || [])[1]) || 0; window.addEventListener('hashchange', function () { B = Number((/b=(\d)/.exec(location.hash) || [])[1]) || B; if (D) draw(); }); }
     setInterval(function () { if (!document.hidden) load(); }, 60000); return load();
   }
-  return { names: BK, own: own, by: by, shape: shape, seeds: seeds, plan: plan, goes: goes, out: out, board: board };
+  return { names: BK, own: own, owns: owns, by: by, shape: shape, seeds: seeds, plan: plan, goes: goes, out: out, board: board };
 })();
