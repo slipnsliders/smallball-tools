@@ -13,22 +13,22 @@
   const SK = ["runPower", "kickPower", "aim", "dribble", "drive", "intercept", "reaction", "jumpSkill", "catchSkill"], KEEP = ["jumpSkill", "catchSkill"], AIMS = ["kickPower", "aim"];
   // max: how many men a station takes (Benton, Jan 1: "limit each station to 3-5 players", "Should some stations limit even more than 5? Like shooting?", "Don't wanna step on DT toes")
   // places are the page's own field spots: goal line x -50 to midfield x 10, y -30 to 34
-  const ring = (name, x, y, r, reps, job, max = 5) => ({ name, x, y, r, reps, job, max }), box = (reps) => ({ name: "Shooting line", box: 1, x: -39, y: 0, reps, max: 3 });
+  const ring = (name, x, y, r, reps, job, max = 5) => ({ name, x, y, r, reps, job, max }), box = (reps) => ({ name: "Shooting line", box: 1, x: -39, y: 0, reps, max: 2 });
   const DRILLS = {
     open: { name: "Open play", use: ["Press Send all and everyone spreads out over the whole field.", "Or tap men one at a time to send only the ones you want. Tap a man again to rest him.", "Good for a bit of everything. Most of the TP goes into Running and Reaction."], tip: "SmallBall's own free practice. Every skill trains.", at: [] },
     boots: { name: "👟 Boots Off", use: ["Works like Open play, but Running and Reaction earn nothing and cost no TP.", "Use it when you want TP to go into Kicking, Aiming, Dribbling, Driving and Intercepting.", "It stays on until you pick something else."], tip: "Open play with Running and Reaction off, so your TP goes into the ball skills.", off: ["runPower", "reaction"], at: [] },
-    shoot: { name: "Shooting line", use: ["Shooting line: pick up to 3 men who need Kicking and Aiming most. They shoot at your keeper.", "Passing ring: up to 5 more men pass while they wait.", "Press Rotate and the next men in line step into the box.", "Goal: pick a keeper. Every shot trains him too."], tip: "Trains Kicking and Aiming, plus Jumping and Catching for your keeper. One group shoots and the other passes.", at: [box(["kickPower", "aim"]), ring("Passing ring", -8, 4, 12, ["kickPower", "aim"])] },
+    shoot: { name: "Shooting line", use: ["Shooting line: pick two men who need Kicking and Aiming most. They take turns: one shoots while the other waits.", "Passing ring: up to 5 more men pass while they wait.", "Press Rotate and the next men in line step into the box.", "Goal: pick a keeper. Every shot trains him too."], tip: "Trains Kicking and Aiming, plus Jumping and Catching for your keeper. One group shoots and the other passes.", at: [box(["kickPower", "aim"]), ring("Passing ring", -8, 4, 12, ["kickPower", "aim"])] },
     ring: { name: "Around the Box", use: ["Pick up to 5 men for each ring. They pass the ball around it.", "With four or five in a ring, the first one you pick goes in the middle and tries to cut the ball out.", "Press Rotate and the next man goes in the middle."], tip: "Trains Kicking and Aiming on the outside of each ring, and Intercepting for the man in the middle.", at: [ring("Ring 1", -28, 3, 11, ["kickPower", "aim"]), ring("Ring 2", -3, 3, 11, ["kickPower", "aim"])], mid: 1 },
-    keeper: { name: "Keeper day", use: ["Goal: pick the keeper you want to train.", "Shooting line: pick up to 3 men to shoot at him. They spend no TP, so tired men are fine.", "To change keepers, tap Goal and pick another man."], tip: "Trains only your keeper's Jumping and Catching. Everyone else shoots at him and spends no TP.", at: [box([])] },
+    keeper: { name: "Keeper day", use: ["Goal: pick the keeper you want to train.", "Shooting line: pick two men to shoot at him. They take turns. They spend no TP, so tired men are fine.", "To change keepers, tap Goal and pick another man."], tip: "Trains only your keeper's Jumping and Catching. Everyone else shoots at him and spends no TP.", at: [box([])] },
     duel: { name: "1-on-1", use: ["Pick 2 or 3 men for a zone. One keeps the ball and another tries to take it.", "They swap turns on their own every 12 seconds. The third man waits at the edge.", "One zone is enough to start. Add the others if you want more men training."], tip: "Trains Dribbling and Driving for the man on the ball, and Intercepting for the man after it. They take turns on their own.", at: [["Zone 1", -30, 14], ["Zone 2", -5, 14], ["Zone 3", -18, -14]].map(([n, x, y]) => ({ ...ring(n, x, y, 10, [], "", 3), duel: 1 })) },
-    three: { name: "3 stations", use: ["Pick your men: 3 for the shooting line, 5 for the passing ring, 4 for the dribble box.", "Press Rotate and three men from each station move on to the next one.", "Carry a man to another station to move only him."], tip: "Shooting line: Kicking, Aiming. Passing ring: those plus Intercepting. Dribble box: Dribbling, Driving, Intercepting.", at: [box(["kickPower", "aim"]), ring("Passing ring", -8, 19, 10, ["kickPower", "aim", "intercept"]), ring("Dribble box", -8, -15, 11, ["dribble", "drive", "intercept"], "drive", 4)] }
+    three: { name: "3 stations", use: ["Pick your men: 2 for the shooting line, 5 for the passing ring, 4 for the dribble box.", "Press Rotate and two men from each station move on to the next one.", "Carry a man to another station to move only him."], tip: "Shooting line: Kicking, Aiming. Passing ring: those plus Intercepting. Dribble box: Dribbling, Driving, Intercepting.", at: [box(["kickPower", "aim"]), ring("Passing ring", -8, 19, 10, ["kickPower", "aim", "intercept"]), ring("Dribble box", -8, -15, 11, ["dribble", "drive", "intercept"], "drive", 4)] }
   };
   let drill = "open", D = null, note = "";
   try { if (localStorage.getItem(KEY) === "boots") drill = "boots"; } catch (_) {}
   const save = () => { try { drill === "boots" ? localStorage.setItem(KEY, drill) : localStorage.removeItem(KEY); } catch (_) {} };   // Boots Off stays on after a refresh; a drill doesn't
   const wanted = () => { try { return JSON.parse(localStorage.getItem("sbx-features") || "{}")?.socdrills !== false; } catch (_) { return true; } };
   const T = () => { try { return window.trainer || null; } catch (_) { return null; } };
-  const isST = () => { const h = document.querySelector("#training .dthead"); return !!$("training") && !$("training").hidden && !(h && h.getClientRects().length); };
+  const isST = () => { const t = $("training"); return !!t && !t.hidden && !t.classList.contains("dtx"); };
 
   // ---- reps that count
   const hooked = new WeakSet(), dropped = new Map();   // dropped: where you last let go of each man
@@ -41,8 +41,8 @@
       if (wanted() && (DRILLS[drill].off || D) && isStNow) for (let i = 0; i < 15; i++) {
         const live = this.team.getPlayer(i)?.live?.(); if (!live) continue;
         const can = D && D.f === this ? D.reps(i) : null;
-        // the shooting line kicks about once a second, several times the pace of the Deluxe Trainer's Shots. One part in eight counts here, so DT keeps its edge. TP is spent only on what counts
-        if (before[i] && D?.f === this && D.at[D.grp.get(i)]?.box) AIMS.forEach((k, n) => { const b = before[i][n]; if (live[k].train_ > b) live[k].train_ = b + Math.trunc((live[k].train_ - b) / 8); });
+        // a kick from the box counts for a lot, and here nobody has to run for the ball. One part in four counts here, so DT keeps its edge. TP is spent only on what counts
+        if (before[i] && D?.f === this && D.at[D.grp.get(i)]?.box) AIMS.forEach((k, n) => { const b = before[i][n]; if (live[k].train_ > b) live[k].train_ = b + Math.trunc((live[k].train_ - b) / 4); });
         for (const k of SK) if (live[k] && (DRILLS[drill].off?.includes(k) || (can && !can.includes(k)))) live[k].train_ = 0;
       }
       return r;
@@ -57,7 +57,7 @@
   // ---- drills
   function stop() {
     if (!D) return; const d = D; D = null;
-    for (const k of ["inPlay", "others", "chase", "press", "roam", "stir", "haveBall_2", "sweep"]) delete d.act[k];
+    for (const k of ["inPlay", "others", "chase", "press", "roam", "stir", "haveBall_2", "sweep", "shootOut"]) delete d.act[k];
     for (const i of d.grp.keys()) d.f.job(i, "");
     try { if (d.ground.painting === d.paint) d.ground.painting = d.was; } catch (_) {}
     try { d.f.positions({}, (i) => d.f.station(i) === "play"); } catch (_) {}
@@ -71,7 +71,7 @@
 
   // ---- who goes where (Benton, Jan 1: "I need to be able to pick WHO is going out to do each drill! We should limit each station to 3-5 players").
   // You pick a station, then tap men into it. Everyone you didn't pick rests. picks is the one list everything else follows.
-  const COL = ["#ffd34d", "#5cc8ff", "#ff9ad5"], GOAL = "#ffa45c", LAST = "sbx-soc-last";
+  const LINE = [[-39.5, 0], [-36.4, 2.2], [-34.4, 4.4]], COL = ["#ffd34d", "#5cc8ff", "#ff9ad5"], GOAL = "#ffa45c", LAST = "sbx-soc-last";
   let picks = { g: [], goal: -1 }, aim = "play", calls = 0, busy = false, at0 = 0, whose = "";
   const def = () => DRILLS[drill], has = () => def().at.length > 0, full = (g) => picks.g[g].length >= def().at[g].max, fullNote = (g) => `${def().at[g].name} is full (${def().at[g].max} men). Take someone out first.`, keeps = () => !has() || def().at.some((z) => z.box);
   const spot = (i) => { if (!has()) { const s = T()?.field?.station(i); return s === "goal" || s === "play" ? s : ""; } const g = picks.g.findIndex((l) => l.includes(i)); return g >= 0 ? "g" + g : picks.goal === i ? "goal" : ""; };
@@ -185,9 +185,23 @@
     // the box: each man gets a shooting spot, the same note the page makes when you carry a man into the box, and he runs there himself. Orders go through its own queue
     let Order = null; const send = f.send; try { f.send = (a) => { Order = a.constructor; }; f.focus(-1); } finally { if (Object.hasOwn(f, "send")) delete f.send; if (f.send !== send) f.send = send; }
     const line = [...grp].filter((e) => at[e[1]].box).map((e) => e[0]);
-    line.forEach((i, k) => { const y = line.length > 1 ? -15 + 30 * k / (line.length - 1) : 0, x = k % 2 ? -35 : -40; d.set.set(i, "box");
-      f.send(new Order(() => { const n = f.bodyOf(i), b = f.body(n); act.homes.set(n, [x, y]); act.noise.set(n, [0, 0]); act.strikers.set(b, { at: act.standing(x, y), ball: null, shot: -1e9, sent: act.ms, since: act.ms }); act.zoneTraining_1(b); })); });
+    line.forEach((i, k) => { const [x, y] = LINE[Math.min(k, LINE.length - 1)]; d.set.set(i, "box");
+      f.send(new Order(() => { const n = f.bodyOf(i), b = f.body(n); act.homes.set(n, [x, y]); act.noise.set(n, [0, 0]); act.strikers.set(b, { at: [x, y], ball: null, shot: -1e9 + k, sent: act.ms, since: act.ms }); act.zoneTraining_1(b); })); });
+    if (line.length) inLine(d);
     save(); paint(d); draw();
+  }
+  // one man shoots at a time, like the Deluxe Trainer's Shots (Benton, Jan 1: "Shooting line in DT is 1 at a time? Ours too", "Two men taking turns"): the man at the front shoots, then
+  // goes to the back of the line and the next one steps up. SmallBall's own shot, just never two at once
+  function inLine(d) {
+    const act = d.act, P = act.shootOut; let said = "", shot = 0;
+    act.shootOut = function (ms) {
+      const l = this.striking().sort((a, b) => this.strikers.get(a).shot - this.strikers.get(b).shot); if (!l.length || this.magnet) return P.call(this, ms);
+      // a moment after each shot everyone moves up
+      const key = l.map((b) => this.indexOf(b)).join(); if (key !== said && this.ms - shot > 700) { said = key; l.forEach((b, k) => { const z = this.strikers.get(b), to = LINE[Math.min(k, LINE.length - 1)], n = this.indexOf(b); if (Math.hypot(z.at[0] - to[0], z.at[1] - to[1]) < .1) return; z.at = [...to]; z.since = z.sent = this.ms; this.homes.set(n, [...to]); if (!b.moving() || !z.ball) this.zoneTraining_1(b); }); }
+      const z = this.strikers.get(l[0]), p = l[0].getD2(), up = said === key && Math.hypot(z.at[0] - p.getX() / FX, z.at[1] - p.getY() / FX) <= 1.6, next = this.nextShot; if (!up) this.nextShot = Infinity;
+      const was = this.nextShot, r = P.call(this, ms); if (this.nextShot !== was) { shot = this.ms; this.nextShot = this.ms + 1900; } else if (!up) this.nextShot = next;
+      return r;
+    };
   }
   // Rotate: 3 stations = every group moves on one station. Shooting line = the men who were passing step into the box. Around the Box = the next man goes in the middle
   const turns = () => !!D && ["shoot", "ring", "three"].includes(D.id);
