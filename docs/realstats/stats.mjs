@@ -166,7 +166,10 @@ export const GLOSS = {
   Luck: "Wins above (+) or below (−) the Pythagorean record. Usually close games going one way.",
   PF: "Park factor: runs at this park compared with the same star tiers at other parks. 100 = normal, 150 = 50% more runs, 70 = 30% fewer.",
   "HR PF": "Park factor for home runs: 100 = normal, 300 = three times the homers.",
-  Drama: "Drama score: how wild a game was, from its line score. Points for extra innings, a walk-off, coming back from 3+ runs down, lead changes, a one-run or two-run finish, a go-ahead run in the 8th or later, a slugfest (30+ runs, close) or a pitchers' duel (3 runs or fewer), and both clubs 9★+. Hill title shots and PL1–3 games get a bump. 15 or more = a Classic game.",
+  Drama: "Drama score: how wild a game was, from its line score. Points for extra innings, a walk-off, coming back from 3+ runs down, lead changes, a one-run or two-run finish, a tie in the 7th or later, a go-ahead run in the 8th or later, a big rally by the loser, a slugfest (30+ runs, close) or a pitchers' duel (3 runs or fewer), and both clubs 9★+. Hill title shots and PL1–3 games get a bump. 15 or more = a Classic game.",
+  Rivalry: "Two clubs (or owners, cities or schools) that keep meeting. Real Stats counts every game between them except exhibitions, and leaves out games between two clubs of the same owner.",
+  Close: "Games decided by one or two runs.",
+  "High drama": "Games with a Drama score of 10 or more.",
   Upset: "A big upset: the club with the lower star rating beat a club more than 1.5★ above it (star ratings in tenths, e.g. 6.0★ over 7.6★). Exhibitions don't count.",
   Gap: "Star gap: how far apart the two clubs' star ratings were, in tenths of a star.",
   "Upset %": "How often the lower-star club won when the two clubs were more than 1.5★ apart.",
@@ -179,7 +182,7 @@ export const GLOSS_GROUPS = [
   ["The big picture", ["Wins added", "Runs added", "Runs saved", "Rank"]],
   ["Pitching", ["W", "W-L", "IP", "K (P)", "RA/9", "RA9+", "FIP", "WHIP", "K/9", "BB/9", "K-BB%"]],
   ["Fielding", ["PO", "A", "E", "DP", "RF", "FLD%"]],
-  ["Games", ["Win chance", "Drama", "Classic", "Upset", "Gap", "Upset %"]],
+  ["Games", ["Win chance", "Drama", "High drama", "Classic", "Rivalry", "Close", "Upset", "Gap", "Upset %"]],
   ["Clubs and parks", ["W%", "Home W%", "Runs/G", "RS/G", "RA/G", "HR/G", "Pyth", "Luck", "PF", "HR PF"]],
 ];
 
@@ -187,6 +190,16 @@ export const GLOSS_GROUPS = [
 // Shared by the page (box scores) and the robot (scripts/classic-games.mjs → <season>/classics.json, cards).
 export const CLASSIC = 15;
 export const gameFlags = (g) => { let f = 0; if (g.gm !== false) f |= 5; if (g.k === "pro") f |= 2; if (g.k === "exhibition") f |= 8; if (g.a.s10 && g.h.s10 && Math.abs(g.a.s10 - g.h.s10) <= 10) f |= 4; return f; };
+// The levels (the same five, with the same names, as the Hill's Discord posts: DRAMA_TIERS_ in HoldTheHill.gs), and what earns
+// points, in plain words, for the Drama page. Change drama() = change this list and the Hill's dramaOf_ with it.
+export const DRAMA_LEVELS = [[20, "💀", "Instant Legend"], [15, "🎞", "Classic"], [10, "🔥", "High Drama"], [5, "⚾", "Ballgame"], [0, "😴", "Snoozer"]];
+export const dramaLevel = (n) => DRAMA_LEVELS.find((l) => n >= l[0]) || DRAMA_LEVELS[4];
+export const DRAMA_POINTS = [
+  ["Comeback by the winner", "3 or more runs down, 1 point a run", "3 to 8"], ["Extra innings", "3 points, plus 1 for each extra inning", "4 and up"], ["Walk-off", "The home club wins it in its last at-bat", "4"],
+  ["One-run game", "A two-run game gets 1", "3"], ["Tied late", "The score is tied in the 7th or later after somebody led", "3"], ["Lead changes", "Two or more, 1 point each", "2 to 4"],
+  ["Rally by the loser", "Came all the way back from 4 or more down, and still lost", "2 to 4"], ["Slugfest", "30 or more runs and a close finish; 50 or more gets 4", "2 or 4"], ["Late go-ahead run", "The winning lead came in the 8th or later", "2"],
+  ["Pitchers' duel", "3 runs or fewer, both clubs 8★ or better", "2"], ["Two top clubs", "Both clubs 9★ or better", "2"],
+  ["Big stage", "A Hill title shot 4 (5 if the king falls), a Farm title shot 2 (3 if the king falls), Revenge 2, a ladder charge 1, PL1 3, PL2 2, PL3 1, a Lockout League game 1", "1 to 5"]];
 const nth = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
 export function drama(g) {
   const a = g.a, h = g.h; if (!a || !h || !a.ln || !h.ln) return null;
@@ -206,19 +219,21 @@ export function drama(g) {
   }
   const margin = Math.abs(h.r - a.r), total = h.r + a.r;
   const walkoff = win === "h" && h.ln.length === a.ln.length && h.ln.length >= 9 && h.r - h.ln[h.ln.length - 1] <= a.r;
-  const tags = []; let pts = 0;
-  if (inn > 9) { pts += 3 + (inn - 9); tags.push(inn + " innings"); }
-  if (walkoff) { pts += 4; tags.push("Walk-off"); }
-  if (maxDown >= 3) { pts += Math.min(maxDown, 8); tags.push(`Came back from ${maxDown} down`); }
-  if (margin === 1) { pts += 3; tags.push("One-run game"); } else if (margin === 2) pts += 1;
-  if (changes >= 2) { pts += Math.min(changes, 4); tags.push(changes + " lead changes"); }
-  if (lastLeadInn >= 8 && !walkoff) { pts += 2; tags.push("Go-ahead in the " + nth(lastLeadInn)); }
-  if (total >= 30 && margin <= 3) { pts += total >= 50 ? 4 : 2; tags.push(`Slugfest, ${total} runs`); }
-  if (tiedLate) { pts += 3; tags.push("Tied in the " + nth(tiedLate)); }
-  if (rally >= 4) { pts += Math.min(Math.floor(rally / 2), 4); tags.push((win === "h" ? "Road" : "Home") + ` team rallied from ${rally} down`); }
-  if (total <= 3 && Math.min(a.s || 0, h.s || 0) >= 8) { pts += 2; tags.push("Pitchers' duel"); }
-  if (Math.min(a.s || 0, h.s || 0) >= 9) pts += 2;
-  return { pts, tags, inn, win, walkoff };
+  // parts = every reason with its points ([words, points]); they add up to pts. The Drama page (#/drama) shows them.
+  const tags = [], parts = []; let pts = 0;
+  const add = (n, words, quiet) => { pts += n; parts.push([words, n]); if (!quiet) tags.push(words); };   // quiet = counts, but isn't said on lists
+  if (inn > 9) add(3 + (inn - 9), inn + " innings");
+  if (walkoff) add(4, "Walk-off");
+  if (maxDown >= 3) add(Math.min(maxDown, 8), `Came back from ${maxDown} down`);
+  if (margin === 1) add(3, "One-run game"); else if (margin === 2) add(1, "Two-run game", 1);
+  if (changes >= 2) add(Math.min(changes, 4), changes + " lead changes");
+  if (lastLeadInn >= 8 && !walkoff) add(2, "Go-ahead in the " + nth(lastLeadInn));
+  if (total >= 30 && margin <= 3) add(total >= 50 ? 4 : 2, `Slugfest, ${total} runs`);
+  if (tiedLate) add(3, "Tied in the " + nth(tiedLate));
+  if (rally >= 4) add(Math.min(Math.floor(rally / 2), 4), (win === "h" ? "Road" : "Home") + ` team rallied from ${rally} down`);
+  if (total <= 3 && Math.min(a.s || 0, h.s || 0) >= 8) add(2, "Pitchers' duel");
+  if (Math.min(a.s || 0, h.s || 0) >= 9) add(2, "Both clubs 9★ or better", 1);
+  return { pts, tags, parts, inn, win, walkoff };
 }
 // 😱 Big upsets (Slip, Dec 21: "games with over 1.5* difference where underdog wins"). Star ratings in tenths (s10);
 // more than 15 tenths apart = a big-gap game, and the lower-star club winning it = an upset. Shared by the page and

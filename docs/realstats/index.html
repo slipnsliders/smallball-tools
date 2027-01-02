@@ -244,6 +244,21 @@ th[data-dir=d]::after{content:" ▼";opacity:1;color:var(--red)}th[data-dir=a]::
 .cc-shine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.3) 45%,transparent 60%);background-size:250% 100%;animation:cc-sweep 3.6s ease-in-out infinite;mix-blend-mode:overlay;pointer-events:none}
 @keyframes cc-sweep{from{background-position:150% 0}to{background-position:-50% 0}}@media (prefers-reduced-motion: reduce){.cc-shine{animation:none}}
 @media (max-width:520px){.ccrow{justify-content:center}.cc{width:280px;height:402px}}
+/* 🎭 Drama page + ⚔️ Rivalries */
+.dv{display:flex;flex-direction:column;gap:22px;font-size:17px}.dv .sub,.dv .who{font-size:15px}.dv h2{margin-bottom:4px}
+.dlv{display:grid;gap:14px;margin-top:14px}
+.dlc{display:grid;grid-template-columns:190px minmax(0,1fr);gap:10px 20px;border:1px solid var(--line);border-left:8px solid var(--dc);border-radius:12px;padding:14px 16px}
+.dlc h3{font-size:22px}.dlc h3 small{display:block;font:700 15px Barlow,sans-serif;color:var(--mute);margin-top:4px}
+.dl20{--dc:#7a2bd6}.dl15{--dc:#e2a91c}.dl10{--dc:#E0463C}.dl5{--dc:#2F6B34}.dl0{--dc:var(--mute)}
+.dpts{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0}.dpts li{background:var(--tint);border-radius:999px;padding:4px 12px;font-size:15px}.dpts b{color:var(--red)}
+.dbox{width:auto;min-width:min(100%,420px);font-size:15px}.dbox td,.dbox th{padding:5px 6px}.dbox td:first-child{white-space:normal}.dbox .w{font-weight:700}
+.dgl{list-style:none;margin:12px 0 0;padding:0}.dgl li{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line)}
+.dgl li.on{background:color-mix(in srgb,var(--gold) 22%,transparent);border-radius:12px;padding-inline:10px}.dgl .n{font:900 26px/1 Archivo,sans-serif;color:var(--red);text-align:center}.dgl .n small{display:block;font:700 12px Barlow,sans-serif;color:var(--mute);margin-top:3px}
+.dgl .act{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.dgl .act b{min-width:4.5em;text-align:right;white-space:nowrap}.dgl .g b,.dlc .g b{overflow-wrap:anywhere}
+.rvh{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px 20px;align-items:center;text-align:center}.rvh .s{font:900 clamp(34px,8vw,64px)/1 Archivo,sans-serif}.rvh h2{font-size:clamp(19px,3.4vw,28px);overflow-wrap:anywhere}.rvh .v{color:var(--mute);font-weight:700}
+.rvb{display:flex;height:14px;border-radius:99px;overflow:hidden;margin-top:14px;background:var(--red)}.rvb i{background:var(--blue)}
+.dv .who{font-weight:500}.rvs .rec{flex-direction:column;align-items:flex-start;gap:2px}.rvs .rec b{margin:0;text-align:left!important;font-size:18px}.rvr{grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr))}.rvl td{white-space:normal}.rvl td.l:nth-child(2){min-width:9em}.rvl td.nb{white-space:nowrap}.dv .seg button{font-size:16px;min-height:44px}.dv .rv-find{max-width:460px}
+@media(max-width:700px){.dbox{font-size:13px;min-width:100%}.dbox td,.dbox th{padding:5px 2px}.dbox .who{display:none}.dlc{padding:12px;grid-template-columns:1fr}.dgl li{grid-template-columns:2.8em minmax(0,1fr)}.dgl .act{grid-column:2;justify-content:flex-start}.dgl .act b{text-align:left;min-width:0}}
 /* 🔝 At the Top: bigger text and the chunky gold scroll bar (Slip's Dec 23 standard) */
 .attop{display:flex;flex-direction:column;gap:26px;font-size:18px}.attop .sub,.attop .who{font-size:16px}.attop .kpi span{font-size:16px}
 .toplist,.topx{list-style:none;margin:14px 0 0;padding:0}
@@ -292,7 +307,7 @@ a.sharebtn.one-main{display:inline-block}.topbig{font:800 34px/1.1 Archivo,sans-
     </div>
   </div>
   <nav><div>
-    <a href="#/">Home</a><a href="#/leaders">Leaders</a><a href="#/hot">🔥 Hot</a><a href="#/vs">⚖️ Compare</a><a href="#/parks">Parks</a><a href="#/clubs">Clubs</a><a href="#/classics">🎞 Classics</a><a href="#/upsets">😱 Upsets</a><a href="#/top">🔝 At the Top</a><a href="#/race9">🏁 Race to 9★</a><a href="watch/">🔭 On the Watch</a><a href="#/records">Records</a><a href="#/adv">🧪 Advanced</a><a href="#/glossary">❓ What stats mean</a><a href="../records/">Record Book 21–484</a>
+    <a href="#/">Home</a><a href="#/leaders">Leaders</a><a href="#/hot">🔥 Hot</a><a href="#/vs">⚖️ Compare</a><a href="#/parks">Parks</a><a href="#/clubs">Clubs</a><a href="#/drama">🎭 Drama</a><a href="#/rivals">⚔️ Rivalries</a><a href="#/classics">🎞 Classics</a><a href="#/upsets">😱 Upsets</a><a href="#/top">🔝 At the Top</a><a href="#/race9">🏁 Race to 9★</a><a href="watch/">🔭 On the Watch</a><a href="#/records">Records</a><a href="#/adv">🧪 Advanced</a><a href="#/glossary">❓ What stats mean</a><a href="../records/">Record Book 21–484</a>
   </div></nav>
 </header>
 <div class="filters"><div class="fwrap">
@@ -306,6 +321,6 @@ a.sharebtn.one-main{display:inline-block}.topbig{font:800 34px/1.1 Archivo,sans-
 <main id="view"><p class="loading">Loading the box scores…</p></main>
 <footer><span>Every SmallBall game since Season 485, read from the box scores every 30 minutes. Good match = both clubs at the same star rating (SmallBall's own mark); Good matches+ adds clubs within 1★, using each club's star rating in tenths when the robot read the game. Owners show as first name or handle · club ID.</span><span>Seasons 21–484: the <a href="../records/">Record Book</a>, by hogziller.</span></footer>
 <script src="../assets/sitebar.js?v=20270102b" defer></script>
-<script type="module" src="app.mjs"></script>
+<script type="module" src="app.mjs?v=20270102"></script>
 </body>
 </html>

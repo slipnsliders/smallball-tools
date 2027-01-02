@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🎭 **The Drama page** (website, live now): [Real Stats](https://smallball.club/realstats/#/drama) explains the Drama score, with a real game for each level, the newest dramas, and a vote for the best SmallBall game of all time.
+- ⚔️ **Rivalries** (website, live now): [who meets the most](https://smallball.club/realstats/#/rivals), all-time records and every game between any two clubs. Hold the Hill, the Farm Hill, the MLB Lockout League, the College League and the CFB Playoff each have their own rivalries and best games.
 - 🎥 **Watch any Sim Cup game again** (website, live now): every Night 1 game on the new [SimBall player](https://smallball.club/simcup/replay/), pitch by pitch or just the highlights, plus a Watch button on box scores. Each game says which rules and engine it was played with.
 - 🗞 **More links under the Morning Round-Up's front-page story** (live now): first used for the Sim Cup Night 1 broadcast and games.
 - ⚾⚽ **A two-sport ball on the Play menu** (website, live now): the Play button at the top of every page shows half a baseball and half a soccer ball.
