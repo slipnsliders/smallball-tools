@@ -100,6 +100,7 @@ await Promise.all([
     await p.$eval("#way", (e) => e.scrollIntoView()); await X.pic("7-world"); await p.click("#b-mailall"); await p.waitForTimeout(300); ok(last()._we === "no", "Turn off all emails covers it"); ok(!X.errs.length, "no page errors " + X.errs); await X.done();
   })(),
   (async () => { // ⚽ Soccer
+    { const E = await open(true, { clubs: [], soc: { on: true, clubs: ["1234"], mail: "yes" } }); await E.p.click("#tab-set"); await E.p.waitForTimeout(300); ok(/Numbers/.test(await E.p.innerText("#soc-clubs")) && !E.errs.length, "a soccer-only owner (signed up for Slow Pitch Soccer, no baseball club): the page opens " + E.errs); await E.pic("12-soccer-only"); await E.done(); }
     const X = await open(full, { soc: { on: true, clubs: [], mail: "no" }, push: "md" }), { p } = X, n = () => X.sent.filter((x) => x.do === "prefs").length, last = () => JSON.parse(X.sent.filter((x) => x.do === "prefs").pop().prefs), nap = () => new Promise((r) => setTimeout(r, 300));
     ok(await p.isVisible("#c-cup"), "the Keep the Cup box shows, as before"); await p.click("#tab-set"); await nap(); const sug = await p.$$eval("#soc-sug button", (L) => L.map((b) => b.dataset.sa).join());
     ok(await p.isChecked("#t-soc") && /nothing is sent/.test(await p.innerText("#soc-clubs")) && !(await p.$("#ev-soc")) && sug === "1234,3266", "Soccer: no club yet, nothing sent, your own clubs offered: " + sug); ok((await p.innerText("#soc-sug")).includes("Numbers <FC>"), "names are escaped"); ok(!n(), "looking sends nothing");

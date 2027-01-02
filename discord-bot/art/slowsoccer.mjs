@@ -136,7 +136,7 @@ function label(s, m) {
 export function view(Z, now) {
   const s = Z.s, L = bySign(Z.c), IN = new Set(entrants(Z.c).map(([no]) => no)), pub = ([no, c]) => ({ no, sb: c.sb, owner: c.owner, wait: IN.has(no) ? undefined : 1 });
   return { min: MIN, cap: CAP, max: MAX, next: Z.next ? { at: Z.next.at, late: Z.next.late, hand: Z.next.hand } : null, off: Z.off, list: L.map(pub), past: Z.past,
-    on: s ? { n: s.n, at: s.at, champ: s.champ, clubs: Object.fromEntries(Object.entries(s.clubs).map(([no, c]) => [no, { sb: c.sb, owner: c.owner, seed: c.seed }])), m: s.m.filter((m) => !m.void).map((m) => ({ id: m.id, k: m.k, r: m.r, i: m.i, name: label(s, m), fa: m.fa || undefined, fb: m.fb || undefined, a: m.a, b: m.b, from: m.from, to: m.to, g: m.g, w: m.w, how: m.how })) } : null };
+    on: s ? { n: s.n, at: s.at, champ: s.champ, clubs: Object.fromEntries(Object.entries(s.clubs).map(([no, c]) => [no, { sb: c.sb, owner: c.owner, seed: c.seed }])), m: s.m.filter((m) => !m.void).map((m) => ({ id: m.id, k: m.k, r: m.r, i: m.i, name: label(s, m), fa: m.fa || undefined, fb: m.fb || undefined, a: m.a, b: m.b, from: m.from, to: m.to, g: m.g, w: m.w, how: m.how, u: m.u })) } : null };
 }
 // an owner's own clubs: signed up for the next one (and whether every season), and in the bracket now
 export const mine = (Z, e) => ({ list: bySign(Z.c).filter(([, c]) => c.e === e).map(([no, c]) => ({ no, sb: c.sb, owner: c.owner, auto: c.auto })), on: Object.entries((Z.s && Z.s.clubs) || {}).filter(([, c]) => c.e === e).map(([no, c]) => ({ no, sb: c.sb, owner: c.owner, auto: c.auto })) });
