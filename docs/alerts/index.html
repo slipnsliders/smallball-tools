@@ -132,7 +132,12 @@ html.tab-set #now,html.tab-set .dash,html:not(.tab-set) #set{display:none}
 /* the day at a glance: each group's next games are right there, the heading opens the rest */
 .due.grp{display:block;padding:7px 10px 4px;margin-bottom:7px}.grp .gh{display:flex;align-items:center;gap:7px}.grp .gh .ic{margin:0;align-self:center;flex:none;width:20px;height:20px;background:none}.grp .gh .ev{margin:0}.due.sum.grp .gh .go2{padding:0 2px;line-height:1}
 .grp .gl{display:flex;align-items:center;gap:7px;padding:4px 0;border-top:1px solid var(--edge)}.grp .gh + .gl{margin-top:5px}.grp .gl .ln{flex:1;min-width:0}.grp .gl .dl{flex:none}.grp .gl a.play{padding:6px 11px}
-#c-due{padding:12px 10px 8px}#c-due > .sechead,#due-sub{padding-left:4px}#c-due > .sechead{margin-bottom:8px}
+/* quick hits: one line each, a tap goes to the section below */
+.dq,.dqp{color:var(--ink);text-decoration:none!important;-webkit-tap-highlight-color:transparent}
+.dq{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 4px;border-top:1px solid var(--edge)}.dq .dqi{flex:none;width:24px;text-align:center}.dq .dqt{flex:1;min-width:0;font-size:15px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dq .dqt b{margin-right:2px}
+.dq small{display:block;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}.dq .dl{flex:none}.dq i{flex:none;font-style:normal;font-size:20px;color:var(--muted)}.dq.live .dqt b{color:#ff8b8b}
+.dqs{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0 4px;border-top:1px solid var(--edge)}.dqp{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 12px;border:1px solid var(--edge);border-radius:999px;background:#15264a;font-size:13px;font-weight:700}.dqp b{color:var(--gold)}.dq:focus-visible,.dqp:focus-visible{outline:2px solid var(--gold);outline-offset:1px;border-radius:10px}
+#c-due{padding:12px 10px 8px}#c-due > .sechead,#due-sub{padding-left:4px}#c-due > .sechead{margin-bottom:8px}#c-due.folded > #due-sub:not([hidden]){display:block!important;margin:4px 0 0!important}#c-due.folded #due-edit{display:none}#due-sub{cursor:pointer}
 .stc{font:700 12px/1 Barlow,system-ui,sans-serif;border-radius:999px;padding:5px 9px;background:#15264a;color:var(--muted);border:1px solid var(--edge);margin-left:8px;vertical-align:3px}.stc.on{background:#123f24;color:#bbf7d0}
 .row a.qdgo{display:block;flex:1;text-align:center;text-decoration:none!important;padding:13px 18px;border-radius:999px;font-weight:800;color:#1a1200}
 .way select{display:block;width:auto;margin-top:6px;padding:6px 8px;font-size:14px}
@@ -492,6 +497,12 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
       h.classList.add('fold-h'); if (F[c.id] === 1 || (F[c.id] == null && c.hasAttribute('data-fold'))) c.classList.add('folded');   // data-fold = starts folded (🔴 LIVE)
       tap(h, function () { F[c.id] = c.classList.toggle('folded') ? 1 : 0; keep(); });
     });
+    // ⚡ Due Up folds too (Benton, Jan 2, 2027: "Due up should be able to be minimized as well"). Its count and its first deadline stay in
+    // sight. Its own key: an old "c-due" fold from before Due Up held the whole day must not hide anybody's games.
+    var du = $('c-due'), dh = du.querySelector('.sechead'), d2 = dh.querySelector('h2'), say = function () { d2.setAttribute('aria-expanded', !du.classList.contains('folded')); };
+    var dt = function () { F.due = du.classList.toggle('folded') ? 1 : 0; keep(); say(); };
+    dh.classList.add('fold-h'); d2.tabIndex = 0; d2.setAttribute('role', 'button'); if (F.due === 1) du.classList.add('folded'); say();
+    tap(dh, dt); tap($('due-sub'), dt); d2.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dt(); } });
   })();
   // ⚡ Today: one section open at a time, from an icon or a Due Up row. An icon with nothing in it yet goes to that thing's own page.
   function setTab(set) { document.documentElement.classList.toggle('tab-set', !!set); $('tab-set').classList.toggle('on', !!set); $('tab-now').classList.toggle('on', !set); if (set) socLoad(); }
@@ -626,19 +637,25 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
       $('qd-list').innerHTML = '<div class="deckhead" style="margin-top:4px">🔋 Most TP to spend</div>' + L.map(function (c) { return '<div class="rep" style="padding:7px 0"><b>' + esc(c.name || 'Club ' + c.id) + '</b><span>' + Math.round(c.pct) + '%</span></div>'; }).join('');
     });
   }
-  // ⚡ Due Up = one line per thing that wants you, most urgent first; a tap opens its section, ▶ Play starts the soonest game.
+  // ⚡ Due Up = one short line per section that wants you, most urgent first; a tap goes down to that section, where the details and
+  // ▶ Play are (Benton, Jan 2, 2027: "Needs to be quick hit info and link to the sections below for more info/buttons"). What can wait is a
+  // row of small buttons under them (sign up again, good matches). Only Hide… lists the games one by one.
   var GRP = { hill: ['c-mound', '⛰️', 'The Hill'], lg: ['c-lg', '⚾', 'Lockout League'], pl: ['c-pl', '⭐', 'Pro League'], tn: ['c-t', '🏆', 'Tournaments'], cup: ['c-cup', '⚽', 'Keep the Cup'] };
   function grpOf(x) { var e = String(x.ev || '').replace(/^📡\s*/, ''); return /^⛰|^🌱|Hold the Hill|Farm Hill/.test(e) ? 'hill' : /^⚾|Lockout League/.test(e) ? 'lg' : /^🏆 ProLeague|^⭐/.test(e) ? 'pl' : 'tn'; }
   function sumDraw() {
     var G = ME && ME.grp; if (!G) { icons(); return; } var todo = [], quiet = [], n = ME.n = {}, ALL = G.due.concat(cupDue()), SEEN = [], num = function (id) { return $(id).hidden ? 0 : Number($(id).textContent) || 0; };
     var main = mainLn, gone = function (sec) { return dOff('g:' + sec); }, dx = function (k, t, u) { return '<button class="dx" data-dx="' + esc(k) + '" data-t="' + esc(t) + '"' + (u ? ' data-u="' + u + '"' : '') + ' aria-label="Hide ' + esc(t) + '">✕ Hide</button>'; };
+    var pill = function (sec, ic, t, c) { return '<a class="dqp" href="#' + sec + '" data-go="' + sec + '">' + ic + ' ' + esc(t) + (c ? ' <b>' + esc(c) + '</b>' : '') + '</a>'; };
+    var dqLine = function (sec, ic, name, cnt, x, c, live) { var hrs = x && x.by ? (x.by - Date.now()) / 36e5 : 99;
+      return '<a class="dq' + (live ? ' live' : '') + '" href="#' + sec + '" data-go="' + sec + '"><span class="dqi">' + ic + '</span><span class="dqt"><b>' + esc(name) + '</b> ' + esc(live ? (x ? x.t : cnt) : cnt) + (x ? '<small>' + esc(live ? [x.s, c > 1 ? c - 1 + ' more' : ''].filter(Boolean).join(' · ') : x.t) + '</small>' : '') + '</span>' +
+        (x && x.by && !live ? '<span class="dl' + (hrs < 3 ? ' hot' : hrs < 12 ? ' warm' : '') + '">⏰ <b>' + esc(left(x.by)) + '</b></span>' : '') + '<i aria-hidden="true">›</i></a>'; };
     var row = function (sec, ic, name, cnt, text, o) { o = o || {}; var hrs = o.by ? (o.by - Date.now()) / 36e5 : 99;
-      if (gone(sec)) return ''; return '<div class="due sum' + (o.cls || '') + (DED ? ' ed' : '') + '" data-go="' + sec + '"><div class="ic">' + ic + '</div><div class="t"><div class="ev">' + esc(name) + (cnt ? ' · ' + esc(cnt) : '') + '</div><div class="ln">' + esc(text) + '</div>' +
+      if (gone(sec)) return ''; if (!DED) return pill(sec, ic, o.p || name, o.n); return '<div class="due sum' + (o.cls || '') + (DED ? ' ed' : '') + '" data-go="' + sec + '"><div class="ic">' + ic + '</div><div class="t"><div class="ev">' + esc(name) + (cnt ? ' · ' + esc(cnt) : '') + '</div><div class="ln">' + esc(text) + '</div>' +
         (o.by ? '<div class="ft"><span class="dl' + (o.cls ? '' : hrs < 3 ? ' hot' : hrs < 12 ? ' warm' : '') + '">' + (o.cls ? '⏳ <b>in ' + esc(left(o.by)) + '</b>' : '⏰ <b>' + esc(left(o.by)) + ' left</b>') + '</span></div>' : '') + '</div>' +
         (DED ? sec === 'c-gm' ? '' : dx('g:' + sec, ic + ' ' + name) : '<a class="go2" href="#' + sec + '" aria-label="Open ' + esc(name) + '">›</a>') + '</div>'; };
     // a group with its games listed: L = [{ t: text, s: small line, by, play, watch }], at most 3 (Benton, Dec 25: "Still need to see the day at a glance")
     var grp = function (sec, ic, name, cnt, L, more, cls) { var cold = /deck/.test(cls || '');
-      if (gone(sec)) return ''; return '<div class="due sum grp' + (cls || '') + (DED ? ' ed' : '') + '" data-go="' + sec + '"><div class="gh"><div class="ic">' + ic + '</div><div class="t"><div class="ev">' + esc(name) + (cnt ? ' · ' + esc(cnt) : '') + (L.length > 3 ? ' · next 3' : '') + (more ? ' <span style="color:var(--muted)">· ' + esc(more) + '</span>' : '') + '</div></div>' + (DED ? dx('g:' + sec, ic + ' ' + name) : '<a class="go2" href="#' + sec + '" aria-label="Open ' + esc(name) + '">›</a>') + '</div>' +
+      if (gone(sec)) return ''; if (!DED) return cold ? pill(sec, ic, name, parseInt(cnt, 10)) : dqLine(sec, ic, name, cnt, L[0], L.length, /live/.test(cls || '')); return '<div class="due sum grp' + (cls || '') + (DED ? ' ed' : '') + '" data-go="' + sec + '"><div class="gh"><div class="ic">' + ic + '</div><div class="t"><div class="ev">' + esc(name) + (cnt ? ' · ' + esc(cnt) : '') + (L.length > 3 ? ' · next 3' : '') + (more ? ' <span style="color:var(--muted)">· ' + esc(more) + '</span>' : '') + '</div></div>' + (DED ? dx('g:' + sec, ic + ' ' + name) : '<a class="go2" href="#' + sec + '" aria-label="Open ' + esc(name) + '">›</a>') + '</div>' +
         L.slice(0, 3).map(function (x) { var hrs = x.by ? (x.by - Date.now()) / 36e5 : 99, u = safeUrl(x.play || x.watch);
           return '<div class="gl"><div class="ln">' + esc(x.t) + (x.s ? '<small>' + esc(x.s) + '</small>' : '') + '</div>' + (x.by ? '<span class="dl' + (cold ? '' : hrs < 3 ? ' hot' : hrs < 12 ? ' warm' : '') + '">' + (cold ? 'in ' : '⏰ ') + '<b>' + esc(left(x.by)) + '</b></span>' : '') +
             (DED ? x.k ? dx(x.k, x.t, x.by || Date.now() + 2592e6) : '' : u ? '<a class="play' + (x.play ? '' : ' watch') + '" href="' + esc(u) + '" target="_blank" rel="noopener">' + (x.play ? '▶ Play' : '📺 Watch') + '</a>' : '') + '</div>'; }).join('') +
@@ -653,18 +670,19 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     });
     todo.sort(function (a, b) { return a.by - b.by; });
     var H = (lv ? grp('c-live', '🔴', 'Live now', lv + (lv === 1 ? ' game' : ' games'), ME.liveL || [], '', ' live') : '') + todo.map(function (x) { return x.h; }).join(''), extra = '';
-    var ag = $('c-sp').hidden ? 0 : num('sp-n'); if (ag) { extra += row('c-t', '🔁', 'Tournaments', ag + ' to sign up again', 'Sign-ups are open again for ' + (ag === 1 ? 'a club' : ag + ' clubs') + ' that played last time', { cls: ' deck' }); }
-    var fan = $('c-fan').hidden || $('fan-n').hidden ? 0 : parseInt($('fan-n').textContent, 10) || 0; n['c-fan'] = fan; if (fan) extra += row('c-fan', '🧢', 'Daily Dugout', fan + ' to do', 'Your picks for tomorrow aren\'t in yet', { cls: ' deck' });
-    var pm = $('c-pm').hidden ? 0 : num('pm-n'); n['c-pm'] = pm; if (pm) extra += row('c-pm', '✉️', 'Messages', pm + ' new', pm === 1 ? 'An owner wrote to you' : 'Owners wrote to you', { cls: ' deck' });
-    var res = $('c-res').hidden ? 0 : num('res-n'); n['c-res'] = res; if (res) extra += grp('c-res', '📦', 'Results', res + ' new', ME.resL || [], '', ' deck');
-    var ru = !$('c-ru').hidden && !$('ru-new').hidden; n['c-ru'] = ru ? 1 : 0; if (ru) extra += row('c-ru', '☀️', 'Morning Round-Up', '', 'Today\'s paper is on the front step', { cls: ' deck' });
-    var gm = !$('c-gm').hidden, off = localStorage.getItem('sbx-gm-off') === '1'; if (gm && !off) quiet.push(row('c-gm', '😎', 'Feeling frisky?', '', 'Good matches you could start right now', { cls: ' deck' }));
+    var ag = $('c-sp').hidden ? 0 : num('sp-n'); if (ag) { extra += row('c-t', '🔁', 'Tournaments', ag + ' to sign up again', 'Sign-ups are open again for ' + (ag === 1 ? 'a club' : ag + ' clubs') + ' that played last time', { cls: ' deck', p: 'Sign up again', n: ag }); }
+    // Messages, results, the paper and the Dugout aren't lines here: their icons right above carry the same red numbers
+    var fan = $('c-fan').hidden || $('fan-n').hidden ? 0 : parseInt($('fan-n').textContent, 10) || 0; n['c-fan'] = fan;
+    var pm = $('c-pm').hidden ? 0 : num('pm-n'); n['c-pm'] = pm;
+    var res = $('c-res').hidden ? 0 : num('res-n'); n['c-res'] = res;
+    var ru = !$('c-ru').hidden && !$('ru-new').hidden; n['c-ru'] = ru ? 1 : 0;
+    var gm = !$('c-gm').hidden, off = localStorage.getItem('sbx-gm-off') === '1'; if (gm && !off) quiet.push(row('c-gm', '😎', 'Feeling frisky?', '', 'Good matches you could start right now', { cls: ' deck', p: 'Good matches' }));
     var fst = SEEN.map(function (x) { return x.by || 0; }).filter(Boolean).sort(function (a, b) { return a - b; })[0], N = SEEN.length, at = fst && new Date(fst).toLocaleString([], new Date(fst).toDateString() === new Date().toDateString() ? { hour: 'numeric', minute: '2-digit' } : { weekday: 'short', hour: 'numeric', minute: '2-digit' });
     $('due-n').hidden = !N; $('due-n').textContent = N; try { if (navigator.setAppBadge && STANDALONE) { if (N) navigator.setAppBadge(N); else navigator.clearAppBadge(); } } catch (x) { }
     $('due-sub').hidden = !N; $('due-sub').textContent = !N ? '' : N + (N === 1 ? ' game' : ' games') + ' to start' + (fst ? ' · first deadline ' + at + ' (' + left(fst) + (left(fst) === 'now' ? ')' : ' left)') : '');
-    var hid = Object.keys(DOFF).filter(function (k) { return dOff(k) && (k.charAt(0) === 'g' || ALL.some(function (x) { return dKey(x) === k; })); });
+    var hid = Object.keys(DOFF).filter(function (k) { return dOff(k) && (/^g:c-(live|mound|lg|pl|t|cup)$/.test(k) || ALL.some(function (x) { return dKey(x) === k; })); });
     var hidH = !hid.length ? '' : '<details class="dhid"' + (DOPEN ? ' open' : '') + '><summary>🙈 ' + hid.length + ' hidden from Due Up</summary>' + hid.map(function (k) { return '<button class="sec dback" data-dback="' + esc(k) + '">' + esc(DOFF[k].t) + ' · Show</button>'; }).join('') + '</details>';
-    var html = (H || '<p class="muted" style="margin:0 0 10px">✅ ' + (ALL.length ? 'Nothing else due right now.' : 'Nothing due right now for the clubs ticked under ⚡ Games due.') + '</p>') + quiet.join('') + extra + (gm && off ? '<p class="muted" style="margin:6px 0 0;font-size:13px">😎 Feeling frisky? is hidden. <a href="#" data-gm="1">Show good matches</a></p>' : '') + hidH;
+    var html = (H || '<p class="muted" style="margin:0 0 10px">✅ ' + (ALL.length ? 'Nothing else due right now.' : 'Nothing due right now for the clubs ticked under ⚡ Games due.') + '</p>') + (DED || !(quiet.length || extra) ? quiet.join('') + extra : '<div class="dqs">' + quiet.join('') + extra + '</div>') + (gm && off ? '<p class="muted" style="margin:6px 0 0;font-size:13px">😎 Feeling frisky? is hidden. <a href="#" data-gm="1">Show good matches</a></p>' : '') + hidH;
     var can = /class="dx"/.test(html) || (!DED && !!(H || extra)); if (DED && !can) { DED = 0; } $('due-edit').hidden = !can; $('due-edit').textContent = DED ? 'Done' : 'Hide…';
     if (ME.sumHtml !== html) { ME.sumHtml = html; $('due-list').innerHTML = html; }
     icons();
