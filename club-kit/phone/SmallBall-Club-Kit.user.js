@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.476.0
+// @version      1.477.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -3057,10 +3057,14 @@ html body .sbx-ssk.sbx-ssk,html body main.wrap table.t tbody tr td.sbx-ssk,html 
     if ($("sbx-sn-kit")) return shut(); shut();
     const c = chips(), m = document.createElement("div"); m.id = "sbx-sn-kit"; m.className = "sbx-sn-m"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "Club Kit on soccer");
     const ck = (k, t, v) => '<label><input type="checkbox" data-c="' + k + '"' + (v ? " checked" : "") + "> " + t + "</label>";
-    m.innerHTML = hd("🧰 Club Kit on soccer") + ck("menu", "Drop-down menus and club tabs", get("sbx-soc-menu") !== "off") + ck("chips", "Chips at the bottom", get("sbx-soc-chips") !== "off") + "<hr>" + hd("Which chips") + ck("watch", "📺 Watch Together", !c.hide.watch) + ck("chat", "💬 Chat", !c.hide.chat) + ck("cup", "⚽ Cup", !c.hide.cup) + ck("fb", "📝 Feedback", !c.hide.fb) +
+    m.innerHTML = hd("🧰 Club Kit on soccer") + clan() + ck("menu", "Drop-down menus and club tabs", get("sbx-soc-menu") !== "off") + ck("chips", "Chips at the bottom", get("sbx-soc-chips") !== "off") + "<hr>" + hd("Which chips") + ck("watch", "📺 Watch Together", !c.hide.watch) + ck("chat", "💬 Chat", !c.hide.chat) + ck("cup", "⚽ Cup", !c.hide.cup) + ck("fb", "📝 Feedback", !c.hide.fb) +
       '<label class="tq-sel">Where <select data-c="pos">' + [["br", "Bottom right"], ["tr", "Top right"], ["tl", "Top left"]].map(([v, t]) => '<option value="' + v + '"' + (c.pos === v ? " selected" : "") + ">" + t + "</option>").join("") + "</select></label><p>Chat, Feedback and where they sit are the same choice in baseball.</p><hr>" + it("/#/my/kit", "⚙️", "All Club Kit settings", tp("Baseball page"));
     m.onchange = (e) => { const k = e.target.dataset.c, v = e.target.checked; if (k === "menu" || k === "chips") put("sbx-soc-" + k, v ? null : "off"); else { const o = jget("sbx-chips"); o.hide = o.hide && typeof o.hide === "object" ? o.hide : {}; if (k === "pos") o.pos = e.target.value; else if (v) delete o.hide[k]; else o.hide[k] = 1; put("sbx-chips", JSON.stringify(o)); } draw(); };
     document.body.append(m); m.querySelector("input").focus({ preventScroll: true });
+  }
+  function clan() {   // 🛡️ the same My Clan as baseball's 🧰 menu: one login, one clan, both games
+    if (!feat("clans")) return ""; const s = jget("sbx-clan"), HQ = "https://slipnsliders.github.io/smallball-tools/clans/";
+    return (s.slug && s.mt ? it(HQ + "me/#s=" + encodeURIComponent(s.slug) + (s.owner ? "&o=" + encodeURIComponent(s.owner) : "") + "&t=" + encodeURIComponent(s.mt), "🛡️", "My Clan [" + String(s.tag || "").slice(0, 12) + "]") : it(HQ, "🛡️", "Clan HQ", tp("Clans"))) + "<hr>";
   }
   function clear() {   // off the field: a chip row that would sit on a match or the trainer waits until you scroll past it
     const ph = phone();
@@ -3412,6 +3416,45 @@ html.sbx-vin #sbx-shm .shm-hd h1 { color: #111; font: 900 32px/1.1 "Arial Black"
   if (route() === "home" && get(START) === "my" && feat("socmy")) { who().then(() => { if (signed() && route() === "home") location.replace("#/my"); }); } else if (route()) who();
   addEventListener("hashchange", tick); document.addEventListener("click", (e) => { if (e.target.closest?.("[data-theme-set]")) setTimeout(tick, 50); });
   setInterval(() => { if (!document.hidden) tick(); }, 1500);
+})();
+
+// ⚽🛡️ The owner's clan tag beside a soccer club's name, as on baseball's team page (Benton, Jan 2 2027: "Clan Tags can come over from baseball").
+// Same clan, same tag, no joining again: docs/soccer/clans.json (scripts/soccer-clans.mjs, every few minutes) says which soccer clubs wear one, matched
+// by owner. Never look a soccer club number up in a baseball list: the two games reuse numbers. READ ONLY; asks SmallBall nothing. In both kits.
+// Off: 🛡️ Clans in All settings (sbx-features clans = false, one switch for both games), or "socclan" in docs/soccer/flip.json "off".
+(() => {
+  "use strict";
+  if (!/^\/soccer(?:\/|$)/.test(location.pathname)) return;
+  try { if (window.top !== window) return; } catch (_) { return; }
+  const root = document.documentElement; if (root.hasAttribute("data-sbx-socclan")) return; root.setAttribute("data-sbx-socclan", "");
+  const URL_ = "https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/docs/soccer/clans.json", KEY = "sbx-soc-clans", HALF = 18e5;
+  const J = (k) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v && typeof v === "object" ? v : {}; } catch (_) { return {}; } };
+  const on = () => J("sbx-features").clans !== false && ![].concat(J("sbx-sport").off || []).includes("socclan");
+  const hex = (v, d) => (/^#[0-9a-f]{6}$/i.test(v || "") ? v : d);
+  const CSS = `.clubtop h1 a.sbx-socclan { display: inline-block; margin-left: 8px; padding: 2px 8px; border: 2px solid var(--cl2); border-radius: 6px; background: var(--cl1); color: var(--cl2); font: 800 15px/1.2 system-ui, sans-serif; letter-spacing: .03em; text-transform: none; text-decoration: none; vertical-align: middle; white-space: nowrap; }
+html.sbx-vin .clubtop h1 a.sbx-socclan { padding: 1px 7px; border: 1px solid #446041; border-radius: 4px; background: linear-gradient(#446041, #33492f); color: #fff; font: bold 14px/1.3 Arial, Helvetica, sans-serif; letter-spacing: 0; vertical-align: 3px; }
+.clubtop h1 a.sbx-socclan:hover { text-decoration: underline; }`;
+  let map = J(KEY).m || null, busy = false, asked = 0;
+  async function load() {
+    const c = J(KEY); if (busy || (c.m && Date.now() - c.at < HALF) || Date.now() - asked < 6e4) return; busy = true; asked = Date.now();
+    try { const r = await fetch(URL_, { credentials: "omit", signal: AbortSignal.timeout(12000) }), d = r.ok ? await r.json() : null; if (d && d.clubs && typeof d.clubs === "object") { map = d.clubs; try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), m: map })); } catch (_) {} } } catch (_) {} finally { busy = false; }
+    draw();
+  }
+  function draw() {
+    const id = (/^#\/club\/(\d+)/.exec(location.hash) || [])[1], h = id && document.querySelector("#view .clubtop h1"), was = document.querySelector(".clubtop h1 .sbx-socclan");
+    if (!h || !on()) { if (was) was.remove(); return; }
+    load();
+    const no = (/#?(\d+)/.exec(document.querySelector("#view .clubtop .cnum")?.textContent || "") || [])[1]; if (no && no !== id) return;   // the page before is still up
+    const t = map && Object.hasOwn(map, id) && Array.isArray(map[id]) ? map[id] : null, k = t ? t.join("|") : "";
+    if (was && was.dataset.k === k) return; if (was) was.remove(); if (!t || !/^[a-z0-9]{1,12}$/.test(t[0])) return;
+    if (!document.getElementById("sbx-socclan-css")) { const s = document.createElement("style"); s.id = "sbx-socclan-css"; s.textContent = CSS; document.head.append(s); }
+    const a = document.createElement("a"); a.className = "sbx-socclan"; a.dataset.k = k; a.href = "https://smallball.club/clans/clan/?c=" + t[0]; a.target = "_blank"; a.rel = "noopener"; a.textContent = String(t[1]).slice(0, 12);
+    a.title = t[4] ? "Club Kit Verified member of [" + t[1] + "] on Clan HQ" : "This club's owner is in [" + t[1] + "] on Clan HQ (not verified yet)";
+    a.style.setProperty("--cl1", hex(t[2], "#17213a")); a.style.setProperty("--cl2", hex(t[3], "#facc15"));
+    const f = h.querySelector("img.flag"); if (f) f.before(a, " "); else h.append(a);
+  }
+  const go = () => { const v = document.getElementById("view"); if (v) new MutationObserver(draw).observe(v, { childList: true }); addEventListener("hashchange", draw); draw(); setInterval(() => { if (!document.hidden) draw(); }, 3000); };
+  if (document.readyState === "loading") addEventListener("DOMContentLoaded", go); else go();
 })();
 
 // 🧩 Soccer lineup builder (Benton, Jan 1 2027: "How does the current formation builder look? Can we improve on that? Displaying all the skills easily
@@ -5177,7 +5220,7 @@ const SBX_MOBILE = true;
   // skins), one at a time and only as many as needed; (2) uses the spare room it holds back ("sbx-spare"), which the other
   // kit scripts may also use; (3) keeps the value in this tab and in IndexedDB ("o:" + key) and puts it back once there is room.
   // `was` = what page storage held at that moment: if that has changed since, someone saved something newer and it wins.
-  const KS_COPIES = ["sbx-box-v2", "sbx-dash-cache", "sbx-potg-v1", "sbx-skins-rot", "sbx-park-cache-v1", "sbx-clan-owners", "sbx-shared-logos", "sbx-hands"];
+  const KS_COPIES = ["sbx-box-v2", "sbx-dash-cache", "sbx-potg-v1", "sbx-skins-rot", "sbx-park-cache-v1", "sbx-clan-owners", "sbx-soc-clans", "sbx-shared-logos", "sbx-hands"];
   // 📈 The training records grow by themselves (about 250 KB a club). They never take the room held back for settings: what
   // doesn't fit goes straight to (3), so one more day of training can't block a switch.
   const KS_LOGS = /^sbx-(tplog-v1|traintrack|bud-log)$/;
@@ -5317,7 +5360,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.476.0";   // filled in by the build
+  const KIT_VERSION = "1.477.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -5522,7 +5565,7 @@ const SBX_MOBILE = true;
     ["plhq", "⭐ Pro League HQ: one page (SmallBall.club ▾ menu, the PL Scout card on the Games page, and a ⭐ Pro League part on your club's page) with every ProLeague game you still have to start, the ones your opponents still have to start against you, and each opponent's record and form (ProLeague + BigLeague, ProLeague only or good matches)"],
     ["daylead", "📅 Today's leaders on the Leagues page (📊 Stats): today's and yesterday's top hitters and pitchers (hits, homers, RBI, strikeouts, fastest pitch, shutout innings)"], ["nohit", "🎯 No-hitters and 🏆 perfect games: a SmallCast slide with the latest, the whole history under 🏅 Honors in 📊 Stats on the Leagues page, and trophies by the pitchers and clubs who threw them"],
     ["tabs", "🗂️ Quick tabs: your picked clubs as tabs beside SmallBall's club picker"], ["selector", "🔽 Club picker: easy to read, most recent clubs first"], ["logos", "🖼️ Club logos next to club names"], ["newclub", "🆕 New clubs today: a strip in the Team Explorer listing every club founded today"], ["explook", "🔭 Team Explorer in your SmallBall look: Dark mode carries over, a sticky filter bar, tidier table and the New clubs today strip"], ["team05", "🏠 New page layouts: your team page, Help, Shop and News in the same layout as Home Plate and Leagues, in the 2005 look or Modern. Add or move kit features with 🧩 Build my page"], ["peaks", "🏅 Peak badges on team pages, like 2005: a spinning 9★ or 10★ for a club's best-ever stars and the highest ProLeague it has reached, each with a label"], ["honor", "🎖️ Honor badge on every club's page: SBPR (SmallBall Power Rating, this season) with its 🥇🥈🥉 tier, and Honor (the stars of the clubs it has beaten, whole career), linked to the Honor List"], ["logotrim", "✂️ Trim white boxes off logos: a round patch or badge on a white square gets see-through corners (only the white touching the outside edge)"], ["noflags", "🚩 Hide country flags next to club names (off to start)"], ["nokits", "⚪ Hide the round team-color badges (off to start; a club's logo still shows)"], ["logoshare", "🤝 Shared club logos: share yours, and see the ones other Club Kit users shared"], ["kitlogos", "🖼 Club logos in more places: the Team Explorer (list and club drawer) and the Season page standings show each club's logo in place of its team-color badge"],
-    ["dash", "🧢 Club dashboard: a card for each of your clubs at the top of the club page"], ["season", "⏳ Season clock: how long the season has left"], ["tier", "📶 Tier watch: how close each club is to its next star tier"], ["train", "⏰ Train times: when each club can train again"], ["totop", "⬆ Back-to-top button (bottom right) that takes you back up to your club cards"], ["clans", "🛡️ Clans: My Clan in the menus, the owner's clan tag next to the club name on team pages, and a one-time note when one of your clubs carries an old clan's tag"], ["explorer", "🔭 Explorer link in the top menu (the site's Team explorer, normally only in the footer)"], ["scout", "🔎 Scouting report (record, lineup card, hot and cold, pitching) and ⚔️ rivalry on other clubs' pages"], ["alerts", "🔔 Alerts and inbox: charges, the Bell, wagers and tournament matches (top right)"], ["tplan", "🧰 Trainer’s Assistant Kit: the 📋 Trainer’s Assistant ClipBoard (training plans, roles, presets, weekly schedule) on your club page and both trainers, its guide on the Standard Trainer, and a live board under the trainer"], ["hotcold", "🔥🧊 Hot and cold tags in the squad (last 10 games vs the 15 before)"],
+    ["dash", "🧢 Club dashboard: a card for each of your clubs at the top of the club page"], ["season", "⏳ Season clock: how long the season has left"], ["tier", "📶 Tier watch: how close each club is to its next star tier"], ["train", "⏰ Train times: when each club can train again"], ["totop", "⬆ Back-to-top button (bottom right) that takes you back up to your club cards"], ["clans", "🛡️ Clans: My Clan in the menus, the owner's clan tag next to the club name on team pages (soccer clubs too), and a one-time note when one of your clubs carries an old clan's tag"], ["explorer", "🔭 Explorer link in the top menu (the site's Team explorer, normally only in the footer)"], ["scout", "🔎 Scouting report (record, lineup card, hot and cold, pitching) and ⚔️ rivalry on other clubs' pages"], ["alerts", "🔔 Alerts and inbox: charges, the Bell, wagers and tournament matches (top right)"], ["tplan", "🧰 Trainer’s Assistant Kit: the 📋 Trainer’s Assistant ClipBoard (training plans, roles, presets, weekly schedule) on your club page and both trainers, its guide on the Standard Trainer, and a live board under the trainer"], ["hotcold", "🔥🧊 Hot and cold tags in the squad (last 10 games vs the 15 before)"],
     ["alert", "🔖 Ready to train: the browser tab's title tells you when a club can train"], ["parks", "🏟️ Stadium records on the club page"], ["hillcard", "⛰️ Hold the Hill card (bottom right): your ladder spot, who you can charge, your Club Bucks. Also 🏆 Keep the Cup on soccer club pages"], ["hillmini", "🃏 Mini Hill & Farm cards: one line and one button each, ▸ Full for the whole card"], ["hillpage", "⛰️ Hold the Hill full page: the whole Hill inside SmallBall (your spot and who you can charge, the ladder, results, Club Bucks, the book). Opens from the Hill cards' 📊 links and the Hill menu link"], ["tourpage", "🏆 Tournaments full page: live brackets inside SmallBall (your matches with ▶ Start, who's in, the whole bracket, scramble scorecards). Opens from the tournament cards' 🗂️ links, the 🏆 chip and the Tournaments menu link"], ["achtidy", "🎖 Tidy the Achievements section: medals on your stadium cards, Country tour shows where you've played, Earned badges first"], ["games", "📅 Season games views on the club page"],
     ["opps", "🆚 Most played opponents"], ["squadtp", "🔋 TP column in the squad"], ["lnf", "🧬 Learn and forget rates: how fast each of your own men learns and forgets each skill. In the Training log, the player window and the Rookie ticket box, and when you hover a skill in the squad list and the trainers"], ["squadview", "🔀 Squad: Skills / Stats views"], ["mood", "🙂 Mood faces in the squad"], ["pitching", "🥎 Pitching stats in the squad"], ["compare", "🗓️ Compare two date ranges"], ["recap", "📊 Training Effectiveness for your clubs"], ["notes", "📝 Team notes"], ["teamtabs", "🗂️ Team page tabs on computers: 🧢 Squad & Lineup (the Lineup Builder right under the squad), 📈 Games & Trends, 🏟 Stadiums, 🎒 Inventory & Tickets, 🏅 Achievements, 🔋 Passive and ☰ All (off = the whole page in one scroll; phones and iPads always have tabs)"], ["livebar", "🚥 Live games bar: stack, row or hide"], ["grades", "🌈 Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
     ["cd", "⏲️ Game countdown: when each club can play again"], ["cdding", "🛎️ Chime when a club can play again (off to start)"], ["cdhide", "🙈 Hide scores of games still on the air behind their countdown (click to reveal)"],
@@ -9622,6 +9665,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.477.0", d: "Jan 2", sw: ["clans"], items: ["🛡️ <b>Clan tags on soccer clubs.</b> If an owner is in a clan, the tag now sits next to the soccer club's name too, and opens the clan's page. It's the same clan as in baseball, so there's nothing to join again.", "🧰 <b>My Clan is in the 🧰 menu</b> on every soccer page."] },
     { v: "1.476.0", d: "Jan 2", k: "big", t: "⚽ THE REST OF CLUB KIT SOCCER", sw: ["socskins", "socfans", "sochead", "socsquad", "socstars", "soclog", "socfin", "socguide", "socbooth"], items: ["🏟 <b>Four more grounds to watch on:</b> Big Night, The Old Ground, South American and Cape Verde. Pick one under Options in a match. Goals set off fireworks in the club's colors, and each club gets its own loud end with flags and flares.", "📌 <b>The score stays in view:</b> scroll down a match and the scoreboard sticks at the top, down to one thin row.", "🪪 <b>The soccer team page matches baseball's:</b> one box with the stars, kit, buttons and season numbers, and a Skills / Stats / All switch over your men.", "⭐ <b>Star decimals, tier colors and 2005 star stacks</b> on the soccer pages.", "📜 <b>Soccer Training Log:</b> a Skill Board, a Gains & Loss Factory, and Learn & Forget for your own men. Gains and losses start counting on your first visit, in that browser.", "✅ <b>Finish training</b> in both trainers waits for the last reps to save, then shows what every man gained. A short walk-through explains the stations the first time.", "🎙 <b>The soccer booth:</b> Miles, Boots and Gunnar call the match out loud. It's silent until you press Booth under Options.", "🎨 Every man in a match has his own skin tone again. SmallBall's match page was giving them all the same one."] },
     { v: "1.475.0", d: "Jan 2", sw: ["socdrills"], items: ["📍 <b>“Send him to” works for every man now (soccer trainers).</b> It used to turn away a man with under 5 TP while carrying him worked. If he can’t go, it says why.", "🪪 <b>Click a man and his card opens in the soccer Standard Trainer too,</b> on phones and computers, with Send him to always in view.", "🎯 <b>The shooting line keeps its order.</b> One man shoots until his TP is gone, and the list says who is Shooting and who is On deck."] },
     { v: "1.474.0", d: "Jan 2", k: "big", t: "⚽🏠 SOCCER GETS ITS OWN HOME PAGE AND MY SMALLBALL", sw: ["sochome", "socmy", "socnav", "socchips"], items: ["🏠 <b>A soccer home page,</b> laid out like baseball's: the season strip, the big My SmallBall button, and the orange, blue and green columns with soccer men in the pictures. ↩ at the top brings SmallBall's own page back.", "🧢 <b>My SmallBall for soccer:</b> a Soccer Round-Up paper, the newest chat and forum posts, and every soccer club you own with its stars, TP, BigLeague place, Cup spot and last match. Play and Train pick the right club.", "⚡ <b>Due up:</b> Cup matches you can start, your match on the air, and how many clubs share your stars.", "🧭 <b>Baseball's menu is on the soccer pages,</b> with the same drop-downs. Phones get one ☰ MENU button.", "💬 <b>The bottom buttons too:</b> Watch Together, soccer's own Chat, Keep the Cup, Club Kit and Feedback. They stay off the pitch during matches. 🧰 picks which ones you see."] },

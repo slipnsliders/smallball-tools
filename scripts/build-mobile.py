@@ -47,7 +47,7 @@ EDITIONS = {
 
 
 # the same soccer files the computer kit runs, in the order they need each other (skins before cast and goals)
-SOCCER = ("look", "skins-art", "skins", "cast", "fans", "goals", "booth-lines", "booth-art", "booth", "speed", "logos", "cup", "leagues", "log", "head", "squad", "stars", "nav", "home", "lineup", "drills", "st", "guide", "finish")
+SOCCER = ("look", "skins-art", "skins", "cast", "fans", "goals", "booth-lines", "booth-art", "booth", "speed", "logos", "cup", "leagues", "log", "head", "squad", "stars", "nav", "home", "clan", "lineup", "drills", "st", "guide", "finish")
 
 
 def read(name):
