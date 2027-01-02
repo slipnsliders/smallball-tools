@@ -63,15 +63,22 @@ window.SimShare = (function () {
   }
   function many(p, O, k, pics, who) {
     var x = p.x, n = O.length, wn = 0, ls = 0, live = O.filter(function (o) { return o.live; }).length, ch = O.filter(function (o) { return o.st === 'CHAMPION'; }).length; O.forEach(function (o) { wn += o.nw; ls += o.nl; });
-    p.text(who ? who + '\'s clubs' : 'My clubs', FS, 72, 64, 336, '#fff', W - 128); p.text(wn + '-' + ls + (k ? ' on ' + day(k) : ' this weekend') + ' · ' + (ch ? plural(ch, 'title') + (live ? ', ' : '') : '') + (live || !ch ? live + ' of ' + n + ' still in' : ''), FC, 52, 64, 404, GOLD, W - 128);
-    var cols = n > 9 ? 2 : 1, rows = Math.ceil(n / cols), top = 436, gap = 12, cw = (W - 128 - (cols - 1) * 16) / cols, rh = Math.min(150, (H - 164 - top) / rows), h = rh - gap;
+    p.text(who ? who + '\'s clubs' : 'My clubs', FS, 72, 64, 328, '#fff', W - 128); p.text(wn + '-' + ls + (k ? ' on ' + day(k) : ' this weekend') + ' · ' + (ch ? plural(ch, 'title') + (live ? ', ' : '') : '') + (live || !ch ? live + ' of ' + n + ' still in' : ''), FC, 50, 64, 392, '#fff', W - 128);
+    // heights come from tall(): a card with lots of clubs gets longer instead of smaller print
+    // grouped by bracket (Benton, Jan 1, 2027: "All team Share card needs to group by bracket"), top bracket first
+    var GR = [4, 3, 2, 1, 6, 5].map(function (b) { return { b: b, O: O.filter(function (o) { return o.c.bk === b; }) }; }).filter(function (g) { return g.O.length; }), cols = n + GR.length * .6 > 9 ? 2 : 1, rows = GR.reduce(function (a, g) { return a + Math.ceil(g.O.length / cols); }, 0), top = 424, hd = 58, gap = 10, cw = (W - 128 - (cols - 1) * 16) / cols, rh = Math.min(132, (H - 152 - top - GR.length * hd) / rows), h = rh - gap, yy = top, AT2 = [];
+    GR.forEach(function (g) {
+      var a = g.O.filter(function (o) { return o.live; }).length, t = g.O.some(function (o) { return o.st === 'CHAMPION'; }) ? '' : a + ' of ' + g.O.length + ' still in'; x.fillStyle = '#2a3c66'; x.fillRect(64, yy + hd - 10, W - 128, 2); p.text(B.names[g.b], FC, 38, 64, yy + 40, GOLD, 600); if (t) p.text(t, FC, 30, W - 64, yy + 40, DIM, 300, 'right'); yy += hd;
+      g.O.forEach(function (o, i) { AT2[O.indexOf(o)] = [64 + (i % cols) * (cw + 16), yy + Math.floor(i / cols) * rh]; }); yy += Math.ceil(g.O.length / cols) * rh;
+    });
     O.forEach(function (o, i) {
-      var X = 64 + Math.floor(i / rows) * (cw + 16), Y = top + (i % rows) * rh, d = Math.min(h - 16, 104), tx = X + 24 + d + 14, col = COL[o.k], sz = Math.min(cols > 1 ? 30 : 42, h * .4), tag = { g: 'IN', w: 'IN, 1 LOSS', o: o.gone ? 'NOT IN' : 'OUT', c: o.st }[o.k];
+      var X = AT2[i][0], Y = AT2[i][1], d = Math.min(h - 10, 104), tx = X + 24 + d + 14, col = COL[o.k], sz = Math.min(cols > 1 ? 30 : 42, h * .4), tag = { g: 'IN', w: 'IN, 1 LOSS', o: o.gone ? 'NOT IN' : 'OUT', c: o.st }[o.k];
       p.box(X, Y, cw, h, 12, '#0c1730'); x.save(); p.box(X, Y, cw, h, 12); x.clip(); x.fillStyle = col; x.fillRect(X, Y, 12, h); x.restore(); x.globalAlpha = o.k === 'o' ? .6 : 1; p.logo(o.c, pics[i], X + 24, Y + (h - d) / 2, d); x.globalAlpha = 1;
       x.font = FC.replace('$', sz + 'px'); var tw = x.measureText(tag).width; p.text(o.c.n, FX, sz, tx, Y + h / 2 - sz * .12, o.k === 'o' ? '#c9d2e6' : '#fff', X + cw - tx - 16 - (cols > 1 ? 0 : tw + 20), 'left', 22);
       var r = o.G.map(function (g) { var q = two(g, o.c.id); return (q[0].s > q[1].s ? 'W ' : 'L ') + q[0].s + '-' + q[1].s; }), y2 = Y + h / 2 + sz * .98, mx = X + cw - tx - 16 - (cols > 1 ? tw + 14 : 0); x.font = FC.replace('$', sz + 'px'); var t = r.join('   '); if (!r.length) t = 'No game'; else if (x.measureText(t).width > mx) t = o.nw + '-' + o.nl;
       p.text(t, FC, sz, tx, y2, DIM, mx, 'left', 18); p.text(tag, FC, sz, X + cw - 16, cols > 1 ? y2 : Y + h / 2 + sz * .32, col, 400, 'right', 18); });
   }
+  function tall(O) { var C = {}; O.forEach(function (o) { C[o.c.bk] = (C[o.c.bk] || 0) + 1; }); var K = Object.keys(C), cols = O.length + K.length * .6 > 9 ? 2 : 1; return Math.max(1350, 576 + K.length * 58 + 84 * K.reduce(function (a, k) { return a + Math.ceil(C[k] / cols); }, 0)); }
   function clubs(id) {   // this owner's clubs in the cup, the ones still going first
     var L = B.owns(id), X = D.in.filter(function (c) { return c.id === id || L.indexOf(c.id) >= 0; }); return X;
   }
@@ -79,7 +86,7 @@ window.SimShare = (function () {
     var run = ++RUN, k = AT.k, cv = el.querySelector('canvas'), c = D.in.filter(function (x) { return x.id === AT.id; })[0], R = { c: 0, g: 1, w: 2, o: 3 }, O = AT.all ? clubs(AT.id).map(function (x) { return stand(x, k); }).sort(function (a, b) { return R[a.k] - R[b.k] || b.c.st - a.c.st; }) : [stand(c, k)]; FILE = null; busy(true);
     var F = document.fonts && document.fonts.load ? Promise.race([Promise.all([FS, FC, FB, FX].map(function (f) { return document.fonts.load(f.replace('$', '40px')); })), new Promise(function (ok) { setTimeout(ok, 4000); })]).catch(function () { }) : 0;
     return Promise.all([F, img(root + 'img/sat.webp'), img(root + 'img/cup.webp'), Promise.all(O.map(function (o) { return logo(o.c.id); })), AT.all ? '' : star(O[0])]).then(function (X) {
-      if (run !== RUN) return; var c2 = document.createElement('canvas'); c2.width = W; c2.height = H; var p = pen(c2); frame(p, k, X[1], X[2]); if (AT.all) many(p, O, k, X[3], B.own(AT.id)); else one(p, O[0], k, X[3][0], X[4]);
+      if (run !== RUN) return; H = AT.all ? tall(O) : 1350; cv.height = H; var c2 = document.createElement('canvas'); c2.width = W; c2.height = H; var p = pen(c2); frame(p, k, X[1], X[2]); if (AT.all) many(p, O, k, X[3], B.own(AT.id)); else one(p, O[0], k, X[3][0], X[4]);
       cv.getContext('2d').drawImage(c2, 0, 0); cv.setAttribute('aria-label', 'Share card. ' + O.map(function (o) { return o.c.n + ': ' + o.nw + ' and ' + o.nl + ', ' + o.st.toLowerCase(); }).join('. '));
       return new Promise(function (ok) { c2.toBlob(function (b) { if (run === RUN) { FILE = b && new File([b], ('sim-cup-' + D.n + '-' + (AT.all ? (B.own(AT.id) || 'my') + '-clubs' : c.n) + (k ? '-' + day(k) : '')).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+$/, '') + '.png', { type: 'image/png' }); busy(false); } ok(); }, 'image/png'); });
     }).catch(function () { if (run === RUN) say('The card didn\'t draw. Close this and try again.'); });
