@@ -263,7 +263,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   </div>
   <div class="card" id="c-soc" hidden><h2>⚽ Soccer<span class="stc" id="st-soc"></span></h2>
     <label class="tog"><input type="checkbox" id="t-soc"> ⚽ Soccer in SB Alerts</label>
-    <div id="soc-on"><p class="muted" style="margin:0 0 6px">An alert when your soccer club is charged in Keep the Cup (and when it has to be started by), and the final score of every match it plays, once the match has been shown.</p>
+    <div id="soc-on"><p class="muted" style="margin:0 0 6px">An alert when your soccer club is charged in Keep the Cup (and when it has to be started by), when its <a href="../soccer/slowpitch/">Slow Pitch Soccer</a> match opens or is running out of time, and the final score of every match it plays, once the match has been shown.</p>
       <div id="soc-clubs"></div><div id="soc-sug"></div>
       <label for="soc-add">Add a soccer club</label><div class="row"><input id="soc-add" inputmode="numeric" maxlength="9" placeholder="soccer club number" style="flex:1"><button class="go" id="b-soc" style="margin-top:0">➕ Add</button></div>
       <p class="muted" style="margin:6px 0 0;font-size:13px">It's not your baseball number: it's at the end of your soccer club page's address. Pick 📧 or 📲 for soccer under <a href="#" id="soc-way">How you get each alert</a>.</p></div>
@@ -1383,7 +1383,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
       (ME.scl ? '<tr><td>🎓 College League (your window opens, games you start, last call, finals)<br><small class="muted">These are ours, not official SCL notices. SCL sends its own emails: <a href="https://scl.smallball.fans/owner/notifications" target="_blank" rel="noopener">SCL email settings</a></small></td><td class="c muted">–</td>' + ph('g') + '</tr>' : '') +
       (ME.lgMail ? '<tr><td>⚾ Lockout League' + (ME.lgMail === 'no' ? '' : '<select id="ev-lgk" aria-label="Which Lockout League emails">' + [['yes', 'Every email'], ['series', 'Series emails only']].map(function (x) { return '<option value="' + x[0] + '"' + (ME.lgMail === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>') + '</td><td class="c"><input type="checkbox" id="ev-lg"' + (ME.lgMail !== 'no' ? ' checked' : '') + '></td>' + ph('l') + '</tr>' : '') +
       (ME.cfbMail ? '<tr><td>🏈 CFB Playoff</td><td class="c"><input type="checkbox" id="ev-cfb"' + (ME.cfbMail === 'yes' ? ' checked' : '') + '></td>' + ph('b') + '</tr>' : '') +
-      (socWay() ? '<tr><td>⚽ Soccer (your club is charged in Keep the Cup, and your matches\' final scores)</td><td class="c"><input type="checkbox" id="ev-soc"' + (ME.soc.mail === 'yes' ? ' checked' : '') + '></td>' + ph('s') + '</tr>' : '') +
+      (socWay() ? '<tr><td>⚽ Soccer (your club is charged in Keep the Cup, its Slow Pitch Soccer match opens, and your matches\' final scores)</td><td class="c"><input type="checkbox" id="ev-soc"' + (ME.soc.mail === 'yes' ? ' checked' : '') + '></td>' + ph('s') + '</tr>' : '') +
       (ME.world ? '<tr><td>🌍 Around the World (your club beats a new country, and where to go next)</td><td class="c"><input type="checkbox" id="ev-we"' + (ME.world === 'yes' ? ' checked' : '') + '></td>' + ph('w') + '</tr>' : '') +
       WAYS.map(function (w) {
       return '<tr><td>' + w[1] + '</td><td class="c"><input type="checkbox" data-w="e' + w[0] + '"' + (ME.noMail.indexOf(w[0]) < 0 ? ' checked' : '') + '></td>' +

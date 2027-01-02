@@ -4107,7 +4107,7 @@ async function republicRoute(req, env) {
 // ⚽🐢 Slow Pitch Soccer (Benton, Jan 2, 2027: a seasonal tournament open to any soccer club, "Slow pitch's brother"), smallball.club/soccer/slowpitch/.
 // Every rule is in art/slowsoccer.mjs; the sign-in is the SB Alerts one, like Keep the Cup. Whose club it is goes on trust, like there.
 //   GET  /soccer-slow                                 { cup: the sign-ups, the bracket and past champions }, no emails
-//   POST { do: 'me', email, k }                       your clubs (mine), and ones you have in the Soccer Republic (known)
+//   POST { do: 'me', email, k }                       your clubs (mine), ones you have in the Soccer Republic (known), soccer clubs with SB Alerts on (bell)
 //   POST { do: 'in', email, k, club, owner, auto }    sign up, or change it (auto = every season)     POST { do: 'out', email, k, club }
 //   POST { key, do: 'all' | 'date' | 'auto' | 'stop' | 'win' | 'undo' | 'drop' | 'unblock', … }   admin key = SHARED_SECRET (soccer/slowpitch/admin/)
 // Kept in the CARDBOX storage ('slowsoccer'); KV `slowsoccer` is a copy for when that doesn't answer. slowTick does what republicTick does.
@@ -4140,7 +4140,7 @@ async function slowSoccerRoute(req, env) {
   } else r = act === 'out' ? await slowStep(env, { do: 'out', club, e }) : await box();
   if (!r.ok) return out({ error: r.error || down }); let known;
   if (act === 'me') { const R = JSON.parse((await kv.get('republic').catch(() => null)) || '{}').c || {}, re = await mark('republic'); known = Object.keys(R).filter((n) => R[n].e === re).map((no) => ({ no, sb: R[no].sb, owner: R[no].owner })); }
-  return out({ ok: true, mine: N.mine(r.Z, e), known, cup: N.view(r.Z, Date.now()) });
+  return out({ ok: true, mine: N.mine(r.Z, e), known, bell: me.soc, cup: N.view(r.Z, Date.now()) });
 }
 
 // 👋 Welcome Wagon (Benton, Dec 28, 2026: "meaningfully reach them and charge the community to bring them in"): who is welcoming which new

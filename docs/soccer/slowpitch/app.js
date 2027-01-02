@@ -6,7 +6,7 @@
   const BOT = 'https://smallball-bot.bamafan425.workers.dev', SENT = window.sbxCodeSent('sim'), HOUR = 36e5;
   const store = { get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }, set(k, v) { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch (e) { } } };
   const api = (path, body) => fetch(BOT + path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' }).then((r) => r.json()).catch(() => ({ ok: false, error: 'That didn’t go through. Check your connection and try again.' }));
-  let ME = store.get('sbx-alerts-me'), C = null, MINE = null, KNOWN = [], F = {}, busy = false, step = '', form = false, err = '', good = '', tab = ''; if (ME && !(ME.e && ME.k)) ME = null;
+  let ME = store.get('sbx-alerts-me'), C = null, MINE = null, KNOWN = [], BELL = null, F = {}, busy = false, step = '', form = false, err = '', good = '', tab = '', RING = ''; if (ME && !(ME.e && ME.k)) ME = null;
   if (!ME && SENT.get()) step = 'code';
   const day = { weekday: 'short', month: 'short', day: 'numeric' }, at = (t, o, z) => new Date(t).toLocaleString('en-US', Object.assign({ hour: 'numeric', minute: '2-digit' }, o, z ? { timeZone: z } : {}));
   const when = (t) => { const e = at(t, day, 'America/New_York'), y = at(t, day); return e + ' Eastern' + (e === y ? '' : ' (' + y + ' your time)'); };
@@ -43,8 +43,8 @@
     else if (!MINE) h = note + (busy ? '<p class="note">Looking up your clubs…</p>' : `<button class="b one-main" data-do="again">Try again</button>`);
     else {
       const L = MINE.list, K = KNOWN.filter((x) => !isMe(x.no)), running = on() && !C.on.champ, full = L.length >= C.max;
-      h = note + MINE.on.map((x) => due(x.no)).join('') + (L.length ? `<h3>In the next bracket</h3>` : '') + L.map((x) => `<div class="row me"><div><b>${esc(x.sb)}</b><small>${esc(x.owner)} · ${x.auto ? 'signs up every season by itself' : 'this one only'}</small></div><div class="r"><button class="ln" style="margin:0 0 0 12px" data-auto="${esc(x.no)}"${dis}>${x.auto ? 'Just this one' : 'Every season'}</button><button class="ln" style="margin:0 0 0 12px" data-out="${esc(x.no)}"${dis}>Take out</button></div></div>`).join('');
-      if (!full && (form || !L.length)) h += `<form id="in"><h3>${running ? 'Sign up for the next bracket' : L.length ? 'Add your second club' : 'Sign up your club'}</h3><label for="club">Your soccer club</label><input id="club" list="clubs" autocomplete="off" maxlength="80" placeholder="Pick it, or type its number" value="${esc(K[0] ? K[0].sb + ' · ' + K[0].no : '')}"><label for="owner">Your name, as other owners know you</label><input id="owner" maxlength="30" value="${esc((L[0] || MINE.on[0] || K[0] || {}).owner || '')}"><label class="ck"><input type="checkbox" id="auto"> Sign me up every season</label><button class="b one-main"${dis}>${busy ? 'Signing up…' : 'Sign up'}</button></form>`;
+      h = note + MINE.on.map((x) => due(x.no)).join('') + (L.length ? `<h3>In the next bracket</h3>` : '') + L.map((x) => `<div class="row me"><div><b>${esc(x.sb)}</b><small>${esc(x.owner)} · ${x.auto ? 'signs up every season by itself' : 'this one only'}</small></div><div class="r"><button class="ln" style="margin:0 0 0 12px" data-auto="${esc(x.no)}"${dis}>${x.auto ? 'Just this one' : 'Every season'}</button><button class="ln" style="margin:0 0 0 12px" data-out="${esc(x.no)}"${dis}>Take out</button></div></div>`).join('') + bells();
+      if (!full && (form || !L.length)) h += `<form id="in"><h3>${running ? 'Sign up for the next bracket' : L.length ? 'Add your second club' : 'Sign up your club'}</h3><label for="club">Your soccer club</label><input id="club" list="clubs" autocomplete="off" maxlength="80" placeholder="Pick it, or type its number" value="${esc(K[0] ? K[0].sb + ' · ' + K[0].no : '')}"><label for="owner">Your name, as other owners know you</label><input id="owner" maxlength="30" value="${esc((L[0] || MINE.on[0] || K[0] || {}).owner || '')}"><label class="ck"><input type="checkbox" id="auto"> Sign me up every season</label>${BELL ? '<label class="ck"><input type="checkbox" id="ring" checked> 🔔 Alert me when my match opens</label>' : ''}<button class="b one-main"${dis}>${busy ? 'Signing up…' : 'Sign up'}</button></form>`;
       else if (!full) h += `<button class="ln" data-do="add">Add your second club</button>`; h += `<button class="ln" data-do="leave">Sign out</button>`;
     }
     const keep = [...$('me').querySelectorAll('input')].map((x) => [x.id, x.type === 'checkbox' ? x.checked : x.value]); $('me').innerHTML = h; $('you').removeAttribute('aria-busy');
@@ -64,10 +64,17 @@
     $('list').innerHTML = C.list.map((c, i) => `<div class="row ${isMe(c.no) ? 'me' : ''}"><div><b>${link(c.no, esc(c.sb))}</b><small>${esc(c.owner)}</small></div><div class="r">${c.wait ? 'Waiting list' : i + 1}</div></div>`).join('') || `<p class="note" style="margin:0">Nobody yet. It takes ${C.min} clubs to start.</p>`;
     $('champs').hidden = !C.past.length; $('past').innerHTML = [...C.past].reverse().map((p) => `<div class="row"><div><b>🏆 ${esc(p.sb)}</b><small>${esc(p.owner)} · beat ${esc(p.up)} in the final</small></div><div class="r">Bracket ${p.n}, ${p.size} clubs<br>${esc(new Date(p.at).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }))}</div></div>`).join('');
   }
+  // 🔔 alerts when a match opens, from SB Alerts (Tournament Central 4.78): one tap, and the bot says which clubs have them on already
+  const bell = (no) => BELL.includes(no);
+  async function ring(no) {
+    const r = await api('/league/web', { city: 'alerts:', do: 'soccon', email: ME.e, k: ME.k, club: no }); if (!r.ok || !r.soc) return (r.error || 'That didn’t go through. Try again in a minute.');
+    BELL = r.soc.clubs; const p = (r.push || '').includes('s'), m = r.soc.mail === 'yes'; RING = p && m ? 'by email and on your phone' : p ? 'on your phone' : 'by email'; return '';
+  }
+  const bells = () => { if (!BELL) return ''; const L = [...new Map([...(on() && !C.on.champ ? MINE.on : []), ...MINE.list].map((x) => [x.no, x])).values()], off = L.filter((x) => !bell(x.no)); return !L.length ? '' : off.length ? off.map((x) => `<div class="row me"><div><b>🔔 Alerts for ${esc(x.sb)}</b><small>When its match opens, when time is running out, and its results.</small></div><div class="r"><button class="ln" style="margin:0 0 0 12px" data-bell="${esc(x.no)}"${busy ? ' disabled' : ''}>Turn on</button></div></div>`).join('') : '<p class="note">🔔 Alerts are on. <a href="../../alerts/">Change them in SB Alerts</a>.</p>'; };
   const draw = () => { if (C) { top(); bracket(); rest(); } you(); };
   async function ask(body) {   // one thing at a time; true when it went through
     if (busy || !ME) return false; busy = true; err = good = ''; you(); const r = await api('/soccer-slow', Object.assign({ email: ME.e, k: ME.k }, body)); busy = false;
-    if (r.ok) { C = r.cup; MINE = r.mine; if (r.known) KNOWN = r.known; draw(); return true; } if (r.signin) { ME = MINE = null; store.set('sbx-alerts-me', null); step = ''; } err = r.error || 'That didn’t go through. Try again in a minute.'; you(); return false;
+    if (r.ok) { C = r.cup; MINE = r.mine; if (r.known) KNOWN = r.known; if (r.bell) BELL = r.bell; draw(); return true; } if (r.signin) { ME = MINE = null; store.set('sbx-alerts-me', null); step = ''; } err = r.error || 'That didn’t go through. Try again in a minute.'; you(); return false;
   }
   async function sign() {
     const code = step === 'code', v = $(code ? 'code' : 'email').value.trim(); if (!v || busy) return; busy = true; err = ''; you();
@@ -79,13 +86,15 @@
   document.addEventListener('submit', async (e) => {
     e.preventDefault(); if (e.target.id === 'sign') return sign(); if (busy) return; const t = $('club').value.trim(), no = (/(\d+)\s*$/.exec(t) || [])[1] || Object.keys(F).find((n) => F[n].n.toLowerCase() === t.toLowerCase()), owner = $('owner').value.trim(); good = '';
     if (!no) { err = 'Pick your soccer club from the list, or type its number.'; return you(); } if (owner.length < 2) { err = 'Type your name, the way other owners know you.'; return you(); }
-    if (await ask({ do: 'in', club: no, owner, auto: $('auto').checked })) { form = false; good = 'You’re in. Good luck!'; you(); }
+    const wants = $('ring') && $('ring').checked; if (!(await ask({ do: 'in', club: no, owner, auto: $('auto').checked }))) return; form = false; good = 'You’re in. Good luck!'; you(); if (!wants || bell(no)) return;
+    busy = true; you(); const why = await ring(no); busy = false; if (why) err = 'Your club is in, but its alerts aren’t on. ' + why; else good = 'You’re in, and we’ll tell you ' + RING + ' when your match opens. Good luck!'; you();
   });
   document.addEventListener('click', async (e) => {
     const b = e.target.closest('button'); if (!b || busy) return; const d = b.dataset;
     if (d.tab) { tab = d.tab; $('br').scrollLeft = 0; bracket(); } else if (d.do === 'email') { SENT.clear(); step = err = ''; you(); } else if (d.do === 'again') ask({ do: 'me' }); else if (d.do === 'add') { form = true; err = good = ''; you(); $('club').focus(); }
     else if (d.do === 'leave') { ME = MINE = null; step = err = good = ''; store.set('sbx-alerts-me', null); draw(); }
     else if (d.auto) { const x = MINE.list.find((y) => y.no === d.auto); if (await ask({ do: 'in', club: x.no, owner: x.owner, auto: !x.auto })) { good = x.auto ? 'Saved. Just this one.' : 'Saved. You’re in every season until you take it out.'; you(); } }
+    else if (d.bell) { busy = true; err = good = ''; you(); const why = await ring(d.bell); busy = false; if (why) err = why; else good = 'Alerts are on. They come ' + RING + '.'; you(); }
     else if (d.out) { if (!d.sure) { d.sure = 1; b.textContent = 'Yes, take it out'; return; } if (await ask({ do: 'out', club: d.out })) { good = 'That club is out of the next bracket.'; you(); } }
   });
   const load = async () => { const r = await api('/soccer-slow'); if (r.ok) { C = r.cup; return true; } if (!C) $('top').innerHTML = `<div class="c">${esc(r.error || 'The bracket didn’t load.')} Reload the page to try again.</div>`; return false; };
