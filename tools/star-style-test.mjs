@@ -1,4 +1,4 @@
-// ⭐ Star style check: Simple decimal with chips in tier colors is what everybody starts on, an old saved look carries over, the four
+// ⭐ Star style check: the 2005 look starts on the 2005 star stacks and the Modern look on Simple decimal with chips, both in tier colors, an old saved look carries over, the
 // looks (Simple decimal and Simple, each with or without chips) draw right, the chips button keeps the decimal choice, and no vote is left.
 // Runs on a stand-in SmallBall page (nothing real is touched).
 // usage: node tools/star-style-test.mjs [folder of the kit] [picture folder] [phone script]   (a phone script = that instead of the add-on)
@@ -43,15 +43,27 @@ const draws = async (name, dec, chip) => {
   if (chip) ok(same(b.map((x) => x.w)), name + ": every chip the same width", b.map((x) => x.w));
   return b;
 };
-await load({}); const first = await draws("fresh kit", true, true);
-ok(new Set(first.map((x) => x.c)).size === 5, "fresh kit: each rating in its own color", first.map((x) => x.c)); await shot("1-normal", "#t");
-for (const [k, dec, chip] of [["dec", true, false], ["sic", false, true], ["simple", false, false]]) { await load({ "sbx-starstyle": k }); await draws(k, dec, chip); await shot("2-" + k, "#t"); }
-for (const k of ["pmc", "arc", "nonsense"]) { await load({ "sbx-starstyle": k, "sbx-starvote": "pmc|tier" }); await draws("old pick " + k, true, true); }
+const MOD = { "sbx-pal-2005": "1", "sbx-palette": '{"preset":"smallball"}' };
+// the 2005 look: stacks, with the decimal beside them, each rating in its own color, whole and lined up
+const stacks = async (name) => { const b = await p.evaluate(() => [...document.querySelectorAll("#t .sbx-gst .sbx-sb")].map((b) => ({ t: b.textContent, n: b.querySelectorAll(".sbx-sbks u").length, c: b.style.getPropertyValue("--c"), x: Math.round(b.querySelector(".sbx-sbkn")?.getBoundingClientRect().left - b.getBoundingClientRect().left), h: b.getBoundingClientRect().height, w: b.querySelector("u")?.getBoundingClientRect().width })));
+  ok(JSON.stringify(b.map((x) => x.t)) === JSON.stringify(WANT) && JSON.stringify(b.map((x) => x.n)) === "[9,8,7,10,1]", name + ": a stack of stars and its decimal", b); ok(same(b.map((x) => x.x)) && b.every((x) => x.h < 30 && x.w > 5), name + ": small, and the numbers line up", b); return b; };
+await load({}); { const b = await stacks("2005 look, nothing picked"); ok(new Set(b.map((x) => x.c)).size === 5, "2005: each rating in its own color"); } await shot("0-2005", "#t"); await shot("0-2005-page");
+await load({ "sb.theme": "dark" }); await stacks("2005 Night"); await shot("0-night-page");
+for (const k of ["pmc", "nonsense"]) { await load({ "sbx-starstyle": k }); await stacks("2005, old pick " + k); }
+await load({ "sbx-starstyle": "dcc" }); await draws("2005, chips picked before", true, true);
+await load({ "sbx-starstyle": "stk", ...MOD }); await stacks("Modern, stacks picked");
+// a tap flips stacks and chips in the 2005 look, and going back leaves nothing saved
+await load({}); for (const [say, want] of [["with chips", "dcc"], ["star stacks", null]]) { await p.locator("#t .sbx-gst .sbx-sb").first().click(); const b = p.locator("#sbx-sbtip [data-sbflip]"), tx = await b.textContent(); await b.click(); ok(tx.includes(say) && (await p.evaluate(() => localStorage.getItem("sbx-starstyle"))) === want, `2005: "${tx}" gives ${want}`, await p.evaluate(() => localStorage.getItem("sbx-starstyle"))); await p.waitForTimeout(1800); }
+await stacks("2005, back to stacks");
+await load(MOD); const first = await draws("Modern, nothing picked", true, true);
+ok(new Set(first.map((x) => x.c)).size === 5, "Modern: each rating in its own color", first.map((x) => x.c)); await shot("1-normal", "#t");
+for (const [k, dec, chip] of [["dec", true, false], ["sic", false, true], ["simple", false, false]]) { await load({ "sbx-starstyle": k, ...MOD }); await draws(k, dec, chip); await shot("2-" + k, "#t"); }
+for (const k of ["pmc", "arc", "nonsense"]) { await load({ "sbx-starstyle": k, "sbx-starvote": "pmc|tier", ...MOD }); await draws("old pick " + k, true, true); }
 await load({ "sbx-starcolor": "level" }); ok(same((await badges()).map((x) => x.c)) && (await badges())[0].c === "#e0a100", "old Level colors pick shows as gold", await badges());
-await load({ "sbx-starcolor": "heat" }); await draws("heat colors", true, true);
+await load({ "sbx-starcolor": "heat", ...MOD }); await draws("heat colors", true, true);
 // tap a badge: the pop-up's button flips chips and keeps the decimal choice, both ways
 for (const [k, to] of [["dcc", "dec"], ["sic", "simple"]]) {
-  await load({ "sbx-starstyle": k });
+  await load({ "sbx-starstyle": k, ...MOD });
   for (const [say, want] of [["without", to], ["with chips", k]]) {
     await p.locator("#t .sbx-gst .sbx-sb").first().click(); const b = p.locator("#sbx-sbtip [data-sbflip]"), tx = await b.textContent(); await b.click();
     ok(tx.includes(say) && (await p.evaluate(() => localStorage.getItem("sbx-starstyle"))) === want, `${k}: "${tx}" gives ${want}`);
@@ -65,15 +77,15 @@ const opened = await p.evaluate(async () => {
   for (const b of document.querySelectorAll("#sbx-tabs button, #sbx-tabs a, [id^=sbx-] button")) { if (b.textContent.trim().startsWith("⚙")) { b.click(); await zz(400); const s = document.querySelector('[data-t="ssty"]'); if (s) { const t = s.textContent, f = document.querySelector('[data-t="sflip"]')?.textContent; s.click(); await zz(300); return [t, f]; } } }
   return null;
 });
-ok(opened && opened[0] === "⭐ Star style: Simple decimal with chips" && /on/.test(opened[1]), "⚙ menu names the look and has no vote", opened);
+ok(opened && opened[0] === "⭐ Star style: 2005 star stacks" && /off/.test(opened[1]), "⚙ menu names the look and has no vote", opened);
 const pick = () => p.evaluate(() => ({ s: [...document.querySelectorAll("#sbx-modal [data-ssp]")].map((b) => [b.dataset.ssp, b.querySelector("b").textContent, b.querySelector(".sbx-ssx").textContent, b.querySelectorAll(".sbx-sbc").length]), c: [...document.querySelectorAll("#sbx-modal [data-ssc]")].map((b) => b.dataset.ssc), t: document.querySelector("#sbx-modal")?.textContent || "" }));
 if (opened) {
   let v = await pick(); await shot("3-picker", "#sbx-modal .box");
-  ok(JSON.stringify(v.s.map((x) => x[0])) === '["dcc","dec","sic","simple"]' && JSON.stringify(v.s.map((x) => x[3])) === "[3,0,3,0]", "picker: the four looks, chips where they belong", v.s);
+  ok(JSON.stringify(v.s.map((x) => x[0])) === '["stk","dcc","dec","sic","simple"]' && JSON.stringify(v.s.map((x) => x[3])) === "[0,3,0,3,0]", "picker: the five looks, chips where they belong", v.s);
   ok(v.s[0][1].startsWith("🔘") && v.c.join() === "tier,gold,heat,mono", "picker: the normal look is the one picked", v.s.map((x) => x[1]));
   ok(!/vote|trial/i.test(v.t), "picker: no vote, no trial");
   await p.click('#sbx-modal [data-ssp="sic"]'); await p.click('#sbx-modal [data-ssc="gold"]'); v = await pick(); await shot("4-picked", "#sbx-modal .box");
-  ok(v.s[2][1].startsWith("🔘") && v.s.filter((x) => x[1].startsWith("🔘")).length === 1, "picker: a tap picks another look", v.s.map((x) => x[1]));
+  ok(v.s[3][1].startsWith("🔘") && v.s.filter((x) => x[1].startsWith("🔘")).length === 1, "picker: a tap picks another look", v.s.map((x) => x[1]));
   await p.click("#sbx-modal [data-ssclose]"); await p.waitForTimeout(1800); const g = await draws("after picking Simple with chips + gold", false, true); ok(g.every((x) => x.c === "#e0a100"), "gold shows on Simple too");
 }
 ok(!votes.length, "never asks the vote box", votes); ok(!errs.length, "no page errors", errs);

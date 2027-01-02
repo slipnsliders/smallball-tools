@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.470.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.470.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.470.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.470.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.471.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.471.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.471.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.471.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.75 |
@@ -60,6 +60,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎨 **On the drawing board** (website): Team Small vs. Team Ball and other Sim Cup ideas being tested, with a link to send yours.
 - 🎬 Website front page: each visit opens on the next picture (ballpark, film, Soccer), and they keep turning while your mouse rests on them.
 - 👋 **Welcome Wagon** (website): [smallball.club/welcome](https://smallball.club/welcome/) lists SmallBall's newest owners. Pick one, copy a starter note, and say hello with a SmallBall Note Card or a game. Its trainer link now carries the club and your words, ready for a kit that can fill the note in. Every card now says when they joined and shows the owner's own little man in their club's colors. New owners who are playing come first, a Recently welcomed list says who said hello, and returning owners have a Welcome back group. The wagon itself rolls across the top of the page.
+
+## January 2, 2027 (Club Kit 1.471.0: 2005 star stacks)
+- ⭐ **2005 star stacks are the normal stars in the 2005 look.** The little stacks of stars, with the decimal beside them, now show on your club buttons, game lists and every other spot that had a star chip, by day and by night, on computers, phones and iPads. The Modern look keeps its chips, and a star style you picked yourself stays. Change it in ⚙ → ⭐ Star style, or tap any star rating to flip to chips and back.
 
 ## January 1, 2027 (Club Kit 1.470.1: clearer soccer shot maps)
 - 🎯 **Clearer shot maps on soccer matches** (computers, phones and iPads). Closer in on the goal, on darker grass. Goals are gold, shots on goal wear the club's color, misses are hollow, and shots from the same spot no longer pile up. The big map has a key and a faint line to where each shot went.

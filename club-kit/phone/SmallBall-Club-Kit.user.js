@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.470.1
+// @version      1.471.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -3082,7 +3082,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.470.1";   // filled in by the build
+  const KIT_VERSION = "1.471.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3470,6 +3470,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     else if (palCl(p.preset)) p.preset = was && !palCl(was) ? was : "smallball";
     try { localStorage.removeItem("sbx-y05-look"); } catch (_) {}   // the Leagues page's own pick, from before there was one setting
     palSet(p); if (v === "classicnight") sbThemeSet("dark");
+    try { sstyRedo(); } catch (_) {}   // the star style starts from the look
   }
   // 🕰️ 2005 Classic (the default look since 1.128.0): SmallBall's 2005 colors on every page, from the kit's VIN_CSS
   // (see vinApply). It sets no color variables of its own here: vinApply does the rest. Computer and iPad; phones skip it.
@@ -4413,6 +4414,12 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
       .sbx-sb.sbx-sbd small { font-size: .72em; opacity: .85; margin-left: 0; }
       .sbx-sb.sbx-sbbig { font-size: 20px; } .sbx-sb.sbx-sbbig.sbx-sbc { font-size: 16px; }
       .sbx-sb .sbx-sbst { color: inherit; }
+      /* 2005 star stacks: the number keeps the color of the text around it, and the stars lean toward it, so both read on light and dark */
+      html .sbx-sb.sbx-sbd.sbx-sbk { color: inherit; gap: .15em; line-height: 1; }
+      .sbx-sbk .sbx-sbks { display: flex; flex-direction: column; align-items: center; flex: none; width: 2.4em; } .sbx-sbk .sbx-sbks i { display: flex; } .sbx-sbk .sbx-sbks :is(u, s) { display: block; width: .58em; height: .58em; }
+      .sbx-sbk .sbx-sbks .y5-g, .sbx-sbk .sbx-sbks .y5-g s { height: .22em; } .sbx-sbk .sbx-sbks u { background: color-mix(in srgb, var(--c, #f5b301) var(--p, 80%), currentColor); clip-path: polygon(50% 0, 63% 36%, 100% 36%, 70% 58%, 81% 96%, 50% 73%, 19% 96%, 30% 58%, 0 36%, 37% 36%); }
+      .sbx-sbk .sbx-sbkn { min-width: 1.7em; text-align: left; }
+      .sbx-sbk.sbx-sbbig { flex-direction: column; font-size: 18px; gap: .2em; } .sbx-sbk.sbx-sbbig .sbx-sbkn { text-align: center; font-size: .9em; }
       .sbx-slvl { display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 999px; font: 800 13px system-ui, sans-serif; white-space: nowrap; color: var(--tc, #f5b301); background: color-mix(in srgb, var(--tc, #f5b301) 15%, transparent); border: 1px solid color-mix(in srgb, var(--tc, #f5b301) 45%, transparent); }
       #s-starlist tr.sbx-starme td { background: rgba(245,179,1,.2) !important; }
       #s-starlist tr.sbx-starme { outline: 2px solid #f5b301; outline-offset: -2px; }
@@ -7368,6 +7375,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.471.0", d: "Jan 2", items: ["⭐ <b>2005 star stacks are the normal stars in the 2005 look.</b> The little stacks of stars, with the decimal beside them, now show on your club buttons, game lists and every other spot that had a star chip. The Modern look keeps its chips, and if you picked a star style yourself, yours stays. Change it any time in ⚙ → <b>⭐ Star style</b>, or tap any star rating to flip to chips and back."] },
     { v: "1.470.1", d: "Jan 1", sw: ["soccast"], items: ["⚽🎯 <b>Clearer soccer shot maps.</b> Closer in on the goal, on darker grass. Goals are gold, shots on goal wear the club's color, misses are hollow, and shots from the same spot no longer pile up. The big map has a key and a faint line to where each shot went."] },
     { v: "1.470.0", d: "Jan 1", sw: ["socdrills"], items: ["📍 <b>Stations in the soccer Standard Trainer.</b> Four painted spots on the grass: a shooting line, a dribble box, a passing circle and a 1-on-1 zone. Pick a man, then the station you want him at. Balls and men stay inside the lines.", "👟 <b>Boots Off,</b> in both soccer trainers: no Running or Reaction, so the TP goes into ball skills. It starts on in the Standard Trainer and off in the Deluxe Trainer, where a gold frame shows when it is on."] },
     { v: "1.469.0", d: "Jan 1", sw: ["socleagues"], items: ["⚽🏟 <b>Soccer has a new Leagues page,</b> laid out like baseball's: the season clock, where each of your clubs stands, the full BigLeague table, and a table for each star league with first place in gold. Press a heading to sort, or find a club or owner. Soccer has no ProLeague yet, and the page says so. The button at the bottom brings back SmallBall's own table."] },
@@ -18586,7 +18594,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
   // player's ⭐ Star style and 🎨 color. The club's 1–100 stars come from the star lists (starRanks) or a profile we
   // already read; a club we don't know yet gets the plain rating (no + / −).
   function gameStars() {
-    if (!document.getElementById("sbx-gst-css")) { const st = document.createElement("style"); st.id = "sbx-gst-css"; st.textContent = "span.stars.sbx-gst-h{display:none!important}.sbx-gst{display:inline-flex;align-items:center;margin-left:.3em;vertical-align:middle;white-space:nowrap;letter-spacing:0}.sbx-gst .sbx-sb{font-size:max(12px,.85em)}:is(.matchup,.gp-act.quick) .sbx-gst .sbx-sb:not(.sbx-sbc){color:color-mix(in srgb,var(--c,#f5b301) 70%,#fff)}:is(.matchup,.gp-act.quick) .sbx-gst .sbx-sbc{background:color-mix(in srgb,var(--c,#f5b301) 28%,#0b1020);border-color:var(--c,#f5b301);color:color-mix(in srgb,var(--c,#f5b301) 70%,#fff)}.sbx-gsr a.sbx-srank{margin-left:0;padding:.08em .45em;font-size:.78em;vertical-align:.08em}"; document.head.appendChild(st); }
+    if (!document.getElementById("sbx-gst-css")) { const st = document.createElement("style"); st.id = "sbx-gst-css"; st.textContent = "span.stars.sbx-gst-h{display:none!important}.sbx-gst{display:inline-flex;align-items:center;margin-left:.3em;vertical-align:middle;white-space:nowrap;letter-spacing:0}.sbx-gst .sbx-sb{font-size:max(12px,.85em)}:is(.matchup,.gp-act.quick) .sbx-gst .sbx-sbk .sbx-sbks u{background:color-mix(in srgb,var(--c,#f5b301) 28%,#fff)}:is(.matchup,.gp-act.quick) .sbx-gst .sbx-sb:not(.sbx-sbc,.sbx-sbk){color:color-mix(in srgb,var(--c,#f5b301) 70%,#fff)}:is(.matchup,.gp-act.quick) .sbx-gst .sbx-sbc{background:color-mix(in srgb,var(--c,#f5b301) 28%,#0b1020);border-color:var(--c,#f5b301);color:color-mix(in srgb,var(--c,#f5b301) 70%,#fff)}.sbx-gsr a.sbx-srank{margin-left:0;padding:.08em .45em;font-size:.78em;vertical-align:.08em}"; document.head.appendChild(st); }
     const M = starRanks(), sty = sstyGet() + sclrGet();
     const hash = location.hash.match(/^#\/team\/(\d+)/), headId = hash ? Number(hash[1]) : 0;
     for (const sp of document.querySelectorAll("span.stars")) {
@@ -19059,9 +19067,9 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
     return STARL.map;
   }
   // ⭐ Star styles: how a club's star rating looks, picked per player (localStorage sbx-starstyle). Benton, Dec 26: Simple
-  // decimal with chips in tier colors won the vote and is everyone's start; Simple and Simple decimal, each with or
+  // decimal with chips in tier colors won the vote and is the start in the Modern look; the 2005 look starts with the 2005 star stacks (Benton, Jan 1 2027); Simple and Simple decimal, each with or
   // without chips, are the four choices. A rating covers 10 club stars (7★ = 61–70), so 61 stars = 7.0 and 70 = 7.9.
-  const SSTY = [["dcc", "Simple decimal with chips", "The rating and a small .0 to .9 for where the club sits inside it, in a colored chip. The kit's normal look."], ["dec", "Simple decimal", "The same decimal without the chip"], ["sic", "Simple with chips", "Just the star rating, in a colored chip"], ["simple", "Simple", "Just the star rating"]];
+  const SSTY = [["stk", "2005 star stacks", "The little stacks of stars SmallBall had in 2005, with the decimal. The normal look in 🕰️ 2005."], ["dcc", "Simple decimal with chips", "The rating and a small .0 to .9 for where the club sits inside it, in a colored chip. The normal look in ✨ Modern."], ["dec", "Simple decimal", "The same decimal without the chip"], ["sic", "Simple with chips", "Just the star rating, in a colored chip"], ["simple", "Simple", "Just the star rating"]];
   // 🎨 Star colors: tier = each rating its own color (TIER_COLORS, the start), gold = every rating gold, heat = cool blue
   // (low) to hot red (high), mono = plain ink. A saved "level" (gold + colored signs, gone with the signs) is gold.
   const SCLR = [["tier", "Tier colors", "Each star rating its own color. The kit's normal look."], ["gold", "Classic gold", "Every rating in SmallBall gold"], ["heat", "Heat scale", "Cool blue for low ratings up to hot red for high ones"], ["mono", "Plain", "No color: the page's own text color"]];
@@ -19071,9 +19079,14 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
   const sclrName = (v) => (SCLR.find((x) => x[0] === v) || SCLR[0])[1];
   function sclrOf(t, cl) { cl = cl || sclrGet(); t = Math.max(1, Math.min(10, t | 0)); return cl === "gold" ? "#e0a100" : cl === "heat" ? SCLR_HEAT[t] : cl === "mono" ? "#64748b" : tierColor(t); }
   const SSTY_KEY = "sbx-starstyle", SSTY_FLIP = { dcc: "dec", dec: "dcc", sic: "simple", simple: "sic" };   // the same look with or without its chip
-  function sstyGet() { let v = ""; try { v = localStorage.getItem(SSTY_KEY) || ""; } catch (_) {} return SSTY_FLIP[v] ? v : "dcc"; }
+  const sstyStart = () => (lookGet() === "classic" ? "stk" : "dcc");   // nothing picked: it follows the look
+  function sstyGet() { let v = ""; try { v = localStorage.getItem(SSTY_KEY) || ""; } catch (_) {} return v === "stk" || SSTY_FLIP[v] ? v : sstyStart(); }
   const sstyChips = () => /^(dcc|sic)$/.test(sstyGet());
-  function sstyFlip() { sstySet(SSTY_FLIP[sstyGet()]); }
+  const sstyOther = () => { const v = sstyGet(); return v === "stk" ? "dcc" : v === "dcc" && sstyStart() === "stk" ? "stk" : SSTY_FLIP[v]; };   // in the 2005 look the decimal chips flip with the stacks
+  function sstyFlip() { sstySet(sstyOther()); }
+  // The 2005 star stack for 1 to 10 stars, drawn the way the old site had it (1 = a star, 0 = a gap)
+  const STACK05 = ["", "1", "11", "111", "101/000/101", "101/010/101", "111/000/111", "111/010/111", "111/101/111", "111/111/111", "111/1111/111"];
+  const stack05 = (n) => STACK05[n].split("/").map((r) => (r === "000" ? '<i class="y5-g">' : "<i>") + [...r].map((x) => (x === "1" ? "<u></u>" : "<s></s>")).join("") + "</i>").join("");
   const sstyOn = () => sstyGet() !== "simple";
   const sstyName = (v) => (SSTY.find((x) => x[0] === v) || SSTY[0])[1];
   function starLvl(stars) {
@@ -19112,6 +19125,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
     const tip = L ? L.tip : t + "★ club (SmallBall's star rating; click for how it works)", dat = ' data-sbt="' + t + '"' + (L ? ' data-sbs="' + L.s + '"' : "");
     const cc = sclrOf(t, cl);
     const chip = st === "dcc" || st === "sic", dec = st === "dcc" || st === "dec";
+    if (st === "stk") return '<span class="sbx-sb sbx-sbd sbx-sbk' + big + '" style="--c:' + cc + (t === 2 || t === 3 ? ";--p:58%" : "") + '"' + dat + ' title="' + esc(tip) + '"><span class="sbx-sbks" aria-hidden="true">' + stack05(Math.min(10, t)) + '</span><span class="sbx-sbkn">' + t + (L ? "." + (L.r - 1) : "") + "</span></span>";
     return '<span class="sbx-sb sbx-sbd' + (chip ? " sbx-sbc" : "") + (dec ? "" : " sbx-sbn") + big + '" style="--c:' + cc + '"' + dat + ' title="' + esc(tip) + '"><span class="sbx-sbst">★</span>' + t + (dec && L ? "<small>." + (L.r - 1) + "</small>" : "") + "</span>";
   }
   // ⭐ Click or tap a star badge (Slip, Dec 21): how the number is made and how SmallBall rounds up.
@@ -19124,7 +19138,7 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
       rows.push("The kit's decimal shows where the club sits <b>inside</b> " + t + "★: " + (lo + 1) + " stars = " + t + ".0, " + t * 10 + " stars = " + t + ".9. This club is <b>★" + t + "." + (L.r - 1) + "</b>, " + (L.r === 10 ? "the very top of " + t + "★" + (t < 10 ? ", 1 star from " + (t + 1) + "★." : ".") : L.r === 1 ? "the very bottom of " + t + "★." : (t < 10 ? (11 - L.r) + " stars from " + (t + 1) + "★." : (100 - L.s) + " from the 100-star top.")));
     } else rows.push("SmallBall gives every club 1 to 100 club stars and rounds up to the star rating: " + t + "★ = " + (lo + 1) + "–" + t * 10 + " stars. The kit hasn't read this club's exact stars yet, so it shows just the rating.");
     rows.push('<span class="sbx-sbtip-f">Good matches are clubs with the same star rating. Change the look in ⚙ → ⭐ Star style.</span>');
-    rows.push('<button type="button" class="sbx-sbflip" data-sbflip>' + (sstyChips() ? "⇄ Try it without chips" : "⇄ Try it with chips") + "</button>");
+    rows.push('<button type="button" class="sbx-sbflip" data-sbflip>' + (sstyOther() === "stk" ? "⇄ Try the 2005 star stacks" : sstyChips() ? "⇄ Try it without chips" : "⇄ Try it with chips") + "</button>");
     return rows.map((x) => "<p>" + x + "</p>").join("");
   }
   function sbTipClose() { document.getElementById("sbx-sbtip")?.remove(); }
@@ -19160,14 +19174,17 @@ html.sbx-stpp #sbx-tb, html.sbx-stpp #sbx-tb.thin { grid-template-columns: minma
     if (after && after.parentNode === facts) after.after(f); else facts.appendChild(f);
   }
   function sstySet(v) {
-    try { localStorage.setItem(SSTY_KEY, v); } catch (_) {}
+    try { if (v === "stk" && sstyStart() === "stk") localStorage.removeItem(SSTY_KEY); else localStorage.setItem(SSTY_KEY, v); } catch (_) {}   // the stacks are the 2005 start, so nothing to remember
+    sstyRedo();
+  }
+  function sstyRedo() {
     try { document.querySelectorAll(".sbx-slvlf").forEach((x) => x.remove()); } catch (_) {}
     try { if (document.getElementById("sbx-dash")) buildDash(true); } catch (_) {}
   }
   function sclrSet(v) { try { localStorage.setItem(SCLR_KEY, v); } catch (_) {} sstySet(sstyGet()); }
-  // The picker: four styles and the colors, each with examples. A pick shows on the page right away.
+  // The picker: five styles and the colors, each with examples. A pick shows on the page right away.
   function sstyPicker() {
-    const css = '<style>#sbx-modal .sbx-ssg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin:10px 0}#sbx-modal .sbx-sso{all:unset;box-sizing:border-box;cursor:pointer;border:2px solid rgba(255,255,255,.15);border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.05)}#sbx-modal .sbx-sso.on{border-color:#facc15;background:rgba(250,204,21,.12)}#sbx-modal .sbx-sso b{display:block;color:inherit;font-size:13px;margin-bottom:5px}#sbx-modal .sbx-sso .sbx-sb.sbx-sbc{width:3.7em;font-size:12px;padding:1px 4px}#sbx-modal .sbx-sso .sbx-sb.sbx-sbc.sbx-sbn{width:2.9em}#sbx-modal .sbx-sso .sbx-ssx{display:flex;gap:4px;flex-wrap:nowrap;align-items:center;background:#fdf6e3;border-radius:8px;padding:5px 6px}#sbx-modal .sbx-sso small{display:block;opacity:.7;font-size:11px;margin-top:5px;line-height:1.3}</style>';
+    const css = '<style>#sbx-modal .sbx-ssg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin:10px 0}#sbx-modal .sbx-sso{all:unset;box-sizing:border-box;cursor:pointer;border:2px solid rgba(255,255,255,.15);border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.05)}#sbx-modal .sbx-sso.on{border-color:#facc15;background:rgba(250,204,21,.12)}#sbx-modal .sbx-sso b{display:block;color:inherit;font-size:13px;margin-bottom:5px}#sbx-modal .sbx-sso .sbx-sb.sbx-sbc{width:3.7em;font-size:12px;padding:1px 4px}#sbx-modal .sbx-sso .sbx-sb.sbx-sbc.sbx-sbn{width:2.9em}#sbx-modal .sbx-sso .sbx-sb.sbx-sbk{flex-direction:column;font-size:12px;gap:2px}#sbx-modal .sbx-sso .sbx-sbk .sbx-sbkn{text-align:center}#sbx-modal .sbx-sso .sbx-ssx{display:flex;gap:4px;flex-wrap:nowrap;align-items:center;justify-content:space-around;background:#fdf6e3;color:#1b1300;border-radius:8px;padding:5px 6px}#sbx-modal .sbx-sso small{display:block;opacity:.7;font-size:11px;margin-top:5px;line-height:1.3}</style>';
     const paint = () => {
       const cur = sstyGet(), ccur = sclrGet(), eg = (k, c) => [88, 66, 42].map((x) => starBadge(x, Math.ceil(x / 10), "", k, c)).join("");
       const card = (at, on1) => ([k, nm, d]) => '<button type="button" class="sbx-sso' + (k === on1 ? " on" : "") + '" data-' + at + '="' + k + '" aria-pressed="' + (k === on1) + '"><b>' + (k === on1 ? "🔘 " : "⚪ ") + esc(nm) + '</b><span class="sbx-ssx">' + (at === "ssp" ? eg(k) : eg(cur, k)) + "</span><small>" + esc(d) + "</small></button>";
@@ -32893,7 +32910,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   // The 2005 star stack, each rating in its own color (the player's star color), with a small dark number under it: where the club sits
   // inside its rating, as on the kit's badges (Benton, Dec 27 2026). id = whose stack it is; no id = just the stack. s = its 1-100 stars, when the list has them.
   const y5Exact = (n, id, s) => { if (!id) return null; const ok = (x) => x != null && Math.ceil(x / 10) === n; if (ok(s)) return +s; const x = starRanks(), p = PROF[id] && PROF[id].data; if (x && x[id] && ok(x[id].s)) return x[id].s; if (p && ok(p.stars)) return p.stars; if (x || p) sbNeed(id); const z = s != null ? +s : p && p.stars != null ? p.stars : x && x[id] ? x[id].s : null; return z > 0 ? z : null; };   // no match = the club just crossed a line (71 stars = 8.0) and one list is behind: its own stars win (Benton, Dec 27: .0 clubs get a number too)
-  const y5Stars = (n, id, s) => { n = Math.max(0, Math.min(10, +n || 0)); const e = n && /^d/.test(sstyGet()) ? y5Exact(n, id, s) : null; if (e != null) n = Math.min(10, Math.ceil(e / 10)); const P = ["", "1", "11", "111", "101/000/101", "101/010/101", "111/000/111", "111/010/111", "111/101/111", "111/111/111", "111/1111/111"][n]; if (!P) return ""; const v = e == null ? n : n + "." + ((e - 1) % 10); return '<span class="y5-st" role="img" style="--sc:' + sclrOf(n) + (n === 2 || n === 3 ? ";--p:58%" : "") + '" title="' + v + " stars" + (e == null ? "" : " (" + e + " of 100 club stars)") + '" aria-label="' + v + ' stars">' + P.split("/").map((r) => (r === "000" ? '<i class="y5-g">' : "<i>") + [...r].map((x) => (x === "1" ? "<u></u>" : "<s></s>")).join("") + "</i>").join("") + (e == null ? "" : "<small>" + v + "</small>") + "</span>"; };
+  const y5Stars = (n, id, s) => { n = Math.max(0, Math.min(10, +n || 0)); const e = n && /^(d|stk)/.test(sstyGet()) ? y5Exact(n, id, s) : null; if (e != null) n = Math.min(10, Math.ceil(e / 10)); if (!n) return ""; const v = e == null ? n : n + "." + ((e - 1) % 10); return '<span class="y5-st" role="img" style="--sc:' + sclrOf(n) + (n === 2 || n === 3 ? ";--p:58%" : "") + '" title="' + v + " stars" + (e == null ? "" : " (" + e + " of 100 club stars)") + '" aria-label="' + v + ' stars">' + stack05(n) + (e == null ? "" : "<small>" + v + "</small>") + "</span>"; };
   const y5Pct = (w, l) => { const n = w + l; return n ? (w / n).toFixed(3).replace(/^0/, "") : "n/a"; }, y5A = (h, t, c) => '<a href="' + h + '"' + (/^https?:/.test(h) ? ' target="_blank" rel="noopener"' : "") + (c ? ' class="' + c + '"' : "") + ">" + t + "</a>";
   const y5Head = (t, pic) => '<div class="y5-hd"><h1>' + t + "</h1>" + (pic || '<img src="' + Y5ART + 'baseball.png" alt="SmallBall Baseball">') + "</div>";
   const y5Wait = (d) => '<p class="y5-wait">' + (d === null ? "SmallBall didn't answer. Log in, or try again in a minute." : "Loading…") + "</p>";
