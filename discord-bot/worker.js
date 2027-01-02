@@ -851,7 +851,9 @@ async function simCupRoute(req, env) {
       if (!F || !(await kv.get(simDrawKey(n, simNights(C).length)))) return out({ error: 'The games haven\'t been drawn yet.' }, 409);
       const bk = Number(o.bk), ids = F.in.filter((x) => x.bk === bk && !x.wait).map((x) => x.id), P = (Array.isArray(o.places) ? o.places : []).map(String), need = Math.min(4, ids.length), key = 'simcup:res:' + n + ':' + bk;
       if (!need || P.length !== need || new Set(P).size !== need || P.some((x) => !ids.includes(x))) return out({ error: 'Send the first ' + (need || 4) + ' clubs in order, each one from this bracket.' }, 400);
-      const was = JSON.parse((await kv.get(key)) || 'null'); await kv.put(key, JSON.stringify({ places: P, t: was ? was.t : now }));
+      // np = clubs in the field that the Friday lock left out (no Good Match on file), so they never played: bets on them go back. Only said when the game history holds every placed club
+      const was = JSON.parse((await kv.get(key)) || 'null'), pl = {}; (await kv.list({ prefix: 'simcup:g:' + n + ':' })).keys.forEach((k) => { const m = k.metadata; if (m && m.a && m.b) pl[m.a.id] = pl[m.b.id] = 1; });
+      const np = P.every((x) => pl[x]) ? ids.filter((x) => !pl[x]) : []; await kv.put(key, JSON.stringify({ places: P, t: was ? was.t : now, ...(np.length ? { np } : {}) }));
     } else if (o.do === 'alive') {
       if (Number(o.n) !== cfg.n) return out({ error: 'That isn\'t this cup (it\'s number ' + cfg.n + ').' }, 409);
       const e = await simStillIn(kv, cfg, f, o); return e ? out({ error: e }, 409) : out({ ok: true, alive: await simAlive(kv, cfg.n) });

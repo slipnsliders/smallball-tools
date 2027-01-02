@@ -9,12 +9,13 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.77 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.93 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.94 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🤖 **Sim Cup bets on a club that never plays are refunded** (Hold the Hill 4.94, live now): if a club you bet on is left out because it had no Good Match on file, you get your Club Bucks back.
 - 📱 **Hold the Hill fits on phones** (website): the [Hill page](https://smallball.club/hill/) no longer slides sideways, and the Club Bucks table shows every column.
 - ⚔️🃏 **Rivalry cards and Rivalry Packs** (website, live now): every rivalry your clubs have is a card on [your passport](https://smallball.club/cards/passport/#rivals), in SmallBall play and in each league, and it grows at 10, 25 and 50 games. A free 5-card [Rivalry Pack](https://smallball.club/cards/open/#rivalry) comes every week.
 - 🪜 **Ladder rows slide into place** (website): when clubs have moved on [Hold the Hill](https://smallball.club/hill/), the Farm Hill or [Keep the Cup](https://smallball.club/cup/) since you last looked, the rows slide from their old spots to their new ones. Off by itself if your phone or computer asks for less motion.
