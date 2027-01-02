@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.473.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.473.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.473.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.473.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.474.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.474.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.474.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.474.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.75 |
@@ -62,6 +62,14 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎨 **On the drawing board** (website): Team Small vs. Team Ball and other Sim Cup ideas being tested, with a link to send yours.
 - 🎬 Website front page: each visit opens on the next picture (ballpark, film, Soccer), and they keep turning while your mouse rests on them.
 - 👋 **Welcome Wagon** (website): [smallball.club/welcome](https://smallball.club/welcome/) lists SmallBall's newest owners. Pick one, copy a starter note, and say hello with a SmallBall Note Card or a game. Its trainer link now carries the club and your words, ready for a kit that can fill the note in. Every card now says when they joined and shows the owner's own little man in their club's colors. New owners who are playing come first, a Recently welcomed list says who said hello, and returning owners have a Welcome back group. The wagon itself rolls across the top of the page.
+
+## January 2, 2027 (Club Kit 1.474.0: soccer home page, My SmallBall, menu and chips)
+- 🏠 **Soccer has its own home page** (computers, phones and iPads), laid out like baseball's: the season strip, the big My SmallBall button, and the orange, blue and green columns with soccer men in the pictures. ↩ at the top brings SmallBall's own page back.
+- 🧢 **My SmallBall for soccer:** a Soccer Round-Up paper, the newest chat and forum posts, and every soccer club you own with its stars, TP and when it's full, BigLeague place, Cup spot and last match. Play and Train pick the right club.
+- ⚡ **Due up:** Cup matches you can start, your match on the air, and how many clubs share your stars.
+- 🧭 **Baseball's menu on the soccer pages,** with the same drop-downs, your club tabs and the season clock. Phones get one ☰ MENU button.
+- 💬 **The bottom buttons:** Watch Together, soccer's own Chat, Keep the Cup, Club Kit and Feedback. They stay off the pitch during matches, and 🧰 picks which ones you see.
+- Each piece has its own switch in ⚙ All settings, under ⚽ Soccer.
 
 ## January 2, 2027 (Club Kit 1.473.1: the men come back)
 - ⚽ If your browser's graphics restart during a soccer match, the men, goals and pitch come back by themselves in a few seconds. Before, they stayed gone until you reloaded. (Computers, phones and iPads.)
