@@ -345,6 +345,12 @@ void main(){vec2 q=uv*sz; vec3 m=texture(M,uv).rgb;
     X /= W; Y /= W; far /= W;   // far: how much ground the ball covers. Long balls and quick watching get a wider view, a scramble in the box a closer one
     return [X, Y - 14, 1.92 - 0.42 * ease(far / 42) - 0.12 * Math.min(3, x - 1) + 0.12 * ease((Math.abs(X - 474) - 250) / 120)];
   }
+  // part of the field is under the scoreboard or past the edge of the window: the close view centers on what shows
+  let leanNow = 0;
+  function lean(cv) {
+    const r = cv.getBoundingClientRect(), a = Math.max(0, stuckTo - r.top), b = Math.max(0, r.bottom - innerHeight), to = a + b > r.height * 0.65 ? 0 : (a - b) / 2 * cv.height / (r.height || 1);
+    return (leanNow += (to - leanNow) * 0.07);
+  }
   function shoot(c, n) {   // sets the camera on SmallBall's canvas. Returns false when SmallBall's own view is right as it is
     const cv = c.canvas, wide = root.classList.contains("sbx-pfull"), ok = window.soccer?.tape?.times?.length > 1, ms = ok ? window.soccer.time : 0, sp = parseInt($("speed")?.textContent, 10) || 1;
     let want = false; if (innerWidth >= 900) { if (ok && O.near && sp <= 2) { build(window.soccer.tape); want = attack(ms); } } else want = $("follow")?.getAttribute("aria-pressed") === "true";   // a phone keeps SmallBall's own button: the whole pitch is too small there
@@ -360,7 +366,7 @@ void main(){vec2 q=uv*sz; vec3 m=texture(M,uv).rgb;
     let x = 475.5, y = 325.5, z = 1;
     if (cam.f > 0) {
       let [ax, ay, az] = aim(ms, sp); if (low > 1.01) az += 0.25;   // a phone's square window
-      const hh = cv.height / 2 / (base * az), hw = cv.width / 2 / (base * az), art0 = now && O.skin === now; ay = mid(ay, hh, UH - hh); ax = mid(ax, (art0 && wide ? -OX : 0) + hw, (art0 && wide ? UW - OX : PW) - hw);
+      const hh = cv.height / 2 / (base * az), hw = cv.width / 2 / (base * az), art0 = now && O.skin === now; ay = mid(ay - lean(cv) / (base * az), hh, UH - hh); ax = mid(ax, (art0 && wide ? -OX : 0) + hw, (art0 && wide ? UW - OX : PW) - hw);
       // a jump in the match (Next goal, the slider): glide there from where the camera is
       if (cam.z && Math.abs(ms - cam.t - 0) > 400 + real * sp * 2) { cam.ox = cam.x - ax; cam.oy = cam.y - ay; cam.oz = cam.z - az; cam.oAt = n; }
       const k = 1 - ease((n - cam.oAt) / 1100); cam.x = ax + cam.ox * k; cam.y = ay + cam.oy * k; cam.z = az + cam.oz * k;
@@ -448,9 +454,38 @@ void main(){vec2 q=uv*sz; vec3 m=texture(M,uv).rgb;
     at(a, px, py, pw, ph); at(b, px - pw + 1, py, pw, ph, "transform:scaleX(-1)"); at(c, px + pw - 1, py, pw, ph, "transform:scaleX(-1)");
   }
 
+  // ── the scoreboard stays in view ── (Benton, Jan 2: "Scoreboard should scroll with the page but stop when you get to the field. Like its fixed so you can always see it")
+  // It goes up with the page and stops at the top of the window, for as long as it only hides the stands. Once it would reach the men it moves on with the
+  // page, and one thin row with the score takes over until the field is gone. SmallBall's own boxes stay where they are in the page.
+  let stuckTo = 0, thin = null, said = "", vars = "", due = 0;
+  function stick() {
+    due = 0; const m = $("match"), score = m && m.querySelector(":scope>.score"), field = m && m.querySelector(":scope>.field"), go = !!field && !!score && showing();
+    root.classList.toggle("sbx-pstick", go && use); if (!go || !use) { stuckTo = 0; root.classList.remove("sbx-pthinon"); if (thin) thin.hidden = true; return; }
+    const tick = m.querySelector(":scope>.ticker"), bar = root.classList.contains("sbx-pfull") ? m.querySelector(":scope>.bar") : null, a = score.offsetHeight, b = tick ? tick.offsetHeight : 0, all = a + b + (bar ? bar.offsetHeight : 0);
+    const f = field.getBoundingClientRect(), st = Math.min(0, Math.round(f.top + f.height * (wide() ? 0.33 : 0.1) - all)), v = [st, st + a, st + a + b].join();
+    if (v !== vars) { vars = v; root.style.setProperty("--sbx-s0", st + "px"); root.style.setProperty("--sbx-s1", st + a + "px"); root.style.setProperty("--sbx-s2", st + a + b + "px"); }
+    const row = st < -6 && f.bottom > 110;
+    if (row && !thin) {
+      thin = document.createElement("div"); thin.id = "sbx-pthin"; thin.setAttribute("aria-hidden", "true"); thin.title = "Back to the scoreboard";
+      thin.innerHTML = '<i></i><span></span><b></b><em></em><b></b><span></span><i></i>'; thin.addEventListener("click", () => scrollTo({ top: scrollY + m.getBoundingClientRect().top - 8, behavior: calm.matches ? "auto" : "smooth" })); document.body.append(thin);
+    }
+    if (thin) thin.hidden = !row; root.classList.toggle("sbx-pthinon", row); stuckTo = row ? 36 : Math.max(0, Math.min(all + st, f.top)); if (f.top >= all) stuckTo = 0;
+    if (row) {
+      const x = (i) => $(i)?.textContent || "", w = [x("hn"), x("hs"), x("clock") + (/^\d/.test(x("half")) ? " · " + x("half") : x("half") ? " · " + x("half") : ""), x("vs"), x("vn"), $("hnc")?.style.background, $("vnc")?.style.background], k = w.join("|") + Math.round(f.left) + wide();
+      if (k !== said) { said = k; const [c0, hn, hs, ck, vs, vn, c1] = thin.children; hn.textContent = w[0]; hs.textContent = w[1]; ck.textContent = w[2]; vs.textContent = w[3]; vn.textContent = w[4]; c0.style.background = w[5]; c1.style.background = w[6]; const r = m.getBoundingClientRect(); thin.style.left = (wide() ? r.left : 0) + "px"; thin.style.width = wide() ? r.width + "px" : "100%"; }
+    }
+  }
+  const soon = () => { if (!due) due = requestAnimationFrame(stick); };
+
   // ── the buttons ──
   const CSS = `#sbx-pitchpage{position:absolute;left:0;top:0;width:100%;z-index:-1;overflow:hidden;pointer-events:none}
 #sbx-pitchpage canvas{position:absolute;max-width:none}
+html.sbx-pstick #match>.score,html.sbx-pstick #match>.ticker,html.sbx-pfull.sbx-pstick #match>.bar{position:sticky;z-index:6}
+html.sbx-pstick #match>.score{top:var(--sbx-s0,0)}html.sbx-pstick #match>.ticker{top:var(--sbx-s1,0)}html.sbx-pfull.sbx-pstick #match>.bar{top:var(--sbx-s2,0);z-index:7}
+html.sbx-pthinon #match>.score,html.sbx-pthinon #match>.ticker,html.sbx-pfull.sbx-pthinon #match>.bar{opacity:0;pointer-events:none}
+#sbx-pthin{position:fixed;top:0;z-index:60;box-sizing:border-box;height:36px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 12px;background:#13204a;color:#fff;font:700 14px/1 Arial,sans-serif;border-radius:0 0 10px 10px;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap}
+#sbx-pthin[hidden]{display:none}#sbx-pthin i{width:14px;height:14px;border-radius:50%;flex:none}#sbx-pthin span{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis}#sbx-pthin span:first-of-type{text-align:right;order:0}#sbx-pthin i:first-child{order:-1}
+#sbx-pthin b{font-size:20px;color:#ffd34d}#sbx-pthin em{font-style:normal;font-size:13px;color:#dfe7fb}
 .sbx-pgrp{display:inline-flex;align-items:center;gap:4px}
 #match .bar .sbx-pgrp button{min-width:0}
 /* one slim row: play, speed, the slider, next goal, Options. The rest waits under Options */
@@ -511,7 +546,7 @@ html.sbx-pfull.sbx-pfull footer{background:var(--panel,#fff)!important}`;
   const slot = document.createElement("span"); slot.id = "sbx-sc-slot"; slot.className = "sbx-pgrp";   // other soccer tools put their own small buttons here
   let gS = null, gP = null, gF = null, gN = null, more = null, moreb = null;
   function draw() {
-    const bar = document.querySelector("#match > .bar"); if (!bar || !showing()) { backdrop(); return; }
+    const bar = document.querySelector("#match > .bar"); if (!bar || !showing()) { backdrop(); stick(); return; }
     if (!$("sbx-pitch-css")) { const s = document.createElement("style"); s.id = "sbx-pitch-css"; s.textContent = CSS; document.head.append(s); }
     if (!use) { if (slot.parentNode !== bar) bar.append(slot); return; }
     if (!gP) {
@@ -533,9 +568,9 @@ html.sbx-pfull.sbx-pfull footer{background:var(--panel,#fff)!important}`;
     const live = $("speed").hidden; if (gS.hidden !== live) { gS.hidden = live; gS.style.display = live ? "none" : ""; }
     if (gN.hidden === wide()) { gN.hidden = !wide(); gN.style.display = wide() ? "" : "none"; }
     const nf = !O.skin || !wide(); if (gF.hidden !== nf) { gF.hidden = nf; gF.style.display = nf ? "none" : ""; }
-    gS.mark(); gP.mark(); gF.mark(); gN.mark(); ask(); backdrop();
+    gS.mark(); gP.mark(); gF.mark(); gN.mark(); ask(); backdrop(); stick();
   }
-  const go = () => { draw(); addEventListener("hashchange", () => setTimeout(draw, 50)); addEventListener("resize", draw); document.addEventListener("click", () => setTimeout(draw, 0)); setInterval(() => { if (!document.hidden) draw(); }, 400); };
+  const go = () => { draw(); addEventListener("hashchange", () => setTimeout(draw, 50)); addEventListener("resize", draw); addEventListener("scroll", soon, { passive: true }); document.addEventListener("click", () => setTimeout(draw, 0)); setInterval(() => { if (!document.hidden) draw(); }, 400); };
   if (document.readyState === "loading") addEventListener("DOMContentLoaded", go); else go();
 })();
 
@@ -4365,7 +4400,7 @@ html.sst-dt:not(.sst-ph){--fw:calc((100vh - 66px - 122px)*1.62)}html.sst-dt:not(
 })();
 
 // 📖 Soccer station walk-through (Benton, Jan 2 2027: "On first open for ST+ and DT+ would be good"). Shows by itself once for each trainer, then only from its button.
-//  - It sits over the Trainer's Assistant panel (on phones, over the panels under the field), never over the field or a man. In the Deluxe Trainer the kit's own zoom
+//  - It sits over the Trainer's Assistant panel (on phones, the strip above the field), never over the field, the men or the Send buttons of a phone. Picking a man closes it. In the Deluxe Trainer the kit's own zoom
 //    shows the station a step is about; in the ST++ an outline is drawn round it. Nothing is trained, sent or moved.
 //  - Names, skills and how many men fit are read live from the trainers (soccer-drills.js, soccer-st.js). Only the one line on what a man does there is written here (SAY).
 //    Facts only: what a station is, never what to train.
@@ -4401,7 +4436,7 @@ html.sst-dt:not(.sst-ph){--fw:calc((100vh - 66px - 122px)*1.62)}html.sst-dt:not(
 
   let G = null, tried = "";   // G = the walk-through that is up: trainer, club, steps, which one
   const mark = (m) => { const s = read(SEEN); if (s[m]) return; s[m] = Date.now(); try { localStorage.setItem(SEEN, JSON.stringify(s)); } catch (_) {} };
-  function start(m) { stop(); css(); G = { m, club: clubOf(), s: steps(m), n: 0 }; mark(m); show(); }
+  function start(m) { stop(); css(); try { T().ground.selected = -1; } catch (_) {} G = { m, club: clubOf(), s: steps(m), n: 0 }; mark(m); show(); }
   function stop() { if (!G) return; const dt = G.m === "dt"; G = null; $(ID)?.remove(); $(ID + "-o")?.remove(); if (dt) zoom(""); }
   // the kit's own Deluxe Trainer zoom. The track runs round everything, so that one is the whole field
   function zoom(v) { const c = window.__sbxSocSt?.cam; if (!c) return; c.at = c.on && v && v !== "run" ? v : ""; c.box = null; window.__sbxSocSt.draw(); }
@@ -4412,11 +4447,12 @@ html.sst-dt:not(.sst-ph){--fw:calc((100vh - 66px - 122px)*1.62)}html.sst-dt:not(
     if (G.m === "dt") zoom(s.v || ""); place(); if (had) e.querySelector(`[data-g="${had}"]:not([disabled])`)?.focus();
   }
   const quietLink = () => G.n ? "" : `<button class="sgd-q" data-g="q">🔕 Don't show me walk-throughs here</button>`;
-  // over the panel. On a phone: everything under the field (beside it when the phone lies on its side)
+  // over the panel. On a phone: the strip above the field (the top of the right side when the phone lies on its side)
   function place() {
     const e = $(ID); if (!e) return; const p = $("sst-top")?.getBoundingClientRect(), c = T().ground.canvas.getBoundingClientRect(); if (!p) return; let x = p.left, y = p.top, w = p.width, h = Math.min(p.height, innerHeight - p.top - 6);
-    if (R.classList.contains("sst-ph")) { if (c.right < innerWidth * .75) { x = c.right + 2; w = innerWidth - x; y = 0; h = innerHeight; } else { x = 0; w = innerWidth; y = Math.max(0, c.bottom + 2); h = innerHeight - y; } }
-    const k = [x, y, w, h].map(Math.round).join(); if (e._k !== k) { e._k = k; e.classList.toggle("sgd-s", h < 260); e.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`; } ring(c);
+    // the men, the Send buttons and the controls stay free (Jan 2: it lay over them, so "Send to" looked broken)
+    if (R.classList.contains("sst-ph")) { x = 0; w = innerWidth; y = 0; h = p.bottom; if (c.right < innerWidth * .75) { x = c.right + 2; w = innerWidth - x; const z = $("sst-cam")?.getBoundingClientRect(); if (z?.height && Math.abs(z.top - h) < 4) h = z.bottom; } }   // on its side there is little room: the zoom row too, this does the zooming
+    const k = [x, y, w, h].map(Math.round).join(); if (e._k !== k) { e._k = k; e.classList.toggle("sgd-s", h < 260); e.classList.toggle("sgd-xs", h < 156); e.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`; } ring(c);
   }
   // the outline round an ST++ station, found by asking the trainer which station each bit of grass belongs to
   const boxes = {};
@@ -4436,11 +4472,11 @@ html.sst-dt:not(.sst-ph){--fw:calc((100vh - 66px - 122px)*1.62)}html.sst-dt:not(
   document.addEventListener("keydown", (e) => { if (!G || !$(ID)?.contains(document.activeElement)) return; if (e.key === "Escape") { e.stopPropagation(); stop(); } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") $(ID).querySelector(`[data-g="${e.key === "ArrowRight" ? "n" : "b"}"]:not([disabled])`)?.click(); }, true);
 
   // the button that brings it back, on the Stations tab. The panel is redrawn often, so it is put back each time
-  function button() { const g = document.querySelector("#sst-top .gd"); if (!g || g.querySelector("[data-sgd-open]")) return; const b = document.createElement("button"); b.className = "sgd-open"; b.dataset.sgdOpen = ""; b.textContent = "📖 Walk me through the stations"; const h = [...g.children].find((x) => x.tagName === "H5"); h ? h.before(b) : g.append(b); }
+  function button() { const g = document.querySelector("#sst-top .gd"); if (!g || g.querySelector("[data-sgd-open]")) return; const b = document.createElement("button"); b.className = "sgd-open"; b.dataset.sgdOpen = ""; b.textContent = "📖 Walk me through the stations"; const h = [...g.children].filter((x) => x.tagName === "H5").pop(); h ? h.before(b) : g.append(b); }
   function tick() {
     if (off("socguide")) { stop(); document.querySelectorAll("[data-sgd-open]").forEach((b) => b.remove()); return; }
     const m = open(); if (!m) { stop(); tried = ""; return; } css(); button();
-    if (G) { if (G.m !== m || G.club !== clubOf()) stop(); else place(); return; }
+    if (G) { if (G.m !== m || G.club !== clubOf() || T().ground.selected >= 0) stop(); else place(); return; }
     // a moment after the trainer opens, so the men are on their rest spots first
     if (tried.split("@")[0] !== m) { tried = m + "@" + Date.now(); return; } if (Date.now() - +tried.split("@")[1] < 1500) return;
     if (read(SEEN)[m] || quiet() || $("clipboard")?.getClientRects().length || $("dtauto")?.getAttribute("aria-pressed") === "true") return; start(m);
@@ -4454,9 +4490,9 @@ html.sst-dt:not(.sst-ph){--fw:calc((100vh - 66px - 122px)*1.62)}html.sst-dt:not(
 #${ID} .sgd-k{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#${ID} small{font-size:14px;color:#b9c3d6}#${ID} em{font-style:normal;padding:3px 10px;border-radius:99px;background:#2c3c6c;color:#fff;font-size:15px;font-weight:700}#${ID} .sgd-r{font-size:14px;color:#b9c3d6}
 #${ID} .sgd-n{display:flex;gap:8px;flex:none;margin-top:4px}#${ID} .sgd-n button{flex:1;min-height:46px;border-radius:99px;background:#1a2337;font-weight:800}#${ID} .sgd-n .sgd-go{flex:2;background:#f5b301;color:#111}
 #${ID} .sgd-q{flex:none;margin-top:6px;min-height:32px;font-size:13px;color:#9fb0c8}
-html.sst-ph #${ID}{border-width:2px 0 0;border-radius:0;padding:6px 12px 10px;font-size:15px;line-height:1.35}html.sst-ph #${ID} h3{font-size:18px;margin:0 0 5px}html.sst-ph #${ID} p{margin-bottom:6px}html.sst-ph #${ID} .sgd-t button{min-height:36px}html.sst-ph #${ID} .sgd-n{margin-top:auto}
+html.sst-ph #${ID}{border-width:0 0 2px;border-radius:0;padding:6px 12px 10px;font-size:15px;line-height:1.35}html.sst-ph #${ID} h3{font-size:18px;margin:0 0 5px}html.sst-ph #${ID} p{margin-bottom:6px}html.sst-ph #${ID} .sgd-t button{min-height:36px}html.sst-ph #${ID} .sgd-n{margin-top:auto}
 /* little room under the field: every button in one row, skills beside the name */
-html.sst-ph #${ID}.sgd-s{display:grid;grid-template:auto 1fr / minmax(0,1fr) auto;gap:3px 8px;padding:3px 12px 4px;font-size:14px;line-height:1.3}#${ID}.sgd-s .sgd-b{grid-area:2/1/3/3;display:flex;flex-wrap:wrap;align-content:start;align-items:center;gap:3px 10px}#${ID}.sgd-s .sgd-b p{flex:0 1 auto;margin:0}#${ID}.sgd-s .sgd-b p:not(.sgd-k,.sgd-r){order:1;flex-basis:100%}#${ID}.sgd-s .sgd-r{order:2}#${ID}.sgd-s h3{margin:0!important;font-size:16px!important}#${ID}.sgd-s .sgd-k{gap:4px}#${ID}.sgd-s .sgd-k small{display:none}#${ID}.sgd-s em{padding:2px 7px;font-size:13px}#${ID}.sgd-s .sgd-t{gap:10px}#${ID}.sgd-s .sgd-n{margin:0;gap:6px}#${ID}.sgd-s .sgd-n button{min-height:40px;padding:0 13px;white-space:nowrap}#${ID}.sgd-s .sgd-q{order:3;margin:0;min-height:30px;text-align:left;text-decoration:underline}
+html.sst-ph #${ID}.sgd-s{display:grid;grid-template:auto 1fr / minmax(0,1fr) auto;gap:3px 8px;padding:3px 12px 4px;font-size:14px;line-height:1.3}#${ID}.sgd-s .sgd-b{grid-area:2/1/3/3;display:flex;flex-wrap:wrap;align-content:start;align-items:center;gap:3px 10px}#${ID}.sgd-s .sgd-b p{flex:0 1 auto;margin:0}#${ID}.sgd-s .sgd-b p:not(.sgd-k,.sgd-r){order:1;flex-basis:100%}#${ID}.sgd-s .sgd-r{order:2}#${ID}.sgd-xs .sgd-r{display:none}#${ID}.sgd-s h3{margin:0!important;font-size:16px!important}#${ID}.sgd-s .sgd-k{gap:4px}#${ID}.sgd-s .sgd-k small{display:none}#${ID}.sgd-s em{padding:2px 7px;font-size:13px}#${ID}.sgd-s .sgd-t{gap:10px}#${ID}.sgd-s .sgd-n{margin:0;gap:6px}#${ID}.sgd-s .sgd-n button{min-height:40px;padding:0 13px;white-space:nowrap}#${ID}.sgd-s .sgd-q{order:3;margin:0;min-height:30px;text-align:left;text-decoration:underline}
 #${ID}-o{position:fixed;z-index:5;box-sizing:border-box;pointer-events:none;border:4px solid var(--c);border-radius:14px;animation:sgd-p 1.1s ease-in-out infinite alternate}@keyframes sgd-p{to{opacity:.35}}@media(prefers-reduced-motion:reduce){#${ID}-o{animation:none}}
 .sgd-open{display:block;width:100%;margin:0 0 8px;padding:8px 10px;border-radius:9px;background:#1a2337;color:#ffe08a;font:700 14px/1.2 Inter,system-ui,sans-serif}`; document.head.append(s);
   }
@@ -9582,7 +9618,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
-    { v: "1.475.0", d: "Jan 2", k: "big", t: "⚽ THE REST OF CLUB KIT SOCCER", sw: ["socskins", "socfans", "sochead", "socsquad", "socstars", "soclog", "socfin", "socguide", "socbooth"], items: ["🏟 <b>Four more grounds to watch on:</b> Big Night, The Old Ground, South American and Cape Verde. Pick one under Options in a match. Goals set off fireworks in the club's colors, and each club gets its own loud end with flags and flares.", "🪪 <b>The soccer team page matches baseball's:</b> one box with the stars, kit, buttons and season numbers, and a Skills / Stats / All switch over your men.", "⭐ <b>Star decimals, tier colors and 2005 star stacks</b> on the soccer pages.", "📜 <b>Soccer Training Log:</b> a Skill Board, a Gains & Loss Factory, and Learn & Forget for your own men. Gains and losses start counting on your first visit, in that browser.", "✅ <b>Finish training</b> in both trainers waits for the last reps to save, then shows what every man gained. A short walk-through explains the stations the first time.", "🎙 <b>The soccer booth:</b> Miles, Boots and Gunnar call the match out loud. It's silent until you press Booth under Options.", "🎨 Every man in a match has his own skin tone again. SmallBall's match page was giving them all the same one."] },
+    { v: "1.475.0", d: "Jan 2", k: "big", t: "⚽ THE REST OF CLUB KIT SOCCER", sw: ["socskins", "socfans", "sochead", "socsquad", "socstars", "soclog", "socfin", "socguide", "socbooth"], items: ["🏟 <b>Four more grounds to watch on:</b> Big Night, The Old Ground, South American and Cape Verde. Pick one under Options in a match. Goals set off fireworks in the club's colors, and each club gets its own loud end with flags and flares.", "📌 <b>The score stays in view:</b> scroll down a match and the scoreboard sticks at the top, down to one thin row.", "🪪 <b>The soccer team page matches baseball's:</b> one box with the stars, kit, buttons and season numbers, and a Skills / Stats / All switch over your men.", "⭐ <b>Star decimals, tier colors and 2005 star stacks</b> on the soccer pages.", "📜 <b>Soccer Training Log:</b> a Skill Board, a Gains & Loss Factory, and Learn & Forget for your own men. Gains and losses start counting on your first visit, in that browser.", "✅ <b>Finish training</b> in both trainers waits for the last reps to save, then shows what every man gained. A short walk-through explains the stations the first time.", "🎙 <b>The soccer booth:</b> Miles, Boots and Gunnar call the match out loud. It's silent until you press Booth under Options.", "🎨 Every man in a match has his own skin tone again. SmallBall's match page was giving them all the same one."] },
     { v: "1.474.0", d: "Jan 2", k: "big", t: "⚽🏠 SOCCER GETS ITS OWN HOME PAGE AND MY SMALLBALL", sw: ["sochome", "socmy", "socnav", "socchips"], items: ["🏠 <b>A soccer home page,</b> laid out like baseball's: the season strip, the big My SmallBall button, and the orange, blue and green columns with soccer men in the pictures. ↩ at the top brings SmallBall's own page back.", "🧢 <b>My SmallBall for soccer:</b> a Soccer Round-Up paper, the newest chat and forum posts, and every soccer club you own with its stars, TP, BigLeague place, Cup spot and last match. Play and Train pick the right club.", "⚡ <b>Due up:</b> Cup matches you can start, your match on the air, and how many clubs share your stars.", "🧭 <b>Baseball's menu is on the soccer pages,</b> with the same drop-downs. Phones get one ☰ MENU button.", "💬 <b>The bottom buttons too:</b> Watch Together, soccer's own Chat, Keep the Cup, Club Kit and Feedback. They stay off the pitch during matches. 🧰 picks which ones you see."] },
     { v: "1.473.1", d: "Jan 2", k: "fix", sw: ["socskins"], items: ["⚽ If your browser's graphics restart during a soccer match, the men, goals and pitch come back by themselves in a few seconds. Before, they stayed gone until you reloaded."] },
     { v: "1.473.0", d: "Jan 2", sw: ["socleagues"], items: ["⚽🏟 <b>Soccer's Leagues page now matches baseball's,</b> box for box: the same doors, buttons, tables and star leagues.", "🟢 <b>User Leagues has its own soccer page,</b> behind the green door: Keep the Cup, who's on the ladder, and your spot.", "🟣 <b>Challenges and Achievements comes to soccer,</b> behind the purple door: the countries your club has beaten, every SmallBall achievement and what's closest, and who has beaten the most clubs."] },

@@ -66,6 +66,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## January 2, 2027 (Club Kit 1.475.0: the rest of Club Kit Soccer)
 - 🏟 **Four more grounds to watch on:** Big Night, The Old Ground, South American and Cape Verde. Pick one under Options in a match. Goals set off fireworks in the club's colors, and each club gets its own loud end with flags and flares.
+- 📌 **The score stays in view:** scroll down a match and the scoreboard sticks at the top, down to one thin row.
 - 🪪 **The soccer team page matches baseball's:** one box with the stars, kit, buttons and season numbers, and a Skills / Stats / All switch over your men.
 - ⭐ **Star decimals, tier colors and 2005 star stacks** on the soccer pages.
 - 📜 **Soccer Training Log:** a Skill Board, a Gains & Loss Factory, and Learn & Forget for your own men. Gains and losses start counting on your first visit, in that browser.

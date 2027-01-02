@@ -118,8 +118,8 @@
 },
 {
 "p": "kit.js",
-"h": "3a0e988a63fc1b0e0c3ce7072d88ee2a7958a21ec728da0fdbba9ef239b1ac45",
-"s": 4407518
+"h": "ce4d37091f706c162d01163824871429b905ee7a3bbc8330f767c9680b408af5",
+"s": 4407638
 },
 {
 "p": "kokoro/README.md",
@@ -437,6 +437,11 @@
 "s": 35696
 },
 {
+"p": "soccer-clan.js",
+"h": "ca5fbc80195a01eb370997579ce13bdcc82d953af85f3e4c8b21e49cb8842088",
+"s": 4369
+},
+{
 "p": "soccer-cup.js",
 "h": "1abe737e9df7821b613f5d09a467c9cb691defce15901e2a34cd39472be191e7",
 "s": 8511
@@ -463,8 +468,8 @@
 },
 {
 "p": "soccer-guide.js",
-"h": "84e03e8ddca9ac54e45ec53c40d36f45d40d6988c171bbff630885f014d1c5a2",
-"s": 14740
+"h": "d4f0c4cd6318db48b5683bb16458a72ab3b2834d774e22d2ab381b3fc1266e1f",
+"s": 15195
 },
 {
 "p": "soccer-head.js",
@@ -513,8 +518,8 @@
 },
 {
 "p": "soccer-skins.js",
-"h": "aee88dd07a68f9d5aa721ad53b4f11d5d61479d7664c44570a7bc9c467984540",
-"s": 38408
+"h": "01d13957b06a891eecac3b0ea020dfd237209c7d2fc34db9bd0daa1656716ece",
+"s": 42932
 },
 {
 "p": "soccer-speed.js",

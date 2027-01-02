@@ -163,6 +163,12 @@ void main(){vec2 q=uv*sz; vec3 m=texture(M,uv).rgb;
     X /= W; Y /= W; far /= W;   // far: how much ground the ball covers. Long balls and quick watching get a wider view, a scramble in the box a closer one
     return [X, Y - 14, 1.92 - 0.42 * ease(far / 42) - 0.12 * Math.min(3, x - 1) + 0.12 * ease((Math.abs(X - 474) - 250) / 120)];
   }
+  // part of the field is under the scoreboard or past the edge of the window: the close view centers on what shows
+  let leanNow = 0;
+  function lean(cv) {
+    const r = cv.getBoundingClientRect(), a = Math.max(0, stuckTo - r.top), b = Math.max(0, r.bottom - innerHeight), to = a + b > r.height * 0.65 ? 0 : (a - b) / 2 * cv.height / (r.height || 1);
+    return (leanNow += (to - leanNow) * 0.07);
+  }
   function shoot(c, n) {   // sets the camera on SmallBall's canvas. Returns false when SmallBall's own view is right as it is
     const cv = c.canvas, wide = root.classList.contains("sbx-pfull"), ok = window.soccer?.tape?.times?.length > 1, ms = ok ? window.soccer.time : 0, sp = parseInt($("speed")?.textContent, 10) || 1;
     let want = false; if (innerWidth >= 900) { if (ok && O.near && sp <= 2) { build(window.soccer.tape); want = attack(ms); } } else want = $("follow")?.getAttribute("aria-pressed") === "true";   // a phone keeps SmallBall's own button: the whole pitch is too small there
@@ -178,7 +184,7 @@ void main(){vec2 q=uv*sz; vec3 m=texture(M,uv).rgb;
     let x = 475.5, y = 325.5, z = 1;
     if (cam.f > 0) {
       let [ax, ay, az] = aim(ms, sp); if (low > 1.01) az += 0.25;   // a phone's square window
-      const hh = cv.height / 2 / (base * az), hw = cv.width / 2 / (base * az), art0 = now && O.skin === now; ay = mid(ay, hh, UH - hh); ax = mid(ax, (art0 && wide ? -OX : 0) + hw, (art0 && wide ? UW - OX : PW) - hw);
+      const hh = cv.height / 2 / (base * az), hw = cv.width / 2 / (base * az), art0 = now && O.skin === now; ay = mid(ay - lean(cv) / (base * az), hh, UH - hh); ax = mid(ax, (art0 && wide ? -OX : 0) + hw, (art0 && wide ? UW - OX : PW) - hw);
       // a jump in the match (Next goal, the slider): glide there from where the camera is
       if (cam.z && Math.abs(ms - cam.t - 0) > 400 + real * sp * 2) { cam.ox = cam.x - ax; cam.oy = cam.y - ay; cam.oz = cam.z - az; cam.oAt = n; }
       const k = 1 - ease((n - cam.oAt) / 1100); cam.x = ax + cam.ox * k; cam.y = ay + cam.oy * k; cam.z = az + cam.oz * k;
@@ -266,9 +272,38 @@ void main(){vec2 q=uv*sz; vec3 m=texture(M,uv).rgb;
     at(a, px, py, pw, ph); at(b, px - pw + 1, py, pw, ph, "transform:scaleX(-1)"); at(c, px + pw - 1, py, pw, ph, "transform:scaleX(-1)");
   }
 
+  // ── the scoreboard stays in view ── (Benton, Jan 2: "Scoreboard should scroll with the page but stop when you get to the field. Like its fixed so you can always see it")
+  // It goes up with the page and stops at the top of the window, for as long as it only hides the stands. Once it would reach the men it moves on with the
+  // page, and one thin row with the score takes over until the field is gone. SmallBall's own boxes stay where they are in the page.
+  let stuckTo = 0, thin = null, said = "", vars = "", due = 0;
+  function stick() {
+    due = 0; const m = $("match"), score = m && m.querySelector(":scope>.score"), field = m && m.querySelector(":scope>.field"), go = !!field && !!score && showing();
+    root.classList.toggle("sbx-pstick", go && use); if (!go || !use) { stuckTo = 0; root.classList.remove("sbx-pthinon"); if (thin) thin.hidden = true; return; }
+    const tick = m.querySelector(":scope>.ticker"), bar = root.classList.contains("sbx-pfull") ? m.querySelector(":scope>.bar") : null, a = score.offsetHeight, b = tick ? tick.offsetHeight : 0, all = a + b + (bar ? bar.offsetHeight : 0);
+    const f = field.getBoundingClientRect(), st = Math.min(0, Math.round(f.top + f.height * (wide() ? 0.33 : 0.1) - all)), v = [st, st + a, st + a + b].join();
+    if (v !== vars) { vars = v; root.style.setProperty("--sbx-s0", st + "px"); root.style.setProperty("--sbx-s1", st + a + "px"); root.style.setProperty("--sbx-s2", st + a + b + "px"); }
+    const row = st < -6 && f.bottom > 110;
+    if (row && !thin) {
+      thin = document.createElement("div"); thin.id = "sbx-pthin"; thin.setAttribute("aria-hidden", "true"); thin.title = "Back to the scoreboard";
+      thin.innerHTML = '<i></i><span></span><b></b><em></em><b></b><span></span><i></i>'; thin.addEventListener("click", () => scrollTo({ top: scrollY + m.getBoundingClientRect().top - 8, behavior: calm.matches ? "auto" : "smooth" })); document.body.append(thin);
+    }
+    if (thin) thin.hidden = !row; root.classList.toggle("sbx-pthinon", row); stuckTo = row ? 36 : Math.max(0, Math.min(all + st, f.top)); if (f.top >= all) stuckTo = 0;
+    if (row) {
+      const x = (i) => $(i)?.textContent || "", w = [x("hn"), x("hs"), x("clock") + (/^\d/.test(x("half")) ? " · " + x("half") : x("half") ? " · " + x("half") : ""), x("vs"), x("vn"), $("hnc")?.style.background, $("vnc")?.style.background], k = w.join("|") + Math.round(f.left) + wide();
+      if (k !== said) { said = k; const [c0, hn, hs, ck, vs, vn, c1] = thin.children; hn.textContent = w[0]; hs.textContent = w[1]; ck.textContent = w[2]; vs.textContent = w[3]; vn.textContent = w[4]; c0.style.background = w[5]; c1.style.background = w[6]; const r = m.getBoundingClientRect(); thin.style.left = (wide() ? r.left : 0) + "px"; thin.style.width = wide() ? r.width + "px" : "100%"; }
+    }
+  }
+  const soon = () => { if (!due) due = requestAnimationFrame(stick); };
+
   // ── the buttons ──
   const CSS = `#sbx-pitchpage{position:absolute;left:0;top:0;width:100%;z-index:-1;overflow:hidden;pointer-events:none}
 #sbx-pitchpage canvas{position:absolute;max-width:none}
+html.sbx-pstick #match>.score,html.sbx-pstick #match>.ticker,html.sbx-pfull.sbx-pstick #match>.bar{position:sticky;z-index:6}
+html.sbx-pstick #match>.score{top:var(--sbx-s0,0)}html.sbx-pstick #match>.ticker{top:var(--sbx-s1,0)}html.sbx-pfull.sbx-pstick #match>.bar{top:var(--sbx-s2,0);z-index:7}
+html.sbx-pthinon #match>.score,html.sbx-pthinon #match>.ticker,html.sbx-pfull.sbx-pthinon #match>.bar{opacity:0;pointer-events:none}
+#sbx-pthin{position:fixed;top:0;z-index:60;box-sizing:border-box;height:36px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 12px;background:#13204a;color:#fff;font:700 14px/1 Arial,sans-serif;border-radius:0 0 10px 10px;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap}
+#sbx-pthin[hidden]{display:none}#sbx-pthin i{width:14px;height:14px;border-radius:50%;flex:none}#sbx-pthin span{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis}#sbx-pthin span:first-of-type{text-align:right;order:0}#sbx-pthin i:first-child{order:-1}
+#sbx-pthin b{font-size:20px;color:#ffd34d}#sbx-pthin em{font-style:normal;font-size:13px;color:#dfe7fb}
 .sbx-pgrp{display:inline-flex;align-items:center;gap:4px}
 #match .bar .sbx-pgrp button{min-width:0}
 /* one slim row: play, speed, the slider, next goal, Options. The rest waits under Options */
@@ -329,7 +364,7 @@ html.sbx-pfull.sbx-pfull footer{background:var(--panel,#fff)!important}`;
   const slot = document.createElement("span"); slot.id = "sbx-sc-slot"; slot.className = "sbx-pgrp";   // other soccer tools put their own small buttons here
   let gS = null, gP = null, gF = null, gN = null, more = null, moreb = null;
   function draw() {
-    const bar = document.querySelector("#match > .bar"); if (!bar || !showing()) { backdrop(); return; }
+    const bar = document.querySelector("#match > .bar"); if (!bar || !showing()) { backdrop(); stick(); return; }
     if (!$("sbx-pitch-css")) { const s = document.createElement("style"); s.id = "sbx-pitch-css"; s.textContent = CSS; document.head.append(s); }
     if (!use) { if (slot.parentNode !== bar) bar.append(slot); return; }
     if (!gP) {
@@ -351,8 +386,8 @@ html.sbx-pfull.sbx-pfull footer{background:var(--panel,#fff)!important}`;
     const live = $("speed").hidden; if (gS.hidden !== live) { gS.hidden = live; gS.style.display = live ? "none" : ""; }
     if (gN.hidden === wide()) { gN.hidden = !wide(); gN.style.display = wide() ? "" : "none"; }
     const nf = !O.skin || !wide(); if (gF.hidden !== nf) { gF.hidden = nf; gF.style.display = nf ? "none" : ""; }
-    gS.mark(); gP.mark(); gF.mark(); gN.mark(); ask(); backdrop();
+    gS.mark(); gP.mark(); gF.mark(); gN.mark(); ask(); backdrop(); stick();
   }
-  const go = () => { draw(); addEventListener("hashchange", () => setTimeout(draw, 50)); addEventListener("resize", draw); document.addEventListener("click", () => setTimeout(draw, 0)); setInterval(() => { if (!document.hidden) draw(); }, 400); };
+  const go = () => { draw(); addEventListener("hashchange", () => setTimeout(draw, 50)); addEventListener("resize", draw); addEventListener("scroll", soon, { passive: true }); document.addEventListener("click", () => setTimeout(draw, 0)); setInterval(() => { if (!document.hidden) draw(); }, 400); };
   if (document.readyState === "loading") addEventListener("DOMContentLoaded", go); else go();
 })();

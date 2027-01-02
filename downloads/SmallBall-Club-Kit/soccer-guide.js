@@ -1,5 +1,5 @@
 // 📖 Soccer station walk-through (Benton, Jan 2 2027: "On first open for ST+ and DT+ would be good"). Shows by itself once for each trainer, then only from its button.
-//  - It sits over the Trainer's Assistant panel (on phones, over the panels under the field), never over the field or a man. In the Deluxe Trainer the kit's own zoom
+//  - It sits over the Trainer's Assistant panel (on phones, the strip above the field), never over the field, the men or the Send buttons of a phone. Picking a man closes it. In the Deluxe Trainer the kit's own zoom
 //    shows the station a step is about; in the ST++ an outline is drawn round it. Nothing is trained, sent or moved.
 //  - Names, skills and how many men fit are read live from the trainers (soccer-drills.js, soccer-st.js). Only the one line on what a man does there is written here (SAY).
 //    Facts only: what a station is, never what to train.
@@ -35,7 +35,7 @@
 
   let G = null, tried = "";   // G = the walk-through that is up: trainer, club, steps, which one
   const mark = (m) => { const s = read(SEEN); if (s[m]) return; s[m] = Date.now(); try { localStorage.setItem(SEEN, JSON.stringify(s)); } catch (_) {} };
-  function start(m) { stop(); css(); G = { m, club: clubOf(), s: steps(m), n: 0 }; mark(m); show(); }
+  function start(m) { stop(); css(); try { T().ground.selected = -1; } catch (_) {} G = { m, club: clubOf(), s: steps(m), n: 0 }; mark(m); show(); }
   function stop() { if (!G) return; const dt = G.m === "dt"; G = null; $(ID)?.remove(); $(ID + "-o")?.remove(); if (dt) zoom(""); }
   // the kit's own Deluxe Trainer zoom. The track runs round everything, so that one is the whole field
   function zoom(v) { const c = window.__sbxSocSt?.cam; if (!c) return; c.at = c.on && v && v !== "run" ? v : ""; c.box = null; window.__sbxSocSt.draw(); }
@@ -46,11 +46,12 @@
     if (G.m === "dt") zoom(s.v || ""); place(); if (had) e.querySelector(`[data-g="${had}"]:not([disabled])`)?.focus();
   }
   const quietLink = () => G.n ? "" : `<button class="sgd-q" data-g="q">🔕 Don't show me walk-throughs here</button>`;
-  // over the panel. On a phone: everything under the field (beside it when the phone lies on its side)
+  // over the panel. On a phone: the strip above the field (the top of the right side when the phone lies on its side)
   function place() {
     const e = $(ID); if (!e) return; const p = $("sst-top")?.getBoundingClientRect(), c = T().ground.canvas.getBoundingClientRect(); if (!p) return; let x = p.left, y = p.top, w = p.width, h = Math.min(p.height, innerHeight - p.top - 6);
-    if (R.classList.contains("sst-ph")) { if (c.right < innerWidth * .75) { x = c.right + 2; w = innerWidth - x; y = 0; h = innerHeight; } else { x = 0; w = innerWidth; y = Math.max(0, c.bottom + 2); h = innerHeight - y; } }
-    const k = [x, y, w, h].map(Math.round).join(); if (e._k !== k) { e._k = k; e.classList.toggle("sgd-s", h < 260); e.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`; } ring(c);
+    // the men, the Send buttons and the controls stay free (Jan 2: it lay over them, so "Send to" looked broken)
+    if (R.classList.contains("sst-ph")) { x = 0; w = innerWidth; y = 0; h = p.bottom; if (c.right < innerWidth * .75) { x = c.right + 2; w = innerWidth - x; const z = $("sst-cam")?.getBoundingClientRect(); if (z?.height && Math.abs(z.top - h) < 4) h = z.bottom; } }   // on its side there is little room: the zoom row too, this does the zooming
+    const k = [x, y, w, h].map(Math.round).join(); if (e._k !== k) { e._k = k; e.classList.toggle("sgd-s", h < 260); e.classList.toggle("sgd-xs", h < 156); e.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`; } ring(c);
   }
   // the outline round an ST++ station, found by asking the trainer which station each bit of grass belongs to
   const boxes = {};
@@ -70,11 +71,11 @@
   document.addEventListener("keydown", (e) => { if (!G || !$(ID)?.contains(document.activeElement)) return; if (e.key === "Escape") { e.stopPropagation(); stop(); } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") $(ID).querySelector(`[data-g="${e.key === "ArrowRight" ? "n" : "b"}"]:not([disabled])`)?.click(); }, true);
 
   // the button that brings it back, on the Stations tab. The panel is redrawn often, so it is put back each time
-  function button() { const g = document.querySelector("#sst-top .gd"); if (!g || g.querySelector("[data-sgd-open]")) return; const b = document.createElement("button"); b.className = "sgd-open"; b.dataset.sgdOpen = ""; b.textContent = "📖 Walk me through the stations"; const h = [...g.children].find((x) => x.tagName === "H5"); h ? h.before(b) : g.append(b); }
+  function button() { const g = document.querySelector("#sst-top .gd"); if (!g || g.querySelector("[data-sgd-open]")) return; const b = document.createElement("button"); b.className = "sgd-open"; b.dataset.sgdOpen = ""; b.textContent = "📖 Walk me through the stations"; const h = [...g.children].filter((x) => x.tagName === "H5").pop(); h ? h.before(b) : g.append(b); }
   function tick() {
     if (off("socguide")) { stop(); document.querySelectorAll("[data-sgd-open]").forEach((b) => b.remove()); return; }
     const m = open(); if (!m) { stop(); tried = ""; return; } css(); button();
-    if (G) { if (G.m !== m || G.club !== clubOf()) stop(); else place(); return; }
+    if (G) { if (G.m !== m || G.club !== clubOf() || T().ground.selected >= 0) stop(); else place(); return; }
     // a moment after the trainer opens, so the men are on their rest spots first
     if (tried.split("@")[0] !== m) { tried = m + "@" + Date.now(); return; } if (Date.now() - +tried.split("@")[1] < 1500) return;
     if (read(SEEN)[m] || quiet() || $("clipboard")?.getClientRects().length || $("dtauto")?.getAttribute("aria-pressed") === "true") return; start(m);
@@ -88,9 +89,9 @@
 #${ID} .sgd-k{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#${ID} small{font-size:14px;color:#b9c3d6}#${ID} em{font-style:normal;padding:3px 10px;border-radius:99px;background:#2c3c6c;color:#fff;font-size:15px;font-weight:700}#${ID} .sgd-r{font-size:14px;color:#b9c3d6}
 #${ID} .sgd-n{display:flex;gap:8px;flex:none;margin-top:4px}#${ID} .sgd-n button{flex:1;min-height:46px;border-radius:99px;background:#1a2337;font-weight:800}#${ID} .sgd-n .sgd-go{flex:2;background:#f5b301;color:#111}
 #${ID} .sgd-q{flex:none;margin-top:6px;min-height:32px;font-size:13px;color:#9fb0c8}
-html.sst-ph #${ID}{border-width:2px 0 0;border-radius:0;padding:6px 12px 10px;font-size:15px;line-height:1.35}html.sst-ph #${ID} h3{font-size:18px;margin:0 0 5px}html.sst-ph #${ID} p{margin-bottom:6px}html.sst-ph #${ID} .sgd-t button{min-height:36px}html.sst-ph #${ID} .sgd-n{margin-top:auto}
+html.sst-ph #${ID}{border-width:0 0 2px;border-radius:0;padding:6px 12px 10px;font-size:15px;line-height:1.35}html.sst-ph #${ID} h3{font-size:18px;margin:0 0 5px}html.sst-ph #${ID} p{margin-bottom:6px}html.sst-ph #${ID} .sgd-t button{min-height:36px}html.sst-ph #${ID} .sgd-n{margin-top:auto}
 /* little room under the field: every button in one row, skills beside the name */
-html.sst-ph #${ID}.sgd-s{display:grid;grid-template:auto 1fr / minmax(0,1fr) auto;gap:3px 8px;padding:3px 12px 4px;font-size:14px;line-height:1.3}#${ID}.sgd-s .sgd-b{grid-area:2/1/3/3;display:flex;flex-wrap:wrap;align-content:start;align-items:center;gap:3px 10px}#${ID}.sgd-s .sgd-b p{flex:0 1 auto;margin:0}#${ID}.sgd-s .sgd-b p:not(.sgd-k,.sgd-r){order:1;flex-basis:100%}#${ID}.sgd-s .sgd-r{order:2}#${ID}.sgd-s h3{margin:0!important;font-size:16px!important}#${ID}.sgd-s .sgd-k{gap:4px}#${ID}.sgd-s .sgd-k small{display:none}#${ID}.sgd-s em{padding:2px 7px;font-size:13px}#${ID}.sgd-s .sgd-t{gap:10px}#${ID}.sgd-s .sgd-n{margin:0;gap:6px}#${ID}.sgd-s .sgd-n button{min-height:40px;padding:0 13px;white-space:nowrap}#${ID}.sgd-s .sgd-q{order:3;margin:0;min-height:30px;text-align:left;text-decoration:underline}
+html.sst-ph #${ID}.sgd-s{display:grid;grid-template:auto 1fr / minmax(0,1fr) auto;gap:3px 8px;padding:3px 12px 4px;font-size:14px;line-height:1.3}#${ID}.sgd-s .sgd-b{grid-area:2/1/3/3;display:flex;flex-wrap:wrap;align-content:start;align-items:center;gap:3px 10px}#${ID}.sgd-s .sgd-b p{flex:0 1 auto;margin:0}#${ID}.sgd-s .sgd-b p:not(.sgd-k,.sgd-r){order:1;flex-basis:100%}#${ID}.sgd-s .sgd-r{order:2}#${ID}.sgd-xs .sgd-r{display:none}#${ID}.sgd-s h3{margin:0!important;font-size:16px!important}#${ID}.sgd-s .sgd-k{gap:4px}#${ID}.sgd-s .sgd-k small{display:none}#${ID}.sgd-s em{padding:2px 7px;font-size:13px}#${ID}.sgd-s .sgd-t{gap:10px}#${ID}.sgd-s .sgd-n{margin:0;gap:6px}#${ID}.sgd-s .sgd-n button{min-height:40px;padding:0 13px;white-space:nowrap}#${ID}.sgd-s .sgd-q{order:3;margin:0;min-height:30px;text-align:left;text-decoration:underline}
 #${ID}-o{position:fixed;z-index:5;box-sizing:border-box;pointer-events:none;border:4px solid var(--c);border-radius:14px;animation:sgd-p 1.1s ease-in-out infinite alternate}@keyframes sgd-p{to{opacity:.35}}@media(prefers-reduced-motion:reduce){#${ID}-o{animation:none}}
 .sgd-open{display:block;width:100%;margin:0 0 8px;padding:8px 10px;border-radius:9px;background:#1a2337;color:#ffe08a;font:700 14px/1.2 Inter,system-ui,sans-serif}`; document.head.append(s);
   }
