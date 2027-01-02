@@ -127,13 +127,15 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 .mine .gp{display:inline-block;margin:4px 14px 0 0;padding:4px 0;font-size:15px;color:#9ec5ff}
 @media(max-width:1180px){.dash{grid-template-columns:minmax(0,1fr)}#home .links{grid-template-columns:1fr 1fr}}
 @media(max-width:800px){.dash .set{margin:0 -16px;border:0;border-radius:0}.dash{margin-top:0}.when,.news,.calls,.tweak{grid-template-columns:minmax(0,1fr)}.rd{columns:1}.ballad{background:linear-gradient(rgba(11,20,40,.1),rgba(11,20,40,.55) 90px,#0b1428 200px),url(manager/img/ballpark.webp) 50% 0/auto 220px no-repeat #0b1428}.ballad>div{padding:130px 18px 20px}.call p{min-height:0}}
-@media(max-width:560px){#home .links{grid-template-columns:1fr}.two .big{flex:1 1 100%;text-align:center}}
+.missed{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin:20px 0 0;padding:16px 20px;border-radius:14px;background:#15264a}.missed h2{margin:0;font-size:26px}.missed p{margin:4px 0 0}.missed>div{flex:1 1 300px}
+@media(max-width:560px){.missed{flex-wrap:nowrap;gap:12px;margin:12px 0 0;padding:8px 12px}.missed>div{flex:1 1 0}.missed h2{font-size:18px}.missed p{display:none}.missed .big{flex:none;padding:10px 14px;font-size:16px}#now{margin-top:12px}#now .go .one-alt{display:none}#now .mc{flex:1 1 100%}#now .fnd select{flex:1 1 0;width:0}#home .links{grid-template-columns:1fr}.two .big{flex:1 1 100%;text-align:center}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.wall li{animation:none}}
 </style><script src="../assets/sitebar.js?v=20270101b" defer></script><link rel="stylesheet" href="../assets/one-style.css?v=1">
 </head><body>
-<script src="nav.js?v=4"></script><script src="bracket.js?v=4"></script><script src="box.js?v=5"></script>
+<script src="nav.js?v=4"></script><script src="bracket.js?v=4"></script><script src="box.js?v=5"></script><script src="videos.js?v=1"></script>
 <main class="wrap">
 <div class="view" id="home">
+<section id="missed" hidden></section>
 <section id="now" hidden></section>
 <div class="dash">
 <header class="set"><div class="stage">
@@ -547,5 +549,5 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
   if (ME) mine();
 })();
 </script>
-<script>SimBracket.board(document.getElementById('now'), { home: true, root: '' });</script>
+<script>SimVideos.strip(document.getElementById('missed'));SimBracket.board(document.getElementById('now'), { home: true, root: '' });</script>
 </body></html>
