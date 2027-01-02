@@ -1,5 +1,5 @@
 {
-"version": "1.479.0",
+"version": "1.479.1",
 "files": [
 {
 "p": "PlayerOptimizer-III-README.txt",
@@ -118,8 +118,8 @@
 },
 {
 "p": "kit.js",
-"h": "aa0e027d3ed3687cae9fb609aef0f6034acbbc751df25316396d7a8a84dd4d87",
-"s": 4424413
+"h": "d98223dea8f8d62a8f16775433430cdedc1f767a2114966ddc6f380d356e40fe",
+"s": 4424593
 },
 {
 "p": "kokoro/README.md",
@@ -443,8 +443,8 @@
 },
 {
 "p": "soccer-drills.js",
-"h": "a0fdd16b00ed5a597a3a9ff546217f7873f8c56ad783c96838fd4865891c2d38",
-"s": 47501
+"h": "2ccdcb1c021495eb81c03c9bd4a229dac2742f15578942030bcd28851f4b594d",
+"s": 47896
 },
 {
 "p": "soccer-fans.js",
@@ -568,7 +568,7 @@
 },
 {
 "p": "manifest.json",
-"h": "935ef6714e62dc8b8b89b2d89010482df712b12c8ca17b4e9c01695d27c0ba70",
+"h": "6b0c45aaa175b54e0716b5f702ecc9980ae4f68b882a383e30b98c72229be478",
 "s": 5147
 }
 ]

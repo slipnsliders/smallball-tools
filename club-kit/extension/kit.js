@@ -154,7 +154,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.479.0";   // filled in by the build
+  const KIT_VERSION = "1.479.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4467,6 +4467,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.479.1", d: "Jan 2", k: "fix", sw: ["socdrills"], items: ["📍 <b>Skill names on the ST++ field are slightly see-through</b> (soccer), so the grass shows through."] },
     { v: "1.479.0", d: "Jan 2", items: ["📈 <b>Skill per 100 TP, in baseball and soccer.</b> Your training report shows it for the session and for each man. The 📜 Training log has a new trend with every day, this week against last week, and each man.", "⭐ <b>Really good sessions get a star, unusually low ones a 🚩.</b> Each is measured against your club's own usual: its last 12 sessions of 50 TP or more, once there are five.", "📋 <b>Every training report is kept in one table</b> in the Training log. Press a session to open its report, or download them all as a spreadsheet file (CSV), by session or man by man.", "⚽ Soccer starts its table and trend with your next training, because SmallBall keeps no history of it."], mob: ["📈 <b>Skill per 100 TP.</b> Your training report shows it for the session and for each man. The 📜 Training log has a new trend with every day, this week against last week, and each man.", "⭐ <b>Really good sessions get a star, unusually low ones a 🚩.</b> Each is measured against your club's own usual: its last 12 sessions of 50 TP or more, once there are five.", "📋 <b>Every training report is kept in one table</b> in the Training log. Press a session to open its report, or download them all as a spreadsheet file (CSV), by session or man by man."] },
     { v: "1.478.0", d: "Jan 2", sw: ["socdrills"], items: ["📍 <b>Every ST++ station says what it trains</b> (soccer). The skills are painted under its name on the field, and on phones the Stations tab lists them too."] },
     { v: "1.477.0", d: "Jan 2", sw: ["clans"], items: ["🛡️ <b>Clan tags on soccer clubs.</b> If an owner is in a clan, the tag now sits next to the soccer club's name too, and opens the clan's page. It's the same clan as in baseball, so there's nothing to join again.", "🧰 <b>My Clan is in the 🧰 menu</b> on every soccer page."] },
