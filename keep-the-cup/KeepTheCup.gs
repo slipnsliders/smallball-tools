@@ -17,7 +17,7 @@
  * How it runs: every form, menu click and 5-minute check loads all tabs into one object (load_), changes it, then saves it
  * (save_). A rejected form throws before the save, so it changes nothing.
  */
-const VERSION = '0.2';
+const VERSION = '0.3';
 const ZONE = 'America/Denver';
 
 const TABS = {
@@ -35,6 +35,7 @@ const DEFAULTS = {
   LIVE: ['FALSE', 'TRUE = post to Discord, email rejected forms and save the website board. Anything else = rehearsal: posts only show on the Posts tab'],
   SEASON: [1, 'Season number'],
   SEASON_START: ['2027-01-11 00:00', 'When charges open, Mountain time (YYYY-MM-DD HH:MM). Clubs can sign up before this'],
+  DRAW_TIME: ['2027-01-10 20:00', 'When you plan to do the blind draw, Mountain time. Only shown in the opening announcement: the draw itself is on the 🏆 menu'],
   SEASON_END: ['2027-02-06 23:59', 'When new charges lock, Mountain time. Charges already made can still be played'],
   TOP_TITLE: ['Cup Holder', 'What the club on top is called'],
   CHARGE_REACH: [3, 'How many spots above you that you can charge'],
@@ -334,6 +335,20 @@ function join_(w, email, f) {
   else if (again) post_(w, '✏️ ' + line_(p) + ' updated their sign-up.');
   else if (p.Rank === '') post_(w, '📝 ' + line_(p) + ' is in. That makes **' + plural_(active_(w).length, 'club') + '** in the hat for the blind draw.');
   else post_(w, '📝 ' + line_(p) + ' joins the ladder at the bottom, **#' + p.Rank + '**.');
+  announce_(w);
+}
+// Benton, Jan 1: "Announce the start of the hill as soon as people start signing up!" Once per season, right after the first
+// sign-up. A rehearsal shows it on the Posts tab and doesn't use up the real one.
+function announce_(w) {
+  const C = w.C, mode = C.live ? 'live' : 'rehearsal';
+  if (drawn_(w) || w.S.announced === 'live' || w.S.announced === mode) return;
+  w.S.announced = mode;
+  const form = form_(C), m = function (g) { return g + ' up: ' + needTxt_(needFor_(C, g)); }, draw = when_(C.DRAW_TIME), at = function (d) { return ts_(d) + ' (' + ts_(d).replace(':f>', ':R>') + ')'; };
+  post_(w, '🏆⚽ **KEEP THE CUP IS COMING!** Season ' + C.SEASON + ' of the SmallBall Soccer ladder has its first club, and sign-ups are open.' +
+    '\nIt\'s Hold the Hill, but soccer: one club holds the Cup, and everybody below can come and take it.' +
+    (form ? '\n📝 **Sign up (one club per owner):** <' + form.getPublishedUrl() + '>' : '') +
+    (draw && draw > now_() ? '\n🎩 **Blind draw:** ' + at(draw) + '. It decides where everyone starts, and the top two play for the first Cup.' : '') +
+    (C.start && C.start > now_() ? '\n⚔️ **Charges open:** ' + at(C.start) + '. ' + Array.from({ length: C.CHARGE_REACH }, function (_, i) { return m(i + 1); }).join(', ') + '.' : ''));
 }
 
 function charge_(w, email, f) {
