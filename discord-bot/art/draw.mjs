@@ -118,6 +118,8 @@ const initials = (club) => { const w = clean(club, 'slab').replace(/^The /i, '')
 // { w, l (match wins and losses), c (titles), r (runner-up finishes), t (tournaments played) }.
 const METAL = { gold: ['#fff3b0', '#e2a91c', '#5e3d00'], silver: ['#ffffff', '#aeb9c9', '#333d4b'], bronze: ['#ffd9b0', '#c07232', '#4a230a'] };
 const CUP = '<path d="M-13 -16H13V-5Q13 7 0 9Q-13 7 -13 -5ZM-13 -12H-20Q-20 0 -11 1M13 -12H20Q20 0 11 1" fill="none" stroke-width="4.5" stroke-linejoin="round"/><path d="M-13 -16H13V-5Q13 7 0 9Q-13 7 -13 -5ZM-3 8H3V15H9V20H-9V15H-3Z"/>';
+// 🏆 A plain gold cup, for Keep the Cup (art/cup.mjs): x and y are its middle, k its size.
+export const GOLD_CUP = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})" fill="${CALM.name}" stroke="${CALM.name}">${CUP.replace('<path d="M-13 -16H13V-5Q13 7 0 9Q-13 7 -13 -5ZM-3', '<path stroke="none" d="M-13 -16H13V-5Q13 7 0 9Q-13 7 -13 -5ZM-3')}</g>`;
 let mid = 0;
 function medal(x, y, r, kind, inner) {
   const [a, c, d] = METAL[kind], g = 'md' + (++mid);
@@ -302,7 +304,7 @@ export function zoneSvg(o) {
   const head = txt(o.title, { x: 40, y: 88, z: 50, min: 34, max: 610, f: 'slab', plain: 1, c: ace ? C.name : C.word }) + txt(o.sub, { x: 1160, y: 84, z: 38, min: 28, max: 1060 - Math.min(610, wide(clean(o.title, 'slab'), 'slab') * 50), c: C.soft, a: 'end' });
   if (ace) {   // whoever is on the mound gets the whole width
     const c = rows[0] || {}, B = calmRow(0, c, 33, 123, 1134, 176), tags = (o.tags || []).slice(0, 3); defs = B.defs; H = 330;
-    s = head + B.art + badge(c, B.L, 72, 137, 148) + txt(nameOf(c), { x: 244, y: 199, z: 70, min: 40, max: 550, f: 'slab', plain: 1, c: C.name }) + clubLine(c, { x: 246, y: 258, z: 44, min: 32, max: 550, nc: C.soft, c: C.soft }) + (o.man ? `<image x="800" y="137" width="150" height="150" preserveAspectRatio="xMidYMid meet" image-rendering="optimizeSpeed" xlink:href="${o.man}"/>` : '')
+    s = head + B.art + badge(c, B.L, 72, 137, 148) + txt(nameOf(c), { x: 244, y: 199, z: 70, min: 40, max: 550, f: 'slab', plain: 1, c: C.name }) + clubLine(c, { x: 246, y: 258, z: 44, min: 32, max: 550, nc: C.soft, c: C.soft }) + (o.man ? `<image x="800" y="137" width="150" height="150" preserveAspectRatio="xMidYMid meet" image-rendering="optimizeSpeed" xlink:href="${o.man}"/>` : o.art || '')
       + (tags.length ? `<rect x="956" y="139" width="194" height="144" rx="10" fill="#1c2530"/>` + tags.map((t, i) => txt(t, { x: 1053, y: 139 + (144 / (tags.length + 0.35)) * (i + 0.86), z: tags.length > 2 ? 37 : 44, min: 24, max: 172, c: i ? C.soft : C.word, a: 'middle' })).join('') : '');
   } else {
     // One column, top to bottom (Slip, Dec 22: "Make them all one column. Less confusing"). A long list gets slimmer rows, so the picture stays wide.
@@ -313,7 +315,7 @@ export function zoneSvg(o) {
         + (c.tag ? txt(c.tag, Object.assign({}, at, { c: C.soft })) : clubLine(c, Object.assign(at, { nc: C.soft, c: C.soft }))) + (wl ? txt(wl, { x: 1142, y: y + mid + 15, z: 42, max: 130, c: C.soft, a: 'end' }) : '');
     });
   }
-  return calmFrame(H, defs, s, { farm: o.farm, accent: ace ? C.gold : '' });
+  return calmFrame(H, defs, s, { farm: o.farm, accent: ace ? C.gold : o.accent });
 }
 // ⚾ One game on the Hill, all in one picture (Slip, Dec 22: "a matchup card that gives all the info in one big graphic. Score obvious, game ID, etc.",
 // then "Combine elements to one graphic where possible and logical"): a result, a game that was just found, or a new charge with its odds and props.
@@ -339,7 +341,7 @@ export function resultSvg(o) {
   });
   s += calmBox(33, fy, 1134, foot) + txt(o.head, { x: 600, y: fy + (props.length && o.note ? 57 : 69), z: props.length && o.note ? 52 : 58, min: 34, max: 1080, f: 'slab', plain: 1, name: who == null ? '' : names[who], nc: CALM.name, c: CALM.word, a: 'middle' }) + (o.note ? txt(o.note, { x: 600, y: fy + foot - 21, z: 40, min: 27, max: 1080, c: CALM.soft, a: 'middle' }) : '');
   props.forEach((p, i) => { const y = py + i * 56; s += calmBox(33, y, 1134, 50, 10) + txt(p.n, { x: 58, y: y + 39, z: 40, min: 28, max: 440, c: CALM.word }) + txt(p.k, { x: 520, y: y + 39, z: 38, min: 28, max: 420, c: CALM.soft }) + txt(p.o, { x: 1142, y: y + 40, z: 40, max: 180, f: 'slab', plain: 1, c: CALM.word, a: 'end' }); });
-  return calmFrame(H, defs, s, { farm: o.farm, accent: o.gold ? CALM.gold : '' });
+  return calmFrame(H, defs, s, { farm: o.farm, accent: o.gold ? CALM.gold : o.accent });
 }
 // 🪜 Two zones in one picture, one under the other: the Ace and whoever can charge.
 export function zonesSvg(list) {

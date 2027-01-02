@@ -9,6 +9,9 @@ robot only knows the baseball Hill and Tournament Central): see "Updating it".
 | `docs/cup/index.html` | The board page (`/cup/`; `/cup/?sample` shows made-up clubs) |
 | `docs/cup/tap.js` | Sign up, charge, report and Revenge in one tap: on the board page and in the alerts app |
 | `discord-bot/worker.js` | `/cup`, the Discord buttons (`cupButton`), the one-tap route (`cupWeb`) and connecting the sheet (`cupSetup`) |
+| `discord-bot/art/cup.mjs` | How the Discord pictures look and which GIF goes along (asked for through the bot's `/cup/art`, `cupArt`) |
+| `docs/assets/cup/` | The GIFs |
+| `tools/cup-art-test.mjs` | The pictures, from the real script to real PNGs: `node tools/cup-art-test.mjs [folder]` |
 | `tools/cup-test.mjs` | Plays the rules through the real script: `node tools/cup-test.mjs` |
 | `tools/cup-bot-test.mjs` | The bot, the real script and the page together: `node tools/cup-bot-test.mjs` |
 
@@ -44,6 +47,14 @@ code that the website takes, and then Discord, the form and the website are the 
 
 To connect it: Deploy → New deployment → Web app (Execute as: Me, access: Anyone), then 🏆 menu → **Connect the Discord bot** (web app address +
 the shared key from the tournament sheet), then **Post the Discord buttons**. The bot keeps the address; `/cup` appears by itself.
+
+## Pictures and GIFs (0.6)
+Charges, results, the season's awards and a once-a-day ladder post (Config `LADDER_HOUR`, only if something changed) come with a picture. The
+script puts what happened in the Posts tab's `Art` column (`chargeArt_`, `settle_`, `ladderPost_`, `close_`) and the bot does the rest, so a new
+look or a new GIF needs no paste. If the bot can't draw, the words go out alone. Logos are soccer's own (`LOGO_SOC`).
+Only matches for the Cup get a GIF: one gag (`GAGS`) covers a whole charge, so how it ends fits how it began. A new one needs
+`<name>-charge.gif`, `-takes.gif` and `-holds.gif` in `docs/assets/cup/` (640×360, under 4 MB), live on the website **before** its name goes in `GAGS`.
+The penalty kick is made by `penalty.py` in the project files (`soccer/cup-gifs/`).
 
 ## Updating it
 Paste the newest `KeepTheCup.gs` over the old code and save. Then Deploy → Manage deployments → pencil → Version: **New version** → Deploy, or the

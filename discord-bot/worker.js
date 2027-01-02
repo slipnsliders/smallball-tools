@@ -144,6 +144,7 @@ export default {
       return new Response(await r.text(), { status: r.status, headers: { 'content-type': 'application/json' } });
     }
     if (url.pathname === '/cup/setup') return cupSetup(req, env);   // ⚽ Keep the Cup's sheet connects itself and posts its buttons
+    if (url.pathname === '/cup/art') return cupArt(req, env);   // ⚽ Keep the Cup's pictures and GIFs, asked for by its sheet
     if (url.pathname === '/cup/web') return cupWeb(req, env);   // ⚽ Keep the Cup in one tap (smallball.club/cup/ and the alerts app)
     if (url.pathname === '/looks') return looksRoute(req, env, ctx);   // 🎨 My Look: one card look per owner, used everywhere (smallball.club/look/)
     if (url.pathname === '/art' || url.pathname.indexOf('/art/') === 0) return artRoute(req, env, ctx, url);   // 🎨 the Hill's club cards and matchup graphics
@@ -467,6 +468,26 @@ async function cupSetup(req, env) {
     return r.ok ? say('ok') : say(r.status === 403 ? 'The SmallBall bot can\'t write in that channel. In the channel\'s settings, under Permissions, add the bot and let it View Channel, Send Messages and Embed Links.' : 'Discord said ' + r.status + '.', 424);
   }
   return say('Unknown step.', 400);
+}
+// POST /cup/art { secret, art } → { ok, color, pics: [addresses] }: what goes under one of the ladder's posts, the GIF first.
+// How it looks is art/cup.mjs. Soccer clubs only, so logos come from LOGO_SOC and never from a baseball club's card or look.
+async function cupArt(req, env) {
+  const out = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'content-type': 'application/json' } });
+  const b = req.method === 'POST' ? (await req.json().catch(() => null)) || {} : {};
+  if (!env.SHARED_SECRET || b.secret !== env.SHARED_SECRET) return out({ ok: false, error: 'not allowed' }, 403);
+  if (!env.LOGOS) return out({ ok: false, error: 'no storage' }, 503);
+  const C = await import('./art/cup.mjs'), a = C.tidy(b.art);
+  if (!a) return out({ ok: false, error: 'no such picture' }, 400);
+  const pics = [C.gifOf(a)].filter(Boolean);
+  try {
+    const idx = (await ccGet(env, LOGO_SOC.pre + 'index')) || {}, lg = Object.fromEntries(C.clubsOf(a).map((c) => [c.no, idx[c.no] || 0]));
+    pics.push(await artSave(env, { t: 'cup', v: 1, a, lg }, async (kit) => {
+      const logo = {};
+      await Promise.all(Object.keys(lg).filter((no) => lg[no]).map(async (no) => { const buf = await env.LOGOS.get(LOGO_SOC.pre + 'img:' + no, 'arrayBuffer'); if (buf) logo[no] = pngUri(new Uint8Array(buf)); }));
+      return C.cupSvg(a, (c) => ({ id: c.no, club: c.club, owner: c.name, look: kit.D.lookOf('', c.no || 0), logo: logo[c.no] || '' }));
+    }));
+  } catch (e) { console.log('cup art failed', String((e && e.stack) || e)); }   // the GIF still goes out
+  return out({ ok: pics.length > 0, color: C.colorOf(a), pics });
 }
 // POST /cup/web { do: 'me' | 'join' | 'charge' | 'report' | 'revenge' | 'link', email, k, … }: the sign-in is the SB Alerts one
 // (/league/web simlogin + verify, any email), checked by Tournament Central before the ladder hears about it.

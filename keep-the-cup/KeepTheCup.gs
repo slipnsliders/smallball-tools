@@ -23,7 +23,7 @@
  * How it runs: every form, menu click and 5-minute check loads all tabs into one object (load_), changes it, then saves it
  * (save_). A rejected form throws before the save, so it changes nothing.
  */
-const VERSION = '0.5';
+const VERSION = '0.6';
 const ZONE = 'America/Denver';
 
 const TABS = {
@@ -33,7 +33,7 @@ const TABS = {
   Results: ['ID', 'Season', 'Date', 'Type', 'MatchNo', 'Challenger', 'Defender', 'ChallengerGoals', 'DefenderGoals', 'Outcome', 'Source'],
   Reigns: ['Season', 'Email', 'Start', 'End', 'Defenses', 'Points', 'EndedBy'],
   Points: ['Season', 'Day', 'Email', 'Spot', 'Points'],
-  Posts: ['Time', 'Where', 'Status', 'Text', 'Tries'],
+  Posts: ['Time', 'Where', 'Status', 'Text', 'Tries', 'Art'],
   Log: ['Time', 'Who', 'What', 'Details'],
 };
 
@@ -72,6 +72,7 @@ const DEFAULTS = {
   GITHUB_REPO: ['slipnsliders/smallball-tools', 'Where the board is saved'],
   GITHUB_PATH: ['docs/cup/board.json', 'The board file. Must be inside docs/cup/'],
   FORM_ID: ['', 'Filled in by setup'],
+  LADDER_HOUR: [9, 'Once a day after this hour (0 to 23, Mountain time) the whole ladder posts as a picture, if anything changed since the last one. 24 = never'],
   BOT_LINK: ['https://smallball-bot.bamafan425.workers.dev', 'The SmallBall bot, for the Discord buttons and the one-tap website'],
 };
 
@@ -175,16 +176,18 @@ function save_(w) {
   props_().setProperty('STATE', JSON.stringify(w.S));
   const sheet = function (n) { return SpreadsheetApp.getActive().getSheetByName(n); };
   w.logs.forEach(function (l) { sheet('Log').appendRow(cells_(TABS.Log, { Time: t, Who: l[0], What: l[1], Details: l[2] })); });
-  w.posts.forEach(function (p) { sheet('Posts').appendRow(cells_(TABS.Posts, { Time: t, Where: p.where, Status: w.C.live ? 'Waiting' : 'Preview', Text: p.text, Tries: 0 })); });
+  w.posts.forEach(function (p) { sheet('Posts').appendRow(cells_(TABS.Posts, { Time: t, Where: p.where, Status: w.C.live ? 'Waiting' : 'Preview', Text: p.text, Tries: 0, Art: p.art ? JSON.stringify(p.art) : '' })); });
 }
 function log_(w, who, what, details) { w.logs.push([who, what, norm_(details)]); }
-function post_(w, text, where) { w.posts.push({ text: text, where: where || 'ladder' }); }
+// art = what the bot needs to draw this post's picture (see "Pictures" further down). Posts without it are words only.
+function post_(w, text, where, art) { w.posts.push({ text: text, where: where || 'ladder', art: art }); }
 
 // Everything that changes the ladder goes through here: one at a time, load, change, save, then tell the world.
 function run_(fn) {
   const lock = LockService.getScriptLock();
   lock.waitLock(150000);
   try {
+    if (props_().getProperty('COLUMNS') !== VERSION) { columns_(); props_().setProperty('COLUMNS', VERSION); }   // the first run after a new version is pasted in
     const w = load_(), out = fn(w);
     save_(w);
     after_();
@@ -375,7 +378,7 @@ function start_(w) {
   post_(w, (first ? '⚽ **KEEP THE CUP IS ON!** The first two clubs are in, so they play for the first Cup now.' : '⚽ **A new match for the first Cup.**') +
     '\n> ' + line_(a) + '\n> ' + line_(b) + '\n' + tag_(a) + ' ' + tag_(b) + '\n' + how_(C, c, a, b) +
     (first ? '\n⚔️ Everybody else: sign up any time. You start at the bottom and can charge up to ' + C.CHARGE_REACH + ' spots above you right away. ' +
-      Array.from({ length: C.CHARGE_REACH }, function (_, i) { return (i + 1) + ' up: ' + needTxt_(needFor_(C, i + 1)); }).join(', ') + '.' + signUp_(C) : ''));
+      Array.from({ length: C.CHARGE_REACH }, function (_, i) { return (i + 1) + ' up: ' + needTxt_(needFor_(C, i + 1)); }).join(', ') + '.' + signUp_(C) : ''), '', chargeArt_(w, c, a, b));
 }
 
 // Can this club charge anybody at all right now? Says why not by failing.
@@ -429,7 +432,7 @@ function charge_(w, email, f) {
   post_(w, (type === 'Title' ? '🏆 **A CHARGE FOR THE CUP!**' : '⚔️ **New charge:** #' + me.Rank + ' goes for #' + opp.Rank) +
     '\n> ⚔️ ' + line_(me) + '\n> 🛡️ ' + line_(opp) + (type === 'Title' ? ' · the ' + esc_(C.title) : '') +
     '\n' + name_(me) + ' needs ' + (need > 1 ? 'to **win by ' + need + ' or more**' : '**any win**') + '. ' + (lc_(C.DRAW_RULE) === 'replay' ? 'A draw means play again.' : 'A draw keeps ' + esc_(shown_(opp)) + ' in place.') +
-    '\n' + how_(C, c, me, opp) + '\n🎯 ' + tag_(opp) + ', you\'ve been charged.');
+    '\n' + how_(C, c, me, opp) + '\n🎯 ' + tag_(opp) + ', you\'ve been charged.', '', chargeArt_(w, c, me, opp));
 }
 function spots_(to) { return to === 1 ? '#1 only' : '#1 to #' + to; }
 function newCharge_(w, type, ch, df, need, deadline) {
@@ -510,7 +513,7 @@ function revenge_(w, email) {
   r.declared = true;
   const c = newCharge_(w, 'Revenge', me, top, r.need, hoursOn_(now_(), w.C.MATCH_HOURS));
   log_(w, email, 'Revenge', c.ID);
-  post_(w, '🔥 **REVENGE!** ' + line_(me) + ' wants the Cup back from ' + line_(top) + ' and must **win by ' + r.need + ' or more**.\n' + how_(w.C, c, me, top) + '\n🎯 ' + tag_(top) + ', you\'ve been called out.');
+  post_(w, '🔥 **REVENGE!** ' + line_(me) + ' wants the Cup back from ' + line_(top) + ' and must **win by ' + r.need + ' or more**.\n' + how_(w.C, c, me, top) + '\n🎯 ' + tag_(top) + ', you\'ve been called out.', '', chargeArt_(w, c, me, top));
 }
 
 // ───────────────────────────── Settling a match ─────────────────────────────
@@ -520,38 +523,46 @@ function settle_(w, c, score, source) {
   const C = w.C, s = score.split('-').map(Number), ch = byEmail_(w, c.Challenger), df = byEmail_(w, c.Defender);
   const by = s[0] - s[1], tie = by === 0, need = num_(c.Need) || 1, lad = ladder_(w), extra = [];
   const high = Math.max(s[0], s[1]) + '-' + Math.min(s[0], s[1]);
-  let outcome, head;
+  let outcome, head, how, plus = {};
+  const from = [Number(ch.Rank), Number(df.Rank)];
+  const art = function (x) { return Object.assign({ k: 'result', type: c.Type, id: c.ID, title: C.title, s: s, need: need, how: how, from: from, ch: clubArt_(ch), df: clubArt_(df) }, x); };
 
   if (tie && (c.Type === 'Final' || lc_(C.DRAW_RULE) === 'replay')) {   // nobody holds the Cup yet, so an opening draw has no defender to keep it
     const t = c.Type === 'Final' ? C.FINAL_HOURS : C.MATCH_HOURS;
     record_(w, c, s, 'Draw: play again', source);
     ch.Draws = num_(ch.Draws) + 1; df.Draws = num_(df.Draws) + 1;
     c.Status = 'Open'; c.MatchNo = c.FirstReport = c.ChallengerSays = c.DefenderSays = ''; c.Deadline = hoursOn_(now_(), t);
-    post_(w, '🤝 ' + name_(ch) + ' and ' + name_(df) + ' draw ' + score + '. Play it again!\n' + how_(C, c, ch, df));
+    post_(w, '🤝 ' + name_(ch) + ' and ' + name_(df) + ' draw ' + score + '. Play it again!\n' + how_(C, c, ch, df), '', art({ how: 'replay' }));
     return;
   }
 
   if (c.Type === 'Final') {
     const win = by > 0 ? ch : df, lose = by > 0 ? df : ch;
     takeCup_(w, win, lad);
+    how = 'first';
     outcome = shown_(win) + ' is the first ' + C.title;
     head = '🏆 **WE HAVE A ' + C.title.toUpperCase() + '!** ' + line_(win) + ' beats ' + line_(lose) + ' ' + high + ' and lifts the first Cup. The ladder is open: come and take it.';
   } else if (c.Type === 'Ladder') {
     const spot = Number(df.Rank), was = Number(ch.Rank);
     if (by >= need && was < spot) {   // another result already moved them past each other
+      how = 'above';
       outcome = 'Won, already above: nobody moves';
       head = '📈 ' + name_(ch) + ' beats ' + name_(df) + ' ' + high + ', but had already moved above them. Nobody moves.';
     } else if (by >= need) {
       moveTo_(lad, ch, spot);
+      how = 'climb';
       outcome = shown_(ch) + ' takes #' + spot;
       head = '📈 ' + name_(ch) + ' beats ' + name_(df) + ' ' + high + ' and climbs to **#' + spot + '**.';
     } else if (by > 0) {
+      how = 'short';
       outcome = 'Won by ' + by + ', needed ' + need + ': nobody moves';
       head = '😤 ' + name_(ch) + ' beats ' + name_(df) + ' ' + high + ' but had to win by **' + need + '**. ' + name_(df) + ' keeps **#' + spot + '** and nobody moves.';
     } else if (tie) {
+      how = 'draw';
       outcome = 'Draw: ' + shown_(df) + ' keeps #' + spot;
       head = '🤝 ' + name_(ch) + ' and ' + name_(df) + ' draw ' + score + '. ' + name_(df) + ' keeps **#' + spot + '** and nobody moves.';
     } else {
+      how = 'keep';
       const drop = lc_(C.LOSS_DROP) === 'reach' ? Math.max(1, was - spot) : Math.max(0, num_(C.LOSS_DROP));
       moveTo_(lad, ch, Math.min(lad.length, was + drop));
       const fell = lad.indexOf(ch) + 1 - was;
@@ -570,6 +581,7 @@ function settle_(w, c, score, source) {
       moveTo_(lad, df, rev ? 1 : C.OLD_HOLDER_SPOT);
       renumber_(lad);
       w.S.revenge = null;
+      how = rev ? 'back' : 'takes'; plus = { defs: defs, pts: pts };
       outcome = shown_(ch) + (rev ? ' takes the Cup back' : ' takes the Cup');
       head = (rev ? '🔥 **REVENGE!** ' : '🏆 **THE CUP CHANGES HANDS!** ') + line_(ch) + ' beats ' + line_(df) + ' ' + high + (rev ? ' and takes the Cup back.' : ' and is the new **' + esc_(C.title) + '**.') +
         ' That ends a reign of ' + plural_(defs, 'defense') + ' and ' + plural_(pts, 'point') + '. ' + name_(df) + ' drops to **#' + df.Rank + '**.';
@@ -581,6 +593,7 @@ function settle_(w, c, score, source) {
       const n = num_(r.Defenses) + 1, pts = C.DEFENSE_POINTS * Math.pow(2, Math.min(n, C.DEFENSE_DOUBLE_UNTIL) - 1), before = num_(r.Points);
       r.Defenses = n; r.Points = before + pts;
       if (rev) w.S.revenge = null;
+      how = 'holds'; plus = { defs: n, pts: pts };
       outcome = (tie ? 'Draw: ' : '') + shown_(df) + ' keeps the Cup (defense ' + n + ', +' + pts + ')';
       head = (tie ? '🤝 ' + name_(ch) + ' and ' + name_(df) + ' draw ' + score + '.' : by > 0 ? '😤 ' + name_(ch) + ' beats ' + name_(df) + ' ' + high + ' but had to win by **' + need + '**.' : '🛡️ ' + name_(df) + ' beats ' + name_(ch) + ' ' + high + '.') +
         ' ' + line_(df) + ' **keeps the Cup**. Defense ' + n + ', **+' + pts + ' points**.';
@@ -601,8 +614,41 @@ function settle_(w, c, score, source) {
   else { const win = by > 0 ? ch : df, lose = by > 0 ? df : ch; win.Wins = num_(win.Wins) + 1; lose.Losses = num_(lose.Losses) + 1; }
   record_(w, c, s, outcome, source);
   c.Status = 'Done';
-  post_(w, [head].concat(extra).join('\n'));
+  post_(w, [head].concat(extra).join('\n'), '', art(plus));
 }
+
+// ───────────────────────────── Pictures ─────────────────────────────
+// A post only says what happened; the bot draws it and picks the GIF (discord-bot/art/cup.mjs), so a new look or a new GIF
+// never needs a new version of this script. No picture, no problem: the words go out on their own.
+// Same privacy as the website board: the name people see, the club and its number, never an email or a full name.
+
+function clubArt_(p) { return { name: shown_(p), club: norm_(p.Club), no: norm_(p.ClubNo), rank: Number(p.Rank), w: num_(p.Wins), d: num_(p.Draws), l: num_(p.Losses) }; }
+function chargeArt_(w, c, ch, df) {
+  return { k: 'charge', type: c.Type, id: c.ID, title: w.C.title, need: num_(c.Need) || 1, replay: c.Type === 'Final' || lc_(w.C.DRAW_RULE) === 'replay' ? 1 : 0, ch: clubArt_(ch), df: clubArt_(df) };
+}
+// Once a day, like the Hill's ladder post. Nothing new since the last one = no post.
+function ladderPost_(w) {
+  const C = w.C, t = now_(), day = day_(t), top = holder_(w), lad = ladder_(w);
+  if (!top || w.S.ladderDay === day || Number(Utilities.formatDate(t, ZONE, 'H')) < num_(C.LADDER_HOUR)) return;
+  w.S.ladderDay = day;
+  const r = reign_(w), sum = [top].concat(lad).map(function (p) { return [p.ClubNo, p.Wins, p.Draws, p.Losses].map(num_).join('.'); }).join(' ');
+  const mark = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, sum));
+  if (w.S.ladderMark === mark) return;
+  w.S.ladderMark = mark;
+  post_(w, '🪜 **The ladder today.** ' + name_(top) + ' holds the Cup' + (r && num_(r.Defenses) ? ' with ' + plural_(num_(r.Defenses), 'defense') : '') + '. Title shots are open to ' + spots_(Math.max(1, Math.min(openTo_(w), lad.length))) + '.', '', {
+    k: 'ladder', title: C.title, top: clubArt_(top), defs: r ? num_(r.Defenses) : 0, pts: r ? num_(r.Points) : 0, to: openTo_(w), n: lad.length, rows: lad.slice(0, 15).map(clubArt_),
+    words: lad.slice(0, 5).map(function (p) { return '**#' + p.Rank + '** ' + line_(p); }).join('\n') });
+}
+// What goes under the words in Discord: the GIF first, then the picture. Anything wrong here = no pictures, never no post.
+function embeds_(p) {
+  if (!p.Art || !props_().getProperty('BOT_SECRET')) return null;
+  try {
+    const r = bot_('/cup/art', { art: JSON.parse(p.Art) }), o = r.code === 200 ? JSON.parse(r.text) : {};
+    const pics = (o.pics || []).filter(function (u) { return /^https:\/\//.test(u); }).slice(0, 4);
+    return pics.length ? pics.map(function (u) { return { color: o.color, image: { url: u } }; }) : null;
+  } catch (e) { return null; }
+}
+
 function record_(w, c, s, outcome, source) {
   w.Results.rows.push({ ID: c.ID, Season: w.C.SEASON, Date: now_(), Type: c.Type, MatchNo: c.MatchNo, Challenger: c.Challenger, Defender: c.Defender,
     ChallengerGoals: s[0], DefenderGoals: s[1], Outcome: outcome, Source: source });
@@ -656,6 +702,7 @@ function tick_(w) {
     }
   }
   payday_(w);
+  if (!over) ladderPost_(w);
   // A few minutes after the end, so the last day's points are in before the awards are worked out
   if (C.end && t >= hoursOn_(C.end, 0.1) && !w.S.closed && !w.Charges.rows.some(function (c) { return OPEN.indexOf(c.Status) >= 0; })) close_(w);
 }
@@ -721,7 +768,8 @@ function close_(w) {
   const top = holder_(w);
   log_(w, 'system', 'Season closed', w.C.SEASON);
   post_(w, '🏁 **Season ' + w.C.SEASON + ' of Keep the Cup is over!**' + (top ? ' ' + line_(top) + ' **kept the Cup**.' : '') + '\n' +
-    awards_(w).map(function (a) { return a.icon + ' **' + a.name + ':** ' + esc_(shown_(a.p)) + ' (' + a.value + ')'; }).join('\n'));
+    awards_(w).map(function (a) { return a.icon + ' **' + a.name + ':** ' + esc_(shown_(a.p)) + ' (' + a.value + ')'; }).join('\n'), '',
+    { k: 'awards', season: w.C.SEASON, title: w.C.title, top: top ? clubArt_(top) : null, rows: awards_(w).map(function (a) { return { award: a.name, value: a.value, name: shown_(a.p), club: norm_(a.p.Club), no: norm_(a.p.ClubNo) }; }) });
   const r = reign_(w);
   if (r) { r.End = w.C.end; r.EndedBy = 'Season over'; }
 }
@@ -949,11 +997,15 @@ function sendPosts_() {
   } finally { saveTab_(t); }
 }
 function sendOne_(url, p) {
-  let rest = String(p.Text) + (p.Where === 'help' ? '' : '\n📊 [The ladder](<' + config_().BOARD_LINK + '>)');
+  const embeds = embeds_(p);
+  let words = '';
+  if (!embeds && p.Art) try { words = JSON.parse(p.Art).words || ''; } catch (e) { }   // the few posts where the picture says it all
+  let rest = String(p.Text) + (words ? '\n' + words : '') + (p.Where === 'help' ? '' : '\n📊 [The ladder](<' + config_().BOARD_LINK + '>)');
   while (rest) {
     let cut = rest.length > 1900 ? rest.lastIndexOf('\n', 1900) : rest.length;
     if (cut < 1) cut = 1900;
     const body = { username: 'Keep the Cup', content: rest.slice(0, cut), allowed_mentions: { parse: ['users'] } };
+    if (embeds && cut >= rest.length) body.embeds = embeds;   // on the last part of a long post
     const r = UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', muteHttpExceptions: true, payload: JSON.stringify(body) });
     // Discord sometimes turns Google's servers away: the bot carries the same post instead
     if (r.getResponseCode() >= 300 && !(props_().getProperty('BOT_SECRET') && bot_('/hook', { url: url, body: body }).code < 300)) return false;
