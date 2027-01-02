@@ -425,7 +425,7 @@
   // the stations you can fill, for the trainer's layout (soccer-st.js)
   const slots = () => { const t = T(), c = t?.club.men || [], on = (v) => c.map((m, i) => i).filter((i) => spot(i) === v), goal = { v: "goal", name: "Goal", icon: "🧤", reps: KEEP, max: 1, col: GOAL, men: on("goal") };
     if (has()) { const l = def().at.map((z, n) => ({ v: "g" + n, name: z.name, icon: z.box ? "🎯" : z.duel ? "⚔️" : z.sq ? "🔶" : "⚽", reps: trains(z), max: z.max, col: COL[n], men: picks.g[n] })); l.splice(1, 0, { ...goal, name: "Keeper" }); return l; } return [goal, { v: "play", name: "On the field", icon: "⚽", reps: SK.filter((k) => !KEEP.includes(k) && !(boots && NORUN.includes(k))), max: 15, col: COL[0], men: on("play") }]; };
-  window.__sbxSocDrills = { choose, rotate, place, fill, under, clear, again, spot, slots, get on() { return D; }, get id() { return drill; }, turns, get note() { return note; }, get picking() { return has(); }, get last() { return has() && empty() && !!recall(); },
+  window.__sbxSocDrills = { tick, choose, rotate, place, fill, under, clear, again, spot, slots, get on() { return D; }, get id() { return drill; }, turns, get note() { return note; }, get picking() { return has(); }, get last() { return has() && empty() && !!recall(); },
     get boots() { return boots; }, set boots(v) { setBoots(v); }, get dtBoots() { return dtBoots; }, set dtBoots(v) { setDtBoots(v); },
     guide: () => { const d = def(); return { name: d.name, tip: tip(), use: has() || !boots ? d.use : [...d.use.slice(0, 2), "👟 Boots Off is on: Running and Reaction earn nothing and cost no TP, except in the Dribble box. Press it again to train them."] }; } };
   tick(); setInterval(() => { if (!document.hidden) tick(); }, 500);

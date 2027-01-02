@@ -73,6 +73,7 @@
     }).observe({ type: "resource" });
   } catch (_) {}
 
+  window.__sbxSocSpeed = { get now() { return ffOn() ? 2 : wanted() ? X : 1; } };
   hook(); draw();
   setInterval(() => { if (!document.hidden) { hook(); draw(); } }, 500);
 })();
