@@ -404,7 +404,7 @@ function league(sl){if(typeof SRC==='undefined')return;
   SRC=SRC.map(function(u){var i=u.indexOf('docs/t/');if(i>=0){var j=u.indexOf('/bracket.json',i);return u.slice(0,i)+'docs/t/'+sl+u.slice(j)}return '../'+sl+'/bracket.json'});
   last='';try{history.replaceState(null,'','#league='+sl)}catch(e){}load();}
 function bothNote(){var L=D.leagues;if(!L||L.length<2)return '';var maj=L.filter(function(x){return !x.minor})[0];
-  return '<div class="k-sub">⚾🌱 Two leagues share this channel, and <b>6★-and-under clubs can play in both</b>. <code>/signup</code> puts them in the Minor League first'+(maj?'; add <code>tournament:'+esc(maj.n)+'</code> to enter the Major League too':'')+'.</div>'}
+  return '<div class="k-sub">⚾🌱 Two leagues share this channel. <b>7.9★ and under</b> plays in the Minor League, <b>8★ and up</b> in the Major League. Once a club has been above 7.9★, it stays in the Majors for good. <code>/signup</code> picks the right one.</div>'}
 setTimeout(function(){var m=/league=([a-z0-9-]+)/i.exec(location.hash);if(m&&typeof SRC!=='undefined'&&SRC[0].indexOf('/'+m[1]+'/')<0)league(m[1])},0);
 function nowPanel(){
   if(!D.matches){var cl=D.signupClose,open=!cl||cl>Date.now();
