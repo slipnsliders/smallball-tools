@@ -1,9 +1,10 @@
 // 📚 SmallBall Real Stats page (smallball.club/realstats/). Reads the files the Real Stats robot (scripts/archive.mjs)
 // writes next to this page. Routes: #/ · #/leaders · #/parks · #/park/<id> · #/clubs · #/c/<club> · #/p/<player> ·
-// #/g/<game> · #/hot · #/vs/<player>/<player> · #/classics · #/upsets · #/top · #/top/<club> · #/race9 · #/records · #/glossary · #/q/<question>. Stat formulas live in stats.mjs (shared with the robot).
+// #/g/<game> · #/hot · #/vs/<player>/<player> · #/classics · #/drama · #/rivals (rivals.mjs) · #/upsets · #/top · #/top/<club> · #/race9 · #/records · #/glossary · #/q/<question>. Stat formulas live in stats.mjs (shared with the robot).
 import { cardName } from "../cards/card-names.mjs";
 import { RANK_PA, RANK_IP, RANK_BAT, RANK_PIT, HOT_G, HOT_ST, rankOf, streak, hitGame, hrGame, winChance, turningPoint } from "./deep.mjs";
-import { TIERS, inTier, C, context, line, pythag, fmt3, fmt2, pct, GLOSS, GLOSS_GROUPS, MATCH, LEAGUE, modeOK, drama, CLASSIC, upsetOf } from "./stats.mjs";
+import { TIERS, inTier, C, context, line, pythag, fmt3, fmt2, pct, GLOSS, GLOSS_GROUPS, MATCH, LEAGUE, modeOK, drama, CLASSIC, upsetOf } from "./stats.mjs?v=20270102";
+import { dramaPage, rivalsPage } from "./rivals.mjs?v=20270102";
 
 const $ = (s, el = document) => el.querySelector(s);
 const view = $("#view");
@@ -90,11 +91,11 @@ function route() {
   const h = decodeURIComponent(location.hash.replace(/^#\/?/, "")), [k, a] = h.split("/");
   document.querySelectorAll("nav a").forEach((x) => x.removeAttribute("aria-current"));
   const cur = document.querySelector(`nav a[href="#/${k || ""}"]`); if (cur) cur.setAttribute("aria-current", "page");
-  const go = { "": home, leaders, parks, park: parkPage, clubs, c: clubPage, p: playerPage, g: gamePage, hot, vs: () => comparePage(h.split("/")[1], h.split("/")[2]), classics, upsets, top: () => atTheTop(a), race9: raceTo9, records, glossary, adv: advanced, q: (s) => answer(s) }[k || ""] || home;
+  const go = { "": home, leaders, parks, park: parkPage, clubs, c: clubPage, p: playerPage, g: gamePage, hot, drama: () => dramaPage(RV), rivals: () => rivalsPage(RV, h.split("/").slice(1)), vs: () => comparePage(h.split("/")[1], h.split("/")[2]), classics, upsets, top: () => atTheTop(a), race9: raceTo9, records, glossary, adv: advanced, q: (s) => answer(s) }[k || ""] || home;
   if (k !== "q") $("#q").value = "";
   $("#qx").style.display = $("#q").value ? "block" : "none";
   $("#ex").style.display = !k ? "" : "none";
-  [".filters", "#readbar"].forEach((x) => { $(x).style.display = k === "top" || k === "race9" ? "none" : ""; });   // 🔝 At the Top and 🏁 Race to 9★ count stars, not games: the switches don't apply
+  [".filters", "#readbar"].forEach((x) => { $(x).style.display = ["top", "race9", "drama", "rivals"].includes(k) ? "none" : ""; });   // 🔝 At the Top and 🏁 Race to 9★ count stars, and 🎭 Drama and ⚔️ Rivalries count every game: the switches don't apply
   view.innerHTML = '<p class="loading">Loading…</p>';
   const mine = ++routeN;
   Promise.resolve(go(a ?? h.slice(2))).then(addShareIcons).catch((e) => { view.innerHTML = `<div class="card">Something went wrong: ${esc(e.message)}</div>`; }).then(() => switchHint(k || "", h.split("/"), mine)).catch(() => {});
@@ -363,7 +364,7 @@ async function clubPage(id) {
   const t = +id, sh = await J(SD + "clubs/" + (t % 32) + ".json"), c = sh && sh.c[t];
   if (!c) { view.innerHTML = `<div class="card"><h2>Club #${t}</h2><p class="sub">No games for this club in ${esc(S.name)} yet.</p></div>`; return; }
   const days = sh.days || [], cg = c.g.filter((x) => ok(x[6]));
-  Object.assign(c, { w: cg.filter((x) => x[4] > x[5]).length, l: cg.filter((x) => x[4] <= x[5]).length, rs: cg.reduce((a, x) => a + x[4], 0), ra: cg.reduce((a, x) => a + x[5], 0) });
+  Object.assign(c, { id: t, w: cg.filter((x) => x[4] > x[5]).length, l: cg.filter((x) => x[4] <= x[5]).length, rs: cg.reduce((a, x) => a + x[4], 0), ra: cg.reduce((a, x) => a + x[5], 0) });
   const g = c.w + c.l, p = pythag(c.rs, c.ra, g || 1);
   const one = cg.filter((x) => Math.abs(x[4] - x[5]) === 1), oneW = one.filter((x) => x[4] > x[5]).length;
   const blow = cg.filter((x) => Math.abs(x[4] - x[5]) >= 10), blowW = blow.filter((x) => x[4] > x[5]).length;
@@ -623,7 +624,7 @@ function clubDeep(c, cg) {
   const tab = (h, sub, first, rows) => (rows.length ? `<div class="card"><h3>${h}</h3><p class="sub">${sub}</p><div class="scroll"><table><thead><tr><th class="l">${first}</th><th>G</th>${th("W-L")}${th("W%")}${th("RS/G")}${th("RA/G")}</tr></thead><tbody>${rows.join("")}</tbody></table></div></div>` : "");
   const riv = by(2).filter(([, a]) => a.length >= 2).sort((a, b) => b[1].length - a[1].length), pk = by(7).sort((a, b) => b[1].length - a[1].length), os = by(8).filter(([k]) => k > 0).sort((a, b) => b[0] - a[0]);
   return `<section class="recs">${boxes.map(([ic, lab, v, t]) => `<div class="rec ${t}"><span>${ic} ${lab}</span><b>${v}</b></div>`).join("")}</section>${inn}
-  <section class="grid">${tab("⚔️ Head to head", `Clubs met more than once${riv.length > 12 ? " (the 12 met most)" : ""}`, "Opponent", riv.slice(0, 12).map(([t, a]) => row(club(t), a)))}${tab("🏟 At each park", "This club's record park by park", "Park", pk.map(([p, a]) => row(`<a href="#/park/${p}">${esc(park(p))}</a>`, a)))}${tab("⭐ By opponent stars", "How it does against stronger and weaker clubs", "Opponent", os.map(([k, a]) => row(k + "★ clubs", a)))}</section>`;
+  <section class="grid">${tab("⚔️ Head to head", `Clubs met more than once${riv.length > 12 ? " (the 12 met most)" : ""}`, "Opponent", riv.slice(0, 12).map(([t, a]) => row(club(t) + (c.id ? ` <a href="#/rivals/${c.id}/${t}" title="Every game between them">⚔️</a>` : ""), a)))}${tab("🏟 At each park", "This club's record park by park", "Park", pk.map(([p, a]) => row(`<a href="#/park/${p}">${esc(park(p))}</a>`, a)))}${tab("⭐ By opponent stars", "How it does against stronger and weaker clubs", "Opponent", os.map(([k, a]) => row(k + "★ clubs", a)))}</section>`;
 }
 // 🔥 Hot: who's hot lately and every streak (the robot's <season>/hot/ files)
 async function hot() {
@@ -677,7 +678,7 @@ async function gamePage(id) {
   // 🎞 Drama score (Slip, Dec 21): the robot's number (it knows Hill and PL stages) or, if the game isn't on its list, the line score's own
   const CL = await J(GD + "classics.json"), row = CL && CL.g && CL.g.find((r) => r[0] === g.id), dm = drama(g);
   const dScore = row ? row[2] : dm ? dm.pts : 0, dTags = row ? (row[3] ? row[3].split("|") : []) : dm ? dm.tags : [], dStage = row ? row[4] : "";
-  const dramaLine = dScore ? `<p class="sub drama"><a href="#/classics" class="dlab" title="${esc(GLOSS.Drama)}">🎞 Drama ${dScore}</a>${dScore >= CLASSIC ? ' <span class="chip classic">Classic</span>' : ""}${dStage ? " · " + esc(dStage) : ""}${dTags.length ? " · " + dTags.map(esc).join(" · ") : ""}</p>` : "";
+  const dramaLine = dScore ? `<p class="sub drama"><a href="#/drama" class="dlab" title="${esc(GLOSS.Drama)}">🎭 Drama ${dScore}</a>${dScore >= CLASSIC ? ' <span class="chip classic">Classic</span>' : ""}${dStage ? " · " + esc(dStage) : ""}${dTags.length ? " · " + dTags.map(esc).join(" · ") : ""}</p>` : "";
   const up = g.k !== "exhibition" && upsetOf(g), upLine = up && up.up ? `<p class="sub drama"><a href="#/upsets" class="dlab" title="${esc(GLOSS.Upset)}">😱 Big upset</a> · the ${((up.dog === "a" ? g.a : g.h).s10 / 10).toFixed(1)}★ club beat a ${((up.dog === "a" ? g.h : g.a).s10 / 10).toFixed(1)}★ club, ${(up.gap / 10).toFixed(1)}★ apart</p>` : "";
   view.innerHTML = `${parkImg(g.pk) ? `<div class="pbanner short" style="background-image:url(${parkImg(g.pk)})"><span class="pkind">🏟 ${esc(park(g.pk))}</span></div>` : ""}<section class="hero"><div><p class="sub">Game ${g.id} · ${when} · ${g.inn} innings · ${esc(park(g.pk))} · <a href="https://play.smallball.com/games/${g.id}">Watch the replay on SmallBall</a></p><h1>${esc(clubName(g.a.t) || g.a.n)} ${g.a.r}, ${esc(clubName(g.h.t) || g.h.n)} ${g.h.r}</h1><div class="chips" style="margin-top:8px">${tags(g).map((t) => `<span class="chip">${t}</span>`).join("")}</div>${dramaLine}${upLine}${g.f ? `<p class="sub">Fastest pitch ${g.f[0]} mph</p>` : ""}<p style="margin:10px 0 0">${shareBtn}</p></div></section>
   ${ls}<section class="card" id="wpbox" hidden></section>${gameStars(g)}<section class="grid">${side(g.a, g.h, "away")}${side(g.h, g.a, "home")}</section>`;
@@ -692,6 +693,9 @@ async function gamePage(id) {
       lines: ["Top bats"].concat(hit).map((t, i) => (i ? "• " + t : "Top bats")), file: "real-stats-game-" + g.id });
   });
 }
+
+// what the 🎭 Drama and ⚔️ Rivalries pages (rivals.mjs) borrow from this one
+const RV = { view, J, esc, n0, pct, th, tagsOwn: () => OWN, names: async () => { const f = await J("all/clubs.json") || await J(SD + "clubs.json"); return (f && f.c) || CLUBS; }, again: () => addShareIcons() };
 
 // ---------- 📸 share cards (Slip, Dec 16): a 1200×675 picture of a player's line or a game, drawn in the browser ----------
 const ownerOf = (t) => (OWN[t] && OWN[t].o) || (CLUBS[t] && CLUBS[t][1]) || "";
@@ -834,7 +838,7 @@ async function classics() {
   const nC = rows.filter((r) => r[2] >= CLASSIC).length;
   const day = (at) => new Date(at).toLocaleDateString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" });
   const win = (r) => r[7] > r[10] ? [r[6], r[7], r[8], r[9], r[10], r[11]] : [r[9], r[10], r[11], r[6], r[7], r[8]];
-  view.innerHTML = `<section class="hero"><div><h1>🎞 Classic games</h1><p class="sub">${esc(S.name)} · ${modeLabel()} · ${tierLabel()}. The wildest games, ranked by <a href="#/glossary" title="${esc(GLOSS.Drama)}">Drama score</a> from the line score: extra innings, walk-offs, comebacks, lead changes, close finishes. ${CLASSIC}+ = a Classic. ${n0(nC)} Classic${nC === 1 ? "" : "s"} out of ${n0(rows.length)} games with some drama.</p>
+  view.innerHTML = `<section class="hero"><div><h1>🎞 Classic games</h1><p class="sub">${esc(S.name)} · ${modeLabel()} · ${tierLabel()}. The wildest games, ranked by <a href="#/glossary" title="${esc(GLOSS.Drama)}">Drama score</a> from the line score: extra innings, walk-offs, comebacks, lead changes, close finishes. <a href="#/drama">🎭 How the score works, and the vote for the best game ever →</a> ${CLASSIC}+ = a Classic. ${n0(nC)} Classic${nC === 1 ? "" : "s"} out of ${n0(rows.length)} games with some drama.</p>
   <div class="seg clk" role="group" aria-label="Which games">${kinds.map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === clKind}">${l}</button>`).join("")}</div></div></section>
   <div class="card"><div class="scroll"><table><thead><tr><th>#</th>${th("Drama")}<th class="l">Day</th><th class="l">Winner</th><th>R</th><th class="l">Loser</th><th>R</th>${th("Inn")}<th class="l">Stage</th><th class="l">What happened</th></tr></thead><tbody>
   ${pick.slice(0, 150).map((r, i) => { const [wt, wr, ws, lt, lr, ls] = win(r); return `<tr><td>${i + 1}</td><td class="${r[2] >= CLASSIC ? "hi" : ""}"><a href="#/g/${r[0]}">${r[2]}</a></td><td class="l"><a href="#/g/${r[0]}">${day(r[1])}</a></td><td class="l">${club(wt)} <span class="who">${ws ? ws + "★" : ""}</span></td><td class="hi">${wr}</td><td class="l">${club(lt)} <span class="who">${ls ? ls + "★" : ""}</span></td><td>${lr}</td><td>${r[12]}</td><td class="l">${esc(r[4] || "")}</td><td class="l">${(r[3] ? r[3].split("|") : []).map(esc).join(" · ")}</td></tr>`; }).join("") || '<tr><td colspan="10" class="l">No games match these switches.</td></tr>'}

@@ -170,6 +170,7 @@ export default {
     if (url.pathname === '/sky' || url.pathname.indexOf('/sky/') === 0) return skyRoute(req, env, url);   // 🌤 Diamond in the Sky: men owners sent up after a Rookie ticket
     if (url.pathname === '/hill/feedback') return hillFbRoute(req, env, ctx);
     if (url.pathname === '/pagevote') return pageVoteRoute(req, env);
+    if (url.pathname === '/drama/vote') return dramaVoteRoute(req, env);   // 🎭 Best SmallBall game of all time (Real Stats Drama page)
     if (url.pathname === '/cards/trade') return cardsTradeRoute(req, env);   // 🔁 the card trading ledger (sbsn-live /trade): word check + the permanent card record (service binding only)
     if (url.pathname === '/cards/party') return cardsPartyRoute(req, env);
     if (url.pathname === '/cards/seen') return cardsSeenRoute(req, env);   // 👀 how many browsers looked at the card pages (a random id per browser, nothing personal)   // 🎄 has Slip started the rip party?
@@ -3693,6 +3694,29 @@ async function coachJamRoute(req, env, url) {
   if ((await kv.get(key)) !== null) return out(await sum(o.d));
   if (!(await clanLimit(env, req, 'coachjam', 40))) return out({ error: 'That\'s a lot of jams for one hour!' }, 429);
   const m = { c: o.c, w: o.w, g: o.g }; await kv.put(key, '1', { metadata: m, expirationTtl: 40 * 86400 }); return out(await sum(o.d, [key, m]));
+}
+// 🎭 Best SmallBall game of all time (Benton, Jan 2, 2027: "Votes on all time best"), smallball.club/realstats/#/drama. One vote per
+// browser, and it can move to another game any time. One KV entry per browser ('dramavote:<id>', the game in its metadata), so two
+// votes in the same minute can't overwrite each other. Counts only ever go out, never who voted.
+//   GET  /drama/vote               { n, t: { <game>: votes } }
+//   POST /drama/vote { id, g }     g = SmallBall game number, or '' to take the vote back; answers with the new counts
+async function dramaVoteRoute(req, env) {
+  const H = { ...LOGO_CORS, 'content-type': 'application/json' };
+  const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  const kv = clanKV(env); if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
+  const sum = async (key, g) => {   // KV's list can be a minute behind, so the vote just sent is counted by hand
+    let L = [], cursor; do { const r = await kv.list({ prefix: 'dramavote:', cursor }); L = L.concat(r.keys); cursor = r.list_complete ? null : r.cursor; } while (cursor);
+    const all = L.filter((k) => k.name !== key).map((k) => (k.metadata || {}).g).concat(key ? [g] : []).filter(Boolean), t = {};
+    all.forEach((x) => { t[x] = (t[x] || 0) + 1; }); return { n: all.length, t };
+  };
+  if (req.method === 'GET') return out(await sum(), 200, { 'cache-control': 'public, max-age=30' });
+  if (req.method !== 'POST') return out({ error: 'GET or POST only.' }, 405);
+  const o = await req.json().catch(() => null) || {}, id = String(o.id || '').replace(/[^\w-]/g, '').slice(0, 40), g = String(o.g == null ? '' : o.g);
+  if (id.length < 8 || (g && !/^[1-9]\d{0,8}$/.test(g))) return out({ error: 'Pick a game first.' }, 400);
+  if (!(await clanLimit(env, req, 'dramavote', 20))) return out({ error: 'That\'s a lot of voting for one hour. Try again later.' }, 429);
+  const key = 'dramavote:' + id; if (g) await kv.put(key, '1', { metadata: { g, at: Date.now() } }); else await kv.delete(key);
+  return out({ ok: true, g, ...(await sum(key, g)) });
 }
 async function pageVoteRoute(req, env) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
