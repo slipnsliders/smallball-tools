@@ -8,7 +8,7 @@
 (function (root) {
   'use strict';
   var R = {
-    socskins: /\b(beach|street)\b.{0,20}(pitch|soccer)|soccer.{0,25}\b(pitch|beach|street|skin|full page|zoom)/, soccast: /soccer.{0,25}(shot ?map|small ?cast|stats|tail|trail)|shot map/, socgoals: /(goal|soccer).{0,20}celebrat/,
+    socleagues: /soccer.{0,25}(leagues?\b|standings|season page|table)/, socskins: /\b(beach|street)\b.{0,20}(pitch|soccer)|soccer.{0,25}\b(pitch|beach|street|skin|full page|zoom)/, soccast: /soccer.{0,25}(shot ?map|small ?cast|stats|tail|trail)|shot map/, socgoals: /(goal|soccer).{0,20}celebrat/,
     soclineup: /soccer.{0,25}(lineup|formation)|formation builder/, socst: /soccer.{0,25}(trainer|training|tp pies|skill board)/, socdt: /soccer.{0,25}deluxe/, socspeed: /soccer.{0,25}(speed|faster|slower)/, soclook: /soccer.{0,25}(green|2005|look|colou?rs)/,
     sport: /\bsoccer\b.{0,25}(button|switch|flip|toggle)|(flip|switch|toggle).{0,25}\bsoccer\b/,
     tnpromo: /smallball tonight|tonight (video|promo|reminder)/, wnpop: /what'?s new/, sbsnask: /ask for (a )?(live|sbsn)|would you watch/, cardmsg: /card (message|pop|nudge|party)|rip party|packs? left|free cards?/, chnudge: /watch together|channel (nudge|invite|pop)/, sbsnch: /community channel|sbsn channel/,
