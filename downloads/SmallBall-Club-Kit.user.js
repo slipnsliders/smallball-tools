@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.465.3
+// @version      1.465.4
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -584,6 +584,38 @@ if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q)
       const w = g.canvas.getBoundingClientRect().width; if (!w) return; g._sz = k; g.native = false; g.men = k * Math.max(1, Math.round(g.canvas.width / w)) / g.base(); } catch (_) {}
   }
 
+  // 🥧 baseball's TP pies and gold selector (Benton, Jan 1: "bringing same rotating tp pies and selector icons over from baseball"). SmallBall's own field only turns a
+  // pie under the man you picked; here every man has one, and the picked man also gets the gold ring and the bobbing arrow. Drawn on the grass, straight after
+  // SmallBall's field picture and before any man, so nothing ever covers a player. Numbers are the same TP SmallBall uses. Off: sbx-socpies = "0".
+  const piesOn = () => { try { return localStorage.getItem("sbx-socpies") !== "0"; } catch (_) { return true; } };
+  let pieOn = piesOn();
+  function pies(g, f, e, tp, subs) {
+    const c = g.g, W = g.canvas.width, b = g.canvas.getBoundingClientRect(); if (!b.width) return;
+    const d = W / b.width, I = g.menNow || g.men || 1, rr = Math.max(11 * I, 13 * Math.max(1, Math.round(d)) / g.k), turn = (e / 2400 % 1) * Math.PI * 2 - Math.PI / 2, ph = (Math.sin(e / 180) + 1) / 2, n = window.trainer?.club?.men?.length || 15;
+    const arc = (R0, fill, line, w) => { c.beginPath(); c.arc(0, 0, R0, 0, 7); if (fill) { c.fillStyle = fill; c.fill(); } if (line) { c.strokeStyle = line; c.lineWidth = w; c.stroke(); } };
+    const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => (f.who(a) === g.selected) - (f.who(b) === g.selected));   // the picked man's ring goes on top of the others' pies
+    for (const i of order) {
+      const at = g.at(f, i); if (!at) continue; const q = g.client(at[0], at[1]), x = ((q[0] - b.left) * d - g.ox) / g.k, y = ((q[1] - b.top) * d - g.oy) / g.k;
+      const man = f.who(i), p = Math.max(0, Math.min(1, (+tp(man) || 0) / 100)), sel = man === g.selected; if (!isFinite(x) || !isFinite(y)) continue;
+      c.save(); c.translate(x, y - .5); c.scale(1, .5); c.globalAlpha = .92; arc(rr * 1.1, "rgba(0,0,0,.45)");
+      if (p >= .01) { c.fillStyle = p > .3 ? "#3fbf5a" : "#e7b43a"; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, rr, turn, turn + Math.PI * 2 * p); c.closePath(); c.fill(); } else arc(rr * .93, "", "#ff8a2a", rr * .14);
+      if (!sel && subs?.has?.(man)) arc(rr * 1.1, "", "rgba(120,180,255,.95)", rr * .13);   // SmallBall's blue mark for the four on the bench, as a rim round the pie
+      if (sel) { const R1 = rr * (1.28 + .14 * ph); c.globalAlpha = 1; c.shadowColor = "rgba(255,215,60,.95)"; c.shadowBlur = (10 + 8 * ph) * d; arc(R1, "", "#ffd23a", rr * (.25 + .1 * ph)); c.shadowBlur = 0; arc(R1, "", "#fff", rr * .085); }
+      c.restore();
+      if (sel) { const k = Math.max(I, 1.1 * d / g.k), top = y - 27 * I - 8 - (g.tag ? 30 * d / g.k : 12) - (4 + 5 * ph) * k; c.save(); c.translate(x, top); c.scale(.8 * k, .8 * k); c.fillStyle = "#ffd23a"; c.strokeStyle = "rgba(60,30,0,.85)"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-8, -9); c.lineTo(8, -9); c.lineTo(0, 2); c.closePath(); c.fill(); c.stroke(); c.restore(); }
+    }
+  }
+  const pied = new WeakSet(), NONE = new Set();
+  function pieHook(g) {
+    if (!g || pied.has(g) || typeof g.draw !== "function" || typeof g.at !== "function" || typeof g.client !== "function" || !g.g) return; pied.add(g); const dr = g.draw;
+    g.draw = function (f, e, nm, al, tp, ...a) {
+      if (!pieOn || typeof tp !== "function") return dr.call(this, f, e, nm, al, tp, ...a);
+      const c = this.g, pic = this.painting, subs = this.bench; let done = false;
+      c.drawImage = function (im, ...z) { CanvasRenderingContext2D.prototype.drawImage.call(c, im, ...z); if (!done && im === pic) { done = true; delete c.drawImage; try { pies(g, f, e, tp, subs); g.bench = NONE; } catch (_) {} } };
+      try { return dr.call(this, f, e, nm, al, tp, ...a); } finally { delete c.drawImage; this.bench = subs; }
+    };
+  }
+
   const restOpen = () => { try { return localStorage.getItem("sbx-socrest") !== "0"; } catch (_) { return true; } };
   // the trainer just opened: everyone to the rest area, once. Coming back from the Deluxe Trainer doesn't count as opening
   function opening(t, on) {
@@ -600,6 +632,7 @@ if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q)
     size: () => { const n = SZ[(SZ.indexOf(size()) + 2) % 3][0]; try { localStorage.setItem("sbx-socsz", n); } catch (_) {} },
     tab: (v) => { tab = v; if (v === "drill") T().pick(-1); if (!phone()) open = false; }, aim: (v) => { A().aim = v; }, out: (v) => { A().place(+v, "rest"); }, again: () => A().again(),
     man: (v) => { const t = T(), i = +v; if (picking()) return A().pick(i); t.pick(t.ground.selected === i ? -1 : i); }, send, more: () => { open = !open; }, head: () => { head = !head; if (head) scrollTo(0, 0); },
+    pies: () => { pieOn = !piesOn(); try { localStorage.setItem("sbx-socpies", pieOn ? "1" : "0"); } catch (_) {} },
     full: () => { full = !full; }, restopen: () => { const v = restOpen(); try { localStorage.setItem("sbx-socrest", v ? "0" : "1"); } catch (_) {} }, go: (v) => { location.hash = v; }, rot: () => window.__sbxSocDrills?.rotate?.(), pos: () => DX.fill(), auto: () => press("dtauto"), clip: () => press("dtclip"), fs: () => press("dtfs"), dtx: () => { open = false; press("dtclose"); }, next: () => press("dtnextclub"), mine: () => document.querySelector(`#dtsquad [data-auto="${T().ground.selected}"]`)?.click(), rest: () => A()?.picking ? A().clear() : press("restall"), all: () => A() ? A().fill() : press("fill"), press,
     speed: () => { const b = [...document.querySelectorAll("#sbx-socspd [data-x]")], n = b.findIndex((x) => x.getAttribute("aria-pressed") === "true"); b[(n + 1) % b.length]?.click(); },
     match: () => press("tomatch")
@@ -648,7 +681,7 @@ if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q)
     return ph ? turn + sp + go + b("match", "🏟", "Match") + b("size", "🧍", "Size " + size()[0], ` aria-label="Player size: ${size()[1]}"`) + b("more", "⋯", "More", ` aria-expanded="${open}"`) : go + turn + sp + b("full", full ? "↩" : "↔", full ? "Exit wide" : "Full width") + b("match", "🏟", "Match"); };
   const sets = () => { const row = (id, e, n, tip, tog) => { const b = $(id); return !b || b.hidden ? "" : `<button data-do="press" data-v="${id}"${tog ? ` aria-pressed="${pressed(id)}"` : ""}><i>${e}</i><span><b>${n}</b><small>${tip}</small></span></button>`; };
     if (isDT()) return row("names", "🏷", "Names", "Names on the field", 1) + row("signs", "🪧", "Signs", "Station names on the grass", 1) + row("sound", "🔊", "Sound", "Kicks and whistles", 1) + row("zoom", "🔍", "Zoom in", "A closer look at the field", 1) + `<button data-do="size"><i>🧍</i><span><b>Player size: ${size()[1]}</b><small>Tap to change how big they are</small></span></button>` + row("dtff", "▶▶", "SmallBall’s Fast Forward", "Twice the speed, reps count half", 1) + row("dtlineup", "👕", "Lineup", "Open your lineup page") + (phone() ? row("dtfs", "⛶", "Full screen", "Use the whole screen") : "") + row("mode", "🧰", "Standard Trainer", "Open the other trainer");
-    return row("fill", "📋", "Positions", "Everyone to his place") + (phone() ? "" : `<button data-do="size"><i>🧍</i><span><b>Player size: ${size()[1]}</b><small>Tap to change how big they are</small></span></button>`) + `<button data-do="restopen" aria-pressed="${restOpen()}"><i>😴</i><span><b>Start everyone resting</b><small>When the trainer opens</small></span></button>` + row("names", "🏷", "Names", "Names on the field", 1) + row("magnet", "🧲", "Magnet", "Hold it on the field and they run to it", 1) + row("moreballs", "⚽", esc($("moreballs")?.textContent.replace("⚽", "").trim() || "Balls"), "Tap to change how many") + row("sound", "🔊", "Sound", "Kicks and whistles", 1) + row("zoom", "🔍", "Zoom in", "A closer look at the field", 1) + row("mode", "⭐", "Deluxe Trainer", "Open the other trainer") + (phone() ? "" : `<button data-do="go" data-v="#/library"><i>❔</i><span><b>How training works</b><small>SmallBall’s own page</small></span></button>`); };
+    return row("fill", "📋", "Positions", "Everyone to his place") + (phone() ? "" : `<button data-do="size"><i>🧍</i><span><b>Player size: ${size()[1]}</b><small>Tap to change how big they are</small></span></button>`) + `<button data-do="pies" aria-pressed="${piesOn()}"><i>🥧</i><span><b>TP pies</b><small>A turning pie under every man, gold ring on the one you pick</small></span></button>` + `<button data-do="restopen" aria-pressed="${restOpen()}"><i>😴</i><span><b>Start everyone resting</b><small>When the trainer opens</small></span></button>` + row("names", "🏷", "Names", "Names on the field", 1) + row("magnet", "🧲", "Magnet", "Hold it on the field and they run to it", 1) + row("moreballs", "⚽", esc($("moreballs")?.textContent.replace("⚽", "").trim() || "Balls"), "Tap to change how many") + row("sound", "🔊", "Sound", "Kicks and whistles", 1) + row("zoom", "🔍", "Zoom in", "A closer look at the field", 1) + row("mode", "⭐", "Deluxe Trainer", "Open the other trainer") + (phone() ? "" : `<button data-do="go" data-v="#/library"><i>❔</i><span><b>How training works</b><small>SmallBall’s own page</small></span></button>`); };
   // what SmallBall's own board says ("Nobody has the TP to train"...), since that board is hidden here. Its tips stay out
   const says = () => { const e = document.querySelector("#board .stt > div"); return !e || /tip/i.test(e.querySelector("i")?.textContent || "") ? "" : (e.querySelector("span")?.textContent.trim() || "").replace(/^welcome .*/i, ""); };
 
@@ -775,7 +808,8 @@ html.sst-dt.sst-ph #training.dtx{padding:0;background:#060a14}html.sst-dt.sst-ph
 html.sst-dt #sst-top .tabs{gap:4px}html.sst-dt:not(.sst-ph) #sst-top .tabs button{padding:5px 7px;font-size:11.5px}html.sst-dt.sst-ph #sst-top{height:clamp(118px,calc(100dvh - 472px),420px)!important}html.sst-dt.sst-ph #sst-ctl button{font-size:10.5px;letter-spacing:-.02em}html.sst-dt .game .cbdlg,.game #training.dtx>.cbdlg{max-width:none!important}
 @media (orientation:landscape) and (max-height:500px){html.sst-dt.sst-ph #sst-top{height:128px!important}html.sst-dt.sst-ph #sst-ctl button{font-size:9.5px;letter-spacing:-.04em}html.sst-dt.sst-ph #sst-top .tabs button{padding:6px 8px;font-size:11.5px}html.sst-dt.sst-ph #training.dtx{--fw:min(56vw,calc(100vh*1.62));padding-left:var(--fw)}}`;
   window.__sbxSocSt = { draw, dt: DX };
-  draw(); setInterval(() => { if (!document.hidden) draw(); }, 500);
+  const look = () => { try { pieOn = piesOn(); if (wanted() && (isST() || isDT())) pieHook(T()?.ground); } catch (_) {} };
+  draw(); look(); setInterval(() => { if (!document.hidden) { look(); draw(); } }, 500);
 })();
 
 // 🧩 Soccer lineup builder (Benton, Jan 1 2027: "How does the current formation builder look? Can we improve on that? Displaying all the skills easily
@@ -1552,7 +1586,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.465.3";   // filled in by the build
+  const KIT_VERSION = "1.465.4";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -5826,6 +5860,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.465.4", d: "Jan 1", k: "fix", items: ["🥧 Soccer trainers on phones and iPads, in the Lab: a turning TP pie under every man, and a gold ring and arrow on the man you pick."] },
     { v: "1.465.3", d: "Jan 1", k: "fix", items: ["🧩 Soccer lineup builder on phones and iPads, in the Lab: drag men between the pitch and the bench with every skill in view."] },
     { v: "1.465.2", d: "Jan 1", k: "fix", items: ["🧪 Phone and iPad Lab: the soccer Deluxe Trainer now fits one screen, with every station, your men and the whole field. In the Standard Trainer, two men take turns in the shooting line. Nothing changes unless you turned the Lab on."] },
     { v: "1.465.1", d: "Jan 1", k: "fix", items: ["🧪 Phone and iPad Lab: you pick who goes to each soccer drill. Pick a station, then tap your men. Each station has a limit (3 shooters, 5 in a passing ring). Nothing changes unless you turned the Lab on."] },
