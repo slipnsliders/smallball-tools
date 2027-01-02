@@ -4,34 +4,33 @@ import fs from "node:fs"; import path from "node:path"; import vm from "node:vm"
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 let n = 0; const test = (name, f) => { f(); n++; console.log("✓ " + name); };
 
-test("sign-up: soccer numbers only, one club per owner, typos can be fixed before the draw", () => {
+test("sign-up: soccer numbers only, one club per owner, and sending it again fixes a typo", () => {
   const W = world();
   assert.match(W.join("Al", 27), /soccer club number/); assert.match(W.join("Al", "S1008"), /soccer club number/); assert.equal(W.join("Al", "#1008"), "");
   assert.match(W.join("Bo", 1008), /already signed up/); assert.match(W.join("Bo", 1009, { [W.G.K.Q.OWNER]: "al OWNER" }), /one club per owner/);
   assert.equal(W.join("Al", 1010), ""); assert.equal(W.rows("Players").length, 1); assert.equal(W.rows("Players")[0].ClubNo, "1010");
-  assert.equal(W.join("Cy", 1011, { [W.G.K.Q.CLUB]: "=1+1", [W.G.K.Q.DISCORD_ID]: "123456789012345678" }), ""); assert.equal(W.rows("Players")[1].Club, "=1+1"); assert.equal(W.rows("Players")[1].DiscordID, "123456789012345678");
-  assert.match(W.charge("Al", W.TOP), /opens/); assert.equal(W.board().phase, "signup"); assert.equal(W.board().signups.length, 2);
+  assert.match(W.charge("Al", W.TOP), /second club/); let b = W.board(); assert.equal(b.phase, "signup"); assert.equal(b.opens, null); assert.equal(b.signups.length, 1); assert.equal(b.ladder[0].rank, 1); W.go(30); W.tick(); assert.equal(W.rows("Points").length + W.rows("Charges").length, 0, "one club alone: no match and no points");
+  assert.equal(W.join("Cy", 1011, { [W.G.K.Q.CLUB]: "=1+1", [W.G.K.Q.DISCORD_ID]: "123456789012345678" }), ""); assert.equal(W.rows("Players")[1].Club, "=1+1"); assert.equal(W.rows("Players")[1].DiscordID, "123456789012345678"); assert.equal(W.board().phase, "open");
 });
-test("the season is announced once, right after the first real sign-up, and a rehearsal doesn't use it up", () => {
-  const W = world(), said = () => W.rows("Posts").filter((p) => /IS COMING/.test(p.Text)); W.join("A", 1000); W.join("B", 1001); assert.equal(said().length, 1); assert.equal(said()[0].Status, "Preview"); W.G.clear_();
-  W.cfg("LIVE", "TRUE"); W.cfg("DISCORD_WEBHOOK_URL", "https://hook.test/main"); W.join("A", 1000); W.join("B", 1001); W.join("A", 1002); assert.equal(said().length, 1); assert.match(W.sent[1].content, /IS COMING[^]*forms\.test\/cup[^]*Blind draw:\*\* <t:1799636400:f> \(<t:1799636400:R>\)[^]*Charges open:\*\* <t:1799650800:f>[^]*2 up: win by 2/);
-  const X = world(); X.join("A", 1000); X.cfg("LIVE", "TRUE"); X.join("B", 1001); X.join("C", 1002); assert.equal(X.rows("Posts").filter((p) => /IS COMING/.test(p.Text)).length, 2, "rehearsal one, then the real one"); X.run(X.G.draw_); X.join("D", 1003); assert.equal(X.rows("Posts").filter((p) => /IS COMING/.test(p.Text)).length, 2);
-  const late = world(); late.at("2027-01-12T00:00:00Z"); late.join("A", 1000); assert.doesNotMatch(late.last(), /Blind draw|Charges open/);
+test("the first sign-up is announced once, the second starts the season, and a rehearsal doesn't use either up", () => {
+  const W = world(), said = (re) => W.rows("Posts").filter((p) => re.test(p.Text)).length; W.join("A", 1000); W.join("B", 1001); assert.equal(said(/IS OPEN!/), 1); assert.equal(said(/IS ON!/), 1); W.G.clear_();
+  W.cfg("LIVE", "TRUE"); W.cfg("DISCORD_WEBHOOK_URL", "https://hook.test/main"); W.join("A", 1000); W.join("A", 1002); assert.equal(W.sent.length, 3); assert.match(W.sent[0].content, /first club in/); assert.match(W.sent[1].content, /IS OPEN![^]*right away[^]*forms\.test\/cup/);
+  W.join("B", 1001); W.join("C", 1003); W.tick(); assert.equal(said(/IS OPEN!/), 1); assert.equal(said(/IS ON!/), 1); assert.match(W.sent[4].content, /IS ON![^]*A FC[^]*B FC[^]*Either of you starts it[^]*2 up: win by 2/); assert.ok(W.sent.every((x) => !/undefined|blind|NaN/i.test(x.content)));
 });
-test("blind draw: everyone once, old Football clubs at the bottom, one draw only, late sign-ups last", () => {
-  const firsts = new Set();
-  for (let i = 0; i < 12; i++) { const W = world(), Y = { [W.G.K.Q.RETURNING]: "Yes" }; W.join("Old", 1000, Y); for (const x of ["A", "B", "C"]) W.join(x, 1001 + x.charCodeAt(0)); W.run(W.G.draw_); const o = W.order().split(" "); firsts.add(o[0]); assert.equal(o[3], "Old"); assert.equal(W.ranks(), "1,2,3,4");
-    if (!i) { assert.throws(() => W.run(W.G.draw_), /already/); W.join("Late", 1500); assert.equal(W.order().split(" ").at(-1), "Late"); assert.match(W.report(o[0], 1, 0), /once the season opens/); } }
-  assert.ok(firsts.size > 1, "it is random"); const W = world(); W.join("A", 1000); assert.throws(() => W.run(W.G.draw_), /at least 2/);
+test("a sheet from before 0.5: the club waiting for the draw gets its spot, the old dates are ignored, and the next club starts it", () => {
+  const W = world(); W.cfg("LIVE", "TRUE"); W.sheets.Config.rows.push(["SEASON_START", "2027-01-11 00:00", ""], ["DRAW_TIME", "2027-01-10 20:00", ""]); W.join("A", 1000); W.sheets.Players.rows[1][8] = ""; W.props.STATE = JSON.stringify({ season: 1, rests: {}, announced: "live" }); const n = W.rows("Posts").length;
+  W.tick(); assert.equal(W.ranks(), "1"); assert.equal(W.rows("Posts").length, n); W.sheets.Players.rows[1][8] = ""; W.join("B", 1001); assert.equal(W.order(), "A B"); assert.equal(W.board().phase, "open"); assert.equal(W.board().charges[0].type, "Final"); assert.equal(W.rows("Posts").filter((p) => /IS OPEN!/.test(p.Text)).length, 1);
+  const V = world(); V.join("A", 1000); V.join("B", 1001); V.sheets.Players.rows[1][8] = V.sheets.Players.rows[2][8] = ""; V.sheets.Charges.rows.splice(1); delete V.props.STATE; V.tick(); assert.equal(V.order(), "A B"); assert.equal(V.board().charges.length, 1, "two already waiting: the next check starts it");
 });
-test("opening match: a draw is replayed, then the winner holds the Cup and the loser is #1", () => {
-  const W = world(); ["A", "B", "C"].forEach((x, i) => W.join(x, 1000 + i)); W.run(W.G.draw_); const [a, b, c] = W.order().split(" "); W.at("2027-01-11T08:00:00Z"); W.tick(); assert.match(W.last(), /is open/);
-  assert.match(W.charge(c, W.TOP), /Nobody holds the Cup/); W.report(a, 1, 1, 801); W.report(b, 1, 1, 801); assert.match(W.last(), /Play it again/); assert.equal(W.board().holder, null);
-  W.report(a, 0, 2, 802); W.report(b, 2, 0, 802); assert.equal(W.order(), [b, a, c].join(" ")); assert.equal(W.ranks(), "0,1,2"); assert.equal(W.rows("Reigns").length, 1);
+test("opening match: a draw is replayed, then the winner holds the Cup and the loser is #1; others can charge meanwhile", () => {
+  const W = world(); ["A", "B", "C", "D"].forEach((x, i) => W.join(x, 1000 + i)); assert.equal(W.board().charges.length, 1);
+  assert.match(W.charge("C", W.TOP), /Nobody holds the Cup/); assert.match(W.charge("C", "B"), /already in a match/); assert.equal(W.charge("D", "C"), ""); W.report("A", 1, 1, 801); W.report("B", 1, 1, 801); assert.match(W.last(), /Play it again/); assert.equal(W.board().holder, null);
+  W.report("A", 0, 2, 802); W.report("B", 2, 0, 802); assert.equal(W.order(), "B A C D"); assert.equal(W.ranks(), "0,1,2,3"); assert.equal(W.rows("Reigns").length, 1); W.tick(); assert.equal(W.rows("Charges").filter((c) => c.Type === "Final").length, 1);
 });
-test("opening match nobody reports goes to the commish, who can hand over the Cup", () => {
-  const W = world(); ["A", "B", "C"].forEach((x, i) => W.join(x, 1000 + i)); W.run(W.G.draw_); W.at("2027-01-12T09:00:00Z"); W.tick(); assert.equal(W.rows("Charges")[0].Status, "Review");
-  const c = W.order().split(" ")[2]; W.run(W.G.give_, W.mailOf(c)); assert.equal(W.order().split(" ")[0], c); assert.equal(W.ranks(), "0,1,2"); assert.equal(W.board().charges.length, 0);
+test("opening match nobody plays goes to the commish; if a club leaves before it's played, the next one steps in", () => {
+  const W = world(); ["A", "B", "C"].forEach((x, i) => W.join(x, 1000 + i)); W.go(25); W.tick(); assert.equal(W.rows("Charges")[0].Status, "Review"); W.tick(); assert.equal(W.rows("Charges").length, 1);
+  W.run(W.G.give_, W.mailOf("C")); assert.equal(W.order().split(" ")[0], "C"); assert.equal(W.ranks(), "0,1,2"); assert.equal(W.board().charges.length, 0); W.tick(); assert.equal(W.rows("Charges").length, 1);
+  const V = world(); ["A", "B", "C"].forEach((x, i) => V.join(x, 1000 + i)); V.run(V.G.remove_, "a@x.test"); V.tick(); const c = V.board().charges; assert.equal(c.length, 1); assert.deepEqual([c[0].ch.name, c[0].df.name], ["B", "C"]); assert.match(V.last(), /new match for the first Cup/);
 });
 test("winning margins: 1 up any win, 2 up by 2, 3 up by 3, 4 up not allowed", () => {
   let W = ladder(); W.play("D", "C", 1, 0); assert.equal(W.order(), "A B D C E F G H");
@@ -83,7 +82,7 @@ test("match file: a charge settles from the real match, first one only, either c
   W = on(); W.charge("D", "C"); W.go(1.2); put(W); W.tick(); assert.equal(W.board().charges.length, 1, "may still be showing"); W.go(0.5); put(W); W.tick(); assert.ok(off(W, /is off: no match was found/));
   for (const bad of [null, "oops", { matches: [] }, { checked: "x", matches: [] }]) { W = on(); W.charge("D", "C"); W.file = bad; W.go(4); W.tick(); assert.equal(W.board().charges.length, 1); W.report("D", 1, 0); W.go(0.5); W.tick(); assert.equal(W.order(), "A B D C E F G H", "the form still works without the file"); W.charge("F", "E"); W.go(7.1); W.tick(); assert.match(W.rows("Charges").at(-1).Status, /Review/, "never called off blind"); put(W, [900, 1004, 1005, 0, 2, "exhibition", iso(W, -6.9), iso(W, -6.7)]); W.tick(); assert.equal(W.rows("Results").at(-1).MatchNo, "900", "and it still settles once the file is back"); }
   W = on(); W.charge("D", "C"); W.go(0.5); put(W, [901, 1003, 1002, 3, 0, "big", iso(W, -0.45), iso(W, 0), iso(W, -0.55)]); W.tick(); assert.equal(W.board().charges.length, 1, "pressed before the charge, shown after it"); W.go(0.9); put(W, [902, 1003, 1002, 3, 0, "exhibition", iso(W, -0.35), iso(W, 0), iso(W, -0.45)]); W.tick(); assert.equal(W.order(), "A B D C E F G H", "pressed just in time");
-  W = world(); ["A", "B", "C"].forEach((x, i) => W.join(x, 1000 + i)); W.cfg("MATCH_FILE", "https://matches.test/"); W.run(W.G.draw_); const [a, b] = W.order().split(" "), N = { A: 1000, B: 1001, C: 1002 }; const early = [1, N[a], N[b], 3, 0, "big", iso(W, 1), iso(W, 2)]; W.at("2027-01-11T09:00:00Z"); put(W, early); W.tick(); assert.equal(W.board().holder, null, "played before the season doesn't count"); put(W, early, [2, N[b], N[a], 2, 0, "big", iso(W, -0.5), iso(W, 0)]); W.tick(); assert.equal(W.board().holder.name, b);
+  W = world(); W.cfg("MATCH_FILE", "https://matches.test/"); W.join("A", 1000); W.go(1); W.join("B", 1001); const early = [1, 1000, 1001, 3, 0, "big", iso(W, -0.5), iso(W, -0.3)]; W.go(1); put(W, early); W.tick(); assert.equal(W.board().holder, null, "played before the second sign-up doesn't count"); put(W, early, [2, 1001, 1000, 2, 0, "big", iso(W, -0.5), iso(W, 0)]); W.tick(); assert.equal(W.board().holder.name, "B");
 });
 test("an old form page still finds the right club after the ladder moved", () => {
   const W = ladder(), old = W.choices.find((c) => c.includes(" · C · ")); W.play("D", "C", 1, 0); assert.equal(W.G.submit_("e@x.test", { [W.G.K.Q.ACTION]: W.G.K.ACT.CHARGE, [W.G.K.Q.OPPONENT]: old }), ""); assert.match(W.last(), /#4 goes for #3[^]*C FC/);

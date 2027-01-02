@@ -301,7 +301,7 @@ export default {
       }
       if (i.data.custom_id === 'kcup_join_modal' || i.data.custom_id === 'kcup_report_modal') {
         const join = i.data.custom_id === 'kcup_join_modal';
-        ctx.waitUntil(forward(env, 'cup', Object.assign(base, join ? { action: 'join', no: v.no || '', club: v.club || '', owner: v.owner || '', old: v.old || '' } : { action: 'report', match: v.match || '', my: v.my || '', their: v.their || '' })));
+        ctx.waitUntil(forward(env, 'cup', Object.assign(base, join ? { action: 'join', no: v.no || '', club: v.club || '', owner: v.owner || '' } : { action: 'report', match: v.match || '', my: v.my || '', their: v.their || '' })));
         return json({ type: 5, data: { flags: EPHEMERAL } });
       }
       if (i.data.custom_id === 'acct_add_modal') {
@@ -427,12 +427,11 @@ async function forward(env, where, payload) {
 // Its web app address comes from the sheet itself: POST /cup/setup { secret, do: 'link', url }, kept in CLUBS under cup:url.
 const CUP_SOON = '⚽ **Keep the Cup** isn\'t open yet. The start gets announced here in Discord.';
 const cupUrl = async (env) => (env.CLUBS ? (await env.CLUBS.get('cup:url').catch(() => '')) || '' : '');
-const CUP_HOW = '## 🏆 How Keep the Cup works\nOne club holds the Cup. Everybody else sits on a ladder below it.\n\n📝 **Sign up** with one soccer club. Soccer club numbers are not the same as baseball ones.\n⚔️ **Charge** a club up to 3 spots above you, then open its club page and press **Play an exhibition**. It starts right away. You have an hour to start it, and the first match between you after the charge is the one that counts.\n📈 1 spot up: any win. 2 up: win by 2. 3 up: win by 3. Do that and you take the spot. Lose, and you drop as many spots as you reached. A draw keeps the club above you in place.\n🏆 #1 can charge for the Cup any time, and more spots open up when nobody does. Any win takes it.\n🔥 Earn 500 points in one reign and then lose the Cup, and you get a **Revenge** match.\n\nResults post by themselves a few minutes after the match has been shown.';
+const CUP_HOW = '## 🏆 How Keep the Cup works\nOne club holds the Cup. Everybody else sits on a ladder below it.\n\n📝 **Sign up** with one soccer club. Soccer club numbers are not the same as baseball ones. You start at the bottom and can play right away. The first two clubs to sign up play for the first Cup.\n⚔️ **Charge** a club up to 3 spots above you, then open its club page and press **Play an exhibition**. It starts right away. You have an hour to start it, and the first match between you after the charge is the one that counts.\n📈 1 spot up: any win. 2 up: win by 2. 3 up: win by 3. Do that and you take the spot. Lose, and you drop as many spots as you reached. A draw keeps the club above you in place.\n🏆 #1 can charge for the Cup any time, and more spots open up when nobody does. Any win takes it.\n🔥 Earn 500 points in one reign and then lose the Cup, and you get a **Revenge** match.\n\nResults post by themselves a few minutes after the match has been shown.';
 const cupJoinModal = () => ({ type: 9, data: { custom_id: 'kcup_join_modal', title: '⚽ Keep the Cup: your club', components: [
   box('no', 'Soccer club number (not your baseball one)', { required: true, max_length: 8, placeholder: 'e.g. 1008, from your soccer club page' }),
   box('club', 'Soccer club name', { required: true, max_length: 60 }),
-  box('owner', 'Your SmallBall owner name', { required: true, max_length: 60 }),
-  box('old', 'A club from the old SmallBall Football?', { required: true, max_length: 3, placeholder: 'yes or no' })] } });
+  box('owner', 'Your SmallBall owner name', { required: true, max_length: 60 })] } });
 const cupReportModal = () => ({ type: 9, data: { custom_id: 'kcup_report_modal', title: '📋 Report a score', components: [
   box('match', 'Match number (end of its web address)', { required: true, max_length: 12 }),
   box('my', 'Your goals', { required: true, max_length: 2 }), box('their', 'Their goals', { required: true, max_length: 2 })] } });

@@ -5,7 +5,7 @@ robot only knows the baseball Hill and Tournament Central): see "Updating it".
 
 | File | What it is |
 |---|---|
-| `keep-the-cup/KeepTheCup.gs` | The ladder: sign-up form, blind draw, charges, results, Discord posts, website board |
+| `keep-the-cup/KeepTheCup.gs` | The ladder: sign-up form, charges, results, Discord posts, website board |
 | `docs/cup/index.html` | The board page (`/cup/`; `/cup/?sample` shows made-up clubs) |
 | `docs/cup/tap.js` | Sign up, charge, report and Revenge in one tap: on the board page and in the alerts app |
 | `discord-bot/worker.js` | `/cup`, the Discord buttons (`cupButton`), the one-tap route (`cupWeb`) and connecting the sheet (`cupSetup`) |
@@ -22,8 +22,7 @@ every 4:20 · lose a title match: down to #5 and 42 minutes' rest · lose the Cu
 
 ## Different
 - Win by 1, 2 or 3 goals to charge 1, 2 or 3 spots up (`MARGINS`, a guess until real scores are in).
-- A blind draw sets the first ladder, then #1 and #2 play for the Cup. That match is replayed if drawn, and its loser may charge straight back.
-- Clubs from the old SmallBall Football go to the bottom of the draw (`RETURNING_LAST`).
+- No draw and no opening day (Benton, Jan 1): the ladder is the sign-up order. The moment a second club is in, the first two play for the Cup (`start_`), and everybody can charge. That match is replayed if drawn, and its loser may charge straight back.
 - Signing up again swaps your club or its name and keeps your spot, like the Hill.
 - No star handicap.
 
@@ -55,5 +54,5 @@ Discord buttons keep running the old code.
 2. 🏆 Keep the Cup → **Set up the tabs and form**. **Try it with a real match** makes a pretend charge between two real clubs; play it and the Results tab fills in. The Posts tab shows what Discord would have got.
 3. Put the soccer channel's webhook in Config and connect the website board.
 4. 🏆 menu → **Clear the rehearsal**, then set `LIVE` to TRUE. From here posts are real.
-5. The first sign-up posts the season announcement by itself (`announce_`; draw time = Config `DRAW_TIME`). Collect sign-ups, then **Do the blind draw**.
+5. The first sign-up posts the season announcement by itself (`announce_`), and the second starts the season (`start_`).
 6. Connect the Discord bot and post its buttons (above).

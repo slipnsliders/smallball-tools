@@ -46,7 +46,6 @@ export function world() {
 }
 // A ladder in a known order: A holds the Cup, then B C D E F G H
 export function ladder(names = "A B C D E F G H".split(" ")) {
-  const W = world(); names.forEach((n, i) => assert.equal(W.join(n, 1000 + i), ""));
-  vm.runInContext("Math.random = () => 0.999999", W.G); W.run(W.G.draw_);
-  assert.equal(W.order(), names.join(" ")); W.at("2027-01-11T08:00:00Z"); W.tick(); assert.equal(W.report(names[0], 2, 1), ""); W.go(0.5); W.tick(); assert.equal(W.order(), names.join(" ")); assert.equal(W.board().holder.name, names[0]); return W;
+  const W = world(); W.at("2027-01-11T08:00:00Z"); names.forEach((n, i) => assert.equal(W.join(n, 1000 + i), ""));
+  assert.equal(W.order(), names.join(" ")); W.tick(); assert.equal(W.report(names[0], 2, 1), ""); W.go(0.5); W.tick(); assert.equal(W.order(), names.join(" ")); assert.equal(W.board().holder.name, names[0]); return W;
 }

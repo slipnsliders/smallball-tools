@@ -46,10 +46,9 @@ window.CupTap = function (el, o) {
   var btn = function (act, text, cls, more) { return '<button type="button" data-ct="' + act + '" class="' + (cls || '') + '"' + (more || '') + (busy ? ' disabled' : '') + '>' + text + '</button>'; };
   function joinForm() {
     var m = S && S.me, no = q.get('club') || '', a = m || {};
-    return '<p><b>' + (m ? 'Change your club' : 'Sign up your soccer club') + '</b></p><p class="ct-n">' + (m ? 'You keep your spot.' : 'One club per owner. Your soccer club number is not your baseball one: it\'s at the end of your soccer club page\'s address.') + '</p>' +
+    return '<p><b>' + (m ? 'Change your club' : 'Sign up your soccer club') + '</b></p><p class="ct-n">' + (m ? 'You keep your spot.' : 'One club per owner. You start at the bottom and can charge right away. Your soccer club number is not your baseball one: it\'s at the end of your soccer club page\'s address.') + '</p>' +
       inp('no', 'Soccer club number', 'inputmode="numeric" maxlength="8" placeholder="like 1008"', no.replace(/\D/g, '') || a.no) + inp('club', 'Soccer club name', 'maxlength="60"', q.get('clubname') || a.club) +
       inp('owner', 'Your SmallBall owner name', 'maxlength="60"', a.owner) + inp('name', 'Your name on the ladder (your Discord name)', 'maxlength="40"', a.name) +
-      '<label for="ct-old">Is it a club from the old SmallBall Football?</label><select id="ct-old"><option value="No">No, it\'s new</option><option value="Yes"' + (a.old ? ' selected' : '') + '>Yes</option></select>' +
       '<div class="ct-b">' + btn('join', busy ? 'Sending…' : m ? 'Save' : 'Sign up', 'ct-main one-main') + btn('back', 'Cancel') + '</div>';
   }
   function draw() {
@@ -67,7 +66,7 @@ window.CupTap = function (el, o) {
     else if (pick) h = '<p>Charge <b>' + esc((pick.rank ? '#' + pick.rank + ' ' : 'the Cup Holder, ') + pick.name) + '</b> (' + esc(pick.club) + ')?</p><p class="ct-n">You need ' + need(pick.need) + '. Once you charge, the clock is running: start the match right after.</p><div class="ct-b">' + btn('charge', busy ? 'Charging…' : '⚔️ Charge', 'ct-main one-main') + btn('back', 'Cancel') + '</div>';
     else if (!m) h = '<p>You aren\'t on the ladder yet.</p><div class="ct-b">' + btn('v-join', 'Sign up my club', 'ct-main one-main') + btn('v-link', 'I signed up in Discord') + '</div>';
     else {
-      h = '<p><b>' + esc(m.club) + '</b> · ⚽ #' + esc(m.no) + ' · ' + (m.rank === null ? 'in the hat for the blind draw' : m.rank === 0 ? 'you hold the Cup' : 'you are #' + m.rank) + '</p>';
+      h = '<p><b>' + esc(m.club) + '</b> · ⚽ #' + esc(m.no) + ' · ' + (m.rank === null ? 'signed up' : m.rank === 0 ? 'you hold the Cup' : 'you are #' + m.rank) + '</p>';
       var x = S.open;
       if (S.revenge) h += '<div class="ct-m">🔥 You have a Revenge match: ' + need(S.revenge.need) + ' takes the Cup back. Declare it by ' + esc(when(S.revenge.until)) + '.<div class="ct-b">' + btn('revenge', busy ? 'Sending…' : 'Declare Revenge', 'ct-main one-main') + '</div></div>';
       if (x) h += '<p class="ct-n">' + (x.type === 'Final' ? 'Your match for the first Cup is against ' : x.mine ? 'You charged ' : 'You have been charged by ') + '<b>' + esc(x.name) + '</b> (' + esc(x.club) + '). ' + (x.status === 'Open' ? (x.type === 'Final' ? 'Either of you starts it' : x.mine ? 'You start it' : 'They start it') + ' by ' + esc(when(x.by)) + '.' : x.status === 'Review' ? 'It\'s with the commish.' : 'The result is on its way.') + '</p>' +
@@ -93,7 +92,7 @@ window.CupTap = function (el, o) {
     } else if (a === 'verify') {
       em = val('code'); if (!em) return; busy = true; msg = null; draw();
       send('/league/web', { city: 'alerts:', do: 'verify', email: pend, code: em }).then(function (r) { busy = false; if (!r.ok || !r.k) { msg = { text: r.error || 'That code didn\'t work.' }; draw(); return; } ME = { e: r.email, k: r.k }; view = ''; try { localStorage.setItem('sbx-alerts-me', JSON.stringify(ME)); } catch (x) { } first(); });
-    } else if (a === 'join') ask('join', { no: val('no'), club: val('club'), owner: val('owner'), name: val('name'), old: val('old') });
+    } else if (a === 'join') ask('join', { no: val('no'), club: val('club'), owner: val('owner'), name: val('name') });
     else if (a === 'charge') ask('charge', { no: pick.no });
     else if (a === 'report') ask('report', { match: val('match'), my: val('my'), their: val('their') });
     else if (a === 'revenge') ask('revenge');
