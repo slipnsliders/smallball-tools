@@ -23,6 +23,8 @@ try {
     await new Promise((d) => setTimeout(d, PAUSE));
   }
 } catch (e) { console.error("Founders: nothing saved: " + e.message); process.exit(1); }
+// --owners <file outside the repo>: each club's owner name as SmallBall sends it, for scripts/soccer-clans.mjs in the same run. Never saved in the repo.
+if (arg("owners", "")) fs.writeFileSync(arg("owners", ""), JSON.stringify(Object.fromEntries([...seen.values()].filter((c) => !c.house && typeof c.owner === "string" && c.owner).map((c) => [+c.club_id, c.owner]))));
 const hex = (v) => (/^#[0-9a-f]{6}$/i.test(v || "") ? v : "");
 for (const [id, c] of [...seen].sort((a, b) => a[0] - b[0])) {
   if (c.house || !(+id > 0)) continue;
