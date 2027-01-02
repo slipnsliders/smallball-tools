@@ -77,7 +77,7 @@ button:disabled{cursor:progress}
 .wall{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
 .wall li{border-radius:10px;min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 5px;text-align:center;background:linear-gradient(#1a2f5e,#12234a);border:1px solid #3a5390;animation:pop .45s backwards}
 .wall li>span{font-weight:700;font-size:14px;line-height:1.15;color:#fff;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.wall li small{color:var(--muted);font-size:14px;line-height:1}
-.wall .em{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:800 20px/1 var(--cond);color:#fff;background:center/contain no-repeat;flex:none}
+.wall li .own{color:var(--ink);overflow-wrap:anywhere}.wall .em{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:800 20px/1 var(--cond);color:#fff;background:center/contain no-repeat;flex:none}
 .wall .me{border:2px solid var(--ok)}.wall .me small{color:var(--ok);font-weight:700}
 /* 👑 legends: a retired club waits for the Elite champion */
 .wall .lg{position:relative;border:3px solid #ffd45e;background:linear-gradient(#5a4312,#2a1e06);box-shadow:0 0 0 2px #7a5410,0 0 16px rgba(255,212,94,.45)}.wall .lg small{color:#ffe9a3}.wall .lg em{font:800 14px/1 var(--cond);letter-spacing:.06em;text-transform:uppercase;color:#1b1400;background:linear-gradient(#ffe9a3,#e0a92a);border-radius:4px;padding:3px 7px}
@@ -131,7 +131,7 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.wall li{animation:none}}
 </style><script src="../assets/sitebar.js?v=20270101b" defer></script><link rel="stylesheet" href="../assets/one-style.css?v=1">
 </head><body>
-<script src="nav.js?v=3"></script><script src="bracket.js?v=2"></script><script src="box.js?v=1"></script>
+<script src="nav.js?v=3"></script><script src="bracket.js?v=3"></script><script src="box.js?v=2"></script>
 <main class="wrap">
 <div class="view" id="home">
 <section id="now" hidden></section>
@@ -431,7 +431,7 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
     }).join('') || '<p class="muted">Nobody signed up.</p>'; seen = S.in.length; clock(); dash(); var bon = S.n >= 2; $('bl-t').textContent = bon ? 'Every weekend' : 'Starts January 8'; $('b-from').textContent = bon ? 'Every weekend now' : 'From January 8'; $('tix2').textContent = $('tix').textContent; $('mo-t2').textContent = !S.mo || moOn(S) ? 'Every weekend.' : 'From ' + moDay() + '.';
     function li(x, k) {
       var me = (S.mine || []).indexOf(x.id) >= 0, id = Number(x.id) || 0, ini = x.n.replace(/[^A-Za-z0-9 ]/g, ' ').trim().split(/\s+/).slice(0, 2).map(function (q) { return q[0] || ''; }).join('').toUpperCase() || '?';
-      return '<li' + (me ? ' class="me"' : x.lg ? ' class="lg"' : '') + ' style="animation-delay:' + (k > seen ? Math.min(k, 30) * 40 : 0) + 'ms' + (k > seen ? '' : ';animation-duration:0s') + '"><i class="em" aria-hidden="true" style="font-style:normal;' + (LG[x.id] ? 'background-image:url(' + BOT + '/logos/' + id + '.png?v=' + Number(LG[x.id]) + ')"></i>' : 'background-color:hsl(' + (id * 47) % 360 + ' 45% 38%)">' + esc(ini) + '</i>') + (x.lg ? '<em>This week\'s legend</em>' : '') + '<span title="#' + esc(x.id) + '">' + esc(x.n) + '</span>' + '<small>' + (x.st == null ? '' : Number(x.st).toFixed(1) + '★') + (me ? ' Yours' : x.lg ? '<br>' + esc(x.lg) : '') + '</small>' + '</li>';
+      return '<li' + (me ? ' class="me"' : x.lg ? ' class="lg"' : '') + ' style="animation-delay:' + (k > seen ? Math.min(k, 30) * 40 : 0) + 'ms' + (k > seen ? '' : ';animation-duration:0s') + '"><i class="em" aria-hidden="true" style="font-style:normal;' + (LG[x.id] ? 'background-image:url(' + BOT + '/logos/' + id + '.png?v=' + Number(LG[x.id]) + ')"></i>' : 'background-color:hsl(' + (id * 47) % 360 + ' 45% 38%)">' + esc(ini) + '</i>') + (x.lg ? '<em>This week\'s legend</em>' : '') + '<span title="#' + esc(x.id) + '">' + esc(x.n) + '</span>' + (x.lg ? '' : SimBracket.by(x.id)) + '<small>' + (x.st == null ? '' : Number(x.st).toFixed(1) + '★') + (me ? ' Yours' : x.lg ? '<br>' + esc(x.lg) : '') + '</small>' + '</li>';
     }
   }
   // what the desk says: sign-ups close in, first pitch in, live now, next night in, over
@@ -530,6 +530,7 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
     $('plans').innerHTML = Object.keys(P1).map(function (k) { var d = C1.filter(function (c) { return P1[k][1][c[0]] !== D1[c[0]]; }).map(function (c) { return c[1] + ': ' + o(c, P1[k][1][c[0]])[1].toLowerCase(); }); return '<div class="idea"><b>' + P1[k][0] + '</b>' + (d.length ? d.join('. ') + '. The rest stays standard.' : 'The gold buttons above. A bit of everything.') + '</div>'; }).join('');
   })();
   document.addEventListener('click', function (e) { var a = e.target.closest('[data-gp]'); if (a) try { sessionStorage.setItem('sbx-sim-mgr', JSON.stringify({ c: a.getAttribute('data-gp'), t: 'plan' })); } catch (x) { } });   // the Manager opens on that club
+  window.addEventListener('simowners', function () { if (S) draw(); });
   setInterval(clock, 1000);
   // the total and the lists keep up by themselves, once a minute while you look (not right after a change of yours: storage's list lags a little)
   setInterval(function () {
