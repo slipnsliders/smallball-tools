@@ -30,6 +30,22 @@ export function tidy(a) {
   else return null;
   return o;
 }
+// 🪜 The whole ladder as it stands after one result (Benton, Jan 2, 2027: "pictures for the whole ladder for the discord feed
+// after each charge"). `b` is the website's board, which the script saves just AFTER it posts, so it still shows the ladder from
+// before the match. A result only ever moves its own two clubs and says where they ended up; everyone else keeps their order.
+// Returns null if the board doesn't fit this result (too old, a club missing): no picture beats a wrong one.
+export function ladderAfter(b, a) {
+  if (!b || !Array.isArray(b.ladder) || !a || a.k !== 'result' || a.how === 'replay') return null;
+  const all = (b.holder ? [Object.assign({}, b.holder, { rank: 0 })] : []).concat(b.ladder.map((c, i) => Object.assign({}, c, { rank: i + 1 }))), two = [a.ch, a.df];
+  const fits = two.every((c, i) => { const was = all.find((x) => String(x.no) === c.no); return c.no && was && (was.rank === a.from[i] || was.rank === c.rank); });
+  if (!fits) return null;
+  const top = two.find((c) => c.rank === 0) || all.find((c) => c.rank === 0 && !two.some((x) => x.no === String(c.no)));
+  if (!top) return null;
+  const rows = all.filter((c) => c.rank > 0 && !two.some((x) => x.no === String(c.no)));
+  two.filter((c) => c.rank > 0).sort((x, y) => x.rank - y.rank).forEach((c) => rows.splice(c.rank - 1, 0, c));
+  const fresh = /^(first|takes|back)$/.test(a.how), h = b.holder || {}, old = Number(h.defenses) || 0, pts = Number(h.points) || 0, held = a.how === 'holds';
+  return { k: 'ladder', title: a.title, top, defs: fresh ? 0 : held ? a.defs : old, pts: fresh ? 0 : pts + (held && old < a.defs ? a.pts : 0), to: a.type === 'Ladder' ? b.openTo : 1, n: rows.length, rows: rows.map((c, i) => Object.assign({}, c, { rank: i + 1 })) };   // every club; tidy() cuts it to what fits in a picture
+}
 export const clubsOf = (o) => (o.k === 'ladder' ? [o.top].concat(o.rows) : o.k === 'awards' ? o.rows : [o.ch, o.df]);
 export const colorOf = (o) => (o.k === 'awards' || (o.type && o.type !== 'Ladder') ? 0xf2b705 : 0x3f9a63);
 

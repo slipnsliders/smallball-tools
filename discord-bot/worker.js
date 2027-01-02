@@ -529,8 +529,21 @@ async function cupArt(req, env) {
   if (!env.LOGOS) return out({ ok: false, error: 'no storage' }, 503);
   const a = (await import('./art/cup.mjs')).tidy(b.art);
   if (!a) return out({ ok: false, error: 'no such picture' }, 400);
-  const r = await cupPics(env, a);
-  return out({ ok: r.pics.length > 0, color: r.color, pics: r.pics });
+  const r = await cupPics(env, a), L = a.k === 'result' ? await cupLadder(env, a) : '';
+  return out({ ok: r.pics.length > 0, color: r.color, pics: r.pics.concat(L || []) });
+}
+// 🪜 After every result, the whole ladder goes under the match's own picture. The script doesn't send it, so it is worked out from
+// the website's board. GitHub can hand out a board a few minutes old, so the ladder we drew last is kept and the newer one counts.
+async function cupLadder(env, a) {
+  try {
+    const C = await import('./art/cup.mjs'), web = await fetch(RAW + 'cup/board.json').then((r) => (r.ok ? r.json() : null)).catch(() => null), mine = await ccGet(env, 'cup:ladder');
+    const at = (b) => Date.parse((b || {}).updated) || 0, season = (b) => b && b.phase !== 'signup' && b, b = mine && at(mine) > at(web) && (!web || web.season === mine.season) ? mine : web;
+    const L = C.ladderAfter(season(b), a) || C.ladderAfter(season(b === mine ? web : mine), a);
+    if (!L) { console.log('cup ladder: the board does not fit this result'); return ''; }
+    const pic = (await cupPics(env, C.tidy(L))).pics[0];
+    await env.LOGOS.put('cup:ladder', JSON.stringify({ updated: new Date().toISOString(), season: (web || mine).season, openTo: L.to, holder: Object.assign({}, L.top, { defenses: L.defs, points: L.pts }), ladder: L.rows }), { expirationTtl: 86400 });
+    return pic || '';
+  } catch (e) { console.log('cup ladder failed', String((e && e.stack) || e)); return ''; }
 }
 async function cupPics(env, a) {
   const C = await import('./art/cup.mjs'), pics = [C.gifOf(a)].filter(Boolean);
