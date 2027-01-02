@@ -11,6 +11,7 @@
 // Test: node tools/drama-rivals-test.mjs
 import fs from 'node:fs';
 import { drama, dramaLevel, DRAMA_LEVELS } from '../docs/realstats/stats.mjs';
+import { rivalCards } from './rival-cards.mjs';   // ⚔️🃏 docs/cards/rivals.json
 
 const P = f => new URL('../' + f, import.meta.url);
 const J = (f, d = null) => { try { return JSON.parse(fs.readFileSync(P(f), 'utf8')); } catch { return d; } };
@@ -25,7 +26,7 @@ const hill = J('docs/cards/hill-games.json', {});
 const seasons = fs.readdirSync(P('docs/realstats')).filter(s => /^\d+$/.test(s)).sort();
 
 // one running record between two sides, games fed oldest first
-const pair = (a, b) => ({ a, b, n: 0, w: [0, 0], r: [0, 0], close: 0, hot: 0, hill: 0, title: 0, last: null, best: null, run: [0, 0], long: [0, 0], at0: '' });
+const pair = (a, b) => ({ a, b, n: 0, w: [0, 0], r: [0, 0], close: 0, hot: 0, hill: 0, title: 0, last: null, best: null, run: [0, 0], long: [0, 0], at0: '', cl: [{}, {}] });   // cl = the clubs each side played with, for the Rivalry cards
 function add(p, g) {   // g = { id, at, s: side that won (0 or 1), r: [a's runs, b's runs], d: drama or null, hill, title }
   p.n++; p.w[g.s]++; p.r[0] += g.r[0]; p.r[1] += g.r[1]; if (!p.at0) p.at0 = g.at;
   if (Math.abs(g.r[0] - g.r[1]) <= 2) p.close++;
@@ -83,10 +84,12 @@ const allNames = {};
 function league(o, min) {
   const P2 = {}, G = {}, sides = {};   // sides = game id → what each club played for, for the best games
   return {
-    add(g, A, B) {   // g = { id, at, ra, rb, type, title }, A/B = { k, o, t? }; oldest first
+    pairs: P2,
+    add(g, A, B) {   // g = { id, at, ra, rb, type, title }, A/B = { k, o, t? or c? = club }; oldest first
       if (A.k === B.k || g.ra == null || g.rb == null || g.ra === g.rb) return;
       const flip = A.k > B.k, a = flip ? B : A, b = flip ? A : B, k = a.k + '|' + b.k, p = P2[k] || (P2[k] = pair(a.o, b.o)), r = flip ? [g.rb, g.ra] : [g.ra, g.rb], s = r[0] > r[1] ? 0 : 1, sc = byId[g.id] ? byId[g.id].sc : null;
       add(p, { id: +g.id, at: g.at, s, r, d: sc, title: g.title }); (G[k] = G[k] || []).push([+g.id, g.at, s, r[0], r[1], g.type || '', sc]);
+      [a, b].forEach((z, i) => { const t = z.t || z.c; if (t) p.cl[i][t] = (p.cl[i][t] || 0) + 1; });
       if (A.t && B.t) sides[g.id] = { [A.t]: A.o, [B.t]: B.o }; else sides[g.id] = {};
     },
     done() {
@@ -102,12 +105,12 @@ function league(o, min) {
 const detail = x => { const { g, d, sc } = x, c = cls[g.id], stage = c ? c[4] : '', parts = d.parts.slice(); if (sc > d.pts) parts.push([stage || 'Big stage', sc - d.pts]);
   const side = t => [t.t, t.r, t.s10 || 0, t.ln.slice(0, 20)]; return { id: g.id, at: g.at, s: x.s, sc, inn: d.inn, stage, hill: c ? c[13] : 0, parts, a: side(g.a), h: side(g.h) }; };
 const lite = x => { const z = detail(x); delete z.parts; z.tags = x.d.tags; z.a = z.a.slice(0, 3); z.h = z.h.slice(0, 3); return z; };
-const leagues = [];
+const leagues = [], CARDS = {};
 
 { // ⛰️ Hold the Hill and 🌱 the Farm Hill, owner against owner
   const H = league({ id: 'hill', icon: '⛰️', name: 'Hold the Hill', web: 'hill/', sides: 'owners' }, MIN_HILL), F = league({ id: 'farm', icon: '🌱', name: 'The Farm Hill', web: 'hill/#farm', sides: 'owners' }, MIN_HILL);
-  for (const [id, m] of Object.entries(hill).sort((a, b) => (a[1].date < b[1].date ? -1 : 1))) (m.farm ? F : H).add({ id, at: m.date, ra: m.wr, rb: m.lr, type: m.type, title: m.type === 'Title' }, who(m.w), who(m.l));
-  leagues.push(H.done(), F.done());
+  for (const [id, m] of Object.entries(hill).sort((a, b) => (a[1].date < b[1].date ? -1 : 1))) (m.farm ? F : H).add({ id, at: m.date, ra: m.wr, rb: m.lr, type: m.type, title: m.type === 'Title' }, ...[m.w, m.l].map((n, i) => { const x = byId[id], W = x && (x.g.a.r > x.g.h.r ? [x.g.a, x.g.h] : [x.g.h, x.g.a]); return { ...who(n), c: W && W[0].r === m.wr && W[1].r === m.lr ? W[i].t : 0 }; }));
+  leagues.push(H.done(), F.done()); CARDS.hill = H.pairs; CARDS.farm = F.pairs;
 }
 { // ⚾ The Lockout League, city against city: only games that counted. In history.json a game is [id, time, club, club, its runs, its runs, the first club's side, flags]
   const L = league({ id: 'sbmlb', icon: '⚾', name: 'MLB Lockout League', web: 'league/', sides: 'cities' }, MIN_HILL), all = [], ser = {};
@@ -116,14 +119,14 @@ const leagues = [];
     if (s.status === 'final' && s.hw !== s.aw) { const k = [s.home, s.away].sort().join('|'), w = s.hw > s.aw ? s.home : s.away; (ser[k] = ser[k] || {})[w] = (ser[k][w] || 0) + 1; }
   }
   const city = (s, h, t) => ({ k: h ? s.home : s.away, o: h ? s.home : s.away, t });
-  all.sort((a, b) => a[0][1] - b[0][1]).forEach(([x, s]) => L.add({ id: x[0], at: new Date(x[1]).toISOString(), ra: x[4], rb: x[5], type: 'Series' }, city(s, x[6] === 'h', x[2]), city(s, x[6] !== 'h', x[3])));
+  all.sort((a, b) => a[0][1] - b[0][1]).forEach(([x, s]) => L.add({ id: x[0], at: new Date(x[1]).toISOString(), ra: x[4], rb: x[5], type: 'Series' }, city(s, x[6] === 'h', x[2]), city(s, x[6] !== 'h', x[3]))); CARDS.sbmlb = L.pairs;
   const o = L.done(); o.series = Object.fromEntries(o.rows.map(r => { const z = ser[[r[0], r[1]].sort().join('|')] || {}; return [r[16], [z[r[0]] || 0, z[r[1]] || 0]]; })); leagues.push(o);
 }
 { // 🎓 The College League, school against school, from its public results. SCL keeps the official record; head to head here is our own count.
   const L = league({ id: 'scl', icon: '🎓', name: 'SmallBall College League', web: 'scl/', sides: 'schools', credit: ['SmallBall College League', 'https://scl.smallball.fans/'] }, 2), D = J('docs/scl/schedule.json') || {}, S = J('docs/featured/scl-schools.json') || {}, now = Date.now();
   const G = (D.games || []).filter(g => g.a && g.h && g.a.sid && g.h.sid);
   G.filter(g => g.r && g.r.g && g.r.a != null && g.r.h != null).sort((a, b) => (a.r.t || a.o) - (b.r.t || b.o)).forEach(g => L.add({ id: g.r.g, at: new Date(g.r.t || g.o).toISOString(), ra: g.r.a, rb: g.r.h, type: g.kind }, { k: g.a.sid, o: g.a.s, t: g.a.id }, { k: g.h.sid, o: g.h.s, t: g.h.id }));
-  const o = L.done(), seen2 = {}; o.next = [];   // rivalry games still to come (the rival list is ours: scl-schools.json)
+  CARDS.scl = L.pairs; const o = L.done(), seen2 = {}; o.next = [];   // rivalry games still to come (the rival list is ours: scl-schools.json)
   for (const g of G.filter(g => !g.r && g.c > now).sort((a, b) => a.o - b.o)) { if (!((S[g.a.sid] || {}).rivals || []).includes(g.h.sid) && !((S[g.h.sid] || {}).rivals || []).includes(g.a.sid)) continue; const k = [g.a.sid, g.h.sid].sort().join('|') + g.ev; if (seen2[k]) continue; seen2[k] = 1; o.next.push([g.o, g.a.s, g.h.s, g.name]); }
   o.next = o.next.slice(0, 12); leagues.push(o);
 }
@@ -131,7 +134,7 @@ const leagues = [];
   const L = league({ id: 'cfb', icon: '🏈', name: 'CFB Playoff', web: 'playoff/', sides: 'schools' }, 1), all = [];
   for (const g of (J('docs/playoff/cfb.json') || {}).games || []) for (const q of g.q || []) if (q.played && q.gid && q.ra != null && q.rb != null) all.push([q, g]);
   all.sort((a, b) => a[0].gid - b[0].gid).forEach(([q, g]) => { const x = byId[q.gid], of = z => x ? [x.g.a.t, x.g.h.t].find(t => (z.clubs || []).some(c => String(c.id) === String(t))) : 0; L.add({ id: q.gid, at: x ? x.g.at : new Date(g.air || g.kick).toISOString(), ra: q.ra, rb: q.rb, type: String(g.label || '').split(' · ')[0] }, { k: g.a.school, o: g.a.school, t: of(g.a) }, { k: g.b.school, o: g.b.school, t: of(g.b) }); });
-  leagues.push(L.done());
+  leagues.push(L.done()); CARDS.cfb = L.pairs;
 }
 
 // 5. The Drama page
@@ -146,10 +149,11 @@ const D = { v: 1, since: games.length ? games[0].g.at : '', games: Object.values
 named(D.bench); if (D.top) named([D.top]); named(D.recent); named(D.vote); D.n = use;
 
 const cp = most(clubs, MIN_CLUB, MAX_CLUB), nm = { ...allNames }; cp.forEach(p => { nm[p.a] = names[p.a]; nm[p.b] = names[p.b]; });
+const RC = rivalCards({ clubs, leagues: CARDS, names, games: byId });
 const R = { v: 1, since: D.since, min: { clubs: MIN_CLUB, owners: MIN_OWNER }, cols: COLS, clubs: cp.map(row), owners: most(own, MIN_OWNER, MAX_OWNER).map(row), leagues, n: nm };
 
-for (const [f, o] of [['docs/realstats/drama.json', D], ['docs/realstats/rivals.json', R]]) {   // saved only when something changed
+for (const [f, o] of [['docs/realstats/drama.json', D], ['docs/realstats/rivals.json', R], ['docs/cards/rivals.json', RC]]) {   // saved only when something changed
   const prev = J(f, {}); const { updated_at, ...rest } = prev; if (JSON.stringify(rest) === JSON.stringify(o)) continue;
   fs.writeFileSync(P(f), JSON.stringify({ ...o, updated_at: new Date().toISOString() }));
 }
-console.log(`🎭 Drama: ${D.games} games, ${D.vote.length} on the ballot, ${D.recent.length} newest. ⚔️ Rivalries: ${R.clubs.length} club pairs, ${R.owners.length} owner pairs, ${leagues.map(l => l.name + ' ' + l.rows.length).join(', ')}.`);
+console.log(`🎭 Drama: ${D.games} games, ${D.vote.length} on the ballot, ${D.recent.length} newest. ⚔️ Rivalries: ${R.clubs.length} club pairs, ${R.owners.length} owner pairs, ${leagues.map(l => l.name + ' ' + l.rows.length).join(', ')}. 🃏 ${Object.keys(RC.cards).length} Rivalry cards for ${Object.keys(RC.clubs).length} clubs.`);

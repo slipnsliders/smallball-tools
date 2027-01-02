@@ -2676,6 +2676,7 @@ const EARN = {
   movie: { on: true, due: movieDue },   // 🎟 Movie Night: a film watched to the end in the Deluxe Trainer
   park: { on: true, due: parkDue },   // 🏟 Living Parks: a game watched at a park that moves (docs/skins/live/parks.json)
   king: { on: true, due: kingDue },   // 👑 every time a club took the Hill (docs/cards/kings.json, scripts/king-cards.mjs)
+  rival: { on: true, due: rivalDue },   // ⚔️ your clubs' rivalries, and the ones in each league (docs/cards/rivals.json)
   scl: { on: true, due: sclDue },   // 🎓 a club's school in the SmallBall College League (docs/scl/)
 };
 const EARN_MAX = 400;   // new or changed cards in one go
@@ -2734,6 +2735,49 @@ async function kingDue(C) {
     out.push(Object.assign({ id, n: 'King of the Hill', c: k.c, club: k.n, took: k.at }, k.beat ? { beat: k.beat, sc: k.sc, g: k.g } : {}, k.end ? { end: k.end, d: k.d } : {}));   // changes once, when the reign ends
   }
   return out;
+}
+// ⚔️ Rivalry cards (Benton, Jan 2, 2027: "Go for rivalry card. Make them for leagues too. Can have rivalry packs"). Every rivalry is worked out by
+// scripts/rival-cards.mjs; the faces are docs/cards/rival-view.mjs. The earned card is your own side of it ("rival:<rivalry>"), your side first. It
+// changes only when the rivalry reaches its next level (10, 25, 50 games), so nobody is told about a new card after every game.
+let rivMem = { at: 0, v: null };
+async function rivals() { if (Date.now() - rivMem.at > 300e3 || !rivMem.v) { const v = await getJson('cards/rivals.json'); if (!v || !v.cards || !v.clubs) { if (rivMem.v) return rivMem.v; throw new Error('no rivalries file'); } rivMem = { at: Date.now(), v }; } return rivMem.v; }
+function rivSide(c, i) { const { lg, a, o, w, gp, lv, since, hot, g } = c; return Object.assign({ lg, a: i ? o : a, o: i ? a : o, w: i ? [w[1], w[0]] : w, gp, lv, since }, hot ? { hot } : {}, g ? { g: i ? [g[0], g[1], g[3], g[2], g[4]] : g } : {}); }
+async function rivalDue(C) {
+  if (!C.clubs.length) return []; const R = await rivals(), E = C.B.earn || {}, out = new Map();
+  for (const t of C.clubs.map(String)) for (const [id, i] of R.clubs[t] || []) {
+    const k = 'rival:' + id, c = R.cards[id], h = E[k]; if (!c || out.has(k) || (h && c.lv <= h.lv) || !(h || (await earnClub(C, t)))) continue;
+    const v = rivSide(c, i); out.set(k, Object.assign({ id: k, n: v.a.n + ' vs ' + v.o.n, c: t, nn: 1 }, v));
+  }
+  return [...out.values()];
+}
+// ⚔️ The Rivalry Pack: 5 cards, free, one a week (weeks start Saturday midnight Eastern, like the weekly pack): 2 of your own rivalries, 1 big game
+// (yours if there is one), 2 from around the leagues. Ones you don't hold come first. No Golds or 1 of 1s; your first pack ends with a holo, later
+// ones 1 in 6. They go in the binder and can be traded. Same two sign-ins per club as every free pack. In the binder: B.riv = { w: last week opened, n }.
+const RIV_ON = true, RIV_HOLO = 1 / 6, RIV_LV = ['', 'Rivals', 'Heated rivals', 'Bad blood', 'All-time rivals'], RIV_LG = { club: 'SmallBall', hill: 'Hold the Hill', farm: 'The Farm Hill', sbmlb: 'MLB Lockout League', scl: 'College League', cfb: 'CFB Playoff' };
+async function rivView(B, mine, now) { if (!RIV_ON || now < CARDS_CAP_AT) return null; const R = await rivals(), w = cardsWk(now); return { got: B.riv && B.riv.w === w ? 1 : 0, next: cardsWkAt(w + 1), own: new Set(mine.flatMap((t) => (R.clubs[t] || []).map((x) => x[0]))).size }; }
+async function rivPack(env, C) {
+  const { kv, id, B, now, mine, mint, save, reg, out, view } = C, no = (error, x) => out(Object.assign({ ok: false, error }, x));
+  if (!RIV_ON || now < CARDS_CAP_AT) return no('Rivalry Packs aren\'t open right now.');
+  if (!mine.length) return no('Add your clubs in the SB Alerts app first.');
+  const w = cardsWk(now); if (B.riv && B.riv.w === w) return no('You already ripped this week\'s Rivalry Pack. The next one opens Saturday.');
+  let R; try { R = await rivals(); } catch (_) { return no('Couldn\'t read the rivalries just now. Nothing was lost. Try again in a minute.', { busy: true }); }
+  { const h = await cardsHome(env, B, id, mine); if (h) return no(h, { home: 1 }); }
+  const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296, at = new Date(now).toISOString(), first = !B.riv;
+  const gone = new Set((await cardsMv(kv, id)).out || []), held = {}; for (const c of B.cards || []) if (c.rv && !gone.has(cardTid(c))) held[c.no] = (held[c.no] || 0) + 1;
+  const own = new Map(); for (const t of mine) for (const [k, i] of R.clubs[t] || []) if (R.cards[k] && !own.has(k)) own.set(k, i);
+  const num = (k, game) => (game ? 'RG-' : 'RV-') + k.replace(':', '-'), used = new Set(), pack = [];
+  // the ones held least come first; between those the bigger rivalry has the better chance
+  const pick = (L, game) => { const q = L.filter((k) => !used.has(k) && (!game || R.cards[k].g)).map((k) => [held[num(k, game)] || 0, -(rnd() ** (1 / R.cards[k].lv)), k]).sort((x, y) => x[0] - y[0] || x[1] - y[1])[0]; return q && q[2]; };
+  const card = (k, game) => { const v = rivSide(R.cards[k], own.get(k) || 0), q = num(k, game), g = v.g; return Object.assign({ kind: 'leg', set: 'Rivalries', rk: game ? 'game' : 'pair', no: q, id: q, n: v.a.n + ' vs ' + v.o.n, when: RIV_LG[v.lg] || 'SmallBall', line: game ? 'The big one: ' + g[2] + '–' + g[3] : v.gp + ' games, ' + v.w[0] + '–' + v.w[1], tag: game ? '🎭 Drama ' + g[4] : RIV_LV[v.lv], img: '', owner: '', rare: 'base', par: '', ed: 'riv', rv: v, club: { t: 0, n: RIV_LG[v.lg] || 'SmallBall', st: 0 }, at }, game ? { game: g[0], drama: g[4] } : {}); };
+  const put = (k, game) => { if (!k) return null; used.add(k); const c = card(k, game); pack.push(c); return c; };
+  const mineL = [...own.keys()], all = Object.keys(R.cards), rest = all.filter((k) => !own.has(k)), lgs = Object.keys(RIV_LG).filter((l) => l !== 'club' && rest.some((k) => R.cards[k].lg === l)).map((l) => [rnd(), l]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+  const big = pick(mineL, 1) || pick(rest, 1); if (big) used.add(big);
+  put(pick(mineL)); put(pick(mineL)); for (const l of lgs.slice(0, 2)) put(pick(rest.filter((k) => R.cards[k].lg === l)));
+  while (pack.length < 4) if (!put(pick(rest) || pick(all))) break;
+  if (big) put(big, 1); if (pack.length < 3) return no('There aren\'t enough rivalries yet. Try again tomorrow.');
+  const top = pack[pack.length - 1], r = rnd(); top.par = first || r < RIV_HOLO ? 'holo' : ''; for (const c of pack.slice(0, -1)) if (rnd() < 0.05) c.par = 'ref';
+  await mint(pack); await cardsPlace(kv, id, B, pack); B.cards.push(...pack); B.riv = { w, n: ((B.riv || {}).n || 0) + 1 }; await save(); await reg(pack, 'riv:' + w);
+  return view({ pack, team: { t: 0, n: 'Rivalry Pack', riv: 1 } });
 }
 // 🎓 College League cards (Benton, Dec 28, 2026: "Yeah go with them"), from our copies of the league's public feeds in docs/scl/. Fan-made: school
 // names and colors only, never a school or SCL logo, and no card says the league is behind it. Face: docs/cards/scl-view.mjs.
@@ -2940,7 +2984,7 @@ async function cardsRoute1(req, env, ctx, hold) {
   // 🎟 mini packs you can rip now: one per tournament your club is entered in (Benton, Dec 22: "Mini packs for tournament sign ups")
   const minisFor = async () => { const out = []; for (const T of await cardsTourList()) { if ((B.mini || {})[T.slug]) continue; const c = mine.find((x) => T.clubs.includes(x)); if (c) out.push({ slug: T.slug, name: T.name, club: c }); } return out; };
   const hillRefill = () => !!B.hill && !B.hill.v2 && !B.hillRe;   // ⛰ Benton, Dec 24: "Refill any hill packs that been ripped once these are ready"
-  const hillView = async () => ({ day: dayView(B, now), hill: B.hill || null, hillRe: hillRefill() ? 1 : 0, hillClub: B.hill && !hillRefill() ? '' : (await hillMine()) || (B.hill ? B.hill.t : ''), minis: await minisFor().catch(() => []), miniDone: B.mini || {}, wk: await wkView(kv, id, B, mine, now).catch(() => null), soc: await socView(B, mine, now).catch(() => null) });
+  const hillView = async () => ({ day: dayView(B, now), hill: B.hill || null, hillRe: hillRefill() ? 1 : 0, hillClub: B.hill && !hillRefill() ? '' : (await hillMine()) || (B.hill ? B.hill.t : ''), minis: await minisFor().catch(() => []), miniDone: B.mini || {}, wk: await wkView(kv, id, B, mine, now).catch(() => null), soc: await socView(B, mine, now).catch(() => null), riv: await rivView(B, mine, now).catch(() => null) });
   const view = async (extra) => out(Object.assign({ ok: true, clubs: mine, ...(await hillView()), ...(await cardsRoom(kv, id, B)), ...(extra || {}), rule: CARDS_KEEP, xmasAt: CARDS_XMAS, drip: dripInfo(), guests: await guestOpts(), xmasMine: CARDS_XMAS_MINE, xmasGuest: CARDS_XMAS_GUEST, xmasEnd: CARDS_XMAS_END, xmasN: CARDS_XMAS_N, xmasOwn: CARDS_XMAS_OWN, now, track: B.track || null }, pub(B, id)));
   // 🎁 one-of-a-kind cards given to a person (Benton, Dec 22: "Holographic needs to go to Mo"): lands in the binder of
   // whoever signs in with one of the listed clubs, once ever (KV cards:gift:<key> holds the binder id it went to)
@@ -3108,6 +3152,7 @@ async function cardsRoute1(req, env, ctx, hold) {
   const dramaCard = (x, ix, c, nm, extra) => Object.assign({ kind: 'leg', set: 'Drama Gift', no: 'DG-' + x[ix('id')], id: 'DG-' + x[ix('id')], n: x[ix('title')], line: x[ix('line')], tag: '🎭 Drama ' + x[ix('drama')], tags: String(x[ix('tags')] || '').split('|').filter(Boolean), img: '', when: x[ix('day')], rare: x[ix('drama')] >= 25 ? 'gold' : 'base', par: '', game: x[ix('id')], drama: x[ix('drama')], won: x[ix('won')], season: x[ix('season')], dg: 1, club: { t: +c, n: (nm[c] && nm[c][1]) || 'Your club', st: (nm[c] && nm[c][2]) || 0 }, at: new Date(now).toISOString() }, extra || {});
   if (/^(weekly|play|daily)$/.test(String(b.do))) return wkPack(env, { kv, id, B, b, now, mine, take, mint, save, reg, out, view });   // 🗓 the weekly pack, the play pack and the daily pack
   if (/^soccer(me)?$/.test(String(b.do))) return socPack(env, { kv, id, B, b, now, mine, mint, save, reg, out, view });   // ⚽ the soccer launch packs
+  if (String(b.do) === 'rivalry') return rivPack(env, { kv, id, B, b, now, mine, mint, save, reg, out, view });   // ⚔️ the weekly Rivalry Pack
   if (String(b.do) === 'earned') return cardsEarned(env, { kv, id, B, b, now, mine, save, out });   // 🏅 cards you earn, never in packs
   if (String(b.do) === 'filmword') return filmWord(env, req, { B, b, now, save, out });
   if (String(b.do) === 'movie') return movieNight(env, req, { B, b, now, save, out });

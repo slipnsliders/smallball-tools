@@ -13,7 +13,7 @@
      each card can be claimed once. Claims land on Slip's send list at /cards/fixes/; he sends the ticket from the Prize Vault by hand. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@400;500;700&family=Archivo:wdth,wght@100..125,800..900&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../card-view.css?v=12">
+<link rel="stylesheet" href="../card-view.css?v=13">
 <style>
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:radial-gradient(circle at 50% 0,#1d6b4a,#0b3a29 60%);color:#fff8ea;font:16px/1.5 "Space Grotesk",system-ui,sans-serif;min-height:100vh}
@@ -43,7 +43,7 @@ h1{font:400 30px/1.15 "Bungee",sans-serif;color:#ffe066;margin:16px 0 6px}
   <p class="sx-fine">You don't need the Club Kit or an account: just your SmallBall club number. Slip sends the ticket by hand from the SmallBall.club Prize Vault, so it can take a little while. <a href="../">SmallBall.club Collector Cards</a></p>
 </div>
 <script type="module">
-import { esc, cardHtml } from "../card-view.mjs?v=21";
+import { esc, cardHtml } from "../card-view.mjs?v=22";
 const API = "https://smallball-bot.bamafan425.workers.dev/cards/xlink", T = location.hash.replace(/^#/, "").replace(/[^A-Za-z0-9_-]/g, "");
 const $ = (s) => document.querySelector(s);
 const post = (b) => fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ t: T }, b)) }).then((r) => r.json()).catch(() => ({ error: "No answer. Check your connection and try again." }));
