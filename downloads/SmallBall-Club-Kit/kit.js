@@ -154,7 +154,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.489.0";   // filled in by the build
+  const KIT_VERSION = "1.490.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4473,6 +4473,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.490.0", d: "Jan 2", sw: ["socst", "socdt"], items: ["↕️⚽ <b>Sort your men by TP in the soccer trainers.</b> Standard and Deluxe: press <b>TP</b> above the list of men for most TP first, again for least first. <b>Squad</b> puts them back. On a phone or iPad it's the <b>Sort</b> button at the start of the row. It remembers your pick, and nobody changes places while your mouse or finger is on the list."] },
     { v: "1.489.0", d: "Jan 2", k: "small", sw: ["socgrown"], items: ["🌙⚽ <b>Short on time? Soccer has Grown-Up Time now.</b> On a match, press 8× five times fast. On a live match, tap the LIVE badge five times. You get 16×, 32× and 64×, skips to the half and the next goal, and 🏁 Spoil it for the final score right away. Same rule as baseball: you go on the flagged list, so no Dinger bets."] },
     { v: "1.488.0", d: "Jan 2", sw: ["socsmooth"], items: ["✨⚽ <b>Smoother soccer players.</b> The men have rounder edges and softer shading now, closer to baseball's, in matches and both trainers. Same players, same colors, same size. Turn it off in ⚙ All settings, under ⚽ Soccer."] },
     { v: "1.487.2", d: "Jan 2", k: "fix", sw: ["socdrills"], items: ["⚔️⚽ <b>Soccer Standard Trainer, 1-on-1:</b> it trains at a proper pace now. Win the ball and you keep it, while the other man tackles to get it back."] },
