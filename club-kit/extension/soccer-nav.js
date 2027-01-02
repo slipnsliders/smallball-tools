@@ -282,10 +282,14 @@
     if ($("sbx-sn-kit")) return shut(); shut();
     const c = chips(), m = document.createElement("div"); m.id = "sbx-sn-kit"; m.className = "sbx-sn-m"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "Club Kit on soccer");
     const ck = (k, t, v) => '<label><input type="checkbox" data-c="' + k + '"' + (v ? " checked" : "") + "> " + t + "</label>";
-    m.innerHTML = hd("🧰 Club Kit on soccer") + ck("menu", "Drop-down menus and club tabs", get("sbx-soc-menu") !== "off") + ck("chips", "Chips at the bottom", get("sbx-soc-chips") !== "off") + "<hr>" + hd("Which chips") + ck("watch", "📺 Watch Together", !c.hide.watch) + ck("chat", "💬 Chat", !c.hide.chat) + ck("cup", "⚽ Cup", !c.hide.cup) + ck("fb", "📝 Feedback", !c.hide.fb) +
+    m.innerHTML = hd("🧰 Club Kit on soccer") + clan() + ck("menu", "Drop-down menus and club tabs", get("sbx-soc-menu") !== "off") + ck("chips", "Chips at the bottom", get("sbx-soc-chips") !== "off") + "<hr>" + hd("Which chips") + ck("watch", "📺 Watch Together", !c.hide.watch) + ck("chat", "💬 Chat", !c.hide.chat) + ck("cup", "⚽ Cup", !c.hide.cup) + ck("fb", "📝 Feedback", !c.hide.fb) +
       '<label class="tq-sel">Where <select data-c="pos">' + [["br", "Bottom right"], ["tr", "Top right"], ["tl", "Top left"]].map(([v, t]) => '<option value="' + v + '"' + (c.pos === v ? " selected" : "") + ">" + t + "</option>").join("") + "</select></label><p>Chat, Feedback and where they sit are the same choice in baseball.</p><hr>" + it("/#/my/kit", "⚙️", "All Club Kit settings", tp("Baseball page"));
     m.onchange = (e) => { const k = e.target.dataset.c, v = e.target.checked; if (k === "menu" || k === "chips") put("sbx-soc-" + k, v ? null : "off"); else { const o = jget("sbx-chips"); o.hide = o.hide && typeof o.hide === "object" ? o.hide : {}; if (k === "pos") o.pos = e.target.value; else if (v) delete o.hide[k]; else o.hide[k] = 1; put("sbx-chips", JSON.stringify(o)); } draw(); };
     document.body.append(m); m.querySelector("input").focus({ preventScroll: true });
+  }
+  function clan() {   // 🛡️ the same My Clan as baseball's 🧰 menu: one login, one clan, both games
+    if (!feat("clans")) return ""; const s = jget("sbx-clan"), HQ = "https://slipnsliders.github.io/smallball-tools/clans/";
+    return (s.slug && s.mt ? it(HQ + "me/#s=" + encodeURIComponent(s.slug) + (s.owner ? "&o=" + encodeURIComponent(s.owner) : "") + "&t=" + encodeURIComponent(s.mt), "🛡️", "My Clan [" + String(s.tag || "").slice(0, 12) + "]") : it(HQ, "🛡️", "Clan HQ", tp("Clans"))) + "<hr>";
   }
   function clear() {   // off the field: a chip row that would sit on a match or the trainer waits until you scroll past it
     const ph = phone();
