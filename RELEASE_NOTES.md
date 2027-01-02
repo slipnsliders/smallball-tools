@@ -15,7 +15,6 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- 🛟 **Safer kit updates** (computers): the Club Kit checks that a new version is complete before it changes anything, and a cut-short update leaves your old version working.
 - ⚽🃏 **Soccer card packs for owners who started a soccer club** (website, [Rip packs](https://smallball.club/cards/open/)): one 8-card Kickoff Pack for each soccer club you started, with its Founding Club card, its First Eleven and your own men in your club's colors, plus a 4-card Matchday Pack for every day the club plays. Through the end of Soccer Season 1, Sunday, January 10. They show up by themselves when you sign in.
 - 🏆⚽ **Keep the Cup, the SmallBall Soccer ladder** (website, live now): Hold the Hill, but soccer. One club holds the Cup, and everybody below can charge up and take it. Sign-ups are open, new clubs start at the bottom, and the first two clubs in play for the first Cup right away: [smallball.club/cup](https://smallball.club/cup/). You can also sign up, charge and declare Revenge in Discord, and in one tap on the website and in SB Alerts (Tournament Central 4.75), as soon as the bot is switched on for it. Results post by themselves.
 - 🎨 **Pictures and GIFs for Keep the Cup** (Discord, once the ladder's sheet has version 0.6): charges, results, the ladder once a day and the season's awards come with a picture, and every match for the Cup gets a penalty kick GIF that ends the way the match did.
@@ -74,6 +73,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - ✅ **Finish training** in both trainers waits for the last reps to save, then shows what every man gained. A short walk-through explains the stations the first time.
 - 🎙 **The soccer booth:** Miles, Boots and Gunnar call the match out loud. It's silent until you press Booth under Options.
 - 🎨 Every man in a match has his own skin tone again. SmallBall's match page was giving them all the same one.
+- 🛟 **Safer kit updates** (computers): the Club Kit checks that a new version is complete before it changes anything, and a cut-short update leaves your old version working.
 
 ## January 2, 2027 (Club Kit 1.474.0: soccer home page, My SmallBall, menu and chips)
 - 🏠 **Soccer has its own home page** (computers, phones and iPads), laid out like baseball's: the season strip, the big My SmallBall button, and the orange, blue and green columns with soccer men in the pictures. ↩ at the top brings SmallBall's own page back.

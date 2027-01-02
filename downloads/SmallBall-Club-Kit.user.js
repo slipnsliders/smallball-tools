@@ -484,7 +484,7 @@ html.sbx-pstick #match>.score{top:var(--sbx-s0,0)}html.sbx-pstick #match>.ticker
 html.sbx-pthinon #match>.score,html.sbx-pthinon #match>.ticker,html.sbx-pfull.sbx-pthinon #match>.bar{opacity:0;pointer-events:none}
 #sbx-pthin{position:fixed;top:0;z-index:60;box-sizing:border-box;height:36px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 12px;background:#13204a;color:#fff;font:700 14px/1 Arial,sans-serif;border-radius:0 0 10px 10px;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap}
 #sbx-pthin[hidden]{display:none}#sbx-pthin i{width:14px;height:14px;border-radius:50%;flex:none}#sbx-pthin span{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis}#sbx-pthin span:first-of-type{text-align:right;order:0}#sbx-pthin i:first-child{order:-1}
-#sbx-pthin b{font-size:20px;color:#ffd34d}#sbx-pthin em{font-style:normal;font-size:13px;color:#dfe7fb}
+#sbx-pthin b{font-size:20px;color:#ffd34d}#sbx-pthin em{font-style:normal;font-size:13px;color:#dce7ff}
 .sbx-pgrp{display:inline-flex;align-items:center;gap:4px}
 #match .bar .sbx-pgrp button{min-width:0}
 /* one slim row: play, speed, the slider, next goal, Options. The rest waits under Options */
