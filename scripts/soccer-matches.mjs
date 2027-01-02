@@ -2,7 +2,7 @@
 // Soccer's match lists with the sign-in and keeps docs/soccer/matches.json: finished matches of the last 7 days, all kinds.
 // READ-ONLY on SmallBall. Only matches whose showing is over, so no spoilers. Numbers only: no owner names, no skills; it never opens a
 // match's own record (that holds both clubs' skills). Run by .github/workflows/soccer-matches.yml.
-//   matches.json  { v, checked: when the last reading without errors began, matches: [[match, home club, away club, home goals, away goals, "big" | "exhibition", show from, show until], ...newest first] }
+//   matches.json  { v, checked: when the last reading without errors began, matches: [[match, home club, away club, home goals, away goals, "big" | "exhibition", show from, show until, when Play was pressed (null if not known)], ...newest first] }
 //   SB_COOKIE=... node scripts/soccer-matches.mjs [--out docs/soccer/matches.json] [--cache <file>] [--pause 300] [--base http://...]
 // --cache: what the last reading knew, so the next one only asks about clubs that played since. No cache = every club's list is read.
 // The file is saved when there is a new result, or when "checked" is 25 minutes old (every save rebuilds the website).
@@ -26,11 +26,11 @@ async function api(p) {
 }
 
 const old = readJ(OUT, { matches: [] }), cache = (CACHE && readJ(CACHE, null)) || { played: {}, wait: {} };
-const rows = new Map((old.matches || []).map((m) => [m[0], m])), wait = {}, played = {}, had = new Set(rows.keys());
+const rows = new Map((old.matches || []).map((m) => [m[0], m])), wait = {}, played = {}, had = new Set([...rows.values()].map((m) => m[0] + (m[8] ? "+" : "")));   // a match whose Play time turns up later counts as news
 const see = (m) => {
   if (!m || m.match_id == null || m.status === "failed") return;
   const until = Date.parse(m.show_until);
-  if (m.status === "done" && m.home_goals != null && m.away_goals != null && until <= Date.now()) { rows.set(+m.match_id, [+m.match_id, +m.home_id, +m.away_id, +m.home_goals, +m.away_goals, String(m.kind), m.show_from, m.show_until]); delete wait[m.match_id]; }
+  if (m.status === "done" && m.home_goals != null && m.away_goals != null && until <= Date.now()) { rows.set(+m.match_id, [+m.match_id, +m.home_id, +m.away_id, +m.home_goals, +m.away_goals, String(m.kind), m.show_from, m.show_until, m.created_at ?? rows.get(+m.match_id)?.[8] ?? null]); delete wait[m.match_id]; }
   else if (!rows.has(+m.match_id) && !(now - (until || now) > DAYS * 864e5)) wait[m.match_id] = [+m.home_id, until || 0];   // on now: that club is asked again until the score is posted
 };
 try {
@@ -42,7 +42,7 @@ try {
   for (const [id, n] of clubs) played[id] = n;
   for (const v of Object.values(await api("/on-air"))) if (Array.isArray(v)) v.forEach(see);   // read last, so it only adds
   const at = (m) => Date.parse(m[7]), matches = [...rows.values()].filter((m) => now - at(m) < DAYS * 864e5).sort((a, b) => at(b) - at(a) || b[0] - a[0]);
-  const fresh = matches.filter((m) => !had.has(m[0])).length;
+  const fresh = matches.filter((m) => !had.has(m[0] + (m[8] ? "+" : ""))).length;
   if (fresh || !old.checked || now - Date.parse(old.checked) >= STALE) { fs.writeFileSync(OUT, `{"v":1,"checked":"${new Date(now).toISOString()}","matches":[\n${matches.map((m) => JSON.stringify(m)).join(",\n")}\n]}\n`); console.log("Saved."); }
   if (CACHE) fs.writeFileSync(CACHE, JSON.stringify({ played, wait }));
   console.log(`${clubs.size} clubs, ${ask.size} asked, ${fresh} new results, ${Object.keys(wait).length} still showing, ${matches.length} in the file.`);
