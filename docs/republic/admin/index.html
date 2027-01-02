@@ -12,7 +12,7 @@ header{background:#0E2A5C;color:#F6F3EA;padding:14px 18px}header a{color:#F6F3EA
 main{max-width:760px;margin:0 auto;padding:18px;display:flex;flex-direction:column;gap:14px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 label{display:block;font-weight:700;margin-top:10px}
-input{display:block;font:inherit;padding:8px 12px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:min(420px,100%);margin-top:4px}
+input,select{display:block;font:inherit;padding:8px 12px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:min(420px,100%);margin-top:4px}
 .btn{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--gold);color:#1b1300;font-weight:700;margin:8px 6px 0 0}
 .btn.s{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:500}.btn.r{color:var(--bad)}
 .muted{color:var(--mute);font-size:14px}.err{color:var(--bad)}.good{color:var(--good);font-weight:700}p{margin:4px 0;overflow-wrap:anywhere}
@@ -20,20 +20,30 @@ input{display:block;font:inherit;padding:8px 12px;min-height:44px;border-radius:
 </style><link rel="stylesheet" href="../../assets/one-style.css?v=1"></head><body>
 <header><a href="../">The Soccer Republic page</a><h1>🗺 Soccer Republic claims</h1></header>
 <main><form class="box" id="gate"><label for="k" style="margin-top:0">Admin key</label><input id="k" type="password" autocomplete="current-password"><button class="btn">Open</button></form>
-<p id="msg" role="status" hidden></p><div class="box" id="list" hidden></div><div class="box" id="no" hidden></div></main>
+<p id="msg" role="status" hidden></p><div class="box" id="sea" hidden></div><div class="box" id="list" hidden></div><div class="box" id="no" hidden></div></main>
 <script>(function () {
   'use strict';
   var $ = function (i) { return document.getElementById(i); }, esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
-  var key = '', L = [], NO = [], ed = '', busy = false;
+  var key = '', Z = {}, L = [], NO = [], ed = '', busy = false;
   function say(t, good) { $('msg').hidden = !t; $('msg').textContent = t || ''; $('msg').className = good ? 'good' : 'err'; }
   function call(b, done) {
     if (busy) return; busy = true; say('');
     fetch('https://smallball-bot.bamafan425.workers.dev/republic', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ key: key }, b)) }).then(function (r) { return r.json(); }).catch(function () { return { error: 'That didn\'t go through. Check your connection and try again.' }; }).then(function (r) {
-      busy = false; if (!r.ok) return say(r.error || 'That didn\'t work.'); L = r.clubs; NO = r.blocked; try { sessionStorage.setItem('sbclan-admin', key); } catch (e) { } $('gate').hidden = true; ed = ''; draw(); if (done) say(done, true);
+      busy = false; if (!r.ok) return say(r.error || 'That didn\'t work.'); L = r.clubs; Z = r.season; NO = r.blocked; try { sessionStorage.setItem('sbclan-admin', key); } catch (e) { } $('gate').hidden = true; ed = ''; draw(); if (done) say(done, true);
     });
   }
   var inp = function (id, l, v, n) { return '<label for="e-' + id + '">' + l + '</label><input id="e-' + id + '" maxlength="' + n + '" value="' + esc(v) + '">'; };
+  var nm = function (n) { var c = L.filter(function (x) { return x.no === n; })[0]; return c ? c.club : (Z.sb || {})[n] || 'Club ' + n; }, when = function (t) { return new Date(t).toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' Eastern'; };
+  function season() {   // the start date, and putting a score right by hand
+    var P = Z.phase, n = Z.n || Z.next, early = P === 'set' || P === 'late', G = Z.ko && Z.ko.length ? Z.ko : Z.games || [], h = '<div class="ra-n">Season ' + n + '</div>', S = { none: 'No start date yet. It needs ' + Z.min + ' clubs, and ' + L.length + ' are signed up.', on: 'It\'s on. Results come in by themselves.', cup: 'The Republic Shield is on. Results come in by themselves.' };
+    if (P === 'set') S.set = 'It starts ' + when(Z.at) + '. The matches are drawn ' + when(Z.draw) + ' with no help from you, if at least ' + Z.min + ' clubs are signed up. Now there are ' + L.length + '.'; if (P === 'late') S.late = 'The day came with fewer than ' + Z.min + ' clubs. Pick a new date.'; if (P === 'drawn') S.drawn = 'The matches are drawn. It starts ' + when(Z.at) + '.'; if (P === 'done') S.done = nm(Z.champ) + ' won the Republic Shield. Pick a date for the next season.';
+    h += '<p>' + esc(S[P]) + '</p>';
+    if (P === 'none' || early || P === 'done') h += '<form id="when"><label for="date">' + (early ? 'Move it to' : 'First day') + '</label><input id="date" type="date" required><p class="muted">It starts at midnight Eastern and lasts two weeks.</p><button class="btn">' + (early ? 'Move the start' : 'Set the start') + '</button></form>';
+    if (G.length) h += '<form id="fixg"><label for="game">Put a score right</label><select id="game">' + G.filter(function (g) { return g.h; }).map(function (g) { return '<option value="' + g.id + '">' + (g.rd == null ? 'Shield' : 'Day ' + (g.rd + 1)) + ': ' + esc(nm(g.h)) + ' v ' + esc(nm(g.a)) + (g.g ? ' (' + g.g.join('-') + ')' : '') + '</option>'; }).join('') + '</select><div style="display:flex;gap:10px"><label for="g1">First club<input id="g1" inputmode="numeric" maxlength="2"></label><label for="g2">Second club<input id="g2" inputmode="numeric" maxlength="2"></label></div><button class="btn">Save this score</button><button type="button" class="btn s" data-do="auto">Go back to the real result</button></form>';
+    if (P !== 'none' && P !== 'done') h += '<button class="btn s r" data-do="cancel">Call this season off</button>'; $('sea').hidden = false; $('sea').innerHTML = h;
+  }
   function draw() {   // newest change first
+    season();
     L.sort(function (a, b) { return b.up - a.up; }); $('list').hidden = false;
     $('list').innerHTML = L.map(function (c) {
       var m = c.made, h = '<div class="ra-row"><div class="ra-n">' + esc(c.club) + '</div><p>' + (m ? 'Invented town: ' : 'Town: ') + '<b>' + esc(c.town) + '</b>' + (c.masc ? ' · Mascot: <b>' + esc(c.masc) + '</b>' : '') + '</p>' + (m ? '<p>“' + esc(m.ad) + '” Badge: ' + esc(m.badge) + '. ' + esc(m.tag) + '</p>' : '') +
@@ -46,6 +56,8 @@ input{display:block;font:inherit;padding:8px 12px;min-height:44px;border-radius:
   }
   document.addEventListener('submit', function (e) {
     e.preventDefault(); var n = e.target.getAttribute('data-save'), b = { do: 'edit', club: n };
+    if (e.target.id === 'when') return call({ do: 'date', date: $('date').value }, 'Done. The date is on the page now.');
+    if (e.target.id === 'fixg') return call({ do: 'score', game: $('game').value, g: [$('g1').value, $('g2').value] }, 'Score saved.');
     if (!n) { key = $('k').value.trim(); if (key) call({ do: 'all' }); return; }
     ['town', 'cname', 'masc', 'owner', 'ad', 'badge', 'tag'].forEach(function (k) { var x = $('e-' + k); if (x) b[k] = x.value; }); call(b, 'Saved. It\'s on the map now.');
   });
@@ -53,7 +65,9 @@ input{display:block;font:inherit;padding:8px 12px;min-height:44px;border-radius:
     var b = e.target.closest('[data-do]'); if (!b || busy) return; var d = b.getAttribute('data-do'), n = b.getAttribute('data-n');
     if (d === 'edit') { ed = n; draw(); $('e-town').focus(); } else if (d === 'close') { ed = ''; draw(); }
     else if (d === 'unblock') call({ do: 'unblock', club: n }, 'That club can claim again.');
-    else if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Yes, take it down'; }
+    else if (d === 'auto') call({ do: 'auto', game: $('game').value }, 'Done. That match follows the real result again.');
+    else if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = d === 'cancel' ? 'Yes, call it off and lose its results' : 'Yes, take it down'; }
+    else if (d === 'cancel') call({ do: 'cancel' }, 'That season is off.');
     else call({ do: 'drop', club: n, block: d === 'block' }, 'Taken down. The town is open again.');
   });
   try { key = sessionStorage.getItem('sbclan-admin') || ''; } catch (e) { } if (key) call({ do: 'all' });
