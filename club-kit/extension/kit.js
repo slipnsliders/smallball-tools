@@ -154,7 +154,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.465.5";   // filled in by the build
+  const KIT_VERSION = "1.465.6";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4428,6 +4428,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.465.6", d: "Jan 1", k: "fix", items: ["👟 Soccer trainers on phones and iPads, in the Lab: Boots Off is a switch now, not a drill."] },
     { v: "1.465.5", d: "Jan 1", k: "fix", items: ["🏆 Slow Pitch sign-up buttons follow the new line between the leagues: 7.9★ and under is the Minor League, 8★ and up is the Major League. Once a club has been above 7.9★, it stays in the Majors for good."] },
     { v: "1.465.4", d: "Jan 1", k: "fix", items: ["🥧 Soccer trainers on phones and iPads, in the Lab: a turning TP pie under every man, and a gold ring and arrow on the man you pick."] },
     { v: "1.465.3", d: "Jan 1", k: "fix", items: ["🧩 Soccer lineup builder on phones and iPads, in the Lab: drag men between the pitch and the bench with every skill in view."] },
