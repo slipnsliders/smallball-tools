@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.463.1
+// @version      1.464.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -825,7 +825,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.463.1";   // filled in by the build
+  const KIT_VERSION = "1.464.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -2472,6 +2472,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
       html.sbx-t #sbx-gsec button { min-height: 44px; padding: 11px 16px; font-size: 15px; }
       /* 🗂️ computers: the same pill tabs as the team and Season pages (Dec 18) */
       html.sbx-gsec-on.sbx-gsec-wide #sbx-gsec { top: 0; z-index: 30; padding: 8px 4px; margin: 6px 0 10px; box-shadow: 0 4px 10px rgba(0,0,0,.18); }
+      @media (min-width: 700px) { html.sbx-gsec-on #sbx-gsec { flex-wrap: wrap; } }   /* every tab in sight: nothing says the row can scroll */
       html.sbx-gsec-wide #sbx-gsec button { font-size: 14px; padding: 9px 15px; }
       html[data-sbx-gsec="big"] main [data-sbxgs]:not([data-sbxgs~="big"]), html[data-sbx-gsec="pro"] main [data-sbxgs]:not([data-sbxgs~="pro"]), html[data-sbx-gsec="ex"] main [data-sbxgs]:not([data-sbxgs~="ex"]),
       html[data-sbx-gsec="tour"] main [data-sbxgs]:not([data-sbxgs~="tour"]), html[data-sbx-gsec="live"] main [data-sbxgs]:not([data-sbxgs~="live"]), html[data-sbx-gsec="lg"] main [data-sbxgs]:not([data-sbxgs~="lg"]) { display: none !important; }
@@ -5098,6 +5099,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.464.0", d: "Jan 1", items: ["🌟 <b>Your star league, one press from Games.</b> A new button in the row of tabs, like <b>8★ League</b>, opens every club at your star rating with your own club lit up. It follows the club you're playing as, so it's handy for picking good matches.", "🗂️ <b>Games page tabs all stay in sight</b> on computers and iPads. When they don't fit on one line, they use two."], mob: ["🌟 <b>Your star league, one press from Games.</b> A new button in the row of tabs, like <b>8★ League</b>, opens every club at your star rating with your own club lit up. It follows the club you're playing as, so it's handy for picking good matches."] },
     { v: "1.463.1", d: "Jan 1", sw: ["newgm"], items: ["⚔️ <b>The New Games page stays as a choice.</b> The vote is over, and everyone keeps the Games page they have now. To turn the new one on or off: ⚙ → Settings → 📋 Games, Leagues &amp; Explorer → New Games page."] },
     { v: "1.463.0", d: "Jan 1", items: ["⏩ <b>Soccer trainer speed.</b> SmallBall Soccer's Standard and Deluxe Trainers have 1×, 2× and 3× buttons. Same TP and same gains for each rep, just sooner."] },
     { v: "1.462.0", d: "Dec 29", items: ["🗓 <b>Gains and losses for 14 days or a month.</b> The Gains &amp; Loss Factory in the 📜 Training log has two new buttons next to 7 days. If the kit doesn't have a whole month of records for a club yet, it tells you the day it will."] },
@@ -22143,7 +22145,7 @@ a.sbx-school::before,a.sbx-school[data-rival]::after{margin:0;padding:3px 10px;f
     let bar = document.getElementById("sbx-gsec");
     if (!bar || bar.nextElementSibling !== gp) { bar?.remove(); bar = document.createElement("div"); bar.id = "sbx-gsec"; gp.insertAdjacentElement("beforebegin", bar); bar.addEventListener("click", (e) => { const b = e.target.closest("[data-gsec]"); if (b) gnewGo(b.dataset.gsec); }); }
     const dn = {}; (DUE.list || []).forEach((x) => { dn[x.tab] = (dn[x.tab] || 0) + (x.n || 1); });
-    const h = GNEW.filter(([id]) => id !== "live" || !wide).map(([id, l]) => '<button type="button" data-gsec="' + id + '" class="' + (id === k ? "on" : "") + (dn[id] ? (id === "pro" ? " due sbx-gd-can" : " due") : "") + '"' + (id === k ? ' aria-current="page"' : "") + (dn[id] ? ' title="' + dn[id] + (dn[id] > 1 ? " games" : " game") + (id === "pro" ? ' you can start"' : ' due"') : "") + ">" + l + (dn[id] ? '<i class="sbx-gdn">' + dn[id] + "</i>" : "") + "</button>").join("");
+    const h = gstarIn(GNEW.filter(([id]) => id !== "live" || !wide).map(([id, l]) => '<button type="button" data-gsec="' + id + '" class="' + (id === k ? "on" : "") + (dn[id] ? (id === "pro" ? " due sbx-gd-can" : " due") : "") + '"' + (id === k ? ' aria-current="page"' : "") + (dn[id] ? ' title="' + dn[id] + (dn[id] > 1 ? " games" : " game") + (id === "pro" ? ' you can start"' : ' due"') : "") + ">" + l + (dn[id] ? '<i class="sbx-gdn">' + dn[id] + "</i>" : "") + "</button>"));
     if (bar.dataset.h !== h) { bar.dataset.h = h; bar.innerHTML = h; const o = bar.querySelector(".on"); if (o) bar.scrollLeft = Math.max(0, o.offsetLeft - 40); }
     if (H.getAttribute("data-sbx-gsec") !== k) H.setAttribute("data-sbx-gsec", k);
     if (k === "hist") {
@@ -22166,7 +22168,7 @@ a.sbx-school::before,a.sbx-school[data-rival]::after{margin:0;padding:3px 10px;f
   const g5On = () => on("games05") && /^#\/games\b/.test(location.hash);
   function g5Quick() {
     const me = navCur(), P = (PROF[me] || {}).data || {}, G = y5Get("/games/all", 60000), n = ((G || {}).rows || []).filter((g) => g.live).length, q = (h, t, i, c) => '<a class="g5-q' + (c ? " " + c : "") + '" href="' + h + '" title="' + i + '">' + t + "</a>";
-    return q("#/y05/live", "Live" + (n ? " <b>" + n + "</b>" : ""), "Live games", "g5-ql") + (P.league_id ? q("#/y05/pro" + (+P.league_id), esc(P.league_name || "ProLeague"), "This club's ProLeague", "g5-qm") : "") + q("#/y05/recent", "Recent", "Recent games") +
+    return q("#/y05/live", "Live" + (n ? " <b>" + n + "</b>" : ""), "Live games", "g5-ql") + (P.league_id ? q("#/y05/pro" + (+P.league_id), esc(P.league_name || "ProLeague"), "This club's ProLeague", "g5-qm") : "") + (on("newgm") || on("gamestabs") || !gstarTier() ? "" : q("#/y05/star" + gstarTier(), gstarTier() + "★ League", "Every club at your star rating")) + q("#/y05/recent", "Recent", "Recent games") +
       q("#/season", "Leagues", "Standings and every league") + q("#/y05/userleagues", "User Leagues", "Leagues run by players") + (on("hillpage") ? q("#/hill", "The Hill", "Hold the Hill") : "") + (on("tourpage") ? q("#/tourneys", "Tournaments", "Every SBTC tournament") : "") +
       (on("hillpage") || on("tourpage") ? q("#/sbtc", "My SBTC", "Your clubs, the Hill and tournaments") : "") + (on("plhq") && P.league_id ? q("#/plhq", "PL HQ", "Pro League HQ") : "") + q("#/y05/top100", "Top 100", "Top 100 clubs") + q("#/y05/search", "Search", "Find a club") + q("#/library", "Rules", "How to play");
   }
@@ -29735,6 +29737,17 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   // while the page is open. Only hides SmallBall's own parts, never changes them.
   const GSECS = [["big", "⚾ BigLeague"], ["pro", "⭐ ProLeague"], ["ex", "🎪 Exhibition"], ["tour", "🏆 Tournaments"], ["lg", "🏟 Leagues"], ["all", "☰ All"]];   // ☰ All = the whole page, the old way
   const GSEC = { k: "big" };
+  // 🌟 The star league of the club you're playing as, one press from the Games page (a player's idea, Benton's yes Jan 1 2027): a good match is a game
+  // against a club at your own star rating, so that list is the one to pick from. It sits in the row of tabs, right after ProLeague.
+  const GST = {};
+  function gstarTier() {
+    const me = navCur(), c = PROF[me], P = c && c.data; if (!me) return 0;
+    if ((!c || Date.now() - c.at > 600000) && !(Date.now() - (GST[me] || 0) < 60000)) { GST[me] = Date.now(); profileOf(me, 600000).then(() => gamesSections()).catch(() => {}); }
+    const t = Math.round(+(P || {}).star10 || 0); return t >= 1 && t <= 10 ? t : 0;
+  }
+  const gstarBtn = () => { const t = gstarTier(); return t ? '<button type="button" data-gstar="' + t + '" title="Every club at your star rating, best first. A game against one of them is a good match.">🌟 ' + t + "★ League ›</button>" : ""; };
+  const gstarIn = (L) => { const b = gstarBtn(), i = L.findIndex((x) => x.includes('data-gsec="pro"')); if (b) L.splice(i < 0 ? 1 : i + 1, 0, b); return L.join(""); };
+  document.addEventListener("click", (e) => { const b = e.target && e.target.closest && e.target.closest("[data-gstar]"); if (!b) return; const me = navCur(); location.hash = "#/y05/star" + b.dataset.gstar; window.scrollTo({ top: 0 }); if (me) y5Mark(me); });
   function gamesSections() {
     const H = document.documentElement, main = document.querySelector("main"), acts = main && main.querySelector(".gp-acts");
     const gh = acts && /^#\/games\b/.test(location.hash) && acts.closest(".gp") && main.querySelector(".gp-find");
@@ -29762,7 +29775,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
     const fx = main.querySelector(".gp-fix summary"), fxn = fx && (fx.textContent.match(/(\d+)\s+of\s+(\d+)/) || []);
     const extra = { pro: fxn && fxn[2] ? fxn[1] + "/" + fxn[2] : "" };
     const dn = {}; (DUE.list || []).forEach((x) => { dn[x.tab] = (dn[x.tab] || 0) + (x.n || 1); });   // ⚡ games due (⭐ ProLeague: games you can start): a count on that tab
-    const html = GSECS.filter(([id]) => have.has(id) || (id === "all" && have.size > 1)).map(([id, l]) => '<button type="button" data-gsec="' + id + '" class="' + (id === k ? "on" : "") + (dn[id] ? (id === "pro" ? " due sbx-gd-can" : " due") : "") + '"' + (dn[id] ? ' title="' + dn[id] + (dn[id] > 1 ? " games" : " game") + (id === "pro" ? ' you can start"' : ' due"') : "") + ">" + l + (extra[id] ? "<small>" + esc(extra[id]) + "</small>" : "") + (dn[id] ? '<i class="sbx-gdn">' + dn[id] + "</i>" : "") + "</button>").join("");
+    const html = gstarIn(GSECS.filter(([id]) => have.has(id) || (id === "all" && have.size > 1)).map(([id, l]) => '<button type="button" data-gsec="' + id + '" class="' + (id === k ? "on" : "") + (dn[id] ? (id === "pro" ? " due sbx-gd-can" : " due") : "") + '"' + (dn[id] ? ' title="' + dn[id] + (dn[id] > 1 ? " games" : " game") + (id === "pro" ? ' you can start"' : ' due"') : "") + ">" + l + (extra[id] ? "<small>" + esc(extra[id]) + "</small>" : "") + (dn[id] ? '<i class="sbx-gdn">' + dn[id] + "</i>" : "") + "</button>"));
     if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = html; const o = bar.querySelector(".on"); if (o) bar.scrollLeft = Math.max(0, o.offsetLeft - 40); }
     if (H.getAttribute("data-sbx-gsec") !== k) H.setAttribute("data-sbx-gsec", k);
   }
