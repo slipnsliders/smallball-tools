@@ -154,7 +154,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.474.0";   // filled in by the build
+  const KIT_VERSION = "1.475.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4451,6 +4451,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.475.0", d: "Jan 2", sw: ["socdrills"], items: ["📍 <b>“Send him to” works for every man now (soccer trainers).</b> It used to turn away a man with under 5 TP while carrying him worked. If he can’t go, it says why.", "🪪 <b>Click a man and his card opens in the soccer Standard Trainer too,</b> on phones and computers, with Send him to always in view.", "🎯 <b>The shooting line keeps its order.</b> One man shoots until his TP is gone, and the list says who is Shooting and who is On deck."] },
     { v: "1.474.0", d: "Jan 2", k: "big", t: "⚽🏠 SOCCER GETS ITS OWN HOME PAGE AND MY SMALLBALL", sw: ["sochome", "socmy", "socnav", "socchips"], items: ["🏠 <b>A soccer home page,</b> laid out like baseball's: the season strip, the big My SmallBall button, and the orange, blue and green columns with soccer men in the pictures. ↩ at the top brings SmallBall's own page back.", "🧢 <b>My SmallBall for soccer:</b> a Soccer Round-Up paper, the newest chat and forum posts, and every soccer club you own with its stars, TP, BigLeague place, Cup spot and last match. Play and Train pick the right club.", "⚡ <b>Due up:</b> Cup matches you can start, your match on the air, and how many clubs share your stars.", "🧭 <b>Baseball's menu is on the soccer pages,</b> with the same drop-downs. Phones get one ☰ MENU button.", "💬 <b>The bottom buttons too:</b> Watch Together, soccer's own Chat, Keep the Cup, Club Kit and Feedback. They stay off the pitch during matches. 🧰 picks which ones you see."] },
     { v: "1.473.1", d: "Jan 2", k: "fix", sw: ["socskins"], items: ["⚽ If your browser's graphics restart during a soccer match, the men, goals and pitch come back by themselves in a few seconds. Before, they stayed gone until you reloaded."] },
     { v: "1.473.0", d: "Jan 2", sw: ["socleagues"], items: ["⚽🏟 <b>Soccer's Leagues page now matches baseball's,</b> box for box: the same doors, buttons, tables and star leagues.", "🟢 <b>User Leagues has its own soccer page,</b> behind the green door: Keep the Cup, who's on the ladder, and your spot.", "🟣 <b>Challenges and Achievements comes to soccer,</b> behind the purple door: the countries your club has beaten, every SmallBall achievement and what's closest, and who has beaten the most clubs."] },
