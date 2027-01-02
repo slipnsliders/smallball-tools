@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- ⚾⚽ **New SmallBall.Club logo** (website, live now): one ball for both games, baseball stitches on the left and soccer panels on the right.
 - 🏁 **Race to 9★ in the Morning Round-Up** (Tournament Central 4.73): the top five clubs started since SmallBall came back, how far each is from 9★, who moved since yesterday, and where your own clubs stand. Full standings: [Real Stats](https://smallball.club/realstats/#/race9).
 - ⚽ **SmallBall Soccer is open, and the tracker is caught up** (website, live now): [smallball.club/soccer](https://smallball.club/soccer/) now has how the game plays, how to start a club, and the clubs the forum knows about so far.
 - 🗓 **Season changes are on Sundays now** (website and bots, live now): SmallBall moved the end of Season 486 to Sunday, January 3 at 9 PM Eastern. Slow Pitch sign-ups move with it and close Monday at 9 AM Eastern (Tournament Central 4.72), and your free Season 486 card pack opens Sunday night, after the season ends.
