@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🪜 **Ladder rows slide into place** (website): when clubs have moved on [Hold the Hill](https://smallball.club/hill/), the Farm Hill or [Keep the Cup](https://smallball.club/cup/) since you last looked, the rows slide from their old spots to their new ones. Off by itself if your phone or computer asks for less motion.
 - 🎭 **The Drama page** (website, live now): [Real Stats](https://smallball.club/realstats/#/drama) explains the Drama score, with a real game for each level, the newest dramas, and a vote for the best SmallBall game of all time.
 - ⚔️ **Rivalries** (website, live now): [who meets the most](https://smallball.club/realstats/#/rivals), all-time records and every game between any two clubs. Hold the Hill, the Farm Hill, the MLB Lockout League, the College League and the CFB Playoff each have their own rivalries and best games.
 - ⚽ **Soccer in SB Alerts** (website, live now): a Soccer switch on the [Alerts tab](https://smallball.club/alerts/). Add your soccer club and get an email or a phone alert when it's charged in Keep the Cup, and the final score of every match it plays. Turn it off and the Keep the Cup box leaves your Today page too.
