@@ -3,6 +3,10 @@
 // most drained starters (the pitcher stays). It only fills in the lineup form: nothing is saved until you
 // press Save yourself. Turn it off in the Club Kit's ⚙ under Features.
 (() => {
+  // Full page storage: read what kit.js kept for this tab too, like trainer-bridge.js (see its top). The same lines, on purpose.
+  const localStorage = (() => { let L = null, K = null; try { L = window.localStorage; } catch (_) {} document.addEventListener("sbx-keep", () => { K = null; });
+    const held = (k) => { if (!K) { try { K = JSON.parse(sessionStorage.getItem("sbx-keep") || "{}") || {}; } catch (_) { K = {}; } } return Object.prototype.hasOwnProperty.call(K, k) ? K[k] : null; }, gone = (k) => { if (held(k)) document.dispatchEvent(new CustomEvent("sbx-unkeep", { detail: k })); };
+    return { getItem(k) { const v = L.getItem(k), x = held(k); return x && x.was === v ? x.v : v; }, removeItem(k) { L.removeItem(k); gone(k); }, setItem(k, v) { try { L.setItem(k, v); } catch (e) { if (!L.getItem("sbx-spare")) throw e; L.removeItem("sbx-spare"); L.setItem(k, v); } gone(k); } }; })();
   if (window.top !== window) return;
   try { if (JSON.parse(localStorage.getItem("sbx-features") || "{}").rotate === false) return; } catch (_) {}
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

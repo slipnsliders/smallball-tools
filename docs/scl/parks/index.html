@@ -1,0 +1,157 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%93%3C/text%3E%3C/svg%3E">
+<title>🏟 College home parks · SmallBall.Club</title>
+<meta property="og:title" content="🏟 College home parks"><meta property="og:description" content="Every College League school, its real ballpark, and the SmallBall park its skin has to fit."><meta property="og:image" content="https://smallball.club/assets/home/ballpark-lights-on-wide.webp">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<!-- 🏟 College home parks (Benton, Dec 27, 2026): the working list for people painting stadium skins for the SmallBall College League.
+     Data: ../parks.json, kept by scripts/scl-parks.mjs. Checked skins and real ballpark names are hand-edited in ../stadiums.json.
+     Test: node tools/scl-parks-test.mjs -->
+<style>
+:root{--bg:#0e1b33;--panel:#15264a;--edge:#2a3c66;--ink:#f4ebd9;--muted:#aab5cd;--gold:#f2b705;--green:#15803d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif}
+a{color:var(--gold)}[hidden]{display:none!important}p{margin:0}
+button,select,input{font:700 16px Barlow,system-ui,sans-serif;color:var(--ink)}button{cursor:pointer}
+:is(a,button,select,input):focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.note{color:var(--muted);font-size:14px}
+/* top: the words, and the painted parks to flip through */
+.hero{background:#091326;border-bottom:6px solid var(--gold)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px;align-items:center;padding-top:30px;padding-bottom:30px}
+.hero h1{margin:0 0 14px}.hero p{font-size:18px;max-width:34em}
+.count{margin:22px 0 8px;font-weight:700}.count b{font:400 44px/1 "Alfa Slab One",Rockwell,serif;color:var(--gold);margin-right:6px}
+.meter{display:flex;gap:3px;height:14px;margin:0 0 20px}.meter i{flex:1;border-radius:2px;background:var(--edge)}.meter .on{background:var(--gold)}
+.go1{display:inline-flex;align-items:center;min-height:46px;padding:0 22px;text-decoration:none}
+.show{position:relative;margin:0;border-radius:14px;overflow:hidden;background:var(--panel)}
+.show img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;height:auto}
+.show figcaption{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:space-between;padding:12px 16px}
+.show strong{display:block;font-size:20px;line-height:1.25}
+.tag{flex:none;padding:4px 12px;border-radius:999px;background:var(--gold);color:#1b1400;font-weight:700;font-size:15px}.tag.on{background:var(--green);color:#fff}
+.reel{display:flex;gap:10px;margin:10px 0 0;padding:3px;overflow-x:auto}
+.reel button{flex:0 0 calc((100% - 20px)/3);max-width:220px;padding:0;border:3px solid transparent;border-radius:10px;background:var(--panel);overflow:hidden;text-align:left}
+.reel button[aria-pressed=true]{border-color:var(--gold)}.reel img{display:block;width:100%;height:64px;object-fit:cover}.reel span{display:block;padding:5px 10px}
+/* find a school */
+.find{position:sticky;top:0;z-index:5;padding:12px 0;background:var(--bg);border-bottom:1px solid var(--edge)}
+.find .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.find input,.find select{min-height:46px;padding:0 16px;border:1px solid var(--edge);border-radius:999px;background:var(--panel)}
+.find input{flex:1 1 220px}.find input::placeholder{color:var(--muted);font-weight:400}
+.seg{display:flex;border:1px solid var(--edge);border-radius:999px;background:var(--panel);overflow:hidden}
+.seg button{min-height:44px;padding:0 16px;border:0;background:none;white-space:nowrap}.seg button[aria-pressed=true]{background:var(--ink);color:#0e1b33}
+/* pick a park */
+.lead{margin:30px 0 4px;font-size:28px}
+.parks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:14px 0 0}
+.parks button{position:relative;display:block;padding:0;border:3px solid transparent;border-radius:12px;background:var(--panel);text-align:left;overflow:hidden}
+.parks button:hover{border-color:var(--edge)}.parks button[aria-pressed=true]{border-color:var(--gold)}
+.parks img{display:block;width:100%;height:86px;object-fit:cover}.parks span{display:block;padding:7px 10px 9px;line-height:1.25}.parks small{display:block;color:var(--muted);font-size:14px;font-weight:400}
+.parks .all{padding:0 14px;font-size:20px}
+/* one park: its picture and what to do on the left, its schools on the right */
+.park{display:grid;grid-template-columns:300px minmax(0,1fr);gap:26px;padding:30px 0;border-bottom:1px solid var(--edge)}
+.park:last-child{border:0}.side>div{position:sticky;top:96px}.side img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;margin:0 0 12px}
+.side h2{margin:0 0 4px;font-size:28px}.side p{margin:0 0 12px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;align-content:start}
+.box{display:flex;flex-direction:column;border-radius:12px;background:var(--panel);overflow:hidden}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;border-bottom:4px solid}
+.top h3{margin:0;font-size:20px;line-height:1.2}.top span{font:400 16px "Alfa Slab One",Rockwell,serif}
+.in{display:flex;flex-direction:column;flex:1;gap:2px;padding:11px 14px 12px}.in b{font-size:17px;line-height:1.3}.in small{color:var(--muted);font-size:15px}
+.in .new{margin:6px 0;color:var(--ink)}.in .pics{margin-top:auto;padding-top:8px;font-weight:700}
+.box>img{display:block;width:100%;height:120px;object-fit:cover}
+.none{padding:36px 0}
+.steps{background:#091326;margin-top:10px;padding:34px 0 40px}.steps h2{margin:0 0 16px;font-size:28px}
+.steps ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin:0 0 20px;padding:0;list-style:none}.steps li b{display:block;font-size:20px;margin:0 0 4px}
+@media(max-width:1000px){.parks{display:flex;overflow-x:auto;margin-right:-20px;padding:3px 20px 8px 3px}.parks button{flex:0 0 150px}.park{grid-template-columns:230px minmax(0,1fr);gap:18px}}
+@media(max-width:760px){.wrap{padding:0 16px}.hero .wrap{grid-template-columns:minmax(0,1fr);gap:22px;padding-top:22px;padding-bottom:22px}.reel button{flex-basis:128px}
+.find .wrap{gap:8px}.find input{flex:1 1 130px;padding:0 14px}.find select{flex:1 1 120px;padding:0 10px}.seg{flex:1 1 100%}.seg button{flex:1 1 auto;padding:0 6px;font-size:15px}
+.park{grid-template-columns:minmax(0,1fr);gap:14px;padding:24px 0}.side>div{position:static;display:grid;grid-template-columns:120px minmax(0,1fr);gap:0 14px;align-items:center}.side img{margin:0}.side p{margin:0}.side .go1{grid-column:1/-1;justify-content:center;margin-top:12px}.side.solo>div{display:block}.side.solo .go1{margin-top:12px}.side h2,.lead{font-size:24px}.parks{margin-right:-16px}
+.steps ol{grid-template-columns:minmax(0,1fr);gap:16px}}
+</style><script src="../../assets/sitebar.js?v=20261228o" defer></script><link rel="stylesheet" href="../../assets/one-style.css?v=1">
+</head><body>
+<header class="hero"><div class="wrap">
+<div><h1>🏟 College home parks</h1>
+<p>Watch a <a href="../">SmallBall College League</a> game with the Club Kit, on SBSN or on the Community Channel, and the home school's own ballpark shows, if somebody has painted it.</p>
+<p class="count" id="sum" aria-live="polite">Loading the list…</p><div class="meter" id="meter" aria-hidden="true"></div>
+<a class="one-main go1" href="#schools">Find a park to paint</a></div>
+<div id="reel" hidden><figure class="show" id="show"></figure><div class="reel" id="thumbs" aria-label="Painted parks"></div></div>
+</div></header>
+<div class="find" id="schools"><div class="wrap">
+<input id="q" type="search" placeholder="Find a school" aria-label="Find a school, ballpark or city" autocomplete="off">
+<select id="conf" aria-label="Conference"><option value="">All conferences</option></select>
+<div class="seg" id="pick"></div></div></div>
+<main class="wrap">
+<div id="rail"><h2 class="lead">Which park do you want to paint?</h2>
+<p>A skin only lines up in the SmallBall park it was painted for. Each school is listed under the park where its club played its last home game.</p>
+<div class="parks" id="parks"></div></div>
+<div id="list"></div>
+</main>
+<section class="steps"><div class="wrap"><h2>How to get yours into games</h2><ol>
+<li><b>1. Pick a school</b>Its park's button opens the Prompt Maker, already set to the right park.</li>
+<li><b>2. Paint it and share it</b>Then <a href="../../skins/#share">share your skin to the Gallery</a> with the school or ballpark in its name.</li>
+<li><b>3. We check it</b>It shows up here to be looked over. After that it goes into games by itself.</li></ol>
+<p class="note">If a club moves to another park, it moves on this list after its next home game there.</p></div></section>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); }, D, C = {}, view = 'todo', park = '', shown = 0;
+  var PARKS = { 2: 'League Field', 3: 'Training Field', 4: 'Homerun Stadium', 5: 'World Park', 6: 'Monster Park', 7: 'BrickYard', 8: "Alice's Park", 9: 'Field of Dreams', 10: 'Letterbox Park', 11: 'Jurassic Park', 12: 'Ocean Park', 13: 'Centennial Field' };
+  var V = [['todo', 'To paint'], ['on', 'In games'], ['open', 'Unclaimed'], ['all', 'All']];
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var hex = function (c, d) { return /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : d; };
+  var pname = function (p) { return PARKS[p] || 'Park ' + p; };
+  var gal = function (k, t) { return '<a href="../../skins/?skin=' + encodeURIComponent(k.id) + '">' + esc(t) + '</a>'; };
+  // on = a checked skin fits the park they play in now · move = painted, but for another park · need = nothing yet · open = nobody has the school
+  function state(s) { s.k = D.skins.filter(function (k) { return k.sid === s.sid; }); s.fit = s.k.filter(function (k) { return k.park === s.park; })[0]; s.f = D.found.filter(function (k) { return k.sid === s.sid; }); return !s.club ? 'open' : s.fit ? 'on' : s.k.length ? 'move' : 'need'; }
+  function inView(s, v) { return v === 'all' || (v === 'todo' ? s.s === 'need' || s.s === 'move' : s.s === v); }
+  function card(s) {
+    var k = s.fit || s.k[0], c = C[s.sid] || {}, h = '<article class="box" data-s="' + s.s + '"><div class="top" style="background:' + hex(c.bg, '#2a3c66') + ';color:' + hex(c.fg, '#ffffff') + ';border-color:' + hex(c.bd, '#f2b705') + '"><h3>' + esc(s.n) + '</h3><span>' + (c.t && c.t.toLowerCase() !== s.n.toLowerCase() ? esc(c.t) : '') + '</span></div>';
+    if (s.s === 'on') h += '<img src="' + esc(k.img) + '" alt="" loading="lazy">';
+    h += '<div class="in"><b>' + (s.st ? esc(s.st) : 'Make one up') + '</b><small>' + esc(s.city) + '</small>';
+    if (!s.st) h += '<small>No varsity baseball team, so there is no real ballpark to copy.</small>';
+    if (s.s === 'on') h += '<small class="new">In games now: ' + gal(k, k.name) + ' by ' + esc(k.by) + '</small>';
+    if (s.s === 'move') h += '<small class="new">' + gal(k, k.name) + ' by ' + esc(k.by) + ' fits ' + esc(pname(k.park)) + '. It needs a ' + esc(pname(s.park)) + ' version.</small>';
+    s.f.forEach(function (x) { h += '<small class="new">Waiting to be checked: ' + gal(x, x.name) + ' by ' + esc(x.by) + '</small>'; });
+    if (s.club && !s.park) h += '<small>No home game seen yet</small>';
+    if (s.st && s.s !== 'on') h += '<small class="pics"><a href="https://www.google.com/search?tbm=isch&amp;q=' + encodeURIComponent(s.st + ' ' + s.n + ' baseball') + '" target="_blank" rel="noopener">Photos of the real one</a></small>';
+    return h + '</div></article>';
+  }
+  function reel() {
+    var L = D.schools.filter(function (s) { return s.k.length; }).sort(function (a, b) { return (b.s === 'on') - (a.s === 'on'); }), s = L[shown]; if (!s) return;
+    var k = s.fit || s.k[0]; $('reel').hidden = false;
+    $('show').innerHTML = '<img src="' + esc(k.img) + '" alt="' + esc(k.name) + ', painted by ' + esc(k.by) + '" width="800" height="600"><figcaption><span><strong>' + esc(s.n) + '</strong>' + gal(k, k.name) + ' by ' + esc(k.by) + '</span><span class="tag' + (s.s === 'on' ? ' on">In games now' : s.park ? '">Needs a ' + esc(pname(s.park)) + ' version' : '">Painted') + '</span></figcaption>';
+    $('thumbs').innerHTML = L.map(function (x, i) { return '<button type="button" data-i="' + i + '" aria-pressed="' + (i === shown) + '"><img src="' + esc((x.fit || x.k[0]).img) + '" alt=""><span>' + esc(x.n) + '</span></button>'; }).join('');
+    $('thumbs').hidden = L.length < 2;
+  }
+  function draw() {
+    var q = $('q').value.trim().toLowerCase(), cf = $('conf').value;
+    var hit = D.schools.filter(function (s) { return (!cf || s.conf === cf) && (!q || [s.n, s.st, s.city, (C[s.sid] || {}).t].join(' ').toLowerCase().indexOf(q) >= 0); });
+    var v = q ? 'all' : view; // a search looks at every school
+    $('pick').innerHTML = V.map(function (x) { return '<button type="button" data-v="' + x[0] + '" aria-pressed="' + (x[0] === v) + '">' + x[1] + ' ' + hit.filter(function (s) { return inView(s, x[0]); }).length + '</button>'; }).join('');
+    var L = hit.filter(function (s) { return inView(s, v); }), by = {}; L.forEach(function (s) { var p = s.club ? s.park : -1; (by[p] = by[p] || []).push(s); });
+    var ids = Object.keys(by).sort(function (a, b) { return (b > 0) - (a > 0) || by[b].length - by[a].length || a - b; }), real = ids.filter(function (p) { return p > 0; });
+    $('rail').hidden = !!q || real.length < 2; if ($('rail').hidden || !by[park]) park = '';
+    $('parks').innerHTML = '<button type="button" class="all" data-p="" aria-pressed="' + !park + '">All parks</button>' + real.map(function (p) { return '<button type="button" data-p="' + p + '" aria-pressed="' + (p === park) + '"><img src="img/' + p + '.webp" alt=""><span>' + esc(pname(p)) + '<small>' + by[p].length + (by[p].length === 1 ? ' school' : ' schools') + '</small></span></button>'; }).join('');
+    $('list').innerHTML = ids.filter(function (p) { return !park || p === park; }).map(function (p) {
+      var n = by[p].length, side = p > 0 ? '<img src="img/' + p + '.webp" alt="' + esc(pname(p)) + ' as SmallBall draws it"><div><h2>' + esc(pname(p)) + '</h2><p>' + n + (n === 1 ? ' school' : ' schools') + ' on this list</p></div><a class="one-main go1" href="../../skins/prompt/?park=' + p + '">Paint for this park</a>'
+        : p < 0 ? '<div><h2>Unclaimed</h2><p>Nobody runs these schools yet, so they have no SmallBall park to paint for.</p></div><a class="one-alt go1" href="https://scl.smallball.fans/#directory" target="_blank" rel="noopener">Claim one on SCL\'s site</a>' : '<div><h2>No park yet</h2><p>These clubs have no home game to go by.</p></div>';
+      return '<section class="park"><div class="side' + (p > 0 ? '' : ' solo') + '"><div>' + side + '</div></div><div class="cards">' + by[p].map(card).join('') + '</div></section>'; }).join('') || '<p class="none">' + (q || cf ? 'No school matches that. ' : 'Nobody on this list right now. ') + '<button type="button" class="one-alt go1" id="clear">Show every school</button></p>';
+    // the address keeps your place, so a link to one park or one search can be shared
+    var u = new URLSearchParams(); if (view !== 'todo') u.set('show', view); if (park) u.set('park', park); if (cf) u.set('conf', cf); if (q) u.set('q', $('q').value.trim());
+    history.replaceState(null, '', location.pathname + (u + '' ? '?' + u : '') + location.hash);
+  }
+  function top() { if ($('schools').getBoundingClientRect().top <= 0) window.scrollTo(0, $('schools').previousElementSibling.offsetTop + $('schools').previousElementSibling.offsetHeight); }
+  $('pick').addEventListener('click', function (e) { var b = e.target.closest('[data-v]'); if (b) { view = b.dataset.v; $('q').value = ''; draw(); top(); $('pick').querySelector('[data-v="' + view + '"]').focus({ preventScroll: true }); } });
+  $('parks').addEventListener('click', function (e) { var b = e.target.closest('[data-p]'), x = $('parks').scrollLeft; if (b) { park = b.dataset.p; draw(); $('parks').scrollLeft = x; $('parks').querySelector('[data-p="' + park + '"]').focus({ preventScroll: true }); } });
+  $('thumbs').addEventListener('click', function (e) { var b = e.target.closest('[data-i]'), x = $('thumbs').scrollLeft; if (b) { shown = +b.dataset.i; reel(); $('thumbs').scrollLeft = x; $('thumbs').querySelector('[data-i="' + shown + '"]').focus({ preventScroll: true }); } });
+  $('list').addEventListener('click', function (e) { if (e.target.id === 'clear') { $('q').value = $('conf').value = ''; view = 'all'; draw(); } });
+  $('q').addEventListener('input', function () { draw(); top(); }); $('conf').addEventListener('change', function () { draw(); top(); });
+  var get = function (u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); };
+  Promise.all([get('../parks.json'), get('../../featured/scl-schools.json').catch(function () { return {}; })]).then(function (j) {
+    D = j[0]; C = j[1]; D.schools.forEach(function (s) { s.s = state(s); });
+    var on = D.schools.filter(function (s) { return s.s === 'on'; }).length, all = D.schools.filter(function (s) { return s.club; }).length, u = new URLSearchParams(location.search);
+    $('sum').innerHTML = '<b>' + on + ' of ' + all + '</b> claimed schools in games so far';
+    $('meter').innerHTML = Array(all + 1).join('x').split('').map(function (x, i) { return '<i' + (i < on ? ' class="on"' : '') + '></i>'; }).join('');
+    $('conf').innerHTML += D.schools.map(function (s) { return s.conf; }).filter(function (c, i, a) { return a.indexOf(c) === i; }).sort().map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('');
+    if (V.some(function (x) { return x[0] === u.get('show'); })) view = u.get('show');
+    park = u.get('park') || ''; $('conf').value = u.get('conf') || ''; if ($('conf').selectedIndex < 0) $('conf').value = ''; $('q').value = u.get('q') || ''; reel(); draw();
+  }).catch(function () { $('sum').textContent = "The list didn't load. Try again in a minute."; });
+})();
+</script>
+</body></html>

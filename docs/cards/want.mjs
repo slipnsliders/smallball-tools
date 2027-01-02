@@ -10,7 +10,8 @@ import { esc, cardHtml, smoothIn, PAR, PRETTY } from "./card-view.mjs?v=18";
 import { RELAY, tradeId, whoHas } from "./trades.mjs?v=4";
 
 const HOME = "https://smallball.club/cards/", KEY = "sbx-card-wants", MAX = 30;
-const XEND = Date.parse("2027-01-02T05:00:00Z");   // the Christmas Edition ends and the Season 486 packs open (bot: CARDS_XMAS_END, CARDS_SPK)
+const XEND = Date.parse("2027-01-02T05:00:00Z");   // the Christmas Edition ends (bot: CARDS_XMAS_END)
+const SPK = Date.parse("2027-01-04T05:00:00Z");   // the Season 486 packs open, after the season closes Sunday, Jan 3 (bot: CARDS_SPK)
 const LS = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (_) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} } };
 const call = (b) => fetch(RELAY, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b), signal: AbortSignal.timeout(15000) }).then((r) => r.json()).catch(() => null);
 
@@ -29,6 +30,7 @@ export function ways(m, now, sets) {
   const L = [], xmas = now < XEND, no = code(m), club = (m.club && m.club.n) || "his club", t = m.club && m.club.t;
   const add = (h, x, u, b) => L.push([h, x, u, b]);
   const wk = (x) => { if (!xmas) add("🗓 Weekly pack", x + " Free, one a week.", rip, "Go to my packs"); }, day = xmas ? "One pack a day." : "One pack a week.";   // the weekly packs start as the Christmas Edition ends (bot: wkPack)
+  const dy = (x) => add("🃏 Daily pack", x + " Free, one every day.", HOME + "open/#daily", "Go to my packs");   // bot: wkPack do:'daily'
   if (/HOLO$|-G$/.test(no) || m.par === "one" || m.par === "glizzy") return { L, only: true };
   if (m.air) return { L, note: "This one came in an SBSN On Air pack, stamped with the day it aired, so there is only one like it. A trade is the way." };
   if (m.kind === "bat") { if (xmas) add("🎄 Christmas pack", `It sometimes turns up in ${club}'s Christmas packs, through New Year's Day.`, rip, "Go to my packs"); return { L, gone: !xmas }; }
@@ -42,10 +44,10 @@ export function ways(m, now, sets) {
       else fbk("It can come in any feedback pack. Feedback about the cards has the best shot, with 2 Feedback Crew cards in every pack.");
       return { L };
     }
-    if (k === "LG") { if (xmas) add("🏆 Legends pack", "Every Legends pack deals from the SmallBall Legends set: a Legend Team, two Legend People and a Legend Moment. Everybody gets one, through New Year's Day.", rip, "Go to my packs"); wk("It has a Legends card inside, usually from this set, one you don't have yet first."); if ((c.rare || m.rare || "base") === "base") fbk("Some have one plain Legends, SBSN Booth or Lore card inside. " + day); return { L }; }
+    if (k === "LG") { if (xmas) add("🏆 Legends pack", "Every Legends pack deals from the SmallBall Legends set: a Legend Team, two Legend People and a Legend Moment. Everybody gets one, through New Year's Day.", rip, "Go to my packs"); wk("It has a Legends card inside, usually from this set, one you don't have yet first."); dy("One of its 6 cards is a special card, and it can be this one."); if ((c.rare || m.rare || "base") === "base") fbk("Some have one plain Legends, SBSN Booth or Lore card inside. " + day); return { L }; }
     if (k === "HR" || k === "HA" || k === "HI") { add("⛰ Hill pack", `Hill packs carry one ${{ HR: "Hill reign", HA: "Hill record", HI: "Hill item" }[k]} card. You get a pack when your club is on the Hill or the Farm.`, rip, "Go to my packs"); return { L }; }
     if (k === "DG") return { L, note: "Only owners whose club played in that game can pull this one, so a trade is your best shot." };
-    if (k === "SM") { if (now < XEND + 30 * 864e5) add("📅 Season 486 pack", `Owners whose club played in that game can pull it${xmas ? ". The packs open when New Year's Day is over" : ""}.`, rip, "Go to my packs"); return { L }; }
+    if (k === "SM") { if (now < SPK + 30 * 864e5) add("📅 Season 486 pack", `Owners whose club played in that game can pull it${now < SPK ? ". The packs open Sunday night, January 3, after the season ends" : ""}.`, rip, "Go to my packs"); return { L }; }
     if (no === "SB-HS") return { L, note: "It's the thank-you card for buying a Hawt Dog on SBSN during the rip party. Otherwise, a trade is the way." };
     if (k === "CH") {
       if (S("champs").filter((x) => String(x.club) === String(c.club || t)).length < 3) return { L, note: "It isn't in any pack yet. Only clubs with 3 or more PL1 titles are in the Legends packs." };
@@ -55,10 +57,9 @@ export function ways(m, now, sets) {
     if (["LR", "SB", "GO", "CL", "CG"].includes(k)) {
       if (xmas) add("🎄 Christmas packs", "Each one has 3 special cards, and this can be one of them. Through New Year's Day.", rip, "Go to my packs");
       add("🗂 Career packs", "Each one has 3 special cards too. You can rip " + (xmas ? "up to 10 a day." : "one a day."), HOME + "open/#career", "Pick a Career pack");
-      wk(["GO", "CL"].includes(k) ? "Its Legends card can be this one, with some luck." : "It has one SBSN Booth, Lore or Classic Game card inside, one you don't have yet first.");
+      wk(["GO", "CL"].includes(k) ? "Its Legends card can be this one, with some luck." : "It has one SBSN Booth, Lore or Classic Game card inside, one you don't have yet first."); dy("One of its 6 cards is a special card, and it can be this one.");
       if (xmas) add("🏆 Legends pack", `It has one ${{ LR: "Lore", SB: "SBSN Booth", GO: "Great Owner", CL: "Classic Legend", CG: "Classic Game" }[k]} card inside. Everybody gets one pack.`, rip, "Go to my packs");
       if (k === "CG" && /Hill|Farm/.test(tags)) add("⛰ Hill pack", "It carries one Hill or Farm classic. You get a pack when your club is on the Hill or the Farm.", rip, "Go to my packs");
-      if (xmas && (k === "SB" || (c.rare || m.rare) === "gold")) add("🎁 Free cards", "It can turn up in the free cards on the Rip Dashboard. First to claim it gets it.", "https://smallball.club/rips/#free", "See the free cards");
       if ((k === "LR" || k === "SB") && (c.rare || m.rare || "base") === "base") fbk("Some have one plain Legends, SBSN Booth or Lore card inside. " + day);
       return { L };
     }
@@ -66,8 +67,9 @@ export function ways(m, now, sets) {
   }
   if (xmas) add("🎄 Christmas packs", `Pick ${club} as your own team, or as half of a mix, if it's your club. If it's on your list of rivals, pick it there. Through New Year's Day.`, rip, "Go to my packs");
   wk(`If ${club} is your club, 4 of the 8 cards are your own men, the ones you're missing first. In anybody else's pack he can turn up as a swap-up.`);
+  if (!m.car) dy(`If ${club} is your club, he can be one of the 4 own men in it. In anybody else's pack he can turn up as a swap-up.`);
   add("🗂 Career pack", `Rip ${club}'s Career pack to try for his Career card. Anyone can, once per club, and it has 9 of the club's men.`, HOME + "open/#career=" + t, "Go to this pack");
-  if (now < XEND + 30 * 864e5) add("📅 Season 486 pack", xmas ? `If ${club} is your club, he can be in this one. It opens when New Year's Day is over.` : `If ${club} is your club, he can be in this one.`, xmas ? "" : rip, "Go to my packs");
+  if (now < SPK + 30 * 864e5) add("📅 Season 486 pack", now < SPK ? `If ${club} is your club, he can be in this one. It opens Sunday night, January 3, after the season ends.` : `If ${club} is your club, he can be in this one.`, now < SPK ? "" : rip, "Go to my packs");
   return { L, shiny: !!m.par };
 }
 

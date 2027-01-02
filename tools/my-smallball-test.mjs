@@ -1,5 +1,5 @@
-// 🏠 My SmallBall check: loads the Club Kit on a stand-in SmallBall page (three clubs) and checks the landing (first page
-// of a visit at SmallBall's home opens #/my), the My SmallBall link first in SmallBall's menu, the page's parts (welcome, buttons, Show switch, Due Up,
+// 🏠 My SmallBall check: loads the Club Kit on a stand-in SmallBall page (three clubs) and checks the landing (Home Plate; with "mystart" on,
+// the first page of a visit opens #/my), the My SmallBall link first in SmallBall's menu, the page's parts (welcome, buttons, Show switch, Due Up,
 // latest finals with no score before the report airs, On now / Messages), the Show switch, and the Start page setting.
 // usage: node tools/my-smallball-test.mjs [shot.png]
 import { createRequire } from "module";
@@ -39,7 +39,8 @@ const p = await ctx.newPage(); p.on("pageerror", (e) => errs.push(e.message));
 // a first visit: no last-visit time yet; the next visit has one
 await p.goto("https://play.smallball.com/#/games"); await p.evaluate((t) => { localStorage.setItem("sbx-tour-v1", "1"); localStorage.setItem("sbx-tnpromo-at", String(Date.now())); localStorage.setItem("sbx-my-last", String(t)); sessionStorage.clear(); }, now - 8 * 3600e3);
 await p.goto("https://play.smallball.com/"); await p.waitForTimeout(5000);
-ok(/#\/my$/.test(p.url()), "the first page of a visit at SmallBall's home lands on #/my", p.url());
+ok(!/#\/my$/.test(p.url()), "a new player starts on Home Plate (Benton, Dec 27)", p.url()); await p.evaluate(() => localStorage.setItem("sbx-features", JSON.stringify(Object.assign(JSON.parse(localStorage.getItem("sbx-features") || "{}"), { mystart: true })))); await p.goto("https://play.smallball.com/?2"); await p.waitForTimeout(5000);
+ok(/#\/my$/.test(p.url()), "with Start on My SmallBall on, the first page of a visit at SmallBall's home lands on #/my", p.url());
 const page = () => p.evaluate(() => { const e = document.getElementById("sbx-hpage"); if (!e) return null;
   return { kind: e.dataset.kind, txt: e.textContent, tabs: [...e.querySelectorAll(".my-tb button")].map((b) => b.textContent), tab: (e.querySelector(".my-tb .on") || {}).textContent || "",
     v: [...e.querySelectorAll("[data-myv].on")].map((b) => b.textContent), rows: e.querySelectorAll("tr[data-acid]").length, play: e.querySelectorAll("tr[data-acid] td:nth-child(2) [data-acplay]").length,
@@ -97,7 +98,7 @@ if (shot) await p.screenshot({ path: shot.replace(/\.png$/, "-search.png"), clip
 await p.keyboard.press("Enter"); await p.waitForTimeout(1200); ok(/#\/team\/555$/.test(p.url()), "Enter on one match opens that club", p.url());
 ok(await p.evaluate(() => { const x = document.getElementById("sbx-explorer"); return !x || getComputedStyle(x).display === "none"; }), "the separate Explorer link is gone from the top menu on a computer");
 d = await drop("games"); ok(d && d.nd.includes("gsec:pro") && d.nd.includes("gsec:tour") && d.nd.includes("gsec:big"), "Games menu has BigLeague, ProLeague, Tournaments", d);
-d = await drop("season"); ok(d && d.nd.includes("ssec:lc") && d.nd.includes("ssec:pro") && /Star Lists/.test(d.txt), "Season menu has Season Overview, ProLeague rankings, Star Lists", d);
+d = await drop("season"); ok(d && d.nd.length <= 6 && d.nd[0] === "lgo:season" && d.nd.includes("lgo:y05/big") && d.nd.includes("lgo:y05/prolist") && d.nd.includes("lgo:y05/userleagues"), "Leagues menu: six links at most", d);
 d = await drop("training"); ok(d && d.nd.includes("plan") && d.nd.includes("log") && d.nd.filter((x) => /^train:/.test(x)).length === 3 && d.nd.includes("lineup"), "Training menu has ClipBoard, Training Log, Train › clubs, Lineup Builder", d);
 await p.hover('#sbx-tmenu .tq-sub > a'); await p.waitForTimeout(400);
 ok(await p.evaluate(() => getComputedStyle(document.querySelector("#sbx-tmenu .tq-fly")).display === "block"), "Train › opens the clubs flyout");
@@ -114,8 +115,8 @@ d = await drop("my"); ok(d && d.nd.join() === "my:clubs,my:due,pm,my:kit", "My S
 ok(await p.evaluate(() => !document.querySelector('#nav a[href="#/shop"][data-sbx-drop]')), "Shop stays a plain link");
 ok(await p.evaluate(() => { const x = document.getElementById("sbx-forums"); return !x || getComputedStyle(x).display === "none"; }), "the separate Forums link is gone from the top menu on a computer");
 d = await drop("training"); ok(d && await p.evaluate(() => [...document.querySelectorAll("#sbx-tmenu span")].every((x) => getComputedStyle(x).borderTopWidth === "0px" && getComputedStyle(x).backgroundColor !== "rgb(255, 255, 255)")), "SmallBall's own page styles don't leak into the menu");
-await drop("season"); await p.click('#sbx-tmenu [data-nd="ssec:pro"]'); await p.waitForTimeout(1200);
-ok(/#\/season$/.test(p.url()), "a Season menu line opens the Season page", p.url());
+await drop("season"); await p.click('#sbx-tmenu [data-nd="lgo:y05/prolist"]'); await p.waitForTimeout(1200);
+ok(/#\/y05\/prolist$/.test(p.url()), "a Leagues menu line opens its list", p.url());
 await drop("games"); await p.click('#sbx-tmenu [data-nd="gsec:tour"]'); await p.waitForTimeout(1200);
 ok(/#\/games$/.test(p.url()), "a Games menu line opens the Games page", p.url());
 // 🛡 style guard: SmallBall's own .nm/.note/.chip look must not reach the kit's own boxes

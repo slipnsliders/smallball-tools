@@ -137,7 +137,7 @@
     const o = rd(NAG) || {}, day = new Date().toDateString(); if (o.day === day || !K.ok("lucard")) return;
     if (Date.now() - (o.look || 0) > 6 * 36e5) { o.look = Date.now(); wr(NAG, o); for (const [id] of clubs()) { if (!C.clubs[id] || asleep(id)) continue; try { saw(id, await K.prof(id, 36e5)); } catch (_) {} await sleep(400); } }
     const L = offList(); draw(); if (!L.length || !K.ok("lucard")) return; const one = L.length === 1; o.day = day; wr(NAG, o); K.mark("lucard");
-    K.lite({ k: "lucard", ms: 15000, art: '<span style="font-size:26px;line-height:1">🧢</span>', t: "Men have moved on " + (one ? nmOf(L[0]) : pl(L.length, "team")), s: "One press puts your lineup" + (one ? "" : "s") + " back.", b: "Show me", go: () => { location.hash = "#/team/" + L[0]; setTimeout(() => document.querySelector("#sbx-build")?.scrollIntoView({ behavior: "smooth", block: "start" }), 2500); } });
+    K.lite({ k: "lucard", ms: 15000, art: '<span style="font-size:26px;line-height:1">🧢</span>', t: "Men have moved on " + (one ? nmOf(L[0]) : pl(L.length, "team")), s: "One press puts your lineup" + (one ? "" : "s") + " back.", b: "Show me", go: () => { window.__sbxLuShow(L[0]); } });
   }
   setTimeout(nag, 25000); setInterval(nag, 10 * 6e4);
   // links to the old lineup card page open the Lineup Builder

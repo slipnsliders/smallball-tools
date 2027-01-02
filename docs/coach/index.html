@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" class="one-own-h1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coaches mode · SmallBall.Club</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%A2%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#0b1428">
+<meta name="description" content="Coach your real SmallBall club through the ninth inning. Call every pitch and every hit, see the odds, and roll the dice against an even club.">
+<meta property="og:title" content="Coaches mode: call the ninth for your club">
+<meta property="og:description" content="Pick your club and who you face. Call the pitches and the hits, see the odds, and roll the dice.">
+<meta property="og:image" content="https://smallball.club/coach/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<!-- 🧢 Coaches mode preview (Benton, Dec 28, 2026). rules.mjs = the odds (made up, never SmallBall's formulas), app.mjs = the page.
+     Clubs, men and lineups come from public box scores: docs/realstats/all/ (lineups.json and ratings.json are written by scripts/hit-ratings.mjs). The men are docs/hit/men.bin. -->
+<style>
+:root{--ink:#f4ebd9;--gold:#f2b705;--board:#285443;--deep:#1d4033;--wood:#8b5a32;--dark:#5d3a1e;--cond:"Barlow Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#0b1428;color:var(--ink);font:17px/1.4 Barlow,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1280px;margin:auto;padding:14px 16px 28px}
+h1{font:400 clamp(26px,3.6vw,42px)/1.05 "Alfa Slab One",Rockwell,Georgia,serif;color:#fff;margin:0 0 8px;text-wrap:balance}
+.lead{margin:0 0 14px;max-width:70ch}
+main h2{font:800 27px/1.1 var(--cond);margin:0;color:#fff;overflow-wrap:anywhere}
+button,select,input{font:700 16px Barlow,sans-serif}
+.box{border:10px solid var(--wood);border-radius:6px;background:var(--board);box-shadow:inset 0 0 0 2px var(--dark);padding:14px 16px}
+#jam{margin-bottom:14px;min-height:190px}#jam p{margin:4px 0 0}.jm{display:flex;gap:16px;align-items:center}.jm svg{flex:none}#jam .jk{margin:0 0 2px;font:800 18px/1.2 var(--cond);color:var(--gold)}.js{display:flex;flex-wrap:wrap;gap:4px 18px;color:#fff}.jr{font-size:18px}.jr b,.gr{color:var(--gold)}.jb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:12px}
+.cr{list-style:none;margin:6px 0 0;padding:0;max-width:560px}.cr li{display:grid;grid-template-columns:minmax(120px,170px) 1fr 44px;gap:10px;align-items:center;padding:2px 0}.cr i{height:12px;border-radius:3px;background:linear-gradient(90deg,#f4ebd9 var(--w),#0004 0)}.cr .me i{background:linear-gradient(90deg,var(--gold) var(--w),#0004 0)}.cr b{text-align:right;color:#fff}#info textarea{width:100%;margin-top:6px}
+#clubs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.club label{display:block;font-weight:700}.club p{margin:2px 0 10px}
+.club input{width:100%;min-height:46px;margin-top:4px;border:2px solid #f4ebd980;border-radius:8px;background:var(--deep);color:#fff;padding:4px 12px;font-weight:600}.club input::placeholder{color:#d5d9c9;opacity:1}
+.found{list-style:none;margin:4px 0 0;padding:0}.found button{display:flex;justify-content:space-between;gap:10px;width:100%;min-height:44px;align-items:center;text-align:left;background:var(--deep);color:#fff;border:0;border-bottom:1px solid #f4ebd940;padding:4px 12px;cursor:pointer}
+.found small{display:block;font-size:14px;font-weight:600;color:#d5d9c9}
+.nine{list-style:none;margin:12px 0 0;padding:0;columns:2;column-gap:18px;font-size:16px}.nine li{break-inside:avoid;padding:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nine b{display:inline-block;width:30px;color:var(--gold)}
+#how{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.pick{min-height:44px;border:2px solid #f4ebd980;border-radius:8px;background:var(--deep);color:#fff;padding:4px 10px;cursor:pointer}.pick[aria-pressed=true]{background:var(--gold);border-color:#fff;color:#1b1400}
+#how .pick{padding:10px 12px;text-align:left;font-size:18px}#how small{display:block;font-size:15px;font-weight:600}
+#play{display:grid;gap:14px;scroll-margin-top:8px}
+@media(min-width:960px){#play{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}}
+#park{border:6px solid var(--dark);border-radius:10px;overflow:hidden;background:#1f4d22;align-self:start}
+#sb{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 12px;background:#173a2c;color:#fff;padding:7px 12px;font-weight:700}
+#sb b{color:var(--gold);margin-left:4px}#sb i{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid #fff;margin-left:4px;vertical-align:-1px}#sb i.o{background:#c8102e}
+#field{position:relative;touch-action:manipulation}canvas{display:block;width:100%}
+#call{position:absolute;inset:2% 0 auto;text-align:center;font:400 clamp(22px,4vw,46px)/1.05 "Alfa Slab One",serif;color:#fff;text-shadow:0 3px 0 #000a,0 0 14px #000c;pointer-events:none}
+.spot{position:absolute;width:46px;height:44px;margin:-22px 0 0 -23px;padding:0;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.aim canvas{cursor:pointer}
+.spot span{display:block;color:#fff;font:800 27px/44px var(--cond);text-shadow:0 0 3px #000,0 0 3px #000,0 2px 5px #000}.spot small{font-size:.62em}
+.spot[aria-pressed=true] span{display:inline-block;background:var(--gold);color:#1b1400;text-shadow:none;border-radius:8px;padding:0 7px;line-height:32px;margin:6px -4px}
+#board{display:flex;flex-direction:column;gap:11px;padding-bottom:0}#board p{margin:0}
+.sk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:15px;line-height:1.2;margin-top:9px}.sk b{float:right;color:#fff}.sk div::after{content:"";display:block;height:6px;border-radius:3px;margin-top:4px;background:linear-gradient(90deg,var(--gold) var(--v),#0004 0)}
+#ty{display:flex;flex-wrap:wrap;gap:6px}#ty .pick{flex:1 1 auto}
+#mound{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,1.25fr);gap:12px}
+#zone{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;border:3px solid #fff;border-radius:4px;background:#fff;height:138px}#zone button{border:0;background:var(--c);color:#fff;font:800 20px/1 var(--cond);cursor:pointer;padding:0}#zone button[aria-pressed=true]{background:var(--gold);color:#1b1400}
+.ax{display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin-top:3px}
+#throws{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}#throws .pick{padding:4px 6px}#throws label{grid-column:1/-1;font-size:15px;font-weight:600}select{width:100%;min-height:44px;border:2px solid #f4ebd980;border-radius:8px;background:var(--deep);color:#fff;padding:4px 8px}
+#strip{position:relative;height:36px;display:flex;border-radius:6px;background:#0004}
+#strip span{display:grid;place-items:center;font:800 17px/1 var(--cond);color:#fff;overflow:hidden}#strip span:first-child{border-radius:6px 0 0 6px}#strip span:last-of-type{border-radius:0 6px 6px 0}
+#strip em{position:absolute;top:-5px;bottom:-5px;width:5px;margin-left:-2.5px;background:#fff;border-radius:3px;box-shadow:0 0 0 2px #1b1400}
+.lg{display:flex;flex-wrap:wrap;gap:3px 14px;font-weight:600;font-size:16px}.lg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}.lg b{color:#fff}
+.low{display:flex;gap:12px;align-items:flex-end;margin-top:auto}.low img{height:150px;flex:none}#acts{flex:1;display:grid;gap:8px;padding-bottom:14px}.two{display:flex;gap:8px}.two>*{flex:1}
+main .go{min-height:48px;border:0;border-radius:8px;background:var(--gold);color:#1b1400;font-size:18px;padding:8px 14px;cursor:pointer}main .go:disabled{background:#f4ebd94d;color:#fff;cursor:default}
+main .alt{background:none;color:#fff;border:2px solid #f4ebd9;border-radius:8px;min-height:44px;padding:6px 14px;cursor:pointer}
+.dice{display:flex;gap:8px;align-items:center;font-weight:700}.dice u{display:grid;place-items:center;width:46px;height:46px;border-radius:9px;background:#fff;color:#1b1400;text-decoration:none;font:400 27px/1 "Alfa Slab One",serif;box-shadow:inset 0 -4px 0 #cfc7b4}
+.log{list-style:none;margin:0;padding:0;font-size:16px}.log li{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dashed #f4ebd94d}.log li>b{white-space:nowrap;flex:none}
+main :focus-visible{outline:3px solid #fff;outline-offset:2px}
+.fine{font-size:15px;margin:14px 0 0;max-width:80ch;color:#c9d0df}
+@media(max-width:700px){#clubs,#how{grid-template-columns:1fr}}
+#start{min-width:230px}
+@media(max-width:600px){#start,#jgo{width:100%}.jm{align-items:flex-start;gap:10px}.jm svg{width:70px;height:56px}#board h2{font-size:20px}#zone{height:118px}#mound{gap:10px}#throws .pick,select{min-height:40px}.asking img{display:none}.asking #acts{grid-template-columns:1.2fr 1.5fr;padding-bottom:10px}.asking #acts:has(.dice){display:block}.asking .two .alt{padding:4px 6px}main #acts .go{font-size:17px;padding:8px 10px}main{padding:8px 8px 24px}.spot{width:42px;margin-left:-21px}.spot span{font-size:23px}#park{border-width:4px}#sb{font-size:15px;padding:5px 9px}.box{border-width:7px;padding:10px 11px}#board{gap:9px}main h2{font-size:24px}.low img{height:112px}#ty .pick{font-size:15px;padding:4px 8px}.nine{column-gap:12px}}
+</style>
+<link rel="stylesheet" href="../assets/one-style.css"></head><body>
+<script src="../assets/sitebar.js?v=20261228o"></script>
+<main>
+<div id="intro"><h1>Coaches mode</h1><p class="lead">It’s the ninth inning and you make the calls. Pick your club, pick who you face, see the odds, and roll the dice. This is an idea we’re trying out.</p></div>
+<div id="setup"><section class="box" id="jam" aria-label="Today’s Jam"></section><div id="clubs">
+<section class="box club"><h2 id="n0">Loading the clubs…</h2><p id="s0"></p><label for="q0">Find your club</label><input id="q0" type="search" autocomplete="off" placeholder="Club name or ID number"><ul class="found" id="f0"></ul><ol class="nine" id="l0"></ol></section>
+<section class="box club"><h2 id="n1">&nbsp;</h2><p id="s1"></p><label for="q1">Face somebody else</label><input id="q1" type="search" autocomplete="off" placeholder="Club name or ID number"><ul class="found" id="f1"></ul><ol class="nine" id="l1"></ol><button class="alt" id="even" style="margin-top:12px">Find another even club</button></section>
+</div><div id="how"></div><button class="go" id="start" disabled>Play ball</button></div>
+<div id="play" hidden><section id="park" aria-label="The field"><div id="sb"></div><div id="field"><canvas id="cv" role="img" aria-label="The ballpark"></canvas><div id="call" role="status"></div></div></section>
+<section id="board" class="box"><div id="top"></div><div id="ty"></div><div id="mound"></div><div id="strip"></div><div id="info"></div><div class="low"><img id="coach" src="img/nico-point.webp" alt=""><div id="acts"></div></div></section></div>
+<p class="fine">Men’s numbers, 1 to 10, come from their public box scores, and each lineup is from that club’s latest game. They aren’t SmallBall’s skills, the odds are our own, and nothing here touches your real club.</p>
+</main>
+<script type="module" src="app.mjs?v=4"></script>
+</body></html>

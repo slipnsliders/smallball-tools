@@ -105,7 +105,7 @@
   };
   const chip = (txt, at, good) => {
     const V = window.smallballView, ov = document.getElementById("overlay"); if (!V || !ov || !ov.width || !ov.offsetWidth) return;
-    const q = V.project(at.x + (at.showDx || 0), at.y + (at.showDy || 0), 0), sz = (document.querySelector('[data-size][aria-pressed="true"]') || {}).dataset;
+    const C = window.__sbxCam, at0 = V.project(at.x + (at.showDx || 0), at.y + (at.showDy || 0), 0), q = C ? C.at(at0) : at0, sz = (document.querySelector('[data-size][aria-pressed="true"]') || {}).dataset;
     const k = { small: 0.75, medium: 1, large: 1.4, sbxxl: 1.8 }[sz && sz.size] || 1, sx = ov.offsetWidth / ov.width, sy = ov.offsetHeight / ov.height;
     let box = document.getElementById("sbx-ez-chips");
     if (!box) { box = document.createElement("div"); box.id = "sbx-ez-chips"; }
@@ -114,7 +114,7 @@
     const small = ov.offsetWidth < 620; box.classList.toggle("sbx-ez-small", small); box.style.setProperty("--ez-up", small ? "10px" : "28px");   // phones: smaller, so it stays off the men behind him
     const n = document.createElement("span"); n.textContent = txt; if (good) n.className = "sbx-ez-good";
     box.append(n);
-    const w = n.offsetWidth / 2 + 4, x = Math.max(w, Math.min(ov.offsetWidth - w, q.x * sx)), y = Math.max(44, (q.y - 46 * k) * sy);
+    const w = n.offsetWidth / 2 + 4, x = Math.max(w, Math.min(ov.offsetWidth - w, q.x * sx)), y = Math.max(44, (q.y - 46 * k * (C ? C.s : 1)) * sy);
     n.style.left = x + "px"; n.style.top = y + "px"; nChips++;
     setTimeout(() => n.remove(), 2100);
   };

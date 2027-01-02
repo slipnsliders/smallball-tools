@@ -124,13 +124,15 @@ input{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;border-radius:10p
     { k: 'gaunt', tn: '🗡️ Gauntlet', t: '🗡️ The Gauntlet', s: 'Will the Ace survive the gang?', m: /^🗡️ Gauntlet/ },
     { k: 'live', tn: '🥊 Live charges', t: '🥊 Charges on now', s: 'Closes when the game is found', m: /^C-\d+ · / },
     { k: 'tour', tn: '🏆 Tournaments', t: '🏆 Tournament matches', s: 'Closes when a game in the match is found', m: /^🏆 / },
+    { k: 'simcup', tn: '🤖 Sim Cup', t: '🤖 Sim Cup', s: 'New odds before each night', m: /^🤖 SIM CUP/ },
+    { k: 'scl', tn: '🎓 College', t: '🎓 College League games', s: 'Our own fan bets · closes when the game starts', m: /^🎓 SCL · / },
     { k: 'today', tn: '🎲 Today', t: '🎲 Today on the Hill', s: 'YES pays the moment it happens; NO pays at midnight Mountain', m: /^🎲 TODAY · / },
     { k: 'ace', tn: '🌙 Ace at midnight', t: '🌙 Ace at midnight', s: 'Who holds the mound at midnight Mountain', m: /^🌙 TONIGHT · /, list: true },
     { k: 'pot', tn: '🔮 Matchups', t: '🔮 Matchups', s: 'Bet a charge before it happens', m: /^🔮 / },
     { k: 'sfut', tn: '📈 SmallBall season', t: '📈 SmallBall season futures', s: 'Pro League winners, who moves up or drops out, win totals. Pays when the SmallBall season ends · all lines on smallball.club/fantasy/futures', m: /^📈 SEASON · / },
     { k: 'fut', tn: '♠️ Futures', t: '♠️ Season Ace futures', s: 'Who finishes the season as the Ace', m: /^♠️ FUTURES · /, list: true }
   ];
-  var B = null, ME = null, MY = null, tab = 'all', stake = null, chose = false, pref = 0, form = '', PEND = [], LAST = null;
+  var B = null, ME = null, MY = null, tab = (location.hash || '').slice(1) || 'all', stake = null, chose = false, pref = 0, form = '', PEND = [], LAST = null;
   function $(i) { return document.getElementById(i); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function n(x) { return Number(x || 0).toLocaleString(); }
@@ -169,6 +171,8 @@ input{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;border-radius:10p
       if (s.k === 'pot') { var tt = / \(title\)$/.test(q); sub = tt ? '♠ title shot' : ''; q = q.replace(/^🔮 /, '').replace(/ \(title\)$/, ''); pk = pk.replace(/ wins$/, ''); }
       if (s.k === 'live') { pk = pk.replace(/ to win$/, ''); var bo = ((B && B.bookOpen) || []).filter(function (x) { return x.id === q; })[0]; if (bo) { sub = q + (bo.closes ? ' · closes ' + new Date(bo.closes).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : ''); q = bo.away + ' @ ' + bo.home; } }
       if (s.k === 'tour') { q = q.replace(/^🏆 /, ''); pk = pk.replace(/ wins$/, ''); }
+      if (s.k === 'scl') { q = q.replace(/^🎓 SCL · /, ''); pk = pk.replace(/ wins$/, ''); var gm = SCLG[q.replace(/ \([A-Z][a-z]{2} \d+\)| #\d+$/g, '')]; if (gm) sub = (Date.now() < gm.o ? 'Can start ' + day(gm.o) : 'Must be played by ' + day(gm.c)); }
+      if (s.k === 'simcup') { var sm = /^🤖 SIM CUP(?: ([^·]+))? · (.*) (wins it all|finishes in the top 4|makes the top 4)$/.exec(body) || []; pk = sm[2] || body; q = (sm[1] ? sm[1] + ': ' : '') + (sm[3] === 'wins it all' ? 'who wins it all?' : 'who makes the top 4?'); q = q.charAt(0).toUpperCase() + q.slice(1); if (SIMAT) sub = 'Bets close ' + day(SIMAT); }
       if (s.k === 'gaunt') q = 'The Gauntlet';
       var c = out[s.k].filter(function (x) { return x.q === q && !(s.k === 'pot' && x.picks.length >= 2); })[0];
       if (!c) { c = { q: q, sub: sub, picks: [] }; if (s.k === 'today' && /^⚾ /.test(q)) out[s.k].unshift(c); else out[s.k].push(c); }
@@ -176,6 +180,14 @@ input{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;border-radius:10p
     });
     return out;
   }
+  // 🎓 College games: when each can be played (our copy of SCL's schedule) and the schools' colors. The board works without them.
+  var SCLG = {}, SCHC = {};
+  function day(t) { return new Date(t).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+  fetch('../../scl/schedule.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
+    var now = Date.now(); (d.games || []).forEach(function (g) { var k = g.a.s + ' @ ' + g.h.s, was = SCLG[k]; if (g.c > now && (!was || g.o < was.o)) SCLG[k] = g; }); if (B) draw(); }).catch(function () { });
+  fetch('../../featured/scl-schools.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) { Object.keys(d).forEach(function (k) { if (d[k] && /^#[0-9a-f]{6}$/i.test(d[k].bg)) SCHC[d[k].n] = d[k]; }); if (B) draw(); }).catch(function () { });
+  // 🤖 When the Sim Cup starts, from the bot (the organizer can move it). The board works without it.
+  var SIMAT = 0; fetch('https://smallball-bot.bamafan425.workers.dev/simcup').then(function (r) { return r.json(); }).then(function (d) { SIMAT = (d.nights || []).concat(d.at || 0).map(Number).sort().filter(function (t) { return t > Date.now(); })[0] || 0; if (B) draw(); }).catch(function () { });
   function boardTotals() { var c = cards(), t = {}; SECS.forEach(function (s) { t[s.k] = c[s.k].reduce(function (a, x) { return a + x.picks.length; }, 0); }); return { c: c, t: t }; }
   function bank() { return MY ? MY.bank - PEND.reduce(function (a, x) { return a + (x.free ? 0 : x.stake); }, 0) : null; }
   function cap() {
@@ -209,15 +221,18 @@ input{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;border-radius:10p
     var st = stake === 'free' ? ((B && B.freeBet) || 250) : stake, mine = {};
     PEND.forEach(function (x) { mine[x.label] = 'pend'; });
     $('secs').innerHTML = SECS.filter(function (s) { return T.t[s.k] && (tab === 'all' || tab === s.k); }).map(function (s) {
-      var L = T.c[s.k], hot = s.k === 'hot', cut = tab === 'all' && s.k === 'pot' && L.length > 6 ? L.length : 0; if (cut) L = L.slice(0, 6);
+      var L = T.c[s.k], hot = s.k === 'hot', cut = tab === 'all' && (s.k === 'pot' || s.k === 'scl') && L.length > 6 ? L.length : 0; if (cut) L = L.slice(0, 6);
       var cardsH = s.list && !hot ? '<div class="card"><div class="picks">' + L[0].picks.slice().sort(function (a, b) { return a.o - b.o; }).map(pk).join('') + '</div></div>'
-        : L.map(function (c) { return '<div class="card' + (hot ? ' hot' : '') + '"><div class="q">' + esc(c.q) + (c.sub ? '<small>' + esc(c.sub) + '</small>' : '') + '</div><div class="picks' + (c.picks.length === 2 && !hot ? ' two' : '') + '">' + c.picks.map(pk).join('') + '</div>' + (hot && B.poth ? '<div class="ft">Was ' + fo(B.poth.orig) + ' · ends ' + new Date(B.poth.until).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '</div>' : '') + '</div>'; }).join('');
-      return '<div class="sec"><h3>' + esc(s.t) + '<small>' + esc(s.s) + '</small></h3><div class="grid"' + (s.list && !hot ? ' style="grid-template-columns:minmax(0,1fr)"' : '') + '>' + cardsH + '</div>' + (cut ? '<button class="more" data-g="pot">Show all ' + cut + ' matchups →</button>' : '') + '</div>';
+        : L.map(function (c) { return '<div class="card' + (hot ? ' hot' : '') + '"><div class="q">' + esc(c.q) + (c.sub ? '<small>' + esc(c.sub) + '</small>' : '') + '</div><div class="picks' + (c.picks.length === 2 && !hot && s.k !== 'scl' ? ' two' : '') + '">' + c.picks.map(pk).join('') + '</div>' + (hot && B.poth ? '<div class="ft">Was ' + fo(B.poth.orig) + ' · ends ' + new Date(B.poth.until).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '</div>' : '') + '</div>'; }).join('');
+      return '<div class="sec"><h3>' + esc(s.t) + '<small>' + esc(s.s) + '</small></h3><div class="grid"' + (s.list && !hot ? ' style="grid-template-columns:minmax(0,1fr)"' : '') + '>' + cardsH + '</div>' + (s.k === 'scl' ? SCLNOTE : s.k === 'simcup' ? SIMNOTE : '') + (cut ? '<button class="more" data-g="' + s.k + '">Show all ' + cut + (s.k === 'scl' ? ' college games' : ' matchups') + ' →</button>' : '') + '</div>';
     }).join('');
     function pk(p) {
-      return '<button class="odd' + (p.o > 0 ? ' dg' : '') + (mine[p.label] ? ' pend' : '') + '" data-l="' + esc(p.label) + '" title="' + esc(p.name) + '"><span class="nm"><span>' + esc(p.name) + '</span>' + (MY && st ? '<small>' + n(st) + ' wins ' + n(win(st, p.o)) + '</small>' : '') + '</span><b>' + fo(p.o) + '</b></button>';
+      var sc = /^🎓/.test(p.label) && SCHC[p.name];
+      return '<button' + (sc ? ' style="border-left:8px solid ' + sc.bg + ';box-shadow:inset 2px 0 0 ' + sc.bd + '"' : '') + ' class="odd' + (p.o > 0 ? ' dg' : '') + (mine[p.label] ? ' pend' : '') + '" data-l="' + esc(p.label) + '" title="' + esc(p.name) + '"><span class="nm"><span>' + esc(p.name) + '</span>' + (MY && st ? '<small>' + n(st) + ' wins ' + n(win(st, p.o)) + '</small>' : '') + '</span><b>' + fo(p.o) + '</b></button>';
     }
   }
+  var SIMNOTE = '<div class="box muted">🤖 <b>How Sim Cup bets work.</b> The <a href="../../simcup/">Sim Cup</a> is a simulated tournament, new every weekend, with its own bets for each bracket. Elite is for clubs at 8★ and up, one per owner. Mo Mode games are 12 innings with a new pitcher every inning. If a bracket passes 32 clubs, the newest extra clubs of owners who have more than one in it play one Play-In game on Friday; lose it and the club is out, and so are bets on it. No game has a result while you can bet: each night\'s games are made from a <a href="https://drand.love" target="_blank" rel="noopener">public random number</a> that doesn\'t exist until a minute after that night starts, and bets close when that night starts. After Friday\'s and Saturday\'s shows there are new odds on the clubs still in. Odds come from each club\'s stars. While clubs can still sign up the odds move, and your bet keeps the price you took. Bets pay about 10 minutes after that bracket\'s champion is crowned on the show. You get your Club Bucks back if the cup is called off, or if your club isn\'t in the final field or ends up in another bracket.</div>';
+  var SCLNOTE = '<div class="box muted">🎓 <b>How college bets settle.</b> The final score on <a href="https://scl.smallball.fans/competition/results" target="_blank" rel="noopener">the SmallBall College League\'s site</a> decides, after the game has aired. You get your Club Bucks back for a tie, a forfeit, a canceled game, a school that changes clubs before the game, no result a week after the window, or a bet that landed after first pitch. If SCL corrects a score within a week of the window, your bet changes to match. These are play-money bets on our Bet Board. SCL doesn\'t run or endorse them.</div>';
   function drawRules() {
     var R = (B && B.betRule) || { pct: 4.2, flat: 250 };
     $('rules').innerHTML = 'Play money from your Hill wallet. Bet up to ' + esc(R.pct) + '% of your Club Bucks (' + '₵' + esc(R.flat) + ' tops), and once a day the 🎟️ free bet is on the house. You can bet on yourself to win (with a little juice), never against yourself. Odds move: if they change before your tap lands, nothing is bet and you get the new price to take or leave. Every bet posts in #sportsbook. <a href="../#book">All bets and winners on the 🎰 Sportsbook tab →</a>';
@@ -319,5 +334,5 @@ input{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;border-radius:10p
     .catch(function () { $('rules').textContent = 'Couldn\'t load the board. Try again in a minute.'; });
 })();
 </script>
-<script src="../../assets/sitebar.js?v=20261226b" defer></script>
+<script src="../../assets/sitebar.js?v=20261228o" defer></script>
 </body></html>

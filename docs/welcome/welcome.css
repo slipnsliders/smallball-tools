@@ -1,0 +1,73 @@
+:root{--bg:#0e1b33;--panel:#15264a;--edge:#2a3c66;--ink:#f4ebd9;--muted:#aab5cd;--gold:#f2b705;--paper:#f8f3e6;--navy:#12294d;--soft:#5a6272}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:0 16px 60px}
+a{color:var(--gold)}
+section{margin-top:44px}
+h2{margin:0 0 14px;font-size:26px}
+[hidden]{display:none!important}
+.ww-top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px 32px;align-items:center;padding:32px 0 0}
+.ww-top img{display:block;width:100%;height:auto;border-radius:14px}
+.ww-top h1{margin:0;font-size:clamp(38px,5vw,56px);line-height:1.02}
+.ww-top p{margin:12px 0 0;font-size:19px}
+.ww-goal{margin-top:20px}
+.ww-goal p{margin:8px 0 0;font-size:17px;color:var(--muted)}
+.ww-bar{height:16px;border-radius:999px;background:var(--panel);border:1px solid var(--edge);overflow:hidden}
+.ww-bar i{display:block;height:100%;width:0;background:#15803d;border-radius:999px}
+.ww-btn{display:inline-block;min-height:48px;padding:11px 24px;border:0;font:700 17px/26px Barlow,system-ui,sans-serif;cursor:pointer;text-decoration:none;text-align:center;border-radius:999px}
+.ww-top .ww-btn{margin-top:22px}
+#more{margin-top:20px;color:var(--ink)}
+.ww-sub{margin:-8px 0 16px;color:var(--muted)}
+.ww-done{list-style:none;margin:0;padding:0;max-width:760px}
+.ww-done li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;padding:11px 0;border-bottom:1px solid var(--edge);overflow-wrap:anywhere}
+.ww-done span{color:var(--muted)}
+.ww-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.ww-tabs button{min-height:44px;padding:8px 16px;border:1px solid var(--edge);border-radius:999px;background:none;color:var(--ink);font:600 16px/1.2 Barlow,system-ui,sans-serif;cursor:pointer}
+.ww-tabs button[aria-pressed=true]{background:var(--ink);color:var(--navy);border-color:var(--ink)}
+.ww-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.ww-empty{grid-column:1/-1;margin:0;color:var(--muted)}
+.ww-card{display:flex;flex-direction:column;background:var(--paper);color:var(--navy);border-radius:12px;padding:0 18px 18px;min-width:0;overflow:hidden}
+.ww-card h3{margin:0;font:400 23px/1.15 "Alfa Slab One",Rockwell,serif;overflow-wrap:anywhere}
+.ww-card .cl{margin:4px 0 0;overflow-wrap:anywhere}.ww-card .cl a{color:#1d4fb8;font-weight:600}
+.ww-card .jn{margin:0 -18px 14px;background:#c8102e;color:#fff;font-size:16px}
+.ww-card time{display:flex;justify-content:space-between;gap:10px;padding:8px 18px}
+.ww-id{display:flex;gap:14px;align-items:center}.ww-id>div{min-width:0}
+.ww-id .man{flex:none;width:72px;height:72px;image-rendering:pixelated;background:#bfe0f2;border-radius:10px}
+.ww-card .no{margin:2px 0 0;font-size:15px;color:var(--soft)}
+.ww-balls{display:flex;align-items:center;gap:5px;margin:12px 0 0;font-size:15px;font-weight:600}
+.ww-balls i{width:18px;height:18px;border-radius:50%;border:2px solid #c3bda9}
+.ww-balls i.on{background:#15803d;border-color:#15803d}
+.ww-balls span{margin-left:5px}
+.ww-who{margin:10px 0 0;font-size:15px;color:var(--soft)}
+.ww-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:14px}
+.ww-act .ww-btn{min-height:44px;padding:9px 18px;font-size:16px}
+.ww-act .one-alt{color:var(--navy)}
+.ww-crew{width:100%;max-width:560px;border-collapse:collapse}
+.ww-crew th{font-weight:600;color:var(--muted);text-align:left}.ww-crew td,.ww-crew th{padding:9px 8px;border-bottom:1px solid var(--edge)}
+.ww-crew :is(td,th):not(:first-child){text-align:right}
+.ww-small{font-size:15px;color:var(--muted)}
+.ww-kind ul{margin:0;padding-left:20px}.ww-kind li{margin:6px 0}
+dialog{width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;border:0;border-radius:14px;padding:22px;background:var(--paper);color:var(--navy);font:17px/1.5 Barlow,system-ui,sans-serif}
+dialog::backdrop{background:rgba(5,10,20,.72)}
+dialog h2{font-size:25px;margin:0 0 8px}
+dialog p{margin:0 0 12px}
+dialog a{color:#1d4fb8}
+dialog :is(input,textarea){width:100%;padding:12px;border:2px solid var(--navy);border-radius:10px;background:#fff;color:var(--navy);font:17px/1.45 Barlow,system-ui,sans-serif}
+dialog textarea{min-height:190px;resize:vertical}
+dialog ol{margin:0 0 14px;padding-left:22px}dialog li{margin:10px 0}
+dialog .one-alt{color:var(--navy)}
+.ww-cnt{float:right;font-size:15px;color:var(--soft)}
+.ww-sug{display:grid;gap:6px;margin:10px 0}
+.ww-sug button{display:block;width:100%;min-height:48px;padding:8px 14px;border:1px solid #c3bda9;border-radius:10px;background:#fff;color:var(--navy);font:600 16px/1.3 Barlow,system-ui,sans-serif;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.ww-sug small{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+.ww-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.ww-err{color:#a80d25;font-weight:600;margin:10px 0 0}
+@media (max-width:900px){.ww-top{grid-template-columns:1fr}}
+/* phones: the tall picture, with the title and the first line in its sky */
+@media (max-width:480px){.ww-top{display:block;position:relative;padding-top:16px}.ww-top img{aspect-ratio:756/1010;object-fit:cover;object-position:top}
+.ww-top h1,.ww-top #lead{position:absolute;left:16px;right:16px;margin:0;color:var(--navy);text-align:center}.ww-top h1{top:32px;font-size:clamp(26px,8.8vw,52px)}.ww-top #lead{top:calc(40px + 11vw);font-size:clamp(16px,4.6vw,24px);line-height:1.35;font-weight:600}
+.ww-top .ww-btn{width:100%}}
+:is(button,a,input,textarea):focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#latM{margin-top:20px;color:var(--ink)}
+.ww-h3{margin:28px 0 4px;font:400 21px/1.2 "Alfa Slab One",Rockwell,serif}
+.ww-card.lt .jn{background:#12294d}

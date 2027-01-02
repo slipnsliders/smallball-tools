@@ -57,3 +57,49 @@
 .mo-lss{font:900 14px Archivo,sans-serif;text-transform:uppercase;letter-spacing:1px;color:#f3ead6}.mo-lss i{font-style:normal;font-size:11px;color:#ff4d5e}
 .mo-film .mo-nm{font-size:32px;line-height:.98;color:#f3ead6;margin:2px 0 6px}.mo-film .mo-ft{margin-top:8px}
 .mo-tale{font-size:12.5px;line-height:1.35}.mo-tale p{margin:1px 0 6px;overflow-wrap:anywhere}.mo-tale.long{font-size:10.5px;line-height:1.27}
+.cc.mo-movie{background:linear-gradient(160deg,#fbbf24,#7a1408)}
+.mo-movie .mo-in{background:var(--img) center/cover,#0a1226;padding:10px}.mo-movie .mo-top{background:#c8102e;color:#fff}
+.mo-tk{position:relative;z-index:3;margin-top:auto;display:flex;width:100%;min-height:68px;border-radius:8px;background:#f7edd2;color:#2a1a0c;box-shadow:0 5px 12px rgba(0,0,0,.5)}
+.mo-tk::before,.mo-tk::after{content:"";position:absolute;right:58px;width:14px;height:14px;border-radius:50%;background:#4a2e22}.mo-tk::before{top:-7px}.mo-tk::after{bottom:-7px}
+.mo-tk-m{flex:1;min-width:0;padding:9px 8px 8px 11px;display:flex;flex-direction:column;gap:3px;text-align:left}.mo-tk .mo-nm{text-shadow:none;color:#a30d24}.mo-tk .mo-line{font-size:11.5px;font-weight:700}.mo-tk .mo-ft{opacity:1;color:#5a4a2a}
+.mo-tk-s{flex:0 0 64px;border-left:2px dashed #b89b62;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 11px/1.3 Archivo,sans-serif;text-align:center;text-transform:uppercase}.mo-tk-s b{font-weight:900;font-size:14px;color:#a30d24}
+
+/* 🎓 College League cards (scl-view.mjs). --a school color, --d darker, --i ink on it, --b second color */
+.cc.uc{background:linear-gradient(135deg,var(--b),var(--a) 30%,var(--b) 50%,var(--a) 70%,var(--b))}
+.uc-in{position:relative;z-index:1;width:100%;height:100%;border-radius:10px;overflow:hidden;color:#fff;text-align:center;font-family:Inter,sans-serif;background:var(--d)}
+.uc-pic{position:absolute;left:0;right:0;top:0;height:258px;overflow:hidden;background:var(--park) center bottom/cover,#1c3152}
+.uc-top{position:absolute;z-index:4;top:12px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:4px 13px;border-radius:999px;background:#fff;color:#14284f;font:900 11px Archivo,sans-serif;letter-spacing:.8px;text-transform:uppercase}
+.uc-let{position:absolute;z-index:1;left:50%;top:46px;transform:translateX(-50%);min-width:74px;padding:10px 12px 9px;font-family:Archivo,sans-serif;font-weight:900;line-height:1;background:var(--a);color:var(--i);border:4px solid var(--b);border-radius:8px;box-shadow:0 0 0 3px #fff,0 6px 12px rgba(0,0,0,.45)}
+.uc .uc-man{height:126px;bottom:8px;left:50%;top:auto}
+.uc-low{position:absolute;z-index:3;left:0;right:0;top:248px;bottom:0;padding:11px 10px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;background:linear-gradient(180deg,var(--a),var(--d));color:var(--i);border-top:4px solid var(--b)}
+.uc-nm{font-family:Archivo,sans-serif;font-weight:900;line-height:1;text-transform:uppercase;overflow-wrap:anywhere}
+.uc-yr{font:900 16px/1.1 Archivo,sans-serif;letter-spacing:.6px;text-transform:uppercase}
+.uc-ln{font-size:12.5px;line-height:1.3;font-weight:700;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.uc-low .uc-ft{margin:auto -10px -8px;align-self:stretch;padding:5px 0 6px;font-size:10px;background:#0b1020;color:#dfe6f7}
+.uc-pips{display:flex;gap:6px}.uc-pips i{width:26px;height:7px;border-radius:4px;border:1.5px solid currentColor}.uc-pips .on{background:currentColor}
+.cc.uc-sign{background:#b9b7ae;box-shadow:0 6px 14px rgba(0,0,0,.35)}.uc-sign .uc-pic{filter:saturate(.35) brightness(1.08)}.uc-sign .cc-shine{display:none}
+.cc.uc-y3{background:linear-gradient(135deg,#eaf6ff,#7fb4dc 30%,#f7fdff 50%,#6d9fd0 70%,#eaf6ff)}
+.cc.uc-y4,.cc.uc-gold{background:linear-gradient(135deg,#fff3b0,#c8901c 40%,#fff3b0 60%,#b07a10);box-shadow:0 0 22px rgba(255,205,60,.55),0 14px 34px rgba(0,0,0,.55)}
+.uc-y4 .uc-top,.uc-gold .uc-top{background:#ffe066;color:#3d2500}
+/* a soft sheen: the rainbow one turns navy to teal and orange to yellow */
+.uc-y4 .cc-shine,.uc-gold .cc-shine,.uc-y3 .cc-shine{background:linear-gradient(115deg,transparent 28%,rgba(255,240,190,.5) 42%,rgba(255,255,255,.6) 50%,rgba(255,225,150,.5) 58%,transparent 72%);background-size:250% 100%;mix-blend-mode:soft-light}
+.uc-half{position:absolute;inset:0;background:linear-gradient(112deg,var(--a) 0 49%,#fff 49% 51%,var(--oa) 51%);opacity:.72}
+.uc-riv .uc-let{left:25%;min-width:60px}.uc-riv .uc-let.r{left:75%}.uc .uc-man.l{left:26%}.uc .uc-man.r{left:75%;height:104px}
+.uc-sc{position:absolute;top:-31px;left:50%;transform:translateX(-50%);background:#fff;color:#14100a;border-radius:9px;padding:3px 12px;font:900 27px/1.1 Archivo,sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.4);white-space:nowrap}.uc-riv .uc-low{padding-top:15px}
+.uc-rk{position:absolute;left:0;right:0;top:32px;font:900 96px/1 Archivo,sans-serif;color:#fff;-webkit-text-stroke:3px var(--d);paint-order:stroke fill;text-shadow:0 6px 0 rgba(0,0,0,.4)}
+.uc-rays{position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg at 50% 56%,rgba(255,232,140,.32) 0 8deg,transparent 8deg 18deg)}
+.uc-cup{position:absolute;z-index:3;right:20px;bottom:18px;font-size:54px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.4))}.uc-won .uc-man{left:40%}
+.cc.uc-old{background:linear-gradient(135deg,#a5753d,#5a3a1c 45%,#c0904f 55%,#5a3a1c)}.uc-old .uc-pic{filter:sepia(.75) contrast(.95)}.uc-old .uc-top{background:#f7edd2;color:#5a3a1c}
+.cb-ft a{color:#1d4e89}
+
+/* 🏟 Living Parks cards (park-view.mjs): the park fills the card, the foot is the outfield wall */
+.cc.lp{padding:8px;background:linear-gradient(135deg,#d9f7e2,#2f9e58 30%,#eafff0 50%,#1f7a45 70%,#d9f7e2)}
+.lp-in{position:relative;z-index:1;width:100%;height:100%;border-radius:10px;overflow:hidden;text-align:center;font-family:Inter,sans-serif;color:#fff;background:#0f3f2a}
+.lp-pic{position:absolute;left:0;top:0;width:100%;height:276px;object-fit:cover}
+.lp-top{position:absolute;z-index:2;top:12px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:4px 13px;border-radius:999px;background:#fff;color:#14284f;font:900 11px Archivo,sans-serif;letter-spacing:.8px;text-transform:uppercase}
+.lp-low{position:absolute;z-index:2;left:0;right:0;top:268px;bottom:0;padding:10px 12px 8px;display:flex;flex-direction:column;align-items:center;background:linear-gradient(180deg,#1c6b40,#0f3f2a);border-top:4px solid #ffcf3f}
+.lp-nm{font-family:Archivo,sans-serif;font-weight:900;line-height:1.04;text-transform:uppercase;overflow-wrap:anywhere;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.lp-ln{margin-top:5px;font-size:13px;line-height:1.3;font-weight:600}.lp-ft{margin-top:auto;font-size:10px;color:#d5efdf}
+.cc.lp-s{background:linear-gradient(135deg,#fff3b0,#c8901c 40%,#fff3b0 60%,#b07a10);box-shadow:0 0 22px rgba(255,205,60,.55),0 14px 34px rgba(0,0,0,.55)}
+.lp-mos{position:absolute;left:0;right:0;top:0;height:270px;display:grid;grid-template-columns:1fr 1fr;gap:3px;background:#ffcf3f}.lp-mos i{background:center/cover}.lp-s .lp-top{background:#ffe066;color:#3d2500}
+.lp-mos i:first-child:nth-last-child(odd){grid-column:1/-1}

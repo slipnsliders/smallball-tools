@@ -2,22 +2,243 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.412.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.412.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.412.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.412.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.463.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.463.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.463.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.463.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.62 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.75 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.70 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 4.93 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-- 📣 **New Hill callouts** (Hold the Hill 4.75): one picture shows who's called out, who they can charge and the odds, with a lot more trash talk that doesn't repeat. Main Hill only.
+- 🏁 **Race to 9★ in the Morning Round-Up** (Tournament Central 4.73): the top five clubs started since SmallBall came back, how far each is from 9★, who moved since yesterday, and where your own clubs stand. Full standings: [Real Stats](https://smallball.club/realstats/#/race9).
+- ⚽ **SmallBall Soccer is open, and the tracker is caught up** (website, live now): [smallball.club/soccer](https://smallball.club/soccer/) now has how the game plays, how to start a club, and the clubs the forum knows about so far.
+- 🗓 **Season changes are on Sundays now** (website and bots, live now): SmallBall moved the end of Season 486 to Sunday, January 3 at 9 PM Eastern. Slow Pitch sign-ups move with it and close Monday at 9 AM Eastern (Tournament Central 4.72), and your free Season 486 card pack opens Sunday night, after the season ends.
+- 🏟 **Pitch a stadium for the Sim Cup** (website, live now): send your own ballpark idea at [smallball.club/simcup/parks](https://smallball.club/simcup/parks/), with how far and how high the walls are and how the ball plays. A sketch follows your numbers.
+- 🏔 **Wildlife for a new Sim Ball park** (no change in your own games): the shared living parks file can now walk elk and a moose behind the fence, for Winter Wonderland Park.
+- 🏟 **Living parks, broadcast side** (no change in your own games): the shared file now keeps the parks moving on SBSN and in the Sim Cup show.
+- 🤖 **Your night in the Sim Cup** (Morning Round-Up): the morning after a Sim Cup night, your clubs' scores, each game's best man, whether you're still in, and links to the box scores and the bracket.
+- 📍 **Follow my team in the Sim Cup** (website, live now): pick your clubs at smallball.club/simcup/follow and see if each one is still in, who it plays next, what happens if it wins or loses, and every game so far. Follow as many clubs as you like: they fit in one short list. The bracket shows one round at a time, with No losses and One loss kept apart, your clubs' games first, and finished games on one line. Until sign-ups close it shows a preview of the bracket from today's sign-ups, with the Play-In games in their own box. Games show up after they air.
+- 📊 **The full rundown on Sim Cup Ball** (website): smallball.club/simcup/#rundown shows how steals, pitch types, bunts, bench men, bullpens and fielders work, with the numbers from our practice games.
+- 📺 **Plays to watch is now a daily highlights show** (website, live now): the game of the day with its Drama score and what earned it, top plays, great catches, stat lines of the day, wild games, and a box score for every game. On a computer, press Record on any play to save a video of it for TikTok, YouTube or Instagram. Phones get simple steps.
+- 🎬 **Plays to watch is easier to use** (website, live now): picture cards with a small scoreboard and one Watch it button. The story, filming tips and caption open when you ask for them.
+- 🎬 **Plays to watch keeps itself fresh** (website, live now): [smallball.club/plays](https://smallball.club/plays/) adds up to 8 new plays a day from the newest games, and has free, step by step recording instructions for Chromebook, iPhone, Android, Windows and Mac.
+- 📊 **Player leaders and Real Stats update on time** (website and robots): about every half hour again. GitHub had been starting them 5 to 8 hours apart.
+- 🔔 Website front page: [SB Alerts](https://smallball.club/alerts/) joins the pictures that take turns, with a phone showing the Morning Round-Up, Due Up and TP alerts, and a short promo video.
+- 👆 Website front page: swipe between the big pictures on a phone or iPad. On a computer, use the side arrows, the ← → keys, a mouse drag or a trackpad swipe.
+- ⛺ **No camping at #1 on the Hill, starting with Season 2** (Hold the Hill 4.92, Benton, Dec 29): get to #1 however you like, but charge the Ace within 3 days or you drop to #2 and your club is heavy (one spot at a time) until it plays a charge. The clock stops whenever you can't charge the Ace, and a heads-up posts after 2 days. The leaderboard shows the time left.
+- 🗞 **Morning Round-Up: one set of names** (live now; Tournament Central 4.70): the King of the Hill, Hill spots and league leaders are the same in every section. The Hill Report and League Updates are written from the current boards when your paper is made.
+- 👑 **The Elite champion faces a legend** (website, live now): after Sunday's Weekend Sim Cup Elite final, the new champion plays one retired club from SmallBall's past, a different one every weekend. The Iliad is first. It's for pride: the champion keeps the title and the Stadium ticket, win or lose. The Elite bracket itself is today's clubs only.
+- 🤖 **The Sim Cup has its own mini-site** (website): smallball.club/simcup/ is now a home page with your clubs on it and one menu for everything: My clubs, Manager, Sim Cup Ball, Who's in, Record book and Rules. The new Sim Cup Ball page explains Standard Sim Cup Ball (steals, bunts, bench men and more, from January 8), what your club does if you change nothing, and how to make it yours.
+- 🧢 **Sim Cup Manager** (website; plans count from the January 8 Weekend Sim Cup): at smallball.club/simcup/manager/ you set how your clubs play in the Sim Cup: steals, bunts, pinch hitters and runners, your bullpen, fielders, intentional walks, and orders for one man. Copy it to all your clubs in one press.
+- 🧢 **Today's Jam** (website, live now): a new tight spot every day in [Coaches mode](https://smallball.club/coach/), the same for everybody. Play it with your own club. Your first try counts, the grade is for your calls and not the dice, and afterwards you see how everyone else called it.
+- 🧢 **Coaches mode** (website, an idea we're trying): at [smallball.club/coach](https://smallball.club/coach/) you call the ninth inning for your own club against an even one, or any club you pick. Choose the pitch, the spot and your fielders, or the kind of hit and where it goes. You see the odds, then the dice decide. Find a club by name or ID number. It is one of the pictures that take turns on the website's front page.
+- 🔄 **Mo Mode brackets in the Weekend Sim Cup** (website, live now; first games January 8; Hold the Hill 4.91): 12 innings, a new pitcher every inning, all 12 men play. One bracket for 7.9★ and under, one Elite for 8★ and up. Sign up at [smallball.club/simcup](https://smallball.club/simcup/#mo).
+- 🧢 **Coaching staff preview** (website, just an idea): [smallball.club/simcup/coaches](https://smallball.club/simcup/coaches/) explains five coaches you could train for the Sim Cup, with a baseball quiz you can play.
+- 👋 **Haven't seen lately** (website, live now): the [Welcome Wagon](https://smallball.club/welcome/#lately) also lists owners who played a lot and haven't started a game in 4 to 14 days. Pick one and a friendly note is started for you. If they play again, it shows who said hey.
+- 📈 **Owner trends** (website, live now): [smallball.club/owners/trends](https://smallball.club/owners/trends/) has graphs back to the comeback: active, quiet and new owners, games a day by kind, Good Matches, clubs awake and more. A new day is added every night.
+- 🎬 **Plays to watch** (website, live now): [smallball.club/plays](https://smallball.club/plays/) has 56 real plays with wild endings. Each link opens the game right before the big play, no login needed. It is first in the Watch menu.
+- 🏆 Website front page: the Weekend Sim Cup joins the pictures that take turns, with a countdown to the end of sign-ups and a sign-up button.
+- 🏆 **Easier Weekend Sim Cup sign-up** (website, live now; Tournament Central 4.69): find your club by name, add several at once, and all you need is an email. No SB Alerts account.
+- 🎨 **On the drawing board** (website): Team Small vs. Team Ball and other Sim Cup ideas being tested, with a link to send yours.
+- 🎬 Website front page: each visit opens on the next picture (ballpark, film, Soccer), and they keep turning while your mouse rests on them.
+- 👋 **Welcome Wagon** (website): [smallball.club/welcome](https://smallball.club/welcome/) lists SmallBall's newest owners. Pick one, copy a starter note, and say hello with a SmallBall Note Card or a game. Its trainer link now carries the club and your words, ready for a kit that can fill the note in. Every card now says when they joined and shows the owner's own little man in their club's colors. New owners who are playing come first, a Recently welcomed list says who said hello, and returning owners have a Welcome back group. The wagon itself rolls across the top of the page.
+
+## January 1, 2027 (Club Kit 1.463.0: soccer trainer speed)
+- ⏩ **Speed buttons for SmallBall Soccer's trainers**: 1×, 2× and 3×, above the field in the Standard Trainer and in the Deluxe Trainer's top bar, on computers, phones and iPads. Same TP and same gains for each rep, just sooner. It never runs together with SmallBall's own Fast Forward, and if SmallBall turns down a training save it goes back to 1× and tells you.
+
+## December 29, 2026 (Club Kit 1.462.0: gains and losses for a month)
+- 🗓 **Gains and losses for 14 days or a month** (Club Kit 1.462.0, RiP's idea): the Gains & Loss Factory in the 📜 Training log has two new buttons next to 7 days, on computers, phones and iPads. If the kit doesn't have a whole month of records for a club yet, it shows what it has and tells you the day it will be a whole month.
+
+## December 29, 2026 (Club Kit 1.461.0: Living Parks cards and the tour)
+- 🎟 **Living Parks cards** (Club Kit 1.461.0): watch a game at a park that moves for three minutes and that park's card is yours. There are 23, plus season tickets at 5, 12 and 20 parks. The kit tells you when you've earned one, and they go in your [passport](https://smallball.club/cards/passport/#parks).
+- 🏟 **Tour the living parks**, full screen, at [smallball.club/parks](https://smallball.club/parks/) or from the 🧰 Club Kit button. The parks take turns. Start the wave, call a home run, and get any park for your own games. It's one of the pictures on the website's front page too.
+
+## December 29, 2026 (Club Kit 1.460.0: ball trail in games)
+- ☄️ **Ball trail in games** (Club Kit 1.460.0): a faint line follows every batted ball, from the bat until a fielder has it or it clears the wall, then fades away. It never covers a man and it moves with 🎥 Follow the ball. It's on to start on computers, phones and iPads. The first time you see it, a small line offers a Turn it off button, and the switch is always in ⚙ → 📺 Game player → ☄️ Ball trail.
+
+## December 29, 2026 (Club Kit 1.459.0: 24 living parks)
+- 🏟 **24 living parks** (Club Kit 1.459.0): the crowds bustle, do the wave now and then, and jump up when somebody scores. That's Modern League, Modern Centennial, Cent At Night, Modern Brickyard, Brickyard Revisited, Modern Letterbox, Modern Alice's Park, Crowded Bluechip, LA Dodgers, Monsters of The Park, Xmas League, Urban HR Park, both Old Time parks, and SmallBall's own League, World, Monster and Centennial Parks. Cars and the train run in Modern Homerun, waves crash in Rough Seas, the water moves in SmallBall's own Ocean Park, and the corn sways in If You Build It. All of it is under the players and the ball.
+- 🤼 **New park: Backyard Wrestling**, for the Field of Dreams. Behind the fence they dive off the ring post, the garage roof and the pool ladder, through tables. Get it in 🏟 Skins → 🖼 Gallery.
+
+## December 29, 2026 (Club Kit 1.458.0: your park is alive)
+- 🐬 **Your park is alive** (Club Kit 1.458.0): stadium skins start to move, and Modern Ocean Park is first. The water moves, the palms lean with the wind, and the dolphins swim and jump by the right field wall while you watch a game. It all happens in the park's own picture, under the players and the ball, so nothing gets in the way. Get the park in 🏟 Skins → 🖼 Gallery. On a phone or iPad it comes with the SmallBall Skins script (it updates itself). If a device can't keep up, the park goes back to the still picture by itself. The switch is in ⚙ → 📺 Game player → Living parks. More parks are next.
+
+## December 29, 2026 (Club Kit 1.457.0: home run fireworks)
+- 🎆 **Home run fireworks** (Club Kit 1.457.0): when a homer clears the fence, fireworks go up from the top of the wall, right where the ball left. The home club gets the show in its own colors: a few bursts, or the whole fence for a grand slam or a walk-off. A visitor gets one sad little puff. They stay behind the wall, so they never cover a man, and nothing gives the homer away early. Every park has its own wall. Phones and iPads get a lighter show with no sound. Turn them off in ⚙ → 📺 Game player → 🎆 Home run fireworks.
+
+## December 29, 2026 (Club Kit 1.456.3: Sim Cup start time)
+- 🏆 **The Weekend Sim Cup starts at 9:10 PM ET on Fridays** (Club Kit 1.456.3, website, bot and promo video): Saturday and Sunday stay at 8 PM ET, and sign-ups still close Friday, 6 PM ET. Bets stay open until the show starts.
+
+## December 29, 2026 (Club Kit 1.456.2: tidier phone buttons)
+- 📱 **Tidier buttons under the game on phones** (Club Kit 1.456.2): the rows line up edge to edge, nothing sticks out past the side anymore, and every button is easier to tap. The speeds have the top row to themselves.
+
+## December 29, 2026 (Club Kit 1.456.1: Deluxe Trainer display fixes)
+- 🩹 **The Deluxe Trainer field comes back by itself** (Club Kit 1.456.1): when the browser's graphics restarted in the middle of a session, the men, the field and the names vanished and only shadows and numbers were left. The kit now notices and draws them again in a second or two. Your training was never affected.
+- 🏷 **The club name bar stays put:** it could jump between the top of the Deluxe Trainer and under the field, and move the whole screen each time. Now it picks one spot and stays there. Computers.
+
+## December 28, 2026 (Club Kit 1.456.0: the pitch tracker)
+- 🎯 **Pitch tracker** (Club Kit 1.456.0): watch a game and open the new **Pitches** tab in Game Center, beside This game. Every pitch lands on the strike zone, seen from behind the plate, with the real batter standing in. **Whole game** shows everything one pitcher threw. On smaller screens and iPads the box is right under the game. Computers and iPads.
+- 🧑‍⚖️ **The umpire is on the job:** he calls every ball, strike and out as it happens. **Close calls** shows the pitches on the edge, where he can go either way.
+
+## December 28, 2026 (Club Kit 1.455.2: no more iPhone crashes)
+- 📱 **iPhones no longer crash on SmallBall pages** (Club Kit 1.455.2): Safari could stop with "A problem repeatedly occurred" on the Games page or Home Plate. SmallBall's little live game player used up the phone's memory whenever a kit layout hid it. Now it stays off until it shows, and the 📺 Live tab brings it back.
+
+## December 28, 2026 (Club Kit 1.455.1: the two-ball toggle on phones)
+- ⚾⚽ **Phones show both balls now** (Club Kit 1.455.1): the baseball and soccer button by the logo is the same two-ball toggle on both games, and ☰ MENU is back on the top line beside it.
+
+## December 28, 2026 (Club Kit 1.455.0: better lineup starting points)
+- 🧢 **Better starting points in the Lineup Builder** (Club Kit 1.455.0): ⚡ Optimize used to put one of your best gloves at first base and leave shortstop short. The built-in mix now counts fielding most at shortstop and center field and least at first. If you never moved the 🎚 Position weights, press ⚡ Optimize to see it. Nothing changes until you save.
+- ⭐ **You're the manager:** the ready-made presets are plain starters that don't know your men. Try one, press **Make it my own**, then move the sliders to how you want to play. Computers, phones and iPads.
+
+## December 28, 2026 (Club Kit 1.454.1: after training, straight to your lineup)
+- 🧩 **The lineup buttons after training work again** (Club Kit 1.454.1): Finish training, then Next: my lineup, opened your club page on the 2005 page and left the lineup hidden. Put back, Optimize and Edit it myself now land on the Lineup Builder. Computers, phones and iPads.
+
+## December 28, 2026 (Club Kit 1.454.0: flip between baseball and soccer)
+- ⚾⚽ **Flip between baseball and soccer** (Club Kit 1.454.0): SmallBall Soccer's first season starts January 1. A new button by SmallBall's logo opens its page in one click, and brings you back. The game is still invite only. Countdown and everything we know: [smallball.club/soccer](https://smallball.club/soccer/). Computers, phones and iPads. To hide it: ⚙ All settings, Baseball and soccer button.
+
+## December 28, 2026 (Club Kit 1.453.0: groundwork)
+- 🔧 Groundwork behind the scenes for something new (Club Kit 1.453.0). Nothing looks different yet.
+
+## December 28, 2026 (Club Kit 1.452.1: club buttons look right again)
+- ⚔️ **Challenge as**, the **Playing as** switcher and the club buttons in the Play box have their look back (Club Kit 1.452.1). They had turned into plain grey buttons since 1.440.0. The Play button is also locked again while the star gap warning is up, until you say yes.
+
+## December 28, 2026 (Club Kit 1.452.0: write to any owner from their team page)
+- 📝 **Write a note** (Club Kit 1.452.0): a new button on other owners' team pages. It opens SmallBall's own note card, already addressed to that club, with a hello started. Change the words, then press Send yourself. It takes one note card.
+- ✉️ **Message owner** now shows on team pages in the 2005 and Modern layouts too. Computers, phones and iPads.
+
+## December 28, 2026 (Club Kit 1.451.0: Follow the ball, big moments)
+- 🎥 **Follow the ball is on, for the big moments** (Club Kit 1.451.0): you see the whole park, and the camera leans in and stays with the ball when it counts: a ball hit deep, a ball in play with a man on second or third, a full count with two outs, and a close game late. Easy innings stay wide, fouls get a short look, and the outfield shows from further back. Press **🎥 Follow the ball** under a game to turn it off or on. If you had already turned it off, it still is. It turns itself off on a device that can't keep up.
+
+## December 28, 2026 (Club Kit 1.450.0: say hey to a new owner)
+- 👋 **The Welcome Wagon is in the kit** (Club Kit 1.450.0): new owners take turns in a box on Home Plate and My SmallBall. Press **Say hey** and SmallBall's own note card opens, addressed to them with a hello already started. Make it sound like you, then press Send yourself. It takes one note card. A box of 10 is in SmallBall's shop, and every Ticket Pack has one.
+- Once your note is sent, your name shows on [smallball.club/welcome](https://smallball.club/welcome/) as the one who said hello. Not for you? ⚙️ All settings → 🌐 Every page → **Welcome Wagon**.
+
+## December 28, 2026 (Club Kit 1.449.0: quiet ProLeague clubs)
+- 💤 **Quiet clubs wear a zzz** (Club Kit 1.449.0): on the ProLeague tables a light zzz means the club hasn't started a ProLeague game this season, and a dark zzz means no BigLeague game either.
+- 📋 **The master list** (website): [smallball.club/owners/inactive](https://smallball.club/owners/inactive/) has every quiet club, league by league, our guess at who is really gone, and the count for each season since the comeback.
+
+## December 28, 2026 (Club Kit 1.448.0: the victory dance)
+- 🕺 **Victory dance** (Club Kit 1.448.0): when a game you watch ends, the winners dance in their dugout, then you see how the losers took it. SmallBall's own men in the uniforms they wore, about ten seconds. Press it to skip. ⚙️ All settings → 📺 Game player → **Victory dance** turns it off, and so does 😤 Grumpy Mode.
+
+## December 28, 2026 (Club Kit 1.447.1)
+- 🏠 Team page buttons line up on phones and iPads.
+
+## December 28, 2026 (Club Kit 1.447.0: the new layout on phones and iPads)
+- 📱 **Team pages, Help, Shop and Home Plate News** (Club Kit 1.447.0) have the new layout on phones and iPads, in the 2005 look and in Modern. ↩ Today's layout at the top of a page brings the old one back.
+- 📊 The SBPR table on the Stats page fits a phone in the Modern look.
+
+
+## December 28, 2026 (Club Kit 1.446.0: Multiview is put away)
+- 📺 **Multiview is put away** (Club Kit 1.446.0, computers): it is gone from the 🧰 Club Kit menu, the game page, SmallCast and the smallball.club menus. ⚙️ All settings → 📺 Game player → **Multiview** brings it back.
+
+## December 28, 2026 (Club Kit 1.445.0: the Weekend Sim Cup)
+- 🏆 **Tournaments are back. They just look different** (Club Kit 1.445.0): the kit tells you once, in a big window, about the Weekend Sim Cup: free, any club, no time commitment. Sign up at [smallball.club/simcup](https://smallball.club/simcup/) by Friday, January 1, 6 PM ET. It stays away in Grumpy Mode and stops when sign-ups close.
+
+## December 28, 2026 (Club Kit 1.444.0: one layout everywhere)
+- 🏠 **One layout everywhere** (Club Kit 1.444.0): team pages, Help, Shop and Home Plate News (computers) and Games (every device) match Home Plate and Leagues, in the 2005 look and in Modern. On for everyone.
+- 🧰 **Every kit button is on your team page:** ✓ keeps a part, − takes it off, 🧩 Build my page moves things around.
+- ↩ **Today's layout** at the top of a page brings the old one back.
+- 🗞 **The Weekend Sim Cup leads the December 28 Morning Round-Up** (Tournament Central 4.68, live now): front-page stories can carry a picture and a big button.
+
+## December 28, 2026 (Club Kit 1.443.1: a smoother Follow the ball)
+- 🎥 **Follow the ball is smoother** (Club Kit 1.443.1): the camera glides after a hit instead of chasing it, gives a hard-hit ball a little more room, and no longer hops when a new fielder gets near the ball or a throw goes up.
+
+## December 28, 2026 (Club Kit 1.443.0: one Look for the whole site)
+- 🎨 **One Look: 🕰️ 2005 or ✨ Modern** (Club Kit 1.443.0): press Look in the 🧰 Club Kit menu or the button at the top of Leagues, and the whole site changes together. 2005 is the start.
+- 🌈 **Site colors are inside Modern:** SmallBall's own, 12 more sets, or your own mix, in All settings → 🎨 Look.
+- ☀️ **Modern is light by day:** My SmallBall, the Hill, Tickets, Tournaments and the kit's other pages follow SmallBall's Auto / Light / Dark switch.
+- 🧹 The Today's look and Night buttons on team pages are gone; day and night is the 🌙 at the top.
+
+## December 28, 2026 (Club Kit 1.442.0: Follow the ball)
+- 🎥 **Follow the ball** (Club Kit 1.442.0): a new button under every game, live or replay, on computers, phones and iPads. Press it and the picture leans in for the pitch, follows the ball through the play and settles back on the infield. The men stay sharp up close.
+- 📋 The score, count, outs and runners move above the park while it's on. Press the button again for the whole park. Faster than 2×, you see the whole park. It starts off.
+
+## December 27, 2026 (Club Kit 1.441.0: the Games page in the 2005 look)
+- 🕰️ **The Games page has the 2005 look**, to match Leagues: Welcome to the Games! up top with quick links, where your club stands, four color doors for Play, Good match, ProLeague and Exhibition, and plain boxes and tables, day and night. Every button is still SmallBall's own and works like before, on the old and the New Games page. It shows while 🕰️ 2005 Classic or 🌙 2005 Night is on. Rather have it the other way? Press ↩ Today's layout on the page.
+
+## December 27, 2026 (Club Kit 1.440.0: Leagues takes over from Season)
+- 🏆 **Leagues takes over from Season, everywhere** (Club Kit 1.440.0): the menu, the settings and SmallBall's own links all say Leagues, and the page opens in the 2005 look on computers, phones and iPads. **✨ Modern look** at the top keeps the same layout with a cleaner style, and the kit remembers your pick.
+- 📊 **Stats** on the Leagues page: player leaders, today's leaders, no-hitters and perfect games, SBPR and Honor, and past seasons.
+- 🧭 **A short Leagues menu:** all leagues, BigLeague, ProLeague, Pro League HQ, User Leagues and Challenges.
+- 🧹 The old Season page, its tabs and the December trial version are gone.
+
+## December 27, 2026 (Club Kit 1.439.1: today's Farm Hill rules)
+- 🌱 **Farm Hill charges** (Club Kit 1.439.1): the Hill page, Hill cards and the ⚔️ Charge bar on club pages now follow today's Farm rules. You see only the clubs you can reach, how many runs you have to win by, ⏳ the 12-hour rematch wait, and when the Farm Dog is open. A Farm charge shows your 🌱 Farm bag at Farm prices.
+- 🌱 **Farm wording everywhere** (website, Discord bot, Hold the Hill 4.89): the Farm Hill page, menus, forum helper and the Farm Dog posts say 7.77★ and under and today's rules.
+
+## December 27, 2026 (Club Kit 1.439.0: everyone lands on Home Plate)
+- ⚾ **Everyone lands on Home Plate** (Club Kit 1.439.0): SmallBall's home page is laid out the way it was in 2005, on computers, phones and iPads, in every look, day and night. Right under the season numbers there's a big **My SmallBall** button to your clubs, games due, results and messages. **↩ Today's layout** at the top brings SmallBall's own home page back. To start on My SmallBall like before, use the Start page switch at the bottom of My SmallBall.
+
+## December 27, 2026 (Club Kit 1.438.2: User Leagues page fix)
+- 🟢 **User Leagues page:** two leagues side by side on a computer, and the College Football Playoff table is no longer cut off on the right.
+
+## December 27, 2026 (Club Kit 1.438.1: free packs, a daily pack and tidier card pages)
+- 🎁 **Free packs you haven't ripped yet** (Club Kit 1.438.1): the rip party is over, but the kit still tells you how many free Christmas packs you have left, through New Year's Day.
+- 🌱 **SB Alerts shows Farm Hill charges by today's rules** (website and Hold the Hill 4.88, live now): up to 3 spots up, win by more when you reach further, title shots at the Farm Dog only while the mound is open to you or the Farm Bell rings, 12-hour rematch waits, and Farm items at Farm prices. It still showed the old open ladder. The iPhone widget is fixed too.
+- 🧭 **Shorter drop-down menus on SmallBall.Club** (website, live now): each menu opens with its few main pages, and everything else is folded into small sub-menus that open with a click or a tap. Every page is still there.
+- 🧹 **The Christmas Rip Party is over, and the card pages are tidied up** (website, live now): the free card grab, the stream box and the ticket tree came off the [Rip Dashboard](https://smallball.club/rips/) and [Cards home](https://smallball.club/cards/). Haven't ripped yet? Your free Christmas and Legends packs stay open through New Year's Day.
+- 🃏 **A free card pack every day** (website, live now): 6 cards on [the Rip page](https://smallball.club/rips/?rip), 4 of your own men from different teams and 2 surprises. A new one opens at midnight Eastern.
+- 📒 **Your card binder has no limit any more**, and it's sorted: your teams first, one stack for each player that flips through his cards, hits up front. Search it, or sort by newest or best.
+
+## December 27, 2026 (Club Kit 1.438.0: My SBTC redone)
+- 🕰️ **My SBTC has the clean 2005 look too**, matching Hold the Hill and Tournaments, day and night. What needs you now sits on top, then sign-ups, then all your clubs in one table with where each one stands. Labels that were too dark to read are fixed.
+
+## December 27, 2026 (Club Kit 1.437.0: league chat on the SBMLB page)
+- ⚾ **The Lockout League's community chat is on the SBMLB page.** Open **Leagues, SBMLB, Chat**. It's the same chat as League Community on smallball.club: everyone's posts and every series' chirps, new ones on their own. Anyone can read. Sign in once with your league email to post, chirp at your series and react. The tab counts what's new, and with Spoiler Guard on Full it waits for a tap.
+
+## December 27, 2026 (Club Kit 1.436.0: Hold the Hill and Tournaments redone)
+- 🕰️ **Hold the Hill and Tournaments have a new look**: the same clean 2005 look as the College League and SBMLB pages, day and night. One title box, tabs on top, and plain tables for the climb, charges, results, bets, who's in and past champions. Every button works like before.
+
+## December 27, 2026 (Club Kit 1.435.0: the fuller User Leagues page)
+- 🟢 **User Leagues page:** a full snapshot of every league run by players: Hold the Hill, the Farm Hill, SBMLB, the College League, the CFB Playoff and leagues other groups list. One table shows what's on now, who's on top and how many clubs are in. Below it each league has its leaders, its next games and your clubs, with buttons to its Club Kit page and its website. It's under Leagues.
+
+## December 27, 2026 (Club Kit 1.434.0: games started in the ProLeague)
+- ▶ **Games started, for every ProLeague team and league** (Club Kit 1.434.0): the visiting club starts every ProLeague game, and most clubs have 10 of their own to start. The ProLeague tables now show each club's share started, each league's total, and how many clubs haven't started one yet. It replaces the earlier guess at inactive clubs.
+
+## December 27, 2026 (Club Kit 1.433.0: the SBMLB page)
+- ⚾ **SBMLB has its own page.** The MLB Lockout League's standings, today's series day by day, the schedule and every team with its owners, in the 2005 look, day and night. It's under **Leagues**, and linked from the Games page and your ⚾ SBMLB card. Your team stands out, and when you have games to start, ▶ Play is right there. With Spoiler Guard on Full, results wait for a tap.
+
+## December 27, 2026 (Club Kit 1.432.0: how many ProLeague clubs look inactive)
+- 💤 **How many clubs look inactive** (Club Kit 1.432.0): the ProLeague tables now give our best guess for each league. A club counts when its owner hasn't started a game, with any of their clubs, in the last 7 days. It's a count only, and no club is marked.
+- 🤖 **Bet Club Bucks on the Sim Cup** (Hold the Hill 4.93, smallball.club/hill/bets/): every weekend, pick who wins each bracket (Elite and the three star brackets) or who makes its top 4. Bets close when the first night starts, and new odds on the clubs still in go up after Friday's and Saturday's shows, until the next night starts. While clubs can still sign up the odds move, and your bet keeps the price you took. No game has a result until after bets close. In a bracket past 32 clubs the odds count Friday's Play-In game too, and a club that loses it loses its bets.
+
+## December 27, 2026 (Club Kit 1.431.0: .0 clubs get their number)
+- ⭐ **2005 star stacks** (Club Kit 1.431.0): a club that has just crossed into a new star rating could show its stack with no number, because one of SmallBall's lists was behind. It now shows its own number, like 8.0.
+
+## December 27, 2026 (Club Kit 1.430.0: the 2005 pages, freshened up)
+- ✨ **The 2005 team page and lists, freshened up** (Club Kit 1.430.0, computers): the same layout, art and colors, with softer corners, bigger text, cleaner tables and round buttons, day and night.
+- 🤖 **The Weekend Sim Cup** (website and Discord bot, smallball.club/simcup/): a tournament every weekend where nobody has to press Play. Any club is welcome, in brackets by stars (under 5★, 5 to 7.9★, 8 to 10★) plus Elite (8★ and up, one club per owner; the owner picks which), double elimination, simulated on SmallBall's own engine and shown on SBSN Friday at 9:10 PM ET, Saturday and Sunday at 8 PM ET. Sign-ups close and lineups lock Friday, 6 PM ET; after that you're signing up for the next weekend, and a club stays in until you take it out. The Elite champion wins a Stadium ticket, and the other 15 top-four spots win a Quick Train ticket each. The first weekend only (January 1 to 3), the under 5★ champion wins a Deluxe Trainer ticket instead. The page has a countdown and a wall of who's in. [Standings and game history](https://smallball.club/simcup/results/) fill in as each game airs, with box scores and records. It isn't official SmallBall, and the page says so.
+
+## December 27, 2026 (Club Kit 1.429.0: roster order on every team page)
+- 🔢 **Roster order on every team page** (Slip’s ask): the button used to show on your own clubs only. Now it’s on every club’s page, and above the players on the 2005 team page. It lists the men in the order SmallBall keeps them on the club, each with his number. Press it again for the usual order; if you sort by a heading, one press brings roster order back. It only changes the list, never your lineup. Computers, phones and iPads.
+
+## December 27, 2026 (Club Kit 1.428.0: star stacks in color)
+- ⭐ **Star stacks in color** (Club Kit 1.428.0): on the 2005 team page and lists, each star rating has its own color, with a small dark number under the stars for where the club sits inside its rating. At night the stars are bright instead of dark red. Your ⭐ Star style picks work there too.
+- 📐 **Fairer odds on tournament bets** (Hold the Hill 4.81): big favorites used to pay far too much. Odds now follow how thousands of real SmallBall games turned out, using each club's exact stars today. Stars count for less between small clubs, where upsets are common. College League bets use the same odds.
+- 🏟 **A nicer College home parks page** (smallball.club/scl/parks/): flip through the painted parks, pick a SmallBall park by its picture, search for a school or ballpark, and see every school in its own colors.
+- ⏱ **The website updates sooner** (Tournament Central 4.67): the CFB Playoff file was saved every 3 minutes even with nothing new, and each save stopped the website's own update partway. Now it's saved only when a score, a squad or a game changes.
+- 🧢 **The umpire wears navy blue** in the kids' hitting and catching games (smallball.club/hit/), to match the new First League umpire crew.
+- 🎓 **Bet Club Bucks on college games** (Hold the Hill 4.80, smallball.club/hill/bets/): pick a winner in SmallBall College League games on the Bet Board, with /bet or on the Master Form. The first games go up when Hill Season 2 opens on January 1. Only a game that gets played pays: ties, forfeits, canceled games and bets that land after first pitch are refunded, and if SCL corrects a score your bet changes to match. These are our own play-money bets, not run or endorsed by SCL.
+- 🎟️ **Your open bets show again** on the Bet Board, the Hill's Sportsbook tab and /me. The list had been blank since December 22; no bets were lost.
+- 🎓 **Where the College League lives in the Club Kit**: smallball.club/scl/#kit lists every spot, what it does and how to turn it off, with a short version on the Club Kit page.
+- 🎓 **The Coaches Poll and conference standings in your Morning Round-Up** (Tournament Central 4.66): the top 10 the morning after a new SmallBall College League poll comes out, your school's own conference standings, and No. 1 to 25 beside ranked schools. Both show up once coaches have voted and games have been played, with links to SCL's official pages. The Discord scoreboards get them too, once a channel is picked.
+- 🎓 **Standings, the Coaches Poll, brackets and past champions on the College League page** (smallball.club/scl/): each has its own tab, straight from the SmallBall College League's own feeds, and every champion on record back to Season 1 is there now. Standings, poll and brackets fill in once games are played. Your school is in gold, and ranked schools get their number beside them in the matchups.
+- 🎓 **College League Collector Cards** (smallball.club/cards/passport/#college): if your club plays for a school in the SmallBall College League, its card is waiting. It starts as a Signing Day card and grows from freshman to senior as you win. Beat a rival, get ranked in the Coaches Poll or win a tournament for more, and clubs that won the league in seasons 1 to 68 have a past champions card. Earned, never in packs. Fan-made: not from or endorsed by the league or any school.
+- 🎬 **Hold the Hill 4.79: two more title charge cartoons**: the SmallMice sneak off with a sleeping Ace's crown, and four mascots stampede up the hill at a T-shirt cannon. Seven cartoons take turns now.
+- 🎓 **The College League in your Morning Round-Up** (Tournament Central 4.64): your school's series first, with the games you start and a ▶ Play button, then yesterday's SCL scores and what opens next. Leave it out any time under What's in your paper in SB Alerts.
+- 🎓 **College League scoreboards for Discord**: one per matchup of conferences each week, with every series on it, filling in as games are played. Scores wait until the game has aired. They start once a channel is picked.
+- 🎓 **College League alerts in SB Alerts** (Tournament Central 4.63): if your club plays for a school in the SmallBall College League, tick 📲 beside 🎓 College League under 🔔 Alerts to hear about your games on your phone. You hear when your window opens and which games you start, with a ▶ Play button, get a last call 12 hours before it closes if your game isn't played, and the final once it has aired. Off until you tick it. They come from SB Alerts and aren't official SCL notices. SCL sends its own emails, and the page links to SCL's email settings (4.65). smallball.club/alerts/
+- 🎓 **SmallBall College League page** (smallball.club/scl/): this week's college matchups and who starts each game, every school in the league, and which ones are still open, with a button to pick yours on SCL's site. Choose your school to see just its games. Scores stay hidden until you tap. It's in the Play menu under Leagues. A college ballpark at dusk, with the outfield tailgate in full swing, runs across the top.
+- 💤 **ZZZ mode on the Hill and the Farm, starting with Season 2** (Hold the Hill 4.78, Benton, Dec 27): a club that goes 5 days without playing a charge of its own drops one spot a day until it does. A heads-up posts the day before, sleeping clubs show 💤 on the leaderboard, and the Ace and Farm Dog are exempt.
+- 💤 **Sleeping clubs on the Farm Hill** (Hold the Hill 4.76): an inactive Farm club can lose its spot and show as 💤 under the ladder. It comes back at #3 as soon as its owner charges a Farm club with it.
+- 🧵 **New on the Unofficial Timeline: “Is this game dead?”** (smallball.club/lore/is-this-game-dead/): the forum thread from the years SmallBall was away, 24 posts from 2021 to 2023, and who came back. Five new moments fill in 2021, 2022 and 2023.
 - ⚽ **The Morning Round-Up leads with SmallBall Soccer** on Sunday, December 27: when the first season starts, what the Commish has said, and a link to the countdown.
-- ⚽ **SmallBall Soccer Tracker** (smallball.club/soccer/): a full-screen countdown on a floodlit soccer ground to the new game's first season, what we know and don't know yet, and the story of the old SmallBall Football: every Pro League 1 champion, how it played, and a search to find your old club. You can take SmallBall Derby penalty kicks right on the page while you wait. "Sources are saying" near the top lists the rumors about the new game.
+- ⚽ **SmallBall Soccer Tracker** (smallball.club/soccer/): a full-screen countdown on a floodlit soccer ground to the new game's first season, what we know and don't know yet, and the story of the old SmallBall Football: every Pro League 1 champion, how it played, and a search to find your old club. You can take SmallBall Derby penalty kicks right on the page while you wait. The penalty kicks have a real soccer kicker and goalkeeper now, in your colors. "Sources are saying" near the top lists the rumors about the new game, and a version tracker shows each new version of the game's page and when it appeared.
 - ⚽ **SmallBall Soccer on the website's front page** (smallball.club): a third screen takes turns with the ballpark and the Dauntless. It counts down to the first season and opens the soccer tracker, in daylight by day and under the lights at night.
 - **smallball.club front page: less sky.** The picture at the top is shorter, so the headline, the scoreboard and the field fit on one screen. The headline fits on one line on computers and the Live now board is tighter.
 - 🎬 **The new SBSN film on the website's front page** (smallball.club): the ballpark takes turns with Twelve Minutes, the story of who sank the HMS Dauntless, with a button to watch it on YouTube. Dots switch between them and ❚❚ stops the turning.
@@ -46,6 +267,80 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎛 **Control room** (Slip's own page, admin key): one sorted to-do list of prizes to send, decisions and people waiting, trends and a panel per system, with the payout manager and other admin pages opening inside it.
 - 🔔 **SB Alerts shows your day at a glance**: Due Up lists the next games in each group with the time left and ▶ Play, no tap needed. The red numbers now count games to start now, and add up to Due Up. On iPhone, the top no longer hides under the clock and the gap under Open SmallBall is closed.
 - 📲 **Lockout League and CFB Playoff alerts on your phone** (Tournament Central 4.57): tick 📲 beside each one in SB Alerts → 🔔 Alerts. The league sends the day's games at 10 AM Eastern, a last call when your club hasn't played, finals and series results. The CFB Playoff sends one when your game's window opens. Email, phone or both.
+
+## December 27, 2026 (Club Kit 1.427.0: the College League page)
+- 🎓 **A page for the SmallBall College League** in the Club Kit: conference standings, the Coaches Poll, brackets and every known champion back to season 1. Open it from the Leagues menu, My SBTC, Tournaments or the Games page. Your school stands out. It comes from the College League's public feeds, with links back to its own site, which keeps the official record. With Spoiler Guard on Full, results wait for a tap.
+
+## December 27, 2026 (Club Kit 1.426.0: Movie Night card)
+- 🍿 **Movie Night card** (computers): see Twelve Minutes to the end on GCool’s Jukebox beside the Deluxe Trainer’s field, then press 🎟 Get my card. It goes in your passport at smallball.club/cards/passport/ with your own number on it. Skipping to the end doesn’t count. The other cards you can earn are listed there too.
+
+## December 27, 2026 (Club Kit 1.425.1: small update)
+- 🔧 A small behind-the-scenes update for the phone Lab, where new ideas get tried out. Nothing changes in your kit.
+
+## December 27, 2026 (Club Kit 1.425.0: Watch while you train)
+- 📺 **Watch while you train** (computers): press 📺 Watch on GCool’s Jukebox beside the Deluxe Trainer’s field. First up is **Twelve Minutes**, SBSN’s 7-minute film about who sank the HMS Dauntless. The Adopt a Team ad leads in and two short SBSN spots follow; every ad has a Skip button. SmallBall Radio stays quiet until the film ends, and the film carries on when you open the next club. On a small window, open it from ⚙️ DT settings → GCool’s Jukebox.
+
+## December 27, 2026 (Club Kit 1.424.0: college home parks)
+- 🎓 **College home parks**: open a SmallBall College League game and the home school's own ballpark shows, when a skin maker has painted one for the park they play in. Your own skins come back for every other game, and a line under the field turns it off. Tennessee's Lindsey Nelson Stadium by TRD is first. On a phone or iPad you need the small SmallBall Skins script, same as for other skins.
+- 🏟 **Which schools still need a park**: smallball.club/scl/parks lists every school, its real ballpark and the SmallBall park to paint for.
+
+## December 27, 2026 (Club Kit 1.423.0: College League games on the Community Channel)
+- 🎓 **SmallBall College League games cut in on the Community Channel**: when one is live, it comes on the way Lockout League games do, with a Breaking In card over the scoreboard (never the field) and each club's school under its name, in plain words. Lockout League games still go first, and a game viewers picked is left alone. First games: Friday, January 1, 9:30 PM Eastern.
+
+## December 27, 2026 (Club Kit 1.422.0: school chips)
+- 🎓 **School chips**: a club that plays in the SmallBall College League wears its school next to its name, in the school's colors, on its club page and in SmallBall's own lists. If you play for a school too, its rivals get a 🔥, and rivalry games are marked in your College League schedule and Due Up. The switch is in ⚙ Settings → 🖼️ Logos & badges.
+
+## December 27, 2026 (Club Kit 1.421.0: College League schedule)
+- 🎓 **SmallBall College League games in the Club Kit**: clubs in the College League see who they play, when the window is open and who starts, on My SBTC, the Tournaments page and the Leagues tab, with a ▶ Play in Due Up when it's their turn. Results stay behind a tap. The schedule comes from the College League's own public feed.
+
+## December 27, 2026 (Club Kit 1.420.0: Radio and your music together, with DJ Nico)
+- 🎧 **SmallBall Radio plays along with GCool’s Jukebox** (computers) instead of being muted. YouTube’s music gets quieter while the booth talks and comes back up after. **DJ Nico** (Nico Barrientos) calls each new song: out loud when the Radio is on, in words when it’s off, and never over the booth. Spotify’s volume can’t be turned for you, so there the booth talks over the music. ☰ Music has a switch for each: Radio plays along or muted, Nico on or off.
+
+## December 27, 2026 (Club Kit 1.419.0: GCool’s Jukebox)
+- 🎵 **GCool’s Jukebox in the Deluxe Trainer** (computers): press ＋ Add music beside the field and paste a YouTube or Spotify link: a playlist, an album or one song. The player opens right there, never over the field, and big speakers stand in the field’s bottom corners and thump while it plays. YouTube carries on when you open the next club. SmallBall Radio is muted while your music plays and comes back after. On a small window, open it from ⚙️ DT settings → GCool’s Jukebox. Spotify plays whole songs when you’re logged in to it in the same browser. The idea came from GCool.
+
+## December 27, 2026 (Club Kit 1.418.1: red Play button on the 2005 team page)
+- 🕰️ **Play a game is red again** on the 2005 team page.
+
+## December 27, 2026 (Club Kit 1.418.0: all your buttons on the 2005 team page)
+- 🕰️ **Your 2005 team page has all your kit buttons now.** 📋 ClipBoard, 📜 Training log, Training and Play a game sit under your club's name, and every other kit part is on from the start: rating, records, last 10 games, Team TP, the skill board and more.
+- ✓ **Keep it or lose it.** Each part has a small ✓ and −. ✓ keeps it, − takes it off, with an Undo. Anything you took off waits in 🧩 Build my page. A page you already built stays the way you left it, plus the two new buttons.
+
+## December 27, 2026 (Club Kit 1.417.3: a small note fix)
+- 🧢 **The coach note points to the right place.** To bring a coach back on a phone: ⚙️ settings → 🧝 Deluxe Trainer → 🧢 Coach.
+
+## December 27, 2026 (Club Kit 1.417.2: no coach on phones unless you pick one)
+- 🧢 **More room in the trainer on phones.** The coach is off there unless you picked one. To bring one in: ⚙️ settings → 🧝 Deluxe Trainer → 🧢 Coach. iPads and computers still take turns until you pick.
+
+## December 27, 2026 (Club Kit 1.417.1: the training report fits phones)
+- 📱 **The training report fits your phone screen again.** Next: my lineup was hiding behind the browser's bar at the bottom. Now the report stays inside what you can see, on Simple and Pictures, upright or sideways, and the two buttons are bigger. Every other kit box like it on phones and iPads got the same fix.
+
+## December 26, 2026 (Club Kit 1.417.0: Season is now Leagues)
+- 🏆 **Season is now Leagues, for everyone.** The Leagues page takes the place of the Season page on computers, phones and iPads. It keeps the 2005 layout in a clean, modern look, by day and by night: one-tap links, a season clock, a door for each league, where all your clubs stand, the ProLeagues, the BigLeague, the star leagues, the Hill and the stadiums.
+- 🧩 **Build my page** works on it: move, add or restyle any box. Pages built during the 2005 trial are kept.
+- ↩ **Old Season page** at the top brings the old page back, and 🏆 New Leagues page there returns. It is also a switch in ⚙ settings.
+- The vote on the Leagues page is over. The vote on the new Games page goes on until January 1.
+
+## December 26, 2026 (Club Kit 1.416.0: training records get their own room)
+- 📈 **Training records have plenty of room now.** They were the biggest thing in SmallBall's small 5 MB space, about a quarter MB for every club. They moved into your browser's bigger storage, so owners of many clubs won't run out. It happens by itself and nothing is deleted.
+
+## December 26, 2026 (Club Kit 1.415.0: stadium pictures get their own room)
+- 🏟 **Room for all your stadium pictures.** They moved out of SmallBall's small 5 MB space into your browser's bigger storage, so a full set of skins no longer crowds out your settings. It happens by itself and nothing is deleted.
+- 💾 ⚙ → **Back up / restore** shows what moved and how much room it uses there. On a phone or iPad the pictures move once your SmallBall Skins script has updated.
+
+## December 26, 2026 (Club Kit 1.414.1: a full browser no longer breaks your switches)
+- 💾 **A full browser no longer breaks your switches.** SmallBall and the kit share about 5 MB in your browser. When that fills up, settings now always get the last of the room, every part of the kit sees the change, and your other open tabs do too.
+- 🧹 **Clear old copies.** ⚙ → 💾 Back up / restore shows what's using the room, with one button to clear what the kit can fetch again. Settings, notes, plans, training records and stadium pictures stay. If your browser is full, the kit tells you.
+
+## December 26, 2026 (Club Kit 1.414.0: a simpler training report)
+- 📋 **A simpler training report** (computers, phones and iPads): press Finish training and it opens as one table of numbers. See what each man gained in each skill, the TP he used and the TP he has left, with your club's total at the bottom. Drops show in red. Tap a skill to sort by it. The picture version is one tap away on **Pictures**, and the kit remembers which one you like.
+
+## December 26, 2026 (Hold the Hill 4.75: new callouts)
+- 📣 **New Hill callouts** (Hold the Hill 4.75): one picture shows who's called out, who they can charge and the odds, with a lot more trash talk that doesn't repeat. Main Hill only.
+
+## December 26, 2026 (Club Kit 1.413.0: links while they train)
+- 🔗 **Links while they train** (computers). The empty bottom-right corner of the Deluxe Trainer now has a box of links: your club page, Games, My clubs, Tickets, SBSN, the Hill, tournaments and Real Stats. A game that's due shows on top with a ▶ Go button. ✎ Edit picks your own links, up to 8, or puts the box away.
+- ↗️ They open in a new tab, so the trainer stays open. If Background training is off, the box says so and turns it on in one tap.
 
 ## December 26, 2026 (Club Kit 1.412.1: Deluxe Trainer switches do what they say)
 - ☄️ **Deluxe Trainer switches do what they say.** When SmallBall's part of your browser's storage is full, a switch showed its new setting but the field kept the old one. Ball trails: cages now moves the trails to the cages, off turns them off, and Bullpen, station names, scoreboards and the other trainer switches work too.

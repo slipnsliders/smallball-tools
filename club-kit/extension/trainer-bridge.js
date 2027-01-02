@@ -286,6 +286,23 @@
     const a = DTW.team !== t.teamId ? 1 : Math.min(1, 1 - ((performance.now() - DTW.t0) / 1000 - 7) / 0.9); if (!(a > 0)) return;
     g.save(); g.globalCompositeOperation = "source-over"; g.globalAlpha = a; g.drawImage(p, 325, 298, 260, 150); g.restore();
   }
+  // 🩹 Pictures come back by themselves (N*S, Dec 28: men, field and names gone, only shadows and numbers left). When the browser's
+  // graphics restart (a driver hiccup, sleep, a heavy tab), every picture a page has drawn ahead of time goes blank, and DT and the
+  // kit draw the men, the field and the boards ahead of time. A small gold square drawn the same way tells on it: when it is blank,
+  // the kept pictures are thrown out and drawn again. Nothing about the training is touched.
+  const DTG = { c: null, p: null, at: 0 };
+  function dtHealNow(t) {
+    DTG.at = 0; if (t.spr && t.spr.cache instanceof Map) t.spr.cache.clear();
+    t.__sbxLookK = ""; DTPN.c = DTPN.src = null; DTCP.c = null; DTB.C = {}; DTN_C.clear(); DTJ.c = null; DTPL.img = DTPL.c = null;
+  }
+  function dtHeal(t) {
+    const now = performance.now(); if (now - DTG.at < 1000) return; DTG.at = now;
+    const mk = () => { const c = document.createElement("canvas"); c.width = c.height = 300; const x = c.getContext("2d"); x.fillStyle = "#ffd23a"; x.fillRect(0, 0, 300, 300); c.addEventListener("contextrestored", () => { if (DTG.c === c) { DTG.c = null; const d = dtNow(); if (d) dtHealNow(d); } }); return c; };
+    if (!DTG.c) { DTG.c = mk(); return; }
+    if (!DTG.p) { DTG.p = document.createElement("canvas"); DTG.p.width = DTG.p.height = 2; }
+    const x = DTG.p.getContext("2d", { willReadFrequently: true }); x.clearRect(0, 0, 2, 2); x.fillStyle = "#fff"; x.fillRect(0, 0, 1, 2); x.drawImage(DTG.c, 0, 0, 300, 300, 1, 0, 1, 2);
+    const d = x.getImageData(0, 0, 2, 1).data; if (d[3] && !d[7]) { DTG.c = null; dtHealNow(t); }   // the white half proves the test itself drew
+  }
   // 🧱 One outfield wall on the Modern field (Slip, Dec 21: "Fence is peeling off in modern DT"): the Modern picture has its own
   // padded wall painted in, a little wider than DT's grey wall pieces, so the two showed side by side at the ends. On Modern the
   // kit blanks DT's wall pieces (same size, see-through) and the painted wall is the only one; back to classic puts them back.
@@ -556,6 +573,30 @@
     };
   }
   function dtbQuiet(t) { const B = t.boards, I = t.img, keep = {}; if (!B || !I) return null; for (const bd in DTB_AT) if (I["display_" + bd] && typeof B[bd] === "string") { keep[bd] = B[bd]; B[bd] = ""; } return keep; }
+  // 🔊 GCool's Jukebox speakers (GCool, Dec 27: "Some big speakers"): two stacks in the field's bottom corners, outside the track,
+  // while the kit's jukebox is open (html[data-sbx-juke], set by kit.js). Painted under the men, so nobody is ever covered. The
+  // cones thump at a steady beat while music plays (the kit can't hear the song); still with "reduce motion" on.
+  const DTJ = { c: null, still: window.matchMedia("(prefers-reduced-motion: reduce)") };
+  function dtJukeBox() {   // the stack without its cones, 46 × 104 at 3 dots per field point
+    const c = document.createElement("canvas"); c.width = 138; c.height = 312; const x = c.getContext("2d"); x.scale(3, 3);
+    for (const [y, h] of [[1, 36], [38, 65]]) { const g = x.createLinearGradient(0, 0, 46, 0); g.addColorStop(0, "#3b4252"); g.addColorStop(0.18, "#1b2330"); g.addColorStop(1, "#0c1018");
+      x.fillStyle = g; x.strokeStyle = "#05070b"; x.lineWidth = 1; x.beginPath(); x.roundRect(1, y, 44, h, 4); x.fill(); x.stroke();
+      x.strokeStyle = "#e0a526"; x.lineWidth = 1; x.beginPath(); x.roundRect(3, y + 2, 40, h - 4, 3); x.stroke();
+      x.fillStyle = "#8a95a3"; for (const a of [5.5, 40.5]) for (const b of [y + 4.5, y + h - 4.5]) { x.beginPath(); x.arc(a, b, 0.9, 0, 7); x.fill(); } }
+    return c;
+  }
+  function dtJuke(t) {
+    const v = document.documentElement.dataset.sbxJuke, g = t.g; if (!v || !g) return; const c = DTJ.c || (DTJ.c = dtJukeBox());
+    const b = v === "2" && !DTJ.still.matches ? Math.exp(-((performance.now() % 500) / 500) * 5) : 0;
+    g.save(); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.imageSmoothingQuality = "high";
+    for (const x0 of [3, 975]) { const y0 = 661;
+      g.fillStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.ellipse(x0 + 25, y0 + 102, 26, 5, 0, 0, 7); g.fill(); g.drawImage(c, x0, y0, 46, 104);
+      for (const [cy, r, k] of [[19, 11, 0.6], [57, 13, 1], [86, 13, 1]]) { const y = y0 + cy, x = x0 + 23, q = r * (1 + 0.1 * b * k);
+        g.fillStyle = "#05070b"; g.beginPath(); g.arc(x, y, r + 2, 0, 7); g.fill(); g.strokeStyle = "#7f8aa0"; g.lineWidth = 1; g.stroke();
+        const gr = g.createRadialGradient(x - 2, y - 3, 1, x, y, q); gr.addColorStop(0, "#5b6573"); gr.addColorStop(0.55, "#2a3340"); gr.addColorStop(1, "#111720"); g.fillStyle = gr; g.beginPath(); g.arc(x, y, q, 0, 7); g.fill();
+        g.fillStyle = b > 0.3 ? "#ffd27a" : "#e0a526"; g.beginPath(); g.arc(x, y, q * 0.34, 0, 7); g.fill(); } }
+    g.restore();
+  }
   function dtCagesUnder(t) {
     const g = t.g; if (!g || DTC.team !== t.teamId) return;
     const ct = dtcList("ct", "contact"), sk = dtcList("sk", "skill");
@@ -709,8 +750,10 @@
   function dsbRange(kind) { let v = null; try { v = localStorage.getItem("sbx-dt-board-rg-" + kind); } catch (_) {} return DSB_RG.find((x) => x[0] === v) || DSB_RG[kind === "loss" ? 2 : 0]; }
   function dsbHist(t, R, days) {
     const now = Date.now(), start = now - days * 864e5;
-    if (DSBH.team !== t.teamId || now - DSBH.at > 15000) { DSBH.team = t.teamId; DSBH.at = now; DSBH.K = [];
-      try { DSBH.K = (((JSON.parse(localStorage.getItem("sbx-tplog-v1") || "{}") || {})[t.teamId] || {}).skh || []).filter((k) => k && k.sk); } catch (_) {} }
+    if (DSBH.team !== t.teamId || now - DSBH.at > 15000) { if (DSBH.team !== t.teamId) DSBH.K = []; DSBH.team = t.teamId; DSBH.at = now;
+      const use = (v) => { try { const K = (((JSON.parse(v || "{}") || {})[t.teamId] || {}).skh || []).filter((k) => k && k.sk); if (K.length && DSBH.team === t.teamId) DSBH.K = K; } catch (_) {} };
+      use(localStorage.getItem("sbx-tplog-v1"));   // 🗄 since Dec 26 the records are in the browser's database (kit.js, "The big store"); page storage only where there is none
+      try { const q = indexedDB.open("sbx-kit-save", 1); q.onupgradeneeded = () => q.result.createObjectStore("s"); q.onsuccess = () => { try { const r = q.result.transaction("s", "readonly").objectStore("s").get("b:sbx-tplog-v1"); r.onsuccess = () => { q.result.close(); if (r.result) use(r.result.v); }; r.onerror = () => q.result.close(); } catch (_) { q.result.close(); } }; } catch (_) {} }
     const K = DSBH.K.slice(), sk = {}, b0 = {};
     if (DTK.base && DTK.team === t.teamId) { for (const id of Object.keys(DTK.base)) b0[id] = DTK.base[id].s; K.push({ at: DTK.at, sk: b0 }); }
     K.sort((a, b) => a.at - b.at); let bi = 0; for (let i = 0; i < K.length; i++) { if (K[i].at <= start) bi = i; else break; }
@@ -855,7 +898,7 @@
   // flickered.) The 5 ms guess is only left for a man drawn outside draw().
   function dtxHook(t) {
     if (t.__sbxDtx) return; t.__sbxDtx = true;
-    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { const nw = performance.now(), nf = this.__sbxNewF; if (nf == null ? nw - (this.__sbxNumAt || 0) > 5 : nf) { if (nf) this.__sbxNewF = false; try { dtSkin(this); dtLook(this); } catch (_) {} try { if (dtWelcomeOn()) dtLookHide(this); } catch (_) {} try { dtPlate(this); } catch (_) {} try { dtPen(this); } catch (_) {} if (dtRoomy()) dtRestNums(this); if (dtCageTagOn()) dtCageTags(this); try { if (dtCagesOn()) dtCagesUnder(this); dtcCageTails(this); } catch (_) {} try { dtnField(this); } catch (_) {} if (dtWelcomeOn()) dtWelcome(this); if (dtHeatOn()) dtHeat(this); } this.__sbxNumAt = nw; } catch (_) {} try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
+    if (typeof t.drawMan === "function") { const dm = t.drawMan; t.drawMan = function (m, ...a) { try { const nw = performance.now(), nf = this.__sbxNewF; if (nf == null ? nw - (this.__sbxNumAt || 0) > 5 : nf) { if (nf) this.__sbxNewF = false; try { dtHeal(this); } catch (_) {} try { dtSkin(this); dtLook(this); } catch (_) {} try { if (dtWelcomeOn()) dtLookHide(this); } catch (_) {} try { dtPlate(this); } catch (_) {} try { dtJuke(this); } catch (_) {} try { dtPen(this); } catch (_) {} if (dtRoomy()) dtRestNums(this); if (dtCageTagOn()) dtCageTags(this); try { if (dtCagesOn()) dtCagesUnder(this); dtcCageTails(this); } catch (_) {} try { dtnField(this); } catch (_) {} if (dtWelcomeOn()) dtWelcome(this); if (dtHeatOn()) dtHeat(this); } this.__sbxNumAt = nw; } catch (_) {} try { if (dtPiesOn()) dtPie(this, m); } catch (_) {}
       const k = dtSizeK(), g = this.g; if (k === 1 || !g || !m || !isFinite(m.x) || !isFinite(m.y)) return dm.call(this, m, ...a);
       g.save(); try { g.translate(m.x, m.y); g.scale(k, k); g.translate(-m.x, -m.y); return dm.call(this, m, ...a); } finally { g.restore(); } }; }
     try { dtHeatHook(t); } catch (_) {} try { dtCagesHook(t); } catch (_) {} try { dtbHook(t); } catch (_) {}
@@ -1045,6 +1088,7 @@
     if (id === "gun") return n * (1.3 + 1.8 * pace / Math.sqrt(n)); if (id === "circle") return n < 2 ? Infinity : n * (1.2 + pace);
     if (id === "dia") return 6; return (id === "pen" ? 2.1 : id === "lane" ? 2.2 : id === "track" ? 2 : 1.6) * pace;
   }
+  /*@@PHONE_LAB@@*/
   const etaFix = (id) => { const l = ETA.L[id]; return l ? (l.x + 12) / (l.r + 12) : 1; };
   const etaDead = (id) => { const l = ETA.L[id]; return !!l && l.x > 8 && l.r < 0.5; };   // men standing there spend no TP
   const etaAt = (m) => (m.slot && m.slot.st ? m.slot.st.id : m.mode === "run" || m.run ? "track" : m.post && m.mode !== "walk" ? "dia" : "");
@@ -1756,7 +1800,7 @@
     const fm = (t.srv.fitMax && t.srv.fitMax()) || 100, act = t.men[t.active];
     const men = (t.men || []).filter((m) => m && m.pid != null).map((m) => { const c = t.srv.card(m.pid) || {}, b = DTK.base && DTK.base[m.pid], s = dtLiveS(t, m.pid, c), w = dtWhere(m);
       return { pid: m.pid, name: m.name, s, g: b ? s.map((v, j) => Math.max(0, Math.round(v) - b.s[j])) : null, tp: Math.max(0, Math.round(+t.srv.fitLeft(m.pid) || 0)), mood: Math.round(+c.mood || 0), w: w[0], wl: w[1], act: m === act, sched: m.sched || null, au: !!m.auto, st: (DTK.st && DTK.st[m.pid]) || null, mx: MX.cur[m.pid] || null, ...dtLeak(m.pid, s) }; });
-    const v = JSON.stringify({ team: t.teamId, fm, auto: !!t.auto, sp: DSP.lv, held: Date.now() - DSP.held < 4000, eff: Math.round(DSP.eff * 10) / 10, boards: t.boards || null, men });
+    const v = JSON.stringify({ team: t.teamId, fm, per: dtPer(t), auto: !!t.auto, sp: DSP.lv, held: Date.now() - DSP.held < 4000, eff: Math.round(DSP.eff * 10) / 10, boards: t.boards || null, men });
     if (v !== dtMenSig) { dtMenSig = v; r.dataset.sbxDtMen = v; }
   } catch (_) {} }
   setInterval(dtMenPub, 500);

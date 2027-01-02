@@ -51,19 +51,19 @@
 
   // ---------- settings ----------
   const PRESETS = {
-    balanced: { label: "⚖️ Balanced", w: { bc: 5, bs: 5, bp: 5, r: 4, d: 5, tp: 0 }, order: "classic", tip: "A bit of everything." },
+    balanced: { label: "⚖️ Balanced", w: { bc: 5, bs: 5, bp: 5, r: 4, d: 5, tp: 0 }, order: "classic", tip: "A bit of everything: a plain place to start." },
     moneyball: { label: "📊 Moneyball", w: { bc: 8, bs: 7, bp: 4, r: 2, d: 4, tp: 0 }, order: "best", tip: "Get on base. Contact and batting skill first." },
     smallball: { label: "🏃 Small Ball", w: { bc: 7, bs: 4, bp: 1, r: 9, d: 6, tp: 0 }, order: "speed", tip: "Speed and contact, and a good glove." },
     power: { label: "💥 Power", w: { bc: 3, bs: 4, bp: 10, r: 2, d: 3, tp: 0 }, order: "classic", tip: "Swing for the fences." },
     defense: { label: "🧤 Defense first", w: { bc: 4, bs: 4, bp: 3, r: 3, d: 10, tp: 0 }, order: "classic", tip: "Best gloves and arms on the field." },
-    passive: { label: "🔋 Passive Training", w: { bc: 4, bs: 4, bp: 4, r: 3, d: 4, tp: 10 }, order: "classic", tip: "Play the men with the most TP so it gets spent." },
+    passive: { label: "🔋 Passive Training", w: { bc: 4, bs: 4, bp: 4, r: 3, d: 4, tp: 6 }, order: "classic", tip: "Play the men with the most TP so it gets spent. A rested arm can start over your best one." },
   };
   const SLIDERS = [
     ["bc", "Contact", "BC: puts the ball in play"],
     ["bs", "Batting skill", "BS: quality of contact"],
     ["bp", "Power", "BP: extra bases and homers"],
-    ["r", "Speed", "R: on the bases and in the field"],
-    ["d", "Defense", "How much the glove and arm matter at each position"],
+    ["r", "Speed", "R: on the bases. His speed in the field is part of Defense"],
+    ["d", "Defense", "How much fielding (glove, arm, speed) matters against his bat"],
     ["tp", "Training (TP)", "Passive Training: start the men with the most TP"],
   ];
   const ORDERS = { classic: "Classic (table-setters 1–2, power 3–5)", best: "Best hitters at the top", speed: "Speed at the top", keep: "Keep my order" };
@@ -139,10 +139,13 @@
     const D0 = POSW_DEF[n], g = q.g ?? D0.g, a = q.a ?? D0.a, sp = q.s ?? D0.s, t = g + a + sp;
     return t ? (g * glove(p) + a * arm(p) + sp * spd(p)) / t : 0;
   }
+  // Fielding counts most up the middle (SS, CF) and least at 1B, so a bat with a weak glove goes to first instead of the best glove there
+  // (Dec 28 preset audit). Plain baseball, kept loose on purpose: a share of the Defense slider, used until the owner moves that spot's own.
+  const POSD = { "1B": 0.5, "2B": 0.8, SS: 1, "3B": 0.8, LF: 0.8, CF: 1, RF: 0.8, C: 0.8 }, defW = (n, d) => Math.round(2 * d * (POSD[n] ?? 1)) / 2;
   function value(p, posName, w, tpN) {
     const pw = w.pw || {};
     if (posName === "P") { const q = pw.P || {}, pit = q.pit ?? 10, bat = q.bat ?? 10; return 0.3 * pit * S(p, "pitch_skill") + 0.03 * bat * offense(p, w) + (w.tp / 5) * tpN(p); }
-    const dW = pw[posName] && pw[posName].d != null ? pw[posName].d : w.d;
+    const dW = pw[posName] && pw[posName].d != null ? pw[posName].d : defW(posName, w.d);
     return offense(p, w) + (dW / 5) * defOf(p, posName, pw) + (w.tp / 5) * tpN(p);
   }
 
@@ -308,6 +311,7 @@
   #sbx-build .presets .plbl { font: 800 10.5px/1 ui-monospace, monospace; letter-spacing: .08em; color: #fde68a; text-transform: uppercase; align-self: center; margin: 0 2px 0 4px; }
   #sbx-build .presets button.mine { border-color: #facc15; color: #fde68a; } #sbx-build .presets button.mine.on { color: #1b1300; } #sbx-build .presets button.empty { border-style: dashed; opacity: .75; }
   #sbx-build .ubar { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; padding: 8px 10px; border-radius: 10px; background: rgba(250,204,21,.1); border: 1px solid rgba(250,204,21,.4); font-size: 12.5px; }
+  #sbx-build .ubar > span:first-child { flex: 1 1 220px; min-width: 0; }
   #sbx-build .ubar input { font: 700 13px system-ui, sans-serif; border-radius: 8px; border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.25); color: inherit; padding: 5px 8px; width: 170px; } #sbx-build .ubar .ok { color: #86efac; font-weight: 700; } #sbx-build .ubar .chg { color: #fcd34d; font-weight: 700; }
   #sbx-build details.posw summary { cursor: pointer; font: 800 13.5px/1.3 system-ui, sans-serif; color: #fde68a; } #sbx-build details.posw summary span { font-weight: 500; color: #eef2ff; opacity: .7; margin-left: 6px; }
   #sbx-build .posw .pwhint { font-size: 12px; opacity: .8; margin: 6px 0 8px; }
@@ -354,11 +358,11 @@
   function posWeights(c) {
     const pw = c.pw || {}, rng = (pos, k, v, max, step, tip) => `<label title="${esc(tip)}"><input type="range" min="0" max="${max}" step="${step}" data-pw="${pos}:${k}" value="${v}"><b>${v}</b></label>`;
     const rows = Object.keys(POSW_DEF).map((pos) => { const q = pw[pos] || {}, D0 = POSW_DEF[pos], set = !!pw[pos];
-      return `<tr class="${set ? "set" : ""}"><th>${pos}</th><td>${rng(pos, "g", q.g ?? D0.g, 10, 0.5, "Glove at " + pos)}</td><td>${rng(pos, "a", q.a ?? D0.a, 10, 0.5, "Arm (throwing) at " + pos)}</td><td>${rng(pos, "s", q.s ?? D0.s, 10, 0.5, "Speed / range at " + pos)}</td><td>${rng(pos, "d", q.d ?? c.w.d, 10, 1, "How much defense matters at " + pos + " compared with his bat (the Defense slider is the default)")}</td></tr>`; }).join("");
+      return `<tr class="${set ? "set" : ""}"><th>${pos}</th><td>${rng(pos, "g", q.g ?? D0.g, 10, 0.5, "Glove at " + pos)}</td><td>${rng(pos, "a", q.a ?? D0.a, 10, 0.5, "Arm (throwing) at " + pos)}</td><td>${rng(pos, "s", q.s ?? D0.s, 10, 0.5, "Speed / range at " + pos)}</td><td>${rng(pos, "d", q.d ?? defW(pos, c.w.d), 10, 0.5, "How much defense matters at " + pos + " compared with his bat (starts from the Defense slider: most at SS and CF, least at 1B)")}</td></tr>`; }).join("");
     const P = pw.P || {};
     const prow = `<tr class="${pw.P ? "set" : ""}"><th>P</th><td colspan="2">${rng("P", "pit", P.pit ?? 10, 10, 1, "How much his Pitching counts for the mound")}<span class="pl">Pitching</span></td><td colspan="2">${rng("P", "bat", P.bat ?? 10, 10, 1, "How much the pitcher's bat counts")}<span class="pl">His bat</span></td></tr>`;
     return `<details class="posw"${ST.pwOpen !== false ? " open" : ""}><summary>🎚 Weight each position <em>Set what matters at every spot</em> <span>${Object.keys(pw).length ? Object.keys(pw).length + " customized" : "built-in mix"}</span></summary>` +
-      `<div class="pwhint">What matters at each spot when ⚡ Optimize picks who plays where. Glove, Arm and Speed are shares (only how they compare matters); <b>Defense</b> is how much the glove counts there against his bat.</div>` +
+      `<div class="pwhint">What matters at each spot when ⚡ Optimize picks who plays where. Glove, Arm and Speed are shares (only how they compare matters); <b>Defense</b> is how much the glove counts there against his bat. It starts from your Defense slider, highest at SS and CF and lowest at 1B. Change any of it to fit your men.</div>` +
       `<table><thead><tr><th></th><th>🧤 Glove</th><th>💪 Arm</th><th>🏃 Speed</th><th>🛡️ Defense</th></tr></thead><tbody>${rows}${prow}</tbody></table>` +
       `<button class="bb" data-pwreset type="button">↺ Back to the built-in mix</button></details>`;
   }
@@ -424,8 +428,13 @@
     const order = form.order.map((id, k) => `<li data-ord="${k}"><b>${k + 1}</b>${id ? chip(id, null, c, posOf(id)) : '<div class="chip">?</div>'}</li>`).join("");
     const U = uGet(), cur = /^u\d$/.test(c.preset) ? U[+c.preset[1]] : null;
     const pre = `<span class="plbl">⭐ My presets</span>` + U.map((u, i) => u ? `<button data-preset="u${i}" class="mine${c.preset === "u" + i ? " on" : ""}" title="Your preset: tap to use it">⭐ ${esc(u.name)}</button>` : `<button data-uslot="${i}" class="empty" title="Save your current settings here">＋ Custom ${i + 1}</button>`).join("") +
-      `<span class="plbl" title="General styles, the same for every team">Ready-made</span>` + Object.entries(PRESETS).map(([k, v]) => `<button data-preset="${k}" class="${c.preset === k ? "on" : ""}" title="${esc(v.tip)}">${v.label}</button>`).join("") + (c.mix ? `<button data-preset="mix" class="mine" title="Bring back the slider changes you had before you picked a preset">↩ My last sliders</button>` : "") +
+      `<span class="plbl" title="General styles, the same for every team. Try one, then make it yours">Ready-made starters</span>` + Object.entries(PRESETS).map(([k, v]) => `<button data-preset="${k}" class="${c.preset === k ? "on" : ""}" title="${esc(v.tip)}">${v.label}</button>`).join("") + (c.mix ? `<button data-preset="mix" class="mine" title="Bring back the slider changes you had before you picked a preset">↩ My last sliders</button>` : "") +
       (cur ? `<div class="ubar">⭐ <input data-uname maxlength="24" value="${esc(cur.name)}" title="Rename this preset"><span class="${uSame(cur, c) ? "ok" : "chg"}">${uSame(cur, c) ? "✅ saved" : "changed since saved"}</span><button class="bb go" data-usave>💾 Save my settings into it</button><button class="bb" data-uclear title="Empty this slot">🗑</button></div>` : "");
+    // You're the manager: a ready-made style is only a start, so the kit says so and one press makes it the owner's own preset
+    const slot = U.findIndex((u) => !u), mine = (t) => `<div class="ubar"><span>${t}</span>${!cur && slot >= 0 ? `<button class="bb go" data-uslot="${slot}" title="Saves these settings as your own preset. Then change and name it any way you like">⭐ Make it my own</button>` : ""}</div>`;
+    const nudge = PRESETS[c.preset] ? mine("🧢 <b>This is only a starting point.</b> It doesn't know your men, and you do. Move the sliders to how you want to play.")
+      : !cur ? mine("🧢 <b>These are your own settings.</b> Keep them as a preset to use on any team.")
+      : uSame({ w: PRESETS.balanced.w, order: "classic", p9: true, pw: {} }, c) ? mine("🧢 <b>Your preset still has the starting settings.</b> You're the manager: move a few sliders to how you want to play, then save.") : "";
     const sl = SLIDERS.map(([k, label, tip]) => `<label title="${esc(tip)}"><span>${label}</span><input type="range" min="0" max="10" step="1" data-w="${k}" value="${c.w[k]}"><b>${c.w[k]}</b></label>`).join("");
     el.innerHTML = `<div class="bh"><div class="xb-t"><h3>🧩 Lineup Builder</h3><div class="xb-sub">Drag men between spots, the bench and the batting order (or tap one, then another). It fills SmallBall's form below; nothing is saved until you press <b>Save</b>.</div></div>` +
       `<button class="bb go" data-act="opt" title="Build the lineup and batting order with your settings">⚡ Optimize my way</button>` +
@@ -433,7 +442,7 @@
       `<button class="bb pwb" data-act="posw" title="Tell ⚡ Optimize what matters at every position">🎚 Position weights</button>` +
       (ST.snapshot ? `<button class="bb" data-act="undo" title="Put the form back the way it was before your changes">↺ Undo my changes</button>` : "") + "</div>" + liveBar + preBar + (LA ? LA.panel(team) : "") +
       savedRow(c, form) +
-      (ST.open ? `<div class="cust"><div class="presets">${pre}</div><div class="sl">${sl}</div>` + posWeights(c) + `<div class="rules">` +
+      (ST.open ? `<div class="cust"><div class="presets">${pre}${nudge}</div><div class="sl">${sl}</div>` + posWeights(c) + `<div class="rules">` +
         `<label>Batting order: <select data-order>${Object.entries(ORDERS).map(([k, v]) => `<option value="${k}"${c.order === k ? " selected" : ""}>${v}</option>`).join("")}</select></label>` +
         `<label><input type="checkbox" data-p9${c.p9 ? " checked" : ""}> Pitcher bats 9th</label>` +
         `<label><input type="checkbox" data-oo${c.orderOnly ? " checked" : ""}> Only change the batting order</label>` +
@@ -688,7 +697,7 @@
     let fx = null; try { fx = JSON.parse(sessionStorage.getItem("sbx-lu-fix") || "null"); } catch (_) {}
     if (fx && String(fx.team) === String(team) && ST.el && Date.now() - (fx.at || 0) < 120000) {
       try { sessionStorage.removeItem("sbx-lu-fix"); } catch (_) {}
-      setTimeout(() => ST.el.scrollIntoView({ behavior: "smooth", block: "start" }), 300);
+      if (window.__sbxLuShow) window.__sbxLuShow(team); else setTimeout(() => ST.el.scrollIntoView({ behavior: "smooth", block: "start" }), 300);   // kit.js opens the tab it is on
       const p = preGet(team), now = readForm(ST.byName);
       if (fx.mode === "opt") { const conf = cfg(team), t = optimize({ ...now, byId: ST.byId }, conf); ST.why = explain(t, conf); await change(t, "Built with " + esc(cfgName(conf)) + "."); preClose(team); }
       else if (fx.mode === "edit") { msg("🧩 Drag men around, or use ↩️ / ⚡ above. Press <b>Save</b> below when it looks right."); }

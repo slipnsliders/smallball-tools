@@ -1,0 +1,65 @@
+# 🎓 College League robot: about every 10 minutes, copies the SmallBall College League's public feeds (games and results,
+# standings, Coaches Poll, brackets, honors, past champions) into docs/scl/ (scripts/scl-schedule.mjs) for smallball.club/scl/,
+# the Club Kit, SBSN, the Round-Up and Discord. No secret. Commits only those files, as "College League schedule update", and
+# only when something changed (or every 3 hours to show it still checks).
+# GitHub starts scheduled jobs hours late, so each run keeps reading for 5 and a half hours and then starts the next one itself.
+# 📊 While it's up it also keeps the Player leaders and Real Stats robots to their half hour: GitHub was starting those 5 to 8 hours
+# apart too, so scripts/kick-robots.sh starts either one when its newest run began 30 or more minutes ago and none is going.
+# It starts the Season snapshot robot every 20 minutes the same way, so a season's last tables are saved close to its end.
+# The timer below only brings it back if that chain ever breaks. To stop it: Actions > College League schedule > Disable workflow.
+name: College League schedule
+
+on:
+  schedule:
+    - cron: "13,43 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write   # to start the next run and the stats robots
+
+concurrency:
+  group: scl-schedule
+  cancel-in-progress: false
+
+jobs:
+  schedule:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main   # today's main, not main as it was when this run was queued
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Copy the feeds every 10 minutes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "SmallBall Tools robot"; git config user.email "robot@users.noreply.github.com"
+          save() {   # a push that fails is tried again on the next reading
+            git add docs/scl/*.json; git diff --cached --quiet || git commit -q -m "College League schedule update"
+            for i in 1 2 3; do
+              if git pull -q --rebase --autostash origin main && git push -q origin HEAD:main; then return 0; fi
+              git rebase --abort 2>/dev/null || true; sleep 5
+            done
+            echo "::warning::Couldn't push this time, trying again on the next reading"; return 1
+          }
+          end=$(( $(date +%s) + 19800 )); good=0; dirty=0
+          while :; do
+            t=$(date +%s)
+            if out=$(node scripts/scl-schedule.mjs 2>&1); then good=1; else echo "::warning::This reading failed"; fi
+            echo "$(date -u +%H:%M) $out"
+            case "$out" in *"Saved "*) dirty=1;; esac
+            if [ $dirty = 1 ] && save; then dirty=0; fi
+            bash scripts/kick-robots.sh || true   # never stops the College League copy
+            [ $(( t + 600 )) -lt $end ] || break
+            sleep $(( t + 600 - $(date +%s) > 0 ? t + 600 - $(date +%s) : 1 ))
+          done
+          [ $good = 1 ]   # no reading worked: show the run as failed
+      - name: Start the next run
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run scl-schedule.yml --ref main --repo "$GITHUB_REPOSITORY"

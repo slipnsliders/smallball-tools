@@ -1,5 +1,5 @@
 {
- "updated": 1798257001479,
+ "updated": 1798829536528,
  "list": [
   {
    "slug": "sbtc-slow-pitch-major-league",
@@ -11,9 +11,9 @@
    "kinds": "BigLeague",
    "stars": "7–10★ clubs",
    "wave": 60,
-   "signupClose": 1798898400000,
-   "start": 1798898700000,
-   "clubs": 8,
+   "signupClose": 1799071200000,
+   "start": 1799071500000,
+   "clubs": 13,
    "status": "signups",
    "finished": 0,
    "champ": null,
@@ -29,9 +29,9 @@
    "kinds": "BigLeague",
    "stars": "0–6★ clubs",
    "wave": 60,
-   "signupClose": 1798898400000,
-   "start": 1798898700000,
-   "clubs": 5,
+   "signupClose": 1799071200000,
+   "start": 1799071500000,
+   "clubs": 2,
    "status": "signups",
    "finished": 0,
    "champ": null,

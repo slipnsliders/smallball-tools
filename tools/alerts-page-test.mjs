@@ -63,6 +63,14 @@ await Promise.all([
     await p.click("#ev-we"); await p.waitForTimeout(300); ok(last()._we === "yes" && await p.isChecked("#ev-we"), "email on"); await p.click('[data-w="pw"]'); await p.waitForTimeout(300); ok(last()._px === "mdcftrphlbw" && last()._we === undefined, "phone on, nothing else touched");
     await p.$eval("#way", (e) => e.scrollIntoView()); await X.pic("7-world"); await p.click("#b-mailall"); await p.waitForTimeout(300); ok(last()._we === "no", "Turn off all emails covers it"); ok(!X.errs.length, "no page errors " + X.errs); await X.done();
   })(),
+  (async () => { // 🎓 College League
+    const X = await open(full, { scl: "no", push: "md" }), { p } = X, last = () => { const L = X.sent.filter((x) => x.do === "prefs"); return JSON.parse(L[L.length - 1].prefs); };
+    await p.click("#tab-set"); await p.waitForTimeout(300); ok(/College League/.test(await p.innerText("#way")) && /not official SCL notices/.test(await p.innerText("#way")) && !(await p.isChecked('[data-w="pg"]')), "College League: its own row, off to start, labelled as ours");
+    ok(!(await p.$("#ev-sc")) && await p.$eval('#way a[href*="scl.smallball.fans"]', (a) => a.href) === "https://scl.smallball.fans/owner/notifications", "no email tick: a link to SCL's own email settings");
+    await p.click('[data-w="pg"]'); await p.waitForTimeout(300); ok(last()._px === "mdg" && last()._sc === undefined, "phone on, nothing else touched"); await p.$eval("#way", (e) => e.scrollIntoView()); await X.pic("8-college");
+    await p.click("#b-mailall"); await p.waitForTimeout(300); ok(last()._px === "mdg", "Turn off all emails leaves the phone alone"); ok(!X.errs.length, "no page errors " + X.errs); await X.done();
+    const Y = await open(full); await Y.p.click("#tab-set"); await Y.p.waitForTimeout(300); ok(!/College League/.test(await Y.p.innerText("#way")), "no school, no row"); await Y.done();
+  })(),
   (async () => { // emails
     const X = await open(full), { p } = X; const last = () => JSON.parse(X.sent.filter((x) => x.do === "prefs").pop().prefs);
     await p.click("#tab-set"); await p.waitForTimeout(300); await X.pic("4-alerts-emails"); ok(!(await p.isVisible("#c-due")) && await p.isVisible("#c-mail"), "Alerts tab");

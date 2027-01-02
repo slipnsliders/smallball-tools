@@ -1,0 +1,18 @@
+// ⚾ Standard Sim Cup Ball: every call an owner can make, what each choice does, and the ready-made plans. Used by the Sim Cup Manager
+// (manager/) and by the "Sim Cup Ball" part of ../simcup/, so the two always say the same. The words (go, pick, late...) must match
+// SIM_CALLS in discord-bot/worker.js and simcup-ball.js in the private kit.
+// a call: [key, title, [value, button, what happens, lane bars [from inning, to inning, words, colour]]]
+(function () {
+window.SIM_CALLS = [
+['steal','Steals',[['go','Green light','Men run whenever the race looks close.',[[1,9,'Running','r']]],['pick','Pick spots','Only when he should make it.',[[1,9,'Safe bets only','s']]],['late','Late and close','They hold until the 7th, then run in close games.',[[7,9,'Running','r']]],['no','Stay put','Nobody steals.',[]]]],
+['bunt','Bunts',[['std','Standard','Weaker bats move the runner over, and fast men sometimes bunt for a hit.',[[1,6,'Weaker bats','s'],[7,9,'Close games','']]],['small','Small ball','Bunt the runner over any time nobody is out and it’s close.',[[1,9,'Move him over','']]],['hit','Fast men only','No sacrifices. Fast men may bunt for a hit.',[[1,9,'For a hit','s']]],['no','Swing away','Nobody bunts.',[]]]],
+['ph','Pinch hitters',[['late','Late and close','From the 6th on, for a weaker bat when you’re tied or behind.',[[6,9,'Up to 4','r']]],['pit','For the pitcher','From the 5th on, only when your pitcher is due up.',[[5,9,'Pitcher’s spot','r']]],['save','Save for the 9th','All four wait for the last inning.',[[9,9,'All 4','r']]],['no','Don’t use them','Your nine hit all game.',[]]]],
+['pr','Pinch runners',[['late','For slow men','From the 7th on, in close games.',[[7,9,'Slow men','r']]],['tie','Tying run only','Only for the tying or winning run in the 9th.',[[9,9,'Tying run','r']]],['no','Don’t use them','Whoever gets on stays on.',[]]]],
+['pen','Bullpen',[['off','Starter finishes','One pitcher, all game.',[]],['book','7th, 8th, closer','Your reliever takes the 7th and 8th. Your closer gets the 9th when you’re ahead.',[]],['close','Closer only','Your closer pitches the 9th when you’re ahead by 3 or less.',[]],['quick','Quick hook','A new arm from the 6th on, or the 4th if your starter is getting hit. If nobody on your bench can really pitch, he stays in.',[]]]],
+['field','Fielders',[['auto','Read the situation','Infield in with a man on third in a close game, deep outfield to protect a lead.',[[1,6,'Double-play depth','s'],[7,9,'In or deep','']]],['in','Cut off every run','Infield in any time there’s a man on third and fewer than two out.',[[1,9,'Infield in','']]],['norm','Normal depth','They stay in their usual spots.',[]]]],
+['ibb','Intentional walks',[['late','Big bats, late','From the 6th on, with first base open and a weaker bat behind him.',[[6,9,'Walk big bats','s']]],['more','Any time from the 4th','Same idea, but sooner and more often.',[[4,9,'Walk big bats','s']]],['no','Pitch to everyone','Nobody gets a free base.',[]]]],
+['hand','Lefty vs. righty',[['on','Play the matchup','Pinch hitters and relievers are picked for the better side first.',[]],['no','Ignore it','Best man first, whichever side he’s on.',[]]]]];
+// what a club plays when its owner changes nothing
+const STD = window.SIM_STD = {steal:'go',bunt:'std',ph:'late',pr:'late',pen:'off',field:'auto',ibb:'late',hand:'on'};
+window.SIM_PLANS = { std: ['Standard Sim Cup Ball', STD], small: ['Small ball', { ...STD, bunt: 'small', field: 'in', pen: 'close' }], bats: ['Big bats', { ...STD, steal: 'pick', bunt: 'no', ibb: 'no', pr: 'tie' }], arms: ['Bullpen game', { ...STD, steal: 'pick', pen: 'quick', ibb: 'more' }] };
+})();

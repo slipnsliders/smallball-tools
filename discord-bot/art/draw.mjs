@@ -243,6 +243,22 @@ const pairArt = (D, u, c, x, y, w) => c.clubs.slice(0, 2).map((k, j) => {
   return rowOn(D, u + 'p' + j, k, x, yy, w, 73) + calmBadge(k, x + 28, yy + 9, 55) + calmName(k, { x: x + 98, y: yy + 51, z: 42, min: 26, max: r - x - 98 }) + tag;
 }).join('');
 
+// 🎓 A table: the College League's Coaches Poll or a conference's standings. rows: { p: place, t: chip, n: name, r: owner and club ID, c: [a word or number per column] }.
+// A column that says ▲2 or ▼1 is a move: an arrow is drawn for it, since the font has none.
+export function tableSvg(o) {
+  const C = CALM, rows = (o.rows || []).slice(0, 12), heads = (o.heads || []).slice(0, 3), CW = 150, px = 1150 - heads.length * CW; let y = 118, s = calmHead(o.title, o.sub);
+  if (heads.some(Boolean)) { heads.forEach((h, i) => { s += txt(h, { x: px + i * CW + CW / 2, y: y + 22, z: 30, max: CW - 10, a: 'middle', c: C.soft }); }); y += 34; }
+  rows.forEach((r) => {
+    s += calmBox(33, y, 1134, 78) + txt(r.p, { x: 92, y: y + 55, z: 44, min: 26, max: 92, a: 'middle', f: 'slab', plain: 1, c: C.word })
+      + `<rect x="150" y="${y + 11}" width="104" height="56" rx="10" fill="${r.t[1]}" stroke="${r.t[3]}" stroke-width="4"/>` + txt(r.t[0], { x: 202, y: y + 53, z: 40, max: 88, a: 'middle', c: r.t[2] })
+      + txt(r.n, { x: 274, y: y + (r.r ? 41 : 54), z: 42, min: 28, max: px - 290, c: C.word }) + (r.r ? txt(r.r, { x: 275, y: y + 69, z: 27, min: 24, max: px - 290, c: C.soft }) : '');
+    (r.c || []).slice(0, heads.length).forEach((v, i) => { const cx = px + i * CW + CW / 2, m = /^([▲▼])(\d+)$/.exec(v), up = m && m[1] === '▲', col = up ? '#4cc26b' : '#ff6b6b';
+      s += m ? `<path d="${up ? `M${cx - 34} ${y + 52}h28l-14 -24z` : `M${cx - 34} ${y + 28}h28l-14 24z`}" fill="${col}"/>` + txt(m[2], { x: cx + 14, y: y + 53, z: 40, max: 60, a: 'middle', c: col }) : txt(v, { x: cx, y: y + 53, z: v === 'NEW' ? 32 : 42, min: 26, max: CW - 14, a: 'middle', c: v === 'NEW' ? '#4cc26b' : C.word }); });
+    y += 88;
+  });
+  return calmFrame(y + 21, '', s);
+}
+
 // The scoreboard for one match: { br: 'F' for the final (a gold edge), title, chip, tone (a CHIP key), ids: [game IDs], cols: [column heads], foot, win: 0 | 1 | -1,
 // rows: [{ …club, cells: [] }, { … }], or for a Scramble [{ seed, cells, clubs: [a, b] }, …] } → 1200×590
 export function boardSvg(b) {
@@ -342,7 +358,7 @@ export function teamsSvg(o) {
 // ⚾ The Lockout League's Discord posts (Slip, Dec 24: "MLB Discord announcements need updating to game pills and chips"), on the same calm board.
 // A team is a chip in its own colors (our letters, never a logo) and every day of the series is a pill that fills in with the team that won it.
 // { title, sub, chip, tone (a CHIP key), heads: [a word per day], rows } where a row is either
-//   a series: { a, h: { t: [letters, back, words, edge], n: team, r: its reps, w: games won }, d: [{ k: win | now | live | rain | off | '', s: a | h | '' (who won or leads), v: the day's score }], win: a | h | '' }
+//   a series: { a, h: { t: [letters, back, words, edge], n: team, r: its reps, w: games won }, d: [{ k: win | now | live | rain | off | '', s: a | h | '' (who won or leads), v: the day's score, l: another word than TODAY or NO GAMES }], win: a | h | '' }
 //   or a club that joins a team: { who, id, tag, to: { t, n } }
 export function leagueSvg(o) {
   const C = CALM, rows = (o.rows || []).slice(0, 8), heads = (o.heads || []).slice(0, 4), n = heads.length, PW = 118, GAP = 10, SW = 84, px = 1167 - n * (PW + GAP) + GAP, cw = o.chip ? Math.min(420, wid(o.chip, 36) + 40) : 0;
@@ -369,9 +385,9 @@ export function leagueSvg(o) {
       if (d.k === 'win' && t) { s += `<rect x="${x + 3}" y="${y + 3}" width="${PW - 6}" height="150" rx="14" fill="${t[1]}" stroke="${t[3]}" stroke-width="6"/>` + txt(t[0], { x: cx, y: y + 82, z: 54, max: PW - 20, a: 'middle', c: t[2] }) + txt(d.v, { x: cx, y: y + 125, z: 36, min: 22, max: PW - 20, a: 'middle', c: t[2] }); return; }
       s += `<rect x="${x + 2}" y="${y + 2}" width="${PW - 4}" height="152" rx="14" fill="${on ? C.row : C.bg}" stroke="${on ? C.word : C.line}" stroke-width="${on ? 4 : 2}"/>`;
       if (on) {   // today: who leads so far, the day's score, and red when a game is on the air
-        s += (t ? team(t, x + 14, y + 14, PW - 28, 46, 33) : txt(d.v ? 'TIED' : 'TODAY', { x: cx, y: y + (d.v ? 48 : d.k === 'live' ? 74 : 89), z: 34, max: PW - 16, a: 'middle', c: C.word })) + (d.v ? txt(d.v, { x: cx, y: y + 101, z: 42, min: 24, max: PW - 16, a: 'middle', c: C.word }) : '')
-          + (d.k === 'live' ? `<rect x="${x + 14}" y="${y + 111}" width="${PW - 28}" height="34" rx="8" fill="${CHIP.LIVE}"/>` + txt('LIVE', { x: cx, y: y + 137, z: 29, max: PW - 30, a: 'middle' }) : d.v ? txt('TODAY', { x: cx, y: y + 137, z: 27, max: PW - 16, a: 'middle', c: C.soft }) : '');
-      } else s += d.k === 'rain' ? txt('NO', { x: cx, y: y + 74, z: 32, max: PW - 16, a: 'middle', c: C.soft }) + txt('GAMES', { x: cx, y: y + 106, z: 32, max: PW - 16, a: 'middle', c: C.soft }) : `<rect x="${cx - 15}" y="${y + 75}" width="30" height="7" fill="${C.line}"/>`;
+        s += (t ? team(t, x + 14, y + 14, PW - 28, 46, 33) : txt(d.v ? 'TIED' : d.l || 'TODAY', { x: cx, y: y + (d.v ? 48 : d.k === 'live' ? 74 : 89), z: 34, max: PW - 16, a: 'middle', c: C.word })) + (d.v ? txt(d.v, { x: cx, y: y + 101, z: 42, min: 24, max: PW - 16, a: 'middle', c: C.word }) : '')
+          + (d.k === 'live' ? `<rect x="${x + 14}" y="${y + 111}" width="${PW - 28}" height="34" rx="8" fill="${CHIP.LIVE}"/>` + txt('LIVE', { x: cx, y: y + 137, z: 29, max: PW - 30, a: 'middle' }) : d.v ? txt(d.l || 'TODAY', { x: cx, y: y + 137, z: 27, max: PW - 16, a: 'middle', c: C.soft }) : '');
+      } else s += d.k === 'rain' && d.l ? txt(d.l, { x: cx, y: y + 89, z: 32, max: PW - 16, a: 'middle', c: C.soft }) : d.k === 'rain' ? txt('NO', { x: cx, y: y + 74, z: 32, max: PW - 16, a: 'middle', c: C.soft }) + txt('GAMES', { x: cx, y: y + 106, z: 32, max: PW - 16, a: 'middle', c: C.soft }) : `<rect x="${cx - 15}" y="${y + 75}" width="30" height="7" fill="${C.line}"/>`;
     });
     y += 168;
   });

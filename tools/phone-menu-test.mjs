@@ -1,5 +1,5 @@
 // 📱 Phone ☰ MENU check: runs the phone userscript on a stand-in SmallBall page (iPhone size, three clubs) and checks the
-// menu matches the computer menus: rows My SmallBall · Teams · Games · Season · Training · Community · Shop (SmallBall's order),
+// menu matches the computer menus: rows My SmallBall · Teams · Games · Leagues · Training · Community · Shop (SmallBall's order),
 // no extra kit rows, each row opening its drop-down list (club search under Teams, Train a favorite under Training…),
 // SmallBall.club as six buttons with their highlights, and no SmallBall page styles leaking into the lists.
 // usage: node tools/phone-menu-test.mjs [path/to/SmallBall-Club-Kit.user.js] [shot-prefix]
@@ -41,7 +41,7 @@ const st = () => p.evaluate(() => { const m = document.getElementById("sbx-menu"
     site: [...m.querySelectorAll(".pm-cb a")].map((x) => x.textContent.trim()), cl: m.querySelector(".pm-cl").hidden ? [] : [...m.querySelectorAll(".pm-cl .tq-nm")].map((x) => x.textContent),
     ft: [...m.querySelectorAll(".pm-ft button")].map((x) => x.textContent.trim()), q: !!(open && open.querySelector("[data-ndq]")) }; });
 let s = await st();
-ok(s && s.rows.join(",") === "My SmallBall,Teams,Games,Season,Training,Community,Shop", "rows in SmallBall's order with the computer's names, no Home or extra kit rows", s && s.rows);
+ok(s && s.rows.join(",") === "My SmallBall,Teams,Games,Leagues,Training,Community,Shop", "rows in SmallBall's order with the computer's names, no Home or extra kit rows", s && s.rows);
 ok(s && s.open === "games", "the section you're in (Games) starts open", s && s.open);
 ok(s && /BigLeague|Leagues/.test(s.lines.join(",")) && s.lines[0] === "Open Games", "Games lists its tabs under an Open Games line", s && s.lines);
 ok(s && s.site.length === 6 && /Play/.test(s.site[0]) && /Club Kit/.test(s.site[4]) && /Support/.test(s.site[5]), "SmallBall.club = six buttons ending Club Kit, Support", s && s.site);

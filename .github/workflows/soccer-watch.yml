@@ -1,11 +1,12 @@
-# ⚽ Soccer watch: once an hour, reads SmallBall Soccer's public page (signed out, one read) and notes a new version or the end of
-# "invite only" for smallball.club/soccer/ (scripts/soccer-watch.mjs). Commits only docs/soccer/status.json, as "Soccer watch update",
-# and only when it changed.
+# ⚽ Soccer watch: about every half hour, reads SmallBall Soccer's public page (signed out, one read) and notes a new version or the end
+# of "invite only" for smallball.club/soccer/ (scripts/soccer-watch.mjs). GitHub starts scheduled jobs late (often 5 to 7 hours apart,
+# whatever the schedule says), so each run keeps looking for 5 and a half hours and the next one waits its turn, then takes over.
+# Commits only docs/soccer/status.json, as "Soccer watch update", and only when it changed.
 name: Soccer watch
 
 on:
   schedule:
-    - cron: "38 * * * *"
+    - cron: "8,38 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -18,19 +19,30 @@ concurrency:
 jobs:
   look:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # today's main, not main as it was when this run was queued
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Look at the page
-        run: node scripts/soccer-watch.mjs
-      - name: Commit what changed
+      - name: Look at the page every half hour
         run: |
-          git add docs/soccer/status.json 2>/dev/null || true
-          if git diff --cached --quiet; then echo "No change."; exit 0; fi
           git config user.name "SmallBall Tools robot"; git config user.email "robot@users.noreply.github.com"
-          git commit -q -m "Soccer watch update"
-          for i in 1 2 3; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0; sleep 5; done
-          exit 1
+          F=docs/soccer/status.json; end=$(( $(date +%s) + 19800 ))
+          save() {   # commit and push what's new; a push that fails is tried again on the next look
+            git add "$F"; git diff --cached --quiet || git commit -q -m "Soccer watch update"
+            [ -n "$(git log origin/main..HEAD --oneline)" ] || return 0
+            for i in 1 2 3; do
+              if git pull -q --rebase --autostash origin main && git push -q origin HEAD:main; then return 0; fi
+              git rebase --abort 2>/dev/null || true; sleep 5
+            done
+            echo "::warning::Couldn't push this time, trying again on the next look"
+          }
+          while :; do
+            echo "$(date -u +%H:%M) $(node scripts/soccer-watch.mjs 2>&1 | tail -3)"
+            save
+            [ $(( $(date +%s) + 1800 )) -lt $end ] || break
+            sleep 1800
+          done

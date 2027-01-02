@@ -1,5 +1,5 @@
 /**
- * ⛰️ HOLD THE HILL — SmallBall ladder (v4.75: 📣 the callouts are one calm picture (who is called out, who they can charge, the odds) with a bigger set of short lines that don't repeat, more Bell lines too; main Hill only (Benton, Dec 26). v4.74: 🎬 four more title charge cartoons take turns with Sneak Attack: Mound Brawl, Trojan Hot Dog, Bun Catapult, Football Cannon (Benton, Dec 26). v4.73: 🎬 a title charge and its ending post with a cartoon GIF, Big Dog Dugan coming for Brock Callahan's crown (chargeGif_, Config CHARGE_GIFS) (Benton, Dec 26). v4.72: 🌱 one-tap Add to the Farm from the Club Kit's My SBTC for owners already on the Hill or the Farm (hillWebFarm_) (Slip, Dec 24: "Need one touch sign up"). v4.71: 🃏 Hill item cards: a Collector Cards Hill pack holds one item card, and its owner puts that real item in their Hill bag once (cardItem_, tagged [CARDITEM:<card>] so a retry never gives two) (Benton, Dec 24: "Hill packs need to include items", "collectible + item"). v4.70: 🎅 Christmas Eve twist: every charge made that day and played gives the charger 2 random items (Slip, Dec 23). v4.69: 👑 each open charge on the board says how many runs it must win by (`need`), so SBSN can celebrate a live takeover at the last out (Slip, Dec 23). v4.68: ⚾🃏 SBMLB squads chip Club Bucks into their team card's pot from the Clubhouse (mlbChip_). v4.67: 🃏 /card works for tournament teams too: an owner who isn't on the Hill can buy card upgrades with the tournament winnings held for them (Slip, Dec 22). v4.66: 🍪 Double Cookie Day twist: double streak pay + a 2-for-1 shop (SHOP_BOGO), freebies carry into Season 2 (Slip, Dec 22). v4.65: 📚 Collector Cards binder pages: smallball.club/cards/open/ buys more binder room (+100 / +250 / +500 slots) with Club Bucks from the Hill wallet, Config BINDER_PRICES, once per purchase id so a retry is never charged twice (Benton, Dec 23: "I like it", on the binder plan). v4.64: 🌫️ every everyday picture shares one calm look, and the bar beside it does too; the bold look is for the Drama pictures (Slip, Dec 22: "Lets make the colors more uniform. ITs SO much right now. Its all now too dramatic and bold. That was great for the drama scale"). v4.63: ⚾ one matchup card per game: a result, a game found, a charge, a title shot and an Ace's Revenge are each one picture with both clubs, the score, the game ID, the ladder spots and the Club Bucks (Slip, Dec 22: "a matchup card that gives all the info in one big graphic", "Not everything has to be super flashy, some stuff is just info", "Combine elements to one graphic where possible and logical"); the Ace and the title shots share a ladder picture. v4.62: 🎨 the My Look page on SmallBall.club (smallball.club/look/) reads an owner's clubs, card upgrades and Club Bucks and buys upgrades, with the SB Alerts sign-in (Slip, Dec 22: "Give users a dashboard to control their card colors"). v4.61: the Drama strips and big moments have outlined lettering (docs/assets/drama2), like the bot's other pictures (Slip, Dec 22: "Outline some other the bigger text to stick out"). v4.60: every list in a Discord picture is one column: the ladder zones, a charge's odds and props, and the Sportsbook board, which is now up to three wide pictures in the same post (Slip, Dec 22: "Make them all one column"). v4.59: 📰 the season countdown, Opening Day, the Ajax Assassins Rule and Farm call-ups are pictures too, and the Prop of the Hour posts in the Sportsbook channel (POTH_IN_BOOK = FALSE puts it back in the main feed) (Slip, Dec 22). v4.58: 📰 results, the Prop of the Hour, the daily twist, the nightly wrap, the awards, tournament payday and the mound opening are pictures too, with a line or two of text (Slip, Dec 22). v4.57: 🪜 the ladder in Discord posts is a set of pictures, one per zone: on the mound, title shot, striking distance, the climb; the Farm has its own (Slip, Dec 22). v4.56: 🌙 the Ace at midnight picks in the Sportsbook channel show as mini owner cards: on the day's board with how many bets are on each, on the tickets and on the midnight receipt (Slip, Dec 22). v4.55: 📣 Game found posts have an "I could use a live SBSN broadcast right now" link when Twitch is off air (Slip, Dec 22). v4.54: 🎰 the Sportsbook channel has one board a day that updates itself, a paper ticket for the big bets (stamped when they're decided), one shared post for the small ones and one receipt per payout, all drawn by the bot; whale and longshot callouts post again (Slip, Dec 22). v4.53: 📺 Game found posts link every way to watch: the game itself, the Community Channel and SBSN on Twitch, marked 🔴 LIVE when it is; 🔔 the Bell posts are a few short lines (Slip, Dec 22: "still a wall of text"). v4.52: 🃏 charge and result posts get a card for each club (logo, owner, battle cry) and charges get a matchup graphic, both drawn by the bot; /card changes a club's look and words, with upgrades for Club Bucks (Slip, Dec 22). v4.51: 👑 New Ace, title shot and Bell posts get their own picture, and every Farm Hill picture has the Farm's look (Slip, Dec 22). v4.50: 🎭 the Drama bar in the posts is a SmallBall picture now: a man runs the bases to the score (Slip, Dec 22: "The red bar is kinda hard to read … We need the announcements to feel more smallball"). v4.49: 😴 no Snoozer alerts (Slip, Dec 22: "Don't send out alerts for snoozers"): a title shot or revenge under Drama 5 gets no #trash-talk post, and a score that low is never shown. v4.48: 🛒 Season 2 items (Slip, Dec 21: "Hill items go go"): 🛡️ Shield, 🩹 Bench Insurance, 🎲 Double or Nothing, 🎯 Called Shot, 🪤 Trap Card, 🚶 Intentional Walk + Walk 4-Pack, on sale from NEW_ITEMS_FROM (2); 🎒 /use and the Master Form bag page. v4.47: 🏷️ "Change my Hill name" on the Master Form + a feed post when someone changes it (Slip, Dec 21). v4.46: 🏷️ /join keeps an owner's Hill name on the Farm instead of their Discord username; Farm rows fixed once (Slip, Dec 21). v4.45: 🛷 Sledding Hill twist = reach +2, any win counts, lost charge drops 1 (Slip, Dec 21). v4.44: 🎁 every Farm club gets a starter set, one of every Farm item (Slip, Dec 21). v4.43: 🌱 Hill owners can /join the Farm with a small club again; only homegrown clubs swap onto the Hill (Slip, Dec 21). v4.42: 🎭 drama posts no longer need the Hill’s own SmallBall login: they fall back to the Real Stats archive and post late (Slip, Dec 21). v4.41: 🗑 one hello post in #farm-trash to check the webhook. v4.40: 🗑 the Farm gets its own trash talk: Config FARM_TALK_WEBHOOK_URL (#farm-trash) for Farm drama, title fights, new Farm Dogs and a Farm wrap (Slip, Dec 21: "farm trash"). v4.39: 🔁 an owner already on Hold the Hill who registers another club swaps on the Hill instead of being sent to the Farm; Crez 1121 → 1064 fixed. v4.38: 🔔 the Farm rings about once a day, 7 Bells a week (Slip, Dec 21: "More bells"). v4.37: ⭐ every Hill/Farm club's stars refresh every 20 min (docs/hill/club-stars.json) + /stars re-checks yours now (Slip, Dec 21). v4.36: 🌱 Farm Hill rules switched on now, on the Holiday Ladder (Slip, Dec 21 card: "Turn it on now"); Farm page text updated. v4.35: 🌱 Farm Hill rules for Season 2, switched on at Season 2 (Slip, Dec 21: "How big farm build? Let's do it"): reach 3, 12 h rematch, Farm Dog loss → #4 + 20 min, Bell 2/week × 45 min, Revenge at 300, items a third of the price and used on the Farm, 3 of each carried up on promotion, Farm pay +25% capped ₵10,000/owner/day; 🌱 the Farm line is 7.77★ (Slip, Dec 21: "bump up the farm hill to when a team reaches over 7.77* and hold the hill they get promoted" … "Push new farm hill star limit for holiday ladder"): Farm clubs are called up once they're over 7.77★ and hold the Farm mound; the line uses SmallBall's exact stars (tenths), so 7.8★ and up; clubs at 7.77★ or under can join the Farm; clubs marked for call-up at or under the new line stay down; v4.33: 🔁 club swaps (Slip, Dec 21: "Free swaps all holiday ladder. Locks by New Year's Day. Can swap in season for some bucks and starting at bottom of ladder and be heavy"): register or /join with a different club while you're on Hold the Hill and it takes your club's place; free and same spot on the Holiday Ladder, SWAP_PRICE (₵10,000) in a real season, at the bottom and heavy for that season; not while you're the Ace or in an open charge; v4.32: ₵ Brawl Bucks are now Club Bucks, ×10 (Slip, Dec 21: "Go for the new name and scale up"; Dingers keep their name): every amount shows as ₵2,500; a one-time step (CLUB10_V432, under the lock, before anything else) multiplies every wallet, the money settings on the Config tab, open bets and wagers, the gang's pot and held Unclaimed winnings by 10, renames the Master Form's wording, and posts in the Hill feed and #trash-talk; SBSN Dingers bank at ₵10 each; 💰 wallets really carry into the next season now (the Holiday Ladder opened with every wallet back at the starting stack): Season 1 balances are brought across once; v4.31: 🎄 holiday items say which regular item they are (Slip, Dec 21: "Need to add context for holiday items on what they are as normal items"): ❄️ Snow Plow (Margin Eraser) in the bot, the Master Form, the shop and posts; v4.30: 📣 #trash-talk announcements (Slip, Dec 21): High Drama (10+) and Classic results, a short recap of every title shot and revenge, 👑 new Ace crowned, the nightly 🌙 Heckler's wrap after midnight MT, all led by the named Drama scale (Snoozer, Ballgame, High Drama, Classic, Instant Legend) with red boxes; a one-time scale post to pin; v4.29: 📈 SmallBall season futures (Slip, Dec 21: picked "Season Futures"; "fantasy section should have the betting too"): Brawl Bucks lines on SmallBall's own Pro League season (who wins a league, who moves up or drops out, club win totals), made by the Season Futures robot (docs/fantasy/futures.json, scripts/season-futures.mjs) and bet like any other line (Bet Board, smallball.club/fantasy/futures/, Master Form, /bet); a SmallBall season's lines are only offered when it ends inside the Hill season, so every bet settles in the wallet it came from; settled hourly from the robot's results with a sportsbook post; Config SEASON_FUTURES = FALSE turns them off; v4.28: 📣 the Holiday Ladder's daily twist is also announced in #trash-talk (Slip, Dec 21: "we need to announce holiday twists each day in trash talk"), once a day, today's included; v4.27: 🎰 the Dinger bank (Slip, Dec 5, rebuilt Dec 21 from PR #427): SBSN Dinger Line winnings of Twitch viewers linked to an owner on the Dinger Desk go into that owner's Hill wallet, once each; owners not on the Hill have them held on the Unclaimed tab; an hourly post in the sportsbook channel lists who got what; On Air calls doPost with its own key (DINGER_KEY, Hill menu 🎰 Dinger bank link code); Config DINGER_BANK = FALSE turns it off; v4.26: 🎞 drama in the Hill Discord (Slip, Dec 21: "special announcements for classics and high drama in hill discord. Title shots get a special recap of what happened in game"): every Hill and Farm result gets a Drama score from the box score (same points as Real Stats, plus the Hill stage bonus); 10+ adds a 🔥 High drama line, 15+ marks the post 🎞 HILL CLASSIC, both with ▶ Rewatch and 📊 Box score links; title shots and the Ace's Revenge add a 📰 recap (how the runs came, top 2 bats, both pitchers); v4.25: 🤠 anyone can charge anyone in Wild West hours (Slip, Dec 20: "Anyone can charge anyone! Bring your best ball"): no reach limit until Season 1's buzzer, with a Hill feed post; v4.24: 🤠 Wild West hours (Slip, Dec 20: "No recoveries or anything for these final hours … Come and get it"): from now until Season 1's buzzer no recovery after a failed title charge and no rematch wait (script property WILD_UNTIL), with a Hill feed post; v4.23: 🎄 Holiday Ladder opening day (Slip, Dec 20: "until tomorrow 7am when the Holiday Ladder starts with one team per owner. Take highest star for each owner unless they say otherwise. Double brawl bucks and half priced items tomorrow. Items holdover until season 2. Each item is a limit of 5 … Now is the time to stock up for Hill season 2"): the next ladder can wait for a set time (NEXT_SEASON_START; the Holiday Ladder opens Mon Dec 21, 7:00 AM MT) and the closed season's board is saved as its recap (docs/hill/recap/season-1.json) just before; one club per owner keeps the Ace, else the owner's highest-star club (Config KEEP_CLUBS names a club an owner asked to keep instead); items bought on a special ladder and not used there carry into the next real season; at most ITEM_CAP (5) of each item, counting what you'll take into the next real season; Dec 21's twist is the Tree Lighting Sale (double pay + half-price shop); v4.22: 🔔 the Final Bell (Slip, Dec 20: "Push a final bell ring that opens the mound until the final whistle blows"): on Season 1's last night the Bell rings right away and stays open to everyone until the final buzzer; once a Bell charge is settled the mound opens again for the next challenger; the day's surprise Bells are done; charges made before the buzzer still count when played after it; v4.21: ♠️ every time the Ace keeps the hill is a reign defense (Slip, Dec 20: "count every time an ace keeps the hill a reign defense. When iso just lost the game but kept the hill he didn't get one"): a challenger who wins by less than the Brass Knuckles or the Bell needed, an Ace's Revenge that falls short, and a tied title game or revenge now each count as a defense with its usual points (they used to count none); one-time credit for the current reigns' missed defenses; v4.20: 👑 the quick-regain and reign-count points start with the Holiday Ladder (Slip, Dec 19: "let's save the new regain and total reign points for season 2 … take mine away that I just got and introduce it for holiday ladder and season 2"): none in Season 1 (Config CROWN_BONUS_FROM 1.5), and the ones already given in Season 1 are taken back once (reign points, career points, best reign); v4.19: 🎁 Holiday Ladder twists are a surprise and Slip approves each day's (Slip, Dec 19: "Let's day by day approve twists for holiday ladder so keep them a surprise until each day"): a twist runs only on a day listed in hold-the-hill/twists.json in the repo (ET day → twist name from HOLIDAY_TWISTS_), read every 5 minutes; no entry = no twist that day; the day's post goes out once it's approved; v4.18: ⏳ the big countdown to a season's final buzzer (Slip, Dec 19: "Have a big countdown to final bell ring for the hill season 1"): Hill feed posts 24, 12, 6, 3 and 1 hours and 30 and 10 minutes out (COUNTDOWN_HOURS) with the Ace, the top of the climb and what opens next, and a big ticking clock on the HtH Leaderboard for the last 48 hours; 🔔 4 surprise Bells on a season's last day (Slip: "4 no warning 45 minute bell rings on the last day"): FINAL_BELLS rings of FINAL_BELL_MINUTES at random Mountain times in FINAL_BELL_HOURS, no heads-up post, the Bell shield doesn't stop them, regular Bells sit out that day, one post at the start of the day says they're coming; the final buzzer post names the special ladder that opens next; 🌱 the Farm Hill keeps every club an owner has (Slip: "Farm can have multiples"); only Hold the Hill goes to one club per owner; v4.17: 🧱 the board outgrew one Sheet cell (50,000 characters), so every board save failed and the HtH Leaderboard page and alerts stopped updating from 6:50 AM MT Dec 19 while Discord kept posting; the board is now kept in pieces down the Board tab's column A, and the live page is saved even if the Sheet copy fails; v4.16: 🔁 the HtH Leaderboard page keeps saving: a GitHub key that was turned away is tried again once an hour instead of pausing the page until 🐙 Connect again, and GitHub's busy/rate-limit answers no longer pause it at all (Slip, Dec 19: "Hold the hill main page isn't updating" while Discord kept posting); v4.15: 👑 more ways to build reign points (Slip, Dec 19: "reign points for regaining the crown quickly and also for number of different reigns. More than just long reigns build up those points"): a club that takes the hill starts its new reign with ⚡ quick-regain points if it lost the hill this season not long ago (REGAIN_BONUS, 12 h +250, 24 h +150, 3 days +75, a week +40) and 🔁 reign-count points for every earlier reign this season (REIGN_BONUS, +100 for the 2nd reign, +200 for the 3rd and so on, no cap; Slip: "Dominating 1 reign shouldn't be the only way to 1000s"); title wins, the Bell, the Ace's Revenge and the Assassins playoff all count; the points count like defense points (Bench Clearer Cup, career, Revenge, Bounty Hunter); v4.14: 🎫 one-time take-back of the Brawl Bucks shared out when N*S bought an Extra Hill Club in the minute before they were switched off (his 2,000 BB was already refunded; Slip, Dec 15: "refund him and take away the distributed brawl bucks"); v4.13: ⛰️ Season 2 ends Sun Feb 7, 11:59 PM Mountain, the night before Super Bowl week (Slip, Dec 15: "Feb 7 before SUper Bowl week is good for now"); v4.12: 🎄 the Holiday Ladder is a special ladder between seasons (Slip, Dec 15): it doesn't count as a season (SEASON 1.5; Season 2 is still Season 2), runs from Season 1's close to midnight ET Dec 31 with a twist every day (config changes for the day, HOLIDAY_TWISTS), its own set of holiday items (the same powers in holiday wrapping) and one of each for every owner to start; Season 1 items wait and come back in Season 2 (items carry over between real seasons); Season 2 opens right after in the Holiday Ladder's order (THEN_SEASON_*), newcomers at the bottom; 🏛️ the Rafters rule is off (RETIRE_SEASONS 0: "a non-dominant ace could actually win"); 👥 one main-Hill club per owner at every season change, homegrown clubs too (the Ace, or else the higher club, stays); 🌱 any Farm club can be promoted, second clubs included (no FARM_PROMO_SECOND star limit); v4.11: 🎫 Extra Hill Clubs turned off (Slip, Dec 15: "Turn extra hill clubs off and unlock Jwizz"): Config SLOT_PRICES = off takes the 🎫 slot out of the shop, the Master Form, /shop and the leaderboard and stops new extra clubs registering; any unused slot already bought is refunded; 🔓 Jwizz's charge lock (189660) lifted; v4.10: 📣 one-time Hill feed announcement of Extra Hill Clubs (Slip, Dec 15: "Can we push an announcement in the hill feed?"); v4.09: 🎫 the main club pays too (Slip, Dec 15: "Main team is taxed 25% for having 1 extra team and 50% for having 2 extra teams"): while an owner has Extra Hill Clubs on Hold the Hill, Brawl Bucks their own Hold the Hill club earns are taxed SLOT_MAIN_TAX (25% with 1, 50% with 2), shared across the other owners like the 75%; 🌱 homegrown clubs still never taxed; v4.08: 🎫 Extra Hill Clubs last one season (Slip, Dec 15: "lets make them last only 1 season actually"): a slot is good for the season it's bought in; when the next season opens, extra clubs leave Hold the Hill (status Slot expired; one holding the mound stays until it loses it) and unused slots lapse; buy again to bring a club back at the bottom; v4.07: 🔒 a club ID in CHARGE_LOCKS locks only that club (Slip, Dec 15: "His farm club can be unlocked"); a Discord name or email still locks the whole owner; v4.06: 🔒 commish charge locks for misconduct (Slip, Dec 15: "Make it a feature that we can lock players for misconduct. All charges wont go through. He will drop slowly"): owners listed in Config CHARGE_LOCKS (Discord name, club ID or Google email, optional @YYYY-MM-DD end date) can't charge anyone on either ladder, declare the Ace's Revenge or join the gang; everyone else can still charge them, so they slide down; the first lock is Jwizz (Immortal Hostillians 189660); v4.05: 🎫 Extra Hill Clubs are heavy (Slip, Dec 15: "they can only charge 1 spot at a time and can only charge the ace from #1"): a club on with a bought slot charges only the club right above it (no Ladder Jump past that) and the Ace only from #1 (not through the open mound, the Bell or Golden Knuckles); Who can I charge?, the Charge buttons and club picking follow it; v4.04: 🎫 Extra Hill Club tax (Slip, Dec 15: "tax owners who join the Extra Hill Clubs, brawl buck earned with those teams gets taxed heavily and distributed to the ladder. 75%"): Brawl Bucks a club earns that came on with a bought slot (game pay, bounties, anything paid to that club) lose SLOT_TAX (75%), shared evenly across every other owner on Hold the Hill like the slot price; owners' first clubs and 🌱 homegrown clubs up from the Farm aren't taxed; v4.03: 🎫 Extra Hill Club (Slip, Dec 15: "Allow users to buy a second team on the main hold the hill for 2000 brawl bucks" … "3rd spot is 3000"): a new 🛒 shop item buys a slot for another club on Hold the Hill (2nd club 2000 BB, 3rd club 3000 BB, Config SLOT_PRICES; 3 at most; the Ace pays the same); register the club on the Master Form or /join and it starts at the bottom of the ladder; what it costs is spread evenly across every other owner on Hold the Hill (one share per owner, Slip: "spread evenly across the whole hill"), keyed email#clubId like a Farm promotion; your own clubs still can't charge each other; slots carry over from season to season; v4.02: 🎰 the morning Today's board post links the Bet Board; v4.01: ⚾ daily home run total (Slip, Dec 15: "total home runs in hill games today prop? How to make line somewhat accurate?"): an over/under on every home run hit in today's Hill and Farm games (results posted before midnight Mountain), counted from SmallBall box scores; the line = homers so far + games still expected (last 7 days' average, scaled by how much of the day is left) × homers per game (last 50 games), re-set every hour, always a half run, −110 both ways; OVER cashes the moment it's passed, UNDER pays at midnight; games whose box score can't be read are left out; off while the SmallBall login is down; v4.00: 🎰 the Bet Board (Slip, Dec 15: "a board like the new shop. One touch betting"): SmallBall.club's Bet Board places any sportsbook bet in one tap with the alerts sign-in, when it's your Hill Google email; same rules as the Master Form and /bet (biggest bet, daily free bet, self-bet juice, odds checked), and if the odds moved since the page loaded it answers with the new line instead of betting; v3.99: 🥊 Brass Knuckles soften a Knockout Punch (Slip, Dec 15): when the Ace wears Brass Knuckles and the challenger lands a 💥 Knockout Punch (4+ win), the old Ace falls halfway down the ladder (half the bottom spot, rounded down the ladder, never above the usual #3) instead of to the bottom; still no Ace's Revenge; v3.98: ⚡ the minute check steps aside for a waiting charge (Slip, Dec 14: every one-tap charge said the Hill was busy, "Seems like a quality of life improvement for hill players"): a charge, report or bet that is waiting for the Hill's lock leaves a note, and the every-minute check looks for it between its steps, hands the lock over, waits for that charge to finish, then carries on, so a charge goes in within seconds instead of waiting out the whole check (one-tap, Discord and the Master Form alike); v3.97: 📺 game IDs are watch links (Slip, Dec 14: "easy click to watch the game once it's going"): reported games, mismatched reports and wager games found link the game on SmallBall, and the HtH Leaderboard's charges carry their game ID (game) once it's in, so the leaderboard, Club Kit, alerts app and bot can link it; v3.96: ⏳ one-tap charges from the alerts app wait up to 2.5 minutes for the Hill's lock like a Master Form does (was 30 seconds, then "busy, send it again"); the app no longer waits on the reply; v3.95: 🏷️ club names really follow SmallBall: the name check runs every 30 minutes from the minute check, guarded, instead of at the end of the hourly run where an earlier step could skip it (Slip, Dec 14: Chattanooga Colonels / Teton Sliders still showed); v3.94: ⚡ faster charges: the every-minute check fetches SmallBall's games for all open charges at once before it takes the Hill's one-at-a-time lock (it used to fetch them one by one while holding it), so one-tap, Discord and Master Form charges wait far less; FLUSH_MS (script property) records how long the check held the lock; v3.93: 👥 the main Hill's charges on the HtH Leaderboard carry both club IDs too (3.87 only did the Farm), so an owner with two Hill clubs sees a fight only on the club that's in it (Slip, Dec 14: rgbartley's charge showed on both Terrapin Station and Chattanooga Colonels); v3.92: 🏷️ club names come from SmallBall itself (Slip, Dec 14): every hour the Hill takes each club's name from SmallBall's club list (the Season snapshot robot's stars.json, no login needed), then from the SmallBall login, so a renamed club shows its new name on both ladders, not the name typed on the sign-up form; v3.91: 🛒 the Hill Shop (Slip, Dec 15): buy items in one tap on SmallBall.club's shop page (alerts app and Club Kit open it) with the alerts sign-in, when it's your Hill Google email; same shop rules as the Master Form (Ace pays more, Golden Knuckles never sold, balance checked, posts in the shop channel); v3.90: 🥊 one-touch charges (Slip, Dec 15): a charge from Discord's Charge buttons replies with a ▶ Start the game link (SmallBall as your club with the opponent ready; you press Play), and the alerts app can charge in one tap for an address whose alerts sign-in is its Hill Google email; v3.89: 📧 emails switched to alerts@smallball.club once by the script itself (Slip, Dec 13); the 📧 menu item still turns it back to Google; v3.88: 📧 form-problem emails can come from alerts@smallball.club (Slip, Dec 13): with menu 📧 Email: send from alerts@smallball.club switched on (script property MAIL_VIA = bot) they go through the bot's /mail route (Cloudflare Email Service), and through Google as before if the bot can't send one; off by default; v3.87: 👥 the HtH Leaderboard's charges carry both club IDs (chId/dfId), so the Club Kit shows a fight only on the club that's in it, not on the owner's other Hill club; v3.86: 💸 the Tournament payday post no longer lists "Unclaimed, waiting for you" winnings for owners not on the Hill (still held for them on the Unclaimed tab); v3.85: 👥 owners with 2+ clubs on a ladder pick which club is charging (Master Form "Charging with", /charge club:, the 🥊 Charge buttons name your club); rest and rank are checked for that club; you can't charge your own other club (the Ace included); 🥇 Golden Knuckles go only on the club that came up from the Farm; /reach and the Discord ID update cover every club; v3.84: 🐕 the Farm Dog's stars are checked every minute, so a 7★ Farm Dog goes up right away; ⭐ the Farm Hill board shows every club's real SmallBall stars (snapshot first), not the last hourly check of 8 clubs or the sign-up stars; v3.83: ⭐ star levels fall back to SmallBall's own stars from the Season snapshot robot (docs/seasons/<n>/stars.json) when the Hill's login can't read a club, so Farm clubs past 7★ really get promoted (Crez's Kingdom Keys read 3★, was 7★); the Farm Dog's stars are checked every hour; 🥇 Golden Knuckles (Slip): every club promoted from the Farm Hill earns one, never sold, carried across seasons: charge the Ace from anywhere, any time (no open mound, recovery or rematch wait), and any win takes the hill (the Ace's Brass Knuckles don't count); a big 🌟 CALLED UP post in the Hill feed and a 3-day promotion banner on the leaderboard; v3.82: 📉 a lost ladder charge costs as many spots as you reached up (Slip: reach 3 up and lose, drop 3; one up, drop 1), Config LADDER_LOSS_DROP (reach or a number); the Farm still drops 1; v3.81: 📊 Hill games played on the HtH Leaderboard: today, the last 7 days and the season, Hill and Farm (board.json games); v3.80: 📡 games are found the moment they start: SmallBall now hides a game's runs until it has aired, and the Hill was waiting for them, so Game found came ~20 minutes late; the result posts as soon as SmallBall shows the score; head-to-head wagers find their game the same way; v3.79: ⚡ faster Discord posts: the post goes out first and the HtH Leaderboard rebuilds once afterwards (it used to rebuild and save to GitHub before every post); a busy Hill waits longer for a form and tells the player if it still can't take it; v3.78: 📱 the Master Form fits a phone: charge choices read #rank · owner · club ID, THE ACE / THE FARM DOG say just (title shot), shorter help text (old labels still accepted); v3.77: 🕐 times players read (rest, rematch, season opening, sportsbook header) say ET; the sheet's entries, the Bell and the daily reset stay on Mountain; v3.76: 🌟 Farm promotion: a Farm club past FARM_MAX_STARS (7★+) goes up to the bottom of Hold the Hill the next time it holds the Farm mound, and Farm #1 becomes the Farm Dog; an owner's second club can come up this way if it joined the Farm at FARM_PROMO_SECOND (4)★ or under; owners with 2+ Hill clubs pick the club when charging or reporting; v3.75: 🎄 the next season opens by itself right after one closes (NEXT_SEASON_NAME/END/FRESH): the Holiday Ladder follows Season 1, fresh climb in sign-up order, the Ace on the mound stays, Brawl Bucks kept, ends Dec 31 11:59 PM MT; SEASON_NAME labels a season in posts and on the leaderboard; v3.74: 🎄 Season 1 ends Sun Dec 20, 11:59 PM Mountain (SEASON_END); v3.73: 🪞 you can bet on yourself (your own charge, matchup line, tournament match or game, and futures), never against yourself; your odds carry extra juice (SELF_JUICE, 10%), and the post says you get better odds on other teams; v3.72: 🔥 the Ace's Revenge must be declared within 12 hours (Config set to 12; a pending window is capped at 12 hours after the reign ended); the leaderboard shows the declare-by countdown; v3.71: 🌙 the open-mound clock runs overnight too (MOUND_QUIET now blank; SmallBall doesn't sleep); v3.70: 🏷️ club names follow SmallBall hourly on both ladders (a renamed club shows its new name on the board and in posts); v3.69: 🏆 tournament bets settle every 5 minutes (was hourly); v3.68: 🏆 Slow Pitch bets game by game: each club's game has its own line, and the match line (total runs) re-prices after game 1 and stays open until game 2 is found; v3.67: 🏆 tournament betting: moneylines on SBTC bracket matches (odds from SmallBall stars, open until a game in the match is found, no betting on your own match), bet with /bet or the Master Form from the Hill wallet, settled hourly with a post; lines on the Sportsbook tab; v3.66: 🎟️ open bets: the leaderboard's 🎰 Sportsbook tab lists every open bet (who, the bet, odds, stake, what it pays) and the latest winners, and /me lists your own; v3.65: 🔔📣 when the Bell rings, the Hill Heckler calls out everyone on the climb who can answer it in #trash-talk; v3.64: 🎁 one-time commish gift: a free Margin Eraser for rgbartley; v3.63: 💰 Bounty Hunter on a revenge reign counts the reign it came back from (a take-back), one-time top-up for the bounty already paid; v3.62: 📝 board.json's prefill also names the Register fields and the shop / Discord ID / who-can-I-charge actions, for the Club Kit's My SBTC page; v3.61: 🗡️ once a gang starts forming, title shots wait up to AAR_HOLD_HOURS (12) for it to fill; v3.60: 📨 /gang do:Invite who:@someone, a gang member invites an owner (with a Join button; they still choose); v3.59: the leaderboard's 🗡️ Assassins banner and 🏛️ Rafters list come from the main Hill (they were stuck in the Farm's part); v3.58: 🗡️ starting the gang follows the open mound: when the title shot opens to #2, #2 can start the gang too (24/48-hour backstop stays); v3.57: 📣 one-time ping that the Gauntlet window is open now; v3.56: 🗡️ nudges to gang up: ⏰ reminders every 12 h while the window sits open and a post each time the Ace defends again, 🔁 #2 can start the gang after 24 h (#3 after 48 h), 🧲 recruiting pings tag the next clubs up, 🔥 pot hype at each firepower step, 🎰 a sportsbook line (Will the Ace survive the Gauntlet?) from full-and-funded until the first Gauntlet result; v3.55: 🗡️ Assassins buy-in: the gang puts 250+ BB in the pot (any split, /gang bb:), more pot = more firepower (Ace's runs count 80% → 50%), the gang's combined runs vs the Ace's, #1 pulls the trigger (/gang do:Go); Iron Ace takes the pot + bounty, a winning gang gets its buy-in back; v3.54: 🏛️ the Rafters: the club that finishes a season as the Ace retires for RETIRE_SEASONS (5) seasons, #1 inherits the mound, the owner can /join with another club; the Rafters list is on the leaderboard (and feeds the Champions Ladder, planned); v3.53: only the #1 contender can start the gang (others join after; if #1 calls it off, the gang breaks up); v3.52: the Ajax Assassins Rule command is /gang; v3.51: 🗡️ The Ajax Assassins Rule (in honor of N*S): after 10 straight defenses a gang of 2 can team up on the Ace (/gang), 3 at 15, 4 at 20…; the Ace must beat every one in the Gauntlet or the gang plays off for the Hill (old Ace to #1 with a free charge back), Iron Ace keeps the bounty; banner + rules on the leaderboard; v3.50: 🥊 every card where the ladder moves (results, newcomers, the mound or the Bell opening, a new season) gets a Charge now button that opens who you can charge, plus a /reach tip; v3.49: 💸 unclaimed Brawl Bucks: tournament winnings for owners not on the Hill are held on an Unclaimed tab until they join, then paid in with a post; the board lists what's waiting; v3.48: 💰 tournament payday: finished SBTC tournaments pay Brawl Bucks into Hill wallets (playing, match wins, places, Scramble stroke-play winners), once each, with a Discord post; v3.47: 🌱 the Farm feed can be just a channel ID or link (the bot posts there), no webhook needed; v3.46: 🎟️ the daily free bet works on any sportsbook bet (matchup lines, futures, 🔮 matchup odds, not just 🎯🌙🎲); v3.45: 🌱 Farm Hill posts can have their own Discord feed (Config FARM_WEBHOOK_URL); v3.44: the bot sends every private reply itself (Discord throttles replies from Google), so buttons stop hanging on "thinking"; v3.43: Discord's 1015 block on Google goes through the bot relay right away; v3.42: the Hill part of the 🪪 My SBTC Account card; v3.41: 🃏 feed posts are cards (colored stripe + title), charges / new Aces / Prop of the Hour carry 🎰 bet and 🥊 charge buttons, and a ⛰️ Hill panel: tap to charge, bet, shop, me; v3.40: 🎟️ /join puts a Discord-only player on the Hill (or the 🌱 Farm by stars); v3.39: 🤖 Discord bot commands (/charge /item /bet /reach /me) through a Cloudflare Worker, same rules as the form; v3.38: board charges carry both ranks (to highlight who's charging whom on the climb); v3.37: items have no daily limit (ITEM_COOLDOWN_HOURS 0 = none); v3.36: 🎯 Prop of the Hour in the Hill feed (25% boost), 🎟️ daily free bet (stake 0), ⏰ last-call posts, 🔗 one-tap bet links; v3.35: 🎰 sportsbook rework: matchups are moneyline only, 🌙 daily Ace-at-midnight bets, 🎲 daily fun props, ⚾ player props (homers, pitcher Ks) from box scores; v3.34: 🐕 an empty Farm doghouse fills itself with Farm #1; v3.33: 🐕 the Farm Ace is now the Farm Dog (posts, form, board), Farm-only owners show in the Brawl Bucks wallet list; v3.32: recovery after losing at the Ace defaults to 42 minutes (0.7 h); v3.31: Hill games pay Brawl Bucks with no daily limit (PAID_GAMES_PER_DAY 0 = no limit); v3.30: the ⏳ title-shot clock data now reaches the main board; v3.29: ⏳ the open mound counts down to the next title-shot spot (4h 20m a spot by default); v3.28: every Discord post ends with a ━━━ break line; three title-charge items: 💥 Brass Knuckles as a Knockout Punch, 🔁 Mulligan, 💰 Bounty Hunter; v3.27: clean Discord posts (Game found: the two clubs, watch link, when it's over): one @member · Club · ID line per club (club and ID link to the team page), results and charges lead with those lines, standings list the climb the same way, every post carries the leaderboard link; v3.26: 🏁 Fresh start stamps Opening Day, leaves clubs that moved ladders where they went and puts BOTTOM_CLUBS (the commish's own) last; the board shows each player's biggest bet right now; and the board page throws a 24-hour Opening Day party; v3.25: fixes from lithodora's review: a charge names the exact club first (owners with several Farm clubs), moved-down clubs can register back on the Hill after a call-up, Farm-only owners can shop, bet, vote and wager from the shared wallet, and Farm games count toward the daily streak; v3.24: 🏁 Fresh start: one menu item wipes both ladders' results and every Brawl Bucks wallet, re-ranks both by sign-up order, and crowns the tournament champion's owner as the Ace if they're on the Hill; v3.23: Discord times say "(your time)", Mountain times say MT; the Farm Hill is an open ladder, no reach limit, cooldowns, recovery, Bell or margins; v3.22: the Farm Hill is for clubs at 7.77★ and under (10-star scale), owners can put several young clubs on it, smaller clubs register onto it by themselves, ⬇️ move-down tool; v3.21: 🌱 the Farm Hill, a second ladder on the same engine (shared Brawl Bucks wallet, same Master Form, its own Ace, mound and Bell, call-ups when a club outgrows it); v3.20: 🩹 a failed charge at the Ace drops you to #5 and you recover 2 hours (3 if the Ace wore Brass Knuckles) before you can charge anyone; v3.19: pre-fill link worked out hourly outside the lock; dashboard waits longer for a busy check; v3.18: pre-filled charge links for the Club Kit (⚔️ Charge this club); v3.17: 🎛️ Commish dashboard (Sheet menu: settings in plain words, live status, Ring/Skip/Pause the Bell); v3.16: 🔔 The Bell (a few random one-hour windows a week when anyone can charge the Ace: win by 3+ for the title, less = #1 contender; Ace bounty + 48 h shield); v3.15: faster open mound (#2 can charge the Ace after 8 hours, then one more spot a day, never widening overnight); v3.14: "Master Form" and "Live Hold the Hill Leaderboard" everywhere; v3.13: 🏟️ The Bleacher Vote (players' season award); v3.12: no betting on yourself (wagers are for that), tuned Brawl Bucks pay and item prices, 3 paid Hill games a day, 🛒 shop channel, The Sharp = betting winnings, 🔥 The Grinder award, 250 BB bet ceiling; v3.11: bets capped at 4.2% of your Brawl Bucks, head-to-head wagers 4.2% (10% with the commish's OK); v3.10: 🪜 Ladder Jump+, 🔥 Hill streaks (daily Brawl Bucks for playing, growing every day in a row, milestones), 🌧️ Rain Delay item, +15 charge bonus; v3.9: 🛒 Brawl Bucks items (🥊 Brass Knuckles, 🧽 Margin Eraser, 🪜 Ladder Jump), Brawl Bucks for every Hill game, title charges can need a margin; v3.8: 🥊 Start-the-game links in Discord that open SmallBall on your opponent with your club checked, clickable club IDs on the board; v3.7: a cleaner form with 🥊 Charge the Hill up top, 🤝 head-to-head wagers (straight up, odds or run line, up to 250 BB a side), The Hustler award, commish fines that split a cheater's Brawl Bucks across the league; v3.6: the HtH Leaderboard lives on GitHub Pages (fast, and old board links forward there), tidy Discord links; v3.5: HtH Leaderboard and form links on the big posts, Discord posts that get blocked are retried instead of lost, v3.4: Who can I charge?, v3.3: the Ace on top of the Climb, v3.2.1: sturdier Discord posting, Check SmallBall now, 1-minute checks, Discord ID update, louder rejections, callout test, club IDs everywhere, 📣 callouts fix, rejections posted in Discord, overlapping charges, launch reset, watch links, betting-close wording, everything sportsbook in #sportsbook, preseason matchup lines, #sportsbook channel, 🔮 matchup lines, bet option fix, #hill-log, form link on the board, 🤖 auto-reporting, stars from the form, star-gap odds, scaled upset bonus, ♠️ Ace futures, demo board, 🎰 Hill Sportsbook + My bets, season start date, 1-hour charges, daily Brawl points, open mound, The Bench Clearer Cup)
+ * ⛰️ HOLD THE HILL — SmallBall ladder (v4.93: 🤖 Sim Cup odds use the stars the bracket was made with, for every club, the retired legends in Elite too. v4.92: ⛺ no camping at #1: from Season 2 a club at #1 has 3 days to take its title shot, or it drops to #2 and is heavy until it plays a charge; time it could not charge the Ace does not count (campTick_, Config CAMP_*) (Benton, Dec 29: "Anti camping rules. Floating to top is fine but once there must challenge"). v4.91: 🤖 Sim Cup bets on the two Mo Mode brackets, from the Jan 8 weekend (Benton, Dec 28: "Small Mo Mode bracket every weekend?", "7.9* and under and an elite mo mode bracket"). v4.90: 🤖 Sim Cup odds count Friday's Play-In game in a bracket past 32 clubs, up to 64 (Benton, Dec 27: "We do a preliminary round to trim down to 32 for each bracket"). v4.89: 🌱 the NEW FARM DOG post and one refusal said the old Farm rules. v4.88: 🌱 the live board carries the Farm Hill's own rules (reach, star discount, rematch waits, Farm items and prices), so SB Alerts shows Farm charges by today's rules (Benton, Dec 27: "SB Alerts Farm HIll charges still show old rules"). v4.87: 🤖 Sim Cup bets on the Elite Bracket, 8★ and up, one club per owner (Benton, Dec 27: "Maybe a Sim Cup Elite Bracket", then his pick "Add Elite as a fourth bracket"). v4.86: 🤖 fresh Weekend Sim Cup bets before Saturday and Sunday on the clubs still in, at new odds (Benton, Dec 27: "Yes"). v4.85: 🤖 the Weekend Sim Cup: every weekend is its own cup and each star bracket has its own bets; last weekend's bets still settle after the next cup opens (Benton, Dec 27: "Weekend Sim Cup. Every weekend. ... Brackets for 1-4*, 5-7.9*, 8.0-10*"). v4.84: 🤖 the Sim Cup is three nights and up to 64 clubs, so its bets open while clubs are still signing up, with odds that follow the field, and close at the first night's start (Benton, Dec 27: "Friday Jan 1, Sat Jan 2nd, Finals Sunday Jan 3rd? We try to get as many teams as we can"). v4.83: 🤖 the Sunday Simmer is called the Sim Cup now, bets included (Benton, Dec 27: "Lets rename to the Sim Cup right now"). v4.82: 🍲 Club Bucks bets on the Sunday Simmer, open from the moment its club list locks until the show starts: who wins it all, who makes the top 4 (sim* block, Config SIM_BETS) (Benton, Dec 27: "Sim Cup should definitely have betting thats open until the tournament starts"). v4.81: 📐 fairer odds on tournament bets: big favorites were priced far too cheaply, so the odds now follow how SmallBall games really go, from each club's exact stars today; stars count for less between small clubs, College League lines too (starEdge_) (Benton, Dec 27: "yes on fixing bets"). v4.80: 🎓 Club Bucks bets on SmallBall College League games, our own play-money book on SCL's public feed: only a game that is played pays, everything else is refunded (sclBet* block, Config SCL_BETS) (Benton, Dec 27: "Yeah go with them"). v4.79: 🎬 two more title charge cartoons: SmallMice Heist and Mascot Stampede (Benton, Dec 27: "Yeah these are great"). v4.78: 💤 ZZZ mode waits for Season 2, and every club's 5 days start at its opening (Config ZZZ_FROM_SEASON) (Benton, Dec 27: "Turn it on season 2"). v4.77: 💤 ZZZ mode: 5 days without playing a charge of your own and a club slides one spot a day, Hill and Farm; a heads-up the day before; the Ace is exempt (zzzTick_, Config ZZZ_ON / ZZZ_DAYS) (Benton, Dec 27). v4.76: 💤 a Farm club can be put to sleep: no spot, shown as 💤 on the board, and back at #3 when its owner charges with it (DrugLxrds 82688) (Benton, Dec 27). v4.75: 📣 the callouts are one calm picture (who is called out, who they can charge, the odds) with a bigger set of short lines that don't repeat, more Bell lines too; main Hill only (Benton, Dec 26). v4.74: 🎬 four more title charge cartoons take turns with Sneak Attack: Mound Brawl, Trojan Hot Dog, Bun Catapult, Football Cannon (Benton, Dec 26). v4.73: 🎬 a title charge and its ending post with a cartoon GIF, Big Dog Dugan coming for Brock Callahan's crown (chargeGif_, Config CHARGE_GIFS) (Benton, Dec 26). v4.72: 🌱 one-tap Add to the Farm from the Club Kit's My SBTC for owners already on the Hill or the Farm (hillWebFarm_) (Slip, Dec 24: "Need one touch sign up"). v4.71: 🃏 Hill item cards: a Collector Cards Hill pack holds one item card, and its owner puts that real item in their Hill bag once (cardItem_, tagged [CARDITEM:<card>] so a retry never gives two) (Benton, Dec 24: "Hill packs need to include items", "collectible + item"). v4.70: 🎅 Christmas Eve twist: every charge made that day and played gives the charger 2 random items (Slip, Dec 23). v4.69: 👑 each open charge on the board says how many runs it must win by (`need`), so SBSN can celebrate a live takeover at the last out (Slip, Dec 23). v4.68: ⚾🃏 SBMLB squads chip Club Bucks into their team card's pot from the Clubhouse (mlbChip_). v4.67: 🃏 /card works for tournament teams too: an owner who isn't on the Hill can buy card upgrades with the tournament winnings held for them (Slip, Dec 22). v4.66: 🍪 Double Cookie Day twist: double streak pay + a 2-for-1 shop (SHOP_BOGO), freebies carry into Season 2 (Slip, Dec 22). v4.65: 📚 Collector Cards binder pages: smallball.club/cards/open/ buys more binder room (+100 / +250 / +500 slots) with Club Bucks from the Hill wallet, Config BINDER_PRICES, once per purchase id so a retry is never charged twice (Benton, Dec 23: "I like it", on the binder plan). v4.64: 🌫️ every everyday picture shares one calm look, and the bar beside it does too; the bold look is for the Drama pictures (Slip, Dec 22: "Lets make the colors more uniform. ITs SO much right now. Its all now too dramatic and bold. That was great for the drama scale"). v4.63: ⚾ one matchup card per game: a result, a game found, a charge, a title shot and an Ace's Revenge are each one picture with both clubs, the score, the game ID, the ladder spots and the Club Bucks (Slip, Dec 22: "a matchup card that gives all the info in one big graphic", "Not everything has to be super flashy, some stuff is just info", "Combine elements to one graphic where possible and logical"); the Ace and the title shots share a ladder picture. v4.62: 🎨 the My Look page on SmallBall.club (smallball.club/look/) reads an owner's clubs, card upgrades and Club Bucks and buys upgrades, with the SB Alerts sign-in (Slip, Dec 22: "Give users a dashboard to control their card colors"). v4.61: the Drama strips and big moments have outlined lettering (docs/assets/drama2), like the bot's other pictures (Slip, Dec 22: "Outline some other the bigger text to stick out"). v4.60: every list in a Discord picture is one column: the ladder zones, a charge's odds and props, and the Sportsbook board, which is now up to three wide pictures in the same post (Slip, Dec 22: "Make them all one column"). v4.59: 📰 the season countdown, Opening Day, the Ajax Assassins Rule and Farm call-ups are pictures too, and the Prop of the Hour posts in the Sportsbook channel (POTH_IN_BOOK = FALSE puts it back in the main feed) (Slip, Dec 22). v4.58: 📰 results, the Prop of the Hour, the daily twist, the nightly wrap, the awards, tournament payday and the mound opening are pictures too, with a line or two of text (Slip, Dec 22). v4.57: 🪜 the ladder in Discord posts is a set of pictures, one per zone: on the mound, title shot, striking distance, the climb; the Farm has its own (Slip, Dec 22). v4.56: 🌙 the Ace at midnight picks in the Sportsbook channel show as mini owner cards: on the day's board with how many bets are on each, on the tickets and on the midnight receipt (Slip, Dec 22). v4.55: 📣 Game found posts have an "I could use a live SBSN broadcast right now" link when Twitch is off air (Slip, Dec 22). v4.54: 🎰 the Sportsbook channel has one board a day that updates itself, a paper ticket for the big bets (stamped when they're decided), one shared post for the small ones and one receipt per payout, all drawn by the bot; whale and longshot callouts post again (Slip, Dec 22). v4.53: 📺 Game found posts link every way to watch: the game itself, the Community Channel and SBSN on Twitch, marked 🔴 LIVE when it is; 🔔 the Bell posts are a few short lines (Slip, Dec 22: "still a wall of text"). v4.52: 🃏 charge and result posts get a card for each club (logo, owner, battle cry) and charges get a matchup graphic, both drawn by the bot; /card changes a club's look and words, with upgrades for Club Bucks (Slip, Dec 22). v4.51: 👑 New Ace, title shot and Bell posts get their own picture, and every Farm Hill picture has the Farm's look (Slip, Dec 22). v4.50: 🎭 the Drama bar in the posts is a SmallBall picture now: a man runs the bases to the score (Slip, Dec 22: "The red bar is kinda hard to read … We need the announcements to feel more smallball"). v4.49: 😴 no Snoozer alerts (Slip, Dec 22: "Don't send out alerts for snoozers"): a title shot or revenge under Drama 5 gets no #trash-talk post, and a score that low is never shown. v4.48: 🛒 Season 2 items (Slip, Dec 21: "Hill items go go"): 🛡️ Shield, 🩹 Bench Insurance, 🎲 Double or Nothing, 🎯 Called Shot, 🪤 Trap Card, 🚶 Intentional Walk + Walk 4-Pack, on sale from NEW_ITEMS_FROM (2); 🎒 /use and the Master Form bag page. v4.47: 🏷️ "Change my Hill name" on the Master Form + a feed post when someone changes it (Slip, Dec 21). v4.46: 🏷️ /join keeps an owner's Hill name on the Farm instead of their Discord username; Farm rows fixed once (Slip, Dec 21). v4.45: 🛷 Sledding Hill twist = reach +2, any win counts, lost charge drops 1 (Slip, Dec 21). v4.44: 🎁 every Farm club gets a starter set, one of every Farm item (Slip, Dec 21). v4.43: 🌱 Hill owners can /join the Farm with a small club again; only homegrown clubs swap onto the Hill (Slip, Dec 21). v4.42: 🎭 drama posts no longer need the Hill’s own SmallBall login: they fall back to the Real Stats archive and post late (Slip, Dec 21). v4.41: 🗑 one hello post in #farm-trash to check the webhook. v4.40: 🗑 the Farm gets its own trash talk: Config FARM_TALK_WEBHOOK_URL (#farm-trash) for Farm drama, title fights, new Farm Dogs and a Farm wrap (Slip, Dec 21: "farm trash"). v4.39: 🔁 an owner already on Hold the Hill who registers another club swaps on the Hill instead of being sent to the Farm; Crez 1121 → 1064 fixed. v4.38: 🔔 the Farm rings about once a day, 7 Bells a week (Slip, Dec 21: "More bells"). v4.37: ⭐ every Hill/Farm club's stars refresh every 20 min (docs/hill/club-stars.json) + /stars re-checks yours now (Slip, Dec 21). v4.36: 🌱 Farm Hill rules switched on now, on the Holiday Ladder (Slip, Dec 21 card: "Turn it on now"); Farm page text updated. v4.35: 🌱 Farm Hill rules for Season 2, switched on at Season 2 (Slip, Dec 21: "How big farm build? Let's do it"): reach 3, 12 h rematch, Farm Dog loss → #4 + 20 min, Bell 2/week × 45 min, Revenge at 300, items a third of the price and used on the Farm, 3 of each carried up on promotion, Farm pay +25% capped ₵10,000/owner/day; 🌱 the Farm line is 7.77★ (Slip, Dec 21: "bump up the farm hill to when a team reaches over 7.77* and hold the hill they get promoted" … "Push new farm hill star limit for holiday ladder"): Farm clubs are called up once they're over 7.77★ and hold the Farm mound; the line uses SmallBall's exact stars (tenths), so 7.8★ and up; clubs at 7.77★ or under can join the Farm; clubs marked for call-up at or under the new line stay down; v4.33: 🔁 club swaps (Slip, Dec 21: "Free swaps all holiday ladder. Locks by New Year's Day. Can swap in season for some bucks and starting at bottom of ladder and be heavy"): register or /join with a different club while you're on Hold the Hill and it takes your club's place; free and same spot on the Holiday Ladder, SWAP_PRICE (₵10,000) in a real season, at the bottom and heavy for that season; not while you're the Ace or in an open charge; v4.32: ₵ Brawl Bucks are now Club Bucks, ×10 (Slip, Dec 21: "Go for the new name and scale up"; Dingers keep their name): every amount shows as ₵2,500; a one-time step (CLUB10_V432, under the lock, before anything else) multiplies every wallet, the money settings on the Config tab, open bets and wagers, the gang's pot and held Unclaimed winnings by 10, renames the Master Form's wording, and posts in the Hill feed and #trash-talk; SBSN Dingers bank at ₵10 each; 💰 wallets really carry into the next season now (the Holiday Ladder opened with every wallet back at the starting stack): Season 1 balances are brought across once; v4.31: 🎄 holiday items say which regular item they are (Slip, Dec 21: "Need to add context for holiday items on what they are as normal items"): ❄️ Snow Plow (Margin Eraser) in the bot, the Master Form, the shop and posts; v4.30: 📣 #trash-talk announcements (Slip, Dec 21): High Drama (10+) and Classic results, a short recap of every title shot and revenge, 👑 new Ace crowned, the nightly 🌙 Heckler's wrap after midnight MT, all led by the named Drama scale (Snoozer, Ballgame, High Drama, Classic, Instant Legend) with red boxes; a one-time scale post to pin; v4.29: 📈 SmallBall season futures (Slip, Dec 21: picked "Season Futures"; "fantasy section should have the betting too"): Brawl Bucks lines on SmallBall's own Pro League season (who wins a league, who moves up or drops out, club win totals), made by the Season Futures robot (docs/fantasy/futures.json, scripts/season-futures.mjs) and bet like any other line (Bet Board, smallball.club/fantasy/futures/, Master Form, /bet); a SmallBall season's lines are only offered when it ends inside the Hill season, so every bet settles in the wallet it came from; settled hourly from the robot's results with a sportsbook post; Config SEASON_FUTURES = FALSE turns them off; v4.28: 📣 the Holiday Ladder's daily twist is also announced in #trash-talk (Slip, Dec 21: "we need to announce holiday twists each day in trash talk"), once a day, today's included; v4.27: 🎰 the Dinger bank (Slip, Dec 5, rebuilt Dec 21 from PR #427): SBSN Dinger Line winnings of Twitch viewers linked to an owner on the Dinger Desk go into that owner's Hill wallet, once each; owners not on the Hill have them held on the Unclaimed tab; an hourly post in the sportsbook channel lists who got what; On Air calls doPost with its own key (DINGER_KEY, Hill menu 🎰 Dinger bank link code); Config DINGER_BANK = FALSE turns it off; v4.26: 🎞 drama in the Hill Discord (Slip, Dec 21: "special announcements for classics and high drama in hill discord. Title shots get a special recap of what happened in game"): every Hill and Farm result gets a Drama score from the box score (same points as Real Stats, plus the Hill stage bonus); 10+ adds a 🔥 High drama line, 15+ marks the post 🎞 HILL CLASSIC, both with ▶ Rewatch and 📊 Box score links; title shots and the Ace's Revenge add a 📰 recap (how the runs came, top 2 bats, both pitchers); v4.25: 🤠 anyone can charge anyone in Wild West hours (Slip, Dec 20: "Anyone can charge anyone! Bring your best ball"): no reach limit until Season 1's buzzer, with a Hill feed post; v4.24: 🤠 Wild West hours (Slip, Dec 20: "No recoveries or anything for these final hours … Come and get it"): from now until Season 1's buzzer no recovery after a failed title charge and no rematch wait (script property WILD_UNTIL), with a Hill feed post; v4.23: 🎄 Holiday Ladder opening day (Slip, Dec 20: "until tomorrow 7am when the Holiday Ladder starts with one team per owner. Take highest star for each owner unless they say otherwise. Double brawl bucks and half priced items tomorrow. Items holdover until season 2. Each item is a limit of 5 … Now is the time to stock up for Hill season 2"): the next ladder can wait for a set time (NEXT_SEASON_START; the Holiday Ladder opens Mon Dec 21, 7:00 AM MT) and the closed season's board is saved as its recap (docs/hill/recap/season-1.json) just before; one club per owner keeps the Ace, else the owner's highest-star club (Config KEEP_CLUBS names a club an owner asked to keep instead); items bought on a special ladder and not used there carry into the next real season; at most ITEM_CAP (5) of each item, counting what you'll take into the next real season; Dec 21's twist is the Tree Lighting Sale (double pay + half-price shop); v4.22: 🔔 the Final Bell (Slip, Dec 20: "Push a final bell ring that opens the mound until the final whistle blows"): on Season 1's last night the Bell rings right away and stays open to everyone until the final buzzer; once a Bell charge is settled the mound opens again for the next challenger; the day's surprise Bells are done; charges made before the buzzer still count when played after it; v4.21: ♠️ every time the Ace keeps the hill is a reign defense (Slip, Dec 20: "count every time an ace keeps the hill a reign defense. When iso just lost the game but kept the hill he didn't get one"): a challenger who wins by less than the Brass Knuckles or the Bell needed, an Ace's Revenge that falls short, and a tied title game or revenge now each count as a defense with its usual points (they used to count none); one-time credit for the current reigns' missed defenses; v4.20: 👑 the quick-regain and reign-count points start with the Holiday Ladder (Slip, Dec 19: "let's save the new regain and total reign points for season 2 … take mine away that I just got and introduce it for holiday ladder and season 2"): none in Season 1 (Config CROWN_BONUS_FROM 1.5), and the ones already given in Season 1 are taken back once (reign points, career points, best reign); v4.19: 🎁 Holiday Ladder twists are a surprise and Slip approves each day's (Slip, Dec 19: "Let's day by day approve twists for holiday ladder so keep them a surprise until each day"): a twist runs only on a day listed in hold-the-hill/twists.json in the repo (ET day → twist name from HOLIDAY_TWISTS_), read every 5 minutes; no entry = no twist that day; the day's post goes out once it's approved; v4.18: ⏳ the big countdown to a season's final buzzer (Slip, Dec 19: "Have a big countdown to final bell ring for the hill season 1"): Hill feed posts 24, 12, 6, 3 and 1 hours and 30 and 10 minutes out (COUNTDOWN_HOURS) with the Ace, the top of the climb and what opens next, and a big ticking clock on the HtH Leaderboard for the last 48 hours; 🔔 4 surprise Bells on a season's last day (Slip: "4 no warning 45 minute bell rings on the last day"): FINAL_BELLS rings of FINAL_BELL_MINUTES at random Mountain times in FINAL_BELL_HOURS, no heads-up post, the Bell shield doesn't stop them, regular Bells sit out that day, one post at the start of the day says they're coming; the final buzzer post names the special ladder that opens next; 🌱 the Farm Hill keeps every club an owner has (Slip: "Farm can have multiples"); only Hold the Hill goes to one club per owner; v4.17: 🧱 the board outgrew one Sheet cell (50,000 characters), so every board save failed and the HtH Leaderboard page and alerts stopped updating from 6:50 AM MT Dec 19 while Discord kept posting; the board is now kept in pieces down the Board tab's column A, and the live page is saved even if the Sheet copy fails; v4.16: 🔁 the HtH Leaderboard page keeps saving: a GitHub key that was turned away is tried again once an hour instead of pausing the page until 🐙 Connect again, and GitHub's busy/rate-limit answers no longer pause it at all (Slip, Dec 19: "Hold the hill main page isn't updating" while Discord kept posting); v4.15: 👑 more ways to build reign points (Slip, Dec 19: "reign points for regaining the crown quickly and also for number of different reigns. More than just long reigns build up those points"): a club that takes the hill starts its new reign with ⚡ quick-regain points if it lost the hill this season not long ago (REGAIN_BONUS, 12 h +250, 24 h +150, 3 days +75, a week +40) and 🔁 reign-count points for every earlier reign this season (REIGN_BONUS, +100 for the 2nd reign, +200 for the 3rd and so on, no cap; Slip: "Dominating 1 reign shouldn't be the only way to 1000s"); title wins, the Bell, the Ace's Revenge and the Assassins playoff all count; the points count like defense points (Bench Clearer Cup, career, Revenge, Bounty Hunter); v4.14: 🎫 one-time take-back of the Brawl Bucks shared out when N*S bought an Extra Hill Club in the minute before they were switched off (his 2,000 BB was already refunded; Slip, Dec 15: "refund him and take away the distributed brawl bucks"); v4.13: ⛰️ Season 2 ends Sun Feb 7, 11:59 PM Mountain, the night before Super Bowl week (Slip, Dec 15: "Feb 7 before SUper Bowl week is good for now"); v4.12: 🎄 the Holiday Ladder is a special ladder between seasons (Slip, Dec 15): it doesn't count as a season (SEASON 1.5; Season 2 is still Season 2), runs from Season 1's close to midnight ET Dec 31 with a twist every day (config changes for the day, HOLIDAY_TWISTS), its own set of holiday items (the same powers in holiday wrapping) and one of each for every owner to start; Season 1 items wait and come back in Season 2 (items carry over between real seasons); Season 2 opens right after in the Holiday Ladder's order (THEN_SEASON_*), newcomers at the bottom; 🏛️ the Rafters rule is off (RETIRE_SEASONS 0: "a non-dominant ace could actually win"); 👥 one main-Hill club per owner at every season change, homegrown clubs too (the Ace, or else the higher club, stays); 🌱 any Farm club can be promoted, second clubs included (no FARM_PROMO_SECOND star limit); v4.11: 🎫 Extra Hill Clubs turned off (Slip, Dec 15: "Turn extra hill clubs off and unlock Jwizz"): Config SLOT_PRICES = off takes the 🎫 slot out of the shop, the Master Form, /shop and the leaderboard and stops new extra clubs registering; any unused slot already bought is refunded; 🔓 Jwizz's charge lock (189660) lifted; v4.10: 📣 one-time Hill feed announcement of Extra Hill Clubs (Slip, Dec 15: "Can we push an announcement in the hill feed?"); v4.09: 🎫 the main club pays too (Slip, Dec 15: "Main team is taxed 25% for having 1 extra team and 50% for having 2 extra teams"): while an owner has Extra Hill Clubs on Hold the Hill, Brawl Bucks their own Hold the Hill club earns are taxed SLOT_MAIN_TAX (25% with 1, 50% with 2), shared across the other owners like the 75%; 🌱 homegrown clubs still never taxed; v4.08: 🎫 Extra Hill Clubs last one season (Slip, Dec 15: "lets make them last only 1 season actually"): a slot is good for the season it's bought in; when the next season opens, extra clubs leave Hold the Hill (status Slot expired; one holding the mound stays until it loses it) and unused slots lapse; buy again to bring a club back at the bottom; v4.07: 🔒 a club ID in CHARGE_LOCKS locks only that club (Slip, Dec 15: "His farm club can be unlocked"); a Discord name or email still locks the whole owner; v4.06: 🔒 commish charge locks for misconduct (Slip, Dec 15: "Make it a feature that we can lock players for misconduct. All charges wont go through. He will drop slowly"): owners listed in Config CHARGE_LOCKS (Discord name, club ID or Google email, optional @YYYY-MM-DD end date) can't charge anyone on either ladder, declare the Ace's Revenge or join the gang; everyone else can still charge them, so they slide down; the first lock is Jwizz (Immortal Hostillians 189660); v4.05: 🎫 Extra Hill Clubs are heavy (Slip, Dec 15: "they can only charge 1 spot at a time and can only charge the ace from #1"): a club on with a bought slot charges only the club right above it (no Ladder Jump past that) and the Ace only from #1 (not through the open mound, the Bell or Golden Knuckles); Who can I charge?, the Charge buttons and club picking follow it; v4.04: 🎫 Extra Hill Club tax (Slip, Dec 15: "tax owners who join the Extra Hill Clubs, brawl buck earned with those teams gets taxed heavily and distributed to the ladder. 75%"): Brawl Bucks a club earns that came on with a bought slot (game pay, bounties, anything paid to that club) lose SLOT_TAX (75%), shared evenly across every other owner on Hold the Hill like the slot price; owners' first clubs and 🌱 homegrown clubs up from the Farm aren't taxed; v4.03: 🎫 Extra Hill Club (Slip, Dec 15: "Allow users to buy a second team on the main hold the hill for 2000 brawl bucks" … "3rd spot is 3000"): a new 🛒 shop item buys a slot for another club on Hold the Hill (2nd club 2000 BB, 3rd club 3000 BB, Config SLOT_PRICES; 3 at most; the Ace pays the same); register the club on the Master Form or /join and it starts at the bottom of the ladder; what it costs is spread evenly across every other owner on Hold the Hill (one share per owner, Slip: "spread evenly across the whole hill"), keyed email#clubId like a Farm promotion; your own clubs still can't charge each other; slots carry over from season to season; v4.02: 🎰 the morning Today's board post links the Bet Board; v4.01: ⚾ daily home run total (Slip, Dec 15: "total home runs in hill games today prop? How to make line somewhat accurate?"): an over/under on every home run hit in today's Hill and Farm games (results posted before midnight Mountain), counted from SmallBall box scores; the line = homers so far + games still expected (last 7 days' average, scaled by how much of the day is left) × homers per game (last 50 games), re-set every hour, always a half run, −110 both ways; OVER cashes the moment it's passed, UNDER pays at midnight; games whose box score can't be read are left out; off while the SmallBall login is down; v4.00: 🎰 the Bet Board (Slip, Dec 15: "a board like the new shop. One touch betting"): SmallBall.club's Bet Board places any sportsbook bet in one tap with the alerts sign-in, when it's your Hill Google email; same rules as the Master Form and /bet (biggest bet, daily free bet, self-bet juice, odds checked), and if the odds moved since the page loaded it answers with the new line instead of betting; v3.99: 🥊 Brass Knuckles soften a Knockout Punch (Slip, Dec 15): when the Ace wears Brass Knuckles and the challenger lands a 💥 Knockout Punch (4+ win), the old Ace falls halfway down the ladder (half the bottom spot, rounded down the ladder, never above the usual #3) instead of to the bottom; still no Ace's Revenge; v3.98: ⚡ the minute check steps aside for a waiting charge (Slip, Dec 14: every one-tap charge said the Hill was busy, "Seems like a quality of life improvement for hill players"): a charge, report or bet that is waiting for the Hill's lock leaves a note, and the every-minute check looks for it between its steps, hands the lock over, waits for that charge to finish, then carries on, so a charge goes in within seconds instead of waiting out the whole check (one-tap, Discord and the Master Form alike); v3.97: 📺 game IDs are watch links (Slip, Dec 14: "easy click to watch the game once it's going"): reported games, mismatched reports and wager games found link the game on SmallBall, and the HtH Leaderboard's charges carry their game ID (game) once it's in, so the leaderboard, Club Kit, alerts app and bot can link it; v3.96: ⏳ one-tap charges from the alerts app wait up to 2.5 minutes for the Hill's lock like a Master Form does (was 30 seconds, then "busy, send it again"); the app no longer waits on the reply; v3.95: 🏷️ club names really follow SmallBall: the name check runs every 30 minutes from the minute check, guarded, instead of at the end of the hourly run where an earlier step could skip it (Slip, Dec 14: Chattanooga Colonels / Teton Sliders still showed); v3.94: ⚡ faster charges: the every-minute check fetches SmallBall's games for all open charges at once before it takes the Hill's one-at-a-time lock (it used to fetch them one by one while holding it), so one-tap, Discord and Master Form charges wait far less; FLUSH_MS (script property) records how long the check held the lock; v3.93: 👥 the main Hill's charges on the HtH Leaderboard carry both club IDs too (3.87 only did the Farm), so an owner with two Hill clubs sees a fight only on the club that's in it (Slip, Dec 14: rgbartley's charge showed on both Terrapin Station and Chattanooga Colonels); v3.92: 🏷️ club names come from SmallBall itself (Slip, Dec 14): every hour the Hill takes each club's name from SmallBall's club list (the Season snapshot robot's stars.json, no login needed), then from the SmallBall login, so a renamed club shows its new name on both ladders, not the name typed on the sign-up form; v3.91: 🛒 the Hill Shop (Slip, Dec 15): buy items in one tap on SmallBall.club's shop page (alerts app and Club Kit open it) with the alerts sign-in, when it's your Hill Google email; same shop rules as the Master Form (Ace pays more, Golden Knuckles never sold, balance checked, posts in the shop channel); v3.90: 🥊 one-touch charges (Slip, Dec 15): a charge from Discord's Charge buttons replies with a ▶ Start the game link (SmallBall as your club with the opponent ready; you press Play), and the alerts app can charge in one tap for an address whose alerts sign-in is its Hill Google email; v3.89: 📧 emails switched to alerts@smallball.club once by the script itself (Slip, Dec 13); the 📧 menu item still turns it back to Google; v3.88: 📧 form-problem emails can come from alerts@smallball.club (Slip, Dec 13): with menu 📧 Email: send from alerts@smallball.club switched on (script property MAIL_VIA = bot) they go through the bot's /mail route (Cloudflare Email Service), and through Google as before if the bot can't send one; off by default; v3.87: 👥 the HtH Leaderboard's charges carry both club IDs (chId/dfId), so the Club Kit shows a fight only on the club that's in it, not on the owner's other Hill club; v3.86: 💸 the Tournament payday post no longer lists "Unclaimed, waiting for you" winnings for owners not on the Hill (still held for them on the Unclaimed tab); v3.85: 👥 owners with 2+ clubs on a ladder pick which club is charging (Master Form "Charging with", /charge club:, the 🥊 Charge buttons name your club); rest and rank are checked for that club; you can't charge your own other club (the Ace included); 🥇 Golden Knuckles go only on the club that came up from the Farm; /reach and the Discord ID update cover every club; v3.84: 🐕 the Farm Dog's stars are checked every minute, so a 7★ Farm Dog goes up right away; ⭐ the Farm Hill board shows every club's real SmallBall stars (snapshot first), not the last hourly check of 8 clubs or the sign-up stars; v3.83: ⭐ star levels fall back to SmallBall's own stars from the Season snapshot robot (docs/seasons/<n>/stars.json) when the Hill's login can't read a club, so Farm clubs past 7★ really get promoted (Crez's Kingdom Keys read 3★, was 7★); the Farm Dog's stars are checked every hour; 🥇 Golden Knuckles (Slip): every club promoted from the Farm Hill earns one, never sold, carried across seasons: charge the Ace from anywhere, any time (no open mound, recovery or rematch wait), and any win takes the hill (the Ace's Brass Knuckles don't count); a big 🌟 CALLED UP post in the Hill feed and a 3-day promotion banner on the leaderboard; v3.82: 📉 a lost ladder charge costs as many spots as you reached up (Slip: reach 3 up and lose, drop 3; one up, drop 1), Config LADDER_LOSS_DROP (reach or a number); the Farm still drops 1; v3.81: 📊 Hill games played on the HtH Leaderboard: today, the last 7 days and the season, Hill and Farm (board.json games); v3.80: 📡 games are found the moment they start: SmallBall now hides a game's runs until it has aired, and the Hill was waiting for them, so Game found came ~20 minutes late; the result posts as soon as SmallBall shows the score; head-to-head wagers find their game the same way; v3.79: ⚡ faster Discord posts: the post goes out first and the HtH Leaderboard rebuilds once afterwards (it used to rebuild and save to GitHub before every post); a busy Hill waits longer for a form and tells the player if it still can't take it; v3.78: 📱 the Master Form fits a phone: charge choices read #rank · owner · club ID, THE ACE / THE FARM DOG say just (title shot), shorter help text (old labels still accepted); v3.77: 🕐 times players read (rest, rematch, season opening, sportsbook header) say ET; the sheet's entries, the Bell and the daily reset stay on Mountain; v3.76: 🌟 Farm promotion: a Farm club past FARM_MAX_STARS (7★+) goes up to the bottom of Hold the Hill the next time it holds the Farm mound, and Farm #1 becomes the Farm Dog; an owner's second club can come up this way if it joined the Farm at FARM_PROMO_SECOND (4)★ or under; owners with 2+ Hill clubs pick the club when charging or reporting; v3.75: 🎄 the next season opens by itself right after one closes (NEXT_SEASON_NAME/END/FRESH): the Holiday Ladder follows Season 1, fresh climb in sign-up order, the Ace on the mound stays, Brawl Bucks kept, ends Dec 31 11:59 PM MT; SEASON_NAME labels a season in posts and on the leaderboard; v3.74: 🎄 Season 1 ends Sun Dec 20, 11:59 PM Mountain (SEASON_END); v3.73: 🪞 you can bet on yourself (your own charge, matchup line, tournament match or game, and futures), never against yourself; your odds carry extra juice (SELF_JUICE, 10%), and the post says you get better odds on other teams; v3.72: 🔥 the Ace's Revenge must be declared within 12 hours (Config set to 12; a pending window is capped at 12 hours after the reign ended); the leaderboard shows the declare-by countdown; v3.71: 🌙 the open-mound clock runs overnight too (MOUND_QUIET now blank; SmallBall doesn't sleep); v3.70: 🏷️ club names follow SmallBall hourly on both ladders (a renamed club shows its new name on the board and in posts); v3.69: 🏆 tournament bets settle every 5 minutes (was hourly); v3.68: 🏆 Slow Pitch bets game by game: each club's game has its own line, and the match line (total runs) re-prices after game 1 and stays open until game 2 is found; v3.67: 🏆 tournament betting: moneylines on SBTC bracket matches (odds from SmallBall stars, open until a game in the match is found, no betting on your own match), bet with /bet or the Master Form from the Hill wallet, settled hourly with a post; lines on the Sportsbook tab; v3.66: 🎟️ open bets: the leaderboard's 🎰 Sportsbook tab lists every open bet (who, the bet, odds, stake, what it pays) and the latest winners, and /me lists your own; v3.65: 🔔📣 when the Bell rings, the Hill Heckler calls out everyone on the climb who can answer it in #trash-talk; v3.64: 🎁 one-time commish gift: a free Margin Eraser for rgbartley; v3.63: 💰 Bounty Hunter on a revenge reign counts the reign it came back from (a take-back), one-time top-up for the bounty already paid; v3.62: 📝 board.json's prefill also names the Register fields and the shop / Discord ID / who-can-I-charge actions, for the Club Kit's My SBTC page; v3.61: 🗡️ once a gang starts forming, title shots wait up to AAR_HOLD_HOURS (12) for it to fill; v3.60: 📨 /gang do:Invite who:@someone, a gang member invites an owner (with a Join button; they still choose); v3.59: the leaderboard's 🗡️ Assassins banner and 🏛️ Rafters list come from the main Hill (they were stuck in the Farm's part); v3.58: 🗡️ starting the gang follows the open mound: when the title shot opens to #2, #2 can start the gang too (24/48-hour backstop stays); v3.57: 📣 one-time ping that the Gauntlet window is open now; v3.56: 🗡️ nudges to gang up: ⏰ reminders every 12 h while the window sits open and a post each time the Ace defends again, 🔁 #2 can start the gang after 24 h (#3 after 48 h), 🧲 recruiting pings tag the next clubs up, 🔥 pot hype at each firepower step, 🎰 a sportsbook line (Will the Ace survive the Gauntlet?) from full-and-funded until the first Gauntlet result; v3.55: 🗡️ Assassins buy-in: the gang puts 250+ BB in the pot (any split, /gang bb:), more pot = more firepower (Ace's runs count 80% → 50%), the gang's combined runs vs the Ace's, #1 pulls the trigger (/gang do:Go); Iron Ace takes the pot + bounty, a winning gang gets its buy-in back; v3.54: 🏛️ the Rafters: the club that finishes a season as the Ace retires for RETIRE_SEASONS (5) seasons, #1 inherits the mound, the owner can /join with another club; the Rafters list is on the leaderboard (and feeds the Champions Ladder, planned); v3.53: only the #1 contender can start the gang (others join after; if #1 calls it off, the gang breaks up); v3.52: the Ajax Assassins Rule command is /gang; v3.51: 🗡️ The Ajax Assassins Rule (in honor of N*S): after 10 straight defenses a gang of 2 can team up on the Ace (/gang), 3 at 15, 4 at 20…; the Ace must beat every one in the Gauntlet or the gang plays off for the Hill (old Ace to #1 with a free charge back), Iron Ace keeps the bounty; banner + rules on the leaderboard; v3.50: 🥊 every card where the ladder moves (results, newcomers, the mound or the Bell opening, a new season) gets a Charge now button that opens who you can charge, plus a /reach tip; v3.49: 💸 unclaimed Brawl Bucks: tournament winnings for owners not on the Hill are held on an Unclaimed tab until they join, then paid in with a post; the board lists what's waiting; v3.48: 💰 tournament payday: finished SBTC tournaments pay Brawl Bucks into Hill wallets (playing, match wins, places, Scramble stroke-play winners), once each, with a Discord post; v3.47: 🌱 the Farm feed can be just a channel ID or link (the bot posts there), no webhook needed; v3.46: 🎟️ the daily free bet works on any sportsbook bet (matchup lines, futures, 🔮 matchup odds, not just 🎯🌙🎲); v3.45: 🌱 Farm Hill posts can have their own Discord feed (Config FARM_WEBHOOK_URL); v3.44: the bot sends every private reply itself (Discord throttles replies from Google), so buttons stop hanging on "thinking"; v3.43: Discord's 1015 block on Google goes through the bot relay right away; v3.42: the Hill part of the 🪪 My SBTC Account card; v3.41: 🃏 feed posts are cards (colored stripe + title), charges / new Aces / Prop of the Hour carry 🎰 bet and 🥊 charge buttons, and a ⛰️ Hill panel: tap to charge, bet, shop, me; v3.40: 🎟️ /join puts a Discord-only player on the Hill (or the 🌱 Farm by stars); v3.39: 🤖 Discord bot commands (/charge /item /bet /reach /me) through a Cloudflare Worker, same rules as the form; v3.38: board charges carry both ranks (to highlight who's charging whom on the climb); v3.37: items have no daily limit (ITEM_COOLDOWN_HOURS 0 = none); v3.36: 🎯 Prop of the Hour in the Hill feed (25% boost), 🎟️ daily free bet (stake 0), ⏰ last-call posts, 🔗 one-tap bet links; v3.35: 🎰 sportsbook rework: matchups are moneyline only, 🌙 daily Ace-at-midnight bets, 🎲 daily fun props, ⚾ player props (homers, pitcher Ks) from box scores; v3.34: 🐕 an empty Farm doghouse fills itself with Farm #1; v3.33: 🐕 the Farm Ace is now the Farm Dog (posts, form, board), Farm-only owners show in the Brawl Bucks wallet list; v3.32: recovery after losing at the Ace defaults to 42 minutes (0.7 h); v3.31: Hill games pay Brawl Bucks with no daily limit (PAID_GAMES_PER_DAY 0 = no limit); v3.30: the ⏳ title-shot clock data now reaches the main board; v3.29: ⏳ the open mound counts down to the next title-shot spot (4h 20m a spot by default); v3.28: every Discord post ends with a ━━━ break line; three title-charge items: 💥 Brass Knuckles as a Knockout Punch, 🔁 Mulligan, 💰 Bounty Hunter; v3.27: clean Discord posts (Game found: the two clubs, watch link, when it's over): one @member · Club · ID line per club (club and ID link to the team page), results and charges lead with those lines, standings list the climb the same way, every post carries the leaderboard link; v3.26: 🏁 Fresh start stamps Opening Day, leaves clubs that moved ladders where they went and puts BOTTOM_CLUBS (the commish's own) last; the board shows each player's biggest bet right now; and the board page throws a 24-hour Opening Day party; v3.25: fixes from lithodora's review: a charge names the exact club first (owners with several Farm clubs), moved-down clubs can register back on the Hill after a call-up, Farm-only owners can shop, bet, vote and wager from the shared wallet, and Farm games count toward the daily streak; v3.24: 🏁 Fresh start: one menu item wipes both ladders' results and every Brawl Bucks wallet, re-ranks both by sign-up order, and crowns the tournament champion's owner as the Ace if they're on the Hill; v3.23: Discord times say "(your time)", Mountain times say MT; the Farm Hill is an open ladder, no reach limit, cooldowns, recovery, Bell or margins; v3.22: the Farm Hill is for clubs at 7.77★ and under (10-star scale), owners can put several young clubs on it, smaller clubs register onto it by themselves, ⬇️ move-down tool; v3.21: 🌱 the Farm Hill, a second ladder on the same engine (shared Brawl Bucks wallet, same Master Form, its own Ace, mound and Bell, call-ups when a club outgrows it); v3.20: 🩹 a failed charge at the Ace drops you to #5 and you recover 2 hours (3 if the Ace wore Brass Knuckles) before you can charge anyone; v3.19: pre-fill link worked out hourly outside the lock; dashboard waits longer for a busy check; v3.18: pre-filled charge links for the Club Kit (⚔️ Charge this club); v3.17: 🎛️ Commish dashboard (Sheet menu: settings in plain words, live status, Ring/Skip/Pause the Bell); v3.16: 🔔 The Bell (a few random one-hour windows a week when anyone can charge the Ace: win by 3+ for the title, less = #1 contender; Ace bounty + 48 h shield); v3.15: faster open mound (#2 can charge the Ace after 8 hours, then one more spot a day, never widening overnight); v3.14: "Master Form" and "Live Hold the Hill Leaderboard" everywhere; v3.13: 🏟️ The Bleacher Vote (players' season award); v3.12: no betting on yourself (wagers are for that), tuned Brawl Bucks pay and item prices, 3 paid Hill games a day, 🛒 shop channel, The Sharp = betting winnings, 🔥 The Grinder award, 250 BB bet ceiling; v3.11: bets capped at 4.2% of your Brawl Bucks, head-to-head wagers 4.2% (10% with the commish's OK); v3.10: 🪜 Ladder Jump+, 🔥 Hill streaks (daily Brawl Bucks for playing, growing every day in a row, milestones), 🌧️ Rain Delay item, +15 charge bonus; v3.9: 🛒 Brawl Bucks items (🥊 Brass Knuckles, 🧽 Margin Eraser, 🪜 Ladder Jump), Brawl Bucks for every Hill game, title charges can need a margin; v3.8: 🥊 Start-the-game links in Discord that open SmallBall on your opponent with your club checked, clickable club IDs on the board; v3.7: a cleaner form with 🥊 Charge the Hill up top, 🤝 head-to-head wagers (straight up, odds or run line, up to 250 BB a side), The Hustler award, commish fines that split a cheater's Brawl Bucks across the league; v3.6: the HtH Leaderboard lives on GitHub Pages (fast, and old board links forward there), tidy Discord links; v3.5: HtH Leaderboard and form links on the big posts, Discord posts that get blocked are retried instead of lost, v3.4: Who can I charge?, v3.3: the Ace on top of the Climb, v3.2.1: sturdier Discord posting, Check SmallBall now, 1-minute checks, Discord ID update, louder rejections, callout test, club IDs everywhere, 📣 callouts fix, rejections posted in Discord, overlapping charges, launch reset, watch links, betting-close wording, everything sportsbook in #sportsbook, preseason matchup lines, #sportsbook channel, 🔮 matchup lines, bet option fix, #hill-log, form link on the board, 🤖 auto-reporting, stars from the form, star-gap odds, scaled upset bonus, ♠️ Ace futures, demo board, 🎰 Hill Sportsbook + My bets, season start date, 1-hour charges, daily Brawl points, open mound, The Bench Clearer Cup)
  * Google Sheets + Google Form + Discord webhook engine
  * Version 1.1
  *
@@ -101,6 +101,16 @@ const DEFAULTS = {
   NUDGE_HOURS: ['11,17,21', 'Hours (Mountain, 0-23) the callouts can post'],
   NUDGE_IDLE_HOURS: [24, 'A club gets called out after this many hours without charging'],
   NUDGE_MAX: [3, 'Most clubs called out at a time'],
+  ZZZ_ON: ['TRUE', '💤 ZZZ mode: clubs that stop charging slide down the ladder, on the Hill and the Farm (TRUE/FALSE)'],
+  ZZZ_FROM_SEASON: [2, '💤 ZZZ mode starts with this season; every club\'s clock starts fresh when it does'],
+  ZZZ_DAYS: [5, '💤 A club falls asleep after this many days without playing a charge of its own, then drops one spot a day'],
+  ZZZ_WARN_DAYS: [4, '💤 A club gets a "getting sleepy" heads-up after this many days (0 = no heads-up)'],
+  ZZZ_HOUR: [10, '💤 The hour (Mountain, 0-23) of the daily ZZZ check'],
+  CAMP_ON: ['TRUE', '⛺ No camping at #1 on Hold the Hill: take a title shot in time or pay for it (TRUE/FALSE)'],
+  CAMP_FROM_SEASON: [2, '⛺ No camping starts with this season'],
+  CAMP_DAYS: [3, '⛺ Days a club can hold #1 without a title shot. Time it could not charge the Ace does not count'],
+  CAMP_WARN_DAYS: [2, '⛺ The #1 club gets a heads-up after this many days (0 = no heads-up)'],
+  CAMP_PENALTY: ['drop+heavy', '⛺ What happens then: drop+heavy (down to #2, and heavy until it plays a charge), drop (down to #2 only) or heavy (keeps #1)'],
   TALK_WEBHOOK_URL: ['', 'Optional: a webhook for #trash-talk. Callouts post there instead of the main feed'],
   FARM_TALK_WEBHOOK_URL: ['', '🌱 Optional: a webhook for the Farm\'s own trash-talk channel (#farm-trash). Farm drama, title fights, new Farm Dogs and the Farm\'s nightly wrap post there; empty = they go to TALK_WEBHOOK_URL'],
   POST_REJECTIONS: ['TRUE', 'Post rejected form submissions in Discord with the reason, tagging the player (TRUE/FALSE)'],
@@ -116,6 +126,8 @@ const DEFAULTS = {
   BOOK_HOLD_HOURS: [48, 'Matchup bets: refunded if that charge is not played within this many hours'],
   BOOK_VIG: [0.045, 'House edge built into the odds (0.045 = 4.5%)'],
   SEASON_FUTURES: ['TRUE', '📈 SmallBall season futures (league winners, up/down, win totals) from the Season Futures robot (TRUE/FALSE)'],
+  SIM_BETS: ['TRUE', '🤖 Bets on the Sim Cup, our simulated tournament (TRUE/FALSE). FALSE takes the lines down; bets already placed still settle'],
+  SCL_BETS: ['TRUE', '🎓 Bets on SmallBall College League games (TRUE/FALSE). FALSE takes the lines down; bets already placed still settle'],
   BOOK_POST_BETS: ['TRUE', 'Post each bet in Discord (TRUE/FALSE)'],
   WAGER_ON: ['TRUE', 'Head-to-head wagers on (TRUE/FALSE). Needs the sportsbook on'],
   BET_MAX_PCT: [4.2, 'Most you can put on one sportsbook bet, as a % of your Club Bucks right now'],
@@ -984,6 +996,8 @@ function seasonTick_() {
   setCfg_('STATE_SEASON_CLOSED', now_().toISOString());
   log_('system', 'Season closed', 'Season ' + C.SEASON);
   try { settleFutures_(C); } catch (e) { log_('system', 'Futures settle error', String(e)); }
+  try { simBetSettle_(true); } catch (e) { log_('system', 'ERROR (Sim Cup bets)', String(e && e.stack || e)); }   // 🤖
+    try { sclBetSettle_(true); } catch (e) { log_('system', 'ERROR (college bets)', String(e && e.stack || e)); }   // 🎓 wallets carry over next: nothing may stay open
   post_(awardsText_(true));
   try { const r = retireChampion_(cfg_()); if (r) post_(r); } catch (e) { log_('system', 'ERROR (retire)', String(e && e.stack || e)); }
   try { autoNextSeason_(); } catch (e) { log_('system', 'ERROR (next season)', String(e && e.stack || e)); }
@@ -1162,6 +1176,8 @@ function adminCloseSeason() {
     setCfg_('STATE_SEASON_BUZZER', C.STATE_SEASON_BUZZER || now_().toISOString());
     setCfg_('STATE_SEASON_CLOSED', now_().toISOString());
     try { settleFutures_(C); } catch (e) { log_('system', 'Futures settle error', String(e)); }
+    try { simBetSettle_(true); } catch (e) { log_('system', 'ERROR (Sim Cup bets)', String(e && e.stack || e)); }   // 🤖
+    try { sclBetSettle_(true); } catch (e) { log_('system', 'ERROR (college bets)', String(e && e.stack || e)); }   // 🎓 wallets carry over next: nothing may stay open
     post_(awardsText_(true));
     let ret = ''; try { ret = retireChampion_(cfg_()); if (ret) post_(ret); } catch (e) { log_('system', 'ERROR (retire)', String(e && e.stack || e)); }
     return 'Season ' + C.SEASON + ' closed and the awards were posted.' + (ret ? ' The champion club went to the Rafters and #1 is the new Ace.' : '');
@@ -1375,6 +1391,9 @@ function bountyFixOnce_() {
       });
       else log_('system', 'Crez swap', 'skipped: 1064 is the Farm Dog or in an open Farm charge');
     } catch (e) { log_('system', 'ERROR (Crez swap)', String(e && e.stack || e)); }
+  }
+  if (!pr.getProperty('ZZZ_V476')) {   // 💤 v4.76 (Benton, Dec 27): "drop him off the farm hill … Can join back at #3 any time he starts a farm hill game"
+    try { if (withLad_('farm', function () { return zzzPut_('82688'); })) { pr.setProperty('ZZZ_V476', '1'); withLad_('', function () { refreshFormChoices(); }); } } catch (e) { log_('system', 'ERROR (💤 Farm)', String(e && e.stack || e)); }
   }
   if (!pr.getProperty('FARM_BELLS_V438')) { pr.setProperty('FARM_BELLS_V438', '1');   // 🔔 v4.38 (Slip, Dec 21: "More bells"): the Farm rings about once a day
     try { withLad_('', function () { setCfg_('FARM_BELL_PER_WEEK', 7); }); withLad_('farm', function () { if (!bellState_(cfg_()).open) { setCfg_('STATE_BELL_NEXT', ''); setCfg_('STATE_BELL_WARNED', ''); } }); } catch (e) { log_('system', 'ERROR (Farm Bells)', String(e && e.stack || e)); }
@@ -1865,7 +1884,7 @@ function gamePic_(color, o) { const u = gamePicUrl_(o); return u ? '\n⟦P:' + c
 // 🎬 v4.73 The cartoon that goes with a title charge (Benton, Dec 26): cut = 'charge' (it's made), 'takes' (a new Ace) or 'holds' (the Ace stays).
 // A marker line ("⟦G:address⟧") that zonesOut_ turns into a picture under the post's own. Everyday ladder charges and the Farm stay calm: no GIF.
 // The files are docs/assets/hill/<gag>-<cut>.gif. A new gag needs all three, then its name here; one charge keeps the same gag to the end.
-const CHARGE_GAGS_ = ['sneak-attack', 'mound-brawl', 'trojan-dog', 'bun-catapult', 'football-cannon'], GIF_BASE_ = 'https://smallball.club/assets/hill/';
+const CHARGE_GAGS_ = ['sneak-attack', 'mound-brawl', 'trojan-dog', 'bun-catapult', 'football-cannon', 'smallmice-heist', 'mascot-stampede'], GIF_BASE_ = 'https://smallball.club/assets/hill/';
 function chargeGif_(c, cut) {
   try {
     if (c.Type !== 'Title' || isFarm_() || /^false$/i.test(norm_(cfg_().CHARGE_GIFS))) return '';
@@ -2074,7 +2093,7 @@ function handleSubmission_(sub) {
     const onLad = function (lad, fn) { return withLad_(lad, function () { return fn(sub, cfg_()); }); };
     switch (actionOf_(sub.action)) {
       case ACTIONS.REGISTER: onLad(/farm|🌱/i.test(norm_(sub.f[Q.LADDER])) ? 'farm' : '', doRegister_); try { claimUnclaimed_(); } catch (e) { log_('system', 'ERROR (unclaimed)', String(e && e.stack || e)); } break;
-      case ACTIONS.CHALLENGE: if (/^🌱/.test(norm_(sub.f[Q.OPPONENT]))) withLad_('farm', function () { doChallenge_(farmSub_(sub, 'charge'), cfg_()); }); else withLad_('', function () { doChallenge_(clubSub_(sub, 'charge'), cfg_()); }); break;
+      case ACTIONS.CHALLENGE: if (/^🌱/.test(norm_(sub.f[Q.OPPONENT]))) withLad_('farm', function () { zzzCharge_(sub); }); else withLad_('', function () { doChallenge_(clubSub_(sub, 'charge'), cfg_()); }); break;
       case ACTIONS.REPORT: if (reportLad_(sub.email) === 'farm') withLad_('farm', function () { doReport_(farmSub_(sub, 'report'), cfg_()); }); else withLad_('', function () { doReport_(clubSub_(sub, 'report'), cfg_()); }); break;
       case ACTIONS.REVENGE: if (revengeLad_(sub.email) === 'farm') withLad_('farm', function () { doRevenge_(Object.assign({}, sub, { email: cfg_().STATE_REVENGE_EX_ACE }), cfg_()); }); else onLad('', doRevenge_); break;
       case ACTIONS.BET: doBet_(sub, C); break;
@@ -2130,7 +2149,7 @@ function reachList_(me, C, pt, ct) {
   const out = [], itOn = itemsOn_(C), inv = itOn ? inventory_(C) : {};
   // 🛒 Brass Knuckles waiting on a target (they go on unless that player is cooling down)
   const kn = function (p) { return itOn && holds_(inv, p.Email, 'knuckles') > 0 && !itemCooling_(C, p.Email) ? ' 🥊 *(wearing Brass Knuckles: +1 run)*' : ''; };
-  if (hv) out.push(HEAVY_LAD_ + (Number(me.Rank) === 1 ? '' : ' The Ace waits until you reach #1.'));
+  if (hv) out.push(heavyLad_(me) + (Number(me.Rank) === 1 ? '' : ' The Ace waits until you reach #1.'));
   if (ace && ace !== me && (!hv || Number(me.Rank) === 1)) {
     const openTo = moundOpenTo_(C), busy = ct.rows.some(function (c) { return c.Type !== 'Ladder' && OPEN.indexOf(c.Status) >= 0; });
     const Bw = bellState_(C);
@@ -2185,6 +2204,59 @@ function doReach_(sub, C) {
 // Which ladder a report or revenge is about: the one where this player has the open charge (or the revenge).
 // This account's Farm clubs (active only, unless all).
 function myFarm_(email, all) { return players_().rows.filter(function (p) { return lc_(acct_(p.Email)) === lc_(acct_(email)) && (all || p.Status === 'Active'); }); }
+// 💤 v4.76 (Benton, Dec 27): a sleeping Farm club. Players tab: Status 'Zzz', Rank blank, record kept. Nobody can charge it and it holds no
+// spot; its owner's next Farm charge with it puts it back at #ZZZ_BACK_ first. zzzPut_, zzzUp_ and zzzDown_ work on
+// whichever ladder is current (withLad_); only the Farm wakes a club by a charge so far.
+const ZZZ_ = 'Zzz', ZZZ_BACK_ = 3;
+// Puts one club to sleep. false = in an open charge or a pending revenge, so try again later; true = asleep, or not on the ladder.
+function zzzPut_(clubId) {
+  const at = function (pt) { return pt.rows.find(function (p) { return norm_(p.ClubID) === clubId && p.Status === 'Active'; }); };
+  const p = at(players_()); if (!p) return true;
+  if (openFor_(challenges_(), p.Email) || lc_(cfg_().STATE_REVENGE_EX_ACE) === lc_(p.Email)) return false;
+  const was = Number(p.Rank);
+  if (was === 0) endReign_('Asleep');
+  const pt = players_(), me = at(pt); me.Status = ZZZ_; me.Rank = ''; setLadder_(ladder_(pt)); savePlayers_(pt);
+  if (was === 0 && isFarm_()) farmDogAuto_();
+  log_('commish', '💤 Farm', me.Discord + ' / ' + me.Club + ' (' + clubId + ') off the ladder, was ' + (was === 0 ? 'the Farm Dog' : '#' + was));
+  return true;
+}
+// An owner's sleeping clubs on this ladder.
+function zzzMine_(email) { return players_().rows.filter(function (p) { return p.Status === ZZZ_ && lc_(acct_(p.Email)) === lc_(acct_(email)); }); }
+// The sleeping club a Farm charge is for: the one named on the form, or the owner's only Farm club.
+function zzzFor_(sub) {
+  const z = zzzMine_(sub.email), want = norm_(sub.f[Q.MY_CLUB]).replace(/\D/g, '');
+  if (!z.length) return null;
+  if (want) return z.find(function (p) { return norm_(p.ClubID) === want; }) || null;
+  return z.length === 1 && !myFarm_(sub.email).length ? z[0] : null;
+}
+// Wakes a sleeping club at #ZZZ_BACK_ (or the bottom of a shorter ladder); everyone from there moves down one. Returns its row.
+function zzzUp_(email) {
+  const pt = players_(), me = findBy_(pt, email), L = ladder_(pt);
+  me.Status = 'Active'; L.splice(ZZZ_BACK_ - 1, 0, me); setLadder_(L); pt.rows.forEach(function (p) { writeRow_(pt, p); });
+  return me;
+}
+// Back to sleep after a charge that didn't go through.
+function zzzDown_(email) {
+  const pt = players_(), me = findBy_(pt, email);
+  me.Status = ZZZ_; me.Rank = ''; setLadder_(ladder_(pt)); pt.rows.forEach(function (p) { writeRow_(pt, p); });
+}
+// A Farm charge. A sleeping club takes its spot back first; if the charge doesn't go through, it goes back to sleep.
+function zzzCharge_(sub) {
+  const z = zzzFor_(sub);
+  if (!z) { doChallenge_(farmSub_(sub, 'charge'), cfg_()); return; }
+  const id = norm_(z.ClubID);
+  if (withLad_('', function () { return players_().rows.some(function (p) { return p.Status === 'Active' && norm_(p.ClubID) === id; }); })) fail_('Club ' + id + ' is on Hold the Hill now. A club plays on one ladder.');
+  const me = zzzUp_(z.Email), spot = Number(me.Rank);
+  try { doChallenge_(Object.assign({}, sub, { email: me.Email }), cfg_()); }
+  catch (e) {
+    if (!openFor_(challenges_(), z.Email)) zzzDown_(z.Email);
+    throw e;
+  }
+  trackClimb_(players_().rows);
+  log_(sub.email, '💤 Back on the Farm', me.Discord + ' / ' + me.Club + ' (' + id + ') at #' + spot);
+  post_('⏰ ' + who_(me) + ' is awake and back on the Farm at **#' + spot + '**.');
+  refreshFormChoices();
+}
 // Which of my Farm clubs a charge or report is for: the club ID on the form, else the only one that fits.
 // v3.85: Hold the Hill too: 2+ clubs → farmSub_ picks; one club → that club's own row (its key may be email#clubId).
 function clubSub_(sub, what) {
@@ -2201,7 +2273,7 @@ function sameOwner_(a, b) {
 function farmSub_(sub, what) {
   const mine = myFarm_(sub.email);
   const LN = isFarm_() ? 'Farm' : 'Hill';
-  if (!mine.length) fail_('This Google account has no club on the Farm Hill. Register a 6★-or-under club on the Master Form first.');
+  if (!mine.length) fail_('This Google account has no club on the Farm Hill. Register a club at ' + (Number(cfg_().FARM_MAX_STARS) || 7.77) + '★ or under on the Master Form first.');
   const want = norm_(sub.f[Q.MY_CLUB]).replace(/\D/g, '');
   let pick = null;
   if (want) { pick = mine.find(function (p) { return norm_(p.ClubID) === want; }); if (!pick) fail_('Club ' + want + ' is not one of your ' + LN + ' clubs (' + mine.map(function (p) { return p.Club + ' ' + p.ClubID; }).join(', ') + ').'); }
@@ -2334,6 +2406,7 @@ function doRegisterFarm_(sub, C) {
   if (!discord || !owner || !club || !clubId) fail_('Discord username, owner ID, club name and club ID are all required.');
   const key = farmKey_(sub.email, clubId), ex = findBy_(pt, key);
   if (pt.rows.some(function (p) { return lc_(p.ClubID) === lc_(clubId) && p.Status === 'Active'; })) fail_('Club ' + clubId + ' is already on the Farm Hill.');
+  if (pt.rows.some(function (p) { return lc_(p.ClubID) === lc_(clubId) && p.Status === ZZZ_; })) fail_('💤 Club ' + clubId + ' is asleep on the Farm Hill. No need to register: charge a Farm club with it and it is back at #' + ZZZ_BACK_ + '.');
   const main = withLad_('', function () { return players_().rows; });
   if (main.some(function (p) { return lc_(p.ClubID) === lc_(clubId) && p.Status === 'Active'; })) fail_('Club ' + clubId + ' is on Hold the Hill. A club plays on one ladder.');
   const st = clubStars_(clubId, f[Q.STARS]);
@@ -2591,7 +2664,7 @@ function doChallenge_(sub, C) {
   let type, opp, need = 1, gap = 0, viaBell = false, wj = false;
   if (isAceChoice_(choice)) {
     if (!ace) fail_(isFarm_() ? '🐕 The doghouse is empty: there is no Farm Dog right now. The commish will crown one.' : 'There is no Ace right now. The commish will crown one.');
-    if (heavy_(me) && Number(me.Rank) !== 1) fail_(HEAVY_ACE_ + ' ' + norm_(me.Club) + ' is #' + me.Rank + '.');
+    if (heavy_(me) && Number(me.Rank) !== 1) fail_(heavyAce_(me) + ' ' + norm_(me.Club) + ' is #' + me.Rank + '.');
     const openTo = moundOpenTo_(C), B = bellState_(C);
     if (Number(me.Rank) > openTo && !gold) {
       if (B.open && !B.used && !B.shield) viaBell = true;
@@ -2619,7 +2692,7 @@ function doChallenge_(sub, C) {
     if (revengeOpen && lc_(opp.Email) === exAce) fail_("The dethroned Ace can't be challenged while their Ace's Revenge window is open.");
     gap = Number(me.Rank) - Number(opp.Rank);
     if (gap < 1) fail_('You can only challenge players ranked above you (you are #' + me.Rank + ', they are #' + opp.Rank + ').');
-    if (gap > 1 && heavy_(me)) fail_(HEAVY_LAD_ + ' ' + norm_(me.Club) + ' is #' + me.Rank + ', so #' + (Number(me.Rank) - 1) + ' only.');
+    if (gap > 1 && heavy_(me)) fail_(heavyLad_(me) + ' ' + norm_(me.Club) + ' is #' + me.Rank + ', so #' + (Number(me.Rank) - 1) + ' only.');
     { const sh = shieldUntil_(opp); if (sh) fail_('🛡️ ' + norm_(opp.Discord) + ' has a Shield up: nobody can charge them until ' + ts_(sh) + '.'); }   // 🛒 v4.48
     { const W = niGet_('WALKS'), w = W[lc_(opp.Email)];   // 🚶 v4.48: walked before the charge even starts
       if (w && w[lc_(me.Email)] && !gold) { delete w[lc_(me.Email)]; niSet_('WALKS', W); walkPerks_(C, me, opp); return; } }
@@ -3323,6 +3396,8 @@ function flushPosts() {
     if (!step()) return;
     try { flushRetries_(); } catch (err) { log_('system', 'ERROR (retries)', String(err && err.stack || err)); }
     try { if (new Date().getMinutes() % 5 === 0) tourBetSettle_(); } catch (err) { log_('system', 'ERROR (tournament bets)', String(err && err.stack || err)); }   // 🏆 pay tournament bets within ~5 minutes of a result
+    try { if (new Date().getMinutes() % 5 === 3) simBetSettle_(); } catch (err) { log_('system', 'ERROR (Sim Cup bets)', String(err && err.stack || err)); }   // 🤖
+    try { if (new Date().getMinutes() % 5 === 2) sclBetSettle_(); } catch (err) { log_('system', 'ERROR (college bets)', String(err && err.stack || err)); }   // 🎓 SCL itself checks for results about every 5 minutes
     let q = []; try { q = JSON.parse(props.getProperty('POST_QUEUE') || '[]'); } catch (e) { q = []; }
     const due = q.filter(function (x) { return x.at <= t; });
     if (due.length) {
@@ -4186,7 +4261,7 @@ function chargeLock_(p) {
 function chargeLockMsg_(L) { return '🔒 The commish has locked your charges' + (L && L.until ? ' through ' + L.until : '') + ' (a misconduct ruling). Other clubs can still charge you. Talk to the commish to sort it out.'; }
 // 🎫 v4.05 (Slip, Dec 15: "Extra Hill teams are also *heavy* they can only charge 1 spot at a time and can only charge the ace from #1"):
 // a club that came on with a bought slot (not a 🌱 homegrown one), on Hold the Hill only.
-function heavy_(p) { const id = norm_(p && p.ClubID); return !isFarm_() && !!id && (!!slotClubs_()[id] || !!swapHeavy_()[id]) && !homegrown_()[id]; }
+function heavy_(p) { const id = norm_(p && p.ClubID); return !isFarm_() && !!id && (campHeavy_(p) || (!!slotClubs_()[id] || !!swapHeavy_()[id]) && !homegrown_()[id]); }   // ⛺ v4.92: or it camped at #1
 // 🔁 v4.33 Club swap (Slip, Dec 21: "Free swaps all holiday ladder. Locks by New Year's Day. Can swap in season for some bucks and starting at
 // bottom of ladder and be heavy"): registering a different club while you have one on Hold the Hill (and no 🎫 slot) swaps it in.
 // Special ladder: free, same spot. Real season: SWAP_PRICE Club Bucks, the bottom of the ladder, heavy for the rest of that season.
@@ -4220,6 +4295,8 @@ function swapClub_(C, pt, mine, sub, did, owner, club, clubId, f) {
 }
 const HEAVY_ACE_ = '🎫 Extra Hill Clubs are heavy: they charge the Ace only from #1 (no open mound, Bell or Golden Knuckles).';
 const HEAVY_LAD_ = '🎫 Extra Hill Clubs are heavy: they charge only the club right above them, one spot at a time.';
+const heavyAce_ = function (p) { return campHeavy_(p) ? '⛺ Your club is heavy for camping at #1, until it plays a charge. Heavy clubs charge the Ace only from #1 (no open mound, Bell or Golden Knuckles).' : HEAVY_ACE_; };
+const heavyLad_ = function (p) { return campHeavy_(p) ? '⛺ Your club is heavy for camping at #1, until it plays a charge. Heavy clubs charge only the club right above them.' : HEAVY_LAD_; };
 // 🎫 v4.04 (Slip, Dec 15: "brawl buck earned with those teams gets taxed heavily and distributed to the ladder. 75%"): Brawl Bucks paid to
 // an Extra Hill Club lose SLOT_TAX % (rounded), shared evenly across every other owner on Hold the Hill (slotSpread_). TAX_LOG_ collects
 // what was taxed so a post can say so.
@@ -5050,6 +5127,8 @@ function tick_() {
   try { aarCheck_(); } catch (e) { log_('system', 'ERROR (Ajax Assassins Rule)', String(e && e.stack || e)); }
   // 🔔 The Bell
   try { bellTick_(cfg_()); } catch (e) { log_('system', 'Bell error', String(e && e.message || e)); }
+  try { zzzTick_(cfg_()); } catch (e) { log_('system', 'ERROR (💤 ZZZ mode)', String(e && e.stack || e)); }   // 💤 v4.77
+  try { campTick_(cfg_()); } catch (e) { log_('system', 'ERROR (⛺ no camping)', String(e && e.stack || e)); }   // ⛺ v4.92
   try { countdownTick_(cfg_()); } catch (e) { log_('system', 'ERROR (countdown)', String(e && e.stack || e)); }   // ⏳ v4.18
   try { const C8 = cfg_(), a8 = parseWhen_(C8.NEXT_SEASON_START); if (!isFarm_() && a8 && C8.STATE_SEASON_CLOSED && now_() >= a8) autoNextSeason_(); } catch (e) { log_('system', 'ERROR (next season)', String(e && e.stack || e)); }   // 🎄 v4.23: open on time, not at the next hourly run
   try { twistFetch_(cfg_()); const C9 = cfg_(); if (!isFarm_() && !C9.STATE_SEASON_CLOSED && !seasonOver_(C9)) holidayTick_(C9); } catch (e) { log_('system', 'ERROR (twists)', String(e && e.stack || e)); }   // 🎁 v4.19: an approved twist posts within minutes
@@ -5106,7 +5185,7 @@ function farmDogAuto_() {
   const pt = players_(); if (ace_(pt)) return;
   const top = ladder_(pt)[0]; if (!top) return;
   if (openFor_(challenges_(), top.Email)) return;
-  crownAce_(top.Email, 'auto (empty doghouse)', function (p) { return '🐕 **NEW FARM DOG!** The doghouse was empty, so Farm #1 ' + who_(p) + ' moves in. Anyone on the Farm can charge the Farm Dog, any time. Come take it.'; });
+  crownAce_(top.Email, 'auto (empty doghouse)', function (p) { return '🐕 **NEW FARM DOG!** The doghouse was empty, so Farm #1 ' + who_(p) + ' moves in. ' + (farmOpen_() ? 'Anyone on the Farm can charge the Farm Dog, any time.' : 'Farm #1 gets the first title shot, and the mound opens to more spots if nobody charges.') + ' Come take it.'; });
 }
 
 function suspendPlayer_(email, actor) {
@@ -5615,6 +5694,8 @@ function doBet_(sub, C) {
     fail_('Those matchup odds have moved since you loaded the form. Reload it and pick again.');
   }
   if (doTourBet_(sub, C, me, label, stake)) return;
+  if (doSclBet_(sub, C, me, label, stake)) return;
+  if (doSimBet_(sub, C, me, label, stake)) return;
   if (doDayBet_(sub, C, me, label, stake)) return;
   let pick = null, L = null;
   readTable_(SHEETS.LINES).rows.forEach(function (x) {
@@ -5667,12 +5748,15 @@ function walletBoard_(C) {
     return { name: norm_(p.Discord), club: norm_(p.Club) + (p._lad === 'farm' ? ' 🌱' : ''), bank: e in br.bank ? br.bank[e] : br.base, streak: r ? num_(r.Streak) : 0, best: r ? num_(r.Best) : 0, items: items, cool: itemsOn_(C) && !!itemCooling_(C, p.Email), ace: p === ace };
   }).sort(function (a, b) { return b.bank - a.bank; });
 }
-function bookBoard_(C) {
+// (Its own name since v4.80: the Discord board further down is also called bookBoard_, and the later one wins, so open bets had been blank since Dec 22.)
+function bettorBook_(C) {
   const season = String(C.SEASON);
   const lines = {}; readTable_(SHEETS.LINES).rows.forEach(function (L) { lines[L.ChallengeID] = L; });
   const desc = function (b) {
     if (b.Market === 'PML') { const ps = {}; players_().rows.forEach(function (p) { ps[lc_(p.Email)] = norm_(p.Discord); }); const m = /^POT:(.+)>(.+)$/.exec(b.ChallengeID) || []; return '🔮 ' + (ps[m[1]] || '?') + ' @ ' + (ps[m[2]] || '?') + ': ' + (b.Pick === 'away' ? ps[m[1]] : ps[m[2]]) + ' wins'; }
     if (b.Market === 'TML' || b.Market === 'TLEG') { const m = /^T:([^:]+):([^:]+)/.exec(b.ChallengeID) || [], pk = String(b.Pick).split('|'); return '🏆 ' + (pk[1] || '?') + ' wins ' + (pk[2] ? pk[2] + '\'s game · ' : '') + (m[2] || ''); }
+    if (b.Market === 'SIM') return '🤖 ' + simWhat_(b);
+    if (b.Market === 'SCL') { const k = sclPick_(b); return '🎓 ' + k.n + ' beats ' + k.vs; }
     if (b.Market === 'DACE') { const nm = {}; ownerRows_().rows.forEach(function (p) { nm[lc_(acct_(p.Email))] = norm_(p.Discord); }); return '🌙 ' + (b.Pick === 'field' ? 'Anyone else' : (nm[lc_(b.Pick)] || '?')) + ' is the Ace at midnight'; }
     if (b.Market === 'DHR') { const k = String(b.Pick).split(':'); return '🎲 ' + HR_Q_ + ': ' + String(k[0]).toUpperCase() + ' ' + k[1]; }
     if (b.Market === 'DPROP') { const k = String(b.Pick).split(':'), pq = DAY_PROPS.find(function (x) { return x.key === k[0]; }); return '🎲 ' + (pq ? pq.q : k[0]) + ': ' + String(k[1] || '').toUpperCase(); }
@@ -5703,14 +5787,14 @@ function bookBoard_(C) {
 
 // 🎟️ Every open bet this season for the Sportsbook tab (newest first) + the last few winners. No emails.
 function openBetsBoard_(C) {
-  const bb = bookBoard_(C), open = [];
+  const bb = bettorBook_(C), open = [];
   bb.bettors.forEach(function (x) { x.open.forEach(function (it) { open.push({ name: x.name, what: it.what, odds: it.odds, stake: it.stake, toWin: it.free ? profit_(FREE_BET, it.odds) : it.toWin, free: !!it.free, at: it.at }); }); });
   open.sort(function (a, b) { return b.at - a.at; });
   return { open: open.slice(0, 80), total: open.length, hits: bb.hits };
 }
 // 🎟️ One owner's open bets (for /me).
 function myOpenBets_(C, email) {
-  const x = bookBoard_(C).bettors.find(function (b) { return b.open.length && b.open[0].e === email; });
+  const x = bettorBook_(C).bettors.find(function (b) { return b.open.length && b.open[0].e === email; });
   return x ? x.open.slice().sort(function (a, b) { return b.at - a.at; }) : [];
 }
 
@@ -6025,6 +6109,137 @@ function checkGame_(gid, ch, df) {
       fail_('Game ' + gid + ' is not ' + ch.Discord + ' (visitor) vs ' + df.Discord + ' (home) on SmallBall. The challenger starts the game as the visitor.');
     return g;
   } catch (e) { if (/is not .* on SmallBall/.test(String(e.message))) throw e; return null; }
+}
+
+// ───────────────────────────── 💤 ZZZ mode ─────────────────────────────
+// Benton, Dec 27: "ZZZ mode where non challenging teams after 5 days of inactivity start falling". Both ladders.
+// A club's clock runs from the last charge it made and played. Being charged doesn't count, and neither does a charge
+// that ran out with no game. Time spent as the Ace doesn't count against a club (the Ace can't charge), so the clock
+// restarts when a reign ends. Once a day a sleeping club drops one spot, below the next club that is awake.
+function zzzOn_(C) { return lc_(C.ZZZ_ON) !== 'false' && Number(C.SEASON) >= (Number(C.ZZZ_FROM_SEASON) || 2) && Number(C.ZZZ_DAYS) > 0; }
+function zzzKey_() { return 'ZZZ_S2' + (isFarm_() ? '_FARM' : ''); }
+function zzzState_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(zzzKey_()) || '{}') || {}; } catch (e) { return {}; } }
+// { email: days idle } for every club on this ladder. 0 = in an open charge right now.
+function zzzIdle_(C, pt, ct) {
+  const out = {}; if (!zzzOn_(C)) return out;
+  const t = now_().getTime(), from = Number(zzzState_().from) || t, last = {}, busy = {};
+  const seen = function (e, d) { const n = d ? new Date(d).getTime() : 0; e = lc_(e); if (n && !(last[e] >= n)) last[e] = n; };
+  ct.rows.forEach(function (c) {
+    if (OPEN.indexOf(c.Status) >= 0) { busy[lc_(c.Challenger)] = true; busy[lc_(c.Defender)] = true; }
+    if (c.Status !== 'Void') seen(c.Challenger, c.Created);
+  });
+  readTable_(SHEETS.REIGNS).rows.forEach(function (r) { seen(r.Email, r.End); });
+  ladder_(pt).forEach(function (p) {
+    const e = lc_(p.Email);
+    out[e] = busy[e] ? 0 : Math.max(0, (t - Math.max(from, last[e] || 0, new Date(p.Joined).getTime() || 0)) / 864e5);
+  });
+  return out;
+}
+function zzzAsleep_(C, idle, p) { return zzzOn_(C) && (idle[lc_(p.Email)] || 0) >= Number(C.ZZZ_DAYS); }
+// Runs with the 5-minute jobs and does its work once a day per ladder. A club in an open charge, or right above one, waits for that to finish.
+function zzzTick_(C) {
+  if (!zzzOn_(C) || !seasonOpen_(C) || seasonOver_(C) || C.STATE_SEASON_CLOSED || wild_()) return;
+  const props = PropertiesService.getScriptProperties(), now = now_(), day = denverDay_(now), S = zzzState_();
+  const save = function () { props.setProperty(zzzKey_(), JSON.stringify(S)); };
+  // First run (Season 2 opening): everyone's clock starts now, so idle time from the Holiday Ladder doesn't count.
+  if (!S.from) { S.from = now.getTime(); save(); }
+  if (Number(Utilities.formatDate(now, 'America/Denver', 'H')) < Number(C.ZZZ_HOUR)) return;
+  let q = []; try { q = JSON.parse(props.getProperty('POST_QUEUE') || '[]'); } catch (e) { }
+  if (q.some(function (x) { return (x.lad || '') === LAD_; })) return;   // a result is still airing: moving clubs now would spoil it
+  if (S.day !== day) { S.day = day; S.done = {}; }
+  const pt = players_(), ct = challenges_(), idle = zzzIdle_(C, pt, ct), lad = ladder_(pt), sleepy = [], slid = [];
+  const inCharge = function (p) { return !!openFor_(ct, p.Email); };
+  const held = function (p) { return !!(chargeLock_(p) || restUntil_(p.Email)); };   // they couldn't charge if they wanted to
+  lad.slice().reverse().forEach(function (p) {   // from the bottom, so two sleepers in a row both drop
+    const e = lc_(p.Email), d = idle[e] || 0;
+    if (S.done[e] || held(p)) return;
+    if (!zzzAsleep_(C, idle, p)) {
+      if (Number(C.ZZZ_WARN_DAYS) > 0 && d >= Number(C.ZZZ_WARN_DAYS)) { S.done[e] = 1; sleepy.push(p); }
+      return;
+    }
+    const i = lad.indexOf(p), next = lad[i + 1];
+    if (!next || zzzAsleep_(C, idle, next)) { S.done[e] = 1; return; }   // nobody awake right below
+    if (inCharge(p) || inCharge(next)) return;                           // tries again in a few minutes
+    dropOne_(lad, p); S.done[e] = 1; slid.push({ p: p, from: i + 1, days: Math.floor(d) });
+  });
+  if (slid.length) { setLadder_(lad); savePlayers_(pt); }
+  save();
+  if (!slid.length && !sleepy.length) return;
+  slid.reverse(); sleepy.reverse();
+  slid.forEach(function (x) { log_('system', '💤 ZZZ', norm_(x.p.Discord) + ' / ' + norm_(x.p.Club) + ' #' + x.from + ' → #' + x.p.Rank + ' (' + x.days + ' days without a charge)'); });
+  if (slid.length) { try { refreshFormChoices(); } catch (e) { } try { potTick_(true); } catch (e) { } }
+  post_('💤 **ZZZ REPORT**' +
+    slid.map(function (x) { return '\n> 😴 ' + line_(x.p, true) + ' · #' + x.from + ' → **#' + x.p.Rank + '** · ' + x.days + ' days without a charge'; }).join('') +
+    sleepy.map(function (p) { return '\n> 🥱 ' + line_(p, true) + ' · #' + p.Rank + ' · getting sleepy, starts sliding soon'; }).join('') +
+    '\nNo charge in ' + Number(C.ZZZ_DAYS) + ' days and you drop a spot a day. Charge someone and play it to wake up.' + linksLine_(C));
+}
+
+// ───────────────────────────── ⛺ No camping at #1 ─────────────────────────────
+// Benton, Dec 29: "Floating to top is fine but once there must challenge". Hold the Hill only, from CAMP_FROM_SEASON.
+// The clock belongs to whoever is #1 and adds up only time that club could have charged the Ace: a fight on the mound, its own open
+// charge, recovery, a rematch wait, the Ace's Revenge, a commish lock and script outages all stop it. A title charge that isn't void resets it.
+// State (property CAMP): { season, e: #1's email, from, at: last look, ms: time used, warn, hit, heavy: { clubId: since } }.
+const CAMP_GAP_ = 20 * 60000;   // the most one look can add (looks come every 5 minutes)
+let CAMP_HEAVY_ = null;
+function campOn_(C) { return !isFarm_() && lc_(C.CAMP_ON) !== 'false' && Number(C.SEASON) >= (Number(C.CAMP_FROM_SEASON) || 2) && Number(C.CAMP_DAYS) > 0; }
+function campState_(C) {
+  let S = {}; try { S = JSON.parse(PropertiesService.getScriptProperties().getProperty('CAMP') || '{}') || {}; } catch (e) { }
+  return S.season === String(C.SEASON) ? S : { season: String(C.SEASON), heavy: {} };   // a new season starts clean
+}
+function campHeavy_(p) {
+  if (isFarm_()) return false;
+  if (!CAMP_HEAVY_) { try { const C = cfg_(); CAMP_HEAVY_ = campOn_(C) ? campState_(C).heavy || {} : {}; } catch (e) { CAMP_HEAVY_ = {}; } }
+  return !!CAMP_HEAVY_[norm_(p && p.ClubID)];
+}
+// Could this #1 club charge the Ace right now? Same reasons doChallenge_ turns a title charge down.
+function campFree_(C, pt, ct, p) {
+  const ace = ace_(pt);
+  if (!ace || sameOwner_(p, ace) || C.STATE_REVENGE_EX_ACE || chargeLock_(p) || restUntil_(p.Email) || openFor_(ct, p.Email) || openFor_(ct, ace.Email)) return false;
+  if (ct.rows.some(function (c) { return c.Type !== 'Ladder' && OPEN.indexOf(c.Status) >= 0; })) return false;
+  const A = aarGet_('AAR'); if (A && (A.phase !== 'forming' || (A.members || []).length)) return false;
+  return !inCooldown_(p.Email, ace.Email, C);
+}
+// Hours the #1 club has left, for the board (null = the rule isn't on).
+function campLeft_(C, p) {
+  if (!campOn_(C)) return null;
+  const S = campState_(C); if (S.e !== lc_(p.Email) || S.hit) return null;
+  return Math.max(0, Math.round((Number(C.CAMP_DAYS) * 864e5 - (S.ms || 0)) / 36e5));
+}
+function campTick_(C) {
+  if (!campOn_(C) || !seasonOpen_(C) || seasonOver_(C) || C.STATE_SEASON_CLOSED) return;
+  const props = PropertiesService.getScriptProperties(), t = now_().getTime(), S = campState_(C);
+  const save = function () { props.setProperty('CAMP', JSON.stringify(S)); CAMP_HEAVY_ = null; };
+  let q = []; try { q = JSON.parse(props.getProperty('POST_QUEUE') || '[]'); } catch (e) { }
+  if (q.some(function (x) { return (x.lad || '') === LAD_; })) { S.at = t; save(); return; }   // a result is still airing: no spoilers, clock stopped
+  const pt = players_(), ct = challenges_(), lad = ladder_(pt), p = lad[0];
+  S.heavy = S.heavy || {};
+  Object.keys(S.heavy).forEach(function (id) {   // a charge made since then and played: light again
+    const x = pt.rows.find(function (y) { return norm_(y.ClubID) === id; });
+    if (!x || ct.rows.some(function (c) { return lc_(c.Challenger) === lc_(x.Email) && c.Status !== 'Void' && OPEN.indexOf(c.Status) < 0 && new Date(c.Created).getTime() > S.heavy[id]; })) delete S.heavy[id];
+  });
+  if (!p) { S.e = ''; save(); return; }
+  const fresh = function () { S.e = lc_(p.Email); S.from = t; S.ms = 0; S.warn = S.hit = false; };
+  if (S.e !== lc_(p.Email)) { fresh(); S.at = t; save(); return; }
+  const free = campFree_(C, pt, ct, p);
+  if (ct.rows.some(function (c) { return c.Type === 'Title' && lc_(c.Challenger) === S.e && c.Status !== 'Void' && OPEN.indexOf(c.Status) < 0 && new Date(c.Created).getTime() > S.from; })) fresh();
+  else if (free && !wild_()) S.ms = (S.ms || 0) + Math.max(0, Math.min(CAMP_GAP_, t - (S.at || t)));
+  S.at = t;
+  const next = lad[1], days = Number(C.CAMP_DAYS), warn = Number(C.CAMP_WARN_DAYS) || 0, pen = lc_(C.CAMP_PENALTY || 'drop+heavy'), drop = /drop/.test(pen) || !/heavy/.test(pen), hv = /heavy/.test(pen);
+  const costs = (drop ? 'drop to **#2**' : '') + (drop && hv ? ' and ' : '') + (hv ? 'turn **heavy** (one spot at a time) until you play a charge' : '');
+  if (S.hit || !free || !next) { save(); return; }
+  if (S.ms >= days * 864e5) {
+    if (drop && openFor_(ct, next.Email)) { save(); return; }   // #2 is in a fight: tries again in a few minutes
+    if (hv) S.heavy[norm_(p.ClubID)] = t;
+    if (drop) { dropOne_(lad, p); setLadder_(lad); savePlayers_(pt); S.e = ''; } else S.hit = true;
+    save();
+    log_('system', '⛺ No camping', norm_(p.Discord) + ' / ' + norm_(p.Club) + ': ' + days + ' days at #1 without a title shot (' + pen + ')');
+    if (drop) { try { refreshFormChoices(); } catch (e) { } try { potTick_(true); } catch (e) { } }
+    post_('⛺ **NO CAMPING AT #1**\n> ' + line_(p, true) + ' · ' + days + ' days at #1 without a title shot' + (drop ? ' · #1 → **#2**' : '') + (hv ? ' · **heavy** until they play a charge' : '') +
+      (drop ? '\n> ' + line_(next, true) + ' · **#1** now, and on the clock' : '') + '\nGet to #1 however you like. Once you are there, charge the Ace within ' + days + ' days.' + linksLine_(C));
+  } else if (warn > 0 && !S.warn && S.ms >= warn * 864e5) {
+    S.warn = true; save();
+    post_('⛺ ' + line_(p, true) + ' · #1 with no title shot yet. Charge the Ace in the next **' + Math.max(1, Math.round((days * 864e5 - S.ms) / 36e5)) + ' hours** or you ' + costs + '.' + linksLine_(C));
+  } else save();
 }
 
 // ───────────────────────────── 📣 Nudges: callouts that get clubs charging ─────────────────────────────
@@ -7330,8 +7545,12 @@ function doDayBet_(sub, C, me, label, stake) {
   return true;
 }
 // 🏆 TOURNAMENT BETTING: moneylines on SBTC bracket matches, paid from and into the Hill wallet.
-// A line is up while both clubs are known and no game of the match has been found yet; odds come from SmallBall stars.
-const TOUR_VIG_ = 1.045, TOUR_MU_ = 0.6, TOUR_SD_ = 4.5;   // one game: margin ≈ normal, 0.6 runs a star, 4.5 runs spread
+// A line is up while both clubs are known and no game of the match has been found yet; odds come from SmallBall stars (starEdge_).
+const TOUR_VIG_ = 1.045, TOUR_SD_ = 5.5;   // one game: margin ≈ normal, 5.5 runs spread
+// How much better club a is than club z, in spreads of one game: tourPhi_(starEdge_(a, z)) = the chance a wins it. Stars in tenths (8.2).
+// A star above 5.5★ is worth 0.65, one below it only 0.25: small clubs' stars say far less about who wins. Checked on 1,030 Real Stats
+// games between tournament clubs and 12,574 between busy clubs, Seasons 485–486 (v4.81; before, 2 to 3★ better was priced near 62%).
+function starEdge_(a, z) { const u = function (s) { return 0.25 * Math.min(s, 5.5) + 0.65 * Math.max(0, s - 5.5); }; return u(a) - u(z); }
 function tourPhi_(x) { const t = 1 / (1 + 0.2316419 * Math.abs(x)), d = 0.3989423 * Math.exp(-x * x / 2), q = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return x > 0 ? 1 - q : q; }
 function tourRaw_(C) { return 'https://raw.githubusercontent.com/' + (norm_((C || cfg_()).GITHUB_REPO) || 'slipnsliders/smallball-tools') + '/main/docs/'; }
 function tourGet_(C, path) { try { const r = UrlFetchApp.fetch(tourRaw_(C) + path + '?t=' + Date.now(), { muteHttpExceptions: true }); return r.getResponseCode() === 200 ? JSON.parse(r.getContentText()) : null; } catch (e) { return null; } }
@@ -7339,25 +7558,27 @@ const tourShort_ = (n) => norm_(n).replace(/^SBTC\s+/i, '').replace(/\s+Tourname
 function tourStarted_(m) { return !!(norm_(m.g) || m.live || Number(m.found) > 0 || (m.sp && Object.keys(m.sp).length) || (m.games && m.games.some(function (g) { return g.g; }))); }
 // Lines for one match. Slow Pitch: the match (total runs) plus each club's game; the match line re-prices after game 1.
 function tourMatchLines_(t, D, m) {
-  const sa = Number(m.a.st) || 0, sz = Number(m.z.st) || 0, mu = TOUR_MU_ * (sa - sz), slow = D.pace === 'slowpitch', sp = m.sp || {};
+  const O = {}; [m.a, m.z].forEach(function (c) { O[String(c.id)] = { st: Number(c.st) || 0 }; });   // the bracket's whole stars, only if today's tenths can't be read
+  const sa = sclStars_(String(m.a.id), O), sz = sclStars_(String(m.z.id), O); if (sa == null || sz == null) return [];   // no stars, no fair price
+  const edge = starEdge_(sa, sz), slow = D.pace === 'slowpitch', sp = m.sp || {};
   const base = { slug: t.slug, t: tourShort_(D.name || t.name), mid: m.id, l: norm_(m.l), dl: m.dl || 0, url: t.url };
   const side = function (pa, tag, extra) { const o = {}; [['a', m.a, pa], ['z', m.z, 1 - pa]].forEach(function (x) {
     const odds = american_(x[2] * TOUR_VIG_); o[x[0]] = { id: String(x[1].id), n: norm_(x[1].n), o: norm_(x[1].o), st: x[1].st, odds: odds, lab: '🏆 ' + base.t + ' · ' + m.id + tag + ' · ' + cut(norm_(x[1].n)) + ' wins' + (extra || '') + ' (' + fmtOdds_(odds) + ')' }; }); return o; };
   const cut = function (n) { return n.length > 26 ? n.slice(0, 24) + '…' : n; };   // Discord choices max 100 characters
   const out = [];
-  if (!slow) { if (!tourStarted_(m)) out.push(Object.assign({ mk: 'TML', k: '', note: '', side: side(tourPhi_(mu / TOUR_SD_), '') }, base)); return out; }
+  if (!slow) { if (!tourStarted_(m)) out.push(Object.assign({ mk: 'TML', k: '', note: '', side: side(tourPhi_(edge), '') }, base)); return out; }
   const A = sp.A, B = sp.B, nA = A ? 1 : 0, nB = B ? 1 : 0;
   // the match on total runs: before any game, or after one game has aired and before the other is found
-  if (!nA && !nB) out.push(Object.assign({ mk: 'TML', k: '', note: '', side: side(tourPhi_(2 * mu / (TOUR_SD_ * Math.SQRT2)), '') }, base));
-  else if (nA + nB === 1) { const g = A || B; if (g.aired) { const lead = g.ra - g.rb, pa = tourPhi_((lead + mu) / TOUR_SD_);
+  if (!nA && !nB) out.push(Object.assign({ mk: 'TML', k: '', note: '', side: side(tourPhi_(edge * Math.SQRT2), '') }, base));
+  else if (nA + nB === 1) { const g = A || B; if (g.aired) { const lead = g.ra - g.rb, pa = tourPhi_(lead / TOUR_SD_ + edge);
     out.push(Object.assign({ mk: 'TML', k: '', note: 'after game 1: ' + (lead === 0 ? 'level ' + g.ra + '–' + g.rb : (lead > 0 ? norm_(m.a.n) : norm_(m.z.n)) + ' up ' + Math.max(g.ra, g.rb) + '–' + Math.min(g.ra, g.rb)), side: side(pa, ' · G1 ' + g.ra + '-' + g.rb) }, base)); } }
   // each club's own game, until it's found
   [['A', m.a], ['B', m.z]].forEach(function (x) { if (sp[x[0]]) return;
-    out.push(Object.assign({ mk: 'TLEG', k: x[0], note: norm_(x[1].n) + '\'s game', starter: norm_(x[1].n), side: side(tourPhi_(mu / TOUR_SD_), ' · game ' + x[0] + ' (' + (norm_(x[1].n).length <= 14 ? norm_(x[1].n) : norm_(x[1].n).split(' ')[0]) + ' starts)') }, base)); });
+    out.push(Object.assign({ mk: 'TLEG', k: x[0], note: norm_(x[1].n) + '\'s game', starter: norm_(x[1].n), side: side(tourPhi_(edge), ' · game ' + x[0] + ' (' + (norm_(x[1].n).length <= 14 ? norm_(x[1].n) : norm_(x[1].n).split(' ')[0]) + ' starts)') }, base)); });
   return out;
 }
 function tourLines_(fresh) {
-  const ch = CacheService.getScriptCache(); if (!fresh) { const c = ch.get('TOUR_LINES2'); if (c) try { return JSON.parse(c); } catch (e) { } }
+  const ch = CacheService.getScriptCache(); if (!fresh) { const c = ch.get('TOUR_LINES3'); if (c) try { return JSON.parse(c); } catch (e) { } }
   const C = cfg_(), out = [], idx = tourGet_(C, 'tournaments/index.json');
   ((idx && idx.list) || []).filter(function (t) { return t.status === 'live' && t.slug; }).forEach(function (t) {
     const D = tourGet_(C, 't/' + t.slug + '/bracket.json'); if (!D || D.done || D.fmt === 'scramble') return;
@@ -7366,7 +7587,7 @@ function tourLines_(fresh) {
       tourMatchLines_(t, D, m).forEach(function (L) { out.push(L); });
     });
   });
-  try { ch.put('TOUR_LINES2', JSON.stringify(out), 240); } catch (e) { }
+  try { ch.put('TOUR_LINES3', JSON.stringify(out), 240); } catch (e) { }
   return out;
 }
 function tourChoices_(fresh) { const o = []; tourLines_(fresh).forEach(function (L) { ['a', 'z'].forEach(function (k) { const x = L.side[k]; o.push({ label: x.lab, L: L, x: x, other: L.side[k === 'a' ? 'z' : 'a'] }); }); }); return o; }
@@ -7420,6 +7641,291 @@ function tourBetSettle_() {
   });
   if (lines.length && bookLook_(C) && (!wins.length || receiptOut_({ title: 'TOURNAMENT BETS', right: 'PAID', rows: wins.slice(0, 8), more: wins.length > 8 ? 'and ' + (wins.length - 8) + ' more' : '', left: lost ? lost + ' ticket' + (lost === 1 ? '' : 's') + ' torn up' : '' }))) return;
   if (lines.length) try { post_('## 🏆 Tournament bets settled\n' + lines.join('\n'), 'book'); } catch (e) { }
+}
+
+// ───────────────────────────── 🎓 SmallBall College League bets (v4.80) ─────────────────────────────
+// OUR OWN play-money bets on SCL games. SCL doesn't run or endorse them: never write that it does, and use school names only,
+// no school or SCL logos. Games and results come from SCL's public feed (https://scl.smallball.fans/developers/).
+// The rules, one place (sclVerdict_): only a game that is PLAYED pays. Refunded: a tie, a forfeit, a game that is canceled or
+// thrown out, a school that changed clubs before its game, no result a week after the window, and any bet placed at or after
+// first pitch (SCL can take 5+ minutes to notice a game, and SmallBall knows the whole game the moment it starts).
+// If SCL corrects a result within a week of the window, the bet is settled again to match, both ways.
+// Bet rows: Market SCL, ChallengeID 'SCL:<fixture id>', Pick 'a|h' side | school | other school | away club | home club | window closes (ms).
+const SCL_API_ = 'https://scl.smallball.fans/api/v1/games', SCL_DAY_ = 864e5, SCL_AHEAD_ = 4 * SCL_DAY_, SCL_FIX_ = 7 * SCL_DAY_, SCL_GONE_ = 6 * 36e5, SCL_AIR_ = 25 * 60000;
+// Every game this season straight from SCL, or null when the answer isn't a full, normal one (never read null as "no games").
+function sclFeed_() {
+  try {
+    const r = UrlFetchApp.fetch(SCL_API_, { muteHttpExceptions: true, headers: { Accept: 'application/json' } });
+    if (r.getResponseCode() !== 200) return null;
+    const d = JSON.parse(r.getContentText()); if (!d || d.apiVersion !== 1 || !Array.isArray(d.games)) return null;
+    const txt = function (v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u001f<>|]/g, '').trim().slice(0, n); }, ms = function (v) { const t = Date.parse(v); return isFinite(t) ? t : 0; };
+    const side = function (x) { const c = String(x && x.clubId || ''); return { n: txt(x && x.schoolName, 40), id: /^\d{1,12}$/.test(c) ? c : '' }; };
+    return d.games.map(function (g) {
+      const R = g.result, run = function (v) { return typeof v === 'number' && isFinite(v) && v >= 0 ? v : null; };
+      return { id: txt(g.id, 120), ev: txt(g.event && g.event.id, 80), o: ms(g.opensAt), c: ms(g.closesAt), a: side(g.away), h: side(g.home), st: txt(g.status, 30),
+        r: R ? { o: txt(R.outcome, 30), t: ms(R.firstPitchAt), a: run(R.awayRuns), h: run(R.homeRuns) } : null };
+    }).filter(function (g) { return g.id && g.o && g.c; });
+  } catch (e) { return null; }
+}
+// Betting is open from 4 days before a game's window until SCL has seen the game, or the window closes. A game also has to be over
+// 2 days before the Hill season ends: a bet settles in the season's wallets it was placed in.
+function sclOpen_(g, now, end) { return !g.r && (g.st === 'upcoming' || g.st === 'open') && !!g.a.id && !!g.h.id && !!g.a.n && !!g.h.n && now >= g.o - SCL_AHEAD_ && now < g.c && end > g.c + 2 * SCL_DAY_; }
+function sclStars_(id, O) {   // a club's stars in tenths: the 20-minute list, the season snapshot, then the owners list (whole stars, rounded up)
+  const h = (hillStars_() || {})[id]; if (h && h.stars != null && isFinite(Number(h.stars))) return Number(h.stars) / 10;
+  const f = (snapFine_() || {})[id]; if (f != null && isFinite(Number(f))) return Number(f);
+  const o = O[id]; return o && o.st > 0 ? Math.max(0.5, o.st - 0.5) : null;
+}
+// The lines: { id, q, c, a: {id, n, owner, odds, lab}, h: … }. null = SCL couldn't be read. fresh = ask SCL now (every bet does).
+function sclLines_(fresh) {
+  const C = cfg_(), end = seasonEnd_(C); if (lc_(C.SCL_BETS) === 'false' || !end || C.STATE_SEASON_CLOSED) return [];
+  const ch = CacheService.getScriptCache(); if (!fresh) { const c = ch.get('SCL_LINES'); if (c) try { return JSON.parse(c); } catch (e) { } }
+  const G = sclFeed_(); if (!G) { try { ch.put('SCL_LINES', '[]', 120); } catch (e) { } return null; }   // SCL is down: lines come off for 2 minutes instead of every board rebuild waiting on it
+  const now = now_().getTime(), open = G.filter(function (g) { return sclOpen_(g, now, end.getTime()); }), out = [];
+  if (open.length) {
+    const O = {}, D = tourGet_(C, 'owners/owners.json'); ((D && D.owners) || []).forEach(function (w) { (w.teams || []).forEach(function (t) { O[String(t.id)] = { st: Number(t.st) || 0, n: norm_(w.n) }; }); });
+    const key = function (g) { return g.a.n + ' @ ' + g.h.n; }, same = {}; G.forEach(function (g) { (same[key(g)] = same[key(g)] || []).push(g); });
+    open.forEach(function (g) {
+      const sa = sclStars_(g.a.id, O), sh = sclStars_(g.h.id, O); if (sa == null || sh == null) return;   // no stars, no fair price
+      // the same visit more than once this season: say which one (its week, then its number in that series)
+      const all = same[key(g)], ser = all.filter(function (x) { return x.ev === g.ev; }).sort(function (x, y) { return x.o - y.o || (x.id < y.id ? -1 : 1); });
+      const q = key(g) + (all.length > ser.length ? ' (' + Utilities.formatDate(new Date(g.o), 'America/New_York', 'MMM d') + ')' : '') + (ser.length > 1 ? ' #' + (ser.indexOf(g) + 1) : '');
+      const p = tourPhi_(starEdge_(sa, sh)), L = { id: g.id, q: q, c: g.c };
+      [['a', p], ['h', 1 - p]].forEach(function (x) { const t = g[x[0]], odds = american_(x[1] * TOUR_VIG_); L[x[0]] = { id: t.id, n: t.n, owner: (O[t.id] || {}).n || '', odds: odds, lab: '🎓 SCL · ' + q + ' · ' + t.n + ' wins (' + fmtOdds_(odds) + ')' }; });
+      out.push(L);
+    });
+    out.sort(function (x, y) { return x.c - y.c || (x.q < y.q ? -1 : 1); });
+  }
+  try { ch.put('SCL_LINES', JSON.stringify(out), 300); } catch (e) { }
+  return out;
+}
+function sclChoices_(fresh) { const L = sclLines_(fresh), o = []; if (!L) return fresh ? null : o; L.forEach(function (l) { ['a', 'h'].forEach(function (k) { o.push({ label: l[k].lab, L: l, k: k, x: l[k], other: l[k === 'a' ? 'h' : 'a'] }); }); }); return o; }
+function sclPick_(b) { const p = String(b.Pick).split('|'); return { k: p[0], n: p[1] || '?', vs: p[2] || '?', a: p[3] || '', h: p[4] || '', c: Number(p[5]) || 0, id: String(b.ChallengeID).slice(4) }; }
+function doSclBet_(sub, C, me, label, stake) {
+  if (!/^🎓 SCL · /.test(label)) return false;
+  lockIfOver_(C);
+  const all = sclChoices_(true); if (!all) fail_('The College League\'s schedule can\'t be read right now, so nothing was bet. Try again in a few minutes.');
+  const o = all.find(function (x) { return x.label === label; });
+  if (!o) fail_('That college line is closed (the game started or came off the schedule), or the odds moved. Reload and pick again.');
+  const acc = lc_(acct_(me.Email)), ids = {}, names = {};
+  ownerRows_().rows.forEach(function (r) { if (lc_(acct_(r.Email)) === acc) { ids[String(r.ClubID).replace(/\D/g, '')] = 1; [r.Discord, r.Owner].forEach(function (n) { if (norm_(n)) names[lc_(n)] = 1; }); } });
+  const isMe = function (c) { return !!(ids[c.id] || names[lc_(c.owner)]); }, self = isMe(o.x);
+  if (isMe(o.other)) fail_("You're in this game. You can bet on yourself to win (with extra juice), never against yourself.");
+  const odds = self ? selfOdds_(C, o.x.odds) : o.x.odds, sf = stakeFor_(sub, me, stake);
+  if (!sf.free) { const br = bankrolls_(C), have = (lc_(me.Email) in br.bank) ? br.bank[lc_(me.Email)] : br.base; if (sf.stake > have) fail_('You only have ' + have + ' Club Bucks available.'); }
+  const bt = readTable_(SHEETS.BETS);
+  appendObj_(SHEETS.BETS, { BetID: (sf.free ? 'FB-' : 'B-') + pad_(bt.rows.length + 1), Placed: now_(), Season: C.SEASON, Email: me.Email, Bettor: norm_(me.Discord),
+    ChallengeID: 'SCL:' + o.L.id, Market: 'SCL', Pick: [o.k, o.x.n, o.other.n, o.L.a.id, o.L.h.id, o.L.c].join('|'), Odds: odds, Stake: sf.stake, Status: 'Open', Profit: '' });
+  log_(sub.email, 'Bet', label + ' x' + sf.stake);
+  if (lc_(C.BOOK_POST_BETS) !== 'false') betAnnounce_(me.Discord, sf.stake, o.x.n + ' beats ' + o.other.n, odds, '🎓 College game: ' + o.L.q + (sf.free ? ' · 🎟️ free bet' : ''), self);
+  return true;
+}
+// What a bet on this game comes to right now: { res: Won | Lost | Push, why } or null = wait. g = the game in SCL's feed.
+function sclVerdict_(b, g, now) {
+  const k = sclPick_(b), R = g.r, at = new Date(b.Placed).getTime(), back = function (why) { return { res: 'Push', why: why }; };
+  if (R && R.t && at >= R.t) return back('bet placed after first pitch');
+  if (g.st === 'forfeit' || (R && /^forfeit/.test(R.o))) return back('forfeit');
+  if (g.st === 'vacated' || (g.st === 'resolved' && !(R && R.o === 'played'))) return back('game thrown out');
+  if ((g.a.id && k.a && g.a.id !== k.a) || (g.h.id && k.h && g.h.id !== k.h)) return back('a school changed clubs');
+  if ((g.st === 'final' || g.st === 'resolved') && R && R.o === 'played' && R.a != null && R.h != null) {
+    if (!R.t && at >= g.o) return back('no first pitch time from SCL');   // can't show the bet was in time
+    if (R.t && now < R.t + SCL_AIR_) return null;   // still airing: no spoilers
+    return R.a === R.h ? back('tie') : { res: (R.a > R.h) === (k.k === 'a') ? 'Won' : 'Lost', why: '' };
+  }
+  return now > g.c + SCL_FIX_ ? back('no result after a week') : null;
+}
+// Every 5 minutes: settle open college bets, and settle again the ones whose result SCL changed. closing = the Hill season is
+// ending: whatever is still open goes back.
+function sclBetSettle_(closing) {
+  if (isFarm_()) return;
+  const C = cfg_(), now = now_().getTime(), bt = readTable_(SHEETS.BETS), sp = PropertiesService.getScriptProperties();
+  const rows = bt.rows.filter(function (b) { return b.Market === 'SCL' && String(b.Season) === String(C.SEASON) && (b.Status === 'Open' || now < sclPick_(b).c + SCL_FIX_); });
+  if (!rows.length) return;
+  const G = sclFeed_(); if (!G && !closing) return;   // SCL is down: wait, nothing is decided on a missing answer
+  const by = {}; (G || []).forEach(function (g) { by[g.id] = g; });
+  let gone = {}; try { gone = JSON.parse(sp.getProperty('SCL_GONE') || '{}'); } catch (e) { } const still = {};
+  const wins = [], notes = []; let lost = 0;
+  rows.forEach(function (b) {
+    const k = sclPick_(b), g = by[k.id], was = b.Status; let v = g ? sclVerdict_(b, g, now) : null;
+    if (!g && G && was === 'Open') {   // off the schedule: canceled, or a slip in the feed. Six hours tells them apart.
+      still[k.id] = gone[k.id] || now; if (now - still[k.id] >= SCL_GONE_) v = { res: 'Push', why: 'game canceled' };
+    }
+    if (!v && closing && was === 'Open') v = { res: 'Push', why: 'the Hill season ended first' };
+    if (!v || v.res === was) return;
+    payBet_(bt, b, v.res);
+    const free = /^FB-/.test(b.BetID), what = k.n + ' beats ' + k.vs;
+    if (was !== 'Open') notes.push('🔁 **' + esc_(b.Bettor) + '** · ' + esc_(what) + ' · SCL changed the result: ' + (v.res === 'Won' ? 'now a winner, +' + cb_(num_(b.Profit)) : v.res === 'Lost' ? 'now a loss' : 'now refunded (' + v.why + ')'));
+    else if (v.res === 'Won') wins.push([norm_(b.Bettor), what, '+' + cb_(num_(b.Profit))]);
+    else if (v.res === 'Lost') lost++;
+    else notes.push('↩️ **' + esc_(b.Bettor) + '** · ' + esc_(what) + ' · ' + (free ? 'free bet' : cb_(num_(b.Stake))) + ' refunded: ' + v.why);
+    log_('system', 'College bet ' + v.res, b.BetID + ' ' + what + (v.why ? ' (' + v.why + ')' : '') + (was !== 'Open' ? ', was ' + was : ''));
+  });
+  if (JSON.stringify(still) !== JSON.stringify(gone)) sp.setProperty('SCL_GONE', JSON.stringify(still));
+  if (lc_(C.BOOK_POST_BETS) === 'false') return;
+  const torn = lost ? lost + ' ticket' + (lost === 1 ? '' : 's') + ' torn up' : '';
+  if (wins.length && !(bookLook_(C) && receiptOut_({ title: 'COLLEGE GAMES', right: 'PAID', rows: wins.slice(0, 8), more: wins.length > 8 ? 'and ' + (wins.length - 8) + ' more' : '', left: torn })))
+    notes.unshift(wins.slice(0, 15).map(function (w) { return '💸 **' + esc_(w[0]) + '** · ' + esc_(w[1]) + ' · **' + w[2] + '**'; }).join('\n') + (torn ? '\n-# ' + torn : ''));
+  if (notes.length) try { postBook_('## 🎓 College bets\n' + notes.slice(0, 15).join('\n') + (notes.length > 15 ? '\n-# and ' + (notes.length - 15) + ' more' : '')); } catch (e) { }
+}
+
+// ───────────────────────────── 🤖 Sim Cup bets (v4.82) ─────────────────────────────
+// Bets on the simulated tournament (smallball.club/simcup/, bot route /simcup): who wins it all, who finishes in the top 4.
+// Fair by order: bets close at the first night's start; a minute later the bot draws a public random number and only then can that night's
+// games be made (each night has its own number). So no result exists while a bet can be placed. Never take a bet from another clock than
+// the bot's. Lines are up while clubs still join, and the odds follow the field; from the lock on the prices stay put.
+// Paid from the four places the show sends when the champion is on screen, never on a timer: no result = bets stay open. Refunded: the
+// night is called off, a club that isn't in the final field (taken out, or on the waiting list), a bet at or after the show time, still open when the Hill season ends.
+// Every weekend is its own cup (a number, d.n) with its own bets, and each star bracket is its own market. A cup that is over stays readable
+// at /simcup?n=<number>, so its bets still settle after the next one opens.
+// Bets come in rounds: before the first night (round 0), then after each night a new set on the clubs still in (rounds 1 and 2), up once the show has
+// sent who is left (`alive`) and closed when the next night starts, before that night's random number exists.
+// Bet rows: Market SIM, ChallengeID 'SIM:<cup number>', Pick 'win|top' | club ID | club name | bracket key ('' = a cup without brackets) | round.
+const SIM_API_ = 'https://smallball-bot.bamafan425.workers.dev/simcup', SIM_LUCK_ = 0.35, SIM_AIR_ = 10 * 60000, SIM_FIX_ = 3 * 864e5, SIM_RUNS_ = 6000, SIM_MIN_ = 4, SIM_TOP_MIN_ = 8, SIM_TOP_LEFT_ = 6;
+const SIM_BR_ = { 4: 'Elite', 1: 'Under 5★', 2: '5 to 7.9★', 3: '8 to 10★', 6: 'Mo Mode Elite', 5: 'Mo Mode' }, SIM_ORDER_ = ['4', '3', '2', '1', '6', '5'];   // 5 and 6 = Mo Mode (12 innings, a new pitcher every inning), eight clubs each (5 is 7.9★ and under; short here because a bet's name has a limit), from the second cup on. the brackets, `bk` in the bot's answer; Elite = 8★ and up, one club per owner. The board lists them in this order
+function simFeed_(n) {   // the cup as the bot has it now (n = an older one), or null when that isn't a full, normal answer
+  try {
+    const r = UrlFetchApp.fetch(SIM_API_ + '?t=' + Date.now() + (n ? '&n=' + n : ''), { muteHttpExceptions: true }); if (r.getResponseCode() !== 200) return null;
+    const d = JSON.parse(r.getContentText()); if (!d || !d.ok || !(d.n > 0) || (n && Number(d.n) !== Number(n)) || !(d.now > 0) || !Array.isArray(d.in)) return null;
+    d.nights = (Array.isArray(d.nights) ? d.nights : []).map(Number).filter(function (x) { return x > 0; }); d.end = Math.max.apply(null, [d.at || 0].concat(d.nights));   // the last night's start
+    const club = function (x) { return { id: String(x.id), n: norm_(String(x.n || '').replace(/[|<>]/g, ' ')) || 'Club ' + x.id, pi: !!x.pi, lg: !!x.lg, st: Number(x.st) > 0 ? Math.max(0.1, Math.round(x.st * 10 - 9) / 10) : null }; };   // st: the bot shows (n + 9) / 10 like the kit, the odds were fitted to n / 10. Every club has it, the retired legends too, and it's frozen with the field
+    d.br = d.in.some(function (x) { return x.bk; }) ? SIM_ORDER_.map(function (k) { return { k: k, t: SIM_BR_[k], field: d.in.filter(function (x) { return String(x.bk) === k && !x.wait; }).map(club), res: (d.res && d.res[k]) || null, alive: (d.alive && d.alive[k]) || {} }; })
+      : [{ k: '', t: '', field: d.in.slice(0, Number(d.cap) || 32).map(club), res: d.res || null, alive: {} }];
+    return d;
+  } catch (e) { return null; }
+}
+function simStart_(d, r) { return r > 0 ? d.nights[r] || 0 : d.at || 0; }   // bets of round r close here
+// What a bracket takes bets on right now: { r: round, at: when it closes, field, w: clubs without a loss (0 = the bracket hasn't started) }, or null.
+function simOpen_(d, x, end) {
+  if (d.off || x.res || !(d.at > 0) || !end || end.getTime() <= d.end + 2 * 864e5) return null;
+  // the legends don't count here: at the lock they leave a bracket with fewer than 4 live clubs, and it folds
+  if (d.now < d.at) return x.field.filter(function (c) { return !c.lg; }).length >= SIM_MIN_ ? { r: 0, at: d.at, field: x.field, w: 0 } : null;
+  let r = 1; while (r < d.nights.length && d.now >= d.nights[r]) r++;
+  const a = x.alive[r]; if (r >= d.nights.length || !a || !Array.isArray(a.w) || !Array.isArray(a.l)) return null;
+  const f = a.w.concat(a.l).map(function (i) { return x.field.find(function (c) { return c.id === String(i); }); }); return f.length >= 2 && f.every(Boolean) ? { r: r, at: d.nights[r], field: f, w: a.w.length } : null;
+}
+// Each club's chance to win it all and to finish in the top 4: the whole night played SIM_RUNS_ times. Double elimination, seeded by stars
+// like the show's bracket (1 v 32, byes to the top seeds; losers bracket pairings are mixed), one game = starEdge_. Every club also gets a hidden good or bad night's worth of SIM_LUCK_, because clubs really do play
+// above or below their stars (fitted: Real Stats games predicted from the other half of the games). Same clubs = same numbers every time.
+// inW = how many of them haven't lost yet, first in the list and in bracket order (the rest have one loss): the chances from the middle of a bracket.
+// pi = which clubs are in the Play-In first (a bracket past 32): one game, strongest against weakest, the loser is out for good, winners take the bottom seeds.
+function simChances_(st, inW, pi) {
+  const P = pi && inW == null ? st.map(function (s, i) { return i; }).filter(function (i) { return pi[i]; }).sort(function (a, b) { return st[b] - st[a] || a - b; }) : []; if (P.length % 2) P.pop();
+  const N = st.length, M = N - P.length / 2, win = [], top = [], rank = st.map(function (s, i) { return i; }).filter(function (i) { return P.indexOf(i) < 0; }).sort(function (a, b) { return st[b] - st[a] || a - b; }); let size = 1, seeds = [0]; while (size < M) { size *= 2; const n = size; seeds = [].concat.apply([], seeds.map(function (x) { return [x, n - 1 - x]; })); } let seed = 20270103; for (let i = 0; i < N; i++) { win.push(0); top.push(0); }
+  const rnd = function () { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const mix = function (a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; };
+  const runs = N > 32 ? SIM_RUNS_ / 2 : SIM_RUNS_, wide = Math.sqrt(1 + 2 * SIM_LUCK_ * SIM_LUCK_), base = st.map(function (s) { return starEdge_(s, 5.5) * wide; });
+  for (let k = 0; k < runs; k++) {
+    const u = base.map(function (b) { return b + SIM_LUCK_ * Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(6.283185307 * rnd()); }), out = [];
+    const beats = function (a, b) { return rnd() < tourPhi_(u[a] - u[b]); };
+    const on = []; for (let i = 0; i < P.length / 2; i++) { const a = P[i], b = P[P.length - 1 - i]; on.push(beats(a, b) ? a : b); } if (on.length) on.sort(function (a, b) { return st[b] - st[a] || a - b; });
+    const order = on.length ? rank.concat(on) : rank, slots = seeds.map(function (x) { return x < M ? order[x] : -1; });
+    const round = function (L, lose) { const on = []; for (let i = 0; i < L.length; i += 2) { if (i + 1 >= L.length) { on.push(L[i]); break; } const a = L[i], b = L[i + 1]; if (a < 0 || b < 0) { on.push(Math.max(a, b)); continue; } const w = beats(a, b); on.push(w ? a : b); lose(w ? b : a); } return on; };
+    let W = slots, L = []; if (inW != null) { W = st.map(function (x, i) { return i; }); L = W.splice(inW); }
+    while (W.length > 1 || L.length > 1) {
+      const drop = []; if (W.length > 1) W = round(W, function (x) { drop.push(x); });
+      if (L.length > 1) L = round(mix(L), function (x) { out.push(x); });
+      L = L.concat(drop);
+    }
+    const a = W[0], b = L[0], champ = beats(a, b) || beats(a, b) ? a : b;   // the losers bracket club has to win twice
+    win[champ]++; top[a]++; top[b]++; out.slice(-2).forEach(function (x) { top[x]++; });
+  }
+  return st.map(function (s, i) { return { win: win[i] / runs, top: top[i] / runs }; });
+}
+function simOdds_(p, vig) {   // like american_, with longer prices for long shots (+5000 at most)
+  const q = Math.max(0.0196, Math.min(0.97, p * vig)); return q >= 0.03 ? american_(q) : Math.min(5000, Math.round(100 * (1 - q) / q / 100) * 100);
+}
+// The lines: { label, k: win | top, id, n, odds }. null = the bot couldn't be read. While clubs can still join, the prices follow the field and
+// each club's stars (whole tenths). Once the list locks the lineups are locked too: priced one last time, then only again if a club is taken out.
+function simChoices_(fresh) {
+  const C = cfg_(), end = seasonEnd_(C); if (lc_(C.SIM_BETS) === 'false' || !end || C.STATE_SEASON_CLOSED) return [];
+  const ch = CacheService.getScriptCache(); if (!fresh) { const c = ch.get('SIM_LINES'); if (c) try { const x = JSON.parse(c); if (!x.at || now_().getTime() < x.at) return x.L; return []; } catch (e) { } }
+  const d = simFeed_(); if (!d) { try { ch.put('SIM_LINES', '{"L":[]}', 120); } catch (e) { } return null; }
+  const L = [], sp = PropertiesService.getScriptProperties(); let O = null, blind = false, shut = 0;
+  const stars = function (field) {
+    const st = {}, no = []; field.forEach(function (c) { if (c.st != null) st[c.id] = c.st; else no.push(c.id); }); if (!no.length) return st;
+    if (!O) { O = {}; const w = tourGet_(C, 'owners/owners.json'); ((w && w.owners) || []).forEach(function (o) { (o.teams || []).forEach(function (t) { O[String(t.id)] = { st: Number(t.st) || 0 }; }); }); }
+    no.forEach(function (i) { st[i] = sclStars_(i, O); }); return st;
+  };
+  d.br.forEach(function (x) {
+    const on = simOpen_(d, x, end); if (!on) return;
+    const slot = 'SIM_PRICES' + (x.k ? '_' + x.k : ''), ids = on.field.map(function (c) { return c.id; }); if (!on.r) ids.sort(); let P = null, st = d.open ? stars(on.field) : null; try { P = JSON.parse(sp.getProperty(slot) || 'null'); } catch (e) { }
+    const pi = {}; if (!on.r) on.field.forEach(function (c) { if (c.pi) pi[c.id] = 1; });
+    const key = d.n + (d.open ? ':open:' : on.r ? ':r' + on.r + ':' + on.w + ':' : ':') + ids.map(function (i) { return i + (pi[i] ? 'p' : '') + (d.open ? '=' + (st[i] == null ? '' : st[i]) : ''); }).join(',');
+    if (!P || P.key !== key) {
+      if (!st) st = stars(on.field);
+      const known = ids.filter(function (i) { return st[i] != null; }).map(function (i) { return st[i]; }).sort(function (a, b) { return a - b; });
+      if (known.length < ids.length / 2) { blind = true; return; }   // the star lists can't be read: no prices yet
+      const mid = known[Math.floor(known.length / 2)], R = simChances_(ids.map(function (i) { return st[i] == null ? mid : st[i]; }), on.r ? on.w : null, ids.map(function (i) { return !!pi[i]; })); P = { key: key, o: {} };
+      ids.forEach(function (i, j) { if (st[i] != null) P.o[i] = [[R[j].win, 1.12], [R[j].top, 1.07]].map(function (y) { return y[0] * y[1] > 0.98 ? 0 : simOdds_(y[0], y[1]); }); });   // no stars = in the field, but no line on it; 0 = as good as certain (an unbeaten club late on), so no line either
+      sp.setProperty(slot, JSON.stringify(P));
+    }
+    shut = Math.min(shut || on.at, on.at);
+    const same = {}, cut = function (n) { return n.length > 32 ? n.slice(0, 30) + '…' : n; }; on.field.forEach(function (c) { const k = lc_(cut(c.n)); same[k] = (same[k] || 0) + 1; });
+    [['win', 0, ' wins it all'], ['top', 1, ' makes the top 4']].forEach(function (m) {
+      if (m[0] === 'top' && on.field.length < (on.r ? SIM_TOP_LEFT_ : SIM_TOP_MIN_)) return;
+      on.field.filter(function (c) { return P.o[c.id] && P.o[c.id][m[1]]; }).map(function (c) { const o = P.o[c.id][m[1]], n = cut(c.n) + (same[lc_(cut(c.n))] > 1 ? ' #' + c.id : ''); return { label: '🤖 SIM CUP' + (x.t ? ' ' + x.t : '') + ' · ' + n + m[2] + ' (' + fmtOdds_(o) + ')', k: m[0], id: c.id, n: n, odds: o, cup: d.n, b: x.k, r: on.r }; })
+        .sort(function (a, b) { return a.odds - b.odds || (a.n < b.n ? -1 : 1); }).forEach(function (y) { L.push(y); });
+    });
+  });
+  if (blind && !L.length) return fresh ? null : [];
+  try { ch.put('SIM_LINES', JSON.stringify({ L: L, at: L.length ? shut : 0 }), 300); } catch (e) { }
+  return L;
+}
+function simWhat_(b) { const p = String(b.Pick).split('|'), t = SIM_BR_[p[3]] || ''; return (p[2] || '?') + (p[0] === 'top' ? ' in the top 4' : ' wins the Sim Cup') + (t ? ', ' + t : ''); }
+function doSimBet_(sub, C, me, label, stake) {
+  if (!/^🤖 SIM CUP( [^·]+)? · /.test(label)) return false;
+  lockIfOver_(C);
+  const all = simChoices_(true); if (!all) fail_('The Sim Cup can\'t be read right now, so nothing was bet. Try again in a minute.');
+  if (!all.length) fail_('Bets on the Sim Cup are closed.');
+  const o = all.find(function (x) { return x.label === label; }); if (!o) fail_('The Sim Cup field changed, so the odds moved. Reload and pick again.');
+  const acc = lc_(acct_(me.Email)), self = ownerRows_().rows.some(function (r) { return lc_(acct_(r.Email)) === acc && String(r.ClubID).replace(/\D/g, '') === o.id; });
+  const odds = self ? selfOdds_(C, o.odds) : o.odds, sf = stakeFor_(sub, me, stake);
+  if (!sf.free) { const br = bankrolls_(C), have = (lc_(me.Email) in br.bank) ? br.bank[lc_(me.Email)] : br.base; if (sf.stake > have) fail_('You only have ' + have + ' Club Bucks available.'); }
+  const bt = readTable_(SHEETS.BETS), row = { BetID: (sf.free ? 'FB-' : 'B-') + pad_(bt.rows.length + 1), Placed: now_(), Season: C.SEASON, Email: me.Email, Bettor: norm_(me.Discord),
+    ChallengeID: 'SIM:' + o.cup, Market: 'SIM', Pick: [o.k, o.id, o.n, o.b, o.r].join('|'), Odds: odds, Stake: sf.stake, Status: 'Open', Profit: '' };
+  appendObj_(SHEETS.BETS, row);
+  log_(sub.email, 'Bet', label + ' x' + sf.stake);
+  if (lc_(C.BOOK_POST_BETS) !== 'false') betAnnounce_(me.Discord, sf.stake, simWhat_(row), odds, '🤖 Sim Cup' + (sf.free ? ' · 🎟️ free bet' : ''), self);
+  return true;
+}
+// What a bet comes to right now: { res: Won | Lost | Push, why } or null = wait.
+function simVerdict_(b, d, closing) {
+  const p = String(b.Pick).split('|'), r = Number(p[4]) || 0, x = d.br.find(function (y) { return y.k === (p[3] || ''); }), back = function (why) { return { res: 'Push', why: why }; };
+  if (d.off) return back('the night was called off');
+  if (!d.at || d.now < d.at) return null;
+  if (new Date(b.Placed).getTime() >= (simStart_(d, r) || d.at)) return back('bet placed after the show started');
+  if (!d.br.some(function (y) { return y.field.length; })) return null;   // the field can't be read: decide nothing
+  if (!x || !x.field.some(function (c) { return c.id === p[1]; })) return back(d.br.some(function (y) { return y.field.some(function (c) { return c.id === p[1]; }); }) ? 'the club moved to another bracket' : 'the club wasn\'t in the field');
+  const a = r && x.alive[r]; if (a && (a.w || []).concat(a.l || []).map(String).indexOf(p[1]) < 0) return back('the club was already out');   // the show corrected who is left
+  const R = x.res; if (!R || !Array.isArray(R.places) || !R.places.length || (!closing && d.now < R.t + SIM_AIR_)) return null;
+  return { res: (p[0] === 'top' ? R.places.map(String).indexOf(p[1]) >= 0 : String(R.places[0]) === p[1]) ? 'Won' : 'Lost', why: '' };
+}
+// Every 5 minutes: settle, and settle again for 3 days if the result is corrected. closing = the Hill season is ending: the rest goes back.
+function simBetSettle_(closing) {
+  if (isFarm_()) return;
+  const C = cfg_(), bt = readTable_(SHEETS.BETS), now = now_().getTime(), rows = bt.rows.filter(function (b) { return b.Market === 'SIM' && String(b.Season) === String(C.SEASON) && (b.Status === 'Open' || now < new Date(b.Placed).getTime() + 7 * 864e5 + SIM_FIX_); });
+  if (!rows.length) return;
+  const D = {}, d0 = simFeed_(); if (!d0 && !closing) return; if (d0) D[d0.n] = d0;
+  rows.forEach(function (b) { const n = Number(String(b.ChallengeID).slice(4)); if (d0 && n > 0 && !(n in D)) D[n] = simFeed_(n); });   // last weekend's cup
+  const wins = [], notes = []; let lost = 0;
+  rows.forEach(function (b) {
+    const was = b.Status, d = D[Number(String(b.ChallengeID).slice(4))]; let v = d ? simVerdict_(b, d, closing) : null;
+    if (!v && closing && was === 'Open') v = { res: 'Push', why: 'the Hill season ended first' };
+    if (!v && d && d.n < d0.n && was === 'Open' && d.now > d.end + SIM_FIX_) v = { res: 'Push', why: 'the cup never got a result' };   // three days after the last night, and the next cup is on
+    if (!v || v.res === was) return;
+    payBet_(bt, b, v.res);
+    const what = simWhat_(b), free = /^FB-/.test(b.BetID);
+    if (was !== 'Open') notes.push('🔁 **' + esc_(b.Bettor) + '** · ' + esc_(what) + ' · result corrected: ' + (v.res === 'Won' ? 'now a winner, +' + cb_(num_(b.Profit)) : v.res === 'Lost' ? 'now a loss' : 'now refunded (' + v.why + ')'));
+    else if (v.res === 'Won') wins.push([norm_(b.Bettor), what, '+' + cb_(num_(b.Profit))]);
+    else if (v.res === 'Lost') lost++;
+    else notes.push('↩️ **' + esc_(b.Bettor) + '** · ' + esc_(what) + ' · ' + (free ? 'free bet' : cb_(num_(b.Stake))) + ' refunded: ' + v.why);
+    log_('system', 'Sim Cup bet ' + v.res, b.BetID + ' ' + what + (v.why ? ' (' + v.why + ')' : '') + (was !== 'Open' ? ', was ' + was : ''));
+  });
+  if (lc_(C.BOOK_POST_BETS) === 'false') return;
+  const torn = lost ? lost + ' ticket' + (lost === 1 ? '' : 's') + ' torn up' : '';
+  if (wins.length && !(bookLook_(C) && receiptOut_({ title: 'SIM CUP', right: 'PAID', rows: wins.slice(0, 8), more: wins.length > 8 ? 'and ' + (wins.length - 8) + ' more' : '', left: torn })))
+    notes.unshift(wins.slice(0, 15).map(function (w) { return '💸 **' + esc_(w[0]) + '** · ' + esc_(w[1]) + ' · **' + w[2] + '**'; }).join('\n') + (torn ? '\n-# ' + torn : ''));
+  else if (!wins.length && torn) notes.unshift('❌ No winners. ' + torn + '.');
+  if (notes.length) try { postBook_('## 🤖 Sim Cup bets\n' + notes.slice(0, 15).join('\n') + (notes.length > 15 ? '\n-# and ' + (notes.length - 15) + ' more' : '')); } catch (e) { }
 }
 
 function payBet_(bt, b, res) { b.Status = res; b.Profit = res === 'Won' ? profit_(num_(b.Stake), b.Odds) : res === 'Lost' && !/^FB-/.test(b.BetID) ? -num_(b.Stake) : 0; writeRow_(bt, b); }   // 🎟️ free bets (FB-) cost nothing
@@ -7877,7 +8383,8 @@ function snapshotMain_() {
     if (!pending.length || !prev.ladder) {   // a result still waiting to air keeps the standings as they were
       const pt = players_();
       const HG = homegrown_(); let GI = {}; try { GI = inventory_(C); } catch (e) { }   // 🌱 Homegrown chip + 🥇 Golden Knuckles held
-      const pub = function (p) { const rs = restUntil_(p.Email); return { name: norm_(p.Discord), club: norm_(p.Club), clubId: norm_(p.ClubID), opt: Number(p.Rank) > 0 ? oppLabel_(p) : '', rest: rs ? rs.toISOString() : '', rank: p.Rank, w: num_(p.Wins), l: num_(p.Losses), defenses: num_(p.Defenses), reigns: num_(p.Reigns), best: num_(p.BestReignPts), pts: num_(p.CareerPts), hg: !!HG[norm_(p.ClubID)], gk: holds_(GI, p.Email, 'golden') > 0 && !!HG[norm_(p.ClubID)], sh: (shieldUntil_(p) || '') && shieldUntil_(p).toISOString(), trap: trapOn_(p) }; };
+      const zi = zzzIdle_(C, pt, ct);   // 💤 v4.77
+      const pub = function (p) { const rs = restUntil_(p.Email); return { name: norm_(p.Discord), club: norm_(p.Club), clubId: norm_(p.ClubID), opt: Number(p.Rank) > 0 ? oppLabel_(p) : '', rest: rs ? rs.toISOString() : '', rank: p.Rank, w: num_(p.Wins), l: num_(p.Losses), defenses: num_(p.Defenses), reigns: num_(p.Reigns), best: num_(p.BestReignPts), pts: num_(p.CareerPts), hg: !!HG[norm_(p.ClubID)], gk: holds_(GI, p.Email, 'golden') > 0 && !!HG[norm_(p.ClubID)], sh: (shieldUntil_(p) || '') && shieldUntil_(p).toISOString(), trap: trapOn_(p), zz: zzzAsleep_(C, zi, p), hv: heavy_(p), camp: Number(p.Rank) === 1 ? campLeft_(C, p) : null }; };
       const ace = ace_(pt), reigns = readTable_(SHEETS.REIGNS).rows, cur = currentReign_(readTable_(SHEETS.REIGNS));
       snap.ace = ace ? Object.assign(pub(ace), cur ? { reign: cur.Reign, since: iso(cur.Start), rdef: num_(cur.Defenses), rpts: num_(cur.ReignPts), next: reward_(num_(cur.Defenses) + 1, C), revenge: cur.Revenge === 'Yes' } : {}) : null;
       snap.ladder = ladder_(pt).map(pub);
@@ -7922,20 +8429,51 @@ function farmSnap_() {
   const C = cfg_(), pt = players_(), fm = farmStarsMap_(), sn = snapStars_() || {};   // v3.84: SmallBall's real stars first (snapshot), the last hourly check as a backup
   Object.keys(sn).forEach(function (k) { if (k in fm) fm[k] = sn[k]; }); pt.rows.forEach(function (p) { const k = norm_(p.ClubID); if (k in sn) fm[k] = sn[k]; });
   const iso = function (d) { return d ? new Date(d).toISOString() : ''; };
-  const pub = function (p) { const rs = restUntil_(p.Email); return { name: norm_(p.Discord), club: norm_(p.Club), clubId: norm_(p.ClubID), stars: fm[norm_(p.ClubID)], opt: Number(p.Rank) > 0 ? oppLabel_(p) : '', rest: rs ? rs.toISOString() : '', rank: p.Rank, w: num_(p.Wins), l: num_(p.Losses), defenses: num_(p.Defenses), reigns: num_(p.Reigns), pts: num_(p.CareerPts), sh: (shieldUntil_(p) || '') && shieldUntil_(p).toISOString(), trap: trapOn_(p) }; };
+  const zi = zzzIdle_(C, pt, challenges_());   // 💤 v4.77
+  const pub = function (p) { const rs = restUntil_(p.Email); return { name: norm_(p.Discord), club: norm_(p.Club), clubId: norm_(p.ClubID), stars: fm[norm_(p.ClubID)], opt: Number(p.Rank) > 0 ? oppLabel_(p) : '', rest: rs ? rs.toISOString() : '', rank: p.Rank, w: num_(p.Wins), l: num_(p.Losses), defenses: num_(p.Defenses), reigns: num_(p.Reigns), pts: num_(p.CareerPts), sh: (shieldUntil_(p) || '') && shieldUntil_(p).toISOString(), trap: trapOn_(p), zz: zzzAsleep_(C, zi, p), gk: (function () { try { return starsOf_(p); } catch (e) { return null; } })() }; };   // gk (v4.88) = the stars the Giant Killer discount uses
   const ace = ace_(pt), cur = currentReign_(readTable_(SHEETS.REIGNS));
   const B = bellState_(C);
   return {
+    reach: Number(C.CHALLENGE_REACH) || 3, anyWin: needFor_(2) === 1, rematch: farmRematch_(C, pt), items: farmItems_(C, pt),   // v4.88
     max: farmMax_(C), aceChoice: FARM_ACE_CHOICE,
     ace: ace ? Object.assign(pub(ace), cur ? { reign: cur.Reign, since: iso(cur.Start), rdef: num_(cur.Defenses), rpts: num_(cur.ReignPts), next: reward_(num_(cur.Defenses) + 1, C) } : {}) : null,
     ladder: ladder_(pt).map(pub),
     charges: challenges_().rows.filter(function (c) { return OPEN.indexOf(c.Status) >= 0; }).map(function (c) { const cP = findBy_(pt, c.Challenger), dP = findBy_(pt, c.Defender); return { type: c.Type, ch: norm_(c.ChallengerName), df: norm_(c.DefenderName), chId: cP ? norm_(cP.ClubID) : '', dfId: dP ? norm_(dP.ClubID) : '', chr: cP && hasRank_(cP) ? Number(cP.Rank) : null, dfr: dP && hasRank_(dP) ? Number(dP.Rank) : null, created: iso(c.Created), deadline: iso(c.Deadline), status: c.Status === 'Started' ? 'Game reported' : c.Status === 'Review' ? 'With the commish' : 'Waiting on the game', game: c.Status === 'Started' || c.Status === 'Review' ? norm_(c.GameID) : '', need: needRuns_(c, C) }; }),
     matches: readTable_(SHEETS.MATCHES).rows.slice(-10).reverse().map(function (m) { return { date: iso(m.Date), type: m.Type, w: norm_(m.Winner), l: norm_(m.Loser), wr: m.WinnerRuns, lr: m.LoserRuns, outcome: norm_(m.Outcome), game: norm_(m.GameID) }; }),
+    zzz: pt.rows.filter(function (p) { return p.Status === ZZZ_; }).map(function (p) { return { name: norm_(p.Discord), club: norm_(p.Club), clubId: norm_(p.ClubID), stars: fm[norm_(p.ClubID)], w: num_(p.Wins), l: num_(p.Losses), back: ZZZ_BACK_ }; }),   // 💤 v4.76
     calledUp: pt.rows.filter(function (p) { return p.Status === 'Called up'; }).map(function (p) { return { name: norm_(p.Discord), club: norm_(p.Club), clubId: norm_(p.ClubID) }; }),
     moundOpenTo: moundOpenTo_(C), moundNextAt: (function () { try { const a = moundNextAt_(C); return a ? a.toISOString() : ''; } catch (e) { return ''; } })(), moundMax: Number(C.MOUND_OPEN_MAX) || 1,
     moundFirst: fmtHrs_(hrsOf_(C.MOUND_FIRST_HOURS, 4 + 1 / 3)), moundStep: fmtHrs_(hrsOf_(C.MOUND_STEP_HOURS, 4 + 1 / 3)),
     bell: B.on ? { open: B.open && !B.used, answered: B.open && B.used, until: iso(B.until), soon: B.soon, next: B.soon ? iso(B.next) : '', margin: Number(C.BELL_MARGIN) || 3, shield: iso(B.shield) } : null,
   };
+}
+
+// v4.88: the pairs still waiting for a rematch (either way round), for the board. Runs on the Farm.
+function farmRematch_(C, pt) {
+  const out = {}, h = Number(C.COOLDOWN_HOURS) || 0; if (!h) return [];
+  try {
+    readTable_(SHEETS.MATCHES).rows.forEach(function (m) {
+      const until = new Date(m.Date).getTime() + h * 3600000; if (!(until > now_().getTime())) return;
+      const a = findBy_(pt, m.WinnerEmail), b = findBy_(pt, m.LoserEmail); if (!a || !b) return;
+      const ids = [norm_(a.ClubID), norm_(b.ClubID)].sort(), k = ids.join('-');
+      if (!out[k] || Date.parse(out[k].until) < until) out[k] = { a: ids[0], b: ids[1], until: new Date(until).toISOString() };
+    });
+  } catch (e) { log_('system', 'Farm rematch board error', String(e)); }
+  return Object.keys(out).map(function (k) { return out[k]; });
+}
+// v4.88: Farm items for the board: today's Farm prices and what each owner holds for the Farm (their Hill items don't count here).
+function farmItems_(C, pt) {
+  if (!farmRules_() || !itemsOn_(C)) return null;
+  try {
+    const p = itemPrices_(C), inv = inventory_(C), prices = {}, seen = {}, holders = [];
+    Object.keys(p).forEach(function (k) { if (k !== 'slot' && k !== 'golden') prices[k] = priceFor_(C, k, false); });
+    pt.rows.forEach(function (x) {
+      const n = norm_(x.Discord); if (x.Status !== 'Active' || seen[n]) return; seen[n] = 1;
+      const list = Object.keys(prices).map(function (k) { return { k: k, n: holds_(inv, x.Email, k) }; }).filter(function (t) { return t.n > 0; });
+      if (list.length) holders.push({ name: n, items: list, cool: !!itemCooling_(C, x.Email) });
+    });
+    return { prices: prices, holders: holders };
+  } catch (e) { log_('system', 'Farm items board error', String(e)); return null; }
 }
 
 // ===================== The HtH Leaderboard on GitHub Pages =====================
@@ -8090,6 +8628,10 @@ const DASH_GROUPS_ = [
     { k: 'NUDGES', label: 'Callouts for idle clubs', t: 'toggle' },
     { k: 'NUDGE_HOURS', label: 'Callout hours (0–23, Mountain)', t: 'text', help: 'Like 11,17,21' },
     { k: 'NUDGE_IDLE_HOURS', label: 'Call out after this long idle', t: 'range', min: 6, max: 96, step: 6, unit: 'hrs' },
+    { k: 'ZZZ_ON', label: '💤 ZZZ mode: idle clubs slide', t: 'toggle' },
+    { k: 'CAMP_ON', label: '⛺ No camping: #1 must charge the Ace', t: 'toggle' },
+    { k: 'CAMP_DAYS', label: '⛺ Days at #1 without a title shot', t: 'range', min: 1, max: 7, step: 1, unit: 'days' },
+    { k: 'ZZZ_DAYS', label: '💤 Asleep after this many days without a charge', t: 'range', min: 2, max: 14, step: 1, unit: 'days' },
     { k: 'POST_REJECTIONS', label: 'Post rejected submissions', t: 'toggle' },
     { k: 'LADDER_POST_SIZE', label: 'Contenders shown in standings posts', t: 'range', min: 5, max: 30, step: 1, unit: '' },
   ] },
@@ -8689,7 +9231,7 @@ function hillBotChargeMenu_(email) {
         const gold = !farm && homegrown_()[norm_(me.ClubID)] && itemsOn_(C) && holds_(inventory_(C), me.Email, 'golden') > 0;
         if (heavy_(me) ? Number(me.Rank) === 1 : Number(me.Rank) <= openTo || (B.open && !B.used && !B.shield) || gold) btns.push({ type: 2, style: 4, label: (multi ? norm_(me.ClubID) + ' ▸ ' : '') + (farm ? '🐕 Farm Dog: ' : '♠ The Ace: ') + String(ace.Discord).slice(0, 40) + (gold && !(Number(me.Rank) <= openTo || (B.open && !B.used && !B.shield)) ? ' 🥇' : ''), custom_id: 'hc:' + (farm ? 'farmdog' : 'ace') + by }); }
       const hv = heavy_(me), reach = hv ? 1 : Number(C.CHALLENGE_REACH) || 3, itOn = itemsOn_(C) && !hv;   // 🎫 heavy: one spot, no jump
-      if (hv) notes.push(tag + esc_(me.Club) + ': 🎫 heavy, one spot at a time' + (Number(me.Rank) === 1 ? '' : ' (the Ace from #1 only)') + '.');
+      if (hv) notes.push(tag + esc_(me.Club) + ': ' + (campHeavy_(me) ? '⛺ heavy until it plays a charge' : '🎫 heavy') + ', one spot at a time' + (Number(me.Rank) === 1 ? '' : ' (the Ace from #1 only)') + '.');
       ladder_(pt).forEach(function (p) {
         const gap = Number(me.Rank) - Number(p.Rank);
         if (p === me || gap < 1 || p.Status !== 'Active' || (gap > reach && !(itOn && gap === reach + 1)) || sameOwner_(me, p)) return;
@@ -8697,7 +9239,18 @@ function hillBotChargeMenu_(email) {
       });
     });
   });
-  if (!mine.length) fail_('You\'re not on the Hill yet. Press the `🎟️ Join` button first.');
+  if (farmReady_()) withLad_('farm', function () {   // 💤 v4.76: a sleeping club's buttons, from the spot it comes back at
+    const C = cfg_(), pt = players_(), ace = ace_(pt), reach = Number(C.CHALLENGE_REACH) || 3;
+    zzzMine_(email).forEach(function (me) {
+      const id = norm_(me.ClubID), L = ladder_(pt), spot = Math.min(ZZZ_BACK_, L.length + 1);
+      if (chargeLock_(me)) { notes.push('🌱 ' + esc_(me.Club) + ': 🔒 charges locked by the commish.'); return; }
+      notes.push('🌱 ' + esc_(me.Club) + ': 💤 asleep. Charge with it and it is back at #' + spot + '.');
+      if (ace && !sameOwner_(me, ace) && spot <= moundOpenTo_(C)) btns.push({ type: 2, style: 4, label: (id + ' ▸ 🐕 Farm Dog: ' + ace.Discord).slice(0, 80), custom_id: 'hc:farmdog~' + id });
+      L.forEach(function (p) { if (Number(p.Rank) >= spot || spot - Number(p.Rank) > reach || sameOwner_(me, p)) return;
+        btns.push({ type: 2, style: 1, label: ('🌱 ' + id + ' ▸ #' + p.Rank + ' ' + p.Discord).slice(0, 80), custom_id: 'hc:' + norm_(p.ClubID) + '~' + id }); });
+    });
+  });
+  if (!mine.length && !notes.length) fail_('You\'re not on the Hill yet. Press the `🎟️ Join` button first.');
   return { content: '🥊 **Who are you charging?**' + (notes.length ? '\n' + notes.join('\n') : '') + (btns.length ? '\n-# 🪜 = one spot past your reach: needs a Ladder Jump.' : '\nNobody is in reach right now.'), components: btnRows_(btns.slice(0, 25)) };
 }
 // Picked a target: offer the items you hold that could go on this charge, or charge straight away.
@@ -9010,6 +9563,8 @@ function betOpts_() {
   try { const C0 = cfg_(); if (seasonOpen_(C0) && !seasonOver_(C0)) opts = opts.concat(futChoices_().map(function (o) { return o.label; })); } catch (e) { }
   try { opts = opts.concat(sfutChoices_().map(function (o) { return o.label; })); } catch (e) { }
   try { const C2 = cfg_(); if (bookOn_(C2) && seasonOpen_(C2) && !seasonOver_(C2)) opts = opts.concat(pothChoices_().map(function (o) { return o.label; }), dayChoices_(dayBook_(), C2).map(function (o) { return o.label; })); } catch (e) { }
+  try { const C4 = cfg_(); if (bookOn_(C4) && seasonOpen_(C4) && !seasonOver_(C4)) opts = opts.concat((simChoices_() || []).map(function (o) { return o.label; })); } catch (e) { }
+  try { const C3 = cfg_(); if (bookOn_(C3) && seasonOpen_(C3) && !seasonOver_(C3)) opts = opts.concat(sclChoices_().map(function (o) { return o.label; })); } catch (e) { }   // 🎓 last: there can be 100 of them, and Discord's quick list shows only the first 25
   return opts;
 }
 function hillBotBet_(email, p) {

@@ -75,10 +75,10 @@ async function board() {
   try { const r = new Request("https://api.github.com/repos/slipnsliders/smallball-tools/contents/docs/hill/board.json?ref=main"); r.headers = { Accept: "application/vnd.github.raw+json", "User-Agent": "SB-Widget" }; r.timeoutInterval = 20; return await r.loadJSON(); }
   catch (e) { try { return await new Request(SITE + "hill/board.json").loadJSON(); } catch (x) { return null; } }
 }
-// Your Hill and Farm clubs with who they can charge (the alerts app's rules, without items; the Hill checks every rule).
+// Your Hill and Farm clubs with who they can charge (the alerts app's rules, without items; the Farm's own come from the board; the Hill checks every rule).
 function hillMine(H, clubs) {
   if (!H || !H.ladder) return []; const mine = {}, out = []; clubs.forEach((c) => { mine[String(c)] = 1; });
-  const views = [H]; if (H.farm && H.farm.ladder) views.push(Object.assign({}, H.farm, { isFarm: true, reach: H.reach }));
+  const views = [H]; if (H.farm && H.farm.ladder) views.push(Object.assign({}, H.farm, { isFarm: true, reach: Number(H.farm.reach) || 3 }));
   const is = (c, sd, p) => { const id = c && c[sd + "Id"]; return id ? String(id) === String(p.clubId) : !!c && c[sd] === p.name; }, inC = (c, p) => is(c, "ch", p) || is(c, "df", p), opp = (c, p) => is(c, "ch", p) ? c.df : c.ch;
   views.forEach((V) => {
     const all = (V.ace ? [V.ace] : []).concat(V.ladder || []), chs = (V.charges || []).filter((c) => c.ch && c.df), fight = (q) => chs.find((c) => inC(c, q));
@@ -89,11 +89,12 @@ function hillMine(H, clubs) {
         if (is(ch, "ch", me) && !/reported|airing/i.test(ch.status || "") && oid) o.play = "https://play.smallball.com/?sbx_as=" + encodeURIComponent(me.clubId) + "#/team/" + encodeURIComponent(oid);
         if (/reported|airing/i.test(ch.status || "") && /^\d+$/.test(String(ch.game || ""))) o.play = "https://play.smallball.com/training?watch=" + ch.game; }
       else if (r === 0) o.msg = (V.isFarm ? "🌱" : "♠") + " You hold the mound";
-      else if (me.rest && Date.parse(me.rest) > Date.now()) o.msg = "🩹 Recovering after the Ace";
-      else { const reach = V.isFarm ? 999 : Number(V.reach) || 3, openTo = V.isFarm ? 999 : Number(V.moundOpenTo) || 0, B = V.bell, need = (g) => V.isFarm || g <= 1 ? 1 : g + 1;
-        if (V.ace && V.ace.name !== me.name && String(V.ace.clubId) !== String(me.clubId)) { if (r === 1 || (openTo && r <= openTo)) o.t.push({ n: (V.isFarm ? "🌱 " : "♠ ") + V.ace.name, s: "title shot · any win", ace: 1 }); else if (B && B.open) o.t.push({ n: "♠ " + V.ace.name, s: "🔔 Bell · win by " + (B.margin || 3) + "+", ace: 1 }); }
+      else if (me.rest && Date.parse(me.rest) > Date.now()) o.msg = "🩹 Recovering after " + (V.isFarm ? "the Farm Dog" : "the Ace");
+      else { const reach = Number(V.reach) || 3, openTo = Number(V.moundOpenTo) || 0, B = V.bell, need = (g, p) => V.anyWin || g <= 1 ? 1 : Math.max(1, g + 1 - (me.gk != null && p.gk != null ? Math.max(0, p.gk - me.gk) : 0));
+        const again = (p) => (V.rematch || []).some((x) => [x.a, x.b].map(String).sort().join() === [me.clubId, p.clubId].map(String).sort().join() && Date.parse(x.until) > Date.now());
+        if (V.ace && V.ace.name !== me.name && String(V.ace.clubId) !== String(me.clubId)) { if (r === 1 || (openTo && r <= openTo)) o.t.push({ n: (V.isFarm ? "🌱 " : "♠ ") + V.ace.name, s: again(V.ace) ? "⏳ rematch wait" : "title shot · any win", ace: 1, busy: again(V.ace) }); else if (B && B.open) o.t.push({ n: (V.isFarm ? "🌱 " : "♠ ") + V.ace.name, s: "🔔 Bell · win by " + (B.margin || 3) + "+", ace: 1 }); }
         (V.ladder || []).filter((p) => { const g = r - Number(p.rank); return String(p.clubId) !== String(me.clubId) && p.name !== me.name && g >= 1 && g <= reach; }).sort((a, b) => a.rank - b.rank)
-          .forEach((p) => { const n = need(r - Number(p.rank)), f = fight(p); o.t.push({ n: "#" + p.rank + " " + p.name, s: f ? "🔒 busy" : n > 1 ? "win by " + n + "+" : "just win", busy: !!f }); });
+          .forEach((p) => { const n = need(r - Number(p.rank), p), f = fight(p), w = again(p); o.t.push({ n: "#" + p.rank + " " + p.name, s: f ? "🔒 busy" : w ? "⏳ rematch wait" : n > 1 ? "win by " + n + "+" : "just win", busy: !!f || w }); });
         if (!o.t.length) o.msg = "Nobody in reach right now"; }
       out.push(o);
     });

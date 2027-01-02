@@ -1,0 +1,59 @@
+# 🤖 Sim Cup stars robot (scripts/simcup-stars.mjs): the star rating of every club signed up for the Weekend Sim Cup, which picks its
+# bracket. GitHub starts scheduled jobs hours late, so when sign-ups close within 12 hours a run stays up for up to 5½ hours and
+# reads every 10 minutes until they close; the next run waits its turn and takes over. Any other time it reads once.
+# Read-only on SmallBall. Needs the repo secret SB_COOKIE. Commits only docs/simcup/stars.json and docs/simcup/men.json (who is on each club and has played a Good Match), as "Sim Cup stars update", when it changed.
+name: Sim Cup stars
+
+on:
+  schedule:
+    - cron: "17,47 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: simcup-stars
+  cancel-in-progress: false
+
+jobs:
+  stars:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Read the stars of every signed-up club
+        env:
+          SB_COOKIE: ${{ secrets.SB_COOKIE }}
+        run: |
+          if [ -z "$SB_COOKIE" ]; then echo "No SB_COOKIE secret yet: add it in Settings → Secrets and variables → Actions."; exit 0; fi
+          F=docs/simcup/stars.json
+          git config user.name "SmallBall Tools robot"; git config user.email "robot@users.noreply.github.com"
+          save() {
+            git add "$F" docs/simcup/men.json; git diff --cached --quiet || git commit -q -m "Sim Cup stars update"
+            for i in 1 2 3; do
+              if git pull -q --rebase --autostash origin main && git push -q origin HEAD:main; then return 0; fi
+              git rebase --abort 2>/dev/null || true; sleep 5
+            done
+            echo "::warning::Couldn't push this time, trying again on the next reading"; return 1
+          }
+          end=$(( $(date +%s) + 19800 )); dirty=0; good=0
+          while :; do
+            lock=99999
+            git pull -q --ff-only origin main || true   # the newest Real Stats games, for men.json
+            if out=$(node scripts/simcup-stars.mjs 2>&1); then
+              good=1
+              case "$out" in *changed*) dirty=1;; esac
+              if [ $dirty = 1 ] && save; then dirty=0; fi
+              lock=$(echo "$out" | sed -n 's/^lock \(-\{0,1\}[0-9]*\)$/\1/p')
+            else echo "::warning::This reading failed"; [ $good = 1 ] && lock=60; fi
+            echo "$(date -u +%H:%M) $out"
+            [ "${lock:-99999}" -gt 0 ] && [ "${lock:-99999}" -le 720 ] && [ $(( $(date +%s) + 600 )) -lt $end ] || break
+            sleep 600
+          done
+          [ $good = 1 ]

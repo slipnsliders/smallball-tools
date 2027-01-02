@@ -5,7 +5,7 @@
 # Commits only docs/realstats/ and docs/fantasy/, as "Real Stats update", when it changed.
 name: Real Stats
 
-on:
+on:   # GitHub runs this timer hours late; scripts/kick-robots.sh (College League robot) keeps the half hour
   schedule:
     - cron: "22,52 * * * *"
   workflow_dispatch:

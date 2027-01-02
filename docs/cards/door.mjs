@@ -1,8 +1,8 @@
 // 🚪 The live parts of the Collector Cards front door (cards/index.html): what's waiting for you, the numbers on the doors and the newest
 // pulls. Every door is a plain link in the page, so all of them still work if any of this can't be reached.
-import { waiting } from "./waiting.mjs?v=6";
+import { waiting } from "./waiting.mjs?v=7";
 import { RELAY as TRADE, moves, withTrades } from "./trades.mjs?v=4";
-import { ripFeed, grabFeed, best, cardLine, ago, GIFTS } from "./party/feed.mjs?v=17";
+import { ripFeed, best, cardLine, ago } from "./party/feed.mjs?v=18";
 import { build, top, goalClubs } from "./collect.mjs?v=2";
 import { cardHtml, smoothIn, esc } from "./card-view.mjs?v=18";
 const API = "https://smallball-bot.bamafan425.workers.dev", $ = (s, r = document) => r.querySelector(s), KEY = "sbx-alerts-me", you = $("#you");
@@ -38,6 +38,7 @@ async function mine() {
   const W = waiting(M), ok = T && T.ok, offers = ok ? (T.offers || []).filter((o) => o.st === "open" && o.b === T.me).length : 0, cards = ok ? (T.cards || []).length : (M.cards || []).length, li = [];
   if (W.n) li.push(esc(names(W.packs)));
   if (W.next) li.push(`⏳ Next Christmas pack at <b>${clock(W.next)}</b>`);
+  if (W.day && W.day.got) li.push("🃏 Next daily pack at midnight Eastern");
   if (W.week && W.week.got) li.push(`🗓 Next weekly pack on <b>${new Date(W.week.next).toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })}</b>`);
   if (W.week && W.week.n != null && W.week.n < W.week.need) li.push(`⚾ Play pack: <b>${W.week.n} of ${W.week.need}</b> good matches this week`);
   if (W.prizes) li.push(`🎟 <a href="open/#waiting"><b>${W.prizes} real ticket${W.prizes > 1 ? "s" : ""}</b> to send or gift</a>`);
@@ -83,13 +84,8 @@ async function pulls() {
   const RS = new ResizeObserver((E) => E.forEach((x) => { x.target.firstElementChild.style.transform = `scale(${x.target.clientWidth / 280})`; }));
   S.querySelectorAll(".f").forEach((f) => { f.querySelectorAll("a").forEach((a) => a.replaceWith(...a.childNodes)); RS.observe(f); }); smoothIn(S);
 }
-async function grab() {
-  const g = await grabFeed(), C = g && g.on && !g.off && g.cur; if (!C) return;
-  const left = C.cards.length - C.got.length; $("#d-grab").textContent = (left > 0 ? `${left} up right now` : "All claimed") + (g.next > g.now ? `, new chase card at ${clock(g.next - g.now)}` : "");
-}
-if (Date.now() >= GIFTS.to) { const a = $('.more-doors a[href="gifts/"]'); if (a) a.textContent = "🎄 Season of Giving"; }
-mine(); pulls(); grab();
-setInterval(() => { if (!document.hidden) { pulls(); grab(); } }, 60000);
+mine(); pulls();
+setInterval(() => { if (!document.hidden) pulls(); }, 60000);
 // back from ripping or trading: look again
 const again = () => { if (!document.hidden && ME && Date.now() - last > 15000) mine(); };
 document.addEventListener("visibilitychange", again); addEventListener("pageshow", (e) => { if (e.persisted) again(); });

@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="SB Alerts"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b1428">
 <meta property="og:title" content="🔔 SmallBall.club alerts">
+<meta property="og:image" content="https://smallball.club/alerts/img/promo.jpg"><meta name="twitter:card" content="summary_large_image">
 <meta property="og:description" content="Your games due, phone alerts and emails in one spot: matches opening, On Deck, Challenged, finals and TP.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%94%3C/text%3E%3C/svg%3E">
 <style>
@@ -49,7 +50,7 @@ html.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-area-
 .hcl .hw{display:flex;gap:8px;align-items:baseline;font-weight:800}.hcl .hw .rk{font:900 15px Barlow,system-ui,sans-serif;color:var(--gold)}.hcl .hw .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hcl .hw .rc{color:var(--muted);font-size:13px}.hcl .hw .rc{text-align:right;line-height:1.1}.hcl .hw .rc small{display:block;font:700 10px/1.2 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
 .hcl .lad{font:800 11px Barlow,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .htg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ht{display:inline-flex;flex-direction:column;background:#7f1d1d;color:#fff;border-radius:10px;padding:5px 10px;font:800 14px/1.15 Barlow,system-ui,sans-serif;text-decoration:none;max-width:100%}
-.hcl.fm .ht{background:#14532d}.ht small{font:700 11.5px Barlow,system-ui,sans-serif;opacity:.85}.ht.ace{background:#a16207}.ht.jump{background:#1e3a8a}.ht.busy{background:#15264a;color:var(--muted)}
+.hcl.fm .ht{background:#14532d}.ht small{font:700 11.5px Barlow,system-ui,sans-serif;opacity:.85}.ht.ace{background:#a16207}.ht.jump{background:#1e3a8a}.ht.busy,.hcl.fm .ht.busy{background:#15264a;color:var(--muted)}
 .hcf a.play,.hcl a.play,.rbox a.play{display:inline-block;background:#c8102e;color:#fff;border-radius:999px;padding:9px 18px;font:900 16px Barlow,system-ui,sans-serif;text-decoration:none}
 .hcl .hm{color:var(--muted);font-size:14px;margin-top:4px}.hcl .hm b{color:var(--ink,#f4ebd9)}
 .rupaper{margin:8px -6px 0;border-radius:6px;overflow-x:auto;box-shadow:0 8px 24px rgba(0,0,0,.4)}.rupaper>div{max-width:none!important}.rupaper a{word-break:break-word}#ru-new{background:var(--gold);color:#1a1200}
@@ -137,7 +138,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
 // 🏠 In the app (Home Screen or ?app=1) the site header and its pop-ups (league / CFB / SBSN banners) stay out: the app has its own top.
 (function () { var app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true || /[?&]app=1/.test(location.search);
   if (app) { document.documentElement.classList.add('app'); return; }
-  document.addEventListener('DOMContentLoaded', function () { var s = document.createElement('script'); s.src = '../assets/sitebar.js?v=20261226b'; document.head.appendChild(s); }); })();
+  document.addEventListener('DOMContentLoaded', function () { var s = document.createElement('script'); s.src = '../assets/sitebar.js?v=20261228o'; document.head.appendChild(s); }); })();
 </script><link rel="stylesheet" href="../assets/one-style.css?v=1">
 </head>
 <body>
@@ -261,6 +262,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
       <label class="tog"><input type="checkbox" data-s="l"> 📊 Leaders <small class="muted">(home runs, average, strikeouts)</small></label>
       <label class="tog"><input type="checkbox" data-s="h"> 🩺 State of SmallBall <small class="muted">(community goals, days left)</small></label>
       <label class="tog"><input type="checkbox" data-s="w"> 📝 From the SBSN desk <small class="muted">(SBSN's written recaps: Hill Report, Tournament Rundown, League Update, and video recaps of your games)</small></label>
+      <label class="tog"><input type="checkbox" data-s="g"> 🎓 College League <small class="muted">(your school's series, yesterday's SCL scores, what opens next)</small></label>
     </div>
     <p class="muted" style="margin:6px 0 0">Pick which clubs in the ☀ column of 📋 Your clubs.</p>
     <span class="ok" id="ok-ru"></span><div class="err" id="e-ru"></div>
@@ -371,7 +373,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     try { $('myclubs').innerHTML = (o.clubs || []).map(function (c) { return '<a href="https://play.smallball.com/?sbx_as=' + encodeURIComponent(c) + '" data-cid="' + c + '">⚾ ' + c + '</a>'; }).join(''); $('myclubs').hidden = !(o.clubs || []).length; } catch (x) { }
     hello(o.clubs || []); $('me-email').textContent = o.email; $('t-on').checked = !!o.on;
     ME.deck = o.deck === true; ME.hour = o.deckHour != null ? o.deckHour : 12; ME.prefs = o.prefs || {};
-    $('t-deck').checked = ME.deck; $('t-chal').checked = o.chal === true; $('t-hill').checked = o.hill === true; var ck = o.chalKinds != null ? o.chalKinds : 'pebx'; [].forEach.call($('chal-kinds').querySelectorAll('input'), function (b) { b.checked = ck.indexOf(b.getAttribute('data-k')) >= 0; }); var cm = o.mine != null ? o.mine : 'f'; [].forEach.call($('chal-mine').querySelectorAll('input'), function (b) { b.checked = cm.indexOf(b.getAttribute('data-m')) >= 0; }); $('t-ru').checked = o.ru === true; var rs = o.ruSecs != null ? o.ruSecs : 'dcnlhw'; [].forEach.call($('ru-secs').querySelectorAll('input'), function (b) { b.checked = rs.indexOf(b.getAttribute('data-s')) >= 0; }); $('s-ruh').value = String(o.ruHour != null ? o.ruHour : 5); $('s-hour').value = String(ME.hour);
+    $('t-deck').checked = ME.deck; $('t-chal').checked = o.chal === true; $('t-hill').checked = o.hill === true; var ck = o.chalKinds != null ? o.chalKinds : 'pebx'; [].forEach.call($('chal-kinds').querySelectorAll('input'), function (b) { b.checked = ck.indexOf(b.getAttribute('data-k')) >= 0; }); var cm = o.mine != null ? o.mine : 'f'; [].forEach.call($('chal-mine').querySelectorAll('input'), function (b) { b.checked = cm.indexOf(b.getAttribute('data-m')) >= 0; }); $('t-ru').checked = o.ru === true; var rs = o.ruSecs != null ? o.ruSecs : 'dcnlhwg'; [].forEach.call($('ru-secs').querySelectorAll('input'), function (b) { b.checked = rs.indexOf(b.getAttribute('data-s')) >= 0; }); $('s-ruh').value = String(o.ruHour != null ? o.ruHour : 5); $('s-hour').value = String(ME.hour);
     var NM = (cget('hi') || {}).names || {};
     $('me-prefs').innerHTML = '<tr style="color:var(--gold);font-weight:700"><td style="padding:6px 4px">Club</td><td style="text-align:center">📧</td><td style="text-align:center">⚡</td><td style="text-align:center">✍️</td><td style="text-align:center">☀</td><td style="text-align:center">⚔</td><td style="text-align:center">🔋</td><td style="text-align:center">⛰️</td><td></td></tr>' +
       o.clubs.map(function (c) { var P = ME.prefs[c] || {}; return '<tr style="border-top:1px solid var(--edge)"><td style="padding:8px 4px;font-weight:700;line-height:1.2">' + (NM[c] ? esc(NM[c]) + '<br><small class="muted" style="font-weight:400">' + c + '</small>' : c) + '</td>' +
@@ -385,7 +387,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
         '<td style="text-align:right"><button class="sec" data-rm="' + c + '" title="Take this club out of SB Alerts" style="padding:3px 8px;font-size:13px;margin:0">✕</button></td></tr>'; }).join('');
     [].forEach.call($('me-prefs').querySelectorAll('[data-rm]'), function (b) { b.onclick = function () { var c = b.getAttribute('data-rm'); if (!confirm('Take club ' + c + ' out of SB Alerts (email and phone)?')) return; save(ME.clubs.filter(function (x) { return x !== c; }), $('t-on').checked, '✓ Removed'); }; });
     [].forEach.call($('me-prefs').querySelectorAll('input'), function (b) { b.onchange = function () { saveDeck('✓ Saved', 'me'); }; });
-    ME.push = o.push || ''; ME.noMail = o.noMail || ''; ME.lgMail = o.lgMail || ''; ME.cfbMail = o.cfbMail || ''; ME.world = o.world || ''; ME.evPh = !!o.evPh; ME.evSet = {}; ME.ru = o.ru === true; wayPaint(); $('s-tp').value = String(o.tpAt != null ? o.tpAt : 0); $('st-tp').textContent = o.tpAt ? o.tpAt + '%' : 'Off'; $('st-tp').classList.toggle('on', !!o.tpAt); tpSeen(o.tpSeen || {});
+    ME.push = o.push || ''; ME.noMail = o.noMail || ''; ME.lgMail = o.lgMail || ''; ME.cfbMail = o.cfbMail || ''; ME.world = o.world || ''; ME.scl = o.scl || ''; ME.evPh = !!o.evPh; ME.evSet = {}; ME.ru = o.ru === true; wayPaint(); $('s-tp').value = String(o.tpAt != null ? o.tpAt : 0); $('st-tp').textContent = o.tpAt ? o.tpAt + '%' : 'Off'; $('st-tp').classList.toggle('on', !!o.tpAt); tpSeen(o.tpSeen || {});
     if (!ME.loaded) { ME.loaded = 1; loadLg(); loadPl(); loadFan(); loadDue(); loadLive(); loadRes(); pushMe(); loadSp(); loadRu(''); var pc = cget('pm'); if (pc && pc.e === ME.e) pmDraw(pc.j); loadPm(); if (/(^#|&)msgs(&|$)/.test(location.hash)) pmSheet(''); }
     if (WZ && !WZ.used) { WZ.used = 1; wzApply(); }
     $('me-clubs').innerHTML = o.clubs.map(function (c) { return '<span class="club">' + c + ' <button data-c="' + c + '" title="Remove">✕</button></span>'; }).join('');
@@ -393,7 +395,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   }
   function saveDeck(msg, w) {
     var P = {}; [].forEach.call($('me-prefs').querySelectorAll('input'), function (b) { var a = b.getAttribute('data-p').split(':'); P[a[0]] = P[a[0]] || {}; P[a[0]][a[1]] = b.checked ? 1 : 0; });
-    $('ok-deck').textContent = ''; $('e-deck').textContent = ''; $('ok-chal').textContent = ''; $('ok-ru').textContent = ''; $('ok-hill').textContent = ''; P._chal = $('t-chal').checked ? 1 : 0; P._hill = $('t-hill').checked ? 1 : 0; P._chk = [].filter.call($('chal-kinds').querySelectorAll('input'), function (b) { return b.checked; }).map(function (b) { return b.getAttribute('data-k'); }).join('') || '-'; P._mine = [].filter.call($('chal-mine').querySelectorAll('input'), function (b) { return b.checked; }).map(function (b) { return b.getAttribute('data-m'); }).join('') || '-'; P._ru = $('t-ru').checked ? 1 : 0; P._ruh = Number($('s-ruh').value); P._rus = [].filter.call($('ru-secs').querySelectorAll('input'), function (b) { return b.checked; }).map(function (b) { return b.getAttribute('data-s'); }).join('') || '-';
+    $('ok-deck').textContent = ''; $('e-deck').textContent = ''; $('ok-chal').textContent = ''; $('ok-ru').textContent = ''; $('ok-hill').textContent = ''; P._chal = $('t-chal').checked ? 1 : 0; P._hill = $('t-hill').checked ? 1 : 0; P._chk = [].filter.call($('chal-kinds').querySelectorAll('input'), function (b) { return b.checked; }).map(function (b) { return b.getAttribute('data-k'); }).join('') || '-'; P._mine = [].filter.call($('chal-mine').querySelectorAll('input'), function (b) { return b.checked; }).map(function (b) { return b.getAttribute('data-m'); }).join('') || '-'; P._ru = $('t-ru').checked ? 1 : 0; P._ruh = Number($('s-ruh').value); P._rug = 1; P._rus = [].filter.call($('ru-secs').querySelectorAll('input'), function (b) { return b.checked; }).map(function (b) { return b.getAttribute('data-s'); }).join('') || '-';
     P._px = ME.push || '-'; P._ex = ME.noMail || '-'; P._own = 1; if (ME.evSet && ME.evSet.lg) P._lg = ME.evSet.lg; if (ME.evSet && ME.evSet.cfb) P._cfb = ME.evSet.cfb; if (ME.evSet && ME.evSet.we) P._we = ME.evSet.we; ME.evSet = {}; P._tp = Number($('s-tp').value) || 0; ['way', 'tp'].forEach(function (k) { $('ok-' + k).textContent = ''; });
     api({ do: 'prefs', email: ME.e, k: ME.k, emailOn: $('t-on').checked, deck: $('t-deck').checked, deckHour: Number($('s-hour').value), prefs: JSON.stringify(P) }, null, $('e-' + (w || 'deck'))).then(function (o) { if (o) { paint(o); $('ok-' + (w || 'deck')).textContent = msg; } });
   }
@@ -808,7 +810,8 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   function loadSp() { api({ do: 'sp', email: ME.e, k: ME.k }, null, null).then(function (o) { if (o) spDraw(o); }); }
   // 🥊 Hill charges (Slip, Dec 15: "due up should have options to charge folks on farm or main hill for clubs that are in the ladder"):
   // who each of your clubs on Hold the Hill or the 🌱 Farm can charge right now, by the same rules as the Club Kit's charge bar
-  // (reach, title shots, the Bell, a 🪜 Ladder Jump, busy fighters, rest after an Ace loss). Each one opens the Master Form with the
+  // (reach, title shots, the Bell, a 🪜 Ladder Jump, busy fighters, rest after an Ace loss). The Farm has played the Hill's rules, a bit
+  // softer, since Dec 21: its own reach, mound, Bell, items and rematch waits come from the board's farm part (Hill 4.88). Each one opens the Master Form with the
   // charge filled in (opponent + your club ID); the Hill checks it again when it's submitted. It never starts a game.
   var HB = null, HBat = 0;
   // ⚡ Slip, Dec 15 ("the charge goes through on discord but doesn't show or update on alerts app very fast"): the website copy
@@ -827,7 +830,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   function hcIn(c, p) { return hcIs(c, 'ch', p) || hcIs(c, 'df', p); }
   function hcOpp(c, p) { return hcIs(c, 'ch', p) ? c.df : c.ch; }
   function hillViews(H) {
-    var v = [H]; if (H && H.farm && H.farm.ladder) v.push(Object.assign({}, H.farm, { isFarm: true, reach: H.reach, formLink: H.formLink, prefill: H.prefill ? Object.assign({}, H.prefill, { ace: H.prefill.farmAce || H.farm.aceChoice }) : null }));
+    var v = [H]; if (H && H.farm && H.farm.ladder) v.push(Object.assign({}, H.farm, { isFarm: true, reach: Number(H.farm.reach) || 3, formLink: H.formLink, prefill: H.prefill ? Object.assign({}, H.prefill, { ace: H.prefill.farmAce || H.farm.aceChoice }) : null }));
     return v.filter(function (x) { return x && x.ladder; });
   }
   function chargeUrl(V, t, isAce, meClub) {
@@ -880,10 +883,13 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     var w = ((H && H.wallet) || []).filter(function (x) { return x.name === name; })[0]; if (!w || !(w.items || []).length) return null;
     return { name: name, cool: !!w.cool, items: w.items.map(function (t) { var m = /^(.+?)(?:×(\d+))?$/.exec(String(t)) || []; return { k: HI_IC[m[1]] || '', n: Number(m[2] || 1) }; }).filter(function (t) { return t.k; }) };
   }
+  // 🌱 Farm items are their own bag and prices (Hill items don't work there); boards before Hill 4.88 don't carry them, so no items then.
+  function hiFarm(H) { return { items: (H && H.farm && H.farm.items) || null, wallet: ((H && H.wallet) || []).map(function (w) { return { name: w.name, bank: w.bank }; }) }; }
   function hiN(H, name, k) { var y = hiHold(H, name), t = y && (y.items || []).filter(function (t) { return t.k === k; })[0]; return t ? Number(t.n) || 0 : 0; }
   function hiKn(H, name) { var y = hiHold(H, name); return !!y && !y.cool && hiN(H, name, 'knuckles') > 0; }
   function hiBank(H, name) { var w = ((H && H.wallet) || []).filter(function (x) { return x.name === name; })[0]; return w ? Number(w.bank) || 0 : 0; }
   function hiOpts(H, o) {
+    if (o.farm) H = hiFarm(H);
     var I = H && H.items; if (!I || !I.prices) return null;
     var P = I.prices, kn = hiKn(H, o.opp), bank = hiBank(H, o.me), mine = hiHold(H, o.me), list = [];
     var add = function (k, icon, name, line) { var own = hiN(H, o.me, k), price = Number(P[k]) || 0; if (!own && !price) return; list.push({ k: k, icon: icon, name: name, line: line, own: own, price: price, poor: !own && price > bank }); };
@@ -897,7 +903,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     var has = function (k) { return list.filter(function (x) { return x.k === k && !x.poor; })[0]; };
     var ownFirst = list.filter(function (x) { return x.own && (x.k !== 'golden' || kn); })[0];
     var sug = kn ? (has('eraser') || has('golden')) : (ownFirst || (o.title ? has('mulligan') : o.need > 1 ? has('eraser') : null));
-    return { list: list, kn: kn, bank: bank, cool: !!(mine && mine.cool), sug: sug ? sug.k : '', pick: sug && sug.own ? sug.k : '' };
+    return { list: list, farm: !!o.farm, kn: kn, bank: bank, cool: !!(mine && mine.cool), sug: sug ? sug.k : '', pick: sug && sug.own ? sug.k : '' };
   }
   function hiPicker(O, pick, opp) {
     if (!O || !O.list.length) return '';
@@ -905,7 +911,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     var tag = function (t, bg, fg) { return ' <span style="font:800 10px system-ui;padding:1px 6px;border-radius:6px;background:' + bg + ';color:' + fg + '">' + t + '</span>'; };
     var bag = O.list.filter(function (x) { return x.own; }).map(function (x) { return x.icon + ' ' + esc(x.name); }).join(' · ') || 'nothing that fits this one';
     return (O.kn ? '<div style="margin:8px 0;padding:7px 10px;border-radius:10px;background:#3b1d1d;border:1px solid #7f1d1d;color:#fecaca;font-size:14px">🥊 <b>' + esc(opp) + ' has Brass Knuckles on.</b> That\'s 1 more run to win' + (O.list.some(function (x) { return x.k === 'eraser'; }) ? '. A 🧽 Margin Eraser knocks them off.' : '.') + '</div>' : '') +
-      '<div style="display:flex;gap:8px;align-items:center;margin:8px 0 6px;font-size:13px">🎒 Your bag: ' + bag + '<span style="margin-left:auto;background:#3a2e07;color:#fde68a;border-radius:999px;padding:2px 9px;font-weight:800;white-space:nowrap">💰 ' + '₵' + O.bank.toLocaleString() + '</span></div>' +
+      '<div style="display:flex;gap:8px;align-items:center;margin:8px 0 6px;font-size:13px">🎒 Your ' + (O.farm ? '🌱 Farm ' : '') + 'bag: ' + bag + '<span style="margin-left:auto;background:#3a2e07;color:#fde68a;border-radius:999px;padding:2px 9px;font-weight:800;white-space:nowrap">💰 ' + '₵' + O.bank.toLocaleString() + '</span></div>' +
       '<div style="display:flex;flex-direction:column;gap:5px">' + O.list.concat([{ k: '', icon: '➖', name: 'No item', line: '' }]).map(function (x) {
         var on = x.k === pick;
         return '<button type="button" data-hip="' + x.k + '"' + (x.poor ? ' disabled' : '') + ' style="margin:0;display:flex;gap:9px;align-items:flex-start;text-align:left;width:100%;opacity:' + (x.poor ? '.5' : '1') + ';padding:8px 10px;border-radius:10px;font:600 14px/1.35 system-ui,sans-serif;color:#f8fafc;border:1px solid ' + (on ? '#22c55e' : '#334155') + ';background:' + (on ? '#0f2a1c' : 'rgba(15,23,42,.6)') + '"><span style="font-size:19px">' + x.icon + '</span><span><b>' + esc(x.name) + '</b>' +
@@ -921,7 +927,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
       '<a href="../hill/shop/" style="background:#facc15;color:#1a1300;font-weight:800;border-radius:9px;padding:6px 10px;text-decoration:none;white-space:nowrap">🛒 Shop</a><button type="button" data-hinx title="Hide for a week" style="margin:0;padding:4px 6px;background:none;border:0;color:#94a3b8;font-size:16px">✕</button></div>';
   }
   function hillTargets(V, me) {
-    var r = Number(me.rank), reach = V.isFarm ? 999 : Number(V.reach) || 3, B = V.bell || null, openTo = V.isFarm ? 999 : Number(V.moundOpenTo) || 0;
+    var r = Number(me.rank), reach = Number(V.reach) || 3, B = V.bell || null, openTo = Number(V.moundOpenTo) || 0, dog = V.isFarm ? 'the Farm Dog' : 'the Ace';
     var chs = (V.charges || []).filter(function (c) { return c.ch && c.df; }), fightOf = function (q) { return chs.filter(function (c) { return hcIn(c, q); })[0]; };
     var ch = fightOf(me), when = function (iso) { return iso ? new Date(iso).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : ''; };
     if (ch) { var o = hcOpp(ch, me);
@@ -930,13 +936,14 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
       if (hcIs(ch, 'ch', me)) { var oid = hcOppId(V, ch, me); return { msg: '🥊 You charged <b>' + esc(o) + '</b>: start a BigLeague game as the visitor' + (ch.deadline ? ' by ' + esc(when(ch.deadline)) : '') + '. You press Play on SmallBall.', play: oid ? hcPlay(me.clubId, oid) : '' }; }
       return { msg: '🛡️ <b>' + esc(o) + '</b> charged you. They start the game.' }; }
     if (r === 0) return { msg: (V.isFarm ? '🌱' : '♠') + ' You hold the mound. Defend it.' };
-    if (me.rest && Date.parse(me.rest) > Date.now()) return { msg: '🩹 Recovering from your last charge at the Ace. You can charge again ' + esc(when(me.rest)) + '.' };
-    var list = [], canAce = r === 1 || (openTo && r <= openTo), need = function (g) { return V.isFarm || g <= 1 ? 1 : g + 1; };
+    if (me.rest && Date.parse(me.rest) > Date.now()) return { msg: '🩹 Recovering from your last charge at ' + dog + '. You can charge again ' + esc(when(me.rest)) + '.' };
+    var list = [], canAce = r === 1 || (openTo && r <= openTo), need = function (g, p) { return V.anyWin || g <= 1 ? 1 : Math.max(1, g + 1 - (me.gk != null && p.gk != null ? Math.max(0, p.gk - me.gk) : 0)); },   // gk: the 🗡️ Giant Killer star discount
+      again = function (p) { var q = (V.rematch || []).filter(function (x) { return (String(x.a) === String(me.clubId) && String(x.b) === String(p.clubId)) || (String(x.b) === String(me.clubId) && String(x.a) === String(p.clubId)); })[0]; return q && Date.parse(q.until) > Date.now() ? q.until : ''; };
     if (V.ace && V.ace.name !== me.name && String(V.ace.clubId) !== String(me.clubId)) { if (canAce) list.push({ p: V.ace, ace: 1, n: 1, cls: 'ace', t: 'title shot · any win' }); else if (B && B.open) list.push({ p: V.ace, ace: 1, n: Number(B.margin) || 3, cls: 'ace', t: '🔔 Bell · win by ' + (B.margin || 3) + '+' }); }
     V.ladder.filter(function (p) { var g = r - Number(p.rank); return String(p.clubId) !== String(me.clubId) && p.name !== me.name && g >= 1 && g <= reach; }).sort(function (a, b) { return a.rank - b.rank; })
-      .forEach(function (p) { var n = need(r - Number(p.rank)); list.push({ p: p, n: n, t: n > 1 ? 'win by ' + n + '+' : 'just win' }); });
-    if (!V.isFarm) { var j = V.ladder.filter(function (p) { return p.name !== me.name && r - Number(p.rank) === reach + 1; })[0]; if (j) list.push({ p: j, cls: 'jump', t: '🪜 with a Ladder Jump' }); }
-    list.forEach(function (x) { var f = fightOf(x.p); if (f) { x.busy = 1; x.t = '🔒 busy vs ' + hcOpp(f, x.p); } else if (x.cls !== 'jump' && hiKn(HB, x.p.name)) x.t = '🥊 knuckles on: +1 run · ' + x.t; });
+      .forEach(function (p) { var n = need(r - Number(p.rank), p); list.push({ p: p, n: n, t: n > 1 ? 'win by ' + n + '+' : 'just win' }); });
+    var j = V.ladder.filter(function (p) { return p.name !== me.name && r - Number(p.rank) === reach + 1; })[0]; if (j) list.push({ p: j, cls: 'jump', t: '🪜 with a Ladder Jump' });
+    list.forEach(function (x) { var f = fightOf(x.p); if (f) { x.busy = 1; x.t = '🔒 busy vs ' + hcOpp(f, x.p); } else if (again(x.p)) { x.busy = 1; x.t = '⏳ rematch ' + when(again(x.p)); } else if (x.cls !== 'jump' && hiKn(V.isFarm ? hiFarm(HB) : HB, x.p.name)) x.t = '🥊 knuckles on: +1 run · ' + x.t; });
     return { list: list, msg: list.length ? '' : 'Nobody in reach right now. Win a defense or wait for the ladder to move.' };
   }
   function hillDraw(H) {
@@ -1171,11 +1178,12 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   function mailAny() { return WAYS.some(function (w) { return ME.noMail.indexOf(w[0]) < 0; }) || evOn() > 0 || ME.world === 'yes'; }
   function mailAll(on) { ME.noMail = on ? '' : WAYS.map(function (w) { return w[0]; }).join(''); if (ME.lgMail) ME.lgMail = ME.evSet.lg = on ? 'yes' : 'no'; if (ME.cfbMail) ME.cfbMail = ME.evSet.cfb = on ? 'yes' : 'no'; if (ME.world) ME.world = ME.evSet.we = on ? 'yes' : 'no'; }
   // 📲 v4.57: l = Lockout League, b = CFB Playoff on the phone. o.evPh = Tournament Central can send them.
-  function pushAll() { return WAYS.map(function (w) { return w[0]; }).join('') + (ME.evPh && ME.lgMail ? 'l' : '') + (ME.evPh && ME.cfbMail ? 'b' : '') + (ME.world ? 'w' : ''); }
+  function pushAll() { return WAYS.map(function (w) { return w[0]; }).join('') + (ME.evPh && ME.lgMail ? 'l' : '') + (ME.evPh && ME.cfbMail ? 'b' : '') + (ME.world ? 'w' : '') + (ME.scl ? 'g' : ''); }
   function pushFull() { return pushAll().split('').every(function (k) { return ME.push.indexOf(k) >= 0; }); }
   function wayPaint() {
     var ph = function (k) { return '<td class="c' + (ME.evPh ? '"><input type="checkbox" data-w="p' + k + '"' + (ME.push.indexOf(k) >= 0 ? ' checked' : '') + '>' : ' muted">–') + '</td>'; };
     $('way').innerHTML = '<tr class="h"><td></td><td class="c">📧 Email</td><td class="c">📲 Phone</td></tr>' +
+      (ME.scl ? '<tr><td>🎓 College League (your window opens, games you start, last call, finals)<br><small class="muted">These are ours, not official SCL notices. SCL sends its own emails: <a href="https://scl.smallball.fans/owner/notifications" target="_blank" rel="noopener">SCL email settings</a></small></td><td class="c muted">–</td>' + ph('g') + '</tr>' : '') +
       (ME.lgMail ? '<tr><td>⚾ Lockout League' + (ME.lgMail === 'no' ? '' : '<select id="ev-lgk" aria-label="Which Lockout League emails">' + [['yes', 'Every email'], ['series', 'Series emails only']].map(function (x) { return '<option value="' + x[0] + '"' + (ME.lgMail === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>') + '</td><td class="c"><input type="checkbox" id="ev-lg"' + (ME.lgMail !== 'no' ? ' checked' : '') + '></td>' + ph('l') + '</tr>' : '') +
       (ME.cfbMail ? '<tr><td>🏈 CFB Playoff</td><td class="c"><input type="checkbox" id="ev-cfb"' + (ME.cfbMail === 'yes' ? ' checked' : '') + '></td>' + ph('b') + '</tr>' : '') +
       (ME.world ? '<tr><td>🌍 Around the World (your club beats a new country, and where to go next)</td><td class="c"><input type="checkbox" id="ev-we"' + (ME.world === 'yes' ? ' checked' : '') + '></td>' + ph('w') + '</tr>' : '') +

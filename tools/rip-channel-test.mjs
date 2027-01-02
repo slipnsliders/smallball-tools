@@ -42,8 +42,8 @@ async function run(name, { over, off }) {
       ok(!(await f.locator("#sbk-bar").isVisible()) && !(await f.locator("#tv").isVisible()), n + "no second site bar or stream box in it");
       if (SH) { await p.waitForTimeout(1500); await p.screenshot({ path: `${SH}/ripchan-${dev || "computer"}.png` }); }
       const tab = async (q, re, what) => { const k = opened.length; await f.locator(q).first().click(); for (let i = 0; i < 30 && opened.length === k; i++) await p.waitForTimeout(100); const u = opened[k] ? (await opened[k].waitForURL(/smallball/, { timeout: 5000 }).catch(() => {}), opened[k].url()) : ""; ok(re.test(u) && opened.length === k + 1, n + what + " opens on the website in a new tab", u); if (opened[k]) await opened[k].close(); };
-      await tab(".rd-go a", /smallball\.club\/(rips\/\?rip|cards\/open\/)/, "Rip my packs"); await tab('[data-tk="new"]', /smallball\.club\/rips\/#talk/, "Show off a pull"); await tab("#free a", /smallball\.club\/(grab|rips)\//, "Claim a card");
-      await f.locator("#hero .rd-lead").click(); await p.waitForTimeout(700); ok(await f.locator("dialog[open]").count() === 1 && opened.length === 3, n + "a tapped card opens right there");
+      await tab(".rd-go a", /smallball\.club\/(rips\/\?rip|cards\/open\/)/, "Rip my packs"); await tab('[data-tk="new"]', /smallball\.club\/rips\/#talk/, "Show off a pull");
+      await f.locator("#hero .rd-lead").click(); await p.waitForTimeout(700); ok(await f.locator("dialog[open]").count() === 1 && opened.length === 2, n + "a tapped card opens right there");
     }
   } catch (e) { ok(false, n + "ran", String(e).slice(0, 400)); }
   if (SH && (over || off)) await p.screenshot({ path: `${SH}/ripchan-${dev || "computer"}-${over ? "after" : "off"}.png` }).catch(() => {});

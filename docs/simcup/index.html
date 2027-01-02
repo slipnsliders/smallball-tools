@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en" class="one-own-h1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
+<title>Weekend Sim Cup · SmallBall.Club</title>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0b1428">
+<meta name="description" content="Every weekend on SBSN: four brackets, any club welcome, and every game plays itself. Sign your clubs up and play for a Stadium ticket.">
+<meta property="og:title" content="🤖 Weekend Sim Cup: SmallBall's Biggest Tournament">
+<meta property="og:description" content="Every weekend, any and all teams welcome. Four brackets, simulated and shown live on SBSN. 16 tickets up for grabs.">
+<meta property="og:image" content="https://smallball.club/simcup/img/share.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%B2%3C/text%3E%3C/svg%3E">
+<!-- 🎲 Sim Cup sign-up (Benton, Dec 27, 2026). Called Sunday Simmer for a few hours, then he picked Sim Cup: the address and the
+     code say "simcup", so a new name only means changing the words on this page and admin/. Sign-ups live in the bot (/simcup);
+     the date, lock time and field size are set on admin/, never here. Sign-in = the SB Alerts one (localStorage sbx-alerts-me).
+     Dec 29: "Sim Cup gets its own mini-site dashboard like small ball": this file is five views, picked by the #address (home, #sign,
+     #ball, #field, #rules; #mo and #rundown are inside #ball), with the shared menu in nav.js. The calls on #ball come from calls.js, like the Manager's.
+     Test: node tools/simcup-signup-test.mjs -->
+<style>
+:root{--bg:#0b1428;--panel:#0e1b33;--edge:#2a3c66;--ink:#f4ebd9;--muted:#aab5cd;--gold:#f2b705;--red:#c8102e;--ok:#22c55e;--cond:"Barlow Condensed","Arial Narrow",sans-serif;--slab:"Alfa Slab One",Rockwell,Georgia,serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--gold)}
+/* ---- the stage: the show's trophy room, with a real clip on its big screen. Sizes are in cqw, so the whole set scales as one picture */
+.set{position:relative;overflow:hidden;background:radial-gradient(60% 80% at 50% 40%,#18305e,#0b1428 75%)}
+.stage{position:relative;container-type:inline-size;width:100%;max-width:1363px;margin:0 auto;aspect-ratio:1363/736;overflow:hidden}
+.stage::before{content:"";position:absolute;inset:auto 0 0;aspect-ratio:1363/766;background:url(img/room.webp) center/100% 100%}
+@media(min-width:1364px){.stage::before{-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}}
+.tv{position:absolute;left:20.55%;top:7.1%;width:58.95%;height:47.9%;background:#050b18;overflow:hidden}
+.tv video{width:100%;height:100%;object-fit:cover;display:block}
+.tv::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 5cqw rgba(5,11,24,.55);pointer-events:none}
+.tag{position:absolute;right:0;top:0;z-index:1;background:var(--gold);color:#1b1400;font:700 14px/1 var(--cond);letter-spacing:.06em;text-transform:uppercase;padding:6px 9px}
+.pp{position:absolute;right:8px;bottom:8px;z-index:2;width:34px;height:34px;min-height:0;padding:0;margin:0;border-radius:50%;background:rgba(11,20,40,.75);color:#fff;font-size:14px}
+.cup{position:absolute;left:50%;top:41.5%;width:11%;height:auto;transform:translateX(-50%);filter:drop-shadow(0 .8cqw .7cqw rgba(0,0,0,.55))}
+.desk{position:absolute;left:7%;right:7%;top:69.5%;bottom:9%;display:grid;grid-template-columns:1fr auto 1fr;gap:2cqw;align-items:center}
+.sign h1{margin:0;font:400 6.3cqw/.95 var(--slab);color:#fff;text-shadow:0 .35cqw 0 #0b1428,0 .8cqw 1.6cqw rgba(0,0,0,.6);text-align:center;white-space:nowrap}.sign h1 small{display:block;font:800 clamp(24px,2.7cqw,36px)/1 var(--cond);color:var(--ink);text-transform:uppercase;letter-spacing:.16em}
+.kick{margin:.5cqw 0 0;text-align:center;font:800 clamp(17px,2.1cqw,28px)/1.1 var(--cond);color:var(--gold);text-transform:uppercase;letter-spacing:.03em}
+.cd small{display:block;font:700 clamp(15px,1.5cqw,20px)/1.1 var(--cond);color:var(--ink);letter-spacing:.04em;text-transform:uppercase;margin:0 0 6px}
+.cd div{display:flex;gap:6px}.cd span{flex:0 1 72px;background:#071021;border:1px solid var(--edge);border-radius:10px;text-align:center;padding:6px 2px 5px}
+.cd b{display:block;font:800 clamp(28px,3.4cqw,46px)/1 var(--cond);color:#fff;font-variant-numeric:tabular-nums}.cd i{display:block;font:700 14px/1.1 var(--cond);font-style:normal;color:var(--muted);text-transform:uppercase}
+.cta{text-align:right}.big{display:inline-block;text-decoration:none;font-size:clamp(18px,1.75cqw,24px);line-height:1.15;padding:16px 26px;border-radius:999px;font-weight:700}
+.cta p{margin:8px 6px 0;font-weight:700;font-size:16px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px 48px}
+.kick sup{font-size:1.1em;line-height:0;color:#fff;vertical-align:-.05em;margin:0 .06em}
+.star{display:flex;gap:12px;align-items:flex-start;margin:18px 0 0;padding:14px 18px;border:2px dashed var(--gold);border-radius:14px;background:#15264a}.star h2{margin:0 0 4px;font-size:22px}.star p{margin:0}.star p+p{margin-top:6px}.star>b{flex:none;width:34px;font:400 44px/1 var(--slab);color:var(--gold);height:30px}
+.tally{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin:22px 0 0;padding:12px 20px;text-decoration:none;color:var(--ink);background:#071021;border:2px solid var(--gold);border-radius:14px}.tally[hidden]{display:none}.tally b{font:400 56px/1 var(--slab);color:var(--gold);font-variant-numeric:tabular-nums}.tally span{font:800 28px/1 var(--cond);text-transform:uppercase;color:#fff}.tally small{display:flex;flex-wrap:wrap;gap:2px 16px;margin-left:auto;font-size:16px;color:var(--ink)}.tally small i{font-style:normal;white-space:nowrap}@media(max-width:800px){.tally small{margin-left:0;flex-basis:100%}}
+/* ---- three nights */
+.nights{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0 0}
+.nt{position:relative;overflow:hidden;border:1px solid var(--edge);border-radius:14px;min-height:190px;display:flex;flex-direction:column;justify-content:flex-end;padding:14px 16px;background:#0e1b33 center/cover}
+.nt::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(11,20,40,.05) 10%,rgba(11,20,40,.94) 74%)}
+.nt>*{position:relative}.nt small{font:800 20px/1 var(--cond);color:var(--gold);text-transform:uppercase;letter-spacing:.03em}.nt b{font:400 24px/1.1 var(--slab);color:#fff;margin:4px 0}.nt p{margin:0;line-height:1.35}
+.n1{background-image:url(img/fri.webp)}.n2{background-image:url(img/sat.webp)}.n3{background-image:url(img/room.webp);background-size:150%;background-position:50% 18%;border:2px solid var(--gold)}
+.n3 img{position:absolute;top:14px;right:18px;width:78px;height:auto}
+/* ---- sign-up + prizes */
+.duo{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;margin:26px 0 0;align-items:start}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:20px}
+.sign-up{border:2px solid var(--gold);scroll-margin-top:16px}
+#mo{scroll-margin-top:16px}#mo h2 small{font:700 18px var(--cond);color:var(--gold);margin-left:6px}
+h2{margin:0 0 10px;font-size:clamp(24px,3vw,32px);color:#fff}
+section{margin:44px 0 0}section p{margin:0 0 12px}
+label{display:block;font-weight:700;margin:12px 0 4px}label small,.muted{font-weight:400;color:var(--muted);font-size:15px}
+input{width:100%;font:inherit;padding:11px 12px;border-radius:10px;border:1px solid var(--edge);background:#15264a;color:var(--ink)}
+input.code{font-size:28px;letter-spacing:8px;text-align:center;font-weight:700}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:12px 20px;min-height:46px;cursor:pointer;margin-top:14px}
+button:disabled{cursor:progress}
+:is(button,a,input,summary):focus-visible{outline:3px solid #fff;outline-offset:2px}
+.mine{display:flex;gap:10px;align-items:center;border-top:1px solid #1d2d52;padding:10px 0}.mine:first-child{border-top:0}.mine span{flex:1}.mine small{display:block;color:var(--muted)}.mine .ok{color:var(--ok);font-weight:700}.mine button{margin:0;white-space:nowrap;padding:9px 16px}
+.err{color:#ff8a8a;font-weight:700;margin:10px 0 0}.err:empty{display:none}
+/* prize tickets, with punched ends */
+.tk{display:flex;align-items:center;gap:14px;padding:14px 26px;margin:0 0 10px;color:#1b1400;background:radial-gradient(circle at 0 50%,transparent 11px,#f4ebd9 12px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 11px,#f4ebd9 12px) right/51% 100% no-repeat}
+.tk.top{background:radial-gradient(circle at 0 50%,transparent 13px,var(--gold) 14px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 13px,var(--gold) 14px) right/51% 100% no-repeat;padding:20px 28px}
+.tk i{font:400 24px/1 var(--slab);font-style:normal;min-width:58px;text-align:center;border-right:2px dashed rgba(27,20,0,.4);padding-right:14px}.tk.top i{font-size:32px}
+.tk b{display:block;font:800 24px/1.05 var(--cond);text-transform:uppercase}.tk.top b{font-size:32px}.tk small{display:block;font-size:15px;line-height:1.3}
+/* ---- the wall: one tile per spot */
+.bkt{margin:0 0 26px}.bkt h3 small{font:400 15px Barlow,sans-serif;color:var(--ink);margin-left:6px}.bkt h3{margin:0;font:400 22px/1.15 var(--slab);color:var(--gold)}.bkt,.fold,.bkt:last-of-type,.fold:last-of-type{border:0;padding:0}.bkt summary{list-style:none;position:relative;font-weight:400;padding-right:34px}.bkt summary::-webkit-details-marker{display:none}.bkt summary::after{content:'▾';position:absolute;right:4px;top:0;font-size:24px;line-height:1;color:var(--gold)}.bkt:not([open]) summary::after{content:'▸'}.fold{margin:10px 0 0}.fold summary{padding:6px 0;color:var(--gold)}.also .one-alt{margin-top:10px}
+.wallh{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between}.wallh b{font:800 24px/1 var(--cond);color:var(--gold)}
+.fill{height:12px;border-radius:999px;background:#071021;border:1px solid var(--edge);overflow:hidden;margin:4px 0 14px}.fill i{display:block;height:100%;background:var(--gold);border-radius:999px;transition:width .6s}
+.wall{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+.wall li{border-radius:10px;min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 5px;text-align:center;background:linear-gradient(#1a2f5e,#12234a);border:1px solid #3a5390;animation:pop .45s backwards}
+.wall li>span{font-weight:700;font-size:14px;line-height:1.15;color:#fff;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.wall li small{color:var(--muted);font-size:14px;line-height:1}
+.wall .em{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:800 20px/1 var(--cond);color:#fff;background:center/contain no-repeat;flex:none}
+.wall .me{border:2px solid var(--ok)}.wall .me small{color:var(--ok);font-weight:700}
+/* 👑 legends: a retired club waits for the Elite champion */
+.wall .lg{position:relative;border:3px solid #ffd45e;background:linear-gradient(#5a4312,#2a1e06);box-shadow:0 0 0 2px #7a5410,0 0 16px rgba(255,212,94,.45)}.wall .lg small{color:#ffe9a3}.wall .lg em{font:800 14px/1 var(--cond);letter-spacing:.06em;text-transform:uppercase;color:#1b1400;background:linear-gradient(#ffe9a3,#e0a92a);border-radius:4px;padding:3px 7px}
+.lgs{border:3px solid #ffd45e;border-radius:14px;box-shadow:0 0 0 2px #7a5410;background:linear-gradient(#3a2b0c,#1a1306);padding:16px 18px;margin:0 0 26px}.lgs h3{margin:0;color:#ffd45e;font:400 24px/1.15 var(--slab)}.lgs p{margin:6px 0 0}.lgs .wall{grid-template-columns:minmax(150px,220px);margin:12px 0 16px}.lgs summary{margin-top:8px;color:#ffe9a3;font-weight:700;cursor:pointer}.lgs ul{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.lgs li b{display:block;color:#ffe9a3;font-size:18px}
+.wall .open{background:none;border:1px dashed #33477a;color:#8f9dbd;font:800 20px/1 var(--cond);animation:none;min-height:56px}
+.wall .next{border:2px dashed var(--gold);padding:0;animation:none;background:none}.wall .next a{display:grid;place-items:center;width:100%;height:100%;min-height:100px;color:var(--gold);font-weight:700;font-size:16px;line-height:1.2;text-decoration:none;padding:6px}
+.wall .bar{grid-column:1/-1;min-height:0;background:none;border:0;color:var(--muted);animation:none}
+@keyframes pop{from{opacity:0;transform:scale(.85)}}
+/* ---- lower down */
+.links{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.links a{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:16px;line-height:1.35}.links a:hover{border-color:var(--gold)}.links b{display:block;font:400 20px/1.15 var(--slab);color:#fff;margin:0 0 4px}
+.low{display:grid;grid-template-columns:1fr 1fr;gap:12px 40px;align-items:start}
+#hits{margin:4px 0 0;max-height:340px;overflow:auto;background:#15264a;border:1px solid var(--gold);border-radius:10px}#hits button,#hits p{display:block;width:100%;margin:0;padding:10px 12px;text-align:left;font:inherit;color:var(--ink);background:none;border:0;border-top:1px solid #22365f;border-radius:0}#hits>:first-child{border-top:0}#hits button{cursor:pointer}#hits button:hover,#hits button.on{background:#22365f}#hits small,.also small{display:block;color:var(--muted);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}.chips button{margin:0;padding:8px 12px;font:inherit;font-weight:700;border-radius:10px;border:1px solid var(--gold);background:var(--gold);color:#1b1400;cursor:pointer;text-align:left}.also{margin:12px 0 0}.also .chips{margin-top:6px}.also .chips button{background:none;color:var(--ink);border-color:var(--edge);font-weight:400}
+.draw p{margin:0 0 14px}.ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.idea{background:#15264a;border:1px solid var(--edge);border-radius:14px;padding:14px 16px;line-height:1.35}.idea b{display:block;font-size:18px;color:#fff;margin:0 0 4px}.idea.top{border:2px solid var(--gold);margin:0 0 12px}.idea.top b{font:400 24px/1.15 var(--slab);color:var(--gold)}
+.mine .el{display:block;text-align:left;margin:4px 0 0;padding:4px 0;background:none;border:0;color:#9ec5ff;font:inherit;font-size:15px;text-decoration:underline;cursor:pointer}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s}.steps li{counter-increment:s;position:relative;padding:0 0 16px 48px}
+.quick{margin:22px 0 0}.quick h2{margin:0 0 6px}.quick>p{margin:0 0 16px;font-size:18px}.quick .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0 22px}.quick .steps li{padding-bottom:0}.quick .steps b{display:block;color:var(--gold);font-size:18px;line-height:32px}
+.plan{margin:18px 0 0;padding:14px 18px;background:var(--panel);border:1px solid var(--edge);border-left:6px solid var(--gold);border-radius:14px}.plan h3{margin:0 0 4px;font-size:20px;color:var(--gold)}.plan p{margin:0}
+@media(max-width:900px){.quick .steps{grid-template-columns:1fr 1fr;gap:14px 22px}}@media(max-width:560px){.quick .steps{grid-template-columns:1fr}}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:#fff;color:var(--red);font-weight:700;text-align:center;line-height:32px}
+details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{border-bottom:1px solid var(--edge)}summary{cursor:pointer;font-weight:700;color:#fff}details p{margin:8px 0 0}
+@media(max-width:900px){.wall{grid-template-columns:repeat(6,1fr)}}
+@media(max-width:800px){
+.stage{aspect-ratio:auto;padding:0 0 18px;background:linear-gradient(rgba(11,20,40,.15),rgba(11,20,40,.35) 45%,var(--bg) 92%),url(img/room.webp) 50% 0/auto 560px no-repeat}.stage::before{display:none}
+.tv{position:relative;left:0;top:0;width:calc(100% - 24px);margin:14px 12px 0;height:auto;aspect-ratio:16/9;border:5px solid #22314f;border-radius:10px}
+.cup{position:relative;left:auto;top:auto;transform:none;display:block;width:112px;margin:-62px auto 0}
+.desk{position:relative;left:auto;right:auto;top:auto;bottom:auto;display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:0 16px;margin-top:4px}.sign{order:-1}
+.sign h1{font-size:clamp(56px,17cqw,96px)}.kick{font-size:20px;margin-top:6px}.cd{text-align:center}.cd div{justify-content:center}.cd small{font-size:17px}.cd span{flex-basis:80px}.cd b{font-size:38px}
+.cta{text-align:center}.big{display:block;font-size:22px;padding:16px}
+.nights,.duo,.links,.low{grid-template-columns:1fr}.nt{min-height:168px}.n3{background-size:cover}}
+@media(max-width:560px){.wall{grid-template-columns:repeat(3,1fr)}.wall .far{display:none}.tk{gap:10px;padding:14px 22px}.tk.top{padding:16px 24px}.tk.top b{font-size:28px}}
+.dt[hidden]{display:none}.tk.dt{background:radial-gradient(circle at 0 50%,transparent 11px,#cfe3ff 12px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 11px,#cfe3ff 12px) right/51% 100% no-repeat}
+/* ---- the mini-site: one view at a time, and the dashboard */
+.wrap{max-width:1360px}.view:not(#home){max-width:1120px;margin:0 auto}.lead{margin:30px 0 0}.lead h1{margin:0;font-size:clamp(32px,5vw,52px);line-height:1.05;color:#fff}.lead p{margin:10px 0 0;font-size:19px;max-width:44em}#field section{margin-top:30px}
+.dash{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;margin:18px 0 0}.dash .set{border-radius:14px;border:1px solid var(--edge)}.dash .stage::before{-webkit-mask:none!important;mask:none!important}
+.me{margin:0;display:flex;flex-direction:column}.me p{margin:0 0 10px}.me .dt8{margin:0 0 14px;padding:0 0 12px;border-bottom:1px solid var(--edge);font-weight:700;color:var(--gold);line-height:1.35}#home .ideas{grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}#rules .low section{margin-top:26px}.me-go{margin-top:auto;padding-top:14px;display:grid;gap:10px}.me-go .big{text-align:center;font-size:18px;padding:12px 18px}.ticks{margin:0;padding:0;list-style:none}.ticks li{padding:8px 0 8px 28px;border-top:1px solid #1d2d52;position:relative}.ticks li::before{content:"✓";position:absolute;left:2px;color:var(--ok);font-weight:700}
+.me .c{display:block;border-top:1px solid #1d2d52;padding:9px 0;color:var(--ink);text-decoration:none;line-height:1.3}.me .c b{display:block;color:#fff}.me .c:hover b{text-decoration:underline}.me .c small{color:var(--ok);font-size:15px}
+.ballad{margin:18px 0 0;border:2px solid var(--gold);border-radius:14px;overflow:hidden;background:linear-gradient(90deg,rgba(11,20,40,.96) 38%,rgba(11,20,40,.35) 68%,rgba(11,20,40,0)),url(manager/img/ballpark.webp) 100% 62%/auto 210% no-repeat #0b1428}.ballad>div{padding:26px 28px;max-width:620px}.ballad small{font:800 20px/1 var(--cond);color:var(--gold);text-transform:uppercase;letter-spacing:.03em}.ballad h2{margin:6px 0 8px;font-size:clamp(28px,3.6vw,42px)}.ballad p{margin:0;font-size:18px}.tweak .big{text-align:center}.two{display:flex;flex-wrap:wrap;gap:10px}.ballad .two{margin-top:16px}.two .big{font-size:18px;padding:12px 22px}
+#home .links{grid-template-columns:repeat(4,1fr);margin-top:26px}#home .star{margin-top:26px}
+.when{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:14px}.when li{border-top:4px solid var(--edge);padding:10px 0 0}.when li+li{border-color:var(--gold)}.when b{display:block;font:800 24px/1.1 var(--cond);color:var(--gold);text-transform:uppercase}
+.news{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 28px;margin:0 0 14px}.news b{display:block;font-size:19px;color:var(--gold)}
+.calls{display:grid;grid-template-columns:1fr 1fr;gap:14px}.call{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:16px 18px}.call h3{margin:0 0 8px;font-size:20px;color:#fff}.call div{display:flex;flex-wrap:wrap;gap:6px}.call button{margin:0;min-height:44px;padding:8px 14px;border-radius:10px;background:#15264a;color:var(--ink);border:2px solid var(--edge);font-weight:600}.call .std{background:var(--gold);color:#1b1400;border-color:var(--gold);font-weight:700}.call button[aria-pressed=true]{border-color:#fff}.call p{margin:10px 0 0;min-height:3em}
+.rd{columns:2;column-gap:34px;margin:18px 0 0}.rd>div{break-inside:avoid;border-top:3px solid var(--edge);padding:12px 0 22px}.rd h3{margin:0 0 6px;font:400 23px/1.15 var(--slab);color:var(--gold)}.rd h4{margin:14px 0 6px;font-size:16px;color:#fff}.rd p{margin:0}.rd ul+p{margin-top:12px}#rundown{scroll-margin-top:16px}
+.bars{list-style:none;margin:0;padding:0}.bars li{display:grid;grid-template-columns:92px minmax(0,1fr) 48px;gap:10px;align-items:center;margin:5px 0}.bars i{display:block;height:18px;border-radius:5px;background:#15264a;overflow:hidden}.bars i b{display:block;height:100%;background:var(--gold)}.bars strong{color:#fff;font-variant-numeric:tabular-nums}
+.tweak{display:grid;grid-template-columns:1fr 1.1fr;gap:30px;align-items:center}.shot img{display:block;width:100%;height:auto;border:3px solid #8a8fb5;border-radius:10px}
+.next1{display:block;padding:18px 20px;border:2px solid var(--gold);border-radius:14px;color:var(--ink);text-decoration:none;background:#15264a}.next1 b{display:block;font:400 24px/1.15 var(--slab);color:var(--gold);margin:0 0 4px}.next1:hover b{text-decoration:underline}
+.mine .gp{display:inline-block;margin:4px 14px 0 0;padding:4px 0;font-size:15px;color:#9ec5ff}
+@media(max-width:1180px){.dash{grid-template-columns:minmax(0,1fr)}#home .links{grid-template-columns:1fr 1fr}}
+@media(max-width:800px){.dash .set{margin:0 -16px;border:0;border-radius:0}.dash{margin-top:0}.when,.news,.calls,.tweak{grid-template-columns:minmax(0,1fr)}.rd{columns:1}.ballad{background:linear-gradient(rgba(11,20,40,.1),rgba(11,20,40,.55) 90px,#0b1428 200px),url(manager/img/ballpark.webp) 50% 0/auto 220px no-repeat #0b1428}.ballad>div{padding:130px 18px 20px}.call p{min-height:0}}
+@media(max-width:560px){#home .links{grid-template-columns:1fr}.two .big{flex:1 1 100%;text-align:center}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.wall li{animation:none}}
+</style><script src="../assets/sitebar.js?v=20261228o" defer></script><link rel="stylesheet" href="../assets/one-style.css?v=1">
+</head><body>
+<script src="nav.js?v=2"></script>
+<main class="wrap">
+<div class="view" id="home">
+<div class="dash">
+<header class="set"><div class="stage">
+<div class="tv"><video id="clip" src="img/clip.mp4" poster="img/poster.webp" muted loop playsinline autoplay aria-label="Plays from a practice game: a home run into the sea and a dugout celebrating"></video><span class="tag">Simulated</span><button type="button" class="pp" id="b-pp" aria-label="Pause the video">❚❚</button></div>
+<img class="cup" src="img/cup.webp" width="223" height="335" alt="The Sim Cup trophy">
+<div class="desk">
+<div class="cd" id="cd" hidden><small id="cd-t"></small><div role="timer" id="cd-n"></div></div>
+<div class="sign"><h1><small>Weekend</small> Sim Cup</h1><p class="kick">SmallBall's<sup>*</sup> Biggest Tournament</p></div>
+<div class="cta"><a class="big one-main" id="go" href="#sign">Sign up your clubs</a></div>
+</div></div></header>
+<section class="card me" id="me"><p class="dt8" id="f-when">Date coming soon</p><h2 id="me-h">Your clubs</h2><div id="me-b"><p>Any club can play, and it's free. Sign up by Friday, 6 PM ET, then sit back and watch.</p><ul class="ticks"><li>As many clubs as you like</li><li>No account needed, just an email</li><li>Real SmallBall tickets to win</li></ul></div><div class="me-go" id="me-go"><a class="big one-alt" href="#sign">Already in? Sign in</a></div></section>
+</div>
+<a class="tally" id="tally" href="#field" hidden><b id="ty-n"></b><span id="ty-t"></span><small id="ty-b"></small></a>
+<section class="ballad"><div><small id="bl-t">Starts January 8</small><h2>Standard Sim Cup Ball</h2><p>Steals, bunts, pinch hitters and bullpens are coming to the Sim Cup. Every club gets a good standard plan, and you can run yours your way in the new Sim Cup Manager.</p><p class="two"><a class="big one-main" href="manager/">Open the Manager</a><a class="big one-alt" href="#ball">See how it works</a></p></div></section>
+<div class="nights">
+<div class="nt n1"><small id="n1">Friday</small><b>Opening rounds</b><p>Everybody plays. Every game airs as its biggest play and the result.</p></div>
+<div class="nt n2"><small id="n2">Saturday</small><b>Down to eight</b><p>Lose twice and you're out. Only eight clubs a bracket get to Sunday.</p></div>
+<div class="nt n3"><img src="img/cup.webp" width="223" height="335" alt=""><small id="n3">Sunday</small><b>Finals night</b><p>Every bracket's grand final, all shown in full.</p></div>
+</div>
+<section class="quick"><h2>How it works</h2><p>A free weekend tournament that plays itself. You enter your clubs, a computer plays the games, and we show it all on SBSN.</p>
+<ol class="steps">
+<li><b>Sign up</b>Enter as many clubs as you like by Friday, 6 PM ET. Each bracket takes 32+ clubs.</li>
+<li><b>Get your bracket</b>We copy your lineup and your players' skills from your club's latest Good Match game, and put you with clubs near your stars. 8★ and up? Each owner sends one club to Elite.</li>
+<li><b>Watch</b>Friday at 9:10 PM ET, Saturday and Sunday at 8 PM ET. Lose twice and you're out.</li>
+<li><b>Win real tickets</b>The top 4 in every regular bracket get a prize. Win Elite and it's a Stadium ticket.</li>
+</ol><div class="plan"><h3>Your best move: one last Good Match</h3><p>Your latest Good Match game locks in your lineup and your players' skills for the whole weekend. So train up first, set your best lineup, then play one more Good Match game on Friday, a few hours before the 6 PM ET deadline. Tired players are fine: every club starts the Sim Cup fully rested.</p></div></section>
+<section class="links">
+<a href="follow/"><b>📍 Follow my team</b>Who's next, every game so far, and the bracket with your clubs marked.</a>
+<a href="#rules"><b>🎟 Prizes and rules</b><span id="tix2">16</span> real tickets every weekend, and how the brackets work.</a>
+<a href="#mo"><b>⚾ Mo Mode</b>12 innings, a new pitcher every inning. <span id="mo-t2">From January 8.</span></a>
+<a href="parks/"><b>🏟 Pitch a stadium</b>Dream up a new ballpark for the Sim Cup.</a>
+<a href="results/"><b>📖 Record book</b>Standings, box scores and every game.</a>
+<a href="../hill/bets/#simcup"><b>🎰 Bet Club Bucks</b>Pick a champion or a club to make the top four.</a>
+</section>
+<div class="star"><b aria-hidden="true">*</b><div><h2>OK, let's just admit it.</h2><p>This isn't official SmallBall. A computer plays the games, we put them on a show, and nothing that happens here counts in SmallBall. Some folks will find this sacrilegious, and they may have a point.</p><p>The prize tickets are real, though. Winners can use them on their real SmallBall teams.</p></div></div>
+<section class="card draw"><h2>On the drawing board</h2>
+<p>Ideas for a future Sim Cup. None of these are promised.</p>
+<div class="ideas">
+<div class="idea"><b>Team Small vs. Team Ball</b>An all-star game: two teams built from players on different clubs, all on one field.</div>
+<div class="idea"><b>A coaching staff</b>Five coaches you train with baseball quizzes. <a href="coaches/">Try the first quiz</a>.</div>
+<div class="idea"><b>Owners' draft</b>Two owners pick teams live on SBSN, then we play the game.</div>
+<div class="idea"><b>Stars vs. the champ</b>The Elite winner takes on the all-stars.</div>
+<div class="idea"><b>Umpires</b>Each one calls his own strike zone, and you know who's behind the plate that night.</div>
+</div>
+<p style="margin:16px 0 0"><b>What would you add?</b> <a href="../feedback/?ty=idea&amp;from=https%3A%2F%2Fsmallball.club%2Fsimcup%2F">Send us your Sim Cup idea</a>. The wilder, the better.</p></section>
+</div>
+<div class="view" id="sign" hidden>
+<div class="lead"><h1>My clubs</h1><p>Put your clubs in, take them out, and pick who plays Elite or Mo Mode.</p></div>
+<div class="duo">
+<div class="card sign-up" id="signbox">
+  <div id="v-form">
+    <h2 id="f-h">Sign up your clubs</h2>
+    <div id="find"><label for="club" id="club-l">Your club's name</label><div class="fb"><input id="club" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hits" placeholder="Start typing, like Terrapin"><div id="hits" role="listbox" hidden></div></div><div id="picked"></div></div>
+    <label for="em">Email <small>(we send a code to it, and never show it)</small></label><input id="em" type="email" autocomplete="email" placeholder="you@example.com">
+    <div id="tail"><label for="dc">Discord name <small>(optional, so we can reach you about a prize)</small></label><input id="dc" maxlength="40" autocomplete="off">
+    <p class="muted" style="margin:10px 0 0">By putting a club in you're saying it's yours, and that it's OK for us to copy its lineup and skills and simulate its games on SBSN.</p></div>
+    <button class="go" id="b-send">Email me a code</button>
+    <p class="muted" style="margin:10px 0 0">No account needed, and nobody has to be in the SBTC or have the Club Kit. Been here before? Your email is enough.</p>
+  </div>
+  <div id="v-code" hidden>
+    <h2>Check your email</h2>
+    <p style="margin:0 0 10px">We sent a 6-digit code to <b id="to"></b>.</p>
+    <label for="code">Code</label><input id="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+    <button class="go" id="b-code">Confirm</button> <button class="one-alt" id="b-back">Back</button>
+  </div>
+  <div id="v-pick" hidden>
+    <h2 id="p-h">Your clubs</h2>
+    <p id="p-t" style="margin:0 0 6px"></p>
+    <div id="clubs"></div>
+    <div id="find2"></div>
+    <div id="tail2"></div>
+  </div>
+  <div id="v-shut" hidden><h2>Sign-ups are closed</h2><p style="margin:0">Lineups are locked. Come watch on <a href="https://www.twitch.tv/SmallBallSportsNetwork">SBSN</a>.</p></div>
+  <p class="err" id="err" role="alert"></p>
+  <p class="muted" id="who" style="margin:12px 0 0" hidden></p>
+</div>
+<div><a class="next1" id="next1" href="manager/"><b>Set your game plan</b>Choose how your clubs steal, bunt, pinch hit and use the bullpen. Plans count from January 8.</a>
+<div class="plan"><h3>Your best move: one last Good Match</h3><p>Your latest Good Match game locks in your lineup and your players' skills for the whole weekend. Train up first, set your best lineup, then play one more Good Match game on Friday, a few hours before 6 PM ET.</p></div>
+<p style="margin:18px 0 0"><a href="#field">See who's in</a> · <a href="#rules">Prizes and rules</a></p></div>
+</div></div>
+<div class="view" id="ball" hidden>
+<div class="lead"><h1>Standard Sim Cup Ball</h1><p>SSB for short. SmallBall's game engine doesn't steal, bunt or pinch hit. The Sim Cup is adding all of that, so your club can play the whole game of baseball, and you decide how.</p></div>
+<ol class="when"><li><b>January 1 to 3</b>The first Sim Cup plays regular SmallBall, just like your own games.</li><li><b id="b-from">From January 8</b>Under 5★, 5 to 7.9★, 8 to 10★ and Elite all play Standard Sim Cup Ball. Mo Mode keeps its own rules.</li></ol>
+<section><h2>What's new on the field</h2>
+<div class="news">
+<div><b>Steals</b>About 8 tries a game, both clubs together, and about two out of three make it. It's a race: the runner against the pitcher's throw home and the catcher's arm.</div>
+<div><b>Bunts</b>About two a game. Weaker bats move a runner over, and fast men sometimes beat one out.</div>
+<div><b>Bench men</b>Up to four pinch hitters and four pinch runners a game, for each club.</div>
+<div><b>Pitch types</b>Fastballs, changeups and curves. Better hitters read them sooner.</div>
+<div><b>Smarter fielders</b>The infield comes in to cut off a run, and the outfield drops back to protect a lead.</div>
+<div><b>Matchups and walks</b>Lefty against righty counts for more, and a big bat can get walked on purpose.</div>
+</div><p class="muted">Want the numbers? <a href="#rundown">Read the full rundown</a>.</p></section>
+<section><h2>What your club does if you change nothing</h2>
+<p>Every club starts on the standard plan, so you never have to touch this. The gold button is the standard. Tap any other to see what it does. Nothing is saved here: you set your own clubs in the Manager.</p>
+<div class="calls" id="calls"></div></section>
+<section class="tweak"><div><h2>How to make it yours</h2>
+<ol class="steps">
+<li><b>Open the Sim Cup Manager</b> and sign in with the email you signed your clubs up with.</li>
+<li><b>Pick a plan to start from,</b> then change any of the eight calls. Your men act it out on the field.</li>
+<li><b>Give your men jobs.</b> Tap a man to make him your closer, your first pinch hitter or your pinch runner. You can also give one man his own orders, like "always run" or "never hit for him".</li>
+<li><b>Get your bench ready.</b> A man needs one Good Match game since December 15 to play. The Manager shows who still needs one.</li>
+<li><b>Save it for one club, or use it for all your teams</b> in one press. Plans lock Friday at 6 PM ET, and other owners can't see yours before then.</li>
+</ol><p><a class="big one-main" href="manager/">Open the Sim Cup Manager</a></p></div>
+<a class="shot" href="manager/"><img src="manager/img/preview.webp" width="1200" height="753" alt="The Sim Cup Manager: your men on the field, acting out your plan" loading="lazy"></a></section>
+<section><h2>Four plans to start from</h2><div class="ideas" id="plans"></div></section>
+<section id="rundown"><h2>The full rundown</h2>
+<p>How each part works, and what it did in practice. Unless it says otherwise, the numbers come from 248 practice games with both clubs on the standard plan, and count both clubs together.</p>
+<div class="rd">
+<div><h3>Steals</h3><p>It's a real race. Your runner's speed and his jump go up against the pitch and the catcher's throw. A pitcher with good Throwing slows the jump. Men steal second and third, never home. They stay put when your club is up by seven or more, down by five or more, or the count has three balls.</p>
+<h4>Steal tries a game</h4><ul class="bars"><li><span>Under 5★</span><i><b style="width:49%"></b></i><strong>5.4</strong></li><li><span>5 to 7.9★</span><i><b style="width:61%"></b></i><strong>6.7</strong></li><li><span>8 to 10★</span><i><b style="width:87%"></b></i><strong>9.6</strong></li><li><span>Elite</span><i><b style="width:97%"></b></i><strong>10.7</strong></li></ul>
+<h4>How often he's safe, by the catcher's Throwing</h4><ul class="bars"><li><span>Under 35</span><i><b style="width:86%"></b></i><strong>86%</strong></li><li><span>35 to 69</span><i><b style="width:70%"></b></i><strong>70%</strong></li><li><span>70 and up</span><i><b style="width:57%"></b></i><strong>57%</strong></li></ul>
+<p>All together, 65% are safe. SmallBall's own pickoffs still happen too, a little under one a game.</p></div>
+<div><h3>Pitch types</h3><p>A bit more than half the pitches are fastballs, and the rest split evenly between changeups and curves. Better pitchers throw more off-speed stuff. A hitter who reads the pitch times it better. One who gets fooled is early on the slow ones and late on the fastball.</p>
+<h4>How often a hitter reads the pitch he swings at, by Bat Skill</h4><ul class="bars"><li><span>Under 50</span><i><b style="width:16%"></b></i><strong>16%</strong></li><li><span>50 to 79</span><i><b style="width:33%"></b></i><strong>33%</strong></li><li><span>80 and up</span><i><b style="width:55%"></b></i><strong>55%</strong></li></ul>
+<p>The man on the mound matters just as much: the better his Pitching, the harder he is to read.</p></div>
+<div><h3>Bunts</h3><p>About two a game. With nobody out, a man on first and a close game, a weaker bat may move him over. A fast man will sometimes bunt for a hit instead. Bat Skill helps place it, and the corner infielders charge in.</p></div>
+<div><h3>Pinch hitters and runners</h3><p>Each club gets up to four of each. In practice, the two clubs together used about two pinch hitters and one pinch runner a game. A bench man can come in more than once, and the man he hits or runs for goes back to his spot in the field.</p></div>
+<div><h3>Bullpen</h3><p>Your starter finishes unless you say so. We tried fresh relievers for the last three innings in 252 all-star test games, and total runs barely moved. So a new arm isn't worth much just because he's fresh. Bring one in when he's a better pitcher than the man he replaces.</p></div>
+<div><h3>Fielders</h3><p>Late in a close game with a man on third, the infield comes in about a quarter of the way to cut off the run. Protecting a one or two run lead from the 8th on, the outfield drops back and the corners guard the lines.</p></div>
+<div><h3>Intentional walks</h3><p>Rare: about one every four games. It takes a big bat, first base open and a weaker bat behind him.</p></div>
+<div><h3>Lefty against righty</h3><p>A hitter times a pitcher who throws from the other side about 10% better, and one from his own side about 10% worse. That's why your pinch hitters and relievers are picked with it in mind.</p></div>
+<div><h3>Does it change the score?</h3><p>Not much. We played 152 games without the new rules to compare, and the gap is small enough to be luck.</p>
+<h4>Runs a game</h4><ul class="bars"><li><span>With SSB</span><i><b style="width:87%"></b></i><strong>13.1</strong></li><li><span>Without it</span><i><b style="width:93%"></b></i><strong>13.9</strong></li></ul></div>
+<div><h3>What we cut</h3><p>We tried bringing the outfield in on weak hitters. The ball kept going over their heads, and clubs under 5★ scored about five more runs a game, so it's gone.</p></div>
+<div><h3>What should we try next?</h3><p>Wild pitches, hit batters, umpires with their own strike zones, double steals, or something nobody has thought of. <a href="../feedback/?ty=idea&amp;from=https%3A%2F%2Fsmallball.club%2Fsimcup%2F%23rundown">Tell us what you'd add</a>, and what you'd leave alone.</p></div>
+</div></section>
+<section class="card draw" id="mo"><h2>Mo Mode <small id="mo-t">starts January 8</small></h2>
+<p><b>12 innings and a new pitcher every inning.</b> All 12 of your men take the mound once, even the worst one, and every man plays. It's for clubs built around lots of pitching.</p>
+<div class="ideas">
+<div class="idea"><b>7.9★ and under</b>Eight clubs, double elimination, every weekend.</div>
+<div class="idea"><b>Mo Mode Elite</b>Eight clubs at 8★ and up, one club per owner.</div>
+<div class="idea"><b>How to get in</b>Sign up your club on <a href="#sign">My clubs</a>, then press "Play this one in Mo Mode" next to it. It plays there instead of its regular bracket.</div>
+<div class="idea"><b>Get all 12 men ready</b>Each man needs one Good Match game for your club since December 15. We show you who still needs one.</div>
+</div>
+<p style="margin:16px 0 0">Your real pitchers go first, best to worst, then the men from the field, and the catcher last. A bench man covers for anyone who leaves the field to pitch. The champion of each Mo Mode bracket wins a <b>Pitching Quick Train ticket</b>, to make a pitching club pitch even better.</p>
+<p style="margin:12px 0 0">Expect a lot of runs. In practice, Mo Mode took a game from 10.8 runs to 23.4 for 5 to 7.9★ clubs, and from 17.3 to 34.0 at 8★ and up.</p></section>
+</div>
+<div class="view" id="field" hidden>
+<section><div class="wallh"><h2 id="w-h">Who's in</h2><b id="w-n"></b></div><div class="lgs" id="lgs" hidden><h3>The champion faces a legend</h3>
+<p>After Sunday's Elite final, the new champion plays a retired club from SmallBall's past. One game, for pride: the champion keeps the title and the Stadium ticket, win or lose. A different legend is waiting every weekend.</p><ol class="wall" id="lgw"></ol>
+<details><summary>Meet the four legends</summary><ul><li><b>The Iliad</b>Founded in 2002. Zeus, Hector, Odysseus and the rest are still one of the strongest lineups in SmallBall.</li>
+<li><b>The Regulators</b>Eight First League titles in 2004 and 2005.</li>
+<li><b>The Chicago Mob</b>Ten First League titles from 2004 to 2009, five of them in 2008.</li>
+<li><b>Fiji Islanders</b>21 First League titles from 2016 to 2019, right up to the summer the lights went out.</li></ul></details></div><div id="list"><p class="muted">Loading…</p></div></section>
+</div>
+<div class="view" id="rules" hidden>
+<div class="lead"><h1>Prizes and rules</h1></div>
+<section class="low top"><div><h2>What you play for</h2>
+<div class="tk top"><i>1st</i><span><b>Stadium ticket</b><small>Win the Elite bracket and get a new ballpark</small></span></div>
+<div class="tk dt" hidden><i>1st</i><span><b>Deluxe Trainer ticket</b><small>Win the under 5★ bracket. This weekend only, Jan 1 to 3</small></span></div>
+<div class="tk"><i>1st</i><span><b>Quick Train ticket</b><small id="qt1">Win any other bracket</small></span></div>
+<div class="tk"><i>2nd</i><span><b>Quick Train ticket</b><small>In every regular bracket</small></span></div>
+<div class="tk"><i>3rd</i><span><b>Quick Train ticket</b><small>In every regular bracket</small></span></div>
+<div class="tk"><i>4th</i><span><b>Quick Train ticket</b><small>In every regular bracket</small></span></div>
+<div class="tk"><i>1st</i><span><b>Pitching Quick Train</b><small>Win a <a href="#mo" style="color:inherit">Mo Mode</a> bracket<span id="mo-p">, from January 8</span></small></span></div>
+<p class="muted" style="margin:6px 0 0"><span id="tix">16</span> real SmallBall tickets every weekend, sent to your club after the show. Free to enter, with as many clubs as you like.</p></div>
+<div><h2>What's a sim tournament?</h2>
+<p>We copy your club from its latest Good Match game, then run each matchup through SmallBall's own game engine, with <a href="#ball">Standard Sim Cup Ball</a> added from January 8. That gives us a full nine-inning game, pitch by pitch, which SBSN shows on the field like any other game.</p>
+<p>These are <b>simulated games, not real SmallBall games</b>. Your real club isn't touched: no training points spent, no tired players, and no change to its record or standings.</p><section><h2>The details</h2>
+<ol class="steps">
+<li><b>Sign up.</b> Any and all teams welcome. Each bracket takes <span id="s-cap">32</span>+ clubs. If more sign up, owners with several clubs in a bracket send their extra ones to the <b>Play-In</b>: one game on Friday, win and you're in the bracket, lose and you're out. Your first club in each bracket goes straight in. All you need is an email: you don't have to be in the SBTC, use SB Alerts or have the Club Kit. <b>Your club stays in every weekend</b> until you take it out.</li>
+<li><b>Get your lineup ready.</b> When sign-ups close<span id="s-close"></span>, we copy your club's lineup, positions, batting order, skills and mood from its latest Good Match game, and they stay that way all weekend. Energy isn't copied: every club starts fully rested. <b>Trained or changed your lineup since that game?</b> Play another Good Match game and we'll use that one. Finish it a few hours before sign-ups close, so it reaches us in time. Your club needs at least one Good Match game since December 15, or we can't build its team.</li>
+<li><b>Get your bracket.</b> Your star rating when sign-ups close decides it, the same number the Club Kit shows (SmallBall's own 8★ is 8.0 to 8.9): under 5★, 5 to 7.9★, or 8 to 10★. <b>Elite</b> is for clubs at 8★ and up, one per owner. Your highest-rated one goes in by itself, and you can switch to another of your 8★+ clubs any time before sign-ups close. The rest play in 8 to 10★. From January 8 you can also put a club in <a href="#mo">Mo Mode</a> instead. It's double elimination: lose once and you drop to the losers bracket, lose twice and you're out. If you have more than one club in, we keep them apart as long as we can.</li>
+<li><b>Sit back and watch.</b> Nobody has to press Play, and you don't have to be there to win.</li>
+</ol></section></div></section>
+<section><h2>Good questions</h2>
+<details><summary>Is it fair?</summary><p>Every matchup is played once, and that result stands. We don't rerun a game because we didn't like how it came out.</p></details>
+<details><summary>How close is it to real SmallBall?</summary><p>Very close, because it's the same engine. We replayed 159 real games to check: ours averaged 14.4 runs a game and the real ones 15.1. As in a real game, the better club usually wins and close matchups can go either way. From January 8 we add steals, bunts and bench men on top: see <a href="#ball">Standard Sim Cup Ball</a>.</p></details>
+<details><summary>Do I have to use the Sim Cup Manager?</summary><p>No. Without a plan of your own, your club plays the standard one, and it's a good one. The <a href="manager/">Manager</a> is there if you want to call more steals, save your pinch hitters or pick your own closer.</p></details>
+<details><summary>Is it really live?</summary><p>The show is live. Each night's games are made from a public random number that doesn't exist until a minute after that night starts, so nobody can know a result early, us included.</p></details>
+<details><summary>What if the losers bracket club wins the grand final?</summary><p>Then both clubs have lost once, so they play one more game for the title.</p></details>
+<details><summary>Can I bet on it?</summary><p>Yes, with Club Bucks (play money, never real money). Bets stay open until the tournament starts<span id="q-bet"></span>, then they close. After Friday's and Saturday's shows you can bet again, at new odds, on the clubs still in, until the next night starts at 8 PM ET. Each bracket opens for bets once it has four clubs, and if a club changes bracket or ends up on the waiting list, bets on it are paid back. If a club loses its Play-In game, bets on it lose. Pick who wins it all or who makes the top four on the <a href="../hill/bets/#simcup">Bet Board</a>.</p></details>
+<details><summary>Which games count as my latest Good Match?</summary><p>Any game SmallBall marks as a Good Match since December 15, whether you started it or the other club did, home or away. Pro League games and exhibitions don't count.</p></details>
+<details><summary>Will people see my players' skills?</summary><p>No. We need the exact numbers to run the game, but we never publish them.</p></details>
+<details><summary>Do these games count anywhere?</summary><p>Only in the Sim Cup's own <a href="results/">standings and game history</a>. They stay out of SmallBall's standings, Real Stats, the record books and Hold the Hill.</p></details>
+<details><summary>Is this the Sunday Sandlot Scramble?</summary><p>No. In the Scramble you team up with another club and play real games. Here each club plays for itself, and the games run without you.</p></details>
+<details><summary>What if my bracket is nearly empty?</summary><p>A bracket needs four clubs. If it has fewer, those clubs move into the next bracket up. If the 8 to 10★ bracket is short, it joins the 5 to 7.9★ one. If Elite is short, its clubs play in 8 to 10★ and that champion wins the Stadium ticket.<span class="dt" hidden> If the under 5★ bracket is short this weekend, its clubs move up and the Deluxe Trainer ticket isn't given out.</span></p></details>
+<details><summary>What's the Play-In?</summary><p>It trims a big bracket down to <span class="cap">32</span>. Only extra clubs play in: your first club to sign up in a bracket goes straight in, and the newest extra clubs play one game each at the start of Friday's show, just enough of them to get there. With 40 clubs, 16 extra clubs play eight games and the other 24 go straight in. Win and you start the bracket with a clean record. Lose and you're out for the weekend. If there are too many extra clubs, the newest ones go on a waiting list. The one exception: if more than <span class="cap">32</span> different owners are in one bracket, the newest owners play in.</p></details>
+<details><summary>How does Elite work?</summary><p>It's for clubs at 8★ and up, and each owner gets one club in it. Your highest-rated 8★+ club goes in by itself. To send a different one, sign in on <a href="#sign">My clubs</a> and press "Send this one to Elite" next to it. A club plays in one bracket only, so your other clubs stay in 8 to 10★.</p></details>
+<details><summary>Who are the legends?</summary><p>Four retired clubs from SmallBall's past: The Iliad, The Regulators, The Chicago Mob and Fiji Islanders. They take turns. Every Sunday, after the Elite final, the champion plays <a href="#field">the legend of the week</a>. We saved each legend's lineup and skills once, so they never get better or worse. The game is for pride. It changes no places, prizes or bets.</p></details>
+<details><summary>What if Mo Mode is full, or my club isn't ready for it?</summary><p>Then your club plays in its regular bracket that weekend, and it's still down for Mo Mode the next time. Each Mo Mode bracket takes the first eight clubs, and every owner's first club goes ahead of anyone's second. It needs at least four clubs, and all 12 of your men need a Good Match game by Friday's deadline.</p></details>
+<details><summary>Do I have to sign up every week?</summary><p>No. Your club stays in until you take it out on <a href="#sign">My clubs</a>. Sign-ups after Friday's deadline count for the next weekend.</p></details>
+<details><summary>Can I back out?</summary><p>Yes, on <a href="#sign">My clubs</a>, any time before sign-ups close on Friday. After that you're in for that weekend; if something is wrong, tell Slip in <a href="https://discord.gg/TyuPzcR5mR">Discord</a>.</p></details>
+</section>
+</div>
+</main>
+<script src="calls.js?v=1"></script>
+<script>
+(function () {
+  var BK = [[4, 'Elite'], [3, '8 to 10★'], [2, '5 to 7.9★'], [1, 'Under 5★'], [6, 'Mo Mode Elite'], [5, 'Mo Mode 7.9★ and under']], BOT = 'https://smallball-bot.bamafan425.workers.dev', ME = null, S = null, C = [], pend = '', BUSY = 0, FOLD = {}, PICK = [], ALL = null, HIT = -1, LG = {}, seen = 0;
+  function $(i) { return document.getElementById(i); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function when(ms) {
+    var o = { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }, d = new Date(ms), et = d.toLocaleString('en-US', Object.assign({ timeZone: 'America/New_York' }, o)), my = d.toLocaleString('en-US', o);
+    return et + ' ET' + (my === et ? '' : ' (' + d.toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' }) + ' your time)');
+  }
+  // "Fri, Jan 1, 9:10 PM ET, then Sat and Sun, 8:00 PM ET (7:10 PM and 6:00 PM your time)"; one time when every night starts alike
+  function nights() {
+    var N = S.nights || [], d = function (t) { return new Date(t).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/New_York' }); }, h = function (z, t) { return new Date(t || S.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: z }); };
+    if (N.length < 2) return when(S.at); var et = h('America/New_York'), my = h(undefined), et2 = h('America/New_York', N[1]), wd = function (t) { return new Date(t).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/New_York' }); };
+    if (et2 !== et) return d(N[0]) + ', ' + et + ' ET, then ' + N.slice(1).map(wd).join(' and ') + ', ' + et2 + ' ET' + (my === et ? '' : ' (' + my + ' and ' + h(undefined, N[1]) + ' your time)');
+    return d(N[0]) + ' to ' + d(N[N.length - 1]) + ', ' + et + ' ET each night' + (my === et ? '' : ' (' + my + ' your time)');
+  }
+  function show(v) {
+    ['v-form', 'v-code', 'v-pick', 'v-shut'].forEach(function (x) { $(x).hidden = x !== v; });
+    var f = $('find'); if (v === 'v-pick') { $('find2').appendChild(f); $('tail2').appendChild($('tail')); f.hidden = $('tail').hidden = !up().open; $('club-l').textContent = C.length ? 'Add another club' : 'Your club\'s name'; } else if (v === 'v-form') { $('v-form').insertBefore(f, document.querySelector('label[for=em]')); $('v-form').insertBefore($('tail'), $('b-send')); f.hidden = $('tail').hidden = false; $('club-l').textContent = 'Your club\'s name'; }
+    picked();
+  }
+  // find a club by name: every club that has played lately (the Active Owners list). A number or a pasted address works for any club
+  function load() { return ALL ? Promise.resolve() : fetch('../owners/owners.json').then(function (r) { return r.json(); }).then(function (d) { ALL = []; d.owners.forEach(function (w) { (w.teams || []).forEach(function (t) { ALL.push({ id: String(t.id), n: t.n || 'Club ' + t.id, k: w.k, o: w.n || '', la: t.la || 0, q: plain(t.n) }); }); }); ALL.sort(function (a, b) { return b.la - a.la; }); }).catch(function () { }); }
+  function plain(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f'’]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
+  function find(v) {
+    var q = plain(v), id = /team\/|^\s*#?\d+\s*$/.test(v) ? cid(v) : '', w = q.split(' '), L;
+    if (id) { L = (ALL || []).filter(function (c) { return c.id === id; }); return L.length ? L : [{ id: id, n: 'Club #' + id, o: '' }]; }
+    if (q.length < 2) return [];
+    L = (ALL || []).filter(function (c) { return w.every(function (x) { return (' ' + c.q).indexOf(' ' + x) >= 0; }); });
+    if (!L.length) L = (ALL || []).filter(function (c) { return c.q.replace(/ /g, '').indexOf(q.replace(/ /g, '')) >= 0; });
+    return L.slice(0, 8);
+  }
+  function hits() {
+    var v = $('club').value, L = find(v), h = $('hits'); HIT = -1;
+    h.innerHTML = L.map(function (c) { return '<button type="button" role="option" data-p="' + esc(c.id) + '">' + esc(c.n) + '<small>' + (c.q == null ? 'Use this club' : '#' + esc(c.id) + (c.o ? ' · ' + esc(c.o) : '')) + '</small></button>'; }).join('') || (plain(v).length > 1 && ALL ? '<p>No club by that name has played lately. Paste your club page\'s address instead, or type its number.</p>' : '');
+    h.hidden = !h.innerHTML; $('club').setAttribute('aria-expanded', String(!h.hidden));
+  }
+  function has(id) { return PICK.some(function (x) { return x.id === id; }) || !!S && has2(id); }
+  // the clubs you've picked, then the rest of yours: one tap each, or all at once
+  function others() {
+    var on = !$('v-pick').hidden, K = {}, L = on ? C.slice() : []; PICK.concat(on ? (S.mine || []).map(function (id) { return { id: id }; }) : []).forEach(function (p) { var c = (ALL || []).filter(function (x) { return x.id === p.id; })[0]; if (c) K[c.k] = 1; });
+    (ALL || []).forEach(function (c) { if (K[c.k] && !L.some(function (x) { return x.id === c.id; })) L.push(c); });
+    return L.filter(function (c) { return !has(c.id) && !(S && up().in.some(function (x) { return x.id === c.id; })); });
+  }
+  function fold(key, open, title, html) { return '<details class="fold" data-f="' + key + '"' + ((FOLD[key] == null ? open : FOLD[key]) ? ' open' : '') + '><summary>' + title + '</summary>' + html + '</details>'; }
+  function picked() {
+    var on = !$('v-pick').hidden, more = others(), n = PICK.length, chips = function (L, a, t) { return '<div class="chips">' + L.map(function (c) { return '<button type="button" ' + a + '="' + esc(c.id) + '"' + (a === 'data-rm' ? ' aria-label="Remove ' + esc(c.n) + '"' : '') + '>' + t(esc(c.n)) + '</button>'; }).join('') + '</div>'; };
+    var P = n ? chips(PICK, 'data-rm', function (x) { return x + ' ✕'; }) : '';
+    $('picked').innerHTML = (n > 6 ? fold('pick', false, n + ' clubs picked', P) : P) +
+      (more.length ? '<div class="also">' + fold('more', more.length < 7, (on ? 'Your other clubs' : 'More by the same owner') + ' (' + more.length + ')', chips(more, 'data-p', function (x) { return '+ ' + x; })) + (more.length > 1 ? '<button type="button" class="one-alt" data-all="1">Pick all ' + more.length + '</button>' : '') + '</div>' : '') +
+      (on && n ? '<button type="button" class="one-main" id="b-put">Put in ' + (n === 1 ? esc(PICK[0].n) : n + ' clubs') + '</button>' : '');
+  }
+  function pick(id) {
+    var c = C.concat(ALL || []).filter(function (x) { return x.id === id; })[0] || { id: id, n: 'Club #' + id }; $('club').value = ''; hits(); $('err').textContent = ''; if (has(id)) return; PICK.push(c); picked();
+  }
+  function join(L) {   // ten at a time, so each answer comes back quickly
+    try { localStorage.setItem('sbx-sim-dc', $('dc').value.trim()); } catch (x) { }
+    [].forEach.call($('v-pick').querySelectorAll('button'), function (x) { x.disabled = true; }); var no = [], i = 0, bad = '';
+    function step() {
+      var part = L.slice(i, i + 10); if (!part.length) return Promise.resolve(); $('p-t').textContent = 'Putting in ' + (L.length === 1 ? L[0].n : L.length + ' clubs') + (i ? ', ' + i + ' done' : '') + '…';
+      return post('/simcup', { do: 'join', clubs: part.map(function (c) { return c.id; }), email: ME.e, k: ME.k, dc: $('dc').value }).then(function (o) {
+        if (!o) { if (!ME) return; bad = bad || (L.length > 1 ? part.map(function (c) { return c.n; }).join(', ') + ': ' : '') + $('err').textContent; } else { S = o; no = no.concat(o.no || []); } i += 10; return step();
+      });
+    }
+    return step().then(function () {
+      if (!ME) return; PICK = PICK.filter(function (c) { return !has2(c.id) && !L.some(function (x) { return x.id === c.id; }); }); names(); draw(); mineView();
+      $('err').textContent = [bad].concat(no.map(function (x) { var c = L.filter(function (y) { return y.id === x.id; })[0]; return (c ? c.n : 'Club #' + x.id) + ': ' + x.error; })).filter(Boolean).join(' ');
+    });
+  }
+  function has2(id) { return (S.mine || []).indexOf(id) >= 0; }
+  // every club of yours that's in belongs on your list, also one that isn't on your SB Alerts list; names as signed up
+  function names() { up().in.forEach(function (x) { if ((S.mine || []).indexOf(x.id) < 0) return; var c = C.filter(function (y) { return y.id === x.id; })[0]; if (c) c.n = x.n; else C.push({ id: x.id, n: x.n }); }); }
+  function post(path, body, btn, said) {
+    BUSY = Date.now();
+    var was = btn && btn.textContent; $('err').textContent = ''; if (btn) { btn.disabled = true; btn.textContent = said || 'One moment…'; }
+    return fetch(BOT + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return { error: 'Couldn\'t reach the sign-up desk. Try again in a minute.' }; })
+      .then(function (o) { if (btn) { btn.disabled = false; btn.textContent = was; } if (!o || !o.ok) { $('err').textContent = (o && o.error) || 'That didn\'t work. Try again.'; if (o && o.signin) out(); return null; } return o; });
+  }
+  function cid(v) { var m = /team\/(\d+)/.exec(v || ''); return m ? m[1] : String(v || '').replace(/\D/g, ''); }
+  function up() { return S.next || S; }   // the weekend you can sign up for right now
+  function spot(id) { var L = up().in, x = L.filter(function (y) { return y.id === id; })[0]; if (!x) return ''; var B = L.filter(function (y) { return y.bk === x.bk; }), k = B.filter(function (y) { return y.wait; }).indexOf(x) + 1, nm = BK.filter(function (b) { return b[0] === x.bk; })[0][1], M = S.mo, mo = !x.mo || x.bk > 4 || !M ? '' : !moOn(up()) ? '. Mo Mode from ' + moDay() : x.st == null ? '. Mo Mode once we know its stars' : '. Mo Mode is full, so it plays here this time'; return x.wait ? 'Waiting list for ' + nm + ', spot ' + k : 'In' + (x.st == null ? '' : ', ' + nm + ' bracket') + (x.pi ? ', starts in the Play-In' : '') + mo; }
+  // Mo Mode (12 innings, a new pitcher every inning) runs from one weekend on; before that, picking it is for then
+  function moOn(U) { return !!S.mo && (U === S.next ? S.n + 1 : S.n) >= S.mo.from; }
+  function moDay() { return new Date(S.at + (S.mo.from - S.n) * 6048e5).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'America/New_York' }); }
+  function shown() { return BK.filter(function (b) { return b[0] < 5 || moOn(S) || S.in.some(function (x) { return x.bk === b[0]; }); }); }
+  function capOf(b) { return b > 4 && S.mo ? S.mo.cap : S.cap; }
+  function draw() {
+    if (S.at) $('f-when').textContent = nights();
+    var dt = S.n === 1; [].forEach.call(document.querySelectorAll('.dt'), function (x) { x.hidden = !dt; }); $('qt1').textContent = dt ? 'Win the 8 to 10★ or the 5 to 7.9★ bracket' : 'Win any other regular bracket';   // Benton, Dec 27: a Deluxe Trainer for the under 5★ champion, "for just this week"
+    $('s-cap').textContent = S.cap; [].forEach.call(document.querySelectorAll('.cap'), function (x) { x.textContent = S.cap; }); $('s-close').textContent = S.close ? ' (' + when(S.close) + ')' : ''; $('q-bet').textContent = S.at ? ' (' + when(S.at) + ')' : '';
+    (S.nights || []).forEach(function (t, i) { var e = $('n' + (i + 1)); if (e) e.textContent = new Date(t).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'America/New_York' }); });
+    var tot = S.in.filter(function (x) { return !x.wait; }).length, k0 = 0; $('w-n').textContent = tot + ' club' + (tot === 1 ? '' : 's') + ' in'; $('w-h').textContent = S.next ? 'This weekend\'s field' : 'Who\'s in';
+    // the big total: everyone signed up, a waiting list too
+    var all = S.in.length; $('tally').hidden = !all || S.off; $('ty-n').textContent = all; $('ty-t').textContent = (all === 1 ? 'club' : 'clubs') + (S.next ? ' this weekend' : ' signed up'); $('mo-p').textContent = !S.mo || moOn(S) ? '' : ', from ' + moDay(); $('tix').textContent = S.mo && moOn(S) ? 18 : 16; $('mo-t').textContent = !S.mo || moOn(S) ? 'every weekend' : 'starts ' + moDay(); $('ty-b').innerHTML = shown().map(function (b) { var k = S.in.filter(function (x) { return x.bk === b[0]; }).length; return k || !S.next ? '<i>' + b[1] + ' <strong>' + k + '</strong></i>' : ''; }).join(' ');
+    $('lgs').hidden = !S.legend; if (S.legend) $('lgw').innerHTML = li(S.legend, 0);
+    $('list').innerHTML = shown().map(function (b) {
+      var cap = capOf(b[0]), mo = b[0] > 4, L = S.in.filter(function (x) { return x.bk === b[0]; }), A = L.filter(function (x) { return !x.wait && !x.pi; }), P = L.filter(function (x) { return x.pi; }), w = L.filter(function (x) { return x.wait; }), n = A.length + P.length, left = cap - n, h = A.map(function (x) { return li(x, ++k0); });
+      if (!n && S.next) return '';
+      if (P.length) h.push('<li class="bar">Play-In, Friday: win and you\'re in</li>'); P.forEach(function (x) { h.push(li(x, ++k0)); });
+      if (left > 0 && S.open) {
+        h.push('<li class="next"><a href="#sign">Your club here</a></li>');
+        for (var i = n + 2, to = Math.min(cap, Math.ceil((n + 1) / 8) * 8 + 8); i <= to; i++) h.push('<li class="open' + (i > n + 6 ? ' far' : '') + '" aria-hidden="true">' + i + '</li>');
+        h.push('<li class="bar few">' + left + ' spot' + (left === 1 ? '' : 's') + ' left' + (mo ? '' : ' before the Play-In') + '</li>');
+      } else if (S.open) { var own = {}; L.forEach(function (x) { own[x.o] = 1; }); h.push('<li class="next"><a href="#sign">Your club here</a></li><li class="bar few">' + (mo ? 'Full for now. More clubs play in their regular bracket' : Object.keys(own).length < S.cap ? 'Your first club in this bracket still goes straight in' : 'New clubs start in the Play-In') + '</li>'); }
+      if (w.length) h.push('<li class="bar">Waiting list</li>'); w.forEach(function (x) { h.push(li(x, ++k0)); });
+      return '<details class="bkt" data-f="b' + b[0] + '"' + ((FOLD['b' + b[0]] == null ? L.length <= 16 : FOLD['b' + b[0]]) ? ' open' : '') + '><summary><div class="wallh"><h3>' + b[1] + (b[0] === 4 || b[0] === 6 ? ' <small>8★ and up, one club per owner</small>' : '') + '</h3><b>' + n + (n > cap ? ' clubs' : ' of ' + cap + (mo ? '' : '+')) + '</b></div><div class="fill" aria-hidden="true"><i style="width:' + Math.min(100, 100 * n / cap) + '%"></i></div></summary><ol class="wall">' + h.join('') + '</ol></details>';
+    }).join('') || '<p class="muted">Nobody signed up.</p>'; seen = S.in.length; clock(); dash(); var bon = S.n >= 2; $('bl-t').textContent = bon ? 'Every weekend' : 'Starts January 8'; $('b-from').textContent = bon ? 'Every weekend now' : 'From January 8'; $('tix2').textContent = $('tix').textContent; $('mo-t2').textContent = !S.mo || moOn(S) ? 'Every weekend.' : 'From ' + moDay() + '.';
+    function li(x, k) {
+      var me = (S.mine || []).indexOf(x.id) >= 0, id = Number(x.id) || 0, ini = x.n.replace(/[^A-Za-z0-9 ]/g, ' ').trim().split(/\s+/).slice(0, 2).map(function (q) { return q[0] || ''; }).join('').toUpperCase() || '?';
+      return '<li' + (me ? ' class="me"' : x.lg ? ' class="lg"' : '') + ' style="animation-delay:' + (k > seen ? Math.min(k, 30) * 40 : 0) + 'ms' + (k > seen ? '' : ';animation-duration:0s') + '"><i class="em" aria-hidden="true" style="font-style:normal;' + (LG[x.id] ? 'background-image:url(' + BOT + '/logos/' + id + '.png?v=' + Number(LG[x.id]) + ')"></i>' : 'background-color:hsl(' + (id * 47) % 360 + ' 45% 38%)">' + esc(ini) + '</i>') + (x.lg ? '<em>This week\'s legend</em>' : '') + '<span title="#' + esc(x.id) + '">' + esc(x.n) + '</span>' + '<small>' + (x.st == null ? '' : Number(x.st).toFixed(1) + '★') + (me ? ' Yours' : x.lg ? '<br>' + esc(x.lg) : '') + '</small>' + '</li>';
+    }
+  }
+  // what the desk says: sign-ups close in, first pitch in, live now, next night in, over
+  function clock() {
+    if (!S || !S.at) return; var now = Date.now(), N = S.nights && S.nights.length ? S.nights : [S.at], last = N[N.length - 1], live = N.filter(function (t) { return now >= t && now < t + 3 * 36e5; })[0], next = N.filter(function (t) { return t > now; })[0], g = $('go'), t = 0, label = '';
+    var btn = function (txt, href, watch) { g.textContent = txt; g.href = href; g.className = 'big ' + (watch ? 'one-watch' : 'one-main'); };
+    if (S.off) { btn('See the record book', 'results/'); $('cd').hidden = true; $('f-when').textContent = 'This one was called off.'; return; }
+    if (!live && !next) { btn('See the results', 'results/'); $('cd').hidden = true; return; }
+    if (live) { btn('● Watch live on SBSN', 'https://www.twitch.tv/SmallBallSportsNetwork', 1); label = live === last ? 'Finals night' : 'Night ' + (N.indexOf(live) + 1); }
+    else if (S.open && S.close > now) { btn('Sign up your clubs', '#sign'); label = 'Sign-ups close in'; t = S.close; }
+    else if (S.open) { btn('Sign up your clubs', '#sign'); label = 'First pitch in'; t = next; }
+    else { if (next === N[0]) btn('See who\'s in', '#field'); else btn('See the standings', 'results/'); label = next === N[0] ? 'First pitch in' : next === last ? 'Finals night in' : 'Night ' + (N.indexOf(next) + 1) + ' in'; t = next; }
+    $('cd').hidden = false; $('cd-t').textContent = label;
+    var s = Math.max(0, Math.floor((t - now) / 1000)); $('cd-n').innerHTML = t ? [[Math.floor(s / 86400), 'days'], [Math.floor(s / 3600) % 24, 'hrs'], [Math.floor(s / 60) % 60, 'min'], [s % 60, 'sec']].map(function (x) { return '<span><b>' + x[0] + '</b><i>' + x[1] + '</i></span>'; }).join('') : '<span style="flex:1"><b>LIVE NOW</b></span>';
+  }
+  function mineView() {
+    var M = S.mine || [], U = up(), later = S.next ? ' for ' + new Date(U.at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'America/New_York' }) : ''; if (!U.open && !M.length) return show('v-shut'); $('f-h').textContent = 'Sign up your clubs' + later;
+    if (!ME) return show('v-form');
+    show('v-pick'); $('p-h').textContent = M.length ? (M.length === 1 ? 'You\'re in!' : 'You\'re in with ' + M.length + ' clubs!') : 'Your clubs';
+    $('p-t').textContent = (S.next ? 'This weekend is locked. These are' + later + '. ' : '') + (!U.open ? 'Sign-ups are closed.' : !M.length ? 'You\'re signed in. Put in as many as you like.' : 'See you on SBSN, ' + when(U.at) + '. You stay in every weekend until you take a club out.');
+    if (MN === undefined) { MN = null; fetch('men.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) { MN = d; if (d && S && ME) mineView(); }).catch(function () { }); }
+    var R = C.filter(function (c) { return M.indexOf(c.id) >= 0; }).map(function (c) {
+      return '<div class="mine"><span>' + esc(c.n) + '<small>#' + esc(c.id) + ' · <b class="ok">' + spot(c.id) + '</b></small>' + bench(c.id) + '<a class="gp" href="manager/" data-gp="' + esc(c.id) + '">Set its game plan</a>' + elite(c.id) + moBtn(c.id) + '</span>' + (U.open ? '<button type="button" class="one-alt" data-out="' + esc(c.id) + '" aria-label="Take out ' + esc(c.n) + '">Take out</button>' : '') + '</div>';
+    });
+    $('clubs').innerHTML = R.length > 3 ? fold('mine', false, 'Your ' + R.length + ' clubs', R.join('')) : R.join(''); if (!ALL) load().then(picked);
+  }
+  // a weekend where the bench plays: how many of your men we have, and who still needs a Good Match. Off unless men.json says show
+  var MN;
+  function bench(id) {
+    var x = up().in.filter(function (y) { return y.id === id; })[0], mo = x && x.mo, L = MN && (MN.show || mo) && MN.clubs && MN.clubs[id]; if (mo && MN && !(L && L.length)) return '<small class="men">We\'ll show which men are ready for Mo Mode in a few hours</small>'; if (!L || !L.length) return '';
+    var no = L.filter(function (m) { return !m[2]; }).map(function (m) { return esc(m[1]); }), n = L.length - no.length;
+    return '<small class="men">' + n + ' of ' + L.length + ' men ready' + (no.length && up().open ? '. Play one Good Match with ' + (no.length > 1 ? no.slice(0, -1).join(', ') + ' and ' : '') + no[no.length - 1] + ' before ' + (mo && !MN.show && !moOn(up()) ? moDay() : 'Friday') + ', 6 PM ET' : '') + '</small>';
+  }
+  // your 8★+ clubs: which one plays Elite
+  function elite(id) {
+    var x = up().open && (S.mine || []).indexOf(id) >= 0 && up().in.filter(function (y) { return y.id === id; })[0]; if (!x || !(x.st >= 8) || x.bk === 4 || x.bk === 6) return '';
+    return '<button type="button" class="el" data-el="1" data-id="' + esc(id) + '">' + 'Send this one to Elite' + '</button>';
+  }
+  function moBtn(id) {
+    var x = S.mo && up().open && up().in.filter(function (y) { return y.id === id; })[0]; if (!x) return '';
+    return '<button type="button" class="el" data-mo="' + (x.mo ? 0 : 1) + '" data-id="' + esc(id) + '">' + (x.mo ? 'Back to a regular bracket' : 'Play this one in Mo Mode' + (moOn(up()) ? '' : ' from ' + moDay())) + '</button>';
+  }
+  function who() { $('who').hidden = !ME; if (ME) { $('who').innerHTML = 'Signed in as ' + esc(ME.e) + '. <a href="#" id="b-off">Not you?</a>'; $('b-off').onclick = function (e) { e.preventDefault(); out(); }; } }
+  function out() { ME = null; C = []; if (S) S.mine = []; PICK = []; try { localStorage.removeItem('sbx-alerts-me'); localStorage.removeItem('sbx-sim-me'); } catch (x) { } who(); if (S) { draw(); mineView(); } else show('v-form'); }
+  function mine() { return post('/simcup', { do: 'me', email: ME.e, k: ME.k }).then(function (o) { who(); if (!o) { if (ME) { show('v-pick'); } return; } S = o; C = o.clubs || []; names(); draw(); mineView(); }); }
+  $('b-send').onclick = function () {
+    var e = $('em').value.trim().toLowerCase(), v = $('club').value, L = find(v), n; if (v.trim() && L.length === 1) pick(L[0].id); else if (v.trim()) { hits(); $('err').textContent = L.length ? 'Tap your club in the list first.' : 'We couldn\'t find that club. Paste its page address, or type its number.'; return; }
+    if (!/^\S+@\S+\.\S+$/.test(e)) { $('err').textContent = 'Type your email address.'; $('em').focus(); return; }
+    post('/league/web', { city: 'alerts:', do: 'simlogin', email: e }, this, 'Sending…').then(function (o) { if (!o) return; pend = e; $('to').textContent = e; $('code').value = ''; show('v-code'); $('code').focus(); });
+  };
+  $('b-back').onclick = function () { $('err').textContent = ''; show('v-form'); };
+  $('b-code').onclick = function () {
+    post('/league/web', { city: 'alerts:', do: 'verify', email: pend, code: $('code').value.trim() }, this, 'Checking…').then(function (o) {
+      if (!o || !o.k) return; ME = { e: o.email, k: o.k }; try { localStorage.setItem(o.clubs ? 'sbx-alerts-me' : 'sbx-sim-me', JSON.stringify(ME)); } catch (x) { }   // someone new to us has no SB Alerts, so that sign-in stays this page's own
+      return mine().then(function () { var L = PICK; PICK = []; L = L.filter(function (c) { return (S.mine || []).indexOf(c.id) < 0; }); if (ME && L.length && up().open) return join(L); });
+    });
+  };
+  $('code').onkeydown = function (e) { if (e.key === 'Enter') $('b-code').click(); };
+  $('club').onfocus = function () { load().then(function () { if ($('club').value) hits(); }); }; $('club').oninput = function () { hits(); if (!ALL) load().then(hits); };
+  $('club').onkeydown = function (e) {
+    var B = $('hits').querySelectorAll('button'); if (e.key === 'Escape') { $('hits').hidden = true; return; } if (!B.length || $('hits').hidden) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); HIT = (HIT + (e.key === 'ArrowDown' ? 1 : B.length + (HIT < 0 ? 0 : -1))) % B.length; [].forEach.call(B, function (x, i) { x.classList.toggle('on', i === HIT); }); B[HIT].scrollIntoView({ block: 'nearest' }); }
+    else if (e.key === 'Enter' && (HIT >= 0 || B.length === 1)) { e.preventDefault(); pick(B[Math.max(0, HIT)].getAttribute('data-p')); }
+  };
+  $('find').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; if (b.id === 'b-put') return join(PICK.slice()); if (b.getAttribute('data-all')) { PICK = PICK.concat(others()); picked(); return; }
+    if (b.getAttribute('data-p')) pick(b.getAttribute('data-p')); else { PICK = PICK.filter(function (c) { return c.id !== b.getAttribute('data-rm'); }); picked(); } };
+  document.addEventListener('click', function (e) { var d = e.target.closest('summary'); d = d && d.parentNode; if (d && d.getAttribute('data-f')) FOLD[d.getAttribute('data-f')] = !d.open; });   // what you folded or opened stays that way when the list is drawn again
+  document.addEventListener('click', function (e) { if (!e.target.closest('.fb')) $('hits').hidden = true; });
+  $('clubs').onclick = function (e) {
+    var b = e.target.closest('button'); if (!b) return; var add = b.getAttribute('data-in'), id = add || b.getAttribute('data-out') || b.getAttribute('data-id'), el = b.getAttribute('data-el'), mo = b.getAttribute('data-mo');
+    [].forEach.call($('clubs').querySelectorAll('button'), function (x) { x.disabled = true; });
+    post('/simcup', { do: mo ? 'mo' : el ? 'elite' : add ? 'join' : 'out', on: mo ? mo === '1' : el !== '0', email: ME.e, k: ME.k, club: id, dc: $('dc').value }, b, el || mo ? 'Moving…' : add ? 'Putting in…' : 'Taking out…').then(function (o) { if (o) { S = o; draw(); } if (ME) mineView(); });
+  };
+  // the mini-site: which view the address asks for. #mo sits inside #ball
+  function view() {
+    var h = location.hash.slice(1), v = h === 'mo' || h === 'rundown' ? 'ball' : ['sign', 'ball', 'field', 'rules'].indexOf(h) >= 0 ? h : 'home';
+    [].forEach.call(document.querySelectorAll('.view'), function (x) { x.hidden = x.id !== v; }); if (window.SimCupNav) window.SimCupNav(v === 'home' ? '' : '#' + v);
+    if (v !== 'home') V.pause(); else if (!CALM) { var q = V.play(); if (q && q.catch) q.catch(function () { }); }
+    if (h === 'mo' || h === 'rundown') $(h).scrollIntoView(); else if (view.on) scrollTo({ top: 0, behavior: 'instant' }); view.on = 1;
+  }
+  // the dashboard's own box: your clubs, where each one plays, and the way to its game plan
+  function dash() {
+    var M = S && ME ? S.mine || [] : [], U = S && up(), L = M.map(function (id) { return U.in.filter(function (x) { return x.id === id; })[0]; }).filter(Boolean);
+    if (!L.length) { if (dash.was) { $('me-h').textContent = 'Your clubs'; $('me-b').innerHTML = dash.was[0]; $('me-go').innerHTML = dash.was[1]; } return; }
+    if (!dash.was) dash.was = [$('me-b').innerHTML, $('me-go').innerHTML];
+    $('me-h').textContent = L.length === 1 ? 'You\'re in!' : 'You\'re in with ' + L.length;
+    $('me-b').innerHTML = L.slice(0, 4).map(function (x) { return '<a class="c" href="manager/" data-gp="' + esc(x.id) + '"><b>' + esc(x.n) + '</b><small>' + spot(x.id) + '</small></a>'; }).join('') + (L.length > 4 ? '<a class="c" href="#sign">and ' + (L.length - 4) + ' more</a>' : '');
+    $('me-go').innerHTML = '<a class="big one-main" href="manager/">Set your game plans</a><a class="big one-alt" href="#sign">Add or take out clubs</a>';
+  }
+  // Standard Sim Cup Ball: the calls, their standard, and the ready-made plans (calls.js, the same list the Manager uses)
+  (function () {
+    var C1 = window.SIM_CALLS, D1 = window.SIM_STD, P1 = window.SIM_PLANS, o = function (c, v) { return c[2].filter(function (x) { return x[0] === v; })[0]; };
+    function row(c, v) { return '<h3>' + c[1] + '</h3><div>' + c[2].map(function (x) { var d = x[0] === D1[c[0]]; return '<button type="button" data-c="' + c[0] + '" data-v="' + x[0] + '" aria-pressed="' + (x[0] === v) + '"' + (d ? ' class="std"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div><p>' + (v === D1[c[0]] ? '<b>The standard.</b> ' : '') + o(c, v)[2] + '</p>'; }
+    $('calls').innerHTML = C1.map(function (c) { return '<div class="call" id="k-' + c[0] + '">' + row(c, D1[c[0]]) + '</div>'; }).join('');
+    $('calls').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; var k = b.getAttribute('data-c'), v = b.getAttribute('data-v'), c = C1.filter(function (x) { return x[0] === k; })[0]; $('k-' + k).innerHTML = row(c, v); $('k-' + k).querySelector('[data-v="' + v + '"]').focus(); };
+    $('plans').innerHTML = Object.keys(P1).map(function (k) { var d = C1.filter(function (c) { return P1[k][1][c[0]] !== D1[c[0]]; }).map(function (c) { return c[1] + ': ' + o(c, P1[k][1][c[0]])[1].toLowerCase(); }); return '<div class="idea"><b>' + P1[k][0] + '</b>' + (d.length ? d.join('. ') + '. The rest stays standard.' : 'The gold buttons above. A bit of everything.') + '</div>'; }).join('');
+  })();
+  document.addEventListener('click', function (e) { var a = e.target.closest('[data-gp]'); if (a) try { sessionStorage.setItem('sbx-sim-mgr', JSON.stringify({ c: a.getAttribute('data-gp'), t: 'plan' })); } catch (x) { } });   // the Manager opens on that club
+  setInterval(clock, 1000);
+  // the total and the lists keep up by themselves, once a minute while you look (not right after a change of yours: storage's list lags a little)
+  setInterval(function () {
+    if (!S || document.hidden || Date.now() - BUSY < 90000) return; var t = Date.now();
+    fetch(BOT + '/simcup', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (o) { if (!o.ok || BUSY > t) return; o.mine = S.mine; S = o; draw(); }).catch(function () { });
+  }, 60000);
+  var V = $('clip'), CALM = matchMedia('(prefers-reduced-motion:reduce)').matches, PP = $('b-pp'), pp = function () { PP.textContent = V.paused ? '▶' : '❚❚'; PP.setAttribute('aria-label', V.paused ? 'Play the video' : 'Pause the video'); };
+  V.onplay = V.onpause = pp; PP.onclick = function () { if (V.paused) V.play(); else V.pause(); }; if (CALM) { V.autoplay = false; V.pause(); } pp(); window.addEventListener('hashchange', view); view();
+  fetch(BOT + '/logos/index.json').then(function (r) { return r.json(); }).then(function (d) { LG = d || {}; if (S) draw(); }).catch(function () { });
+  try { $('dc').value = localStorage.getItem('sbx-sim-dc') || ''; } catch (x) { }
+  try { ME = JSON.parse(localStorage.getItem('sbx-alerts-me') || localStorage.getItem('sbx-sim-me') || 'null'); if (!ME || !ME.e || !ME.k) ME = null; } catch (x) { }
+  fetch(BOT + '/simcup', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (o) { if (!o.ok) throw 0; if (!S) { S = o; draw(); if (!ME) mineView(); } })
+    .catch(function () { if (!S) $('list').innerHTML = '<p class="muted">The list didn\'t load. Refresh in a minute.</p>'; });
+  if (ME) mine();
+})();
+</script>
+</body></html>

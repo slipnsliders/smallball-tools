@@ -40,7 +40,7 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
   <div class="box"><label>Admin key <span class="muted">(the bot's shared secret, same as Real Stats misses)</span><br><input type="password" id="k" autocomplete="off"></label><br>
     <button class="btn" id="go">Show requests</button><label class="muted"><input type="checkbox" id="showdone" style="width:auto"> show finished ones</label> <span id="msg" class="muted"></span>
     <p class="muted">Every ✏️ Request a change sent from an owner card on smallball.club/cards/, newest first. Fix the card (or tell a Claude session what to change), then press ✓ Done.</p></div>
-  <div class="box" id="gl" hidden><h2 style="margin:0 0 6px">📊 Party at a glance</h2><p class="muted" id="gl-msg">Reading every card… (it keeps itself up to date while 🔴 Live is on in the master list below)</p><div id="gl-body"></div></div>
+  <div class="box" id="gl" hidden><h2 style="margin:0 0 6px">📊 Cards at a glance</h2><p class="muted" id="gl-msg">Reading every card… (it keeps itself up to date while 🔴 Live is on in the master list below)</p><div id="gl-body"></div></div>
   <div class="box" id="record" hidden><h2 style="margin:0 0 6px">📜 Card record</h2><p class="muted">Every card ever handed out: which card, its serial, which pack, when and whose binder (names only, never emails). Entries are written once and never changed.</p>
     <button class="btn" id="recgo">Download the record</button> <span id="recmsg" class="muted"></span></div>
   <div class="box" id="ml" hidden><h2 style="margin:0 0 6px">📋 Master list of every card</h2>
@@ -56,7 +56,6 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
     </div></div>
   <div class="box" id="party" hidden></div>
   <div class="box" id="stream" hidden></div>
-  <div class="box" id="grabs" hidden></div>
   <div class="box" id="trade" hidden></div>
   <div class="box" id="home" hidden><h2 style="margin:0 0 6px">🏠 Free packs per club</h2><p class="muted">Christmas, Legends and Career packs go to at most 2 sign-ins per club. If an owner says theirs were opened by somebody else, type the club number and 2 new sign-ins can open them.</p><input id="hm-c" inputmode="numeric" placeholder="Club number" aria-label="Club number"> <button class="btn s" id="hm-go">Open them again</button> <span id="hm-m" class="muted"></span></div>
   <div class="box">🏦 <a href="../../vault/admin/"><b>Prize Vault payout manager</b></a>: tournament and Hill prizes, prize links, what to send and who won what. 🎁 <a href="../gifts/admin/">Donated tickets</a>: draw the winners and pick who gets the Deluxe Trainers.</div>
@@ -76,17 +75,17 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
     call({ do: 'all' }).then(function (o) {
       if (!o.ok) { $('msg').innerHTML = '<span class="err">' + esc(o.error || 'Could not load.') + '</span>'; return; }
       try { sessionStorage.setItem('sbclan-admin', $('k').value.trim()); } catch (x) { }
-      all = o.all || []; paint(); santas(); trading(); $('home').hidden = false; party(); stream(); grabs(); $('record').hidden = false; $('ml').hidden = false; $('gl').hidden = false; glStats(); if (!ML.loaded && !ML.busy) $('ml-go').click();
+      all = o.all || []; paint(); santas(); trading(); $('home').hidden = false; party(); stream(); $('record').hidden = false; $('ml').hidden = false; $('gl').hidden = false; glStats(); if (!ML.loaded && !ML.busy) $('ml-go').click();
     }).catch(function () { $('msg').innerHTML = '<span class="err">Could not reach the bot.</span>'; });
   }
-  // 🎄 the rip party's one switch (Benton, Dec 23: "until I turn it on manually"): packs, the SBSN party board and the Party tabs all follow it
+  // 🎄 the free Christmas packs' switch. It used to start the rip party too; that ended Dec 27 (CARDS_PARTY_OVER in the bot)
   function party(o) {
     if (!o) return call({ do: 'party' }).then(function (r) { if (r) party(r); }).catch(function () { party({ error: 'Could not reach the bot.' }); });
     var box = $('party'); box.hidden = false;
-    if (!o.ok) { box.innerHTML = '<h2 style="margin:0 0 6px">🎄 Rip Party</h2><p class="err">' + esc(o.error || 'Could not load.') + '</p>'; return; }
-    box.innerHTML = '<h2 style="margin:0 0 6px">🎄 The Rip Party is ' + (o.on ? 'ON' : 'NOT STARTED') + '</h2><p class="muted">' + (o.on ? 'Started ' + when(o.at) + '. Everyone can open their Christmas packs, and SBSN shows the party board. Stopping closes the packs again; cards already pulled stay.' : 'Nothing opens by itself. Starting it opens everyone\'s Christmas packs, and brings up the party board on SBSN and the Party tabs. It takes up to a minute or two to reach everybody.') + '</p>' +
-      '<button class="btn" id="psw">' + (o.on ? '⏹ Stop the Rip Party' : '▶ Start the Rip Party') + '</button> <span id="pmsg" class="muted"></span>';
-    var sure = false; $('psw').onclick = function () { var b = $('psw'); if (!sure) { sure = true; b.textContent = o.on ? 'Tap again to stop it' : 'Tap again to start it for everyone'; setTimeout(function () { if (sure && $('psw') === b) party(o); }, 6000); return; } sure = false; b.disabled = true; $('pmsg').textContent = 'Working…'; call({ do: 'party', on: !o.on }).then(party).catch(function () { party({ error: 'Could not reach the bot. Load the page again to see the switch.' }); }); };
+    if (!o.ok) { box.innerHTML = '<h2 style="margin:0 0 6px">🎄 Christmas packs</h2><p class="err">' + esc(o.error || 'Could not load.') + '</p>'; return; }
+    box.innerHTML = '<h2 style="margin:0 0 6px">🎄 Christmas packs are ' + (o.on ? 'OPEN' : 'CLOSED') + '</h2><p class="muted">' + (o.on ? 'The party is over, and anybody who hasn\'t ripped can still open their free packs through New Year\'s Day. They close by themselves then. Closing them here takes away unopened packs; cards already pulled stay.' : 'Nobody can open their free Christmas packs right now. Opening them doesn\'t bring the party back.') + '</p>' +
+      '<button class="btn" id="psw">' + (o.on ? '⏹ Close the Christmas packs' : '▶ Open the Christmas packs') + '</button> <span id="pmsg" class="muted"></span>';
+    var sure = false; $('psw').onclick = function () { var b = $('psw'); if (!sure) { sure = true; b.textContent = o.on ? 'Tap again to close them for everyone' : 'Tap again to open them for everyone'; setTimeout(function () { if (sure && $('psw') === b) party(o); }, 6000); return; } sure = false; b.disabled = true; $('pmsg').textContent = 'Working…'; call({ do: 'party', on: !o.on }).then(party).catch(function () { party({ error: 'Could not reach the bot. Load the page again to see the switch.' }); }); };
   }
   // 🚨 stream-down alerts on Slip's phone (Dec 24): the bot's /sbsn/watch keeps one SB Alerts email; sbsn-live checks Twitch every 2 minutes
   function stream(o, said) {
@@ -101,21 +100,6 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
     var go = function (id, f) { if ($(id)) $(id).onclick = function () { this.disabled = true; $('stmsg').textContent = 'Working…'; f(); }; };
     go('stt', function () { ask({ do: 'test', email: o.email }, tested); }); go('sto', function () { ask({ do: 'off' }, function () { return 'Off.'; }); });
     go('stn', function () { ask({ do: 'on', email: $('ste').value.trim() }, tested); });
-  }
-  // 🎁 the Up for grabs packs on the party (sbsn-live /grabs): pause, open one now, how often, how many cards a person can win
-  function grabs(o, said) {
-    var ask = function (b, m) { b.key = $('k').value.trim(); fetch(TR.replace('/trade', '/grabs'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).then(function (r) { return r.json(); }).then(function (r) { grabs(r, r.ok ? m : ''); }).catch(function () { grabs({ error: 'Could not reach SBSN live.' }); }); };
-    if (!o) return ask({ do: 'stat' });
-    var box = $('grabs'); if (!o.ok && !box.innerHTML) { if (/not found/i.test(o.error || '')) return; } box.hidden = false;
-    if (!o.ok) { box.innerHTML = '<h2 style="margin:0 0 6px">🎁 Up for grabs packs</h2><p class="err">' + esc(o.error || 'Could not load.') + '</p><button class="btn s" id="gre">↻ Look again</button>'; $('gre').onclick = function () { grabs(); }; return; }
-    var C = o.cur, sel = function (id, v, L, w) { if (L.indexOf(v) < 0) L = L.concat(v); return '<select id="' + id + '">' + L.map(function (x) { return '<option value="' + x + '"' + (x === v ? ' selected' : '') + '>' + x + ' ' + w + '</option>'; }).join('') + '</select>'; };
-    box.innerHTML = '<h2 style="margin:0 0 6px">🎁 Up for grabs packs are ' + (o.off ? 'PAUSED' : o.on ? 'on' : 'ready') + '</h2><p class="muted">Six shiny cards open by themselves on the party board and in the Party tabs. People claim them at <a href="../../grab/">SmallBall.club/grab</a>: the first signed-in owner to tap a card gets it, one claim a person every ' + o.every + ' minutes. A new ⭐ chase card takes the first spot every ' + o.every + ' minutes. ' + (o.on ? '' : 'The first one opens about 10 minutes after you start the party. ') + 'Cards nobody claims stay up.</p>' +
-      '<p>' + (C ? (C.cards.length - C.got.length) + ' of ' + C.cards.length + ' cards still up. Next chase card: ' + when(o.next) + '. ' : o.next && !o.off ? 'The first ones go up: ' + when(o.next) + '. ' : '') + o.given + ' cards claimed in the last 12 hours, ' + o.left + ' waiting in the pile' + (o.waiting ? ', ' + o.waiting + ' on their way to a binder' : '') + '. ' + o.dogs + ' Hawt dog buyers.</p>' +
-      '<button class="btn" id="gsw">' + (o.off ? '▶ Turn it on' : '⏸ Pause it') + '</button> ' + (o.on && !o.off ? '<button class="btn s" id="gnow">⭐ Next chase card now</button> ' : '') +
-      '<p>' + sel('gev', o.every, [5, 10, 14, 20, 30, 60], 'minutes between chase cards') + ' ' + sel('gca', o.cap, [0, 1, 2, 3, 5, 10], 'cards a person per 12 hours').replace('>0 cards a person per 12 hours<', '>No limit per 12 hours<') + '</p><p class="muted">' + esc(said || '') + '</p><p><button class="btn s" id="gcp">📋 Copy the line for Twitch chat</button></p>';
-    $('gcp').onclick = function () { var b = this; navigator.clipboard.writeText('🎁 Free SmallBall cards are up for grabs! Go to smallball.club/grab, sign in with your email, pick your club and tap the card you want. First tap gets it, and it goes straight into your binder.').then(function () { b.textContent = '✓ Copied'; }); };
-    $('gsw').onclick = function () { ask({ do: 'set', off: !o.off }, o.off ? 'It is on again.' : 'Paused. The open cards wait for the next pack.'); }; if ($('gnow')) $('gnow').onclick = function () { ask({ do: 'now' }, 'Opening. It shows on the stream within a few seconds.'); };
-    $('gev').onchange = function () { ask({ do: 'set', every: Number(this.value) }, 'Saved.'); }; $('gca').onchange = function () { ask({ do: 'set', cap: Number(this.value) }, 'Saved.'); };
   }
   // 🔁 card trading: pause or open it (packs and binders aren't touched), and take down forum posts
   var TR = 'https://sbsn-live.bamafan425.workers.dev/trade';
@@ -199,7 +183,7 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
   var COLS = [['mint', 'Serial #'], ['n', 'Card'], ['kind', 'Kind'], ['look', 'Look'], ['ed', 'Edition / set'], ['club', 'Club'], ['pack', 'Pack'], ['owner', 'Ripped by'], ['now', 'Now with'], ['at', 'When']];
   var LOOK = { holo: '✨ Holo', ref: '🌈 Refractor', gold: '🥇 Gold', dog: '🌭 Hot Dog', hawt: '🌭 HAWT DOG', sweater: '🧶 Ugly Sweater', one: '💎 1 of 1', star: '🌟 Christmas Star', glizzy: '🌭 Super Hot Dog Refractor' };
   var KIND = { man: 'Player', leg: 'Special', bat: 'Battery', gift: 'Gift', tk: 'Ticket' };
-  var PACK = { xmas: '🎄 Christmas pack', league: '🎄 League pack', legends: '🏆 Legends pack', career: '🗂 Career pack', season: '📅 Season pack', drama: '🎭 Drama Gift', hill: '⛰ Hill pack', mini: '🎟 Mini pack', keep: '🃏 Kept holo', keepman: '🃏 Kept man', turnin: '🎟 Turn-in pack', grabs: '🎁 Up for grabs', gift: '🎁 Gift', ticket: '🎟 Ticket card', fb: '📝 Feedback pack' };
+  var PACK = { xmas: '🎄 Christmas pack', league: '🎄 League pack', legends: '🏆 Legends pack', career: '🗂 Career pack', season: '📅 Season pack', drama: '🎭 Drama Gift', hill: '⛰ Hill pack', mini: '🎟 Mini pack', keep: '🃏 Kept holo', keepman: '🃏 Kept man', turnin: '🎟 Turn-in pack', grabs: '🎁 Up for grabs', gift: '🎁 Gift', ticket: '🎟 Ticket card', fb: '📝 Feedback pack', week: '🗓 Weekly pack', play: '⚾ Play pack', day: '🃏 Daily pack' };
   fetch('../packs/486/index.json').then(function (r) { return r.json(); }).then(function (o) { (o.c || []).forEach(function (c) { ML.clubs[c[0]] = c[1]; }); if (ML.loaded) mlPaint(); }).catch(function () { });
   function clubName(t) { return t ? (ML.clubs[t] ? ML.clubs[t] + ' (' + t + ')' : String(t)) : ''; }
   function packName(src) {
@@ -288,7 +272,7 @@ input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--li
     dl('card-master-list-' + new Date().toISOString().slice(0, 10) + '.csv', '\ufeff' + csv, 'text/csv');
   };
   $('ml-txt').onclick = function () { dl('card-log-' + new Date().toISOString().slice(0, 10) + '.txt', ML.log.slice().sort(function (a, b) { return a.t - b.t; }).map(function (l) { return l.s; }).join('\n') + '\n', 'text/plain'); };
-  // 📊 Party at a glance (Benton, Dec 24: "make my admin dashboard show best rips and other data", "Total folks who have seen cards").
+  // 📊 Cards at a glance (Benton, Dec 24: "make my admin dashboard show best rips and other data", "Total folks who have seen cards").
   // Built from the same card record as the master list, plus do:'stats' (binders = people signed in, card page visitors).
   // 🏆 Best rip: a pack is ranked by its best card, then by the rest. A card's rank is the relay's RIP_RANK (sbsn-live/worker.js,
   // the stream's big-pull order), plus the Super Hot Dog Refractor: keep CARD_RANK in step with it and the public Rip Dashboard.

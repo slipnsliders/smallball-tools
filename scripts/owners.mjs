@@ -244,6 +244,8 @@ function build(ex, GW, now, KIT) {
     o.teams.push(r);
   }
   const awake = (r) => !r.retired_since;
+  // 📈 Owner trends (scripts/owner-trends.mjs, the next step) needs to know who holds every awake club: never committed. SmallBall's own GenTest accounts left out.
+  if (!RAW) try { fs.writeFileSync(".owners-awake.json", JSON.stringify({ at: new Date(now).toISOString(), clubs: Object.fromEntries(Object.values(T).filter((r) => awake(r) && +r.owner_id && !/^\s*gen\s*test\s*$/i.test(r.owner_nick || "")).map((r) => [r.team_id, String(r.owner_id)])) })); } catch (e) { console.log("owners: awake list skipped: " + e.message); }
   const isLegacy = (r) => String(r.origin || "").startsWith("legacy");
   const owners = [];
   for (const [oid, o] of Object.entries(O)) {
@@ -345,7 +347,34 @@ function build(ex, GW, now, KIT) {
     active: haveGames ? "started" : "played", leagues: Object.fromEntries(leagues.map((l) => [l.league_id, l.name])), health, owners };
 }
 
+// ---------- ▶ ProLeague games started, per club and league (docs/owners/pl-starts.json, for the Club Kit's ProLeague tables) ----------
+// The visiting club starts every ProLeague game. Each club has 10 of its own to start, or one fewer than the clubs in a small league:
+// that adds up to exactly SmallBall's own fixtures count in Seasons 485 (5,500) and 486 (6,572). If it ever stops adding up, nothing is saved.
+export const plPer = (n) => Math.min(10, Math.max(0, n - 1));
+export function plStarts(st, games) {   // st = standings.json, games = Map of game ID -> away club (ProLeague games only)
+  const n = {}, lg = {}, c = {}; for (const a of games.values()) n[a] = (n[a] || 0) + 1;
+  for (const [k, L] of Object.entries(st || {})) {
+    const rows = (L && L.rows) || []; if (!(+k > 0) || !rows.length) continue;
+    for (const r of rows) c[r.team_id] = n[r.team_id] || 0;
+    lg[k] = [rows.length, plPer(rows.length), rows.reduce((s, r) => s + c[r.team_id], 0), rows.filter((r) => !c[r.team_id]).length];   // clubs, games each has to start, started, clubs with none
+  }
+  return { lg, c };
+}
+function savePlStarts(GW, now) {
+  const cur = seasonsOnDisk().pop(), S = cur && cur.season.season, games = new Map(); if (!S) return;
+  for (const [id, g] of Object.entries((GW && +GW.sid === +S.season_id && GW.g) || {})) if (g[2] === "pro") games.set(+id, g[1]);
+  const R = ((readJ("realstats/index.json") || {}).seasons || []).find((x) => +x.id === +S.season_id);
+  for (const d of (R && R.days) || []) for (const g of (readJ(`realstats/${R.n}/days/${d}.json`) || {}).games || []) if (g.k === "pro" && g.a) games.set(+g.id, g.a.t);
+  const { lg, c } = plStarts(cur.st, games), L = Object.values(lg), sum = (f) => L.reduce((s, x) => s + f(x), 0), due = sum((x) => x[0] * x[1]);
+  const why = !L.length ? "no tables" : S.fixtures && Math.abs(due - S.fixtures) > S.fixtures * 0.02 ? `SmallBall has ${S.fixtures} fixtures, we worked out ${due}` : S.pro_games && sum((x) => x[2]) < S.pro_games * 0.9 ? `only ${sum((x) => x[2])} of ${S.pro_games} games read` : "";
+  if (why) { console.log("owners: ProLeague games started skipped: " + why); return; }
+  const old = readJ("owners/pl-starts.json");   // saved only when a count moved, or twice a day so the kit knows it's fresh
+  if (old && old.closes === S.closes_at && JSON.stringify([old.lg, old.c]) === JSON.stringify([lg, c]) && now - ms(old.at) < DAY / 2) return;
+  fs.writeFileSync(path.join(DOCS, "owners/pl-starts.json"), JSON.stringify({ v: 1, at: new Date(now).toISOString(), closes: S.closes_at, lg, c }));
+}
+
 async function main() {
+  if (process.argv.includes("--pl-only")) return savePlStarts(null, Date.now());   // only the ProLeague games started, from the repo's own files
   const now = Date.now();
   const seasons = seasonsOnDisk(); if (!seasons.length) throw new Error("No season snapshots in " + DOCS + "/seasons");
   const sid = seasons[seasons.length - 1].season.season.season_id;
@@ -364,6 +393,7 @@ async function main() {
   } catch (e) { console.log("owners: Club Kit signals skipped: " + e.message); }
   try { const g = await botJSON("/owners/goals"); if (g && g.cfg && g.cfg.phases) GOALS = g.cfg; } catch (_) {}
   const out = build(ex, GW, now, KIT);
+  try { savePlStarts(GW, now); } catch (e) { console.log("owners: ProLeague games started skipped: " + e.message); }
   if (DIAG) {   // field names and counts only, for checking the robot (no names)
     const rows = Object.values(ex.teams), cnt = (f) => rows.reduce((m, r) => { const v = f(r); m[v] = (m[v] || 0) + 1; return m; }, {});
     console.log("diag explorer keys:", JSON.stringify(ex.first && ex.first.keys), "row keys:", JSON.stringify(ex.first && ex.first.row && Object.keys(ex.first.row)));

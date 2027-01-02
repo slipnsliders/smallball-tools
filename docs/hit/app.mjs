@@ -201,7 +201,7 @@ function drawUps() {
 // ── the pie ──
 // Cherry, cut into slices, one bite at a time clockwise. The plate keeps a crumb for every try: gold, green or gray.
 const sheet = (f, done) => { const i = new Image(); i.onload = done; i.src = f; return i; };   // drawn sheets, four across and two down; until one has loaded, the code's own drawings stand in
-const PALPIC = sheet("pal.webp?v=1", () => redraw()), STICK = sheet("stickers.webp?v=1"), UMPPIC = sheet("ump.webp?v=1");
+const PALPIC = sheet("pal.webp?v=1", () => redraw()), STICK = sheet("stickers.webp?v=1"), UMPPIC = sheet("ump.webp?v=3");
 const cellOf = (el, i) => { el.style.backgroundPosition = `${i % 4 * 100 / 3}% ${(i >> 2) * 100}%`; return el; };
 const pic = (i, clip) => `<image href="pal.webp?v=1" x="${-36.1 - 72.2 * i}" y="-36.3" width="288.8" height="145.3" preserveAspectRatio="none" clip-path="url(#${clip})"/>`;
 let bitten = null, crumbs = [];   // crumbs = [where the try started, how it went]

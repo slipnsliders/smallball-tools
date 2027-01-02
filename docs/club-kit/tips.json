@@ -40,9 +40,9 @@
     { "id": "skins", "i": "🏟", "k": "Feature Spotlight", "h": "Your ballpark, your way", "deck": "Stadium skins and a Gallery of ready-made parks.",
       "p": ["Every SmallBall park can wear a skin: your own picture, or one from the 🖼 Gallery, from classic SmallBall parks to Wonderland and Ice Park. One click on Use this and it's on that park in every game you watch.", "With ⚾ Baseball only on (it is unless you turned it off), SmallBall's scoreboard over the park steps aside, so the whole skin shows. Feeling creative? The Skin Builder on SmallBall.club helps you make your own."],
       "how": "Gold 🧰 Club Kit button (bottom left) → 🏟 Stadium skins → 🖼 Gallery. On a phone: ☰ MENU → 🏟 Skins." },
-    { "id": "leaguecenter", "i": "🏆", "k": "Feature Spotlight", "h": "Will your club make the ProLeague?", "deck": "The League center has every table, the qualifying race and a scout for every fixture.",
-      "p": ["The Season page's League center puts every ProLeague, the BigLeague and every Star League behind one row of buttons, whole tables, each club marked ▲ going up, ▼ dropping or = staying.", "🎯 Qualifying lists every club that would go into the ProLeague if the season ended today, plus the ones close. Already in? 🔭 PL Scout lists your fixtures with each opponent's stars, record and form; click one for their park, last 10 games and lineup with the pitcher."],
-      "how": "SmallBall's Season page → 🏆 League center." },
+    { "id": "leaguecenter", "i": "🏆", "k": "Feature Spotlight", "h": "Will your club make the ProLeague?", "deck": "The Leagues page has every table and the qualifying race, and Pro League HQ scouts every fixture.",
+      "p": ["The Leagues page puts the BigLeague, all nine ProLeagues, the Star Leagues and the User Leagues one tap away, whole tables, with the clubs going up and dropping shaded.", "Qualify lists every club that would go into the ProLeague if the season ended today. Already in? ⭐ Pro League HQ lists your fixtures with each opponent's stars, record and form; click one for their park, last 10 games and lineup with the pitcher."],
+      "how": "Leagues at the top of any SmallBall page → Qualify." },
     { "id": "messages", "i": "✉️", "k": "Feature Spotlight", "h": "Say good game: owners can message each other", "deck": "GG, rematch, or just hello, right from the box score.",
       "p": ["SmallBall has always been better with rivals. Now you can message any owner: say good game, ask how they built that lineup, or set up a rematch.", "After a game, the kit's box score has one-tap 🤝 GG, 👏 Great game and 🔁 Rematch? buttons. Owners without the Club Kit read and answer at smallball.club/inbox. 🚫 Block, ⚑ Report and \"nobody can message me\" are there if you need them."],
       "how": "Tap 💬 Chat at the top of any page → ✉️ Messages." },
@@ -65,7 +65,7 @@
       "p": ["Close your eyes and listen: SmallBall Radio's booth calls every pitch, with real baseball talk about the count, the runners, who hits from which side and the ballpark. Set Booth humor to Comedy for deadpan routines between the baseball."],
       "how": "Gold 🧰 Club Kit button → 📻 Radio.", "where": "computer" },
     { "id": "tour", "i": "🧰", "k": "Feature Spotlight", "h": "New to the Club Kit? Take the tour", "deck": "One gold button holds it all, and every feature has an off switch.",
-      "p": ["The gold 🧰 Club Kit button at the bottom left holds the Radio, Stadium skins, Multiview, My Clan, every setting, What's new and the 🎓 Tour. SmallBall.club ▾ in SmallBall's top menu opens the Hill, Tournaments, your Master Team List and SBSN.", "Don't like something? ⚙️ All settings has a switch for every feature, grouped by where it shows."],
+      "p": ["The gold 🧰 Club Kit button at the bottom left holds the Radio, Stadium skins, My Clan, every setting, What's new and the 🎓 Tour. SmallBall.club ▾ in SmallBall's top menu opens the Hill, Tournaments, your Master Team List and SBSN.", "Don't like something? ⚙️ All settings has a switch for every feature, grouped by where it shows."],
       "how": "🧰 Club Kit → 🎓 Tour.", "where": "computer" }
   ]
 }

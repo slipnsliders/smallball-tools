@@ -1,0 +1,40 @@
+# 🎬 Plays to watch robot: every 3 hours, finds the wildest new games and adds the best plays, checked and written up, to
+# docs/plays/ (scripts/plays.mjs) for smallball.club/plays/. No secret, read-only on SmallBall. Commits only those files, as
+# "Plays to watch update", and only when something changed. GitHub starts scheduled jobs hours late, so scripts/kick-robots.sh
+# (run by the College League robot) starts this one when its newest run is 3 hours old.
+name: Plays to watch
+
+on:
+  schedule:
+    - cron: "27 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: plays
+  cancel-in-progress: false
+
+jobs:
+  plays:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Get the browser driver
+        run: npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.56.1
+      - name: Find, check and write up new plays
+        run: CHROME=$(which google-chrome) node scripts/plays.mjs
+      - name: Commit
+        run: |
+          git config user.name "SmallBall Tools robot"; git config user.email "robot@users.noreply.github.com"
+          git add docs/plays/fresh.js docs/plays/show.json docs/plays/boxes.json docs/plays/seen.json docs/plays/pics
+          if git diff --cached --quiet; then echo "No change."; exit 0; fi
+          git commit -q -m "Plays to watch update"
+          for i in 1 2 3 4; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0; git rebase --abort 2>/dev/null || true; sleep 5; done; exit 1

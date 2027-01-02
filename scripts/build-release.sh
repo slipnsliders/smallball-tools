@@ -11,6 +11,11 @@ CHECK=0
 if [[ "${1:-}" == "--check" ]]; then OUT=$(mktemp -d); CHECK=1; fi
 mkdir -p "$OUT"
 
+# Two versions of a file left stuck together (merge conflict marks) would break the kit: stop before building anything
+if grep -rlE '^(<{7}|>{7})( |$)' club-kit broadcast-kit scripts docs/club-kit RELEASE_NOTES.md RELEASE_TAG --include='*.js' --include='*.mjs' --include='*.json' --include='*.html' --include='*.md' --include='RELEASE_TAG'; then
+  echo "Conflict marks in the files above. Fix them first." >&2; exit 1
+fi
+
 # The website's top-menu list as JSON, for the Club Kit's SmallBall.club ▾ menu (reads it once a day)
 if [[ $CHECK -eq 0 ]]; then node scripts/menus-json.mjs; fi
 
@@ -51,6 +56,9 @@ if [[ "${1:-}" != "--check" ]]; then
   # downloads/version.json when it opens, so this only keeps the built-in text right for no-script visitors.
   sed -i -E 's/(<span data-kit-ver>)[^<]*/\1'"$CK"'/g' docs/club-kit/index.html
 fi
+
+# 🏟 the living parks tour (docs/parks/) runs the kit's own livepark.js
+cp club-kit/extension/livepark.js docs/assets/livepark.js
 
 # 🧢 Club Kit (kokoro/build is the developer's bundling setup, not needed to run the kit)
 zip_folder club-kit/extension SmallBall-Club-Kit "$OUT/SmallBall-Club-Kit-v$CK.zip" kokoro/build

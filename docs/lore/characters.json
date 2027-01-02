@@ -716,7 +716,7 @@
 "name": "Stubs",
 "aka": "",
 "type": "community",
-"era": "2005–2010",
+"era": "2005–today",
 "bio": "Built SB-Stats.com, the site people checked every day to see how their clubs had done. TsT, then JBO. Still has a JBO club awake.",
 "quote": "It feels like home.",
 "links": [
@@ -731,6 +731,10 @@
 [
 "The Wish List",
 "the-wish-list/"
+],
+[
+"Is this game dead?",
+"is-this-game-dead/"
 ]
 ]
 },
@@ -930,6 +934,10 @@
 [
 "The Wish List",
 "the-wish-list/"
+],
+[
+"Is this game dead?",
+"is-this-game-dead/"
 ]
 ]
 },
@@ -1025,6 +1033,10 @@
 [
 "Old Timers",
 "old-timers/"
+],
+[
+"Is this game dead?",
+"is-this-game-dead/"
 ]
 ]
 },
@@ -1092,7 +1104,7 @@
 "id": "mr-crowley",
 "name": "Mr. Crowley",
 "type": "relaunch",
-"era": "2026–",
+"era": "2012–today",
 "bio": "Thanked Commish for fixing ST batting so the little dudes stop running on hits, asked him to bench the TP-burning third baseman, and briefly believed he was the chosen one when the SmallBall app shortcut popped up.",
 "quote": "I'm the one. Call me NEO",
 "aka": "",
@@ -1100,6 +1112,10 @@
 [
 "The Great Rookie Debate",
 "rookie-debate/"
+],
+[
+"Is this game dead?",
+"is-this-game-dead/"
 ]
 ]
 },
@@ -1107,14 +1123,18 @@
 "id": "hogziller",
 "name": "hogziller",
 "type": "relaunch",
-"era": "2021, 2026",
-"bio": "Helping newcomers find the beginner's guide in the 2021 Discord and checking in on Commish's progress. In 2026 pitched an hourly free agent pool where dropped players go back in.",
+"era": "2012–today",
+"bio": "Saved the old Pro League stats on a site of their own; they fill our Record Book today. Helping newcomers find the beginner's guide in the 2021 Discord and checking in on Commish's progress. In 2026 pitched an hourly free agent pool where dropped players go back in.",
 "quote": "",
 "aka": "",
 "links": [
 [
 "The Great Rookie Debate",
 "rookie-debate/"
+],
+[
+"Is this game dead?",
+"is-this-game-dead/"
 ]
 ]
 },
