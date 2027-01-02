@@ -9,9 +9,9 @@ const root = path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), ".."
 const args = process.argv.slice(2), dev = /^--(phone|ipad)$/.test(args[0] || "") ? args.shift().slice(2) : "";
 const src = path.resolve(args[0] || path.join(root, "club-kit/extension")), shots = args[1] || "";
 let fail = 0; const ok = (c, m, x) => { console.log((c ? "  ok   " : "  FAIL ") + m + (c ? "" : "  -> " + JSON.stringify(x))); if (!c) fail++; };
-const CL = { 101: ["Aces", 50], 102: ["Bats -XsT-", 40], 103: ["Colts", 85], 104: ["Dogs", 30] }, close_ = Date.now() + 5 * 864e5, FORM = "https://docs.google.com/forms/d/e/x/viewform";
+const CL = { 101: ["Aces", 50], 102: ["Bats -XsT-", 40], 103: ["Colts", 85], 104: ["Dogs", 30], 105: ["Eights", 71], 106: ["Olds", 65], 107: ["Sevens", 70] }, close_ = Date.now() + 5 * 864e5, FORM = "https://docs.google.com/forms/d/e/x/viewform";
 const T = (slug, name, stars, back) => ({ i: { slug, name, stars, url: "https://slipnsliders.github.io/smallball-tools/t/" + slug + "/", form: FORM, fmt: "double", kinds: "BigLeague", signupClose: close_, start: close_ + 3e5, status: "signups", clubs: 0 }, b: { name, slug, form: FORM, updated: Date.now(), seasonal: true, back, auto: [], fmt: "double", pace: "slowpitch", entrants: [], preview: { size: 16 } } });
-const TT = [T("minor", "SBTC Slow Pitch Minor League", "0–6★ clubs", [101]), T("major", "SBTC Slow Pitch Major League", "7–10★ clubs", [])];
+const TT = [T("minor", "SBTC Slow Pitch Minor League", "0–7.9★ clubs", [101]), T("major", "SBTC Slow Pitch Major League", "8–10★ clubs", [])];
 const P = (n, id, r) => ({ name: n, clubId: id, club: n, rank: r, w: 0, l: 0 });
 const HILL = { season: 3, updated: new Date().toISOString(), formLink: FORM, prefill: { url: FORM, action: "entry.1", register: "Register", charge: "Charge" }, wallet: [], charges: [], ace: P("Zed", 900, 0), ladder: [P("Me", 103, 1)], farm: { max: 7.77, ace: P("Yak", 901, 0), ladder: [], charges: [] } };
 const page = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SmallBall</title></head><body style="background:#123;color:#eee"><header class="top"><nav id="nav"><a href="#/">Home</a></nav><select id="who-team">${Object.keys(CL).map((k) => `<option value="${k}">${CL[k][0]}</option>`).join("")}</select></header><main id="app"><h1>Home</h1></main></body></html>`;
@@ -30,6 +30,7 @@ async function run(name, o, fn) {
     if (/\/league\/web$/.test(u.pathname)) { if (q.method() !== "POST") return J({}); const b = JSON.parse(q.postData()); if (!/^(sp|hf)/.test(b.do)) return J({ ok: false, error: "no" }); await new Promise((k) => setTimeout(k, 500)); return J(api(b)); }
     if (/tournaments\/index\.json/.test(u.pathname)) return J({ list: TT.map((t) => t.i) });
     const m = /docs\/t\/(\w+)\/bracket\.json/.exec(u.pathname); if (m) return J(TT.find((t) => t.i.slug === m[1]).b);
+    if (/seasons\/peaks\.json/.test(u.pathname)) return J({ v: 1, clubs: { 106: [8, "Season 485", "2026-12-10"], 107: [7, "Season 486", "2026-12-20"] } });
     if (/hill\/board\.json/.test(u.pathname)) return J(HILL);
     if (u.host === "smallball.club" && q.resourceType() === "document") return r.fulfill({ contentType: "text/html", body: `<script>setTimeout(()=>location.href="${V}#sbx-al="+encodeURIComponent("me@example.com~good"),200)</script>` });
     if (u.host !== "play.smallball.com") return r.abort();
@@ -49,6 +50,9 @@ await Promise.all([
     await p.waitForSelector(btn("in", 102, "u"), { timeout: 25000 }); await p.waitForTimeout(800);
     ok(!(await p.$$('#sbx-hpage .ms-ups a[href*="forms"], #sbx-hpage .ms-acts a[href*="forms"]')).length, tag + ": no Google form in the sign-ups or on the club cards");
     ok(!!(await p.$(btn("in", 103, "u"))) && !(await p.$('#sbx-hpage [data-ott="minor"][data-otc="103"]')), tag + ": the 8.5★ club only shows for the Major League");
+    const inL = (id) => p.$$eval(`#sbx-hpage .ms-ups [data-otc="${id}"]`, (L) => [...new Set(L.map((x) => x.dataset.ott))].join());
+    ok(await has(() => [...document.querySelectorAll('#sbx-hpage .ms-ups [data-otc="106"]')].map((x) => x.dataset.ott).join() === "major", 15000), tag + ": a 7★ club that has been above 7.9★ stays a Major League club", await inL(106));
+    ok((await inL(105)) === "major" && (await inL(107)) === "minor", tag + ": 8.0★ is Major, 7.9★ is Minor", [await inL(105), await inL(107)]);
     await p.locator("#sbx-hpage .ms-ups").scrollIntoViewIfNeeded(); await shot("1-before");
     await p.click(btn("in", 102, "u"));
     ok(await has(() => /Signing up Bats…/.test(document.querySelector("#sbx-hpage").textContent), 3000), tag + ": says it's signing up right away");

@@ -154,7 +154,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.465.4";   // filled in by the build
+  const KIT_VERSION = "1.465.5";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4428,6 +4428,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.465.5", d: "Jan 1", k: "fix", items: ["🏆 Slow Pitch sign-up buttons follow the new line between the leagues: 7.9★ and under is the Minor League, 8★ and up is the Major League. Once a club has been above 7.9★, it stays in the Majors for good."] },
     { v: "1.465.4", d: "Jan 1", k: "fix", items: ["🥧 Soccer trainers on phones and iPads, in the Lab: a turning TP pie under every man, and a gold ring and arrow on the man you pick."] },
     { v: "1.465.3", d: "Jan 1", k: "fix", items: ["🧩 Soccer lineup builder on phones and iPads, in the Lab: drag men between the pitch and the bench with every skill in view."] },
     { v: "1.465.2", d: "Jan 1", k: "fix", items: ["🧪 Phone and iPad Lab: the soccer Deluxe Trainer now fits one screen, with every station, your men and the whole field. In the Standard Trainer, two men take turns in the shooting line. Nothing changes unless you turned the Lab on."] },
@@ -21264,7 +21265,7 @@ td .sbx-lf-f{display:block;font-style:normal;font-weight:600;font-size:11px;line
   // highest this device has seen (sbx-peaks), since SmallBall only shows today's stars. Read-only.
   const PEAKS = { d: null, at: 0, busy: 0 }, PKP = {};
   function pkLoad() {
-    if (!PEAKS.busy && Date.now() - PEAKS.at > 1800000) { PEAKS.busy = 1; liveGet("docs/seasons/peaks.json").then((d) => { if (d && d.clubs) PEAKS.d = d; }).catch(() => {}).finally(() => { PEAKS.busy = 0; PEAKS.at = Date.now(); }); }
+    if (!PEAKS.busy && Date.now() - PEAKS.at > 1800000) { PEAKS.busy = 1; liveGet("docs/seasons/peaks.json").then((d) => { if (d && d.clubs) PEAKS.d = d; }).catch(() => {}).finally(() => { PEAKS.busy = 0; PEAKS.at = Date.now(); if (PEAKS.ot && PEAKS.d) { PEAKS.ot = 0; otDraw(); } }); }
     return PEAKS.d;
   }
   function pkProf(id) {
@@ -26792,6 +26793,11 @@ P .ca-say{font-size:15px}P .ca-say b{font-size:21px}P .ca-note{margin:8px 0 0;fo
   const stChip = (st) => (st == null || st === "" ? "" : (sstyOn() || on("gstars")) ? starBadge(Math.round(Number(st) * 10), Math.ceil(Number(st)) || null) : '<span class="ms-st" style="--tc:' + tierColor(Math.ceil(Number(st)) || 0) + '">' + esc(Number(st).toFixed(1).replace(/\.0$/, "")) + "★</span>");
   // A tournament's star rule ("0–6★ clubs", "Any club") as [min, max]
   const tStarRange = (t) => { const m = /(\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)\s*★/.exec(String((t && t.stars) || "")); if (m) return [Number(m[1]), Number(m[2])]; const u = /(?:up to|under|≤)\s*(\d+)/i.exec(String((t && t.stars) || "")); return u ? [0, Number(u[1])] : [0, 99]; };
+  // Does a club fit a tournament's stars? SmallBall's whole-star level decides (71 stars = 8.0★ = level 8), and in the Slow Pitch
+  // leagues a club that has ever been above 7.9★ stays in the Majors (Tournament Central 4.74).
+  const tStarFit = (t, c) => { if (c.st == null) return true; const [lo, hi] = tStarRange(t); let lv = Math.max(1, Math.ceil(c.st - 1e-9));
+    if (lv < 8 && /slow pitch m(aj|in)or league/i.test(String((t && t.name) || ""))) { const d = pkLoad(); if (!d) PEAKS.ot = 1; const pk = d && d.clubs && d.clubs[c.id]; if (pk && pk[0] >= 8) lv = 8; }
+    return lv >= lo && lv <= hi; };
   // ✍️ The tournament sign-up form, filled in with a club when the bracket says how (pf), else plain
   function signUrl(t, D, c) {
     const pf = D && D.pf, base = (pf && pf.url) || (D && D.form) || (t && t.form) || "";
@@ -26872,8 +26878,8 @@ P .ca-say{font-size:15px}P .ca-say b{font-size:21px}P .ca-note{margin:8px 0 0;fo
       const openT = list.filter((t) => t.status === "signups" && !(t.signupClose && t.signupClose < Date.now()) && TP.D[t.slug]), backAll = {};
       openT.forEach((t) => tpArr(TP.D[t.slug].back).forEach((id) => { backAll[String(id)] = 1; }));
       const inAny = (id) => openT.some((t) => !(otSt(t.slug, id) && otSt(t.slug, id).s !== "out") && otIn(t, TP.D[t.slug], id));   // one you just put in keeps its row, with Undo
-      openT.forEach((t) => { const D = TP.D[t.slug], [lo, hi] = tStarRange(t);
-        clubs.filter((c) => backAll[c.id] && !inAny(c.id) && (c.st == null || (c.st >= lo - 0.0001 && c.st <= hi + 0.0001))).forEach((c) =>
+      openT.forEach((t) => { const D = TP.D[t.slug];
+        clubs.filter((c) => backAll[c.id] && !inAny(c.id) && tStarFit(t, c)).forEach((c) =>
           alerts.push('<div class="ms-alert"><span>🔁 <b>' + esc(String(t.name).replace(/^SBTC\s+/i, "")) + (D.seasonal ? "</b>: new season! <b>" : "</b>: sign-ups are open! <b>") + esc(c.name) + "</b> played last time" + (D.seasonal ? " and isn't signed up automatically any more." : ".") + (t.signupClose ? " Closes" + cdn(new Date(t.signupClose).toISOString()) : "") +
             "</span>" + otBtn(t, D, c, "a" + c.id, "🔁 Sign up again", "ms-a g") + "</div>" + otMsg("a" + c.id, t.slug))); });
     } catch (_) {}
@@ -26888,8 +26894,7 @@ P .ca-say{font-size:15px}P .ca-say b{font-size:21px}P .ca-note{margin:8px 0 0;fo
     // ✍️ Open sign-ups: one row per tournament, a chip per club that can still join (instead of the same chips on every card)
     const ups = [];
     list.forEach((t) => { const D = TP.D[t.slug]; if (t.status !== "signups" || (t.signupClose && t.signupClose < Date.now())) return;
-      const [lo, hi] = tStarRange(t);
-      const ok = clubs.filter((c) => (otSt(t.slug, c.id) || !otIn(t, D, c.id)) && (c.st == null || (c.st >= lo - 0.0001 && c.st <= hi + 0.0001)));
+      const ok = clubs.filter((c) => (otSt(t.slug, c.id) || !otIn(t, D, c.id)) && tStarFit(t, c));
       if (!ok.length) return;
       const nIn = ok.filter((c) => otIn(t, D, c.id)).length, op = t.slug in OT.open ? OT.open[t.slug] : ok.length <= 8;
       ups.push('<details class="ms-upd" data-otup="' + esc(t.slug) + '"' + (op ? " open" : "") + '><summary>✍️ <b>' + esc(String(t.name).replace(/^SBTC\s+/i, "").replace(/\s+Tournament$/i, "")) + "</b> <small>" + (ok.length - nIn) + (ok.length - nIn === 1 ? " club can join" : " clubs can join") + (t.signupClose ? " · closes" + cdn(new Date(t.signupClose).toISOString()) : "") + ' ▾</small></summary><div class="ms-upc">' +
@@ -27765,7 +27770,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   const otSt = (slug, id) => OT.st[otKey(slug, id)] || null;
   const otIn = (t, D, id) => { const o = otSt(t.slug, id); return o && o.s === "in" ? true : o && o.s === "out" ? false : !!tStatus(t, D, id); };
   // Has a club of yours that this tournament's stars fit and that isn't in it yet
-  const otFits = (t, D) => { if (t.signupClose && t.signupClose < Date.now()) return false; const [lo, hi] = tStarRange(t); return (MY.clubs || []).some((c) => !otIn(t, D, c.id) && (c.st == null || (c.st >= lo - 0.0001 && c.st <= hi + 0.0001))); };
+  const otFits = (t, D) => { if (t.signupClose && t.signupClose < Date.now()) return false; return (MY.clubs || []).some((c) => !otIn(t, D, c.id) && tStarFit(t, c)); };
   const otNm = (n) => String(n || "").replace(/\s*-?XsT-?\s*$/i, "");
   // One club's button for one tournament: tap → signing up → ✓ in, with Undo. `where` = which list it sits in (its message shows there).
   function otBtn(t, D, c, where, label, cls) {
@@ -27868,8 +27873,8 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       redraw(); })(); }
     // this tournament's sign-ups: your clubs not in it yet that fit its stars
     let sign = "";
-    if (t && D && t.status === "signups" && !(t.signupClose && t.signupClose < Date.now())) { const [lo, hi] = tStarRange(t), inIds = new Set((D.entrants || []).map((e) => String(e.id)));
-      sign = (MY.clubs || []).filter((c) => (otSt(t.slug, c.id) || !inIds.has(c.id)) && (c.st == null || (c.st >= lo - 0.0001 && c.st <= hi + 0.0001))).map((c) => otBtn(t, D, c, "p", "✍️ Sign up " + esc(otNm(c.name)) + stChip(c.st), "ms-a g")).join(""); if (sign) sign += otMsg("p", t.slug); }
+    if (t && D && t.status === "signups" && !(t.signupClose && t.signupClose < Date.now())) { const inIds = new Set((D.entrants || []).map((e) => String(e.id)));
+      sign = (MY.clubs || []).filter((c) => (otSt(t.slug, c.id) || !inIds.has(c.id)) && tStarFit(t, c)).map((c) => otBtn(t, D, c, "p", "✍️ Sign up " + esc(otNm(c.name)) + stChip(c.st), "ms-a g")).join(""); if (sign) sign += otMsg("p", t.slug); }
     const rows = [...reg.values()].map((r) => ({ c: [clubA(r.name, r.id), stChip(r.st), r.what.map((w) => "<div>" + esc(w) + "</div>").join("")] }));
     return htBox("My SBTC", '<a href="#/sbtc">Open My SBTC ›</a>', (rows.length ? clpTable([["Club", 1], ["Stars"], ["Where it stands", 1]], rows) : '<p>None of your clubs are in SBTC yet. <a href="#/sbtc">Add one on My SBTC ›</a></p>') +
       (sign ? '<div id="sbx-ot-p" style="padding-top:12px;scroll-margin-top:90px"><b>One tap puts a club in ' + esc(String(t.name).replace(/^SBTC\s+/i, "")) + ':</b><div class="ms-acts">' + sign + "</div></div>" : ""));
