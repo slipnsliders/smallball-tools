@@ -763,6 +763,8 @@
       for (let j = 0; j < 7; j++) { const d = (+y[j] || 0) - (+x[j] || 0); if (d > 0) G[id][j] += d; else L[id][j] += d; } }
     return { G, L, from: pts[0].at, thin: pts[0].at > start + .25 * days * 864e5 };
   }
+  // 🧬 the tag kit.js reads for its learn and forget hover (the kit switch sets html data-sbx-lnf); more = the tile's own hover text, kept as its last line
+  const lnfT = (pid, j, v, more) => document.documentElement.dataset.sbxLnf === "1" ? ` data-sbxlf="${pid}:${j}:${v}"${more ? ` data-sbxlfx="${dsbEsc(more)}"` : ""} title=""` : "";
   function dsbTable(t, R, kind) {
     const act = t.men[t.active], rg = kind === "skill" ? null : dsbRange(kind), X = rg && rg[2] ? dsbHist(t, R, rg[2]) : null;
     const chg = new Map(R.map((r) => { const v = X ? X[kind === "gain" ? "G" : "L"][r.m.pid] : r.d.map((d) => kind === "gain" ? Math.max(0, d) : Math.min(0, d)); return [r, v.concat(v.reduce((a, d) => a + d, 0))]; }));   // [7] = his total
@@ -775,7 +777,7 @@
     const head = `<div class="sbx-dsb-r sbx-dsb-h"><span class="sbx-dsb-nm" data-sbxs="">#&nbsp;Man</span>${DSB_SK.map((h, j) => `<span class="${sk === j ? "sbx-on" : ""}" data-sbxs="${j}" title="Sort by ${DSB_SKN[j]}">${h}</span>`).join("")}${X ? `<span class="${sk === 7 ? "sbx-on" : ""}" data-sbxs="7" title="Sort by total">Total</span>` : `<span>${kind === "skill" ? "TP" : "TP used"}</span>`}</div>`;
     const row = (r) => `<div data-sbxi="${r.i}" class="sbx-dsb-r${r.m === act ? " sbx-act" : ""}" title="Pick ${dsbEsc(r.name)}"><span class="sbx-dsb-nm"><s>${r.n}</s>${dsbEsc(r.name)}</span>` +
       r.s.map((v, j) => { const d = kind === "skill" ? r.d[j] : chg.get(r)[j];
-        if (kind === "skill") return `<span style="color:${dsbCol(v)}!important">${v}${d > 0 ? `<i class="sbx-dsb-up sbx-dsb-sup">+${d}</i>` : ""}</span>`;
+        if (kind === "skill") return `<span${lnfT(r.m.pid, j, v)} style="color:${dsbCol(v)}!important">${v}${d > 0 ? `<i class="sbx-dsb-up sbx-dsb-sup">+${d}</i>` : ""}</span>`;
         if (kind === "gain") return d > 0 ? `<span class="sbx-dsb-up">+${d}</span>` : `<span class="sbx-dsb-z">·</span>`;
         return d < 0 ? `<span class="sbx-dsb-dn">${d}</span>` : `<span class="sbx-dsb-z">·</span>`; }).join("") +
       (X ? `<span class="sbx-dsb-${chg.get(r)[7] ? (kind === "gain" ? "up" : "dn") : "z"}">${chg.get(r)[7] ? (kind === "gain" ? "+" : "") + chg.get(r)[7] : "·"}</span>` : `<span class="sbx-dsb-tp">${kind === "skill" ? r.tp + "%" : r.tpUsed}</span>`) + "</div>";
@@ -815,7 +817,7 @@
       tn("on target", pc(skl)), tn("last 10", pw && pw.length ? `${av(pw.map((p) => p.ft))} ft · HR ${hr}/${pw.length}` : "–"), tn("contact", pc(ct))];
     const tpL = Math.round(+t.srv.fitLeft(pid) || 0), up = r.d.reduce((a, v) => a + Math.max(0, v), 0), dn = r.d.reduce((a, v) => a + Math.min(0, v), 0);
     return `<div class="sbx-dsb-mc"><div class="sbx-dsb-ml"><div class="sbx-dsb-hd" title="${dsbEsc(r.name)} · mood ${r.mood}"><b>${dsbEsc(r.name)}</b><span>#${r.n} · ${dsbEsc(r.pos)}${r.m.lefty ? " · L" : ""}</span><span style="margin-left:auto" title="${r.tpUsed} TP used since DT opened">Today <i class="sbx-dsb-up" style="font-style:normal;font-weight:800">+${up}</i>${dn ? ` <i class="sbx-dsb-dn" style="font-style:normal;font-weight:800">${dn}</i>` : ""}</span></div>` +
-      `<div class="sbx-dsb-sk">${r.s.map((v, j) => `<div style="--c:${dsbTier(v)}" title="${DSB_SKN[j]} ${v}${tip[j] ? " · " + tip[j] : ""}"><span>${DSB_SKM[j]}</span><b${v > 99 ? ' class="sbx-dsb-100"' : ""}>${v}</b>${r.d[j] > 0 ? `<i class="sbx-dsb-up">+${r.d[j]}</i>` : r.d[j] < 0 ? `<i class="sbx-dsb-dn">${r.d[j]}</i>` : ""}</div>`).join("")}</div>` +
+      `<div class="sbx-dsb-sk">${r.s.map((v, j) => `<div style="--c:${dsbTier(v)}" ${lnfT(pid, j, v, tip[j]) || `title="${DSB_SKN[j]} ${v}${tip[j] ? " · " + tip[j] : ""}"`}><span>${DSB_SKM[j]}</span><b${v > 99 ? ' class="sbx-dsb-100"' : ""}>${v}</b>${r.d[j] > 0 ? `<i class="sbx-dsb-up">+${r.d[j]}</i>` : r.d[j] < 0 ? `<i class="sbx-dsb-dn">${r.d[j]}</i>` : ""}</div>`).join("")}</div>` +
       "</div>" +
       `<div class="sbx-dsb-ring" style="--p:${Math.max(0, Math.min(100, r.tp))}" title="${tpL} TP left (${r.tp}%)"><div><b>${tpL}</b><span>TP left</span></div></div></div>`;
   }
