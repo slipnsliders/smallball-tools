@@ -117,7 +117,7 @@ const COMMANDS = [
 const ROUTE = { help: 'local', clan: 'clan', card: 'card', signup: 'tourney', withdraw: 'tourney', autosignup: 'tourney', entry: 'tourney', join: 'tourney', myclubs: 'tourney', name: 'tourney', fan: 'tourney', squad: 'tourney', league: 'tourney', bracket: 'bracket', challenges: 'bracket', charge: 'hill', item: 'hill', bet: 'hill', reach: 'hill', stars: 'hill', hillname: 'hill', use: 'hill', me: 'hill', gang: 'hill', cup: 'cup' };
 
 export default {
-  async scheduled(ev, env, ctx) { ctx.waitUntil(refreshPanels(env, {})); ctx.waitUntil(cupPanel(env)); ctx.waitUntil(republicTick(env)); ctx.waitUntil(syncCommands(env)); if (clanKV(env)) ctx.waitUntil(simCupNow(clanKV(env)).catch(() => {})); if (skinKV(env)) ctx.waitUntil(skinHeal(env)); },
+  async scheduled(ev, env, ctx) { ctx.waitUntil(refreshPanels(env, {})); ctx.waitUntil(cupPanel(env)); ctx.waitUntil(republicTick(env)); ctx.waitUntil(slowTick(env)); ctx.waitUntil(syncCommands(env)); if (clanKV(env)) ctx.waitUntil(simCupNow(clanKV(env)).catch(() => {})); if (skinKV(env)) ctx.waitUntil(skinHeal(env)); },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (req.method === 'GET' && url.pathname === '/register') return register(env, url.searchParams.get('key'));
@@ -144,7 +144,7 @@ export default {
       return new Response(await r.text(), { status: r.status, headers: { 'content-type': 'application/json' } });
     }
     if (url.pathname === '/cup/setup') return cupSetup(req, env);   // ⚽ Keep the Cup's sheet connects itself and posts its buttons
-    if (url.pathname === '/cup/live') ctx.waitUntil(republicTick(env));   // the results robot knocks here every 5 minutes: a good moment for the Republic's results too
+    if (url.pathname === '/cup/live') { ctx.waitUntil(republicTick(env)); ctx.waitUntil(slowTick(env)); }   // the results robot knocks here every 5 minutes: a good moment for the Republic's results and Slow Pitch Soccer's too
     if (url.pathname === '/cup/live') return cupLive(req, env, ctx);   // ⚽ a Keep the Cup match is on
     if (url.pathname === '/cup/art') return cupArt(req, env, ctx);   // ⚽ Keep the Cup's pictures and GIFs, asked for by its sheet
     if (url.pathname === '/cup/web') return cupWeb(req, env);   // ⚽ Keep the Cup in one tap (smallball.club/cup/ and the alerts app)
@@ -185,6 +185,7 @@ export default {
     if (url.pathname === '/cards/fix') return cardsFixRoute(req, env);   // ✏️ Collector Cards: request a change or correction to an owner card (list with the admin key)
     if (url.pathname === '/story') return storyRoute(req, env);   // 📖 Our story: a club's quote and story on its team page (Club Kit), approved by a mod in Discord
     if (url.pathname === '/republic') return republicRoute(req, env);   // ⚽🗺 The Soccer Republic: owners claim a town (smallball.club/republic/)
+    if (url.pathname === '/soccer-slow') return slowSoccerRoute(req, env);   // ⚽🐢 Slow Pitch Soccer (smallball.club/soccer/slowpitch/)
     if (url.pathname === '/welcome') return welcomeRoute(req, env);   // 👋 Welcome Wagon: who is welcoming which new owner (smallball.club/welcome/)
     if (url.pathname === '/history') return historyRoute(req, env);   // 🧬 Team History: owners confirm, fix and add stories (review with the admin key)
     if (url.pathname === '/timeline' || url.pathname.indexOf('/timeline/') === 0) return timelineRoute(req, env, ctx, url);   // 🧵 the Unofficial Timeline: what people send in, sorted by Claude, checked by Slip and super users
@@ -2363,7 +2364,7 @@ export class CardStore {
   constructor(state, env) { this.S = state.storage; this.env = env; this.line = []; this.cur = null; this.N = new Map(); this.busy = new Map(); }
   async fetch(req) {
     const o = await req.json().catch(() => ({}));
-    try { const f = { open: 'bOpen', save: 'bSave', close: 'bClose', get: 'bGet', take: 'nTake', gold: 'nGold', claim: 'nClaim', unclaim: 'nUnclaim', homes: 'nHomes', earn: 'nEarn', rep: 'rep' }[o.do]; return Response.json(f ? await this[f](o) : { ok: false }); }
+    try { const f = { open: 'bOpen', save: 'bSave', close: 'bClose', get: 'bGet', take: 'nTake', gold: 'nGold', claim: 'nClaim', unclaim: 'nUnclaim', homes: 'nHomes', earn: 'nEarn', rep: 'rep', slo: 'slo' }[o.do]; return Response.json(f ? await this[f](o) : { ok: false }); }
     catch (e) { console.log('CardStore ' + o.do + ': ' + (e && e.message)); return Response.json({ ok: false, error: String((e && e.message) || e).slice(0, 200) }); }
   }
   // ---- one binder ----
@@ -2473,6 +2474,13 @@ export class CardStore {
     if ((o.sea || o.tick) && N.tick(Z, R, o.T, o.M, Date.now())) save = true;   // the draw, and results from the list
     if (save) await this.S.put('sea', Z);
     return { ok: true, moved: r.moved || '', R, Z, saved: save };
+  }
+  // ⚽🐢 Slow Pitch Soccer, in its own CardStore ('slowsoccer'): one step at a time, like rep()
+  slo(o) { const p = (this.sloQ || Promise.resolve()).then(() => this.slo_(o)); this.sloQ = p.catch(() => {}); return p; }
+  async slo_(o) {
+    const N = await import('./art/slowsoccer.mjs'), Z = (await this.S.get('slo')) || N.blank(); let save = false;
+    if (o.o) { const r = N.change(Z, o.o, Date.now()); if (r.error) return { ok: false, error: r.error }; save = true; }
+    if (o.tick && N.tick(Z, o.X, o.M, Date.now())) save = true; if (save) await this.S.put('slo', Z); return { ok: true, Z, saved: save };
   }
   // 🤝 some clubs whose owner collects (not o.b's own, not in o.not), in random order: { list: [[club, binder]] }
   async nHomes(o) {
@@ -4094,6 +4102,45 @@ async function republicRoute(req, env) {
   }
   if (!r.ok) return out({ error: r.error || 'The storage didn\'t answer. Try again in a minute.' });
   return out({ ok: true, moved: r.moved || '', mine: M.mine(r.R, e), clubs: M.pub(r.R, T), season: N.view(r.Z, r.R, T, Date.now()) });
+}
+
+// ⚽🐢 Slow Pitch Soccer (Benton, Jan 2, 2027: a seasonal tournament open to any soccer club, "Slow pitch's brother"), smallball.club/soccer/slowpitch/.
+// Every rule is in art/slowsoccer.mjs; the sign-in is the SB Alerts one, like Keep the Cup. Whose club it is goes on trust, like there.
+//   GET  /soccer-slow                                 { cup: the sign-ups, the bracket and past champions }, no emails
+//   POST { do: 'me', email, k }                       your clubs (mine), and ones you have in the Soccer Republic (known)
+//   POST { do: 'in', email, k, club, owner, auto }    sign up, or change it (auto = every season)     POST { do: 'out', email, k, club }
+//   POST { key, do: 'all' | 'date' | 'auto' | 'stop' | 'win' | 'undo' | 'drop' | 'unblock', … }   admin key = SHARED_SECRET (soccer/slowpitch/admin/)
+// Kept in the CARDBOX storage ('slowsoccer'); KV `slowsoccer` is a copy for when that doesn't answer. slowTick does what republicTick does.
+let slowTicked = 0;
+const slowStep = async (env, o) => { const [X, M] = await Promise.all([getJson('soccer/realstats/data/index.json'), getJson('soccer/matches.json')]), r = await cardBox(env, 'slowsoccer', { do: 'slo', tick: 1, X, M, o }); if (r.ok && r.saved) await clanKV(env).put('slowsoccer', JSON.stringify(r.Z)).catch(() => {}); return r; };
+async function slowTick(env) { try { if (!env.CARDBOX || Date.now() - slowTicked < 6e4) return null; slowTicked = Date.now(); const r = await slowStep(env); return r.ok ? r : null; } catch (e) { return null; } }
+async function slowSoccerRoute(req, env) {
+  const out = (o, status = 200, extra) => new Response(JSON.stringify(Object.assign({ ok: false }, o)), { status, headers: Object.assign({ ...LOGO_CORS, 'content-type': 'application/json', 'cache-control': 'no-store' }, extra || {}) });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS }); if (req.method !== 'GET' && req.method !== 'POST') return out({ error: 'GET or POST only.' }, 405);
+  const kv = clanKV(env); if (!kv || !env.CARDBOX) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503); const N = await import('./art/slowsoccer.mjs'), box = () => cardBox(env, 'slowsoccer', { do: 'slo' }), down = 'The storage didn\'t answer. Try again in a minute.';
+  if (req.method === 'GET') {
+    let r = (await slowTick(env)) || (await box().catch(() => null)); if (!r || !r.ok) { const t = await kv.get('slowsoccer').catch(() => null); if (!t) return out({ error: 'The bracket didn\'t load. Try again in a minute.' }, 503); r = { Z: JSON.parse(t) }; }
+    return out({ ok: true, cup: N.view(r.Z, Date.now()) }, 200, { 'cache-control': 'public, max-age=10' });
+  }
+  const b = (await req.json().catch(() => null)) || {}, act = String(b.do || ''), s = (v, n) => String(v == null ? '' : v).slice(0, n || 60), club = s(b.club, 20).replace(/\D/g, '').slice(0, 9);
+  if (b.key != null) {
+    if (!env.SHARED_SECRET || b.key !== env.SHARED_SECRET) return (await clanLimit(env, req, 'slowsocadm', 20)) ? out({ error: 'Wrong admin key.' }, 403) : out({ error: 'Too many tries. Wait an hour.' }, 429);
+    if (!['all', 'date', 'auto', 'stop', 'win', 'undo', 'drop', 'unblock'].includes(act)) return out({ error: 'Unknown step.' }, 400);
+    const r = await slowStep(env, act === 'all' ? undefined : { do: act, club, date: s(b.date, 10), game: s(b.game, 8), block: b.block === true }); return r.ok ? out({ ok: true, cup: N.view(r.Z, Date.now()), blocked: Object.keys(r.Z.no) }) : out({ error: r.error || down });
+  }
+  if (!['me', 'in', 'out'].includes(act)) return out({ error: 'Unknown step.' }, 400);
+  if (!(await clanLimit(env, req, act === 'me' ? 'slowsocme' : 'slowsoc', act === 'me' ? 240 : 40))) return out({ error: 'Too many tries from here. Wait an hour.' }, 429);
+  const me = await call(env, 'tourney', { do: 'simme', city: 'alerts:', email: s(b.email, 160), k: s(b.k, 160), via: 'web' });
+  if (!me) return out({ error: 'The sign-in check didn\'t answer. Try again in a minute.' }); if (!me.ok || !me.email) return out({ error: me.error || 'Sign in again.', signin: true });
+  const mark = async (w) => (await storyHash(w + '|' + String(me.email).toLowerCase())).slice(0, 16), e = await mark('slowsoccer'); let r;
+  if (act === 'in') {
+    const F = await getJson('soccer/founders.json'), X = F && F.clubs && F.clubs[club]; if (!F || !F.clubs) return out({ error: 'The club list didn\'t load. Try again in a minute.' });
+    if (!X) return out({ error: 'We don\'t know a soccer club with that number yet. It\'s on your club\'s page in SmallBall Soccer, and a brand-new club takes about 5 minutes to show up here.' });
+    r = await slowStep(env, { do: 'in', club, e, f: X.f, sb: X.n, owner: histName(s(b.owner)), auto: b.auto === true });
+  } else r = act === 'out' ? await slowStep(env, { do: 'out', club, e }) : await box();
+  if (!r.ok) return out({ error: r.error || down }); let known;
+  if (act === 'me') { const R = JSON.parse((await kv.get('republic').catch(() => null)) || '{}').c || {}, re = await mark('republic'); known = Object.keys(R).filter((n) => R[n].e === re).map((no) => ({ no, sb: R[no].sb, owner: R[no].owner })); }
+  return out({ ok: true, mine: N.mine(r.Z, e), known, cup: N.view(r.Z, Date.now()) });
 }
 
 // 👋 Welcome Wagon (Benton, Dec 28, 2026: "meaningfully reach them and charge the community to bring them in"): who is welcoming which new

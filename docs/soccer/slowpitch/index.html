@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%A2%3C/text%3E%3C/svg%3E">
+<title>🐢 Slow Pitch Soccer</title>
+<meta name="description" content="A SmallBall Soccer tournament every season, open to any club at any star level. Results report themselves.">
+<meta property="og:image" content="https://smallball.club/soccer/art/wide.webp"><meta property="og:title" content="🐢 Slow Pitch Soccer"><meta property="og:description" content="A SmallBall Soccer tournament every season, open to any club at any star level. Results report themselves.">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<!-- ⚽🐢 Slow Pitch Soccer (Benton, Jan 2, 2027: a seasonal tournament open to any soccer club, "Slow pitch's brother. No need for separate
+     star levels right now tho"). The bot decides everything (/soccer-slow, rules in discord-bot/art/slowsoccer.mjs); app.js only draws it.
+     Benton's own page is admin/. Change app.js = raise its ?v= below. Test: node tools/slow-soccer-page-test.mjs -->
+<style>
+:root{--bg:#0e1b33;--panel:#15264a;--edge:#2a3c66;--ink:#f4ebd9;--muted:#aab5cd;--gold:#f2b705}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif}a{color:var(--gold)}[hidden]{display:none!important}
+.hero{padding:34px 16px 38px;text-align:center;border-bottom:6px solid var(--gold);background:linear-gradient(rgba(14,27,51,.62),rgba(14,27,51,.35) 60%,rgba(14,27,51,.85)),url(../art/wide.webp) center 45%/cover;text-shadow:0 2px 10px var(--bg)}
+.hero h1{margin:0}.hero>p{margin:6px auto 0;max-width:620px;font-size:18px}
+.cup{max-width:560px;margin:20px auto 0;padding:16px 18px;border:3px solid var(--gold);border-radius:14px;background:rgba(14,27,51,.88);text-shadow:none}
+.cup .t{color:var(--gold);font-weight:700}.cup .n{font:400 32px/1.15 "Alfa Slab One",Rockwell,serif;overflow-wrap:anywhere}.cup .c{color:var(--muted)}
+.wrap{max-width:1120px;margin:0 auto;padding:18px 16px 40px}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+section{min-width:0;margin:0 0 18px;padding:16px 18px;border:1px solid var(--edge);border-radius:14px;background:var(--panel)}
+h2{font-size:22px;margin:0 0 10px}h3{font-size:18px;margin:16px 0 8px}p{margin:0 0 10px;overflow-wrap:anywhere}
+.note{color:var(--muted);font-size:14px}.bad{padding:10px 12px;border-left:4px solid #b3202c;border-radius:8px;background:rgba(244,235,217,.06)}.good{padding:10px 12px;border-left:4px solid #15803d;border-radius:8px;background:rgba(244,235,217,.06)}
+ol.how{margin:0;padding-left:22px}ol.how li{margin-bottom:6px}
+label{display:block;margin:10px 0 3px;font-size:14px;font-weight:600}label.ck{display:flex;gap:10px;align-items:center;font-size:16px;font-weight:400;margin:12px 0}.ck input{width:22px;height:22px;flex:none;accent-color:var(--gold)}
+input:not([type=checkbox]){width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--edge);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+button{font:inherit;cursor:pointer}button:disabled{cursor:default}.b{display:inline-block;min-height:44px;margin:4px 6px 4px 0;padding:9px 20px;border:0;border-radius:999px;font-weight:700;text-decoration:none}
+.ln{min-height:44px;margin-right:16px;padding:0;border:0;background:none;color:var(--gold);text-decoration:underline;font-size:14px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 10px;border-left:4px solid var(--edge);background:rgba(244,235,217,.05);margin-bottom:5px}.row.me{border-left-color:var(--gold)}
+.row b{overflow-wrap:anywhere}.row small{display:block;color:var(--muted);font-size:14px}.row .r{flex:none;text-align:right;color:var(--muted);font-size:14px}
+.now{margin:0 0 12px;padding:12px 14px;border:2px solid var(--gold);border-radius:14px;background:rgba(14,27,51,.5)}.now .b{margin-top:6px}
+.gm{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--edge)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tabs button{min-height:44px;padding:0 16px;border:1px solid var(--edge);border-radius:999px;background:none;color:var(--ink);font-weight:600}.tabs [aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.br{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x proximity}.rd{flex:0 0 250px;display:flex;flex-direction:column;justify-content:space-around;gap:10px;scroll-snap-align:start}.rd h3{margin:0;font-size:16px;color:var(--gold);flex:none}.rd .ms{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:10px}
+.m{padding:8px 10px;border:1px solid var(--edge);border-radius:10px;background:rgba(244,235,217,.05)}.m.me{border-color:var(--gold)}.m .s{display:flex;justify-content:space-between;gap:8px}.m .s span:first-child{overflow-wrap:anywhere}.m .w{font-weight:700}.m .x{color:var(--muted)}.m small{display:block;margin-top:4px;color:var(--muted);font-size:14px}
+@media(max-width:820px){.two{display:block}}
+</style><script src="../../assets/sitebar.js?v=20270102b" defer></script><link rel="stylesheet" href="../../assets/one-style.css?v=1">
+</head><body>
+<header class="hero"><h1>🐢 Slow Pitch Soccer</h1><p>One tournament every soccer season. Any club can enter, at any star level, and results report themselves.</p>
+<div class="cup" id="top" role="status"><div class="t">Loading…</div></div></header>
+<div class="wrap">
+<div class="two"><div><section id="you" aria-busy="true"><h2>Your club</h2><div id="me"></div></section>
+<section id="live" hidden><h2>Matches on now</h2><div id="lv"></div></section></div>
+<div><section id="rules"><h2>How it works</h2><ol class="how">
+<li><b>Sign up any time.</b> A new bracket is drawn the morning after the soccer season changes, at 9 AM Eastern. Seeds go by who signed up first.</li>
+<li><b>Each match is two games, and each club starts one.</b> Open the other club’s page and press <b>Play an exhibition</b>. They don’t need to be around. A BigLeague match between you counts too.</li>
+<li><b>You have 24 hours</b> from when your match opens. The next one opens as soon as both clubs are known.</li>
+<li><b>Most goals over the two games wins.</b> If that’s level, goals scored in the game the other club started decide it. Still level, and the higher seed goes through.</li>
+<li><b>Skip your game and you lose the match.</b> If neither club plays, the higher seed goes through.</li>
+<li><b>Lose twice and you’re out.</b> Lose once and you can still win it all.</li></ol>
+<p class="note" style="margin:10px 0 0">Results show up by themselves, usually within half an hour of the final whistle. A match here can also count in <a href="../../cup/">Keep the Cup</a> or <a href="../../republic/">the Soccer Republic</a> if you’re due to play each other there too. Want to talk about it? Use <a href="../../feedback/">the feedback page</a>.</p></section></div></div>
+<section id="brk" hidden><h2 id="bt">The bracket</h2><div class="tabs" id="tabs"></div><div class="br" id="br" tabindex="0" role="region" aria-label="Bracket, scrolls sideways"></div></section>
+<section id="signed"><h2 id="lt">Signed up</h2><div id="list"></div></section>
+<section id="champs" hidden><h2>Champions</h2><div id="past"></div></section>
+</div>
+<script src="../../assets/code-sent.js?v=1"></script><script src="app.js?v=1"></script></body></html>

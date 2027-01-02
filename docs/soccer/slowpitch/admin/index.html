@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🐢 Slow Pitch Soccer · admin</title><meta name="robots" content="noindex">
+<!-- 🐢 Benton's page (Jan 2, 2027). Slow Pitch Soccer runs by itself every soccer season; this moves the start, holds it, decides a match by
+     hand, and takes clubs off. Talks to the bot's POST /soccer-slow with the admin key (same key as the other admin pages, kept only in this
+     tab's sessionStorage). Not linked from any public page. Test: node tools/slow-soccer-page-test.mjs -->
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{color-scheme:light dark;--bg:light-dark(#F3F5F9,#0C1220);--card:light-dark(#FFFFFF,#141C2E);--ink:light-dark(#121A2B,#E6EBF5);--mute:light-dark(#566176,#9AA6BD);--line:light-dark(#DDE3EC,#26314A);--blue:light-dark(#1B4F9C,#7FA8EA);--gold:#F2B84B;--good:light-dark(#17753F,#4ADE80);--bad:light-dark(#B42318,#f87171)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif}
+a{color:var(--blue)}button{font:inherit;cursor:pointer}button:disabled{opacity:.5;cursor:default}[hidden]{display:none!important}
+header{background:#0E2A5C;color:#F6F3EA;padding:14px 18px}header a{color:#F6F3EA;font-size:14px}h1{margin:4px 0 0;font-size:26px}
+main{max-width:760px;margin:0 auto;padding:18px;display:flex;flex-direction:column;gap:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+label{display:block;font-weight:700;margin-top:10px}
+input,select{display:block;font:inherit;padding:8px 12px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:min(420px,100%);margin-top:4px}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--gold);color:#1b1300;font-weight:700;margin:8px 6px 0 0}
+.btn.s{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:500}.btn.r{color:var(--bad)}
+.muted{color:var(--mute);font-size:14px}.err{color:var(--bad)}.good{color:var(--good);font-weight:700}p{margin:4px 0;overflow-wrap:anywhere}
+.ra-row{border-top:1px solid var(--line);padding:12px 0}.ra-row:first-child{border-top:0}.ra-n{font-size:18px;font-weight:700}
+</style><link rel="stylesheet" href="../../../assets/one-style.css?v=1"></head><body>
+<header><a href="../">The Slow Pitch Soccer page</a><h1>🐢 Slow Pitch Soccer</h1></header>
+<main><form class="box" id="gate"><label for="k" style="margin-top:0">Admin key</label><input id="k" type="password" autocomplete="current-password"><button class="btn">Open</button></form>
+<p id="msg" role="status" hidden></p><div class="box" id="run" hidden></div><div class="box" id="list" hidden></div><div class="box" id="no" hidden></div></main>
+<script>(function () {
+  'use strict';
+  var $ = function (i) { return document.getElementById(i); }, esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var key = '', C = null, NO = [], busy = false;
+  function say(t, good) { $('msg').hidden = !t; $('msg').textContent = t || ''; $('msg').className = good ? 'good' : 'err'; }
+  function call(b, done) {
+    if (busy) return; busy = true; say('');
+    fetch('https://smallball-bot.bamafan425.workers.dev/soccer-slow', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ key: key }, b)) }).then(function (r) { return r.json(); }).catch(function () { return { error: 'That didn\'t go through. Check your connection and try again.' }; }).then(function (r) {
+      busy = false; if (!r.ok) return say(r.error || 'That didn\'t work.'); C = r.cup; NO = r.blocked; try { sessionStorage.setItem('sbclan-admin', key); } catch (e) { } $('gate').hidden = true; draw(); if (done) say(done, true);
+    });
+  }
+  var when = function (t) { return new Date(t).toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' Eastern'; };
+  var nm = function (no) { return (C.on.clubs[no] || {}).sb || 'Club ' + no; }, real = function (m) { return m.a && m.b && m.a !== '-' && m.b !== '-'; };
+  function draw() {
+    var s = C.on, on = s && !s.champ, n = C.next, h = '<div class="ra-n">' + (on ? 'Bracket ' + s.n + ' is on' : 'The next bracket') + '</div>';
+    if (on) { h += '<p>Results come in by themselves.</p><form id="win"><label for="g">Decide a match by hand</label><select id="g">' + s.m.filter(real).map(function (m) { return '<option value="' + esc(m.id) + '">' + esc(m.name) + ': ' + esc(nm(m.a)) + ' v ' + esc(nm(m.b)) + (m.w ? ' (' + esc(nm(m.w)) + ' won)' : '') + '</option>'; }).join('') + '</select><label for="w">Winner</label><select id="w"></select><button class="btn">Save the winner</button><button type="button" class="btn s" data-do="undo">Go back to the real result</button></form>'; }
+    else h += '<p>' + (n ? 'It starts ' + esc(when(n.at)) + ', by itself, with ' + C.min + ' clubs or more. Now there are ' + C.list.length + '.' + (n.late ? ' It had too few, so it moves back a day at a time.' : n.hand ? ' You picked this day.' : ' That\'s the morning after the soccer season changes.') : C.off ? 'On hold. Nothing starts until you pick a day or turn it back on.' : 'No date yet. It comes from SmallBall\'s own season dates.') + '</p><form id="when"><label for="date">Start on another day</label><input id="date" type="date" required><p class="muted">It starts at 9 AM Eastern.</p><button class="btn">Set the start</button></form>' + (n && n.hand || C.off ? '<button class="btn s" data-do="auto">Back to every season by itself</button>' : '');
+    if (on || n) h += '<button class="btn s r" data-do="stop">' + (on ? 'Call this bracket off' : 'Put it on hold') + '</button>'; $('run').hidden = false; $('run').innerHTML = h; who();
+    $('list').hidden = false; $('list').innerHTML = '<b>Signed up for the next one: ' + C.list.length + '</b>' + C.list.map(function (c) { return '<div class="ra-row"><div class="ra-n">' + esc(c.sb) + '</div><p class="muted">' + esc(c.owner) + ' · <a href="https://play.smallball.com/soccer#/club/' + esc(c.no) + '" target="_blank" rel="noopener">club ' + esc(c.no) + '</a></p><button class="btn s r" data-do="drop" data-n="' + esc(c.no) + '">Take off</button><button class="btn s r" data-do="block" data-n="' + esc(c.no) + '">Take off and block</button></div>'; }).join('');
+    $('no').hidden = !NO.length; $('no').innerHTML = '<b>Blocked soccer clubs</b><br>' + NO.map(function (x) { return '<button class="btn s" data-do="unblock" data-n="' + esc(x) + '">Let ' + esc(x) + ' back in</button>'; }).join('');
+  }
+  function who() { if (!$('g')) return; var m = C.on.m.filter(function (x) { return x.id === $('g').value; })[0]; $('w').innerHTML = m ? [m.a, m.b].map(function (no) { return '<option value="' + esc(no) + '">' + esc(nm(no)) + '</option>'; }).join('') : ''; }
+  document.addEventListener('change', function (e) { if (e.target.id === 'g') who(); });
+  document.addEventListener('submit', function (e) {
+    e.preventDefault(); if (e.target.id === 'when') return call({ do: 'date', date: $('date').value }, 'Done. The date is on the page now.'); if (e.target.id === 'win') return call({ do: 'win', game: $('g').value, club: $('w').value }, 'Saved.');
+    key = $('k').value.trim(); if (key) call({ do: 'all' });
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-do]'); if (!b || busy) return; var d = b.getAttribute('data-do'), n = b.getAttribute('data-n');
+    if (d === 'auto') call({ do: 'auto' }, 'Done. It follows the soccer season again.'); else if (d === 'undo') call({ do: 'undo', game: $('g').value }, 'Done. That match follows the real result again.'); else if (d === 'unblock') call({ do: 'unblock', club: n }, 'That club can sign up again.');
+    else if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = d === 'stop' ? (C.on && !C.on.champ ? 'Yes, call it off and lose its results' : 'Yes, put it on hold') : 'Yes, take it off'; }
+    else if (d === 'stop') call({ do: 'stop' }, 'Done.'); else call({ do: 'drop', club: n, block: d === 'block' }, 'Taken off.');
+  });
+  try { key = sessionStorage.getItem('sbclan-admin') || ''; } catch (e) { } if (key) call({ do: 'all' });
+})();</script></body></html>

@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
+- 🐢 **Slow Pitch Soccer** (website, live now): a SmallBall Soccer tournament every season, open to any club at any star level. Each match is two games in 24 hours, you start one and they start one, and it takes two losses to go out. Results report themselves. Sign-ups are open, up to 2 clubs each, and the first bracket starts by itself Monday, January 11 at 9 AM Eastern. smallball.club/soccer/slowpitch/
 - 🗺️ **The Soccer Republic of SmallBall** (website, live now): find your soccer club a home town. Pick one of 32 towns or invent your own, then name the town, your club and your mascot. Up to 2 clubs each, in different regions. smallball.club/republic/
 - 🏆 **Soccer Republic seasons** (website, live now): a two-week league with derby days, then the Republic Shield. Results report themselves from your SmallBall Soccer matches. The Season 1 start date is still to come.
 - ⚔️ **Charge from Discord on Keep the Cup** (Discord, live now): the soccer ladder's channel always has its buttons under the newest post: Charge, My club, Sign up, How it works and The ladder. `/cup` does the same in any channel. If you signed up on the website, the Charge button now shows you how to link your club to Discord.

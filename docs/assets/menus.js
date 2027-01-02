@@ -31,6 +31,7 @@
       ['Leagues', [
         ['⛰️', 'Hold the Hill', 'Leaderboard, the Bell, charges', 'hill/'],
         ['🏆', 'Keep the Cup', 'The soccer ladder: sign up, charge, standings', 'cup/'],
+        ['🐢', 'Slow Pitch Soccer', 'A tournament every season, open to any club', 'soccer/slowpitch/'],
         ['🗺️', 'The Soccer Republic', 'Find your soccer club a home town', 'republic/'],
         ['⚾', 'Lockout League', 'Series, standings, clubhouses, chat', 'league/'],
         ['📧', 'Lockout League sign-up', 'Sign-ups never close: join any time', 'league/join/', 'hub'],
