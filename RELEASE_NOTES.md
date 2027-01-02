@@ -15,7 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 ## Unreleased (in the code, coming in the next release)
-
+- ⚾⚽ **New SmallBall.Club logo** (website, live now): one ball for both games, baseball stitches on the left and soccer panels on the right.
 - ⚽📊 **Soccer Real Stats** (website): every SmallBall Soccer match with a win chance picture, box scores, men, clubs and the best single matches, at smallball.club/soccer/realstats/. A ⚾/⚽ switch sits at the top of both Real Stats pages.
 - 🏁 **Race to 9★ in the Morning Round-Up** (Tournament Central 4.73): the top five clubs started since SmallBall came back, how far each is from 9★, who moved since yesterday, and where your own clubs stand. Full standings: [Real Stats](https://smallball.club/realstats/#/race9).
 - ⚽ **SmallBall Soccer is open, and the tracker is caught up** (website, live now): [smallball.club/soccer](https://smallball.club/soccer/) now has how the game plays, how to start a club, and the clubs the forum knows about so far.
