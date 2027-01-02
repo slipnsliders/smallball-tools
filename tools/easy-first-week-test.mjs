@@ -57,8 +57,8 @@ for (const phone of [true, false]) { const w = phone ? "phone " : "computer ";
   }));
   cases.push(() => run(w + "three steps", { phone }, async ({ p, watch, shot, ok }) => {
     await watch(8000, true); await p.click("#sbx-line .sbx-lite-go"); const T = [];
-    for (let i = 0; i < 3; i++) { await p.waitForTimeout(1500); T.push(await p.evaluate(() => { const e = document.getElementById("sbx-tour"), b = e.getBoundingClientRect(); return [e.querySelector("b").textContent, e.textContent.match(/\d \/ \d+/)[0], b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight, !!document.querySelector("[style*='3px solid']")]; })); await shot("step-" + (i + 1)); const n = await p.$("#sbx-tour [data-next]"); if (n) await n.click(); }
-    ok(T.length === 3 && T[2][1] === "3 / 3" && T.every((t) => t[2]), "three steps, all on screen", T); ok(T[0][3] && T[2][3], "steps 1 and 3 outline what they point at", T);
+    for (let i = 0; i < 3; i++) { await p.waitForTimeout(1500); T.push(await p.evaluate(() => { const e = document.getElementById("sbx-tour"), b = e.getBoundingClientRect(); return [e.querySelector("b").textContent, e.textContent.match(/\d \/ \d+/)[0], b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight, !!document.querySelector(".driver-active-element:not(#driver-dummy-element)")]; })); await shot("step-" + (i + 1)); const n = await p.$("#sbx-tour [data-next]"); if (n) await n.click(); }
+    ok(T.length === 3 && T[2][1] === "3 / 3" && T.every((t) => t[2]), "three steps, all on screen", T); ok(T[0][3] && T[2][3], "steps 1 and 3 light what they point at", T);
     await p.click("#sbx-tour [data-new]"); await p.waitForTimeout(500); ok(/1 \/ 1[0-9]/.test(await p.evaluate(() => document.getElementById("sbx-tour").textContent)), "🎓 Full tour opens the long one");
   }));
   cases.push(() => run(w + "bring it back", { phone }, async ({ p, watch, ok }) => { await watch(8000, true); await p.click("#sbx-line .sbx-pmute"); await p.waitForTimeout(400); ok(await p.evaluate(() => /Restore/.test((document.getElementById("sbx-modal") || {}).textContent || "") && !document.getElementById("sbx-line")), "opens Back up / restore"); }));

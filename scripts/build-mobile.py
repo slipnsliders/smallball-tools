@@ -31,7 +31,7 @@ EDITIONS = {
         "lab": {"kit.js": ["cages.js", "goals.js"], "trainer-bridge.js": ["cages-bridge.js"]},
         "note": "",
         # run in this order, like the computer kit's manifest
-        "parts": ["freeze.js", "FLAG", "clipboard-core.js", "clipboard-help.js", "kit.js", "builder.js", "lineup-all.js", "trainer-bridge.js", "watchspeed.js", "easywatch.js", "ballcam.js", "dugout.js", "fireworks.js", "balltrail.js", "playlog.js"],
+        "parts": ["freeze.js", "FLAG", "clipboard-core.js", "clipboard-help.js", "tour-lib.js", "kit.js", "builder.js", "lineup-all.js", "trainer-bridge.js", "watchspeed.js", "easywatch.js", "ballcam.js", "dugout.js", "fireworks.js", "balltrail.js", "playlog.js"],
     },
     "ipad": {
         "out": "club-kit/ipad/SmallBall-Club-Kit-iPad.user.js",
@@ -41,7 +41,7 @@ EDITIONS = {
         "file": "SmallBall-Club-Kit-iPad.user.js",
         "flag": "const SBX_TABLET = true;",
         "note": "// First built for rgbartley and The Usual Suspects (TUS). Round 'em up.\n",
-        "parts": ["freeze.js", "FLAG", "clipboard-core.js", "clipboard-help.js", "kit.js", "rotate.js", "builder.js", "lineup-all.js", "trainer-bridge.js", "gc-bridge.js", "watchspeed.js", "easywatch.js", "ballcam.js", "dugout.js", "fireworks.js", "balltrail.js", "playlog.js"],
+        "parts": ["freeze.js", "FLAG", "clipboard-core.js", "clipboard-help.js", "tour-lib.js", "kit.js", "rotate.js", "builder.js", "lineup-all.js", "trainer-bridge.js", "gc-bridge.js", "watchspeed.js", "easywatch.js", "ballcam.js", "dugout.js", "fireworks.js", "balltrail.js", "playlog.js"],
     },
 }
 

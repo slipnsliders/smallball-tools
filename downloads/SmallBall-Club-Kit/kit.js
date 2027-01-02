@@ -154,7 +154,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.486.0";   // filled in by the build
+  const KIT_VERSION = "1.487.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4471,6 +4471,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.487.0", d: "Jan 2", k: "small", sw: ["plhq"], items: ["🎓 <b>New to the Pro League?</b> Pro League HQ has a <b>Show me how to play</b> button. It points at your own games one by one: which are yours to start, how to scout, and where Play is. It never starts a game.", "🔦 <b>The Club Kit tour lights things up.</b> It now dims the page and puts each note right beside the button it's about (🧰 Club Kit → 🎓 Tour)."] },
     { v: "1.486.0", d: "Jan 2", sw: ["socchips"], items: ["⚽ <b>Charge right from the soccer Cup chip.</b> Open ⚽ Cup at the bottom of any soccer page: every club you can charge in Keep the Cup has a button, with what you need to win by. Tap one, press Charge to confirm, and one more tap opens their page for the match. First time? Link your SB Alerts sign-in once."] },
     { v: "1.485.0", d: "Jan 2", k: "small", sw: ["socnums"], items: ["⚽📊 <b>Training numbers in the soccer Deluxe Trainer.</b> A row under the field shows shot speed and goals, saves, passes in a row, long kicks, wall hits and lap times. On a phone, zoom in on a station to see its numbers. Turn them off in Trainer settings."] },
     { v: "1.484.0", d: "Jan 2", items: ["🥊 <b>Charge right from the ⛰️ Hill and 🌱 Farm chips.</b> Every club you can charge is a button. Tap one, press Charge to confirm, and the kit opens your opponent with Play ready. It is the same on the Games page cards. First time? Link your SB Alerts sign-in once.", "⛰️ <b>The Hill page has every charge now:</b> 🪜 Ladder Jumps and 🥇 Golden Knuckles are one tap too, and 💤 sleeping Farm clubs can charge. 🛡️ Shields and ⛺ heavy clubs are marked, so you only see charges the Hill will take."] },
@@ -6032,21 +6033,39 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     return TOUR_OPP;
   }
   function openTour(start, short) {
-    const steps = short ? TOUR_START : TOUR.filter((s) => !s.f.length || s.f.some((k) => on(k)));
+    const pl = short === "pl", steps = pl ? plTour() : short ? TOUR_START : TOUR.filter((s) => !s.f.length || s.f.some((k) => on(k)));
     let i = Math.max(0, Math.min(start || 0, steps.length - 1)), lit = null, token = 0;
     document.getElementById("sbx-modal")?.remove(); document.getElementById("sbx-pick")?.remove(); document.getElementById("sbx-settings")?.remove();
+    document.getElementById("sbx-tour")?.dispatchEvent(new Event("sbx-end"));   // one tour at a time
     let el = document.getElementById("sbx-tour"); if (el) el.remove();
     el = document.createElement("div"); el.id = "sbx-tour";
     el.style.cssText = "position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483600;box-sizing:border-box;width:min(520px,calc(100vw - 24px));background:#111a2e;color:#f4ebd9;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 0 2px #facc15;padding:16px 18px 14px;font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif";
-    document.body.appendChild(el);
+    // 🔦 Driver.js (tour-lib.js) dims the page, lights the real button and puts this card beside it. Without it the card sits at the
+    // bottom and the button gets a gold outline, as before.
+    const lib = window.__sbxDriver; let D = null;
+    if (lib) {
+      if (!document.getElementById("sbx-driver-css")) { const st = document.createElement("style"); st.id = "sbx-driver-css"; st.textContent = lib.css + `
+.driver-popover.sbx-tourpop{padding:0;max-width:none;min-width:0;background:none;box-shadow:none}.sbx-tourpop > :not(#sbx-tour,.driver-popover-arrow){display:none!important}
+.driver-overlay{z-index:2147483640!important}.driver-layer,.driver-popover.sbx-tourpop{z-index:2147483646!important}
+.sbx-tourpop #sbx-tour{position:static!important;transform:none!important;width:min(400px,calc(100vw - 24px))!important;max-height:70vh;overflow:auto}
+.sbx-tourpop .driver-popover-arrow{border-width:9px}.sbx-tourpop .driver-popover-arrow-side-left{border-left-color:#facc15}.sbx-tourpop .driver-popover-arrow-side-right{border-right-color:#facc15}.sbx-tourpop .driver-popover-arrow-side-top{border-top-color:#facc15}.sbx-tourpop .driver-popover-arrow-side-bottom{border-bottom-color:#facc15}`; document.head.appendChild(st); }
+      let calm = false; try { calm = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) {}
+      D = lib.driver({ animate: !calm, smoothScroll: false, scrollIntoView: { block: "center" }, overlayColor: "#060a14", overlayOpacity: 0.62, stagePadding: 6, stageRadius: 12, popoverOffset: 14, allowClose: false, allowKeyboardControl: false, overlayClickBehavior: "none", popoverClass: "sbx-tourpop" });
+    } else document.body.appendChild(el);
+    const find = (s) => (s.sel || []).map((q) => document.querySelector(q)).find((e) => e && e.getBoundingClientRect().height > 0);
+    const show = (s, tgt) => D && D.highlight({ ...(tgt ? { element: () => find(s) || tgt } : {}), disableActiveInteraction: !s.live, popover: { title: " ", description: " ", showButtons: [], onPopoverRender: (o) => { o.wrapper.appendChild(el); } } });
+    const key = (e) => { if (e.key === "Escape") { e.stopPropagation(); done(); } };
+    const press = (e) => { if (steps[i].live && e.target.closest && e.target.closest(steps[i].live)) done(); };   // the real button was pressed: get out of its way first
+    document.addEventListener("keydown", key, true); document.addEventListener("click", press, true); el.addEventListener("sbx-end", () => done());
     const unlight = () => { if (lit) { lit.style.outline = lit.dataset.sbxOl || ""; lit.style.outlineOffset = ""; lit = null; } };
-    const done = () => { token++; unlight(); el.remove(); try { sessionStorage.removeItem(TOUR_AT); localStorage.setItem(TOUR_KEY, "1"); localStorage.setItem(SEEN_KEY, KIT_VERSION); } catch (_) {} };
+    const done = () => { token++; unlight(); document.removeEventListener("keydown", key, true); document.removeEventListener("click", press, true); if (D) { try { D.destroy(); } catch (_) {} } el.remove(); if (pl) return; try { sessionStorage.removeItem(TOUR_AT); localStorage.setItem(TOUR_KEY, "1"); localStorage.setItem(SEEN_KEY, KIT_VERSION); } catch (_) {} };
     const mine = () => { const own = [...ownIds()].map(Number), first = clubList().find((id) => own.includes(id)); return first || own[0] || 0; };
     // Go to the step's page; returns false when the page is reloading (the tour resumes after).
     async function goTo(s) {
       if (!s.go) return true;
       let want = "";
-      if (s.go === "home") { if (!/^#\/team\//.test(location.hash) && location.pathname === "/") return true; want = "#/"; }
+      if (s.go === "plhq") { if (/^#\/plhq\b/.test(location.hash) && location.pathname === "/") return true; want = "#/plhq/" + (PLHQ.club || ""); }
+      else if (s.go === "home") { if (!/^#\/team\//.test(location.hash) && location.pathname === "/") return true; want = "#/"; }
       else { const me = mine(); if (!me) return true; const id = s.go === "mine" ? me : await tourOpp(me); if (!id) return true; want = "#/team/" + id; }
       if (location.pathname !== "/") { try { sessionStorage.setItem(TOUR_AT, JSON.stringify({ i, at: Date.now(), short: !!short })); } catch (_) {} location.href = "/" + want; return false; }
       if (location.hash !== want) { location.hash = want; window.scrollTo(0, 0); }
@@ -6059,26 +6078,44 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
         '<div style="margin-top:6px">' + s.b + '</div><div data-where style="margin-top:6px;font-size:12px;opacity:.65"></div>' +
         '<div style="display:flex;align-items:center;gap:6px;margin-top:12px"><div style="flex:1;display:flex;gap:4px">' + steps.map((_, k) => '<i style="width:' + (k === i ? 16 : 7) + 'px;height:7px;border-radius:999px;background:' + (k === i ? "#facc15" : "rgba(255,255,255,.25)") + '"></i>').join("") + "</div>" +
         (i ? '<button type="button" data-back style="border:0;border-radius:999px;padding:8px 14px;background:rgba(255,255,255,.12);color:inherit;font-weight:700;cursor:pointer">Back</button>' : '<button type="button" data-skip style="border:0;border-radius:999px;padding:8px 14px;background:rgba(255,255,255,.12);color:inherit;font-weight:700;cursor:pointer">Skip</button>') +
-        (i < steps.length - 1 ? '<button type="button" data-next style="border:0;border-radius:999px;padding:8px 16px;background:#facc15;color:#1b1300;font-weight:800;cursor:pointer">Next</button>'
-          : '<button type="button" data-new style="border:0;border-radius:999px;padding:8px 14px;background:rgba(255,255,255,.12);color:inherit;font-weight:700;cursor:pointer">' + (short ? "🎓 Full tour" : "✨ What\'s new") + '</button><button type="button" data-skip style="border:0;border-radius:999px;padding:8px 16px;background:#facc15;color:#1b1300;font-weight:800;cursor:pointer">Done</button>') + "</div>";
+        (i < steps.length - 1 ? '<button type="button" data-next style="border:0;border-radius:999px;padding:8px 16px;background:#facc15;color:#1b1300;font-weight:800;cursor:pointer">' + (s.next || "Next") + '</button>'
+          : (pl ? "" : '<button type="button" data-new style="border:0;border-radius:999px;padding:8px 14px;background:rgba(255,255,255,.12);color:inherit;font-weight:700;cursor:pointer">' + (short ? "🎓 Full tour" : "✨ What\'s new") + "</button>") + '<button type="button" data-skip style="border:0;border-radius:999px;padding:8px 16px;background:#facc15;color:#1b1300;font-weight:800;cursor:pointer">Done</button>') + "</div>";
       el.querySelectorAll("[data-skip]").forEach((b) => (b.onclick = done));
-      const n = el.querySelector("[data-next]"); if (n) n.onclick = () => { i++; paint(); };
+      const n = el.querySelector("[data-next]"); if (n) n.onclick = () => { if (s.act) s.act(); i++; paint(); };
       const bk = el.querySelector("[data-back]"); if (bk) bk.onclick = () => { i--; paint(); };
       const w = el.querySelector("[data-new]"); if (w) w.onclick = () => { done(); short ? openTour(0) : whatsNew(true); };
-      try { sessionStorage.setItem(TOUR_AT, JSON.stringify({ i, at: Date.now(), short: !!short })); } catch (_) {}
+      if (!pl) try { sessionStorage.setItem(TOUR_AT, JSON.stringify({ i, at: Date.now(), short: !!short })); } catch (_) {}
       const where = el.querySelector("[data-where]");
+      if (D) { const now = !s.go || s.go === "plhq" ? find(s) : null; show(s, now); }
       if (s.go) where.textContent = s.go === "other" ? "Taking you to a club you've played…" : s.go === "mine" ? "Taking you to your club's page…" : "";
       if (!(await goTo(s)) || my !== token) return;
       // The page draws a moment after it opens: look for the feature for a few seconds, then outline it.
       const t0 = Date.now();
       while (my === token && (s.sel || []).length && Date.now() - t0 < 6000) {
-        const tgt = s.sel.map((q) => document.querySelector(q)).find((e) => e && e.getBoundingClientRect().height > 0);
+        const tgt = find(s);
+        if (tgt && D) { where.textContent = ""; if (D.getActiveElement() !== tgt) show(s, tgt); return; }
         if (tgt) { lit = tgt; tgt.dataset.sbxOl = tgt.style.outline; tgt.style.outline = "3px solid #facc15"; tgt.style.outlineOffset = "3px"; const r = tgt.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight - 260) tgt.scrollIntoView({ behavior: "smooth", block: "center" }); where.textContent = ""; return; }
         await sleep(300);
       }
       if (my === token) where.textContent = s.sel ? "(It shows up on " + (s.go === "other" ? "other clubs' pages" : s.go === "mine" ? "your club pages" : "the pages where it applies") + ".)" : "";
     };
     paint();
+  }
+
+  // ⭐🎓 How to play a Pro League game (Benton, Jan 2, 2027: "Driver could help for playing PL matches"): from the 🎓 button in Pro League
+  // HQ. It points at your own games, then can take you to the next one's Play button. It never presses Play. Steps you have nothing for are left out.
+  function plTour() {
+    const H = "#sbx-hpage ", has = (q) => !!document.querySelector(H + q), go = "plhq", play = document.querySelector(H + ".pq-g.mine [data-pqgo]"), S = [];
+    S.push({ t: "⭐ Playing a Pro League game", go, b: "SmallBall sets the schedule. Each game has a <b>visitor</b> and a <b>home club</b>, and the <b>visitor starts it</b>. Here's how to find yours and get it going. Nothing gets played during this tour." });
+    if (has(".pq-chips [data-pqc] + [data-pqc]")) S.push({ t: "Pick a club", go, sel: [H + ".pq-chips"], b: "Your clubs that are in a Pro League. The number is how many games that club still has to start." });
+    S.push({ t: "Where you stand", go, sel: [H + ".pq-sum"], b: "Games you start, games coming at you, and games already played." });
+    if (has(".pq-g.mine .pq-r")) S.push({ t: "▶ Yours to start", go, sel: [H + ".pq-g.mine .pq-r"], b: "<b>@</b> means you're visiting their park, so this one waits for you. Try to get them all in before the season closes." });
+    if (has(".pq-g.theirs .pq-r")) S.push({ t: "⏳ Theirs to start", go, sel: [H + ".pq-g.theirs .pq-r"], b: "<b>vs</b> means they visit you, so they press Play. Keep a lineup you like saved, because they can start it any time." });
+    if (has(".pq-r:is(.mine,.theirs) .pq-sc")) S.push({ t: "🔎 Know who you're playing", go, sel: [H + ".pq-g.mine .pq-sc", H + ".pq-g.theirs .pq-sc"], b: "<b>Scout</b> puts the two clubs side by side: records, recent form, their players and when they usually play." });
+    S.push({ t: "📊 After the game", go, sel: [H + ".pq-tabs"], b: "The result drops to <b>Played</b> at the bottom of To do, with its box score. <b>Table</b> shows where it leaves you, and <b>My season</b> adds it all up." });
+    if (play) S.push({ t: "▶ Ready? Play as your club", go, sel: [H + ".pq-g.mine [data-pqgo]"], next: "Take me there", act: () => { const a = play.dataset.pqgo.split(":"); plhqGo(a[0], a[1]); }, b: "This switches SmallBall to that club and opens the Games page with this game at the top. Take a look now? It still won't start anything." },
+      { t: "⚾ SmallBall's own Play button", sel: ["#sbx-plgo"], live: "#sbx-plgo [data-play]", b: "Happy with your lineup? <b>Play</b> opens SmallBall's Official Game box for this game. Not yet? Press Done and come back any time from Pro League HQ." });
+    return S;
   }
 
   // 🩺 Health check: a quick look at everything the kit depends on, with a report to copy into Discord.
@@ -22535,7 +22572,7 @@ html.sbx-m #sbx-hpage[data-kind="plhq"] .pq-seg{margin-left:0}
     const multi = cur === "all", L = multi ? clubs.flatMap((id) => plhqItems(id)).sort((a, b) => a.x.round - b.x.round || (a.away ? -1 : 1)) : cur ? plhqItems(cur) : [];
     const myRow = cur && !multi ? plhqRowOf(PLHQ.F[cur][0].league_id, cur) : null, lgName = cur && !multi ? PLHQ.F[cur][0].league_name || "ProLeague" : "";
     let h = '<div class="pq-top"><h1>⭐ Pro League HQ<small>' + (multi ? "Every ProLeague game across your clubs." : cur ? esc(dueNm(cur)) + " · " + esc(lgName) + " League" + (myRow ? " · " + myRow.wins + "–" + myRow.losses + " · #" + myRow.rank + " of " + ((PLHQ.ST[PLHQ.F[cur][0].league_id] || {}).rows || []).length : "") : "Your ProLeague games to start, and who's coming at you.") + "</small></h1>" +
-      '<span class="st">' + (PLHQ.busy ? "Reading " + PLHQ.n + " of " + PLHQ.of + " clubs…" : PLHQ.at ? "Updated " + new Date(PLHQ.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "") + '</span><button type="button" class="pq-rf" data-pqr="1">↻ Refresh</button></div>';
+      '<span class="st">' + (PLHQ.busy ? "Reading " + PLHQ.n + " of " + PLHQ.of + " clubs…" : PLHQ.at ? "Updated " + new Date(PLHQ.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "") + '</span>' + (clubs.length ? '<button type="button" class="pq-rf" data-pqtour="1">🎓 Show me how to play</button>' : "") + '<button type="button" class="pq-rf" data-pqr="1">↻ Refresh</button></div>';
     const chip = (id, t, n) => '<button type="button" data-pqc="' + esc(id) + '" class="' + (cur === id ? "on" : "") + '">' + t + (n ? "<i title=\"" + n + " to start\">" + n + "</i>" : "") + "</button>";
     h += '<div class="pq-bar"><span class="pq-chips">' + (clubs.length > 1 ? chip("all", "All my PL clubs", clubs.reduce((t, id) => t + plhqCount(plhqItems(id)).mine, 0)) : "") +
       clubs.map((id) => chip(id, esc(dueNm(id)) + " <small>" + esc(PLHQ.F[id][0].league_name || "") + "</small>", plhqCount(plhqItems(id)).mine)).join("") + "</span>" +
@@ -22566,6 +22603,7 @@ html.sbx-m #sbx-hpage[data-kind="plhq"] .pq-seg{margin-left:0}
         const c = e.target.closest("[data-pqc]"); if (c) { PLHQ.club = c.dataset.pqc; const want = "#/plhq/" + PLHQ.club; if (location.hash !== want) history.replaceState(null, "", want); plhqRender(); return; }
         const s = e.target.closest("[data-pqs]"); if (s) { try { localStorage.setItem("sbx-plhq-set", s.dataset.pqs); } catch (_) {} plhqRender(); try { mountPlTeam(); } catch (_) {} return; }
         if (e.target.closest("[data-pqr]")) { plhqLoad(true); return; }
+        if (e.target.closest("[data-pqtour]")) { PLHQ.tab = "todo"; plhqRender(); openTour(0, "pl"); return; }
       });
       el.addEventListener("toggle", (e) => { if (e.target.matches && e.target.matches("details.pq-g.done")) { PLHQ.dOpen = e.target.open; } }, true);
     }
