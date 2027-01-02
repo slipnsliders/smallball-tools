@@ -1,5 +1,6 @@
 // 🃏 Draws a Collector Card (front: cardHtml, back: backHtml). Shared by cards/open/ (Rip page) and cards/trade/ (trade forum).
 // Pages must sit two folders under docs/ (sprites and parks are read from ../../realstats/).
+import { soccerFront, soccerBack, paintMen } from "./soccer-view.mjs?v=1";   // ⚽ the soccer launch packs
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const J = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const FRAME = (st) => st >= 8 ? ["#ffd34d", "#7a4a00"] : st >= 5 ? ["#9fd8ff", "#1d4e89"] : ["#f0a46b", "#7a3410"];
@@ -72,7 +73,7 @@ function smooth(src, hu) {
   } catch (_) { ok(src); } }; img.onerror = () => ok(src); img.src = src; });
   SM.set(K, pr); return pr;
 }
-const smoothIn = (root) => tint(root) || root.querySelectorAll("img.cc-spr,img.bt-spr,img.lz-man").forEach((im) => { const s = im.getAttribute("src"); if (/^data:/.test(s)) return;
+const smoothIn = (root) => tint(root) || paintMen(root).catch(() => {}) && root.querySelectorAll("img.cc-spr,img.bt-spr,img.lz-man").forEach((im) => { const s = im.getAttribute("src"); if (/^data:/.test(s)) return;
   (im.dataset.club ? CCOL.then((C) => (C[im.dataset.club] || []).join(",") || undefined) : Promise.resolve(im.dataset.hu)).then((hu) => smooth(s, hu)).then((u) => { if (im.isConnected) im.src = u; }); });
 
 // Card numbers (players' feedback, Dec 22): real season totals while a man has under 10 games, per game from 10 on, and
@@ -153,6 +154,7 @@ function careerBack(m, club) {
       <div class="cb-ft">SmallBall.club Collector Cards · 🗂 Career card · No. ${m.id}<br>Career numbers from SmallBall</div></div></div></div>`;
 }
 function backHtml(m, club) {
+  if (m.kind === "soc") return soccerBack(m);
   if (m.kind === "wrap") return `<div class="cb" style="--f1:#0f5132;--f2:#0b3a24"><div class="cb-in"><div class="cb-hd"><div class="cb-no">🧝</div><div><div class="cb-nm">Still wrapped</div><div class="cb-sub">The elves mixed up the packs</div></div></div>
     <div class="cb-bd"><div class="cb-best">One of your own men is in here. As soon as another owner rips their pack, the elves swap him for one of theirs. If nobody comes within a day, he goes home to you.</div></div><div class="cb-ft">SmallBall.club Collector Cards</div></div></div>`;
   if (m.kind === "tour" || m.kind === "tph") return `<div class="cb" style="--f1:#c8901c;--f2:#132a52"><div class="cb-in"><div class="cb-hd"><div class="cb-no">🎟</div><div><div class="cb-nm">${esc(m.kind === "tour" ? (m.club || {}).n || m.n : m.n)}</div><div class="cb-sub">${esc(m.tour || "")}</div></div></div>
@@ -343,6 +345,7 @@ function cardHtml(m, club) {
   if (m.kind === "tour") return tourHtml(m);
   if (m.kind === "tph") return phHtml(m);
   if (m.kind === "leg") return legHtml(m);
+  if (m.kind === "soc") return soccerFront(m);
   if (m.kind === "hitem") return hiHtml(m);
   if (m.kind === "wrap") return `<div class="cc cwrap"><i></i><i></i><b>🧝</b><span>The elves have this one</span></div>`;
   if (m.kind === "gift") return giftHtml(m);
@@ -358,6 +361,7 @@ function cardHtml(m, club) {
       <div class="cc-foot">SmallBall.club Collector Cards · ${m.car ? "🗂 Career card" : m.ed === "season" ? "Season " + esc(m.season) + " · 📅 Season pack" : "Season " + SET_NAME + (m.air ? "" : ED[m.ed] || "")}${AIR(m)} · No. ${m.id}${m.par === "gold" ? " · " + m.serial + "/50" : m.par === "hawt" ? " · 🌭 " + m.hawtNo + "/" + (m.hawtOf || 12) : ""}</div></div>
     <div class="cc-shine"></div>${X ? LIGHTS : ""}</div>${m.par === "star" ? '<div class="cc-topper">🌟</div>' : m.par === "hawt" ? '<div class="cc-topper hd">🌭</div>' : ""}</div>`;
 }
-const PRETTY = (m) => `${m.g === "tk" ? TK_TOP(m) + ": " + m.n : m.g === "lefty" ? "🎅 Lefty Santa Small " + m.leftyNo + "/" + (m.of || 3) : m.g === "park" ? "🏟 Stadium " + m.parkNo + "/" + (m.of || 5) : m.g === "dt" ? "🏆 Golden Deluxe Trainer " + m.dtNo + "/" + (m.of || 3) : m.kind === "tour" ? "🎟 " + (m.tour || "Tournament") + " card" : m.kind === "hitem" ? "🎒 " + m.n : m.n}${m.par === "one" ? " 1 of 1" : m.par === "holo" ? " HOLO" : m.par === "gold" ? " Gold" + (m.serial ? " " + m.serial + "/50" : "") : m.par === "ref" ? " Refractor" : m.par === "dog" ? " Hot Dog" : m.par === "hawt" ? " HAWT DOG " + m.hawtNo + "/" + (m.hawtOf || 12) : ""}${VARS[m.va] ? " · " + VARS[m.va][0] + " " + VARS[m.va][1] : ""}${m.vis ? " with " + VIS_NAME[m.vis] : ""}`;
-const RANK = (m) => (m.par === "glizzy" ? 97 : m.g === "dt" ? 95 : m.g === "tk" ? 92 : m.g === "lefty" ? 93 : m.g === "park" ? 91 : m.par === "hawt" ? 90 : m.kind === "hitem" ? 25 : m.par === "one" ? 50 : m.par === "gold" ? 30 : m.par === "holo" ? 20 : m.par === "ref" ? 10 : m.par === "dog" ? 12 : 0) + (m.vis ? 15 : 0) + (VARS[m.va] ? 8 : 0);
+const SOCN = { day1: "Founding Club", xi: "First Eleven", win: "First Win", goal: "First Goal", hat: "Hat Trick", clean: "Clean Sheet" }, socT = (m) => SOCN[m.f || m.k];
+const PRETTY = (m) => `${m.kind === "soc" ? "⚽ " + m.n + (socT(m) ? ": " + socT(m) : "") : m.g === "tk" ? TK_TOP(m) + ": " + m.n : m.g === "lefty" ? "🎅 Lefty Santa Small " + m.leftyNo + "/" + (m.of || 3) : m.g === "park" ? "🏟 Stadium " + m.parkNo + "/" + (m.of || 5) : m.g === "dt" ? "🏆 Golden Deluxe Trainer " + m.dtNo + "/" + (m.of || 3) : m.kind === "tour" ? "🎟 " + (m.tour || "Tournament") + " card" : m.kind === "hitem" ? "🎒 " + m.n : m.n}${m.par === "one" ? " 1 of 1" : m.par === "holo" ? " HOLO" : m.par === "gold" ? " Gold" + (m.serial ? " " + m.serial + "/50" : "") : m.par === "ref" ? " Refractor" : m.par === "dog" ? " Hot Dog" : m.par === "hawt" ? " HAWT DOG " + m.hawtNo + "/" + (m.hawtOf || 12) : ""}${VARS[m.va] ? " · " + VARS[m.va][0] + " " + VARS[m.va][1] : ""}${m.vis ? " with " + VIS_NAME[m.vis] : ""}`;
+const RANK = (m) => (m.kind === "soc" && !m.d && !m.par ? { first: 9, day1: 8, xi: 7 }[m.k] || 0 : 0) + (m.par === "glizzy" ? 97 : m.g === "dt" ? 95 : m.g === "tk" ? 92 : m.g === "lefty" ? 93 : m.g === "park" ? 91 : m.par === "hawt" ? 90 : m.kind === "hitem" ? 25 : m.par === "one" ? 50 : m.par === "gold" ? 30 : m.par === "holo" ? 20 : m.par === "ref" ? 10 : m.par === "dog" ? 12 : 0) + (m.vis ? 15 : 0) + (VARS[m.va] ? 8 : 0);
 export { esc, J, FRAME, SEASON, SET_NAME, smooth, smoothIn, VIS_NAME, PAR, clubCol, initials, fitBack, backHtml, cardHtml, PRETTY, RANK, VARS };
