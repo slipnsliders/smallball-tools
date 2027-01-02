@@ -3,9 +3,11 @@
 //   openCard(m, { mine, extra })   m = the card. mine: it's in my own binder. extra(el) may add the page's own buttons to el
 // History, reactions and comments come from the trading relay (GET /trade?card=<id>, POST do:'rx', do:'post' t:'say'). Until the relay
 // answers with them those parts stay away and everything else works. #card=<id> on any of these pages opens that card (the share link).
-import { esc, cardHtml, backHtml, smoothIn, fitBack, FRAME, PRETTY, PAR } from "./card-view.mjs?v=22";
+import { shine, phoneTilt } from "./shine.mjs?v=1";
+import { foilOf } from "./foils.mjs?v=1";
+import { esc, cardHtml, backHtml, smoothIn, fitBack, FRAME, PRETTY, PAR } from "./card-view.mjs?v=23";
 import { RELAY, tradeId } from "./trades.mjs?v=4";
-import { canWant, holders, account, openWant } from "./want.mjs?v=11";
+import { canWant, holders, account, openWant } from "./want.mjs?v=12";
 
 const HOME = "https://smallball.club/cards/", RX = [["🔥", "Fire"], ["💀", "Dead"], ["⚾", "Baseball"], ["😱", "Wow"], ["🐐", "Greatest ever"], ["🌭", "Hot dog"]];
 const LS = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (_) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} } };
@@ -43,6 +45,7 @@ function dlg() {
     e.stopPropagation(); if (e.target === D) return D.close(); const b = e.target.closest("[data-cv]"); if (!b) return; const d = b.dataset.cv, me = X;
     if (d === "x") return D.close();
     if (d === "flip") return flip();
+    if (d === "tip") return tip(b);
     if (d === "rx") return react(b.dataset.e);
     if (d === "want") return openWant(X.m);
     if (d === "share") return share(b);
@@ -64,17 +67,20 @@ addEventListener("resize", sizeUp);
 // the card itself sits in a shadow root: the checklist and the real cards both use .cc
 function flip(first) {
   if (!first) X.flip = !X.flip; const m = X.m, club = m.club || { n: "", t: 0, st: 0 }, F = FRAME(club.st || 0), el = $(".cvw-cd"), S = el.firstElementChild.shadowRoot || el.firstElementChild.attachShadow({ mode: "open" });
-  S.innerHTML = `<link rel="stylesheet" href="${new URL("card-view.css?v=13", import.meta.url).href}"><style>*{box-sizing:border-box}.p{width:280px;height:402px;transform:scale(var(--cvk));transform-origin:0 0;color:#fff;text-align:left;font:400 16px/1.4 Inter,system-ui,sans-serif;--f1:${F[0]};--f2:${F[1]}}</style><div class="p">${X.flip ? backHtml(m, club) : cardHtml(m, club)}</div>`;
-  const fit = () => fitBack(S); smoothIn(S); fit(); const l = S.querySelector("link"); if (l) l.onload = fit; S.querySelectorAll("a").forEach((a) => a.addEventListener("click", (e) => e.stopPropagation()));
+  S.innerHTML = `<link rel="stylesheet" href="${new URL("card-view.css?v=14", import.meta.url).href}"><style>*{box-sizing:border-box}.p{width:280px;height:402px;transform:scale(var(--cvk));transform-origin:0 0;color:#fff;text-align:left;font:400 16px/1.4 Inter,system-ui,sans-serif;--f1:${F[0]};--f2:${F[1]}}</style><div class="p">${X.flip ? backHtml(m, club) : cardHtml(m, club)}</div>`;
+  const fit = () => fitBack(S); smoothIn(S); fit(); if (!X.flip) shine(S); const l = S.querySelector("link"); if (l) l.onload = fit; S.querySelectorAll("a").forEach((a) => a.addEventListener("click", (e) => e.stopPropagation()));
 }
+// 📱 tipping the phone: one tap turns it on for every card opened after that
+let TIP = false; const touch = () => matchMedia("(pointer:coarse)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches && "DeviceOrientationEvent" in window;
+async function tip(b) { b.disabled = true; TIP = await phoneTilt(() => { const r = D && D.open && $(".cvw-cd span"); return r && r.shadowRoot ? r.shadowRoot.querySelector(".cc.sh") : null; }); b.textContent = TIP ? "📱 Tip your phone" : "This phone can't. Drag the card instead."; }
 const act = (href, t, cls = "") => `<a class="cvw-b ${cls}" href="${esc(href)}">${t}</a>`, btn = (d, t, cls = "") => `<button type="button" class="cvw-b ${cls}" data-cv="${d}">${t}</button>`;
 export async function openCard(m, opt = {}) {
-  const me = (X = { m, id: tradeId(m), opt, st: opt.st || null, flip: false, all: false }), club = m.club || {}, sp = !!m.kind;
-  dlg(); D.innerHTML = `<button type="button" class="cvw-x" data-cv="x" aria-label="Close">✕</button><div class="cvw-g"><div class="cvw-l"><button type="button" class="cvw-cd" data-cv="flip" aria-label="Flip the card"><span></span></button><p class="cvw-s" style="margin:10px 0 0">Tap the card to flip it</p></div>
-    <div><h2 id="cvw-n">${m.kind === "wrap" ? "🧝 Still wrapped" : esc(PRETTY(m))}</h2><p>${m.kind === "wrap" ? "The elves are swapping this one." : esc([sp ? m.set || "" : club.n, m.mint ? "card #" + String(m.mint).padStart(4, "0") : "", sp ? m.when || "" : m.pos || ""].filter(Boolean).join(" · "))}</p><div class="cvw-p"></div><div class="cvw-tk"></div><div class="cvw-r cvw-q"></div><div class="cvw-r cvw-o" style="margin-top:12px"></div><div class="cvw-e" role="status"></div><div class="cvw-m"></div><div class="cvw-c"></div><div class="cvw-hh"></div><div class="cvw-tt"></div></div></div>`;
+  const f = foilOf(m), me = (X = { m, id: tradeId(m), opt, st: opt.st || null, flip: false, all: false }), club = m.club || {}, sp = !!m.kind;
+  dlg(); D.innerHTML = `<button type="button" class="cvw-x" data-cv="x" aria-label="Close">✕</button><div class="cvw-g"><div class="cvw-l"><button type="button" class="cvw-cd" data-cv="flip" aria-label="Flip the card"><span></span></button><p class="cvw-s" style="margin:10px 0 0">${f ? "Drag the card to tilt it. Tap it to flip it." : "Tap the card to flip it"}</p>${f && touch() && !TIP ? btn("tip", "📱 Tilt with my phone") : ""}</div>
+    <div><h2 id="cvw-n">${m.kind === "wrap" ? "🧝 Still wrapped" : esc(PRETTY(m))}</h2><p>${m.kind === "wrap" ? "The elves are swapping this one." : esc([sp ? m.set || "" : club.n, m.mint ? "card #" + String(m.mint).padStart(4, "0") : "", sp ? m.when || "" : m.pos || "", f ? f.n + " foil" : ""].filter(Boolean).join(" · "))}</p><div class="cvw-p"></div><div class="cvw-tk"></div><div class="cvw-r cvw-q"></div><div class="cvw-r cvw-o" style="margin-top:12px"></div><div class="cvw-e" role="status"></div><div class="cvw-m"></div><div class="cvw-c"></div><div class="cvw-hh"></div><div class="cvw-tt"></div></div></div>`;
   sizeUp(); flip(true); options(); body(); if (!D.open) D.showModal(); D.scrollTop = 0; $(".cvw-x").focus({ preventScroll: true });
   if (opt.extra) opt.extra($(".cvw-m"));
-  if (m.kind === "gift") import("./tickets.mjs?v=5").then((T) => { if (X === me) T.cardPanel($(".cvw-tk"), m, Object.assign({ mine: opt.mine }, opt.ticket)); }).catch(() => {});   // 🎟 a real ticket of yours: send it, gift it or keep it for later
+  if (m.kind === "gift") import("./tickets.mjs?v=6").then((T) => { if (X === me) T.cardPanel($(".cvw-tk"), m, Object.assign({ mine: opt.mine }, opt.ticket)); }).catch(() => {});   // 🎟 a real ticket of yours: send it, gift it or keep it for later
   account().then((a) => { if (X === me) { me.acc = a; options(); talk(); } });
   if (canWant(m)) holders(m).then((H) => { if (X === me) { me.H = H; copies(); } });
   if (me.id && !me.st) again(me);

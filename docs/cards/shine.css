@@ -1,0 +1,28 @@
+/* ✨ Rare cards tilt and shine (Benton, Jan 2, 2027: "Shiny cards looks so good!"). Our own foils, used with shine.mjs.
+   shine.mjs puts .sh + .sh-<foil> on a card's .cc and moves these: --mx --my = where the light is (0 to 1), --rx --ry = the tilt.
+   The foil sits behind a player and never over his name or numbers (on a picture card it thins out in the middle); only the soft glare goes over the whole card. */
+.cc.sh{--mx:.3;--my:.25;--rx:0deg;--ry:0deg;transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry))}
+.cc.sh.sh.sh{animation:none}
+.cc.sh.tilts{will-change:transform;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.cc.sh .cc-shine{display:none}
+.cc.sh .cc-spr{translate:calc((var(--mx) - .5)*-9px) calc((var(--my) - .5)*-6px)}
+.cc.sh .cc-park{translate:calc((var(--mx) - .5)*7px) calc((var(--my) - .5)*5px)}
+.sh-foil,.sh-dust,.sh-glare{position:absolute;inset:0;pointer-events:none}
+.lg-in.art>.sh-foil,.lg-in.art>.sh-dust{position:absolute;z-index:0}
+.sh :is(.lg-in,.dt-in,.gf-in,.pk-in){z-index:1}.sh :is(.lg-in:not(.art),.dt-in,.gf-in)>:is(.sh-foil,.sh-dust){position:absolute;z-index:-1}
+.sh .lg-in::before,.sh .lg-in::after,.sh .cc-in::after{display:none}
+.sh-foil,.sh-dust{mix-blend-mode:color-dodge;-webkit-mask-image:linear-gradient(#000 62%,transparent 74%);mask-image:linear-gradient(#000 62%,transparent 74%)}
+.sh .sk-in>.sh-foil,.sh .sk-in>.sh-dust{-webkit-mask-image:none;mask-image:none;bottom:36%}.cc:is(.sk,.rvc).sh .sh-foil{opacity:.5}
+/* picture cards: the face in the middle stays clear, and the foil is gone before the words start */
+.sh .lg-in>.sh-foil,.sh .lg-in>.sh-dust{-webkit-mask:radial-gradient(ellipse 46% 34% at 50% 32%,rgba(0,0,0,.14) 55%,#000),linear-gradient(#000 38%,transparent 54%);-webkit-mask-composite:source-in;mask:radial-gradient(ellipse 46% 34% at 50% 32%,rgba(0,0,0,.14) 55%,#000),linear-gradient(#000 38%,transparent 54%);mask-composite:intersect}
+.sh-glare{z-index:8;border-radius:inherit;mix-blend-mode:soft-light;background:radial-gradient(circle at calc(var(--mx)*100%) calc(var(--my)*100%),rgba(255,255,255,.85),rgba(255,255,255,.18) 32%,rgba(0,0,0,.32) 85%)}
+/* the foil itself: a pattern over colors, both from foils.mjs (shine.mjs writes one .sh-f-<id> rule for each foil in use) */
+.cc.sh .sh-foil{opacity:var(--sh-o);mix-blend-mode:var(--sh-m);background:var(--sh-p) var(--sh-at,calc(var(--mx)*-16px) calc(var(--my)*-12px))/var(--sh-s),var(--sh-r) calc(var(--mx)*100%) calc(var(--my)*100%)/var(--sh-rs,260% 260%);background-blend-mode:multiply}
+/* glitter: two sheets that slide past each other, so specks blink as the card turns */
+.cc.sh .sh-dust{opacity:var(--sh-d);background:var(--sh-dust-a) calc(var(--mx)*38px) calc(var(--my)*30px)/190px 190px,var(--sh-dust-b) calc(var(--mx)*-34px) calc(var(--my)*-26px)/190px 190px;background-blend-mode:multiply}
+/* the frame catches the light too */
+.cc.sh.sh-ref,.cc.sh.sh-holo,.cc.sh.sh-gold,.cc.sh.sh-one{background-size:280% 280%;background-position:calc(var(--mx)*100%) calc(var(--my)*100%)}
+.cc.sh.sh-gold{background-image:linear-gradient(125deg,#8a5a08,#ffe9a0 18%,#c8901c 30%,#fffbe2 44%,#b07a10 56%,#ffe08a 72%,#8a5a08)}
+.cc.sh.sh-one{background-image:linear-gradient(125deg,#0c0c0f,#3b3b44 16%,#c9a227 26%,#fff3c0 30%,#15151a 40%,#4a4a55 54%,#ffe9a0 62%,#15151a 72%,#0c0c0f);box-shadow:0 0 30px rgba(255,233,160,.5),0 14px 34px rgba(0,0,0,.55)}
+.cc.sh.sh-hawt{--hd:calc(var(--mx)*260deg + var(--my)*100deg)}
+@media (prefers-reduced-motion:reduce){.cc.sh{transform:none}}
