@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
 <!-- ⚽🗺 The Soccer Republic of SmallBall (Benton, Jan 2, 2027). LIVE: claims go to the bot (/republic), typed names show right away, and
      Benton takes them down on admin/. Towns, derbies and the land mask are towns.json (the bot reads it too). The page is app.js: change it = raise its ?v=.
-     Test: node tools/republic-test.mjs -->
+     The season at the top (#season) is worked out by the bot (discord-bot/art/season.mjs). Tests: node tools/republic-test.mjs, node tools/republic-season-test.mjs -->
 <style>
 :root{--bg:#0e1b33;--panel:#15264a;--edge:#34497a;--ink:#f4ebd9;--muted:#b6c0d6;--gold:#f2b705;--red:#ff8f7d}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -55,11 +55,14 @@ section{padding:34px 0 0}
 @media(max-width:600px){.cup{grid-template-columns:minmax(0,1fr)}.cup img{max-width:260px;margin:auto}}
 @media(max-width:480px){.pick button:nth-child(3){grid-column:1/-1}.bar input{flex-basis:100%}.item{grid-template-columns:44px minmax(0,1fr)}.act{grid-column:1/-1}}
 
-#cr{flex:none}.lnk{min-height:0;padding:4px 0;border:0;color:var(--gold);text-decoration:underline;font-weight:600;border-radius:4px}a{color:var(--gold)}.busy{opacity:.6}.ft a{white-space:nowrap}
+#cr{flex:none}.lnk{min-height:0;padding:4px 0;border:0;color:var(--gold);text-decoration:underline;font-weight:600;border-radius:4px}a{color:var(--gold)}.main{margin-top:22px}#season>h2+p{margin-top:6px}.sz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:20px 28px;margin-top:16px;align-items:start}.sz h3{margin-bottom:8px}.sz-two{display:grid;gap:20px}.sz .sz-t{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.sz-t th{color:var(--muted);font-weight:600;font-size:14px;text-align:right;padding:4px 5px}.sz-t td{border-top:1px solid var(--edge);padding:8px 5px;text-align:right}.sz-t :is(th,td):nth-child(2){text-align:left;width:100%;overflow-wrap:anywhere}.sz-t .in td:first-child{color:var(--gold);font-weight:700}.sz-t .me,.sz-g .me{color:#ffd95e;font-weight:700}
+.sz-d{display:flex;gap:8px;align-items:center;margin-bottom:6px}.sz-d b{flex:1;text-align:center}.sz-d button{min-width:44px}.sz-g{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:2px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--edge);overflow-wrap:anywhere}.sz-g>:first-child{text-align:right}.sz-g b{font-size:19px;white-space:nowrap}.sz-g small{grid-column:1/-1;text-align:center;color:var(--muted);font-size:14px}.sz-my{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:12px 14px;margin-top:12px;border:2px solid var(--gold);border-radius:12px}.sz-my a{text-decoration:none}.sz-c{font:400 24px/1.2 "Alfa Slab One",Rockwell,serif;color:var(--gold)}#season details{margin-top:16px}#season summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}#season li{margin:4px 0}#season ul{margin:0;padding-left:20px}
+.busy{opacity:.6}.ft a{white-space:nowrap}
 </style><script src="../assets/sitebar.js?v=20270102b" defer></script><link rel="stylesheet" href="../assets/one-style.css?v=1">
 </head><body>
 <main class="w">
 <div class="hd"><h1>Find your soccer club a home</h1><p>The Soccer Republic of SmallBall has towns looking for an FC. Pick a spot on the map, then <strong>name the town, your club and your mascot</strong>. <b id="spots"></b></p></div>
+<section id="season" class="card"></section>
 <div class="main">
 <div><div id="map"><img src="img/map.webp" alt="Map of the Soccer Republic of SmallBall and its five regions" width="1024" height="1024"><div id="regs"><span style="left:38.6%;top:22.3%">The Iron Coast</span><span style="left:72.8%;top:25.6%">The Capital Basin</span><span style="left:29.8%;top:42%">The High Ridges</span><span style="left:44.6%;top:37.9%">Coal &amp; Timber Belt</span><span style="left:64.9%;top:67.9%">Sunbelt &amp; Southern Bay</span></div><div id="pins"></div></div>
 <div class="key"><span>Open</span><span class="t">Taken</span><span class="n">Yours</span></div></div>
@@ -68,7 +71,7 @@ section{padding:34px 0 0}
 <section><h2>All the towns</h2>
 <div class="bar"><input id="q" type="search" placeholder="Find a town, club or owner" aria-label="Find a town, club or owner"><button data-f="all">All</button><button data-f="open">Open</button><button data-f="taken">Taken</button></div>
 <div class="regs" id="list"></div></section>
-<section><div class="card cup"><img src="img/trophy.webp" loading="lazy" width="543" height="520" alt="The Republic Shield, a round silver and gold trophy with a gold soccer ball in the middle"><div><h2>The Republic Shield</h2><p>The top clubs play for it at the end of Season 1. Each region has its own panel: an anchor, a column, a mountain, crossed axes and a palm in the sun.</p><p>The winner’s name goes on the plinth. Every plate is still blank.</p></div></div></section>
-<div class="ft">Any star level can join. Each owner can bring up to 2 clubs, in different regions. Season 1 has 20 spots, and first clubs get in before second clubs. The start date isn’t set yet. Names show on the map right away; ones that don’t belong here get taken down. Want matches today? <a href="../cup/">Play Keep the Cup</a></div>
+<section><div class="card cup"><img src="img/trophy.webp" loading="lazy" width="543" height="520" alt="The Republic Shield, a round silver and gold trophy with a gold soccer ball in the middle"><div><h2>The Republic Shield</h2><p>The top clubs play for it on the last days of every season. Each region has its own panel: an anchor, a column, a mountain, crossed axes and a palm in the sun.</p><p>The winner’s name goes on the plinth. Every plate is still blank.</p></div></div></section>
+<div class="ft">Any star level can join. Each owner can bring up to 2 clubs, in different regions. Names show on the map right away; ones that don’t belong here get taken down. Want matches today? <a href="../cup/">Play Keep the Cup</a></div>
 </main>
-<script src="../assets/code-sent.js?v=1"></script><script src="app.js?v=1"></script></body></html>
+<script src="../assets/code-sent.js?v=1"></script><script src="app.js?v=2"></script></body></html>

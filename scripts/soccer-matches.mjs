@@ -30,6 +30,8 @@ async function api(p) {
 const old = readJ(OUT, { matches: [] }), cache = (CACHE && readJ(CACHE, null)) || { played: {}, wait: {} };
 const full = !(now - (cache.at || 0) < 10 * 60e3); if (full) cache.played = {};
 const inCharge = () => { try { const f = arg("board", ""), b = JSON.parse(f ? fs.readFileSync(f, "utf8") : execFileSync("git", ["show", "origin/main:docs/cup/board.json"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })); return (b.charges || []).map((c) => +c.ch.no).filter((n) => n > 0); } catch { return []; } };
+// the clubs of a Soccer Republic season that is on (smallball.club/republic/): always asked too, so no league match waits for the next full reading
+const inSeason = async () => { if (BASE !== "https://play.smallball.com") return []; try { const z = (await (await fetch("https://smallball-bot.bamafan425.workers.dev/republic", { signal: AbortSignal.timeout(15000) })).json()).season; return ["on", "cup"].includes(z.phase) ? Object.keys(z.sb).map(Number) : []; } catch { return []; } };
 const rows = new Map((old.matches || []).map((m) => [m[0], m])), wait = {}, played = {}, had = new Set([...rows.values()].map((m) => m[0] + (m[8] ? "+" : "")));   // a match whose Play time turns up later counts as news
 const see = (m) => {
   if (!m || m.match_id == null || m.status === "failed") return;
@@ -42,7 +44,7 @@ try {
   for (const s of ["new", "played", "stars", "name"]) { const l = (await api(`/clubs?sort=${s}&limit=200&q=`)).clubs; if (!Array.isArray(l) || !l.length) throw new Error("No club list."); l.forEach((c) => clubs.set(+c.club_id, c.record?.played ?? 0)); if (l.length < 200) { all = true; break; } }
   const ask = new Set([...clubs].filter(([id, n]) => n !== (cache.played[id] ?? 0)).map(([id]) => id));
   for (const [id, [home, until]] of Object.entries(cache.wait)) { wait[id] = [home, until]; if (until <= Date.now()) ask.add(home); }
-  inCharge().forEach((id) => ask.add(id));
+  inCharge().concat(await inSeason()).forEach((id) => ask.add(id));
   if (full && !all) { for (const id of Object.keys(readJ(path.join(path.dirname(OUT), "founders.json"), {}).clubs || {})) if (!clubs.has(+id)) ask.add(+id); for (const m of rows.values()) for (const id of [m[1], m[2]]) if (!clubs.has(id)) ask.add(id); }   // clubs the lists leave out
   for (const id of ask) { const l = (await api(`/clubs/${id}/matches`)).matches; if (!Array.isArray(l)) continue; l.forEach(see); }
   for (const [id, n] of clubs) played[id] = n;

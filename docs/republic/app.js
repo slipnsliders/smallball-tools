@@ -13,10 +13,11 @@
   const [M, LIVE, FND] = await Promise.all([file('towns.json'), api('/republic'), file('../soccer/founders.json')]);
   if (!M || !LIVE.ok) { $('panel').innerHTML = '<p class="note" style="margin:0">' + esc((LIVE && LIVE.error) || 'The map didn’t load.') + ' Reload the page to try again.</p>'; $('panel').removeAttribute('aria-busy'); return; }
   const R = M.regions, CLUBS = (FND && FND.clubs) || {};
-  let ME = store.get('sbx-alerts-me'), T = [], DB = [], MINE = [], busy = false; if (ME && !(ME.e && ME.k)) ME = null;
+  let ME = store.get('sbx-alerts-me'), T = [], DB = [], MINE = [], busy = false, Z = { phase: 'none', min: 8, cap: 20, next: 1 }; if (ME && !(ME.e && ME.k)) ME = null;
   // S: sel = the open town, mode = claim | invent, f = what's typed, ed = the club whose claim is being changed, step = '' | email | code (signing in)
   const S = { sel: '0', mode: 'claim', f: {}, ed: '', step: '', then: null, flt: 'all', q: '', err: '', msg: '' };
-  function take(clubs, mine) {
+  function take(clubs, mine, z) {
+    if (z) Z = z;
     if (mine) MINE = mine; const by = {}; clubs.forEach((c) => { by[c.t] = c; });
     const row = (t, c) => Object.assign({}, t, { was: t.n, n: c ? c.town : t.n, c: c || null, mine: !!c && MINE.includes(c.no) });
     T = M.towns.map((t) => row(t, by[t.id])).concat(clubs.filter((c) => c.made).map((c) => Object.assign(row({ id: c.t, n: c.made.n, z: '', ...c.made }, c), { made: true })));
@@ -73,10 +74,44 @@
     $('pins').innerHTML = T.filter((x) => !(inv && S.ed && x.c && x.c.no === S.ed)).map((x) => { const on = !inv && x.id === S.sel; return `<button class="pin ${x.mine ? 'mine' : x.c ? 'taken' : ''}${on ? ' sel' : ''}" style="${pos(x)}" data-t="${esc(x.id)}" aria-label="${esc(x.n)}, ${x.c ? 'home of ' + esc(x.c.club) : 'open'}"><i>${esc(on && (!x.c || S.ed) && f.own && tidy(f.name) ? tidy(f.name) : x.n)}</i></button>`; }).join('') + (inv && f.x != null ? `<span class="pin new sel" style="${pos(f)}"><i>${esc(f.name || 'Your town')}</i></span>` : '');
   }
   function rest() {
+    season();
     const n = T.filter((x) => x.c).length, q = S.q.toLowerCase(); $('spots').textContent = n ? `${n} ${n === 1 ? 'club has' : 'clubs have'} a home so far.` : 'Be the first.';
     document.querySelectorAll('[data-f]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.f === S.flt));
     $('list').innerHTML = R.map((r, i) => { const l = T.filter((x) => x.r === i && (S.flt === 'all' || (S.flt === 'open') === !x.c) && [x.n, x.was].concat(x.c ? [x.c.club, x.c.owner, x.c.masc, x.c.sb, x.c.no] : []).join(' ').toLowerCase().includes(q)); return l.length ? `<div><h3>${esc(r)}</h3>${l.map((x) => `<button class="town" data-t="${esc(x.id)}" data-go="1">${crest(x.a, x.b, x.n)}${esc(x.n)}<span>${x.c ? esc(x.c.club) : 'Open'}</span></button>`).join('')}</div>` : ''; }).join('') || '<p class="note">No town matches that.</p>';
-    const m = ours(); $('mine').innerHTML = (m.map((x) => `<div class="item">${crest(x.a, x.b, x.n)}<div><b>${esc(x.c.club)}</b><p>${esc(x.n)}, ${esc(R[x.r])}.${x.c.masc ? ' Mascot: ' + esc(x.c.masc) + '.' : ''}${x.c.sb !== x.c.club ? ' On SmallBall it’s ' + esc(x.c.sb) + '.' : ''}${x.c.second ? ' As your second club, it plays Season 1 if a spot is left.' : ''}</p></div><div class="act"><button data-edit="${esc(x.c.no)}">Change</button><button data-drop="${esc(x.c.no)}">Give up</button></div></div>`).join('') || `<p>${ME ? 'No home yet. Pick a town on the map.' : 'Claimed a town already? Sign in to change it.'}</p>`) + (m.length === 1 ? '<p class="note">You can bring one more club, in a different region.</p>' : '') + `<p class="note">${ME ? 'Signed in as ' + esc(ME.e) + '. <button class="lnk" data-do="leave">Sign out</button>' : '<button class="lnk" data-do="sign">Sign in</button>'}</p>`;
+    const m = ours(); $('mine').innerHTML = (m.map((x) => `<div class="item">${crest(x.a, x.b, x.n)}<div><b>${esc(x.c.club)}</b><p>${esc(x.n)}, ${esc(R[x.r])}.${x.c.masc ? ' Mascot: ' + esc(x.c.masc) + '.' : ''}${x.c.sb !== x.c.club ? ' On SmallBall it’s ' + esc(x.c.sb) + '.' : ''}${x.c.second ? ' As your second club, it gets a spot after everybody’s first.' : ''}</p></div><div class="act"><button data-edit="${esc(x.c.no)}">Change</button><button data-drop="${esc(x.c.no)}">Give up</button></div></div>`).join('') || `<p>${ME ? 'No home yet. Pick a town on the map.' : 'Claimed a town already? Sign in to change it.'}</p>`) + (m.length === 1 ? '<p class="note">You can bring one more club, in a different region.</p>' : '') + `<p class="note">${ME ? 'Signed in as ' + esc(ME.e) + '. <button class="lnk" data-do="leave">Sign out</button>' : '<button class="lnk" data-do="sign">Sign in</button>'}</p>`;
+  }
+  // the season: what's on, the tables, the Shield (all worked out by the bot, discord-bot/art/season.mjs)
+  const ET = (t, o) => new Intl.DateTimeFormat('en-US', Object.assign({ timeZone: 'America/New_York' }, o)).format(t), dOf = (t) => ET(t, { weekday: 'long', month: 'short', day: 'numeric' }), nmOf = (n) => { const x = T.find((t) => t.c && t.c.no === n); return x ? x.c.club : (Z.sb || {})[n] || 'Club ' + n; };
+  const KO = { q: 'Quarterfinal', s: 'Semifinal', f: 'The final' }, dayOf = (g) => (g.rd == null ? g.day : g.rd), name = (n) => `<span${MINE.includes(n) ? ' class="me"' : ''}>${n ? esc(nmOf(n)) : 'To be decided'}</span>`, todayIs = () => Math.max(0, Z.days.filter((t) => t <= Date.now()).length - 1);
+  function gRow(g) {
+    const at = (n) => (T.find((t) => t.c && t.c.no === n) || {}).id, x = at(g.h), y = at(g.a), d = x && y && DB.find((q) => (q.a === x && q.b === y) || (q.b === x && q.a === y));
+    const n = [g.rd == null ? KO[g.id[0]] + ', ' + dOf(Z.days[g.day]) : '', d ? d.t : '', g.nil ? 'Never played, counts as 0-0' : '', g.hi ? nmOf(g.w) + ' went through on the higher place' : '', g.by ? 'Score put in by hand' : '', g.rd == null && g.g && !g.w ? 'Level. Play again today' : ''].filter(Boolean).join(' · ');
+    return `<div class="sz-g">${name(g.h)}<b>${g.g ? g.g[0] + ' - ' + g.g[1] : g.nil ? '0 - 0' : 'v'}</b>${name(g.a)}${n ? `<small>${esc(n)}</small>` : ''}</div>`;
+  }
+  const HOW = () => `<details${Z.phase === 'none' || Z.phase === 'set' ? ' open' : ''}><summary>How a season works</summary><ul><li>It lasts two weeks. With 8 to 12 clubs there’s one table. With 13 to 20 there’s a North and a South.</li><li>You play every club in your table once. Each match has its day, and you can make it up until the league closes.</li><li><b>Either owner starts it:</b> open the other club’s page in SmallBall Soccer and play an exhibition. The first match between you from that day on is the one that counts.</li><li>Nobody reports anything. The score shows up here a few minutes after the showing ends.</li><li>A win is 3 points and a draw is 1. A match nobody plays counts as 0-0.</li><li>Then the top clubs play for the Republic Shield, one round a day. If it’s level, play again the same day. If it’s still level, or nobody played, the club that finished higher goes through.</li><li>Days run midnight to midnight Eastern.</li></ul></details>`;
+  // the two clubs of an owner who's signed in: what to play next
+  function nextUp(m, G, today) {
+    const L = G.filter((g) => (g.h === m || g.a === m) && !g.w && !g.nil && (!g.g || g.rd == null)), g = L[0]; if (!g) return ''; const o = g.h === m ? g.a : g.h, on = Date.now() >= Z.days[dayOf(g)], end = g.rd == null ? Z.days[g.day + 1] : Z.lc, late = L.filter((x) => dayOf(x) < today).length;
+    return `<div class="sz-my"><div><b>${esc(nmOf(m))} v ${esc(nmOf(o))}</b><br>${on ? `Ready to play, until the end of ${esc(dOf(end - 1))}.${late > 1 ? ' You have ' + late + ' matches to make up.' : ''}` : 'Opens ' + esc(dOf(Z.days[dayOf(g)])) + '.'}</div>${on ? `<a class="b one-play" href="https://play.smallball.com/soccer#/club/${esc(o)}" target="_blank" rel="noopener">Open their club page</a>` : ''}</div>`;
+  }
+  const tab = (t) => `<div><h3>${esc(t.name)}</h3><table class="sz-t"><thead><tr><th></th><th>Club</th><th title="Played">P</th><th title="Won">W</th><th title="Drawn">D</th><th title="Lost">L</th><th title="Goal difference">GD</th><th title="Points">Pts</th></tr></thead><tbody>${t.rows.map((r, i) => `<tr${i < 4 ? ' class="in"' : ''}><td>${i + 1}</td><td>${name(r.no)}</td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.f - r.a > 0 ? '+' : ''}${r.f - r.a}</td><td><b>${r.pts}</b></td></tr>`).join('')}</tbody></table></div>`;
+  function season() {
+    const el = $('season'), P = Z.phase, n = T.filter((x) => x.c).length, more = n < Z.min, need = more ? `It needs ${Z.min} clubs to start, and ${n || 'none'} ${n === 1 ? 'has' : 'have'} signed up.` : `${n} clubs are signed up.`, last = (Z.past || []).slice(-1)[0]; let h = '';
+    if (P === 'none') h = `<h2>Season ${Z.next} is coming</h2><p>The start date isn’t set yet. ${need} There’s room for ${Z.cap}.</p>`;
+    else if (P === 'late') h = `<h2>Season ${Z.n} is waiting for clubs</h2><p>${need} A new start date is coming.</p>`;
+    else if (P === 'set') {
+      const out = ours().filter((x) => !Z.in.includes(x.c.no)).map((x) => x.c.club).join(' and '); h = `<h2>Season ${Z.n} starts ${esc(dOf(Z.at))}</h2>`;
+      h += Date.now() >= Z.draw ? `<p>${more ? need + ' The matches are drawn as soon as there are enough.' : 'The matches are being drawn. Look again in a few minutes.'}</p>` : `<p>${need} Sign up by the end of ${esc(dOf(Z.draw - 1))}, Eastern time. Then the matches are drawn.${out ? ' All ' + Z.cap + ' spots are full right now, so ' + esc(out) + ' waits for one to open.' : ''}</p>`;
+    } else {
+      const today = todayIs(), end = Z.shield[1] - 1, G = Z.games.concat(Z.ko), todo = Z.ko.length ? [] : Z.games.filter((g) => !g.g && g.rd < today), late = MINE.filter((m) => !Z.sb[m]); if (S.day == null || (S.day < 0 && !todo.length)) S.day = Math.min(today, end);
+      h = `<h2>Season ${Z.n}</h2>` + (P === 'done' ? `<p class="sz-c">🏆 ${esc(nmOf(Z.champ))} won the Republic Shield</p>` : `<p>${P === 'drawn' ? 'The matches are drawn. Day 1 is ' + esc(dOf(Z.at)) + '.' : P === 'cup' ? 'The Republic Shield is on. The final is ' + esc(dOf(Z.days[end])) + '.' : `It’s day ${today + 1}. The league closes at the end of ${esc(dOf(Z.lc - 1))}, Eastern time.`}</p>`);
+      if (P !== 'done') h += MINE.map((m) => nextUp(m, G, today)).join('');
+      const day = S.day < 0 ? todo : G.filter((g) => dayOf(g) === S.day), rest = S.day >= 0 && S.day < Z.shield[0] && day.length ? Object.keys(Z.sb).filter((x) => !day.some((g) => g.h === x || g.a === x)) : [];
+      const games = `<div><div class="sz-d"><button data-day="-1" aria-label="The day before"${S.day <= 0 ? ' disabled' : ''}>‹</button><b>${S.day < 0 ? 'Still to make up' : `Day ${S.day + 1}, ${esc(ET(Z.days[S.day], { weekday: 'short', month: 'short', day: 'numeric' }))}${S.day === Z.derby ? '<br>Derby Saturday' : ''}`}</b><button data-day="1" aria-label="The day after"${S.day < 0 || S.day >= end ? ' disabled' : ''}>›</button></div>${day.map(gRow).join('') || `<p class="note">${S.day >= Z.shield[0] ? 'The Republic Shield. Who plays is settled when the league closes.' : 'No new matches. It’s a day to make up the ones you missed.'}</p>`}${rest.length && rest.length < 3 ? `<p class="note">Day off: ${rest.map((x) => esc(nmOf(x))).join(' and ')}.</p>` : ''}${todo.length ? `<button data-day="todo" aria-pressed="${S.day < 0}" style="margin-top:10px">${todo.length} still to make up</button>` : ''}</div>`;
+      h += `<div class="sz">${Z.ko.length ? `<div><h3>The Republic Shield</h3>${Z.ko.map(gRow).join('')}</div>` : ''}${games}<div class="sz-two">${Z.tables.map(tab).join('')}</div></div>${Z.ko.length ? '' : `<p class="note">The top 4 ${Z.tables.length > 1 ? 'of each table ' : ''}play for the Republic Shield.</p>`}${late.length ? `<p class="note">${esc(late.map(nmOf).join(' and '))} signed up after the draw, and can play from the next season.</p>` : ''}`;
+    }
+    if (last) h += `<p class="note">Last season’s Republic Shield went to ${esc(T.some((t) => t.c && t.c.no === last.champ) ? nmOf(last.champ) : last.sb)}.</p>`;
+    const was = el.querySelector('details'), o = was && was.open, p = el.dataset.p === P; el.dataset.p = P; el.innerHTML = h + HOW(); if (was && p) el.querySelector('details').open = o;
   }
   const draw = () => { panel(); pins(); rest(); }, show = () => { if (innerWidth <= 860) $('panel').scrollIntoView({ block: 'start' }); };
   const keep = () => ({ owner: S.f.owner, club: S.f.club }), fresh = (m) => { S.f = keep(); S.ed = ''; S.step = ''; S.then = null; S.err = S.msg = ''; if (m) S.mode = m; };
@@ -88,9 +123,9 @@
   }
   async function ask(body) {   // one thing at a time; answers true when it went through
     if (busy) return false; busy = true; S.err = ''; panel(); const r = await api('/republic', Object.assign({ email: ME.e, k: ME.k }, body)); busy = false;
-    if (r.ok) { take(r.clubs, r.mine); return true; }
+    if (r.ok) { take(r.clubs, r.mine, r.season); return true; }
     if (r.signin) { ME = null; store.set('sbx-alerts-me', null); MINE = []; S.step = 'email'; S.then = body.do === 'me' ? null : body; rest(); panel(); return false; }
-    bad(r.error || 'That didn’t go through. Try again in a minute.'); api('/republic').then((l) => { if (l.ok) { take(l.clubs); pins(); rest(); } }); return false;
+    bad(r.error || 'That didn’t go through. Try again in a minute.'); api('/republic').then((l) => { if (l.ok) { take(l.clubs, 0, l.season); pins(); rest(); } }); return false;
   }
   async function claim(body) {
     store.set(DRAFT, { b: body, s: { mode: S.mode, sel: S.sel, ed: S.ed, f: S.f }, at: Date.now() });
@@ -121,6 +156,7 @@
   document.addEventListener('click', async (e) => {
     const b = e.target.closest('button'); if (!b || busy) return; const d = b.dataset;
     if (d.t != null) { fresh('claim'); S.sel = d.t; draw(); if (d.go) $('map').scrollIntoView({ block: 'center' }); else show(); }
+    else if (d.day) { const t = Math.min(todayIs(), Z.shield[1] - 1); S.day = d.day === 'todo' ? (S.day < 0 ? t : -1) : S.day + +d.day; season(); }
     else if (d.m) { if (S.mode !== d.m || S.ed) { fresh(d.m); draw(); if (d.m === 'invent' && innerWidth <= 860) $('map').scrollIntoView({ block: 'start' }); } }
     else if (d.own != null) { S.f.own = +d.own; S.err = S.msg = ''; panel(); pins(); if (S.f.own) $('name').focus(); }
     else if (d.cm) { S.f.cm = d.cm; S.err = S.msg = ''; panel(); if (d.cm === 'own') $('cname').focus(); }
@@ -147,13 +183,14 @@
   });
   $('q').addEventListener('input', (e) => { S.q = e.target.value; rest(); });
   $('panel').addEventListener('submit', (e) => { e.preventDefault(); if (busy) return; if (e.target.id === 'sign') sign(); else submit(); });
-  document.addEventListener('visibilitychange', async () => { if (document.hidden || busy) return; const l = await api('/republic'); if (l.ok && !busy) { take(l.clubs); pins(); rest(); } });   // somebody may have claimed meanwhile; what's being typed stays
+  const again = async () => { if (document.hidden || busy) return; const l = await api('/republic'); if (l.ok && !busy) { take(l.clubs, 0, l.season); pins(); rest(); } };
+  setInterval(() => { if (Z.phase === 'on' || Z.phase === 'cup') again(); }, 12e4); document.addEventListener('visibilitychange', again);   // somebody may have claimed meanwhile; what's being typed stays
   const dl = document.createElement('datalist'); dl.id = 'clubs'; dl.innerHTML = Object.keys(CLUBS).sort((a, b) => CLUBS[a].n.localeCompare(CLUBS[b].n)).map((n) => `<option value="${esc(CLUBS[n].n)} · ${n}">`).join(''); document.body.append(dl);
 
-  take(LIVE.clubs); const D = store.get(DRAFT), Q = new URLSearchParams(location.search).get('club');
+  take(LIVE.clubs, 0, LIVE.season); const D = store.get(DRAFT), Q = new URLSearchParams(location.search).get('club');
   const first = T.find((x) => !x.c); if (first) S.sel = first.id; if (Q && /^\d{3,9}$/.test(Q)) S.f.club = Q;
   if (D && D.b && D.s && Date.now() - D.at < 18e5 && tn(D.s.sel)) { Object.assign(S, { mode: D.s.mode, sel: D.s.sel, ed: D.s.ed, f: D.s.f || {} }); if (!ME && SENT.get()) S.then = D.b; } else if (D) store.set(DRAFT, null);
   if (!ME && SENT.get()) { S.step = 'code'; SENT.show('code'); }
   draw();
-  if (ME) { const r = await api('/republic', { do: 'me', email: ME.e, k: ME.k }); if (r.ok) { take(r.clubs, r.mine); pins(); rest(); if (!S.step && !$('panel').contains(document.activeElement)) panel(); } else if (r.signin) { ME = null; store.set('sbx-alerts-me', null); rest(); } }
+  if (ME) { const r = await api('/republic', { do: 'me', email: ME.e, k: ME.k }); if (r.ok) { take(r.clubs, r.mine, r.season); pins(); rest(); if (!S.step && !$('panel').contains(document.activeElement)) panel(); } else if (r.signin) { ME = null; store.set('sbx-alerts-me', null); rest(); } }
 })();
