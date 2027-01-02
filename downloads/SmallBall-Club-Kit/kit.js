@@ -154,7 +154,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.477.0";   // filled in by the build
+  const KIT_VERSION = "1.478.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4459,6 +4459,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.478.0", d: "Jan 2", sw: ["socdrills"], items: ["📍 <b>Every ST++ station says what it trains</b> (soccer). The skills are painted under its name on the field, and on phones the Stations tab lists them too."] },
     { v: "1.477.0", d: "Jan 2", sw: ["clans"], items: ["🛡️ <b>Clan tags on soccer clubs.</b> If an owner is in a clan, the tag now sits next to the soccer club's name too, and opens the clan's page. It's the same clan as in baseball, so there's nothing to join again.", "🧰 <b>My Clan is in the 🧰 menu</b> on every soccer page."] },
     { v: "1.476.0", d: "Jan 2", k: "big", t: "⚽ THE REST OF CLUB KIT SOCCER", sw: ["socskins", "socfans", "sochead", "socsquad", "socstars", "soclog", "socfin", "socguide", "socbooth"], items: ["🏟 <b>Four more grounds to watch on:</b> Big Night, The Old Ground, South American and Cape Verde. Pick one under Options in a match. Goals set off fireworks in the club's colors, and each club gets its own loud end with flags and flares.", "📌 <b>The score stays in view:</b> scroll down a match and the scoreboard sticks at the top, down to one thin row.", "🪪 <b>The soccer team page matches baseball's:</b> one box with the stars, kit, buttons and season numbers, and a Skills / Stats / All switch over your men.", "⭐ <b>Star decimals, tier colors and 2005 star stacks</b> on the soccer pages.", "📜 <b>Soccer Training Log:</b> a Skill Board, a Gains & Loss Factory, and Learn & Forget for your own men. Gains and losses start counting on your first visit, in that browser.", "✅ <b>Finish training</b> in both trainers waits for the last reps to save, then shows what every man gained. A short walk-through explains the stations the first time.", "🎙 <b>The soccer booth:</b> Miles, Boots and Gunnar call the match out loud. It's silent until you press Booth under Options.", "🎨 Every man in a match has his own skin tone again. SmallBall's match page was giving them all the same one."] },
     { v: "1.475.0", d: "Jan 2", sw: ["socdrills"], items: ["📍 <b>“Send him to” works for every man now (soccer trainers).</b> It used to turn away a man with under 5 TP while carrying him worked. If he can’t go, it says why.", "🪪 <b>Click a man and his card opens in the soccer Standard Trainer too,</b> on phones and computers, with Send him to always in view.", "🎯 <b>The shooting line keeps its order.</b> One man shoots until his TP is gone, and the list says who is Shooting and who is On deck."] },
