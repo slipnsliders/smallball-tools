@@ -1,21 +1,37 @@
 {
-  "_about": "Front-page story for the Morning Round-Up. It leads the paper only on 'day' (Eastern date). {games} {players} {clubs} {parks} are filled from realstats/index.json when the paper is made. fh/f = an optional list of findings (facts only), q = an optional reader quote. Tournament Central 3.97+ (f needs 3.98). img = a picture over the story (smallball.club only), alt = its words, btn = a big button to u in place of the ut link (4.68+).",
-  "day": "2026-12-28",
+  "_about": "Front-page story for the Morning Round-Up. It leads the paper only on 'day' (Eastern date). {games} {players} {clubs} {parks} are filled from realstats/index.json when the paper is made. fh/f = an optional list of findings (facts only), q = an optional reader quote. Tournament Central 3.97+ (f needs 3.98). img = a picture over the story (smallball.club only), alt = its words, btn = a big button to u in place of the ut link (4.68+). lk = more links under the button, [words, address] each (smallball.club or YouTube, 4.76+).",
+  "day": "2027-01-02",
   "k": "🏆 The Weekend Sim Cup",
-  "h": "Tournaments are back. They just look different.",
-  "d": "Meet the Weekend Sim Cup, the new age live tournament. There's no time commitment: no scheduling, no waiting on an opponent and no forfeits. A computer plays the games, and SBSN shows them live on Friday at 9:10 PM Eastern, and Saturday and Sunday at 8 PM. Watch your club make its run, or just check the score in the morning. All you have to do is say yes.",
-  "fh": "What you need to know",
-  "f": [
-    "Sign-ups close Friday, January 1, at 6 PM Eastern. It's free, any club is welcome, and you can enter as many as you like.",
-    "Four brackets: Elite (8★ and up, one club per owner), 8 to 10★, 5 to 7.9★ and under 5★. Lose twice and you're out.",
-    "The top 4 in every bracket win real SmallBall tickets. The Elite champion gets a Stadium ticket, and this weekend only, the under 5★ champion gets a Deluxe Trainer ticket. Everyone else in the top 4 gets a Quick Train ticket.",
-    "Every club starts fully rested, so you don't have to save anybody.",
-    "The smart move: play one last Good Match game on Friday, a few hours before 6 PM Eastern. We copy your lineup and skills from your club's latest one, so that locks in your newest training. (Your club needs at least one since December 15.)",
-    "OK, let's just admit it: this isn't official SmallBall. The games are simulated, and nothing here counts on your real club. The prize tickets are real, though."
+  "h": "Night 1 is in the books. Missed it? Watch it now.",
+  "d": "The first Weekend Sim Cup opened Friday night with 106 games across four brackets, all called by Mack and Dewey on SBSN. Watch the full broadcast in three parts on YouTube. Or pick any one of the 106 games and watch it on the new SimBall player: every pitch, or just the highlights.",
+  "lk": [
+    [
+      "Broadcast, part 1",
+      "https://youtu.be/R6cgAjV78F0"
+    ],
+    [
+      "Part 2",
+      "https://youtu.be/CFgpJQahnqA"
+    ],
+    [
+      "Part 3",
+      "https://youtu.be/TUZFCYwoeM0"
+    ],
+    [
+      "Watch any single game",
+      "https://smallball.club/simcup/replay/"
+    ]
   ],
-  "u": "https://smallball.club/simcup/",
-  "ut": "Sign up your clubs",
-  "btn": "Just say yes! Sign up your clubs",
+  "fh": "What's next",
+  "f": [
+    "Night 2 is tonight, Saturday, at 8 PM Eastern, live on SBSN. The finals are Sunday at 8 PM Eastern.",
+    "Lose twice and you're out, so every club still playing is one or two losses from the end.",
+    "Had a club in it? Your results are further down in this paper. Every bracket and box score is at smallball.club/simcup.",
+    "These are simulated games run by fans, not official SmallBall. The prize tickets are real."
+  ],
+  "u": "https://smallball.club/simcup/night1/",
+  "ut": "Watch the full broadcast",
+  "btn": "▶ Watch the full broadcast",
   "img": "https://smallball.club/simcup/img/share.jpg",
   "alt": "The Weekend Sim Cup: the trophy on the desk, with a game on the big screen"
 }
