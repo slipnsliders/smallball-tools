@@ -117,7 +117,7 @@ const COMMANDS = [
 const ROUTE = { help: 'local', clan: 'clan', card: 'card', signup: 'tourney', withdraw: 'tourney', autosignup: 'tourney', entry: 'tourney', join: 'tourney', myclubs: 'tourney', name: 'tourney', fan: 'tourney', squad: 'tourney', league: 'tourney', bracket: 'bracket', challenges: 'bracket', charge: 'hill', item: 'hill', bet: 'hill', reach: 'hill', stars: 'hill', hillname: 'hill', use: 'hill', me: 'hill', gang: 'hill', cup: 'cup' };
 
 export default {
-  async scheduled(ev, env, ctx) { ctx.waitUntil(refreshPanels(env, {})); ctx.waitUntil(syncCommands(env)); if (clanKV(env)) ctx.waitUntil(simCupNow(clanKV(env)).catch(() => {})); if (skinKV(env)) ctx.waitUntil(skinHeal(env)); },
+  async scheduled(ev, env, ctx) { ctx.waitUntil(refreshPanels(env, {})); ctx.waitUntil(cupPanel(env)); ctx.waitUntil(syncCommands(env)); if (clanKV(env)) ctx.waitUntil(simCupNow(clanKV(env)).catch(() => {})); if (skinKV(env)) ctx.waitUntil(skinHeal(env)); },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (req.method === 'GET' && url.pathname === '/register') return register(env, url.searchParams.get('key'));
@@ -144,8 +144,8 @@ export default {
       return new Response(await r.text(), { status: r.status, headers: { 'content-type': 'application/json' } });
     }
     if (url.pathname === '/cup/setup') return cupSetup(req, env);   // ⚽ Keep the Cup's sheet connects itself and posts its buttons
-    if (url.pathname === '/cup/live') return cupLive(req, env);   // ⚽ a Keep the Cup match is on
-    if (url.pathname === '/cup/art') return cupArt(req, env);   // ⚽ Keep the Cup's pictures and GIFs, asked for by its sheet
+    if (url.pathname === '/cup/live') return cupLive(req, env, ctx);   // ⚽ a Keep the Cup match is on
+    if (url.pathname === '/cup/art') return cupArt(req, env, ctx);   // ⚽ Keep the Cup's pictures and GIFs, asked for by its sheet
     if (url.pathname === '/cup/web') return cupWeb(req, env);   // ⚽ Keep the Cup in one tap (smallball.club/cup/ and the alerts app)
     if (url.pathname === '/looks') return looksRoute(req, env, ctx);   // 🎨 My Look: one card look per owner, used everywhere (smallball.club/look/)
     if (url.pathname === '/art' || url.pathname.indexOf('/art/') === 0) return artRoute(req, env, ctx, url);   // 🎨 the Hill's club cards and matchup graphics
@@ -422,7 +422,14 @@ const joinModal = (hillOnly) => ({ type: 9, data: { custom_id: 'tjoin_modal', ti
 async function forward(env, where, payload) {
   const o = await call(env, where, Object.assign({}, payload, { no_reply: true }));
   const content = (o && o.content) || (where === 'cup' && !(await cupUrl(env)) ? CUP_SOON : '❌ ' + (where === 'hill' ? 'The Hill' : where === 'cup' ? 'Keep the Cup' : 'The tournament') + ' didn\'t answer. Try again in a minute.');
-  await patch(payload, content, (o && o.components) || []);
+  await patch(payload, where === 'cup' && payload.action === 'charge_menu' ? cupLinkHint(content, o) : content, (o && o.components) || []);
+}
+// Somebody who signed up by email on the website isn't known in Discord yet: next to Sign up, offer the link too.
+function cupLinkHint(content, o) {
+  const row = ((o && o.components) || [])[0], ids = row ? row.components.map((c) => c.custom_id) : [];
+  if (ids.length !== 1 || ids[0] !== 'kcup_join') return content;
+  row.components.push({ type: 2, style: 2, label: 'Link my email', emoji: { name: '🔗' }, custom_id: 'kcup_link' });
+  return 'Discord doesn\'t know your club yet. New here? **Sign up**. Already signed up on the website? **Link my email**, and then you can charge from here.';
 }
 
 // ⚽ Keep the Cup, the SmallBall Soccer ladder (keep-the-cup/KeepTheCup.gs; Benton, Jan 1: "completely match the hill with discord
@@ -497,14 +504,35 @@ async function cupChannel(env) {
   for (const c of list) { const ms = await dsc(env, 'GET', '/channels/' + c.id + '/messages?limit=50').catch(() => null); if (Array.isArray(ms) && ms.some(cupPost)) { await env.CLUBS.put('cup:ch', c.id); return c.id; } }
   return '';
 }
-async function cupLive(req, env) {
+// ⚔️ The ladder's buttons stay at the bottom of its channel (Benton, Jan 2 2027: "Need to be able to charge from discord on keep the
+// cup"): the ladder's own posts come by webhook and can't carry buttons, so they buried the ones from the sheet's menu. When a
+// newer ladder post is under them, or 10 messages of chat, they are posted again (silently) and the old ones go. A pinned one stays.
+// Runs after every ladder post with a picture, after "it's on", and on the cron.
+const cupKeys = (m) => !!(m && !m.webhook_id && m.author && m.author.bot && /"kcup_charge"/.test(JSON.stringify(m.components || [])));
+const cupOurs = (m) => !cupKeys(m) && (cupPost(m) || !!(m && m.author && m.author.bot && (m.embeds || []).some((e) => /\/art\//.test((e.image || {}).url || ''))));
+const cupKeysBody = () => { const b = (custom_id, label, emoji, style) => ({ type: 2, style, label, emoji: { name: emoji }, custom_id });
+  return { flags: 4096, allowed_mentions: { parse: [] }, embeds: [{ title: '🏆 Keep the Cup', color: 0xf2b705, description: '⚔️ **Charge**: pick a club above you, then start the match.\n🏆 **My club**: your spot, your match and Revenge.\n📝 **Sign up**: join with your soccer club.\nOnly you see the answers. You can also type `/cup` in any channel.' }],
+    components: [{ type: 1, components: [b('kcup_charge', 'Charge', '⚔️', 1), b('kcup', 'My club', '🏆', 2), b('kcup_join', 'Sign up', '📝', 3), b('kcup_how', 'How it works', '❓', 2), { type: 2, style: 5, label: 'The ladder', url: 'https://smallball.club/cup/' }] }] }; };
+const cupNeedsKeys = (ms) => { const at = ms.findIndex((m) => cupKeys(m) && !m.pinned); return at < 0 || at >= 10 || ms.slice(0, at).some(cupOurs); };   // newest first
+async function cupPanel(env, wait) {
+  try {
+    if (!env.CLUBS || !env.BOT_TOKEN || !(await cupUrl(env))) return;
+    if (wait) await new Promise((d) => setTimeout(d, wait));
+    const ch = await cupChannel(env); if (!ch) return;
+    const at = '/channels/' + ch + '/messages', ms = await dsc(env, 'GET', at + '?limit=50');
+    if (!Array.isArray(ms) || !cupNeedsKeys(ms)) return;
+    await dsc(env, 'POST', at, cupKeysBody());
+    for (const m of ms.filter((x) => cupKeys(x) && !x.pinned)) await dsc(env, 'DELETE', at + '/' + m.id).catch(() => {});
+  } catch (e) { console.log('cup buttons failed', String((e && e.stack) || e)); }
+}
+async function cupLive(req, env, ctx) {
   const out = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'content-type': 'application/json' } });
   if (!env.CLUBS || !env.BOT_TOKEN) return out({ ok: false, error: 'not set up' }, 503);
   if (req.method === 'GET') {
     if (!(await clanLimit(env, req, 'cuplive', 30))) return out({ ok: false, error: 'Too many tries. Wait an hour.' }, 429);
     try {
       const ch = await cupChannel(env), ms = ch ? await dsc(env, 'GET', '/channels/' + ch + '/messages?limit=30') : [];
-      return out({ ok: true, channel: !!ch, posts: ms.filter((m) => cupPost(m) || (m.embeds || []).some((e) => /\/art\//.test((e.image || {}).url || ''))).slice(0, 10).map((m) => ({ at: m.timestamp, pictures: m.content || (m.embeds || []).length ? (m.embeds || []).filter((e) => e.image).length : null, buttons: !!(m.components || []).length })) });
+      return out({ ok: true, channel: !!ch, posts: ms.filter((m) => cupPost(m) || (m.embeds || []).some((e) => /\/art\//.test((e.image || {}).url || ''))).slice(0, 10).map((m) => ({ at: m.timestamp, pictures: m.content || (m.embeds || []).length ? (m.embeds || []).filter((e) => e.image).length : null, buttons: !!(m.components || []).length })), charge: !cupNeedsKeys(ms) });
     } catch (e) { return out({ ok: false, error: String(e.message).slice(0, 100) }, 502); }
   }
   if (req.method !== 'POST' || !(await ghPass(req))) return out({ ok: false, error: 'not allowed' }, 403);
@@ -519,11 +547,12 @@ async function cupLive(req, env) {
     '\n📺 [**Watch it live**](<https://play.smallball.com/soccer#/match/' + no + '>)' + (until > 0 ? '\n🏁 Over about <t:' + Math.floor(until / 1000) + ':t>. The result posts after that (no spoilers).' : '');
   try { await dsc(env, 'POST', '/channels/' + ch + '/messages', { content, embeds: r0.pics.map((u) => ({ color: r0.color, image: { url: u } })), allowed_mentions: { parse: [] } }); }
   catch (e) { await env.CLUBS.delete(k); if (e.status === 404 || e.status === 403) await env.CLUBS.delete('cup:ch'); return out({ ok: false, error: 'Discord: ' + String(e.message).slice(0, 80) }, 502); }
+  ctx.waitUntil(cupPanel(env));
   return out({ ok: true });
 }
 // POST /cup/art { secret, art } → { ok, color, pics: [addresses] }: what goes under one of the ladder's posts, the GIF first.
 // How it looks is art/cup.mjs. Soccer clubs only, so logos come from LOGO_SOC and never from a baseball club's card or look.
-async function cupArt(req, env) {
+async function cupArt(req, env, ctx) {
   const out = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'content-type': 'application/json' } });
   const b = req.method === 'POST' ? (await req.json().catch(() => null)) || {} : {};
   if (!env.SHARED_SECRET || b.secret !== env.SHARED_SECRET) return out({ ok: false, error: 'not allowed' }, 403);
@@ -531,6 +560,7 @@ async function cupArt(req, env) {
   const a = (await import('./art/cup.mjs')).tidy(b.art);
   if (!a) return out({ ok: false, error: 'no such picture' }, 400);
   const r = await cupPics(env, a), L = a.k === 'result' ? await cupLadder(env, a) : '';
+  ctx.waitUntil(cupPanel(env, 15e3));   // the sheet posts it in the next few seconds, and then the buttons go under it
   return out({ ok: r.pics.length > 0, color: r.color, pics: r.pics.concat(L || []) });
 }
 // 🪜 After every result, the whole ladder goes under the match's own picture. The script doesn't send it, so it is worked out from

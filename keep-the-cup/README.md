@@ -48,6 +48,9 @@ code that the website takes, and then Discord, the form and the website are the 
 To connect it: Deploy → New deployment → Web app (Execute as: Me, access: Anyone), then 🏆 menu → **Connect the Discord bot** (web app address +
 the shared key from the tournament sheet), then **Post the Discord buttons**. The bot keeps the address; `/cup` appears by itself.
 
+After that the bot keeps the buttons at the bottom of the channel itself (`cupPanel` in the worker): it posts them again, silently, when a ladder post or 10 chat
+messages are under them, and takes the old ones away. Pinned ones stay. `GET /cup/live` says `charge: true` when they are where they should be.
+
 ## Pictures and GIFs (0.6)
 Charges, results, the season's awards and a once-a-day ladder post (Config `LADDER_HOUR`, only if something changed) come with a picture. The
 script puts what happened in the Posts tab's `Art` column (`chargeArt_`, `settle_`, `ladderPost_`, `close_`) and the bot does the rest, so a new
