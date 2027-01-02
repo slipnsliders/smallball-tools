@@ -46,8 +46,8 @@ body{margin:0;background:#0E1B33;color:#F4EBD9;font:17px/1.5 Barlow,system-ui,sa
   </div>
 </main>
 <script type="module">
-import { cardHtml, smoothIn, esc, SEASON } from "../card-view.mjs?v=20";
-import { shelfFeed, shelfSend, sampleShelf, airWhat } from "../shelf.mjs?v=1";
+import { cardHtml, smoothIn, esc, SEASON } from "../card-view.mjs?v=21";
+import { shelfFeed, shelfSend, sampleShelf, airWhat } from "../shelf.mjs?v=2";
 const $ = (i) => document.getElementById(i), DEMO = new URLSearchParams(location.search).has("demo"), LK = "sbx-alerts-me", SK = "sbsn-shelf";
 const LS = { get() { try { const o = JSON.parse(localStorage.getItem(LK) || "null"); return o && o.e && o.k ? { e: o.e, k: o.k } : null; } catch (_) { return null; } }, set(o) { try { o ? localStorage.setItem(LK, JSON.stringify(o)) : localStorage.removeItem(LK); } catch (_) {} } };
 // what somebody new has typed and picked so far: phones often reload a page while its owner looks up the code in their mail
