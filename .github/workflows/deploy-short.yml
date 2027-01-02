@@ -1,0 +1,40 @@
+# 🔗 Puts the short addresses (cup.smallball.club and friends, short-names/worker.js) live on Cloudflare whenever the list changes
+# on main, then tries each one. Or by hand: Actions → "Deploy short addresses" → Run workflow.
+# Uses the same repo secret as the Discord bot, CF_API_TOKEN. Writes only the Worker "smallball-short".
+name: Deploy short addresses
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'short-names/worker.js'
+      - 'tools/deploy-short.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-short
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            short-names
+            tools
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check every name opens a real page
+        run: node tools/short-names-test.mjs
+      - name: Upload to Cloudflare
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+        run: node tools/deploy-short.mjs
