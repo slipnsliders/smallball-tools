@@ -1,7 +1,7 @@
 // 🎲 Try a game: who plays. Real clubs come from public box scores (docs/realstats/all/: clubs, names, lineups, ratings), the showcase clubs are made up.
 // Nobody's SmallBall skills are here or anywhere on this page. Legs and a catcher's arm aren't in box scores, so they start as a guess from his
 // position (marked as one on the page) and the viewer can slide them to what he knows.
-import { clamp, many } from "./sim.mjs?v=1";
+import { clamp, many } from "./sim.mjs?v=2";
 export const STD = { steal: "go", bunt: "std", ph: "late", pr: "late", pen: "off", field: "auto", ibb: "late", hand: "on", hr: "std" };
 const LEGS = [5, 3, 2, 3, 6, 4, 6, 5, 7, 5], hash = (n) => { let h = Math.imul(n ^ 0x5bd1e995, 2654435761) >>> 0; h ^= h >>> 15; return h >>> 0; };
 // sk: his skin (0 to 3) as SmallBall has it (docs/realstats/all/skins.json, scripts/skins.mjs); until we have it, or for made-up men, an even mix by his number. Never from his name.
