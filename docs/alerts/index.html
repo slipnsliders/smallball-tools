@@ -123,7 +123,8 @@ html.tab-set #now,html.tab-set .dash,html:not(.tab-set) #set{display:none}
 .sect > .sechead{margin-bottom:4px}.sect > .sechead h2{font-size:18px}.sect:not(.open) > .fold-h::after{transform:translateY(-50%) rotate(-90deg);color:var(--gold)}
 .sect:not([hidden]) > .sfoot a,.sect:not(.open) > .sechead > .cnt:not(#ru-new){display:none}.card.sect > .sst{margin:0}.card.sect.open > .sst{margin-bottom:10px}
 .sst{cursor:pointer;color:var(--muted);font-size:14px;line-height:1.35;overflow-wrap:anywhere}.sst b{color:var(--gold)}
-.sfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}.sfoot a{font-weight:700}.sfoot button,#due-edit,.dback{margin:0;padding:6px 12px;font-size:13px}.sfoot button{margin-left:auto}
+.sfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}.sfoot a{font-weight:700}.sfoot button,#due-edit,.dback{margin:0;padding:6px 12px;font-size:13px}.sfoot button{margin-left:0}.sfoot button:first-of-type{margin-left:auto}
+.pk{display:flex;align-items:center;gap:6px;border-top:1px solid var(--edge);padding:4px 0}.pk .tog{flex:1;min-width:0;margin:0}.pk button{flex:none;width:44px;height:40px;margin:0;padding:0;font-size:15px}.pk button:disabled{opacity:.3}
 .undo{margin:0 0 8px;padding:9px 14px;border:1px dashed var(--edge);border-radius:14px;color:var(--muted);font-size:14px}
 .icons .tile.off{display:none}.due .dx{flex:none;margin:0;padding:6px 11px;font-size:13px;background:#15264a;color:var(--ink);border:1px solid var(--edge)}.due.sum.ed{cursor:default}
 .dhid{margin:8px 0 2px;padding:0 4px;font-size:13px;color:var(--muted)}.dhid summary{cursor:pointer;padding:4px 0}.dhid .dback{margin:4px 6px 2px 0}
@@ -227,7 +228,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   <div class="card sect" id="c-res" hidden><div class="sechead" style="display:flex;align-items:center;gap:8px"><h2 style="flex:1">📦 New results</h2><span class="cnt" id="res-n">0</span><button class="sec" id="res-all" style="padding:4px 10px;font-size:13px">✓ All seen</button></div><div id="res-list"></div></div>
   <div class="card sect" id="c-ru" hidden><div class="sechead" style="display:flex;align-items:center;gap:8px"><h2 style="flex:1">☀ Morning Round-Up</h2><span class="cnt" id="ru-new" hidden>NEW</span><select id="ru-day" style="width:auto;flex:none;padding:5px 8px;font-size:13px" title="📚 Past editions"></select></div><div id="ru-top"></div><div class="rupaper" id="ru-paper" hidden></div></div>
   <div class="card sect" id="c-pm" hidden><div class="sechead"><h2 style="flex:1">✉️ Messages</h2><span class="cnt" id="pm-n" hidden></span><button class="sec" id="pm-open" style="padding:4px 10px;font-size:13px">Open inbox</button></div><div id="pm-list"></div></div>
-  <div class="card" id="c-pick" data-fold><h2>🗂 Choose your sections<span class="stc" id="st-pick"></span></h2><p class="muted" style="margin:0 0 6px;font-size:14px">Untick what you don't want on Today on this device. A game you have to start still shows in Due Up.</p><div id="pick-list"></div></div>
+  <div class="card" id="c-pick" data-fold><h2>🗂 Arrange your sections<span class="stc" id="st-pick"></span></h2><p class="muted" style="margin:0 0 6px;font-size:14px">Use ▲ and ▼ to put them in your order, and untick what you don't want on Today. Saved on this device. A game you have to start still shows in Due Up.</p><div id="pick-list"></div></div>
   </div>
   <div id="set">
   <div class="card" id="c-mail"><h2>🔔 Email and phone alerts</h2>
@@ -514,19 +515,38 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     h.addEventListener('click', flip); st.addEventListener('click', flip); h2.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(e); } });
     if (c.id === 'c-gm') return;   // 😎 good matches keep their own ✕ Hide
     var f = document.createElement('div'); f.className = 'sfoot'; c.appendChild(f);
-    f.innerHTML = (c.id === 'c-qd' ? '' : c.id === 'c-ru' ? '<a href="#" data-rus="1">🔔 Turn on the Round-Up ›</a>' : '<a href="' + (ic ? ic.getAttribute('href') : '../cup/') + '">Open its page ›</a>') + '<button class="sec" data-secoff="' + c.id + '">🙈 Hide this section</button>';
+    f.innerHTML = (c.id === 'c-qd' ? '' : c.id === 'c-ru' ? '<a href="#" data-rus="1">🔔 Turn on the Round-Up ›</a>' : '<a href="' + (ic ? ic.getAttribute('href') : '../cup/') + '">Open its page ›</a>') + '<button class="sec" data-secmove="1">↕ Move</button><button class="sec" data-secoff="' + c.id + '">🙈 Hide</button>';
   });
   function secOff(id, off) { if (off) SOFF[id] = 1; else delete SOFF[id]; lsPut('sbx-sec-off', SOFF); var u = document.querySelector('.undo'); if (u) u.remove();
     if (off) { shut(id); u = document.createElement('p'); u.className = 'undo'; u.innerHTML = esc(secNm($(id))) + ' is hidden. <a href="#" data-secon="' + id + '">Undo</a>'; $(id).after(u); } secPaint(); }
+  // ↕ Your own order (Benton, Jan 2, 2027: "Allow rearranging order of sections in sb alerts"): sbx-sec-order = the ids, top to bottom.
+  // A section added later takes its usual place; 😎 good matches stay under Tournaments; the icons follow your order too.
+  var SDEF = SECS.map(function (c) { return c.id; }).filter(function (id) { return id !== 'c-gm'; }), SORD = lsObj('sbx-sec-order'), IDEF = [].slice.call($('icons').children);
+  function secOrder() { if (!Array.isArray(SORD)) return SDEF.slice(); var L = SORD.filter(function (id, i) { return SDEF.indexOf(id) >= 0 && SORD.indexOf(id) === i; }); SDEF.forEach(function (id, i) { if (L.indexOf(id) < 0) L.splice(i, 0, id); }); return L; }
+  function secPlace() {
+    var u = document.querySelector('.undo'), own = Array.isArray(SORD), O = secOrder(); if (u) u.remove();
+    O.forEach(function (id) { $('now').insertBefore($(id), $('c-pick')); if (id === 'c-t') $('now').insertBefore($('c-gm'), $('c-pick')); });
+    (own ? IDEF.slice().sort(function (a, b) { return O.indexOf(a.getAttribute('data-sec')) - O.indexOf(b.getAttribute('data-sec')); }) : IDEF).forEach(function (a) { $('icons').appendChild(a); });
+  }
+  function secMove(id, by) {
+    var O = secOrder(), V = O.filter(function (x) { return !$(x).classList.contains('gone'); }), to = V[V.indexOf(id) + by]; if (!to) return;
+    O.splice(O.indexOf(id), 1); O.splice(O.indexOf(to) + (by > 0 ? 1 : 0), 0, id); SORD = O; lsPut('sbx-sec-order', O); secPlace(); secPaint();
+    var L = [].slice.call($('pick-list').querySelectorAll('[data-mv="' + id + '"]')), b = L[by < 0 ? 0 : 1]; if (b.disabled) b = L[by < 0 ? 1 : 0]; b.focus({ preventScroll: true });
+  }
+  if (Array.isArray(SORD)) secPlace();
   function secPaint() {
-    var L = SECS.filter(function (c) { return c.id !== 'c-gm'; }), n = L.filter(function (c) { return SOFF[c.id]; }).length;
+    var L = secOrder().map($), n = L.filter(function (c) { return SOFF[c.id]; }).length;
     SECS.forEach(function (c) { c.classList.toggle('off', c.id === 'c-gm' ? localStorage.getItem('sbx-gm-off') === '1' : !!SOFF[c.id]); });
     [].forEach.call($('icons').querySelectorAll('[data-sec]'), function (a) { a.classList.toggle('off', !!SOFF[a.getAttribute('data-sec')]); });
     $('st-pick').textContent = n ? n + ' hidden' : 'all showing';
-    $('pick-list').innerHTML = L.filter(function (c) { return !c.classList.contains('gone'); }).map(function (c) { return '<label class="tog"><input type="checkbox" data-pick="' + c.id + '"' + (SOFF[c.id] ? '' : ' checked') + '> ' + esc(secNm(c)) + '</label>'; }).join('');
+    $('pick-list').innerHTML = L.filter(function (c) { return !c.classList.contains('gone'); }).map(function (c, i, V) { var mv = function (by, off) { return '<button class="sec" data-mv="' + c.id + '" data-by="' + by + '"' + (off ? ' disabled' : '') + ' aria-label="Move ' + esc(secNm(c)) + (by < 0 ? ' up' : ' down') + '">' + (by < 0 ? '▲' : '▼') + '</button>'; }; return '<div class="pk"><label class="tog"><input type="checkbox" data-pick="' + c.id + '"' + (SOFF[c.id] ? '' : ' checked') + '> ' + esc(secNm(c)) + '</label>' + mv(-1, !i) + mv(1, i === V.length - 1) + '</div>'; }).join('') + (Array.isArray(SORD) ? '<p style="margin:10px 0 0"><a href="#" data-mvreset="1">Back to the usual order</a></p>' : '');
   }
   $('pick-list').addEventListener('change', function (e) { var id = e.target.getAttribute('data-pick'); if (!id) return; if (e.target.checked) delete SOFF[id]; else { SOFF[id] = 1; shut(id); } lsPut('sbx-sec-off', SOFF); var u = document.querySelector('.undo'); if (u) u.remove(); secPaint(); var b = $('pick-list').querySelector('[data-pick="' + id + '"]'); if (b) b.focus(); });
-  $('now').addEventListener('click', function (e) { var a = e.target.closest('[data-secoff],[data-secon],[data-rus]'); if (!a) return; e.preventDefault(); if (a.hasAttribute('data-rus')) goSet('c-rus'); else if (a.hasAttribute('data-secoff')) secOff(a.getAttribute('data-secoff'), 1); else secOff(a.getAttribute('data-secon'), 0); });
+  $('now').addEventListener('click', function (e) { var a = e.target.closest('[data-secoff],[data-secon],[data-rus],[data-secmove],[data-mv],[data-mvreset]'); if (!a) return; e.preventDefault();
+    if (a.hasAttribute('data-mv')) secMove(a.getAttribute('data-mv'), Number(a.getAttribute('data-by')));
+    else if (a.hasAttribute('data-mvreset')) { SORD = {}; try { localStorage.removeItem('sbx-sec-order'); } catch (x) { } secPlace(); secPaint(); }
+    else if (a.hasAttribute('data-secmove')) { $('c-pick').classList.remove('folded'); $('c-pick').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+    else if (a.hasAttribute('data-rus')) goSet('c-rus'); else if (a.hasAttribute('data-secoff')) secOff(a.getAttribute('data-secoff'), 1); else secOff(a.getAttribute('data-secon'), 0); });
   $('icons').addEventListener('click', function (e) { var a = e.target.closest('[data-sec]'); if (!a) return; var c = $(a.getAttribute('data-sec')); if (c.hidden) return; e.preventDefault(); if (c.classList.contains('open')) shut(c.id); else go(c.id); });
   // 🙈 Due Up: Hide… puts a button on every group and game ("hide/ignore stuff in due up as well"). A group stays out until you bring it
   // back; a game stays out until its deadline (a month when it has none). DOFF = { 'g:<section>' or 'x:<game>': { u: until, t: name } }.
