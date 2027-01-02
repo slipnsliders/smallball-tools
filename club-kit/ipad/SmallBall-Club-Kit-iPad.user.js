@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.467.0
+// @version      1.468.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -18,6 +18,8 @@
 // the matching page (Team ↔ Club, Games ↔ Matches…) with the club you used last there.
 // Off until the game opens. docs/soccer/flip.json decides, no kit release needed: "auto" = once the first season has started and the
 // soccer page no longer says "invite only" (docs/soccer/status.json, kept by the Soccer watch robot), true = on now, false = off.
+// The same file can switch single soccer pieces off for everyone if SmallBall changes its page, no release needed: "off": ["socgoals", …] (the
+// names are the kit's soccer switches). Each piece reads the list this saves, so it counts from the next page load.
 // To look early in one browser: play.smallball.com/?flip=1 (and ?flip=0 to stop).
 (() => {
   "use strict";
@@ -37,11 +39,11 @@
   const open = () => { const c = get(KEY); return get(PEEK) === 1 || !!(c && c.on); };
   const read = (f) => fetch(RAW + f, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : Promise.reject(r.status)));
   async function check() {
-    const c = get(KEY); if (c && Date.now() - c.at < (c.on ? 864e5 : 18e5) && c.at <= Date.now()) return;
+    const c = get(KEY); if (c && Date.now() - c.at < 18e5 && c.at <= Date.now()) return;
     try {
-      const o = (await read("flip.json")).open;
+      const j = await read("flip.json"), o = j.open;
       const on = o === true || (o === "auto" && Date.now() >= START && (await read("status.json")).state === "changed");
-      set(KEY, { on: on ? 1 : 0, at: Date.now() });
+      set(KEY, { on: on ? 1 : 0, at: Date.now(), ...(Array.isArray(j.off) && j.off.length ? { off: j.off.map(String) } : {}) });
     } catch (_) {}   // can't reach it: what it knew last still counts
     draw();
   }
@@ -116,6 +118,786 @@ html[data-sbx-sport="row"] header.top #who select{min-width:0;flex:0 1 auto}`;
   setInterval(() => { if (!document.hidden) draw(); }, 1500);   // the switch, and a header SmallBall or the kit redrew
   document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
 })();
+// ⚽ The 2005 look on the soccer pages (Benton, Jan 1 2027: "make the pages and aesthetic match baseball", then a picture of a 2005 soccer team
+// page: "2005 soccer look"). Green where baseball's 2005 is purple. Colors and type only, plus Season reads Leagues in the menu:
+// it never sends or reads anything of the game's. The switch is at the bottom of every soccer page. SmallBall's own Dark choice wins over it.
+(() => {
+  "use strict";
+  if (!/^\/soccer(?:\/|$)/.test(location.pathname) || window.top !== window) return;
+  const KEY = "sbx-soc-look", root = document.documentElement;
+  const get = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+  const wanted = () => { try { return JSON.parse(localStorage.getItem("sbx-features") || "{}")?.soclook !== false && !(JSON.parse(localStorage.getItem("sbx-sport") || "{}")?.off || []).includes("soclook"); } catch (_) { return true; } };   // the switch in the kit's settings
+  const on = () => wanted() && get(KEY) !== "off";
+  const CSS = "/* ⚽ 2005 soccer look (green), made from the 2005 rules in kit.js (VIN_CSS) with the purples turned green, then soccer's own part. Model: Benton's picture of a 2005 soccer team page. On/off: soccer-look.js. */\nhtml.sbx-vin { --bg:#fff !important; --ground:#fff !important; --panel:#fff !important; --panel-2:#f3f7f3 !important; --line:#cedece !important; --ink:#111 !important; --ink-2:#333 !important; --ink-3:#666 !important; --chalk:#111 !important; --muted:#555 !important; --chip:#f3f7f3 !important; --bar:#f3f7f3 !important; --red:#cc0000 !important; --red-dark:#990000 !important; --blue:#2233cc !important; --blue-dark:#1a2799 !important; --blue-ink:#fff !important; --gold:#b8860b !important; --good:#1d7a35 !important; --tint-warn:#fff6dc !important; --tint-red:#fde8e8 !important; --tint-good:#e6f5ea !important; --navy:#416d43 !important; --navy-2:#4f8451 !important; --navy-ink:#1a2266 !important; --f-display:Arial,Helvetica,sans-serif !important; --f-word:\"Arial Black\",Arial,Helvetica,sans-serif !important; --f-body:Arial,Helvetica,sans-serif !important; --shadow-1:none !important; --shadow-2:none !important; --shadow:none !important; --r:6px !important; color-scheme: light; }\nhtml.sbx-vin, html.sbx-vin body { background: #fff !important; color: #111 !important; font-family: Arial, Helvetica, sans-serif !important; }\nhtml.sbx-vin body { background: linear-gradient(#cc0000 0 10px, #fff 10px) no-repeat !important; overflow-x: clip; }\nhtml.sbx-vin main.wrap *:not(i):not(em), html:is(.sbx-vin,.sbx-vinhd) header.top *:not(i):not(em) { font-style: normal !important; }\nhtml:is(.sbx-vin,.sbx-vinhd) header.top { background: transparent !important; border: 0 !important; box-shadow: none !important; }\nhtml.sbx-vinhd:not(.sbx-vin) body > header.top { background: linear-gradient(#cc0000 0 10px, #fff 10px) !important; overflow-x: clip; font-family: Arial, Helvetica, sans-serif !important; }\nhtml:is(.sbx-vin,.sbx-vinhd) header.top .since, html:is(.sbx-vin,.sbx-vinhd) header.top .ver { color: #666 !important; }\nhtml:is(.sbx-vin,.sbx-vinhd) nav#nav.main { position: relative; isolation: isolate; background: transparent !important; border: 0 !important; border-radius: 0 !important; padding: 2px 6px 2px !important; margin-bottom: 6px; box-shadow: none !important; }\nhtml:is(.sbx-vin,.sbx-vinhd) nav#nav.main::before { content: \"\"; position: absolute; z-index: -1; top: 0; bottom: -6px; left: -100vmax; right: -100vmax; background: linear-gradient(#67a469, #548c56) top / 100% calc(100% - 6px) no-repeat, #416d43; pointer-events: none; }\nhtml:is(.sbx-vin,.sbx-vinhd) nav#nav.main > a { color: #fff !important; opacity: 1 !important; background: transparent !important; font: bold 11px/1 Arial, Helvetica, sans-serif !important; letter-spacing: 1px !important; text-transform: uppercase !important; border-radius: 0 !important; box-shadow: none !important; text-shadow: 0 1px 0 rgba(30,34,90,.35) !important; }\nhtml:is(.sbx-vin,.sbx-vinhd) nav#nav.main > a.on, html:is(.sbx-vin,.sbx-vinhd) nav#nav.main > a:hover { color: #ffad4d !important; }\nhtml:is(.sbx-vin,.sbx-vinhd) #who a, html:is(.sbx-vin,.sbx-vinhd) #who .who-me { color: #1a2266 !important; }\nhtml:is(.sbx-vin,.sbx-vinhd) #who .clubchip { background: #fff !important; border: 1px solid #5d9a5f !important; box-shadow: none !important; }\nhtml.sbx-vin main.wrap, html.sbx-vin main#view { background: #fff !important; color: #111 !important; }\nhtml.sbx-vin main.wrap a { color: #2233cc; }\nhtml.sbx-vin main.wrap h1 { font-family: Arial, Helvetica, sans-serif !important; font-weight: bold !important; letter-spacing: -.5px !important; text-transform: none !important; color: #000; text-shadow: none !important; transform: none !important; }\nhtml.sbx-vin main.wrap h3 { font-family: Arial, Helvetica, sans-serif !important; color: #1a2266; }\nhtml.sbx-vin main.wrap .card, html.sbx-vin main.wrap .kind, html.sbx-vin main.wrap .cart, html.sbx-vin main.wrap .tile, html.sbx-vin main.wrap .park, html.sbx-vin main.wrap details { border: 1px solid #5d9a5f !important; box-shadow: none !important; }\nhtml.sbx-vin main.wrap .card { background: linear-gradient(#f3f7f3, #fff 56px) !important; border-radius: 8px 8px 0 0 !important; color: #111 !important; }\nhtml.sbx-vin main.wrap .kind, html.sbx-vin main.wrap .tile, html.sbx-vin main.wrap .park, html.sbx-vin main.wrap details { background: #fff !important; color: #111 !important; }\nhtml.sbx-vin main.wrap .tile:hover { background: #f1f5f9 !important; border-color: #4b7c4c !important; }\nhtml.sbx-vin main.wrap h2 { background: repeating-linear-gradient(#fff 0 2px, #f3f7f3 2px 4px) !important; color: #000 !important; font: bold 15px Arial, Helvetica, sans-serif !important; letter-spacing: 1px !important; text-transform: uppercase !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; clip-path: none !important; text-shadow: none !important; }\nhtml.sbx-vin main.wrap h2::before, html.sbx-vin main.wrap h2::after { display: none !important; }\nhtml.sbx-vin main.wrap table.t { background: #fff !important; border-collapse: collapse !important; font-family: Arial, Helvetica, sans-serif !important; color: #111 !important; }\nhtml.sbx-vin main.wrap table.t th, html.sbx-vin main.wrap thead th { background: linear-gradient(#e2343e, #a3101b) !important; color: #fff !important; font: bold 12px Arial, Helvetica, sans-serif !important; letter-spacing: .5px !important; text-transform: none !important; border: 0 !important; }\nhtml.sbx-vin main.wrap table.t th a, html.sbx-vin main.wrap thead th * { color: #fff !important; }\nhtml.sbx-vin main.wrap table.t tbody tr td { background: #fff !important; color: #111 !important; border: 0 !important; }\nhtml.sbx-vin main.wrap table.t tbody tr:nth-child(even) td { background: #efefef !important; }\nhtml.sbx-vin main.wrap table.t tbody tr:hover td { background: #fef9c3 !important; }\nhtml.sbx-vin main.wrap table.t td a, html.sbx-vin main.wrap table.squad td:nth-child(4) { color: #990000 !important; font-weight: bold !important; }\nhtml.sbx-vin main.wrap .scroll { border: 1px solid #5d9a5f !important; border-top: 0 !important; border-radius: 0 !important; background: #fff !important; }\nhtml.sbx-vin main.wrap a.btn, html.sbx-vin main.wrap button.btn { background: linear-gradient(#fff, #dfeadf) !important; color: #1a2266 !important; border: 1px solid #4b7c4c !important; border-radius: 4px !important; box-shadow: none !important; font: bold 11px Arial, Helvetica, sans-serif !important; letter-spacing: .5px !important; text-shadow: none !important; }\nhtml.sbx-vin main.wrap a.btn.red, html.sbx-vin main.wrap button.btn.red, html.sbx-vin main.wrap button.btn.play { background: linear-gradient(#e2343e, #a3101b) !important; color: #fff !important; border-color: #7d0e13 !important; }\nhtml.sbx-vin main.wrap a.btn:hover, html.sbx-vin main.wrap button.btn:hover { color: #cc0000 !important; }\nhtml.sbx-vin main.wrap a.btn.red:hover, html.sbx-vin main.wrap button.btn.red:hover, html.sbx-vin main.wrap button.btn.play:hover { color: #ffad4d !important; }\nhtml.sbx-vin main.wrap input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), html.sbx-vin main.wrap select, html.sbx-vin main.wrap textarea { background: #fff !important; color: #111 !important; border: 1px solid #5d9a5f !important; border-radius: 4px !important; box-shadow: inset 1px 1px 2px rgba(0,0,0,.12) !important; }\nhtml.sbx-vin footer.sb-foot { position: relative; isolation: isolate; background: transparent !important; color: #1a2266 !important; border: 0 !important; margin-top: 24px; }\nhtml.sbx-vin footer.sb-foot::before { content: \"\"; position: absolute; z-index: -1; top: 0; bottom: 0; left: -100vmax; right: -100vmax; background: linear-gradient(#f3f7f3, #fff); border-top: 6px solid #416d43; pointer-events: none; }\nhtml.sbx-vin footer.sb-foot a { color: #1a2266 !important; }\n#sbx-vinwrap { position: absolute; top: -11px; right: 16px; z-index: 3; display: flex; gap: 6px; }\n#sbx-vin05 { font: 600 11px/1 system-ui, sans-serif; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line, #888); background: var(--panel-2, #eee); color: var(--ink-2, #333); cursor: pointer; }\n#sbx-vin05:hover { border-color: var(--blue, #457346); }\nhtml.sbx-vin #sbx-vin05 { font: bold 11px/1 Arial, Helvetica, sans-serif !important; background: linear-gradient(#fff, #dfeadf) !important; color: #1a2266 !important; border: 1px solid #4b7c4c !important; border-radius: 4px !important; }\nhtml.sbx-vin main.wrap thead th { opacity: 1 !important; }\nhtml.sbx-vin .stars .off { color: #b3bcd3 !important; }\nhtml.sbx-vin main.wrap h2 { max-width: none !important; width: auto !important; align-self: stretch; }\nhtml.sbx-vin main.wrap .tip { background: #548c56 !important; color: #fff !important; border-color: #4b7c4c !important; }\n.tp5-und button { background: linear-gradient(#fff, #dfeadf); color: #1a2266; border: 1px solid #4b7c4c; border-radius: 4px; padding: 5px 10px; font: bold 12px Arial, Helvetica, sans-serif; cursor: pointer; }\n/* soccer's own */\nhtml.sbx-vin header.top { background: linear-gradient(#cc0000 0 10px, transparent 10px) !important; overflow-x: clip; }\nhtml.sbx-vin header.top > .wrap { display: flex !important; flex-wrap: wrap !important; align-items: flex-end !important; gap: 0 14px !important; padding-top: 14px !important; padding-bottom: 0 !important; }\nhtml.sbx-vin header.top::after, html.sbx-vin header.top > .wrap::after { display: none !important; }\nhtml.sbx-vin header.top .logo { order: 1; }\nhtml.sbx-vin header.top .logo .sport { font: bold 20px Arial, Helvetica, sans-serif !important; color: #3f6b3b !important; text-transform: none !important; }\nhtml.sbx-vin header.top .ver { order: 2; margin-bottom: 16px; }\nhtml.sbx-vin header.top #sbx-sport { order: 2; }\nhtml.sbx-vin header.top #sbx-sport.sbx-sport-top { margin-top: -14px; }\nhtml.sbx-vin header.top #who { order: 3; margin: 0 0 12px auto !important; }\nhtml.sbx-vin header.top nav#nav.main { order: 4; flex: 1 0 100% !important; display: flex !important; flex-wrap: wrap; gap: 8px 24px !important; justify-content: flex-start !important; margin: 0 0 12px !important; padding: 12px 6px 12px !important; }\nhtml.sbx-vin header.top nav#nav.main[hidden] { display: none !important; }\nhtml.sbx-vin header.top nav#nav.main > a { padding: 0 !important; min-height: 0 !important; }\nhtml.sbx-vin header.top nav#nav.main > a:is(.on,:hover) { color: #ffe9a8 !important; }\nhtml.sbx-vin header.top nav#nav.main::before { bottom: -14px !important; background: linear-gradient(#62975d 0 72%, #446041 72%) !important; }\nhtml.sbx-vin main.wrap table.t thead th, html.sbx-vin main.wrap table.t th { background: linear-gradient(#a30c0c, #c22a2a 50%, #e54b4b) !important; }\nhtml.sbx-vin main.wrap .clubtop { border-top: 3px solid #87a083; padding-top: 16px !important; margin-top: 8px; }\nhtml.sbx-vin main.wrap .clubtop h1 { font: 900 30px/1.15 Verdana, Arial, sans-serif !important; letter-spacing: -.5px !important; text-transform: none !important; }\nhtml.sbx-vin header.top .ver { padding: 0 !important; margin: 0 0 10px 4px !important; align-self: flex-end !important; }\nhtml.sbx-vin main.wrap .btn.green { background: linear-gradient(#62975d, #446041) !important; color: #fff !important; border-color: #33492f !important; }\nhtml.sbx-vin main.wrap .btn:is(.red, .green):hover { color: #ffe9a8 !important; }\nhtml.sbx-vin main.wrap .btn { min-height: 0 !important; padding: 9px 14px !important; }\nhtml.sbx-vin main.wrap .btn.small { padding: 6px 10px !important; }\nhtml.sbx-vin main.wrap .subnav a { border: 1px solid #87a083 !important; border-radius: 4px !important; background: linear-gradient(#fff, #dbe6dc) !important; color: #1a2266 !important; font: bold 11px Arial, Helvetica, sans-serif !important; letter-spacing: .5px !important; }\nhtml.sbx-vin main.wrap .subnav a.on { background: linear-gradient(#62975d, #446041) !important; color: #fff !important; }\nhtml.sbx-vin main.wrap .clubtop .meta { background: #cddccf; padding: 9px 14px; margin-top: 10px; }\nhtml.sbx-vin main.wrap .clubtop > div:not(.acts):not(.crest) { flex: 1 1 320px; }\nhtml.sbx-vin main.wrap .crest, html.sbx-vin main.wrap .crest span { font-family: Arial, Helvetica, sans-serif !important; font-weight: bold !important; }\nhtml.sbx-vin main.wrap .lib h2 { background: none !important; border: 0 !important; padding-left: 0 !important; }\nhtml.sbx-vin main.wrap .lib { display: block !important; }\n@media (min-width: 1000px) { html.sbx-vin main.wrap #menlist :is(th, td) { padding-left: 5px !important; padding-right: 5px !important; } }\nhtml.sbx-vin footer::before { background: #87a083 !important; }\nhtml.sbx-vin main.wrap .scroll { overflow-y: hidden !important; }\n";
+  let lit = false;   // we set data-theme ourselves, so "Auto" on a dark computer doesn't leave dark patches on white pages
+  function dress() {
+    const go = on() && get("sb.theme") !== "dark";
+    if (go && !document.getElementById("sbx-soclook-css")) { const s = document.createElement("style"); s.id = "sbx-soclook-css"; s.textContent = CSS; (document.head || root).append(s); }
+    for (const c of ["sbx-vin", "sbx-vinhd"]) if (root.classList.contains(c) !== go) root.classList.toggle(c, go);
+    if (go && !root.dataset.theme) { root.dataset.theme = "light"; lit = true; }
+    else if (!go && lit) { if (root.dataset.theme === "light" && get("sb.theme") !== "light") delete root.dataset.theme; lit = false; }
+  }
+  function draw() {
+    dress();
+    if (!wanted()) return;
+    const s = document.querySelector('#nav [data-nav="season"]'), w = on() ? "Leagues" : "Season";
+    if (s && s.textContent !== w) s.textContent = w;
+    const foot = document.querySelector("footer .wrap") || document.querySelector("footer"); if (!foot) return;
+    let el = document.getElementById("sbx-soclook");
+    if (!el) {
+      el = document.createElement("div"); el.id = "sbx-soclook"; el.setAttribute("role", "group"); el.setAttribute("aria-label", "Page look");
+      el.style.cssText = "display:flex;gap:6px;align-items:center;margin:8px 0;font:600 13px Arial,sans-serif";
+      el.append("Club Kit look:");
+      for (const [v, n] of [["on", "2005"], ["off", "SmallBall"]]) {
+        const b = document.createElement("button"); b.type = "button"; b.dataset.v = v; b.textContent = n;
+        b.style.cssText = "all:unset;box-sizing:border-box;cursor:pointer;min-height:32px;padding:7px 12px;border:1px solid #446041;border-radius:6px;font:700 13px Arial,sans-serif";
+        b.onfocus = () => { b.style.outline = b.matches(":focus-visible") ? "3px solid #f5b301" : ""; }; b.onblur = () => { b.style.outline = ""; };
+        b.onclick = () => { try { localStorage.setItem(KEY, v); } catch (_) {} draw(); }; el.append(b);
+      }
+      foot.append(el);
+    }
+    for (const b of el.querySelectorAll("button")) { const p = (b.dataset.v === "on") === on(); if (b.getAttribute("aria-pressed") !== String(p)) { b.setAttribute("aria-pressed", String(p)); b.style.background = p ? "#446041" : "transparent"; b.style.color = p ? "#fff" : "inherit"; } }
+  }
+  dress();
+  const go = () => { draw(); addEventListener("hashchange", draw); setInterval(() => { if (!document.hidden) draw(); }, 1500); };
+  if (document.readyState === "loading") addEventListener("DOMContentLoaded", go); else go();
+})();
+
+// ⚽🏖 Hands soccer-skins.js the pictures for the pitch skin it asks for. They live on the website (docs/skins/soccer/pitch/), the same for every edition.
+(() => {
+  "use strict";
+  if (!/^\/soccer(?:\/|$)/.test(location.pathname) || window.top !== window) return;
+  const SKINS = ["beach", "street"], WEB = ["https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/docs/skins/soccer/pitch/", "https://smallball.club/skins/soccer/pitch/"];
+  const from = async (w, f) => { const r = await fetch(w + f); if (!r.ok) throw new Error(f + " " + r.status); return r.blob(); };
+  // FileReader, not an ArrayBuffer: Firefox won't let an add-on's script look inside one it fetched on a page
+  const b64 = async (f) => { const b = await from(WEB[0], f).catch(() => from(WEB[1], f)); return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(b); }); };
+  document.addEventListener("sbx-pitch-want", async (e) => {
+    const k = String(e.detail); if (!SKINS.includes(k)) return;
+    try {
+      const [art, mask, page] = await Promise.all([b64(`pitch-${k}.jpg`), b64(`pitch-${k}-mask.png`), b64(`pitch-${k}-page.jpg`)]);
+      document.dispatchEvent(new CustomEvent("sbx-pitch-art", { detail: JSON.stringify({ skin: k, art, mask, page }) }));
+    } catch (_) { }   // no connection: SmallBall's own pitch stays
+  });
+})();
+
+// ⚽🏖 Soccer pitch skins (Benton, Jan 1 2027: "Let's make the standard a full art living park style skin", "Standard width skins and then full page
+// immersive skins"). On a match page SmallBall paints its own pitch picture first and the men on top of it. This swaps that one picture, so the men,
+// the ball, the goals and the flags are always on top, exactly where SmallBall puts them. Nothing here is ever laid over the field.
+// Full page: the same picture carries on behind the whole page, and the bar under the match moves up into the scoreboard ("We can make the bottom bar
+// go away and live somewhere else too in full art mode"). The speed buttons press SmallBall's own speed button. Nothing is sent to SmallBall.
+// The pictures come from soccer-skins-art.js (the kit's own files). How the picture lines up: project files soccer/skins/, memory soccer-pitch-skins.md.
+(() => {
+  "use strict";
+  if (!/^\/soccer(?:\/|$)/.test(location.pathname) || window.top !== window || window.__sbxSocSkins) return;
+  window.__sbxSocSkins = true;
+  const SKINS = { beach: { n: "Beach", ground: "#dcbd86" }, street: { n: "Street", ground: "#77706c", lights: 1 } };
+  const KEY = "sbx-soc-pitch", $ = (id) => document.getElementById(id), root = document.documentElement;
+  const O = { skin: "beach", full: true, near: true };
+  try { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); if (o.skin === "" || SKINS[o.skin]) O.skin = o.skin; if (o.full === false) O.full = false; if (o.near === false) O.near = false; } catch (_) {}
+  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(O)); } catch (_) {} };
+  // Switched off in the kit's settings (sbx-features.socskins = false): SmallBall's own pitch, view and buttons. Only the spot for the other soccer tools stays.
+  const use = (() => { try { return JSON.parse(localStorage.getItem("sbx-features") || "{}")?.socskins !== false && !(JSON.parse(localStorage.getItem("sbx-sport") || "{}")?.off || []).includes("socskins"); } catch (_) { return true; } })();
+  if (!use) { O.skin = ""; O.full = O.near = false; }
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  // the picture is 1519 x 651 of SmallBall's pitch units; its middle 951 is the match window
+  const UW = 1519, UH = 651, OX = 284, PW = 951, CD = CanvasRenderingContext2D.prototype, di = CD.drawImage;
+  const wide = () => innerWidth >= 900, showing = () => { const m = $("match"); return !!m && !m.hidden; };
+  const full = () => !!O.skin && O.full && wide();
+
+  // ── the moving picture ──
+  const VS = "#version 300 es\nin vec2 p; out vec2 uv; void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0,1);}";
+  const FS = `#version 300 es
+precision highp float; in vec2 uv; out vec4 o; uniform sampler2D B,M; uniform float t,lights,cheer,wave; const vec2 sz=vec2(1519.,651.);
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+vec2 h2(vec2 p){return vec2(h(p),h(p+17.7));}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+void main(){vec2 q=uv*sz; vec3 m=texture(M,uv).rgb; 
+ float g=sin(t*1.1+q.x*.012)+.5*sin(t*2.3+q.x*.09+q.y*.07)+.35*sin(t*4.6+q.x*.16); vec2 u=uv-m.b*g*vec2(1.9,.7)/sz; vec3 col=texture(B,u).rgb;
+ if(m.r>.02&&lights<.5){float z=clamp((q.y-48.)/95.,.04,1.),big=mix(.3,.9,z); vec2 w; w.x=sin(log(max(q.y-44.,1.))*16.+t*1.5+2.*n(q*.03+t*.1))*1.3; w.y=sin(q.x*.10+t*1.3+3.*n(q*.04))*.9+sin(q.x*.05+q.y*.12-t*.8)*.7; w*=big;
+  float a=fract(t*.14),b=fract(a+.5),k=abs(a*2.-1.); vec2 fl=vec2(-2.,5.*z); vec2 ua=u+(w-fl*(a-.5)*2.)/sz,ub=u+(w-fl*(b-.5)*2.)/sz;
+  vec3 ca=texture(M,ua).r>.7?texture(B,ua).rgb:col,cb=texture(M,ub).r>.7?texture(B,ub).rgb:col,wc=mix(ca,cb,k);
+  float yy=log(max(q.y-44.,1.))*9.; float r1=n(vec2(q.x*.085,yy*1.5)+vec2(t*.5,-t*.55)),r2=n(vec2(q.x*.12+7.,yy*1.9)+vec2(-t*.55,t*.4)); wc+=smoothstep(.62,.95,r1*.5+r2*.5+.12*sin(q.x*.03+t*.6))*vec3(.11,.14,.14)*mix(.6,1.,z); col=mix(col,wc,m.r);}
+ if(m.r>.02&&lights>.5){vec2 c=floor(q/vec2(9.,30.)); float f=.5+.5*sin(t*(1.5+2.5*h(c))+6.28*h(c+3.)); col+=m.r*vec3(.34,.24,.10)*(f-.35);}
+ if(m.g>.02){vec2 cs=vec2(14.,19.),c=q/cs,ci=floor(c),id=vec2(0); float bd=9.; for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 e=ci+vec2(x,y),f=e+.2+.6*h2(e)-c;float l=dot(f,f);if(l<bd){bd=l;id=e;}}
+  vec2 r=h2(id+.5),ctr=id*cs; float ph=r.x*6.283; vec2 mv=vec2(sin(t*(1.3+r.y*1.6)+ph)*.8,sin(t*(1.7+r.y*2.)+ph*2.)*.5);
+  mv.y+=step(.78,h(id+floor(t*.4+r.x*3.)))*abs(sin(t*5.5+ph))*2.6; mv.y+=cheer*abs(sin(t*(7.+3.*r.y)+ph))*(3.+3.*r.x);
+  float dw=(ctr.x-wave)/70.,W=exp(-dw*dw); mv.y+=W*6.; vec2 cu=u+mv/sz; vec3 cc=texture(B,texture(M,cu).g>.35?cu:u).rgb*(1.+W*.18); col=mix(col,cc,smoothstep(.2,.7,m.g));}
+ o=vec4(col,1.);}`;
+  let K = 1.5;   // picture dots for each pitch unit; 2 (all the art has) while the camera is in close
+  let gc = null, gl = null, U = null, T = [], now = null, art = null, asked = "", still = false;
+  function engine() {
+    if (gc) return;
+    gc = document.createElement("canvas"); gc.width = Math.round(UW * K); gc.height = Math.round(UH * K);
+    try {
+      gl = gc.getContext("webgl2", { alpha: false, antialias: false, preserveDrawingBuffer: true }); if (!gl) return;
+      const sh = (t, c) => { const x = gl.createShader(t); gl.shaderSource(x, c); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; }, pr = gl.createProgram();
+      gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const a = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+      U = {}; for (const n of ["B", "M", "t", "lights", "cheer", "wave"]) U[n] = gl.getUniformLocation(pr, n);
+      gl.uniform1i(U.B, 0); gl.uniform1i(U.M, 1);
+      // a graphics restart: the still picture takes over, and a fresh engine is made the next time a skin is picked
+      gc.addEventListener("webglcontextlost", () => { gl = null; });
+    } catch (e) { gl = null; console.warn("[Club Kit] pitch skin is showing without movement:", e.message); }
+  }
+  function tex(i, im) {
+    gl.activeTexture(gl.TEXTURE0 + i); if (T[i]) gl.deleteTexture(T[i]); gl.bindTexture(gl.TEXTURE_2D, T[i] = gl.createTexture());
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
+    for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
+  }
+  const ask = () => { if (O.skin && now !== O.skin && asked !== O.skin) { asked = O.skin; document.dispatchEvent(new CustomEvent("sbx-pitch-want", { detail: O.skin })); } };
+  document.addEventListener("sbx-pitch-art", async (e) => {
+    let a; try { a = JSON.parse(e.detail); } catch (_) { return; }
+    if (!a || !SKINS[a.skin] || a.skin !== O.skin) return;
+    const pic = (b64, type) => createImageBitmap(new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type }));
+    try {
+      const [b, m, p] = await Promise.all([pic(a.art, "image/jpeg"), pic(a.mask, "image/png"), pic(a.page, "image/jpeg")]);
+      if (a.skin !== O.skin) return;
+      if (gc && !gl) gc = null;
+      engine(); art = { b, p };
+      if (gl) { tex(0, b); tex(1, m); gl.uniform1f(U.lights, SKINS[a.skin].lights ? 1 : 0); }
+      now = a.skin; asked = ""; born = 0; backdrop(true);
+    } catch (err) { console.warn("[Club Kit] pitch skin could not be read:", err.message); asked = ""; }
+  });
+
+  // ── time: water and flags always, a cheer when a goal goes in, a wave round the stands now and then ──
+  let born = 0, lastPaint = 0, t = 0, lastT = 0, cheerAt = -1e9, waveAt = 0, step = 30, slow = 0, lastCall = 0;
+  function paint(n) {
+    if (!gl) return;
+    if (born && (n - lastPaint < step || still || calm.matches)) return;
+    if (!born) { born = n; waveAt = n + 9000; }
+    t += Math.min(100, n - lastPaint) / 1000; lastPaint = n;
+    try {
+      const m = window.soccer?.time; if (m > lastT && m - lastT < 2000) for (const g of window.soccer.goals || []) if (g.t > lastT && g.t <= m) { cheerAt = n; waveAt = n + 5000; } lastT = m || 0;
+    } catch (_) {}
+    const c = (n - cheerAt) / 1000, w = (n - waveAt) / 1000; if (w > 4.5) waveAt = n + 45000;
+    gl.viewport(0, 0, gc.width, gc.height);
+    if (full()) gl.disable(gl.SCISSOR_TEST); else { gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.floor(OX * K), 0, Math.ceil(PW * K), gc.height); }
+    gl.uniform1f(U.t, t); gl.uniform1f(U.cheer, c < 5 ? Math.min(1, c * 3) * Math.min(1, 5 - c) : 0); gl.uniform1f(U.wave, w > 0 ? w * 520 - 250 : -9999);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  // a slow computer: fewer pictures a second, and in the end a still one, so the match itself stays smooth
+  function pace(n) {
+    const gap = n - lastCall; lastCall = n; if (gap > 1000 || still) return;
+    slow = slow * 0.97 + (gap > 45 ? 0.03 : 0); if (slow > 0.6) { slow = 0; if (step < 60) step = 90; else if (!window.__sbxPitchMove) still = true; }
+  }
+  const src = () => (gl ? gc : art.b), sk = () => (gl ? K : art.b.width / UW);
+
+  // ── 🎥 follow the ball ── (Benton, Jan 1: "think about how follow the ball mode could smoothly work?")
+  // SmallBall's camera chases the ball and is always a step behind it, so every pass is a tug. This one aims at the middle of the ball's road, a second
+  // or so each way: it starts to move as the pass is hit and has no catching up to do. Everything after the pitch is drawn with the same numbers, so men, goals and picture move as one.
+  // In full page the match window is as wide as the page while the height stays, so nobody vanishes at the old edges.
+  const cam = { on: null, f: 0, from: 0, at: 0, t: 0, n: 0, x: 0, y: 0, z: 0, ox: 0, oy: 0, oz: 0, oAt: -1e9 };
+  const ease = (v) => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); }, mid = (v, a, b) => (a > b ? (a + b) / 2 : Math.max(a, Math.min(b, v)));
+  const MEN = 114;   // numbers a moment in the tape: the ball's four, then five for each of 22 men
+  const G = 50; let road = null, roadOf = "";   // the ball's road through the match, a point every 50 ms, in pitch units
+  function spot(tp, ms) {
+    const e = tp.times; let a = 0, b = e.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (e[m] <= ms) a = m; else b = m - 1; }
+    const c = Math.min(e.length - 1, a + 1), F = tp.frames, dx = F[c * MEN] - F[a * MEN], dy = F[c * MEN + 1] - F[a * MEN + 1], far = Math.abs(dx) > 2500 || Math.abs(dy) > 2500;
+    const k = !far && e[c] > e[a] ? Math.max(0, Math.min(1, (ms - e[a]) / (e[c] - e[a]))) : 0, y = (F[a * MEN + 1] + dy * k) / 100, n = (385 - y) / 385;
+    return [474 + (F[a * MEN] + dx * k) / 100 * 8.650800588388504 * n, 411 - y * 0.6157 * 9.89736412686738 * n];
+  }
+  function build(tp) {
+    const goals = window.soccer.goals || [], id = [tp.times.length, tp.times[tp.times.length - 1], goals.length].join(); if (road && road.tp === tp && roadOf === id) return;
+    const N = Math.ceil(tp.times[tp.times.length - 1] / G) + 1, X = new Float32Array(N), Y = new Float32Array(N), cut = [];
+    for (let i = 0; i < N; i++) {
+      let ms = i * G; for (const g of goals) if (ms > g.t - 60 && ms < g.t + 3600) { ms = g.t - 60; break; }   // a goal: stay with the men who made it, not with the ball on its way back to the middle
+      [X[i], Y[i]] = spot(tp, ms); if (i && Math.hypot(X[i] - X[i - 1], Y[i] - Y[i - 1]) > 45) cut.push([i, X[i] - X[i - 1], Y[i] - Y[i - 1]]);
+    }
+    // where the ball is put somewhere else (kick-off, a corner), the camera glides over instead of cutting
+    for (const [c, dx, dy] of cut) for (let q = -16; q < 16; q++) { const i = c + q; if (i < 0 || i >= N) continue; const w = ease((q + 16) / 32) - (q < 0 ? 0 : 1); X[i] += dx * w; Y[i] += dy * w; }
+    road = { tp, X, Y, N, att: attacks(tp) }; roadOf = id;
+  }
+  const ball = (ms) => { const f = Math.max(0, Math.min(road.N - 1.001, ms / G)), i = Math.floor(f), k = f - i; return [road.X[i] + (road.X[i + 1] - road.X[i]) * k, road.Y[i] + (road.Y[i + 1] - road.Y[i]) * k]; };
+  // Big moments only, as in baseball (Benton, Jan 1: "Yeah exctly"): the whole pitch shows until an attack gets near the goal. An attack = the ball in
+  // the last third with the side going that way the last to touch it. A keeper holding it, or a defender winning it, ends it. Goals or not, they all count, so a zoom gives nothing away.
+  /* attacks */
+  function attacks(tp) {
+    const T = tp.times, F = tp.frames, W = 114, M = tp.moments || [], out = []; let m = 0, last = -1, cur = null, lost = -1;
+    for (let i = 0; i < T.length; i++) {
+      const t = T[i], o = i * W, x = F[o] / 100;
+      for (; m < M.length && M[m].t <= t; m++) { const k = M[m]; if (k.what === "got" || k.what === "kick" || k.what === "corner" || k.what === "goalkick" || k.what === "offside" || k.what === "throwin") last = k.home ? 0 : 1; else if (k.what === "start" || k.what === "stop") last = -1; if (k.what === "goal") { cur && (cur[1] = k.t + 3600); cur || out.push(cur = [k.t - 2500, k.t + 3600]); cur = null; last = -1; } }
+      const right = F[o + 4] < F[o + 4 + 55] ? 0 : 1;   // who goes right: the side whose keeper stands on the left
+      const near = Math.abs(x) > (cur ? 24 : 31) && last === (x > 0 ? right : 1 - right);
+      if (near) { if (!cur) out.push(cur = [t, t]); cur[1] = t; lost = -1; } else if (cur) { if (lost < 0) lost = t; if (t - lost > 2000) { cur = null; lost = -1; } }
+    }
+    // a little early going in, a breath before going out, short ones left alone and close ones joined
+    const J = []; for (const [a, b] of out) { if (b - a < 1300) continue; const q = J[J.length - 1]; if (q && a - 1000 - q[1] < 3500) q[1] = Math.max(q[1], b + 900); else J.push([a - 1000, b + 900]); }
+    return J;
+  }
+  /* end attacks */
+  const attack = (ms) => road.att.some(([a, b]) => ms >= a && ms < b);
+  function aim(ms, x) {   // x = how fast the match is being watched
+    build(window.soccer.tape); const S = 850 * Math.min(4, x); let X = 0, Y = 0, W = 0, far = 0, last = null;
+    for (let i = -14; i <= 14; i++) { const d = i / 6, w = Math.exp(-d * d / 2), b = ball(ms + d * S); X += b[0] * w; Y += b[1] * w; W += w; if (last) far += Math.min(160, Math.hypot(b[0] - last[0], b[1] - last[1])) * w; last = b; }
+    X /= W; Y /= W; far /= W;   // far: how much ground the ball covers. Long balls and quick watching get a wider view, a scramble in the box a closer one
+    return [X, Y - 14, 1.92 - 0.42 * ease(far / 42) - 0.12 * Math.min(3, x - 1) + 0.12 * ease((Math.abs(X - 474) - 250) / 120)];
+  }
+  function shoot(c, n) {   // sets the camera on SmallBall's canvas. Returns false when SmallBall's own view is right as it is
+    const cv = c.canvas, wide = root.classList.contains("sbx-pfull"), ok = window.soccer?.tape?.times?.length > 1, ms = ok ? window.soccer.time : 0, sp = parseInt($("speed")?.textContent, 10) || 1;
+    let want = false; if (innerWidth >= 900) { if (ok && O.near && sp <= 2) { build(window.soccer.tape); want = attack(ms); } } else want = $("follow")?.getAttribute("aria-pressed") === "true";   // a phone keeps SmallBall's own button: the whole pitch is too small there
+    if (cam.on === null || n - cam.n > 1500) { cam.on = want; cam.f = cam.from = want ? 1 : 0; cam.at = -1e9; cam.oAt = -1e9; }
+    if (want !== cam.on) { cam.on = want; cam.from = cam.f; cam.at = n; }
+    const u = ease((n - cam.at) / 1300); cam.f = cam.from + ((cam.on ? 1 : 0) - cam.from) * u;
+    root.classList.toggle("sbx-pclose", wide && (cam.on || cam.f > 0.03));
+    const real = n - cam.n; cam.n = n;
+    // the cue for a goal celebration: once, as the match passes the goal (not on a jump past it)
+    if (ok && ms > cam.t && ms - cam.t < 1500) for (const g of window.soccer.goals || []) if (g.t > cam.t && g.t <= ms) window.dispatchEvent(new CustomEvent("sbx-soc-goal", { detail: JSON.stringify({ t: g.t, home: !!g.home, man: g.man }) }));
+    if ((!wide && cam.f < 0.001) || !ok) { cam.t = ms; if (!wide) return false; cam.f = 0; }
+    const fw = (wide ? cv.parentNode.clientWidth * cv.width / (cv.clientWidth || 1) : cv.width), base = fw / PW, low = Math.max(1, cv.height / UH / base);
+    let x = 475.5, y = 325.5, z = 1;
+    if (cam.f > 0) {
+      let [ax, ay, az] = aim(ms, sp); if (low > 1.01) az += 0.25;   // a phone's square window
+      const hh = cv.height / 2 / (base * az), hw = cv.width / 2 / (base * az), art0 = now && O.skin === now; ay = mid(ay, hh, UH - hh); ax = mid(ax, (art0 && wide ? -OX : 0) + hw, (art0 && wide ? UW - OX : PW) - hw);
+      // a jump in the match (Next goal, the slider): glide there from where the camera is
+      if (cam.z && Math.abs(ms - cam.t - 0) > 400 + real * sp * 2) { cam.ox = cam.x - ax; cam.oy = cam.y - ay; cam.oz = cam.z - az; cam.oAt = n; }
+      const k = 1 - ease((n - cam.oAt) / 1100); cam.x = ax + cam.ox * k; cam.y = ay + cam.oy * k; cam.z = az + cam.oz * k;
+      z = low > 1.01 && !wide ? cam.z : Math.exp(Math.log(cam.z) * cam.f); const g = z > 1.0001 && cam.z > 1.0001 && !(low > 1.01) ? (1 - 1 / z) / (1 - 1 / cam.z) : cam.f;
+      x += (cam.x - x) * g; y += (cam.y - y) * g;
+    } else cam.z = 0;
+    cam.t = ms;
+    const p = base * Math.max(z, cam.f > 0.5 ? low : 1), hh = cv.height / 2 / p; if (cam.f > 0) y = mid(y, hh, UH - hh);
+    c.setTransform(p, 0, 0, p, cv.width / 2 - x * p, cv.height / 2 - y * p); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high";
+    const d = cv.width / (cv.clientWidth || 1); window.__sbxPitchCam = { scale: p / d, x: cv.clientWidth / 2 - x * p / d, y: cv.clientHeight / 2 - y * p / d, follow: cam.f };   // where the pitch is inside #stage, in page pixels
+    return true;
+  }
+  function size() { const k = cam.f > 0 && wide() && step < 60 ? 2 : 1.5; if (k === K || !gc || !gl) return; K = k; gc.width = Math.round(UW * K); gc.height = Math.round(UH * K); lastPaint = 0; }
+  // the pitch picture showing now, for the other soccer tools: k = its dots for each pitch unit, ox = how far the pitch starts from its left edge
+  let own = null;
+  window.__sbxPitchArt = () => (O.skin && now === O.skin && art ? { img: src(), k: sk(), ox: OX } : own && { img: own, k: own.width / PW, ox: 0 });
+  CD.drawImage = function (s, ...a) {
+    if (a.length !== 4 || a[2] !== PW || a[3] !== UH || this.canvas.id !== "stage") return di.call(this, s, ...a);
+    own = s; const n = performance.now(), skin = O.skin && now === O.skin && art; let mine = false; if (use) try { mine = shoot(this, n); } catch (e) { if (!cam.bad) { cam.bad = 1; console.warn("[Club Kit] follow camera:", e.message); } }
+    if (skin) {
+      pace(n); size(); paint(n); const k = sk();
+      if (mine && root.classList.contains("sbx-pfull")) {
+        // the whole width, and on a very wide screen its mirror on each side, as the page behind it has
+        for (const m of [-1, 1]) { this.save(); this.translate(m < 0 ? -OX + 0.5 : UW - OX - 0.5, 0); this.scale(-1, 1); di.call(this, src(), 0, 0, UW * k, UH * k, m < 0 ? 0 : -UW, 0, UW, UH); this.restore(); }
+        di.call(this, src(), 0, 0, UW * k, UH * k, -OX, 0, UW, UH);
+      } else di.call(this, src(), OX * k, 0, PW * k, UH * k, a[0], a[1], PW, UH);
+    } else di.call(this, s, ...a);
+    // other soccer tools can draw on the grass here, over the picture and under the men (pitch units, 951 x 651)
+    for (const f of window.__sbxPitchUnder || []) { this.save(); try { f(this); } catch (_) {} this.restore(); }
+  };
+
+  // ── full page: the same picture behind everything ──
+  let back = null, was = "";
+  function backdrop(fresh) {
+    const go = full() && now === O.skin && !!art && showing();
+    root.classList.toggle("sbx-pfull", go);
+    if (!go) { if (back) { back.remove(); back = null; was = ""; } root.classList.remove("sbx-pclose"); return; }
+    if (fresh && back) { back.remove(); back = null; was = ""; }
+    if (!back) {
+      back = document.createElement("div"); back.id = "sbx-pitchpage"; back.setAttribute("aria-hidden", "true");
+      for (let i = 0; i < 3; i++) { const c = document.createElement("canvas"); c.width = art.p.width; c.height = art.p.height; di.call(c.getContext("2d"), art.p, 0, 0); back.append(c); }
+      back.style.background = SKINS[now].ground; document.body.prepend(back);
+    }
+    const f = $("stage").parentNode.getBoundingClientRect(), pw0 = root.clientWidth; if (!f.width) return;
+    const k = f.width / PW, x = f.left + scrollX, y = f.top + scrollY, h = document.body.offsetHeight + document.body.offsetTop, key = [k, x, y, h, pw0].map((v) => v.toFixed(1)).join();
+    if (key === was) return; was = key;
+    back.style.height = h + "px"; root.style.setProperty("--sbx-pw", pw0 + "px");
+    const at = (el, l, tp, w, hh, tf) => { el.style.cssText = `left:${l}px;top:${tp}px;width:${w}px;height:${hh}px;${tf || ""}`; }, pw = 1700 * k, px = x - (OX + 90.5) * k, py = y - 300 * k, ph = 1251 * k, [a, b, c] = back.children;
+    at(a, px, py, pw, ph); at(b, px - pw + 1, py, pw, ph, "transform:scaleX(-1)"); at(c, px + pw - 1, py, pw, ph, "transform:scaleX(-1)");
+  }
+
+  // ── the buttons ──
+  const CSS = `#sbx-pitchpage{position:absolute;left:0;top:0;width:100%;z-index:-1;overflow:hidden;pointer-events:none}
+#sbx-pitchpage canvas{position:absolute;max-width:none}
+.sbx-pgrp{display:inline-flex;align-items:center;gap:4px}
+.sbx-pgrp .l{font:600 13px Arial,sans-serif;margin-right:2px;opacity:.85}
+#match .bar .sbx-pgrp button{min-width:0;min-height:34px;padding:6px 10px;border-radius:7px}
+#match .bar .sbx-pgrp button[aria-pressed=true]{background:#f5b301!important;color:#111!important;border-color:#f5b301!important}
+#match .bar.sbx-pbar #speed{display:none}
+@media (min-width:900px){#match .bar.sbx-pbar #follow{display:none}}
+html.sbx-pfull #match>#sbx-cast.over{transition:opacity .35s,visibility .35s}html.sbx-pclose #match>#sbx-cast.over{opacity:0;visibility:hidden}
+html.sbx-pfull.sbx-pfull,html.sbx-pfull.sbx-pfull body,html.sbx-pfull.sbx-pfull main.wrap,html.sbx-pfull.sbx-pfull main#view,html.sbx-pfull.sbx-pfull main#match{background:transparent!important}
+html.sbx-pfull body{position:relative}
+html.sbx-pfull.sbx-pfull header.top{background:#fff!important}
+html.sbx-pfull.sbx-pfull[data-theme=dark] header.top{background:var(--panel,#0f1a3a)!important}
+html.sbx-pfull.sbx-pfull #w-title.page{background:transparent!important;color:#fff!important;text-shadow:0 2px 3px rgba(0,0,0,.75),0 0 14px rgba(0,0,0,.45)!important}
+html.sbx-pfull.sbx-pfull #w-title.page>em{color:#ffd34d!important}
+html.sbx-pfull #w-title.page>:not(em){text-shadow:none!important}
+html.sbx-pfull #match:not([hidden]){display:flex;flex-direction:column}
+html.sbx-pfull #match>*{order:5}html.sbx-pfull #match>.score{order:1}html.sbx-pfull #match>.ticker{order:2}html.sbx-pfull #match>.bar{order:3}html.sbx-pfull #match>.field{order:4}
+html.sbx-pfull.sbx-pfull #match>.bar{background:#13204a!important;border:0!important;border-top:1px solid rgba(255,255,255,.14)!important;border-radius:0!important;padding:6px 10px!important;gap:6px 8px;color:#fff}
+html.sbx-pfull.sbx-pfull #match>.bar button{background:#22336a!important;color:#fff!important;border:1px solid #40528c!important;min-height:34px;padding:6px 9px;font-size:13px;text-shadow:none!important;box-shadow:none!important}
+html.sbx-pfull.sbx-pfull #match>.bar button:hover{background:#30447f!important}
+html.sbx-pfull.sbx-pfull #match>.bar #play{background:#c8141d!important;border-color:#c8141d!important}
+html.sbx-pfull.sbx-pfull #match>.bar .sbx-pgrp button[aria-pressed=true]{background:#f5b301!important;color:#111!important;border-color:#f5b301!important}
+html.sbx-pfull #match>.bar .seek{order:9;flex:1 0 100%;height:22px}html.sbx-pfull #match>.bar .seek input{height:22px}html.sbx-pfull #match>.bar #marks{top:-1px}html.sbx-pfull #match>.bar .sbx-pgrp .l{display:none}
+html.sbx-pfull.sbx-pfull #match>.bar{gap:6px}html.sbx-pfull.sbx-pfull #match>.bar .sbx-pgrp button{padding:6px 8px}html.sbx-pfull.sbx-pfull #match>.bar #play{min-width:72px}
+html.sbx-pfull #match>.field{background:transparent;overflow:visible}
+html.sbx-pfull #match>.field #stage{position:absolute;top:0;left:calc(50% - var(--sbx-pw,100%)/2);width:var(--sbx-pw,100%);max-width:none;height:100%}
+html.sbx-pfull #match>.field>:not(#stage){z-index:1}
+html.sbx-pfull #match>.bar{position:relative;z-index:1}
+html.sbx-pfull #match>.bar::before,html.sbx-pfull #match>.field::after{content:"";position:absolute;left:calc(50% - var(--sbx-pw,100%)/2);width:var(--sbx-pw,100%);background:#13204a;opacity:0;transition:opacity .9s;pointer-events:none}
+html.sbx-pfull #match>.bar::before{top:-1px;bottom:0;z-index:-1}
+html.sbx-pfull #match>.field::after{top:100%;height:10px}
+html.sbx-pclose #match>.bar::before,html.sbx-pclose #match>.field::after{opacity:1}
+html.sbx-pfull.sbx-pfull #match>.below{background:var(--panel,#fff)!important;border-radius:12px;padding:16px 18px;margin-top:150px}
+html.sbx-pfull.sbx-pfull footer{background:var(--panel,#fff)!important}`;
+  const grp = (id, label, items, on, pick) => {
+    const g = document.createElement("span"); g.className = "sbx-pgrp"; g.id = id; g.setAttribute("role", "group"); g.setAttribute("aria-label", label);
+    const l = document.createElement("span"); l.className = "l"; l.textContent = label; g.append(l);
+    for (const [v, n, tip] of items) { const b = document.createElement("button"); b.type = "button"; b.dataset.v = v; b.textContent = n; if (tip) b.title = tip; b.onclick = () => { pick(v); draw(); }; g.append(b); }
+    g.mark = () => { for (const b of g.querySelectorAll("button")) { const p = String(on(b.dataset.v)); if (b.getAttribute("aria-pressed") !== p) b.setAttribute("aria-pressed", p); } };
+    return g;
+  };
+  // SmallBall's one speed button goes round 1, 2, 4, 8. These press it until it says what you picked.
+  const spd = (v) => { const b = $("speed"); for (let i = 0; i < 4 && b && b.textContent !== v; i++) b.click(); };
+  const slot = document.createElement("span"); slot.id = "sbx-sc-slot"; slot.className = "sbx-pgrp";   // other soccer tools put their own small buttons here
+  let gS = null, gP = null, gF = null, gN = null;
+  function draw() {
+    const bar = document.querySelector("#match > .bar"); if (!bar || !showing()) { backdrop(); return; }
+    if (!$("sbx-pitch-css")) { const s = document.createElement("style"); s.id = "sbx-pitch-css"; s.textContent = CSS; document.head.append(s); }
+    if (!use) { if (slot.parentNode !== bar) bar.append(slot); return; }
+    if (!gP) {
+      gS = grp("sbx-pspeed", "Speed", ["1×", "2×", "4×", "8×"].map((v) => [v, v]), (v) => $("speed")?.textContent === v, spd);
+      gP = grp("sbx-pitch", "Pitch", [...Object.entries(SKINS).map(([k, s]) => [k, s.n]), ["", "SmallBall", "SmallBall's own pitch"]], (v) => O.skin === v, (v) => { O.skin = v; still = false; slow = 0; step = 30; keep(); ask(); });
+      gF = grp("sbx-pfullb", "", [["1", "Full page", "The picture behind the whole page, or only in the match window"]], () => O.full, () => { O.full = !O.full; keep(); }); gF.firstChild.remove(); gF.setAttribute("aria-label", "Full page");
+      gN = grp("sbx-pnear", "", [["1", "Attack zoom", "The whole pitch, and in close when an attack gets near the goal. Not above 2×."]], () => O.near, () => { O.near = !O.near; keep(); }); gN.firstChild.remove(); gN.setAttribute("aria-label", "Camera");
+      gF.querySelector("button").addEventListener("click", () => { born = 0; });
+    }
+    if (gS.parentNode !== bar) { $("speed").after(gS); $("follow").after(gN); bar.append(gP, gF, slot); bar.classList.add("sbx-pbar"); }
+    const live = $("speed").hidden; if (gS.hidden !== live) { gS.hidden = live; gS.style.display = live ? "none" : ""; }
+    if (gN.hidden === wide()) { gN.hidden = !wide(); gN.style.display = wide() ? "" : "none"; }
+    const nf = !O.skin || !wide(); if (gF.hidden !== nf) { gF.hidden = nf; gF.style.display = nf ? "none" : ""; }
+    gS.mark(); gP.mark(); gF.mark(); gN.mark(); ask(); backdrop();
+  }
+  const go = () => { draw(); addEventListener("hashchange", () => setTimeout(draw, 50)); addEventListener("resize", draw); document.addEventListener("click", () => setTimeout(draw, 0)); setInterval(() => { if (!document.hidden) draw(); }, 400); };
+  if (document.readyState === "loading") addEventListener("DOMContentLoaded", go); else go();
+})();
+
+// 🎯 Soccer SmallCast (Benton, Jan 1 2027: "Shot tracer and heat map/small cast can began to be built out too", then "Ball tail could be fine the whole
+// time if that's easier than just on shots. and then a shot map is what I really meant"). On a match page: a tail behind the ball, drawn on the grass
+// under the men (never over them), and a SmallCast in the scoreboard: match stats, a shot map for each club, ball time and moments.
+// It reads only what the page already plays for everybody: where the ball and the men are, and who touched the ball. It asks SmallBall for nothing and
+// sends nothing. Everything here stops at the clock: never show anything from later than window.soccer.time, never offer a jump while the match is live.
+// A shot is worked out from the ball (read() below). The few it can't see had no kick. At full time SmallBall's own totals take over the numbers. Off: sbx-features.soccast = false.
+(() => {
+  "use strict";
+  if (!/^\/soccer(?:\/|$)/.test(location.pathname) || window.top !== window || window.__sbxSocCast) return;
+
+  /* read: a match's tape → its shots and everything else worth listing. Distances in metres, 0,0 = the centre spot. */
+  function read(tape) {
+    const F = tape.frames, T = tape.times, W = tape.stride, M = tape.moments, N = T.length, HX = 50, POST = 3.66;
+    const starts = M.filter((m) => m.what === "start").map((m) => m.t), half = (t) => (starts.length > 1 && t >= starts[1] ? 2 : 1);
+    const first = (t) => { let lo = 0, hi = N; while (lo < hi) { const q = (lo + hi) >> 1; if (T[q] < t) lo = q + 1; else hi = q; } return lo; };
+    const P = (i) => [F[i * W] / 100, F[i * W + 1] / 100, F[i * W + 2] / 100];
+    const ball = (t) => { const b = Math.min(N - 1, first(t)), a = Math.max(0, b - 1), p = P(a), q = P(b), k = T[b] > T[a] ? Math.max(0, Math.min(1, (t - T[a]) / (T[b] - T[a]))) : 0; return Math.hypot(q[0] - p[0], q[1] - p[1]) > 25 ? (k < 0.5 ? p : q) : p.map((v, i) => v + (q[i] - v) * k); };
+    // each club attacks away from its own keeper; they change ends at half time
+    const way = [1, 2].map((h) => { const i = Math.min(N - 1, first((starts[h - 1] ?? starts[0] ?? 0) + 1500)), x = F[i * W + 4]; return x < 0 ? 1 : -1; });
+    const fwd = (side, t) => way[half(t) - 1] * (side ? -1 : 1);
+    const shots = [], list = [], touch = []; let lastTouch = null;
+    M.forEach((m, i) => {
+      const side = m.home ? 0 : 1;
+      if (m.what === "kick" || m.what === "got") { if (m.man >= 0) { lastTouch = { t: m.t, side, man: m.man, what: m.what }; touch.push(lastTouch); } }
+      if (m.what === "kick" && m.man > 0) {
+        const d = fwd(side, m.t); let j = i + 1; while (j < M.length && (M[j].t <= m.t || M[j].what === "play")) j++;
+        const n = M[j], end = n ? n.t : tape.length, a = first(m.t + 5); if (a + 1 >= N) return;
+        const p = P(a), q = P(a + 1), dt = (T[a + 1] - T[a]) / 1000, vx = (q[0] - p[0]) / dt, vy = (q[1] - p[1]) / dt, v = Math.hypot(vx, vy);
+        if (vx * d <= 0.1) return;
+        const line = (A, B) => A[1] + ((B[1] - A[1]) / (B[0] - A[0])) * (HX * d - A[0]), y0 = line(p, q), far = ((HX * d - p[0]) / vx);
+        // a hit ball (over 22 m a second) aimed near the goal, or a high ball that comes down at it
+        if (!((v > 22 && Math.abs(y0) < 14) || (v <= 22 && q[2] > 1 && far < 2.7 && Math.abs(y0) < 9))) return;
+        // where it crosses the line: the last two pictures of the flight are the truest
+        let b = first(end) - 1, y = y0; if (b > a && Math.abs(F[b * W] - F[(b - 1) * W]) > 30 && Math.abs(P(b)[0]) < HX) y = line(P(b - 1), P(b)); else if (b <= a) { const s = ball(m.t); if (Math.abs(p[0] - s[0]) > 0.5) y = line(s, p); }
+        const opp = n && n.home !== undefined && !!n.home !== !!m.home, touched = n && (n.what === "got" || n.what === "kick"); let how, on = Math.abs(y) < POST;
+        if (n && n.what === "goal" && !opp) { how = "goal"; on = true; }
+        else if (n && n.what === "goalkick") { how = "wide"; on = false; }
+        else if (touched && opp) how = n.man === 0 ? (on ? "saved" : "wide") : "blocked";
+        else if (n && n.what === "corner") how = on ? "saved" : "wide";
+        else how = on ? "blocked" : "wide";
+        const s = ball(m.t); shots.push({ t: m.t, end, side, man: m.man, on, how, half: half(m.t), x: s[0] * d, y: s[1] * d, gy: Math.max(-12, Math.min(12, y)) * d });
+      } else if (m.what === "goal") {
+        // a goal with no hit ball before it (walked or nudged in) still counts as that man's shot
+        const own = lastTouch && lastTouch.side !== side, g = shots.findLast((s) => s.how === "goal" && s.end === m.t);
+        if (own) list.push({ t: m.t, side, kind: "own" });
+        else if (!g && m.man >= 0) { const k = touch.findLast((c) => c.side === side && c.man === m.man && m.t - c.t < 8000), at = k ? k.t : m.t - 400, d = fwd(side, at), s = ball(at), e = ball(m.t); shots.push({ t: at, end: m.t, side, man: m.man, on: true, how: "goal", half: half(m.t), x: s[0] * d, y: s[1] * d, gy: Math.max(-POST, Math.min(POST, e[1])) * d }); }
+      } else if (m.what === "corner" || m.what === "offside") list.push({ t: m.t, side: m.what === "offside" ? 1 - side : side, kind: m.what });
+    });
+    // who has the ball: from a club's first touch to the other club's, play stopped left out
+    const held = []; let who = null, from = 0, live = false; const shut = (t) => { if (who !== null && live && t > from) held.push([from, t, who]); from = t; };
+    for (const m of M) { const s = m.home ? 0 : 1; if (m.what === "start") { live = true; who = null; from = m.t; } else if (m.what === "stop") { shut(m.t); live = false; who = null; } else if (m.what === "got" || m.what === "kick") { if (s !== who) { shut(m.t); who = s; } } else if (m.home !== undefined) { shut(m.t); who = null; } }
+    return { shots, list, held, starts, ball, hidden: (t) => !!(F[Math.max(0, first(t) - 1) * W + 3] & 1) };
+  }
+  /* end read */
+
+  const KEY = "sbx-soc-cast", O = { tail: true, cast: true, tl: "medium" }, $ = (id) => document.getElementById(id), root = document.documentElement;
+  try { Object.assign(O, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (_) {}
+  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(O)); } catch (_) {} };
+  const wanted = () => { try { return JSON.parse(localStorage.getItem("sbx-features") || "{}")?.soccast !== false && !(JSON.parse(localStorage.getItem("sbx-sport") || "{}")?.off || []).includes("soccast"); } catch (_) { return true; } };
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+
+  // ── men's names ── the page makes two lists of eleven names (home, then away) when a match is ready. Names only; anything else goes by untouched.
+  let NAMES = [[], []], pair = [];
+  const from0 = Array.from;
+  Array.from = function (a, ...r) {
+    const o = from0.call(this, a, ...r);
+    try { if (a && a.length === 11 && !Array.isArray(a) && Object.keys(a).length === 1 && typeof r[0] === "function" && o.every((v) => typeof v === "string")) { pair.push(o); if (pair.length === 2) { NAMES = pair; pair = []; } } } catch (_) {}
+    return o;
+  };
+
+  // ── the match on the page ──
+  let R = null, of = null;
+  const now = () => { const m = $("match"), s = window.soccer; if (!m || m.hidden || !s || !$("wait")?.hidden) return null; let t; try { t = s.tape; } catch (_) {} if (!t?.frames || !t.moments) return null; if (t !== of) { of = t; sel = null; sig = ""; try { R = read(t); } catch (e) { R = null; console.warn("[Club Kit] SmallCast can't read this match:", e.message); } } return R ? s.time : null; };
+  const isLive = () => { const l = $("live"); return !!l && !l.hidden; };
+
+  // ── the tail ── pitch units (951 x 651), under the men: soccer-skins.js calls this right after the grass is painted
+  const at = (x, y, z) => { const n = (385 - y) / 385; return [474 + x * 8.6508 * n, 411 - (y * 0.6157 + z * 1.5) * 9.8974 * n]; };
+  // how much it shows (Benton, Jan 1 2027: "a little more faint with options on how obvious it is"): [strength, width]. Bold is how it first looked.
+  const LEVEL = { faint: [0.3, 0.75], medium: [0.58, 0.85], bold: [1, 1] };
+  function tail(g) {
+    if (!O.tail || !wanted()) return; const t = now(); if (t === null) return;
+    const shot = R.shots.findLast((s) => s.t <= t && t < s.end + 1400), hot = shot && t >= shot.t;
+    const a = hot ? shot.t : t - 1100, b = hot ? Math.min(t, shot.end) : t, fade = hot && t > shot.end ? 1 - (t - shot.end) / 1400 : 1, step = hot ? 25 : 30;
+    const pts = []; for (let u = b; u >= a; u -= step) { if (R.hidden(u)) break; const p = R.ball(u), l = pts[pts.length - 1]; if (l && Math.hypot(p[0] - l[3], p[1] - l[4]) > 2.2) break; pts.push([...at(p[0], p[1], Math.max(0, p[2])), (b - u) / Math.max(1, hot ? Math.max(700, b - a) : 1100), p[0], p[1]]); }
+    if (pts.length < 2) return;
+    const [S, TH] = LEVEL[O.tl] || LEVEL.medium;
+    g.lineCap = "round"; g.lineJoin = "round";
+    // dark edge first, so it reads on sand as well as on grass
+    for (const [col, al, w] of [["#0b1a10", 0.28, 2.2], [hot ? "#ffd34d" : "#fff", hot ? 0.95 : 0.7, 0]]) for (let i = 1; i < pts.length; i++) {
+      const k = hot ? 1 - pts[i][2] * 0.55 : 1 - pts[i][2]; if (k <= 0) break;
+      g.globalAlpha = al * k * fade * S; g.strokeStyle = col; g.lineWidth = ((hot ? 4 : 3.4) * (0.35 + 0.65 * k) + w) * TH; g.beginPath(); g.moveTo(pts[i - 1][0], pts[i - 1][1]); g.lineTo(pts[i][0], pts[i][1]); g.stroke();
+    }
+  }
+  (window.__sbxPitchUnder ||= []).push(tail);
+
+  // ── SmallCast in the scoreboard ── (Benton, Jan 1 2027: "tie that info into the scoreboard and leave the open space for the stadium skins art")
+  // Nothing of ours stands beside the pitch. Each club's numbers and a small half pitch sit beside the score, ball time under the clock, the latest
+  // moment in SmallBall's own line under it, and the shots are dots on the time slider. A press on a map opens #sbx-cast: bigger maps and the moments.
+  // SmallBall's own pieces stay where they are; ours are added next to them and come off again with the switch.
+  const CSS = `#match>.score.sbx-sb{grid-template-columns:minmax(0,1fr) auto auto auto minmax(0,1fr);grid-template-areas:"h ma c mb v" "sa ma p mb sv";gap:4px 16px;padding:6px 16px}
+.score.sbx-sb>.side{grid-area:h}.score.sbx-sb>.side.v{grid-area:v}.score.sbx-sb>.mid{grid-area:c;justify-content:center}
+.score.sbx-sb>[hidden],#ticker>.sbx-sbl[hidden],#ticker>.sbx-sbr[hidden]{display:none!important}
+.sbx-sbt{display:flex;gap:6px;min-width:0}.sbx-sbt.a{grid-area:sa}.sbx-sbt.b{grid-area:sv;flex-direction:row-reverse}
+.sbx-sbt>span{box-sizing:border-box;flex:0 1 60px;min-width:0;background:#050a18;border:1px solid #2c3c6c;border-radius:5px;padding:3px 0;text-align:center;font:600 12px/1 Arial,sans-serif;color:#b9c5e6;white-space:nowrap}
+.sbx-sbt b{display:block;font:400 20px/1 var(--word,Arial);color:#ffd34d;margin-bottom:2px;font-variant-numeric:tabular-nums}
+#match button.sbx-sbm{all:unset;box-sizing:border-box;cursor:pointer;width:136px;border:1px solid #2c3c6c;border-radius:6px;overflow:hidden;line-height:0}
+#match button.sbx-sbm.a{grid-area:ma}#match button.sbx-sbm.b{grid-area:mb}
+#match button.sbx-sbm:hover,#match button.sbx-sbm[aria-expanded=true]{border-color:#f5b301}
+#match button.sbx-sbm:focus-visible,#match button.sbx-sbo:focus-visible,#sbx-cast button:focus-visible{outline:2px solid #f5b301;outline-offset:1px}
+.sbx-sbm svg,#sbx-cast svg{display:block;width:100%;height:auto}
+.sbx-sbp{grid-area:p;display:grid;grid-template-columns:36px 1fr 36px;align-items:center;gap:6px;font:700 13px/1 Arial,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.sbx-sbp b:last-child{text-align:right}.sbx-sbp>span{display:flex;gap:2px;height:7px}.sbx-sbp>span>s{display:block;border-radius:3px;min-width:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+#match button.sbx-sbo{all:unset;display:none;box-sizing:border-box;grid-area:o;cursor:pointer;text-align:center;background:#22336a;border:1px solid #40528c;border-radius:7px;color:#fff;padding:10px;font:600 14px/1 Arial,sans-serif}
+#match button.sbx-sbo[aria-expanded=true]{background:#f5b301;border-color:#f5b301;color:#111}
+#ticker{position:relative}
+#ticker>.sbx-sbl,#ticker>.sbx-sbr{position:absolute;top:0;bottom:0;display:flex;align-items:center;max-width:35%;color:#c6d0ee;font:400 14px/1.2 Arial,sans-serif}
+#ticker>.sbx-sbl{left:16px;color:#ffd34d;font-weight:700}#ticker>.sbx-sbr{right:16px}
+#ticker>span>u{text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sbx-sbdots{position:absolute;left:8px;right:8px;top:3px;height:9px;pointer-events:none}html.sbx-pfull #match>.bar #sbx-sbdots{top:-1px}
+#match #sbx-sbdots#sbx-sbdots button{all:unset;box-sizing:border-box;position:absolute;width:11px;height:11px;min-height:0!important;padding:0!important;top:-1px;margin-left:-5px;border-radius:50%;background:var(--k)!important;border:2px solid #fff!important;box-shadow:0 0 0 1px #111!important;pointer-events:auto;cursor:pointer}
+#match #sbx-sbdots#sbx-sbdots button::after{content:"";position:absolute;inset:-6px -5px -3px;border-radius:50%}
+#match #sbx-sbdots#sbx-sbdots button.off{background:#fff!important;border:3px solid var(--k)!important}#match #sbx-sbdots#sbx-sbdots button.goal{width:15px;height:15px;top:-3px;margin-left:-7px;border:3px solid #ffd34d!important}
+#match #sbx-sbdots button:hover,#match #sbx-sbdots button:focus-visible{outline:2px solid #f5b301;outline-offset:1px}
+#match #sbx-sbdots.live button{pointer-events:none}
+#sbx-cast{box-sizing:border-box;color-scheme:dark;scrollbar-color:#f5b301 #1a2850;position:relative;z-index:3;background:#0f1a3a;color:#eef2ff;border:1px solid #2c3c6c;border-top:0;border-radius:0 0 12px 12px;padding:10px 14px;font:400 14px/1.3 Arial,sans-serif;display:grid;grid-template-columns:230px minmax(0,1fr) 230px;gap:0 16px;align-items:start}
+html.sbx-pfull #match>#sbx-cast{order:4}
+#sbx-cast[hidden]{display:none}#sbx-cast *{box-sizing:border-box}
+#sbx-cast.over{position:absolute;left:0;right:0}
+#sbx-cast svg{border-radius:6px;border:1px solid #2c3c6c}
+#sbx-cast .sbx-ch{display:flex;align-items:center;gap:6px;font-weight:700;margin:0 0 5px;min-width:0}#sbx-cast .sbx-ch u{text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sbx-cast .sbx-ch i,#sbx-cast .sbx-cmom i{width:12px;height:12px;border-radius:50%;border:1px solid #fff;flex:none}
+#sbx-cast .sbx-cdot{cursor:pointer;outline:none}#sbx-cast .sbx-cdot:focus-visible .sbx-chit{stroke:#f5b301;stroke-width:.8}
+#sbx-cast .sbx-ctop{display:flex;align-items:center;gap:10px;margin:0 0 3px}#sbx-cast .sbx-csay{flex:1;min-width:0;color:#c6d0ee}#sbx-cast .sbx-csay b{color:#ffd34d}
+#sbx-cast button{all:unset;box-sizing:border-box;cursor:pointer;color:#fff;background:#22336a;border:1px solid #40528c;border-radius:6px;padding:5px 9px;font:600 13px/1.2 Arial,sans-serif;flex:none}#sbx-cast button:hover{background:#30447f}
+#sbx-cast .sbx-cmom{list-style:none;margin:0;padding:0;overflow:auto;max-height:112px}
+#sbx-cast .sbx-cmom li{display:flex;align-items:center;gap:8px;padding:3px 4px 3px 0;border-top:1px solid #2a3c66;margin:0;min-height:34px}#sbx-cast .sbx-cmom li:first-child{border-top:0}
+#sbx-cast .sbx-cmom .t{width:42px;flex:none;color:#a9b5d6;font-variant-numeric:tabular-nums}#sbx-cast .sbx-cmom .w{flex:1;min-width:0;overflow-wrap:anywhere}#sbx-cast .sbx-cmom .g{font-weight:700;color:#ffd34d}
+#sbx-cast .sbx-cnone{color:#a9b5d6;margin:0}
+#sbx-tailm{position:absolute;z-index:5;display:flex;gap:4px;padding:6px;background:#0f1a3a;border:1px solid #40528c;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.45)}#sbx-tailm[hidden]{display:none}
+#match #sbx-tailm button{all:unset;box-sizing:border-box;cursor:pointer;color:#fff;background:#22336a;border:1px solid #40528c;border-radius:6px;padding:8px 10px;font:600 13px/1.2 Arial,sans-serif}#match #sbx-tailm button:hover{background:#30447f}
+#match #sbx-tailm button[aria-checked=true]{background:#f5b301;border-color:#f5b301;color:#111}#match #sbx-tailm button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+#match .bar .sbx-pgrp#sbx-sc-slot{gap:3px}html.sbx-pfull.sbx-pfull #match>.bar #sbx-sc-slot button{padding:6px!important;font-size:13px}
+@media (max-width:1139px){#match>.score.sbx-sb{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"h c v" "sa p sv" "o o o"}#match button.sbx-sbm{display:none}#match button.sbx-sbo{display:block}}
+@media (max-width:760px){#match>.score.sbx-sb{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"c c" "p p" "h v" "sa sv" "o o";gap:8px 10px;padding:10px}.score.sbx-sb>.mid{justify-self:center}.sbx-sbt>span{flex:1}.sbx-sbt>span:nth-child(4){display:none}
+#ticker.sbx-sbk{flex-wrap:wrap}#ticker>.sbx-sbl{position:static;max-width:none;flex:0 0 100%;justify-content:center;order:-1}#ticker>.sbx-sbr{display:none}
+#sbx-cast{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:10px}#sbx-cast .sbx-cmid{grid-column:1/-1;grid-row:2}#sbx-cast .sbx-cmom{max-height:200px}#sbx-cast button{padding:9px 11px}}`;
+  const SAY = { goal: "Goal", saved: "Saved", wide: "Off target", blocked: "Blocked" };
+  let box = null, sel = null, sig = "", btns = null, open = false, B = null;
+  const club = (i) => $(i ? "vn" : "hn")?.textContent || (i ? "Away" : "Home");
+  const kit = (i) => { const c = (($(i ? "vnc" : "hnc")?.style.background || "").match(/#[0-9a-f]{3,8}|rgba?\([^)]*\)/i) || [])[0]; return /^[#\w(), .%]+$/.test(c || "") ? c : i ? "#1d4fb8" : "#d7192d"; };
+  const man = (s) => NAMES[s.side][s.man] || "No. " + (s.man + 1);
+  const clock = (t) => { const s2 = R.starts[1], ms = Math.max(0, s2 !== undefined && t >= s2 ? 3e5 + t - s2 : t - R.starts[0]); return Math.floor(ms / 6e4) + ":" + String(Math.floor(ms / 1e3) % 60).padStart(2, "0"); };   // SmallBall's own goal times count this way
+  const when = (s, t) => clock(s.how === "goal" && t >= s.end ? s.end : s.t);   // a goal's time is when it went in, as on SmallBall's own list
+  const far = (s) => Math.round(Math.hypot(50 - s.x, s.y));
+  const how = (s, t) => (t < s.end ? "On its way" : SAY[s.how]);
+  const kind = (s, t) => (t < s.end ? "on" : s.how === "goal" ? "goal" : s.on ? "on" : "off");
+  // one half pitch for each club, its goal at the top, both halves of the match; a shot from its own half sits on the bottom edge
+  const spot = (s) => [-s.y, Math.min(39, 50 - s.x)].map((v) => +v.toFixed(1)), gate = (s) => -s.gy.toFixed(1);
+  const HALF = `<rect x="-37" y="-4" width="74" height="46" fill="#2f7d3c"/><g fill="none" stroke="#fff" stroke-opacity=".7" stroke-width=".5"><path d="M-35 42V0H35V42M-20.2 0V16.5H20.2V0M-9.2 0V5.5H9.2V0M-7.3 16.5a9.15 9.15 0 0 0 14.6 0"/></g><path d="M-3.66 0v-2.4h7.32V0" fill="none" stroke="#fff" stroke-width="1"/>`;
+  function mark(x, y, kind, c, k) {
+    if (kind === "goal") return `<circle cx="${x}" cy="${y}" r="${3.2 * k}" fill="#ffd34d" stroke="#111" stroke-width=".4"/><circle cx="${x}" cy="${y}" r="${1.8 * k}" fill="${c}" stroke="#111" stroke-width=".3"/>`;
+    if (kind === "on") return `<circle cx="${x}" cy="${y}" r="${2.4 * k}" fill="${c}" stroke="#fff" stroke-width="${0.9 * k}"/>`;
+    const d = 1.9 * k, p = `M${x - d} ${y - d}l${2 * d} ${2 * d}M${x + d} ${y - d}l${-2 * d} ${2 * d}`; return `<path d="${p}" stroke="#fff" stroke-width="${2.2 * k}" stroke-linecap="round"/><path d="${p}" stroke="${c}" stroke-width="${1.2 * k}" stroke-linecap="round"/>`;
+  }
+  // where a moment sits on SmallBall's time slider: it leaves out the half time break, and each half starts 2.5 seconds before its kick-off
+  const along = (t) => { let all = 0, upto = 0; R.starts.forEach((s, i) => { const a = s - 2500, b = of.halves?.[i] ?? of.length; all += b - a; upto += Math.max(0, Math.min(t, b) - a); }); return (upto / all) * 100; };
+  const el = (tag, cls, p = {}) => Object.assign(document.createElement(tag), { className: cls }, p);
+  const put = (e, h) => { if (e.sbxH !== h) { e.sbxH = h; e.innerHTML = h; } };
+
+  function paint(t) {
+    const live = isLive(), done = t >= of.length - 50, shots = R.shots.filter((s) => s.t <= t), list = R.list.filter((s) => s.t <= t);
+    const held = [0, 0]; for (const [a, b, s] of R.held) if (a < t) held[s] += Math.min(b, t) - a;
+    const pc = held[0] + held[1] > 5000 ? Math.round((held[0] / (held[0] + held[1])) * 100) : null;
+    const pick = shots.includes(sel) ? sel : shots[shots.length - 1], flying = shots.filter((s) => t < s.end).length;
+    const k = [shots.length, flying, list.length, pc, live, done, open, sel ? sel.t : "", club(0), club(1), kit(0), kit(1), NAMES[0][1]].join("|"); if (k === sig) return; sig = k;
+    const C = [kit(0), kit(1)], n = (f) => [0, 1].map((s) => shots.filter((x) => x.side === s && f(x)).length), ev = (w) => [0, 1].map((s) => list.filter((x) => x.side === s && x.kind === w).length);
+    // SmallBall's own totals once the match is over (the page hides them until then)
+    const off = (id) => { const b = [...($(id)?.querySelectorAll("b") || [])].map((e) => parseInt(e.textContent, 10)); return done && b.length === 2 && b.every((v) => v >= 0) ? b : null; };
+    const all = off("s-shots") || n(() => true), rows = [["Shots", all], ["On goal", off("s-on") || n((s) => s.on && t >= s.end)], ["Corners", off("s-corner") || ev("corner")], ["Offside", off("s-off") || ev("offside")]], short = all[0] + all[1] - shots.length;
+    const map = (side, big) => { const m = big ? 1 : 1.25; return `<svg viewBox="-37 -4 74 46" ${big ? `role="group" aria-label="Where ${esc(club(side))} shot from"` : 'aria-hidden="true"'}>${HALF}${shots.filter((s) => s.side === side).sort((a, b) => (a === pick) - (b === pick)).map((s) => { const [x, y] = spot(s); return (s === pick ? `<path d="M${x} ${y}L${gate(s)} 0" stroke="#ffd34d" stroke-width="${m}"${t >= s.end && s.how === "blocked" ? ' stroke-dasharray="1.6 1.4"' : ""}/>` : "") + (big ? `<g class="sbx-cdot" data-t="${s.t}" tabindex="0" role="button" aria-label="${esc(when(s, t) + ", " + man(s) + ", " + how(s, t))}">${mark(x, y, kind(s, t), C[side], s === pick ? 1.2 : 1)}<circle class="sbx-chit" cx="${x}" cy="${y}" r="4" fill="transparent"/></g>` : mark(x, y, kind(s, t), C[side], m)); }).join("")}</svg>`; };
+    [0, 1].forEach((i) => {
+      put(B.st[i], rows.map(([w, v]) => `<span><b>${v[i]}</b>${w}</span>`).join("")); put(B.map[i], map(i)); B.map[i].setAttribute("aria-label", `${club(i)} shot map. Open the big one`);
+    });
+    for (const b of [...B.map, B.more]) b.setAttribute("aria-expanded", String(open));
+    B.ball.setAttribute("aria-label", "Ball time" + (pc === null ? "" : `: ${club(0)} ${pc}%, ${club(1)} ${100 - pc}%`));
+    put(B.ball, `<b>${pc === null ? "" : pc + "%"}</b><span><s style="flex:${pc ?? 1};background:${pc === null ? "#22336a" : C[0]}"></s><s style="flex:${pc === null ? 1 : 100 - pc};background:${pc === null ? "#22336a" : C[1]}"></s></span><b>${pc === null ? "" : 100 - pc + "%"}</b>`);
+    const mom = [...shots.map((s) => ({ t: s.t, at: when(s, t), side: s.side, goal: kind(s, t) === "goal", w: `${how(s, t)}: ${man(s)}`, d: `, ${far(s)} m`, up: t < s.end })), ...list.filter((x) => x.kind !== "offside").map((x) => ({ t: x.t, side: x.side, goal: x.kind === "own", w: x.kind === "own" ? "Own goal for " + club(x.side) : "Corner: " + club(x.side), d: "" }))].sort((a, b) => b.t - a.t);
+    B.now.hidden = !mom[0]; B.was.hidden = !mom[1]; put(B.now, mom[0] ? `<u>${esc(mom[0].w)}</u>` : ""); put(B.was, mom[1] ? `<u>Before that: ${esc(mom[1].w.replace(": ", ", "))}</u>` : "");
+    B.dots.classList.toggle("live", live);
+    put(B.dots, shots.map((s) => { const g = kind(s, t), c = C[s.side]; return `<button type="button" class="${g}" style="left:${along(g === "goal" ? s.end : s.t).toFixed(2)}%;--k:${c}" ${live ? 'tabindex="-1" aria-hidden="true"' : `data-go="${s.t}" title="${esc(how(s, t) + ": " + man(s))}" aria-label="Watch: ${esc(how(s, t) + ", " + man(s))}"`}></button>`; }).join(""));
+    if (!open) { box.replaceChildren(); return; }
+    const go = (m) => (live || m.up ? "" : `<button type="button" data-go="${m.t}" aria-label="Watch ${esc(m.at || clock(m.t))} again">Watch</button>`), side = (i) => `<section><div class="sbx-ch"><i style="background:${C[i]}"></i><u>${esc(club(i))}</u></div>${map(i, 1)}</section>`;
+    const keepY = box.querySelector(".sbx-cmom")?.scrollTop || 0, focus = document.activeElement?.closest?.("#sbx-cast [data-t],#sbx-cast button"), fk = focus && (focus.dataset.go ? `[data-go="${focus.dataset.go}"]` : focus.dataset.t ? `.sbx-cdot[data-t="${focus.dataset.t}"]` : ".sbx-cx");
+    box.innerHTML = `${side(0)}<section class="sbx-cmid"><div class="sbx-ctop"><div class="sbx-csay">${pick ? `<b>${esc(how(pick, t))}: ${esc(man(pick))}</b><br>${esc(when(pick, t))}, ${esc(club(pick.side))}, from ${far(pick)} m` : "No shots yet. Each one lands here as it is taken."}</div><button type="button" class="sbx-cx" aria-label="Close the big shot map">Close</button></div>
+${mom.length ? `<ul class="sbx-cmom" tabindex="0" aria-label="Moments, newest first">${mom.map((m) => `<li><span class="t">${m.at || clock(m.t)}</span><i style="background:${C[m.side]}"></i><span class="w${m.goal ? " g" : ""}">${esc(m.w + m.d)}</span>${go(m)}</li>`).join("")}</ul>` : ""}${done && short > 0 ? `<p class="sbx-cnone">${short} more that SmallBall counted ${short > 1 ? "are" : "is"} not on the map.</p>` : ""}</section>${side(1)}`;
+    const u = box.querySelector(".sbx-cmom"); if (u) u.scrollTop = keepY; if (fk) box.querySelector(fk)?.focus({ preventScroll: true });
+  }
+
+  // the big map lies over the crowd behind the far touchline when it fits there. Anywhere a man could be (a small screen, follow the ball) it takes its own room instead.
+  function place() {
+    if (box.hidden) return; const m = $("match"), bar = m.querySelector(".bar"), f = m.querySelector(".field");
+    const full = root.classList.contains("sbx-pfull"), room = f.clientHeight * (at(0, 35, 0)[1] / 651) - f.clientWidth * 0.045, h = box.offsetHeight;
+    const over = full && innerWidth > 760 && h > 0 && h <= room;
+    if (box.classList.contains("over") !== over) box.classList.toggle("over", over);
+    if (over) { if (getComputedStyle(m).position === "static") m.style.position = "relative"; const top = bar.getBoundingClientRect().bottom - m.getBoundingClientRect().top + "px"; if (box.style.top !== top) box.style.top = top; } else box.style.top = "";
+  }
+  function board(m) {
+    if (!B) {
+      const tog = (e) => { open = !open; sel = null; sig = ""; tick(); if (open && e.detail === 0) box.querySelector(".sbx-cx")?.focus({ preventScroll: true }); };
+      B = { st: ["a", "b"].map((c) => el("div", "sbx-sbt " + c)), map: ["a", "b"].map((c) => el("button", "sbx-sbm " + c, { type: "button", title: "Open the big shot map", onclick: tog })), ball: el("div", "sbx-sbp", { title: "Ball time" }), more: el("button", "sbx-sbo", { type: "button", textContent: "Shot map and moments", onclick: tog }), now: el("span", "sbx-sbl"), was: el("span", "sbx-sbr"), dots: el("div", "", { id: "sbx-sbdots" }) };
+      B.ball.setAttribute("role", "img"); B.dots.addEventListener("click", pickAt);
+    }
+    const s = m.querySelector(".score"), k = $("ticker"), q = m.querySelector(".seek");
+    if (!s || !k || !q) return false;
+    if (B.more.parentNode !== s) { s.classList.add("sbx-sb"); s.append(B.st[0], B.map[0], B.ball, B.map[1], B.st[1], B.more); }
+    if (B.was.parentNode !== k) { k.classList.add("sbx-sbk"); k.append(B.now, B.was); } if (B.dots.parentNode !== q) q.append(B.dots);
+    return true;
+  }
+  function plain() { if (!B || !B.more.parentNode) return; B.more.parentNode.classList.remove("sbx-sb"); $("ticker")?.classList.remove("sbx-sbk"); for (const e of [...B.st, ...B.map, B.ball, B.more, B.now, B.was, B.dots]) e.remove(); sig = ""; }
+  // the Tail button's little menu, right under it
+  let tm = null;
+  function menu(shut) {
+    const b = btns[0], m = $("match");
+    if (!tm) {
+      tm = el("div", "", { id: "sbx-tailm", hidden: true }); tm.setAttribute("role", "radiogroup"); tm.setAttribute("aria-label", "Ball tail");
+      for (const [v, n] of [["", "Off"], ["faint", "Faint"], ["medium", "Medium"], ["bold", "Bold"]]) { const x = el("button", "", { type: "button", textContent: n }); x.v = v; x.setAttribute("role", "radio"); x.onclick = () => { O.tail = !!v; if (v) O.tl = v; keep(); tick(); dress(); }; tm.append(x); }
+      document.addEventListener("pointerdown", (e) => { if (!tm.hidden && !tm.contains(e.target) && e.target !== btns[0]) menu(true); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !tm.hidden) { menu(true); btns[0].focus({ preventScroll: true }); } });
+      addEventListener("resize", () => menu(true)); addEventListener("hashchange", () => menu(true));
+    }
+    const dress = () => { for (const x of tm.children) x.setAttribute("aria-checked", String(x.v === (O.tail ? (LEVEL[O.tl] ? O.tl : "medium") : ""))); };
+    const up = !shut && tm.hidden; if (tm.parentNode !== m) m.append(tm); tm.hidden = !up; b.setAttribute("aria-expanded", String(up)); if (!up) return;
+    if (getComputedStyle(m).position === "static") m.style.position = "relative";
+    dress(); const r = b.getBoundingClientRect(), o = m.getBoundingClientRect(); tm.style.top = r.bottom - o.top + 5 + "px"; tm.style.left = Math.max(0, Math.min(r.left - o.left, o.width - tm.offsetWidth)) + "px";
+  }
+  const pickAt = (e) => { const g = e.target.closest("[data-go]"), d = e.target.closest(".sbx-cdot"); if (e.target.closest(".sbx-cx")) { const back = e.detail === 0; open = false; sig = ""; tick(); if (back) (B.more.offsetParent ? B.more : B.map[0]).focus({ preventScroll: true }); } else if (g && !isLive()) { const to = +g.dataset.go - 2500; window.soccer.go(Math.max(R.starts[0] - 2500, to)); if ($("play").textContent !== "Pause") $("play").click(); sel = null; tick(); } else if (d) { sel = R.shots.find((s) => s.t === +d.dataset.t) || null; sig = ""; tick(); } };
+  function tick() {
+    const m = $("match"); if (!m) return;
+    const use = wanted(), t = use ? now() : null, bar = m.querySelector(".bar");
+    if (!$("sbx-cast-css")) { const s = document.createElement("style"); s.id = "sbx-cast-css"; s.textContent = CSS; document.head.append(s); }
+    if (!btns) {
+      btns = [["tail", "Tail", "The tail behind the ball: off, faint, medium or bold"], ["cast", "SmallCast", "Stats and shot maps in the scoreboard"]].map(([k, n, tip]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = n; b.title = tip; b.onclick = k === "tail" ? () => menu() : () => { O[k] = !O[k]; keep(); tick(); }; b.k = k; return b; });
+      btns[0].setAttribute("aria-haspopup", "true"); btns[0].setAttribute("aria-expanded", "false");
+    }
+    const home = $("sbx-sc-slot") || bar; if (home && use && btns[0].parentNode !== home) home.append(...btns); if (!use) btns.forEach((b) => b.remove());
+    for (const b of btns) { const p = String(!!O[b.k]); if (b.getAttribute("aria-pressed") !== p) b.setAttribute("aria-pressed", p); }
+    if (!box) {
+      box = document.createElement("div"); box.id = "sbx-cast"; box.hidden = true;
+      box.addEventListener("click", pickAt); box.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.closest(".sbx-cdot")) { e.preventDefault(); pickAt(e); } });
+    }
+    const f = m.querySelector(".field"); if (f.previousElementSibling !== box) f.before(box);   // right under the scoreboard (in full page: under the buttons)
+    const show = t !== null && O.cast && board(m); if (!show) plain();
+    const up = !!show && open; if (box.hidden === up) box.hidden = !up;
+    if (show) { paint(t); place(); }
+  }
+  window.__sbxSocCast = { get on() { return O; }, get shots() { const t = now(); return t === null ? [] : R.shots.filter((s) => s.t <= t); } };
+  const start = () => { tick(); setInterval(() => { if (!document.hidden) tick(); }, 250); addEventListener("resize", tick); };
+  if (document.readyState === "loading") addEventListener("DOMContentLoaded", start); else start();
+})();
+
+// ⚽🎉 Goal celebrations for SmallBall Soccer (soccer page only; off: sbx-features.socgoals = false). Benton, Jan 1, 2027: "start coming up with celebrations for goals", "Slides, classic soccer stuff".
+// After a goal the ball is dead for almost ten seconds. In that time a close-up by the corner flag plays over the match window, then hands back before the kick-off, so it never covers play.
+// It is a pure function of the match clock (soccer.time minus the goal), so pause, the slider and 2x just work and a live match is never held up. Nothing is changed on SmallBall.
+// The men: SmallBall's own soccer man in 24 poses it doesn't have, drawn in Gemini on the same pixel grid in the page's own colors; suit() dresses them with the same sums the page uses.
+(() => {
+  if (!/^\/soccer/.test(location.pathname)) return;
+  const ART = {"pal": [[0, 0, 0], [20, 20, 20], [22, 25, 44], [30, 32, 29], [29, 33, 38], [28, 34, 56], [33, 29, 24], [33, 30, 35], [39, 36, 28], [43, 42, 41], [25, 29, 67], [29, 35, 75], [43, 48, 81], [44, 51, 111], [59, 67, 58], [60, 67, 73], [61, 66, 104], [61, 65, 120], [68, 59, 51], [67, 60, 70], [66, 61, 86], [64, 62, 99], [79, 70, 58], [96, 78, 62], [97, 84, 62], [81, 81, 78], [80, 79, 110], [91, 99, 89], [93, 98, 101], [92, 97, 118], [105, 89, 76], [102, 90, 107], [116, 101, 85], [112, 113, 110], [51, 59, 137], [58, 66, 150], [61, 70, 165], [78, 80, 142], [72, 81, 176], [92, 97, 134], [92, 98, 150], [92, 98, 184], [100, 92, 134], [97, 93, 154], [97, 94, 162], [96, 95, 170], [115, 109, 141], [111, 109, 174], [79, 90, 200], [88, 99, 212], [90, 102, 225], [109, 112, 202], [123, 131, 122], [119, 128, 135], [123, 131, 131], [125, 130, 139], [126, 136, 131], [125, 129, 150], [125, 129, 168], [124, 130, 185], [137, 112, 90], [145, 120, 104], [160, 126, 102], [160, 126, 105], [160, 127, 119], [137, 120, 141], [144, 131, 116], [173, 139, 113], [192, 150, 125], [192, 152, 123], [193, 153, 124], [196, 154, 126], [198, 156, 126], [200, 157, 127], [143, 145, 143], [147, 142, 174], [151, 161, 149], [152, 160, 150], [154, 160, 153], [154, 161, 158], [155, 164, 153], [156, 161, 154], [156, 160, 156], [156, 162, 156], [158, 160, 157], [158, 160, 158], [158, 161, 159], [159, 160, 158], [159, 160, 159], [159, 161, 159], [156, 164, 154], [158, 164, 157], [158, 161, 168], [158, 161, 184], [174, 147, 142], [171, 150, 173], [164, 162, 157], [175, 175, 175], [158, 162, 210], [176, 157, 192], [175, 174, 205], [167, 172, 225], [190, 192, 190], [190, 192, 202], [196, 157, 132], [192, 159, 160], [210, 169, 140], [205, 175, 170], [229, 185, 151], [228, 188, 163], [225, 190, 177], [240, 191, 160], [196, 174, 193], [197, 182, 196], [210, 185, 194], [194, 192, 190], [213, 195, 188], [207, 207, 207], [208, 210, 232], [223, 224, 223], [223, 224, 233], [222, 224, 244], [224, 213, 205], [225, 221, 218], [226, 224, 222], [240, 240, 240]], "fr": [[26, 23, 10, 19], [21, 28, 13, 15], [30, 28, 10, 16], [30, 28, 9, 16], [38, 14, 6, 22], [17, 33, 15, 9], [15, 30, 16, 14], [32, 31, 8, 13], [24, 29, 13, 13], [22, 29, 14, 14], [17, 36, 15, 9], [17, 36, 16, 9], [20, 32, 14, 12], [22, 27, 12, 17], [15, 21, 17, 16], [14, 29, 17, 15], [26, 27, 11, 14], [20, 30, 12, 14], [11, 30, 18, 14], [20, 30, 14, 14], [27, 27, 10, 14], [21, 30, 12, 14], [12, 30, 18, 14], [20, 30, 14, 14]], "px": "H4sIAAAAAAAC/41bj3+bRpbnvE5tcydyKzmxzolKGKSol7bxurdY8bYgJKO7rMha2cs6jXWhFnPpyTFRWqcKgRjyt9+b4bcYnPJp/RFvEIKZ7/u+73tvwnHxsc43OOaxwTvOgDnC86K4YI5sqv/pGOzbifpYZI9w0thRmQNTUxSxf1IewJ4XhvA/Pl0Z8EN6+KGCLXLupCNhiDEM+HiCMHbDhbH4NRpwPayABQZD5WCIsarH7/bOx0hBL+fwUz5O7zOCb3zCiOOQomAfbpj9+OiXKxORD8jEnu/7x7H9rTFaaPFnE2P5Qbv9XTKUzaMgy/v0KL2tIIBVbjOGBPiKLMDfh/n1+ILfgZHufleoyfXXi0Vu4Uzcq4nGQq2hmmRkIw2eP3U/HYqLhVNTDkRxUFxE2xQdh73iLbE/qlhWbrFgYMGQzqKxFSs19t8WfpYuoaEXrgzpUij07ybPU9vEo6eY/OVvOAs1utCKjAFcuCmOKRR8jCIAfYQrdWdBIBn4VnTr2d+vOG5bNByHOw3tBK02YAaLongU+varDJo49PCRJAFo7qVGtDcNPIq/Ye6JhwA4gksP598DKQSPoecX3o4gB4e+ZxetNtjCT6+KMwlYBZD5k4LxEl99eNDe7xQvtYQ2hVZnFTwlxAnd/f0HQh5sGzc4cmEbYFYfjRIg2Uiof/1QqNUEdRGt5Qbfwvi2tnC0mlIT++MUFhZWI/Q0RVHK3slYLMqQag6MKjSlq13BSVvN6mF+a+FEVKAunBJe+01xBA829f3luAg27nkYigATI/RezlqoNBaGJriR5l4OV2jIB2YIKW5U3MqP/PaREBe2TQtj/LSXG+z/uliMrjBW0B5CABk49vLfHMV8xQUYmAdjxH7V34CX4PvswfoBIscee7RWO6ge5GqyAFTTrhgV2t0uXMCcfPgfRruCwBjc2oQ3EdqyoTFj0CbCB9sCgIq95hy31wcCWrC4aZ1GHRHceVENG2CX0TWj6Mi/ZvQivG6Uu7x2lLt+NGxcN8rf3L5m/EaFo2ysr1d/qbHD85ul2YkYEuKos2DcdODMQ/85BPDHYlNnhPx7aGb54Wjh6CIOX7HmFy81xxBtEpgvWdEFq6J0BR4D/7kfGcOKaeMAvzj90QN/C+erw3BYBNJ7Q+DFkbNY5J8SgQsiZAVJtFp5A+opCFchgx4HVe5AHOmgJlSMApd22u2qURk4uFs5KnQIGVcuoz5ot2uVo85icHv76EVFuHYMXdR6MCkbzK8aoAuGveEWC1xGwttM6AVHCR+tsaAezK6BuoevdaKjawYbH68ZazT46xyswoU2G9vc5w/49ucuo/fZXgHsFr/OeopXny6Lxp38w63zvPuJaprwt3yw1J0V0nwWEKhjIzGDeuDVvrgacC0qaUUdBOQDKlGwqo4XBrbcD4V10UGr1Yky+NkH//SxLRkOsi1QvjlaRMAgD4jE8CNl7mNJ1MA3hrOZ9Tfwx5h8RWMEV8nynNwIftNDwwQxSFuoyVWSVJdluUaCo62QHKDKR8gx1DQFDpBOH4PPrlhraC+X4YWzGF1/HSQEWIV485Ypd1esC3V1bnVpBV8vlESgxPLFtpML4slJ8L/RMOjtzNQhDINccezZifuIhiEN30GeE4sKKlvJykQK9RSW6UI1QLFG46e+75E8CmY7HqcpUmbw/SkQILmEKmvug6cgbs+a5gw4olG4c/RUn95Rce55Pp7FgQPgtgdKFeN7sQAzqAE/kHPCUyD5CoFAOzWAEAVRoSdojTKd2r0kERHkB/vAkQLJYyJ9Uu8SAwchQ40zTul+NA29WGHpUT6L41CEJb1JpvpVEpouLmm0W+OPkgm8G9NWtFrreJcrEFmJJUqGmzdLuqTg5LDweW/m9YIq5nXxdS5rbhrA0Th9XFjwvkgCX5QFvzMlko+8DMPIjWGR8BJB8HVhkcD/QHYiBCwOS/Uq9EFCIg9Bfg1rePlprqCzxRGCewF4LBwi/fFiDDcwW5RYAhN8z5FEuoSS5QWflljv3459J4qFQqr+aghBXtBOolStBk4rp1ELVhqUIiQY99OF3YdL7g/uZ6fCHSPOHeWmunuLuykmIi5Sc2pCCVEOe6rGkyT1SRC3nkdnp7ZE04/4sV65EPgaODmlKFjnkxWN7Ot8cSHXY0m0zW8x+QDIEq+yAJfRgEW8KbtgAaPOaDFOGZnMtx+ayTnQ7IhbjA07/TrkfThM/BsbI/K2aAmZaMTBoYlDIFwUP8r7yLGll5B/BDNkfbIJVZqhiWbnwL/23eSH9sBjfdf20AlJFsI5DHqzvaIyCxTACxCIiEwX+bNSRrE39BCIAoAkWg6Z+QaCzAleeNGvyEYa8GX4T9WlKnFuwHIbo34VG0PEgWOkVtI1SD7Hqc4oCTuN2LlFijZmESPRcSRNfiBXqrEo6d6/bpw4Rrt6GFQiIb4KoRhl5ZXjnf0uSEH5u+867PGBI0EWsau+HVXVb5qUdZJKWWk8nnjpLXv8LBk/q8hxLmLarUiFgtKHivFPXFV6mOgq1nAu2/miUXEHpkiE4O04bHufhcXNHcNggkwTk+KWKObrCm/oqXflDprZgz0KQs8GX8SmWayFYi8IghOFOJnza+ZKc4znELs9GIWYmYEYgkDv5DmeX55IxcIRBrVULtFiamcsHjwIw9z2zzHr8nb9p72D3bJ9f78js1IdkgIxYP1wv9thlRna3W5HYNi//gYyKblVhv7o3u17UjlnHTuDHVFcXcQr9FedMyWxWTR/ODbFpn2irIDnAyHnv+CVl+VNUqjjFTZK13lm2ST5mz/WKhOpTGFsNVjoHDEKIc2GyqDXHf0141odBGbZCbGklvg98FxbsvHEPVfVdJJdgKJtmQo2j5CUTqW9dINgTu6Qx96hckiE5/IcJPnrDIuK0rOwZeFf8ioJIlxPWX0E28WWMlx9rnPftlGrDJ4/ff9ViTzl/XYZmTLIVLkMM7mzv18m2Vq7YF3nh75/ORgIdW2UL9Yg9LdjXd+WjKxkGi37XUkUJfUxizrUEas1c8jKhu2gxbA+Z3Kq7bKsE6Z1Y6u6BFXKj0rAeVvyvcQz1hs3IvUQqzhue1ek4gsnsggkB4WPnxjU8UjMegMk7kc5QYATqmw6gHLk/WSlE9jvn2Hv/DhJhb33/UEQeP+IyY2wJvmDIwj5gbX06BH9pO9aQzyH673oFy5d0FagqAMPR4ZZMCQaah7MsXUS/wRke4BpnArQ8D03oec4C7gX3z/B2MwJ/jvtbj1fOCWSoptTHA8Bed1ON5MAVBTInW43R42gEtqdh/eTK75EoOOFe1lddExrX2oWpOKGXD+1jPpRsFATalRjMky5/jDOKodW2ulK/JNb+ZAakrIG4hMPScssUdq0vZ7ziM+Dqr96RYmY/jvhwhv5LIBr7KaBFntUsjhOv2AQDSdB7DNM9QrR6mmHA65p6tmvtyZuOD9T+7kIewxoGvTfe2m+MLQBYhRkifzBBFAeBNYgcs7dQwjggMGXw2lsgVTb8+YAyrs/BnTyJiTIz0kvwPROk3gNKDwl4I99GpP83Obc1ONNjJ88ucjpXoio3fad3Gy2IUdLEzSKugcdgFSKKfgM5NjJlGe922nX6mBODOOLXUDtnVYrhqruGMRFtZTNnT5lMDVtx+hqjLDkOWL6zsLxabScLcVcBZRZgbCbraKB5zeK4pBP0/PNuGK30ocgKxgXhRqStBM5AziO3o9TmFEjri1w3NFu/KoxdnaP0h9+PE7e81Vqa0pJFMScGVMZ/EZCxROEl8BCnnsBVOV5rhec24gjCR1gJCAHJQ/if62WjV0KHi+YzdIAd4ipycOPsvfZJaKQfPFu7iVfYEpM05XSvBchKx8fiO3lSgp8HnrvV5Lg+g//+39P6sV42gZJB/lMMUHZB1Dtr9i6kFZ1OysiUSBoKwpEwmr73cJ13TZlyLztzQBWZffsTSE8XUQkV+AOurY7BTGE7ka1wcIUrHBY7qRgi3cmzAoNzBh7WX09yy+ibRijMSucigvmTgxRNWHR7fIApObL0HOzvmmiFhVARPAuDMOrBiQrWfw+Pb8iADvTIOHJFKdrAlO4ttrXdT2zBibpPiqirkkZvbmWDVkCUlA+kTmlqQMi/9/LrD9g2qDcG6IXKKer/h1pqq4Nzl7kshu5K9duqerAxvmURyYBrVZDxX4sCLN2rdRiJG1JoSTYBKH7rVCvl1SvMe6rKqMIoPfLGlkda6LESHmPGI1Z73zOkFA4fMcQYaaLPrCsHP9P5VRgi+e3dhjdwXLautLQ4AvnG9v5ZecGTW30b8nCBq/FflJR5VwIJCLAIYmMnjuHFY99y3I90OaKFuk0u+cGlgJrffSGUOozBXtzZTByDJX4nYmnADe9P3Jo+fYRVoLgaiIC1JQjOH9xsGfOsffGccwLuNqqy7cgy9BGxrHRpACQ70j3TE2i0kmGlFC+XTPPY4Uoy7JQE1DAuTjtBnDcEw7dLMwRfyN3vgaBoLARKhUeoy0+k+ULjecHiWxyRjBrjVgiTa6kJs83pavIR6xAUlU1OA3ILB0HoaTrKAixP/XcQ0icJcm0XdO9ejdRwMUOTWweK5N33HBIO/vEa2jJutV7jvFxmtsoh6Z52EuepUeam2k6SaJ8KpC5O98/efLkThK8O21ZbifMSzk3zUuAbUlK02HxbDc6ixm29Qju93Uvji06qf1oThwsf31LSSrWP5F2VGN2HdBrjuISULQkOPYGl5LkcXJ2nE821ilnbfyhUMrhvyj7wFplE64qQeF3+xU1P5Hl/3HC5VRUyTR1VYda7tInHeszSbooenxAt61BXqtpAfXyWDOGVLyd0BwjxEtSsBfpz/nhASV00obxwqdImcz2xKhymcQoG3s2plX4aG1eJyEEoGVbCuuRD23bspkv0wumNrNaK3/1s/s/7Cpku/uQXYCUq1rVgkCHWszOHUDVKvfhxF0gd/m+YTiFdVAsta+J9WjtxkmQ3Np9alsvmlpSsGkMYom9dmMb5snc2UmRYXkfK+oshN6q+85z5ldI4cff3q7oLPNfrA6sbfwu2PI7ZcA29XKtUes7q/rh9EjtG8VIEnpvpEKdb0IagYGWL+PMA+98SaqHy6ys5b+aKT1QlOFhFsEwQoptebmZcslH07Jf2mZ6vyWZfhNA9w90mEZy0qUyp/aPw92hndzx6g33x72fqRDdlR7HwswhEKtHkT2pKGsUXO1StF/d40agBsY//zlfU9uugSS440Rha2vdggOp0k2hpo1pb2YN6KY1s2DmRKrsydxHwffwnhbFPoYg4LRBufzybMmobbusvjWrBn7CUg23yqy2loauDX5rOxWUafbeyDAASf7jFC3jyIrPB7GU+RCG70UlbhZ7gT2J/QB7vhvV9fCh65tRZ6un4IsYBYqFz2J9gBSL6uU9N/AVs0c8ULhjuaGtkyYdhGbhbLHgSBTf78i3B4NYu3Vl4X5cdtvvCnErsPvw21tRWlhTx4/FPoSSrWfAtwtV7BNdq9CPIkc6qpquNqO6qHk+4wq5ezTpKeGdZqorV6Rd49d/VyGVb+glX2xI/VJhVDNKvggzPipeNwcRJKkFaJDNTsFR5p8mBA0bn06DAD8jvE+m/KN7yO2iCSxM4CKypgQ/pFyGEHY979h+OiTrGW2pIv15UOenNu3vXcUBAJPdsdFev7gQcDIN5unExRVKM/Qsc5XUf/j+oNwG665sTiaqghxfFmwy2QeInNd5E6F8od/PsjFeoJV8eUfMWE9r3oowMbgYpLE6oXc36f/samldOa122FoikHGy2+ZZlpRdJSYrA0LiQLNc7NyMcHBjswgFev0/s0rw3GePSuFyjXJhRoIkIPT7VY1QwGKFeEFHqlGismdXVwBC70gq5Td00z2w/VyVqDulWvhR6AJOTHPqhfM5FXmqlpRWlySLHqKTgOwKQZaZNoudWB3tvbDhpnst9Jc0YqQ1IBuiBrt9rEynFSIGfMZ7yR4Rvjq3Tyq7qXKd/aV2ae90OiR3iJJh7ZkVSJRpm/n+RVJT4msE4oMVLUPLD+ru/Wgxx2cpGixzZiFJTdtPgzCpwG8cT56bd5vNtJsyiYuJLAXyKtprvsmcMVI6r5AtyN/brhbZ678D1kxAM6EsskCs6uV2q6KVONcNgjcrkFWoslGlVuFVw+WS/JuO3Oa7aYhxb0KMOaz5ly1JeT71CjKQXNCbTnGBFiMpM7VeoidF45EdWK3d4XFqfP8LV//q5zkxaFpWYIBQ94A2m7K+GCQihEK73Oc1DoRHupf/YXTyh3iFyb6b9pvYQ/kbUxtkji7WhG+k1xEDk11NLXhoVZOiWc5NkhSVZzmJtfvhaGAyIDRnSRim0WQ2n05ZbSbz5vY2Q++kUN3IQYtvZIhqqFlfE97sv1Iq1P4avxFeDpLQCyBZStErzYjumcxj6jrHcRntiR8qyPVo4IOLEYr/KYgfHCLLHsbkOFdgNqmk+Nn3eza6i9QB6bfMvTn1aVJpF6yk7wKJTv3iLPm83+0I3yYdG7LXLQm33W79dvycuwND0sjn9ckjqe/0qTZa3zxAevSZbGm4G7/UGq3K5WpQ2ZLZuIjSZCoRn5/hMhtsMFOT8tYGXi3LIViD8WczZ9Audr6AaLpXRA9BIp31LcMgsG1wyvCln5TmQ7fH3UWH50HoZ3KIBG80ncItTeunHvGr0IryZcueTUzlJV3LX+J4cb6EUDLs5eSQOU22MNJSD/n7pRVOrZI7/rC3V44ksIL/wa2UJ0nnLt9mbkN8kDt/0vMbkKgaku+p/YzxvrktkI3kt/JyiBP/9VYUCs5SFhkk3PfOT51YH8TiZ54Inaez9N81pfyX7e26Sk2pMP6XeMn5p4fcatk67aJFaRVfkdKCbirvnvt/ZHVEMoE4AAA="};
+  const KEY = "sbx-soc-goals", O = { on: true }, $ = (id) => document.getElementById(id);
+  try { Object.assign(O, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (_) {}
+  const wanted = () => { try { return JSON.parse(localStorage.getItem("sbx-features") || "{}")?.socgoals !== false && !(JSON.parse(localStorage.getItem("sbx-sport") || "{}")?.off || []).includes("socgoals"); } catch (_) { return true; } };
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+
+  // ── each man's skin color ── when a match is ready the page makes two lists of eleven names, then two lists of eleven skin numbers (home, away). Only those are read; everything goes by untouched.
+  let TONES = [[], []], names = 0, pair = [];
+  const from0 = Array.from;
+  Array.from = function (a, ...r) {
+    const o = from0.call(this, a, ...r);
+    try {
+      if (a && a.length === 11 && !Array.isArray(a) && Object.keys(a).length === 1 && typeof r[0] === "function") {
+        if (o.every((v) => typeof v === "string")) { names++; pair = []; } else if (names >= 2 && o.every((v) => v === 0 || v === 1 || v === 2 || v === 3)) { pair.push(o); if (pair.length === 2) { TONES = pair; pair = []; names = 0; } }
+      }
+    } catch (_) {}
+    return o;
+  };
+
+  // ── dressing a man ──
+  const hsv = (r, g, b) => { const n = Math.max(r, g, b), l = n - Math.min(r, g, b); let h = 0; if (l) { h = r === n ? (g - b) / l : g === n ? 2 + (b - r) / l : 4 + (r - g) / l; h /= 6; if (h < 0) h += 1; } return [h, n ? l / n : 0, n / 255]; };
+  const rgb = (h, s, v) => [5, 3, 1].map((q) => { const k = (q + (h % 1) * 6) % 6; return Math.round(255 * (v - v * s * Math.max(0, Math.min(k, 4 - k, 1)))); });
+  const hex = (c) => { const m = /^#(..)(..)(..)$/.exec(c); return m ? m.slice(1).map((v) => parseInt(v, 16)) : (String(c).match(/\d+/g) || [200, 200, 200]).slice(0, 3).map(Number); };
+  function suit(kit, tone) {
+    const a = hsv(...hex(kit[0])), l = hsv(...hex(kit[1])), f = [0.52, 0.72, 1, 1.18][Math.max(0, Math.min(3, tone | 0))];
+    return ART.pal.map((c) => { const [h, s, v] = hsv(...c);
+      if (s < 0.07 || (h > 0.34 && s < 0.2)) return rgb(a[0], a[1] * (1 - 0.25 * Math.max(0, v - 0.75)), Math.min(1, a[2] * (0.25 + 0.85 * v)));
+      if (h > 0.58 && h < 0.7) return rgb(l[0], l[1], Math.min(1, l[2] * Math.min(1, 0.35 + v * 0.95)));
+      return f !== 1 && s > 0.12 && h < 0.14 ? rgb(h, Math.min(1, s * (f < 1 ? 1.12 : 0.9)), Math.min(1, v * f)) : c; });
+  }
+  let PX = null, P0 = [];
+  async function open() { const b = Uint8Array.from(atob(ART.px), (c) => c.charCodeAt(0)); PX = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()); let o = 0; for (const [w, h] of ART.fr) { P0.push(o); o += w * h; } }
+  let cache = new Map();
+  const UP = 4;   // each pixel is made 4x4 first, so close up a man looks like pixels with soft edges, as in the baseball scenes
+  function sprite(kit, tone, p) {
+    const k = kit + "/" + tone + "/" + p; let c = cache.get(k); if (c) return c;
+    let pal = cache.get(kit + "/" + tone); if (!pal) cache.set(kit + "/" + tone, pal = suit(kit, tone));
+    const [w, h] = ART.fr[p], s = document.createElement("canvas"); s.width = w; s.height = h; const g = s.getContext("2d"), d = g.createImageData(w, h);
+    for (let i = 0; i < w * h; i++) { const q = PX[P0[p] + i]; if (q) d.data.set([...pal[q - 1], 255], i * 4); } g.putImageData(d, 0, 0);
+    c = document.createElement("canvas"); c.width = w * UP; c.height = h * UP; const u = c.getContext("2d"); u.imageSmoothingEnabled = false; u.drawImage(s, 0, 0, w * UP, h * UP); cache.set(k, c); return c;
+  }
+
+  // ── small sums ──
+  const C = (t, a = 0, b = 1) => Math.max(a, Math.min(b, t)), seg = (t, a, b) => C((t - a) / (b - a)), mix = (a, b, k) => a + (b - a) * k, out = (k) => 1 - (1 - k) * (1 - k), io = (k) => k * k * (3 - 2 * k), hop = (t, per, h) => Math.abs(Math.sin(Math.PI * t / per)) * h;
+  const rng = (s) => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
+  const KNEES = 0, FISTS = 1, PLANE = 2, BELLY = 4, LEAP = 5, BABY = 6, SHIRT = 7, HUG = 8, HUG2 = 9, DANCE = 10, SKY = 12, BOW = 13, TUCK = 14, SAD = 15, RUN = 16;
+  const stride = (x) => RUN + (((Math.floor(x / 9.5) % 8) + 8) % 8);
+
+  // ── the celebrations ── x: pitch units from the corner flag, minus = back into the pitch; y: down from the touchline, toward us; z: off the ground.
+  // A man is a function of time giving {p: pose, x, y, z, f: 1 = facing back into the pitch, r: turn in radians}. cam gives the middle of the view and how much height shows.
+  // runs in from the pitch, gets to xe at te, then does what then(u) says
+  const comes = (te, xe, y, then, v = 92) => (t) => { if (t < te) { const x = xe - v * (te - t); return { p: stride(x), x, y, z: 0 }; } return { x: xe, y, z: 0, ...then(t - te) }; };
+  const jumps = (per, h = 9, p = LEAP) => (u) => ({ p, z: hop(u, per, h) });
+  const SCENES = {
+    knees: () => ({ len: 5.4, title: "Knee slide", men: [
+      comes(0.95, -104, 8, (u) => ({ p: u < 0.85 ? KNEES : FISTS, x: -104 + 54 * out(C(u / 1.25)) })),
+      comes(2.3, -84, 2, jumps(0.5)), comes(2.7, -24, 1, (u) => ({ p: SKY, f: 1, z: hop(u, 0.42, 6) })), comes(3.0, -140, 11, (u) => ({ p: FISTS, x: -140 + 24 * out(C(u / 0.7)) })) ],
+      slides: [[0.95, 2.0, -104, 54, 8], [3.0, 3.6, -140, 24, 11]], cam: (t) => [mix(-96, -56, io(seg(t, 0.4, 2))), mix(150, 104, io(seg(t, 0.8, 2.2)))] }),
+    belly: () => ({ len: 5.2, title: "Belly slide", men: [
+      comes(0.9, -112, 9, (u) => ({ p: BELLY, x: -112 + 70 * out(C(u / 1.5)), z: u < 0.16 ? 7 * (1 - u / 0.16) : 0 })),
+      comes(1.25, -130, 0, (u) => ({ p: BELLY, x: -130 + 66 * out(C(u / 1.5)), z: u < 0.16 ? 7 * (1 - u / 0.16) : 0 })),
+      comes(1.5, -146, 19, (u) => ({ p: BELLY, x: -146 + 74 * out(C(u / 1.5)), z: u < 0.16 ? 7 * (1 - u / 0.16) : 0 })), comes(3.2, -106, 4, jumps(0.5)) ],
+      slides: [[1.0, 2.2, -106, 66, 9], [1.4, 2.5, -124, 62, 0], [1.65, 2.8, -140, 70, 19]], cam: (t) => [mix(-106, -62, io(seg(t, 0.5, 2.3))), mix(150, 112, io(seg(t, 0.8, 2.4)))] }),
+    plane: () => { const at = (t) => { const s = t - 1.15, a = s * 1.75; if (s < 0) return { p: PLANE, x: -84 + 105 * s, y: 0, f: 0, r: Math.sin(t * 6) * 0.1, z: hop(t, 0.2, 2.5) }; return { p: PLANE, x: -84 + 60 * Math.sin(a), y: 11 * (1 - Math.cos(a)), f: Math.cos(a) < 0 ? 1 : 0, r: Math.sin(a) * 0.2 * (Math.cos(a) < 0 ? 1 : -1) + 0.06, z: hop(t, 0.2, 2.5) }; };
+      return { len: 5.6, title: "Airplane", men: [at, (t) => at(t - 0.42), (t) => at(t - 0.84)], slides: [], cam: (t) => [mix(-96, -74, io(seg(t, 0.3, 1.8))), mix(150, 122, io(seg(t, 0.5, 2)))] }; },
+    flip: () => ({ len: 5.4, title: "Somersault", men: [ (t) => { const J = [[0.8, 1.35, -150, -104], [1.5, 2.05, -94, -48]];
+        for (const [a, b, x0, x1] of J) if (t >= a && t < b) { const k = (t - a) / (b - a); return { p: k > 0.1 && k < 0.9 ? TUCK : stride(3), x: mix(x0, x1, k), y: 6, z: 96 * k * (1 - k), r: k > 0.1 && k < 0.9 ? Math.PI * 2 * (k - 0.1) / 0.8 : 0 }; }
+        if (t < 0.8) return { p: stride(-150 - 92 * (0.8 - t)), x: -150 - 92 * (0.8 - t), y: 6, z: 0 }; if (t < 1.5) return { p: stride(t * 92), x: mix(-104, -94, seg(t, 1.35, 1.5)), y: 6, z: 0 };
+        return { p: t < 2.3 ? SKY : LEAP, x: -48, y: 6, z: t < 2.3 ? 0 : hop(t - 2.3, 0.55, 13) }; },
+      comes(2.9, -74, 1, (u) => ({ p: HUG, z: hop(u, 0.5, 5) })), comes(3.2, -96, 10, jumps(0.46)) ],
+      slides: [[1.33, 1.5, -104, 8, 6], [2.03, 2.2, -48, 8, 6]], cam: (t) => [mix(-128, -56, io(seg(t, 0.5, 2.1))), mix(150, 112, io(seg(t, 1.2, 2.5)))] }),
+    dance: () => { const d = (k) => (u, t) => ({ p: DANCE + (Math.floor((t - 1.1) / 0.3 + k) & 1), z: hop(t - 1.1, 0.3, 3) }), m = (te, xe, y, k) => (t) => t < te ? comes(te, xe, y, () => 0)(t) : { x: xe + Math.sin((t - 1.1) * Math.PI / 0.6) * 2, y, ...d(k)(0, t) };
+      return { len: 5.6, title: "Corner flag dance", men: [m(1.1, -17, 7, 0), m(1.9, -47, 3, 0), m(2.3, -77, 9, 0)], slides: [], cam: (t) => [mix(-92, -38, io(seg(t, 0.2, 1.3))), mix(150, 100, io(seg(t, 0.8, 2)))] }; },
+    baby: () => { const m = (te, xe, y) => (t) => t < te ? comes(te, xe, y, () => 0)(t) : { p: BABY, x: xe + Math.sin(t * 5.2) * 2.5, y, r: Math.sin(t * 5.2) * 0.13, z: 0 };
+      return { len: 5.2, title: "Rock the baby", men: [m(1.0, -38, 7), m(1.6, -68, 5), m(2.0, -98, 8)], slides: [], cam: (t) => [mix(-96, -66, io(seg(t, 0.2, 1.6))), mix(150, 106, io(seg(t, 0.8, 2.2)))] }; },
+    pile: () => { const on = (te, xe, z, f) => (t) => { const j = te - 0.32; if (t < j) return comes(j, xe - 30, 8, () => 0)(t); const k = seg(t, j, te); return k < 1 ? { p: HUG, x: mix(xe - 30, xe, k), y: 8.1, z: mix(0, z, k) + 50 * k * (1 - k), r: 0.9 * k } : { p: BELLY, x: xe, y: 8 + z / 50, f, z: z + hop(t - te, 0.34, 2.2) * (1 - seg(t, te, te + 1)), r: f ? -0.07 : 0.07 }; };
+      return { len: 6, title: "Pile-on", men: [comes(0.9, -106, 8, (u) => ({ p: BELLY, x: -106 + 52 * out(C(u / 1.1)), z: u < 0.16 ? 7 * (1 - u / 0.16) : 0 })), on(2.1, -52, 8, 1), on(2.6, -56, 16, 0), on(3.1, -51, 24, 1), comes(3.3, -94, 3, jumps(0.46)), comes(3.6, -16, 2, (u) => ({ p: SKY, f: 1, z: hop(u, 0.4, 7) }))],
+        slides: [[1.0, 2.0, -100, 46, 8]], cam: (t) => [mix(-96, -55, io(seg(t, 0.4, 2))), mix(150, 108, io(seg(t, 0.9, 2.6)))] }; },
+    shirt: () => ({ len: 5.6, title: "Shirt over the head", men: [ (t) => t < 1 ? comes(1, -122, 8, () => 0)(t) : { p: SHIRT, x: -122 + 76 * io(seg(t, 1, 3.6)), y: 8 + Math.sin(t * 2.4) * 5, f: Math.floor(t / 0.21) & 1, r: Math.sin(t * Math.PI / 0.21) * 0.07, z: hop(t, 0.21, 3.5) },
+      comes(3.7, -72, 2, (u) => ({ p: HUG, z: hop(u, 0.5, 4) })), comes(4.0, -98, 11, jumps(0.46)) ], slides: [], cam: (t) => [mix(-116, -58, io(seg(t, 0.8, 3.4))), mix(150, 108, io(seg(t, 0.8, 2)))] }),
+    bow: () => { const m = (i) => (t) => { const te = 0.9 + i * 0.2, xe = -18 - i * 30; if (t < te) return comes(te, xe, 6, () => 0)(t); const q = t - 1.9 - i * 0.1, b = (q > 0 && q < 0.95) || (q > 1.75 && q < 2.7); return { p: q < 0 ? RUN + 2 : b ? BOW : SKY, x: xe, y: 6, z: 0 }; };
+      return { len: 5.6, title: "Take a bow", men: [0, 1, 2, 3].map(m), slides: [], cam: (t) => [mix(-100, -60, io(seg(t, 0.2, 1.6))), mix(150, 116, io(seg(t, 0.8, 2.2)))] }; },
+    sky: () => ({ len: 5.4, title: "Point to the sky", men: [ comes(1.1, -54, 7, (u) => ({ p: SKY, z: u > 2 ? hop(u, 0.5, 4) : 0 })), (t) => { const j = 2.5; if (t < j) return comes(j, -88, 7.5, () => 0)(t); const k = seg(t, j, j + 0.35); return { p: k < 1 ? HUG : HUG2, x: mix(-88, -69, k), y: 7.5, z: 36 * k * (1 - k) + (k < 1 ? 0 : hop(t, 0.5, 4)) }; },
+      comes(3.1, -98, 2, jumps(0.5)), comes(3.3, -22, 2, (u) => ({ p: LEAP, f: 1, z: hop(u, 0.44, 8) })) ], slides: [], cam: (t) => [mix(-96, -58, io(seg(t, 0.2, 1.7))), mix(150, 104, io(seg(t, 0.8, 2.4)))] }),
+    sad: () => ({ len: 3.6, sad: 1, title: "Own goal", men: [ () => ({ p: SAD, x: -96, y: 16, z: 0 }), () => ({ p: SAD, x: -142, y: 2, z: 0, f: 1 }) ], slides: [], cam: (t) => [-102, mix(140, 92, io(seg(t, 0.2, 3.4)))] }),
+  };
+  const BIG = ["pile", "shirt"], USUAL = ["knees", "belly", "plane", "flip", "dance", "baby", "sky", "bow", "knees", "belly"];
+
+  // ── which one ── worked out from the match itself, so everybody who watches it sees the same. No party twice in a row; the big ones are for a man's third goal and a late goal that levels it or wins it.
+  let PLAN = null, of = null;
+  function plan(s) {
+    const tp = s.tape; if (tp === of) return PLAN; of = tp; PLAN = []; const T = tp.times, W = 114, by = {}, n = [0, 0], end = tp.length || T[T.length - 1]; let was = "";
+    for (const g of s.goals) {
+      const i = Math.max(0, T.findIndex((v) => v >= g.t)), side = g.home ? 0 : 1, own = !(g.man >= 0), d = n[side] - n[1 - side], rnd = rng(Math.round(g.t) * 31 + (g.man | 0) * 977 + 7); rnd(); rnd(); n[side]++;
+      const hat = !own && (by[side + "/" + g.man] = (by[side + "/" + g.man] || 0) + 1) === 3, late = g.t > end * 0.88 && (d === 0 || d === -1), L = (hat || late ? BIG : USUAL).filter((k) => k !== was);
+      const kind = window.__sbxGoalPick || (own ? "sad" : L[Math.floor(rnd() * L.length)]); was = kind;
+      // it has to be over before the next kick-off
+      const next = (tp.moments || []).find((m) => m.t > g.t + 2500 && /^(kick|got|start)$/.test(m.what)), who = own ? 1 - side : side, pool = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter((m) => m !== g.man); for (let q = pool.length - 1; q > 0; q--) { const j = Math.floor(rnd() * (q + 1)); [pool[q], pool[j]] = [pool[j], pool[q]]; }
+      const S = SCENES[kind](); S.a = g.t + 1100; S.len = Math.min(S.len * 1000, (next ? next.t : end) - S.a - 500); S.side = who; S.man = [own ? pool.pop() : g.man, ...pool]; S.dir = tp.frames[i * W] >= 0 ? 1 : -1; S.seed = Math.round(g.t); S.kind = kind; if (S.len > 2800 && g.man !== 0) PLAN.push(S);
+    }
+    return PLAN;
+  }
+
+  // ── drawing ──
+  const FX = 867, FY = 217.3, MID = 474;   // the far corner flag on the page's pitch (951 x 651); the left one is its mirror
+  let cv = null, sig = "", bits = null;
+  const kits = () => ["hnc", "vnc"].map((id, i) => { const c = ($(id)?.style.background || "").match(/#[0-9a-f]{6}|rgba?\([^)]*\)/gi) || []; return [c[0] || ["#d7192d", "#1d4fb8"][i], c[c.length - 1] || "#ffffff"]; });
+  const GROUND = { beach: ["#e6c88f", "#d2ab6b", "#f1dcae", "#c1965a"], street: ["#8f8b88", "#6c6967", "#aaa6a2", "#545150"], "": ["#4f8f40", "#2f6a28", "#6aa84f", "#8a5a30"] };
+  let seen = [0, 1];   // the part of the match window that is on the screen: where it starts and how tall it is, in canvas dots
+  function paint(S, t) {
+    const g = cv.getContext("2d"), W = cv.width, H = cv.height, art = window.__sbxPitchArt?.(), K = kits(), kit = K[S.side], D = S.dir, X = (x) => D > 0 ? FX + x : 2 * MID - FX - x;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); if (!art?.img) return;
+    // the wipe: two bands in the club's colors, in and out
+    const a = 420, k = t < a ? t / a : t > S.len - a ? 1 + (t - S.len + a) / a : 1, q = k > 1 ? k - 1 : k, sl = H * 0.35, bw = W * 0.09, e = mix(-sl - bw * 2, W + sl + bw * 2, io(q)), poly = (x0, x1) => { g.beginPath(); g.moveTo(x0 + sl, 0); g.lineTo(x1 + sl, 0); g.lineTo(x1 - sl, H); g.lineTo(x0 - sl, H); g.closePath(); };
+    const wipe = k !== 1; g.save(); if (wipe) { k < 1 ? poly(-W * 2, e - bw) : poly(e + bw, W * 3); g.clip(); }
+    // the camera: never past the edge of the picture
+    let [cx, vh] = S.cam(t / 1000); vh *= W / H < 1.25 ? 1.2 : 1; const iw = art.img.width / art.k, z = seen[1] / vh, hw = Math.min(W / z, iw) / 2, sz = Math.max(z, W / iw); cx = C(X(cx), -art.ox + hw, iw - art.ox - hw); const up0 = (seen[0] + seen[1] * 0.64) / sz, cy = Math.max(FY - up0, 2) + H / sz / 2;   // the ground sits low in the part of the window that is on the screen
+    g.translate(W / 2, H / 2); g.scale(sz, sz); g.translate(-cx, -cy); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+    g.drawImage(art.img, -art.ox, 0, iw, art.img.height / art.k);
+    let skin = ""; if (art.ox) try { skin = localStorage.getItem("sbx-soc-pitch") || "beach"; if (/^[{"]/.test(skin)) { const j = JSON.parse(skin); skin = j.skin ?? j; } } catch (_) {}
+    const dirt = GROUND[skin] || GROUND[""], s = t / 1000, rnd = rng(S.seed + 3);
+    // marks a slide leaves behind
+    for (const [t0, t1, x0, d, y] of S.slides) { const u = out(seg(s, t0, t1)); if (u > 0) { g.globalAlpha = 0.2; g.fillStyle = dirt[3]; const p = X(x0), r = X(x0 + d * u); g.fillRect(Math.min(p, r), FY + y - 1.6, Math.abs(r - p), 1.1); g.fillRect(Math.min(p, r), FY + y + 0.3, Math.abs(r - p), 1.1); g.globalAlpha = 1; } }
+    const L = S.men.map((f, i) => ({ ...f(s), i })); for (const m of L) m.Y = FY + m.y;
+    g.fillStyle = "#000"; for (const m of L) { const w = m.p === BELLY ? 17 : m.p < 2 ? 12 : 9, n = 1 - C(m.z / 50) * 0.5; g.globalAlpha = 0.26 * n; g.beginPath(); g.ellipse(X(m.x), m.Y - 0.9, w * n, 2.5 * n, 0, 0, 7); g.fill(); } g.globalAlpha = 1;
+    const flag = () => { const x = X(0), y = FY; g.globalAlpha = 0.25; g.fillStyle = "#000"; g.fillRect(x - 5, y, 6, 1.2); g.globalAlpha = 1; g.fillStyle = "#f6f3e8"; g.fillRect(x - 0.7, y - 25, 1.4, 25.5); g.fillStyle = "#b9b3a2"; g.fillRect(x + 0.2, y - 25, 0.5, 25.5); g.fillStyle = kit[0]; for (let i = 0; i < 12; i++) { const h = 8 * (1 - i / 14), w = Math.sin(s * 7 - i * 0.55) * i * 0.1; g.fillRect(x + D * (0.7 + i) - (D < 0 ? 1 : 0), y - 25 + w + (8 - h) / 2, 1.1, h); } };
+    const man = (m) => { const c = sprite(kit, TONES[S.side]?.[S.man[m.i]] ?? 2, m.p), [w, h, x0, y0] = ART.fr[m.p], low = m.p === TUCK || m.p === BELLY || m.p < 2 || m.p === LEAP || m.p === HUG, hy = low ? h : 44 - y0, left = (m.f ? 1 : 0) ^ (D < 0 ? 1 : 0), mid = m.p === TUCK || m.p === BELLY ? h / 2 : 0;
+      g.save(); g.translate(X(m.x), m.Y - m.z - mid); if (left) g.scale(-1, 1); if (m.r) g.rotate(m.r); g.drawImage(c, x0 - 24, mid - hy, w, h); g.restore(); };
+    let up = false; for (const m of L.sort((p, r) => p.y - r.y)) { if (!up && m.y > 0) { flag(); up = true; } man(m); } if (!up) flag();
+    // what a slide throws up
+    for (const [t0, t1, x0, d, y] of S.slides) for (let i = 0; i < 46; i++) { const b = t0 + rnd() * (t1 - t0) * 0.75, vx = (0.35 + rnd()) * 46, vz = 22 + rnd() * 44, off = rnd() * 7, c = rnd() * 4 | 0, r = rnd() < 0.4 ? 1.7 : 1, u = s - b, x = x0 + d * out(seg(b, t0, t1)) + 8; const zz = vz * u - 95 * u * u; if (u < 0 || zz < 0) continue; g.fillStyle = dirt[c]; g.fillRect(X(x + vx * u), FY + y + off - 3 - zz, r, r); }
+    // paper in the club's colors, out of the stands
+    if (!S.sad) for (let i = 0; i < 90; i++) { const x = -190 + rnd() * 260, b = 1 + rnd() * 2.6, v = 15 + rnd() * 13, w = rnd() * 6, c = i & 1, y = -95 + (s - b) * v, land = -4 + rnd() * 40; if (s < b || y > land) continue; g.fillStyle = kit[c]; const r = Math.abs(Math.sin(s * 6 + w)); g.fillRect(X(x + Math.sin(s * 2 + w) * 5), FY + y, 1.5, 0.5 + r * 1.3); }
+    g.restore();
+    if (wipe) { poly(e - bw, e); g.fillStyle = kit[0]; g.fill(); poly(e, e + bw); g.fillStyle = kit[1]; g.fill(); }
+  }
+
+  // ── on the match page ──
+  const gone = () => { if (cv && !cv.hidden) { cv.hidden = true; sig = ""; } };
+  function frame() {
+    requestAnimationFrame(frame);
+    const s = window.soccer, m = $("match"); if (!PX || !O.on || !m || m.hidden || !s || calm.matches || !$("wait")?.hidden || !wanted() || (parseInt($("speed")?.textContent, 10) || 1) > 2) return gone();
+    let S = null, t = 0; try { const ms = s.time; if (s.tape?.times?.length > 1) { S = plan(s).find((v) => ms >= v.a && ms < v.a + v.len); t = S ? ms - S.a : 0; } } catch (e) { if (!frame.bad) { frame.bad = 1; console.warn("[Club Kit] goal celebrations:", e.message); } }
+    if (!S) return gone();
+    const st = $("stage"); if (!st) return gone();
+    if (!cv) { cv = document.createElement("canvas"); cv.id = "sbx-goalcam"; cv.hidden = true; cv.setAttribute("aria-hidden", "true"); }
+    if (cv.previousSibling !== st) st.after(cv);   // right over the pitch and under SmallBall's own GOAL! line
+    const r = [st.offsetLeft, st.offsetTop, st.clientWidth, st.clientHeight], q = Math.min(devicePixelRatio || 1, 1700 / Math.max(1, r[2]), 2), k = r.join() + q, vr = st.getBoundingClientRect(), y0 = C(-vr.top, 0, vr.height), y1 = C(innerHeight - vr.top, 0, vr.height), full = y1 - y0 < vr.height * 0.45, now = [y0 | 0, y1 | 0] + "/" + S.a + "/" + Math.round(t) + "/" + k; if (now === sig) return;
+    if (cv.dataset.k !== k) { cv.dataset.k = k; cv.style.cssText = `position:absolute;left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px;pointer-events:none`; cv.width = Math.round(r[2] * q); cv.height = Math.round(r[3] * q); }
+    seen = full ? [0, cv.height] : [y0 * q, (y1 - y0) * q];
+    if (cache.size > 900) cache = new Map();
+    try { paint(S, t); cv.hidden = false; sig = now; } catch (e) { gone(); if (!frame.bad) { frame.bad = 1; console.warn("[Club Kit] goal celebrations:", e.message); } }
+  }
+  // the switch, beside the other soccer buttons
+  let b = null;
+  function button() {
+    const slot = $("sbx-sc-slot") || document.querySelector("#match .bar"); if (!slot || !wanted()) return b?.remove();
+    if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "sbx-goalsb"; b.textContent = "Goals"; b.title = "Goal celebrations: a close-up by the corner flag after each goal, before the kick-off"; b.onclick = () => { O.on = !O.on; try { localStorage.setItem(KEY, JSON.stringify(O)); } catch (_) {} button(); }; }
+    b.setAttribute("aria-pressed", String(!!O.on)); if (b.parentNode !== slot) slot.append(b);
+  }
+  window.__sbxGoalScenes = () => Object.keys(SCENES);
+  open().then(() => { requestAnimationFrame(frame); setInterval(button, 1000); }).catch((e) => console.warn("[Club Kit] goal celebrations:", e.message));
+})();
+
 // ⏩ Soccer trainer speed: 1×, 2×, 3× (Benton, Jan 1 2027: "Speed options desperately needed in trainer").
 // Each time the page moves its practice field one step, this moves it two or three. Reps, TP and what gets sent to SmallBall stay the page's
 // own: it still allows a man about one rep a second, which is why there is nothing above 3×. Nothing here sends or reads your club.
@@ -128,7 +910,7 @@ html[data-sbx-sport="row"] header.top #who select{min-width:0;flex:0 1 auto}`;
   const KEY = "sbx-soc-speed", MAX = 3, $ = (id) => document.getElementById(id);
   let X = 1, why = "";
   try { const n = +localStorage.getItem(KEY); if (n >= 1 && n <= MAX) X = Math.floor(n); } catch (_) {}
-  const wanted = () => { try { return JSON.parse(localStorage.getItem("sbx-features") || "{}")?.socspeed !== false; } catch (_) { return true; } };
+  const wanted = () => { try { return JSON.parse(localStorage.getItem("sbx-features") || "{}")?.socspeed !== false && !(JSON.parse(localStorage.getItem("sbx-sport") || "{}")?.off || []).includes("socspeed"); } catch (_) { return true; } };
   const ffOn = () => { const f = $("ff"); return !!f && f.getAttribute("aria-pressed") === "true"; };
 
   function set(n, note) {
@@ -160,7 +942,7 @@ html[data-sbx-sport="row"] header.top #who select{min-width:0;flex:0 1 auto}`;
 #sbx-socspd.dt.low{margin:0;flex:1 0 100%;justify-content:center;color:#fff}#sbx-socspd.dt.low .l{display:inline}`;
   function draw() {
     // Standard Trainer: a thin row above the scoreboard, in view without scrolling. Deluxe Trainer: in its top bar, by Fast Forward. Never on the field.
-    const head = document.querySelector("#training .dthead"), dl = head?.querySelector(".dl"), yard0 = document.querySelector("#training .yard"), yard = yard0?.closest(".yardrow") || yard0, dt = !!(head && head.getClientRects().length), old = $("sbx-socspd");
+    const head = document.querySelector("#training .dthead"), dl = head?.querySelector(".dl"), yard0 = document.querySelector("#training .yard"), yard = yard0?.closest(".yardrow") || yard0, dt = !!head && !!$("training")?.classList.contains("dtx"), old = $("sbx-socspd");
     if (!dl || !yard || !wanted()) { old?.remove(); return; }
     let el = old;
     if (!el) {
@@ -194,6 +976,7 @@ html[data-sbx-sport="row"] header.top #who select{min-width:0;flex:0 1 auto}`;
   hook(); draw();
   setInterval(() => { if (!document.hidden) { hook(); draw(); } }, 500);
 })();
+
 // ⚽🖼 Club logos in SmallBall Soccer (Benton, Jan 1 2027: "Logos for teams as well"). The same idea as baseball's logos in kit.js: put one on
 // your club, and it takes the place of the round letters badge wherever soccer shows that club. Share it and every Club Kit player sees it.
 // ⚠️ Soccer club numbers start at 1000 and are NOT baseball's: #1008 is a different club in each game. So nothing here touches baseball's
@@ -459,6 +1242,7 @@ html[data-sbx-sport="row"] header.top #who select{min-width:0;flex:0 1 auto}`;
   const who = document.getElementById("who"); if (who) new MutationObserver(soon).observe(who, { childList: true, subtree: true });
   setInterval(look, 3000); document.addEventListener("visibilitychange", look);
 })();
+
 // 🏆 Keep the Cup on soccer club pages (Benton, Jan 1 2027: "completely match the hill with ... onetap signups/charges"). On your own club:
 // sign it up, or see its spot. On a club you can charge: ⚔️ Charge, right above SmallBall's own play buttons.
 // It reads the public board (docs/cup/board.json) and, only if you linked your alerts sign-in (sbx-al, the same one Hill charges use), asks the
@@ -546,6 +1330,554 @@ html[data-sbx-sport="row"] header.top #who select{min-width:0;flex:0 1 auto}`;
   new MutationObserver(soon).observe(document.getElementById("view") || document.body, { childList: true, subtree: true });
   setInterval(look, 5000); document.addEventListener("visibilitychange", look);
 })();
+
+// 🧩 Soccer lineup builder (Benton, Jan 1 2027: "How does the current formation builder look? Can we improve on that? Displaying all the skills easily
+// and clearly and then rotating in players drag and drop like baseball one").
+//  - It sits on top of SmallBall's own Lineup page and works it: every swap is the same two taps you'd make there, and Save is SmallBall's own Save.
+//    Nothing is saved until you press it. If anything doesn't match up, this stays out of the way and SmallBall's page shows.
+//  - The pitch shows each man's skills as bars, and the table shows every number. Tap a skill at the top of the table to see that skill on the pitch.
+//  - Drag a man onto another man (finger: hold for a moment first), or tap the two. The Compare box says what you gain and lose before you let go.
+(() => {
+  "use strict";
+  if (!/^\/soccer(?:\/|$)/.test(location.pathname) || window.top !== window || window.__sbxSocLineup) return;
+  window.__sbxSocLineup = 1;
+  const KEY = "sbx-soc-lineup", $ = (id) => document.getElementById(id), esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const SK = [["runPower", "Running", "Run"], ["kickPower", "Kicking", "Kick"], ["aim", "Aiming", "Aim"], ["dribble", "Dribbling", "Drib"], ["drive", "Driving", "Drive"], ["intercept", "Intercepting", "Int"], ["reaction", "Reaction", "React"], ["jumpSkill", "Jumping", "Jump"], ["catchSkill", "Catching", "Catch"]];
+  const OUT = SK.slice(0, 7), NAME = Object.fromEntries(SK.map(([k, n]) => [k, n]));
+  const TIER = ["#6b7280", "#a16207", "#94a3b8", "#84cc16", "#16a34a", "#06b6d4", "#2563eb", "#8b5cf6", "#ec4899", "#dc2626", "#eab308"], col = (v) => TIER[Math.max(0, Math.min(10, Math.floor(v / 10)))];
+  const get = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } }, set = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (_) {} };
+  const wanted = () => { try { return JSON.parse(get("sbx-features") || "{}")?.soclineup !== false && !(JSON.parse(get("sbx-sport") || "{}")?.off || []).includes("soclineup"); } catch (_) { return true; } };
+  const avg = (m) => OUT.reduce((t, [k]) => t + Number(m.skill[k]), 0) / 7, keep = (m) => (Number(m.skill.jumpSkill) + Number(m.skill.catchSkill)) / 2;
+  const last = (m) => m.name.split(" ").pop(), short = (m) => { const p = m.name.trim().split(/\s+/); return p.length > 1 ? p[0][0] + ". " + p[p.length - 1] : m.name; };
+
+  // ---- SmallBall's own page: read it and press it
+  let nat = null, men = null, ord = [], saved = null, past = [], sel = -1, over = -1, sort = "", drag = null, msg = "", bad = "", eatClick = 0;
+  const spots = () => [...nat.querySelectorAll("#pitchmap .spot, #bench .spot")].sort((a, b) => a.dataset.p - b.dataset.p);
+  const seen = (el) => [...el.childNodes].find((n) => n.nodeType === 3)?.nodeValue.trim() || "", num = (el) => Number(el.querySelector("i")?.textContent);
+  const form = () => Number(nat.querySelector('#forms [aria-pressed="true"]')?.dataset.f), shows = (i, s) => last(men[ord[i]]) === seen(s) && Math.floor(i ? avg(men[ord[i]]) : keep(men[ord[i]])) === num(s);
+  // who stands where: SmallBall's page shows a last name and one number, so match those to your men. No clean match = leave the page alone
+  function read() {
+    const list = window.trainer?.club?.men, s = spots(); if (!list || list.length !== s.length || s.length !== 15) return null;
+    men = list; if (ord.length === 15 && s.every((el, i) => shows(i, el))) return ord;
+    const left = list.map((_, i) => i), out = [];
+    for (let i = 0; i < 15; i++) { const ok = (m) => last(list[m]) === seen(s[i]) && Math.floor(i ? avg(list[m]) : keep(list[m])) === num(s[i]), m = ok(i) && left.includes(i) ? i : left.find(ok); if (m === undefined) return null; out.push(m); left.splice(left.indexOf(m), 1); }
+    return out;
+  }
+  const tapSpot = (i) => spots()[i].click();
+  function swap(i, j) { if (i === j) return; const on = spots().findIndex((s) => s.classList.contains("on")); if (on >= 0) tapSpot(on); tapSpot(i); tapSpot(j); [ord[i], ord[j]] = [ord[j], ord[i]]; if (!spots().every((s, n) => shows(n, s))) { ord = []; ord = read() || []; } }
+  const snap = () => ({ o: [...ord], f: form() }), same = (a, b) => a.f === b.f && a.o.join() === b.o.join();
+  function goTo(t) { if (form() !== t.f) nat.querySelector(`#forms [data-f="${t.f}"]`).click(); for (let i = 0; i < 15; i++) if (ord[i] !== t.o[i]) swap(i, ord.indexOf(t.o[i])); }
+  function change(fn) { const b = snap(); fn(); if (!same(b, snap())) { past.push(b); msg = bad = ""; } sel = over = -1; draw(); }
+  const move = (i, j) => change(() => swap(i, j));
+
+  // ---- the page
+  const val = (m, i) => sort && sort !== "tp" ? Number(m.skill[sort]) : sort === "tp" ? Number(m.tp) : i === 0 ? keep(m) : avg(m);
+  const role = (i) => i > 10 ? "Bench" : spots()[i].querySelector("b").textContent;
+  const bars = (m, i) => `<span class="bars" aria-hidden="true">${(i === 0 ? [SK[7], SK[8], SK[6], SK[5]] : OUT).map(([k]) => `<u class="${k === sort ? "lit" : ""}" style="--c:${col(m.skill[k])};--h:${Math.max(6, Math.min(100, m.skill[k]))}%"></u>`).join("")}</span>`;
+  const card = (i) => { const m = men[ord[i]], v = val(m, i), r = role(i); return `<button type="button" class="cd ${i > 10 ? "bn" : ""}${sel === i ? " sel" : ""}${over === i ? " over" : ""}${drag?.live && drag.i === i ? " up" : ""}" data-i="${i}" ${i < 11 ? `style="left:${spots()[i].style.left};top:${spots()[i].style.top}"` : ""} aria-pressed="${sel === i}" aria-label="${esc(m.name)}, ${r}, ${sort ? (NAME[sort] || "TP") : i ? "average" : "keeping"} ${Math.floor(v)}"><span class="hd"><b>${r}</b><i style="--c:${sort === "tp" ? "#16a34a" : col(v)}">${Math.floor(v)}</i></span><em>${esc(last(m))}</em>${bars(m, i)}</button>`; };
+  const cell = (v, k) => `<td class="${k === sort ? "lit" : ""}" style="--c:${col(v)}"><span>${Math.floor(v)}</span></td>`;
+  function table() {
+    const rows = ord.map((m, i) => i); if (sort) rows.sort((a, b) => val(men[ord[b]], b) - val(men[ord[a]], a));
+    const th = (k, full, s) => `<th scope="col" aria-sort="${sort === k ? "descending" : "none"}"><button type="button" data-sort="${k}" title="${full}" aria-label="${full}">${s}</button></th>`;
+    return `<table><thead><tr><th scope="col" class="sn"><button type="button" data-sort="" aria-label="Lineup order">Man</button></th>${SK.map(([k, n, s]) => th(k, n, s)).join("")}${th("tp", "Training points", "TP")}</tr></thead><tbody>${rows.map((i) => { const m = men[ord[i]], r = role(i); return `<tr data-i="${i}" class="${i > 10 ? "bn" : ""}${i === 11 && !sort ? " first" : ""}${sel === i ? " sel" : ""}${over === i ? " over" : ""}"><th scope="row" class="sn"><button type="button" data-i="${i}"><small class="p-${r}">${r === "Bench" ? "BN" : r}</small>${esc(short(m))}</button></th>${SK.map(([k]) => cell(m.skill[k], k)).join("")}<td class="pts${sort === "tp" ? " lit" : ""}"><span>${Math.floor(m.tp)}</span></td></tr>`; }).join("")}</tbody></table>`;
+  }
+  // what changes if these two swap: the man coming in against the man he replaces
+  function compare() {
+    if (sel < 0) return `<p>${matchMedia("(pointer:coarse)").matches ? "Hold a man and drag him onto another man, or tap the two of them." : "Drag a man onto another man, or click the two of them."} They trade places.</p>`;
+    const b = over >= 0 && over !== sel ? over : -1, A = men[ord[sel]];
+    if (b < 0) return `<p><b>${esc(A.name)}</b>, ${role(sel)}. Now pick who he trades places with.</p><div>${SK.map(([k, n]) => `<span style="border-bottom:3px solid ${col(A.skill[k])}">${n} <b>${Math.floor(A.skill[k])}</b></span>`).join("")}</div>`;
+    let x = sel, y = b; if (x < 11 && (y > 10 || y === 0) && x !== 0) [x, y] = [y, x];   // x comes into y's spot
+    const a = men[ord[x]], c = men[ord[y]], list = y === 0 ? [SK[7], SK[8], SK[6], SK[5]] : OUT;
+    return `<p><b>${esc(short(a))}</b> in for <b>${esc(short(c))}</b> at ${role(y)}</p><div>${list.map(([k, , s]) => { const d = Math.floor(a.skill[k]) - Math.floor(c.skill[k]); return `<span class="${d > 0 ? "up" : d < 0 ? "dn" : ""}">${s} <b>${d > 0 ? "+" + d : d < 0 ? "−" + -d : "same"}</b></span>`; }).join("")}</div>`;
+  }
+  const team = () => ord.slice(1, 11).reduce((t, m) => t + avg(men[m]), 0) / 10;
+  const marks = '<svg viewBox="0 0 680 800" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3"><path d="M14 14H666V786H14ZM14 400H666M190 14V112H490V14M265 14V52H415V14M190 786V688H490V786M265 786V748H415V786"/><circle cx="340" cy="400" r="72"/></g></svg>';
+  let html = "";
+  function draw() {
+    const el = $("sbx-slu"); if (!el || !nat || ord.length !== 15) return; const dirty = !same(snap(), saved), fs = [...nat.querySelectorAll("#forms [data-f]")];
+    const h = `<div class="top"><div class="forms" role="group" aria-label="Formation">${fs.map((b) => `<button type="button" data-f="${b.dataset.f}" aria-pressed="${b.getAttribute("aria-pressed")}">${b.textContent}</button>`).join("")}</div><div class="acts"><button type="button" data-do="best">⭐ Best eleven</button><button type="button" data-do="undo" ${past.length ? "" : "disabled"}>↩ Undo</button><button type="button" data-do="reset" ${dirty ? "" : "disabled"}>Start over</button></div><div class="save${dirty ? " on" : ""}"><span class="${bad ? "bad" : ""}" role="status">${esc(bad || (dirty ? "Not saved yet." : msg || "This is your saved lineup."))}</span><button type="button" data-do="save" ${dirty ? "" : "disabled"}>Save the lineup</button></div></div>
+<div class="grid"><div class="left"><div class="pitch">${marks}${ord.slice(0, 11).map((_, i) => card(i)).join("")}</div><div class="bench"><small>Bench: TP comes back twice as fast here</small><div>${[11, 12, 13, 14].map(card).join("")}</div></div></div>
+<div class="right"><div class="cmp" aria-live="polite">${compare()}</div><div class="tbl">${table()}</div><p class="how">${sort ? `The pitch is showing <b>${sort === "tp" ? "TP" : NAME[sort]}</b>. Press Man to go back.` : "Press a skill at the top to sort by it and show it on the pitch."} Ten men out on the field average <b>${team().toFixed(1)}</b>.</p></div></div>
+<button type="button" class="own" data-do="own">Use SmallBall's own lineup page</button>`;
+    if (h === html) return; html = h; const a = document.activeElement, k = el.contains(a) && ["data-i", "data-sort", "data-f", "data-do"].map((n) => a.hasAttribute(n) && `${a.closest("tr") ? "tr " : ""}[${n}="${a.getAttribute(n)}"]`).find(Boolean), sc = el.querySelector(".tbl")?.scrollLeft || 0;
+    el.innerHTML = h; if (sc) el.querySelector(".tbl").scrollLeft = sc; if (k) el.querySelector(k.startsWith("tr") ? "tr button" + k.slice(3) : k)?.focus({ preventScroll: true });
+  }
+  // while a man is being carried the page under the finger must stay the same (a phone drops the touch if its element goes), so only the marks change
+  function mark() {
+    const el = $("sbx-slu"); if (!el) return; html = "";
+    for (const x of el.querySelectorAll(".cd, tr[data-i]")) { const i = +x.dataset.i; x.classList.toggle("sel", i === sel); x.classList.toggle("over", i === over); x.classList.toggle("up", !!drag?.live && drag.i === i && x.classList.contains("cd")); }
+    el.querySelector(".cmp").innerHTML = compare();
+  }
+  function press(what) {
+    if (what === "best") return change(() => { $("lauto").click(); ord = []; ord = read() || []; });
+    if (what === "undo") { const t = past.pop(); if (t) { goTo(t); sel = over = -1; msg = bad = ""; draw(); } return; }
+    if (what === "reset") return change(() => goTo(saved));
+    if (what === "save") { bad = ""; msg = ""; $("lmsg").textContent = ""; $("lsave").click(); return; }
+    if (what === "own") { set(KEY, "off"); tick(); }
+  }
+  // SmallBall says how the save went in its own line; say the same here
+  const heard = new MutationObserver(() => { const m = $("lmsg"); if (!m || !nat?.isConnected) return; if (m.classList.contains("ok")) { const o = ord; ord = []; ord = read() || o; saved = snap(); past = []; msg = m.textContent; bad = ""; draw(); } else if (m.classList.contains("err")) { bad = m.textContent; draw(); } });
+
+  function pick(i) { if (sel === i) sel = -1; else if (sel < 0) sel = i; else return move(sel, i); over = -1; draw(); }
+  function wire(el) {
+    const at = (t) => { const x = t?.closest?.("#sbx-slu .cd, #sbx-slu tr[data-i]"); return x ? +x.dataset.i : -1; };
+    el.addEventListener("click", (e) => {
+      if (Date.now() - eatClick < 80) return; const b = e.target.closest("button"), i = at(e.target);
+      if (i >= 0) return pick(i); if (!b) return;
+      if (b.dataset.f) change(() => nat.querySelector(`#forms [data-f="${b.dataset.f}"]`).click()); else if (b.dataset.sort !== undefined) { sort = sort === b.dataset.sort ? "" : b.dataset.sort; draw(); } else if (b.dataset.do) press(b.dataset.do);
+    });
+    el.addEventListener("pointerover", (e) => { if (e.pointerType !== "mouse" || drag || sel < 0) return; const i = at(e.target); if (i !== over) { over = i; mark(); } });
+    el.addEventListener("keydown", (e) => { if (e.key === "Escape" && sel >= 0) { sel = over = -1; draw(); } });
+    const lift = () => { if (!drag) return; drag.live = true; sel = drag.i; over = -1; const m = men[ord[drag.i]], g = document.createElement("div"); g.id = "sbx-slu-ghost"; g.textContent = last(m); document.body.append(g); drag.g = g; drag.roll = setInterval(() => { if (!drag?.live) return; const up = 70 - drag.y, dn = drag.y - (innerHeight - 70), by = up > 0 && drag.y < drag.y0 - 20 ? -up : dn > 0 && drag.y > drag.y0 + 20 ? dn : 0; if (by) { scrollBy(0, by / 4); put(drag.x, drag.y); } }, 16); put(drag.x, drag.y); mark(); if (drag.touch) try { navigator.vibrate?.(15); } catch (_) {} };
+    const put = (x, y) => { drag.g.style.transform = `translate(${x}px,${y}px) translate(-50%,-130%)`; const i = at(document.elementFromPoint(x, y)), o = i === drag.i ? -1 : i; if (o !== over) { over = o; mark(); } };
+    const end = (drop) => { if (!drag) return; clearTimeout(drag.t); const d = drag; drag = null; clearInterval(d.roll); d.g?.remove(); if (!d.live) return; eatClick = Date.now(); const to = over; sel = over = -1; if (drop && to >= 0 && to !== d.i) move(d.i, to); else draw(); };
+    el.addEventListener("pointerdown", (e) => { if (e.button || drag) return; const i = at(e.target); if (i < 0) return; const touch = e.pointerType !== "mouse"; drag = { i, id: e.pointerId, x: e.clientX, y: e.clientY, y0: e.clientY, touch, live: false }; if (touch) drag.t = setTimeout(lift, 220); });
+    addEventListener("pointermove", (e) => { if (!drag || e.pointerId !== drag.id) return; const far = Math.hypot(e.clientX - drag.x, e.clientY - drag.y); if (!drag.live) { if (drag.touch) { if (far > 9) { clearTimeout(drag.t); drag = null; } return; } if (far < 6) return; drag.x = e.clientX; drag.y = e.clientY; lift(); } drag.x = e.clientX; drag.y = e.clientY; put(e.clientX, e.clientY); });
+    addEventListener("pointerup", (e) => { if (drag && e.pointerId === drag.id) end(true); }); addEventListener("pointercancel", (e) => { if (drag && e.pointerId === drag.id) end(false); });
+    document.addEventListener("touchmove", (e) => { if (drag?.live) e.preventDefault(); }, { passive: false }); el.addEventListener("contextmenu", (e) => { if (drag?.touch) e.preventDefault(); });
+    el.addEventListener("dragstart", (e) => e.preventDefault());
+  }
+
+  const root = document.documentElement; let wired = null;
+  function tick() {
+    const own = /^#\/lineup/.test(location.hash) && document.querySelector("#view .lineup"), off = get(KEY) === "off" || !wanted();
+    if (!own || !own.querySelector("#pitchmap .spot") || !$("lsave") || !$("lauto") || off) {
+      root.classList.remove("sbx-slu-on"); $("sbx-slu")?.remove(); if (drag) { drag.g?.remove(); clearTimeout(drag.t); clearInterval(drag.roll); drag = null; } nat = null; html = "";
+      if (own && off && wanted() && !$("sbx-slu-back")) { const b = document.createElement("button"); b.id = "sbx-slu-back"; b.type = "button"; b.className = "btn"; b.textContent = "🧩 Use the Club Kit lineup builder"; b.onclick = () => { set(KEY, null); tick(); }; own.before(b); } else if (!own || !off) $("sbx-slu-back")?.remove();
+      return;
+    }
+    $("sbx-slu-back")?.remove();
+    if (own !== nat || !$("sbx-slu")) {
+      if (own !== nat) { nat = own; ord = []; past = []; sel = over = -1; msg = bad = ""; html = ""; const o = read(); if (!o) { root.classList.remove("sbx-slu-on"); nat = null; return; } ord = [...o]; saved = snap(); heard.disconnect(); heard.observe($("lmsg"), { childList: true, characterData: true, subtree: true, attributes: true }); }
+      const el = document.createElement("div"); el.id = "sbx-slu"; nat.before(el); html = ""; if (wired !== el) { wire(el); wired = el; } root.classList.add("sbx-slu-on");
+    }
+    if (!drag?.live) draw();
+  }
+  const CSS = `html.sbx-slu-on #view .lineup{display:none!important}#sbx-slu{margin-top:10px;color:var(--ink);font:14px/1.3 var(--f-body,system-ui,sans-serif);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#sbx-slu button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}#sbx-slu button:focus-visible{outline:3px solid #f5b301;outline-offset:1px}#sbx-slu button[disabled]{opacity:.4;cursor:default}
+#sbx-slu .top{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:space-between;margin-bottom:10px}#sbx-slu .forms,#sbx-slu .acts{display:flex;flex-wrap:wrap;gap:6px}#sbx-slu .top button{min-height:40px;padding:0 13px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;white-space:nowrap}#sbx-slu .top button:not([disabled]):hover{border-color:#446041}#sbx-slu .forms [aria-pressed="true"]{background:#446041;border-color:#446041;color:#fff}
+#sbx-slu .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:16px;align-items:start}#sbx-slu .pitch{position:relative;container-type:inline-size;aspect-ratio:68/74;background:repeating-linear-gradient(180deg,#3b8d3c 0 10%,#368437 10% 20%);border:3px solid #2c6e2d;border-radius:12px;overflow:hidden}#sbx-slu .pitch svg{position:absolute;inset:0;width:100%;height:100%}
+#sbx-slu .cd{display:flex;flex-direction:column;gap:2px;width:16.6cqw;padding:4px 6px 5px;border-radius:8px;background:#0e1b33;color:#fff;border:2px solid #ffffffd0;box-shadow:0 2px 6px #0007;touch-action:manipulation;cursor:grab}#sbx-slu .pitch .cd{position:absolute;transform:translate(-50%,-50%);z-index:1}#sbx-slu .cd .hd{display:flex;justify-content:space-between;align-items:center;gap:2px}#sbx-slu .cd b{font-size:11px;color:#ffd34d;letter-spacing:.04em}#sbx-slu .cd i{font:800 14px/1.25 var(--f-body,system-ui);padding:0 5px;border-radius:5px;background:color-mix(in srgb,var(--c) 72%,#000);color:#fff}#sbx-slu .cd em{font:700 13px/1.2 var(--f-body,system-ui);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sbx-slu .bars{display:flex;gap:2px;height:22px;align-items:flex-end}#sbx-slu .bars u{flex:1;height:100%;border-radius:2px;background:linear-gradient(0deg,var(--c) var(--h),#ffffff22 var(--h));text-decoration:none}#sbx-slu .bars u.lit{outline:1.5px solid #ffd34d}
+#sbx-slu .cd:hover{border-color:#ffd34d}#sbx-slu .cd.sel{border-color:#ffd34d;box-shadow:0 0 0 3px #ffd34d;z-index:3}#sbx-slu .cd.over{background:#1d5c2c;border-color:#fff;box-shadow:0 0 0 3px #fff;z-index:4}#sbx-slu .cd.up{opacity:.45}
+#sbx-slu .bench{margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2)}#sbx-slu .bench small{display:block;margin:0 2px 6px;font-size:12px}#sbx-slu .bench>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#sbx-slu .cd.bn{width:auto;background:#3b4560}
+#sbx-slu .cmp{min-height:66px;padding:8px 11px;margin-bottom:8px;border:1px solid var(--line);border-left:5px solid #446041;border-radius:8px;background:var(--panel-2)}#sbx-slu .cmp p{margin:0}#sbx-slu .cmp div{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:5px}#sbx-slu .cmp span{padding:1px 7px;border-radius:5px;border:1px solid var(--line);background:var(--panel);font-size:12.5px}#sbx-slu .cmp .up{background:#15803d;border-color:#15803d;color:#fff}#sbx-slu .cmp .dn{background:#b91c1c;border-color:#b91c1c;color:#fff}
+#sbx-slu .tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}#sbx-slu table{width:100%;border-collapse:collapse;table-layout:fixed;margin:0;font-variant-numeric:tabular-nums}#sbx-slu th,#sbx-slu td{padding:0!important;border:0!important;border-bottom:1px solid var(--line)!important;text-align:center;background:none;color:inherit;height:35px;text-transform:none;letter-spacing:0}#sbx-slu .sn{width:25%;text-align:left}#sbx-slu thead th{background:#446041;color:#fff}#sbx-slu thead button{width:100%;min-height:40px;display:grid;place-items:center;font:700 12px var(--f-body,system-ui);color:#fff}#sbx-slu thead .sn button{place-items:center start;padding-left:10px}#sbx-slu thead th[aria-sort="descending"]{background:#ffd34d}#sbx-slu thead th[aria-sort="descending"] button{color:#111}
+#sbx-slu tbody tr{cursor:grab}#sbx-slu tbody .sn button{display:flex;align-items:center;gap:6px;width:100%;height:35px;padding:0 4px 0 6px;font:700 13px var(--f-body,system-ui);white-space:nowrap;overflow:hidden}#sbx-slu tbody small{flex:none;width:33px;padding:2px 0;border-radius:4px;text-align:center;font:800 10.5px var(--f-body,system-ui);color:#fff;background:#64748b}#sbx-slu .p-GK{background:#b45309}#sbx-slu .p-DEF{background:#1d4ed8}#sbx-slu .p-MID{background:#15803d}#sbx-slu .p-FWD{background:#b91c1c}
+#sbx-slu td span{display:grid;place-items:center;height:27px;margin:0 2px;border-radius:5px;font-weight:700;font-size:13px;background:color-mix(in srgb,var(--c,transparent) 26%,var(--panel));border-bottom:3px solid var(--c,transparent)}#sbx-slu td.lit span{background:color-mix(in srgb,var(--c,#16a34a) 55%,var(--panel))}#sbx-slu .pts span{border:0;background:none;color:#15803d}#sbx-slu tr.first th,#sbx-slu tr.first td{border-top:3px solid #446041!important}#sbx-slu tbody tr:hover{background:var(--panel-2)}#sbx-slu tbody tr.sel{background:#ffe9a3;color:#111}#sbx-slu tbody tr.over{background:#bfe5c6;color:#111}
+#sbx-slu .how{margin:7px 2px 0;font-size:13px}#sbx-slu .save{display:flex;align-items:center;gap:12px}#sbx-slu .save span{font-weight:700}#sbx-slu .save .bad{color:#b91c1c}#sbx-slu .top .save button{min-height:40px;padding:0 18px;border-color:#c8102e;background:#c8102e;color:#fff;font-weight:800}#sbx-slu .own{font-size:13px;text-decoration:underline;min-height:32px;padding:6px 2px}#sbx-slu-back{margin:10px 0}
+#sbx-slu-ghost{position:fixed;left:0;top:0;z-index:2147483000;pointer-events:none;padding:8px 14px;border-radius:9px;background:#ffd34d;color:#111;font:800 15px system-ui,sans-serif;box-shadow:0 6px 18px #0008}
+@media(min-width:601px){#sbx-slu .top{position:sticky;top:0;z-index:6;padding:6px 0;background:var(--bg,var(--panel))}}@media(min-width:901px){#sbx-slu .left{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:10px;align-items:start}#sbx-slu .bench{margin:0;padding:7px 6px}#sbx-slu .bench>div{grid-template-columns:minmax(0,1fr)}#sbx-slu .grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}@media(min-width:1180px){html.sbx-slu-on main#view{max-width:1400px}}@media(max-width:900px){#sbx-slu .grid{grid-template-columns:minmax(0,1fr)}#sbx-slu .pitch{max-width:640px;margin:0 auto;width:100%}}
+@media(max-width:600px){#sbx-slu .top{gap:6px}#sbx-slu .save:not(.on){width:100%;justify-content:flex-end}#sbx-slu .save.on{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:900;justify-content:space-between;padding:8px 8px 8px 14px;border-radius:12px;background:#0e1b33;color:#fff;box-shadow:0 4px 18px #0008}#sbx-slu .save.on .bad{color:#ffb4b4}#sbx-slu .top .save button{min-height:44px}#sbx-slu:has(.save.on){padding-bottom:70px}#sbx-slu .forms{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;width:100%}#sbx-slu .forms button{padding:0;font-size:12.5px;letter-spacing:-.02em}#sbx-slu .acts{width:100%}#sbx-slu .acts button{flex:1;padding:0 6px}#sbx-slu .cd{padding:2px 3px 3px;border-width:1.5px;gap:1px;border-radius:6px;width:16cqw}#sbx-slu .cd b{font-size:9.5px;letter-spacing:0}#sbx-slu .cd i{font-size:12px;padding:0 3px}#sbx-slu .cd em{font-size:11.5px}#sbx-slu .bars{height:15px;gap:1px}#sbx-slu .bench{padding:6px}#sbx-slu .bench>div{gap:5px}#sbx-slu .right{margin-top:-6px}#sbx-slu .sn{width:31%}#sbx-slu tbody .sn button{padding:0 1px 0 2px;gap:3px;font-size:11.5px;letter-spacing:-.02em}#sbx-slu tbody small{width:26px;font-size:9.5px}#sbx-slu td span{margin:0 1px;font-size:12px}#sbx-slu thead button{font-size:9px;letter-spacing:-.05em}#sbx-slu thead th{letter-spacing:0!important}#sbx-slu thead .sn button{font-size:12px;padding-left:5px}#sbx-slu th,#sbx-slu td{height:38px}#sbx-slu tbody .sn button{height:38px}}`;
+  const st = document.createElement("style"); st.id = "sbx-slu-css"; st.textContent = CSS; (document.head || root).append(st);
+  addEventListener("hashchange", () => setTimeout(tick, 60)); setInterval(() => { if (!document.hidden) tick(); }, 300); tick();
+})();
+
+// ⚽ ST++ for soccer (Benton, Jan 1 2027: "Let's work on the next steps to bringing the full looks match from baseball St++. And this things Basically unusable
+// on mobile"). Soccer's Standard Trainer laid out like baseball's ST++. On a computer: your club on the left, drills, buttons and the whole field in the
+// middle, one Trainer's Assistant panel on the right (Benton, Jan 1: "Need to scroll down to see field, kinda chaotic still"). On a phone it all fits one screen.
+//  - Everyone rests when the trainer opens (Benton, Jan 1: "Need to default men to rest all on open"); a switch in the settings turns that off.
+//  - It only lays out and presses SmallBall's own things: the field, its buttons and its station buttons stay the page's own, hidden where this shows the same.
+//  - Matches and every other page are left alone. Off switch: sbx-features.socst = false.
+//  - DT++ (Benton, Jan 1: "Try to train a team and pick up any bugs we could smooth out and the. Work on DT++"): the same layout for the Deluxe Trainer, with its own
+//    eleven stations. Fixes what was wrong there: Close covered RestAll and Positions on phones and iPads, the page slid sideways, and the field and the men never
+//    fit one screen. ClipBoard, AutoTrain and the rest are still SmallBall's own buttons. Off switch: sbx-features.socdt = false.
+(() => {
+  "use strict";
+  if (!/^\/soccer(?:\/|$)/.test(location.pathname) || window.top !== window || window.__sbxSocSt) return;
+  const $ = (id) => document.getElementById(id), R = document.documentElement;
+  const SK = [["runPower", "RUN", "Running"], ["kickPower", "KIK", "Kicking"], ["aim", "AIM", "Aiming"], ["dribble", "DRB", "Dribbling"], ["drive", "DRV", "Driving"], ["intercept", "INT", "Intercepting"], ["reaction", "REA", "Reaction"], ["jumpSkill", "JMP", "Jumping"], ["catchSkill", "CAT", "Catching"]];
+  const TIER = ["#6b7280", "#a16207", "#cbd5e1", "#a3e635", "#16a34a", "#06b6d4", "#2563eb", "#8b5cf6", "#ec4899", "#dc2626", "#facc15"], col = (v) => TIER[Math.max(0, Math.min(10, Math.floor(v / 10)))];
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]), last = (n) => n.trim().split(/\s+/).pop();
+  const wanted = () => { try { return JSON.parse(localStorage.getItem("sbx-features") || "{}")?.socst !== false && !(JSON.parse(localStorage.getItem("sbx-sport") || "{}")?.off || []).includes("socst"); } catch (_) { return true; } };
+  const T = () => { try { return window.trainer || null; } catch (_) { return null; } };
+  const isST = () => { const t = $("training"); return !!t && !t.hidden && !!t.querySelector(".yard.st") && !t.classList.contains("dtx"); };
+  const isDT = () => { const t = $("training"); try { if (JSON.parse(localStorage.getItem("sbx-features") || "{}")?.socdt === false || (JSON.parse(localStorage.getItem("sbx-sport") || "{}")?.off || []).includes("socdt")) return false; } catch (_) {} return !!t && !t.hidden && t.classList.contains("dtx"); };
+  const press = (id) => { const b = $(id); if (b && !b.disabled) b.click(); };
+  const phone = () => Math.min(innerWidth, screen.width || innerWidth) < 1000, A = () => isDT() ? DX : window.__sbxSocDrills || null;
+  const sorts = { skill: { k: "", d: -1 }, gain: { k: "", d: -1 } };
+  let tab = "drill", lastPick = -1, lastDrill = "", was = false, arm = 0, seenAt = 0, open = false, head = false, full = false, busy = false, ses = null;
+
+  // ---- the Deluxe Trainer's own stations: id, icon, name, skills, how many fit (SmallBall's own numbers), color
+  const DS = [["goal", "🧤", "Goal", ["jumpSkill", "catchSkill"], 1, "#ffa45c"], ["shot", "🎯", "Shots", ["aim", "kickPower"], 15, "#ffd34d"], ["play", "⚽", "Passing circle", ["kickPower", "aim", "intercept"], 15, "#5cc8ff"], ["drive", "🛡", "Keep the ball", ["drive", "dribble", "intercept"], 15, "#ff9ad5"], ["dribble1", "🔶", "Cones, left", ["dribble", "drive"], 1, "#fb923c"], ["dribble2", "🔶", "Cones, right", ["dribble", "drive"], 1, "#fdba74"], ["wall", "🧱", "Wall", ["kickPower", "aim"], 15, "#c4b5fd"], ["kick", "🚀", "Long kick", ["kickPower", "aim"], 1, "#fca5a5"], ["catch", "💥", "Ball cannon", ["intercept"], 3, "#86efac"], ["react", "⚡", "Quick feet", ["reaction"], 3, "#fde047"], ["run", "🏃", "Track", ["runPower"], 15, "#f0abfc"]];
+  const DX = { picking: true, aim: "shot", note: "", last: false, id: "dt",
+    slots: () => { const t = T(), at = t.club.men.map((_, i) => t.field.station(i)); return DS.map(([v, icon, name, reps, max, c]) => ({ v, icon, name, reps, max, col: c, men: at.flatMap((s, i) => s === v ? [i] : []) })); },
+    spot: (i) => { const s = T().field.station(i); return s === "rest" ? "" : s; },
+    place(i, v) { const t = T(), m = t.club.men[i], z = DX.slots().find((x) => x.v === v); DX.note = ""; if (!m) return false;
+      if (z && !z.men.includes(i)) { if (m.tp < 1) { DX.note = last(m.name) + " has no TP left. Let him rest."; return false; } if (z.men.length >= z.max) { DX.note = `${z.name} is full (${z.max === 1 ? "one man" : z.max + " men"}). Take someone out first.`; return false; } }
+      const s = document.querySelector(`#dtsquad [data-send="${i}"]`); if (v !== "rest" && s) { s.value = v; s.dispatchEvent(new Event("change", { bubbles: true })); } else { const b = document.querySelector(`#dtsquad [data-rest="${i}"]`); b && v === "rest" ? b.click() : t.field.go(i, v); }
+      later(); return true; },
+    fill() { DX.note = ""; press("dtpos"); later(); }, clear() { DX.note = ""; press("dtrest"); later(); }, again() {},
+    guide: () => ({ name: "Stations", tip: "Every station trains its own skills.", use: ["Pick a man, then the station you want him at. He goes nowhere until you pick one.", "With nobody picked, tap a station on the field to zoom in. Swipe the grass for the next one, and tap it again for the whole field.", "Positions sends everyone to a station at once.", "ClipBoard plans each man's day, ten balls to a man. AutoTrain then moves the men for you."] }) };
+
+  // ---- this practice: what each man had when the trainer opened, TP spent and skills gained since
+  const key = (c) => c.name + "|" + c.men.map((m) => m.name).join();
+  function session(c) {
+    const k = key(c); if (ses?.k !== k) ses = { k, at: Date.now(), spent: 0, log: [], men: c.men.map((m) => ({ s: { ...m.skill }, tp: m.tp, f: Object.fromEntries(SK.map(([x]) => [x, Math.floor(m.skill[x])])) })) };
+    c.men.forEach((m, i) => { const o = ses.men[i]; if (m.tp < o.tp) ses.spent += o.tp - m.tp; o.tp = m.tp;
+      for (const [x, , nm] of SK) { const f = Math.floor(m.skill[x]); if (f > o.f[x]) ses.log.unshift([m.name, nm, f]); o.f[x] = f; } });
+    ses.log.length = Math.min(ses.log.length, 12);
+  }
+  const up = (m, i, x) => m.skill[x] - ses.men[i].s[x], gain = (m, i) => SK.reduce((a, [x]) => a + up(m, i, x), 0);
+  // where a man is, in words: his group when a drill is on
+  const where = (i) => { const s = T().field.station(i), v = A()?.picking && A().spot(i), z = v && A().slots().find((x) => x.v === v); return z ? z.name : s === "goal" ? "Goal" : s === "rest" ? "Resting" : isDT() ? "Waiting for a station" : "Open play"; };
+  // the places you can send him
+  const spots = () => [...(A() ? A().slots().map((z) => [z.v, z.icon, z.name]) : [["goal", "🧤", "Goal"], ["play", "⚽", "Open play"]]), ["rest", "😴", "Rest"]];
+  function send(to) {
+    const t = T(), i = t.ground.selected; if (!(i >= 0)) return;
+    if (A()) A().place(i, to); else document.querySelector(`#stations [data-s="${to}"]`)?.click(); later();
+  }
+  const later = () => setTimeout(draw, 250);
+
+  // how big the men are drawn. SmallBall keeps them the same size on every screen, so on a phone's small field they look huge. Large = SmallBall's own
+  const SZ = [["S", "Small", 1.05], ["M", "Medium", 1.5], ["L", "Large", 2]];
+  const size = () => { let v = ""; try { v = localStorage.getItem("sbx-socsz") || ""; } catch (_) {} return SZ.find((z) => z[0] === v) || SZ[innerWidth < 600 || innerHeight < 500 ? 0 : 2]; };
+  function men(g, k) {
+    try { if (k === 2 && !(cam.on && g.look?.zoom > 1.02)) { if (g._sz) { g._sz = 0; g.native = true; g.men = 1; } return; }
+      const w = g.canvas.getBoundingClientRect().width; if (!w) return; g._sz = k; g.native = false; g.men = k * Math.max(1, Math.round(g.canvas.width / w)) / g.base() / (cam.on ? Math.max(1, g.look?.zoom || 1) ** .35 : 1); } catch (_) {}
+  }
+
+  // 🥧 baseball's TP pies and gold selector (Benton, Jan 1: "bringing same rotating tp pies and selector icons over from baseball"). SmallBall's own field only turns a
+  // pie under the man you picked; here every man has one, and the picked man also gets the gold ring and the bobbing arrow. Drawn on the grass, straight after
+  // SmallBall's field picture and before any man, so nothing ever covers a player. Numbers are the same TP SmallBall uses. Off: sbx-socpies = "0".
+  const piesOn = () => { try { return localStorage.getItem("sbx-socpies") !== "0"; } catch (_) { return true; } };
+  let pieOn = piesOn();
+  function pies(g, f, e, tp, subs) {
+    const c = g.g, W = g.canvas.width, b = g.canvas.getBoundingClientRect(); if (!b.width) return;
+    const d = W / b.width, I = g.menNow || g.men || 1, rr = Math.max(11 * I, 13 * Math.max(1, Math.round(d)) / g.k), turn = (e / 2400 % 1) * Math.PI * 2 - Math.PI / 2, ph = (Math.sin(e / 180) + 1) / 2, n = window.trainer?.club?.men?.length || 15;
+    const arc = (R0, fill, line, w) => { c.beginPath(); c.arc(0, 0, R0, 0, 7); if (fill) { c.fillStyle = fill; c.fill(); } if (line) { c.strokeStyle = line; c.lineWidth = w; c.stroke(); } };
+    const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => (f.who(a) === g.selected) - (f.who(b) === g.selected));   // the picked man's ring goes on top of the others' pies
+    for (const i of order) {
+      const at = g.at(f, i); if (!at) continue; const q = g.client(at[0], at[1]), x = ((q[0] - b.left) * d - g.ox) / g.k, y = ((q[1] - b.top) * d - g.oy) / g.k;
+      const man = f.who(i), p = Math.max(0, Math.min(1, (+tp(man) || 0) / 100)), sel = man === g.selected; if (!isFinite(x) || !isFinite(y)) continue;
+      c.save(); c.translate(x, y - .5); c.scale(1, .5); c.globalAlpha = .92; arc(rr * 1.1, "rgba(0,0,0,.45)");
+      if (p >= .01) { c.fillStyle = p > .3 ? "#3fbf5a" : "#e7b43a"; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, rr, turn, turn + Math.PI * 2 * p); c.closePath(); c.fill(); } else arc(rr * .93, "", "#ff8a2a", rr * .14);
+      if (!sel && subs?.has?.(man)) arc(rr * 1.1, "", "rgba(120,180,255,.95)", rr * .13);   // SmallBall's blue mark for the four on the bench, as a rim round the pie
+      if (sel) { const R1 = rr * (1.28 + .14 * ph); c.globalAlpha = 1; c.shadowColor = "rgba(255,215,60,.95)"; c.shadowBlur = (10 + 8 * ph) * d; arc(R1, "", "#ffd23a", rr * (.25 + .1 * ph)); c.shadowBlur = 0; arc(R1, "", "#fff", rr * .085); }
+      c.restore();
+      if (sel) { const k = Math.max(I, 1.1 * d / g.k), top = y - 27 * I - 8 - (g.tag ? 30 * d / g.k : 12) - (4 + 5 * ph) * k; c.save(); c.translate(x, top); c.scale(.8 * k, .8 * k); c.fillStyle = "#ffd23a"; c.strokeStyle = "rgba(60,30,0,.85)"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-8, -9); c.lineTo(8, -9); c.lineTo(0, 2); c.closePath(); c.fill(); c.stroke(); c.restore(); }
+    }
+  }
+  // 🔢 every man has his own numbered spot to rest at, by squad number, like baseball's Deluxe Trainer (Benton, Jan 1: "Assign men rest areas like baseball as well").
+  // SmallBall sends a resting man to a random place in its rest area; this only changes which place. Off: sbx-soc-roomy = "0"
+  const roomy = () => { try { return localStorage.getItem("sbx-soc-roomy") !== "0"; } catch (_) { return true; } }, seated = new WeakSet(); let roomOn = roomy();
+  function seats(f) {
+    if (f._sbxSeats) return f._sbxSeats; let o; try { o = f.outline("rest"); } catch (_) {} if (!o?.length) return []; const xs = o.map((p) => p[0]), ys = o.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const two = x1 - x0 < 80; return f._sbxSeats = Array.from({ length: 15 }, (_, i) => two ? [x0 + 2.2 + i * (x1 - x0 - 4.4) / 14, i % 2 ? y0 + .8 : y1 - 2.6] : [x0 + 2.5 + i * (x1 - x0 - 5) / 14, (y0 + y1) / 2]);   // the small rest area holds two staggered rows, the Deluxe Trainer's one long one
+  }
+  function seatHook(f) {
+    const act = f?.drills; if (!act || seated.has(act) || typeof act.zoneRest !== "function") return; seated.add(act); const own = act.zoneRest;
+    act.zoneRest = function (m, e) {
+      try { const h = roomOn && seats(f)[[...Array(15).keys()].find((i) => f.body(f.bodyOf(i)) === m)], p = m.getD2(); if (!h || !this.restZone) return own.call(this, m, e); const x = p.getX() / 16777216 - h[0], y = p.getY() / 16777216 - h[1];
+        if (Math.hypot(x, y) < .9) m.beReady(); else { const C = Object.getPrototypeOf(p).constructor; m.runTo_1(new C().$D2_2(Math.round(h[0] * 16777216), Math.round(h[1] * 16777216))); const b = this.petCoach_.ballTakenBy_1(m); if (b) b.stop(); } } catch (_) { return own.call(this, m, e); }
+    };
+  }
+  // when the trainer opens they start at their spots. Walking there would count as Running and Reaction practice and cost TP
+  function seatAll(t) {
+    const f = t?.field; if (!roomOn || !f || typeof f.point !== "function") return; seatHook(f); const l = seats(f);
+    for (let i = 0; i < l.length; i++) try { const m = f.body(f.bodyOf(i)); m.beReady(); m.moveTo_1(f.point(l[i][0], l[i][1])); } catch (_) {}
+  }
+  function seatNumbers(g, f) {
+    const c = g.g, b = g.canvas.getBoundingClientRect(); if (!b.width) return; const d = g.canvas.width / b.width, I = g.menNow || g.men || 1, rr = Math.max(8 * I, 9 * d / g.k);
+    c.save(); c.textAlign = "center"; c.textBaseline = "middle"; c.font = `800 ${rr * 1.05}px Inter,system-ui,sans-serif`;
+    seats(f).forEach((p, i) => { const q = g.client(p[0], p[1]), x = ((q[0] - b.left) * d - g.ox) / g.k, y = ((q[1] - b.top) * d - g.oy) / g.k; c.save(); c.translate(x, y); c.scale(1, .6); c.beginPath(); c.arc(0, 0, rr, 0, 7); c.fillStyle = "rgba(0,0,0,.22)"; c.fill(); c.strokeStyle = "rgba(255,255,255,.55)"; c.lineWidth = rr * .1; c.stroke(); c.fillStyle = "rgba(255,255,255,.85)"; c.fillText(i + 1, 0, rr * .06); c.restore(); }); c.restore();
+  }
+  const pied = new WeakSet(), NONE = new Set();
+  function pieHook(g) {
+    if (!g || pied.has(g) || typeof g.draw !== "function" || typeof g.at !== "function" || typeof g.client !== "function" || !g.g) return; pied.add(g); const dr = g.draw, un = g.under;
+    // zoomed in, a man is bigger than the spot SmallBall lets you grab him by. Grow it with him
+    if (typeof un === "function") g.under = function (f, x, y, q, ...a) { const w = this.canvas.getBoundingClientRect().width; return un.call(this, f, x, y, cam.on && w ? Math.max(q, Math.min(60, 13 * (this.menNow || 1) * this.k * w / this.canvas.width)) : q, ...a); };
+    g.draw = function (f, e, nm, al, tp, ...a) {
+      try { camTick(g); } catch (_) {}
+      if (!(pieOn || roomOn) || typeof tp !== "function") return dr.call(this, f, e, nm, al, tp, ...a);
+      const c = this.g, pic = this.painting, subs = this.bench; let done = false;
+      c.drawImage = function (im, ...z) { CanvasRenderingContext2D.prototype.drawImage.call(c, im, ...z); if (!done && im === pic) { done = true; delete c.drawImage; try { if (roomOn) seatNumbers(g, f); if (pieOn) { pies(g, f, e, tp, subs); g.bench = NONE; } } catch (_) {} } };
+      try { return dr.call(this, f, e, nm, al, tp, ...a); } finally { delete c.drawImage; this.bench = subs; }
+    };
+  }
+
+  // 🔍 the Deluxe Trainer's camera (Benton, Jan 1: "A zoom and swipe option between stations for DT definitely needed"). Tap a station on the grass to zoom in, swipe the
+  // grass to the next one, tap the grass again for the whole field. Men and balls are still SmallBall's to carry: this only moves SmallBall's own view (ground.look)
+  const cam = { on: false, at: "", drag: null, pts: new Map(), pinch: 0, box: null, key: "", t: 0, tap: 0, wh: 0 };
+  const CAMS = DS.filter((z) => z[0] !== "run").map((z) => z[0]);   // the track runs round everything, so it is the whole field
+  const shape = (id) => { try { const o = T().field.outline(id); return o?.length ? o : null; } catch (_) { return null; } };
+  function spotBox(g, id) {   // a station on SmallBall's field picture, in the picture's own pixels
+    const o = shape(id), b = g.canvas.getBoundingClientRect(); if (!o || !b.width || !g.k) return null; const d = g.canvas.width / b.width;
+    const q = o.map((p) => { const c = g.client(p[0], p[1]); return [((c[0] - b.left) * d - g.ox) / g.k, ((c[1] - b.top) * d - g.oy) / g.k]; }), xs = q.map((p) => p[0]), ys = q.map((p) => p[1]);
+    return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+  }
+  const mid = (b) => [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2];
+  const inside = (o, x, y) => { let c = false; for (let i = 0, j = o.length - 1; i < o.length; j = i++) if ((o[i][1] > y) !== (o[j][1] > y) && x < (o[j][0] - o[i][0]) * (y - o[i][1]) / (o[j][1] - o[i][1]) + o[i][0]) c = !c; return c; };
+  const stationUnder = (cx, cy) => { const g = T().ground, b = g.canvas.getBoundingClientRect(), [x, y] = g.grass(cx - b.left, cy - b.top); return CAMS.find((id) => { const o = shape(id); return o && inside(o, x, y); }) || ""; };
+  const near = (cx, cy) => { const s = stationUnder(cx, cy); if (s) return s; const g = T().ground; let to = "", best = 1e9; for (const id of CAMS) for (const p of shape(id) || []) { const c = g.client(p[0], p[1]), d = Math.hypot(c[0] - cx, c[1] - cy); if (d < best) { best = d; to = id; } } return to; };
+  function camGo(id) { cam.at = CAMS.includes(id) ? id : ""; cam.box = null; if (cam.at) { DX.aim = cam.at; DX.note = ""; } }
+  const camStep = (n) => { const i = CAMS.indexOf(cam.at || DX.aim); camGo(CAMS[((i < 0 ? 0 : i) + (i < 0 ? 0 : n) + CAMS.length) % CAMS.length]); };
+  // the closest station the way you swiped. Nothing that way: it settles back where it was
+  function camSwipe(g, dx, dy) {
+    const a = spotBox(g, cam.at); if (!a) return; const [ax, ay] = mid(a), l = Math.hypot(dx, dy); let to = "", best = 1e9;
+    for (const id of CAMS) { if (id === cam.at) continue; const b = spotBox(g, id); if (!b) continue; const [x, y] = mid(b), d = Math.hypot(x - ax, y - ay) || 1, c = ((x - ax) * -dx + (y - ay) * -dy) / d / l, s = d * (2.2 - c); if (c > .5 && s < best) { best = s; to = id; } }
+    if (to) camGo(to);
+  }
+  function camTick(g) {
+    const n = performance.now(), dt = Math.min(60, n - cam.t); cam.t = n; if (!cam.on || !g.look) return;
+    men(g, size()[2]); if (g.hand || cam.drag?.pan) return;
+    const f = g.frame, W = g.canvas.width, H = g.canvas.height, key = [W, H, f.x0, f.x1, f.y0, f.y1].join(); let z = 1, x = (f.x0 + f.x1) / 2, y = (f.y0 + f.y1) / 2;
+    if (cam.at) { if (!cam.box || cam.key !== key) { cam.box = spotBox(g, cam.at); cam.key = key; } const b = cam.box; if (b) { const k = g.base(); z = Math.max(1.35, Math.min(3, W / (b.x1 - b.x0 + 70) / k, H / (b.y1 - b.y0 + 84) / k)); [x, y] = mid(b); y -= 12; } }
+    const e = 1 - Math.exp(-dt / 95), L = g.look; L.zoom *= (z / L.zoom) ** e; if (Math.abs(L.zoom - z) < .004) L.zoom = z; L.x += (x - L.x) * e; L.y += (y - L.y) * e;
+  }
+  const onField = (e) => R.classList.contains("sbx-sst") && !!e.target && e.target === T()?.ground?.canvas, onGrass = (e) => cam.on && onField(e);
+  // which station (or the rest area) a tap on the grass means
+  const tapped = (cx, cy) => { const g = T().ground, f = T().field, b = g.canvas.getBoundingClientRect(), [x, y] = g.grass(cx - b.left, cy - b.top), s = f.stationAt(x, y); if (s === "rest") return s; if (cam.on) return stationUnder(cx, cy) || (s === "run" ? s : ""); return A()?.picking ? A().under?.(x, y) || "" : ""; };
+  addEventListener("pointerdown", (e) => { if (!onField(e)) return; const g = T().ground, f = T().field, b = g.canvas.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, touch = e.pointerType === "touch";
+    cam.pts.set(e.pointerId, [e.clientX, e.clientY]); if (cam.pts.size === 2) { const [p, q] = [...cam.pts.values()]; cam.pinch = Math.hypot(p[0] - q[0], p[1] - q[1]); cam.drag = null; return; }
+    let free = true; try { const [gx, gy] = g.grass(x, y); free = g.under(f, x, y, touch ? 30 : 22) < 0 && !(f.ballNear?.(gx, gy + .6, touch ? 2.8 : 2) >= 0) && !g.magnet; } catch (_) {}
+    cam.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, free, sel: g.selected, twice: performance.now() - cam.tap < 400, pan: false }; }, true);
+  addEventListener("pointermove", (e) => { if (!cam.pts.has(e.pointerId)) return; cam.pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (cam.pts.size === 2) { if (cam.on && cam.pinch && !T().ground.hand) { const [p, q] = [...cam.pts.values()], r = Math.hypot(p[0] - q[0], p[1] - q[1]) / cam.pinch; if (r > 1.25 || r < .8) { cam.pinch = 0; camGo(r > 1 ? near((p[0] + q[0]) / 2, (p[1] + q[1]) / 2) : ""); draw(); } } return; }
+    const d = cam.drag; if (d?.id === e.pointerId && d.free && !d.twice && cam.at && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6) d.pan = true; }, true);
+  const camUp = (e) => { if (!cam.pts.delete(e.pointerId)) return; const d = cam.drag; if (!d || d.id !== e.pointerId) return; cam.drag = null; const t = T(), g = t.ground, dx = e.clientX - d.x, dy = e.clientY - d.y, l = Math.hypot(dx, dy);
+    if (g.hand) { if (cam.at) { const i = g.selected; setTimeout(() => { const s = t.field.station(i); if (cam.at && CAMS.includes(s)) { camGo(s); draw(); } }, 60); } return; }   // carried to another station: the view goes with him
+    if (!d.free || e.type === "pointercancel") return;
+    if (d.pan) { if (l > 32) camSwipe(g, dx, dy); } else if (l <= 6 && !d.twice) { cam.tap = performance.now(); if (d.sel >= 0) { const v = tapped(e.clientX, e.clientY); if (v && A()?.picking) setTimeout(() => { if (t.ground.selected !== d.sel) t.pick(d.sel); if (sendTo(v) && cam.at) camGo(v); draw(); later(); }, 0); return; }
+      if (!cam.on) return; const s = stationUnder(e.clientX, e.clientY); camGo(s === cam.at ? "" : s); } else return; draw(); };
+  addEventListener("pointerup", camUp, true); addEventListener("pointercancel", camUp, true);
+  addEventListener("wheel", (e) => { if (!onGrass(e)) return; e.preventDefault(); const n = performance.now(); if (n - cam.wh < 450 || Math.abs(e.deltaY) < 4) return; if (e.deltaY < 0 ? cam.at : !cam.at) return; cam.wh = n; camGo(e.deltaY < 0 ? near(e.clientX, e.clientY) : ""); draw(); }, { passive: false, capture: true });
+
+  // a club that owns the Deluxe Trainer opens on it (Benton, Jan 1: "Soccer teams with DT need to auto open on DT"). SmallBall's own quiet switch: a club without one
+  // just stays in the Standard Trainer, and nothing is bought or used. Once you close it yourself it stays closed until the page loads again. Off: sbx-socdtopen = "0"
+  const dtFirst = () => { try { return localStorage.getItem("sbx-socdtopen") !== "0"; } catch (_) { return true; } }, noDT = new Set(), shut = new Set(); let dtFor = "";
+  const clubKey = (t) => t.club.name + "|" + t.club.men[0]?.name;
+  function autoDT(t) {
+    const pg = $("training"); if (!t?.club?.men?.length || typeof t.setMode !== "function" || !pg || pg.hidden || !pg.getClientRects().length) { dtFor = ""; return; }
+    const k = clubKey(t); if (k === dtFor) return; dtFor = k; if (isDT() || !isST() || !wanted() || !dtFirst() || noDT.has(k) || shut.has(k)) return;
+    try { if (JSON.parse(localStorage.getItem("sbx-features") || "{}")?.socdt === false || (JSON.parse(localStorage.getItem("sbx-sport") || "{}")?.off || []).includes("socdt")) return; } catch (_) {}
+    t.setMode("dt", true); if (!pg.classList.contains("dtx")) noDT.add(k);
+  }
+  // closing it, here or with SmallBall's own button
+  document.addEventListener("click", (e) => { if (e.target.closest?.('#dtclose,#mode')) { const t = T(); if (t?.club && isDT()) shut.add(clubKey(t)); } }, true);
+
+  const restOpen = () => { try { return localStorage.getItem("sbx-socrest") !== "0"; } catch (_) { return true; } };
+  // the trainer just opened: everyone to the rest area, once. Coming back from the Deluxe Trainer doesn't count as opening
+  function opening(t, on) {
+    const pg = $("training"), vis = !!pg && !pg.hidden && !!pg.getClientRects().length; if (!vis) { was = false; arm = 0; return; }
+    if (!was) { was = true; arm = on && restOpen() && !document.fullscreenElement ? Date.now() + 15000 : 0; }
+    if (!arm || !on) return; if (Date.now() > arm) { arm = 0; return; }
+    const f = t.field; if (f.ready === false || !f.openAct) { seenAt = 0; return; } if (!seenAt) { seenAt = Date.now(); setTimeout(draw, 300); return; } if (Date.now() - seenAt < 250) return;   // SmallBall sets its own places first
+    arm = 0; roomOn = roomy(); seatAll(t); t.club.men.forEach((m, i) => { if (f.station(i) !== "rest") f.go(i, "rest"); }); later();
+  }
+
+  // the same for the Deluxe Trainer, each time it opens or moves on to another club. Not while AutoTrain is running his plans
+  let dtKey = "", dtArm = 0, dtSeen = 0;
+  function dtOpening(t, on) {
+    if (!on) { dtKey = ""; dtArm = 0; return; } const k = t.club.name + "|" + t.club.men[0]?.name; if (k !== dtKey) { dtKey = k; dtSeen = 0; dtArm = restOpen() ? Date.now() + 15000 : 0; camGo(""); DX.aim = "shot"; }
+    if (!dtArm) return; if (Date.now() > dtArm || pressed("dtauto")) { dtArm = 0; return; } if (t.field.ready === false) return; if (!dtSeen) { dtSeen = Date.now(); setTimeout(draw, 300); return; } if (Date.now() - dtSeen < 250) return;
+    dtArm = 0; roomOn = roomy(); seatAll(t); if (!resting(t.club)) DX.clear();
+  }
+
+  // Benton, Jan 1: "When I select a man it shouldn't automatically send him to a station, I need to then click the station to send him." A tap on a man only picks him.
+  // The next station you press (card, button or the grass itself) is where he goes, and then nobody is picked any more (on his card he stays picked, so the card stays up)
+  let hint = "";
+  function sendTo(v) {
+    const t = T(), i = t.ground.selected, z = A().slots().find((x) => x.v === v); hint = ""; if (!(i >= 0)) { hint = `Pick a man first, then ${z?.name || "a station"}.`; return false; }
+    if (z?.men.includes(i)) { hint = `${last(t.club.men[i].name)} is already at ${z.name}.`; return false; }
+    const ok = A().place(i, v) !== false; if (ok) { if (tab === "drill") t.pick(-1); } else if (t.ground.selected !== i) t.pick(i); return ok;
+  }
+  const left = (z) => z.max > 5 ? `${z.men.length}` : `${z.men.length}/${z.max}`;
+  const act = {
+    size: () => { const n = SZ[(SZ.indexOf(size()) + 2) % 3][0]; try { localStorage.setItem("sbx-socsz", n); } catch (_) {} },
+    tab: (v) => { tab = v; hint = ""; if (!phone()) open = false; }, aim: (v) => { const some = T().ground.selected >= 0; if (cam.at && !some) return camGo(v); if (sendTo(v) && cam.at) camGo(v); }, cam: (v) => { if (v === "0") camGo(cam.at ? "" : DX.aim === "run" ? "shot" : DX.aim); else camStep(+v); }, out: (v) => { A().place(+v, "rest"); }, again: () => A().again(),
+    man: (v) => { const t = T(), i = +v; hint = ""; t.pick(t.ground.selected === i ? -1 : i); }, send, more: () => { open = !open; }, head: () => { head = !head; if (head) scrollTo(0, 0); },
+    boots: () => { const a = window.__sbxSocDrills; if (a) a.boots = !a.boots; },
+    openf: () => { const a = window.__sbxSocDrills; if (a) { a.choose(a.id === "open" ? "stations" : "open"); open = false; } },
+    pies: () => { pieOn = !piesOn(); try { localStorage.setItem("sbx-socpies", pieOn ? "1" : "0"); } catch (_) {} },
+    sort: (v) => { const o = sorts[tab]; if (!o) return; const d0 = v === "name" ? 1 : -1; if (o.k !== v) { o.k = v; o.d = d0; } else if (o.d === d0) o.d = -d0; else o.k = ""; },
+    roomy: () => { const v = roomy(); try { localStorage.setItem("sbx-soc-roomy", v ? "0" : "1"); } catch (_) {} look(); if (!v && resting(T().club)) seatAll(T()); },
+    full: () => { full = !full; }, dtopen: () => { const v = dtFirst(); try { localStorage.setItem("sbx-socdtopen", v ? "0" : "1"); } catch (_) {} }, restopen: () => { const v = restOpen(); try { localStorage.setItem("sbx-socrest", v ? "0" : "1"); } catch (_) {} }, go: (v) => { location.hash = v; }, rot: () => window.__sbxSocDrills?.rotate?.(), pos: () => DX.fill(), auto: () => press("dtauto"), clip: () => press("dtclip"), fs: () => press("dtfs"), dtx: () => { open = false; press("dtclose"); }, next: () => press("dtnextclub"), mine: () => document.querySelector(`#dtsquad [data-auto="${T().ground.selected}"]`)?.click(), rest: () => A()?.picking ? A().clear() : press("restall"), all: () => A() ? A().fill() : press("fill"), press,
+    speed: () => { const b = [...document.querySelectorAll("#sbx-socspd [data-x]")], n = b.findIndex((x) => x.getAttribute("aria-pressed") === "true"); b[(n + 1) % b.length]?.click(); },
+    match: () => press("tomatch")
+  };
+
+  // ---- pieces
+  const nm = (k) => SK.find((x) => x[0] === k)[2];
+  const sendBtns = (sel) => spots().map(([v, e, n]) => `<button data-do="send" data-v="${v}"${sel < 0 ? " disabled" : ""}><i>${e}</i><span>${esc(n)}</span></button>`).join("");
+  // who is going, what each station trains, and how to use the drill
+  const guide = (c, ph) => { const a = A(), g = a?.guide(); if (!g) return `<p class="hint">Pick a man, then send him where you want him.</p>`;
+    const tap = ph ? "Tap" : "Click", n = hint || a.note, sel = T().ground.selected, none = a.slots().every((z) => !z.men.length);
+    const tip = !a.picking ? (none ? `Everyone is resting. Press Send all, or ${tap.toLowerCase()} a man to send him out.` : "") : sel >= 0 ? "" : none ? `Everyone is resting. Pick a man, then the station you want him at${isDT() ? "" : ", or press Pick for me"}.` : `${tap} a man, then ${tap.toLowerCase()} a station to send him.`;
+    const who = a.picking && sel >= 0 ? `<p class="say go">👤 <span><b>${esc(c.men[sel].name)}</b> is picked. ${tap} a station to send him.</span><button data-do="aim" data-v="rest">😴 Rest</button></p>` : "";
+    const zs = a.slots(), room = !isDT() && zs.some((z) => z.men.length < z.max) && c.men.some((m, i) => m.tp >= 5 && !a.spot(i)), lone = a.picking && !isDT() && zs[1].men.length && !zs[0].men.length;
+    const quick = a.picking && room ? `<div class="qk"><button data-do="all">⚡ ${none ? "Pick for me" : "Fill the rest"}</button>${a.last ? `<button data-do="again">↩ Same men as last time</button>` : ""}</div>` : "";
+    const how = `<h6>How to use it</h6><ol>${g.use.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`;
+    const cards = a.slots().map((z) => `<div class="pl${z.men.includes(sel) || cam.at === z.v ? " on" : ""}${sel >= 0 ? " rdy" : ""}" style="--c:${z.col}"><button class="ph" data-do="aim" data-v="${z.v}" aria-pressed="${z.men.includes(sel)}"><b>${z.icon} ${esc(z.name)}</b><strong>${left(z)}</strong></button><div class="rp">${z.reps.length ? z.reps.map((k) => `<em>${nm(k)}</em>`).join("") : "<small>No training, no TP spent</small>"}</div>${z.men.length ? `<div class="sstwho">${z.men.map((i) => `<button data-do="out" data-v="${i}" aria-label="Take ${esc(c.men[i].name)} out">${esc(last(c.men[i].name))} ✕</button>`).join("")}</div>` : ""}</div>`).join("");
+    return `<div class="gd">${who}${n ? `<p class="say">📣 ${esc(n)}</p>` : lone ? `<p class="say">🧤 Your keeper needs a shooter. Add a man to the Shooting line.</p>` : tip ? `<p class="say">👉 ${esc(tip)}</p>` : ""}${ph ? quick + `<h5>${esc(g.name)}</h5>` + how : `<h5>${esc(g.name)}</h5><p>${esc(g.tip)}</p><h6>Who’s going</h6>${quick}${cards}${how}`}</div>`; };
+  const board = (c, sel, ph) => {
+    const tabs = [["drill", A()?.picking ? "📍 Stations" : "📖 Open field"], ["man", "🪪 Man card"], ["skill", ph ? "📊 Skills" : "📊 Skill board"], ["gain", "📈 Gains"]].map(([v, n]) => `<button data-do="tab" data-v="${v}" aria-pressed="${(ph || !open) && tab === v}">${n}</button>`).join("");
+    let b;
+    if (!ph && open) b = `<div class="sets">${sets()}</div>`;
+    else if (tab === "drill") b = guide(c, ph);
+    else if (tab === "man" && sel >= 0) {
+      const m = c.men[sel], tp = Math.round(m.tp);
+      b = `<div class="mc"><div class="ml"><div class="mh"><b>${esc(m.name)}</b><span>${esc(where(sel))}</span></div><div class="mg">${SK.map(([x, sh, n]) => { const g = Math.floor(m.skill[x]) - Math.floor(ses.men[sel].s[x]); return `<div style="--c:${col(m.skill[x])}" title="${n}"><u><i>${n}</i><i>${sh}</i></u><b>${Math.floor(m.skill[x])}${g > 0 ? `<s>+${g}</s>` : ""}</b></div>`; }).join("")}</div></div><div class="ring" style="--p:${tp}"><div><b>${tp}</b><small>TP LEFT</small></div></div></div>${ph ? "" : `<h5>📍 Send him to</h5><div class="to">${sendBtns(sel)}</div><p>Or carry him there on the field.</p>${isDT() ? day(sel) : ""}`}`;
+    } else if (tab === "man") b = `<p class="hint">${ph ? "Tap" : "Click"} a man on the field or in the list to see his card.</p>`;
+    else {
+      // tap a heading to sort by it, again to turn it round, a third time for squad order (Benton, Jan 1: "Skill Board should be sortable")
+      const g = tab === "gain", so = sorts[tab], val = (m, i) => so.k === "name" ? m.name.trim().split(/\s+/).pop().toLowerCase() : so.k === "tp" ? (g ? gain(m, i) : m.tp) : g ? up(m, i, so.k) : m.skill[so.k];
+      const th = (k, n, tip) => `<th aria-sort="${so.k === k ? (so.d > 0 ? "ascending" : "descending") : "none"}"><button data-do="sort" data-v="${k}" title="Sort by ${tip}">${n}${so.k === k ? `<s>${so.d > 0 ? "▲" : "▼"}</s>` : ""}</button></th>`;
+      const list = c.men.map((m, i) => [m, i]); if (so.k) list.sort((a, b) => { const x = val(...a), y = val(...b); return (x < y ? -1 : x > y ? 1 : 0) * so.d || a[1] - b[1]; });
+      b = `<table><thead><tr>${th("name", "Man", "name")}${SK.map(([x, sh, n]) => th(x, sh, n)).join("")}${th("tp", g ? "ALL" : "TP", g ? "all gains" : "TP left")}</tr></thead><tbody>${list.map(([m, i]) => `<tr data-do="man" data-v="${i}"${i === sel ? ' class="on"' : ""}><td><i>${i + 1}</i>${esc(ph ? m.name : m.name.trim()[0] + ". " + last(m.name))}</td>${SK.map(([x]) => { const d = up(m, i, x); return g ? `<td class="${d > .004 ? "up" : "no"}">${d > .004 ? "+" + d.toFixed(1) : "·"}</td>` : `<td style="color:color-mix(in srgb,${col(m.skill[x])} 78%,#fff)">${Math.floor(m.skill[x])}</td>`; }).join("")}<td class="tl">${g ? "+" + gain(m, i).toFixed(1) : Math.round(m.tp)}</td></tr>`).join("")}</tbody></table>${g && !ph ? log() : ""}`;
+    }
+    return `${ph ? "" : `<h4 class="tah">🧰 TRAINER’S ASSISTANT<button class="sstgear" data-do="more" aria-expanded="${open}">⚙️ Trainer settings ${open ? "▴" : "▾"}</button></h4>`}<div class="tabs">${tabs}</div><div class="bd">${b}</div>`;
+  };
+  // his ten balls for the day, from SmallBall's ClipBoard
+  const day = (i) => { const d = document.querySelector(`#dtsquad tr[data-m="${i}"] .dots`), n = d ? d.querySelectorAll(".y,.g,.now").length : 0; return `<h5>📋 His day on the ClipBoard</h5><div class="dots">${d ? d.innerHTML : ""}</div><p>${n ? n + " of 10 balls dealt." : "No balls dealt yet, so AutoTrain skips him."}</p><div class="to"><button data-do="clip">📋 Open his ClipBoard</button><button data-do="mine">🤖 Back to his plan</button></div>`; };
+  const menRow = (c, sel, wide) => { const a = A(), zs = a ? a.slots() : []; return c.men.map((m, i) => { const tp = Math.round(m.tp), r = T().field.station(i) === "rest", z = a?.picking && zs.find((x) => x.men.includes(i)), at = `data-do="man" data-v="${i}" aria-pressed="${i === sel}"`, st = z ? `;--c:${z.col}` : ""; return wide
+    ? `<button class="rw${tp < 15 ? " low" : ""}${z ? " in" : ""}" ${at} style="--p:${tp}%${st}"><b>${r && !z ? "😴 " : ""}${esc(z && a.picking ? m.name.trim()[0] + ". " + last(m.name) : m.name)}</b>${z && a.picking ? `<em>${esc(z.name)}</em>` : ""}<span>${tp}</span></button>`
+    : `<button class="mn${tp < 15 ? " low" : ""}${r && !z ? " r" : ""}${z ? " in" : ""}" ${at} style="${st.slice(1)}"><span class="pie" style="--p:${tp}"><i>${tp}</i></span><b>${esc(last(m.name))}</b></button>`; }).join(""); };
+  const gains = () => ses.log.length;
+  const log = () => `<h4>📜 SKILL LOG<span>${gains()} gain${gains() === 1 ? "" : "s"}</span></h4>${ses.log.length ? ses.log.map(([n, s, v]) => `<p class="lg"><b>${esc(last(n))}</b> ${s} <em>${v}</em></p>`).join("") : "<p>Every gain lands here as it happens.</p>"}`;
+  const pressed = (id) => $(id)?.getAttribute("aria-pressed") === "true";
+  const speed = () => document.querySelector('#sbx-socspd [aria-pressed="true"]')?.textContent || "1×";
+  const resting = (c) => c.men.every((m, i) => T().field.station(i) === "rest");
+  const canTurn = () => !isDT() && !!A()?.turns?.();
+  const ctl = (c, ph) => { const r = resting(c), b = (d, e, n, x = "") => `<button data-do="${d}"${x}><i>${e}</i><span>${n}</span></button>`;
+    if (isDT()) { const au = pressed("dtauto"), pos = b("pos", "📋", "Positions", r ? ' class="go"' : ""), rs = b("rest", "😴", "Rest all", r ? " disabled" : ""), at = b("auto", "🤖", au ? "Auto on" : "AutoTrain", ` aria-pressed="${au}"`), cb = b("clip", "🗒", "ClipBoard"), s = b("speed", "⏩", speed() + " speed"); return ph ? pos + rs + at + cb + s + b("more", "⋯", "More", ` aria-expanded="${open}"`) : pos + rs + at + cb + s + b("fs", "⛶", "Full screen"); }
+    const a0 = window.__sbxSocDrills, bt = a0 ? b("boots", "👟", "Boots Off", ` aria-pressed="${a0.boots}" title="Running and Reaction earn nothing and cost no TP"`) : "";
+    const turn = canTurn() ? b("rot", "🔄", "Rotate") : "", go = r ? (A()?.picking ? b("all", "⚡", "Pick for me", ' class="go"') : b("all", "🏃", "Send all", ' class="go"')) : b("rest", "😴", "Rest all"), sp = b("speed", "⏩", speed() + " speed");
+    return ph ? turn + sp + go + bt + b("match", "🏟", "Match") + b("more", "⋯", "More", ` aria-expanded="${open}"`) : go + turn + sp + bt + b("full", full ? "↩" : "↔", full ? "Exit wide" : "Full width") + b("match", "🏟", "Match"); };
+  // the zoom strip: off the field, so it never covers a man
+  const camBar = () => { const z = DS.find((x) => x[0] === (cam.at || (DX.aim === "run" ? "shot" : DX.aim))); return `<button data-do="cam" data-v="-1" aria-label="The station before">‹</button><button class="cm" data-do="cam" data-v="0" aria-pressed="${!!cam.at}" style="--c:${z[5]}">${cam.at ? `${z[1]} ${z[2]} <small>⤢ Whole field</small>` : `🔍 Zoom in <small>${z[1]} ${z[2]}</small>`}</button><button data-do="cam" data-v="1" aria-label="The next station">›</button>`; };
+  const sets = () => { const row = (id, e, n, tip, tog) => { const b = $(id); return !b || b.hidden ? "" : `<button data-do="press" data-v="${id}"${tog ? ` aria-pressed="${pressed(id)}"` : ""}><i>${e}</i><span><b>${n}</b><small>${tip}</small></span></button>`; };
+    if (isDT()) return row("names", "🏷", "Names", "Names on the field", 1) + row("signs", "🪧", "Signs", "Station names on the grass", 1) + row("sound", "🔊", "Sound", "Kicks and whistles", 1) + `<button data-do="dtopen" aria-pressed="${dtFirst()}"><i>⭐</i><span><b>Open on the Deluxe Trainer</b><small>For clubs that own it</small></span></button><button data-do="restopen" aria-pressed="${restOpen()}"><i>😴</i><span><b>Start everyone resting</b><small>When the trainer opens</small></span></button><button data-do="roomy" aria-pressed="${roomy()}"><i>🔢</i><span><b>Numbered rest spots</b><small>Every man rests at his own number</small></span></button>` + `<button data-do="size"><i>🧍</i><span><b>Player size: ${size()[1]}</b><small>Tap to change how big they are</small></span></button>` + row("dtff", "▶▶", "SmallBall’s Fast Forward", "Twice the speed, reps count half", 1) + row("dtlineup", "👕", "Lineup", "Open your lineup page") + (phone() ? row("dtfs", "⛶", "Full screen", "Use the whole screen") : "") + row("mode", "🧰", "Standard Trainer", "Open the other trainer");
+    const op = window.__sbxSocDrills?.id === "open";
+    return (op || !window.__sbxSocDrills ? row("fill", "📋", "Positions", "Everyone to his place") : "") + `<button data-do="size"><i>🧍</i><span><b>Player size: ${size()[1]}</b><small>Tap to change how big they are</small></span></button>` + (window.__sbxSocDrills ? `<button data-do="boots" aria-pressed="${window.__sbxSocDrills.boots}"><i>👟</i><span><b>Boots Off</b><small>No Running or Reaction, and no TP spent on them</small></span></button><button data-do="openf" aria-pressed="${op}"><i>🌱</i><span><b>Open field</b><small>SmallBall’s plain field, without the stations</small></span></button>` : "") + `<button data-do="pies" aria-pressed="${piesOn()}"><i>🥧</i><span><b>TP pies</b><small>A turning pie under every man, gold ring on the one you pick</small></span></button>` + `${noDT.has(clubKey(T())) ? "" : `<button data-do="dtopen" aria-pressed="${dtFirst()}"><i>⭐</i><span><b>Open on the Deluxe Trainer</b><small>For clubs that own it</small></span></button>`}<button data-do="restopen" aria-pressed="${restOpen()}"><i>😴</i><span><b>Start everyone resting</b><small>When the trainer opens</small></span></button><button data-do="roomy" aria-pressed="${roomy()}"><i>🔢</i><span><b>Numbered rest spots</b><small>Every man rests at his own number</small></span></button>` + row("names", "🏷", "Names", "Names on the field", 1) + row("magnet", "🧲", "Magnet", "Hold it on the field and they run to it", 1) + (op || !window.__sbxSocDrills ? row("moreballs", "⚽", esc($("moreballs")?.textContent.replace("⚽", "").trim() || "Balls"), "Tap to change how many") : "") + row("sound", "🔊", "Sound", "Kicks and whistles", 1) + row("zoom", "🔍", "Zoom in", "A closer look at the field", 1) + row("mode", "⭐", "Deluxe Trainer", "Open the other trainer") + (phone() ? "" : `<button data-do="go" data-v="#/library"><i>❔</i><span><b>How training works</b><small>SmallBall’s own page</small></span></button>`); };
+  // what SmallBall's own board says ("Nobody has the TP to train"...), since that board is hidden here. Its tips stay out
+  const says = () => { const e = document.querySelector("#board .stt > div"); return !e || /tip/i.test(e.querySelector("i")?.textContent || "") ? "" : (e.querySelector("span")?.textContent.trim() || "").replace(/^welcome .*/i, ""); };
+
+  // ---- put it on the page. Something you are pressing is never swapped out under your finger
+  const put = (el, h) => { if (busy || el._h === h) return; el._h = h; const sc = [...el.querySelectorAll(".bd")].map((x) => x.scrollTop); el.innerHTML = h; el.querySelectorAll(".bd").forEach((x, n) => { x.scrollTop = sc[n] || 0; }); };
+  const box = (id, tr) => { let e = $(id); if (!e) { e = document.createElement("div"); e.id = id; e.className = "sst"; tr.append(e); } return e; };
+  const IDS = ["sst-dtb", "sst-bar", "sst-top", "sst-ctl", "sst-send", "sst-men", "sst-left", "sst-set", "sst-cam"];
+  function draw() {
+    autoDT(T()); const t = T(), dtm = isDT(), on = wanted() && (dtm || isST()) && !!t?.club?.men?.length && !!t.field; opening(t, on && !dtm); cam.on = on && dtm; if (!cam.on) { cam.at = ""; cam.drag = null; cam.pts.clear(); } dtOpening(t, cam.on); R.classList.toggle("sbx-sst", on); R.classList.toggle("sst-dt", on && dtm);
+    if (!on) { if (isST() && t?.ground) men(t.ground, 2); IDS.forEach((i) => $(i)?.remove()); R.classList.remove("sst-ph", "sst-full", "sst-head"); open = false; return; }
+    if (!$("sst-css")) { const s = document.createElement("style"); s.id = "sst-css"; s.textContent = CSS; document.head.append(s); }
+    const tr = $("training"), c = t.club, ph = phone(); let sel = t.ground.selected; session(c); men(t.ground, size()[2]);
+    R.classList.toggle("sst-ph", ph); R.classList.toggle("sst-full", full && !ph); R.classList.toggle("sst-head", head);
+    if (dtm) full = false;
+    if (!ph) { const y = dtm ? "66px" : Math.round(tr.getBoundingClientRect().top + (full ? 8 : scrollY)) + "px"; if (R.style.getPropertyValue("--top") !== y) R.style.setProperty("--top", y); }
+    if (sel !== lastPick) { if (sel >= 0) { if (tab !== "drill" || !A()?.picking) tab = "man"; } else if (tab === "man") tab = "drill"; lastPick = sel; hint = ""; }
+    const dk = (A()?.id || "") + "|" + (A()?.note || ""); if (dk !== lastDrill) { if (lastDrill && (A()?.note || dk.split("|")[0] !== lastDrill.split("|")[0])) { tab = "drill"; if (!ph) open = false; } lastDrill = dk; }
+    put(box("sst-top", tr), board(c, sel, ph)); put(box("sst-ctl", tr), ctl(c, ph));
+    if (dtm) put(box("sst-cam", tr), camBar()); else $("sst-cam")?.remove();
+    const drop = (...a) => a.forEach((i) => $(i)?.remove());
+    if (ph) {
+      drop("sst-left");
+      const av = c.men.reduce((a, m) => a + m.tp, 0) / c.men.length;
+      put(box("sst-bar", tr), `<b>${esc(c.name)}</b><span>${Math.round(av)}% TP</span><span>+${c.men.reduce((a, m, i) => a + gain(m, i), 0).toFixed(1)} skill</span>${dtm ? `<button data-do="dtx" aria-label="Close the Deluxe Trainer">✕ Close</button>` : `<button data-do="head" aria-expanded="${head}">${head ? "✕ Close" : "☰ Menu"}</button>`}`);
+      put(box("sst-send", tr), `<p>${sel >= 0 ? `Tap a station for <b>${esc(c.men[sel].name)}</b>` : esc(says()) || "Tap a man, then the station you want him at"}</p><div>${A()?.picking ? A().slots().map((z) => `<button class="am${sel >= 0 ? " rdy" : ""}" data-do="aim" data-v="${z.v}" aria-pressed="${z.men.includes(sel) || cam.at === z.v}" style="--c:${z.col}"><i>${z.icon} ${left(z)}</i><span>${esc(z.name)}</span></button>`).join("") + `<button class="am${sel >= 0 ? " rdy" : ""}" data-do="aim" data-v="rest"${sel < 0 ? " disabled" : ""} style="--c:#94a3b8"><i>😴</i><span>Rest</span></button>` : sendBtns(sel)}</div>`);
+      put(box("sst-men", tr), menRow(c, sel, false));
+    } else {
+      drop("sst-bar", "sst-send", "sst-men"); head = false;
+const av = c.men.reduce((a, m) => a + m.tp, 0) / c.men.length;
+      put(box("sst-left", tr), `${sel >= 0 && A()?.picking ? `<h4 class="aim" style="--c:#ffd34d">👉 ${esc(last(c.men[sel].name))}<span>pick his station</span></h4>` : `<h4>👕 ${esc(c.name.toUpperCase())}<span>${Math.round(av)}% TP</span></h4>`}${menRow(c, sel, true)}`);
+    }
+    if (dtm && !ph) put(box("sst-dtb", tr), `<b class="br"><i>Deluxe</i> <em>Trainer</em></b><span class="cl"><b>${esc(c.name)}</b><u>${Math.min(10, Math.ceil(c.men.reduce((a, m) => a + SK.slice(0, 7).reduce((n, [k]) => n + Number(m.skill[k]), 0) / 7, 0) / c.men.length / 10))}★</u><small>${esc($("dtnext")?.textContent || "")}</small></span><p>${esc($("dtsay")?.textContent || "")}</p>${$("dtnextclub")?.hidden === false ? `<button data-do="next">Next club: <b>${esc($("dtnextname")?.textContent || "")}</b> ▶</button>` : ""}<button class="x" data-do="dtx" aria-label="Close the Deluxe Trainer">✕ Close</button>`); else drop("sst-dtb");
+    if (ph && open) put(box("sst-set", tr), `<h4>⚙️ TRAINER SETTINGS<button data-do="more" aria-label="Close">✕</button></h4><div class="sets">${sets()}</div>`); else drop("sst-set");
+  }
+  document.addEventListener("click", (e) => { const b = e.target.closest?.(".sst [data-do]"); if (!b || b.disabled) { if (open && e.isTrusted && phone() && !e.target.closest?.("#sst-set")) { open = false; draw(); } return; }
+    e.stopPropagation(); busy = false; const d = b.dataset.do; act[d]?.(b.dataset.v); if (d === "press" && /^(mode|fill)$/.test(b.dataset.v)) open = false; draw(); later(); }, true);
+  addEventListener("pointerdown", (e) => { busy = !!e.target.closest?.(".sst"); }, true);
+  for (const k of ["pointerup", "pointercancel"]) addEventListener(k, () => setTimeout(() => { busy = false; }, 350), true);
+  addEventListener("resize", () => draw()); addEventListener("keydown", (e) => { if (e.key === "Escape" && full && R.classList.contains("sbx-sst")) { full = false; draw(); } });
+
+  const CSS = `
+html.sbx-sst:not(.sst-ph){--fw:calc((100vh - var(--top,66px) - 74px)*1.3)}
+html.sbx-sst .wrap.game{max-width:1840px;padding-left:10px;padding-right:10px}
+html.sbx-sst #training{display:grid;gap:8px;align-items:start;grid-template-columns:220px minmax(0,max(420px,var(--fw))) minmax(340px,1fr);grid-template-rows:auto 1fr;grid-template-areas:"l c r" "l f r"}html.sbx-sst #sbx-socdr{display:none}
+html.sbx-sst #training>.bar,html.sbx-sst #training>.camp,html.sbx-sst #board,html.sbx-sst #sbx-socspd{display:none!important}
+/* SmallBall's own header in one slim row, so the field fits under it */
+html.sbx-sst:not(.sst-ph) #view{display:none!important}html.sbx-sst:not(.sst-ph) .wrap.game{margin-top:6px}
+html.sbx-sst:not(.sst-ph) header.top .wrap{padding-top:4px!important;padding-bottom:4px!important;min-height:0!important;flex-wrap:nowrap!important;align-items:center!important;gap:14px!important;max-width:1840px!important}
+html.sbx-sst:not(.sst-ph) header.top .logo img{height:40px!important;width:auto!important}html.sbx-sst:not(.sst-ph) header.top .ver{display:none}html.sbx-sst:not(.sst-ph) header.top nav.main{flex:0 1 auto!important;width:auto!important;margin:0 auto!important}html.sbx-sst:not(.sst-ph) header.top .who{flex:0 0 auto!important;width:auto!important;margin:0!important}
+html.sbx-sst.sbx-vin:not(.sst-ph) header.top{background:linear-gradient(#cc0000 0 4px,transparent 4px)!important}html.sbx-sst.sbx-vin:not(.sst-ph) header.top>.wrap{padding-top:13px!important}
+html.sbx-sst.sbx-vin:not(.sst-ph) header.top .logo,html.sbx-sst.sbx-vin:not(.sst-ph) header.top #sbx-sport{order:1!important;margin:0!important}html.sbx-sst.sbx-vin:not(.sst-ph) header.top nav#nav.main{order:2!important;flex:0 1 auto!important;flex-wrap:nowrap!important;gap:clamp(8px,1.3vw,22px)!important;margin:0 auto!important;padding:13px 16px!important}html.sbx-sst.sbx-vin:not(.sst-ph) header.top nav#nav.main::before{left:0!important;right:0!important;bottom:0!important;background:linear-gradient(#62975d,#548c56)!important;border-radius:8px}html.sbx-sst.sbx-vin:not(.sst-ph) header.top #who{margin:0!important}
+html.sbx-sst .yardrow{grid-area:f;display:block!important;margin:0!important;max-width:none!important;min-width:0}
+html.sbx-sst .yard.st{border-radius:10px!important;padding:0!important}html.sbx-sst .yard.st #ground{margin:0!important}
+html.sbx-sst .tray{margin-top:8px}html.sbx-sst .tray:has(.trempty){display:none}
+.sst,.sst *{box-sizing:border-box}
+.sst{background:#0b1220;color:#ede6d3;border-radius:12px;padding:10px;font:600 13px/1.3 Inter,system-ui,sans-serif;min-width:0}
+.sst button{all:unset;box-sizing:border-box;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.sst button:focus-visible{outline:3px solid #f5b301;outline-offset:2px}.sst button[disabled]{opacity:.45;cursor:default}
+.sst i,.sst u,.sst s,.sst em{font-style:normal;text-decoration:none}
+.sst h4,.sst h5{margin:0 0 7px;font:800 13px/1.2 Inter,system-ui,sans-serif;letter-spacing:.05em;color:#ffe08a;display:flex;align-items:center;background:none;clip-path:none;padding:0;text-transform:none}
+.sst h4:before,.sst h4:after,.sst h5:before,.sst h5:after{content:none}
+.sst h4 span{margin-left:auto;letter-spacing:0;font-weight:600;color:#a89f88}.sst h5{margin:12px 0 5px;font-size:12px;color:#9fb0c8}
+.sst p{margin:0 0 8px;color:#b9c3d6}.sst p b{color:#ffe08a}
+#sst-top{grid-area:r;padding:10px;background:#0b1220;height:calc(100vh - var(--top,66px) - 10px);min-height:430px;display:flex;flex-direction:column}
+#sst-top .tabs{display:flex;gap:5px;margin:0 0 5px;padding:0;border:0;flex:none}#sst-top .tabs button{padding:5px 9px;border-radius:99px;background:#1a2337;color:#cbd5e1;font-weight:700;font-size:12px;white-space:nowrap}#sst-top .tabs button[aria-pressed="true"]{background:#2563eb;color:#fff}
+#sst-top .bd{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#c9962b transparent;overscroll-behavior:contain}
+#sst-top table{width:100%;border-collapse:collapse;font:700 12px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#sst-top th{position:sticky;top:0;background:#0b1220;color:#9fb0c8;font-size:10px;padding:1px 2px 3px;text-align:right;border:0}#sst-top td{padding:1.5px 2px;text-align:right;border:0}#sst-top th:first-child,#sst-top td:first-child{text-align:left;white-space:nowrap;color:#fff}
+#training #sst-top th s{position:absolute;left:50%;transform:translateX(-50%);top:-3px;font-size:7px;line-height:1}#training #sst-top th:first-child s{left:0;transform:none}#training #sst-top th button{display:block;position:relative;width:100%;padding:5px 0;text-align:inherit;color:inherit;background:none;white-space:nowrap}#training #sst-top th button:hover,#training #sst-top th[aria-sort$="ending"] button{color:#ffe08a}#sst-top td i{display:inline-block;width:16px;color:#7f8fb0;font-size:10px}#sst-top tr{cursor:pointer}#sst-top tbody tr:hover{background:#17213a}#sst-top tr.on{background:#3a3010!important}#sst-top .tl{color:#9bd0ff}#sst-top .up{color:#7dff6a}#sst-top .no{color:#3d4a66}
+#training .sst .hint{padding:24px 8px;text-align:center}
+#training .sst .mc{display:flex;gap:12px;align-items:center;height:100%}#training .sst .ml{flex:1;min-width:0}#training .sst .mh{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}#training .sst .mh b{font-size:21px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#training .sst .mh span{color:#9fb0c8;white-space:nowrap}
+#training .sst .mg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#training .sst .mg div{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 16%,#0b1222),#0b1222);border:1.5px solid color-mix(in srgb,var(--c) 70%,#0b1222);border-top:4px solid var(--c);border-radius:8px;padding:4px 1px 5px;text-align:center;min-width:0}
+#training .sst .mg u{display:block;font-size:10.5px;letter-spacing:-.03em;font-weight:700;color:#fff;overflow:hidden;white-space:nowrap}#training .sst .mg u i+i{display:none}#training .sst .mg b{font:800 20px/1.1 Inter,system-ui,sans-serif;color:color-mix(in srgb,var(--c) 80%,#fff)}#training .sst .mg s{font-size:12px;color:#7dff6a;margin-left:2px}
+#training .sst .ring{flex:none;width:104px;height:104px;border-radius:50%;background:conic-gradient(#3fbf5a calc(var(--p)*1%),#22304d 0);display:grid;place-items:center}#training .sst .ring div{width:84%;height:84%;border-radius:50%;background:#0b1222;display:flex;flex-direction:column;align-items:center;justify-content:center}#training .sst .ring b{font-size:34px;line-height:1;color:#fff}#training .sst .ring small{font-size:10px;color:#a7f3c0;letter-spacing:.05em}
+#sst-ctl{grid-area:c;display:flex;gap:6px;padding:6px 8px}html:not(.sst-ph) #sst-ctl button{min-height:36px;flex-direction:row;gap:5px;white-space:nowrap;font-size:12.5px}html:not(.sst-ph) #sst-ctl i{font-size:17px}#sst-ctl button{flex:1 1 0;min-width:0;min-height:54px;border-radius:12px;background:#233150;border:1px solid #2d3b5e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:800;font-size:13px;text-align:center}#sst-ctl button:hover{background:#2d3f68}#sst-ctl i{font-size:20px;line-height:1}#sst-ctl .go{background:#16a34a;border-color:#16a34a;color:#fff}
+#sst-left{grid-area:l;height:calc(100vh - var(--top,66px) - 10px);min-height:430px;overflow:auto;scrollbar-width:thin;scrollbar-color:#2a3654 transparent}#sst-left h4{font-size:12px}
+html:not(.sst-ph) #training .sst .mc{height:auto;margin-bottom:12px}html:not(.sst-ph) #training .sst .mg{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}.sst .tah{white-space:nowrap;flex-wrap:wrap;gap:6px;letter-spacing:0}.sst .gd h5{margin:2px 0 4px;font-size:19px;color:#fff;letter-spacing:0}.sst .gd p{font-size:14px;line-height:1.4}.sst .gd .say{padding:9px 11px;border-radius:9px;background:#14331f;border:1px solid #22a04a;color:#eafff0}
+.sst .gd .say.go{display:flex;align-items:center;gap:8px;background:#3a3010;border-color:#ffd34d}.sst .gd .say.go span{flex:1}#training .sst .say button{padding:7px 11px;border-radius:9px;background:#233150;color:#fff;font-weight:800;white-space:nowrap}.sst .pl.rdy{cursor:pointer;border-color:color-mix(in srgb,var(--c) 60%,#22304d)}.sst .pl.rdy:hover{background:#24304c}#training #sst-send button.am.rdy{border-color:var(--c)}.sst .gd h6{margin:12px 0 5px;font:800 12px/1.2 Inter,system-ui,sans-serif;color:#ffe08a;background:none;padding:0;text-transform:none;letter-spacing:.03em}.sst .gd ol{margin:0;padding:0 0 0 22px;list-style:decimal;color:#e6ebf5;font-size:14px;line-height:1.4}.sst .gd li{margin:0 0 5px}
+.sst .pl{padding:8px 9px;margin-bottom:6px;border-radius:10px;background:#141d31;border:2px solid #22304d;border-left:6px solid var(--c)}.sst .pl.on{border-color:var(--c);background:#1c2740}
+#training .sst .ph,#training .sst .ph:hover{background:none;color:#fff}#training .sst .ph{display:flex;align-items:center;width:100%;margin-bottom:5px}.sst .ph b{color:#fff;font-size:15px}.sst .ph strong{margin-left:auto;font-size:15px;color:var(--c)}.sst .rp{display:flex;flex-wrap:wrap;gap:4px}.sst .pl em{padding:2px 7px;border-radius:99px;background:#1d3a6b;color:#d6e6ff;font-size:12px}.sst .pl small{color:#9fb0c8}
+.sst .who{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}#training .sst .sstwho button{padding:5px 9px;border-radius:8px;background:color-mix(in srgb,var(--c) 22%,#0b1220);color:#fff;font-weight:700}#training .sst .sstwho button:hover{background:#8a1f1f}
+.sst .qk{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}#training .sst .qk button{padding:8px 12px;border-radius:9px;background:#0f9488;color:#fff;font-weight:800;font-size:13px}#training .sst .qk button:hover{background:#12aa9c}
+#training .sst .aim{margin:-4px -4px 6px;padding:6px 8px;border-radius:8px;background:var(--c);color:#111}#training .sst .aim span{color:#111;font-weight:800}
+#training .sst .rw em{margin-left:auto;padding:1px 6px;border-radius:5px;background:var(--c);color:#111;font-size:11px;font-weight:800;white-space:nowrap}#training .sst .rw em+span{margin-left:0}#training .sst .rw.in{box-shadow:inset 4px 0 0 var(--c)}#training #sst-men .mn:not([aria-pressed="true"]):hover{background:none;color:inherit}#sst-men .in .pie{box-shadow:0 0 0 3px var(--c)}
+#training .sst .to{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;margin-bottom:8px}#training .sst .to button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:4px 8px;border-radius:10px;background:#14331f;border:1px solid #22a04a;color:#fff;font-weight:800;text-align:center}#training .sst .to button:hover{background:#16a34a}
+#training .sst .rw{display:flex;align-items:center;width:100%;height:clamp(23px,calc((100vh - var(--top,66px) - 56px)/15 - 4px),38px);padding:0 9px;margin-bottom:4px;border-radius:6px;background:linear-gradient(#3fbf5a,#3fbf5a) 0 100%/var(--p) 3px no-repeat #1a2337;font-size:13.5px}#training .sst .rw:hover{background-color:#24304c}#training .sst .rw b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff}#training .sst .rw span{margin-left:auto;padding-left:6px;font-weight:800}#training .sst .rw.low{background:linear-gradient(#e04646,#e04646) 0 100%/var(--p) 3px no-repeat #1a2337}#training .sst .rw[aria-pressed="true"]{outline:2px solid #ffd34d}
+#training .sst .lg{margin:0 0 3px}#training .sst .lg em{color:#7dff6a;font-weight:800}
+#training .sst .set{margin-left:auto;padding:7px 11px;border-radius:9px;background:#ffdd75;color:#1b2340;font-weight:800;font-size:13px;letter-spacing:0;white-space:nowrap}
+#training .sst .sets{display:grid;gap:5px;margin-bottom:12px}#training .sst .sets button{display:flex;gap:10px;align-items:center;padding:7px 10px;border-radius:10px;background:#1a2337;border:1px solid #2a3654}#training .sst .sets i{font-size:18px;width:22px;text-align:center}#training .sst .sets b{display:block;font-size:14px;color:#fff}#training .sst .sets small{color:#9fb0c8;font-size:12px}#training .sst .sets [aria-pressed="true"]{background:#14532d;border-color:#22a04a}
+html.sst-full{overflow:hidden}html.sst-full #training{position:fixed;inset:0;z-index:1000;overflow:auto;margin:0!important;padding:8px;background:#060a14;max-width:none!important}
+
+
+html.sst-ph .wrap.game{padding:0;margin:0}html.sst-ph,html.sst-ph body{background:#060a14!important}html.sst-ph.sst-head header.top,html.sst-ph.sst-head #view{background:#fff;color:#131f3a}
+html.sst-ph:not(.sst-head) header.top,html.sst-ph:not(.sst-head) #view{display:none!important}
+html.sst-ph footer{display:none}
+html.sst-ph #training{display:flex;flex-direction:column;align-items:stretch;gap:0;margin:0!important;padding:0 0 env(safe-area-inset-bottom);background:#060a14}
+html.sst-ph .sst{border-radius:0}
+#sst-bar{order:1;display:flex;align-items:center;gap:10px;padding:4px 8px 4px 12px;min-height:44px}#sst-bar b{font:400 19px/1 Anton,Impact,sans-serif;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sst-bar span{color:#a7f3c0;font-size:12px;white-space:nowrap}#sst-bar button{margin-left:auto;min-height:40px;padding:0 12px;border-radius:10px;background:#233150;font-weight:800;display:flex;align-items:center;white-space:nowrap}
+html.sst-ph #sst-top{order:2;min-height:0;background:#05070d;height:clamp(148px,calc(100dvh - 556px),340px);border:0;border-top:1px solid #22304d;padding:6px 8px}
+html.sst-ph #sst-top .tabs button{padding:7px 11px}html.sst-ph #sst-top td{padding:4px 1px}html.sst-ph #sst-top th{background:#05070d}html.sst-ph .sst .gd h5{font-size:15px}html.sst-ph .sst .gd ol,html.sst-ph .sst .gd p{font-size:13px;margin-bottom:4px}html.sst-ph .sst .gd h6{margin:7px 0 3px}html.sst-ph .sst .gd .say{padding:6px 9px}
+html.sst-ph .yardrow{order:3}html.sst-ph .yard.st{border-radius:0!important}html.sst-ph .yard.st #ground{aspect-ratio:680/501!important}html.sst-ph .tray{margin:0;border-radius:0;order:9}
+html.sst-ph #sst-ctl{order:4;gap:6px;padding:6px 8px}html.sst-ph #sst-ctl button{min-height:48px;font-size:11px}html.sst-ph #sst-ctl i{font-size:18px}
+#sst-send{order:6;padding:4px 8px 6px;border-top:1px solid #1f2a44}#sst-send p{margin:0 0 5px;font-size:12px}#sst-send p b{color:#fff}#sst-send div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}#sst-send button{min-height:46px;border-radius:11px;background:#1a2337;border:1px solid #2a3654;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:800;text-align:center;line-height:1.1}#sst-send button:not([disabled]){border-color:#22a04a;background:#14331f}#sst-send i{font-size:16px;line-height:1}#sst-send .am i{font-size:14px;white-space:nowrap}#training #sst-send button.am{background:#1a2337;border:1.5px solid #2a3654;border-top:4px solid var(--c)}#training #sst-send button.am[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#111}
+#sst-men{order:7;display:flex;gap:4px;overflow-x:auto;padding:6px 8px 10px;scrollbar-width:none;border-top:1px solid #1f2a44}#sst-men .mn{flex:none;width:62px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:10px;font-size:11px}#sst-men b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sst-men .r{opacity:.6}#sst-men [aria-pressed="true"]{background:#3a3010;outline:2px solid #ffd34d}
+#sst-men .pie{width:36px;height:36px;border-radius:50%;background:conic-gradient(#3fbf5a calc(var(--p)*1%),#2a3654 0);display:grid;place-items:center}#sst-men .low .pie{background:conic-gradient(#e04646 calc(var(--p)*1%),#2a3654 0)}#sst-men .pie i{width:26px;height:26px;border-radius:50%;background:#0b1220;display:grid;place-items:center;font-size:12px;font-weight:800}
+#sst-set{position:fixed;left:0;right:0;bottom:0;z-index:1200;max-height:72vh;overflow:auto;border-radius:16px 16px 0 0!important;padding:14px 12px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px #000c;border-top:2px solid #ffdd75}#sst-set h4 button{margin-left:auto;width:44px;height:36px;display:grid;place-items:center;border-radius:10px;background:#233150}#sst-set .sets{margin:0}#sst-set .sets button{min-height:48px}
+html.sst-ph #training .sst .mc{gap:8px}html.sst-ph #training .sst .mh{margin-bottom:5px}html.sst-ph #training .sst .mh b{font-size:16px}html.sst-ph #training .sst .mg{grid-template-columns:repeat(9,minmax(0,1fr));gap:3px}html.sst-ph #training .sst .mg u{font-size:9px}html.sst-ph #training .sst .mg u i{display:none}html.sst-ph #training .sst .mg u i+i{display:inline}html.sst-ph #training .sst .mg b{font-size:16px}html.sst-ph #training .sst .mg s{display:block;font-size:10px;margin:0;line-height:1}html.sst-ph #training .sst .ring{width:66px;height:66px}html.sst-ph #training .sst .ring b{font-size:21px}html.sst-ph #training .sst .ring small{font-size:7px}html.sst-ph #training .sst .hint{padding:14px 8px}
+@media (min-width:600px) and (min-height:501px){html.sst-ph #sst-top{height:210px}html.sst-ph #sst-men .mn{flex:1 0 62px}}
+@media (orientation:portrait) and (max-width:600px) and (max-height:760px){#sst-bar{min-height:40px;padding-top:2px;padding-bottom:2px}#sst-bar button{min-height:36px}html.sst-ph #sst-top{height:clamp(118px,calc(100dvh - 501px),240px);padding:4px 8px}html.sst-ph #training .sst .mh{margin-bottom:3px}html.sst-ph #training .sst .hint{padding:8px}html.sst-ph #sst-ctl{padding:4px 8px}html.sst-ph #sst-ctl button{min-height:44px}#sst-send{padding:4px 8px}#sst-send p{display:none}#sst-send button{min-height:44px}#sst-men{padding:3px 8px 5px}#sst-men .mn{padding:3px 2px}}
+@media (orientation:landscape) and (max-height:500px){html.sst-ph #training{--fw:min(56vw,calc(100vh*1.357));padding-left:var(--fw)}html.sst-ph .yardrow{position:fixed;left:0;top:0;bottom:0;width:var(--fw);background:#060a14;display:grid!important;align-items:center}html.sst-ph .tray{display:none}html.sst-ph.sst-head .yardrow{display:none!important}html.sst-ph #sst-top{height:128px}html.sst-ph #sst-set{max-height:92vh;left:var(--fw)}html.sst-ph #sst-ctl button{min-height:42px}}
+html.sst-dt #training>.dthead,html.sst-dt #training>.dtcorner,html.sst-dt #training>.dtbelow{display:none!important}html.sst-dt{overflow:hidden;scrollbar-gutter:auto}
+html.sst-dt #training.dtx{padding:8px 10px;background:linear-gradient(#0e1c45,#070d1f 220px);align-content:start;overflow:auto}html.sst-dt #training.dtx>*{max-width:none!important;margin:0!important}
+html.sst-dt:not(.sst-ph){--fw:calc((100vh - 66px - 62px)*1.62)}html.sst-dt:not(.sst-ph) #training{grid-template-columns:232px minmax(0,max(420px,var(--fw))) minmax(330px,1fr)!important;grid-template-rows:auto auto 1fr!important;grid-template-areas:"b b b" "l c r" "l f r"!important}
+html.sst-dt .yard{aspect-ratio:1.62!important;display:block!important;border-radius:10px!important;background:#2c7a22!important}html.sst-dt #ground{aspect-ratio:auto!important;height:100%!important}
+#sst-dtb{grid-area:b;display:flex;align-items:center;gap:16px;height:50px;padding:0 10px 0 14px;background:linear-gradient(#20449a,#123277);border:1px solid #6f8fe0}#training #sst-dtb .br{font:italic 400 27px/1 Impact,Anton,sans-serif;padding:5px 12px;background:#000;border:2px solid #9aa9c9;border-radius:6px;white-space:nowrap}#sst-dtb .br i{color:#ff4a50}#sst-dtb .br em{color:#6b9bff}#sst-dtb .cl{display:flex;align-items:baseline;gap:8px;white-space:nowrap}#sst-dtb .cl b{font:400 21px/1 Anton,Impact,sans-serif;color:#fff}#sst-dtb u{color:#ffd23a;font-weight:800}#sst-dtb small{color:#cfe0ff}#training #sst-dtb p{flex:1;min-width:0;margin:0;color:#ffe08a;font-weight:700;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sst-dtb button{min-height:36px;display:flex;align-items:center;gap:5px;padding:0 13px;border-radius:9px;background:#0d2256;border:1px solid #6f8fe0;color:#fff;font-weight:800;white-space:nowrap}#sst-dtb .x{background:#c3202a;border-color:#ff8a8f}
+#sst-ctl button[aria-pressed="true"],#sst-ctl button[aria-pressed="true"]:hover{background:#ffd34d;border-color:#ffd34d;color:#111}html:not(.sst-ph) .sst .gd{display:grid;grid-template-columns:1fr 1fr;gap:6px}html:not(.sst-ph) .sst .gd>*{grid-column:1/-1;margin:0}html:not(.sst-ph) .sst .gd>.pl{grid-column:auto;padding:5px 7px}.sst .gd>h5,.sst .gd>h5+p{display:none}.sst .pl em{font-size:11px;padding:1px 6px}.sst .ph b{font-size:13.5px}
+.sst .dots{display:flex;gap:5px;margin:0 0 6px}.sst .dots i{width:15px;height:15px;border-radius:50%;background:#2a3654}.sst .dots i.y{background:#ffd23a}.sst .dots i.g{background:#3cc86a}.sst .dots i.now{background:#fff;box-shadow:0 0 0 2px #ffd23a}
+html.sst-dt.sst-ph #training.dtx{padding:0;background:#060a14}html.sst-dt.sst-ph .yard{border-radius:0!important}html.sst-dt.sst-ph #sst-send div{grid-auto-columns:minmax(78px,1fr);overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
+html:not(.sst-ph) #sst-top .tabs{gap:3px}html:not(.sst-ph) #sst-top .tabs button{padding:5px 6px;font-size:11px;letter-spacing:-.01em}html:not(.sst-ph) #training .sst .mh{flex-wrap:wrap;gap:0 8px}html.sst-dt.sst-ph #sst-top{height:clamp(118px,calc(100dvh - 472px),420px)!important}html.sst-dt.sst-ph #sst-ctl button{font-size:10.5px;letter-spacing:-.02em}html.sst-dt .game .cbdlg,.game #training.dtx>.cbdlg{max-width:none!important}
+#sst-cam{display:flex;gap:6px;padding:6px 8px}#sst-cam button{flex:none;min-width:46px;min-height:36px;border-radius:12px;background:#233150;border:1px solid #2d3b5e;color:#fff;font-weight:800;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center}#sst-cam button:hover{background:#2d3f68}#training #sst-cam .cm{flex:1;min-width:0;gap:8px;font-size:13px;white-space:nowrap;overflow:hidden}#sst-cam .cm small{font-size:11.5px;color:#9fb0c8}#training #sst-cam .cm[aria-pressed="true"]{background:#1c2740;border:2px solid var(--c)}
+html.sst-dt:not(.sst-ph){--fw:calc((100vh - 66px - 122px)*1.62)}html.sst-dt:not(.sst-ph) #training{grid-template-rows:auto auto auto 1fr!important;grid-template-areas:"b b b" "l c r" "l f r" "l z r"!important}html:not(.sst-ph) #sst-cam{align-self:start}#sst-cam{grid-area:z}html.sst-dt.sst-ph #sst-cam{order:3;padding:5px 8px 0}html.sst-dt.sst-ph #sst-cam button{min-height:38px}html.sst-dt.sst-ph #sst-top{height:clamp(104px,calc(100dvh - 61.8vw - 276px),420px)!important}
+@media (orientation:landscape) and (max-height:500px){html.sst-dt.sst-ph #sst-top{height:128px!important}html.sst-dt.sst-ph #sst-ctl button{font-size:9.5px;letter-spacing:-.04em}html.sst-dt.sst-ph #sst-top .tabs button{padding:6px 8px;font-size:11.5px}html.sst-dt.sst-ph #training.dtx{--fw:min(56vw,calc(100vh*1.62));padding-left:var(--fw)}}`;
+  window.__sbxSocSt = { draw, dt: DX, cam, get arming() { return !!arm; } };
+  const look = () => { try { pieOn = piesOn(); const on = wanted() && (isST() || isDT()); roomOn = on && roomy(); if (on) { pieHook(T()?.ground); seatHook(T()?.field); } } catch (_) {} };
+  draw(); look(); { const pg = $("training"); if (pg) new MutationObserver(() => setTimeout(() => { look(); draw(); }, 0)).observe(pg, { attributes: true, attributeFilter: ["hidden"] }); }   // no half second of the wrong trainer first
+  setInterval(() => { if (!document.hidden) { look(); draw(); } }, 500);
+})();
+
 if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q) localStorage.setItem("sbx-lab", q[1]); return /^\/soccer(?:\/|$)/.test(location.pathname) && localStorage.getItem("sbx-lab") === "1"; } catch (_) { return false; } })()) {
 // 📍 Soccer Standard Trainer stations (Benton, Jan 1 2027: "Too much going on with the drills. Can they just be permanent on the field like actual stations? Shooting line
 // is great. Combine it with keeper training. 1 man at a time shooting. Can put 2 men on deck for shooting. 1 man keeper training. Man can shoot without keeper ideally.
@@ -868,553 +2200,6 @@ if ((() => { try { const q = /[?&#]sbx_lab=([01])\b/.exec(location.href); if (q)
     get boots() { return boots; }, set boots(v) { setBoots(v); },
     guide: () => { const d = def(); return { name: d.name, tip: tip(), use: has() || !boots ? d.use : [...d.use.slice(0, 2), "👟 Boots Off is on: Running and Reaction earn nothing and cost no TP. Press it again to train them."] }; } };
   tick(); setInterval(() => { if (!document.hidden) tick(); }, 500);
-})();
-
-// ⚽ ST++ for soccer (Benton, Jan 1 2027: "Let's work on the next steps to bringing the full looks match from baseball St++. And this things Basically unusable
-// on mobile"). Soccer's Standard Trainer laid out like baseball's ST++. On a computer: your club on the left, drills, buttons and the whole field in the
-// middle, one Trainer's Assistant panel on the right (Benton, Jan 1: "Need to scroll down to see field, kinda chaotic still"). On a phone it all fits one screen.
-//  - Everyone rests when the trainer opens (Benton, Jan 1: "Need to default men to rest all on open"); a switch in the settings turns that off.
-//  - It only lays out and presses SmallBall's own things: the field, its buttons and its station buttons stay the page's own, hidden where this shows the same.
-//  - Matches and every other page are left alone. Off switch: sbx-features.socst = false.
-//  - DT++ (Benton, Jan 1: "Try to train a team and pick up any bugs we could smooth out and the. Work on DT++"): the same layout for the Deluxe Trainer, with its own
-//    eleven stations. Fixes what was wrong there: Close covered RestAll and Positions on phones and iPads, the page slid sideways, and the field and the men never
-//    fit one screen. ClipBoard, AutoTrain and the rest are still SmallBall's own buttons. Off switch: sbx-features.socdt = false.
-(() => {
-  "use strict";
-  if (!/^\/soccer(?:\/|$)/.test(location.pathname) || window.top !== window || window.__sbxSocSt) return;
-  const $ = (id) => document.getElementById(id), R = document.documentElement;
-  const SK = [["runPower", "RUN", "Running"], ["kickPower", "KIK", "Kicking"], ["aim", "AIM", "Aiming"], ["dribble", "DRB", "Dribbling"], ["drive", "DRV", "Driving"], ["intercept", "INT", "Intercepting"], ["reaction", "REA", "Reaction"], ["jumpSkill", "JMP", "Jumping"], ["catchSkill", "CAT", "Catching"]];
-  const TIER = ["#6b7280", "#a16207", "#cbd5e1", "#a3e635", "#16a34a", "#06b6d4", "#2563eb", "#8b5cf6", "#ec4899", "#dc2626", "#facc15"], col = (v) => TIER[Math.max(0, Math.min(10, Math.floor(v / 10)))];
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]), last = (n) => n.trim().split(/\s+/).pop();
-  const wanted = () => { try { return JSON.parse(localStorage.getItem("sbx-features") || "{}")?.socst !== false; } catch (_) { return true; } };
-  const T = () => { try { return window.trainer || null; } catch (_) { return null; } };
-  const isST = () => { const t = $("training"); return !!t && !t.hidden && !!t.querySelector(".yard.st") && !t.classList.contains("dtx"); };
-  const isDT = () => { const t = $("training"); try { if (JSON.parse(localStorage.getItem("sbx-features") || "{}")?.socdt === false) return false; } catch (_) {} return !!t && !t.hidden && t.classList.contains("dtx"); };
-  const press = (id) => { const b = $(id); if (b && !b.disabled) b.click(); };
-  const phone = () => Math.min(innerWidth, screen.width || innerWidth) < 1000, A = () => isDT() ? DX : window.__sbxSocDrills || null;
-  const sorts = { skill: { k: "", d: -1 }, gain: { k: "", d: -1 } };
-  let tab = "drill", lastPick = -1, lastDrill = "", was = false, arm = 0, seenAt = 0, open = false, head = false, full = false, busy = false, ses = null;
-
-  // ---- the Deluxe Trainer's own stations: id, icon, name, skills, how many fit (SmallBall's own numbers), color
-  const DS = [["goal", "🧤", "Goal", ["jumpSkill", "catchSkill"], 1, "#ffa45c"], ["shot", "🎯", "Shots", ["aim", "kickPower"], 15, "#ffd34d"], ["play", "⚽", "Passing circle", ["kickPower", "aim", "intercept"], 15, "#5cc8ff"], ["drive", "🛡", "Keep the ball", ["drive", "dribble", "intercept"], 15, "#ff9ad5"], ["dribble1", "🔶", "Cones, left", ["dribble", "drive"], 1, "#fb923c"], ["dribble2", "🔶", "Cones, right", ["dribble", "drive"], 1, "#fdba74"], ["wall", "🧱", "Wall", ["kickPower", "aim"], 15, "#c4b5fd"], ["kick", "🚀", "Long kick", ["kickPower", "aim"], 1, "#fca5a5"], ["catch", "💥", "Ball cannon", ["intercept"], 3, "#86efac"], ["react", "⚡", "Quick feet", ["reaction"], 3, "#fde047"], ["run", "🏃", "Track", ["runPower"], 15, "#f0abfc"]];
-  const DX = { picking: true, aim: "shot", note: "", last: false, id: "dt",
-    slots: () => { const t = T(), at = t.club.men.map((_, i) => t.field.station(i)); return DS.map(([v, icon, name, reps, max, c]) => ({ v, icon, name, reps, max, col: c, men: at.flatMap((s, i) => s === v ? [i] : []) })); },
-    spot: (i) => { const s = T().field.station(i); return s === "rest" ? "" : s; },
-    place(i, v) { const t = T(), m = t.club.men[i], z = DX.slots().find((x) => x.v === v); DX.note = ""; if (!m) return false;
-      if (z && !z.men.includes(i)) { if (m.tp < 1) { DX.note = last(m.name) + " has no TP left. Let him rest."; return false; } if (z.men.length >= z.max) { DX.note = `${z.name} is full (${z.max === 1 ? "one man" : z.max + " men"}). Take someone out first.`; return false; } }
-      const s = document.querySelector(`#dtsquad [data-send="${i}"]`); if (v !== "rest" && s) { s.value = v; s.dispatchEvent(new Event("change", { bubbles: true })); } else { const b = document.querySelector(`#dtsquad [data-rest="${i}"]`); b && v === "rest" ? b.click() : t.field.go(i, v); }
-      later(); return true; },
-    fill() { DX.note = ""; press("dtpos"); later(); }, clear() { DX.note = ""; press("dtrest"); later(); }, again() {},
-    guide: () => ({ name: "Stations", tip: "Every station trains its own skills.", use: ["Pick a man, then the station you want him at. He goes nowhere until you pick one.", "With nobody picked, tap a station on the field to zoom in. Swipe the grass for the next one, and tap it again for the whole field.", "Positions sends everyone to a station at once.", "ClipBoard plans each man's day, ten balls to a man. AutoTrain then moves the men for you."] }) };
-
-  // ---- this practice: what each man had when the trainer opened, TP spent and skills gained since
-  const key = (c) => c.name + "|" + c.men.map((m) => m.name).join();
-  function session(c) {
-    const k = key(c); if (ses?.k !== k) ses = { k, at: Date.now(), spent: 0, log: [], men: c.men.map((m) => ({ s: { ...m.skill }, tp: m.tp, f: Object.fromEntries(SK.map(([x]) => [x, Math.floor(m.skill[x])])) })) };
-    c.men.forEach((m, i) => { const o = ses.men[i]; if (m.tp < o.tp) ses.spent += o.tp - m.tp; o.tp = m.tp;
-      for (const [x, , nm] of SK) { const f = Math.floor(m.skill[x]); if (f > o.f[x]) ses.log.unshift([m.name, nm, f]); o.f[x] = f; } });
-    ses.log.length = Math.min(ses.log.length, 12);
-  }
-  const up = (m, i, x) => m.skill[x] - ses.men[i].s[x], gain = (m, i) => SK.reduce((a, [x]) => a + up(m, i, x), 0);
-  // where a man is, in words: his group when a drill is on
-  const where = (i) => { const s = T().field.station(i), v = A()?.picking && A().spot(i), z = v && A().slots().find((x) => x.v === v); return z ? z.name : s === "goal" ? "Goal" : s === "rest" ? "Resting" : isDT() ? "Waiting for a station" : "Open play"; };
-  // the places you can send him
-  const spots = () => [...(A() ? A().slots().map((z) => [z.v, z.icon, z.name]) : [["goal", "🧤", "Goal"], ["play", "⚽", "Open play"]]), ["rest", "😴", "Rest"]];
-  function send(to) {
-    const t = T(), i = t.ground.selected; if (!(i >= 0)) return;
-    if (A()) A().place(i, to); else document.querySelector(`#stations [data-s="${to}"]`)?.click(); later();
-  }
-  const later = () => setTimeout(draw, 250);
-
-  // how big the men are drawn. SmallBall keeps them the same size on every screen, so on a phone's small field they look huge. Large = SmallBall's own
-  const SZ = [["S", "Small", 1.05], ["M", "Medium", 1.5], ["L", "Large", 2]];
-  const size = () => { let v = ""; try { v = localStorage.getItem("sbx-socsz") || ""; } catch (_) {} return SZ.find((z) => z[0] === v) || SZ[innerWidth < 600 || innerHeight < 500 ? 0 : 2]; };
-  function men(g, k) {
-    try { if (k === 2 && !(cam.on && g.look?.zoom > 1.02)) { if (g._sz) { g._sz = 0; g.native = true; g.men = 1; } return; }
-      const w = g.canvas.getBoundingClientRect().width; if (!w) return; g._sz = k; g.native = false; g.men = k * Math.max(1, Math.round(g.canvas.width / w)) / g.base() / (cam.on ? Math.max(1, g.look?.zoom || 1) ** .35 : 1); } catch (_) {}
-  }
-
-  // 🥧 baseball's TP pies and gold selector (Benton, Jan 1: "bringing same rotating tp pies and selector icons over from baseball"). SmallBall's own field only turns a
-  // pie under the man you picked; here every man has one, and the picked man also gets the gold ring and the bobbing arrow. Drawn on the grass, straight after
-  // SmallBall's field picture and before any man, so nothing ever covers a player. Numbers are the same TP SmallBall uses. Off: sbx-socpies = "0".
-  const piesOn = () => { try { return localStorage.getItem("sbx-socpies") !== "0"; } catch (_) { return true; } };
-  let pieOn = piesOn();
-  function pies(g, f, e, tp, subs) {
-    const c = g.g, W = g.canvas.width, b = g.canvas.getBoundingClientRect(); if (!b.width) return;
-    const d = W / b.width, I = g.menNow || g.men || 1, rr = Math.max(11 * I, 13 * Math.max(1, Math.round(d)) / g.k), turn = (e / 2400 % 1) * Math.PI * 2 - Math.PI / 2, ph = (Math.sin(e / 180) + 1) / 2, n = window.trainer?.club?.men?.length || 15;
-    const arc = (R0, fill, line, w) => { c.beginPath(); c.arc(0, 0, R0, 0, 7); if (fill) { c.fillStyle = fill; c.fill(); } if (line) { c.strokeStyle = line; c.lineWidth = w; c.stroke(); } };
-    const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => (f.who(a) === g.selected) - (f.who(b) === g.selected));   // the picked man's ring goes on top of the others' pies
-    for (const i of order) {
-      const at = g.at(f, i); if (!at) continue; const q = g.client(at[0], at[1]), x = ((q[0] - b.left) * d - g.ox) / g.k, y = ((q[1] - b.top) * d - g.oy) / g.k;
-      const man = f.who(i), p = Math.max(0, Math.min(1, (+tp(man) || 0) / 100)), sel = man === g.selected; if (!isFinite(x) || !isFinite(y)) continue;
-      c.save(); c.translate(x, y - .5); c.scale(1, .5); c.globalAlpha = .92; arc(rr * 1.1, "rgba(0,0,0,.45)");
-      if (p >= .01) { c.fillStyle = p > .3 ? "#3fbf5a" : "#e7b43a"; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, rr, turn, turn + Math.PI * 2 * p); c.closePath(); c.fill(); } else arc(rr * .93, "", "#ff8a2a", rr * .14);
-      if (!sel && subs?.has?.(man)) arc(rr * 1.1, "", "rgba(120,180,255,.95)", rr * .13);   // SmallBall's blue mark for the four on the bench, as a rim round the pie
-      if (sel) { const R1 = rr * (1.28 + .14 * ph); c.globalAlpha = 1; c.shadowColor = "rgba(255,215,60,.95)"; c.shadowBlur = (10 + 8 * ph) * d; arc(R1, "", "#ffd23a", rr * (.25 + .1 * ph)); c.shadowBlur = 0; arc(R1, "", "#fff", rr * .085); }
-      c.restore();
-      if (sel) { const k = Math.max(I, 1.1 * d / g.k), top = y - 27 * I - 8 - (g.tag ? 30 * d / g.k : 12) - (4 + 5 * ph) * k; c.save(); c.translate(x, top); c.scale(.8 * k, .8 * k); c.fillStyle = "#ffd23a"; c.strokeStyle = "rgba(60,30,0,.85)"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-8, -9); c.lineTo(8, -9); c.lineTo(0, 2); c.closePath(); c.fill(); c.stroke(); c.restore(); }
-    }
-  }
-  // 🔢 every man has his own numbered spot to rest at, by squad number, like baseball's Deluxe Trainer (Benton, Jan 1: "Assign men rest areas like baseball as well").
-  // SmallBall sends a resting man to a random place in its rest area; this only changes which place. Off: sbx-soc-roomy = "0"
-  const roomy = () => { try { return localStorage.getItem("sbx-soc-roomy") !== "0"; } catch (_) { return true; } }, seated = new WeakSet(); let roomOn = roomy();
-  function seats(f) {
-    if (f._sbxSeats) return f._sbxSeats; let o; try { o = f.outline("rest"); } catch (_) {} if (!o?.length) return []; const xs = o.map((p) => p[0]), ys = o.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-    const two = x1 - x0 < 80; return f._sbxSeats = Array.from({ length: 15 }, (_, i) => two ? [x0 + 2.2 + i * (x1 - x0 - 4.4) / 14, i % 2 ? y0 + .8 : y1 - 2.6] : [x0 + 2.5 + i * (x1 - x0 - 5) / 14, (y0 + y1) / 2]);   // the small rest area holds two staggered rows, the Deluxe Trainer's one long one
-  }
-  function seatHook(f) {
-    const act = f?.drills; if (!act || seated.has(act) || typeof act.zoneRest !== "function") return; seated.add(act); const own = act.zoneRest;
-    act.zoneRest = function (m, e) {
-      try { const h = roomOn && seats(f)[[...Array(15).keys()].find((i) => f.body(f.bodyOf(i)) === m)], p = m.getD2(); if (!h || !this.restZone) return own.call(this, m, e); const x = p.getX() / 16777216 - h[0], y = p.getY() / 16777216 - h[1];
-        if (Math.hypot(x, y) < .9) m.beReady(); else { const C = Object.getPrototypeOf(p).constructor; m.runTo_1(new C().$D2_2(Math.round(h[0] * 16777216), Math.round(h[1] * 16777216))); const b = this.petCoach_.ballTakenBy_1(m); if (b) b.stop(); } } catch (_) { return own.call(this, m, e); }
-    };
-  }
-  // when the trainer opens they start at their spots. Walking there would count as Running and Reaction practice and cost TP
-  function seatAll(t) {
-    const f = t?.field; if (!roomOn || !f || typeof f.point !== "function") return; seatHook(f); const l = seats(f);
-    for (let i = 0; i < l.length; i++) try { const m = f.body(f.bodyOf(i)); m.beReady(); m.moveTo_1(f.point(l[i][0], l[i][1])); } catch (_) {}
-  }
-  function seatNumbers(g, f) {
-    const c = g.g, b = g.canvas.getBoundingClientRect(); if (!b.width) return; const d = g.canvas.width / b.width, I = g.menNow || g.men || 1, rr = Math.max(8 * I, 9 * d / g.k);
-    c.save(); c.textAlign = "center"; c.textBaseline = "middle"; c.font = `800 ${rr * 1.05}px Inter,system-ui,sans-serif`;
-    seats(f).forEach((p, i) => { const q = g.client(p[0], p[1]), x = ((q[0] - b.left) * d - g.ox) / g.k, y = ((q[1] - b.top) * d - g.oy) / g.k; c.save(); c.translate(x, y); c.scale(1, .6); c.beginPath(); c.arc(0, 0, rr, 0, 7); c.fillStyle = "rgba(0,0,0,.22)"; c.fill(); c.strokeStyle = "rgba(255,255,255,.55)"; c.lineWidth = rr * .1; c.stroke(); c.fillStyle = "rgba(255,255,255,.85)"; c.fillText(i + 1, 0, rr * .06); c.restore(); }); c.restore();
-  }
-  const pied = new WeakSet(), NONE = new Set();
-  function pieHook(g) {
-    if (!g || pied.has(g) || typeof g.draw !== "function" || typeof g.at !== "function" || typeof g.client !== "function" || !g.g) return; pied.add(g); const dr = g.draw, un = g.under;
-    // zoomed in, a man is bigger than the spot SmallBall lets you grab him by. Grow it with him
-    if (typeof un === "function") g.under = function (f, x, y, q, ...a) { const w = this.canvas.getBoundingClientRect().width; return un.call(this, f, x, y, cam.on && w ? Math.max(q, Math.min(60, 13 * (this.menNow || 1) * this.k * w / this.canvas.width)) : q, ...a); };
-    g.draw = function (f, e, nm, al, tp, ...a) {
-      try { camTick(g); } catch (_) {}
-      if (!(pieOn || roomOn) || typeof tp !== "function") return dr.call(this, f, e, nm, al, tp, ...a);
-      const c = this.g, pic = this.painting, subs = this.bench; let done = false;
-      c.drawImage = function (im, ...z) { CanvasRenderingContext2D.prototype.drawImage.call(c, im, ...z); if (!done && im === pic) { done = true; delete c.drawImage; try { if (roomOn) seatNumbers(g, f); if (pieOn) { pies(g, f, e, tp, subs); g.bench = NONE; } } catch (_) {} } };
-      try { return dr.call(this, f, e, nm, al, tp, ...a); } finally { delete c.drawImage; this.bench = subs; }
-    };
-  }
-
-  // 🔍 the Deluxe Trainer's camera (Benton, Jan 1: "A zoom and swipe option between stations for DT definitely needed"). Tap a station on the grass to zoom in, swipe the
-  // grass to the next one, tap the grass again for the whole field. Men and balls are still SmallBall's to carry: this only moves SmallBall's own view (ground.look)
-  const cam = { on: false, at: "", drag: null, pts: new Map(), pinch: 0, box: null, key: "", t: 0, tap: 0, wh: 0 };
-  const CAMS = DS.filter((z) => z[0] !== "run").map((z) => z[0]);   // the track runs round everything, so it is the whole field
-  const shape = (id) => { try { const o = T().field.outline(id); return o?.length ? o : null; } catch (_) { return null; } };
-  function spotBox(g, id) {   // a station on SmallBall's field picture, in the picture's own pixels
-    const o = shape(id), b = g.canvas.getBoundingClientRect(); if (!o || !b.width || !g.k) return null; const d = g.canvas.width / b.width;
-    const q = o.map((p) => { const c = g.client(p[0], p[1]); return [((c[0] - b.left) * d - g.ox) / g.k, ((c[1] - b.top) * d - g.oy) / g.k]; }), xs = q.map((p) => p[0]), ys = q.map((p) => p[1]);
-    return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
-  }
-  const mid = (b) => [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2];
-  const inside = (o, x, y) => { let c = false; for (let i = 0, j = o.length - 1; i < o.length; j = i++) if ((o[i][1] > y) !== (o[j][1] > y) && x < (o[j][0] - o[i][0]) * (y - o[i][1]) / (o[j][1] - o[i][1]) + o[i][0]) c = !c; return c; };
-  const stationUnder = (cx, cy) => { const g = T().ground, b = g.canvas.getBoundingClientRect(), [x, y] = g.grass(cx - b.left, cy - b.top); return CAMS.find((id) => { const o = shape(id); return o && inside(o, x, y); }) || ""; };
-  const near = (cx, cy) => { const s = stationUnder(cx, cy); if (s) return s; const g = T().ground; let to = "", best = 1e9; for (const id of CAMS) for (const p of shape(id) || []) { const c = g.client(p[0], p[1]), d = Math.hypot(c[0] - cx, c[1] - cy); if (d < best) { best = d; to = id; } } return to; };
-  function camGo(id) { cam.at = CAMS.includes(id) ? id : ""; cam.box = null; if (cam.at) { DX.aim = cam.at; DX.note = ""; } }
-  const camStep = (n) => { const i = CAMS.indexOf(cam.at || DX.aim); camGo(CAMS[((i < 0 ? 0 : i) + (i < 0 ? 0 : n) + CAMS.length) % CAMS.length]); };
-  // the closest station the way you swiped. Nothing that way: it settles back where it was
-  function camSwipe(g, dx, dy) {
-    const a = spotBox(g, cam.at); if (!a) return; const [ax, ay] = mid(a), l = Math.hypot(dx, dy); let to = "", best = 1e9;
-    for (const id of CAMS) { if (id === cam.at) continue; const b = spotBox(g, id); if (!b) continue; const [x, y] = mid(b), d = Math.hypot(x - ax, y - ay) || 1, c = ((x - ax) * -dx + (y - ay) * -dy) / d / l, s = d * (2.2 - c); if (c > .5 && s < best) { best = s; to = id; } }
-    if (to) camGo(to);
-  }
-  function camTick(g) {
-    const n = performance.now(), dt = Math.min(60, n - cam.t); cam.t = n; if (!cam.on || !g.look) return;
-    men(g, size()[2]); if (g.hand || cam.drag?.pan) return;
-    const f = g.frame, W = g.canvas.width, H = g.canvas.height, key = [W, H, f.x0, f.x1, f.y0, f.y1].join(); let z = 1, x = (f.x0 + f.x1) / 2, y = (f.y0 + f.y1) / 2;
-    if (cam.at) { if (!cam.box || cam.key !== key) { cam.box = spotBox(g, cam.at); cam.key = key; } const b = cam.box; if (b) { const k = g.base(); z = Math.max(1.35, Math.min(3, W / (b.x1 - b.x0 + 70) / k, H / (b.y1 - b.y0 + 84) / k)); [x, y] = mid(b); y -= 12; } }
-    const e = 1 - Math.exp(-dt / 95), L = g.look; L.zoom *= (z / L.zoom) ** e; if (Math.abs(L.zoom - z) < .004) L.zoom = z; L.x += (x - L.x) * e; L.y += (y - L.y) * e;
-  }
-  const onField = (e) => R.classList.contains("sbx-sst") && !!e.target && e.target === T()?.ground?.canvas, onGrass = (e) => cam.on && onField(e);
-  // which station (or the rest area) a tap on the grass means
-  const tapped = (cx, cy) => { const g = T().ground, f = T().field, b = g.canvas.getBoundingClientRect(), [x, y] = g.grass(cx - b.left, cy - b.top), s = f.stationAt(x, y); if (s === "rest") return s; if (cam.on) return stationUnder(cx, cy) || (s === "run" ? s : ""); return A()?.picking ? A().under?.(x, y) || "" : ""; };
-  addEventListener("pointerdown", (e) => { if (!onField(e)) return; const g = T().ground, f = T().field, b = g.canvas.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, touch = e.pointerType === "touch";
-    cam.pts.set(e.pointerId, [e.clientX, e.clientY]); if (cam.pts.size === 2) { const [p, q] = [...cam.pts.values()]; cam.pinch = Math.hypot(p[0] - q[0], p[1] - q[1]); cam.drag = null; return; }
-    let free = true; try { const [gx, gy] = g.grass(x, y); free = g.under(f, x, y, touch ? 30 : 22) < 0 && !(f.ballNear?.(gx, gy + .6, touch ? 2.8 : 2) >= 0) && !g.magnet; } catch (_) {}
-    cam.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, free, sel: g.selected, twice: performance.now() - cam.tap < 400, pan: false }; }, true);
-  addEventListener("pointermove", (e) => { if (!cam.pts.has(e.pointerId)) return; cam.pts.set(e.pointerId, [e.clientX, e.clientY]);
-    if (cam.pts.size === 2) { if (cam.on && cam.pinch && !T().ground.hand) { const [p, q] = [...cam.pts.values()], r = Math.hypot(p[0] - q[0], p[1] - q[1]) / cam.pinch; if (r > 1.25 || r < .8) { cam.pinch = 0; camGo(r > 1 ? near((p[0] + q[0]) / 2, (p[1] + q[1]) / 2) : ""); draw(); } } return; }
-    const d = cam.drag; if (d?.id === e.pointerId && d.free && !d.twice && cam.at && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6) d.pan = true; }, true);
-  const camUp = (e) => { if (!cam.pts.delete(e.pointerId)) return; const d = cam.drag; if (!d || d.id !== e.pointerId) return; cam.drag = null; const t = T(), g = t.ground, dx = e.clientX - d.x, dy = e.clientY - d.y, l = Math.hypot(dx, dy);
-    if (g.hand) { if (cam.at) { const i = g.selected; setTimeout(() => { const s = t.field.station(i); if (cam.at && CAMS.includes(s)) { camGo(s); draw(); } }, 60); } return; }   // carried to another station: the view goes with him
-    if (!d.free || e.type === "pointercancel") return;
-    if (d.pan) { if (l > 32) camSwipe(g, dx, dy); } else if (l <= 6 && !d.twice) { cam.tap = performance.now(); if (d.sel >= 0) { const v = tapped(e.clientX, e.clientY); if (v && A()?.picking) setTimeout(() => { if (t.ground.selected !== d.sel) t.pick(d.sel); if (sendTo(v) && cam.at) camGo(v); draw(); later(); }, 0); return; }
-      if (!cam.on) return; const s = stationUnder(e.clientX, e.clientY); camGo(s === cam.at ? "" : s); } else return; draw(); };
-  addEventListener("pointerup", camUp, true); addEventListener("pointercancel", camUp, true);
-  addEventListener("wheel", (e) => { if (!onGrass(e)) return; e.preventDefault(); const n = performance.now(); if (n - cam.wh < 450 || Math.abs(e.deltaY) < 4) return; if (e.deltaY < 0 ? cam.at : !cam.at) return; cam.wh = n; camGo(e.deltaY < 0 ? near(e.clientX, e.clientY) : ""); draw(); }, { passive: false, capture: true });
-
-  // a club that owns the Deluxe Trainer opens on it (Benton, Jan 1: "Soccer teams with DT need to auto open on DT"). SmallBall's own quiet switch: a club without one
-  // just stays in the Standard Trainer, and nothing is bought or used. Once you close it yourself it stays closed until the page loads again. Off: sbx-socdtopen = "0"
-  const dtFirst = () => { try { return localStorage.getItem("sbx-socdtopen") !== "0"; } catch (_) { return true; } }, noDT = new Set(), shut = new Set(); let dtFor = "";
-  const clubKey = (t) => t.club.name + "|" + t.club.men[0]?.name;
-  function autoDT(t) {
-    const pg = $("training"); if (!t?.club?.men?.length || typeof t.setMode !== "function" || !pg || pg.hidden || !pg.getClientRects().length) { dtFor = ""; return; }
-    const k = clubKey(t); if (k === dtFor) return; dtFor = k; if (isDT() || !isST() || !wanted() || !dtFirst() || noDT.has(k) || shut.has(k)) return;
-    try { if (JSON.parse(localStorage.getItem("sbx-features") || "{}")?.socdt === false) return; } catch (_) {}
-    t.setMode("dt", true); if (!pg.classList.contains("dtx")) noDT.add(k);
-  }
-  // closing it, here or with SmallBall's own button
-  document.addEventListener("click", (e) => { if (e.target.closest?.('#dtclose,#mode')) { const t = T(); if (t?.club && isDT()) shut.add(clubKey(t)); } }, true);
-
-  const restOpen = () => { try { return localStorage.getItem("sbx-socrest") !== "0"; } catch (_) { return true; } };
-  // the trainer just opened: everyone to the rest area, once. Coming back from the Deluxe Trainer doesn't count as opening
-  function opening(t, on) {
-    const pg = $("training"), vis = !!pg && !pg.hidden && !!pg.getClientRects().length; if (!vis) { was = false; arm = 0; return; }
-    if (!was) { was = true; arm = on && restOpen() && !document.fullscreenElement ? Date.now() + 15000 : 0; }
-    if (!arm || !on) return; if (Date.now() > arm) { arm = 0; return; }
-    const f = t.field; if (f.ready === false || !f.openAct) { seenAt = 0; return; } if (!seenAt) { seenAt = Date.now(); setTimeout(draw, 300); return; } if (Date.now() - seenAt < 250) return;   // SmallBall sets its own places first
-    arm = 0; roomOn = roomy(); seatAll(t); t.club.men.forEach((m, i) => { if (f.station(i) !== "rest") f.go(i, "rest"); }); later();
-  }
-
-  // the same for the Deluxe Trainer, each time it opens or moves on to another club. Not while AutoTrain is running his plans
-  let dtKey = "", dtArm = 0, dtSeen = 0;
-  function dtOpening(t, on) {
-    if (!on) { dtKey = ""; dtArm = 0; return; } const k = t.club.name + "|" + t.club.men[0]?.name; if (k !== dtKey) { dtKey = k; dtSeen = 0; dtArm = restOpen() ? Date.now() + 15000 : 0; camGo(""); DX.aim = "shot"; }
-    if (!dtArm) return; if (Date.now() > dtArm || pressed("dtauto")) { dtArm = 0; return; } if (t.field.ready === false) return; if (!dtSeen) { dtSeen = Date.now(); setTimeout(draw, 300); return; } if (Date.now() - dtSeen < 250) return;
-    dtArm = 0; roomOn = roomy(); seatAll(t); if (!resting(t.club)) DX.clear();
-  }
-
-  // Benton, Jan 1: "When I select a man it shouldn't automatically send him to a station, I need to then click the station to send him." A tap on a man only picks him.
-  // The next station you press (card, button or the grass itself) is where he goes, and then nobody is picked any more (on his card he stays picked, so the card stays up)
-  let hint = "";
-  function sendTo(v) {
-    const t = T(), i = t.ground.selected, z = A().slots().find((x) => x.v === v); hint = ""; if (!(i >= 0)) { hint = `Pick a man first, then ${z?.name || "a station"}.`; return false; }
-    if (z?.men.includes(i)) { hint = `${last(t.club.men[i].name)} is already at ${z.name}.`; return false; }
-    const ok = A().place(i, v) !== false; if (ok) { if (tab === "drill") t.pick(-1); } else if (t.ground.selected !== i) t.pick(i); return ok;
-  }
-  const left = (z) => z.max > 5 ? `${z.men.length}` : `${z.men.length}/${z.max}`;
-  const act = {
-    size: () => { const n = SZ[(SZ.indexOf(size()) + 2) % 3][0]; try { localStorage.setItem("sbx-socsz", n); } catch (_) {} },
-    tab: (v) => { tab = v; hint = ""; if (!phone()) open = false; }, aim: (v) => { const some = T().ground.selected >= 0; if (cam.at && !some) return camGo(v); if (sendTo(v) && cam.at) camGo(v); }, cam: (v) => { if (v === "0") camGo(cam.at ? "" : DX.aim === "run" ? "shot" : DX.aim); else camStep(+v); }, out: (v) => { A().place(+v, "rest"); }, again: () => A().again(),
-    man: (v) => { const t = T(), i = +v; hint = ""; t.pick(t.ground.selected === i ? -1 : i); }, send, more: () => { open = !open; }, head: () => { head = !head; if (head) scrollTo(0, 0); },
-    boots: () => { const a = window.__sbxSocDrills; if (a) a.boots = !a.boots; },
-    openf: () => { const a = window.__sbxSocDrills; if (a) { a.choose(a.id === "open" ? "stations" : "open"); open = false; } },
-    pies: () => { pieOn = !piesOn(); try { localStorage.setItem("sbx-socpies", pieOn ? "1" : "0"); } catch (_) {} },
-    sort: (v) => { const o = sorts[tab]; if (!o) return; const d0 = v === "name" ? 1 : -1; if (o.k !== v) { o.k = v; o.d = d0; } else if (o.d === d0) o.d = -d0; else o.k = ""; },
-    roomy: () => { const v = roomy(); try { localStorage.setItem("sbx-soc-roomy", v ? "0" : "1"); } catch (_) {} look(); if (!v && resting(T().club)) seatAll(T()); },
-    full: () => { full = !full; }, dtopen: () => { const v = dtFirst(); try { localStorage.setItem("sbx-socdtopen", v ? "0" : "1"); } catch (_) {} }, restopen: () => { const v = restOpen(); try { localStorage.setItem("sbx-socrest", v ? "0" : "1"); } catch (_) {} }, go: (v) => { location.hash = v; }, rot: () => window.__sbxSocDrills?.rotate?.(), pos: () => DX.fill(), auto: () => press("dtauto"), clip: () => press("dtclip"), fs: () => press("dtfs"), dtx: () => { open = false; press("dtclose"); }, next: () => press("dtnextclub"), mine: () => document.querySelector(`#dtsquad [data-auto="${T().ground.selected}"]`)?.click(), rest: () => A()?.picking ? A().clear() : press("restall"), all: () => A() ? A().fill() : press("fill"), press,
-    speed: () => { const b = [...document.querySelectorAll("#sbx-socspd [data-x]")], n = b.findIndex((x) => x.getAttribute("aria-pressed") === "true"); b[(n + 1) % b.length]?.click(); },
-    match: () => press("tomatch")
-  };
-
-  // ---- pieces
-  const nm = (k) => SK.find((x) => x[0] === k)[2];
-  const sendBtns = (sel) => spots().map(([v, e, n]) => `<button data-do="send" data-v="${v}"${sel < 0 ? " disabled" : ""}><i>${e}</i><span>${esc(n)}</span></button>`).join("");
-  // who is going, what each station trains, and how to use the drill
-  const guide = (c, ph) => { const a = A(), g = a?.guide(); if (!g) return `<p class="hint">Pick a man, then send him where you want him.</p>`;
-    const tap = ph ? "Tap" : "Click", n = hint || a.note, sel = T().ground.selected, none = a.slots().every((z) => !z.men.length);
-    const tip = !a.picking ? (none ? `Everyone is resting. Press Send all, or ${tap.toLowerCase()} a man to send him out.` : "") : sel >= 0 ? "" : none ? `Everyone is resting. Pick a man, then the station you want him at${isDT() ? "" : ", or press Pick for me"}.` : `${tap} a man, then ${tap.toLowerCase()} a station to send him.`;
-    const who = a.picking && sel >= 0 ? `<p class="say go">👤 <span><b>${esc(c.men[sel].name)}</b> is picked. ${tap} a station to send him.</span><button data-do="aim" data-v="rest">😴 Rest</button></p>` : "";
-    const zs = a.slots(), room = !isDT() && zs.some((z) => z.men.length < z.max) && c.men.some((m, i) => m.tp >= 5 && !a.spot(i)), lone = a.picking && !isDT() && zs[1].men.length && !zs[0].men.length;
-    const quick = a.picking && room ? `<div class="qk"><button data-do="all">⚡ ${none ? "Pick for me" : "Fill the rest"}</button>${a.last ? `<button data-do="again">↩ Same men as last time</button>` : ""}</div>` : "";
-    const how = `<h6>How to use it</h6><ol>${g.use.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`;
-    const cards = a.slots().map((z) => `<div class="pl${z.men.includes(sel) || cam.at === z.v ? " on" : ""}${sel >= 0 ? " rdy" : ""}" style="--c:${z.col}"><button class="ph" data-do="aim" data-v="${z.v}" aria-pressed="${z.men.includes(sel)}"><b>${z.icon} ${esc(z.name)}</b><strong>${left(z)}</strong></button><div class="rp">${z.reps.length ? z.reps.map((k) => `<em>${nm(k)}</em>`).join("") : "<small>No training, no TP spent</small>"}</div>${z.men.length ? `<div class="who">${z.men.map((i) => `<button data-do="out" data-v="${i}" aria-label="Take ${esc(c.men[i].name)} out">${esc(last(c.men[i].name))} ✕</button>`).join("")}</div>` : ""}</div>`).join("");
-    return `<div class="gd">${who}${n ? `<p class="say">📣 ${esc(n)}</p>` : lone ? `<p class="say">🧤 Your keeper needs a shooter. Add a man to the Shooting line.</p>` : tip ? `<p class="say">👉 ${esc(tip)}</p>` : ""}${ph ? quick + `<h5>${esc(g.name)}</h5>` + how : `<h5>${esc(g.name)}</h5><p>${esc(g.tip)}</p><h6>Who’s going</h6>${quick}${cards}${how}`}</div>`; };
-  const board = (c, sel, ph) => {
-    const tabs = [["drill", A()?.picking ? "📍 Stations" : "📖 Open field"], ["man", "🪪 Man card"], ["skill", ph ? "📊 Skills" : "📊 Skill board"], ["gain", "📈 Gains"]].map(([v, n]) => `<button data-do="tab" data-v="${v}" aria-pressed="${(ph || !open) && tab === v}">${n}</button>`).join("");
-    let b;
-    if (!ph && open) b = `<div class="sets">${sets()}</div>`;
-    else if (tab === "drill") b = guide(c, ph);
-    else if (tab === "man" && sel >= 0) {
-      const m = c.men[sel], tp = Math.round(m.tp);
-      b = `<div class="mc"><div class="ml"><div class="mh"><b>${esc(m.name)}</b><span>${esc(where(sel))}</span></div><div class="mg">${SK.map(([x, sh, n]) => { const g = Math.floor(m.skill[x]) - Math.floor(ses.men[sel].s[x]); return `<div style="--c:${col(m.skill[x])}" title="${n}"><u><i>${n}</i><i>${sh}</i></u><b>${Math.floor(m.skill[x])}${g > 0 ? `<s>+${g}</s>` : ""}</b></div>`; }).join("")}</div></div><div class="ring" style="--p:${tp}"><div><b>${tp}</b><small>TP LEFT</small></div></div></div>${ph ? "" : `<h5>📍 Send him to</h5><div class="to">${sendBtns(sel)}</div><p>Or carry him there on the field.</p>${isDT() ? day(sel) : ""}`}`;
-    } else if (tab === "man") b = `<p class="hint">${ph ? "Tap" : "Click"} a man on the field or in the list to see his card.</p>`;
-    else {
-      // tap a heading to sort by it, again to turn it round, a third time for squad order (Benton, Jan 1: "Skill Board should be sortable")
-      const g = tab === "gain", so = sorts[tab], val = (m, i) => so.k === "name" ? m.name.trim().split(/\s+/).pop().toLowerCase() : so.k === "tp" ? (g ? gain(m, i) : m.tp) : g ? up(m, i, so.k) : m.skill[so.k];
-      const th = (k, n, tip) => `<th aria-sort="${so.k === k ? (so.d > 0 ? "ascending" : "descending") : "none"}"><button data-do="sort" data-v="${k}" title="Sort by ${tip}">${n}${so.k === k ? `<s>${so.d > 0 ? "▲" : "▼"}</s>` : ""}</button></th>`;
-      const list = c.men.map((m, i) => [m, i]); if (so.k) list.sort((a, b) => { const x = val(...a), y = val(...b); return (x < y ? -1 : x > y ? 1 : 0) * so.d || a[1] - b[1]; });
-      b = `<table><thead><tr>${th("name", "Man", "name")}${SK.map(([x, sh, n]) => th(x, sh, n)).join("")}${th("tp", g ? "ALL" : "TP", g ? "all gains" : "TP left")}</tr></thead><tbody>${list.map(([m, i]) => `<tr data-do="man" data-v="${i}"${i === sel ? ' class="on"' : ""}><td><i>${i + 1}</i>${esc(ph ? m.name : m.name.trim()[0] + ". " + last(m.name))}</td>${SK.map(([x]) => { const d = up(m, i, x); return g ? `<td class="${d > .004 ? "up" : "no"}">${d > .004 ? "+" + d.toFixed(1) : "·"}</td>` : `<td style="color:color-mix(in srgb,${col(m.skill[x])} 78%,#fff)">${Math.floor(m.skill[x])}</td>`; }).join("")}<td class="tl">${g ? "+" + gain(m, i).toFixed(1) : Math.round(m.tp)}</td></tr>`).join("")}</tbody></table>${g && !ph ? log() : ""}`;
-    }
-    return `${ph ? "" : `<h4 class="tah">🧰 TRAINER’S ASSISTANT<button class="set" data-do="more" aria-expanded="${open}">⚙️ Trainer settings ${open ? "▴" : "▾"}</button></h4>`}<div class="tabs">${tabs}</div><div class="bd">${b}</div>`;
-  };
-  // his ten balls for the day, from SmallBall's ClipBoard
-  const day = (i) => { const d = document.querySelector(`#dtsquad tr[data-m="${i}"] .dots`), n = d ? d.querySelectorAll(".y,.g,.now").length : 0; return `<h5>📋 His day on the ClipBoard</h5><div class="dots">${d ? d.innerHTML : ""}</div><p>${n ? n + " of 10 balls dealt." : "No balls dealt yet, so AutoTrain skips him."}</p><div class="to"><button data-do="clip">📋 Open his ClipBoard</button><button data-do="mine">🤖 Back to his plan</button></div>`; };
-  const menRow = (c, sel, wide) => { const a = A(), zs = a ? a.slots() : []; return c.men.map((m, i) => { const tp = Math.round(m.tp), r = T().field.station(i) === "rest", z = a?.picking && zs.find((x) => x.men.includes(i)), at = `data-do="man" data-v="${i}" aria-pressed="${i === sel}"`, st = z ? `;--c:${z.col}` : ""; return wide
-    ? `<button class="rw${tp < 15 ? " low" : ""}${z ? " in" : ""}" ${at} style="--p:${tp}%${st}"><b>${r && !z ? "😴 " : ""}${esc(z && a.picking ? m.name.trim()[0] + ". " + last(m.name) : m.name)}</b>${z && a.picking ? `<em>${esc(z.name)}</em>` : ""}<span>${tp}</span></button>`
-    : `<button class="mn${tp < 15 ? " low" : ""}${r && !z ? " r" : ""}${z ? " in" : ""}" ${at} style="${st.slice(1)}"><span class="pie" style="--p:${tp}"><i>${tp}</i></span><b>${esc(last(m.name))}</b></button>`; }).join(""); };
-  const gains = () => ses.log.length;
-  const log = () => `<h4>📜 SKILL LOG<span>${gains()} gain${gains() === 1 ? "" : "s"}</span></h4>${ses.log.length ? ses.log.map(([n, s, v]) => `<p class="lg"><b>${esc(last(n))}</b> ${s} <em>${v}</em></p>`).join("") : "<p>Every gain lands here as it happens.</p>"}`;
-  const pressed = (id) => $(id)?.getAttribute("aria-pressed") === "true";
-  const speed = () => document.querySelector('#sbx-socspd [aria-pressed="true"]')?.textContent || "1×";
-  const resting = (c) => c.men.every((m, i) => T().field.station(i) === "rest");
-  const canTurn = () => !isDT() && !!A()?.turns?.();
-  const ctl = (c, ph) => { const r = resting(c), b = (d, e, n, x = "") => `<button data-do="${d}"${x}><i>${e}</i><span>${n}</span></button>`;
-    if (isDT()) { const au = pressed("dtauto"), pos = b("pos", "📋", "Positions", r ? ' class="go"' : ""), rs = b("rest", "😴", "Rest all", r ? " disabled" : ""), at = b("auto", "🤖", au ? "Auto on" : "AutoTrain", ` aria-pressed="${au}"`), cb = b("clip", "🗒", "ClipBoard"), s = b("speed", "⏩", speed() + " speed"); return ph ? pos + rs + at + cb + s + b("more", "⋯", "More", ` aria-expanded="${open}"`) : pos + rs + at + cb + s + b("fs", "⛶", "Full screen"); }
-    const a0 = window.__sbxSocDrills, bt = a0 ? b("boots", "👟", "Boots Off", ` aria-pressed="${a0.boots}" title="Running and Reaction earn nothing and cost no TP"`) : "";
-    const turn = canTurn() ? b("rot", "🔄", "Rotate") : "", go = r ? (A()?.picking ? b("all", "⚡", "Pick for me", ' class="go"') : b("all", "🏃", "Send all", ' class="go"')) : b("rest", "😴", "Rest all"), sp = b("speed", "⏩", speed() + " speed");
-    return ph ? turn + sp + go + bt + b("match", "🏟", "Match") + b("more", "⋯", "More", ` aria-expanded="${open}"`) : go + turn + sp + bt + b("full", full ? "↩" : "↔", full ? "Exit wide" : "Full width") + b("match", "🏟", "Match"); };
-  // the zoom strip: off the field, so it never covers a man
-  const camBar = () => { const z = DS.find((x) => x[0] === (cam.at || (DX.aim === "run" ? "shot" : DX.aim))); return `<button data-do="cam" data-v="-1" aria-label="The station before">‹</button><button class="cm" data-do="cam" data-v="0" aria-pressed="${!!cam.at}" style="--c:${z[5]}">${cam.at ? `${z[1]} ${z[2]} <small>⤢ Whole field</small>` : `🔍 Zoom in <small>${z[1]} ${z[2]}</small>`}</button><button data-do="cam" data-v="1" aria-label="The next station">›</button>`; };
-  const sets = () => { const row = (id, e, n, tip, tog) => { const b = $(id); return !b || b.hidden ? "" : `<button data-do="press" data-v="${id}"${tog ? ` aria-pressed="${pressed(id)}"` : ""}><i>${e}</i><span><b>${n}</b><small>${tip}</small></span></button>`; };
-    if (isDT()) return row("names", "🏷", "Names", "Names on the field", 1) + row("signs", "🪧", "Signs", "Station names on the grass", 1) + row("sound", "🔊", "Sound", "Kicks and whistles", 1) + `<button data-do="dtopen" aria-pressed="${dtFirst()}"><i>⭐</i><span><b>Open on the Deluxe Trainer</b><small>For clubs that own it</small></span></button><button data-do="restopen" aria-pressed="${restOpen()}"><i>😴</i><span><b>Start everyone resting</b><small>When the trainer opens</small></span></button><button data-do="roomy" aria-pressed="${roomy()}"><i>🔢</i><span><b>Numbered rest spots</b><small>Every man rests at his own number</small></span></button>` + `<button data-do="size"><i>🧍</i><span><b>Player size: ${size()[1]}</b><small>Tap to change how big they are</small></span></button>` + row("dtff", "▶▶", "SmallBall’s Fast Forward", "Twice the speed, reps count half", 1) + row("dtlineup", "👕", "Lineup", "Open your lineup page") + (phone() ? row("dtfs", "⛶", "Full screen", "Use the whole screen") : "") + row("mode", "🧰", "Standard Trainer", "Open the other trainer");
-    const op = window.__sbxSocDrills?.id === "open";
-    return (op || !window.__sbxSocDrills ? row("fill", "📋", "Positions", "Everyone to his place") : "") + `<button data-do="size"><i>🧍</i><span><b>Player size: ${size()[1]}</b><small>Tap to change how big they are</small></span></button>` + (window.__sbxSocDrills ? `<button data-do="boots" aria-pressed="${window.__sbxSocDrills.boots}"><i>👟</i><span><b>Boots Off</b><small>No Running or Reaction, and no TP spent on them</small></span></button><button data-do="openf" aria-pressed="${op}"><i>🌱</i><span><b>Open field</b><small>SmallBall’s plain field, without the stations</small></span></button>` : "") + `<button data-do="pies" aria-pressed="${piesOn()}"><i>🥧</i><span><b>TP pies</b><small>A turning pie under every man, gold ring on the one you pick</small></span></button>` + `${noDT.has(clubKey(T())) ? "" : `<button data-do="dtopen" aria-pressed="${dtFirst()}"><i>⭐</i><span><b>Open on the Deluxe Trainer</b><small>For clubs that own it</small></span></button>`}<button data-do="restopen" aria-pressed="${restOpen()}"><i>😴</i><span><b>Start everyone resting</b><small>When the trainer opens</small></span></button><button data-do="roomy" aria-pressed="${roomy()}"><i>🔢</i><span><b>Numbered rest spots</b><small>Every man rests at his own number</small></span></button>` + row("names", "🏷", "Names", "Names on the field", 1) + row("magnet", "🧲", "Magnet", "Hold it on the field and they run to it", 1) + (op || !window.__sbxSocDrills ? row("moreballs", "⚽", esc($("moreballs")?.textContent.replace("⚽", "").trim() || "Balls"), "Tap to change how many") : "") + row("sound", "🔊", "Sound", "Kicks and whistles", 1) + row("zoom", "🔍", "Zoom in", "A closer look at the field", 1) + row("mode", "⭐", "Deluxe Trainer", "Open the other trainer") + (phone() ? "" : `<button data-do="go" data-v="#/library"><i>❔</i><span><b>How training works</b><small>SmallBall’s own page</small></span></button>`); };
-  // what SmallBall's own board says ("Nobody has the TP to train"...), since that board is hidden here. Its tips stay out
-  const says = () => { const e = document.querySelector("#board .stt > div"); return !e || /tip/i.test(e.querySelector("i")?.textContent || "") ? "" : (e.querySelector("span")?.textContent.trim() || "").replace(/^welcome .*/i, ""); };
-
-  // ---- put it on the page. Something you are pressing is never swapped out under your finger
-  const put = (el, h) => { if (busy || el._h === h) return; el._h = h; const sc = [...el.querySelectorAll(".bd")].map((x) => x.scrollTop); el.innerHTML = h; el.querySelectorAll(".bd").forEach((x, n) => { x.scrollTop = sc[n] || 0; }); };
-  const box = (id, tr) => { let e = $(id); if (!e) { e = document.createElement("div"); e.id = id; e.className = "sst"; tr.append(e); } return e; };
-  const IDS = ["sst-dtb", "sst-bar", "sst-top", "sst-ctl", "sst-send", "sst-men", "sst-left", "sst-set", "sst-cam"];
-  function draw() {
-    autoDT(T()); const t = T(), dtm = isDT(), on = wanted() && (dtm || isST()) && !!t?.club?.men?.length && !!t.field; opening(t, on && !dtm); cam.on = on && dtm; if (!cam.on) { cam.at = ""; cam.drag = null; cam.pts.clear(); } dtOpening(t, cam.on); R.classList.toggle("sbx-sst", on); R.classList.toggle("sst-dt", on && dtm);
-    if (!on) { if (isST() && t?.ground) men(t.ground, 2); IDS.forEach((i) => $(i)?.remove()); R.classList.remove("sst-ph", "sst-full", "sst-head"); open = false; return; }
-    if (!$("sst-css")) { const s = document.createElement("style"); s.id = "sst-css"; s.textContent = CSS; document.head.append(s); }
-    const tr = $("training"), c = t.club, ph = phone(); let sel = t.ground.selected; session(c); men(t.ground, size()[2]);
-    R.classList.toggle("sst-ph", ph); R.classList.toggle("sst-full", full && !ph); R.classList.toggle("sst-head", head);
-    if (dtm) full = false;
-    if (!ph) { const y = dtm ? "66px" : Math.round(tr.getBoundingClientRect().top + (full ? 8 : scrollY)) + "px"; if (R.style.getPropertyValue("--top") !== y) R.style.setProperty("--top", y); }
-    if (sel !== lastPick) { if (sel >= 0) { if (tab !== "drill" || !A()?.picking) tab = "man"; } else if (tab === "man") tab = "drill"; lastPick = sel; hint = ""; }
-    const dk = (A()?.id || "") + "|" + (A()?.note || ""); if (dk !== lastDrill) { if (lastDrill && (A()?.note || dk.split("|")[0] !== lastDrill.split("|")[0])) { tab = "drill"; if (!ph) open = false; } lastDrill = dk; }
-    put(box("sst-top", tr), board(c, sel, ph)); put(box("sst-ctl", tr), ctl(c, ph));
-    if (dtm) put(box("sst-cam", tr), camBar()); else $("sst-cam")?.remove();
-    const drop = (...a) => a.forEach((i) => $(i)?.remove());
-    if (ph) {
-      drop("sst-left");
-      const av = c.men.reduce((a, m) => a + m.tp, 0) / c.men.length;
-      put(box("sst-bar", tr), `<b>${esc(c.name)}</b><span>${Math.round(av)}% TP</span><span>+${c.men.reduce((a, m, i) => a + gain(m, i), 0).toFixed(1)} skill</span>${dtm ? `<button data-do="dtx" aria-label="Close the Deluxe Trainer">✕ Close</button>` : `<button data-do="head" aria-expanded="${head}">${head ? "✕ Close" : "☰ Menu"}</button>`}`);
-      put(box("sst-send", tr), `<p>${sel >= 0 ? `Tap a station for <b>${esc(c.men[sel].name)}</b>` : esc(says()) || "Tap a man, then the station you want him at"}</p><div>${A()?.picking ? A().slots().map((z) => `<button class="am${sel >= 0 ? " rdy" : ""}" data-do="aim" data-v="${z.v}" aria-pressed="${z.men.includes(sel) || cam.at === z.v}" style="--c:${z.col}"><i>${z.icon} ${left(z)}</i><span>${esc(z.name)}</span></button>`).join("") + `<button class="am${sel >= 0 ? " rdy" : ""}" data-do="aim" data-v="rest"${sel < 0 ? " disabled" : ""} style="--c:#94a3b8"><i>😴</i><span>Rest</span></button>` : sendBtns(sel)}</div>`);
-      put(box("sst-men", tr), menRow(c, sel, false));
-    } else {
-      drop("sst-bar", "sst-send", "sst-men"); head = false;
-const av = c.men.reduce((a, m) => a + m.tp, 0) / c.men.length;
-      put(box("sst-left", tr), `${sel >= 0 && A()?.picking ? `<h4 class="aim" style="--c:#ffd34d">👉 ${esc(last(c.men[sel].name))}<span>pick his station</span></h4>` : `<h4>👕 ${esc(c.name.toUpperCase())}<span>${Math.round(av)}% TP</span></h4>`}${menRow(c, sel, true)}`);
-    }
-    if (dtm && !ph) put(box("sst-dtb", tr), `<b class="br"><i>Deluxe</i> <em>Trainer</em></b><span class="cl"><b>${esc(c.name)}</b><u>${Math.min(10, Math.ceil(c.men.reduce((a, m) => a + SK.slice(0, 7).reduce((n, [k]) => n + Number(m.skill[k]), 0) / 7, 0) / c.men.length / 10))}★</u><small>${esc($("dtnext")?.textContent || "")}</small></span><p>${esc($("dtsay")?.textContent || "")}</p>${$("dtnextclub")?.hidden === false ? `<button data-do="next">Next club: <b>${esc($("dtnextname")?.textContent || "")}</b> ▶</button>` : ""}<button class="x" data-do="dtx" aria-label="Close the Deluxe Trainer">✕ Close</button>`); else drop("sst-dtb");
-    if (ph && open) put(box("sst-set", tr), `<h4>⚙️ TRAINER SETTINGS<button data-do="more" aria-label="Close">✕</button></h4><div class="sets">${sets()}</div>`); else drop("sst-set");
-  }
-  document.addEventListener("click", (e) => { const b = e.target.closest?.(".sst [data-do]"); if (!b || b.disabled) { if (open && e.isTrusted && phone() && !e.target.closest?.("#sst-set")) { open = false; draw(); } return; }
-    e.stopPropagation(); busy = false; const d = b.dataset.do; act[d]?.(b.dataset.v); if (d === "press" && /^(mode|fill)$/.test(b.dataset.v)) open = false; draw(); later(); }, true);
-  addEventListener("pointerdown", (e) => { busy = !!e.target.closest?.(".sst"); }, true);
-  for (const k of ["pointerup", "pointercancel"]) addEventListener(k, () => setTimeout(() => { busy = false; }, 350), true);
-  addEventListener("resize", () => draw()); addEventListener("keydown", (e) => { if (e.key === "Escape" && full && R.classList.contains("sbx-sst")) { full = false; draw(); } });
-
-  const CSS = `
-html.sbx-sst:not(.sst-ph){--fw:calc((100vh - var(--top,66px) - 74px)*1.3)}
-html.sbx-sst .wrap.game{max-width:1840px;padding-left:10px;padding-right:10px}
-html.sbx-sst #training{display:grid;gap:8px;align-items:start;grid-template-columns:220px minmax(0,max(420px,var(--fw))) minmax(340px,1fr);grid-template-rows:auto 1fr;grid-template-areas:"l c r" "l f r"}html.sbx-sst #sbx-socdr{display:none}
-html.sbx-sst #training>.bar,html.sbx-sst #training>.camp,html.sbx-sst #board,html.sbx-sst #sbx-socspd{display:none!important}
-/* SmallBall's own header in one slim row, so the field fits under it */
-html.sbx-sst:not(.sst-ph) #view{display:none!important}html.sbx-sst:not(.sst-ph) .wrap.game{margin-top:6px}
-html.sbx-sst:not(.sst-ph) header.top .wrap{padding-top:4px!important;padding-bottom:4px!important;min-height:0!important;flex-wrap:nowrap!important;align-items:center!important;gap:14px!important;max-width:1840px!important}
-html.sbx-sst:not(.sst-ph) header.top .logo img{height:40px!important;width:auto!important}html.sbx-sst:not(.sst-ph) header.top .ver{display:none}html.sbx-sst:not(.sst-ph) header.top nav.main{flex:0 1 auto!important;width:auto!important;margin:0 auto!important}html.sbx-sst:not(.sst-ph) header.top .who{flex:0 0 auto!important;width:auto!important;margin:0!important}
-html.sbx-sst.sbx-vin:not(.sst-ph) header.top{background:linear-gradient(#cc0000 0 4px,transparent 4px)!important}html.sbx-sst.sbx-vin:not(.sst-ph) header.top>.wrap{padding-top:13px!important}
-html.sbx-sst.sbx-vin:not(.sst-ph) header.top .logo,html.sbx-sst.sbx-vin:not(.sst-ph) header.top #sbx-sport{order:1!important;margin:0!important}html.sbx-sst.sbx-vin:not(.sst-ph) header.top nav#nav.main{order:2!important;flex:0 1 auto!important;flex-wrap:nowrap!important;gap:clamp(8px,1.3vw,22px)!important;margin:0 auto!important;padding:13px 16px!important}html.sbx-sst.sbx-vin:not(.sst-ph) header.top nav#nav.main::before{left:0!important;right:0!important;bottom:0!important;background:linear-gradient(#62975d,#548c56)!important;border-radius:8px}html.sbx-sst.sbx-vin:not(.sst-ph) header.top #who{margin:0!important}
-html.sbx-sst .yardrow{grid-area:f;display:block!important;margin:0!important;max-width:none!important;min-width:0}
-html.sbx-sst .yard.st{border-radius:10px!important;padding:0!important}html.sbx-sst .yard.st #ground{margin:0!important}
-html.sbx-sst .tray{margin-top:8px}html.sbx-sst .tray:has(.trempty){display:none}
-.sst,.sst *{box-sizing:border-box}
-.sst{background:#0b1220;color:#ede6d3;border-radius:12px;padding:10px;font:600 13px/1.3 Inter,system-ui,sans-serif;min-width:0}
-.sst button{all:unset;box-sizing:border-box;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.sst button:focus-visible{outline:3px solid #f5b301;outline-offset:2px}.sst button[disabled]{opacity:.45;cursor:default}
-.sst i,.sst u,.sst s,.sst em{font-style:normal;text-decoration:none}
-.sst h4,.sst h5{margin:0 0 7px;font:800 13px/1.2 Inter,system-ui,sans-serif;letter-spacing:.05em;color:#ffe08a;display:flex;align-items:center;background:none;clip-path:none;padding:0;text-transform:none}
-.sst h4:before,.sst h4:after,.sst h5:before,.sst h5:after{content:none}
-.sst h4 span{margin-left:auto;letter-spacing:0;font-weight:600;color:#a89f88}.sst h5{margin:12px 0 5px;font-size:12px;color:#9fb0c8}
-.sst p{margin:0 0 8px;color:#b9c3d6}.sst p b{color:#ffe08a}
-#sst-top{grid-area:r;padding:10px;background:#0b1220;height:calc(100vh - var(--top,66px) - 10px);min-height:430px;display:flex;flex-direction:column}
-#sst-top .tabs{display:flex;gap:5px;margin:0 0 5px;padding:0;border:0;flex:none}#sst-top .tabs button{padding:5px 9px;border-radius:99px;background:#1a2337;color:#cbd5e1;font-weight:700;font-size:12px;white-space:nowrap}#sst-top .tabs button[aria-pressed="true"]{background:#2563eb;color:#fff}
-#sst-top .bd{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#c9962b transparent;overscroll-behavior:contain}
-#sst-top table{width:100%;border-collapse:collapse;font:700 12px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
-#sst-top th{position:sticky;top:0;background:#0b1220;color:#9fb0c8;font-size:10px;padding:1px 2px 3px;text-align:right;border:0}#sst-top td{padding:1.5px 2px;text-align:right;border:0}#sst-top th:first-child,#sst-top td:first-child{text-align:left;white-space:nowrap;color:#fff}
-#training #sst-top th s{position:absolute;left:50%;transform:translateX(-50%);top:-3px;font-size:7px;line-height:1}#training #sst-top th:first-child s{left:0;transform:none}#training #sst-top th button{display:block;position:relative;width:100%;padding:5px 0;text-align:inherit;color:inherit;background:none;white-space:nowrap}#training #sst-top th button:hover,#training #sst-top th[aria-sort$="ending"] button{color:#ffe08a}#sst-top td i{display:inline-block;width:16px;color:#7f8fb0;font-size:10px}#sst-top tr{cursor:pointer}#sst-top tbody tr:hover{background:#17213a}#sst-top tr.on{background:#3a3010!important}#sst-top .tl{color:#9bd0ff}#sst-top .up{color:#7dff6a}#sst-top .no{color:#3d4a66}
-#training .sst .hint{padding:24px 8px;text-align:center}
-#training .sst .mc{display:flex;gap:12px;align-items:center;height:100%}#training .sst .ml{flex:1;min-width:0}#training .sst .mh{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}#training .sst .mh b{font-size:21px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#training .sst .mh span{color:#9fb0c8;white-space:nowrap}
-#training .sst .mg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#training .sst .mg div{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 16%,#0b1222),#0b1222);border:1.5px solid color-mix(in srgb,var(--c) 70%,#0b1222);border-top:4px solid var(--c);border-radius:8px;padding:4px 1px 5px;text-align:center;min-width:0}
-#training .sst .mg u{display:block;font-size:10.5px;letter-spacing:-.03em;font-weight:700;color:#fff;overflow:hidden;white-space:nowrap}#training .sst .mg u i+i{display:none}#training .sst .mg b{font:800 20px/1.1 Inter,system-ui,sans-serif;color:color-mix(in srgb,var(--c) 80%,#fff)}#training .sst .mg s{font-size:12px;color:#7dff6a;margin-left:2px}
-#training .sst .ring{flex:none;width:104px;height:104px;border-radius:50%;background:conic-gradient(#3fbf5a calc(var(--p)*1%),#22304d 0);display:grid;place-items:center}#training .sst .ring div{width:84%;height:84%;border-radius:50%;background:#0b1222;display:flex;flex-direction:column;align-items:center;justify-content:center}#training .sst .ring b{font-size:34px;line-height:1;color:#fff}#training .sst .ring small{font-size:10px;color:#a7f3c0;letter-spacing:.05em}
-#sst-ctl{grid-area:c;display:flex;gap:6px;padding:6px 8px}html:not(.sst-ph) #sst-ctl button{min-height:36px;flex-direction:row;gap:5px;white-space:nowrap;font-size:12.5px}html:not(.sst-ph) #sst-ctl i{font-size:17px}#sst-ctl button{flex:1 1 0;min-width:0;min-height:54px;border-radius:12px;background:#233150;border:1px solid #2d3b5e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:800;font-size:13px;text-align:center}#sst-ctl button:hover{background:#2d3f68}#sst-ctl i{font-size:20px;line-height:1}#sst-ctl .go{background:#16a34a;border-color:#16a34a;color:#fff}
-#sst-left{grid-area:l;height:calc(100vh - var(--top,66px) - 10px);min-height:430px;overflow:auto;scrollbar-width:thin;scrollbar-color:#2a3654 transparent}#sst-left h4{font-size:12px}
-html:not(.sst-ph) #training .sst .mc{height:auto;margin-bottom:12px}html:not(.sst-ph) #training .sst .mg{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}.sst .tah{white-space:nowrap;flex-wrap:wrap;gap:6px;letter-spacing:0}.sst .gd h5{margin:2px 0 4px;font-size:19px;color:#fff;letter-spacing:0}.sst .gd p{font-size:14px;line-height:1.4}.sst .gd .say{padding:9px 11px;border-radius:9px;background:#14331f;border:1px solid #22a04a;color:#eafff0}
-.sst .gd .say.go{display:flex;align-items:center;gap:8px;background:#3a3010;border-color:#ffd34d}.sst .gd .say.go span{flex:1}#training .sst .say button{padding:7px 11px;border-radius:9px;background:#233150;color:#fff;font-weight:800;white-space:nowrap}.sst .pl.rdy{cursor:pointer;border-color:color-mix(in srgb,var(--c) 60%,#22304d)}.sst .pl.rdy:hover{background:#24304c}#training #sst-send button.am.rdy{border-color:var(--c)}.sst .gd h6{margin:12px 0 5px;font:800 12px/1.2 Inter,system-ui,sans-serif;color:#ffe08a;background:none;padding:0;text-transform:none;letter-spacing:.03em}.sst .gd ol{margin:0;padding:0 0 0 22px;list-style:decimal;color:#e6ebf5;font-size:14px;line-height:1.4}.sst .gd li{margin:0 0 5px}
-.sst .pl{padding:8px 9px;margin-bottom:6px;border-radius:10px;background:#141d31;border:2px solid #22304d;border-left:6px solid var(--c)}.sst .pl.on{border-color:var(--c);background:#1c2740}
-#training .sst .ph,#training .sst .ph:hover{background:none;color:#fff}#training .sst .ph{display:flex;align-items:center;width:100%;margin-bottom:5px}.sst .ph b{color:#fff;font-size:15px}.sst .ph strong{margin-left:auto;font-size:15px;color:var(--c)}.sst .rp{display:flex;flex-wrap:wrap;gap:4px}.sst .pl em{padding:2px 7px;border-radius:99px;background:#1d3a6b;color:#d6e6ff;font-size:12px}.sst .pl small{color:#9fb0c8}
-.sst .who{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}#training .sst .who button{padding:5px 9px;border-radius:8px;background:color-mix(in srgb,var(--c) 22%,#0b1220);color:#fff;font-weight:700}#training .sst .who button:hover{background:#8a1f1f}
-.sst .qk{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}#training .sst .qk button{padding:8px 12px;border-radius:9px;background:#0f9488;color:#fff;font-weight:800;font-size:13px}#training .sst .qk button:hover{background:#12aa9c}
-#training .sst .aim{margin:-4px -4px 6px;padding:6px 8px;border-radius:8px;background:var(--c);color:#111}#training .sst .aim span{color:#111;font-weight:800}
-#training .sst .rw em{margin-left:auto;padding:1px 6px;border-radius:5px;background:var(--c);color:#111;font-size:11px;font-weight:800;white-space:nowrap}#training .sst .rw em+span{margin-left:0}#training .sst .rw.in{box-shadow:inset 4px 0 0 var(--c)}#training #sst-men .mn:not([aria-pressed="true"]):hover{background:none;color:inherit}#sst-men .in .pie{box-shadow:0 0 0 3px var(--c)}
-#training .sst .to{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;margin-bottom:8px}#training .sst .to button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:4px 8px;border-radius:10px;background:#14331f;border:1px solid #22a04a;color:#fff;font-weight:800;text-align:center}#training .sst .to button:hover{background:#16a34a}
-#training .sst .rw{display:flex;align-items:center;width:100%;height:clamp(23px,calc((100vh - var(--top,66px) - 56px)/15 - 4px),38px);padding:0 9px;margin-bottom:4px;border-radius:6px;background:linear-gradient(#3fbf5a,#3fbf5a) 0 100%/var(--p) 3px no-repeat #1a2337;font-size:13.5px}#training .sst .rw:hover{background-color:#24304c}#training .sst .rw b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff}#training .sst .rw span{margin-left:auto;padding-left:6px;font-weight:800}#training .sst .rw.low{background:linear-gradient(#e04646,#e04646) 0 100%/var(--p) 3px no-repeat #1a2337}#training .sst .rw[aria-pressed="true"]{outline:2px solid #ffd34d}
-#training .sst .lg{margin:0 0 3px}#training .sst .lg em{color:#7dff6a;font-weight:800}
-#training .sst .set{margin-left:auto;padding:7px 11px;border-radius:9px;background:#ffdd75;color:#1b2340;font-weight:800;font-size:13px;letter-spacing:0;white-space:nowrap}
-#training .sst .sets{display:grid;gap:5px;margin-bottom:12px}#training .sst .sets button{display:flex;gap:10px;align-items:center;padding:7px 10px;border-radius:10px;background:#1a2337;border:1px solid #2a3654}#training .sst .sets i{font-size:18px;width:22px;text-align:center}#training .sst .sets b{display:block;font-size:14px;color:#fff}#training .sst .sets small{color:#9fb0c8;font-size:12px}#training .sst .sets [aria-pressed="true"]{background:#14532d;border-color:#22a04a}
-html.sst-full{overflow:hidden}html.sst-full #training{position:fixed;inset:0;z-index:1000;overflow:auto;margin:0!important;padding:8px;background:#060a14;max-width:none!important}
-
-
-html.sst-ph .wrap.game{padding:0;margin:0}html.sst-ph,html.sst-ph body{background:#060a14!important}html.sst-ph.sst-head header.top,html.sst-ph.sst-head #view{background:#fff;color:#131f3a}
-html.sst-ph:not(.sst-head) header.top,html.sst-ph:not(.sst-head) #view{display:none!important}
-html.sst-ph footer{display:none}
-html.sst-ph #training{display:flex;flex-direction:column;align-items:stretch;gap:0;margin:0!important;padding:0 0 env(safe-area-inset-bottom);background:#060a14}
-html.sst-ph .sst{border-radius:0}
-#sst-bar{order:1;display:flex;align-items:center;gap:10px;padding:4px 8px 4px 12px;min-height:44px}#sst-bar b{font:400 19px/1 Anton,Impact,sans-serif;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sst-bar span{color:#a7f3c0;font-size:12px;white-space:nowrap}#sst-bar button{margin-left:auto;min-height:40px;padding:0 12px;border-radius:10px;background:#233150;font-weight:800;display:flex;align-items:center;white-space:nowrap}
-html.sst-ph #sst-top{order:2;min-height:0;background:#05070d;height:clamp(148px,calc(100dvh - 556px),340px);border:0;border-top:1px solid #22304d;padding:6px 8px}
-html.sst-ph #sst-top .tabs button{padding:7px 11px}html.sst-ph #sst-top td{padding:4px 1px}html.sst-ph #sst-top th{background:#05070d}html.sst-ph .sst .gd h5{font-size:15px}html.sst-ph .sst .gd ol,html.sst-ph .sst .gd p{font-size:13px;margin-bottom:4px}html.sst-ph .sst .gd h6{margin:7px 0 3px}html.sst-ph .sst .gd .say{padding:6px 9px}
-html.sst-ph .yardrow{order:3}html.sst-ph .yard.st{border-radius:0!important}html.sst-ph .yard.st #ground{aspect-ratio:680/501!important}html.sst-ph .tray{margin:0;border-radius:0;order:9}
-html.sst-ph #sst-ctl{order:4;gap:6px;padding:6px 8px}html.sst-ph #sst-ctl button{min-height:48px;font-size:11px}html.sst-ph #sst-ctl i{font-size:18px}
-#sst-send{order:6;padding:4px 8px 6px;border-top:1px solid #1f2a44}#sst-send p{margin:0 0 5px;font-size:12px}#sst-send p b{color:#fff}#sst-send div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}#sst-send button{min-height:46px;border-radius:11px;background:#1a2337;border:1px solid #2a3654;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:800;text-align:center;line-height:1.1}#sst-send button:not([disabled]){border-color:#22a04a;background:#14331f}#sst-send i{font-size:16px;line-height:1}#sst-send .am i{font-size:14px;white-space:nowrap}#training #sst-send button.am{background:#1a2337;border:1.5px solid #2a3654;border-top:4px solid var(--c)}#training #sst-send button.am[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#111}
-#sst-men{order:7;display:flex;gap:4px;overflow-x:auto;padding:6px 8px 10px;scrollbar-width:none;border-top:1px solid #1f2a44}#sst-men .mn{flex:none;width:62px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:10px;font-size:11px}#sst-men b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sst-men .r{opacity:.6}#sst-men [aria-pressed="true"]{background:#3a3010;outline:2px solid #ffd34d}
-#sst-men .pie{width:36px;height:36px;border-radius:50%;background:conic-gradient(#3fbf5a calc(var(--p)*1%),#2a3654 0);display:grid;place-items:center}#sst-men .low .pie{background:conic-gradient(#e04646 calc(var(--p)*1%),#2a3654 0)}#sst-men .pie i{width:26px;height:26px;border-radius:50%;background:#0b1220;display:grid;place-items:center;font-size:12px;font-weight:800}
-#sst-set{position:fixed;left:0;right:0;bottom:0;z-index:1200;max-height:72vh;overflow:auto;border-radius:16px 16px 0 0!important;padding:14px 12px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px #000c;border-top:2px solid #ffdd75}#sst-set h4 button{margin-left:auto;width:44px;height:36px;display:grid;place-items:center;border-radius:10px;background:#233150}#sst-set .sets{margin:0}#sst-set .sets button{min-height:48px}
-html.sst-ph #training .sst .mc{gap:8px}html.sst-ph #training .sst .mh{margin-bottom:5px}html.sst-ph #training .sst .mh b{font-size:16px}html.sst-ph #training .sst .mg{grid-template-columns:repeat(9,minmax(0,1fr));gap:3px}html.sst-ph #training .sst .mg u{font-size:9px}html.sst-ph #training .sst .mg u i{display:none}html.sst-ph #training .sst .mg u i+i{display:inline}html.sst-ph #training .sst .mg b{font-size:16px}html.sst-ph #training .sst .mg s{display:block;font-size:10px;margin:0;line-height:1}html.sst-ph #training .sst .ring{width:66px;height:66px}html.sst-ph #training .sst .ring b{font-size:21px}html.sst-ph #training .sst .ring small{font-size:7px}html.sst-ph #training .sst .hint{padding:14px 8px}
-@media (min-width:600px) and (min-height:501px){html.sst-ph #sst-top{height:210px}html.sst-ph #sst-men .mn{flex:1 0 62px}}
-@media (orientation:portrait) and (max-width:600px) and (max-height:760px){#sst-bar{min-height:40px;padding-top:2px;padding-bottom:2px}#sst-bar button{min-height:36px}html.sst-ph #sst-top{height:clamp(118px,calc(100dvh - 501px),240px);padding:4px 8px}html.sst-ph #training .sst .mh{margin-bottom:3px}html.sst-ph #training .sst .hint{padding:8px}html.sst-ph #sst-ctl{padding:4px 8px}html.sst-ph #sst-ctl button{min-height:44px}#sst-send{padding:4px 8px}#sst-send p{display:none}#sst-send button{min-height:44px}#sst-men{padding:3px 8px 5px}#sst-men .mn{padding:3px 2px}}
-@media (orientation:landscape) and (max-height:500px){html.sst-ph #training{--fw:min(56vw,calc(100vh*1.357));padding-left:var(--fw)}html.sst-ph .yardrow{position:fixed;left:0;top:0;bottom:0;width:var(--fw);background:#060a14;display:grid!important;align-items:center}html.sst-ph .tray{display:none}html.sst-ph.sst-head .yardrow{display:none!important}html.sst-ph #sst-top{height:128px}html.sst-ph #sst-set{max-height:92vh;left:var(--fw)}html.sst-ph #sst-ctl button{min-height:42px}}
-html.sst-dt #training>.dthead,html.sst-dt #training>.dtcorner,html.sst-dt #training>.dtbelow{display:none!important}html.sst-dt{overflow:hidden;scrollbar-gutter:auto}
-html.sst-dt #training.dtx{padding:8px 10px;background:linear-gradient(#0e1c45,#070d1f 220px);align-content:start;overflow:auto}html.sst-dt #training.dtx>*{max-width:none!important;margin:0!important}
-html.sst-dt:not(.sst-ph){--fw:calc((100vh - 66px - 62px)*1.62)}html.sst-dt:not(.sst-ph) #training{grid-template-columns:232px minmax(0,max(420px,var(--fw))) minmax(330px,1fr)!important;grid-template-rows:auto auto 1fr!important;grid-template-areas:"b b b" "l c r" "l f r"!important}
-html.sst-dt .yard{aspect-ratio:1.62!important;display:block!important;border-radius:10px!important;background:#2c7a22!important}html.sst-dt #ground{aspect-ratio:auto!important;height:100%!important}
-#sst-dtb{grid-area:b;display:flex;align-items:center;gap:16px;height:50px;padding:0 10px 0 14px;background:linear-gradient(#20449a,#123277);border:1px solid #6f8fe0}#training #sst-dtb .br{font:italic 400 27px/1 Impact,Anton,sans-serif;padding:5px 12px;background:#000;border:2px solid #9aa9c9;border-radius:6px;white-space:nowrap}#sst-dtb .br i{color:#ff4a50}#sst-dtb .br em{color:#6b9bff}#sst-dtb .cl{display:flex;align-items:baseline;gap:8px;white-space:nowrap}#sst-dtb .cl b{font:400 21px/1 Anton,Impact,sans-serif;color:#fff}#sst-dtb u{color:#ffd23a;font-weight:800}#sst-dtb small{color:#cfe0ff}#training #sst-dtb p{flex:1;min-width:0;margin:0;color:#ffe08a;font-weight:700;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sst-dtb button{min-height:36px;display:flex;align-items:center;gap:5px;padding:0 13px;border-radius:9px;background:#0d2256;border:1px solid #6f8fe0;color:#fff;font-weight:800;white-space:nowrap}#sst-dtb .x{background:#c3202a;border-color:#ff8a8f}
-#sst-ctl button[aria-pressed="true"],#sst-ctl button[aria-pressed="true"]:hover{background:#ffd34d;border-color:#ffd34d;color:#111}html:not(.sst-ph) .sst .gd{display:grid;grid-template-columns:1fr 1fr;gap:6px}html:not(.sst-ph) .sst .gd>*{grid-column:1/-1;margin:0}html:not(.sst-ph) .sst .gd>.pl{grid-column:auto;padding:5px 7px}.sst .gd>h5,.sst .gd>h5+p{display:none}.sst .pl em{font-size:11px;padding:1px 6px}.sst .ph b{font-size:13.5px}
-.sst .dots{display:flex;gap:5px;margin:0 0 6px}.sst .dots i{width:15px;height:15px;border-radius:50%;background:#2a3654}.sst .dots i.y{background:#ffd23a}.sst .dots i.g{background:#3cc86a}.sst .dots i.now{background:#fff;box-shadow:0 0 0 2px #ffd23a}
-html.sst-dt.sst-ph #training.dtx{padding:0;background:#060a14}html.sst-dt.sst-ph .yard{border-radius:0!important}html.sst-dt.sst-ph #sst-send div{grid-auto-columns:minmax(78px,1fr);overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
-html:not(.sst-ph) #sst-top .tabs{gap:3px}html:not(.sst-ph) #sst-top .tabs button{padding:5px 6px;font-size:11px;letter-spacing:-.01em}html:not(.sst-ph) #training .sst .mh{flex-wrap:wrap;gap:0 8px}html.sst-dt.sst-ph #sst-top{height:clamp(118px,calc(100dvh - 472px),420px)!important}html.sst-dt.sst-ph #sst-ctl button{font-size:10.5px;letter-spacing:-.02em}html.sst-dt .game .cbdlg,.game #training.dtx>.cbdlg{max-width:none!important}
-#sst-cam{display:flex;gap:6px;padding:6px 8px}#sst-cam button{flex:none;min-width:46px;min-height:36px;border-radius:12px;background:#233150;border:1px solid #2d3b5e;color:#fff;font-weight:800;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center}#sst-cam button:hover{background:#2d3f68}#training #sst-cam .cm{flex:1;min-width:0;gap:8px;font-size:13px;white-space:nowrap;overflow:hidden}#sst-cam .cm small{font-size:11.5px;color:#9fb0c8}#training #sst-cam .cm[aria-pressed="true"]{background:#1c2740;border:2px solid var(--c)}
-html.sst-dt:not(.sst-ph){--fw:calc((100vh - 66px - 122px)*1.62)}html.sst-dt:not(.sst-ph) #training{grid-template-rows:auto auto auto 1fr!important;grid-template-areas:"b b b" "l c r" "l f r" "l z r"!important}html:not(.sst-ph) #sst-cam{align-self:start}#sst-cam{grid-area:z}html.sst-dt.sst-ph #sst-cam{order:3;padding:5px 8px 0}html.sst-dt.sst-ph #sst-cam button{min-height:38px}html.sst-dt.sst-ph #sst-top{height:clamp(104px,calc(100dvh - 61.8vw - 276px),420px)!important}
-@media (orientation:landscape) and (max-height:500px){html.sst-dt.sst-ph #sst-top{height:128px!important}html.sst-dt.sst-ph #sst-ctl button{font-size:9.5px;letter-spacing:-.04em}html.sst-dt.sst-ph #sst-top .tabs button{padding:6px 8px;font-size:11.5px}html.sst-dt.sst-ph #training.dtx{--fw:min(56vw,calc(100vh*1.62));padding-left:var(--fw)}}`;
-  window.__sbxSocSt = { draw, dt: DX, cam, get arming() { return !!arm; } };
-  const look = () => { try { pieOn = piesOn(); const on = wanted() && (isST() || isDT()); roomOn = on && roomy(); if (on) { pieHook(T()?.ground); seatHook(T()?.field); } } catch (_) {} };
-  draw(); look(); { const pg = $("training"); if (pg) new MutationObserver(() => setTimeout(() => { look(); draw(); }, 0)).observe(pg, { attributes: true, attributeFilter: ["hidden"] }); }   // no half second of the wrong trainer first
-  setInterval(() => { if (!document.hidden) { look(); draw(); } }, 500);
-})();
-
-// 🧩 Soccer lineup builder (Benton, Jan 1 2027: "How does the current formation builder look? Can we improve on that? Displaying all the skills easily
-// and clearly and then rotating in players drag and drop like baseball one").
-//  - It sits on top of SmallBall's own Lineup page and works it: every swap is the same two taps you'd make there, and Save is SmallBall's own Save.
-//    Nothing is saved until you press it. If anything doesn't match up, this stays out of the way and SmallBall's page shows.
-//  - The pitch shows each man's skills as bars, and the table shows every number. Tap a skill at the top of the table to see that skill on the pitch.
-//  - Drag a man onto another man (finger: hold for a moment first), or tap the two. The Compare box says what you gain and lose before you let go.
-(() => {
-  "use strict";
-  if (!/^\/soccer(?:\/|$)/.test(location.pathname) || window.top !== window || window.__sbxSocLineup) return;
-  window.__sbxSocLineup = 1;
-  const KEY = "sbx-soc-lineup", $ = (id) => document.getElementById(id), esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const SK = [["runPower", "Running", "Run"], ["kickPower", "Kicking", "Kick"], ["aim", "Aiming", "Aim"], ["dribble", "Dribbling", "Drib"], ["drive", "Driving", "Drive"], ["intercept", "Intercepting", "Int"], ["reaction", "Reaction", "React"], ["jumpSkill", "Jumping", "Jump"], ["catchSkill", "Catching", "Catch"]];
-  const OUT = SK.slice(0, 7), NAME = Object.fromEntries(SK.map(([k, n]) => [k, n]));
-  const TIER = ["#6b7280", "#a16207", "#94a3b8", "#84cc16", "#16a34a", "#06b6d4", "#2563eb", "#8b5cf6", "#ec4899", "#dc2626", "#eab308"], col = (v) => TIER[Math.max(0, Math.min(10, Math.floor(v / 10)))];
-  const get = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } }, set = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (_) {} };
-  const wanted = () => { try { return JSON.parse(get("sbx-features") || "{}")?.soclineup !== false; } catch (_) { return true; } };
-  const avg = (m) => OUT.reduce((t, [k]) => t + Number(m.skill[k]), 0) / 7, keep = (m) => (Number(m.skill.jumpSkill) + Number(m.skill.catchSkill)) / 2;
-  const last = (m) => m.name.split(" ").pop(), short = (m) => { const p = m.name.trim().split(/\s+/); return p.length > 1 ? p[0][0] + ". " + p[p.length - 1] : m.name; };
-
-  // ---- SmallBall's own page: read it and press it
-  let nat = null, men = null, ord = [], saved = null, past = [], sel = -1, over = -1, sort = "", drag = null, msg = "", bad = "", eatClick = 0;
-  const spots = () => [...nat.querySelectorAll("#pitchmap .spot, #bench .spot")].sort((a, b) => a.dataset.p - b.dataset.p);
-  const seen = (el) => [...el.childNodes].find((n) => n.nodeType === 3)?.nodeValue.trim() || "", num = (el) => Number(el.querySelector("i")?.textContent);
-  const form = () => Number(nat.querySelector('#forms [aria-pressed="true"]')?.dataset.f), shows = (i, s) => last(men[ord[i]]) === seen(s) && Math.floor(i ? avg(men[ord[i]]) : keep(men[ord[i]])) === num(s);
-  // who stands where: SmallBall's page shows a last name and one number, so match those to your men. No clean match = leave the page alone
-  function read() {
-    const list = window.trainer?.club?.men, s = spots(); if (!list || list.length !== s.length || s.length !== 15) return null;
-    men = list; if (ord.length === 15 && s.every((el, i) => shows(i, el))) return ord;
-    const left = list.map((_, i) => i), out = [];
-    for (let i = 0; i < 15; i++) { const ok = (m) => last(list[m]) === seen(s[i]) && Math.floor(i ? avg(list[m]) : keep(list[m])) === num(s[i]), m = ok(i) && left.includes(i) ? i : left.find(ok); if (m === undefined) return null; out.push(m); left.splice(left.indexOf(m), 1); }
-    return out;
-  }
-  const tapSpot = (i) => spots()[i].click();
-  function swap(i, j) { if (i === j) return; const on = spots().findIndex((s) => s.classList.contains("on")); if (on >= 0) tapSpot(on); tapSpot(i); tapSpot(j); [ord[i], ord[j]] = [ord[j], ord[i]]; if (!spots().every((s, n) => shows(n, s))) { ord = []; ord = read() || []; } }
-  const snap = () => ({ o: [...ord], f: form() }), same = (a, b) => a.f === b.f && a.o.join() === b.o.join();
-  function goTo(t) { if (form() !== t.f) nat.querySelector(`#forms [data-f="${t.f}"]`).click(); for (let i = 0; i < 15; i++) if (ord[i] !== t.o[i]) swap(i, ord.indexOf(t.o[i])); }
-  function change(fn) { const b = snap(); fn(); if (!same(b, snap())) { past.push(b); msg = bad = ""; } sel = over = -1; draw(); }
-  const move = (i, j) => change(() => swap(i, j));
-
-  // ---- the page
-  const val = (m, i) => sort && sort !== "tp" ? Number(m.skill[sort]) : sort === "tp" ? Number(m.tp) : i === 0 ? keep(m) : avg(m);
-  const role = (i) => i > 10 ? "Bench" : spots()[i].querySelector("b").textContent;
-  const bars = (m, i) => `<span class="bars" aria-hidden="true">${(i === 0 ? [SK[7], SK[8], SK[6], SK[5]] : OUT).map(([k]) => `<u class="${k === sort ? "lit" : ""}" style="--c:${col(m.skill[k])};--h:${Math.max(6, Math.min(100, m.skill[k]))}%"></u>`).join("")}</span>`;
-  const card = (i) => { const m = men[ord[i]], v = val(m, i), r = role(i); return `<button type="button" class="cd ${i > 10 ? "bn" : ""}${sel === i ? " sel" : ""}${over === i ? " over" : ""}${drag?.live && drag.i === i ? " up" : ""}" data-i="${i}" ${i < 11 ? `style="left:${spots()[i].style.left};top:${spots()[i].style.top}"` : ""} aria-pressed="${sel === i}" aria-label="${esc(m.name)}, ${r}, ${sort ? (NAME[sort] || "TP") : i ? "average" : "keeping"} ${Math.floor(v)}"><span class="hd"><b>${r}</b><i style="--c:${sort === "tp" ? "#16a34a" : col(v)}">${Math.floor(v)}</i></span><em>${esc(last(m))}</em>${bars(m, i)}</button>`; };
-  const cell = (v, k) => `<td class="${k === sort ? "lit" : ""}" style="--c:${col(v)}"><span>${Math.floor(v)}</span></td>`;
-  function table() {
-    const rows = ord.map((m, i) => i); if (sort) rows.sort((a, b) => val(men[ord[b]], b) - val(men[ord[a]], a));
-    const th = (k, full, s) => `<th scope="col" aria-sort="${sort === k ? "descending" : "none"}"><button type="button" data-sort="${k}" title="${full}" aria-label="${full}">${s}</button></th>`;
-    return `<table><thead><tr><th scope="col" class="sn"><button type="button" data-sort="" aria-label="Lineup order">Man</button></th>${SK.map(([k, n, s]) => th(k, n, s)).join("")}${th("tp", "Training points", "TP")}</tr></thead><tbody>${rows.map((i) => { const m = men[ord[i]], r = role(i); return `<tr data-i="${i}" class="${i > 10 ? "bn" : ""}${i === 11 && !sort ? " first" : ""}${sel === i ? " sel" : ""}${over === i ? " over" : ""}"><th scope="row" class="sn"><button type="button" data-i="${i}"><small class="p-${r}">${r === "Bench" ? "BN" : r}</small>${esc(short(m))}</button></th>${SK.map(([k]) => cell(m.skill[k], k)).join("")}<td class="pts${sort === "tp" ? " lit" : ""}"><span>${Math.floor(m.tp)}</span></td></tr>`; }).join("")}</tbody></table>`;
-  }
-  // what changes if these two swap: the man coming in against the man he replaces
-  function compare() {
-    if (sel < 0) return `<p>${matchMedia("(pointer:coarse)").matches ? "Hold a man and drag him onto another man, or tap the two of them." : "Drag a man onto another man, or click the two of them."} They trade places.</p>`;
-    const b = over >= 0 && over !== sel ? over : -1, A = men[ord[sel]];
-    if (b < 0) return `<p><b>${esc(A.name)}</b>, ${role(sel)}. Now pick who he trades places with.</p><div>${SK.map(([k, n]) => `<span style="border-bottom:3px solid ${col(A.skill[k])}">${n} <b>${Math.floor(A.skill[k])}</b></span>`).join("")}</div>`;
-    let x = sel, y = b; if (x < 11 && (y > 10 || y === 0) && x !== 0) [x, y] = [y, x];   // x comes into y's spot
-    const a = men[ord[x]], c = men[ord[y]], list = y === 0 ? [SK[7], SK[8], SK[6], SK[5]] : OUT;
-    return `<p><b>${esc(short(a))}</b> in for <b>${esc(short(c))}</b> at ${role(y)}</p><div>${list.map(([k, , s]) => { const d = Math.floor(a.skill[k]) - Math.floor(c.skill[k]); return `<span class="${d > 0 ? "up" : d < 0 ? "dn" : ""}">${s} <b>${d > 0 ? "+" + d : d < 0 ? "−" + -d : "same"}</b></span>`; }).join("")}</div>`;
-  }
-  const team = () => ord.slice(1, 11).reduce((t, m) => t + avg(men[m]), 0) / 10;
-  const marks = '<svg viewBox="0 0 680 800" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3"><path d="M14 14H666V786H14ZM14 400H666M190 14V112H490V14M265 14V52H415V14M190 786V688H490V786M265 786V748H415V786"/><circle cx="340" cy="400" r="72"/></g></svg>';
-  let html = "";
-  function draw() {
-    const el = $("sbx-slu"); if (!el || !nat || ord.length !== 15) return; const dirty = !same(snap(), saved), fs = [...nat.querySelectorAll("#forms [data-f]")];
-    const h = `<div class="top"><div class="forms" role="group" aria-label="Formation">${fs.map((b) => `<button type="button" data-f="${b.dataset.f}" aria-pressed="${b.getAttribute("aria-pressed")}">${b.textContent}</button>`).join("")}</div><div class="acts"><button type="button" data-do="best">⭐ Best eleven</button><button type="button" data-do="undo" ${past.length ? "" : "disabled"}>↩ Undo</button><button type="button" data-do="reset" ${dirty ? "" : "disabled"}>Start over</button></div><div class="save${dirty ? " on" : ""}"><span class="${bad ? "bad" : ""}" role="status">${esc(bad || (dirty ? "Not saved yet." : msg || "This is your saved lineup."))}</span><button type="button" data-do="save" ${dirty ? "" : "disabled"}>Save the lineup</button></div></div>
-<div class="grid"><div class="left"><div class="pitch">${marks}${ord.slice(0, 11).map((_, i) => card(i)).join("")}</div><div class="bench"><small>Bench: TP comes back twice as fast here</small><div>${[11, 12, 13, 14].map(card).join("")}</div></div></div>
-<div class="right"><div class="cmp" aria-live="polite">${compare()}</div><div class="tbl">${table()}</div><p class="how">${sort ? `The pitch is showing <b>${sort === "tp" ? "TP" : NAME[sort]}</b>. Press Man to go back.` : "Press a skill at the top to sort by it and show it on the pitch."} Ten men out on the field average <b>${team().toFixed(1)}</b>.</p></div></div>
-<button type="button" class="own" data-do="own">Use SmallBall's own lineup page</button>`;
-    if (h === html) return; html = h; const a = document.activeElement, k = el.contains(a) && ["data-i", "data-sort", "data-f", "data-do"].map((n) => a.hasAttribute(n) && `${a.closest("tr") ? "tr " : ""}[${n}="${a.getAttribute(n)}"]`).find(Boolean), sc = el.querySelector(".tbl")?.scrollLeft || 0;
-    el.innerHTML = h; if (sc) el.querySelector(".tbl").scrollLeft = sc; if (k) el.querySelector(k.startsWith("tr") ? "tr button" + k.slice(3) : k)?.focus({ preventScroll: true });
-  }
-  // while a man is being carried the page under the finger must stay the same (a phone drops the touch if its element goes), so only the marks change
-  function mark() {
-    const el = $("sbx-slu"); if (!el) return; html = "";
-    for (const x of el.querySelectorAll(".cd, tr[data-i]")) { const i = +x.dataset.i; x.classList.toggle("sel", i === sel); x.classList.toggle("over", i === over); x.classList.toggle("up", !!drag?.live && drag.i === i && x.classList.contains("cd")); }
-    el.querySelector(".cmp").innerHTML = compare();
-  }
-  function press(what) {
-    if (what === "best") return change(() => { $("lauto").click(); ord = []; ord = read() || []; });
-    if (what === "undo") { const t = past.pop(); if (t) { goTo(t); sel = over = -1; msg = bad = ""; draw(); } return; }
-    if (what === "reset") return change(() => goTo(saved));
-    if (what === "save") { bad = ""; msg = ""; $("lmsg").textContent = ""; $("lsave").click(); return; }
-    if (what === "own") { set(KEY, "off"); tick(); }
-  }
-  // SmallBall says how the save went in its own line; say the same here
-  const heard = new MutationObserver(() => { const m = $("lmsg"); if (!m || !nat?.isConnected) return; if (m.classList.contains("ok")) { const o = ord; ord = []; ord = read() || o; saved = snap(); past = []; msg = m.textContent; bad = ""; draw(); } else if (m.classList.contains("err")) { bad = m.textContent; draw(); } });
-
-  function pick(i) { if (sel === i) sel = -1; else if (sel < 0) sel = i; else return move(sel, i); over = -1; draw(); }
-  function wire(el) {
-    const at = (t) => { const x = t?.closest?.("#sbx-slu .cd, #sbx-slu tr[data-i]"); return x ? +x.dataset.i : -1; };
-    el.addEventListener("click", (e) => {
-      if (Date.now() - eatClick < 80) return; const b = e.target.closest("button"), i = at(e.target);
-      if (i >= 0) return pick(i); if (!b) return;
-      if (b.dataset.f) change(() => nat.querySelector(`#forms [data-f="${b.dataset.f}"]`).click()); else if (b.dataset.sort !== undefined) { sort = sort === b.dataset.sort ? "" : b.dataset.sort; draw(); } else if (b.dataset.do) press(b.dataset.do);
-    });
-    el.addEventListener("pointerover", (e) => { if (e.pointerType !== "mouse" || drag || sel < 0) return; const i = at(e.target); if (i !== over) { over = i; mark(); } });
-    el.addEventListener("keydown", (e) => { if (e.key === "Escape" && sel >= 0) { sel = over = -1; draw(); } });
-    const lift = () => { if (!drag) return; drag.live = true; sel = drag.i; over = -1; const m = men[ord[drag.i]], g = document.createElement("div"); g.id = "sbx-slu-ghost"; g.textContent = last(m); document.body.append(g); drag.g = g; drag.roll = setInterval(() => { if (!drag?.live) return; const up = 70 - drag.y, dn = drag.y - (innerHeight - 70), by = up > 0 && drag.y < drag.y0 - 20 ? -up : dn > 0 && drag.y > drag.y0 + 20 ? dn : 0; if (by) { scrollBy(0, by / 4); put(drag.x, drag.y); } }, 16); put(drag.x, drag.y); mark(); if (drag.touch) try { navigator.vibrate?.(15); } catch (_) {} };
-    const put = (x, y) => { drag.g.style.transform = `translate(${x}px,${y}px) translate(-50%,-130%)`; const i = at(document.elementFromPoint(x, y)), o = i === drag.i ? -1 : i; if (o !== over) { over = o; mark(); } };
-    const end = (drop) => { if (!drag) return; clearTimeout(drag.t); const d = drag; drag = null; clearInterval(d.roll); d.g?.remove(); if (!d.live) return; eatClick = Date.now(); const to = over; sel = over = -1; if (drop && to >= 0 && to !== d.i) move(d.i, to); else draw(); };
-    el.addEventListener("pointerdown", (e) => { if (e.button || drag) return; const i = at(e.target); if (i < 0) return; const touch = e.pointerType !== "mouse"; drag = { i, id: e.pointerId, x: e.clientX, y: e.clientY, y0: e.clientY, touch, live: false }; if (touch) drag.t = setTimeout(lift, 220); });
-    addEventListener("pointermove", (e) => { if (!drag || e.pointerId !== drag.id) return; const far = Math.hypot(e.clientX - drag.x, e.clientY - drag.y); if (!drag.live) { if (drag.touch) { if (far > 9) { clearTimeout(drag.t); drag = null; } return; } if (far < 6) return; drag.x = e.clientX; drag.y = e.clientY; lift(); } drag.x = e.clientX; drag.y = e.clientY; put(e.clientX, e.clientY); });
-    addEventListener("pointerup", (e) => { if (drag && e.pointerId === drag.id) end(true); }); addEventListener("pointercancel", (e) => { if (drag && e.pointerId === drag.id) end(false); });
-    document.addEventListener("touchmove", (e) => { if (drag?.live) e.preventDefault(); }, { passive: false }); el.addEventListener("contextmenu", (e) => { if (drag?.touch) e.preventDefault(); });
-    el.addEventListener("dragstart", (e) => e.preventDefault());
-  }
-
-  const root = document.documentElement; let wired = null;
-  function tick() {
-    const own = /^#\/lineup/.test(location.hash) && document.querySelector("#view .lineup"), off = get(KEY) === "off" || !wanted();
-    if (!own || !own.querySelector("#pitchmap .spot") || !$("lsave") || !$("lauto") || off) {
-      root.classList.remove("sbx-slu-on"); $("sbx-slu")?.remove(); if (drag) { drag.g?.remove(); clearTimeout(drag.t); clearInterval(drag.roll); drag = null; } nat = null; html = "";
-      if (own && off && wanted() && !$("sbx-slu-back")) { const b = document.createElement("button"); b.id = "sbx-slu-back"; b.type = "button"; b.className = "btn"; b.textContent = "🧩 Use the Club Kit lineup builder"; b.onclick = () => { set(KEY, null); tick(); }; own.before(b); } else if (!own || !off) $("sbx-slu-back")?.remove();
-      return;
-    }
-    $("sbx-slu-back")?.remove();
-    if (own !== nat || !$("sbx-slu")) {
-      if (own !== nat) { nat = own; ord = []; past = []; sel = over = -1; msg = bad = ""; html = ""; const o = read(); if (!o) { root.classList.remove("sbx-slu-on"); nat = null; return; } ord = [...o]; saved = snap(); heard.disconnect(); heard.observe($("lmsg"), { childList: true, characterData: true, subtree: true, attributes: true }); }
-      const el = document.createElement("div"); el.id = "sbx-slu"; nat.before(el); html = ""; if (wired !== el) { wire(el); wired = el; } root.classList.add("sbx-slu-on");
-    }
-    if (!drag?.live) draw();
-  }
-  const CSS = `html.sbx-slu-on #view .lineup{display:none!important}#sbx-slu{margin-top:10px;color:var(--ink);font:14px/1.3 var(--f-body,system-ui,sans-serif);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#sbx-slu button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}#sbx-slu button:focus-visible{outline:3px solid #f5b301;outline-offset:1px}#sbx-slu button[disabled]{opacity:.4;cursor:default}
-#sbx-slu .top{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:space-between;margin-bottom:10px}#sbx-slu .forms,#sbx-slu .acts{display:flex;flex-wrap:wrap;gap:6px}#sbx-slu .top button{min-height:40px;padding:0 13px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;white-space:nowrap}#sbx-slu .top button:not([disabled]):hover{border-color:#446041}#sbx-slu .forms [aria-pressed="true"]{background:#446041;border-color:#446041;color:#fff}
-#sbx-slu .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:16px;align-items:start}#sbx-slu .pitch{position:relative;container-type:inline-size;aspect-ratio:68/74;background:repeating-linear-gradient(180deg,#3b8d3c 0 10%,#368437 10% 20%);border:3px solid #2c6e2d;border-radius:12px;overflow:hidden}#sbx-slu .pitch svg{position:absolute;inset:0;width:100%;height:100%}
-#sbx-slu .cd{display:flex;flex-direction:column;gap:2px;width:16.6cqw;padding:4px 6px 5px;border-radius:8px;background:#0e1b33;color:#fff;border:2px solid #ffffffd0;box-shadow:0 2px 6px #0007;touch-action:manipulation;cursor:grab}#sbx-slu .pitch .cd{position:absolute;transform:translate(-50%,-50%);z-index:1}#sbx-slu .cd .hd{display:flex;justify-content:space-between;align-items:center;gap:2px}#sbx-slu .cd b{font-size:11px;color:#ffd34d;letter-spacing:.04em}#sbx-slu .cd i{font:800 14px/1.25 var(--f-body,system-ui);padding:0 5px;border-radius:5px;background:color-mix(in srgb,var(--c) 72%,#000);color:#fff}#sbx-slu .cd em{font:700 13px/1.2 var(--f-body,system-ui);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#sbx-slu .bars{display:flex;gap:2px;height:22px;align-items:flex-end}#sbx-slu .bars u{flex:1;height:100%;border-radius:2px;background:linear-gradient(0deg,var(--c) var(--h),#ffffff22 var(--h));text-decoration:none}#sbx-slu .bars u.lit{outline:1.5px solid #ffd34d}
-#sbx-slu .cd:hover{border-color:#ffd34d}#sbx-slu .cd.sel{border-color:#ffd34d;box-shadow:0 0 0 3px #ffd34d;z-index:3}#sbx-slu .cd.over{background:#1d5c2c;border-color:#fff;box-shadow:0 0 0 3px #fff;z-index:4}#sbx-slu .cd.up{opacity:.45}
-#sbx-slu .bench{margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2)}#sbx-slu .bench small{display:block;margin:0 2px 6px;font-size:12px}#sbx-slu .bench>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#sbx-slu .cd.bn{width:auto;background:#3b4560}
-#sbx-slu .cmp{min-height:66px;padding:8px 11px;margin-bottom:8px;border:1px solid var(--line);border-left:5px solid #446041;border-radius:8px;background:var(--panel-2)}#sbx-slu .cmp p{margin:0}#sbx-slu .cmp div{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:5px}#sbx-slu .cmp span{padding:1px 7px;border-radius:5px;border:1px solid var(--line);background:var(--panel);font-size:12.5px}#sbx-slu .cmp .up{background:#15803d;border-color:#15803d;color:#fff}#sbx-slu .cmp .dn{background:#b91c1c;border-color:#b91c1c;color:#fff}
-#sbx-slu .tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}#sbx-slu table{width:100%;border-collapse:collapse;table-layout:fixed;margin:0;font-variant-numeric:tabular-nums}#sbx-slu th,#sbx-slu td{padding:0!important;border:0!important;border-bottom:1px solid var(--line)!important;text-align:center;background:none;color:inherit;height:35px;text-transform:none;letter-spacing:0}#sbx-slu .sn{width:25%;text-align:left}#sbx-slu thead th{background:#446041;color:#fff}#sbx-slu thead button{width:100%;min-height:40px;display:grid;place-items:center;font:700 12px var(--f-body,system-ui);color:#fff}#sbx-slu thead .sn button{place-items:center start;padding-left:10px}#sbx-slu thead th[aria-sort="descending"]{background:#ffd34d}#sbx-slu thead th[aria-sort="descending"] button{color:#111}
-#sbx-slu tbody tr{cursor:grab}#sbx-slu tbody .sn button{display:flex;align-items:center;gap:6px;width:100%;height:35px;padding:0 4px 0 6px;font:700 13px var(--f-body,system-ui);white-space:nowrap;overflow:hidden}#sbx-slu tbody small{flex:none;width:33px;padding:2px 0;border-radius:4px;text-align:center;font:800 10.5px var(--f-body,system-ui);color:#fff;background:#64748b}#sbx-slu .p-GK{background:#b45309}#sbx-slu .p-DEF{background:#1d4ed8}#sbx-slu .p-MID{background:#15803d}#sbx-slu .p-FWD{background:#b91c1c}
-#sbx-slu td span{display:grid;place-items:center;height:27px;margin:0 2px;border-radius:5px;font-weight:700;font-size:13px;background:color-mix(in srgb,var(--c,transparent) 26%,var(--panel));border-bottom:3px solid var(--c,transparent)}#sbx-slu td.lit span{background:color-mix(in srgb,var(--c,#16a34a) 55%,var(--panel))}#sbx-slu .pts span{border:0;background:none;color:#15803d}#sbx-slu tr.first th,#sbx-slu tr.first td{border-top:3px solid #446041!important}#sbx-slu tbody tr:hover{background:var(--panel-2)}#sbx-slu tbody tr.sel{background:#ffe9a3;color:#111}#sbx-slu tbody tr.over{background:#bfe5c6;color:#111}
-#sbx-slu .how{margin:7px 2px 0;font-size:13px}#sbx-slu .save{display:flex;align-items:center;gap:12px}#sbx-slu .save span{font-weight:700}#sbx-slu .save .bad{color:#b91c1c}#sbx-slu .top .save button{min-height:40px;padding:0 18px;border-color:#c8102e;background:#c8102e;color:#fff;font-weight:800}#sbx-slu .own{font-size:13px;text-decoration:underline;min-height:32px;padding:6px 2px}#sbx-slu-back{margin:10px 0}
-#sbx-slu-ghost{position:fixed;left:0;top:0;z-index:2147483000;pointer-events:none;padding:8px 14px;border-radius:9px;background:#ffd34d;color:#111;font:800 15px system-ui,sans-serif;box-shadow:0 6px 18px #0008}
-@media(min-width:601px){#sbx-slu .top{position:sticky;top:0;z-index:6;padding:6px 0;background:var(--bg,var(--panel))}}@media(min-width:901px){#sbx-slu .left{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:10px;align-items:start}#sbx-slu .bench{margin:0;padding:7px 6px}#sbx-slu .bench>div{grid-template-columns:minmax(0,1fr)}#sbx-slu .grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}@media(min-width:1180px){html.sbx-slu-on main#view{max-width:1400px}}@media(max-width:900px){#sbx-slu .grid{grid-template-columns:minmax(0,1fr)}#sbx-slu .pitch{max-width:640px;margin:0 auto;width:100%}}
-@media(max-width:600px){#sbx-slu .top{gap:6px}#sbx-slu .save:not(.on){width:100%;justify-content:flex-end}#sbx-slu .save.on{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:900;justify-content:space-between;padding:8px 8px 8px 14px;border-radius:12px;background:#0e1b33;color:#fff;box-shadow:0 4px 18px #0008}#sbx-slu .save.on .bad{color:#ffb4b4}#sbx-slu .top .save button{min-height:44px}#sbx-slu:has(.save.on){padding-bottom:70px}#sbx-slu .forms{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;width:100%}#sbx-slu .forms button{padding:0;font-size:12.5px;letter-spacing:-.02em}#sbx-slu .acts{width:100%}#sbx-slu .acts button{flex:1;padding:0 6px}#sbx-slu .cd{padding:2px 3px 3px;border-width:1.5px;gap:1px;border-radius:6px;width:16cqw}#sbx-slu .cd b{font-size:9.5px;letter-spacing:0}#sbx-slu .cd i{font-size:12px;padding:0 3px}#sbx-slu .cd em{font-size:11.5px}#sbx-slu .bars{height:15px;gap:1px}#sbx-slu .bench{padding:6px}#sbx-slu .bench>div{gap:5px}#sbx-slu .right{margin-top:-6px}#sbx-slu .sn{width:31%}#sbx-slu tbody .sn button{padding:0 1px 0 2px;gap:3px;font-size:11.5px;letter-spacing:-.02em}#sbx-slu tbody small{width:26px;font-size:9.5px}#sbx-slu td span{margin:0 1px;font-size:12px}#sbx-slu thead button{font-size:9px;letter-spacing:-.05em}#sbx-slu thead th{letter-spacing:0!important}#sbx-slu thead .sn button{font-size:12px;padding-left:5px}#sbx-slu th,#sbx-slu td{height:38px}#sbx-slu tbody .sn button{height:38px}}`;
-  const st = document.createElement("style"); st.id = "sbx-slu-css"; st.textContent = CSS; (document.head || root).append(st);
-  addEventListener("hashchange", () => setTimeout(tick, 60)); setInterval(() => { if (!document.hidden) tick(); }, 300); tick();
 })();
 
 }
@@ -2049,7 +2834,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.467.0";   // filled in by the build
+  const KIT_VERSION = "1.468.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -2215,8 +3000,17 @@ const SBX_TABLET = true;
     ["cstory", "📖 Our story: a club's quote under its name and a small button that opens its story. On your own club, the same button is where you write yours"],
     ["challas", "⚔️ Challenge as: on another club's page, a row of your clubs under SmallBall's matchup to switch who you play as without leaving the page (✓ same stars, ⏳ when each can play), and a 🧢 Playing as pill that follows you down the page"],
     ["newgm", "⚔️ New Games page (Quick challenge and History): Quick challenge first, tabs for ProLeague, User Leagues and Tournaments, and 📜 History with every game your club has played. Off = the old Games page (off to start)"],
-    // ⚾⚽ The flip button itself is sport.js, which also runs on the soccer page. The switch shows up when soccer opens.
-    ...(sportOpen() ? [["sport", "⚾⚽ Baseball and soccer button by SmallBall's logo: one click flips to the same page in the other game"]] : []),
+    // ⚾⚽ The flip button itself is sport.js, which also runs on the soccer page. The switch shows up when soccer opens. The soc… switches are read by the
+    // soccer-*.js files on SmallBall Soccer's page, where this kit doesn't run.
+    ...(sportOpen() ? [["sport", "⚾⚽ Baseball and soccer button by SmallBall's logo: one click flips to the same page in the other game"],
+      ["soclook", "⚽ 2005 look on SmallBall Soccer's pages, in green. The 2005 / SmallBall buttons at the bottom of every soccer page do the same"],
+      ["socskins", "⚽🏖 Soccer pitches: matches play on the Beach or the Street, full page on a computer, with the camera moving in on attacks. Pitch, Full page and Attack zoom are in the match's own button row. Off = SmallBall's own pitch and buttons"],
+      ["soccast", "⚽🎯 Soccer SmallCast: shot maps, match stats and the latest moments in a match's scoreboard, and a tail behind the ball"],
+      ["socgoals", "⚽🎉 Soccer goal celebrations: a close-up by the corner flag after each goal, over before the kick-off"],
+      ["soclineup", "⚽🧩 Soccer lineup builder: drag your men between the pitch and the bench with every skill in view. Saving is still SmallBall's own Save button"],
+      ["socst", "⚽👟 Soccer trainer layout: the whole field, your men and the buttons on one screen, TP pies under every man and a Skill board. Off = SmallBall's own layout in both trainers"],
+      ["socdt", "⚽⭐ Soccer trainer layout in the Deluxe Trainer too, with zoom and swipe between its stations"],
+      ["socspeed", "⚽⏩ Soccer trainer speed: 1×, 2× and 3× buttons in both soccer trainers. Same TP and same gains for each rep, just sooner"]] : []),
     ["games05", "🏠 New Games page layout: doors, boxes and tables like the Leagues page, in the 2005 look or Modern. ↩ Today's layout on the page turns it back too"],
     ["gamedue", "⚡ Game due on the Games page: a small bar above the tabs when any club of yours has a tournament, Hill, Lockout League or CFB Playoff game to start, with ▶ Play as that club (switches the club and opens the opponent; you press SmallBall's Play), plus a 🏟 Leagues tab"],
     ["school", "🎓 School chips: a club that plays in the SmallBall College League wears its school next to its name, in the school's colors, on its club page and in SmallBall's own lists. 🔥 marks a rival of a school you play for"],
@@ -2242,7 +3036,7 @@ const SBX_TABLET = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["sport", "lnf", "games05", "team05", "hmpage", "wwagon", "coach", "cardmsg", "supsug", "sbsnask", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ballcam", "vdance", "hrfw", "btrail", "livepark", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "sbmlb", "scl", "sclpark", "school", "nofs", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "qdraw", "tcodes", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "chal", "gamestabs", "cstory", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["sport", "soclook", "socskins", "soccast", "socgoals", "soclineup", "socst", "socdt", "socspeed", "lnf", "games05", "team05", "hmpage", "wwagon", "coach", "cardmsg", "supsug", "sbsnask", "newgm", "fanmode", "grumpy", "wspeed", "easyw", "ballcam", "vdance", "hrfw", "btrail", "livepark", "ezchips", "wlive", "tpalert", "phdt", "phst", "stchalk", "awake", "dkslim", "mysb", "mystart", "daylead", "sbsnch", "sky", "wnpop", "gamedue", "sbmlb", "scl", "sclpark", "school", "nofs", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "qdraw", "tcodes", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "plhq", "chal", "gamestabs", "cstory", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxpop", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["mystart", "newgm", "fanmode", "sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble", "tpalert", "grumpy", "supsug", "mview"];   // the few features that start off
   // ⚾ Everyone lands on Home Plate (Benton, Dec 27 2026: "This is the home page everyone should land on"). My SmallBall was the start page until
   // then, so a saved "on" is cleared once; whoever turns it back on after that keeps it.
@@ -6061,8 +6855,9 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
     ["every", "🌐 Every page", "The top menu, the club bar, the bottom-left 🧰 Club Kit button and the bottom-right chips.", ["hmpage", "team05", "wwagon", "mysb", "mystart", "tabs", "selector", "allclubs", "tixinv", "qdraw", "alert", "totop", "explorer", "clans", "mdock", "cchat", "alerts", "radio", "skinbtn", "sbsn", "sbsnch", "sbsnask"]],
     ["clubpage", "🏠 Club page", "What shows on your own club's page and other clubs' pages.", ["dash", "season", "tier", "train", "notes", "teamtabs", "games", "stattrends", "sbsnvids", "sbsnout", "pog", "nohit", "daylead", "achtidy", "parks", "opps", "compare", "recap", "plmove", "cstory", "challas", "scout"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["sqcards", "squadtp", "lnf", "squadview", "mood", "grades", "hotcold", "pitching", "ptags", "builder", "optimizer", "rotate"]],
-    ["lists", "📋 Games, Leagues & Explorer", "SmallBall's Games page, the Leagues page and Team Explorer.", ["sport", "games05", "newgm", "gamedue", "sbmlb", "scl", "gamestabs", "gmsel", "dlgclub", "plscout", "plhq", "chal", "gstars", "livebar", "newclub", "explook"]],
+    ["lists", "📋 Games, Leagues & Explorer", "SmallBall's Games page, the Leagues page and Team Explorer.", ["games05", "newgm", "gamedue", "sbmlb", "scl", "gamestabs", "gmsel", "dlgclub", "plscout", "plhq", "chal", "gstars", "livebar", "newclub", "explook"]],
     ["games", "📰 Box scores & spoilers", "Box scores, countdowns and spoiler control.", ["box", "boxpop", "gtidy", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze"]],
+    ["soccer", "⚽ Soccer", "The flip button, and the kit's pieces on SmallBall Soccer's own pages. Open or reload a soccer page to see a change.", ["sport", "soclook", "socskins", "soccast", "socgoals", "soclineup", "socst", "socdt", "socspeed"]],
     ["trainer", "🏋️ Trainer", "The trainer page and the Trainer’s Assistant Kit.", ["tplan", "tboard", "trails", "tnames", "tcodes", "sky", "nochase", "bumprest", "keeprest", "bgtrain", "tpalert", "phdt", "phst", "awake", "dkslim", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "stpp", "stchalk", "coach", "trnlook", "trnzoom", "fitscreen", "nofs"]],
     ["player", "📺 Game player", "The game you're watching: SmallCast, clips, sizes and speeds.", ["cast", "castwings", "mcast", "clip", "wspeed", "easyw", "ballcam", "vdance", "hrfw", "btrail", "livepark", "ezchips", "wlive", "wspot", "spdhide", "rvinn", "bigp", "smooth", "sprfx", "uniclash", "sclpark", "bobble", "kcards", "kboth", "flight", "hrboard", "pitchln", "ptrack", "mview"]],
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill and tournaments: the kit's own pages and cards.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live"]],
@@ -6323,6 +7118,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.468.0", d: "Jan 1", k: "big", t: "⚽ CLUB KIT SOCCER", sw: ["socskins", "soccast", "socgoals", "soclineup", "socst"], items: ["⚽ <b>The Club Kit comes to SmallBall Soccer.</b> Press the soccer ball by SmallBall's logo and the soccer pages wear the green 2005 look.", "🏖 <b>Matches on the Beach or the Street</b>, across the whole page on a computer. The camera moves in when an attack gets near the goal. Pick your pitch in the match's button row.", "🎯 <b>Shot maps in the scoreboard</b>, with match stats and a tail behind the ball. 🎉 After a goal, the scorer celebrates by the corner flag.", "🧩 <b>A lineup builder</b>: drag men between the pitch and the bench with every skill in view.", "👟 <b>One-screen soccer trainers</b>, Standard and Deluxe, with TP pies and a Skill board. Your men now rest when you open it, and nobody trains until you send him out (Trainer settings can change that).", "It is brand new, so some of it may act up. Each piece has its own switch in ⚙ All settings, under ⚽ Soccer."], mob: ["⚽ <b>The Club Kit comes to SmallBall Soccer.</b> Press the soccer ball by SmallBall's logo and the soccer pages wear the green 2005 look.", "🏖 <b>Matches on the Beach or the Street</b> under the players. Pick your pitch in the match's button row.", "🎯 <b>Shot maps in the scoreboard</b>, with match stats and a tail behind the ball. 🎉 After a goal, the scorer celebrates by the corner flag.", "🧩 <b>A lineup builder</b>: drag men between the pitch and the bench with every skill in view.", "👟 <b>One-screen soccer trainers</b>, Standard and Deluxe, with TP pies and a Skill board. Your men now rest when you open it, and nobody trains until you send him out (Trainer settings can change that).", "It is brand new, so some of it may act up. Each piece has its own switch in ⚙ All settings, under ⚽ Soccer."] },
     { v: "1.467.0", d: "Jan 1", k: "big", items: ["🏆⚽ <b>Keep the Cup, the soccer ladder, is open.</b> It’s Hold the Hill, but soccer: one club holds the Cup, and everybody below can charge up and take it. Open your own soccer club’s page and press <b>Sign up this club</b>. Later, a club you can charge has a <b>⚔️ Charge</b> button on its page. The ladder is at smallball.club/cup."] },
     { v: "1.466.2", d: "Jan 1", k: "fix", items: ["👆 Soccer trainers on phones and iPads, in the Lab: tap a man, then the station you want him at. Every man has his own rest spot, the Deluxe Trainer opens first for clubs that own it, and you can zoom and swipe between its stations. The Skill Board sorts."] },
     { v: "1.466.1", d: "Jan 1", k: "fix", items: ["📍 Soccer trainer on phones and iPads, in the Lab: four permanent stations (Shooting line with a keeper, Dribble box, Passing circle, 1-on-1) instead of the drill row."] },
