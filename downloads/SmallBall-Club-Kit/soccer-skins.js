@@ -220,10 +220,10 @@ void main(){vec2 q=uv*sz; vec3 m=texture(M,uv).rgb;
       await new Promise((f) => setTimeout(f, n ? 700 : 0)); let bad = 0;
       for (let i = copies.length - 1; i >= 0; i--) { const { ref, b, px } = copies[i], c = ref.deref(); if (!c) { kept -= px; copies.splice(i, 1); continue; }
         try { if (look(c)) continue; bad++; if (c.width === b.width && c.height === b.height) c.getContext("2d").putImageData(b, 0, 0); } catch (_) {} }
-      if (bad) try { backdrop(true); } catch (_) {}
+      if (bad) try { backdrop(true); window.__sbxSmooth?.reset(); } catch (_) {}
       fine = bad ? 0 : fine + 1;
     }
-    probe = null; healing = false;
+    window.__sbxSmooth?.reset(); probe = null; healing = false;
   }
   setInterval(() => {
     if (document.hidden || healing) return; if (!copies.length) return;
