@@ -154,7 +154,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.473.0";   // filled in by the build
+  const KIT_VERSION = "1.473.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4447,6 +4447,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.473.1", d: "Jan 2", k: "fix", sw: ["socskins"], items: ["⚽ If your browser's graphics restart during a soccer match, the men, goals and pitch come back by themselves in a few seconds. Before, they stayed gone until you reloaded."] },
     { v: "1.473.0", d: "Jan 2", sw: ["socleagues"], items: ["⚽🏟 <b>Soccer's Leagues page now matches baseball's,</b> box for box: the same doors, buttons, tables and star leagues.", "🟢 <b>User Leagues has its own soccer page,</b> behind the green door: Keep the Cup, who's on the ladder, and your spot.", "🟣 <b>Challenges and Achievements comes to soccer,</b> behind the purple door: the countries your club has beaten, every SmallBall achievement and what's closest, and who has beaten the most clubs."] },
     { v: "1.472.0", d: "Jan 2", sw: ["socdrills"], items: ["🧤 <b>Putting a man in goal is easy now (soccer, Standard Trainer).</b> Click the goal, pick Keeper in the list, or drop him anywhere in the orange Keeper box. He goes straight in, and the old keeper rests.", "🎯 <b>Soccer shooting line:</b> the first man shoots until he’s out of TP or maxed. Two wait on deck, and the next one steps up by himself.", "🔶 <b>Soccer dribble box</b> trains Dribbling, Driving, Running and Reaction, also with Boots Off on. 1-on-1 and the Passing circle train Intercepting.", "⭐ <b>Soccer Deluxe Trainer panel:</b> click a man and his card opens. Send him from any tab. In Stations, click one to zoom in; empty stations are small and gray."] },
     { v: "1.471.0", d: "Jan 2", items: ["⭐ <b>2005 star stacks are the normal stars in the 2005 look.</b> The little stacks of stars, with the decimal beside them, now show on your club buttons, game lists and every other spot that had a star chip. The Modern look keeps its chips, and if you picked a star style yourself, yours stays. Change it any time in ⚙ → <b>⭐ Star style</b>, or tap any star rating to flip to chips and back."] },
