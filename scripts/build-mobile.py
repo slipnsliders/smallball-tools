@@ -74,11 +74,11 @@ def build(ed, v):
         "// ==/UserScript==\n"
         + e["note"]
     )
-    # ⚽ On SmallBall Soccer's page only sport.js (the ⚾/⚽ flip button) and soccer-speed.js (trainer speed) run. Everything else is for baseball and stays in the block below.
+    # ⚽ On SmallBall Soccer's page only sport.js (the ⚾/⚽ flip button), soccer-speed.js (trainer speed) and soccer-logos.js (club logos) run. Everything else is for baseball and stays in the block below.
     # 🧪 Phone and iPad Lab only (?sbx_lab=1): soccer's trainer drills and its one-screen ST++ layout, and the lineup builder.
     soc = "".join(open(os.path.join(ROOT, "club-kit", "lab", f), encoding="utf-8").read() + "\n" for f in ("soccer-drills.js", "soccer-st.js", "soccer-lineup.js"))
     lab = 'if ((() => { try { const q = /[?&#]sbx_lab=([01])\\b/.exec(location.href); if (q) localStorage.setItem("sbx-lab", q[1]); return /^\\/soccer(?:\\/|$)/.test(location.pathname) && localStorage.getItem("sbx-lab") === "1"; } catch (_) { return false; } })()) {\n' + soc + "}\n"
-    body = [read("sport.js"), read("soccer-speed.js"), lab, "if (!/^\\/soccer(?:\\/|$)/.test(location.pathname)) {\n"]
+    body = [read("sport.js"), read("soccer-speed.js"), read("soccer-logos.js"), lab, "if (!/^\\/soccer(?:\\/|$)/.test(location.pathname)) {\n"]
     for p in e["parts"]:
         if p == "FLAG":
             body.append(e["flag"] + "\n")
