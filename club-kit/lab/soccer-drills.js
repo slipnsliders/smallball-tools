@@ -13,8 +13,8 @@
   const SK = ["runPower", "kickPower", "aim", "dribble", "drive", "intercept", "reaction", "jumpSkill", "catchSkill"], KEEP = ["jumpSkill", "catchSkill"], AIMS = ["kickPower", "aim"];
   // max: how many men a station takes. Places are the page's own field spots: goal line x -50 to midfield x 10, y -30 to 34
   const DRILLS = {
-    open: { name: "Open field", use: ["Press Send all and everyone spreads out over the whole field.", "Or tap men one at a time to send only the ones you want. Tap a man again to rest him.", "Your stations come back when you turn this off in Trainer settings."], tip: "SmallBall's own free practice. Every skill trains.", at: [] },
-    stations: { name: "Stations", use: ["Pick a station, then the men you want there. Press a man again to rest him.", "Shooting line: one man shoots while two wait on deck. They take turns, with or without a keeper.", "Rotate moves men on to the next station. Or carry a man there yourself."], tip: "Four stations, all running at once. Each one trains its own skills.", at: [
+    open: { name: "Open field", use: ["Press Send all and everyone spreads out over the whole field.", "Or pick a man, then where you want him.", "Your stations come back when you turn this off in Trainer settings."], tip: "SmallBall's own free practice. Every skill trains.", at: [] },
+    stations: { name: "Stations", use: ["Pick a man, then the station you want him at. He goes nowhere until you pick one.", "Shooting line: one man shoots while two wait on deck. They take turns, with or without a keeper.", "Rotate moves men on to the next station. Or carry a man there yourself."], tip: "Four stations, all running at once. Each one trains its own skills.", at: [
       { name: "Shooting line", box: 1, x: -39, y: 0, reps: ["kickPower", "aim"], max: 3 },
       { name: "Dribble box", sq: 1, x: -6, y: -18, r: 10, reps: ["dribble", "drive", "intercept"], job: "drive", max: 4 },
       { name: "Passing circle", x: -14, y: 2, r: 9, reps: ["kickPower", "aim", "intercept"], job: "", max: 5 },
@@ -71,7 +71,7 @@
   // You pick a station, then tap men into it. Everyone you didn't pick rests. picks is the one list everything else follows.
   // a man on his own shoots from two spots in turn: standing still on one, he never gave the keeper time for a single save
   const SOLO = [[-37.5, -5], [-37.5, 5]], LINE = [[-39.5, 0], [-36.4, 2.2], [-34.4, 4.4]], COL = ["#ffd34d", "#ff9ad5", "#5cc8ff", "#86efac"], GOAL = "#ffa45c", LAST = "sbx-soc-last";
-  let picks = { g: DRILLS[drill].at.map(() => []), goal: -1 }, aim = drill === "open" ? "play" : "g0", calls = 0, busy = false, at0 = 0, whose = "";
+  let picks = { g: DRILLS[drill].at.map(() => []), goal: -1 }, calls = 0, busy = false, at0 = 0, whose = "";
   const def = () => DRILLS[drill], has = () => def().at.length > 0, full = (g) => picks.g[g].length >= def().at[g].max, fullNote = (g) => `${def().at[g].name} is full (${def().at[g].max} men). Take someone out first.`, none = () => ({ g: def().at.map(() => []), goal: -1 });
   const spot = (i) => { if (!has()) { const s = T()?.field?.station(i); return s === "goal" || s === "play" ? s : ""; } const g = picks.g.findIndex((l) => l.includes(i)); return g >= 0 ? "g" + g : picks.goal === i ? "goal" : ""; };
   const short = (i) => T().club.men[i].name.trim().split(/\s+/).pop();
@@ -80,7 +80,7 @@
   const empty = () => picks.goal < 0 && !picks.g.some((l) => l.length);
   function choose(id) {
     if (!DRILLS[id] || id === drill) return draw(); try { id === "open" ? localStorage.setItem(OPEN, "1") : localStorage.removeItem(OPEN); } catch (_) {}
-    stop(); calls++; busy = false; drill = id; note = ""; dropped.clear(); picks = none(); aim = has() ? "g0" : "play"; if (has()) sync(); else T()?.field?.setBalls?.(Math.min(3, T().club.balls ?? 3)); draw();
+    stop(); calls++; busy = false; drill = id; note = ""; dropped.clear(); picks = none(); if (has()) sync(); else T()?.field?.setBalls?.(Math.min(3, T().club.balls ?? 3)); draw();
   }
   // take him out of wherever he is, then put him in v. False = no room or no TP
   function place(i, v) {
@@ -94,11 +94,6 @@
     if (v === "goal") picks.goal = i; else if (g >= 0) picks.g[g].push(i);
     sync(); draw(); return true;
   }
-  // a tap on a man: into the station you're filling, or back to the rest area if he's already there. A full station hands over to the next one
-  function pick(i) {
-    if (spot(i) === aim) return place(i, "rest"); if (!place(i, aim) || !has()) return;
-    if (aim === "goal" ? picks.goal >= 0 : full(+aim.slice(1))) { const n = picks.g.findIndex((l, g) => !full(g)); if (n >= 0) aim = "g" + n; } draw();
-  }
   function fill() {
     const t = T(); if (!t) return; note = ""; if (!has()) { out(); return draw(); }
     const free = t.club.men.map((m, i) => i).filter((i) => !spot(i) && t.club.men[i].tp >= 5).sort((a, b) => t.club.men[b].tp - t.club.men[a].tp);
@@ -107,7 +102,7 @@
     for (const i of free) { const room = picks.g.filter((l, g) => !full(g)); if (!room.length) break; room.reduce((a, x) => (x.length < a.length ? x : a)).push(i); }
     sync(); draw();
   }
-  function clear() { note = ""; picks = none(); if (has()) { aim = "g0"; sync(); } draw(); }
+  function clear() { note = ""; picks = none(); if (has()) sync(); draw(); }
   const recall = () => { const v = memory(), c = T()?.club; if (!v || !c) return null; const f = (n) => c.men.findIndex((m) => m.name === n && m.tp >= 5), g = v.g.map((l, n) => l.map(f).filter((i) => i >= 0).slice(0, def().at[n]?.max)); return g.length === def().at.length && g.some((l) => l.length) ? { g, goal: v.goal ? f(v.goal) : -1 } : null; };
   function again() { const v = recall(); if (!v) return; note = ""; picks = v; sync(); draw(); }
   // send everyone where the list says, then start the drill with the men who are out. Quick taps in a row start it once
@@ -127,7 +122,7 @@
   // you carried a man, or one ran out of TP: the list follows the field
   const off = new Map();
   function settle(t) {
-    const k = clubOf(t.club); if (k !== whose) { const first = !whose; whose = k; if (!first && has()) { stop(); calls++; busy = false; picks = none(); aim = "g0"; note = ""; } }
+    const k = clubOf(t.club); if (k !== whose) { const first = !whose; whose = k; if (!first && has()) { stop(); calls++; busy = false; picks = none(); note = ""; } }
     if (!has() || busy || window.__sbxSocSt?.arming || t.ground.hand || !isStNow || Date.now() - at0 < 1000) { off.clear(); return; }
     const f = t.field; let redo = false;
     for (let i = 0; i < 15; i++) {
@@ -243,7 +238,7 @@
   // a man carried somewhere else joins the group he was dropped in
   function follow() {
     const d = D; if (!d) return;
-    if (T()?.field !== d.f || !isST() || d.f.openAct !== d.act) { stop(); calls++; busy = false; picks = none(); aim = has() ? "g0" : "play"; return; }
+    if (T()?.field !== d.f || !isST() || d.f.openAct !== d.act) { stop(); calls++; busy = false; picks = none(); return; }
     for (const [i, [x, y, at]] of d.want) {
       if (Date.now() - at < 600 || d.ground.hand) continue; d.want.delete(i); if (d.f.station(i) !== "play") continue;
       let to = -1, near = 1e9; d.at.forEach((z, n) => { const q = z.box ? (x < -33.5 && Math.abs(y) < 20.2 ? -99 : 1e8) : Math.hypot(x - z.x, y - z.y) - z.r; if (q < near) { near = q; to = n; } });
@@ -315,10 +310,12 @@
     if (el.lastElementChild.textContent !== txt) el.lastElementChild.textContent = txt;
   }
   const tick = () => { const t = T(); isStNow = isST(); if (t) { hook(t.field); const k = t.field?.team && t.club?.men ? t.club.men.findIndex((m, i) => t.field.station(i) === "goal") : -1; if (k >= 0) keeper = k; if (t.field?.team && t.club?.men) settle(t); } if (!busy) follow(); try { grass(t?.ground); } catch (_) {} draw(); };
+  // which painted station a place on the field is in
+  const under = (x, y) => { if (!has()) return ""; if (x < -44.5 && Math.abs(y) < 9.2) return "goal"; const n = def().at.findIndex((z) => z.box ? x < -33.5 && Math.abs(y) < 20.2 : z.sq ? Math.max(Math.abs(x - z.x), Math.abs(y - z.y)) < z.r : Math.hypot(x - z.x, y - z.y) < z.r); return n < 0 ? "" : "g" + n; };
   // the stations you can fill, for the trainer's layout (soccer-st.js)
   const slots = () => { const t = T(), c = t?.club.men || [], on = (v) => c.map((m, i) => i).filter((i) => spot(i) === v), goal = { v: "goal", name: "Goal", icon: "🧤", reps: KEEP, max: 1, col: GOAL, men: on("goal") };
     if (has()) { const l = def().at.map((z, n) => ({ v: "g" + n, name: z.name, icon: z.box ? "🎯" : z.duel ? "⚔️" : z.sq ? "🔶" : "⚽", reps: z.duel ? ["dribble", "drive", "intercept"] : z.reps, max: z.max, col: COL[n], men: picks.g[n] })); l.splice(1, 0, { ...goal, name: "Keeper" }); return l; } return [goal, { v: "play", name: "On the field", icon: "⚽", reps: SK.filter((k) => !KEEP.includes(k) && !(boots && NORUN.includes(k))), max: 15, col: COL[0], men: on("play") }]; };
-  window.__sbxSocDrills = { choose, rotate, place, pick, fill, clear, again, spot, slots, get on() { return D; }, get id() { return drill; }, turns, get note() { return note; }, get aim() { return aim; }, set aim(v) { if (slots().some((z) => z.v === v)) { aim = v; note = ""; } }, get picking() { return has(); }, get last() { return has() && empty() && !!recall(); },
+  window.__sbxSocDrills = { choose, rotate, place, fill, under, clear, again, spot, slots, get on() { return D; }, get id() { return drill; }, turns, get note() { return note; }, get picking() { return has(); }, get last() { return has() && empty() && !!recall(); },
     get boots() { return boots; }, set boots(v) { setBoots(v); },
     guide: () => { const d = def(); return { name: d.name, tip: tip(), use: has() || !boots ? d.use : [...d.use.slice(0, 2), "👟 Boots Off is on: Running and Reaction earn nothing and cost no TP. Press it again to train them."] }; } };
   tick(); setInterval(() => { if (!document.hidden) tick(); }, 500);
