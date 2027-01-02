@@ -41,7 +41,7 @@ const DEFAULTS = {
   MARGINS: ['1,2,3', 'Goals you must win by when you charge 1, 2, 3 spots up'],
   DRAW_RULE: ['HOLD', 'HOLD = a draw keeps the defender in place; REPLAY = play another match'],
   LOSS_DROP: ['reach', 'Lose a charge and you drop this many spots: reach = as many as you reached up, or a number'],
-  MATCH_HOURS: [3, 'Hours to play and report a charge'],
+  MATCH_HOURS: [1, 'Hours to start a charge (like the Hill). Use 3 if MATCH_FILE is OFF, because then the score has to be reported by then too'],
   FINAL_HOURS: [24, 'Hours to play the opening match for the Cup, from the season start'],
   REPORT_WAIT_MINUTES: [25, 'Wait after the challenger reports before the result posts, so the defender can say if the score is wrong'],
   REMATCH_WAIT_HOURS: [24, 'Hours before the same two clubs can meet again'],
@@ -60,8 +60,8 @@ const DEFAULTS = {
   MIN_CLUB_NO: [1000, 'Lowest real soccer club number'],
   PLAY_LINK: ['https://play.smallball.com/soccer#/club/', 'A soccer club\'s page: the club number goes on the end'],
   MATCH_FILE: ['https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/docs/soccer/matches.json', 'Public file of finished soccer matches: charges settle from it by themselves, and the form is the backup. OFF = scores come from the form only'],
-  MATCH_SHOW_HOURS: [2, 'Only with MATCH_FILE: longest time a match takes to show. A charge is called off once the file has been read this long after its deadline'],
-  MATCH_FILE_PATIENCE_HOURS: [6, 'Only with MATCH_FILE: call the charge off this long after its deadline even if the file has stopped updating'],
+  MATCH_SHOW_HOURS: [0.5, 'Only with MATCH_FILE: longest time from pressing the button to the end of the showing (real ones took 12 to 19 minutes). A charge is called off once the file has been read this long after its deadline'],
+  MATCH_FILE_PATIENCE_HOURS: [6, 'Only with MATCH_FILE: if the file has stopped updating, a charge goes to the commish this long after its deadline. It is never called off blind'],
   DISCORD_WEBHOOK_URL: ['', 'Webhook for the soccer ladder channel. Never the Hill\'s'],
   HELP_WEBHOOK_URL: ['', 'Webhook for rejected forms (blank = the main one)'],
   BOARD_LINK: ['https://smallball.club/cup/', 'The live board'],
@@ -408,7 +408,8 @@ function report_(w, email, f) {
   } else if (isCh) post_(w, '📋 ' + name_(me) + ' reported the match against ' + name_(opp) + '. The result posts ' + ts_(settleAt_(w, c)) + '. ' + tag_(opp) + ', only report it if the score is wrong. (No score here, so no spoilers.)');
   else post_(w, '📋 ' + name_(me) + ' reported the match against ' + name_(opp) + '. ' + tag_(opp) + ', report it too and it settles right away. Otherwise it settles ' + ts_(settleAt_(w, c)) + '.');
 }
-// The public file of finished matches: {checked, matches: [[match, home, away, home goals, away goals, kind, started, shown until], …]}.
+// The public file of finished matches: {checked, matches: [[match, home, away, home goals, away goals, kind, started showing, shown until, button pressed], …]}.
+// The last one may be missing; showing starts seconds after the button, now and then minutes, so the button time is used when it's there.
 // It only holds matches whose showing is over. Any trouble reading it = null, and the form carries on alone.
 function matchFile_(C) {
   if (!auto_(C)) return null;
@@ -426,11 +427,12 @@ function found_(w, c, file) {
   const ch = byEmail_(w, c.Challenger), df = byEmail_(w, c.Defender), a = norm_(ch.ClubNo), b = norm_(df.ClubNo);
   let from = new Date(c.Created);
   if (c.Type === 'Final' && w.C.start && w.C.start > from) from = w.C.start;
+  const pressed = function (x) { const t = new Date(x[8] || ''); return isNaN(t) ? new Date(x[6]) : t; };
   const used = function (no) { return w.Results.rows.some(function (r) { return norm_(r.MatchNo) === no; }); };
   const m = file.list.filter(function (x) {
-    const h = norm_(x[1]), v = norm_(x[2]), t = new Date(x[6]);
+    const h = norm_(x[1]), v = norm_(x[2]), t = pressed(x);
     return ((h === a && v === b) || (h === b && v === a)) && t >= from && t <= new Date(c.Deadline) && !used(norm_(x[0]));
-  }).sort(function (x, y) { return new Date(x[6]) - new Date(y[6]); })[0];
+  }).sort(function (x, y) { return pressed(x) - pressed(y); })[0];
   return m ? { no: norm_(m[0]), score: norm_(m[1]) === a ? m[3] + '-' + m[4] : m[4] + '-' + m[3] } : null;
 }
 function toReview_(w, c, why) {
@@ -568,7 +570,8 @@ function tick_(w) {
   const C = w.C, t = now_();
   const wait = w.Charges.rows.some(function (c) { return OPEN.indexOf(c.Status) >= 0; }), file = wait ? matchFile_(C) : null;
   // With the file, a match can start just before the deadline and still be showing: wait until a later read has come up empty
-  const late = function (c) { return t >= (auto_(C) && !(file && file.checked >= hoursOn_(c.Deadline, C.MATCH_SHOW_HOURS)) ? hoursOn_(c.Deadline, C.MATCH_FILE_PATIENCE_HOURS) : new Date(c.Deadline)); };
+  const blind = function (c) { return auto_(C) && !(file && file.checked >= hoursOn_(c.Deadline, C.MATCH_SHOW_HOURS)); };
+  const late = function (c) { return t >= (blind(c) ? hoursOn_(c.Deadline, C.MATCH_FILE_PATIENCE_HOURS) : new Date(c.Deadline)); };
   w.Charges.rows.forEach(function (c) {
     const f = file && OPEN.indexOf(c.Status) >= 0 ? found_(w, c, file) : null;
     if (f) {   // the match record beats whatever was typed on the form
@@ -582,6 +585,7 @@ function tick_(w) {
     }
     else if (c.Status === 'Open' && late(c)) {
       if (c.Type === 'Final') toReview_(w, c, 'no opening match was found or reported in time');   // somebody has to hold the Cup, so a person decides
+      else if (blind(c)) toReview_(w, c, 'the list of finished matches has stopped updating, so nobody can tell if it was played');
       else void_(w, c, auto_(C) ? 'no match was found or reported in time' : 'no score was reported in time');
     }
   });

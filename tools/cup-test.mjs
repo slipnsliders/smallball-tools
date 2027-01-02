@@ -26,7 +26,7 @@ function world() {
       formatDate: (d, z, f) => { const p = tz(d, z); return f === "yyyy-MM-dd" ? `${p.year}-${p.month}-${p.day}` : `${p.weekday} ${p.month}/${p.day} ${p.hour}:${p.minute}`; },
       parseDate: (s, z) => { const m = s.match(/\d+/g).map(Number), g = Date.UTC(m[0], m[1] - 1, m[2], m[3] || 0, m[4] || 0), p = tz(new Date(g), z); return new D(2 * g - Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute)); } } });
   vm.runInContext(code + "\nthis.K={ACT,Q,TOP_CHOICE};", G);
-  W.G = G; G.setup(); W.sheets.Config.rows.find((r) => r[0] === "MATCH_FILE")[1] = "OFF";   // form only, unless a test turns the file on
+  W.G = G; G.setup(); W.sheets.Config.rows.find((r) => r[0] === "MATCH_FILE")[1] = "OFF"; W.sheets.Config.rows.find((r) => r[0] === "MATCH_HOURS")[1] = 3;   // form only, unless a test turns the file on
   const { ACT, Q, TOP_CHOICE } = G.K, mailOf = (n) => n.toLowerCase() + "@x.test", rows = (n) => { const [h, ...r] = W.sheets[n].rows; return r.map((x) => Object.fromEntries(h.map((k, i) => [k, x[i]]))); };
   Object.assign(W, { rows, mailOf, TOP: TOP_CHOICE,
     cfg: (k, v) => { W.sheets.Config.rows.find((r) => r[0] === k)[1] = v; },
@@ -113,13 +113,14 @@ test("how to play: the post links the other club's page, and a club can be renam
 test("match file: a charge settles from the real match, first one only, either club at home, never an older or unshown one", () => {
   const iso = (W, h) => new Date(W.t + h * 3600e3).toISOString(), put = (W, ...m) => { W.file = { v: 1, checked: iso(W, 0), matches: m }; };
   const off = (W, re) => W.board().charges.length === 0 && W.rows("Posts").some((p) => re.test(p.Text));
-  const on = () => { const W = ladder(); W.cfg("MATCH_FILE", "https://matches.test/"); return W; };
+  const on = () => { const W = ladder(); W.cfg("MATCH_FILE", "https://matches.test/"); W.cfg("MATCH_HOURS", 1); return W; };
   let W = on(); const old = [700, 1003, 1002, 5, 0, "big", iso(W, -0.1), iso(W, 0)]; W.charge("D", "C"); assert.match(W.last(), /posts here by itself/);
   W.go(0.5); put(W, old, [703, 1003, 1002, 4, 0, "exhibition", iso(W, -0.1), iso(W, 0)], [702, 1002, 1003, 1, 0, "exhibition", iso(W, -0.3), iso(W, 0)], [701, 1003, 1004, 3, 0, "big", iso(W, -0.3), iso(W, 0)]); W.tick();
   assert.equal(W.order(), "A B C E D F G H", "702 came first and D lost it 0-1 away"); assert.equal(W.rows("Results").at(-1).MatchNo, "702"); assert.equal(W.rows("Results").at(-1).Source, "match record"); assert.match(W.report("D", 4, 0), /settled by itself/);
   W = on(); W.charge("D", "C"); W.report("D", 9, 0, 800); W.go(0.1); put(W, [800, 1003, 1002, 1, 1, "big", iso(W, -0.05), iso(W, 0)]); W.tick(); assert.equal(W.order(), "A B C D E F G H", "the record beats a wrong report");
-  W = on(); W.charge("D", "C"); W.go(3.2); put(W); W.tick(); assert.equal(W.board().charges.length, 1, "may still be showing"); W.go(2); put(W); W.tick(); assert.ok(off(W, /is off: no match was found/));
-  for (const bad of [null, "oops", { matches: [] }, { checked: "x", matches: [] }]) { W = on(); W.charge("D", "C"); W.file = bad; W.go(4); W.tick(); assert.equal(W.board().charges.length, 1); W.report("D", 1, 0); W.go(0.5); W.tick(); assert.equal(W.order(), "A B D C E F G H", "the form still works without the file"); W.charge("F", "E"); W.go(9.1); W.tick(); assert.ok(off(W, /is off/)); }
+  W = on(); W.charge("D", "C"); W.go(1.2); put(W); W.tick(); assert.equal(W.board().charges.length, 1, "may still be showing"); W.go(0.5); put(W); W.tick(); assert.ok(off(W, /is off: no match was found/));
+  for (const bad of [null, "oops", { matches: [] }, { checked: "x", matches: [] }]) { W = on(); W.charge("D", "C"); W.file = bad; W.go(4); W.tick(); assert.equal(W.board().charges.length, 1); W.report("D", 1, 0); W.go(0.5); W.tick(); assert.equal(W.order(), "A B D C E F G H", "the form still works without the file"); W.charge("F", "E"); W.go(7.1); W.tick(); assert.match(W.rows("Charges").at(-1).Status, /Review/, "never called off blind"); put(W, [900, 1004, 1005, 0, 2, "exhibition", iso(W, -6.9), iso(W, -6.7)]); W.tick(); assert.equal(W.rows("Results").at(-1).MatchNo, "900", "and it still settles once the file is back"); }
+  W = on(); W.charge("D", "C"); W.go(0.5); put(W, [901, 1003, 1002, 3, 0, "big", iso(W, -0.45), iso(W, 0), iso(W, -0.55)]); W.tick(); assert.equal(W.board().charges.length, 1, "pressed before the charge, shown after it"); W.go(0.9); put(W, [902, 1003, 1002, 3, 0, "exhibition", iso(W, -0.35), iso(W, 0), iso(W, -0.45)]); W.tick(); assert.equal(W.order(), "A B D C E F G H", "pressed just in time");
   W = world(); ["A", "B", "C"].forEach((x, i) => W.join(x, 1000 + i)); W.cfg("MATCH_FILE", "https://matches.test/"); W.run(W.G.draw_); const [a, b] = W.order().split(" "), N = { A: 1000, B: 1001, C: 1002 }; const early = [1, N[a], N[b], 3, 0, "big", iso(W, 1), iso(W, 2)]; W.at("2027-01-11T09:00:00Z"); put(W, early); W.tick(); assert.equal(W.board().holder, null, "played before the season doesn't count"); put(W, early, [2, N[b], N[a], 2, 0, "big", iso(W, -0.5), iso(W, 0)]); W.tick(); assert.equal(W.board().holder.name, b);
 });
 test("an old form page still finds the right club after the ladder moved", () => {
@@ -163,7 +164,7 @@ test("a whole random season never breaks the ladder", () => {
 
 // --boards writes the website's two starting files with the real script: the empty board and the made-up sample
 if (process.argv.includes("--boards")) {
-  const out = (f, W) => (W.cfg("MATCH_FILE", "https://matches.test/"), fs.writeFileSync)(path.join(root, "docs/cup", f), JSON.stringify(W.board()) + "\n");
+  const out = (f, W) => (W.cfg("MATCH_FILE", "https://matches.test/"), W.cfg("MATCH_HOURS", 1), fs.writeFileSync)(path.join(root, "docs/cup", f), JSON.stringify(W.board()) + "\n");
   out("board.json", world());
   const names = ["OffsideOtis", "Nutmeg", "CornerKicker", "BigBoot", "CleanSheetPete", "Wingback", "StoppageTim", "Sweeper", "LeftPost", "ThrowIn"], W = ladder(names), [, b, c, d, e, , g] = names;
   W.go(9); W.play(d, c, 2, 1); W.play(b, W.TOP, 0, 1); W.go(20); W.play(g, e, 1, 1); W.go(4); W.play(W.spots()[1], W.TOP, 3, 1); W.go(18); W.play(W.spots()[4], W.spots()[2], 2, 0); W.play(W.spots()[8], W.spots()[7], 0, 2); W.go(16); W.tick(); W.play(W.spots()[2], W.TOP, 1, 1); W.go(6); W.tick(); W.charge(W.spots()[1], W.TOP); W.charge(W.spots()[6], W.spots()[4]); W.charge(W.spots()[9], W.spots()[8]); W.report(W.spots()[9], 2, 1);

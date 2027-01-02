@@ -21,7 +21,6 @@ every 4:20 · lose a title match: down to #5 and 42 minutes' rest · lose the Cu
 - Win by 1, 2 or 3 goals to charge 1, 2 or 3 spots up (`MARGINS`, a guess until real scores are in).
 - A blind draw sets the first ladder, then #1 and #2 play for the Cup. That match is replayed if drawn, and its loser may charge straight back.
 - Clubs from the old SmallBall Football go to the bottom of the draw (`RETURNING_LAST`).
-- A charge has 3 hours (`MATCH_HOURS`) and not 1.
 - Signing up again swaps your club or its name and keeps your spot, like the Hill.
 - No star handicap.
 
@@ -34,7 +33,7 @@ the two clubs after the charge counts.
 
 **Don't open before the match file exists** (Benton, Jan 1: "we need auto reporting"). Charges settle by themselves from `docs/soccer/matches.json`
 (Config `MATCH_FILE`), made by the soccer match catcher. The form is the backup, and the record beats a typed score. Shape (only matches whose showing is over, numbers only):
-`{"v":1,"checked":"<time of the last good read>","matches":[[match, home club, away club, home goals, away goals, "big" or "exhibition", "<show_from>", "<show_until>"], …]}`
+`{"v":1,"checked":"<time of the last good read>","matches":[[match, home club, away club, home goals, away goals, "big" or "exhibition", "<show_from>", "<show_until>", "<button pressed>"], …]}`
 
 ## Opening it
 1. Make a **new** Google Sheet (never the Hill's), Extensions → Apps Script, paste in `KeepTheCup.gs`, save, reload the sheet.
