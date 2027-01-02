@@ -3,7 +3,10 @@
 // middle, one Trainer's Assistant panel on the right (Benton, Jan 1: "Need to scroll down to see field, kinda chaotic still"). On a phone it all fits one screen.
 //  - Everyone rests when the trainer opens (Benton, Jan 1: "Need to default men to rest all on open"); a switch in the settings turns that off.
 //  - It only lays out and presses SmallBall's own things: the field, its buttons and its station buttons stay the page's own, hidden where this shows the same.
-//  - Standard Trainer only. Deluxe Trainer, matches and every other page are left alone. Off switch: sbx-features.socst = false.
+//  - Matches and every other page are left alone. Off switch: sbx-features.socst = false.
+//  - DT++ (Benton, Jan 1: "Try to train a team and pick up any bugs we could smooth out and the. Work on DT++"): the same layout for the Deluxe Trainer, with its own
+//    eleven stations. Fixes what was wrong there: Close covered RestAll and Positions on phones and iPads, the page slid sideways, and the field and the men never
+//    fit one screen. ClipBoard, AutoTrain and the rest are still SmallBall's own buttons. Off switch: sbx-features.socdt = false.
 (() => {
   "use strict";
   if (!/^\/soccer(?:\/|$)/.test(location.pathname) || window.top !== window || window.__sbxSocSt) return;
@@ -13,10 +16,24 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]), last = (n) => n.trim().split(/\s+/).pop();
   const wanted = () => { try { return JSON.parse(localStorage.getItem("sbx-features") || "{}")?.socst !== false; } catch (_) { return true; } };
   const T = () => { try { return window.trainer || null; } catch (_) { return null; } };
-  const isST = () => { const t = $("training"), h = t?.querySelector(".dthead"); return !!t && !t.hidden && !!t.querySelector(".yard.st") && !(h && h.getClientRects().length); };
+  const isST = () => { const t = $("training"); return !!t && !t.hidden && !!t.querySelector(".yard.st") && !t.classList.contains("dtx"); };
+  const isDT = () => { const t = $("training"); try { if (JSON.parse(localStorage.getItem("sbx-features") || "{}")?.socdt === false) return false; } catch (_) {} return !!t && !t.hidden && t.classList.contains("dtx"); };
   const press = (id) => { const b = $(id); if (b && !b.disabled) b.click(); };
-  const phone = () => Math.min(innerWidth, screen.width || innerWidth) < 1000, A = () => window.__sbxSocDrills || null;
+  const phone = () => Math.min(innerWidth, screen.width || innerWidth) < 1000, A = () => isDT() ? DX : window.__sbxSocDrills || null;
   let tab = "drill", lastPick = -1, lastDrill = "", was = false, arm = 0, open = false, head = false, full = false, busy = false, ses = null, chip = "";
+
+  // ---- the Deluxe Trainer's own stations: id, icon, name, skills, how many fit (SmallBall's own numbers), color
+  const DS = [["goal", "🧤", "Goal", ["jumpSkill", "catchSkill"], 1, "#ffa45c"], ["shot", "🎯", "Shots", ["aim", "kickPower"], 15, "#ffd34d"], ["play", "⚽", "Passing circle", ["kickPower", "aim", "intercept"], 15, "#5cc8ff"], ["drive", "🛡", "Keep the ball", ["drive", "dribble", "intercept"], 15, "#ff9ad5"], ["dribble1", "🔶", "Cones, left", ["dribble", "drive"], 1, "#fb923c"], ["dribble2", "🔶", "Cones, right", ["dribble", "drive"], 1, "#fdba74"], ["wall", "🧱", "Wall", ["kickPower", "aim"], 15, "#c4b5fd"], ["kick", "🚀", "Long kick", ["kickPower", "aim"], 1, "#fca5a5"], ["catch", "💥", "Ball cannon", ["intercept"], 3, "#86efac"], ["react", "⚡", "Quick feet", ["reaction"], 3, "#fde047"], ["run", "🏃", "Track", ["runPower"], 15, "#f0abfc"]];
+  const DX = { picking: true, aim: "shot", note: "", last: false, id: "dt",
+    slots: () => { const t = T(), at = t.club.men.map((_, i) => t.field.station(i)); return DS.map(([v, icon, name, reps, max, c]) => ({ v, icon, name, reps, max, col: c, men: at.flatMap((s, i) => s === v ? [i] : []) })); },
+    spot: (i) => { const s = T().field.station(i); return s === "rest" ? "" : s; },
+    place(i, v) { const t = T(), m = t.club.men[i], z = DX.slots().find((x) => x.v === v); DX.note = ""; if (!m) return false;
+      if (z && !z.men.includes(i)) { if (m.tp < 1) { DX.note = last(m.name) + " has no TP left. Let him rest."; return false; } if (z.men.length >= z.max) { DX.note = `${z.name} is full (${z.max === 1 ? "one man" : z.max + " men"}). Take someone out first.`; return false; } }
+      const s = document.querySelector(`#dtsquad [data-send="${i}"]`); if (v !== "rest" && s) { s.value = v; s.dispatchEvent(new Event("change", { bubbles: true })); } else { const b = document.querySelector(`#dtsquad [data-rest="${i}"]`); b && v === "rest" ? b.click() : t.field.go(i, v); }
+      later(); return true; },
+    pick(i) { if (DX.spot(i) === DX.aim) return DX.place(i, "rest"); return DX.place(i, DX.aim); },
+    fill() { DX.note = ""; press("dtpos"); later(); }, clear() { DX.note = ""; press("dtrest"); later(); }, again() {},
+    guide: () => ({ name: "Stations", tip: "Every station trains its own skills.", use: ["Pick a station, then the men you want there. Press a man again to rest him.", "Positions sends everyone to a station at once.", "ClipBoard plans each man's day, ten balls to a man. AutoTrain then moves the men for you."] }) };
 
   // ---- this practice: what each man had when the trainer opened, TP spent and skills gained since
   const key = (c) => c.name + "|" + c.men.map((m) => m.name).join();
@@ -28,7 +45,7 @@
   }
   const up = (m, i, x) => m.skill[x] - ses.men[i].s[x], gain = (m, i) => SK.reduce((a, [x]) => a + up(m, i, x), 0);
   // where a man is, in words: his group when a drill is on
-  const where = (i) => { const s = T().field.station(i), v = A()?.picking && A().spot(i), z = v && A().slots().find((x) => x.v === v); return z ? z.name : s === "goal" ? "Goal" : s === "rest" ? "Resting" : "Open play"; };
+  const where = (i) => { const s = T().field.station(i), v = A()?.picking && A().spot(i), z = v && A().slots().find((x) => x.v === v); return z ? z.name : s === "goal" ? "Goal" : s === "rest" ? "Resting" : isDT() ? "Waiting for a station" : "Open play"; };
   // the places you can send him
   const spots = () => [...(A() ? A().slots().map((z) => [z.v, z.icon, z.name]) : [["goal", "🧤", "Goal"], ["play", "⚽", "Open play"]]), ["rest", "😴", "Rest"]];
   function send(to) {
@@ -61,7 +78,7 @@
     size: () => { const n = SZ[(SZ.indexOf(size()) + 2) % 3][0]; try { localStorage.setItem("sbx-socsz", n); } catch (_) {} },
     tab: (v) => { tab = v; if (v === "drill") T().pick(-1); if (!phone()) open = false; }, aim: (v) => { A().aim = v; }, out: (v) => { A().place(+v, "rest"); }, again: () => A().again(),
     man: (v) => { const t = T(), i = +v; if (picking()) return A().pick(i); t.pick(t.ground.selected === i ? -1 : i); }, send, more: () => { open = !open; }, head: () => { head = !head; if (head) scrollTo(0, 0); },
-    full: () => { full = !full; }, restopen: () => { const v = restOpen(); try { localStorage.setItem("sbx-socrest", v ? "0" : "1"); } catch (_) {} }, go: (v) => { location.hash = v; }, rot: () => window.__sbxSocDrills?.rotate?.(), rest: () => A()?.picking ? A().clear() : press("restall"), all: () => A() ? A().fill() : press("fill"), press,
+    full: () => { full = !full; }, restopen: () => { const v = restOpen(); try { localStorage.setItem("sbx-socrest", v ? "0" : "1"); } catch (_) {} }, go: (v) => { location.hash = v; }, rot: () => window.__sbxSocDrills?.rotate?.(), pos: () => DX.fill(), auto: () => press("dtauto"), clip: () => press("dtclip"), fs: () => press("dtfs"), dtx: () => { open = false; press("dtclose"); }, next: () => press("dtnextclub"), mine: () => document.querySelector(`#dtsquad [data-auto="${T().ground.selected}"]`)?.click(), rest: () => A()?.picking ? A().clear() : press("restall"), all: () => A() ? A().fill() : press("fill"), press,
     speed: () => { const b = [...document.querySelectorAll("#sbx-socspd [data-x]")], n = b.findIndex((x) => x.getAttribute("aria-pressed") === "true"); b[(n + 1) % b.length]?.click(); },
     match: () => press("tomatch")
   };
@@ -72,19 +89,19 @@
   // who is going, what each station trains, and how to use the drill
   const guide = (c, ph) => { const a = A(), g = a?.guide(); if (!g) return `<p class="hint">Pick a man, then send him where you want him.</p>`;
     const tap = ph ? "Tap" : "Click", n = a.note, z0 = target(), none = a.slots().every((z) => !z.men.length);
-    const tip = !a.picking ? (none ? `Everyone is resting. Press Send all, or ${tap.toLowerCase()} the men you want out there.` : "") : z0.men.length >= z0.max ? "" : `${ph ? "Tap" : "Click"} men ${ph ? "below" : "on the left"} for ${z0.name}${z0.max > 1 ? ` (up to ${z0.max})` : ""}.`;
-    const quick = a.picking ? `<div class="qk"><button data-do="all">⚡ ${none ? "Pick for me" : "Fill the rest"}</button>${a.last ? `<button data-do="again">↩ Same men as last time</button>` : ""}</div>` : "";
+    const tip = !a.picking ? (none ? `Everyone is resting. Press Send all, or ${tap.toLowerCase()} the men you want out there.` : "") : z0.men.length >= z0.max ? "" : `${ph ? "Tap" : "Click"} men ${ph ? "below" : "on the left"} for ${z0.name}${z0.max > 1 && z0.max < 15 ? ` (up to ${z0.max})` : ""}.`;
+    const quick = a.picking && !isDT() ? `<div class="qk"><button data-do="all">⚡ ${none ? "Pick for me" : "Fill the rest"}</button>${a.last ? `<button data-do="again">↩ Same men as last time</button>` : ""}</div>` : "";
     const how = `<h6>How to use it</h6><ol>${g.use.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`;
     const cards = a.slots().map((z) => `<div class="pl${z.v === a.aim ? " on" : ""}" style="--c:${z.col}"><button class="ph" data-do="aim" data-v="${z.v}" aria-pressed="${z.v === a.aim}"><b>${z.icon} ${esc(z.name)}</b><strong>${left(z)}</strong></button><div class="rp">${z.reps.length ? z.reps.map((k) => `<em>${nm(k)}</em>`).join("") : "<small>No training, no TP spent</small>"}</div>${z.men.length ? `<div class="who">${z.men.map((i) => `<button data-do="out" data-v="${i}" aria-label="Take ${esc(c.men[i].name)} out">${esc(last(c.men[i].name))} ✕</button>`).join("")}</div>` : ""}</div>`).join("");
     return `<div class="gd">${n ? `<p class="say">📣 ${esc(n)}</p>` : tip ? `<p class="say">👉 ${esc(tip)}</p>` : ""}${ph ? quick + `<h5>${esc(g.name)}</h5>` + how : `<h5>${esc(g.name)}</h5><p>${esc(g.tip)}</p><h6>Who’s going</h6>${quick}${cards}${how}`}</div>`; };
   const board = (c, sel, ph) => {
-    const tabs = [["drill", "📖 Drill"], ["man", "🪪 Man card"], ["skill", ph ? "📊 Skills" : "📊 Skill board"], ["gain", "📈 Gains"]].map(([v, n]) => `<button data-do="tab" data-v="${v}" aria-pressed="${(ph || !open) && tab === v}">${n}</button>`).join("");
+    const tabs = [["drill", isDT() ? "📍 Stations" : "📖 Drill"], ["man", "🪪 Man card"], ["skill", ph ? "📊 Skills" : "📊 Skill board"], ["gain", "📈 Gains"]].map(([v, n]) => `<button data-do="tab" data-v="${v}" aria-pressed="${(ph || !open) && tab === v}">${n}</button>`).join("");
     let b;
     if (!ph && open) b = `<div class="sets">${sets()}</div>`;
     else if (tab === "drill") b = guide(c, ph);
     else if (tab === "man" && sel >= 0) {
       const m = c.men[sel], tp = Math.round(m.tp);
-      b = `<div class="mc"><div class="ml"><div class="mh"><b>${esc(m.name)}</b><span>${esc(where(sel))}</span></div><div class="mg">${SK.map(([x, sh, n]) => { const g = Math.floor(m.skill[x]) - Math.floor(ses.men[sel].s[x]); return `<div style="--c:${col(m.skill[x])}" title="${n}"><u><i>${n}</i><i>${sh}</i></u><b>${Math.floor(m.skill[x])}${g > 0 ? `<s>+${g}</s>` : ""}</b></div>`; }).join("")}</div></div><div class="ring" style="--p:${tp}"><div><b>${tp}</b><small>TP LEFT</small></div></div></div>${ph ? "" : `<h5>📍 Send him to</h5><div class="to">${sendBtns(sel)}</div><p>Or carry him there on the field.</p>`}`;
+      b = `<div class="mc"><div class="ml"><div class="mh"><b>${esc(m.name)}</b><span>${esc(where(sel))}</span></div><div class="mg">${SK.map(([x, sh, n]) => { const g = Math.floor(m.skill[x]) - Math.floor(ses.men[sel].s[x]); return `<div style="--c:${col(m.skill[x])}" title="${n}"><u><i>${n}</i><i>${sh}</i></u><b>${Math.floor(m.skill[x])}${g > 0 ? `<s>+${g}</s>` : ""}</b></div>`; }).join("")}</div></div><div class="ring" style="--p:${tp}"><div><b>${tp}</b><small>TP LEFT</small></div></div></div>${ph ? "" : `<h5>📍 Send him to</h5><div class="to">${sendBtns(sel)}</div><p>Or carry him there on the field.</p>${isDT() ? day(sel) : ""}`}`;
     } else if (tab === "man") b = `<p class="hint">${ph ? "Tap" : "Click"} a man on the field or in the list to see his card.</p>`;
     else {
       const g = tab === "gain";
@@ -92,6 +109,8 @@
     }
     return `${ph ? "" : `<h4 class="tah">🧰 TRAINER’S ASSISTANT<button class="set" data-do="more" aria-expanded="${open}">⚙️ Trainer settings ${open ? "▴" : "▾"}</button></h4>`}<div class="tabs">${tabs}</div><div class="bd">${b}</div>`;
   };
+  // his ten balls for the day, from SmallBall's ClipBoard
+  const day = (i) => { const d = document.querySelector(`#dtsquad tr[data-m="${i}"] .dots`), n = d ? d.querySelectorAll(".y,.g,.now").length : 0; return `<h5>📋 His day on the ClipBoard</h5><div class="dots">${d ? d.innerHTML : ""}</div><p>${n ? n + " of 10 balls dealt." : "No balls dealt yet, so AutoTrain skips him."}</p><div class="to"><button data-do="clip">📋 Open his ClipBoard</button><button data-do="mine">🤖 Back to his plan</button></div>`; };
   const menRow = (c, sel, wide) => { const a = A(), pk = picking(), zs = a ? a.slots() : []; return c.men.map((m, i) => { const tp = Math.round(m.tp), r = T().field.station(i) === "rest", z = (a?.picking || pk) && zs.find((x) => x.men.includes(i)), at = `data-do="man" data-v="${i}" aria-pressed="${pk ? !!z && z.v === a.aim : i === sel}"`, st = z ? `;--c:${z.col}` : ""; return wide
     ? `<button class="rw${tp < 15 ? " low" : ""}${z ? " in" : ""}" ${at} style="--p:${tp}%${st}"><b>${r && !z ? "😴 " : ""}${esc(z && a.picking ? m.name.trim()[0] + ". " + last(m.name) : m.name)}</b>${z && a.picking ? `<em>${esc(z.name)}</em>` : ""}<span>${tp}</span></button>`
     : `<button class="mn${tp < 15 ? " low" : ""}${r && !z && !pk ? " r" : ""}${z ? " in" : ""}" ${at} style="${st.slice(1)}"><span class="pie" style="--p:${tp}"><i>${tp}</i></span><b>${esc(last(m.name))}</b></button>`; }).join(""); };
@@ -102,9 +121,11 @@
   const resting = (c) => c.men.every((m, i) => T().field.station(i) === "rest");
   const canTurn = () => { const d = A()?.on; return !!d && ["shoot", "ring", "three"].includes(d.id); };
   const ctl = (c, ph) => { const r = resting(c), b = (d, e, n, x = "") => `<button data-do="${d}"${x}><i>${e}</i><span>${n}</span></button>`;
+    if (isDT()) { const au = pressed("dtauto"), pos = b("pos", "📋", "Positions", r ? ' class="go"' : ""), rs = b("rest", "😴", "Rest all", r ? " disabled" : ""), at = b("auto", "🤖", au ? "Auto on" : "AutoTrain", ` aria-pressed="${au}"`), cb = b("clip", "🗒", "ClipBoard"), s = b("speed", "⏩", speed() + " speed"); return ph ? pos + rs + at + cb + s + b("more", "⋯", "More", ` aria-expanded="${open}"`) : pos + rs + at + cb + s + b("fs", "⛶", "Full screen"); }
     const turn = canTurn() ? b("rot", "🔄", "Rotate") : "", go = r ? (A()?.picking ? b("all", "⚡", "Pick for me", ' class="go"') : b("all", "🏃", "Send all", ' class="go"')) : b("rest", "😴", "Rest all"), sp = b("speed", "⏩", speed() + " speed");
     return ph ? turn + sp + go + b("match", "🏟", "Match") + b("size", "🧍", "Size " + size()[0], ` aria-label="Player size: ${size()[1]}"`) + b("more", "⋯", "More", ` aria-expanded="${open}"`) : go + turn + sp + b("full", full ? "↩" : "↔", full ? "Exit wide" : "Full width") + b("match", "🏟", "Match"); };
   const sets = () => { const row = (id, e, n, tip, tog) => { const b = $(id); return !b || b.hidden ? "" : `<button data-do="press" data-v="${id}"${tog ? ` aria-pressed="${pressed(id)}"` : ""}><i>${e}</i><span><b>${n}</b><small>${tip}</small></span></button>`; };
+    if (isDT()) return row("names", "🏷", "Names", "Names on the field", 1) + row("signs", "🪧", "Signs", "Station names on the grass", 1) + row("sound", "🔊", "Sound", "Kicks and whistles", 1) + row("zoom", "🔍", "Zoom in", "A closer look at the field", 1) + `<button data-do="size"><i>🧍</i><span><b>Player size: ${size()[1]}</b><small>Tap to change how big they are</small></span></button>` + row("dtff", "▶▶", "SmallBall’s Fast Forward", "Twice the speed, reps count half", 1) + row("dtlineup", "👕", "Lineup", "Open your lineup page") + (phone() ? row("dtfs", "⛶", "Full screen", "Use the whole screen") : "") + row("mode", "🧰", "Standard Trainer", "Open the other trainer");
     return row("fill", "📋", "Positions", "Everyone to his place") + (phone() ? "" : `<button data-do="size"><i>🧍</i><span><b>Player size: ${size()[1]}</b><small>Tap to change how big they are</small></span></button>`) + `<button data-do="restopen" aria-pressed="${restOpen()}"><i>😴</i><span><b>Start everyone resting</b><small>When the trainer opens</small></span></button>` + row("names", "🏷", "Names", "Names on the field", 1) + row("magnet", "🧲", "Magnet", "Hold it on the field and they run to it", 1) + row("moreballs", "⚽", esc($("moreballs")?.textContent.replace("⚽", "").trim() || "Balls"), "Tap to change how many") + row("sound", "🔊", "Sound", "Kicks and whistles", 1) + row("zoom", "🔍", "Zoom in", "A closer look at the field", 1) + row("mode", "⭐", "Deluxe Trainer", "Open the other trainer") + (phone() ? "" : `<button data-do="go" data-v="#/library"><i>❔</i><span><b>How training works</b><small>SmallBall’s own page</small></span></button>`); };
   // what SmallBall's own board says ("Nobody has the TP to train"...), since that board is hidden here. Its tips stay out
   const says = () => { const e = document.querySelector("#board .stt > div"); return !e || /tip/i.test(e.querySelector("i")?.textContent || "") ? "" : (e.querySelector("span")?.textContent.trim() || "").replace(/^welcome .*/i, ""); };
@@ -112,23 +133,24 @@
   // ---- put it on the page. Something you are pressing is never swapped out under your finger
   const put = (el, h) => { if (busy || el._h === h) return; el._h = h; const sc = [...el.querySelectorAll(".bd")].map((x) => x.scrollTop); el.innerHTML = h; el.querySelectorAll(".bd").forEach((x, n) => { x.scrollTop = sc[n] || 0; }); };
   const box = (id, tr) => { let e = $(id); if (!e) { e = document.createElement("div"); e.id = id; e.className = "sst"; tr.append(e); } return e; };
-  const IDS = ["sst-bar", "sst-top", "sst-ctl", "sst-send", "sst-men", "sst-left", "sst-set"];
+  const IDS = ["sst-dtb", "sst-bar", "sst-top", "sst-ctl", "sst-send", "sst-men", "sst-left", "sst-set"];
   function draw() {
-    const t = T(), on = wanted() && isST() && !!t?.club?.men?.length && !!t.field; opening(t, on); R.classList.toggle("sbx-sst", on);
+    const t = T(), dtm = isDT(), on = wanted() && (dtm || isST()) && !!t?.club?.men?.length && !!t.field; opening(t, on && !dtm); R.classList.toggle("sbx-sst", on); R.classList.toggle("sst-dt", on && dtm);
     if (!on) { if (isST() && t?.ground) men(t.ground, 2); IDS.forEach((i) => $(i)?.remove()); R.classList.remove("sst-ph", "sst-full", "sst-head"); open = false; return; }
     if (!$("sst-css")) { const s = document.createElement("style"); s.id = "sst-css"; s.textContent = CSS; document.head.append(s); }
     const tr = $("training"), c = t.club, ph = phone(); let sel = t.ground.selected; session(c); men(t.ground, size()[2]);
     R.classList.toggle("sst-ph", ph); R.classList.toggle("sst-full", full && !ph); R.classList.toggle("sst-head", head);
-    if (!ph) { const y = Math.round(tr.getBoundingClientRect().top + (full ? 8 : scrollY)) + "px"; if (R.style.getPropertyValue("--top") !== y) R.style.setProperty("--top", y); }
+    if (dtm) full = false;
+    if (!ph) { const y = dtm ? "66px" : Math.round(tr.getBoundingClientRect().top + (full ? 8 : scrollY)) + "px"; if (R.style.getPropertyValue("--top") !== y) R.style.setProperty("--top", y); }
     if (sel !== lastPick) { if (sel >= 0) tab = "man"; else if (tab === "man") tab = "drill"; lastPick = sel; }
-    const dk = (window.__sbxSocDrills?.id || "") + "|" + (window.__sbxSocDrills?.note || ""); if (dk !== lastDrill) { if (lastDrill) { tab = "drill"; if (!ph) open = false; } lastDrill = dk; }
+    const dk = (A()?.id || "") + "|" + (A()?.note || ""); if (dk !== lastDrill) { if (lastDrill) { tab = "drill"; if (!ph) open = false; } lastDrill = dk; }
     if (tab === "drill" && sel >= 0) { t.pick(-1); sel = lastPick = -1; }
     put(box("sst-top", tr), board(c, sel, ph)); put(box("sst-ctl", tr), ctl(c, ph));
     const drop = (...a) => a.forEach((i) => $(i)?.remove());
     if (ph) {
       drop("sst-left");
       const av = c.men.reduce((a, m) => a + m.tp, 0) / c.men.length;
-      put(box("sst-bar", tr), `<b>${esc(c.name)}</b><span>${Math.round(av)}% TP</span><span>+${c.men.reduce((a, m, i) => a + gain(m, i), 0).toFixed(1)} skill</span><button data-do="head" aria-expanded="${head}">${head ? "✕ Close" : "☰ Menu"}</button>`);
+      put(box("sst-bar", tr), `<b>${esc(c.name)}</b><span>${Math.round(av)}% TP</span><span>+${c.men.reduce((a, m, i) => a + gain(m, i), 0).toFixed(1)} skill</span>${dtm ? `<button data-do="dtx" aria-label="Close the Deluxe Trainer">✕ Close</button>` : `<button data-do="head" aria-expanded="${head}">${head ? "✕ Close" : "☰ Menu"}</button>`}`);
       put(box("sst-send", tr), picking() ? `<p>Tap a station, then tap your men</p><div>${A().slots().map((z) => `<button class="am" data-do="aim" data-v="${z.v}" aria-pressed="${z.v === A().aim}" style="--c:${z.col}"><i>${z.icon} ${left(z)}</i><span>${esc(z.name)}</span></button>`).join("")}</div>` : `<p>${sel >= 0 ? `Send <b>${esc(c.men[sel].name)}</b> to` : esc(says()) || "Tap a man, then where to send him"}</p><div>${sendBtns(sel)}</div>`);
       put(box("sst-men", tr), menRow(c, sel, false));
     } else {
@@ -136,6 +158,7 @@
 const av = c.men.reduce((a, m) => a + m.tp, 0) / c.men.length;
       put(box("sst-left", tr), `${picking() && A().picking ? `<h4 class="aim" style="--c:${target().col}">👉 ${esc(target().name)}<span>${left(target())}</span></h4>` : `<h4>👕 ${esc(c.name.toUpperCase())}<span>${Math.round(av)}% TP</span></h4>`}${menRow(c, sel, true)}`);
     }
+    if (dtm && !ph) put(box("sst-dtb", tr), `<b class="br"><i>Deluxe</i> <em>Trainer</em></b><span class="cl"><b>${esc(c.name)}</b><u>${Math.min(10, Math.ceil(c.men.reduce((a, m) => a + SK.slice(0, 7).reduce((n, [k]) => n + Number(m.skill[k]), 0) / 7, 0) / c.men.length / 10))}★</u><small>${esc($("dtnext")?.textContent || "")}</small></span><p>${esc($("dtsay")?.textContent || "")}</p>${$("dtnextclub")?.hidden === false ? `<button data-do="next">Next club: <b>${esc($("dtnextname")?.textContent || "")}</b> ▶</button>` : ""}<button class="x" data-do="dtx" aria-label="Close the Deluxe Trainer">✕ Close</button>`); else drop("sst-dtb");
     const pick = ph && document.querySelector('#sbx-socdr [data-id][aria-pressed="true"]'); if (pick && pick.dataset.id !== chip) { chip = pick.dataset.id; const w = pick.parentElement; w.scrollLeft = pick.offsetLeft - w.offsetLeft - (w.clientWidth - pick.offsetWidth) / 2; }
     if (ph && open) put(box("sst-set", tr), `<h4>⚙️ TRAINER SETTINGS<button data-do="more" aria-label="Close">✕</button></h4><div class="sets">${sets()}</div>`); else drop("sst-set");
   }
@@ -218,7 +241,17 @@ html.sst-ph #sbx-socdr{order:5;padding:2px 0 6px;border-radius:0;gap:0}html.sst-
 html.sst-ph #training .sst .mc{gap:8px}html.sst-ph #training .sst .mh{margin-bottom:5px}html.sst-ph #training .sst .mh b{font-size:16px}html.sst-ph #training .sst .mg{grid-template-columns:repeat(9,minmax(0,1fr));gap:3px}html.sst-ph #training .sst .mg u{font-size:9px}html.sst-ph #training .sst .mg u i{display:none}html.sst-ph #training .sst .mg u i+i{display:inline}html.sst-ph #training .sst .mg b{font-size:16px}html.sst-ph #training .sst .mg s{display:block;font-size:10px;margin:0;line-height:1}html.sst-ph #training .sst .ring{width:66px;height:66px}html.sst-ph #training .sst .ring b{font-size:21px}html.sst-ph #training .sst .ring small{font-size:7px}html.sst-ph #training .sst .hint{padding:14px 8px}
 @media (min-width:600px) and (min-height:501px){html.sst-ph #sst-top{height:210px}html.sst-ph #sst-men .mn{flex:1 0 62px}}
 @media (orientation:portrait) and (max-width:600px) and (max-height:760px){#sst-bar{min-height:40px;padding-top:2px;padding-bottom:2px}#sst-bar button{min-height:36px}html.sst-ph #sst-top{height:118px;padding:4px 8px}html.sst-ph #training .sst .mh{margin-bottom:3px}html.sst-ph #training .sst .hint{padding:8px}html.sst-ph #sst-ctl{padding:4px 8px}html.sst-ph #sst-ctl button{min-height:44px}html.sst-ph #sbx-socdr{padding:0 0 4px}#sst-send{padding:4px 8px}#sst-send p{display:none}#sst-send button{min-height:44px}#sst-men{padding:3px 8px 5px}#sst-men .mn{padding:3px 2px}}
-@media (orientation:landscape) and (max-height:500px){html.sst-ph #training{--fw:min(56vw,calc(100vh*1.357));padding-left:var(--fw)}html.sst-ph .yardrow{position:fixed;left:0;top:0;bottom:0;width:var(--fw);background:#060a14;display:grid!important;align-items:center}html.sst-ph .tray{display:none}html.sst-ph.sst-head .yardrow{display:none!important}html.sst-ph #sst-top{height:128px}html.sst-ph #sst-set{max-height:92vh;left:var(--fw)}html.sst-ph #sst-ctl button{min-height:42px}}`;
-  window.__sbxSocSt = { draw };
+@media (orientation:landscape) and (max-height:500px){html.sst-ph #training{--fw:min(56vw,calc(100vh*1.357));padding-left:var(--fw)}html.sst-ph .yardrow{position:fixed;left:0;top:0;bottom:0;width:var(--fw);background:#060a14;display:grid!important;align-items:center}html.sst-ph .tray{display:none}html.sst-ph.sst-head .yardrow{display:none!important}html.sst-ph #sst-top{height:128px}html.sst-ph #sst-set{max-height:92vh;left:var(--fw)}html.sst-ph #sst-ctl button{min-height:42px}}
+html.sst-dt #training>.dthead,html.sst-dt #training>.dtcorner,html.sst-dt #training>.dtbelow{display:none!important}html.sst-dt{overflow:hidden;scrollbar-gutter:auto}
+html.sst-dt #training.dtx{padding:8px 10px;background:linear-gradient(#0e1c45,#070d1f 220px);align-content:start;overflow:auto}html.sst-dt #training.dtx>*{max-width:none!important;margin:0!important}
+html.sst-dt:not(.sst-ph){--fw:calc((100vh - 66px - 62px)*1.62)}html.sst-dt:not(.sst-ph) #training{grid-template-columns:232px minmax(0,max(420px,var(--fw))) minmax(330px,1fr)!important;grid-template-rows:auto auto 1fr!important;grid-template-areas:"b b b" "l c r" "l f r"!important}
+html.sst-dt .yard{aspect-ratio:1.62!important;display:block!important;border-radius:10px!important;background:#2c7a22!important}html.sst-dt #ground{aspect-ratio:auto!important;height:100%!important}
+#sst-dtb{grid-area:b;display:flex;align-items:center;gap:16px;height:50px;padding:0 10px 0 14px;background:linear-gradient(#20449a,#123277);border:1px solid #6f8fe0}#training #sst-dtb .br{font:italic 400 27px/1 Impact,Anton,sans-serif;padding:5px 12px;background:#000;border:2px solid #9aa9c9;border-radius:6px;white-space:nowrap}#sst-dtb .br i{color:#ff4a50}#sst-dtb .br em{color:#6b9bff}#sst-dtb .cl{display:flex;align-items:baseline;gap:8px;white-space:nowrap}#sst-dtb .cl b{font:400 21px/1 Anton,Impact,sans-serif;color:#fff}#sst-dtb u{color:#ffd23a;font-weight:800}#sst-dtb small{color:#cfe0ff}#training #sst-dtb p{flex:1;min-width:0;margin:0;color:#ffe08a;font-weight:700;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sst-dtb button{min-height:36px;display:flex;align-items:center;gap:5px;padding:0 13px;border-radius:9px;background:#0d2256;border:1px solid #6f8fe0;color:#fff;font-weight:800;white-space:nowrap}#sst-dtb .x{background:#c3202a;border-color:#ff8a8f}
+html.sst-dt #sst-ctl [aria-pressed="true"]{background:#ffd34d;border-color:#ffd34d;color:#111}html.sst-dt:not(.sst-ph) .sst .gd{display:grid;grid-template-columns:1fr 1fr;gap:6px}html.sst-dt:not(.sst-ph) .sst .gd>*{grid-column:1/-1;margin:0}html.sst-dt:not(.sst-ph) .sst .gd>.pl{grid-column:auto;padding:5px 7px}html.sst-dt .sst .gd>h5,html.sst-dt .sst .gd>h5+p{display:none}html.sst-dt .sst .pl em{font-size:11px;padding:1px 6px}html.sst-dt .sst .ph b{font-size:13.5px}
+.sst .dots{display:flex;gap:5px;margin:0 0 6px}.sst .dots i{width:15px;height:15px;border-radius:50%;background:#2a3654}.sst .dots i.y{background:#ffd23a}.sst .dots i.g{background:#3cc86a}.sst .dots i.now{background:#fff;box-shadow:0 0 0 2px #ffd23a}
+html.sst-dt.sst-ph #training.dtx{padding:0;background:#060a14}html.sst-dt.sst-ph .yard{border-radius:0!important}html.sst-dt.sst-ph #sst-send div{grid-auto-columns:minmax(78px,1fr);overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
+html.sst-dt #sst-top .tabs{gap:4px}html.sst-dt:not(.sst-ph) #sst-top .tabs button{padding:5px 7px;font-size:11.5px}html.sst-dt.sst-ph #sst-top{height:clamp(118px,calc(100dvh - 472px),420px)!important}html.sst-dt.sst-ph #sst-ctl button{font-size:10.5px;letter-spacing:-.02em}html.sst-dt .game .cbdlg,.game #training.dtx>.cbdlg{max-width:none!important}
+@media (orientation:landscape) and (max-height:500px){html.sst-dt.sst-ph #sst-top{height:128px!important}html.sst-dt.sst-ph #sst-ctl button{font-size:9.5px;letter-spacing:-.04em}html.sst-dt.sst-ph #sst-top .tabs button{padding:6px 8px;font-size:11.5px}html.sst-dt.sst-ph #training.dtx{--fw:min(56vw,calc(100vh*1.62));padding-left:var(--fw)}}`;
+  window.__sbxSocSt = { draw, dt: DX };
   draw(); setInterval(() => { if (!document.hidden) draw(); }, 500);
 })();
