@@ -80,6 +80,7 @@
     if (!document.getElementById("sbx-soccup-css")) { const s = document.createElement("style"); s.id = "sbx-soccup-css"; s.textContent = CSS; (document.head || root).append(s); }
     board(); const id = num(location.hash); if (B && B.form && (spot(id) !== undefined || mine(id))) who(); draw();
   }
+  addEventListener("sbx-cup-charged", () => { meAt = bAt = 0; look(); });   // charged from the ⚽ Cup chip (soccer-nav.js)
   let due = 0; const soon = () => { if (!due) due = setTimeout(() => { due = 0; look(); }, 120); };
   look(); addEventListener("hashchange", () => { sure = ""; if (say && say.ok) say = null; soon(); });
   new MutationObserver(soon).observe(document.getElementById("view") || document.body, { childList: true, subtree: true });

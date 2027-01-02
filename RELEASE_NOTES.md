@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.485.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.485.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.485.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.485.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.486.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.486.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.486.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.486.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.77 |
@@ -76,6 +76,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎨 **On the drawing board** (website): Team Small vs. Team Ball and other Sim Cup ideas being tested, with a link to send yours.
 - 🎬 Website front page: each visit opens on the next picture (ballpark, film, Soccer), and they keep turning while your mouse rests on them.
 - 👋 **Welcome Wagon** (website): [smallball.club/welcome](https://smallball.club/welcome/) lists SmallBall's newest owners. Pick one, copy a starter note, and say hello with a SmallBall Note Card or a game. Its trainer link now carries the club and your words, ready for a kit that can fill the note in. Every card now says when they joined and shows the owner's own little man in their club's colors. New owners who are playing come first, a Recently welcomed list says who said hello, and returning owners have a Welcome back group. The wagon itself rolls across the top of the page.
+
+## January 2, 2027 (Club Kit 1.486.0)
+- ⚽ **Charge right from the soccer Cup chip.** Open ⚽ Cup at the bottom of any soccer page: every club you can charge in Keep the Cup has a button, with what you need to win by. Tap one, press Charge to confirm, and one more tap opens their page for the match. First time? Link your SB Alerts sign-in once.
 
 ## January 2, 2027 (Club Kit 1.485.0)
 - ⚽📊 **Training numbers in the soccer Deluxe Trainer.** A row under the field shows shot speed and goals, saves, passes in a row, long kicks, wall hits and lap times. On a phone, zoom in on a station to see its numbers. Turn them off in Trainer settings, Training numbers.

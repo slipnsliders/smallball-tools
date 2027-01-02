@@ -1,5 +1,5 @@
 {
-"version": "1.485.0",
+"version": "1.486.0",
 "files": [
 {
 "p": "PlayerOptimizer-III-README.txt",
@@ -118,8 +118,8 @@
 },
 {
 "p": "kit.js",
-"h": "c9c149090a8c372ca0003c6ff74704b92c21226171fbfb221d620088cf2c2341",
-"s": 4449589
+"h": "43126394ddd61a80ca17b02d7537ea55db6a3e6e2e606d90779580cf12050320",
+"s": 4449965
 },
 {
 "p": "kokoro/README.md",
@@ -438,8 +438,8 @@
 },
 {
 "p": "soccer-cup.js",
-"h": "1abe737e9df7821b613f5d09a467c9cb691defce15901e2a34cd39472be191e7",
-"s": 8511
+"h": "92f86a57e2612e810561b5c8b9958d670f3061c52d98b99f7940ffd5df201a6c",
+"s": 8636
 },
 {
 "p": "soccer-drills.js",
@@ -513,8 +513,8 @@
 },
 {
 "p": "soccer-nav.js",
-"h": "429f9f89d0ec7353440c27f3045d41a9401bd6553ca32db5e0fa6c6d132f65c1",
-"s": 52829
+"h": "44cbe99f3c00d448d9770d09fb88ed94275961fd63d01a0960d5bebe423f9776",
+"s": 59838
 },
 {
 "p": "soccer-nums.js",
@@ -583,7 +583,7 @@
 },
 {
 "p": "manifest.json",
-"h": "04f63658087f4f658d8b18913b35d5c0564fdc0d6d08666af7c13dadf6e972a3",
+"h": "9b6b9724fd06ebdba9b75bbef795a84bedc834c848f706e2be653e59d9c25795",
 "s": 5201
 }
 ]
