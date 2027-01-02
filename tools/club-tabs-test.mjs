@@ -53,7 +53,7 @@ const look = (busy) => p.evaluate((busy) => {
   }
   return { n: all.length, chips: document.querySelectorAll("#sbx-tabs .sbx-sb").length, bad };
 }, busy);
-for (const [n, style, at = 0] of [[6, "dcc"], [6, "dec"], [6, "sic"], [6, "simple"], [6, "dcc", 7], [8, "dcc", 5], [13, "dcc"]]) {
+for (const [n, style, at = 0] of [[6, "stk"], [6, "stk", 7], [13, "stk"], [6, "dcc"], [6, "dec"], [6, "sic"], [6, "simple"], [6, "dcc", 7], [8, "dcc", 5], [13, "dcc"]]) {
   AT = at;
   await open(n, style);
   await p.addStyleTag({ content: "body > *:not(header){display:none!important}" });
@@ -62,7 +62,7 @@ for (const [n, style, at = 0] of [[6, "dcc"], [6, "dec"], [6, "sic"], [6, "simpl
     for (const busy of [false, true]) {
       const s = await look(busy);
       ok(s.n >= n && s.chips === s.n && !s.bad.length, `${n} clubs${at ? " (longest names)" : ""}, ${style}, ${w} wide${busy ? ", with marks + countdown" : ""}: chips clear of the number and inside the button`, s);
-      if (shot && style === "dcc" && (w === 1300 || w === 900 || w === 740)) await p.locator("#sbx-tabs").screenshot({ path: `${shot}-${n}${at ? "L" : ""}-${w}${busy ? "-busy" : ""}.png` });
+      if (shot && (style === "dcc" || style === "stk") && (w === 1300 || w === 900 || w === 740)) await p.locator("#sbx-tabs").screenshot({ path: `${shot}-${style}-${n}${at ? "L" : ""}-${w}${busy ? "-busy" : ""}.png` });
     }
   }
 }
