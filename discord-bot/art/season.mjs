@@ -88,7 +88,8 @@ const pair = (g, m) => (String(m[1]) === g.h && String(m[2]) === g.a ? [m[3], m[
 export function settle(S, M, now) {
   if (!S || !S.games || S.champ) return false; const was = JSON.stringify(S), L = ((M && M.matches) || []).map((m) => [Date.parse(m[8] || m[6]), m]).sort((a, b) => a[1][0] - b[1][0]), read = Math.min(Date.parse((M && M.checked) || 0) || 0, now);
   if (!S.seed) {
-    for (const g of S.games) { if (g.by) continue; const from = midnight(S.date, g.rd), hit = L.find(([t, m]) => t >= from && t < S.lc && pair(g, m)); if (hit) { g.g = pair(g, hit[1]); g.m = hit[1][0]; delete g.nil; } else if (!g.g && read >= S.lc + LATE) g.nil = 1; }
+    for (const g of S.games) { if (g.by) continue; const from = midnight(S.date, g.rd), hit = L.find(([t, m]) => t >= from && t < S.lc && pair(g, m)); if (hit && !(g.m <= hit[1][0])) {   // a later rematch never replaces a counted result, even after the 7-day list has forgotten the first one
+      g.g = pair(g, hit[1]); g.m = hit[1][0]; delete g.nil; } else if (!g.g && read >= S.lc + LATE) g.nil = 1; }
     if (S.games.every((g) => g.g || g.nil)) shield(S);
   }
   if (S.seed) for (const k of S.ko) {
