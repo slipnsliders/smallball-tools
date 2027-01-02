@@ -1,5 +1,5 @@
 {
-"version": "1.474.0",
+"version": "1.475.0",
 "files": [
 {
 "p": "PlayerOptimizer-III-README.txt",
@@ -118,8 +118,8 @@
 },
 {
 "p": "kit.js",
-"h": "d3b7f0ba0402baa86985b748c56e9ba625e1936c8ef18b768e3a07810f34cd26",
-"s": 4404636
+"h": "55b080ad4e5db19f98ee3b930ce5d3eaa6475e2f1e3d3adcad9a69bb178ba69c",
+"s": 4405156
 },
 {
 "p": "kokoro/README.md",
@@ -195,11 +195,6 @@
 "p": "livepark.js",
 "h": "06644153684a418bc74c84a12c991f3e91330ed89ef8810556637858e9b8c278",
 "s": 39090
-},
-{
-"p": "manifest.json",
-"h": "f1b43f0c9e926c2756f5dcbd82548f21a10f0921ceb4bb87f4ccc1523b35afcf",
-"s": 4932
 },
 {
 "p": "playlog.js",
@@ -422,14 +417,19 @@
 "s": 34887
 },
 {
+"p": "soccer-clan.js",
+"h": "ca5fbc80195a01eb370997579ce13bdcc82d953af85f3e4c8b21e49cb8842088",
+"s": 4369
+},
+{
 "p": "soccer-cup.js",
 "h": "1abe737e9df7821b613f5d09a467c9cb691defce15901e2a34cd39472be191e7",
 "s": 8511
 },
 {
 "p": "soccer-drills.js",
-"h": "b89a26a9844d89ebce3c37fe3fde610b4f292deb573772598143e52d594f3a84",
-"s": 45754
+"h": "3c7fb2863eec0f987a39cdb436b7dfd138f3fcca6a292b14e6aea80ee8d46d9d",
+"s": 46298
 },
 {
 "p": "soccer-goals.js",
@@ -483,8 +483,8 @@
 },
 {
 "p": "soccer-st.js",
-"h": "30b8f35df28290d7ef6fc9fd513f562a2ba67b3096f0706478730166107fead1",
-"s": 79440
+"h": "844c6b7df73542eb69f5de85374303098d20c24a10a832b7dd548e124b232742",
+"s": 80031
 },
 {
 "p": "sport.js",
@@ -508,13 +508,18 @@
 },
 {
 "p": "updater.js",
-"h": "cee945fb3f5fe5117f9103c77a6b38c4d0c616f82dbf2f489f40e9b6f8d07a09",
-"s": 7991
+"h": "e6dbde1a98cd3dfc2f3c71c8b98a0142b76540d0a9440bfd27ad631c7dcb90d2",
+"s": 9117
 },
 {
 "p": "watchspeed.js",
 "h": "98f87393b9697ca704af91e9e0bea7af0a1f04ea3f698b7146574424e8cd61ad",
 "s": 36724
+},
+{
+"p": "manifest.json",
+"h": "c069a63bee23ced28f1824d8c0922ddbeed055b759bc87f27f59c32c953d0a8f",
+"s": 4932
 }
 ]
 }

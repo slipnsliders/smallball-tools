@@ -34,6 +34,8 @@
   const isST = () => { const t = $("training"); return !!t && !t.hidden && !t.classList.contains("dtx"); };
 
   // ---- reps that count
+  // SmallBall lets a man train down to his last point, and carrying him out always did. "Send to" used to turn him away under 5, so on a club that had trained hard nobody went (Benton, Jan 2: "send to doesn't work but drag and drop works well")
+  const SPENT = 1;
   const GOALX = -43;   // the painted keeper's box, a little deeper than the six-yard box, so it is easy to hit
   const hooked = new WeakSet(), dropped = new Map();   // dropped: where you last let go of each man
   function hook(f) {
@@ -51,7 +53,9 @@
         if (was && z?.run) NORUN.forEach((k) => held(live, was, k, 3));
         // a keeper's save counts once every six seconds of practice
         if (was && can === KEEP && KEEP.some((k) => live[k]?.train_ > was[SK.indexOf(k)])) { const c = D.act.clock; if (c - (D.saved ?? -9) < 6) KEEP.forEach((k) => held(live, was, k, 0)); else D.saved = c; }
-        for (const k of SK) if (live[k] && ((NORUN.includes(k) ? boots && !z?.run : can && !can.includes(k)))) live[k].train_ = 0;
+        // on deck nobody earns or spends anything, also with Boots Off turned off: one man at a time (Benton, Jan 2: "Shooting line with ST+ should just be 1 person at a time")
+        const deck = z?.box && picks.g[0].length > 1 && picks.g[0][0] !== i;
+        for (const k of SK) if (live[k] && (deck || (NORUN.includes(k) ? boots && !z?.run : can && !can.includes(k)))) live[k].train_ = 0;
       }
       if (dtBoots && !isStNow && wanted() && isDT()) for (let i = 0; i < 15; i++) { const live = this.team.getPlayer(i)?.live?.(); if (live && !ONLY.includes(this.station(i))) for (const k of NORUN) if (live[k]) live[k].train_ = 0; }
       return r;
@@ -74,7 +78,7 @@
     const put = f.put;
     if (typeof put === "function") f.put = function (b, x, y, ...a) {
       // let go of a man anywhere by the goal and he is the keeper. SmallBall only takes the three steps between the posts, so a near miss made him a shooter (Benton, Jan 1: "It was hard to get a player to go into goal on ST++")
-      const k = isST() && wanted() && under(x, y) === "goal" ? this.who(b) : -1; if (k >= 0 && T().club.men[k]?.tp >= 5) { x = Math.min(x, -49.5); y = Math.max(-3, Math.min(3, y)); setTimeout(() => { if (T()?.field === this && isST()) place(k, "goal"); }, 0); }
+      const k = isST() && wanted() && under(x, y) === "goal" ? this.who(b) : -1; if (k >= 0 && T().club.men[k]?.tp >= SPENT) { x = Math.min(x, -49.5); y = Math.max(-3, Math.min(3, y)); setTimeout(() => { if (T()?.field === this && isST()) place(k, "goal"); }, 0); }
       const r = put.call(this, b, x, y, ...a); const i = this.who(b); dropped.set(i, [x, y]); if (D && D.f === this && D.grp.has(i)) D.want.set(i, [x, y, Date.now()]); return r; };
     hooked.add(f);
   }
@@ -112,7 +116,7 @@
   // take him out of wherever he is, then put him in v. False = no room or no TP
   function place(i, v) {
     const t = T(), m = t?.club.men[i]; if (!m) return false; note = "";
-    if (v !== "rest" && m.tp < 5) { note = short(i) + " has no TP left. Let him rest."; draw(); return false; }
+    if (v !== "rest" && m.tp < SPENT) { note = short(i) + " has no TP left. Let him rest."; draw(); return false; }
     if (!has()) { t.field.go(i, v); draw(); return true; }
     const g = v[0] === "g" && v !== "goal" ? +v.slice(1) : -1; if (v !== "goal" && v !== "rest" && !picks.g[g]) return false;
     if (g >= 0 && !picks.g[g].includes(i) && full(g)) { note = fullNote(g); draw(); return false; }
@@ -130,7 +134,7 @@
     sync(); draw();
   }
   function clear() { note = ""; picks = none(); if (has()) sync(); draw(); }
-  const recall = () => { const v = memory(), c = T()?.club; if (!v || !c) return null; const f = (n) => c.men.findIndex((m) => m.name === n && m.tp >= 5), g = v.g.map((l, n) => l.map(f).filter((i) => i >= 0).slice(0, def().at[n]?.max)); return g.length === def().at.length && g.some((l) => l.length) ? { g, goal: v.goal ? f(v.goal) : -1 } : null; };
+  const recall = () => { const v = memory(), c = T()?.club; if (!v || !c) return null; const f = (n) => c.men.findIndex((m) => m.name === n && m.tp >= SPENT), g = v.g.map((l, n) => l.map(f).filter((i) => i >= 0).slice(0, def().at[n]?.max)); return g.length === def().at.length && g.some((l) => l.length) ? { g, goal: v.goal ? f(v.goal) : -1 } : null; };
   function again() { const v = recall(); if (!v) return; note = ""; picks = v; sync(); draw(); }
   // send everyone where the list says, then start the drill with the men who are out. Quick taps in a row start it once
   // whoever stands in goal wears the keeper's body, and keeps it after he comes out. SmallBall never lets that body shoot, so he wandered off. He trades with a resting man first, the way SmallBall trades keepers
@@ -260,7 +264,7 @@
   // man on his own did, so the Deluxe Trainer's Shots stay ahead (Benton: "Don't wanna step on DT toes")
   function inLine(d) {
     const act = d.act, P = Object.getPrototypeOf(act); let said = "", shot = 0, side = 0, gone = false;
-    const done = (i) => { const m = T()?.club.men[i]; return !!m && (m.tp < 5 ? "is out of TP" : AIMS.every((k) => m.skill[k] >= 99.99) ? "is maxed out" : ""); };
+    const done = (i) => { const m = T()?.club.men[i]; return !!m && (m.tp < SPENT ? "is out of TP" : AIMS.every((k) => m.skill[k] >= 99.99) ? "is maxed out" : ""); };
     act.shootOut = function (ms) {
       const all = this.striking(); if (!all.length || this.magnet) return P.shootOut.call(this, ms);
       const num = (b) => d.f.who(this.indexOf(b)), l = all.sort((a, b) => (picks.g[0].indexOf(num(a)) + 99) % 99 - (picks.g[0].indexOf(num(b)) + 99) % 99), i = num(l[0]), why = l.length > 1 && !gone && done(i);
