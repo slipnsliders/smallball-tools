@@ -154,7 +154,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.464.3";   // filled in by the build
+  const KIT_VERSION = "1.464.4";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4428,6 +4428,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.464.4", d: "Jan 1", k: "fix", items: ["🧪 Phone and iPad Lab: the soccer trainer no longer rotates men by itself. The Rotate button stays. Nothing changes unless you turned the Lab on."] },
     { v: "1.464.3", d: "Jan 1", k: "fix", items: ["🧪 Phone and iPad Lab: the soccer drill buttons work when everyone is resting, each drill is explained, and everyone starts out resting. Nothing changes unless you turned the Lab on."] },
     { v: "1.464.2", d: "Jan 1", k: "fix", items: ["🧪 Phone and iPad Lab: a player size button in the soccer trainer: small, medium or large. Nothing changes unless you turned the Lab on."] },
     { v: "1.464.1", d: "Jan 1", k: "fix", items: ["🧪 Phone and iPad Lab: a new one-screen layout for the soccer trainer, being tried out. Nothing changes unless you turned the Lab on."] },
