@@ -695,7 +695,7 @@ function simField(L, S, cap, final, n, MEN) {
 // 🧢 A manager's plan (Benton, Dec 28: "Sim Cup Manager page where folks can control who's bull pen starter, etc", "Let it batch apply to all their teams"):
 // c = the team calls, j = who has which job (a rule, r1 or r2, or one man by his SmallBall number), o = one man's own orders. Only these words get in.
 // It sits in the key's metadata (1,024 bytes at most), one key per club, so one list call reads them all at the freeze.
-const SIMPLAN = 'simcup:p:', SIMMINE = 'simcup:my:', SIM_CALLS = { steal: ['go', 'pick', 'late', 'no'], bunt: ['std', 'small', 'hit', 'no'], ph: ['late', 'pit', 'save', 'no'], pr: ['late', 'tie', 'no'], pen: ['off', 'book', 'close', 'quick'], field: ['auto', 'in', 'norm'], ibb: ['late', 'more', 'no'], hand: ['on', 'no'] };
+const SIMPLAN = 'simcup:p:', SIMMINE = 'simcup:my:', SIM_CALLS = { steal: ['go', 'pick', 'late', 'no'], bunt: ['std', 'small', 'hit', 'no'], ph: ['late', 'pit', 'save', 'no'], pr: ['late', 'tie', 'no'], pen: ['off', 'book', 'close', 'quick'], field: ['auto', 'in', 'norm'], ibb: ['late', 'more', 'no'], hand: ['on', 'no'], hr: ['std', 'more', 'no'] };
 const SIM_JOBS = ['sp', 'rp', 'cl', 'h1', 'h2', 'ru'], SIM_ORDERS = { run: ['go', 'stay'], bunt: ['go', 'stay'], ph: ['leave'] };
 function simPlan(p) {   // null = nothing in it
   if (!p || typeof p !== 'object') return null; const c = {}, j = {}, o = {}, man = (v) => /^\d{1,9}$/.test(String(v));

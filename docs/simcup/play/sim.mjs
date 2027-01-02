@@ -3,7 +3,7 @@
 // THE ODDS ARE OUR OWN, made up and tuned so a game looks like the practice games on smallball.club/simcup/#rundown. Never put SmallBall's skills,
 // formulas or anything from the private kit in here. Men's numbers are 0 to 9 from public box scores (docs/realstats/all/ratings.json).
 // Same clubs + same calls + same seed = the same game, so a link can replay it. A plan can change during a game: what was already played stays as it was.
-// The calls (steal, bunt, ph, pr, pen, field, ibb, hand) and their words come from ../calls.js. Test: node tools/simcup-play-test.mjs
+// The calls (steal, bunt, ph, pr, pen, field, ibb, hand, hr) and their words come from ../calls.js. Test: node tools/simcup-play-test.mjs
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const logit = (x) => 1 / (1 + Math.exp(-x));
 export const rng = (seed) => { let a = seed >>> 0; return () => { a = a + 0x6d2b79f5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
@@ -18,7 +18,7 @@ const near = (L, d) => L.reduce((a, b) => (Math.abs(b[0] - d) < Math.abs(a[0] - 
 export function play({ clubs, plans, seed, film = false }) {
   const R = rng(seed), T = clubs.map((c, t) => ({ men: [...c.men, ...c.bench], at: c.men.map((_, i) => i), back: {}, up: 0, used: { ph: 0, pr: 0, pen: 0 }, done: new Set(), bf: 0, adj: c.adj || 0, pit: -1, row: 0, t }));
   for (const x of T) { x.box = x.men.map(() => ({ pa: 0, ab: 0, r: 0, h: 0, b2: 0, b3: 0, hr: 0, rbi: 0, bb: 0, hbp: 0, k: 0, sb: 0, cs: 0, e: 0 })); x.arm = x.men.map(() => ({ o: 0, h: 0, r: 0, bb: 0, k: 0, hbp: 0, wp: 0, pc: 0, in: 0 })); x.pit = x.men.findIndex((m) => m.pos === 1); x.slotP = x.pit; x.arm[x.pit].in = 1; x.sp = x.pit; }
-  const N = [0, 1].map(() => ({ sbt: 0, sb: 0, cs: 0, bunt: 0, sac: 0, bhit: 0, ph: 0, phh: 0, pr: 0, prr: 0, pen: 0, ibb: 0, hbp: 0, wp: 0, pb: 0, inn: 0, innOut: 0, k: 0, dp: 0 }));
+  const N = [0, 1].map(() => ({ sbt: 0, sb: 0, cs: 0, bunt: 0, sac: 0, bhit: 0, ph: 0, phh: 0, pr: 0, prr: 0, pen: 0, ibb: 0, hbp: 0, wp: 0, pb: 0, inn: 0, innOut: 0, k: 0, dp: 0, har: 0 }));
   const S = { inn: 1, top: true, o: 0, b: 0, s: 0, on: [null, null, null], sc: [0, 0], line: [[], []], hits: [0, 0], err: [0, 0], pa: 0, over: false }, log = [];
   const call = (t) => { let c = plans[t][0].c; for (const p of plans[t]) if (p.at <= S.pa) c = p.c; return c; };
   const at = (t, pos) => { if (pos === 1) return T[t].men[T[t].pit]; for (let i = 0; i < 9; i++) if (clubs[t].men[i].pos === pos) return T[t].men[T[t].at[i]]; };
@@ -74,26 +74,29 @@ export function play({ clubs, plans, seed, film = false }) {
     if ((ct.bunt === "std" || ct.bunt === "small") && !S.o && S.on[0] && !S.on[2] && close && (weak < (ct.bunt === "small" ? 6.4 : 3.6) || (S.inn >= 7 && Math.abs(d) <= 1 && weak < 5.5)) && R() < (ct.bunt === "small" ? 0.8 : 0.55)) bunt = "sac";
     else if (ct.bunt !== "no" && !S.on[2] && S.o < 2 && m.s >= 7 && R() < (ct.bunt === "hit" ? 0.2 : ct.bunt === "small" ? 0.22 : 0.05)) bunt = "hit";
 
+    let tried = ct.hr !== "more" && (ct.hr !== "std" || ct.steal === "no"), har = 0;   // the hit and run, once a batter: the runner goes with the pitch and the batter swings (no dice at all when the call is off)
     for (let n = 0; n < 40; n++) {
       // he throws over: now and then, and sometimes he has him
       for (const b of [1, 0]) { const r = S.on[b]; if (!r || R() > 0.006) continue; if (R() < 0.4) { S.on[b] = null; S.o++; arm.o++; T[t].box[r.m].po = 1; tell("pick", { t, who: r.m, b: b + 1, mv: [{ from: b + 1, to: b + 1, x: 1 }] }); if (S.o > 2) { x.up = slot; box.pa--; y.bf--; return; } } else tell("toss", { t, who: r.m, b: b + 1, mv: [] }); break; }
-      const go = bunt ? null : steal(t, f); arm.pc++; const v = R(), pHit = 0.0026 * wild * (bunt ? 0.5 : 1), pBall = clamp(0.385 + (4.5 - a) * 0.011 + (wild > 2 ? 0.045 : 0) - (bunt ? 0.12 : 0) - (S.b === 3 ? 0.06 : 0), 0.24, 0.52);
+      let go = bunt ? null : steal(t, f); har = 0;
+      if (!tried && !go && !bunt && S.on[0] && !S.on[1] && S.o < 2 && (S.o || ct.hr === "more") && S.s < 2 && S.b < 3 && S.b >= S.s && Math.abs(d) <= 4 && c >= (ct.hr === "more" ? 3.8 : 4.6)) { tried = true; if (R() < (ct.hr === "more" ? 0.8 : 0.4)) { har = 1; N[t].har++; go = { b: 0, r: S.on[0], p: race(S.on[0], 0, t, f) }; } }
+      arm.pc++; const v = R(), pHit = 0.0026 * wild * (bunt ? 0.5 : 1), pBall = clamp(0.385 + (4.5 - a) * 0.011 + (wild > 2 ? 0.045 : 0) - (bunt ? 0.12 : 0) - (S.b === 3 ? 0.06 : 0), 0.24, 0.52);
       if (v < pHit) { N[f].hbp++; box.hbp++; arm.hbp++; const w = force(); S.on[0] = on(); runs(t, w.sc, mi); return tell("hbp", { t, who: mi, mv: [...w.mv, { from: 0, to: 1 }], go: 0 }); }
       let res;
       if (v < pHit + pBall) { S.b++; res = "ball"; }
       else if (bunt) res = "bunt";
       else {
-        const u = R(), look = S.s === 2 ? 0.1 : 0.27; if (go && R() < 0.5) res = "look"; else if (u < look) res = "look";
+        const u = R(), look = S.s === 2 ? 0.1 : 0.27; if (har) res = R() > clamp(0.83 + (c - a) * 0.019, 0.55, 0.97) ? "miss" : R() < 0.4 ? "foul" : "play"; else if (go && R() < 0.5) res = "look"; else if (u < look) res = "look";
         else if (R() > clamp(0.79 + (c - a) * 0.019, 0.5, 0.96)) res = "miss"; else res = R() < 0.4 ? "foul" : "play";
       }
-      if (go && res === "play") res = "foul";   // he protects the runner
+      if (go && !har && res === "play") res = "foul";   // he protects the runner
       if (res === "foul") { if (S.s < 2) S.s++; tell("foul", { t, who: mi, deg: R() < 0.5 ? -14 - R() * 20 : 104 + R() * 20, mv: [] }); continue; }
       if (res === "look" || res === "miss") S.s++;
       const k = S.s > 2, walk = S.b > 3;
       if (k) { box.ab++; box.k++; arm.k++; arm.o++; N[f].k++; S.o++; }
-      if (go && !walk && S.o < 3) {   // off he goes with this pitch
+      if (go && !walk && S.o < 3 && res !== "play") {   // off he goes with this pitch
         const { b, r, p } = go, safe = R() < p, who = T[t].men[r.m]; N[t].sbt++; S.on[b] = null; const off = safe && R() < 0.07 + (9 - C.t) * 0.016; if (safe) { S.on[b + 1] = r; N[t].sb++; T[t].box[r.m].sb++; if (off) { S.err[f]++; y.box[y.men.indexOf(C)].e++; S.on[b + 1] = null; if (b) runs(t, [r]); else S.on[2] = r; } } else { S.o++; arm.o++; N[t].cs++; T[t].box[r.m].cs++; }
-        tell(safe ? "sb" : "cs", { t, who: r.m, bat: mi, b: b + 2, res, arm: C.n, off: off ? 1 : 0, mv: [{ from: b + 1, to: b + 2 + (off ? 1 : 0), x: safe ? 0 : 1 }], close: Math.abs(p - 0.6) < 0.2, fast: who.s });
+        tell(safe ? "sb" : "cs", { t, who: r.m, bat: mi, b: b + 2, res, arm: C.n, off: off ? 1 : 0, mv: [{ from: b + 1, to: b + 2 + (off ? 1 : 0), x: safe ? 0 : 1 }], close: Math.abs(p - 0.6) < 0.2, fast: who.s, ...(har && { har }) });
         if (S.o > 2) { if (!k) { x.up = slot; box.pa--; y.bf--; } return; } if (k || walkOff()) return; continue;
       }
       if (k) return tell("k", { t, who: mi, res, mv: [] });
@@ -109,31 +112,32 @@ export function play({ clubs, plans, seed, film = false }) {
         const mv = [{ from: 0, to: 1, x: 1 }]; let moved = 0; if (S.o < 3) for (const b of [1, 0]) if (S.on[b]) { S.on[b + 1] = S.on[b]; S.on[b] = null; mv.push({ from: b + 1, to: b + 2 }); moved = 1; } if (moved) { N[t].sac++; box.ab--; } return tell("bunt", { t, who: mi, res: moved ? "sac" : "go", type: "bunt", deg, by: deg < 45 ? 3 : 5, mv });
       }
       if (res !== "play") { tell(res, { t, who: mi, mv: [] }); continue; }
-      return swing(t, f, mi, m, slot, pw, c, a, how, on());
+      return swing(t, f, mi, m, slot, pw, c, a, how, on(), har);
     }
   }
   // the ball is hit: what kind, where, and who gets it
-  function swing(t, f, mi, m, slot, pw, c, a, how, me) {
+  function swing(t, f, mi, m, slot, pw, c, a, how, me, har) {   // har: the man on first was off with the pitch
     const x = T[t], y = T[f], box = x.box[mi], arm = y.arm[y.pit], u = R(), air = clamp(0.3 + (pw - 4.5) * 0.02, 0.2, 0.45), type = u < air ? "fly" : u < air + 0.24 ? "line" : "ground", pull = m.L ? 38 : 52; box.ab++;
     let deg = clamp(pull + (R() + R() + R() - 1.5) * 52, 3, 87), res = "out", by, r = 0; const edge = (c - a) * 0.012;
     if (type === "fly" && R() < clamp(0.075 + (pw - 4.5) * 0.026 + (4.5 - a) * 0.008, 0.012, 0.4)) res = "hr";
     else if (type === "ground") { by = Math.abs(deg - 45) < 5 && R() < 0.5 ? 1 : near(IF, deg); const g = at(f, by).g; if (R() < 0.265 + edge + (m.s - 5) * 0.012 - (g - 4.5) * 0.012 + (how === "in" ? 0.13 : how === "dp" ? 0.02 : 0)) { const hole = [22, 45, 68].reduce((q, h) => (Math.abs(h - deg) < Math.abs(q - deg) ? h : q)); deg = deg < 8 ? 4 : deg > 82 ? 86 : hole + R() * 8 - 4; res = (deg < 6 || deg > 84) && R() < 0.7 ? "d" : "s"; } }
     else { const line = type === "line", p = (line ? 0.655 : 0.13) + edge - (at(f, near(OF, deg)).g - 4.5) * 0.012; by = near(line && R() < 0.3 ? IF : OF, deg); if (R() < p) { const q = R() + (pw - 4.5) * 0.02 + (how === "deep" ? -0.1 : 0) - (line ? 0 : -0.25); res = q > 0.9 && m.s >= 4 && R() < 0.14 + (m.s - 4) * 0.04 ? "t" : q > 0.72 ? "d" : "s"; if (how === "deep" && res === "s") r = 1; } else if (how === "deep" && res === "out" && line && by > 6 && R() < 0.08) res = "s"; }
     if (["s", "d", "t"].includes(res)) by = near(OF, deg);
-    const mv = [], sc = [], on = S.on, base = { m: mi, type, deg, t, who: mi, mv }, go = (b, to) => { const q = on[b]; on[b] = null; mv.push({ from: b + 1, to }); if (to > 3) sc.push(q); else on[to - 1] = q; }, legs = (b) => x.men[on[b].m].s, two = S.o === 2 ? 0.22 : 0;
+    const mv = [], sc = [], on = S.on, base = { m: mi, type, deg, t, who: mi, mv, ...(har && { har }) }, go = (b, to) => { const q = on[b]; on[b] = null; mv.push({ from: b + 1, to }); if (to > 3) sc.push(q); else on[to - 1] = q; }, legs = (b) => x.men[on[b].m].s, two = S.o === 2 ? 0.22 : 0;
     if (res === "hr") { for (const b of [2, 1, 0]) if (on[b]) go(b, 4); mv.push({ from: 0, to: 4 }); sc.push(me); box.h++; box.hr++; arm.h++; S.hits[t]++; runs(t, sc, mi); return tell("hr", { ...base, sc: sc.length }); }
     if (res !== "out") {
-      const n = { s: 1, d: 2, t: 3 }[res]; if (on[2]) go(2, 4); if (on[1]) go(1, n > 1 || R() < 0.4 + legs(1) * 0.045 + two - r * 0.1 ? 4 : 3); if (on[0]) go(0, n > 2 ? 4 : n === 2 ? (R() < 0.22 + legs(0) * 0.055 + two ? 4 : 3) : !on[2] && R() < 0.12 + legs(0) * 0.045 + (deg < 40 ? 0.12 : 0) ? 3 : 2); mv.push({ from: 0, to: n }); on[n - 1] = me;
+      const n = { s: 1, d: 2, t: 3 }[res]; if (on[2]) go(2, 4); if (on[1]) go(1, n > 1 || R() < 0.4 + legs(1) * 0.045 + two - r * 0.1 ? 4 : 3); if (on[0]) go(0, n > 2 ? 4 : n === 2 ? (R() < 0.22 + legs(0) * 0.055 + two + (har ? 0.3 : 0) ? 4 : 3) : !on[2] && R() < 0.12 + legs(0) * 0.045 + (deg < 40 ? 0.12 : 0) + (har ? 0.35 : 0) ? 3 : 2); mv.push({ from: 0, to: n }); on[n - 1] = me;
       box.h++; arm.h++; S.hits[t]++; if (n > 1) box[n === 2 ? "b2" : "b3"]++; runs(t, sc, mi); return tell("hit", { ...base, res, by, sc: sc.length });
     }
     const man = at(f, by); if (type !== "line" && R() < 0.032 - man.g * 0.0026) { S.err[f]++; y.box[y.men.indexOf(man)].e++; for (const b of [2, 1, 0]) if (on[b]) go(b, b + 2); mv.push({ from: 0, to: 1 }); on[0] = me; runs(t, sc); return tell("err", { ...base, by, sc: sc.length }); }
     if (type === "ground") {
-      if (on[0] && S.o < 2 && R() < 0.36 + (how === "dp" ? 0.14 : how === "in" ? -0.2 : 0) - (m.s - 5) * 0.03 + (man.g - 4.5) * 0.015 && by !== 1) { on[0] = null; S.o += 2; arm.o += 2; N[f].dp++; mv.push({ from: 1, to: 2, x: 1 }, { from: 0, to: 1, x: 1 }); if (S.o < 3) { if (on[2]) go(2, 4); if (on[1]) go(1, 3); runs(t, sc); } return tell("dp", { ...base, by, sc: sc.length }); }
+      if (on[0] && !har && S.o < 2 && R() < 0.36 + (how === "dp" ? 0.14 : how === "in" ? -0.2 : 0) - (m.s - 5) * 0.03 + (man.g - 4.5) * 0.015 && by !== 1) { on[0] = null; S.o += 2; arm.o += 2; N[f].dp++; mv.push({ from: 1, to: 2, x: 1 }, { from: 0, to: 1, x: 1 }); if (S.o < 3) { if (on[2]) go(2, 4); if (on[1]) go(1, 3); runs(t, sc); } return tell("dp", { ...base, by, sc: sc.length }); }
       S.o++; arm.o++; const alone = on[2] && S.o < 3;
       if (alone && how === "in" && R() < 0.75) { const home = R() < 0.55; if (home) { N[f].innOut++; on[2] = null; mv.push({ from: 3, to: 4, x: 1 }); if (on[1] && on[0]) go(1, 3); if (on[0]) go(0, 2); mv.push({ from: 0, to: 1 }); on[0] = me; return tell("home", { ...base, by }); } mv.push({ from: 0, to: 1, x: 1 }); return tell("out", { ...base, by, held: 1 }); }
-      if (on[0] && S.o < 3 && R() < 0.5) { on[0] = null; mv.push({ from: 1, to: 2, x: 1 }); if (on[2]) go(2, 4); if (on[1]) go(1, 3); mv.push({ from: 0, to: 1 }); on[0] = me; runs(t, sc, mi); return tell("fc", { ...base, by, sc: sc.length }); }
+      if (on[0] && !har && S.o < 3 && R() < 0.5) { on[0] = null; mv.push({ from: 1, to: 2, x: 1 }); if (on[2]) go(2, 4); if (on[1]) go(1, 3); mv.push({ from: 0, to: 1 }); on[0] = me; runs(t, sc, mi); return tell("fc", { ...base, by, sc: sc.length }); }
       mv.push({ from: 0, to: 1, x: 1 }); if (S.o < 3) { if (on[2] && R() < 0.75) go(2, 4); if (on[1] && !on[2]) go(1, 3); if (on[0] && !on[1]) go(0, 2); } runs(t, sc, mi); return tell("out", { ...base, by, sc: sc.length });
     }
+    if (har && type === "line" && S.o < 2 && on[0] && R() < 0.35) { on[0] = null; S.o += 2; arm.o += 2; N[f].dp++; mv.push({ from: 0, to: 1, x: 1 }, { from: 1, to: 1, x: 1 }); return tell("dp", { ...base, by, sc: 0 }); }   // caught, and he can't get back in time
     S.o++; arm.o++; mv.push({ from: 0, to: 1, x: 1 }); let sf = 0; if (type === "fly" && by > 6 && S.o < 3) { if (on[2] && R() < 0.5 + legs(2) * 0.045) { go(2, 4); sf = 1; } if (on[1] && !on[2] && deg < 50 && R() < 0.15 + legs(1) * 0.05) go(1, 3); } if (sf) box.ab--; runs(t, sc, mi); return tell("out", { ...base, by, sc: sc.length, sf });
   }
   // ---- the nine innings

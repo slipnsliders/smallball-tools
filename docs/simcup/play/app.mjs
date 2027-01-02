@@ -6,7 +6,7 @@ const $ = (i) => document.getElementById(i), esc = (s) => String(s).replace(/[&<
 const mem = { get: (k) => { try { return JSON.parse(localStorage.getItem("simplay-" + k)); } catch (_) { return null; } }, set: (k, v) => { try { localStorage.setItem("simplay-" + k, JSON.stringify(v)); } catch (_) { /* private window */ } } };
 const J = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(u + " " + r.status); return r.json(); };
 const tidy = (s) => String(s || "").replace(/~[^~]*~/g, " ").replace(/[*_~|]+/g, " ").replace(/\s+/g, " ").trim().replace(/^[^\p{L}\p{N}('"]+/u, "");
-const KEYS = window.SIM_CALLS.map((c) => c[0]), pack = (c) => KEYS.map((k, i) => window.SIM_CALLS[i][2].findIndex((o) => o[0] === c[k])).join(""), unpack = (s) => { const o = { ...K.STD }; KEYS.forEach((k, i) => { const x = window.SIM_CALLS[i][2][+(s || "")[i]]; if (x) o[k] = x[0]; }); return o; };
+const KEYS = window.SIM_CALLS.map((c) => c[0]), pack = (c) => KEYS.map((k, i) => window.SIM_CALLS[i][2].findIndex((o) => o[0] === c[k])).join(""), unpack = (s) => { const o = { ...K.STD, hr: "no" }; KEYS.forEach((k, i) => { const x = window.SIM_CALLS[i][2][+(s || "")[i]]; if (x) o[k] = x[0]; }); return o; };   // a link from before hit and runs has no digit for them: none, so it's still the same game
 let F = null, me = K.sandlot(), foe = null, kind = "steals", calls = { ...K.STD, ...(mem.get("calls") || {}) }, ST = null, G = null, fore = 0, art = false, PK = null, spot = 0;
 // ---- the stadium: the home club's own SmallBall park (from its latest home game), or the one picked; only the look changes, never the game
 const homePark = () => (me.t ? (F && F.homes[me.t]) || 2 : 12), park = () => (PK[spot] ? spot : PK[homePark()] ? homePark() : 2), yards = {}, pics = {};
@@ -96,7 +96,7 @@ function guess(n = 2000) {
 function told(o) {
   const a = o.n[1], b = o.n[0], g = o.g, per = (k, x = a) => x[k] / g, win = Math.round((o.w + o.tie / 2) / g * 100), safe = (x) => (x.sbt ? Math.round(x.sb / x.sbt * 100) : 0), many = (v) => (v < 0.05 ? "hardly ever" : v < 0.95 ? `about 1 game in ${Math.max(2, Math.round(1 / v))}` : `${one(v)} a game`);
   $("fore").innerHTML = `<div class="big">${win}%<small>chance to win</small></div><div class="bar" style="--w:${win}%"></div><p>About ${one(o.rf / g)} runs for you, ${one(o.ra / g)} for them. Their side: ${[per("sbt", b) > 0.3 && `${one(per("sbt", b))} steal tries`, per("bunt", b) > 1 && `${one(per("bunt", b))} bunts`, per("pen", b) > 0.5 && "a bullpen", per("hbp", b) > 1 && `${one(per("hbp", b))} of your men hit by pitches`, per("wp", b) > 1 && `${one(per("wp", b))} wild pitches`].filter(Boolean).join(", ") || "nothing fancy"}.</p>`;
-  dash.note("steal", a.sbt ? `Against this club: ${N(one(per("sbt")), "try", "tries")} a game, ${safe(a)}% safe` : ""); dash.note("pr", a.pr ? `Used ${many(per("pr"))}` : ""); dash.note("bunt", a.bunt ? `Bunts: ${many(per("bunt"))}` : ""); dash.note("ph", a.ph ? `Used ${many(per("ph"))}` : ""); dash.note("pen", a.pen ? `New arms: ${many(per("pen"))}` : ""); dash.note("ibb", a.ibb ? `Free passes: ${many(per("ibb"))}` : ""); dash.note("field", a.inn ? `Infield in: ${many(per("inn"))}` : "");
+  dash.note("steal", a.sbt ? `Against this club: ${N(one(per("sbt")), "try", "tries")} a game, ${safe(a)}% safe` : ""); dash.note("hr", a.har ? `Hit and runs: ${many(per("har"))}` : ""); dash.note("pr", a.pr ? `Used ${many(per("pr"))}` : ""); dash.note("bunt", a.bunt ? `Bunts: ${many(per("bunt"))}` : ""); dash.note("ph", a.ph ? `Used ${many(per("ph"))}` : ""); dash.note("pen", a.pen ? `New arms: ${many(per("pen"))}` : ""); dash.note("ibb", a.ibb ? `Free passes: ${many(per("ibb"))}` : ""); dash.note("field", a.inn ? `Infield in: ${many(per("inn"))}` : "");
 }
 
 // ---- the game
@@ -123,6 +123,7 @@ function names(e) { const o = {}; if (e.k === "half" || e.k === "over") return o
 const TO = ["", "first", "second", "third", "home"], FLD = ["", "the pitcher", "the catcher", "first", "second", "third", "short", "left", "center", "right"], run = (n) => (n > 1 ? `${n} runs score` : n ? "a run scores" : "");
 // the words for what happened: [big letters, one line, hot?]
 function tell(e) {
+  if (e.har && e.k !== "half") { const w = tell({ ...e, har: 0 }); return [e.k === "sb" || e.k === "cs" ? w[0] : "Hit and run: " + w[0].replace(/^./, (x) => x.toLowerCase()), w[1] + (e.k === "sb" || e.k === "cs" ? ". The hit and run was on" : ". The runner was going"), 1]; }
   const m = man(e.t, e.who), n = m ? m.n : "", sc = Array.isArray(e.sc) ? e.sc.length : e.sc || 0, add = sc ? `, ${run(sc)}` : "", fl = { ground: "grounds", line: "lines", fly: "flies" }[e.type], to = e.by ? ` to ${FLD[e.by]}` : "";
   switch (e.k) {
     case "half": return [`${e.st.top ? "Top" : "Bottom"} ${e.st.inn}`, `${side(e.t).n} bat`];
