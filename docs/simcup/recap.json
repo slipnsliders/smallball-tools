@@ -1,0 +1,8 @@
+{
+  "_about": "The Club Kit's Sim Cup night pop-up (kit.js, mountSimRecap): how your clubs did and where to watch. Change this file for the next night, no kit release needed. id = a new word shows it once more to everybody. n = which cup, night = how many nights are in. from/till = when it may show (ms). rep = that night's games are on the replay player. last = the cup is over, so no Still in. bk = bracket names in the order shown.",
+  "id": "cup1-night1", "n": 1, "night": 1, "from": 1798873200000, "till": 1798938000000, "rep": 1, "last": 0,
+  "t": "Night 1 is in the books", "next": "Night 2 is Saturday at 8 PM Eastern, live on SBSN.",
+  "page": "https://smallball.club/simcup/night1/",
+  "parts": [["Part 1", "https://youtu.be/R6cgAjV78F0"], ["Part 2", "https://youtu.be/CFgpJQahnqA"], ["Part 3", "https://youtu.be/TUZFCYwoeM0"]],
+  "bk": [[4, "Elite"], [3, "8 to 10★"], [2, "5 to 7.9★"], [1, "Under 5★"], [6, "Mo Mode Elite"], [5, "Mo Mode 7.9★ and under"]]
+}
