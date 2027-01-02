@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.487.0
+// @version      1.487.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -4240,8 +4240,11 @@ html.sbx-vin .clubtop h1 a.sbx-socclan { padding: 1px 7px; border: 1px solid #44
     const xy = (b) => { const p = b.getD2(); return [p.getX() / FX, p.getY() / FX]; }, spot = (m, x, y) => { const p = m.getD2(), C = act.randomSource && Object.getPrototypeOf(p).constructor; return new C().$D2_2(Math.round(x * FX), Math.round(y * FX)); };
     const deal = () => at.forEach((z, g) => { if (!z.duel) return; const l = men(g); d.pair.set(g, l.length ? [l[turn % l.length], l[(turn + 1) % l.length]] : []); });
     deal();
+    // a man who went to rest (or anywhere else) is out of the duel at once, not at the next turn. Sent after the ball from the rest area he set off order after order inside one step, and the whole page
+    // crawled or froze until the turn changed (Benton, Jan 2: everyone resting, "Sent one and he was really slow going out")
+    const pairOf = (g) => { const p = d.pair.get(g); if (p?.some((i) => f.station(i) !== "play")) { const l = men(g); d.pair.set(g, l.length ? [l[turn % l.length], l[(turn + 1) % l.length]] : []); } return d.pair.get(g); };
     act.haveBall_2 = function (m, b) {
-      const i = f.who(this.indexOf(m)), g = d.grp.get(i), z = at[g], p = d.pair.get(g);
+      const i = f.who(this.indexOf(m)), g = d.grp.get(i), z = at[g], p = z?.duel ? pairOf(g) : null;
       if (b === this.keeperBall || !z || !z.duel || !p || own(b) !== g) return B.haveBall_2.call(this, m, b);
       this.chasers.delete(b);
       // he won it, or the two of them are stuck on it (more than 3 touches in half a second): the ball goes to a fresh spot in the zone and they go again
@@ -4261,12 +4264,12 @@ html.sbx-vin .clubtop h1 a.sbx-socclan { padding: 1px 7px; border: 1px solid #44
       if (this.clock - since > 12) { since = this.clock; turn++; deal(); }
       tries.clear(); B.sweep.call(this);
     };
-    act.roam = function (m) { const i = f.who(this.indexOf(m)), h = this.homes.get(this.indexOf(m)); const g = d.grp.get(i); if (!at[g]?.duel) return B.roam.call(this, m); if (!h || d.pair.get(g)?.includes(i)) return among(g, this, () => P.roam.call(this, m)); m.runTo_1(spot(m, h[0] + (Math.random() - .5) * 3, h[1] + (Math.random() - .5) * 3)); };
-    const catcher = (b) => { const p = d.pair.get(own(b)); return !p || p[1] === undefined || p[1] === p[0] ? null : body(p[1]); }, catchIt = act.interceptPlayer, go1 = act.goForPlay_1;
+    act.roam = function (m) { const i = f.who(this.indexOf(m)), h = this.homes.get(this.indexOf(m)); const g = d.grp.get(i); if (!at[g]?.duel) return B.roam.call(this, m); if (!h || pairOf(g)?.includes(i)) return among(g, this, () => P.roam.call(this, m)); m.runTo_1(spot(m, h[0] + (Math.random() - .5) * 3, h[1] + (Math.random() - .5) * 3)); };
+    const catcher = (b) => { const p = pairOf(own(b)); return !p || p[1] === undefined || p[1] === p[0] ? null : body(p[1]); }, catchIt = act.interceptPlayer, go1 = act.goForPlay_1;
     act.interceptPlayer = function (k, b) { const m = k === "play" && mine(b) && catcher(b); if (!m) return catchIt.call(this, k, b); const n = b.captureAt(); if (n && !b.taken()) m.intercept_Rendezvous(n); };
     act.goForPlay_1 = function (q) { return (this.playBall && mine(this.playBall) && catcher(this.playBall)) || go1.call(this, q); };
     const go = function (b, holder) {
-      const g = own(b), p = d.pair.get(g); if (!p?.length || (!holder && b.moving() && this.clock - (cut.get(b) ?? -9) < 1.5)) return;
+      const g = own(b), p = pairOf(g); if (!p?.length || (!holder && b.moving() && this.clock - (cut.get(b) ?? -9) < 1.5)) return;
       const a = body(p[0]), e = p[1] === undefined || p[1] === p[0] ? null : body(p[1]);
       if (!holder) { if (!a.tackling()) a.gotoBall(b); if (e && !e.tackling()) e.gotoBall(b); this.chasers.set(b, e ? [a, e] : [a]); return; }
       if (holder !== a) return;
@@ -5857,7 +5860,7 @@ this.driver=this.driver||{},this.driver.js=(function(e){Object.defineProperty(e,
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.487.0";   // filled in by the build
+  const KIT_VERSION = "1.487.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -10174,6 +10177,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.487.1", d: "Jan 2", k: "fix", sw: ["socdrills"], items: ["🐌⚽ <b>Soccer trainer, everyone resting:</b> the first man you send out walks at full speed again."] },
     { v: "1.487.0", d: "Jan 2", k: "small", sw: ["plhq"], items: ["🎓 <b>New to the Pro League?</b> Pro League HQ has a <b>Show me how to play</b> button. It points at your own games one by one: which are yours to start, how to scout, and where Play is. It never starts a game.", "🔦 <b>The Club Kit tour lights things up.</b> It now dims the page and puts each note right beside the button it's about (🧰 Club Kit → 🎓 Tour)."] },
     { v: "1.486.0", d: "Jan 2", sw: ["socchips"], items: ["⚽ <b>Charge right from the soccer Cup chip.</b> Open ⚽ Cup at the bottom of any soccer page: every club you can charge in Keep the Cup has a button, with what you need to win by. Tap one, press Charge to confirm, and one more tap opens their page for the match. First time? Link your SB Alerts sign-in once."] },
     { v: "1.485.0", d: "Jan 2", k: "small", sw: ["socnums"], items: ["⚽📊 <b>Training numbers in the soccer Deluxe Trainer.</b> A row under the field shows shot speed and goals, saves, passes in a row, long kicks, wall hits and lap times. On a phone, zoom in on a station to see its numbers. Turn them off in Trainer settings."] },

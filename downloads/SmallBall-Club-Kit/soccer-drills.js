@@ -291,8 +291,11 @@
     const xy = (b) => { const p = b.getD2(); return [p.getX() / FX, p.getY() / FX]; }, spot = (m, x, y) => { const p = m.getD2(), C = act.randomSource && Object.getPrototypeOf(p).constructor; return new C().$D2_2(Math.round(x * FX), Math.round(y * FX)); };
     const deal = () => at.forEach((z, g) => { if (!z.duel) return; const l = men(g); d.pair.set(g, l.length ? [l[turn % l.length], l[(turn + 1) % l.length]] : []); });
     deal();
+    // a man who went to rest (or anywhere else) is out of the duel at once, not at the next turn. Sent after the ball from the rest area he set off order after order inside one step, and the whole page
+    // crawled or froze until the turn changed (Benton, Jan 2: everyone resting, "Sent one and he was really slow going out")
+    const pairOf = (g) => { const p = d.pair.get(g); if (p?.some((i) => f.station(i) !== "play")) { const l = men(g); d.pair.set(g, l.length ? [l[turn % l.length], l[(turn + 1) % l.length]] : []); } return d.pair.get(g); };
     act.haveBall_2 = function (m, b) {
-      const i = f.who(this.indexOf(m)), g = d.grp.get(i), z = at[g], p = d.pair.get(g);
+      const i = f.who(this.indexOf(m)), g = d.grp.get(i), z = at[g], p = z?.duel ? pairOf(g) : null;
       if (b === this.keeperBall || !z || !z.duel || !p || own(b) !== g) return B.haveBall_2.call(this, m, b);
       this.chasers.delete(b);
       // he won it, or the two of them are stuck on it (more than 3 touches in half a second): the ball goes to a fresh spot in the zone and they go again
@@ -312,12 +315,12 @@
       if (this.clock - since > 12) { since = this.clock; turn++; deal(); }
       tries.clear(); B.sweep.call(this);
     };
-    act.roam = function (m) { const i = f.who(this.indexOf(m)), h = this.homes.get(this.indexOf(m)); const g = d.grp.get(i); if (!at[g]?.duel) return B.roam.call(this, m); if (!h || d.pair.get(g)?.includes(i)) return among(g, this, () => P.roam.call(this, m)); m.runTo_1(spot(m, h[0] + (Math.random() - .5) * 3, h[1] + (Math.random() - .5) * 3)); };
-    const catcher = (b) => { const p = d.pair.get(own(b)); return !p || p[1] === undefined || p[1] === p[0] ? null : body(p[1]); }, catchIt = act.interceptPlayer, go1 = act.goForPlay_1;
+    act.roam = function (m) { const i = f.who(this.indexOf(m)), h = this.homes.get(this.indexOf(m)); const g = d.grp.get(i); if (!at[g]?.duel) return B.roam.call(this, m); if (!h || pairOf(g)?.includes(i)) return among(g, this, () => P.roam.call(this, m)); m.runTo_1(spot(m, h[0] + (Math.random() - .5) * 3, h[1] + (Math.random() - .5) * 3)); };
+    const catcher = (b) => { const p = pairOf(own(b)); return !p || p[1] === undefined || p[1] === p[0] ? null : body(p[1]); }, catchIt = act.interceptPlayer, go1 = act.goForPlay_1;
     act.interceptPlayer = function (k, b) { const m = k === "play" && mine(b) && catcher(b); if (!m) return catchIt.call(this, k, b); const n = b.captureAt(); if (n && !b.taken()) m.intercept_Rendezvous(n); };
     act.goForPlay_1 = function (q) { return (this.playBall && mine(this.playBall) && catcher(this.playBall)) || go1.call(this, q); };
     const go = function (b, holder) {
-      const g = own(b), p = d.pair.get(g); if (!p?.length || (!holder && b.moving() && this.clock - (cut.get(b) ?? -9) < 1.5)) return;
+      const g = own(b), p = pairOf(g); if (!p?.length || (!holder && b.moving() && this.clock - (cut.get(b) ?? -9) < 1.5)) return;
       const a = body(p[0]), e = p[1] === undefined || p[1] === p[0] ? null : body(p[1]);
       if (!holder) { if (!a.tackling()) a.gotoBall(b); if (e && !e.tackling()) e.gotoBall(b); this.chasers.set(b, e ? [a, e] : [a]); return; }
       if (holder !== a) return;
