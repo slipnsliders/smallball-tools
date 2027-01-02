@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.487.1
+// @version      1.487.2
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -4135,7 +4135,7 @@ html.sbx-vin .clubtop h1 a.sbx-socclan { padding: 1px 7px; border: 1px solid #44
       const a = 2 * Math.PI * k / us.length; homes[i] = [z.x + Math.cos(a) * z.r * .8, z.y + Math.sin(a) * z.r * .8]; }); });
     act.calmStrikers?.();
     D = { id, f, act, ground: t.ground, grp, at, set: new Map(), want: new Map(), ball: new WeakMap(),
-      reps(i) { const g = grp.get(i); if (f.bodyOf(i) >= 0 && f.station(i) === "goal") return KEEP; if (g === undefined) return all; if (at[g].duel) { const p = d0.pair?.get(g); return !p ? [] : p[0] === i ? ["dribble", "drive"] : p[1] === i ? ["intercept"] : []; } return at[g].reps; } };
+      reps(i) { const g = grp.get(i); if (f.bodyOf(i) >= 0 && f.station(i) === "goal") return KEEP; if (g === undefined) return all; if (at[g].duel) { const p = d0.pair?.get(g); return p?.includes(i) ? ["dribble", "drive", "intercept"] : []; } return at[g].reps; } };
     const d0 = D, all = [...new Set(at.flatMap((z) => z.duel ? ["dribble", "drive", "intercept"] : z.reps))];
     const d = D, who = (b) => grp.get(f.who(act.indexOf(b)));
     // each ball belongs to one group: only its men chase it, press it and get the pass
@@ -4144,6 +4144,8 @@ html.sbx-vin .clubtop h1 a.sbx-socclan { padding: 1px 7px; border: 1px solid #44
     act.inPlay = function () { const l = P.inPlay.call(this); return only === null ? l : l.filter((m) => { const g = who(m); return g === undefined || g === only; }); };
     act.others = function (m) { const g = who(m), l = P.others.call(this, m), same = g === undefined ? l : l.filter((o) => who(o) === g); return same.length ? same : l; };
     for (const k of ["chase", "press"]) act[k] = function (b, ...a) { const keep = only; only = b === this.keeperBall ? null : own(b); try { return P[k].call(this, b, ...a); } finally { only = keep; } };
+    // the keeper's spare ball goes back in the goal by itself: with nobody in goal, SmallBall sends the two nearest men after it, and it took men and ball out of 1-on-1
+    const fetch = act.chase; act.chase = function (b, ...a) { if (b !== this.keeperBall) return fetch.call(this, b, ...a); const C = Object.getPrototypeOf(f.body(0).getD2()).constructor; this.chasers.delete(b); b.standAt_1(new C().$D2_2(-47 * FX, 0)); };
     // a man looks for the ball of his own group, never the nearest one of somebody else's
     const among = (g, a, fn) => { const pb = a.playBall, ex = a.extras, mine = [pb, ...ex].filter((b) => b && own(b) === g), keep = only; a.playBall = mine[0] || null; a.extras = mine.slice(1); only = g; try { return fn(); } finally { a.playBall = pb; a.extras = ex; only = keep; } };
     act.roam = function (m) { const g = who(m); if (g === undefined || !rings.includes(g)) return P.roam.call(this, m);
@@ -4233,35 +4235,38 @@ html.sbx-vin .clubtop h1 a.sbx-socclan { padding: 1px 7px; border: 1px solid #44
     on.forEach((n, q) => { const from = on[(q + on.length - 1) % on.length]; g[n] = [...was[n].slice(k), ...was[from].slice(0, k)]; });
     picks.g = g; note = ""; start(drill, g);
   }
-  // 1-on-1: in each zone one man has the ball and keeps driving it away from the other; the rest of the group waits at the edge. Turns change every 12 seconds of practice
+  // 1-on-1: one man drives the ball away from the other, who stays on his heels; the rest of the group waits at the edge. Win the ball and it's yours: you drive, he chases.
+  // (Until Jan 2 a won ball was put down somewhere else and both ran after it, so nobody had it most of the time and the men earned a fifth of what the Dribble box gave.)
+  // With a third man, whoever has been in longest steps out every 12 seconds of practice
   function duels(d, P, among, own) {
-    const { act, f, at } = d, B = Object.fromEntries(["haveBall_2", "sweep", "stir", "roam", "chase", "press"].map((k) => [k, act[k]])), mine = (b) => b !== act.keeperBall && !!at[own(b)]?.duel; d.pair = new Map(); let turn = 0, since = act.clock; const tries = new Map(), pushed = new Map(), cut = new Map();
+    const { act, f, at } = d, B = Object.fromEntries(["haveBall_2", "sweep", "stir", "roam", "chase", "press"].map((k) => [k, act[k]])), mine = (b) => b !== act.keeperBall && !!at[own(b)]?.duel; d.pair = new Map(); let since = act.clock; const line = new Map(), tries = new Map(), won = new Set(); let gave = -9;
     const body = (i) => f.body(f.bodyOf(i)), men = (g) => [...d.grp].filter((e) => e[1] === g && f.station(e[0]) === "play").map((e) => e[0]);
     const xy = (b) => { const p = b.getD2(); return [p.getX() / FX, p.getY() / FX]; }, spot = (m, x, y) => { const p = m.getD2(), C = act.randomSource && Object.getPrototypeOf(p).constructor; return new C().$D2_2(Math.round(x * FX), Math.round(y * FX)); };
-    const deal = () => at.forEach((z, g) => { if (!z.duel) return; const l = men(g); d.pair.set(g, l.length ? [l[turn % l.length], l[(turn + 1) % l.length]] : []); });
+    const deal = (one) => at.forEach((z, g) => { if (!z.duel || (one ?? g) !== g) return; const l = men(g), was = line.get(g) || [], q = [...was.filter((i) => l.includes(i)), ...l.filter((i) => !was.includes(i))], old = d.pair.get(g), same = old?.length && old.every((i) => l.includes(i));
+      if (same && q.length < 3 && new Set(old).size === q.length && (q.length < 2 || won.delete(g))) return;   // two men: the ball decides who drives
+      if (same && q.length > 1) {   // the man who steps out, or the one of two who kept the ball a whole turn, leaves it for the other
+        if (q.length < 3 ? q[0] !== old[0] : 0) q.reverse(); const i = q.shift(); q.push(i); gave = act.clock;
+        for (const b of [act.playBall, ...act.extras]) if (b && own(b) === g && b.takenBy() === body(i)) { b.stop(); act.zoneTraining_1(body(i)); } }
+      line.set(g, q); d.pair.set(g, q.length ? [q[0], q[1] ?? q[0]] : []); });
     deal();
     // a man who went to rest (or anywhere else) is out of the duel at once, not at the next turn. Sent after the ball from the rest area he set off order after order inside one step, and the whole page
     // crawled or froze until the turn changed (Benton, Jan 2: everyone resting, "Sent one and he was really slow going out")
-    const pairOf = (g) => { const p = d.pair.get(g); if (p?.some((i) => f.station(i) !== "play")) { const l = men(g); d.pair.set(g, l.length ? [l[turn % l.length], l[(turn + 1) % l.length]] : []); } return d.pair.get(g); };
+    const pairOf = (g) => { const p = d.pair.get(g); if (p?.some((i) => f.station(i) !== "play")) deal(g); return d.pair.get(g); };
     act.haveBall_2 = function (m, b) {
       const i = f.who(this.indexOf(m)), g = d.grp.get(i), z = at[g], p = z?.duel ? pairOf(g) : null;
       if (b === this.keeperBall || !z || !z.duel || !p || own(b) !== g) return B.haveBall_2.call(this, m, b);
       this.chasers.delete(b);
-      // he won it, or the two of them are stuck on it (more than 3 touches in half a second): the ball goes to a fresh spot in the zone and they go again
+      // he won it: now he drives and the other man chases
+      if (i !== p[0] && i === p[1]) { p[1] = p[0]; p[0] = i; won.add(g); }
+      // the two of them are stuck on it (more than 3 touches in half a second): the ball goes to a fresh spot in the zone and they go again
       const t = (tries.get(b) || 0) + 1; tries.set(b, t);
       if (i !== p[0] || t > 3) { const a = Math.random() * 2 * Math.PI; b.stop(); b.standAt_1(spot(m, z.x + Math.cos(a) * z.r * .6, z.y + Math.sin(a) * z.r * .6)); this.zoneTraining_1(m); return; }
-      // every other touch he pushes it past the other man, who reads it and cuts it out: that is what trains Intercepting. SmallBall counts a ball caught on the move, not a tackle
-      const e = p[1] === undefined || p[1] === i ? null : body(p[1]), k = (pushed.get(g) || 0) + 1; pushed.set(g, k);
-      if (e && k % 2 === 0 && !e.tackling()) {
-        const [mx, my] = xy(m), [qx, qy] = xy(e), n = Math.hypot(qx - mx, qy - my) || 1, far = Math.max(5, Math.min(11, n + 2)), [u, v] = fit(z, mx + (qx - mx) / n * far, my + (qy - my) / n * far, 1.5);
-        if (Math.hypot(u - mx, v - my) > 4) { cut.set(b, this.clock); this.chasers.delete(b); m.deliverAt(spot(m, u, v), b); return; }
-      }
       const [x, y] = xy(m), [ex, ey] = p[1] === undefined || p[1] === i ? [z.x, z.y] : xy(body(p[1])); let best = null, far = -1;
       for (let n = 0; n < 8; n++) { const a = Math.random() * 2 * Math.PI, q = [z.x + Math.cos(a) * z.r * .75, z.y + Math.sin(a) * z.r * .75], s = Math.hypot(q[0] - ex, q[1] - ey) - .3 * Math.abs(Math.hypot(q[0] - x, q[1] - y) - 7); if (s > far) { far = s; best = q; } }
       m.driveTo(b, spot(m, ...best));
     };
     act.sweep = function () {
-      if (this.clock - since > 12) { since = this.clock; turn++; deal(); }
+      if (this.clock - since > 12) { since = this.clock; deal(); }
       tries.clear(); B.sweep.call(this);
     };
     act.roam = function (m) { const i = f.who(this.indexOf(m)), h = this.homes.get(this.indexOf(m)); const g = d.grp.get(i); if (!at[g]?.duel) return B.roam.call(this, m); if (!h || pairOf(g)?.includes(i)) return among(g, this, () => P.roam.call(this, m)); m.runTo_1(spot(m, h[0] + (Math.random() - .5) * 3, h[1] + (Math.random() - .5) * 3)); };
@@ -4269,11 +4274,12 @@ html.sbx-vin .clubtop h1 a.sbx-socclan { padding: 1px 7px; border: 1px solid #44
     act.interceptPlayer = function (k, b) { const m = k === "play" && mine(b) && catcher(b); if (!m) return catchIt.call(this, k, b); const n = b.captureAt(); if (n && !b.taken()) m.intercept_Rendezvous(n); };
     act.goForPlay_1 = function (q) { return (this.playBall && mine(this.playBall) && catcher(this.playBall)) || go1.call(this, q); };
     const go = function (b, holder) {
-      const g = own(b), p = pairOf(g); if (!p?.length || (!holder && b.moving() && this.clock - (cut.get(b) ?? -9) < 1.5)) return;
+      const g = own(b), p = pairOf(g); if (!p?.length) return;
       const a = body(p[0]), e = p[1] === undefined || p[1] === p[0] ? null : body(p[1]);
-      if (!holder) { if (!a.tackling()) a.gotoBall(b); if (e && !e.tackling()) e.gotoBall(b); this.chasers.set(b, e ? [a, e] : [a]); return; }
+      if (!holder) { if (!a.tackling()) a.gotoBall(b); const two = e && this.clock - gave > 2; if (two && !e.tackling()) e.gotoBall(b); this.chasers.set(b, two ? [a, e] : [a]); return; }
       if (holder !== a) return;
-      if (e && !e.tackling()) { const [x, y] = xy(e), [hx, hy] = xy(a); e.gotoBall(b); this.chasers.set(b, [e]); if (Math.hypot(x - hx, y - hy) > 12) return; }
+      // he goes in for the ball the way SmallBall's own men do, slides and all: a tackle trains Intercepting, and a clean one Dribbling too
+      if (e && !e.tackling()) { const was = Object.getOwnPropertyDescriptor(this, "others"); this.others = () => [e]; this.chasers.set(b, [e]); try { P.press.call(this, b, a, 1); } finally { if (was) Object.defineProperty(this, "others", was); else delete this.others; } }
     };
     act.chase = function (b, ...a) { return mine(b) ? go.call(this, b, null) : B.chase.call(this, b, ...a); };
     act.press = function (b, m, ...a) { return mine(b) ? go.call(this, b, m) : B.press.call(this, b, m, ...a); };
@@ -5860,7 +5866,7 @@ this.driver=this.driver||{},this.driver.js=(function(e){Object.defineProperty(e,
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.487.1";   // filled in by the build
+  const KIT_VERSION = "1.487.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -10177,6 +10183,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.487.2", d: "Jan 2", k: "fix", sw: ["socdrills"], items: ["⚔️⚽ <b>Soccer Standard Trainer, 1-on-1:</b> it trains at a proper pace now. Win the ball and you keep it, while the other man tackles to get it back."] },
     { v: "1.487.1", d: "Jan 2", k: "fix", sw: ["socdrills"], items: ["🐌⚽ <b>Soccer trainer, everyone resting:</b> the first man you send out walks at full speed again."] },
     { v: "1.487.0", d: "Jan 2", k: "small", sw: ["plhq"], items: ["🎓 <b>New to the Pro League?</b> Pro League HQ has a <b>Show me how to play</b> button. It points at your own games one by one: which are yours to start, how to scout, and where Play is. It never starts a game.", "🔦 <b>The Club Kit tour lights things up.</b> It now dims the page and puts each note right beside the button it's about (🧰 Club Kit → 🎓 Tour)."] },
     { v: "1.486.0", d: "Jan 2", sw: ["socchips"], items: ["⚽ <b>Charge right from the soccer Cup chip.</b> Open ⚽ Cup at the bottom of any soccer page: every club you can charge in Keep the Cup has a button, with what you need to win by. Tap one, press Charge to confirm, and one more tap opens their page for the match. First time? Link your SB Alerts sign-in once."] },

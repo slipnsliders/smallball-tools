@@ -154,7 +154,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.487.1";   // filled in by the build
+  const KIT_VERSION = "1.487.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4471,6 +4471,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.487.2", d: "Jan 2", k: "fix", sw: ["socdrills"], items: ["⚔️⚽ <b>Soccer Standard Trainer, 1-on-1:</b> it trains at a proper pace now. Win the ball and you keep it, while the other man tackles to get it back."] },
     { v: "1.487.1", d: "Jan 2", k: "fix", sw: ["socdrills"], items: ["🐌⚽ <b>Soccer trainer, everyone resting:</b> the first man you send out walks at full speed again."] },
     { v: "1.487.0", d: "Jan 2", k: "small", sw: ["plhq"], items: ["🎓 <b>New to the Pro League?</b> Pro League HQ has a <b>Show me how to play</b> button. It points at your own games one by one: which are yours to start, how to scout, and where Play is. It never starts a game.", "🔦 <b>The Club Kit tour lights things up.</b> It now dims the page and puts each note right beside the button it's about (🧰 Club Kit → 🎓 Tour)."] },
     { v: "1.486.0", d: "Jan 2", sw: ["socchips"], items: ["⚽ <b>Charge right from the soccer Cup chip.</b> Open ⚽ Cup at the bottom of any soccer page: every club you can charge in Keep the Cup has a button, with what you need to win by. Tap one, press Charge to confirm, and one more tap opens their page for the match. First time? Link your SB Alerts sign-in once."] },
