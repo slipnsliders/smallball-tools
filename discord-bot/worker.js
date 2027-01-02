@@ -144,6 +144,7 @@ export default {
       return new Response(await r.text(), { status: r.status, headers: { 'content-type': 'application/json' } });
     }
     if (url.pathname === '/cup/setup') return cupSetup(req, env);   // ⚽ Keep the Cup's sheet connects itself and posts its buttons
+    if (url.pathname === '/cup/live') return cupLive(req, env);   // ⚽ a Keep the Cup match is on
     if (url.pathname === '/cup/art') return cupArt(req, env);   // ⚽ Keep the Cup's pictures and GIFs, asked for by its sheet
     if (url.pathname === '/cup/web') return cupWeb(req, env);   // ⚽ Keep the Cup in one tap (smallball.club/cup/ and the alerts app)
     if (url.pathname === '/looks') return looksRoute(req, env, ctx);   // 🎨 My Look: one card look per owner, used everywhere (smallball.club/look/)
@@ -465,9 +466,58 @@ async function cupSetup(req, env) {
     const ch = ((await fetch(o.hook).then((x) => x.json()).catch(() => null)) || {}).channel_id;
     if (!ch) return say('Discord doesn\'t know that webhook. Make a new one in the soccer channel.', 424);
     const r = await fetch(`${API}/channels/${ch}/messages`, { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN }, body: JSON.stringify(o.body || {}) });
+    if (r.ok) await env.CLUBS.put('cup:ch', ch);
     return r.ok ? say('ok') : say(r.status === 403 ? 'The SmallBall bot can\'t write in that channel. In the channel\'s settings, under Permissions, add the bot and let it View Channel, Send Messages and Embed Links.' : 'Discord said ' + r.status + '.', 424);
   }
   return say('Unknown step.', 400);
+}
+// 📡 POST /cup/live { match, until, type, need, title, ch, df }: a charged match is on (scripts/cup-live.mjs, once a minute while a
+// charge is open). Posted once per match, with a watch link and never a score. Only our own robot may ask: it shows the pass
+// GitHub signs for a workflow on this repo's main. GET says if the ladder's channel is known and if its last posts had pictures.
+let GH_KEYS = null;
+async function ghPass(req) {
+  try {
+    const [h, p, s] = String(req.headers.get('authorization') || '').replace(/^Bearer /, '').split('.'), raw = (x) => Uint8Array.from(atob(x.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)), obj = (x) => JSON.parse(new TextDecoder().decode(raw(x)));
+    const head = obj(h), c = obj(p), now = Date.now() / 1000;
+    if (head.alg !== 'RS256' || c.iss !== 'https://token.actions.githubusercontent.com' || c.aud !== 'smallball-bot' || c.repository !== 'slipnsliders/smallball-tools' || c.ref !== 'refs/heads/main' || !(c.exp > now) || c.nbf > now + 60) return false;
+    if (!GH_KEYS || !GH_KEYS.some((k) => k.kid === head.kid)) GH_KEYS = (await (await fetch('https://token.actions.githubusercontent.com/.well-known/jwks')).json()).keys;
+    const k = GH_KEYS.find((x) => x.kid === head.kid); if (!k) return false;
+    const key = await crypto.subtle.importKey('jwk', { kty: k.kty, n: k.n, e: k.e, alg: 'RS256', ext: true }, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+    return await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, raw(s), new TextEncoder().encode(h + '.' + p));
+  } catch (e) { return false; }
+}
+// The ladder's channel: where its own posts ("Keep the Cup", by webhook) or its buttons are. Looked up once, then remembered.
+const cupPost = (m) => !!(m && ((m.webhook_id && m.author && m.author.username === 'Keep the Cup') || /"kcup_join"/.test(JSON.stringify(m.components || []))));
+async function cupChannel(env) {
+  const had = await env.CLUBS.get('cup:ch'); if (had) return had;
+  const near = (c) => (/cup/i.test(c.name) ? 0 : /soccer|football/i.test(c.name) ? 1 : /ladder|hill/i.test(c.name) ? 2 : 3);
+  const list = (await dsc(env, 'GET', '/guilds/' + env.GUILD_ID + '/channels')).filter((c) => c.type === 0 || c.type === 5).sort((a, b) => near(a) - near(b)).slice(0, 30);
+  for (const c of list) { const ms = await dsc(env, 'GET', '/channels/' + c.id + '/messages?limit=50').catch(() => null); if (Array.isArray(ms) && ms.some(cupPost)) { await env.CLUBS.put('cup:ch', c.id); return c.id; } }
+  return '';
+}
+async function cupLive(req, env) {
+  const out = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'content-type': 'application/json' } });
+  if (!env.CLUBS || !env.BOT_TOKEN) return out({ ok: false, error: 'not set up' }, 503);
+  if (req.method === 'GET') {
+    if (!(await clanLimit(env, req, 'cuplive', 30))) return out({ ok: false, error: 'Too many tries. Wait an hour.' }, 429);
+    try {
+      const ch = await cupChannel(env), ms = ch ? await dsc(env, 'GET', '/channels/' + ch + '/messages?limit=30') : [];
+      return out({ ok: true, channel: !!ch, posts: ms.filter((m) => cupPost(m) || (m.embeds || []).some((e) => /\/art\//.test((e.image || {}).url || ''))).slice(0, 10).map((m) => ({ at: m.timestamp, pictures: (m.embeds || []).filter((e) => e.image).length, buttons: !!(m.components || []).length })) });
+    } catch (e) { return out({ ok: false, error: String(e.message).slice(0, 100) }, 502); }
+  }
+  if (req.method !== 'POST' || !(await ghPass(req))) return out({ ok: false, error: 'not allowed' }, 403);
+  const b = (await req.json().catch(() => null)) || {}, no = Number(b.match), until = Date.parse(b.until), k = 'cup:on:' + no;
+  const C = await import('./art/cup.mjs'), a = C.tidy(Object.assign({}, b, { k: 'live' }));
+  if (!(no > 0) || !a || !a.ch.no || !a.df.no) return out({ ok: false, error: 'no match' }, 400);
+  if (await env.CLUBS.get(k)) return out({ ok: true, again: true });
+  const ch = await cupChannel(env).catch(() => ''); if (!ch) return out({ ok: false, error: 'no channel' }, 424);
+  await env.CLUBS.put(k, '1', { expirationTtl: 30 * 86400 });
+  const r0 = await cupPics(env, a), esc = (s) => String(s).replace(/([*_~`|\\<>\[\]@])/g, '\\$1'), club = (c) => '> ⚽ **' + esc(c.name) + '** · ' + esc(c.club) + ' · #' + c.no;
+  const content = '📡 **' + ({ Title: 'The match for the Cup is on!', Revenge: 'The Revenge match is on!', Final: 'The match for the first Cup is on!' }[a.type] || 'A charge is being played right now.') + '**\n' + club(a.ch) + '\n' + club(a.df) +
+    '\n📺 [**Watch it live**](<https://play.smallball.com/soccer#/match/' + no + '>)' + (until > 0 ? '\n🏁 Over about <t:' + Math.floor(until / 1000) + ':t>. The result posts after that (no spoilers).' : '');
+  try { await dsc(env, 'POST', '/channels/' + ch + '/messages', { content, embeds: r0.pics.map((u) => ({ color: r0.color, image: { url: u } })), allowed_mentions: { parse: [] } }); }
+  catch (e) { await env.CLUBS.delete(k); if (e.status === 404 || e.status === 403) await env.CLUBS.delete('cup:ch'); return out({ ok: false, error: 'Discord: ' + String(e.message).slice(0, 80) }, 502); }
+  return out({ ok: true });
 }
 // POST /cup/art { secret, art } → { ok, color, pics: [addresses] }: what goes under one of the ladder's posts, the GIF first.
 // How it looks is art/cup.mjs. Soccer clubs only, so logos come from LOGO_SOC and never from a baseball club's card or look.
@@ -476,9 +526,13 @@ async function cupArt(req, env) {
   const b = req.method === 'POST' ? (await req.json().catch(() => null)) || {} : {};
   if (!env.SHARED_SECRET || b.secret !== env.SHARED_SECRET) return out({ ok: false, error: 'not allowed' }, 403);
   if (!env.LOGOS) return out({ ok: false, error: 'no storage' }, 503);
-  const C = await import('./art/cup.mjs'), a = C.tidy(b.art);
+  const a = (await import('./art/cup.mjs')).tidy(b.art);
   if (!a) return out({ ok: false, error: 'no such picture' }, 400);
-  const pics = [C.gifOf(a)].filter(Boolean);
+  const r = await cupPics(env, a);
+  return out({ ok: r.pics.length > 0, color: r.color, pics: r.pics });
+}
+async function cupPics(env, a) {
+  const C = await import('./art/cup.mjs'), pics = [C.gifOf(a)].filter(Boolean);
   try {
     const idx = (await ccGet(env, LOGO_SOC.pre + 'index')) || {}, lg = Object.fromEntries(C.clubsOf(a).map((c) => [c.no, idx[c.no] || 0]));
     pics.push(await artSave(env, { t: 'cup', v: 1, a, lg }, async (kit) => {
@@ -487,7 +541,7 @@ async function cupArt(req, env) {
       return C.cupSvg(a, (c) => ({ id: c.no, club: c.club, owner: c.name, look: kit.D.lookOf('', c.no || 0), logo: logo[c.no] || '' }));
     }));
   } catch (e) { console.log('cup art failed', String((e && e.stack) || e)); }   // the GIF still goes out
-  return out({ ok: pics.length > 0, color: C.colorOf(a), pics });
+  return { color: C.colorOf(a), pics };
 }
 // POST /cup/web { do: 'me' | 'join' | 'charge' | 'report' | 'revenge' | 'link', email, k, … }: the sign-in is the SB Alerts one
 // (/league/web simlogin + verify, any email), checked by Tournament Central before the ladder hears about it.

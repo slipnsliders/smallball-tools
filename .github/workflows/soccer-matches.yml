@@ -1,5 +1,6 @@
 # ⚽ Soccer match results: about every 5 minutes, saves finished soccer matches to docs/soccer/matches.json (scripts/soccer-matches.mjs)
 # so Keep the Cup charges settle by themselves. Read-only on SmallBall; secret SB_COOKIE (Benton, Jan 1 2027: "On from now on").
+# Between readings scripts/cup-live.mjs looks once a minute for a Keep the Cup match that is on (only while a charge is open).
 # GitHub starts scheduled jobs hours late, so each run keeps reading for 5 and a half hours and then starts the next one itself;
 # the timer below only brings it back if that chain ever breaks. To stop it: Actions > Soccer match results > Disable workflow.
 # Then it saves SmallBall's match report for each new match to docs/soccer/realstats/data/ (scripts/soccer-stats.mjs), for
@@ -14,6 +15,7 @@ on:
 permissions:
   contents: write
   actions: write   # to start the next run
+  id-token: write   # GitHub's signed pass: how the Discord bot knows a Keep the Cup kickoff comes from here
 
 concurrency:
   group: soccer-matches
@@ -57,6 +59,7 @@ jobs:
             echo "packs:" $(node scripts/soccer-packs.mjs 2>&1) || true
             save
             [ $(( t + 300 )) -lt $end ] || break
+            node scripts/cup-live.mjs --until $(( t + 300 )) 2>&1 || true   # while it waits: is a Keep the Cup match on?
             s=$(( t + 300 - $(date +%s) )); sleep $(( s > 0 ? s : 1 ))
           done
           [ $good = 1 ]   # no reading worked: show the run as failed
