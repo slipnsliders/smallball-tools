@@ -1,6 +1,6 @@
 // 🎲 Try a game, the page. sim.mjs plays it, clubs.mjs knows who plays, film.mjs draws it. You are always the home club (1).
-import * as S from "./sim.mjs?v=1";
-import * as K from "./clubs.mjs?v=2";
+import * as S from "./sim.mjs?v=2";
+import * as K from "./clubs.mjs?v=3";
 import { shoot, stage, yard } from "./film.mjs?v=3";
 const $ = (i) => document.getElementById(i), esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]), calm = matchMedia("(prefers-reduced-motion: reduce)").matches, cl = S.clamp;
 const mem = { get: (k) => { try { return JSON.parse(localStorage.getItem("simplay-" + k)); } catch (_) { return null; } }, set: (k, v) => { try { localStorage.setItem("simplay-" + k, JSON.stringify(v)); } catch (_) { /* private window */ } } };
