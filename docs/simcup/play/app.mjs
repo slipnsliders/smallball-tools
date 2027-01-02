@@ -114,7 +114,12 @@ function next(step = 1) {   // the next thing to watch
 // ---- cut scenes: ../scenes.js (the cut scene art) shows a close-up right after the play it belongs to, over the field, and the game waits for it.
 // Only what really happened in this game, the first of each kind, six at most. No scenes.js on the page = no scenes, and nothing else changes.
 const CUT = { bunt: "bunt", sb: "steal", cs: "steal", pick: "pick", hbp: "hbp", wp: "wild", pb: "passed", ibb: "walk", dp: "dp", hr: "hr", pen: "pen", ph: "ph", pr: "pr", home: "slide" };
-export function scene(e) { const k = CUT[e.k]; if (!k) return null; const b = side(e.t), f = side(1 - e.t), [hat, uni] = coat(1 - e.t, e.t), bat = { hat: b.hat, uni: b.uni }, fld = { hat, uni }, pen = e.k === "pen", m = man(e.t, e.who); return { k, who: m ? m.n : "", to: e.k === "home" ? "home" : e.b ? TO[e.b] : "", out: ["cs", "pick", "home", "dp"].includes(e.k) || (e.k === "bunt" && e.res !== "s"), res: e.k === "bunt" ? { s: "hit", sac: "sac" }[e.res] || "out" : "", skin: 1, os: 2, kit: pen ? fld : bat, okit: pen ? bat : fld, home: e.t ? "bat" : "field" }; }
+export function scene(e, before = G && G.log[G.log.indexOf(e) - 1]) {   // before: the thing that happened just ahead of it
+  const k = CUT[e.k]; if (!k || (e.k === "bunt" && e.res === "fc")) return null;   // a bunt that got the lead man: no scene shows that
+  const b = side(e.t), [hat, uni] = coat(1 - e.t, e.t), bat = { hat: b.hat, uni: b.uni }, fld = { hat, uni }, pen = e.k === "pen", loose = e.k === "wp" || e.k === "pb", up = man(e.t, e.who);
+  const m = e.k === "home" ? man(e.t, before ? before.st.on[2] : null) : loose ? man(e.t, e.sc.length ? e.sc[0] : e.on[e.lead - 1]) : up;   // at home it's the man who was on third; on a loose pitch, the man who moved up
+  return { k, who: m ? m.n : "", x: e.was || "", to: e.k === "home" ? "home" : TO[loose ? e.lead : e.k === "pr" ? e.base : e.b] || "", out: ["cs", "pick", "home", "dp"].includes(e.k) || (e.k === "bunt" && e.res !== "s"), res: e.k === "bunt" ? { s: "hit", sac: "sac" }[e.res] || "out" : "", slam: e.k === "hr" && e.sc === 4, left: !!(up && up.L), skin: 1, os: 2, kit: pen ? fld : bat, okit: pen ? bat : fld, home: e.t ? "bat" : "field" };
+}
 function cut(e) {
   const X = window.simScene; if (!X || !X.play || calm || G.cuts.size > 5 || G.cuts.has(CUT[e.k])) return false; const v = scene(e); if (!v) return false; G.cuts.add(v.k); const mine = G.wait = {}, on = () => { if (G && G.wait === mine) { G.wait = null; next(); } };
   Promise.resolve().then(() => X.play($("cv").parentNode, v)).then(on, on); return true;
