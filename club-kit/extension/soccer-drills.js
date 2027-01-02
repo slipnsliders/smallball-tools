@@ -21,11 +21,15 @@
       { name: "1-on-1", duel: 1, x: -6, y: 23, r: 10, reps: [], job: "", max: 3 }] }
   };
   const OPEN = "sbx-soc-open", home = () => { try { return localStorage.getItem(OPEN) === "1" ? "open" : "stations"; } catch (_) { return "stations"; } };
-  let drill = home(), D = null, note = "", boots = true;
+  let drill = home(), D = null, note = "", boots = true, dtBoots = false;
   const NORUN = ["runPower", "reaction"];
   try { boots = localStorage.getItem(KEY) !== "off"; } catch (_) {}   // on until you turn it off: otherwise most of the TP goes into Running and Reaction
+  // the Deluxe Trainer has its own switch, and it starts off: it trains everything until you say so (Benton, Jan 1: "Yes boots off in DT if its beneficial. Needs to be obvious when its toggled on")
+  try { dtBoots = localStorage.getItem(KEY + "-dt") === "boots"; } catch (_) {}
+  const setDtBoots = (v) => { dtBoots = !!v; try { localStorage.setItem(KEY + "-dt", dtBoots ? "boots" : "off"); } catch (_) {} };
+  const isDT = () => { const t = $("training"); return !!t && !t.hidden && t.classList.contains("dtx"); }, ONLY = ["run", "react"];   // the Track and Quick feet train nothing else, so there it stays out of the way
   const setBoots = (v) => { boots = !!v; try { localStorage.setItem(KEY, boots ? "boots" : "off"); } catch (_) {} draw(); };   // stays as you left it, whatever drill you pick
-  const wanted = () => { try { return JSON.parse(localStorage.getItem("sbx-features") || "{}")?.socdrills !== false; } catch (_) { return true; } };
+  const wanted = () => { try { return JSON.parse(localStorage.getItem("sbx-features") || "{}")?.socdrills !== false && !(JSON.parse(localStorage.getItem("sbx-sport") || "{}")?.off || []).includes("socdrills"); } catch (_) { return true; } };
   const T = () => { try { return window.trainer || null; } catch (_) { return null; } };
   const isST = () => { const t = $("training"); return !!t && !t.hidden && !t.classList.contains("dtx"); };
 
@@ -44,7 +48,15 @@
         if (before[i] && D?.f === this && D.at[D.grp.get(i)]?.box) AIMS.forEach((k, n) => { const b = before[i][n]; if (live[k].train_ > b) live[k].train_ = b + Math.trunc((live[k].train_ - b) / 4); });
         for (const k of SK) if (live[k] && ((NORUN.includes(k) ? boots : can && !can.includes(k)))) live[k].train_ = 0;
       }
+      if (dtBoots && !isStNow && wanted() && isDT()) for (let i = 0; i < 15; i++) { const live = this.team.getPlayer(i)?.live?.(); if (live && !ONLY.includes(this.station(i))) for (const k of NORUN) if (live[k]) live[k].train_ = 0; }
       return r;
+    };
+    // a man with a ball at his feet: the press took the ball, so he could be neither picked nor carried. At the stations the man wins
+    const near1 = f.ballNear;
+    if (typeof near1 === "function") f.ballNear = function (x, y, ...a) {
+      const b = near1.call(this, x, y, ...a); if (!(b >= 0) || D?.f !== this || !isStNow) return b;
+      for (const i of D.grp.keys()) { const p = this.body(this.bodyOf(i)).getD2(); if (Math.hypot(p.getX() / FX - x, p.getY() / FX - y) < 4) return -1; }
+      return b;
     };
     // where you let go of a man. He trails behind your hand, so after a quick flick he can land short: the spot you meant still counts
     const put = f.put;
@@ -56,7 +68,7 @@
   // ---- drills
   function stop() {
     if (!D) return; const d = D; D = null;
-    for (const k of ["inPlay", "others", "chase", "press", "roam", "stir", "haveBall_2", "sweep", "shootOut"]) delete d.act[k];
+    for (const k of ["inPlay", "others", "chase", "press", "roam", "stir", "haveBall_2", "sweep", "shootOut", "missBall", "interceptPlayer", "goForPlay_1"]) delete d.act[k];
     for (const i of d.grp.keys()) d.f.job(i, "");
     try { d.f.positions({}, (i) => d.f.station(i) === "play"); } catch (_) {}
   }
@@ -169,6 +181,18 @@
         const p = b.at(), x = p.getX() / FX, y = p.getY() / FX; if (Math.hypot(x - z.x, y - z.y) < z.r + 5) continue;
         const m = f.body(0), C = Object.getPrototypeOf(m.getD2()).constructor; b.stop(); b.standAt_1(new C().$D2_2(Math.round(z.x * FX), Math.round(z.y * FX))); }
     };
+    // the man with the ball only ever takes it somewhere inside his own station. SmallBall's own open play sends him anywhere on the field
+    act.haveBall_2 = function (m, b) {
+      const g = who(m), z = at[g]; if (b === this.keeperBall || !z || z.box || own(b) !== g) return P.haveBall_2.call(this, m, b);
+      const C = Object.getPrototypeOf(m.getD2()).constructor, keep = (q) => { const [x, y] = fit(z, q.getX() / FX, q.getY() / FX, 2.2), p = m.getD2(); if (Math.hypot(x - p.getX() / FX, y - p.getY() / FX) > 2.5) return new C().$D2_2(Math.round(x * FX), Math.round(y * FX)); const a = Math.random() * 7; return new C().$D2_2(Math.round((z.x + Math.cos(a) * z.r * .5) * FX), Math.round((z.y + Math.sin(a) * z.r * .5) * FX)); };
+      m.driveTo = function (a, q) { return Object.getPrototypeOf(this).driveTo.call(this, a, keep(q)); }; m.deliverAt = function (q, a) { return Object.getPrototypeOf(this).driveTo.call(this, a, keep(q)); };   // alone in the circle he works on the ball instead of kicking it away
+      try { return P.haveBall_2.call(this, m, b); } finally { delete m.driveTo; delete m.deliverAt; }
+    };
+    // a loose ball is only ever gone after by the men whose ball it is
+    const closest = (g, q) => { let to = null, best = 1e9; for (const m of P.inPlay.call(act)) { if (who(m) !== g || act.strikers.has(m)) continue; const p = m.getD2(), n = Math.hypot(p.getX() - q.getX(), p.getY() - q.getY()); if (n < best) { best = n; to = m; } } return to; };
+    act.interceptPlayer = function (k, b) { const g = b === this.keeperBall ? -1 : own(b); if (k !== "play" || g < 0) return P.interceptPlayer.call(this, k, b); const n = b.captureAt(), m = n && !b.taken() && closest(g, n.where()); if (m) m.intercept_Rendezvous(n); };
+    act.goForPlay_1 = function (q) { const g = this.playBall ? own(this.playBall) : -1; return g < 0 ? P.goForPlay_1.call(this, q) : closest(g, q); };
+    act.missBall = function (m, b) { return who(m) === undefined ? P.missBall.call(this, m, b) : this.zoneTraining_1(m); };
     if (at.some((z) => z.duel)) duels(d, P, among, own);
     for (const [i, g] of grp) if (at[g].job) f.job(i, at[g].job);
     f.setBalls(Math.min(t.club.balls ?? 3, rings.length));   // one ball for each station that needs one
@@ -176,11 +200,37 @@
     for (const [i, xy] of Object.entries(homes)) d.set.set(+i, xy);
     // the box: each man gets a shooting spot, the same note the page makes when you carry a man into the box, and he runs there himself. Orders go through its own queue
     let Order = null; const send = f.send; try { f.send = (a) => { Order = a.constructor; }; f.focus(-1); } finally { if (Object.hasOwn(f, "send")) delete f.send; if (f.send !== send) f.send = send; }
+    f.send(new Order(() => { for (const i of Object.keys(homes)) act.noise.set(f.bodyOf(+i), [0, 0]); act.repost(); }));   // SmallBall adds up to six units of its own to a man's place
     const line = [...grp].filter((e) => at[e[1]].box).map((e) => e[0]);
     line.forEach((i, k) => { const [x, y] = LINE[Math.min(k, LINE.length - 1)]; d.set.set(i, "box");
       f.send(new Order(() => { const n = f.bodyOf(i), b = f.body(n); act.homes.set(n, [x, y]); act.noise.set(n, [0, 0]); act.strikers.set(b, { at: [x, y], ball: null, shot: -1e9 + k, sent: act.ms, since: act.ms }); act.zoneTraining_1(b); })); });
     if (line.length) inLine(d);
+    fence(d, own);
     draw();
+  }
+  // how far a place is outside a station (below zero = inside), and the nearest place inside it, m in from the line
+  const over = (z, x, y) => z.sq ? Math.max(Math.abs(x - z.x), Math.abs(y - z.y)) - z.r : Math.hypot(x - z.x, y - z.y) - z.r;
+  const fit = (z, x, y, m) => { const r = z.r - m; if (z.sq) return [Math.max(z.x - r, Math.min(z.x + r, x)), Math.max(z.y - r, Math.min(z.y + r, y))]; const k = Math.hypot(x - z.x, y - z.y); return k <= r ? [x, y] : [z.x + (x - z.x) * r / k, z.y + (y - z.y) * r / k]; };
+  // the painted line works like a net (Benton, Jan 1: "The men follow the ball out of the zones in the ST+ and the ball just goes everywhere"): a ball that reaches it stops dead there,
+  // and a man who has run past it turns back. Ten times a second of practice, from SmallBall's own clock. Somebody you are carrying, or a ball in your hand, is left alone
+  function fence(d, own) {
+    const { act, f, at } = d, shoot = act.shootOut, been = new Set(), back = new Map();
+    act.shootOut = function (ms) {
+      const r = shoot.call(this, ms); if (this.magnet || D !== d) return r;
+      for (const b of [this.playBall, ...this.extras]) {
+        const z = b && at[own(b)]; if (!z || z.box || this.lure?.ball === b || this.parked.has(b)) continue;
+        const p = b.at(), x = p.getX() / FX, y = p.getY() / FX; if (over(z, x, y) < .2) continue;
+        const m = b.takenBy(), C = Object.getPrototypeOf(f.body(0).getD2()).constructor, [u, v] = fit(z, x, y, 1.2); b.stop(); b.standAt_1(new C().$D2_2(Math.round(u * FX), Math.round(v * FX)));
+        if (m && this.indexOf(m) >= 0 && m !== this.goalie_) this.zoneTraining_1(m);
+      }
+      for (const [i, g] of d.grp) {
+        const z = at[g]; if (z.box || f.station(i) !== "play" || d.ground.hand?.body === f.bodyOf(i)) continue; const m = f.body(f.bodyOf(i)), p = m.getD2(), x = p.getX() / FX, y = p.getY() / FX, o = over(z, x, y);
+        if (o < 0) { been.add(i); continue; } if (!been.has(i) || o < 1 || d.want.has(i) || this.clock - (back.get(i) ?? -9) < 1) continue; back.set(i, this.clock);
+        for (const [b, l] of this.chasers) if (l.includes(m)) this.chasers.set(b, l.filter((q) => q !== m)); this.wanted.delete(m);
+        const C = Object.getPrototypeOf(p).constructor, [u, v] = fit(z, x, y, 3.5); m.runTo_1(new C().$D2_2(Math.round(u * FX), Math.round(v * FX)));
+      }
+      return r;
+    };
   }
   // one man shoots at a time, like the Deluxe Trainer's Shots (Benton, Jan 1: "Shooting line in DT is 1 at a time? Ours too", "Two men taking turns"): the man at the front shoots, then
   // goes to the back of the line and the next one steps up. SmallBall's own shot, just never two at once
@@ -191,7 +241,8 @@
       // a moment after each shot everyone moves up
       const solo = l.length === 1, key = l.map((b) => this.indexOf(b)).join() + (solo ? side : ""); if (key !== said && this.ms - shot > 700) { said = key; l.forEach((b, k) => { const z = this.strikers.get(b), to = solo ? SOLO[side] : LINE[Math.min(k, LINE.length - 1)], n = this.indexOf(b); if (Math.hypot(z.at[0] - to[0], z.at[1] - to[1]) < .1) return; z.at = [...to]; z.since = z.sent = this.ms; this.homes.set(n, [...to]); if (!b.moving() || !z.ball) this.zoneTraining_1(b); }); }
       const z = this.strikers.get(l[0]), p = l[0].getD2(), up = said === key && Math.hypot(z.at[0] - p.getX() / FX, z.at[1] - p.getY() / FX) <= 1.6, next = this.nextShot; if (!up) this.nextShot = Infinity;
-      const was = this.nextShot, r = P.shootOut.call(this, ms); if (this.nextShot !== was) { shot = this.ms; side = 1 - side; this.nextShot = this.ms + 1900; } else if (!up) this.nextShot = next;
+      const was = this.nextShot, r = P.shootOut.call(this, ms); if (this.nextShot !== was) { shot = this.ms; side = 1 - side; this.nextShot = this.ms + (solo ? 4200 : 1900);   // a man on his own would shoot as fast as the Deluxe Trainer's Shots, and his keeper would save as often. Half that keeps the add-on ahead (Benton: "Don't wanna step on DT toes")
+      } else if (!up) this.nextShot = next;
       return r;
     };
   }
@@ -204,7 +255,7 @@
   }
   // 1-on-1: in each zone one man has the ball and keeps driving it away from the other; the rest of the group waits at the edge. Turns change every 12 seconds of practice
   function duels(d, P, among, own) {
-    const { act, f, at } = d, B = Object.fromEntries(["haveBall_2", "sweep", "stir", "roam", "chase", "press"].map((k) => [k, act[k]])), mine = (b) => b !== act.keeperBall && !!at[own(b)]?.duel; d.pair = new Map(); let turn = 0, since = act.clock; const tries = new Map();
+    const { act, f, at } = d, B = Object.fromEntries(["haveBall_2", "sweep", "stir", "roam", "chase", "press"].map((k) => [k, act[k]])), mine = (b) => b !== act.keeperBall && !!at[own(b)]?.duel; d.pair = new Map(); let turn = 0, since = act.clock; const tries = new Map(), pushed = new Map(), cut = new Map();
     const body = (i) => f.body(f.bodyOf(i)), men = (g) => [...d.grp].filter((e) => e[1] === g && f.station(e[0]) === "play").map((e) => e[0]);
     const xy = (b) => { const p = b.getD2(); return [p.getX() / FX, p.getY() / FX]; }, spot = (m, x, y) => { const p = m.getD2(), C = act.randomSource && Object.getPrototypeOf(p).constructor; return new C().$D2_2(Math.round(x * FX), Math.round(y * FX)); };
     const deal = () => at.forEach((z, g) => { if (!z.duel) return; const l = men(g); d.pair.set(g, l.length ? [l[turn % l.length], l[(turn + 1) % l.length]] : []); });
@@ -216,6 +267,12 @@
       // he won it, or the two of them are stuck on it (more than 3 touches in half a second): the ball goes to a fresh spot in the zone and they go again
       const t = (tries.get(b) || 0) + 1; tries.set(b, t);
       if (i !== p[0] || t > 3) { const a = Math.random() * 2 * Math.PI; b.stop(); b.standAt_1(spot(m, z.x + Math.cos(a) * z.r * .6, z.y + Math.sin(a) * z.r * .6)); this.zoneTraining_1(m); return; }
+      // every other touch he pushes it past the other man, who reads it and cuts it out: that is what trains Intercepting. SmallBall counts a ball caught on the move, not a tackle
+      const e = p[1] === undefined || p[1] === i ? null : body(p[1]), k = (pushed.get(g) || 0) + 1; pushed.set(g, k);
+      if (e && k % 2 === 0 && !e.tackling()) {
+        const [mx, my] = xy(m), [qx, qy] = xy(e), n = Math.hypot(qx - mx, qy - my) || 1, far = Math.max(5, Math.min(11, n + 2)), [u, v] = fit(z, mx + (qx - mx) / n * far, my + (qy - my) / n * far, 1.5);
+        if (Math.hypot(u - mx, v - my) > 4) { cut.set(b, this.clock); this.chasers.delete(b); m.deliverAt(spot(m, u, v), b); return; }
+      }
       const [x, y] = xy(m), [ex, ey] = p[1] === undefined || p[1] === i ? [z.x, z.y] : xy(body(p[1])); let best = null, far = -1;
       for (let n = 0; n < 8; n++) { const a = Math.random() * 2 * Math.PI, q = [z.x + Math.cos(a) * z.r * .75, z.y + Math.sin(a) * z.r * .75], s = Math.hypot(q[0] - ex, q[1] - ey) - .3 * Math.abs(Math.hypot(q[0] - x, q[1] - y) - 7); if (s > far) { far = s; best = q; } }
       m.driveTo(b, spot(m, ...best));
@@ -225,8 +282,11 @@
       tries.clear(); B.sweep.call(this);
     };
     act.roam = function (m) { const i = f.who(this.indexOf(m)), h = this.homes.get(this.indexOf(m)); const g = d.grp.get(i); if (!at[g]?.duel) return B.roam.call(this, m); if (!h || d.pair.get(g)?.includes(i)) return among(g, this, () => P.roam.call(this, m)); m.runTo_1(spot(m, h[0] + (Math.random() - .5) * 3, h[1] + (Math.random() - .5) * 3)); };
+    const catcher = (b) => { const p = d.pair.get(own(b)); return !p || p[1] === undefined || p[1] === p[0] ? null : body(p[1]); }, catchIt = act.interceptPlayer, go1 = act.goForPlay_1;
+    act.interceptPlayer = function (k, b) { const m = k === "play" && mine(b) && catcher(b); if (!m) return catchIt.call(this, k, b); const n = b.captureAt(); if (n && !b.taken()) m.intercept_Rendezvous(n); };
+    act.goForPlay_1 = function (q) { return (this.playBall && mine(this.playBall) && catcher(this.playBall)) || go1.call(this, q); };
     const go = function (b, holder) {
-      const g = own(b), p = d.pair.get(g); if (!p?.length) return;
+      const g = own(b), p = d.pair.get(g); if (!p?.length || (!holder && b.moving() && this.clock - (cut.get(b) ?? -9) < 1.5)) return;
       const a = body(p[0]), e = p[1] === undefined || p[1] === p[0] ? null : body(p[1]);
       if (!holder) { if (!a.tackling()) a.gotoBall(b); if (e && !e.tackling()) e.gotoBall(b); this.chasers.set(b, e ? [a, e] : [a]); return; }
       if (holder !== a) return;
@@ -316,7 +376,7 @@
   const slots = () => { const t = T(), c = t?.club.men || [], on = (v) => c.map((m, i) => i).filter((i) => spot(i) === v), goal = { v: "goal", name: "Goal", icon: "🧤", reps: KEEP, max: 1, col: GOAL, men: on("goal") };
     if (has()) { const l = def().at.map((z, n) => ({ v: "g" + n, name: z.name, icon: z.box ? "🎯" : z.duel ? "⚔️" : z.sq ? "🔶" : "⚽", reps: z.duel ? ["dribble", "drive", "intercept"] : z.reps, max: z.max, col: COL[n], men: picks.g[n] })); l.splice(1, 0, { ...goal, name: "Keeper" }); return l; } return [goal, { v: "play", name: "On the field", icon: "⚽", reps: SK.filter((k) => !KEEP.includes(k) && !(boots && NORUN.includes(k))), max: 15, col: COL[0], men: on("play") }]; };
   window.__sbxSocDrills = { choose, rotate, place, fill, under, clear, again, spot, slots, get on() { return D; }, get id() { return drill; }, turns, get note() { return note; }, get picking() { return has(); }, get last() { return has() && empty() && !!recall(); },
-    get boots() { return boots; }, set boots(v) { setBoots(v); },
+    get boots() { return boots; }, set boots(v) { setBoots(v); }, get dtBoots() { return dtBoots; }, set dtBoots(v) { setDtBoots(v); },
     guide: () => { const d = def(); return { name: d.name, tip: tip(), use: has() || !boots ? d.use : [...d.use.slice(0, 2), "👟 Boots Off is on: Running and Reaction earn nothing and cost no TP. Press it again to train them."] }; } };
   tick(); setInterval(() => { if (!document.hidden) tick(); }, 500);
 })();
