@@ -52,6 +52,9 @@ the shared key from the tournament sheet), then **Post the Discord buttons**. Th
 Charges, results, the season's awards and a once-a-day ladder post (Config `LADDER_HOUR`, only if something changed) come with a picture. The
 script puts what happened in the Posts tab's `Art` column (`chargeArt_`, `settle_`, `ladderPost_`, `close_`) and the bot does the rest, so a new
 look or a new GIF needs no paste. If the bot can't draw, the words go out alone. Logos are soccer's own (`LOGO_SOC`).
+Every result also gets a picture of the whole ladder as it stands now. The script doesn't send that one: the bot works it out from `docs/cup/board.json`
+(saved just after the post, so still the ladder from before the match) and where the result says its two clubs ended up (`ladderAfter` in
+`discord-bot/art/cup.mjs`, `cupLadder` in `worker.js`). If the board doesn't fit the result, there is no ladder picture rather than a wrong one.
 Only matches for the Cup get a GIF: one gag (`GAGS`) covers a whole charge, so how it ends fits how it began. A new one needs
 `<name>-charge.gif`, `-takes.gif` and `-holds.gif` in `docs/assets/cup/` (640×360, under 4 MB), live on the website **before** its name goes in `GAGS`.
 The penalty kick is made by `penalty.py` in the project files (`soccer/cup-gifs/`).

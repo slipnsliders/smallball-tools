@@ -41,6 +41,24 @@ L.art = { ok: true, color: 1, pics: ["https://x.test/a.gif", "https://x.test/b.p
 L.art = null; L.at("2027-01-12T17:00:00Z"); L.tick(); assert.ok(L.sent.some((m) => /The ladder today[^]*\*\*#1\*\*/.test(m.content)), "no picture: the top five in words");
 L = ladder(names); L.sheets.Posts.rows.forEach((r) => r.splice(5)); delete L.props.COLUMNS; L.charge("BigBoot", "CornerKicker"); assert.equal(L.sheets.Posts.rows[0].at(-1), "Art"); assert.equal(last(L).k, "charge"); ok("Discord gets the GIF and the picture, or just the words if the bot can't draw; an older sheet gets the new column by itself");
 
+// 🪜 the whole ladder under every result (Benton, Jan 2): worked out by the bot from the board as it was BEFORE the match, and it
+// must come out exactly as the real script has it. Also with a board that is a few minutes old, and never a wrong one.
+{
+  const real = globalThis.fetch, res = (X) => posted(X).filter((a) => a.k === "result").at(-1); let web = null; globalThis.fetch = async (u, o) => (/cup\/board\.json$/.test(String(u)) ? new Response(web ? JSON.stringify(web) : "", { status: web ? 200 : 404 }) : real(u, o));
+  const names2 = "A B C D E F G H I J K L M N O P Q R".split(" "), flat = (b) => JSON.stringify([b.holder, ...b.ladder].map((c) => [c.name, c.no, c.w, c.d, c.l])), mine = () => JSON.parse(kv.get("cup:ladder"));
+  const same = (X, m) => { const b = X.board(), k = mine(); assert.equal(flat(k), flat(b), m); assert.deepEqual([k.holder.defenses, k.holder.points], [b.holder.defenses, b.holder.points], m); assert.equal(k.ladder.length, b.ladder.length); };
+  const go = async (X, old, f, m) => { web = old; f(); const r = await ask(res(X)); assert.equal(r.pics.length, (gif(r) ? 1 : 0) + 2, m + ": the match and the ladder"); same(X, m); return r; };
+  kv.delete("cup:ladder"); let X = ladder(names2), b = X.board();
+  for (const [ch, df, x, y] of [["D", "C", 1, 0], ["H", "F", 1, 0], ["R", "Q", 0, 2], ["K", "J", 1, 1], ["E", "B", 3, 0], ["E", X.TOP, 1, 2], [4, 3, 1, 0], [1, X.TOP, 2, 0]]) {
+    X.go(2); b = X.board(); b.updated = new Date(Date.now() + 1e6).toISOString(); const at = (v) => (typeof v === "number" ? X.spots()[v] : v), p = at(ch), q = at(df); await go(X, b, () => X.play(p, q, x, y), p + " v " + q); }
+  const r = await go(X, Object.assign(X.board(), { updated: new Date(Date.now() + 2e6).toISOString() }), () => X.play(X.spots()[8], X.spots()[7], 1, 0), "8 v 7"); if (save) fs.writeFileSync(path.join(save, "16-ladder-after-result.png"), Buffer.from(pics.get("art/" + r.pics.at(-1).split("/").pop())));
+  const old = X.board(); old.updated = "2020-01-01T00:00:00Z"; await go(X, old, () => X.play(X.spots()[14], X.spots()[13], 1, 0), "first of two"); await go(X, old, () => X.play(X.spots()[17], X.spots()[15], 3, 0), "the board is still the old one: our own last ladder counts");
+  await ask(res(X)); same(X, "posted again: the same ladder");
+  web = null; kv.delete("cup:ladder"); let q = await ask(res(X)); assert.equal(q.pics.length, 1, "no board: just the match"); web = ladder(names).board(); q = await ask(res(X)); assert.equal(q.pics.length, 1, "a board that doesn't fit: just the match");
+  X = world(); X.join("A", 1000); X.join("B", 1001); web = X.board(); X.report("A", 1, 1, 9); X.report("B", 1, 1, 9); assert.equal((await ask(res(X))).pics.length, 1, "play it again: nobody moved"); kv.delete("cup:ladder"); web = X.board(); X.report("B", 2, 0, 10); X.report("A", 0, 2, 10); await ask(res(X)); same(X, "the first Cup");
+  globalThis.fetch = real; ok("the whole ladder under every result, exactly as the real script has it");
+}
+
 // logos and privacy
 assert.ok(asked.includes("soc:img:1000")); assert.ok(!asked.some((k) => /^(img:|cc:\d|index$)/.test(k)), "never a baseball club's logo or look"); L = ladder(); L.join("Jane Doe", 1500, { [L.G.K.Q.CLUB]: "Zed FC" }); L.charge("Jane Doe", "H"); assert.doesNotMatch(JSON.stringify(posted(L)), /@|Doe|owner/);
 for (const g of C.GAGS) for (const x of ["charge", "takes", "holds"]) { const f = path.join(root, "docs/assets/cup", g + "-" + x + ".gif"); assert.ok(fs.statSync(f).size < 4e6, f); }
