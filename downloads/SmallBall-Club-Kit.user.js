@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.482.3
+// @version      1.482.4
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -5695,7 +5695,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.482.3";   // filled in by the build
+  const KIT_VERSION = "1.482.4";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -10010,6 +10010,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.482.4", d: "Jan 2", k: "fix", sw: ["socground"], items: ["⚽ <b>The soccer Deluxe Trainer has a new training center.</b> A glass building, gardens and calmer grass, still in your club's colors with its logo. Plain field: Trainer settings, Modern ground."] },
     { v: "1.482.3", d: "Jan 2", k: "fix", sw: ["socdrills"], items: ["⚽ The skill names on the soccer Deluxe Trainer grass are fainter now, so the field shows through."] },
     { v: "1.482.2", d: "Jan 2", k: "fix", sw: ["socdrills"], items: ["⚽ <b>Deluxe Trainer: what each station trains, on the grass.</b> Goal, Shots, Cones, Wall and the rest now say their skills under their names, a little see-through like the Standard Trainer. On a phone, zoom in on a station to read it. The Signs button hides them."] },
     { v: "1.482.1", d: "Jan 2", k: "fix", items: ["🏆 <b>The Sim Cup results window opens in Firefox too.</b>"] },
