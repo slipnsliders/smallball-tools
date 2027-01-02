@@ -1,51 +1,7 @@
 // 🏆 Keep the Cup (keep-the-cup/KeepTheCup.gs): plays the soccer ladder's rules through the real script with a made-up sheet,
 // form, clock, Discord and GitHub. Run: node tools/cup-test.mjs   (--boards also rewrites docs/cup/board.json and sample.json; not once the ladder is live)
-import fs from "node:fs"; import vm from "node:vm"; import path from "node:path"; import assert from "node:assert"; import crypto from "node:crypto"; import { fileURLToPath } from "node:url";
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), code = fs.readFileSync(path.join(root, "keep-the-cup/KeepTheCup.gs"), "utf8");
-
-// Sheets turns typed text into numbers and dates unless it starts with ' . The fake does too, so a lost score or ID shows up here.
-const sheetVal = (v) => { if (typeof v !== "string" || v === "") return v; if (v[0] === "'") return v.slice(1); if (/^=/.test(v)) return "#ERROR!"; if (/^\d+$/.test(v)) return Number(v); if (/^\d{1,2}-\d{1,2}$/.test(v)) return "a date"; return v; };
-const tz = (d, zone, o) => Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", weekday: "short", ...o }).formatToParts(d).map((p) => [p.type, p.value]));
-
-function world() {
-  const W = { t: Date.parse("2027-01-05T18:00:00Z"), sheets: {}, props: {}, sent: [], gh: [], mail: [], answer: 204, choices: [], alerts: [] };
-  class D extends Date { constructor(...a) { a.length ? super(...a) : super(W.t); } static now() { return W.t; } }
-  const sheet = (n) => { const rows = []; return W.sheets[n] = { rows, getName: () => n, setFrozenRows() {}, appendRow: (r) => rows.push(r.map(sheetVal)), getDataRange: () => ({ getValues: () => rows.map((r) => [...r]) }),
-    getLastRow: () => rows.length, getRange: (r, c, h) => ({ clearContent: () => rows.splice(r - 1, h),  setValues: (v) => v.forEach((x, i) => { rows[r - 1 + i] = x.map(sheetVal); }), setValue: (v) => { rows[r - 1][c - 1] = sheetVal(v); }, getValue: () => rows[r - 1][c - 1] }) }; };
-  const ss = { getSheetByName: (n) => W.sheets[n] || null, insertSheet: sheet, setSpreadsheetTimeZone() {}, getId: () => "ss" };
-  const items = [], mk = () => { const o = { title: "" }, p = new Proxy(o, { get: (_, k) => k === "getTitle" ? () => o.title : (v) => { if (k === "setTitle") o.title = v; if (k === "setChoiceValues" && o.title === "Who are you charging?") { assert.equal(new Set(v).size, v.length, "no repeated choices"); W.choices = v; } return p; } }); items.push(p); return p; };
-  const form = new Proxy({}, { get: (_, k) => k === "getId" ? () => "form1" : k === "getPublishedUrl" ? () => "https://forms.test/cup" : k === "getItems" ? () => items : /^add/.test(k) ? mk : () => {} });
-  const any = new Proxy(function () {}, { get: () => any, apply: () => any });
-  const G = vm.createContext({ console, Date: D, SpreadsheetApp: { getActive: () => ss, getUi: () => ({ alert: (m) => W.alerts.push(m) }) },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => W.props[k] ?? null, setProperty: (k, v) => { assert.ok(Buffer.byteLength(v) <= 9000); W.props[k] = v; }, deleteProperty: (k) => { delete W.props[k]; } }) },
-    LockService: { getScriptLock: () => ({ waitLock() { assert.ok(!W.locked, "never locks twice"); W.locked = true; }, releaseLock() { W.locked = false; } }) },
-    MailApp: { sendEmail: (...a) => W.mail.push(a) }, ScriptApp: { getProjectTriggers: () => [], newTrigger: () => any },
-    FormApp: { create: () => form, openById: () => form, createTextValidation: () => any, PageNavigationType: {}, EmailCollectionType: {}, DestinationType: {}, ItemType: {} },
-    UrlFetchApp: { fetch: (u, o) => { if (u === "https://matches.test/") return { getResponseCode: () => W.file ? 200 : 404, getContentText: () => typeof W.file === "string" ? W.file : JSON.stringify(W.file) }; const b = o.payload && JSON.parse(o.payload); if (/api\.github/.test(u)) { if (o.method === "put") W.gh.push({ u, b: JSON.parse(Buffer.from(b.content, "base64")) }); return { getResponseCode: () => (o.method === "put" ? 200 : 404), getContentText: () => "{}" }; } if (W.answer < 300) W.sent.push({ u, ...b }); return { getResponseCode: () => W.answer }; } },
-    Utilities: { DigestAlgorithm: {}, Charset: {}, computeDigest: (_, t) => crypto.createHash("md5").update(t).digest(), base64Encode: (x) => Buffer.from(x).toString("base64"),
-      formatDate: (d, z, f) => { const p = tz(d, z); return f === "yyyy-MM-dd" ? `${p.year}-${p.month}-${p.day}` : `${p.weekday} ${p.month}/${p.day} ${p.hour}:${p.minute}`; },
-      parseDate: (s, z) => { const m = s.match(/\d+/g).map(Number), g = Date.UTC(m[0], m[1] - 1, m[2], m[3] || 0, m[4] || 0), p = tz(new Date(g), z); return new D(2 * g - Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute)); } } });
-  vm.runInContext(code + "\nthis.K={ACT,Q,TOP_CHOICE};", G);
-  W.G = G; G.setup(); W.sheets.Config.rows.find((r) => r[0] === "MATCH_FILE")[1] = "OFF"; W.sheets.Config.rows.find((r) => r[0] === "MATCH_HOURS")[1] = 3;   // form only, unless a test turns the file on
-  const { ACT, Q, TOP_CHOICE } = G.K, mailOf = (n) => n.toLowerCase() + "@x.test", rows = (n) => { const [h, ...r] = W.sheets[n].rows; return r.map((x) => Object.fromEntries(h.map((k, i) => [k, x[i]]))); };
-  Object.assign(W, { rows, mailOf, TOP: TOP_CHOICE,
-    cfg: (k, v) => { W.sheets.Config.rows.find((r) => r[0] === k)[1] = v; },
-    go: (h) => { W.t += h * 3600e3; }, at: (s) => { W.t = Date.parse(s); }, tick: () => G.cupTick(),
-    join: (n, no, o = {}) => G.submit_(mailOf(n), { [Q.ACTION]: ACT.JOIN, [Q.DISCORD]: n, [Q.OWNER]: n + " owner", [Q.CLUB]: n + " FC", [Q.CLUB_NO]: String(no), [Q.RETURNING]: "No, it's new", ...o }),
-    charge: (a, b) => { const to = b === TOP_CHOICE ? b : W.choices.find((c) => c.includes(" · " + b + " · ")) || b; return G.submit_(mailOf(a), { [Q.ACTION]: ACT.CHARGE, [Q.OPPONENT]: to }); },
-    no: 500, report: (a, my, their, no) => G.submit_(mailOf(a), { [Q.ACTION]: ACT.REPORT, [Q.MATCH_NO]: String(no || ++W.no), [Q.MY_GOALS]: String(my), [Q.THEIR_GOALS]: String(their) }),
-    revenge: (a) => G.submit_(mailOf(a), { [Q.ACTION]: ACT.REVENGE }),
-    spots: () => W.board().ladder.reduce((o, p) => (o[p.rank] = p.name, o), [W.board().holder.name]), order: () => rows("Players").filter((p) => p.Status === "Active" && p.Rank !== "").sort((a, b) => a.Rank - b.Rank).map((p) => p.Discord).join(" "),
-    ranks: () => rows("Players").filter((p) => p.Status === "Active" && p.Rank !== "").map((p) => p.Rank).sort((a, b) => a - b).join(), run: (f, ...a) => G.run_((w) => f(w, ...a)), board: () => G.board_(G.load_()), last: () => rows("Posts").at(-1).Text,
-    play: (a, b, x, y) => { assert.equal(W.charge(a, b), "", a + " charges " + b); assert.equal(W.report(a, x, y), ""); W.go(0.5); W.tick(); } });
-  return W;
-}
-// A ladder in a known order: A holds the Cup, then B C D E F G H
-function ladder(names = "A B C D E F G H".split(" ")) {
-  const W = world(); names.forEach((n, i) => assert.equal(W.join(n, 1000 + i), ""));
-  vm.runInContext("Math.random = () => 0.999999", W.G); W.run(W.G.draw_);
-  assert.equal(W.order(), names.join(" ")); W.at("2027-01-11T08:00:00Z"); W.tick(); assert.equal(W.report(names[0], 2, 1), ""); W.go(0.5); W.tick(); assert.equal(W.order(), names.join(" ")); assert.equal(W.board().holder.name, names[0]); return W;
-}
+import fs from "node:fs"; import path from "node:path"; import vm from "node:vm"; import assert from "node:assert"; import { fileURLToPath } from "node:url"; import { world, ladder, code_ as code } from "./cup-world.mjs";
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 let n = 0; const test = (name, f) => { f(); n++; console.log("✓ " + name); };
 
 test("sign-up: soccer numbers only, one club per owner, typos can be fixed before the draw", () => {
@@ -160,6 +116,35 @@ test("trying it with a real match: one person, two club numbers, and only in reh
 });
 test("clearing the rehearsal empties the ladder, and refuses once it is real", () => {
   const W = ladder(); W.cfg("LIVE", "TRUE"); assert.throws(() => W.G.clear_(), /real ladder/); assert.equal(W.rows("Players").length, 8); W.cfg("LIVE", "FALSE"); W.G.clear_(); assert.equal(W.rows("Players").length + W.rows("Posts").length, 0); assert.equal(W.props.STATE, undefined); assert.equal(W.board().phase, "signup"); assert.equal(W.choices.length, 1); assert.equal(W.join("A", 1000), "");
+});
+test("Discord: sign up, see who you can charge, charge, report, and nobody gets in without the shared key", () => {
+  const W = ladder(), id = "111111111111111111"; assert.match(W.bot({ action: "me" }).content, /isn't connected/); W.props.BOT_SECRET = "key"; assert.equal(W.bot({ action: "ping" }).content, "pong"); assert.match(W.bot({ secret: "no", action: "ping" }).content, /isn't connected/);
+  assert.match(W.dc(id, "me").content, /aren't on the ladder/); assert.match(W.dc(id, "charge", { no: "1007" }).content, /^❌ You have no club/); assert.equal(W.mail.length, 0);
+  assert.match(W.dc(id, "join", { no: "27", club: "Zed FC", owner: "Zed", old: "no" }).content, /^❌ "27" isn't a soccer/);
+  let r = W.dc(id, "join", { as: "Zed", no: "1500", club: "Zed FC", owner: "Zed Smith", old: "no" }); assert.ok(r.ok); assert.match(r.content, /^✅ .*joins the ladder at the bottom, \*\*#8\*\*[^]*Rehearsal/); assert.equal(W.rows("Players").at(-1).Email, "discord:" + id);
+  r = W.dc(id, "charge_menu"); assert.deepEqual(r.components.flatMap((x) => x.components).map((b) => b.custom_id), ["kcup_c:1005", "kcup_c:1006", "kcup_c:1007"]); assert.match(r.components[0].components[0].label, /#5 · F · F FC · win by 3/);
+  r = W.dc(id, "charge", { no: "1006" }); assert.ok(r.ok); assert.match(r.content, /win by 2/); assert.doesNotMatch(r.content, /you've been charged/); assert.equal(r.play, "https://play.smallball.com/soccer#/club/1006"); assert.equal(r.data.open.name, "G"); assert.match(W.last(), /<@111111111111111111>, open/);
+  assert.match(W.dc(id, "charge", { no: "1007" }).content, /already have a match/); r = W.dc(id, "me"); assert.match(r.content, /You charged G/); assert.ok(r.components[0].components.some((b) => b.custom_id === "kcup_report"));
+  assert.ok(W.dc(id, "report", { match: "900", my: "2", their: "0" }).ok); W.go(0.5); W.tick(); assert.equal(W.order(), "A B C D E F Zed G H"); assert.equal(W.ranks(), "0,1,2,3,4,5,6,7,8");
+  const again = W.dc(id, "join", { as: "Zed", no: "1501", club: "Zed Two", owner: "Zed Smith", old: "no" }); assert.match(again.content, /on the same spot/); assert.equal(W.rows("Players").length, 9); assert.ok(W.mail.every((m) => !/^discord:/.test(m[0])));
+  W.run(W.G.remove_, "discord:" + id); assert.match(W.dc(id, "join", { as: "Zed", no: "1502", club: "Z3", owner: "Zed", old: "no" }).content, /commish took this club off/); assert.match(W.dc(id, "nonsense").content, /aren't on the ladder/);
+});
+test("one tap on the website: same rules, and the button list is exactly who the ladder lets you charge", () => {
+  const W = ladder(); W.props.BOT_SECRET = "key"; W.go(9);
+  for (const x of "ABCDEFGH") { const s = W.web(W.mailOf(x), "me").data, can = new Set(s.targets.map((t) => t.no)); for (let i = 0; i < 8; i++) { const snap = JSON.stringify([W.props, Object.fromEntries(Object.entries(W.sheets).map(([k, v]) => [k, v.rows]))]), ok = W.web(W.mailOf(x), "charge", { no: String(1000 + i) }).ok; assert.equal(ok, can.has(String(1000 + i)), x + " at " + i); const [p, r] = JSON.parse(snap); W.props = p; for (const k in r) W.sheets[k].rows.splice(0, 1e6, ...r[k].map((q) => q.map((v) => typeof v === "string" && /^\d{4}-\d\d-\d\dT/.test(v) ? new Date(v) : v))); } }
+  assert.equal(W.web(W.mailOf("B"), "me").data.targets[0].rank, 0); assert.match(W.web("", "me").content, /Sign in/); assert.match(W.web("x", "join").content, /Sign in/);
+  const r = W.web("new@x.test", "join", { no: "1600", club: "New", owner: "Newt Jones", name: "Newt Jones", old: "No" }); assert.ok(r.ok); assert.equal(r.data.me.name, "Newt"); assert.doesNotMatch(JSON.stringify(r.content), /@x\.test|Jones/);
+});
+test("linking: Discord and email become one club, with a code that works once", () => {
+  const W = ladder(), id = "222222222222222222", X = "333333333333333333"; W.props.BOT_SECRET = "key"; const code = (i) => /\*\*([A-Z2-9]{8})\*\*/.exec(W.dc(i, "code").content)[1];
+  let c = code(id); assert.match(W.web(W.mailOf("D"), "link", { code: "WRONG123" }).content, /isn't right/); assert.ok(W.web(W.mailOf("D"), "link", { code: c.toLowerCase() }).ok); assert.equal(W.dc(id, "me").data.me.name, "D"); assert.ok(W.dc(id, "me").data.me.linked); assert.match(W.web(W.mailOf("E"), "link", { code: c }).content, /isn't right/);
+  W.dc(X, "join", { as: "Xi", no: "1700", club: "Xi", owner: "Xi", old: "no" }); c = code(X); assert.match(W.web(W.mailOf("E"), "link", { code: c }).content, /each have their own club/); assert.ok(W.web("xi@x.test", "link", { code: c }).ok); assert.equal(W.web("xi@x.test", "me").data.me.no, "1700");
+  assert.equal(W.G.submit_("xi@x.test", { [W.G.K.Q.ACTION]: W.G.K.ACT.CHARGE, [W.G.K.Q.OPPONENT]: "⚽ #1007" }), ""); assert.equal(W.rows("Charges").at(-1).Challenger, "discord:" + X);
+  c = code("444444444444444444"); W.go(0.3); assert.match(W.web(W.mailOf("F"), "link", { code: c }).content, /ran out/); assert.doesNotMatch(JSON.stringify(W.board()), /x\.test|\d{18}/);
+});
+test("Revenge and a sheet from before the bot: the button declares it, and the missing column gets added", () => {
+  const W = ladder(); W.props.BOT_SECRET = "key"; W.cfg("REVENGE_POINTS", 5); W.play("B", W.TOP, 0, 1); W.go(20); W.play(W.spots()[1], W.TOP, 2, 0); const r = W.web(W.mailOf("A"), "me").data; assert.equal(r.revenge.need, 3); assert.match(r.why, /Revenge/); assert.ok(W.web(W.mailOf("A"), "revenge").ok); assert.equal(W.rows("Charges").at(-1).Type, "Revenge");
+  const V = world(); V.sheets.Players.rows[0].pop(); V.join("A", 1000); V.G.columns_(); assert.equal(V.sheets.Players.rows[0].at(-1), "WebEmail"); V.join("B", 1001); assert.equal(V.rows("Players").length, 2);
 });
 test("the board is public: no emails, owner names or IDs, and it can never save over the Hill's", () => {
   const W = ladder(); W.join("Jane Doe", 1500, { [W.G.K.Q.DISCORD_ID]: "123456789012345678" }); for (const [x, y] of [["Ann Lee", "Ann"], ["José García López", "José"], ["The Sweeper", "The Sweeper"], ["Big Al Lee", "Big Al"], ["slip_n", "slip_n"], ["a@b.co", "Someone"]]) assert.equal(W.G.shown_({ Discord: x }), y); const s = JSON.stringify(W.board()); assert.doesNotMatch(s, /@|owner"|FC owner|123456789012345678|Doe"/);

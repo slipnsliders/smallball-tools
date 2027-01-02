@@ -196,6 +196,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     <div id="hill-due"></div><div id="hill-deck"></div>
     <div id="hill-wrap" hidden><div class="deckhead" style="display:flex;justify-content:space-between;align-items:center;gap:8px">🥊 Who you can charge<a href="../hill/shop/" style="font-size:13px;background:#ffd166;color:#1b1300;border-radius:999px;padding:6px 12px;text-decoration:none;font-weight:700;white-space:nowrap">🛒 Hill Shop</a></div><div id="hill-list"></div><div id="hill-bets" style="margin:2px 0 8px;font-size:13.5px"></div><p class="muted" style="margin:2px 0 10px;font-size:13px">🥊 charges in one tap after you confirm (when your alerts email is your Hill Google email; otherwise it opens the Master Form, filled in). Then ▶ Start the game opens SmallBall as your club with your opponent ready. 🪜 Ladder Jumps still go through the form.</p></div>
     <div class="lglinks"><a class="pri" href="../hill/">Hill leaderboard</a><a href="../hill/bets/">🎰 Bet Board</a></div></div>
+  <div class="card" id="c-cup" hidden><div class="sechead"><h2>🏆 Keep the Cup</h2></div><div id="cup-tap"></div><div class="lglinks"><a class="pri" href="../cup/">The soccer ladder</a></div></div>
   <div class="card sect" id="c-lg" hidden><div class="sechead"><h2 style="flex:1">⚾ League Center</h2><span class="cnt dim" id="lg-n" hidden></span></div><div id="lg-due"></div><div id="lg-deck"></div><div id="lg-body"></div>
     <div class="lglinks"><a class="pri" href="../league/">League Central</a><a href="../league/#schedule">📅 Schedule</a><a href="../league/#standings">📊 Standings</a></div></div>
   <div class="card sect" id="c-pl" hidden><div class="sechead"><h2 style="flex:1">⭐ Pro League</h2><span class="cnt" id="pl-n" hidden></span></div><div id="pl-body"></div>
@@ -323,6 +324,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
 <p class="fine muted" style="margin-top:22px">Your email is only used for your codes and the alerts you pick, and every email has an unsubscribe link. Phone alerts go only to phones you turn on here.</p>
 </div>
 <div class="openbar"><a href="https://play.smallball.com/" id="b-open" class="one-alt" target="_blank" rel="noopener">⚾ Open SmallBall</a><button id="b-reload" class="apponly" aria-label="Refresh">↻</button></div>
+<script src="../cup/tap.js?v=1"></script>
 <script>
 (function () {
   var API = 'https://smallball-bot.bamafan425.workers.dev/league/web', ME = null, pend = '';
@@ -579,7 +581,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   }
   function loadDue() {
     var c = cget('due'); if (c && c.e === ME.e && !ME.dueDrawn) dueDraw(c.o);
-    loadHill(); api({ do: 'due', email: ME.e, k: ME.k, t: 'app' }, null, null).then(function (o) {
+    loadCup(); loadHill(); api({ do: 'due', email: ME.e, k: ME.k, t: 'app' }, null, null).then(function (o) {
       if (!o && ME.dueDrawn) return;
       if (o) cput('due', { e: ME.e, o: o }); dueDraw(o);
     });
@@ -1139,6 +1141,16 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
       $('fan-body').innerHTML = rows.join('') + '<div style="margin-top:8px"><a class="golive" href="' + url + '">⚾ Open Daily Dugout</a>' + (fl ? ' &nbsp; <a class="golive" href="https://smallball.club/fantasy/futures/">📈 Season Futures</a>' : '') + '</div>' +
         '<p class="dim" style="margin:6px 0 0;font-size:13px">A daily fantasy game on the MLB Lockout League: pick 5 men, captain scores double. Test run.</p>';
     });
+  }
+  // 🏆 Keep the Cup, the soccer ladder, in one tap (docs/cup/tap.js, the same box as smallball.club/cup/). Shows once the ladder is
+  // open to the bot and the season isn't over; asked once per visit, because your own taps refresh it.
+  var cupOn = 0;
+  function loadCup() {
+    if (cupOn || !window.CupTap) return; cupOn = 1;
+    Promise.all([fetch('../cup/board.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }), CupTap.open()]).then(function (a) {
+      if (!a[1] || !a[0].form || a[0].phase === 'closed') return;
+      CupTap($('cup-tap'), { board: a[0], app: true, me: ME }).start().then(function (r) { $('c-cup').hidden = !(r && r.ok); });
+    }).catch(function () { });
   }
   function loadHill() { hillGet().then(function (H) { hillDraw(H); if (ME.dueO) dueDraw(ME.dueO); }); }
   function secs() {   // which sections have something in them

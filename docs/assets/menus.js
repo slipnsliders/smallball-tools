@@ -30,6 +30,7 @@
       subs: { Leagues: 'More leagues', Tournaments: 'More tournaments' }, all: 'Everything in Play', groups: [
       ['Leagues', [
         ['⛰️', 'Hold the Hill', 'Leaderboard, the Bell, charges', 'hill/'],
+        ['🏆', 'Keep the Cup', 'The soccer ladder: sign up, charge, standings', 'cup/'],
         ['⚾', 'Lockout League', 'Series, standings, clubhouses, chat', 'league/'],
         ['📧', 'Lockout League sign-up', 'Sign-ups never close: join any time', 'league/join/', 'hub'],
         ['🏠', 'Team Clubhouses', 'Your squad\'s home and private team chat', 'league/club/', 'hub'],
