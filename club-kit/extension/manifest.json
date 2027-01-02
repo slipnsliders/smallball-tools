@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SmallBall Club Kit",
-  "version": "1.462.0",
+  "version": "1.463.0",
   "minimum_chrome_version": "121",
   "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
   "description": "Fan-made add-on for play.smallball.com: club dashboard, stats, lineup and trainer tools, SmallBall Radio and more.",
@@ -26,6 +26,7 @@
     { "matches": ["https://play.smallball.com/training*"], "js": ["game-audio.js"], "run_at": "document_start", "world": "MAIN" },
     { "matches": ["https://play.smallball.com/training*"], "js": ["game-sfx.js"], "run_at": "document_start", "world": "MAIN" },
     { "matches": ["https://play.smallball.com/*"], "js": ["sport.js"], "run_at": "document_idle" },
+    { "matches": ["https://play.smallball.com/soccer*"], "js": ["soccer-speed.js"], "run_at": "document_idle", "world": "MAIN" },
     { "matches": ["https://play.smallball.com/*"], "exclude_matches": ["https://play.smallball.com/soccer*"], "js": ["audio.js"], "run_at": "document_idle" },
     { "matches": ["https://play.smallball.com/training*"], "js": ["skins.js", "livepark.js"], "run_at": "document_start", "world": "MAIN", "all_frames": true },
     { "matches": ["https://play.smallball.com/training*"], "js": ["watchspeed.js", "easywatch.js", "ballcam.js", "dugout.js", "fireworks.js", "balltrail.js"], "run_at": "document_start", "world": "MAIN" },

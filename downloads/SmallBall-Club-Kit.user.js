@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.462.0
+// @version      1.463.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -114,6 +114,84 @@ html[data-sbx-sport="row"] header.top #who select{min-width:0;flex:0 1 auto}`;
   addEventListener("hashchange", draw); addEventListener("resize", draw); addEventListener("load", draw);
   setInterval(() => { if (!document.hidden) draw(); }, 1500);   // the switch, and a header SmallBall or the kit redrew
   document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+})();
+// ⏩ Soccer trainer speed: 1×, 2×, 3× (Benton, Jan 1 2027: "Speed options desperately needed in trainer").
+// Each time the page moves its practice field one step, this moves it two or three. Reps, TP and what gets sent to SmallBall stay the page's
+// own: it still allows a man about one rep a second, which is why there is nothing above 3×. Nothing here sends or reads your club.
+// SmallBall's Fast Forward (Deluxe Trainer) counts reps at half, so the two never run together: picking one turns the other off.
+// If SmallBall turns a training save down, the speed goes back to 1× by itself and says so.
+(() => {
+  "use strict";
+  if (!/^\/soccer(?:\/|$)/.test(location.pathname) || window.top !== window || window.__sbxSocSpeed) return;
+  window.__sbxSocSpeed = true;
+  const KEY = "sbx-soc-speed", MAX = 3, $ = (id) => document.getElementById(id);
+  let X = 1, why = "";
+  try { const n = +localStorage.getItem(KEY); if (n >= 1 && n <= MAX) X = Math.floor(n); } catch (_) {}
+  const wanted = () => { try { return JSON.parse(localStorage.getItem("sbx-features") || "{}")?.socspeed !== false; } catch (_) { return true; } };
+  const ffOn = () => { const f = $("ff"); return !!f && f.getAttribute("aria-pressed") === "true"; };
+
+  function set(n, note) {
+    X = n; why = note || "";
+    try { localStorage.setItem(KEY, String(n)); } catch (_) {}
+    if (n > 1 && ffOn()) $("ff").click();
+    draw();
+  }
+
+  // the page's own field, one per club and trainer: its step() runs X times
+  const done = new WeakSet();
+  function hook() {
+    let f; try { f = window.trainer?.field; } catch (_) { return; }
+    if (!f || typeof f.step !== "function" || done.has(f)) return;
+    const step = f.step;
+    f.step = function (ms) { let r = step.call(this, ms); if (X > 1 && wanted() && !ffOn()) for (let i = 1; i < X; i++) r = step.call(this, ms); return r; };
+    done.add(f);
+  }
+
+  const CSS = `#sbx-socspd{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px;font:700 14px/1.2 Barlow,system-ui,sans-serif}
+#sbx-socspd button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-width:52px;height:34px;padding:0 10px;border-radius:8px;border:1px solid #2a3c66;background:#13254a;color:#f4ebd9;font:700 15px/1 Barlow,system-ui,sans-serif;cursor:pointer;text-shadow:none}
+#sbx-socspd button:hover{background:#2a3c66}
+#sbx-socspd button:focus-visible{outline:3px solid #f5b301;outline-offset:2px}
+#sbx-socspd button[aria-pressed="true"]{background:#f5b301;color:#111;border-color:#f5b301}
+#sbx-socspd.dt{margin:0 0 0 12px;flex-wrap:nowrap}
+#sbx-socspd.dt .n{max-width:200px;color:#fff;font-size:12px}
+#sbx-socspd.dt .l{display:none}
+@media (pointer:coarse){#sbx-socspd button{height:42px}}
+#sbx-socspd.dt.low{margin:0;flex:1 0 100%;justify-content:center;color:#fff}#sbx-socspd.dt.low .l{display:inline}`;
+  function draw() {
+    // Standard Trainer: a thin row above the scoreboard, in view without scrolling. Deluxe Trainer: in its top bar, by Fast Forward. Never on the field.
+    const head = document.querySelector("#training .dthead"), dl = head?.querySelector(".dl"), yard0 = document.querySelector("#training .yard"), yard = yard0?.closest(".yardrow") || yard0, dt = !!(head && head.getClientRects().length), old = $("sbx-socspd");
+    if (!dl || !yard || !wanted()) { old?.remove(); return; }
+    let el = old;
+    if (!el) {
+      if (!$("sbx-socspd-css")) { const s = document.createElement("style"); s.id = "sbx-socspd-css"; s.textContent = CSS; document.head.append(s); }
+      el = document.createElement("span"); el.id = "sbx-socspd"; el.setAttribute("role", "group"); el.setAttribute("aria-label", "Trainer speed");
+      const l = document.createElement("span"); l.className = "l"; l.textContent = "Speed"; el.append(l);
+      for (let n = 1; n <= MAX; n++) {
+        const b = document.createElement("button"); b.type = "button"; b.dataset.x = n; b.textContent = n + "×";
+        b.title = n === 1 ? "Normal speed" : n + "× speed: the same TP and the same gains for each rep, just sooner";
+        b.onclick = () => set(n); el.append(b);
+      }
+      const t = document.createElement("span"); t.className = "n"; t.setAttribute("role", "status"); el.append(t);
+    }
+    if (el.classList.contains("dt") !== dt) el.classList.toggle("dt", dt);
+    const row = document.querySelector("#training .dtrow"), low = dt && row && innerWidth < 1100;   // phones and iPads: the top bar is full, so the row of buttons under the field
+    if (el.classList.contains("low") !== !!low) el.classList.toggle("low", !!low);
+    if (low) { if (row.firstElementChild !== el) row.prepend(el); } else if (dt) { if (el.parentElement !== dl) dl.append(el); } else if (el.nextElementSibling !== yard) yard.before(el);
+    const now = ffOn() ? 0 : X;
+    for (const b of el.querySelectorAll("button")) { const v = String(+b.dataset.x === now); if (b.getAttribute("aria-pressed") !== v) b.setAttribute("aria-pressed", v); }
+    const t = el.lastElementChild; if (t.textContent !== why) t.textContent = why;
+  }
+
+  // did SmallBall take the training? (the browser's own list of finished requests; the page itself says nothing when one fails)
+  try {
+    new PerformanceObserver((l) => {
+      for (const e of l.getEntries()) if (X > 1 && /\/soccer\/api\/clubs\/\d+\/train$/.test(e.name) && e.responseStatus >= 400)
+        set(1, "SmallBall turned down a training save, so the speed is back to 1×.");
+    }).observe({ type: "resource" });
+  } catch (_) {}
+
+  hook(); draw();
+  setInterval(() => { if (!document.hidden) { hook(); draw(); } }, 500);
 })();
 if (!/^\/soccer(?:\/|$)/.test(location.pathname)) {
 // SmallBall Club Kit: freeze records and stats until a game's report airs (⚙ → "Freeze records and stats…").
@@ -746,7 +824,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.462.0";   // filled in by the build
+  const KIT_VERSION = "1.463.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -5023,6 +5101,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.463.0", d: "Jan 1", items: ["⏩ <b>Soccer trainer speed.</b> SmallBall Soccer's Standard and Deluxe Trainers have 1×, 2× and 3× buttons. Same TP and same gains for each rep, just sooner."] },
     { v: "1.462.0", d: "Dec 29", items: ["🗓 <b>Gains and losses for 14 days or a month.</b> The Gains &amp; Loss Factory in the 📜 Training log has two new buttons next to 7 days. If the kit doesn't have a whole month of records for a club yet, it tells you the day it will."] },
     { v: "1.461.0", d: "Dec 29", k: "big", sw: ["livepark"], items: ["🎟 <b>Living Parks cards.</b> Watch a game at a park that moves for three minutes and its card is yours. There are 23, plus season tickets at 5, 12 and 20 parks. They go in your <a href=\"https://smallball.club/cards/passport/#parks\" target=\"_blank\" rel=\"noopener\">passport</a>.", "🏟 <b>Tour the living parks</b>, full screen: 🧰 Club Kit button → Living parks. Start the wave, call a home run, and get any park for your own games."] },
     { v: "1.460.0", d: "Dec 29", sw: ["btrail"], items: ["☄️ <b>Ball trail in games.</b> A faint line follows every batted ball, from the bat until a fielder has it or it clears the wall, then fades away. It passes behind the men and moves with 🎥 Follow the ball. Turn it off in ⚙ → 📺 Game player → ☄️ Ball trail."] },

@@ -154,7 +154,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.462.0";   // filled in by the build
+  const KIT_VERSION = "1.463.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -4431,6 +4431,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.463.0", d: "Jan 1", items: ["⏩ <b>Soccer trainer speed.</b> SmallBall Soccer's Standard and Deluxe Trainers have 1×, 2× and 3× buttons. Same TP and same gains for each rep, just sooner."] },
     { v: "1.462.0", d: "Dec 29", items: ["🗓 <b>Gains and losses for 14 days or a month.</b> The Gains &amp; Loss Factory in the 📜 Training log has two new buttons next to 7 days. If the kit doesn't have a whole month of records for a club yet, it tells you the day it will."] },
     { v: "1.461.0", d: "Dec 29", k: "big", sw: ["livepark"], items: ["🎟 <b>Living Parks cards.</b> Watch a game at a park that moves for three minutes and its card is yours. There are 23, plus season tickets at 5, 12 and 20 parks. They go in your <a href=\"https://smallball.club/cards/passport/#parks\" target=\"_blank\" rel=\"noopener\">passport</a>.", "🏟 <b>Tour the living parks</b>, full screen: 🧰 Club Kit button → Living parks. Start the wave, call a home run, and get any park for your own games."] },
     { v: "1.460.0", d: "Dec 29", sw: ["btrail"], items: ["☄️ <b>Ball trail in games.</b> A faint line follows every batted ball, from the bat until a fielder has it or it clears the wall, then fades away. It passes behind the men and moves with 🎥 Follow the ball. Turn it off in ⚙ → 📺 Game player → ☄️ Ball trail."] },
