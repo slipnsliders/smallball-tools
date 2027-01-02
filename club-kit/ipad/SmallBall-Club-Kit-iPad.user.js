@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.468.0
+// @version      1.468.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -1830,7 +1830,7 @@ html:not(.sst-ph) #training .sst .mc{height:auto;margin-bottom:12px}html:not(.ss
 .sst .gd .say.go{display:flex;align-items:center;gap:8px;background:#3a3010;border-color:#ffd34d}.sst .gd .say.go span{flex:1}#training .sst .say button{padding:7px 11px;border-radius:9px;background:#233150;color:#fff;font-weight:800;white-space:nowrap}.sst .pl.rdy{cursor:pointer;border-color:color-mix(in srgb,var(--c) 60%,#22304d)}.sst .pl.rdy:hover{background:#24304c}#training #sst-send button.am.rdy{border-color:var(--c)}.sst .gd h6{margin:12px 0 5px;font:800 12px/1.2 Inter,system-ui,sans-serif;color:#ffe08a;background:none;padding:0;text-transform:none;letter-spacing:.03em}.sst .gd ol{margin:0;padding:0 0 0 22px;list-style:decimal;color:#e6ebf5;font-size:14px;line-height:1.4}.sst .gd li{margin:0 0 5px}
 .sst .pl{padding:8px 9px;margin-bottom:6px;border-radius:10px;background:#141d31;border:2px solid #22304d;border-left:6px solid var(--c)}.sst .pl.on{border-color:var(--c);background:#1c2740}
 #training .sst .ph,#training .sst .ph:hover{background:none;color:#fff}#training .sst .ph{display:flex;align-items:center;width:100%;margin-bottom:5px}.sst .ph b{color:#fff;font-size:15px}.sst .ph strong{margin-left:auto;font-size:15px;color:var(--c)}.sst .rp{display:flex;flex-wrap:wrap;gap:4px}.sst .pl em{padding:2px 7px;border-radius:99px;background:#1d3a6b;color:#d6e6ff;font-size:12px}.sst .pl small{color:#9fb0c8}
-.sst .who{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}#training .sst .sstwho button{padding:5px 9px;border-radius:8px;background:color-mix(in srgb,var(--c) 22%,#0b1220);color:#fff;font-weight:700}#training .sst .sstwho button:hover{background:#8a1f1f}
+.sst .sstwho{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}#training .sst .sstwho button{padding:5px 9px;border-radius:8px;background:color-mix(in srgb,var(--c) 22%,#0b1220);color:#fff;font-weight:700}#training .sst .sstwho button:hover{background:#8a1f1f}
 .sst .qk{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}#training .sst .qk button{padding:8px 12px;border-radius:9px;background:#0f9488;color:#fff;font-weight:800;font-size:13px}#training .sst .qk button:hover{background:#12aa9c}
 #training .sst .aim{margin:-4px -4px 6px;padding:6px 8px;border-radius:8px;background:var(--c);color:#111}#training .sst .aim span{color:#111;font-weight:800}
 #training .sst .rw em{margin-left:auto;padding:1px 6px;border-radius:5px;background:var(--c);color:#111;font-size:11px;font-weight:800;white-space:nowrap}#training .sst .rw em+span{margin-left:0}#training .sst .rw.in{box-shadow:inset 4px 0 0 var(--c)}#training #sst-men .mn:not([aria-pressed="true"]):hover{background:none;color:inherit}#sst-men .in .pie{box-shadow:0 0 0 3px var(--c)}
@@ -2834,7 +2834,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.468.0";   // filled in by the build
+  const KIT_VERSION = "1.468.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -7118,6 +7118,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.468.1", d: "Jan 1", k: "fix", items: ["👟 Soccer trainer: the names at a station sit side by side with room between them again."] },
     { v: "1.468.0", d: "Jan 1", k: "big", t: "⚽ CLUB KIT SOCCER", sw: ["socskins", "soccast", "socgoals", "soclineup", "socst"], items: ["⚽ <b>The Club Kit comes to SmallBall Soccer.</b> Press the soccer ball by SmallBall's logo and the soccer pages wear the green 2005 look.", "🏖 <b>Matches on the Beach or the Street</b>, across the whole page on a computer. The camera moves in when an attack gets near the goal. Pick your pitch in the match's button row.", "🎯 <b>Shot maps in the scoreboard</b>, with match stats and a tail behind the ball. 🎉 After a goal, the scorer celebrates by the corner flag.", "🧩 <b>A lineup builder</b>: drag men between the pitch and the bench with every skill in view.", "👟 <b>One-screen soccer trainers</b>, Standard and Deluxe, with TP pies and a Skill board. Your men now rest when you open it, and nobody trains until you send him out (Trainer settings can change that).", "It is brand new, so some of it may act up. Each piece has its own switch in ⚙ All settings, under ⚽ Soccer."], mob: ["⚽ <b>The Club Kit comes to SmallBall Soccer.</b> Press the soccer ball by SmallBall's logo and the soccer pages wear the green 2005 look.", "🏖 <b>Matches on the Beach or the Street</b> under the players. Pick your pitch in the match's button row.", "🎯 <b>Shot maps in the scoreboard</b>, with match stats and a tail behind the ball. 🎉 After a goal, the scorer celebrates by the corner flag.", "🧩 <b>A lineup builder</b>: drag men between the pitch and the bench with every skill in view.", "👟 <b>One-screen soccer trainers</b>, Standard and Deluxe, with TP pies and a Skill board. Your men now rest when you open it, and nobody trains until you send him out (Trainer settings can change that).", "It is brand new, so some of it may act up. Each piece has its own switch in ⚙ All settings, under ⚽ Soccer."] },
     { v: "1.467.0", d: "Jan 1", k: "big", items: ["🏆⚽ <b>Keep the Cup, the soccer ladder, is open.</b> It’s Hold the Hill, but soccer: one club holds the Cup, and everybody below can charge up and take it. Open your own soccer club’s page and press <b>Sign up this club</b>. Later, a club you can charge has a <b>⚔️ Charge</b> button on its page. The ladder is at smallball.club/cup."] },
     { v: "1.466.2", d: "Jan 1", k: "fix", items: ["👆 Soccer trainers on phones and iPads, in the Lab: tap a man, then the station you want him at. Every man has his own rest spot, the Deluxe Trainer opens first for clubs that own it, and you can zoom and swipe between its stations. The Skill Board sorts."] },

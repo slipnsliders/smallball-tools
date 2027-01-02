@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.468.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.468.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.468.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.468.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.468.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.468.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.468.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.468.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 4.75 |
@@ -59,6 +59,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎨 **On the drawing board** (website): Team Small vs. Team Ball and other Sim Cup ideas being tested, with a link to send yours.
 - 🎬 Website front page: each visit opens on the next picture (ballpark, film, Soccer), and they keep turning while your mouse rests on them.
 - 👋 **Welcome Wagon** (website): [smallball.club/welcome](https://smallball.club/welcome/) lists SmallBall's newest owners. Pick one, copy a starter note, and say hello with a SmallBall Note Card or a game. Its trainer link now carries the club and your words, ready for a kit that can fill the note in. Every card now says when they joined and shows the owner's own little man in their club's colors. New owners who are playing come first, a Recently welcomed list says who said hello, and returning owners have a Welcome back group. The wagon itself rolls across the top of the page.
+
+## January 1, 2027 (Club Kit 1.468.1: soccer trainer fix)
+- 👟 Soccer trainer: the names at a station sit side by side with room between them again.
 
 ## January 1, 2027 (Club Kit 1.468.0: Club Kit Soccer)
 - ⚽ **The Club Kit comes to SmallBall Soccer** (computers, phones and iPads): the green 2005 look, matches on the Beach or the Street, shot maps and a ball tail in the match scoreboard, goal celebrations by the corner flag, a drag and drop lineup builder, and one-screen layouts for both soccer trainers with TP pies and a Skill board. Each piece has its own switch in All settings, under Soccer. It is brand new and may act up. Your men rest when a soccer trainer opens, and nobody trains until you send him out; Trainer settings can change that. To switch everything back, turn the pieces off there.
