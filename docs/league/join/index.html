@@ -97,6 +97,7 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
 </div>
 <p class="fine muted" style="margin-top:22px">Fan-run SmallBall community league, not affiliated with or endorsed by Major League Baseball. Your email is only used for league codes and alerts, and every alert has an unsubscribe link.</p>
 </div>
+<script src="../../assets/code-sent.js?v=1"></script>
 <script>
 (function () {
   'use strict';
@@ -111,6 +112,7 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var ME = null; try { ME = JSON.parse(localStorage.getItem('sblg_me') || 'null'); } catch (e) { }
   var pendingEmail = '';
+  var SENT = sbxCodeSent('league');   // 📱 a phone that reloads the page while they're in their mail still gets the code box (assets/code-sent.js)
   var OPTS = TEAMS.slice().sort(function (a, b) { return a[1].localeCompare(b[1]); }).map(function (t) { return '<option value="' + esc(t[0]) + '">' + esc(t[1]) + '</option>'; }).join('');
   var FAOPT = '<option value="Waiting list">🎲 Waiting list: put me on the squad that needs me</option>';
   $('team').innerHTML = '<option value="">Pick your team…</option>' + FAOPT + OPTS; $('team2').innerHTML = '<option value="">Pick a team…</option>' + FAOPT + OPTS;
@@ -143,7 +145,7 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
       .then(function (o) { if (btn) btn.disabled = false; if (!o || !o.ok) { if (errEl) errEl.textContent = (o && o.error) || 'Something went wrong.'; return null; } return o; });
   }
   function show(v) { ['v-start', 'v-login', 'v-code', 'v-me'].forEach(function (id) { $(id).hidden = v.indexOf(id) < 0; }); }
-  function askCode(email) { pendingEmail = email; $('code-to').textContent = email; $('code').value = ''; show(['v-code']); $('title').textContent = 'Enter your code'; setTimeout(function () { $('code').focus(); }, 50); }
+  function askCode(email, back) { pendingEmail = email; if (!back) SENT.set(email); $('code-to').textContent = email; $('code').value = ''; show(['v-code']); $('title').textContent = 'Enter your code'; setTimeout(function () { $('code').focus(); }, 50); }
   $('b-start').onclick = function () {
     var e = $('email').value.trim(), team = $('team').value, club = cid($('club').value);
     if (!team) { $('e-start').textContent = 'Pick your team.'; return; }
@@ -153,8 +155,8 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
   // a club ID, or a pasted club page address (…/#/team/465942)
   function cid(v) { var m = /team\/(\d+)/.exec(v || ''); return m ? m[1] : String(v || '').replace(/\D/g, ''); }
   $('b-login').onclick = function () { var e = $('email2').value.trim(); api({ do: 'login', email: e }, this, $('e-login')).then(function (o) { if (o) askCode(e.toLowerCase()); }); };
-  $('b-back').onclick = function () { start(); };
-  $('b-code').onclick = function () { api({ do: 'verify', email: pendingEmail, code: $('code').value.replace(/\D/g, '') }, this, $('e-code')).then(function (o) { if (o) signedIn(o); }); };
+  $('b-back').onclick = function () { SENT.clear(); start(); };
+  $('b-code').onclick = function () { api({ do: 'verify', email: pendingEmail, code: $('code').value.replace(/\D/g, '') }, this, $('e-code')).then(function (o) { if (o) { SENT.clear(); signedIn(o); } else if (SENT.over($('e-code').textContent)) { start(); $('e-login').textContent = 'That code ran out. Ask for a new one.'; } }); };
   function signedIn(o) { ME = { e: o.email, k: o.k }; try { localStorage.setItem('sblg_me', JSON.stringify(ME)); } catch (e) { } paintMe(o.rep, o.reps, o.max); }
   function paintMe(r, all, max) {
     all = all || [r]; max = max || 3;
@@ -209,7 +211,7 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
       if (o) { paintMe(o.rep, o.reps, o.max); if (h.unsub) $('ok-prefs').textContent = '✓ Emails turned off'; }
       else { ME = null; try { localStorage.removeItem('sblg_me'); } catch (e) { } start(); }
     });
-  } else start();
+  } else if (SENT.get()) { askCode(SENT.get(), 1); SENT.show('v-code'); } else start();
 })();
 </script>
 </body></html>

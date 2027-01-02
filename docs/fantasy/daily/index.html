@@ -161,6 +161,7 @@ h3{font:700 22px 'Barlow Condensed',sans-serif;margin:18px 2px 8px;letter-spacin
   <p class="dd-note">A daily fantasy game on the MLB Lockout League: pick men from clubs that rep an MLB team, one of them your captain (double points). Only that day's Lockout League games score, with the same points as the <a href="../" style="color:var(--gold)">season game</a>. Picks for a day lock at midnight Eastern when it starts. Managers meet head-to-head over each series (Monday to Wednesday, Thursday to Sunday). This is a test while we tune it.</p>
 </div>
 <div class="stitch"></div>
+<script src="../../assets/code-sent.js?v=1"></script>
 <script type="module">
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -188,6 +189,8 @@ $("#tabs").onclick = (e) => { const b = e.target.closest("button"); if (!b) retu
 const API = "https://smallball-bot.bamafan425.workers.dev";
 let ME = null; try { ME = JSON.parse(localStorage.getItem("sbx-alerts-me") || "null"); } catch (_) {}
 let PICKS = {}, day = D.pickDays[0] || "", SEL = [], CAP = 0, TEAM = localStorage.getItem("sbc-dd-name") || "", pendMail = "", msg = "", q = "";
+const SENT = sbxCodeSent("alerts");   // 📱 a phone that reloads the page while they're in their mail still gets the code box
+if (!ME && SENT.get()) { pendMail = SENT.get(); msg = "Code sent to " + pendMail + "."; if (!["pick", "mol"].includes(tab)) tab = "pick"; SENT.show("cd"); }
 const forget = () => { try { localStorage.setItem("sbx-alerts-me", "null"); } catch (_) {} };
 const post = (body) => fetch(API + "/fantasy/daily", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json()).catch(() => ({ ok: false, error: "Couldn't reach SmallBall.Club's bot. Try again in a minute." }));
 const loadDay = () => { const e = PICKS[day]; SEL = e ? e.men.slice() : []; CAP = e ? e.cap : 0; if (e) TEAM = e.name; };
@@ -195,10 +198,11 @@ async function loadMine() { if (!ME) return; const o = await post({ do: "me", em
 
 function signIn(v) {
   v.innerHTML = `<div class="dd-card" style="max-width:520px;padding:16px 18px"><h3 style="margin-top:4px">Sign in to pick your lineup</h3><p class="dd-cl">Use the email from the <a href="../../alerts/">SmallBall alerts app</a> (same sign-in as the season game and the Bet Board).</p>
-    ${pendMail ? `<div class="bar"><input id="cd" inputmode="numeric" placeholder="6-digit code" autocomplete="one-time-code"><button id="b2" class="dd-pill one-main">Sign in</button></div>` : `<div class="bar"><input id="em" type="email" placeholder="you@gmail.com" autocomplete="email"><button id="b1" class="dd-pill one-main">Email me a code</button></div>`}
+    ${pendMail ? `<div class="bar"><input id="cd" inputmode="numeric" placeholder="6-digit code" autocomplete="one-time-code"><button id="b2" class="dd-pill one-main">Sign in</button><button id="b3" class="dd-pill" style="cursor:pointer">Use another email</button></div>` : `<div class="bar"><input id="em" type="email" placeholder="you@gmail.com" autocomplete="email"><button id="b1" class="dd-pill one-main">Email me a code</button></div>`}
     <div class="dd-cl" style="color:var(--red)">${esc(msg)}</div></div>`;
-  if ($("#b1")) $("#b1").onclick = async () => { const em = $("#em").value.trim(); if (!em) return; const o = await fetch(API + "/league/web", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "login", email: em, city: "alerts:" }) }).then((r) => r.json()).catch(() => ({})); if (!o.ok) { msg = o.error || "That didn't work."; draw(); return; } pendMail = em; msg = "Code sent to " + em + "."; draw(); };
-  if ($("#b2")) $("#b2").onclick = async () => { const o = await fetch(API + "/league/web", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "verify", email: pendMail, code: $("#cd").value.trim(), city: "alerts:" }) }).then((r) => r.json()).catch(() => ({})); if (!o.ok || !o.k) { msg = o.error || "That code didn't work."; draw(); return; } ME = { e: o.email, k: o.k }; localStorage.setItem("sbx-alerts-me", JSON.stringify(ME)); msg = ""; pendMail = ""; draw(); loadMine(); };
+  if ($("#b1")) $("#b1").onclick = async () => { const em = $("#em").value.trim(); if (!em) return; const o = await fetch(API + "/league/web", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "login", email: em, city: "alerts:" }) }).then((r) => r.json()).catch(() => ({})); if (!o.ok) { msg = o.error || "That didn't work."; draw(); return; } pendMail = em; SENT.set(em); msg = "Code sent to " + em + "."; draw(); };
+  if ($("#b3")) $("#b3").onclick = () => { pendMail = msg = ""; SENT.clear(); draw(); };
+    if ($("#b2")) $("#b2").onclick = async () => { const o = await fetch(API + "/league/web", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "verify", email: pendMail, code: $("#cd").value.trim(), city: "alerts:" }) }).then((r) => r.json()).catch(() => ({})); if (!o.ok || !o.k) { if (SENT.over(o.error)) pendMail = ""; msg = o.error || "That code didn't work."; draw(); return; } ME = { e: o.email, k: o.k }; localStorage.setItem("sbx-alerts-me", JSON.stringify(ME)); msg = ""; pendMail = ""; SENT.clear(); draw(); loadMine(); };
 }
 
 // Slip (Dec 21, from his phone): "Just a long list of players. Need a better interface… more color coding for MLB teams…

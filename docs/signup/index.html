@@ -53,6 +53,7 @@ button:disabled{opacity:.6;cursor:progress}
 <p class="ok" id="ok-list"></p>
 <p class="muted" id="who" hidden></p>
 
+<script src="../assets/code-sent.js?v=1"></script>
 <script>
 (function () {
   var API = 'https://smallball-bot.bamafan425.workers.dev/league/web', ME = null, FOCUS = '';
@@ -102,20 +103,22 @@ button:disabled{opacity:.6;cursor:progress}
     });
   }
   function load() { api({ do: 'sp', email: ME.e, k: ME.k }, null, $('e-list')).then(function (o) { if (o) paint(o); else { $('v-in').hidden = false; $('v-list').hidden = true; } }); }
+  var SENT = sbxCodeSent('sp');   // 📱 a phone that reloads the page while they're in their mail still gets the code box (assets/code-sent.js)
   $('b-send').onclick = function () {
     var e = $('em').value.trim().toLowerCase(); if (!e) return;
-    api({ do: 'splogin', email: e }, $('b-send'), $('e-in')).then(function (o) { if (o) { $('code-box').hidden = false; $('code').focus(); } });
+    api({ do: 'splogin', email: e }, $('b-send'), $('e-in')).then(function (o) { if (o) { SENT.set(e); $('code-box').hidden = false; $('code').focus(); } });
   };
   $('b-code').onclick = function () {
     var e = $('em').value.trim().toLowerCase();
     api({ do: 'verify', email: e, code: $('code').value.trim() }, $('b-code'), $('e-in')).then(function (o) {
-      if (!o || !o.k) return; ME = { e: e, k: o.k }; try { localStorage.setItem('sbx-signup-me', JSON.stringify(ME)); } catch (x) { } load(); });
+      if (!o && SENT.over($('e-in').textContent)) $('code-box').hidden = true;
+      if (!o || !o.k) return; SENT.clear(); ME = { e: e, k: o.k }; try { localStorage.setItem('sbx-signup-me', JSON.stringify(ME)); } catch (x) { } load(); });
   };
   var h = {}; location.hash.replace(/^#/, '').split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) h[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
   FOCUS = String(h.c || '').replace(/[^\d]/g, '');
   if (h.e && h.k) { ME = { e: h.e, k: h.k }; try { localStorage.setItem('sbx-signup-me', JSON.stringify(ME)); history.replaceState(null, '', location.pathname + (FOCUS ? '#c=' + FOCUS : '')); } catch (x) { } }
   if (!ME) try { ME = JSON.parse(localStorage.getItem('sbx-signup-me') || 'null') || JSON.parse(localStorage.getItem('sbx-alerts-me') || 'null'); } catch (x) { }
-  if (ME && ME.e && ME.k) load(); else $('v-in').hidden = false;
+  if (ME && ME.e && ME.k) load(); else { $('v-in').hidden = false; if (SENT.get()) { $('em').value = SENT.get(); $('code-box').hidden = false; SENT.show('code-box'); } }
 })();
 </script>
 </div></body></html>

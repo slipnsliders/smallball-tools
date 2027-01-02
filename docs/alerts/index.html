@@ -350,7 +350,8 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
 <p class="fine muted" style="margin-top:22px">Your email is only used for your codes and the alerts you pick, and every email has an unsubscribe link. Phone alerts go only to phones you turn on here.</p>
 </div>
 <div class="openbar"><a href="https://play.smallball.com/" id="b-open" class="one-alt" target="_blank" rel="noopener">⚾ Open SmallBall</a><button id="b-reload" class="apponly" aria-label="Refresh">↻</button></div>
-<script src="../cup/tap.js?v=2"></script>
+<script src="../assets/code-sent.js?v=1"></script>
+<script src="../cup/tap.js?v=3"></script>
 <script>
 (function () {
   var API = 'https://smallball-bot.bamafan425.workers.dev/league/web', ME = null, pend = '';
@@ -438,10 +439,11 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   $('t-chal').onchange = function () { saveDeck(this.checked ? '✓ Challenged on' : '✓ Challenged off', 'chal'); };
   $('t-hill').onchange = function () { saveDeck(this.checked ? '✓ Hill Round-Up on' : '✓ Hill Round-Up off', 'hill'); };
   function save(clubs, on, msg, btn) { api({ do: 'prefs', email: ME.e, k: ME.k, club: clubs.join(' '), emailOn: on }, btn || null, $('e-me')).then(function (o) { if (o) { paint(o); $('ok-me').textContent = msg; } }); }
-  $('b-start').onclick = function () { var em = $('email').value.trim(); api({ do: 'start', email: em, club: $('clubs').value }, this, $('e-start')).then(function (o) { if (o) { pend = em; $('code-to').textContent = em; show('code'); $('code').focus(); } }); };
-  $('b-login').onclick = function () { var em = $('email2').value.trim(); api({ do: 'login', email: em }, this, $('e-login')).then(function (o) { if (o) { pend = em; $('code-to').textContent = em; show('code'); } }); };
-  $('b-back').onclick = function () { show('new'); };
-  $('b-code').onclick = function () { api({ do: 'verify', email: pend, code: $('code').value.trim() }, this, $('e-code')).then(function (o) { if (o) paint(o); }); };
+  var SENT = sbxCodeSent('alerts');   // 📱 a phone that reloads the page while they're in their mail still gets the code box (assets/code-sent.js)
+  $('b-start').onclick = function () { var em = $('email').value.trim(); api({ do: 'start', email: em, club: $('clubs').value }, this, $('e-start')).then(function (o) { if (o) { pend = em; SENT.set(em); $('code-to').textContent = em; show('code'); $('code').focus(); } }); };
+  $('b-login').onclick = function () { var em = $('email2').value.trim(); api({ do: 'login', email: em }, this, $('e-login')).then(function (o) { if (o) { pend = em; SENT.set(em); $('code-to').textContent = em; show('code'); } }); };
+  $('b-back').onclick = function () { SENT.clear(); show('new'); };
+  $('b-code').onclick = function () { api({ do: 'verify', email: pend, code: $('code').value.trim() }, this, $('e-code')).then(function (o) { if (o) { SENT.clear(); paint(o); } else if (SENT.over($('e-code').textContent)) { show('new'); $('e-login').textContent = 'That code ran out. Ask for a new one.'; SENT.show('e-login'); } }); };
   $('b-add').onclick = function () { var add = $('add').value.replace(/\D/g, ''); if (!add) return; $('add').value = ''; save(ME.clubs.concat([add]), true, '✓ Added', this); };
   $('t-on').onchange = function () { save(ME.clubs, this.checked, this.checked ? '✓ Alerts on' : '✓ Alerts off'); };
   $('b-out').onclick = function () { ['me', 'due', 'pme', 'hi', 'live', 'pl'].forEach(function (k) { try { localStorage.removeItem('sbx-ac-' + k); } catch (x) { } }); ME = null; document.documentElement.classList.remove('me'); try { localStorage.removeItem('sbx-alerts-me'); } catch (x) { } show('new'); };
@@ -1507,7 +1509,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   if (h.kit) try { sessionStorage.setItem('sbx-kitlink', '1'); } catch (x) { }
   if (h.inbox) try { sessionStorage.setItem('sbx-inboxlink', '1'); } catch (x) { }
   if (h.wz) { WZ = { want: String(h.want || '').replace(/[^dcfmrt]/g, ''), ways: String(h.ways || 'e').replace(/[^ep]/g, '') || 'e', tp: Math.min(100, Number(h.tp) || 0) }; try { sessionStorage.setItem('sbx-wz', JSON.stringify(WZ)); } catch (x) { }  try { history.replaceState(null, '', location.pathname + location.search); } catch (x) { } }
-  var cv = me && me.e && cget('me'); if (cv && cv.email === me.e && !h.unsub) { try { paint(cv); } catch (x) { show('new'); } } else if (me && me.e && me.k) show(''); else show('new');
+  var cv = me && me.e && cget('me'); if (cv && cv.email === me.e && !h.unsub) { try { paint(cv); } catch (x) { show('new'); } } else if (me && me.e && me.k) show(''); else if (SENT.get()) { pend = SENT.get(); $('code-to').textContent = pend; show('code'); SENT.show('v-code'); } else show('new');
   if (h.em) { $('email').value = h.em; $('email2').value = h.em; }
   if (h.clubs) $('clubs').value = h.clubs.split(/[^\d]+/).filter(String).slice(0, 10).join(' ');   // the Club Kit's 📧 button fills in your clubs
   if (h.hillon && me && me.e && me.k) try { history.replaceState(null, '', location.pathname + location.search); } catch (x) { }   // ⛰️ the Hill invite's one-tap button

@@ -8,6 +8,7 @@
 </head><body>
 <header class="hd"><div class="in"><div class="ball" aria-hidden="true">🎁</div><div class="ht"><h1>Your mini pack</h1><p>A thank you for helping make it better.</p></div></div></header>
 <main><section class="c pkc" id="box" aria-live="polite"></section></main>
+<script src="../../assets/code-sent.js?v=1"></script>
 <script>
 (function () {
   'use strict';
@@ -18,19 +19,20 @@
   try { if (m) { sessionStorage.setItem(HOLD, m[1] + '.' + m[2]); history.replaceState(null, '', location.pathname); } R = (m ? m[1] + '.' + m[2] : sessionStorage.getItem(HOLD) || '').split('.'); } catch (e) { R = m ? [m[1], m[2]] : ['']; }
   try { ME = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
   function page(icon, h, p, more) { box.innerHTML = '<div class="gift" aria-hidden="true">' + icon + '</div><h2>' + h + '</h2>' + (p ? '<p>' + p + '</p>' : '') + (more || ''); }
+  var SENT = sbxCodeSent('alerts');   // 📱 a phone that reloads the page while they're in their mail still gets the code box (assets/code-sent.js)
   var WHAT = 'Collector Cards are free packs of SmallBall players. Open them, keep them in your binder and trade with other owners.';
   function signIn(msg, bad) {
     page('🎁', mail ? 'Check your email' : 'Want in?', mail ? 'We sent a 6-digit code to ' + esc(mail) + '.' : WHAT,
       '<form>' + (mail ? '<input type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" aria-label="6-digit code" required>' : '<input type="text" inputmode="email" autocomplete="email" autocapitalize="none" placeholder="you@gmail.com" aria-label="Your email" required>') +
       '<div class="err" role="alert">' + (bad ? esc(msg) : '') + '</div><button class="send one-main">' + (mail ? 'Get my pack' : 'Opt in with my email') + '</button></form><p class="muted">' + (mail ? '<button type="button" class="lk" data-back>Use another email</button>' : 'No password. It\'s the same sign-in as SB Alerts.') + '</p>');
-    var b = box.querySelector('[data-back]'); if (b) b.onclick = function () { mail = ''; signIn(); };
+    var b = box.querySelector('[data-back]'); if (b) b.onclick = function () { mail = ''; SENT.clear(); signIn(); };
     box.querySelector('form').onsubmit = function (e) {
       e.preventDefault(); var v = box.querySelector('input').value.trim(), g = box.querySelector('.send'); if (!v) return; g.disabled = true; g.textContent = 'One moment…';
       send('/league/web', mail ? { city: 'alerts:', do: 'verify', email: mail, code: v } : { city: 'alerts:', do: 'login', email: v }).then(function (o) {
         if (!o) return signIn('Couldn\'t reach SmallBall.club. Try again in a minute.', 1);
-        if (!mail) { if (!o.ok) return signIn(o.error || 'That didn\'t work.', 1); mail = v; signIn(); return box.querySelector('input').focus(); }
-        if (!o.ok || !o.k) return signIn(o.error || 'That code didn\'t work.', 1);
-        ME = { e: o.email, k: o.k }; mail = ''; try { localStorage.setItem(KEY, JSON.stringify(ME)); } catch (x) { } claim(1);
+        if (!mail) { if (!o.ok) return signIn(o.error || 'That didn\'t work.', 1); mail = v; SENT.set(v); signIn(); return box.querySelector('input').focus(); }
+        if (!o.ok || !o.k) { if (SENT.over(o.error)) mail = ''; return signIn(o.error || 'That code didn\'t work.', 1); }
+        ME = { e: o.email, k: o.k }; mail = ''; SENT.clear(); try { localStorage.setItem(KEY, JSON.stringify(ME)); } catch (x) { } claim(1);
       });
     };
   }
@@ -46,7 +48,7 @@
     });
   }
   if (!R[0] || !R[1]) page('📝', 'Earn a mini pack', 'Send us feedback with a sentence or two, and a mini pack of cards is yours. One a ' + (Date.now() < 1798866000000 ? 'day.' : 'week.'), '<p><a class="big one-main" href="../">Give feedback</a></p>');
-  else if (ME && ME.e && ME.k) claim(0); else signIn();
+  else if (ME && ME.e && ME.k) claim(0); else { mail = SENT.get(); signIn(); }
 })();
 </script>
 <script src="../../assets/sitebar.js?v=20270102b" defer></script>

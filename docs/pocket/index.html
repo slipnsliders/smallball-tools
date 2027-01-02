@@ -99,6 +99,7 @@ button:active{transform:scale(.96)}button:disabled{opacity:.7;cursor:progress}
     <p class="foot muted"><a href="../alerts/">🔔 SB Alerts</a><a href="../club-kit/">🧰 Club Kit</a><a href="#" id="b-out">Sign out</a></p>
   </div>
 </div>
+<script src="../assets/code-sent.js?v=1"></script>
 <script>
 (function () {
   'use strict';
@@ -168,10 +169,11 @@ button:active{transform:scale(.96)}button:disabled{opacity:.7;cursor:progress}
   }
   function out() { ME = null; try { localStorage.removeItem(KEY); localStorage.removeItem('sbx-pt-last'); } catch (x) { } show('in'); $('hello').textContent = 'Train your SmallBall clubs, one tap each'; }
 
-  $('b-login').onclick = function () { var em = $('email').value.trim(); if (!em) return; api({ do: 'login', email: em }, this, $('e-login')).then(function (o) { if (o) { pend = em; $('code-to').textContent = em; show('code'); $('code').focus(); } }); };
-  $('b-code').onclick = function () { api({ do: 'verify', email: pend, code: $('code').value.trim() }, this, $('e-code')).then(function (o) { if (o && o.k) signedIn({ e: o.email, k: o.k }); }); };
+  var SENT = sbxCodeSent('alerts');   // 📱 a phone that reloads the page while they're in their mail still gets the code box (assets/code-sent.js)
+  $('b-login').onclick = function () { var em = $('email').value.trim(); if (!em) return; api({ do: 'login', email: em }, this, $('e-login')).then(function (o) { if (o) { pend = em; SENT.set(em); $('code-to').textContent = em; show('code'); $('code').focus(); } }); };
+  $('b-code').onclick = function () { api({ do: 'verify', email: pend, code: $('code').value.trim() }, this, $('e-code')).then(function (o) { if (!o && SENT.over($('e-code').textContent)) { show('in'); $('e-login').textContent = 'That code ran out. Ask for a new one.'; } if (o && o.k) SENT.clear(); if (o && o.k) signedIn({ e: o.email, k: o.k }); }); };
   $('code').oninput = function () { if (/^\d{6}$/.test(this.value.trim())) $('b-code').click(); };
-  $('b-back').onclick = function (e) { e.preventDefault(); show('in'); };
+  $('b-back').onclick = function (e) { e.preventDefault(); SENT.clear(); show('in'); };
   $('b-out').onclick = function (e) { e.preventDefault(); out(); };
   $('b-ref').onclick = function () { refresh(true); };
   $('tp-at').onchange = function () { var s = this; s.disabled = true; api({ do: 'tp', email: ME.e, k: ME.k, t: String(s.value) }, null, $('e-tp')).then(function (o) { s.disabled = false; if (o && LAST) { LAST.tpAt = o.tpAt; LAST.push = o.push; draw(LAST); } }); };
@@ -179,7 +181,7 @@ button:active{transform:scale(.96)}button:disabled{opacity:.7;cursor:progress}
   document.addEventListener('visibilitychange', function () { if (!document.hidden && ME && LAST && Date.now() - (LAST.at || 0) > 60000) refresh(false); });
   setInterval(function () { if (!document.hidden && ME) refresh(false); }, 180000);
 
-  var me = load(); if (me) signedIn(me); else show('in');
+  var me = load(); if (me) signedIn(me); else if (SENT.get()) { pend = SENT.get(); $('code-to').textContent = pend; show('code'); } else show('in');
 })();
 </script>
 <script src="../assets/disclaimer.js?v=8" defer></script>

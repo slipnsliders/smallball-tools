@@ -324,6 +324,7 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
 </div>
 </main>
 <script src="calls.js?v=1"></script>
+<script src="../assets/code-sent.js?v=1"></script>
 <script>
 (function () {
   var BK = [[4, 'Elite'], [3, '8 to 10★'], [2, '5 to 7.9★'], [1, 'Under 5★'], [6, 'Mo Mode Elite'], [5, 'Mo Mode 7.9★ and under']], BOT = 'https://smallball-bot.bamafan425.workers.dev', ME = null, S = null, C = [], pend = '', BUSY = 0, FOLD = {}, PICK = [], ALL = null, HIT = -1, LG = {}, seen = 0;
@@ -451,7 +452,7 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
   }
   function mineView() {
     var M = S.mine || [], U = up(), later = S.next ? ' for ' + new Date(U.at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'America/New_York' }) : ''; if (!U.open && !M.length) return show('v-shut'); $('f-h').textContent = 'Sign up your clubs' + later;
-    if (!ME) return show('v-form');
+    if (!ME) return show(pend ? 'v-code' : 'v-form');
     show('v-pick'); $('p-h').textContent = M.length ? (M.length === 1 ? 'You\'re in!' : 'You\'re in with ' + M.length + ' clubs!') : 'Your clubs';
     $('p-t').textContent = (S.next ? 'This weekend is locked. These are' + later + '. ' : '') + (!U.open ? 'Sign-ups are closed.' : !M.length ? 'You\'re signed in. Put in as many as you like.' : 'See you on SBSN, ' + when(U.at) + '. You stay in every weekend until you take a club out.');
     if (MN === undefined) { MN = null; fetch('men.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) { MN = d; if (d && S && ME) mineView(); }).catch(function () { }); }
@@ -479,15 +480,17 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
   function who() { $('who').hidden = !ME; if (ME) { $('who').innerHTML = 'Signed in as ' + esc(ME.e) + '. <a href="#" id="b-off">Not you?</a>'; $('b-off').onclick = function (e) { e.preventDefault(); out(); }; } }
   function out() { ME = null; C = []; if (S) S.mine = []; PICK = []; try { localStorage.removeItem('sbx-alerts-me'); localStorage.removeItem('sbx-sim-me'); } catch (x) { } who(); if (S) { draw(); mineView(); } else show('v-form'); }
   function mine() { return post('/simcup', { do: 'me', email: ME.e, k: ME.k }).then(function (o) { who(); if (!o) { if (ME) { show('v-pick'); } return; } S = o; C = o.clubs || []; names(); draw(); mineView(); }); }
+  var SENT = sbxCodeSent('sim');   // 📱 a phone that reloads the page while they're in their mail still gets the code box (assets/code-sent.js)
   $('b-send').onclick = function () {
     var e = $('em').value.trim().toLowerCase(), v = $('club').value, L = find(v), n; if (v.trim() && L.length === 1) pick(L[0].id); else if (v.trim()) { hits(); $('err').textContent = L.length ? 'Tap your club in the list first.' : 'We couldn\'t find that club. Paste its page address, or type its number.'; return; }
     if (!/^\S+@\S+\.\S+$/.test(e)) { $('err').textContent = 'Type your email address.'; $('em').focus(); return; }
-    post('/league/web', { city: 'alerts:', do: 'simlogin', email: e }, this, 'Sending…').then(function (o) { if (!o) return; pend = e; $('to').textContent = e; $('code').value = ''; show('v-code'); $('code').focus(); });
+    post('/league/web', { city: 'alerts:', do: 'simlogin', email: e }, this, 'Sending…').then(function (o) { if (!o) return; pend = e; SENT.set(e, PICK); $('to').textContent = e; $('code').value = ''; show('v-code'); $('code').focus(); });
   };
-  $('b-back').onclick = function () { $('err').textContent = ''; show('v-form'); };
+  $('b-back').onclick = function () { SENT.clear(); pend = ''; $('err').textContent = ''; show('v-form'); };
   $('b-code').onclick = function () {
     post('/league/web', { city: 'alerts:', do: 'verify', email: pend, code: $('code').value.trim() }, this, 'Checking…').then(function (o) {
-      if (!o || !o.k) return; ME = { e: o.email, k: o.k }; try { localStorage.setItem(o.clubs ? 'sbx-alerts-me' : 'sbx-sim-me', JSON.stringify(ME)); } catch (x) { }   // someone new to us has no SB Alerts, so that sign-in stays this page's own
+      if (!o && SENT.over($('err').textContent)) { pend = ''; show('v-form'); $('err').textContent = 'That code ran out. Ask for a new one.'; }
+      if (!o || !o.k) return; SENT.clear(); pend = ''; ME = { e: o.email, k: o.k }; try { localStorage.setItem(o.clubs ? 'sbx-alerts-me' : 'sbx-sim-me', JSON.stringify(ME)); } catch (x) { }   // someone new to us has no SB Alerts, so that sign-in stays this page's own
       return mine().then(function () { var L = PICK; PICK = []; L = L.filter(function (c) { return (S.mine || []).indexOf(c.id) < 0; }); if (ME && L.length && up().open) return join(L); });
     });
   };
@@ -546,6 +549,7 @@ details{border-top:1px solid var(--edge);padding:12px 0}details:last-of-type{bor
   try { ME = JSON.parse(localStorage.getItem('sbx-alerts-me') || localStorage.getItem('sbx-sim-me') || 'null'); if (!ME || !ME.e || !ME.k) ME = null; } catch (x) { }
   fetch(BOT + '/simcup', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (o) { if (!o.ok) throw 0; if (!S) { S = o; draw(); if (!ME) mineView(); } })
     .catch(function () { if (!S) $('list').innerHTML = '<p class="muted">The list didn\'t load. Refresh in a minute.</p>'; });
+  if (!ME && SENT.get()) { pend = SENT.get(); PICK = Array.isArray(SENT.at()) ? SENT.at() : []; picked(); $('to').textContent = pend; show('v-code'); SENT.show('v-code'); }   // the clubs they picked come back too
   if (ME) mine();
 })();
 </script>

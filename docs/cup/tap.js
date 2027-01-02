@@ -16,6 +16,8 @@ window.CupTap = function (el, o) {
   };
   if (o.me && o.me.e) ME = { e: o.me.e, k: o.me.k }; else try { ME = JSON.parse(localStorage.getItem('sbx-alerts-me') || 'null'); } catch (e) { }
   if (ME && !(ME.e && ME.k)) ME = null;
+  var SENT = window.sbxCodeSent('sim');   // 📱 a phone that reloads the page while they're in their mail still gets the code box (assets/code-sent.js, loaded before this)
+  if (!ME && !o.app && SENT.get()) { pend = SENT.get(); view = 'code'; SENT.show('ct-code'); }
   if (!document.getElementById('cuptap-css')) {
     var st = document.createElement('style'); st.id = 'cuptap-css';
     st.textContent = '.cuptap{text-align:left}.cuptap .ct-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}.cuptap label{display:block;margin:10px 0 3px;font-size:14px;font-weight:600}' +
@@ -81,17 +83,17 @@ window.CupTap = function (el, o) {
   el.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { var b = el.querySelector('.ct-main'); if (b) { e.preventDefault(); b.click(); } } });
   el.addEventListener('click', function (e) {
     var b = e.target.closest('[data-ct]'), a = b && b.getAttribute('data-ct'), em; if (!a || busy) return;
-    if (a === 'back') { view = ''; pick = null; msg = null; draw(); }
+    if (a === 'back') { if (view === 'code') SENT.clear(); view = ''; pick = null; msg = null; draw(); }
     else if (a.indexOf('v-') === 0) { view = a.slice(2); msg = null; draw(); var f = el.querySelector('input'); if (f) f.focus(); }
     else if (a === 'pick') { pick = S.targets[Number(b.getAttribute('data-i'))]; msg = null; draw(); }
     else if (a === 'again') ask('me');
     else if (a === 'out') { ME = null; S = null; msg = null; try { localStorage.removeItem('sbx-alerts-me'); } catch (x) { } draw(); }
     else if (a === 'login') {
       em = val('email'); if (!em) return; busy = true; msg = null; draw();
-      send('/league/web', { city: 'alerts:', do: 'simlogin', for: 'cup', email: em }).then(function (r) { busy = false; if (r.ok) { pend = em; view = 'code'; } else msg = { text: r.error }; draw(); var c = el.querySelector('#ct-code'); if (c) c.focus(); });
+      send('/league/web', { city: 'alerts:', do: 'simlogin', for: 'cup', email: em }).then(function (r) { busy = false; if (r.ok) { pend = em; SENT.set(em); view = 'code'; } else msg = { text: r.error }; draw(); var c = el.querySelector('#ct-code'); if (c) c.focus(); });
     } else if (a === 'verify') {
       em = val('code'); if (!em) return; busy = true; msg = null; draw();
-      send('/league/web', { city: 'alerts:', do: 'verify', email: pend, code: em }).then(function (r) { busy = false; if (!r.ok || !r.k) { msg = { text: r.error || 'That code didn\'t work.' }; draw(); return; } ME = { e: r.email, k: r.k }; view = ''; try { localStorage.setItem('sbx-alerts-me', JSON.stringify(ME)); } catch (x) { } first(); });
+      send('/league/web', { city: 'alerts:', do: 'verify', email: pend, code: em }).then(function (r) { busy = false; if (!r.ok || !r.k) { if (SENT.over(r.error)) view = ''; msg = { text: r.error || 'That code didn\'t work.' }; draw(); return; } SENT.clear(); ME = { e: r.email, k: r.k }; view = ''; try { localStorage.setItem('sbx-alerts-me', JSON.stringify(ME)); } catch (x) { } first(); });
     } else if (a === 'join') ask('join', { no: val('no'), club: val('club'), owner: val('owner'), name: val('name') });
     else if (a === 'charge') ask('charge', { no: pick.no });
     else if (a === 'report') ask('report', { match: val('match'), my: val('my'), their: val('their') });

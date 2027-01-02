@@ -180,6 +180,7 @@ html.fz-home #pills,html.fz-home #fzlinks{display:none}
 </div>
 <div class="stitch"></div>
 <nav class="fz-bar" id="fzbar"></nav>
+<script src="../assets/code-sent.js?v=1"></script>
 <script type="module">
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -277,6 +278,8 @@ function draw() {
 const API = "https://smallball-bot.bamafan425.workers.dev";
 let ME = null; try { ME = JSON.parse(localStorage.getItem("sbx-alerts-me") || "null"); } catch (_) {}
 let MINE = null, DRAFT = null, TEAM = "", pendMail = "", msg = "";
+const SENT = sbxCodeSent("alerts");   // 📱 a phone that reloads the page while they're in their mail still gets the code box
+if (!ME && SENT.get()) { pendMail = SENT.get(); msg = "Code sent to " + pendMail + "."; tab = "mine"; SENT.show("cd"); }
 const forget = () => { try { localStorage.setItem("sbx-alerts-me", "null"); } catch (_) {} };
 const post = (path, body) => fetch(API + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json()).catch(() => ({ ok: false, error: "Couldn't reach SmallBall.Club's bot. Try again in a minute." }));
 const eligible = (si) => { const sl = SLOTS[si]; return men.filter((m) => club(m.t)[CI.active] && (!sl.lg.length || sl.lg.includes(club(m.t)[CI.lg]))).sort((a, b) => b.pts - a.pts); };
@@ -285,11 +288,12 @@ function mineView(v) {
   if (!ME) {
     v.innerHTML = `<div class="card" style="max-width:520px;padding:16px 18px"><h3 style="font:700 22px 'Barlow Condensed',sans-serif">Sign in to pick your team</h3><p class="cl">Use the email from the <a href="../alerts/">SmallBall alerts app</a>. No alerts account yet? <a href="../alerts/">Set one up</a> (a minute), then come back.</p>
       ${pendMail ? "" : `<div id="f1" class="bar"><input id="em" type="email" placeholder="you@gmail.com" autocomplete="email"><button id="b1" class="pill" style="cursor:pointer;color:#fff">Email me a code</button></div>`}
-      ${!pendMail ? "" : `<div id="f2" class="bar"><input id="cd" inputmode="numeric" placeholder="6-digit code" autocomplete="one-time-code"><button id="b2" class="pill" style="cursor:pointer;color:#fff">Sign in</button></div>`}
+      ${!pendMail ? "" : `<div id="f2" class="bar"><input id="cd" inputmode="numeric" placeholder="6-digit code" autocomplete="one-time-code"><button id="b2" class="pill" style="cursor:pointer;color:#fff">Sign in</button><button id="b3" class="pill" style="cursor:pointer;color:#fff">Use another email</button></div>`}
       <div class="cl" style="color:var(--red)">${esc(msg)}</div></div><div id="pkwrap" style="margin-top:14px"></div>`;
     pickerView($("#pkwrap"));
-    if ($("#b1")) $("#b1").onclick = async () => { const em = $("#em").value.trim(); if (!em) return; const o = await post("/league/web", { do: "login", email: em, city: "alerts:" }); if (!o.ok) { msg = o.error || "That didn't work."; draw(); return; } pendMail = em; msg = "Code sent to " + em + "."; draw(); };
-    if ($("#b2")) $("#b2").onclick = async () => { const o = await post("/league/web", { do: "verify", email: pendMail, code: $("#cd").value.trim(), city: "alerts:" }); if (!o.ok || !o.k) { msg = o.error || "That code didn't work."; draw(); return; } ME = { e: o.email, k: o.k }; localStorage.setItem("sbx-alerts-me", JSON.stringify(ME)); msg = ""; pendMail = ""; draw(); loadMine(); };
+    if ($("#b1")) $("#b1").onclick = async () => { const em = $("#em").value.trim(); if (!em) return; const o = await post("/league/web", { do: "login", email: em, city: "alerts:" }); if (!o.ok) { msg = o.error || "That didn't work."; draw(); return; } pendMail = em; SENT.set(em); msg = "Code sent to " + em + "."; draw(); };
+    if ($("#b3")) $("#b3").onclick = () => { pendMail = msg = ""; SENT.clear(); draw(); };
+    if ($("#b2")) $("#b2").onclick = async () => { const o = await post("/league/web", { do: "verify", email: pendMail, code: $("#cd").value.trim(), city: "alerts:" }); if (!o.ok || !o.k) { if (SENT.over(o.error)) pendMail = ""; msg = o.error || "That code didn't work."; draw(); return; } ME = { e: o.email, k: o.k }; localStorage.setItem("sbx-alerts-me", JSON.stringify(ME)); msg = ""; pendMail = ""; SENT.clear(); draw(); loadMine(); };
     return;
   }
   pickerView(v);
