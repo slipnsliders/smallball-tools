@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.473.0
+// @version      1.473.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -222,7 +222,9 @@ void main(){vec2 q=uv*sz; vec3 m=texture(M,uv).rgb;
   mv.y+=step(.78,h(id+floor(t*.4+r.x*3.)))*abs(sin(t*5.5+ph))*2.6; mv.y+=cheer*abs(sin(t*(7.+3.*r.y)+ph))*(3.+3.*r.x);
   float dw=(ctr.x-wave)/70.,W=exp(-dw*dw); mv.y+=W*6.; vec2 cu=u+mv/sz; vec3 cc=texture(B,texture(M,cu).g>.35?cu:u).rgb*(1.+W*.18); col=mix(col,cc,smoothstep(.2,.7,m.g));}
  o=vec4(col,1.);}`;
-  let K = 1.5;   // picture dots for each pitch unit; 2 (all the art has) while the camera is in close
+  // a graphics card that gave out in the last day gets an easier job: fewer dots, and about 15 pictures a second
+  const GPU = "sbx-soc-gpu"; let easy = false; try { easy = Date.now() - +localStorage.getItem(GPU) < 864e5; } catch (_) {}
+  let K = easy ? 1 : 1.5;   // picture dots for each pitch unit; 2 (all the art has) while the camera is in close
   let gc = null, gl = null, U = null, T = [], now = null, art = null, asked = "", still = false;
   function engine() {
     if (gc) return;
@@ -235,8 +237,8 @@ void main(){vec2 q=uv*sz; vec3 m=texture(M,uv).rgb;
       const a = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
       U = {}; for (const n of ["B", "M", "t", "lights", "cheer", "wave"]) U[n] = gl.getUniformLocation(pr, n);
       gl.uniform1i(U.B, 0); gl.uniform1i(U.M, 1);
-      // a graphics restart: the still picture takes over, and a fresh engine is made the next time a skin is picked
-      gc.addEventListener("webglcontextlost", () => { gl = null; });
+      // a graphics restart: the still picture takes over (the lightest way to carry on), and a fresh engine is made the next time a skin is picked
+      gc.addEventListener("webglcontextlost", () => { gl = null; try { localStorage.setItem(GPU, Date.now()); } catch (_) {} });
     } catch (e) { gl = null; console.warn("[Club Kit] pitch skin is showing without movement:", e.message); }
   }
   function tex(i, im) {
@@ -260,7 +262,7 @@ void main(){vec2 q=uv*sz; vec3 m=texture(M,uv).rgb;
   });
 
   // ── time: water and flags always, a cheer when a goal goes in, a wave round the stands now and then ──
-  let born = 0, lastPaint = 0, t = 0, lastT = 0, cheerAt = -1e9, waveAt = 0, step = 30, slow = 0, lastCall = 0;
+  let born = 0, lastPaint = 0, t = 0, lastT = 0, cheerAt = -1e9, waveAt = 0, step = easy ? 60 : 30, slow = 0, lastCall = 0;
   function paint(n) {
     if (!gl) return;
     if (born && (n - lastPaint < step || still || calm.matches)) return;
@@ -360,11 +362,44 @@ void main(){vec2 q=uv*sz; vec3 m=texture(M,uv).rgb;
     const d = cv.width / (cv.clientWidth || 1); window.__sbxPitchCam = { scale: p / d, x: cv.clientWidth / 2 - x * p / d, y: cv.clientHeight / 2 - y * p / d, follow: cam.f };   // where the pitch is inside #stage, in page pixels
     return true;
   }
-  function size() { const k = cam.f > 0 && wide() && step < 60 ? 2 : 1.5; if (k === K || !gc || !gl) return; K = k; gc.width = Math.round(UW * K); gc.height = Math.round(UH * K); lastPaint = 0; }
+  function size() { const k = easy ? 1 : cam.f > 0 && wide() && step < 60 ? 2 : 1.5; if (k === K || !gc || !gl) return; K = k; gc.width = Math.round(UW * K); gc.height = Math.round(UH * K); lastPaint = 0; }
   // the pitch picture showing now, for the other soccer tools: k = its dots for each pitch unit, ox = how far the pitch starts from its left edge
   let own = null;
+  // ── 🩹 the men come back after a graphics restart ── (Benton, Jan 2: "Graphics cut out and we lose the men on the field")
+  // SmallBall paints its men, goals and its own pitch once, on hidden canvases, and copies from them. When the browser's graphics restart, those go blank
+  // for good, while lines and names are drawn fresh. So: a copy in plain memory (about 16 MB in all) of each one the first time it is used, and a test canvas looked at once a second.
+  const seen = new WeakSet(), copies = [], wait = []; let kept = 0, turn = 0; let probe = null, eye = null, healing = false;
+  const look = (c, n = 16) => { eye || (eye = document.createElement("canvas")).setAttribute("width", 16); eye.height = 16; const g = eye.getContext("2d", { willReadFrequently: true }); g.clearRect(0, 0, 16, 16); g.imageSmoothingQuality = "high"; di.call(g, c, 0, 0, c.width, c.height, 0, 0, n, n); return g.getImageData(0, 0, n, n).data.some((v, i) => i % 4 === 3 && v); };
+  function note(s, on) { if (!s || seen.has(s) || !(s instanceof HTMLCanvasElement) || !on.isConnected) return;   // only what goes straight onto the page: painting the grass takes dozens of scratch canvases
+    seen.add(s); if (s !== gc && !s.isConnected && s.width * s.height > 64) wait.push([new WeakRef(s), performance.now() + 1200]); }
+  function copy() {   // one at a time, a moment after it was first used, so the match never waits for it. Not ready yet: again in a second, for as long as it is used
+    const now1 = performance.now(), i = healing ? -1 : wait.findIndex((w) => w[1] <= now1); if (i < 0) return;
+    const [w] = wait.splice(i, 1), ref = w[0], c = ref.deref(); if (!c || c.isConnected) return; const px = c.width * c.height; if (px > 6e6 || kept + px > 1.5e7) return;
+    try { if (look(c)) { copies.push({ ref, px, b: c.getContext("2d").getImageData(0, 0, c.width, c.height) }); kept += px; return; } } catch (_) {}
+    if ((w[2] = (w[2] || 0) + 1) < 300) { w[1] = now1 + 1000; wait.push(w); }
+  }
+  async function heal() {
+    if (healing) return; healing = true; console.warn("[Club Kit] the graphics restarted: painting the men and the pitch again");
+    // a busy computer can take a while to get its graphics going again: keep at it until two looks in a row find nothing blank
+    for (let n = 0, fine = 0; n < 90 && fine < 2; n++) {
+      await new Promise((f) => setTimeout(f, n ? 700 : 0)); let bad = 0;
+      for (let i = copies.length - 1; i >= 0; i--) { const { ref, b, px } = copies[i], c = ref.deref(); if (!c) { kept -= px; copies.splice(i, 1); continue; }
+        try { if (look(c)) continue; bad++; if (c.width === b.width && c.height === b.height) c.getContext("2d").putImageData(b, 0, 0); } catch (_) {} }
+      if (bad) try { backdrop(true); } catch (_) {}
+      fine = bad ? 0 : fine + 1;
+    }
+    probe = null; healing = false;
+  }
+  setInterval(() => {
+    if (document.hidden || healing) return; if (!copies.length) return;
+    for (let i = copies.length - 1; i >= 0; i--) if (!copies[i].ref.deref()) { kept -= copies[i].px; copies.splice(i, 1); }   // an old match's sheets
+    if (!probe) { probe = document.createElement("canvas"); probe.width = probe.height = 300; const g = probe.getContext("2d"); g.fillStyle = "#ffd23a"; g.fillRect(0, 0, 300, 300); return; }
+    try { const c = copies[turn++ % copies.length].ref.deref(); if (!look(probe, 4) || (c && !look(c))) heal(); } catch (_) {}
+  }, 1000);
+  setInterval(copy, 250);
   window.__sbxPitchArt = () => (O.skin && now === O.skin && art ? { img: src(), k: sk(), ox: OX } : own && { img: own, k: own.width / PW, ox: 0 });
   CD.drawImage = function (s, ...a) {
+    note(s, this.canvas);
     if (a.length !== 4 || a[2] !== PW || a[3] !== UH || this.canvas.id !== "stage") return di.call(this, s, ...a);
     own = s; const n = performance.now(), skin = O.skin && now === O.skin && art; let mine = false; if (use) try { mine = shoot(this, n); } catch (e) { if (!cam.bad) { cam.bad = 1; console.warn("[Club Kit] follow camera:", e.message); } }
     if (skin) {
@@ -388,7 +423,7 @@ void main(){vec2 q=uv*sz; vec3 m=texture(M,uv).rgb;
     if (fresh && back) { back.remove(); back = null; was = ""; }
     if (!back) {
       back = document.createElement("div"); back.id = "sbx-pitchpage"; back.setAttribute("aria-hidden", "true");
-      for (let i = 0; i < 3; i++) { const c = document.createElement("canvas"); c.width = art.p.width; c.height = art.p.height; di.call(c.getContext("2d"), art.p, 0, 0); back.append(c); }
+      for (let i = 0; i < 3; i++) { const c = document.createElement("canvas"); c.width = c.height = 1; back.append(c); }
       back.style.background = SKINS[now].ground; document.body.prepend(back);
     }
     const f = $("stage").parentNode.getBoundingClientRect(), pw0 = root.clientWidth; if (!f.width) return;
@@ -396,6 +431,8 @@ void main(){vec2 q=uv*sz; vec3 m=texture(M,uv).rgb;
     if (key === was) return; was = key;
     back.style.height = h + "px"; root.style.setProperty("--sbx-pw", pw0 + "px");
     const at = (el, l, tp, w, hh, tf) => { el.style.cssText = `left:${l}px;top:${tp}px;width:${w}px;height:${hh}px;${tf || ""}`; }, pw = 1700 * k, px = x - (OX + 90.5) * k, py = y - 300 * k, ph = 1251 * k, [a, b, c] = back.children;
+    // the two mirrored ends are only painted on a window wide enough to show them: each picture is a big bite of the graphics card
+    for (const [el, on] of [[a, 1], [b, px > 0], [c, px + pw < pw0]]) if (on && el.width < 2) { el.width = art.p.width; el.height = art.p.height; di.call(el.getContext("2d"), art.p, 0, 0); }
     at(a, px, py, pw, ph); at(b, px - pw + 1, py, pw, ph, "transform:scaleX(-1)"); at(c, px + pw - 1, py, pw, ph, "transform:scaleX(-1)");
   }
 
@@ -3194,7 +3231,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.473.0";   // filled in by the build
+  const KIT_VERSION = "1.473.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -7487,6 +7524,7 @@ html.sbx-bigt #sbx-tb .sbx-stb-mm{left:auto;right:6px;top:4px;bottom:auto;transf
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.473.1", d: "Jan 2", k: "fix", sw: ["socskins"], items: ["⚽ If your browser's graphics restart during a soccer match, the men, goals and pitch come back by themselves in a few seconds. Before, they stayed gone until you reloaded."] },
     { v: "1.473.0", d: "Jan 2", sw: ["socleagues"], items: ["⚽🏟 <b>Soccer's Leagues page now matches baseball's,</b> box for box: the same doors, buttons, tables and star leagues.", "🟢 <b>User Leagues has its own soccer page,</b> behind the green door: Keep the Cup, who's on the ladder, and your spot.", "🟣 <b>Challenges and Achievements comes to soccer,</b> behind the purple door: the countries your club has beaten, every SmallBall achievement and what's closest, and who has beaten the most clubs."] },
     { v: "1.472.0", d: "Jan 2", sw: ["socdrills"], items: ["🧤 <b>Putting a man in goal is easy now (soccer, Standard Trainer).</b> Click the goal, pick Keeper in the list, or drop him anywhere in the orange Keeper box. He goes straight in, and the old keeper rests.", "🎯 <b>Soccer shooting line:</b> the first man shoots until he’s out of TP or maxed. Two wait on deck, and the next one steps up by himself.", "🔶 <b>Soccer dribble box</b> trains Dribbling, Driving, Running and Reaction, also with Boots Off on. 1-on-1 and the Passing circle train Intercepting.", "⭐ <b>Soccer Deluxe Trainer panel:</b> click a man and his card opens. Send him from any tab. In Stations, click one to zoom in; empty stations are small and gray."] },
     { v: "1.471.0", d: "Jan 2", items: ["⭐ <b>2005 star stacks are the normal stars in the 2005 look.</b> The little stacks of stars, with the decimal beside them, now show on your club buttons, game lists and every other spot that had a star chip. The Modern look keeps its chips, and if you picked a star style yourself, yours stays. Change it any time in ⚙ → <b>⭐ Star style</b>, or tap any star rating to flip to chips and back."] },
