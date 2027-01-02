@@ -100,7 +100,7 @@
         ['🃏', 'Cards home', 'Start here: packs, binder, trades and more', 'cards/'],
         ['🎁', 'Rip my packs', 'Your free packs and your card binder', 'cards/open/#mine'],
         ['📊', 'Rip Dashboard', "Everyone's latest rips, big pulls and trades", 'rips/'],
-        ['🏅', 'Cards you earn', 'Your college, countries you beat, King of the Hill and more', 'cards/passport/'],
+        ['🏅', 'Cards you earn', 'Your rivalries, countries you beat, King of the Hill and more', 'cards/passport/'],
         ['🔁', 'Trade cards', 'Swap extras with other owners', 'cards/trade/'],
         ['🎯', 'My collections', "Finish your team and the sets: what you have, what's missing", 'cards/collections/'],
         ['📚', 'All the card sets', 'Champions, great owners, lore and more', 'cards/#sets']]],

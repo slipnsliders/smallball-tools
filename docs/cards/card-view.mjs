@@ -1,6 +1,7 @@
 // 🃏 Draws a Collector Card (front: cardHtml, back: backHtml). Shared by cards/open/ (Rip page) and cards/trade/ (trade forum).
 // Pages must sit two folders under docs/ (sprites and parks are read from ../../realstats/).
 import { soccerFront, soccerBack, paintMen, CEL } from "./soccer-view.mjs?v=4";   // ⚽ the soccer launch packs
+import { rivalFront, rivalBack } from "./rival-view.mjs?v=1";   // ⚔️ Rivalry Packs
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const J = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const FRAME = (st) => st >= 8 ? ["#ffd34d", "#7a4a00"] : st >= 5 ? ["#9fd8ff", "#1d4e89"] : ["#f0a46b", "#7a3410"];
@@ -155,6 +156,7 @@ function careerBack(m, club) {
 }
 function backHtml(m, club) {
   if (m.kind === "soc") return soccerBack(m);
+  if (m.kind === "leg" && m.rv) return rivalBack(m);
   if (m.kind === "wrap") return `<div class="cb" style="--f1:#0f5132;--f2:#0b3a24"><div class="cb-in"><div class="cb-hd"><div class="cb-no">🧝</div><div><div class="cb-nm">Still wrapped</div><div class="cb-sub">The elves mixed up the packs</div></div></div>
     <div class="cb-bd"><div class="cb-best">One of your own men is in here. As soon as another owner rips their pack, the elves swap him for one of theirs. If nobody comes within a day, he goes home to you.</div></div><div class="cb-ft">SmallBall.club Collector Cards</div></div></div>`;
   if (m.kind === "tour" || m.kind === "tph") return `<div class="cb" style="--f1:#c8901c;--f2:#132a52"><div class="cb-in"><div class="cb-hd"><div class="cb-no">🎟</div><div><div class="cb-nm">${esc(m.kind === "tour" ? (m.club || {}).n || m.n : m.n)}</div><div class="cb-sub">${esc(m.tour || "")}</div></div></div>
@@ -222,7 +224,7 @@ function legZz(m) {
   return `<div class="lz${m.set === "PL1 Champions" ? " glow" : ""}">${lights}<img class="lz-man" src="${S}${pose}.png"${c.t ? ` data-club="${esc(c.t)}"` : ""} alt="" draggable="false"><span class="lz-ball" style="left:${44 + zh(m.no + "b") % 8}%;top:${12 + zh(m.no + "t") % 14}%"></span><div class="lg-em lz-em mono">${esc(initials(c.n || m.n))}</div></div>`;
 }
 const LEG_SEC = { "Legend Teams": "🏟", "Legend People": "👤", "Legend Moments": "📜" };
-const LEG_ICO = { "Hill Reigns": "👑", "Hill Records": "🏅", "PL1 Champions": "🏆", "All-time Great Owners": "👑", "SmallBall Lore": "📜", "SBSN Booth": "🎙", "Feedback Crew": "📝" };
+const LEG_ICO = { "Rivalries": "⚔️", "Hill Reigns": "👑", "Hill Records": "🏅", "PL1 Champions": "🏆", "All-time Great Owners": "👑", "SmallBall Lore": "📜", "SBSN Booth": "🎙", "Feedback Crew": "📝" };
 function legHtml(m) {
   const c = m.club || {}, fbk = m.set === "Feedback Crew";   // fbk = the Feedback Crew: a page of scorekeeper's paper (scripts/crew-art.mjs)
   return `<div class="cc leg${fbk ? " fbk" : ""} rare-${m.rare || "base"}${m.par ? " par-" + m.par : ""}" data-ct="${c.t || ""}" style="--f1:#a24fff;--f2:#2b1f5c"><div class="lg-in${m.img ? " art" : ""}"${m.img ? ` style="--img:url('${esc(m.img)}')"` : ""}>
@@ -344,7 +346,7 @@ function vaBits(m) {
 function cardHtml(m, club) {
   if (m.kind === "tour") return tourHtml(m);
   if (m.kind === "tph") return phHtml(m);
-  if (m.kind === "leg") return legHtml(m);
+  if (m.kind === "leg") return m.rv ? rivalFront(m) : legHtml(m);
   if (m.kind === "soc") return soccerFront(m);
   if (m.kind === "hitem") return hiHtml(m);
   if (m.kind === "wrap") return `<div class="cc cwrap"><i></i><i></i><b>🧝</b><span>The elves have this one</span></div>`;

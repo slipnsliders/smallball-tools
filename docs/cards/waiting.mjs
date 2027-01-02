@@ -12,6 +12,7 @@ export function waiting(M) {
   const W = M.wk && M.wk.on && clubs ? M.wk : null, P = W && W.play;   // 🗓 from January 2: one weekly pack, and one for playing
   if (W && !W.got) L.unshift("Weekly pack");
   const day = M.day && clubs ? M.day : null; if (day && !day.got) L.unshift("Daily pack");   // 🃏 one every day, midnight Eastern
+  if (M.riv && clubs && !M.riv.got) L.push("⚔️ Rivalry Pack");   // one a week
   if (P && (P.late || (!P.got && P.n >= P.need))) L.push("Play pack");
   if (live) (M.minis || []).forEach((t) => L.push(t.name + " mini pack"));
   if ((M.fbp || []).length) L.push(M.fbp.length > 1 ? M.fbp.length + " feedback packs" : M.fbp[0].a === "cards" ? "Card Critic pack" : "feedback mini pack");

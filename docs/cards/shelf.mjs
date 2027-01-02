@@ -1,7 +1,7 @@
 // 📺 The Rip Break shelf (Benton, Dec 26, 2026: "Rip Break should rip packs that then sit in a claimable spot. Exclusives from SBSN."):
 // the cards SBSN ripped on the air, waiting for an owner. The list and the claims are the sbsn-live relay's /shelf. Used by the claim
 // page (cards/shelf/, short address smallball.club/claim), the Rip Break screen (cards/ripbreak/) and the side panel (cards/onair/).
-import { fromSet } from "./want.mjs?v=10";
+import { fromSet } from "./want.mjs?v=11";
 import { kindOf } from "./party/feed.mjs?v=20";
 const RELAY = "https://sbsn-live.bamafan425.workers.dev";
 export async function shelfFeed() { try { const r = await fetch(RELAY + "/shelf", { signal: AbortSignal.timeout(8000) }), o = r.ok ? await r.json() : null; return o && o.ok && Array.isArray(o.cards) ? o : null; } catch (_) { return null; } }

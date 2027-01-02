@@ -1,8 +1,8 @@
 // 🃏 The Rip Dashboard (smallball.club/rips/). Everything it knows comes from the same feeds as the SBSN Rip Party board; see index.html.
-import { esc, cardHtml, smoothIn } from "../cards/card-view.mjs?v=21";
+import { esc, cardHtml, smoothIn } from "../cards/card-view.mjs?v=22";
 import { mount } from "../cards/talk.mjs?v=7";
 import { booth, wireSwitch, cheerOn } from "../cards/cheer.mjs?v=2";
-import { openCard as bigCard } from "../cards/card-page.mjs?v=13";
+import { openCard as bigCard } from "../cards/card-page.mjs?v=14";
 import { badge } from "../cards/todo.mjs?v=5";
 import { RELAY, ripFeed, tradeFeed, send, best, isBig, ago, packName, cardLine, whyBig, also } from "../cards/party/feed.mjs?v=20";
 const DEMO = new URLSearchParams(location.search).has("demo"), $ = (id) => document.getElementById(id);
@@ -13,7 +13,7 @@ const num = (n) => (Number(n) || 0).toLocaleString("en-US");
 const since = (t) => { const a = ago(t, now()); return a === "just now" ? a : a + " ago"; };
 const at = (t) => `<span data-at="${t}">${since(t)}</span>`;
 // most kinds of pack arrive marked like a Christmas one; the edition on its cards says what it really was
-const ED = { season: "Season pack", day: "Daily pack", week: "Weekly pack", play: "Play pack", fb: "Feedback mini pack", hill: "Hill pack", mini: "Tournament mini pack", legends: "Legends pack" };
+const ED = { season: "Season pack", day: "Daily pack", week: "Weekly pack", riv: "Rivalry Pack", play: "Play pack", fb: "Feedback mini pack", hill: "Hill pack", mini: "Tournament mini pack", legends: "Legends pack" };
 const kind = (p) => { const c = p.cards, e = p.src !== "xmas" || c.some((m) => m.ed === "xmas") ? "" : (c.find((m) => ED[m.ed]) || {}).ed; return c.some((m) => m.car) ? "Career pack" : e ? ED[e] : packName(p); };
 
 // ---------- cards ----------

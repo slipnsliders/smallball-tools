@@ -16,7 +16,7 @@
        here → On Air:  { sbxRip: 1, t: "hi" } loaded,  { sbxRip: 1, t: "ready", best } the cards are drawn (best = gold | special | holo | nice)
      Read-only. Alone in a browser it plays a sample show. -->
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Bebas+Neue&family=Bungee&family=Space+Grotesk:wght@500;700&family=Archivo:wdth,wght@100..125,800..900&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../card-view.css?v=12">
+<link rel="stylesheet" href="../card-view.css?v=13">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#0E1B33}
 #bg{position:absolute;inset:0;overflow:hidden;background:#0E1B33}
@@ -40,7 +40,7 @@
 <body>
 <div id="bg"></div><div id="st"></div>
 <script type="module">
-import { cardHtml, smoothIn, esc } from "../card-view.mjs?v=21";
+import { cardHtml, smoothIn, esc } from "../card-view.mjs?v=22";
 import { airRank, airKind, airTitle, airStamp, airWhat, sampleShelf } from "../shelf.mjs?v=2";
 const HOSTS = ["https://play.smallball.com"], inside = window.parent !== window, $ = (i) => document.getElementById(i), st = $("st"), bg = $("bg"), I = "../img/onair/";
 const say = (o) => { if (inside) for (const h of HOSTS) { try { window.parent.postMessage(Object.assign({ sbxRip: 1 }, o), h); } catch (_) {} } };

@@ -1,0 +1,23 @@
+/* ⚔️ Rivalry cards (rival-view.mjs). Needs card-view.css for .cc, .cc-shine, .lz-man, the shiny borders and the backs. */
+.cc.rvc{background:linear-gradient(112deg,var(--a) 49%,#fff 49% 51%,var(--o) 51%)}
+.cc.rvc-l2{background:linear-gradient(135deg,#f1f5fb,#8fa3b8 32%,#fdfeff 50%,#7c90a6 70%,#eef3f9)}
+.cc.rvc-l3{background:linear-gradient(135deg,#ffb36b,#b3261e 35%,#ff8a3c 52%,#7c1410 75%,#ffb36b);box-shadow:0 0 18px rgba(255,90,40,.45),0 14px 34px rgba(0,0,0,.55)}
+.cc.rvc-l4,.cc.rvc-game{background:linear-gradient(135deg,#fff3b0,#c8901c 40%,#fff3b0 60%,#b07a10);box-shadow:0 0 22px rgba(255,205,60,.55),0 14px 34px rgba(0,0,0,.55)}
+.cc.rvc.par-holo{background:linear-gradient(135deg,#ff6ad5,#ffe066,#7cffcb,#94d0ff,#c774e8,#ff6ad5,#ffe066);background-size:300% 300%}
+.cc.rvc.par-ref{background:linear-gradient(135deg,#ff6ad5,#c774e8 20%,#ad8cff 35%,#8795e8 50%,#94d0ff 65%,#7cffcb 80%,#fff36a)}
+.rvc-in{position:relative;z-index:1;width:100%;height:100%;border-radius:10px;overflow:hidden;color:#fff;text-align:center;font-family:Inter,sans-serif;background:#0b1020}
+.rvc-pic{position:absolute;left:0;right:0;top:0;height:224px;overflow:hidden;background:linear-gradient(180deg,rgba(0,0,0,.28),transparent 45%,rgba(0,0,0,.35)),linear-gradient(112deg,var(--a) 0 49%,#fff 49% 51%,var(--o) 51%)}
+.rvc-top{position:absolute;z-index:4;top:11px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:4px 12px;border-radius:999px;background:#fff;color:#14284f;font:900 11px Archivo,sans-serif;letter-spacing:.6px;text-transform:uppercase}
+.rvc-l4 .rvc-top,.rvc-game .rvc-top{background:#ffe066;color:#3d2500}
+.rvc-let{position:absolute;z-index:1;top:44px;min-width:58px;padding:8px 9px 7px;font-family:Archivo,sans-serif;font-weight:900;line-height:1;border:3px solid;border-radius:7px;box-shadow:0 0 0 2px #fff,0 5px 10px rgba(0,0,0,.4)}
+.rvc-let.l{left:16px;background:var(--a);color:var(--ai);border-color:var(--ab)}.rvc-let.r{right:16px;background:var(--o);color:var(--oi);border-color:var(--ob)}
+.rvc .rvc-man{height:118px;top:auto;bottom:4px;filter:drop-shadow(0 4px 3px rgba(0,0,0,.5))}.rvc .rvc-man.l{left:25%}.rvc .rvc-man.r{left:75%;transform:translateX(-50%) scaleX(-1)}
+.rvc-x{position:absolute;z-index:3;left:50%;top:94px;transform:translateX(-50%) rotate(-6deg);font:900 42px/1 Archivo,sans-serif;color:#ffe066;-webkit-text-stroke:7px #14100a;paint-order:stroke fill}
+.rvc-dr{position:absolute;z-index:3;left:50%;top:98px;transform:translateX(-50%);background:#14100a;color:#ffe066;border:2px solid #ffe066;border-radius:999px;padding:3px 12px;font:900 19px/1.2 Archivo,sans-serif;white-space:nowrap}
+.rvc-low{position:absolute;z-index:3;left:0;right:0;top:216px;bottom:0;padding:24px 10px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;background:linear-gradient(180deg,#1a2340,#0b1020);border-top:4px solid #fff}
+.rvc-low>*{flex-shrink:0}
+.rvc-sc{position:absolute;top:-27px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;background:#fff;color:#14100a;border-radius:10px;padding:3px 14px;font:900 31px/1.15 Archivo,sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.45);white-space:nowrap}.rvc-sc i{font-style:normal;color:#8b8fa0}
+.rvc-nm{max-width:100%;font-family:Archivo,sans-serif;font-weight:900;line-height:1.05;text-transform:uppercase;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rvc-vs{font:800 11px/1.1 Inter,sans-serif;color:#aeb8d6;text-transform:uppercase}
+.rvc-lv{margin-top:5px;font:900 14px/1.1 Archivo,sans-serif;letter-spacing:.6px;text-transform:uppercase;color:#ffe066}.rvc-ln{font-size:12px;line-height:1.25;font-weight:700;color:#dfe6f7}
+.rvc-low .rvc-ft{margin:auto -10px -8px;align-self:stretch;padding:5px 0 6px;font-size:10px;background:#05080f;color:#dfe6f7}

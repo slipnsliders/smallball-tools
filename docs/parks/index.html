@@ -9,7 +9,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="../cards/card-view.css?v=12"><link rel="stylesheet" href="../cards/earned-view.css?v=5">
+<link rel="stylesheet" href="../cards/card-view.css?v=13"><link rel="stylesheet" href="../cards/earned-view.css?v=5">
 <style>
 /* 🏟 The living parks tour (Benton, Dec 29, 2026: "nudge opens a full screen example and rotation of the parks"). The moving picture is the Club Kit's
    own livepark.js, copied to assets/ by scripts/build-release.sh, running on a small stage this page builds the way SmallBall does.
@@ -50,7 +50,7 @@ footer{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1
 <div id="rl" role="group" aria-label="All the parks"></div></footer></main>
 <script>window.__sbxTour = true;</script><script src="../assets/livepark.js?v=1"></script>
 <script type="module">
-import { earnHtml } from "../cards/earned-view.mjs?v=5";
+import { earnHtml } from "../cards/earned-view.mjs?v=6";
 const $ = (i) => document.getElementById(i), LV = window.__sbxLive, L = "../skins/live/", KIT = /[?&]in=kit\b/.test(location.search) && window.parent !== window, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const cv = $("cv"), im = $("im"), gl = cv.getContext("webgl2", { alpha: false, preserveDrawingBuffer: false }), pic = {};
 let P = [], at = -1, run = !calm, left = 0, tex = null, turn = 0, draw = null, SEC = 13;

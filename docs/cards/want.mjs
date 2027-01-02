@@ -6,7 +6,7 @@
 // Who has it comes from the trading relay (GET /trade?club=), so binders that only take asks for cards they put up stay out of it.
 // Wanted cards are kept on this device (localStorage sbx-card-wants) and, once you're signed in, in your binder too (bot do:'track'), so
 // they follow you to any device. They are looked up again when a card page opens.
-import { esc, cardHtml, smoothIn, PAR, PRETTY } from "./card-view.mjs?v=21";
+import { esc, cardHtml, smoothIn, PAR, PRETTY } from "./card-view.mjs?v=22";
 import { RELAY, tradeId, whoHas } from "./trades.mjs?v=4";
 
 const HOME = "https://smallball.club/cards/", KEY = "sbx-card-wants", MAX = 30;
@@ -47,6 +47,7 @@ export function ways(m, now, sets) {
     }
     if (k === "LG") { if (xmas) add("🏆 Legends pack", "Every Legends pack deals from the SmallBall Legends set: a Legend Team, two Legend People and a Legend Moment. Everybody gets one, through New Year's Day.", rip, "Go to my packs"); wk("It has a Legends card inside, usually from this set, one you don't have yet first."); dy("One of its 6 cards is a special card, and it can be this one."); if ((c.rare || m.rare || "base") === "base") fbk("Some have one plain Legends, SBSN Booth or Lore card inside. " + day); return { L }; }
     if (k === "HR" || k === "HA" || k === "HI") { add("⛰ Hill pack", `Hill packs carry one ${{ HR: "Hill reign", HA: "Hill record", HI: "Hill item" }[k]} card. You get a pack when your club is on the Hill or the Farm.`, rip, "Go to my packs"); return { L }; }
+    if (k === "RV") { add("⚔️ Rivalry Pack", "Two of its 5 cards are your own clubs' rivalries, and the others come from every league. Free, one a week.", rip, "Go to my packs"); return { L }; }
     if (k === "DG") return { L, note: "Only owners whose club played in that game can pull this one, so a trade is your best shot." };
     if (k === "SM") { if (now < SPK + 30 * 864e5) add("📅 Season 486 pack", `Owners whose club played in that game can pull it${now < SPK ? ". The packs open Sunday night, January 3, after the season ends" : ""}.`, rip, "Go to my packs"); return { L }; }
     if (no === "SB-HS") return { L, note: "It's the thank-you card for buying a Hawt Dog on SBSN during the rip party. Otherwise, a trade is the way." };
@@ -148,7 +149,7 @@ function dlg() {
 // the card itself, in a shadow root: the checklist and the real cards both use .cc
 function pic(m) {
   const el = document.createElement("div"), S = el.attachShadow({ mode: "open" }); el.className = "cwt-cd"; el.setAttribute("aria-hidden", "true");
-  S.innerHTML = `<link rel="stylesheet" href="${new URL("card-view.css?v=12", import.meta.url).href}"><style>*{box-sizing:border-box}.p{width:280px;height:402px;transform:scale(.4);transform-origin:0 0;color:#fff}</style><div class="p">${cardHtml(m, m.club || { n: "", t: 0 })}</div>`; smoothIn(S); return el;
+  S.innerHTML = `<link rel="stylesheet" href="${new URL("card-view.css?v=13", import.meta.url).href}"><style>*{box-sizing:border-box}.p{width:280px;height:402px;transform:scale(.4);transform-origin:0 0;color:#fff}</style><div class="p">${cardHtml(m, m.club || { n: "", t: 0 })}</div>`; smoothIn(S); return el;
 }
 const slim = (m) => { const c = Object.assign({}, m); ["best", "b", "cr", "tags"].forEach((k) => delete c[k]); return c; };
 const label = (m) => (special(m) ? m.n : `${m.n} (${m.club.n})`);
