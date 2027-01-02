@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(m){if(m&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1"})(document.querySelector('meta[name="viewport"]'))/* iPhone: no zoom-in when a text box is tapped; pinch zoom still works */</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%BD%3C/text%3E%3C/svg%3E">
+<title>SmallBall Soccer Real Stats</title>
+<meta name="description" content="Every SmallBall Soccer match: win chance, box scores, men, clubs and the best single matches.">
+<meta property="og:image" content="https://smallball.club/soccer/art/wide.webp"><meta property="og:title" content="SmallBall Soccer Real Stats"><meta property="og:description" content="Every SmallBall Soccer match: win chance, box scores, men, clubs and the best single matches.">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<!-- ⚽📊 Soccer Real Stats (Benton, Jan 1 2027). Data: data/, kept by scripts/soccer-stats.mjs (never hand-edit). Sums: stats.mjs, shared with the robot. Page: app.mjs.
+     The ⚾/⚽ switch at the top is on docs/realstats/index.html too ("Can have a soccer baseball toggle for real stats"). Never put skills here. -->
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F2F6F1,#0D1510);--card:light-dark(#FFFFFF,#15201A);--ink:light-dark(#16211A,#E6EFE8);--mute:light-dark(#55645A,#9DB0A3);--line:light-dark(#D9E3DA,#2A3A30);--top:#24472C;--top2:#1A3520;--blue:light-dark(#1B4F9C,#7FA8EA);--tint:light-dark(#E7F0E6,#1D2C23);--gold:#F2B84B;--chalk:#F6F3EA;--home:light-dark(#2A78D6,#3987E5);--away:light-dark(#D9560F,#D95926);--draw:light-dark(#C9D0CB,#47534B)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2{font-family:"Alfa Slab One",Rockwell,Georgia,serif;font-weight:400;line-height:1.1;margin:0}h1{font-size:28px}h2{font-size:20px;margin:0 0 8px}
+button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.head{background:var(--top);color:var(--chalk)}
+.in{max-width:1240px;margin:0 auto;padding:16px 20px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+.brand{color:var(--chalk)}.brand b{display:block;font:400 clamp(22px,4vw,34px)/1.1 "Alfa Slab One",Rockwell,serif}.brand span{color:#C9DCCB;font-size:15px}
+.rs-sport{display:flex;border:2px solid var(--gold);border-radius:999px;overflow:hidden}.rs-sport a{padding:8px 16px;min-height:44px;display:flex;align-items:center;gap:6px;color:#fff;font-weight:700;text-decoration:none}.rs-sport a[aria-current]{background:var(--gold);color:#1A1300}
+.find{flex-basis:100%;position:relative}.find input{width:100%;min-height:48px;padding:0 16px;border:0;border-radius:12px;background:#fff;color:#16211A;font-size:17px}
+#sug{position:absolute;inset:52px 0 auto;z-index:9;max-height:60vh;overflow:auto;border-radius:12px;background:var(--card);box-shadow:0 14px 34px rgba(0,0,0,.3)}#sug a{display:flex;justify-content:space-between;gap:12px;padding:11px 14px;color:var(--ink);border-bottom:1px solid var(--line)}#sug small{color:var(--mute)}
+.tabs{background:var(--top2)}.tabs div{max-width:1240px;margin:0 auto;padding:0 12px;display:flex;overflow-x:auto}.tabs a{flex:none;padding:12px;color:#D3E3D5;font-weight:600;border-bottom:3px solid transparent}.tabs a[aria-current]{color:#fff;border-color:var(--gold)}
+main{max-width:1240px;margin:0 auto;padding:18px 20px 40px;min-height:60vh}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 16px}.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{min-height:42px;padding:6px 14px;border:0;background:var(--card);color:var(--ink)}.seg button[aria-pressed=true]{background:var(--top);color:#fff;font-weight:700}
+.mute{color:var(--mute)}.small{font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start;margin:0 0 16px}
+.box{padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin:0 0 16px}.grid .box{margin:0}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:15px}th{padding:6px 8px;text-align:left;color:var(--mute);font-size:14px;border-bottom:2px solid var(--line);white-space:nowrap}td{padding:7px 8px;border-bottom:1px solid var(--line)}tr:last-child td{border-bottom:0}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}th button{border:0;background:none;color:inherit;font-weight:700;padding:4px 0;min-height:30px}th[aria-sort] button{color:var(--ink);text-decoration:underline}
+.wide td:first-child,.wide th:first-child{position:sticky;left:0;background:var(--card);z-index:1}
+.crest{display:inline-flex;align-items:center;justify-content:center;flex:none;width:34px;height:24px;border-radius:5px;border:1px solid var(--line);border-bottom:5px solid var(--b);background:var(--a);font-weight:700;font-size:12px;line-height:1;vertical-align:middle}
+.mt{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);color:var(--ink)}.mt:last-child{border:0}.mt:hover{text-decoration:none;background:var(--tint)}.mt span{overflow-wrap:anywhere}.mt .h{text-align:right}.mt b{min-width:62px;text-align:center;font-size:18px;font-variant-numeric:tabular-nums}.mt small{grid-column:1/-1;text-align:center;color:var(--mute);font-size:14px;margin-top:-6px}
+.score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:center;text-align:center}.score a{color:var(--ink);font-weight:700;font-size:19px;overflow-wrap:anywhere}.score .big{font:400 48px/1 "Alfa Slab One",serif;white-space:nowrap}.score .crest{display:flex;margin:0 auto 6px;width:50px;height:34px;font-size:16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px;margin:0 0 16px}.tiles div{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.tiles b{display:block;font-size:24px;line-height:1.2;font-variant-numeric:tabular-nums}.tiles span{color:var(--mute);font-size:14px}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin:0 0 6px}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.wc{position:relative}.wc svg{display:block;width:100%;height:auto;touch-action:pan-y}.tip{position:absolute;top:8px;z-index:2;pointer-events:none;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap}
+.two{display:grid;grid-template-columns:60px 1fr 60px;gap:10px;align-items:center;padding:6px 0}.two span{text-align:center;grid-column:1/-1;font-size:14px;color:var(--mute);margin-bottom:-8px}.two b:last-child{text-align:right}.two div{display:flex;gap:2px;height:10px}.two i{border-radius:4px}
+.f{display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:6px;font-weight:700;font-size:14px;margin-right:3px;background:var(--draw)}.f.W{background:#2F7A3B;color:#fff}.f.L{background:#B3362D;color:#fff}
+.more{min-height:44px;padding:0 20px;margin-top:10px}
+@media(max-width:600px){main{padding:14px 12px 30px}.in{padding:14px 12px}.box{padding:12px}.score .big{font-size:36px}.score a{font-size:16px}td,th{padding-left:6px;padding-right:6px}}
+</style><link rel="stylesheet" href="../../assets/one-style.css?v=1">
+</head>
+<body>
+<header class="head"><div class="in">
+<a class="brand" href="#/"><b>Soccer Real Stats</b><span>Every SmallBall Soccer match, counted.</span></a>
+<nav class="rs-sport" aria-label="Sport"><a href="../../realstats/">⚾ Baseball</a><a href="#/" aria-current="true">⚽ Soccer</a></nav>
+<div class="find"><label for="q" style="position:absolute;left:-9999px">Find a man or a club</label><input id="q" type="search" autocomplete="off" placeholder="Find a man, a club or a club number"><div id="sug" hidden></div></div>
+</div></header>
+<nav class="tabs" aria-label="Soccer Real Stats"><div id="tabs"></div></nav>
+<main id="m"><p>Getting the matches…</p></main>
+<script type="module" src="app.mjs?v=1"></script><script src="../../assets/sitebar.js?v=20261228o" defer></script>
+</body></html>
