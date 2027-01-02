@@ -8,6 +8,7 @@
 (function (root) {
   'use strict';
   var R = {
+    sochome: /soccer.{0,25}(home ?page|front page|kick off)/, socmy: /soccer.{0,25}(my smallball|due up|round-?up)|my smallball.{0,20}soccer/, socnav: /soccer.{0,25}(menus?\b|drop-?downs?|navigation)/, socchips: /soccer.{0,25}(chips?\b|chat|bottom buttons?|watch together)/,
     socleagues: /soccer.{0,25}(leagues?\b|standings|season page|table)/, socskins: /\b(beach|street)\b.{0,20}(pitch|soccer)|soccer.{0,25}\b(pitch|beach|street|skin|full page|zoom)/, soccast: /soccer.{0,25}(shot ?map|small ?cast|stats|tail|trail)|shot map/, socgoals: /(goal|soccer).{0,20}celebrat/,
     soclineup: /soccer.{0,25}(lineup|formation)|formation builder/, socdrills: /soccer.{0,40}(stations?|drills?|shooting line|dribble box|passing circle|1-on-1)|boots off/, socst: /soccer.{0,25}(trainer|training|tp pies|skill board)/, socdt: /soccer.{0,25}deluxe/, socspeed: /soccer.{0,25}(speed|faster|slower)/, soclook: /soccer.{0,25}(green|2005|look|colou?rs)/,
     sport: /\bsoccer\b.{0,25}(button|switch|flip|toggle)|(flip|switch|toggle).{0,25}\bsoccer\b/,
