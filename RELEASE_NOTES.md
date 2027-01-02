@@ -16,6 +16,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - 🎥 **Watch any Sim Cup game again** (website, live now): every Night 1 game on the new [SimBall player](https://smallball.club/simcup/replay/), pitch by pitch or just the highlights, plus a Watch button on box scores. Each game says which rules and engine it was played with.
+- 🗞 **More links under the Morning Round-Up's front-page story** (live now): first used for the Sim Cup Night 1 broadcast and games.
 - ⚾⚽ **A two-sport ball on the Play menu** (website, live now): the Play button at the top of every page shows half a baseball and half a soccer ball.
 - ⚽🃏 **Soccer card packs for owners who started a soccer club** (website, [Rip packs](https://smallball.club/cards/open/)): one 8-card Kickoff Pack for each soccer club you started, with its Founding Club card, its First Eleven and your own men in your club's colors, plus a 4-card Matchday Pack for every day the club plays. Through the end of Soccer Season 1, Sunday, January 10. They show up by themselves when you sign in.
 - ⚽🎉 **Celebrations Packs** (website, [Rip packs](https://smallball.club/cards/open/)): every soccer club's founder gets a free 8-card Celebrations Pack after the first match, and a 4-card one for each day the club scores. Ten celebrations, from the knee slide to the pile-on, done by your own scorers with the real goal, the clock and the score on the card. Through the end of Soccer Season 1.
